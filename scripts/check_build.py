@@ -706,6 +706,127 @@ def check_brand_and_locale(site: "builder.Site") -> None:
                 errors.append(f"{rel}: {lang} 페이지에 번역되지 않은 한국어가 {len(found)}자 있음")
 
 
+def validate_today_payload(payload: object, label: str, expected_task_defaults: tuple[str, ...] | list[str]) -> list[str]:
+    """'오늘의 NEXA' payload 구조·파싱 실패·필수 데이터 검증.
+
+    정상적인 0건(빈 배열 [])과 파싱 실패(None 또는 형식 깨짐)를 구분합니다.
+    """
+    issues: list[str] = []
+    if not isinstance(payload, dict):
+        return [f"{label}: data-today-data JSON 이 객체가 아님"]
+
+    date_val = payload.get("date")
+    if not isinstance(date_val, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date_val):
+        issues.append(f"{label}: today_stats.date 형식 오류 → {date_val!r}")
+
+    # 1) codes: None 이면 파싱 실패, [] 는 유효한 0건
+    codes = payload.get("codes")
+    if codes is None or not isinstance(codes, list):
+        issues.append(f"{label}: today_stats.codes 파싱 실패(None 또는 비배열)")
+    else:
+        for idx, row in enumerate(codes):
+            if not (isinstance(row, list) and len(row) == 3 and all(isinstance(v, str) and v.strip() for v in row)):
+                issues.append(f"{label}: today_stats.codes[{idx}] 형식 오류 → {row!r}")
+                break
+
+    # 2) events: None 이면 파싱 실패, [] 는 정상적인 '오늘 일정 0건'
+    events = payload.get("events")
+    if events is None or not isinstance(events, list):
+        issues.append(f"{label}: today_stats.events 파싱 실패(None 또는 비배열)")
+    else:
+        for idx, row in enumerate(events):
+            if not (isinstance(row, list) and len(row) == 3 and all(isinstance(v, str) and v.strip() for v in row)):
+                issues.append(f"{label}: today_stats.events[{idx}] 형식 오류 → {row!r}")
+                break
+            if not re.match(r"^\d{4}-\d{2}-\d{2}", row[1]) or not re.match(r"^\d{4}-\d{2}-\d{2}", row[2]):
+                issues.append(f"{label}: today_stats.events[{idx}] 날짜 형식 오류 → {row!r}")
+                break
+
+    # 3) news: None 이면 파싱 실패, [] 는 정상적인 '오늘 신규 소식 0건'
+    news = payload.get("news")
+    if news is None or not isinstance(news, list):
+        issues.append(f"{label}: today_stats.news 파싱 실패(None 또는 비배열)")
+    else:
+        for idx, row in enumerate(news):
+            if not (isinstance(row, list) and len(row) == 2 and all(isinstance(v, str) and v.strip() for v in row)):
+                issues.append(f"{label}: today_stats.news[{idx}] 형식 오류 → {row!r}")
+                break
+            if not re.match(r"^\d{4}-\d{2}-\d{2}", row[1]):
+                issues.append(f"{label}: today_stats.news[{idx}] 날짜 형식 오류 → {row!r}")
+                break
+
+    # 4) tasks & taskDefault: MY NEXA 숙제 파싱 실패 시 None 또는 빈 dict/빈 d·w 로 떨어짐
+    tasks = payload.get("tasks")
+    task_default = payload.get("taskDefault")
+    if not isinstance(task_default, list) or not task_default:
+        issues.append(f"{label}: today_stats.taskDefault 가 비어 있거나 배열이 아님")
+        task_default = list(expected_task_defaults)
+    if tasks is None or not isinstance(tasks, dict) or not tasks:
+        issues.append(f"{label}: today_stats.tasks 파싱 실패(None 또는 빈 객체)")
+    else:
+        for slug in task_default:
+            entry = tasks.get(slug)
+            if not isinstance(entry, dict):
+                issues.append(f"{label}: today_stats.tasks 에 기본 게임 {slug!r} 누락")
+                continue
+            daily = entry.get("d")
+            weekly = entry.get("w")
+            if not isinstance(daily, list) or not isinstance(weekly, list):
+                issues.append(f"{label}: today_stats.tasks[{slug!r}] d/w 배열 형식 오류")
+            elif len(daily) + len(weekly) == 0:
+                issues.append(f"{label}: today_stats.tasks[{slug!r}] 숙제 항목 0개 (파싱 실패 의심)")
+
+    return issues
+
+
+def check_today_stats(site: "builder.Site") -> None:
+    """'오늘의 NEXA' 원본 블록 파싱 및 허브 HTML 임베드 정합성 검증."""
+    # 원본 소스 블록 마커가 살아 있는지 확인(정상적인 '오늘 일정 0건'과 마커 파손을 구분)
+    source_blocks = [
+        ("codes", "var ACTIVE = [", "[", builder.SITE / "static" / "js" / "nexa-shared-data.js"),
+        ("calendar", "var EVENTS = [", "[", None),
+        ("feed", "var ITEMS = [", "[", None),
+        ("my", "var TASKS = {", "{", None),
+    ]
+    for slug, marker, opener, custom_path in source_blocks:
+        block = site.extra_js_block(slug, marker, opener=opener, path=custom_path)
+        if not block.strip():
+            errors.append(f"today_stats 원본 블록 파싱 실패 → {slug} ({marker})")
+
+    live_data = site.today_stats()
+    errors.extend(validate_today_payload(live_data, "site.today_stats()", builder.TASK_DEFAULT_GAMES))
+
+    for lang in LANGS:
+        rel = site.html_rel(site.url(lang, None, "hub"))
+        path = DIST / rel
+        if not path.exists():
+            continue
+        raw = read(path)
+        match = re.search(r'<script type="application/json" data-today-data>(.*?)</script>', raw, re.S)
+        if not match:
+            errors.append(f"{rel}: data-today-data 스크립트 블록 없음")
+            continue
+        try:
+            embedded = json.loads(match.group(1).replace("<\\/", "</"))
+        except json.JSONDecodeError as exc:
+            errors.append(f"{rel}: data-today-data JSON 파싱 오류 → {exc}")
+            continue
+        errors.extend(validate_today_payload(embedded, rel, builder.TASK_DEFAULT_GAMES))
+
+        expected_counts = site.today_counts(embedded)
+        for key in ("codes", "events", "tasks", "news"):
+            val_match = re.search(rf'data-today-value="{key}">([^<]+)<', raw)
+            if not val_match:
+                errors.append(f"{rel}: data-today-value=\"{key}\" 타일 없음")
+                continue
+            rendered = val_match.group(1).strip()
+            exp = expected_counts.get(key)
+            if exp is None or rendered == "—":
+                errors.append(f"{rel}: 오늘의 NEXA '{key}' 초기값이 누락 상태({rendered!r})")
+            elif rendered != str(exp):
+                errors.append(f"{rel}: 오늘의 NEXA '{key}' 표시값({rendered}) !== 계산값({exp})")
+
+
 def main() -> int:
     if not DIST.exists():
         print("dist/가 없습니다. 먼저 python3 scripts/build.py 를 실행하세요.", file=sys.stderr)
@@ -741,6 +862,7 @@ def main() -> int:
     check_verification_files()
     check_search_index(site)
     check_track3(site)
+    check_today_stats(site)
     check_brand_and_locale(site)
     check_data(site)
 
