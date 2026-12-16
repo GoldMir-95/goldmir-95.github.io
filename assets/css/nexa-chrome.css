@@ -100,6 +100,11 @@
   box-shadow: inset 0 0 0 1px var(--line-2, var(--border-strong));
 }
 .nx-games .nx-games-home { font-weight: 700; }
+
+/* 상단 바로가기(⭐ MY NEXA · 🎁 쿠폰 · 📅 일정 · 🔥 업데이트) — 아이콘은 장식이라 aria-hidden */
+.nx-games .nx-quick { display: inline-flex; align-items: center; gap: 5px; }
+.nx-quick-ic { font-size: 11px; line-height: 1; opacity: 0.9; }
+.nx-games a[aria-current="page"] .nx-quick-ic { opacity: 1; }
 .nx-games-sep {
   flex: none; width: 1px; height: 14px; margin: 0 7px;
   background: var(--line-2, var(--border-strong));
@@ -213,7 +218,8 @@ button.nx-chip:active { transform: scale(0.97); }
   background: var(--gold-soft, var(--accent-soft));
 }
 
-/* 좁은 화면 — 메뉴는 햄버거로 접고, 높이·브랜드는 그대로 */
+/* 좁은 화면 — 메뉴는 햄버거로 접고, 높이·브랜드는 그대로.
+   상단 바로가기가 도구 4개(#06)로 늘어난 만큼, 한 줄이 눌리지 않는 폭(1100px)부터 접습니다. */
 .nx-nav-toggle {
   display: none; place-items: center;
   width: 32px; height: 32px; border-radius: 8px;
@@ -226,7 +232,7 @@ button.nx-chip:active { transform: scale(0.97); }
   background: currentColor; box-shadow: 0 4.5px 0 currentColor, 0 -4.5px 0 currentColor;
 }
 
-@media (max-width: 1020px) {
+@media (max-width: 1100px) {
   .nx-chip--data { display: none; }
   .nx-nav-toggle { display: grid; }
   .nx-games {
@@ -241,6 +247,12 @@ button.nx-chip:active { transform: scale(0.97); }
   .nx-games a { padding: 9px 12px; font-size: 13px; }
   .nx-games-sep { width: auto; height: 1px; margin: 6px 4px; }
   .nx-top-inner { position: relative; }
+  /* 접힌 메뉴 순서 — 매일 쓰는 도구(MY NEXA·쿠폰·일정·업데이트)를 먼저, 장르 아코디언은 맨 뒤 */
+  .nx-games > * { order: 2; }
+  .nx-games .nx-quick { order: 1; }
+  .nx-games .nx-games-sep { order: 3; }
+  .nx-games .nx-guides-link { order: 3; }
+  .nx-games .nx-mega { order: 4; }
   /* 드롭다운은 펼친 채로 장르별 아코디언이 됩니다 */
   .nx-mega { display: block; }
   .nx-mega-btn { display: none; }

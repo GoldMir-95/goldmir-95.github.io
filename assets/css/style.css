@@ -1130,3 +1130,207 @@ body[data-page="hub"] .nx-brand-title { font-weight: 800; }
 /* 검색 결과 배지는 한 줄에 두고, 행 높이가 늘지 않게 합니다. */
 .quick-result .quick-result-badge { grid-row: auto; }
 .quick-result .quick-result-main { align-self: center; }
+
+/* ==========================================================================
+   (P1 #06 #07 #08) 메인 재구성 — 오늘의 NEXA · 내 게임 · 인기 게임 · 첫 방문 온보딩
+   순서: 통합 검색 → 오늘의 NEXA → 내 게임 → 인기 게임·도구 → 전체 게임 → 최신 가이드
+   ========================================================================== */
+
+/* ---------- 오늘의 NEXA: 검색 바로 아래 한 줄 요약 ---------- */
+.today-card {
+  margin-top: 1.5rem;
+  padding: 0.9rem 1rem 0.95rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.015));
+  box-shadow: var(--shadow);
+}
+.today-head {
+  display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.15rem 0.7rem;
+  margin-bottom: 0.7rem;
+}
+.today-head h2 { margin: 0; font-size: 1rem; font-weight: 780; letter-spacing: -0.01em; }
+.today-sub {
+  display: inline-flex; align-items: baseline; flex-wrap: wrap; gap: 0.4rem;
+  margin: 0; font-size: 0.78rem; color: var(--muted-2); word-break: keep-all;
+}
+.today-scope {
+  font-size: 0.7rem; font-weight: 700; padding: 0.05rem 0.42rem;
+  border-radius: 999px; color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 38%, transparent);
+  background: var(--accent-soft);
+}
+.today-tiles {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem;
+}
+.today-tile {
+  display: flex; align-items: center; gap: 0.55rem;
+  padding: 0.6rem 0.7rem; border-radius: 12px;
+  border: 1px solid var(--border); background: rgba(0, 0, 0, 0.28);
+  transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.18s ease;
+}
+.today-tile:hover {
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  background: rgba(255, 255, 255, 0.04);
+  transform: translateY(-1px);
+}
+.today-ic { font-size: 1.05rem; line-height: 1; flex: none; }
+.today-body { display: grid; min-width: 0; }
+.today-value {
+  font-family: var(--mono); font-size: 1.16rem; font-weight: 800; line-height: 1.15;
+  color: #fff; font-variant-numeric: tabular-nums;
+}
+.today-tile.is-empty .today-value { color: var(--muted-2); }
+.today-label {
+  font-size: 0.72rem; color: var(--muted); white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis;
+}
+.today-go {
+  margin-left: auto; font-size: 0.9rem; font-weight: 700; color: var(--muted-2);
+  transition: transform 0.16s ease, color 0.16s ease;
+}
+.today-tile:hover .today-go { color: var(--accent); transform: translateX(2px); }
+@media (max-width: 780px) {
+  .today-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 380px) {
+  .today-tiles { grid-template-columns: 1fr; }
+}
+
+/* ---------- 내 게임 ---------- */
+.section--mine .hub-personal { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 720px) {
+  .section--mine .hub-personal { grid-template-columns: 1fr; }
+}
+.my-pick { margin: 0; }
+.my-pick-btn {
+  font: inherit; font-size: 0.74rem; font-weight: 700;
+  padding: 0.28rem 0.68rem; border-radius: 999px;
+  border: 1px dashed var(--border-strong); background: transparent;
+  color: var(--muted); cursor: pointer;
+  transition: color 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
+}
+.my-pick-btn:hover { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+
+.section--mine { padding-top: 2.4rem; }
+
+/* 좁은 화면에서는 검색 → 오늘의 NEXA → 내 게임 순서로 바로 이어지게 합니다.
+   히어로 그리드를 풀어(display:contents) 조각의 순서를 직접 정하고, 오른쪽 '지금 여는 화면' 패널은
+   이 폭에서 접습니다(같은 바로가기가 상단 메뉴·도구 섹션에 이미 있습니다). */
+@media (max-width: 900px) {
+  .hero--hub .wrap { display: flex; flex-direction: column; }
+  .hero--hub .hub-hero-grid { display: contents; }
+  .hero--hub .hub-hero-copy { order: 1; }
+  .hero--hub .today-card { order: 2; }
+  .hero--hub .hub-quick-panel { display: none; }
+}
+
+/* ---------- 인기 게임 ---------- */
+.pop-grid {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem;
+}
+@media (max-width: 900px) { .pop-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 620px) { .pop-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.55rem; } }
+.pop-game {
+  display: grid; gap: 0.5rem; height: 100%;
+  padding: 0.55rem 0.55rem 0.7rem; border-radius: 14px;
+  border: 1px solid var(--border); background: rgba(255, 255, 255, 0.02);
+  transition: transform 0.2s cubic-bezier(0.2, 0.7, 0.2, 1), border-color 0.18s ease, box-shadow 0.2s ease;
+}
+.pop-game:hover {
+  transform: translateY(-3px); border-color: color-mix(in srgb, var(--pop-accent, var(--accent)) 50%, transparent);
+  box-shadow: 0 20px 40px -30px rgba(0, 0, 0, 0.9);
+}
+.pop-cover {
+  display: grid; place-items: center; position: relative; overflow: hidden;
+  aspect-ratio: 16 / 9; border-radius: 10px;
+  background: color-mix(in srgb, var(--pop-accent, var(--accent)) 18%, #0b0d14);
+}
+.pop-cover img { width: 100%; height: 100%; object-fit: cover; }
+.pop-cover.is-mark .pop-mark {
+  font-family: var(--mono); font-size: 1.5rem; font-weight: 900;
+  color: var(--pop-accent, var(--accent));
+}
+.pop-text { display: grid; gap: 1px; min-width: 0; padding: 0 0.15rem; }
+.pop-text b {
+  font-size: 0.88rem; font-weight: 700; color: var(--text);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.pop-text small { font-size: 0.7rem; color: var(--muted-2); }
+.pop-game:hover .pop-text b { color: #fff; }
+
+/* ---------- 첫 방문 관심 게임 선택 (#07) ---------- */
+body.is-onboard-open { overflow: hidden; }
+.nx-onboard { position: fixed; inset: 0; z-index: 300; display: grid; place-items: center; padding: 1rem; }
+.nx-onboard[hidden] { display: none; }
+.nx-onboard-backdrop { position: absolute; inset: 0; background: rgba(4, 5, 9, 0.72); backdrop-filter: blur(3px); }
+.nx-onboard-panel {
+  position: relative; width: min(640px, 100%); max-height: min(86vh, 720px); overflow-y: auto;
+  padding: 1.4rem 1.35rem 1.1rem; border-radius: 18px;
+  border: 1px solid var(--border-strong); background: var(--surface);
+  box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.95);
+}
+.nx-onboard-panel h2 { margin: 0 1.6rem 0.3rem 0; font-size: 1.22rem; letter-spacing: -0.02em; }
+.nx-onboard-sub { margin: 0 0 1rem; font-size: 0.82rem; line-height: 1.6; color: var(--muted); word-break: keep-all; }
+.nx-onboard-close {
+  position: absolute; top: 0.7rem; right: 0.7rem;
+  width: 30px; height: 30px; border-radius: 999px;
+  border: 1px solid var(--border); background: transparent; color: var(--muted);
+  font-size: 1.05rem; line-height: 1; cursor: pointer;
+}
+.nx-onboard-close:hover { color: var(--text); background: rgba(255, 255, 255, 0.06); }
+.nx-onboard-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.55rem; }
+@media (max-width: 560px) { .nx-onboard-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.onboard-card {
+  display: grid; gap: 0.3rem; padding: 0.4rem 0.4rem 0.5rem;
+  font: inherit; text-align: left; cursor: pointer;
+  border-radius: 12px; border: 1px solid var(--border); background: rgba(255, 255, 255, 0.02);
+  transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.16s ease;
+}
+.onboard-card:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+.onboard-card.is-on {
+  border-color: color-mix(in srgb, var(--onboard-accent, var(--accent)) 70%, transparent);
+  background: color-mix(in srgb, var(--onboard-accent, var(--accent)) 12%, transparent);
+}
+.onboard-cover {
+  position: relative; display: grid; place-items: center; overflow: hidden;
+  aspect-ratio: 16 / 10; border-radius: 8px;
+  background: color-mix(in srgb, var(--onboard-accent, var(--accent)) 16%, #0b0d14);
+}
+.onboard-cover img { width: 100%; height: 100%; object-fit: cover; }
+.onboard-cover.is-mark span {
+  font-family: var(--mono); font-size: 1.15rem; font-weight: 900;
+  color: var(--onboard-accent, var(--accent));
+}
+.onboard-check {
+  position: absolute; top: 4px; right: 4px;
+  width: 18px; height: 18px; border-radius: 999px;
+  display: grid; place-items: center;
+  font-size: 0.68rem; font-weight: 800; color: #0b0d14;
+  background: rgba(255, 255, 255, 0.85); opacity: 0; transform: scale(0.7);
+  transition: opacity 0.14s ease, transform 0.14s ease;
+}
+.onboard-card.is-on .onboard-check { opacity: 1; transform: scale(1); }
+.onboard-name {
+  font-size: 0.78rem; font-weight: 650; color: var(--text);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.nx-onboard-foot {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem;
+  margin-top: 1rem; padding-top: 0.9rem; border-top: 1px solid var(--border);
+}
+.nx-onboard-hint { flex: 1 1 100%; margin: 0; font-size: 0.74rem; color: var(--muted-2); }
+.nx-onboard-foot .btn { margin-left: auto; }
+.nx-onboard-foot .btn[data-onboard-skip] { margin-left: 0; }
+@media (max-width: 480px) {
+  .nx-onboard-foot .btn { flex: 1 1 auto; margin-left: 0; }
+}
+
+/* 즐겨찾기한 게임 카드는 홈 '전체 게임'에서도 테두리로 표시합니다(#07 개인화). */
+.game-card.is-mine {
+  border-color: color-mix(in srgb, var(--card-accent, var(--accent)) 55%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--card-accent, var(--accent)) 28%, transparent), var(--shadow);
+}
