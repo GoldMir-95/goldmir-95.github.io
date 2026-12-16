@@ -46,11 +46,10 @@
 - `dist/_headers` 는 Cloudflare Pages·Netlify 규약. 현재 호스팅(GitHub Pages)은 무시한다.
 - 캐시·보안 헤더를 실제로 적용하려면 Cloudflare Pages 로 옮기거나 메타 태그/CSP를 HTML에 넣어야 한다.
 
-### B-5. 자동 테스트 공백 — 구조적으로 가장 위험한 부분
-- `tests/run_js_tests.py` 10종은 `calculator·characters·map·search·genre·search index·hub·search ui·chrome(2)` 만 본다.
-- **테스트 없음**: `nexa-sync.js`(탭 간 동기화), `nexa-shared-data.js`(코드 단일 소스), `today.js`(오늘의 NEXA),
-  `onboarding.js`, `hub-tools.js`, 그리고 `site/extra/*` 14개 허브의 인라인 스크립트 전체.
-- 이 파일들을 고치면 **브라우저에서 직접** 확인해야 한다(최소 390px·1280px 두 폭, 콘솔 에러 0).
+### B-5. 자동 테스트 공백 — 공통 JS 6종 해소(2026-12-16, `feat/core-regression-tests`), 허브 인라인 JS 잔여
+- `tests/run_js_tests.py` 는 기존 10종 + 공통 JS 6종(`nexa-sync`, `nexa-shared-data`, `today`, `onboarding`, `hub-tools`, `app`)으로 **총 16종** 확대되었고, `scripts/check_build.py` 에 `check_today_stats` 게이트가 추가됐다.
+- **남은 테스트 공백**: `site/extra/*` 14개 허브의 인라인 스크립트 전체.
+- 허브 인라인 스크립트를 고치면 **브라우저에서 직접** 확인해야 한다(최소 390px·1280px 두 폭, 콘솔 에러 0).
 
 ### B-6. 콘텐츠 신선도가 수동이다
 - `scripts/fetch_updates.py` 는 살아 있지만 **마지막 실행 기록이 2026-12-03**(`reports/last_run.json`)이고,
@@ -92,17 +91,17 @@
 - `deploy-main` 로컬 브랜치도 `root-pages/main` 을 추적하도록 설정돼 있고, `deploy-next`·`gh-pages` 는 추적이 없다.
   이름이 비슷해 혼동하기 쉬우므로 **배포는 `deploy-root` 만** 쓴다.
 
-### B-13. GitHub Actions 배포 전환 — 설정 2건 전환 완료, `github-pages` 환경 브랜치 정책에 `source` 추가 필요 (2026-12-16)
-- **상태(15:00 KST API 실측)**: Pages `build_type: workflow`, `status: built`(최신 빌드 `5ca217a`, 04:25Z), `default_branch: source`. 사용자가 Settings에서 ① Pages Source = GitHub Actions ② Default branch = source 를 변경 완료했다.
-  라이브 정상 확인(14:57 KST): `/ko/` HTTP 200, `md5` `220b23e339d80847664a071b4178491f` = `dist/ko/index.html`, `last-modified` 12-16 04:25:45Z(5ca217a 배포본). `/`·`/en/`·`/silver-palace/`·`/sitemap.xml` 모두 200.
-- **브랜치**: `ci/github-actions-pages`(워크플로 보완본 — `.github/workflows/*` 는 Pickle 토큰에 `workflows` 권한이 없어 git push 불가 → GitHub 웹 UI로 반영해야 함), `source` = `c05d305`(**merge 전**), `main` = `5ca217a`(롤백 기준 보존).
-- **⚠️ 미해결 블로커 — `github-pages` environment 배포 허용 브랜치**: `gh api repos/.../environments/github-pages/deployment-branch-policies` → `[{"name":"main","type":"branch"}]`, `deployment_branch_policy: {custom_branch_policies: true, protected_branches: false}`, `protection_rules: [branch_policy]`, `can_admins_bypass: true`. 이 정책은 12-15 01:26Z 환경 자동 생성 당시의 `main` 규칙이 남은 것이다.
-  → **Settings → Environments → github-pages → Deployment branches and tags → Add deployment branch → `source`** 추가 필요. **이 설정 없이 `source` 를 배포하면 `deploy` job이 스텝 전에 `Branch "source" is not allowed to deploy to github-pages due to environment protection rules` 로 실패한다**(사이트는 유지).
-- **워크플로 구조(보완)**: `build-and-test`(contents: read) → `prepare-pages`(pages: read; `configure-pages@v5` `enablement: false` + `upload-pages-artifact@v3`) → `deploy`(pages: write, id-token: write, `environment: github-pages`; `deploy-pages@v4`). `prepare-pages`·`deploy` 와 `upload-artifact` 스텝은 `github.ref == 'refs/heads/source' && (push || workflow_dispatch)` 일 때만 실행 — 작업 브랜치·PR에서는 skipped 이며 권한도 부여되지 않는다. 이 `if` 조건을 풀지 말 것.
-- **권한 근거**: `configure-pages@v5` 의 `enablement` 기본값은 `false` 이고, `enablement: false` 이면 `getPagesSite`(GET `/repos/{owner}/{repo}/pages`)만 호출한다 → GitHub REST 문서상 **Pages read** 권한으로 충분(`enablement: true` 일 때만 POST `createPagesSite` — pages: write + administration: write + 별도 토큰 필요, 미사용). `upload-pages-artifact@v3`·`download-artifact@v4` 는 런타임 토큰을 써서 별도 `pages`/`actions` 권한 불필요. `upload-artifact@v4` 는 `include-hidden-files: true` 필요(`dist/.nojekyll`; 기본값 false).
-- **동시성 분리**: `build-and-test` = `group: ci-${{ github.workflow }}-${{ github.ref }}`, `cancel-in-progress: ${{ github.ref != 'refs/heads/source' }}` / `prepare-pages`·`deploy` = `group: pages-deploy`, `cancel-in-progress: false`. 워크플로 최상위 `concurrency` 제거. GitHub 기본 queue(single)는 대기 1건만 유지(오래된 대기 취소 → 중간 커밋 건너뛰고 최신만 배포, 대기는 FIFO).
-- **정각 자동화**: `action.md` 4~5단계를 `source` 전용 + Actions 성공 확인 방식으로 **미리 정비**(`main` push 삭제), **`paused: true` 유지 중**. 워크플로 변경은 `git reset -- .github` 때문에 자동화 커밋에 실리지 않는다.
-- **롤백 기준**: `root-pages/main` = `5ca217a` 유지. Actions 배포 모드 복구 = `git revert <sha>` → `source` push. 첫 배포 실패 시: ① 환경 브랜치 정책에 `source` 추가 후 run Re-run ② 긴급 시 Settings → Pages → Source → Deploy from a branch → `main` `(root)` 로 되돌리면 `5ca217a` 재빌드. 상세는 `AGENTS.md` 4장 "롤백".
+### B-13. 해결됨(2026-12-16, `010eed5` · Run `49743905846`) — GitHub Actions 배포 전환 완료
+- PR #1(`ci/github-actions-pages` → `source`) 병합 및 `github-pages` 환경 `source` 허용 후 첫 운영 자동 배포(3-job: `build-and-test` → `prepare-pages` → `deploy`) 성공. `.nojekyll` 포함 확인 완료. `main` = `5ca217a` 롤백 아카이브 유지.
+- **비차단 참고(경고)**: Run `49743905846` 3개 job 모두에 `Node.js 20 is deprecated`(actions/checkout@v4, setup-python@v5, upload/download-artifact@v4, configure-pages@v5, deploy-pages@v4 → 현재 Node.js 24 강제 실행) 경고가 출력됨. 추후 워크플로 액션 버전 업그레이드 권장.
+
+### B-14. 010eed5 빌드 390px·1280px 브라우저 검수 경미 UI 이슈 (2026-12-16 확인, 서비스 차단 없음)
+- 검증 환경: `010eed5` `dist/` 로컬 서빙(`http://localhost:8765`) 내장 브라우저 실측(8개 페이지 × 390×844 / 1280×800, 가로 오버플로 0, 1st-party 콘솔 오류 0).
+- 발견 항목(모두 경미):
+  1. **390px 요약 칩 게임명 미표시**: `/codes/`("게임별 활성 코드 수"), `/calendar/`("게임별 일정 수"), `/my/`("가장 가까운 일정")에서 좁은 폭 칩에 숫자·`D-day`만 표시되고 게임/일정명이 생략됨.
+  2. **`/en/` 390px 카드 문구 말줄임 & 즐겨찾기 언어**: `Today on NEXA` 카드 라벨이 `"Unused cou..."`·`"Today's sch..."`로 잘림. `/ko/`에서 즐겨찾기한 게임이 `nexa:favs:v1`에 한국어명으로 저장되어 `/en/`에서도 한국어로 노출됨(`site/static/js/hub.js`·`onboarding.js`).
+  3. **`/my/` 초기 해시 스크롤 오프셋**: 첫 진입 시 `#tab-overview` 기준 스크롤로 상단 `h1` 상단이 고정 서브헤더 아래 약간 가려짐(`site/extra/my/index.html`).
+  4. **`/lol/` 챔피언 썸네일 외부 CDN 의존**: `증바람 12챔피언` 12개 초상화가 `ddragon.leagueoflegends.com` 외부 URL에 의존해 오프라인/차단 환경에서 이미지 깨짐으로 표시됨(`site/extra/lol/index.html`).
 
 ---
 

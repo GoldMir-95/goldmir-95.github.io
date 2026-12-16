@@ -7,6 +7,15 @@
 
 ## 2026-12-16
 
+### 16:55 — 공통 JS 회귀 테스트 확대(10→16종) 및 `today_stats` 빌드 게이트 추가 (브랜치 `feat/core-regression-tests`, PR 대기)
+- `tests/run_js_tests.py`: 기존 10종 유지 + 공통 JS 6종(`nexa-sync`, `nexa-shared-data`, `today`, `onboarding`, `hub-tools`, `app`) 자동 회귀 테스트 추가(총 16종, `-W error` 통과, 오류 주입 6/6 감지).
+- `scripts/check_build.py`: `validate_today_payload`·`check_today_stats` 추가 — `today_stats` 원본 블록 파싱 실패·필수 데이터 누락·초기값 `"—"` 누락 감지(정상 0건 `[]`은 허용, 오류 주입 9/9 감지).
+- 운영 서비스 코드·데이터·`dist/`·`.github/workflows/` 무변경(`dist/` 220파일 SHA-256 동일).
+- `HANDOFF.md`·`CHANGELOG.md`·`BUGS.md`(B-5·B-13·B-14) 갱신.
+
+### 16:28 — GitHub Actions 첫 운영 자동 배포 완료 (`010eed5`)
+- `010eed5` PR #1(`ci/github-actions-pages` → `source`) 병합 및 Run `49743905846` 3-job(`build-and-test` → `prepare-pages` → `deploy`) 성공. `.nojekyll` 포함 확인, Node.js 20 deprecation 경고(비차단) 기록.
+
 ### 15:10 — GitHub Actions 5대 안전성 검토·워크플로 보완 (작업 브랜치 `ci/github-actions-pages`, 미배포·`source` merge 전)
 
 - `.github/workflows/deploy-pages.yml` 보완 — **3-job 최소 권한 구조**: `build-and-test`(contents: read) → `prepare-pages`(pages: read, `configure-pages@v5` `enablement: false`, `upload-pages-artifact@v3`) → `deploy`(pages: write, id-token: write, `environment: github-pages`, `deploy-pages@v4`). `build-and-test`는 `upload-artifact@v4`(`include-hidden-files: true`)로 `dist` 전달.
