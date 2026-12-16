@@ -13,30 +13,30 @@
 | 가이드 | `data/guides/` **25편** × 3개 언어 |
 | 검색 색인 | `assets/data/search-<build_id>.json` **354항목** (118 × 3언어) |
 | 사이트맵 | **128 URL** · 피드 **20 item** |
-| 검사·테스트 | `check_build.py` **오류 0 · 경고 0** / `run_js_tests.py` **10종 전부 통과** |
+| 검사·테스트 | `check_build.py` **오류 0 · 경고 0** / `run_js_tests.py` **17종 전부 통과** |
 | 기술 스택 | Python 3.10+ 표준 라이브러리(빌더) · Vanilla HTML/CSS/JS · QuickJS(테스트 전용) |
 
 > React·Next.js·Vite·npm 프로젝트가 **아닙니다.** `npm install` 이 필요 없고, 빌드는 `python3` 한 줄입니다.
 > 백엔드 서버·DB·API도 없습니다. 사이트가 쓰는 유일한 네트워크 호출은 자기 검색 인덱스 JSON `fetch` 입니다.
+> AI 협업 · 탐색 기준 문서: **[AGENTS.md](AGENTS.md) → [HANDOFF.md](HANDOFF.md) → [FILE_MAP.md](FILE_MAP.md)**
 
 ---
 
 ## 1. 로컬에서 5분 안에 띄우기
 
 ```bash
-cd gmeta-hub
-
+# 저장소 루트 디렉터리에서 실행
 python3 --version                  # 3.10 이상 (f-문자열·`X | None` 문법 사용)
 python3 scripts/build.py --clean   # dist/ 생성 (config.json 의 site_origin 사용)
 python3 scripts/check_build.py     # → [check] 콘텐츠 페이지 114 · HTML 135 · 오류 0 · 경고 0
 python3 -m http.server -d dist 8080   # http://localhost:8080/ko/  (경로 확인용)
 ```
 
-JS 테스트까지 돌리려면 (선택):
+JS 테스트까지 돌리려면:
 
 ```bash
-pip install -r tests/requirements-dev.txt   # quickjs>=1.19
-python3 tests/run_js_tests.py               # 계산기·검색·필터·방문 기록·행동 집계 10종
+python3 -m pip install -r tests/requirements-dev.txt   # quickjs>=1.19
+python3 -W error tests/run_js_tests.py                 # 계산기·검색·공통 JS·UX 회귀 17종
 ```
 
 - 빌드는 **결정적**입니다. 입력이 그대로면 `build.py --clean` 을 다시 돌려도 `git status` 가 비어 있습니다
@@ -92,55 +92,20 @@ gmeta-hub/
 ## 3. 브랜치와 배포 — **읽고 나서 손대기**
 
 **운영 저장소는 하나 — `https://github.com/GoldMir-95/goldmir-95.github.io.git`** 입니다.
-작업 환경마다 git 리모트 별칭이 다르므로(`root-pages` 일 수도, `origin` 일 수도 있음) **이름이 아니라 `git remote -v` 로 URL을 확인**하세요.
+작업 환경마다 git 리모트 별칭(`origin`·`root-pages` 등)과 클론 경로가 다르므로 **별칭이 아니라 `git remote -v` 로 실제 URL을 확인**하세요.
 
-| 리모트(이 작업환경) | 주소 | 역할 |
-|---|---|---|
-| `root-pages` | `https://github.com/GoldMir-95/goldmir-95.github.io.git` | **운영.** `source`=전체 소스(현재 기본 브랜치), `main`=`5ca217a` 롤백 기준 아카이브 |
-| `origin` | `https://github.com/GoldMir-95/Partner.git` | 12-15 이전 `/Partner/` 서브패스 배포 시절의 **레거시.** 지금 라이브와 무관 — push 금지 |
+- **기본 브랜치(소스)**: `source` — `source` 에 병합(push)되면 `.github/workflows/deploy-pages.yml` 이 `build-and-test` → `prepare-pages` → `deploy` 3단계로 GitHub Pages에 자동 배포합니다.
+- **작업 브랜치·PR**: `ci/*`·`feat/*`·`fix/*`·`docs/*` 브랜치 push·PR 에서는 `build-and-test` 검증만 실행됩니다(`prepare-pages`·`deploy` skipped).
+- **롤백 아카이브**: `main` (`5ca217a`)은 비상 롤백 전용으로 보존합니다(직접 push 금지).
+- **레거시 주의**: `https://github.com/GoldMir-95/Partner.git` 는 과거 `/Partner/` 서브패스 시절 저장소로 push 금지입니다.
 
-**현재 배포 방식 — GitHub Actions (2026-12-16 14:55 KST 전환됨)**
-
-- 저장소 설정: Pages Source = **`GitHub Actions`** (`build_type: workflow`), 기본 브랜치 = **`source`**.
-- `source` 브랜치 push(또는 `source` 에서 `workflow_dispatch`) → `.github/workflows/deploy-pages.yml` 가
-  **`build-and-test`**(contents: read — 빌드·`check_build.py`·`run_js_tests.py`·필수 산출물 확인·`dist` 아티팩트 업로드) →
-  **`prepare-pages`**(pages: read — `configure-pages@v5` `enablement: false`, `upload-pages-artifact@v3`) →
-  **`deploy`**(pages: write, id-token: write, environment `github-pages` — `deploy-pages@v4`) 순서로 배포합니다.
-- 작업 브랜치(`ci/**`·`feat/**`·`fix/**`·`docs/**`) push·PR 에서는 `build-and-test` 만 실행하고 `prepare-pages`·`deploy` 는 skipped 입니다(권한도 부여되지 않음).
-- 동시성: `build-and-test` 는 `ci-<workflow>-<ref>` 그룹(개발 브랜치는 새 커밋 시 이전 테스트만 취소, `source` 빌드는 취소 안 함),
-  `prepare-pages`·`deploy` 는 `pages-deploy` 그룹(`cancel-in-progress: false`, 진행 중 배포는 취소하지 않음). GitHub 기본 queue(single)라 대기 작업은 최신 1건만 남습니다.
-- ⚠️ **첫 배포 전 사용자 설정 필요**: **Settings → Environments → `github-pages` → Deployment branches and tags → Add deployment branch → `source`**.
-  현재 정책이 `main` 하나뿐이라(API 실측) 이 설정 없이 배포하면 deploy job 이 environment protection rule 로 실패합니다.
-- ⚠️ `.github/workflows/*` 는 Pickle GitHub App 토큰에 `workflows` 권한이 없어 git push 가 거부됩니다 — GitHub 웹 UI 로 수정합니다.
-- **롤백 기준 `main` = `5ca217a`**. Actions 배포 복구는 `git revert <sha>` → `source` push. 긴급 시 **Settings → Pages → Source → Deploy from a branch → `main` / `(root)`** 로 되돌리면 `5ca217a` 가 다시 빌드됩니다. `main` 은 push 하지 말고 보존합니다.
-- 배포 확인: `curl -s -o /dev/null -w "%{http_code}" https://goldmir-95.github.io/ko/` → 200, `md5sum` 으로 라이브 HTML과 `dist/ko/index.html` 대조.
-
-| 로컬 브랜치 | 내용 | 상태 |
-|---|---|---|
-| `ci/github-actions-pages` | CI 워크플로·문서 (기준 `source` = `c05d305`) | 작업 브랜치 — `source` merge 전 |
-| `main` | 소스 + `dist/` (로컬 기준 `c05d305`) | 과거 작업 기준. 이제 작업 기준은 `source` |
-| `deploy-root` | `dist/` 미러 (커밋 메시지 `배포: …`) | `root-pages/main` 미러 — 이제 배포에는 쓰지 않음(롤백 참고용) |
-| `deploy-main`, `deploy-next` | 과거 배포 미러 | 더 이상 쓰지 않음(히스토리 보존용) |
-| `gh-pages` | 12-15 초기 배포본 | 레거시 |
-
-**작업 · 반영 절차 (리모트 별칭에 의존하지 않음)**
+상세 배포·권한·롤백·AI 공동 개발·WIP 규칙은 단일 기준 문서인 **[AGENTS.md](AGENTS.md) 4장**과 **[HANDOFF.md](HANDOFF.md)**를 따릅니다.
 
 ```bash
 REPO_URL=https://github.com/GoldMir-95/goldmir-95.github.io.git   # git remote -v 로 확인
-git clone --branch source "$REPO_URL" gmeta-hub   # 기본 브랜치도 source
-# 이미 클론이 있으면: git fetch "$REPO_URL" source && git checkout -B ci/<목적> "$REPO_URL/source"
-
-# 1) 최신 source 동기화 → 작업 브랜치에서 빌드·검사·테스트 → 커밋 → 작업 브랜치 push
-python3 scripts/build.py --clean && python3 scripts/check_build.py && python3 tests/run_js_tests.py
-git add -A && git commit -m "feat: …"          # dist/ 변경분도 함께 커밋
-git fetch "$REPO_URL" source && git rebase "$REPO_URL/source"   # 다른 AI 커밋 위에 rebase
-git push "$REPO_URL" HEAD:ci/<목적>            # 작업 브랜치 push → build-and-test 만 실행
-
-# 2) source 반영(사용자 승인 후) → PR merge(또는 fast-forward push) → Actions 가 검증 후 자동 배포
+git clone --branch source "$REPO_URL"                              # 기본 브랜치 = source
+# 작업 반영: 작업 브랜치에서 빌드·검사·테스트(17종) → 커밋 → push → source 대상 PR
 ```
-
-> ⚠️ `Partner` 저장소(`origin` 별칭) 쪽 `main`·`gh-pages` 는 **구버전**입니다. 그대로 push하면 `/Partner/` 기준으로 빌드된
-> 옛 사이트가 되살아납니다. 손대지 마세요. 자세한 주의사항은 [BUGS.md](BUGS.md).
 
 ---
 

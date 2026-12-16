@@ -46,8 +46,8 @@
 - `dist/_headers` 는 Cloudflare Pages·Netlify 규약. 현재 호스팅(GitHub Pages)은 무시한다.
 - 캐시·보안 헤더를 실제로 적용하려면 Cloudflare Pages 로 옮기거나 메타 태그/CSP를 HTML에 넣어야 한다.
 
-### B-5. 자동 테스트 공백 — 공통 JS 6종 해소(2026-12-16, `feat/core-regression-tests`), 허브 인라인 JS 잔여
-- `tests/run_js_tests.py` 는 기존 10종 + 공통 JS 6종(`nexa-sync`, `nexa-shared-data`, `today`, `onboarding`, `hub-tools`, `app`)으로 **총 16종** 확대되었고, `scripts/check_build.py` 에 `check_today_stats` 게이트가 추가됐다.
+### B-5. 자동 테스트 공백 — 공통 JS 6종·UX 회귀 해소(2026-12-16), 허브 인라인 JS 잔여
+- `tests/run_js_tests.py` 는 기존 10종 + 공통 JS 6종 + UX 회귀 1종으로 **총 17종** 확대되었고, `scripts/check_build.py` 에 `check_today_stats` 게이트가 추가됐다.
 - **남은 테스트 공백**: `site/extra/*` 14개 허브의 인라인 스크립트 전체.
 - 허브 인라인 스크립트를 고치면 **브라우저에서 직접** 확인해야 한다(최소 390px·1280px 두 폭, 콘솔 에러 0).
 
@@ -57,11 +57,9 @@
 - 코드·일정·피드의 "확인 시각"은 사람이(또는 정각 작업이) 손으로 올린다. 화면마다 시각이 어긋난 사고가 반복됐다
   (04시·10시 혼재). 로드맵 #10의 자동 검증이 필요한 이유.
 
-### B-7. `README_KR.md` 가 낡았다
-- 이 문서는 12-15 시점 기준이라 실제와 다르다: `.github/workflows/deploy-pages.yml`·`auto-update.yml`(없음),
-  `/Partner/` 서브패스(현재 루트), "페이지 75개"(현재 114), "가이드 6편"(현재 25편), "게임 4종".
-- **현재 사실은 README.md·ARCHITECTURE.md 를 따른다.** README_KR.md 는 가이드 JSON 형식·데이터 정책 서술을
-  참고할 때만 읽는다.
+### B-7. `README_KR.md` 아카이브화 안내 추가(2026-12-16)
+- 이 문서는 12-15 `/Partner/` 시점 기준이라 현재 구조와 다르다(페이지 75개, 가이드 6편 등).
+- 삭제하지 않고 상단에 최신 기준 문서(`AGENTS.md`·`HANDOFF.md`·`FILE_MAP.md`·`README.md`) 안내 배너를 추가해 오인을 방지했다.
 
 ### B-8. 루트 잔여 파일 2개 (빌드 미참조)
 - `lol-data.new.json`(57KB), `lol_add.css`(7.5KB) — `assemble_lol.py` 전용이었고 빌드에서 참조하지 않는다.
@@ -95,12 +93,25 @@
 - PR #1(`ci/github-actions-pages` → `source`) 병합 및 `github-pages` 환경 `source` 허용 후 첫 운영 자동 배포(3-job: `build-and-test` → `prepare-pages` → `deploy`) 성공. `.nojekyll` 포함 확인 완료. `main` = `5ca217a` 롤백 아카이브 유지.
 - **비차단 참고(경고)**: Run `49743905846` 3개 job 모두에 `Node.js 20 is deprecated`(actions/checkout@v4, setup-python@v5, upload/download-artifact@v4, configure-pages@v5, deploy-pages@v4 → 현재 Node.js 24 강제 실행) 경고가 출력됨. 추후 워크플로 액션 버전 업그레이드 권장.
 
-### B-14. 해결됨(2026-12-16, `fix/mobile-global-ux` PR) — 010eed5 빌드 390px·1280px 브라우저 검수 경미 UI 이슈 4건
-- 4개 항목 모두 수정 및 360·390·768·1280·1920px·다크/라이트 모드·자동 회귀 테스트(`run_ux_regressions` #17) 검증 완료:
+### B-14. 해결됨(2026-12-16, PR #3 `a8a0d1f` · Run `49757267029` 운영 배포 완료) — 010eed5 빌드 390px·1280px 브라우저 검수 경미 UI 이슈 4건
+- 4개 항목 모두 수정 및 360·390·768·1280·1920px·다크/라이트 모드·뒤로가기 스크롤 복원·자동 회귀 테스트(`run_ux_regressions` #17) 검증 후 운영 배포 완료:
   1. **390px 요약 칩 게임명 미표시** → `nexa-chrome.css` `≤520px` `.nx-strip-art li` `font-size: 0` 제거·줄바꿈 적용.
   2. **`/en/` 390px 카드 문구 말줄임 & 즐겨찾기 언어** → `style.css` `.today-label` 줄바꿈 허용 + `hub.js` 현재 페이지 언어(`ko`/`en`/`zh-Hant`) 이름·링크 동적 해석(`localStorage` 호환 유지).
   3. **`/my/` 초기 해시 스크롤 오프셋** → `/my/`(및 `/codes/`·`/calendar/`) `setTab(name, skipHash)`·`/my/` `hashchange`·`.nx-tab scroll-margin-top` 적용(브라우저 기본 `scrollRestoration="auto"` 뒤로가기 스크롤 복원 유지).
   4. **`/lol/` 챔피언 썸네일 외부 CDN 의존** → `lol/index.html`에 capture-phase `error` 대체 UI(`.lol-img-fb` 모노그램 배지) 추가(정상 환경은 기존 이미지 유지).
+
+### B-15. 미해결(2026-12-16 업무 008-A 브라우저 실측 재현) — 6개 독립 게임 허브 뒤로가기·새로고침 시 스크롤 위치 소실
+- **대상**: `site/extra/{lol,pokemon,maplestory,arc-raiders,tft,sts2}/index.html` (6개 허브 전부)
+- **검증 환경**: Playwright Chromium · 로컬 `dist/`(`a8a0d1f`) · 390px 및 1280px
+- **정상 확인 항목**:
+  - 최초 진입 위치: 6개 모두 `scrollY = 0`, `overflowX = 0`, 고정 헤더(`.nx-top` + `.nx-tabbar` 하단 `112px`) 아래에 `h1` 위치(`146~160px`, **가려짐 없음**).
+  - 해시 URL 직접 진입(`#tab-augments`, `#tab-type`, `#tab-boss`, `#tab-planner`, `#tab-items`, `#tab-builds`): 해당 탭 활성화, `scrollY = 0`, **가려짐 없음**.
+  - 탭 전환 및 새로고침 시 선택한 탭(`aria-selected="true"`·URL 해시) 유지.
+- **실제 재현된 결함**:
+  1. **다른 페이지 이동 후 뒤로가기**: 6개 허브 모두 390px·1280px에서 `y=600` 스크롤 → `/ko/` 이동 → 브라우저 뒤로가기 시 스크롤이 **`600 → 0`**으로 초기화됨.
+  2. **탭 전환 후 스크롤 상태에서 새로고침**: 6개 허브 모두 `y=450` 스크롤 후 새로고침 시 **`450 → 0`**으로 초기화됨.
+- **원인**: 각 허브 인라인 스크립트가 `history.scrollRestoration = 'manual'`을 설정하고 초기 진입 시 기본 `#tab-*` 해시를 URL에 기록한 뒤 `resetTop()`에서 `window.scrollTo(0, 0)`을 실행함.
+- **처리**: 업무 008-A는 점검·기록까지만 수행(운영 코드 미수정). 업무 008-B에서 `/my/`·`/codes/`·`/calendar/` 패턴(`skipHash` + 기본 `scrollRestoration="auto"`) 적용 예정.
 
 ---
 

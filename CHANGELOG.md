@@ -7,7 +7,17 @@
 
 ## 2026-12-16
 
-### 17:15 — 모바일·글로벌 UX 4종 개선 및 회귀 테스트(#17) 추가 (브랜치 `fix/mobile-global-ux`, PR 대기)
+### 17:55 — 멀티 디바이스 인수인계·AI 문서 효율화 및 6개 허브 스크롤 점검 기록 (브랜치 `docs/ai-workflow-optimization`, PR 대기)
+- `FILE_MAP.md` 신설: 기능별 담당 파일·핵심 함수·데이터·연관 기능·필수 테스트·주의사항 매핑.
+- `HANDOFF.md`·`AGENTS.md`·`README.md`·`ARCHITECTURE.md`: 현재 작업 상태 보드, 멀티 디바이스·AI 교대 재개 절차 및 WIP 규칙 추가, 로컬 경로·원격 별칭 의존성 제거 및 중복 문구 단일화.
+- `README_KR.md`: 삭제 없이 상단에 최신 기준 문서(`AGENTS.md`·`HANDOFF.md`·`FILE_MAP.md`·`README.md`) 안내 배너 추가.
+- `BUGS.md`(`B-15`): 업무 008-A 6개 독립 허브(`lol`, `pokemon`, `maplestory`, `arc-raiders`, `tft`, `sts2`) 390·1280px Playwright 스크롤 점검 결과 기록(운영 코드 무변경, `dist/` 무변경).
+
+### 17:51 — PR #3 병합 및 운영 자동 배포 완료 (`a8a0d1f`, 커밋 `3a36979`)
+- `3a36979`: 병합 전 게이트에서 발견된 `/my/`·`/codes/`·`/calendar/` 뒤로가기 스크롤 복원 방해(`scrollRestoration="manual"`·`resetTopForTabHash`) 제거 및 회귀 테스트 보강.
+- `a8a0d1f`: PR #3(`fix/mobile-global-ux` → `source`) 정상 병합 및 Run `49757267029` 3-job(`build-and-test` → `prepare-pages` → `deploy`) 성공. 운영 12경로 HTTP 200 및 `dist/` MD5 12/12 일치 확인.
+
+### 17:15 — 모바일·글로벌 UX 4종 개선 및 회귀 테스트(#17) 추가 (`135df35` → `3a36979`, PR #3)
 - `site/static/css/nexa-chrome.css`: `≤520px` `.nx-strip-art li` `font-size: 0` 제거로 `/codes/`·`/calendar/`·`/my/` 등 모바일 요약 칩의 게임명·일정명 복원 + `.nx-tab` `scroll-margin-top` 추가.
 - `site/static/css/style.css` · `site/static/js/hub.js`: `/en/` `Today on NEXA` 라벨 줄바꿈 허용(잘림 해소) + 즐겨찾기/최근 방문 칩을 현재 페이지 언어(ko/en/zh-Hant) 이름·링크로 표시(`localStorage` 데이터 호환·유지).
 - `site/extra/{my,codes,calendar}/index.html`: 초기 진입 시 기본 탭의 해시 강제 스크롤 제거(`skipHash` + `/my/` `hashchange`), 고정 서브헤더 아래 `h1` 가림 해소 및 브라우저 기본 뒤로가기 스크롤 복원(`scrollRestoration=auto`) 유지.

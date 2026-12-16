@@ -9,14 +9,15 @@
 
 ```
 config.json ─┐
-data/*.json ─┼─▶  scripts/build.py  ─▶  dist/  ─▶  root-pages/main 푸시  ─▶  GitHub Pages (루트)
-site/templates/base.html ─┤         (HTML 135 · 220 files)                      goldmir-95.github.io
+data/*.json ─┼─▶  scripts/build.py  ─▶  dist/  ─▶  source push → GitHub Actions  ─▶  GitHub Pages (루트)
+site/templates/base.html ─┤         (HTML 135 · 220 files)                             goldmir-95.github.io
 site/static/{css,js,img} ─┤
 site/extra/<slug>/index.html ─┘
                                      ▲
                     scripts/check_build.py (오류 0/경고 0 게이트)
-                    tests/run_js_tests.py (QuickJS 10종)
+                    tests/run_js_tests.py (QuickJS 17종)
 ```
+> 기능별 파일·함수·테스트 빠른 조회는 **[FILE_MAP.md](FILE_MAP.md)**를 참고하세요.
 
 - **서버·DB·API 없음.** 런타임은 정적 파일 + 브라우저 `localStorage` 뿐입니다.
 - 사이트 JS가 바깥으로 보내는 요청은 **단 하나**: `search.js` 가 자기 검색 인덱스 JSON을 `fetch` 하는 것
@@ -177,24 +178,18 @@ site/extra/<slug>/index.html      완성된 단일 HTML (자체 <style>·<script
    타이틀별 대표 이미지 파일 존재·카드에 사용, `data-hub-personal`·즐겨찾기 버튼 수, 메인 카피 3언어
 9. 브랜드·로케일 검사(`check_brand_and_locale`) — 심볼 경로·`lang` 속성·`hreflang` 정합
 
-### 7-2. `tests/run_js_tests.py` — QuickJS 실행 검증 (10종)
+### 7-2. `tests/run_js_tests.py` — QuickJS 실행 검증 (17종)
 
 | 테스트 | 확인 내용 |
 |---|---|
-| `calculator.js` | 유효 DPS·TTK·감소율·표/차트 행 수 |
-| `characters.js` | 초기 표시 카드 수·필터 |
-| `map.js` | 진행률 저장·필터 후 완료 수 |
-| `search.js` | 별칭·초성·오타·두 토큰 검색 |
-| `genre.js` | 장르 탭 필터 |
-| `search index` | 354항목·22개 검색어·`롤`→리그 오브 레전드·`ㅍㅋㅁ`→포켓몬 |
-| `hub.js` | 최근 방문·즐겨찾기 토글 |
-| `search ui` | 칩·`증바람` 결과 |
-| `chrome.js` | 방문 기록 4가지 경우 |
-| `chrome.js 분석` | 조회/검색 0건/즐겨찾기 이벤트 |
+| `calculator.js` · `characters.js` · `map.js` · `genre.js` | DPS/TTK·도감 필터·지도 진행률·장르 탭 필터 |
+| `search.js` · `search index` · `search ui` | 별칭·초성·오타·354항목 색인·검색 칩 UI |
+| `hub.js` · `chrome.js` · `chrome.js 분석` | 즐겨찾기·최근 방문·방문 기록·행동 집계 |
+| `nexa-sync.js` · `nexa-shared-data.js` · `today.js` · `onboarding.js` · `hub-tools.js` · `app.js` | 탭 간 동기화·리딤 코드 단일 소스·오늘의 NEXA·온보딩·체크리스트/탭·전역 단축키 |
+| `UX 회귀` (`run_ux_regressions`) | 다국어 즐겨찾기·모바일 칩·Today 줄바꿈·MY/Codes/Calendar 스크롤(`scrollRestoration="manual"` 금지)·LoL 대체 UI |
 
-**커버리지 공백(중요)**: `nexa-sync.js`·`nexa-shared-data.js`·`today.js`·`onboarding.js`·`hub-tools.js`,
-그리고 `site/extra/*` 허브 내부 인라인 스크립트는 **자동 테스트가 없습니다.** 이들을 고치면
-브라우저(390px 포함)에서 직접 확인해야 합니다.
+**남은 커버리지 공백**: `site/extra/*` 독립 허브 내부 인라인 스크립트는 자동 테스트가 없습니다.
+이들을 고치면 브라우저(390px·1280px)에서 직접 확인하고 결과를 기록해야 합니다. 상세 매핑은 [FILE_MAP.md](FILE_MAP.md) 참고.
 
 ## 8. 수집·번역 파이프라인 (수동 실행)
 

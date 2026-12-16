@@ -3,7 +3,7 @@
 이 저장소는 **여러 AI(Pickle, Gemini/Antigravity, ChatGPT 등)가 번갈아 작업**합니다.
 아래 규칙은 "누가 작업해도 사이트가 깨지지 않게" 하기 위한 최소 계약입니다. 위반하면 대개 라이브가 깨집니다.
 
-작업 순서: **이 문서 → [HANDOFF.md](HANDOFF.md) → (필요하면) [ARCHITECTURE.md](ARCHITECTURE.md)·[DESIGN.md](DESIGN.md) → [BUGS.md](BUGS.md)**
+작업 순서: **이 문서(`AGENTS.md`) → [HANDOFF.md](HANDOFF.md) → [FILE_MAP.md](FILE_MAP.md) → (필요하면) [ARCHITECTURE.md](ARCHITECTURE.md)·[DESIGN.md](DESIGN.md) → [BUGS.md](BUGS.md)**
 
 ---
 
@@ -11,26 +11,26 @@
 
 1. **`dist/` 를 손으로 고치지 않는다.** `dist/` 는 `scripts/build.py` 산출물이다.
 2. **`main`(=`5ca217a`)에 직접 push 하지 않는다.** 소스 기준은 **`source`** 브랜치다(현재 저장소 기본 브랜치 = `source`).
-   - **현재 운영 배포(2026-12-16 14:55 KST 전환 완료):** Pages Source = `GitHub Actions`(`build_type: workflow`). `source` 브랜치 push(또는 `source` 에서의 `workflow_dispatch`) 시 GitHub Actions(`.github/workflows/deploy-pages.yml`)가 빌드·검사·테스트 후 GitHub Pages 공식 Actions로 배포한다. `main` 은 더 이상 배포 대상이 아니라 롤백 기준(`5ca217a`) 보존용 아카이브다.
+   - **현재 운영 배포(2026-12-16 전환 완료):** Pages Source = `GitHub Actions`(`build_type: workflow`). `source` 브랜치 push(또는 `source` 에서의 `workflow_dispatch`) 시 GitHub Actions(`.github/workflows/deploy-pages.yml`)가 빌드·검사·테스트 후 GitHub Pages 공식 Actions로 배포한다. `main` 은 더 이상 배포 대상이 아니라 롤백 기준(`5ca217a`) 보존용 아카이브다.
    - **Pages 설정(`build_type`, `source` 등)은 사용자만 바꾼다.** AI는 Settings 변경·`gh api ... -X PATCH` 를 하지 않는다.
-3. **리모트 별칭에 의존하지 않는다.** 작업 전 `git remote -v` 로 실제 URL을 확인한다. 유효한 저장소는 `https://github.com/GoldMir-95/goldmir-95.github.io.git` 하나뿐이다(이 작업환경의 별칭은 `root-pages` 일 뿐, 다른 AI 환경에서는 `origin` 등 이름이 다를 수 있다). `https://github.com/GoldMir-95/Partner.git` 는 레거시 저장소 — push 금지. 자세한 규칙은 4장 "공동 개발(AI 교대) 규칙".
+3. **리모트 별칭·로컬 경로에 의존하지 않는다.** 작업 전 `git remote -v` 로 실제 URL을 확인한다. 유효한 운영 저장소는 `https://github.com/GoldMir-95/goldmir-95.github.io.git` 하나뿐이다(환경마다 별칭이 `origin`·`root-pages` 등으로 다르다). `https://github.com/GoldMir-95/Partner.git` 는 레거시 저장소 — push 금지. 자세한 규칙은 4장 "공동 개발(AI 교대) 규칙".
 4. **검사·테스트가 통과하지 않으면 커밋하지 않는다** (아래 3장).
-5. **시크릿·개인정보를 넣지 않는다** (아래 6장).
+5. **시크릿·개인정보·비공개 사업 전략을 넣지 않는다** (아래 6장).
 6. **확인되지 않은 수치를 채우지 않는다.** 출처와 확인일이 없는 데이터는 커밋 금지.
 7. **인수인계 시 `HANDOFF.md`·`CHANGELOG.md`·`BUGS.md` 를 같은 커밋에서 갱신한다.**
-8. **AI 변경 시 반드시 최신 `source` 를 먼저 동기화하고 작업 단위별로 커밋·push 한다.** (아래 4장 절차)
+8. **AI 변경 시 작업 전 열린 PR·최신 `source` 를 먼저 확인·동기화하고 작업 단위별로 커밋·push 한다.** (아래 4장 절차)
 9. **DB·외부 서비스 설정이 필요한 작업은 별도로 기록한다.** (아래 4장 — 사용자 수동 설정)
-10. **`.github/workflows/*` 는 git push로 수정하지 못한다**(Pickle GitHub App 토큰에 `workflows` 권한 없음 → push 거부). 워크플로 변경은 정확한 diff를 메인 에이전트에 넘겨 GitHub 웹 UI로 반영한다.
+10. **`.github/workflows/*` 는 승인 없이 수정하지 않는다.** (일부 GitHub App 토큰은 `workflows` 권한이 없어 push가 거부될 수 있으며, 변경 시 정확한 diff를 사용자/메인 에이전트 승인 후 반영한다.)
 
 ## 2. 건드리면 안 되는 파일
 
 | 경로 | 이유 | 예외 |
 |---|---|---|
 | `dist/**` | 빌드 산출물. 다음 빌드에서 사라진다 | 없음 (빌드만이 쓴다) |
-| `.git/` 내부, `deploy-root` 브랜치 작업 내용 | 라이브 그 자체 | 배포 절차(4장)에서만 |
+| `.git/` 내부, `main`(`5ca217a`)·과거 `deploy-root` | 롤백 기준 아카이브 | 롤백 절차(4장)에서만 |
 | `site/extra/<slug>/` 를 **등록 없이** 추가 | `EXTRA_APPS` 에 없으면 조용히 배포 제외 | 5장의 4종 세트를 함께 등록할 때 |
-| `assemble_lol.py`, `lol-data.new.json`, `lol_add.css` | 일회성 잔여물(참조 파일 없음) | 삭제 제안만 |
-| `README_KR.md` | 12-15 시점 문서. 현재 사실과 다름 | 고칠 거면 README.md 로 통합 후 정리 |
+| `assemble_lol.py`, `lol-data.new.json`, `lol_add.css` | 일회성 잔여물(참조 파일 없음) | 삭제 제안만(임의 삭제 금지) |
+| `README_KR.md` | 12-15 `/Partner/` 시점 아카이브 문서 | 상단 최신 문서 안내만 유지(임의 삭제 금지) |
 | `localStorage` 키 이름(`nexa:*:v1`) | 사용자 데이터·동기화 감시 목록이 물려 있음 | 버전 업 + 마이그레이션을 함께 설계 |
 | `config.json` 의 `site_origin`/`base_path` | canonical·sitemap·링크 전체에 영향 | 도메인 전환 결정이 있을 때만 |
 | `data/registry.json` + `data/genres.json` 중 하나만 | 빌드가 멈춤(장르 누락) | 항상 같이 고친다 |
@@ -40,135 +40,105 @@
 ```bash
 python3 scripts/build.py --clean     # dist/ 재생성
 python3 scripts/check_build.py       # → "오류 0 · 경고 0" 이어야 통과
-python3 tests/run_js_tests.py        # → "모든 스크립트 동작 확인" (10종)
+python3 -W error tests/run_js_tests.py   # → "모든 스크립트 동작 확인" (17종)
 ```
 
 - `check_build.py` 가 오류를 내면 **배포 금지**. 메시지에 파일·앵커·개수가 찍힌다.
-- 경고(warning)도 0을 유지한다(광고·출처 누락 등 품질 신호).
+- 경고(warning)도 0을 유지한다(광고·출처 누락·`today_stats` 이상 등 품질 신호).
 - 빌드는 결정적이다: 입력이 그대로면 `git status` 가 비어야 한다. 빌드 후 diff가 생겼다면
   **입력이 실제로 바뀐 것**(또는 비결정 코드를 넣은 것)이므로 원인을 확인한다.
-- JS 테스트 의존성: `pip install -r tests/requirements-dev.txt` (quickjs). 커버리지 공백은
-  `nexa-sync.js`·`nexa-shared-data.js`·`today.js`·`onboarding.js`·`hub-tools.js`·허브 인라인 스크립트
-  → 이들을 고쳤으면 **브라우저 390px·1280px 검수 기록을 남긴다**.
+- JS 테스트 의존성: `python3 -m pip install -r tests/requirements-dev.txt` (`quickjs>=1.19`).
+  공통 JS(`nexa-sync`, `nexa-shared-data`, `today`, `onboarding`, `hub-tools`, `app`) 및 UX 회귀까지 17종이 자동 검증된다.
+  남은 커버리지 공백은 **`site/extra/*` 독립 허브 인라인 스크립트** → 이들을 고쳤으면 **브라우저 390px·1280px 검수 기록을 남긴다**.
 
 ### 화면 검수 기준 (UI를 건드렸을 때)
 
-- 두 폭: **390×844**(또는 375) · **1280**. 판정: `document.scrollWidth === document.clientWidth`.
+- 두 폭: **390×844**(또는 360·375) · **1280**. 판정: `document.scrollWidth === document.clientWidth`.
 - 콘솔 에러 0, 이미지 깨짐 0, 캐시버스터 `?v=<배포커밋>` 로 확인.
 - 표는 페이지 오버플로 0이면 되고, 표 **내부** 가로 스크롤은 허용(설계).
 
 ## 4. 브랜치·배포·자동화
 
-> **현재 상태(2026-12-16 15:00 KST 실측)** — 사용자가 Settings 2건을 변경 완료: ① Pages Source = **`GitHub Actions`** (`build_type: workflow`) ② Default branch = **`source`**.
-> `root-pages/main` = `5ca217a` 는 롤백 기준 아카이브로만 보존한다(직접 push·변경 금지). 현재 라이브는 이 배포본 그대로다.
-> ⚠️ **첫 `source` 배포 전에 사용자가 할 설정이 하나 남아 있다**: `github-pages` 환경의 Deployment branches 정책이 **`main` 하나뿐**이다(`gh api .../environments/github-pages/deployment-branch-policies` 실측: `[{name: "main", type: "branch"}]`, `custom_branch_policies: true`, `protected_branches: false`). → **Settings → Environments → `github-pages` → Deployment branches and tags → Add deployment branch → `source`**.
-> 이 규칙이 없으면 `source` push 시 `deploy` job 이 첫 스텝 전에 `Branch "source" is not allowed to deploy to github-pages due to environment protection rules` 로 실패한다(사이트는 이전 배포 유지, `build-and-test`·`prepare-pages`는 성공).
+> **현재 상태(운영 가동 중)** — Settings 완료: ① Pages Source = **`GitHub Actions`** (`build_type: workflow`) ② Default branch = **`source`** ③ `github-pages` 환경 Deployment branches에 `source` 허용 완료.
+> 운영 저장소 `main` = `5ca217a` 는 롤백 기준 아카이브로만 보존한다(직접 push·변경 금지).
 
 ```
-작업 브랜치(ci/**·feat/**·fix/**·docs/**) push / PR
+작업 브랜치(ci/**·feat/**·fix/**·docs/**·wip/**) push / PR
   └─ build-and-test job만 실행 (prepare-pages·deploy skipped)     ← 작업 검증 (권한: contents: read)
 
 source push (또는 source에서 workflow_dispatch)
   ├─ build-and-test  [contents: read]
-  │    빌드 → check_build → JS 테스트 → 필수 산출물 확인 → dist 아티팩트 업로드(upload-artifact@v4, include-hidden-files: true)
+  │    빌드 → check_build → JS 테스트(17종) → 필수 산출물 확인 → dist 아티팩트 업로드(include-hidden-files: true)
   ├─ prepare-pages   [pages: read]
   │    dist 다운로드 → configure-pages@v5(enablement: false) → upload-pages-artifact@v3
   └─ deploy          [pages: write, id-token: write, environment: github-pages]
        deploy-pages@v4 → GitHub Pages (공식 Actions, dist/)
 
-[롤백 기준] root-pages/main = 5ca217a (유지 — Settings → Pages → Source를 브랜치로 되돌리면 즉시 복구)
+[롤백 기준] main = 5ca217a (유지 — Settings → Pages → Source를 브랜치로 되돌리면 즉시 복구)
 ```
 
 ### 자동 배포 워크플로 (`.github/workflows/deploy-pages.yml`)
 
 - **트리거**: `push` — `source`, `ci/**`, `feat/**`, `fix/**`, `docs/**` / `pull_request` — `source` / `workflow_dispatch`.
 - **작업 브랜치·PR**: `build-and-test` job만 실행. `prepare-pages`·`deploy` 는 **skipped** 이며, skipped job에는 권한이 부여되지 않는다.
-  - work-branch 안전장치 `if: github.ref == 'refs/heads/source' && (push || workflow_dispatch)` 는 upload-artifact 스텝·prepare-pages·deploy **모두**에 유지한다. 이 조건은 **절대 풀지 않는다**(PR 이벤트에서도 `github.ref` 는 `refs/pull/...` 이라 조건이 거짓).
-- **`source` 브랜치 push**: 빌드 → `check_build.py` → `run_js_tests.py` → 필수 산출물 확인(`dist/ads.txt`, `sitemap.xml`, `robots.txt`, `ko/index.html`, `404.html`, `.nojekyll`) → `upload-artifact@v4`(이름 `dist`, `include-hidden-files: true` — 기본값 false 라서 `.nojekyll` 누락 방지) → `prepare-pages`가 `download-artifact@v4`로 받아 `configure-pages@v5` + `upload-pages-artifact@v3` → `deploy`가 `deploy-pages@v4`.
-- **job별 최소 권한** (워크플로 최상위 기본값은 `permissions: contents: read`):
+  - work-branch 안전장치 `if: github.ref == 'refs/heads/source' && (push || workflow_dispatch)` 는 upload-artifact 스텝·prepare-pages·deploy **모두**에 유지한다(**절대 해제 금지**).
+- **job별 최소 권한** (최상위 기본값 `permissions: contents: read`):
+  - `build-and-test`: `contents: read` (체크아웃·빌드·검사·테스트·아티팩트 업로드)
+  - `prepare-pages`: `pages: read` (`configure-pages@v5` `enablement: false` 조회 전용 + `upload-pages-artifact@v3`)
+  - `deploy`: `pages: write`, `id-token: write` + `environment: github-pages` (`deploy-pages@v4`)
+- **동시성(job별 분리)**:
+  - `build-and-test`: `ci-${{ github.workflow }}-${{ github.ref }}`, 개발 브랜치만 `cancel-in-progress: true` (`source` 빌드는 취소 금지).
+  - `prepare-pages`·`deploy`: `pages-deploy`, `cancel-in-progress: false` (진행 중 배포 보호 + 대기열은 최신 1건만 유지).
+- **의존성**: 빌드·검사는 Python 3.12 표준 라이브러리, JS 테스트는 `tests/requirements-dev.txt`(`quickjs>=1.19`).
 
-  | job | 실행 조건 | permissions | 이유 |
-  |---|---|---|---|
-  | `build-and-test` | 항상 | `contents: read` | 체크아웃·빌드·검사·테스트·산출물 업로드만 |
-  | `prepare-pages` | `source` push/`workflow_dispatch` | `pages: read` | `configure-pages@v5`가 Pages 설정을 **조회**(GET `/repos/{owner}/{repo}/pages`)만 함. `pages: write` 불필요 |
-  | `deploy` | `source` push/`workflow_dispatch` | `pages: write`, `id-token: write` + `environment: github-pages` | `deploy-pages@v4` 배포 + OIDC 검증 |
+### 공동 개발(AI 교대) · 토큰 절약 규칙
 
-  - **`configure-pages@v5` 권한 근거**: `action.yml` 의 `enablement` 기본값은 `false`. 소스(`src/api-client.js`)에서 `enablement: false` 이면 `getPagesSite`(GET `/repos/{owner}/{repo}/pages`)만 호출한다. GitHub REST 문서상 이 조회는 **"Pages" repository permissions (read)** 로 충분하다. `enablement: true` 일 때만 `createPagesSite`(POST, `pages: write` + `administration: write`, GITHUB_TOKEN 외 별도 토큰 필요)를 호출한다 — 우리는 이미 Pages 가 켜져 있고 **`with: enablement: false` 명시**이므로 `pages: write` 는 전혀 필요 없다.
-  - `upload-pages-artifact@v3` 는 내부적으로 `actions/upload-artifact@v4` 를 쓰는 composite action(아티팩트 전송은 런타임 토큰)이라 별도 `pages`·`actions` 권한이 필요 없다. `download-artifact@v4` 도 같은 run의 아티팩트를 런타임 토큰으로 받는다.
-  - **`.github/workflows/*` 는 Pickle GitHub App 토큰에 `workflows` 권한이 없어 git push가 거부된다** → 워크플로 수정은 GitHub 웹 UI(또는 workflows 권한 토큰)로만 가능.
-- **동시성(2026-12-16 보완 — job별 분리)**:
-  - `build-and-test`: `concurrency.group: ci-${{ github.workflow }}-${{ github.ref }}`, `cancel-in-progress: ${{ github.ref != 'refs/heads/source' }}` — 개발 브랜치별 독립 그룹, 같은 개발 브랜치 새 커밋은 이전 테스트만 취소. **`source` 빌드는 취소하지 않음**.
-  - `prepare-pages`·`deploy`: 둘 다 `concurrency.group: pages-deploy`, `cancel-in-progress: false` — 운영 배포 파이프라인만 전용 그룹으로 직렬화, 진행 중인 배포는 절대 취소하지 않음.
-  - GitHub 기본 동작(`queue: single`): 같은 그룹에 대기 작업이 여러 개면 **오래된 대기 작업은 자동 취소되고 최신 1건만 남는다**. 대기 작업은 대기 시작 시각 기준 FIFO로 처리된다. 따라서 짧은 시간에 `source` 커밋이 여러 번 들어와도 중간 커밋의 대기 작업은 건너뛰고 **마지막 커밋이 마지막에 배포**된다(오래된 커밋이 최신 운영 버전을 덮어쓰지 않음). 대기 중인 오래된 deploy가 있어도, 그 뒤의 최신 run이 그룹에 들어오는 순간 대기 작업이 교체된다.
-  - 참고: job-level concurrency에서는 워크플로 최상위 `concurrency` 키를 쓰지 않는다.
-- **의존성**: 빌드·검사는 Python 3.12 표준 라이브러리만, JS 테스트는 `tests/requirements-dev.txt`(`quickjs>=1.19`)만 `pip install`.
+Pickle AI·Gemini(Google Antigravity)·ChatGPT 등 여러 AI와 멀티 디바이스 환경에서 번갈아 작업합니다. 아래 규칙을 공통으로 지킵니다.
 
-### 공동 개발(AI 교대) 규칙 — 리모트 별칭에 의존하지 않는다
+1. **실제 GitHub URL과 최신 브랜치 확인 (`git remote -v`)**:
+   - 별칭(`origin`·`root-pages` 등)과 특정 PC 경로에 의존하지 않는다.
+   - 운영 저장소는 **`https://github.com/GoldMir-95/goldmir-95.github.io.git`** 하나뿐(`Partner.git` 레거시 push 금지).
+   - 복붙 명령·스크립트는 URL을 직접 사용한다:
+     ```bash
+     REPO_URL=https://github.com/GoldMir-95/goldmir-95.github.io.git
+     ```
+2. **작업 전 다른 AI의 진행 중 PR·브랜치 확인**:
+   - 작업 시작 시 `gh pr list --repo GoldMir-95/goldmir-95.github.io --state open` 및 `git ls-remote --heads "$REPO_URL"` 로 열린 PR·진행 중 브랜치를 먼저 확인한다.
+   - 동일 파일의 동시 수정을 최소화한다(작업 주제별 별도 브랜치 분리).
+3. **불필요한 전체 소스 반복 탐색 금지 (`FILE_MAP.md` 우선)**:
+   - 작업 시작 시 `AGENTS.md` → `HANDOFF.md` → `FILE_MAP.md` 순서로 확인하고, 담당 파일·관련 데이터·필수 테스트만 열어 작업한다.
+   - 보고는 핵심 결과·검증 수치·리스크 위주로 간결하게 작성하고, 불필요한 전체 소스 코드 출력을 피한다.
+4. **다른 AI의 작업을 덮어쓰지 않는다 + WIP 규칙**:
+   - 공유 브랜치(`source`, 작업 브랜치)에 `git push --force`·`--force-with-lease` 금지(롤백 예외만).
+   - 작업은 `ci/<목적>`·`feat/<목적>`·`fix/<목적>`·`docs/<목적>` 브랜치에 단위별 커밋하고 PR(사용자 승인 후 `source` 반영)로 합친다.
+   - 기기 이동·중단 시 미완료 작업은 해당 작업 브랜치에 `WIP:` 커밋으로 저장해 GitHub에 보존한다(시크릿·개인정보 제외). **WIP 상태에서는 `source` 병합 및 운영 배포 절대 금지.**
+   - push가 거부되면(그 사이 다른 AI가 push함) `git fetch "$REPO_URL" source && git rebase FETCH_HEAD` 로 내 커밋만 재배치한다.
+5. **검증 결과 기록 및 인수인계**:
+   - 모든 작업 완료 전 필수 검증 3종 결과(및 UI 수정 시 390/1280px 검수 결과)를 확인하고, 같은 커밋에서 `HANDOFF.md`·`CHANGELOG.md`·`BUGS.md`를 갱신한다.
+   - GitHub UI 설정·키 발급·유료 결제 등 사람이 직접 할 일은 `HANDOFF.md`의 "사용자 수동 설정 필요" 표에 기록한다.
 
-Pickle AI·Gemini(Google Antigravity)·ChatGPT 등 여러 AI가 같은 저장소를 번갈아 수정한다. 아래를 지키면 어느 환경에서 작업해도 다른 AI의 작업을 깨뜨리지 않는다.
-
-1. **리모트 이름을 외우지 않는다 — `git remote -v` 로 URL을 확인한다.**
-   - 이 작업환경: `root-pages` = `https://github.com/GoldMir-95/goldmir-95.github.io.git`(운영), `origin` = `https://github.com/GoldMir-95/Partner.git`(레거시, push 금지).
-   - 다른 AI 환경에서는 운영 저장소가 `origin` 일 수도 있다. **이름이 아니라 URL로 판별한다.**
-2. **복붙 명령·스크립트는 URL을 직접 쓴다** — 원격 별칭이 없어도 동작한다:
-   ```bash
-   REPO_URL=https://github.com/GoldMir-95/goldmir-95.github.io.git
-   ```
-3. **작업 기준은 최신 `source`** — 작업 시작 시와 반영 직전에 동기화(아래 절차). 새 클론은 `git clone --branch source "$REPO_URL"`(현재 기본 브랜치도 `source`).
-4. **다른 AI의 작업을 덮어쓰지 않는다**:
-   - 공유 브랜치(`source`, 작업 브랜치)에 `git push --force`·`--force-with-lease` 금지(롤백 절차 예외만).
-   - 작업은 `ci/<목적>`·`feat/<목적>`·`fix/<목적>`·`docs/<목적>` 브랜치에 커밋하고 PR(또는 `source` 로 fast-forward)로 반영. 한 작업 = 한 브랜치, 이름에 목적을 남긴다.
-   - push가 거부되면(그 사이 다른 AI가 push함) → `git fetch "$REPO_URL" source && git rebase "$REPO_URL/source"` → 다시 push. 커밋을 되돌리거나 남의 커밋을 지우지 않는다.
-5. **`.github/workflows/*` 는 Pickle 토큰으로 push 불가** → 정확한 diff를 메인 에이전트에 넘겨 GitHub 웹 UI로 반영한다.
-
-### AI 변경 시 지켜야 할 순서
+### AI 변경 시 표준 순서
 
 ```bash
-REPO_URL=https://github.com/GoldMir-95/goldmir-95.github.io.git   # git remote -v 로 확인한 실제 URL
+REPO_URL=https://github.com/GoldMir-95/goldmir-95.github.io.git
 ```
 
-1. **최신 `source` 동기화**: `git fetch "$REPO_URL" source && git pull --rebase "$REPO_URL" source` (작업 브랜치에서; 충돌 시 내 커밋만 rebase).
-2. **작업 단위별 커밋·push**: 기능 하나를 끝낼 때마다 `python3 scripts/build.py --clean && python3 scripts/check_build.py && python3 tests/run_js_tests.py` → `dist/` 포함 커밋 → `git push "$REPO_URL" HEAD:ci/<name>` (또는 해당 작업 브랜치).
-3. **`source` 반영**: 준비되면 PR merge 또는 `git push "$REPO_URL" HEAD:source`(fast-forward). `source` 에 push 하면 Actions 가 빌드·검증 후 `prepare-pages` → `deploy` 로 배포한다.
-4. **작업 완료 시 `HANDOFF.md` 갱신**: 0장 요약·1장 완료·3장 진행 중·4장 남은 일·6장 빌드 결과를 현재 상태로.
-5. **DB·외부 서비스 설정이 필요한 작업은 별도 기록**: GitHub UI 설정·로그인·키 발급·유료 결제처럼 사람이 직접 해야 하는 일은 `HANDOFF.md` 의 **"사용자 수동 설정 필요"** 항목에 클릭 순서까지 적는다. 코드/문서만으로 끝난 것처럼 쓰지 않는다.
+1. **현황 확인**: `git remote -v`, 열린 PR 확인, `HANDOFF.md`·`FILE_MAP.md` 확인.
+2. **최신 `source` 동기화**: `git fetch "$REPO_URL" source && git checkout -b <type>/<name> FETCH_HEAD` (기존 브랜치 이어받기 시 해당 브랜치 `fetch` 후 `rebase`/`checkout`).
+3. **단위별 구현·검증·커밋**: `python3 scripts/build.py --clean && python3 scripts/check_build.py && python3 -W error tests/run_js_tests.py` → `dist/`(변경 시) 및 인수인계 문서 포함 커밋 → `git push "$REPO_URL" HEAD:<작업브랜치>`.
+4. **PR 생성 및 승인 후 `source` 반영**: `source` 대상 PR 생성 → CI(`Build and test`) 통과 확인 → 승인 후 병합(`source` push 시 Actions가 자동 배포).
 
-### 수동 legacy 배포 — **사용 중단(롤백 전용)**
+### 롤백 — 운영 버전 복구 및 아카이브(`5ca217a`)
 
-Pages Source 가 `GitHub Actions` 로 바뀐 뒤로는 `deploy-root` → `main` push 배포는 쓰지 않는다. `main`(`5ca217a`)은 롤백 기준으로만 보존한다. 아래는 긴급 시 예전 방식으로 되돌릴 때의 절차다.
-
-```bash
-# 소스 반영(현재 방식 → Actions가 배포)
-git push "$REPO_URL" HEAD:source
-
-# (긴급 롤백) Settings → Pages → Build and deployment → Source → Deploy from a branch → main / (root)
-#   → GitHub Pages 가 main(5ca217a = deploy-root)을 다시 빌드해 5ca217a 콘텐츠로 복귀.
-#   또는 아래처럼 main 을 5ca217a 로 되돌린다:
-# git push "$REPO_URL" 5ca217a:main --force-with-lease
-```
-
-- 배포 후 확인: `curl -s -o /dev/null -w "%{http_code}" https://goldmir-95.github.io/ko/` → `200`, 라이브 HTML `md5sum` = `dist/ko/index.html`.
-- `build_type: workflow` 상태에서는 `main` 에 push 해도 자동 배포되지 않는다(브랜치 배포 대상이 아님).
-
-### 롤백 — 운영 버전 `5ca217a`
-
-- 기준: `root-pages/main` = `5ca217a` (`deploy-root`). 이 커밋은 `main` 브랜치에 유지한다. 현재 라이브도 이 배포본(12-16 04:25Z 빌드)이다.
-- **Actions 배포 모드에서 복구(기본)**: 문제 커밋을 `git revert <sha>` 한 뒤 `source` 에 push 한다(또는 `source` 를 정상 커밋으로 되돌린다 — force push 없이 revert 커밋). 워크플로가 다시 빌드·검증·배포한다. `main` 은 건드리지 않는다.
-- **첫 자동 배포 실패 시**: Actions run 로그에서 실패 지점을 본다.
-  - `deploy` job이 스텝 없이 실패 + `not allowed to deploy to github-pages due to environment protection rules` → **Settings → Environments → github-pages → Deployment branches and tags → `source` 추가** 후 해당 run **Re-run failed jobs**(또는 `source` 에서 Actions → Run workflow).
-  - `prepare-pages`에서 403 → `pages: read` 권한·토큰 확인(현재 워크플로는 부여됨).
-  - `build-and-test` 실패 → 로그의 검사/테스트 오류를 고쳐 다시 commit·push.
-  - 설정을 하나라도 만질 수 없으면 즉시 legacy 복구: **Settings → Pages → Source → Deploy from a branch → `main` / `(root)`** → `5ca217a` 재빌드(라이브는 그동안에도 이전 배포 유지).
-- 복구 확인: `curl -s -o /dev/null -w "%{http_code}" https://goldmir-95.github.io/ko/` → `200`, `md5sum` 대조.
-- 위 롤백 명령의 `--force-with-lease` 외에는 `main`·`source` 이력을 강제로 덮지 않는다.
+- **Actions 배포 모드에서 복구(기본)**: 문제 커밋을 `git revert <sha>` 한 뒤 `source` 에 push 한다(force push 금지). 워크플로가 다시 빌드·검증·배포한다. `main` 은 건드리지 않는다.
+- **긴급 legacy 복구(롤백 아카이브 `main` = `5ca217a`)**: Settings → Pages → Build and deployment → Source → `Deploy from a branch` → `main` / `(root)` 로 되돌리면 `5ca217a` 콘텐츠로 복귀한다. `build_type: workflow` 상태에서는 `main` 에 push 해도 자동 배포되지 않는다.
+- **복구 확인**: `curl -s -o /dev/null -w "%{http_code}" https://goldmir-95.github.io/ko/` → `200`, 라이브 HTML `md5sum` = `dist/ko/index.html`.
 
 ### 기존 Pickle 정각 자동화와의 충돌 주의
 
-- `scheduled-actions/🌐-gmeta-자동-콘텐츠-업데이트/`(매시 정각)는 **`paused: true` 유지 중**(12-16 13:26 갱신, 마지막 실행 10:00 — 재개는 사용자/메인 에이전트의 별도 승인 전까지 금지).
-- **미리 정비해 둔 내용**: `action.md` 4단계를 **`source` push만 → GitHub Actions `Build & Deploy to GitHub Pages` 실행 결과(성공) 확인 → 라이브 확인** 방식으로 수정해 두었다(5단계 포함). `main` push 단계는 삭제했다. `paused: true` 는 그대로다.
-- 이 자동화 커밋은 `git reset -- .github` 를 하므로 **`.github/workflows/deploy-pages.yml` 변경은 커밋에 실리지 않는다**(파일은 유지). 워크플로 수정은 자동화와 별도로 GitHub 웹 UI로 한다.
-- 자동화 push는 Actions `concurrency` 그룹 밖에서 일어난다 → `main` push는 절대 다시 넣지 않는다(이중 배포 방지).
-- 자동화 재개 전에는 `action.md` 재개 조건과 현재 `source` 최신 동기화(`git fetch "$REPO_URL" source && git pull --rebase`), `paused: true` 해제는 승인 후에만.
+- `scheduled-actions/🌐-gmeta-자동-콘텐츠-업데이트/`(매시 정각)는 **`paused: true` 유지 중**(재개는 사용자/메인 에이전트의 별도 승인 전까지 금지).
+- `action.md` 4단계는 `source` push → Actions 성공 확인 → 라이브 확인 방식으로 정비되어 있으며 `main` push는 제거되었다(`paused: true` 유지).
+- 자동화 커밋은 `git reset -- .github` 를 수행하므로 `.github/workflows/deploy-pages.yml` 변경은 별도 절차로 관리한다.
 
 ## 5. 새 콘텐츠 추가 체크리스트
 
