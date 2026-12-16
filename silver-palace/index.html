@@ -797,6 +797,25 @@
   .sd-box.is-warn { border-color: rgba(242, 121, 141, .3); background: var(--rose-soft); }
   .sd-box.is-ok { border-color: rgba(67, 214, 163, .3); background: var(--emerald-soft); }
   .sd-note { font-size: 10.6px; line-height: 1.5; color: var(--text-3); overflow-wrap: anywhere; }
+  /* 보스 내성 경고에서 보스 이름을 누르면 속성·상성 탭의 그 줄로 이동합니다. */
+  .sd-boss {
+    display: inline; margin: 0; padding: 0 2px; border: 0; border-radius: 4px; background: none;
+    font: inherit; font-weight: 700; color: var(--gold-2); cursor: pointer;
+    text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 2px;
+  }
+  .sd-boss:hover, .sd-boss:focus-visible { background: var(--gold-soft); text-decoration-style: solid; }
+  .sd-boss:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+  .boss-row.is-focus > td { animation: boss-row-flash 2.6s ease-out; }
+  .boss-row.is-focus > td:first-child { box-shadow: inset 3px 0 0 var(--gold); }
+  .boss-row:focus { outline: none; }
+  .boss-row:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+  @keyframes boss-row-flash {
+    0%, 55% { background: rgba(255, 209, 102, .2); }
+    100% { background: transparent; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .boss-row.is-focus > td { animation-duration: .01ms; background: rgba(255, 209, 102, .18); }
+  }
   .squad-presets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
   .squad-presets .btn { flex: 1 1 auto; justify-content: center; }
   .squad-presets .btn.squad-presets-all { flex: 1 0 100%; }
@@ -988,8 +1007,8 @@
   .matrix-kpi span { font-size: 10.5px; color: var(--text-3); letter-spacing: .04em; }
   @media (max-width: 620px) { .matrix-kpi { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>
-<link rel="stylesheet" href="/assets/css/nexa-chrome.css?v=82748cc78e">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"실버 팰리스 공략 허브","url":"https://goldmir-95.github.io/silver-palace/","applicationCategory":"GameApplication","operatingSystem":"Web","inLanguage":"ko","description":"실버 팰리스 1.0 캐릭터 20명 도감, 4인 파티 빌더, 7속성 상성, 탐정 추리 도구, 임무 검색, 쿠폰·활력·천장 계산을 한 페이지에 모은 공략 허브","isPartOf":{"@type":"WebSite","name":"NEXA","url":"https://goldmir-95.github.io/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"NEXA","item":"https://goldmir-95.github.io/"},{"@type":"ListItem","position":2,"name":"실버 팰리스 공략","item":"https://goldmir-95.github.io/silver-palace/"}]},{"@type":"ItemList","name":"실버 팰리스 공략 가이드","itemListElement":[{"@type":"ListItem","position":1,"name":"실버 팰리스 세계관·탐정 추리·전투 시스템 총정리","url":"https://goldmir-95.github.io/ko/guides/silver-palace-world-detective-combat/"},{"@type":"ListItem","position":2,"name":"실버 팰리스 출시 현황·지원 플랫폼·설치 준비 체크리스트","url":"https://goldmir-95.github.io/ko/guides/silver-palace-launch-platform-checklist/"},{"@type":"ListItem","position":3,"name":"실버 팰리스 속성·파티 편성·활력·천장 기초 가이드","url":"https://goldmir-95.github.io/ko/guides/silver-palace-team-attributes-stamina/"},{"@type":"ListItem","position":4,"name":"실버 팰리스 보스 12종 패턴·약점 속성 & 게이트 8종 클리어 공략","url":"https://goldmir-95.github.io/ko/guides/silver-palace-boss-gate-guide/"},{"@type":"ListItem","position":5,"name":"실버 팰리스 리세마라·초반 5성 우선순위·무과금 4인 파티 & 첫 주 성장 루트","url":"https://goldmir-95.github.io/ko/guides/silver-palace-reroll-tier-guide/"},{"@type":"ListItem","position":6,"name":"실버 팰리스 파티 조합·속성 시너지 & 4인 스쿼드 편성 가이드","url":"https://goldmir-95.github.io/ko/guides/silver-palace-party-synergy-guide/"},{"@type":"ListItem","position":7,"name":"실버 팰리스 일일·주간 루틴과 활력 240 파밍 가이드","url":"https://goldmir-95.github.io/ko/guides/silver-palace-daily-vitality-farming-guide/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"실버 팰리스 쿠폰 SILVERPALACE1214는 언제까지 쓸 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"2026년 12월 21일 23:59(UTC+8), 한국 시간으로 12월 22일 00:59까지입니다. 캐릭터당 1회만 입력할 수 있고, 보상은 게임 우편함에서 30일 안에 받아야 합니다."}},{"@type":"Question","name":"실버 팰리스 활력은 최대 얼마이고 얼마나 걸려 차나요?","acceptedAnswer":{"@type":"Answer","text":"활력 상한은 240이고 6분당 1씩 회복되어 0에서 가득까지 24시간 걸립니다. 도시 탐험에 쓰는 자유 시간은 별도 게이지로 상한 300입니다."}},{"@type":"Question","name":"실버 팰리스 무료 캐릭터는 무엇인가요?","acceptedAnswer":{"@type":"Answer","text":"뽑기 없이 확보되는 캐릭터는 여섯입니다. 탐정은 시작부터 5성으로 주어지고, 4성 벤담은 14일 추론 출석 2일차, 5성 신시아 2세는 3일차(전용 모티브는 14일차)에 들어옵니다. 4성 코델리아는 사전예약 달성 보상 우편, 로른은 메이저 케이스 1막 1절, 퍼소는 2막 3절에서 자동 합류합니다. 알프는 스토리 중 안내되는 첫 뽑기에서 확정으로 나옵니다."}},{"@type":"Question","name":"실버 팰리스 뽑기 천장은 몇 회인가요?","acceptedAnswer":{"@type":"Answer","text":"한정 캐릭터 공연은 100회, 상설 공연과 한정 모티브 공연은 80회, 초보자 공연은 50회입니다. 뽑기 1회에 리액터 결정 160개가 들고, 한정 캐릭터 누적 횟수는 다음 한정 캐릭터 공연으로 이월됩니다."}}]}]}</script>
+<link rel="stylesheet" href="/assets/css/nexa-chrome.css?v=000f359980">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"실버 팰리스 공략 허브","url":"https://goldmir-95.github.io/silver-palace/","applicationCategory":"GameApplication","operatingSystem":"Web","inLanguage":"ko","description":"실버 팰리스 1.0 캐릭터 20명 도감, 4인 파티 빌더, 7속성 상성, 탐정 추리 도구, 임무 검색, 쿠폰·활력·천장 계산을 한 페이지에 모은 공략 허브","isPartOf":{"@type":"WebSite","name":"NEXA","url":"https://goldmir-95.github.io/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"NEXA","item":"https://goldmir-95.github.io/"},{"@type":"ListItem","position":2,"name":"실버 팰리스 공략","item":"https://goldmir-95.github.io/silver-palace/"}]},{"@type":"ItemList","name":"실버 팰리스 공략 가이드","itemListElement":[{"@type":"ListItem","position":1,"name":"실버 팰리스 세계관·탐정 추리·전투 시스템 총정리","url":"https://goldmir-95.github.io/ko/guides/silver-palace-world-detective-combat/"},{"@type":"ListItem","position":2,"name":"실버 팰리스 출시 현황·지원 플랫폼·설치 준비 체크리스트","url":"https://goldmir-95.github.io/ko/guides/silver-palace-launch-platform-checklist/"},{"@type":"ListItem","position":3,"name":"실버 팰리스 속성·파티 편성·활력·천장 기초 가이드","url":"https://goldmir-95.github.io/ko/guides/silver-palace-team-attributes-stamina/"},{"@type":"ListItem","position":4,"name":"실버 팰리스 보스 12종 패턴·약점 속성 & 게이트 8종 클리어 공략","url":"https://goldmir-95.github.io/ko/guides/silver-palace-boss-gate-guide/"},{"@type":"ListItem","position":5,"name":"실버 팰리스 리세마라·초반 5성 우선순위·무과금 4인 파티 & 첫 주 성장 루트","url":"https://goldmir-95.github.io/ko/guides/silver-palace-reroll-tier-guide/"},{"@type":"ListItem","position":6,"name":"실버 팰리스 파티 조합·속성 시너지 & 4인 스쿼드 편성 가이드","url":"https://goldmir-95.github.io/ko/guides/silver-palace-party-synergy-guide/"},{"@type":"ListItem","position":7,"name":"실버 팰리스 일일·주간 루틴과 활력 240 파밍 가이드","url":"https://goldmir-95.github.io/ko/guides/silver-palace-daily-vitality-farming-guide/"},{"@type":"ListItem","position":8,"name":"실버 팰리스 엔드게임 공략: 힐베르트 호텔·사건 회고·고난이도 2파티 편성","url":"https://goldmir-95.github.io/ko/guides/silver-palace-endgame-hotel-guide/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"실버 팰리스 쿠폰 SILVERPALACE1214는 언제까지 쓸 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"2026년 12월 21일 23:59(UTC+8), 한국 시간으로 12월 22일 00:59까지입니다. 캐릭터당 1회만 입력할 수 있고, 보상은 게임 우편함에서 30일 안에 받아야 합니다."}},{"@type":"Question","name":"실버 팰리스 활력은 최대 얼마이고 얼마나 걸려 차나요?","acceptedAnswer":{"@type":"Answer","text":"활력 상한은 240이고 6분당 1씩 회복되어 0에서 가득까지 24시간 걸립니다. 도시 탐험에 쓰는 자유 시간은 별도 게이지로 상한 300입니다."}},{"@type":"Question","name":"실버 팰리스 무료 캐릭터는 무엇인가요?","acceptedAnswer":{"@type":"Answer","text":"뽑기 없이 확보되는 캐릭터는 여섯입니다. 탐정은 시작부터 5성으로 주어지고, 4성 벤담은 14일 추론 출석 2일차, 5성 신시아 2세는 3일차(전용 모티브는 14일차)에 들어옵니다. 4성 코델리아는 사전예약 달성 보상 우편, 로른은 메이저 케이스 1막 1절, 퍼소는 2막 3절에서 자동 합류합니다. 알프는 스토리 중 안내되는 첫 뽑기에서 확정으로 나옵니다."}},{"@type":"Question","name":"실버 팰리스 뽑기 천장은 몇 회인가요?","acceptedAnswer":{"@type":"Answer","text":"한정 캐릭터 공연은 100회, 상설 공연과 한정 모티브 공연은 80회, 초보자 공연은 50회입니다. 뽑기 1회에 리액터 결정 160개가 들고, 한정 캐릭터 누적 횟수는 다음 한정 캐릭터 공연으로 이월됩니다."}}]}]}</script>
 </head>
 <body>
 
@@ -1055,7 +1074,7 @@
       <button type="button" class="nx-tab" role="tab" data-tab="routine" aria-selected="false" aria-controls="tab-routine" onclick="switchTab('routine')">활력·천장 <small>240</small></button>
       <button type="button" class="nx-tab" role="tab" data-tab="cipher" aria-selected="false" aria-controls="tab-cipher" onclick="switchTab('cipher')">추리 <small>4자리</small></button>
       <button type="button" class="nx-tab" role="tab" data-tab="board" aria-selected="false" aria-controls="tab-board" onclick="switchTab('board')">1.0 루틴 <small>게이트 8</small></button>
-      <button type="button" class="nx-tab" role="tab" data-tab="guides" aria-selected="false" aria-controls="tab-guides" onclick="switchTab('guides')">가이드 <small>7편</small></button>
+      <button type="button" class="nx-tab" role="tab" data-tab="guides" aria-selected="false" aria-controls="tab-guides" onclick="switchTab('guides')">가이드 <small>8편</small></button>
     </div>
     <span class="nx-tabbar-meta is-text mono">KR · 2026-12-16 기준</span>
   </div>
@@ -1420,18 +1439,18 @@
             <div><b>8,000 / 14</b><span>보스 스턴 · 경직 횟수</span></div>
           </div>
           <div class="table-wrap table-wrap--stack"><table class="data data--matrix"><thead><tr><th>보스</th><th>40% 내성</th><th>테너시티</th><th>만나는 곳</th><th>한 줄 대응</th></tr></thead><tbody>
-<tr><td data-label="보스">삶과 죽음 <span class="attr">Vita et Mors</span></td><td data-label="40% 내성"><span class="attr-cell" style="--attr-color:#cbb075"><span class="attr-badge"><svg class="glyph" aria-hidden="true"><use href="#el-alba"></use></svg></span><strong>정화</strong> <span class="attr">Alba</span></span></td><td data-label="테너시티"><span class="pill pill--rose">높음 · 끊기 불가</span></td><td data-label="만나는 곳">스토리 서막 · 사건 회고 「영원과 찰나」</td><td data-label="한 줄 대응">두 형체가 HP 하나를 공유. 패링·회피만 깔끔하게, 브레이커는 넣지 않습니다.</td></tr>
-<tr><td data-label="보스">「신데렐라」 <span class="attr">(애슐리)</span></td><td data-label="40% 내성"><span class="attr-cell" style="--attr-color:#ff7a4d"><span class="attr-badge"><svg class="glyph" aria-hidden="true"><use href="#el-ignis"></use></svg></span><strong>연소</strong> <span class="attr">Ignis</span></span></td><td data-label="테너시티"><span class="pill pill--gold">보통</span></td><td data-label="만나는 곳">스토리 · 사건 회고 「이별과 재」</td><td data-label="한 줄 대응">1페이즈 마차는 옆으로 피하고, 2페이즈 검 구간에 붙어 다단 패링.</td></tr>
-<tr><td data-label="보스">렉스·감독관 <span class="attr">Rex</span></td><td data-label="40% 내성"><span class="attr-cell" style="--attr-color:#f2cf4a"><span class="attr-badge"><svg class="glyph" aria-hidden="true"><use href="#el-fulmen"></use></svg></span><strong>전격</strong> <span class="attr">Fulmen</span></span></td><td data-label="테너시티"><span class="pill pill--gold">보통</span></td><td data-label="만나는 곳">스토리 결투 · 게이트 「감독」</td><td data-label="한 줄 대응">곤봉 연타를 자리 지키고 끝까지 패링. 게임에서 가장 효율 좋은 스턴 공급원입니다.</td></tr>
-<tr><td data-label="보스">불량아 3인방 <span class="attr">Alex·Bobo·Caesar</span></td><td data-label="40% 내성"><span class="attr-cell" style="--attr-color:#f2cf4a"><span class="attr-badge"><svg class="glyph" aria-hidden="true"><use href="#el-fulmen"></use></svg></span><strong>전격</strong> <span class="attr">Fulmen</span></span></td><td data-label="테너시티"><span class="pill pill--emerald">낮음</span></td><td data-label="만나는 곳">스토리 · 게이트 「반란」</td><td data-label="한 줄 대응">각자 HP 바. 군중 제어로 모아 범위 끊기로 한꺼번에 스턴.</td></tr>
-<tr><td data-label="보스">매니저 &amp; 감독관 <span class="attr">(디렉터)</span></td><td data-label="40% 내성"><span class="attr-cell"><span class="attr-cell" style="--attr-color:#f2cf4a"><span class="attr-badge"><svg class="glyph" aria-hidden="true"><use href="#el-fulmen"></use></svg></span><strong>전격</strong> <span class="attr">Fulmen</span></span> + <span class="attr-cell" style="--attr-color:#ff7a4d"><span class="attr-badge"><svg class="glyph" aria-hidden="true"><use href="#el-ignis"></use></svg></span><strong>연소</strong> <span class="attr">Ignis</span></span></span></td><td data-label="테너시티"><span class="pill pill--gold">보통</span></td><td data-label="만나는 곳">스토리 기계실</td><td data-label="한 줄 대응">가장자리를 돌며 둘 사이에 서지 않기. 응결·중력이면 두 내성을 다 피합니다.</td></tr>
-<tr><td data-label="보스">무혼 경 <span class="attr">Soulless Lord</span></td><td data-label="40% 내성"><span class="attr-cell" style="--attr-color:#cbb075"><span class="attr-badge"><svg class="glyph" aria-hidden="true"><use href="#el-alba"></use></svg></span><strong>정화</strong> <span class="attr">Alba</span></span></td><td data-label="테너시티"><span class="pill pill--gold">보통</span></td><td data-label="만나는 곳">스토리 · 사고 실험 10번 상단</td><td data-label="한 줄 대응">내려찍기 노랑 신호는 손이 땅에 닿기 직전. 미리 패링하면 그대로 맞습니다.</td></tr>
-<tr><td data-label="보스">훈장 기사 <span class="attr">Medallion Knight</span></td><td data-label="40% 내성"><span class="attr-cell" style="--attr-color:#cbb075"><span class="attr-badge"><svg class="glyph" aria-hidden="true"><use href="#el-alba"></use></svg></span><strong>정화</strong> <span class="attr">Alba</span></span></td><td data-label="테너시티"><span class="pill pill--gold">보통</span></td><td data-label="만나는 곳">스토리 광장 · 게이트 「기사의 창」</td><td data-label="한 줄 대응">90초 제한. 버스트보다 지속 딜이고, 돌진 후딜레이에 붙습니다.</td></tr>
-<tr><td data-label="보스">골목 대장·쿼터백 <span class="attr">Quarterback</span></td><td data-label="40% 내성"><span class="attr-cell" style="--attr-color:#ff7a4d"><span class="attr-badge"><svg class="glyph" aria-hidden="true"><use href="#el-ignis"></use></svg></span><strong>연소</strong> <span class="attr">Ignis</span></span></td><td data-label="테너시티"><span class="pill pill--gold">보통</span></td><td data-label="만나는 곳">스토리 정예</td><td data-label="한 줄 대응">긴 돌진을 흘리고 후딜레이에 붙어서 때립니다.</td></tr>
-<tr><td data-label="보스">피맺힌 콘도르 <span class="attr">Bloodweeper Vulture</span></td><td data-label="40% 내성"><span class="attr-cell" style="--attr-color:#6cc8f2"><span class="attr-badge"><svg class="glyph" aria-hidden="true"><use href="#el-glacies"></use></svg></span><strong>응결</strong> <span class="attr">Glacies</span></span></td><td data-label="테너시티"><span class="pill pill--rose">높음</span></td><td data-label="만나는 곳">스토리 정예</td><td data-label="한 줄 대응">스턴을 포기하고 버프·순수 피해. 브레이커를 빼는 상대입니다.</td></tr>
-<tr><td data-label="보스">붉은 거미 <span class="attr">Redback Spider</span></td><td data-label="40% 내성"><span class="attr-cell" style="--attr-color:#4ade80"><span class="attr-badge"><svg class="glyph" aria-hidden="true"><use href="#el-radiatio"></use></svg></span><strong>방사</strong> <span class="attr">Radiatio</span></span></td><td data-label="테너시티"><span class="pill pill--emerald">낮음</span></td><td data-label="만나는 곳">스토리 정예</td><td data-label="한 줄 대응">패링+브레이커로 스턴 고정. 브레이커가 값을 하는 상대입니다.</td></tr>
-<tr><td data-label="보스">탐식자 「글러튼」 <span class="attr">Glutton</span></td><td data-label="40% 내성"><span class="attr-cell" style="--attr-color:#f2cf4a"><span class="attr-badge"><svg class="glyph" aria-hidden="true"><use href="#el-fulmen"></use></svg></span><strong>전격</strong> <span class="attr">Fulmen</span></span></td><td data-label="테너시티"><span class="pill pill--rose">보스급 8,000</span></td><td data-label="만나는 곳">정신 돌파 I · 게이트 「늑대왕의 사냥」</td><td data-label="한 줄 대응">임플리먼트 해금 관문. 14회 경직이라 브레이커를 붙여야 짧아집니다.</td></tr>
-<tr><td data-label="보스">야성의 집행자 <span class="attr">Savage Enforcer</span></td><td data-label="40% 내성"><span class="attr-cell" style="--attr-color:#ff7a4d"><span class="attr-badge"><svg class="glyph" aria-hidden="true"><use href="#el-ignis"></use></svg></span><strong>연소</strong> <span class="attr">Ignis</span></span> <span class="attr">30%</span></td><td data-label="테너시티"><span class="pill pill--emerald">아주 낮음</span></td><td data-label="만나는 곳">골목·부둣가 · 사고 실험 4번</td><td data-label="한 줄 대응">첫 패링에 게이지가 한 번에 깨집니다. 준비 동작을 보고 미리 떠서 받으세요.</td></tr>
+<tr id="boss-vita" class="boss-row"><td data-label="보스">삶과 죽음 <span class="attr">Vita et Mors</span></td><td data-label="40% 내성"><span class="attr-cell" style="--attr-color:#cbb075"><span class="attr-badge"><svg class="glyph" aria-hidden="true"><use href="#el-alba"></use></svg></span><strong>정화</strong> <span class="attr">Alba</span></span></td><td data-label="테너시티"><span class="pill pill--rose">높음 · 끊기 불가</span></td><td data-label="만나는 곳">스토리 서막 · 사건 회고 「영원과 찰나」</td><td data-label="한 줄 대응">두 형체가 HP 하나를 공유. 패링·회피만 깔끔하게, 브레이커는 넣지 않습니다.</td></tr>
+<tr id="boss-cinderella" class="boss-row"><td data-label="보스">「신데렐라」 <span class="attr">(애슐리)</span></td><td data-label="40% 내성"><span class="attr-cell" style="--attr-color:#ff7a4d"><span class="attr-badge"><svg class="glyph" aria-hidden="true"><use href="#el-ignis"></use></svg></span><strong>연소</strong> <span class="attr">Ignis</span></span></td><td data-label="테너시티"><span class="pill pill--gold">보통</span></td><td data-label="만나는 곳">스토리 · 사건 회고 「이별과 재」</td><td data-label="한 줄 대응">1페이즈 마차는 옆으로 피하고, 2페이즈 검 구간에 붙어 다단 패링.</td></tr>
+<tr id="boss-rex" class="boss-row"><td data-label="보스">렉스·감독관 <span class="attr">Rex</span></td><td data-label="40% 내성"><span class="attr-cell" style="--attr-color:#f2cf4a"><span class="attr-badge"><svg class="glyph" aria-hidden="true"><use href="#el-fulmen"></use></svg></span><strong>전격</strong> <span class="attr">Fulmen</span></span></td><td data-label="테너시티"><span class="pill pill--gold">보통</span></td><td data-label="만나는 곳">스토리 결투 · 게이트 「감독」</td><td data-label="한 줄 대응">곤봉 연타를 자리 지키고 끝까지 패링. 게임에서 가장 효율 좋은 스턴 공급원입니다.</td></tr>
+<tr id="boss-gang" class="boss-row"><td data-label="보스">불량아 3인방 <span class="attr">Alex·Bobo·Caesar</span></td><td data-label="40% 내성"><span class="attr-cell" style="--attr-color:#f2cf4a"><span class="attr-badge"><svg class="glyph" aria-hidden="true"><use href="#el-fulmen"></use></svg></span><strong>전격</strong> <span class="attr">Fulmen</span></span></td><td data-label="테너시티"><span class="pill pill--emerald">낮음</span></td><td data-label="만나는 곳">스토리 · 게이트 「반란」</td><td data-label="한 줄 대응">각자 HP 바. 군중 제어로 모아 범위 끊기로 한꺼번에 스턴.</td></tr>
+<tr id="boss-manager" class="boss-row"><td data-label="보스">매니저 &amp; 감독관 <span class="attr">(디렉터)</span></td><td data-label="40% 내성"><span class="attr-cell"><span class="attr-cell" style="--attr-color:#f2cf4a"><span class="attr-badge"><svg class="glyph" aria-hidden="true"><use href="#el-fulmen"></use></svg></span><strong>전격</strong> <span class="attr">Fulmen</span></span> + <span class="attr-cell" style="--attr-color:#ff7a4d"><span class="attr-badge"><svg class="glyph" aria-hidden="true"><use href="#el-ignis"></use></svg></span><strong>연소</strong> <span class="attr">Ignis</span></span></span></td><td data-label="테너시티"><span class="pill pill--gold">보통</span></td><td data-label="만나는 곳">스토리 기계실</td><td data-label="한 줄 대응">가장자리를 돌며 둘 사이에 서지 않기. 응결·중력이면 두 내성을 다 피합니다.</td></tr>
+<tr id="boss-soulless" class="boss-row"><td data-label="보스">무혼 경 <span class="attr">Soulless Lord</span></td><td data-label="40% 내성"><span class="attr-cell" style="--attr-color:#cbb075"><span class="attr-badge"><svg class="glyph" aria-hidden="true"><use href="#el-alba"></use></svg></span><strong>정화</strong> <span class="attr">Alba</span></span></td><td data-label="테너시티"><span class="pill pill--gold">보통</span></td><td data-label="만나는 곳">스토리 · 사고 실험 10번 상단</td><td data-label="한 줄 대응">내려찍기 노랑 신호는 손이 땅에 닿기 직전. 미리 패링하면 그대로 맞습니다.</td></tr>
+<tr id="boss-medallion" class="boss-row"><td data-label="보스">훈장 기사 <span class="attr">Medallion Knight</span></td><td data-label="40% 내성"><span class="attr-cell" style="--attr-color:#cbb075"><span class="attr-badge"><svg class="glyph" aria-hidden="true"><use href="#el-alba"></use></svg></span><strong>정화</strong> <span class="attr">Alba</span></span></td><td data-label="테너시티"><span class="pill pill--gold">보통</span></td><td data-label="만나는 곳">스토리 광장 · 게이트 「기사의 창」</td><td data-label="한 줄 대응">90초 제한. 버스트보다 지속 딜이고, 돌진 후딜레이에 붙습니다.</td></tr>
+<tr id="boss-quarterback" class="boss-row"><td data-label="보스">골목 대장·쿼터백 <span class="attr">Quarterback</span></td><td data-label="40% 내성"><span class="attr-cell" style="--attr-color:#ff7a4d"><span class="attr-badge"><svg class="glyph" aria-hidden="true"><use href="#el-ignis"></use></svg></span><strong>연소</strong> <span class="attr">Ignis</span></span></td><td data-label="테너시티"><span class="pill pill--gold">보통</span></td><td data-label="만나는 곳">스토리 정예</td><td data-label="한 줄 대응">긴 돌진을 흘리고 후딜레이에 붙어서 때립니다.</td></tr>
+<tr id="boss-vulture" class="boss-row"><td data-label="보스">피맺힌 콘도르 <span class="attr">Bloodweeper Vulture</span></td><td data-label="40% 내성"><span class="attr-cell" style="--attr-color:#6cc8f2"><span class="attr-badge"><svg class="glyph" aria-hidden="true"><use href="#el-glacies"></use></svg></span><strong>응결</strong> <span class="attr">Glacies</span></span></td><td data-label="테너시티"><span class="pill pill--rose">높음</span></td><td data-label="만나는 곳">스토리 정예</td><td data-label="한 줄 대응">스턴을 포기하고 버프·순수 피해. 브레이커를 빼는 상대입니다.</td></tr>
+<tr id="boss-spider" class="boss-row"><td data-label="보스">붉은 거미 <span class="attr">Redback Spider</span></td><td data-label="40% 내성"><span class="attr-cell" style="--attr-color:#4ade80"><span class="attr-badge"><svg class="glyph" aria-hidden="true"><use href="#el-radiatio"></use></svg></span><strong>방사</strong> <span class="attr">Radiatio</span></span></td><td data-label="테너시티"><span class="pill pill--emerald">낮음</span></td><td data-label="만나는 곳">스토리 정예</td><td data-label="한 줄 대응">패링+브레이커로 스턴 고정. 브레이커가 값을 하는 상대입니다.</td></tr>
+<tr id="boss-glutton" class="boss-row"><td data-label="보스">탐식자 「글러튼」 <span class="attr">Glutton</span></td><td data-label="40% 내성"><span class="attr-cell" style="--attr-color:#f2cf4a"><span class="attr-badge"><svg class="glyph" aria-hidden="true"><use href="#el-fulmen"></use></svg></span><strong>전격</strong> <span class="attr">Fulmen</span></span></td><td data-label="테너시티"><span class="pill pill--rose">보스급 8,000</span></td><td data-label="만나는 곳">정신 돌파 I · 게이트 「늑대왕의 사냥」</td><td data-label="한 줄 대응">임플리먼트 해금 관문. 14회 경직이라 브레이커를 붙여야 짧아집니다.</td></tr>
+<tr id="boss-savage" class="boss-row"><td data-label="보스">야성의 집행자 <span class="attr">Savage Enforcer</span></td><td data-label="40% 내성"><span class="attr-cell" style="--attr-color:#ff7a4d"><span class="attr-badge"><svg class="glyph" aria-hidden="true"><use href="#el-ignis"></use></svg></span><strong>연소</strong> <span class="attr">Ignis</span></span> <span class="attr">30%</span></td><td data-label="테너시티"><span class="pill pill--emerald">아주 낮음</span></td><td data-label="만나는 곳">골목·부둣가 · 사고 실험 4번</td><td data-label="한 줄 대응">첫 패링에 게이지가 한 번에 깨집니다. 준비 동작을 보고 미리 떠서 받으세요.</td></tr>
 </tbody></table></div>
           <p class="card-note">
             40% 내성 속성은 원시 피해의 60%만, 10% 바닥 속성은 90%가 들어갑니다. 주력 딜러의 속성 하나만 피하면
@@ -1753,6 +1772,13 @@
           <div class="gcard-top"><span class="gcard-tag is-gold">일일·주간 루틴 · 활력 240</span><span class="gcard-side"><span class="gcard-faces" aria-hidden="true"><img src="/assets/img/silver-palace/characters/gratia.webp" alt="" width="24" height="24" loading="lazy" decoding="async"><img src="/assets/img/silver-palace/characters/detective.webp" alt="" width="24" height="24" loading="lazy" decoding="async"><img src="/assets/img/silver-palace/characters/alf.webp" alt="" width="24" height="24" loading="lazy" decoding="async"></span><span class="gcard-min">약 17분</span></span></div>
           <h3>일일·주간 루틴 &amp; 활력 240 파밍</h3>
           <p>명성 20·30·40·50·60·70이 여는 위기 등급과 게이트·호텔 난이도, 30 활력을 먼저 넣을 콘텐츠, 오운스·결정·메서드 재화 배분, 무과금 첫 주 1,680 활력 순서를 정리했습니다.</p>
+          <span class="gcard-foot">가이드 읽기 <svg class="icon icon--sm" aria-hidden="true"><use href="#i-arrow"></use></svg></span>
+        </a>
+
+        <a class="gcard" href="/ko/guides/silver-palace-endgame-hotel-guide/">
+          <div class="gcard-top"><span class="gcard-tag is-gold">엔드게임 · 호텔 · 2파티</span><span class="gcard-side"><span class="gcard-faces" aria-hidden="true"><img src="/assets/img/silver-palace/characters/gratia.webp" alt="" width="24" height="24" loading="lazy" decoding="async"><img src="/assets/img/silver-palace/characters/detective.webp" alt="" width="24" height="24" loading="lazy" decoding="async"><img src="/assets/img/silver-palace/characters/cinderella.webp" alt="" width="24" height="24" loading="lazy" decoding="async"></span><span class="gcard-min">약 22분</span></span></div>
+          <h3>엔드게임 — 힐베르트 호텔·사건 회고·2파티 편성</h3>
+          <p>Tiers of Glory I~VI의 권장 레벨과 해금 조건, 주간 메리트 3,000 사다리, 체크인 인센티브와 에피파니 2권, 사건 회고 주 3회 배분, 두 팀이 필요한 곳을 정리했습니다.</p>
           <span class="gcard-foot">가이드 읽기 <svg class="icon icon--sm" aria-hidden="true"><use href="#i-arrow"></use></svg></span>
         </a>
       </div>
@@ -4076,20 +4102,40 @@ function copySquad() {
 /* 40% 내성 — 허브 보스 12종 표(1.0)에서 확인된 값만 옮겼습니다. 출처가 갈리는 게이트 보스
    네 종(†)은 어느 속성인지 단정하지 않으므로 여기서도 경고하지 않습니다. */
 const BOSS_RESIST = [
-  { name: "삶과 죽음", attr: "alba" },
-  { name: "신데렐라", attr: "ignis" },
-  { name: "렉스·감독관", attr: "fulmen" },
-  { name: "불량아 3인방", attr: "fulmen" },
-  { name: "매니저 & 감독관", attr: "fulmen" },
-  { name: "매니저 & 감독관(연소)", attr: "ignis" },
-  { name: "무혼 경", attr: "alba" },
-  { name: "훈장 기사", attr: "alba" },
-  { name: "골목 대장·쿼터백", attr: "ignis" },
-  { name: "피맺힌 콘도르", attr: "glacies" },
-  { name: "붉은 거미", attr: "radiatio" },
-  { name: "탐식자 「글러튼」", attr: "fulmen" },
-  { name: "야성의 집행자", attr: "ignis" }
+  { name: "삶과 죽음", attr: "alba", row: "vita" },
+  { name: "신데렐라", attr: "ignis", row: "cinderella" },
+  { name: "렉스·감독관", attr: "fulmen", row: "rex" },
+  { name: "불량아 3인방", attr: "fulmen", row: "gang" },
+  { name: "매니저 & 감독관", attr: "fulmen", row: "manager" },
+  { name: "매니저 & 감독관(연소)", attr: "ignis", row: "manager" },
+  { name: "무혼 경", attr: "alba", row: "soulless" },
+  { name: "훈장 기사", attr: "alba", row: "medallion" },
+  { name: "골목 대장·쿼터백", attr: "ignis", row: "quarterback" },
+  { name: "피맺힌 콘도르", attr: "glacies", row: "vulture" },
+  { name: "붉은 거미", attr: "radiatio", row: "spider" },
+  { name: "탐식자 「글러튼」", attr: "fulmen", row: "glutton" },
+  { name: "야성의 집행자", attr: "ignis", row: "savage" }
 ];
+
+/* 보스 내성 경고의 보스 이름 → 속성·상성 탭 보스 12종 표의 그 줄.
+   표를 새로 고칠 때 보스 줄의 id(boss-<row>)와 여기의 row 가 같이 맞아야 합니다. */
+let bossFocusTimer = 0;
+function jumpToBoss(row) {
+  const tr = document.getElementById("boss-" + row);
+  if (!tr) return;
+  switchTab("combat");
+  const calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  tr.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "center" });
+  tr.setAttribute("tabindex", "-1");
+  tr.classList.remove("is-focus");
+  void tr.offsetWidth;
+  tr.classList.add("is-focus");
+  window.clearTimeout(bossFocusTimer);
+  bossFocusTimer = window.setTimeout(() => tr.classList.remove("is-focus"), 2800);
+  try { tr.focus({ preventScroll: true }); } catch (err) { /* 포커스는 보조 수단입니다 */ }
+  const rec = BOSS_RESIST.find(b => b.row === row);
+  showToast("보스 12종 표의 「" + (rec ? rec.name : row) + "」 줄로 이동했습니다.");
+}
 
 /* 7속성 공명 효과 — data/guides/silver-palace-party-synergy-guide.json 의 표와 같은 내용입니다.
    계수는 공개되지 않아 숫자 없이 효과만 적습니다. */
@@ -4189,15 +4235,18 @@ function renderSquadDiagnosis() {
   }
   out.push(sdRow("속성 공명", attrText));
 
-  /* 3) 보스 40% 내성 — 주력(딜러) 속성만 봅니다. */
+  /* 3) 보스 40% 내성 — 주력(딜러) 속성만 봅니다. 보스 이름을 누르면 표의 그 줄로 이동합니다. */
   const dealers = members.filter(c => c.role === "dealer");
   const mainAttr = dealers.length ? dealers[0].attr : top;
-  const hit = BOSS_RESIST.filter(b => b.attr === mainAttr).map(b => b.name);
+  const hit = BOSS_RESIST.filter(b => b.attr === mainAttr);
+  const hitRows = hit.filter((b, i) => hit.findIndex(x => x.row === b.row) === i);
   const mainAttrKo = escAttr(attrOf({ attr: mainAttr }).ko);
-  out.push(sdRow("보스 내성", hit.length
-    ? '주력 속성 <b>' + mainAttrKo + '</b>가 40% 내성과 겹치는 보스가 ' + hit.length + '종 있습니다 — ' +
-      escAttr(hit.slice(0, 3).join(" · ")) + (hit.length > 3 ? ' 외 ' + (hit.length - 3) + '종' : '') +
-      '. 그 전투에서는 딜이 60%만 들어가니 다른 속성 딜러로 바꾸는 편이 낫습니다.'
+  const hitLinks = hitRows.map(b => '<button type="button" class="sd-boss" onclick="jumpToBoss(\'' + b.row + '\')" aria-label="속성·상성 탭의 보스 표에서 ' +
+    escAttr(b.name) + ' 줄로 이동">' + escAttr(b.name) + '</button>').join(" · ");
+  out.push(sdRow("보스 내성", hitRows.length
+    ? '주력 속성 <b>' + mainAttrKo + '</b>가 40% 내성과 겹치는 보스가 ' + hitRows.length + '종 있습니다 — ' +
+      hitLinks + '. 이름을 누르면 아래 보스 12종 표의 그 줄로 이동합니다. ' +
+      '그 전투에서는 딜이 60%만 들어가니 다른 속성 딜러로 바꾸는 편이 낫습니다.'
     : '확인된 보스 12종 중 <b>' + mainAttrKo + '</b>에 40% 내성을 가진 보스는 없습니다. 모든 적에게 붙는 10% 바닥 저항만 신경 쓰면 됩니다.'));
 
   /* 4) 대체·보완 추천 — 같은 역할이 여러 번 나오면 한 줄로 묶습니다. */
@@ -4663,6 +4712,6 @@ window.addEventListener("hashchange", () => { openTabFromLocation(); applySquadF
 updateKstResetClock();
 setInterval(updateKstResetClock, 1000);
 </script>
-<script src="/assets/js/chrome.js?v=82748cc78e" defer></script>
+<script src="/assets/js/chrome.js?v=000f359980" defer></script>
 </body>
 </html>
