@@ -1,6 +1,6 @@
 # BUGS.md — 알려진 이슈 · 함정 · 손대면 안 되는 것
 
-마지막 확인: 2026-12-16 13:50 KST. 여기 적힌 것은 코드·라이브·git 상태를 직접 확인한 사실입니다.
+마지막 확인: 2026-12-16 15:05 KST. 여기 적힌 것은 코드·라이브·git 상태를 직접 확인한 사실입니다.
 "검증 필요"라고 적힌 항목은 아직 재현·수정하지 않은 **후보** 입니다.
 
 ---
@@ -10,8 +10,8 @@
 | 하지 말 것 | 이유 | 대신 |
 |---|---|---|
 | `dist/` 안의 HTML/CSS/JS 직접 수정 | 다음 `build.py --clean` 에서 전부 사라짐. `dist/` 는 산출물 | 원본(`data/`, `site/`, `scripts/`)을 고치고 다시 빌드 |
-| `root-pages/main` 에 소스 push / 빌드 없이 push | `main` 은 **빌드 결과물 전용** 브랜치. 소스나 낡은 dist를 올리면 라이브가 즉시 깨짐 | `scripts/build.py --clean` → `deploy-root` 미러 → `git push root-pages deploy-root:main` |
-| `origin`(=`GoldMir-95/Partner`)으로 push | 레거시 저장소. `/Partner/` 서브패스 기준 구버전이 되살아남 | `root-pages` 만 사용 |
+| `main`(`5ca217a`)에 직접 push·변경 | `main` 은 **롤백 기준 아카이브**(`5ca217a` 빌드 결과물)다. 소스나 낡은 dist를 올리면 복구 수단이 사라진다. 현재 Pages는 `workflow` 모드라 `main` push로는 배포되지도 않는다 | `source` 에만 반영 → Actions가 배포. `main` 은 그대로 보존 |
+| `https://github.com/GoldMir-95/Partner.git`(`origin` 별칭)으로 push | 레거시 저장소. `/Partner/` 서브패스 기준 구버전이 되살아남 | 작업 전 `git remote -v`로 URL 확인 — `https://github.com/GoldMir-95/goldmir-95.github.io.git` 에만 push(별칭은 환경마다 다름) |
 | `scripts/assemble_lol.py` 실행 | 일회성 재조립 스크립트. 참조하는 `lol_body.new.html` 이 저장소에 **없음** → `SystemExit` | LoL 허브는 `site/extra/lol/index.html` 을 직접 수정 |
 | `site/extra/<slug>/` 폴더만 추가하고 빌드 | `EXTRA_APPS` 에 없으면 "건너뜁니다" 안내만 남고 배포 안 됨 | `EXTRA_APPS`+`apps.json`+`genres.json`+`i18n.json` 4종 세트 등록([AGENTS.md](AGENTS.md)) |
 | `data/registry.json` 에 게임 추가하고 `genres.json` 방치 | 빌드가 **멈춤**(장르 없는 게임) | 두 파일을 같은 커밋에서 |
@@ -82,7 +82,8 @@
 ### B-11. 정각 자동 개발 스케줄이 **일시정지(paused)** 상태다
 - `scheduled-actions/🌐-gmeta-자동-콘텐츠-업데이트/action.md` 의 frontmatter 가 `paused: true`
   (2026-12-16 13:26 갱신). 마지막 실행 기록은 2026-12-16 10:00(KST).
-- 이 상태에서는 매시 업그레이드가 돌지 않는다. 재개 여부·시점은 **사용자(또는 메인 에이전트) 결정 사항**이며,
+- 2026-12-16 CI 보완에서 `action.md` 4~5단계를 **`source` 브랜치에만 push → GitHub Actions `Build & Deploy to GitHub Pages` 성공 확인 → 라이브 확인** 방식으로 미리 정비했다(`main` push 문구 삭제). **`paused: true` 는 그대로 유지**.
+- 이 상태에서는 매시 업그레이드가 돌지 않는다. 재개 여부·시점은 **사용자(또는 메인 에이전트)의 별도 승인 사항**이며,
   문서 작업자가 임의로 되돌리지 않는다.
 
 ### B-12. 레거시 리모트 상태 (정보)
@@ -91,18 +92,17 @@
 - `deploy-main` 로컬 브랜치도 `root-pages/main` 을 추적하도록 설정돼 있고, `deploy-next`·`gh-pages` 는 추적이 없다.
   이름이 비슷해 혼동하기 쉬우므로 **배포는 `deploy-root` 만** 쓴다.
 
-### B-13. GitHub Actions 배포 전환 — CI 브랜치 준비됨, 사용자 수동 설정 대기 (2026-12-16)
-- `ci/github-actions-pages` 브랜치에 `.github/workflows/deploy-pages.yml` 추가(기준 `root-pages/source` = `c05d305`).
-  **`source`·`main` 에는 아직 merge/push 하지 않았다.**
-- 지금 저장소 Pages 설정(API 실측): `build_type: legacy`, `source: {branch: main, path: /}`, `default_branch: main`.
-  전환 절차: ① CI 브랜치를 `source`에 merge ② **Settings → Pages → Build and deployment → Source = `GitHub Actions`**.
-  그 전까지 라이브를 바꾸는 경로는 기존 수동 배포(`deploy-root` → `root-pages/main`) 하나뿐이다.
-- `configure-pages@v5`·`upload-pages-artifact@v3`·`deploy` job 은 `github.ref == 'refs/heads/source'` 이고 `push` 또는 `workflow_dispatch` 일 때만 실행된다.
-  작업 브랜치(`ci/**` 등) CI 에서는 이 단계가 모두 skipped 이므로 **legacy Pages 모드에서도 작업 브랜치 CI 는 통과한다**. 이 `if` 조건을 풀지 말 것.
-- **정각 자동화와 충돌**: `scheduled-actions/🌐-gmeta-자동-콘텐츠-업데이트/action.md` 4단계는 `git reset -- .github` 후 커밋하고 `main`·`source` 양쪽에 push 한다.
-  → 자동화 커밋에는 워크플로 변경이 실리지 않으며, Actions 전환 후에는 `main` push 가 이중 배포가 된다.
-  전환 완료 시 `action.md` 의 배포 단계를 "`source` push만"으로 수정해야 한다(**미수정** — 사용자/메인 에이전트 결정 사항; 현재 자동화는 paused).
-- **롤백 기준**: `root-pages/main` = `5ca217a` 유지. 복구 절차는 `AGENTS.md` 4장 "롤백" 참고.
+### B-13. GitHub Actions 배포 전환 — 설정 2건 전환 완료, `github-pages` 환경 브랜치 정책에 `source` 추가 필요 (2026-12-16)
+- **상태(15:00 KST API 실측)**: Pages `build_type: workflow`, `status: built`(최신 빌드 `5ca217a`, 04:25Z), `default_branch: source`. 사용자가 Settings에서 ① Pages Source = GitHub Actions ② Default branch = source 를 변경 완료했다.
+  라이브 정상 확인(14:57 KST): `/ko/` HTTP 200, `md5` `220b23e339d80847664a071b4178491f` = `dist/ko/index.html`, `last-modified` 12-16 04:25:45Z(5ca217a 배포본). `/`·`/en/`·`/silver-palace/`·`/sitemap.xml` 모두 200.
+- **브랜치**: `ci/github-actions-pages`(워크플로 보완본 — `.github/workflows/*` 는 Pickle 토큰에 `workflows` 권한이 없어 git push 불가 → GitHub 웹 UI로 반영해야 함), `source` = `c05d305`(**merge 전**), `main` = `5ca217a`(롤백 기준 보존).
+- **⚠️ 미해결 블로커 — `github-pages` environment 배포 허용 브랜치**: `gh api repos/.../environments/github-pages/deployment-branch-policies` → `[{"name":"main","type":"branch"}]`, `deployment_branch_policy: {custom_branch_policies: true, protected_branches: false}`, `protection_rules: [branch_policy]`, `can_admins_bypass: true`. 이 정책은 12-15 01:26Z 환경 자동 생성 당시의 `main` 규칙이 남은 것이다.
+  → **Settings → Environments → github-pages → Deployment branches and tags → Add deployment branch → `source`** 추가 필요. **이 설정 없이 `source` 를 배포하면 `deploy` job이 스텝 전에 `Branch "source" is not allowed to deploy to github-pages due to environment protection rules` 로 실패한다**(사이트는 유지).
+- **워크플로 구조(보완)**: `build-and-test`(contents: read) → `prepare-pages`(pages: read; `configure-pages@v5` `enablement: false` + `upload-pages-artifact@v3`) → `deploy`(pages: write, id-token: write, `environment: github-pages`; `deploy-pages@v4`). `prepare-pages`·`deploy` 와 `upload-artifact` 스텝은 `github.ref == 'refs/heads/source' && (push || workflow_dispatch)` 일 때만 실행 — 작업 브랜치·PR에서는 skipped 이며 권한도 부여되지 않는다. 이 `if` 조건을 풀지 말 것.
+- **권한 근거**: `configure-pages@v5` 의 `enablement` 기본값은 `false` 이고, `enablement: false` 이면 `getPagesSite`(GET `/repos/{owner}/{repo}/pages`)만 호출한다 → GitHub REST 문서상 **Pages read** 권한으로 충분(`enablement: true` 일 때만 POST `createPagesSite` — pages: write + administration: write + 별도 토큰 필요, 미사용). `upload-pages-artifact@v3`·`download-artifact@v4` 는 런타임 토큰을 써서 별도 `pages`/`actions` 권한 불필요. `upload-artifact@v4` 는 `include-hidden-files: true` 필요(`dist/.nojekyll`; 기본값 false).
+- **동시성 분리**: `build-and-test` = `group: ci-${{ github.workflow }}-${{ github.ref }}`, `cancel-in-progress: ${{ github.ref != 'refs/heads/source' }}` / `prepare-pages`·`deploy` = `group: pages-deploy`, `cancel-in-progress: false`. 워크플로 최상위 `concurrency` 제거. GitHub 기본 queue(single)는 대기 1건만 유지(오래된 대기 취소 → 중간 커밋 건너뛰고 최신만 배포, 대기는 FIFO).
+- **정각 자동화**: `action.md` 4~5단계를 `source` 전용 + Actions 성공 확인 방식으로 **미리 정비**(`main` push 삭제), **`paused: true` 유지 중**. 워크플로 변경은 `git reset -- .github` 때문에 자동화 커밋에 실리지 않는다.
+- **롤백 기준**: `root-pages/main` = `5ca217a` 유지. Actions 배포 모드 복구 = `git revert <sha>` → `source` push. 첫 배포 실패 시: ① 환경 브랜치 정책에 `source` 추가 후 run Re-run ② 긴급 시 Settings → Pages → Source → Deploy from a branch → `main` `(root)` 로 되돌리면 `5ca217a` 재빌드. 상세는 `AGENTS.md` 4장 "롤백".
 
 ---
 

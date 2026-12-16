@@ -6,7 +6,7 @@
 
 | 항목 | 값 (2026-12-16 13:50 KST, 저장소 실측) |
 |---|---|
-| 라이브 | <https://goldmir-95.github.io/> (GitHub Pages, `main` 브랜치 루트) |
+| 라이브 | <https://goldmir-95.github.io/> (GitHub Pages, GitHub Actions 배포 — `source` 기준) |
 | 등록 타이틀 | **게임 14종 + 플랫폼 도구 4종 = 18종** |
 | 언어 | `ko` · `en` · `zh-Hant` (3개) |
 | 빌드 산출물 | `dist/` **220개 파일 · 9.2MB** = 콘텐츠 24 + 가이드·정책 90 (+HTML 135개) |
@@ -91,43 +91,55 @@ gmeta-hub/
 
 ## 3. 브랜치와 배포 — **읽고 나서 손대기**
 
-리모트가 두 개이고, **살아 있는 사이트는 `root-pages` 쪽**입니다.
+**운영 저장소는 하나 — `https://github.com/GoldMir-95/goldmir-95.github.io.git`** 입니다.
+작업 환경마다 git 리모트 별칭이 다르므로(`root-pages` 일 수도, `origin` 일 수도 있음) **이름이 아니라 `git remote -v` 로 URL을 확인**하세요.
 
-| 리모트 | 주소 | 역할 |
+| 리모트(이 작업환경) | 주소 | 역할 |
 |---|---|---|
-| `root-pages` | `GoldMir-95/goldmir-95.github.io` | **현재 운영.** `main`=빌드 결과물(루트), `source`=전체 소스 |
-| `origin` | `GoldMir-95/Partner` | 12-15 이전 `/Partner/` 서브패스 배포 시절의 **레거시.** 지금 라이브와 무관 |
+| `root-pages` | `https://github.com/GoldMir-95/goldmir-95.github.io.git` | **운영.** `source`=전체 소스(현재 기본 브랜치), `main`=`5ca217a` 롤백 기준 아카이브 |
+| `origin` | `https://github.com/GoldMir-95/Partner.git` | 12-15 이전 `/Partner/` 서브패스 배포 시절의 **레거시.** 지금 라이브와 무관 — push 금지 |
+
+**현재 배포 방식 — GitHub Actions (2026-12-16 14:55 KST 전환됨)**
+
+- 저장소 설정: Pages Source = **`GitHub Actions`** (`build_type: workflow`), 기본 브랜치 = **`source`**.
+- `source` 브랜치 push(또는 `source` 에서 `workflow_dispatch`) → `.github/workflows/deploy-pages.yml` 가
+  **`build-and-test`**(contents: read — 빌드·`check_build.py`·`run_js_tests.py`·필수 산출물 확인·`dist` 아티팩트 업로드) →
+  **`prepare-pages`**(pages: read — `configure-pages@v5` `enablement: false`, `upload-pages-artifact@v3`) →
+  **`deploy`**(pages: write, id-token: write, environment `github-pages` — `deploy-pages@v4`) 순서로 배포합니다.
+- 작업 브랜치(`ci/**`·`feat/**`·`fix/**`·`docs/**`) push·PR 에서는 `build-and-test` 만 실행하고 `prepare-pages`·`deploy` 는 skipped 입니다(권한도 부여되지 않음).
+- 동시성: `build-and-test` 는 `ci-<workflow>-<ref>` 그룹(개발 브랜치는 새 커밋 시 이전 테스트만 취소, `source` 빌드는 취소 안 함),
+  `prepare-pages`·`deploy` 는 `pages-deploy` 그룹(`cancel-in-progress: false`, 진행 중 배포는 취소하지 않음). GitHub 기본 queue(single)라 대기 작업은 최신 1건만 남습니다.
+- ⚠️ **첫 배포 전 사용자 설정 필요**: **Settings → Environments → `github-pages` → Deployment branches and tags → Add deployment branch → `source`**.
+  현재 정책이 `main` 하나뿐이라(API 실측) 이 설정 없이 배포하면 deploy job 이 environment protection rule 로 실패합니다.
+- ⚠️ `.github/workflows/*` 는 Pickle GitHub App 토큰에 `workflows` 권한이 없어 git push 가 거부됩니다 — GitHub 웹 UI 로 수정합니다.
+- **롤백 기준 `main` = `5ca217a`**. Actions 배포 복구는 `git revert <sha>` → `source` push. 긴급 시 **Settings → Pages → Source → Deploy from a branch → `main` / `(root)`** 로 되돌리면 `5ca217a` 가 다시 빌드됩니다. `main` 은 push 하지 말고 보존합니다.
+- 배포 확인: `curl -s -o /dev/null -w "%{http_code}" https://goldmir-95.github.io/ko/` → 200, `md5sum` 으로 라이브 HTML과 `dist/ko/index.html` 대조.
 
 | 로컬 브랜치 | 내용 | 상태 |
 |---|---|---|
-| `main` | 전체 소스 + `dist/` | 작업 기준 브랜치. `root-pages/source` 와 같은 커밋. `root-pages/main`의 **롤백 기준 `5ca217a`** |
-| `deploy-root` | `dist/` 내용만 루트에 (커밋 메시지 `배포: …`) | `root-pages/main` 미러. **배포 전용** |
+| `ci/github-actions-pages` | CI 워크플로·문서 (기준 `source` = `c05d305`) | 작업 브랜치 — `source` merge 전 |
+| `main` | 소스 + `dist/` (로컬 기준 `c05d305`) | 과거 작업 기준. 이제 작업 기준은 `source` |
+| `deploy-root` | `dist/` 미러 (커밋 메시지 `배포: …`) | `root-pages/main` 미러 — 이제 배포에는 쓰지 않음(롤백 참고용) |
 | `deploy-main`, `deploy-next` | 과거 배포 미러 | 더 이상 쓰지 않음(히스토리 보존용) |
 | `gh-pages` | 12-15 초기 배포본 | 레거시 |
 
-**배포 절차(수동, 스크립트 없음)**
+**작업 · 반영 절차 (리모트 별칭에 의존하지 않음)**
 
 ```bash
-# 1) 소스: 빌드 → 검사 → 테스트 → 커밋 → source 로 push
+REPO_URL=https://github.com/GoldMir-95/goldmir-95.github.io.git   # git remote -v 로 확인
+git clone --branch source "$REPO_URL" gmeta-hub   # 기본 브랜치도 source
+# 이미 클론이 있으면: git fetch "$REPO_URL" source && git checkout -B ci/<목적> "$REPO_URL/source"
+
+# 1) 최신 source 동기화 → 작업 브랜치에서 빌드·검사·테스트 → 커밋 → 작업 브랜치 push
 python3 scripts/build.py --clean && python3 scripts/check_build.py && python3 tests/run_js_tests.py
 git add -A && git commit -m "feat: …"          # dist/ 변경분도 함께 커밋
-git push root-pages main:source
+git fetch "$REPO_URL" source && git rebase "$REPO_URL/source"   # 다른 AI 커밋 위에 rebase
+git push "$REPO_URL" HEAD:ci/<목적>            # 작업 브랜치 push → build-and-test 만 실행
 
-# 2) 배포: dist 를 deploy-root 에 그대로 미러 → '배포: …' 커밋 → main 으로 push
-#    (deploy-root 는 dist 내용만 담는 브랜치다. 실수로 소스를 올리면 라이브가 깨진다)
-git push root-pages deploy-root:main
+# 2) source 반영(사용자 승인 후) → PR merge(또는 fast-forward push) → Actions 가 검증 후 자동 배포
 ```
 
-- **GitHub Actions 자동 배포 워크플로**(`.github/workflows/deploy-pages.yml`)가 `ci/github-actions-pages` 브랜치에 준비되어 있습니다.
-  - 작업 브랜치(`ci/**`·`feat/**`·`fix/**`·`docs/**`) push·PR: `build-and-test` job만 실행(`deploy` skipped).
-  - `source` 브랜치 push(또는 `source`에서 `workflow_dispatch`): 빌드 → `check_build.py` → `run_js_tests.py` → `dist/`를 GitHub Pages 공식 Actions(`configure-pages@v5`·`upload-pages-artifact@v3`·`deploy-pages@v4`)로 배포.
-  - 워크플로는 최소 권한(`contents: read` 기본, `deploy` job에만 `pages: write`·`id-token: write`), `concurrency: pages` (`cancel-in-progress: false`).
-  - **전환 전에는 아직 `source`에 merge하지 않았으므로 예전 수동 배포가 그대로 운영 경로**입니다. 전환: ① `ci/github-actions-pages` → `source` merge ② **Settings → Pages → Build and deployment → Source = `GitHub Actions`**. 자세한 절차·롤백(`main` = `5ca217a`)·정각 자동화 충돌 주의는 `AGENTS.md` 4장과 `HANDOFF.md`를 봅니다.
-- Pages 설정(현재): **`Deploy from a branch` — `main` / `/`** (`build_type: legacy`), `.nojekyll` 있음, 커스텀 도메인 없음.
-- 배포 확인: `curl -s -o /dev/null -w "%{http_code}" https://goldmir-95.github.io/ko/` → 200,
-  그리고 `md5sum` 으로 라이브 HTML과 `dist/` 파일이 같은지 대조.
-
-> ⚠️ `origin`(Partner) 쪽 `main`·`gh-pages` 는 **구버전**입니다. 그대로 push하면 `/Partner/` 기준으로 빌드된
+> ⚠️ `Partner` 저장소(`origin` 별칭) 쪽 `main`·`gh-pages` 는 **구버전**입니다. 그대로 push하면 `/Partner/` 기준으로 빌드된
 > 옛 사이트가 되살아납니다. 손대지 마세요. 자세한 주의사항은 [BUGS.md](BUGS.md).
 
 ---
