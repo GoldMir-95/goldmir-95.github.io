@@ -1,0 +1,1297 @@
+{
+ "slug": "silver-palace-endgame-hotel-guide",
+ "game": null,
+ "published_at": "2026-12-16",
+ "updated_at": "2026-12-16",
+ "tags": [
+  "silver-palace",
+  "endgame",
+  "hilberts-hotel",
+  "tiers-of-glory",
+  "case-review",
+  "weekly-merits",
+  "two-team",
+  "thought-experiment",
+  "epiphany",
+  "check-in"
+ ],
+ "title": {
+  "ko": "실버 팰리스 엔드게임 공략 — 힐베르트 호텔(Tiers of Glory I~VI)·사건 회고·고난이도 2파티 편성 (1.0)",
+  "en": "Silver Palace endgame guide: Hilbert's Hotel (Tiers of Glory I-VI), Case Review and two-team lineups (1.0)",
+  "zh-Hant": "《白銀之城》終局攻略 — 希爾伯特飯店（Tiers of Glory I～VI）、案件回顧與高難度雙隊編成（1.0）"
+ },
+ "summary": {
+  "ko": "힐베르트 호텔은 입장이 무료이고 활력은 체크인 인센티브(60)에만 씁니다. 주간 메리트는 상한 3,000이고 월요일 04:00(서버)에 초기화되며, 1,500짜리 두 판이면 상한에 닿습니다. 사건 회고는 주 3회·활력 60이고 위기 등급 2에서 열립니다. 다만 호텔은 4인 전원이 싸우는 곳이 아니라 메인 1인 + 사이드 3인의 기습기 구성이고, 두 팀을 요구하는 곳은 사고 실험입니다 — 이 글은 그 셋을 1.0 확인값으로 나눠 정리하고, 확인하지 못한 수치는 미확인으로 남겼습니다.",
+  "en": "Hilbert's Hotel costs nothing to enter and Vitality only goes to Check-In Incentives (60). Weekly Merits cap at 3,000, reset Monday 04:00 server time, and two 1,500 runs reach the cap. Case Review gives three claims a week at 60 Vitality and opens at Crisis Level 2. The hotel is not a four-person fight, though: one Main Character fights while three side characters only fire Tactical Assaults, and the mode that wants two teams is Thought Experiment. This guide splits those three into confirmed 1.0 figures and leaves unverified numbers marked as such.",
+  "zh-Hant": "希爾伯特飯店入場免費，活力只花在入住激勵（60）。每週功績上限 3,000，週一 04:00（伺服器）重置，兩場 1,500 就能到頂。案件回顧每週三次、每次 60 活力，危機等級 2 開放。不過飯店不是四人全上場：主控 1 人出戰、三名隊友只放突襲技，真正要求兩隊的是思想實驗。本文把這三塊依 1.0 確認值分開整理，未確認的數字一律標為未確認。"
+ },
+ "sections": [
+  {
+   "id": "quick-answers",
+   "title": {
+    "ko": "3분 요약 — 엔드게임 세 갈래를 한 번에",
+    "en": "Three-minute summary: the three endgame branches",
+    "zh-Hant": "三分鐘摘要：三條終局分支一次看完"
+   },
+   "blocks": [
+    {
+     "type": "list",
+     "items": [
+      {
+       "ko": "힐베르트 호텔은 입장료가 없습니다. 활력은 판이 끝난 뒤 여는 체크인 인센티브에만 60씩 들어가고, 그 보상은 명성 300과 에피파니입니다.",
+       "en": "Hilbert's Hotel has no entry cost. Vitality goes only into Check-In Incentives after a run — 60 each — and they pay 300 Reputation plus Epiphanies.",
+       "zh-Hant": "希爾伯特飯店沒有入場費。活力只花在通關後的入住激勵，每次 60，獎勵為名聲 300 與 Epiphany。"
+      },
+      {
+       "ko": "호텔에서 싸우는 사람은 한 명입니다. 메인 1인만 조작하고, 나머지 세 명은 택티컬 어설트(기습기)로만 돕습니다. 교대가 없으니 '메인 한 명이 혼자 버티는 구성'이 기준입니다.",
+       "en": "Only one character fights in the hotel. You control the Main Character; the other three help solely through Tactical Assaults. There is no swapping, so you build around a lead who can carry alone.",
+       "zh-Hant": "飯店裡只有一人出戰：你操作主控，其餘三人僅以突襲技支援。沒有換人，因此要以「一人能獨自撐住」為前提編成。"
+      },
+      {
+       "ko": "주간 메리트는 상한 3,000이고 월요일 04:00(서버)에 초기화됩니다. Tiers of Glory V·VI가 각 1,500이라 두 판이면 상한이고, 상한을 넘겨도 더 쌓이지 않습니다.",
+       "en": "Weekly Merits cap at 3,000 and reset Monday 04:00 server time. Tiers of Glory V and VI each pay 1,500, so two runs reach the cap and further runs add nothing.",
+       "zh-Hant": "每週功績上限 3,000，週一 04:00（伺服器）重置。Tiers of Glory V、VI 各給 1,500，兩場就到頂，超過不再累積。"
+      },
+      {
+       "ko": "Tiers of Glory는 I~VI 여섯 난이도이고 권장 레벨 20·30·40·50·60·80입니다. III부터 위기 등급 3·4·5·6이 각각 열어 주므로, 명성이 곧 난이도 해금입니다.",
+       "en": "Tiers of Glory runs six difficulties at suggested levels 20, 30, 40, 50, 60 and 80. From III each tier needs Crisis Level 3, 4, 5 and 6 respectively, so Renown is the real unlock.",
+       "zh-Hant": "Tiers of Glory 共六階，建議等級 20、30、40、50、60、80。III 起分別需要危機等級 3、4、5、6，名聲就是難度解鎖。"
+      },
+      {
+       "ko": "사건 회고는 위기 등급 2에서 열리고 주 3회가 상한입니다. 판당 활력 60, 적 레벨 32~80, 보상은 오운스 8,750~20,000과 명성 300, 그리고 보스 전용 메서드 재료입니다.",
+       "en": "Case Review opens at Crisis Level 2 with three claims a week. Each run costs 60 Vitality, enemies run level 32 to 80, and rewards are 8,750 to 20,000 Ounce, 300 Reputation and a boss-exclusive Method material.",
+       "zh-Hant": "案件回顧在危機等級 2 開放，每週最多三次。每場 60 活力，敵人等級 32～80，獎勵為 8,750～20,000 盎司、名聲 300 與首領專屬 Method 素材。"
+      },
+      {
+       "ko": "두 팀을 요구하는 콘텐츠는 사고 실험입니다. 5번 방부터 상단·하단으로 갈라져 두 팀에 480초가 주어지고, 사고 실험 적은 전 속성 10% 저항이라 내성 싸움이 사라집니다. 호텔에는 두 팀이 필요 없습니다.",
+       "en": "The two-team mode is Thought Experiment: from room 5 the stage splits into Top and Bottom halves, two teams and 480 seconds, and its enemies resist every attribute at only 10%, so the resistance game disappears. The hotel never asks for two teams.",
+       "zh-Hant": "要求兩隊的是思想實驗：第 5 間起分上下半、兩隊 480 秒，且思想實驗敵人全屬性僅 10% 抗性，抗性博弈消失。飯店並不需要兩隊。"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hotel-basics",
+   "title": {
+    "ko": "힐베르트 호텔이 도는 방식 — 방을 골라 들어가는 주간 파밍",
+    "en": "How Hilbert's Hotel runs: a weekly room crawl",
+    "zh-Hant": "希爾伯特飯店的運作：逐間選門的每週刷取"
+   },
+   "blocks": [
+    {
+     "type": "p",
+     "text": {
+      "ko": "힐베르트 호텔은 1.0에서 열린 주간 콘텐츠입니다. 본부 우편으로 오는 초대장으로 짧은 퀘스트를 시작하면 지도에 입구가 생깁니다. 판에 들어가면 한 번의 전투가 아니라 방을 하나씩 골라 지나가는 진행이고, 방마다 클리어 조건과 제한 시간이 붙습니다. 전투는 본편과 같은 패링 → 스턴 → 처형 → 기습기 흐름이지만, 여기서는 메인 한 명만 필드에 섭니다.",
+      "en": "Hilbert's Hotel is the weekly mode opened in 1.0. A short quest starts from an invitation in your agency mail and puts its entrance on the map. A run is not one fight but a crawl where you pick a door, room by room, each with its own clear condition and timer. Combat keeps the story loop — parry, stun, execute, Tactical Assault — but only your Main Character stands on the field.",
+      "zh-Hant": "希爾伯特飯店是 1.0 開放的每週內容。從本部郵件收到邀請後完成簡短任務，地圖上就會出現入口。一輪不是單場戰鬥，而是逐間選門推進，每間都有通關條件與限時。戰鬥沿用主線的招架 → 暈眩 → 處刑 → 突襲技流程，但只有主控一人上場。"
+     }
+    },
+    {
+     "type": "list",
+     "items": [
+      {
+       "ko": "메인 1인 + 사이드 3인입니다. 사이드는 필드에 서지 못하고 리액터 에너지를 써서 택티컬 어설트만 발동합니다. 그래서 '교대하며 버프를 넘기는' 본편식 운영이 통하지 않습니다.",
+       "en": "One Main Character plus three side characters. The sides never stand on the field; they spend Reactor Energy on Tactical Assaults only, so the story habit of swapping buffs back and forth does not apply.",
+       "zh-Hant": "主控 1 名＋隊友 3 名。隊友不上場，只消耗反應爐能量施放突襲技，因此主線那種換人疊增益的打法不適用。"
+      },
+      {
+       "ko": "메인의 속성이 그 판의 공명 효과와 카탈리스트 초안을 정합니다. 같은 캐릭터라도 어떤 속성으로 세우느냐에 따라 드래프트 가치가 달라집니다.",
+       "en": "The Main Character's attribute decides the run's Resonance Effect and which Catalysts are worth drafting — the same character can value cards differently depending on the attribute you lock in.",
+       "zh-Hant": "主控屬性決定該輪的共鳴效果與 Catalyst 選牌價值；同一角色鎖定的屬性不同，牌的價值也不同。"
+      },
+      {
+       "ko": "방을 지나면 카탈리스트를 한 장 고릅니다. 보통 세 장 중 하나이고, Flurry·Pummel·Crush·DoT·사이드 캐릭터 같은 발동 조건과 효과가 붙습니다. 팀이 쌓지 않는 Exploit에 붙은 카드는 거의 죽은 카드입니다.",
+       "en": "Clearing a room offers a Catalyst — usually one of three — tagged by trigger (Flurry, Pummel, Crush, DoT or side character). A card on an Exploit your team is not building is close to dead weight.",
+       "zh-Hant": "每清一間可選一張 Catalyst，通常三選一，帶有 Flurry、Pummel、Crush、DoT、隊友等觸發標籤。隊伍沒在堆的 Exploit 卡幾乎是廢牌。"
+      },
+      {
+       "ko": "특권 카드와 메멘토는 호스피탤리티 바우처로 삽니다. 판 안에서만 쓰는 임시 강화이고, 다음 판에 넘어가지 않습니다.",
+       "en": "Privilege Cards and Mementos are bought with Hospitality Vouchers. They boost only that run and do not carry over.",
+       "zh-Hant": "特權卡與紀念品用招待券購買，只在該輪生效，不會帶到下一輪。"
+      },
+      {
+       "ko": "엘리트·보스를 잡으면 체크인 인센티브가 열립니다. 활력 60을 내고 여는 상자이고, 본인 위기 등급보다 낮은 난이도에서는 보상이 나오지 않는다고 게임이 직접 경고합니다.",
+       "en": "Beating elites and bosses unlocks Check-In Incentives: chests bought with 60 Vitality. The game itself warns that a difficulty below your Crisis Level pays nothing.",
+       "zh-Hant": "擊敗精英與首領可解鎖入住激勵：花 60 活力開箱。遊戲會直接警告：難度低於自身危機等級時不給獎勵。"
+      }
+     ]
+    },
+    {
+     "type": "note",
+     "text": {
+      "ko": "호텔에는 Tiers of Glory·Tiers of Hardship·Tiers of Modernity 세 갈래가 있고, Hardship와 Modernity는 Glory I을 깬 뒤에 열립니다. 난이도는 세 갈래를 합쳐 16개입니다(6+5+5). 방마다 적 구성과 버프가 무작위로 바뀌므로, 같은 난이도라도 판마다 난이도가 다릅니다.",
+      "en": "The hotel has three branches — Tiers of Glory, Tiers of Hardship and Tiers of Modernity — and the latter two unlock after clearing Glory I. That makes 16 difficulties in all (6+5+5). Enemies and buffs are randomised per room, so the same tier is not the same run twice.",
+      "zh-Hant": "飯店分 Tiers of Glory、Tiers of Hardship、Tiers of Modernity 三線，後兩線需先通關 Glory I，合計 16 個難度（6+5+5）。房間敵人與增益隨機，同一難度每輪強度也不同。"
+     }
+    }
+   ]
+  },
+  {
+   "id": "tiers-glory",
+   "title": {
+    "ko": "Tiers of Glory I~VI — 권장 레벨·해금 조건·첫 클리어·메리트",
+    "en": "Tiers of Glory I-VI: suggested level, unlock, first clear and Merits",
+    "zh-Hant": "Tiers of Glory I～VI：建議等級、解鎖條件、首通獎勵與功績"
+   },
+   "blocks": [
+    {
+     "type": "p",
+     "text": {
+      "ko": "표의 '권장 레벨'은 게임이 팀에 권하는 값이고, '적 레벨'은 실제 적의 레벨입니다. VI만 권장 80에 적 75로 어긋나는데, 이건 난이도가 낮다는 뜻이 아니라 권장 표기와 적 레벨을 따로 적는 방식이 섞여 있다는 뜻으로 읽는 편이 안전합니다. 첫 클리어 보상은 한 번만, 메리트는 클리어할 때마다 들어갑니다.",
+      "en": "The suggested level is what the game recommends for your team; the enemy level is what you actually face. Only VI breaks the pattern (suggested 80, enemies 75), which reads less as 'easier' than as the game quoting two different scales. First-clear rewards pay once; Merits pay every clear.",
+      "zh-Hant": "「建議等級」是遊戲對隊伍的建議值，「敵人等級」是實際等級。只有 VI 出現建議 80、敵人 75 的落差，與其說較簡單，不如說是兩種標示混用。首通獎勵只給一次，功績每次通關都給。"
+     }
+    },
+    {
+     "type": "table",
+     "head": [
+      {
+       "ko": "난이도",
+       "en": "Difficulty",
+       "zh-Hant": "難度"
+      },
+      {
+       "ko": "권장 레벨",
+       "en": "Suggested level",
+       "zh-Hant": "建議等級"
+      },
+      {
+       "ko": "적 레벨",
+       "en": "Enemy level",
+       "zh-Hant": "敵人等級"
+      },
+      {
+       "ko": "해금 조건",
+       "en": "Unlock",
+       "zh-Hant": "解鎖條件"
+      },
+      {
+       "ko": "첫 클리어",
+       "en": "First clear",
+       "zh-Hant": "首通獎勵"
+      },
+      {
+       "ko": "클리어당 메리트",
+       "en": "Merit per clear",
+       "zh-Hant": "每場功績"
+      }
+     ],
+     "rows": [
+      [
+       "I",
+       "20",
+       "20",
+       {
+        "ko": "처음부터",
+        "en": "From the start",
+        "zh-Hant": "一開始"
+       },
+       {
+        "ko": "리액터 결정 60 · 〈만물 연구〉 III권 5 · 오운스 25,000",
+        "en": "60 Reactor Crystals · 5 The Science of All Things Vol. III · 25,000 Ounce",
+        "zh-Hant": "反應爐結晶 60・《萬物之學》III 卷 5・盎司 25,000"
+       },
+       "200"
+      ],
+      [
+       "II",
+       "30",
+       "30",
+       {
+        "ko": "I 클리어 후",
+        "en": "After I",
+        "zh-Hant": "通關 I 後"
+       },
+       {
+        "ko": "결정 60 · III권 5 · 오운스 25,000",
+        "en": "60 Crystals · 5 Vol. III · 25,000 Ounce",
+        "zh-Hant": "結晶 60・III 卷 5・盎司 25,000"
+       },
+       "500"
+      ],
+      [
+       "III",
+       "40",
+       "40",
+       {
+        "ko": "위기 등급 3",
+        "en": "Crisis Level 3",
+        "zh-Hant": "危機等級 3"
+       },
+       {
+        "ko": "결정 60 · 모의의 금빛 책갈피 5 · 오운스 25,000",
+        "en": "60 Crystals · 5 Gold Bookmark of Simulation · 25,000 Ounce",
+        "zh-Hant": "結晶 60・模擬金書籤 5・盎司 25,000"
+       },
+       "1,000"
+      ],
+      [
+       "IV",
+       "50",
+       "50",
+       {
+        "ko": "위기 등급 4",
+        "en": "Crisis Level 4",
+        "zh-Hant": "危機等級 4"
+       },
+       {
+        "ko": "결정 80 · III권 8 · 오운스 40,000 · 에피파니 2권 선택",
+        "en": "80 Crystals · 8 Vol. III · 40,000 Ounce · pick 2 Epiphanies",
+        "zh-Hant": "結晶 80・III 卷 8・盎司 40,000・可選 2 本 Epiphany"
+       },
+       "1,000"
+      ],
+      [
+       "V",
+       "60",
+       "60",
+       {
+        "ko": "위기 등급 5",
+        "en": "Crisis Level 5",
+        "zh-Hant": "危機等級 5"
+       },
+       {
+        "ko": "결정 80 · 모의의 금빛 책갈피 8 · 오운스 40,000 · 에피파니 2권",
+        "en": "80 Crystals · 8 Gold Bookmark of Simulation · 40,000 Ounce · 2 Epiphanies",
+        "zh-Hant": "結晶 80・模擬金書籤 8・盎司 40,000・Epiphany 2 本"
+       },
+       "1,500"
+      ],
+      [
+       "VI",
+       "80",
+       "75",
+       {
+        "ko": "위기 등급 6",
+        "en": "Crisis Level 6",
+        "zh-Hant": "危機等級 6"
+       },
+       {
+        "ko": "결정 100 · III권 10 · 오운스 50,000 · 에피파니 2권",
+        "en": "100 Crystals · 10 Vol. III · 50,000 Ounce · 2 Epiphanies",
+        "zh-Hant": "結晶 100・III 卷 10・盎司 50,000・Epiphany 2 本"
+       },
+       "1,500"
+      ]
+     ]
+    },
+    {
+     "type": "list",
+     "items": [
+      {
+       "ko": "권장 20인 I은 캐릭터 레벨 20대에 그대로 들어갈 수 있습니다. 첫 클리어를 밀어 두면 에피파니와 명성이 같이 들어와 다음 난이도가 열립니다.",
+       "en": "Difficulty I at suggested level 20 is a straight entry for a level-20 team. Pushing first clears brings Epiphanies and Reputation together, which is what opens the next tier.",
+       "zh-Hant": "建議 20 的 I 對 20 級隊伍可直接進場。把首通推掉會同時拿到 Epiphany 與名聲，下一個難度才開。"
+      },
+      {
+       "ko": "III부터는 위기 등급이 문을 잠급니다. 명성이 모자라면 호텔을 반복해도 열리지 않으므로, 도시 콘텐츠와 사건 회고로 명성을 먼저 채워야 합니다.",
+       "en": "From III the Crisis Level holds the door. If Renown is short the tier stays shut no matter how often you clear the hotel, so fill Renown through city content and Case Review first.",
+       "zh-Hant": "III 起由危機等級把門。名聲不足時再怎麼刷飯店也不會開，必須先用城市內容與案件回顧補名聲。"
+      },
+      {
+       "ko": "V·VI의 메리트가 각 1,500이라, 이 두 난이도를 한 번씩 도는 것만으로 주간 상한 3,000을 채웁니다. 시간이 없으면 아래 난이도를 건너뛰고 이 두 판만 도세요.",
+       "en": "V and VI pay 1,500 each, so one run of each fills the 3,000 weekly cap. Short on time? Skip the lower tiers and take just these two.",
+       "zh-Hant": "V、VI 各給 1,500，各打一場就滿 3,000 上限。時間不夠就跳過低難度，只打這兩場。"
+      }
+     ]
+    },
+    {
+     "type": "note",
+     "text": {
+      "ko": "Tiers of Hardship과 Tiers of Modernity도 같은 방식으로 다섯 난이도씩 있고(권장 30·40·50·60·80, 해금은 Glory I 클리어 → 위기 3·4·5·6), 첫 클리어와 메리트는 Glory와 같은 계단을 씁니다. 세 갈래를 다 돌면 메리트가 세 배로 쌓이는 게 아니라, 주간 상한 3,000 안에서 어느 갈래를 돌아도 같은 합계로 수렴합니다.",
+      "en": "Tiers of Hardship and Tiers of Modernity run five difficulties each in the same shape (suggested 30, 40, 50, 60, 80; unlocked by clearing Glory I and Crisis Levels 3-6), and their first clears and Merits follow the same ladder. Running all three branches does not triple Merits — everything converges on the same 3,000 weekly cap.",
+      "zh-Hant": "Tiers of Hardship 與 Tiers of Modernity 亦各五階（建議 30、40、50、60、80，解鎖條件為通關 Glory I 與危機等級 3～6），首通與功績走同一階梯。三線都打不會三倍累積，最終都收斂在每週上限 3,000。"
+     }
+    }
+   ]
+  },
+  {
+   "id": "weekly-merits",
+   "title": {
+    "ko": "주간 메리트 사다리 — 500 단위 6단계, 두 판이면 상한",
+    "en": "The weekly Merit ladder: six 500 steps, two runs to the cap",
+    "zh-Hant": "每週功績階梯：以 500 為單位的六階，兩場到頂"
+   },
+   "blocks": [
+    {
+     "type": "p",
+     "text": {
+      "ko": "메리트는 판이 끝날 때 클리어한 난이도만큼 쌓이고, 500 단위 임계에 닿을 때마다 보상을 직접 수령합니다. 상한은 3,000이고 월요일 04:00(서버)에 메리트와 수령 기록이 함께 초기화됩니다. 일요일 밤에 몰아서 도는 습관은 그대로 버리는 습관입니다.",
+      "en": "Merit accrues per finished run according to the difficulty cleared, and each 500-point threshold has to be claimed by hand. The cap is 3,000, and both Merit and claims reset Monday 04:00 server time. A Sunday-night cram session simply throws the week away.",
+      "zh-Hant": "每輪結束時依通關難度累積功績，每達 500 的門檻需自行領取。上限 3,000，功績與領取紀錄於週一 04:00（伺服器）一同重置。週日晚上才補等於白丟一週。"
+     }
+    },
+    {
+     "type": "table",
+     "head": [
+      {
+       "ko": "임계",
+       "en": "Threshold",
+       "zh-Hant": "門檻"
+      },
+      {
+       "ko": "보상 구성(자료별 차이)",
+       "en": "Reward bundle (sources differ)",
+       "zh-Hant": "獎勵內容（各家不同）"
+      }
+     ],
+     "rows": [
+      [
+       "500",
+       {
+        "ko": "리액터 결정 20~150 · 오운스 10,000~50,000 · 인사이트 책 3~4권",
+        "en": "20-150 Reactor Crystals · 10,000-50,000 Ounce · 3-4 Insight books",
+        "zh-Hant": "反應爐結晶 20～150・盎司 10,000～50,000・洞察書 3～4 本"
+       }
+      ],
+      [
+       "1,000",
+       {
+        "ko": "〈만물 연구〉 III권 5~10권 또는 결정 150 + 오운스",
+        "en": "5-10 volumes of The Science of All Things III, or 150 Crystals plus Ounce",
+        "zh-Hant": "《萬物之學》III 卷 5～10 或結晶 150＋盎司"
+       }
+      ],
+      [
+       "1,500",
+       {
+        "ko": "결정 30~150 · 오운스",
+        "en": "30-150 Crystals · Ounce",
+        "zh-Hant": "結晶 30～150・盎司"
+       }
+      ],
+      [
+       "2,000",
+       {
+        "ko": "모의의 금빛 책갈피 5~10 또는 결정 150 + 오운스",
+        "en": "5-10 Gold Bookmark of Simulation, or 150 Crystals plus Ounce",
+        "zh-Hant": "模擬金書籤 5～10 或結晶 150＋盎司"
+       }
+      ],
+      [
+       "2,500",
+       {
+        "ko": "추론의 탄환 1발 또는 결정 150 + 오운스",
+        "en": "1 Deduction Shot, or 150 Crystals plus Ounce",
+        "zh-Hant": "推理彈 1 發或結晶 150＋盎司"
+       }
+      ],
+      [
+       "3,000",
+       {
+        "ko": "서사의 실 20~40 또는 결정 150 + 오운스",
+        "en": "20-40 Threads of the Narrative, or 150 Crystals plus Ounce",
+        "zh-Hant": "敘事之線 20～40 或結晶 150＋盎司"
+       }
+      ]
+     ]
+    },
+    {
+     "type": "note",
+     "text": {
+      "ko": "전체 합계는 리액터 결정 900(탄환 2.5회분), 오운스 300,000, 인사이트 책 23권 — 이 합계는 두 곳의 추적 사이트가 같은 값으로 적습니다. 다만 단계별 구성은 자료마다 갈립니다. 한쪽은 단계마다 결정 150으로 잡고, 다른 쪽은 결정 20·30처럼 적고 그 자리에 책·책갈피·탄환·실을 넣습니다. 어느 쪽이든 위기 등급 4 이상이면 오운스가 20,000으로 두 배가 됩니다(등급 1~3은 10,000). 실제 수령 화면의 숫자가 우선입니다.",
+      "en": "A full sweep is worth 900 Reactor Crystals (2.5 pulls), 300,000 Ounce and 23 Insight books — two tracking sites give that total identically. Per-step composition differs, though: one source puts 150 Crystals on every step, another writes 20 or 30 Crystals and slots books, bookmarks, a shot or threads in beside them. Either way, Crisis Level 4 and above doubles Ounce to 20,000 per step (10,000 at levels 1-3). Trust the number on your own claim screen.",
+      "zh-Hant": "全部合計為反應爐結晶 900（2.5 抽）、盎司 300,000、洞察書 23 本 — 這兩項合計在兩個追蹤站一致。但每階內容各家不同：一方每階給結晶 150，另一方寫 20、30 並以書、書籤、彈、線補足。無論哪種，危機等級 4 以上每階盎司加倍為 20,000（1～3 為 10,000）。以實際領取畫面的數字為準。"
+     }
+    }
+   ]
+  },
+  {
+   "id": "checkin-incentives",
+   "title": {
+    "ko": "체크인 인센티브 — 활력 60이 사는 것",
+    "en": "Check-In Incentives: what 60 Vitality buys",
+    "zh-Hant": "入住激勵：60 活力買到什麼"
+   },
+   "blocks": [
+    {
+     "type": "p",
+     "text": {
+      "ko": "호텔에서 활력을 쓰는 곳은 한 군데뿐입니다. 판을 마친 뒤 체크인 인센티브를 열면 활력 60이 나가고, 명성 300과 그 난이도 등급의 에피파니가 들어옵니다. 판 자체는 무료이므로, 활력이 모자란 날에도 호텔을 도는 것 자체는 막히지 않습니다(인센티브만 포기).",
+      "en": "There is exactly one place to spend Vitality in the hotel: opening Check-In Incentives after a run costs 60 and pays 300 Reputation plus Epiphanies of that tier's grade. The run itself is free, so a Vitality-poor day does not block the hotel — you just skip the chests.",
+      "zh-Hant": "飯店裡花活力的地方只有一處：通關後開入住激勵花 60，得到名聲 300 與該難度等級的 Epiphany。輪次本身免費，活力不足的日子仍可跑飯店，只是不開箱。"
+     }
+    },
+    {
+     "type": "table",
+     "head": [
+      {
+       "ko": "난이도 레벨",
+       "en": "Difficulty level",
+       "zh-Hant": "難度等級"
+      },
+      {
+       "ko": "활력",
+       "en": "Vitality",
+       "zh-Hant": "活力"
+      },
+      {
+       "ko": "명성",
+       "en": "Reputation",
+       "zh-Hant": "名聲"
+      },
+      {
+       "ko": "에피파니 등급",
+       "en": "Epiphany grade",
+       "zh-Hant": "Epiphany 等級"
+      }
+     ],
+     "rows": [
+      [
+       "30",
+       "60",
+       "300",
+       {
+        "ko": "정제(Refined) · 일반(Common)",
+        "en": "Refined, Common",
+        "zh-Hant": "精製（Refined）・普通（Common）"
+       }
+      ],
+      [
+       "40",
+       "60",
+       "300",
+       {
+        "ko": "정교(Exquisite) · 정제(Refined)",
+        "en": "Exquisite, Refined",
+        "zh-Hant": "精緻（Exquisite）・精製（Refined）"
+       }
+      ],
+      [
+       "50",
+       "60",
+       "300",
+       {
+        "ko": "서사(Epic) · 정교(Exquisite)",
+        "en": "Epic, Exquisite",
+        "zh-Hant": "史詩（Epic）・精緻（Exquisite）"
+       }
+      ],
+      [
+       "60",
+       "60",
+       "300",
+       {
+        "ko": "서사(Epic)",
+        "en": "Epic",
+        "zh-Hant": "史詩（Epic）"
+       }
+      ],
+      [
+       "80",
+       "60",
+       "300",
+       {
+        "ko": "서사(Epic)",
+        "en": "Epic",
+        "zh-Hant": "史詩（Epic）"
+       }
+      ]
+     ]
+    },
+    {
+     "type": "list",
+     "items": [
+      {
+       "ko": "게임이 직접 경고합니다 — 본인 위기 등급보다 낮은 난이도의 인센티브는 보상이 나오지 않습니다. 위기 등급 4라면 50 이상에서만 열어야 합니다.",
+       "en": "The game warns it plainly: incentives at a difficulty below your own Crisis Level pay nothing. At Crisis Level 4, only 50 and above are worth opening.",
+       "zh-Hant": "遊戲明確警告：低於自身危機等級的入住激勵不給獎勵。危機等級 4 就只有 50 以上值得開。"
+      },
+      {
+       "ko": "에피파니가 목적이면 50 이상만 여는 게 맞습니다. 50에서 서사 등급이 처음 나오고, 60·80은 서사 단일이라 원하는 책이 나올 확률이 상대적으로 높습니다.",
+       "en": "If Epiphanies are the goal, only 50 and above are worth it: Epic first appears at 50, and 60/80 are Epic-only, which concentrates the odds on the books you want.",
+       "zh-Hant": "若目標是 Epiphany，就只開 50 以上：史詩等級自 50 起出現，60、80 為純史詩，抽到想要那本的機率相對集中。"
+      },
+      {
+       "ko": "드랍 개수는 게임이 밝히지 않습니다. '에피파니가 몇 권 나온다'는 수치는 어느 자료에도 확정값이 없으므로, 여기서도 숫자를 적지 않습니다.",
+       "en": "The game does not publish how many Epiphanies drop. No source gives a confirmed count, so none is quoted here.",
+       "zh-Hant": "遊戲未公開掉落數量。沒有任何來源給出確定的「幾本」，本文同樣不寫數字。"
+      },
+      {
+       "ko": "활력 240을 게이트에 다 쓰는 날과 호텔에 60~120을 떼는 날을 나누는 편이 좋습니다. 인센티브는 판당 60이라 두 판이면 하루 활력의 절반입니다.",
+       "en": "Split your days: some with all 240 Vitality into Gauntlets, some with 60-120 set aside for the hotel. At 60 per run, two incentive runs are half a day's Vitality.",
+       "zh-Hant": "把日子分開：有些天 240 活力全給關卡，有些天留 60～120 給飯店。每場 60，兩場就是半天活力。"
+      }
+     ]
+    },
+    {
+     "type": "note",
+     "text": {
+      "ko": "체크인 인센티브 비용은 이전에 자료가 갈렸지만(판당 60 / 상자당 40·80), 1.0 확인 자료 두 곳이 모두 활력 60으로 적어 60으로 정리했습니다. 레벨 30 미만에서는 인센티브 자체가 열리지 않습니다.",
+      "en": "The cost used to be contested (60 per run versus 40 or 80 per chest); two 1.0 sources both say 60 Vitality, so 60 is what we use. Below level 30 the incentives do not open at all.",
+      "zh-Hant": "入住激勵費用過去有分歧（每場 60／每箱 40、80），但兩份 1.0 資料都寫 60 活力，本文採 60。等級 30 以下不會開放。"
+     }
+    }
+   ]
+  },
+  {
+   "id": "epiphany-books",
+   "title": {
+    "ko": "에피파니 2권 선택 — 티어별 일곱 권",
+    "en": "Picking two Epiphanies: seven books per tier",
+    "zh-Hant": "Epiphany 二選：每線七本"
+   },
+   "blocks": [
+    {
+     "type": "p",
+     "text": {
+      "ko": "호텔의 실질 보상은 장비 네 층 중 에피파니입니다. Tiers of Glory에서는 IV부터, Hardship·Modernity에서는 III부터 클리어할 때마다 일곱 권 중 두 권을 고를 수 있습니다. 책은 계정 단위로 남고, 같은 책을 또 고르면 그만큼 쌓입니다.",
+      "en": "The hotel's real prize is the Epiphany — one of the four gear layers. Tiers of Glory offers the choice from IV, Hardship and Modernity from III, and every clear lets you pick two of seven. Books are account-wide, and picking the same title again simply stacks it.",
+      "zh-Hant": "飯店真正的獎勵是裝備四層中的 Epiphany。Tiers of Glory 自 IV 起、Hardship 與 Modernity 自 III 起，每次通關可從七本中選兩本。書為帳號共有，重複選同一本會累積。"
+     }
+    },
+    {
+     "type": "list",
+     "items": [
+      {
+       "ko": "Tiers of Glory(IV부터): The Murders in Morgue Street · The Castaway's Tale · Flattery and Honesty · Cinderella · The Red Shoes · The Sword in Silvernia · The Last Leaf",
+       "en": "Tiers of Glory (from IV): The Murders in Morgue Street, The Castaway's Tale, Flattery and Honesty, Cinderella, The Red Shoes, The Sword in Silvernia, The Last Leaf",
+       "zh-Hant": "Tiers of Glory（IV 起）：The Murders in Morgue Street、The Castaway's Tale、Flattery and Honesty、Cinderella、The Red Shoes、The Sword in Silvernia、The Last Leaf"
+      },
+      {
+       "ko": "Tiers of Hardship(III부터): Farewell, Chivalrous Age · Return From the Underworld · The Barber of Meadow · The Metamorphosis · Frustrations of Youth · Villainous Crown · Diamond Necklace",
+       "en": "Tiers of Hardship (from III): Farewell, Chivalrous Age, Return From the Underworld, The Barber of Meadow, The Metamorphosis, Frustrations of Youth, Villainous Crown, Diamond Necklace",
+       "zh-Hant": "Tiers of Hardship（III 起）：Farewell, Chivalrous Age、Return From the Underworld、The Barber of Meadow、The Metamorphosis、Frustrations of Youth、Villainous Crown、Diamond Necklace"
+      },
+      {
+       "ko": "Tiers of Modernity(III부터): The Fall of the House of Rot · Song of the Paladin · The Cursed Hound · Till Death Do Us Part · Thunderous Strike · Death of a Clerk · Killing That Which You Love",
+       "en": "Tiers of Modernity (from III): The Fall of the House of Rot, Song of the Paladin, The Cursed Hound, Till Death Do Us Part, Thunderous Strike, Death of a Clerk, Killing That Which You Love",
+       "zh-Hant": "Tiers of Modernity（III 起）：The Fall of the House of Rot、Song of the Paladin、The Cursed Hound、Till Death Do Us Part、Thunderous Strike、Death of a Clerk、Killing That Which You Love"
+      },
+      {
+       "ko": "고르는 기준은 주력 딜러의 에피파니 칸이 비었는지입니다. 에피파니는 주능력치 두 줄과 전용 효과 하나가 붙는 층이라, 등급이 낮아도 빈 칸보다는 낫습니다.",
+       "en": "Pick by the carry's empty Epiphany slot. The layer carries two main stats and one unique effect, so even a low-grade book beats an empty slot.",
+       "zh-Hant": "選擇標準是主輸出有沒有空的 Epiphany 位。此層帶兩條主屬性與一條專屬效果，低等級的書也勝過空位。"
+      }
+     ]
+    },
+    {
+     "type": "note",
+     "text": {
+      "ko": "책 제목은 인게임 영문 표기를 그대로 적었습니다. 한국어·번체 인게임 표기는 확인하지 못해 옮겨 적지 않았습니다 — 같은 책을 찾을 때는 제목보다 아이콘과 등급(정제·정교·서사)으로 확인하는 편이 확실합니다.",
+      "en": "Book titles are kept in the in-game English wording. The Korean and Traditional Chinese in-game names could not be verified, so they are not translated here — match by icon and grade (Refined, Exquisite, Epic) rather than by title.",
+      "zh-Hant": "書名保留遊戲內英文寫法。韓文與繁中遊戲內名稱未能確認，故不轉寫 — 找書時以圖示與等級（Refined、Exquisite、Epic）辨識更可靠。"
+     }
+    }
+   ]
+  },
+  {
+   "id": "hotel-team",
+   "title": {
+    "ko": "호텔 편성 — 메인 1인을 고르는 일이 절반입니다",
+    "en": "Hotel lineups: choosing the lead is half the run",
+    "zh-Hant": "飯店編成：選對主控就贏了一半"
+   },
+   "blocks": [
+    {
+     "type": "p",
+     "text": {
+      "ko": "호텔은 4인 파티가 아니라 '메인 1 + 사이드 3'입니다. 그래서 편성의 질문이 '누가 딜을 넣나'가 아니라 '누가 혼자 버티며 딜을 넣나'로 바뀝니다. 메인의 속성이 그 판의 공명 효과를 정하므로, 사이드는 메인의 속성에 맞춰 공명을 받쳐 주는 쪽이 이득입니다.",
+      "en": "The hotel is not a four-person party but one lead plus three sides. The question shifts from who deals damage to who survives alone while dealing it. Because the lead's attribute fixes the run's Resonance Effect, sides that reinforce that attribute get more out of the run.",
+      "zh-Hant": "飯店不是四人隊，而是「主控 1＋隊友 3」。問題從「誰輸出」變成「誰能獨自撐住並輸出」。主控屬性決定該輪共鳴效果，因此隊友配合主控屬性補共鳴更划算。"
+     }
+    },
+    {
+     "type": "list",
+     "items": [
+      {
+       "ko": "메인은 스스로 회복·보호를 갖춘 딜러가 편합니다. 교대가 없으니 힐러를 사이드에 두면 그 힐은 기습기 타이밍에만 붙습니다.",
+       "en": "A lead who self-heals or shields is easier. With no swapping, a healer on the side only contributes on Tactical Assault timing.",
+       "zh-Hant": "主控以自帶回復或護盾的輸出較舒服。沒有換人，補師放隊友就只能靠突襲技時機發揮。"
+      },
+      {
+       "ko": "사이드는 택티컬 어설트 트리거 카탈리스트와 맞물립니다. '사이드 캐릭터가 기습기 때 발동'하는 카탈리스트는 메인 속성과 무관하게 값을 하므로, 초안이 애매하면 이 계열을 먼저 잡으세요.",
+       "en": "Sides tie into Tactical Assault triggers. Catalysts that fire on a side character's assault pay off whatever the lead's attribute, so grab those first when the draft is unclear.",
+       "zh-Hant": "隊友與突襲技觸發的 Catalyst 相性高。「隊友放突襲技時發動」的卡特與主控屬性無關也有價值，選牌不明時先拿這類。"
+      },
+      {
+       "ko": "공명 3+1을 맞추기 어려우면 메인 혼자 3이 아니라, 사이드까지 같은 속성으로 2~3을 채우는 쪽이 낫습니다. 공명은 파티 전체 속성 분포를 셉니다.",
+       "en": "If 3+1 is out of reach, fill two or three of the lead's attribute across the sides rather than leaving the lead alone — Resonance counts the whole party's spread.",
+       "zh-Hant": "湊不到 3+1 時，與其讓主控孤身，不如把隊友也補成同屬性 2～3 名。共鳴計算的是全隊屬性分布。"
+      },
+      {
+       "ko": "본편 4인 팀을 그대로 넣지 않아도 됩니다. 호텔은 '그 캐릭터를 메인으로 쓸 수 있는가'만 보므로, 본편에서 벤치였던 캐릭터가 호텔에서는 딜러가 될 수 있습니다.",
+       "en": "You do not have to field your story team. The hotel only asks whether a character can lead, so a bench warmer in the story can be the damage dealer here.",
+       "zh-Hant": "不必沿用主線四人隊。飯店只看「這角色能不能當主控」，主線坐板凳的角色在飯店也能當輸出。"
+      }
+     ]
+    },
+    {
+     "type": "table",
+     "head": [
+      {
+       "ko": "난이도",
+       "en": "Difficulty",
+       "zh-Hant": "難度"
+      },
+      {
+       "ko": "추천 파트너 조합(3인)",
+       "en": "Suggested partner trios",
+       "zh-Hant": "建議隊友三人組"
+      },
+      {
+       "ko": "출처",
+       "en": "Source",
+       "zh-Hant": "來源"
+      }
+     ],
+     "rows": [
+      [
+       {
+        "ko": "Glory I~III",
+        "en": "Glory I-III",
+        "zh-Hant": "Glory I～III"
+       },
+       {
+        "ko": "탐정 · 로른 · 알프 · 퍼소 / 수잔 · 덜커덩 팀장 · 아르고스 · 퍼소 / 신데렐라 · 코델리아 · 아르고스 · 신시아 2세",
+        "en": "Detective, Lorin, Alf, Firtho / Susan, Captain Kaboom, Argos, Firtho / Cinderella, Cordelia, Argos, Cynthia II",
+        "zh-Hant": "偵探・Lorin・Alf・Firtho／Susan・Captain Kaboom・Argos・Firtho／Cinderella・Cordelia・Argos・Cynthia II"
+       },
+       {
+        "ko": "Tooltip.gg 정리",
+        "en": "Tooltip.gg summary",
+        "zh-Hant": "Tooltip.gg 整理"
+       }
+      ],
+      [
+       {
+        "ko": "Glory IV~VI",
+        "en": "Glory IV-VI",
+        "zh-Hant": "Glory IV～VI"
+       },
+       {
+        "ko": "그라티아 · 덜커덩 팀장 · 탐정 · 퍼소 / 신데렐라 · 코델리아 · 아르고스 · 신시아 2세 / 덜커덩 팀장 · 코델리아 · 탐정 · 그라티아",
+        "en": "Gratia, Captain Kaboom, Detective, Firtho / Cinderella, Cordelia, Argos, Cynthia II / Captain Kaboom, Cordelia, Detective, Gratia",
+        "zh-Hant": "Gratia・Captain Kaboom・偵探・Firtho／Cinderella・Cordelia・Argos・Cynthia II／Captain Kaboom・Cordelia・偵探・Gratia"
+       },
+       {
+        "ko": "Tooltip.gg 정리",
+        "en": "Tooltip.gg summary",
+        "zh-Hant": "Tooltip.gg 整理"
+       }
+      ]
+     ]
+    },
+    {
+     "type": "note",
+     "text": {
+      "ko": "위 조합은 NEXA가 검증한 값이 아니라 Tooltip.gg가 정리한 '추천 파트너'입니다. 게임의 자동 추천과 다를 수 있으니 보유 상황에 맞춰 바꾸세요. 특히 Glory와 Hardship·Modernity는 등장 보스가 다르므로(예: Glory는 아비우스·훈장 기사·야성의 집행자, Hardship은 붉은 거미·글러튼), 같은 조합이 모든 갈래에 최적은 아닙니다.",
+      "en": "Those trios are Tooltip.gg's 'recommended partners', not a NEXA verification, and may differ from the in-game suggestion. Each branch also fields different bosses (Glory has Avius, Medallion Knight, Savage Enforcer; Hardship has Redback Spider, Glutton), so one trio is not optimal everywhere.",
+      "zh-Hant": "上述組合是 Tooltip.gg 的「建議隊友」，並非 NEXA 驗證值，可能與遊戲內建議不同。各線首領不同（Glory 為 Avius、Medallion Knight、Savage Enforcer；Hardship 為 Redback Spider、Glutton），同一組合未必處處最佳。"
+     }
+    }
+   ]
+  },
+  {
+   "id": "case-review",
+   "title": {
+    "ko": "사건 회고 — 주 3회·활력 60, 두 보스가 3회를 나눠 씁니다",
+    "en": "Case Review: three claims a week at 60 Vitality, split across two bosses",
+    "zh-Hant": "案件回顧：每週三次、60 活力，兩首領共用三次"
+   },
+   "blocks": [
+    {
+     "type": "p",
+     "text": {
+      "ko": "사건 회고는 스토리에서 만난 대형 보스를 다시 상대하는 콘텐츠입니다. 위기 등급 2에서 열리고, 주 3회가 보상 상한입니다. 상한은 보스별이 아니라 전체 합계라, 두 보스에 2·1로 나누면 한쪽 재료가 반드시 모자랍니다.",
+      "en": "Case Review sends you back against the story's major bosses. It opens at Crisis Level 2 and caps rewards at three claims a week — a shared cap, not per boss, so a 2:1 split always starves one material.",
+      "zh-Hant": "案件回顧是重打主線大型首領的內容，危機等級 2 開放，獎勵每週最多三次。上限是全體共用而非各自計算，2：1 分配必有一邊素材不足。"
+     }
+    },
+    {
+     "type": "table",
+     "head": [
+      {
+       "ko": "난이도",
+       "en": "Difficulty",
+       "zh-Hant": "難度"
+      },
+      {
+       "ko": "적 레벨",
+       "en": "Enemy level",
+       "zh-Hant": "敵人等級"
+      },
+      {
+       "ko": "오운스",
+       "en": "Ounce",
+       "zh-Hant": "盎司"
+      },
+      {
+       "ko": "명성",
+       "en": "Reputation",
+       "zh-Hant": "名聲"
+      },
+      {
+       "ko": "추가 드롭",
+       "en": "Extra drops",
+       "zh-Hant": "額外掉落"
+      }
+     ],
+     "rows": [
+      [
+       "I",
+       "32",
+       "8,750",
+       "300",
+       {
+        "ko": "〈만물 연구〉 II권 · 속임의 강철 책갈피",
+        "en": "The Science of All Things Vol. II · Steel Bookmark of Deceit",
+        "zh-Hant": "《萬物之學》II 卷・欺瞞鋼書籤"
+       }
+      ],
+      [
+       "II",
+       "42",
+       "11,500",
+       "300",
+       {
+        "ko": "II권 · 강철 책갈피",
+        "en": "Vol. II · Steel Bookmark",
+        "zh-Hant": "II 卷・鋼書籤"
+       }
+      ],
+      [
+       "III",
+       "49",
+       "14,500",
+       "300",
+       {
+        "ko": "III권 · 모의의 금빛 책갈피",
+        "en": "Vol. III · Gold Bookmark of Simulation",
+        "zh-Hant": "III 卷・模擬金書籤"
+       }
+      ],
+      [
+       "IV",
+       "62",
+       "16,800",
+       "300",
+       {
+        "ko": "III권 · 금빛 책갈피",
+        "en": "Vol. III · Gold Bookmark",
+        "zh-Hant": "III 卷・金書籤"
+       }
+      ],
+      [
+       "V",
+       "70",
+       "18,750",
+       "300",
+       {
+        "ko": "III권 · 금빛 책갈피",
+        "en": "Vol. III · Gold Bookmark",
+        "zh-Hant": "III 卷・金書籤"
+       }
+      ],
+      [
+       "VI",
+       "80",
+       "20,000",
+       "300",
+       {
+        "ko": "III권 · 금빛 책갈피",
+        "en": "Vol. III · Gold Bookmark",
+        "zh-Hant": "III 卷・金書籤"
+       }
+      ]
+     ]
+    },
+    {
+     "type": "list",
+     "items": [
+      {
+       "ko": "보스는 둘입니다. 「영원과 찰나」는 삶과 죽음(정화 40% 내성)이고 재료는 병 속의 배아, 「이별과 재」는 신데렐라(연소 40% 내성)이고 재료는 영원히 타오르는 체인소드입니다.",
+       "en": "Two bosses: The Eternal and the Ephemeral is Vita et Mors (40% Alba resistance) dropping Embryo in a Bottle; Farewells and Cinders is Cinderella (40% Ignis) dropping the Everburning Chainsword.",
+       "zh-Hant": "首領兩位：「永恆與剎那」為 Vita et Mors（淨化 40% 抗性），掉瓶中之胚；「離別與灰」為 Cinderella（燃燒 40% 抗性），掉永燃鏈鋸劍。"
+      },
+      {
+       "ko": "메서드 9→10레벨에 보스 재료가 들어갑니다. 주력 4인의 메서드 소비처를 먼저 보고, 그 재료를 주는 사건 회고에 3회를 몰아주세요.",
+       "en": "Method 9 to 10 consumes boss material. Check which of your four needs which, then spend all three claims on the boss that drops it.",
+       "zh-Hant": "Method 9→10 需要首領素材。先確認主力四人各缺哪一種，再把三次全投在掉該素材的首領。"
+      },
+      {
+       "ko": "딜러 속성이 40% 내성과 겹치면 딜이 60%만 들어갑니다. 정화 딜러로 「영원과 찰나」를 가는 식의 조합은 피하고, 같은 60 활력이면 내성이 없는 쪽을 고르세요.",
+       "en": "A carry whose attribute meets a 40% resistance deals only 60%. Avoid taking an Alba carry into The Eternal and the Ephemeral — for the same 60 Vitality, pick the boss without your resistance.",
+       "zh-Hant": "主輸出屬性撞上 40% 抗性只吃 60% 傷害。避免帶淨化輸出打「永恆與剎那」；同樣 60 活力就選沒有抗性的那邊。"
+      },
+      {
+       "ko": "판당 오운스가 8,750에서 20,000까지 벌어지므로 가능한 높은 난이도가 이득입니다. 다만 적 레벨이 32에서 80으로 뛰므로, 위기 등급을 올린 직후에는 한 단계 낮춰 도는 편이 안전합니다.",
+       "en": "Ounce runs from 8,750 to 20,000 per claim, so the highest difficulty you can hold pays best. Enemy levels jump from 32 to 80, though, so drop a tier right after raising your Crisis Level.",
+       "zh-Hant": "每場盎司從 8,750 到 20,000，能打越高越划算。但敵人等級由 32 跳到 80，剛升危機等級時先降一階較穩。"
+      }
+     ]
+    },
+    {
+     "type": "note",
+     "text": {
+      "ko": "주 3회 제한은 월요일 04:00(서버)에 풀립니다. 활력 60×3=180은 하루 240의 4분의 3이므로, 사건 회고를 도는 날은 게이트를 서너 판으로 줄이는 계획이 필요합니다.",
+      "en": "The three claims refill Monday 04:00 server time. At 60 each, three runs are 180 of a 240 day, so cut Gauntlets to three or four runs on Case Review days.",
+      "zh-Hant": "每週三次於週一 04:00（伺服器）重置。60×3＝180 是每日 240 的四分之三，跑案件回顧的日子要把關卡減到三、四場。"
+     }
+    }
+   ]
+  },
+  {
+   "id": "two-teams",
+   "title": {
+    "ko": "고난이도 2파티 편성 — 두 팀이 필요한 곳과 아닌 곳",
+    "en": "Two-team lineups: where two teams are needed, and where they are not",
+    "zh-Hant": "高難度雙隊編成：哪裡需要兩隊、哪裡不需要"
+   },
+   "blocks": [
+    {
+     "type": "p",
+     "text": {
+      "ko": "두 팀이 필요한 곳은 사고 실험입니다. 상시 구간 10개 방 중 1~4번 방은 한 팀 240초, 5번 방부터 상단·하단으로 갈라져 두 팀 480초가 주어지고, 8번 방부터는 양쪽이 각각 보스전입니다. 10번 방은 상단이 무혼 경, 하단이 「리드」 & 「치프」라 마지막 방은 두 팀 모두 보스를 잡을 수 있어야 합니다. 반대로 호텔은 메인 1인 체제이므로 두 팀을 만들 이유가 없습니다.",
+      "en": "Thought Experiment is where two teams are needed. Of its ten permanent rooms, 1 to 4 give one team 240 seconds; from room 5 the stage splits into Top and Bottom halves with two teams on 480 seconds; from room 8 each half is a boss fight, and room 10 puts Soulless Lord up top and \"Lead\" & \"Chief\" below, so both teams must be able to kill a boss. The hotel, by contrast, runs on a single lead, so there is no reason to build two teams for it.",
+      "zh-Hant": "需要兩隊的是思想實驗。常駐十間中 1～4 間單隊 240 秒，第 5 間起分上下半、兩隊 480 秒，第 8 間起兩邊各是首領戰；第 10 間上半為無魂爵、下半為「Lead」與「Chief」，兩隊都要能擊殺首領。相反地，飯店是主控一人的體制，沒有理由為它練兩隊。"
+     }
+    },
+    {
+     "type": "table",
+     "head": [
+      {
+       "ko": "구분",
+       "en": "Case",
+       "zh-Hant": "情況"
+      },
+      {
+       "ko": "필요 인원",
+       "en": "Characters needed",
+       "zh-Hant": "需要人數"
+      },
+      {
+       "ko": "핵심 판단",
+       "en": "Key judgement",
+       "zh-Hant": "關鍵判斷"
+      }
+     ],
+     "rows": [
+      [
+       {
+        "ko": "사고 실험 1~4번 방",
+        "en": "Thought Experiment rooms 1-4",
+        "zh-Hant": "思想實驗 1～4 間"
+       },
+       {
+        "ko": "4인 1팀",
+        "en": "One team of four",
+        "zh-Hant": "四人一隊"
+       },
+       {
+        "ko": "한 팀을 80레벨까지 올려 밀어 두면 통과",
+        "en": "One team pushed to level 80 clears it",
+        "zh-Hant": "一隊推到 80 級即可通過"
+       }
+      ],
+      [
+       {
+        "ko": "사고 실험 5~10번 방",
+        "en": "Thought Experiment rooms 5-10",
+        "zh-Hant": "思想實驗 5～10 間"
+       },
+       {
+        "ko": "8인 2팀",
+        "en": "Two teams, eight characters",
+        "zh-Hant": "兩隊八人"
+       },
+       {
+        "ko": "두 팀 모두 딜러·격파·서포터·생존 4자리를 채워야 함",
+        "en": "Both teams need dealer, breaker, support and sustain",
+        "zh-Hant": "兩隊都要有輸出、擊破、輔助、生存四個位"
+       }
+      ],
+      [
+       {
+        "ko": "힐베르트 호텔",
+        "en": "Hilbert's Hotel",
+        "zh-Hant": "希爾伯特飯店"
+       },
+       {
+        "ko": "메인 1 + 사이드 3",
+        "en": "One lead plus three sides",
+        "zh-Hant": "主控 1＋隊友 3"
+       },
+       {
+        "ko": "두 팀이 아니라 '혼자 버티는 메인' 한 명이 관건",
+        "en": "Not two teams — one lead who survives alone",
+        "zh-Hant": "不是兩隊，而是「能獨自撐住的主控」"
+       }
+      ],
+      [
+       {
+        "ko": "게이트·사건 회고",
+        "en": "Gauntlets and Case Review",
+        "zh-Hant": "關卡與案件回顧"
+       },
+       {
+        "ko": "4인 1팀",
+        "en": "One team of four",
+        "zh-Hant": "四人一隊"
+       },
+       {
+        "ko": "40% 내성에 맞춰 딜러 속성만 바꾸면 됨",
+        "en": "Swap only the carry's attribute against 40% resistances",
+        "zh-Hant": "只需依 40% 抗性換輸出屬性"
+       }
+      ]
+     ]
+    },
+    {
+     "type": "list",
+     "items": [
+      {
+       "ko": "사고 실험에서는 내성 싸움이 사라집니다. 적이 모든 속성에 10%만 저항하므로, 두 팀의 딜러 속성을 다르게 가져갈 이유가 '내성 회피'가 아니라 '각 팀의 공명 3+1을 채우기 위해서'로 바뀝니다.",
+       "en": "The resistance game disappears there: enemies resist every attribute at only 10%, so splitting the two carries' attributes is no longer about dodging resistances but about completing 3+1 Resonance in each team.",
+       "zh-Hant": "思想實驗沒有抗性博弈：敵人全屬性僅 10%，兩隊輸出屬性不同不再是為了避抗性，而是為了各自湊成 3+1 共鳴。"
+      },
+      {
+       "ko": "서포터·생존은 두 팀에 한 명씩 나눠야 합니다. 한 팀에 신시아 2세와 그라티아를 같이 넣으면 다른 팀이 회복 없이 서게 됩니다.",
+       "en": "Split supports and sustains one per team. Putting Cynthia II and Gratia in the same team leaves the other one without healing.",
+       "zh-Hant": "輔助與生存要一隊各一名。把 Cynthia II 與 Gratia 放同一隊，另一隊就沒有回復。"
+      },
+      {
+       "ko": "격파는 양쪽에 최소 1명입니다. 보스 스턴 게이지는 8,000이고 경직 14회로 깨지므로, 격파가 없는 팀은 그로기 창을 열지 못해 시간을 잃습니다.",
+       "en": "Both teams need at least one breaker. The boss stun gauge is 8,000 and breaks on 14 staggers, so a team without one never opens the groggy window and loses the clock.",
+       "zh-Hant": "兩隊各至少要一名擊破。首領暈眩計量 8,000、需 14 次硬直才會破，沒有擊破的隊伍開不了倒地窗口，時間就流失。"
+      },
+      {
+       "ko": "자원은 한 팀에 몰아주고 다음 팀을 시작합니다. 한 캐릭터를 80레벨까지 올리는 데 오운스가 약 150만 들기 때문에, 두 팀을 동시에 올리면 둘 다 게이트를 못 도는 상태가 됩니다.",
+       "en": "Pour resources into one team, then start the next. Reaching level 80 on one character costs roughly 1.5 million Ounce, so raising two teams at once leaves both unable to run Gauntlets.",
+       "zh-Hant": "資源先集中一隊，再開始下一隊。單一角色升到 80 級約需 150 萬盎司，兩隊同時養會兩邊都跑不動關卡。"
+      },
+      {
+       "ko": "두 번째 팀의 딜러는 첫 팀과 다른 속성으로 잡는 편이 결국 이득입니다. 사고 실험에서는 상관없지만, 게이트·사건 회고·호텔 보스의 40% 내성을 두 팀으로 나눠 받으면 대응 폭이 두 배가 됩니다.",
+       "en": "Make the second carry a different attribute from the first. It does not matter inside Thought Experiment, but splitting the 40% resistances of Gauntlets, Case Review and hotel bosses across two teams doubles your coverage.",
+       "zh-Hant": "第二隊輸出選與第一隊不同的屬性長期更有利。思想實驗裡無所謂，但關卡、案件回顧與飯店首領的 40% 抗性由兩隊分擔，應對面就變兩倍。"
+      }
+     ]
+    },
+    {
+     "type": "note",
+     "text": {
+      "ko": "무과금 로스터(무료 6명 + 첫 뽑기 알프 = 7명)로는 8인 두 팀을 채울 수 없습니다. 그래서 두 번째 팀은 보통 뽑기 1~2명(예: 수잔·그라티아)을 더한 뒤 완성됩니다. 어떤 조합으로 나눌지는 파티 조합 가이드의 무과금 3팀·소과금 3팀을 두 팀으로 재배치해서 고르면 됩니다.",
+      "en": "A free roster (six free characters plus Alf from the first pull, seven in all) cannot fill two teams of four. The second team usually completes after one or two pulls (Susan, Gratia). To decide the split, take the three free and three low-spend squads in the party synergy guide and redistribute them into two teams.",
+      "zh-Hant": "無課陣容（免費六名＋首抽 Alf＝七名）湊不滿兩隊八人，第二隊通常要再抽一到兩名（如 Susan、Gratia）才成形。怎麼分隊，可把隊伍搭配指南的無課三隊、微課三隊重新排成兩隊。"
+     }
+    }
+   ]
+  },
+  {
+   "id": "mistakes",
+   "title": {
+    "ko": "엔드게임에서 자주 새는 곳 6",
+    "en": "Six leaks in the endgame",
+    "zh-Hant": "終局常見漏點六處"
+   },
+   "blocks": [
+    {
+     "type": "table",
+     "head": [
+      {
+       "ko": "이렇게 하면",
+       "en": "If you do this",
+       "zh-Hant": "這麼做的話"
+      },
+      {
+       "ko": "무엇을 잃나",
+       "en": "What it costs",
+       "zh-Hant": "損失什麼"
+      },
+      {
+       "ko": "이렇게 하세요",
+       "en": "Do this instead",
+       "zh-Hant": "改成這樣"
+      }
+     ],
+     "rows": [
+      [
+       {
+        "ko": "호텔 메리트를 일요일 밤에 몰아서",
+        "en": "Cramming hotel Merits on Sunday night",
+        "zh-Hant": "週日晚才補飯店功績"
+       },
+       {
+        "ko": "월요일 04:00 초기화로 그 주 보상이 사라짐",
+        "en": "The Monday 04:00 reset wipes that week's claims",
+        "zh-Hant": "週一 04:00 重置，該週獎勵消失"
+       },
+       {
+        "ko": "주중에 V·VI 두 판으로 3,000을 채우기",
+        "en": "Take V and VI mid-week for 3,000",
+        "zh-Hant": "週間用 V、VI 兩場補到 3,000"
+       }
+      ],
+      [
+       {
+        "ko": "호텔에서 4인 파티를 그대로 기대",
+        "en": "Expecting your four-person party in the hotel",
+        "zh-Hant": "期待飯店能上四人隊"
+       },
+       {
+        "ko": "사이드 3인은 기습기만 쓰므로 딜이 안 나옴",
+        "en": "The three sides only fire assaults, so damage falls apart",
+        "zh-Hant": "隊友三人只放突襲技，輸出崩掉"
+       },
+       {
+        "ko": "메인을 혼자 버티는 딜러로 세우기",
+        "en": "Set a lead who survives alone",
+        "zh-Hant": "主控改成能獨自撐住的輸出"
+       }
+      ],
+      [
+       {
+        "ko": "위기 등급보다 낮은 난이도에서 인센티브 열기",
+        "en": "Opening incentives below your Crisis Level",
+        "zh-Hant": "在低於危機等級的難度開入住激勵"
+       },
+       {
+        "ko": "게임이 보상을 주지 않는다고 경고함",
+        "en": "The game warns it pays nothing",
+        "zh-Hant": "遊戲已警告不給獎勵"
+       },
+       {
+        "ko": "위기 4면 50 이상에서만 열기",
+        "en": "At Crisis 4, open only 50 and above",
+        "zh-Hant": "危機 4 就只開 50 以上"
+       }
+      ],
+      [
+       {
+        "ko": "사건 회고 3회를 두 보스에 반씩",
+        "en": "Splitting three Case Reviews across both bosses",
+        "zh-Hant": "案件回顧三次分給兩首領"
+       },
+       {
+        "ko": "메서드 9→10 재료가 한쪽만 쌓여 결국 한 번 더 기다림",
+        "en": "Only one material piles up, so you wait another week",
+        "zh-Hant": "只有一邊素材累積，還得多等一週"
+       },
+       {
+        "ko": "주력 4인의 소비처를 보고 3회 몰아주기",
+        "en": "Check your four's needs and spend all three on one boss",
+        "zh-Hant": "看主力四人需求，三次全投同一首領"
+       }
+      ],
+      [
+       {
+        "ko": "두 팀을 동시에 80레벨로",
+        "en": "Levelling two teams to 80 at once",
+        "zh-Hant": "兩隊同時升 80"
+       },
+       {
+        "ko": "오운스 300만이 나가고 둘 다 애매해짐",
+        "en": "3 million Ounce gone and both teams half-done",
+        "zh-Hant": "花掉 300 萬盎司，兩邊都不上不下"
+       },
+       {
+        "ko": "첫 팀 80 → 두 번째 팀은 60~70에서 대기",
+        "en": "First team to 80, second held at 60-70",
+        "zh-Hant": "第一隊 80，第二隊先停在 60～70"
+       }
+      ],
+      [
+       {
+        "ko": "사고 실험에서 내성 보고 팀 나누기",
+        "en": "Splitting teams by resistance in Thought Experiment",
+        "zh-Hant": "在思想實驗依抗性分隊"
+       },
+       {
+        "ko": "그 모드 적은 전 속성 10%라 나눌 이유가 없음",
+        "en": "Its enemies resist everything at 10%, so the split buys nothing",
+        "zh-Hant": "該模式全屬性 10%，分隊沒有意義"
+       },
+       {
+        "ko": "각 팀 공명 3+1과 역할 4자리로 나누기",
+        "en": "Split by each team's 3+1 Resonance and four roles",
+        "zh-Hant": "依各隊 3+1 共鳴與四個職責分"
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "open-questions",
+   "title": {
+    "ko": "확인하지 못한 것 — 추측으로 채우지 않았습니다",
+    "en": "What we could not confirm",
+    "zh-Hant": "未能確認的部分"
+   },
+   "blocks": [
+    {
+     "type": "list",
+     "items": [
+      {
+       "ko": "에피파니 드랍 개수 — 게임이 공개하지 않습니다. 체크인 인센티브를 열면 몇 권이 나오는지는 인게임 표시로만 확인됩니다.",
+       "en": "Epiphany drop counts — the game does not publish them; only the in-game screen shows how many a chest gives.",
+       "zh-Hant": "Epiphany 掉落數量：遊戲未公開，只能看遊戲內顯示。"
+      },
+      {
+       "ko": "주간 메리트 단계별 결정 수치 — 자료가 150과 20·30으로 갈립니다. 합계 900만 두 곳이 일치합니다.",
+       "en": "Per-step Crystal counts on the Merit ladder — sources split between 150 and 20/30; only the 900 total agrees.",
+       "zh-Hant": "每週功績各階結晶數：來源分為 150 與 20、30，僅合計 900 一致。"
+      },
+      {
+       "ko": "에피파니 책의 한국어·번체 인게임 이름 — 영문 제목만 확인돼 그대로 적었습니다.",
+       "en": "Korean and Traditional Chinese in-game names of the Epiphany books — only the English titles are confirmed.",
+       "zh-Hant": "Epiphany 書名的韓文、繁中遊戲內名稱：僅確認英文標題。"
+      },
+      {
+       "ko": "호텔 등장 보스의 40% 내성 — 호텔 방 적 정보는 확인하지 못했습니다. 게이트 보스 내성표와 별개로 봐야 합니다.",
+       "en": "40% resistances of hotel bosses — the hotel's enemy info was not confirmed and should be treated separately from the Gauntlet resistance table.",
+       "zh-Hant": "飯店首領的 40% 抗性：未能確認飯店敵人資訊，需與關卡首領抗性表分開看。"
+      },
+      {
+       "ko": "모비우스 스트립 — 2027-01-25 개방 예정으로만 공지됐고, 층과 보상은 게임 파일에 아직 없습니다.",
+       "en": "The Möbius Strip — announced only as opening 25 January 2027; its floors and rewards are not in the game yet.",
+       "zh-Hant": "莫比烏斯環：僅公告 2027-01-25 開放，關卡與獎勵尚未進遊戲檔。"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "faq": [
+  {
+   "q": {
+    "ko": "힐베르트 호텔은 활력을 얼마나 쓰나요?",
+    "en": "How much Vitality does Hilbert's Hotel cost?",
+    "zh-Hant": "希爾伯特飯店要花多少活力？"
+   },
+   "a": {
+    "ko": "입장은 무료이고, 판이 끝난 뒤 체크인 인센티브를 열 때만 60을 씁니다. 인센티브는 레벨 30 이상에서 열리고, 본인 위기 등급보다 낮은 난이도에서는 보상이 나오지 않습니다.",
+    "en": "Entry is free. Vitality is spent only when you open Check-In Incentives after a run — 60 each. They open from level 30, and difficulties below your own Crisis Level pay nothing.",
+    "zh-Hant": "入場免費，只在通關後開入住激勵時花 60。激勵自等級 30 開放，且難度低於自身危機等級時不給獎勵。"
+   }
+  },
+  {
+   "q": {
+    "ko": "호텔에서 팀 네 명이 다 싸우나요?",
+    "en": "Do all four characters fight in the hotel?",
+    "zh-Hant": "飯店裡四人會全部上場嗎？"
+   },
+   "a": {
+    "ko": "아니요. 메인 1인만 필드에 서고 나머지 세 명은 리액터 에너지로 택티컬 어설트만 발동합니다. 교대가 없으므로 메인 한 명이 혼자 버틸 수 있어야 합니다.",
+    "en": "No. Only the Main Character stands on the field; the other three fire Tactical Assaults with Reactor Energy. With no swapping, the lead has to survive alone.",
+    "zh-Hant": "不會。只有主控上場，其餘三人以反應爐能量施放突襲技。沒有換人，主控必須能獨自撐住。"
+   }
+  },
+  {
+   "q": {
+    "ko": "주간 메리트 3,000은 몇 판이면 채우나요?",
+    "en": "How many runs fill the 3,000 weekly Merits?",
+    "zh-Hant": "每週功績 3,000 要幾場？"
+   },
+   "a": {
+    "ko": "Tiers of Glory V와 VI가 각 1,500이라 두 판이면 상한입니다. 상한을 넘겨도 더 쌓이지 않고, 메리트와 수령 기록은 월요일 04:00(서버)에 초기화됩니다.",
+    "en": "Tiers of Glory V and VI pay 1,500 each, so two runs reach the cap. Extra runs add nothing, and Merit and claims reset Monday 04:00 server time.",
+    "zh-Hant": "Tiers of Glory V、VI 各給 1,500，兩場到頂。超過不再累積，功績與領取紀錄於週一 04:00（伺服器）重置。"
+   }
+  },
+  {
+   "q": {
+    "ko": "사건 회고 3회는 어디에 써야 하나요?",
+    "en": "Where should the three Case Review claims go?",
+    "zh-Hant": "案件回顧三次該用在哪？"
+   },
+   "a": {
+    "ko": "메서드 9→10에 보스 전용 재료가 들어가므로, 주력 4인의 메서드 소비처를 먼저 확인하고 그 재료를 주는 보스에 3회를 몰아주세요. 두 보스에 나누면 한쪽이 반드시 모자랍니다.",
+    "en": "Method 9 to 10 eats boss-exclusive material, so check which your four need and spend all three claims on that boss. Splitting them always starves one side.",
+    "zh-Hant": "Method 9→10 需要首領專屬素材，先看主力四人缺什麼，再把三次全投在該首領。分給兩邊必有一邊不足。"
+   }
+  },
+  {
+   "q": {
+    "ko": "사건 회고는 언제 열리나요?",
+    "en": "When does Case Review unlock?",
+    "zh-Hant": "案件回顧何時開放？"
+   },
+   "a": {
+    "ko": "위기 등급 2에서 열립니다. 명성 20에서 정신 돌파 I(글러튼)을 통과하면 게이트 8종과 함께 열리고, 판당 활력 60에 적 레벨 32~80입니다.",
+    "en": "At Crisis Level 2 — clearing Mental Breakthrough I (the Glutton) at Renown 20 opens it along with the eight Implement Gauntlets. Each run costs 60 Vitality, enemies level 32 to 80.",
+    "zh-Hant": "危機等級 2。名聲 20 通過精神突破 I（Glutton）後與八種關卡一同開放，每場 60 活力，敵人等級 32～80。"
+   }
+  },
+  {
+   "q": {
+    "ko": "2파티는 꼭 필요한가요?",
+    "en": "Are two teams mandatory?",
+    "zh-Hant": "一定要兩隊嗎？"
+   },
+   "a": {
+    "ko": "사고 실험 5번 방부터 필요합니다. 호텔은 메인 1인 체제이고 게이트·사건 회고는 4인 한 팀이면 됩니다. 두 번째 팀은 첫 팀을 80레벨까지 올린 뒤에 시작하세요.",
+    "en": "Only from room 5 of Thought Experiment. The hotel runs one lead, and Gauntlets and Case Review take a single team of four. Start the second team after the first reaches level 80.",
+    "zh-Hant": "只在思想實驗第 5 間起需要。飯店是主控一人，關卡與案件回顧四人一隊即可。第二隊請在第一隊 80 級後再開始。"
+   }
+  }
+ ],
+ "sources": [
+  {
+   "label": "실버 팰리스 공식 사이트 (한국어)",
+   "url": "https://silverpalace.elementagames.com/ko-kr/",
+   "verified_at": "2026-12-16"
+  },
+  {
+   "label": "Tooltip.gg — 엔드게임 모드와 힐베르트 호텔 보상 (2026-12-15 갱신)",
+   "url": "https://tooltip.gg/silver-palace/guides/endgame/",
+   "verified_at": "2026-12-16"
+  },
+  {
+   "label": "Tooltip.gg — 게이트·사건 회고 보상표 (2026-12-14 확인)",
+   "url": "https://tooltip.gg/silver-palace/gauntlets/",
+   "verified_at": "2026-12-16"
+  },
+  {
+   "label": "SilverPalace.life — 힐베르트 호텔 난이도·보상 DB (2026-12-15 갱신)",
+   "url": "https://silverpalace.life/database/hotel/",
+   "verified_at": "2026-12-16"
+  },
+  {
+   "label": "SilverPalace.life — 게이트·사건 회고 보상 DB",
+   "url": "https://silverpalace.life/database/gauntlets/",
+   "verified_at": "2026-12-16"
+  },
+  {
+   "label": "GachaDex — 힐베르트 호텔 주간 메리트 사다리",
+   "url": "https://www.gachadex.gg/silver-palace/guides/hilberts-hotel/",
+   "verified_at": "2026-12-16"
+  },
+  {
+   "label": "Silver Palace Fan Site — 힐베르트 호텔 가이드 (2026-12-12)",
+   "url": "https://silverpalace.gg/guides/hilberts-hotel/",
+   "verified_at": "2026-12-16"
+  },
+  {
+   "label": "Kaiden.gg — 힐베르트 호텔 전투 튜토리얼 (2026-12-02)",
+   "url": "https://www.kaiden.gg/silver-palace/tutorials/hilberts-hotel-combat-200191/",
+   "verified_at": "2026-12-16"
+  },
+  {
+   "label": "Hideout Guides — 실버 팰리스 게임 모드",
+   "url": "https://www.hideoutgacha.com/games/silver-palace/game-modes",
+   "verified_at": "2026-12-16"
+  },
+  {
+   "label": "Silver Palace Meta — 엔드게임 모드 가이드",
+   "url": "https://www.silverpalacemeta.com/guides/endgame",
+   "verified_at": "2026-12-16"
+  },
+  {
+   "label": "Game8 — 일일·주간 루틴 가이드 (2026-12-15 갱신)",
+   "url": "https://game8.co/games/Silver-Palace/archives/649906",
+   "verified_at": "2026-12-16"
+  },
+  {
+   "label": "Prydwen — 실버 팰리스 게임 모드 가이드 (2026-12-08)",
+   "url": "https://www.prydwen.gg/silver-palace/guides/game-modes-guide",
+   "verified_at": "2026-12-16"
+  },
+  {
+   "label": "Silver Palace Wiki Vietnam — 게임 모드 해금과 보상 (2026-12-14 갱신)",
+   "url": "https://silverpalacewikivietnam.com/en/guides/game-modes",
+   "verified_at": "2026-12-16"
+  }
+ ]
+}

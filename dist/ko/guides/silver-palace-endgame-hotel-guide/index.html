@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="ko" data-game="">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>실버 팰리스 엔드게임 공략 — 힐베르트 호텔(Tiers of Glory I~VI)·사건 회고·고난이도 2파티 편성 (1.0) · NEXA</title>
+<meta name="description" content="힐베르트 호텔은 입장이 무료이고 활력은 체크인 인센티브(60)에만 씁니다. 주간 메리트는 상한 3,000이고 월요일 04:00(서버)에 초기화되며, 1,500짜리 두 판이면 상한에 닿습니다. 사건 회고는 주 3회·활력 60이고 위기 등급 2에서 열립니다. 다만 호텔은 4인 전원이 싸우는 곳이 아니라 메인 1인 + 사이드 3인의 기습기 구성이고, 두 팀을 요구하는 곳은 사고 실험입니다 — 이 글은 그 셋을 1.0 확인값으로 나눠 정리하고, 확인하지 못한 수치는 미확인으로 남겼습니다.">
+<link rel="canonical" href="https://goldmir-95.github.io/ko/guides/silver-palace-endgame-hotel-guide/">
+<link rel="alternate" hreflang="ko" href="https://goldmir-95.github.io/ko/guides/silver-palace-endgame-hotel-guide/">
+<link rel="alternate" hreflang="en" href="https://goldmir-95.github.io/en/guides/silver-palace-endgame-hotel-guide/">
+<link rel="alternate" hreflang="zh-Hant" href="https://goldmir-95.github.io/zh-hant/guides/silver-palace-endgame-hotel-guide/">
+<link rel="alternate" hreflang="x-default" href="https://goldmir-95.github.io/en/guides/silver-palace-endgame-hotel-guide/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="NEXA">
+<meta property="og:title" content="실버 팰리스 엔드게임 공략 — 힐베르트 호텔(Tiers of Glory I~VI)·사건 회고·고난이도 2파티 편성 (1.0) · NEXA">
+<meta property="og:description" content="힐베르트 호텔은 입장이 무료이고 활력은 체크인 인센티브(60)에만 씁니다. 주간 메리트는 상한 3,000이고 월요일 04:00(서버)에 초기화되며, 1,500짜리 두 판이면 상한에 닿습니다. 사건 회고는 주 3회·활력 60이고 위기 등급 2에서 열립니다. 다만 호텔은 4인 전원이 싸우는 곳이 아니라 메인 1인 + 사이드 3인의 기습기 구성이고, 두 팀을 요구하는 곳은 사고 실험입니다 — 이 글은 그 셋을 1.0 확인값으로 나눠 정리하고, 확인하지 못한 수치는 미확인으로 남겼습니다.">
+<meta property="og:url" content="https://goldmir-95.github.io/ko/guides/silver-palace-endgame-hotel-guide/">
+<meta property="og:image" content="https://goldmir-95.github.io/assets/img/og-default.png">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="실버 팰리스 엔드게임 공략 — 힐베르트 호텔(Tiers of Glory I~VI)·사건 회고·고난이도 2파티 편성 (1.0) · NEXA">
+<meta name="twitter:description" content="힐베르트 호텔은 입장이 무료이고 활력은 체크인 인센티브(60)에만 씁니다. 주간 메리트는 상한 3,000이고 월요일 04:00(서버)에 초기화되며, 1,500짜리 두 판이면 상한에 닿습니다. 사건 회고는 주 3회·활력 60이고 위기 등급 2에서 열립니다. 다만 호텔은 4인 전원이 싸우는 곳이 아니라 메인 1인 + 사이드 3인의 기습기 구성이고, 두 팀을 요구하는 곳은 사고 실험입니다 — 이 글은 그 셋을 1.0 확인값으로 나눠 정리하고, 확인하지 못한 수치는 미확인으로 남겼습니다.">
+<meta name="theme-color" content="#08090f">
+
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/css/style.css?v=000f359980">
+<link rel="stylesheet" href="/assets/css/nexa-chrome.css?v=000f359980">
+<link rel="alternate" type="application/rss+xml" title="NEXA" href="/feed.xml">
+<meta name="search-index" content="/assets/data/search-000f359980.json">
+
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"실버 팰리스 엔드게임 공략 — 힐베르트 호텔(Tiers of Glory I~VI)·사건 회고·고난이도 2파티 편성 (1.0)","description":"힐베르트 호텔은 입장이 무료이고 활력은 체크인 인센티브(60)에만 씁니다. 주간 메리트는 상한 3,000이고 월요일 04:00(서버)에 초기화되며, 1,500짜리 두 판이면 상한에 닿습니다. 사건 회고는 주 3회·활력 60이고 위기 등급 2에서 열립니다. 다만 호텔은 4인 전원이 싸우는 곳이 아니라 메인 1인 + 사이드 3인의 기습기 구성이고, 두 팀을 요구하는 곳은 사고 실험입니다 — 이 글은 그 셋을 1.0 확인값으로 나눠 정리하고, 확인하지 못한 수치는 미확인으로 남겼습니다.","url":"https://goldmir-95.github.io/ko/guides/silver-palace-endgame-hotel-guide/","mainEntityOfPage":{"@type":"WebPage","@id":"https://goldmir-95.github.io/ko/guides/silver-palace-endgame-hotel-guide/"},"inLanguage":"ko","datePublished":"2026-12-16","dateModified":"2026-12-16","author":{"@type":"Organization","name":"NEXA","url":"https://goldmir-95.github.io/ko/"},"publisher":{"@type":"Organization","name":"NEXA"},"isAccessibleForFree":true},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"게임 목록","item":"https://goldmir-95.github.io/ko/"},{"@type":"ListItem","position":2,"name":"가이드","item":"https://goldmir-95.github.io/ko/guides/"},{"@type":"ListItem","position":3,"name":"실버 팰리스 엔드게임 공략 — 힐베르트 호텔(Tiers of Glory I~VI)·사건 회고·고난이도 2파티 편성 (1.0)","item":"https://goldmir-95.github.io/ko/guides/silver-palace-endgame-hotel-guide/"}]}]}</script>
+
+</head>
+<body data-lang="ko" data-page="guide" data-game="">
+<a class="nx-skip" href="#main">본문으로 건너뛰기</a>
+<header class="nx-top">
+  <div class="nx-shell nx-top-inner">
+    <a class="nx-brand" href="/ko/">
+      <span class="nx-brand-mark" aria-hidden="true"><img src="/assets/img/nexa-mark.svg" alt="" width="28" height="28" decoding="async"></span>
+      <span class="nx-brand-site">NEXA</span>
+      <span class="nx-brand-sep" aria-hidden="true">/</span>
+      <span class="nx-brand-title">가이드</span>
+    </a>
+    <nav class="nx-games" id="nx-games" aria-label="주 메뉴"><a class="nx-games-home" href="/ko/">게임 목록</a><div class="nx-mega" data-nx-mega><button class="nx-mega-btn" type="button" data-nx-mega-btn aria-expanded="false" aria-controls="nx-mega-panel"><span>전체 게임·도구</span><span class="nx-mega-count" aria-hidden="true">18</span><span class="nx-mega-caret" aria-hidden="true">▾</span></button><div class="nx-mega-panel" id="nx-mega-panel" data-nx-mega-panel hidden><div class="nx-mega-grid"><details class="nx-mega-col" open><summary class="nx-mega-head"><span>전략 · 배틀</span><small>MOBA · 오토배틀러 · 대전</small></summary><ul class="nx-mega-list"><li><a href="/lol/">LoL · 증바람</a></li><li><a href="/pokemon/">포켓몬 챔피언스</a></li><li><a href="/tft/">롤토체스</a></li><li><a class="nx-mega-all" href="/ko/?genre=battle#games">전체 보기 →</a></li></ul></details><details class="nx-mega-col" open><summary class="nx-mega-head"><span>오픈월드 · RPG</span><small>서브컬처 · 오픈월드 액션 RPG</small></summary><ul class="nx-mega-list"><li><a href="/silver-palace/">실버 팰리스</a></li><li><a href="/ko/ananta/">무한대(ANANTA)</a></li><li><a href="/ko/palworld-mobile/">팰월드 모바일</a></li><li><a href="/wuwa/">명조</a></li><li><a href="/genshin/">원신</a></li><li><a href="/starrail/">붕괴: 스타레일</a></li><li><a class="nx-mega-all" href="/ko/?genre=rpg#games">전체 보기 →</a></li></ul></details><details class="nx-mega-col" open><summary class="nx-mega-head"><span>슈터 · 액션</span><small>오픈월드 슈터 · 추출 슈터</small></summary><ul class="nx-mega-list"><li><a href="/ko/gta-6/">GTA 6</a></li><li><a href="/arc-raiders/">아크 레이더스</a></li><li><a class="nx-mega-all" href="/ko/?genre=shooter#games">전체 보기 →</a></li></ul></details><details class="nx-mega-col" open><summary class="nx-mega-head"><span>MMORPG · 로그라이크</span><small>MMORPG · 로그라이크 덱빌딩</small></summary><ul class="nx-mega-list"><li><a href="/ko/dednet/">PUBG: DED.NET</a></li><li><a href="/maplestory/">메이플스토리</a></li><li><a href="/sts2/">슬레이 더 스파이어 2</a></li><li><a class="nx-mega-all" href="/ko/?genre=roguelike#games">전체 보기 →</a></li></ul></details><details class="nx-mega-col" open><summary class="nx-mega-head"><span>도구 · 유틸리티</span><small>리딤 코드 · 게임 일정 · 업데이트 피드 · 내 대시보드</small></summary><ul class="nx-mega-list"><li><a href="/codes/">리딤 코드</a></li><li><a href="/calendar/">게임 캘린더</a></li><li><a href="/my/">내 대시보드</a></li><li><a href="/feed/">업데이트 피드</a></li><li><a class="nx-mega-all" href="/ko/?genre=tools#games">전체 보기 →</a></li></ul></details></div><p class="nx-mega-foot"><a href="/ko/#games">장르별 전체 목록 →</a></p></div></div><a class="nx-quick" href="/silver-palace/">실버 팰리스</a><a class="nx-quick" href="/lol/">LoL</a><a class="nx-quick" href="/ko/ananta/">무한대</a><span class="nx-games-sep" aria-hidden="true"></span><a href="/ko/guides/" aria-current="page">가이드</a><a href="/ko/about/">소개</a></nav>
+    <div class="nx-utils">
+      <button class="nx-chip" type="button" data-search-open aria-label="검색">
+        <span aria-hidden="true">⌕</span>검색
+      </button>
+      <button class="nx-icon-btn nx-nav-toggle" type="button" data-nx-nav-toggle
+              aria-expanded="false" aria-controls="nx-games" aria-label="메뉴">
+        <span aria-hidden="true"></span>
+      </button>
+      <div class="nx-lang" role="group" aria-label="언어">
+        <a href="/ko/guides/silver-palace-endgame-hotel-guide/" hreflang="ko" aria-current="true">한국어</a><a href="/en/guides/silver-palace-endgame-hotel-guide/" hreflang="en">English</a><a href="/zh-hant/guides/silver-palace-endgame-hotel-guide/" hreflang="zh-Hant">繁體中文</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+<section class="section guide-page">
+  <div class="wrap">
+    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/ko/">게임 목록</a><span>/</span><a href="/ko/guides/">가이드</a><span>/</span><span aria-current="page">실버 팰리스 엔드게임 공략 — 힐베르트 호텔(Tiers of Glory I~VI)·사건 회고·고난이도 2파티 편성 (1.0)</span></nav>
+    <article class="guide">
+      <header class="guide-head">
+        <p class="eyebrow">가이드</p>
+        <h1>실버 팰리스 엔드게임 공략 — 힐베르트 호텔(Tiers of Glory I~VI)·사건 회고·고난이도 2파티 편성 (1.0)</h1>
+        <p class="hero-sub">힐베르트 호텔은 입장이 무료이고 활력은 체크인 인센티브(60)에만 씁니다. 주간 메리트는 상한 3,000이고 월요일 04:00(서버)에 초기화되며, 1,500짜리 두 판이면 상한에 닿습니다. 사건 회고는 주 3회·활력 60이고 위기 등급 2에서 열립니다. 다만 호텔은 4인 전원이 싸우는 곳이 아니라 메인 1인 + 사이드 3인의 기습기 구성이고, 두 팀을 요구하는 곳은 사고 실험입니다 — 이 글은 그 셋을 1.0 확인값으로 나눠 정리하고, 확인하지 못한 수치는 미확인으로 남겼습니다.</p>
+        <div class="guide-meta"><span>발행 <span class="mono">2026-12-16</span></span><span>수정 <span class="mono">2026-12-16</span></span><span>약 22분 분량</span></div>
+        <div class="meta-row" style="margin-top:.6rem"><span class="badge guide-tag">endgame</span><span class="badge guide-tag">hilberts hotel</span><span class="badge guide-tag">tiers of glory</span><span class="badge guide-tag">case review</span></div>
+      </header>
+      <div class="guide-layout">
+        <aside class="card card-pad guide-toc">
+          <p class="guide-toc-title">이 글의 목차</p>
+          <ol><li><a href="#quick-answers">3분 요약 — 엔드게임 세 갈래를 한 번에</a></li><li><a href="#hotel-basics">힐베르트 호텔이 도는 방식 — 방을 골라 들어가는 주간 파밍</a></li><li><a href="#tiers-glory">Tiers of Glory I~VI — 권장 레벨·해금 조건·첫 클리어·메리트</a></li><li><a href="#weekly-merits">주간 메리트 사다리 — 500 단위 6단계, 두 판이면 상한</a></li><li><a href="#checkin-incentives">체크인 인센티브 — 활력 60이 사는 것</a></li><li><a href="#epiphany-books">에피파니 2권 선택 — 티어별 일곱 권</a></li><li><a href="#hotel-team">호텔 편성 — 메인 1인을 고르는 일이 절반입니다</a></li><li><a href="#case-review">사건 회고 — 주 3회·활력 60, 두 보스가 3회를 나눠 씁니다</a></li><li><a href="#two-teams">고난이도 2파티 편성 — 두 팀이 필요한 곳과 아닌 곳</a></li><li><a href="#mistakes">엔드게임에서 자주 새는 곳 6</a></li><li><a href="#open-questions">확인하지 못한 것 — 추측으로 채우지 않았습니다</a></li></ol>
+          <p class="small muted" style="margin:.9rem 0 0">모든 수치에는 출처와 확인일을 붙입니다. 확인되지 않은 값은 비워 두고, 샘플은 샘플이라고 표시합니다.</p>
+        </aside>
+        <div class="guide-body prose">
+          <section class="guide-section" id="quick-answers">
+  <h2>3분 요약 — 엔드게임 세 갈래를 한 번에</h2>
+  <ul><li>힐베르트 호텔은 입장료가 없습니다. 활력은 판이 끝난 뒤 여는 체크인 인센티브에만 60씩 들어가고, 그 보상은 명성 300과 에피파니입니다.</li><li>호텔에서 싸우는 사람은 한 명입니다. 메인 1인만 조작하고, 나머지 세 명은 택티컬 어설트(기습기)로만 돕습니다. 교대가 없으니 &#x27;메인 한 명이 혼자 버티는 구성&#x27;이 기준입니다.</li><li>주간 메리트는 상한 3,000이고 월요일 04:00(서버)에 초기화됩니다. Tiers of Glory V·VI가 각 1,500이라 두 판이면 상한이고, 상한을 넘겨도 더 쌓이지 않습니다.</li><li>Tiers of Glory는 I~VI 여섯 난이도이고 권장 레벨 20·30·40·50·60·80입니다. III부터 위기 등급 3·4·5·6이 각각 열어 주므로, 명성이 곧 난이도 해금입니다.</li><li>사건 회고는 위기 등급 2에서 열리고 주 3회가 상한입니다. 판당 활력 60, 적 레벨 32~80, 보상은 오운스 8,750~20,000과 명성 300, 그리고 보스 전용 메서드 재료입니다.</li><li>두 팀을 요구하는 콘텐츠는 사고 실험입니다. 5번 방부터 상단·하단으로 갈라져 두 팀에 480초가 주어지고, 사고 실험 적은 전 속성 10% 저항이라 내성 싸움이 사라집니다. 호텔에는 두 팀이 필요 없습니다.</li></ul>
+</section><section class="guide-section" id="hotel-basics">
+  <h2>힐베르트 호텔이 도는 방식 — 방을 골라 들어가는 주간 파밍</h2>
+  <p>힐베르트 호텔은 1.0에서 열린 주간 콘텐츠입니다. 본부 우편으로 오는 초대장으로 짧은 퀘스트를 시작하면 지도에 입구가 생깁니다. 판에 들어가면 한 번의 전투가 아니라 방을 하나씩 골라 지나가는 진행이고, 방마다 클리어 조건과 제한 시간이 붙습니다. 전투는 본편과 같은 패링 → 스턴 → 처형 → 기습기 흐름이지만, 여기서는 메인 한 명만 필드에 섭니다.</p>
+<ul><li>메인 1인 + 사이드 3인입니다. 사이드는 필드에 서지 못하고 리액터 에너지를 써서 택티컬 어설트만 발동합니다. 그래서 &#x27;교대하며 버프를 넘기는&#x27; 본편식 운영이 통하지 않습니다.</li><li>메인의 속성이 그 판의 공명 효과와 카탈리스트 초안을 정합니다. 같은 캐릭터라도 어떤 속성으로 세우느냐에 따라 드래프트 가치가 달라집니다.</li><li>방을 지나면 카탈리스트를 한 장 고릅니다. 보통 세 장 중 하나이고, Flurry·Pummel·Crush·DoT·사이드 캐릭터 같은 발동 조건과 효과가 붙습니다. 팀이 쌓지 않는 Exploit에 붙은 카드는 거의 죽은 카드입니다.</li><li>특권 카드와 메멘토는 호스피탤리티 바우처로 삽니다. 판 안에서만 쓰는 임시 강화이고, 다음 판에 넘어가지 않습니다.</li><li>엘리트·보스를 잡으면 체크인 인센티브가 열립니다. 활력 60을 내고 여는 상자이고, 본인 위기 등급보다 낮은 난이도에서는 보상이 나오지 않는다고 게임이 직접 경고합니다.</li></ul>
+<div class="note-block">호텔에는 Tiers of Glory·Tiers of Hardship·Tiers of Modernity 세 갈래가 있고, Hardship와 Modernity는 Glory I을 깬 뒤에 열립니다. 난이도는 세 갈래를 합쳐 16개입니다(6+5+5). 방마다 적 구성과 버프가 무작위로 바뀌므로, 같은 난이도라도 판마다 난이도가 다릅니다.</div>
+</section><section class="guide-section" id="tiers-glory">
+  <h2>Tiers of Glory I~VI — 권장 레벨·해금 조건·첫 클리어·메리트</h2>
+  <p>표의 &#x27;권장 레벨&#x27;은 게임이 팀에 권하는 값이고, &#x27;적 레벨&#x27;은 실제 적의 레벨입니다. VI만 권장 80에 적 75로 어긋나는데, 이건 난이도가 낮다는 뜻이 아니라 권장 표기와 적 레벨을 따로 적는 방식이 섞여 있다는 뜻으로 읽는 편이 안전합니다. 첫 클리어 보상은 한 번만, 메리트는 클리어할 때마다 들어갑니다.</p>
+<div class="table-wrap"><table class="data"><thead><tr><th>난이도</th><th>권장 레벨</th><th>적 레벨</th><th>해금 조건</th><th>첫 클리어</th><th>클리어당 메리트</th></tr></thead><tbody><tr><td>I</td><td>20</td><td>20</td><td>처음부터</td><td>리액터 결정 60 · 〈만물 연구〉 III권 5 · 오운스 25,000</td><td>200</td></tr><tr><td>II</td><td>30</td><td>30</td><td>I 클리어 후</td><td>결정 60 · III권 5 · 오운스 25,000</td><td>500</td></tr><tr><td>III</td><td>40</td><td>40</td><td>위기 등급 3</td><td>결정 60 · 모의의 금빛 책갈피 5 · 오운스 25,000</td><td>1,000</td></tr><tr><td>IV</td><td>50</td><td>50</td><td>위기 등급 4</td><td>결정 80 · III권 8 · 오운스 40,000 · 에피파니 2권 선택</td><td>1,000</td></tr><tr><td>V</td><td>60</td><td>60</td><td>위기 등급 5</td><td>결정 80 · 모의의 금빛 책갈피 8 · 오운스 40,000 · 에피파니 2권</td><td>1,500</td></tr><tr><td>VI</td><td>80</td><td>75</td><td>위기 등급 6</td><td>결정 100 · III권 10 · 오운스 50,000 · 에피파니 2권</td><td>1,500</td></tr></tbody></table></div>
+<ul><li>권장 20인 I은 캐릭터 레벨 20대에 그대로 들어갈 수 있습니다. 첫 클리어를 밀어 두면 에피파니와 명성이 같이 들어와 다음 난이도가 열립니다.</li><li>III부터는 위기 등급이 문을 잠급니다. 명성이 모자라면 호텔을 반복해도 열리지 않으므로, 도시 콘텐츠와 사건 회고로 명성을 먼저 채워야 합니다.</li><li>V·VI의 메리트가 각 1,500이라, 이 두 난이도를 한 번씩 도는 것만으로 주간 상한 3,000을 채웁니다. 시간이 없으면 아래 난이도를 건너뛰고 이 두 판만 도세요.</li></ul>
+<div class="note-block">Tiers of Hardship과 Tiers of Modernity도 같은 방식으로 다섯 난이도씩 있고(권장 30·40·50·60·80, 해금은 Glory I 클리어 → 위기 3·4·5·6), 첫 클리어와 메리트는 Glory와 같은 계단을 씁니다. 세 갈래를 다 돌면 메리트가 세 배로 쌓이는 게 아니라, 주간 상한 3,000 안에서 어느 갈래를 돌아도 같은 합계로 수렴합니다.</div>
+</section><section class="guide-section" id="weekly-merits">
+  <h2>주간 메리트 사다리 — 500 단위 6단계, 두 판이면 상한</h2>
+  <p>메리트는 판이 끝날 때 클리어한 난이도만큼 쌓이고, 500 단위 임계에 닿을 때마다 보상을 직접 수령합니다. 상한은 3,000이고 월요일 04:00(서버)에 메리트와 수령 기록이 함께 초기화됩니다. 일요일 밤에 몰아서 도는 습관은 그대로 버리는 습관입니다.</p>
+<div class="table-wrap"><table class="data"><thead><tr><th>임계</th><th>보상 구성(자료별 차이)</th></tr></thead><tbody><tr><td>500</td><td>리액터 결정 20~150 · 오운스 10,000~50,000 · 인사이트 책 3~4권</td></tr><tr><td>1,000</td><td>〈만물 연구〉 III권 5~10권 또는 결정 150 + 오운스</td></tr><tr><td>1,500</td><td>결정 30~150 · 오운스</td></tr><tr><td>2,000</td><td>모의의 금빛 책갈피 5~10 또는 결정 150 + 오운스</td></tr><tr><td>2,500</td><td>추론의 탄환 1발 또는 결정 150 + 오운스</td></tr><tr><td>3,000</td><td>서사의 실 20~40 또는 결정 150 + 오운스</td></tr></tbody></table></div>
+<div class="note-block">전체 합계는 리액터 결정 900(탄환 2.5회분), 오운스 300,000, 인사이트 책 23권 — 이 합계는 두 곳의 추적 사이트가 같은 값으로 적습니다. 다만 단계별 구성은 자료마다 갈립니다. 한쪽은 단계마다 결정 150으로 잡고, 다른 쪽은 결정 20·30처럼 적고 그 자리에 책·책갈피·탄환·실을 넣습니다. 어느 쪽이든 위기 등급 4 이상이면 오운스가 20,000으로 두 배가 됩니다(등급 1~3은 10,000). 실제 수령 화면의 숫자가 우선입니다.</div>
+</section><section class="guide-section" id="checkin-incentives">
+  <h2>체크인 인센티브 — 활력 60이 사는 것</h2>
+  <p>호텔에서 활력을 쓰는 곳은 한 군데뿐입니다. 판을 마친 뒤 체크인 인센티브를 열면 활력 60이 나가고, 명성 300과 그 난이도 등급의 에피파니가 들어옵니다. 판 자체는 무료이므로, 활력이 모자란 날에도 호텔을 도는 것 자체는 막히지 않습니다(인센티브만 포기).</p>
+<div class="table-wrap"><table class="data"><thead><tr><th>난이도 레벨</th><th>활력</th><th>명성</th><th>에피파니 등급</th></tr></thead><tbody><tr><td>30</td><td>60</td><td>300</td><td>정제(Refined) · 일반(Common)</td></tr><tr><td>40</td><td>60</td><td>300</td><td>정교(Exquisite) · 정제(Refined)</td></tr><tr><td>50</td><td>60</td><td>300</td><td>서사(Epic) · 정교(Exquisite)</td></tr><tr><td>60</td><td>60</td><td>300</td><td>서사(Epic)</td></tr><tr><td>80</td><td>60</td><td>300</td><td>서사(Epic)</td></tr></tbody></table></div>
+<ul><li>게임이 직접 경고합니다 — 본인 위기 등급보다 낮은 난이도의 인센티브는 보상이 나오지 않습니다. 위기 등급 4라면 50 이상에서만 열어야 합니다.</li><li>에피파니가 목적이면 50 이상만 여는 게 맞습니다. 50에서 서사 등급이 처음 나오고, 60·80은 서사 단일이라 원하는 책이 나올 확률이 상대적으로 높습니다.</li><li>드랍 개수는 게임이 밝히지 않습니다. &#x27;에피파니가 몇 권 나온다&#x27;는 수치는 어느 자료에도 확정값이 없으므로, 여기서도 숫자를 적지 않습니다.</li><li>활력 240을 게이트에 다 쓰는 날과 호텔에 60~120을 떼는 날을 나누는 편이 좋습니다. 인센티브는 판당 60이라 두 판이면 하루 활력의 절반입니다.</li></ul>
+<div class="note-block">체크인 인센티브 비용은 이전에 자료가 갈렸지만(판당 60 / 상자당 40·80), 1.0 확인 자료 두 곳이 모두 활력 60으로 적어 60으로 정리했습니다. 레벨 30 미만에서는 인센티브 자체가 열리지 않습니다.</div>
+</section><section class="guide-section" id="epiphany-books">
+  <h2>에피파니 2권 선택 — 티어별 일곱 권</h2>
+  <p>호텔의 실질 보상은 장비 네 층 중 에피파니입니다. Tiers of Glory에서는 IV부터, Hardship·Modernity에서는 III부터 클리어할 때마다 일곱 권 중 두 권을 고를 수 있습니다. 책은 계정 단위로 남고, 같은 책을 또 고르면 그만큼 쌓입니다.</p>
+<ul><li>Tiers of Glory(IV부터): The Murders in Morgue Street · The Castaway&#x27;s Tale · Flattery and Honesty · Cinderella · The Red Shoes · The Sword in Silvernia · The Last Leaf</li><li>Tiers of Hardship(III부터): Farewell, Chivalrous Age · Return From the Underworld · The Barber of Meadow · The Metamorphosis · Frustrations of Youth · Villainous Crown · Diamond Necklace</li><li>Tiers of Modernity(III부터): The Fall of the House of Rot · Song of the Paladin · The Cursed Hound · Till Death Do Us Part · Thunderous Strike · Death of a Clerk · Killing That Which You Love</li><li>고르는 기준은 주력 딜러의 에피파니 칸이 비었는지입니다. 에피파니는 주능력치 두 줄과 전용 효과 하나가 붙는 층이라, 등급이 낮아도 빈 칸보다는 낫습니다.</li></ul>
+<div class="note-block">책 제목은 인게임 영문 표기를 그대로 적었습니다. 한국어·번체 인게임 표기는 확인하지 못해 옮겨 적지 않았습니다 — 같은 책을 찾을 때는 제목보다 아이콘과 등급(정제·정교·서사)으로 확인하는 편이 확실합니다.</div>
+</section><section class="guide-section" id="hotel-team">
+  <h2>호텔 편성 — 메인 1인을 고르는 일이 절반입니다</h2>
+  <p>호텔은 4인 파티가 아니라 &#x27;메인 1 + 사이드 3&#x27;입니다. 그래서 편성의 질문이 &#x27;누가 딜을 넣나&#x27;가 아니라 &#x27;누가 혼자 버티며 딜을 넣나&#x27;로 바뀝니다. 메인의 속성이 그 판의 공명 효과를 정하므로, 사이드는 메인의 속성에 맞춰 공명을 받쳐 주는 쪽이 이득입니다.</p>
+<ul><li>메인은 스스로 회복·보호를 갖춘 딜러가 편합니다. 교대가 없으니 힐러를 사이드에 두면 그 힐은 기습기 타이밍에만 붙습니다.</li><li>사이드는 택티컬 어설트 트리거 카탈리스트와 맞물립니다. &#x27;사이드 캐릭터가 기습기 때 발동&#x27;하는 카탈리스트는 메인 속성과 무관하게 값을 하므로, 초안이 애매하면 이 계열을 먼저 잡으세요.</li><li>공명 3+1을 맞추기 어려우면 메인 혼자 3이 아니라, 사이드까지 같은 속성으로 2~3을 채우는 쪽이 낫습니다. 공명은 파티 전체 속성 분포를 셉니다.</li><li>본편 4인 팀을 그대로 넣지 않아도 됩니다. 호텔은 &#x27;그 캐릭터를 메인으로 쓸 수 있는가&#x27;만 보므로, 본편에서 벤치였던 캐릭터가 호텔에서는 딜러가 될 수 있습니다.</li></ul>
+<div class="table-wrap"><table class="data"><thead><tr><th>난이도</th><th>추천 파트너 조합(3인)</th><th>출처</th></tr></thead><tbody><tr><td>Glory I~III</td><td>탐정 · 로른 · 알프 · 퍼소 / 수잔 · 덜커덩 팀장 · 아르고스 · 퍼소 / 신데렐라 · 코델리아 · 아르고스 · 신시아 2세</td><td>Tooltip.gg 정리</td></tr><tr><td>Glory IV~VI</td><td>그라티아 · 덜커덩 팀장 · 탐정 · 퍼소 / 신데렐라 · 코델리아 · 아르고스 · 신시아 2세 / 덜커덩 팀장 · 코델리아 · 탐정 · 그라티아</td><td>Tooltip.gg 정리</td></tr></tbody></table></div>
+<div class="note-block">위 조합은 NEXA가 검증한 값이 아니라 Tooltip.gg가 정리한 &#x27;추천 파트너&#x27;입니다. 게임의 자동 추천과 다를 수 있으니 보유 상황에 맞춰 바꾸세요. 특히 Glory와 Hardship·Modernity는 등장 보스가 다르므로(예: Glory는 아비우스·훈장 기사·야성의 집행자, Hardship은 붉은 거미·글러튼), 같은 조합이 모든 갈래에 최적은 아닙니다.</div>
+</section><section class="guide-section" id="case-review">
+  <h2>사건 회고 — 주 3회·활력 60, 두 보스가 3회를 나눠 씁니다</h2>
+  <p>사건 회고는 스토리에서 만난 대형 보스를 다시 상대하는 콘텐츠입니다. 위기 등급 2에서 열리고, 주 3회가 보상 상한입니다. 상한은 보스별이 아니라 전체 합계라, 두 보스에 2·1로 나누면 한쪽 재료가 반드시 모자랍니다.</p>
+<div class="table-wrap"><table class="data"><thead><tr><th>난이도</th><th>적 레벨</th><th>오운스</th><th>명성</th><th>추가 드롭</th></tr></thead><tbody><tr><td>I</td><td>32</td><td>8,750</td><td>300</td><td>〈만물 연구〉 II권 · 속임의 강철 책갈피</td></tr><tr><td>II</td><td>42</td><td>11,500</td><td>300</td><td>II권 · 강철 책갈피</td></tr><tr><td>III</td><td>49</td><td>14,500</td><td>300</td><td>III권 · 모의의 금빛 책갈피</td></tr><tr><td>IV</td><td>62</td><td>16,800</td><td>300</td><td>III권 · 금빛 책갈피</td></tr><tr><td>V</td><td>70</td><td>18,750</td><td>300</td><td>III권 · 금빛 책갈피</td></tr><tr><td>VI</td><td>80</td><td>20,000</td><td>300</td><td>III권 · 금빛 책갈피</td></tr></tbody></table></div>
+<ul><li>보스는 둘입니다. 「영원과 찰나」는 삶과 죽음(정화 40% 내성)이고 재료는 병 속의 배아, 「이별과 재」는 신데렐라(연소 40% 내성)이고 재료는 영원히 타오르는 체인소드입니다.</li><li>메서드 9→10레벨에 보스 재료가 들어갑니다. 주력 4인의 메서드 소비처를 먼저 보고, 그 재료를 주는 사건 회고에 3회를 몰아주세요.</li><li>딜러 속성이 40% 내성과 겹치면 딜이 60%만 들어갑니다. 정화 딜러로 「영원과 찰나」를 가는 식의 조합은 피하고, 같은 60 활력이면 내성이 없는 쪽을 고르세요.</li><li>판당 오운스가 8,750에서 20,000까지 벌어지므로 가능한 높은 난이도가 이득입니다. 다만 적 레벨이 32에서 80으로 뛰므로, 위기 등급을 올린 직후에는 한 단계 낮춰 도는 편이 안전합니다.</li></ul>
+<div class="note-block">주 3회 제한은 월요일 04:00(서버)에 풀립니다. 활력 60×3=180은 하루 240의 4분의 3이므로, 사건 회고를 도는 날은 게이트를 서너 판으로 줄이는 계획이 필요합니다.</div>
+</section><section class="guide-section" id="two-teams">
+  <h2>고난이도 2파티 편성 — 두 팀이 필요한 곳과 아닌 곳</h2>
+  <p>두 팀이 필요한 곳은 사고 실험입니다. 상시 구간 10개 방 중 1~4번 방은 한 팀 240초, 5번 방부터 상단·하단으로 갈라져 두 팀 480초가 주어지고, 8번 방부터는 양쪽이 각각 보스전입니다. 10번 방은 상단이 무혼 경, 하단이 「리드」 &amp; 「치프」라 마지막 방은 두 팀 모두 보스를 잡을 수 있어야 합니다. 반대로 호텔은 메인 1인 체제이므로 두 팀을 만들 이유가 없습니다.</p>
+<div class="table-wrap"><table class="data"><thead><tr><th>구분</th><th>필요 인원</th><th>핵심 판단</th></tr></thead><tbody><tr><td>사고 실험 1~4번 방</td><td>4인 1팀</td><td>한 팀을 80레벨까지 올려 밀어 두면 통과</td></tr><tr><td>사고 실험 5~10번 방</td><td>8인 2팀</td><td>두 팀 모두 딜러·격파·서포터·생존 4자리를 채워야 함</td></tr><tr><td>힐베르트 호텔</td><td>메인 1 + 사이드 3</td><td>두 팀이 아니라 &#x27;혼자 버티는 메인&#x27; 한 명이 관건</td></tr><tr><td>게이트·사건 회고</td><td>4인 1팀</td><td>40% 내성에 맞춰 딜러 속성만 바꾸면 됨</td></tr></tbody></table></div>
+<ul><li>사고 실험에서는 내성 싸움이 사라집니다. 적이 모든 속성에 10%만 저항하므로, 두 팀의 딜러 속성을 다르게 가져갈 이유가 &#x27;내성 회피&#x27;가 아니라 &#x27;각 팀의 공명 3+1을 채우기 위해서&#x27;로 바뀝니다.</li><li>서포터·생존은 두 팀에 한 명씩 나눠야 합니다. 한 팀에 신시아 2세와 그라티아를 같이 넣으면 다른 팀이 회복 없이 서게 됩니다.</li><li>격파는 양쪽에 최소 1명입니다. 보스 스턴 게이지는 8,000이고 경직 14회로 깨지므로, 격파가 없는 팀은 그로기 창을 열지 못해 시간을 잃습니다.</li><li>자원은 한 팀에 몰아주고 다음 팀을 시작합니다. 한 캐릭터를 80레벨까지 올리는 데 오운스가 약 150만 들기 때문에, 두 팀을 동시에 올리면 둘 다 게이트를 못 도는 상태가 됩니다.</li><li>두 번째 팀의 딜러는 첫 팀과 다른 속성으로 잡는 편이 결국 이득입니다. 사고 실험에서는 상관없지만, 게이트·사건 회고·호텔 보스의 40% 내성을 두 팀으로 나눠 받으면 대응 폭이 두 배가 됩니다.</li></ul>
+<div class="note-block">무과금 로스터(무료 6명 + 첫 뽑기 알프 = 7명)로는 8인 두 팀을 채울 수 없습니다. 그래서 두 번째 팀은 보통 뽑기 1~2명(예: 수잔·그라티아)을 더한 뒤 완성됩니다. 어떤 조합으로 나눌지는 파티 조합 가이드의 무과금 3팀·소과금 3팀을 두 팀으로 재배치해서 고르면 됩니다.</div>
+</section><section class="guide-section" id="mistakes">
+  <h2>엔드게임에서 자주 새는 곳 6</h2>
+  <div class="table-wrap"><table class="data"><thead><tr><th>이렇게 하면</th><th>무엇을 잃나</th><th>이렇게 하세요</th></tr></thead><tbody><tr><td>호텔 메리트를 일요일 밤에 몰아서</td><td>월요일 04:00 초기화로 그 주 보상이 사라짐</td><td>주중에 V·VI 두 판으로 3,000을 채우기</td></tr><tr><td>호텔에서 4인 파티를 그대로 기대</td><td>사이드 3인은 기습기만 쓰므로 딜이 안 나옴</td><td>메인을 혼자 버티는 딜러로 세우기</td></tr><tr><td>위기 등급보다 낮은 난이도에서 인센티브 열기</td><td>게임이 보상을 주지 않는다고 경고함</td><td>위기 4면 50 이상에서만 열기</td></tr><tr><td>사건 회고 3회를 두 보스에 반씩</td><td>메서드 9→10 재료가 한쪽만 쌓여 결국 한 번 더 기다림</td><td>주력 4인의 소비처를 보고 3회 몰아주기</td></tr><tr><td>두 팀을 동시에 80레벨로</td><td>오운스 300만이 나가고 둘 다 애매해짐</td><td>첫 팀 80 → 두 번째 팀은 60~70에서 대기</td></tr><tr><td>사고 실험에서 내성 보고 팀 나누기</td><td>그 모드 적은 전 속성 10%라 나눌 이유가 없음</td><td>각 팀 공명 3+1과 역할 4자리로 나누기</td></tr></tbody></table></div>
+</section><section class="guide-section" id="open-questions">
+  <h2>확인하지 못한 것 — 추측으로 채우지 않았습니다</h2>
+  <ul><li>에피파니 드랍 개수 — 게임이 공개하지 않습니다. 체크인 인센티브를 열면 몇 권이 나오는지는 인게임 표시로만 확인됩니다.</li><li>주간 메리트 단계별 결정 수치 — 자료가 150과 20·30으로 갈립니다. 합계 900만 두 곳이 일치합니다.</li><li>에피파니 책의 한국어·번체 인게임 이름 — 영문 제목만 확인돼 그대로 적었습니다.</li><li>호텔 등장 보스의 40% 내성 — 호텔 방 적 정보는 확인하지 못했습니다. 게이트 보스 내성표와 별개로 봐야 합니다.</li><li>모비우스 스트립 — 2027-01-25 개방 예정으로만 공지됐고, 층과 보상은 게임 파일에 아직 없습니다.</li></ul>
+</section>
+          <section class="guide-section guide-faq" id="faq">
+  <h2>자주 묻는 질문</h2>
+    <div class="faq-item">
+      <h3>힐베르트 호텔은 활력을 얼마나 쓰나요?</h3>
+      <p>입장은 무료이고, 판이 끝난 뒤 체크인 인센티브를 열 때만 60을 씁니다. 인센티브는 레벨 30 이상에서 열리고, 본인 위기 등급보다 낮은 난이도에서는 보상이 나오지 않습니다.</p>
+    </div><div class="faq-item">
+      <h3>호텔에서 팀 네 명이 다 싸우나요?</h3>
+      <p>아니요. 메인 1인만 필드에 서고 나머지 세 명은 리액터 에너지로 택티컬 어설트만 발동합니다. 교대가 없으므로 메인 한 명이 혼자 버틸 수 있어야 합니다.</p>
+    </div><div class="faq-item">
+      <h3>주간 메리트 3,000은 몇 판이면 채우나요?</h3>
+      <p>Tiers of Glory V와 VI가 각 1,500이라 두 판이면 상한입니다. 상한을 넘겨도 더 쌓이지 않고, 메리트와 수령 기록은 월요일 04:00(서버)에 초기화됩니다.</p>
+    </div><div class="faq-item">
+      <h3>사건 회고 3회는 어디에 써야 하나요?</h3>
+      <p>메서드 9→10에 보스 전용 재료가 들어가므로, 주력 4인의 메서드 소비처를 먼저 확인하고 그 재료를 주는 보스에 3회를 몰아주세요. 두 보스에 나누면 한쪽이 반드시 모자랍니다.</p>
+    </div><div class="faq-item">
+      <h3>사건 회고는 언제 열리나요?</h3>
+      <p>위기 등급 2에서 열립니다. 명성 20에서 정신 돌파 I(글러튼)을 통과하면 게이트 8종과 함께 열리고, 판당 활력 60에 적 레벨 32~80입니다.</p>
+    </div><div class="faq-item">
+      <h3>2파티는 꼭 필요한가요?</h3>
+      <p>사고 실험 5번 방부터 필요합니다. 호텔은 메인 1인 체제이고 게이트·사건 회고는 4인 한 팀이면 됩니다. 두 번째 팀은 첫 팀을 80레벨까지 올린 뒤에 시작하세요.</p>
+    </div>
+</section>
+        </div>
+      </div>
+      <section class="card card-pad guide-sources">
+  <h2>출처와 확인일</h2>
+  <ul class="source-list"><li><a class="src-link" href="https://silverpalace.elementagames.com/ko-kr/" rel="noopener nofollow" target="_blank">실버 팰리스 공식 사이트 (한국어)</a><span class="small muted mono">2026-12-16</span></li><li><a class="src-link" href="https://tooltip.gg/silver-palace/guides/endgame/" rel="noopener nofollow" target="_blank">Tooltip.gg — 엔드게임 모드와 힐베르트 호텔 보상 (2026-12-15 갱신)</a><span class="small muted mono">2026-12-16</span></li><li><a class="src-link" href="https://tooltip.gg/silver-palace/gauntlets/" rel="noopener nofollow" target="_blank">Tooltip.gg — 게이트·사건 회고 보상표 (2026-12-14 확인)</a><span class="small muted mono">2026-12-16</span></li><li><a class="src-link" href="https://silverpalace.life/database/hotel/" rel="noopener nofollow" target="_blank">SilverPalace.life — 힐베르트 호텔 난이도·보상 DB (2026-12-15 갱신)</a><span class="small muted mono">2026-12-16</span></li><li><a class="src-link" href="https://silverpalace.life/database/gauntlets/" rel="noopener nofollow" target="_blank">SilverPalace.life — 게이트·사건 회고 보상 DB</a><span class="small muted mono">2026-12-16</span></li><li><a class="src-link" href="https://www.gachadex.gg/silver-palace/guides/hilberts-hotel/" rel="noopener nofollow" target="_blank">GachaDex — 힐베르트 호텔 주간 메리트 사다리</a><span class="small muted mono">2026-12-16</span></li><li><a class="src-link" href="https://silverpalace.gg/guides/hilberts-hotel/" rel="noopener nofollow" target="_blank">Silver Palace Fan Site — 힐베르트 호텔 가이드 (2026-12-12)</a><span class="small muted mono">2026-12-16</span></li><li><a class="src-link" href="https://www.kaiden.gg/silver-palace/tutorials/hilberts-hotel-combat-200191/" rel="noopener nofollow" target="_blank">Kaiden.gg — 힐베르트 호텔 전투 튜토리얼 (2026-12-02)</a><span class="small muted mono">2026-12-16</span></li><li><a class="src-link" href="https://www.hideoutgacha.com/games/silver-palace/game-modes" rel="noopener nofollow" target="_blank">Hideout Guides — 실버 팰리스 게임 모드</a><span class="small muted mono">2026-12-16</span></li><li><a class="src-link" href="https://www.silverpalacemeta.com/guides/endgame" rel="noopener nofollow" target="_blank">Silver Palace Meta — 엔드게임 모드 가이드</a><span class="small muted mono">2026-12-16</span></li><li><a class="src-link" href="https://game8.co/games/Silver-Palace/archives/649906" rel="noopener nofollow" target="_blank">Game8 — 일일·주간 루틴 가이드 (2026-12-15 갱신)</a><span class="small muted mono">2026-12-16</span></li><li><a class="src-link" href="https://www.prydwen.gg/silver-palace/guides/game-modes-guide" rel="noopener nofollow" target="_blank">Prydwen — 실버 팰리스 게임 모드 가이드 (2026-12-08)</a><span class="small muted mono">2026-12-16</span></li><li><a class="src-link" href="https://silverpalacewikivietnam.com/en/guides/game-modes" rel="noopener nofollow" target="_blank">Silver Palace Wiki Vietnam — 게임 모드 해금과 보상 (2026-12-14 갱신)</a><span class="small muted mono">2026-12-16</span></li></ul>
+</section>
+    </article>
+  </div>
+</section>
+<section class="section">
+  <div class="wrap">
+    <div class="section-head"><h2>이어 읽을 가이드</h2></div>
+    <div class="guide-grid">
+      <a class="card guide-card" href="/ko/guides/silver-palace-weapons-implements-guide/">
+        <div class="guide-card-top">
+          <span class="guide-game">실버 팰리스</span>
+          <span class="guide-min">약 18분 분량</span>
+        </div>
+        <h3 class="guide-card-title">실버 팰리스 무기·임플리먼트·스킬 우선순위 — 캐릭터 20명 세팅과 무과금·과금 조합 (1.0)</h3>
+        <p class="guide-card-summary">실버 팰리스에서 무기(모티브)는 등급이 아니라 정체성으로 고르고, 임플리먼트는 4세트 하나로 끝나며, 스킬은 캐릭터마다 올리는 순서가 다릅니다. 이 글은 1.0 기준 캐릭터 20명의 스킬 우선순위와 역할별 임플리먼트 세트, 무과금·과금 파티 조합, 투자 순서를 한 장에 모았습니다. 장비 네 층의 세부 규칙은 별도 장비 가이드에서 더 깊게 다룹니다.</p>
+        <div class="guide-card-foot">
+          <span class="mono">2026-12-16</span>
+          <span class="go">읽기 →</span>
+        </div>
+      </a>
+      <a class="card guide-card" href="/ko/guides/silver-palace-reroll-tier-guide/">
+        <div class="guide-card-top">
+          <span class="guide-game">실버 팰리스</span>
+          <span class="guide-min">약 19분 분량</span>
+        </div>
+        <h3 class="guide-card-title">실버 팰리스 리세마라·초반 5성 우선순위·무과금 4인 파티 &amp; 첫 주 성장 루트 (1.0)</h3>
+        <p class="guide-card-summary">실버 팰리스 리세마라는 필수가 아닙니다. 14일 출석으로 5성 신시아 2세와 전용 모티브가 무료로 들어오고, 초보자 공연은 50회 안에 5성을 확정으로 줍니다. 그래도 다시 시작한다면 한정 신데렐라(2027-01-04까지)와 상시 그라티아·틴슬리·렉스가 목표이고, 신시아 2세는 절대 목표가 아닙니다. 이 글은 1.0 실측 자료로 회차당 소요 시간과 뽑기 수, 계정 귀속 위험, 무과금 4인 파티 4종, 첫 주 활력·명성 루트까지 순서대로 정리했습니다.</p>
+        <div class="guide-card-foot">
+          <span class="mono">2026-12-16</span>
+          <span class="go">읽기 →</span>
+        </div>
+      </a>
+      <a class="card guide-card" href="/ko/guides/silver-palace-party-synergy-guide/">
+        <div class="guide-card-top">
+          <span class="guide-game">실버 팰리스</span>
+          <span class="guide-min">약 21분 분량</span>
+        </div>
+        <h3 class="guide-card-title">실버 팰리스 파티 조합·속성 시너지 &amp; 4인 스쿼드 편성 가이드 (1.0)</h3>
+        <p class="guide-card-summary">실버 팰리스는 속성 상성표가 없는 대신 역할 배분과 공명 게이지 몰기가 전투를 가릅니다. 이 글은 네 자리에 무엇을 넣고 무엇을 빼는지, 스턴 8,000 게이지를 14번에 깨는 사이클, 무과금·소과금·종결 9개 스쿼드의 운용과 교대 순서, 보스 내성을 보고 팀을 바꾸는 기준까지 1.0 데이터로 정리했습니다.</p>
+        <div class="guide-card-foot">
+          <span class="mono">2026-12-16</span>
+          <span class="go">읽기 →</span>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<section class="nx-comments" aria-labelledby="nx-comments-title">
+  <div class="nx-comments-inner">
+    <div class="nx-comments-head">
+      <h2 class="nx-comments-title" id="nx-comments-title"><span class="nx-comments-dot" aria-hidden="true"></span>커뮤니티 · 공략 제보 &amp; 팁 공유</h2>
+      <p class="nx-comments-desc">빌드·각성·파밍 팁, 수치 오류 제보를 GitHub Discussions에 남겨 주세요. GitHub 계정으로 바로 참여할 수 있습니다.</p>
+    </div>
+    <div class="nx-comments-body">
+      <script src="https://giscus.app/client.js"
+              data-repo="GoldMir-95/goldmir-95.github.io"
+              data-repo-id="R_kgDOWTwN6g"
+              data-category="General"
+              data-category-id="DIC_kwDOWTwN6s4DNiDc"
+              data-mapping="pathname"
+              data-strict="0"
+              data-reactions-enabled="1"
+              data-emit-metadata="0"
+              data-input-position="top"
+              data-theme="dark"
+              data-lang="ko"
+              data-loading="lazy"
+              crossorigin="anonymous"
+              async></script>
+    </div>
+    <p class="nx-comments-foot">댓글은 이 페이지 주소를 기준으로 GitHub Discussions 스레드에 쌓입니다. <a href="https://github.com/GoldMir-95/goldmir-95.github.io/discussions" rel="noopener nofollow" target="_blank">GitHub에서 토론 열기</a></p>
+  </div>
+</section>
+<script>
+(function () {
+  var ORIGIN = "https://giscus.app";
+  function currentTheme() {
+    var t = document.documentElement.dataset.theme;
+    if (t === "light" || t === "dark") return t;
+    return window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+  }
+  function sync() {
+    var box = document.querySelector(".nx-comments-body");
+    var frame = box && box.querySelector("iframe.giscus-frame");
+    if (!frame || !frame.contentWindow) return;
+    try { frame.contentWindow.postMessage({ giscus: { setConfig: { theme: currentTheme() } } }, ORIGIN); } catch (e) {}
+  }
+  var queued = false;
+  function schedule() {
+    if (queued) return;
+    queued = true;
+    setTimeout(function () { queued = false; sync(); }, 60);
+  }
+  try {
+    new MutationObserver(function (records) {
+      for (var i = 0; i < records.length; i++) {
+        if (records[i].attributeName === "data-theme") { schedule(); return; }
+      }
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    var box = document.querySelector(".nx-comments-body");
+    if (box) new MutationObserver(schedule).observe(box, { childList: true });
+    if (window.matchMedia) {
+      var mq = window.matchMedia("(prefers-color-scheme: light)");
+      if (mq.addEventListener) mq.addEventListener("change", schedule);
+    }
+  } catch (e) {}
+  window.addEventListener("load", schedule);
+  schedule();
+  setTimeout(schedule, 1500);
+})();
+</script>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <div class="footer-games-wrap">
+      <p class="footer-games-label">NEXA</p>
+      <ul class="footer-games"><li><a href="/ko/ananta/">무한대(ANANTA)</a></li>
+        <li><a href="/ko/palworld-mobile/">팰월드 모바일</a></li>
+        <li><a href="/ko/dednet/">PUBG: DED.NET</a></li>
+        <li><a href="/ko/gta-6/">GTA 6</a></li>
+        <li><a href="/silver-palace/">실버 팰리스</a></li>
+        <li><a href="/lol/">LoL · 증바람</a></li>
+        <li><a href="/pokemon/">포켓몬 챔피언스</a></li>
+        <li><a href="/tft/">롤토체스</a></li>
+        <li><a href="/arc-raiders/">아크 레이더스</a></li>
+        <li><a href="/wuwa/">명조</a></li>
+        <li><a href="/genshin/">원신</a></li>
+        <li><a href="/starrail/">붕괴: 스타레일</a></li>
+        <li><a href="/maplestory/">메이플스토리</a></li>
+        <li><a href="/sts2/">슬레이 더 스파이어 2</a></li>
+        <li><a href="/codes/">리딤 코드</a></li>
+        <li><a href="/calendar/">게임 캘린더</a></li>
+        <li><a href="/my/">내 대시보드</a></li>
+        <li><a href="/feed/">업데이트 피드</a></li></ul>
+    </div>
+    <p class="footer-disclaimer">비공식 팬 사이트입니다. 각 게임의 개발사·퍼블리셔와 제휴하거나 승인을 받지 않았습니다. 게임 명칭과 상표는 각 권리자에게 있습니다.</p>
+    <p class="footer-policy">모든 수치에는 출처와 확인일을 붙입니다. 확인되지 않은 값은 비워 두고, 샘플은 샘플이라고 표시합니다.</p>
+    <ul class="footer-policy-links">
+      <li><a href="/ko/guides/">가이드</a></li>
+      <li><a href="/ko/about/">사이트 소개</a></li>
+      <li><a href="/ko/contact/">문의</a></li>
+      <li><a href="/ko/privacy/">개인정보처리방침</a></li>
+      <li><a href="/ko/terms/">이용약관</a></li>
+    </ul>
+    <ul class="footer-links">
+      <li><a href="/sitemap.xml">sitemap.xml</a></li>
+      <li><a href="/feed.xml">feed.xml</a></li>
+      <li><a href="/robots.txt">robots.txt</a></li>
+    </ul>
+  </div>
+</footer>
+<div class="search-overlay" data-search-overlay hidden>
+  <div class="search-overlay-backdrop" data-search-close></div>
+  <div class="search-overlay-panel" role="dialog" aria-modal="true" aria-label="검색 결과">
+    <button class="search-overlay-close" type="button" data-search-close aria-label="검색 닫기">×</button>
+    <form class="quick-search quick-search--overlay" role="search" data-search-box autocomplete="off"
+          data-popular="롤 증바람|포켓몬 상성|실버 팰리스|원신|무한대"
+          data-label-recent="최근 검색어"
+          data-label-popular="인기 검색어"
+          data-label-clear="전체 지우기"
+          data-label-tip="초성·영문·약칭 모두 됩니다 (예: ㄹ, lol, 증바람)">
+      <label class="visually-hidden" for="q-overlay">검색</label>
+      <div class="quick-search-field">
+        <span class="quick-search-icon" aria-hidden="true">⌕</span>
+        <input id="q-overlay" type="search" name="q" data-search-input placeholder="게임·페이지 검색"
+               aria-label="검색" aria-expanded="false" aria-controls="q-overlay-results"
+               role="combobox" aria-autocomplete="list">
+        <button class="quick-search-clear" type="button" data-search-clear hidden aria-label="검색 닫기">×</button>
+      </div>
+      <p class="quick-search-hint">↑↓ 이동 · Enter 열기 · Esc 닫기</p>
+      <div class="quick-search-panel" data-search-panel>
+        <div class="quick-search-chips" data-search-chips hidden></div>
+        <p class="quick-search-status" data-search-status hidden>검색 목록을 불러오는 중…</p>
+        <ul class="quick-search-list" id="q-overlay-results" role="listbox" aria-label="검색 결과" data-search-results></ul>
+        <p class="quick-search-empty" data-search-empty hidden>일치하는 게임·페이지가 없습니다.</p>
+      </div>
+    </form>
+  </div>
+</div>
+<script src="/assets/js/app.js?v=000f359980" defer></script>
+<script src="/assets/js/chrome.js?v=000f359980" defer></script>
+<script src="/assets/js/search.js?v=000f359980" defer></script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5619557886268899" crossorigin="anonymous"></script>
+</body>
+</html>

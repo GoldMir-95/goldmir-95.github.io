@@ -626,9 +626,9 @@
     {
      "type": "note",
      "text": {
-      "ko": "힐베르트 호텔 체크인 인센티브(활력으로 여는 상자)의 비용은 자료가 갈립니다. 한쪽은 판당 활력 60, 다른 쪽은 상자당 40 또는 80으로 적습니다. 어느 쪽이든 명성 300과 에피파니가 나오므로, 활력이 남는 날에만 여는 편이 좋습니다.",
-      "en": "Check-In Incentive costs inside Hilbert's Hotel disagree: one record says 60 Vitality per run, another 40 or 80 per chest. Either way they pay 300 Reputation and Epiphany pieces, so open them only on days with spare Vitality.",
-      "zh-Hant": "希爾伯特飯店入住激勵（用活力開箱）的成本各家不同：一說每場 60 活力，另一說每箱 40 或 80。無論哪種都給 300 名聲與 Epiphany，建議只在活力有餘的日子開。"
+      "ko": "힐베르트 호텔 체크인 인센티브(활력으로 여는 상자)는 2026-12-16 확인 자료 두 곳이 모두 판당 활력 60으로 적어 60으로 정리했습니다. 보상은 명성 300과 그 난이도 등급의 에피파니이고, 본인 위기 등급보다 낮은 난이도에서는 보상이 나오지 않으니 활력이 남고 등급이 맞는 날에만 여세요. 드랍 개수는 게임이 공개하지 않습니다.",
+      "en": "Two records checked on 16 December 2026 both list Check-In Incentives (the Vitality chests) at 60 Vitality per run, so 60 is what this article uses. They pay 300 Reputation and Epiphanies of that tier's grade, and difficulties below your own Crisis Level pay nothing — open them only on days with spare Vitality and a matching tier. The game does not publish drop counts.",
+      "zh-Hant": "2026-12-16 確認的兩份資料都把希爾伯特飯店入住激勵（用活力開箱）寫成每場 60 活力，本文採 60。獎勵為名聲 300 與該難度等級的 Epiphany；難度低於自身危機等級時不給獎勵，因此只在活力有餘、等級相符的日子開箱。掉落數量遊戲未公開。"
      }
     }
    ]
@@ -1107,9 +1107,9 @@
        "zh-Hant": "希爾伯特飯店功績各階的結晶數各家不同。合計 900 與 300,000 盎司有兩家一致，但一說每階固定 150，另一說為 20、30、40 遞增。"
       },
       {
-       "ko": "체크인 인센티브(활력으로 여는 상자)의 비용이 판당 60인지 상자당 40·80인지 갈립니다. 인게임 표시가 우선입니다.",
-       "en": "Check-In Incentive cost is either 60 Vitality per run or 40 and 80 per chest; the in-game label wins.",
-       "zh-Hant": "入住激勵（用活力開箱）是一場 60，還是每箱 40、80，各家不同；以遊戲內標示為準。"
+       "ko": "체크인 인센티브 비용은 2026-12-16 확인 자료 두 곳이 모두 활력 60으로 적어 확정했습니다. 드랍 개수는 여전히 비공개입니다.",
+       "en": "The Check-In Incentive cost is settled: two records checked on 16 December 2026 both say 60 Vitality. Drop counts remain unpublished.",
+       "zh-Hant": "入住激勵費用已確定：2026-12-16 確認的兩份資料都寫 60 活力。掉落數量仍未公開。"
       },
       {
        "ko": "게이트 활력이 30인지 40인지에 대한 출시 전 자료가 있습니다. 1.0 입장 화면 표시(30)를 기준으로 적었습니다.",
