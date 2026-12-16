@@ -1537,14 +1537,14 @@
   }
 
   /* ================= 탭 · 테마 ================= */
-  function setTab(name) {
+  function setTab(name, skipHash) {
     state.tab = name;
     ['jobs', 'boss', 'starforce'].forEach(function (t) {
       var v = $('view-' + t), b = $('tab-' + t);
       if (v) v.hidden = (t !== name);
       if (b) b.setAttribute('aria-selected', String(t === name));
     });
-    if (history.replaceState) history.replaceState(null, '', '#tab-' + name);
+    if (!skipHash && history.replaceState) history.replaceState(null, '', '#tab-' + name);
   }
   function toggleTheme() {
     var html = document.documentElement;
@@ -1588,18 +1588,14 @@
   setInterval(renderDday, 60000);
 
   var hash = location.hash.replace('#', '');
-  if (hash.indexOf('tab-boss') === 0) setTab('boss');
-  else if (hash.indexOf('tab-starforce') === 0) setTab('starforce');
-  else setTab('jobs');
-  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-  var resetTop = function () { if (location.hash.indexOf('#tab-') === 0) window.scrollTo(0, 0); };
-  resetTop();
-  window.addEventListener('load', function () { setTimeout(resetTop, 0); });
+  if (hash.indexOf('tab-boss') === 0) setTab('boss', true);
+  else if (hash.indexOf('tab-starforce') === 0) setTab('starforce', true);
+  else setTab('jobs', true);
   window.addEventListener('hashchange', function () {
     var h = location.hash.replace('#', '');
-    if (h.indexOf('tab-boss') === 0) setTab('boss');
-    else if (h.indexOf('tab-starforce') === 0) setTab('starforce');
-    else if (h.indexOf('tab-jobs') === 0) setTab('jobs');
+    if (h.indexOf('tab-boss') === 0) setTab('boss', true);
+    else if (h.indexOf('tab-starforce') === 0) setTab('starforce', true);
+    else if (h.indexOf('tab-jobs') === 0 || !h) setTab('jobs', true);
   });
 })();
 </script>

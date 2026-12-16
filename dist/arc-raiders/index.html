@@ -1156,13 +1156,13 @@
   }
 
   /* ---------------- 탭 · 테마 ---------------- */
-  function setTab(name) {
+  function setTab(name, skipHash) {
     state.tab = name;
     ['weapons', 'planner', 'maps'].forEach(function (t) {
       document.getElementById('view-' + t).hidden = t !== name;
       document.getElementById('tab-' + t).setAttribute('aria-selected', String(t === name));
     });
-    if (history.replaceState) history.replaceState(null, '', '#tab-' + name);
+    if (!skipHash && history.replaceState) history.replaceState(null, '', '#tab-' + name);
     if (name === 'planner') { renderPlanSum(); }
   }
   function toggleTheme() {
@@ -1197,15 +1197,14 @@
   renderArc();
 
   var hash = (location.hash || '').replace('#', '');
-  if (hash === 'tab-planner') setTab('planner');
-  else if (hash === 'tab-maps') setTab('maps');
-  else setTab('weapons');
+  if (hash === 'tab-planner') setTab('planner', true);
+  else if (hash === 'tab-maps') setTab('maps', true);
+  else setTab('weapons', true);
 
-  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-  if (location.hash.indexOf('#tab-') === 0) window.scrollTo(0, 0);
   window.addEventListener('hashchange', function () {
     var h = (location.hash || '').replace('#', '');
-    if (h === 'tab-planner' || h === 'tab-maps' || h === 'tab-weapons') setTab(h.replace('tab-', ''));
+    if (h === 'tab-planner' || h === 'tab-maps' || h === 'tab-weapons') setTab(h.replace('tab-', ''), true);
+    else if (!h) setTab('weapons', true);
   });
 
   window.setRange = setRange; window.setClass = setClass; window.setAmmo = setAmmo;

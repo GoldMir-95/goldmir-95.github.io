@@ -1869,13 +1869,110 @@ def run_ux_regressions() -> int:
     return 0 if not problems else 1
 
 
+def run_hub_scroll_restoration() -> int:
+    """B-15 회귀 검증(#18): 6개 독립 허브의 setTab 실제 동작(초기 skipHash/탭전환 해시갱신) 및 scrollRestoration 보존."""
+    problems: list[str] = []
+    hub_specs = [
+        ("lol", ["mayhem", "augments", "solo", "lck"], "mayhem", "augments", "lol"),
+        ("pokemon", ["rank", "type", "stat", "team"], "rank", "type", "std"),
+        ("maplestory", ["jobs", "boss", "starforce"], "jobs", "boss", "std"),
+        ("arc-raiders", ["weapons", "planner", "maps"], "weapons", "planner", "std"),
+        ("tft", ["decks", "items", "aug"], "decks", "items", "std"),
+        ("sts2", ["cards", "builds", "patch"], "cards", "builds", "std"),
+    ]
+    for slug, tabs, default_tab, second_tab, mode in hub_specs:
+        html = (ROOT / "site" / "extra" / slug / "index.html").read_text(encoding="utf-8")
+        if re.search(r"scrollRestoration\s*=\s*['\"]manual['\"]", html):
+            problems.append(f"{slug}: history.scrollRestoration='manual' 남아 있음")
+        if re.search(r"function\s+resetTop|var\s+resetTop|const\s+resetTop", html):
+            problems.append(f"{slug}: 초기/로드 시 window.scrollTo(0, 0) 강제 초기화(resetTop) 남아 있음")
+        if "addEventListener('hashchange'" not in html and 'addEventListener("hashchange"' not in html:
+            problems.append(f"{slug}: hashchange 리스너 누락")
+
+        # 각 허브의 실제 setTab 함수를 중괄호 균형 기준으로 추출해 QuickJS에서 동작 검증
+        m_start = re.search(r"function\s+setTab\s*\([^)]*\)\s*\{", html)
+        if not m_start:
+            problems.append(f"{slug}: setTab 함수 추출 실패")
+            continue
+        depth = 0
+        end_pos = -1
+        for pos in range(m_start.end() - 1, len(html)):
+            ch = html[pos]
+            if ch == "{":
+                depth += 1
+            elif ch == "}":
+                depth -= 1
+                if depth == 0:
+                    end_pos = pos + 1
+                    break
+        if end_pos < 0:
+            problems.append(f"{slug}: setTab 함수 닫힘 괄호 추출 실패")
+            continue
+        fn_src = html[m_start.start():end_pos]
+        ctx = quickjs.Context()
+        tabs_js = json.dumps(tabs)
+        ctx.eval(f'''
+        var TABS = {tabs_js};
+        var state = {{ tab: "", modal: null }};
+        var __els = {{}};
+        TABS.forEach(function (t) {{
+          __els["view-" + t] = {{ hidden: true }};
+          __els["tab-" + t] = {{
+            tabIndex: -1, _attrs: {{}},
+            setAttribute: function (k, v) {{ this._attrs[k] = String(v); }},
+            focus: function () {{ this._focused = true; }}
+          }};
+        }});
+        var document = {{ getElementById: function (id) {{ return __els[id] || null; }} }};
+        function $(id) {{ return __els[id] || null; }}
+        function byId(id) {{ return __els[id] || null; }}
+        var __replaceCalls = [];
+        var history = {{ replaceState: function (_s, _t, u) {{ __replaceCalls.push(u); }} }};
+        function tabHash(n) {{ return "#tab-" + n; }}
+        function setHash(h) {{ history.replaceState(null, "", h); }}
+        function closeModal() {{ state.modal = null; }}
+        function renderPlanSum() {{}}
+        ''')
+        ctx.eval(fn_src)
+        if mode == "lol":
+            # 초기 진입(keepHash=true) 시 replaceState 호출 없이 기본 탭만 활성화
+            ctx.eval(f"setTab({json.dumps(default_tab)}, false, true);")
+            if ctx.eval("__replaceCalls.length") != 0:
+                problems.append(f"{slug}: 초기 진입 setTab({default_tab}, false, true)가 해시를 강제 변경함")
+            if ctx.eval(f"__els['view-{default_tab}'].hidden") is not False or ctx.eval(f"__els['tab-{default_tab}']._attrs['aria-selected']") != "true":
+                problems.append(f"{slug}: 초기 진입 기본 탭({default_tab}) 활성화 실패")
+            # 사용자 탭 전환 시 패널 전환 + 해시 갱신
+            ctx.eval(f"setTab({json.dumps(second_tab)});")
+        else:
+            # 초기 진입(skipHash=true) 시 replaceState 호출 없이 기본 탭만 활성화
+            ctx.eval(f"setTab({json.dumps(default_tab)}, true);")
+            if ctx.eval("__replaceCalls.length") != 0:
+                problems.append(f"{slug}: 초기 진입 setTab({default_tab}, true)가 해시를 강제 변경함")
+            if ctx.eval(f"__els['view-{default_tab}'].hidden") is not False or ctx.eval(f"__els['tab-{default_tab}']._attrs['aria-selected']") != "true":
+                problems.append(f"{slug}: 초기 진입 기본 탭({default_tab}) 활성화 실패")
+            # 사용자 탭 전환 시 패널 전환 + 해시 갱신
+            ctx.eval(f"setTab({json.dumps(second_tab)});")
+
+        if ctx.eval("__replaceCalls.length") != 1 or ctx.eval("__replaceCalls[0]") != f"#tab-{second_tab}":
+            problems.append(f"{slug}: 탭 전환 시 해시 갱신 실패 ({ctx.eval('JSON.stringify(__replaceCalls)')})")
+        if ctx.eval(f"__els['view-{second_tab}'].hidden") is not False or ctx.eval(f"__els['view-{default_tab}'].hidden") is not True:
+            problems.append(f"{slug}: 탭 전환 시 패널 표시 전환 실패")
+        if ctx.eval(f"__els['tab-{second_tab}']._attrs['aria-selected']") != "true":
+            problems.append(f"{slug}: 탭 전환 시 aria-selected 갱신 실패")
+
+    print(f"[js] 독립 허브 6종 스크롤·탭 회귀(B-15) — {'OK' if not problems else '오류'}")
+    for problem in problems:
+        print(f"[js] 실패: {problem}", file=sys.stderr)
+    return 0 if not problems else 1
+
+
 def main() -> int:
     codes = [
         run_calculator(), run_characters_filter(), run_map_filter(), run_search_filter(),
         run_genre_filter(), run_search_index(), run_hub_personal(), run_search_ui(),
         run_visit_recorder(), run_analytics(),
         run_nexa_sync(), run_shared_data(), run_today(), run_onboarding(),
-        run_hub_tools(), run_app(), run_ux_regressions(),
+        run_hub_tools(), run_app(), run_ux_regressions(), run_hub_scroll_restoration(),
     ]
     if any(codes):
         print("[js] 일부 테스트 실패", file=sys.stderr)

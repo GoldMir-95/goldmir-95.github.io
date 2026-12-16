@@ -1043,13 +1043,13 @@ function renderSources() {
 }
 
 /* ---------- events ---------- */
-function setTab(name) {
+function setTab(name, skipHash) {
   state.tab = name;
   ['rank', 'type', 'stat', 'team'].forEach(t => {
     document.getElementById('view-' + t).hidden = t !== name;
     document.getElementById('tab-' + t).setAttribute('aria-selected', String(t === name));
   });
-  if (history.replaceState) history.replaceState(null, '', '#tab-' + name);
+  if (!skipHash && history.replaceState) history.replaceState(null, '', '#tab-' + name);
 }
 function setMode(mode) {
   state.mode = mode;
@@ -1079,21 +1079,16 @@ function toggleTheme() {
   renderTables(); renderLandscape(); renderRating();
   renderTeams(); renderSources();
   const hash = location.hash.replace('#', '');
-  if (hash === 'tab-type') setTab('type');
-  else if (hash === 'tab-stat') setTab('stat');
-  else if (hash === 'tab-team') setTab('team');
-  else setTab('rank');
-  // 해시(#tab-*)로 열 때 브라우저가 탭 버튼까지 스크롤하는 것을 막고 맨 위에서 시작합니다.
-  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-  const resetTop = () => { if (location.hash.indexOf('#tab-') === 0) window.scrollTo(0, 0); };
-  resetTop();
-  window.addEventListener('load', () => setTimeout(resetTop, 0));
+  if (hash === 'tab-type') setTab('type', true);
+  else if (hash === 'tab-stat') setTab('stat', true);
+  else if (hash === 'tab-team') setTab('team', true);
+  else setTab('rank', true);
   window.addEventListener('hashchange', () => {
     const h = location.hash.replace('#', '');
-    if (h === 'tab-type') setTab('type');
-    else if (h === 'tab-stat') setTab('stat');
-    else if (h === 'tab-team') setTab('team');
-    else if (h === 'tab-rank') setTab('rank');
+    if (h === 'tab-type') setTab('type', true);
+    else if (h === 'tab-stat') setTab('stat', true);
+    else if (h === 'tab-team') setTab('team', true);
+    else if (h === 'tab-rank' || !h) setTab('rank', true);
   });
 })();
 </script>

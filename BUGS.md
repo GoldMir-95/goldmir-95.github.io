@@ -100,18 +100,12 @@
   3. **`/my/` 초기 해시 스크롤 오프셋** → `/my/`(및 `/codes/`·`/calendar/`) `setTab(name, skipHash)`·`/my/` `hashchange`·`.nx-tab scroll-margin-top` 적용(브라우저 기본 `scrollRestoration="auto"` 뒤로가기 스크롤 복원 유지).
   4. **`/lol/` 챔피언 썸네일 외부 CDN 의존** → `lol/index.html`에 capture-phase `error` 대체 UI(`.lol-img-fb` 모노그램 배지) 추가(정상 환경은 기존 이미지 유지).
 
-### B-15. 미해결(2026-12-16 업무 008-A 브라우저 실측 재현) — 6개 독립 게임 허브 뒤로가기·새로고침 시 스크롤 위치 소실
+### B-15. 해결됨(2026-12-16, `fix/hub-scroll-restoration` PR 대기) — 6개 독립 게임 허브 뒤로가기·새로고침 시 스크롤 위치 소실
 - **대상**: `site/extra/{lol,pokemon,maplestory,arc-raiders,tft,sts2}/index.html` (6개 허브 전부)
-- **검증 환경**: Playwright Chromium · 로컬 `dist/`(`a8a0d1f`) · 390px 및 1280px
-- **정상 확인 항목**:
-  - 최초 진입 위치: 6개 모두 `scrollY = 0`, `overflowX = 0`, 고정 헤더(`.nx-top` + `.nx-tabbar` 하단 `112px`) 아래에 `h1` 위치(`146~160px`, **가려짐 없음**).
-  - 해시 URL 직접 진입(`#tab-augments`, `#tab-type`, `#tab-boss`, `#tab-planner`, `#tab-items`, `#tab-builds`): 해당 탭 활성화, `scrollY = 0`, **가려짐 없음**.
-  - 탭 전환 및 새로고침 시 선택한 탭(`aria-selected="true"`·URL 해시) 유지.
-- **실제 재현된 결함**:
-  1. **다른 페이지 이동 후 뒤로가기**: 6개 허브 모두 390px·1280px에서 `y=600` 스크롤 → `/ko/` 이동 → 브라우저 뒤로가기 시 스크롤이 **`600 → 0`**으로 초기화됨.
-  2. **탭 전환 후 스크롤 상태에서 새로고침**: 6개 허브 모두 `y=450` 스크롤 후 새로고침 시 **`450 → 0`**으로 초기화됨.
-- **원인**: 각 허브 인라인 스크립트가 `history.scrollRestoration = 'manual'`을 설정하고 초기 진입 시 기본 `#tab-*` 해시를 URL에 기록한 뒤 `resetTop()`에서 `window.scrollTo(0, 0)`을 실행함.
-- **처리**: 업무 008-A는 점검·기록까지만 수행(운영 코드 미수정). 업무 008-B에서 `/my/`·`/codes/`·`/calendar/` 패턴(`skipHash` + 기본 `scrollRestoration="auto"`) 적용 예정.
+- **조치**:
+  - 6개 허브에서 `history.scrollRestoration = 'manual'` 및 `resetTop()`(`window.scrollTo(0, 0)`) 제거, 초기 빈 해시 진입 시 기본 `#tab-*` 강제 기록 제거(`skipHash` / `keepHash`), `hashchange` 빈 해시 복귀 지원.
+  - `tests/run_js_tests.py`에 실제 `setTab` 동작 검증(#18 `run_hub_scroll_restoration`) 추가(총 18종) 및 `tests/test_hub_scroll_browser.py`(Playwright Chromium 360·390·1280px 실브라우저 회귀 테스트) 추가.
+- **검증**: 360px·390px·1280px × 6개 허브에서 최초 진입(`y=0`), 뒤로가기·앞으로가기 스크롤 복원, 탭 전환 및 새로고침 복원, 해시 직접 진입(`h1` 가려짐 없음), `localStorage` 보존, `lol/#champ=ahri` 모달 딥링크 전부 통과.
 
 ---
 

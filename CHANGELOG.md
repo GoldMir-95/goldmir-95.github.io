@@ -7,7 +7,15 @@
 
 ## 2026-12-16
 
-### 17:55 — 멀티 디바이스 인수인계·AI 문서 효율화 및 6개 허브 스크롤 점검 기록 (브랜치 `docs/ai-workflow-optimization`, PR 대기)
+### 18:10 — 6개 독립 게임 허브 뒤로가기·새로고침 스크롤 복원 수정(`B-15`) 및 회귀 검증 추가 (브랜치 `fix/hub-scroll-restoration`, PR 대기)
+- `site/extra/{lol,pokemon,maplestory,arc-raiders,tft,sts2}/index.html`: `history.scrollRestoration='manual'` 및 `resetTop()`(`window.scrollTo(0, 0)`) 제거, 초기 빈 해시 진입 시 기본 `#tab-*` 강제 기록 제거(`skipHash`/`keepHash`), `hashchange` 빈 해시 복귀 지원. 디자인·데이터·기존 기능(`lol/#champ=` 모달 등) 무변경.
+- `tests/run_js_tests.py`: `run_hub_scroll_restoration`(#18) 추가(총 18종 통과, 6개 허브 실제 `setTab` 동작 QuickJS 검증).
+- `tests/test_hub_scroll_browser.py`: Playwright Chromium 360·390·1280px × 6개 허브 실브라우저 회귀 테스트(최초 진입·뒤로/앞으로가기·탭 전환·새로고침·해시 직접 진입·`localStorage` 보존) 추가 및 통과.
+
+### 18:04 — PR #4 병합 및 자동 배포 완료 (`9c0563e`, 커밋 `3a14490`)
+- `9c0563e`: PR #4(`docs/ai-workflow-optimization` → `source`) 정상 병합 및 Run `49759580255` 3-job 성공.
+
+### 17:55 — 멀티 디바이스 인수인계·AI 문서 효율화 및 6개 허브 스크롤 점검 기록 (`3a14490`, PR #4)
 - `FILE_MAP.md` 신설: 기능별 담당 파일·핵심 함수·데이터·연관 기능·필수 테스트·주의사항 매핑.
 - `HANDOFF.md`·`AGENTS.md`·`README.md`·`ARCHITECTURE.md`: 현재 작업 상태 보드, 멀티 디바이스·AI 교대 재개 절차 및 WIP 규칙 추가, 로컬 경로·원격 별칭 의존성 제거 및 중복 문구 단일화.
 - `README_KR.md`: 삭제 없이 상단에 최신 기준 문서(`AGENTS.md`·`HANDOFF.md`·`FILE_MAP.md`·`README.md`) 안내 배너 추가.
