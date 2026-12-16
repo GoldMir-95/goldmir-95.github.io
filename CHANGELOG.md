@@ -7,7 +7,17 @@
 
 ## 2026-12-16
 
-### 16:55 — 공통 JS 회귀 테스트 확대(10→16종) 및 `today_stats` 빌드 게이트 추가 (브랜치 `feat/core-regression-tests`, PR 대기)
+### 17:15 — 모바일·글로벌 UX 4종 개선 및 회귀 테스트(#17) 추가 (브랜치 `fix/mobile-global-ux`, PR 대기)
+- `site/static/css/nexa-chrome.css`: `≤520px` `.nx-strip-art li` `font-size: 0` 제거로 `/codes/`·`/calendar/`·`/my/` 등 모바일 요약 칩의 게임명·일정명 복원 + `.nx-tab` `scroll-margin-top` 추가.
+- `site/static/css/style.css` · `site/static/js/hub.js`: `/en/` `Today on NEXA` 라벨 줄바꿈 허용(잘림 해소) + 즐겨찾기/최근 방문 칩을 현재 페이지 언어(ko/en/zh-Hant) 이름·링크로 표시(`localStorage` 데이터 호환·유지).
+- `site/extra/{my,codes,calendar}/index.html`: 초기 진입 시 기본 탭의 해시 강제 스크롤 제거(`skipHash` + `/my/` `hashchange`), 고정 서브헤더 아래 `h1` 가림 해소 및 브라우저 기본 뒤로가기 스크롤 복원(`scrollRestoration=auto`) 유지.
+- `site/extra/lol/index.html`: 외부 CDN 이미지 로딩 실패 시 테마 일치 모노그램 배지(`.lol-img-fb`) 대체 UI 적용(정상 환경은 기존 이미지 유지).
+- `tests/run_js_tests.py`: `run_ux_regressions`(#17) 추가(총 17종 통과, `scrollRestoration="manual"` 회귀 방지 포함). 360·390·768·1280·1920px 및 다크/라이트 모드·뒤로가기 스크롤 복원 검증 완료. `dist/` 재빌드(`005d2916fd`).
+
+### 17:03 — PR #2 병합 및 Gemini 최초 운영 자동 배포 완료 (`6ebf5ce`)
+- `6ebf5ce` PR #2(`feat/core-regression-tests` → `source`) 정상 병합 및 Run `49749372662` 3-job 성공. 운영 8개 페이지 HTTP 200 및 `dist/` MD5 8/8 일치 확인.
+
+### 16:55 — 공통 JS 회귀 테스트 확대(10→16종) 및 `today_stats` 빌드 게이트 추가 (`a1e3b47`)
 - `tests/run_js_tests.py`: 기존 10종 유지 + 공통 JS 6종(`nexa-sync`, `nexa-shared-data`, `today`, `onboarding`, `hub-tools`, `app`) 자동 회귀 테스트 추가(총 16종, `-W error` 통과, 오류 주입 6/6 감지).
 - `scripts/check_build.py`: `validate_today_payload`·`check_today_stats` 추가 — `today_stats` 원본 블록 파싱 실패·필수 데이터 누락·초기값 `"—"` 누락 감지(정상 0건 `[]`은 허용, 오류 주입 9/9 감지).
 - 운영 서비스 코드·데이터·`dist/`·`.github/workflows/` 무변경(`dist/` 220파일 SHA-256 동일).

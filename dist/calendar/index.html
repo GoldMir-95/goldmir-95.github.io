@@ -263,7 +263,7 @@
   .foot-note { margin-top: 5px; max-width: 640px; font-size: 11.5px; color: var(--text-3); line-height: 1.6; }
   .foot-links { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--text-2); }
 </style>
-<link rel="stylesheet" href="/assets/css/nexa-chrome.css?v=9fd5aaa4a0">
+<link rel="stylesheet" href="/assets/css/nexa-chrome.css?v=005d2916fd">
 </head>
 <body>
 
@@ -570,7 +570,7 @@
   </div>
 </footer>
 
-<script src="/assets/js/nexa-sync.js?v=9fd5aaa4a0"></script>
+<script src="/assets/js/nexa-sync.js?v=005d2916fd"></script>
 <script>
 (function () {
   "use strict";
@@ -1257,14 +1257,14 @@
   }
 
   /* ------------------------------------------------------------ 탭 · 테마 */
-  window.setTab = function (name) {
+  window.setTab = function (name, skipHash) {
     state.tab = name;
     ["list", "month", "info"].forEach(function (t) {
       document.getElementById("panel-" + t).hidden = (t !== name);
       document.getElementById("tab-" + t).setAttribute("aria-selected", String(t === name));
     });
     if (name === "month") renderCalendar();
-    if (window.history && window.history.replaceState) window.history.replaceState(null, "", "#tab-" + name);
+    if (!skipHash && window.history && window.history.replaceState) window.history.replaceState(null, "", "#tab-" + name);
   };
 
   window.toggleTheme = function () {
@@ -1331,9 +1331,9 @@
   window.setInterval(tick, 30000);
 
   var hash = (window.location.hash || "").replace("#", "");
-  if (hash === "tab-month") window.setTab("month");
-  else if (hash === "tab-info") window.setTab("info");
-  else window.setTab("list");
+  if (hash === "tab-month") window.setTab("month", true);
+  else if (hash === "tab-info") window.setTab("info", true);
+  else window.setTab("list", true);
 
   /* 탭 간 실시간 동기화 — 다른 탭에서 관심 게임(nexa:cal:games)을 바꾸면 새로고침 없이
      필터·일정 목록·수치를 바로 다시 그립니다. */
@@ -1354,6 +1354,6 @@
   }
 })();
 </script>
-<script src="/assets/js/chrome.js?v=9fd5aaa4a0" defer></script>
+<script src="/assets/js/chrome.js?v=005d2916fd" defer></script>
 </body>
 </html>

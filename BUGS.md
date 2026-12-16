@@ -95,13 +95,12 @@
 - PR #1(`ci/github-actions-pages` → `source`) 병합 및 `github-pages` 환경 `source` 허용 후 첫 운영 자동 배포(3-job: `build-and-test` → `prepare-pages` → `deploy`) 성공. `.nojekyll` 포함 확인 완료. `main` = `5ca217a` 롤백 아카이브 유지.
 - **비차단 참고(경고)**: Run `49743905846` 3개 job 모두에 `Node.js 20 is deprecated`(actions/checkout@v4, setup-python@v5, upload/download-artifact@v4, configure-pages@v5, deploy-pages@v4 → 현재 Node.js 24 강제 실행) 경고가 출력됨. 추후 워크플로 액션 버전 업그레이드 권장.
 
-### B-14. 010eed5 빌드 390px·1280px 브라우저 검수 경미 UI 이슈 (2026-12-16 확인, 서비스 차단 없음)
-- 검증 환경: `010eed5` `dist/` 로컬 서빙(`http://localhost:8765`) 내장 브라우저 실측(8개 페이지 × 390×844 / 1280×800, 가로 오버플로 0, 1st-party 콘솔 오류 0).
-- 발견 항목(모두 경미):
-  1. **390px 요약 칩 게임명 미표시**: `/codes/`("게임별 활성 코드 수"), `/calendar/`("게임별 일정 수"), `/my/`("가장 가까운 일정")에서 좁은 폭 칩에 숫자·`D-day`만 표시되고 게임/일정명이 생략됨.
-  2. **`/en/` 390px 카드 문구 말줄임 & 즐겨찾기 언어**: `Today on NEXA` 카드 라벨이 `"Unused cou..."`·`"Today's sch..."`로 잘림. `/ko/`에서 즐겨찾기한 게임이 `nexa:favs:v1`에 한국어명으로 저장되어 `/en/`에서도 한국어로 노출됨(`site/static/js/hub.js`·`onboarding.js`).
-  3. **`/my/` 초기 해시 스크롤 오프셋**: 첫 진입 시 `#tab-overview` 기준 스크롤로 상단 `h1` 상단이 고정 서브헤더 아래 약간 가려짐(`site/extra/my/index.html`).
-  4. **`/lol/` 챔피언 썸네일 외부 CDN 의존**: `증바람 12챔피언` 12개 초상화가 `ddragon.leagueoflegends.com` 외부 URL에 의존해 오프라인/차단 환경에서 이미지 깨짐으로 표시됨(`site/extra/lol/index.html`).
+### B-14. 해결됨(2026-12-16, `fix/mobile-global-ux` PR) — 010eed5 빌드 390px·1280px 브라우저 검수 경미 UI 이슈 4건
+- 4개 항목 모두 수정 및 360·390·768·1280·1920px·다크/라이트 모드·자동 회귀 테스트(`run_ux_regressions` #17) 검증 완료:
+  1. **390px 요약 칩 게임명 미표시** → `nexa-chrome.css` `≤520px` `.nx-strip-art li` `font-size: 0` 제거·줄바꿈 적용.
+  2. **`/en/` 390px 카드 문구 말줄임 & 즐겨찾기 언어** → `style.css` `.today-label` 줄바꿈 허용 + `hub.js` 현재 페이지 언어(`ko`/`en`/`zh-Hant`) 이름·링크 동적 해석(`localStorage` 호환 유지).
+  3. **`/my/` 초기 해시 스크롤 오프셋** → `/my/`(및 `/codes/`·`/calendar/`) `setTab(name, skipHash)`·`/my/` `hashchange`·`.nx-tab scroll-margin-top` 적용(브라우저 기본 `scrollRestoration="auto"` 뒤로가기 스크롤 복원 유지).
+  4. **`/lol/` 챔피언 썸네일 외부 CDN 의존** → `lol/index.html`에 capture-phase `error` 대체 UI(`.lol-img-fb` 모노그램 배지) 추가(정상 환경은 기존 이미지 유지).
 
 ---
 

@@ -54,22 +54,36 @@
     return node;
   }
 
-  /* ---- 페이지에 있는 게임 카드에서 이름·색·이미지를 읽어 옵니다 ---- */
+  /* ---- 페이지에 있는 게임 카드·즐겨찾기 버튼에서 현재 언어의 이름·링크·색·이미지를 읽어 옵니다 ---- */
   function cardIndex() {
     var map = {};
+    Array.prototype.forEach.call(document.querySelectorAll("[data-fav-toggle]"), function (button) {
+      var slug = button.getAttribute("data-fav-toggle");
+      if (!slug || map[slug]) return;
+      map[slug] = {
+        slug: slug,
+        name: (button.getAttribute("data-fav-name") || "").trim(),
+        url: (button.getAttribute("data-fav-url") || "").trim(),
+        color: (button.getAttribute("data-fav-color") || "").trim(),
+        img: (button.getAttribute("data-fav-img") || "").trim()
+      };
+    });
     Array.prototype.forEach.call(document.querySelectorAll("[data-slug]"), function (card) {
       var slug = card.getAttribute("data-slug");
-      if (!slug || map[slug]) return;
+      if (!slug) return;
       var link = card.querySelector("a.game-card-main");
       var nameEl = card.querySelector(".game-card-name");
       var img = card.querySelector(".game-card-cover img");
-      map[slug] = {
-        slug: slug,
-        name: nameEl ? (nameEl.childNodes[0] && nameEl.childNodes[0].textContent || nameEl.textContent).trim() : slug,
-        url: link ? link.getAttribute("href") : "",
-        color: (card.style.getPropertyValue("--card-accent") || "").trim(),
-        img: img ? img.getAttribute("src") : ""
-      };
+      var existing = map[slug] || { slug: slug, name: "", url: "", color: "", img: "" };
+      if (!existing.name && nameEl) {
+        existing.name = ((nameEl.childNodes && nameEl.childNodes[0] && nameEl.childNodes[0].textContent) || nameEl.textContent || "").trim();
+      }
+      if (!existing.url && link) existing.url = (link.getAttribute("href") || "").trim();
+      if (!existing.color && card.style && card.style.getPropertyValue) {
+        existing.color = (card.style.getPropertyValue("--card-accent") || "").trim();
+      }
+      if (!existing.img && img) existing.img = (img.getAttribute("src") || "").trim();
+      map[slug] = existing;
     });
     return map;
   }
@@ -174,7 +188,15 @@
     if (!list) return;
     var items = favorites();
     list.innerHTML = "";
-    items.forEach(function (item) { list.appendChild(chip(item, "data-fav-remove")); });
+    items.forEach(function (item) {
+      var card = cards[item.slug] || {};
+      list.appendChild(chip({
+        slug: item.slug,
+        name: card.name || item.name || item.slug,
+        url: card.url || item.url || "#",
+        color: card.color || item.color || ""
+      }, "data-fav-remove"));
+    });
     if (empty) empty.hidden = items.length > 0;
     if (count) {
       count.textContent = String(items.length);
@@ -198,7 +220,7 @@
       list.appendChild(chip({
         slug: item.slug,
         name: card.name || item.title || item.slug,
-        url: item.url,
+        url: card.url || item.url,
         color: card.color || item.color || ""
       }, ""));
     });

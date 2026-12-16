@@ -814,13 +814,13 @@
   };
 
   /* ---------------------------------------------------------- 탭 · 테마 */
-  window.setTab = function (name) {
+  window.setTab = function (name, skipHash) {
     state.tab = name;
     ["active", "expired", "howto"].forEach(function (t) {
       document.getElementById("panel-" + t).hidden = (t !== name);
       document.getElementById("tab-" + t).setAttribute("aria-selected", String(t === name));
     });
-    if (window.history && window.history.replaceState) window.history.replaceState(null, "", "#tab-" + name);
+    if (!skipHash && window.history && window.history.replaceState) window.history.replaceState(null, "", "#tab-" + name);
   };
 
   window.toggleTheme = function () {
@@ -854,9 +854,9 @@
   renderMeter();
 
   var hash = (window.location.hash || "").replace("#", "");
-  if (hash === "tab-expired") window.setTab("expired");
-  else if (hash === "tab-howto") window.setTab("howto");
-  else window.setTab("active");
+  if (hash === "tab-expired") window.setTab("expired", true);
+  else if (hash === "tab-howto") window.setTab("howto", true);
+  else window.setTab("active", true);
 
   /* 다른 탭(MY NEXA·다른 코드 탭)에서 사용 완료를 바꾸면 새로고침 없이 바로 반영합니다. */
   function reloadUsedFromStorage() {

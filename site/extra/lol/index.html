@@ -483,6 +483,19 @@
   #report-body { width: 100%; min-height: 168px; padding: 10px 11px; border-radius: 8px; border: 1px solid var(--line-2); background: var(--panel-3); color: var(--text); font: 12px/1.65 var(--mono); resize: vertical; }
   #report-body:focus { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold-soft); outline: none; }
   .report-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .lol-img-fb {
+    display: inline-grid; place-items: center; flex: none;
+    border-radius: 7px; border: 1px solid var(--line-2);
+    background: linear-gradient(135deg, var(--gold-soft), var(--panel-3));
+    color: var(--gold-2); font-weight: 800; line-height: 1;
+    letter-spacing: -.03em; user-select: none; overflow: hidden;
+  }
+  .strip-art button .lol-img-fb { width: 48px; height: 48px; border-radius: 9px; font-size: 13px; }
+  .row .lol-img-fb { width: 40px; height: 40px; border-radius: 8px; font-size: 12px; }
+  .srow .lol-img-fb { width: 34px; height: 34px; border-radius: 7px; font-size: 11px; }
+  .cc-top .lol-img-fb { width: 52px; height: 52px; border-radius: 10px; font-size: 14px; }
+  .syn .lol-img-fb { width: 26px; height: 26px; border-radius: 6px; font-size: 10px; }
+  .combo-item .lol-img-fb { width: 24px; height: 24px; border-radius: 5px; font-size: 9.5px; }
   .report-actions .btn { flex: 1 1 130px; }
   .report-note { font-size: 10.5px; line-height: 1.55; color: var(--text-3); }
   .report-note a { color: var(--gold); text-decoration: underline; }
@@ -975,7 +988,7 @@
       var c = rows[i];
       html += '<li class="combo-item' + (state.activeChamp === i ? ' is-active' : '') + '" role="option" aria-selected="' + (state.activeChamp === i) + '"'
         + ' data-champ-opt="' + esc(c.id) + '"><button type="button" tabindex="-1" data-open-champ="' + esc(c.id) + '" data-pick-champ="' + esc(c.id) + '">'
-        + '<img src="' + esc(c.square) + '" alt="" width="24" height="24" loading="lazy">'
+        + '<img src="' + esc(c.square) + '" alt="" data-fb="' + esc(c.name) + '" width="24" height="24" loading="lazy">'
         + '<span>' + esc(c.name) + '<small>' + esc(c.nameEn || c.en) + ' · ' + esc(c.role) + '</small></span></button></li>';
     }
     if (!rows.length) html = '<li class="combo-empty" role="presentation">일치하는 챔피언이 없습니다. 영문명(mundo)이나 초성(ㅈㅋㅅ)으로도 찾아 보세요.</li>';
@@ -1291,20 +1304,31 @@
       var c = D.champs[i];
       html += '<li><button type="button" data-open-champ="' + esc(c.id) + '" onclick="openModal(\'' + c.id + '\', this)"'
         + ' aria-label="' + esc(c.name) + ' · 에디터 추천 ' + esc(c.tier) + ' 티어 · 상세 빌드" title="' + esc(c.name) + ' · 에디터 추천 ' + esc(c.tier) + ' 티어">'
-        + '<img src="' + esc(c.square) + '" alt="" width="48" height="48" loading="lazy"><b>' + esc(c.tier) + '</b></button></li>';
+        + '<img src="' + esc(c.square) + '" alt="" data-fb="' + esc(c.name) + '" width="48" height="48" loading="lazy"><b>' + esc(c.tier) + '</b></button></li>';
     }
     document.getElementById('strip-art').innerHTML = html;
+  }
+
+  function clearImgFallback(img) {
+    if (!img) return;
+    img.hidden = false;
+    delete img.dataset.fbApplied;
+    var next = img.nextElementSibling;
+    if (next && next.classList && next.classList.contains('lol-img-fb')) next.remove();
   }
 
   function renderPick() {
     var champ = byId(state.pick);
     var img = document.getElementById('pick-img');
     var label = document.getElementById('pick-name');
+    clearImgFallback(img);
     if (champ) {
+      img.setAttribute('data-fb', champ.name);
       img.src = champ.square;
       img.alt = champ.name;
       label.textContent = champ.name + ' · ' + champ.role;
     } else {
+      img.removeAttribute('data-fb');
       img.src = '{{BASE}}/assets/img/favicon.svg';
       img.alt = '';
       label.textContent = '챔피언을 먼저 고르세요';
@@ -1345,7 +1369,7 @@
       var sc = champScore(c);
       html += '<button type="button" class="row" data-open-champ="' + esc(c.id) + '" onclick="openModal(\'' + c.id + '\', this)" aria-label="' + esc(c.name) + ' 상세 빌드 열기 · 에디터 추천 티어 ' + esc(c.tier) + ' · NEXA 평가 점수 ' + (sc == null ? '없음' : sc + '점') + '">'
         + '<span class="rk">' + (i + 1) + '</span>'
-        + '<img class="pf" src="' + esc(c.square) + '" alt="" width="40" height="40" loading="lazy">'
+        + '<img class="pf" src="' + esc(c.square) + '" alt="" data-fb="' + esc(c.name) + '" width="40" height="40" loading="lazy">'
         + '<span class="nm"><strong>' + esc(c.name) + '</strong><small>' + esc(c.role) + ' · 증강 ' + Object.keys(c.augScores || {}).length + '종 평가</small></span>'
         + '<span class="tier ' + (c.tier === 'S+' ? 'splus' : c.tier === 'S' ? 's' : 'a') + '" title="에디터 추천 티어">' + esc(c.tier) + '</span>'
         + '<span class="wr"><b>' + (sc == null ? '—' : sc + '점') + '</b><span class="bar is-teal"><i style="width:' + (sc == null ? 0 : Math.min(100, Math.max(0, (sc - 80) * 5))) + '%"></i></span></span>'
@@ -1406,7 +1430,7 @@
       for (var m = 0; m < mates.length; m++) {
         portraits += '<button type="button" data-open-champ="' + esc(mates[m].id) + '" onclick="openModal(\'' + mates[m].id + '\', this)"'
           + ' aria-label="' + esc(mates[m].name) + ' 상세 빌드 열기" title="' + esc(mates[m].name) + ' · ' + scoreOf(mates[m], a.name) + '점">'
-          + '<img src="' + esc(mates[m].square) + '" alt="" width="26" height="26" loading="lazy"></button>';
+          + '<img src="' + esc(mates[m].square) + '" alt="" data-fb="' + esc(mates[m].name) + '" width="26" height="26" loading="lazy"></button>';
       }
       var syn = synergyOf(a, mates);
       html += '<article class="aug ' + gradeClass(a.grade) + '" data-aug-card="' + esc(a.name) + '">'
@@ -1429,7 +1453,7 @@
       var r = D.solo[i];
       html += '<div class="srow">'
         + '<span class="rk">' + r.rank + '</span>'
-        + '<img class="pf" src="' + esc(r.square) + '" alt="" width="34" height="34" loading="lazy">'
+        + '<img class="pf" src="' + esc(r.square) + '" alt="" data-fb="' + esc(r.name) + '" width="34" height="34" loading="lazy">'
         + '<span><strong style="font-size:13px">' + esc(r.name) + '</strong></span>'
         + '<span class="ps"><b>' + r.ps.toFixed(2) + '</b><span class="bar"><i style="width:' + Math.min(100, (r.ps - 50) * 14) + '%"></i></span></span>'
         + '<span class="cells"><span><i>승</i>' + esc(r.win) + '</span><span><i>픽</i>' + esc(r.pick) + '</span><span><i>밴</i>' + esc(r.ban) + '</span></span>'
@@ -1510,7 +1534,7 @@
       builds += '<button type="button" class="flex-card' + (state.build === key ? ' is-on' : '') + '" aria-pressed="' + (state.build === key) + '"'
         + ' data-build="' + esc(key) + '" data-build-champ="' + esc(c.id) + '">'
         + '<span class="fc-tag">' + esc(vb.label) + '</span>'
-        + (vflex && vflex.img ? '<img src="' + esc(vflex.img) + '" alt="" width="30" height="30" loading="lazy">' : '')
+        + (vflex && vflex.img ? '<img src="' + esc(vflex.img) + '" alt="" data-fb="' + esc(vflex.name) + '" width="30" height="30" loading="lazy">' : '')
         + '<span>' + esc(vflex ? vflex.name : '—') + '</span>'
         + '<span class="fc-slot">3코어</span></button>';
     }
@@ -1737,6 +1761,32 @@
       if (state.modal) closeModal();
     });
     document.getElementById('report-body').addEventListener('input', syncReportMail);
+
+    function applyImgFallback(img) {
+      if (!img || img.tagName !== 'IMG' || img.dataset.fbApplied) return;
+      var src = img.getAttribute('src') || '';
+      if (!/^https?:\/\//i.test(src)) return;
+      img.dataset.fbApplied = '1';
+      var raw = (img.getAttribute('data-fb') || img.getAttribute('alt') || img.getAttribute('title') || '').trim();
+      var clean = raw.replace(/\s+/g, '');
+      var badgeText = clean ? clean.slice(0, 2) : 'LoL';
+      var w = Number(img.getAttribute('width')) || 36;
+      var h = Number(img.getAttribute('height')) || w;
+      var fb = document.createElement('span');
+      fb.className = 'lol-img-fb' + (img.className ? ' ' + img.className : '');
+      fb.style.width = w + 'px';
+      fb.style.height = h + 'px';
+      fb.style.fontSize = Math.max(9.5, Math.round(w * 0.28)) + 'px';
+      fb.textContent = badgeText;
+      fb.setAttribute('aria-hidden', 'true');
+      if (raw) fb.setAttribute('title', raw);
+      img.hidden = true;
+      if (img.parentNode) img.parentNode.insertBefore(fb, img.nextSibling);
+    }
+    document.addEventListener('error', function (ev) {
+      if (ev && ev.target && ev.target.tagName === 'IMG') applyImgFallback(ev.target);
+    }, true);
+    window.__LOL_IMG_FB__ = applyImgFallback;
 
     renderStrip();
     renderTiers();

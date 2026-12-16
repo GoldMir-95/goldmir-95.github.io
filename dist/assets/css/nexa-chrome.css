@@ -297,6 +297,7 @@ button.nx-chip:active { transform: scale(0.97); }
   padding: 7px 13px; border-radius: 8px;
   border: 1px solid transparent; background: transparent;
   color: var(--text-2, var(--muted));
+  scroll-margin-top: calc(var(--nx-header-h, 64px) + var(--nx-tabbar-h, 46px) + 60px);
   font-family: inherit; font-size: 13px; font-weight: 700; line-height: 1.4;
   white-space: nowrap; cursor: pointer;
   transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
@@ -589,11 +590,20 @@ button.nx-chip:active { transform: scale(0.97); }
   .nx-strip { padding-bottom: 2px; }
 }
 
-/* 좁은 화면의 배너 칩 — 라벨은 접고 코드만 남겨 한 줄에 들어가게 합니다. */
+/* 좁은 화면의 배너 칩 — 라벨을 숨기지 않고 줄바꿈으로 게임명·일정명을 유지합니다. */
 @media (max-width: 520px) {
-  .nx-strip-art { gap: 5px; }
-  .nx-strip-art li { min-width: 0; padding: 6px 9px; font-size: 0; }
-  .nx-strip-art li b { font-size: 12px; }
+  .nx-strip-art { gap: 6px; }
+  .nx-strip-art li {
+    min-width: 0;
+    flex: 0 1 auto;
+    max-width: 100%;
+    padding: 6px 10px;
+    font-size: 11px;
+    line-height: 1.3;
+    white-space: normal;
+    word-break: keep-all;
+  }
+  .nx-strip-art li b { font-size: 12.5px; margin-bottom: 1px; }
 }
 
 /* ------------------------------------------------- giscus 댓글 · 커뮤니티 카드

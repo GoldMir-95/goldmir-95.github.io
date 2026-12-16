@@ -1184,8 +1184,8 @@ body[data-page="hub"] .nx-brand-title { font-weight: 800; }
 }
 .today-tile.is-empty .today-value { color: var(--muted-2); }
 .today-label {
-  font-size: 0.72rem; color: var(--muted); white-space: nowrap;
-  overflow: hidden; text-overflow: ellipsis;
+  font-size: 0.72rem; line-height: 1.28; color: var(--muted);
+  white-space: normal; overflow-wrap: break-word; word-break: keep-all;
 }
 .today-go {
   margin-left: auto; font-size: 0.9rem; font-weight: 700; color: var(--muted-2);
@@ -1194,6 +1194,9 @@ body[data-page="hub"] .nx-brand-title { font-weight: 800; }
 .today-tile:hover .today-go { color: var(--accent); transform: translateX(2px); }
 @media (max-width: 780px) {
   .today-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 480px) {
+  .today-tile { gap: 0.45rem; padding: 0.55rem 0.6rem; }
 }
 @media (max-width: 380px) {
   .today-tiles { grid-template-columns: 1fr; }

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import pathlib
+import re
 import sys
 
 try:
@@ -1704,13 +1705,177 @@ def run_app() -> int:
     return 0 if not problems else 1
 
 
+def run_ux_regressions() -> int:
+    problems = []
+
+    # 1) hub.js 다국어 즐겨찾기 표시 + 기존 localStorage 호환성(유실 금지)
+    hub_src = (JS / "hub.js").read_text(encoding="utf-8")
+    for lang_label, expected_lol, expected_ananta, expected_url in (
+        ("en", "League of Legends", "ANANTA", "/en/ananta/"),
+        ("zh-Hant", "英雄聯盟", "無限大", "/zh-hant/ananta/"),
+    ):
+        ctx = quickjs.Context()
+        ctx.eval(rf'''
+        var window = globalThis;
+        var __initialFavs = [
+          {{ slug: "lol", name: "리그 오브 레전드", url: "/lol/", color: "#c8aa6e", img: "/assets/img/games/lol.webp" }},
+          {{ slug: "ananta", name: "무한대(ANANTA)", url: "/ko/ananta/", color: "#ff2e63", img: "/assets/img/games/ananta.webp" }},
+          {{ slug: "legacy-game", name: "기존 저장 게임", url: "/legacy/", color: "#888", img: "" }}
+        ];
+        window.localStorage = {{
+          _d: {{ "nexa:favs:v1": JSON.stringify(__initialFavs) }},
+          getItem: function (k) {{ return this._d[k] === undefined ? null : this._d[k]; }},
+          setItem: function (k, v) {{ this._d[k] = String(v); }}
+        }};
+        function __mkEl(tag) {{
+          return {{
+            tagName: tag.toUpperCase(),
+            className: "", textContent: "", href: "", hidden: false,
+            style: {{}}, children: [], _a: {{}},
+            classList: {{ add: function () {{}}, remove: function () {{}}, toggle: function () {{}} }},
+            appendChild: function (c) {{ this.children.push(c); return c; }},
+            setAttribute: function (k, v) {{ this._a[k] = String(v); }},
+            getAttribute: function (k) {{ return this._a[k] === undefined ? null : this._a[k]; }}
+          }};
+        }}
+        var __favList = __mkEl("ul");
+        var __favBtns = [
+          (function () {{
+            var b = __mkEl("button");
+            b.setAttribute("data-fav-toggle", "lol");
+            b.setAttribute("data-fav-name", {json.dumps(expected_lol)});
+            b.setAttribute("data-fav-url", "/lol/");
+            b.setAttribute("data-fav-color", "#c8aa6e");
+            return b;
+          }})(),
+          (function () {{
+            var b = __mkEl("button");
+            b.setAttribute("data-fav-toggle", "ananta");
+            b.setAttribute("data-fav-name", {json.dumps(expected_ananta)});
+            b.setAttribute("data-fav-url", {json.dumps(expected_url)});
+            b.setAttribute("data-fav-color", "#ff2e63");
+            return b;
+          }})()
+        ];
+        var document = {{
+          body: __mkEl("body"),
+          createElement: __mkEl,
+          addEventListener: function () {{}},
+          querySelector: function (sel) {{
+            if (sel === "[data-fav-list]") return __favList;
+            return null;
+          }},
+          querySelectorAll: function (sel) {{
+            if (sel === "[data-fav-toggle]") return __favBtns;
+            return [];
+          }}
+        }};
+        ''')
+        ctx.eval(hub_src)
+        rendered = json.loads(ctx.eval('''JSON.stringify(__favList.children.map(function (li) {
+          var a = li.children[0];
+          return { name: a.children[1].textContent, href: a.href };
+        }))'''))
+        stored_after = json.loads(ctx.eval('window.localStorage.getItem("nexa:favs:v1")'))
+        if len(rendered) != 3:
+            problems.append(f"hub.js({lang_label}): 즐겨찾기 렌더 수 {len(rendered)} (기대 3)")
+        else:
+            if rendered[0]["name"] != expected_lol:
+                problems.append(f"hub.js({lang_label}): lol 표시명 {rendered[0]['name']!r} (기대 {expected_lol!r})")
+            if rendered[1]["name"] != expected_ananta or rendered[1]["href"] != expected_url:
+                problems.append(f"hub.js({lang_label}): ananta 표시/링크 불일치 {rendered[1]}")
+            if rendered[2]["name"] != "기존 저장 게임":
+                problems.append(f"hub.js({lang_label}): 기존 저장 항목 유실/변형 {rendered[2]}")
+        if len(stored_after) != 3:
+            problems.append(f"hub.js({lang_label}): localStorage 즐겨찾기 항목 유실 ({len(stored_after)})")
+
+    # 2) 모바일 요약 칩 라벨 숨김 금지 & Today on NEXA 말줄임 금지 CSS 회귀 검증
+    chrome_css = (ROOT / "site" / "static" / "css" / "nexa-chrome.css").read_text(encoding="utf-8")
+    if "font-size: 0" in chrome_css and ".nx-strip-art" in chrome_css:
+        m = re.search(r"@media\s*\(max-width:\s*520px\)\s*\{[^}]*\.nx-strip-art[^{]*\{[^}]*font-size:\s*0", chrome_css, re.S)
+        if m:
+            problems.append("nexa-chrome.css: 520px 이하에서 .nx-strip-art li font-size:0 회귀 감지")
+    if "scroll-margin-top:" not in chrome_css:
+        problems.append("nexa-chrome.css: .nx-tab scroll-margin-top 누락")
+
+    style_css = (ROOT / "site" / "static" / "css" / "style.css").read_text(encoding="utf-8")
+    m_today = re.search(r"\.today-label\s*\{([^}]+)\}", style_css)
+    if not m_today:
+        problems.append("style.css: .today-label 규칙 없음")
+    else:
+        body = m_today.group(1)
+        if "nowrap" in body or "text-overflow: ellipsis" in body:
+            problems.append("style.css: .today-label 에 nowrap/ellipsis 잘림 회귀 감지")
+
+    # 3) /my/·/codes/·/calendar/ 초기 진입 해시 강제 스크롤 방지 + 뒤로가기 스크롤 복원 보존 검증
+    for hub_slug, default_tab in (("my", "overview"), ("codes", "active"), ("calendar", "list")):
+        hub_html = (ROOT / "site" / "extra" / hub_slug / "index.html").read_text(encoding="utf-8")
+        if f'window.setTab("{default_tab}", true)' not in hub_html:
+            problems.append(f"{hub_slug}/index.html: 기본 진입 skipHash(setTab('{default_tab}', true)) 누락")
+        if 'scrollRestoration = "manual"' in hub_html or "scrollRestoration = 'manual'" in hub_html:
+            problems.append(f"{hub_slug}/index.html: history.scrollRestoration='manual' 로 뒤로가기 스크롤 복원이 방해됨")
+
+    # 4) /lol/ 외부 CDN 이미지 실패 대체 UI 로직 검증
+    lol_html = (ROOT / "site" / "extra" / "lol" / "index.html").read_text(encoding="utf-8")
+    m_fb = re.search(r"(function applyImgFallback\(img\)\s*\{.*?\n    \})", lol_html, re.S)
+    if not m_fb or ".lol-img-fb" not in lol_html:
+        problems.append("lol/index.html: 외부 이미지 대체 UI(.lol-img-fb / applyImgFallback) 누락")
+    else:
+        ctx_lol = quickjs.Context()
+        ctx_lol.eval(r'''
+        var __created = [];
+        var document = {
+          createElement: function (tag) {
+            var el = {
+              tagName: tag.toUpperCase(), className: "", style: {}, textContent: "", _a: {},
+              setAttribute: function (k, v) { this._a[k] = String(v); },
+              getAttribute: function (k) { return this._a[k] === undefined ? null : this._a[k]; }
+            };
+            __created.push(el);
+            return el;
+          }
+        };
+        function __mkImg(src, fb, w) {
+          var parent = {
+            children: [],
+            insertBefore: function (node) { this.children.push(node); }
+          };
+          return {
+            tagName: "IMG", className: "pf", hidden: false, dataset: {},
+            parentNode: parent, nextSibling: null,
+            _a: { src: src, "data-fb": fb, width: String(w), height: String(w) },
+            getAttribute: function (k) { return this._a[k] === undefined ? null : this._a[k]; }
+          };
+        }
+        ''')
+        ctx_lol.eval(m_fb.group(1))
+        ctx_lol.eval(r'''
+        var __ext = __mkImg("https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Jinx.png", "징크스", 48);
+        var __loc = __mkImg("/assets/img/favicon.svg", "로컬", 28);
+        applyImgFallback(__ext);
+        applyImgFallback(__ext); // 중복 실행 시 1개만 생성되어야 함
+        applyImgFallback(__loc); // 로컬 이미지는 대체 대상 아님
+        ''')
+        if ctx_lol.eval('__ext.hidden') is not True or ctx_lol.eval('__ext.parentNode.children.length') != 1:
+            problems.append("lol/index.html: 외부 이미지 실패 시 대체 배지 생성 또는 중복 방지 실패")
+        elif ctx_lol.eval('__ext.parentNode.children[0].textContent') != "징크" or "lol-img-fb" not in ctx_lol.eval('__ext.parentNode.children[0].className'):
+            problems.append("lol/index.html: 대체 배지 텍스트/클래스 불일치")
+        if ctx_lol.eval('__loc.hidden') is not False or ctx_lol.eval('__loc.parentNode.children.length') != 0:
+            problems.append("lol/index.html: 로컬 이미지가 잘못 대체 처리됨")
+
+    print(f"[js] UX 회귀(다국어즐겨찾기·모바일칩·Today줄바꿈·MY스크롤·LoL대체UI) — {'OK' if not problems else '오류'}")
+    for problem in problems:
+        print(f"[js] 실패: {problem}", file=sys.stderr)
+    return 0 if not problems else 1
+
+
 def main() -> int:
     codes = [
         run_calculator(), run_characters_filter(), run_map_filter(), run_search_filter(),
         run_genre_filter(), run_search_index(), run_hub_personal(), run_search_ui(),
         run_visit_recorder(), run_analytics(),
         run_nexa_sync(), run_shared_data(), run_today(), run_onboarding(),
-        run_hub_tools(), run_app(),
+        run_hub_tools(), run_app(), run_ux_regressions(),
     ]
     if any(codes):
         print("[js] 일부 테스트 실패", file=sys.stderr)

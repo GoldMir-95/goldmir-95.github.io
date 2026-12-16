@@ -248,7 +248,7 @@
     .co-search { margin-left: 0; flex-basis: 100%; max-width: none; }
   }
 </style>
-<link rel="stylesheet" href="/assets/css/nexa-chrome.css?v=9fd5aaa4a0">
+<link rel="stylesheet" href="/assets/css/nexa-chrome.css?v=005d2916fd">
 </head>
 <body>
 
@@ -588,8 +588,8 @@
   </div>
 </footer>
 
-<script src="/assets/js/nexa-shared-data.js?v=9fd5aaa4a0"></script>
-<script src="/assets/js/nexa-sync.js?v=9fd5aaa4a0"></script>
+<script src="/assets/js/nexa-shared-data.js?v=005d2916fd"></script>
+<script src="/assets/js/nexa-sync.js?v=005d2916fd"></script>
 <script>
 (function () {
   "use strict";
@@ -880,13 +880,13 @@
   };
 
   /* ---------------------------------------------------------- 탭 · 테마 */
-  window.setTab = function (name) {
+  window.setTab = function (name, skipHash) {
     state.tab = name;
     ["active", "expired", "howto"].forEach(function (t) {
       document.getElementById("panel-" + t).hidden = (t !== name);
       document.getElementById("tab-" + t).setAttribute("aria-selected", String(t === name));
     });
-    if (window.history && window.history.replaceState) window.history.replaceState(null, "", "#tab-" + name);
+    if (!skipHash && window.history && window.history.replaceState) window.history.replaceState(null, "", "#tab-" + name);
   };
 
   window.toggleTheme = function () {
@@ -920,9 +920,9 @@
   renderMeter();
 
   var hash = (window.location.hash || "").replace("#", "");
-  if (hash === "tab-expired") window.setTab("expired");
-  else if (hash === "tab-howto") window.setTab("howto");
-  else window.setTab("active");
+  if (hash === "tab-expired") window.setTab("expired", true);
+  else if (hash === "tab-howto") window.setTab("howto", true);
+  else window.setTab("active", true);
 
   /* 다른 탭(MY NEXA·다른 코드 탭)에서 사용 완료를 바꾸면 새로고침 없이 바로 반영합니다. */
   function reloadUsedFromStorage() {
@@ -940,6 +940,6 @@
   }
 })();
 </script>
-<script src="/assets/js/chrome.js?v=9fd5aaa4a0" defer></script>
+<script src="/assets/js/chrome.js?v=005d2916fd" defer></script>
 </body>
 </html>
