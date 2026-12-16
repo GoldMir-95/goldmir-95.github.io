@@ -3908,7 +3908,7 @@
     window.addEventListener("pageshow", function () { refreshFromStorage(); });
   }
 
-  window.setTab = function (name) {
+  window.setTab = function (name, skipHash) {
     var names = ["overview", "tasks", "roster", "codes", "advisor"];
     for (var i = 0; i < names.length; i++) {
       var tab = $("tab-" + names[i]);
@@ -3918,7 +3918,7 @@
       if (panel) panel.hidden = !on;
     }
     if (name === "advisor") renderAdvisor();
-    if (window.history && window.history.replaceState) {
+    if (!skipHash && window.history && window.history.replaceState) {
       window.history.replaceState(null, "", "#tab-" + name);
     }
   };
@@ -3939,8 +3939,22 @@
   renderAll();
 
   var hash = (window.location.hash || "").replace("#", "");
-  if (/^tab-(overview|tasks|roster|codes|advisor)$/.test(hash)) window.setTab(hash.replace("tab-", ""));
-  else window.setTab("overview");
+  if (/^tab-(overview|tasks|roster|codes|advisor)$/.test(hash)) window.setTab(hash.replace("tab-", ""), true);
+  else window.setTab("overview", true);
+
+  if ("scrollRestoration" in window.history) window.history.scrollRestoration = "manual";
+  function resetTopForTabHash() {
+    if (!window.location.hash || window.location.hash.indexOf("#tab-") === 0) window.scrollTo(0, 0);
+  }
+  resetTopForTabHash();
+  window.addEventListener("load", function () { setTimeout(resetTopForTabHash, 0); });
+  window.addEventListener("hashchange", function () {
+    var h = (window.location.hash || "").replace("#", "");
+    if (/^tab-(overview|tasks|roster|codes|advisor)$/.test(h)) {
+      window.setTab(h.replace("tab-", ""), true);
+      resetTopForTabHash();
+    }
+  });
 
   /* 1분마다 초기화 남은 시간·진행률만 갱신합니다(목록을 다시 그려 체크 중인 포커스를 잃지 않도록). */
   function tickClock() {

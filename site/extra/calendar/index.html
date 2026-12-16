@@ -1191,14 +1191,14 @@
   }
 
   /* ------------------------------------------------------------ 탭 · 테마 */
-  window.setTab = function (name) {
+  window.setTab = function (name, skipHash) {
     state.tab = name;
     ["list", "month", "info"].forEach(function (t) {
       document.getElementById("panel-" + t).hidden = (t !== name);
       document.getElementById("tab-" + t).setAttribute("aria-selected", String(t === name));
     });
     if (name === "month") renderCalendar();
-    if (window.history && window.history.replaceState) window.history.replaceState(null, "", "#tab-" + name);
+    if (!skipHash && window.history && window.history.replaceState) window.history.replaceState(null, "", "#tab-" + name);
   };
 
   window.toggleTheme = function () {
@@ -1265,9 +1265,15 @@
   window.setInterval(tick, 30000);
 
   var hash = (window.location.hash || "").replace("#", "");
-  if (hash === "tab-month") window.setTab("month");
-  else if (hash === "tab-info") window.setTab("info");
-  else window.setTab("list");
+  if (hash === "tab-month") window.setTab("month", true);
+  else if (hash === "tab-info") window.setTab("info", true);
+  else window.setTab("list", true);
+  if ("scrollRestoration" in window.history) window.history.scrollRestoration = "manual";
+  function resetTopForTabHash() {
+    if (!window.location.hash || window.location.hash.indexOf("#tab-") === 0) window.scrollTo(0, 0);
+  }
+  resetTopForTabHash();
+  window.addEventListener("load", function () { setTimeout(resetTopForTabHash, 0); });
 
   /* 탭 간 실시간 동기화 — 다른 탭에서 관심 게임(nexa:cal:games)을 바꾸면 새로고침 없이
      필터·일정 목록·수치를 바로 다시 그립니다. */
