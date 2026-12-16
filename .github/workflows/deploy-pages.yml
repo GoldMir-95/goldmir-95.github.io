@@ -1,0 +1,207 @@
+name: Build & Deploy to GitHub Pages
+
+# 동작 규칙
+# - 작업 브랜치(ci/**, feat/**, fix/**, docs/**) push·PR·수동 실행:
+#   build-and-test job만 실행 (prepare-pages·deploy는 skipped → 해당 job의 권한도 부여되지 않음)
+# - source 브랜치 push (및 source에서의 workflow_dispatch):
+#   build-and-test → prepare-pages → deploy 순서로 실행, 검증을 통과한 산출물만 GitHub Pages 공식 Actions로 배포
+# - 최소 권한 원칙:
+#   · 워크플로 최상위 permissions: contents: read (기본값)
+#   · build-and-test : contents: read (체크아웃·빌드·검사·JS 테스트·산출물 검증·일반 아티팩트 업로드)
+#   · prepare-pages  : contents: read + pages: read (최신 source 커밋 확인 + Pages 설정 조회) + Pages 아티팩트 업로드
+#   · deploy         : contents: read + pages: write + id-token: write + environment: github-pages (deploy-pages@v4 전용)
+on:
+  push:
+    branches:
+      - source
+      - "ci/**"
+      - "feat/**"
+      - "fix/**"
+      - "docs/**"
+  pull_request:
+    branches:
+      - source
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    name: Build and test
+    runs-on: ubuntu-latest
+    concurrency:
+      group: ci-${{ github.workflow }}-${{ github.ref }}
+      cancel-in-progress: ${{ github.ref != 'refs/heads/source' }}
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: tests/requirements-dev.txt
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r tests/requirements-dev.txt
+
+      - name: Build site (dist/)
+        run: python3 scripts/build.py --clean
+
+      - name: Check build
+        run: python3 scripts/check_build.py
+
+      - name: Run JS tests
+        run: python3 tests/run_js_tests.py
+
+      - name: Verify required artifacts in dist/
+        run: |
+          set -euo pipefail
+          for f in dist/ads.txt dist/sitemap.xml dist/robots.txt dist/ko/index.html dist/404.html; do
+            if [ ! -s "$f" ]; then
+              echo "::error::missing or empty artifact: $f"
+              exit 1
+            fi
+          done
+          if [ ! -f dist/.nojekyll ]; then
+            echo "::error::missing artifact: dist/.nojekyll"
+            exit 1
+          fi
+          echo "dist artifacts OK: $(find dist -type f | wc -l) files"
+
+      # source 배포 후보일 때만 빌드 산출물을 prepare-pages job으로 넘긴다.
+      # include-hidden-files: dist/.nojekyll 같은 숨김 파일까지 반드시 포함(기본값 false 이므로 명시).
+      - name: Upload build artifact (dist)
+        if: ${{ github.ref == 'refs/heads/source' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist
+          retention-days: 1
+          include-hidden-files: true
+
+  prepare-pages:
+    name: Prepare GitHub Pages artifact
+    needs: build-and-test
+    if: ${{ github.ref == 'refs/heads/source' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}
+    runs-on: ubuntu-latest
+    concurrency:
+      group: pages-prepare-${{ github.sha }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      pages: read
+    outputs:
+      should_deploy: ${{ steps.check_latest.outputs.should_deploy }}
+    steps:
+      - name: Verify commit is latest on source
+        id: check_latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          LATEST_SHA=$(curl -sf \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/git/ref/heads/source" \
+            | python3 -c "import sys, json; print(json.load(sys.stdin)['object']['sha'])")
+          echo "Target SHA : ${{ github.sha }}"
+          echo "Latest SHA : $LATEST_SHA"
+          if [ "$LATEST_SHA" != "${{ github.sha }}" ]; then
+            echo "::notice::더 최신 source 커밋($LATEST_SHA)이 존재해 이전 커밋(${{ github.sha }}) 배포 준비를 건너뜁니다."
+            echo "should_deploy=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "should_deploy=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Download build artifact
+        if: ${{ steps.check_latest.outputs.should_deploy == 'true' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+
+      - name: Verify downloaded dist artifacts and security
+        if: ${{ steps.check_latest.outputs.should_deploy == 'true' }}
+        run: |
+          set -euo pipefail
+          for f in dist/ads.txt dist/sitemap.xml dist/robots.txt dist/ko/index.html dist/404.html; do
+            if [ ! -s "$f" ]; then
+              echo "::error::missing or empty downloaded artifact: $f"
+              exit 1
+            fi
+          done
+          if [ ! -f dist/.nojekyll ]; then
+            echo "::error::missing downloaded artifact: dist/.nojekyll"
+            exit 1
+          fi
+          for forbidden in dist/.git dist/.github dist/.env dist/AGENTS.md dist/HANDOFF.md; do
+            if [ -e "$forbidden" ]; then
+              echo "::error::forbidden file found in dist: $forbidden"
+              exit 1
+            fi
+          done
+          if find dist -type f \( -name "*.pem" -o -name "*.key" -o -name ".env*" \) | grep -q .; then
+            echo "::error::secret-like file found in dist"
+            exit 1
+          fi
+          echo "Downloaded dist verified: $(find dist -type f | wc -l) files (.nojekyll included)"
+
+      - name: Configure GitHub Pages
+        if: ${{ steps.check_latest.outputs.should_deploy == 'true' }}
+        uses: actions/configure-pages@v5
+        with:
+          enablement: false
+
+      - name: Upload Pages artifact
+        if: ${{ steps.check_latest.outputs.should_deploy == 'true' }}
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: prepare-pages
+    if: ${{ github.ref == 'refs/heads/source' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && needs.prepare-pages.outputs.should_deploy == 'true' }}
+    runs-on: ubuntu-latest
+    concurrency:
+      group: pages-deploy
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Verify commit is still latest on source before deploy
+        id: recheck_latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          LATEST_SHA=$(curl -sf \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/git/ref/heads/source" \
+            | python3 -c "import sys, json; print(json.load(sys.stdin)['object']['sha'])")
+          echo "Target SHA : ${{ github.sha }}"
+          echo "Latest SHA : $LATEST_SHA"
+          if [ "$LATEST_SHA" != "${{ github.sha }}" ]; then
+            echo "::notice::더 최신 source 커밋($LATEST_SHA)이 존재해 구 커밋(${{ github.sha }}) 배포를 건너뜁니다."
+            echo "should_deploy=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "should_deploy=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        if: ${{ steps.recheck_latest.outputs.should_deploy == 'true' }}
+        uses: actions/deploy-pages@v4

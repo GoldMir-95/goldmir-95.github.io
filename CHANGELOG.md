@@ -7,6 +7,23 @@
 
 ## 2026-12-16
 
+### 15:10 — GitHub Actions 5대 안전성 검토·워크플로 보완 (작업 브랜치 `ci/github-actions-pages`, 미배포·`source` merge 전)
+
+- `.github/workflows/deploy-pages.yml` 보완 — **3-job 최소 권한 구조**: `build-and-test`(contents: read) → `prepare-pages`(pages: read, `configure-pages@v5` `enablement: false`, `upload-pages-artifact@v3`) → `deploy`(pages: write, id-token: write, `environment: github-pages`, `deploy-pages@v4`). `build-and-test`는 `upload-artifact@v4`(`include-hidden-files: true`)로 `dist` 전달.
+- 동시성: 최상위 `concurrency: pages` 제거 → `build-and-test` `ci-${{ github.workflow }}-${{ github.ref }}`(`cancel-in-progress: ${{ github.ref != 'refs/heads/source' }}`), `prepare-pages`·`deploy` `pages-deploy`(`cancel-in-progress: false`).
+- 문서: `AGENTS.md`(1·4장 — 현재 전환 상태·워크플로 권한표·동시성·리모트 URL 기반 공동 개발 규칙·롤백), `HANDOFF.md`, `BUGS.md`(B-13·B-11), `README.md`(3장) 갱신.
+- `scheduled-actions/🌐-gmeta-자동-콘텐츠-업데이트/action.md` 4~5단계를 `source` 전용 push + Actions 성공 확인으로 사전 정비(**`paused: true` 유지**).
+- **실측 발견**: 사용자가 Pages Source=GitHub Actions · Default branch=source 전환 완료(14:55 KST). 라이브 `5ca217a` 정상(HTTP 200, md5 일치). 단 `github-pages` environment 배포 허용 브랜치가 `main` 하나뿐 → **`source` 추가 필요**(사용자 설정).
+- **`source`·`main`·운영 사이트 무변경.**
+
+### 14:50 — GitHub Actions 자동 빌드·배포 워크플로 추가 (작업 브랜치 `ci/github-actions-pages`, 미배포)
+- `.github/workflows/deploy-pages.yml` 신규 — `push`(`source`, `ci/**`, `feat/**`, `fix/**`, `docs/**`), `pull_request`(`source`), `workflow_dispatch`
+  - `build-and-test`: checkout@v4 → setup-python@v5(3.12, pip cache) → `pip install -r tests/requirements-dev.txt`(quickjs) → `build.py --clean` → `check_build.py` → `run_js_tests.py` → 필수 산출물 확인
+  - `deploy`(source push/`workflow_dispatch` only): configure-pages@v5 → upload-pages-artifact@v3(`path: dist`) → deploy-pages@v4 (`environment: github-pages`)
+  - `permissions: contents: read` 기본, `deploy` job만 `pages: write`·`id-token: write`, `concurrency: pages`·`cancel-in-progress: false`
+- 문서: `AGENTS.md`(1·4·8장), `HANDOFF.md`, `BUGS.md`(B-13), `README.md`(3장) — source 동기화·작업 단위 push·롤백(`5ca217a`)·정각 자동화 충돌·사용자 수동 설정 안내
+- **`source`·`main`·운영 사이트 무변경** (라이브 `5ca217a`). Pages Source를 `GitHub Actions`로 바꾸는 것은 사용자 수동 설정.
+
 ### 13:24 — 2차 점검 P1 9건 통합 (현재 라이브)
 - `47149d8` **feat: P1 9건 통합 — 데이터 정합성·실시간 동기화(#01~#05), 메인·네비·온보딩·검색 정확도(#06~#09)**
   - 신규 파일: `site/static/js/nexa-shared-data.js`(리딤 코드 단일 소스), `nexa-sync.js`(탭 간 동기화),
