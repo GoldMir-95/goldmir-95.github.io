@@ -1,0 +1,98 @@
+name: Build & Deploy to GitHub Pages
+
+# 동작 규칙
+# - 작업 브랜치(ci/**, feat/**, fix/**, docs/**) push·PR·수동 실행: build-and-test job만 실행 (deploy는 skipped)
+# - source 브랜치 push (및 source에서의 workflow_dispatch): build-and-test 통과 후 GitHub Pages 공식 Actions로 배포
+# - 작업 브랜치에서 deploy/configure-pages/upload-pages-artifact 는 절대 실행하지 않는다.
+#   (저장소 Pages 설정이 아직 branch 기반(legacy)이어도 작업 브랜치에서는 실패하지 않음)
+on:
+  push:
+    branches:
+      - source
+      - "ci/**"
+      - "feat/**"
+      - "fix/**"
+      - "docs/**"
+  pull_request:
+    branches:
+      - source
+  workflow_dispatch:
+
+# 최소 권한: 기본은 읽기 전용. 쓰기 권한은 deploy job에만 부여한다.
+permissions:
+  contents: read
+
+# 페이지 배포 동시성: 진행 중인 배포는 취소하지 않는다.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build-and-test:
+    name: Build and test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: tests/requirements-dev.txt
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r tests/requirements-dev.txt
+
+      - name: Build site (dist/)
+        run: python3 scripts/build.py --clean
+
+      - name: Check build
+        run: python3 scripts/check_build.py
+
+      - name: Run JS tests
+        run: python3 tests/run_js_tests.py
+
+      - name: Verify required artifacts in dist/
+        run: |
+          set -euo pipefail
+          for f in dist/ads.txt dist/sitemap.xml dist/robots.txt dist/ko/index.html dist/404.html; do
+            if [ ! -s "$f" ]; then
+              echo "::error::missing or empty artifact: $f"
+              exit 1
+            fi
+          done
+          if [ ! -f dist/.nojekyll ]; then
+            echo "::error::missing artifact: dist/.nojekyll"
+            exit 1
+          fi
+          echo "dist artifacts OK: $(find dist -type f | wc -l) files"
+
+      - name: Configure GitHub Pages
+        if: ${{ github.ref == 'refs/heads/source' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        if: ${{ github.ref == 'refs/heads/source' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build-and-test
+    if: ${{ github.ref == 'refs/heads/source' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
