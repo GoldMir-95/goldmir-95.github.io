@@ -1807,10 +1807,13 @@ def run_ux_regressions() -> int:
         if "nowrap" in body or "text-overflow: ellipsis" in body:
             problems.append("style.css: .today-label 에 nowrap/ellipsis 잘림 회귀 감지")
 
-    # 3) /my/ 초기 진입 해시 강제 스크롤 방지 검증
-    my_html = (ROOT / "site" / "extra" / "my" / "index.html").read_text(encoding="utf-8")
-    if 'window.setTab("overview", true)' not in my_html or "resetTopForTabHash" not in my_html:
-        problems.append("my/index.html: 초기 진입 스크롤 방지(skipHash/resetTopForTabHash) 누락")
+    # 3) /my/·/codes/·/calendar/ 초기 진입 해시 강제 스크롤 방지 + 뒤로가기 스크롤 복원 보존 검증
+    for hub_slug, default_tab in (("my", "overview"), ("codes", "active"), ("calendar", "list")):
+        hub_html = (ROOT / "site" / "extra" / hub_slug / "index.html").read_text(encoding="utf-8")
+        if f'window.setTab("{default_tab}", true)' not in hub_html:
+            problems.append(f"{hub_slug}/index.html: 기본 진입 skipHash(setTab('{default_tab}', true)) 누락")
+        if 'scrollRestoration = "manual"' in hub_html or "scrollRestoration = 'manual'" in hub_html:
+            problems.append(f"{hub_slug}/index.html: history.scrollRestoration='manual' 로 뒤로가기 스크롤 복원이 방해됨")
 
     # 4) /lol/ 외부 CDN 이미지 실패 대체 UI 로직 검증
     lol_html = (ROOT / "site" / "extra" / "lol" / "index.html").read_text(encoding="utf-8")

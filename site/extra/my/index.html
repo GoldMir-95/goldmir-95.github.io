@@ -3942,17 +3942,10 @@
   if (/^tab-(overview|tasks|roster|codes|advisor)$/.test(hash)) window.setTab(hash.replace("tab-", ""), true);
   else window.setTab("overview", true);
 
-  if ("scrollRestoration" in window.history) window.history.scrollRestoration = "manual";
-  function resetTopForTabHash() {
-    if (!window.location.hash || window.location.hash.indexOf("#tab-") === 0) window.scrollTo(0, 0);
-  }
-  resetTopForTabHash();
-  window.addEventListener("load", function () { setTimeout(resetTopForTabHash, 0); });
   window.addEventListener("hashchange", function () {
     var h = (window.location.hash || "").replace("#", "");
     if (/^tab-(overview|tasks|roster|codes|advisor)$/.test(h)) {
       window.setTab(h.replace("tab-", ""), true);
-      resetTopForTabHash();
     }
   });
 

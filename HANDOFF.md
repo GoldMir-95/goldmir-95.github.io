@@ -36,17 +36,17 @@
 | `site/static/css/nexa-chrome.css` | `≤520px` `.nx-strip-art li` `font-size: 0` 제거(게임명·일정명 유지), `.nx-tab` `scroll-margin-top` 추가 |
 | `site/static/css/style.css` | `.today-label` `nowrap`/`ellipsis` 제거(다국어 2줄 줄바꿈 허용), `≤480px` 타일 패딩 최적화 |
 | `site/static/js/hub.js` | `cardIndex()`가 `[data-fav-toggle]` 현지화 메타를 색인하고 `renderFavorites()`/`renderRecent()`가 현재 언어명·링크로 표시(`localStorage` 호환 유지) |
-| `site/extra/{my,codes,calendar}/index.html` | `setTab(name, skipHash)` 및 `resetTopForTabHash` 적용으로 초기 진입 시 고정 헤더 아래 `h1` 가림 해소(해시 직접 진입·탭 전환 유지) |
+| `site/extra/{my,codes,calendar}/index.html` | `setTab(name, skipHash)` 및 `/my/` `hashchange` 적용으로 초기 진입 시 고정 헤더 아래 `h1` 가림 해소 + 브라우저 기본 뒤로가기 스크롤 복원(`scrollRestoration=auto`) 유지 |
 | `site/extra/lol/index.html` | `.lol-img-fb` 모노그램 배지 스타일 및 capture-phase `error` 대체 UI 핸들러 추가(정상 네트워크에서는 기존 CDN 이미지 유지) |
-| `tests/run_js_tests.py` | UX 회귀 테스트 `run_ux_regressions`(#17) 추가(총 17종) |
+| `tests/run_js_tests.py` | UX 회귀 테스트 `run_ux_regressions`(#17) 추가(총 17종, `scrollRestoration="manual"` 회귀 방지 포함) |
 | `dist/**` | `python3 scripts/build.py --clean` 재빌드 산출물(`build id 005d2916fd`) |
 
 ## 3. 진행 중인 작업
 
-- **PR 검토 대기 (`fix/mobile-global-ux` → `source`)**:
+- **PR #3 재검토 대기 (`fix/mobile-global-ux` → `source`)**:
   - 업무 005 모바일·글로벌 UX 4종 개선 + 회귀 테스트(#17) + `dist/` 재빌드.
-  - 5개 해상도(360·390·768·1280·1920px) + 다크/라이트 모드 검증 통과.
-  - `source` 병합 및 운영 배포는 총괄/사용자 승인 후 진행.
+  - 병합 전 게이트에서 발견된 `135df35`의 뒤로가기 스크롤 복원 방해(`history.scrollRestoration="manual"`·`resetTopForTabHash`) 제거 및 390·1280px 재검증(초기 `y=0`, 뒤로가기 `500→500`, `/my/#tab-tasks` `y=0`) 통과.
+  - 커밋 해시가 변경되었으므로 `source` 병합 및 운영 배포는 총괄/사용자 재승인 후 진행.
 - `scheduled-actions/🌐-gmeta-자동-콘텐츠-업데이트`(매시 정각 업그레이드)는 **paused** 상태 유지 중(별도 승인 전까지 재개 금지).
 
 ### 사용자 수동 설정 필요 (GitHub UI)

@@ -10,9 +10,9 @@
 ### 17:15 — 모바일·글로벌 UX 4종 개선 및 회귀 테스트(#17) 추가 (브랜치 `fix/mobile-global-ux`, PR 대기)
 - `site/static/css/nexa-chrome.css`: `≤520px` `.nx-strip-art li` `font-size: 0` 제거로 `/codes/`·`/calendar/`·`/my/` 등 모바일 요약 칩의 게임명·일정명 복원 + `.nx-tab` `scroll-margin-top` 추가.
 - `site/static/css/style.css` · `site/static/js/hub.js`: `/en/` `Today on NEXA` 라벨 줄바꿈 허용(잘림 해소) + 즐겨찾기/최근 방문 칩을 현재 페이지 언어(ko/en/zh-Hant) 이름·링크로 표시(`localStorage` 데이터 호환·유지).
-- `site/extra/{my,codes,calendar}/index.html`: 초기 진입 시 기본 탭의 해시 강제 스크롤 제거(`skipHash` + `resetTopForTabHash` + `/my/` `hashchange`), 고정 서브헤더 아래 `h1` 가림 해소.
+- `site/extra/{my,codes,calendar}/index.html`: 초기 진입 시 기본 탭의 해시 강제 스크롤 제거(`skipHash` + `/my/` `hashchange`), 고정 서브헤더 아래 `h1` 가림 해소 및 브라우저 기본 뒤로가기 스크롤 복원(`scrollRestoration=auto`) 유지.
 - `site/extra/lol/index.html`: 외부 CDN 이미지 로딩 실패 시 테마 일치 모노그램 배지(`.lol-img-fb`) 대체 UI 적용(정상 환경은 기존 이미지 유지).
-- `tests/run_js_tests.py`: `run_ux_regressions`(#17) 추가(총 17종 통과). 360·390·768·1280·1920px 및 다크/라이트 모드 검증 완료. `dist/` 재빌드(`005d2916fd`).
+- `tests/run_js_tests.py`: `run_ux_regressions`(#17) 추가(총 17종 통과, `scrollRestoration="manual"` 회귀 방지 포함). 360·390·768·1280·1920px 및 다크/라이트 모드·뒤로가기 스크롤 복원 검증 완료. `dist/` 재빌드(`005d2916fd`).
 
 ### 17:03 — PR #2 병합 및 Gemini 최초 운영 자동 배포 완료 (`6ebf5ce`)
 - `6ebf5ce` PR #2(`feat/core-regression-tests` → `source`) 정상 병합 및 Run `49749372662` 3-job 성공. 운영 8개 페이지 HTTP 200 및 `dist/` MD5 8/8 일치 확인.

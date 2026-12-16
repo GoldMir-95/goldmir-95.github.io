@@ -923,12 +923,6 @@
   if (hash === "tab-expired") window.setTab("expired", true);
   else if (hash === "tab-howto") window.setTab("howto", true);
   else window.setTab("active", true);
-  if ("scrollRestoration" in window.history) window.history.scrollRestoration = "manual";
-  function resetTopForTabHash() {
-    if (!window.location.hash || window.location.hash.indexOf("#tab-") === 0) window.scrollTo(0, 0);
-  }
-  resetTopForTabHash();
-  window.addEventListener("load", function () { setTimeout(resetTopForTabHash, 0); });
 
   /* 다른 탭(MY NEXA·다른 코드 탭)에서 사용 완료를 바꾸면 새로고침 없이 바로 반영합니다. */
   function reloadUsedFromStorage() {

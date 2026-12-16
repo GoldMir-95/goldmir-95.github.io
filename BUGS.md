@@ -99,7 +99,7 @@
 - 4개 항목 모두 수정 및 360·390·768·1280·1920px·다크/라이트 모드·자동 회귀 테스트(`run_ux_regressions` #17) 검증 완료:
   1. **390px 요약 칩 게임명 미표시** → `nexa-chrome.css` `≤520px` `.nx-strip-art li` `font-size: 0` 제거·줄바꿈 적용.
   2. **`/en/` 390px 카드 문구 말줄임 & 즐겨찾기 언어** → `style.css` `.today-label` 줄바꿈 허용 + `hub.js` 현재 페이지 언어(`ko`/`en`/`zh-Hant`) 이름·링크 동적 해석(`localStorage` 호환 유지).
-  3. **`/my/` 초기 해시 스크롤 오프셋** → `/my/`(및 `/codes/`·`/calendar/`) `setTab(name, skipHash)`·`resetTopForTabHash`·`.nx-tab scroll-margin-top` 적용.
+  3. **`/my/` 초기 해시 스크롤 오프셋** → `/my/`(및 `/codes/`·`/calendar/`) `setTab(name, skipHash)`·`/my/` `hashchange`·`.nx-tab scroll-margin-top` 적용(브라우저 기본 `scrollRestoration="auto"` 뒤로가기 스크롤 복원 유지).
   4. **`/lol/` 챔피언 썸네일 외부 CDN 의존** → `lol/index.html`에 capture-phase `error` 대체 UI(`.lol-img-fb` 모노그램 배지) 추가(정상 환경은 기존 이미지 유지).
 
 ---
