@@ -10,13 +10,16 @@
 ## 1. 절대 규칙 (TL;DR)
 
 1. **`dist/` 를 손으로 고치지 않는다.** `dist/` 는 `scripts/build.py` 산출물이다.
-2. **`root-pages/main`(라이브)에 직접 push 하지 않는다.** 소스는 `root-pages/source`, 산출물은 `root-pages/main`.
-   배포는 빌드 → `deploy-root` 미러 → `deploy-root:main` push 순서만.
+2. **`root-pages/main`(라이브)에 직접 push 하지 않는다.** 소스 기준은 `root-pages/source` 다.
+   - **전환 후(기본):** `source` 브랜치 push 시 GitHub Actions(`.github/workflows/deploy-pages.yml`)가 빌드·검사·테스트 후 `dist/` 를 GitHub Pages 공식 Actions로 배포한다. `main` 은 더 이상 배포 대상이 아니다.
+   - **전환 전(현재 운영 모드, Pages Source = `main` 브랜치 루트):** 사용자가 Settings → Pages → Build and deployment → Source 를 `GitHub Actions` 로 바꾸기 전까지는 기존 수동 절차(빌드 → `deploy-root` 미러 → `deploy-root:main` push)가 라이브를 갱신한다. 이 기간에는 `source` 에만 push 해도 라이브는 바뀌지 않는다.
 3. **`origin`(=`GoldMir-95/Partner`)으로 push 하지 않는다.** 레거시 저장소다.
 4. **검사·테스트가 통과하지 않으면 커밋하지 않는다** (아래 3장).
 5. **시크릿·개인정보를 넣지 않는다** (아래 6장).
 6. **확인되지 않은 수치를 채우지 않는다.** 출처와 확인일이 없는 데이터는 커밋 금지.
 7. **인수인계 시 `HANDOFF.md`·`CHANGELOG.md`·`BUGS.md` 를 같은 커밋에서 갱신한다.**
+8. **AI 변경 시 반드시 최신 `source` 를 먼저 동기화하고 작업 단위별로 커밋·push 한다.** (아래 4장 절차)
+9. **DB·외부 서비스 설정이 필요한 작업은 별도로 기록한다.** (아래 4장 — 사용자 수동 설정)
 
 ## 2. 건드리면 안 되는 파일
 
@@ -53,18 +56,44 @@ python3 tests/run_js_tests.py        # → "모든 스크립트 동작 확인" (
 - 콘솔 에러 0, 이미지 깨짐 0, 캐시버스터 `?v=<배포커밋>` 로 확인.
 - 표는 페이지 오버플로 0이면 되고, 표 **내부** 가로 스크롤은 허용(설계).
 
-## 4. 브랜치·배포 분리
+## 4. 브랜치·배포·자동화
 
 ```
-main ──(소스+dist 커밋)──▶ root-pages/source     ← 다른 AI·사람이 읽는 소스
-  └─ dist 미러 ──────────▶ deploy-root ──push──▶ root-pages/main   ← 라이브 (루트 정적 파일)
+작업 브랜치(ci/**·feat/**·fix/**·docs/**) push/PR
+  └─ build-and-test job만 실행 (deploy skipped)          ← 작업 검증
+source ──(소스+dist 커밋 push)──▶ GitHub Actions deploy-pages.yml
+  └─ build-and-test 통과 → deploy job → GitHub Pages (공식 Actions, dist/)
+
+[전환 전 운영 모드]  main ──(dist 미러: deploy-root push)──▶ root-pages/main (Pages legacy 소스)
+[롤백 기준]        root-pages/main = 5ca217a (유지)
 ```
+
+### 자동 배포 워크플로 (`.github/workflows/deploy-pages.yml`)
+
+- **트리거**: `push` — `source`, `ci/**`, `feat/**`, `fix/**`, `docs/**` / `pull_request` — `source` / `workflow_dispatch`.
+- **작업 브랜치·PR**: `build-and-test` job만 실행하고 `deploy` job은 **skipped**. `configure-pages`·`upload-pages-artifact` 는 `source` 브랜치 push(또는 `source` 의 `workflow_dispatch`)에서만 실행한다.
+  - 이 `if` 조건은 **절대 풀지 않는다**. 저장소 Pages 가 아직 브랜치(legacy) 모드여도 작업 브랜치 CI 가 실패하지 않게 하는 장치다.
+- **`source` 브랜치 push**: 빌드 → `check_build.py` → `run_js_tests.py` → 필수 산출물 확인(`dist/ads.txt`, `sitemap.xml`, `robots.txt`, `ko/index.html`, `404.html`, `.nojekyll`) → Pages 아티팩트 업로드 → `deploy` job 이 `actions/deploy-pages@v4` 로 배포.
+- **권한**: 워크플로 최상위 `permissions: contents: read`, `deploy` job 에만 `pages: write`·`id-token: write`.
+- **동시성**: `concurrency.group: pages`, `cancel-in-progress: false` (진행 중인 배포 보호).
+- **의존성**: 빌드·검사는 Python 3.12 표준 라이브러리만, JS 테스트는 `tests/requirements-dev.txt`(`quickjs>=1.19`)만 `pip install`.
+
+### AI 변경 시 지켜야 할 순서
+
+1. **최신 `source` 동기화**: `git fetch root-pages && git pull --rebase root-pages source` (작업 브랜치에서).
+2. **작업 단위별 커밋·push**: 기능 하나를 끝낼 때마다 `python3 scripts/build.py --clean && python3 scripts/check_build.py && python3 tests/run_js_tests.py` → `dist/` 포함 커밋 → `git push root-pages HEAD:ci/<name>` (또는 해당 작업 브랜치).
+3. **`source` 반영**: 준비되면 `git push root-pages HEAD:source` 또는 PR merge. `source` 에 push 하면 Actions 가 빌드·검증 후 배포한다.
+4. **작업 완료 시 `HANDOFF.md` 갱신**: 0장 요약·1장 완료·3장 진행 중·4장 남은 일·6장 빌드 결과를 현재 상태로.
+5. **DB·외부 서비스 설정이 필요한 작업은 별도 기록**: GitHub UI 설정·로그인·키 발급·유료 결제처럼 사람이 직접 해야 하는 일은 `HANDOFF.md` 의 **"사용자 수동 설정 필요"** 항목에 클릭 순서까지 적는다. 코드/문서만으로 끝난 것처럼 쓰지 않는다.
+- 작업용 임시 브랜치는 자유롭게(예: `docs/ai-handoff-setup`, `ci/github-actions-pages`). 이름에 목적을 남긴다.
+
+### 전환 전 수동 배포 (현재 운영 — Pages Source = `main` 브랜치/루트)
 
 ```bash
 # 소스 반영
 git push root-pages HEAD:source
 
-# 배포 (승인된 경우에만)
+# 배포 (전환 전에만, 승인된 경우)
 git worktree add ../deploy-root deploy-root
 #   dist/ 내용을 ../deploy-root 로 미러 (기존 파일 삭제 후 복사, .git 제외)
 git -C ../deploy-root add -A && git -C ../deploy-root commit -m "배포: <요약>"
@@ -75,8 +104,22 @@ git worktree remove ../deploy-root --force
 - 배포 커밋 메시지는 `배포: …` 로 시작한다(라이브 이력 추적용).
 - 배포 후 확인: `curl -s -o /dev/null -w "%{http_code}" https://goldmir-95.github.io/ko/` → `200`,
   라이브 HTML `md5sum` = `dist/` 파일.
-- **`.github/workflows` 는 이 저장소에 없다.** 워크플로 파일을 만들어 push 하지 않는다(권한·정책 문제로 제거된 상태).
-- 작업용 임시 브랜치는 자유롭게(예: `docs/ai-handoff-setup`). 이름에 목적을 남긴다.
+- **사용자가 GitHub Settings → Pages → Build and deployment → Source 를 `GitHub Actions` 로 바꾸기 전까지는 위 수동 배포가 유일한 라이브 경로다.**
+
+### 롤백 — 운영 버전 `5ca217a`
+
+- 기준: 현재 라이브 `root-pages/main` = `5ca217a` (`deploy-root`). 이 커밋은 `main` 브랜치에 유지한다.
+- **전환 전(브랜치 모드) 즉시 복구**: `main` 을 `5ca217a` 로 되돌린다 — `git push root-pages 5ca217a:main --force-with-lease` (또는 로컬 `deploy-root` 를 `5ca217a` 로 리셋 후 push). Pages 빌드가 끝나면 라이브가 `5ca217a` 로 복구된다.
+- **Actions 배포 모드에서 복구**: 문제 커밋을 `git revert <sha>` 한 뒤 `source` 에 push 한다(또는 `source` 를 정상 커밋으로 되돌린다). 워크플로가 다시 빌드·검증·배포한다. `main` 은 건드리지 않는다.
+- 복구 확인: `curl -s -o /dev/null -w "%{http_code}" https://goldmir-95.github.io/ko/` → `200`, `md5sum` 대조.
+- 위 롤백 명령의 `--force-with-lease` 외에는 `main`·`source` 이력을 강제로 덮지 않는다.
+
+### 기존 Pickle 정각 자동화와의 충돌 주의
+
+- `scheduled-actions/🌐-gmeta-자동-콘텐츠-업데이트/`(매시 정각, 12-16 13:26부터 **paused**)는 지금도 **로컬 빌드 → `git reset -- .github` → 커밋 → `main`·`source` push** 방식이다.
+- 이 자동화는 `git reset -- .github` 를 하므로 **`.github/workflows/deploy-pages.yml` 을 커밋에 포함하지 않는다**(파일이 지워지지는 않지만, 수정해도 자동화 커밋에는 실리지 않는다). 워크플로 수정은 정각 자동화가 돌지 않을 때 별도 커밋으로 push 한다.
+- **Actions 배포로 완전히 전환한 뒤**에는 이 자동화의 `main` push 단계를 쓰지 않는다. 두 배포 경로가 동시에 돌면 라이브가 엇갈린다(자동화 push는 Actions의 `concurrency: pages` 밖에서 일어난다). 전환 시 `action.md` 절차를 "`source` push만 → Actions가 빌드·검증·배포"로 고쳐야 한다 — **이번 CI 작업에서는 `action.md` 를 수정하지 않았다**(사용자/메인 에이전트 결정 사항).
+- 전환 전에는 정각 자동화가 재개되면 `main`·`source` 에 동시에 push 하므로, `source` push 로 인한 workflow 실행이 `deploy` 까지 가지 않도록 Pages 설정을 바꾸지 않은 채 유지한다(현재 `build_type: legacy`).
 
 ## 5. 새 콘텐츠 추가 체크리스트
 
@@ -130,7 +173,7 @@ git worktree remove ../deploy-root --force
 
 ## 8. 인수인계 규칙 (작업을 마칠 때)
 
-같은 커밋에서 아래를 갱신하고, 보고에 **커밋 해시·검사 결과·배포 여부**를 남긴다.
+같은 커밋에서 아래를 갱신하고, 보고에 **커밋 해시·검사 결과·배포 여부**를 남긴다. 사람이 GitHub UI·외부 서비스에서 직접 해야 하는 설정은 `HANDOFF.md` 의 **"사용자 수동 설정 필요"** 표에 적는다.
 
 | 문서 | 무엇을 |
 |---|---|

@@ -100,7 +100,7 @@ gmeta-hub/
 
 | 로컬 브랜치 | 내용 | 상태 |
 |---|---|---|
-| `main` | 전체 소스 + `dist/` | 작업 기준 브랜치. `root-pages/source` 와 같은 커밋 |
+| `main` | 전체 소스 + `dist/` | 작업 기준 브랜치. `root-pages/source` 와 같은 커밋. `root-pages/main`의 **롤백 기준 `5ca217a`** |
 | `deploy-root` | `dist/` 내용만 루트에 (커밋 메시지 `배포: …`) | `root-pages/main` 미러. **배포 전용** |
 | `deploy-main`, `deploy-next` | 과거 배포 미러 | 더 이상 쓰지 않음(히스토리 보존용) |
 | `gh-pages` | 12-15 초기 배포본 | 레거시 |
@@ -118,9 +118,12 @@ git push root-pages main:source
 git push root-pages deploy-root:main
 ```
 
-- `.github/workflows/` 는 **저장소에 없습니다.** GitHub Actions로 빌드·배포하지 않고, 위처럼 로컬에서
-  빌드한 `dist/` 를 그대로 올립니다(과거 워크플로 파일은 권한 문제로 저장소에 올리지 않았고, 이후 제거됨).
-- Pages 설정: **branch `main` / path `/`**, `.nojekyll` 있음, 커스텀 도메인 없음.
+- **GitHub Actions 자동 배포 워크플로**(`.github/workflows/deploy-pages.yml`)가 `ci/github-actions-pages` 브랜치에 준비되어 있습니다.
+  - 작업 브랜치(`ci/**`·`feat/**`·`fix/**`·`docs/**`) push·PR: `build-and-test` job만 실행(`deploy` skipped).
+  - `source` 브랜치 push(또는 `source`에서 `workflow_dispatch`): 빌드 → `check_build.py` → `run_js_tests.py` → `dist/`를 GitHub Pages 공식 Actions(`configure-pages@v5`·`upload-pages-artifact@v3`·`deploy-pages@v4`)로 배포.
+  - 워크플로는 최소 권한(`contents: read` 기본, `deploy` job에만 `pages: write`·`id-token: write`), `concurrency: pages` (`cancel-in-progress: false`).
+  - **전환 전에는 아직 `source`에 merge하지 않았으므로 예전 수동 배포가 그대로 운영 경로**입니다. 전환: ① `ci/github-actions-pages` → `source` merge ② **Settings → Pages → Build and deployment → Source = `GitHub Actions`**. 자세한 절차·롤백(`main` = `5ca217a`)·정각 자동화 충돌 주의는 `AGENTS.md` 4장과 `HANDOFF.md`를 봅니다.
+- Pages 설정(현재): **`Deploy from a branch` — `main` / `/`** (`build_type: legacy`), `.nojekyll` 있음, 커스텀 도메인 없음.
 - 배포 확인: `curl -s -o /dev/null -w "%{http_code}" https://goldmir-95.github.io/ko/` → 200,
   그리고 `md5sum` 으로 라이브 HTML과 `dist/` 파일이 같은지 대조.
 

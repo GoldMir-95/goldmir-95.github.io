@@ -91,6 +91,19 @@
 - `deploy-main` 로컬 브랜치도 `root-pages/main` 을 추적하도록 설정돼 있고, `deploy-next`·`gh-pages` 는 추적이 없다.
   이름이 비슷해 혼동하기 쉬우므로 **배포는 `deploy-root` 만** 쓴다.
 
+### B-13. GitHub Actions 배포 전환 — CI 브랜치 준비됨, 사용자 수동 설정 대기 (2026-12-16)
+- `ci/github-actions-pages` 브랜치에 `.github/workflows/deploy-pages.yml` 추가(기준 `root-pages/source` = `c05d305`).
+  **`source`·`main` 에는 아직 merge/push 하지 않았다.**
+- 지금 저장소 Pages 설정(API 실측): `build_type: legacy`, `source: {branch: main, path: /}`, `default_branch: main`.
+  전환 절차: ① CI 브랜치를 `source`에 merge ② **Settings → Pages → Build and deployment → Source = `GitHub Actions`**.
+  그 전까지 라이브를 바꾸는 경로는 기존 수동 배포(`deploy-root` → `root-pages/main`) 하나뿐이다.
+- `configure-pages@v5`·`upload-pages-artifact@v3`·`deploy` job 은 `github.ref == 'refs/heads/source'` 이고 `push` 또는 `workflow_dispatch` 일 때만 실행된다.
+  작업 브랜치(`ci/**` 등) CI 에서는 이 단계가 모두 skipped 이므로 **legacy Pages 모드에서도 작업 브랜치 CI 는 통과한다**. 이 `if` 조건을 풀지 말 것.
+- **정각 자동화와 충돌**: `scheduled-actions/🌐-gmeta-자동-콘텐츠-업데이트/action.md` 4단계는 `git reset -- .github` 후 커밋하고 `main`·`source` 양쪽에 push 한다.
+  → 자동화 커밋에는 워크플로 변경이 실리지 않으며, Actions 전환 후에는 `main` push 가 이중 배포가 된다.
+  전환 완료 시 `action.md` 의 배포 단계를 "`source` push만"으로 수정해야 한다(**미수정** — 사용자/메인 에이전트 결정 사항; 현재 자동화는 paused).
+- **롤백 기준**: `root-pages/main` = `5ca217a` 유지. 복구 절차는 `AGENTS.md` 4장 "롤백" 참고.
+
 ---
 
 ## 2. 증상별 빠른 진단

@@ -1,7 +1,7 @@
 # HANDOFF.md — 다음 AI가 30초 안에 이어받는 문서
 
-> 최종 갱신 **2026-12-16 13:55 KST** · 라이브 `https://goldmir-95.github.io/` (배포 `5ca217a` = 로컬 `dist/` 와 md5 동일)
-> 빌드 `9fd5aaa4a0` · **검사 오류 0 / 경고 0** · **JS 테스트 10종 통과** · 작업 트리 깨끗(`main` = `root-pages/source` = `47149d8`)
+> 최종 갱신 **2026-12-16 14:50 KST** · 라이브 `https://goldmir-95.github.io/` (배포 `5ca217a` = `root-pages/main`, 변경 없음)
+> 빌드 `9fd5aaa4a0` · **검사 오류 0 / 경고 0** · **JS 테스트 10종 통과** · 작업 브랜치 `ci/github-actions-pages` (기준 `root-pages/source` = `c05d305`)
 
 ---
 
@@ -10,6 +10,9 @@
 - **무엇**: 18개 타이틀(게임 14 + 도구 4), 3개 언어(ko/en/zh-Hant), **정적 HTML** 게임 정보 플랫폼. 서버·DB·프레임워크 없음.
 - **빌드**: `python3 scripts/build.py --clean` → `dist/` (220파일). 검사 `python3 scripts/check_build.py`, 테스트 `python3 tests/run_js_tests.py`.
 - **배포**: 소스는 `root-pages/source`, 산출물은 `root-pages/main`(루트). **`origin`(Partner)은 레거시 — 건드리지 말 것.**
+  **GitHub Actions 자동 배포 워크플로(`.github/workflows/deploy-pages.yml`)가 `ci/github-actions-pages` 브랜치에 준비되어 있다** — `source` push 시 빌드·검사·테스트 후 배포. 작업 브랜치에서는 `build-and-test`만 돌고 `deploy`는 skipped.
+  **Pages Source를 `GitHub Actions`로 바꾸는 것은 사용자 수동 설정** (아래 "사용자 수동 설정 필요" — 전환 전까지 라이브는 기존 `main` 수동 배포 그대로).
+  **롤백 기준은 `main` = `5ca217a`** — 이 커밋은 유지한다.
 - **지금 상태**: 기능 개발은 2차 점검 P1 9건까지 끝나 라이브에 있다. 남은 큰 덩어리는
   **① 자동 테스트 확대 ② 게임 허브 다국어 ③ 알림/ICS ④ 뽑기 계산기**([ROADMAP.md](ROADMAP.md) 3장).
 - **주의**: `dist/`·`root-pages/main` 직접 수정 금지. 허브는 단일 HTML(최대 5,011줄). `nexa-sync`·`today`·`onboarding`·
@@ -46,14 +49,34 @@
 
 ## 3. 진행 중인 작업
 
-- **없음.** 13:24 통합 배포로 열린 작업은 모두 닫혔고, 작업 트리는 깨끗하다.
+- **CI: GitHub Actions 자동 빌드·배포 워크플로** — `ci/github-actions-pages` 브랜치(기준 `c05d305`, `root-pages`에 push).
+  - 추가: `.github/workflows/deploy-pages.yml` (작업 브랜치·PR = `build-and-test`만, `source` push/`workflow_dispatch` = Pages 공식 Actions 배포).
+  - 갱신: `AGENTS.md`(1·4·8장), `HANDOFF.md`, `BUGS.md`(B-13), `README.md`(3장), `CHANGELOG.md`.
+  - **`source`·`main`에는 아직 merge/push하지 않았다**(사용자/메인 에이전트 결정). 이 브랜치를 `source`에 merge 하기 전까지는 라이브·운영 배포 방식에 변화 없음.
+  - 전환에 필요한 사용자 수동 설정은 아래 "사용자 수동 설정 필요" 참고.
+- 그 밖에 13:24 통합 배포로 열린 기능 작업은 없다. `main`·`root-pages/source` = `c05d305` 그대로.
 - `scheduled-actions/🌐-gmeta-자동-콘텐츠-업데이트`(매시 정각 업그레이드)는 **paused** 상태다
   (13:26 갱신, 마지막 실행 10:00). 재개는 사용자 결정 — 문서 작업자가 임의로 켜지 않는다.
+  **재개 전에 CI 충돌 점검 필수**: 이 자동화는 `git reset -- .github` 후 `main`·`source`에 push 한다(AGENTS.md 4장 "기존 Pickle 정각 자동화와의 충돌 주의").
+
+### 사용자 수동 설정 필요 (GitHub UI)
+
+| # | 할 일 | 위치·순서 | 비고 |
+|---|---|---|---|
+| 1 | **워크플로 브랜치 merge** (또는 fast-forward) | `ci/github-actions-pages` → `source` PR 생성·merge, 또는 `git push root-pages ci/github-actions-pages:source` | CI 작업자가 대신 하지 말 것(브리프 금지). merge 전에는 `source`에 워크플로 파일이 없다 |
+| 2 | **Pages Source를 GitHub Actions로 변경** | 저장소 `GoldMir-95/goldmir-95.github.io` → **Settings** → **Pages** → **Build and deployment** → **Source** → `Deploy from a branch` 에서 **`GitHub Actions`** 선택 | 이 순간부터 `main` 브랜치 기반 배포가 멈추고, 다음 `source` push부터 Actions 배포. 기존 `main`(`5ca217a`)은 롤백용으로 남긴다 |
+| 3 | (선택) **기본 브랜치를 `source`로** | **Settings** → **General** → **Default branch** → 연필 → `source` → **Update** | 2번 후에 하는 것이 안전. merge 요청·clone 기본 대상이 `source`가 된다 |
+| 4 | **Actions 활성 상태 확인** | **Settings** → **Actions** → **General** → Actions permissions 가 "Allow all actions and reusable workflows" 인지 확인 | API 권한이 없어 확인 못함. 기본값이면 그대로 동작 |
+| 5 | 시크릿 없음 | `github-pages` environment 는 Pages Source를 Actions로 바꾸면 자동 생성 | API 키·토큰 등록 불필요 |
+
+- **순서 주의**: 2번(Pages Source 변경) 전에 1번(merge)·`source` push를 해도 안전하다(workflow의 `configure-pages`는 legacy 모드에서 실패할 수 있으나 그뿐, 라이브는 `main` 그대로). 오히려 2번을 먼저 하고 1번을 나중에 하면 그 사이 `source` push 때 workflow 가 없어 배포가 안 된다 — **1번 → 2번** 순서 권장.
+- **정각 자동화 재개 전에**: `action.md` 의 4단계(`main` push)를 `source` push만 남기도록 수정해야 한다. 미수정 시 이중 배포 위험(AGENTS.md 4장).
 
 ## 4. 미완료 작업 (백로그 → 우선순위)
 
 | 순위 | 항목 | 근거/메모 |
 |---|---|---|
+| 0 | **CI 전환 마무리** | `ci/github-actions-pages` → `source` merge → 사용자가 Settings → Pages → Source = `GitHub Actions` → `source` push로 첫 자동 배포 확인. 정각 자동화 `action.md` 배포 단계 수정(전환 후) |
 | 1 | **자동 검증 확대(로드맵 #10)** | `nexa-sync`·`today`·`onboarding`·`hub-tools`·허브 인라인 JS에 테스트 0. `check_build.py` 에 수량·확인시각·번역 잔재 검사 추가 |
 | 2 | **게임 허브 다국어(#20)** | 허브 14종이 한국어 단일. 1개(실팰)부터 `/{lang}/` 로 옮기는 실험 권장 |
 | 3 | **ICS/알림(#13·#12)** | 캘린더 EVENTS 재사용. 서버 없는 재방문 장치로 가장 저렴 |
@@ -74,8 +97,9 @@
 5. `README_KR.md` 낡음(없는 워크플로·`/Partner/`·75페이지 표기).
 6. `assemble_lol.py` 는 참조 파일이 없어 실행 불가(일회성) — 쓰지 말 것.
 7. 번역은 `GEMINI_API_KEY` 필요(볼트 보관). 수동 번역 시 `check_build` 한글 잔재 검사 통과 필수.
+8. **CI 워크플로(`.github/workflows/deploy-pages.yml`)** 는 `ci/github-actions-pages` 브랜치에만 있다. 정각 자동화(`git reset -- .github`)와 함께 쓰면 워크플로 수정이 커밋에서 빠진다(AGENTS.md 4장). `deploy` job의 `if` 조건( `github.ref == 'refs/heads/source'` )은 풀지 않는다 — 풀면 작업 브랜치에서 `configure-pages` 가 실행되어 실패한다.
 
-## 6. 빌드·테스트 결과 (13:44 실행)
+## 6. 빌드·테스트 결과 (14:35 KST, CI 브랜치에서 TZ=UTC 재검증)
 
 ```
 $ python3 scripts/build.py --clean

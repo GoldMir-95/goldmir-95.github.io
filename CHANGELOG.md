@@ -7,6 +7,14 @@
 
 ## 2026-12-16
 
+### 14:50 — GitHub Actions 자동 빌드·배포 워크플로 추가 (작업 브랜치 `ci/github-actions-pages`, 미배포)
+- `.github/workflows/deploy-pages.yml` 신규 — `push`(`source`, `ci/**`, `feat/**`, `fix/**`, `docs/**`), `pull_request`(`source`), `workflow_dispatch`
+  - `build-and-test`: checkout@v4 → setup-python@v5(3.12, pip cache) → `pip install -r tests/requirements-dev.txt`(quickjs) → `build.py --clean` → `check_build.py` → `run_js_tests.py` → 필수 산출물 확인
+  - `deploy`(source push/`workflow_dispatch` only): configure-pages@v5 → upload-pages-artifact@v3(`path: dist`) → deploy-pages@v4 (`environment: github-pages`)
+  - `permissions: contents: read` 기본, `deploy` job만 `pages: write`·`id-token: write`, `concurrency: pages`·`cancel-in-progress: false`
+- 문서: `AGENTS.md`(1·4·8장), `HANDOFF.md`, `BUGS.md`(B-13), `README.md`(3장) — source 동기화·작업 단위 push·롤백(`5ca217a`)·정각 자동화 충돌·사용자 수동 설정 안내
+- **`source`·`main`·운영 사이트 무변경** (라이브 `5ca217a`). Pages Source를 `GitHub Actions`로 바꾸는 것은 사용자 수동 설정.
+
 ### 13:24 — 2차 점검 P1 9건 통합 (현재 라이브)
 - `47149d8` **feat: P1 9건 통합 — 데이터 정합성·실시간 동기화(#01~#05), 메인·네비·온보딩·검색 정확도(#06~#09)**
   - 신규 파일: `site/static/js/nexa-shared-data.js`(리딤 코드 단일 소스), `nexa-sync.js`(탭 간 동기화),
