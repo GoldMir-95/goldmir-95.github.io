@@ -1,0 +1,2109 @@
+{
+  "slug": "silver-palace-thinking-experiment-guide",
+  "published_at": "2026-12-16",
+  "updated_at": "2026-12-16",
+  "tags": [
+    "silver-palace",
+    "thought-experiment",
+    "two-team",
+    "ongoing-project",
+    "brainstorm",
+    "endgame",
+    "build-order"
+  ],
+  "title": {
+    "ko": "실버 팰리스 사고 실험 2팀 공략 — 10개 방·별 30개·8인 육성 순서",
+    "en": "Silver Palace Thought Experiment two-team guide: 10 rooms, 30 stars and the eight-character build order",
+    "zh-Hant": "《白銀之城》思想實驗雙隊攻略：10 間房、30 顆星與八人養成順序"
+  },
+  "summary": {
+    "ko": "사고 실험은 5번 방부터 두 팀 480초입니다. 방 10개의 적 레벨과 별 기준 시간, 두 팀을 나누는 규칙(공명 3+1·서포터와 생존 분산·격파 각 1), 무료 7명으로 8칸이 안 되는 이유와 현실적인 두 팀 예시, 8명을 키우는 오운스 배분, 별 30개 보상 1,600 결정, 가설 10을 깨야 열리는 브레인스톰까지 1.0 확인분으로 정리했습니다.",
+    "en": "Thought Experiment runs two teams from room 5 on a 480-second clock. This guide covers the ten rooms and their enemy levels, the star thresholds, the rules for splitting two teams (3+1 Resonance, one support and one sustain each, a breaker on both sides), why seven free characters cannot fill eight slots, two worked team examples, the Ounce budget for eight characters, the 1,600-crystal star ladder and Brainstorm, which unlocks after room 10.",
+    "zh-Hant": "思想實驗自第 5 間起改為兩隊 480 秒。本文整理十間房的敵人等級與星級門檻、分隊規則（3+1 共鳴、輔助與生存各一名、兩隊都要有擊破）、為何免費七人湊不滿八格、兩組實際隊伍示例、八人養成的盎司預算、30 星合計 1,600 晶石的階梯，以及通過第 10 間後才開放的頭腦風暴。"
+  },
+  "sections": [
+    {
+      "id": "quick-answers",
+      "title": {
+        "ko": "3분 요약 — 사고 실험은 '두 팀 검사'입니다",
+        "en": "Three-minute summary: Thought Experiment is a two-team check",
+        "zh-Hant": "三分鐘摘要：思想實驗是「雙隊檢定」"
+      },
+      "blocks": [
+        {
+          "type": "list",
+          "items": [
+            {
+              "ko": "사고 실험은 스토리로 열립니다. 메이저 케이스 2막 2절(영문 표기 Act II: Scene II, 'The Constabulary')을 지나면 메뉴의 아젠다 → 챌린지에 생기고, 월드 노드로도 걸어 들어갈 수 있습니다. 계정 레벨 조건은 없습니다.",
+              "en": "Thought Experiment unlocks through story progress. Once you pass Main Quest Act II: Scene II (\"The Constabulary\") it appears under Menu > Agenda > Challenge, and it is also a node you can walk to in the world. There is no account-level requirement.",
+              "zh-Hant": "思想實驗靠劇情解鎖。通過主線 第二幕 第二節（英文標記 Act II: Scene II「The Constabulary」）後，會出現在選單的議程 → 挑戰，也能從世界節點走過去。沒有帳號等級條件。"
+            },
+            {
+              "ko": "상시 구간 「진행 중 프로젝트(Ongoing Project)」는 방 10개이고 적 레벨은 25부터 80까지입니다. 1~4번 방은 한 팀 240초, 5~10번 방은 두 팀 480초입니다.",
+              "en": "The permanent track, Ongoing Project, has ten rooms with enemies from level 25 to 80. Rooms 1 to 4 run one team on a 240-second clock; rooms 5 to 10 run two teams on 480 seconds.",
+              "zh-Hant": "常駐區段「進行中企劃（Ongoing Project）」共十間房，敵人等級 25 至 80。第 1～4 間為單隊 240 秒，第 5～10 間為雙隊 480 秒。"
+            },
+            {
+              "ko": "5번 방부터 화면이 상단·하단으로 갈라지고 상단이 1팀, 하단이 2팀입니다. 같은 캐릭터를 두 팀에 넣을 수 없어 이 구간부터는 8명이 필요합니다.",
+              "en": "From room 5 the screen splits into Top and Bottom halves, with your first team up top and the second below. A character cannot stand in both teams, so from that room on you need eight characters.",
+              "zh-Hant": "第 5 間起畫面分為上下半，上半是第一隊、下半是第二隊。同一角色不能同時站兩隊，因此從這裡開始需要八名角色。"
+            },
+            {
+              "ko": "8번 방부터는 양쪽이 각각 보스전입니다. 10번 방은 상단이 무혼 경, 하단이 「리드」 & 「치프」 두 명이고 모두 레벨 80입니다.",
+              "en": "From room 8 each half is a boss fight. Room 10 puts Soulless Lord up top and \"Lead\" & \"Chief\" — two of them — below, all at level 80.",
+              "zh-Hant": "第 8 間起兩邊都是首領戰。第 10 間上半是無魂爵，下半是「Lead」與「Chief」兩名，皆為 80 級。"
+            },
+            {
+              "ko": "사고 실험의 적은 7속성 모두 10%만 저항합니다. 두 팀의 딜러 속성을 나누는 이유가 '내성 회피'가 아니라 '각 팀의 공명 3+1'이 되는 지점입니다.",
+              "en": "Every enemy in Thought Experiment resists all seven attributes at 10%. That is why splitting the carries' attributes stops being about dodging resistance and becomes about completing 3+1 Resonance in each team.",
+              "zh-Hant": "思想實驗的敵人對七種屬性一律只抗 10%。所以兩隊輸出分不同屬性，理由不再是躲抗性，而是各自湊成 3+1 共鳴。"
+            },
+            {
+              "ko": "별은 방마다 3개, 합계 30개입니다. 사다리를 다 채우면 리액터 결정 1,600개와 온스 680,000개, 칭호 Tactical Theorist를 한 번 받습니다.",
+              "en": "Each room carries three stars, 30 in all. Filling the ladder pays 1,600 Reactor Crystals, 680,000 Ounce and the Tactical Theorist title, once.",
+              "zh-Hant": "每間房三顆星，合計 30 顆。整條階梯可領 1,600 反應結晶、680,000 盎司與稱號 Tactical Theorist，僅限一次。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "how-it-works",
+      "title": {
+        "ko": "들어가는 곳과 방 하나의 규칙",
+        "en": "Where to enter and how a single room works",
+        "zh-Hant": "入口與單一房間的規則"
+      },
+      "blocks": [
+        {
+          "type": "p",
+          "text": {
+            "ko": "진행 중 프로젝트는 '한 팀(또는 두 팀)을 고르고, 시계가 0이 되기 전에 전부 잡는다'만 반복하는 모드입니다. 조사도 대화도 없고, 별은 남은 시간으로만 매겨집니다. 그래서 생존력보다 처리가 빠른 편성이 점수를 만듭니다.",
+            "en": "Ongoing Project is only one loop: pick one team (or two), then kill everything before the clock hits zero. No investigation, no dialogue; stars are scored purely on time left, so a lineup that clears fast outscores one that merely survives.",
+            "zh-Hant": "進行中企劃只有一個循環：選一隊（或兩隊），在計時歸零前清光。沒有調查也沒有對話，星數只看剩餘時間，所以清得快比站得穩更有分。"
+          }
+        },
+        {
+          "type": "list",
+          "items": [
+            {
+              "ko": "방에 들어가면 HP 100%, 궁극기 게이지 100% 상태로 시작합니다. 첫 사이클에 궁극기를 바로 쓸 수 있어 오프닝 딜이 곧 별입니다.",
+              "en": "You enter a room at 100% HP with a full Ultimate gauge, so the opening cycle can spend an Ultimate immediately — that opening burst is the star.",
+              "zh-Hant": "進房時體力 100%、終極技計量全滿，開場就能直接放終極技，開場爆發就是星數。"
+            },
+            {
+              "ko": "모든 방에 같은 버프가 걸립니다 — 전투 시작 시 팀 전원 공격력 +30%, 60초. 60초 안에 첫 무리를 정리하는 편성이 유리합니다.",
+              "en": "Every room carries the same buff: when the battle begins, all characters in the team gain 30% ATK for 60 seconds. Lineups that clear the first wave inside that minute come out ahead.",
+              "zh-Hant": "每間房都有同一個增益：戰鬥開始時全隊攻擊力 +30%，持續 60 秒。能在一分鐘內清掉第一波的編成更吃香。"
+            },
+            {
+              "ko": "별 기준 시간은 화면 왼쪽에 1·2·3별로 함께 떠 있습니다. 지금 몇 별 페이스인지 보면서 진행할 수 있습니다.",
+              "en": "The three star thresholds stay pinned on the left of the screen, so you can read which star pace you are on as you fight.",
+              "zh-Hant": "三顆星的門檻一直顯示在畫面左側，戰鬥中可以看出自己還在哪個星級步調上。"
+            },
+            {
+              "ko": "전투는 방 안에서 직접 시작합니다(모래시계 프롬프트). 준비가 끝나면 누르면 되고, 시작 전에는 시계가 흐르지 않습니다.",
+              "en": "You start the fight yourself from an hourglass prompt inside the room; the clock does not run until you press it.",
+              "zh-Hant": "戰鬥由房內的沙漏提示自行開始，按下之前計時不會走。"
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "head": [
+            {
+              "ko": "구간",
+              "en": "Range",
+              "zh-Hant": "區間"
+            },
+            {
+              "ko": "필요 팀",
+              "en": "Teams needed",
+              "zh-Hant": "需要隊伍"
+            },
+            {
+              "ko": "제한 시간",
+              "en": "Time limit",
+              "zh-Hant": "時間限制"
+            },
+            {
+              "ko": "1별 / 2별 / 3별 (남은 시간)",
+              "en": "1 star / 2 stars / 3 stars (time left)",
+              "zh-Hant": "1 星 / 2 星 / 3 星（剩餘時間）"
+            },
+            {
+              "ko": "비고",
+              "en": "Notes",
+              "zh-Hant": "備註"
+            }
+          ],
+          "rows": [
+            [
+              {
+                "ko": "1~4번 방",
+                "en": "Rooms 1-4",
+                "zh-Hant": "第 1～4 間"
+              },
+              {
+                "ko": "1팀 4인",
+                "en": "One team of four",
+                "zh-Hant": "四人一隊"
+              },
+              {
+                "ko": "240초",
+                "en": "240s",
+                "zh-Hant": "240 秒"
+              },
+              {
+                "ko": "60초 / 110초 / 150초",
+                "en": "60s / 110s / 150s",
+                "zh-Hant": "60 秒 / 110 秒 / 150 秒"
+              },
+              {
+                "ko": "3별은 약 90초 안에 정리한다는 뜻",
+                "en": "Three stars means clearing in roughly 90 seconds",
+                "zh-Hant": "三星等於約 90 秒內清完"
+              }
+            ],
+            [
+              {
+                "ko": "5~10번 방",
+                "en": "Rooms 5-10",
+                "zh-Hant": "第 5～10 間"
+              },
+              {
+                "ko": "2팀 8인",
+                "en": "Two teams, eight",
+                "zh-Hant": "兩隊八人"
+              },
+              {
+                "ko": "480초",
+                "en": "480s",
+                "zh-Hant": "480 秒"
+              },
+              {
+                "ko": "120초 / 220초 / 300초",
+                "en": "120s / 220s / 300s",
+                "zh-Hant": "120 秒 / 220 秒 / 300 秒"
+              },
+              {
+                "ko": "상단 1팀·하단 2팀이 각자 반을 정리",
+                "en": "Top team 1 and bottom team 2 each clear their own half",
+                "zh-Hant": "上半第一隊、下半第二隊各自清完自己那半"
+              }
+            ]
+          ]
+        },
+        {
+          "type": "note",
+          "text": {
+            "ko": "제한 시간이 두 배가 되지만 해야 할 일도 두 배입니다. 5번 방이 첫 고비이고, 6번 방(적 50)에서 7번 방(적 65)으로 15레벨이 한 번에 뛰는 구간이 두 번째 고비입니다.",
+            "en": "The clock doubles but so does the work. Room 5 is the first cliff, and the second is the jump from room 6 (enemies level 50) to room 7 (level 65) — 15 levels at once.",
+            "zh-Hant": "時間加倍，工作量也加倍。第 5 間是第一個關卡，第二個關卡是第 6 間（敵人 50 級）跳到第 7 間（65 級）——一次跳 15 級。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "rooms",
+      "title": {
+        "ko": "방 10개 — 적 레벨과 양 갈래 보스",
+        "en": "The ten rooms: enemy levels and both bosses",
+        "zh-Hant": "十間房：敵人等級與兩路首領"
+      },
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            {
+              "ko": "방",
+              "en": "Room",
+              "zh-Hant": "房間"
+            },
+            {
+              "ko": "적 레벨",
+              "en": "Enemy level",
+              "zh-Hant": "敵人等級"
+            },
+            {
+              "ko": "팀",
+              "en": "Team",
+              "zh-Hant": "隊"
+            },
+            {
+              "ko": "제한",
+              "en": "Time limit",
+              "zh-Hant": "限制"
+            },
+            {
+              "ko": "상단 (1팀)",
+              "en": "Top (team 1)",
+              "zh-Hant": "上半（第一隊）"
+            },
+            {
+              "ko": "하단 (2팀)",
+              "en": "Bottom (team 2)",
+              "zh-Hant": "下半（第二隊）"
+            }
+          ],
+          "rows": [
+            [
+              {
+                "ko": "1",
+                "en": "1",
+                "zh-Hant": "1"
+              },
+              {
+                "ko": "25",
+                "en": "25",
+                "zh-Hant": "25"
+              },
+              {
+                "ko": "1팀",
+                "en": "Team 1",
+                "zh-Hant": "第一隊"
+              },
+              {
+                "ko": "240초",
+                "en": "240s",
+                "zh-Hant": "240 秒"
+              },
+              {
+                "ko": "거리 불량배 ×3, 2웨이브",
+                "en": "Street Punkster ×3, two waves",
+                "zh-Hant": "街頭混混 ×3，兩波"
+              },
+              {
+                "ko": "—",
+                "en": "—",
+                "zh-Hant": "—"
+              }
+            ],
+            [
+              {
+                "ko": "2",
+                "en": "2",
+                "zh-Hant": "2"
+              },
+              {
+                "ko": "30",
+                "en": "30",
+                "zh-Hant": "30"
+              },
+              {
+                "ko": "1팀",
+                "en": "Team 1",
+                "zh-Hant": "第一隊"
+              },
+              {
+                "ko": "240초",
+                "en": "240s",
+                "zh-Hant": "240 秒"
+              },
+              {
+                "ko": "갱 조직원 ×3, 2웨이브",
+                "en": "Gang Muscle ×3, two waves",
+                "zh-Hant": "幫派打手 ×3，兩波"
+              },
+              {
+                "ko": "—",
+                "en": "—",
+                "zh-Hant": "—"
+              }
+            ],
+            [
+              {
+                "ko": "3",
+                "en": "3",
+                "zh-Hant": "3"
+              },
+              {
+                "ko": "35",
+                "en": "35",
+                "zh-Hant": "35"
+              },
+              {
+                "ko": "1팀",
+                "en": "Team 1",
+                "zh-Hant": "第一隊"
+              },
+              {
+                "ko": "240초",
+                "en": "240s",
+                "zh-Hant": "240 秒"
+              },
+              {
+                "ko": "펑크 보스 + 거리 불량배 / 갱 집행자 + 갱 조직원",
+                "en": "Punk Boss + Street Punkster / Gang Enforcer + Gang Muscle",
+                "zh-Hant": "龐克首領＋街頭混混 / 幫派執行者＋幫派打手"
+              },
+              {
+                "ko": "—",
+                "en": "—",
+                "zh-Hant": "—"
+              }
+            ],
+            [
+              {
+                "ko": "4",
+                "en": "4",
+                "zh-Hant": "4"
+              },
+              {
+                "ko": "40",
+                "en": "40",
+                "zh-Hant": "40"
+              },
+              {
+                "ko": "1팀",
+                "en": "Team 1",
+                "zh-Hant": "第一隊"
+              },
+              {
+                "ko": "240초",
+                "en": "240s",
+                "zh-Hant": "240 秒"
+              },
+              {
+                "ko": "야성의 집행자 → 거리의 에이스",
+                "en": "Savage Enforcer, then Street Ace",
+                "zh-Hant": "野性執行者 → 街頭王牌"
+              },
+              {
+                "ko": "—",
+                "en": "—",
+                "zh-Hant": "—"
+              }
+            ],
+            [
+              {
+                "ko": "5",
+                "en": "5",
+                "zh-Hant": "5"
+              },
+              {
+                "ko": "45",
+                "en": "45",
+                "zh-Hant": "45"
+              },
+              {
+                "ko": "2팀",
+                "en": "Team 2",
+                "zh-Hant": "第二隊"
+              },
+              {
+                "ko": "480초",
+                "en": "480s",
+                "zh-Hant": "480 秒"
+              },
+              {
+                "ko": "경비 인원 ×3, 2웨이브",
+                "en": "Security Personnel ×3, two waves",
+                "zh-Hant": "警衛人員 ×3，兩波"
+              },
+              {
+                "ko": "수인병 환자(여) ×3 → (남) ×3",
+                "en": "Theriomania Afflicted (female) ×3, then (male) ×3",
+                "zh-Hant": "獸化病患（女）×3 →（男）×3"
+              }
+            ],
+            [
+              {
+                "ko": "6",
+                "en": "6",
+                "zh-Hant": "6"
+              },
+              {
+                "ko": "50",
+                "en": "50",
+                "zh-Hant": "50"
+              },
+              {
+                "ko": "2팀",
+                "en": "Team 2",
+                "zh-Hant": "第二隊"
+              },
+              {
+                "ko": "480초",
+                "en": "480s",
+                "zh-Hant": "480 秒"
+              },
+              {
+                "ko": "경비 대장 ×2 → 경비 정예 「전갈 꼬리」",
+                "en": "Security Captain ×2, then Security Elite \"Scorpion Tail\"",
+                "zh-Hant": "警衛隊長 ×2 → 警衛精英「蠍尾」"
+              },
+              {
+                "ko": "집사: 무명 ×2 → 물품 수호자 「조개급」",
+                "en": "Butler: Numberless ×2, then Goods Guardian \"Clam-Class\"",
+                "zh-Hant": "管家：無名 ×2 → 物品守護者「貝級」"
+              }
+            ],
+            [
+              {
+                "ko": "7",
+                "en": "7",
+                "zh-Hant": "7"
+              },
+              {
+                "ko": "65",
+                "en": "65",
+                "zh-Hant": "65"
+              },
+              {
+                "ko": "2팀",
+                "en": "Team 2",
+                "zh-Hant": "第二隊"
+              },
+              {
+                "ko": "480초",
+                "en": "480s",
+                "zh-Hant": "480 秒"
+              },
+              {
+                "ko": "종자 ×2 → 주둔 기사(여)",
+                "en": "Squire ×2, then Garrison Knight (female)",
+                "zh-Hant": "侍從 ×2 → 駐屯騎士（女）"
+              },
+              {
+                "ko": "종자 → 공장 응징자 「턱」",
+                "en": "Squire, then Factory Castigator \"Jaws\"",
+                "zh-Hant": "侍從 → 工廠懲治者「顎」"
+              }
+            ],
+            [
+              {
+                "ko": "8",
+                "en": "8",
+                "zh-Hant": "8"
+              },
+              {
+                "ko": "70",
+                "en": "70",
+                "zh-Hant": "70"
+              },
+              {
+                "ko": "2팀",
+                "en": "Team 2",
+                "zh-Hant": "第二隊"
+              },
+              {
+                "ko": "480초",
+                "en": "480s",
+                "zh-Hant": "480 秒"
+              },
+              {
+                "ko": "탐식자 「글러튼」 (보스)",
+                "en": "The Devourer \"Glutton\" (boss)",
+                "zh-Hant": "吞噬者「格魯頓」（首領）"
+              },
+              {
+                "ko": "소형 금고 「중형 조개급」 (보스)",
+                "en": "Small Vault \"Heavy-Clam Class\" (boss)",
+                "zh-Hant": "小型金庫「重貝級」（首領）"
+              }
+            ],
+            [
+              {
+                "ko": "9",
+                "en": "9",
+                "zh-Hant": "9"
+              },
+              {
+                "ko": "75",
+                "en": "75",
+                "zh-Hant": "75"
+              },
+              {
+                "ko": "2팀",
+                "en": "Team 2",
+                "zh-Hant": "第二隊"
+              },
+              {
+                "ko": "480초",
+                "en": "480s",
+                "zh-Hant": "480 秒"
+              },
+              {
+                "ko": "훈장 기사 (보스)",
+                "en": "Medallion Knight (boss)",
+                "zh-Hant": "勳章騎士（首領）"
+              },
+              {
+                "ko": "외국인 중죄수 「테일브레이크」 (보스)",
+                "en": "Foreign Felon \"Tailbreak\" (boss)",
+                "zh-Hant": "外籍重罪犯「斷尾」（首領）"
+              }
+            ],
+            [
+              {
+                "ko": "10",
+                "en": "10",
+                "zh-Hant": "10"
+              },
+              {
+                "ko": "80",
+                "en": "80",
+                "zh-Hant": "80"
+              },
+              {
+                "ko": "2팀",
+                "en": "Team 2",
+                "zh-Hant": "第二隊"
+              },
+              {
+                "ko": "480초",
+                "en": "480s",
+                "zh-Hant": "480 秒"
+              },
+              {
+                "ko": "무혼 경 (보스)",
+                "en": "Soulless Lord (boss)",
+                "zh-Hant": "無魂爵（首領）"
+              },
+              {
+                "ko": "「리드」 & 「치프」 ×2 (보스)",
+                "en": "\"Lead\" & \"Chief\" ×2 (boss)",
+                "zh-Hant": "「Lead」與「Chief」×2（首領）"
+              }
+            ]
+          ]
+        },
+        {
+          "type": "note",
+          "text": {
+            "ko": "표의 적 이름은 1.0 라이브 DB(2026-12-15 갱신)의 방 구성을 우리말로 옮긴 것입니다. 베타(CBT2) 관측 자료에는 적 레벨이 19~75로 적힌 곳이 있어 숫자가 다릅니다. 이 글은 라이브 값(25~80)을 씁니다.",
+            "en": "Enemy names here follow the live 1.0 database (updated 2026-12-15), translated into Korean. Beta (CBT2) notes list enemy levels 19-75, so the numbers differ; this article uses the live values, 25-80.",
+            "zh-Hant": "表中的敵人組成取自 1.0 現行資料庫（2026-12-15 更新）並譯為韓文。CBT2 觀測資料把敵人等級寫成 19～75，數字不同；本文採用現行值 25～80。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "two-team-rules",
+      "title": {
+        "ko": "두 팀을 나누는 규칙 4가지",
+        "en": "Four rules for splitting the two teams",
+        "zh-Hant": "分隊的四條規則"
+      },
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            {
+              "ko": "규칙",
+              "en": "Rule",
+              "zh-Hant": "規則"
+            },
+            {
+              "ko": "왜",
+              "en": "Why",
+              "zh-Hant": "原因"
+            },
+            {
+              "ko": "확인된 근거",
+              "en": "Evidence",
+              "zh-Hant": "依據"
+            }
+          ],
+          "rows": [
+            [
+              {
+                "ko": "같은 캐릭터를 두 팀에 넣을 수 없습니다",
+                "en": "A character cannot stand in both teams",
+                "zh-Hant": "同一角色不能同時站兩隊"
+              },
+              {
+                "ko": "8칸을 서로 다른 8명으로 채워야 합니다. 얕은 로스터가 여기서 가장 먼저 막힙니다",
+                "en": "All eight slots must be eight different characters. A shallow roster stalls here first.",
+                "zh-Hant": "八格必須是八名不同角色，陣容淺的人最先卡在這裡。"
+              },
+              {
+                "ko": "게임 안 팀 선택 화면(상단·하단 슬롯)과 라이브 가이드가 같은 내용을 적고 있습니다",
+                "en": "The in-game team select screen (top and bottom slots) and live guides say the same",
+                "zh-Hant": "遊戲內隊伍選擇畫面（上下半槽位）與現行攻略說法一致"
+              }
+            ],
+            [
+              {
+                "ko": "서포터·생존을 한 명씩 나눕니다",
+                "en": "Split the support and the sustain one per team",
+                "zh-Hant": "輔助與生存各分到一隊"
+              },
+              {
+                "ko": "둘 다 한 팀에 몰리면 다른 팀이 회복·보조 없이 480초를 서야 합니다",
+                "en": "If both land in one team, the other has to hold 480 seconds with no healing or buffs",
+                "zh-Hant": "兩者都放同一隊，另一隊就得在沒有回復與增益下撐 480 秒"
+              },
+              {
+                "ko": "엔드게임 가이드의 2파티 항목과 같은 결론",
+                "en": "Same conclusion as the two-party section of the endgame guide",
+                "zh-Hant": "與終局指南雙隊章節結論相同"
+              }
+            ],
+            [
+              {
+                "ko": "격파는 양쪽에 최소 1명",
+                "en": "At least one breaker on each side",
+                "zh-Hant": "兩邊各至少一名擊破"
+              },
+              {
+                "ko": "보스 스턴 게이지는 8,000, 경직 14회로 깨집니다. 격파가 없는 팀은 그로기 창이 늦게 열려 시계를 잃습니다",
+                "en": "A boss stun gauge is 8,000 and breaks after 14 staggers. A team without a breaker opens the groggy window late and loses the clock.",
+                "zh-Hant": "首領暈眩計量 8,000，需 14 次硬直才會破。沒有擊破的隊伍開倒地窗口開得晚，時間就流失。"
+              },
+              {
+                "ko": "허브 속성·상성 탭의 스턴 표와 같은 수치",
+                "en": "Same figures as the stun table in the hub's attribute tab",
+                "zh-Hant": "與樞紐屬性分頁的暈眩表數字相同"
+              }
+            ],
+            [
+              {
+                "ko": "딜러 속성은 팀별로 달리 가져갑니다",
+                "en": "Give each team a different carry attribute",
+                "zh-Hant": "兩隊輸出用不同屬性"
+              },
+              {
+                "ko": "사고 실험 안에서는 10% 바닥 저항뿐이라 상관없지만, 게이트·사건 회고·호텔 보스의 40% 내성을 두 팀으로 나눠 받으면 대응 폭이 두 배가 됩니다",
+                "en": "Inside Thought Experiment only the 10% floor applies, so it does not matter there; but splitting the 40% resistances of Gauntlets, Case Review and hotel bosses across two teams doubles your coverage",
+                "zh-Hant": "思想實驗內只有 10% 基礎抗性，差別不大；但關卡、案件回顧與飯店首領的 40% 抗性由兩隊分擔，應對面就變兩倍"
+              },
+              {
+                "ko": "보스 12종 40% 내성 표와 게이트 보스 출처 갈림 정리",
+                "en": "The boss 12 table of 40% resistances and the gauntlet boss source-conflict notes",
+                "zh-Hant": "首領 12 種 40% 抗性表與關卡首領來源分歧整理"
+              }
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": {
+            "ko": "운영 순서는 '한 팀을 끝까지 키우고 다음 팀'입니다. 캐릭터 한 명을 80레벨까지 올리는 데 온스가 약 150만 들기 때문에, 두 팀을 동시에 올리면 두 팀 모두 게이트를 못 도는 상태가 됩니다. 두 번째 팀의 딜러만 먼저 60~70으로 올려 1~5번 방을 넘기는 식으로 나눠 가는 편이 빠릅니다.",
+            "en": "Build one team to the end, then start the next. One character to level 80 costs about 1.5 million Ounce, so raising two teams at once leaves both unable to run gauntlets. A cheaper order is to push the second team's carry to 60-70 first and clear rooms 1-5 that way.",
+            "zh-Hant": "先把一隊養到底，再開始下一隊。一名角色升到 80 級約需 150 萬盎司，兩隊同時養會兩邊都跑不動關卡。較省的順序是把第二隊輸出先推到 60～70，先過第 1～5 間。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "resonance",
+      "title": {
+        "ko": "팀별 공명 3+1 — 속성 7종과 우리 로스터 인원",
+        "en": "3+1 Resonance per team: the seven attributes and our roster counts",
+        "zh-Hant": "每隊 3+1 共鳴：七屬性與本站角色的數量"
+      },
+      "blocks": [
+        {
+          "type": "p",
+          "text": {
+            "ko": "공명은 같은 속성 캐릭터가 한 팀에 모일수록 빨리 차고, 세 명 이상이면 그 속성의 공명 효과가 제때 터집니다. 사고 실험에서는 속성을 흩어 내성을 피할 이유가 없으므로, 두 팀 모두 '같은 속성 3 + 다른 속성 1'을 기본형으로 잡는 것이 계산이 단순합니다.",
+            "en": "Resonance fills faster the more characters of one attribute share a team, and at three or more the resonance effect lands on time. In Thought Experiment there is no resistance reason to spread attributes, so \"three of one attribute plus one other\" is the simplest default for both teams.",
+            "zh-Hant": "同屬性角色同隊越多，共鳴充能越快，三人以上共鳴效果才會準時發動。思想實驗沒有分散屬性躲抗性的理由，因此兩隊都以「同屬性三人＋另一屬性一人」為最基本型最省事。"
+          }
+        },
+        {
+          "type": "table",
+          "head": [
+            {
+              "ko": "속성",
+              "en": "Attribute",
+              "zh-Hant": "屬性"
+            },
+            {
+              "ko": "공명 이름",
+              "en": "Resonance",
+              "zh-Hant": "共鳴名稱"
+            },
+            {
+              "ko": "효과",
+              "en": "Effect",
+              "zh-Hant": "效果"
+            },
+            {
+              "ko": "로스터 20명 중",
+              "en": "Of the 20 roster characters",
+              "zh-Hant": "20 名角色中"
+            },
+            {
+              "ko": "3+1 가능",
+              "en": "3+1 possible",
+              "zh-Hant": "3+1 可行"
+            }
+          ],
+          "rows": [
+            [
+              {
+                "ko": "연소",
+                "en": "Ignis (burning)",
+                "zh-Hant": "燃燒"
+              },
+              {
+                "ko": "극열",
+                "en": "Ignis Burst",
+                "zh-Hant": "熾焰"
+              },
+              {
+                "ko": "폭발 피해 + 주변 광역 1회",
+                "en": "Explosion damage plus one area blast",
+                "zh-Hant": "爆炸傷害＋一次周圍範圍攻擊"
+              },
+              {
+                "ko": "4명 — 신데렐라·알프·코델리아·붉은 장미(예정)",
+                "en": "4 — Cinderella, Alf, Cordelia, Red Rose (upcoming)",
+                "zh-Hant": "4 名 — 灰姑娘、Alf、Cordelia、紅玫瑰（預定）"
+              },
+              {
+                "ko": "가능, 다만 붉은 장미는 2027-01-04 예정",
+                "en": "Possible, though Red Rose arrives 2027-01-04",
+                "zh-Hant": "可行，但紅玫瑰要到 2027-01-04"
+              }
+            ],
+            [
+              {
+                "ko": "응결",
+                "en": "Glacies (ice)",
+                "zh-Hant": "冰結"
+              },
+              {
+                "ko": "영도",
+                "en": "Glacial",
+                "zh-Hant": "永凍"
+              },
+              {
+                "ko": "이동 둔화 + 5회 분할 피해",
+                "en": "Slow plus five split hits",
+                "zh-Hant": "減速＋五次分攤傷害"
+              },
+              {
+                "ko": "3명 — 그라티아·아르고스·벤담",
+                "en": "3 — Gratia, Argos, Bentham",
+                "zh-Hant": "3 名 — Gratia、Argos、Bentham"
+              },
+              {
+                "ko": "가능 (정확히 3명)",
+                "en": "Possible (exactly three)",
+                "zh-Hant": "可行（剛好三名）"
+              }
+            ],
+            [
+              {
+                "ko": "전격",
+                "en": "Fulmen (lightning)",
+                "zh-Hant": "雷擊"
+              },
+              {
+                "ko": "초전도",
+                "en": "Superconduct",
+                "zh-Hant": "超導"
+              },
+              {
+                "ko": "과부하 중 피격마다 추가 피해 최대 5회",
+                "en": "Up to five extra hits while overloaded",
+                "zh-Hant": "過載期間每次受擊追加傷害，最多五次"
+              },
+              {
+                "ko": "3명 — 렉스·로른·그림",
+                "en": "3 — Rex, Lorin, Grimm",
+                "zh-Hant": "3 名 — Rex、Lorin、Grimm"
+              },
+              {
+                "ko": "가능 (정확히 3명)",
+                "en": "Possible (exactly three)",
+                "zh-Hant": "可行（剛好三名）"
+              }
+            ],
+            [
+              {
+                "ko": "중력",
+                "en": "Gravitas (gravity)",
+                "zh-Hant": "重力"
+              },
+              {
+                "ko": "암흑성",
+                "en": "Dark Star",
+                "zh-Hant": "暗星"
+              },
+              {
+                "ko": "끌어모은 뒤 강한 광역 1회",
+                "en": "Pulls enemies in, then one strong blast",
+                "zh-Hant": "先聚集再打出一次強力範圍"
+              },
+              {
+                "ko": "3명 — 탐정·페시·수잔",
+                "en": "3 — Detective, Feys, Susan",
+                "zh-Hant": "3 名 — 偵探、Feys、Susan"
+              },
+              {
+                "ko": "가능 (정확히 3명)",
+                "en": "Possible (exactly three)",
+                "zh-Hant": "可行（剛好三名）"
+              }
+            ],
+            [
+              {
+                "ko": "방사",
+                "en": "Radiatio (radiation)",
+                "zh-Hant": "放射"
+              },
+              {
+                "ko": "붕괴",
+                "en": "Collapse",
+                "zh-Hant": "崩壞"
+              },
+              {
+                "ko": "붕괴 영역으로 지속 피해",
+                "en": "Damage over time inside a collapse field",
+                "zh-Hant": "在崩壞領域內持續傷害"
+              },
+              {
+                "ko": "3명 — 퍼소·덜커덩 팀장·블루텅",
+                "en": "3 — Firtho, Captain Kaboom, Skink",
+                "zh-Hant": "3 名 — Firtho、Captain Kaboom、Skink"
+              },
+              {
+                "ko": "가능 (정확히 3명)",
+                "en": "Possible (exactly three)",
+                "zh-Hant": "可行（剛好三名）"
+              }
+            ],
+            [
+              {
+                "ko": "정화",
+                "en": "Alba (purification)",
+                "zh-Hant": "淨化"
+              },
+              {
+                "ko": "정화",
+                "en": "Purification",
+                "zh-Hant": "淨化"
+              },
+              {
+                "ko": "1초 간격 광역 2회",
+                "en": "Two area hits, one second apart",
+                "zh-Hant": "每 1 秒兩次範圍攻擊"
+              },
+              {
+                "ko": "3명 — 신시아 2세·틴슬리·구시아",
+                "en": "3 — Cynthia II, Tinsley, Gucia",
+                "zh-Hant": "3 名 — Cynthia II、Tinsley、Gucia"
+              },
+              {
+                "ko": "가능 (정확히 3명)",
+                "en": "Possible (exactly three)",
+                "zh-Hant": "可行（剛好三名）"
+              }
+            ],
+            [
+              {
+                "ko": "부식",
+                "en": "Ferrugo (corrosion)",
+                "zh-Hant": "腐蝕"
+              },
+              {
+                "ko": "붕해",
+                "en": "Corrosion Break",
+                "zh-Hant": "崩解"
+              },
+              {
+                "ko": "약한 3회 뒤 강한 1회",
+                "en": "Three weak hits, then one strong",
+                "zh-Hant": "三次弱擊後一次強擊"
+              },
+              {
+                "ko": "1명 — 모르가네",
+                "en": "1 — Morgane",
+                "zh-Hant": "1 名 — Morgane"
+              },
+              {
+                "ko": "불가 — 3명이 없습니다",
+                "en": "Not possible — there are not three",
+                "zh-Hant": "不可行——不足三名"
+              }
+            ]
+          ]
+        },
+        {
+          "type": "note",
+          "text": {
+            "ko": "공명 효과의 계수는 공개되지 않아 숫자 없이 효과만 적었습니다. 부식은 로스터에 한 명뿐이라 1.0 로스터 기준으로는 3+1을 만들 수 없습니다.",
+            "en": "Resonance multipliers are not public, so only the effects are listed. Ferrugo has one character in the 1.0 roster, so 3+1 cannot be built for it.",
+            "zh-Hant": "共鳴倍率未公開，因此只寫效果。腐蝕在 1.0 名單中僅一名角色，湊不出 3+1。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "team-recipes",
+      "title": {
+        "ko": "두 팀 예시 — 무료 7명으로는 8칸이 안 됩니다",
+        "en": "Two worked teams: seven free characters cannot fill eight slots",
+        "zh-Hant": "兩隊示例：免費七人湊不滿八格"
+      },
+      "blocks": [
+        {
+          "type": "p",
+          "text": {
+            "ko": "뽑기 없이 확보되는 캐릭터는 여섯 명이고, 첫 뽑기 확정으로 들어오는 알프까지 일곱 명입니다. 그중 서포터는 신시아 2세(정화) 한 명, 생존은 퍼소(방사) 한 명뿐이라 두 팀의 '서포터·생존 한 명씩'을 채울 수 없습니다. 사고 실험 5번 방을 넘으려면 뽑기 1~2명이 필요합니다.",
+            "en": "Six characters come without pulls, and Alf arrives from the story's first guaranteed pull, seven in all. Of those, exactly one is a support (Cynthia II, Alba) and one is a sustain (Firtho, Radiatio), so \"one support and one sustain per team\" cannot be met. Clearing room 5 needs one or two pulls.",
+            "zh-Hant": "不抽卡可得的角色有六名，加上劇情首抽必出的 Alf 共七名。其中輔助只有 Cynthia II（淨化）、生存只有 Firtho（放射），無法滿足「每隊一名輔助與生存」。要過第 5 間，通常需要再抽一到兩名。"
+          }
+        },
+        {
+          "type": "table",
+          "head": [
+            {
+              "ko": "팀",
+              "en": "Team",
+              "zh-Hant": "隊"
+            },
+            {
+              "ko": "캐릭터 (속성 · 역할)",
+              "en": "Character (attribute · role)",
+              "zh-Hant": "角色（屬性・定位）"
+            },
+            {
+              "ko": "공명",
+              "en": "Resonance",
+              "zh-Hant": "共鳴"
+            },
+            {
+              "ko": "역할 4칸",
+              "en": "Four roles",
+              "zh-Hant": "四個定位"
+            },
+            {
+              "ko": "필요한 뽑기",
+              "en": "Pulls needed",
+              "zh-Hant": "需要的抽卡"
+            }
+          ],
+          "rows": [
+            [
+              {
+                "ko": "1팀 · 전반",
+                "en": "Team 1 · first half",
+                "zh-Hant": "第一隊・前半"
+              },
+              {
+                "ko": "벤담(응결 · 딜러) · 그라티아(응결 · 생존) · 아르고스(응결 · 서포터) · 로른(전격 · 격파)",
+                "en": "Bentham (Glacies · dealer), Gratia (Glacies · sustain), Argos (Glacies · support), Lorin (Fulmen · breaker)",
+                "zh-Hant": "Bentham（冰結・輸出）、Gratia（冰結・生存）、Argos（冰結・輔助）、Lorin（雷擊・擊破）"
+              },
+              {
+                "ko": "응결 3 + 전격 1",
+                "en": "Glacies 3 + Fulmen 1",
+                "zh-Hant": "冰結 3＋雷擊 1"
+              },
+              {
+                "ko": "딜러·생존·서포터·격파 모두",
+                "en": "Dealer, sustain, support and breaker all covered",
+                "zh-Hant": "輸出、生存、輔助、擊破全滿"
+              },
+              {
+                "ko": "그라티아, 아르고스",
+                "en": "Gratia, Argos",
+                "zh-Hant": "Gratia、Argos"
+              }
+            ],
+            [
+              {
+                "ko": "2팀 · 후반",
+                "en": "Team 2 · second half",
+                "zh-Hant": "第二隊・後半"
+              },
+              {
+                "ko": "탐정(중력 · 딜러) · 수잔(중력 · 서포터) · 퍼소(방사 · 생존) · 코델리아(연소 · 격파)",
+                "en": "Detective (Gravitas · dealer), Susan (Gravitas · support), Firtho (Radiatio · sustain), Cordelia (Ignis · breaker)",
+                "zh-Hant": "偵探（重力・輸出）、Susan（重力・輔助）、Firtho（放射・生存）、Cordelia（燃燒・擊破）"
+              },
+              {
+                "ko": "중력 2 + 방사 1 + 연소 1",
+                "en": "Gravitas 2 + Radiatio 1 + Ignis 1",
+                "zh-Hant": "重力 2＋放射 1＋燃燒 1"
+              },
+              {
+                "ko": "딜러·서포터·생존·격파 모두",
+                "en": "Dealer, support, sustain and breaker all covered",
+                "zh-Hant": "輸出、輔助、生存、擊破全滿"
+              },
+              {
+                "ko": "수잔",
+                "en": "Susan",
+                "zh-Hant": "Susan"
+              }
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "head": [
+            {
+              "ko": "팀",
+              "en": "Team",
+              "zh-Hant": "隊"
+            },
+            {
+              "ko": "캐릭터 (속성 · 역할)",
+              "en": "Character (attribute · role)",
+              "zh-Hant": "角色（屬性・定位）"
+            },
+            {
+              "ko": "공명",
+              "en": "Resonance",
+              "zh-Hant": "共鳴"
+            },
+            {
+              "ko": "비고",
+              "en": "Notes",
+              "zh-Hant": "備註"
+            }
+          ],
+          "rows": [
+            [
+              {
+                "ko": "1팀 · 전반",
+                "en": "Team 1 · first half",
+                "zh-Hant": "第一隊・前半"
+              },
+              {
+                "ko": "렉스(전격 · 딜러) · 로른(전격 · 격파) · 그림(전격 · 서포터) · 그라티아(응결 · 생존)",
+                "en": "Rex (Fulmen · dealer), Lorin (Fulmen · breaker), Grimm (Fulmen · support), Gratia (Glacies · sustain)",
+                "zh-Hant": "Rex（雷擊・輸出）、Lorin（雷擊・擊破）、Grimm（雷擊・輔助）、Gratia（冰結・生存）"
+              },
+              {
+                "ko": "전격 3 + 응결 1",
+                "en": "Fulmen 3 + Glacies 1",
+                "zh-Hant": "雷擊 3＋冰結 1"
+              },
+              {
+                "ko": "5성 두 명(렉스·그라티아)이 있으면 가장 깔끔한 3+1",
+                "en": "With two 5-stars (Rex and Gratia) this is the cleanest 3+1",
+                "zh-Hant": "有兩名 5 星（Rex 與 Gratia）時，這是最乾淨的 3+1"
+              }
+            ],
+            [
+              {
+                "ko": "2팀 · 후반",
+                "en": "Team 2 · second half",
+                "zh-Hant": "第二隊・後半"
+              },
+              {
+                "ko": "신데렐라(연소 · 딜러) · 코델리아(연소 · 격파) · 신시아 2세(정화 · 서포터) · 퍼소(방사 · 생존)",
+                "en": "Cinderella (Ignis · dealer), Cordelia (Ignis · breaker), Cynthia II (Alba · support), Firtho (Radiatio · sustain)",
+                "zh-Hant": "灰姑娘（燃燒・輸出）、Cordelia（燃燒・擊破）、Cynthia II（淨化・輔助）、Firtho（放射・生存）"
+              },
+              {
+                "ko": "연소 2 + 정화 1 + 방사 1",
+                "en": "Ignis 2 + Alba 1 + Radiatio 1",
+                "zh-Hant": "燃燒 2＋淨化 1＋放射 1"
+              },
+              {
+                "ko": "연소 3+1은 붉은 장미(2027-01-04 예정)가 들어와야 완성됩니다",
+                "en": "Ignis 3+1 completes only once Red Rose arrives (scheduled 2027-01-04)",
+                "zh-Hant": "燃燒 3+1 要等紅玫瑰（預定 2027-01-04）加入才成形"
+              }
+            ]
+          ]
+        },
+        {
+          "type": "note",
+          "text": {
+            "ko": "위 두 표는 공식 추천 편성이 아니라 로스터의 속성·역할로 짜 본 예시입니다. 허브 우측 '4인 파티' 패널에서 '사고 실험 2팀'으로 바꾸면 같은 구성을 직접 넣어 공명·역할·중복 배치를 한 화면에서 진단할 수 있고, 링크 공유(#party2=…)로 그대로 저장·전달됩니다.",
+            "en": "Both tables are examples built from the roster's attributes and roles, not official recommendations. Switch the hub's party panel to \"Thought Experiment, two teams\" to drop the same lineups in and have Resonance, roles and duplicate placement checked on one screen, then save or send them with the share link (#party2=...).",
+            "zh-Hant": "以上兩表是依角色屬性與定位排出的示例，不是官方推薦。把樞紐右側隊伍面板切到「思想實驗・雙隊」，就能把同樣的編成放進去，在同一畫面檢查共鳴、定位與重複擺放，並用分享連結（#party2=…）保存或傳送。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "eight-build",
+      "title": {
+        "ko": "8명 육성 — 오운스가 어디로 가는지",
+        "en": "Building eight characters: where the Ounce goes",
+        "zh-Hant": "八人養成：盎司花在哪裡"
+      },
+      "blocks": [
+        {
+          "type": "p",
+          "text": {
+            "ko": "레벨 비용은 등급과 무관하게 같습니다. 4성과 5성이 요구하는 경험치·온스가 동일하므로, 8명을 고를 때는 '등급'이 아니라 '역할과 속성'으로 고르면 됩니다.",
+            "en": "Level costs are the same regardless of rarity. A 4-star and a 5-star ask for identical EXP and Ounce, so pick the eight by role and attribute, not by star rating.",
+            "zh-Hant": "等級花費與稀有度無關。4 星與 5 星所需的經驗與盎司完全相同，所以挑八人要看定位與屬性，不是看星數。"
+          }
+        },
+        {
+          "type": "table",
+          "head": [
+            {
+              "ko": "목표 레벨",
+              "en": "Target level",
+              "zh-Hant": "目標等級"
+            },
+            {
+              "ko": "필요 경험치",
+              "en": "EXP needed",
+              "zh-Hant": "需要經驗"
+            },
+            {
+              "ko": "레벨업 온스",
+              "en": "Level-up Ounce",
+              "zh-Hant": "升級盎司"
+            },
+            {
+              "ko": "잠재 돌파 6단 중",
+              "en": "Of the six Potential Breaks",
+              "zh-Hant": "六段潛能突破中"
+            },
+            {
+              "ko": "합계 온스",
+              "en": "Total Ounce",
+              "zh-Hant": "合計盎司"
+            }
+          ],
+          "rows": [
+            [
+              {
+                "ko": "Lv 60",
+                "en": "Lv 60",
+                "zh-Hant": "Lv 60"
+              },
+              {
+                "ko": "1,978,900",
+                "en": "1,978,900",
+                "zh-Hant": "1,978,900"
+              },
+              {
+                "ko": "474,940",
+                "en": "474,940",
+                "zh-Hant": "474,940"
+              },
+              {
+                "ko": "4단까지 114,000",
+                "en": "114,000 up to tier 4",
+                "zh-Hant": "到第 4 段共 114,000"
+              },
+              {
+                "ko": "588,940",
+                "en": "588,940",
+                "zh-Hant": "588,940"
+              }
+            ],
+            [
+              {
+                "ko": "Lv 70",
+                "en": "Lv 70",
+                "zh-Hant": "Lv 70"
+              },
+              {
+                "ko": "3,136,400",
+                "en": "3,136,400",
+                "zh-Hant": "3,136,400"
+              },
+              {
+                "ko": "752,740",
+                "en": "752,740",
+                "zh-Hant": "752,740"
+              },
+              {
+                "ko": "5단까지 210,000",
+                "en": "210,000 up to tier 5",
+                "zh-Hant": "到第 5 段共 210,000"
+              },
+              {
+                "ko": "962,740",
+                "en": "962,740",
+                "zh-Hant": "962,740"
+              }
+            ],
+            [
+              {
+                "ko": "Lv 80",
+                "en": "Lv 80",
+                "zh-Hant": "Lv 80"
+              },
+              {
+                "ko": "4,771,400",
+                "en": "4,771,400",
+                "zh-Hant": "4,771,400"
+              },
+              {
+                "ko": "1,145,140",
+                "en": "1,145,140",
+                "zh-Hant": "1,145,140"
+              },
+              {
+                "ko": "6단 모두 354,000",
+                "en": "354,000 for all six",
+                "zh-Hant": "六段全共 354,000"
+              },
+              {
+                "ko": "1,499,140",
+                "en": "1,499,140",
+                "zh-Hant": "1,499,140"
+              }
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "head": [
+            {
+              "ko": "자리 (2명씩)",
+              "en": "Slot (two each)",
+              "zh-Hant": "位置（各兩名）"
+            },
+            {
+              "ko": "목표 레벨",
+              "en": "Target level",
+              "zh-Hant": "目標等級"
+            },
+            {
+              "ko": "인당 온스",
+              "en": "Ounce each",
+              "zh-Hant": "每人盎司"
+            },
+            {
+              "ko": "2명 합계",
+              "en": "Two-character total",
+              "zh-Hant": "兩名合計"
+            }
+          ],
+          "rows": [
+            [
+              {
+                "ko": "메인 딜러",
+                "en": "Main carry",
+                "zh-Hant": "主輸出"
+              },
+              {
+                "ko": "Lv 80",
+                "en": "Lv 80",
+                "zh-Hant": "Lv 80"
+              },
+              {
+                "ko": "1,499,140",
+                "en": "1,499,140",
+                "zh-Hant": "1,499,140"
+              },
+              {
+                "ko": "2,998,280",
+                "en": "2,998,280",
+                "zh-Hant": "2,998,280"
+              }
+            ],
+            [
+              {
+                "ko": "격파",
+                "en": "Breaker",
+                "zh-Hant": "擊破"
+              },
+              {
+                "ko": "Lv 70",
+                "en": "Lv 70",
+                "zh-Hant": "Lv 70"
+              },
+              {
+                "ko": "962,740",
+                "en": "962,740",
+                "zh-Hant": "962,740"
+              },
+              {
+                "ko": "1,925,480",
+                "en": "1,925,480",
+                "zh-Hant": "1,925,480"
+              }
+            ],
+            [
+              {
+                "ko": "서포터",
+                "en": "Support",
+                "zh-Hant": "輔助"
+              },
+              {
+                "ko": "Lv 60",
+                "en": "Lv 60",
+                "zh-Hant": "Lv 60"
+              },
+              {
+                "ko": "588,940",
+                "en": "588,940",
+                "zh-Hant": "588,940"
+              },
+              {
+                "ko": "1,177,880",
+                "en": "1,177,880",
+                "zh-Hant": "1,177,880"
+              }
+            ],
+            [
+              {
+                "ko": "생존",
+                "en": "Sustain",
+                "zh-Hant": "生存"
+              },
+              {
+                "ko": "Lv 60",
+                "en": "Lv 60",
+                "zh-Hant": "Lv 60"
+              },
+              {
+                "ko": "588,940",
+                "en": "588,940",
+                "zh-Hant": "588,940"
+              },
+              {
+                "ko": "1,177,880",
+                "en": "1,177,880",
+                "zh-Hant": "1,177,880"
+              }
+            ],
+            [
+              {
+                "ko": "합계",
+                "en": "Total",
+                "zh-Hant": "合計"
+              },
+              {
+                "ko": "—",
+                "en": "—",
+                "zh-Hant": "—"
+              },
+              {
+                "ko": "—",
+                "en": "—",
+                "zh-Hant": "—"
+              },
+              {
+                "ko": "7,279,520",
+                "en": "7,279,520",
+                "zh-Hant": "7,279,520"
+              }
+            ],
+            [
+              {
+                "ko": "8명 모두 Lv 80일 때",
+                "en": "All eight at Lv 80",
+                "zh-Hant": "八人全 Lv 80"
+              },
+              {
+                "ko": "Lv 80",
+                "en": "Lv 80",
+                "zh-Hant": "Lv 80"
+              },
+              {
+                "ko": "1,499,140",
+                "en": "1,499,140",
+                "zh-Hant": "1,499,140"
+              },
+              {
+                "ko": "11,993,120",
+                "en": "11,993,120",
+                "zh-Hant": "11,993,120"
+              }
+            ]
+          ]
+        },
+        {
+          "type": "note",
+          "text": {
+            "ko": "위 배분은 공식 권장이 아니라 레벨 비용표로 계산한 제안입니다. 8명을 모두 80으로 올리는 1,199만 온스와 비교하면 727만 온스로 약 39% 아끼고, 그 차액을 딜러 무기(모티브)·임플리먼트 4피스로 돌릴 수 있습니다. 경험치 책은 Lv80이 만물의 과학 IV(2만) 239권, Lv70이 157권, Lv60이 99권입니다.",
+            "en": "This allocation is our own proposal computed from the level cost table, not an official recommendation. Against 11.99 million Ounce for all eight at Lv 80, the plan costs 7.28 million — about 39% less — and the difference can go to the carries' Motives and four Implements pieces. In EXP books, Lv 80 takes 239 copies of The Science of All Things IV (20,000 each), Lv 70 takes 157 and Lv 60 takes 99.",
+            "zh-Hant": "這份分配是依等級花費表自行計算的建議，不是官方推薦。與八人全 Lv 80 的 1,199 萬盎司相比，這套只要 727 萬，省下約 39%，差額可轉到輸出的動機與四件裝備。經驗書方面，Lv 80 需《萬物科學 IV》（每本 2 萬）239 本，Lv 70 需 157 本，Lv 60 需 99 本。"
+          }
+        },
+        {
+          "type": "table",
+          "head": [
+            {
+              "ko": "위기 등급",
+              "en": "Crisis level",
+              "zh-Hant": "危機等級"
+            },
+            {
+              "ko": "필요 명성",
+              "en": "Reputation needed",
+              "zh-Hant": "需要名聲"
+            },
+            {
+              "ko": "캐릭터 레벨 상한",
+              "en": "Character level cap",
+              "zh-Hant": "角色等級上限"
+            }
+          ],
+          "rows": [
+            [
+              {
+                "ko": "위기 1",
+                "en": "Crisis 1",
+                "zh-Hant": "危機 1"
+              },
+              {
+                "ko": "명성 1",
+                "en": "Reputation 1",
+                "zh-Hant": "名聲 1"
+              },
+              {
+                "ko": "30",
+                "en": "30",
+                "zh-Hant": "30"
+              }
+            ],
+            [
+              {
+                "ko": "위기 2",
+                "en": "Crisis 2",
+                "zh-Hant": "危機 2"
+              },
+              {
+                "ko": "명성 20",
+                "en": "Reputation 20",
+                "zh-Hant": "名聲 20"
+              },
+              {
+                "ko": "40",
+                "en": "40",
+                "zh-Hant": "40"
+              }
+            ],
+            [
+              {
+                "ko": "위기 3",
+                "en": "Crisis 3",
+                "zh-Hant": "危機 3"
+              },
+              {
+                "ko": "명성 30",
+                "en": "Reputation 30",
+                "zh-Hant": "名聲 30"
+              },
+              {
+                "ko": "50",
+                "en": "50",
+                "zh-Hant": "50"
+              }
+            ],
+            [
+              {
+                "ko": "위기 4",
+                "en": "Crisis 4",
+                "zh-Hant": "危機 4"
+              },
+              {
+                "ko": "명성 40",
+                "en": "Reputation 40",
+                "zh-Hant": "名聲 40"
+              },
+              {
+                "ko": "60",
+                "en": "60",
+                "zh-Hant": "60"
+              }
+            ],
+            [
+              {
+                "ko": "위기 5",
+                "en": "Crisis 5",
+                "zh-Hant": "危機 5"
+              },
+              {
+                "ko": "명성 50",
+                "en": "Reputation 50",
+                "zh-Hant": "名聲 50"
+              },
+              {
+                "ko": "70",
+                "en": "70",
+                "zh-Hant": "70"
+              }
+            ],
+            [
+              {
+                "ko": "위기 6",
+                "en": "Crisis 6",
+                "zh-Hant": "危機 6"
+              },
+              {
+                "ko": "명성 60",
+                "en": "Reputation 60",
+                "zh-Hant": "名聲 60"
+              },
+              {
+                "ko": "80",
+                "en": "80",
+                "zh-Hant": "80"
+              }
+            ],
+            [
+              {
+                "ko": "위기 7",
+                "en": "Crisis 7",
+                "zh-Hant": "危機 7"
+              },
+              {
+                "ko": "명성 70",
+                "en": "Reputation 70",
+                "zh-Hant": "名聲 70"
+              },
+              {
+                "ko": "80 (그대로)",
+                "en": "80 (unchanged)",
+                "zh-Hant": "80（不變）"
+              }
+            ]
+          ]
+        },
+        {
+          "type": "note",
+          "text": {
+            "ko": "레벨 80은 위기 등급 6(명성 60)에서야 열립니다. 사고 실험 10번 방 적이 80이므로, 계정이 위기 5 이하라면 두 팀을 70으로 맞추고 별 1~2개를 노리는 편이 현실적입니다. 스킬까지 보면 캐릭터 한 명 완성에 3,039,640 온스(스킬 4개 10레벨 + 5번째 해금 1,204,750, 보너스 노드 12개 335,750)가 더 들기 때문에, 스킬은 딜러와 서포터의 핵심 스킬에만 넣는 편이 낫습니다.",
+            "en": "Level 80 only opens at Crisis Level 6 (Reputation 60). Room 10 enemies are level 80, so with Crisis Level 5 or lower it is more realistic to stop both teams at 70 and chase one or two stars. Counting skills, a fully built character costs 3,039,640 Ounce on top (four skills to level 10 plus unlocking the fifth at 1,204,750, and 335,750 for 12 bonus nodes), so spend skills only on the carry's and support's key skills.",
+            "zh-Hant": "Lv 80 要到危機等級 6（名聲 60）才會開放。第 10 間敵人為 80 級，若危機等級在 5 以下，把兩隊停在 70 級、先拿一兩顆星更實際。若連技能一起算，一名角色全滿還要 3,039,640 盎司（四技能滿級＋解鎖第五個 1,204,750，加上 12 個追加節點 335,750），因此技能只投在輸出與輔助的核心技能上。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "star-ladder",
+      "title": {
+        "ko": "별 30개 사다리 — 1,600 결정과 680,000 온스",
+        "en": "The 30-star ladder: 1,600 crystals and 680,000 Ounce",
+        "zh-Hant": "30 星階梯：1,600 晶石與 680,000 盎司"
+      },
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            {
+              "ko": "별",
+              "en": "Stars",
+              "zh-Hant": "星"
+            },
+            {
+              "ko": "리액터 결정",
+              "en": "Reactor Crystal",
+              "zh-Hant": "反應結晶"
+            },
+            {
+              "ko": "육성 재료",
+              "en": "Upgrade material",
+              "zh-Hant": "養成素材"
+            },
+            {
+              "ko": "온스",
+              "en": "Ounce",
+              "zh-Hant": "盎司"
+            }
+          ],
+          "rows": [
+            [
+              {
+                "ko": "3",
+                "en": "3",
+                "zh-Hant": "3"
+              },
+              {
+                "ko": "200",
+                "en": "200",
+                "zh-Hant": "200"
+              },
+              {
+                "ko": "만물의 과학 IV ×4",
+                "en": "The Science of All Things IV ×4",
+                "zh-Hant": "萬物科學 IV ×4"
+              },
+              {
+                "ko": "40,000",
+                "en": "40,000",
+                "zh-Hant": "40,000"
+              }
+            ],
+            [
+              {
+                "ko": "6",
+                "en": "6",
+                "zh-Hant": "6"
+              },
+              {
+                "ko": "200",
+                "en": "200",
+                "zh-Hant": "200"
+              },
+              {
+                "ko": "재연의 도금 책갈피 ×4",
+                "en": "Crystal Bookmark of Provenance ×4",
+                "zh-Hant": "再演的鍍金書籤 ×4"
+              },
+              {
+                "ko": "40,000",
+                "en": "40,000",
+                "zh-Hant": "40,000"
+              }
+            ],
+            [
+              {
+                "ko": "9",
+                "en": "9",
+                "zh-Hant": "9"
+              },
+              {
+                "ko": "200",
+                "en": "200",
+                "zh-Hant": "200"
+              },
+              {
+                "ko": "만물의 과학 IV ×6",
+                "en": "The Science of All Things IV ×6",
+                "zh-Hant": "萬物科學 IV ×6"
+              },
+              {
+                "ko": "60,000",
+                "en": "60,000",
+                "zh-Hant": "60,000"
+              }
+            ],
+            [
+              {
+                "ko": "12",
+                "en": "12",
+                "zh-Hant": "12"
+              },
+              {
+                "ko": "200",
+                "en": "200",
+                "zh-Hant": "200"
+              },
+              {
+                "ko": "재연의 도금 책갈피 ×6",
+                "en": "Crystal Bookmark of Provenance ×6",
+                "zh-Hant": "再演的鍍金書籤 ×6"
+              },
+              {
+                "ko": "60,000",
+                "en": "60,000",
+                "zh-Hant": "60,000"
+              }
+            ],
+            [
+              {
+                "ko": "15",
+                "en": "15",
+                "zh-Hant": "15"
+              },
+              {
+                "ko": "150",
+                "en": "150",
+                "zh-Hant": "150"
+              },
+              {
+                "ko": "만물의 과학 IV ×8",
+                "en": "The Science of All Things IV ×8",
+                "zh-Hant": "萬物科學 IV ×8"
+              },
+              {
+                "ko": "80,000",
+                "en": "80,000",
+                "zh-Hant": "80,000"
+              }
+            ],
+            [
+              {
+                "ko": "18",
+                "en": "18",
+                "zh-Hant": "18"
+              },
+              {
+                "ko": "150",
+                "en": "150",
+                "zh-Hant": "150"
+              },
+              {
+                "ko": "재연의 도금 책갈피 ×8",
+                "en": "Crystal Bookmark of Provenance ×8",
+                "zh-Hant": "再演的鍍金書籤 ×8"
+              },
+              {
+                "ko": "80,000",
+                "en": "80,000",
+                "zh-Hant": "80,000"
+              }
+            ],
+            [
+              {
+                "ko": "21",
+                "en": "21",
+                "zh-Hant": "21"
+              },
+              {
+                "ko": "150",
+                "en": "150",
+                "zh-Hant": "150"
+              },
+              {
+                "ko": "만물의 과학 IV ×10",
+                "en": "The Science of All Things IV ×10",
+                "zh-Hant": "萬物科學 IV ×10"
+              },
+              {
+                "ko": "100,000",
+                "en": "100,000",
+                "zh-Hant": "100,000"
+              }
+            ],
+            [
+              {
+                "ko": "24",
+                "en": "24",
+                "zh-Hant": "24"
+              },
+              {
+                "ko": "150",
+                "en": "150",
+                "zh-Hant": "150"
+              },
+              {
+                "ko": "재연의 도금 책갈피 ×10",
+                "en": "Crystal Bookmark of Provenance ×10",
+                "zh-Hant": "再演的鍍金書籤 ×10"
+              },
+              {
+                "ko": "100,000",
+                "en": "100,000",
+                "zh-Hant": "100,000"
+              }
+            ],
+            [
+              {
+                "ko": "27",
+                "en": "27",
+                "zh-Hant": "27"
+              },
+              {
+                "ko": "100",
+                "en": "100",
+                "zh-Hant": "100"
+              },
+              {
+                "ko": "만물의 과학 IV ×12",
+                "en": "The Science of All Things IV ×12",
+                "zh-Hant": "萬物科學 IV ×12"
+              },
+              {
+                "ko": "120,000",
+                "en": "120,000",
+                "zh-Hant": "120,000"
+              }
+            ],
+            [
+              {
+                "ko": "30",
+                "en": "30",
+                "zh-Hant": "30"
+              },
+              {
+                "ko": "100",
+                "en": "100",
+                "zh-Hant": "100"
+              },
+              {
+                "ko": "재연의 도금 책갈피 ×12 + 칭호 Tactical Theorist",
+                "en": "Crystal Bookmark of Provenance ×12 + Tactical Theorist title",
+                "zh-Hant": "再演的鍍金書籤 ×12＋稱號 Tactical Theorist"
+              },
+              {
+                "ko": "—",
+                "en": "—",
+                "zh-Hant": "—"
+              }
+            ]
+          ]
+        },
+        {
+          "type": "list",
+          "items": [
+            {
+              "ko": "사다리는 방 개수가 아니라 별 개수를 셉니다. 두 별짜리 방을 다시 돌아 20초를 줄여 3별로 올리는 것도 새 방을 깨는 것과 같은 값입니다. 막히면 다음 방보다 앞 방을 다듬는 편이 쌉니다.",
+              "en": "The ladder counts stars, not rooms. Going back to a two-star room and shaving 20 seconds to reach three pays the same as clearing a new room, so when a room stalls you, polishing an earlier one is often cheaper.",
+              "zh-Hant": "階梯數的是星數，不是房間數。回頭把兩星的房再省 20 秒升到三星，與打通新房間等值，所以卡關時整理前面的房通常更省。"
+            },
+            {
+              "ko": "첫 12별이 800 결정입니다. 한 팀으로 도는 1~4번 방을 3별로 끝내는 것이 전체 보상의 절반을 가져오는 일입니다.",
+              "en": "The first 12 stars pay 800 crystals. Three-starring rooms 1-4, which one team can run, is half of the whole reward.",
+              "zh-Hant": "前 12 顆星就給 800 晶石。用單隊就能打的第 1～4 間拿三星，等於整份獎勵的一半。"
+            },
+            {
+              "ko": "리액터 결정 1,600개는 뽑기 1회 160개 기준 10회분입니다.",
+              "en": "1,600 Reactor Crystals is ten pulls at 160 crystals each.",
+              "zh-Hant": "1,600 反應結晶以每抽 160 計算，等於十抽。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "brainstorm",
+      "title": {
+        "ko": "브레인스톰 — 가설 10을 깨야 열리는 회전 7방",
+        "en": "Brainstorm: the rotating seven rooms unlocked by clearing Hypothesis 10",
+        "zh-Hant": "頭腦風暴：通過假說 10 才開放的七間輪替"
+      },
+      "blocks": [
+        {
+          "type": "list",
+          "items": [
+            {
+              "ko": "해금 조건: 진행 중 프로젝트 10번 방(가설 10)을 클리어해야 열립니다. 게임 안 잠금 안내도 'Yet to complete Ongoing Project: Hypothesis 10'으로 같은 조건을 적고 있습니다.",
+              "en": "Unlock: clear Ongoing Project room 10 (Hypothesis 10). The in-game lock message says the same — \"Yet to complete Ongoing Project: Hypothesis 10\".",
+              "zh-Hant": "解鎖條件：通關進行中企劃第 10 間（假說 10）。遊戲內的鎖定提示也寫著「Yet to complete Ongoing Project: Hypothesis 10」。"
+            },
+            {
+              "ko": "현재 회전: 2026-12-14 ~ 2027-01-11. 방 7개, 적 레벨 75~110입니다.",
+              "en": "Current rotation: 2026-12-14 to 2027-01-11, seven rooms, enemy levels 75 to 110.",
+              "zh-Hant": "目前輪替：2026-12-14 至 2027-01-11，共七間，敵人等級 75～110。"
+            },
+            {
+              "ko": "브레인스톰도 두 팀입니다. 이번 회전은 팀별 버프가 다릅니다 — 1팀은 전술 강습 사용 후 20초간 피해 +100%, 2팀은 치명타 적중 시 적의 연소 내성을 20초간 45% 낮춥니다.",
+              "en": "Brainstorm also runs two teams, and this rotation gives each team a different buff — team 1 gains 100% damage for 20 seconds after a Tactical Assault, and team 2's CRIT hits cut the enemy's Ignis resistance by 45% for 20 seconds.",
+              "zh-Hant": "頭腦風暴同樣是兩隊，本期輪替每隊增益不同——第一隊使用戰術突擊後 20 秒內傷害 +100%，第二隊暴擊命中時使敵人燃燒抗性降低 45%，持續 20 秒。"
+            },
+            {
+              "ko": "보상은 3별 단위 7단계로, 단계마다 리액터 결정 100개와 만물의 과학 IV 또는 재연의 도금 책갈피 6개, 온스 80,000개입니다. 합계 700 결정입니다.",
+              "en": "Rewards come in seven three-star steps: 100 Reactor Crystals each, six The Science of All Things IV or six Crystal Bookmark of Provenance, and 80,000 Ounce. 700 crystals in all.",
+              "zh-Hant": "獎勵以每 3 星一階共七階：每階 100 反應結晶、六本萬物科學 IV 或六張再演的鍍金書籤，以及 80,000 盎司，合計 700 晶石。"
+            }
+          ]
+        },
+        {
+          "type": "note",
+          "text": {
+            "ko": "팀 버프가 다르므로 브레인스톰에서는 1팀에 전술 강습을 자주 쓰는 조합, 2팀에 연소 딜러(신데렐라·알프)를 두는 쪽이 계산이 맞습니다. 다만 제한 시간과 별 기준 시간은 공개 자료에 없어 이 글에서는 비워 둡니다.",
+            "en": "Because the team buffs differ, Brainstorm favours a team 1 that fires Tactical Assaults often and a team 2 with an Ignis carry (Cinderella, Alf). Time limits and star thresholds are not published, so they are left blank here.",
+            "zh-Hant": "由於兩隊增益不同，頭腦風暴適合第一隊常放戰術突擊、第二隊放燃燒輸出（灰姑娘、Alf）。時間限制與星級門檻未公開，本文留空。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "mistakes",
+      "title": {
+        "ko": "자주 새는 곳 6",
+        "en": "Six places teams leak",
+        "zh-Hant": "六個常見漏點"
+      },
+      "blocks": [
+        {
+          "type": "list",
+          "items": [
+            {
+              "ko": "1팀에 좋은 캐릭터를 몰아넣고 2팀을 레벨 20으로 남기는 것. 4번 방까지는 통과하고 5번 방에서 정확히 막힙니다.",
+              "en": "Piling the good characters into team 1 and leaving team 2 at level 20. That clears rooms 1-4 and stops exactly at room 5.",
+              "zh-Hant": "好角色全塞第一隊，第二隊停在 20 級。這樣能過第 1～4 間，正好卡在第 5 間。"
+            },
+            {
+              "ko": "서포터·생존을 같은 팀에 넣는 것. 그 팀은 편해지고 다른 팀이 480초를 회복 없이 섭니다.",
+              "en": "Putting the support and the sustain in the same team. That team has an easy time and the other holds 480 seconds with no healing.",
+              "zh-Hant": "把輔助與生存放同一隊。那隊很舒服，另一隊要在沒有回復下撐 480 秒。"
+            },
+            {
+              "ko": "내성을 피하려고 두 팀 속성을 흩는 것. 사고 실험은 전 속성 10%라 의미가 없고, 공명만 늦어집니다.",
+              "en": "Spreading the two teams' attributes to dodge resistance. Thought Experiment applies 10% to everything, so there is nothing to dodge and Resonance only fills slower.",
+              "zh-Hant": "為了躲抗性把兩隊屬性打散。思想實驗對全屬性只有 10%，沒什麼可躲，只讓共鳴更慢。"
+            },
+            {
+              "ko": "별을 방 단위로만 보는 것. 사다리는 별을 세므로 두 별 방을 다듬는 편이 더 빠를 때가 많습니다.",
+              "en": "Judging stars per room only. The ladder counts stars, so polishing a two-star room is often faster.",
+              "zh-Hant": "只看單間星數。階梯數的是星數，整理兩星的房往往更快。"
+            },
+            {
+              "ko": "위기 등급을 올리지 않고 레벨 80을 기다리는 것. 명성이 60이 아니면 상한이 70에서 멈춥니다.",
+              "en": "Waiting for level 80 without raising Crisis Level. If Reputation is not 60, the cap stops at 70.",
+              "zh-Hant": "不升危機等級卻等 80 級。名聲不到 60，上限就停在 70。"
+            },
+            {
+              "ko": "스킬을 모든 캐릭터에 고르게 넣는 것. 스킬 비용(1,204,750)이 레벨 비용에 맞먹으므로 딜러·서포터 핵심 스킬부터 넣어야 합니다.",
+              "en": "Spreading skills evenly over every character. Skill cost (1,204,750) rivals the level cost, so the carry's and support's key skills come first.",
+              "zh-Hant": "把技能平均分給所有角色。技能花費（1,204,750）與等級花費相當，應先投輸出與輔助的核心技能。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "open-questions",
+      "title": {
+        "ko": "확인하지 못한 것 — 추측으로 채우지 않았습니다",
+        "en": "What we could not confirm",
+        "zh-Hant": "未能確認的部分"
+      },
+      "blocks": [
+        {
+          "type": "list",
+          "items": [
+            {
+              "ko": "브레인스톰의 제한 시간과 별 기준 시간. 라이브 DB가 '표시되지 않음'으로 비워 두고 있습니다.",
+              "en": "Brainstorm's time limit and star thresholds. The live database lists them as not shown.",
+              "zh-Hant": "頭腦風暴的時間限制與星級門檻。現行資料庫標示為未顯示。"
+            },
+            {
+              "ko": "메이저 케이스 2막 2절의 한국어 절 제목. 영문 표기(The Constabulary)만 확인했습니다.",
+              "en": "The Korean title of Act II: Scene II. Only the English label (The Constabulary) is confirmed.",
+              "zh-Hant": "第二幕第二節的韓文標題。只確認了英文標記（The Constabulary）。"
+            },
+            {
+              "ko": "10번 방 하단 보스의 정확한 표기. 라이브 DB는 「Chief」, 다른 자료는 「리드」 & 「치프」 두 명으로 적고 있어 이 글은 후자를 씁니다.",
+              "en": "The exact wording for the room 10 bottom boss. The live database says \"Chief\"; other sources list two, \"Lead\" & \"Chief\", which this article follows.",
+              "zh-Hant": "第 10 間下半首領的確切寫法。現行資料庫寫「Chief」，其他來源寫兩名「Lead」與「Chief」，本文採用後者。"
+            },
+            {
+              "ko": "방별 적 체력·공격력 수치. 공개된 표가 없습니다.",
+              "en": "Enemy HP and attack values per room. No public table.",
+              "zh-Hant": "各房敵人的體力與攻擊數值。沒有公開表格。"
+            },
+            {
+              "ko": "서포터·생존의 최소 레벨. 위 표의 Lv 60 컷은 비용표로 계산한 제안이고, 공식 권장값이 아닙니다.",
+              "en": "The minimum level for supports and sustains. The Lv 60 cut in the table above is our calculation from the cost table, not an official figure.",
+              "zh-Hant": "輔助與生存的最低等級。上表的 Lv 60 是依花費表計算的建議，不是官方數值。"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": {
+        "ko": "사고 실험은 언제 열리나요?",
+        "en": "When does Thought Experiment unlock?",
+        "zh-Hant": "思想實驗何時開放？"
+      },
+      "a": {
+        "ko": "메이저 케이스 2막 2절(Act II: Scene II, 'The Constabulary')을 지나면 열립니다. 계정 레벨 조건은 없고, 메뉴의 아젠다 → 챌린지에서 들어가거나 월드 노드로 걸어가도 됩니다.",
+        "en": "After Main Quest Act II: Scene II (\"The Constabulary\"). There is no account-level requirement: open it from Menu > Agenda > Challenge, or walk to the world node.",
+        "zh-Hant": "通過主線 第二幕 第二節（「The Constabulary」）之後。沒有帳號等級條件，可從選單的議程 → 挑戰進入，或走到世界節點。"
+      }
+    },
+    {
+      "q": {
+        "ko": "두 팀은 몇 번 방부터 필요한가요?",
+        "en": "From which room do I need two teams?",
+        "zh-Hant": "從第幾間開始需要兩隊？"
+      },
+      "a": {
+        "ko": "5번 방부터입니다. 1~4번 방은 한 팀 240초, 5~10번 방은 상단·하단 두 팀 480초이고, 8번 방부터는 양쪽이 각각 보스전입니다.",
+        "en": "From room 5. Rooms 1-4 are one team on 240 seconds; rooms 5-10 split into Top and Bottom with two teams on 480 seconds, and from room 8 each half is its own boss fight.",
+        "zh-Hant": "從第 5 間開始。第 1～4 間單隊 240 秒；第 5～10 間分上下半、兩隊 480 秒，第 8 間起兩邊各自是首領戰。"
+      }
+    },
+    {
+      "q": {
+        "ko": "같은 캐릭터를 두 팀에 넣을 수 있나요?",
+        "en": "Can the same character stand in both teams?",
+        "zh-Hant": "同一角色能同時站兩隊嗎？"
+      },
+      "a": {
+        "ko": "없습니다. 8칸을 서로 다른 8명으로 채워야 합니다. 그래서 무료 7명(무료 6명 + 첫 뽑기 알프)으로는 두 팀을 채울 수 없고, 뽑기 1~2명이 더 필요합니다.",
+        "en": "No. All eight slots need eight different characters, which is why seven free characters (six free plus Alf from the first pull) cannot fill two teams and one or two pulls are required.",
+        "zh-Hant": "不行。八格需要八名不同角色，所以免費七人（免費六名＋首抽 Alf）湊不滿兩隊，需要再抽一到兩名。"
+      }
+    },
+    {
+      "q": {
+        "ko": "별 30개를 다 채우면 무엇을 받나요?",
+        "en": "What do all 30 stars pay?",
+        "zh-Hant": "30 顆星全拿會給什麼？"
+      },
+      "a": {
+        "ko": "리액터 결정 1,600개, 온스 680,000개, 육성 재료(만물의 과학 IV·재연의 도금 책갈피)와 칭호 Tactical Theorist입니다. 3별마다 한 단계씩, 모두 10단계이고 한 번만 받습니다.",
+        "en": "1,600 Reactor Crystals, 680,000 Ounce, upgrade materials (The Science of All Things IV and Crystal Bookmark of Provenance) and the Tactical Theorist title. One bundle every three stars, ten bundles in all, claimable once.",
+        "zh-Hant": "1,600 反應結晶、680,000 盎司、養成素材（萬物科學 IV 與再演的鍍金書籤）以及稱號 Tactical Theorist。每三顆星一階、共十階，僅能領一次。"
+      }
+    },
+    {
+      "q": {
+        "ko": "브레인스톰은 언제 열리나요?",
+        "en": "When does Brainstorm unlock?",
+        "zh-Hant": "頭腦風暴何時開放？"
+      },
+      "a": {
+        "ko": "진행 중 프로젝트 10번 방(가설 10)을 클리어해야 열립니다. 현재 회전은 2026-12-14부터 2027-01-11까지이고, 방 7개·적 레벨 75~110·보상 700 결정입니다.",
+        "en": "Clear Ongoing Project room 10 (Hypothesis 10). The current rotation runs 2026-12-14 to 2027-01-11 with seven rooms, enemies 75-110 and 700 crystals in rewards.",
+        "zh-Hant": "通關進行中企劃第 10 間（假說 10）。目前輪替為 2026-12-14 至 2027-01-11，共七間、敵人 75～110 級，獎勵 700 晶石。"
+      }
+    },
+    {
+      "q": {
+        "ko": "8명을 모두 레벨 80으로 올려야 하나요?",
+        "en": "Do all eight characters need level 80?",
+        "zh-Hant": "八名角色都要 80 級嗎？"
+      },
+      "a": {
+        "ko": "아니요. 딜러만 80, 격파 70, 서포터·생존 60으로 맞추면 727만 온스로 두 팀이 돌아갑니다(8명 모두 80은 1,199만). 다만 레벨 80 상한 자체가 위기 등급 6(명성 60)에서 열립니다.",
+        "en": "No. Carry at 80, breakers at 70 and support/sustain at 60 runs both teams for 7.28 million Ounce (all eight at 80 is 11.99 million). Note that the level 80 cap itself opens at Crisis Level 6 (Reputation 60).",
+        "zh-Hant": "不用。輸出 80、擊破 70、輔助與生存 60，兩隊就能運轉，共 727 萬盎司（八人全 80 為 1,199 萬）。不過 80 級上限本身要在危機等級 6（名聲 60）才會開放。"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "label": "실버 팰리스 공식 사이트 (한국어)",
+      "url": "https://silverpalace.elementagames.com/ko-kr/",
+      "verified_at": "2026-12-16"
+    },
+    {
+      "label": "Silver Palace Meta 사고 실험 가이드 — 방·별·브레인스톰",
+      "url": "https://www.silverpalacemeta.com/guides/thought-experiment",
+      "verified_at": "2026-12-16"
+    },
+    {
+      "label": "SilverPalace.life — 사고 실험 방·보상 DB (2026-12-15 갱신)",
+      "url": "https://silverpalace.life/database/thought-experiment/",
+      "verified_at": "2026-12-16"
+    },
+    {
+      "label": "Silver Palace Meta — 엔드게임 모드 가이드",
+      "url": "https://www.silverpalacemeta.com/guides/endgame",
+      "verified_at": "2026-12-16"
+    },
+    {
+      "label": "Tooltip.gg — 레벨링 비용·레벨 상한 (2026-12-14 갱신)",
+      "url": "https://tooltip.gg/silver-palace/guides/leveling/",
+      "verified_at": "2026-12-16"
+    },
+    {
+      "label": "Silver Palace Meta — 캐릭터 성장 비용 계산기 (2026-12-14 확인)",
+      "url": "https://www.silverpalacemeta.com/character-planner",
+      "verified_at": "2026-12-16"
+    },
+    {
+      "label": "Silver Palace Wiki Vietnam — 캐릭터 성장 (2026-12-14 갱신)",
+      "url": "https://silverpalacewikivietnam.com/en/guides/character-progression",
+      "verified_at": "2026-12-16"
+    },
+    {
+      "label": "Tooltip.gg — 엔드게임 모드와 힐베르트 호텔 보상 (2026-12-15 갱신)",
+      "url": "https://tooltip.gg/silver-palace/guides/endgame/",
+      "verified_at": "2026-12-16"
+    },
+    {
+      "label": "Prydwen — 실버 팰리스 게임 모드 가이드 (2026-12-08)",
+      "url": "https://www.prydwen.gg/silver-palace/guides/game-modes-guide",
+      "verified_at": "2026-12-16"
+    },
+    {
+      "label": "GachaDex — 사고 실험 2팀·내성 정리",
+      "url": "https://www.gachadex.gg/silver-palace/guides/thought-experiment/",
+      "verified_at": "2026-12-16"
+    },
+    {
+      "label": "Silver Palace Wiki — 사고 실험 가이드 (CBT2 관측)",
+      "url": "https://silverpalacegame.wiki/guides/thought-experiment-guide/",
+      "verified_at": "2026-12-16"
+    },
+    {
+      "label": "Prydwen.gg 실버 팰리스 캐릭터 DB (2026-12-14 갱신)",
+      "url": "https://www.prydwen.gg/silver-palace/characters/",
+      "verified_at": "2026-12-16"
+    }
+  ]
+}

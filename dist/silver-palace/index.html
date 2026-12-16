@@ -820,6 +820,34 @@
   .squad-presets .btn { flex: 1 1 auto; justify-content: center; }
   .squad-presets .btn.squad-presets-all { flex: 1 0 100%; }
 
+  /* 편성 모드 전환 — 일반 1팀 / 사고 실험 2팀. 340px 레일에서도 두 칸이 넘치지 않게
+     minmax(0,1fr) 로 나누고 글자는 말줄임합니다. */
+  .squad-mode { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; margin: 0 0 10px; }
+  .squad-mode-btn {
+    min-width: 0; padding: 6px 8px; border-radius: 9px; border: 1px solid var(--line);
+    background: var(--bg); color: var(--text-3); font-family: inherit; font-size: 11.4px; font-weight: 700;
+    cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .squad-mode-btn:hover { color: var(--text-2); border-color: var(--line-2); }
+  .squad-mode-btn.is-on { border-color: var(--gold-line); background: var(--gold-soft); color: var(--gold-2); }
+  .squad-mode-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+  /* 2팀 모드의 팀 탭 — 지금 편성 중인 팀과 다른 팀을 한 줄로 보여 줍니다. */
+  .squad-teams { display: grid; gap: 5px; margin: 0 0 10px; }
+  .squad-team {
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 7px;
+    min-width: 0; padding: 6px 9px; border-radius: 9px; border: 1px solid var(--line);
+    background: var(--bg); color: var(--text-3); font-family: inherit; text-align: left; cursor: pointer;
+  }
+  .squad-team b { font-size: 10.6px; font-weight: 800; letter-spacing: .04em; white-space: nowrap; }
+  .squad-team .names { min-width: 0; font-size: 11px; line-height: 1.4; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .squad-team .ct { font-family: var(--mono); font-size: 10px; flex: none; }
+  .squad-team.is-on { border-color: var(--gold-line); background: var(--gold-soft); color: var(--gold-2); }
+  .squad-team.is-empty .names { color: var(--text-3); }
+  .squad-team:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+  .squad-slot .slot-no .team-tag { color: var(--gold-2); }
+  /* 다른 팀에 이미 들어간 캐릭터의 도감 버튼 — 누르면 안내만 하고 배치는 막습니다. */
+  .db-add.is-other { border-color: rgba(242, 121, 141, .34); color: var(--rose); }
+
   /* 캐릭터 상세 — 역할 팁 · 속성 메모 · 추천 대체 */
   .char-blocks { display: grid; gap: 9px; margin-top: 14px; }
   .char-block { padding: 10px 12px; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--panel-2); }
@@ -1007,8 +1035,8 @@
   .matrix-kpi span { font-size: 10.5px; color: var(--text-3); letter-spacing: .04em; }
   @media (max-width: 620px) { .matrix-kpi { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>
-<link rel="stylesheet" href="/assets/css/nexa-chrome.css?v=000f359980">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"실버 팰리스 공략 허브","url":"https://goldmir-95.github.io/silver-palace/","applicationCategory":"GameApplication","operatingSystem":"Web","inLanguage":"ko","description":"실버 팰리스 1.0 캐릭터 20명 도감, 4인 파티 빌더, 7속성 상성, 탐정 추리 도구, 임무 검색, 쿠폰·활력·천장 계산을 한 페이지에 모은 공략 허브","isPartOf":{"@type":"WebSite","name":"NEXA","url":"https://goldmir-95.github.io/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"NEXA","item":"https://goldmir-95.github.io/"},{"@type":"ListItem","position":2,"name":"실버 팰리스 공략","item":"https://goldmir-95.github.io/silver-palace/"}]},{"@type":"ItemList","name":"실버 팰리스 공략 가이드","itemListElement":[{"@type":"ListItem","position":1,"name":"실버 팰리스 세계관·탐정 추리·전투 시스템 총정리","url":"https://goldmir-95.github.io/ko/guides/silver-palace-world-detective-combat/"},{"@type":"ListItem","position":2,"name":"실버 팰리스 출시 현황·지원 플랫폼·설치 준비 체크리스트","url":"https://goldmir-95.github.io/ko/guides/silver-palace-launch-platform-checklist/"},{"@type":"ListItem","position":3,"name":"실버 팰리스 속성·파티 편성·활력·천장 기초 가이드","url":"https://goldmir-95.github.io/ko/guides/silver-palace-team-attributes-stamina/"},{"@type":"ListItem","position":4,"name":"실버 팰리스 보스 12종 패턴·약점 속성 & 게이트 8종 클리어 공략","url":"https://goldmir-95.github.io/ko/guides/silver-palace-boss-gate-guide/"},{"@type":"ListItem","position":5,"name":"실버 팰리스 리세마라·초반 5성 우선순위·무과금 4인 파티 & 첫 주 성장 루트","url":"https://goldmir-95.github.io/ko/guides/silver-palace-reroll-tier-guide/"},{"@type":"ListItem","position":6,"name":"실버 팰리스 파티 조합·속성 시너지 & 4인 스쿼드 편성 가이드","url":"https://goldmir-95.github.io/ko/guides/silver-palace-party-synergy-guide/"},{"@type":"ListItem","position":7,"name":"실버 팰리스 일일·주간 루틴과 활력 240 파밍 가이드","url":"https://goldmir-95.github.io/ko/guides/silver-palace-daily-vitality-farming-guide/"},{"@type":"ListItem","position":8,"name":"실버 팰리스 엔드게임 공략: 힐베르트 호텔·사건 회고·고난이도 2파티 편성","url":"https://goldmir-95.github.io/ko/guides/silver-palace-endgame-hotel-guide/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"실버 팰리스 쿠폰 SILVERPALACE1214는 언제까지 쓸 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"2026년 12월 21일 23:59(UTC+8), 한국 시간으로 12월 22일 00:59까지입니다. 캐릭터당 1회만 입력할 수 있고, 보상은 게임 우편함에서 30일 안에 받아야 합니다."}},{"@type":"Question","name":"실버 팰리스 활력은 최대 얼마이고 얼마나 걸려 차나요?","acceptedAnswer":{"@type":"Answer","text":"활력 상한은 240이고 6분당 1씩 회복되어 0에서 가득까지 24시간 걸립니다. 도시 탐험에 쓰는 자유 시간은 별도 게이지로 상한 300입니다."}},{"@type":"Question","name":"실버 팰리스 무료 캐릭터는 무엇인가요?","acceptedAnswer":{"@type":"Answer","text":"뽑기 없이 확보되는 캐릭터는 여섯입니다. 탐정은 시작부터 5성으로 주어지고, 4성 벤담은 14일 추론 출석 2일차, 5성 신시아 2세는 3일차(전용 모티브는 14일차)에 들어옵니다. 4성 코델리아는 사전예약 달성 보상 우편, 로른은 메이저 케이스 1막 1절, 퍼소는 2막 3절에서 자동 합류합니다. 알프는 스토리 중 안내되는 첫 뽑기에서 확정으로 나옵니다."}},{"@type":"Question","name":"실버 팰리스 뽑기 천장은 몇 회인가요?","acceptedAnswer":{"@type":"Answer","text":"한정 캐릭터 공연은 100회, 상설 공연과 한정 모티브 공연은 80회, 초보자 공연은 50회입니다. 뽑기 1회에 리액터 결정 160개가 들고, 한정 캐릭터 누적 횟수는 다음 한정 캐릭터 공연으로 이월됩니다."}}]}]}</script>
+<link rel="stylesheet" href="/assets/css/nexa-chrome.css?v=57469a078b">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"실버 팰리스 공략 허브","url":"https://goldmir-95.github.io/silver-palace/","applicationCategory":"GameApplication","operatingSystem":"Web","inLanguage":"ko","description":"실버 팰리스 1.0 캐릭터 20명 도감, 4인 파티 빌더, 7속성 상성, 탐정 추리 도구, 임무 검색, 쿠폰·활력·천장 계산을 한 페이지에 모은 공략 허브","isPartOf":{"@type":"WebSite","name":"NEXA","url":"https://goldmir-95.github.io/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"NEXA","item":"https://goldmir-95.github.io/"},{"@type":"ListItem","position":2,"name":"실버 팰리스 공략","item":"https://goldmir-95.github.io/silver-palace/"}]},{"@type":"ItemList","name":"실버 팰리스 공략 가이드","itemListElement":[{"@type":"ListItem","position":1,"name":"실버 팰리스 세계관·탐정 추리·전투 시스템 총정리","url":"https://goldmir-95.github.io/ko/guides/silver-palace-world-detective-combat/"},{"@type":"ListItem","position":2,"name":"실버 팰리스 출시 현황·지원 플랫폼·설치 준비 체크리스트","url":"https://goldmir-95.github.io/ko/guides/silver-palace-launch-platform-checklist/"},{"@type":"ListItem","position":3,"name":"실버 팰리스 속성·파티 편성·활력·천장 기초 가이드","url":"https://goldmir-95.github.io/ko/guides/silver-palace-team-attributes-stamina/"},{"@type":"ListItem","position":4,"name":"실버 팰리스 보스 12종 패턴·약점 속성 & 게이트 8종 클리어 공략","url":"https://goldmir-95.github.io/ko/guides/silver-palace-boss-gate-guide/"},{"@type":"ListItem","position":5,"name":"실버 팰리스 리세마라·초반 5성 우선순위·무과금 4인 파티 & 첫 주 성장 루트","url":"https://goldmir-95.github.io/ko/guides/silver-palace-reroll-tier-guide/"},{"@type":"ListItem","position":6,"name":"실버 팰리스 파티 조합·속성 시너지 & 4인 스쿼드 편성 가이드","url":"https://goldmir-95.github.io/ko/guides/silver-palace-party-synergy-guide/"},{"@type":"ListItem","position":7,"name":"실버 팰리스 일일·주간 루틴과 활력 240 파밍 가이드","url":"https://goldmir-95.github.io/ko/guides/silver-palace-daily-vitality-farming-guide/"},{"@type":"ListItem","position":8,"name":"실버 팰리스 엔드게임 공략: 힐베르트 호텔·사건 회고·고난이도 2파티 편성","url":"https://goldmir-95.github.io/ko/guides/silver-palace-endgame-hotel-guide/"},{"@type":"ListItem","position":9,"name":"실버 팰리스 사고 실험 2팀 공략: 10개 방·별 30개·8인 육성 순서","url":"https://goldmir-95.github.io/ko/guides/silver-palace-thinking-experiment-guide/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"실버 팰리스 쿠폰 SILVERPALACE1214는 언제까지 쓸 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"2026년 12월 21일 23:59(UTC+8), 한국 시간으로 12월 22일 00:59까지입니다. 캐릭터당 1회만 입력할 수 있고, 보상은 게임 우편함에서 30일 안에 받아야 합니다."}},{"@type":"Question","name":"실버 팰리스 활력은 최대 얼마이고 얼마나 걸려 차나요?","acceptedAnswer":{"@type":"Answer","text":"활력 상한은 240이고 6분당 1씩 회복되어 0에서 가득까지 24시간 걸립니다. 도시 탐험에 쓰는 자유 시간은 별도 게이지로 상한 300입니다."}},{"@type":"Question","name":"실버 팰리스 무료 캐릭터는 무엇인가요?","acceptedAnswer":{"@type":"Answer","text":"뽑기 없이 확보되는 캐릭터는 여섯입니다. 탐정은 시작부터 5성으로 주어지고, 4성 벤담은 14일 추론 출석 2일차, 5성 신시아 2세는 3일차(전용 모티브는 14일차)에 들어옵니다. 4성 코델리아는 사전예약 달성 보상 우편, 로른은 메이저 케이스 1막 1절, 퍼소는 2막 3절에서 자동 합류합니다. 알프는 스토리 중 안내되는 첫 뽑기에서 확정으로 나옵니다."}},{"@type":"Question","name":"실버 팰리스 뽑기 천장은 몇 회인가요?","acceptedAnswer":{"@type":"Answer","text":"한정 캐릭터 공연은 100회, 상설 공연과 한정 모티브 공연은 80회, 초보자 공연은 50회입니다. 뽑기 1회에 리액터 결정 160개가 들고, 한정 캐릭터 누적 횟수는 다음 한정 캐릭터 공연으로 이월됩니다."}}]}]}</script>
 </head>
 <body>
 
@@ -1074,7 +1102,7 @@
       <button type="button" class="nx-tab" role="tab" data-tab="routine" aria-selected="false" aria-controls="tab-routine" onclick="switchTab('routine')">활력·천장 <small>240</small></button>
       <button type="button" class="nx-tab" role="tab" data-tab="cipher" aria-selected="false" aria-controls="tab-cipher" onclick="switchTab('cipher')">추리 <small>4자리</small></button>
       <button type="button" class="nx-tab" role="tab" data-tab="board" aria-selected="false" aria-controls="tab-board" onclick="switchTab('board')">1.0 루틴 <small>게이트 8</small></button>
-      <button type="button" class="nx-tab" role="tab" data-tab="guides" aria-selected="false" aria-controls="tab-guides" onclick="switchTab('guides')">가이드 <small>8편</small></button>
+      <button type="button" class="nx-tab" role="tab" data-tab="guides" aria-selected="false" aria-controls="tab-guides" onclick="switchTab('guides')">가이드 <small>9편</small></button>
     </div>
     <span class="nx-tabbar-meta is-text mono">KR · 2026-12-16 기준</span>
   </div>
@@ -1781,6 +1809,12 @@
           <p>Tiers of Glory I~VI의 권장 레벨과 해금 조건, 주간 메리트 3,000 사다리, 체크인 인센티브와 에피파니 2권, 사건 회고 주 3회 배분, 두 팀이 필요한 곳을 정리했습니다.</p>
           <span class="gcard-foot">가이드 읽기 <svg class="icon icon--sm" aria-hidden="true"><use href="#i-arrow"></use></svg></span>
         </a>
+        <a class="gcard" href="/ko/guides/silver-palace-thinking-experiment-guide/">
+          <div class="gcard-top"><span class="gcard-tag is-gold">사고 실험 · 2팀 · 8인 육성</span><span class="gcard-side"><span class="gcard-faces" aria-hidden="true"><img src="/assets/img/silver-palace/characters/detective.webp" alt="" width="24" height="24" loading="lazy" decoding="async"><img src="/assets/img/silver-palace/characters/gratia.webp" alt="" width="24" height="24" loading="lazy" decoding="async"><img src="/assets/img/silver-palace/characters/bentham.webp" alt="" width="24" height="24" loading="lazy" decoding="async"></span><span class="gcard-min">약 18분</span></span></div>
+          <h3>사고 실험 2팀 공략 — 10개 방·별 30개·8인 육성</h3>
+          <p>방 10개의 적 레벨과 별 기준 시간, 두 팀을 나누는 규칙(공명 3+1·서포터와 생존 분산·격파 각 1), 무료 7명으로 8칸이 안 되는 이유, 오운스 배분과 브레인스톰까지 정리했습니다.</p>
+          <span class="gcard-foot">가이드 읽기 <svg class="icon icon--sm" aria-hidden="true"><use href="#i-arrow"></use></svg></span>
+        </a>
       </div>
       </section>
     </div>
@@ -1791,6 +1825,11 @@
           <h3><svg class="icon" aria-hidden="true"><use href="#i-users"></use></svg>4인 파티</h3>
           <span class="pill pill--emerald" id="squad-synergy-badge">0인 편성</span>
         </div>
+        <div class="squad-mode" role="group" aria-label="편성 모드">
+          <button type="button" class="squad-mode-btn is-on" id="squad-mode-single" aria-pressed="true" onclick="setSquadMode('single')">일반 1팀</button>
+          <button type="button" class="squad-mode-btn" id="squad-mode-duo" aria-pressed="false" onclick="setSquadMode('duo')">사고 실험 2팀</button>
+        </div>
+        <div id="squad-teams" class="squad-teams" hidden></div>
         <div id="squad-slots" class="squad-slots"></div>
         <div class="squad-presets">
           <button type="button" class="btn btn--quiet btn--sm" onclick="applySquadPreset('balanced')">역할 균형 예시</button>
@@ -1812,7 +1851,7 @@
           <span class="squad-save-note" id="squad-save-note">저장 0/3</span>
         </div>
         <div id="squad-saved" class="squad-saved"></div>
-        <p class="card-note">위 진단은 역할 4칸과 속성 공명을 자동으로 세어 보여 줍니다. 보유를 체크하면 미보유 5성의 대체 캐릭터도 함께 골라 주고, 링크 공유로 만든 주소(#party=…)는 다시 열었을 때 같은 편성으로 복원됩니다. 편성·보유 체크·저장한 파티는 이 브라우저(localStorage)에 남습니다. 예시 버튼은 공식 추천이 아니라 역할 4칸을 채운 참고용입니다.</p>
+        <p class="card-note" id="squad-note">위 진단은 역할 4칸과 속성 공명을 자동으로 세어 보여 줍니다. 보유를 체크하면 미보유 5성의 대체 캐릭터도 함께 골라 주고, 링크 공유로 만든 주소(#party=…)는 다시 열었을 때 같은 편성으로 복원됩니다. <b>사고 실험 2팀</b>으로 바꾸면 1팀·2팀 8칸을 따로 편성하고, 같은 캐릭터가 두 팀에 들어가지 않도록 막습니다. 편성·보유 체크·저장한 파티는 이 브라우저(localStorage)에 남습니다. 예시 버튼은 공식 추천이 아니라 역할 4칸을 채운 참고용입니다.</p>
       </section>
 
       <section class="card">
@@ -3181,6 +3220,12 @@ let favSlugs = JSON.parse(localStorage.getItem("sp_favs") || "[]");
 let completedSteps = JSON.parse(localStorage.getItem("sp_steps") || "{}");
 let tumbler = [0, 0, 0, 0];
 let selectedSquad = JSON.parse(localStorage.getItem("sp_squad") || "[]");
+/* 사고 실험 2팀 모드 — 1팀은 기존 selectedSquad, 2팀은 selectedSquad2 에 둡니다.
+   squadMode: "single" | "duo", activeTeam: 지금 편성 중인 팀(1 | 2). */
+const LS_SQUAD2 = "nexa:sp:squad2:v1";
+let squadMode = "single";
+let selectedSquad2 = [];
+let activeTeam = 1;
 
 const ATTR_INFO = {
   ignis:    { ko: "연소", lat: "Ignis",    color: "#ff7a4d" },
@@ -3445,16 +3490,18 @@ function charPartnerChips(names) {
   }).join("");
 }
 
-/* 추천 조합 4인을 그대로 파티에 넣습니다. */
+/* 추천 조합 4인을 그대로 파티에 넣습니다. 2팀 모드에서는 다른 팀에 있는 캐릭터를 빼고 넣습니다. */
 function applyCharParty(csv) {
+  const blocked = isDuo() ? otherSquad() : [];
   const names = String(csv || "").split(",").map(s => s.trim()).filter(Boolean);
-  const valid = names.map(n => ROSTER.find(r => r.name === n)).filter(Boolean).slice(0, 4).map(r => r.name);
-  if (!valid.length) return;
-  selectedSquad = valid;
-  localStorage.setItem("sp_squad", JSON.stringify(selectedSquad));
+  const valid = names.map(n => ROSTER.find(r => r.name === n)).filter(r => r && blocked.indexOf(r.name) < 0)
+    .slice(0, 4).map(r => r.name);
+  if (!valid.length) { showToast("넣을 수 있는 캐릭터가 없습니다 — 다른 팀에 이미 들어 있습니다."); return; }
+  if (isDuo() && activeTeam === 2) selectedSquad2 = valid; else selectedSquad = valid;
+  persistDuo();
   renderSquad();
   if (charModalName) renderCharModal();
-  showToast("추천 조합 " + valid.length + "명을 파티에 넣었습니다.");
+  showToast((isDuo() ? teamLabel(activeTeam) + " — " : "") + "추천 조합 " + valid.length + "명을 파티에 넣었습니다.");
 }
 
 const CONTACT_EMAIL = "goldmir100@gmail.com";
@@ -3904,9 +3951,13 @@ function confirmTwice(key, message, action) {
 /* 보유 캐릭터만으로 4인 파티를 짭니다 — 메인 딜러를 잡고 역할을 하나씩 채우며,
    메인 딜러와 같은 속성(공명)을 먼저 고릅니다. 보유가 4명보다 적으면 있는 만큼만 채웁니다. */
 function buildPartyFromOwned() {
-  const owned = ROSTER.filter(r => ownedIds.indexOf(r.id) >= 0);
+  /* 2팀 모드에서는 다른 팀에 이미 들어간 캐릭터를 빼고, 지금 열린 팀만 채웁니다. */
+  const blocked = isDuo() ? otherSquad() : [];
+  const owned = ROSTER.filter(r => ownedIds.indexOf(r.id) >= 0 && blocked.indexOf(r.name) < 0);
   if (!owned.length) {
-    showToast("먼저 카드 오른쪽 아래 '보유'를 눌러 가진 캐릭터를 체크해 주세요.");
+    showToast(blocked.length
+      ? "보유로 체크한 캐릭터가 모두 다른 팀에 들어 있습니다. 보유를 더 체크하거나 다른 팀에서 빼 주세요."
+      : "먼저 카드 오른쪽 아래 '보유'를 눌러 가진 캐릭터를 체크해 주세요.");
     return;
   }
   const byRarity = (a, b) => (b.rarity - a.rarity) || (ROSTER.indexOf(a) - ROSTER.indexOf(b));
@@ -3928,11 +3979,12 @@ function buildPartyFromOwned() {
       if (picks.length < 4 && !taken[c.id]) take(c);
     });
   }
-  selectedSquad = picks.slice(0, 4).map(c => c.name);
-  writeStoredJson("sp_squad", selectedSquad);
+  const picked = picks.slice(0, 4).map(c => c.name);
+  if (isDuo() && activeTeam === 2) selectedSquad2 = picked; else selectedSquad = picked;
+  persistDuo();
   renderSquad();
-  showToast("보유 " + owned.length + "명 중 " + selectedSquad.length + "명으로 파티를 짰습니다 — " +
-    selectedSquad.join(" · ") + (owned.length < 4 ? " (보유가 4명보다 적어 빈 칸은 남습니다)" : ""));
+  showToast((isDuo() ? teamLabel(activeTeam) + " — " : "") + "보유 " + owned.length + "명 중 " + picked.length + "명으로 파티를 짰습니다 — " +
+    picked.join(" · ") + (owned.length < 4 ? " (보유가 4명보다 적어 빈 칸은 남습니다)" : ""));
 }
 
 function renderRoster() {
@@ -3956,20 +4008,25 @@ function renderRoster() {
   }
   grid.innerHTML = rows.map(c => {
     const a = attrOf(c);
-    const inSquad = selectedSquad.indexOf(c.name) >= 0;
+    const teamNo = squadTeamNo(c.name);
+    const inSquad = teamNo > 0;
+    const inOther = isDuo() && inSquad && teamNo !== activeTeam;
     const owned = isOwnedName(c.name);
     const obtainCls = c.obtain === "free" ? " db-tag--free" : (c.obtain === "soon" ? " db-tag--soon" : "");
+    const addLabel = inSquad ? (isDuo() ? teamNo + "팀" : "편성됨") : "파티";
+    const addTitle = inOther ? teamNo + "팀에 있음 — 같은 캐릭터는 두 팀에 넣을 수 없습니다"
+      : inSquad ? (isDuo() ? teamNo + "팀에서 빼기" : "파티에서 빼기") : (isDuo() ? teamLabel(activeTeam) + "에 넣기" : "파티에 추가");
     return '<div class="db-card r' + c.rarity + (inSquad ? " is-in" : "") + (owned ? " is-owned" : "") + '"' +
       ' style="--attr-color:' + a.color + '" data-attr="' + c.attr + '" data-role="' + c.role + '"' +
       ' data-rarity="' + c.rarity + '">' +
       '<button type="button" class="db-open" aria-haspopup="dialog" aria-label="' + escAttr(c.name) + ' 상세 보기"' +
         ' onclick="openCharModal(\'' + escAttr(c.name) + '\')"></button>' +
-      '<button type="button" class="db-add' + (inSquad ? " is-in" : "") + '" aria-pressed="' + (inSquad ? "true" : "false") + '"' +
-        ' aria-label="' + escAttr(c.name) + (inSquad ? ' 파티에서 빼기' : ' 파티에 추가') + '"' +
-        ' title="' + (inSquad ? '파티에서 빼기' : '파티에 추가') + '"' +
+      '<button type="button" class="db-add' + (inSquad ? " is-in" : "") + (inOther ? " is-other" : "") + '" aria-pressed="' + (inSquad ? "true" : "false") + '"' +
+        ' aria-label="' + escAttr(c.name + " " + addTitle) + '"' +
+        ' title="' + escAttr(addTitle) + '"' +
         ' onclick="event.stopPropagation(); toggleSquadMember(\'' + escAttr(c.name) + '\')">' +
         '<svg class="icon" aria-hidden="true"><use href="#' + (inSquad ? 'i-check' : 'i-plus') + '"></use></svg>' +
-        '<span aria-hidden="true">' + (inSquad ? '편성됨' : '파티') + '</span>' +
+        '<span aria-hidden="true">' + escAttr(addLabel) + '</span>' +
       '</button>' +
       '<button type="button" class="db-own' + (owned ? " is-owned" : "") + '" aria-pressed="' + (owned ? "true" : "false") + '"' +
         ' aria-label="' + escAttr(c.name) + (owned ? ' 보유 표시 해제' : ' 보유 중으로 표시') + '"' +
@@ -3998,23 +4055,111 @@ function renderRoster() {
   }).join("");
 }
 
+/* ---------------------------------------- 편성 모드 (일반 1팀 / 사고 실험 2팀) -------------------- */
+/* 사고 실험은 5번 방부터 상단·하단 두 팀 480초이고 10번 방은 양쪽이 보스입니다.
+   같은 캐릭터를 두 팀에 넣을 수 없어서, 이 화면에서도 중복 배치를 막습니다. */
+function isDuo() { return squadMode === "duo"; }
+function activeSquad() { return (isDuo() && activeTeam === 2) ? selectedSquad2 : selectedSquad; }
+function otherSquad() { return activeTeam === 2 ? selectedSquad : selectedSquad2; }
+function teamLabel(team) { return team === 2 ? "2팀" : "1팀"; }
+function teamOf(name) {
+  if (selectedSquad.indexOf(name) >= 0) return 1;
+  if (selectedSquad2.indexOf(name) >= 0) return 2;
+  return 0;
+}
+/* 화면에 보여 줄 소속 — 일반 모드에서는 2팀이 쉬고 있으므로 1팀만 셀합니다. */
+function squadTeamNo(name) {
+  if (isDuo()) return teamOf(name);
+  return selectedSquad.indexOf(name) >= 0 ? 1 : 0;
+}
+
+/* 두 팀 편성은 sp_squad2 하나에 모아 저장합니다. sp_squad(1팀)는 기존 저장과 호환되게 그대로 둡니다. */
+function persistDuo() {
+  const ok = writeStoredJson(LS_SQUAD2, { mode: squadMode, team1: selectedSquad, team2: selectedSquad2 });
+  writeStoredJson("sp_squad", selectedSquad);
+  return ok;
+}
+
+function sanitizeTeam(list, limit) {
+  const out = [];
+  (Array.isArray(list) ? list : []).forEach(n => {
+    if (typeof n === "string" && rosterByName(n) && out.indexOf(n) < 0 && out.length < (limit || 4)) out.push(n);
+  });
+  return out;
+}
+
+function loadSquadState() {
+  selectedSquad = sanitizeTeam(selectedSquad, 4);
+  const raw = readStoredJson(LS_SQUAD2, null);
+  if (raw && typeof raw === "object") {
+    selectedSquad2 = sanitizeTeam(raw.team2, 4).filter(n => selectedSquad.indexOf(n) < 0);
+    squadMode = raw.mode === "duo" ? "duo" : "single";
+    if (Array.isArray(raw.team1) && !selectedSquad.length) selectedSquad = sanitizeTeam(raw.team1, 4);
+  }
+  activeTeam = 1;
+}
+
+function setSquadMode(mode) {
+  const next = mode === "duo" ? "duo" : "single";
+  if (next === squadMode) return;
+  squadMode = next;
+  activeTeam = 1;
+  let pruned = 0;
+  if (next === "duo") {
+    const before = selectedSquad2.length;
+    selectedSquad2 = selectedSquad2.filter(n => selectedSquad.indexOf(n) < 0);
+    pruned = before - selectedSquad2.length;
+  }
+  const saved = persistDuo();
+  renderSquad();
+  showToast(!saved ? "브라우저 저장이 막혀 있어 이번 화면에만 적용됩니다."
+    : next === "duo" ? "사고 실험 2팀 모드 — 1팀·2팀 8칸을 따로 편성합니다. 같은 캐릭터는 두 팀에 들어가지 않습니다." +
+      (pruned ? " 1팀과 겹친 2팀 캐릭터 " + pruned + "명은 뺐습니다." : "")
+    : "일반 1팀 모드로 돌아왔습니다 — 1팀 편성은 그대로 남아 있습니다.");
+}
+
+function setActiveTeam(team) {
+  activeTeam = team === 2 ? 2 : 1;
+  renderSquad();
+}
+
 function renderSquad() {
   const slots = document.getElementById("squad-slots");
+  const teamsBox = document.getElementById("squad-teams");
+  const active = activeSquad();
+  const singleBtn = document.getElementById("squad-mode-single");
+  const duoBtn = document.getElementById("squad-mode-duo");
+  if (singleBtn) { singleBtn.classList.toggle("is-on", !isDuo()); singleBtn.setAttribute("aria-pressed", isDuo() ? "false" : "true"); }
+  if (duoBtn) { duoBtn.classList.toggle("is-on", isDuo()); duoBtn.setAttribute("aria-pressed", isDuo() ? "true" : "false"); }
+  if (teamsBox) {
+    teamsBox.hidden = !isDuo();
+    teamsBox.innerHTML = isDuo() ? [1, 2].map(team => {
+      const names = team === 1 ? selectedSquad : selectedSquad2;
+      const label = teamLabel(team) + (team === 1 ? " · 전반" : " · 후반");
+      return '<button type="button" class="squad-team' + (activeTeam === team ? " is-on" : "") +
+        (names.length ? "" : " is-empty") + '" aria-pressed="' + (activeTeam === team ? "true" : "false") +
+        '" onclick="setActiveTeam(' + team + ')" title="' + escAttr(label + " 편성 열기") + '">' +
+        '<b>' + escAttr(label) + '</b>' +
+        '<span class="names">' + (names.length ? escAttr(names.join(" · ")) : "비어 있음 — 눌러서 편성") + '</span>' +
+        '<span class="ct">' + names.length + '/4</span></button>';
+    }).join("") : "";
+  }
   if (slots) {
     slots.innerHTML = [0, 1, 2, 3].map(i => {
-      const name = selectedSquad[i];
+      const name = active[i];
       const char = ROSTER.find(r => r.name === name);
+      const tag = isDuo() ? '<span class="team-tag">' + escAttr(teamLabel(activeTeam)) + '</span> · ' : "";
       if (!char) {
         return '<div class="squad-slot is-empty">' +
           '<span class="slot-ghost" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg></span>' +
-          '<span class="slot-body"><span class="slot-no">SLOT ' + (i + 1) + '</span>' +
+          '<span class="slot-body"><span class="slot-no">' + tag + 'SLOT ' + (i + 1) + '</span>' +
           '<span class="slot-meta">비어 있음</span></span></div>';
       }
       const a = attrOf(char);
       return '<button type="button" class="squad-slot is-filled" style="text-align:left;cursor:pointer" ' +
-        'title="빼기" aria-label="' + escAttr(char.name) + ' 파티에서 빼기" onclick="toggleSquadMember(\'' + escAttr(char.name) + '\')">' +
+        'title="빼기" aria-label="' + escAttr(char.name) + ' 편성에서 빼기" onclick="toggleSquadMember(\'' + escAttr(char.name) + '\')">' +
         '<img class="slot-portrait" src="' + portraitUrl(char) + '" alt="" width="36" height="36" loading="lazy" decoding="async">' +
-        '<span class="slot-body"><span class="slot-no">SLOT ' + (i + 1) + '</span>' +
+        '<span class="slot-body"><span class="slot-no">' + tag + 'SLOT ' + (i + 1) + '</span>' +
         '<span class="slot-name">' + escAttr(char.name) + '</span>' +
         '<span class="slot-meta" style="color:' + a.color + '">' + escAttr(a.ko) + ' · ' + escAttr(char.roleLabel) + '</span></span>' +
         '<span class="slot-x" aria-hidden="true">×</span>' +
@@ -4023,7 +4168,7 @@ function renderSquad() {
   }
 
   const attrs = {};
-  selectedSquad.forEach(n => {
+  active.forEach(n => {
     const c = ROSTER.find(r => r.name === n);
     if (c) attrs[c.attr] = (attrs[c.attr] || 0) + 1;
   });
@@ -4044,57 +4189,87 @@ function renderSquad() {
   const sameAttr = Object.values(attrs).filter(v => v > 1).length;
   const badge = document.getElementById("squad-synergy-badge");
   if (badge) {
-    badge.textContent = selectedSquad.length + "인 편성 · " +
-      (sameAttr ? "같은 속성 " + sameAttr + "쌍" : (selectedSquad.length ? "속성 분산" : "비어 있음"));
+    const total = selectedSquad.length + selectedSquad2.length;
+    badge.textContent = isDuo()
+      ? total + "인 · 2팀 · " + (sameAttr ? "같은 속성 " + sameAttr + "쌍" : (active.length ? "속성 분산" : "비어 있음"))
+      : selectedSquad.length + "인 편성 · " +
+        (sameAttr ? "같은 속성 " + sameAttr + "쌍" : (selectedSquad.length ? "속성 분산" : "비어 있음"));
   }
   renderSquadDiagnosis();
   renderRoster();
 }
 
+/* 카드의 '파티' 버튼 — 2팀 모드에서는 지금 열려 있는 팀에 넣고, 다른 팀에 이미 있으면 막습니다. */
 function toggleSquadMember(name) {
-  if (selectedSquad.includes(name)) selectedSquad = selectedSquad.filter(x => x !== name);
-  else if (selectedSquad.length < 4) selectedSquad.push(name);
-  else { showToast("파티는 4명까지 편성할 수 있습니다."); return; }
-  localStorage.setItem("sp_squad", JSON.stringify(selectedSquad));
+  const team = activeSquad();
+  if (team.includes(name)) {
+    if (team === selectedSquad) selectedSquad = selectedSquad.filter(x => x !== name);
+    else selectedSquad2 = selectedSquad2.filter(x => x !== name);
+    persistDuo();
+    renderSquad();
+    return;
+  }
+  if (isDuo()) {
+    const other = otherSquad();
+    if (other.includes(name)) {
+      const otherLabel = teamLabel(activeTeam === 2 ? 1 : 2);
+      showToast(name + " — " + otherLabel + "에 이미 들어 있습니다. 같은 캐릭터를 두 팀에 넣을 수 없습니다. " +
+        otherLabel + " 탭에서 빼고 다시 넣어 주세요.");
+      return;
+    }
+  }
+  if (team.length >= 4) { showToast((isDuo() ? teamLabel(activeTeam) + "은 " : "") + "4명까지 편성할 수 있습니다."); return; }
+  team.push(name);
+  persistDuo();
   renderSquad();
 }
 
 function clearSquad() {
-  selectedSquad = [];
-  localStorage.setItem("sp_squad", JSON.stringify(selectedSquad));
+  if (isDuo() && activeTeam === 2) selectedSquad2 = [];
+  else selectedSquad = [];
+  persistDuo();
   renderSquad();
-  showToast("파티 편성을 비웠습니다.");
+  showToast(isDuo() ? teamLabel(activeTeam) + " 편성을 비웠습니다." : "파티 편성을 비웠습니다.");
 }
 
 /* 역할 4칸을 채운 참고용 편성 — 무료 캐릭터를 먼저 쓰고, 빈 역할은 목록 순서로 채웁니다.
    공식 추천 편성이 아닙니다. */
 function applySquadPreset(kind) {
+  const blocked = isDuo() ? otherSquad() : [];
   let names = [];
   if (kind === "free") {
-    names = ROSTER.filter(r => r.obtain === "free").map(r => r.name);
+    names = ROSTER.filter(r => r.obtain === "free" && blocked.indexOf(r.name) < 0).map(r => r.name);
   } else {
     ROLE_ORDER.forEach(role => {
-      const pool = ROSTER.filter(r => r.role === role);
+      const pool = ROSTER.filter(r => r.role === role && blocked.indexOf(r.name) < 0);
       const pick = pool.find(r => r.obtain === "free") || pool[0];
       if (pick && names.indexOf(pick.name) < 0 && names.length < 4) names.push(pick.name);
     });
   }
   if (!names.length) { showToast("채울 캐릭터를 찾지 못했습니다."); return; }
-  selectedSquad = names.slice(0, 4);
-  localStorage.setItem("sp_squad", JSON.stringify(selectedSquad));
+  const picked = names.slice(0, 4);
+  if (isDuo() && activeTeam === 2) selectedSquad2 = picked; else selectedSquad = picked;
+  persistDuo();
   renderSquad();
   showToast(kind === "free"
-    ? "무료 캐릭터 " + selectedSquad.length + "명으로 채웠습니다."
-    : "역할 균형 예시 " + selectedSquad.length + "명을 채웠습니다. 공식 추천이 아닙니다.");
+    ? (isDuo() ? teamLabel(activeTeam) + " — " : "") + "무료 캐릭터 " + picked.length + "명으로 채웠습니다."
+    : (isDuo() ? teamLabel(activeTeam) + " — " : "") + "역할 균형 예시 " + picked.length + "명을 채웠습니다. 공식 추천이 아닙니다.");
 }
 
 function copySquad() {
-  if (!selectedSquad.length) { showToast("먼저 파티를 편성해 주세요."); return; }
-  const text = selectedSquad.map(n => {
+  const active = activeSquad();
+  if (!active.length) { showToast("먼저 파티를 편성해 주세요."); return; }
+  const line = list => list.map(n => {
     const c = ROSTER.find(r => r.name === n);
     if (!c) return n;
     return n + "(" + attrOf(c).ko + "·" + c.roleLabel + ")";
   }).join(" / ");
+  if (isDuo()) {
+    copyText("[실버 팰리스] 사고 실험 2팀 — 1팀: " + (selectedSquad.length ? line(selectedSquad) : "비어 있음") +
+      " | 2팀: " + (selectedSquad2.length ? line(selectedSquad2) : "비어 있음"), "두 팀 구성을 복사했습니다.");
+    return;
+  }
+  const text = line(active);
   copyText("[실버 팰리스] 4인 파티 — " + text, "파티 구성을 복사했습니다.");
 }
 
@@ -4174,22 +4349,122 @@ function squadSubstitutes(char, limit) {
   return pool.sort((a, b) => (rank(a) - rank(b)) || (ROSTER.indexOf(a) - ROSTER.indexOf(b))).slice(0, limit || 2);
 }
 
+function renderRoleChips(roleBox, members) {
+  if (!roleBox) return;
+  const counts = { dealer: 0, breaker: 0, support: 0, sustain: 0 };
+  members.forEach(c => { counts[c.role] = (counts[c.role] || 0) + 1; });
+  roleBox.innerHTML = ROLE_ORDER.map(role => {
+    const n = counts[role] || 0;
+    return '<span class="squad-role' + (n ? ' is-on' : ' is-miss') + '" title="' +
+      escAttr(SQUAD_ROLE_KO[role] + " " + n + "명") + '">' + roleGlyph(role) +
+      '<span class="nm">' + SQUAD_ROLE_KO[role] + '</span><span class="ct">' + n + '</span></span>';
+  }).join("");
+}
+
+/* ------------------------------- 사고 실험 2팀 통합 진단 -------------------------------
+   사고 실험은 5번 방부터 두 팀 480초, 8번 방부터 양쪽이 보스입니다. 이 모드에서는 적이
+   전 속성 10%만 저항하므로 40% 내성 경고 대신 '팀별 공명 3+1'과 '서포터·생존·격파를
+   두 팀에 나눴는지'가 판단 기준이 됩니다. */
+function duoTeamLine(names) {
+  const members = names.map(n => rosterByName(n)).filter(Boolean);
+  if (!members.length) return '<span class="sd-note">비어 있음 — 팀 탭을 눌러 4칸을 채우면 진단합니다.</span>';
+  const counts = { dealer: 0, breaker: 0, support: 0, sustain: 0 };
+  members.forEach(c => { counts[c.role] = (counts[c.role] || 0) + 1; });
+  const roleLine = ROLE_ORDER.map(r => SQUAD_ROLE_KO[r] + ' <b>' + (counts[r] || 0) + '</b>').join(" · ");
+  const attrCounts = {};
+  members.forEach(c => { attrCounts[c.attr] = (attrCounts[c.attr] || 0) + 1; });
+  const keys = Object.keys(attrCounts).sort((a, b) => attrCounts[b] - attrCounts[a]);
+  const top = keys[0] || "";
+  const topN = attrCounts[top] || 0;
+  const res = ATTR_RESONANCE[top] || { name: top, effect: "" };
+  const topKo = escAttr(attrOf({ attr: top }).ko);
+  let resLine;
+  if (topN >= 3) resLine = '<b>' + topKo + ' ' + topN + '</b> — 3+1 기본형, 공명 <b>' + escAttr(res.name) + '</b>(' + escAttr(res.effect) + ')가 제때 터집니다.';
+  else if (topN === 2) resLine = '<b>' + topKo + ' 2</b> · 나머지 ' + (members.length - 2) + '명 다른 속성 — 반반으로 갈려 공명이 절반 속도로 찹니다.';
+  else resLine = '<b>모두 다른 속성</b> — 공명이 한 칸에 모이지 않습니다. 딜러·서포터 두 자리만이라도 같은 속성으로 맞추세요.';
+  return '역할 ' + roleLine + '<br>공명 ' + resLine +
+    (members.length < 4 ? '<br><span class="sd-note">' + (4 - members.length) + '칸 비어 있습니다.</span>' : '');
+}
+
+function renderDuoDiagnosis(box, roleBox) {
+  const t1 = selectedSquad.map(n => rosterByName(n)).filter(Boolean);
+  const t2 = selectedSquad2.map(n => rosterByName(n)).filter(Boolean);
+  renderRoleChips(roleBox, activeTeam === 2 ? t2 : t1);
+  if (!box) return;
+  const out = [];
+  out.push(sdRow("1팀 · 전반", duoTeamLine(selectedSquad)));
+  out.push(sdRow("2팀 · 후반", duoTeamLine(selectedSquad2)));
+
+  const countRole = (list, role) => list.filter(c => c.role === role).length;
+  const sup = [countRole(t1, "support"), countRole(t2, "support")];
+  const sus = [countRole(t1, "sustain"), countRole(t2, "sustain")];
+  const brk = [countRole(t1, "breaker"), countRole(t2, "breaker")];
+  const bothFull = t1.length === 4 && t2.length === 4;
+
+  /* 서포터·생존 분산 — 둘 다 한 팀에 몰리면 다른 팀이 회복 없이 섭니다. */
+  let splitText;
+  if (!t1.length || !t2.length) {
+    splitText = '두 팀을 모두 채우면 서포터·생존이 어느 팀에 몰렸는지 짚어 드립니다. 5번 방부터는 두 팀이 같은 480초 안에 각자 반을 치워야 합니다.';
+  } else {
+    const warn = [];
+    if (!sup[0] && !sup[1]) warn.push('두 팀 모두 서포터가 없습니다');
+    else if (!sup[0]) warn.push('1팀에 서포터가 없습니다');
+    else if (!sup[1]) warn.push('2팀에 서포터가 없습니다');
+    if (!sus[0] && !sus[1]) warn.push('두 팀 모두 생존이 없습니다');
+    else if (!sus[0]) warn.push('1팀에 생존이 없습니다');
+    else if (!sus[1]) warn.push('2팀에 생존이 없습니다');
+    splitText = '1팀 서포터 <b>' + sup[0] + '</b> · 생존 <b>' + sus[0] + '</b> / 2팀 서포터 <b>' + sup[1] + '</b> · 생존 <b>' + sus[1] + '</b>. ' +
+      (warn.length ? warn.join(', ') + ' — 한 팀에 몰리면 다른 팀이 회복·보조 없이 서게 됩니다.'
+        : '두 팀에 한 명씩 나눠졌습니다.' + (bothFull ? '' : ' 8칸을 모두 채워야 이 판단이 끝납니다.'));
+  }
+  out.push(sdRow("서포터·생존 분산", splitText));
+
+  const brkWarn = [];
+  if (t1.length && !brk[0]) brkWarn.push('1팀');
+  if (t2.length && !brk[1]) brkWarn.push('2팀');
+  out.push(sdRow("격파", '1팀 <b>' + brk[0] + '</b> / 2팀 <b>' + brk[1] + '</b>. ' +
+    (brkWarn.length
+      ? brkWarn.join("·") + '에 격파가 없습니다 — 보스 스턴 게이지는 8,000, 경직 14회로 깨지므로 그로기 창이 늦게 열립니다.'
+      : '두 팀 모두 스턴을 쌓을 자리가 있습니다.')));
+
+  /* 주력 속성 — 팀별 딜러 첫 명을 주력으로 봅니다. */
+  const mainAttr = list => {
+    const d = list.filter(c => c.role === "dealer")[0] || list[0];
+    return d ? { ko: attrOf(d).ko, color: attrOf(d).color, name: d.name } : null;
+  };
+  const m1 = mainAttr(t1), m2 = mainAttr(t2);
+  const attrPills = [m1, m2].filter(Boolean).map((m, i) => '<span class="sd-pill" style="border-color:' + m.color + '66;color:' + m.color + '">' +
+    (i === 0 ? '1팀 ' : '2팀 ') + escAttr(m.ko) + '</span>').join("");
+  out.push(sdRow("내성", attrPills + (attrPills ? '<br>' : '') +
+    '사고 실험 적은 7속성 모두 <b>10%</b>만 저항합니다. 그래서 두 팀 딜러 속성을 나누는 이유는 내성 회피가 아니라 <b>팀별 공명 3+1</b>입니다. ' +
+    '대신 게이트·사건 회고·호텔 보스의 40% 내성은 두 팀으로 나눠 받으면 대응 폭이 두 배가 됩니다.'));
+
+  const dupes = selectedSquad2.filter(n => selectedSquad.indexOf(n) >= 0);
+  out.push(sdRow("중복 배치", dupes.length
+    ? '<b>' + escAttr(dupes.join(" · ")) + '</b>이 두 팀에 있습니다 — 같은 캐릭터는 한 번만 설 수 있습니다. 2팀 탭에서 빼 주세요.'
+    : '0명 — 8칸이 모두 다른 캐릭터입니다. 도감에서 다른 팀에 있는 캐릭터를 누르면 안내만 하고 배치하지 않습니다.'));
+
+  const savedIndex = savedParties.findIndex(p => p.teams && p.teams[0].join("|") === selectedSquad.join("|") && p.teams[1].join("|") === selectedSquad2.join("|"));
+  out.push(sdRow("MY NEXA", (t1.length || t2.length)
+    ? (savedIndex >= 0
+      ? '저장 <b>' + (savedIndex + 1) + '/' + PARTY_SAVE_LIMIT + '</b>에 이 두 팀이 들어 있습니다.'
+      : '아직 저장하지 않은 2팀 편성입니다. <b>내 파티 저장</b>을 누르면 두 팀이 함께 저장됩니다.') +
+      ' <b>링크 공유</b>는 <b>#party2=</b> 주소로 두 팀을 담습니다.'
+    : '1팀·2팀을 채우면 저장·공유 상태를 여기에 보여 줍니다.'));
+
+  box.innerHTML = out.join("");
+}
+
 function renderSquadDiagnosis() {
   const box = document.getElementById("squad-diagnosis");
   const roleBox = document.getElementById("squad-roles");
   if (!box && !roleBox) return;
+  if (isDuo()) { renderDuoDiagnosis(box, roleBox); return; }
   const members = squadMembers();
   const counts = { dealer: 0, breaker: 0, support: 0, sustain: 0 };
   members.forEach(c => { counts[c.role] = (counts[c.role] || 0) + 1; });
 
-  if (roleBox) {
-    roleBox.innerHTML = ROLE_ORDER.map(role => {
-      const n = counts[role] || 0;
-      return '<span class="squad-role' + (n ? ' is-on' : ' is-miss') + '" title="' +
-        escAttr(SQUAD_ROLE_KO[role] + " " + n + "명") + '">' + roleGlyph(role) +
-        '<span class="nm">' + SQUAD_ROLE_KO[role] + '</span><span class="ct">' + n + '</span></span>';
-    }).join("");
-  }
+  if (roleBox) renderRoleChips(roleBox, members);
   if (!box) return;
   if (!members.length) {
     box.innerHTML = '<p class="sd-note">4명을 채우면 역할 균형·속성 공명·미보유 5성의 대체 캐릭터를 한 번에 진단합니다.</p>';
@@ -4286,7 +4561,7 @@ function renderSquadDiagnosis() {
 
   /* 5) MY NEXA 저장 상태 · 공유 */
   const signature = selectedSquad.join("|");
-  const savedIndex = savedParties.findIndex(p => p.members.join("|") === signature);
+  const savedIndex = savedParties.findIndex(p => !p.teams && partySignature(p) === signature);
   out.push(sdRow("MY NEXA", savedIndex >= 0
     ? '저장 <b>' + (savedIndex + 1) + '/' + PARTY_SAVE_LIMIT + '</b>에 이 편성이 들어 있습니다. 다른 기기로는 <b>링크 공유</b>로 주소를 복사해 옮기세요.'
     : '아직 저장하지 않은 편성입니다. <b>내 파티 저장</b>을 누르면 이 브라우저의 저장 ' + PARTY_SAVE_LIMIT + '칸에 남습니다. <b>링크 공유</b>는 주소에 편성을 담습니다.'));
@@ -4294,16 +4569,47 @@ function renderSquadDiagnosis() {
   box.innerHTML = out.join("");
 }
 
-/* 파티를 주소 해시(#party=이름,이름)에 담아 복사합니다 — 같은 링크를 열면 그대로 복원됩니다. */
+/* 파티를 주소 해시(#party=이름,이름 / #party2=1팀|2팀)에 담아 복사합니다 — 같은 링크를 열면 그대로 복원됩니다. */
 function shareSquadLink() {
-  if (!selectedSquad.length) { showToast("먼저 파티를 편성해 주세요."); return; }
-  const hash = "#party=" + selectedSquad.map(n => encodeURIComponent(n)).join(",");
+  const active = activeSquad();
+  if (isDuo()) {
+    if (!active.length && !otherSquad().length) { showToast("먼저 두 팀 중 하나라도 편성해 주세요."); return; }
+    const enc = list => list.map(n => encodeURIComponent(n)).join(",");
+    const hash = "#party2=" + enc(selectedSquad) + "|" + enc(selectedSquad2);
+    const url = location.origin + location.pathname + hash;
+    try { history.replaceState(null, "", hash); } catch (e) { /* file:// 등에서는 주소만 복사합니다 */ }
+    copyText(url, "2팀 편성 링크를 복사했습니다 — 열면 1팀·2팀이 함께 복원됩니다.");
+    return;
+  }
+  if (!active.length) { showToast("먼저 파티를 편성해 주세요."); return; }
+  const hash = "#party=" + active.map(n => encodeURIComponent(n)).join(",");
   const url = location.origin + location.pathname + hash;
   try { history.replaceState(null, "", hash); } catch (e) { /* file:// 등에서는 주소만 복사합니다 */ }
   copyText(url, "파티 링크를 복사했습니다 — 열면 같은 4인 편성이 복원됩니다.");
 }
 
 function applySquadFromHash() {
+  /* 사고 실험 2팀 링크: #party2=1팀이름,이름|2팀이름,이름 */
+  const m2 = (location.hash || "").match(/#party2=([^&]*)/);
+  if (m2) {
+    let raw = m2[1];
+    try { raw = decodeURIComponent(raw); } catch (e) { return false; }
+    const parse = part => part.split(",").map(s => s.trim()).filter(Boolean)
+      .map(n => rosterByName(n)).filter(Boolean).map(r => r.name);
+    const halves = raw.split("|");
+    const team1 = sanitizeTeam(parse(halves[0] || ""), 4);
+    const team2 = sanitizeTeam(parse(halves[1] || ""), 4).filter(n => team1.indexOf(n) < 0);
+    if (!team1.length && !team2.length) { showToast("공유 링크의 캐릭터 이름을 찾지 못했습니다."); return false; }
+    squadMode = "duo";
+    activeTeam = 1;
+    selectedSquad = team1;
+    selectedSquad2 = team2;
+    writeStoredJson("sp_squad", selectedSquad);
+    persistDuo();
+    renderSquad();
+    showToast("공유 링크에서 2팀 편성을 불러왔습니다 — 1팀 " + (team1.length || 0) + "명 · 2팀 " + (team2.length || 0) + "명");
+    return true;
+  }
   const m = (location.hash || "").match(/#party=([^&]+)/);
   if (!m) return false;
   let raw = m[1];
@@ -4311,8 +4617,9 @@ function applySquadFromHash() {
   const names = raw.split(",").map(s => s.trim()).filter(Boolean);
   const valid = names.map(n => ROSTER.find(r => r.name === n)).filter(Boolean).slice(0, 4).map(r => r.name);
   if (!valid.length) { showToast("공유 링크의 캐릭터 이름을 찾지 못했습니다."); return false; }
+  squadMode = "single";
   selectedSquad = valid;
-  writeStoredJson("sp_squad", selectedSquad);
+  persistDuo();
   renderSquad();
   showToast("공유 링크에서 파티 " + valid.length + "명을 불러왔습니다 — " + valid.join(" · "));
   return true;
@@ -4328,6 +4635,13 @@ function loadSavedParties() {
   if (list.length && list.every(n => typeof n === "string")) list = [{ members: list, savedAt: "" }];
   savedParties = [];
   list.forEach(entry => {
+    if (entry && Array.isArray(entry.teams) && entry.teams.length === 2) {
+      const t1 = sanitizeTeam(entry.teams[0], 4);
+      const t2 = sanitizeTeam(entry.teams[1], 4).filter(n => t1.indexOf(n) < 0);
+      if (!t1.length && !t2.length) return;
+      savedParties.push({ teams: [t1, t2], savedAt: (entry && entry.savedAt) || "" });
+      return;
+    }
     const src = Array.isArray(entry) ? entry : (entry && Array.isArray(entry.members) ? entry.members : []);
     const members = src.filter(n => typeof n === "string" && rosterByName(n)).slice(0, 4);
     if (!members.length) return;
@@ -4338,13 +4652,39 @@ function loadSavedParties() {
 
 function persistSavedParties() { return writeStoredJson(LS_PARTY, savedParties); }
 
+/* 저장 한 칸의 서명 — 일반 편성은 이름만, 2팀 편성은 팀 구분자까지 묶어 같은 편성을 가려냅니다. */
+function partySignature(entry) {
+  if (!entry) return "";
+  if (entry.teams) return "2|" + (entry.teams[0] || []).join("|") + "#" + (entry.teams[1] || []).join("|");
+  return (entry.members || []).join("|");
+}
+
 function saveCurrentParty() {
-  if (!selectedSquad.length) { showToast("먼저 파티를 편성해 주세요."); return; }
-  const members = selectedSquad.slice(0, 4);
+  if (isDuo()) {
+    if (!selectedSquad.length && !selectedSquad2.length) { showToast("먼저 두 팀 중 하나라도 편성해 주세요."); return; }
+    const entry = { teams: [selectedSquad.slice(0, 4), selectedSquad2.slice(0, 4)], savedAt: new Date().toISOString() };
+    const signature = partySignature(entry);
+    const replaced = savedParties.some(p => partySignature(p) === signature);
+    let dropped = false;
+    savedParties = savedParties.filter(p => partySignature(p) !== signature);
+    savedParties.unshift(entry);
+    if (savedParties.length > PARTY_SAVE_LIMIT) { savedParties = savedParties.slice(0, PARTY_SAVE_LIMIT); dropped = true; }
+    if (!persistSavedParties()) { showToast("브라우저 저장이 막혀 두 팀을 저장하지 못했습니다."); return; }
+    renderSavedParties();
+    renderSquadDiagnosis();
+    showToast(replaced
+      ? "같은 2팀 편성이 이미 있어 맨 위로 올렸습니다."
+      : "1팀·2팀을 함께 저장했습니다 — 1팀 " + selectedSquad.length + "명 · 2팀 " + selectedSquad2.length + "명" +
+        (dropped ? " (가장 오래된 저장은 지웠습니다)" : ""));
+    return;
+  }
+  const team = activeSquad();
+  if (!team.length) { showToast("먼저 파티를 편성해 주세요."); return; }
+  const members = team.slice(0, 4);
   const signature = members.join("|");
-  const replaced = savedParties.some(p => p.members.join("|") === signature);
+  const replaced = savedParties.some(p => partySignature(p) === signature);
   let dropped = false;
-  savedParties = savedParties.filter(p => p.members.join("|") !== signature);
+  savedParties = savedParties.filter(p => partySignature(p) !== signature);
   savedParties.unshift({ members: members, savedAt: new Date().toISOString() });
   if (savedParties.length > PARTY_SAVE_LIMIT) { savedParties = savedParties.slice(0, PARTY_SAVE_LIMIT); dropped = true; }
   if (!persistSavedParties()) { showToast("브라우저 저장이 막혀 파티를 저장하지 못했습니다."); return; }
@@ -4358,8 +4698,20 @@ function saveCurrentParty() {
 function loadSavedParty(index) {
   const p = savedParties[index];
   if (!p) return;
+  if (p.teams) {
+    squadMode = "duo";
+    activeTeam = 1;
+    selectedSquad = p.teams[0].slice(0, 4);
+    selectedSquad2 = p.teams[1].slice(0, 4);
+    persistDuo();
+    renderSquad();
+    showToast("저장 " + (index + 1) + " 2팀 편성을 불러왔습니다 — 1팀 " + selectedSquad.length + "명 · 2팀 " + selectedSquad2.length + "명");
+    return;
+  }
+  squadMode = "single";
+  activeTeam = 1;
   selectedSquad = p.members.slice(0, 4);
-  writeStoredJson("sp_squad", selectedSquad);
+  persistDuo();
   renderSquad();
   showToast("저장 " + (index + 1) + " 파티를 불러왔습니다 — " + selectedSquad.join(" · "));
 }
@@ -4371,7 +4723,7 @@ function deleteSavedParty(index) {
   persistSavedParties();
   renderSavedParties();
   renderSquadDiagnosis();
-  showToast("저장한 파티(" + gone.members.join(" · ") + ")를 지웠습니다.");
+  showToast("저장한 파티(" + savedPartyText(gone) + ")를 지웠습니다.");
 }
 
 function clearSavedParties() {
@@ -4383,6 +4735,12 @@ function clearSavedParties() {
     renderSquadDiagnosis();
     showToast("저장한 파티를 초기화했습니다.");
   });
+}
+
+function savedPartyText(entry) {
+  if (!entry) return "";
+  if (entry.teams) return "1팀 " + (entry.teams[0].join(" · ") || "비어 있음") + " / 2팀 " + (entry.teams[1].join(" · ") || "비어 있음");
+  return (entry.members || []).join(" · ");
 }
 
 function renderSavedParties() {
@@ -4397,7 +4755,7 @@ function renderSavedParties() {
   box.innerHTML = savedParties.map((p, i) => {
     const when = savedAtLabel(p.savedAt);
     return '<div class="squad-saved-row"' + (when ? ' title="' + escAttr(when) + '"' : '') + '>' +
-      '<span class="squad-saved-body"><b>저장 ' + (i + 1) + '</b><span>' + escAttr(p.members.join(" · ")) + '</span></span>' +
+      '<span class="squad-saved-body"><b>저장 ' + (i + 1) + (p.teams ? ' · 2팀' : '') + '</b><span>' + escAttr(savedPartyText(p)) + '</span></span>' +
       '<button type="button" class="squad-saved-load" onclick="loadSavedParty(' + i + ')">불러오기</button>' +
       '<button type="button" class="squad-saved-del" aria-label="저장 ' + (i + 1) + ' 지우기" title="지우기" onclick="deleteSavedParty(' + i + ')">×</button>' +
       '</div>';
@@ -4523,13 +4881,14 @@ function renderCharModal() {
   const c = ROSTER.find(r => r.name === charModalName);
   if (!c) return;
   const a = attrOf(c);
-  const inSquad = selectedSquad.indexOf(c.name) >= 0;
+  const squadNow = activeSquad();
+  const inSquad = squadTeamNo(c.name) > 0;
   document.getElementById("char-modal-name").textContent = c.name;
   document.getElementById("char-modal-kicker").textContent = c.en + " · " + a.lat;
 
   // 현재 파티의 역할 구성 — 이 캐릭터를 넣으면 어느 칸이 차는지 바로 보이게 합니다.
   const squadRoles = {};
-  selectedSquad.forEach(n => {
+  squadNow.forEach(n => {
     const mate = ROSTER.find(r => r.name === n);
     if (mate) squadRoles[mate.role] = (squadRoles[mate.role] || 0) + 1;
   });
@@ -4542,7 +4901,7 @@ function renderCharModal() {
       ROLE_LABEL[role] + (isThis ? " · 이 카드" : (filled ? " 있음" : " 없음")) + '</span>';
   }).join("");
 
-  const sameAttr = selectedSquad.filter(n => {
+  const sameAttr = squadNow.filter(n => {
     const mate = ROSTER.find(r => r.name === n);
     return mate && mate.attr === c.attr && mate.name !== c.name;
   }).length;
@@ -4699,6 +5058,7 @@ renderTumbler();
 calcWatch();
 renderClueBoard();
 loadOwnedIds();
+loadSquadState();
 loadSavedParties();
 applySquadFromHash();
 renderSquad();
@@ -4712,6 +5072,6 @@ window.addEventListener("hashchange", () => { openTabFromLocation(); applySquadF
 updateKstResetClock();
 setInterval(updateKstResetClock, 1000);
 </script>
-<script src="/assets/js/chrome.js?v=000f359980" defer></script>
+<script src="/assets/js/chrome.js?v=57469a078b" defer></script>
 </body>
 </html>
