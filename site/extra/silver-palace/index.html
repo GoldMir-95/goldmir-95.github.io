@@ -4164,7 +4164,7 @@ function renderSquadDiagnosis() {
     attrText += '<b>' + escAttr(attrOf({ attr: top }).ko) + '</b> 2명 · 나머지 ' + (members.length - 2) + '명은 다른 속성입니다. ' +
       '공명 <b>' + escAttr(res.name) + '</b>: ' + escAttr(res.effect) + '. 속성을 반반 섞으면 두 칸이 절반 속도로 차서 공명이 늦습니다.';
   } else {
-    attrText += '네 명이 모두 다른 속성입니다. 공명이 한 칸에 모이지 않아 ' + escAttr(res.name) + ' 같은 효과가 제때 터지지 않습니다 — ' +
+    attrText += members.length + '명이 모두 다른 속성입니다. 공명이 한 칸에 모이지 않아 ' + escAttr(res.name) + ' 같은 효과가 제때 터지지 않습니다 — ' +
       '딜러·서포터 두 자리만이라도 같은 속성으로 맞추는 편이 낫습니다.';
   }
   out.push(sdRow("속성 공명", attrText));
@@ -4179,7 +4179,7 @@ function renderSquadDiagnosis() {
     escAttr(b.name) + ' 줄로 이동">' + escAttr(b.name) + '</button>').join(" · ");
   out.push(sdRow("보스 내성", hitRows.length
     ? '주력 속성 <b>' + mainAttrKo + '</b>가 40% 내성과 겹치는 보스가 ' + hitRows.length + '종 있습니다 — ' +
-      hitLinks + '. 이름을 누르면 아래 보스 12종 표의 그 줄로 이동합니다. ' +
+      hitLinks + '. 이름을 누르면 속성·상성 탭 보스 12종 표의 그 줄로 이동합니다. ' +
       '그 전투에서는 딜이 60%만 들어가니 다른 속성 딜러로 바꾸는 편이 낫습니다.'
     : '확인된 보스 12종 중 <b>' + mainAttrKo + '</b>에 40% 내성을 가진 보스는 없습니다. 모든 적에게 붙는 10% 바닥 저항만 신경 쓰면 됩니다.'));
 
