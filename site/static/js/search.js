@@ -93,6 +93,16 @@
   }
 
   /* ---------------------------------------------------------------- 색인 준비 */
+  function wordSet(text) {
+    var set = {};
+    var parts = text.split(" ");
+    for (var i = 0; i < parts.length; i += 1) {
+      var word = parts[i].replace(/ /g, "");
+      if (word) set[word] = true;
+    }
+    return set;
+  }
+
   function prepare(entry) {
     if (entry.__nx) return entry.__nx;
     var title = normalize(entry.title);
@@ -105,6 +115,8 @@
       titleSquish: title.replace(/ /g, ""),
       keysSquish: (title + " " + keys).replace(/ /g, ""),
       subSquish: sub.replace(/ /g, ""),
+      titleWords: wordSet(title),
+      keyWords: wordSet(title + " " + keys),
       initials: initials(title),
       keysInitials: initials(title + " " + keys),
       words: (title + " " + keys + " " + sub).split(" ").filter(function (w) { return w.length > 1; })
@@ -132,6 +144,26 @@
     return 0;
   }
 
+  /* 순위 등급 — 계획서의 1~5순위를 그대로 값으로 씁니다 (등급 차이가 보너스보다 항상 큽니다).
+     10: 검색어 전체가 항목 이름과 정확히 일치
+      8: 게임명(앞 단어)이 별칭으로 걸리고 캐릭터·항목명(뒤 단어)이 제목에 걸림
+      7: 게임명이 제목에, 뒤 단어가 별칭(키워드)에 걸림 — 게임 홈·하위 페이지
+      6: 제목 일치
+      4: 약칭(키워드 한 단어가 정확히 일치)
+      2: 설명문·키워드 부분 일치, 오타 보정 */
+  var TIER = { exact: 10, comboItem: 8, comboGame: 7, title: 6, alias: 4, desc: 2 };
+
+  /* 한 단어가 이 항목의 어디에 걸리는지 — 'title' | 'alias' | 'desc' | '' */
+  function tokenPlace(idx, token) {
+    var squished = token.replace(/ /g, "");
+    if (idx.titleWords[squished] || idx.titleSquish === squished) return "title";
+    if (idx.titleSquish.indexOf(squished) !== -1) return "title";
+    if (idx.keyWords[token] || idx.keyWords[squished]) return "alias";
+    if (idx.keysSquish.indexOf(squished) !== -1) return "desc";
+    if (idx.subSquish.indexOf(squished) !== -1) return "desc";
+    return "";
+  }
+
   function scoreEntry(entry, query) {
     var idx = prepare(entry);
     var q = normalize(query);
@@ -148,33 +180,49 @@
       return hit ? hit + kindBoost(entry.kind) : 0;
     }
 
-    var score = 0;
-    if (idx.titleSquish === qs) score += 60;
-    else if (idx.titleSquish.indexOf(qs) === 0) score += 44;
-    else if (idx.titleSquish.indexOf(qs) !== -1) score += 34;
-    if (idx.keysSquish.indexOf(qs) !== -1) score += 14;
-    if (idx.subSquish.indexOf(qs) !== -1) score += 7;
-
     /* 여러 단어는 AND — 모든 단어가 어딘가에 걸려야 남깁니다. */
     var tokens = q.split(" ").filter(Boolean);
-    var allTokens = true;
+    if (!tokens.length) tokens = [qs];
+    var places = [];
+    var exactTitle = 0;
+    var titleHit = 0;
+    var aliasHit = 0;
+    var fuzzy = false;
     for (var i = 0; i < tokens.length; i += 1) {
       var token = tokens[i];
-      var tokenHit = 0;
-      if (idx.titleSquish.indexOf(token) !== -1) tokenHit = 8;
-      else if (idx.keysSquish.indexOf(token) !== -1) tokenHit = 5;
-      else if (idx.subSquish.indexOf(token) !== -1) tokenHit = 3;
-      else tokenHit = fuzzyHit(idx, token);       /* 오타 보정 */
-      if (!tokenHit) {
-        allTokens = false;
-        break;
+      var place = tokenPlace(idx, token);
+      if (!place) {
+        if (!fuzzyHit(idx, token)) return 0;      /* 오타 보정도 실패 → 탈락 */
+        place = "desc";
+        fuzzy = true;
       }
-      score += tokenHit;
+      places.push(place);
+      if (place === "title") {
+        titleHit += 1;
+        if (idx.titleWords[token.replace(/ /g, "")]) exactTitle += 1;
+      } else if (place === "alias") {
+        aliasHit += 1;
+      }
     }
-    if (!allTokens) return 0;
-    if (!score) return 0;
-    if (idx.titleSquish === qs) score += 12;
-    return score + kindBoost(entry.kind);
+
+    var laterTitle = false;
+    var laterAlias = false;
+    for (var j = 1; j < places.length; j += 1) {
+      if (places[j] === "title") laterTitle = true;
+      if (places[j] === "alias") laterAlias = true;
+    }
+
+    var tier;
+    if (!fuzzy && qs === idx.titleSquish) tier = TIER.exact;
+    else if (!fuzzy && tokens.length > 1 && laterTitle && places[0] === "alias") tier = TIER.comboItem;
+    else if (!fuzzy && tokens.length > 1 && places[0] === "title" && laterAlias) tier = TIER.comboGame;
+    else if (!fuzzy && titleHit > 0) tier = TIER.title;
+    else if (!fuzzy && aliasHit > 0) tier = TIER.alias;
+    else tier = TIER.desc;
+
+    /* 같은 등급 안에서는 제목이 짧고 정확할수록 위로 — '캡틴'이 '무한대 · 캐릭터 DB'보다 먼저. */
+    var bonus = exactTitle * 500 + kindBoost(entry.kind) * 10 - Math.min(idx.titleSquish.length, 60);
+    return tier * 10000 + bonus;
   }
 
   function filter(entries, query, lang) {

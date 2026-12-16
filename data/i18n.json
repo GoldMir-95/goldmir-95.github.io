@@ -474,9 +474,114 @@
       "zh-Hant": "遊戲列表"
     },
     "hub.games.sub": {
-      "ko": "게임 상태(출시 예정·정식 출시·사전예약)와 데이터 상태(사전 정보·연동 완료)를 나눠 표시합니다.",
-      "en": "Game status (upcoming, released, pre-registration) and data status (preview, live) are shown separately.",
-      "zh-Hant": "分開標示遊戲狀態（預定上市、正式上市、事前預約）與資料狀態（事前資訊、已連動）。"
+      "ko": "플레이할 게임을 선택하세요",
+      "en": "Pick a game to play",
+      "zh-Hant": "請選擇要玩的遊戲"
+    },
+    "hub.today.title": {
+      "ko": "오늘의 NEXA",
+      "en": "Today on NEXA",
+      "zh-Hant": "今日 NEXA"
+    },
+    "hub.today.sub": {
+      "ko": "내 게임 기준으로 쿠폰·일정·숙제·소식을 모았습니다.",
+      "en": "Coupons, schedule, quests and news for your games.",
+      "zh-Hant": "依你的遊戲整理兌換券、行程、任務與消息。"
+    },
+    "hub.today.scope.all": {
+      "ko": "전체 게임",
+      "en": "All games",
+      "zh-Hant": "全部遊戲"
+    },
+    "hub.today.scope.mine": {
+      "ko": "내 게임 {n}개",
+      "en": "{n} of my games",
+      "zh-Hant": "我的 {n} 款遊戲"
+    },
+    "hub.today.codes": {
+      "ko": "미사용 쿠폰",
+      "en": "Unused coupons",
+      "zh-Hant": "未使用兌換碼"
+    },
+    "hub.today.events": {
+      "ko": "오늘 일정",
+      "en": "Today's schedule",
+      "zh-Hant": "今日行程"
+    },
+    "hub.today.tasks": {
+      "ko": "남은 숙제",
+      "en": "Quests left",
+      "zh-Hant": "待辦任務"
+    },
+    "hub.today.news": {
+      "ko": "신규 소식",
+      "en": "New updates",
+      "zh-Hant": "最新消息"
+    },
+    "hub.today.none": {
+      "ko": "없음",
+      "en": "None",
+      "zh-Hant": "無"
+    },
+    "hub.my.title": {
+      "ko": "내 게임",
+      "en": "My games",
+      "zh-Hant": "我的遊戲"
+    },
+    "hub.my.sub": {
+      "ko": "즐겨찾기와 최근 방문에서 바로 이어집니다.",
+      "en": "Continue from your favorites and recent visits.",
+      "zh-Hant": "從收藏與最近瀏覽直接繼續。"
+    },
+    "hub.popular.title": {
+      "ko": "인기 게임·도구",
+      "en": "Popular games & tools",
+      "zh-Hant": "熱門遊戲與工具"
+    },
+    "hub.popular.sub": {
+      "ko": "지금 가장 많이 찾는 타이틀부터.",
+      "en": "The titles people open first.",
+      "zh-Hant": "從現在最多人查看的作品開始。"
+    },
+    "hub.onboard.title": {
+      "ko": "어떤 게임을 플레이하시나요?",
+      "en": "Which games do you play?",
+      "zh-Hant": "你在玩哪些遊戲？"
+    },
+    "hub.onboard.sub": {
+      "ko": "고른 게임은 이 브라우저에만 저장되고, 홈과 MY NEXA가 그 기준으로 정리됩니다.",
+      "en": "Picks stay in this browser only, and the home page and MY NEXA follow them.",
+      "zh-Hant": "選擇只會存在這個瀏覽器，首頁與 MY NEXA 會依此整理。"
+    },
+    "hub.onboard.done": {
+      "ko": "선택 완료",
+      "en": "Done",
+      "zh-Hant": "完成選擇"
+    },
+    "hub.onboard.skip": {
+      "ko": "건너뛰기",
+      "en": "Skip",
+      "zh-Hant": "略過"
+    },
+    "hub.onboard.hint": {
+      "ko": "게임을 하나 이상 골라 주세요",
+      "en": "Pick at least one game",
+      "zh-Hant": "請至少選擇一款遊戲"
+    },
+    "hub.onboard.picked": {
+      "ko": "{n}개 선택",
+      "en": "{n} selected",
+      "zh-Hant": "已選 {n} 款"
+    },
+    "hub.onboard.close": {
+      "ko": "닫기",
+      "en": "Close",
+      "zh-Hant": "關閉"
+    },
+    "hub.onboard.reopen": {
+      "ko": "플레이하는 게임 고르기",
+      "en": "Choose the games you play",
+      "zh-Hant": "選擇你在玩的遊戲"
     },
     "hub.card.release": {
       "ko": "출시",
@@ -2222,6 +2327,26 @@
       "ko": "내 대시보드",
       "en": "My dashboard",
       "zh-Hant": "我的面板"
+    },
+    "nav.quick.my": {
+      "ko": "MY NEXA",
+      "en": "MY NEXA",
+      "zh-Hant": "MY NEXA"
+    },
+    "nav.quick.codes": {
+      "ko": "쿠폰",
+      "en": "Coupons",
+      "zh-Hant": "兌換碼"
+    },
+    "nav.quick.calendar": {
+      "ko": "일정",
+      "en": "Schedule",
+      "zh-Hant": "行程"
+    },
+    "nav.quick.feed": {
+      "ko": "업데이트",
+      "en": "Updates",
+      "zh-Hant": "更新"
     },
     "hub.sts2.release": {
       "ko": "정식 v0.111.1 · 베타 v0.115.0",

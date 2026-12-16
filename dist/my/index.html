@@ -427,6 +427,33 @@
     .my-adv-chip { padding: 6px 10px; font-size: 11px; }
   }
 
+  /* ------------------------------------------- 숙제 진행률 · 서버 초기화 (P1 #02·#05) */
+  .my-task-summary { margin: 0 0 8px; font-size: 12.5px; font-weight: 700; line-height: 1.55; color: var(--text); }
+  .my-task-summary b { font-family: var(--mono); color: var(--gold-2); }
+  .my-taskbars { display: grid; gap: 7px; margin: 0 0 10px; }
+  .my-taskbar { display: grid; gap: 3px; }
+  .my-taskbar-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; font-size: 11px; font-weight: 800; color: var(--text-2); }
+  .my-taskbar-head b { font-family: var(--mono); font-size: 11px; font-weight: 800; color: var(--gold-2); }
+  .my-taskbar .nx-meter { margin: 0; }
+  .my-reset-table { display: grid; gap: 6px; grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); margin-top: 10px; }
+  .my-rt { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel-2); }
+  .my-rt[data-on="false"] { opacity: .62; }
+  .my-rt-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px; }
+  .my-rt-top b { font-size: 12px; font-weight: 800; }
+  .my-rt-top small { font-family: var(--mono); font-size: 10px; font-weight: 700; color: var(--text-3); }
+  .my-rt-rule { margin-top: 3px; font-size: 10.5px; line-height: 1.5; color: var(--text-3); }
+  .my-rt-times { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 5px; font-size: 10.5px; color: var(--text-2); }
+  .my-rt-times b { font-family: var(--mono); font-weight: 800; color: var(--gold-2); }
+  .my-rt-soon { margin-top: 4px; font-size: 10.5px; font-weight: 800; color: var(--amber); }
+  .my-rt-soon[data-urgent="true"] { color: var(--rose); }
+  .my-tag { flex: none; padding: 1px 6px; border-radius: 6px; border: 1px solid var(--line); font-size: 10px; font-weight: 800; white-space: nowrap; color: var(--text-3); }
+  .my-tag[data-k="official"] { color: var(--mint); border-color: rgba(79, 224, 184, .32); background: rgba(79, 224, 184, .1); }
+  .my-tag[data-k="reported"] { color: var(--amber); border-color: rgba(244, 199, 106, .32); background: rgba(244, 199, 106, .1); }
+  .my-tag[data-k="soon"] { color: var(--rose); border-color: rgba(255, 143, 156, .32); background: rgba(255, 143, 156, .09); }
+  .my-tag[data-k="check"] { color: var(--sky); border-color: rgba(124, 192, 255, .32); background: rgba(124, 192, 255, .1); }
+  .my-count-note { margin: 0 0 7px; font-size: 11px; line-height: 1.55; color: var(--text-3); }
+  .my-count-note b { color: var(--gold-2); font-family: var(--mono); }
+
   /* --------------------------------------------------------------- 푸터·토스트 */
   .foot { border-top: 1px solid var(--line); background: var(--bg-2); padding: 22px 0 30px; margin-top: 8px; }
   .foot-inner { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; justify-content: space-between; }
@@ -458,7 +485,7 @@
     .my-code { font-size: 11px; }
   }
 </style>
-<link rel="stylesheet" href="/assets/css/nexa-chrome.css?v=57469a078b">
+<link rel="stylesheet" href="/assets/css/nexa-chrome.css?v=9fd5aaa4a0">
 </head>
 <body>
 
@@ -471,7 +498,7 @@
       <span class="nx-brand-sep" aria-hidden="true">/</span>
       <span class="nx-brand-title">MY NEXA</span>
     </a>
-    <nav class="nx-games" id="nx-games" aria-label="주 메뉴"><a class="nx-games-home" href="/ko/">게임 목록</a><div class="nx-mega" data-nx-mega><button class="nx-mega-btn is-current" type="button" data-nx-mega-btn aria-expanded="false" aria-controls="nx-mega-panel"><span>전체 게임·도구</span><span class="nx-mega-count" aria-hidden="true">18</span><span class="nx-mega-caret" aria-hidden="true">▾</span></button><div class="nx-mega-panel" id="nx-mega-panel" data-nx-mega-panel hidden><div class="nx-mega-grid"><details class="nx-mega-col" open><summary class="nx-mega-head"><span>전략 · 배틀</span><small>MOBA · 오토배틀러 · 대전</small></summary><ul class="nx-mega-list"><li><a href="/lol/">LoL · 증바람</a></li><li><a href="/pokemon/">포켓몬 챔피언스</a></li><li><a href="/tft/">롤토체스</a></li><li><a class="nx-mega-all" href="/ko/?genre=battle#games">전체 보기 →</a></li></ul></details><details class="nx-mega-col" open><summary class="nx-mega-head"><span>오픈월드 · RPG</span><small>서브컬처 · 오픈월드 액션 RPG</small></summary><ul class="nx-mega-list"><li><a href="/silver-palace/">실버 팰리스</a></li><li><a href="/ko/ananta/">무한대(ANANTA)</a></li><li><a href="/ko/palworld-mobile/">팰월드 모바일</a></li><li><a href="/wuwa/">명조</a></li><li><a href="/genshin/">원신</a></li><li><a href="/starrail/">붕괴: 스타레일</a></li><li><a class="nx-mega-all" href="/ko/?genre=rpg#games">전체 보기 →</a></li></ul></details><details class="nx-mega-col" open><summary class="nx-mega-head"><span>슈터 · 액션</span><small>오픈월드 슈터 · 추출 슈터</small></summary><ul class="nx-mega-list"><li><a href="/ko/gta-6/">GTA 6</a></li><li><a href="/arc-raiders/">아크 레이더스</a></li><li><a class="nx-mega-all" href="/ko/?genre=shooter#games">전체 보기 →</a></li></ul></details><details class="nx-mega-col" open><summary class="nx-mega-head"><span>MMORPG · 로그라이크</span><small>MMORPG · 로그라이크 덱빌딩</small></summary><ul class="nx-mega-list"><li><a href="/ko/dednet/">PUBG: DED.NET</a></li><li><a href="/maplestory/">메이플스토리</a></li><li><a href="/sts2/">슬레이 더 스파이어 2</a></li><li><a class="nx-mega-all" href="/ko/?genre=roguelike#games">전체 보기 →</a></li></ul></details><details class="nx-mega-col" open><summary class="nx-mega-head"><span>도구 · 유틸리티</span><small>리딤 코드 · 게임 일정 · 업데이트 피드 · 내 대시보드</small></summary><ul class="nx-mega-list"><li><a href="/codes/">리딤 코드</a></li><li><a href="/calendar/">게임 캘린더</a></li><li><a href="/my/" aria-current="page">내 대시보드</a></li><li><a href="/feed/">업데이트 피드</a></li><li><a class="nx-mega-all" href="/ko/?genre=tools#games">전체 보기 →</a></li></ul></details></div><p class="nx-mega-foot"><a href="/ko/#games">장르별 전체 목록 →</a></p></div></div><a class="nx-quick" href="/silver-palace/">실버 팰리스</a><a class="nx-quick" href="/lol/">LoL</a><a class="nx-quick" href="/ko/ananta/">무한대</a><span class="nx-games-sep" aria-hidden="true"></span><a href="/ko/guides/">가이드</a><a href="/ko/about/">소개</a></nav>
+    <nav class="nx-games" id="nx-games" aria-label="주 메뉴"><div class="nx-mega" data-nx-mega><button class="nx-mega-btn" type="button" data-nx-mega-btn aria-expanded="false" aria-controls="nx-mega-panel"><span>전체 게임·도구</span><span class="nx-mega-count" aria-hidden="true">18</span><span class="nx-mega-caret" aria-hidden="true">▾</span></button><div class="nx-mega-panel" id="nx-mega-panel" data-nx-mega-panel hidden><div class="nx-mega-grid"><details class="nx-mega-col" open><summary class="nx-mega-head"><span>전략 · 배틀</span><small>MOBA · 오토배틀러 · 대전</small></summary><ul class="nx-mega-list"><li><a href="/lol/">LoL · 증바람</a></li><li><a href="/pokemon/">포켓몬 챔피언스</a></li><li><a href="/tft/">롤토체스</a></li><li><a class="nx-mega-all" href="/ko/?genre=battle#games">전체 보기 →</a></li></ul></details><details class="nx-mega-col" open><summary class="nx-mega-head"><span>오픈월드 · RPG</span><small>서브컬처 · 오픈월드 액션 RPG</small></summary><ul class="nx-mega-list"><li><a href="/silver-palace/">실버 팰리스</a></li><li><a href="/ko/ananta/">무한대(ANANTA)</a></li><li><a href="/ko/palworld-mobile/">팰월드 모바일</a></li><li><a href="/wuwa/">명조</a></li><li><a href="/genshin/">원신</a></li><li><a href="/starrail/">붕괴: 스타레일</a></li><li><a class="nx-mega-all" href="/ko/?genre=rpg#games">전체 보기 →</a></li></ul></details><details class="nx-mega-col" open><summary class="nx-mega-head"><span>슈터 · 액션</span><small>오픈월드 슈터 · 추출 슈터</small></summary><ul class="nx-mega-list"><li><a href="/ko/gta-6/">GTA 6</a></li><li><a href="/arc-raiders/">아크 레이더스</a></li><li><a class="nx-mega-all" href="/ko/?genre=shooter#games">전체 보기 →</a></li></ul></details><details class="nx-mega-col" open><summary class="nx-mega-head"><span>MMORPG · 로그라이크</span><small>MMORPG · 로그라이크 덱빌딩</small></summary><ul class="nx-mega-list"><li><a href="/ko/dednet/">PUBG: DED.NET</a></li><li><a href="/maplestory/">메이플스토리</a></li><li><a href="/sts2/">슬레이 더 스파이어 2</a></li><li><a class="nx-mega-all" href="/ko/?genre=roguelike#games">전체 보기 →</a></li></ul></details><details class="nx-mega-col" open><summary class="nx-mega-head"><span>도구 · 유틸리티</span><small>리딤 코드 · 게임 일정 · 업데이트 피드 · 내 대시보드</small></summary><ul class="nx-mega-list"><li><a href="/codes/">리딤 코드</a></li><li><a href="/calendar/">게임 캘린더</a></li><li><a href="/my/" aria-current="page">내 대시보드</a></li><li><a href="/feed/">업데이트 피드</a></li><li><a class="nx-mega-all" href="/ko/?genre=tools#games">전체 보기 →</a></li></ul></details></div><p class="nx-mega-foot"><a href="/ko/#games">장르별 전체 목록 →</a></p></div></div><a class="nx-quick" href="/my/" aria-current="page"><span class="nx-quick-ic" aria-hidden="true">⭐</span><span>MY NEXA</span></a><a class="nx-quick" href="/codes/"><span class="nx-quick-ic" aria-hidden="true">🎁</span><span>쿠폰</span></a><a class="nx-quick" href="/calendar/"><span class="nx-quick-ic" aria-hidden="true">📅</span><span>일정</span></a><a class="nx-quick" href="/feed/"><span class="nx-quick-ic" aria-hidden="true">🔥</span><span>업데이트</span></a><span class="nx-games-sep" aria-hidden="true"></span><a class="nx-guides-link" href="/ko/guides/">가이드</a></nav>
     <div class="nx-utils">
       <span class="nx-chip nx-chip--data" id="my-chip">숙제 0/0</span>
       <button type="button" class="nx-icon-btn nx-nav-toggle" data-nx-nav-toggle
@@ -503,7 +530,7 @@
         홈에서 ★로 담은 게임과 최근 방문, 게임별 일일·주간 숙제, 실버 팰리스 보유 캐릭터와 내 파티,
         아직 쓰지 않은 리딤 코드와 다가오는 패치·마감 일정을 한 화면에 모았습니다.
         즐겨찾기·보유 캐릭터·남은 숙제·임박 쿠폰을 다시 계산해 지금 할 일을 정리하는 <b>개인화 게임 비서</b>도 함께 있습니다.
-        입력한 내용은 이 브라우저에만 저장되고 서버로 보내지 않습니다.
+        입력한 내용은 이 브라우저에만 저장되고 서버로 보내지 않습니다. 리딤 코드·일정·확인 기준 시각은 <b>2026-12-16 10:00(KST)</b>입니다.
       </p>
       <div class="nx-kpis">
         <div><b id="kpi-favs">0</b><span>즐겨찾기</span></div>
@@ -577,7 +604,17 @@
           <button type="button" class="nx-reset" onclick="setTab('tasks')">숙제 전체 보기 →</button>
         </div>
         <div class="nx-cb">
-          <div class="nx-meter" aria-hidden="true"><div class="nx-meter-bar"><span id="ov-meter"></span></div><b id="ov-pct">0%</b></div>
+          <p class="my-task-summary" id="ov-task-summary">오늘의 숙제 0/0 완료 · 남은 숙제 0개 · 진행률 0%</p>
+          <div class="my-taskbars">
+            <div class="my-taskbar">
+              <div class="my-taskbar-head"><span>일일 숙제</span><b id="ov-daily-txt">0/0 완료</b></div>
+              <div class="nx-meter" aria-hidden="true"><div class="nx-meter-bar"><span id="ov-daily-meter"></span></div><b id="ov-daily-pct">0%</b></div>
+            </div>
+            <div class="my-taskbar">
+              <div class="my-taskbar-head"><span>주간 숙제</span><b id="ov-weekly-txt">0/0 완료</b></div>
+              <div class="nx-meter" aria-hidden="true"><div class="nx-meter-bar"><span id="ov-weekly-meter"></span></div><b id="ov-weekly-pct">0%</b></div>
+            </div>
+          </div>
           <p class="my-done-note" id="ov-done" hidden>지금 숙제를 모두 마쳤습니다.</p>
           <div class="nx-checklist" id="ov-next"></div>
           <p class="my-empty" id="ov-empty" hidden>켠 게임이 없습니다. <b>오늘의 숙제</b> 탭에서 게임을 켜면 항목이 생깁니다.</p>
@@ -594,7 +631,7 @@
         <div class="nx-cb">
           <div class="nx-grid nx-grid--2">
             <div>
-              <p class="nx-check-head">아직 안 쓴 코드</p>
+              <p class="nx-check-head" id="ov-codes-head">아직 안 쓴 코드</p>
               <ul class="my-list my-list--box" id="ov-codes"></ul>
               <p class="my-empty" id="ov-codes-empty" hidden>지금 표시할 코드가 없습니다.</p>
             </div>
@@ -619,20 +656,37 @@
         </div>
         <div class="nx-cb">
           <div class="my-chips" id="task-games"></div>
-          <div class="my-resetbar">
-            <span class="my-resetbar-label">리셋 기준</span>
-            <div class="nx-seg" role="group" aria-label="숙제 리셋 기준">
-              <button type="button" data-reset-mode="00" aria-pressed="false">자정 지나면 비우기</button>
-              <button type="button" data-reset-mode="04" aria-pressed="true">04:00 지나면 비우기</button>
-            </div>
-            <span class="my-meta" id="reset-next">다음 리셋 —</span>
-            <button type="button" class="nx-reset" id="reset-now" data-reset-now>체크 모두 비우기</button>
-          </div>
           <p class="nx-note">
-            체크는 <b>일일</b>과 <b>주간</b>으로 나뉘어 이 브라우저에만 저장됩니다. 리셋 기준 시각을 지나면 일일 항목이,
-            월요일이 지나면 주간 항목이 자동으로 비워집니다. 게임 안의 실제 초기화는
-            <b>원신·스타레일·명조 04:00 서버(= 05:00 KST)</b>, <b>실버 팰리스 04:00 서버(= 05:00 KST)</b>,
-            <b>LoL·TFT 한국 서버 자정</b> 기준이라, 위 시각은 내 체크를 비우는 기준으로만 씁니다.
+            체크는 <b>일일</b>과 <b>주간</b>으로 나뉘어 이 브라우저에만 저장됩니다.
+            아래에서 고른 서버 지역과 게임별 실제 초기화 시각을 기준으로, 일일 항목은 일일 초기화에,
+            주간 항목은 월요일 주간 초기화에 게임별로 자동으로 비워집니다.
+          </p>
+        </div>
+      </section>
+
+      <section class="nx-card">
+        <div class="nx-ch">
+          <h2>서버 초기화 시간</h2>
+          <small id="reset-region-label">아시아 서버</small>
+          <span class="nx-sp">게임별 실제 초기화 · KST</span>
+          <button type="button" class="nx-reset" id="reset-now" data-reset-now>체크 모두 비우기</button>
+        </div>
+        <div class="nx-cb">
+          <div class="my-resetbar">
+            <span class="my-resetbar-label">서버 지역</span>
+            <div class="nx-seg" role="group" aria-label="서버 지역 선택">
+              <button type="button" data-server-region="asia" aria-pressed="true">아시아 (UTC+8)</button>
+              <button type="button" data-server-region="america" aria-pressed="false">아메리카 (UTC-5)</button>
+              <button type="button" data-server-region="europe" aria-pressed="false">유럽 (UTC+1)</button>
+            </div>
+            <span class="my-meta" id="reset-next">다음 초기화 —</span>
+          </div>
+          <div class="my-reset-table" id="reset-table"></div>
+          <p class="nx-note">
+            원신·스타레일·명조·실버 팰리스는 게임 서버 시간 <b>04:00</b>에 일일·주간 항목이 초기화됩니다.
+            서버 지역에 따라 한국 시간이 달라 아시아 <b>05:00</b>, 유럽 <b>12:00</b>, 아메리카 <b>18:00 KST</b>가 되며,
+            주간 초기화는 모두 월요일 같은 시각입니다. LoL·TFT는 한국 서버 기준으로 매일 <b>00:00 KST</b>(주간은 월요일 00:00 KST)에 초기화됩니다.
+            표의 남은 시간은 일일 초기화와 주간 초기화를 따로 세고, 일일 초기화 2시간 전부터는 <b>초기화 직전</b>으로 표시합니다.
           </p>
         </div>
       </section>
@@ -643,7 +697,20 @@
           <b class="my-progress" id="task-progress">0 / 0</b>
           <span class="nx-sp" id="task-period">—</span>
         </div>
-        <div class="nx-cb" id="task-body"></div>
+        <div class="nx-cb">
+          <p class="my-task-summary" id="task-summary">오늘의 숙제 0/0 완료 · 남은 숙제 0개 · 진행률 0%</p>
+          <div class="my-taskbars">
+            <div class="my-taskbar">
+              <div class="my-taskbar-head"><span>일일 숙제</span><b id="task-daily-txt">0/0 완료</b></div>
+              <div class="nx-meter" aria-hidden="true"><div class="nx-meter-bar"><span id="task-daily-meter"></span></div><b id="task-daily-pct">0%</b></div>
+            </div>
+            <div class="my-taskbar">
+              <div class="my-taskbar-head"><span>주간 숙제</span><b id="task-weekly-txt">0/0 완료</b></div>
+              <div class="nx-meter" aria-hidden="true"><div class="nx-meter-bar"><span id="task-weekly-meter"></span></div><b id="task-weekly-pct">0%</b></div>
+            </div>
+          </div>
+          <div id="task-body"></div>
+        </div>
       </section>
 
     </div>
@@ -713,12 +780,15 @@
           <a class="nx-reset" href="/codes/">전체 코드 →</a>
         </div>
         <div class="nx-cb">
+          <p class="my-count-note" id="codes-summary">—</p>
           <div class="my-chips" id="codes-games"></div>
           <ul class="my-list my-list--box" id="codes-list"></ul>
           <p class="my-empty" id="codes-empty" hidden>아직 안 쓴 코드가 없습니다. 코드 센터에서 새 코드를 확인하세요.</p>
           <p class="nx-note" id="codes-note">
-            코드와 만료일은 <a href="/codes/">리딤 코드 센터</a>의 2026-12-16 확인분을 요약한 것입니다.
-            여기서 <b>사용 완료</b>를 체크하면 코드 센터에서도 같은 코드가 사용 처리됩니다.
+            코드와 만료일은 <a href="/codes/">리딤 코드 센터</a>와 같은 공용 데이터(2026-12-16 10:00 KST 확인)를 그대로 읽습니다.
+            전체 활성 34개와 만료 29개를 함께 담고 있어 수량이 같고, 여기서 <b>사용 완료</b>를 체크하면 코드 센터에서도 같은 코드가 사용 처리됩니다.
+            만료 표기는 정확한 시각이 공지된 코드만 시간을 세고, 날짜만 공지된 코드는 <b>“YYYY-MM-DD 만료 예정 · 시각 미공지”</b>,
+            확인되지 않은 코드는 <b>“만료일 미정”</b>, 오류 제보가 있는 코드는 <b>“사용 가능 여부 확인 중”</b>으로 적습니다.
           </p>
         </div>
       </section>
@@ -753,6 +823,17 @@
         </div>
         <div class="nx-cb">
           <p class="my-adv-lede" id="adv-headline">—</p>
+          <p class="my-task-summary" id="adv-task-summary">오늘의 숙제 0/0 완료 · 남은 숙제 0개 · 진행률 0%</p>
+          <div class="my-taskbars">
+            <div class="my-taskbar">
+              <div class="my-taskbar-head"><span>일일 숙제</span><b id="adv-daily-txt">0/0 완료</b></div>
+              <div class="nx-meter" aria-hidden="true"><div class="nx-meter-bar"><span id="adv-daily-meter"></span></div><b id="adv-daily-pct">0%</b></div>
+            </div>
+            <div class="my-taskbar">
+              <div class="my-taskbar-head"><span>주간 숙제</span><b id="adv-weekly-txt">0/0 완료</b></div>
+              <div class="nx-meter" aria-hidden="true"><div class="nx-meter-bar"><span id="adv-weekly-meter"></span></div><b id="adv-weekly-pct">0%</b></div>
+            </div>
+          </div>
           <div class="my-adv-stats" id="adv-stats"></div>
           <div class="my-adv-chips" id="adv-chips" role="group" aria-label="빠른 상담 질문"></div>
           <div class="my-adv-answer" id="adv-answer" aria-live="polite">
@@ -959,7 +1040,7 @@
       <p class="foot-brand">MY NEXA</p>
       <p class="foot-note">
         MY NEXA는 NEXA가 직접 굴리는 개인 대시보드입니다. 즐겨찾기·최근 방문·숙제 체크·보유 캐릭터·내 파티·코드 사용 기록은
-        모두 이용자 브라우저의 localStorage에만 저장되며 서버로 전송되지 않습니다. 숙제·코드·일정 정보는 2026-12-16 기준으로
+        모두 이용자 브라우저의 localStorage에만 저장되며 서버로 전송되지 않습니다. 숙제·코드·일정 정보는 2026-12-16 10:00(KST) 확인 기준으로
         실버 팰리스·원신·명조·스타레일·포켓몬 챔피언스 허브와 리딤 코드 센터·게임 캘린더를 대조해 정리한 비공식 자료이고,
         게임 이름과 상표는 각 권리자에게 있습니다.
       </p>
@@ -978,6 +1059,8 @@
   </div>
 </footer>
 
+<script src="/assets/js/nexa-shared-data.js?v=9fd5aaa4a0"></script>
+<script src="/assets/js/nexa-sync.js?v=9fd5aaa4a0"></script>
 <script>
 (function () {
   "use strict";
@@ -1155,24 +1238,17 @@
   ];
 
   /* ================================================================== 코드 */
-  /* 리딤 코드 센터(2026-12-16 04:00 KST 확인)의 활성 코드 중 핵심만 옮겼습니다.
-     g 값은 nexa:codes:used 의 키("게임:코드")와 같은 게임 id 입니다. */
-  var CODES = [
-    { g: "silver", label: "실버 팰리스", code: "SILVERPALACE1214", reward: "리액터 결정 1,600 · 온스 30,000 · 육성 재료", ends: "2026-12-22T00:59", s: "official" },
-    { g: "silver", label: "실버 팰리스", code: "JPOOH", reward: "온스 20,000 · 만물 연구 확장편 2", ends: "", s: "reported" },
-    { g: "silver", label: "실버 팰리스", code: "SP1214", reward: "온스 20,000 · 만물 연구 확장편 2", ends: "", s: "reported" },
-    { g: "genshin", label: "원신", code: "PJ2KEBRAYSRM", reward: "원석 60 · 모험가의 경험 5", ends: "2026-12-30", s: "official" },
-    { g: "genshin", label: "원신", code: "GENSHINGIFT", reward: "원석 50 · 영웅의 경험 3 (상시)", ends: "", s: "official" },
-    { g: "genshin", label: "원신", code: "BDDXLL2RKD9S", reward: "원석 60 · 모험가의 경험 5", ends: "", s: "official" },
-    { g: "wuwa", label: "명조", code: "WUTHERINGGIFT", reward: "별의 소리 50 · 공명 촉진제 2 (상시)", ends: "", s: "official" },
-    { g: "starrail", label: "스타레일", code: "2026HYFXOXO", reward: "성옥 60", ends: "2026-12-17", s: "official" },
-    { g: "starrail", label: "스타레일", code: "REDVELVETFR1", reward: "성옥 60", ends: "2026-12-17", s: "official" },
-    { g: "starrail", label: "스타레일", code: "STARRAILGIFT", reward: "성옥 50 · 여행 가이드 2 (상시)", ends: "", s: "official" },
-    { g: "pokemon", label: "포켓몬 챔피언스", code: "10M1NTRNR", reward: "퀵 쿠폰 100장", ends: "2026-12-31", s: "official" }
-  ];
-  /* 코드 게임 id ↔ 숙제 게임 slug */
-  /* 코드 탭의 게임 순서 (nexa:codes:used 키의 게임 id) */
-  var CODE_ORDER = ["silver", "genshin", "wuwa", "starrail", "pokemon"];
+  /* 리딤 코드는 site/static/js/nexa-shared-data.js 한 곳에서 읽습니다(활성 34개 + 만료 29개).
+     코드 센터와 같은 데이터·같은 localStorage 키(nexa:codes:used)를 쓰므로 수량과 만료 표기가 항상 같습니다. */
+  var CODE_DATA = window.NEXA_CODES || null;
+  var CODES = CODE_DATA ? CODE_DATA.active.slice(0) : [];
+  var EXPIRED_CODES = CODE_DATA ? CODE_DATA.expired.slice(0) : [];
+  var CODE_ORDER = CODE_DATA ? CODE_DATA.order.slice(0) : ["silver", "genshin", "wuwa", "starrail", "pokemon"];
+  var CODES_VERIFIED_AT = CODE_DATA ? CODE_DATA.verifiedAt : "2026-12-16 10:00 KST";
+  function codeExpiry(code, now) {
+    if (CODE_DATA) return CODE_DATA.expiryInfo(code, now || new Date());
+    return { tier: "unknown", label: "만료일 미정", detail: "", hours: null, dday: null, urgency: "", expired: false, dateLabel: "" };
+  }
 
   /* ================================================================== 일정 */
   /* 게임 캘린더의 일정 중 앞으로의 것만 옮겼습니다. g 값은 nexa:cal:games 의 키와 같습니다. */
@@ -1295,21 +1371,94 @@
     var s = new Date(t - back * 86400000);
     return s.getUTCFullYear() + "-" + pad(s.getUTCMonth() + 1) + "-" + pad(s.getUTCDate());
   }
-  function minutesToReset(resetHour) {
-    var p = kstParts(new Date());
-    var nowMin = Number(p.h) * 60 + Number(p.mi);
-    var resetMin = resetHour * 60;
-    var diff = resetMin - nowMin;
-    if (diff <= 0) diff += 1440;
-    return diff;
+  /* ===================================================== 서버 초기화 시간 (P1 #05) */
+  var SERVER_REGIONS = {
+    asia: { key: "asia", label: "아시아", utc: 8, badge: "아시아 (UTC+8)" },
+    america: { key: "america", label: "아메리카", utc: -5, badge: "아메리카 (UTC-5)" },
+    europe: { key: "europe", label: "유럽", utc: 1, badge: "유럽 (UTC+1)" }
+  };
+  var REGION_ORDER = ["asia", "america", "europe"];
+  /* 원신·스타레일·명조·실버 팰리스는 게임 서버 04:00 초기화라 지역에 따라 KST 시각이 바뀝니다.
+     아시아(UTC+8) 04:00 → 05:00 KST, 유럽(UTC+1) → 12:00 KST, 아메리카(UTC-5) → 18:00 KST.
+     LoL·TFT 는 한국 서버 자정(00:00 KST) 고정입니다. */
+  var RESET_RULES = {
+    "silver-palace": { serverHour: 4, mode: "region", weeklyDow: 1 },
+    "genshin": { serverHour: 4, mode: "region", weeklyDow: 1 },
+    "wuwa": { serverHour: 4, mode: "region", weeklyDow: 1 },
+    "starrail": { serverHour: 4, mode: "region", weeklyDow: 1 },
+    "lol": { serverHour: 0, mode: "kst", weeklyDow: 1 },
+    "tft": { serverHour: 0, mode: "kst", weeklyDow: 1 }
+  };
+  function serverRegionKey() {
+    var r = state && state.tasks ? state.tasks.region : "";
+    return SERVER_REGIONS[r] ? r : "asia";
   }
-  function resetCountdownText(resetHour) {
-    var diff = minutesToReset(resetHour);
-    var hh = Math.floor(diff / 60);
-    var mm = diff % 60;
-    if (hh <= 0) return "다음 리셋까지 " + mm + "분";
-    return "다음 리셋까지 " + hh + "시간 " + (mm ? mm + "분" : "");
+  function resetHourKST(slug) {
+    var rule = RESET_RULES[slug];
+    if (!rule) return 5;
+    if (rule.mode === "kst") return rule.serverHour;
+    var reg = SERVER_REGIONS[serverRegionKey()];
+    return (rule.serverHour + (9 - reg.utc) + 24) % 24;
   }
+  function hhmm(hour) { return pad(hour) + ":00"; }
+  function resetRuleText(slug) {
+    var h = resetHourKST(slug);
+    return "일일 " + hhmm(h) + " KST · 주간 월 " + hhmm(h) + " KST";
+  }
+  /* KST 시각 → 실제 Date (KST는 UTC+9 고정) */
+  function kstInstant(y, m, d, hour) {
+    return new Date(Date.UTC(Number(y), Number(m) - 1, Number(d), Number(hour), 0, 0) - 9 * 3600000);
+  }
+  function nextDailyReset(slug, now) {
+    var cur = now || new Date();
+    var p = kstParts(cur);
+    var t = kstInstant(p.y, p.m, p.d, resetHourKST(slug));
+    if (t.getTime() <= cur.getTime()) t = new Date(t.getTime() + 86400000);
+    return t;
+  }
+  function nextWeeklyReset(slug, now) {
+    var cur = now || new Date();
+    var p = kstParts(cur);
+    var base = new Date(Date.UTC(Number(p.y), Number(p.m) - 1, Number(p.d)));
+    var dow = base.getUTCDay(); /* 0=일 … 1=월 */
+    var add = (1 - dow + 7) % 7;
+    var t = kstInstant(p.y, p.m, Number(p.d) + add, resetHourKST(slug));
+    if (t.getTime() <= cur.getTime()) t = new Date(t.getTime() + 7 * 86400000);
+    return t;
+  }
+  function durationKo(ms) {
+    if (ms <= 0) return "0분";
+    var totalMin = Math.floor(ms / 60000);
+    if (totalMin < 1) return "1분 미만";
+    var days = Math.floor(totalMin / 1440);
+    var hh = Math.floor((totalMin % 1440) / 60);
+    var mm = totalMin % 60;
+    if (days > 0) return days + "일" + (hh ? " " + hh + "시간" : "") + (mm && days < 2 ? " " + mm + "분" : "");
+    if (hh > 0) return hh + "시간" + (mm ? " " + mm + "분" : "");
+    return mm + "분";
+  }
+  function nextResetSummary(slugs) {
+    var list = slugs && slugs.length ? slugs : enabledTaskGames();
+    if (!list.length) list = DEFAULT_TASK_GAMES.slice(0);
+    var now = new Date();
+    var bestD = null, bestW = null;
+    for (var i = 0; i < list.length; i++) {
+      var slug = list[i];
+      var d = nextDailyReset(slug, now);
+      var w = nextWeeklyReset(slug, now);
+      if (!bestD || d.getTime() < bestD.at.getTime()) bestD = { slug: slug, at: d, ms: d.getTime() - now.getTime() };
+      if (!bestW || w.getTime() < bestW.at.getTime()) bestW = { slug: slug, at: w, ms: w.getTime() - now.getTime() };
+    }
+    return { daily: bestD, weekly: bestW };
+  }
+  function serverSummaryText() {
+    var sm = nextResetSummary();
+    var reg = SERVER_REGIONS[serverRegionKey()];
+    var label = reg.label + " 서버 기준";
+    if (!sm.daily) return label;
+    return label + " · 다음 일일 초기화 " + (sm.daily.ms <= 2 * 3600000 ? "곧 (" + durationKo(sm.daily.ms) + " 후)" : durationKo(sm.daily.ms) + " 후");
+  }
+
   function parseStart(str) {
     if (!str) return null;
     var d = str.indexOf("T") > -1 ? new Date(str + ":00+09:00") : new Date(str + "T00:00:00+09:00");
@@ -1406,16 +1555,23 @@
   function loadTasks() {
     var raw = readJSON(LS.tasks, null);
     var t = {
-      v: 1, games: {}, reset: "04",
-      dailyKey: "", dailyDone: {}, weeklyKey: "", weeklyDone: {}
+      v: 2, games: {}, region: "asia",
+      dayKeys: {}, weekKeys: {}, dailyDone: {}, weeklyDone: {}
     };
     if (raw && typeof raw === "object" && !Array.isArray(raw)) {
       if (raw.games && typeof raw.games === "object") t.games = raw.games;
-      if (raw.reset === "00" || raw.reset === "04") t.reset = raw.reset;
+      if (raw.region && SERVER_REGIONS[raw.region]) t.region = raw.region;
       if (raw.dailyDone && typeof raw.dailyDone === "object") t.dailyDone = raw.dailyDone;
       if (raw.weeklyDone && typeof raw.weeklyDone === "object") t.weeklyDone = raw.weeklyDone;
-      if (typeof raw.dailyKey === "string") t.dailyKey = raw.dailyKey;
-      if (typeof raw.weeklyKey === "string") t.weeklyKey = raw.weeklyKey;
+      if (raw.dayKeys && typeof raw.dayKeys === "object") t.dayKeys = raw.dayKeys;
+      if (raw.weekKeys && typeof raw.weekKeys === "object") t.weekKeys = raw.weekKeys;
+      /* v1(단일 dailyKey/weeklyKey)에서 올라올 때: 기존 키를 게임별 시작 키로 옮겨 둡니다. */
+      if ((!raw.dayKeys || !Object.keys(raw.dayKeys).length) && typeof raw.dailyKey === "string" && raw.dailyKey) {
+        for (var dk = 0; dk < TASK_ORDER.length; dk++) t.dayKeys[TASK_ORDER[dk]] = raw.dailyKey;
+      }
+      if ((!raw.weekKeys || !Object.keys(raw.weekKeys).length) && typeof raw.weeklyKey === "string" && raw.weeklyKey) {
+        for (var wk0 = 0; wk0 < TASK_ORDER.length; wk0++) t.weekKeys[TASK_ORDER[wk0]] = raw.weeklyKey;
+      }
     }
     if (!Object.keys(t.games).length) {
       var picked = [];
@@ -1429,25 +1585,47 @@
     rollPeriods(true);
   }
 
-  function resetHour() { return state.tasks && state.tasks.reset === "00" ? 0 : 4; }
+  function clearPrefixed(map, prefix) {
+    if (!map) return;
+    var keys = Object.keys(map);
+    for (var i = 0; i < keys.length; i++) {
+      if (keys[i].indexOf(prefix) === 0) delete map[keys[i]];
+    }
+  }
 
-  /* 기준 시각이 지나면 일일/주간 체크를 비웁니다. */
+  /* 게임별 실제 KST 초기화 시각(일일·주간 분리)을 지나면 그 게임의 해당 체크만 비웁니다. */
   function rollPeriods(persist) {
     var t = state.tasks;
     if (!t) return false;
-    var hour = resetHour();
-    var day = periodDay(hour, new Date());
-    var week = periodWeek(day);
+    if (!t.dayKeys || typeof t.dayKeys !== "object") t.dayKeys = {};
+    if (!t.weekKeys || typeof t.weekKeys !== "object") t.weekKeys = {};
+    var now = new Date();
     var changed = false;
-    if (t.dailyKey !== day) {
-      if (t.dailyKey) t.dailyDone = {};
-      t.dailyKey = day;
-      changed = true;
+    var seen = {};
+    var slugs = TASK_ORDER.slice(0);
+    /* 꺼 둔 게임이어도 체크가 남아 있으면 함께 정리합니다. */
+    var dkeys = Object.keys(t.dailyDone || {}).concat(Object.keys(t.weeklyDone || {}));
+    for (var d = 0; d < dkeys.length; d++) {
+      var sg = dkeys[d].split(":")[0];
+      if (slugs.indexOf(sg) === -1 && TASKS[sg]) slugs.push(sg);
     }
-    if (t.weeklyKey !== week) {
-      if (t.weeklyKey) t.weeklyDone = {};
-      t.weeklyKey = week;
-      changed = true;
+    for (var i = 0; i < slugs.length; i++) {
+      var slug = slugs[i];
+      if (seen[slug]) continue;
+      seen[slug] = true;
+      var hour = resetHourKST(slug);
+      var day = periodDay(hour, now);
+      var week = periodWeek(day);
+      if (t.dayKeys[slug] !== day) {
+        if (t.dayKeys[slug] !== undefined) clearPrefixed(t.dailyDone, slug + ":");
+        t.dayKeys[slug] = day;
+        changed = true;
+      }
+      if (t.weekKeys[slug] !== week) {
+        if (t.weekKeys[slug] !== undefined) clearPrefixed(t.weeklyDone, slug + ":");
+        t.weekKeys[slug] = week;
+        changed = true;
+      }
     }
     if (changed && persist) saveTasks();
     return changed;
@@ -1482,20 +1660,32 @@
 
   function taskTotals() {
     var games = enabledTaskGames();
-    var total = 0, done = 0;
+    var d = { total: 0, done: 0 }, w = { total: 0, done: 0 };
     for (var i = 0; i < games.length; i++) {
       var def = TASKS[games[i]];
       if (!def) continue;
-      var groups = [["d", def.daily || []], ["w", def.weekly || []]];
+      var groups = [["d", def.daily || [], d], ["w", def.weekly || [], w]];
       for (var gi = 0; gi < groups.length; gi++) {
-        var kind = groups[gi][0], items = groups[gi][1];
+        var kind = groups[gi][0], items = groups[gi][1], bucket = groups[gi][2];
         for (var ii = 0; ii < items.length; ii++) {
-          total += 1;
-          if (isTaskDone(kind, games[i] + ":" + items[ii].k)) done += 1;
+          bucket.total += 1;
+          if (isTaskDone(kind, games[i] + ":" + items[ii].k)) bucket.done += 1;
         }
       }
     }
-    return { total: total, done: done };
+    function stat(x) {
+      return { total: x.total, done: x.done, left: x.total - x.done, pct: x.total ? Math.round(x.done * 100 / x.total) : 0 };
+    }
+    var daily = stat(d), weekly = stat(w);
+    var total = daily.total + weekly.total;
+    var done = daily.done + weekly.done;
+    var pct = total ? Math.round(done * 100 / total) : 0;
+    return {
+      total: total, done: done, left: total - done, pct: pct,
+      daily: daily, weekly: weekly,
+      text: "오늘의 숙제 " + done + "/" + total + " 완료 · 남은 숙제 " + (total - done) + "개 · 진행률 " + pct + "%",
+      detailText: "일일 " + daily.done + "/" + daily.total + " 완료 · 주간 " + weekly.done + "/" + weekly.total + " 완료"
+    };
   }
 
   function resolveChar(value) {
@@ -1623,6 +1813,7 @@
   }
 
   function loadCodesUsed() {
+    if (CODE_DATA) { state.codesUsed = CODE_DATA.loadUsed(); return; }
     var raw = readJSON(LS.codesUsed, {});
     var map = {};
     if (raw && typeof raw === "object" && !Array.isArray(raw)) {
@@ -1635,6 +1826,7 @@
   }
 
   function saveCodesUsed() {
+    if (CODE_DATA) { CODE_DATA.saveUsed(state.codesUsed); return; }
     writeJSON(LS.codesUsed, state.codesUsed);
   }
 
@@ -1674,22 +1866,46 @@
     var games = codeGameList();
     var filter = filterOverride || state.codeFilter;
     if (filter !== "all" && games.indexOf(filter) === -1) { filter = "all"; state.codeFilter = "all"; }
+    var now = new Date();
+    var base = CODE_DATA ? CODE_DATA.unusedList(state.codesUsed, now) : [];
     var out = [];
-    for (var i = 0; i < CODES.length; i++) {
-      var c = CODES[i];
+    for (var i = 0; i < base.length; i++) {
+      var c = base[i].code, info = base[i].info;
       if (filter !== "all" && c.g !== filter) continue;
-      if (state.codesUsed[c.g + ":" + c.code]) continue;
-      var dd = ddayOf(c.ends);
-      if (dd !== null && dd < 0) continue;
-      out.push({ c: c, dd: dd });
+      out.push({ c: c, info: info, dd: info.dday });
     }
-    out.sort(function (a, b) {
-      if (a.dd === null && b.dd === null) return 0;
-      if (a.dd === null) return 1;
-      if (b.dd === null) return -1;
-      return a.dd - b.dd;
-    });
     return out;
+  }
+
+  function codeTagHtml(info, c) {
+    var html = "";
+    if (c.s === "official") html += '<span class="my-tag" data-k="official">공식 확인</span>';
+    else html += '<span class="my-tag" data-k="reported">제보만</span>';
+    if (info.tier === "check") html += '<span class="my-tag" data-k="check">사용 가능 여부 확인 중</span>';
+    if (info.urgency === "urgent" || info.urgency === "soon") {
+      html += '<span class="my-tag" data-k="soon">' + (info.dday === 0 ? "오늘 만료 예정" : info.dday === 1 ? "내일 만료 예정" : "만료 예정") + '</span>';
+    }
+    return html;
+  }
+  function codeExpiryText(c, info) {
+    var x = info || codeExpiry(c);
+    if (x.tier === "check") return x.label + (x.detail ? " · " + x.detail : "");
+    if (x.tier === "exact" && !x.expired && x.dateLabel) return x.dateLabel + " KST까지 · " + x.label;
+    return x.label;
+  }
+  function codeDdayText(info) {
+    if (info.tier === "unknown" || info.dday === null) return "만료일 미정";
+    if (info.tier === "check") return "확인 중";
+    if (info.dday < 0) return "D+" + Math.abs(info.dday);
+    if (info.dday === 0) return "오늘";
+    if (info.dday === 1) return "내일";
+    return "D-" + info.dday;
+  }
+  function codeDdayUrgency(info) {
+    if (info.urgency === "urgent") return "urgent";
+    if (info.urgency === "soon") return "soon";
+    if (info.expired) return "past";
+    return "";
   }
 
   function upcomingEvents(spanDays) {
@@ -1709,17 +1925,101 @@
   /* ================================================================== 렌더 */
   function renderKpis() {
     var totals = taskTotals();
-    var codes = unusedCodes("all").length;
+    var sum = CODE_DATA ? CODE_DATA.summarize(state.codesUsed, new Date()) : { unused: unusedCodes("all").length, total: CODES.length };
     var events = upcomingEvents(EVENT_SPAN_DAYS).length;
     setText("kpi-favs", state.favs.length);
     setText("kpi-tasks", totals.done + "/" + totals.total);
-    setText("kpi-codes", codes);
+    setText("kpi-codes", sum.unused + "/" + sum.total);
     setText("kpi-events", events);
     setText("my-chip", "숙제 " + totals.done + "/" + totals.total);
     setText("tab-n-favs", state.favs.length);
     setText("tab-n-tasks", totals.done + "/" + totals.total);
     setText("tab-n-roster", state.roster.length);
-    setText("tab-n-codes", codes);
+    setText("tab-n-codes", sum.unused + "/" + sum.total);
+  }
+
+  /* ------------------------------------------------- 숙제 진행률 UI (P1 #02) */
+  function setBar(id, pct) {
+    var el = $(id);
+    if (el) el.style.width = pct + "%";
+  }
+  /* 대시보드 개요·숙제 탭·게임 비서에 같은 문장과 같은 진행률 바를 그립니다. */
+  function renderTaskProgressUI() {
+    var totals = taskTotals();
+    var d = totals.daily, w = totals.weekly;
+    setText("ov-task-summary", totals.text);
+    setText("ov-daily-txt", d.done + "/" + d.total + " 완료");
+    setText("ov-daily-pct", d.pct + "%");
+    setBar("ov-daily-meter", d.pct);
+    setText("ov-weekly-txt", w.done + "/" + w.total + " 완료");
+    setText("ov-weekly-pct", w.pct + "%");
+    setBar("ov-weekly-meter", w.pct);
+    setText("task-summary", totals.text);
+    setText("task-daily-txt", d.done + "/" + d.total + " 완료");
+    setText("task-daily-pct", d.pct + "%");
+    setBar("task-daily-meter", d.pct);
+    setText("task-weekly-txt", w.done + "/" + w.total + " 완료");
+    setText("task-weekly-pct", w.pct + "%");
+    setBar("task-weekly-meter", w.pct);
+    setText("adv-task-summary", totals.text);
+    setText("adv-daily-txt", d.done + "/" + d.total + " 완료");
+    setText("adv-daily-pct", d.pct + "%");
+    setBar("adv-daily-meter", d.pct);
+    setText("adv-weekly-txt", w.done + "/" + w.total + " 완료");
+    setText("adv-weekly-pct", w.pct + "%");
+    setBar("adv-weekly-meter", w.pct);
+    return totals;
+  }
+
+  /* ------------------------------------------------- 서버 초기화 표 (P1 #05) */
+  function renderResetTable() {
+    var box = $("reset-table");
+    var now = new Date();
+    var region = SERVER_REGIONS[serverRegionKey()];
+    if (!box) return;
+    var html = "";
+    for (var i = 0; i < TASK_ORDER.length; i++) {
+      var slug = TASK_ORDER[i];
+      var def = TASKS[slug];
+      if (!def) continue;
+      var rule = RESET_RULES[slug] || {};
+      var on = state.tasks && state.tasks.games[slug] === true;
+      var nd = nextDailyReset(slug, now), nw = nextWeeklyReset(slug, now);
+      var dms = nd.getTime() - now.getTime(), wms = nw.getTime() - now.getTime();
+      var soonD = dms <= 2 * 3600000;
+      var sourceText = rule.mode === "kst"
+        ? "KR 서버 자정 (UTC+9)"
+        : (region.label + " 서버 " + hhmm(rule.serverHour || 4) + " (UTC" + (region.utc > 0 ? "+" : "") + region.utc + ")");
+      html += '<div class="my-rt" data-on="' + (on ? "true" : "false") + '" data-g="' + esc(slug) + '">' +
+        '<div class="my-rt-top"><b>' + esc(def.label) + '</b>' +
+          '<small>' + esc(on ? "숙제 켬" : "숙제 끔") + '</small></div>' +
+        '<p class="my-rt-rule">' + esc(resetRuleText(slug)) + ' · ' + esc(sourceText) + '</p>' +
+        '<div class="my-rt-times">' +
+          '<span>다음 일일 <b>' + esc(durationKo(dms)) + ' 후</b></span>' +
+          '<span>다음 주간 <b>' + esc(durationKo(wms)) + ' 후</b></span>' +
+        '</div>' +
+        '<p class="my-rt-soon" data-urgent="' + (soonD ? "true" : "false") + '">' +
+          (soonD ? "초기화 직전 · " + esc(durationKo(dms)) + " 남음" : "다음 일일 초기화까지 " + esc(durationKo(dms))) +
+        '</p>' +
+      '</div>';
+    }
+    box.innerHTML = html;
+    var rl = $("reset-region-label");
+    if (rl) rl.textContent = region.label + " 서버";
+    var seg = document.querySelectorAll ? document.querySelectorAll("[data-server-region]") : [];
+    if (seg && seg.length) {
+      for (var sgi = 0; sgi < seg.length; sgi++) {
+        seg[sgi].setAttribute("aria-pressed", seg[sgi].getAttribute("data-server-region") === serverRegionKey() ? "true" : "false");
+      }
+    }
+    var sm = nextResetSummary();
+    if (sm.daily) {
+      var name = TASKS[sm.daily.slug] ? TASKS[sm.daily.slug].label + " · " : "";
+      setText("reset-next", (sm.daily.ms <= 2 * 3600000 ? "초기화 직전 · " : "가장 가까운 일일 초기화 ") +
+        name + durationKo(sm.daily.ms) + (sm.daily.ms <= 2 * 3600000 ? " 남음" : " 후"));
+    } else {
+      setText("reset-next", "다음 초기화 —");
+    }
   }
 
   function setText(id, value) {
@@ -1835,17 +2135,10 @@
     var body = $("task-body");
     var games = enabledTaskGames();
     var totals = taskTotals();
-    setText("task-progress", totals.done + " / " + totals.total);
-    var hour = resetHour();
-    setText("task-period", (state.tasks.reset === "00" ? "자정" : "04:00") + " 기준 · " + resetCountdownText(hour));
-
-    var seg = document.querySelectorAll ? document.querySelectorAll("[data-reset-mode]") : [];
-    if (seg && seg.length) {
-      for (var s = 0; s < seg.length; s++) {
-        seg[s].setAttribute("aria-pressed", seg[s].getAttribute("data-reset-mode") === state.tasks.reset ? "true" : "false");
-      }
-    }
-    setText("reset-next", resetCountdownText(hour));
+    setText("task-progress", totals.done + " / " + totals.total + " 완료");
+    setText("task-period", serverSummaryText());
+    renderTaskProgressUI();
+    renderResetTable();
 
     if (!body) return;
     if (!games.length) {
@@ -1881,11 +2174,12 @@
         }
         items += "</div>";
       }
+      var dLeftMs = nextDailyReset(slug, new Date()).getTime() - new Date().getTime();
       html += '<div class="my-group">' +
         '<div class="my-gh">' +
           '<a class="my-gh-name" href="' + esc(g.href) + '">' + esc(def.label) + '</a>' +
-          '<small>일일 ' + dDone + '/' + dTotal + ' · 주간 ' + wDone + '/' + wTotal + '</small>' +
-          '<span class="my-reset-note">' + esc(def.resetNote) + '</span>' +
+          '<small>일일 ' + dDone + '/' + dTotal + ' 완료 · 주간 ' + wDone + '/' + wTotal + ' 완료</small>' +
+          '<span class="my-reset-note">' + esc(resetRuleText(slug)) + ' · 다음 일일 ' + esc(durationKo(dLeftMs)) + ' 후</span>' +
         '</div>' + items +
       '</div>';
     }
@@ -1893,13 +2187,9 @@
   }
 
   function renderOverviewTasks() {
-    var totals = taskTotals();
-    var pct = totals.total ? Math.round(totals.done * 100 / totals.total) : 0;
-    setText("ov-count", totals.done + " / " + totals.total);
-    setText("ov-pct", pct + "%");
-    setText("ov-period", (state.tasks.reset === "00" ? "자정" : "04:00") + " 기준 · " + resetCountdownText(resetHour()));
-    var bar = $("ov-meter");
-    if (bar) bar.style.width = pct + "%";
+    var totals = renderTaskProgressUI();
+    setText("ov-count", totals.done + " / " + totals.total + " 완료");
+    setText("ov-period", serverSummaryText());
 
     var note = $("ov-done");
     if (note) note.hidden = !(totals.total > 0 && totals.done === totals.total);
@@ -1940,11 +2230,11 @@
 
   function renderRail() {
     var totals = taskTotals();
-    var pct = totals.total ? Math.round(totals.done * 100 / totals.total) : 0;
+    var pct = totals.pct;
     setText("rail-pct", pct + "%");
-    setText("rail-count", totals.done + " / " + totals.total);
+    setText("rail-count", totals.done + " / " + totals.total + " 완료");
     setText("rail-count2", totals.done + "/" + totals.total);
-    setText("rail-period", (state.tasks.reset === "00" ? "자정" : "04:00") + " 리셋");
+    setText("rail-period", SERVER_REGIONS[serverRegionKey()].label + " 서버 기준");
     var bar = $("rail-meter");
     if (bar) bar.style.width = pct + "%";
 
@@ -2076,23 +2366,37 @@
     var list = $("codes-list");
     var gamesBox = $("codes-games");
     var items = unusedCodes();
-    setText("codes-count", items.length);
-    setText("ov-codes-note", "안 쓴 코드 " + unusedCodes("all").length + "개 · 14일 내 일정 " + upcomingEvents(EVENT_SPAN_DAYS).length + "건");
+    var allItems = unusedCodes("all");
+    var now = new Date();
+    var sum = CODE_DATA ? CODE_DATA.summarize(state.codesUsed, now)
+      : { unused: allItems.length, total: CODES.length, official: 0, reported: 0, urgent: 0, soon: 0, check: 0, unknownDate: 0 };
+    setText("codes-count", sum.unused + " / " + sum.total);
+    setText("ov-codes-note", "전체 미사용 " + sum.unused + "개 중 추천 " + Math.min(MAX_CODES_OV, allItems.length) + "개 · 14일 내 일정 " + upcomingEvents(EVENT_SPAN_DAYS).length + "건");
+
+    var summaryEl = $("codes-summary");
+    if (summaryEl) {
+      var filterLabel = state.codeFilter === "all" ? null : (EVENT_GAMES[state.codeFilter] || state.codeFilter);
+      var countsHtml = "공식 확인 <b>" + sum.official + "</b> · 제보만 <b>" + sum.reported + "</b>" +
+        " · 7일 내 만료 <b>" + (sum.urgent + sum.soon) + "</b> · 만료일 미정 <b>" + sum.unknownDate + "</b>" +
+        " · 확인 중 <b>" + sum.check + "</b>";
+      summaryEl.innerHTML = filterLabel
+        ? "전체 미사용 <b>" + sum.unused + "</b>개 중 추천 <b>" + items.length + "</b>개 (" + esc(filterLabel) + ") · " + countsHtml
+        : "전체 미사용 <b>" + sum.unused + " / " + sum.total + "</b> (" + sum.total + "개 중) · " + countsHtml;
+    }
+    var ovHead = $("ov-codes-head");
+    if (ovHead) ovHead.textContent = "아직 안 쓴 코드 · 전체 미사용 " + sum.unused + "개 중 추천 " + Math.min(MAX_CODES_OV, allItems.length) + "개";
 
     if (gamesBox) {
       var allGames = codeGameList();
+      var baseUnused = CODE_DATA ? CODE_DATA.unusedList(state.codesUsed, now) : [];
       var chips = '<button type="button" class="my-chip" data-code-filter="all" aria-pressed="' +
-        (state.codeFilter === "all" ? "true" : "false") + '">전체<small>' + allGames.length + '</small></button>';
+        (state.codeFilter === "all" ? "true" : "false") + '">전체<small>' + sum.unused + '</small></button>';
       for (var g = 0; g < allGames.length; g++) {
         var gid = allGames[g];
         var label = EVENT_GAMES[gid] || gid;
         var n = 0;
-        for (var ci = 0; ci < CODES.length; ci++) {
-          if (CODES[ci].g !== gid) continue;
-          if (state.codesUsed[gid + ":" + CODES[ci].code]) continue;
-          var dd0 = ddayOf(CODES[ci].ends);
-          if (dd0 !== null && dd0 < 0) continue;
-          n += 1;
+        for (var ci = 0; ci < baseUnused.length; ci++) {
+          if (baseUnused[ci].code.g === gid) n += 1;
         }
         chips += '<button type="button" class="my-chip" data-code-filter="' + esc(gid) + '" aria-pressed="' +
           (state.codeFilter === gid ? "true" : "false") + '">' + esc(label) + '<small>' + n + '</small></button>';
@@ -2104,17 +2408,16 @@
       var html = "";
       for (var i = 0; i < items.length; i++) {
         var c = items[i].c;
-        var dd = items[i].dd;
+        var info = items[i].info;
         html += '<li class="my-item my-item--box">' +
           '<div class="my-item-top">' +
             '<span class="gtag" data-g="' + esc(c.g) + '">' + esc(c.label) + '</span>' +
-            (c.s === "reported" ? '<span class="ttag" data-t="event">제보만</span>' : '') +
+            codeTagHtml(info, c) +
             '<button type="button" class="my-code" data-copy="' + esc(c.code) + '" ' +
               'aria-label="' + esc(c.code) + ' 복사" title="눌러서 복사">' + esc(c.code) + '</button>' +
-            '<span class="my-dday" data-u="' + ddayUrgency(dd) + '">' +
-              (dd === null ? "상시·미표기" : esc(ddayText(dd))) + '</span>' +
+            '<span class="my-dday" data-u="' + codeDdayUrgency(info) + '">' + esc(codeDdayText(info)) + '</span>' +
           '</div>' +
-          '<p class="my-sub">' + esc(c.reward) + " · " + esc(endsLabel(c.ends)) + '</p>' +
+          '<p class="my-sub">' + esc(c.reward) + ' · ' + esc(codeExpiryText(c, info)) + '</p>' +
           '<label class="my-used"><input type="checkbox" data-used="' + esc(c.g + ":" + c.code) + '"> 사용 완료</label>' +
         '</li>';
       }
@@ -2171,16 +2474,16 @@
     var items = unusedCodes("all");
     var html = "";
     for (var i = 0; i < items.length && i < MAX_CODES_OV; i++) {
-      var c = items[i].c;
+      var c = items[i].c, info = items[i].info;
       html += '<li class="my-item my-item--box">' +
         '<div class="my-item-top">' +
           '<span class="gtag" data-g="' + esc(c.g) + '">' + esc(c.label) + '</span>' +
+          codeTagHtml(info, c) +
           '<button type="button" class="my-code" data-copy="' + esc(c.code) + '" ' +
             'aria-label="' + esc(c.code) + ' 복사" title="눌러서 복사">' + esc(c.code) + '</button>' +
-          '<span class="my-dday" data-u="' + ddayUrgency(items[i].dd) + '">' +
-            (items[i].dd === null ? "상시" : esc(ddayText(items[i].dd))) + '</span>' +
+          '<span class="my-dday" data-u="' + codeDdayUrgency(info) + '">' + esc(codeDdayText(info)) + '</span>' +
         '</div>' +
-        '<p class="my-sub">' + esc(c.reward) + '</p>' +
+        '<p class="my-sub">' + esc(c.reward) + ' · ' + esc(codeExpiryText(c, info)) + '</p>' +
       '</li>';
     }
     box.innerHTML = html;
@@ -2290,22 +2593,38 @@
     return p.h + ":" + p.mi;
   }
 
-  function advResetTimeLabel() {
-    var hour = resetHour();
-    return (hour < 10 ? "0" : "") + hour + ":00";
+  function advResetTimeLabel(slug) {
+    return hhmm(resetHourKST(slug || (DEFAULT_TASK_GAMES[0]))) + " KST";
   }
 
-  /* 다음 주간 초기화(월 04:00 KST)까지 남은 시간 */
-  function advHoursToWeekReset() {
-    var p = kstParts(new Date());
-    var t = Date.UTC(Number(p.y), Number(p.m) - 1, Number(p.d));
-    var dow = new Date(t).getUTCDay();
-    var nowMin = Number(p.h) * 60 + Number(p.mi);
-    var resetMin = resetHour() * 60;
-    if (dow === 1 && nowMin < resetMin) return (resetMin - nowMin) / 60;
-    var add = (8 - dow) % 7;
-    if (add === 0) add = 7;
-    return add * 24 + (resetMin - nowMin) / 60;
+  /* 게임별 다음 주간 초기화(월요일, 해당 게임 KST 초기화 시각)까지 남은 시간 */
+  function advHoursToWeekReset(slug) {
+    var cur = new Date();
+    return Math.max(0, (nextWeeklyReset(slug || DEFAULT_TASK_GAMES[0], cur).getTime() - cur.getTime()) / 3600000);
+  }
+
+  /* ------------------------------------------------- 코드 만료 표기 도우미 (P1 #03) */
+  function advCodeBadgeText(info) {
+    if (!info) return "만료일 미정";
+    if (info.tier === "exact") return info.expired ? "만료됨" : info.label; /* "12시간 36분 남음" */
+    if (info.tier === "check") return "확인 중";
+    if (info.tier === "date") {
+      if (info.dday === 0) return "오늘";
+      if (info.dday === 1) return "내일";
+      return info.dday < 0 ? "만료됨" : "D-" + info.dday;
+    }
+    return "만료일 미정";
+  }
+  function advCodePhrase(info) {
+    if (!info) return "만료일 미정";
+    if (info.tier === "exact" && !info.expired) return info.label.replace(/ 남음$/, " 남았습니다");
+    return info.label + "입니다";
+  }
+  function advCodeDetailText(info) {
+    if (!info) return "만료일 미정";
+    if (info.tier === "check" && info.detail) return info.label + " (" + info.detail + ")";
+    if (info.tier === "exact" && !info.expired && info.dateLabel) return info.dateLabel + " KST까지 · " + info.label;
+    return info.label;
   }
 
   /* 코드 게임 id ↔ 숙제 게임 slug */
@@ -2347,29 +2666,40 @@
       leftTotal += openD.length + openW.length;
       totalTotal += dList.length + wList.length;
       doneTotal += dDone + wDone;
+      var nowD = new Date();
+      var dHours = Math.max(0, (nextDailyReset(slug, nowD).getTime() - nowD.getTime()) / 3600000);
+      var wHours = Math.max(0, (nextWeeklyReset(slug, nowD).getTime() - nowD.getTime()) / 3600000);
       if (openD.length) {
-        daily.push({ slug: slug, label: def.label, left: openD.length, total: dList.length, done: dDone, open: openD });
+        daily.push({ slug: slug, label: def.label, left: openD.length, total: dList.length, done: dDone, open: openD,
+          hours: dHours, resetLabel: hhmm(resetHourKST(slug)) + " KST" });
       }
       if (openW.length) {
-        weekly.push({ slug: slug, label: def.label, left: openW.length, total: wList.length, done: wDone, open: openW });
+        weekly.push({ slug: slug, label: def.label, left: openW.length, total: wList.length, done: wDone, open: openW,
+          hours: wHours, resetLabel: "월 " + hhmm(resetHourKST(slug)) + " KST" });
       }
     }
 
+    /* 코드 만료 분류 — 정확한 시각(expireAt)만 시간을 세고, 날짜만 있으면 날짜(D-day) 기준으로 나눕니다. */
     var codes = { urgent: [], soon: [], later: [] };
     for (var c = 0; c < CODES.length; c++) {
       var code = CODES[c];
       if (state.codesUsed[code.g + ":" + code.code]) continue;
-      var h = advHoursUntil(code.ends);
-      var dd = ddayOf(code.ends);
-      if (dd !== null && dd < 0) continue;
-      if (h !== null && h <= 0) continue; /* 오늘 이미 지난 시각 */
-      var row = { c: code, h: h, dd: dd };
-      if (h !== null && h <= ADV_URGENT_HOURS) codes.urgent.push(row);
-      else if (h !== null && h <= ADV_SOON_DAYS * 24) codes.soon.push(row);
+      var info = codeExpiry(code, new Date());
+      if (info.expired) continue;
+      var sortAt = CODE_DATA ? CODE_DATA.sortTime(code, new Date()) : Infinity;
+      var row = { c: code, info: info, h: info.hours, dd: info.dday, at: sortAt };
+      if (info.urgency === "urgent") codes.urgent.push(row);
+      else if (info.urgency === "soon") codes.soon.push(row);
       else codes.later.push(row);
     }
-    codes.urgent.sort(function (a, b) { return a.h - b.h; });
-    codes.soon.sort(function (a, b) { return a.h - b.h; });
+    function byCodeAt(a, b) {
+      var x = a.at === null || a.at === undefined ? Infinity : a.at;
+      var y = b.at === null || b.at === undefined ? Infinity : b.at;
+      if (x !== y) return x - y;
+      return ORDER_GAME_INDEX(a.c.g) - ORDER_GAME_INDEX(b.c.g);
+    }
+    codes.urgent.sort(byCodeAt);
+    codes.soon.sort(byCodeAt);
 
     var events = [];
     for (var e = 0; e < EVENTS.length; e++) {
@@ -2388,21 +2718,44 @@
       if (ownedSet[SP_ROSTER[s].id]) owned.push(SP_ROSTER[s]);
     }
 
+    /* 가장 가까운 일일/주간 초기화(게임별 실제 KST 초기화 시각 기준) */
+    var nowRes = new Date();
+    var resetHours = null, weekHours = null;
+    var checkGames = games.length ? games : DEFAULT_TASK_GAMES.slice(0);
+    for (var rg = 0; rg < checkGames.length; rg++) {
+      var dh = (nextDailyReset(checkGames[rg], nowRes).getTime() - nowRes.getTime()) / 3600000;
+      var wh = (nextWeeklyReset(checkGames[rg], nowRes).getTime() - nowRes.getTime()) / 3600000;
+      if (resetHours === null || dh < resetHours) resetHours = dh;
+      if (weekHours === null || wh < weekHours) weekHours = wh;
+    }
+    if (resetHours === null) resetHours = 0;
+    if (weekHours === null) weekHours = 0;
+
+    var totals = taskTotals();
     return {
       favSet: favSet,
       games: games,
       daily: daily,
       weekly: weekly,
-      leftTotal: leftTotal,
-      totalTotal: totalTotal,
-      doneTotal: doneTotal,
+      leftTotal: totals.left,
+      totalTotal: totals.total,
+      doneTotal: totals.done,
+      pct: totals.pct,
+      taskText: totals.text,
+      dailyStat: totals.daily,
+      weeklyStat: totals.weekly,
       codes: codes,
       events: events,
       owned: owned,
-      resetHours: minutesToReset(resetHour()) / 60,
-      weekHours: advHoursToWeekReset(),
+      resetHours: resetHours,
+      weekHours: weekHours,
       party: state.party ? state.party.members.slice(0) : []
     };
+  }
+
+  function ORDER_GAME_INDEX(g) {
+    var idx = CODE_ORDER.indexOf(g);
+    return idx === -1 ? CODE_ORDER.length : idx;
   }
 
   function advRewardText(rewards) {
@@ -2413,14 +2766,15 @@
     return uniq.join(" / ");
   }
 
-  /* 같은 게임·같은 만료 시각의 코드를 한 줄로 묶습니다. */
+  /* 같은 게임·같은 만료 표기의 코드를 한 줄로 묶습니다. */
   function advCodeGroups(rows) {
     var map = {}, order = [], out = [];
     for (var i = 0; i < rows.length; i++) {
       var c = rows[i].c;
-      var key = c.g + "|" + (c.ends || "always");
+      var info = rows[i].info || codeExpiry(c);
+      var key = c.g + "|" + (c.expireAt || c.expireDate || c.ends || "unknown") + "|" + (info.tier === "check" ? "check" : "");
       if (!map[key]) {
-        map[key] = { g: c.g, label: c.label, ends: c.ends, h: rows[i].h, dd: rows[i].dd, codes: [], rewards: [] };
+        map[key] = { g: c.g, label: c.label, info: info, h: rows[i].h, dd: rows[i].dd, codes: [], rewards: [] };
         order.push(key);
       }
       map[key].codes.push(c.code);
@@ -2556,16 +2910,21 @@
     var urgent = advCodeGroups(snap.codes.urgent);
     for (var i = 0; i < urgent.length; i++) {
       var grp = urgent[i];
-      var score = grp.h <= 12 ? 980 - grp.h * 4 : 880 - (grp.h - 12) * 2;
+      var info = grp.info || codeExpiry(urgent[i].c || {});
+      var score = 880;
+      if (info.tier === "exact" && info.hours !== null) score = info.hours <= 12 ? 980 - info.hours * 4 : 880 - (info.hours - 12) * 2;
+      else if (info.dday !== null) score = info.dday <= 1 ? 960 - info.dday * 10 : 860 - (info.dday - 1) * 2;
+      else score = 700;
       out.push({
         k: "code",
         tag: "코드",
         g: advTagKey(advSlugOfCode(grp.g)),
         score: score,
-        hours: grp.h,
-        urgent: advUrgency(grp.h),
+        hours: null,
+        badge: advCodeBadgeText(info),
+        urgent: info.urgency || "",
         title: grp.label + " 코드 " + (grp.codes.length > 1 ? grp.codes.length + "개 " : "") + "복사",
-        why: advRewardText(grp.rewards) + " · " + advDuration(grp.h) + " 만료",
+        why: advRewardText(grp.rewards) + " · " + advCodeDetailText(info),
         codes: grp.codes.slice(0),
         href: gameOf(advSlugOfCode(grp.g)).href,
         hrefLabel: grp.label + " 열기"
@@ -2592,10 +2951,10 @@
       });
     }
 
-    var resetH = snap.resetHours;
-    var dailyBoost = resetH <= 10 ? (10 - resetH) * 12 : 0;
     for (var d = 0; d < snap.daily.length; d++) {
       var day = snap.daily[d];
+      var dayH = day.hours === null || day.hours === undefined ? snap.resetHours : day.hours;
+      var dailyBoost = dayH <= 10 ? (10 - dayH) * 12 : 0;
       var open = [];
       for (var oi = 0; oi < day.open.length && oi < 2; oi++) open.push(day.open[oi].t);
       out.push({
@@ -2603,19 +2962,20 @@
         tag: "일일",
         g: advTagKey(day.slug),
         score: 430 + dailyBoost + (snap.favSet[day.slug] ? 10 : 0),
-        hours: resetH,
-        urgent: advUrgency(resetH),
+        hours: dayH,
+        urgent: advUrgency(dayH),
         title: day.label + " 일일 " + day.left + "개 남음",
-        why: open.join(" · ") + " — 리셋까지 " + advDuration(resetH) + " (체크 " + day.done + "/" + day.total + ")",
+        why: open.join(" · ") + " — " + (day.resetLabel || advResetTimeLabel(day.slug)) + " 초기화까지 " + advDuration(dayH) + " (체크 " + day.done + "/" + day.total + ")",
         href: gameOf(day.slug).href,
         hrefLabel: day.label + " 열기",
         goto: "tasks"
       });
     }
 
-    var weekBoost = snap.weekHours <= 60 ? (60 - snap.weekHours) * 2 : 0;
     for (var w = 0; w < snap.weekly.length; w++) {
       var wk = snap.weekly[w];
+      var wkH = wk.hours === null || wk.hours === undefined ? snap.weekHours : wk.hours;
+      var weekBoost = wkH <= 60 ? (60 - wkH) * 2 : 0;
       var wopen = [];
       for (var wi = 0; wi < wk.open.length && wi < 2; wi++) wopen.push(wk.open[wi].t);
       out.push({
@@ -2623,10 +2983,10 @@
         tag: "주간",
         g: advTagKey(wk.slug),
         score: 330 + weekBoost,
-        hours: snap.weekHours,
-        urgent: advUrgency(snap.weekHours),
+        hours: wkH,
+        urgent: advUrgency(wkH),
         title: wk.label + " 주간 " + wk.left + "개 남음",
-        why: wopen.join(" · ") + " — 주간 초기화까지 " + advDuration(snap.weekHours),
+        why: wopen.join(" · ") + " — " + (wk.resetLabel || advResetTimeLabel(wk.slug)) + " 주간 초기화까지 " + advDuration(wkH),
         href: gameOf(wk.slug).href,
         hrefLabel: wk.label + " 열기",
         goto: "tasks"
@@ -2691,7 +3051,8 @@
     var parts = [], tail = [];
     var urgent = advCodeGroups(snap.codes.urgent);
     if (urgent.length) {
-      parts.push("<b>" + esc(urgent[0].label) + " 코드 " + urgent[0].codes.length + "개</b>가 " + esc(advDuration(urgent[0].h)) + " 만료됩니다");
+      var ug = urgent[0];
+      parts.push("<b>" + esc(ug.label) + " 코드 " + ug.codes.length + "개</b> " + esc(advCodePhrase(ug.info)));
     }
     var maint = null;
     for (var i = 0; i < snap.events.length; i++) {
@@ -2703,13 +3064,13 @@
     if (!parts.length) {
       var soon = advCodeGroups(snap.codes.soon);
       if (soon.length) {
-        parts.push("마감이 가까운 코드는 <b>" + esc(soon[0].label) + " " + soon[0].codes.length + "개</b>(" + esc(advDuration(soon[0].h)) + ")입니다");
+        parts.push("마감이 가까운 코드는 <b>" + esc(soon[0].label) + " " + soon[0].codes.length + "개</b> — " + esc(advCodePhrase(soon[0].info)));
       } else {
         parts.push("지금 바로 마감되는 쿠폰은 없습니다");
       }
     }
     if (snap.totalTotal) {
-      tail.push("숙제는 <b>" + snap.leftTotal + "개</b> 남았고 일일 리셋까지 " + esc(advDuration(snap.resetHours)) + "입니다");
+      tail.push("오늘의 숙제 " + snap.doneTotal + "/" + snap.totalTotal + " 완료 · 남은 숙제 " + snap.leftTotal + "개 · 진행률 " + snap.pct + "% (일일 " + snap.dailyStat.done + "/" + snap.dailyStat.total + " · 주간 " + snap.weeklyStat.done + "/" + snap.weeklyStat.total + ")이고 일일 초기화까지 " + esc(advDuration(snap.resetHours)) + "입니다");
     } else {
       tail.push("숙제로 켠 게임이 아직 없습니다");
     }
@@ -2729,7 +3090,7 @@
     var top = [];
     var urgent = advCodeGroups(snap.codes.urgent);
     if (urgent.length) {
-      top.push("<b>" + esc(urgent[0].label) + " 코드 " + urgent[0].codes.length + "개</b>가 " + esc(advDuration(urgent[0].h)) + " 만료");
+      top.push("<b>" + esc(urgent[0].label) + " 코드 " + urgent[0].codes.length + "개</b> · " + esc(advCodePhrase(urgent[0].info)));
     }
     var maint = null;
     for (var i = 0; i < snap.events.length; i++) {
@@ -2737,7 +3098,8 @@
     }
     if (maint) top.push("<b>" + esc(advGameLabel(maint.ev.g)) + " 점검</b> " + esc(advDuration(maint.h)) + " 시작");
     if (!top.length) top.push("마감 임박 코드 없음");
-    top.push("숙제 <b>" + snap.leftTotal + "/" + snap.totalTotal + "</b> · 일일 리셋 " + esc(advDuration(snap.resetHours)));
+    top.push("오늘의 숙제 " + snap.doneTotal + "/" + snap.totalTotal + " 완료 · 남은 숙제 " + snap.leftTotal + "개 · 진행률 " + snap.pct + "% · 일일 " + snap.dailyStat.done + "/" + snap.dailyStat.total + " 완료 · 주간 " + snap.weeklyStat.done + "/" + snap.weeklyStat.total + " 완료");
+    top.push("가장 가까운 일일 초기화까지 " + esc(advDuration(snap.resetHours)));
     return top.join(" · ") + ".";
   }
 
@@ -2754,23 +3116,24 @@
     var nowLabel = "지금 " + advClock();
     var urgent = advCodeGroups(snap.codes.urgent);
     for (var i = 0; i < urgent.length; i++) {
-      add("now", 0, nowLabel, urgent[i].label + " " + urgent[i].codes.join(", ") + " 복사 — " + advDuration(urgent[i].h) + " 만료", "rose");
+      add("now", 0, nowLabel, urgent[i].label + " " + urgent[i].codes.join(", ") + " 복사 — " + advCodeDetailText(urgent[i].info), "rose");
     }
     for (var d = 0; d < snap.daily.length; d++) {
       var day = snap.daily[d];
       var first = day.open[0] ? day.open[0].t : "";
       add("now", 0, nowLabel, day.label + " 일일 " + day.left + "개" + (first ? " — " + first : ""), "");
     }
-    var resetLabel = "리셋 전 " + advResetTimeLabel();
-    if (snap.daily.length) {
-      var dleft = 0;
-      for (var d2 = 0; d2 < snap.daily.length; d2++) dleft += snap.daily[d2].left;
-      add("reset", snap.resetHours, resetLabel, "일일 항목 " + dleft + "개가 " + advResetTimeLabel() + " KST에 비워집니다 — 그 전에 마무리", "amber");
+    for (var rd = 0; rd < snap.daily.length; rd++) {
+      var dayR = snap.daily[rd];
+      add("reset_d_" + dayR.slug, dayR.hours, "리셋 전 " + dayR.resetLabel,
+        dayR.label + " 일일 항목 " + dayR.left + "개가 " + dayR.resetLabel + "에 비워집니다 — " + advDuration(dayR.hours) + " 남음",
+        dayR.hours <= 2 ? "rose" : "amber");
     }
-    if (snap.weekly.length) {
-      var wleft = 0;
-      for (var w = 0; w < snap.weekly.length; w++) wleft += snap.weekly[w].left;
-      add("week", snap.weekHours, "이번 주", "주간 항목 " + wleft + "개 · 주간 초기화(월 04:00 KST)까지 " + advDuration(snap.weekHours), "amber");
+    for (var rw = 0; rw < snap.weekly.length; rw++) {
+      var wkR = snap.weekly[rw];
+      add("reset_w_" + wkR.slug, wkR.hours, "이번 주 · " + wkR.resetLabel,
+        wkR.label + " 주간 항목 " + wkR.left + "개 · 주간 초기화(" + wkR.resetLabel + ")까지 " + advDuration(wkR.hours),
+        wkR.hours <= 12 ? "rose" : "amber");
     }
     for (var e = 0; e < snap.events.length; e++) {
       var item = snap.events[e], ev = item.ev;
@@ -2887,7 +3250,7 @@
     if (urgent.length) {
       html += '<p>48시간 안에 마감되는 미사용 코드가 ' + snap.codes.urgent.length + '개 있습니다.</p><ul class="my-adv-mini">';
       for (var i = 0; i < urgent.length; i++) {
-        html += '<li>' + esc(urgent[i].label) + ' ' + esc(urgent[i].codes.join(", ")) + ' — ' + esc(advDuration(urgent[i].h)) + ' 만료</li>';
+        html += '<li>' + esc(urgent[i].label) + ' ' + esc(urgent[i].codes.join(", ")) + ' — ' + esc(advCodeDetailText(urgent[i].info)) + '</li>';
       }
       html += '</ul><div class="my-adv-btns">';
       for (var u = 0; u < urgent.length; u++) {
@@ -2903,7 +3266,7 @@
     if (soon.length) {
       html += '<p style="margin-top:8px">7일 안 마감:</p><ul class="my-adv-mini">';
       for (var s = 0; s < soon.length; s++) {
-        html += '<li>' + esc(soon[s].label) + ' ' + esc(soon[s].codes.join(", ")) + ' — ' + esc(advDuration(soon[s].h)) + ' 만료</li>';
+        html += '<li>' + esc(soon[s].label) + ' ' + esc(soon[s].codes.join(", ")) + ' — ' + esc(advCodeDetailText(soon[s].info)) + '</li>';
       }
       html += '</ul>';
     }
@@ -2992,7 +3355,8 @@
       stats.innerHTML =
         '<span class="my-adv-stat">즐겨찾기 <b>' + state.favs.length + '</b></span>' +
         '<span class="my-adv-stat">보유 캐릭터 <b>' + snap.owned.length + '/' + SP_ROSTER.length + '</b></span>' +
-        '<span class="my-adv-stat">남은 숙제 <b>' + snap.leftTotal + '/' + snap.totalTotal + '</b></span>' +
+        '<span class="my-adv-stat">숙제 완료 <b>' + snap.doneTotal + '/' + snap.totalTotal + '</b></span>' +
+        '<span class="my-adv-stat">진행률 <b>' + snap.pct + '%</b></span>' +
         '<span class="my-adv-stat">임박 코드 <b>' + snap.codes.urgent.length + '</b></span>' +
         '<span class="my-adv-stat">7일 일정 <b>' + snap.events.length + '</b></span>';
     }
@@ -3012,8 +3376,9 @@
           '<div class="my-adv-top">' +
             (a.g ? '<span class="gtag" data-g="' + esc(a.g) + '">' + esc(advGameLabel(a.g)) + '</span>' : '') +
             '<span class="my-adv-tag" data-k="' + esc(a.k) + '">' + esc(a.tag) + '</span>' +
-            (a.hours === null || a.hours === undefined ? '' :
-              '<span class="my-dday" data-u="' + esc(a.urgent || '') + '">' + esc(advDuration(a.hours)) + '</span>') +
+            (a.badge ? '<span class="my-dday" data-u="' + esc(a.urgent || '') + '">' + esc(a.badge) + '</span>' :
+              (a.hours === null || a.hours === undefined ? '' :
+              '<span class="my-dday" data-u="' + esc(a.urgent || '') + '">' + esc(advDuration(a.hours)) + '</span>')) +
           '</div>' +
           '<p class="my-adv-title">' + esc(a.title) + '</p>' +
           '<p class="my-adv-why">' + esc(a.why) + '</p>' +
@@ -3051,13 +3416,14 @@
     }
     var rewards = [];
     for (var r = 0; r < grp.rewards.length; r++) rewards.push(grp.rewards[r]);
+    var info = grp.info || codeExpiry(grp);
     return '<li class="my-item my-item--box">' +
       '<div class="my-item-top">' +
         '<span class="gtag" data-g="' + esc(advTagKey(advSlugOfCode(grp.g))) + '">' + esc(grp.label) + '</span>' +
-        '<span class="my-dday" data-u="' + (tone === "urgent" ? "urgent" : "soon") + '">' + esc(advDuration(grp.h)) + '</span>' +
+        '<span class="my-dday" data-u="' + esc(info.urgency || (tone === "urgent" ? "urgent" : "soon")) + '">' + esc(advCodeBadgeText(info)) + '</span>' +
       '</div>' +
       '<div class="my-item-top my-adv-coderow">' + codesHtml + '</div>' +
-      '<p class="my-sub">' + esc(advRewardText(rewards)) + ' · ' + esc(grp.ends ? endsLabel(grp.ends) : "만료일 미공지") + '</p>' +
+      '<p class="my-sub">' + esc(advRewardText(rewards)) + ' · ' + esc(advCodeDetailText(info)) + '</p>' +
     '</li>';
   }
 
@@ -3311,19 +3677,26 @@
     renderAdvisor();
   }
 
-  function setResetMode(mode) {
-    if (mode !== "00" && mode !== "04") return;
-    if (state.tasks.reset === mode) return;
-    state.tasks.reset = mode;
-    rollPeriods(true);
+  function setServerRegion(region) {
+    if (!SERVER_REGIONS[region]) return;
+    if (serverRegionKey() === region) return;
+    state.tasks.region = region;
+    /* 지역이 바뀌어도 이미 체크한 항목은 유지하고, 새 지역의 현재 주기 키로 다시 맞춥니다. */
+    var nowR = new Date();
+    for (var ri = 0; ri < TASK_ORDER.length; ri++) {
+      var rs = TASK_ORDER[ri];
+      var rday = periodDay(resetHourKST(rs), nowR);
+      state.tasks.dayKeys[rs] = rday;
+      state.tasks.weekKeys[rs] = periodWeek(rday);
+    }
     saveTasks();
     renderTasks();
     renderOverviewTasks();
     renderRail();
-    renderEvents();
     renderKpis();
     renderAdvisor();
-    showToast("리셋 기준을 " + (mode === "00" ? "자정" : "04:00") + "(KST)으로 바꿨습니다.");
+    var reg = SERVER_REGIONS[region];
+    showToast("서버 지역을 " + reg.label + "(UTC" + (reg.utc > 0 ? "+" : "") + reg.utc + ")으로 바꿨습니다. 원신·스타레일·명조·실버 팰리스 일일 초기화는 " + hhmm(resetHourKST("genshin")) + " KST입니다.");
   }
 
   function resetNow() {
@@ -3520,8 +3893,8 @@
     }
     attr = node.getAttribute("data-task-game");
     if (attr) { event.preventDefault(); toggleTaskGame(attr); return; }
-    attr = node.getAttribute("data-reset-mode");
-    if (attr) { event.preventDefault(); setResetMode(attr); return; }
+    attr = node.getAttribute("data-server-region");
+    if (attr) { event.preventDefault(); setServerRegion(attr); return; }
     if (node.hasAttribute("data-reset-now")) { event.preventDefault(); resetNow(); return; }
     attr = node.getAttribute("data-roster-toggle");
     if (attr) { event.preventDefault(); toggleRoster(attr); return; }
@@ -3575,22 +3948,31 @@
     renderAll();
   }
 
-  window.addEventListener("storage", function (event) {
-    if (!event || !event.key) return;
-    var key = String(event.key);
-    var otherKeys = [];
-    for (var i = 0; i < OTHER_PARTIES.length; i++) otherKeys.push(OTHER_PARTIES[i].key);
-    if (key.indexOf("nexa:") !== 0 && otherKeys.indexOf(key) === -1) return;
-    if (key === LS.theme) return;
+  /* 탭 간 실시간 동기화 (P1 #04) — nexa-sync.js 가 storage·visibilitychange 를 감지해 즉시 호출합니다. */
+  var SYNC_KEYS = [
+    LS.favs, LS.visited, LS.tasks, LS.roster, LS.party, LS.codesUsed, LS.calGames, LS.partyNote,
+    "nexa:codes:used:v1", "nexa:tasks:done:v1", "nexa:sp:squad2:v1"
+  ];
+  function onSyncChange(change) {
+    if (change && (change.canonicalKey === LS.theme || change.key === LS.theme)) return;
     refreshFromStorage();
-  });
-
-  document.addEventListener("visibilitychange", function () {
-    if (document.visibilityState === "visible") refreshFromStorage();
-  });
-
-  window.addEventListener("focus", function () { refreshFromStorage(); });
-  window.addEventListener("pageshow", function () { refreshFromStorage(); });
+  }
+  if (window.NexaSync) {
+    window.NexaSync.on(SYNC_KEYS, onSyncChange);
+  } else {
+    window.addEventListener("storage", function (event) {
+      if (!event || !event.key) return;
+      var key = String(event.key);
+      if (key.indexOf("nexa:") !== 0) return;
+      if (key === LS.theme) return;
+      refreshFromStorage();
+    });
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState === "visible") refreshFromStorage();
+    });
+    window.addEventListener("focus", function () { refreshFromStorage(); });
+    window.addEventListener("pageshow", function () { refreshFromStorage(); });
+  }
 
   window.setTab = function (name) {
     var names = ["overview", "tasks", "roster", "codes", "advisor"];
@@ -3626,7 +4008,7 @@
   if (/^tab-(overview|tasks|roster|codes|advisor)$/.test(hash)) window.setTab(hash.replace("tab-", ""));
   else window.setTab("overview");
 
-  /* 1분마다 리셋 카운트다운만 갱신합니다(목록을 다시 그려 체크 중인 포커스를 잃지 않도록). */
+  /* 1분마다 초기화 남은 시간·진행률만 갱신합니다(목록을 다시 그려 체크 중인 포커스를 잃지 않도록). */
   function tickClock() {
     var rolled = rollPeriods(true);
     if (rolled) {
@@ -3638,16 +4020,16 @@
       return;
     }
     if (!state.tasks) return;
-    var label = (state.tasks.reset === "00" ? "자정" : "04:00") + " 기준 · " + resetCountdownText(resetHour());
-    setText("task-period", label);
-    setText("ov-period", label);
-    setText("reset-next", resetCountdownText(resetHour()));
+    renderTaskProgressUI();
+    renderResetTable();
+    setText("task-period", serverSummaryText());
+    setText("ov-period", serverSummaryText());
     setText("adv-stamp", "KST " + advClock() + " 기준 · 이 브라우저에서 계산");
   }
 
   window.setInterval(tickClock, 60000);
 })();
 </script>
-<script src="/assets/js/chrome.js?v=57469a078b" defer></script>
+<script src="/assets/js/chrome.js?v=9fd5aaa4a0" defer></script>
 </body>
 </html>

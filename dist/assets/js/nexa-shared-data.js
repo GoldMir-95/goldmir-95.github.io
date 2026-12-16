@@ -1,0 +1,341 @@
+/* NEXA 공용 리딤 코드 데이터 — /codes/ 와 /my/ 가 함께 읽는 단일 소스 (2026-12-16 10:00 KST 확인) */
+(function (root) {
+  "use strict";
+
+  var VERIFIED_DATE = "2026-12-16";
+  var VERIFIED_AT = "2026-12-16 10:00 KST";
+  var USED_KEY = "nexa:codes:used";
+
+  var GAMES = {
+    silver: {"label": "실버 팰리스", "short": "실팰", "redeem": "https://silverpalace.elementagames.com/special/gift/", "redeemText": "공식 교환"},
+    genshin: {"label": "원신", "short": "원신", "redeem": "https://genshin.hoyoverse.com/ko/gift", "redeemText": "공식 교환"},
+    wuwa: {"label": "명조", "short": "명조", "redeem": "https://wutheringwaves.kurogames.com/", "redeemText": "게임 내 입력"},
+    starrail: {"label": "스타레일", "short": "스타레일", "redeem": "https://hsr.hoyoverse.com/ko/gift", "redeemText": "공식 교환"},
+    pokemon: {"label": "포켓몬 챔피언스", "short": "포켓몬", "redeem": "https://pokemonkorea.co.kr/pokemon_champions", "redeemText": "게임 내 입력"}
+  };
+  var STATUS = { official: { label: "공식 확인" }, reported: { label: "제보만" }, dead: { label: "만료" } };
+  var ORDER = ["silver", "genshin", "wuwa", "starrail", "pokemon"];
+
+  /* 활성 34개. ends = expireAt(정확한 시각) 또는 expireDate(날짜만) 또는 빈 값(미정). verify = 사용자 오류 제보로 확인 중. */
+  var ACTIVE = [
+    {"g": "silver", "label": "실버 팰리스", "code": "SILVERPALACE1214", "reward": "리액터 결정 1,600 · 온스 30,000 · 〈만물 연구〉 입문편 40 · 음모의 종이 책갈피 40 · 본능의 비밀 상자 10 · 표준 중합 원액 4 · 런칭 장비 3종", "s": "official", "expireAt": "2026-12-22T00:59", "ends": "2026-12-22T00:59", "note": "엘리멘타 정식 출시 프리뷰(12-05) 발표 · 12-14 출시 후부터 · 캐릭터당 1회 · 원문 표기 12-21 23:59(UTC+8)", "src": "https://silverpalace.elementagames.com/ko-kr/news"},
+    {"g": "silver", "label": "실버 팰리스", "code": "JPOOH", "reward": "온스 20,000 · 〈만물 연구〉 확장편 2 · 재연의 도금 책갈피 2", "s": "reported", "ends": "", "note": "GamesRadar+(12-15)·게임트렌드가 ‘동작 확인’으로 소개 · 아시아 서버 교환 사례 · 엘리멘타 공식 발표는 없음", "src": "https://www.gamesradar.com/games/action-rpg/silver-palace-codes/"},
+    {"g": "silver", "label": "실버 팰리스", "code": "SP1214", "reward": "온스 20,000 · 〈만물 연구〉 확장편 2 · 재연의 도금 책갈피 2", "s": "reported", "ends": "", "note": "매체 보도만 된 코드 · 공식 발표·직접 사용 확인 없음 · 서버에 따라 막힐 수 있음", "src": "https://gametrends.co.kr/silver-palace-codes/"},
+    {"g": "silver", "label": "실버 팰리스", "code": "SP777", "reward": "온스 20,000 · 〈만물 연구〉 확장편 2 · 재연의 도금 책갈피 2", "s": "reported", "ends": "", "note": "매체 보도만 된 코드 · 공식 발표 없음", "src": "https://gametrends.co.kr/silver-palace-codes/"},
+    {"g": "silver", "label": "실버 팰리스", "code": "SP888", "reward": "온스 20,000 · 〈만물 연구〉 확장편 2 · 재연의 도금 책갈피 2", "s": "reported", "ends": "", "note": "매체 보도만 된 코드 · 공식 발표 없음", "src": "https://gametrends.co.kr/silver-palace-codes/"},
+    {"g": "silver", "label": "실버 팰리스", "code": "SILVERGIFT", "reward": "온스 20,000 · 〈만물 연구〉 확장편 2 · 재연의 도금 책갈피 2", "s": "reported", "ends": "", "note": "매체 보도만 된 코드 · 공식 발표 없음", "src": "https://gametrends.co.kr/silver-palace-codes/"},
+    {"g": "genshin", "label": "원신", "code": "PJ2KEBRAYSRM", "reward": "원석 60 · 모험가의 경험 5", "s": "official", "expireDate": "2026-12-30", "ends": "2026-12-30", "note": "만료 12-29~30일로 추적기마다 하루 차이 · 10월 배포 코드", "src": "https://www.digwow.net/"},
+    {"g": "genshin", "label": "원신", "code": "GENSHINGIFT", "reward": "원석 50 · 영웅의 경험 3", "s": "official", "ends": "", "note": "상시 코드 · 모험 등급 2 이상 · 계정당 1회", "src": "https://genshin.hoyoverse.com/ko/gift"},
+    {"g": "genshin", "label": "원신", "code": "BDDXLL2RKD9S", "reward": "원석 60 · 모험가의 경험 5", "s": "official", "ends": "", "note": "7.3 기간 신규 코드 · 12-04 공식 게시 · 만료일 미표기", "src": "https://game8.co/games/Genshin-Impact/archives/642585"},
+    {"g": "genshin", "label": "원신", "code": "GS73XOQOTQ", "reward": "모라 30,000 · 영웅의 경험 3 · 정제용 마법 광물 5", "s": "official", "ends": "", "note": "12-09 공식 게시 · 만료일 미표기", "src": "https://genshin.hoyoverse.com/ko/news"},
+    {"g": "genshin", "label": "원신", "code": "GS73XIABBB", "reward": "모라 30,000 · 영웅의 경험 3 · 정제용 마법 광물 5", "s": "official", "ends": "", "note": "12-10 발견 · 같은 묶음 코드 · 만료일 미표기", "src": "https://raoncommu.com/board/genshin-impact/985"},
+    {"g": "genshin", "label": "원신", "code": "ANASTASYA", "reward": "모라 20,000 · 영웅의 경험 2 · 정제용 마법 광물 2", "s": "official", "ends": "", "note": "7.3 신규 캐릭터 공개에 맞춰 배포 · 원석 대신 육성 재료", "src": "https://genshin.hoyoverse.com/ko/news"},
+    {"g": "genshin", "label": "원신", "code": "QYJWFB784MFL", "reward": "원석 60 · 모험가의 경험 5", "s": "official", "ends": "", "note": "11-08 배포 · 만료일 미표기", "src": "https://raoncommu.com/board/genshin-impact/985"},
+    {"g": "genshin", "label": "원신", "code": "AZHGG7H2ZQZS", "reward": "모라 10,000 · 모험가의 경험 10 · 정제용 광물 5 · 회복 음식 2종", "s": "official", "ends": "", "note": "11-25 확인 · CDOF4X83H7X2와 보상 구성이 같지만 따로 입력해야 함", "src": "https://raoncommu.com/board/genshin-impact/985"},
+    {"g": "genshin", "label": "원신", "code": "CDOF4X83H7X2", "reward": "모라 10,000 · 모험가의 경험 10 · 정제용 광물 5 · 회복 음식 2종", "s": "official", "ends": "", "note": "11-04 확인 · 만료일 미표기", "src": "https://raoncommu.com/board/genshin-impact/985"},
+    {"g": "genshin", "label": "원신", "code": "YSUQJBOHAYII", "reward": "원석 60 · 모험가의 경험 5", "s": "reported", "expireDate": "2027-02-12", "ends": "2027-02-12", "note": "한 추적기만 2027-02-12 만료로 표기 · 다른 곳은 미표기", "src": "https://www.digwow.net/"},
+    {"g": "genshin", "label": "원신", "code": "QYJW92K1DS3X", "reward": "원석 60 · 모험가의 경험 5", "s": "reported", "ends": "", "note": "QYJW 묶음 제보 코드 · 한 곳에서만 확인", "src": "https://www.digwow.net/"},
+    {"g": "genshin", "label": "원신", "code": "QYJW21ZVV5Z8", "reward": "원석 60 · 모험가의 경험 5", "s": "reported", "ends": "", "note": "QYJW 묶음 제보 코드 · 만료일 미표기", "src": "https://www.digwow.net/"},
+    {"g": "genshin", "label": "원신", "code": "QYJWQVRI39BE", "reward": "원석 60 · 모험가의 경험 5", "s": "reported", "ends": "", "note": "QYJW 묶음 제보 코드 · 만료일 미표기", "src": "https://www.digwow.net/"},
+    {"g": "genshin", "label": "원신", "code": "KHTQ9H12ZRJO", "reward": "원석 60 · 모험가의 경험 5", "s": "reported", "ends": "", "note": "제보만 · 원석 60 계열", "src": "https://www.digwow.net/"},
+    {"g": "wuwa", "label": "명조", "code": "WUTHERINGGIFT", "reward": "별의 소리 50 · 특급 공명 촉진제 2 · 중급 소생 스프레이 2 · 중급 에너지팩 2 · 클램 코인 10,000", "s": "official", "ends": "", "note": "상시 코드 · 만료일 미공지 · 연각 레벨 2 이상 · 게임 안에서만 입력", "src": "https://wuwawiki.com/ko/codes/"},
+    {"g": "starrail", "label": "스타레일", "code": "2026HYFXOXO", "reward": "성옥 60", "s": "official", "expireDate": "2026-12-17", "ends": "2026-12-17", "verify": true, "note": "12-11 공개 · 12-17 만료 · 일부 계정에서 안 된다는 제보가 있어 확인 중", "src": "https://gachafeed.moe/ko/hsr/codes/"},
+    {"g": "starrail", "label": "스타레일", "code": "REDVELVETFR1", "reward": "성옥 60", "s": "official", "expireDate": "2026-12-17", "ends": "2026-12-17", "note": "12-11 공개 · 12-17 만료 · 2026HYFXOXO와 같은 묶음", "src": "https://gachafeed.moe/ko/hsr/codes/"},
+    {"g": "starrail", "label": "스타레일", "code": "7B4VU9SSYEVT", "reward": "성옥 50 · 신용 포인트 10,000", "s": "official", "ends": "", "note": "12-02 공식 게시 · 만료일 미표기", "src": "https://gachafeed.moe/ko/hsr/codes/"},
+    {"g": "starrail", "label": "스타레일", "code": "STARRAILGIFT", "reward": "성옥 50 · 여행 가이드 2 · 병 음료 5 · 신용 포인트 10,000", "s": "official", "ends": "", "note": "출시부터 이어진 상시 코드 · 계정당 1회", "src": "https://hsr.hoyoverse.com/ko/gift"},
+    {"g": "starrail", "label": "스타레일", "code": "OMEGA", "reward": "성옥 60 · 연료 1", "s": "official", "ends": "", "note": "장기 유지 코드 · 우편에 짧은 메시지가 함께 옴", "src": "https://gachafeed.moe/ko/hsr/codes/"},
+    {"g": "starrail", "label": "스타레일", "code": "CREATIONNYMPH", "reward": "성옥 60 · 연료 1 · 영웅적 변수 1", "s": "official", "ends": "", "note": "장기 유지 코드 · 퀘스트 아이템 1개가 더 붙음", "src": "https://gachafeed.moe/ko/hsr/codes/"},
+    {"g": "starrail", "label": "스타레일", "code": "FAREWELL", "reward": "성옥 60 · 연료 1", "s": "official", "ends": "", "note": "장기 유지 코드 · 만료일 미표기", "src": "https://gachafeed.moe/ko/hsr/codes/"},
+    {"g": "starrail", "label": "스타레일", "code": "IFYOUAREREADINGTHIS", "reward": "성옥 60 · 연료 1", "s": "official", "ends": "", "note": "장기 유지 코드 · 만료일 미표기", "src": "https://gachafeed.moe/ko/hsr/codes/"},
+    {"g": "starrail", "label": "스타레일", "code": "AEONAHA", "reward": "여행 가이드 3 · 에이언즈 풍선 2", "s": "official", "ends": "", "note": "11-11 공식 게시 · 성옥은 없음", "src": "https://gachafeed.moe/ko/hsr/codes/"},
+    {"g": "starrail", "label": "스타레일", "code": "5S6ZHRWTDNJB", "reward": "성옥 60", "s": "reported", "ends": "", "verify": true, "note": "사이트마다 사용 가능·만료 판정이 갈림 · 9월부터 목록에 남아 있음", "src": "https://gachafeed.moe/ko/hsr/codes/"},
+    {"g": "starrail", "label": "스타레일", "code": "4TKSX77Y58QK", "reward": "성옥 30 · 여행 가이드 3 · 응축한 에테르 5 · 유실된 황금 파편 4 · 신용 포인트 20,000", "s": "reported", "ends": "", "verify": true, "note": "판정 갈림 · 재료 비중이 큰 코드", "src": "https://gachafeed.moe/ko/hsr/codes/"},
+    {"g": "starrail", "label": "스타레일", "code": "CTK5DRQVT48F", "reward": "보상 표기 없음", "s": "reported", "ends": "", "verify": true, "note": "판정 갈림 · 출처에 보상이 적히지 않음", "src": "https://gachafeed.moe/ko/hsr/codes/"},
+    {"g": "pokemon", "label": "포켓몬 챔피언스", "code": "10M1NTRNR", "reward": "퀵 쿠폰 100장", "s": "official", "expireDate": "2026-12-31", "ends": "2026-12-31", "note": "Serebii·PokéBase·Critical Hits 3곳 확인(일부 표기는 12-30) · 전 세계 공용 · 계정당 1회 · 보상은 메일 박스로", "src": "https://pokebase.app/pokemon-champions/mystery-codes"}
+  ];
+
+  /* 만료 29개. 참고용. */
+  var EXPIRED = [
+    {"g": "genshin", "label": "원신", "code": "POYMANSXF877", "reward": "원석 20 · 구현의 수정 160", "s": "dead", "expireAt": "2026-12-16T01:00", "ends": "2026-12-16T01:00", "note": "추적기 DIGWOW 표기 한국 시간 12-16 01:00 마감 · 12-16 01:00에 종료 · 10:00 확인 기준 만료 목록 · 다른 추적기는 기한 미정이었음", "src": "https://www.digwow.net/"},
+    {"g": "silver", "label": "실버 팰리스", "code": "SILVERPALACESPB", "reward": "〈만물 연구〉 확장편 3 · 재연의 도금 책갈피 3 · 온스 20,000", "s": "dead", "ends": "", "note": "일부 서버에서 더 이상 교환되지 않는다는 제보 · 엘리멘타 공식 발표 없음", "src": "https://metahub.wiki/silver-palace/coupons/"},
+    {"g": "genshin", "label": "원신", "code": "THEHEADMAID", "reward": "원석 100 · 모라 50,000", "s": "dead", "expireDate": "2026-12-07", "ends": "2026-12-07", "note": "7.3 특별 방송 · 12-07 13:00 만료", "src": "https://game8.co/games/Genshin-Impact/archives/642585"},
+    {"g": "genshin", "label": "원신", "code": "CRYOARCHONAFS", "reward": "원석 100 · 영웅의 경험 5", "s": "dead", "expireDate": "2026-12-07", "ends": "2026-12-07", "note": "7.3 특별 방송 · 12-07 13:00 만료", "src": "https://game8.co/games/Genshin-Impact/archives/642585"},
+    {"g": "genshin", "label": "원신", "code": "THEWORLDSHELOVES", "reward": "원석 100 · 정제용 마법 광물 10", "s": "dead", "expireDate": "2026-12-07", "ends": "2026-12-07", "note": "7.3 특별 방송 · 12-07 13:00 만료", "src": "https://game8.co/games/Genshin-Impact/archives/642585"},
+    {"g": "genshin", "label": "원신", "code": "ARCHONSANSWERS", "reward": "원석 40 · 영웅의 경험 3 · 모라 30,000", "s": "dead", "expireDate": "2026-11-29", "ends": "2026-11-29", "note": "웹 이벤트 코드 · 이벤트 종료와 함께 마감", "src": "https://www.digwow.net/"},
+    {"g": "genshin", "label": "원신", "code": "KEEPUPWITHMITYA", "reward": "미탸 재료 묶음", "s": "dead", "expireDate": "2026-11-16", "ends": "2026-11-16", "note": "공지된 유효 기간(11-16 00:00 UTC+8) 경과", "src": "https://www.digwow.net/"},
+    {"g": "genshin", "label": "원신", "code": "PHOTOTIME", "reward": "원석 100 · 모라 50,000", "s": "dead", "expireDate": "2026-10-26", "ends": "2026-10-26", "note": "7.2 특별 방송 코드", "src": "https://www.digwow.net/"},
+    {"g": "genshin", "label": "원신", "code": "EXPERTMITYA", "reward": "원석 100 · 영웅의 경험 5", "s": "dead", "expireDate": "2026-10-26", "ends": "2026-10-26", "note": "7.2 특별 방송 코드", "src": "https://www.digwow.net/"},
+    {"g": "genshin", "label": "원신", "code": "HOUROFRUIN", "reward": "원석 100 · 정제용 마법 광물 10", "s": "dead", "expireDate": "2026-10-26", "ends": "2026-10-26", "note": "7.2 특별 방송 코드", "src": "https://www.digwow.net/"},
+    {"g": "genshin", "label": "원신", "code": "MIJIQ23V2437", "reward": "모라 10,000 · 모험가의 경험 10 외", "s": "dead", "ends": "", "note": "코드 목록에서 사라짐 · 7.2 배포", "src": "https://www.digwow.net/"},
+    {"g": "wuwa", "label": "명조", "code": "NEWFEDERATION", "reward": "별의 소리 100 · 특급 공명 촉진제 3 · 고급 소생 스프레이 2", "s": "dead", "expireDate": "2026-12-14", "ends": "2026-12-14", "note": "4.0 프리뷰 방송(12-11) · 12-14 01:00(KST) 만료 · 원문 12-13 08:00 PT", "src": "https://wuwawiki.com/ko/codes/"},
+    {"g": "wuwa", "label": "명조", "code": "CHAPTEROFTHEYEAR", "reward": "별의 소리 100 · 특급 습유물 밀봉 상자 III 2 · 클램 코인 40,000", "s": "dead", "expireDate": "2026-12-14", "ends": "2026-12-14", "note": "4.0 프리뷰 방송 · 12-14 01:00(KST) 만료", "src": "https://wuwawiki.com/ko/codes/"},
+    {"g": "wuwa", "label": "명조", "code": "MECHREADY", "reward": "별의 소리 100 · 특급 튜너 20 · 고급 밀봉 통 5", "s": "dead", "expireDate": "2026-12-14", "ends": "2026-12-14", "note": "4.0 프리뷰 방송 · 12-14 01:00(KST) 만료", "src": "https://wuwawiki.com/ko/codes/"},
+    {"g": "wuwa", "label": "명조", "code": "TRAINOFSOULS", "reward": "별의 소리 100", "s": "dead", "expireDate": "2026-11-09", "ends": "2026-11-09", "note": "3.8 특별 방송 · 11-09 00:59(KST) 만료", "src": "https://wuwawiki.com/ko/codes/"},
+    {"g": "wuwa", "label": "명조", "code": "BLOOMINGFLOWERS", "reward": "별의 소리 100 외", "s": "dead", "expireDate": "2026-11-09", "ends": "2026-11-09", "note": "3.8 특별 방송 · 11-09 00:59(KST) 만료", "src": "https://wuwawiki.com/ko/codes/"},
+    {"g": "wuwa", "label": "명조", "code": "SCHOOLLIFE", "reward": "별의 소리 100 외", "s": "dead", "expireDate": "2026-11-09", "ends": "2026-11-09", "note": "3.8 특별 방송 · 11-09 00:59(KST) 만료", "src": "https://wuwawiki.com/ko/codes/"},
+    {"g": "starrail", "label": "스타레일", "code": "HT4DV8SBYFTB", "reward": "성옥 100 · 신용 포인트 50,000", "s": "dead", "expireDate": "2026-12-14", "ends": "2026-12-14", "note": "4.8 특별 방송 · 12-14 01:00(KST) 만료", "src": "https://www.polygon.com/honkai-star-rail-version-4-8-livestream-codes-redeem/"},
+    {"g": "starrail", "label": "스타레일", "code": "7SLDDQTSZESF", "reward": "성옥 100 · 여행 가이드 5", "s": "dead", "expireDate": "2026-12-14", "ends": "2026-12-14", "note": "4.8 특별 방송 · 12-14 01:00(KST) 만료", "src": "https://www.polygon.com/honkai-star-rail-version-4-8-livestream-codes-redeem/"},
+    {"g": "starrail", "label": "스타레일", "code": "4A5DU8BBHXT3", "reward": "성옥 100 · 정제한 에테르 4", "s": "dead", "expireDate": "2026-12-14", "ends": "2026-12-14", "note": "4.8 특별 방송 · 12-14 01:00(KST) 만료", "src": "https://www.polygon.com/honkai-star-rail-version-4-8-livestream-codes-redeem/"},
+    {"g": "starrail", "label": "스타레일", "code": "NEVERGONNAGIVE", "reward": "성옥 100 · 신용 포인트 50,000", "s": "dead", "expireDate": "2026-11-01", "ends": "2026-11-01", "note": "4.7 특별 방송 · 11-01 00:59(KST) 만료", "src": "https://gachafeed.moe/ko/hsr/codes/"},
+    {"g": "starrail", "label": "스타레일", "code": "NEVERGONNAMAKE", "reward": "성옥 100 · 여행 가이드 5", "s": "dead", "expireDate": "2026-11-01", "ends": "2026-11-01", "note": "4.7 특별 방송 · 11-01 00:59(KST) 만료", "src": "https://gachafeed.moe/ko/hsr/codes/"},
+    {"g": "starrail", "label": "스타레일", "code": "AHABLESSYOU", "reward": "성옥 100 · 정제한 에테르 4", "s": "dead", "expireDate": "2026-11-01", "ends": "2026-11-01", "note": "4.7 특별 방송 · 11-01 00:59(KST) 만료", "src": "https://gachafeed.moe/ko/hsr/codes/"},
+    {"g": "starrail", "label": "스타레일", "code": "NS4DU8AAGXBP", "reward": "성옥 50 · 신용 포인트 10,000", "s": "dead", "ends": "", "note": "12월 초 코드 목록에서 사라짐", "src": "https://gachafeed.moe/ko/hsr/codes/"},
+    {"g": "pokemon", "label": "포켓몬 챔피언스", "code": "LA1CTRA1N1NG27", "reward": "트레이닝 티켓 2장", "s": "dead", "expireDate": "2026-11-22", "ends": "2026-11-22", "note": "라틴아메리카 인터내셔널 기념 · 11-22 마감(매체별 12-11 표기 있음)", "src": "https://pokebase.app/pokemon-champions/mystery-codes"},
+    {"g": "pokemon", "label": "포켓몬 챔피언스", "code": "CHAMP10N", "reward": "괴력몬", "s": "dead", "expireDate": "2026-08-31", "ends": "2026-08-31", "note": "출시 기념 배포", "src": "https://game8.jp/pokemon-champions/778139"},
+    {"g": "pokemon", "label": "포켓몬 챔피언스", "code": "HAJ1MAR1G1FT", "reward": "퀵 쿠폰 100장", "s": "dead", "expireDate": "2026-08-31", "ends": "2026-08-31", "note": "8월 배포", "src": "https://game8.jp/pokemon-champions/778139"},
+    {"g": "pokemon", "label": "포켓몬 챔피언스", "code": "W0R1DCHAMP10NS26", "reward": "5,000 VP", "s": "dead", "expireDate": "2026-08-31", "ends": "2026-08-31", "note": "WCS 기념 배포", "src": "https://game8.jp/pokemon-champions/778139"},
+    {"g": "pokemon", "label": "포켓몬 챔피언스", "code": "ENJ0YW0RLDS26", "reward": "WCS2026 기념 의상", "s": "dead", "expireDate": "2026-09-04", "ends": "2026-09-04", "note": "WCS2026 기념 · 09-04 08:59 마감", "src": "https://game8.jp/pokemon-champions/778139"}
+  ];
+
+  var KST_OFFSET_MS = 9 * 3600000;
+
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+
+  /* 한국 시간(KST) 부품 — KST는 일광 절약 시간이 없어 UTC+9 고정으로 계산해도 안전합니다. */
+  function kstParts(date) {
+    var d = new Date((date ? date.getTime() : Date.now()) + KST_OFFSET_MS);
+    return {
+      y: d.getUTCFullYear(), m: pad(d.getUTCMonth() + 1), d: pad(d.getUTCDate()),
+      h: pad(d.getUTCHours()), mi: pad(d.getUTCMinutes()), dow: d.getUTCDay()
+    };
+  }
+
+  function dayNumOf(y, m, d) { return Date.UTC(Number(y), Number(m) - 1, Number(d)); }
+  function todayNum(date) {
+    var p = kstParts(date);
+    return dayNumOf(p.y, p.m, p.d);
+  }
+
+  /* "YYYY-MM-DDTHH:MM"(KST) 형식의 정확한 만료 시각만 Date 로 읽습니다. 날짜만 있으면 null. */
+  function parseExact(str) {
+    if (!str) return null;
+    var s = String(str);
+    if (!/T\d{2}:\d{2}/.test(s)) return null;
+    var hasSec = /T\d{2}:\d{2}:\d{2}/.test(s);
+    var hasZone = /(Z|[+-]\d{2}:?\d{2})$/.test(s);
+    var d = new Date(s + (hasSec ? "" : ":00") + (hasZone ? "" : "+09:00"));
+    return isNaN(d.getTime()) ? null : d;
+  }
+
+  function exactOf(code) {
+    if (!code) return null;
+    return parseExact(code.expireAt || (code.ends && String(code.ends).indexOf("T") > -1 ? code.ends : ""));
+  }
+  function dateOnlyOf(code) {
+    if (!code) return "";
+    if (code.expireDate) return String(code.expireDate).slice(0, 10);
+    var ends = code.ends ? String(code.ends) : "";
+    if (ends && ends.indexOf("T") === -1) return ends.slice(0, 10);
+    return "";
+  }
+
+  /* 남은 시간 표기: "12시간 36분"처럼 사람이 읽는 한국어. */
+  function durationKo(ms) {
+    if (ms <= 0) return "0분";
+    var totalMin = Math.floor(ms / 60000);
+    if (totalMin < 1) return "1분 미만";
+    var days = Math.floor(totalMin / 1440);
+    var hh = Math.floor((totalMin % 1440) / 60);
+    var mm = totalMin % 60;
+    if (days > 0) {
+      return days + "일" + (hh ? " " + hh + "시간" : "") + (mm && days < 2 ? " " + mm + "분" : "");
+    }
+    if (hh > 0) return hh + "시간" + (mm ? " " + mm + "분" : "");
+    return mm + "분";
+  }
+
+  /*
+   * 만료 표기 4단계
+   *   1) 정확한 시각(expireAt) 확인: "12시간 36분 남음"
+   *   2) 날짜(expireDate)만 확인: "YYYY-MM-DD 만료 예정 · 시각 미공지" (오늘/내일은 오늘·내일 만료 예정 · 시각 미공지)
+   *   3) 만료일 미확인: "만료일 미정"
+   *   4) 일부 사용자 오류 제보(verify): "사용 가능 여부 확인 중"
+   */
+  function expiryInfo(code, nowDate) {
+    var now = nowDate || new Date();
+    var tNum = todayNum(now);
+    var exact = exactOf(code);
+    var dateStr = dateOnlyOf(code);
+    var out = {
+      tier: "unknown", label: "만료일 미정", detail: "",
+      hours: null, dday: null, urgency: "", expired: false,
+      verify: !!(code && code.verify), dateLabel: "", countdownLabel: ""
+    };
+
+    if (exact) {
+      var diffMs = exact.getTime() - now.getTime();
+      var p = kstParts(exact);
+      out.dateLabel = p.y + "-" + p.m + "-" + p.d + " " + p.h + ":" + p.mi;
+      out.hours = diffMs / 3600000;
+      out.dday = Math.round((dayNumOf(p.y, p.m, p.d) - tNum) / 86400000);
+      if (diffMs <= 0) { out.expired = true; out.tier = "exact"; out.label = "만료됨"; }
+      else { out.tier = "exact"; out.label = durationKo(diffMs) + " 남음"; }
+      out.countdownLabel = out.label;
+    } else if (dateStr) {
+      var bits = dateStr.split("-");
+      var expNum = dayNumOf(bits[0], bits[1], bits[2]);
+      var dd = Math.round((expNum - tNum) / 86400000);
+      out.dday = dd;
+      out.dateLabel = dateStr;
+      out.tier = "date";
+      if (dd < 0) { out.expired = true; out.label = dateStr + " 만료 · 시각 미공지"; }
+      else if (dd === 0) out.label = "오늘 만료 예정 · 시각 미공지";
+      else if (dd === 1) out.label = "내일 만료 예정 · 시각 미공지";
+      else out.label = dateStr + " 만료 예정 · 시각 미공지";
+      out.countdownLabel = out.label;
+    }
+
+    if (!out.expired) {
+      if (out.tier === "exact") {
+        if (out.hours <= 48) out.urgency = "urgent";
+        else if (out.hours <= 168) out.urgency = "soon";
+      } else if (out.dday !== null) {
+        if (out.dday <= 2) out.urgency = "urgent";
+        else if (out.dday <= 7) out.urgency = "soon";
+      }
+    }
+
+    if (out.verify && !out.expired) {
+      out.tier = "check";
+      out.detail = out.label;            /* 날짜 기준 안내를 보조 문구로 남깁니다 */
+      out.label = "사용 가능 여부 확인 중";
+    }
+    return out;
+  }
+
+  /* 정렬용 만료 시각(ms). 날짜만 확인된 코드는 그날 23:59:59 KST, 미확인은 Infinity. */
+  function sortTime(code, nowDate) {
+    var exact = exactOf(code);
+    if (exact) return exact.getTime();
+    var dateStr = dateOnlyOf(code);
+    if (dateStr) {
+      var bits = dateStr.split("-");
+      return new Date(dateStr + "T23:59:59+09:00").getTime();
+    }
+    return Infinity;
+  }
+
+  function isExpired(code, nowDate) { return expiryInfo(code, nowDate).expired; }
+
+  function ddayText(dd) {
+    if (dd === null || dd === undefined) return "만료일 미정";
+    if (dd < 0) return "D+" + Math.abs(dd);
+    if (dd === 0) return "오늘";
+    if (dd === 1) return "내일";
+    return "D-" + dd;
+  }
+
+  function usedId(code) { return code.g + ":" + code.code; }
+
+  function normalizeUsed(raw) {
+    var map = {};
+    if (!raw) return map;
+    if (typeof raw === "string") {
+      try { raw = JSON.parse(raw); } catch (e) { return map; }
+    }
+    if (Array.isArray(raw)) {
+      for (var i = 0; i < raw.length; i++) if (typeof raw[i] === "string" && raw[i]) map[raw[i]] = true;
+      return map;
+    }
+    if (typeof raw === "object") {
+      var keys = Object.keys(raw);
+      for (var k = 0; k < keys.length; k++) if (raw[keys[k]]) map[keys[k]] = true;
+    }
+    return map;
+  }
+
+  function loadUsed() {
+    try {
+      if (typeof window !== "undefined" && window.localStorage) {
+        return normalizeUsed(window.localStorage.getItem(USED_KEY));
+      }
+    } catch (e) {}
+    return {};
+  }
+  function saveUsed(map) {
+    var clean = {};
+    if (map && typeof map === "object") {
+      var keys = Object.keys(map);
+      for (var i = 0; i < keys.length; i++) if (map[keys[i]]) clean[keys[i]] = true;
+    }
+    try {
+      if (typeof window !== "undefined" && window.localStorage) {
+        window.localStorage.setItem(USED_KEY, JSON.stringify(clean));
+        return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  /* 사용 완료를 뺀 활성 코드 — 만료된 항목은 제외하되 choice 로 포함할 수 있습니다. */
+  function unusedList(usedMap, nowDate, includeExpired) {
+    var used = usedMap || {};
+    var now = nowDate || new Date();
+    var out = [];
+    for (var i = 0; i < ACTIVE.length; i++) {
+      var c = ACTIVE[i];
+      if (used[c.g + ":" + c.code]) continue;
+      var info = expiryInfo(c, now);
+      if (info.expired && !includeExpired) continue;
+      out.push({ code: c, info: info });
+    }
+    out.sort(function (a, b) {
+      var ta = sortTime(a.code, now), tb = sortTime(b.code, now);
+      if (ta !== tb) return ta - tb;
+      var oa = ORDER.indexOf(a.code.g), ob = ORDER.indexOf(b.code.g);
+      return oa - ob;
+    });
+    return out;
+  }
+
+  /* 전체 수량 요약 — /codes/ 와 /my/ 가 같은 숫자를 보여 주기 위한 계산. */
+  function summarize(usedMap, nowDate) {
+    var used = usedMap || {};
+    var now = nowDate || new Date();
+    var out = {
+      total: ACTIVE.length, used: 0, unused: 0, official: 0, reported: 0,
+      urgent: 0, soon: 0, check: 0, expiredActive: 0, unknownDate: 0
+    };
+    for (var i = 0; i < ACTIVE.length; i++) {
+      var c = ACTIVE[i];
+      if (used[c.g + ":" + c.code]) { out.used += 1; continue; }
+      var info = expiryInfo(c, now);
+      if (info.expired) { out.expiredActive += 1; continue; }
+      out.unused += 1;
+      if (c.s === "official") out.official += 1; else out.reported += 1;
+      if (info.tier === "check") out.check += 1;
+      if (info.tier === "unknown") out.unknownDate += 1;
+      if (info.urgency === "urgent") out.urgent += 1;
+      else if (info.urgency === "soon") out.soon += 1;
+    }
+    return out;
+  }
+
+  var API = {
+    verifiedDate: VERIFIED_DATE,
+    verifiedAt: VERIFIED_AT,
+    usedKey: USED_KEY,
+    games: GAMES,
+    status: STATUS,
+    order: ORDER,
+    active: ACTIVE,
+    expired: EXPIRED,
+    parseExact: parseExact,
+    exactOf: exactOf,
+    dateOnlyOf: dateOnlyOf,
+    expiryInfo: expiryInfo,
+    sortTime: sortTime,
+    isExpired: isExpired,
+    ddayText: ddayText,
+    durationKo: durationKo,
+    usedId: usedId,
+    normalizeUsed: normalizeUsed,
+    loadUsed: loadUsed,
+    saveUsed: saveUsed,
+    unusedList: unusedList,
+    summarize: summarize
+  };
+
+  root.NEXA_CODES = API;
+  if (typeof module !== "undefined" && module.exports) module.exports = API;
+})(typeof window !== "undefined" ? window : this);

@@ -107,6 +107,16 @@ UPDATED_WINDOW_DAYS = 2
 # 카드의 상태 표기도 게임과 다릅니다 — '도구 · 상시 운영' / '데이터 · 실시간·정기 갱신'.
 PLATFORM_TOOLS = ("codes", "calendar", "my", "feed")
 
+# '오늘의 NEXA'(P1 #08) — site/extra/ 독립 허브가 쓰는 게임 태그와 사이트 slug 가 다른 경우.
+GAME_TAG_SLUG = {"silver": "silver-palace"}
+# 숙제 목록(TASKS)이 있는 게임 중 MY NEXA 가 처음에 켜 두는 기본값 — my/index.html 의 DEFAULT_TASK_GAMES 와 같습니다.
+TASK_DEFAULT_GAMES = ("silver-palace", "genshin", "wuwa", "starrail")
+# 홈 '인기 게임'(⑤) 노출 순서 — 상단 메뉴에서 내려온 개별 게임을 앞에 둡니다.
+POPULAR_GAMES = ("silver-palace", "lol", "ananta", "genshin", "starrail", "wuwa", "pokemon", "tft")
+# 첫 방문 온보딩(#07)에 보여 줄 게임 — 대표 이미지가 있는 타이틀부터.
+ONBOARD_GAMES = ("silver-palace", "lol", "ananta", "genshin", "starrail", "wuwa", "pokemon", "tft",
+                 "arc-raiders", "maplestory", "sts2", "palworld-mobile")
+
 # NEXA 공통 틀을 쓰지 않고 site/extra/ 에 통째로 두는 독립 허브 앱.
 # build_extra() 가 dist/ 루트로 복사하며 {{ORIGIN}}·{{BASE}} 자리표시자를 실제 값으로 바꿉니다.
 # card 는 허브 게임 그리드에 같은 모양으로 끼워 넣기 위한 정보입니다.
@@ -1076,7 +1086,11 @@ class Site:
         return groups
 
     def resolve_nav_quick(self) -> list[dict]:
-        """헤더에 남길 핵심 허브 바로가기 — config 대신 data/genres.json 의 nav_quick."""
+        """상단에 고정으로 남길 바로가기 — data/genres.json 의 nav_quick.
+
+        계획서(#06)에 따라 개별 게임 대신 플랫폼 도구(my·codes·calendar·feed)를 둡니다.
+        icon 은 화면에만 보이는 글자입니다(aria-hidden).
+        """
         quick = []
         for raw in self.genres_data.get("nav_quick") or []:
             slug = str(raw.get("slug") or "")
@@ -1085,7 +1099,7 @@ class Site:
             key = str(raw.get("label_key") or "")
             if not key:
                 die(f"data/genres.json: nav_quick 의 {slug} 에 label_key 가 없습니다.")
-            quick.append({"slug": slug, "label_key": key})
+            quick.append({"slug": slug, "label_key": key, "icon": str(raw.get("icon") or "")})
         return quick
 
     def genre_items(self) -> list[dict]:
@@ -1380,20 +1394,17 @@ class Site:
             '</div></div>'
         )
 
-        out = [f'<a class="nx-games-home" href="{hub_url}"'
-               f'{" aria-current=\"page\"" if page == "hub" else ""}'
-               f'>{esc(self.P.get("nav.hub", lang))}</a>', mega]
+        out = [mega]
         for item in self.nav_quick:
             current = ' aria-current="page"' if item["slug"] == current_slug else ""
+            icon = (f'<span class="nx-quick-ic" aria-hidden="true">{esc(item["icon"])}</span>'
+                    if item.get("icon") else "")
             out.append(f'<a class="nx-quick" href="{self.game_href(lang, item["slug"])}"{current}>'
-                       f'{esc(self.P.get(item["label_key"], lang))}</a>')
+                       f'{icon}<span>{esc(self.P.get(item["label_key"], lang))}</span></a>')
         out.append('<span class="nx-games-sep" aria-hidden="true"></span>')
         guides_current = ' aria-current="page"' if page in ("guides", "guide") else ""
-        out.append(f'<a href="{self.static_url(lang, "guides")}"{guides_current}>'
+        out.append(f'<a class="nx-guides-link" href="{self.static_url(lang, "guides")}"{guides_current}>'
                    f'{esc(self.P.get("nav.guides", lang))}</a>')
-        about_current = ' aria-current="page"' if page == "about" else ""
-        out.append(f'<a href="{self.static_url(lang, "about")}"{about_current}>'
-                   f'{esc(self.P.get("nav.about_page", lang))}</a>')
         return (f'<nav class="nx-games" id="nx-games" aria-label="{esc(self.P.get("nav.label", lang))}">'
                 + "".join(out) + '</nav>')
 
@@ -1869,6 +1880,322 @@ class Site:
       </section>
     </div>"""
 
+    # ---------------- 오늘의 NEXA (P1 #08) ---------------- #
+    def extra_js_block(self, slug: str, marker: str, opener: str = "[", path: Path | None = None) -> str:
+        """site/extra/<slug>/index.html (또는 지정한 파일) 안의 JS 배열·객체 리터럴 내용을 읽어 옵니다.
+
+        독립 허브가 들고 있는 데이터(쿠폰·일정·숙제·피드)를 고치지 않고 읽기만 합니다.
+        모양이 바뀌면 빈 문자열이 돌아오고, 부르는 쪽이 그 항목을 감춥니다(추측값 금지).
+        """
+        target = path or (SITE / "extra" / slug / "index.html")
+        if not target.is_file():
+            return ""
+        close = {"[": "]", "{": "}"}.get(opener, "]")
+        text = target.read_text(encoding="utf-8")
+        start = text.find(marker)
+        if start < 0:
+            return ""
+        begin = text.find(opener, start)
+        if begin < 0:
+            return ""
+        depth = 0
+        for index in range(begin, len(text)):
+            char = text[index]
+            if char == opener:
+                depth += 1
+            elif char == close:
+                depth -= 1
+                if depth == 0:
+                    return text[begin + 1:index]
+        return ""
+
+    @staticmethod
+    def json_items(block: str) -> list | None:
+        """JSON 그대로 적힌 배열([{...}, {...}])이면 리스트로, 아니면 None.
+
+        독립 허브가 공용 데이터(src=static/js/nexa-shared-data.js)로 옮겨 가도 같은 값을 읽도록
+        두 모양(JSON 객체 / JS 객체 리터럴)을 모두 받습니다.
+        """
+        if not block.strip():
+            return None
+        text = "[" + block.strip().rstrip(",") + "]"
+        try:
+            value = json.loads(text)
+        except json.JSONDecodeError:
+            return None
+        return value if isinstance(value, list) else None
+
+    def today_stats(self) -> dict:
+        """'오늘의 NEXA'가 세는 값의 원본 — 쿠폰 · 오늘 일정 · 숙제 · 신규 소식.
+
+        모두 사이트가 이미 들고 있는 데이터에서 세고, 읽지 못한 항목은 None 으로 둡니다.
+        """
+        today = str(self.build_date)[:10]
+
+        def slug_of(tag: str) -> str:
+            return GAME_TAG_SLUG.get(tag, tag)
+
+        data: dict = {"date": today, "codes": None, "events": None, "news": None,
+                      "tasks": None, "taskDefault": list(TASK_DEFAULT_GAMES)}
+
+        # 쿠폰 — 만료일이 지나지 않은 코드만. used 키(nexa:codes:used)는 '태그:코드'라 태그를 같이 넘깁니다.
+        # 데이터는 공용 파일(nexa-shared-data.js)이 우선, 없으면 독립 허브 안의 배열을 읽습니다.
+        shared = SITE / "static" / "js" / "nexa-shared-data.js"
+        def read_codes(block: str) -> list | None:
+            """JSON 으로 적힌 코드 배열 → [[태그, slug, 코드], ...]. JS 리터럴이면 None."""
+            items = self.json_items(block)
+            if items is None:
+                return None
+            rows = []
+            for item in items:
+                if not isinstance(item, dict):
+                    continue
+                tag = str(item.get("g") or "")
+                code = str(item.get("code") or "")
+                ends = str(item.get("ends") or item.get("expireAt") or item.get("expireDate") or "")
+                if not tag or not code:
+                    continue
+                if ends and ends[:10] < today:
+                    continue
+                rows.append([tag, slug_of(tag), code])
+            return rows
+
+        codes = None
+        if shared.is_file():
+            codes = read_codes(self.extra_js_block("codes", "var ACTIVE = [", path=shared))
+        if codes is None:
+            block = self.extra_js_block("codes", "var ACTIVE = [")
+            codes = read_codes(block)
+            if codes is None and block:
+                # 예전 모양: { g: "silver", code: "...", ends: "..." } 한 줄짜리 JS 리터럴
+                codes = []
+                for match in re.finditer(r'\{ g: "([^"]+)", code: "([^"]+)"[^\n]*?ends: "([^"]*)"', block):
+                    tag, code, ends = match.group(1), match.group(2), match.group(3)
+                    if ends and ends[:10] < today:
+                        continue
+                    codes.append([tag, slug_of(tag), code])
+        if codes is not None:
+            data["codes"] = codes
+
+        # 일정 — 오늘 하루에 걸린 일정(진행 중 포함)
+        block = self.extra_js_block("calendar", "var EVENTS = [")
+        if block:
+            events: list = []
+            items = self.json_items(block)
+            if items is not None:
+                for item in items:
+                    if not isinstance(item, dict):
+                        continue
+                    tag = str(item.get("g") or "")
+                    start = str(item.get("start") or "")
+                    end = str(item.get("end") or "")
+                    if not tag or not start:
+                        continue
+                    start_day = start[:10]
+                    end_day = end[:10] if end else start_day
+                    if start_day <= today <= end_day:
+                        events.append([slug_of(tag), start, end_day])
+            else:
+                for match in re.finditer(r'\{ id: "([^"]+)"(.*?)(?=\n    \{ id:|\Z)', block, re.S):
+                    segment = match.group(2)
+                    tag = re.search(r'g: "([^"]+)"', segment)
+                    start = re.search(r'start: "([^"]+)"', segment)
+                    end = re.search(r'end: "([^"]+)"', segment)
+                    if not tag or not start:
+                        continue
+                    start_day = start.group(1)[:10]
+                    end_day = end.group(1)[:10] if end else start_day
+                    if start_day <= today <= end_day:
+                        events.append([slug_of(tag.group(1)), start.group(1), end_day])
+            data["events"] = events
+
+        # 신규 소식 — 오늘 날짜로 올라온 업데이트
+        block = self.extra_js_block("feed", "var ITEMS = [")
+        if block:
+            news: list = []
+            items = self.json_items(block)
+            if items is not None:
+                for item in items:
+                    if not isinstance(item, dict):
+                        continue
+                    tag = str(item.get("g") or "")
+                    date = str(item.get("date") or "")
+                    if tag and date[:10] == today:
+                        news.append([slug_of(tag), date])
+            else:
+                for match in re.finditer(r'\{\s*id: "([^"]+)", g: "([^"]+)", t: "([^"]+)", date: "([^"]+)"', block):
+                    if match.group(4)[:10] == today:
+                        news.append([slug_of(match.group(2)), match.group(4)])
+            data["news"] = news
+
+        # 숙제 — MY NEXA 가 들고 있는 게임별 일일·주간 목록의 키
+        block = self.extra_js_block("my", "var TASKS = {", opener="{")
+        if block:
+            tasks = {}
+            for match in re.finditer(r'^    "([a-z0-9-]+)": \{', block, re.M):
+                segment = block[match.end():]
+                daily = re.search(r'daily: \[(.*?)\n      \]', segment, re.S)
+                weekly = re.search(r'weekly: \[(.*?)\n      \]', segment, re.S)
+                tasks[match.group(1)] = {
+                    "d": re.findall(r'\{ k: "([^"]+)"', daily.group(1)) if daily else [],
+                    "w": re.findall(r'\{ k: "([^"]+)"', weekly.group(1)) if weekly else [],
+                }
+            data["tasks"] = tasks
+        return data
+
+    def today_counts(self, data: dict) -> dict:
+        """서버가 그리는 초기 숫자 — 즐겨찾기가 없을 때의 '전체' 기준값."""
+        codes = data.get("codes")
+        events = data.get("events")
+        news = data.get("news")
+        tasks = data.get("tasks")
+        task_total = None
+        if tasks is not None:
+            task_total = 0
+            for slug in data.get("taskDefault") or []:
+                catalog = tasks.get(slug) or {}
+                task_total += len(catalog.get("d") or []) + len(catalog.get("w") or [])
+        return {
+            "codes": len(codes) if codes is not None else None,
+            "events": len(events) if events is not None else None,
+            "tasks": task_total,
+            "news": len(news) if news is not None else None,
+        }
+
+    def today_section(self, lang: str) -> str:
+        """통합 검색 바로 아래 '오늘의 NEXA' — 쿠폰·일정·숙제·소식을 한 줄로.
+
+        숫자는 빌드가 센 '전체' 값으로 먼저 그려 두고, static/js/today.js 가 즐겨찾기와
+        브라우저에 저장된 사용/완료 표시를 반영해 다시 씁니다.
+        """
+        data = self.today_stats()
+        counts = self.today_counts(data)
+        tiles = [
+            ("codes", "🎁", "hub.today.codes", "codes"),
+            ("events", "📅", "hub.today.events", "calendar"),
+            ("tasks", "✅", "hub.today.tasks", "my"),
+            ("news", "🔥", "hub.today.news", "feed"),
+        ]
+        rows = []
+        for key, icon, label_key, app in tiles:
+            count = counts.get(key)
+            value = str(count) if count is not None else "—"
+            href = self.extra_app_href(app) + ("#tab-tasks" if key == "tasks" else "")
+            rows.append(
+                f'<li><a class="today-tile" href="{href}" data-today-tile="{key}">'
+                f'<span class="today-ic" aria-hidden="true">{icon}</span>'
+                f'<span class="today-body">'
+                f'<b class="today-value" data-today-value="{key}">{value}</b>'
+                f'<span class="today-label">{esc(self.P.get(label_key, lang))}</span>'
+                f'</span><span class="today-go" aria-hidden="true">→</span></a></li>'
+            )
+        payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+        return f"""
+    <div class="today-card" data-today-card
+         data-label-all="{esc(self.P.get('hub.today.scope.all', lang))}"
+         data-label-mine="{esc(self.P.get('hub.today.scope.mine', lang))}">
+      <div class="today-head">
+        <h2>{esc(self.P.get('hub.today.title', lang))}</h2>
+        <p class="today-sub">
+          <span>{esc(self.P.get('hub.today.sub', lang))}</span>
+          <span class="today-scope" data-today-scope>{esc(self.P.get('hub.today.scope.all', lang))}</span>
+        </p>
+      </div>
+      <ul class="today-tiles">{''.join(rows)}</ul>
+    </div>
+    <script type="application/json" data-today-data>{payload}</script>"""
+
+    def popular_section(self, lang: str) -> str:
+        """인기 게임 — 상단 메뉴에서 내려온 개별 게임을 첫 화면 가까이에서 보여 줍니다."""
+        cards = []
+        for slug in POPULAR_GAMES:
+            if slug in EXTRA_APPS:
+                meta = EXTRA_APPS[slug]
+                name, name_en = self.app_label(slug, lang), self.app_name_en(slug)
+                accent, url = self.app_accent(slug), self.extra_app_href(slug)
+                mark = meta.get("mark", slug[:1].upper())
+            elif slug in self.by_slug:
+                game = self.by_slug[slug]
+                name, name_en = game.title(lang), game.title_en()
+                accent, url = game.theme_value("accent", "#ff2e63"), self.url(lang, game, "home")
+                mark = game.theme_value("mark", slug[:1].upper())
+            else:
+                continue
+            genre_id = self.genre_of.get(slug, "")
+            genre = self.genre_label(genre_id, lang) if genre_id else ""
+            cover = self.cover_url(slug)
+            art = (f'<img src="{esc(cover)}" alt="" width="720" height="405" loading="lazy" decoding="async">'
+                   if cover else f'<span class="pop-mark" aria-hidden="true">{esc(mark)}</span>')
+            cards.append(
+                f'<li><a class="pop-game" href="{url}" style="--pop-accent:{esc(accent)}">'
+                f'<span class="pop-cover{"" if cover else " is-mark"}">{art}</span>'
+                f'<span class="pop-text"><b>{esc(name)}</b>'
+                f'<small>{esc(genre)}</small></span></a></li>'
+            )
+        if not cards:
+            return ""
+        return f"""
+<section class="section" id="popular">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>{esc(self.P.get('hub.popular.title', lang))}</h2>
+      <p>{esc(self.P.get('hub.popular.sub', lang))}</p>
+    </div>
+    <ul class="pop-grid">{''.join(cards)}</ul>
+  </div>
+</section>
+"""
+
+    def onboarding_dialog(self, lang: str) -> str:
+        """처음 온 사람에게 한 번만 뜨는 관심 게임 선택(#07) — static/js/onboarding.js 가 엽니다."""
+        cards = []
+        for slug in ONBOARD_GAMES:
+            if slug in EXTRA_APPS:
+                name = self.app_label(slug, lang)
+                url, accent = self.extra_app_href(slug), self.app_accent(slug)
+                mark = EXTRA_APPS[slug].get("mark", slug[:1].upper())
+            elif slug in self.by_slug:
+                game = self.by_slug[slug]
+                name, url = game.title(lang), self.url(lang, game, "home")
+                accent = game.theme_value("accent", "#ff2e63")
+                mark = game.theme_value("mark", slug[:1].upper())
+            else:
+                continue
+            cover = self.cover_url(slug)
+            art = (f'<img src="{esc(cover)}" alt="" width="720" height="405" loading="lazy" decoding="async">'
+                   if cover else f'<span>{esc(mark)}</span>')
+            cards.append(
+                f'<button class="onboard-card" type="button" aria-pressed="false"'
+                f' data-onboard-game="{esc(slug)}" data-onboard-name="{esc(name)}"'
+                f' data-onboard-url="{esc(url)}" data-onboard-color="{esc(accent)}"'
+                f' data-onboard-img="{esc(cover)}" style="--onboard-accent:{esc(accent)}">'
+                f'<span class="onboard-cover{"" if cover else " is-mark"}">{art}'
+                f'<span class="onboard-check" aria-hidden="true">✓</span></span>'
+                f'<span class="onboard-name">{esc(name)}</span></button>'
+            )
+        if not cards:
+            return ""
+        # <script type="application/json"> 안은 엔티티가 풀리지 않으므로 esc() 없이 넣습니다(</ 만 막음).
+        labels_json = json.dumps({"picked": self.P.get("hub.onboard.picked", lang)},
+                                 ensure_ascii=False).replace("</", "<\\/")
+        return f"""
+<div class="nx-onboard" data-onboard hidden>
+  <div class="nx-onboard-backdrop" data-onboard-skip></div>
+  <div class="nx-onboard-panel" role="dialog" aria-modal="true" aria-labelledby="nx-onboard-title" data-onboard-panel>
+    <button class="nx-onboard-close" type="button" data-onboard-skip aria-label="{esc(self.P.get('hub.onboard.close', lang))}">×</button>
+    <h2 id="nx-onboard-title">{esc(self.P.get('hub.onboard.title', lang))}</h2>
+    <p class="nx-onboard-sub">{esc(self.P.get('hub.onboard.sub', lang))}</p>
+    <div class="nx-onboard-grid">{''.join(cards)}</div>
+    <div class="nx-onboard-foot">
+      <p class="nx-onboard-hint" data-onboard-hint hidden>{esc(self.P.get('hub.onboard.hint', lang))}</p>
+      <button class="btn" type="button" data-onboard-skip>{esc(self.P.get('hub.onboard.skip', lang))}</button>
+      <button class="btn btn--primary" type="button" data-onboard-done data-label-idle="{esc(self.P.get('hub.onboard.done', lang))}" disabled>{esc(self.P.get('hub.onboard.done', lang))}</button>
+    </div>
+  </div>
+</div>
+<script type="application/json" data-onboard-labels>{labels_json}</script>
+"""
+
     def quick_panel(self, lang: str) -> str:
         """첫 화면 오른쪽에 붙는 퀵 툴 목록(OP.GG식 바로가기).
 
@@ -1990,6 +2317,9 @@ class Site:
         tools = self.tools_section(lang)
         quick = self.quick_panel(lang)
         personal = self.personal_bar(lang)
+        today = self.today_section(lang)
+        popular = self.popular_section(lang)
+        onboard = self.onboarding_dialog(lang)
         # 순차 오픈 게임이 하나도 없으면(전 타이틀 허브 가동) 안내 문단도 넣지 않습니다.
         genre_note = (f'<p class="genre-note" data-genre-note>{esc(self.P.get("hub.soon.note", lang))}</p>'
                       if self.soon_items() else "")
@@ -2015,8 +2345,22 @@ class Site:
       </div>
       {quick}
     </div>
+{today}
   </div>
 </section>
+
+<section class="section section--mine" id="my-games">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>{esc(self.P.get('hub.my.title', lang))}</h2>
+      <p>{esc(self.P.get('hub.my.sub', lang))}</p>
+    </div>
+    {personal}
+    <p class="my-pick"><button class="my-pick-btn" type="button" data-onboard-open>{esc(self.P.get('hub.onboard.reopen', lang))}</button></p>
+  </div>
+</section>
+{popular}
+{tools}
 
 <section class="section" id="games">
   <div class="wrap">
@@ -2024,14 +2368,12 @@ class Site:
       <h2>{esc(self.P.get('hub.games.title', lang))}</h2>
       <p>{esc(self.P.get('hub.games.sub', lang))}</p>
     </div>
-    {personal}
     {genre_filter}
     <div class="genre-blocks" data-genre-blocks>{cards}
     </div>
     {genre_note}
   </div>
 </section>
-{tools}
 {gsec}
 
 <section class="section" id="platform">
@@ -2056,6 +2398,7 @@ class Site:
     <p class="small muted" style="margin:1rem 0 0">{esc(self.P.get('hub.roadmap.note', lang))}</p>
   </div>
 </section>
+{onboard}
 """
 
     # ---------------- 페이지: 액티브 게임 홈 ---------------- #
@@ -3509,7 +3852,9 @@ class Site:
                 scripts = ""
                 if page == "hub":
                     scripts = (f'<script src="{self.asset_url("/assets/js/genre.js")}?v={self.build_id}" defer></script>'
-                               f'\n<script src="{self.asset_url("/assets/js/hub.js")}?v={self.build_id}" defer></script>')
+                               f'\n<script src="{self.asset_url("/assets/js/hub.js")}?v={self.build_id}" defer></script>'
+                               f'\n<script src="{self.asset_url("/assets/js/today.js")}?v={self.build_id}" defer></script>'
+                               f'\n<script src="{self.asset_url("/assets/js/onboarding.js")}?v={self.build_id}" defer></script>')
                 elif page == "home" and game.status == "active":
                     scripts = (f'<script>window.__RELEASE__ = {json.dumps({"iso": game.release_iso(), "liveLabel": self.t("home.countdown.live", lang, game)}, ensure_ascii=False)};</script>'
                                f'\n<script src="{self.asset_url("/assets/js/hub-tools.js")}?v={self.build_id}" defer></script>')

@@ -27,6 +27,26 @@
     } catch (error) {}
   }
 
+  /* 같은 문서의 다른 스크립트(onboarding.js·today.js)와 다른 탭(/my/·/feed/ 등)에
+     즐겨찾기가 바뀌었음을 알립니다 — 저장 키는 nexa:favs:v1 그대로입니다. */
+  function announce() {
+    var raw = null;
+    try { raw = window.localStorage.getItem(FAV_KEY); } catch (error) {}
+    try {
+      var event;
+      try {
+        event = new StorageEvent("storage", { key: FAV_KEY, newValue: raw });
+      } catch (error) {
+        event = new Event("storage");
+        event.key = FAV_KEY;
+      }
+      if (window && typeof window.dispatchEvent === "function") window.dispatchEvent(event);
+    } catch (error) {}
+    try {
+      if (window && typeof window.dispatchEvent === "function") window.dispatchEvent(new Event("nexa:favs"));
+    } catch (error) {}
+  }
+
   function el(tag, className, text) {
     var node = document.createElement(tag);
     if (className) node.className = className;
@@ -101,6 +121,7 @@
     syncButtons();
     renderFavorites();
     popStar(button);
+    announce();
   }
 
   /* ★을 누를 때 한 번 톡 튀는 애니메이션 (style.css 의 nx-fav-pop) */
@@ -133,7 +154,19 @@
     return li;
   }
 
+  /* 즐겨찾기한 게임 카드는 홈 그리드에서도 살짝 강조합니다(#07 개인화). */
+  function markCards() {
+    var mine = {};
+    favorites().forEach(function (item) { mine[item.slug] = true; });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-slug]"), function (card) {
+      var slug = card.getAttribute ? card.getAttribute("data-slug") : "";
+      if (!slug || !card.classList) return;
+      card.classList.toggle("is-mine", !!mine[slug]);
+    });
+  }
+
   function renderFavorites() {
+    markCards();
     var list = document.querySelector("[data-fav-list]");
     var empty = document.querySelector("[data-fav-empty]");
     var count = document.querySelector("[data-fav-count]");
@@ -188,12 +221,14 @@
       write(FAV_KEY, favorites().filter(function (item) { return item.slug !== slug; }));
       syncButtons();
       renderFavorites();
+      announce();
       return;
     }
     if (node.hasAttribute("data-fav-clear")) {
       write(FAV_KEY, []);
       syncButtons();
       renderFavorites();
+      announce();
       return;
     }
     if (node.hasAttribute("data-recent-clear")) {
@@ -219,4 +254,17 @@
   syncButtons();
   renderFavorites();
   renderRecent();
+
+  /* 온보딩·다른 탭에서 즐겨찾기가 바뀌면 별표와 목록을 다시 맞춥니다. */
+  function resync(event) {
+    if (event && event.key && event.key !== FAV_KEY) return;
+    syncButtons();
+    renderFavorites();
+  }
+  try {
+    if (window && typeof window.addEventListener === "function") {
+      window.addEventListener("storage", resync);
+      window.addEventListener("nexa:favs", resync);
+    }
+  } catch (error) {}
 })();
