@@ -1203,9 +1203,11 @@ def run_today() -> int:
     sample_payload = {
         "date": "2026-12-16",
         "codes": [
-            ["silver", "silver-palace", "C1"],
-            ["silver", "silver-palace", "C2"],
-            ["genshin", "genshin", "G1"],
+            ["silver", "silver-palace", "C1", "", "official"],
+            ["silver", "silver-palace", "C2", "2099-01-01", "official"],
+            ["genshin", "genshin", "G1", "", "official"],
+            ["genshin", "genshin", "OLD", "2000-01-01", "official"],
+            ["genshin", "genshin", "NOSTATUS", "", ""],
         ],
         "events": [
             ["silver-palace", "2026-12-15", "2026-12-18"],
@@ -1290,6 +1292,121 @@ def run_today() -> int:
     ctx.eval('window.localStorage.setItem("nexa:favs:v1", "{bad"); window.localStorage.setItem("nexa:codes:used", "{bad"); window.localStorage.setItem("nexa:my:tasks:v1", "[]"); window.__NEXATODAY__.apply();')
     if ctx.eval('__values.codes.textContent') != "3" or ctx.eval('__values.tasks.textContent') != "5":
         problems.append("손상된 localStorage 복구 실패")
+
+    # 7) B-18: MY v2(dayKeys/weekKeys) 호환 · 게임별 경계 · 다른 게임 기록 보존 · 손상 데이터
+    ctx.eval(f"__payloadEl.textContent = {json.dumps(json.dumps(sample_payload))};")
+    ctx.eval('window.localStorage.setItem("nexa:favs:v1", "[]"); window.localStorage.setItem("nexa:codes:used", "{}");')
+    ctx.eval(r"""
+    var __NOW = new Date("2026-12-16T12:00:00+09:00");
+    var __dk = window.__NEXATODAY__.periodDay(window.__NEXATODAY__.resetHourForGame("silver-palace", {}), __NOW);
+    var __wk = window.__NEXATODAY__.periodWeek(__dk);
+    var __gk = window.__NEXATODAY__.periodDay(window.__NEXATODAY__.resetHourForGame("genshin", {}), __NOW);
+    var __gw = window.__NEXATODAY__.periodWeek(__gk);
+    window.__v2 = function (done) {
+      window.localStorage.setItem("nexa:my:tasks:v1", JSON.stringify({
+        v: 2,
+        dayKeys: { "silver-palace": __dk, "genshin": __gk },
+        weekKeys: { "silver-palace": __wk, "genshin": __gw },
+        dailyDone: done.d || {}, weeklyDone: done.w || {}
+      }));
+      window.__NEXATODAY__.apply(__NOW);
+      return __values.tasks.textContent;
+    };
+    """)
+    base_left = ctx.eval('window.__v2({})')
+    one_done = ctx.eval('window.__v2({d: {"silver-palace:d1": true}})')
+    two_done = ctx.eval('window.__v2({d: {"silver-palace:d1": true, "genshin:gd1": true}, w: {"silver-palace:w1": true}})')
+    undone = ctx.eval('window.__v2({})')
+    if base_left != "5" or one_done != "4" or two_done != "2" or undone != "5":
+        problems.append(f"B-18 v2 숙제 체크/해제 집계 오류: {base_left}/{one_done}/{two_done}/{undone} (기대 5/4/2/5)")
+    # 일일 키가 지난 게임만 초기화, 다른 게임 기록은 보존
+    stale = ctx.eval(r"""
+      window.localStorage.setItem("nexa:my:tasks:v1", JSON.stringify({
+        v: 2, dayKeys: { "silver-palace": "1999-01-01", "genshin": __gk },
+        weekKeys: { "silver-palace": __wk, "genshin": __gw },
+        dailyDone: { "silver-palace:d1": true, "genshin:gd1": true }, weeklyDone: { "silver-palace:w1": true }
+      }));
+      window.__NEXATODAY__.apply(__NOW); __values.tasks.textContent;""")
+    if stale != "3":
+        problems.append(f"B-18 게임별 일일 키 경계 오류: {stale} (기대 3: silver d1 초기화, genshin gd1·silver w1 유지)")
+    # 주간 키 경계(지난 주)
+    stale_w = ctx.eval(r"""
+      window.localStorage.setItem("nexa:my:tasks:v1", JSON.stringify({
+        v: 2, dayKeys: { "silver-palace": __dk, "genshin": __gk },
+        weekKeys: { "silver-palace": "1999-01-04", "genshin": __gw },
+        dailyDone: {}, weeklyDone: { "silver-palace:w1": true, "genshin:gw1": true }
+      }));
+      window.__NEXATODAY__.apply(__NOW); __values.tasks.textContent;""")
+    if stale_w != "4":
+        problems.append(f"B-18 주간 키 경계 오류: {stale_w} (기대 4)")
+    # 게임별 초기화 시각: LoL/TFT 00시 vs 일반 지역 기준
+    rh = ctx.eval('JSON.stringify([window.__NEXATODAY__.resetHourForGame("lol", {}), window.__NEXATODAY__.resetHourForGame("silver-palace", {})])')
+    if json.loads(rh)[0] != 0 or json.loads(rh)[1] == 0:
+        problems.append(f"B-18 게임별 초기화 시각 오류: {rh}")
+    # 손상 데이터 여러 형태
+    for bad in ('"str"', '123', 'null', '{"v":2,"dayKeys":"x","weekKeys":[],"dailyDone":5}', '{"v":2,"dayKeys":{"silver-palace":7}}'):
+        out = ctx.eval(f'window.localStorage.setItem("nexa:my:tasks:v1", {json.dumps(bad)}); window.__NEXATODAY__.apply(__NOW); __values.tasks.textContent;')
+        if out != "5":
+            problems.append(f"B-18 손상 숙제 저장소 복구 실패({bad}): {out}")
+    # 즐겨찾기 필터 + 다른 게임 기록 미반영
+    fav_out = ctx.eval(r"""
+      window.localStorage.setItem("nexa:favs:v1", JSON.stringify([{ slug: "genshin" }]));
+      window.__v2({d: {"genshin:gd1": true, "silver-palace:d1": true}});""")
+    if fav_out != "1":
+        problems.append(f"B-18 즐겨찾기 필터 숙제 집계 오류: {fav_out} (기대 1)")
+    ctx.eval('window.localStorage.setItem("nexa:favs:v1", "[]");')
+
+    # 8) B-19: 시각 주입 만료 경계 · 7일 경계 · 상태 누락 · 사용 처리 · NEXA_CODES 판정 일치
+    ev = lambda entry, now: ctx.eval(f'JSON.stringify(window.__NEXATODAY__.classifyCode({json.dumps(entry)}, new Date({json.dumps(now)})))')
+    exact = ["silver", "silver-palace", "X", "2026-12-18T01:00:00+09:00", "official"]
+    before = json.loads(ev(exact, "2026-12-18T00:59:00+09:00"))
+    after = json.loads(ev(exact, "2026-12-18T01:00:00+09:00"))
+    if before != "official_active" or after == "official_active":
+        problems.append(f"B-19 정확한 만료 시각 경계 오류: before={before} after={after}")
+    day_entry = ["silver", "silver-palace", "Y", "2026-12-23", "official"]
+    d7 = json.loads(ev(day_entry, "2026-12-16T09:00:00+09:00"))
+    d8 = json.loads(ev(day_entry, "2026-12-15T09:00:00+09:00"))
+    gone = json.loads(ev(day_entry, "2026-12-24T09:00:00+09:00"))
+    if gone == "official_active" or d7 != "official_active" or d8 != "official_active":
+        problems.append(f"B-19 날짜 기준 만료 판정 오류: d7={d7} d8={d8} gone={gone}")
+    missing = json.loads(ev(["silver", "silver-palace", "Z", "", ""], "2026-12-16T09:00:00+09:00"))
+    if missing == "official_active":
+        problems.append(f"B-19 상태 누락 코드가 확정으로 판정됨: {missing}")
+    # 만료 임박 배지는 확정·미사용·기간 내 코드만 (사용 처리 시 감소)
+    ctx.eval(r"""
+      var __sp = JSON.parse(__payloadEl.textContent);
+      __sp.codes = [["silver","silver-palace","S1","2026-12-18","official"],["silver","silver-palace","S2","2026-12-18","official"]];
+      __payloadEl.textContent = JSON.stringify(__sp);
+      window.localStorage.setItem("nexa:codes:used", "{}");
+      window.__NEXATODAY__.apply(new Date("2026-12-16T12:00:00+09:00"));
+    """)
+    c_before = ctx.eval('__values.codes.textContent')
+    ctx.eval('window.localStorage.setItem("nexa:codes:used", JSON.stringify({"silver:S1": true})); window.__NEXATODAY__.apply(new Date("2026-12-16T12:00:00+09:00"));')
+    c_used = ctx.eval('__values.codes.textContent')
+    ctx.eval('window.localStorage.setItem("nexa:codes:used", "{}"); window.__NEXATODAY__.apply(new Date("2026-12-19T00:00:00+09:00"));')
+    c_expired = ctx.eval('__values.codes.textContent')
+    if (c_before, c_used, c_expired) != ("2", "1", "0"):
+        problems.append(f"B-19 사용/만료 전후 집계 오류: {(c_before, c_used, c_expired)} (기대 2/1/0)")
+    # 공통 판정(NEXA_CODES)과 동일 입력 비교
+    shared = (JS / "nexa-shared-data.js").read_text(encoding="utf-8")
+    if "classifyCodeStatus" in shared:
+        c2 = quickjs.Context()
+        c2.eval("var window = globalThis; window.localStorage = { getItem: function(){return null;}, setItem: function(){} }; var document = { addEventListener: function(){}, querySelector: function(){return null;}, readyState: 'complete' }; window.addEventListener = function(){};")
+        try:
+            c2.eval(shared)
+            has_api = c2.eval("typeof (window.NEXA_CODES && window.NEXA_CODES.classifyCodeStatus)") == "function"
+        except Exception:
+            has_api = False
+        if has_api:
+            for now in ("2026-12-16T09:00:00+09:00", "2026-12-18T00:59:00+09:00", "2026-12-18T01:00:00+09:00", "2026-12-30T00:00:00+09:00"):
+                for entry in (exact, day_entry, ["silver", "silver-palace", "Q", "", "official"]):
+                    mine = json.loads(ev(entry, now))
+                    theirs = c2.eval('JSON.stringify(window.NEXA_CODES.classifyCodeStatus({s:"official", ends:%s}, new Date(%s)))' % (json.dumps(entry[3]), json.dumps(now)))
+                    theirs = json.loads(theirs)
+                    if isinstance(theirs, dict):
+                        theirs = theirs.get("status") or theirs.get("code")
+                    if (mine == "official_active") != (theirs == "official_active"):
+                        problems.append(f"B-19 NEXA_CODES 판정 불일치: now={now} entry={entry[3]!r} mine={mine} shared={theirs}")
 
     print(f"[js] today.js — 전체/즐겨찾기·차감·기간경계·0건/null구분 {'OK' if not problems else '오류'}")
     for problem in problems:
@@ -2056,8 +2173,9 @@ def run_home_v2_regressions() -> int:
     var __data = {
       date: "2026-12-17",
       codes: [
-        ["silver", "silver-palace", "SP1", "2026-12-19"],
-        ["lol", "lol", "L1", "2027-01-30"]
+        ["silver", "silver-palace", "SP1", "2026-12-19", "official"],
+        ["lol", "lol", "L1", "2027-01-30", "official"],
+        ["lol", "lol", "L2", "2026-12-19", ""]
       ],
       events: [
         ["genshin", "2026-12-15", "2026-12-25", "event"],
@@ -2082,6 +2200,7 @@ def run_home_v2_regressions() -> int:
     };
     ''')
     ctx_today.eval(today_src)
+    ctx_today.eval('window.__NEXATODAY__.apply(new Date("2026-12-17T12:00:00+09:00"))')
     if ctx_today.eval('__expEl.hidden') is not False or "1" not in ctx_today.eval('__expEl.textContent'):
         problems.append(f"만료 임박(7일 내) 배지 계산 오류: hidden={ctx_today.eval('__expEl.hidden')}, text={ctx_today.eval('__expEl.textContent')!r}")
     if ctx_today.eval('__ongEl.hidden') is not False or "1" not in ctx_today.eval('__ongEl.textContent'):

@@ -1995,10 +1995,11 @@ class Site:
                       "tasks": None, "taskDefault": list(TASK_DEFAULT_GAMES)}
 
         # 쿠폰 — 공식 확인(s == "official", verify 미설정)이며 만료일이 지나지 않은 코드만 집계.
-        # 데이터는 공용 파일(nexa-shared-data.js)이 우선, 없으면 독립 허브 안의 배열을 읽습니다.
+        # 상태(s)가 비어 있거나 official 이 아닌 항목은 미확인으로 제외하고, 정확한 만료 시각(expireAt)과 상태 원문을 보존해
+        # 브라우저(today.js)가 현재 시각 기준으로 실시간 재판정할 수 있게 합니다(B-19).
         shared = SITE / "static" / "js" / "nexa-shared-data.js"
         def read_codes(block: str) -> list | None:
-            """JSON 으로 적힌 코드 배열 → [[태그, slug, 코드, 만료일], ...]. JS 리터럴이면 None."""
+            """JSON 으로 적힌 코드 배열 → [[태그, slug, 코드, 만료시각/일, 상태], ...]. JS 리터럴이면 None."""
             items = self.json_items(block)
             if items is None:
                 return None
@@ -2006,19 +2007,19 @@ class Site:
             for item in items:
                 if not isinstance(item, dict):
                     continue
-                status = str(item.get("s") or "")
-                if status and status != "official":
+                status = str(item.get("s") or "").strip()
+                if status != "official":
                     continue
                 if item.get("verify"):
                     continue
-                tag = str(item.get("g") or "")
-                code = str(item.get("code") or "")
-                ends = str(item.get("ends") or item.get("expireAt") or item.get("expireDate") or "")
+                tag = str(item.get("g") or "").strip()
+                code = str(item.get("code") or "").strip()
+                ends = str(item.get("expireAt") or item.get("ends") or item.get("expireDate") or "").strip()
                 if not tag or not code:
                     continue
                 if ends and ends[:10] < today:
                     continue
-                rows.append([tag, slug_of(tag), code, ends[:10] if ends else ""])
+                rows.append([tag, slug_of(tag), code, ends, status])
             return rows
 
         codes = None
@@ -2028,13 +2029,20 @@ class Site:
             block = self.extra_js_block("codes", "var ACTIVE = [")
             codes = read_codes(block)
             if codes is None and block:
-                # 예전 모양: { g: "silver", code: "...", ends: "..." } 한 줄짜리 JS 리터럴
+                # 예전 모양: { g: "silver", code: "...", s: "official", ends: "..." } 한 줄짜리 JS 리터럴
                 codes = []
-                for match in re.finditer(r'\{ g: "([^"]+)", code: "([^"]+)"[^\n]*?ends: "([^"]*)"', block):
-                    tag, code, ends = match.group(1), match.group(2), match.group(3)
+                for match in re.finditer(r'\{[^\n]*?g:\s*"([^"]+)"[^\n]*?code:\s*"([^"]+)"[^\n]*?\}', block):
+                    line = match.group(0)
+                    if 's: "official"' not in line and 's:"official"' not in line:
+                        continue
+                    if re.search(r'\bverify:\s*true\b', line):
+                        continue
+                    tag, code = match.group(1), match.group(2)
+                    ends_m = re.search(r'(?:expireAt|ends|expireDate):\s*"([^"]*)"', line)
+                    ends = ends_m.group(1).strip() if ends_m else ""
                     if ends and ends[:10] < today:
                         continue
-                    codes.append([tag, slug_of(tag), code, ends[:10] if ends else ""])
+                    codes.append([tag, slug_of(tag), code, ends, "official"])
         if codes is not None:
             data["codes"] = codes
 
@@ -2123,11 +2131,20 @@ class Site:
             soon_limit = (datetime.fromisoformat(today) + timedelta(days=7)).strftime("%Y-%m-%d")
         except ValueError:
             soon_limit = ""
+        code_count = None
         expiring_soon = 0
-        if codes is not None and soon_limit:
+        if codes is not None:
+            code_count = 0
             for row in codes:
-                ends_day = str(row[3] if len(row) > 3 else "")[:10]
-                if ends_day and today <= ends_day <= soon_limit:
+                status = str(row[4]).strip() if len(row) > 4 else ""
+                if status != "official":
+                    continue
+                ends_raw = str(row[3] if len(row) > 3 else "").strip()
+                ends_day = ends_raw[:10]
+                if ends_day and ends_day < today:
+                    continue
+                code_count += 1
+                if soon_limit and ends_day and today <= ends_day <= soon_limit:
                     expiring_soon += 1
         ongoing_events = 0
         if events is not None:
@@ -2136,7 +2153,7 @@ class Site:
                 if kind in ("event", "banner"):
                     ongoing_events += 1
         return {
-            "codes": len(codes) if codes is not None else None,
+            "codes": code_count,
             "events": len(events) if events is not None else None,
             "tasks": task_total,
             "news": len(news) if news is not None else None,

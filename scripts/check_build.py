@@ -725,10 +725,13 @@ def validate_today_payload(payload: object, label: str, expected_task_defaults: 
         issues.append(f"{label}: today_stats.codes 파싱 실패(None 또는 비배열)")
     else:
         for idx, row in enumerate(codes):
-            ok_base = isinstance(row, list) and len(row) in (3, 4) and all(isinstance(v, str) and v.strip() for v in row[:3])
-            ok_end = (len(row) == 3) or (isinstance(row[3], str) and (row[3] == "" or bool(re.match(r"^\d{4}-\d{2}-\d{2}$", row[3]))))
-            if not (ok_base and ok_end):
-                issues.append(f"{label}: today_stats.codes[{idx}] 형식 오류 → {row!r}")
+            ok_base = isinstance(row, list) and len(row) == 5 and all(isinstance(v, str) and v.strip() for v in row[:3])
+            ok_end = (len(row) >= 4 and isinstance(row[3], str) and (
+                row[3] == "" or bool(re.match(r"^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}(?::\d{2})?(?:Z|[+-]\d{2}:?\d{2})?)?$", row[3]))
+            ))
+            ok_status = (len(row) >= 5 and isinstance(row[4], str) and row[4] == "official")
+            if not (ok_base and ok_end and ok_status):
+                issues.append(f"{label}: today_stats.codes[{idx}] 형식/상태 오류 → {row!r}")
                 break
 
     # 2) events: None 이면 파싱 실패, [] 는 정상적인 '오늘 일정 0건'
