@@ -485,7 +485,7 @@
     .my-code { font-size: 11px; }
   }
 </style>
-<link rel="stylesheet" href="/assets/css/nexa-chrome.css?v=6e0fa9857e">
+<link rel="stylesheet" href="/assets/css/nexa-chrome.css?v=30babb9642">
 </head>
 <body>
 
@@ -530,7 +530,7 @@
         홈에서 ★로 담은 게임과 최근 방문, 게임별 일일·주간 숙제, 실버 팰리스 보유 캐릭터와 내 파티,
         아직 쓰지 않은 리딤 코드와 다가오는 패치·마감 일정을 한 화면에 모았습니다.
         즐겨찾기·보유 캐릭터·남은 숙제·임박 쿠폰을 다시 계산해 지금 할 일을 정리하는 <b>개인화 게임 비서</b>도 함께 있습니다.
-        입력한 내용은 이 브라우저에만 저장되고 서버로 보내지 않습니다. 리딤 코드·일정·확인 기준 시각은 <b>2026-12-16 10:00(KST)</b>입니다.
+        입력한 내용은 이 브라우저에만 저장되고 서버로 보내지 않습니다. 리딤 코드·일정·전체 페이지 점검 시각은 <b>2026-12-17 09:20(KST)</b>이며, 개별 항목의 확인 시점은 각 메모·카드 표기를 따릅니다.
       </p>
       <div class="nx-kpis">
         <div><b id="kpi-favs">0</b><span>즐겨찾기</span></div>
@@ -785,8 +785,8 @@
           <ul class="my-list my-list--box" id="codes-list"></ul>
           <p class="my-empty" id="codes-empty" hidden>아직 안 쓴 코드가 없습니다. 코드 센터에서 새 코드를 확인하세요.</p>
           <p class="nx-note" id="codes-note">
-            코드와 만료일은 <a href="/codes/">리딤 코드 센터</a>와 같은 공용 데이터(2026-12-16 10:00 KST 확인)를 그대로 읽습니다.
-            전체 활성 37개와 만료 29개를 함께 담고 있어 수량이 같고, 여기서 <b>사용 완료</b>를 체크하면 코드 센터에서도 같은 코드가 사용 처리됩니다.
+            코드와 만료일은 <a href="/codes/">리딤 코드 센터</a>와 같은 공용 데이터(전체 페이지 점검 2026-12-17 09:20 KST · 개별 확인 시점은 코드 메모 기준)를 그대로 읽습니다.
+            전체 활성 37개(공식 공지 확인 20 · 이용자 사용 성공 제보 1 · 미검증 신규 제보 10 · 만료 확인 중 6 · 만료 확정 0)와 만료 29개를 함께 담고 있어 수량이 같고, 여기서 <b>사용 완료</b>를 체크하면 코드 센터에서도 같은 코드가 사용 처리됩니다.
             만료 표기는 정확한 시각이 공지된 코드만 시간을 세고, 날짜만 공지된 코드는 <b>“YYYY-MM-DD 만료 예정 · 시각 미공지”</b>,
             확인되지 않은 코드는 <b>“만료일 미정”</b>, 오류 제보가 있는 코드는 <b>“사용 가능 여부 확인 중”</b>으로 적습니다.
           </p>
@@ -1040,7 +1040,7 @@
       <p class="foot-brand">MY NEXA</p>
       <p class="foot-note">
         MY NEXA는 NEXA가 직접 굴리는 개인 대시보드입니다. 즐겨찾기·최근 방문·숙제 체크·보유 캐릭터·내 파티·코드 사용 기록은
-        모두 이용자 브라우저의 localStorage에만 저장되며 서버로 전송되지 않습니다. 숙제·코드·일정 정보는 2026-12-16 10:00(KST) 확인 기준으로
+        모두 이용자 브라우저의 localStorage에만 저장되며 서버로 전송되지 않습니다. 숙제·코드·일정 정보는 전체 페이지 점검 시각 2026-12-17 09:20(KST) 기준으로(개별 항목은 각 메모·카드의 확인 시점 유지)
         실버 팰리스·원신·명조·스타레일·포켓몬 챔피언스 허브와 리딤 코드 센터·게임 캘린더를 대조해 정리한 비공식 자료이고,
         게임 이름과 상표는 각 권리자에게 있습니다.
       </p>
@@ -1059,8 +1059,8 @@
   </div>
 </footer>
 
-<script src="/assets/js/nexa-shared-data.js?v=6e0fa9857e"></script>
-<script src="/assets/js/nexa-sync.js?v=6e0fa9857e"></script>
+<script src="/assets/js/nexa-shared-data.js?v=30babb9642"></script>
+<script src="/assets/js/nexa-sync.js?v=30babb9642"></script>
 <script>
 (function () {
   "use strict";
@@ -1244,7 +1244,7 @@
   var CODES = CODE_DATA ? CODE_DATA.active.slice(0) : [];
   var EXPIRED_CODES = CODE_DATA ? CODE_DATA.expired.slice(0) : [];
   var CODE_ORDER = CODE_DATA ? CODE_DATA.order.slice(0) : ["silver", "genshin", "wuwa", "starrail", "pokemon"];
-  var CODES_VERIFIED_AT = CODE_DATA ? CODE_DATA.verifiedAt : "2026-12-16 10:00 KST";
+  var CODES_VERIFIED_AT = CODE_DATA ? CODE_DATA.verifiedAt : "2026-12-17 09:20 KST";
   function codeExpiry(code, now) {
     if (CODE_DATA) return CODE_DATA.expiryInfo(code, now || new Date());
     return { tier: "unknown", label: "만료일 미정", detail: "", hours: null, dday: null, urgency: "", expired: false, dateLabel: "" };
@@ -4037,6 +4037,6 @@
   window.setInterval(tickClock, 60000);
 })();
 </script>
-<script src="/assets/js/chrome.js?v=6e0fa9857e" defer></script>
+<script src="/assets/js/chrome.js?v=30babb9642" defer></script>
 </body>
 </html>

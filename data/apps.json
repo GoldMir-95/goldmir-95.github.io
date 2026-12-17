@@ -950,9 +950,9 @@
       "tools": [
         {
           "label": {
-            "ko": "일정 목록 22건",
-            "en": "22 upcoming events",
-            "zh-Hant": "22 項行程列表"
+            "ko": "일정 목록 23건",
+            "en": "23 upcoming events",
+            "zh-Hant": "23 項行程列表"
           },
           "href": "#tab-list",
           "cat": "guide",
@@ -1154,8 +1154,8 @@
         {
           "label": {
             "ko": "타임라인 — 최신 16건 한 줄기",
-            "en": "Timeline — the latest 15 in one stream",
-            "zh-Hant": "時間軸 — 最新 15 則一線看完"
+            "en": "Timeline — the latest 16 in one stream",
+            "zh-Hant": "時間軸 — 最新 16 則一線看完"
           },
           "href": "#tab-all",
           "cat": "tool",

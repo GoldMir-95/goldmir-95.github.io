@@ -1,4 +1,7 @@
-/* NEXA 공용 리딤 코드 데이터 — /codes/ 와 /my/ 가 함께 읽는 단일 소스 (2026-12-17 09:20 KST 확인) */
+/* NEXA 공용 리딤 코드 데이터 — /codes/ 와 /my/ 가 함께 읽는 단일 소스.
+   VERIFIED_AT = 전체 데이터셋(페이지) 점검 시각(2026-12-17 09:20 KST).
+   개별 코드의 마지막 확인 시점은 각 code.note 에 적힌 날짜(예: 11-25 확인, 12-16 공식 게시)를 따르며,
+   이번 점검에서 다시 확인하지 않은 코드는 이전 확인 시점을 그대로 둡니다. */
 (function (root) {
   "use strict";
 
@@ -16,7 +19,8 @@
   var STATUS = { official: { label: "공식 확인" }, reported: { label: "제보만" }, dead: { label: "만료" } };
   var ORDER = ["silver", "genshin", "wuwa", "starrail", "pokemon"];
 
-  /* 활성 37개. ends = expireAt(정확한 시각) 또는 expireDate(날짜만) 또는 빈 값(미정). verify = 사용자 오류 제보로 확인 중. */
+  /* 활성 37개. ends = expireAt(정확한 시각) 또는 expireDate(날짜만) 또는 빈 값(미정). verify = 사용자 오류 제보로 확인 중.
+     상태 분류(2026-12-17 09:40 KST 기준): 공식 공지 확인·기한 내 20 · 이용자 사용 성공 제보 1 · 미검증 신규 제보 10 · 만료 확인 중 6 · 만료 확정 0. */
   var ACTIVE = [
     {"g": "silver", "label": "실버 팰리스", "code": "SILVERPALACE1214", "reward": "리액터 결정 1,600 · 온스 30,000 · 〈만물 연구〉 입문편 40 · 음모의 종이 책갈피 40 · 본능의 비밀 상자 10 · 표준 중합 원액 4 · 런칭 장비 3종", "s": "official", "expireAt": "2026-12-22T00:59", "ends": "2026-12-22T00:59", "note": "엘리멘타 정식 출시 프리뷰(12-05) 발표 · 12-14 출시 후부터 · 캐릭터당 1회 · 원문 표기 12-21 23:59(UTC+8)", "src": "https://silverpalace.elementagames.com/ko-kr/news"},
     {"g": "silver", "label": "실버 팰리스", "code": "JPOOH", "reward": "온스 20,000 · 〈만물 연구〉 확장편 2 · 재연의 도금 책갈피 2", "s": "reported", "ends": "", "note": "GamesRadar+(12-15)·게임트렌드가 ‘동작 확인’으로 소개 · 아시아 서버 교환 사례 · 엘리멘타 공식 발표는 없음", "src": "https://www.gamesradar.com/games/action-rpg/silver-palace-codes/"},

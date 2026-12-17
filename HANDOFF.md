@@ -20,7 +20,7 @@
 | **미해결 오류 요약** | `B-1`(`/feed/` 관심 게임 합산), `B-2`(허브·가이드 이중 데이터), `B-5`(허브 인라인 JS 테스트 잔여 공백), `B-6`(콘텐츠 신선도 수동) — 전체는 [BUGS.md](BUGS.md) |
 | **최신 검증 결과** | `build.py --clean` · `check_build.py` **오류 0 / 경고 0** · `run_js_tests.py` **18종 통과** · `test_hub_scroll_browser.py` **6허브 × 3해상도 통과** (2026-12-17 09:20 콘텐츠 점검분 포함) |
 | **관련 PR** | 병합 완료: PR #1~#5(`1472421`) · 검토 대기: `fix/content-freshness-20261217` 신규 PR |
-| **다른 AI 주의사항** | `dist/`·`main` 직접 수정 금지 · `.github/workflows/*` 임의 변경 금지 · Pickle 정각 자동화 `paused: true` 유지 · **WIP 상태 `source` 병합·운영 배포 절대 금지** |
+| **다른 AI 주의사항** | `dist/`·`main` 직접 수정 금지 · `.github/workflows/*` 임의 변경 금지 · Pickle 정각 자동화 `paused: true` 유지 · **WIP 상태 `source` 병합·운영 배포 절대 금지** · **PR #7(`feat/home-experience-v2`, Gemini 홈 개편)과 PR #6이 `HANDOFF.md`·`CHANGELOG.md`·`dist/**` 132파일에서 충돌** → 한쪽 병합 후 다른 쪽은 `source` 리베이스 + `build.py --clean` 재빌드 필요 · `data/i18n.json`·`BUGS.md`는 다른 hunk라 자동 병합 가능 |
 
 ---
 
@@ -47,6 +47,7 @@ PC·모바일·다른 AI(Gemini / Pickle / ChatGPT) 간 전환 시 특정 기기
 
 | 시점 | 내용 | 커밋 / PR |
 |---|---|---|
+| 12-17 10:05 | **업무 011-A 추가 검증**: 빌드 220파일 확인(383=오집계), 피드 항목별 확인 시각 복원, 명조 4.0 공식 영문 공지(UTC+8→KST) 교차 확인, 코드 37개 상태 분류(공식 20·성공제보 1·미검증 10·확인중 6·만료 0)·홈/MY 집계 이슈 `B-17` | `fix/content-freshness-20261217` (PR #6) |
 | 12-17 09:20 | **업무 011 콘텐츠 최신성 전수 점검 + 검증분만 갱신**: 원신 7.3 코드 3종 추가(34→37), 스타레일 코드 만료 12-18 00:59 정정, 명조 4.0 점검 시각 오류(05:00~12:00) 수정, TFT 19.2·메이플 1.2.422 완료 반영, 피드 16건·일정 23건 정합화, [reports/content-freshness-2026-12-17.md](reports/content-freshness-2026-12-17.md) | `fix/content-freshness-20261217` (PR 대기) |
 | 12-16 18:10 | **업무 008-B `B-15` 6개 독립 허브 스크롤 복원 수정 + 회귀 테스트(#18 & 실브라우저)**: `lol`·`pokemon`·`maplestory`·`arc-raiders`·`tft`·`sts2` `scrollRestoration="manual"`/`resetTop` 제거 및 `skipHash` 적용, 360·390·1280px 실브라우저 + JS 18종 검증 통과 | `fix/hub-scroll-restoration` (PR 대기) |
 | 12-16 18:04 | **PR #4 병합 및 배포 완료 (`docs/ai-workflow-optimization`)**: `FILE_MAP.md` 신설·멀티 디바이스 인수인계·문서 효율화·6개 허브 점검(`B-15`) 기록. Run `49759580255` 3-job 성공 | `9c0563e` (PR #4) |
