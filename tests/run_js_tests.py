@@ -2128,6 +2128,208 @@ def run_home_v2_regressions() -> int:
     return 0 if not problems else 1
 
 
+def run_home_v3_final_regressions() -> int:
+    """업무 010-C V3 최종 UX 회귀 검증:
+    1) 재방문자 #popular 중복 숨김 + 전체 등록 시 빈 섹션 자동 숨김 + 삭제 시 즉시 복원
+    2) 내 게임 제거(×) 및 전체 비우기 후 Undo 토스트 노출 및 실행 취소 복구
+    3) 긴 섹션 점진적 펼치기(data-fold-wrap / data-fold-toggle) 동작
+    4) 3개 언어 추천 카드 실제 기능 표기 · 맨 위로 버튼 · Undo/Fold 마크업 정합성
+    """
+    problems: list[str] = []
+    hub_src = (JS / "hub.js").read_text(encoding="utf-8")
+
+    ctx = quickjs.Context()
+    ctx.eval(r'''
+    var window = globalThis;
+    var __store = {};
+    window.localStorage = {
+      getItem: function (k) { return Object.prototype.hasOwnProperty.call(__store, k) ? __store[k] : null; },
+      setItem: function (k, v) { __store[k] = String(v); },
+      removeItem: function (k) { delete __store[k]; }
+    };
+    window.addEventListener = function () {};
+    window.dispatchEvent = function () {};
+    function setTimeout(fn) { return 1; }
+    function clearTimeout() {}
+
+    function mkEl(tag, attrs, cls) {
+      var el = {
+        tagName: tag.toUpperCase(),
+        className: cls || "",
+        hidden: false,
+        textContent: "",
+        innerHTML: "",
+        children: [],
+        childNodes: [],
+        style: { getPropertyValue: function () { return ""; } },
+        _attrs: attrs || {},
+        _listeners: {},
+        parentNode: null,
+        classList: {
+          _s: {},
+          add: function (c) { this._s[c] = true; },
+          remove: function (c) { delete this._s[c]; },
+          toggle: function (c, f) { if (f) this._s[c] = true; else delete this._s[c]; },
+          contains: function (c) { return !!this._s[c]; }
+        },
+        setAttribute: function (k, v) { this._attrs[k] = String(v); },
+        getAttribute: function (k) { return Object.prototype.hasOwnProperty.call(this._attrs, k) ? this._attrs[k] : null; },
+        hasAttribute: function (k) { return Object.prototype.hasOwnProperty.call(this._attrs, k); },
+        removeAttribute: function (k) { delete this._attrs[k]; },
+        appendChild: function (c) { c.parentNode = this; this.children.push(c); return c; },
+        addEventListener: function (t, fn) { (this._listeners[t] = this._listeners[t] || []).push(fn); },
+        click: function () {
+          var ls = this._listeners.click || [];
+          for (var i = 0; i < ls.length; i++) ls[i]({ target: this, preventDefault: function () {}, stopPropagation: function () {} });
+        },
+        querySelector: function (sel) {
+          if (sel === "[data-pop-slug]") return this._popCard || null;
+          return null;
+        }
+      };
+      return el;
+    }
+
+    var __popItems = ["lol", "genshin", "silver-palace"].map(function (slug) {
+      var li = mkEl("li", {}, "pop-item");
+      li._popCard = mkEl("article", { "data-pop-slug": slug }, "pop-card");
+      return li;
+    });
+    var __popSection = mkEl("section", { id: "popular" });
+    __popSection.querySelectorAll = function (sel) { return sel === ".pop-item" ? __popItems : []; };
+
+    var __favBtns = ["lol", "genshin", "silver-palace"].map(function (slug) {
+      return mkEl("button", {
+        "data-fav-toggle": slug,
+        "data-fav-name": slug.toUpperCase(),
+        "data-fav-url": "/" + slug + "/",
+        "data-fav-color": "#ff2e63",
+        "data-fav-img": "/img/" + slug + ".webp"
+      }, "game-fav");
+    });
+
+    var __personal = mkEl("div", {
+      "data-label-removed": "{name} 제거됨",
+      "data-label-cleared": "모두 제거됨",
+      "data-label-undo": "실행 취소",
+      "data-label-remove-aria": "{name} 제거"
+    });
+    var __favList = mkEl("ul", {}, "personal-list personal-list--cards");
+    var __favEmpty = mkEl("p");
+    var __favCount = mkEl("span");
+    var __favClear = mkEl("button");
+    var __favBlock = mkEl("section");
+    var __toast = mkEl("div");
+    __toast.hidden = true;
+    var __toastText = mkEl("span");
+    var __foldWrap = mkEl("div", { "data-fold-wrap": "tools", "data-fold-limit": "2" });
+    __foldWrap.children = [mkEl("a"), mkEl("a"), mkEl("a"), mkEl("a")];
+    var __foldBar = mkEl("div", { "data-fold-bar": "tools" });
+    __foldBar.hidden = true;
+    var __foldBtn = mkEl("button", { "data-fold-toggle": "tools", "data-more": "2개 더 보기", "data-less": "접기", "aria-expanded": "false" });
+    __foldBtn.hidden = true;
+
+    var __docListeners = {};
+    var document = {
+      body: mkEl("body"),
+      createElement: function (tag) { return mkEl(tag); },
+      addEventListener: function (t, fn) { (__docListeners[t] = __docListeners[t] || []).push(fn); },
+      querySelectorAll: function (sel) {
+        if (sel === "[data-fav-toggle]") return __favBtns;
+        if (sel === "[data-fold-wrap]") return [__foldWrap];
+        return [];
+      },
+      querySelector: function (sel) {
+        if (sel === "#popular") return __popSection;
+        if (sel === "[data-hub-personal]") return __personal;
+        if (sel === "[data-fav-list]") return __favList;
+        if (sel === "[data-fav-empty]") return __favEmpty;
+        if (sel === "[data-fav-count]") return __favCount;
+        if (sel === "[data-fav-clear]") return __favClear;
+        if (sel === "[data-fav-block]") return __favBlock;
+        if (sel === "[data-fav-undo-toast]") return __toast;
+        if (sel === "[data-fav-undo-text]") return __toastText;
+        if (sel === '[data-fold-bar="tools"]') return __foldBar;
+        if (sel === '[data-fold-toggle="tools"]') return __foldBtn;
+        var m = sel.match(/^\[data-fav-toggle="([^"]+)"\]$/);
+        if (m) {
+          for (var i = 0; i < __favBtns.length; i++) if (__favBtns[i].getAttribute("data-fav-toggle") === m[1]) return __favBtns[i];
+        }
+        return null;
+      }
+    };
+    function __docClick(target) {
+      var stopped = false;
+      var ev = { target: target, preventDefault: function () {}, stopPropagation: function () { stopped = true; } };
+      var ls = __docListeners.click || [];
+      for (var i = 0; i < ls.length; i++) ls[i](ev);
+      return stopped;
+    }
+
+    // 재방문자 초기 즐겨찾기 2개 설정
+    window.localStorage.setItem("nexa:favs:v1", JSON.stringify([
+      { slug: "lol", name: "LOL", url: "/lol/" },
+      { slug: "genshin", name: "GENSHIN", url: "/genshin/" }
+    ]));
+    ''')
+    ctx.eval(hub_src)
+
+    # 1) 초기 중복 제거: lol, genshin 숨김 / silver-palace 노출 / #popular 표시
+    dedup = json.loads(ctx.eval('JSON.stringify({ h0: __popItems[0].hidden, h1: __popItems[1].hidden, h2: __popItems[2].hidden, secHidden: __popSection.hidden })'))
+    if not (dedup["h0"] is True and dedup["h1"] is True and dedup["h2"] is False and dedup["secHidden"] is False):
+        problems.append(f"재방문자 #popular 중복 제거 실패: {dedup}")
+
+    # 2) 마지막 추천 게임까지 모두 즐겨찾기 → #popular 섹션 자체 자동 숨김 + stopPropagation 확인
+    stopped_toggle = ctx.eval('__docClick(__favBtns[2])')
+    if not stopped_toggle:
+        problems.append("즐겨찾기 별표 클릭 시 stopPropagation 누락")
+    all_hidden = ctx.eval('__popSection.hidden')
+    if all_hidden is not True:
+        problems.append("모든 추천 게임 등록 시 빈 #popular 섹션 자동 숨김 실패")
+
+    # 3) 내 게임 카드에서 × 제거 → 즉시 #popular 재노출 + Undo 토스트 표시 → Undo 클릭 시 정확히 복구
+    ctx.eval(r'''
+    var __remBtn = __favList.children[0].children[1];
+    var __remStopped = __docClick(__remBtn);
+    ''')
+    if ctx.eval('__remStopped') is not True:
+        problems.append("내 게임 제거 버튼 클릭 시 stopPropagation 누락")
+    after_remove = json.loads(ctx.eval('JSON.stringify({ favLen: JSON.parse(__store["nexa:favs:v1"]).length, pop0Hidden: __popItems[0].hidden, secHidden: __popSection.hidden, toastHidden: __toast.hidden, toastText: __toastText.textContent })'))
+    if not (after_remove["favLen"] == 2 and after_remove["pop0Hidden"] is False and after_remove["secHidden"] is False and after_remove["toastHidden"] is False and "LOL" in after_remove["toastText"]):
+        problems.append(f"내 게임 제거 후 상태/토스트 오류: {after_remove}")
+
+    ctx.eval('__docClick(mkEl("button", { "data-fav-undo-btn": "" }))')
+    after_undo = json.loads(ctx.eval('JSON.stringify({ favLen: JSON.parse(__store["nexa:favs:v1"]).length, secHidden: __popSection.hidden, toastHidden: __toast.hidden })'))
+    if not (after_undo["favLen"] == 3 and after_undo["secHidden"] is True and after_undo["toastHidden"] is True):
+        problems.append(f"Undo 실행 취소 복구 실패: {after_undo}")
+
+    # 4) 섹션 점진적 펼치기(더 보기) 초기화 및 토글 확인
+    fold_before = json.loads(ctx.eval('JSON.stringify({ state: __foldWrap.getAttribute("data-fold-state"), barHidden: __foldBar.hidden, btnHidden: __foldBtn.hidden })'))
+    ctx.eval('__foldBtn.click()')
+    fold_after = json.loads(ctx.eval('JSON.stringify({ state: __foldWrap.getAttribute("data-fold-state"), expanded: __foldBtn.getAttribute("aria-expanded") })'))
+    if fold_before != {"state": "collapsed", "barHidden": False, "btnHidden": False} or fold_after != {"state": "expanded", "expanded": "true"}:
+        problems.append(f"섹션 점진적 펼치기 동작 오류: before={fold_before}, after={fold_after}")
+
+    # 5) 빌드 산출물(3언어) 마크업 확인: 실제 기능 표기 · Undo · Back-to-top · Fold
+    for code, expected_feat in (
+        ("ko", ("증강 비교 · 챔피언 티어", "리딤 코드 · 캐릭터 도감", "캐릭터 도감 · 공략 가이드", "아이템 조합 · 메타 덱")),
+        ("en", ("Augment picker · Tier list", "Redeem codes · Characters", "Character codex · Guides", "Item recipes · Meta comps")),
+        ("zh-hant", ("強化比較 · 英雄梯度", "兌換碼 · 角色圖鑑", "角色圖鑑 · 攻略指南", "裝備合成 · 版本陣容")),
+    ):
+        html = (ROOT / "dist" / code / "index.html").read_text(encoding="utf-8")
+        for feat in expected_feat:
+            if feat not in html:
+                problems.append(f"/{code}/ 홈 카드 실제 기능 표기 누락: {feat}")
+        for marker in ('data-fav-undo-toast', 'data-back-top', 'data-fold-wrap="tools"', 'data-fold-wrap="roadmap"', 'data-fold-wrap="games"'):
+            if marker not in html:
+                problems.append(f"/{code}/ 홈 V3 최종 UX 마크업 누락: {marker}")
+
+    print(f"[js] 홈 V3 최종 UX 회귀(중복제거·Undo·폴딩·기능카드·맨위로) — {'OK' if not problems else '오류'}")
+    for problem in problems:
+        print(f"[js] 실패: {problem}", file=sys.stderr)
+    return 0 if not problems else 1
+
+
 def main() -> int:
     codes = [
         run_calculator(), run_characters_filter(), run_map_filter(), run_search_filter(),
@@ -2135,7 +2337,7 @@ def main() -> int:
         run_visit_recorder(), run_analytics(),
         run_nexa_sync(), run_shared_data(), run_today(), run_onboarding(),
         run_hub_tools(), run_app(), run_ux_regressions(), run_hub_scroll_restoration(),
-        run_home_v2_regressions(),
+        run_home_v2_regressions(), run_home_v3_final_regressions(),
     ]
     if any(codes):
         print("[js] 일부 테스트 실패", file=sys.stderr)

@@ -24,10 +24,10 @@
 
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
-<link rel="stylesheet" href="/assets/css/style.css?v=5a91fbc299">
-<link rel="stylesheet" href="/assets/css/nexa-chrome.css?v=5a91fbc299">
+<link rel="stylesheet" href="/assets/css/style.css?v=3c066ed175">
+<link rel="stylesheet" href="/assets/css/nexa-chrome.css?v=3c066ed175">
 <link rel="alternate" type="application/rss+xml" title="NEXA" href="/feed.xml">
-<meta name="search-index" content="/assets/data/search-5a91fbc299.json">
+<meta name="search-index" content="/assets/data/search-3c066ed175.json">
 
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"NEXA","url":"https://goldmir-95.github.io/ko/","inLanguage":"ko","description":"리그 오브 레전드·포켓몬 챔피언스·롤토체스·실버 팰리스·원신·명조·붕괴: 스타레일·메이플스토리 등 14개 타이틀을 한 주소에서. 게임을 고르면 티어표·상성 계산기·도감·지도가 열립니다. 모든 수치에 출처와 확인일을 붙입니다.","potentialAction":{"@type":"SearchAction","target":"https://goldmir-95.github.io/ko/?q={search_term_string}","query-input":"required name=search_term_string"}},{"@type":"ItemList","name":"게임 목록","numberOfItems":4,"itemListElement":[{"@type":"ListItem","position":1,"name":"무한대(ANANTA)","url":"https://goldmir-95.github.io/ko/ananta/"},{"@type":"ListItem","position":2,"name":"팰월드 모바일","url":"https://goldmir-95.github.io/ko/palworld-mobile/"},{"@type":"ListItem","position":3,"name":"PUBG: DED.NET","url":"https://goldmir-95.github.io/ko/dednet/"},{"@type":"ListItem","position":4,"name":"GTA 6","url":"https://goldmir-95.github.io/ko/gta-6/"}]}]}</script>
 
@@ -79,7 +79,7 @@
         <label class="visually-hidden" for="q-inline">게임·페이지 빠른 검색</label>
         <div class="quick-search-field">
           <span class="quick-search-icon" aria-hidden="true"><svg class="nx-svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
-          <input id="q-inline" type="search" name="q" data-search-input placeholder="게임, 캐릭터, 계산기… (예: 무한대 캡틴)"
+          <input id="q-inline" type="search" name="q" data-search-input placeholder="게임·공략·코드 검색"
                  aria-label="게임·페이지 빠른 검색" aria-expanded="false" aria-controls="q-inline-results" role="combobox" aria-autocomplete="list">
           <button class="quick-search-clear" type="button" data-search-clear hidden aria-label="검색 닫기">×</button>
         </div>
@@ -99,7 +99,11 @@
 <section class="section section--mine" id="my-games" data-my-section data-has-personal="false">
   <div class="wrap">
     
-    <div class="hub-personal" data-hub-personal hidden>
+    <div class="hub-personal" data-hub-personal hidden
+         data-label-removed="{name} — 내 게임에서 제거했습니다."
+         data-label-cleared="내 게임 목록을 비웠습니다."
+         data-label-undo="실행 취소"
+         data-label-remove-aria="{name} 내 게임에서 제거">
       <section class="personal-block personal-block--favs" data-fav-block>
         <div class="personal-head">
           <h2>내 게임<span class="personal-count" data-fav-count hidden></span></h2>
@@ -119,6 +123,10 @@
         <p class="personal-empty" data-recent-empty hidden>아직 방문한 게임이 없습니다.</p>
         <ul class="personal-list" data-recent-list></ul>
       </section>
+    </div>
+    <div class="nx-undo-toast" data-fav-undo-toast role="status" aria-live="polite" hidden>
+      <span class="nx-undo-text" data-fav-undo-text></span>
+      <button type="button" class="nx-undo-btn" data-fav-undo-btn>실행 취소</button>
     </div>
     
 <section class="nx-onboard" data-onboard role="region" aria-labelledby="nx-onboard-title" hidden>
@@ -163,7 +171,7 @@
         </div>
       </div>
     </div>
-    <ul class="pop-grid"><li class="pop-item"><article class="pop-card" data-pop-slug="silver-palace" style="--pop-accent:#d9b779"><button class="game-fav" type="button" data-fav-toggle="silver-palace" data-fav-name="실버 팰리스" data-fav-url="/silver-palace/" data-fav-color="#d9b779" data-fav-img="/assets/img/games/silver-palace.webp" data-fav-label="즐겨찾기에 추가" data-fav-label-on="즐겨찾기에서 빼기" aria-pressed="false" aria-label="즐겨찾기에 추가" title="즐겨찾기에 추가"><svg class="nx-svg nx-star-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button><a class="pop-game" href="/silver-palace/"><span class="pop-cover"><img src="/assets/img/games/silver-palace.webp" alt="" width="720" height="405" loading="eager" decoding="async"></span><span class="pop-text"><b>실버 팰리스</b><small>오픈월드 · RPG</small></span></a></article></li><li class="pop-item"><article class="pop-card" data-pop-slug="lol" style="--pop-accent:#c8aa6e"><button class="game-fav" type="button" data-fav-toggle="lol" data-fav-name="리그 오브 레전드" data-fav-url="/lol/" data-fav-color="#c8aa6e" data-fav-img="/assets/img/games/lol.webp" data-fav-label="즐겨찾기에 추가" data-fav-label-on="즐겨찾기에서 빼기" aria-pressed="false" aria-label="즐겨찾기에 추가" title="즐겨찾기에 추가"><svg class="nx-svg nx-star-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button><a class="pop-game" href="/lol/"><span class="pop-cover"><img src="/assets/img/games/lol.webp" alt="" width="720" height="405" loading="eager" decoding="async"></span><span class="pop-text"><b>리그 오브 레전드</b><small>전략 · 배틀</small></span></a></article></li><li class="pop-item"><article class="pop-card" data-pop-slug="ananta" style="--pop-accent:#ff2e63"><button class="game-fav" type="button" data-fav-toggle="ananta" data-fav-name="무한대(ANANTA)" data-fav-url="/ko/ananta/" data-fav-color="#ff2e63" data-fav-img="/assets/img/games/ananta.webp" data-fav-label="즐겨찾기에 추가" data-fav-label-on="즐겨찾기에서 빼기" aria-pressed="false" aria-label="즐겨찾기에 추가" title="즐겨찾기에 추가"><svg class="nx-svg nx-star-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button><a class="pop-game" href="/ko/ananta/"><span class="pop-cover"><img src="/assets/img/games/ananta.webp" alt="" width="720" height="405" loading="eager" decoding="async"></span><span class="pop-text"><b>무한대(ANANTA)</b><small>오픈월드 · RPG</small></span></a></article></li><li class="pop-item"><article class="pop-card" data-pop-slug="genshin" style="--pop-accent:#60a5fa"><button class="game-fav" type="button" data-fav-toggle="genshin" data-fav-name="원신" data-fav-url="/genshin/" data-fav-color="#60a5fa" data-fav-img="/assets/img/games/genshin.webp" data-fav-label="즐겨찾기에 추가" data-fav-label-on="즐겨찾기에서 빼기" aria-pressed="false" aria-label="즐겨찾기에 추가" title="즐겨찾기에 추가"><svg class="nx-svg nx-star-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button><a class="pop-game" href="/genshin/"><span class="pop-cover"><img src="/assets/img/games/genshin.webp" alt="" width="720" height="405" loading="eager" decoding="async"></span><span class="pop-text"><b>원신</b><small>오픈월드 · RPG</small></span></a></article></li><li class="pop-item"><article class="pop-card" data-pop-slug="starrail" style="--pop-accent:#d9b45a"><button class="game-fav" type="button" data-fav-toggle="starrail" data-fav-name="붕괴: 스타레일" data-fav-url="/starrail/" data-fav-color="#d9b45a" data-fav-img="/assets/img/games/starrail.webp" data-fav-label="즐겨찾기에 추가" data-fav-label-on="즐겨찾기에서 빼기" aria-pressed="false" aria-label="즐겨찾기에 추가" title="즐겨찾기에 추가"><svg class="nx-svg nx-star-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button><a class="pop-game" href="/starrail/"><span class="pop-cover"><img src="/assets/img/games/starrail.webp" alt="" width="720" height="405" loading="lazy" decoding="async"></span><span class="pop-text"><b>붕괴: 스타레일</b><small>오픈월드 · RPG</small></span></a></article></li><li class="pop-item"><article class="pop-card" data-pop-slug="wuwa" style="--pop-accent:#4fd3e0"><button class="game-fav" type="button" data-fav-toggle="wuwa" data-fav-name="명조" data-fav-url="/wuwa/" data-fav-color="#4fd3e0" data-fav-img="/assets/img/games/wuwa.webp" data-fav-label="즐겨찾기에 추가" data-fav-label-on="즐겨찾기에서 빼기" aria-pressed="false" aria-label="즐겨찾기에 추가" title="즐겨찾기에 추가"><svg class="nx-svg nx-star-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button><a class="pop-game" href="/wuwa/"><span class="pop-cover"><img src="/assets/img/games/wuwa.webp" alt="" width="720" height="405" loading="lazy" decoding="async"></span><span class="pop-text"><b>명조</b><small>오픈월드 · RPG</small></span></a></article></li><li class="pop-item"><article class="pop-card" data-pop-slug="pokemon" style="--pop-accent:#f5c542"><button class="game-fav" type="button" data-fav-toggle="pokemon" data-fav-name="포켓몬 챔피언스" data-fav-url="/pokemon/" data-fav-color="#f5c542" data-fav-img="/assets/img/games/pokemon.webp" data-fav-label="즐겨찾기에 추가" data-fav-label-on="즐겨찾기에서 빼기" aria-pressed="false" aria-label="즐겨찾기에 추가" title="즐겨찾기에 추가"><svg class="nx-svg nx-star-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button><a class="pop-game" href="/pokemon/"><span class="pop-cover"><img src="/assets/img/games/pokemon.webp" alt="" width="720" height="405" loading="lazy" decoding="async"></span><span class="pop-text"><b>포켓몬 챔피언스</b><small>전략 · 배틀</small></span></a></article></li><li class="pop-item"><article class="pop-card" data-pop-slug="tft" style="--pop-accent:#eab308"><button class="game-fav" type="button" data-fav-toggle="tft" data-fav-name="전략적 팀 전투" data-fav-url="/tft/" data-fav-color="#eab308" data-fav-img="/assets/img/games/tft.webp" data-fav-label="즐겨찾기에 추가" data-fav-label-on="즐겨찾기에서 빼기" aria-pressed="false" aria-label="즐겨찾기에 추가" title="즐겨찾기에 추가"><svg class="nx-svg nx-star-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button><a class="pop-game" href="/tft/"><span class="pop-cover"><img src="/assets/img/games/tft.webp" alt="" width="720" height="405" loading="lazy" decoding="async"></span><span class="pop-text"><b>전략적 팀 전투</b><small>전략 · 배틀</small></span></a></article></li></ul>
+    <ul class="pop-grid"><li class="pop-item"><article class="pop-card" data-pop-slug="silver-palace" data-genre="rpg" style="--pop-accent:#d9b779"><button class="game-fav" type="button" data-fav-toggle="silver-palace" data-fav-name="실버 팰리스" data-fav-url="/silver-palace/" data-fav-color="#d9b779" data-fav-img="/assets/img/games/silver-palace.webp" data-fav-label="즐겨찾기에 추가" data-fav-label-on="즐겨찾기에서 빼기" aria-pressed="false" aria-label="즐겨찾기에 추가" title="즐겨찾기에 추가"><svg class="nx-svg nx-star-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button><a class="pop-game" href="/silver-palace/"><span class="pop-cover"><img src="/assets/img/games/silver-palace.webp" alt="" width="720" height="405" loading="eager" decoding="async"></span><span class="pop-text"><b>실버 팰리스</b><small class="pop-features">캐릭터 도감 · 공략 가이드</small></span></a></article></li><li class="pop-item"><article class="pop-card" data-pop-slug="lol" data-genre="battle" style="--pop-accent:#c8aa6e"><button class="game-fav" type="button" data-fav-toggle="lol" data-fav-name="리그 오브 레전드" data-fav-url="/lol/" data-fav-color="#c8aa6e" data-fav-img="/assets/img/games/lol.webp" data-fav-label="즐겨찾기에 추가" data-fav-label-on="즐겨찾기에서 빼기" aria-pressed="false" aria-label="즐겨찾기에 추가" title="즐겨찾기에 추가"><svg class="nx-svg nx-star-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button><a class="pop-game" href="/lol/"><span class="pop-cover"><img src="/assets/img/games/lol.webp" alt="" width="720" height="405" loading="eager" decoding="async"></span><span class="pop-text"><b>리그 오브 레전드</b><small class="pop-features">증강 비교 · 챔피언 티어</small></span></a></article></li><li class="pop-item"><article class="pop-card" data-pop-slug="ananta" data-genre="rpg" style="--pop-accent:#ff2e63"><button class="game-fav" type="button" data-fav-toggle="ananta" data-fav-name="무한대(ANANTA)" data-fav-url="/ko/ananta/" data-fav-color="#ff2e63" data-fav-img="/assets/img/games/ananta.webp" data-fav-label="즐겨찾기에 추가" data-fav-label-on="즐겨찾기에서 빼기" aria-pressed="false" aria-label="즐겨찾기에 추가" title="즐겨찾기에 추가"><svg class="nx-svg nx-star-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button><a class="pop-game" href="/ko/ananta/"><span class="pop-cover"><img src="/assets/img/games/ananta.webp" alt="" width="720" height="405" loading="eager" decoding="async"></span><span class="pop-text"><b>무한대(ANANTA)</b><small class="pop-features">캐릭터 도감 · 피해 계산기</small></span></a></article></li><li class="pop-item"><article class="pop-card" data-pop-slug="genshin" data-genre="rpg" style="--pop-accent:#60a5fa"><button class="game-fav" type="button" data-fav-toggle="genshin" data-fav-name="원신" data-fav-url="/genshin/" data-fav-color="#60a5fa" data-fav-img="/assets/img/games/genshin.webp" data-fav-label="즐겨찾기에 추가" data-fav-label-on="즐겨찾기에서 빼기" aria-pressed="false" aria-label="즐겨찾기에 추가" title="즐겨찾기에 추가"><svg class="nx-svg nx-star-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button><a class="pop-game" href="/genshin/"><span class="pop-cover"><img src="/assets/img/games/genshin.webp" alt="" width="720" height="405" loading="eager" decoding="async"></span><span class="pop-text"><b>원신</b><small class="pop-features">리딤 코드 · 캐릭터 도감</small></span></a></article></li><li class="pop-item"><article class="pop-card" data-pop-slug="starrail" data-genre="rpg" style="--pop-accent:#d9b45a"><button class="game-fav" type="button" data-fav-toggle="starrail" data-fav-name="붕괴: 스타레일" data-fav-url="/starrail/" data-fav-color="#d9b45a" data-fav-img="/assets/img/games/starrail.webp" data-fav-label="즐겨찾기에 추가" data-fav-label-on="즐겨찾기에서 빼기" aria-pressed="false" aria-label="즐겨찾기에 추가" title="즐겨찾기에 추가"><svg class="nx-svg nx-star-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button><a class="pop-game" href="/starrail/"><span class="pop-cover"><img src="/assets/img/games/starrail.webp" alt="" width="720" height="405" loading="lazy" decoding="async"></span><span class="pop-text"><b>붕괴: 스타레일</b><small class="pop-features">리딤 코드 · 파티 빌더</small></span></a></article></li><li class="pop-item"><article class="pop-card" data-pop-slug="wuwa" data-genre="rpg" style="--pop-accent:#4fd3e0"><button class="game-fav" type="button" data-fav-toggle="wuwa" data-fav-name="명조" data-fav-url="/wuwa/" data-fav-color="#4fd3e0" data-fav-img="/assets/img/games/wuwa.webp" data-fav-label="즐겨찾기에 추가" data-fav-label-on="즐겨찾기에서 빼기" aria-pressed="false" aria-label="즐겨찾기에 추가" title="즐겨찾기에 추가"><svg class="nx-svg nx-star-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button><a class="pop-game" href="/wuwa/"><span class="pop-cover"><img src="/assets/img/games/wuwa.webp" alt="" width="720" height="405" loading="lazy" decoding="async"></span><span class="pop-text"><b>명조</b><small class="pop-features">공명자 도감 · 파밍 루틴</small></span></a></article></li><li class="pop-item"><article class="pop-card" data-pop-slug="pokemon" data-genre="battle" style="--pop-accent:#f5c542"><button class="game-fav" type="button" data-fav-toggle="pokemon" data-fav-name="포켓몬 챔피언스" data-fav-url="/pokemon/" data-fav-color="#f5c542" data-fav-img="/assets/img/games/pokemon.webp" data-fav-label="즐겨찾기에 추가" data-fav-label-on="즐겨찾기에서 빼기" aria-pressed="false" aria-label="즐겨찾기에 추가" title="즐겨찾기에 추가"><svg class="nx-svg nx-star-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button><a class="pop-game" href="/pokemon/"><span class="pop-cover"><img src="/assets/img/games/pokemon.webp" alt="" width="720" height="405" loading="lazy" decoding="async"></span><span class="pop-text"><b>포켓몬 챔피언스</b><small class="pop-features">타입 상성 · 싱글 랭킹</small></span></a></article></li><li class="pop-item"><article class="pop-card" data-pop-slug="tft" data-genre="battle" style="--pop-accent:#eab308"><button class="game-fav" type="button" data-fav-toggle="tft" data-fav-name="전략적 팀 전투" data-fav-url="/tft/" data-fav-color="#eab308" data-fav-img="/assets/img/games/tft.webp" data-fav-label="즐겨찾기에 추가" data-fav-label-on="즐겨찾기에서 빼기" aria-pressed="false" aria-label="즐겨찾기에 추가" title="즐겨찾기에 추가"><svg class="nx-svg nx-star-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button><a class="pop-game" href="/tft/"><span class="pop-cover"><img src="/assets/img/games/tft.webp" alt="" width="720" height="405" loading="lazy" decoding="async"></span><span class="pop-text"><b>전략적 팀 전투</b><small class="pop-features">아이템 조합 · 메타 덱</small></span></a></article></li></ul>
   </div>
 </section>
 
@@ -277,7 +285,7 @@
       <p>플레이할 게임을 선택하세요</p>
     </div>
     <div class="nx-seg nx-genretabs" role="tablist" aria-label="장르별 보기"><button type="button" role="tab" aria-selected="true" data-genre-filter="all">전체<small>18</small></button><button type="button" role="tab" aria-selected="false" data-genre-filter="battle">전략 · 배틀<small>3</small></button><button type="button" role="tab" aria-selected="false" data-genre-filter="rpg">오픈월드 · RPG<small>6</small></button><button type="button" role="tab" aria-selected="false" data-genre-filter="shooter">슈터 · 액션<small>2</small></button><button type="button" role="tab" aria-selected="false" data-genre-filter="roguelike">MMORPG · 로그라이크<small>3</small></button><button type="button" role="tab" aria-selected="false" data-genre-filter="tools">도구 · 유틸리티<small>4</small></button></div>
-    <div class="genre-blocks" data-genre-blocks><div class="genre-block" data-genre-group="battle"><h3 class="genre-head"><span>전략 · 배틀</span><small>MOBA · 오토배틀러 · 대전</small></h3><div class="game-grid">
+    <div class="genre-blocks" data-genre-blocks data-fold-wrap="games" data-fold-limit="2" data-fold-mobile-only="true"><div class="genre-block" data-genre-group="battle"><h3 class="genre-head"><span>전략 · 배틀</span><small>MOBA · 오토배틀러 · 대전</small></h3><div class="game-grid">
       <article class="card game-card" data-genre-card data-genre="battle" data-slug="lol" style="--card-accent:#c8aa6e">
         <button class="game-fav" type="button" data-fav-toggle="lol" data-fav-name="리그 오브 레전드" data-fav-url="/lol/" data-fav-color="#c8aa6e" data-fav-img="/assets/img/games/lol.webp" data-fav-label="즐겨찾기에 추가" data-fav-label-on="즐겨찾기에서 빼기" aria-pressed="false" aria-label="즐겨찾기에 추가" title="즐겨찾기에 추가"><svg class="nx-svg nx-star-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
         <a class="game-card-main" href="/lol/">
@@ -581,6 +589,7 @@
         </a>
       </article></div></div>
     </div>
+    <div class="section-fold-bar section-fold-bar--mobile" data-fold-bar="games" hidden><button class="btn btn--sm section-fold-btn" type="button" data-fold-toggle="games" aria-expanded="false" data-more="나머지 장르 더 보기" data-less="접기">나머지 장르 더 보기 <span aria-hidden="true">▾</span></button></div>
     
   </div>
 </section>
@@ -592,7 +601,7 @@
       <h2>바로 쓰는 도구</h2>
       <p>필요한 화면부터 한 번에.</p>
     </div>
-    <div class="tool-grid">
+    <div class="tool-grid" data-fold-wrap="tools" data-fold-limit="4">
       <a class="card tool-card" href="/lol/#tab-mayhem">
         <span class="tool-tag-row"><span class="tool-tag">LoL · 증바람</span></span>
         <h3>10초 증강 3택 비교기</h3>
@@ -696,6 +705,7 @@
         <span class="go">열기 →</span>
       </a>
     </div>
+    <div class="section-fold-bar" data-fold-bar="tools" hidden><button class="btn btn--sm section-fold-btn" type="button" data-fold-toggle="tools" aria-expanded="false" data-more="도구 13개 더 보기" data-less="접기">도구 13개 더 보기 <span aria-hidden="true">▾</span></button></div>
   </div>
 </section>
 
@@ -706,7 +716,7 @@
       <h2>최신 가이드</h2>
       <p>시작 전에 읽을 글.</p>
     </div>
-    <div class="guide-grid">
+    <div class="guide-grid" data-fold-wrap="guides" data-fold-limit="3" data-fold-mobile-only="true">
       <a class="card guide-card" href="/ko/guides/silver-palace-weapons-implements-guide/">
         <div class="guide-card-top">
           <span class="guide-game">실버 팰리스</span>
@@ -780,7 +790,8 @@
         </div>
       </a>
     </div>
-      <p class="section-more"><a class="btn" href="/ko/guides/">가이드 전체 보기</a></p>
+      <div class="section-more">
+      <button class="btn btn--sm section-fold-btn section-fold-btn--mobile" type="button" data-fold-toggle="guides" aria-expanded="false" data-more="가이드 3편 더 보기" data-less="접기" hidden>가이드 3편 더 보기 <span aria-hidden="true">▾</span></button><a class="btn" href="/ko/guides/">가이드 전체 보기</a></div>
   </div>
 </section>
 
@@ -813,7 +824,7 @@
       <h2>출시 일정</h2>
       <p>공식 발표만.</p>
     </div>
-    <ul class="release-list">
+    <ul class="release-list" data-fold-wrap="roadmap" data-fold-limit="5">
         <li class="release-row">
           <span class="release-dot" aria-hidden="true" style="background:#ff2e63"></span>
           <a class="release-name" href="/ko/ananta/">
@@ -955,6 +966,7 @@
           <span class="state-pair state-pair--row"><span class="state-chip" data-state="live" data-kind="game"><i>게임 상태</i><b>정식 출시</b></span><span class="state-chip" data-state="live" data-kind="data"><i>데이터 상태</i><b>데이터 연동 완료</b></span></span>
         </li>
     </ul>
+    <div class="section-fold-bar" data-fold-bar="roadmap" hidden><button class="btn btn--sm section-fold-btn" type="button" data-fold-toggle="roadmap" aria-expanded="false" data-more="출시 일정 9개 더 보기" data-less="접기">출시 일정 9개 더 보기 <span aria-hidden="true">▾</span></button></div>
     <p class="small muted" style="margin:1rem 0 0">지역·플랫폼에 따라 하루 앞뒤로 갈 수 있습니다.</p>
   </div>
 </section>
@@ -1028,13 +1040,16 @@
     </form>
   </div>
 </div>
-<script src="/assets/js/app.js?v=5a91fbc299" defer></script>
-<script src="/assets/js/chrome.js?v=5a91fbc299" defer></script>
-<script src="/assets/js/search.js?v=5a91fbc299" defer></script>
-<script src="/assets/js/genre.js?v=5a91fbc299" defer></script>
-<script src="/assets/js/hub.js?v=5a91fbc299" defer></script>
-<script src="/assets/js/today.js?v=5a91fbc299" defer></script>
-<script src="/assets/js/onboarding.js?v=5a91fbc299" defer></script>
+<button class="nx-back-top" type="button" data-back-top aria-label="맨 위로 이동" title="맨 위로 이동" hidden>
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
+</button>
+<script src="/assets/js/app.js?v=3c066ed175" defer></script>
+<script src="/assets/js/chrome.js?v=3c066ed175" defer></script>
+<script src="/assets/js/search.js?v=3c066ed175" defer></script>
+<script src="/assets/js/genre.js?v=3c066ed175" defer></script>
+<script src="/assets/js/hub.js?v=3c066ed175" defer></script>
+<script src="/assets/js/today.js?v=3c066ed175" defer></script>
+<script src="/assets/js/onboarding.js?v=3c066ed175" defer></script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5619557886268899" crossorigin="anonymous"></script>
 </body>
 </html>

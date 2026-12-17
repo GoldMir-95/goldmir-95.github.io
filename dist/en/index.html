@@ -24,10 +24,10 @@
 
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
-<link rel="stylesheet" href="/assets/css/style.css?v=5a91fbc299">
-<link rel="stylesheet" href="/assets/css/nexa-chrome.css?v=5a91fbc299">
+<link rel="stylesheet" href="/assets/css/style.css?v=3c066ed175">
+<link rel="stylesheet" href="/assets/css/nexa-chrome.css?v=3c066ed175">
 <link rel="alternate" type="application/rss+xml" title="NEXA" href="/feed.xml">
-<meta name="search-index" content="/assets/data/search-5a91fbc299.json">
+<meta name="search-index" content="/assets/data/search-3c066ed175.json">
 
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"NEXA","url":"https://goldmir-95.github.io/en/","inLanguage":"en","description":"League of Legends, Pokémon Champions, Teamfight Tactics, Silver Palace, Genshin Impact, Wuthering Waves, Honkai: Star Rail, MapleStory and more — 14 titles in one place. Pick a game to open its tier lists, calculators, database and maps. Every number carries a source and a verification date.","potentialAction":{"@type":"SearchAction","target":"https://goldmir-95.github.io/en/?q={search_term_string}","query-input":"required name=search_term_string"}},{"@type":"ItemList","name":"Games","numberOfItems":4,"itemListElement":[{"@type":"ListItem","position":1,"name":"ANANTA","url":"https://goldmir-95.github.io/en/ananta/"},{"@type":"ListItem","position":2,"name":"Palworld Mobile","url":"https://goldmir-95.github.io/en/palworld-mobile/"},{"@type":"ListItem","position":3,"name":"PUBG: DED.NET","url":"https://goldmir-95.github.io/en/dednet/"},{"@type":"ListItem","position":4,"name":"Grand Theft Auto VI","url":"https://goldmir-95.github.io/en/gta-6/"}]}]}</script>
 
@@ -79,7 +79,7 @@
         <label class="visually-hidden" for="q-inline">Quick search across games and pages</label>
         <div class="quick-search-field">
           <span class="quick-search-icon" aria-hidden="true"><svg class="nx-svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
-          <input id="q-inline" type="search" name="q" data-search-input placeholder="Game, character, calculator… (e.g. ananta captain)"
+          <input id="q-inline" type="search" name="q" data-search-input placeholder="Search games &amp; guides"
                  aria-label="Quick search across games and pages" aria-expanded="false" aria-controls="q-inline-results" role="combobox" aria-autocomplete="list">
           <button class="quick-search-clear" type="button" data-search-clear hidden aria-label="Close search">×</button>
         </div>
@@ -99,7 +99,11 @@
 <section class="section section--mine" id="my-games" data-my-section data-has-personal="false">
   <div class="wrap">
     
-    <div class="hub-personal" data-hub-personal hidden>
+    <div class="hub-personal" data-hub-personal hidden
+         data-label-removed="Removed {name} from My Games."
+         data-label-cleared="Cleared My Games."
+         data-label-undo="Undo"
+         data-label-remove-aria="Remove {name} from My Games">
       <section class="personal-block personal-block--favs" data-fav-block>
         <div class="personal-head">
           <h2>My games<span class="personal-count" data-fav-count hidden></span></h2>
@@ -119,6 +123,10 @@
         <p class="personal-empty" data-recent-empty hidden>No visited games yet.</p>
         <ul class="personal-list" data-recent-list></ul>
       </section>
+    </div>
+    <div class="nx-undo-toast" data-fav-undo-toast role="status" aria-live="polite" hidden>
+      <span class="nx-undo-text" data-fav-undo-text></span>
+      <button type="button" class="nx-undo-btn" data-fav-undo-btn>Undo</button>
     </div>
     
 <section class="nx-onboard" data-onboard role="region" aria-labelledby="nx-onboard-title" hidden>
@@ -163,7 +171,7 @@
         </div>
       </div>
     </div>
-    <ul class="pop-grid"><li class="pop-item"><article class="pop-card" data-pop-slug="silver-palace" style="--pop-accent:#d9b779"><button class="game-fav" type="button" data-fav-toggle="silver-palace" data-fav-name="Silver Palace" data-fav-url="/silver-palace/" data-fav-color="#d9b779" data-fav-img="/assets/img/games/silver-palace.webp" data-fav-label="Add to favorites" data-fav-label-on="Remove from favorites" aria-pressed="false" aria-label="Add to favorites" title="Add to favorites"><svg class="nx-svg nx-star-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button><a class="pop-game" href="/silver-palace/"><span class="pop-cover"><img src="/assets/img/games/silver-palace.webp" alt="" width="720" height="405" loading="eager" decoding="async"><span class="pop-kr-badge" title="Korean-only hub" aria-label="Korean-only hub">KR</span></span><span class="pop-text"><b>Silver Palace</b><small>Open World · RPG</small></span></a></article></li><li class="pop-item"><article class="pop-card" data-pop-slug="lol" style="--pop-accent:#c8aa6e"><button class="game-fav" type="button" data-fav-toggle="lol" data-fav-name="League of Legends" data-fav-url="/lol/" data-fav-color="#c8aa6e" data-fav-img="/assets/img/games/lol.webp" data-fav-label="Add to favorites" data-fav-label-on="Remove from favorites" aria-pressed="false" aria-label="Add to favorites" title="Add to favorites"><svg class="nx-svg nx-star-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button><a class="pop-game" href="/lol/"><span class="pop-cover"><img src="/assets/img/games/lol.webp" alt="" width="720" height="405" loading="eager" decoding="async"><span class="pop-kr-badge" title="Korean-only hub" aria-label="Korean-only hub">KR</span></span><span class="pop-text"><b>League of Legends</b><small>Strategy · Battle</small></span></a></article></li><li class="pop-item"><article class="pop-card" data-pop-slug="ananta" style="--pop-accent:#ff2e63"><button class="game-fav" type="button" data-fav-toggle="ananta" data-fav-name="ANANTA" data-fav-url="/en/ananta/" data-fav-color="#ff2e63" data-fav-img="/assets/img/games/ananta.webp" data-fav-label="Add to favorites" data-fav-label-on="Remove from favorites" aria-pressed="false" aria-label="Add to favorites" title="Add to favorites"><svg class="nx-svg nx-star-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button><a class="pop-game" href="/en/ananta/"><span class="pop-cover"><img src="/assets/img/games/ananta.webp" alt="" width="720" height="405" loading="eager" decoding="async"></span><span class="pop-text"><b>ANANTA</b><small>Open World · RPG</small></span></a></article></li><li class="pop-item"><article class="pop-card" data-pop-slug="genshin" style="--pop-accent:#60a5fa"><button class="game-fav" type="button" data-fav-toggle="genshin" data-fav-name="Genshin Impact" data-fav-url="/genshin/" data-fav-color="#60a5fa" data-fav-img="/assets/img/games/genshin.webp" data-fav-label="Add to favorites" data-fav-label-on="Remove from favorites" aria-pressed="false" aria-label="Add to favorites" title="Add to favorites"><svg class="nx-svg nx-star-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button><a class="pop-game" href="/genshin/"><span class="pop-cover"><img src="/assets/img/games/genshin.webp" alt="" width="720" height="405" loading="eager" decoding="async"><span class="pop-kr-badge" title="Korean-only hub" aria-label="Korean-only hub">KR</span></span><span class="pop-text"><b>Genshin Impact</b><small>Open World · RPG</small></span></a></article></li><li class="pop-item"><article class="pop-card" data-pop-slug="starrail" style="--pop-accent:#d9b45a"><button class="game-fav" type="button" data-fav-toggle="starrail" data-fav-name="Honkai: Star Rail" data-fav-url="/starrail/" data-fav-color="#d9b45a" data-fav-img="/assets/img/games/starrail.webp" data-fav-label="Add to favorites" data-fav-label-on="Remove from favorites" aria-pressed="false" aria-label="Add to favorites" title="Add to favorites"><svg class="nx-svg nx-star-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button><a class="pop-game" href="/starrail/"><span class="pop-cover"><img src="/assets/img/games/starrail.webp" alt="" width="720" height="405" loading="lazy" decoding="async"><span class="pop-kr-badge" title="Korean-only hub" aria-label="Korean-only hub">KR</span></span><span class="pop-text"><b>Honkai: Star Rail</b><small>Open World · RPG</small></span></a></article></li><li class="pop-item"><article class="pop-card" data-pop-slug="wuwa" style="--pop-accent:#4fd3e0"><button class="game-fav" type="button" data-fav-toggle="wuwa" data-fav-name="Wuthering Waves" data-fav-url="/wuwa/" data-fav-color="#4fd3e0" data-fav-img="/assets/img/games/wuwa.webp" data-fav-label="Add to favorites" data-fav-label-on="Remove from favorites" aria-pressed="false" aria-label="Add to favorites" title="Add to favorites"><svg class="nx-svg nx-star-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button><a class="pop-game" href="/wuwa/"><span class="pop-cover"><img src="/assets/img/games/wuwa.webp" alt="" width="720" height="405" loading="lazy" decoding="async"><span class="pop-kr-badge" title="Korean-only hub" aria-label="Korean-only hub">KR</span></span><span class="pop-text"><b>Wuthering Waves</b><small>Open World · RPG</small></span></a></article></li><li class="pop-item"><article class="pop-card" data-pop-slug="pokemon" style="--pop-accent:#f5c542"><button class="game-fav" type="button" data-fav-toggle="pokemon" data-fav-name="Pokémon Champions" data-fav-url="/pokemon/" data-fav-color="#f5c542" data-fav-img="/assets/img/games/pokemon.webp" data-fav-label="Add to favorites" data-fav-label-on="Remove from favorites" aria-pressed="false" aria-label="Add to favorites" title="Add to favorites"><svg class="nx-svg nx-star-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button><a class="pop-game" href="/pokemon/"><span class="pop-cover"><img src="/assets/img/games/pokemon.webp" alt="" width="720" height="405" loading="lazy" decoding="async"><span class="pop-kr-badge" title="Korean-only hub" aria-label="Korean-only hub">KR</span></span><span class="pop-text"><b>Pokémon Champions</b><small>Strategy · Battle</small></span></a></article></li><li class="pop-item"><article class="pop-card" data-pop-slug="tft" style="--pop-accent:#eab308"><button class="game-fav" type="button" data-fav-toggle="tft" data-fav-name="Teamfight Tactics" data-fav-url="/tft/" data-fav-color="#eab308" data-fav-img="/assets/img/games/tft.webp" data-fav-label="Add to favorites" data-fav-label-on="Remove from favorites" aria-pressed="false" aria-label="Add to favorites" title="Add to favorites"><svg class="nx-svg nx-star-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button><a class="pop-game" href="/tft/"><span class="pop-cover"><img src="/assets/img/games/tft.webp" alt="" width="720" height="405" loading="lazy" decoding="async"><span class="pop-kr-badge" title="Korean-only hub" aria-label="Korean-only hub">KR</span></span><span class="pop-text"><b>Teamfight Tactics</b><small>Strategy · Battle</small></span></a></article></li></ul>
+    <ul class="pop-grid"><li class="pop-item"><article class="pop-card" data-pop-slug="silver-palace" data-genre="rpg" style="--pop-accent:#d9b779"><button class="game-fav" type="button" data-fav-toggle="silver-palace" data-fav-name="Silver Palace" data-fav-url="/silver-palace/" data-fav-color="#d9b779" data-fav-img="/assets/img/games/silver-palace.webp" data-fav-label="Add to favorites" data-fav-label-on="Remove from favorites" aria-pressed="false" aria-label="Add to favorites" title="Add to favorites"><svg class="nx-svg nx-star-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button><a class="pop-game" href="/silver-palace/"><span class="pop-cover"><img src="/assets/img/games/silver-palace.webp" alt="" width="720" height="405" loading="eager" decoding="async"><span class="pop-kr-badge" title="Korean-only hub" aria-label="Korean-only hub">KR</span></span><span class="pop-text"><b>Silver Palace</b><small class="pop-features">Character codex · Guides</small></span></a></article></li><li class="pop-item"><article class="pop-card" data-pop-slug="lol" data-genre="battle" style="--pop-accent:#c8aa6e"><button class="game-fav" type="button" data-fav-toggle="lol" data-fav-name="League of Legends" data-fav-url="/lol/" data-fav-color="#c8aa6e" data-fav-img="/assets/img/games/lol.webp" data-fav-label="Add to favorites" data-fav-label-on="Remove from favorites" aria-pressed="false" aria-label="Add to favorites" title="Add to favorites"><svg class="nx-svg nx-star-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button><a class="pop-game" href="/lol/"><span class="pop-cover"><img src="/assets/img/games/lol.webp" alt="" width="720" height="405" loading="eager" decoding="async"><span class="pop-kr-badge" title="Korean-only hub" aria-label="Korean-only hub">KR</span></span><span class="pop-text"><b>League of Legends</b><small class="pop-features">Augment picker · Tier list</small></span></a></article></li><li class="pop-item"><article class="pop-card" data-pop-slug="ananta" data-genre="rpg" style="--pop-accent:#ff2e63"><button class="game-fav" type="button" data-fav-toggle="ananta" data-fav-name="ANANTA" data-fav-url="/en/ananta/" data-fav-color="#ff2e63" data-fav-img="/assets/img/games/ananta.webp" data-fav-label="Add to favorites" data-fav-label-on="Remove from favorites" aria-pressed="false" aria-label="Add to favorites" title="Add to favorites"><svg class="nx-svg nx-star-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button><a class="pop-game" href="/en/ananta/"><span class="pop-cover"><img src="/assets/img/games/ananta.webp" alt="" width="720" height="405" loading="eager" decoding="async"></span><span class="pop-text"><b>ANANTA</b><small class="pop-features">Characters · DPS calculator</small></span></a></article></li><li class="pop-item"><article class="pop-card" data-pop-slug="genshin" data-genre="rpg" style="--pop-accent:#60a5fa"><button class="game-fav" type="button" data-fav-toggle="genshin" data-fav-name="Genshin Impact" data-fav-url="/genshin/" data-fav-color="#60a5fa" data-fav-img="/assets/img/games/genshin.webp" data-fav-label="Add to favorites" data-fav-label-on="Remove from favorites" aria-pressed="false" aria-label="Add to favorites" title="Add to favorites"><svg class="nx-svg nx-star-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button><a class="pop-game" href="/genshin/"><span class="pop-cover"><img src="/assets/img/games/genshin.webp" alt="" width="720" height="405" loading="eager" decoding="async"><span class="pop-kr-badge" title="Korean-only hub" aria-label="Korean-only hub">KR</span></span><span class="pop-text"><b>Genshin Impact</b><small class="pop-features">Redeem codes · Characters</small></span></a></article></li><li class="pop-item"><article class="pop-card" data-pop-slug="starrail" data-genre="rpg" style="--pop-accent:#d9b45a"><button class="game-fav" type="button" data-fav-toggle="starrail" data-fav-name="Honkai: Star Rail" data-fav-url="/starrail/" data-fav-color="#d9b45a" data-fav-img="/assets/img/games/starrail.webp" data-fav-label="Add to favorites" data-fav-label-on="Remove from favorites" aria-pressed="false" aria-label="Add to favorites" title="Add to favorites"><svg class="nx-svg nx-star-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button><a class="pop-game" href="/starrail/"><span class="pop-cover"><img src="/assets/img/games/starrail.webp" alt="" width="720" height="405" loading="lazy" decoding="async"><span class="pop-kr-badge" title="Korean-only hub" aria-label="Korean-only hub">KR</span></span><span class="pop-text"><b>Honkai: Star Rail</b><small class="pop-features">Redeem codes · Team builder</small></span></a></article></li><li class="pop-item"><article class="pop-card" data-pop-slug="wuwa" data-genre="rpg" style="--pop-accent:#4fd3e0"><button class="game-fav" type="button" data-fav-toggle="wuwa" data-fav-name="Wuthering Waves" data-fav-url="/wuwa/" data-fav-color="#4fd3e0" data-fav-img="/assets/img/games/wuwa.webp" data-fav-label="Add to favorites" data-fav-label-on="Remove from favorites" aria-pressed="false" aria-label="Add to favorites" title="Add to favorites"><svg class="nx-svg nx-star-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button><a class="pop-game" href="/wuwa/"><span class="pop-cover"><img src="/assets/img/games/wuwa.webp" alt="" width="720" height="405" loading="lazy" decoding="async"><span class="pop-kr-badge" title="Korean-only hub" aria-label="Korean-only hub">KR</span></span><span class="pop-text"><b>Wuthering Waves</b><small class="pop-features">Resonators · Farming routine</small></span></a></article></li><li class="pop-item"><article class="pop-card" data-pop-slug="pokemon" data-genre="battle" style="--pop-accent:#f5c542"><button class="game-fav" type="button" data-fav-toggle="pokemon" data-fav-name="Pokémon Champions" data-fav-url="/pokemon/" data-fav-color="#f5c542" data-fav-img="/assets/img/games/pokemon.webp" data-fav-label="Add to favorites" data-fav-label-on="Remove from favorites" aria-pressed="false" aria-label="Add to favorites" title="Add to favorites"><svg class="nx-svg nx-star-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button><a class="pop-game" href="/pokemon/"><span class="pop-cover"><img src="/assets/img/games/pokemon.webp" alt="" width="720" height="405" loading="lazy" decoding="async"><span class="pop-kr-badge" title="Korean-only hub" aria-label="Korean-only hub">KR</span></span><span class="pop-text"><b>Pokémon Champions</b><small class="pop-features">Type chart · Singles rank</small></span></a></article></li><li class="pop-item"><article class="pop-card" data-pop-slug="tft" data-genre="battle" style="--pop-accent:#eab308"><button class="game-fav" type="button" data-fav-toggle="tft" data-fav-name="Teamfight Tactics" data-fav-url="/tft/" data-fav-color="#eab308" data-fav-img="/assets/img/games/tft.webp" data-fav-label="Add to favorites" data-fav-label-on="Remove from favorites" aria-pressed="false" aria-label="Add to favorites" title="Add to favorites"><svg class="nx-svg nx-star-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button><a class="pop-game" href="/tft/"><span class="pop-cover"><img src="/assets/img/games/tft.webp" alt="" width="720" height="405" loading="lazy" decoding="async"><span class="pop-kr-badge" title="Korean-only hub" aria-label="Korean-only hub">KR</span></span><span class="pop-text"><b>Teamfight Tactics</b><small class="pop-features">Item recipes · Meta comps</small></span></a></article></li></ul>
   </div>
 </section>
 
@@ -277,7 +285,7 @@
       <p>Pick a game to play</p>
     </div>
     <div class="nx-seg nx-genretabs" role="tablist" aria-label="Browse by genre"><button type="button" role="tab" aria-selected="true" data-genre-filter="all">All<small>18</small></button><button type="button" role="tab" aria-selected="false" data-genre-filter="battle">Strategy · Battle<small>3</small></button><button type="button" role="tab" aria-selected="false" data-genre-filter="rpg">Open World · RPG<small>6</small></button><button type="button" role="tab" aria-selected="false" data-genre-filter="shooter">Shooter · Action<small>2</small></button><button type="button" role="tab" aria-selected="false" data-genre-filter="roguelike">MMORPG · Roguelike<small>3</small></button><button type="button" role="tab" aria-selected="false" data-genre-filter="tools">Tools · Utilities<small>4</small></button></div>
-    <div class="genre-blocks" data-genre-blocks><div class="genre-block" data-genre-group="battle"><h3 class="genre-head"><span>Strategy · Battle</span><small>MOBA · Auto battler · Fighting</small></h3><div class="game-grid">
+    <div class="genre-blocks" data-genre-blocks data-fold-wrap="games" data-fold-limit="2" data-fold-mobile-only="true"><div class="genre-block" data-genre-group="battle"><h3 class="genre-head"><span>Strategy · Battle</span><small>MOBA · Auto battler · Fighting</small></h3><div class="game-grid">
       <article class="card game-card" data-genre-card data-genre="battle" data-slug="lol" style="--card-accent:#c8aa6e">
         <button class="game-fav" type="button" data-fav-toggle="lol" data-fav-name="League of Legends" data-fav-url="/lol/" data-fav-color="#c8aa6e" data-fav-img="/assets/img/games/lol.webp" data-fav-label="Add to favorites" data-fav-label-on="Remove from favorites" aria-pressed="false" aria-label="Add to favorites" title="Add to favorites"><svg class="nx-svg nx-star-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
         <a class="game-card-main" href="/lol/">
@@ -581,6 +589,7 @@
         </a>
       </article></div></div>
     </div>
+    <div class="section-fold-bar section-fold-bar--mobile" data-fold-bar="games" hidden><button class="btn btn--sm section-fold-btn" type="button" data-fold-toggle="games" aria-expanded="false" data-more="Show more genres" data-less="Show less">Show more genres <span aria-hidden="true">▾</span></button></div>
     
   </div>
 </section>
@@ -592,7 +601,7 @@
       <h2>Tools</h2>
       <p>Open what you need first.</p>
     </div>
-    <div class="tool-grid">
+    <div class="tool-grid" data-fold-wrap="tools" data-fold-limit="4">
       <a class="card tool-card" href="/lol/#tab-mayhem">
         <span class="tool-tag-row"><span class="tool-tag">LoL · Mayhem</span><span class="nx-lang-badge" title="Korean-only hub" aria-label="Korean-only hub">KR</span></span>
         <h3>10-second augment picker</h3>
@@ -696,6 +705,7 @@
         <span class="go">Open →</span>
       </a>
     </div>
+    <div class="section-fold-bar" data-fold-bar="tools" hidden><button class="btn btn--sm section-fold-btn" type="button" data-fold-toggle="tools" aria-expanded="false" data-more="Show 13 more tools" data-less="Show less">Show 13 more tools <span aria-hidden="true">▾</span></button></div>
   </div>
 </section>
 
@@ -706,7 +716,7 @@
       <h2>Guides</h2>
       <p>Read before you start.</p>
     </div>
-    <div class="guide-grid">
+    <div class="guide-grid" data-fold-wrap="guides" data-fold-limit="3" data-fold-mobile-only="true">
       <a class="card guide-card" href="/en/guides/silver-palace-weapons-implements-guide/">
         <div class="guide-card-top">
           <span class="guide-game">Silver Palace</span>
@@ -780,7 +790,8 @@
         </div>
       </a>
     </div>
-      <p class="section-more"><a class="btn" href="/en/guides/">All guides</a></p>
+      <div class="section-more">
+      <button class="btn btn--sm section-fold-btn section-fold-btn--mobile" type="button" data-fold-toggle="guides" aria-expanded="false" data-more="Show 3 more guides" data-less="Show less" hidden>Show 3 more guides <span aria-hidden="true">▾</span></button><a class="btn" href="/en/guides/">All guides</a></div>
   </div>
 </section>
 
@@ -813,7 +824,7 @@
       <h2>Releases</h2>
       <p>Official dates only.</p>
     </div>
-    <ul class="release-list">
+    <ul class="release-list" data-fold-wrap="roadmap" data-fold-limit="5">
         <li class="release-row">
           <span class="release-dot" aria-hidden="true" style="background:#ff2e63"></span>
           <a class="release-name" href="/en/ananta/">
@@ -955,6 +966,7 @@
           <span class="state-pair state-pair--row"><span class="state-chip" data-state="live" data-kind="game"><i>Game status</i><b>Released</b></span><span class="state-chip" data-state="live" data-kind="data"><i>Data status</i><b>Live data linked</b></span></span>
         </li>
     </ul>
+    <div class="section-fold-bar" data-fold-bar="roadmap" hidden><button class="btn btn--sm section-fold-btn" type="button" data-fold-toggle="roadmap" aria-expanded="false" data-more="Show 9 more titles" data-less="Show less">Show 9 more titles <span aria-hidden="true">▾</span></button></div>
     <p class="small muted" style="margin:1rem 0 0">Can shift a day by region or platform.</p>
   </div>
 </section>
@@ -1028,13 +1040,16 @@
     </form>
   </div>
 </div>
-<script src="/assets/js/app.js?v=5a91fbc299" defer></script>
-<script src="/assets/js/chrome.js?v=5a91fbc299" defer></script>
-<script src="/assets/js/search.js?v=5a91fbc299" defer></script>
-<script src="/assets/js/genre.js?v=5a91fbc299" defer></script>
-<script src="/assets/js/hub.js?v=5a91fbc299" defer></script>
-<script src="/assets/js/today.js?v=5a91fbc299" defer></script>
-<script src="/assets/js/onboarding.js?v=5a91fbc299" defer></script>
+<button class="nx-back-top" type="button" data-back-top aria-label="Back to top" title="Back to top" hidden>
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
+</button>
+<script src="/assets/js/app.js?v=3c066ed175" defer></script>
+<script src="/assets/js/chrome.js?v=3c066ed175" defer></script>
+<script src="/assets/js/search.js?v=3c066ed175" defer></script>
+<script src="/assets/js/genre.js?v=3c066ed175" defer></script>
+<script src="/assets/js/hub.js?v=3c066ed175" defer></script>
+<script src="/assets/js/today.js?v=3c066ed175" defer></script>
+<script src="/assets/js/onboarding.js?v=3c066ed175" defer></script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5619557886268899" crossorigin="anonymous"></script>
 </body>
 </html>

@@ -46,8 +46,8 @@
 - `dist/_headers` 는 Cloudflare Pages·Netlify 규약. 현재 호스팅(GitHub Pages)은 무시한다.
 - 캐시·보안 헤더를 실제로 적용하려면 Cloudflare Pages 로 옮기거나 메타 태그/CSP를 HTML에 넣어야 한다.
 
-### B-5. 자동 테스트 공백 — 공통 JS·UX·허브 스크롤·홈 v2 회귀 해소(2026-12-17), 허브 인라인 JS 잔여
-- `tests/run_js_tests.py` 는 기존 10종 + 공통 JS 6종 + UX 회귀 + 6허브 스크롤 회귀 + 홈 v2 회귀로 **총 19종** 확대되었고, `scripts/check_build.py` 에 `check_today_stats` 게이트가 추가됐다.
+### B-5. 자동 테스트 공백 — 공통 JS·UX·허브 스크롤·홈 V3 회귀 해소(2026-12-17), 허브 인라인 JS 잔여
+- `tests/run_js_tests.py` 는 기존 10종 + 공통 JS 6종 + UX 회귀 + 6허브 스크롤 회귀 + 홈 V2/V3 최종 UX 회귀로 **총 20종** 확대되었고, `scripts/check_build.py` 에 `check_today_stats` 게이트가 추가됐다.
 - **남은 테스트 공백**: `site/extra/*` 14개 허브의 인라인 스크립트 전체(6개 허브 스크롤/탭 회귀 제외).
 - 허브 인라인 스크립트를 고치면 **브라우저에서 직접** 확인해야 한다(최소 390px·1280px 두 폭, 콘솔 에러 0).
 
@@ -106,6 +106,18 @@
   - 6개 허브에서 `history.scrollRestoration = 'manual'` 및 `resetTop()`(`window.scrollTo(0, 0)`) 제거, 초기 빈 해시 진입 시 기본 `#tab-*` 강제 기록 제거(`skipHash` / `keepHash`), `hashchange` 빈 해시 복귀 지원.
   - `tests/run_js_tests.py`에 실제 `setTab` 동작 검증(#18 `run_hub_scroll_restoration`) 추가 및 `tests/test_hub_scroll_browser.py`(Playwright Chromium 360·390·1280px 실브라우저 회귀 테스트) 추가.
 - **검증**: 360px·390px·1280px × 6개 허브 통과, PR #5 병합 후 라이브 6개 허브 HTTP 200·MD5 6/6 일치 확인.
+
+### B-18. `/my/` 숙제 체크(v2 스키마)가 홈 `오늘의 NEXA` 남은 숙제 수에 차감되지 않는다 — **2026-12-17 실브라우저 재현 확인**
+- **재현 조건**: 홈에서 `실버 팰리스` 즐겨찾기(`남은 숙제 7`) → `/my/#tab-tasks`에서 일일 숙제 1건 체크 → 홈 복귀 시 `남은 숙제`가 여전히 `7`로 표시됨.
+- **근거**: `/my/` 는 `nexa:my:tasks:v1` 에 `v: 2` 스키마(`dayKeys: { "<slug>": "YYYY-MM-DD" }`, `weekKeys: { "<slug>": "YYYY-MM-DD" }`)로 저장하지만, `site/static/js/today.js`(179~180행)는 구 v1 필드(`store.dailyKey` / `store.weeklyKey`)만 검사해 `dailyDone`/`weeklyDone`을 항상 `{}`로 읽음.
+- **영향 범위**: 홈 `오늘의 NEXA` 남은 숙제 타일 전체(단, `/my/` 내부 체크 상태 자체는 새로고침 후에도 정상 유지됨).
+- **해결 방향**: `today.js`가 v2 `store.dayKeys[slug]`·`store.weekKeys[slug]`와 v1 `store.dailyKey`·`store.weeklyKey`를 모두 지원하도록 보강 + 회귀 테스트 추가.
+
+### B-19. PR #6·#7 통합 시 홈 실시간 만료 시각 미반영 및 `/codes/` `#kpi-soon`·`summarize()` 만료 임박 집계 불일치 — **2026-12-17 임시 worktree 통합 검증 확인**
+- **현상 1 (실시간 만료 시각)**: `2026-12-18 01:30 KST` 시뮬레이션에서 `/codes/`·`/my/`는 `REDVELVETFR1`(12-18 00:59 만료)을 자동 제외(`20→19`)하지만, 홈 `today.js`는 `build.py`가 `ends[:10]`으로 시각을 절삭해 심어 둔 `data-today-data`를 `data.date` 기준으로만 계산해 재빌드 전까지 `20`으로 고정됨.
+- **현상 2 (7일 내 만료 임박 수)**: 초기 상태에서 홈은 `2건`(`official_active`만), `/my/`와 `/codes/` `#kpi-soon`은 `3건`(`verifying_expiry`인 `2026HYFXOXO` 포함). 만료 임박 코드를 사용 완료 처리한 뒤에도 `/codes/` `#kpi-soon`은 `state.used`를 차감하지 않아 계속 `3`으로 남음.
+- **현상 3 (`s` 필드 누락 폴백)**: `scripts/build.py:1991`은 `s`가 비어 있으면 통과시키나, PR #6 `classifyCodeStatus()`는 `unverified`(제외)로 판정.
+- **해결 방향**: PR #6·#7 병합 후 단일 판정 통합 패치에서 ① `build.py` `status == "official"` 엄격화 및 `expireAt` 원문 보존 ② 홈 `today.js`가 `window.NEXA_CODES.getEligibleCodes(used, new Date())` 또는 동일 KST 시각 비교 사용 ③ `summarize()`/`/codes/` `#kpi-soon`을 `official_active` 미사용 기준으로 통일.
 
 ---
 

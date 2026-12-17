@@ -118,17 +118,34 @@
     });
   });
 
-  /* ---- 홈 첫 화면 중복 검색 버튼 정리: 히어로 검색창을 지나 스크롤할 때만 헤더 검색 표시 ---- */
+  /* ---- 홈 첫 화면 중복 검색 버튼 정리 + 맨 위로 버튼 ---- */
   try {
     var topHeader = document.querySelector(".nx-top");
-    if (topHeader && document.body && document.body.getAttribute && document.body.getAttribute("data-page") === "hub") {
-      var syncHeaderScroll = function () {
-        if (topHeader.classList) topHeader.classList.toggle("is-scrolled", (window.scrollY || 0) > 190);
-      };
-      syncHeaderScroll();
-      if (window && typeof window.addEventListener === "function") {
-        window.addEventListener("scroll", syncHeaderScroll, { passive: true });
-      }
+    var isHub = !!(document.body && document.body.getAttribute && document.body.getAttribute("data-page") === "hub");
+    var backTop = document.querySelector("[data-back-top]");
+    var syncScrollUi = function () {
+      var y = window.scrollY || 0;
+      if (topHeader && isHub && topHeader.classList) topHeader.classList.toggle("is-scrolled", y > 190);
+      if (backTop) backTop.hidden = y < 560;
+    };
+    syncScrollUi();
+    if (window && typeof window.addEventListener === "function") {
+      window.addEventListener("scroll", syncScrollUi, { passive: true });
+    }
+    if (backTop && typeof backTop.addEventListener === "function") {
+      backTop.addEventListener("click", function () {
+        var reduce = false;
+        try {
+          reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+        } catch (err) {}
+        try {
+          if (typeof window.scrollTo === "function") {
+            window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+          }
+        } catch (err) {
+          if (typeof window.scrollTo === "function") window.scrollTo(0, 0);
+        }
+      });
     }
   } catch (e) {}
 

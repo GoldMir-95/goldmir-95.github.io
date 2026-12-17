@@ -454,9 +454,9 @@
       "zh-Hant": "遊戲與頁面快速搜尋"
     },
     "hub.search.placeholder": {
-      "ko": "게임, 캐릭터, 계산기… (예: 무한대 캡틴)",
-      "en": "Game, character, calculator… (e.g. ananta captain)",
-      "zh-Hant": "遊戲、角色、計算器…（例：無限大 Captain）"
+      "ko": "게임·공략·코드 검색",
+      "en": "Search games & guides",
+      "zh-Hant": "搜尋遊戲、攻略、代碼"
     },
     "hub.search.hint": {
       "ko": "입력 즉시 좁혀집니다 · ↑↓ 이동 · Enter 열기",
@@ -3037,6 +3037,96 @@
       "ko": "繁中",
       "en": "繁中",
       "zh-Hant": "繁中"
+    },
+    "hub.pop.feat.silver-palace": {
+      "ko": "캐릭터 도감 · 공략 가이드",
+      "en": "Character codex · Guides",
+      "zh-Hant": "角色圖鑑 · 攻略指南"
+    },
+    "hub.pop.feat.lol": {
+      "ko": "증강 비교 · 챔피언 티어",
+      "en": "Augment picker · Tier list",
+      "zh-Hant": "強化比較 · 英雄梯度"
+    },
+    "hub.pop.feat.ananta": {
+      "ko": "캐릭터 도감 · 피해 계산기",
+      "en": "Characters · DPS calculator",
+      "zh-Hant": "角色圖鑑 · 傷害計算器"
+    },
+    "hub.pop.feat.genshin": {
+      "ko": "리딤 코드 · 캐릭터 도감",
+      "en": "Redeem codes · Characters",
+      "zh-Hant": "兌換碼 · 角色圖鑑"
+    },
+    "hub.pop.feat.starrail": {
+      "ko": "리딤 코드 · 파티 빌더",
+      "en": "Redeem codes · Team builder",
+      "zh-Hant": "兌換碼 · 隊伍配置"
+    },
+    "hub.pop.feat.wuwa": {
+      "ko": "공명자 도감 · 파밍 루틴",
+      "en": "Resonators · Farming routine",
+      "zh-Hant": "共鳴者圖鑑 · 刷取例行"
+    },
+    "hub.pop.feat.pokemon": {
+      "ko": "타입 상성 · 싱글 랭킹",
+      "en": "Type chart · Singles rank",
+      "zh-Hant": "屬性相性 · 單打排行"
+    },
+    "hub.pop.feat.tft": {
+      "ko": "아이템 조합 · 메타 덱",
+      "en": "Item recipes · Meta comps",
+      "zh-Hant": "裝備合成 · 版本陣容"
+    },
+    "hub.fav.removed": {
+      "ko": "{name} — 내 게임에서 제거했습니다.",
+      "en": "Removed {name} from My Games.",
+      "zh-Hant": "已從我的遊戲移除 {name}。"
+    },
+    "hub.fav.cleared": {
+      "ko": "내 게임 목록을 비웠습니다.",
+      "en": "Cleared My Games.",
+      "zh-Hant": "已清空我的遊戲。"
+    },
+    "hub.fav.undo": {
+      "ko": "실행 취소",
+      "en": "Undo",
+      "zh-Hant": "復原"
+    },
+    "hub.fav.remove_label": {
+      "ko": "{name} 내 게임에서 제거",
+      "en": "Remove {name} from My Games",
+      "zh-Hant": "從我的遊戲移除 {name}"
+    },
+    "hub.fold.more_games": {
+      "ko": "나머지 장르 더 보기",
+      "en": "Show more genres",
+      "zh-Hant": "查看更多類型"
+    },
+    "hub.fold.more_tools": {
+      "ko": "도구 {n}개 더 보기",
+      "en": "Show {n} more tools",
+      "zh-Hant": "查看更多 {n} 項工具"
+    },
+    "hub.fold.more_guides": {
+      "ko": "가이드 {n}편 더 보기",
+      "en": "Show {n} more guides",
+      "zh-Hant": "查看更多 {n} 篇攻略"
+    },
+    "hub.fold.more_roadmap": {
+      "ko": "출시 일정 {n}개 더 보기",
+      "en": "Show {n} more titles",
+      "zh-Hant": "查看更多 {n} 款遊戲"
+    },
+    "hub.fold.less": {
+      "ko": "접기",
+      "en": "Show less",
+      "zh-Hant": "收合"
+    },
+    "label.back_top": {
+      "ko": "맨 위로 이동",
+      "en": "Back to top",
+      "zh-Hant": "回到頂部"
     }
   }
 }

@@ -149,7 +149,7 @@
     }, 520);
   }
 
-  function chip(item, removeAttr, asCard) {
+  function chip(item, removeAttr, asCard, removeAriaTpl) {
     var li = el("li", asCard ? "personal-item personal-item--card" : "personal-item");
     var link = el("a", asCard ? "personal-link personal-link--card" : "personal-link");
     link.href = item.url || "#";
@@ -181,10 +181,59 @@
       var remove = el("button", "personal-remove", "×");
       remove.type = "button";
       remove.setAttribute(removeAttr, item.slug);
-      remove.setAttribute("aria-label", (item.name || item.slug) + " ✕");
+      var labelName = item.name || item.slug;
+      var aria = removeAriaTpl ? removeAriaTpl.replace("{name}", labelName) : (labelName + " ✕");
+      remove.setAttribute("aria-label", aria);
+      remove.setAttribute("title", aria);
       li.appendChild(remove);
     }
     return li;
+  }
+
+  /* ---- 제거 실행 취소(Undo) 토스트 ---- */
+  var undoState = null;
+  var undoTimer = null;
+
+  function hideUndo() {
+    var toast = document.querySelector("[data-fav-undo-toast]");
+    if (toast) toast.hidden = true;
+    undoState = null;
+    if (undoTimer && typeof clearTimeout === "function") {
+      clearTimeout(undoTimer);
+      undoTimer = null;
+    }
+  }
+
+  function showUndo(prevList, removedName) {
+    var toast = document.querySelector("[data-fav-undo-toast]");
+    var textEl = document.querySelector("[data-fav-undo-text]");
+    var personal = document.querySelector("[data-hub-personal]");
+    if (!toast || !textEl) return;
+    undoState = Array.isArray(prevList) ? prevList.slice(0) : null;
+    if (!undoState) return;
+    var msg;
+    if (removedName) {
+      var tpl = (personal && personal.getAttribute && personal.getAttribute("data-label-removed")) || "{name}";
+      msg = tpl.replace("{name}", removedName);
+    } else {
+      msg = (personal && personal.getAttribute && personal.getAttribute("data-label-cleared")) || "";
+    }
+    textEl.textContent = msg;
+    toast.hidden = false;
+    if (undoTimer && typeof clearTimeout === "function") clearTimeout(undoTimer);
+    if (typeof setTimeout === "function") {
+      undoTimer = setTimeout(function () { hideUndo(); }, 6000);
+    }
+  }
+
+  function restoreUndo() {
+    if (!undoState) return;
+    var restored = undoState.slice(0);
+    hideUndo();
+    write(FAV_KEY, restored);
+    syncButtons();
+    renderFavorites();
+    announce();
   }
 
   /* 즐겨찾기한 게임 카드는 홈 그리드에서도 살짝 강조합니다(#07 개인화). */
@@ -196,6 +245,26 @@
       if (!slug || !card.classList) return;
       card.classList.toggle("is-mine", !!mine[slug]);
     });
+  }
+
+  /* 재방문자('내 게임' 보유)는 '다른 게임 탐색'(#popular)에서 이미 등록된 게임을 중복 노출하지 않습니다.
+     모든 추천 게임이 이미 등록되어 남은 카드가 없으면 빈 섹션을 깔끔히 접고, #games 전체 목록은 항상 유지합니다. */
+  function syncPopularSection() {
+    var section = document.querySelector("#popular");
+    if (!section) return;
+    var favs = favorites();
+    var mine = {};
+    favs.forEach(function (item) { mine[item.slug] = true; });
+    var items = section.querySelectorAll(".pop-item");
+    var visibleCount = 0;
+    Array.prototype.forEach.call(items, function (li) {
+      var card = li.querySelector ? li.querySelector("[data-pop-slug]") : null;
+      var slug = card && card.getAttribute ? card.getAttribute("data-pop-slug") : "";
+      var hide = !!(favs.length > 0 && slug && mine[slug]);
+      li.hidden = hide;
+      if (!hide) visibleCount += 1;
+    });
+    section.hidden = (favs.length > 0 && visibleCount === 0);
   }
 
   function syncPersonalVisibility() {
@@ -217,6 +286,7 @@
       var nextTitle = popTitle.getAttribute(returning ? "data-title-returning" : "data-title-new");
       if (nextTitle) popTitle.textContent = nextTitle;
     }
+    syncPopularSection();
   }
 
   function renderFavorites() {
@@ -226,6 +296,8 @@
     var count = document.querySelector("[data-fav-count]");
     var clearBtn = document.querySelector("[data-fav-clear]");
     var favBlock = document.querySelector("[data-fav-block]");
+    var personal = document.querySelector("[data-hub-personal]");
+    var removeAriaTpl = (personal && personal.getAttribute && personal.getAttribute("data-label-remove-aria")) || "";
     if (!list) return;
     var items = favorites();
     var asCards = !!(list.className && String(list.className).indexOf("personal-list--cards") >= 0);
@@ -238,7 +310,7 @@
         url: card.url || item.url || "#",
         color: card.color || item.color || "",
         img: card.img || item.img || ""
-      }, "data-fav-remove", asCards));
+      }, "data-fav-remove", asCards, removeAriaTpl));
     });
     if (empty) empty.hidden = items.length > 0;
     if (count) {
@@ -268,7 +340,7 @@
         url: card.url || item.url,
         color: card.color || item.color || "",
         img: card.img || ""
-      }, "", false));
+      }, "", false, ""));
     });
     block.hidden = items.length === 0;
     syncPersonalVisibility();
@@ -281,23 +353,39 @@
     if (!node || node.tagName !== "BUTTON") return;
     if (node.hasAttribute("data-fav-toggle")) {
       event.preventDefault();
+      if (typeof event.stopPropagation === "function") event.stopPropagation();
       toggle(node.getAttribute("data-fav-toggle"));
       return;
     }
     if (node.hasAttribute("data-fav-remove")) {
       event.preventDefault();
+      if (typeof event.stopPropagation === "function") event.stopPropagation();
       var slug = node.getAttribute("data-fav-remove");
-      write(FAV_KEY, favorites().filter(function (item) { return item.slug !== slug; }));
+      var prev = favorites();
+      var target = prev.filter(function (item) { return item.slug === slug; })[0];
+      var card = cards[slug] || {};
+      var label = (card && card.name) || (target && target.name) || slug;
+      write(FAV_KEY, prev.filter(function (item) { return item.slug !== slug; }));
       syncButtons();
       renderFavorites();
       announce();
+      showUndo(prev, label);
+      return;
+    }
+    if (node.hasAttribute("data-fav-undo-btn")) {
+      event.preventDefault();
+      restoreUndo();
       return;
     }
     if (node.hasAttribute("data-fav-clear")) {
+      event.preventDefault();
+      var prevAll = favorites();
+      if (!prevAll.length) return;
       write(FAV_KEY, []);
       syncButtons();
       renderFavorites();
       announce();
+      showUndo(prevAll, "");
       return;
     }
     if (node.hasAttribute("data-recent-clear")) {
@@ -320,6 +408,32 @@
     });
   }
 
+  /* ---- 긴 섹션 점진적 펼치기(더 보기) — HTML/SEO 구조는 보존하고 화면 길이만 정리합니다 ---- */
+  function initSectionFolds() {
+    Array.prototype.forEach.call(document.querySelectorAll("[data-fold-wrap]"), function (wrap) {
+      var id = wrap.getAttribute("data-fold-wrap");
+      var limit = parseInt(wrap.getAttribute("data-fold-limit") || "0", 10);
+      if (!id || !limit || !wrap.children || wrap.children.length <= limit) return;
+      wrap.setAttribute("data-fold-state", "collapsed");
+      var bar = document.querySelector('[data-fold-bar="' + id + '"]');
+      var btn = document.querySelector('[data-fold-toggle="' + id + '"]');
+      if (bar) bar.hidden = false;
+      if (btn) {
+        btn.hidden = false;
+        btn.addEventListener("click", function () {
+          var expanded = wrap.getAttribute("data-fold-state") === "expanded";
+          var next = expanded ? "collapsed" : "expanded";
+          wrap.setAttribute("data-fold-state", next);
+          btn.setAttribute("aria-expanded", next === "expanded" ? "true" : "false");
+          var label = next === "expanded" ? (btn.getAttribute("data-less") || "") : (btn.getAttribute("data-more") || "");
+          var arrow = next === "expanded" ? "▴" : "▾";
+          btn.innerHTML = label + ' <span aria-hidden="true">' + arrow + "</span>";
+        });
+      }
+    });
+  }
+  initSectionFolds();
+
   syncButtons();
   renderFavorites();
   renderRecent();
@@ -336,4 +450,6 @@
       window.addEventListener("nexa:favs", resync);
     }
   } catch (error) {}
+
+  window.__NEXAHUB__ = { syncPopularSection: syncPopularSection, restoreUndo: restoreUndo };
 })();

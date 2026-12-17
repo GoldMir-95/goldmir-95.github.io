@@ -7,7 +7,14 @@
 
 ## 2026-12-17
 
-### 10:20 — 업무 010-A 메인 홈 디자인 고도화 V3 (브랜치 `feat/home-experience-v2`, PR #7 추가 커밋 · 대기)
+### 10:55 — 업무 010-C V3 최종 UX 개선 및 회귀 테스트(#20) 추가 (브랜치 `feat/home-experience-v2`, PR #7 추가 커밋 · 대기)
+- **모바일 전체 페이지 길이 최적화 (`18,859→7,033px`, -62.7%)** (`scripts/build.py`, `site/static/css/style.css`, `site/static/js/hub.js`, `site/static/js/genre.js`): `#games` 모바일 2열 컴팩트 그리드 전환 및 `#games`·`#tools`·`#guides`·`#roadmap` 점진적 펼치기(`data-fold-wrap`/`data-fold-toggle`, SEO HTML·장르 필터 연동 100% 보존). PC 전체 길이도 `8,550→7,147px`(-16.4%) 정리.
+- **재방문자 개인화 중복 제거** (`site/static/js/hub.js`): `내 게임`에 등록된 게임은 `다른 게임 탐색`(#popular)에서 즉시 숨김, 추천 게임 8종 모두 등록 시 빈 섹션 자동 숨김(`#games` 전체 목록은 항상 유지).
+- **추천 게임 카드 실제 기능 표기** (`scripts/build.py`, `data/i18n.json`): 반복되던 `오픈월드 · RPG` 등 장르 문구 대신 8개 추천 게임 각각의 실제 제공 기능(예: LoL `증강 비교 · 챔피언 티어`, 원신 `리딤 코드 · 캐릭터 도감`, 실버 팰리스 `캐릭터 도감 · 공략 가이드`, TFT `아이템 조합 · 메타 덱`)을 3개 언어로 표기.
+- **모바일 세부 사용성** (`site/templates/base.html`, `app.js`, `hub.js`, `style.css`, `data/i18n.json`): 즐겨찾기 `★`·제거 `×` `stopPropagation` 및 `40px`/`36px` 터치 영역, 내 게임 제거·비우기 시 6초 복구 Undo 토스트(`[data-fav-undo-toast]`), 검색창 예시 문구 390px 3언어 잘림 해소, 하단 스크롤 상단 복귀 버튼(`[data-back-top]`), `:focus-visible` 포커스 링 강화.
+- **검증 및 병행 점검**: `check_build.py` 오류 0·경고 0, `run_js_tests.py` 20종 통과, Playwright 5해상도×3언어 overflow 0px. 별도 임시 worktree에서 Pickle PR #6 통합 시뮬레이션(업무 010-B) 및 일반 사용자 8종 시나리오 점검(업무 014) 완료(`BUGS.md` `B-18`·`B-19` 기록).
+
+### 10:20 — 업무 010-A 메인 홈 디자인 고도화 V3 (`c0348aa`, PR #7)
 - **PC·모바일 첫 화면 이미지 우선 재구성** (`scripts/build.py`, `site/static/css/style.css`): 히어로 우측 긴 패널 제거 및 가로형 `추천 게임 도구` 스트립(인기 순위 숫자 제거)으로 재설계, 배경 그리드 제거, 불필요한 여백·중복 소개 제거 → 첫 게임 이미지 시작 위치 **PC 1280×800 `609→381px`**, **모바일 390×844 `613→314px`**.
 - **모바일 간소화·브랜드 유지·언어 드롭다운** (`base.html`, `nexa-chrome.css`, `chrome.js`, `app.js`): 3언어 동시 노출→언어 선택 드롭다운(`[data-nx-lang]`)으로 전환, 모바일 `NEXA` 브랜드 텍스트 유지, 홈 첫 화면 중복 검색 버튼 및 모바일 키보드 단축키 힌트 숨김.
 - **신규 vs 재방문 동적 흐름 & 2단계 온보딩** (`hub.js`, `onboarding.js`, `build.py`): 신규 방문자는 `검색 → 한 줄 안내([설정하기]) → 추천 게임 허브 → 오늘의 NEXA → 추천 게임 도구`, 재방문자는 `검색 → 내 게임(커버 카드) · 최근 방문 → 개인화 오늘의 NEXA → 다른 게임 탐색` 순서 자동 전환.

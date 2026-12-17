@@ -1605,6 +1605,7 @@ class Site:
             "LANG_SWITCH": self.lang_switch(urls, lang),
             "SEARCH_LABEL": esc(self.P.get("search.open", lang)),
             "THEME_LABEL": esc(self.P.get("label.theme", lang)),
+            "BACK_TOP_LABEL": esc(self.P.get("label.back_top", lang)),
             "SEARCH_PLACEHOLDER": esc(self.P.get("search.placeholder", lang)),
             "SEARCH_HINT": esc(self.P.get("search.hint", lang)),
             "SEARCH_RESULTS_LABEL": esc(self.P.get("search.results", lang)),
@@ -1879,6 +1880,16 @@ class Site:
         <p>{esc(self.P.get(f'hub.tool.{key}.desc', lang))}</p>
         <span class="go">{esc(self.P.get('hub.tool.open', lang))} →</span>
       </a>""")
+        extra_tools = max(0, len(cards) - 4)
+        fold_btn = (
+            f'\n    <div class="section-fold-bar" data-fold-bar="tools" hidden>'
+            f'<button class="btn btn--sm section-fold-btn" type="button" data-fold-toggle="tools" aria-expanded="false" '
+            f'data-more="{esc(tpl(self.P.get("hub.fold.more_tools", lang), n=extra_tools))}" '
+            f'data-less="{esc(self.P.get("hub.fold.less", lang))}">'
+            f'{esc(tpl(self.P.get("hub.fold.more_tools", lang), n=extra_tools))}'
+            f' <span aria-hidden="true">▾</span></button></div>'
+            if extra_tools > 0 else ""
+        )
         return f"""
 <section class="section" id="tools">
   <div class="wrap">
@@ -1886,8 +1897,8 @@ class Site:
       <h2>{esc(self.P.get('hub.tools.title', lang))}</h2>
       <p>{esc(self.P.get('hub.tools.sub', lang))}</p>
     </div>
-    <div class="tool-grid">{''.join(cards)}
-    </div>
+    <div class="tool-grid" data-fold-wrap="tools" data-fold-limit="4">{''.join(cards)}
+    </div>{fold_btn}
   </div>
 </section>
 """
@@ -1895,7 +1906,11 @@ class Site:
     def personal_bar(self, lang: str) -> str:
         """재방문자·즐겨찾기 사용자의 '내 게임' + '최근 방문' 영역 — static/js/hub.js 가 localStorage 로 그립니다."""
         return f"""
-    <div class="hub-personal" data-hub-personal hidden>
+    <div class="hub-personal" data-hub-personal hidden
+         data-label-removed="{esc(self.P.get('hub.fav.removed', lang))}"
+         data-label-cleared="{esc(self.P.get('hub.fav.cleared', lang))}"
+         data-label-undo="{esc(self.P.get('hub.fav.undo', lang))}"
+         data-label-remove-aria="{esc(self.P.get('hub.fav.remove_label', lang))}">
       <section class="personal-block personal-block--favs" data-fav-block>
         <div class="personal-head">
           <h2>{esc(self.P.get('hub.fav.title', lang))}<span class="personal-count" data-fav-count hidden></span></h2>
@@ -1915,6 +1930,10 @@ class Site:
         <p class="personal-empty" data-recent-empty hidden>{esc(self.P.get('hub.recent.empty', lang))}</p>
         <ul class="personal-list" data-recent-list></ul>
       </section>
+    </div>
+    <div class="nx-undo-toast" data-fav-undo-toast role="status" aria-live="polite" hidden>
+      <span class="nx-undo-text" data-fav-undo-text></span>
+      <button type="button" class="nx-undo-btn" data-fav-undo-btn>{esc(self.P.get('hub.fav.undo', lang))}</button>
     </div>"""
 
     # ---------------- 오늘의 NEXA (P1 #08) ---------------- #
@@ -2208,6 +2227,8 @@ class Site:
                 continue
             genre_id = self.genre_of.get(slug, "")
             genre = self.genre_label(genre_id, lang) if genre_id else ""
+            feat_key = f"hub.pop.feat.{slug}"
+            subtitle = self.P.get(feat_key, lang) if self.P.has(feat_key) else genre
             cover = self.cover_url(slug)
             loading = "eager" if len(cards) < 4 else "lazy"
             art = (f'<img src="{esc(cover)}" alt="" width="720" height="405" loading="{loading}" decoding="async">'
@@ -2215,12 +2236,12 @@ class Site:
             kr = self.kr_badge(lang, is_extra, cls="pop-kr-badge")
             fav = self.fav_button(slug, name, url, accent, cover, lang)
             cards.append(
-                f'<li class="pop-item"><article class="pop-card" data-pop-slug="{esc(slug)}" style="--pop-accent:{esc(accent)}">'
+                f'<li class="pop-item"><article class="pop-card" data-pop-slug="{esc(slug)}" data-genre="{esc(genre_id)}" style="--pop-accent:{esc(accent)}">'
                 f'{fav}'
                 f'<a class="pop-game" href="{url}">'
                 f'<span class="pop-cover{"" if cover else " is-mark"}">{art}{kr}</span>'
                 f'<span class="pop-text"><b>{esc(name)}</b>'
-                f'<small>{esc(genre)}</small></span></a></article></li>'
+                f'<small class="pop-features">{esc(subtitle)}</small></span></a></article></li>'
             )
         if not cards:
             return ""
@@ -2450,10 +2471,30 @@ class Site:
         # 순차 오픈 게임이 하나도 없으면(전 타이틀 허브 가동) 안내 문단도 넣지 않습니다.
         genre_note = (f'<p class="genre-note" data-genre-note>{esc(self.P.get("hub.soon.note", lang))}</p>'
                       if self.soon_items() else "")
+        extra_genres = max(0, len(blocks) - 2)
+        games_fold = (
+            f'\n    <div class="section-fold-bar section-fold-bar--mobile" data-fold-bar="games" hidden>'
+            f'<button class="btn btn--sm section-fold-btn" type="button" data-fold-toggle="games" aria-expanded="false" '
+            f'data-more="{esc(self.P.get("hub.fold.more_games", lang))}" '
+            f'data-less="{esc(self.P.get("hub.fold.less", lang))}">'
+            f'{esc(self.P.get("hub.fold.more_games", lang))} <span aria-hidden="true">▾</span></button></div>'
+            if extra_genres > 0 else ""
+        )
+        roadmap_total = len(self.games) + sum(1 for s in EXTRA_APPS if s not in PLATFORM_TOOLS)
+        extra_roadmap = max(0, roadmap_total - 5)
+        roadmap_fold = (
+            f'\n    <div class="section-fold-bar" data-fold-bar="roadmap" hidden>'
+            f'<button class="btn btn--sm section-fold-btn" type="button" data-fold-toggle="roadmap" aria-expanded="false" '
+            f'data-more="{esc(tpl(self.P.get("hub.fold.more_roadmap", lang), n=extra_roadmap))}" '
+            f'data-less="{esc(self.P.get("hub.fold.less", lang))}">'
+            f'{esc(tpl(self.P.get("hub.fold.more_roadmap", lang), n=extra_roadmap))} <span aria-hidden="true">▾</span></button></div>'
+            if extra_roadmap > 0 else ""
+        )
         gsec = self.guides_section(
             lang, self.guides[:6], section_id="guides",
             title_key="hub.guides.title", sub_key="hub.guides.sub",
             more_href=self.static_url(lang, "guides"),
+            fold_limit=3,
         )
         return f"""
 <section class="hero hero--hub">
@@ -2483,8 +2524,8 @@ class Site:
       <p>{esc(self.P.get('hub.games.sub', lang))}</p>
     </div>
     {genre_filter}
-    <div class="genre-blocks" data-genre-blocks>{cards}
-    </div>
+    <div class="genre-blocks" data-genre-blocks data-fold-wrap="games" data-fold-limit="2" data-fold-mobile-only="true">{cards}
+    </div>{games_fold}
     {genre_note}
   </div>
 </section>
@@ -2509,8 +2550,8 @@ class Site:
       <h2>{esc(self.P.get('hub.roadmap.title', lang))}</h2>
       <p>{esc(self.P.get('hub.roadmap.sub', lang))}</p>
     </div>
-    <ul class="release-list">{releases}
-    </ul>
+    <ul class="release-list" data-fold-wrap="roadmap" data-fold-limit="5">{releases}
+    </ul>{roadmap_fold}
     <p class="small muted" style="margin:1rem 0 0">{esc(self.P.get('hub.roadmap.note', lang))}</p>
   </div>
 </section>
@@ -3559,12 +3600,23 @@ class Site:
       </a>"""
 
     def guides_section(self, lang: str, guides: list[Guide], *, section_id: str,
-                       title_key: str, sub_key: str, more_href: str | None = None) -> str:
+                       title_key: str, sub_key: str, more_href: str | None = None,
+                       fold_limit: int = 0) -> str:
         if not guides:
             return ""
         cards = "".join(self.guide_card(guide, lang) for guide in guides)
-        more = (f'\n      <p class="section-more"><a class="btn" href="{more_href}">'
-                f'{esc(self.P.get("guides.more", lang))}</a></p>') if more_href else ""
+        extra = max(0, len(guides) - fold_limit) if fold_limit > 0 else 0
+        fold_attrs = f' data-fold-wrap="guides" data-fold-limit="{fold_limit}" data-fold-mobile-only="true"' if extra > 0 else ""
+        fold_btn = (
+            f'\n      <button class="btn btn--sm section-fold-btn section-fold-btn--mobile" type="button" data-fold-toggle="guides" aria-expanded="false" '
+            f'data-more="{esc(tpl(self.P.get("hub.fold.more_guides", lang), n=extra))}" '
+            f'data-less="{esc(self.P.get("hub.fold.less", lang))}" hidden>'
+            f'{esc(tpl(self.P.get("hub.fold.more_guides", lang), n=extra))} <span aria-hidden="true">▾</span></button>'
+            if extra > 0 else ""
+        )
+        more_link = (f'<a class="btn" href="{more_href}">'
+                     f'{esc(self.P.get("guides.more", lang))}</a>') if more_href else ""
+        more = (f'\n      <div class="section-more">{fold_btn}{more_link}</div>') if (more_link or fold_btn) else ""
         return f"""
 <section class="section" id="{esc(section_id)}">
   <div class="wrap">
@@ -3572,7 +3624,7 @@ class Site:
       <h2>{esc(self.P.get(title_key, lang))}</h2>
       <p>{esc(self.P.get(sub_key, lang))}</p>
     </div>
-    <div class="guide-grid">{cards}
+    <div class="guide-grid"{fold_attrs}>{cards}
     </div>{more}
   </div>
 </section>"""

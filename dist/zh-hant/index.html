@@ -24,10 +24,10 @@
 
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
-<link rel="stylesheet" href="/assets/css/style.css?v=5a91fbc299">
-<link rel="stylesheet" href="/assets/css/nexa-chrome.css?v=5a91fbc299">
+<link rel="stylesheet" href="/assets/css/style.css?v=3c066ed175">
+<link rel="stylesheet" href="/assets/css/nexa-chrome.css?v=3c066ed175">
 <link rel="alternate" type="application/rss+xml" title="NEXA" href="/feed.xml">
-<meta name="search-index" content="/assets/data/search-5a91fbc299.json">
+<meta name="search-index" content="/assets/data/search-3c066ed175.json">
 
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"NEXA","url":"https://goldmir-95.github.io/zh-hant/","inLanguage":"zh-Hant","description":"《英雄聯盟》、《寶可夢冠軍》、《聯盟戰棋》、《白銀之城》、《原神》、《鳴潮》、《崩壞：星穹鐵道》、《新楓之谷》等 14 款作品一站整合。選擇遊戲即可開啟梯度表、相性計算器、圖鑑與地圖，所有數值皆附來源與確認日期。","potentialAction":{"@type":"SearchAction","target":"https://goldmir-95.github.io/zh-hant/?q={search_term_string}","query-input":"required name=search_term_string"}},{"@type":"ItemList","name":"遊戲列表","numberOfItems":4,"itemListElement":[{"@type":"ListItem","position":1,"name":"無限大","url":"https://goldmir-95.github.io/zh-hant/ananta/"},{"@type":"ListItem","position":2,"name":"幻獸帕魯 Mobile","url":"https://goldmir-95.github.io/zh-hant/palworld-mobile/"},{"@type":"ListItem","position":3,"name":"PUBG: DED.NET","url":"https://goldmir-95.github.io/zh-hant/dednet/"},{"@type":"ListItem","position":4,"name":"俠盜獵車手 VI","url":"https://goldmir-95.github.io/zh-hant/gta-6/"}]}]}</script>
 
@@ -79,7 +79,7 @@
         <label class="visually-hidden" for="q-inline">遊戲與頁面快速搜尋</label>
         <div class="quick-search-field">
           <span class="quick-search-icon" aria-hidden="true"><svg class="nx-svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
-          <input id="q-inline" type="search" name="q" data-search-input placeholder="遊戲、角色、計算器…（例：無限大 Captain）"
+          <input id="q-inline" type="search" name="q" data-search-input placeholder="搜尋遊戲、攻略、代碼"
                  aria-label="遊戲與頁面快速搜尋" aria-expanded="false" aria-controls="q-inline-results" role="combobox" aria-autocomplete="list">
           <button class="quick-search-clear" type="button" data-search-clear hidden aria-label="關閉搜尋">×</button>
         </div>
@@ -99,7 +99,11 @@
 <section class="section section--mine" id="my-games" data-my-section data-has-personal="false">
   <div class="wrap">
     
-    <div class="hub-personal" data-hub-personal hidden>
+    <div class="hub-personal" data-hub-personal hidden
+         data-label-removed="已從我的遊戲移除 {name}。"
+         data-label-cleared="已清空我的遊戲。"
+         data-label-undo="復原"
+         data-label-remove-aria="從我的遊戲移除 {name}">
       <section class="personal-block personal-block--favs" data-fav-block>
         <div class="personal-head">
           <h2>我的遊戲<span class="personal-count" data-fav-count hidden></span></h2>
@@ -119,6 +123,10 @@
         <p class="personal-empty" data-recent-empty hidden>尚無瀏覽紀錄</p>
         <ul class="personal-list" data-recent-list></ul>
       </section>
+    </div>
+    <div class="nx-undo-toast" data-fav-undo-toast role="status" aria-live="polite" hidden>
+      <span class="nx-undo-text" data-fav-undo-text></span>
+      <button type="button" class="nx-undo-btn" data-fav-undo-btn>復原</button>
     </div>
     
 <section class="nx-onboard" data-onboard role="region" aria-labelledby="nx-onboard-title" hidden>
@@ -163,7 +171,7 @@
         </div>
       </div>
     </div>
-    <ul class="pop-grid"><li class="pop-item"><article class="pop-card" data-pop-slug="silver-palace" style="--pop-accent:#d9b779"><button class="game-fav" type="button" data-fav-toggle="silver-palace" data-fav-name="白銀之城" data-fav-url="/silver-palace/" data-fav-color="#d9b779" data-fav-img="/assets/img/games/silver-palace.webp" data-fav-label="加入收藏" data-fav-label-on="取消收藏" aria-pressed="false" aria-label="加入收藏" title="加入收藏"><svg class="nx-svg nx-star-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button><a class="pop-game" href="/silver-palace/"><span class="pop-cover"><img src="/assets/img/games/silver-palace.webp" alt="" width="720" height="405" loading="eager" decoding="async"><span class="pop-kr-badge" title="韓文專站" aria-label="韓文專站">KR</span></span><span class="pop-text"><b>白銀之城</b><small>開放世界 · RPG</small></span></a></article></li><li class="pop-item"><article class="pop-card" data-pop-slug="lol" style="--pop-accent:#c8aa6e"><button class="game-fav" type="button" data-fav-toggle="lol" data-fav-name="英雄聯盟" data-fav-url="/lol/" data-fav-color="#c8aa6e" data-fav-img="/assets/img/games/lol.webp" data-fav-label="加入收藏" data-fav-label-on="取消收藏" aria-pressed="false" aria-label="加入收藏" title="加入收藏"><svg class="nx-svg nx-star-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button><a class="pop-game" href="/lol/"><span class="pop-cover"><img src="/assets/img/games/lol.webp" alt="" width="720" height="405" loading="eager" decoding="async"><span class="pop-kr-badge" title="韓文專站" aria-label="韓文專站">KR</span></span><span class="pop-text"><b>英雄聯盟</b><small>策略 · 對戰</small></span></a></article></li><li class="pop-item"><article class="pop-card" data-pop-slug="ananta" style="--pop-accent:#ff2e63"><button class="game-fav" type="button" data-fav-toggle="ananta" data-fav-name="無限大" data-fav-url="/zh-hant/ananta/" data-fav-color="#ff2e63" data-fav-img="/assets/img/games/ananta.webp" data-fav-label="加入收藏" data-fav-label-on="取消收藏" aria-pressed="false" aria-label="加入收藏" title="加入收藏"><svg class="nx-svg nx-star-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button><a class="pop-game" href="/zh-hant/ananta/"><span class="pop-cover"><img src="/assets/img/games/ananta.webp" alt="" width="720" height="405" loading="eager" decoding="async"></span><span class="pop-text"><b>無限大</b><small>開放世界 · RPG</small></span></a></article></li><li class="pop-item"><article class="pop-card" data-pop-slug="genshin" style="--pop-accent:#60a5fa"><button class="game-fav" type="button" data-fav-toggle="genshin" data-fav-name="原神" data-fav-url="/genshin/" data-fav-color="#60a5fa" data-fav-img="/assets/img/games/genshin.webp" data-fav-label="加入收藏" data-fav-label-on="取消收藏" aria-pressed="false" aria-label="加入收藏" title="加入收藏"><svg class="nx-svg nx-star-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button><a class="pop-game" href="/genshin/"><span class="pop-cover"><img src="/assets/img/games/genshin.webp" alt="" width="720" height="405" loading="eager" decoding="async"><span class="pop-kr-badge" title="韓文專站" aria-label="韓文專站">KR</span></span><span class="pop-text"><b>原神</b><small>開放世界 · RPG</small></span></a></article></li><li class="pop-item"><article class="pop-card" data-pop-slug="starrail" style="--pop-accent:#d9b45a"><button class="game-fav" type="button" data-fav-toggle="starrail" data-fav-name="崩壞：星穹鐵道" data-fav-url="/starrail/" data-fav-color="#d9b45a" data-fav-img="/assets/img/games/starrail.webp" data-fav-label="加入收藏" data-fav-label-on="取消收藏" aria-pressed="false" aria-label="加入收藏" title="加入收藏"><svg class="nx-svg nx-star-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button><a class="pop-game" href="/starrail/"><span class="pop-cover"><img src="/assets/img/games/starrail.webp" alt="" width="720" height="405" loading="lazy" decoding="async"><span class="pop-kr-badge" title="韓文專站" aria-label="韓文專站">KR</span></span><span class="pop-text"><b>崩壞：星穹鐵道</b><small>開放世界 · RPG</small></span></a></article></li><li class="pop-item"><article class="pop-card" data-pop-slug="wuwa" style="--pop-accent:#4fd3e0"><button class="game-fav" type="button" data-fav-toggle="wuwa" data-fav-name="鳴潮" data-fav-url="/wuwa/" data-fav-color="#4fd3e0" data-fav-img="/assets/img/games/wuwa.webp" data-fav-label="加入收藏" data-fav-label-on="取消收藏" aria-pressed="false" aria-label="加入收藏" title="加入收藏"><svg class="nx-svg nx-star-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button><a class="pop-game" href="/wuwa/"><span class="pop-cover"><img src="/assets/img/games/wuwa.webp" alt="" width="720" height="405" loading="lazy" decoding="async"><span class="pop-kr-badge" title="韓文專站" aria-label="韓文專站">KR</span></span><span class="pop-text"><b>鳴潮</b><small>開放世界 · RPG</small></span></a></article></li><li class="pop-item"><article class="pop-card" data-pop-slug="pokemon" style="--pop-accent:#f5c542"><button class="game-fav" type="button" data-fav-toggle="pokemon" data-fav-name="寶可夢冠軍" data-fav-url="/pokemon/" data-fav-color="#f5c542" data-fav-img="/assets/img/games/pokemon.webp" data-fav-label="加入收藏" data-fav-label-on="取消收藏" aria-pressed="false" aria-label="加入收藏" title="加入收藏"><svg class="nx-svg nx-star-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button><a class="pop-game" href="/pokemon/"><span class="pop-cover"><img src="/assets/img/games/pokemon.webp" alt="" width="720" height="405" loading="lazy" decoding="async"><span class="pop-kr-badge" title="韓文專站" aria-label="韓文專站">KR</span></span><span class="pop-text"><b>寶可夢冠軍</b><small>策略 · 對戰</small></span></a></article></li><li class="pop-item"><article class="pop-card" data-pop-slug="tft" style="--pop-accent:#eab308"><button class="game-fav" type="button" data-fav-toggle="tft" data-fav-name="聯盟戰棋" data-fav-url="/tft/" data-fav-color="#eab308" data-fav-img="/assets/img/games/tft.webp" data-fav-label="加入收藏" data-fav-label-on="取消收藏" aria-pressed="false" aria-label="加入收藏" title="加入收藏"><svg class="nx-svg nx-star-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button><a class="pop-game" href="/tft/"><span class="pop-cover"><img src="/assets/img/games/tft.webp" alt="" width="720" height="405" loading="lazy" decoding="async"><span class="pop-kr-badge" title="韓文專站" aria-label="韓文專站">KR</span></span><span class="pop-text"><b>聯盟戰棋</b><small>策略 · 對戰</small></span></a></article></li></ul>
+    <ul class="pop-grid"><li class="pop-item"><article class="pop-card" data-pop-slug="silver-palace" data-genre="rpg" style="--pop-accent:#d9b779"><button class="game-fav" type="button" data-fav-toggle="silver-palace" data-fav-name="白銀之城" data-fav-url="/silver-palace/" data-fav-color="#d9b779" data-fav-img="/assets/img/games/silver-palace.webp" data-fav-label="加入收藏" data-fav-label-on="取消收藏" aria-pressed="false" aria-label="加入收藏" title="加入收藏"><svg class="nx-svg nx-star-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button><a class="pop-game" href="/silver-palace/"><span class="pop-cover"><img src="/assets/img/games/silver-palace.webp" alt="" width="720" height="405" loading="eager" decoding="async"><span class="pop-kr-badge" title="韓文專站" aria-label="韓文專站">KR</span></span><span class="pop-text"><b>白銀之城</b><small class="pop-features">角色圖鑑 · 攻略指南</small></span></a></article></li><li class="pop-item"><article class="pop-card" data-pop-slug="lol" data-genre="battle" style="--pop-accent:#c8aa6e"><button class="game-fav" type="button" data-fav-toggle="lol" data-fav-name="英雄聯盟" data-fav-url="/lol/" data-fav-color="#c8aa6e" data-fav-img="/assets/img/games/lol.webp" data-fav-label="加入收藏" data-fav-label-on="取消收藏" aria-pressed="false" aria-label="加入收藏" title="加入收藏"><svg class="nx-svg nx-star-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button><a class="pop-game" href="/lol/"><span class="pop-cover"><img src="/assets/img/games/lol.webp" alt="" width="720" height="405" loading="eager" decoding="async"><span class="pop-kr-badge" title="韓文專站" aria-label="韓文專站">KR</span></span><span class="pop-text"><b>英雄聯盟</b><small class="pop-features">強化比較 · 英雄梯度</small></span></a></article></li><li class="pop-item"><article class="pop-card" data-pop-slug="ananta" data-genre="rpg" style="--pop-accent:#ff2e63"><button class="game-fav" type="button" data-fav-toggle="ananta" data-fav-name="無限大" data-fav-url="/zh-hant/ananta/" data-fav-color="#ff2e63" data-fav-img="/assets/img/games/ananta.webp" data-fav-label="加入收藏" data-fav-label-on="取消收藏" aria-pressed="false" aria-label="加入收藏" title="加入收藏"><svg class="nx-svg nx-star-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button><a class="pop-game" href="/zh-hant/ananta/"><span class="pop-cover"><img src="/assets/img/games/ananta.webp" alt="" width="720" height="405" loading="eager" decoding="async"></span><span class="pop-text"><b>無限大</b><small class="pop-features">角色圖鑑 · 傷害計算器</small></span></a></article></li><li class="pop-item"><article class="pop-card" data-pop-slug="genshin" data-genre="rpg" style="--pop-accent:#60a5fa"><button class="game-fav" type="button" data-fav-toggle="genshin" data-fav-name="原神" data-fav-url="/genshin/" data-fav-color="#60a5fa" data-fav-img="/assets/img/games/genshin.webp" data-fav-label="加入收藏" data-fav-label-on="取消收藏" aria-pressed="false" aria-label="加入收藏" title="加入收藏"><svg class="nx-svg nx-star-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button><a class="pop-game" href="/genshin/"><span class="pop-cover"><img src="/assets/img/games/genshin.webp" alt="" width="720" height="405" loading="eager" decoding="async"><span class="pop-kr-badge" title="韓文專站" aria-label="韓文專站">KR</span></span><span class="pop-text"><b>原神</b><small class="pop-features">兌換碼 · 角色圖鑑</small></span></a></article></li><li class="pop-item"><article class="pop-card" data-pop-slug="starrail" data-genre="rpg" style="--pop-accent:#d9b45a"><button class="game-fav" type="button" data-fav-toggle="starrail" data-fav-name="崩壞：星穹鐵道" data-fav-url="/starrail/" data-fav-color="#d9b45a" data-fav-img="/assets/img/games/starrail.webp" data-fav-label="加入收藏" data-fav-label-on="取消收藏" aria-pressed="false" aria-label="加入收藏" title="加入收藏"><svg class="nx-svg nx-star-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button><a class="pop-game" href="/starrail/"><span class="pop-cover"><img src="/assets/img/games/starrail.webp" alt="" width="720" height="405" loading="lazy" decoding="async"><span class="pop-kr-badge" title="韓文專站" aria-label="韓文專站">KR</span></span><span class="pop-text"><b>崩壞：星穹鐵道</b><small class="pop-features">兌換碼 · 隊伍配置</small></span></a></article></li><li class="pop-item"><article class="pop-card" data-pop-slug="wuwa" data-genre="rpg" style="--pop-accent:#4fd3e0"><button class="game-fav" type="button" data-fav-toggle="wuwa" data-fav-name="鳴潮" data-fav-url="/wuwa/" data-fav-color="#4fd3e0" data-fav-img="/assets/img/games/wuwa.webp" data-fav-label="加入收藏" data-fav-label-on="取消收藏" aria-pressed="false" aria-label="加入收藏" title="加入收藏"><svg class="nx-svg nx-star-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button><a class="pop-game" href="/wuwa/"><span class="pop-cover"><img src="/assets/img/games/wuwa.webp" alt="" width="720" height="405" loading="lazy" decoding="async"><span class="pop-kr-badge" title="韓文專站" aria-label="韓文專站">KR</span></span><span class="pop-text"><b>鳴潮</b><small class="pop-features">共鳴者圖鑑 · 刷取例行</small></span></a></article></li><li class="pop-item"><article class="pop-card" data-pop-slug="pokemon" data-genre="battle" style="--pop-accent:#f5c542"><button class="game-fav" type="button" data-fav-toggle="pokemon" data-fav-name="寶可夢冠軍" data-fav-url="/pokemon/" data-fav-color="#f5c542" data-fav-img="/assets/img/games/pokemon.webp" data-fav-label="加入收藏" data-fav-label-on="取消收藏" aria-pressed="false" aria-label="加入收藏" title="加入收藏"><svg class="nx-svg nx-star-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button><a class="pop-game" href="/pokemon/"><span class="pop-cover"><img src="/assets/img/games/pokemon.webp" alt="" width="720" height="405" loading="lazy" decoding="async"><span class="pop-kr-badge" title="韓文專站" aria-label="韓文專站">KR</span></span><span class="pop-text"><b>寶可夢冠軍</b><small class="pop-features">屬性相性 · 單打排行</small></span></a></article></li><li class="pop-item"><article class="pop-card" data-pop-slug="tft" data-genre="battle" style="--pop-accent:#eab308"><button class="game-fav" type="button" data-fav-toggle="tft" data-fav-name="聯盟戰棋" data-fav-url="/tft/" data-fav-color="#eab308" data-fav-img="/assets/img/games/tft.webp" data-fav-label="加入收藏" data-fav-label-on="取消收藏" aria-pressed="false" aria-label="加入收藏" title="加入收藏"><svg class="nx-svg nx-star-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button><a class="pop-game" href="/tft/"><span class="pop-cover"><img src="/assets/img/games/tft.webp" alt="" width="720" height="405" loading="lazy" decoding="async"><span class="pop-kr-badge" title="韓文專站" aria-label="韓文專站">KR</span></span><span class="pop-text"><b>聯盟戰棋</b><small class="pop-features">裝備合成 · 版本陣容</small></span></a></article></li></ul>
   </div>
 </section>
 
@@ -277,7 +285,7 @@
       <p>請選擇要玩的遊戲</p>
     </div>
     <div class="nx-seg nx-genretabs" role="tablist" aria-label="依類型瀏覽"><button type="button" role="tab" aria-selected="true" data-genre-filter="all">全部<small>18</small></button><button type="button" role="tab" aria-selected="false" data-genre-filter="battle">策略 · 對戰<small>3</small></button><button type="button" role="tab" aria-selected="false" data-genre-filter="rpg">開放世界 · RPG<small>6</small></button><button type="button" role="tab" aria-selected="false" data-genre-filter="shooter">射擊 · 動作<small>2</small></button><button type="button" role="tab" aria-selected="false" data-genre-filter="roguelike">MMORPG · Roguelike<small>3</small></button><button type="button" role="tab" aria-selected="false" data-genre-filter="tools">工具 · 實用<small>4</small></button></div>
-    <div class="genre-blocks" data-genre-blocks><div class="genre-block" data-genre-group="battle"><h3 class="genre-head"><span>策略 · 對戰</span><small>MOBA · 自走棋 · 對戰</small></h3><div class="game-grid">
+    <div class="genre-blocks" data-genre-blocks data-fold-wrap="games" data-fold-limit="2" data-fold-mobile-only="true"><div class="genre-block" data-genre-group="battle"><h3 class="genre-head"><span>策略 · 對戰</span><small>MOBA · 自走棋 · 對戰</small></h3><div class="game-grid">
       <article class="card game-card" data-genre-card data-genre="battle" data-slug="lol" style="--card-accent:#c8aa6e">
         <button class="game-fav" type="button" data-fav-toggle="lol" data-fav-name="英雄聯盟" data-fav-url="/lol/" data-fav-color="#c8aa6e" data-fav-img="/assets/img/games/lol.webp" data-fav-label="加入收藏" data-fav-label-on="取消收藏" aria-pressed="false" aria-label="加入收藏" title="加入收藏"><svg class="nx-svg nx-star-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
         <a class="game-card-main" href="/lol/">
@@ -581,6 +589,7 @@
         </a>
       </article></div></div>
     </div>
+    <div class="section-fold-bar section-fold-bar--mobile" data-fold-bar="games" hidden><button class="btn btn--sm section-fold-btn" type="button" data-fold-toggle="games" aria-expanded="false" data-more="查看更多類型" data-less="收合">查看更多類型 <span aria-hidden="true">▾</span></button></div>
     
   </div>
 </section>
@@ -592,7 +601,7 @@
       <h2>即用工具</h2>
       <p>直接開啟需要的畫面。</p>
     </div>
-    <div class="tool-grid">
+    <div class="tool-grid" data-fold-wrap="tools" data-fold-limit="4">
       <a class="card tool-card" href="/lol/#tab-mayhem">
         <span class="tool-tag-row"><span class="tool-tag">LoL · 大亂鬥</span><span class="nx-lang-badge" title="韓文專站" aria-label="韓文專站">KR</span></span>
         <h3>10 秒強化三選一</h3>
@@ -696,6 +705,7 @@
         <span class="go">開啟 →</span>
       </a>
     </div>
+    <div class="section-fold-bar" data-fold-bar="tools" hidden><button class="btn btn--sm section-fold-btn" type="button" data-fold-toggle="tools" aria-expanded="false" data-more="查看更多 13 項工具" data-less="收合">查看更多 13 項工具 <span aria-hidden="true">▾</span></button></div>
   </div>
 </section>
 
@@ -706,7 +716,7 @@
       <h2>最新攻略</h2>
       <p>開始前先讀。</p>
     </div>
-    <div class="guide-grid">
+    <div class="guide-grid" data-fold-wrap="guides" data-fold-limit="3" data-fold-mobile-only="true">
       <a class="card guide-card" href="/zh-hant/guides/silver-palace-weapons-implements-guide/">
         <div class="guide-card-top">
           <span class="guide-game">白銀之城</span>
@@ -780,7 +790,8 @@
         </div>
       </a>
     </div>
-      <p class="section-more"><a class="btn" href="/zh-hant/guides/">查看全部指南</a></p>
+      <div class="section-more">
+      <button class="btn btn--sm section-fold-btn section-fold-btn--mobile" type="button" data-fold-toggle="guides" aria-expanded="false" data-more="查看更多 3 篇攻略" data-less="收合" hidden>查看更多 3 篇攻略 <span aria-hidden="true">▾</span></button><a class="btn" href="/zh-hant/guides/">查看全部指南</a></div>
   </div>
 </section>
 
@@ -813,7 +824,7 @@
       <h2>上市時程</h2>
       <p>僅列官方公布。</p>
     </div>
-    <ul class="release-list">
+    <ul class="release-list" data-fold-wrap="roadmap" data-fold-limit="5">
         <li class="release-row">
           <span class="release-dot" aria-hidden="true" style="background:#ff2e63"></span>
           <a class="release-name" href="/zh-hant/ananta/">
@@ -955,6 +966,7 @@
           <span class="state-pair state-pair--row"><span class="state-chip" data-state="live" data-kind="game"><i>遊戲狀態</i><b>正式上市</b></span><span class="state-chip" data-state="live" data-kind="data"><i>資料狀態</i><b>資料已連動</b></span></span>
         </li>
     </ul>
+    <div class="section-fold-bar" data-fold-bar="roadmap" hidden><button class="btn btn--sm section-fold-btn" type="button" data-fold-toggle="roadmap" aria-expanded="false" data-more="查看更多 9 款遊戲" data-less="收合">查看更多 9 款遊戲 <span aria-hidden="true">▾</span></button></div>
     <p class="small muted" style="margin:1rem 0 0">依地區與平台可能差一天。</p>
   </div>
 </section>
@@ -1028,13 +1040,16 @@
     </form>
   </div>
 </div>
-<script src="/assets/js/app.js?v=5a91fbc299" defer></script>
-<script src="/assets/js/chrome.js?v=5a91fbc299" defer></script>
-<script src="/assets/js/search.js?v=5a91fbc299" defer></script>
-<script src="/assets/js/genre.js?v=5a91fbc299" defer></script>
-<script src="/assets/js/hub.js?v=5a91fbc299" defer></script>
-<script src="/assets/js/today.js?v=5a91fbc299" defer></script>
-<script src="/assets/js/onboarding.js?v=5a91fbc299" defer></script>
+<button class="nx-back-top" type="button" data-back-top aria-label="回到頂部" title="回到頂部" hidden>
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
+</button>
+<script src="/assets/js/app.js?v=3c066ed175" defer></script>
+<script src="/assets/js/chrome.js?v=3c066ed175" defer></script>
+<script src="/assets/js/search.js?v=3c066ed175" defer></script>
+<script src="/assets/js/genre.js?v=3c066ed175" defer></script>
+<script src="/assets/js/hub.js?v=3c066ed175" defer></script>
+<script src="/assets/js/today.js?v=3c066ed175" defer></script>
+<script src="/assets/js/onboarding.js?v=3c066ed175" defer></script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5619557886268899" crossorigin="anonymous"></script>
 </body>
 </html>
