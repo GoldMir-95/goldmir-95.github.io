@@ -254,7 +254,7 @@
     .co-search { margin-left: 0; flex-basis: 100%; max-width: none; }
   }
 </style>
-<link rel="stylesheet" href="/assets/css/nexa-chrome.css?v=bf5399a5c4">
+<link rel="stylesheet" href="/assets/css/nexa-chrome.css?v=26b3056305">
 </head>
 <body>
 
@@ -476,7 +476,7 @@
     <div class="nx-card">
       <div class="nx-ch"><h3>사용 완료</h3><button type="button" class="nx-reset" onclick="resetUsed()">기록 지우기</button></div>
       <div class="nx-cb">
-        <div class="rail-num"><b id="rail-used">0</b><span>개 체크 · 이 브라우저에만 저장</span></div>
+        <div class="rail-num"><b id="rail-used">0</b><span id="rail-used-label">개 사용 완료 · 이 브라우저에만 저장</span></div>
         <div class="nx-meter"><div class="nx-meter-bar"><span id="rail-meter"></span></div><b id="rail-meter-txt">0%</b></div>
         <p class="nx-note">체크는 localStorage에 저장되고 서버로 보내지 않습니다. 브라우저 데이터를 지우면 함께 사라집니다.</p>
       </div>
@@ -602,8 +602,8 @@
   </div>
 </footer>
 
-<script src="/assets/js/nexa-shared-data.js?v=bf5399a5c4"></script>
-<script src="/assets/js/nexa-sync.js?v=bf5399a5c4"></script>
+<script src="/assets/js/nexa-shared-data.js?v=26b3056305"></script>
+<script src="/assets/js/nexa-sync.js?v=26b3056305"></script>
 <script>
 (function () {
   "use strict";
@@ -742,7 +742,8 @@
     if (CODE_DATA && CODE_DATA.summarize) return summarizeCached(g, t);
     var act = ACTIVE.filter(function (c) { return g === "all" || c.g === g; });
     return { total: act.length, active: act.length, activeCount: act.length, expiredCount: 0,
-      used: 0, unused: act.length, eligible: act.length, eligibleCount: act.length, eligibleTotal: act.length,
+      used: 0, activeUsed: 0, expiredUsed: 0, usedTotal: 0, totalUsed: 0,
+      unused: act.length, eligible: act.length, eligibleCount: act.length, eligibleTotal: act.length,
       urgent: 0, soon: 0, check: 0, expiredActive: 0, unknownDate: 0, official: 0, reported: 0,
       scope: g === "all" ? "all" : g, scoped: g !== "all",
       userReportedSuccess: 0, unverified: 0, verifyingExpiry: 0, excluded: 0, notCounted: 0,
@@ -887,10 +888,18 @@
     document.getElementById("meter-txt").textContent = "공식 확인 미사용 " + sum.eligible + " / " + sum.eligibleTotal + " · 사용 " + officialUsed +
       (sum.scoped ? " (전체 " + full.eligible + " / " + full.eligibleTotal + ")" : "");
     /* 레일의 ‘사용 완료’ 기록은 게임과 상관없는 전체 저장값이라 전체 기준을 그대로 씁니다.
-       비율의 분모는 만료 코드를 뺀 활성 수입니다. */
-    document.getElementById("rail-used").textContent = full.used;
-    var railPct = full.active ? Math.round(full.used / full.active * 100) : 0;
-    if (railPct > 100) railPct = 100;
+       사용률 분자는 만료된 코드의 사용 기록을 뺀 활성 사용 완료(full.activeUsed)만 쓰고,
+       분모는 만료 코드를 뺀 활성 수(full.active)입니다. 기록 자체(used/usedTotal)는 지우지 않고
+       만료된 기록이 있으면 아래 문구로 함께 알립니다. */
+    var activeUsed = typeof full.activeUsed === "number" ? full.activeUsed : full.used;
+    var expiredUsed = typeof full.expiredUsed === "number" ? full.expiredUsed : Math.max(0, full.used - activeUsed);
+    document.getElementById("rail-used").textContent = activeUsed;
+    var usedLabel = document.getElementById("rail-used-label");
+    if (usedLabel) {
+      usedLabel.textContent = "개 사용 완료 · 이 브라우저에만 저장" +
+        (expiredUsed ? " (만료된 기록 " + expiredUsed + "건은 누적에 보관)" : "");
+    }
+    var railPct = full.active ? Math.round(activeUsed / full.active * 100) : 0;
     document.getElementById("rail-meter").style.width = railPct + "%";
     document.getElementById("rail-meter-txt").textContent = railPct + "%";
     var kpiUnused = document.getElementById("kpi-unused");
@@ -1153,6 +1162,6 @@
   window.addEventListener("pageshow", refreshForNow);
 })();
 </script>
-<script src="/assets/js/chrome.js?v=bf5399a5c4" defer></script>
+<script src="/assets/js/chrome.js?v=26b3056305" defer></script>
 </body>
 </html>

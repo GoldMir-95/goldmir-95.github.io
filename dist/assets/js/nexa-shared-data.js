@@ -401,6 +401,10 @@
        active          : 범위 안 활성 코드 수 = total - byStatus.expired (만료 확정 코드 제외 · 사용 체크와 무관)
        activeCount     : active 와 같은 값(별칭) — 화면의 ‘활성’ 표시는 이 값을 씁니다
        expiredCount    : 범위 안 만료 확정 코드 수(byStatus.expired 와 같은 값)
+       used            : 사용 완료로 체크한 코드 수(만료된 코드의 기록 포함 · 누적 보존)
+       usedTotal/totalUsed : used 와 같은 값(별칭) — 저장된 사용 기록 전체
+       activeUsed      : 사용 완료로 체크했고 아직 만료되지 않은 코드 수 — 사용률 분자는 이 값만 씁니다
+       expiredUsed     : 사용 완료로 체크했지만 이미 만료된 코드 수(기록은 보존, 사용률에서는 제외)
        scope           : "all" 또는 범위 게임 id(","로 이어 붙인 문자열)
        scoped          : 게임 범위가 걸렸는지(true/false)
        eligible        : official_active 이고 사용 완료로 체크하지 않은 코드 수 (기본 미사용 수)
@@ -415,7 +419,8 @@
     var now = nowDate || new Date();
     var scope = gameFilterSet(gameFilter);
     var out = {
-      total: 0, active: 0, activeCount: 0, expiredCount: 0, used: 0, unused: 0, official: 0, reported: 0,
+      total: 0, active: 0, activeCount: 0, expiredCount: 0, used: 0, activeUsed: 0, expiredUsed: 0, usedTotal: 0, totalUsed: 0,
+      unused: 0, official: 0, reported: 0,
       scope: scope ? Object.keys(scope).join(",") : "all", scoped: !!scope,
       urgent: 0, soon: 0, check: 0, expiredActive: 0, unknownDate: 0,
       eligible: 0, eligibleCount: 0, eligibleTotal: 0,
@@ -430,7 +435,16 @@
       var st = classifyCodeStatus(c, now);
       out.byStatus[st] += 1;
       if (st === "official_active") out.eligibleTotal += 1;
-      if (used[c.g + ":" + c.code]) { out.used += 1; continue; }
+      if (used[c.g + ":" + c.code]) {
+        /* 사용 완료 기록은 만료 여부와 상관없이 누적(used = usedTotal)으로 보존합니다.
+           다만 사용률의 분자에 넣을 수 있는 것은 그중 아직 만료되지 않은 코드(activeUsed)뿐입니다.
+           만료된 코드의 사용 기록(expiredUsed)까지 분자에 더하면 남은 코드를 하나도 쓰지 않았는데
+           100%로 보이는 문제가 생깁니다. */
+        out.used += 1;
+        if (st === "expired") out.expiredUsed += 1;
+        else out.activeUsed += 1;
+        continue;
+      }
       var info = expiryInfo(c, now);
       if (info.expired) { out.expiredActive += 1; continue; }
       out.unused += 1;
@@ -452,6 +466,9 @@
     out.expiredCount = out.byStatus.expired;
     out.active = out.total - out.byStatus.expired;
     out.activeCount = out.active;
+    /* 누적 사용 기록 별칭 — 화면·외부 호출부가 읽기 쉬운 이름으로도 제공합니다. */
+    out.usedTotal = out.used;
+    out.totalUsed = out.used;
     out.eligibleCount = out.eligible;
     out.excluded = out.unverified + out.verifyingExpiry;
     out.notCounted = out.userReportedSuccess + out.excluded;

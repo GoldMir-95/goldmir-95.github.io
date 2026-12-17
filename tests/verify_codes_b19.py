@@ -1062,6 +1062,125 @@ def my_favorites_checks(problems: list[str], now_ms: int) -> dict | None:
         return None
 
 
+def usage_core_checks(problems: list[str], now_ms: int) -> dict:
+    """공통 summarize 의 사용 기록 필드 — 누적(used/usedTotal) 보존과 활성 사용(activeUsed) 구분.
+    A=24h·B=48h 공식 코드 중 A 만 사용 → 만료 전 1/2, 25시간 뒤 0/1, B 사용 1/1, B 취소 0/1."""
+    ctx = new_core_ctx()
+    ctx.eval(SCOPE_SETUP.replace("__A_HOURS__", "24").replace("__B_HOURS__", "48").replace("Date.now()", "%d" % now_ms))
+    result = ctx.eval(r"""
+    (function () {
+      var C = window.NEXA_CODES;
+      var S = window.__SCOPE;
+      var out = { problems: [], facts: {} };
+      function fail(m) { out.problems.push(m); }
+      function check(n, c, d) { if (!c) fail(n + ": " + d); }
+      function pick(s) {
+        return { used: s.used, activeUsed: s.activeUsed, expiredUsed: s.expiredUsed, usedTotal: s.usedTotal,
+                 totalUsed: s.totalUsed, active: s.active, eligible: s.eligible, eligibleTotal: s.eligibleTotal };
+      }
+      var nowMs = Number(__FIXED_NOW__);
+      var used = {}; used[S.aId] = true;
+      var before = C.summarize(used, new Date(nowMs));
+      var after = C.summarize(used, new Date(nowMs + 25 * 3600000));
+      var usedB = {}; usedB[S.aId] = true; usedB[S.bId] = true;
+      var withB = C.summarize(usedB, new Date(nowMs + 25 * 3600000));
+      var cancelB = {}; cancelB[S.aId] = true;
+      var cancelled = C.summarize(cancelB, new Date(nowMs + 25 * 3600000));
+      out.facts = { before: pick(before), after: pick(after), withB: pick(withB), cancelled: pick(cancelled) };
+
+      check("core_used_before", before.used === 1 && before.usedTotal === 1 && before.totalUsed === 1, JSON.stringify(pick(before)));
+      check("core_used_before_active", before.activeUsed === 1 && before.expiredUsed === 0 && before.active === 2, JSON.stringify(pick(before)));
+      check("core_used_after_record_kept", after.used === 1 && after.usedTotal === 1, JSON.stringify(pick(after)));
+      check("core_used_after_active_zero", after.activeUsed === 0 && after.expiredUsed === 1 && after.active === 1, JSON.stringify(pick(after)));
+      check("core_used_after_unused", after.eligible === 1 && after.eligibleTotal === 1, JSON.stringify(pick(after)));
+      check("core_used_b_active", withB.activeUsed === 1 && withB.expiredUsed === 1 && withB.active === 1 && withB.eligible === 0, JSON.stringify(pick(withB)));
+      check("core_used_b_cancel", cancelled.activeUsed === 0 && cancelled.eligible === 1, JSON.stringify(pick(cancelled)));
+      check("core_active_used_le_active", [before, after, withB, cancelled].every(function (s) { return s.activeUsed <= s.active; }), "activeUsed > active");
+      return JSON.stringify(out);
+    })()
+    """.replace("__FIXED_NOW__", str(now_ms)))
+    data = json.loads(result)
+    for p in data["problems"]:
+        problems.append("[사용률 집계] " + p)
+    return data["facts"]
+
+
+def codes_usage_rate_check(problems: list[str], now_ms: int) -> dict:
+    """코드 센터 사용률 — A(24h)·B(48h) 중 A 만료: 50% → 0% → 100% → 0%.
+
+    진행 막대(style.width)와 텍스트(rail-meter-txt) 양쪽을 함께 확인하고,
+    만료된 A 의 사용 기록은 지우지 않고 누적에 보관되는지(localStorage) 본다.
+    """
+    ctx = new_page_ctx(now_ms)
+    ctx.eval(SCOPE_SETUP.replace("__A_HOURS__", "24").replace("__B_HOURS__", "48"))
+    ctx.eval(inline_script(ROOT / "site" / "extra" / "codes" / "index.html"))
+    result = ctx.eval(r"""
+    (function () {
+      var S = window.__SCOPE;
+      var out = { problems: [], facts: {} };
+      function fail(m) { out.problems.push(m); }
+      function check(n, c, d) { if (!c) fail(n + ": " + d); }
+      function el(id) { return __els[id] || { textContent: "", innerHTML: "", hidden: false, style: {} }; }
+      function snap() {
+        return {
+          width: String((el("rail-meter").style || {}).width || ""),
+          txt: String(el("rail-meter-txt").textContent),
+          used: String(el("rail-used").textContent),
+          label: String(el("rail-used-label").textContent),
+          active: String(el("kpi-active").textContent),
+          unused: String(el("kpi-unused").textContent),
+          stored: String(window.localStorage.getItem("nexa:codes:used"))
+        };
+      }
+      function checkRate(name, s, pct, used, active, unused) {
+        check(name + "_bar", s.width === pct + "%", "style.width=" + JSON.stringify(s.width) + " expected=" + pct + "%");
+        check(name + "_txt", s.txt === pct + "%", "rail-meter-txt=" + JSON.stringify(s.txt) + " expected=" + pct + "%");
+        check(name + "_used", s.used === String(used), "rail-used=" + JSON.stringify(s.used) + " expected=" + used);
+        check(name + "_active", s.active === String(active), "kpi-active=" + JSON.stringify(s.active) + " expected=" + active);
+        if (unused != null) check(name + "_unused", s.unused === unused, "kpi-unused=" + JSON.stringify(s.unused) + " expected=" + unused);
+      }
+      var nowMs = Date.now();
+
+      /* ① 만료 전 — A 만 사용 완료 → 1/2 = 50% */
+      __fireChange(S.aId, true);
+      var s1 = snap();
+      out.facts.beforeExpiry = s1;
+      checkRate(("rate_before"), s1, 50, 1, 2, "1/2");
+      check("rate_before_label", s1.label.indexOf("만료된 기록") === -1, s1.label);
+
+      /* ② 저장값을 그대로 둔 채 25시간 뒤 탭 복귀 — A 만료 → 0/1 = 0% */
+      __setNow(nowMs + 25 * 3600000);
+      check("rate_no_storage_change", s1.stored === String(window.localStorage.getItem("nexa:codes:used")), "시계만 움직였는데 저장값이 바뀌었습니다");
+      __fireVisibility("visible");
+      var s2 = snap();
+      out.facts.afterExpiry = s2;
+      checkRate("rate_expired", s2, 0, 0, 1, "1/1");
+      check("rate_expired_record_kept", s2.stored.indexOf(S.aId) > -1, "누적 사용 기록에서 A 가 사라졌습니다: " + s2.stored);
+      check("rate_expired_record_label", s2.label.indexOf("만료된 기록 1건") > -1, s2.label);
+
+      /* ③ 남은 B 를 사용 완료 → 1/1 = 100% */
+      __fireChange(S.bId, true);
+      var s3 = snap();
+      out.facts.usedB = s3;
+      checkRate("rate_used_b", s3, 100, 1, 1, "0/1");
+
+      /* ④ B 사용 취소 → 0/1 = 0% */
+      __fireChange(S.bId, false);
+      var s4 = snap();
+      out.facts.cancelledB = s4;
+      checkRate("rate_cancel_b", s4, 0, 0, 1, "1/1");
+
+      /* ⑤ 누적 사용 기록에서 만료된 A 는 계속 보관 */
+      check("rate_history_preserved", String(window.localStorage.getItem("nexa:codes:used")).indexOf(S.aId) > -1, "누적 기록 유실");
+      return JSON.stringify(out);
+    })()
+    """)
+    data = json.loads(result)
+    for p in data["problems"]:
+        problems.append("[코드 센터 사용률] " + p)
+    return data["facts"]
+
+
 def main() -> int:
     problems: list[str] = []
     # 합성 코드와 화면 실행이 같은 '지금'을 쓰도록 시각을 한 번만 읽습니다.
@@ -1077,6 +1196,8 @@ def main() -> int:
     my_scope = my_scope_checks(problems, now_ms)
     codes_fav = codes_favorites_checks(problems, now_ms)
     my_fav = my_favorites_checks(problems, now_ms)
+    usage_core = usage_core_checks(problems, now_ms)
+    usage_rate = codes_usage_rate_check(problems, now_ms)
 
     print("[B-19] 공통 summarize 검증 —",
           "OK" if not any(p.startswith("[공통 집계]") for p in problems) else "오류")
@@ -1112,13 +1233,19 @@ def main() -> int:
     print("[B-19] 즐겨찾기 범위(MY NEXA) —",
           "OK" if my_fav is not None and not any(p.startswith("[MY 즐겨찾기]") for p in problems) else "오류",
           "·", json.dumps(my_fav, ensure_ascii=False))
+    print("[B-19] 사용률 집계(누적 보존·활성 사용 구분) —",
+          "OK" if not any(p.startswith("[사용률 집계]") for p in problems) else "오류",
+          "·", json.dumps(usage_core, ensure_ascii=False))
+    print("[B-19] 코드 센터 사용률 50% → 0% → 100% → 0% (막대+텍스트) —",
+          "OK" if not any(p.startswith("[코드 센터 사용률]") for p in problems) else "오류",
+          "·", json.dumps(usage_rate, ensure_ascii=False))
 
     if problems:
         for p in problems:
             print("실패:", p, file=sys.stderr)
         print(f"[B-19] 실패 {len(problems)}건", file=sys.stderr)
         return 1
-    print("[B-19] 모두 통과 — 공식 확인·미사용·기한 내 코드만 eligible/urgent/soon 에 집계되고,\n        게임 선택 범위와 저장값 변경 없는 만료 후 탭 복귀가 코드 센터·MY 에서 같은 값으로 다시 그려짐")
+    print("[B-19] 모두 통과 — 공식 확인·미사용·기한 내 코드만 eligible/urgent/soon 에 집계되고,\n        게임 선택 범위와 저장값 변경 없는 만료 후 탭 복귀가 코드 센터·MY 에서 같은 값으로 다시 그려짐,\n        사용률은 만료된 사용 기록을 빼고 활성 사용 완료만 세며 누적 기록은 그대로 보존됨")
     return 0
 
 

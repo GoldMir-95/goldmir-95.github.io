@@ -7,6 +7,14 @@
 
 ## 2026-12-17
 
+### 14:40 — PR #6 사용률 정정: 만료된 사용 기록을 빼고 활성 사용 완료만 (리뷰 `PRR_kwDOWTwN6s8AAAABfJyB3Q`)
+- `site/static/js/nexa-shared-data.js`: `summarize()`가 사용 완료를 **누적(`used` = `usedTotal` = `totalUsed`)** 과 **활성(`activeUsed`)**·**만료(`expiredUsed`)** 로 나눠 반환. 저장된 사용 기록은 삭제·훼손 없이 보존하고, 사용률 분자에는 만료되지 않은 사용 완료만 쓴다.
+- `site/extra/codes/index.html`: 레일 사용률을 `activeUsed / active`로 계산하고 **100% 상한으로 가리던 처리를 제거**. `#rail-used`에 활성 사용 완료 수, `#rail-used-label`에 “개 사용 완료 · 이 브라우저에만 저장”과 만료 기록이 있으면 “(만료된 기록 N건은 누적에 보관)”을 병기해 누적 보존을 화면에 남긴다.
+- `site/extra/my/index.html`: 코드 사용률 미터가 없어(미사용 코드 수만 표시) 로직 변경 없음. `summarize()` 필드 추가만 공유된다.
+- `tests/verify_codes_b19.py`: `usage_core_checks`(누적/활성/만료 사용 분리 · `activeUsed ≤ active` 불변식)와 `codes_usage_rate_check`(A=24h·B=48h, A 사용 **50%** → 저장값 그대로 25시간 뒤 **0%** → B 사용 **100%** → B 취소 **0%**, 진행 막대 `style.width`와 `#rail-meter-txt` 양쪽 · 만료된 A 기록 localStorage 보존) 회귀 테스트 추가.
+- **실제 브라우저(Playwright Chromium, 1280·390)**: `/codes/` 50%(막대 130px) → 0% → 100% → 0%, 만료 후 `rail-used` 0·“만료된 기록 1건은 누적에 보관”, 시계만 넘기고 저장값 불변. `/my/` 코드 수 1/1 → 0/1 → 1/1 동기화, 코드 사용률 미터 없음 확인. 스크린샷·리포트는 검증 산출물(저장소 미포함).
+- 검증: `build.py --clean` · `check_build.py` **오류 0 · 경고 0** · `run_js_tests.py` 19종 통과 · `verify_codes_b19.py` 통과. 병합·배포 없음, 이슈 자동 종료 키워드 없음.
+
 ### 13:40 — PR #6 최종 보완: 만료 코드가 활성으로 세어지던 문제 · 즐겨찾기 범위 집계 · 실제 브라우저 검증
 - `site/static/js/nexa-shared-data.js`: `summarize()`에 **`active`·`activeCount`(= `total` − `byStatus.expired`)·`expiredCount`** 추가. 원본 총계 `total`은 그대로 두고, 화면의 ‘활성’ 표시만 만료 확정 코드를 뺀다. 사용 완료 체크는 상태를 바꾸지 않으므로 활성 수를 줄이지 않는다.
 - `site/extra/codes/index.html`: `#kpi-active`·`#active-count`·탭 수·게임별 아트 숫자·게임 칩 숫자를 모두 **활성(만료 제외)** 기준으로 바꾸고, 레일 사용률 분모도 활성 수로 정정. **★ 내 즐겨찾기** 칩(`nexa:favs:v1`) 신설 — MY NEXA에서 ★한 게임만 골라 홈 ‘내 게임’과 같은 범위로 보고, 범위를 고르면 `#kpi-scope-note`·칩 이름표·`#rail-soon-scope`에 `(전체 5게임 기준: 활성 N · 7일 내 만료 N · 공식 확인 미사용 N/N)`을 병기. 게임 칩과 즐겨찾기 필터의 교집합이 비면 0으로 세고 범위 문구를 유지. 선택 상태는 `nexa:codes:fav`에 저장, `NexaSync`·`storage`로 즐겨찾기 변경을 즉시 반영.
