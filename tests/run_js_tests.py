@@ -1343,14 +1343,18 @@ def run_onboarding() -> int:
         var __done = __mkBtn({{ "data-label-idle": "게임을 선택해 주세요" }});
         var __skip = __mkBtn({{}});
         var __opener = __mkBtn({{}});
+        var __expand = __mkBtn({{}});
+        var __prompt = {{ hidden: false }};
         var __hint = {{ hidden: false }};
-        var __panel = {{ _h: {{}}, addEventListener: function (t, fn) {{ this._h[t] = fn; }} }};
+        var __panel = {{ hidden: true, _h: {{}}, addEventListener: function (t, fn) {{ this._h[t] = fn; }} }};
         var __labels = {{ textContent: JSON.stringify({{ picked: "{{n}}개 선택 완료" }}) }};
         var __bodyClasses = {{}};
         var __root = {{
           hidden: true,
           querySelector: function (sel) {{
+            if (sel === "[data-onboard-prompt]") return __prompt;
             if (sel === "[data-onboard-panel]") return __panel;
+            if (sel === "[data-onboard-expand]") return __expand;
             if (sel === ".nx-onboard-grid") return {{ children: __cards }};
             if (sel === "[data-onboard-done]") return __done;
             if (sel === "[data-onboard-hint]") return __hint;
@@ -1384,12 +1388,15 @@ def run_onboarding() -> int:
         return ctx
 
     problems = []
-    # 시나리오 A: 첫 방문 시 비차단형 영역 자동 열림(body 스크롤 잠금 없음) → 2개 선택 → 1개 해제 → 저장 및 이벤트 전파
+    # 시나리오 A: 첫 방문 시 한 줄 안내만 표시(목록 접힘·스크롤 잠금 없음) → 설정하기 클릭 시 목록 펼침 → 2개 선택 → 1개 해제 → 저장
     ctx_a = make_ctx({})
-    if ctx_a.eval('__root.hidden') is not False:
-        problems.append("첫 방문 시 비차단형 온보딩 영역이 자동으로 열리지 않음")
+    if ctx_a.eval('__root.hidden') is not False or ctx_a.eval('__prompt.hidden') is not False or ctx_a.eval('__panel.hidden') is not True:
+        problems.append("첫 방문 시 한 줄 안내만 표시되고 목록이 접혀 있지 않음")
     if ctx_a.eval('document.body.classList.contains("is-onboard-open")'):
         problems.append("비차단형 온보딩에서 body.is-onboard-open 스크롤 잠금이 남아 있음")
+    ctx_a.eval('__expand._h.click();')
+    if ctx_a.eval('__panel.hidden') is not False or ctx_a.eval('__prompt.hidden') is not True:
+        problems.append("'설정하기' 클릭 시 게임 선택 영역이 펼쳐지지 않음")
     if ctx_a.eval('__done.disabled') is not True:
         problems.append("미선택 상태에서 완료 버튼이 비활성화되지 않음")
     ctx_a.eval('__cards[0]._h.click(); __cards[1]._h.click();')
@@ -1403,12 +1410,12 @@ def run_onboarding() -> int:
         problems.append(f"선택 저장 결과 불일치: {saved_favs}")
     if not saved_onboard or saved_onboard.get("v") != 1:
         problems.append(f"nexa:onboarded:v1 저장 실패: {saved_onboard}")
-    if ctx_a.eval('__root.hidden') is not True:
+    if ctx_a.eval('__root.hidden') is not True or ctx_a.eval('__panel.hidden') is not True:
         problems.append("저장 후 온보딩 영역이 접히지 않음")
     if {e["type"] for e in dispatched} != {"storage", "nexa:favs"}:
         problems.append(f"저장 후 동기화 이벤트 누락: {dispatched}")
 
-    # 시나리오 B: 건너뛰기 → 재실행 버튼으로 다시 열기(기존 즐겨찾기 반영) → Escape 닫기
+    # 시나리오 B: 닫기/건너뛰기 → 재실행 버튼으로 다시 열기 → Escape 닫기
     ctx_b = make_ctx({})
     ctx_b.eval('__skip._h.click();')
     if ctx_b.eval('__root.hidden') is not True or ctx_b.eval('window.localStorage.getItem("nexa:favs:v1")') is not None:
@@ -1416,7 +1423,7 @@ def run_onboarding() -> int:
     if not ctx_b.eval('window.localStorage.getItem("nexa:onboarded:v1")'):
         problems.append("건너뛰기 후 nexa:onboarded:v1 미기록")
     ctx_b.eval('__opener._h.click({ preventDefault: function () {} });')
-    if ctx_b.eval('__root.hidden') is not False or ctx_b.eval('__opener.getAttribute("aria-expanded")') != "true":
+    if ctx_b.eval('__root.hidden') is not False or ctx_b.eval('__panel.hidden') is not False or ctx_b.eval('__opener.getAttribute("aria-expanded")') != "true":
         problems.append("재오픈 버튼([data-onboard-open]) 동작 실패")
     ctx_b.eval('__docHandlers.keydown({ key: "Escape" });')
     if ctx_b.eval('__root.hidden') is not True or ctx_b.eval('__opener.getAttribute("aria-expanded")') != "false":
@@ -1437,10 +1444,10 @@ def run_onboarding() -> int:
 
     # 시나리오 E: 손상된 storage JSON 에서도 크래시 없이 초기화
     ctx_e = make_ctx({"nexa:favs:v1": "{broken", "nexa:onboarded:v1": "{broken"})
-    if ctx_e.eval('__root.hidden') is not False:
+    if ctx_e.eval('__root.hidden') is not False or ctx_e.eval('__prompt.hidden') is not False:
         problems.append("손상된 storage 에서 첫 방문 복구 실패")
 
-    print(f"[js] onboarding.js — 비차단첫방문·선택저장·건너뛰기·재실행·예외복구 {'OK' if not problems else '오류'}")
+    print(f"[js] onboarding.js — 한줄안내·확장선택·저장·재실행·예외복구 {'OK' if not problems else '오류'}")
     for problem in problems:
         print(f"[js] 실패: {problem}", file=sys.stderr)
     return 0 if not problems else 1
@@ -2084,21 +2091,38 @@ def run_home_v2_regressions() -> int:
     if ctx_today.eval('__tiles.news._attrs["data-today-state"]') != "zero" or ctx_today.eval('__vals.news.textContent') != "0":
         problems.append("0건(빈 배열) 상태 구분 실패")
 
-    # 3) 빌드된 다국어 홈 HTML 정합성: 비차단 온보딩 · 한국어 전용 도구 KR 배지 정확성
+    # 3) 빌드된 다국어 홈 HTML 정합성: 비차단 온보딩 · 한국어 전용 도구 KR 배지 · V3 SVG 아이콘 · 언어 메뉴 · 미확인 코드 제외
     ko_html = (ROOT / "dist" / "ko" / "index.html").read_text(encoding="utf-8")
     en_html = (ROOT / "dist" / "en" / "index.html").read_text(encoding="utf-8")
     zh_html = (ROOT / "dist" / "zh-hant" / "index.html").read_text(encoding="utf-8")
     if 'class="nx-lang-badge"' in ko_html:
         problems.append("/ko/ 홈에 불필요한 .nx-lang-badge 가 노출됨")
-    for code, html in (("en", en_html), ("zh-hant", zh_html)):
-        if html.count('class="nx-lang-badge"') < 10:
-            problems.append(f"/{code}/ 홈 한국어 전용 도구 KR 배지 개수 부족")
-        if 'role="region"' not in html or 'role="dialog" aria-modal="true" aria-labelledby="onboard-title"' in html:
-            problems.append(f"/{code}/ 홈 온보딩이 비차단 region 이 아님")
-        if 'class="today-kr-note"' not in html:
-            problems.append(f"/{code}/ 홈 Today 영역 한국어 안내 문구 누락")
+    for code, html in (("ko", ko_html), ("en", en_html), ("zh-hant", zh_html)):
+        if 'data-nx-lang-btn' not in html or 'data-nx-lang-menu' not in html:
+            problems.append(f"/{code}/ 홈 언어 선택 드롭다운 마크업 누락")
+        if 'data-hub-flow="new"' not in html or 'data-onboard-prompt' not in html:
+            problems.append(f"/{code}/ 홈 V3 신규/재방문 흐름 또는 한 줄 온보딩 안내 누락")
+        for emoji in ("⭐", "🎁", "📅", "✅", "🔥"):
+            if emoji in html:
+                problems.append(f"/{code}/ 홈에 미교체 시스템 이모지({emoji}) 잔존")
+        if code != "ko":
+            if html.count('class="nx-lang-badge"') < 10:
+                problems.append(f"/{code}/ 홈 한국어 전용 도구 KR 배지 개수 부족")
+            if 'role="region"' not in html or 'role="dialog" aria-modal="true" aria-labelledby="onboard-title"' in html:
+                problems.append(f"/{code}/ 홈 온보딩이 비차단 region 이 아님")
+            if 'class="today-kr-note"' not in html:
+                problems.append(f"/{code}/ 홈 Today 영역 한국어 안내 문구 누락")
 
-    print(f"[js] 홈 v2 회귀(테마·Today만료/진행/미확인·비차단온보딩·KR배지) — {'OK' if not problems else '오류'}")
+    # 4) 미확인(reported/verify) 리딤 코드가 오늘의 NEXA 공식 확인 코드 집계에 포함되지 않는지 확인
+    m_today = re.search(r'<script type="application/json" data-today-data>(.*?)</script>', ko_html, re.S)
+    if m_today:
+        td = json.loads(m_today.group(1).replace("<\\/", "</"))
+        code_set = {row[2] for row in (td.get("codes") or [])}
+        for unverified_code in ("JPOOH", "SP1214", "2026HYFXOXO", "5S6ZHRWTDNJB"):
+            if unverified_code in code_set:
+                problems.append(f"미확인/확인중 코드({unverified_code})가 오늘의 NEXA 공식 확인 코드에 포함됨")
+
+    print(f"[js] 홈 V3 회귀(테마·Today확정집계·비차단온보딩·SVG·언어메뉴·KR배지) — {'OK' if not problems else '오류'}")
     for problem in problems:
         print(f"[js] 실패: {problem}", file=sys.stderr)
     return 0 if not problems else 1

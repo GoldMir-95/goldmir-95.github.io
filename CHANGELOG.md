@@ -7,7 +7,14 @@
 
 ## 2026-12-17
 
-### 09:40 — 업무 010 메인 홈 경험 v2 개선 및 회귀 테스트(#19) 추가 (브랜치 `feat/home-experience-v2`, PR 대기)
+### 10:20 — 업무 010-A 메인 홈 디자인 고도화 V3 (브랜치 `feat/home-experience-v2`, PR #7 추가 커밋 · 대기)
+- **PC·모바일 첫 화면 이미지 우선 재구성** (`scripts/build.py`, `site/static/css/style.css`): 히어로 우측 긴 패널 제거 및 가로형 `추천 게임 도구` 스트립(인기 순위 숫자 제거)으로 재설계, 배경 그리드 제거, 불필요한 여백·중복 소개 제거 → 첫 게임 이미지 시작 위치 **PC 1280×800 `609→381px`**, **모바일 390×844 `613→314px`**.
+- **모바일 간소화·브랜드 유지·언어 드롭다운** (`base.html`, `nexa-chrome.css`, `chrome.js`, `app.js`): 3언어 동시 노출→언어 선택 드롭다운(`[data-nx-lang]`)으로 전환, 모바일 `NEXA` 브랜드 텍스트 유지, 홈 첫 화면 중복 검색 버튼 및 모바일 키보드 단축키 힌트 숨김.
+- **신규 vs 재방문 동적 흐름 & 2단계 온보딩** (`hub.js`, `onboarding.js`, `build.py`): 신규 방문자는 `검색 → 한 줄 안내([설정하기]) → 추천 게임 허브 → 오늘의 NEXA → 추천 게임 도구`, 재방문자는 `검색 → 내 게임(커버 카드) · 최근 방문 → 개인화 오늘의 NEXA → 다른 게임 탐색` 순서 자동 전환.
+- **타이포그래피·SVG 아이콘·카드·데이터 신뢰성** (`style.css`, `build.py`, `data/i18n.json`): PC H1 `35.2px` / 모바일 H1 `25px` / 카드 제목 `16px` / 모바일 검색 `16px` 상향, 헤더·Today·검색·즐겨찾기(36~38px 터치 영역) 시스템 이모지→일관된 SVG 아이콘 교체, `today_stats`에서 미확인(`reported`/`verify`) 코드 제외(공식 확인 20건만 집계), 긴 스크롤 `html background-color` 보정.
+- **검증**: `check_build.py` 오류 0·경고 0, `run_js_tests.py` 19종(V3 회귀 포함) 통과, Playwright 5해상도×3언어×다크/라이트×신규/재방문 overflow 0px 및 V3 스크린샷 8종 확인.
+
+### 09:40 — 업무 010 메인 홈 경험 v2 개선 및 회귀 테스트(#19) 추가 (`244ea9a`, PR #7)
 - `site/static/js/onboarding.js` · `scripts/build.py`: 첫 방문 강제 모달 제거 → 메인 화면 내부 비차단형 인라인 관심 게임 선택 영역(`role="region"`)으로 전환(건너뛰기·닫기·Escape·재실행 시 기존 즐겨찾기 사전 선택, 기존 `nexa:onboarded:v1`·`nexa:favs:v1` 호환 유지).
 - `site/static/css/style.css` · `scripts/build.py`: 히어로 좌측 컬럼에 컴팩트 `오늘의 NEXA` 통합 및 여백 최적화로 **PC 1280×800 첫 화면에서 주요 게임 4종 표지 이미지·게임명 노출**, 모바일 360·390px 헤더 유틸리티 정리(`overflow 0px`). 인기 순위 오해 문구를 정직한 추천 표현(`추천 게임 허브`)으로 교정.
 - `site/static/js/hub.js`: 신규 방문자 빈 즐겨찾기 박스 자동 숨김, 재방문자 즐겨찾기·최근 방문 우선 노출.

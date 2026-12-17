@@ -118,5 +118,19 @@
     });
   });
 
+  /* ---- 홈 첫 화면 중복 검색 버튼 정리: 히어로 검색창을 지나 스크롤할 때만 헤더 검색 표시 ---- */
+  try {
+    var topHeader = document.querySelector(".nx-top");
+    if (topHeader && document.body && document.body.getAttribute && document.body.getAttribute("data-page") === "hub") {
+      var syncHeaderScroll = function () {
+        if (topHeader.classList) topHeader.classList.toggle("is-scrolled", (window.scrollY || 0) > 190);
+      };
+      syncHeaderScroll();
+      if (window && typeof window.addEventListener === "function") {
+        window.addEventListener("scroll", syncHeaderScroll, { passive: true });
+      }
+    }
+  } catch (e) {}
+
   window.__MIRUI__ = { openSearch: openSearch, closeSearch: closeSearch, applyTheme: applyTheme };
 })();

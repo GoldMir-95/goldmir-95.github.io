@@ -1394,11 +1394,18 @@ class Site:
             '</div></div>'
         )
 
+        nav_svgs = {
+            "my": '<svg class="nx-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+            "codes": '<svg class="nx-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></svg>',
+            "calendar": '<svg class="nx-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
+            "feed": '<svg class="nx-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>',
+        }
         out = [mega]
         for item in self.nav_quick:
             current = ' aria-current="page"' if item["slug"] == current_slug else ""
-            icon = (f'<span class="nx-quick-ic" aria-hidden="true">{esc(item["icon"])}</span>'
-                    if item.get("icon") else "")
+            svg = nav_svgs.get(item["slug"])
+            icon = (f'<span class="nx-quick-ic" aria-hidden="true">{svg}</span>'
+                    if svg else (f'<span class="nx-quick-ic" aria-hidden="true">{esc(item["icon"])}</span>' if item.get("icon") else ""))
             out.append(f'<a class="nx-quick" href="{self.game_href(lang, item["slug"])}"{current}>'
                        f'{icon}<span>{esc(self.P.get(item["label_key"], lang))}</span></a>')
         out.append('<span class="nx-games-sep" aria-hidden="true"></span>')
@@ -1425,12 +1432,24 @@ class Site:
         return self.site_name
 
     def lang_switch(self, url_by_lang: dict[str, str], lang: str) -> str:
-        out = []
+        cur_label = self.P.get(f"lang.{lang.lower()}", lang)
+        cur_short = self.P.get(f"lang.short.{lang.lower()}", lang) if self.P.has(f"lang.short.{lang.lower()}") else lang.upper()
+        globe = ('<svg class="nx-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" '
+                 'stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+                 '<circle cx="12" cy="12" r="10"/><path d="M2 12h20"/>'
+                 '<path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>')
+        items = []
         for other in self.languages:
             current = ' aria-current="true"' if other == lang else ""
             label = self.P.get(f"lang.{other.lower()}", lang)
-            out.append(f'<a href="{url_by_lang[other]}" hreflang="{other}"{current}>{esc(label)}</a>')
-        return "".join(out)
+            items.append(f'<a href="{url_by_lang[other]}" hreflang="{other}" role="menuitem"{current}>{esc(label)}</a>')
+        return (
+            f'<button class="nx-lang-btn" type="button" data-nx-lang-btn aria-expanded="false" aria-haspopup="menu">'
+            f'{globe}<span class="nx-lang-full">{esc(cur_label)}</span>'
+            f'<span class="nx-lang-short">{esc(cur_short)}</span>'
+            f'<span class="nx-lang-caret" aria-hidden="true">▾</span></button>'
+            f'<div class="nx-lang-menu" data-nx-lang-menu role="menu" hidden>{"".join(items)}</div>'
+        )
 
     def hreflang_links(self, url_by_lang: dict[str, str]) -> str:
         lines = [f'<link rel="alternate" hreflang="{lang}" href="{self.origin}{url_by_lang[lang]}">'
@@ -1683,7 +1702,7 @@ class Site:
             data-label-tip="{esc(self.P.get('search.tip', lang))}">
         <label class="visually-hidden" for="q-{variant}">{label}</label>
         <div class="quick-search-field">
-          <span class="quick-search-icon" aria-hidden="true">⌕</span>
+          <span class="quick-search-icon" aria-hidden="true"><svg class="nx-svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
           <input id="q-{variant}" type="search" name="q" data-search-input placeholder="{placeholder}"
                  aria-label="{label}" aria-expanded="false" aria-controls="q-{variant}-results" role="combobox" aria-autocomplete="list">
           <button class="quick-search-clear" type="button" data-search-clear hidden aria-label="{esc(self.P.get('search.close', lang))}">×</button>
@@ -1700,6 +1719,9 @@ class Site:
     # ---------------- 페이지: 허브 ---------------- #
     def fav_button(self, slug: str, title: str, url: str, color: str, cover: str, lang: str) -> str:
         """게임 카드의 별표 — localStorage 에 쌓이는 '내 즐겨찾기' 토글(P1 #08)."""
+        star_svg = ('<svg class="nx-svg nx-star-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" '
+                    'stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+                    '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>')
         return (f'<button class="game-fav" type="button" data-fav-toggle="{esc(slug)}" '
                 f'data-fav-name="{esc(title)}" data-fav-url="{esc(url)}" '
                 f'data-fav-color="{esc(color)}" data-fav-img="{esc(cover)}" '
@@ -1707,7 +1729,7 @@ class Site:
                 f'data-fav-label-on="{esc(self.P.get("hub.card.fav_on", lang))}" '
                 f'aria-pressed="false" aria-label="{esc(self.P.get("hub.card.fav", lang))}" '
                 f'title="{esc(self.P.get("hub.card.fav", lang))}">'
-                f'<span aria-hidden="true">★</span></button>')
+                f'{star_svg}</button>')
 
     def card_cover(self, cover: str, mark: str, color: str, tags: str) -> str:
         """게임별 대표 이미지 — 없으면 테마 색 글자 타일로 물러납니다(P1 #07)."""
@@ -1871,18 +1893,21 @@ class Site:
 """
 
     def personal_bar(self, lang: str) -> str:
-        """게임 목록 위의 '내 즐겨찾기' · '최근 방문' 바 — 내용은 static/js/hub.js 가 localStorage 로 그립니다."""
+        """재방문자·즐겨찾기 사용자의 '내 게임' + '최근 방문' 영역 — static/js/hub.js 가 localStorage 로 그립니다."""
         return f"""
-    <div class="hub-personal" data-hub-personal>
-      <section class="personal-block" data-fav-block>
+    <div class="hub-personal" data-hub-personal hidden>
+      <section class="personal-block personal-block--favs" data-fav-block>
         <div class="personal-head">
-          <h3>{esc(self.P.get('hub.fav.title', lang))}<span class="personal-count" data-fav-count hidden></span></h3>
-          <button class="personal-clear" type="button" data-fav-clear hidden>{esc(self.P.get('hub.fav.clear', lang))}</button>
+          <h2>{esc(self.P.get('hub.fav.title', lang))}<span class="personal-count" data-fav-count hidden></span></h2>
+          <div class="personal-actions">
+            <button class="personal-edit" type="button" data-onboard-open aria-expanded="false">{esc(self.P.get('hub.my.edit', lang))}</button>
+            <button class="personal-clear" type="button" data-fav-clear hidden>{esc(self.P.get('hub.fav.clear', lang))}</button>
+          </div>
         </div>
         <p class="personal-empty" data-fav-empty>{esc(self.P.get('hub.fav.empty', lang))}</p>
-        <ul class="personal-list" data-fav-list></ul>
+        <ul class="personal-list personal-list--cards" data-fav-list></ul>
       </section>
-      <section class="personal-block" data-recent-block hidden>
+      <section class="personal-block personal-block--recent" data-recent-block hidden>
         <div class="personal-head">
           <h3>{esc(self.P.get('hub.recent.title', lang))}</h3>
           <button class="personal-clear" type="button" data-recent-clear>{esc(self.P.get('hub.recent.clear', lang))}</button>
@@ -1950,7 +1975,7 @@ class Site:
         data: dict = {"date": today, "codes": None, "events": None, "news": None,
                       "tasks": None, "taskDefault": list(TASK_DEFAULT_GAMES)}
 
-        # 쿠폰 — 만료일이 지나지 않은 코드만. used 키(nexa:codes:used)는 '태그:코드'라 태그를 같이 넘깁니다.
+        # 쿠폰 — 공식 확인(s == "official", verify 미설정)이며 만료일이 지나지 않은 코드만 집계.
         # 데이터는 공용 파일(nexa-shared-data.js)이 우선, 없으면 독립 허브 안의 배열을 읽습니다.
         shared = SITE / "static" / "js" / "nexa-shared-data.js"
         def read_codes(block: str) -> list | None:
@@ -1961,6 +1986,11 @@ class Site:
             rows = []
             for item in items:
                 if not isinstance(item, dict):
+                    continue
+                status = str(item.get("s") or "")
+                if status and status != "official":
+                    continue
+                if item.get("verify"):
                     continue
                 tag = str(item.get("g") or "")
                 code = str(item.get("code") or "")
@@ -2096,18 +2126,25 @@ class Site:
         }
 
     def today_section(self, lang: str) -> str:
-        """통합 검색 바로 아래 '오늘의 NEXA' — 쿠폰·일정·숙제·소식과 확인 가능한 만료 임박/진행 중 이벤트."""
+        """'오늘의 NEXA' — 공식 확인 코드·확인된 일정·남은 숙제·신규 소식과 확인 가능한 만료 임박/진행 중 이벤트."""
         data = self.today_stats()
         counts = self.today_counts(data)
+        today_svgs = {
+            "codes": '<svg class="nx-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></svg>',
+            "events": '<svg class="nx-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
+            "tasks": '<svg class="nx-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="m9 12 2 2 4-4"/></svg>',
+            "news": '<svg class="nx-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>',
+        }
+        arrow_svg = '<svg class="nx-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>'
         tiles = [
-            ("codes", "🎁", "hub.today.codes", "codes"),
-            ("events", "📅", "hub.today.events", "calendar"),
-            ("tasks", "✅", "hub.today.tasks", "my"),
-            ("news", "🔥", "hub.today.news", "feed"),
+            ("codes", "hub.today.codes", "codes"),
+            ("events", "hub.today.events", "calendar"),
+            ("tasks", "hub.today.tasks", "my"),
+            ("news", "hub.today.news", "feed"),
         ]
         rows = []
         kr_tile = self.kr_badge(lang, True)
-        for key, icon, label_key, app in tiles:
+        for key, label_key, app in tiles:
             count = counts.get(key)
             value = str(count) if count is not None else "—"
             state = "missing" if count is None else ("active" if count > 0 else "zero")
@@ -2115,11 +2152,11 @@ class Site:
             href = self.extra_app_href(app) + ("#tab-tasks" if key == "tasks" else "")
             rows.append(
                 f'<li><a class="today-tile{state_cls}" href="{href}" data-today-tile="{key}" data-today-state="{state}">'
-                f'<span class="today-ic" aria-hidden="true">{icon}</span>'
+                f'<span class="today-ic today-ic--{key}" aria-hidden="true">{today_svgs[key]}</span>'
                 f'<span class="today-body">'
                 f'<b class="today-value" data-today-value="{key}">{value}</b>'
                 f'<span class="today-label">{esc(self.P.get(label_key, lang))}{kr_tile}</span>'
-                f'</span><span class="today-go" aria-hidden="true">→</span></a></li>'
+                f'</span><span class="today-go" aria-hidden="true">{arrow_svg}</span></a></li>'
             )
         exp_n = counts.get("expiring") or 0
         on_n = counts.get("ongoing") or 0
@@ -2129,6 +2166,8 @@ class Site:
         kr_note_html = f'<span class="today-kr-note">{esc(kr_note)}</span>' if (lang != "ko" and kr_note) else ""
         payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
         return f"""
+<section class="section section--today" id="today">
+  <div class="wrap">
     <div class="today-card" data-today-card
          data-label-all="{esc(self.P.get('hub.today.scope.all', lang))}"
          data-label-mine="{esc(self.P.get('hub.today.scope.mine', lang))}"
@@ -2146,21 +2185,23 @@ class Site:
       </div>
       <ul class="today-tiles">{''.join(rows)}</ul>
     </div>
-    <script type="application/json" data-today-data>{payload}</script>"""
+    <script type="application/json" data-today-data>{payload}</script>
+  </div>
+</section>"""
 
     def popular_section(self, lang: str) -> str:
-        """추천 게임 허브 — 실제 통계 없는 인기 순위 대신 주요 허브를 첫 화면에서 바로 탐색합니다."""
+        """추천 게임 허브 — 첫 화면에서 큰 대표 이미지·게임명·장르·즐겨찾기 버튼으로 바로 탐색합니다."""
         cards = []
         for slug in POPULAR_GAMES:
             is_extra = slug in EXTRA_APPS
             if is_extra:
                 meta = EXTRA_APPS[slug]
-                name, name_en = self.app_label(slug, lang), self.app_name_en(slug)
+                name = self.app_label(slug, lang)
                 accent, url = self.app_accent(slug), self.extra_app_href(slug)
                 mark = meta.get("mark", slug[:1].upper())
             elif slug in self.by_slug:
                 game = self.by_slug[slug]
-                name, name_en = game.title(lang), game.title_en()
+                name = game.title(lang)
                 accent, url = game.theme_value("accent", "#ff2e63"), self.url(lang, game, "home")
                 mark = game.theme_value("mark", slug[:1].upper())
             else:
@@ -2172,11 +2213,14 @@ class Site:
             art = (f'<img src="{esc(cover)}" alt="" width="720" height="405" loading="{loading}" decoding="async">'
                    if cover else f'<span class="pop-mark" aria-hidden="true">{esc(mark)}</span>')
             kr = self.kr_badge(lang, is_extra, cls="pop-kr-badge")
+            fav = self.fav_button(slug, name, url, accent, cover, lang)
             cards.append(
-                f'<li><a class="pop-game" href="{url}" style="--pop-accent:{esc(accent)}">'
+                f'<li class="pop-item"><article class="pop-card" data-pop-slug="{esc(slug)}" style="--pop-accent:{esc(accent)}">'
+                f'{fav}'
+                f'<a class="pop-game" href="{url}">'
                 f'<span class="pop-cover{"" if cover else " is-mark"}">{art}{kr}</span>'
                 f'<span class="pop-text"><b>{esc(name)}</b>'
-                f'<small>{esc(genre)}</small></span></a></li>'
+                f'<small>{esc(genre)}</small></span></a></article></li>'
             )
         if not cards:
             return ""
@@ -2185,10 +2229,12 @@ class Site:
   <div class="wrap">
     <div class="section-head section-head--compact">
       <div class="section-head-row">
-        <h2>{esc(self.P.get('hub.popular.title', lang))}</h2>
-        <button class="my-pick-btn" type="button" data-onboard-open aria-expanded="false">{esc(self.P.get('hub.onboard.reopen', lang))}</button>
+        <h2 data-popular-title data-title-new="{esc(self.P.get('hub.popular.title', lang))}" data-title-returning="{esc(self.P.get('hub.popular.other', lang))}">{esc(self.P.get('hub.popular.title', lang))}</h2>
+        <div class="section-head-actions">
+          <button class="section-text-btn" type="button" data-onboard-open data-popular-pick aria-expanded="false" hidden>{esc(self.P.get('hub.onboard.reopen', lang))}</button>
+          <a class="section-more-link" href="#games">{esc(self.P.get('hub.popular.all_link', lang))} →</a>
+        </div>
       </div>
-      <p>{esc(self.P.get('hub.popular.sub', lang))}</p>
     </div>
     <ul class="pop-grid">{''.join(cards)}</ul>
   </div>
@@ -2196,7 +2242,7 @@ class Site:
 """
 
     def onboarding_dialog(self, lang: str) -> str:
-        """첫 방문 비차단형 관심 게임 선택 영역 — 강제 모달 대신 홈 본문 안에 가볍게 펼칩니다."""
+        """첫 방문 비차단형 관심 게임 설정 — 초기 한 줄 안내 → '설정하기' 클릭 시 게임 목록 확장."""
         cards = []
         for slug in ONBOARD_GAMES:
             if slug in EXTRA_APPS:
@@ -2220,56 +2266,79 @@ class Site:
                 f' data-onboard-img="{esc(cover)}" style="--onboard-accent:{esc(accent)}">'
                 f'<span class="onboard-thumb{"" if cover else " is-mark"}">{art}</span>'
                 f'<span class="onboard-name">{esc(name)}</span>'
-                f'<span class="onboard-check" aria-hidden="true">✓</span></button>'
+                f'<span class="onboard-check" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span></button>'
             )
         if not cards:
             return ""
         # <script type="application/json"> 안은 엔티티가 풀리지 않으므로 esc() 없이 넣습니다(</ 만 막음).
         labels_json = json.dumps({"picked": self.P.get("hub.onboard.picked", lang)},
                                  ensure_ascii=False).replace("</", "<\\/")
+        sliders_svg = ('<svg class="nx-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" '
+                       'stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+                       '<line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/>'
+                       '<line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/>'
+                       '<line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/>'
+                       '<line x1="2" y1="14" x2="6" y2="14"/><line x1="10" y1="8" x2="14" y2="8"/>'
+                       '<line x1="18" y1="16" x2="22" y2="16"/></svg>')
         return f"""
 <section class="nx-onboard" data-onboard role="region" aria-labelledby="nx-onboard-title" hidden>
-  <div class="nx-onboard-panel" data-onboard-panel>
+  <div class="nx-onboard-prompt" data-onboard-prompt>
+    <span class="nx-onboard-prompt-ic" aria-hidden="true">{sliders_svg}</span>
+    <p class="nx-onboard-prompt-text">{esc(self.P.get('hub.onboard.prompt', lang))}</p>
+    <div class="nx-onboard-prompt-actions">
+      <button class="btn btn--sm btn--primary" type="button" data-onboard-expand>{esc(self.P.get('hub.onboard.cta', lang))}</button>
+      <button class="nx-onboard-close" type="button" data-onboard-skip aria-label="{esc(self.P.get('hub.onboard.close', lang))}">×</button>
+    </div>
+  </div>
+  <div class="nx-onboard-panel" data-onboard-panel hidden>
     <div class="nx-onboard-head">
       <div class="nx-onboard-copy">
-        <span class="nx-onboard-badge">{esc(self.P.get('hub.onboard.badge', lang))}</span>
         <h2 id="nx-onboard-title">{esc(self.P.get('hub.onboard.title', lang))}</h2>
         <p class="nx-onboard-sub">{esc(self.P.get('hub.onboard.sub', lang))}</p>
       </div>
-      <div class="nx-onboard-actions">
-        <button class="btn btn--sm btn--primary" type="button" data-onboard-done data-label-idle="{esc(self.P.get('hub.onboard.done', lang))}" disabled>{esc(self.P.get('hub.onboard.done', lang))}</button>
-        <button class="btn btn--sm" type="button" data-onboard-skip>{esc(self.P.get('hub.onboard.skip', lang))}</button>
-        <button class="nx-onboard-close" type="button" data-onboard-skip aria-label="{esc(self.P.get('hub.onboard.close', lang))}">×</button>
-      </div>
     </div>
     <div class="nx-onboard-grid">{''.join(cards)}</div>
-    <p class="nx-onboard-hint" data-onboard-hint hidden>{esc(self.P.get('hub.onboard.hint', lang))}</p>
+    <div class="nx-onboard-foot">
+      <p class="nx-onboard-hint" data-onboard-hint hidden>{esc(self.P.get('hub.onboard.hint', lang))}</p>
+      <div class="nx-onboard-actions">
+        <button class="btn btn--sm" type="button" data-onboard-skip>{esc(self.P.get('hub.onboard.close', lang))}</button>
+        <button class="btn btn--sm btn--primary" type="button" data-onboard-done data-label-idle="{esc(self.P.get('hub.onboard.done', lang))}" disabled>{esc(self.P.get('hub.onboard.done', lang))}</button>
+      </div>
+    </div>
   </div>
 </section>
 <script type="application/json" data-onboard-labels>{labels_json}</script>
 """
 
     def quick_panel(self, lang: str) -> str:
-        """첫 화면 오른쪽에 붙는 퀵 툴 목록(OP.GG식 바로가기).
-
-        앞의 HUB_QUICK_VISIBLE 개만 펼치고 나머지는 접어 두어(P1 #06) 첫 화면이
-        게임 목록까지 내려가게 합니다. 펼치기/접기는 static/js/hub.js 가 처리합니다.
-        """
+        """추천 게임 도구 — 가로형 아이콘 카드 스트립(인기 순위 숫자 제거, 접기/펼치기 유지)."""
+        tool_svgs = {
+            "lol-augments": '<svg class="nx-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>',
+            "pokemon-type": '<svg class="nx-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+            "silver-chars": '<svg class="nx-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>',
+            "tft-items": '<svg class="nx-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>',
+            "ananta-calc": '<svg class="nx-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="8" y2="11"/><line x1="12" y1="11" x2="12" y2="11"/><line x1="16" y1="11" x2="16" y2="11"/><line x1="8" y1="15" x2="8" y2="15"/><line x1="12" y1="15" x2="12" y2="15"/><line x1="16" y1="15" x2="16" y2="15"/></svg>',
+        }
+        default_svg = '<svg class="nx-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>'
         rows = []
         for index, (key, game_slug, href) in enumerate(HUB_QUICK_LINKS, start=1):
             is_extra = game_slug in EXTRA_APPS
             if is_extra:
                 game_label = self.app_label(game_slug, lang)
+                accent = self.app_accent(game_slug)
             elif game_slug in self.by_slug:
                 game_label = self.by_slug[game_slug].title(lang)
+                accent = self.by_slug[game_slug].theme_value("accent", "#ff2e63")
             else:
                 game_label = ""
-            extra = " class=\"is-extra\" hidden" if index > HUB_QUICK_VISIBLE else ""
+                accent = "#ff2e63"
+            extra = ' class="is-extra" hidden' if index > HUB_QUICK_VISIBLE else ""
             kr = self.kr_badge(lang, is_extra)
+            icon_svg = tool_svgs.get(key, default_svg)
             rows.append(f"""
         <li{extra}>
-          <a href="{self.hub_tool_href(lang, game_slug, href)}">
-            <span class="n mono">{index:02d}</span>
+          <a class="quick-tool-card" href="{self.hub_tool_href(lang, game_slug, href)}" style="--qt-accent:{esc(accent)}">
+            <span class="qt-ic" aria-hidden="true">{icon_svg}</span>
             <span class="t"><b>{esc(self.P.get(f'hub.tool.{key}.short', lang))}{kr}</b><small>{esc(game_label)}</small></span>
             <span class="g" aria-hidden="true">→</span>
           </a>
@@ -2281,13 +2350,21 @@ class Site:
                   f'{esc(tpl(self.P.get("hub.quick.expand", lang), n=hidden_count))}'
                   f'<span aria-hidden="true">▾</span></button>' if hidden_count else "")
         return f"""
-      <aside class="card hub-quick-panel">
-        <p class="hub-quick-title">{esc(self.P.get('hub.quick.title', lang))}</p>
-        <ul class="hub-quick-list" data-quick-list>{''.join(rows)}
-        </ul>
-        {expand}
-        <a class="hub-quick-more" href="#tools">{esc(self.P.get('hub.quick.more', lang))} →</a>
-      </aside>"""
+<section class="section section--quicktools" id="quick-tools">
+  <div class="wrap">
+    <div class="section-head section-head--compact">
+      <div class="section-head-row">
+        <h2>{esc(self.P.get('hub.quick.title', lang))}</h2>
+        <div class="section-head-actions">
+          {expand}
+          <a class="section-more-link" href="#tools">{esc(self.P.get('hub.quick.more', lang))} →</a>
+        </div>
+      </div>
+    </div>
+    <ul class="hub-quick-list" data-quick-list>{''.join(rows)}
+    </ul>
+  </div>
+</section>"""
 
     def extra_titles(self) -> list[str]:
         """홈 통계에 세는 타이틀 — 플랫폼 도구(codes·calendar)는 제외."""
@@ -2381,19 +2458,14 @@ class Site:
         return f"""
 <section class="hero hero--hub">
   <div class="wrap">
-    <div class="hub-hero-grid">
-      <div class="hub-hero-copy">
-        <p class="eyebrow">{esc(self.P.get('hub.kicker', lang))}</p>
-        <h1><span class="h1-name">{esc(self.P.get('hub.title_accent', lang))}</span><span class="h1-line">{esc(self.P.get('hub.title', lang))}</span></h1>
-        {search}
-        <p class="hero-sub">{esc(self.P.get('hub.sub', lang))}</p>
-        {today}
-      </div>
-      {quick}
+    <div class="hub-hero-inner">
+      <h1><span class="h1-name">{esc(self.P.get('hub.title_accent', lang))}</span><span class="h1-line">{esc(self.P.get('hub.title', lang))}</span></h1>
+      {search}
     </div>
   </div>
 </section>
 
+<div class="hub-flow" data-hub-flow="new">
 <section class="section section--mine" id="my-games" data-my-section data-has-personal="false">
   <div class="wrap">
     {personal}
@@ -2401,9 +2473,10 @@ class Site:
   </div>
 </section>
 {popular}
-{tools}
+{today}
+{quick}
 
-<section class="section" id="games">
+<section class="section section--allgames" id="games">
   <div class="wrap">
     <div class="section-head">
       <h2>{esc(self.P.get('hub.games.title', lang))}</h2>
@@ -2415,6 +2488,8 @@ class Site:
     {genre_note}
   </div>
 </section>
+</div>
+{tools}
 {gsec}
 
 <section class="section" id="platform">

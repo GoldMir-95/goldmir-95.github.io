@@ -41,20 +41,21 @@
     </a>
     {{NAV}}
     <div class="nx-utils">
-      <button class="nx-chip" type="button" data-search-open aria-label="{{SEARCH_LABEL}}">
-        <span aria-hidden="true">⌕</span><span class="nx-search-label">{{SEARCH_LABEL}}</span>
+      <button class="nx-chip nx-search-btn" type="button" data-search-open aria-label="{{SEARCH_LABEL}}">
+        <svg class="nx-ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <span class="nx-search-label">{{SEARCH_LABEL}}</span>
       </button>
       <button class="nx-icon-btn nx-theme-btn" type="button" data-theme-toggle aria-label="{{THEME_LABEL}}" title="{{THEME_LABEL}}" aria-pressed="false">
-        <svg class="nx-theme-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-        <svg class="nx-theme-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        <svg class="nx-theme-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg class="nx-theme-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
       </button>
+      <div class="nx-lang" data-nx-lang role="group" aria-label="{{LANG_LABEL}}">
+        {{LANG_SWITCH}}
+      </div>
       <button class="nx-icon-btn nx-nav-toggle" type="button" data-nx-nav-toggle
               aria-expanded="false" aria-controls="nx-games" aria-label="{{NAV_MENU}}">
         <span aria-hidden="true"></span>
       </button>
-      <div class="nx-lang" role="group" aria-label="{{LANG_LABEL}}">
-        {{LANG_SWITCH}}
-      </div>
     </div>
   </div>
 </header>
@@ -91,7 +92,7 @@
           data-label-tip="{{SEARCH_TIP}}">
       <label class="visually-hidden" for="q-overlay">{{SEARCH_LABEL}}</label>
       <div class="quick-search-field">
-        <span class="quick-search-icon" aria-hidden="true">⌕</span>
+        <span class="quick-search-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
         <input id="q-overlay" type="search" name="q" data-search-input placeholder="{{SEARCH_PLACEHOLDER}}"
                aria-label="{{SEARCH_LABEL}}" aria-expanded="false" aria-controls="q-overlay-results"
                role="combobox" aria-autocomplete="list">

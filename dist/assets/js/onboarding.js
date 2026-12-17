@@ -1,12 +1,10 @@
-/* NEXA — 첫 방문 비차단형 관심 게임 선택 (의존성 없음)
-   · 첫 방문(nexa:onboarded:v1 없음 & nexa:favs:v1 비어 있음) 시 강제 모달 대신
-     메인 화면 내부의 비차단형 영역([data-onboard])으로 자연스럽게 노출됩니다.
-   · 고른 게임은 nexa:favs:v1 에 홈 즐겨찾기와 같은 형식으로 저장합니다
-     — [{ slug, name, url, color, img }] — 로그인 없이 이 브라우저에만 남습니다.
-   · 저장하면 storage 이벤트와 nexa:favs 이벤트를 함께 쏘아 홈(hub.js)·오늘의 NEXA(today.js)가
-     바로 다시 그리게 합니다.
-   · '건너뛰기'/닫기(×)/Escape 는 선택 없이 nexa:onboarded:v1 만 남기고 영역을 접으며,
-     [data-onboard-open] 버튼으로 언제든 다시 열어 기존 즐겨찾기를 유지한 채 편집할 수 있습니다. */
+/* NEXA — 첫 방문 비차단형 관심 게임 설정 V3 (의존성 없음)
+   · 첫 방문(nexa:onboarded:v1 없음 & nexa:favs:v1 비어 있음) 시
+     한 줄 안내([data-onboard-prompt])만 간결하게 표시합니다.
+   · 사용자가 '설정하기'([data-onboard-expand])를 누르면 게임 선택 영역([data-onboard-panel])이
+     자연스럽게 펼쳐지며, 고른 게임은 nexa:favs:v1 에 저장합니다.
+   · 이미 설정했거나 닫기/Escape 를 누른 사용자에게는 반복 안내하지 않으며,
+     [data-onboard-open]('편집'·'관심 게임 설정')으로 언제든 다시 열어 편집할 수 있습니다. */
 (function () {
   "use strict";
 
@@ -17,6 +15,9 @@
   var root = document.querySelector("[data-onboard]");
   if (!root) return;
 
+  var promptBar = root.querySelector ? root.querySelector("[data-onboard-prompt]") : null;
+  var panel = root.querySelector ? root.querySelector("[data-onboard-panel]") : null;
+  var expandBtn = root.querySelector ? root.querySelector("[data-onboard-expand]") : null;
   var grid = root.querySelector(".nx-onboard-grid");
   var doneBtn = root.querySelector("[data-onboard-done]");
   var hint = root.querySelector("[data-onboard-hint]");
@@ -59,7 +60,6 @@
     return list.filter(function (item) { return item && item.slug; });
   }
 
-  /* 같은 문서의 다른 스크립트(hub.js·today.js)와 다른 탭(/my/ 등)에 알립니다. */
   function notify() {
     var raw = null;
     try { raw = window.localStorage.getItem(FAV_KEY); } catch (error) {}
@@ -93,11 +93,20 @@
     });
   }
 
-  function syncOpeners(isOpen) {
+  function syncOpeners(isExpanded) {
     var list = openers && openers.length ? openers : (opener ? [opener] : []);
     Array.prototype.forEach.call(list, function (btn) {
-      if (btn && btn.setAttribute) btn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+      if (btn && btn.setAttribute) btn.setAttribute("aria-expanded", isExpanded ? "true" : "false");
     });
+    if (expandBtn && expandBtn.setAttribute) {
+      expandBtn.setAttribute("aria-expanded", isExpanded ? "true" : "false");
+    }
+    var popPick = document.querySelector ? document.querySelector("[data-popular-pick]") : null;
+    if (popPick) {
+      var hasFavs = favourites().length > 0;
+      var promptShowing = !root.hidden && promptBar && !promptBar.hidden;
+      popPick.hidden = hasFavs || promptShowing;
+    }
   }
 
   function sync() {
@@ -115,11 +124,20 @@
     if (hint) hint.hidden = picks.length > 0;
   }
 
-  function open(manual) {
+  function showPrompt() {
+    root.hidden = false;
+    if (promptBar) promptBar.hidden = false;
+    if (panel) panel.hidden = true;
+    syncOpeners(false);
+  }
+
+  function openPicker(manual) {
     openedManually = !!manual;
     if (manual) lastFocus = document.activeElement || null;
     syncFromFavorites();
     root.hidden = false;
+    if (promptBar) promptBar.hidden = true;
+    if (panel) panel.hidden = false;
     syncOpeners(true);
     sync();
     if (manual) {
@@ -133,6 +151,8 @@
 
   function close() {
     root.hidden = true;
+    if (promptBar) promptBar.hidden = true;
+    if (panel) panel.hidden = true;
     syncOpeners(false);
     if (openedManually && lastFocus && typeof lastFocus.focus === "function") {
       lastFocus.focus();
@@ -144,7 +164,6 @@
     write(ONBOARD_KEY, { v: 1, at: new Date().toISOString() });
   }
 
-  /* --- 선택 완료: 고른 게임을 즐겨찾기에 반영(기존 비온보딩 즐겨찾기 유지) --- */
   function save() {
     var picks = selected();
     if (!picks.length) return;
@@ -160,7 +179,6 @@
       if (s) pickedMap[s] = card;
     });
 
-    /* 기존 저장 순서를 최대한 보존하되, 이번 선택에서 해제한 온보딩 항목만 제거하고 새 선택을 추가 */
     var list = [];
     var have = {};
     existing.forEach(function (item) {
@@ -202,6 +220,9 @@
     });
   });
 
+  if (expandBtn) {
+    expandBtn.addEventListener("click", function () { openPicker(true); });
+  }
   Array.prototype.forEach.call(root.querySelectorAll("[data-onboard-skip]"), function (button) {
     button.addEventListener("click", skip);
   });
@@ -212,17 +233,33 @@
     if (!btn) return;
     btn.addEventListener("click", function (event) {
       if (event && event.preventDefault) event.preventDefault();
-      if (root.hidden) open(true);
-      else close();
+      var pickerOpen = !root.hidden && (!panel || !panel.hidden);
+      if (pickerOpen) close();
+      else openPicker(true);
     });
   });
 
   document.addEventListener("keydown", function (event) {
     if (event.key !== "Escape" || root.hidden) return;
+    if (panel && panel.hidden) return;
     skip();
   });
 
-  /* --- 첫 방문 판단 (비차단형 자동 펼침, 스크롤/포커스 강탈 없음) --- */
+  /* 즐겨찾기가 외부(카드 ★ 클릭 등)에서 추가되면 첫 방문 안내를 자동으로 접고 버튼 상태를 맞춥니다. */
+  try {
+    if (window && typeof window.addEventListener === "function") {
+      window.addEventListener("nexa:favs", function () {
+        if (favourites().length && !root.hidden && promptBar && !promptBar.hidden) {
+          finish();
+          close();
+        } else {
+          syncOpeners(!root.hidden && (!panel || !panel.hidden));
+        }
+      });
+    }
+  } catch (error) {}
+
+  /* --- 첫 방문 판단: 한 줄 안내만 가볍게 표시(강제 팝업·스크롤 잠금 없음) --- */
   var onboarded = read(ONBOARD_KEY, null);
   if (onboarded) {
     syncOpeners(false);
@@ -233,5 +270,8 @@
     syncOpeners(false);
     return;
   }
-  if (grid && grid.children && grid.children.length) open(false);
+  if (grid && grid.children && grid.children.length) {
+    if (promptBar) showPrompt();
+    else openPicker(false);
+  }
 })();

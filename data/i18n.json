@@ -499,9 +499,9 @@
       "zh-Hant": "我的 {n} 款遊戲"
     },
     "hub.today.codes": {
-      "ko": "미사용 리딤 코드",
-      "en": "Unused redeem codes",
-      "zh-Hant": "未使用兌換碼"
+      "ko": "공식 확인 코드",
+      "en": "Confirmed codes",
+      "zh-Hant": "官方確認兌換碼"
     },
     "hub.today.events": {
       "ko": "확인된 일정",
@@ -2029,9 +2029,9 @@
       "zh-Hant": "無限大角色"
     },
     "hub.quick.title": {
-      "ko": "지금 여는 화면",
-      "en": "Open now",
-      "zh-Hant": "立即開啟"
+      "ko": "추천 게임 도구",
+      "en": "Featured game tools",
+      "zh-Hant": "精選遊戲工具"
     },
     "hub.quick.more": {
       "ko": "도구 전체",
@@ -2899,9 +2899,9 @@
       "zh-Hant": "初聲、英文與簡稱都支援（例：ㄹ、lol、大亂鬥）"
     },
     "hub.fav.title": {
-      "ko": "내 즐겨찾기",
-      "en": "My favorites",
-      "zh-Hant": "我的收藏"
+      "ko": "내 게임",
+      "en": "My games",
+      "zh-Hant": "我的遊戲"
     },
     "hub.fav.empty": {
       "ko": "게임 카드의 ★를 누르면 여기에 모입니다.",
@@ -2997,6 +2997,46 @@
       "ko": "테마 전환",
       "en": "Toggle theme",
       "zh-Hant": "切換主題"
+    },
+    "hub.onboard.prompt": {
+      "ko": "관심 게임을 설정하고 맞춤 정보를 받아보세요.",
+      "en": "Pick your games for tailored codes, schedules & quests.",
+      "zh-Hant": "設定關注遊戲，取得個人化兌換碼、排程與任務。"
+    },
+    "hub.onboard.cta": {
+      "ko": "설정하기",
+      "en": "Set up",
+      "zh-Hant": "立即設定"
+    },
+    "hub.popular.other": {
+      "ko": "다른 게임 탐색",
+      "en": "Explore more games",
+      "zh-Hant": "探索更多遊戲"
+    },
+    "hub.popular.all_link": {
+      "ko": "전체 게임",
+      "en": "All games",
+      "zh-Hant": "全部遊戲"
+    },
+    "hub.my.edit": {
+      "ko": "편집",
+      "en": "Edit",
+      "zh-Hant": "編輯"
+    },
+    "lang.short.ko": {
+      "ko": "KO",
+      "en": "KO",
+      "zh-Hant": "KO"
+    },
+    "lang.short.en": {
+      "ko": "EN",
+      "en": "EN",
+      "zh-Hant": "EN"
+    },
+    "lang.short.zh-hant": {
+      "ko": "繁中",
+      "en": "繁中",
+      "zh-Hant": "繁中"
     }
   }
 }
