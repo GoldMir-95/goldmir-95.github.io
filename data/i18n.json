@@ -419,19 +419,19 @@
       "zh-Hant": "遊戲資訊站 · 14 款作品 · 3 種語言"
     },
     "hub.title": {
-      "ko": "티어표 · 계산기 · 도감 · 지도",
-      "en": "Tiers, calculators, databases, maps",
-      "zh-Hant": "梯度 · 計算器 · 圖鑑 · 地圖"
+      "ko": "티어표 · 계산기 · 도감 · 쿠폰 · 일정",
+      "en": "Tiers, calculators, databases, codes & schedules",
+      "zh-Hant": "梯度 · 計算器 · 圖鑑 · 兌換碼 · 行程"
     },
     "hub.title_accent": {
-      "ko": "플레이를 바꾸는 게임 데이터",
-      "en": "Game data that changes how you play",
-      "zh-Hant": "改變玩法的遊戲數據"
+      "ko": "내가 하는 모든 게임을 한곳에서",
+      "en": "All the games you play, in one place",
+      "zh-Hant": "你玩的每款遊戲，一站整合"
     },
     "hub.sub": {
-      "ko": "티어표부터 공략, 계산기까지. 지금 플레이하는 게임의 모든 정보를 찾아보세요.",
-      "en": "Tier lists, guides and calculators — everything about the game you are playing right now.",
-      "zh-Hant": "從梯度表到攻略與計算器，一次找到你正在玩的遊戲的所有資訊。"
+      "ko": "리딤 코드·일일 숙제·패치 일정부터 공략과 계산기까지 바로 찾으세요.",
+      "en": "Find redeem codes, schedules, daily quests, guides and calculators right away.",
+      "zh-Hant": "兌換碼、行程、每日任務、攻略與計算器，一站快速查找。"
     },
     "hub.stats.games": {
       "ko": "게임",
@@ -454,9 +454,9 @@
       "zh-Hant": "遊戲與頁面快速搜尋"
     },
     "hub.search.placeholder": {
-      "ko": "게임, 캐릭터, 계산기… (예: 무한대 캡틴)",
-      "en": "Game, character, calculator… (e.g. ananta captain)",
-      "zh-Hant": "遊戲、角色、計算器…（例：無限大 Captain）"
+      "ko": "게임·공략·코드 검색",
+      "en": "Search games & guides",
+      "zh-Hant": "搜尋遊戲、攻略、代碼"
     },
     "hub.search.hint": {
       "ko": "입력 즉시 좁혀집니다 · ↑↓ 이동 · Enter 열기",
@@ -499,14 +499,14 @@
       "zh-Hant": "我的 {n} 款遊戲"
     },
     "hub.today.codes": {
-      "ko": "미사용 쿠폰",
-      "en": "Unused coupons",
-      "zh-Hant": "未使用兌換碼"
+      "ko": "공식 확인 코드",
+      "en": "Confirmed codes",
+      "zh-Hant": "官方確認兌換碼"
     },
     "hub.today.events": {
-      "ko": "오늘 일정",
-      "en": "Today's schedule",
-      "zh-Hant": "今日行程"
+      "ko": "확인된 일정",
+      "en": "Confirmed schedule",
+      "zh-Hant": "已確認行程"
     },
     "hub.today.tasks": {
       "ko": "남은 숙제",
@@ -534,14 +534,14 @@
       "zh-Hant": "從收藏與最近瀏覽直接繼續。"
     },
     "hub.popular.title": {
-      "ko": "인기 게임·도구",
-      "en": "Popular games & tools",
-      "zh-Hant": "熱門遊戲與工具"
+      "ko": "추천 게임 허브",
+      "en": "Featured game hubs",
+      "zh-Hant": "精選遊戲專站"
     },
     "hub.popular.sub": {
-      "ko": "지금 가장 많이 찾는 타이틀부터.",
-      "en": "The titles people open first.",
-      "zh-Hant": "從現在最多人查看的作品開始。"
+      "ko": "주요 게임 허브와 도구부터 바로 탐색하세요.",
+      "en": "Start with our core game hubs and tools.",
+      "zh-Hant": "從主要遊戲專站與工具立即開始。"
     },
     "hub.onboard.title": {
       "ko": "어떤 게임을 플레이하시나요?",
@@ -549,9 +549,9 @@
       "zh-Hant": "你在玩哪些遊戲？"
     },
     "hub.onboard.sub": {
-      "ko": "고른 게임은 이 브라우저에만 저장되고, 홈과 MY NEXA가 그 기준으로 정리됩니다.",
-      "en": "Picks stay in this browser only, and the home page and MY NEXA follow them.",
-      "zh-Hant": "選擇只會存在這個瀏覽器，首頁與 MY NEXA 會依此整理。"
+      "ko": "관심 게임을 고르면 홈과 오늘의 NEXA가 내 게임 기준으로 맞춰집니다. (이 브라우저에만 저장)",
+      "en": "Pick your games to tailor Home and Today on NEXA. Saved in this browser only.",
+      "zh-Hant": "選擇關注遊戲即可自訂首頁與今日 NEXA（僅儲存在本瀏覽器）。"
     },
     "hub.onboard.done": {
       "ko": "선택 완료",
@@ -579,9 +579,9 @@
       "zh-Hant": "關閉"
     },
     "hub.onboard.reopen": {
-      "ko": "플레이하는 게임 고르기",
-      "en": "Choose the games you play",
-      "zh-Hant": "選擇你在玩的遊戲"
+      "ko": "관심 게임 설정",
+      "en": "Choose my games",
+      "zh-Hant": "設定關注遊戲"
     },
     "hub.card.release": {
       "ko": "출시",
@@ -2029,9 +2029,9 @@
       "zh-Hant": "無限大角色"
     },
     "hub.quick.title": {
-      "ko": "지금 여는 화면",
-      "en": "Open now",
-      "zh-Hant": "立即開啟"
+      "ko": "추천 게임 도구",
+      "en": "Featured game tools",
+      "zh-Hant": "精選遊戲工具"
     },
     "hub.quick.more": {
       "ko": "도구 전체",
@@ -2899,9 +2899,9 @@
       "zh-Hant": "初聲、英文與簡稱都支援（例：ㄹ、lol、大亂鬥）"
     },
     "hub.fav.title": {
-      "ko": "내 즐겨찾기",
-      "en": "My favorites",
-      "zh-Hant": "我的收藏"
+      "ko": "내 게임",
+      "en": "My games",
+      "zh-Hant": "我的遊戲"
     },
     "hub.fav.empty": {
       "ko": "게임 카드의 ★를 누르면 여기에 모입니다.",
@@ -2957,6 +2957,176 @@
       "ko": "허브는 한국어로 제공됩니다.",
       "en": "This hub is in Korean.",
       "zh-Hant": "此專站以韓文提供。"
+    },
+    "hub.onboard.badge": {
+      "ko": "맞춤 설정",
+      "en": "Personalize",
+      "zh-Hant": "個人化設定"
+    },
+    "hub.today.expiring": {
+      "ko": "7일 내 만료 임박 {n}건",
+      "en": "{n} expiring within 7d",
+      "zh-Hant": "7天內到期 {n} 筆"
+    },
+    "hub.today.ongoing": {
+      "ko": "진행 중 이벤트 {n}건",
+      "en": "{n} ongoing events",
+      "zh-Hant": "進行中活動 {n} 筆"
+    },
+    "hub.today.missing": {
+      "ko": "데이터 미확인",
+      "en": "Data unverified",
+      "zh-Hant": "資料未確認"
+    },
+    "hub.kr_badge": {
+      "ko": "KR",
+      "en": "KR",
+      "zh-Hant": "KR"
+    },
+    "hub.kr_tooltip": {
+      "ko": "한국어 전용 허브",
+      "en": "Korean-only hub",
+      "zh-Hant": "韓文專站"
+    },
+    "hub.kr_note": {
+      "ko": "KR 표기 항목은 한국어 인터페이스로 열립니다.",
+      "en": "Items marked KR currently open in Korean.",
+      "zh-Hant": "標示 KR 的項目目前以韓文介面提供。"
+    },
+    "label.theme": {
+      "ko": "테마 전환",
+      "en": "Toggle theme",
+      "zh-Hant": "切換主題"
+    },
+    "hub.onboard.prompt": {
+      "ko": "관심 게임을 설정하고 맞춤 정보를 받아보세요.",
+      "en": "Pick your games for tailored codes, schedules & quests.",
+      "zh-Hant": "設定關注遊戲，取得個人化兌換碼、排程與任務。"
+    },
+    "hub.onboard.cta": {
+      "ko": "설정하기",
+      "en": "Set up",
+      "zh-Hant": "立即設定"
+    },
+    "hub.popular.other": {
+      "ko": "다른 게임 탐색",
+      "en": "Explore more games",
+      "zh-Hant": "探索更多遊戲"
+    },
+    "hub.popular.all_link": {
+      "ko": "전체 게임",
+      "en": "All games",
+      "zh-Hant": "全部遊戲"
+    },
+    "hub.my.edit": {
+      "ko": "편집",
+      "en": "Edit",
+      "zh-Hant": "編輯"
+    },
+    "lang.short.ko": {
+      "ko": "KO",
+      "en": "KO",
+      "zh-Hant": "KO"
+    },
+    "lang.short.en": {
+      "ko": "EN",
+      "en": "EN",
+      "zh-Hant": "EN"
+    },
+    "lang.short.zh-hant": {
+      "ko": "繁中",
+      "en": "繁中",
+      "zh-Hant": "繁中"
+    },
+    "hub.pop.feat.silver-palace": {
+      "ko": "캐릭터 도감 · 공략 가이드",
+      "en": "Character codex · Guides",
+      "zh-Hant": "角色圖鑑 · 攻略指南"
+    },
+    "hub.pop.feat.lol": {
+      "ko": "증강 비교 · 챔피언 티어",
+      "en": "Augment picker · Tier list",
+      "zh-Hant": "強化比較 · 英雄梯度"
+    },
+    "hub.pop.feat.ananta": {
+      "ko": "캐릭터 도감 · 피해 계산기",
+      "en": "Characters · DPS calculator",
+      "zh-Hant": "角色圖鑑 · 傷害計算器"
+    },
+    "hub.pop.feat.genshin": {
+      "ko": "리딤 코드 · 캐릭터 도감",
+      "en": "Redeem codes · Characters",
+      "zh-Hant": "兌換碼 · 角色圖鑑"
+    },
+    "hub.pop.feat.starrail": {
+      "ko": "리딤 코드 · 파티 빌더",
+      "en": "Redeem codes · Team builder",
+      "zh-Hant": "兌換碼 · 隊伍配置"
+    },
+    "hub.pop.feat.wuwa": {
+      "ko": "공명자 도감 · 파밍 루틴",
+      "en": "Resonators · Farming routine",
+      "zh-Hant": "共鳴者圖鑑 · 刷取例行"
+    },
+    "hub.pop.feat.pokemon": {
+      "ko": "타입 상성 · 싱글 랭킹",
+      "en": "Type chart · Singles rank",
+      "zh-Hant": "屬性相性 · 單打排行"
+    },
+    "hub.pop.feat.tft": {
+      "ko": "아이템 조합 · 메타 덱",
+      "en": "Item recipes · Meta comps",
+      "zh-Hant": "裝備合成 · 版本陣容"
+    },
+    "hub.fav.removed": {
+      "ko": "{name} — 내 게임에서 제거했습니다.",
+      "en": "Removed {name} from My Games.",
+      "zh-Hant": "已從我的遊戲移除 {name}。"
+    },
+    "hub.fav.cleared": {
+      "ko": "내 게임 목록을 비웠습니다.",
+      "en": "Cleared My Games.",
+      "zh-Hant": "已清空我的遊戲。"
+    },
+    "hub.fav.undo": {
+      "ko": "실행 취소",
+      "en": "Undo",
+      "zh-Hant": "復原"
+    },
+    "hub.fav.remove_label": {
+      "ko": "{name} 내 게임에서 제거",
+      "en": "Remove {name} from My Games",
+      "zh-Hant": "從我的遊戲移除 {name}"
+    },
+    "hub.fold.more_games": {
+      "ko": "나머지 장르 더 보기",
+      "en": "Show more genres",
+      "zh-Hant": "查看更多類型"
+    },
+    "hub.fold.more_tools": {
+      "ko": "도구 {n}개 더 보기",
+      "en": "Show {n} more tools",
+      "zh-Hant": "查看更多 {n} 項工具"
+    },
+    "hub.fold.more_guides": {
+      "ko": "가이드 {n}편 더 보기",
+      "en": "Show {n} more guides",
+      "zh-Hant": "查看更多 {n} 篇攻略"
+    },
+    "hub.fold.more_roadmap": {
+      "ko": "출시 일정 {n}개 더 보기",
+      "en": "Show {n} more titles",
+      "zh-Hant": "查看更多 {n} 款遊戲"
+    },
+    "hub.fold.less": {
+      "ko": "접기",
+      "en": "Show less",
+      "zh-Hant": "收合"
+    },
+    "label.back_top": {
+      "ko": "맨 위로 이동",
+      "en": "Back to top",
+      "zh-Hant": "回到頂部"
     }
   }
 }

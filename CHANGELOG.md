@@ -7,6 +7,15 @@
 
 ## 2026-12-17
 
+### 14:50 — 업무 015 통합 릴리스: PR #6·#7·#12 통합 병합·전체 재빌드 (`release/integrate-pr-6-7-12-20261217`)
+- `source` `fab1188` 기준 통합 브랜치에 **#6(`f6f0a2c`) → #7(`8c0c77b`) → #12(`fac2625`)** 순서로 `--no-ff` 병합. 병합 전 `source`·#6·#7·#12 네 SHA를 원격에서 재확인해 변경 없음을 확인.
+- `CHANGELOG.md`·`HANDOFF.md`·`BUGS.md` 양쪽 기록 보존 병합(아래 `09:05~14:40` 항목 전부 유지). `BUGS.md`는 `B-15`(PR #5 배포 완료)·`B-18`(PR #7 해결)·`B-19`(PR #7 + #6 통합 검증)·`B-17`(홈 집계 연동 완료) 상태로 정리.
+- **PR #12의 `lol-data.new.json` 변경은 이번 릴리스에서 제외** — 화면에 쓰이지 않는 `win`/`pick` 필드 제거분만 빼고 `source` 원본을 유지(PR #12의 코드·화면·에셋 변경은 그대로 반영).
+- `dist/**`는 수동 병합·편집 없이 `python3 scripts/build.py --clean` 전체 재빌드로만 생성.
+- 검증: `build.py --clean` · `check_build.py` **오류 0 · 경고 0**(콘텐츠 114 · HTML 135) · `python3 -W error tests/run_js_tests.py` **20종 통과** · `tests/verify_codes_b19.py` **통과**(사용률 누적/활성 분리·게임 범위·★즐겨찾기·탭 복귀 재집계 포함) · Playwright Chromium 1280/390 주요 6화면(`/ko/`·`/codes/`·`/my/`·`/silver-palace/`·`/sts2/`·`/lol/`) 콘솔 오류 0·가로 스크롤 0·깨진 이미지 0.
+- 홈 `오늘의 NEXA` 코드 집계는 `official` 20건만 심김(`data-today-data` 확인) — `B-17` 홈 측 연동 완료.
+- `source` 병합과 운영 배포는 통합 PR의 `Build and test`·`PR screenshots` 검사 통과 후 1회.
+
 ### 14:40 — PR #6 사용률 정정: 만료된 사용 기록을 빼고 활성 사용 완료만 (리뷰 `PRR_kwDOWTwN6s8AAAABfJyB3Q`)
 - `site/static/js/nexa-shared-data.js`: `summarize()`가 사용 완료를 **누적(`used` = `usedTotal` = `totalUsed`)** 과 **활성(`activeUsed`)**·**만료(`expiredUsed`)** 로 나눠 반환. 저장된 사용 기록은 삭제·훼손 없이 보존하고, 사용률 분자에는 만료되지 않은 사용 완료만 쓴다.
 - `site/extra/codes/index.html`: 레일 사용률을 `activeUsed / active`로 계산하고 **100% 상한으로 가리던 처리를 제거**. `#rail-used`에 활성 사용 완료 수, `#rail-used-label`에 “개 사용 완료 · 이 브라우저에만 저장”과 만료 기록이 있으면 “(만료된 기록 N건은 누적에 보관)”을 병기해 누적 보존을 화면에 남긴다.
@@ -14,6 +23,14 @@
 - `tests/verify_codes_b19.py`: `usage_core_checks`(누적/활성/만료 사용 분리 · `activeUsed ≤ active` 불변식)와 `codes_usage_rate_check`(A=24h·B=48h, A 사용 **50%** → 저장값 그대로 25시간 뒤 **0%** → B 사용 **100%** → B 취소 **0%**, 진행 막대 `style.width`와 `#rail-meter-txt` 양쪽 · 만료된 A 기록 localStorage 보존) 회귀 테스트 추가.
 - **실제 브라우저(Playwright Chromium, 1280·390)**: `/codes/` 50%(막대 130px) → 0% → 100% → 0%, 만료 후 `rail-used` 0·“만료된 기록 1건은 누적에 보관”, 시계만 넘기고 저장값 불변. `/my/` 코드 수 1/1 → 0/1 → 1/1 동기화, 코드 사용률 미터 없음 확인. 스크린샷·리포트는 검증 산출물(저장소 미포함).
 - 검증: `build.py --clean` · `check_build.py` **오류 0 · 경고 0** · `run_js_tests.py` 19종 통과 · `verify_codes_b19.py` 통과. 병합·배포 없음, 이슈 자동 종료 키워드 없음.
+
+### 14:35 — 업무 014-B: 홈·MY 숙제 동기화 최종 안정화 (PR #7 추가 커밋 · 대기)
+- `site/static/js/today.js`: 구형(v1) `dailyKey`/`weeklyKey` 판정도 MY `loadTasks()+rollPeriods()`와 동일하게 게임별 서버 초기화 시각(`resetHourForGame`: 아시아 05:00·유럽 12:00·아메리카 18:00·LoL/TFT 00:00·미등록 05:00 KST)으로 통일, `localStorage` 원본 무변경 보장.
+- `tests/run_js_tests.py`: 아시아 실버 팰리스 기준 월요일 `2026-12-21 04:30`(차감 `5`) vs `05:00 KST`(초기화 `7`) 고정 시각·저장값 보존·MY 이관 일치·지역별 시각 회귀 테스트 추가.
+- 통합·실브라우저 검증: PR #6(`7c2a144`) 임시 worktree 통합(소스 충돌 0, 문서만 병합, `dist` 재빌드) 후 MY 방문 전후 일치(`5=2/7=5`, `7=0/7=7`), 새로고침·2탭·관심 게임 변경, 동일 게임 필터(`★ 내 즐겨찾기`) 쿠폰 사용/취소 및 만료 전후 일치 확인.
+
+### 20:15 — B-18/B-19 홈 측 수정 및 `source`(PR #11) 병합 (PR #7 추가 커밋 · 대기)
+- `today.js` v2 숙제(`dayKeys`/`weekKeys`)·v1 호환, 현재 시각 기준 코드 재판정, `build.py` 만료 원문·`official` 엄격화, `check_build.py` 5요소 행 검증, `run_today` 회귀 확장. `source` `fab1188` 병합(충돌 0), `dist` 는 재빌드로만 갱신.
 
 ### 13:40 — PR #6 최종 보완: 만료 코드가 활성으로 세어지던 문제 · 즐겨찾기 범위 집계 · 실제 브라우저 검증
 - `site/static/js/nexa-shared-data.js`: `summarize()`에 **`active`·`activeCount`(= `total` − `byStatus.expired`)·`expiredCount`** 추가. 원본 총계 `total`은 그대로 두고, 화면의 ‘활성’ 표시만 만료 확정 코드를 뺀다. 사용 완료 체크는 상태를 바꾸지 않으므로 활성 수를 줄이지 않는다.
@@ -39,6 +56,20 @@
 - `tests/verify_codes_b19.py`: QuickJS로 사용 체크/취소 복원, 7일·2일 경계, 만료 1초 전후, `verifying_expiry`·`unverified`·`user_reported_success` 제외(실데이터 포함)와 코드 센터·MY 인라인 스크립트 UI를 검증. `run_js_tests.py`(PR #7 충돌 방지)는 수정하지 않음.
 - 검증: `build.py --clean` · `check_build.py` 오류 0/경고 0 · `run_js_tests.py` 18종 통과 · `verify_codes_b19.py` 통과. PR #6 커밋·push(병합·배포 없음, 이슈 자동 종료 키워드 없음).
 
+### 10:55 — 업무 010-C V3 최종 UX 개선 및 회귀 테스트(#20) 추가 (브랜치 `feat/home-experience-v2`, PR #7 추가 커밋 · 대기)
+- **모바일 전체 페이지 길이 최적화 (`18,859→7,033px`, -62.7%)** (`scripts/build.py`, `site/static/css/style.css`, `site/static/js/hub.js`, `site/static/js/genre.js`): `#games` 모바일 2열 컴팩트 그리드 전환 및 `#games`·`#tools`·`#guides`·`#roadmap` 점진적 펼치기(`data-fold-wrap`/`data-fold-toggle`, SEO HTML·장르 필터 연동 100% 보존). PC 전체 길이도 `8,550→7,147px`(-16.4%) 정리.
+- **재방문자 개인화 중복 제거** (`site/static/js/hub.js`): `내 게임`에 등록된 게임은 `다른 게임 탐색`(#popular)에서 즉시 숨김, 추천 게임 8종 모두 등록 시 빈 섹션 자동 숨김(`#games` 전체 목록은 항상 유지).
+- **추천 게임 카드 실제 기능 표기** (`scripts/build.py`, `data/i18n.json`): 반복되던 `오픈월드 · RPG` 등 장르 문구 대신 8개 추천 게임 각각의 실제 제공 기능(예: LoL `증강 비교 · 챔피언 티어`, 원신 `리딤 코드 · 캐릭터 도감`, 실버 팰리스 `캐릭터 도감 · 공략 가이드`, TFT `아이템 조합 · 메타 덱`)을 3개 언어로 표기.
+- **모바일 세부 사용성** (`site/templates/base.html`, `app.js`, `hub.js`, `style.css`, `data/i18n.json`): 즐겨찾기 `★`·제거 `×` `stopPropagation` 및 `40px`/`36px` 터치 영역, 내 게임 제거·비우기 시 6초 복구 Undo 토스트(`[data-fav-undo-toast]`), 검색창 예시 문구 390px 3언어 잘림 해소, 하단 스크롤 상단 복귀 버튼(`[data-back-top]`), `:focus-visible` 포커스 링 강화.
+- **검증 및 병행 점검**: `check_build.py` 오류 0·경고 0, `run_js_tests.py` 20종 통과, Playwright 5해상도×3언어 overflow 0px. 별도 임시 worktree에서 Pickle PR #6 통합 시뮬레이션(업무 010-B) 및 일반 사용자 8종 시나리오 점검(업무 014) 완료(`BUGS.md` `B-18`·`B-19` 기록).
+
+### 10:20 — 업무 010-A 메인 홈 디자인 고도화 V3 (`c0348aa`, PR #7)
+- **PC·모바일 첫 화면 이미지 우선 재구성** (`scripts/build.py`, `site/static/css/style.css`): 히어로 우측 긴 패널 제거 및 가로형 `추천 게임 도구` 스트립(인기 순위 숫자 제거)으로 재설계, 배경 그리드 제거, 불필요한 여백·중복 소개 제거 → 첫 게임 이미지 시작 위치 **PC 1280×800 `609→381px`**, **모바일 390×844 `613→314px`**.
+- **모바일 간소화·브랜드 유지·언어 드롭다운** (`base.html`, `nexa-chrome.css`, `chrome.js`, `app.js`): 3언어 동시 노출→언어 선택 드롭다운(`[data-nx-lang]`)으로 전환, 모바일 `NEXA` 브랜드 텍스트 유지, 홈 첫 화면 중복 검색 버튼 및 모바일 키보드 단축키 힌트 숨김.
+- **신규 vs 재방문 동적 흐름 & 2단계 온보딩** (`hub.js`, `onboarding.js`, `build.py`): 신규 방문자는 `검색 → 한 줄 안내([설정하기]) → 추천 게임 허브 → 오늘의 NEXA → 추천 게임 도구`, 재방문자는 `검색 → 내 게임(커버 카드) · 최근 방문 → 개인화 오늘의 NEXA → 다른 게임 탐색` 순서 자동 전환.
+- **타이포그래피·SVG 아이콘·카드·데이터 신뢰성** (`style.css`, `build.py`, `data/i18n.json`): PC H1 `35.2px` / 모바일 H1 `25px` / 카드 제목 `16px` / 모바일 검색 `16px` 상향, 헤더·Today·검색·즐겨찾기(36~38px 터치 영역) 시스템 이모지→일관된 SVG 아이콘 교체, `today_stats`에서 미확인(`reported`/`verify`) 코드 제외(공식 확인 20건만 집계), 긴 스크롤 `html background-color` 보정.
+- **검증**: `check_build.py` 오류 0·경고 0, `run_js_tests.py` 19종(V3 회귀 포함) 통과, Playwright 5해상도×3언어×다크/라이트×신규/재방문 overflow 0px 및 V3 스크린샷 8종 확인.
+
 ### 10:06 — 업무 011-B 리딤 코드 신뢰성 개선 (브랜치 `fix/content-freshness-20261217`, PR #6 갱신)
 - `site/static/js/nexa-shared-data.js`: 5단계 상태(`official_active`·`user_reported_success`·`unverified`·`verifying_expiry`·`expired`)와 공통 판정 함수 `classifyCodeStatus(code, now)` 추가. `getEligibleCodes()`, `getCodesByStatus()` 추가. `summarize()`에 기본 미사용 수 `eligible`/`eligibleCount`(공식 확인 기준)·`eligibleTotal`·`userReportedSuccess`·`unverified`·`verifyingExpiry`·`excluded`·`notCounted`·`byStatus` 추가(기존 `unused` 등은 호환용 유지). JPOOH에 `report:"success"` 표시. 기존 `nexa:codes:used` 키·사용 기록·코드/만료 목록 유지.
 - `site/extra/codes/index.html`: 코드별 5단계 배지·색상, 정렬(공식 확인 우선), KPI '미사용 코드(공식 확인 기준)'을 `eligible / eligibleTotal`로 변경. 동적 상태별 집계 문구 추가. "지금 쓸 수 있는 코드" 제목·FAQ·noscript의 단정 표현을 조건부 안내(서버·계정·선착순·기간에 따라 교환 불가 가능)로 교체. 하드코딩된 "37개" 등 개수 문구 제거.
@@ -56,6 +87,14 @@
 - **홈/MY 코드 수 집계 이슈(B-17)**: 미검증·확인 중 16개가 '미사용/사용 가능한 코드' 수에 포함 → `build.py`·`today.js`·`summarize()` 수정이 필요해 별도 보고(공통 JS 변경 안 함).
 - `reports/content-freshness-2026-12-17.md` 갱신. 검증: `build.py --clean` · `check_build.py` · `run_js_tests.py` 재실행, `source` 병합·배포 안 함.
 
+### 09:40 — 업무 010 메인 홈 경험 v2 개선 및 회귀 테스트(#19) 추가 (`244ea9a`, PR #7)
+- `site/static/js/onboarding.js` · `scripts/build.py`: 첫 방문 강제 모달 제거 → 메인 화면 내부 비차단형 인라인 관심 게임 선택 영역(`role="region"`)으로 전환(건너뛰기·닫기·Escape·재실행 시 기존 즐겨찾기 사전 선택, 기존 `nexa:onboarded:v1`·`nexa:favs:v1` 호환 유지).
+- `site/static/css/style.css` · `scripts/build.py`: 히어로 좌측 컬럼에 컴팩트 `오늘의 NEXA` 통합 및 여백 최적화로 **PC 1280×800 첫 화면에서 주요 게임 4종 표지 이미지·게임명 노출**, 모바일 360·390px 헤더 유틸리티 정리(`overflow 0px`). 인기 순위 오해 문구를 정직한 추천 표현(`추천 게임 허브`)으로 교정.
+- `site/static/js/hub.js`: 신규 방문자 빈 즐겨찾기 박스 자동 숨김, 재방문자 즐겨찾기·최근 방문 우선 노출.
+- `site/static/js/today.js` · `scripts/build.py` · `scripts/check_build.py`: 실제 확인 데이터 기반 7일 내 만료 임박 코드·진행 중 이벤트 보조 배지 추가 및 `0건`(`zero`) vs 미확인(`missing`, `—`) 상태 명시 구분(원본 게임·일정·코드 데이터 무변경).
+- `data/i18n.json` · `site/templates/base.html` · `site/static/js/app.js`: `/en/`·`/zh-hant/`에서 한국어 전용 도구·허브 링크에 사전 `KR` 배지·안내 표시(다국어 지원 `ananta` 제외), 상단 헤더 다크/라이트 테마 전환 버튼(`nexa:theme:v1`) 및 라이트 모드 스타일 추가.
+- `tests/run_js_tests.py`: 비차단 온보딩 테스트 갱신 및 `run_home_v2_regressions`(#19) 추가(총 19종 통과). Playwright 5해상도(360·390·768·1280·1920px) × 3언어 × 다크/라이트 모드 검증 통과.
+
 ### 09:20 — 콘텐츠 최신성 전수 점검 및 검증된 데이터 갱신 (브랜치 `fix/content-freshness-20261217`, PR 대기)
 - `site/static/js/nexa-shared-data.js`: 확인 시각 `2026-12-17 09:20 KST`로 갱신. 원신 7.3 배포 코드 3종(`TSARITSASCALLTOARMS`·`AMONGSNEZHNAYA`·`ULBBS93Q1I7R`) 추가(활성 34→37), `TSARITSASCALLTOARMS`는 공식 공지 표기로 만료 `2027-01-16 00:59 KST` 등록. 스타레일 `2026HYFXOXO`·`REDVELVETFR1` 만료를 날짜(12-17)에서 정확 시각 `2026-12-18 00:59 KST`(원문 12-17 23:59 UTC+8)로 정정. `GS73XIABBB`·`GS73XOQOTQ` 중복 보상 제보 주석, `AZHGG7H2ZQZS`·`CDOF4X83H7X2`는 추적기 만료 분류·공식 미확인이라 "확인 중" 표시. 명조 `WUTHERINGGIFT` 출처를 12-17 확인 추적기로 교체, `SILVERPALACESPB` 상충 근거 병기.
 - `site/extra/calendar/index.html`: 스타레일 코드 만료를 `2026-12-18T00:59`로 이동, **명조 4.0 점검 시각 오류 수정**(05:00~12:00 KST, 기존 "06:00~13:00"은 환산 오류) 및 공식 라운지 출처로 교체, 롤토체스 19.2 주석·출처를 공식 패치 노트로 정정, 원신 7.3 Discord Quest 일정 추가(22→23건), 확인 시각·noscript·JSON-LD FAQ의 지난 문구 정정.
@@ -63,6 +102,9 @@
 - `data/i18n.json`·`data/apps.json`·`site/extra/my/index.html`: 활성 코드 37개·일정 23건·피드 16건으로 수치 정합화, 확인 날짜 갱신.
 - `reports/content-freshness-2026-12-17.md`: 게임별 점검표·출처·미확인 항목·자동 갱신 진단 기록.
 - 검증: `build.py --clean` · `check_build.py` 오류 0/경고 0 · `run_js_tests.py` 18종 통과. `source` 병합·운영 배포는 하지 않음(PR 검토 대기).
+
+### 09:05 — PR #5 병합 및 운영 자동 배포 완료 (`1472421`, 커밋 `73170bd`)
+- `1472421`: PR #5(`fix/hub-scroll-restoration` → `source`) 정상 병합 및 Run `49939338860` 3-job(`build-and-test` → `prepare-pages` → `deploy`) 성공. 라이브 6개 허브(`/lol/`, `/pokemon/`, `/maplestory/`, `/arc-raiders/`, `/tft/`, `/sts2/`) HTTP 200 및 `dist/` MD5 6/6 일치 확인.
 
 ## 2026-12-16
 

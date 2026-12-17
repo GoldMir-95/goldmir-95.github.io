@@ -32,6 +32,33 @@
     });
   }
 
+  /* --- 언어 선택 드롭다운 --- */
+  var langWrap = document.querySelector("[data-nx-lang]");
+  if (langWrap) {
+    var langBtn = langWrap.querySelector("[data-nx-lang-btn]");
+    var langMenu = langWrap.querySelector("[data-nx-lang-menu]");
+    if (langBtn && langMenu) {
+      var langOpen = function () { return langMenu.hidden === false; };
+      var setLang = function (open) {
+        langMenu.hidden = !open;
+        langBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      };
+      langBtn.addEventListener("click", function () {
+        setLang(langMenu.hidden === true);
+      });
+      document.addEventListener("click", function (event) {
+        if (!langOpen()) return;
+        if (langWrap.contains(event.target)) return;
+        setLang(false);
+      });
+      document.addEventListener("keydown", function (event) {
+        if (event.key !== "Escape" || !langOpen()) return;
+        setLang(false);
+        langBtn.focus();
+      });
+    }
+  }
+
   /* --- '전체 게임' 드롭다운 --- */
   var mega = document.querySelector("[data-nx-mega]");
   if (!mega) return;

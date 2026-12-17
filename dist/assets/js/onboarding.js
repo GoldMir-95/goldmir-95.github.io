@@ -1,10 +1,10 @@
-/* NEXA — 첫 방문 관심 게임 선택 (P1 #07, 의존성 없음)
-   · nexa:onboarded:v1 이 없고 nexa:favs:v1 이 비어 있을 때만 한 번 뜹니다.
-   · 고른 게임은 nexa:favs:v1 에 홈 즐겨찾기와 같은 형식으로 저장합니다
-     — [{ slug, name, url, color, img }] — 로그인 없이 이 브라우저에만 남습니다.
-   · 저장하면 storage 이벤트와 nexa:favs 이벤트를 함께 쏘아 홈(hub.js)·오늘의 NEXA(today.js)가
-     바로 다시 그리게 합니다. /my/·/feed/ 등 다른 화면도 같은 키를 읽습니다.
-   · '건너뛰기'는 선택 없이 nexa:onboarded:v1 만 남겨 다시 묻지 않습니다. */
+/* NEXA — 첫 방문 비차단형 관심 게임 설정 V3 (의존성 없음)
+   · 첫 방문(nexa:onboarded:v1 없음 & nexa:favs:v1 비어 있음) 시
+     한 줄 안내([data-onboard-prompt])만 간결하게 표시합니다.
+   · 사용자가 '설정하기'([data-onboard-expand])를 누르면 게임 선택 영역([data-onboard-panel])이
+     자연스럽게 펼쳐지며, 고른 게임은 nexa:favs:v1 에 저장합니다.
+   · 이미 설정했거나 닫기/Escape 를 누른 사용자에게는 반복 안내하지 않으며,
+     [data-onboard-open]('편집'·'관심 게임 설정')으로 언제든 다시 열어 편집할 수 있습니다. */
 (function () {
   "use strict";
 
@@ -15,13 +15,17 @@
   var root = document.querySelector("[data-onboard]");
   if (!root) return;
 
-  var panel = root.querySelector("[data-onboard-panel]");
+  var promptBar = root.querySelector ? root.querySelector("[data-onboard-prompt]") : null;
+  var panel = root.querySelector ? root.querySelector("[data-onboard-panel]") : null;
+  var expandBtn = root.querySelector ? root.querySelector("[data-onboard-expand]") : null;
   var grid = root.querySelector(".nx-onboard-grid");
   var doneBtn = root.querySelector("[data-onboard-done]");
   var hint = root.querySelector("[data-onboard-hint]");
-  var opener = document.querySelector("[data-onboard-open]");
+  var openers = document.querySelectorAll ? document.querySelectorAll("[data-onboard-open]") : [];
+  var opener = openers && openers.length ? openers[0] : document.querySelector("[data-onboard-open]");
   var cards = root.querySelectorAll ? root.querySelectorAll("[data-onboard-game]") : [];
   var labels = readLabels();
+  var openedManually = false;
   var lastFocus = null;
 
   function readLabels() {
@@ -56,7 +60,6 @@
     return list.filter(function (item) { return item && item.slug; });
   }
 
-  /* 같은 문서의 다른 스크립트(hub.js·today.js)와 다른 탭(/my/ 등)에 알립니다. */
   function notify() {
     var raw = null;
     try { raw = window.localStorage.getItem(FAV_KEY); } catch (error) {}
@@ -81,6 +84,31 @@
     return picks;
   }
 
+  function syncFromFavorites() {
+    var mine = {};
+    favourites().forEach(function (item) { mine[item.slug] = true; });
+    Array.prototype.forEach.call(cards, function (card) {
+      var slug = card.getAttribute("data-onboard-game");
+      card.setAttribute("aria-pressed", slug && mine[slug] ? "true" : "false");
+    });
+  }
+
+  function syncOpeners(isExpanded) {
+    var list = openers && openers.length ? openers : (opener ? [opener] : []);
+    Array.prototype.forEach.call(list, function (btn) {
+      if (btn && btn.setAttribute) btn.setAttribute("aria-expanded", isExpanded ? "true" : "false");
+    });
+    if (expandBtn && expandBtn.setAttribute) {
+      expandBtn.setAttribute("aria-expanded", isExpanded ? "true" : "false");
+    }
+    var popPick = document.querySelector ? document.querySelector("[data-popular-pick]") : null;
+    if (popPick) {
+      var hasFavs = favourites().length > 0;
+      var promptShowing = !root.hidden && promptBar && !promptBar.hidden;
+      popPick.hidden = hasFavs || promptShowing;
+    }
+  }
+
   function sync() {
     var picks = selected();
     Array.prototype.forEach.call(cards, function (card) {
@@ -96,33 +124,70 @@
     if (hint) hint.hidden = picks.length > 0;
   }
 
-  function open() {
-    if (!root.hidden) return;
-    lastFocus = document.activeElement || null;
+  function showPrompt() {
     root.hidden = false;
-    if (document.body && document.body.classList) document.body.classList.add("is-onboard-open");
+    if (promptBar) promptBar.hidden = false;
+    if (panel) panel.hidden = true;
+    syncOpeners(false);
+  }
+
+  function openPicker(manual) {
+    openedManually = !!manual;
+    if (manual) lastFocus = document.activeElement || null;
+    syncFromFavorites();
+    root.hidden = false;
+    if (promptBar) promptBar.hidden = true;
+    if (panel) panel.hidden = false;
+    syncOpeners(true);
     sync();
-    var first = cards[0];
-    if (first && typeof first.focus === "function") first.focus();
+    if (manual) {
+      if (typeof root.scrollIntoView === "function") {
+        try { root.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) {}
+      }
+      var first = cards[0];
+      if (first && typeof first.focus === "function") first.focus();
+    }
   }
 
   function close() {
     root.hidden = true;
-    if (document.body && document.body.classList) document.body.classList.remove("is-onboard-open");
-    if (lastFocus && typeof lastFocus.focus === "function") lastFocus.focus();
+    if (promptBar) promptBar.hidden = true;
+    if (panel) panel.hidden = true;
+    syncOpeners(false);
+    if (openedManually && lastFocus && typeof lastFocus.focus === "function") {
+      lastFocus.focus();
+    }
+    openedManually = false;
   }
 
   function finish() {
     write(ONBOARD_KEY, { v: 1, at: new Date().toISOString() });
   }
 
-  /* --- 선택 완료: 고른 게임을 즐겨찾기에 합칩니다 --- */
   function save() {
     var picks = selected();
     if (!picks.length) return;
-    var list = favourites();
+    var existing = favourites();
+    var onboardSlugs = {};
+    Array.prototype.forEach.call(cards, function (card) {
+      var s = card.getAttribute("data-onboard-game");
+      if (s) onboardSlugs[s] = true;
+    });
+    var pickedMap = {};
+    picks.forEach(function (card) {
+      var s = card.getAttribute("data-onboard-game");
+      if (s) pickedMap[s] = card;
+    });
+
+    var list = [];
     var have = {};
-    list.forEach(function (item) { have[item.slug] = true; });
+    existing.forEach(function (item) {
+      if (!item || !item.slug) return;
+      if (onboardSlugs[item.slug] && !pickedMap[item.slug]) return;
+      if (have[item.slug]) return;
+      list.push(item);
+      have[item.slug] = true;
+    });
     picks.forEach(function (card) {
       var slug = card.getAttribute("data-onboard-game");
       if (!slug || have[slug]) return;
@@ -155,32 +220,58 @@
     });
   });
 
+  if (expandBtn) {
+    expandBtn.addEventListener("click", function () { openPicker(true); });
+  }
   Array.prototype.forEach.call(root.querySelectorAll("[data-onboard-skip]"), function (button) {
     button.addEventListener("click", skip);
   });
   if (doneBtn) doneBtn.addEventListener("click", save);
-  if (opener) {
-    opener.addEventListener("click", function (event) {
-      event.preventDefault();
-      open();
+
+  var openerList = openers && openers.length ? openers : (opener ? [opener] : []);
+  Array.prototype.forEach.call(openerList, function (btn) {
+    if (!btn) return;
+    btn.addEventListener("click", function (event) {
+      if (event && event.preventDefault) event.preventDefault();
+      var pickerOpen = !root.hidden && (!panel || !panel.hidden);
+      if (pickerOpen) close();
+      else openPicker(true);
     });
-  }
+  });
+
   document.addEventListener("keydown", function (event) {
     if (event.key !== "Escape" || root.hidden) return;
+    if (panel && panel.hidden) return;
     skip();
   });
-  /* 바깥을 눌러도 닫습니다(선택은 저장하지 않음). */
-  if (panel) {
-    panel.addEventListener("click", function (event) { event.stopPropagation(); });
-  }
 
-  /* --- 첫 방문 판단 --- */
+  /* 즐겨찾기가 외부(카드 ★ 클릭 등)에서 추가되면 첫 방문 안내를 자동으로 접고 버튼 상태를 맞춥니다. */
+  try {
+    if (window && typeof window.addEventListener === "function") {
+      window.addEventListener("nexa:favs", function () {
+        if (favourites().length && !root.hidden && promptBar && !promptBar.hidden) {
+          finish();
+          close();
+        } else {
+          syncOpeners(!root.hidden && (!panel || !panel.hidden));
+        }
+      });
+    }
+  } catch (error) {}
+
+  /* --- 첫 방문 판단: 한 줄 안내만 가볍게 표시(강제 팝업·스크롤 잠금 없음) --- */
   var onboarded = read(ONBOARD_KEY, null);
-  if (onboarded) return;
-  if (favourites().length) {
-    /* 이미 ★로 즐겨찾기를 만든 사람에게는 묻지 않습니다. */
-    finish();
+  if (onboarded) {
+    syncOpeners(false);
     return;
   }
-  if (grid && grid.children && grid.children.length) open();
+  if (favourites().length) {
+    finish();
+    syncOpeners(false);
+    return;
+  }
+  if (grid && grid.children && grid.children.length) {
+    if (promptBar) showPrompt();
+    else openPicker(false);
+  }
 })();

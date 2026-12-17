@@ -30,6 +30,16 @@
       for (var j = 0; j < inside.length; j++) if (!inside[j].hidden) left++;
       block.hidden = left === 0;
     }
+    var blocksWrap = document.querySelector("[data-genre-blocks]");
+    if (blocksWrap && blocksWrap.setAttribute) {
+      if (genre === "all") {
+        if (blocksWrap.removeAttribute) blocksWrap.removeAttribute("data-fold-filtered");
+      } else {
+        blocksWrap.setAttribute("data-fold-filtered", "true");
+      }
+    }
+    var foldBar = document.querySelector('[data-fold-bar="games"]');
+    if (foldBar) foldBar.hidden = (genre !== "all");
     return shown;
   };
 

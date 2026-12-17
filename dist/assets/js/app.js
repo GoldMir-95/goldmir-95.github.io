@@ -91,5 +91,63 @@
     if (event.key === "Escape") closeSearch();
   });
 
-  window.__MIRUI__ = { openSearch: openSearch, closeSearch: closeSearch };
+  /* ---- 다크 / 라이트 테마 전환 ---- */
+  var THEME_KEY = "nexa:theme:v1";
+  function applyTheme(next) {
+    var mode = next === "light" ? "light" : "dark";
+    try {
+      if (document.documentElement) {
+        if (mode === "light") document.documentElement.setAttribute("data-theme", "light");
+        else document.documentElement.removeAttribute("data-theme");
+      }
+    } catch (e) {}
+    Array.prototype.forEach.call(document.querySelectorAll("[data-theme-toggle]"), function (btn) {
+      btn.setAttribute("aria-pressed", mode === "light" ? "true" : "false");
+    });
+  }
+  try {
+    var savedTheme = window.localStorage && window.localStorage.getItem(THEME_KEY);
+    if (savedTheme === "light" || savedTheme === "dark") applyTheme(savedTheme);
+  } catch (e) {}
+  Array.prototype.forEach.call(document.querySelectorAll("[data-theme-toggle]"), function (btn) {
+    btn.addEventListener("click", function () {
+      var cur = document.documentElement && document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+      var next = cur === "light" ? "dark" : "light";
+      applyTheme(next);
+      try { if (window.localStorage) window.localStorage.setItem(THEME_KEY, next); } catch (e) {}
+    });
+  });
+
+  /* ---- 홈 첫 화면 중복 검색 버튼 정리 + 맨 위로 버튼 ---- */
+  try {
+    var topHeader = document.querySelector(".nx-top");
+    var isHub = !!(document.body && document.body.getAttribute && document.body.getAttribute("data-page") === "hub");
+    var backTop = document.querySelector("[data-back-top]");
+    var syncScrollUi = function () {
+      var y = window.scrollY || 0;
+      if (topHeader && isHub && topHeader.classList) topHeader.classList.toggle("is-scrolled", y > 190);
+      if (backTop) backTop.hidden = y < 560;
+    };
+    syncScrollUi();
+    if (window && typeof window.addEventListener === "function") {
+      window.addEventListener("scroll", syncScrollUi, { passive: true });
+    }
+    if (backTop && typeof backTop.addEventListener === "function") {
+      backTop.addEventListener("click", function () {
+        var reduce = false;
+        try {
+          reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+        } catch (err) {}
+        try {
+          if (typeof window.scrollTo === "function") {
+            window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+          }
+        } catch (err) {
+          if (typeof window.scrollTo === "function") window.scrollTo(0, 0);
+        }
+      });
+    }
+  } catch (e) {}
+
+  window.__MIRUI__ = { openSearch: openSearch, closeSearch: closeSearch, applyTheme: applyTheme };
 })();

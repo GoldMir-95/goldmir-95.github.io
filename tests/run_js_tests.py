@@ -1208,9 +1208,11 @@ def run_today() -> int:
     sample_payload = {
         "date": "2026-12-16",
         "codes": [
-            ["silver", "silver-palace", "C1"],
-            ["silver", "silver-palace", "C2"],
-            ["genshin", "genshin", "G1"],
+            ["silver", "silver-palace", "C1", "", "official"],
+            ["silver", "silver-palace", "C2", "2099-01-01", "official"],
+            ["genshin", "genshin", "G1", "", "official"],
+            ["genshin", "genshin", "OLD", "2000-01-01", "official"],
+            ["genshin", "genshin", "NOSTATUS", "", ""],
         ],
         "events": [
             ["silver-palace", "2026-12-15", "2026-12-18"],
@@ -1247,7 +1249,7 @@ def run_today() -> int:
 
     # 3) 즐겨찾기 범위 축소 + 사용 코드 차감 + 오늘/이번주 숙제 완료 차감
     ctx.eval(r'''
-    var dayKey = window.__NEXATODAY__.periodDay(4, new Date());
+    var dayKey = window.__NEXATODAY__.periodDay(window.__NEXATODAY__.resetHourForGame("silver-palace", {}), new Date());
     var weekKey = window.__NEXATODAY__.periodWeek(dayKey);
     window.localStorage.setItem("nexa:favs:v1", JSON.stringify([{ slug: "silver-palace" }]));
     window.localStorage.setItem("nexa:codes:used", JSON.stringify({ "silver:C1": true }));
@@ -1266,7 +1268,7 @@ def run_today() -> int:
 
     # 4) 지난 날짜 dailyKey 는 오늘 완료로 차감되지 않아야 함
     ctx.eval(r'''
-    var curWeek = window.__NEXATODAY__.periodWeek(window.__NEXATODAY__.periodDay(4, new Date()));
+    var curWeek = window.__NEXATODAY__.periodWeek(window.__NEXATODAY__.periodDay(window.__NEXATODAY__.resetHourForGame("silver-palace", {}), new Date()));
     window.localStorage.setItem("nexa:my:tasks:v1", JSON.stringify({
       reset: "04",
       dailyKey: "1999-01-01",
@@ -1295,6 +1297,185 @@ def run_today() -> int:
     ctx.eval('window.localStorage.setItem("nexa:favs:v1", "{bad"); window.localStorage.setItem("nexa:codes:used", "{bad"); window.localStorage.setItem("nexa:my:tasks:v1", "[]"); window.__NEXATODAY__.apply();')
     if ctx.eval('__values.codes.textContent') != "3" or ctx.eval('__values.tasks.textContent') != "5":
         problems.append("손상된 localStorage 복구 실패")
+
+    # 7) B-18: MY v2(dayKeys/weekKeys) 호환 · 게임별 경계 · 다른 게임 기록 보존 · 손상 데이터
+    ctx.eval(f"__payloadEl.textContent = {json.dumps(json.dumps(sample_payload))};")
+    ctx.eval('window.localStorage.setItem("nexa:favs:v1", "[]"); window.localStorage.setItem("nexa:codes:used", "{}");')
+    ctx.eval(r"""
+    var __NOW = new Date("2026-12-16T12:00:00+09:00");
+    var __dk = window.__NEXATODAY__.periodDay(window.__NEXATODAY__.resetHourForGame("silver-palace", {}), __NOW);
+    var __wk = window.__NEXATODAY__.periodWeek(__dk);
+    var __gk = window.__NEXATODAY__.periodDay(window.__NEXATODAY__.resetHourForGame("genshin", {}), __NOW);
+    var __gw = window.__NEXATODAY__.periodWeek(__gk);
+    window.__v2 = function (done) {
+      window.localStorage.setItem("nexa:my:tasks:v1", JSON.stringify({
+        v: 2,
+        dayKeys: { "silver-palace": __dk, "genshin": __gk },
+        weekKeys: { "silver-palace": __wk, "genshin": __gw },
+        dailyDone: done.d || {}, weeklyDone: done.w || {}
+      }));
+      window.__NEXATODAY__.apply(__NOW);
+      return __values.tasks.textContent;
+    };
+    """)
+    base_left = ctx.eval('window.__v2({})')
+    one_done = ctx.eval('window.__v2({d: {"silver-palace:d1": true}})')
+    two_done = ctx.eval('window.__v2({d: {"silver-palace:d1": true, "genshin:gd1": true}, w: {"silver-palace:w1": true}})')
+    undone = ctx.eval('window.__v2({})')
+    if base_left != "5" or one_done != "4" or two_done != "2" or undone != "5":
+        problems.append(f"B-18 v2 숙제 체크/해제 집계 오류: {base_left}/{one_done}/{two_done}/{undone} (기대 5/4/2/5)")
+    # 일일 키가 지난 게임만 초기화, 다른 게임 기록은 보존
+    stale = ctx.eval(r"""
+      window.localStorage.setItem("nexa:my:tasks:v1", JSON.stringify({
+        v: 2, dayKeys: { "silver-palace": "1999-01-01", "genshin": __gk },
+        weekKeys: { "silver-palace": __wk, "genshin": __gw },
+        dailyDone: { "silver-palace:d1": true, "genshin:gd1": true }, weeklyDone: { "silver-palace:w1": true }
+      }));
+      window.__NEXATODAY__.apply(__NOW); __values.tasks.textContent;""")
+    if stale != "3":
+        problems.append(f"B-18 게임별 일일 키 경계 오류: {stale} (기대 3: silver d1 초기화, genshin gd1·silver w1 유지)")
+    # 주간 키 경계(지난 주)
+    stale_w = ctx.eval(r"""
+      window.localStorage.setItem("nexa:my:tasks:v1", JSON.stringify({
+        v: 2, dayKeys: { "silver-palace": __dk, "genshin": __gk },
+        weekKeys: { "silver-palace": "1999-01-04", "genshin": __gw },
+        dailyDone: {}, weeklyDone: { "silver-palace:w1": true, "genshin:gw1": true }
+      }));
+      window.__NEXATODAY__.apply(__NOW); __values.tasks.textContent;""")
+    if stale_w != "4":
+        problems.append(f"B-18 주간 키 경계 오류: {stale_w} (기대 4)")
+    # 게임별 초기화 시각: LoL/TFT 00시 vs 일반 지역 기준
+    rh = ctx.eval('JSON.stringify([window.__NEXATODAY__.resetHourForGame("lol", {}), window.__NEXATODAY__.resetHourForGame("silver-palace", {})])')
+    if json.loads(rh)[0] != 0 or json.loads(rh)[1] == 0:
+        problems.append(f"B-18 게임별 초기화 시각 오류: {rh}")
+    # 손상 데이터 여러 형태
+    for bad in ('"str"', '123', 'null', '{"v":2,"dayKeys":"x","weekKeys":[],"dailyDone":5}', '{"v":2,"dayKeys":{"silver-palace":7}}'):
+        out = ctx.eval(f'window.localStorage.setItem("nexa:my:tasks:v1", {json.dumps(bad)}); window.__NEXATODAY__.apply(__NOW); __values.tasks.textContent;')
+        if out != "5":
+            problems.append(f"B-18 손상 숙제 저장소 복구 실패({bad}): {out}")
+    # 즐겨찾기 필터 + 다른 게임 기록 미반영
+    fav_out = ctx.eval(r"""
+      window.localStorage.setItem("nexa:favs:v1", JSON.stringify([{ slug: "genshin" }]));
+      window.__v2({d: {"genshin:gd1": true, "silver-palace:d1": true}});""")
+    if fav_out != "1":
+        problems.append(f"B-18 즐겨찾기 필터 숙제 집계 오류: {fav_out} (기대 1)")
+
+    # 7-B) 업무 014-B: 구형(v1) 숙제 저장 기록의 월요일 04:30 vs 05:00 KST 초기화 경계(아시아 실버 팰리스) · 지역별 시각 · 저장값 보존
+    ctx.eval(r"""
+      var __spPayload = {
+        date: "2026-12-21",
+        codes: [], events: [], news: [],
+        tasks: {
+          "silver-palace": {
+            d: ["d-stamina", "d-commission", "d-login", "d-shop"],
+            w: ["w-directive", "w-boss", "w-arena"]
+          },
+          "lol": { d: ["d-win"], w: ["w-clash"] }
+        },
+        taskDefault: ["silver-palace"]
+      };
+      __payloadEl.textContent = JSON.stringify(__spPayload);
+      window.localStorage.setItem("nexa:favs:v1", JSON.stringify([{ slug: "silver-palace" }]));
+      window.__rawV1 = JSON.stringify({
+        reset: "04",
+        dailyKey: "2026-12-20",
+        weeklyKey: "2026-12-14",
+        dailyDone: { "silver-palace:d-stamina": true },
+        weeklyDone: { "silver-palace:w-directive": true }
+      });
+      window.localStorage.setItem("nexa:my:tasks:v1", window.__rawV1);
+      window.__NEXATODAY__.apply(new Date("2026-12-21T04:30:00+09:00"));
+      window.__v1At0430 = __values.tasks.textContent;
+      window.__rawAfter0430 = window.localStorage.getItem("nexa:my:tasks:v1");
+      window.__NEXATODAY__.apply(new Date("2026-12-21T05:00:00+09:00"));
+      window.__v1At0500 = __values.tasks.textContent;
+      window.__rawAfter0500 = window.localStorage.getItem("nexa:my:tasks:v1");
+      // MY 방문(이관) 직후 동일 시각(04:30) 비교: dayKeys/weekKeys 로 이관되어도 수치 동일(5)
+      window.localStorage.setItem("nexa:my:tasks:v1", JSON.stringify({
+        v: 2, region: "asia", games: { "silver-palace": true },
+        dayKeys: { "silver-palace": "2026-12-20" },
+        weekKeys: { "silver-palace": "2026-12-14" },
+        dailyDone: { "silver-palace:d-stamina": true },
+        weeklyDone: { "silver-palace:w-directive": true }
+      }));
+      window.__NEXATODAY__.apply(new Date("2026-12-21T04:30:00+09:00"));
+      window.__v2At0430 = __values.tasks.textContent;
+      window.__NEXATODAY__.apply(new Date("2026-12-21T05:00:00+09:00"));
+      window.__v2At0500 = __values.tasks.textContent;
+    """)
+    v1_0430 = ctx.eval('window.__v1At0430')
+    v1_0500 = ctx.eval('window.__v1At0500')
+    v2_0430 = ctx.eval('window.__v2At0430')
+    v2_0500 = ctx.eval('window.__v2At0500')
+    preserved = ctx.eval('window.__rawAfter0430 === window.__rawV1 && window.__rawAfter0500 === window.__rawV1')
+    if (v1_0430, v1_0500, v2_0430, v2_0500) != ("5", "7", "5", "7") or not preserved:
+        problems.append(f"014-B 구형 v1 월 04:30/05:00 경계 또는 저장값 보존 오류: v1=({v1_0430},{v1_0500}) v2=({v2_0430},{v2_0500}) preserved={preserved}")
+    # 지역별 서버 초기화 시각(asia=5, europe=12, america=18, lol/tft=0, 미등록=5)
+    reg_hours = json.loads(ctx.eval('''JSON.stringify([
+      window.__NEXATODAY__.resetHourForGame("silver-palace", {region:"asia"}),
+      window.__NEXATODAY__.resetHourForGame("silver-palace", {region:"europe"}),
+      window.__NEXATODAY__.resetHourForGame("silver-palace", {region:"america"}),
+      window.__NEXATODAY__.resetHourForGame("lol", {region:"america"}),
+      window.__NEXATODAY__.resetHourForGame("tft", {region:"europe"}),
+      window.__NEXATODAY__.resetHourForGame("unknown-game", {reset:"00"})
+    ])'''))
+    if reg_hours != [5, 12, 18, 0, 0, 5]:
+        problems.append(f"014-B 지역/게임별 초기화 시각 불일치: {reg_hours} (기대 [5, 12, 18, 0, 0, 5])")
+    # 복구: 이후 B-19 테스트용 payload 복원
+    ctx.eval(f"__payloadEl.textContent = {json.dumps(json.dumps(sample_payload))};")
+    ctx.eval('window.localStorage.setItem("nexa:favs:v1", "[]");')
+
+    # 8) B-19: 시각 주입 만료 경계 · 7일 경계 · 상태 누락 · 사용 처리 · NEXA_CODES 판정 일치
+    ev = lambda entry, now: ctx.eval(f'JSON.stringify(window.__NEXATODAY__.classifyCode({json.dumps(entry)}, new Date({json.dumps(now)})))')
+    exact = ["silver", "silver-palace", "X", "2026-12-18T01:00:00+09:00", "official"]
+    before = json.loads(ev(exact, "2026-12-18T00:59:00+09:00"))
+    after = json.loads(ev(exact, "2026-12-18T01:00:00+09:00"))
+    if before != "official_active" or after == "official_active":
+        problems.append(f"B-19 정확한 만료 시각 경계 오류: before={before} after={after}")
+    day_entry = ["silver", "silver-palace", "Y", "2026-12-23", "official"]
+    d7 = json.loads(ev(day_entry, "2026-12-16T09:00:00+09:00"))
+    d8 = json.loads(ev(day_entry, "2026-12-15T09:00:00+09:00"))
+    gone = json.loads(ev(day_entry, "2026-12-24T09:00:00+09:00"))
+    if gone == "official_active" or d7 != "official_active" or d8 != "official_active":
+        problems.append(f"B-19 날짜 기준 만료 판정 오류: d7={d7} d8={d8} gone={gone}")
+    missing = json.loads(ev(["silver", "silver-palace", "Z", "", ""], "2026-12-16T09:00:00+09:00"))
+    if missing == "official_active":
+        problems.append(f"B-19 상태 누락 코드가 확정으로 판정됨: {missing}")
+    # 만료 임박 배지는 확정·미사용·기간 내 코드만 (사용 처리 시 감소)
+    ctx.eval(r"""
+      var __sp = JSON.parse(__payloadEl.textContent);
+      __sp.codes = [["silver","silver-palace","S1","2026-12-18","official"],["silver","silver-palace","S2","2026-12-18","official"]];
+      __payloadEl.textContent = JSON.stringify(__sp);
+      window.localStorage.setItem("nexa:codes:used", "{}");
+      window.__NEXATODAY__.apply(new Date("2026-12-16T12:00:00+09:00"));
+    """)
+    c_before = ctx.eval('__values.codes.textContent')
+    ctx.eval('window.localStorage.setItem("nexa:codes:used", JSON.stringify({"silver:S1": true})); window.__NEXATODAY__.apply(new Date("2026-12-16T12:00:00+09:00"));')
+    c_used = ctx.eval('__values.codes.textContent')
+    ctx.eval('window.localStorage.setItem("nexa:codes:used", "{}"); window.__NEXATODAY__.apply(new Date("2026-12-19T00:00:00+09:00"));')
+    c_expired = ctx.eval('__values.codes.textContent')
+    if (c_before, c_used, c_expired) != ("2", "1", "0"):
+        problems.append(f"B-19 사용/만료 전후 집계 오류: {(c_before, c_used, c_expired)} (기대 2/1/0)")
+    # 공통 판정(NEXA_CODES)과 동일 입력 비교
+    shared = (JS / "nexa-shared-data.js").read_text(encoding="utf-8")
+    if "classifyCodeStatus" in shared:
+        c2 = quickjs.Context()
+        c2.eval("var window = globalThis; window.localStorage = { getItem: function(){return null;}, setItem: function(){} }; var document = { addEventListener: function(){}, querySelector: function(){return null;}, readyState: 'complete' }; window.addEventListener = function(){};")
+        try:
+            c2.eval(shared)
+            has_api = c2.eval("typeof (window.NEXA_CODES && window.NEXA_CODES.classifyCodeStatus)") == "function"
+        except Exception:
+            has_api = False
+        if has_api:
+            for now in ("2026-12-16T09:00:00+09:00", "2026-12-18T00:59:00+09:00", "2026-12-18T01:00:00+09:00", "2026-12-30T00:00:00+09:00"):
+                for entry in (exact, day_entry, ["silver", "silver-palace", "Q", "", "official"]):
+                    mine = json.loads(ev(entry, now))
+                    theirs = c2.eval('JSON.stringify(window.NEXA_CODES.classifyCodeStatus({s:"official", ends:%s}, new Date(%s)))' % (json.dumps(entry[3]), json.dumps(now)))
+                    theirs = json.loads(theirs)
+                    if isinstance(theirs, dict):
+                        theirs = theirs.get("status") or theirs.get("code")
+                    if (mine == "official_active") != (theirs == "official_active"):
+                        problems.append(f"B-19 NEXA_CODES 판정 불일치: now={now} entry={entry[3]!r} mine={mine} shared={theirs}")
 
     print(f"[js] today.js — 전체/즐겨찾기·차감·기간경계·0건/null구분 {'OK' if not problems else '오류'}")
     for problem in problems:
@@ -1348,14 +1529,18 @@ def run_onboarding() -> int:
         var __done = __mkBtn({{ "data-label-idle": "게임을 선택해 주세요" }});
         var __skip = __mkBtn({{}});
         var __opener = __mkBtn({{}});
+        var __expand = __mkBtn({{}});
+        var __prompt = {{ hidden: false }};
         var __hint = {{ hidden: false }};
-        var __panel = {{ _h: {{}}, addEventListener: function (t, fn) {{ this._h[t] = fn; }} }};
+        var __panel = {{ hidden: true, _h: {{}}, addEventListener: function (t, fn) {{ this._h[t] = fn; }} }};
         var __labels = {{ textContent: JSON.stringify({{ picked: "{{n}}개 선택 완료" }}) }};
         var __bodyClasses = {{}};
         var __root = {{
           hidden: true,
           querySelector: function (sel) {{
+            if (sel === "[data-onboard-prompt]") return __prompt;
             if (sel === "[data-onboard-panel]") return __panel;
+            if (sel === "[data-onboard-expand]") return __expand;
             if (sel === ".nx-onboard-grid") return {{ children: __cards }};
             if (sel === "[data-onboard-done]") return __done;
             if (sel === "[data-onboard-hint]") return __hint;
@@ -1389,10 +1574,15 @@ def run_onboarding() -> int:
         return ctx
 
     problems = []
-    # 시나리오 A: 첫 방문 자동 열림 → 2개 선택 → 1개 해제 → 저장 및 이벤트 전파
+    # 시나리오 A: 첫 방문 시 한 줄 안내만 표시(목록 접힘·스크롤 잠금 없음) → 설정하기 클릭 시 목록 펼침 → 2개 선택 → 1개 해제 → 저장
     ctx_a = make_ctx({})
-    if ctx_a.eval('__root.hidden') is not False or not ctx_a.eval('document.body.classList.contains("is-onboard-open")'):
-        problems.append("첫 방문 시 온보딩 모달이 자동으로 열리지 않음")
+    if ctx_a.eval('__root.hidden') is not False or ctx_a.eval('__prompt.hidden') is not False or ctx_a.eval('__panel.hidden') is not True:
+        problems.append("첫 방문 시 한 줄 안내만 표시되고 목록이 접혀 있지 않음")
+    if ctx_a.eval('document.body.classList.contains("is-onboard-open")'):
+        problems.append("비차단형 온보딩에서 body.is-onboard-open 스크롤 잠금이 남아 있음")
+    ctx_a.eval('__expand._h.click();')
+    if ctx_a.eval('__panel.hidden') is not False or ctx_a.eval('__prompt.hidden') is not True:
+        problems.append("'설정하기' 클릭 시 게임 선택 영역이 펼쳐지지 않음")
     if ctx_a.eval('__done.disabled') is not True:
         problems.append("미선택 상태에서 완료 버튼이 비활성화되지 않음")
     ctx_a.eval('__cards[0]._h.click(); __cards[1]._h.click();')
@@ -1406,12 +1596,12 @@ def run_onboarding() -> int:
         problems.append(f"선택 저장 결과 불일치: {saved_favs}")
     if not saved_onboard or saved_onboard.get("v") != 1:
         problems.append(f"nexa:onboarded:v1 저장 실패: {saved_onboard}")
-    if ctx_a.eval('__root.hidden') is not True or ctx_a.eval('document.body.classList.contains("is-onboard-open")'):
-        problems.append("저장 후 모달이 닫히지 않음")
+    if ctx_a.eval('__root.hidden') is not True or ctx_a.eval('__panel.hidden') is not True:
+        problems.append("저장 후 온보딩 영역이 접히지 않음")
     if {e["type"] for e in dispatched} != {"storage", "nexa:favs"}:
         problems.append(f"저장 후 동기화 이벤트 누락: {dispatched}")
 
-    # 시나리오 B: 건너뛰기 → 재방문 열기 버튼 → Escape 닫기
+    # 시나리오 B: 닫기/건너뛰기 → 재실행 버튼으로 다시 열기 → Escape 닫기
     ctx_b = make_ctx({})
     ctx_b.eval('__skip._h.click();')
     if ctx_b.eval('__root.hidden') is not True or ctx_b.eval('window.localStorage.getItem("nexa:favs:v1")') is not None:
@@ -1419,28 +1609,31 @@ def run_onboarding() -> int:
     if not ctx_b.eval('window.localStorage.getItem("nexa:onboarded:v1")'):
         problems.append("건너뛰기 후 nexa:onboarded:v1 미기록")
     ctx_b.eval('__opener._h.click({ preventDefault: function () {} });')
-    if ctx_b.eval('__root.hidden') is not False:
+    if ctx_b.eval('__root.hidden') is not False or ctx_b.eval('__panel.hidden') is not False or ctx_b.eval('__opener.getAttribute("aria-expanded")') != "true":
         problems.append("재오픈 버튼([data-onboard-open]) 동작 실패")
     ctx_b.eval('__docHandlers.keydown({ key: "Escape" });')
-    if ctx_b.eval('__root.hidden') is not True:
-        problems.append("Escape 키로 모달 닫기 실패")
+    if ctx_b.eval('__root.hidden') is not True or ctx_b.eval('__opener.getAttribute("aria-expanded")') != "false":
+        problems.append("Escape 키로 온보딩 닫기 실패")
 
     # 시나리오 C: 재방문(nexa:onboarded:v1 존재) 시 자동 노출 금지
     ctx_c = make_ctx({"nexa:onboarded:v1": '{"v":1}'})
     if ctx_c.eval('__root.hidden') is not True:
-        problems.append("재방문 사용자에게 온보딩 모달이 다시 열림")
+        problems.append("재방문 사용자에게 온보딩 영역이 다시 열림")
 
-    # 시나리오 D: 기존 즐겨찾기 보유 시 자동 노출 금지 + onboarded 자동 기록
+    # 시나리오 D: 기존 즐겨찾기 보유 시 자동 노출 금지 + onboarded 기록 + 재열기 시 기존 선택 유지
     ctx_d = make_ctx({"nexa:favs:v1": '[{"slug":"lol"}]'})
     if ctx_d.eval('__root.hidden') is not True or not ctx_d.eval('window.localStorage.getItem("nexa:onboarded:v1")'):
         problems.append("기존 즐겨찾기 보유 사용자 처리 오류")
+    ctx_d.eval('__opener._h.click({ preventDefault: function () {} });')
+    if ctx_d.eval('__cards[1].getAttribute("aria-pressed")') != "true":
+        problems.append("재열기 시 기존 즐겨찾기(lol)가 선택 상태로 동기화되지 않음")
 
     # 시나리오 E: 손상된 storage JSON 에서도 크래시 없이 초기화
     ctx_e = make_ctx({"nexa:favs:v1": "{broken", "nexa:onboarded:v1": "{broken"})
-    if ctx_e.eval('__root.hidden') is not False:
+    if ctx_e.eval('__root.hidden') is not False or ctx_e.eval('__prompt.hidden') is not False:
         problems.append("손상된 storage 에서 첫 방문 복구 실패")
 
-    print(f"[js] onboarding.js — 첫방문·선택저장·건너뛰기·재방문·예외복구 {'OK' if not problems else '오류'}")
+    print(f"[js] onboarding.js — 한줄안내·확장선택·저장·재실행·예외복구 {'OK' if not problems else '오류'}")
     for problem in problems:
         print(f"[js] 실패: {problem}", file=sys.stderr)
     return 0 if not problems else 1
@@ -1971,6 +2164,360 @@ def run_hub_scroll_restoration() -> int:
     return 0 if not problems else 1
 
 
+def run_home_v2_regressions() -> int:
+    """업무 010(홈 경험 v2) 회귀 검증: 테마 전환·Today 만료/진행/미확인·비차단 온보딩·KR 언어 배지."""
+    problems: list[str] = []
+
+    # 1) app.js 다크/라이트 테마 토글 및 localStorage(nexa:theme:v1) 복원
+    app_src = (JS / "app.js").read_text(encoding="utf-8")
+    ctx_theme = quickjs.Context()
+    ctx_theme.eval(r'''
+    var window = globalThis;
+    var __store = {};
+    window.localStorage = {
+      getItem: function (k) { return Object.prototype.hasOwnProperty.call(__store, k) ? __store[k] : null; },
+      setItem: function (k, v) { __store[k] = String(v); },
+      removeItem: function (k) { delete __store[k]; }
+    };
+    var __rootAttrs = {};
+    var __btnListeners = {};
+    var __themeBtn = {
+      _attrs: {},
+      setAttribute: function (k, v) { this._attrs[k] = String(v); },
+      getAttribute: function (k) { return this._attrs[k] || null; },
+      addEventListener: function (ev, fn) { (__btnListeners[ev] = __btnListeners[ev] || []).push(fn); }
+    };
+    var document = {
+      documentElement: {
+        setAttribute: function (k, v) { __rootAttrs[k] = String(v); },
+        getAttribute: function (k) { return __rootAttrs[k] || null; },
+        removeAttribute: function (k) { delete __rootAttrs[k]; }
+      },
+      getElementById: function () { return null; },
+      querySelector: function (sel) { return sel === "[data-theme-toggle]" ? __themeBtn : null; },
+      querySelectorAll: function (sel) { return sel === "[data-theme-toggle]" ? [__themeBtn] : []; },
+      addEventListener: function () {}
+    };
+    window.addEventListener = function () {};
+    ''')
+    ctx_theme.eval(app_src)
+    ctx_theme.eval('(__btnListeners.click || []).forEach(function (fn) { fn(); });')
+    if ctx_theme.eval('__rootAttrs["data-theme"]') != "light" or ctx_theme.eval('__store["nexa:theme:v1"]') != "light":
+        problems.append("테마 토글 1회 클릭 후 light 모드 및 nexa:theme:v1 저장 실패")
+    if ctx_theme.eval('__themeBtn._attrs["aria-pressed"]') != "true":
+        problems.append("라이트 모드 전환 시 aria-pressed='true' 미반영")
+    ctx_theme.eval('(__btnListeners.click || []).forEach(function (fn) { fn(); });')
+    if ctx_theme.eval('__rootAttrs["data-theme"]') is not None or ctx_theme.eval('__store["nexa:theme:v1"]') != "dark":
+        problems.append("테마 토글 재클릭 후 dark 복귀 실패")
+
+    # 2) today.js 만료 임박(7일 이내)·진행 중 이벤트 배지 및 0건 vs 미확인(missing) 상태 구분
+    today_src = (JS / "today.js").read_text(encoding="utf-8")
+    ctx_today = quickjs.Context()
+    ctx_today.eval(r'''
+    var window = globalThis;
+    window.localStorage = { getItem: function () { return null; }, setItem: function () {} };
+    window.addEventListener = function () {};
+    function mkEl(tag, attrs) {
+      return {
+        tagName: tag, hidden: false, textContent: "", className: "",
+        _attrs: attrs || {},
+        setAttribute: function (k, v) { this._attrs[k] = String(v); },
+        getAttribute: function (k) { return Object.prototype.hasOwnProperty.call(this._attrs, k) ? this._attrs[k] : null; },
+        closest: function (sel) { return this._tile && sel === "[data-today-tile]" ? this._tile : null; }
+      };
+    }
+    var __tiles = { codes: mkEl("a"), events: mkEl("a"), tasks: mkEl("a"), news: mkEl("a") };
+    var __vals = { codes: mkEl("span"), events: mkEl("span"), tasks: mkEl("span"), news: mkEl("span") };
+    for (var __k in __vals) __vals[__k]._tile = __tiles[__k];
+    var __expEl = mkEl("a");
+    var __ongEl = mkEl("a");
+    var __scopeEl = mkEl("span");
+    var __card = mkEl("section", {
+      "data-label-all": "전체 게임",
+      "data-label-mine": "내 게임 {n}개",
+      "data-label-expiring": "7일 내 만료 임박 {n}건",
+      "data-label-ongoing": "진행 중 이벤트 {n}건",
+      "data-label-missing": "데이터 미확인"
+    });
+    var __data = {
+      date: "2026-12-17",
+      codes: [
+        ["silver", "silver-palace", "SP1", "2026-12-19", "official"],
+        ["lol", "lol", "L1", "2027-01-30", "official"],
+        ["lol", "lol", "L2", "2026-12-19", ""]
+      ],
+      events: [
+        ["genshin", "2026-12-15", "2026-12-25", "event"],
+        ["wuwa", "2026-12-17", "2026-12-17", "patch"]
+      ],
+      tasks: null,
+      news: []
+    };
+    var __dataEl = { textContent: JSON.stringify(__data) };
+    var document = {
+      querySelector: function (sel) {
+        if (sel === "[data-today-data]") return __dataEl;
+        if (sel === "[data-today-card]") return __card;
+        if (sel === "[data-today-scope]") return __scopeEl;
+        if (sel === "[data-today-expiring]") return __expEl;
+        if (sel === "[data-today-ongoing]") return __ongEl;
+        for (var k in __vals) {
+          if (sel === '[data-today-value="' + k + '"]') return __vals[k];
+        }
+        return null;
+      }
+    };
+    ''')
+    ctx_today.eval(today_src)
+    ctx_today.eval('window.__NEXATODAY__.apply(new Date("2026-12-17T12:00:00+09:00"))')
+    if ctx_today.eval('__expEl.hidden') is not False or "1" not in ctx_today.eval('__expEl.textContent'):
+        problems.append(f"만료 임박(7일 내) 배지 계산 오류: hidden={ctx_today.eval('__expEl.hidden')}, text={ctx_today.eval('__expEl.textContent')!r}")
+    if ctx_today.eval('__ongEl.hidden') is not False or "1" not in ctx_today.eval('__ongEl.textContent'):
+        problems.append(f"진행 중 이벤트 배지 계산 오류: hidden={ctx_today.eval('__ongEl.hidden')}, text={ctx_today.eval('__ongEl.textContent')!r}")
+    if ctx_today.eval('__tiles.tasks._attrs["data-today-state"]') != "missing" or ctx_today.eval('__vals.tasks.textContent') != "—":
+        problems.append("null 데이터(미확인) 상태 구분 실패")
+    if ctx_today.eval('__tiles.news._attrs["data-today-state"]') != "zero" or ctx_today.eval('__vals.news.textContent') != "0":
+        problems.append("0건(빈 배열) 상태 구분 실패")
+
+    # 3) 빌드된 다국어 홈 HTML 정합성: 비차단 온보딩 · 한국어 전용 도구 KR 배지 · V3 SVG 아이콘 · 언어 메뉴 · 미확인 코드 제외
+    ko_html = (ROOT / "dist" / "ko" / "index.html").read_text(encoding="utf-8")
+    en_html = (ROOT / "dist" / "en" / "index.html").read_text(encoding="utf-8")
+    zh_html = (ROOT / "dist" / "zh-hant" / "index.html").read_text(encoding="utf-8")
+    if 'class="nx-lang-badge"' in ko_html:
+        problems.append("/ko/ 홈에 불필요한 .nx-lang-badge 가 노출됨")
+    for code, html in (("ko", ko_html), ("en", en_html), ("zh-hant", zh_html)):
+        if 'data-nx-lang-btn' not in html or 'data-nx-lang-menu' not in html:
+            problems.append(f"/{code}/ 홈 언어 선택 드롭다운 마크업 누락")
+        if 'data-hub-flow="new"' not in html or 'data-onboard-prompt' not in html:
+            problems.append(f"/{code}/ 홈 V3 신규/재방문 흐름 또는 한 줄 온보딩 안내 누락")
+        for emoji in ("⭐", "🎁", "📅", "✅", "🔥"):
+            if emoji in html:
+                problems.append(f"/{code}/ 홈에 미교체 시스템 이모지({emoji}) 잔존")
+        if code != "ko":
+            if html.count('class="nx-lang-badge"') < 10:
+                problems.append(f"/{code}/ 홈 한국어 전용 도구 KR 배지 개수 부족")
+            if 'role="region"' not in html or 'role="dialog" aria-modal="true" aria-labelledby="onboard-title"' in html:
+                problems.append(f"/{code}/ 홈 온보딩이 비차단 region 이 아님")
+            if 'class="today-kr-note"' not in html:
+                problems.append(f"/{code}/ 홈 Today 영역 한국어 안내 문구 누락")
+
+    # 4) 미확인(reported/verify) 리딤 코드가 오늘의 NEXA 공식 확인 코드 집계에 포함되지 않는지 확인
+    m_today = re.search(r'<script type="application/json" data-today-data>(.*?)</script>', ko_html, re.S)
+    if m_today:
+        td = json.loads(m_today.group(1).replace("<\\/", "</"))
+        code_set = {row[2] for row in (td.get("codes") or [])}
+        for unverified_code in ("JPOOH", "SP1214", "2026HYFXOXO", "5S6ZHRWTDNJB"):
+            if unverified_code in code_set:
+                problems.append(f"미확인/확인중 코드({unverified_code})가 오늘의 NEXA 공식 확인 코드에 포함됨")
+
+    print(f"[js] 홈 V3 회귀(테마·Today확정집계·비차단온보딩·SVG·언어메뉴·KR배지) — {'OK' if not problems else '오류'}")
+    for problem in problems:
+        print(f"[js] 실패: {problem}", file=sys.stderr)
+    return 0 if not problems else 1
+
+
+def run_home_v3_final_regressions() -> int:
+    """업무 010-C V3 최종 UX 회귀 검증:
+    1) 재방문자 #popular 중복 숨김 + 전체 등록 시 빈 섹션 자동 숨김 + 삭제 시 즉시 복원
+    2) 내 게임 제거(×) 및 전체 비우기 후 Undo 토스트 노출 및 실행 취소 복구
+    3) 긴 섹션 점진적 펼치기(data-fold-wrap / data-fold-toggle) 동작
+    4) 3개 언어 추천 카드 실제 기능 표기 · 맨 위로 버튼 · Undo/Fold 마크업 정합성
+    """
+    problems: list[str] = []
+    hub_src = (JS / "hub.js").read_text(encoding="utf-8")
+
+    ctx = quickjs.Context()
+    ctx.eval(r'''
+    var window = globalThis;
+    var __store = {};
+    window.localStorage = {
+      getItem: function (k) { return Object.prototype.hasOwnProperty.call(__store, k) ? __store[k] : null; },
+      setItem: function (k, v) { __store[k] = String(v); },
+      removeItem: function (k) { delete __store[k]; }
+    };
+    window.addEventListener = function () {};
+    window.dispatchEvent = function () {};
+    function setTimeout(fn) { return 1; }
+    function clearTimeout() {}
+
+    function mkEl(tag, attrs, cls) {
+      var el = {
+        tagName: tag.toUpperCase(),
+        className: cls || "",
+        hidden: false,
+        textContent: "",
+        innerHTML: "",
+        children: [],
+        childNodes: [],
+        style: { getPropertyValue: function () { return ""; } },
+        _attrs: attrs || {},
+        _listeners: {},
+        parentNode: null,
+        classList: {
+          _s: {},
+          add: function (c) { this._s[c] = true; },
+          remove: function (c) { delete this._s[c]; },
+          toggle: function (c, f) { if (f) this._s[c] = true; else delete this._s[c]; },
+          contains: function (c) { return !!this._s[c]; }
+        },
+        setAttribute: function (k, v) { this._attrs[k] = String(v); },
+        getAttribute: function (k) { return Object.prototype.hasOwnProperty.call(this._attrs, k) ? this._attrs[k] : null; },
+        hasAttribute: function (k) { return Object.prototype.hasOwnProperty.call(this._attrs, k); },
+        removeAttribute: function (k) { delete this._attrs[k]; },
+        appendChild: function (c) { c.parentNode = this; this.children.push(c); return c; },
+        addEventListener: function (t, fn) { (this._listeners[t] = this._listeners[t] || []).push(fn); },
+        click: function () {
+          var ls = this._listeners.click || [];
+          for (var i = 0; i < ls.length; i++) ls[i]({ target: this, preventDefault: function () {}, stopPropagation: function () {} });
+        },
+        querySelector: function (sel) {
+          if (sel === "[data-pop-slug]") return this._popCard || null;
+          return null;
+        }
+      };
+      return el;
+    }
+
+    var __popItems = ["lol", "genshin", "silver-palace"].map(function (slug) {
+      var li = mkEl("li", {}, "pop-item");
+      li._popCard = mkEl("article", { "data-pop-slug": slug }, "pop-card");
+      return li;
+    });
+    var __popSection = mkEl("section", { id: "popular" });
+    __popSection.querySelectorAll = function (sel) { return sel === ".pop-item" ? __popItems : []; };
+
+    var __favBtns = ["lol", "genshin", "silver-palace"].map(function (slug) {
+      return mkEl("button", {
+        "data-fav-toggle": slug,
+        "data-fav-name": slug.toUpperCase(),
+        "data-fav-url": "/" + slug + "/",
+        "data-fav-color": "#ff2e63",
+        "data-fav-img": "/img/" + slug + ".webp"
+      }, "game-fav");
+    });
+
+    var __personal = mkEl("div", {
+      "data-label-removed": "{name} 제거됨",
+      "data-label-cleared": "모두 제거됨",
+      "data-label-undo": "실행 취소",
+      "data-label-remove-aria": "{name} 제거"
+    });
+    var __favList = mkEl("ul", {}, "personal-list personal-list--cards");
+    var __favEmpty = mkEl("p");
+    var __favCount = mkEl("span");
+    var __favClear = mkEl("button");
+    var __favBlock = mkEl("section");
+    var __toast = mkEl("div");
+    __toast.hidden = true;
+    var __toastText = mkEl("span");
+    var __foldWrap = mkEl("div", { "data-fold-wrap": "tools", "data-fold-limit": "2" });
+    __foldWrap.children = [mkEl("a"), mkEl("a"), mkEl("a"), mkEl("a")];
+    var __foldBar = mkEl("div", { "data-fold-bar": "tools" });
+    __foldBar.hidden = true;
+    var __foldBtn = mkEl("button", { "data-fold-toggle": "tools", "data-more": "2개 더 보기", "data-less": "접기", "aria-expanded": "false" });
+    __foldBtn.hidden = true;
+
+    var __docListeners = {};
+    var document = {
+      body: mkEl("body"),
+      createElement: function (tag) { return mkEl(tag); },
+      addEventListener: function (t, fn) { (__docListeners[t] = __docListeners[t] || []).push(fn); },
+      querySelectorAll: function (sel) {
+        if (sel === "[data-fav-toggle]") return __favBtns;
+        if (sel === "[data-fold-wrap]") return [__foldWrap];
+        return [];
+      },
+      querySelector: function (sel) {
+        if (sel === "#popular") return __popSection;
+        if (sel === "[data-hub-personal]") return __personal;
+        if (sel === "[data-fav-list]") return __favList;
+        if (sel === "[data-fav-empty]") return __favEmpty;
+        if (sel === "[data-fav-count]") return __favCount;
+        if (sel === "[data-fav-clear]") return __favClear;
+        if (sel === "[data-fav-block]") return __favBlock;
+        if (sel === "[data-fav-undo-toast]") return __toast;
+        if (sel === "[data-fav-undo-text]") return __toastText;
+        if (sel === '[data-fold-bar="tools"]') return __foldBar;
+        if (sel === '[data-fold-toggle="tools"]') return __foldBtn;
+        var m = sel.match(/^\[data-fav-toggle="([^"]+)"\]$/);
+        if (m) {
+          for (var i = 0; i < __favBtns.length; i++) if (__favBtns[i].getAttribute("data-fav-toggle") === m[1]) return __favBtns[i];
+        }
+        return null;
+      }
+    };
+    function __docClick(target) {
+      var stopped = false;
+      var ev = { target: target, preventDefault: function () {}, stopPropagation: function () { stopped = true; } };
+      var ls = __docListeners.click || [];
+      for (var i = 0; i < ls.length; i++) ls[i](ev);
+      return stopped;
+    }
+
+    // 재방문자 초기 즐겨찾기 2개 설정
+    window.localStorage.setItem("nexa:favs:v1", JSON.stringify([
+      { slug: "lol", name: "LOL", url: "/lol/" },
+      { slug: "genshin", name: "GENSHIN", url: "/genshin/" }
+    ]));
+    ''')
+    ctx.eval(hub_src)
+
+    # 1) 초기 중복 제거: lol, genshin 숨김 / silver-palace 노출 / #popular 표시
+    dedup = json.loads(ctx.eval('JSON.stringify({ h0: __popItems[0].hidden, h1: __popItems[1].hidden, h2: __popItems[2].hidden, secHidden: __popSection.hidden })'))
+    if not (dedup["h0"] is True and dedup["h1"] is True and dedup["h2"] is False and dedup["secHidden"] is False):
+        problems.append(f"재방문자 #popular 중복 제거 실패: {dedup}")
+
+    # 2) 마지막 추천 게임까지 모두 즐겨찾기 → #popular 섹션 자체 자동 숨김 + stopPropagation 확인
+    stopped_toggle = ctx.eval('__docClick(__favBtns[2])')
+    if not stopped_toggle:
+        problems.append("즐겨찾기 별표 클릭 시 stopPropagation 누락")
+    all_hidden = ctx.eval('__popSection.hidden')
+    if all_hidden is not True:
+        problems.append("모든 추천 게임 등록 시 빈 #popular 섹션 자동 숨김 실패")
+
+    # 3) 내 게임 카드에서 × 제거 → 즉시 #popular 재노출 + Undo 토스트 표시 → Undo 클릭 시 정확히 복구
+    ctx.eval(r'''
+    var __remBtn = __favList.children[0].children[1];
+    var __remStopped = __docClick(__remBtn);
+    ''')
+    if ctx.eval('__remStopped') is not True:
+        problems.append("내 게임 제거 버튼 클릭 시 stopPropagation 누락")
+    after_remove = json.loads(ctx.eval('JSON.stringify({ favLen: JSON.parse(__store["nexa:favs:v1"]).length, pop0Hidden: __popItems[0].hidden, secHidden: __popSection.hidden, toastHidden: __toast.hidden, toastText: __toastText.textContent })'))
+    if not (after_remove["favLen"] == 2 and after_remove["pop0Hidden"] is False and after_remove["secHidden"] is False and after_remove["toastHidden"] is False and "LOL" in after_remove["toastText"]):
+        problems.append(f"내 게임 제거 후 상태/토스트 오류: {after_remove}")
+
+    ctx.eval('__docClick(mkEl("button", { "data-fav-undo-btn": "" }))')
+    after_undo = json.loads(ctx.eval('JSON.stringify({ favLen: JSON.parse(__store["nexa:favs:v1"]).length, secHidden: __popSection.hidden, toastHidden: __toast.hidden })'))
+    if not (after_undo["favLen"] == 3 and after_undo["secHidden"] is True and after_undo["toastHidden"] is True):
+        problems.append(f"Undo 실행 취소 복구 실패: {after_undo}")
+
+    # 4) 섹션 점진적 펼치기(더 보기) 초기화 및 토글 확인
+    fold_before = json.loads(ctx.eval('JSON.stringify({ state: __foldWrap.getAttribute("data-fold-state"), barHidden: __foldBar.hidden, btnHidden: __foldBtn.hidden })'))
+    ctx.eval('__foldBtn.click()')
+    fold_after = json.loads(ctx.eval('JSON.stringify({ state: __foldWrap.getAttribute("data-fold-state"), expanded: __foldBtn.getAttribute("aria-expanded") })'))
+    if fold_before != {"state": "collapsed", "barHidden": False, "btnHidden": False} or fold_after != {"state": "expanded", "expanded": "true"}:
+        problems.append(f"섹션 점진적 펼치기 동작 오류: before={fold_before}, after={fold_after}")
+
+    # 5) 빌드 산출물(3언어) 마크업 확인: 실제 기능 표기 · Undo · Back-to-top · Fold
+    for code, expected_feat in (
+        ("ko", ("증강 비교 · 챔피언 티어", "리딤 코드 · 캐릭터 도감", "캐릭터 도감 · 공략 가이드", "아이템 조합 · 메타 덱")),
+        ("en", ("Augment picker · Tier list", "Redeem codes · Characters", "Character codex · Guides", "Item recipes · Meta comps")),
+        ("zh-hant", ("強化比較 · 英雄梯度", "兌換碼 · 角色圖鑑", "角色圖鑑 · 攻略指南", "裝備合成 · 版本陣容")),
+    ):
+        html = (ROOT / "dist" / code / "index.html").read_text(encoding="utf-8")
+        for feat in expected_feat:
+            if feat not in html:
+                problems.append(f"/{code}/ 홈 카드 실제 기능 표기 누락: {feat}")
+        for marker in ('data-fav-undo-toast', 'data-back-top', 'data-fold-wrap="tools"', 'data-fold-wrap="roadmap"', 'data-fold-wrap="games"'):
+            if marker not in html:
+                problems.append(f"/{code}/ 홈 V3 최종 UX 마크업 누락: {marker}")
+
+    print(f"[js] 홈 V3 최종 UX 회귀(중복제거·Undo·폴딩·기능카드·맨위로) — {'OK' if not problems else '오류'}")
+    for problem in problems:
+        print(f"[js] 실패: {problem}", file=sys.stderr)
+    return 0 if not problems else 1
+
+
 def main() -> int:
     codes = [
         run_calculator(), run_characters_filter(), run_map_filter(), run_search_filter(),
@@ -1978,6 +2525,7 @@ def main() -> int:
         run_visit_recorder(), run_analytics(),
         run_nexa_sync(), run_shared_data(), run_today(), run_onboarding(),
         run_hub_tools(), run_app(), run_ux_regressions(), run_hub_scroll_restoration(),
+        run_home_v2_regressions(), run_home_v3_final_regressions(),
     ]
     if any(codes):
         print("[js] 일부 테스트 실패", file=sys.stderr)
