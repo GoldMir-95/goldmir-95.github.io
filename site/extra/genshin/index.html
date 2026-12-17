@@ -1443,20 +1443,12 @@
     if (isCho(cq) && toCho(c.en).indexOf(cq) >= 0) return true;
     return false;
   }
-  var IMG_BASE = "https://enka.network/ui/";
+  /* 캐릭터 초상화는 외부 이미지(제3자 CDN)를 쓰지 않고, 원소색 모노그램 글자로 표시합니다. */
   function portHtml(c, extra) {
     var el = EL[c.el];
-    var img = c.icon
-      ? '<img class="gi-port" src="' + IMG_BASE + c.icon + '.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="portFail(this)" />'
-      : "";
     return '<span class="gi-port-wrap' + (extra ? " " + extra : "") + '" style="--el:' + el.color + '" aria-hidden="true">' +
-      img + '<span class="gi-port-fb"' + (c.icon ? " hidden" : "") + '>' + esc(c.ko.charAt(0)) + "</span></span>";
+      '<span class="gi-port-fb">' + esc(c.ko.charAt(0)) + "</span></span>";
   }
-  window.portFail = function (img) {
-    img.classList.add("is-broken");
-    var fb = img.nextElementSibling;
-    if (fb) fb.hidden = false;
-  };
 
   function elSvg(key, cls) {    return '<svg class="' + (cls || "glyph") + '" aria-hidden="true"><use href="' + EL[key].sym + '"></use></svg>';
   }
@@ -1685,10 +1677,7 @@
     var modal = document.getElementById("char-modal");
     var mono = document.getElementById("char-modal-mono");
     mono.style.setProperty("--el", el.color);
-    mono.innerHTML = c.icon
-      ? '<img class="gi-port" src="' + IMG_BASE + c.icon + '.png" alt="" decoding="async" referrerpolicy="no-referrer" onerror="portFail(this)" />' +
-        '<span class="gi-port-fb" hidden>' + esc(c.ko.charAt(0)) + "</span>"
-      : '<span class="gi-port-fb">' + esc(c.ko.charAt(0)) + "</span>";
+    mono.innerHTML = '<span class="gi-port-fb">' + esc(c.ko.charAt(0)) + "</span>";
     document.getElementById("char-modal-kicker").textContent =
       "Tier " + c.tier + " · " + el.ko + " · " + ROLE[c.role].ko;
     document.getElementById("char-modal-name").textContent = c.ko;

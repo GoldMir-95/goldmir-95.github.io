@@ -105,7 +105,16 @@
      같은 자리의 SVG 폴백(.thumb-fb)을 보여 줍니다. */
   .thumb { position: relative; display: block; flex: none; overflow: hidden; border-radius: 9px; }
   .thumb > img { position: absolute; display: block; max-width: none; }
-  .thumb-fb { position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; color: var(--text-3); }
+  .thumb-fb { position: absolute; left: 50%; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; color: color-mix(in srgb, var(--gold) 52%, var(--text-2)); }
+  .thumb-j--lg .thumb-fb { width: 24px; height: 24px; margin: -12px 0 0 -12px; }
+  .thumb-mono {
+    position: absolute; inset: 0; display: grid; place-items: center; font-weight: 800; letter-spacing: -.04em;
+    color: color-mix(in srgb, var(--gold) 34%, #fff 66%);
+    background: radial-gradient(circle at 32% 18%, color-mix(in srgb, var(--gold) 44%, #12161b), #0a0d11 82%);
+  }
+  .thumb-j .thumb-mono { font-size: 15px; }
+  .thumb-j--lg .thumb-mono { font-size: 22px; }
+  .thumb-b .thumb-mono { font-size: 12px; }
   .thumb-j { width: 38px; height: 34px; border: 1px solid var(--line); background: var(--panel-2); }
   .thumb-j > img { width: 170%; height: auto; left: -50.2%; top: -30.7%; }
   .thumb-j--lg { width: 56px; height: 50px; border-radius: 11px; }
@@ -115,13 +124,7 @@
   .thumb-i { display: inline-block; width: 17px; height: 17px; border: 0; border-radius: 4px;
              margin-right: 5px; vertical-align: -3px; background: transparent; }
   .thumb-i > img { position: static; width: 17px; height: 17px; object-fit: contain; }
-  .hero-art { position: absolute; top: -36px; right: -10px; height: calc(100% + 72px); width: auto;
-              max-width: none; opacity: .42; pointer-events: none;
-              -webkit-mask-image: radial-gradient(72% 78% at 66% 40%, #000 24%, rgba(0, 0, 0, .5) 56%, transparent 80%);
-              mask-image: radial-gradient(72% 78% at 66% 40%, #000 24%, rgba(0, 0, 0, .5) 56%, transparent 80%); }
-  html[data-theme="light"] .hero-art { opacity: .12; filter: grayscale(1); }
   .nx-strip > .nx-strip-inner { position: relative; z-index: 1; }
-  @media (max-width: 900px) { .hero-art { opacity: .28; right: -60px; } }
 
   /* ---------- 직업 목록 ---------- */
   .job-head, .job {
@@ -323,7 +326,7 @@
   .foot-note { margin-top: 5px; max-width: 660px; font-size: 11.5px; color: var(--text-3); line-height: 1.6; }
   .foot-links { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--text-2); }
 </style>
-<link rel="stylesheet" href="/assets/css/nexa-chrome.css?v=005d2916fd">
+<link rel="stylesheet" href="/assets/css/nexa-chrome.css?v=57adc99a33">
 </head>
 <body>
 
@@ -350,7 +353,7 @@
       <span class="nx-brand-sep" aria-hidden="true">/</span>
       <span class="nx-brand-title">메이플스토리</span>
     </a>
-    <nav class="nx-games" id="nx-games" aria-label="주 메뉴"><div class="nx-mega" data-nx-mega><button class="nx-mega-btn is-current" type="button" data-nx-mega-btn aria-expanded="false" aria-controls="nx-mega-panel"><span>전체 게임·도구</span><span class="nx-mega-count" aria-hidden="true">18</span><span class="nx-mega-caret" aria-hidden="true">▾</span></button><div class="nx-mega-panel" id="nx-mega-panel" data-nx-mega-panel hidden><div class="nx-mega-grid"><details class="nx-mega-col" open><summary class="nx-mega-head"><span>전략 · 배틀</span><small>MOBA · 오토배틀러 · 대전</small></summary><ul class="nx-mega-list"><li><a href="/lol/">LoL · 증바람</a></li><li><a href="/pokemon/">포켓몬 챔피언스</a></li><li><a href="/tft/">롤토체스</a></li><li><a class="nx-mega-all" href="/ko/?genre=battle#games">전체 보기 →</a></li></ul></details><details class="nx-mega-col" open><summary class="nx-mega-head"><span>오픈월드 · RPG</span><small>서브컬처 · 오픈월드 액션 RPG</small></summary><ul class="nx-mega-list"><li><a href="/silver-palace/">실버 팰리스</a></li><li><a href="/ko/ananta/">무한대(ANANTA)</a></li><li><a href="/ko/palworld-mobile/">팰월드 모바일</a></li><li><a href="/wuwa/">명조</a></li><li><a href="/genshin/">원신</a></li><li><a href="/starrail/">붕괴: 스타레일</a></li><li><a class="nx-mega-all" href="/ko/?genre=rpg#games">전체 보기 →</a></li></ul></details><details class="nx-mega-col" open><summary class="nx-mega-head"><span>슈터 · 액션</span><small>오픈월드 슈터 · 추출 슈터</small></summary><ul class="nx-mega-list"><li><a href="/ko/gta-6/">GTA 6</a></li><li><a href="/arc-raiders/">아크 레이더스</a></li><li><a class="nx-mega-all" href="/ko/?genre=shooter#games">전체 보기 →</a></li></ul></details><details class="nx-mega-col" open><summary class="nx-mega-head"><span>MMORPG · 로그라이크</span><small>MMORPG · 로그라이크 덱빌딩</small></summary><ul class="nx-mega-list"><li><a href="/ko/dednet/">PUBG: DED.NET</a></li><li><a href="/maplestory/" aria-current="page">메이플스토리</a></li><li><a href="/sts2/">슬레이 더 스파이어 2</a></li><li><a class="nx-mega-all" href="/ko/?genre=roguelike#games">전체 보기 →</a></li></ul></details><details class="nx-mega-col" open><summary class="nx-mega-head"><span>도구 · 유틸리티</span><small>리딤 코드 · 게임 일정 · 업데이트 피드 · 내 대시보드</small></summary><ul class="nx-mega-list"><li><a href="/codes/">리딤 코드</a></li><li><a href="/calendar/">게임 캘린더</a></li><li><a href="/my/">내 대시보드</a></li><li><a href="/feed/">업데이트 피드</a></li><li><a class="nx-mega-all" href="/ko/?genre=tools#games">전체 보기 →</a></li></ul></details></div><p class="nx-mega-foot"><a href="/ko/#games">장르별 전체 목록 →</a></p></div></div><a class="nx-quick" href="/my/"><span class="nx-quick-ic" aria-hidden="true">⭐</span><span>MY NEXA</span></a><a class="nx-quick" href="/codes/"><span class="nx-quick-ic" aria-hidden="true">🎁</span><span>쿠폰</span></a><a class="nx-quick" href="/calendar/"><span class="nx-quick-ic" aria-hidden="true">📅</span><span>일정</span></a><a class="nx-quick" href="/feed/"><span class="nx-quick-ic" aria-hidden="true">🔥</span><span>업데이트</span></a><span class="nx-games-sep" aria-hidden="true"></span><a class="nx-guides-link" href="/ko/guides/">가이드</a></nav>
+    <nav class="nx-games" id="nx-games" aria-label="주 메뉴"><div class="nx-mega" data-nx-mega><button class="nx-mega-btn is-current" type="button" data-nx-mega-btn aria-expanded="false" aria-controls="nx-mega-panel"><span>전체 게임·도구</span><span class="nx-mega-count" aria-hidden="true">18</span><span class="nx-mega-caret" aria-hidden="true">▾</span></button><div class="nx-mega-panel" id="nx-mega-panel" data-nx-mega-panel hidden><div class="nx-mega-grid"><details class="nx-mega-col" open><summary class="nx-mega-head"><span>전략 · 배틀</span><small>MOBA · 오토배틀러 · 대전</small></summary><ul class="nx-mega-list"><li><a href="/lol/">LoL · 증바람</a></li><li><a href="/pokemon/">포켓몬 챔피언스</a></li><li><a href="/tft/">롤토체스</a></li><li><a class="nx-mega-all" href="/ko/?genre=battle#games">전체 보기 →</a></li></ul></details><details class="nx-mega-col" open><summary class="nx-mega-head"><span>오픈월드 · RPG</span><small>서브컬처 · 오픈월드 액션 RPG</small></summary><ul class="nx-mega-list"><li><a href="/silver-palace/">실버 팰리스</a></li><li><a href="/ko/ananta/">무한대(ANANTA)</a></li><li><a href="/ko/palworld-mobile/">팰월드 모바일</a></li><li><a href="/wuwa/">명조</a></li><li><a href="/genshin/">원신</a></li><li><a href="/starrail/">붕괴: 스타레일</a></li><li><a class="nx-mega-all" href="/ko/?genre=rpg#games">전체 보기 →</a></li></ul></details><details class="nx-mega-col" open><summary class="nx-mega-head"><span>슈터 · 액션</span><small>오픈월드 슈터 · 추출 슈터</small></summary><ul class="nx-mega-list"><li><a href="/ko/gta-6/">GTA 6</a></li><li><a href="/arc-raiders/">아크 레이더스</a></li><li><a class="nx-mega-all" href="/ko/?genre=shooter#games">전체 보기 →</a></li></ul></details><details class="nx-mega-col" open><summary class="nx-mega-head"><span>MMORPG · 로그라이크</span><small>MMORPG · 로그라이크 덱빌딩</small></summary><ul class="nx-mega-list"><li><a href="/ko/dednet/">PUBG: DED.NET</a></li><li><a href="/maplestory/" aria-current="page">메이플스토리</a></li><li><a href="/sts2/">슬레이 더 스파이어 2</a></li><li><a class="nx-mega-all" href="/ko/?genre=roguelike#games">전체 보기 →</a></li></ul></details><details class="nx-mega-col" open><summary class="nx-mega-head"><span>도구 · 유틸리티</span><small>리딤 코드 · 게임 일정 · 업데이트 피드 · 내 대시보드</small></summary><ul class="nx-mega-list"><li><a href="/codes/">리딤 코드</a></li><li><a href="/calendar/">게임 캘린더</a></li><li><a href="/my/">내 대시보드</a></li><li><a href="/feed/">업데이트 피드</a></li><li><a class="nx-mega-all" href="/ko/?genre=tools#games">전체 보기 →</a></li></ul></details></div><p class="nx-mega-foot"><a href="/ko/#games">장르별 전체 목록 →</a></p></div></div><a class="nx-quick" href="/my/"><span class="nx-quick-ic" aria-hidden="true"><svg class="nx-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span><span>MY NEXA</span></a><a class="nx-quick" href="/codes/"><span class="nx-quick-ic" aria-hidden="true"><svg class="nx-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></svg></span><span>쿠폰</span></a><a class="nx-quick" href="/calendar/"><span class="nx-quick-ic" aria-hidden="true"><svg class="nx-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><span>일정</span></a><a class="nx-quick" href="/feed/"><span class="nx-quick-ic" aria-hidden="true"><svg class="nx-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></span><span>업데이트</span></a><span class="nx-games-sep" aria-hidden="true"></span><a class="nx-guides-link" href="/ko/guides/">가이드</a></nav>
     <div class="nx-utils">
       <span class="nx-chip nx-chip--data">1.2.421</span>
       <button type="button" class="nx-icon-btn nx-nav-toggle" data-nx-nav-toggle
@@ -373,9 +376,6 @@
 
 <section class="nx-strip">
   <svg class="hero-leaf" aria-hidden="true" focusable="false"><use href="#i-leaf"></use></svg>
-  <img class="hero-art" alt="" aria-hidden="true" decoding="async" referrerpolicy="no-referrer"
-       src="https://static.wikia.nocookie.net/maplestory/images/4/47/Mob_Black_Mage.png/revision/latest?cb=20180811052636"
-       onerror="this.remove()">
   <div class="nx-shell nx-strip-inner">
     <div>
       <p class="nx-eyebrow">MAPLESTORY · 2026 WINTER SELECTION</p>
@@ -457,9 +457,7 @@
     <section class="nx-panel" id="view-boss" role="tabpanel" aria-labelledby="tab-boss" hidden>
       <div class="nx-card">
         <div class="nx-ch">
-          <h2><span class="thumb thumb-i"><img alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"
-            src="https://static.wikia.nocookie.net/maplestory/images/2/2f/Etc_Intense_Power_Crystal.png/revision/latest?cb=20171201210059"
-            onerror="this.hidden=true;if(this.nextElementSibling)this.nextElementSibling.hidden=false"><svg class="ico-svg thumb-fb" aria-hidden="true" hidden><use href="#i-crystal"></use></svg></span>주간 보스 결정석 수익 계산기</h2>
+          <h2><span class="thumb thumb-i"><svg class="ico-svg thumb-fb" aria-hidden="true"><use href="#i-crystal"></use></svg></span>주간 보스 결정석 수익 계산기</h2>
           <small>2026-09-17 개편 가격 · 2026-12-15 확인</small>
           <button type="button" class="nx-reset" onclick="resetBoss()">초기화</button>
         </div>
@@ -996,54 +994,12 @@
   'use strict';
   var D = JSON.parse(document.getElementById('maple-data').textContent);
 
-  /* ================= 실제 이미지 에셋 =================
-     2026-12-15 curl로 HTTP 200과 파일 시그너처를 확인한 주소만 넣었습니다.
-     · 직업 카드 — 넥슨 공식 가이드 캐릭터 정보 (lwi.nexon.com/maplestory/guide/char_info/charN.png)
-     · 보스 아트 · 결정석 아이콘 — MapleStory Wiki(Fandom) CDN (static.wikia.nocookie.net)
-     로드 실패 시 onerror가 img를 숨기고 같은 자리의 SVG 폴백을 보여 줍니다. */
-  var NEXON_CHAR = 'https://lwi.nexon.com/maplestory/guide/char_info/char';
-  var JOB_IMG = {
-    'hero': 1, 'pala': 2, 'dk': 3,
-    'f/p': 13, 'i/l': 14, 'bishop': 15,
-    'bm': 23, 'mm': 24, 'pf': 25,
-    'nl': 30, 'shad': 31, 'db': 32,
-    'viper': 39, 'captain': 40, 'cannon': 41
-  };
-  var WIKIA = 'https://static.wikia.nocookie.net/maplestory/images/';
-  var BOSS_IMG = {
-    '자쿰': WIKIA + '4/43/Mob_Zakum.png/revision/latest?cb=20201214015649',
-    '반반': WIKIA + '6/62/Mob_Von_Bon.png/revision/latest?cb=20130112134016',
-    '블러디퀸': WIKIA + '6/61/Mob_Wrathful_Crimson_Queen.png/revision/latest/scale-to-width-down/239?cb=20130112134053',
-    '피에르': WIKIA + 'e/e1/Mob_Pierre.png/revision/latest?cb=20240120090646',
-    '매그너스': WIKIA + 'd/d8/Mob_Magnus.png/revision/latest?cb=20120805080508',
-    '벨룸': WIKIA + 'd/da/Mob_Vellum.png/revision/latest/scale-to-width-down/342?cb=20130110185030',
-    '파풀라투스': WIKIA + '3/35/Mob_Papulatus_Clock.png/revision/latest?cb=20110901131435',
-    '스우': WIKIA + '1/16/Mob_Lotus_%282%29.png/revision/latest?cb=20261024053736',
-    '데미안': WIKIA + '1/12/Mob_Damien.png/revision/latest?cb=20160221000004',
-    '가디언 엔젤 슬라임': WIKIA + '0/0f/Mob_Guardian_Angel_Slime.png/revision/latest/scale-to-width-down/400?cb=20210805090938',
-    '루시드': WIKIA + '3/38/Mob_Lucid.png/revision/latest?cb=20240120090705',
-    '윌': WIKIA + '4/4f/Mob_Will.png/revision/latest?cb=20180127073923',
-    '더스크': WIKIA + 'c/c2/Mob_Giant_Monster_Gloom.png/revision/latest/scale-to-width-down/400?cb=20180831042756',
-    '듄켈': WIKIA + '3/3b/Mob_Guard_Captain_Darknell.png/revision/latest/scale-to-width-down/400?cb=20180831061024',
-    '진 힐라': WIKIA + '4/42/Mob_Verus_Hilla.png/revision/latest?cb=20180719040210',
-    '선택받은 세렌': WIKIA + 'd/dd/NPCArtwork_Seren_%281%29.png/revision/latest?cb=20191119094901',
-    '감시자 칼로스': WIKIA + '4/45/Mob_Kalos_the_Guardian.png/revision/latest/scale-to-width-down/400?cb=20220217092540',
-    '카링': WIKIA + '4/4e/NPCArtwork_Kaling%2C_2022_%281%29.png/revision/latest?cb=20221224033854',
-    '림보': WIKIA + '9/98/Mob_Limbo.png/revision/latest/scale-to-width-down/329?cb=20230803094118',
-    '검은 마법사': WIKIA + '4/47/Mob_Black_Mage.png/revision/latest?cb=20180811052636'
-  };
-  var IMG_ONERR = 'this.hidden=true;if(this.nextElementSibling)this.nextElementSibling.hidden=false';
-  function jobImg(j) {
-    var n = JOB_IMG[j.id];
-    return n ? NEXON_CHAR + n + '.png' : '';
-  }
-  function bossImg(b) { return BOSS_IMG[b.n] || ''; }
-  function thumb(src, mod, icon) {
-    if (!src) return '';
-    return '<span class="thumb ' + mod + '">' +
-      '<img alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="' + IMG_ONERR + '" src="' + esc(src) + '">' +
-      '<svg class="ico-svg thumb-fb" aria-hidden="true" hidden><use href="#i-' + icon + '"></use></svg>' +
-      '</span>';
+  /* 직업·보스 썸네일은 게임사/팬덤 이미지를 쓰지 않고, 직업 SVG 아이콘과 이름 첫 글자 모노그램으로 그립니다. */
+  function thumb(mod, icon, mono) {
+    var fb = mono
+      ? '<span class="thumb-mono" aria-hidden="true">' + esc(mono) + '</span>'
+      : '<svg class="ico-svg thumb-fb" aria-hidden="true"><use href="#i-' + icon + '"></use></svg>';
+    return '<span class="thumb ' + mod + '">' + fb + '</span>';
   }
 
   var state = {
@@ -1131,7 +1087,7 @@
       var hexa = j.hexa.slice(0, 3).map(function (v) { return '<i>' + esc(v) + '</i>'; }).join('');
       return '<button type="button" class="job" data-id="' + j.id + '">' +
         '<span class="jc jc--' + j.clsId + '"><svg class="ico-svg" aria-hidden="true"><use href="#i-' + j.clsId + '"></use></svg>' + esc(j.cls) + '</span>' +
-        '<span class="jn">' + thumb(jobImg(j), 'thumb-j', j.clsId) +
+        '<span class="jn">' + thumb('thumb-j', j.clsId) +
           '<span class="jn-t"><strong>' + esc(j.n) + '</strong><small>' + esc(j.stat) + '</small></span></span>' +
         '<span class="jcore">' + core + '</span>' +
         '<span class="jhexa">' + hexa + '</span>' +
@@ -1160,7 +1116,7 @@
     }).join('');
     $('modal-box').innerHTML =
       '<div class="m-head">' +
-        thumb(jobImg(j), 'thumb-j thumb-j--lg', j.clsId) +
+        thumb('thumb-j thumb-j--lg', j.clsId) +
         '<span class="jc jc--' + j.clsId + '">' + esc(j.cls) + '</span>' +
         '<div><h3 id="m-title">' + esc(j.n) + '</h3>' +
         '<small>' + esc(j.stat) + ' · HEXA 8순위까지</small></div>' +
@@ -1224,7 +1180,7 @@
       var div = bossDivisor(b);
       return '<button type="button" class="boss-row' + (on ? ' is-on' : '') + '" data-i="' + idx + '" aria-pressed="' + on + '">' +
         '<span class="bx">✓</span>' +
-        '<span class="bn">' + thumb(bossImg(b), 'thumb-b', 'crystal') +
+        '<span class="bn">' + thumb('thumb-b', 'skull', b.n.charAt(0)) +
           '<span class="bn-t">' + esc(b.n) +
             '<span class="badge badge--' + difClass(b.d) + '"><svg class="ico-svg" aria-hidden="true"><use href="#i-' + (b.d === '익스트림' ? 'skull' : 'crystal') + '"></use></svg>' + esc(b.d) + '</span>' +
             '<small>' + (b.cyc === 'month' ? '월간 · ' : '') + (b.max ? '최대 ' + b.max + '인' : '최대 인원 확인') + '</small></span></span>' +
@@ -1599,6 +1555,6 @@
   });
 })();
 </script>
-<script src="/assets/js/chrome.js?v=005d2916fd" defer></script>
+<script src="/assets/js/chrome.js?v=57adc99a33" defer></script>
 </body>
 </html>

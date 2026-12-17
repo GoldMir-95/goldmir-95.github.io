@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "updated_at": "2026-12-15",
+  "updated_at": "2026-12-17",
   "notice": "site/extra/ 독립 허브(EXTRA_APPS)의 검색·표시 메타. 이름(name)·검색 별칭(aliases)·하위 도구(tools)·게임/데이터 상태(states)·대표 이미지(image)를 여기서 관리합니다. 여기 없는 앱은 build.py 가 EXTRA_APPS 값으로 최소 정보만 만들어 냅니다(새 앱을 급히 붙일 때 빌드가 멈추지 않도록).",
   "apps": {
     "lol": {
@@ -854,7 +854,7 @@
         "data": "live"
       },
       "since": "2026-12-15",
-      "updated": "2026-12-16",
+      "updated": "2026-12-17",
       "aliases": [
         "리딤 코드",
         "리딤코드",
@@ -872,9 +872,9 @@
       "tools": [
         {
           "label": {
-            "ko": "활성 리딤 코드 34개",
-            "en": "34 live redeem codes",
-            "zh-Hant": "34 組有效兌換碼"
+            "ko": "활성 리딤 코드 37개",
+            "en": "37 live redeem codes",
+            "zh-Hant": "37 組有效兌換碼"
           },
           "href": "#tab-active",
           "cat": "tool",
@@ -932,7 +932,7 @@
         "data": "live"
       },
       "since": "2026-12-15",
-      "updated": "2026-12-15",
+      "updated": "2026-12-17",
       "aliases": [
         "게임 캘린더",
         "게임 일정",
@@ -950,9 +950,9 @@
       "tools": [
         {
           "label": {
-            "ko": "일정 목록 22건",
-            "en": "22 upcoming events",
-            "zh-Hant": "22 項行程列表"
+            "ko": "일정 목록 23건",
+            "en": "23 upcoming events",
+            "zh-Hant": "23 項行程列表"
           },
           "href": "#tab-list",
           "cat": "guide",
@@ -1011,7 +1011,7 @@
         "data": "live"
       },
       "since": "2026-12-15",
-      "updated": "2026-12-16",
+      "updated": "2026-12-17",
       "aliases": [
         "MY NEXA",
         "마이 넥사",
@@ -1137,7 +1137,7 @@
         "data": "live"
       },
       "since": "2026-12-15",
-      "updated": "2026-12-16",
+      "updated": "2026-12-17",
       "aliases": [
         "업데이트",
         "패치",
@@ -1153,9 +1153,9 @@
       "tools": [
         {
           "label": {
-            "ko": "타임라인 — 최신 15건 한 줄기",
-            "en": "Timeline — the latest 15 in one stream",
-            "zh-Hant": "時間軸 — 最新 15 則一線看完"
+            "ko": "타임라인 — 최신 16건 한 줄기",
+            "en": "Timeline — the latest 16 in one stream",
+            "zh-Hant": "時間軸 — 最新 16 則一線看完"
           },
           "href": "#tab-all",
           "cat": "tool",

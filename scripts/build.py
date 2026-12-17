@@ -51,7 +51,7 @@ import os
 import re
 import shutil
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -1394,11 +1394,18 @@ class Site:
             '</div></div>'
         )
 
+        nav_svgs = {
+            "my": '<svg class="nx-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+            "codes": '<svg class="nx-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></svg>',
+            "calendar": '<svg class="nx-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
+            "feed": '<svg class="nx-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>',
+        }
         out = [mega]
         for item in self.nav_quick:
             current = ' aria-current="page"' if item["slug"] == current_slug else ""
-            icon = (f'<span class="nx-quick-ic" aria-hidden="true">{esc(item["icon"])}</span>'
-                    if item.get("icon") else "")
+            svg = nav_svgs.get(item["slug"])
+            icon = (f'<span class="nx-quick-ic" aria-hidden="true">{svg}</span>'
+                    if svg else (f'<span class="nx-quick-ic" aria-hidden="true">{esc(item["icon"])}</span>' if item.get("icon") else ""))
             out.append(f'<a class="nx-quick" href="{self.game_href(lang, item["slug"])}"{current}>'
                        f'{icon}<span>{esc(self.P.get(item["label_key"], lang))}</span></a>')
         out.append('<span class="nx-games-sep" aria-hidden="true"></span>')
@@ -1425,12 +1432,24 @@ class Site:
         return self.site_name
 
     def lang_switch(self, url_by_lang: dict[str, str], lang: str) -> str:
-        out = []
+        cur_label = self.P.get(f"lang.{lang.lower()}", lang)
+        cur_short = self.P.get(f"lang.short.{lang.lower()}", lang) if self.P.has(f"lang.short.{lang.lower()}") else lang.upper()
+        globe = ('<svg class="nx-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" '
+                 'stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+                 '<circle cx="12" cy="12" r="10"/><path d="M2 12h20"/>'
+                 '<path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>')
+        items = []
         for other in self.languages:
             current = ' aria-current="true"' if other == lang else ""
             label = self.P.get(f"lang.{other.lower()}", lang)
-            out.append(f'<a href="{url_by_lang[other]}" hreflang="{other}"{current}>{esc(label)}</a>')
-        return "".join(out)
+            items.append(f'<a href="{url_by_lang[other]}" hreflang="{other}" role="menuitem"{current}>{esc(label)}</a>')
+        return (
+            f'<button class="nx-lang-btn" type="button" data-nx-lang-btn aria-expanded="false" aria-haspopup="menu">'
+            f'{globe}<span class="nx-lang-full">{esc(cur_label)}</span>'
+            f'<span class="nx-lang-short">{esc(cur_short)}</span>'
+            f'<span class="nx-lang-caret" aria-hidden="true">▾</span></button>'
+            f'<div class="nx-lang-menu" data-nx-lang-menu role="menu" hidden>{"".join(items)}</div>'
+        )
 
     def hreflang_links(self, url_by_lang: dict[str, str]) -> str:
         lines = [f'<link rel="alternate" hreflang="{lang}" href="{self.origin}{url_by_lang[lang]}">'
@@ -1585,6 +1604,8 @@ class Site:
             "LANG_LABEL": esc(self.P.get("label.language", lang)),
             "LANG_SWITCH": self.lang_switch(urls, lang),
             "SEARCH_LABEL": esc(self.P.get("search.open", lang)),
+            "THEME_LABEL": esc(self.P.get("label.theme", lang)),
+            "BACK_TOP_LABEL": esc(self.P.get("label.back_top", lang)),
             "SEARCH_PLACEHOLDER": esc(self.P.get("search.placeholder", lang)),
             "SEARCH_HINT": esc(self.P.get("search.hint", lang)),
             "SEARCH_RESULTS_LABEL": esc(self.P.get("search.results", lang)),
@@ -1682,7 +1703,7 @@ class Site:
             data-label-tip="{esc(self.P.get('search.tip', lang))}">
         <label class="visually-hidden" for="q-{variant}">{label}</label>
         <div class="quick-search-field">
-          <span class="quick-search-icon" aria-hidden="true">⌕</span>
+          <span class="quick-search-icon" aria-hidden="true"><svg class="nx-svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
           <input id="q-{variant}" type="search" name="q" data-search-input placeholder="{placeholder}"
                  aria-label="{label}" aria-expanded="false" aria-controls="q-{variant}-results" role="combobox" aria-autocomplete="list">
           <button class="quick-search-clear" type="button" data-search-clear hidden aria-label="{esc(self.P.get('search.close', lang))}">×</button>
@@ -1699,6 +1720,9 @@ class Site:
     # ---------------- 페이지: 허브 ---------------- #
     def fav_button(self, slug: str, title: str, url: str, color: str, cover: str, lang: str) -> str:
         """게임 카드의 별표 — localStorage 에 쌓이는 '내 즐겨찾기' 토글(P1 #08)."""
+        star_svg = ('<svg class="nx-svg nx-star-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" '
+                    'stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+                    '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>')
         return (f'<button class="game-fav" type="button" data-fav-toggle="{esc(slug)}" '
                 f'data-fav-name="{esc(title)}" data-fav-url="{esc(url)}" '
                 f'data-fav-color="{esc(color)}" data-fav-img="{esc(cover)}" '
@@ -1706,7 +1730,7 @@ class Site:
                 f'data-fav-label-on="{esc(self.P.get("hub.card.fav_on", lang))}" '
                 f'aria-pressed="false" aria-label="{esc(self.P.get("hub.card.fav", lang))}" '
                 f'title="{esc(self.P.get("hub.card.fav", lang))}">'
-                f'<span aria-hidden="true">★</span></button>')
+                f'{star_svg}</button>')
 
     def card_cover(self, cover: str, mark: str, color: str, tags: str) -> str:
         """게임별 대표 이미지 — 없으면 테마 색 글자 타일로 물러납니다(P1 #07)."""
@@ -1763,6 +1787,16 @@ class Site:
         </a>
       </article>"""
 
+    def kr_badge(self, lang: str, is_extra: bool = True, cls: str = "nx-lang-badge") -> str:
+        """한국어 전용 독립 허브(site/extra)로 이동하는 비한국어(en·zh-Hant) 링크에 사전 언어 배지를 표시합니다."""
+        if lang == "ko" or not is_extra:
+            return ""
+        badge = self.P.get("hub.kr_badge", lang)
+        tip = self.P.get("hub.kr_tooltip", lang)
+        if not badge:
+            return ""
+        return f'<span class="{cls}" title="{esc(tip)}" aria-label="{esc(tip)}">{esc(badge)}</span>'
+
     def extra_game_card(self, slug: str, lang: str) -> str:
         """site/extra/ 독립 허브를 게임 그리드에 같은 모양으로 끼워 넣는 카드."""
         meta = EXTRA_APPS[slug]
@@ -1782,7 +1816,7 @@ class Site:
                       if genre_id else "")
         game_state, data_state = self.app_states(slug)
         url = self.extra_app_href(slug)
-        tags = genre_chip + self.badge_tag(self.app_badge(slug), lang)
+        tags = genre_chip + self.badge_tag(self.app_badge(slug), lang) + self.kr_badge(lang, True, cls="nx-tag nx-tag--kr")
         lang_note = (f'<span class="game-card-langnote">{esc(self.P.get("hub.card.offline_note", lang))}</span>'
                      if lang != "ko" else "")
         return f"""
@@ -1838,13 +1872,24 @@ class Site:
         """OP.GG식 퀵 툴 진입 — 허브 첫 화면에서 계산기·도감으로 바로."""
         cards = []
         for key, game_slug, href in HUB_TOOLS:
+            kr = self.kr_badge(lang, game_slug in EXTRA_APPS)
             cards.append(f"""
       <a class="card tool-card" href="{self.hub_tool_href(lang, game_slug, href)}">
-        <span class="tool-tag">{esc(self.P.get(f'hub.tool.{key}.tag', lang))}</span>
+        <span class="tool-tag-row"><span class="tool-tag">{esc(self.P.get(f'hub.tool.{key}.tag', lang))}</span>{kr}</span>
         <h3>{esc(self.P.get(f'hub.tool.{key}.title', lang))}</h3>
         <p>{esc(self.P.get(f'hub.tool.{key}.desc', lang))}</p>
         <span class="go">{esc(self.P.get('hub.tool.open', lang))} →</span>
       </a>""")
+        extra_tools = max(0, len(cards) - 4)
+        fold_btn = (
+            f'\n    <div class="section-fold-bar" data-fold-bar="tools" hidden>'
+            f'<button class="btn btn--sm section-fold-btn" type="button" data-fold-toggle="tools" aria-expanded="false" '
+            f'data-more="{esc(tpl(self.P.get("hub.fold.more_tools", lang), n=extra_tools))}" '
+            f'data-less="{esc(self.P.get("hub.fold.less", lang))}">'
+            f'{esc(tpl(self.P.get("hub.fold.more_tools", lang), n=extra_tools))}'
+            f' <span aria-hidden="true">▾</span></button></div>'
+            if extra_tools > 0 else ""
+        )
         return f"""
 <section class="section" id="tools">
   <div class="wrap">
@@ -1852,25 +1897,32 @@ class Site:
       <h2>{esc(self.P.get('hub.tools.title', lang))}</h2>
       <p>{esc(self.P.get('hub.tools.sub', lang))}</p>
     </div>
-    <div class="tool-grid">{''.join(cards)}
-    </div>
+    <div class="tool-grid" data-fold-wrap="tools" data-fold-limit="4">{''.join(cards)}
+    </div>{fold_btn}
   </div>
 </section>
 """
 
     def personal_bar(self, lang: str) -> str:
-        """게임 목록 위의 '내 즐겨찾기' · '최근 방문' 바 — 내용은 static/js/hub.js 가 localStorage 로 그립니다."""
+        """재방문자·즐겨찾기 사용자의 '내 게임' + '최근 방문' 영역 — static/js/hub.js 가 localStorage 로 그립니다."""
         return f"""
-    <div class="hub-personal" data-hub-personal>
-      <section class="personal-block" data-fav-block>
+    <div class="hub-personal" data-hub-personal hidden
+         data-label-removed="{esc(self.P.get('hub.fav.removed', lang))}"
+         data-label-cleared="{esc(self.P.get('hub.fav.cleared', lang))}"
+         data-label-undo="{esc(self.P.get('hub.fav.undo', lang))}"
+         data-label-remove-aria="{esc(self.P.get('hub.fav.remove_label', lang))}">
+      <section class="personal-block personal-block--favs" data-fav-block>
         <div class="personal-head">
-          <h3>{esc(self.P.get('hub.fav.title', lang))}<span class="personal-count" data-fav-count hidden></span></h3>
-          <button class="personal-clear" type="button" data-fav-clear hidden>{esc(self.P.get('hub.fav.clear', lang))}</button>
+          <h2>{esc(self.P.get('hub.fav.title', lang))}<span class="personal-count" data-fav-count hidden></span></h2>
+          <div class="personal-actions">
+            <button class="personal-edit" type="button" data-onboard-open aria-expanded="false">{esc(self.P.get('hub.my.edit', lang))}</button>
+            <button class="personal-clear" type="button" data-fav-clear hidden>{esc(self.P.get('hub.fav.clear', lang))}</button>
+          </div>
         </div>
         <p class="personal-empty" data-fav-empty>{esc(self.P.get('hub.fav.empty', lang))}</p>
-        <ul class="personal-list" data-fav-list></ul>
+        <ul class="personal-list personal-list--cards" data-fav-list></ul>
       </section>
-      <section class="personal-block" data-recent-block hidden>
+      <section class="personal-block personal-block--recent" data-recent-block hidden>
         <div class="personal-head">
           <h3>{esc(self.P.get('hub.recent.title', lang))}</h3>
           <button class="personal-clear" type="button" data-recent-clear>{esc(self.P.get('hub.recent.clear', lang))}</button>
@@ -1878,6 +1930,10 @@ class Site:
         <p class="personal-empty" data-recent-empty hidden>{esc(self.P.get('hub.recent.empty', lang))}</p>
         <ul class="personal-list" data-recent-list></ul>
       </section>
+    </div>
+    <div class="nx-undo-toast" data-fav-undo-toast role="status" aria-live="polite" hidden>
+      <span class="nx-undo-text" data-fav-undo-text></span>
+      <button type="button" class="nx-undo-btn" data-fav-undo-btn>{esc(self.P.get('hub.fav.undo', lang))}</button>
     </div>"""
 
     # ---------------- 오늘의 NEXA (P1 #08) ---------------- #
@@ -1938,11 +1994,12 @@ class Site:
         data: dict = {"date": today, "codes": None, "events": None, "news": None,
                       "tasks": None, "taskDefault": list(TASK_DEFAULT_GAMES)}
 
-        # 쿠폰 — 만료일이 지나지 않은 코드만. used 키(nexa:codes:used)는 '태그:코드'라 태그를 같이 넘깁니다.
-        # 데이터는 공용 파일(nexa-shared-data.js)이 우선, 없으면 독립 허브 안의 배열을 읽습니다.
+        # 쿠폰 — 공식 확인(s == "official", verify 미설정)이며 만료일이 지나지 않은 코드만 집계.
+        # 상태(s)가 비어 있거나 official 이 아닌 항목은 미확인으로 제외하고, 정확한 만료 시각(expireAt)과 상태 원문을 보존해
+        # 브라우저(today.js)가 현재 시각 기준으로 실시간 재판정할 수 있게 합니다(B-19).
         shared = SITE / "static" / "js" / "nexa-shared-data.js"
         def read_codes(block: str) -> list | None:
-            """JSON 으로 적힌 코드 배열 → [[태그, slug, 코드], ...]. JS 리터럴이면 None."""
+            """JSON 으로 적힌 코드 배열 → [[태그, slug, 코드, 만료시각/일, 상태], ...]. JS 리터럴이면 None."""
             items = self.json_items(block)
             if items is None:
                 return None
@@ -1950,14 +2007,19 @@ class Site:
             for item in items:
                 if not isinstance(item, dict):
                     continue
-                tag = str(item.get("g") or "")
-                code = str(item.get("code") or "")
-                ends = str(item.get("ends") or item.get("expireAt") or item.get("expireDate") or "")
+                status = str(item.get("s") or "").strip()
+                if status != "official":
+                    continue
+                if item.get("verify"):
+                    continue
+                tag = str(item.get("g") or "").strip()
+                code = str(item.get("code") or "").strip()
+                ends = str(item.get("expireAt") or item.get("ends") or item.get("expireDate") or "").strip()
                 if not tag or not code:
                     continue
                 if ends and ends[:10] < today:
                     continue
-                rows.append([tag, slug_of(tag), code])
+                rows.append([tag, slug_of(tag), code, ends, status])
             return rows
 
         codes = None
@@ -1967,17 +2029,24 @@ class Site:
             block = self.extra_js_block("codes", "var ACTIVE = [")
             codes = read_codes(block)
             if codes is None and block:
-                # 예전 모양: { g: "silver", code: "...", ends: "..." } 한 줄짜리 JS 리터럴
+                # 예전 모양: { g: "silver", code: "...", s: "official", ends: "..." } 한 줄짜리 JS 리터럴
                 codes = []
-                for match in re.finditer(r'\{ g: "([^"]+)", code: "([^"]+)"[^\n]*?ends: "([^"]*)"', block):
-                    tag, code, ends = match.group(1), match.group(2), match.group(3)
+                for match in re.finditer(r'\{[^\n]*?g:\s*"([^"]+)"[^\n]*?code:\s*"([^"]+)"[^\n]*?\}', block):
+                    line = match.group(0)
+                    if 's: "official"' not in line and 's:"official"' not in line:
+                        continue
+                    if re.search(r'\bverify:\s*true\b', line):
+                        continue
+                    tag, code = match.group(1), match.group(2)
+                    ends_m = re.search(r'(?:expireAt|ends|expireDate):\s*"([^"]*)"', line)
+                    ends = ends_m.group(1).strip() if ends_m else ""
                     if ends and ends[:10] < today:
                         continue
-                    codes.append([tag, slug_of(tag), code])
+                    codes.append([tag, slug_of(tag), code, ends, "official"])
         if codes is not None:
             data["codes"] = codes
 
-        # 일정 — 오늘 하루에 걸린 일정(진행 중 포함)
+        # 일정 — 오늘 하루에 걸린 일정(진행 중 포함, 유형 t 보존)
         block = self.extra_js_block("calendar", "var EVENTS = [")
         if block:
             events: list = []
@@ -1989,16 +2058,18 @@ class Site:
                     tag = str(item.get("g") or "")
                     start = str(item.get("start") or "")
                     end = str(item.get("end") or "")
+                    kind = str(item.get("t") or "")
                     if not tag or not start:
                         continue
                     start_day = start[:10]
                     end_day = end[:10] if end else start_day
                     if start_day <= today <= end_day:
-                        events.append([slug_of(tag), start, end_day])
+                        events.append([slug_of(tag), start, end_day, kind])
             else:
                 for match in re.finditer(r'\{ id: "([^"]+)"(.*?)(?=\n    \{ id:|\Z)', block, re.S):
                     segment = match.group(2)
                     tag = re.search(r'g: "([^"]+)"', segment)
+                    kind_m = re.search(r't: "([^"]+)"', segment)
                     start = re.search(r'start: "([^"]+)"', segment)
                     end = re.search(r'end: "([^"]+)"', segment)
                     if not tag or not start:
@@ -2006,7 +2077,7 @@ class Site:
                     start_day = start.group(1)[:10]
                     end_day = end.group(1)[:10] if end else start_day
                     if start_day <= today <= end_day:
-                        events.append([slug_of(tag.group(1)), start.group(1), end_day])
+                        events.append([slug_of(tag.group(1)), start.group(1), end_day, kind_m.group(1) if kind_m else ""])
             data["events"] = events
 
         # 신규 소식 — 오늘 날짜로 올라온 업데이트
@@ -2055,91 +2126,153 @@ class Site:
             for slug in data.get("taskDefault") or []:
                 catalog = tasks.get(slug) or {}
                 task_total += len(catalog.get("d") or []) + len(catalog.get("w") or [])
+        today = str(data.get("date") or self.build_date)[:10]
+        try:
+            soon_limit = (datetime.fromisoformat(today) + timedelta(days=7)).strftime("%Y-%m-%d")
+        except ValueError:
+            soon_limit = ""
+        code_count = None
+        expiring_soon = 0
+        if codes is not None:
+            code_count = 0
+            for row in codes:
+                status = str(row[4]).strip() if len(row) > 4 else ""
+                if status != "official":
+                    continue
+                ends_raw = str(row[3] if len(row) > 3 else "").strip()
+                ends_day = ends_raw[:10]
+                if ends_day and ends_day < today:
+                    continue
+                code_count += 1
+                if soon_limit and ends_day and today <= ends_day <= soon_limit:
+                    expiring_soon += 1
+        ongoing_events = 0
+        if events is not None:
+            for row in events:
+                kind = str(row[3] if len(row) > 3 else "")
+                if kind in ("event", "banner"):
+                    ongoing_events += 1
         return {
-            "codes": len(codes) if codes is not None else None,
+            "codes": code_count,
             "events": len(events) if events is not None else None,
             "tasks": task_total,
             "news": len(news) if news is not None else None,
+            "expiring": expiring_soon,
+            "ongoing": ongoing_events,
         }
 
     def today_section(self, lang: str) -> str:
-        """통합 검색 바로 아래 '오늘의 NEXA' — 쿠폰·일정·숙제·소식을 한 줄로.
-
-        숫자는 빌드가 센 '전체' 값으로 먼저 그려 두고, static/js/today.js 가 즐겨찾기와
-        브라우저에 저장된 사용/완료 표시를 반영해 다시 씁니다.
-        """
+        """'오늘의 NEXA' — 공식 확인 코드·확인된 일정·남은 숙제·신규 소식과 확인 가능한 만료 임박/진행 중 이벤트."""
         data = self.today_stats()
         counts = self.today_counts(data)
+        today_svgs = {
+            "codes": '<svg class="nx-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></svg>',
+            "events": '<svg class="nx-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
+            "tasks": '<svg class="nx-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="m9 12 2 2 4-4"/></svg>',
+            "news": '<svg class="nx-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>',
+        }
+        arrow_svg = '<svg class="nx-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>'
         tiles = [
-            ("codes", "🎁", "hub.today.codes", "codes"),
-            ("events", "📅", "hub.today.events", "calendar"),
-            ("tasks", "✅", "hub.today.tasks", "my"),
-            ("news", "🔥", "hub.today.news", "feed"),
+            ("codes", "hub.today.codes", "codes"),
+            ("events", "hub.today.events", "calendar"),
+            ("tasks", "hub.today.tasks", "my"),
+            ("news", "hub.today.news", "feed"),
         ]
         rows = []
-        for key, icon, label_key, app in tiles:
+        kr_tile = self.kr_badge(lang, True)
+        for key, label_key, app in tiles:
             count = counts.get(key)
             value = str(count) if count is not None else "—"
+            state = "missing" if count is None else ("active" if count > 0 else "zero")
+            state_cls = " is-missing" if count is None else (" is-empty" if count == 0 else "")
             href = self.extra_app_href(app) + ("#tab-tasks" if key == "tasks" else "")
             rows.append(
-                f'<li><a class="today-tile" href="{href}" data-today-tile="{key}">'
-                f'<span class="today-ic" aria-hidden="true">{icon}</span>'
+                f'<li><a class="today-tile{state_cls}" href="{href}" data-today-tile="{key}" data-today-state="{state}">'
+                f'<span class="today-ic today-ic--{key}" aria-hidden="true">{today_svgs[key]}</span>'
                 f'<span class="today-body">'
                 f'<b class="today-value" data-today-value="{key}">{value}</b>'
-                f'<span class="today-label">{esc(self.P.get(label_key, lang))}</span>'
-                f'</span><span class="today-go" aria-hidden="true">→</span></a></li>'
+                f'<span class="today-label">{esc(self.P.get(label_key, lang))}{kr_tile}</span>'
+                f'</span><span class="today-go" aria-hidden="true">{arrow_svg}</span></a></li>'
             )
+        exp_n = counts.get("expiring") or 0
+        on_n = counts.get("ongoing") or 0
+        exp_text = tpl(self.P.get("hub.today.expiring", lang), n=exp_n) if exp_n else ""
+        on_text = tpl(self.P.get("hub.today.ongoing", lang), n=on_n) if on_n else ""
+        kr_note = self.P.get("hub.kr_note", lang)
+        kr_note_html = f'<span class="today-kr-note">{esc(kr_note)}</span>' if (lang != "ko" and kr_note) else ""
         payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
         return f"""
+<section class="section section--today" id="today">
+  <div class="wrap">
     <div class="today-card" data-today-card
          data-label-all="{esc(self.P.get('hub.today.scope.all', lang))}"
-         data-label-mine="{esc(self.P.get('hub.today.scope.mine', lang))}">
+         data-label-mine="{esc(self.P.get('hub.today.scope.mine', lang))}"
+         data-label-expiring="{esc(self.P.get('hub.today.expiring', lang))}"
+         data-label-ongoing="{esc(self.P.get('hub.today.ongoing', lang))}"
+         data-label-missing="{esc(self.P.get('hub.today.missing', lang))}">
       <div class="today-head">
         <h2>{esc(self.P.get('hub.today.title', lang))}</h2>
-        <p class="today-sub">
-          <span>{esc(self.P.get('hub.today.sub', lang))}</span>
+        <div class="today-meta">
           <span class="today-scope" data-today-scope>{esc(self.P.get('hub.today.scope.all', lang))}</span>
-        </p>
+          <a class="today-pill today-pill--warn" href="{self.extra_app_href('codes')}" data-today-expiring{"" if exp_n else " hidden"}>{esc(exp_text)}</a>
+          <a class="today-pill today-pill--live" href="{self.extra_app_href('calendar')}" data-today-ongoing{"" if on_n else " hidden"}>{esc(on_text)}</a>
+          {kr_note_html}
+        </div>
       </div>
       <ul class="today-tiles">{''.join(rows)}</ul>
     </div>
-    <script type="application/json" data-today-data>{payload}</script>"""
+    <script type="application/json" data-today-data>{payload}</script>
+  </div>
+</section>"""
 
     def popular_section(self, lang: str) -> str:
-        """인기 게임 — 상단 메뉴에서 내려온 개별 게임을 첫 화면 가까이에서 보여 줍니다."""
+        """추천 게임 허브 — 첫 화면에서 큰 대표 이미지·게임명·장르·즐겨찾기 버튼으로 바로 탐색합니다."""
         cards = []
         for slug in POPULAR_GAMES:
-            if slug in EXTRA_APPS:
+            is_extra = slug in EXTRA_APPS
+            if is_extra:
                 meta = EXTRA_APPS[slug]
-                name, name_en = self.app_label(slug, lang), self.app_name_en(slug)
+                name = self.app_label(slug, lang)
                 accent, url = self.app_accent(slug), self.extra_app_href(slug)
                 mark = meta.get("mark", slug[:1].upper())
             elif slug in self.by_slug:
                 game = self.by_slug[slug]
-                name, name_en = game.title(lang), game.title_en()
+                name = game.title(lang)
                 accent, url = game.theme_value("accent", "#ff2e63"), self.url(lang, game, "home")
                 mark = game.theme_value("mark", slug[:1].upper())
             else:
                 continue
             genre_id = self.genre_of.get(slug, "")
             genre = self.genre_label(genre_id, lang) if genre_id else ""
+            feat_key = f"hub.pop.feat.{slug}"
+            subtitle = self.P.get(feat_key, lang) if self.P.has(feat_key) else genre
             cover = self.cover_url(slug)
-            art = (f'<img src="{esc(cover)}" alt="" width="720" height="405" loading="lazy" decoding="async">'
+            loading = "eager" if len(cards) < 4 else "lazy"
+            art = (f'<img src="{esc(cover)}" alt="" width="720" height="405" loading="{loading}" decoding="async">'
                    if cover else f'<span class="pop-mark" aria-hidden="true">{esc(mark)}</span>')
+            kr = self.kr_badge(lang, is_extra, cls="pop-kr-badge")
+            fav = self.fav_button(slug, name, url, accent, cover, lang)
             cards.append(
-                f'<li><a class="pop-game" href="{url}" style="--pop-accent:{esc(accent)}">'
-                f'<span class="pop-cover{"" if cover else " is-mark"}">{art}</span>'
+                f'<li class="pop-item"><article class="pop-card" data-pop-slug="{esc(slug)}" data-genre="{esc(genre_id)}" style="--pop-accent:{esc(accent)}">'
+                f'{fav}'
+                f'<a class="pop-game" href="{url}">'
+                f'<span class="pop-cover{"" if cover else " is-mark"}">{art}{kr}</span>'
                 f'<span class="pop-text"><b>{esc(name)}</b>'
-                f'<small>{esc(genre)}</small></span></a></li>'
+                f'<small class="pop-features">{esc(subtitle)}</small></span></a></article></li>'
             )
         if not cards:
             return ""
         return f"""
-<section class="section" id="popular">
+<section class="section section--featured" id="popular">
   <div class="wrap">
-    <div class="section-head">
-      <h2>{esc(self.P.get('hub.popular.title', lang))}</h2>
-      <p>{esc(self.P.get('hub.popular.sub', lang))}</p>
+    <div class="section-head section-head--compact">
+      <div class="section-head-row">
+        <h2 data-popular-title data-title-new="{esc(self.P.get('hub.popular.title', lang))}" data-title-returning="{esc(self.P.get('hub.popular.other', lang))}">{esc(self.P.get('hub.popular.title', lang))}</h2>
+        <div class="section-head-actions">
+          <button class="section-text-btn" type="button" data-onboard-open data-popular-pick aria-expanded="false" hidden>{esc(self.P.get('hub.onboard.reopen', lang))}</button>
+          <a class="section-more-link" href="#games">{esc(self.P.get('hub.popular.all_link', lang))} →</a>
+        </div>
+      </div>
     </div>
     <ul class="pop-grid">{''.join(cards)}</ul>
   </div>
@@ -2147,7 +2280,7 @@ class Site:
 """
 
     def onboarding_dialog(self, lang: str) -> str:
-        """처음 온 사람에게 한 번만 뜨는 관심 게임 선택(#07) — static/js/onboarding.js 가 엽니다."""
+        """첫 방문 비차단형 관심 게임 설정 — 초기 한 줄 안내 → '설정하기' 클릭 시 게임 목록 확장."""
         cards = []
         for slug in ONBOARD_GAMES:
             if slug in EXTRA_APPS:
@@ -2169,53 +2302,82 @@ class Site:
                 f' data-onboard-game="{esc(slug)}" data-onboard-name="{esc(name)}"'
                 f' data-onboard-url="{esc(url)}" data-onboard-color="{esc(accent)}"'
                 f' data-onboard-img="{esc(cover)}" style="--onboard-accent:{esc(accent)}">'
-                f'<span class="onboard-cover{"" if cover else " is-mark"}">{art}'
-                f'<span class="onboard-check" aria-hidden="true">✓</span></span>'
-                f'<span class="onboard-name">{esc(name)}</span></button>'
+                f'<span class="onboard-thumb{"" if cover else " is-mark"}">{art}</span>'
+                f'<span class="onboard-name">{esc(name)}</span>'
+                f'<span class="onboard-check" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span></button>'
             )
         if not cards:
             return ""
         # <script type="application/json"> 안은 엔티티가 풀리지 않으므로 esc() 없이 넣습니다(</ 만 막음).
         labels_json = json.dumps({"picked": self.P.get("hub.onboard.picked", lang)},
                                  ensure_ascii=False).replace("</", "<\\/")
+        sliders_svg = ('<svg class="nx-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" '
+                       'stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+                       '<line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/>'
+                       '<line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/>'
+                       '<line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/>'
+                       '<line x1="2" y1="14" x2="6" y2="14"/><line x1="10" y1="8" x2="14" y2="8"/>'
+                       '<line x1="18" y1="16" x2="22" y2="16"/></svg>')
         return f"""
-<div class="nx-onboard" data-onboard hidden>
-  <div class="nx-onboard-backdrop" data-onboard-skip></div>
-  <div class="nx-onboard-panel" role="dialog" aria-modal="true" aria-labelledby="nx-onboard-title" data-onboard-panel>
-    <button class="nx-onboard-close" type="button" data-onboard-skip aria-label="{esc(self.P.get('hub.onboard.close', lang))}">×</button>
-    <h2 id="nx-onboard-title">{esc(self.P.get('hub.onboard.title', lang))}</h2>
-    <p class="nx-onboard-sub">{esc(self.P.get('hub.onboard.sub', lang))}</p>
+<section class="nx-onboard" data-onboard role="region" aria-labelledby="nx-onboard-title" hidden>
+  <div class="nx-onboard-prompt" data-onboard-prompt>
+    <span class="nx-onboard-prompt-ic" aria-hidden="true">{sliders_svg}</span>
+    <p class="nx-onboard-prompt-text">{esc(self.P.get('hub.onboard.prompt', lang))}</p>
+    <div class="nx-onboard-prompt-actions">
+      <button class="btn btn--sm btn--primary" type="button" data-onboard-expand>{esc(self.P.get('hub.onboard.cta', lang))}</button>
+      <button class="nx-onboard-close" type="button" data-onboard-skip aria-label="{esc(self.P.get('hub.onboard.close', lang))}">×</button>
+    </div>
+  </div>
+  <div class="nx-onboard-panel" data-onboard-panel hidden>
+    <div class="nx-onboard-head">
+      <div class="nx-onboard-copy">
+        <h2 id="nx-onboard-title">{esc(self.P.get('hub.onboard.title', lang))}</h2>
+        <p class="nx-onboard-sub">{esc(self.P.get('hub.onboard.sub', lang))}</p>
+      </div>
+    </div>
     <div class="nx-onboard-grid">{''.join(cards)}</div>
     <div class="nx-onboard-foot">
       <p class="nx-onboard-hint" data-onboard-hint hidden>{esc(self.P.get('hub.onboard.hint', lang))}</p>
-      <button class="btn" type="button" data-onboard-skip>{esc(self.P.get('hub.onboard.skip', lang))}</button>
-      <button class="btn btn--primary" type="button" data-onboard-done data-label-idle="{esc(self.P.get('hub.onboard.done', lang))}" disabled>{esc(self.P.get('hub.onboard.done', lang))}</button>
+      <div class="nx-onboard-actions">
+        <button class="btn btn--sm" type="button" data-onboard-skip>{esc(self.P.get('hub.onboard.close', lang))}</button>
+        <button class="btn btn--sm btn--primary" type="button" data-onboard-done data-label-idle="{esc(self.P.get('hub.onboard.done', lang))}" disabled>{esc(self.P.get('hub.onboard.done', lang))}</button>
+      </div>
     </div>
   </div>
-</div>
+</section>
 <script type="application/json" data-onboard-labels>{labels_json}</script>
 """
 
     def quick_panel(self, lang: str) -> str:
-        """첫 화면 오른쪽에 붙는 퀵 툴 목록(OP.GG식 바로가기).
-
-        앞의 HUB_QUICK_VISIBLE 개만 펼치고 나머지는 접어 두어(P1 #06) 첫 화면이
-        게임 목록까지 내려가게 합니다. 펼치기/접기는 static/js/hub.js 가 처리합니다.
-        """
+        """추천 게임 도구 — 가로형 아이콘 카드 스트립(인기 순위 숫자 제거, 접기/펼치기 유지)."""
+        tool_svgs = {
+            "lol-augments": '<svg class="nx-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>',
+            "pokemon-type": '<svg class="nx-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+            "silver-chars": '<svg class="nx-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>',
+            "tft-items": '<svg class="nx-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>',
+            "ananta-calc": '<svg class="nx-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="8" y2="11"/><line x1="12" y1="11" x2="12" y2="11"/><line x1="16" y1="11" x2="16" y2="11"/><line x1="8" y1="15" x2="8" y2="15"/><line x1="12" y1="15" x2="12" y2="15"/><line x1="16" y1="15" x2="16" y2="15"/></svg>',
+        }
+        default_svg = '<svg class="nx-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>'
         rows = []
         for index, (key, game_slug, href) in enumerate(HUB_QUICK_LINKS, start=1):
-            if game_slug in EXTRA_APPS:
+            is_extra = game_slug in EXTRA_APPS
+            if is_extra:
                 game_label = self.app_label(game_slug, lang)
+                accent = self.app_accent(game_slug)
             elif game_slug in self.by_slug:
                 game_label = self.by_slug[game_slug].title(lang)
+                accent = self.by_slug[game_slug].theme_value("accent", "#ff2e63")
             else:
                 game_label = ""
-            extra = " class=\"is-extra\" hidden" if index > HUB_QUICK_VISIBLE else ""
+                accent = "#ff2e63"
+            extra = ' class="is-extra" hidden' if index > HUB_QUICK_VISIBLE else ""
+            kr = self.kr_badge(lang, is_extra)
+            icon_svg = tool_svgs.get(key, default_svg)
             rows.append(f"""
         <li{extra}>
-          <a href="{self.hub_tool_href(lang, game_slug, href)}">
-            <span class="n mono">{index:02d}</span>
-            <span class="t"><b>{esc(self.P.get(f'hub.tool.{key}.short', lang))}</b><small>{esc(game_label)}</small></span>
+          <a class="quick-tool-card" href="{self.hub_tool_href(lang, game_slug, href)}" style="--qt-accent:{esc(accent)}">
+            <span class="qt-ic" aria-hidden="true">{icon_svg}</span>
+            <span class="t"><b>{esc(self.P.get(f'hub.tool.{key}.short', lang))}{kr}</b><small>{esc(game_label)}</small></span>
             <span class="g" aria-hidden="true">→</span>
           </a>
         </li>""")
@@ -2226,24 +2388,27 @@ class Site:
                   f'{esc(tpl(self.P.get("hub.quick.expand", lang), n=hidden_count))}'
                   f'<span aria-hidden="true">▾</span></button>' if hidden_count else "")
         return f"""
-      <aside class="card hub-quick-panel">
-        <p class="hub-quick-title">{esc(self.P.get('hub.quick.title', lang))}</p>
-        <ul class="hub-quick-list" data-quick-list>{''.join(rows)}
-        </ul>
-        {expand}
-        <a class="hub-quick-more" href="#tools">{esc(self.P.get('hub.quick.more', lang))} →</a>
-      </aside>"""
+<section class="section section--quicktools" id="quick-tools">
+  <div class="wrap">
+    <div class="section-head section-head--compact">
+      <div class="section-head-row">
+        <h2>{esc(self.P.get('hub.quick.title', lang))}</h2>
+        <div class="section-head-actions">
+          {expand}
+          <a class="section-more-link" href="#tools">{esc(self.P.get('hub.quick.more', lang))} →</a>
+        </div>
+      </div>
+    </div>
+    <ul class="hub-quick-list" data-quick-list>{''.join(rows)}
+    </ul>
+  </div>
+</section>"""
 
     def extra_titles(self) -> list[str]:
         """홈 통계에 세는 타이틀 — 플랫폼 도구(codes·calendar)는 제외."""
         return [slug for slug in EXTRA_APPS if slug not in PLATFORM_TOOLS]
 
     def hub_body(self, lang: str) -> str:
-        pages_per_game = sum(len(g.modules_active()) for g in self.games)
-        pages_count = ((pages_per_game + len(EXTRA_APPS)) * len(self.languages)
-                       + len(self.languages) * len(STATIC_PAGES))
-        game_total = len(self.games) + len(self.extra_titles())
-
         # 장르 필터 탭 — 전체 + 장르별. 괄호 안 숫자는 그 묶음에 든 게임 수입니다.
         filters = [
             f'<button type="button" role="tab" aria-selected="true" data-genre-filter="all">'
@@ -2306,7 +2471,7 @@ class Site:
         <li class="release-row">
           <span class="release-dot" aria-hidden="true" style="background:{esc(self.app_accent(slug))}"></span>
           <a class="release-name" href="{self.extra_app_href(slug)}">
-            <strong>{esc(self.app_label(slug, lang))}</strong>
+            <strong>{esc(self.app_label(slug, lang))}{self.kr_badge(lang, True)}</strong>
             <small>{esc(self.app_name_en(slug))}</small>
           </a>
           <span class="release-genre">{esc(self.P.get(f'hub.{slug}.genre', lang))}</span>
@@ -2323,57 +2488,66 @@ class Site:
         # 순차 오픈 게임이 하나도 없으면(전 타이틀 허브 가동) 안내 문단도 넣지 않습니다.
         genre_note = (f'<p class="genre-note" data-genre-note>{esc(self.P.get("hub.soon.note", lang))}</p>'
                       if self.soon_items() else "")
+        extra_genres = max(0, len(blocks) - 2)
+        games_fold = (
+            f'\n    <div class="section-fold-bar section-fold-bar--mobile" data-fold-bar="games" hidden>'
+            f'<button class="btn btn--sm section-fold-btn" type="button" data-fold-toggle="games" aria-expanded="false" '
+            f'data-more="{esc(self.P.get("hub.fold.more_games", lang))}" '
+            f'data-less="{esc(self.P.get("hub.fold.less", lang))}">'
+            f'{esc(self.P.get("hub.fold.more_games", lang))} <span aria-hidden="true">▾</span></button></div>'
+            if extra_genres > 0 else ""
+        )
+        roadmap_total = len(self.games) + sum(1 for s in EXTRA_APPS if s not in PLATFORM_TOOLS)
+        extra_roadmap = max(0, roadmap_total - 5)
+        roadmap_fold = (
+            f'\n    <div class="section-fold-bar" data-fold-bar="roadmap" hidden>'
+            f'<button class="btn btn--sm section-fold-btn" type="button" data-fold-toggle="roadmap" aria-expanded="false" '
+            f'data-more="{esc(tpl(self.P.get("hub.fold.more_roadmap", lang), n=extra_roadmap))}" '
+            f'data-less="{esc(self.P.get("hub.fold.less", lang))}">'
+            f'{esc(tpl(self.P.get("hub.fold.more_roadmap", lang), n=extra_roadmap))} <span aria-hidden="true">▾</span></button></div>'
+            if extra_roadmap > 0 else ""
+        )
         gsec = self.guides_section(
             lang, self.guides[:6], section_id="guides",
             title_key="hub.guides.title", sub_key="hub.guides.sub",
             more_href=self.static_url(lang, "guides"),
+            fold_limit=3,
         )
         return f"""
 <section class="hero hero--hub">
   <div class="wrap">
-    <div class="hub-hero-grid">
-      <div class="hub-hero-copy">
-        <p class="eyebrow">{esc(self.P.get('hub.kicker', lang))}</p>
-        <h1><span class="h1-name">{esc(self.P.get('hub.title_accent', lang))}</span><span class="h1-line">{esc(self.P.get('hub.title', lang))}</span></h1>
-        {search}
-        <p class="hero-sub">{esc(self.P.get('hub.sub', lang))}</p>
-        <ul class="hub-stats">
-          <li><strong>{game_total}</strong><span>{esc(self.P.get('hub.stats.games', lang))}</span></li>
-          <li><strong>{pages_count}</strong><span>{esc(self.P.get('hub.stats.pages', lang))}</span></li>
-          <li><strong>{len(self.languages)}</strong><span>{esc(self.P.get('hub.stats.langs', lang))}</span></li>
-        </ul>
-      </div>
-      {quick}
+    <div class="hub-hero-inner">
+      <h1><span class="h1-name">{esc(self.P.get('hub.title_accent', lang))}</span><span class="h1-line">{esc(self.P.get('hub.title', lang))}</span></h1>
+      {search}
     </div>
-{today}
   </div>
 </section>
 
-<section class="section section--mine" id="my-games">
+<div class="hub-flow" data-hub-flow="new">
+<section class="section section--mine" id="my-games" data-my-section data-has-personal="false">
   <div class="wrap">
-    <div class="section-head">
-      <h2>{esc(self.P.get('hub.my.title', lang))}</h2>
-      <p>{esc(self.P.get('hub.my.sub', lang))}</p>
-    </div>
     {personal}
-    <p class="my-pick"><button class="my-pick-btn" type="button" data-onboard-open>{esc(self.P.get('hub.onboard.reopen', lang))}</button></p>
+    {onboard}
   </div>
 </section>
 {popular}
-{tools}
+{today}
+{quick}
 
-<section class="section" id="games">
+<section class="section section--allgames" id="games">
   <div class="wrap">
     <div class="section-head">
       <h2>{esc(self.P.get('hub.games.title', lang))}</h2>
       <p>{esc(self.P.get('hub.games.sub', lang))}</p>
     </div>
     {genre_filter}
-    <div class="genre-blocks" data-genre-blocks>{cards}
-    </div>
+    <div class="genre-blocks" data-genre-blocks data-fold-wrap="games" data-fold-limit="2" data-fold-mobile-only="true">{cards}
+    </div>{games_fold}
     {genre_note}
   </div>
 </section>
+</div>
+{tools}
 {gsec}
 
 <section class="section" id="platform">
@@ -2393,12 +2567,11 @@ class Site:
       <h2>{esc(self.P.get('hub.roadmap.title', lang))}</h2>
       <p>{esc(self.P.get('hub.roadmap.sub', lang))}</p>
     </div>
-    <ul class="release-list">{releases}
-    </ul>
+    <ul class="release-list" data-fold-wrap="roadmap" data-fold-limit="5">{releases}
+    </ul>{roadmap_fold}
     <p class="small muted" style="margin:1rem 0 0">{esc(self.P.get('hub.roadmap.note', lang))}</p>
   </div>
 </section>
-{onboard}
 """
 
     # ---------------- 페이지: 액티브 게임 홈 ---------------- #
@@ -3444,12 +3617,23 @@ class Site:
       </a>"""
 
     def guides_section(self, lang: str, guides: list[Guide], *, section_id: str,
-                       title_key: str, sub_key: str, more_href: str | None = None) -> str:
+                       title_key: str, sub_key: str, more_href: str | None = None,
+                       fold_limit: int = 0) -> str:
         if not guides:
             return ""
         cards = "".join(self.guide_card(guide, lang) for guide in guides)
-        more = (f'\n      <p class="section-more"><a class="btn" href="{more_href}">'
-                f'{esc(self.P.get("guides.more", lang))}</a></p>') if more_href else ""
+        extra = max(0, len(guides) - fold_limit) if fold_limit > 0 else 0
+        fold_attrs = f' data-fold-wrap="guides" data-fold-limit="{fold_limit}" data-fold-mobile-only="true"' if extra > 0 else ""
+        fold_btn = (
+            f'\n      <button class="btn btn--sm section-fold-btn section-fold-btn--mobile" type="button" data-fold-toggle="guides" aria-expanded="false" '
+            f'data-more="{esc(tpl(self.P.get("hub.fold.more_guides", lang), n=extra))}" '
+            f'data-less="{esc(self.P.get("hub.fold.less", lang))}" hidden>'
+            f'{esc(tpl(self.P.get("hub.fold.more_guides", lang), n=extra))} <span aria-hidden="true">▾</span></button>'
+            if extra > 0 else ""
+        )
+        more_link = (f'<a class="btn" href="{more_href}">'
+                     f'{esc(self.P.get("guides.more", lang))}</a>') if more_href else ""
+        more = (f'\n      <div class="section-more">{fold_btn}{more_link}</div>') if (more_link or fold_btn) else ""
         return f"""
 <section class="section" id="{esc(section_id)}">
   <div class="wrap">
@@ -3457,7 +3641,7 @@ class Site:
       <h2>{esc(self.P.get(title_key, lang))}</h2>
       <p>{esc(self.P.get(sub_key, lang))}</p>
     </div>
-    <div class="guide-grid">{cards}
+    <div class="guide-grid"{fold_attrs}>{cards}
     </div>{more}
   </div>
 </section>"""
