@@ -1,0 +1,61 @@
+name: PR screenshots
+on:
+  pull_request:
+    branches: [source]
+permissions:
+  contents: read
+concurrency:
+  group: screenshots-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  screenshots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build preview
+        run: |
+          python -m pip install -r tests/requirements-dev.txt playwright==1.52.0 Pillow
+          python -m playwright install --with-deps chromium
+          python scripts/build.py --clean
+      - name: Capture homepage
+        shell: python
+        run: |
+          from functools import partial
+          from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+          from pathlib import Path
+          from threading import Thread
+          from playwright.sync_api import sync_playwright
+          server = ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory="dist"))
+          Thread(target=server.serve_forever, daemon=True).start()
+          root = f"http://127.0.0.1:{server.server_port}/"
+          out = Path("qa-screens")
+          out.mkdir()
+          with sync_playwright() as pw:
+              browser = pw.chromium.launch()
+              for width, height in [(390, 844), (1280, 800)]:
+                  page = browser.new_page(viewport=dict(width=width, height=height), service_workers="block")
+                  page.route("**/*", lambda route: route.continue_() if route.request.url.startswith(root) else route.abort())
+                  response = page.goto(root + "ko/")
+                  if not response or response.status != 200:
+                      raise RuntimeError("Missing Korean home")
+                  page.locator("h1").first.wait_for()
+                  page.evaluate("document.fonts.ready")
+                  for full in [False, True]:
+                      view = "full" if full else "first"
+                      page.screenshot(path=out / f"ko-{width}-{view}.png", full_page=full, animations="disabled")
+                  page.close()
+              browser.close()
+          server.shutdown()
+      - uses: actions/upload-artifact@v4
+        with:
+          name: home-pr-${{ github.event.pull_request.number }}-${{ github.event.pull_request.head.sha }}
+          path: qa-screens/*.png
+          if-no-files-found: error
+          retention-days: 7

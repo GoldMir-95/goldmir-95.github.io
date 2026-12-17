@@ -5,6 +5,10 @@
 
 ---
 
+## PR 검수 인수인계
+
+작업 재개 시 [열린 PR](https://github.com/GoldMir-95/goldmir-95.github.io/pulls)과 [이슈](https://github.com/GoldMir-95/goldmir-95.github.io/issues)를 먼저 확인한다. 아래 상태표는 과거 기록이며 원격 HEAD와 다르면 원격을 기준으로 한다. 기준 커밋 1472421에서 #5 병합을 확인했다. 숙제 기록은 #8, 쿠폰 집계는 #9, 화면 캡처 절차는 #10에서 추적한다. PR의 Actions 실행에서 home-pr-번호-SHA를 확인한다. 보관 기간은 7일이다.
+
 ## 0. 현재 작업 상태 보드 (멀티 디바이스 · AI 교대 기준)
 
 | 항목 | 현재 상태 |
