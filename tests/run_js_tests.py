@@ -1244,7 +1244,7 @@ def run_today() -> int:
 
     # 3) 즐겨찾기 범위 축소 + 사용 코드 차감 + 오늘/이번주 숙제 완료 차감
     ctx.eval(r'''
-    var dayKey = window.__NEXATODAY__.periodDay(4, new Date());
+    var dayKey = window.__NEXATODAY__.periodDay(window.__NEXATODAY__.resetHourForGame("silver-palace", {}), new Date());
     var weekKey = window.__NEXATODAY__.periodWeek(dayKey);
     window.localStorage.setItem("nexa:favs:v1", JSON.stringify([{ slug: "silver-palace" }]));
     window.localStorage.setItem("nexa:codes:used", JSON.stringify({ "silver:C1": true }));
@@ -1263,7 +1263,7 @@ def run_today() -> int:
 
     # 4) 지난 날짜 dailyKey 는 오늘 완료로 차감되지 않아야 함
     ctx.eval(r'''
-    var curWeek = window.__NEXATODAY__.periodWeek(window.__NEXATODAY__.periodDay(4, new Date()));
+    var curWeek = window.__NEXATODAY__.periodWeek(window.__NEXATODAY__.periodDay(window.__NEXATODAY__.resetHourForGame("silver-palace", {}), new Date()));
     window.localStorage.setItem("nexa:my:tasks:v1", JSON.stringify({
       reset: "04",
       dailyKey: "1999-01-01",
@@ -1354,6 +1354,70 @@ def run_today() -> int:
       window.__v2({d: {"genshin:gd1": true, "silver-palace:d1": true}});""")
     if fav_out != "1":
         problems.append(f"B-18 즐겨찾기 필터 숙제 집계 오류: {fav_out} (기대 1)")
+
+    # 7-B) 업무 014-B: 구형(v1) 숙제 저장 기록의 월요일 04:30 vs 05:00 KST 초기화 경계(아시아 실버 팰리스) · 지역별 시각 · 저장값 보존
+    ctx.eval(r"""
+      var __spPayload = {
+        date: "2026-12-21",
+        codes: [], events: [], news: [],
+        tasks: {
+          "silver-palace": {
+            d: ["d-stamina", "d-commission", "d-login", "d-shop"],
+            w: ["w-directive", "w-boss", "w-arena"]
+          },
+          "lol": { d: ["d-win"], w: ["w-clash"] }
+        },
+        taskDefault: ["silver-palace"]
+      };
+      __payloadEl.textContent = JSON.stringify(__spPayload);
+      window.localStorage.setItem("nexa:favs:v1", JSON.stringify([{ slug: "silver-palace" }]));
+      window.__rawV1 = JSON.stringify({
+        reset: "04",
+        dailyKey: "2026-12-20",
+        weeklyKey: "2026-12-14",
+        dailyDone: { "silver-palace:d-stamina": true },
+        weeklyDone: { "silver-palace:w-directive": true }
+      });
+      window.localStorage.setItem("nexa:my:tasks:v1", window.__rawV1);
+      window.__NEXATODAY__.apply(new Date("2026-12-21T04:30:00+09:00"));
+      window.__v1At0430 = __values.tasks.textContent;
+      window.__rawAfter0430 = window.localStorage.getItem("nexa:my:tasks:v1");
+      window.__NEXATODAY__.apply(new Date("2026-12-21T05:00:00+09:00"));
+      window.__v1At0500 = __values.tasks.textContent;
+      window.__rawAfter0500 = window.localStorage.getItem("nexa:my:tasks:v1");
+      // MY 방문(이관) 직후 동일 시각(04:30) 비교: dayKeys/weekKeys 로 이관되어도 수치 동일(5)
+      window.localStorage.setItem("nexa:my:tasks:v1", JSON.stringify({
+        v: 2, region: "asia", games: { "silver-palace": true },
+        dayKeys: { "silver-palace": "2026-12-20" },
+        weekKeys: { "silver-palace": "2026-12-14" },
+        dailyDone: { "silver-palace:d-stamina": true },
+        weeklyDone: { "silver-palace:w-directive": true }
+      }));
+      window.__NEXATODAY__.apply(new Date("2026-12-21T04:30:00+09:00"));
+      window.__v2At0430 = __values.tasks.textContent;
+      window.__NEXATODAY__.apply(new Date("2026-12-21T05:00:00+09:00"));
+      window.__v2At0500 = __values.tasks.textContent;
+    """)
+    v1_0430 = ctx.eval('window.__v1At0430')
+    v1_0500 = ctx.eval('window.__v1At0500')
+    v2_0430 = ctx.eval('window.__v2At0430')
+    v2_0500 = ctx.eval('window.__v2At0500')
+    preserved = ctx.eval('window.__rawAfter0430 === window.__rawV1 && window.__rawAfter0500 === window.__rawV1')
+    if (v1_0430, v1_0500, v2_0430, v2_0500) != ("5", "7", "5", "7") or not preserved:
+        problems.append(f"014-B 구형 v1 월 04:30/05:00 경계 또는 저장값 보존 오류: v1=({v1_0430},{v1_0500}) v2=({v2_0430},{v2_0500}) preserved={preserved}")
+    # 지역별 서버 초기화 시각(asia=5, europe=12, america=18, lol/tft=0, 미등록=5)
+    reg_hours = json.loads(ctx.eval('''JSON.stringify([
+      window.__NEXATODAY__.resetHourForGame("silver-palace", {region:"asia"}),
+      window.__NEXATODAY__.resetHourForGame("silver-palace", {region:"europe"}),
+      window.__NEXATODAY__.resetHourForGame("silver-palace", {region:"america"}),
+      window.__NEXATODAY__.resetHourForGame("lol", {region:"america"}),
+      window.__NEXATODAY__.resetHourForGame("tft", {region:"europe"}),
+      window.__NEXATODAY__.resetHourForGame("unknown-game", {reset:"00"})
+    ])'''))
+    if reg_hours != [5, 12, 18, 0, 0, 5]:
+        problems.append(f"014-B 지역/게임별 초기화 시각 불일치: {reg_hours} (기대 [5, 12, 18, 0, 0, 5])")
+    # 복구: 이후 B-19 테스트용 payload 복원
+    ctx.eval(f"__payloadEl.textContent = {json.dumps(json.dumps(sample_payload))};")
     ctx.eval('window.localStorage.setItem("nexa:favs:v1", "[]");')
 
     # 8) B-19: 시각 주입 만료 경계 · 7일 경계 · 상태 누락 · 사용 처리 · NEXA_CODES 판정 일치

@@ -94,7 +94,7 @@
 
   function resetHourForGame(slug, store) {
     var rule = RESET_RULES[slug];
-    if (!rule) return store && store.reset === "00" ? 0 : 5;
+    if (!rule) return 5;
     if (rule.mode === "kst") return rule.serverHour;
     var region = store && typeof store.region === "string" &&
       Object.prototype.hasOwnProperty.call(SERVER_REGIONS, store.region)
@@ -238,30 +238,32 @@
     }
   }
 
+  /* MY NEXA loadTasks()+rollPeriods()와 동일한 기간 판정(저장값은 수정하지 않음):
+     - v2: 게임별 dayKeys[slug]/weekKeys[slug]를 해당 게임의 서버 초기화 시각(resetHourForGame)으로 판정
+     - v1: dayKeys/weekKeys가 비어 있으면 MY 이관 규칙처럼 dailyKey/weeklyKey를 각 게임에 적용해
+           동일한 서버 초기화 시각(아시아 실버 팰리스 05:00 KST, LoL/TFT 00:00 KST 등)으로 판정 */
   function taskPeriodMatches(slug, store, now) {
     var dayKeys = isPlainObject(store.dayKeys) ? store.dayKeys : null;
     var weekKeys = isPlainObject(store.weekKeys) ? store.weekKeys : null;
+    var hasDayKeys = !!(dayKeys && Object.keys(dayKeys).length);
+    var hasWeekKeys = !!(weekKeys && Object.keys(weekKeys).length);
 
-    var v2Hour = resetHourForGame(slug, store);
-    var v2Day = periodDay(v2Hour, now);
-    var v2Week = periodWeek(v2Day);
-
-    var v1Hour = store.reset === "00" ? 0 : 4;
-    var v1Day = periodDay(v1Hour, now);
-    var v1Week = periodWeek(v1Day);
+    var hour = resetHourForGame(slug, store);
+    var curDay = periodDay(hour, now);
+    var curWeek = periodWeek(curDay);
 
     var dailyActive = false;
     if (dayKeys && typeof dayKeys[slug] === "string" && dayKeys[slug]) {
-      dailyActive = dayKeys[slug] === v2Day;
-    } else if (typeof store.dailyKey === "string" && store.dailyKey) {
-      dailyActive = store.dailyKey === v1Day;
+      dailyActive = dayKeys[slug] === curDay;
+    } else if (!hasDayKeys && typeof store.dailyKey === "string" && store.dailyKey) {
+      dailyActive = store.dailyKey === curDay;
     }
 
     var weeklyActive = false;
     if (weekKeys && typeof weekKeys[slug] === "string" && weekKeys[slug]) {
-      weeklyActive = weekKeys[slug] === v2Week;
-    } else if (typeof store.weeklyKey === "string" && store.weeklyKey) {
-      weeklyActive = store.weeklyKey === v1Week;
+      weeklyActive = weekKeys[slug] === curWeek;
+    } else if (!hasWeekKeys && typeof store.weeklyKey === "string" && store.weeklyKey) {
+      weeklyActive = store.weeklyKey === curWeek;
     }
 
     return { daily: dailyActive, weekly: weeklyActive };

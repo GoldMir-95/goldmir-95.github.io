@@ -7,6 +7,11 @@
 
 ## 2026-12-17
 
+### 14:35 — 업무 014-B: 홈·MY 숙제 동기화 최종 안정화 (PR #7 추가 커밋 · 대기)
+- `site/static/js/today.js`: 구형(v1) `dailyKey`/`weeklyKey` 판정도 MY `loadTasks()+rollPeriods()`와 동일하게 게임별 서버 초기화 시각(`resetHourForGame`: 아시아 05:00·유럽 12:00·아메리카 18:00·LoL/TFT 00:00·미등록 05:00 KST)으로 통일, `localStorage` 원본 무변경 보장.
+- `tests/run_js_tests.py`: 아시아 실버 팰리스 기준 월요일 `2026-12-21 04:30`(차감 `5`) vs `05:00 KST`(초기화 `7`) 고정 시각·저장값 보존·MY 이관 일치·지역별 시각 회귀 테스트 추가.
+- 통합·실브라우저 검증: PR #6(`7c2a144`) 임시 worktree 통합(소스 충돌 0, 문서만 병합, `dist` 재빌드) 후 MY 방문 전후 일치(`5=2/7=5`, `7=0/7=7`), 새로고침·2탭·관심 게임 변경, 동일 게임 필터(`★ 내 즐겨찾기`) 쿠폰 사용/취소 및 만료 전후 일치 확인.
+
 ### 20:15 — B-18/B-19 홈 측 수정 및 `source`(PR #11) 병합 (PR #7 추가 커밋 · 대기)
 - `today.js` v2 숙제(`dayKeys`/`weekKeys`)·v1 호환, 현재 시각 기준 코드 재판정, `build.py` 만료 원문·`official` 엄격화, `check_build.py` 5요소 행 검증, `run_today` 회귀 확장. `source` `fab1188` 병합(충돌 0), `dist` 는 재빌드로만 갱신.
 
