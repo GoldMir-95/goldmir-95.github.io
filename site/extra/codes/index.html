@@ -560,7 +560,7 @@
   var VERIFIED_AT = CODE_DATA ? CODE_DATA.verifiedAt : "2026-12-17 09:20 KST";
 
   /* ------------------------------------------------------------ 상태 */
-  var state = { tab: "active", game: "all", q: "", used: {}, favsOnly: false };
+  var state = { tab: "active", game: "all", q: "", used: {}, favsOnly: false, usedRev: 0 };
   var LS_USED = CODE_DATA ? CODE_DATA.usedKey : "nexa:codes:used";
   var LS_THEME = "nexa:codes:theme";
   var LS_GAME = "nexa:codes:game";
@@ -656,12 +656,24 @@
   function codeState(c, now) { return CODE_DATA && CODE_DATA.classifyCodeStatus ? CODE_DATA.classifyCodeStatus(c, now || new Date()) : (c.s === "dead" ? "expired" : c.verify ? "verifying_expiry" : c.s === "official" ? "official_active" : c.report === "success" ? "user_reported_success" : "unverified"); }
   function stateLabel(st) { return (STATES[st] && STATES[st].label) || st; }
   function stateTitle(st) { return (STATES[st] && STATES[st].description) || ""; }
-  /* 고른 게임·즐겨찾기 범위가 있으면 그 범위에서 같은 기준으로 셉니다(3번째 인자 gameFilter). */
+  /* 고른 게임·즐겨찾기 범위가 있으면 그 범위에서 같은 기준으로 셉니다(3번째 인자 gameFilter).
+     한 번의 렌더에서 KPI·요약·미터·목록이 같은 값을 되풀이해 계산하지 않도록,
+     (범위 · 초 단위 시각 · 사용 기록 세대)이 같으면 직전 결과를 그대로 씁니다. */
+  var sumCache = { key: "", value: null };
+  function summarizeCached(games, now) {
+    var g = games === null ? "all" : games;
+    var key = (g === "all" ? "all" : g.join(",")) + "|" + Math.floor(now.getTime() / 1000) + "|" + state.usedRev;
+    if (sumCache.key === key) return sumCache.value;
+    var value = CODE_DATA.summarize(state.used, now, g);
+    sumCache.key = key;
+    sumCache.value = value;
+    return value;
+  }
   function summarizeNow(now, gameFilter) {
     var t = now || new Date();
     var g = gameFilter === undefined ? scopeGames() : gameFilter;
-    if (g === null) g = "all";
-    if (CODE_DATA && CODE_DATA.summarize) return CODE_DATA.summarize(state.used, t, g);
+    if (g === "all") g = null;
+    if (CODE_DATA && CODE_DATA.summarize) return summarizeCached(g, t);
     var act = ACTIVE.filter(function (c) { return g === "all" || c.g === g; });
     return { total: act.length, active: act.length, activeCount: act.length, expiredCount: 0,
       used: 0, unused: act.length, eligible: act.length, eligibleCount: act.length, eligibleTotal: act.length,
@@ -916,11 +928,10 @@
   }
 
   function renderAllScoped() {
-    renderActive();
+    renderActive();   /* updateActiveCount·renderMeter 포함 */
     renderExpired();
     renderKpi();
     renderSoon();
-    renderMeter();
   }
 
   /* ---------------------------------------------------------- 복사 · 체크 */
@@ -974,6 +985,7 @@
     if (t.checked) state.used[id] = true;
     else delete state.used[id];
     if (CODE_DATA) CODE_DATA.saveUsed(state.used); else writeLS(LS_USED, JSON.stringify(state.used));
+    state.usedRev++;
     var li = t.closest ? t.closest(".co") : null;
     if (li) li.classList.toggle("is-used", !!t.checked);
     updateActiveCount();
@@ -985,6 +997,7 @@
 
   window.resetUsed = function () {
     state.used = {};
+    state.usedRev++;
     if (CODE_DATA) CODE_DATA.saveUsed(state.used); else writeLS(LS_USED, "{}");
     renderActive();
     renderExpired();
@@ -1045,11 +1058,8 @@
   function reloadUsedFromStorage() {
     try {
       state.used = CODE_DATA ? CODE_DATA.loadUsed() : {};
-      renderActive();
-      renderExpired();
-      renderMeter();
-      renderSoon();
-      renderKpi();
+      state.usedRev++;
+      renderAllScoped();
     } catch (e) {}
   }
   if (window.NexaSync) {
