@@ -116,7 +116,7 @@
     background: linear-gradient(180deg, rgba(217, 180, 90, 0.07), transparent 78%); }
   .sr-hero-mark { position: absolute; right: -18px; bottom: -46px; width: 230px; height: 230px;
     pointer-events: none; opacity: .07; }
-  .sr-hero-mark img { width: 100%; height: 100%; object-fit: contain; }
+  .sr-hero-glyph { width: 100%; height: 100%; color: var(--path-elation, #f2cf5c); opacity: .16; }
   @media (max-width: 880px) { .sr-hero-mark { width: 150px; height: 150px; bottom: -30px; opacity: .05; } }
   .sr-hero-inner { display: grid; grid-template-columns: minmax(0, 1fr) auto;
     align-items: end; gap: 22px; padding: 26px 0 20px; }
@@ -409,6 +409,8 @@
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--el, var(--gold)) 18%, transparent); }
   .sr-pick-face { width: 24px; height: 24px; flex: none; border-radius: 6px; object-fit: cover;
     background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); }
+  .sr-mono--mini { width: 24px; height: 24px; border-radius: 6px; font-size: 11px; }
+  .sr-pick-face.sr-mono { background: var(--el, var(--panel-2)); color: #12120c; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22); }
   .sr-pick-body { min-width: 0; flex: 1; }
   .sr-pick-body b { display: block; font-size: 11.8px; font-weight: 750; }
   .sr-pick-body span { display: block; font-size: 10px; color: var(--text-3); }
@@ -511,7 +513,7 @@
   .sr-foot-right .mono { font-size: 10.5px; }
   @media (max-width: 640px) { .sr-foot-right { text-align: left; } }
 </style>
-<link rel="stylesheet" href="/assets/css/nexa-chrome.css?v=005d2916fd">
+<link rel="stylesheet" href="/assets/css/nexa-chrome.css?v=98131cedce">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"붕괴: 스타레일 공략 허브","url":"https://goldmir-95.github.io/starrail/","applicationCategory":"GameApplication","operatingSystem":"Web","inLanguage":"ko","description":"붕괴: 스타레일 4.7 기준 캐릭터 69명의 운명의 길·속성·역할 도감과 티어, 추천 광추·유물·차원 장신구·속도와 치명 목표, 혼돈의 기억·허구 이야기·종말의 환영 파티 빌더, 개척력 300 계산과 리딤 코드를 한 페이지에 모은 공략 허브","isPartOf":{"@type":"WebSite","name":"NEXA","url":"https://goldmir-95.github.io/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"NEXA","item":"https://goldmir-95.github.io/"},{"@type":"ListItem","position":2,"name":"붕괴: 스타레일 공략","item":"https://goldmir-95.github.io/starrail/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"붕괴: 스타레일 현재 버전과 픽업은 무엇인가요?","acceptedAnswer":{"@type":"Answer","text":"2026년 12월 15일 기준 4.7 버전 「지금, 뭇별을 웃음으로」입니다. 에이언즈★아하 픽업이 12월 22일 15:00(서버)까지 열려 있고, 후반 복각으로 아케론·단항·음월·경원이 같은 시각에 끝납니다. 4.8 버전은 12월 23일 업데이트되며 젠레스 존 제로 콜라보로 엘렌과 아스트라 야오가 합류합니다."}},{"@type":"Question","name":"개척력 상한과 회복 속도는?","acceptedAnswer":{"@type":"Answer","text":"상한은 300이고 6분에 1씩 회복해 0에서 가득까지 30시간이 걸립니다. 가득 찬 뒤에는 예비 개척력이 18분에 1씩 최대 2,400까지 쌓이고, 한 번에 300까지 꺼내 쓸 수 있습니다."}},{"@type":"Question","name":"엔드게임 3종 초기화 일정은?","acceptedAnswer":{"@type":"Answer","text":"세 콘텐츠는 6주 기수로 2주 간격으로 교대합니다. 2026년 12월 15일 기준 종말의 환영 「항법과 어둠」은 12월 28일 03:59, 허구 이야기 「허구의 이치화」는 2027년 1월 11일 03:59, 혼돈의 기억 「칠흑의 잔음」은 2027년 1월 25일 03:59(서버 시간)에 끝납니다."}},{"@type":"Question","name":"지금 쓸 수 있는 리딤 코드는?","acceptedAnswer":{"@type":"Answer","text":"2026년 12월 15일 기준 OMEGA·CREATIONNYMPH·FAREWELL·IFYOUAREREADINGTHIS·STARRAILGIFT·NS4DU8AAGXBP·AEONAHA 등이 살아 있습니다. 4.8 방송 코드 HT4DV8SBYFTB·7SLDDQTSZESF·4A5DU8BBHXT3는 12월 14일 00:59에 만료됐습니다."}}]}]}</script>
 </head>
 <body>
@@ -592,7 +594,7 @@
 <main id="main">
   <section class="sr-hero">
     <div class="sr-hero-mark" aria-hidden="true">
-      <img src="https://cdn.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/path/Elation.png" alt="" loading="eager" decoding="async" onerror="this.remove()">
+      <svg class="sr-hero-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><use href="#path-elation"></use></svg>
     </div>
     <div class="nx-shell sr-hero-inner">
       <div>
@@ -944,22 +946,22 @@
         <div class="sr-rail-body">
           <div class="sr-pickup">
             <div class="sr-pick-item" style="--el:#7f8cff">
-              <img class="sr-pick-face" src="https://cdn.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/avatar/1511.png" data-fb1="https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/avatar/1511.png" data-fb2="https://cdn.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1511.png" alt="" loading="lazy" decoding="async" onerror="var f=this.getAttribute('data-fb1');if(f){this.removeAttribute('data-fb1');this.src=f;}else{this.remove();}">
+              <span class="sr-pick-face sr-mono sr-mono--mini" aria-hidden="true">에</span>
               <span class="sr-pick-body"><b>에이언즈★아하</b><span>양자 · 환락 · 환락 서포터</span></span>
               <span class="sr-pick-w">「아하」가 처음 울리는 순간</span>
             </div>
             <div class="sr-pick-item" style="--el:#b58cf5">
-              <img class="sr-pick-face" src="https://cdn.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/avatar/1308.png" data-fb1="https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/avatar/1308.png" data-fb2="https://cdn.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1308.png" alt="" loading="lazy" decoding="async" onerror="var f=this.getAttribute('data-fb1');if(f){this.removeAttribute('data-fb1');this.src=f;}else{this.remove();}">
+              <span class="sr-pick-face sr-mono sr-mono--mini" aria-hidden="true">아</span>
               <span class="sr-pick-body"><b>아케론</b><span>번개 · 공허 · 메인 딜러</span></span>
               <span class="sr-pick-w">흘러가는 강가를 따라</span>
             </div>
             <div class="sr-pick-item" style="--el:#f2cf5c">
-              <img class="sr-pick-face" src="https://cdn.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/avatar/1213.png" data-fb1="https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/avatar/1213.png" data-fb2="https://cdn.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1213.png" alt="" loading="lazy" decoding="async" onerror="var f=this.getAttribute('data-fb1');if(f){this.removeAttribute('data-fb1');this.src=f;}else{this.remove();}">
+              <span class="sr-pick-face sr-mono sr-mono--mini" aria-hidden="true">단</span>
               <span class="sr-pick-body"><b>단항•음월</b><span>허수 · 파멸 · 메인 딜러</span></span>
               <span class="sr-pick-w">태양보다 밝게 빛나는 것</span>
             </div>
             <div class="sr-pick-item" style="--el:#b58cf5">
-              <img class="sr-pick-face" src="https://cdn.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/avatar/1204.png" data-fb1="https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/avatar/1204.png" data-fb2="https://cdn.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1204.png" alt="" loading="lazy" decoding="async" onerror="var f=this.getAttribute('data-fb1');if(f){this.removeAttribute('data-fb1');this.src=f;}else{this.remove();}">
+              <span class="sr-pick-face sr-mono sr-mono--mini" aria-hidden="true">경</span>
               <span class="sr-pick-body"><b>경원</b><span>번개 · 지식 · 메인 딜러</span></span>
               <span class="sr-pick-w">동트기 전</span>
             </div>
@@ -1049,8 +1051,8 @@
       </div>
       <p class="sr-foot-note">
         비공식 팬 사이트입니다. 붕괴: 스타레일의 개발사·퍼블리셔와 제휴하거나 승인을 받지 않았습니다.
-        게임 명칭·캐릭터·상표와 이미지의 권리는 HoYoverse에 있습니다. 아이콘·일러스트는 게임 리소스 인덱스(StarRailRes)의
-        CDN에서 불러오며, 통신이 실패하면 글자로 대신 표시합니다. 티어는 커뮤니티 집계와 공략 사이트 표기를 종합한 참고값이고,
+        게임 명칭·캐릭터·상표와 이미지의 권리는 HoYoverse에 있습니다. 아이콘·초상화 자리는 NEXA가 직접 그린
+        SVG 글리프와 모노그램으로 표시하며, 게임 이미지 파일은 불러오지 않습니다. 티어는 커뮤니티 집계와 공략 사이트 표기를 종합한 참고값이고,
         육성도와 파티에 따라 실제 체감은 달라집니다.
       </p>
       <nav class="sr-foot-links" aria-label="사이트 링크">
@@ -1091,7 +1093,7 @@
 
 <div class="sr-toast" id="sr-toast" role="status" aria-live="polite"></div>
 
-<script src="/assets/js/chrome.js?v=005d2916fd" defer></script>
+<script src="/assets/js/chrome.js?v=98131cedce" defer></script>
 
 <script>
 /* ==========================================================================
@@ -1099,36 +1101,37 @@
    - 티어: 혼돈의 기억·허구 이야기·종말의 환영 사용률 집계(CHCH) + Prydwen(11-28)·Game8(4.7) 대조
    - 육성: Game8 4.7 캐릭터별 빌드 표(2026-11-26 갱신)의 광추·유물·주옵을 그대로 옮기고,
      광추·유물의 한국어 이름은 게임 데이터 인덱스(StarRailRes, index_min/kr)와 대조해 확정했습니다.
-   - 아이콘·초상화: StarRailRes 에셋 CDN(jsDelivr) — 전 URL 200 응답 확인, 실패 시 글자 폴백
+   - 아이콘·초상화: 게임 이미지 미사용 — 자체 SVG 글리프·모노그램
    - 운영 규칙: 4.7 공식 버전 안내(2026-11-11)의 엔드게임 교대 일정, 개척력 상한 300·6분/1
    ========================================================================== */
 (function () {
   "use strict";
 
-  var CDN = "https://cdn.jsdelivr.net/gh/Mar-7th/StarRailRes@master/";
+  /* 제3자 에셋 CDN(StarRailRes)을 쓰지 않습니다. 아이콘·초상화는 허브 자체 SVG/글자로 그립니다. */
+  var CDN = "";
 
   /* ------------------------------------------------------------- 기본 상수 */
   var EL = {
-    physical:  { ko: "물리", color: "#d7dbe3", glyph: "#el-physical",  icon: CDN + "icon/element/Physical.png" },
-    fire:      { ko: "화염", color: "#ff7d5c", glyph: "#el-fire",      icon: CDN + "icon/element/Fire.png" },
-    ice:       { ko: "얼음", color: "#8fd0f5", glyph: "#el-ice",       icon: CDN + "icon/element/Ice.png" },
-    lightning: { ko: "번개", color: "#b58cf5", glyph: "#el-lightning", icon: CDN + "icon/element/Thunder.png" },
-    wind:      { ko: "바람", color: "#59d8a4", glyph: "#el-wind",      icon: CDN + "icon/element/Wind.png" },
-    quantum:   { ko: "양자", color: "#7f8cff", glyph: "#el-quantum",   icon: CDN + "icon/element/Quantum.png" },
-    imaginary: { ko: "허수", color: "#f2cf5c", glyph: "#el-imaginary", icon: CDN + "icon/element/Imaginary.png" }
+    physical:  { ko: "물리", color: "#d7dbe3", glyph: "#el-physical",  icon: "" },
+    fire:      { ko: "화염", color: "#ff7d5c", glyph: "#el-fire",      icon: "" },
+    ice:       { ko: "얼음", color: "#8fd0f5", glyph: "#el-ice",       icon: "" },
+    lightning: { ko: "번개", color: "#b58cf5", glyph: "#el-lightning", icon: "" },
+    wind:      { ko: "바람", color: "#59d8a4", glyph: "#el-wind",      icon: "" },
+    quantum:   { ko: "양자", color: "#7f8cff", glyph: "#el-quantum",   icon: "" },
+    imaginary: { ko: "허수", color: "#f2cf5c", glyph: "#el-imaginary", icon: "" }
   };
   var EL_ORDER = ["physical", "fire", "ice", "lightning", "wind", "quantum", "imaginary"];
 
   var PATH = {
-    destruction:  { ko: "파멸", glyph: "#path-destruction",  note: "직접 화력·생존",    icon: CDN + "icon/path/Destruction.png" },
-    hunt:         { ko: "수렵", glyph: "#path-hunt",         note: "단일 화력",        icon: CDN + "icon/path/Hunt.png" },
-    erudition:    { ko: "지식", glyph: "#path-erudition",    note: "광역 화력",        icon: CDN + "icon/path/Erudition.png" },
-    harmony:      { ko: "화합", glyph: "#path-harmony",      note: "아군 버프",        icon: CDN + "icon/path/Harmony.png" },
-    nihility:     { ko: "공허", glyph: "#path-nihility",     note: "디버프·지속 피해",  icon: CDN + "icon/path/Nihility.png" },
-    preservation: { ko: "보존", glyph: "#path-preservation", note: "보호막·탱킹",       icon: CDN + "icon/path/Preservation.png" },
-    abundance:    { ko: "풍요", glyph: "#path-abundance",    note: "회복",             icon: CDN + "icon/path/Abundance.png" },
-    remembrance:  { ko: "기억", glyph: "#path-remembrance",  note: "기억 정령",        icon: CDN + "icon/path/Remembrance.png" },
-    elation:      { ko: "환락", glyph: "#path-elation",      note: "아하 타임",        icon: CDN + "icon/path/Elation.png" },
+    destruction:  { ko: "파멸", glyph: "#path-destruction",  note: "직접 화력·생존",    icon: "" },
+    hunt:         { ko: "수렵", glyph: "#path-hunt",         note: "단일 화력",        icon: "" },
+    erudition:    { ko: "지식", glyph: "#path-erudition",    note: "광역 화력",        icon: "" },
+    harmony:      { ko: "화합", glyph: "#path-harmony",      note: "아군 버프",        icon: "" },
+    nihility:     { ko: "공허", glyph: "#path-nihility",     note: "디버프·지속 피해",  icon: "" },
+    preservation: { ko: "보존", glyph: "#path-preservation", note: "보호막·탱킹",       icon: "" },
+    abundance:    { ko: "풍요", glyph: "#path-abundance",    note: "회복",             icon: "" },
+    remembrance:  { ko: "기억", glyph: "#path-remembrance",  note: "기억 정령",        icon: "" },
+    elation:      { ko: "환락", glyph: "#path-elation",      note: "아하 타임",        icon: "" },
     finality:     { ko: "종말", glyph: "#path-finality",     note: "차기 버전",        icon: "" }
   };
   var PATH_ORDER = ["destruction", "hunt", "erudition", "harmony", "nihility",
@@ -1655,15 +1658,8 @@
 
   var BY_ID = {};
   ROSTER.forEach(function (c) { BY_ID[c.id] = c; });
-  var RAW_HOST = "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/";
-  var BROKEN_ON_CDN = { "1510": 1 };
-
-  function faceUrl(c) {
-    if (!c.i) return "";
-    /* jsDelivr 패키지 용량 제한으로 403이 나는 파일은 raw GitHub을 먼저 씁니다. */
-    return (BROKEN_ON_CDN[c.i] ? RAW_HOST : CDN) + "icon/avatar/" + c.i + ".png";
-  }
-  function previewUrl(c) { return c.i ? CDN + "image/character_preview/" + c.i + ".png" : ""; }
+  function faceUrl(c) { return ""; }
+  function previewUrl(c) { return ""; }
 
   /* ---------------------------------------------------------- 리딤 코드 DB */
   var CODES_ACTIVE = [
@@ -1779,33 +1775,17 @@
     if (!p || !p.icon) return '<svg class="glyph" aria-hidden="true"><use href="' + (p ? p.glyph : "#i-info") + '"></use></svg>';
     return '<img class="' + (cls || "sr-ico") + '" src="' + p.icon + '" alt="" loading="lazy" decoding="async" onerror="this.remove()">';
   }
-  /* 초상화 — CDN 실패 시 ①raw GitHub ②캐릭터 아이콘 ③글자 폴백 순서로 넘어감 */
-  var RAW = "https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/";
+  /* 초상화 — 외부 에셋을 쓰지 않고 이름 첫 글자 모노그램으로 그립니다. */
   function faceInner(c) {
-    var url = faceUrl(c);
-    if (!url) return '<span class="sr-mono" aria-hidden="true">' + esc(c.ko.charAt(0)) + "</span>";
-    var altAvatar = (url.indexOf("cdn.jsdelivr") >= 0 ? RAW : CDN) + "icon/avatar/" + c.i + ".png";
-    return '<span class="sr-mono" aria-hidden="true">' + esc(c.ko.charAt(0)) + "</span>" +
-      '<img src="' + url + '" data-fb1="' + altAvatar + '" data-fb2="' +
-      CDN + "icon/character/" + c.i + '.png" alt="" loading="lazy" decoding="async" onerror="imgErr(this)">';
+    return '<span class="sr-mono" aria-hidden="true">' + esc(c.ko.charAt(0)) + "</span>";
   }
-  window.imgErr = function (img) {
-    var f1 = img.getAttribute("data-fb1");
-    if (f1) { img.setAttribute("data-fb1", ""); img.src = f1; return; }
-    var f2 = img.getAttribute("data-fb2");
-    if (f2) { img.setAttribute("data-fb2", ""); img.src = f2; return; }
-    img.remove();
-  };
+  window.imgErr = function (img) { if (img && img.parentNode) img.remove(); };
   function faceHtml(c, large) {
     return '<span class="sr-face' + (large ? " sr-face--lg" : "") + '" style="--el:' + EL[c.el].color + '">' +
       faceInner(c) + "</span>";
   }
   function miniFace(c) {
-    var url = faceUrl(c);
-    if (!url) return "";
-    var altAvatar = (url.indexOf("cdn.jsdelivr") >= 0 ? RAW : CDN) + "icon/avatar/" + c.i + ".png";
-    return '<img class="sr-face-mini" src="' + url + '" data-fb1="' + altAvatar +
-      '" data-fb2="' + CDN + "icon/character/" + c.i + '.png" alt="" loading="lazy" decoding="async" onerror="imgErr(this)">';
+    return '<span class="sr-mono sr-mono--mini" aria-hidden="true">' + esc(c.ko.charAt(0)) + "</span>";
   }
   function tierClass(t) {
     if (t === "NEW") return "sr-tier new";
@@ -2094,12 +2074,6 @@
       c.en + " · " + c.r + "성 · " + ROLE[c.role].ko;
 
     var html = "";
-    var pv = previewUrl(c);
-    if (pv) {
-      html += '<div class="sr-banner"><img src="' + pv + '" data-fb1="' + RAW + "image/character_preview/" + c.i +
-        '.png" data-fb2="' + CDN + "icon/character/" + c.i + '.png" alt="' + esc(c.ko) +
-        ' 일러스트" loading="eager" decoding="async" onerror="imgErr(this)"></div>';
-    }
     html += '<div class="sr-tags">' +
       '<span class="sr-mini el" style="--el:' + el.color + '">' + elIcon(c.el) + el.ko + "</span>" +
       '<span class="sr-mini path">' + pathIcon(c.path) + PATH[c.path].ko + "</span>" +
