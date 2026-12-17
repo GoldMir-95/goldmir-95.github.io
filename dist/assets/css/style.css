@@ -1997,9 +1997,536 @@ html[data-theme="light"] .nx-back-top {
 .nx-back-top:focus-visible,
 .nx-undo-btn:focus-visible,
 .quick-tool-card:focus-visible,
-.today-tile:focus-visible {
+.today-tile:focus-visible,
+.hero-sc:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
+
+/* ==========================================================================
+   업무 016-B — V4 디자인 시스템 · 균형형 히어로 · 개인화 숙제 설정 · 게임 카드 고도화
+   ========================================================================== */
+
+:root {
+  --fs-h1: clamp(1.75rem, 2.8vw, 2.35rem);
+  --fs-h2: clamp(1.2rem, 1.8vw, 1.5rem);
+  --fs-h3: 1.02rem;
+  --fs-body: 0.95rem;
+  --fs-sm: 0.84rem;
+  --fs-xs: 0.75rem;
+  --radius-lg: 18px;
+  --radius-pill: 999px;
+  --shadow-sm: 0 4px 12px -6px rgba(0, 0, 0, 0.45);
+  --shadow-hover: 0 14px 28px -14px rgba(0, 0, 0, 0.65);
+  --state-ok: #34d399;
+  --state-warn: #fbbf24;
+  --state-err: #f87171;
+  --state-info: #60a5fa;
+}
+
+html[data-theme="light"] {
+  --shadow-sm: 0 3px 10px -6px rgba(15, 23, 42, 0.14);
+  --shadow-hover: 0 12px 24px -12px rgba(15, 23, 42, 0.2);
+  --state-ok: #059669;
+  --state-warn: #d97706;
+  --state-err: #dc2626;
+  --state-info: #2563eb;
+}
+
+/* 공통 상태 UI (로딩 · 빈 화면 · 오류) */
+.nx-state-empty,
+.nx-state-error,
+.nx-state-loading {
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  padding: 1.25rem 1.4rem;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  line-height: 1.55;
+}
+.nx-state-error {
+  border-color: color-mix(in srgb, var(--state-err) 40%, var(--border));
+  color: var(--text);
+}
+.nx-state-loading {
+  background: linear-gradient(90deg, var(--surface) 25%, var(--surface-2) 50%, var(--surface) 75%);
+  background-size: 200% 100%;
+  animation: nx-shimmer 1.6s ease-in-out infinite;
+}
+@keyframes nx-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nx-state-loading { animation: none; }
+}
+
+/* 1) 균형 잡힌 PC 2단 히어로 + 검색 우선순위 강화 + 모바일 4열 퀵 바 */
+.hero--hub {
+  padding: 1.65rem 0 1.25rem;
+}
+.hub-hero-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  align-items: end;
+  max-width: none;
+  width: 100%;
+}
+@media (min-width: 960px) {
+  .hero--hub {
+    padding: 1.85rem 0 1.35rem;
+  }
+  .hub-hero-inner {
+    grid-template-columns: minmax(0, 1.32fr) minmax(0, 0.88fr);
+    gap: 1.75rem;
+    align-items: end;
+  }
+}
+.hub-hero-main {
+  min-width: 0;
+}
+.hub-hero-main h1 {
+  font-size: var(--fs-h1);
+  margin: 0 0 0.95rem;
+}
+.hub-hero-main .quick-search--inline {
+  max-width: none;
+  width: 100%;
+  margin: 0;
+}
+.hub-hero-main .quick-search-field {
+  min-height: 48px;
+  border-width: 1.5px;
+  border-color: var(--border-strong);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+}
+.hub-hero-main .quick-search-field:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent), var(--shadow-sm);
+}
+.hub-hero-main .quick-search-field input {
+  font-size: 0.98rem;
+}
+.hub-hero-main .quick-search-hint {
+  margin-top: 0.45rem;
+  margin-bottom: 0;
+}
+
+/* 히어로 우측 2×2 핵심 서비스 바로가기 카드 */
+.hub-hero-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+  min-width: 0;
+}
+.hero-sc {
+  display: flex;
+  align-items: center;
+  gap: 0.72rem;
+  min-width: 0;
+  min-height: 62px;
+  padding: 0.72rem 0.85rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.15s ease, border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+.hero-sc:hover {
+  transform: translateY(-1px);
+  border-color: var(--border-strong);
+  background: var(--surface-2);
+  color: var(--text);
+  box-shadow: var(--shadow-hover);
+}
+.hero-sc-ic {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: var(--surface-2);
+  color: var(--text);
+}
+.hero-sc--codes .hero-sc-ic {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent);
+}
+.hero-sc--events .hero-sc-ic {
+  background: color-mix(in srgb, var(--cyan) 14%, transparent);
+  color: var(--cyan);
+}
+.hero-sc--news .hero-sc-ic {
+  background: color-mix(in srgb, var(--state-warn) 15%, transparent);
+  color: var(--state-warn);
+}
+.hero-sc--my .hero-sc-ic {
+  background: color-mix(in srgb, var(--state-ok) 14%, transparent);
+  color: var(--state-ok);
+}
+.hero-sc-body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 0.12rem;
+}
+.hero-sc-title {
+  font-size: 0.88rem;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.hero-sc-stat {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hero-sc--codes .hero-sc-stat,
+.hero-sc--events .hero-sc-stat,
+.hero-sc--news .hero-sc-stat {
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+html[data-theme="light"] .hub-hero-main .quick-search-field {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.18);
+}
+html[data-theme="light"] .hero-sc {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.1);
+}
+html[data-theme="light"] .hero-sc:hover {
+  background: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.22);
+}
+
+/* 모바일(<=760px): 검색 하단 4열 한 손 퀵 바 */
+@media (max-width: 760px) {
+  .hero--hub {
+    padding: 1rem 0 0.85rem;
+  }
+  .hub-hero-main h1 {
+    margin-bottom: 0.7rem;
+  }
+  .hub-hero-main .quick-search-field input {
+    font-size: 16px;
+  }
+  .hub-hero-shortcuts {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.42rem;
+  }
+  .hero-sc {
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    gap: 0.3rem;
+    min-height: 66px;
+    padding: 0.52rem 0.25rem;
+  }
+  .hero-sc-ic {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+  }
+  .hero-sc-ic svg {
+    width: 15px;
+    height: 15px;
+  }
+  .hero-sc-body {
+    align-items: center;
+    width: 100%;
+  }
+  .hero-sc-title {
+    font-size: 0.72rem;
+    justify-content: center;
+  }
+  .hero-sc-title .nx-kr-badge {
+    display: none;
+  }
+  .hero-sc-stat {
+    font-size: 0.68rem;
+  }
+}
+@media (max-width: 380px) {
+  .hero-sc-title { font-size: 0.68rem; }
+  .hero-sc-stat { font-size: 0.64rem; }
+}
+
+/* 2) 오늘의 NEXA — 신규 방문자 숙제 '설정' 유도 상태 */
+.today-tile.is-setup {
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--accent) 44%, var(--border-strong));
+  background: color-mix(in srgb, var(--accent) 6%, var(--surface));
+}
+.today-tile.is-setup:hover {
+  border-style: solid;
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+}
+.today-tile.is-setup .today-value {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--accent);
+  letter-spacing: -0.01em;
+}
+.today-tile.is-setup .today-label {
+  color: var(--text);
+  font-size: 0.78rem;
+}
+html[data-theme="light"] .today-tile.is-setup {
+  background: color-mix(in srgb, var(--accent) 5%, #ffffff);
+}
+
+/* 3) 게임 카드 시각적 위계 · 장르/상태 배지 · 이미지 교체 슬롯 · 즐겨찾기 명확화 */
+.pop-card {
+  border: 1px solid var(--border);
+  border-top: 2px solid color-mix(in srgb, var(--pop-accent, var(--accent)) 68%, var(--border));
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+.pop-card:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--pop-accent, var(--accent)) 55%, var(--border-strong));
+  box-shadow: var(--shadow-hover);
+}
+.pop-cover {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: var(--surface-2);
+}
+.pop-cover::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 44%;
+  background: linear-gradient(180deg, rgba(9, 11, 18, 0.56) 0%, transparent 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+.pop-cover::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 44%;
+  background: linear-gradient(180deg, transparent 0%, rgba(9, 11, 18, 0.66) 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+.pop-meta-badges {
+  position: absolute;
+  top: 0.52rem;
+  left: 0.52rem;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  max-width: calc(100% - 3.6rem);
+  pointer-events: none;
+}
+.pop-status,
+.pop-genre-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  padding: 0.18rem 0.5rem;
+  border-radius: 6px;
+  background: rgba(9, 11, 18, 0.86);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.36);
+  color: #f8fafc;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.pop-status::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--state-ok);
+  flex: none;
+}
+.pop-status.is-upcoming::before {
+  background: var(--state-warn);
+}
+.pop-genre-pill {
+  color: #e2e8f0;
+  font-weight: 600;
+}
+.pop-cover .pop-kr-badge {
+  top: auto;
+  bottom: 0.52rem;
+  left: 0.52rem;
+  z-index: 2;
+  background: rgba(9, 11, 18, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #f8fafc;
+}
+@media (max-width: 520px) {
+  .pop-genre-pill { display: none; }
+  .pop-status { font-size: 0.66rem; padding: 0.14rem 0.42rem; }
+}
+
+.pop-text {
+  padding: 0.82rem 0.9rem 0.92rem;
+  gap: 0.4rem;
+}
+.pop-text b {
+  font-size: 1rem;
+  font-weight: 750;
+  color: var(--text);
+}
+.pop-features {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  min-width: 0;
+}
+.pop-feat-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.14rem 0.48rem;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  color: #cbd5e1;
+  font-size: 0.74rem;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+@media (max-width: 520px) {
+  .pop-feat-chip {
+    font-size: 0.69rem;
+    padding: 0.12rem 0.38rem;
+  }
+}
+
+/* 즐겨찾기 버튼 선택 상태 및 밝은 배경 대비 명확화 */
+.pop-card .game-fav,
+.game-card .game-fav {
+  background: rgba(9, 11, 18, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.36);
+  color: #f8fafc;
+  backdrop-filter: blur(8px);
+}
+.pop-card .game-fav:hover,
+.game-card .game-fav:hover {
+  background: rgba(9, 11, 18, 0.94);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+.pop-card .game-fav.is-on,
+.game-card .game-fav.is-on,
+.game-fav[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+.pop-card .game-fav.is-on .nx-star-svg,
+.game-card .game-fav.is-on .nx-star-svg,
+.game-fav[aria-pressed="true"] .nx-star-svg {
+  fill: currentColor;
+}
+
+/* 내 게임 카드 핵심 기능 부제목 */
+.personal-card-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.16rem;
+}
+.personal-feat {
+  font-size: 0.78rem;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 히어로 우측 역할 부제목 가독성 및 모바일 온보딩 여백 절감 */
+.hero-sc--codes .hero-sc-stat,
+.hero-sc--events .hero-sc-stat,
+.hero-sc--news .hero-sc-stat {
+  font-family: var(--font);
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+.hero-sc--my[data-hero-my-unset="true"] .hero-sc-stat {
+  color: var(--accent);
+  font-weight: 700;
+}
+@media (max-width: 760px) {
+  .hero-sc--codes .hero-sc-stat,
+  .hero-sc--events .hero-sc-stat,
+  .hero-sc--news .hero-sc-stat {
+    display: none;
+  }
+  .hero-sc {
+    min-height: 58px;
+    padding: 0.45rem 0.22rem;
+  }
+  .nx-onboard-prompt {
+    padding: 0.62rem 0.78rem;
+    gap: 0.55rem;
+  }
+  .nx-onboard-prompt-text {
+    font-size: 0.84rem;
+    line-height: 1.35;
+  }
+}
+
+/* 라이트 모드 카드 · 칩 · 대비 완성도 보강 */
+html[data-theme="light"] .pop-card,
+html[data-theme="light"] .personal-link--card,
+html[data-theme="light"] .today-tile,
+html[data-theme="light"] .quick-tool-card {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.11);
+}
+html[data-theme="light"] .pop-card {
+  border-top: 2px solid color-mix(in srgb, var(--pop-accent, var(--accent)) 76%, rgba(15, 23, 42, 0.14));
+}
+html[data-theme="light"] .pop-card:hover,
+html[data-theme="light"] .personal-link--card:hover,
+html[data-theme="light"] .today-tile:hover,
+html[data-theme="light"] .quick-tool-card:hover {
+  border-color: rgba(15, 23, 42, 0.24);
+}
+html[data-theme="light"] .pop-text b,
+html[data-theme="light"] .personal-name {
+  color: #0f172a;
+}
+html[data-theme="light"] .pop-feat-chip {
+  background: #eef2f7;
+  border-color: rgba(15, 23, 42, 0.12);
+  color: #334155;
+}
+html[data-theme="light"] .personal-feat {
+  color: #475569;
+}
+
+
 
 

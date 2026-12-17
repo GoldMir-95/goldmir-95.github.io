@@ -65,7 +65,8 @@
         name: (button.getAttribute("data-fav-name") || "").trim(),
         url: (button.getAttribute("data-fav-url") || "").trim(),
         color: (button.getAttribute("data-fav-color") || "").trim(),
-        img: (button.getAttribute("data-fav-img") || "").trim()
+        img: (button.getAttribute("data-fav-img") || "").trim(),
+        feat: (button.getAttribute("data-fav-feat") || "").trim()
       };
     });
     Array.prototype.forEach.call(document.querySelectorAll("[data-slug]"), function (card) {
@@ -169,6 +170,7 @@
       link.appendChild(cover);
       var meta = el("span", "personal-card-meta");
       meta.appendChild(el("span", "personal-name", item.name || item.slug));
+      if (item.feat) meta.appendChild(el("small", "personal-feat", item.feat));
       link.appendChild(meta);
     } else {
       var dot = el("span", "personal-dot");
@@ -309,7 +311,8 @@
         name: card.name || item.name || item.slug,
         url: card.url || item.url || "#",
         color: card.color || item.color || "",
-        img: card.img || item.img || ""
+        img: card.img || item.img || "",
+        feat: card.feat || item.feat || ""
       }, "data-fav-remove", asCards, removeAriaTpl));
     });
     if (empty) empty.hidden = items.length > 0;
@@ -320,16 +323,19 @@
     if (clearBtn) clearBtn.hidden = items.length === 0;
     if (favBlock) favBlock.hidden = items.length === 0;
     list.hidden = items.length === 0;
+    renderRecent();
     syncPersonalVisibility();
   }
 
-  /* ---- 최근 방문 (chrome.js 가 남긴 기록) ---- */
+  /* ---- 최근 방문 (chrome.js 가 남긴 기록 · 이미 '내 게임'에 담긴 항목은 중복 제외) ---- */
   function renderRecent() {
     var block = document.querySelector("[data-recent-block]");
     var list = document.querySelector("[data-recent-list]");
     if (!block || !list) return;
+    var mine = {};
+    favorites().forEach(function (item) { mine[item.slug] = true; });
     var items = read(VISIT_KEY).filter(function (item) {
-      return item && item.slug && item.url;
+      return item && item.slug && item.url && !mine[item.slug];
     }).slice(0, MAX_RECENT);
     list.innerHTML = "";
     items.forEach(function (item) {
