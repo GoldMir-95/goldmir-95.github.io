@@ -343,7 +343,7 @@
       '<circle cx="86" cy="10" r="26" fill="none" stroke="hsl(' + hue + ' 90% 88%)" stroke-opacity=".14" stroke-width="1.6"/>' +
       /* 속성·역할·타입 문양 — 작은 크기에서도 보이도록 큰 워터마크로 깐다 */
       '<g transform="translate(66 26) rotate(-8) scale(2.1)" opacity=".4" stroke="rgba(255,255,255,.9)">' + em + '</g>' +
-      '<g fill="rgba(255,255,255,.16)" stroke="rgba(255,255,255,.5)" stroke-opacity=".45" stroke-width="1" stroke-linejoin="round">' + sil + '</g>' +
+      '<g fill="rgba(255,255,255,.24)" stroke="rgba(255,255,255,.62)" stroke-opacity=".55" stroke-width="1.1" stroke-linejoin="round">' + sil + '</g>' +
       '<rect x="0" y="48" width="96" height="48" fill="url(#f' + id + ')"/>' +
       '<text x="48" y="' + (shape === "creature" ? 76 : 77) + '" text-anchor="middle" font-family="\'Noto Sans KR\',Pretendard,system-ui,-apple-system,sans-serif" ' +
       'font-size="' + (ch.length > 1 ? 30 : 40) + '" font-weight="800" fill="#fff" fill-opacity=".97" ' +
