@@ -7,7 +7,13 @@
 
 ## 2026-12-17
 
-### 15:30 — 업무 016-B 추가 검수 및 016-C UX 개선 (브랜치 `feat/home-ui-ux-v4`, PR #14 추가 커밋 · 대기)
+### 15:40 — 업무 017 통합 릴리스: PR #14·#15 통합 병합 및 운영 배포 (`release/integrate-pr-14-15-20261217`)
+- `source` `abcbe23` 기준 통합 브랜치에 **PR #15(`cb59aed`, 업무 016-A 공통 이미지 시스템 NXS·허브 14종 적용) → PR #14(`251a561`, 업무 016-B/016-C 메인 홈 V4·단순 `/my/` 방문 숙제 설정 유지)** 순서로 `--no-ff` 병합.
+- 유일한 겹침 소스 파일인 `site/extra/my/index.html`은 충돌 0건으로 양쪽 변경(`data-nxs-game="my"`·`nexa-image-system` + `autoInit` 단순 방문 구분) 모두 보존 확인.
+- `dist/**`는 수동 병합 없이 `python3 scripts/build.py --clean` 클린 빌드로 재생성.
+- 검증: `check_build.py` **오류 0 · 경고 0**(콘텐츠 114 · HTML 135) · `run_js_tests.py -W error` **20종 통과** · `verify_codes_b19.py` **통과** · `verify_images.py` **오류 0 · 경고 0**(허브 14종·대표 이미지 18장) · Playwright PC 1280/모바일 390 × 다크/라이트 12화면 및 단순 `/my/` 방문 재현(`설정` → `/my/` → `설정` → 1건 체크 → `32`) 통과.
+
+### 15:30 — 업무 016-B 추가 검수 및 016-C UX 개선 (브랜치 `feat/home-ui-ux-v4`, PR #14)
 - **신규 사용자 단순 `/my/` 방문 시 '남은 숙제 33' 재노출 수정** (`site/extra/my/index.html`, `site/static/js/today.js`, `tests/run_js_tests.py`): `loadTasks()`가 비어 있는 저장소에서 기본 게임을 자동 생성할 때 `autoInit: true`를 표시하고, 사용자가 실제로 숙제 체크(`setTaskDone`)·게임 토글(`toggleTaskGame`)·지역 변경(`setServerRegion`)을 수행하면 `autoInit`을 제거. `today.js`는 관심 게임이 없고 완료 기록 없는 `autoInit: true` 상태면 설정 유도를 유지(기존 사용자 v1/v2 저장 데이터 및 014-B 초기화 로직 100% 보존).
 - **016-C UX 고도화** (`scripts/build.py`, `site/static/css/style.css`, `data/i18n.json`, `site/static/js/today.js`):
   1. 히어로 우측 2×2 바로가기를 역할 부제목(`공식 리딤 코드`·`패치·이벤트 일정`·`최신 소식 피드`·`관심 게임 설정`)으로 전환해 `오늘의 NEXA` 수치 중복 제거.
