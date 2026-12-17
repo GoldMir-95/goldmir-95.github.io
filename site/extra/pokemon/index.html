@@ -537,7 +537,7 @@
   <div class="nx-shell foot-inner">
     <div>
       <p class="foot-brand">NEXA</p>
-      <p class="foot-note">포켓몬 아트워크·아이콘은 PokeAPI 스프라이트, 종족값과 타입은 PokeAPI 데이터를 씁니다. 사용률·도구·기술 채용률은 포켓몬 챔피언스 공식 랭크배틀 순위 데이터(시즌 M-9, 2026-12-15 20:09 KST)와 poch.ms 주간 메타 리포트 #24(2026.12.7~12.13), victorpoke-champions 토너먼트 집계(2026-12-14)를 교차 확인한 값입니다. 레귤레이션 M-D 기준이며, NEXA는 Nintendo·The Pokémon Company와 무관한 비공식 정보 사이트입니다.</p>
+      <p class="foot-note">포켓몬 아트워크는 타입색 이니셜 SVG로 직접 그리고(외부 스프라이트 미사용), 종족값과 타입은 PokeAPI 데이터를 씁니다. 사용률·도구·기술 채용률은 포켓몬 챔피언스 공식 랭크배틀 순위 데이터(시즌 M-9, 2026-12-15 20:09 KST)와 poch.ms 주간 메타 리포트 #24(2026.12.7~12.13), victorpoke-champions 토너먼트 집계(2026-12-14)를 교차 확인한 값입니다. 레귤레이션 M-D 기준이며, NEXA는 Nintendo·The Pokémon Company와 무관한 비공식 정보 사이트입니다.</p>
     </div>
     <ul class="foot-links">
       <li><a href="{{BASE}}/">NEXA 홈</a></li>
@@ -603,10 +603,7 @@ const STAT_LABEL = ['HP','공격','방어','특공','특방','스피드'];
 const MON = Object.fromEntries(D.mons.map(m => [m.k, m]));
 const state = { tab: 'rank', mode: 'single', sel: 'primarina', t1: '물', t2: '페어리', custom: false };
 
-const ART = id => `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${id}.png`;
-const ICO = id => `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png`;
-
-/* ---- 이미지 3단 폴백: 공식 아트워크 → 스프라이트 아이콘 → 타입색 이니셜 SVG ---- */
+/* ---- 포켓몬 아트워크는 외부 스프라이트(PokeAPI)를 쓰지 않고, 타입색 이니셜 SVG로 직접 그립니다. ---- */
 function placeholder(mon) {
   const c = (COLOR[mon.t[0]] || '#888');
   const ch = (mon.ko || '?').slice(0, 1);
@@ -616,20 +613,8 @@ function placeholder(mon) {
     + `<text x="48" y="60" text-anchor="middle" font-family="sans-serif" font-size="34" font-weight="700" fill="#ffffff">${ch}</text></svg>`;
   return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
 }
-function onImgError(el) {
-  const step = el.getAttribute('data-step') || '0';
-  if (step === '0') {
-    el.setAttribute('data-step', '1');
-    el.src = el.getAttribute('data-ico');
-    return;
-  }
-  el.onerror = null;
-  el.setAttribute('data-step', '2');
-  el.src = el.getAttribute('data-ph');
-}
 function img(mon, size, extra) {
-  return `<img src="${ART(mon.id)}" data-ico="${ICO(mon.id)}" data-ph="${placeholder(mon)}" data-step="0" `
-    + `onerror="onImgError(this)" width="${size}" height="${size}" alt="${mon.ko}" loading="lazy" decoding="async"${extra ? ' ' + extra : ''}>`;
+  return `<img src="${placeholder(mon)}" width="${size}" height="${size}" alt="${mon.ko}" loading="lazy" decoding="async"${extra ? ' ' + extra : ''}>`;
 }
 const typeChip = t => `<span class="tp" style="background:${COLOR[t] || '#888'}">${t}</span>`;
 const multiLabel = m => m === 4 ? '×4' : m === 2 ? '×2' : m === 1 ? '×1' : m === 0.5 ? '×½' : m === 0.25 ? '×¼' : '×0';
@@ -734,11 +719,8 @@ function renderCalc() {
   if (hasMon) {
     artEl.hidden = false;
     if (artNone) artNone.hidden = true;
-    artEl.src = ART(mon.id);
-    artEl.setAttribute('data-ico', ICO(mon.id));
-    artEl.setAttribute('data-ph', placeholder(mon));
-    artEl.setAttribute('data-step', '0');
-    artEl.onerror = function () { onImgError(this); };
+    artEl.src = placeholder(mon);
+    artEl.onerror = null;
     artEl.alt = mon.ko;
     nameEl.textContent = mon.ko + ' 방어 상성';
     if (subEl) subEl.textContent = mon.en || '';
