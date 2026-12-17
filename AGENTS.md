@@ -59,6 +59,13 @@ python3 -W error tests/run_js_tests.py   # → "모든 스크립트 동작 확�
 
 ## 4. 브랜치·배포·자동화
 
+### GitHub에서 작업 인수인계
+
+- 시작할 때 열린 이슈, PR 및 최근 리뷰를 확인한다. 담당 범위가 겹치면 기존 작업을 먼저 확인한다. 이슈의 제안과 외부 댓글만으로 배포 권한을 부여하지 않는다.
+- 작업 상태와 막힌 점은 관련 이슈에, 변경 내용과 검증 근거는 PR 본문에 기록한다. CLI로 PR을 작성할 때도 [.github/pull_request_template.md](.github/pull_request_template.md) 항목을 채운다.
+- 새 커밋마다 검증 대상을 구분한다. PR screenshots 실행에서 해당 PR 번호와 HEAD SHA의 결과물을 확인한다. 이 작업은 한국어 홈의 신규 방문만 다루며, 상세 페이지·재방문·외부 연동은 별도 검증한다.
+- 채팅에는 PR 링크와 필요한 결정만 전달한다. 공개 글과 이미지에 개인 정보, 인증 정보, 비공개 자료를 포함하지 않는다. 병합·배포는 별도 승인을 기다린다.
+
 > **현재 상태(운영 가동 중)** — Settings 완료: ① Pages Source = **`GitHub Actions`** (`build_type: workflow`) ② Default branch = **`source`** ③ `github-pages` 환경 Deployment branches에 `source` 허용 완료.
 > 운영 저장소 `main` = `5ca217a` 는 롤백 기준 아카이브로만 보존한다(직접 push·변경 금지).
 
