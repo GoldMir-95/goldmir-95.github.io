@@ -85,7 +85,11 @@ function __mkEl(id) {
     getAttribute: function (k) { return this._attrs[k] === undefined ? null : this._attrs[k]; },
     hasAttribute: function (k) { return this._attrs[k] !== undefined; },
     querySelector: function () { return null; },
-    querySelectorAll: function () { return []; },
+    querySelectorAll: function (sel) {
+      /* 게임 칩은 render* 가 innerHTML 로 그립니다 — 그 HTML 의 data-game 을 읽어 실제 클릭 가능한 버튼 대신 씁니다. */
+      if (sel === ".co-chip" && String(id).indexOf("chips-") === 0) return __chipsOf(this);
+      return [];
+    },
     appendChild: function (c) { return c; },
     removeChild: function (c) { return c; },
     closest: function () { return null; },
@@ -95,6 +99,42 @@ function __mkEl(id) {
   };
   __els[id] = el;
   return el;
+}
+/* innerHTML 에 그려진 data-game 칩들을 클릭 가능한 스텁 목록으로 돌려줍니다. */
+function __chipStubs(el) {
+  var html = el.innerHTML || "";
+  var re = /data-game="([^"]+)"/g, m, out = [];
+  while ((m = re.exec(html))) {
+    (function (game) {
+      out.push({
+        _game: game, _h: {},
+        getAttribute: function (k) { return k === "data-game" ? game : null; },
+        hasAttribute: function () { return false; },
+        addEventListener: function (type, fn) { this._h[type] = fn; },
+        click: function () { if (this._h.click) this._h.click(); }
+      });
+    })(m[1]);
+  }
+  return out;
+}
+/* 게임 칩 스텁 — 같은 innerHTML 이면 같은 목록을 재사용합니다(bindChips 핸들러 보존). */
+function __chipsOf(el) {
+  var key = el.innerHTML || "";
+  if (!el._chipCache || el._chipKey !== key) {
+    el._chipCache = __chipStubs(el);
+    el._chipKey = key;
+  }
+  return el._chipCache;
+}
+/* 게임 칩을 누름 — 그 칩에 bindChips 가 붙인 click 핸들러를 실행합니다. */
+function __chipClick(boxId, game) {
+  var el = __els[boxId];
+  if (!el) return false;
+  var chips = __chipsOf(el);
+  for (var i = 0; i < chips.length; i++) {
+    if (chips[i]._game === game) { chips[i].click(); return true; }
+  }
+  return false;
 }
 var __docHandlers = {};
 var document = {
@@ -135,6 +175,34 @@ function __fireChange(id, checked) {
   };
   var handlers = __docHandlers.change || [];
   for (var i = 0; i < handlers.length; i++) handlers[i]({ target: target });
+}
+
+/* 시각만 흘려보냅니다 — 저장값(localStorage)은 그대로입니다. */
+function __setNow(ms) { __FIXED_NOW = ms; }
+
+function __fireVisibility(state) {
+  document.visibilityState = state || "visible";
+  document.hidden = (state === "hidden");
+  var handlers = __docHandlers.visibilitychange || [];
+  for (var i = 0; i < handlers.length; i++) handlers[i]({});
+  document.hidden = false;
+}
+
+function __fireWin(type) {
+  var handlers = window["_h_" + type] || [];
+  for (var i = 0; i < handlers.length; i++) handlers[i]({});
+}
+
+/* MY 의 게임 칩처럼 document 클릭 위임을 쓰는 화면용 클릭 대상. */
+function __fireClickFilter(game) {
+  var target = {
+    tagName: "BUTTON", parentNode: null,
+    getAttribute: function (k) { return k === "data-code-filter" ? game : null; },
+    hasAttribute: function () { return false; },
+    preventDefault: function () {}
+  };
+  var handlers = __docHandlers.click || [];
+  for (var i = 0; i < handlers.length; i++) handlers[i]({ target: target, preventDefault: function () {} });
 }
 """
 
@@ -468,6 +536,288 @@ def my_page_checks(problems: list[str], now_ms: int) -> dict | None:
         return None
 
 
+# ---------------------------------------------------------------------------
+# 게임 범위(선택 게임) + 저장값 변화 없는 만료 후 탭 복귀 검증 (PR #6 리뷰 #1·#2)
+# ---------------------------------------------------------------------------
+# A·B 두 게임에 공식 미사용 코드를 1개씩만 둔 최소 데이터.
+# __A_HOURS__/__B_HOURS__ 시간 뒤 만료 — 실제 데이터의 다른 코드는 모두 지웁니다(C.active.length = 0).
+SCOPE_SETUP = r"""
+(function () {
+  var C = window.NEXA_CODES;
+  var hour = 3600000;
+  var nowMs = Date.now();
+  function iso(ms) { return new Date(ms).toISOString(); }
+  C.active.length = 0;
+  var ga = C.order[0], gb = C.order[1];
+  var aEnd = iso(nowMs + __A_HOURS__ * hour);
+  var bEnd = iso(nowMs + __B_HOURS__ * hour);
+  var a = { g: ga, label: C.games[ga].label, code: "SCOPE_A", reward: "test", s: "official", expireAt: aEnd, ends: aEnd, note: "scope test", src: "https://example.com" };
+  var b = { g: gb, label: C.games[gb].label, code: "SCOPE_B", reward: "test", s: "official", expireAt: bEnd, ends: bEnd, note: "scope test", src: "https://example.com" };
+  C.active.push(a);
+  C.active.push(b);
+  window.__SCOPE = { ga: ga, gb: gb, aId: C.usedId(a), bId: C.usedId(b), aEnd: aEnd, bEnd: bEnd };
+})()
+"""
+
+
+def scope_core_checks(problems: list[str], now_ms: int) -> dict:
+    """summarize 의 3번째 인자(gameFilter) — 2인자 호출 호환과 범위별 집계."""
+    ctx = new_core_ctx()
+    ctx.eval(SCOPE_SETUP.replace("__A_HOURS__", "24").replace("__B_HOURS__", "24").replace("Date.now()", "%d" % now_ms))
+    result = ctx.eval(r"""
+    (function () {
+      var C = window.NEXA_CODES;
+      var S = window.__SCOPE;
+      var out = { problems: [], facts: {} };
+      function fail(m) { out.problems.push(m); }
+      function check(n, c, d) { if (!c) fail(n + ": " + d); }
+      var now = new Date(__FIXED_NOW__);
+      var all = C.summarize({}, now);
+      var allAlias = C.summarize({}, now, "all");
+      var a = C.summarize({}, now, S.ga);
+      var both = C.summarize({}, now, [S.ga, S.gb]);
+      var b = C.summarize({}, now, S.gb);
+      check("core_total_2arg", all.total === 2, "total=" + all.total);
+      check("core_scoped_flag_off", all.scoped === false && all.scope === "all", JSON.stringify({ scoped: all.scoped, scope: all.scope }));
+      check("core_all_compat", allAlias.total === all.total && allAlias.eligible === all.eligible && allAlias.urgent === all.urgent, JSON.stringify([all, allAlias]));
+      check("core_a_total", a.total === 1 && a.eligible === 1 && a.eligibleTotal === 1 && a.urgent === 1 && a.soon === 0, JSON.stringify(a));
+      check("core_a_scoped", a.scoped === true && a.scope === S.ga, JSON.stringify({ scoped: a.scoped, scope: a.scope }));
+      check("core_b_total", b.total === 1 && b.eligible === 1 && b.urgent === 1, JSON.stringify(b));
+      check("core_both_total", both.total === 2 && both.eligible === 2 && both.urgent === 2 && both.scoped === true, JSON.stringify(both));
+      var usedA = {}; usedA[S.aId] = true;
+      var aUsed = C.summarize(usedA, now, S.ga);
+      var allUsed = C.summarize(usedA, now);
+      check("core_a_used", aUsed.eligible === 0 && aUsed.eligibleTotal === 1 && aUsed.urgent === 0, JSON.stringify(aUsed));
+      check("core_all_used", allUsed.eligible === 1 && allUsed.urgent === 1, JSON.stringify(allUsed));
+      out.facts = { all: { total: all.total, eligible: all.eligible, urgent: all.urgent, soon: all.soon, scoped: all.scoped },
+                    a: { total: a.total, eligible: a.eligible, eligibleTotal: a.eligibleTotal, urgent: a.urgent, scoped: a.scoped, scope: a.scope },
+                    both: { total: both.total, eligible: both.eligible, urgent: both.urgent } };
+      return JSON.stringify(out);
+    })()
+    """.replace("__FIXED_NOW__", str(now_ms)))
+    data = json.loads(result)
+    for p in data["problems"]:
+        problems.append("[게임 범위 집계] " + p)
+    return data["facts"]
+
+
+def codes_scope_checks(problems: list[str], now_ms: int, a_hours: int = 24, b_hours: int = 24, tag: str = "") -> dict:
+    """코드 센터 — 전체 2 → A 선택 1 → 사용 0 → 취소 1 → 저장값 변경 없이 만료 후 탭 복귀 0."""
+    ctx = new_page_ctx(now_ms)
+    ctx.eval(SCOPE_SETUP.replace("__A_HOURS__", str(a_hours)).replace("__B_HOURS__", str(b_hours)))
+    ctx.eval(inline_script(ROOT / "site" / "extra" / "codes" / "index.html"))
+    result = ctx.eval(r"""
+    (function () {
+      var S = window.__SCOPE;
+      var out = { problems: [], facts: {} };
+      function fail(m) { out.problems.push(m); }
+      function check(n, c, d) { if (!c) fail(n + ": " + d); }
+      function el(id) { return __els[id] || { textContent: "", innerHTML: "", hidden: false }; }
+      function snap() {
+        var n = el("kpi-scope-note");
+        return {
+          active: String(el("kpi-active").textContent),
+          soon: String(el("kpi-soon").textContent),
+          unused: String(el("kpi-unused").textContent),
+          activeLabel: String(el("kpi-active-label").textContent),
+          soonLabel: String(el("kpi-soon-label").textContent),
+          activeCount: String(el("active-count").textContent),
+          meter: String(el("meter-txt").textContent),
+          rail: String(el("rail-soon").innerHTML),
+          railScope: String(el("rail-soon-scope").textContent),
+          list: String(el("co-list").innerHTML),
+          noteHidden: !!n.hidden,
+          noteText: String(n.textContent)
+        };
+      }
+      function has(hay, needle) { return String(hay).indexOf(needle) > -1; }
+      var nowMs = Date.now();
+      var step = {};
+
+      /* ① 전체(필터 없음) — A·B 두 게임 모두 */
+      var s0 = snap();
+      step.all = { active: s0.active, soon: s0.soon, unused: s0.unused, railScope: s0.railScope };
+      check("codes_all_active", s0.active === "2", s0.active);
+      check("codes_all_soon", s0.soon === "2", s0.soon);
+      check("codes_all_unused", s0.unused === "2/2", s0.unused);
+      check("codes_all_rail_has_a", has(s0.rail, "SCOPE_A"), s0.rail);
+      check("codes_all_rail_has_b", has(s0.rail, "SCOPE_B"), s0.rail);
+      check("codes_all_note_hidden", s0.noteHidden === true, "scope note should be hidden for 전체");
+      check("codes_all_rail_scope", s0.railScope === "D-7 이내", s0.railScope);
+
+      /* ② A 게임만 선택 — KPI·요약·목록·#rail-soon 이 함께 1개 */
+      check("codes_chip_click", __chipClick("chips-active", S.ga) === true, "chip not found for " + S.ga);
+      var s1 = snap();
+      step.aSelected = { active: s1.active, soon: s1.soon, unused: s1.unused, rail: s1.rail, railScope: s1.railScope, note: s1.noteText, soonLabel: s1.soonLabel };
+      check("codes_a_active", s1.active === "1", s1.active);
+      check("codes_a_soon", s1.soon === "1", s1.soon);
+      check("codes_a_unused", s1.unused === "1/1", s1.unused);
+      check("codes_a_rail_has_a", has(s1.rail, "SCOPE_A"), s1.rail);
+      check("codes_a_rail_excludes_b", !has(s1.rail, "SCOPE_B"), s1.rail);
+      check("codes_a_list_excludes_b", !has(s1.list, "SCOPE_B"), "co-list still has other game code");
+      check("codes_a_soon_label", has(s1.soonLabel, "· "), s1.soonLabel);
+      check("codes_a_note_shown", s1.noteHidden === false && has(s1.noteText, "전체 5게임 기준"), s1.noteText);
+      check("codes_a_note_full_ref", has(s1.noteText, "7일 내 만료 2개"), s1.noteText);
+      check("codes_a_rail_scope_full", has(s1.railScope, "전체 2"), s1.railScope);
+
+      /* ③ 사용 체크 → 0 */
+      __fireChange(S.aId, true);
+      var s2 = snap();
+      step.used = { soon: s2.soon, unused: s2.unused, rail: s2.rail };
+      check("codes_used_soon", s2.soon === "0", s2.soon);
+      check("codes_used_unused", s2.unused === "0/1", s2.unused);
+      check("codes_used_rail_empty", !has(s2.rail, "SCOPE_A"), s2.rail);
+
+      /* ④ 사용 취소 → 1 복원 */
+      __fireChange(S.aId, false);
+      var s3 = snap();
+      step.cancelled = { soon: s3.soon, unused: s3.unused, railHasA: has(s3.rail, "SCOPE_A") };
+      check("codes_cancel_soon", s3.soon === "1", s3.soon);
+      check("codes_cancel_unused", s3.unused === "1/1", s3.unused);
+      check("codes_cancel_rail", has(s3.rail, "SCOPE_A"), s3.rail);
+
+      /* ⑤ 저장값은 그대로 두고 A 만료 시각을 넘긴 뒤 탭 복귀(visibilitychange) → 0 */
+      var usedAfterCancel = String(window.localStorage.getItem("nexa:codes:used"));
+      __setNow(nowMs + 24 * 3600000 + 60000);
+      var usedAfterClock = String(window.localStorage.getItem("nexa:codes:used"));
+      check("codes_no_storage_change", usedAfterCancel === usedAfterClock, "storage changed while the clock moved: " + usedAfterCancel + " / " + usedAfterClock);
+      __fireVisibility("visible");
+      var s4 = snap();
+      step.afterExpiry = { soon: s4.soon, unused: s4.unused, active: s4.active, rail: s4.rail, note: s4.noteText };
+      check("codes_expiry_soon", s4.soon === "0", s4.soon);
+      check("codes_expiry_unused", s4.unused === "0/0", s4.unused);
+      check("codes_expiry_rail_empty", has(s4.rail, "7일 안에 닫히는 코드가 없습니다"), s4.rail);
+      check("codes_expiry_note_full_zero", has(s4.noteText, "7일 내 만료 0개"), s4.noteText);
+
+      /* ⑥ focus·pageshow 도 같은 경로 — 시계를 되돌리면 다시 1, 넘기면 다시 0 */
+      __setNow(nowMs);
+      __fireWin("focus");
+      check("codes_focus_recompute", snap().soon === "1", snap().soon);
+      __setNow(nowMs + 24 * 3600000 + 60000);
+      __fireWin("pageshow");
+      check("codes_pageshow_recompute", snap().soon === "0", snap().soon);
+
+      out.facts = step;
+      out.facts.handlers = { docVisibility: (__docHandlers.visibilitychange || []).length, winFocus: (window["_h_focus"] || []).length, winPageshow: (window["_h_pageshow"] || []).length };
+      return JSON.stringify(out);
+    })()
+    """)
+    data = json.loads(result)
+    for p in data["problems"]:
+        problems.append(f"[코드 센터 범위{tag}] " + p)
+    return data["facts"]
+
+
+def my_scope_checks(problems: list[str], now_ms: int) -> dict | None:
+    """MY NEXA — 게임 칩 범위의 임박 수·목록과 저장값 변경 없는 만료 후 탭 복귀."""
+    try:
+        ctx = new_page_ctx(now_ms)
+        ctx.eval(SCOPE_SETUP.replace("__A_HOURS__", "24").replace("__B_HOURS__", "24"))
+        script = inline_script(ROOT / "site" / "extra" / "my" / "index.html")
+        script = script.replace("{{BASE}}", "").replace("{{ORIGIN}}", "https://example.com").replace("{{BUILD_ID}}", "test")
+        ctx.eval(script)
+        result = ctx.eval(r"""
+        (function () {
+          var S = window.__SCOPE;
+          var out = { problems: [], facts: {} };
+          function fail(m) { out.problems.push(m); }
+          function check(n, c, d) { if (!c) fail(n + ": " + d); }
+          function el(id) { return __els[id] || { textContent: "", innerHTML: "", hidden: false }; }
+          function summary() { return String(el("codes-summary").innerHTML); }
+          function listHtml() { return String(el("codes-list").innerHTML); }
+          function has(hay, needle) { return String(hay).indexOf(needle) > -1; }
+          var nowMs = Date.now();
+          var step = {};
+
+          /* 전체 — 두 게임 합 2 */
+          step.all = { summary: summary(), count: String(el("codes-count").textContent) };
+          check("my_all_soon", has(step.all.summary, "7일 내 만료 <b>2</b>"), step.all.summary);
+          check("my_all_count", step.all.count === "2 / 2", step.all.count);
+          check("my_all_list_has_both", has(listHtml(), "SCOPE_A") && has(listHtml(), "SCOPE_B"), "codes-list missing a game");
+
+          /* A 게임 칩 — 목록도 요약도 1, 전체 참고치 2 를 구분 표시 */
+          __fireClickFilter(S.ga);
+          step.aSelected = { summary: summary(), list: listHtml() };
+          check("my_a_list_has_a", has(step.aSelected.list, "SCOPE_A"), "codes-list missing A");
+          check("my_a_list_excludes_b", !has(step.aSelected.list, "SCOPE_B"), "codes-list still has B");
+          check("my_a_soon_scoped", has(step.aSelected.summary, "7일 내 만료 <b>1</b> (전체 2)"), step.aSelected.summary);
+          check("my_a_unused_scoped", has(step.aSelected.summary, "공식 확인 미사용 <b>1</b>개 (전체 <b>2</b>개)"), step.aSelected.summary);
+
+          /* 사용 → 0 */
+          __fireChange(S.aId, true);
+          step.used = { summary: summary(), list: listHtml() };
+          check("my_used_soon", has(step.used.summary, "7일 내 만료 <b>0</b> (전체 1)"), step.used.summary);
+
+          /* 취소 → 1 */
+          __fireChange(S.aId, false);
+          step.cancelled = { summary: summary() };
+          check("my_cancel_soon", has(step.cancelled.summary, "7일 내 만료 <b>1</b> (전체 2)"), step.cancelled.summary);
+
+          /* 저장값 변경 없이 A 만료 통과 후 탭 복귀 → 0 */
+          var usedBefore = String(window.localStorage.getItem("nexa:codes:used"));
+          __setNow(nowMs + 24 * 3600000 + 60000);
+          check("my_no_storage_change", usedBefore === String(window.localStorage.getItem("nexa:codes:used")), "storage changed");
+          __fireVisibility("visible");
+          step.afterExpiry = { summary: summary(), list: listHtml(), emptyHidden: !!el("codes-empty").hidden };
+          check("my_expiry_soon", has(step.afterExpiry.summary, "7일 내 만료 <b>0</b> (전체 0)"), step.afterExpiry.summary);
+          check("my_expiry_list_empty", !has(step.afterExpiry.list, "SCOPE_A"), "codes-list still shows expired code");
+          check("my_expiry_empty_shown", step.afterExpiry.emptyHidden === false, "codes-empty should be visible");
+
+          /* focus 복귀도 같은 경로 */
+          __setNow(nowMs);
+          __fireWin("focus");
+          step.focusBack = { summary: summary() };
+          check("my_focus_recompute", has(step.focusBack.summary, "7일 내 만료 <b>1</b> (전체 2)"), step.focusBack.summary);
+
+          out.facts = step;
+          out.facts.handlers = { docVisibility: (__docHandlers.visibilitychange || []).length, winFocus: (window["_h_focus"] || []).length, winPageshow: (window["_h_pageshow"] || []).length };
+          return JSON.stringify(out);
+        })()
+        """)
+        data = json.loads(result)
+        for p in data["problems"]:
+            problems.append("[MY 범위] " + p)
+        return data["facts"]
+    except Exception as exc:  # noqa: BLE001
+        problems.append(f"[MY 범위] MY 인라인 스크립트 실행 실패: {exc}")
+        return None
+
+
+def codes_scope_isolated_check(problems: list[str], now_ms: int) -> dict:
+    """A=24h · B=48h — A 만료 후에도 B 가 남아 ‘선택 범위 0 vs 전체 1’ 이 갈리는지 확인."""
+    ctx = new_page_ctx(now_ms)
+    ctx.eval(SCOPE_SETUP.replace("__A_HOURS__", "24").replace("__B_HOURS__", "48"))
+    ctx.eval(inline_script(ROOT / "site" / "extra" / "codes" / "index.html"))
+    result = ctx.eval(r"""
+    (function () {
+      var S = window.__SCOPE;
+      var out = { problems: [], facts: {} };
+      function fail(m) { out.problems.push(m); }
+      function check(n, c, d) { if (!c) fail(n + ": " + d); }
+      function el(id) { return __els[id] || { textContent: "", innerHTML: "", hidden: false }; }
+      function has(hay, needle) { return String(hay).indexOf(needle) > -1; }
+      var nowMs = Date.now();
+      __chipClick("chips-active", S.ga);
+      check("iso_a_soon_before", String(el("kpi-soon").textContent) === "1", String(el("kpi-soon").textContent));
+      var before = String(el("kpi-scope-note").textContent);
+      __setNow(nowMs + 24 * 3600000 + 60000);
+      __fireVisibility("visible");
+      var soon = String(el("kpi-soon").textContent);
+      var note = String(el("kpi-scope-note").textContent);
+      var rail = String(el("rail-soon").innerHTML);
+      check("iso_a_soon_after", soon === "0", soon);
+      check("iso_a_rail_empty", has(rail, "7일 안에 닫히는 코드가 없습니다"), rail);
+      check("iso_full_ref_keeps_b", has(note, "7일 내 만료 1개"), note);
+      out.facts = { before: before, afterSoon: soon, afterNote: note, afterRail: rail };
+      return JSON.stringify(out);
+    })()
+    """)
+    data = json.loads(result)
+    for p in data["problems"]:
+        problems.append("[코드 센터 범위(분리)] " + p)
+    return data["facts"]
+
+
 def main() -> int:
     problems: list[str] = []
     # 합성 코드와 화면 실행이 같은 '지금'을 쓰도록 시각을 한 번만 읽습니다.
@@ -477,6 +827,10 @@ def main() -> int:
     core = core_checks(problems)
     codes = codes_page_checks(problems, now_ms)
     my = my_page_checks(problems, now_ms)
+    scope_core = scope_core_checks(problems, now_ms)
+    codes_scope = codes_scope_checks(problems, now_ms)
+    codes_iso = codes_scope_isolated_check(problems, now_ms)
+    my_scope = my_scope_checks(problems, now_ms)
 
     print("[B-19] 공통 summarize 검증 —",
           "OK" if not any(p.startswith("[공통 집계]") for p in problems) else "오류")
@@ -494,12 +848,25 @@ def main() -> int:
           "OK" if my is not None and not any(p.startswith("[MY UI]") for p in problems) else "오류",
           "·", json.dumps(my, ensure_ascii=False))
 
+    print("[B-19] 게임 범위 집계(summarize 3인자) —",
+          "OK" if not any(p.startswith("[게임 범위 집계]") for p in problems) else "오류",
+          "·", json.dumps(scope_core, ensure_ascii=False))
+    print("[B-19] 흐름(코드 센터) 전체 2 → A 선택 1 → 사용 0 → 취소 1 → 저장값 변경 없는 만료 후 탭 복귀 0 —",
+          "OK" if not any(p.startswith("[코드 센터 범위]") for p in problems) else "오류",
+          "·", json.dumps(codes_scope, ensure_ascii=False))
+    print("[B-19] 선택 범위 0 vs 전체 1(A=24h·B=48h) —",
+          "OK" if not any(p.startswith("[코드 센터 범위(분리)]") for p in problems) else "오류",
+          "·", json.dumps(codes_iso, ensure_ascii=False))
+    print("[B-19] 흐름(MY NEXA) 전체 2 → A 선택 1 → 사용 0 → 취소 1 → 저장값 변경 없는 만료 후 탭 복귀 0 —",
+          "OK" if my_scope is not None and not any(p.startswith("[MY 범위]") for p in problems) else "오류",
+          "·", json.dumps(my_scope, ensure_ascii=False))
+
     if problems:
         for p in problems:
             print("실패:", p, file=sys.stderr)
         print(f"[B-19] 실패 {len(problems)}건", file=sys.stderr)
         return 1
-    print("[B-19] 모두 통과 — 공식 확인·미사용·기한 내 코드만 eligible/urgent/soon 에 집계됨")
+    print("[B-19] 모두 통과 — 공식 확인·미사용·기한 내 코드만 eligible/urgent/soon 에 집계되고,\n        게임 선택 범위와 저장값 변경 없는 만료 후 탭 복귀가 코드 센터·MY 에서 같은 값으로 다시 그려짐")
     return 0
 
 

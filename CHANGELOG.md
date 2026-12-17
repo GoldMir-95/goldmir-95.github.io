@@ -7,6 +7,14 @@
 
 ## 2026-12-17
 
+### 12:00 — PR #6 추가 리뷰 반영: 게임 선택 범위 집계 · 저장값 변화 없는 만료 후 재집계 (B-19 후속)
+- 최신 `source`(`fab1188`, PR #11) 병합 — `BUGS.md`·`CHANGELOG.md`·`HANDOFF.md` 양쪽 기록 보존, `dist/`는 수동 편집 없이 `build.py --clean` 재빌드로만 갱신.
+- `site/static/js/nexa-shared-data.js`: `summarize(usedMap, nowDate, gameFilter)` — 3번째 인자로 게임 범위 집계(2인자 호출은 종전과 동일). 반환에 `scope`·`scoped` 추가, 범위 안에서 `total`·`eligible`·`eligibleTotal`·`urgent`·`soon`·`byStatus`를 다시 셈.
+- `site/extra/codes/index.html`: 게임 칩을 바꾸면 KPI(`kpi-active`·`kpi-unused`·`kpi-soon`)·요약 문구·미터·`#rail-soon`이 선택 게임으로 다시 그려짐. KPI 이름표에 게임명, `#kpi-scope-note`에 전체 5게임 참고치, `#rail-soon-scope`에 `(전체 N)` 표시. `visibilitychange`(`!hidden`)·`focus`·`pageshow`에서 저장값 변화 없이 `new Date()` 기준 재집계.
+- `site/extra/my/index.html`: 코드 칩 선택 시 요약의 7일 내 만료·상태별 수를 선택 범위로 계산하고 전체 참고치를 괄호로 병기. NexaSync 경로에서도 탭 복귀 시 현재 시각으로 코드·일정·비서를 다시 계산(NexaSync 는 저장값이 바뀔 때만 알림).
+- `tests/verify_codes_b19.py`: `summarize` 게임 범위(2인자 호환·단일/배열/"all"), 코드 센터·MY 흐름 **전체 2 → A 선택 1 → 사용 0 → 취소 1 → 저장값 변경 없이 A 만료 후 탭 복귀 0**, A=24h·B=48h 분리(선택 범위 0 vs 전체 1) 검증 추가. 가짜 DOM에 게임 칩 클릭·시각 이동·가시성/포커스 이벤트 헬퍼 추가.
+- 검증: `build.py --clean` · `check_build.py` **오류 0 · 경고 0** · `run_js_tests.py` **18종 통과** · `verify_codes_b19.py` 통과. 병합·배포 없음, 이슈 자동 종료 키워드 없음.
+
 ### 11:14 — B-19 PR #6 리뷰 반영: 만료 임박 집계를 공식 확인·미사용·기한 내 코드로 한정
 - `site/static/js/nexa-shared-data.js`: `summarize()`의 `urgent`·`soon`을 상태가 `official_active`인 미사용·기한 내 코드만 세도록 수정. `verifying_expiry`·`unverified`·`user_reported_success`·사용 완료·기한 만료 코드는 제외(특정 코드 개수·날짜 하드코딩 없음).
 - `site/extra/codes/index.html`: KPI '7일 내 만료'를 `summarize().urgent + sum.soon` 기준으로, '마감 임박' 목록을 `getEligibleCodes()` 중 urgent/soon만으로 변경. 사용 체크·사용 취소 시 활성 요약·KPI·목록이 즉시 갱신되도록 `renderKpi()`·`updateActiveCount()` 호출 추가.

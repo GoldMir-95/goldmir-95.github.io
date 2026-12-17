@@ -373,21 +373,47 @@
     return out;
   }
 
+  /* 게임 범위 필터 — summarize 의 3번째 인자.
+     "all"·null·undefined 이면 전체(기존 2인자 호출과 똑같이 동작),
+     문자열이면 그 게임 하나, 배열이면 그 게임들만 집계합니다. */
+  function gameFilterSet(gameFilter) {
+    if (!gameFilter || gameFilter === "all") return null;
+    var list;
+    if (typeof gameFilter === "string") list = [gameFilter];
+    else if (typeof gameFilter === "object" && typeof gameFilter.length === "number") list = gameFilter;
+    else return null;
+    var set = {}, n = 0;
+    for (var i = 0; i < list.length; i++) {
+      var g = list[i];
+      if (!g || g === "all") return null;      /* "전체"가 섞이면 전체 집계 */
+      var key = String(g);
+      if (!set[key]) { set[key] = true; n += 1; }
+    }
+    return n ? set : null;
+  }
+  function inGameSet(code, set) { return !set || !!set[code.g]; }
+
   /* 전체 수량 요약 — /codes/ 와 /my/ 가 같은 숫자를 보여 주기 위한 계산.
      기존 필드(total·unused·official·reported·check…)는 이전 호출부 호환용으로 그대로 두고,
      011-B 부터 기본 '미사용' 집계는 eligible / eligibleCount (official_active 기준)를 씁니다.
+     3번째 인자 gameFilter 를 주면 고른 게임 범위에서만 같은 기준으로 다시 셉니다(모든 필드가 범위 기준).
+       total           : 범위 안 ACTIVE 코드 수 (gameFilter 없으면 ACTIVE 전체)
+       scope           : "all" 또는 범위 게임 id(","로 이어 붙인 문자열)
+       scoped          : 게임 범위가 걸렸는지(true/false)
        eligible        : official_active 이고 사용 완료로 체크하지 않은 코드 수 (기본 미사용 수)
        eligibleCount   : eligible 과 같은 값(별칭)
        eligibleTotal   : official_active 전체 수 (사용 체크 여부와 무관)
        userReportedSuccess / unverified / verifyingExpiry : 각 상태의 미사용 코드 수(별도 분류)
        excluded        : 미검증 + 만료 확인 중 (기본 집계에서 제외되는 코드 수)
        notCounted      : 사용 성공 제보 + 미검증 + 만료 확인 중 (기본 집계에 들지 않는 미사용 코드 전체)
-       byStatus        : ACTIVE 전체를 5단계로 센 수(사용 체크 포함) */
-  function summarize(usedMap, nowDate) {
+       byStatus        : 범위 안 ACTIVE 를 5단계로 센 수(사용 체크 포함) */
+  function summarize(usedMap, nowDate, gameFilter) {
     var used = usedMap || {};
     var now = nowDate || new Date();
+    var scope = gameFilterSet(gameFilter);
     var out = {
-      total: ACTIVE.length, used: 0, unused: 0, official: 0, reported: 0,
+      total: 0, used: 0, unused: 0, official: 0, reported: 0,
+      scope: scope ? Object.keys(scope).join(",") : "all", scoped: !!scope,
       urgent: 0, soon: 0, check: 0, expiredActive: 0, unknownDate: 0,
       eligible: 0, eligibleCount: 0, eligibleTotal: 0,
       userReportedSuccess: 0, unverified: 0, verifyingExpiry: 0,
@@ -396,6 +422,8 @@
     };
     for (var i = 0; i < ACTIVE.length; i++) {
       var c = ACTIVE[i];
+      if (!inGameSet(c, scope)) continue;
+      out.total += 1;
       var st = classifyCodeStatus(c, now);
       out.byStatus[st] += 1;
       if (st === "official_active") out.eligibleTotal += 1;
@@ -450,7 +478,9 @@
     loadUsed: loadUsed,
     saveUsed: saveUsed,
     unusedList: unusedList,
-    summarize: summarize
+    summarize: summarize,
+    gameFilterSet: gameFilterSet,
+    inGameSet: inGameSet
   };
 
   root.NEXA_CODES = API;

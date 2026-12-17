@@ -489,7 +489,7 @@
     .my-code { font-size: 11px; }
   }
 </style>
-<link rel="stylesheet" href="/assets/css/nexa-chrome.css?v=3d888ed385">
+<link rel="stylesheet" href="/assets/css/nexa-chrome.css?v=c208e76a83">
 </head>
 <body>
 
@@ -1070,8 +1070,8 @@
   </div>
 </footer>
 
-<script src="/assets/js/nexa-shared-data.js?v=3d888ed385"></script>
-<script src="/assets/js/nexa-sync.js?v=3d888ed385"></script>
+<script src="/assets/js/nexa-shared-data.js?v=c208e76a83"></script>
+<script src="/assets/js/nexa-sync.js?v=c208e76a83"></script>
 <script>
 (function () {
   "use strict";
@@ -2419,9 +2419,11 @@
       : { eligible: allItems.length, eligibleTotal: CODES.length, eligibleCount: allItems.length,
           userReportedSuccess: 0, unverified: 0, verifyingExpiry: 0, excluded: 0, notCounted: 0,
           total: CODES.length, urgent: 0, soon: 0, check: 0, unknownDate: 0, byStatus: { expired: 0 } };
+    /* 고른 게임(칩)이 있으면 그 게임 범위에서 같은 기준으로 다시 셀다 — 목록 옆 숫자가 목록과 같은 범위가 되도록. */
+    var scoped = CODE_DATA ? CODE_DATA.summarize(state.codesUsed, now, state.codeFilter) : sum;
     setText("codes-count", sum.eligible + " / " + sum.eligibleTotal);
     setText("ov-codes-note", "공식 확인 미사용 " + sum.eligible + "개 중 추천 " + Math.min(MAX_CODES_OV, allItems.length) + "개 · 14일 내 일정 " + upcomingEvents(EVENT_SPAN_DAYS).length + "건");
-    setText("codes-state-counts", "상태별: 공식 확인 미사용 " + sum.eligible + " / " + sum.eligibleTotal +
+    setText("codes-state-counts", "상태별(전체 5게임): 공식 확인 미사용 " + sum.eligible + " / " + sum.eligibleTotal +
       " · 사용 성공 제보 " + sum.userReportedSuccess + " · 미검증 " + sum.unverified +
       " · 만료 확인 중 " + sum.verifyingExpiry + " · 만료 " + ((sum.byStatus && sum.byStatus.expired) || 0) +
       " — 기본 미사용 수에는 공식 확인 코드만 포함됩니다.");
@@ -2429,9 +2431,11 @@
     var summaryEl = $("codes-summary");
     if (summaryEl) {
       var filterLabel = state.codeFilter === "all" ? null : (EVENT_GAMES[state.codeFilter] || state.codeFilter);
-      var countsHtml = "사용 성공 제보 <b>" + sum.userReportedSuccess + "</b> · 미검증 <b>" + sum.unverified + "</b>" +
-        " · 만료 확인 중 <b>" + sum.verifyingExpiry + "</b> · 7일 내 만료 <b>" + (sum.urgent + sum.soon) + "</b>" +
-        " · 만료일 미정 <b>" + sum.unknownDate + "</b>";
+      var soonText = "7일 내 만료 <b>" + (scoped.urgent + scoped.soon) + "</b>" +
+        (scoped.scoped ? " (전체 " + (sum.urgent + sum.soon) + ")" : "");
+      var countsHtml = "사용 성공 제보 <b>" + scoped.userReportedSuccess + "</b> · 미검증 <b>" + scoped.unverified + "</b>" +
+        " · 만료 확인 중 <b>" + scoped.verifyingExpiry + "</b> · " + soonText +
+        " · 만료일 미정 <b>" + scoped.unknownDate + "</b>";
       summaryEl.innerHTML = filterLabel
         ? esc(filterLabel) + " 공식 확인 미사용 <b>" + items.length + "</b>개 (전체 <b>" + sum.eligible + "</b>개) · " + countsHtml
         : "공식 확인 기준 미사용 <b>" + sum.eligible + " / " + sum.eligibleTotal + "</b> · " + countsHtml;
@@ -4048,12 +4052,28 @@
       if (key === LS.theme) return;
       refreshFromStorage();
     });
-    document.addEventListener("visibilitychange", function () {
-      if (document.visibilityState === "visible") refreshFromStorage();
-    });
-    window.addEventListener("focus", function () { refreshFromStorage(); });
-    window.addEventListener("pageshow", function () { refreshFromStorage(); });
   }
+
+  /* 저장값이 그대로여도 만료 시각을 넘기면 임박 수·배지가 달라집니다.
+     NexaSync 는 저장값이 바뀔 때만 알리므로, 탭 복귀(visibilitychange·focus·pageshow)에는
+     현재 시각으로 코드·일정·비서를 다시 계산합니다. */
+  function recomputeForNow() {
+    if (window.NexaSync) {
+      renderCodes();
+      renderOverviewCodes();
+      renderKpis();
+      renderEvents();
+      renderAdvisor();
+    } else {
+      refreshFromStorage();
+    }
+  }
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "hidden" || document.hidden === true) return;
+    recomputeForNow();
+  });
+  window.addEventListener("focus", recomputeForNow);
+  window.addEventListener("pageshow", recomputeForNow);
 
   window.setTab = function (name, skipHash) {
     var names = ["overview", "tasks", "roster", "codes", "advisor"];
@@ -4118,6 +4138,6 @@
   window.setInterval(tickClock, 60000);
 })();
 </script>
-<script src="/assets/js/chrome.js?v=3d888ed385" defer></script>
+<script src="/assets/js/chrome.js?v=c208e76a83" defer></script>
 </body>
 </html>
