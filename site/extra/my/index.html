@@ -796,6 +796,8 @@
             코드와 만료일은 <a href="{{BASE}}/codes/">리딤 코드 센터</a>와 같은 공용 데이터(전체 페이지 점검 2026-12-17 09:20 KST · 개별 확인 시점은 코드 메모 기준)를 그대로 읽습니다.
             코드는 <b>공식 확인 · 사용 성공 제보 · 미검증 · 만료 확인 중 · 만료</b> 다섯 상태로 나뉘고, <b>안 쓴 코드 개수(기본 집계)에는 공식 공지에서 확인했고 기한 내인 ‘공식 확인’ 코드 중 아직 사용 완료로 체크하지 않은 것만</b> 셉니다.
             사용 성공 제보는 별도 분류로, 미검증·만료 확인 중 코드는 기본 집계에서 제외하고 아래 ‘제보·미검증·만료 확인 중 코드’에 따로 모아 보여 줍니다. 여기서 <b>사용 완료</b>를 체크하면 코드 센터에서도 같은 코드가 사용 처리됩니다.
+            <b>★ 내 즐겨찾기</b>를 누르면 개요에서 담은 게임만 골라 볼 수 있고, 이때 요약의 괄호 안 숫자가 전체 5게임 기준입니다(홈 화면의 ‘내 게임’ 수치와 같은 범위).
+            <b>활성 코드</b>는 만료가 확정된 코드를 뺀 수로, 사용 완료 체크로는 줄지 않습니다.
             만료 표기는 정확한 시각이 공지된 코드만 시간을 세고, 날짜만 공지된 코드는 <b>“YYYY-MM-DD 만료 예정 · 시각 미공지”</b>,
             확인되지 않은 코드는 <b>“만료일 미정”</b>, 오류 제보가 있는 코드는 <b>“사용 가능 여부 확인 중”</b>으로 적습니다.
             공식 확인 코드라도 서버·계정·선착순·기간 등 사용 조건에 따라 실제 교환이 불가능할 수 있습니다.
@@ -1249,6 +1251,7 @@
     codesUsed: {},
     calGames: {},
     codeFilter: "all",
+    favsOnly: false,
     partyNote: "",
     advChip: ""
   };
@@ -1822,6 +1825,51 @@
     return CODE_ORDER.slice(0);
   }
 
+  /* 코드 데이터의 게임 태그(g) ↔ MY 즐겨찾기 slug(nexa:favs:v1) */
+  var CODE_GAME_SLUG = { silver: "silver-palace", genshin: "genshin", wuwa: "wuwa", starrail: "starrail", pokemon: "pokemon" };
+  var CODE_SLUG_GAME = {};
+  CODE_ORDER.forEach(function (g) { if (CODE_GAME_SLUG[g]) CODE_SLUG_GAME[CODE_GAME_SLUG[g]] = g; });
+
+  /* ★ 즐겨찾기 게임 중 코드센터가 다루는 게임 — 홈 ‘내 게임’ 필터와 같은 범위입니다. */
+  function codeFavGames() {
+    var out = [];
+    for (var i = 0; i < state.favs.length; i++) {
+      var tag = CODE_SLUG_GAME[String(state.favs[i].slug || "")];
+      if (tag && out.indexOf(tag) === -1) out.push(tag);
+    }
+    return out;
+  }
+
+  /* 실제 집계/목록 범위 — 게임 칩 + ★즐겨찾기 필터. null 이면 전체, 겹치는 게임이 없으면 __none__. */
+  function codeScope(filterOverride) {
+    var filter = filterOverride === undefined ? state.codeFilter : filterOverride;
+    var base = (filter === "all") ? null : [filter];
+    if (!state.favsOnly) return base;
+    var favs = codeFavGames();
+    if (base) {
+      var hit = base.filter(function (g) { return favs.indexOf(g) > -1; });
+      return hit.length ? hit : ["__none__"];
+    }
+    return favs.length ? favs : ["__none__"];
+  }
+  function codeInScope(c, filterOverride) {
+    var games = codeScope(filterOverride);
+    if (!games) return true;
+    return games.indexOf(c.g) > -1;
+  }
+  function codeScopeLabel() {
+    if (state.codeFilter === "all" && !state.favsOnly) return null;
+    var parts = [];
+    if (state.codeFilter !== "all") parts.push(EVENT_GAMES[state.codeFilter] || state.codeFilter);
+    if (state.favsOnly) {
+      var favs = codeFavGames();
+      if (!favs.length) parts.push("내 즐겨찾기(없음)");
+      else if (state.codeFilter === "all") parts.push("내 즐겨찾기(" + favs.map(function (g) { return EVENT_GAMES[g] || g; }).join("·") + ")");
+      else parts.push("내 즐겨찾기");
+    }
+    return parts.join(" · ");
+  }
+
   function unusedCodes(filterOverride) {
     var games = codeGameList();
     var filter = filterOverride || state.codeFilter;
@@ -1835,7 +1883,10 @@
     var out = [];
     for (var i = 0; i < base.length; i++) {
       var c = base[i].code, info = base[i].info;
-      if (filter !== "all" && c.g !== filter) continue;
+      /* filterOverride "all" 은 즐겨찾기 필터까지 무시한 전체 5게임 기준(전체 참고 수치용)입니다. */
+      if (filterOverride === "all") { /* 전체 */ }
+      else if (filterOverride) { if (!codeInScope(c, filter)) continue; }
+      else if (!codeInScope(c)) continue;
       out.push({ c: c, info: info, dd: info.dday });
     }
     return out;
@@ -2353,8 +2404,8 @@
       : { eligible: allItems.length, eligibleTotal: CODES.length, eligibleCount: allItems.length,
           userReportedSuccess: 0, unverified: 0, verifyingExpiry: 0, excluded: 0, notCounted: 0,
           total: CODES.length, urgent: 0, soon: 0, check: 0, unknownDate: 0, byStatus: { expired: 0 } };
-    /* 고른 게임(칩)이 있으면 그 게임 범위에서 같은 기준으로 다시 셀다 — 목록 옆 숫자가 목록과 같은 범위가 되도록. */
-    var scoped = CODE_DATA ? CODE_DATA.summarize(state.codesUsed, now, state.codeFilter) : sum;
+    /* 고른 게임(칩)·★즐겨찾기 범위가 있으면 그 범위에서 같은 기준으로 다시 셉니다 — 목록 옆 숫자가 목록과 같은 범위가 되도록. */
+    var scoped = CODE_DATA ? CODE_DATA.summarize(state.codesUsed, now, codeScope()) : sum;
     setText("codes-count", sum.eligible + " / " + sum.eligibleTotal);
     setText("ov-codes-note", "공식 확인 미사용 " + sum.eligible + "개 중 추천 " + Math.min(MAX_CODES_OV, allItems.length) + "개 · 14일 내 일정 " + upcomingEvents(EVENT_SPAN_DAYS).length + "건");
     setText("codes-state-counts", "상태별(전체 5게임): 공식 확인 미사용 " + sum.eligible + " / " + sum.eligibleTotal +
@@ -2364,7 +2415,7 @@
 
     var summaryEl = $("codes-summary");
     if (summaryEl) {
-      var filterLabel = state.codeFilter === "all" ? null : (EVENT_GAMES[state.codeFilter] || state.codeFilter);
+      var filterLabel = codeScopeLabel();
       var soonText = "7일 내 만료 <b>" + (scoped.urgent + scoped.soon) + "</b>" +
         (scoped.scoped ? " (전체 " + (sum.urgent + sum.soon) + ")" : "");
       var countsHtml = "사용 성공 제보 <b>" + scoped.userReportedSuccess + "</b> · 미검증 <b>" + scoped.unverified + "</b>" +
@@ -2380,8 +2431,11 @@
     if (gamesBox) {
       var allGames = codeGameList();
       var baseUnused = (CODE_DATA && CODE_DATA.getEligibleCodes) ? CODE_DATA.getEligibleCodes(state.codesUsed, now) : [];
-      var chips = '<button type="button" class="my-chip" data-code-filter="all" aria-pressed="' +
-        (state.codeFilter === "all" ? "true" : "false") + '">전체<small>' + sum.eligible + '</small></button>';
+      var favN = codeFavGames().length;
+      var chips = '<button type="button" class="my-chip my-chip--fav" data-code-filter="fav" aria-pressed="' +
+        (state.favsOnly ? "true" : "false") + '" title="즐겨찾기한 게임만 보기">★ 내 즐겨찾기<small>' + favN + '</small></button>';
+      chips += '<button type="button" class="my-chip" data-code-filter="all" aria-pressed="' +
+        (state.codeFilter === "all" ? "true" : "false") + '">전체<small>' + (state.favsOnly ? scoped.eligible : sum.eligible) + '</small></button>';
       for (var g = 0; g < allGames.length; g++) {
         var gid = allGames[g];
         var label = EVENT_GAMES[gid] || gid;
@@ -2428,6 +2482,7 @@
       for (var oi = 0; oi < others.length; oi++) {
         var oc = others[oi].c, oinfo = others[oi].info;
         if (state.codeFilter !== "all" && oc.g !== state.codeFilter) continue;
+        if (!codeInScope(oc)) continue;
         oCount += 1;
         oHtml += '<li class="my-item my-item--box">' +
           '<div class="my-item-top">' +
@@ -3831,7 +3886,8 @@
   }
 
   function setCodeFilter(g) {
-    state.codeFilter = g;
+    if (g === "fav") state.favsOnly = !state.favsOnly;
+    else state.codeFilter = g;
     renderCodes();
   }
 

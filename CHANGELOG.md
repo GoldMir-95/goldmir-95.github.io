@@ -7,6 +7,15 @@
 
 ## 2026-12-17
 
+### 13:40 — PR #6 최종 보완: 만료 코드가 활성으로 세어지던 문제 · 즐겨찾기 범위 집계 · 실제 브라우저 검증
+- `site/static/js/nexa-shared-data.js`: `summarize()`에 **`active`·`activeCount`(= `total` − `byStatus.expired`)·`expiredCount`** 추가. 원본 총계 `total`은 그대로 두고, 화면의 ‘활성’ 표시만 만료 확정 코드를 뺀다. 사용 완료 체크는 상태를 바꾸지 않으므로 활성 수를 줄이지 않는다.
+- `site/extra/codes/index.html`: `#kpi-active`·`#active-count`·탭 수·게임별 아트 숫자·게임 칩 숫자를 모두 **활성(만료 제외)** 기준으로 바꾸고, 레일 사용률 분모도 활성 수로 정정. **★ 내 즐겨찾기** 칩(`nexa:favs:v1`) 신설 — MY NEXA에서 ★한 게임만 골라 홈 ‘내 게임’과 같은 범위로 보고, 범위를 고르면 `#kpi-scope-note`·칩 이름표·`#rail-soon-scope`에 `(전체 5게임 기준: 활성 N · 7일 내 만료 N · 공식 확인 미사용 N/N)`을 병기. 게임 칩과 즐겨찾기 필터의 교집합이 비면 0으로 세고 범위 문구를 유지. 선택 상태는 `nexa:codes:fav`에 저장, `NexaSync`·`storage`로 즐겨찾기 변경을 즉시 반영.
+- `site/extra/my/index.html`: 코드 탭에 **★ 내 즐겨찾기** 칩 추가 — 요약의 7일 내 만료·상태별 수와 목록을 같은 범위로 좁히고 전체 참고치를 괄호로 병기. 즐겨찾기가 없으면 `내 즐겨찾기(없음)`으로 안내.
+- `tests/verify_codes_b19.py`: `summarize`의 `active`/`activeCount`(사용 무관) 검증, 코드 센터 A 선택 후 저장값 변화 없이 A 만료 → **활성 0 · 전체 활성 1(B) · 임박 0 · 미사용 0/0**, 즐겨찾기 필터 켜기/끄기·교집합 0·사용/취소·144h 경과·`NexaSync` 즐겨찾기 추가/비우기·새로고침 복원, MY 즐겨찾기 범위 검증 추가. 가짜 DOM에 ★칩 클릭 헬퍼 추가.
+- `tests/run_js_tests.py`: `summarize.active = total − byStatus.expired`, 사용 체크가 활성 수를 바꾸지 않는 불변식 추가.
+- **실제 브라우저 검증(Playwright Chromium 1.66)**: `dist/`를 로컬 정적 서버로 띄워 `/ko/`·`/codes/`·`/my/`·`/calendar/`·`/ko/dednet/`·`/silver-palace/`·`/lol/`·`/en/` × 390px·1280px **16화면 전부 200 · 같은 출처 콘솔 오류 0 · 가로 스크롤 0**. 코드 센터에서 즐겨찾기 켜기 37→6(임박 2→1), 사용 체크 활성 37 유지·임박 2→1, `clock` 144h 경과 후 활성 34·미사용 18/18, MY 사용 체크 → 코드 센터 `focus` 복귀 18/18→17/18 동기화, 새로고침 후 동일. 스크린샷·리포트는 검증 산출물(저장소 미포함).
+- 검증: `build.py --clean` · `check_build.py` **오류 0 · 경고 0** · `run_js_tests.py` 19종 통과 · `verify_codes_b19.py` 통과. 병합·배포 없음, 이슈 자동 종료 키워드 없음.
+
 ### 12:00 — PR #6 추가 리뷰 반영: 게임 선택 범위 집계 · 저장값 변화 없는 만료 후 재집계 (B-19 후속)
 - 최신 `source`(`fab1188`, PR #11) 병합 — `BUGS.md`·`CHANGELOG.md`·`HANDOFF.md` 양쪽 기록 보존, `dist/`는 수동 편집 없이 `build.py --clean` 재빌드로만 갱신.
 - `site/static/js/nexa-shared-data.js`: `summarize(usedMap, nowDate, gameFilter)` — 3번째 인자로 게임 범위 집계(2인자 호출은 종전과 동일). 반환에 `scope`·`scoped` 추가, 범위 안에서 `total`·`eligible`·`eligibleTotal`·`urgent`·`soon`·`byStatus`를 다시 셈.

@@ -254,7 +254,7 @@
     .co-search { margin-left: 0; flex-basis: 100%; max-width: none; }
   }
 </style>
-<link rel="stylesheet" href="/assets/css/nexa-chrome.css?v=c208e76a83">
+<link rel="stylesheet" href="/assets/css/nexa-chrome.css?v=bf5399a5c4">
 </head>
 <body>
 
@@ -362,6 +362,9 @@
             날짜만 공지된 코드는 <b>“YYYY-MM-DD 만료 예정 · 시각 미공지”</b>(당일·전날은 “오늘·내일 만료 예정 · 시각 미공지”),
             만료일이 확인되지 않은 코드는 <b>“만료일 미정”</b>, 일부 사용자 오류 제보가 있는 코드는 <b>“사용 가능 여부 확인 중”</b>으로 표시합니다.
             이 페이지의 미사용 수치는 <a href="/my/" style="text-decoration:underline">MY NEXA</a> 대시보드와 같은 데이터·같은 저장 키를 쓰므로 항상 같습니다.
+            <b>활성 코드</b> 수는 만료가 확정된 코드를 빼고 센 수이며, 사용 완료 체크로는 줄지 않습니다.
+            <b>★ 내 즐겨찾기</b>를 누르면 <a href="/my/" style="text-decoration:underline">MY NEXA</a>에서 담은 게임만 골라 홈 화면의 ‘내 게임’ 수치와 같은 범위로 볼 수 있습니다.
+            범위를 고르면 아래에 전체 5게임 기준 수치를 함께 적어, 어느 쪽이 전체인지 항상 구분됩니다.
           </p>
         </div>
       </div>
@@ -599,8 +602,8 @@
   </div>
 </footer>
 
-<script src="/assets/js/nexa-shared-data.js?v=c208e76a83"></script>
-<script src="/assets/js/nexa-sync.js?v=c208e76a83"></script>
+<script src="/assets/js/nexa-shared-data.js?v=bf5399a5c4"></script>
+<script src="/assets/js/nexa-sync.js?v=bf5399a5c4"></script>
 <script>
 (function () {
   "use strict";
@@ -623,16 +626,71 @@
   var VERIFIED_AT = CODE_DATA ? CODE_DATA.verifiedAt : "2026-12-17 09:20 KST";
 
   /* ------------------------------------------------------------ 상태 */
-  var state = { tab: "active", game: "all", q: "", used: {} };
+  var state = { tab: "active", game: "all", q: "", used: {}, favsOnly: false };
   var LS_USED = CODE_DATA ? CODE_DATA.usedKey : "nexa:codes:used";
   var LS_THEME = "nexa:codes:theme";
   var LS_GAME = "nexa:codes:game";
+  var LS_FAV_ON = "nexa:codes:fav";
+  /* MY NEXA 즐겨찾기 저장 키 — 홈의 ‘내 게임’ 필터와 같은 값을 읽습니다. */
+  var LS_FAVS = "nexa:favs:v1";
+  var GAME_SLUG = { silver: "silver-palace", genshin: "genshin", wuwa: "wuwa", starrail: "starrail", pokemon: "pokemon" };
+  var SLUG_GAME = {};
+  ORDER.forEach(function (g) { if (GAME_SLUG[g]) SLUG_GAME[GAME_SLUG[g]] = g; });
 
   function readLS(key) {
     try { return window.localStorage.getItem(key); } catch (e) { return null; }
   }
   function writeLS(key, val) {
     try { window.localStorage.setItem(key, val); } catch (e) { /* 사생활 보호 모드 */ }
+  }
+
+  /* ---------------------------------------------------------- 즐겨찾기 범위 */
+  /* MY NEXA의 ★(nexa:favs:v1)에 담긴 게임 중 코드센터가 다루는 5게임만 게임 태그로 돌려줍니다. */
+  function favGameTags() {
+    var raw = readLS(LS_FAVS);
+    var list = [];
+    try { list = raw ? JSON.parse(raw) : []; } catch (e) { list = []; }
+    if (!Array.isArray(list)) list = [];
+    var out = [];
+    for (var i = 0; i < list.length; i++) {
+      var item = list[i];
+      var slug = typeof item === "string" ? item : (item && (item.slug || item.id));
+      var tag = slug ? SLUG_GAME[String(slug)] : "";
+      if (tag && out.indexOf(tag) === -1) out.push(tag);
+    }
+    return out;
+  }
+  function favGameCount() { return favGameTags().length; }
+
+  /* 실제 집계 범위 — 게임 칩(state.game)과 즐겨찾기 필터(state.favsOnly)를 함께 적용한 게임 목록.
+     null 이면 전체. 두 필터가 겹치는 게임이 없으면 "__none__" 을 넘겨 summarize가 0으로 세게 합니다. */
+  function scopeGames() {
+    var base = state.game === "all" ? null : [state.game];
+    if (!state.favsOnly) return base;
+    var favs = favGameTags();
+    if (base) {
+      var hit = base.filter(function (g) { return favs.indexOf(g) > -1; });
+      return hit.length ? hit : ["__none__"];
+    }
+    return favs.length ? favs : ["__none__"];
+  }
+  function inScope(c) {
+    var games = scopeGames();
+    if (!games) return true;
+    return games.indexOf(c.g) > -1;
+  }
+  function scopeOn() { return state.game !== "all" || state.favsOnly; }
+  function scopeLabel() {
+    if (!scopeOn()) return "전체 5게임";
+    var parts = [];
+    if (state.game !== "all") parts.push(GAMES[state.game].label);
+    if (state.favsOnly) {
+      var favs = favGameTags();
+      if (!favs.length) parts.push("내 즐겨찾기(없음)");
+      else if (state.game === "all") parts.push("내 즐겨찾기(" + favs.map(function (g) { return GAMES[g].label; }).join("·") + ")");
+      else parts.push("내 즐겨찾기");
+    }
+    return parts.join(" · ");
   }
 
   /* ---------------------------------------------------------- 만료 표기 (공용 규칙) */
@@ -664,22 +722,23 @@
   function codeState(c, now) { return CODE_DATA && CODE_DATA.classifyCodeStatus ? CODE_DATA.classifyCodeStatus(c, now || new Date()) : (c.s === "dead" ? "expired" : c.verify ? "verifying_expiry" : c.s === "official" ? "official_active" : c.report === "success" ? "user_reported_success" : "unverified"); }
   function stateLabel(st) { return (STATES[st] && STATES[st].label) || st; }
   function stateTitle(st) { return (STATES[st] && STATES[st].description) || ""; }
-  /* 고른 게임이 있으면 그 게임 코드만 같은 기준으로 셉니다(3번째 인자 gameFilter). */
+  /* 고른 게임·즐겨찾기 범위가 있으면 그 범위에서 같은 기준으로 셉니다(3번째 인자 gameFilter). */
   function summarizeNow(now, gameFilter) {
     var t = now || new Date();
-    var g = gameFilter === undefined ? state.game : gameFilter;
+    var g = gameFilter === undefined ? scopeGames() : gameFilter;
+    if (g === null) g = "all";
     if (CODE_DATA && CODE_DATA.summarize) return CODE_DATA.summarize(state.used, t, g);
     var act = ACTIVE.filter(function (c) { return g === "all" || c.g === g; });
-    return { total: act.length, used: 0, unused: act.length, eligible: act.length, eligibleCount: act.length, eligibleTotal: act.length,
+    return { total: act.length, active: act.length, activeCount: act.length, expiredCount: 0,
+      used: 0, unused: act.length, eligible: act.length, eligibleCount: act.length, eligibleTotal: act.length,
       urgent: 0, soon: 0, check: 0, expiredActive: 0, unknownDate: 0, official: 0, reported: 0,
       scope: g === "all" ? "all" : g, scoped: g !== "all",
       userReportedSuccess: 0, unverified: 0, verifyingExpiry: 0, excluded: 0, notCounted: 0,
       byStatus: { official_active: act.length, user_reported_success: 0, unverified: 0, verifying_expiry: 0, expired: 0 } };
   }
-  function scopeLabel() { return state.game === "all" ? "전체 5게임" : GAMES[state.game].label; }
 
   /* ---------------------------------------------------------- 렌더 */
-  function matchesGame(c) { return state.game === "all" || c.g === state.game; }
+  function matchesGame(c) { return inScope(c); }
   function matchesQuery(c) {
     if (!state.q) return true;
     var q = state.q.toUpperCase();
@@ -740,10 +799,20 @@
       .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   }
 
-  function chipRow(active) {
-    var out = '<button type="button" class="co-chip" data-game="all" aria-pressed="' + (state.game === "all") + '">전체 <small>' + active.length + '</small></button>';
+  /* 게임 칩 — 옆의 숫자는 ‘활성’(만료 제외) 기준입니다. 만료 탭 칩은 기록 전체를 셉니다. */
+  function chipRow(list, mode) {
+    var countExpired = mode === "expired";
+    function count(c) {
+      if (countExpired) return true;
+      return codeState(c) !== "expired";
+    }
+    var kept = list.filter(count);
+    var favN = favGameCount();
+    var out = '<button type="button" class="co-chip co-chip--fav" data-fav-filter="1" aria-pressed="' + (state.favsOnly ? "true" : "false") +
+      '" title="MY NEXA에서 ★한 게임만 봅니다">★ 내 즐겨찾기 <small>' + favN + '</small></button>';
+    out += '<button type="button" class="co-chip" data-game="all" aria-pressed="' + (state.game === "all") + '">전체 <small>' + kept.length + '</small></button>';
     ORDER.forEach(function (g) {
-      var n = active.filter(function (c) { return c.g === g; }).length;
+      var n = kept.filter(function (c) { return c.g === g; }).length;
       out += '<button type="button" class="co-chip" data-game="' + g + '" aria-pressed="' + (state.game === g) + '">' +
         esc(GAMES[g].label) + ' <small>' + n + '</small></button>';
     });
@@ -754,9 +823,10 @@
     var sum = summarizeNow();
     var full = summarizeNow(undefined, "all");
     var el = document.getElementById("active-count");
-    if (el) el.textContent = (state.game === "all" ? "활성 " + sum.total + "개" : GAMES[state.game].label + " 활성 " + sum.total + "개") +
+    var prefix = scopeOn() ? scopeLabel() + " " : "";
+    if (el) el.textContent = prefix + "활성 " + sum.active + "개" +
       " · 공식 확인 미사용 " + sum.eligible + " / " + sum.eligibleTotal +
-      (sum.scoped ? " (전체 " + full.eligible + " / " + full.eligibleTotal + ")" : "") +
+      (sum.scoped ? " (전체 활성 " + full.active + "개 · 공식 확인 미사용 " + full.eligible + " / " + full.eligibleTotal + ")" : "") +
       " · " + VERIFIED_AT + " 확인";
     return sum;
   }
@@ -768,7 +838,7 @@
     document.getElementById("co-empty").hidden = list.length > 0;
 
     updateActiveCount();
-    document.getElementById("chips-active").innerHTML = chipRow(ACTIVE);
+    document.getElementById("chips-active").innerHTML = chipRow(ACTIVE, "active");
     bindChips("chips-active");
     renderMeter();
   }
@@ -790,9 +860,9 @@
         '<ul class="co-list">' + rows.map(function (c) { return codeRow(c, true); }).join("") + '</ul>' +
         '</details>';
     }).join("");
-    document.getElementById("co-dead-list").innerHTML = groups || '<p class="co-expired-note">고른 게임에 만료 기록이 없습니다.</p>';
+    document.getElementById("co-dead-list").innerHTML = groups || '<p class="co-expired-note">고른 범위에 만료 기록이 없습니다.</p>';
     document.getElementById("expired-count").textContent = "만료 " + EXPIRED.length + "개 기록 · 게임별로 접어 두었습니다";
-    document.getElementById("chips-expired").innerHTML = chipRow(EXPIRED);
+    document.getElementById("chips-expired").innerHTML = chipRow(EXPIRED, "expired");
     bindChips("chips-expired");
   }
 
@@ -804,9 +874,11 @@
     document.getElementById("meter").style.width = pct + "%";
     document.getElementById("meter-txt").textContent = "공식 확인 미사용 " + sum.eligible + " / " + sum.eligibleTotal + " · 사용 " + officialUsed +
       (sum.scoped ? " (전체 " + full.eligible + " / " + full.eligibleTotal + ")" : "");
-    /* 레일의 ‘사용 완료’ 기록은 게임과 상관없는 전체 저장값이라 전체 기준을 그대로 씁니다. */
+    /* 레일의 ‘사용 완료’ 기록은 게임과 상관없는 전체 저장값이라 전체 기준을 그대로 씁니다.
+       비율의 분모는 만료 코드를 뺀 활성 수입니다. */
     document.getElementById("rail-used").textContent = full.used;
-    var railPct = full.total ? Math.round(full.used / full.total * 100) : 0;
+    var railPct = full.active ? Math.round(full.used / full.active * 100) : 0;
+    if (railPct > 100) railPct = 100;
     document.getElementById("rail-meter").style.width = railPct + "%";
     document.getElementById("rail-meter-txt").textContent = railPct + "%";
     var kpiUnused = document.getElementById("kpi-unused");
@@ -826,14 +898,14 @@
       .sort(function (a, b) { return CODE_DATA.sortTime(a.code, now) - CODE_DATA.sortTime(b.code, now); });
     var scopeEl = document.getElementById("rail-soon-scope");
     if (scopeEl) {
-      scopeEl.textContent = state.game === "all"
-        ? "D-7 이내"
-        : GAMES[state.game].label + " · D-7 이내 (전체 " + allRows.length + ")";
+      scopeEl.textContent = scopeOn()
+        ? scopeLabel() + " · D-7 이내 (전체 " + allRows.length + ")"
+        : "D-7 이내";
     }
     var box = document.getElementById("rail-soon");
     if (!rows.length) {
-      box.innerHTML = '<li>' + (state.game === "all" ? "" : esc(GAMES[state.game].label) + " — ") + "7일 안에 닫히는 코드가 없습니다." +
-        (state.game === "all" ? "" : " (전체 " + allRows.length + "개)") + '</li>';
+      box.innerHTML = '<li>' + (scopeOn() ? esc(scopeLabel()) + " — " : "") + "7일 안에 닫히는 코드가 없습니다." +
+        (scopeOn() ? " (전체 " + allRows.length + "개)" : "") + '</li>';
       return;
     }
     box.innerHTML = rows.map(function (x) {
@@ -842,19 +914,19 @@
       return '<li><b>' + esc(t) + '</b><span><a href="' + esc(GAMES[c.g].redeem) + '" target="_blank" rel="noopener nofollow">' + esc(c.code) + '</a>' +
         ' <span style="color:var(--text-3)">' + esc(info.label) + '</span></span></li>';
     }).join("") +
-      (state.game === "all" ? "" : '<li class="rail-all">' + esc(GAMES[state.game].label) + ' ' + rows.length + '개 · 전체 ' + allRows.length + '개</li>');
+      (scopeOn() ? '<li class="rail-all">' + esc(scopeLabel()) + ' ' + rows.length + '개 · 전체 ' + allRows.length + '개</li>' : "");
   }
 
   function renderKpi() {
     var now = new Date();
     var sum = summarizeNow(now);
     var full = summarizeNow(now, "all");
-    document.getElementById("kpi-active").textContent = sum.total;
+    document.getElementById("kpi-active").textContent = sum.active;
     document.getElementById("kpi-soon").textContent = sum.urgent + sum.soon;
     var kpiUnused = document.getElementById("kpi-unused");
     if (kpiUnused) kpiUnused.textContent = sum.eligible + "/" + sum.eligibleTotal;
     /* KPI 이름표도 범위를 함께 적어 전체 수치와 헷갈리지 않게 합니다. */
-    var suffix = sum.scoped ? " · " + GAMES[state.game].label : "";
+    var suffix = sum.scoped ? " · " + scopeLabel() : "";
     var lAct = document.getElementById("kpi-active-label");
     if (lAct) lAct.textContent = "활성 코드" + suffix;
     var lUnused = document.getElementById("kpi-unused-label");
@@ -865,25 +937,26 @@
     if (note) {
       note.hidden = !sum.scoped;
       note.textContent = sum.scoped
-        ? GAMES[state.game].label + " 선택 — 활성 " + sum.total + "개 · 7일 내 만료 " + (sum.urgent + sum.soon) + "개 · 공식 확인 미사용 " + sum.eligible + "/" + sum.eligibleTotal +
-          " (전체 5게임 기준: 활성 " + full.total + "개 · 7일 내 만료 " + (full.urgent + full.soon) + "개 · 공식 확인 미사용 " + full.eligible + "/" + full.eligibleTotal + ")"
+        ? scopeLabel() + " 선택 — 활성 " + sum.active + "개 · 7일 내 만료 " + (sum.urgent + sum.soon) + "개 · 공식 확인 미사용 " + sum.eligible + "/" + sum.eligibleTotal +
+          " (전체 5게임 기준: 활성 " + full.active + "개 · 7일 내 만료 " + (full.urgent + full.soon) + "개 · 공식 확인 미사용 " + full.eligible + "/" + full.eligibleTotal + ")"
         : "";
     }
-    document.getElementById("live-chip").textContent = state.game === "all"
-      ? "활성 " + ACTIVE.length + " · 공식 확인 미사용 " + sum.eligible
-      : GAMES[state.game].label + " · 활성 " + sum.total + " · 공식 확인 미사용 " + sum.eligible + " (전체 " + full.eligible + ")";
+    document.getElementById("live-chip").textContent = scopeOn()
+      ? scopeLabel() + " · 활성 " + sum.active + " · 공식 확인 미사용 " + sum.eligible + " (전체 " + full.eligible + ")"
+      : "활성 " + sum.active + " · 공식 확인 미사용 " + sum.eligible;
     var stateCounts = document.getElementById("state-counts");
     if (stateCounts) {
-      stateCounts.textContent = (sum.scoped ? GAMES[state.game].label + " 기준 · " : "") +
+      stateCounts.textContent = (sum.scoped ? scopeLabel() + " 기준 · " : "") +
         "현재 상태별: 공식 확인 미사용 " + sum.eligible + " / " + sum.eligibleTotal +
         " · 사용 성공 제보 " + sum.userReportedSuccess + " · 미검증 " + sum.unverified +
         " · 만료 확인 중 " + sum.verifyingExpiry + " · 만료 " + (sum.byStatus ? sum.byStatus.expired : 0) +
         (sum.scoped ? ". 전체 5게임: 공식 확인 미사용 " + full.eligible + " / " + full.eligibleTotal + "." : ".");
     }
-    document.getElementById("tab-n-active").textContent = ACTIVE.length;
+    document.getElementById("tab-n-active").textContent = full.active;
     document.getElementById("tab-n-expired").textContent = EXPIRED.length;
     ORDER.forEach(function (g) {
-      document.getElementById("art-" + g).textContent = ACTIVE.filter(function (c) { return c.g === g; }).length;
+      var n = ACTIVE.filter(function (c) { return c.g === g && codeState(c) !== "expired"; }).length;
+      document.getElementById("art-" + g).textContent = n;
     });
   }
 
@@ -892,15 +965,28 @@
     var box = document.getElementById(boxId);
     Array.prototype.forEach.call(box.querySelectorAll(".co-chip"), function (btn) {
       btn.addEventListener("click", function () {
-        state.game = btn.getAttribute("data-game");
-        writeLS(LS_GAME, state.game);
-        /* 게임을 바꾸면 목록뿐 아니라 KPI·요약·마감 임박까지 같은 범위로 다시 그립니다. */
-        renderActive();
-        renderExpired();
-        renderKpi();
-        renderSoon();
+        var fav = btn.getAttribute("data-fav-filter");
+        if (fav) {
+          state.favsOnly = !state.favsOnly;
+          writeLS(LS_FAV_ON, state.favsOnly ? "1" : "0");
+        } else {
+          var g = btn.getAttribute("data-game");
+          if (!g || (g !== "all" && !GAMES[g])) return;
+          state.game = g;
+          writeLS(LS_GAME, state.game);
+        }
+        /* 범위를 바꾸면 목록·KPI·요약·마감 임박을 모두 같은 범위로 다시 그립니다. */
+        renderAllScoped();
       });
     });
+  }
+
+  function renderAllScoped() {
+    renderActive();
+    renderExpired();
+    renderKpi();
+    renderSoon();
+    renderMeter();
   }
 
   /* ---------------------------------------------------------- 복사 · 체크 */
@@ -1001,6 +1087,7 @@
   if (savedTheme) document.documentElement.dataset.theme = savedTheme;
   var savedGame = readLS(LS_GAME);
   if (savedGame && (savedGame === "all" || GAMES[savedGame])) state.game = savedGame;
+  state.favsOnly = readLS(LS_FAV_ON) === "1";
 
   var qEl = document.getElementById("co-q");
   qEl.addEventListener("input", function () {
@@ -1033,16 +1120,20 @@
   }
   if (window.NexaSync) {
     window.NexaSync.on([LS_USED, LS_USED + ":v1"], reloadUsedFromStorage);
+    /* MY에서 ★를 담거나 빼면 즐겨찾기 범위·숫자를 바로 다시 그립니다. */
+    window.NexaSync.on([LS_FAVS], function () { renderAllScoped(); });
+  } else {
+    window.addEventListener("storage", function (e) {
+      if (!e || !e.key) return;
+      if (e.key === LS_FAVS) renderAllScoped();
+    });
   }
 
   /* 저장값이 바뀌지 않아도 만료 시각을 넘기면 수치가 달라집니다.
      NexaSync 는 저장값이 달라질 때만 알리므로, 탭 복귀(visibilitychange·focus·pageshow)에는
      현재 시각으로 직접 다시 집계해 KPI·요약·마감 임박·배지를 그립니다. */
   function refreshForNow() {
-    renderKpi();
-    renderActive();
-    renderSoon();
-    renderMeter();
+    renderAllScoped();
   }
   document.addEventListener("visibilitychange", function () {
     if (document.visibilityState === "hidden" || document.hidden === true) return;
@@ -1052,6 +1143,6 @@
   window.addEventListener("pageshow", refreshForNow);
 })();
 </script>
-<script src="/assets/js/chrome.js?v=c208e76a83" defer></script>
+<script src="/assets/js/chrome.js?v=bf5399a5c4" defer></script>
 </body>
 </html>

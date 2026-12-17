@@ -100,20 +100,27 @@ function __mkEl(id) {
   __els[id] = el;
   return el;
 }
-/* innerHTML 에 그려진 data-game 칩들을 클릭 가능한 스텁 목록으로 돌려줍니다. */
+/* innerHTML 에 그려진 게임 칩·★즐겨찾기 칩을 클릭 가능한 스텁 목록으로 돌려줍니다. */
 function __chipStubs(el) {
   var html = el.innerHTML || "";
-  var re = /data-game="([^"]+)"/g, m, out = [];
+  var re = /<button[^>]*>/g, m, out = [];
+  function attr(tag, name) {
+    var a = new RegExp(name + '="([^"]*)"').exec(tag);
+    return a ? a[1] : null;
+  }
   while ((m = re.exec(html))) {
-    (function (game) {
+    (function (tag) {
+      var game = attr(tag, "data-game");
+      var fav = attr(tag, "data-fav-filter");
+      if (!game && !fav) return;
       out.push({
-        _game: game, _h: {},
-        getAttribute: function (k) { return k === "data-game" ? game : null; },
+        _game: game, _fav: fav, _h: {},
+        getAttribute: function (k) { return k === "data-game" ? game : (k === "data-fav-filter" ? fav : null); },
         hasAttribute: function () { return false; },
         addEventListener: function (type, fn) { this._h[type] = fn; },
         click: function () { if (this._h.click) this._h.click(); }
       });
-    })(m[1]);
+    })(m[0]);
   }
   return out;
 }
@@ -133,6 +140,16 @@ function __chipClick(boxId, game) {
   var chips = __chipsOf(el);
   for (var i = 0; i < chips.length; i++) {
     if (chips[i]._game === game) { chips[i].click(); return true; }
+  }
+  return false;
+}
+/* ★ 내 즐겨찾기 칩을 누름 */
+function __favClick(boxId) {
+  var el = __els[boxId];
+  if (!el) return false;
+  var chips = __chipsOf(el);
+  for (var i = 0; i < chips.length; i++) {
+    if (chips[i]._fav) { chips[i].click(); return true; }
   }
   return false;
 }
@@ -584,14 +601,18 @@ def scope_core_checks(problems: list[str], now_ms: int) -> dict:
       check("core_a_scoped", a.scoped === true && a.scope === S.ga, JSON.stringify({ scoped: a.scoped, scope: a.scope }));
       check("core_b_total", b.total === 1 && b.eligible === 1 && b.urgent === 1, JSON.stringify(b));
       check("core_both_total", both.total === 2 && both.eligible === 2 && both.urgent === 2 && both.scoped === true, JSON.stringify(both));
+      /* 활성(total - 만료) — 같은 범위에서는 사용 체크와 상관없이 같은 수여야 합니다. */
+      check("core_active_all", all.active === 2 && all.activeCount === 2 && all.expiredCount === 0, JSON.stringify({ active: all.active, activeCount: all.activeCount, expiredCount: all.expiredCount }));
+      check("core_active_a", a.active === 1 && a.activeCount === 1, JSON.stringify({ active: a.active, activeCount: a.activeCount }));
       var usedA = {}; usedA[S.aId] = true;
       var aUsed = C.summarize(usedA, now, S.ga);
       var allUsed = C.summarize(usedA, now);
       check("core_a_used", aUsed.eligible === 0 && aUsed.eligibleTotal === 1 && aUsed.urgent === 0, JSON.stringify(aUsed));
       check("core_all_used", allUsed.eligible === 1 && allUsed.urgent === 1, JSON.stringify(allUsed));
-      out.facts = { all: { total: all.total, eligible: all.eligible, urgent: all.urgent, soon: all.soon, scoped: all.scoped },
-                    a: { total: a.total, eligible: a.eligible, eligibleTotal: a.eligibleTotal, urgent: a.urgent, scoped: a.scoped, scope: a.scope },
-                    both: { total: both.total, eligible: both.eligible, urgent: both.urgent } };
+      check("core_active_ignores_used", aUsed.active === 1 && aUsed.activeCount === 1, JSON.stringify({ active: aUsed.active, activeCount: aUsed.activeCount }));
+      out.facts = { all: { total: all.total, active: all.active, eligible: all.eligible, urgent: all.urgent, soon: all.soon, scoped: all.scoped },
+                    a: { total: a.total, active: a.active, eligible: a.eligible, eligibleTotal: a.eligibleTotal, urgent: a.urgent, scoped: a.scoped, scope: a.scope },
+                    both: { total: both.total, active: both.active, eligible: both.eligible, urgent: both.urgent } };
       return JSON.stringify(out);
     })()
     """.replace("__FIXED_NOW__", str(now_ms)))
@@ -663,10 +684,12 @@ def codes_scope_checks(problems: list[str], now_ms: int, a_hours: int = 24, b_ho
       /* ③ 사용 체크 → 0 */
       __fireChange(S.aId, true);
       var s2 = snap();
-      step.used = { soon: s2.soon, unused: s2.unused, rail: s2.rail };
+      step.used = { soon: s2.soon, unused: s2.unused, rail: s2.rail, active: s2.active };
       check("codes_used_soon", s2.soon === "0", s2.soon);
       check("codes_used_unused", s2.unused === "0/1", s2.unused);
       check("codes_used_rail_empty", !has(s2.rail, "SCOPE_A"), s2.rail);
+      /* 사용 체크만으로는 활성 수가 줄지 않습니다. */
+      check("codes_used_active_unchanged", s2.active === "1", s2.active);
 
       /* ④ 사용 취소 → 1 복원 */
       __fireChange(S.aId, false);
@@ -686,6 +709,8 @@ def codes_scope_checks(problems: list[str], now_ms: int, a_hours: int = 24, b_ho
       step.afterExpiry = { soon: s4.soon, unused: s4.unused, active: s4.active, rail: s4.rail, note: s4.noteText };
       check("codes_expiry_soon", s4.soon === "0", s4.soon);
       check("codes_expiry_unused", s4.unused === "0/0", s4.unused);
+      check("codes_expiry_active", s4.active === "0", s4.active);
+      check("codes_expiry_note_full_active", has(s4.noteText, "전체 5게임 기준: 활성 0개"), s4.noteText);
       check("codes_expiry_rail_empty", has(s4.rail, "7일 안에 닫히는 코드가 없습니다"), s4.rail);
       check("codes_expiry_note_full_zero", has(s4.noteText, "7일 내 만료 0개"), s4.noteText);
 
@@ -797,18 +822,23 @@ def codes_scope_isolated_check(problems: list[str], now_ms: int) -> dict:
       function el(id) { return __els[id] || { textContent: "", innerHTML: "", hidden: false }; }
       function has(hay, needle) { return String(hay).indexOf(needle) > -1; }
       var nowMs = Date.now();
+      var beforeActive = String(el("kpi-active").textContent);
       __chipClick("chips-active", S.ga);
+      check("iso_a_active_before", beforeActive === "2", beforeActive);
       check("iso_a_soon_before", String(el("kpi-soon").textContent) === "1", String(el("kpi-soon").textContent));
       var before = String(el("kpi-scope-note").textContent);
       __setNow(nowMs + 24 * 3600000 + 60000);
       __fireVisibility("visible");
       var soon = String(el("kpi-soon").textContent);
+      var active = String(el("kpi-active").textContent);
       var note = String(el("kpi-scope-note").textContent);
       var rail = String(el("rail-soon").innerHTML);
+      check("iso_a_active_after", active === "0", active);
       check("iso_a_soon_after", soon === "0", soon);
       check("iso_a_rail_empty", has(rail, "7일 안에 닫히는 코드가 없습니다"), rail);
       check("iso_full_ref_keeps_b", has(note, "7일 내 만료 1개"), note);
-      out.facts = { before: before, afterSoon: soon, afterNote: note, afterRail: rail };
+      check("iso_full_active_keeps_b", has(note, "전체 5게임 기준: 활성 1개"), note);
+      out.facts = { beforeActive: beforeActive, before: before, afterActive: active, afterSoon: soon, afterNote: note, afterRail: rail };
       return JSON.stringify(out);
     })()
     """)
@@ -816,6 +846,220 @@ def codes_scope_isolated_check(problems: list[str], now_ms: int) -> dict:
     for p in data["problems"]:
         problems.append("[코드 센터 범위(분리)] " + p)
     return data["facts"]
+
+
+def _set_favs(ctx, slugs: list[str]) -> None:
+    payload = json.dumps([{"slug": s, "name": s} for s in slugs], ensure_ascii=False)
+    ctx.eval("window.localStorage.setItem('nexa:favs:v1', %s)" % json.dumps(payload, ensure_ascii=False))
+
+
+def codes_favorites_checks(problems: list[str], now_ms: int) -> dict:
+    """코드 센터 ★내 즐겨찾기 — 홈(내 게임)과 같은 범위·같은 숫자, 켜기/끄기·사용·만료·즐겨찾기 변경."""
+    ctx = new_page_ctx(now_ms)
+    ctx.eval(SCOPE_SETUP.replace("__A_HOURS__", "24").replace("__B_HOURS__", "48"))
+    _set_favs(ctx, ["silver-palace"])
+    ctx.eval((ROOT / "site" / "static" / "js" / "nexa-sync.js").read_text(encoding="utf-8"))
+    ctx.eval(inline_script(ROOT / "site" / "extra" / "codes" / "index.html"))
+    result = ctx.eval(r"""
+    (function () {
+      var C = window.NEXA_CODES;
+      var S = window.__SCOPE;
+      var out = { problems: [], facts: {} };
+      function fail(m) { out.problems.push(m); }
+      function check(n, c, d) { if (!c) fail(n + ": " + d); }
+      function el(id) { return __els[id] || { textContent: "", innerHTML: "", hidden: false }; }
+      function has(hay, needle) { return String(hay).indexOf(needle) > -1; }
+      function snap() {
+        var n = el("kpi-scope-note");
+        return {
+          active: String(el("kpi-active").textContent),
+          soon: String(el("kpi-soon").textContent),
+          unused: String(el("kpi-unused").textContent),
+          activeLabel: String(el("kpi-active-label").textContent),
+          soonLabel: String(el("kpi-soon-label").textContent),
+          activeCount: String(el("active-count").textContent),
+          metro: String(el("meter-txt").textContent),
+          rail: String(el("rail-soon").innerHTML),
+          railScope: String(el("rail-soon-scope").textContent),
+          list: String(el("co-list").innerHTML),
+          chips: String(el("chips-active").innerHTML),
+          noteHidden: !!n.hidden,
+          note: String(n.textContent)
+        };
+      }
+      var nowMs = Date.now();
+      var now = new Date(nowMs);
+      var step = {};
+
+      /* ① 전체 기준 — 즐겨찾기 필터 꺼진 상태 */
+      var s0 = snap();
+      step.all = { active: s0.active, soon: s0.soon };
+      check("fav_all_active", s0.active === "2", s0.active);
+      check("fav_all_soon", s0.soon === "2", s0.soon);
+      check("fav_chip_present", has(s0.chips, "data-fav-filter") && has(s0.chips, "★ 내 즐겨찾기"), "fav chip missing");
+
+      /* ② ★ 켜기 — 내 게임(실버 팰리스)만: 홈 ‘내 게임’과 같은 범위 */
+      check("fav_click_on", __favClick("chips-active") === true, "fav chip not clickable");
+      var s1 = snap();
+      var expect = C.summarize({}, now, [S.ga]);
+      step.on = { active: s1.active, soon: s1.soon, unused: s1.unused, note: s1.note, railScope: s1.railScope, soonLabel: s1.soonLabel };
+      check("fav_on_active", s1.active === "1", s1.active);
+      check("fav_on_soon_matches_summarize", String(s1.soon) === String(expect.urgent + expect.soon), s1.soon + " vs " + (expect.urgent + expect.soon));
+      check("fav_on_unused_matches_summarize", s1.unused === expect.eligible + "/" + expect.eligibleTotal, s1.unused);
+      check("fav_on_list_excludes_other", has(s1.list, "SCOPE_A") && !has(s1.list, "SCOPE_B"), "scoped list wrong");
+      check("fav_on_rail_excludes_other", has(s1.rail, "SCOPE_A") && !has(s1.rail, "SCOPE_B"), s1.rail);
+      check("fav_on_note_shown", s1.noteHidden === false && has(s1.note, "전체 5게임 기준: 활성 2개"), s1.note);
+      check("fav_on_label", has(s1.activeLabel, "내 즐겨찾기") && has(s1.soonLabel, "내 즐겨찾기"), s1.activeLabel + " / " + s1.soonLabel);
+      check("fav_on_active_count", has(s1.activeCount, "활성 1개") && has(s1.activeCount, "전체 활성 2개"), s1.activeCount);
+
+      /* ③ 즐겨찾기 + 다른 게임(원신) 선택 — 교집합이 없으면 0, 전체 참고치는 유지 */
+      var gb = S.gb;
+      check("fav_game_chip", __chipClick("chips-active", gb) === true, "game chip missing");
+      var s2 = snap();
+      step.intersection_empty = { active: s2.active, soon: s2.soon, note: s2.note };
+      check("fav_other_game_active", s2.active === "0", s2.active);
+      check("fav_other_game_soon", s2.soon === "0", s2.soon);
+      check("fav_other_game_note", has(s2.note, "내 즐겨찾기") && has(s2.note, "전체 5게임 기준: 활성 2개"), s2.note);
+
+      /* ④ ‘전체’ 게임 칩으로 되돌리면 즐겨찾기 범위 1개로 복귀 */
+      __chipClick("chips-active", "all");
+      check("fav_back_all_games", snap().soon === "1", snap().soon);
+
+      /* ⑤ 사용 체크 → 임박 0, 하지만 활성 수는 즐겨찾기 범위 1 로 유지 */
+      __fireChange(S.aId, true);
+      var s3 = snap();
+      step.used = { soon: s3.soon, active: s3.active, unused: s3.unused };
+      check("fav_used_soon", s3.soon === "0", s3.soon);
+      check("fav_used_active_kept", s3.active === "1", s3.active);
+      __fireChange(S.aId, false);
+      check("fav_cancel_soon", snap().soon === "1", snap().soon);
+
+      /* ⑥ 저장값 변경 없이 A(24h)만료 후 탭 복귀 — 즐겨찾기 범위 0, 전체 참고치에 B(48h) 1 */
+      var usedBefore = String(window.localStorage.getItem("nexa:codes:used"));
+      __setNow(nowMs + 25 * 3600000);
+      check("fav_no_storage_change", usedBefore === String(window.localStorage.getItem("nexa:codes:used")), "storage changed");
+      __fireVisibility("visible");
+      var s4 = snap();
+      step.afterExpiry = { active: s4.active, soon: s4.soon, note: s4.note, rail: s4.rail };
+      check("fav_expiry_active", s4.active === "0", s4.active);
+      check("fav_expiry_soon", s4.soon === "0", s4.soon);
+      check("fav_expiry_note_full_b", has(s4.note, "전체 5게임 기준: 활성 1개") && has(s4.note, "7일 내 만료 1개"), s4.note);
+      var expectFull = C.summarize({}, new Date(nowMs + 25 * 3600000));
+      check("fav_expiry_full_equals_summarize", expectFull.active === 1 && expectFull.urgent + expectFull.soon === 1, JSON.stringify({ active: expectFull.active }));
+
+      /* ⑦ 다른 탭에서 즐겨찾기 추가(실버+원신) → NexaSync 알림으로 범위·숫자 재계산 */
+      window.localStorage.setItem("nexa:favs:v1", JSON.stringify([{ slug: "silver-palace" }, { slug: "genshin" }]));
+      window.NexaSync.emit("nexa:favs:v1");
+      var s5 = snap();
+      step.favAdded = { active: s5.active, soon: s5.soon, note: s5.note };
+      check("fav_added_active", s5.active === "1", s5.active);
+      check("fav_added_soon", s5.soon === "1", s5.soon);
+      check("fav_added_label", has(s5.activeLabel, "실버 팰리스") && has(s5.activeLabel, "원신"), s5.activeLabel);
+
+      /* ⑧ 다른 탭에서 즐겨찾기 비우기 → 0과 안내, 전체 참고치는 그대로 */
+      window.localStorage.setItem("nexa:favs:v1", "[]");
+      window.NexaSync.emit("nexa:favs:v1");
+      var s6 = snap();
+      step.favCleared = { active: s6.active, soon: s6.soon, note: s6.note, label: s6.activeLabel };
+      check("fav_cleared_active", s6.active === "0", s6.active);
+      check("fav_cleared_soon", s6.soon === "0", s6.soon);
+      check("fav_cleared_label", has(s6.activeLabel, "내 즐겨찾기(없음)"), s6.activeLabel);
+      check("fav_cleared_note_full", has(s6.note, "전체 5게임 기준: 활성 1개"), s6.note);
+
+      /* ⑨ 필터 해제 → 전체 기준 복귀 */
+      __favClick("chips-active");
+      var s7 = snap();
+      step.off = { active: s7.active, soon: s7.soon, noteHidden: s7.noteHidden };
+      check("fav_off_active", s7.active === "1", s7.active);
+      check("fav_off_note_hidden", s7.noteHidden === true, "scope note should hide when 전체");
+
+      out.facts = step;
+      return JSON.stringify(out);
+    })()
+    """)
+    data = json.loads(result)
+    for p in data["problems"]:
+        problems.append("[코드 센터 즐겨찾기] " + p)
+    facts = data["facts"]
+
+    # ⑩ 새로고침·브라우저 재진입 — 필터 상태와 즐겨찾기 범위가 저장값에서 복원됩니다.
+    ctx2 = new_page_ctx(now_ms)
+    ctx2.eval(SCOPE_SETUP.replace("__A_HOURS__", "24").replace("__B_HOURS__", "48"))
+    _set_favs(ctx2, ["silver-palace"])
+    ctx2.eval("window.localStorage.setItem('nexa:codes:fav', '1')")
+    ctx2.eval(inline_script(ROOT / "site" / "extra" / "codes" / "index.html"))
+    reload_result = ctx2.eval(r"""
+    (function () {
+      var out = { problems: [] };
+      function el(id) { return __els[id] || { textContent: "" }; }
+      function has(h, n) { return String(h).indexOf(n) > -1; }
+      if (String(el("kpi-active").textContent) !== "1") out.problems.push("reload_active: " + el("kpi-active").textContent);
+      if (String(el("kpi-soon").textContent) !== "1") out.problems.push("reload_soon: " + el("kpi-soon").textContent);
+      if (el("kpi-scope-note").hidden !== false) out.problems.push("reload_note_hidden");
+      if (!has(el("chips-active").innerHTML, "data-fav-filter=\"1\" aria-pressed=\"true\"")) out.problems.push("reload_chip_not_pressed");
+      out.active = String(el("kpi-active").textContent);
+      out.soon = String(el("kpi-soon").textContent);
+      return JSON.stringify(out);
+    })()
+    """)
+    reload = json.loads(reload_result)
+    for p in reload["problems"]:
+        problems.append("[코드 센터 즐겨찾기] " + p)
+    facts["reload"] = {"active": reload.get("active"), "soon": reload.get("soon")}
+    return facts
+
+
+def my_favorites_checks(problems: list[str], now_ms: int) -> dict | None:
+    """MY NEXA ★내 즐겨찾기 칩 — 요약·목록이 같은 범위로 좁혀지고 전체 참고치를 함께 적는지."""
+    try:
+        ctx = new_page_ctx(now_ms)
+        ctx.eval(SCOPE_SETUP.replace("__A_HOURS__", "24").replace("__B_HOURS__", "48"))
+        _set_favs(ctx, ["silver-palace"])
+        script = inline_script(ROOT / "site" / "extra" / "my" / "index.html")
+        script = script.replace("{{BASE}}", "").replace("{{ORIGIN}}", "https://example.com").replace("{{BUILD_ID}}", "test")
+        ctx.eval(script)
+        result = ctx.eval(r"""
+        (function () {
+          var C = window.NEXA_CODES;
+          var S = window.__SCOPE;
+          var out = { problems: [], facts: {} };
+          function fail(m) { out.problems.push(m); }
+          function check(n, c, d) { if (!c) fail(n + ": " + d); }
+          function el(id) { return __els[id] || { textContent: "", innerHTML: "", hidden: false }; }
+          function has(hay, needle) { return String(hay).indexOf(needle) > -1; }
+          var nowMs = Date.now();
+          var step = {};
+
+          step.all = { summary: String(el("codes-summary").innerHTML) };
+          check("myfav_all_soon", has(step.all.summary, "7일 내 만료 <b>2</b>"), step.all.summary);
+
+          __fireClickFilter("fav");
+          var expect = C.summarize({}, new Date(nowMs), [S.ga]);
+          var s1 = String(el("codes-summary").innerHTML);
+          step.on = { summary: s1, list: String(el("codes-list").innerHTML) };
+          check("myfav_on_soon", has(s1, "7일 내 만료 <b>" + (expect.urgent + expect.soon) + "</b> (전체 2)"), s1);
+          check("myfav_on_label", has(s1, "내 즐겨찾기"), s1);
+          check("myfav_on_list", has(step.on.list, "SCOPE_A") && !has(step.on.list, "SCOPE_B"), "codes-list not scoped");
+
+          __fireChange(S.aId, true);
+          check("myfav_used_soon", has(String(el("codes-summary").innerHTML), "7일 내 만료 <b>0</b> (전체 1)"), String(el("codes-summary").innerHTML));
+          __fireChange(S.aId, false);
+
+          __fireClickFilter("fav");
+          step.off = { summary: String(el("codes-summary").innerHTML) };
+          check("myfav_off_soon", has(step.off.summary, "7일 내 만료 <b>2</b>"), step.off.summary);
+
+          out.facts = step;
+          return JSON.stringify(out);
+        })()
+        """)
+        data = json.loads(result)
+        for p in data["problems"]:
+            problems.append("[MY 즐겨찾기] " + p)
+        return data["facts"]
+    except Exception as exc:  # noqa: BLE001
+        problems.append(f"[MY 즐겨찾기] MY 인라인 스크립트 실행 실패: {exc}")
+        return None
 
 
 def main() -> int:
@@ -831,6 +1075,8 @@ def main() -> int:
     codes_scope = codes_scope_checks(problems, now_ms)
     codes_iso = codes_scope_isolated_check(problems, now_ms)
     my_scope = my_scope_checks(problems, now_ms)
+    codes_fav = codes_favorites_checks(problems, now_ms)
+    my_fav = my_favorites_checks(problems, now_ms)
 
     print("[B-19] 공통 summarize 검증 —",
           "OK" if not any(p.startswith("[공통 집계]") for p in problems) else "오류")
@@ -860,6 +1106,12 @@ def main() -> int:
     print("[B-19] 흐름(MY NEXA) 전체 2 → A 선택 1 → 사용 0 → 취소 1 → 저장값 변경 없는 만료 후 탭 복귀 0 —",
           "OK" if my_scope is not None and not any(p.startswith("[MY 범위]") for p in problems) else "오류",
           "·", json.dumps(my_scope, ensure_ascii=False))
+    print("[B-19] 즐겨찾기 범위(코드 센터) 켜기/끄기·교집합·사용·만료·동기화·재진입 —",
+          "OK" if not any(p.startswith("[코드 센터 즐겨찾기]") for p in problems) else "오류",
+          "·", json.dumps(codes_fav, ensure_ascii=False))
+    print("[B-19] 즐겨찾기 범위(MY NEXA) —",
+          "OK" if my_fav is not None and not any(p.startswith("[MY 즐겨찾기]") for p in problems) else "오류",
+          "·", json.dumps(my_fav, ensure_ascii=False))
 
     if problems:
         for p in problems:

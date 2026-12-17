@@ -397,7 +397,10 @@
      기존 필드(total·unused·official·reported·check…)는 이전 호출부 호환용으로 그대로 두고,
      011-B 부터 기본 '미사용' 집계는 eligible / eligibleCount (official_active 기준)를 씁니다.
      3번째 인자 gameFilter 를 주면 고른 게임 범위에서만 같은 기준으로 다시 셉니다(모든 필드가 범위 기준).
-       total           : 범위 안 ACTIVE 코드 수 (gameFilter 없으면 ACTIVE 전체)
+       total           : 범위 안 ACTIVE 코드 수 (gameFilter 없으면 ACTIVE 전체 · 만료 포함 원본 총계)
+       active          : 범위 안 활성 코드 수 = total - byStatus.expired (만료 확정 코드 제외 · 사용 체크와 무관)
+       activeCount     : active 와 같은 값(별칭) — 화면의 ‘활성’ 표시는 이 값을 씁니다
+       expiredCount    : 범위 안 만료 확정 코드 수(byStatus.expired 와 같은 값)
        scope           : "all" 또는 범위 게임 id(","로 이어 붙인 문자열)
        scoped          : 게임 범위가 걸렸는지(true/false)
        eligible        : official_active 이고 사용 완료로 체크하지 않은 코드 수 (기본 미사용 수)
@@ -412,7 +415,7 @@
     var now = nowDate || new Date();
     var scope = gameFilterSet(gameFilter);
     var out = {
-      total: 0, used: 0, unused: 0, official: 0, reported: 0,
+      total: 0, active: 0, activeCount: 0, expiredCount: 0, used: 0, unused: 0, official: 0, reported: 0,
       scope: scope ? Object.keys(scope).join(",") : "all", scoped: !!scope,
       urgent: 0, soon: 0, check: 0, expiredActive: 0, unknownDate: 0,
       eligible: 0, eligibleCount: 0, eligibleTotal: 0,
@@ -444,6 +447,11 @@
         else if (info.urgency === "soon") out.soon += 1;
       }
     }
+    /* 활성 코드 = 범위 안 총계에서 만료 확정(byStatus.expired)을 뺀 수.
+       사용 완료 체크는 상태를 바꾸지 않으므로 활성 수를 줄이지 않습니다(체크는 미사용/사용 집계에만 영향). */
+    out.expiredCount = out.byStatus.expired;
+    out.active = out.total - out.byStatus.expired;
+    out.activeCount = out.active;
     out.eligibleCount = out.eligible;
     out.excluded = out.unverified + out.verifyingExpiry;
     out.notCounted = out.userReportedSuccess + out.excluded;

@@ -1127,6 +1127,11 @@ def run_shared_data() -> int:
         problems.append(f"unusedList({agg['list0Len']}) !== summarize.unused({s0['unused']})")
     if agg["loadedKeys"] != 2 or s1["used"] != 2 or s1["unused"] != s0["unused"] - 2 or agg["list1Len"] != s1["unused"]:
         problems.append(f"사용 완료 차감 정합성 오류: s0={s0['unused']} s1={s1} list1={agg['list1Len']}")
+    # 활성 = total - 만료. 사용 체크로는 줄지 않아야 합니다(PR #6 리뷰).
+    if s0["active"] != s0["total"] - s0["byStatus"]["expired"] or s0["activeCount"] != s0["active"]:
+        problems.append(f"활성(total-만료) 계산 오류: total={s0['total']} active={s0['active']} expired={s0['byStatus']['expired']}")
+    if s1["active"] != s0["active"]:
+        problems.append(f"사용 체크가 활성 수를 바꿈: {s0['active']} -> {s1['active']}")
 
     print(f"[js] nexa-shared-data.js — 활성 {len(meta['active'])} · 만료 {len(meta['expired'])} · 중복 0 · 만료4단계·차감 {'OK' if not problems else '오류'}")
     for problem in problems:
