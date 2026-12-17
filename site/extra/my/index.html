@@ -1862,7 +1862,8 @@
     else if (st === "user_reported_success") html += '<span class="my-tag" data-k="success">' + esc(CODE_STATES[st].label) + '</span>';
     else if (st === "verifying_expiry") html += '<span class="my-tag" data-k="check">' + esc(CODE_STATES[st].label) + '</span>';
     else html += '<span class="my-tag" data-k="reported">' + esc(CODE_STATES[st] ? CODE_STATES[st].label : st) + '</span>';
-    if (st !== "expired" && (info.urgency === "urgent" || info.urgency === "soon")) {
+    /* 만료 임박 배지는 공식 확인(official_active) 코드에만 — 확인 중·미검증·사용 성공 제보는 임박 집계에서 제외합니다. */
+    if (st === "official_active" && (info.urgency === "urgent" || info.urgency === "soon")) {
       html += '<span class="my-tag" data-k="soon">' + (info.dday === 0 ? "오늘 만료 예정" : info.dday === 1 ? "내일 만료 예정" : "만료 예정") + '</span>';
     }
     return html;

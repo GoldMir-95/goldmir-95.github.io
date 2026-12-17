@@ -676,15 +676,21 @@
     return out;
   }
 
+  function updateActiveCount() {
+    var total = ACTIVE.filter(matchesGame).length;
+    var sum = summarizeNow();
+    var el = document.getElementById("active-count");
+    if (el) el.textContent = (state.game === "all" ? "활성 " + ACTIVE.length + "개" : GAMES[state.game].label + " 활성 " + total + "개") + " · 공식 확인 미사용 " + sum.eligible + " / " + sum.eligibleTotal + " · " + VERIFIED_AT + " 확인";
+    return sum;
+  }
+
   function renderActive() {
     var list = ACTIVE.filter(matchesGame).filter(matchesQuery).slice().sort(sortActive);
     var box = document.getElementById("co-list");
     box.innerHTML = list.map(function (c) { return codeRow(c, false); }).join("");
     document.getElementById("co-empty").hidden = list.length > 0;
 
-    var total = ACTIVE.filter(matchesGame).length;
-    var sum = summarizeNow();
-    document.getElementById("active-count").textContent = (state.game === "all" ? "활성 " + ACTIVE.length + "개" : GAMES[state.game].label + " 활성 " + total + "개") + " · 공식 확인 미사용 " + sum.eligible + " / " + sum.eligibleTotal + " · " + VERIFIED_AT + " 확인";
+    updateActiveCount();
     document.getElementById("chips-active").innerHTML = chipRow(ACTIVE);
     bindChips("chips-active");
     renderMeter();
@@ -727,19 +733,23 @@
     if (kpiUnused) kpiUnused.textContent = sum.eligible + "/" + sum.eligibleTotal;
   }
 
+  /* 만료 임박(urgent·soon)은 공식 확인(official_active)·미사용·기한 내 코드만 — summarize() 와 같은 기준. */
+  function isImminentInfo(info) {
+    return !!info && !info.expired && (info.urgency === "urgent" || info.urgency === "soon");
+  }
+
   function renderSoon() {
     var now = new Date();
-    var rows = ACTIVE.filter(function (c) {
-      var info = expiryOf(c, now);
-      return !info.expired && info.dday !== null && info.dday >= 0 && info.dday <= 7;
-    }).sort(function (a, b) { return CODE_DATA.sortTime(a, now) - CODE_DATA.sortTime(b, now); });
+    var base = (CODE_DATA && CODE_DATA.getEligibleCodes) ? CODE_DATA.getEligibleCodes(state.used, now) : [];
+    var rows = base.filter(function (x) { return isImminentInfo(x.info); })
+      .sort(function (a, b) { return CODE_DATA.sortTime(a.code, now) - CODE_DATA.sortTime(b.code, now); });
     var box = document.getElementById("rail-soon");
     if (!rows.length) {
       box.innerHTML = '<li>7일 안에 닫히는 코드가 없습니다.</li>';
       return;
     }
-    box.innerHTML = rows.map(function (c) {
-      var info = expiryOf(c, now);
+    box.innerHTML = rows.map(function (x) {
+      var c = x.code, info = x.info;
       var t = info.dday === 0 ? "오늘" : (info.dday === 1 ? "내일" : "D-" + info.dday);
       return '<li><b>' + esc(t) + '</b><span><a href="' + esc(GAMES[c.g].redeem) + '" target="_blank" rel="noopener nofollow">' + esc(c.code) + '</a>' +
         ' <span style="color:var(--text-3)">' + esc(info.label) + '</span></span></li>';
@@ -748,13 +758,9 @@
 
   function renderKpi() {
     var now = new Date();
-    var soonN = ACTIVE.filter(function (c) {
-      var info = expiryOf(c, now);
-      return !info.expired && info.dday !== null && info.dday >= 0 && info.dday <= 7;
-    }).length;
     var sum = summarizeNow(now);
     document.getElementById("kpi-active").textContent = ACTIVE.length;
-    document.getElementById("kpi-soon").textContent = soonN;
+    document.getElementById("kpi-soon").textContent = sum.urgent + sum.soon;
     var kpiUnused = document.getElementById("kpi-unused");
     if (kpiUnused) kpiUnused.textContent = sum.eligible + "/" + sum.eligibleTotal;
     document.getElementById("live-chip").textContent = "활성 " + ACTIVE.length + " · 공식 확인 미사용 " + sum.eligible;
@@ -837,6 +843,8 @@
     if (CODE_DATA) CODE_DATA.saveUsed(state.used); else writeLS(LS_USED, JSON.stringify(state.used));
     var li = t.closest ? t.closest(".co") : null;
     if (li) li.classList.toggle("is-used", !!t.checked);
+    updateActiveCount();
+    renderKpi();
     renderMeter();
     renderSoon();
     if (typeof window.NexaSync !== "undefined" && window.NexaSync.emit) window.NexaSync.emit(LS_USED);
@@ -847,6 +855,7 @@
     if (CODE_DATA) CODE_DATA.saveUsed(state.used); else writeLS(LS_USED, "{}");
     renderActive();
     renderExpired();
+    renderKpi();
     renderMeter();
     renderSoon();
     if (typeof window.NexaSync !== "undefined" && window.NexaSync.emit) window.NexaSync.emit(LS_USED);

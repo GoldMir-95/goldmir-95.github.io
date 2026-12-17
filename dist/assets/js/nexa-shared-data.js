@@ -410,8 +410,11 @@
       else if (st === "verifying_expiry") out.verifyingExpiry += 1;
       if (info.tier === "check") out.check += 1;
       if (info.tier === "unknown") out.unknownDate += 1;
-      if (info.urgency === "urgent") out.urgent += 1;
-      else if (info.urgency === "soon") out.soon += 1;
+      /* 만료 임박(urgent·soon) 집계는 공식 확인·미사용·기한 내 코드만 — 미검증·확인 중·사용 성공 제보는 제외합니다. */
+      if (st === "official_active") {
+        if (info.urgency === "urgent") out.urgent += 1;
+        else if (info.urgency === "soon") out.soon += 1;
+      }
     }
     out.eligibleCount = out.eligible;
     out.excluded = out.unverified + out.verifyingExpiry;

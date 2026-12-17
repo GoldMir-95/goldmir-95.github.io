@@ -1,6 +1,6 @@
 # HANDOFF.md — 다음 AI가 30초 안에 이어받는 문서
 
-> 최종 갱신 **2026-12-17 10:06 KST** · 운영 `https://goldmir-95.github.io/`
+> 최종 갱신 **2026-12-17 11:14 KST** · 운영 `https://goldmir-95.github.io/`
 > 시작 순서: **[AGENTS.md](AGENTS.md) → 이 문서(`HANDOFF.md`) → [FILE_MAP.md](FILE_MAP.md)**
 
 ---
@@ -18,7 +18,7 @@
 | **미완료 작업** | ① `fix/content-freshness-20261217` PR 검토·병합 ② `B-17` 홈 '오늘의 NEXA' 집계 연동(`build.py`·`today.js` — PR #6 금지 영역, 별도 작업 필요) ③ 코드·일정 자동 수집은 미구축(업무 012 설계만, 구현 금지) ④ 신규 Remote 대화방 Setup Script 자동 실행 1회 확인 |
 | **다음 작업 우선순위** | 1) 허브 데이터 단일화·테스트 확대(`B-2`·`B-5`) 2) `scripts/build.py` 점진적 모듈화 3) 업무 009 경쟁력 분석 기반 핵심 기능 우선순위 착수 |
 | **미해결 오류 요약** | `B-1`(`/feed/` 관심 게임 합산), `B-2`(허브·가이드 이중 데이터), `B-5`(허브 인라인 JS 테스트 잔여 공백), `B-6`(콘텐츠 신선도 수동) — 전체는 [BUGS.md](BUGS.md) |
-| **최신 검증 결과** | `build.py --clean` · `check_build.py` **오류 0 / 경고 0** · `run_js_tests.py` **18종 통과** · QuickJS로 `nexa-shared-data.js`·codes/my 인라인 스크립트 실행 검증 통과 (2026-12-17 011-B분 포함) |
+| **최신 검증 결과** | `build.py --clean` · `check_build.py` **오류 0 / 경고 0** · `run_js_tests.py` **18종 통과** · `tests/verify_codes_b19.py` **통과**(사용/취소·7일/2일 경계·만료 전후·상태 제외·코드 센터/MY UI) — 2026-12-17 11:14 B-19 반영 |
 | **관련 PR** | 병합 완료: PR #1~#5(`1472421`) · 검토 대기: `fix/content-freshness-20261217` 신규 PR |
 | **다른 AI 주의사항** | `dist/`·`main` 직접 수정 금지 · `.github/workflows/*` 임의 변경 금지 · Pickle 정각 자동화 `paused: true` 유지 · **WIP 상태 `source` 병합·운영 배포 절대 금지** · **PR #7(`feat/home-experience-v2`, Gemini 홈 개편)과 PR #6이 `HANDOFF.md`·`CHANGELOG.md`·`dist/**` 132파일에서 충돌** → 한쪽 병합 후 다른 쪽은 `source` 리베이스 + `build.py --clean` 재빌드 필요 · `data/i18n.json`·`BUGS.md`는 다른 hunk라 자동 병합 가능 |
 
@@ -47,6 +47,7 @@ PC·모바일·다른 AI(Gemini / Pickle / ChatGPT) 간 전환 시 특정 기기
 
 | 시점 | 내용 | 커밋 / PR |
 |---|---|---|
+| 12-17 11:14 | **B-19 PR #6 리뷰 반영**: `summarize()` urgent/soon을 `official_active`·미사용·기한 내 코드만으로 한정, 코드 센터 KPI/마감 임박·MY 임박 배지 정합, `tests/verify_codes_b19.py` 추가(사용/취소·7일/2일 경계·만료 전후·상태 제외) | `fix/content-freshness-20261217` (PR #6) |
 | 12-17 10:06 | **업무 011-B 리딤 코드 신뢰성 개선**: 5단계 상태(`official_active`·`user_reported_success`·`unverified`·`verifying_expiry`·`expired`) 공통 판정 `classifyCodeStatus`·`getEligibleCodes`·`getCodesByStatus`·`summarize().eligible` 추가, 코드 센터·MY 기본 미사용 수를 공식 확인 기준으로 변경·상태 배지/분리 목록·하드코딩 개수 제거·조건부 안내 문구. `B-17`은 데이터·판정 준비 완료·홈(`build.py`/`today.js`) 연동 대기로 "진행 중" | `fix/content-freshness-20261217` (PR #6) |
 | 12-17 10:05 | **업무 011-A 추가 검증**: 빌드 220파일 확인(383=오집계), 피드 항목별 확인 시각 복원, 명조 4.0 공식 영문 공지(UTC+8→KST) 교차 확인, 코드 37개 상태 분류(공식 20·성공제보 1·미검증 10·확인중 6·만료 0)·홈/MY 집계 이슈 `B-17` | `fix/content-freshness-20261217` (PR #6) |
 | 12-17 09:20 | **업무 011 콘텐츠 최신성 전수 점검 + 검증분만 갱신**: 원신 7.3 코드 3종 추가(34→37), 스타레일 코드 만료 12-18 00:59 정정, 명조 4.0 점검 시각 오류(05:00~12:00) 수정, TFT 19.2·메이플 1.2.422 완료 반영, 피드 16건·일정 23건 정합화, [reports/content-freshness-2026-12-17.md](reports/content-freshness-2026-12-17.md) | `fix/content-freshness-20261217` (PR 대기) |

@@ -124,6 +124,7 @@
 - **011-B 조치(2026-12-17 10:06 KST, `fix/content-freshness-20261217` PR #6 — 데이터·판정 함수·MY/코드 센터 화면만)**:
   - `nexa-shared-data.js`: 5단계 상태(`official_active`·`user_reported_success`·`unverified`·`verifying_expiry`·`expired`)와 판정 함수 `classifyCodeStatus()` 추가. `summarize()`에 기본 미사용 수 `eligible`/`eligibleCount`(official_active 전용), `eligibleTotal`, `userReportedSuccess`, `unverified`, `verifyingExpiry`, `excluded`, `notCounted`, `byStatus` 추가(기존 `unused` 등은 호환용 유지). `getEligibleCodes()`, `getCodesByStatus()` 추가. JPOOH에 `report:"success"` 표시.
   - 코드 센터·MY: 기본 '미사용/안 쓴 코드' 수를 `eligible / eligibleTotal`(공식 확인 기준)로 변경. 코드 센터 배지는 5단계, MY 목록은 공식 확인 코드만 기본 표시하고 사용 성공 제보·미검증·만료 확인 중은 별도 접기 목록으로 분리. 특정 코드 개수 하드코딩("37개" 등) 제거, "사용 가능 보장·100% 작동" 같은 단정 표현 대신 조건부 안내 문구 사용. 기존 `nexa:codes:used` 기록·localStorage 키·코드/과거 기록은 그대로 보존.
+- **B-19(2026-12-17 11:14 KST, PR #6 리뷰 반영)**: `summarize()`의 `urgent`·`soon`이 `verifying_expiry`·`unverified`·`user_reported_success` 코드까지 세던 문제를 `official_active`·미사용·기한 내 코드만으로 한정. 코드 센터 KPI '7일 내 만료'·'마감 임박' 목록과 MY 임박 배지도 같은 기준으로 맞춤. 회귀 검증 `tests/verify_codes_b19.py`(사용/취소·7일/2일 경계·만료 전후·상태 제외·코드 센터/MY UI).
 - **B-17 남은 해결 항목(후속 작업 필요)**:
   1. 홈 '오늘의 NEXA' — `scripts/build.py` `today_stats()`가 여전히 `ACTIVE` 전체를 `data-today-data.codes`에 심고 `today.js`가 길이를 세어 37을 표시한다. `build.py`에서 `official_active`(+만료)만 payload에 심거나 `today.js`가 `window.NEXA_CODES.getEligibleCodes()`/`summarize().eligible`을 읽도록 연동해야 한다(둘 다 PR #6 변경 금지 영역).
   2. `today_counts()` 서버 초기 숫자와 `data/i18n.json` 라벨 문구를 같은 기준(공식 확인 기준)으로 맞춰야 한다.

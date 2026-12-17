@@ -7,6 +7,13 @@
 
 ## 2026-12-17
 
+### 11:14 — B-19 PR #6 리뷰 반영: 만료 임박 집계를 공식 확인·미사용·기한 내 코드로 한정
+- `site/static/js/nexa-shared-data.js`: `summarize()`의 `urgent`·`soon`을 상태가 `official_active`인 미사용·기한 내 코드만 세도록 수정. `verifying_expiry`·`unverified`·`user_reported_success`·사용 완료·기한 만료 코드는 제외(특정 코드 개수·날짜 하드코딩 없음).
+- `site/extra/codes/index.html`: KPI '7일 내 만료'를 `summarize().urgent + sum.soon` 기준으로, '마감 임박' 목록을 `getEligibleCodes()` 중 urgent/soon만으로 변경. 사용 체크·사용 취소 시 활성 요약·KPI·목록이 즉시 갱신되도록 `renderKpi()`·`updateActiveCount()` 호출 추가.
+- `site/extra/my/index.html`: 만료 임박 배지(`만료 예정`)를 `official_active` 코드에만 표시. 요약 '7일 내 만료'는 수정된 공통 `summarize()`를 그대로 사용.
+- `tests/verify_codes_b19.py`: QuickJS로 사용 체크/취소 복원, 7일·2일 경계, 만료 1초 전후, `verifying_expiry`·`unverified`·`user_reported_success` 제외(실데이터 포함)와 코드 센터·MY 인라인 스크립트 UI를 검증. `run_js_tests.py`(PR #7 충돌 방지)는 수정하지 않음.
+- 검증: `build.py --clean` · `check_build.py` 오류 0/경고 0 · `run_js_tests.py` 18종 통과 · `verify_codes_b19.py` 통과. PR #6 커밋·push(병합·배포 없음, 이슈 자동 종료 키워드 없음).
+
 ### 10:06 — 업무 011-B 리딤 코드 신뢰성 개선 (브랜치 `fix/content-freshness-20261217`, PR #6 갱신)
 - `site/static/js/nexa-shared-data.js`: 5단계 상태(`official_active`·`user_reported_success`·`unverified`·`verifying_expiry`·`expired`)와 공통 판정 함수 `classifyCodeStatus(code, now)` 추가. `getEligibleCodes()`, `getCodesByStatus()` 추가. `summarize()`에 기본 미사용 수 `eligible`/`eligibleCount`(공식 확인 기준)·`eligibleTotal`·`userReportedSuccess`·`unverified`·`verifyingExpiry`·`excluded`·`notCounted`·`byStatus` 추가(기존 `unused` 등은 호환용 유지). JPOOH에 `report:"success"` 표시. 기존 `nexa:codes:used` 키·사용 기록·코드/만료 목록 유지.
 - `site/extra/codes/index.html`: 코드별 5단계 배지·색상, 정렬(공식 확인 우선), KPI '미사용 코드(공식 확인 기준)'을 `eligible / eligibleTotal`로 변경. 동적 상태별 집계 문구 추가. "지금 쓸 수 있는 코드" 제목·FAQ·noscript의 단정 표현을 조건부 안내(서버·계정·선착순·기간에 따라 교환 불가 가능)로 교체. 하드코딩된 "37개" 등 개수 문구 제거.
