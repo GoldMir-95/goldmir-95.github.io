@@ -7,6 +7,14 @@
 
 ## 2026-12-17
 
+### 16:05 — 긴급 수정: 구버전 단순 `/my/` 방문자 '남은 숙제 33개' 동시 노출 해결 (브랜치 `fix/today-tasks-legacy-compat`, PR 검토 대기)
+- **원인**: `autoInit` 도입 이전에 `/my/`를 단순 방문한 기존 브라우저의 `nexa:my:tasks:v1`에는 `autoInit` 없이 기본 4게임(`DEFAULT_TASK_GAMES` = 33건)·아시아·완료 0건이 남아 있어, `nexa:favs:v1` 미설정 상태에서도 `남은 숙제 33`이 관심 게임 미설정 안내와 함께 노출됨.
+- **수정** (`site/static/js/today.js`, `site/extra/my/index.html`, `tests/run_js_tests.py`):
+  - `today.js`: 관심 게임 미설정(`!scope`)이고 `userConfigured !== true`, 완료 0건, 기본 지역(`asia`), 기본 게임 집합(`taskDefault`)과 동일한 구형/v1 빈 저장값은 단순 방문 기본값으로 판정해 `설정 / 관심 게임 선택 후 집계`를 유지(기존 `localStorage` 원문 보존).
+  - `site/extra/my/index.html`: 사용자가 숙제 체크(`setTaskDone`)·게임 토글(`toggleTaskGame`)·지역 변경(`setServerRegion`)을 직접 수행할 때 `userConfigured: true` 기록.
+  - 기존 사용자가 체크한 완료 기록(`32`)·부분 게임 선택(`7`)·지역 변경·관심 게임 설정 데이터는 100% 보존.
+- **검증**: `check_build.py` 0/0 · `run_js_tests.py` 20종(구형 단순 방문 v2/v1 및 `userConfigured` 회귀 추가) · `verify_codes_b19.py` · `verify_images.py` 0/0 · Playwright PC 1280/모바일 390 재현 통과.
+
 ### 15:40 — 업무 017 통합 릴리스: PR #14·#15 통합 병합 및 운영 배포 (`release/integrate-pr-14-15-20261217`)
 - `source` `abcbe23` 기준 통합 브랜치에 **PR #15(`cb59aed`, 업무 016-A 공통 이미지 시스템 NXS·허브 14종 적용) → PR #14(`251a561`, 업무 016-B/016-C 메인 홈 V4·단순 `/my/` 방문 숙제 설정 유지)** 순서로 `--no-ff` 병합.
 - 유일한 겹침 소스 파일인 `site/extra/my/index.html`은 충돌 0건으로 양쪽 변경(`data-nxs-game="my"`·`nexa-image-system` + `autoInit` 단순 방문 구분) 모두 보존 확인.

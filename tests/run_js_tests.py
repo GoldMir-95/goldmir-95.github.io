@@ -2560,6 +2560,40 @@ def run_home_v3_final_regressions() -> int:
       window.__NEXATODAY__.apply();
     ''')
     passive_my_snap = json.loads(ctx_t.eval('JSON.stringify({ val:__vals.tasks.textContent, state:__tiles.tasks._a["data-today-state"], lbl:__taskLbl.textContent })'))
+    # 구버전(autoInit 도입 전) 단순 /my/ 방문 저장값(기본 게임·아시아·완료 0건·userConfigured 없음) → 설정 유도 유지!
+    ctx_t.eval('''
+      var dk = window.__NEXATODAY__.periodDay(5, new Date());
+      var wk = window.__NEXATODAY__.periodWeek(dk);
+      window.localStorage.setItem("nexa:my:tasks:v1", JSON.stringify({
+        v: 2, region: "asia", games: { "silver-palace": true },
+        dayKeys: { "silver-palace": dk }, weekKeys: { "silver-palace": wk },
+        dailyDone: {}, weeklyDone: {}
+      }));
+      window.__NEXATODAY__.apply();
+    ''')
+    legacy_passive_snap = json.loads(ctx_t.eval('JSON.stringify({ val:__vals.tasks.textContent, state:__tiles.tasks._a["data-today-state"], lbl:__taskLbl.textContent })'))
+    # 구버전 v1 빈 기록(dailyKey/weeklyKey만 있고 완료 0건) → 설정 유도 유지!
+    ctx_t.eval('''
+      var dk = window.__NEXATODAY__.periodDay(5, new Date());
+      var wk = window.__NEXATODAY__.periodWeek(dk);
+      window.localStorage.setItem("nexa:my:tasks:v1", JSON.stringify({
+        reset: "04", dailyKey: dk, weeklyKey: wk, dailyDone: {}, weeklyDone: {}
+      }));
+      window.__NEXATODAY__.apply();
+    ''')
+    legacy_v1_empty_snap = json.loads(ctx_t.eval('JSON.stringify({ val:__vals.tasks.textContent, state:__tiles.tasks._a["data-today-state"] })'))
+    # 사용자가 명시적으로 설정(userConfigured:true, 완료 0건이어도) 또는 지역 변경(europe) → 개인화 유지!
+    ctx_t.eval('''
+      var dk = window.__NEXATODAY__.periodDay(5, new Date());
+      var wk = window.__NEXATODAY__.periodWeek(dk);
+      window.localStorage.setItem("nexa:my:tasks:v1", JSON.stringify({
+        v: 2, userConfigured: true, region: "asia", games: { "silver-palace": true },
+        dayKeys: { "silver-palace": dk }, weekKeys: { "silver-palace": wk },
+        dailyDone: {}, weeklyDone: {}
+      }));
+      window.__NEXATODAY__.apply();
+    ''')
+    user_cfg_snap = json.loads(ctx_t.eval('JSON.stringify({ val:__vals.tasks.textContent, state:__tiles.tasks._a["data-today-state"] })'))
     # 사용자가 /my/에서 숙제 1건 체크(autoInit 제거) → 즉시 개인화 수치(2) 표시!
     ctx_t.eval('''
       var st = JSON.parse(window.localStorage.getItem("nexa:my:tasks:v1"));
@@ -2576,6 +2610,12 @@ def run_home_v3_final_regressions() -> int:
         problems.append(f"016-B/C 신규 방문자 숙제 설정 유도 상태 오류: {new_snap}")
     if passive_my_snap != {"val": "설정", "state": "setup", "lbl": "관심 게임 선택 후 집계"}:
         problems.append(f"016-C 단순 /my/ 방문(autoInit) 후 설정 유도 유지 실패: {passive_my_snap}")
+    if legacy_passive_snap != {"val": "설정", "state": "setup", "lbl": "관심 게임 선택 후 집계"}:
+        problems.append(f"구버전 단순 /my/ 방문(autoInit 미존재) 설정 유도 유지 실패: {legacy_passive_snap}")
+    if legacy_v1_empty_snap != {"val": "설정", "state": "setup"}:
+        problems.append(f"구버전 v1 빈 기록 설정 유도 유지 실패: {legacy_v1_empty_snap}")
+    if user_cfg_snap != {"val": "3", "state": "active"}:
+        problems.append(f"userConfigured:true 사용자 설정 보존 실패: {user_cfg_snap}")
     if explicit_my_snap != {"val": "2", "state": "active", "lbl": "남은 숙제"}:
         problems.append(f"016-C 명시적 /my/ 숙제 체크 후 집계 전환 오류: {explicit_my_snap}")
     if fav_snap != {"val": "3", "state": "active", "lbl": "남은 숙제", "heroMy": "내 게임 1개", "unset": "false"}:

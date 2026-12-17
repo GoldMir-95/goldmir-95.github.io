@@ -363,21 +363,38 @@
         }
       }
 
+      function isSameGameSet(listA, listB) {
+        var a = Array.isArray(listA) ? listA : [];
+        var b = Array.isArray(listB) ? listB : [];
+        var mapA = {};
+        var mapB = {};
+        var countA = 0;
+        var countB = 0;
+        for (var i = 0; i < a.length; i += 1) {
+          if (a[i] && !mapA[a[i]]) { mapA[a[i]] = true; countA += 1; }
+        }
+        for (var j = 0; j < b.length; j += 1) {
+          if (b[j] && !mapB[b[j]]) { mapB[b[j]] = true; countB += 1; }
+        }
+        if (countA !== countB) return false;
+        for (var k in mapA) {
+          if (Object.prototype.hasOwnProperty.call(mapA, k) && !mapB[k]) return false;
+        }
+        return true;
+      }
+
       var hasAnyDone = !!(
         Object.keys(dailyDone).some(function (k) { return !!dailyDone[k]; }) ||
         Object.keys(weeklyDone).some(function (k) { return !!weeklyDone[k]; })
       );
-      var hasUserRecords = !!(
-        (isPlainObject(store.dayKeys) && Object.keys(store.dayKeys).length) ||
-        (isPlainObject(store.weekKeys) && Object.keys(store.weekKeys).length) ||
-        (typeof store.dailyKey === "string" && store.dailyKey) ||
-        (typeof store.weeklyKey === "string" && store.weeklyKey)
-      );
+      var isDefaultRegion = !store.region || store.region === "asia";
       var isPassiveAutoInit = store.autoInit === true && !hasAnyDone;
+      /* 구버전 /my/ 단순 방문으로 자동 저장된 기본값(기본 4게임·아시아·완료 0건·userConfigured 없음)도
+         관심 게임 미설정 상태에서는 개인 숙제 33건으로 노출하지 않고 설정 유도를 유지합니다. */
+      var isLegacyDefaultOnly = store.userConfigured !== true && !hasAnyDone && isDefaultRegion &&
+        (!hasEnabled || isSameGameSet(games, data.taskDefault || []));
 
-      /* 관심 게임·명시적 MY 설정이 모두 없는 신규 방문자(단순 /my/ 방문 autoInit 포함)에게는
-         전체 33건을 개인 숙제처럼 노출하지 않고 설정 유도 상태를 유지합니다. */
-      var isUnsetNewVisitor = !scope && (isPassiveAutoInit || (!hasEnabled && !hasUserRecords)) && !!tasksSetupVal;
+      var isUnsetNewVisitor = !scope && (isPassiveAutoInit || isLegacyDefaultOnly) && !!tasksSetupVal;
       var tasksEl = document.querySelector('[data-today-value="tasks"]');
       var tasksTile = tasksEl && tasksEl.closest ? tasksEl.closest("[data-today-tile]") : null;
 
