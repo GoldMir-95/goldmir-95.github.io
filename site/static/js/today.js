@@ -322,14 +322,31 @@
     }
 
     /* --- 3) 남은 숙제 (MY v2 게임별 dayKeys·weekKeys 및 v1 dailyKey·weeklyKey 호환) --- */
+    var card = document.querySelector("[data-today-card]");
+    var tasksSetupVal = card && card.getAttribute ? (card.getAttribute("data-label-tasks-setup") || "") : "";
+    var tasksSetupLabel = card && card.getAttribute ? (card.getAttribute("data-label-tasks-setup-label") || "") : "";
+    var tasksDefaultLabel = card && card.getAttribute ? (card.getAttribute("data-label-tasks-default") || "") : "";
+
+    function setTaskLabelText(text) {
+      if (!text) return;
+      var lbl = document.querySelector('[data-today-label="tasks"]');
+      if (!lbl) return;
+      if (lbl.childNodes && lbl.childNodes.length && lbl.childNodes[0].nodeType === 3) {
+        lbl.childNodes[0].nodeValue = text;
+      } else {
+        lbl.textContent = text;
+      }
+    }
+
     if (data.tasks !== null && data.tasks !== undefined) {
       var stored = read(TASKS_KEY, null);
       var store = isPlainObject(stored) ? stored : {};
       var dailyDone = isPlainObject(store.dailyDone) ? store.dailyDone : {};
       var weeklyDone = isPlainObject(store.weeklyDone) ? store.weeklyDone : {};
 
-      /* 즐겨찾기('내 게임')가 있으면 관심 게임 기준으로 집계하고, 없으면 MY에서 켠 게임 → 기본값 순 */
+      /* 즐겨찾기('내 게임')가 있으면 관심 게임 기준으로 집계하고, 없으면 MY에서 켠 게임 확인 */
       var games = [];
+      var hasEnabled = false;
       if (scope) {
         for (var s = 0; s < scope.length; s += 1) {
           if (data.tasks[scope[s]] && games.indexOf(scope[s]) < 0) games.push(scope[s]);
@@ -340,33 +357,61 @@
           for (var slug in enabled) {
             if (Object.prototype.hasOwnProperty.call(enabled, slug) && enabled[slug] && data.tasks[slug]) {
               games.push(slug);
+              hasEnabled = true;
             }
           }
         }
-        if (!games.length) games = data.taskDefault || [];
       }
 
-      var left = 0;
-      for (var g = 0; g < games.length; g += 1) {
-        var gSlug = games[g];
-        var catalog = data.tasks[gSlug];
-        if (!catalog) continue;
-        var match = taskPeriodMatches(gSlug, store, now);
-        var daily = Array.isArray(catalog.d) ? catalog.d : [];
-        var weekly = Array.isArray(catalog.w) ? catalog.w : [];
-        for (var d = 0; d < daily.length; d += 1) {
-          if (!(match.daily && dailyDone[gSlug + ":" + daily[d]])) left += 1;
+      var hasUserRecords = !!(
+        (isPlainObject(store.dayKeys) && Object.keys(store.dayKeys).length) ||
+        (isPlainObject(store.weekKeys) && Object.keys(store.weekKeys).length) ||
+        (typeof store.dailyKey === "string" && store.dailyKey) ||
+        (typeof store.weeklyKey === "string" && store.weeklyKey)
+      );
+
+      /* 관심 게임·MY 설정이 모두 없는 신규 방문자에게는 전체 33건을 개인 숙제처럼 노출하지 않고 설정 유도 */
+      var isUnsetNewVisitor = !scope && !hasEnabled && !hasUserRecords && !!tasksSetupVal;
+      var tasksEl = document.querySelector('[data-today-value="tasks"]');
+      var tasksTile = tasksEl && tasksEl.closest ? tasksEl.closest("[data-today-tile]") : null;
+
+      if (isUnsetNewVisitor) {
+        if (tasksEl) tasksEl.textContent = tasksSetupVal;
+        if (tasksTile) {
+          if (tasksTile.setAttribute) tasksTile.setAttribute("data-today-state", "setup");
+          tasksTile.className = String(tasksTile.className || "")
+            .replace(/\s*is-empty/g, "").replace(/\s*is-missing/g, "").replace(/\s*is-setup/g, "") + " is-setup";
         }
-        for (var w = 0; w < weekly.length; w += 1) {
-          if (!(match.weekly && weeklyDone[gSlug + ":" + weekly[w]])) left += 1;
+        setTaskLabelText(tasksSetupLabel);
+      } else {
+        if (!scope && !games.length) games = data.taskDefault || [];
+        var left = 0;
+        for (var g = 0; g < games.length; g += 1) {
+          var gSlug = games[g];
+          var catalog = data.tasks[gSlug];
+          if (!catalog) continue;
+          var match = taskPeriodMatches(gSlug, store, now);
+          var daily = Array.isArray(catalog.d) ? catalog.d : [];
+          var weekly = Array.isArray(catalog.w) ? catalog.w : [];
+          for (var d = 0; d < daily.length; d += 1) {
+            if (!(match.daily && dailyDone[gSlug + ":" + daily[d]])) left += 1;
+          }
+          for (var w = 0; w < weekly.length; w += 1) {
+            if (!(match.weekly && weeklyDone[gSlug + ":" + weekly[w]])) left += 1;
+          }
         }
+        if (tasksTile) {
+          tasksTile.className = String(tasksTile.className || "").replace(/\s*is-setup/g, "");
+        }
+        setTaskLabelText(tasksDefaultLabel);
+        setValue("tasks", left, false);
       }
-      setValue("tasks", left, false);
     } else {
       setValue("tasks", 0, true);
     }
 
     /* --- 4) 신규 소식 --- */
+    var newsVal = null;
     if (data.news !== null && data.news !== undefined) {
       var news = 0;
       for (var k = 0; k < data.news.length; k += 1) {
@@ -374,13 +419,13 @@
         if (!inScope(item[0])) continue;
         if (String(item[1] || "").slice(0, 10) === today) news += 1;
       }
+      newsVal = news;
       setValue("news", news, false);
     } else {
       setValue("news", 0, true);
     }
 
     /* --- 기준 표시 + 확인 가능한 만료 임박/진행 중 이벤트 보조 칩 --- */
-    var card = document.querySelector("[data-today-card]");
     var scopeEl = document.querySelector("[data-today-scope]");
     if (scopeEl && card) {
       var template = card.getAttribute("data-label-mine") || "{n}";
@@ -413,9 +458,52 @@
         onEl.hidden = true;
       }
     }
+
+    /* --- 히어로 우측/모바일 핵심 서비스 바로가기 수치 동기화 --- */
+    function setHeroStat(key, val) {
+      var el = document.querySelector('[data-hero-stat="' + key + '"]');
+      if (el) el.textContent = val;
+    }
+    var codesEl = document.querySelector('[data-today-value="codes"]');
+    var eventsEl = document.querySelector('[data-today-value="events"]');
+    if (codesEl) setHeroStat("codes", codesEl.textContent);
+    if (eventsEl) setHeroStat("events", eventsEl.textContent);
+    if (newsVal !== null) setHeroStat("news", String(newsVal));
+    var myHeroEl = document.querySelector('[data-hero-stat="my"]');
+    if (myHeroEl && myHeroEl.getAttribute) {
+      var myMine = myHeroEl.getAttribute("data-label-mine") || "{n}";
+      var myNew = myHeroEl.getAttribute("data-label-new") || "";
+      if (scope && scope.length) {
+        myHeroEl.textContent = myMine.replace("{n}", String(scope.length));
+      } else if (myNew) {
+        myHeroEl.textContent = myNew;
+      }
+    }
   }
 
   apply();
+
+  /* 신규 방문자가 '설정' 상태의 숙제 타일을 누르면 관심 게임 설정 영역을 바로 엽니다. */
+  function onDocClick(event) {
+    var t = event && event.target;
+    if (!t || !t.closest) return;
+    var tile = t.closest('[data-today-tile="tasks"][data-today-state="setup"]');
+    if (!tile) return;
+    var trigger = document.querySelector("[data-onboard-expand]") || document.querySelector("[data-onboard-open]");
+    if (trigger && typeof trigger.click === "function") {
+      event.preventDefault();
+      var onboard = document.querySelector("[data-onboard]");
+      if (onboard && onboard.hidden) {
+        var reopen = document.querySelector("[data-onboard-open]");
+        if (reopen) reopen.click();
+      } else {
+        trigger.click();
+      }
+      if (onboard && typeof onboard.scrollIntoView === "function") {
+        onboard.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }
+  }
 
   /* 즐겨찾기·사용 표시·숙제 변경 및 탭 복귀(storage · visibilitychange · pageshow) 시 다시 셉니다. */
   function onChange(event) {
@@ -437,6 +525,7 @@
     if (document && typeof document.addEventListener === "function") {
       document.addEventListener("nexa:today", function () { apply(); });
       document.addEventListener("visibilitychange", onVisible);
+      document.addEventListener("click", onDocClick);
     }
   } catch (error) {}
 

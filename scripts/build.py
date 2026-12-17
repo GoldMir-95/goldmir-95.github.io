@@ -1718,14 +1718,15 @@ class Site:
       </form>"""
 
     # ---------------- 페이지: 허브 ---------------- #
-    def fav_button(self, slug: str, title: str, url: str, color: str, cover: str, lang: str) -> str:
+    def fav_button(self, slug: str, title: str, url: str, color: str, cover: str, lang: str, feat: str = "") -> str:
         """게임 카드의 별표 — localStorage 에 쌓이는 '내 즐겨찾기' 토글(P1 #08)."""
         star_svg = ('<svg class="nx-svg nx-star-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" '
                     'stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
                     '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>')
+        feat_attr = f' data-fav-feat="{esc(feat)}"' if feat else ""
         return (f'<button class="game-fav" type="button" data-fav-toggle="{esc(slug)}" '
                 f'data-fav-name="{esc(title)}" data-fav-url="{esc(url)}" '
-                f'data-fav-color="{esc(color)}" data-fav-img="{esc(cover)}" '
+                f'data-fav-color="{esc(color)}" data-fav-img="{esc(cover)}"{feat_attr} '
                 f'data-fav-label="{esc(self.P.get("hub.card.fav", lang))}" '
                 f'data-fav-label-on="{esc(self.P.get("hub.card.fav_on", lang))}" '
                 f'aria-pressed="false" aria-label="{esc(self.P.get("hub.card.fav", lang))}" '
@@ -2182,16 +2183,23 @@ class Site:
         kr_tile = self.kr_badge(lang, True)
         for key, label_key, app in tiles:
             count = counts.get(key)
-            value = str(count) if count is not None else "—"
-            state = "missing" if count is None else ("active" if count > 0 else "zero")
-            state_cls = " is-missing" if count is None else (" is-empty" if count == 0 else "")
+            if key == "tasks":
+                value = esc(self.P.get("hub.today.tasks.setup", lang)) if count is not None else "—"
+                state = "setup" if count is not None else "missing"
+                state_cls = " is-setup" if count is not None else " is-missing"
+                tile_label = esc(self.P.get("hub.today.tasks.setup_label", lang)) if count is not None else esc(self.P.get(label_key, lang))
+            else:
+                value = str(count) if count is not None else "—"
+                state = "missing" if count is None else ("active" if count > 0 else "zero")
+                state_cls = " is-missing" if count is None else (" is-empty" if count == 0 else "")
+                tile_label = esc(self.P.get(label_key, lang))
             href = self.extra_app_href(app) + ("#tab-tasks" if key == "tasks" else "")
             rows.append(
                 f'<li><a class="today-tile{state_cls}" href="{href}" data-today-tile="{key}" data-today-state="{state}">'
                 f'<span class="today-ic today-ic--{key}" aria-hidden="true">{today_svgs[key]}</span>'
                 f'<span class="today-body">'
                 f'<b class="today-value" data-today-value="{key}">{value}</b>'
-                f'<span class="today-label">{esc(self.P.get(label_key, lang))}{kr_tile}</span>'
+                f'<span class="today-label" data-today-label="{key}">{tile_label}{kr_tile}</span>'
                 f'</span><span class="today-go" aria-hidden="true">{arrow_svg}</span></a></li>'
             )
         exp_n = counts.get("expiring") or 0
@@ -2209,7 +2217,10 @@ class Site:
          data-label-mine="{esc(self.P.get('hub.today.scope.mine', lang))}"
          data-label-expiring="{esc(self.P.get('hub.today.expiring', lang))}"
          data-label-ongoing="{esc(self.P.get('hub.today.ongoing', lang))}"
-         data-label-missing="{esc(self.P.get('hub.today.missing', lang))}">
+         data-label-missing="{esc(self.P.get('hub.today.missing', lang))}"
+         data-label-tasks-default="{esc(self.P.get('hub.today.tasks', lang))}"
+         data-label-tasks-setup="{esc(self.P.get('hub.today.tasks.setup', lang))}"
+         data-label-tasks-setup-label="{esc(self.P.get('hub.today.tasks.setup_label', lang))}">
       <div class="today-head">
         <h2>{esc(self.P.get('hub.today.title', lang))}</h2>
         <div class="today-meta">
@@ -2225,8 +2236,46 @@ class Site:
   </div>
 </section>"""
 
+    def hero_shortcuts(self, lang: str) -> str:
+        """히어로 우측(PC 2×2) / 검색 하단(모바일 4열) 핵심 서비스 바로가기 패널."""
+        data = self.today_stats()
+        counts = self.today_counts(data)
+        svgs = {
+            "codes": '<svg class="nx-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></svg>',
+            "calendar": '<svg class="nx-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
+            "feed": '<svg class="nx-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>',
+            "my": '<svg class="nx-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+        }
+        kr = self.kr_badge(lang, True)
+        items = [
+            ("codes", "codes", "hub.hero.shortcut.codes", str(counts.get("codes")) if counts.get("codes") is not None else "—"),
+            ("events", "calendar", "hub.hero.shortcut.calendar", str(counts.get("events")) if counts.get("events") is not None else "—"),
+            ("news", "feed", "hub.hero.shortcut.feed", str(counts.get("news")) if counts.get("news") is not None else "—"),
+            ("my", "my", "hub.hero.shortcut.my", self.P.get("hub.hero.shortcut.my_new", lang)),
+        ]
+        cards = []
+        for stat_key, app, title_key, stat_val in items:
+            extra_attrs = ""
+            if stat_key == "my":
+                extra_attrs = (
+                    f' data-label-new="{esc(self.P.get("hub.hero.shortcut.my_new", lang))}"'
+                    f' data-label-mine="{esc(self.P.get("hub.hero.shortcut.my_mine", lang))}"'
+                )
+            cards.append(
+                f'<a class="hero-sc hero-sc--{stat_key}" href="{self.extra_app_href(app)}">'
+                f'<span class="hero-sc-ic" aria-hidden="true">{svgs[app]}</span>'
+                f'<span class="hero-sc-body">'
+                f'<strong class="hero-sc-title">{esc(self.P.get(title_key, lang))}{kr}</strong>'
+                f'<span class="hero-sc-stat" data-hero-stat="{stat_key}"{extra_attrs}>{esc(stat_val)}</span>'
+                f'</span></a>'
+            )
+        return (
+            f'<nav class="hub-hero-shortcuts" aria-label="{esc(self.P.get("hub.hero.shortcut.aria", lang))}">'
+            f'{"".join(cards)}</nav>'
+        )
+
     def popular_section(self, lang: str) -> str:
-        """추천 게임 허브 — 첫 화면에서 큰 대표 이미지·게임명·장르·즐겨찾기 버튼으로 바로 탐색합니다."""
+        """추천 게임 허브 — 첫 화면에서 큰 대표 이미지·게임명·장르/상태·핵심 기능·즐겨찾기 버튼으로 바로 탐색합니다."""
         cards = []
         for slug in POPULAR_GAMES:
             is_extra = slug in EXTRA_APPS
@@ -2235,11 +2284,13 @@ class Site:
                 name = self.app_label(slug, lang)
                 accent, url = self.app_accent(slug), self.extra_app_href(slug)
                 mark = meta.get("mark", slug[:1].upper())
+                g_state, _ = self.app_states(slug)
             elif slug in self.by_slug:
                 game = self.by_slug[slug]
                 name = game.title(lang)
                 accent, url = game.theme_value("accent", "#ff2e63"), self.url(lang, game, "home")
                 mark = game.theme_value("mark", slug[:1].upper())
+                g_state, _ = self.game_states(game)
             else:
                 continue
             genre_id = self.genre_of.get(slug, "")
@@ -2251,12 +2302,20 @@ class Site:
             art = (f'<img src="{esc(cover)}" alt="" width="720" height="405" loading="{loading}" decoding="async">'
                    if cover else f'<span class="pop-mark" aria-hidden="true">{esc(mark)}</span>')
             kr = self.kr_badge(lang, is_extra, cls="pop-kr-badge")
-            fav = self.fav_button(slug, name, url, accent, cover, lang)
+            status_key = "hub.card.status.live" if g_state == "live" else "hub.card.status.upcoming"
+            status_cls = "is-live" if g_state == "live" else "is-upcoming"
+            meta_badges = (
+                f'<span class="pop-meta-badges">'
+                f'<span class="pop-status {status_cls}">{esc(self.P.get(status_key, lang))}</span>'
+                + (f'<span class="pop-genre-pill">{esc(genre)}</span>' if genre else "")
+                + '</span>'
+            )
+            fav = self.fav_button(slug, name, url, accent, cover, lang, feat=subtitle)
             cards.append(
                 f'<li class="pop-item"><article class="pop-card" data-pop-slug="{esc(slug)}" data-genre="{esc(genre_id)}" style="--pop-accent:{esc(accent)}">'
                 f'{fav}'
                 f'<a class="pop-game" href="{url}">'
-                f'<span class="pop-cover{"" if cover else " is-mark"}">{art}{kr}</span>'
+                f'<span class="pop-cover{"" if cover else " is-mark"}" data-cover-slot="{esc(slug)}">{art}{meta_badges}{kr}</span>'
                 f'<span class="pop-text"><b>{esc(name)}</b>'
                 f'<small class="pop-features">{esc(subtitle)}</small></span></a></article></li>'
             )
@@ -2513,12 +2572,16 @@ class Site:
             more_href=self.static_url(lang, "guides"),
             fold_limit=3,
         )
+        hero_sc = self.hero_shortcuts(lang)
         return f"""
 <section class="hero hero--hub">
   <div class="wrap">
     <div class="hub-hero-inner">
-      <h1><span class="h1-name">{esc(self.P.get('hub.title_accent', lang))}</span><span class="h1-line">{esc(self.P.get('hub.title', lang))}</span></h1>
-      {search}
+      <div class="hub-hero-main">
+        <h1><span class="h1-name">{esc(self.P.get('hub.title_accent', lang))}</span><span class="h1-line">{esc(self.P.get('hub.title', lang))}</span></h1>
+        {search}
+      </div>
+      {hero_sc}
     </div>
   </div>
 </section>

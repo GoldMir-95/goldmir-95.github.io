@@ -2978,6 +2978,61 @@
       "en": "Data unverified",
       "zh-Hant": "資料未確認"
     },
+    "hub.today.tasks.setup": {
+      "ko": "설정",
+      "en": "Set up",
+      "zh-Hant": "設定"
+    },
+    "hub.today.tasks.setup_label": {
+      "ko": "관심 게임 선택 후 집계",
+      "en": "Pick games to track",
+      "zh-Hant": "選擇遊戲後追蹤"
+    },
+    "hub.hero.shortcut.aria": {
+      "ko": "핵심 서비스 바로가기",
+      "en": "Core services",
+      "zh-Hant": "核心服務捷徑"
+    },
+    "hub.hero.shortcut.codes": {
+      "ko": "쿠폰 센터",
+      "en": "Codes",
+      "zh-Hant": "兌換碼"
+    },
+    "hub.hero.shortcut.calendar": {
+      "ko": "게임 일정",
+      "en": "Calendar",
+      "zh-Hant": "行事曆"
+    },
+    "hub.hero.shortcut.feed": {
+      "ko": "업데이트",
+      "en": "Updates",
+      "zh-Hant": "更新動態"
+    },
+    "hub.hero.shortcut.my": {
+      "ko": "MY NEXA",
+      "en": "MY NEXA",
+      "zh-Hant": "MY NEXA"
+    },
+    "hub.hero.shortcut.my_new": {
+      "ko": "관심 게임 설정",
+      "en": "Pick games",
+      "zh-Hant": "設定關注遊戲"
+    },
+    "hub.hero.shortcut.my_mine": {
+      "ko": "내 게임 {n}개",
+      "en": "{n} saved",
+      "zh-Hant": "{n} 款遊戲"
+    },
+    "hub.card.status.live": {
+      "ko": "라이브",
+      "en": "Live",
+      "zh-Hant": "營運中"
+    },
+    "hub.card.status.upcoming": {
+      "ko": "출시 예정",
+      "en": "Upcoming",
+      "zh-Hant": "即將推出"
+    },
     "hub.kr_badge": {
       "ko": "KR",
       "en": "KR",
