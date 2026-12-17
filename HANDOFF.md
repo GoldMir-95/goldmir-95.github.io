@@ -14,16 +14,16 @@
 | 항목 | 현재 상태 |
 |---|---|
 | **운영 저장소 URL** | `https://github.com/GoldMir-95/goldmir-95.github.io.git` (별칭 무관, `git remote -v`로 URL 확인) |
-| **최신 운영 배포 (`source`)** | `fab1188` (PR #11 병합) — 업무 015 통합 PR(#6·#7·#12) 검사 통과 후 1회 병합·배포 예정 |
+| **최신 운영 배포 (`source`)** | 업무 017 통합 릴리스(`release/integrate-pr-14-15-20261217` — PR #15 `cb59aed` + PR #14 `251a561` 통합 반영) |
 | **롤백 아카이브 (`main`)** | `5ca217a` (직접 push 금지, 비상 롤백 전용) |
-| **현재 작업 브랜치** | `release/integrate-pr-6-7-12-20261217` (기준 `source` = `fab1188`, **PR #6 `f6f0a2c` + PR #7 `8c0c77b` + PR #12 `fac2625` 통합 · 통합 PR 검토 대기**) |
-| **진행 중인 업무 번호** | 업무 015 — PR #6·#7·#12 통합 빌드 및 운영 배포(통합 PR 생성·검사 대기) |
-| **마지막 완료 작업** | 12-17 14:50 업무 015 통합: 세 PR `--no-ff` 병합(#6→#7→#12), `lol-data.new.json` 변경 제외, `dist` 전체 재빌드, 4종 검증 통과 · 14:40 PR #6 사용률 정정 · 14:35 PR #7 014-B 숙제 동기화 |
-| **미완료 작업** | ① 통합 PR `Build and test`·`PR screenshots` 통과 확인 후 `source` 1회 병합·Pages 배포 확인 ② `B-1` `/feed/` 관심 게임 합산 ③ 코드·일정 자동 수집 미구축(업무 012 설계만, 구현 금지) ④ 신규 Remote 대화방 Setup Script 자동 실행 1회 확인 |
-| **다음 작업 우선순위** | 1) 업무 015 배포 완료 확인·PR #6·#7·#12 정리 2) 허브 데이터 단일화·테스트 확대(`B-2`·`B-5`) 3) `scripts/build.py` 점진적 모듈화 4) 업무 009 경쟁력 분석 기반 핵심 기능 착수 |
+| **현재 작업 브랜치** | `source` (업무 017 통합 릴리스 완료) |
+| **진행 중인 업무 번호** | 없음 (업무 017 PR #14·#15 통합 및 운영 배포 완료) |
+| **마지막 완료 작업** | 12-17 15:40 업무 017 통합 릴리스: PR #15(게임 이미지 시스템 NXS·허브 14종) + PR #14(메인 홈 V4·단순 `/my/` 방문 `autoInit` 수정·카드 기능 칩·밝은 커버 대비) 통합, 클린 빌드 및 4종 자동 테스트+Playwright 검증 후 `source` 운영 배포 |
+| **미완료 작업** | ① `B-1` `/feed/` 관심 게임 합산 ② 코드·일정 자동 수집(업무 012 설계만) ③ 허브 데이터 단일화·테스트 확대(`B-2`·`B-5`) ④ `scripts/build.py` 점진적 모듈화 |
+| **다음 작업 우선순위** | 1) 신규 게임 이미지 슬롯(`data-cover-slot`) 추가 확장 2) 허브 데이터 단일화·테스트 확대(`B-2`·`B-5`) 3) `scripts/build.py` 점진적 모듈화 |
 | **미해결 오류 요약** | `B-1`(`/feed/` 관심 게임 합산), `B-2`(허브·가이드 이중 데이터), `B-5`(허브 인라인 JS 테스트 잔여 공백), `B-6`(콘텐츠 신선도 수동) — `B-15`·`B-16`·`B-17`·`B-18`·`B-19`는 해결. 전체는 [BUGS.md](BUGS.md) |
-| **최신 검증 결과** | `build.py --clean` · `check_build.py` **오류 0 / 경고 0**(콘텐츠 114 · HTML 135) · `run_js_tests.py -W error` **20종 통과** · `tests/verify_codes_b19.py` **통과** · **Playwright Chromium 1280/390 6화면(`/ko/`·`/codes/`·`/my/`·`/silver-palace/`·`/sts2/`·`/lol/`) 콘솔 오류 0·가로 스크롤 0·깨진 이미지 0** — 2026-12-17 14:50 통합 빌드 기준 |
-| **관련 PR** | 병합 완료: PR #1~#5(`1472421`), #11(`fab1188`) · 통합 대상: PR #6(`f6f0a2c`), PR #7(`8c0c77b`), PR #12(`fac2625`) — 통합 PR 병합 후 각 PR 종료 |
+| **최신 검증 결과** | `build.py --clean` · `check_build.py` **오류 0 / 경고 0**(콘텐츠 114 · HTML 135) · `run_js_tests.py -W error` **20종 통과** · `verify_codes_b19.py` **통과** · `verify_images.py` **오류 0 / 경고 0**(허브 14종·대표 이미지 18장) · Playwright 12화면·단순 `/my/` 재현 통과 |
+| **관련 PR** | 병합 완료: PR #1~#5, #11, #13(`abcbe23`), #14(`251a561`), #15(`cb59aed`) |
 | **다른 AI 주의사항** | `dist/`·`main` 직접 수정 금지 · `.github/workflows/*` 임의 변경 금지 · Pickle 정각 자동화 `paused: true` 유지 · **WIP 상태 `source` 병합·운영 배포 절대 금지** · PR #6·#7의 `HANDOFF.md`·`CHANGELOG.md`·`dist/**` 충돌은 업무 015 통합 브랜치에서 해소(앞으로 같은 파일을 동시에 고치면 통합 브랜치에서 `build.py --clean` 재빌드로만 정리) · `lol-data.new.json`은 이번 릴리스에서 제외 · **브라우저 검증 환경**: 이 워크스페이스 Chromium은 `libnspr4` 등 시스템 라이브러리가 없어 그대로는 실행되지 않는다. Debian trixie `.deb`를 풀어 둔 `/workspace/.deblibs/root/usr/lib/x86_64-linux-gnu`를 `LD_LIBRARY_PATH`에 넣으면 Playwright가 뜬다(검증 스크립트 `/workspace/.qa-b19/browser_check.py`). |
 
 ---

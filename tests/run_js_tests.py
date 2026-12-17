@@ -2508,9 +2508,78 @@ def run_home_v3_final_regressions() -> int:
         for feat in expected_feat:
             if feat not in html:
                 problems.append(f"/{code}/ 홈 카드 실제 기능 표기 누락: {feat}")
-        for marker in ('data-fav-undo-toast', 'data-back-top', 'data-fold-wrap="tools"', 'data-fold-wrap="roadmap"', 'data-fold-wrap="games"'):
+        for marker in ('data-fav-undo-toast', 'data-back-top', 'data-fold-wrap="tools"', 'data-fold-wrap="roadmap"', 'data-fold-wrap="games"', 'hub-hero-shortcuts', 'data-cover-slot="silver-palace"', 'pop-meta-badges', 'pop-feat-chip', 'data-today-state="setup"', 'data-hero-my-unset="true"'):
             if marker not in html:
-                problems.append(f"/{code}/ 홈 V3 최종 UX 마크업 누락: {marker}")
+                problems.append(f"/{code}/ 홈 V4(016-B/C) UX 마크업 누락: {marker}")
+
+    # 6) 업무 016-B/016-C: 신규 방문자 및 단순 /my/ 방문(autoInit:true) 시 '남은 숙제 33' 대신 설정 유도 유지 →
+    #    실제 MY 숙제 체크 또는 관심 게임 등록 시 즉시 개인화 + 히어로 MY 바로가기 unset 상태 전환
+    today_src = (JS / "today.js").read_text(encoding="utf-8")
+    ctx_t = quickjs.Context()
+    ctx_t.eval(r'''
+    var window = globalThis;
+    window.localStorage = { _d: {}, getItem: function(k){return this._d[k]===undefined?null:this._d[k];}, setItem: function(k,v){this._d[k]=String(v);}, removeItem: function(k){delete this._d[k];} };
+    window.addEventListener = function(){};
+    function mk(attrs){ return { textContent:"", className:"", hidden:false, _a: attrs||{}, getAttribute:function(k){return this._a[k]||null;}, setAttribute:function(k,v){this._a[k]=String(v);}, closest:function(s){ if (s === '[data-hero-shortcut="my"]') return this._heroLink || null; return this._tile||null; } }; }
+    var __tiles = { codes: mk(), events: mk(), tasks: mk(), news: mk() };
+    var __vals = { codes: mk(), events: mk(), tasks: mk(), news: mk() };
+    for (var k in __vals) __vals[k]._tile = __tiles[k];
+    var __taskLbl = mk();
+    var __heroLink = mk({ "data-hero-shortcut": "my", "data-hero-my-unset": "true" });
+    var __heroMy = mk({ "data-label-new": "관심 게임 설정", "data-label-mine": "내 게임 {n}개" });
+    __heroMy._heroLink = __heroLink;
+    var __card = mk({
+      "data-label-all": "전체 게임", "data-label-mine": "내 게임 {n}개",
+      "data-label-tasks-default": "남은 숙제", "data-label-tasks-setup": "설정", "data-label-tasks-setup-label": "관심 게임 선택 후 집계"
+    });
+    var __dataEl = { textContent: JSON.stringify({ date:"2026-12-17", codes:[["silver","silver-palace","C1","","official"]], events:[], news:[], tasks:{"silver-palace":{d:["d1","d2"],w:["w1"]}}, taskDefault:["silver-palace"] }) };
+    var document = {
+      addEventListener: function(){},
+      querySelector: function(sel){
+        if (sel === "[data-today-data]") return __dataEl;
+        if (sel === "[data-today-card]") return __card;
+        if (sel === '[data-today-label="tasks"]') return __taskLbl;
+        if (sel === '[data-hero-stat="my"]') return __heroMy;
+        var m = sel.match(/^\[data-today-value="([^"]+)"\]$/);
+        if (m) return __vals[m[1]] || null;
+        return null;
+      }
+    };
+    ''')
+    ctx_t.eval(today_src)
+    new_snap = json.loads(ctx_t.eval('JSON.stringify({ val:__vals.tasks.textContent, state:__tiles.tasks._a["data-today-state"], lbl:__taskLbl.textContent, heroMy:__heroMy.textContent, unset:__heroLink._a["data-hero-my-unset"] })'))
+    # 단순 /my/ 방문으로 자동 생성된 저장 상태(autoInit:true, 체크 0건) → 여전히 설정 유도 유지!
+    ctx_t.eval('''
+      var dk = window.__NEXATODAY__.periodDay(5, new Date());
+      var wk = window.__NEXATODAY__.periodWeek(dk);
+      window.localStorage.setItem("nexa:my:tasks:v1", JSON.stringify({
+        v: 2, autoInit: true, region: "asia", games: { "silver-palace": true },
+        dayKeys: { "silver-palace": dk }, weekKeys: { "silver-palace": wk },
+        dailyDone: {}, weeklyDone: {}
+      }));
+      window.__NEXATODAY__.apply();
+    ''')
+    passive_my_snap = json.loads(ctx_t.eval('JSON.stringify({ val:__vals.tasks.textContent, state:__tiles.tasks._a["data-today-state"], lbl:__taskLbl.textContent })'))
+    # 사용자가 /my/에서 숙제 1건 체크(autoInit 제거) → 즉시 개인화 수치(2) 표시!
+    ctx_t.eval('''
+      var st = JSON.parse(window.localStorage.getItem("nexa:my:tasks:v1"));
+      delete st.autoInit;
+      st.dailyDone = { "silver-palace:d1": true };
+      window.localStorage.setItem("nexa:my:tasks:v1", JSON.stringify(st));
+      window.__NEXATODAY__.apply();
+    ''')
+    explicit_my_snap = json.loads(ctx_t.eval('JSON.stringify({ val:__vals.tasks.textContent, state:__tiles.tasks._a["data-today-state"], lbl:__taskLbl.textContent })'))
+    # 관심 게임 등록 → 개인화 및 히어로 MY 바로가기 unset=false 전환
+    ctx_t.eval('window.localStorage.removeItem("nexa:my:tasks:v1"); window.localStorage.setItem("nexa:favs:v1", JSON.stringify([{slug:"silver-palace"}])); window.__NEXATODAY__.apply();')
+    fav_snap = json.loads(ctx_t.eval('JSON.stringify({ val:__vals.tasks.textContent, state:__tiles.tasks._a["data-today-state"], lbl:__taskLbl.textContent, heroMy:__heroMy.textContent, unset:__heroLink._a["data-hero-my-unset"] })'))
+    if new_snap != {"val": "설정", "state": "setup", "lbl": "관심 게임 선택 후 집계", "heroMy": "관심 게임 설정", "unset": "true"}:
+        problems.append(f"016-B/C 신규 방문자 숙제 설정 유도 상태 오류: {new_snap}")
+    if passive_my_snap != {"val": "설정", "state": "setup", "lbl": "관심 게임 선택 후 집계"}:
+        problems.append(f"016-C 단순 /my/ 방문(autoInit) 후 설정 유도 유지 실패: {passive_my_snap}")
+    if explicit_my_snap != {"val": "2", "state": "active", "lbl": "남은 숙제"}:
+        problems.append(f"016-C 명시적 /my/ 숙제 체크 후 집계 전환 오류: {explicit_my_snap}")
+    if fav_snap != {"val": "3", "state": "active", "lbl": "남은 숙제", "heroMy": "내 게임 1개", "unset": "false"}:
+        problems.append(f"016-B/C 관심 게임 등록 후 개인화 전환 오류: {fav_snap}")
 
     print(f"[js] 홈 V3 최종 UX 회귀(중복제거·Undo·폴딩·기능카드·맨위로) — {'OK' if not problems else '오류'}")
     for problem in problems:

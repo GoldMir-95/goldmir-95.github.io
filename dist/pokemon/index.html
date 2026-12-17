@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko" data-theme="dark">
+<html lang="ko" data-theme="dark" data-nxs-game="pokemon">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -148,7 +148,7 @@
   .rrow.is-on { background: linear-gradient(90deg, rgba(255,203,5,.12), transparent 62%); box-shadow: inset 2px 0 0 var(--gold); }
   .rrow .rk { font-size: 17px; font-weight: 800; color: var(--text-3); font-variant-numeric: tabular-nums; text-align: center; }
   .rrow .art { width: 50px; height: 50px; display: grid; place-items: center; }
-  .rrow .art img { width: 50px; height: 50px; object-fit: contain; }
+  .rrow .art img, .rrow .art .nxs { width: 50px; height: 50px; object-fit: contain; }
   .rrow .nm strong { display: block; font-size: 14px; }
   .rrow .nm small { font-size: 10.5px; color: var(--text-3); }
   .rrow .types { display: flex; gap: 4px; flex-wrap: wrap; }
@@ -221,7 +221,7 @@
   table.tr tbody tr:hover { background: rgba(255,255,255,.04); }
   table.tr .sc { color: var(--gold-2); font-weight: 800; font-variant-numeric: tabular-nums; }
   table.tr .nmc { display: flex; align-items: center; gap: 7px; white-space: nowrap; }
-  table.tr .nmc img { width: 26px; height: 26px; object-fit: contain; flex: none; }
+  table.tr .nmc img, table.tr .nmc .nxs { width: 26px; height: 26px; flex: none; }
   table.tr .mv { color: var(--text-2); font-size: 11px; }
   .ubar { display: block; width: 100%; min-width: 54px; height: 4px; margin-top: 4px; border-radius: 999px; background: rgba(255,255,255,.1); overflow: hidden; }
   .ubar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--cyan), var(--gold)); }
@@ -315,7 +315,9 @@
   .foot-note { margin-top: 5px; max-width: 620px; font-size: 11.5px; color: var(--text-3); line-height: 1.65; }
   .foot-links { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--text-2); }
 </style>
-<link rel="stylesheet" href="/assets/css/nexa-chrome.css?v=57adc99a33">
+<link rel="stylesheet" href="/assets/css/nexa-chrome.css?v=ebc701ecb6">
+<link rel="stylesheet" href="/assets/css/nexa-image-system.css?v=ebc701ecb6">
+<script src="/assets/js/nexa-image-system.js?v=ebc701ecb6"></script>
 </head>
 <body>
 
@@ -402,7 +404,7 @@
       <div class="card">
         <div class="calc-head">
           <div class="calc-sel">
-            <span class="art" id="calc-art-wrap"><img id="calc-art" alt="" width="54" height="54"><span class="art-none" id="calc-art-none" hidden aria-hidden="true">＋</span></span>
+            <span class="art" id="calc-art-wrap"><span id="calc-art" role="img" aria-label="포켓몬 초상"></span><span class="art-none" id="calc-art-none" hidden aria-hidden="true">＋</span></span>
             <div><strong id="calc-name" aria-live="polite">—</strong><small class="sub" id="calc-sub"></small><div class="types" id="calc-types"></div></div>
           </div>
           <div class="calc-picks">
@@ -670,17 +672,18 @@ const MON = Object.fromEntries(D.mons.map(m => [m.k, m]));
 const state = { tab: 'rank', mode: 'single', sel: 'primarina', t1: '물', t2: '페어리', custom: false };
 
 /* ---- 포켓몬 아트워크는 외부 스프라이트(PokeAPI)를 쓰지 않고, 타입색 이니셜 SVG로 직접 그립니다. ---- */
-function placeholder(mon) {
-  const c = (COLOR[mon.t[0]] || '#888');
-  const ch = (mon.ko || '?').slice(0, 1);
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">`
-    + `<rect width="96" height="96" rx="18" fill="${c}" opacity="0.22"/>`
-    + `<circle cx="48" cy="48" r="30" fill="${c}" opacity="0.55"/>`
-    + `<text x="48" y="60" text-anchor="middle" font-family="sans-serif" font-size="34" font-weight="700" fill="#ffffff">${ch}</text></svg>`;
-  return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+/* 포켓몬 아트워크는 외부 스프라이트(PokeAPI 등)를 쓰지 않는다 — 허가 근거가 없기 때문.
+   대신 타입색 + 타입 문양 + 생물형 실루엣 + 이름 첫 글자로 자체 제작 초상(NXS)을 그린다. */
+function monPortrait(mon, size) {
+  return NXS.portrait({
+    name: mon.ko, color: (COLOR[mon.t[0]] || '#888'), emblem: mon.t[0], shape: 'creature',
+    role: mon.role || '', label: mon.ko + (mon.en ? ' · ' + mon.en : ''),
+    size: size >= 46 ? 'lg' : size >= 30 ? 'sm' : 'xs',
+    cls: 'pk-art'
+  }).replace('class="nxs', `style="--nxs-sz:${size}px;--nxs-r:${Math.round(size * 0.28)}px" class="nxs`);
 }
-function img(mon, size, extra) {
-  return `<img src="${placeholder(mon)}" width="${size}" height="${size}" alt="${mon.ko}" loading="lazy" decoding="async"${extra ? ' ' + extra : ''}>`;
+function img(mon, size) {
+  return monPortrait(mon, size);
 }
 const typeChip = t => `<span class="tp" style="background:${COLOR[t] || '#888'}">${t}</span>`;
 const multiLabel = m => m === 4 ? '×4' : m === 2 ? '×2' : m === 1 ? '×1' : m === 0.5 ? '×½' : m === 0.25 ? '×¼' : '×0';
@@ -785,15 +788,15 @@ function renderCalc() {
   if (hasMon) {
     artEl.hidden = false;
     if (artNone) artNone.hidden = true;
-    artEl.src = placeholder(mon);
-    artEl.onerror = null;
-    artEl.alt = mon.ko;
+    artEl.innerHTML = monPortrait(mon, 54);
+    artEl.setAttribute('aria-label', mon.ko + ' 초상');
+    artEl.removeAttribute('alt');
     nameEl.textContent = mon.ko + ' 방어 상성';
     if (subEl) subEl.textContent = mon.en || '';
   } else {
     /* 타입을 직접 바꾼 경우: 포켓몬 이름·이미지를 즉시 비우고 타입 배지만 남깁니다. */
-    if (artEl.getAttribute('src')) artEl.removeAttribute('src');
-    artEl.onerror = null;
+    artEl.innerHTML = '';
+    artEl.removeAttribute('aria-label');
     artEl.alt = '';
     artEl.hidden = true;
     if (artNone) artNone.hidden = false;
@@ -1074,6 +1077,6 @@ function toggleTheme() {
   });
 })();
 </script>
-<script src="/assets/js/chrome.js?v=57adc99a33" defer></script>
+<script src="/assets/js/chrome.js?v=ebc701ecb6" defer></script>
 </body>
 </html>

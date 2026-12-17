@@ -41,6 +41,8 @@
 python3 scripts/build.py --clean     # dist/ 재생성
 python3 scripts/check_build.py       # → "오류 0 · 경고 0" 이어야 통과
 python3 -W error tests/run_js_tests.py   # → "모든 스크립트 동작 확인" (17종)
+python3 tests/verify_images.py          # → 이미지 레지스트리·외부 호스트·<img> 속성 검사 (오류 0)
+
 ```
 
 - `check_build.py` 가 오류를 내면 **배포 금지**. 메시지에 파일·앵커·개수가 찍힌다.

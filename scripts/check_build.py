@@ -828,7 +828,13 @@ def check_today_stats(site: "builder.Site") -> None:
                 continue
             rendered = val_match.group(1).strip()
             exp = expected_counts.get(key)
-            if exp is None or rendered == "—":
+            if key == "tasks":
+                setup_val = site.P.get("hub.today.tasks.setup", lang).strip()
+                if exp is None or exp <= 0:
+                    errors.append(f"{rel}: 오늘의 NEXA 'tasks' 원본 숙제 집계 실패({exp!r})")
+                elif rendered != setup_val:
+                    errors.append(f"{rel}: 오늘의 NEXA 'tasks' 신규 초기값({rendered!r}) !== 설정 유도({setup_val!r})")
+            elif exp is None or rendered == "—":
                 errors.append(f"{rel}: 오늘의 NEXA '{key}' 초기값이 누락 상태({rendered!r})")
             elif rendered != str(exp):
                 errors.append(f"{rel}: 오늘의 NEXA '{key}' 표시값({rendered}) !== 계산값({exp})")

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko" data-theme="dark">
+<html lang="ko" data-theme="dark" data-nxs-game="arc-raiders">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -326,7 +326,9 @@
 
   .empty { padding: 24px 14px; text-align: center; color: var(--text-3); font-size: 12.5px; }
 </style>
-<link rel="stylesheet" href="/assets/css/nexa-chrome.css?v=57adc99a33">
+<link rel="stylesheet" href="/assets/css/nexa-chrome.css?v=ebc701ecb6">
+<link rel="stylesheet" href="/assets/css/nexa-image-system.css?v=ebc701ecb6">
+<script src="/assets/js/nexa-image-system.js?v=ebc701ecb6"></script>
 </head>
 <body>
 
@@ -1152,7 +1154,7 @@
       var unlock = m.rounds === 0 ? '해금 조건 없음' : m.rounds + '판 플레이 후 해금';
       return '<article class="map-card">'
         + '<div class="map-thumb">'
-        + '<span class="map-plate" data-mono="' + esc(m.ko.charAt(0)) + '" aria-hidden="true"></span>'
+        + '<span class="map-plate" style="padding:0;overflow:hidden">' + NXS.portrait({ name: m.ko, color: "#7fa9c9", emblem: "ground", shape: "creature", cls: "nxs--fill" }) + '</span>'
         + '<span class="map-plate-note">' + esc(m.alt || m.n) + '</span>'
         + '<span class="badge">' + esc(m.ko) + '</span>'
         + '</div>'
@@ -1247,6 +1249,6 @@
   window.setArcCat = setArcCat;
 })();
 </script>
-<script src="/assets/js/chrome.js?v=57adc99a33" defer></script>
+<script src="/assets/js/chrome.js?v=ebc701ecb6" defer></script>
 </body>
 </html>

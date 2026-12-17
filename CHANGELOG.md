@@ -7,6 +7,29 @@
 
 ## 2026-12-17
 
+### 15:40 — 업무 017 통합 릴리스: PR #14·#15 통합 병합 및 운영 배포 (`release/integrate-pr-14-15-20261217`)
+- `source` `abcbe23` 기준 통합 브랜치에 **PR #15(`cb59aed`, 업무 016-A 공통 이미지 시스템 NXS·허브 14종 적용) → PR #14(`251a561`, 업무 016-B/016-C 메인 홈 V4·단순 `/my/` 방문 숙제 설정 유지)** 순서로 `--no-ff` 병합.
+- 유일한 겹침 소스 파일인 `site/extra/my/index.html`은 충돌 0건으로 양쪽 변경(`data-nxs-game="my"`·`nexa-image-system` + `autoInit` 단순 방문 구분) 모두 보존 확인.
+- `dist/**`는 수동 병합 없이 `python3 scripts/build.py --clean` 클린 빌드로 재생성.
+- 검증: `check_build.py` **오류 0 · 경고 0**(콘텐츠 114 · HTML 135) · `run_js_tests.py -W error` **20종 통과** · `verify_codes_b19.py` **통과** · `verify_images.py` **오류 0 · 경고 0**(허브 14종·대표 이미지 18장) · Playwright PC 1280/모바일 390 × 다크/라이트 12화면 및 단순 `/my/` 방문 재현(`설정` → `/my/` → `설정` → 1건 체크 → `32`) 통과.
+
+### 15:30 — 업무 016-B 추가 검수 및 016-C UX 개선 (브랜치 `feat/home-ui-ux-v4`, PR #14)
+- **신규 사용자 단순 `/my/` 방문 시 '남은 숙제 33' 재노출 수정** (`site/extra/my/index.html`, `site/static/js/today.js`, `tests/run_js_tests.py`): `loadTasks()`가 비어 있는 저장소에서 기본 게임을 자동 생성할 때 `autoInit: true`를 표시하고, 사용자가 실제로 숙제 체크(`setTaskDone`)·게임 토글(`toggleTaskGame`)·지역 변경(`setServerRegion`)을 수행하면 `autoInit`을 제거. `today.js`는 관심 게임이 없고 완료 기록 없는 `autoInit: true` 상태면 설정 유도를 유지(기존 사용자 v1/v2 저장 데이터 및 014-B 초기화 로직 100% 보존).
+- **016-C UX 고도화** (`scripts/build.py`, `site/static/css/style.css`, `data/i18n.json`, `site/static/js/today.js`):
+  1. 히어로 우측 2×2 바로가기를 역할 부제목(`공식 리딤 코드`·`패치·이벤트 일정`·`최신 소식 피드`·`관심 게임 설정`)으로 전환해 `오늘의 NEXA` 수치 중복 제거.
+  2. 게임별 대표 카드의 지원 기능을 칩(`.pop-feat-chip`)으로 구분해 한눈에 파악 가능하게 개선.
+  3. 관심 게임 미설정 상태의 히어로 `MY NEXA · 관심 게임 설정` 클릭 시 홈 인라인 관심 게임 선택 영역을 즉시 열도록 연결.
+  4. 모바일 퀵 바·온보딩 안내 여백 축소로 스크롤·클릭 최소화.
+  5. 밝은 커버 이미지(`원신`·`포켓몬 챔피언스` 등)에서도 상태 배지·즐겨찾기 버튼·카드 텍스트가 선명하도록 상단 스크림(`.pop-cover::before`) 및 다크/라이트 대비 강화.
+- **검증**: `check_build.py` 오류 0·경고 0 · `run_js_tests.py` 20종(단순 `/my/` 방문 회귀 포함) 통과 · `verify_codes_b19.py` 통과 · Playwright 1280/390px 재현 절차(`설정` → 단순 `/my/` → `설정` 유지 → 1건 체크 → `32`) 및 360/390/1280 다크·라이트·한/영 overflow 0px 확인.
+
+### 15:15 — 업무 016-B: NEXA 메인 홈페이지 및 공통 UI/UX 고도화 V4 (브랜치 `feat/home-ui-ux-v4`, PR #14)
+- **균형형 2단 커맨드 히어로 & 모바일 4열 퀵 바** (`scripts/build.py`, `site/static/css/style.css`, `data/i18n.json`): PC 히어로 우측 빈 공백을 해소하고 1120px 전체 폭 2단 그리드(좌측 헤드라인·검색창 우선순위 강화, 우측 2×2 핵심 서비스 바로가기 `쿠폰 센터`·`게임 일정`·`업데이트`·`MY NEXA` 실시간 수치 연동)로 재구성. 모바일(360/390/430px)에서는 검색 하단 4열 한 손 퀵 바로 전환.
+- **신규 방문자 개인화 숙제 UX** (`scripts/build.py`, `scripts/check_build.py`, `site/static/js/today.js`, `site/static/js/hub.js`): 관심 게임·MY 설정이 없는 신규 방문자에게 `남은 숙제 33` 대신 `설정 / 관심 게임 선택 후 집계` 유도 상태를 표시(클릭 시 관심 게임 설정 바로 열기). 관심 게임 설정 시 즉시 기존 014-A/B 쿠폰·숙제 초기화 로직으로 개인화 집계. `내 게임` 카드에 핵심 기능 부제목 추가 및 `최근 방문` 중복 제거.
+- **게임 카드 위계 & 이미지 교체 슬롯** (`scripts/build.py`, `site/static/css/style.css`): `data-cover-slot` 구조, 게임별 상단 포인트 라인(`--pop-accent`), 실제 상태(`라이브`/`출시 예정`)·장르 배지, `KR` 배지 좌하단 배치(영문/번체 겹침 해소), 즐겨찾기 버튼 활성 상태 명확화(가짜 HOT/인기/순위 없음).
+- **공통 디자인 시스템 정비** (`site/static/css/style.css`): 타이포그래피·모서리·그림자·상태 색상 토큰 및 공통 상태 컴포넌트(`.nx-state-empty`, `.nx-state-loading`, `.nx-state-error`), 다크/라이트 모드 명암 대비 정비.
+- **검증**: `build.py --clean` · `check_build.py` 오류 0·경고 0 · `run_js_tests.py` 20종(016-B 신규 회귀 포함) 통과 · `verify_codes_b19.py` 통과 · Playwright 1280/1920/360/390/430 × 다크/라이트 × 신규/재방문 × 한/영 콘솔 오류 0·가로 넘침 0px. Pickle 담당 `site/extra/**` 및 이미지 데이터 미수정.
+
 ### 14:50 — 업무 015 통합 릴리스: PR #6·#7·#12 통합 병합·전체 재빌드 (`release/integrate-pr-6-7-12-20261217`)
 - `source` `fab1188` 기준 통합 브랜치에 **#6(`f6f0a2c`) → #7(`8c0c77b`) → #12(`fac2625`)** 순서로 `--no-ff` 병합. 병합 전 `source`·#6·#7·#12 네 SHA를 원격에서 재확인해 변경 없음을 확인.
 - `CHANGELOG.md`·`HANDOFF.md`·`BUGS.md` 양쪽 기록 보존 병합(아래 `09:05~14:40` 항목 전부 유지). `BUGS.md`는 `B-15`(PR #5 배포 완료)·`B-18`(PR #7 해결)·`B-19`(PR #7 + #6 통합 검증)·`B-17`(홈 집계 연동 완료) 상태로 정리.

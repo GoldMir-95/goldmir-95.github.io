@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko" data-theme="dark">
+<html lang="ko" data-theme="dark" data-nxs-game="my">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -489,7 +489,9 @@
     .my-code { font-size: 11px; }
   }
 </style>
-<link rel="stylesheet" href="/assets/css/nexa-chrome.css?v=57adc99a33">
+<link rel="stylesheet" href="/assets/css/nexa-chrome.css?v=ebc701ecb6">
+<link rel="stylesheet" href="/assets/css/nexa-image-system.css?v=ebc701ecb6">
+<script src="/assets/js/nexa-image-system.js?v=ebc701ecb6"></script>
 </head>
 <body>
 
@@ -1072,8 +1074,8 @@
   </div>
 </footer>
 
-<script src="/assets/js/nexa-shared-data.js?v=57adc99a33"></script>
-<script src="/assets/js/nexa-sync.js?v=57adc99a33"></script>
+<script src="/assets/js/nexa-shared-data.js?v=ebc701ecb6"></script>
+<script src="/assets/js/nexa-sync.js?v=ebc701ecb6"></script>
 <script>
 (function () {
   "use strict";
@@ -1583,17 +1585,19 @@
 
   function loadTasks() {
     var raw = readJSON(LS.tasks, null);
+    var hasRaw = !!(raw && typeof raw === "object" && !Array.isArray(raw));
     var t = {
       v: 2, games: {}, region: "asia",
       dayKeys: {}, weekKeys: {}, dailyDone: {}, weeklyDone: {}
     };
-    if (raw && typeof raw === "object" && !Array.isArray(raw)) {
+    if (hasRaw) {
       if (raw.games && typeof raw.games === "object") t.games = raw.games;
       if (raw.region && SERVER_REGIONS[raw.region]) t.region = raw.region;
       if (raw.dailyDone && typeof raw.dailyDone === "object") t.dailyDone = raw.dailyDone;
       if (raw.weeklyDone && typeof raw.weeklyDone === "object") t.weeklyDone = raw.weeklyDone;
       if (raw.dayKeys && typeof raw.dayKeys === "object") t.dayKeys = raw.dayKeys;
       if (raw.weekKeys && typeof raw.weekKeys === "object") t.weekKeys = raw.weekKeys;
+      if (raw.autoInit === true) t.autoInit = true;
       /* v1(단일 dailyKey/weeklyKey)에서 올라올 때: 기존 키를 게임별 시작 키로 옮겨 둡니다. */
       if ((!raw.dayKeys || !Object.keys(raw.dayKeys).length) && typeof raw.dailyKey === "string" && raw.dailyKey) {
         for (var dk = 0; dk < TASK_ORDER.length; dk++) t.dayKeys[TASK_ORDER[dk]] = raw.dailyKey;
@@ -1601,6 +1605,9 @@
       if ((!raw.weekKeys || !Object.keys(raw.weekKeys).length) && typeof raw.weeklyKey === "string" && raw.weeklyKey) {
         for (var wk0 = 0; wk0 < TASK_ORDER.length; wk0++) t.weekKeys[TASK_ORDER[wk0]] = raw.weeklyKey;
       }
+    } else if (!state.favs.length) {
+      /* 신규 사용자의 단순 /my/ 방문으로 자동 생성된 기본 상태임을 표시합니다. */
+      t.autoInit = true;
     }
     if (!Object.keys(t.games).length) {
       var picked = [];
@@ -1673,6 +1680,7 @@
 
   function setTaskDone(kind, key, done) {
     if (!state.tasks) return;
+    delete state.tasks.autoInit;
     var map = kind === "w" ? state.tasks.weeklyDone : state.tasks.dailyDone;
     if (!map) { map = {}; if (kind === "w") state.tasks.weeklyDone = map; else state.tasks.dailyDone = map; }
     if (done) map[key] = true; else delete map[key];
@@ -3804,6 +3812,7 @@
 
   function toggleTaskGame(slug) {
     if (!TASKS[slug]) return;
+    delete state.tasks.autoInit;
     var on = state.tasks.games[slug] === true;
     state.tasks.games[slug] = !on;
     saveTasks();
@@ -3820,6 +3829,7 @@
   function setServerRegion(region) {
     if (!SERVER_REGIONS[region]) return;
     if (serverRegionKey() === region) return;
+    delete state.tasks.autoInit;
     state.tasks.region = region;
     /* 지역이 바뀌어도 이미 체크한 항목은 유지하고, 새 지역의 현재 주기 키로 다시 맞춥니다. */
     var nowR = new Date();
@@ -4194,6 +4204,6 @@
   window.setInterval(tickClock, 60000);
 })();
 </script>
-<script src="/assets/js/chrome.js?v=57adc99a33" defer></script>
+<script src="/assets/js/chrome.js?v=ebc701ecb6" defer></script>
 </body>
 </html>
