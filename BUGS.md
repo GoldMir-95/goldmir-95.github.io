@@ -107,17 +107,19 @@
   - `tests/run_js_tests.py`에 실제 `setTab` 동작 검증(#18 `run_hub_scroll_restoration`) 추가 및 `tests/test_hub_scroll_browser.py`(Playwright Chromium 360·390·1280px 실브라우저 회귀 테스트) 추가.
 - **검증**: 360px·390px·1280px × 6개 허브 통과, PR #5 병합 후 라이브 6개 허브 HTTP 200·MD5 6/6 일치 확인.
 
-### B-18. `/my/` 숙제 체크(v2 스키마)가 홈 `오늘의 NEXA` 남은 숙제 수에 차감되지 않는다 — **2026-12-17 실브라우저 재현 확인**
+### B-18. `/my/` 숙제 체크(v2 스키마)가 홈 `오늘의 NEXA` 남은 숙제 수에 차감되지 않는다 — **2026-12-17 실브라우저 재현 확인 · ✅ 홈 측 해결(PR #7)**
 - **재현 조건**: 홈에서 `실버 팰리스` 즐겨찾기(`남은 숙제 7`) → `/my/#tab-tasks`에서 일일 숙제 1건 체크 → 홈 복귀 시 `남은 숙제`가 여전히 `7`로 표시됨.
 - **근거**: `/my/` 는 `nexa:my:tasks:v1` 에 `v: 2` 스키마(`dayKeys: { "<slug>": "YYYY-MM-DD" }`, `weekKeys: { "<slug>": "YYYY-MM-DD" }`)로 저장하지만, `site/static/js/today.js`(179~180행)는 구 v1 필드(`store.dailyKey` / `store.weeklyKey`)만 검사해 `dailyDone`/`weeklyDone`을 항상 `{}`로 읽음.
 - **영향 범위**: 홈 `오늘의 NEXA` 남은 숙제 타일 전체(단, `/my/` 내부 체크 상태 자체는 새로고침 후에도 정상 유지됨).
 - **해결 방향**: `today.js`가 v2 `store.dayKeys[slug]`·`store.weekKeys[slug]`와 v1 `store.dailyKey`·`store.weeklyKey`를 모두 지원하도록 보강 + 회귀 테스트 추가.
+- **해결(PR #7)**: `today.js` 가 v2 `dayKeys`/`weekKeys`(게임별 초기화 시각 — LoL/TFT 00시·지역 기준 04시 등)와 v1 `dailyKey`/`weeklyKey` 를 모두 판정, 손상 저장소 안전 복구, 즐겨찾기 우선 범위. `storage`/`pageshow`/`visibilitychange` 에서 재집계. 회귀: `run_today` 7항(체크·해제·경계·다른 게임 기록 보존·손상 5종·즐겨찾기).
 
-### B-19. PR #6·#7 통합 시 홈 실시간 만료 시각 미반영 및 `/codes/` `#kpi-soon`·`summarize()` 만료 임박 집계 불일치 — **2026-12-17 임시 worktree 통합 검증 확인**
+### B-19. PR #6·#7 통합 시 홈 실시간 만료 시각 미반영 및 `/codes/` `#kpi-soon`·`summarize()` 만료 임박 집계 불일치 — **2026-12-17 임시 worktree 통합 검증 확인 · ✅ 홈/빌드 측 해결(PR #7) · ⏳ `/codes/` `#kpi-soon`·`summarize()` 는 Pickle(PR #6) 몫**
 - **현상 1 (실시간 만료 시각)**: `2026-12-18 01:30 KST` 시뮬레이션에서 `/codes/`·`/my/`는 `REDVELVETFR1`(12-18 00:59 만료)을 자동 제외(`20→19`)하지만, 홈 `today.js`는 `build.py`가 `ends[:10]`으로 시각을 절삭해 심어 둔 `data-today-data`를 `data.date` 기준으로만 계산해 재빌드 전까지 `20`으로 고정됨.
 - **현상 2 (7일 내 만료 임박 수)**: 초기 상태에서 홈은 `2건`(`official_active`만), `/my/`와 `/codes/` `#kpi-soon`은 `3건`(`verifying_expiry`인 `2026HYFXOXO` 포함). 만료 임박 코드를 사용 완료 처리한 뒤에도 `/codes/` `#kpi-soon`은 `state.used`를 차감하지 않아 계속 `3`으로 남음.
 - **현상 3 (`s` 필드 누락 폴백)**: `scripts/build.py:1991`은 `s`가 비어 있으면 통과시키나, PR #6 `classifyCodeStatus()`는 `unverified`(제외)로 판정.
 - **해결 방향**: PR #6·#7 병합 후 단일 판정 통합 패치에서 ① `build.py` `status == "official"` 엄격화 및 `expireAt` 원문 보존 ② 홈 `today.js`가 `window.NEXA_CODES.getEligibleCodes(used, new Date())` 또는 동일 KST 시각 비교 사용 ③ `summarize()`/`/codes/` `#kpi-soon`을 `official_active` 미사용 기준으로 통일.
+- **해결(PR #7, ①②)**: `build.py` 가 `s=="official"`·`verify` 없음 행만 `[tag,slug,code,만료 원문(시각 보존),"official"]` 로 심고, `today.js` 가 `classifyCodeStatus` 와 동일 규칙(정확 시각 `<=0` 만료, 날짜형 `<0`, 48h/7일 임박, 상태 누락=미확인)으로 현재 시각에 재판정. 회귀: 시각 경계·7일 경계·사용 전후·`NEXA_CODES` 동일 입력 비교. **남은 일(③, Pickle)**: `/codes/` `#kpi-soon`·`summarize().urgent/soon` 이 `verifying_expiry`·사용 처리를 반영하도록 PR #6 에서 수정.
 
 ---
 

@@ -7,6 +7,9 @@
 
 ## 2026-12-17
 
+### 20:15 — B-18/B-19 홈 측 수정 및 `source`(PR #11) 병합 (PR #7 추가 커밋 · 대기)
+- `today.js` v2 숙제(`dayKeys`/`weekKeys`)·v1 호환, 현재 시각 기준 코드 재판정, `build.py` 만료 원문·`official` 엄격화, `check_build.py` 5요소 행 검증, `run_today` 회귀 확장. `source` `fab1188` 병합(충돌 0), `dist` 는 재빌드로만 갱신.
+
 ### 10:55 — 업무 010-C V3 최종 UX 개선 및 회귀 테스트(#20) 추가 (브랜치 `feat/home-experience-v2`, PR #7 추가 커밋 · 대기)
 - **모바일 전체 페이지 길이 최적화 (`18,859→7,033px`, -62.7%)** (`scripts/build.py`, `site/static/css/style.css`, `site/static/js/hub.js`, `site/static/js/genre.js`): `#games` 모바일 2열 컴팩트 그리드 전환 및 `#games`·`#tools`·`#guides`·`#roadmap` 점진적 펼치기(`data-fold-wrap`/`data-fold-toggle`, SEO HTML·장르 필터 연동 100% 보존). PC 전체 길이도 `8,550→7,147px`(-16.4%) 정리.
 - **재방문자 개인화 중복 제거** (`site/static/js/hub.js`): `내 게임`에 등록된 게임은 `다른 게임 탐색`(#popular)에서 즉시 숨김, 추천 게임 8종 모두 등록 시 빈 섹션 자동 숨김(`#games` 전체 목록은 항상 유지).
