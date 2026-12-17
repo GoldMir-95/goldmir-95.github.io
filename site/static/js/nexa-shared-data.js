@@ -1,7 +1,16 @@
 /* NEXA 공용 리딤 코드 데이터 — /codes/ 와 /my/ 가 함께 읽는 단일 소스.
    VERIFIED_AT = 전체 데이터셋(페이지) 점검 시각(2026-12-17 09:20 KST).
    개별 코드의 마지막 확인 시점은 각 code.note 에 적힌 날짜(예: 11-25 확인, 12-16 공식 게시)를 따르며,
-   이번 점검에서 다시 확인하지 않은 코드는 이전 확인 시점을 그대로 둡니다. */
+   이번 점검에서 다시 확인하지 않은 코드는 이전 확인 시점을 그대로 둡니다.
+
+   5단계 상태(classifyCodeStatus 로 판정, 모든 화면 공통):
+     official_active        공식 공지 확인 및 기한 내 — 기본 미사용 집계 대상
+     user_reported_success  사용자 사용 성공 제보 (reported + report:"success")
+     unverified             미검증 코드
+     verifying_expiry       만료 확인 중 코드 (verify:true — 일부 사용자 오류 제보)
+     expired                만료 확정 코드 (s:"dead" 또는 만료일 경과)
+   기본 미사용 수(eligibleCount / eligible)에는 official_active 이고 사용 완료로 체크하지 않은 코드만 셉니다.
+   공식 확인 코드라도 서버·계정·선착순·기간 등 사용 조건에 따라 실제 교환이 불가할 수 있습니다. */
 (function (root) {
   "use strict";
 
@@ -17,13 +26,23 @@
     pokemon: {"label": "포켓몬 챔피언스", "short": "포켓몬", "redeem": "https://pokemonkorea.co.kr/pokemon_champions", "redeemText": "게임 내 입력"}
   };
   var STATUS = { official: { label: "공식 확인" }, reported: { label: "제보만" }, dead: { label: "만료" } };
+  var STATE_ORDER = ["official_active", "user_reported_success", "unverified", "verifying_expiry", "expired"];
+  var STATES = {
+    official_active: { key: "official_active", label: "공식 확인", longLabel: "공식 공지 확인·기한 내", description: "공식 공지에서 확인했고 만료 기한 전인 코드", counted: true },
+    user_reported_success: { key: "user_reported_success", label: "사용 성공 제보", longLabel: "사용자 사용 성공 제보", description: "공식 발표는 없지만 사용 성공 사례가 보고된 코드", counted: false },
+    unverified: { key: "unverified", label: "미검증", longLabel: "미검증 코드", description: "출처는 있으나 공식 확인이나 사용 성공 확인이 없는 코드", counted: false },
+    verifying_expiry: { key: "verifying_expiry", label: "만료 확인 중", longLabel: "만료 확인 중", description: "일부 사용자 오류 제보가 있어 만료 여부를 확인 중인 코드", counted: false },
+    expired: { key: "expired", label: "만료", longLabel: "만료 확정", description: "만료된 코드", counted: false }
+  };
   var ORDER = ["silver", "genshin", "wuwa", "starrail", "pokemon"];
 
-  /* 활성 37개. ends = expireAt(정확한 시각) 또는 expireDate(날짜만) 또는 빈 값(미정). verify = 사용자 오류 제보로 확인 중.
-     상태 분류(2026-12-17 09:40 KST 기준): 공식 공지 확인·기한 내 20 · 이용자 사용 성공 제보 1 · 미검증 신규 제보 10 · 만료 확인 중 6 · 만료 확정 0. */
+  /* 활성 목록(만료 확정 EXPIRED 와 별도). ends = expireAt(정확한 시각) 또는 expireDate(날짜만) 또는 빈 값(미정).
+     verify = 사용자 오류 제보로 확인 중 · report:"success" = 사용자 사용 성공 제보.
+     상태는 아래 classifyCodeStatus 로 파생하므로 별도 상태 필드를 중복 저장하지 않습니다.
+     (2026-12-17 09:40 KST 기준 참고: 공식 확인 20 · 성공 제보 1 · 미검증 10 · 만료 확인 중 6 · 만료 0) */
   var ACTIVE = [
     {"g": "silver", "label": "실버 팰리스", "code": "SILVERPALACE1214", "reward": "리액터 결정 1,600 · 온스 30,000 · 〈만물 연구〉 입문편 40 · 음모의 종이 책갈피 40 · 본능의 비밀 상자 10 · 표준 중합 원액 4 · 런칭 장비 3종", "s": "official", "expireAt": "2026-12-22T00:59", "ends": "2026-12-22T00:59", "note": "엘리멘타 정식 출시 프리뷰(12-05) 발표 · 12-14 출시 후부터 · 캐릭터당 1회 · 원문 표기 12-21 23:59(UTC+8)", "src": "https://silverpalace.elementagames.com/ko-kr/news"},
-    {"g": "silver", "label": "실버 팰리스", "code": "JPOOH", "reward": "온스 20,000 · 〈만물 연구〉 확장편 2 · 재연의 도금 책갈피 2", "s": "reported", "ends": "", "note": "GamesRadar+(12-15)·게임트렌드가 ‘동작 확인’으로 소개 · 아시아 서버 교환 사례 · 엘리멘타 공식 발표는 없음", "src": "https://www.gamesradar.com/games/action-rpg/silver-palace-codes/"},
+    {"g": "silver", "label": "실버 팰리스", "code": "JPOOH", "reward": "온스 20,000 · 〈만물 연구〉 확장편 2 · 재연의 도금 책갈피 2", "s": "reported", "report": "success", "ends": "", "note": "GamesRadar+(12-15)·게임트렌드가 ‘동작 확인’으로 소개 · 아시아 서버 교환 사례 · 엘리멘타 공식 발표는 없음", "src": "https://www.gamesradar.com/games/action-rpg/silver-palace-codes/"},
     {"g": "silver", "label": "실버 팰리스", "code": "SP1214", "reward": "온스 20,000 · 〈만물 연구〉 확장편 2 · 재연의 도금 책갈피 2", "s": "reported", "ends": "", "note": "매체 보도만 된 코드 · 공식 발표·직접 사용 확인 없음 · 서버에 따라 막힐 수 있음", "src": "https://gametrends.co.kr/silver-palace-codes/"},
     {"g": "silver", "label": "실버 팰리스", "code": "SP777", "reward": "온스 20,000 · 〈만물 연구〉 확장편 2 · 재연의 도금 책갈피 2", "s": "reported", "ends": "", "note": "매체 보도만 된 코드 · 공식 발표 없음", "src": "https://gametrends.co.kr/silver-palace-codes/"},
     {"g": "silver", "label": "실버 팰리스", "code": "SP888", "reward": "온스 20,000 · 〈만물 연구〉 확장편 2 · 재연의 도금 책갈피 2", "s": "reported", "ends": "", "note": "매체 보도만 된 코드 · 공식 발표 없음", "src": "https://gametrends.co.kr/silver-palace-codes/"},
@@ -61,7 +80,7 @@
     {"g": "pokemon", "label": "포켓몬 챔피언스", "code": "10M1NTRNR", "reward": "퀵 쿠폰 100장", "s": "official", "expireDate": "2026-12-31", "ends": "2026-12-31", "note": "Serebii·PokéBase·Critical Hits 3곳 확인(일부 표기는 12-30) · 전 세계 공용 · 계정당 1회 · 보상은 메일 박스로", "src": "https://pokebase.app/pokemon-champions/mystery-codes"}
   ];
 
-  /* 만료 29개. 참고용. */
+  /* 만료 확정 기록(참고용). 상태 판정은 classifyCodeStatus 가 s:"dead"·기한 경과로 계산합니다. */
   var EXPIRED = [
     {"g": "genshin", "label": "원신", "code": "POYMANSXF877", "reward": "원석 20 · 구현의 수정 160", "s": "dead", "expireAt": "2026-12-16T01:00", "ends": "2026-12-16T01:00", "note": "추적기 DIGWOW 표기 한국 시간 12-16 01:00 마감 · 12-16 01:00에 종료 · 10:00 확인 기준 만료 목록 · 다른 추적기는 기한 미정이었음", "src": "https://www.digwow.net/"},
     {"g": "silver", "label": "실버 팰리스", "code": "SILVERPALACESPB", "reward": "〈만물 연구〉 확장편 3 · 재연의 도금 책갈피 3 · 온스 20,000", "s": "dead", "ends": "", "note": "일부 서버에서 더 이상 교환되지 않는다는 제보 · 12-17 기준 GamesRadar+는 사용 가능 목록에 넣음 · 엘리멘타 공식 발표 없음 · 판정 갈림", "src": "https://metahub.wiki/silver-palace/coupons/"},
@@ -224,6 +243,65 @@
 
   function isExpired(code, nowDate) { return expiryInfo(code, nowDate).expired; }
 
+  /* 5단계 상태 판정 — 코드 센터·MY·홈(today.js/hub.js)이 모두 이 함수 하나를 씁니다.
+     우선순위: 만료(s:"dead" 또는 기한 경과) → verifying_expiry(verify) → official_active(official)
+               → user_reported_success(reported + report:"success") → unverified(그 밖의 reported·미분류). */
+  function classifyCodeStatus(code, nowDate) {
+    if (!code) return "unverified";
+    var info = expiryInfo(code, nowDate);
+    if (code.s === "dead" || info.expired) return "expired";
+    if (code.verify) return "verifying_expiry";
+    if (code.s === "official") return "official_active";
+    if (code.s === "reported" && (code.report === "success" || code.success === true)) return "user_reported_success";
+    return "unverified";
+  }
+
+  function isEligibleStatus(status) { return status === "official_active"; }
+
+  /* 기본 '미사용' 집계 대상 — official_active 이면서 아직 사용 완료로 체크하지 않은 코드만. */
+  function getEligibleCodes(usedMap, nowDate) {
+    var used = usedMap || {};
+    var now = nowDate || new Date();
+    var out = [];
+    for (var i = 0; i < ACTIVE.length; i++) {
+      var c = ACTIVE[i];
+      if (used[c.g + ":" + c.code]) continue;
+      var st = classifyCodeStatus(c, now);
+      if (st !== "official_active") continue;
+      out.push({ code: c, info: expiryInfo(c, now), status: st });
+    }
+    out.sort(function (a, b) {
+      var ta = sortTime(a.code, now), tb = sortTime(b.code, now);
+      if (ta !== tb) return ta - tb;
+      return ORDER.indexOf(a.code.g) - ORDER.indexOf(b.code.g);
+    });
+    return out;
+  }
+
+  /* 상태별 목록 — 사용 완료로 체크한 코드를 뺀 ACTIVE 코드를 5단계로 나눕니다(각 배열은 만료 임박 순).
+     반환: { official_active: [{code, info, status}], user_reported_success: [...], unverified: [...],
+             verifying_expiry: [...], expired: [...] } */
+  function getCodesByStatus(usedMap, nowDate) {
+    var used = usedMap || {};
+    var now = nowDate || new Date();
+    var out = {};
+    for (var i = 0; i < STATE_ORDER.length; i++) out[STATE_ORDER[i]] = [];
+    for (var j = 0; j < ACTIVE.length; j++) {
+      var c = ACTIVE[j];
+      if (used[c.g + ":" + c.code]) continue;
+      var st = classifyCodeStatus(c, now);
+      out[st].push({ code: c, info: expiryInfo(c, now), status: st });
+    }
+    for (var k = 0; k < STATE_ORDER.length; k++) {
+      out[STATE_ORDER[k]].sort(function (a, b) {
+        var ta = sortTime(a.code, now), tb = sortTime(b.code, now);
+        if (ta !== tb) return ta - tb;
+        return ORDER.indexOf(a.code.g) - ORDER.indexOf(b.code.g);
+      });
+    }
+    return out;
+  }
+
   function ddayText(dd) {
     if (dd === null || dd === undefined) return "만료일 미정";
     if (dd < 0) return "D+" + Math.abs(dd);
@@ -295,26 +373,49 @@
     return out;
   }
 
-  /* 전체 수량 요약 — /codes/ 와 /my/ 가 같은 숫자를 보여 주기 위한 계산. */
+  /* 전체 수량 요약 — /codes/ 와 /my/ 가 같은 숫자를 보여 주기 위한 계산.
+     기존 필드(total·unused·official·reported·check…)는 이전 호출부 호환용으로 그대로 두고,
+     011-B 부터 기본 '미사용' 집계는 eligible / eligibleCount (official_active 기준)를 씁니다.
+       eligible        : official_active 이고 사용 완료로 체크하지 않은 코드 수 (기본 미사용 수)
+       eligibleCount   : eligible 과 같은 값(별칭)
+       eligibleTotal   : official_active 전체 수 (사용 체크 여부와 무관)
+       userReportedSuccess / unverified / verifyingExpiry : 각 상태의 미사용 코드 수(별도 분류)
+       excluded        : 미검증 + 만료 확인 중 (기본 집계에서 제외되는 코드 수)
+       notCounted      : 사용 성공 제보 + 미검증 + 만료 확인 중 (기본 집계에 들지 않는 미사용 코드 전체)
+       byStatus        : ACTIVE 전체를 5단계로 센 수(사용 체크 포함) */
   function summarize(usedMap, nowDate) {
     var used = usedMap || {};
     var now = nowDate || new Date();
     var out = {
       total: ACTIVE.length, used: 0, unused: 0, official: 0, reported: 0,
-      urgent: 0, soon: 0, check: 0, expiredActive: 0, unknownDate: 0
+      urgent: 0, soon: 0, check: 0, expiredActive: 0, unknownDate: 0,
+      eligible: 0, eligibleCount: 0, eligibleTotal: 0,
+      userReportedSuccess: 0, unverified: 0, verifyingExpiry: 0,
+      excluded: 0, notCounted: 0,
+      byStatus: { official_active: 0, user_reported_success: 0, unverified: 0, verifying_expiry: 0, expired: 0 }
     };
     for (var i = 0; i < ACTIVE.length; i++) {
       var c = ACTIVE[i];
+      var st = classifyCodeStatus(c, now);
+      out.byStatus[st] += 1;
+      if (st === "official_active") out.eligibleTotal += 1;
       if (used[c.g + ":" + c.code]) { out.used += 1; continue; }
       var info = expiryInfo(c, now);
       if (info.expired) { out.expiredActive += 1; continue; }
       out.unused += 1;
       if (c.s === "official") out.official += 1; else out.reported += 1;
+      if (st === "official_active") out.eligible += 1;
+      else if (st === "user_reported_success") out.userReportedSuccess += 1;
+      else if (st === "unverified") out.unverified += 1;
+      else if (st === "verifying_expiry") out.verifyingExpiry += 1;
       if (info.tier === "check") out.check += 1;
       if (info.tier === "unknown") out.unknownDate += 1;
       if (info.urgency === "urgent") out.urgent += 1;
       else if (info.urgency === "soon") out.soon += 1;
     }
+    out.eligibleCount = out.eligible;
+    out.excluded = out.unverified + out.verifyingExpiry;
+    out.notCounted = out.userReportedSuccess + out.excluded;
     return out;
   }
 
@@ -324,6 +425,8 @@
     usedKey: USED_KEY,
     games: GAMES,
     status: STATUS,
+    states: STATES,
+    stateOrder: STATE_ORDER,
     order: ORDER,
     active: ACTIVE,
     expired: EXPIRED,
@@ -333,6 +436,10 @@
     expiryInfo: expiryInfo,
     sortTime: sortTime,
     isExpired: isExpired,
+    classifyCodeStatus: classifyCodeStatus,
+    isEligibleStatus: isEligibleStatus,
+    getEligibleCodes: getEligibleCodes,
+    getCodesByStatus: getCodesByStatus,
     ddayText: ddayText,
     durationKo: durationKo,
     usedId: usedId,

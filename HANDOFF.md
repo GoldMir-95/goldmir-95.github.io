@@ -1,6 +1,6 @@
 # HANDOFF.md — 다음 AI가 30초 안에 이어받는 문서
 
-> 최종 갱신 **2026-12-17 09:20 KST** · 운영 `https://goldmir-95.github.io/`
+> 최종 갱신 **2026-12-17 10:06 KST** · 운영 `https://goldmir-95.github.io/`
 > 시작 순서: **[AGENTS.md](AGENTS.md) → 이 문서(`HANDOFF.md`) → [FILE_MAP.md](FILE_MAP.md)**
 
 ---
@@ -13,12 +13,12 @@
 | **최신 운영 배포 (`source`)** | `1472421` (PR #5 병합 — 6개 허브 스크롤 복원 `B-15` 정리) |
 | **롤백 아카이브 (`main`)** | `5ca217a` (직접 push 금지, 비상 롤백 전용) |
 | **현재 작업 브랜치** | `fix/content-freshness-20261217` (기준 `source` = `1472421`, **PR 검토 대기 — 미병합**) |
-| **진행 중인 업무 번호** | 업무 011 — 콘텐츠 최신성·자동갱신 점검(검증된 데이터만 갱신, 코드·일정·피드 확인 시각 갱신) |
+| **진행 중인 업무 번호** | 업무 011-B — 리딤 코드 신뢰성 개선(5단계 상태 판정·공식 확인 기준 기본 집계, 홈 연동은 B-17로 잔여) / 업무 012 사전 설계 보완(문서만) |
 | **마지막 완료 작업** | PR #5(`fix/hub-scroll-restoration`) `source` 병합(`1472421`) 및 B-15 종료 |
-| **미완료 작업** | ① `fix/content-freshness-20261217` PR 검토·병합 ② 코드·일정 자동 수집은 미구축(수동 점검만) ③ 신규 Remote 대화방 Setup Script 자동 실행 1회 확인 |
+| **미완료 작업** | ① `fix/content-freshness-20261217` PR 검토·병합 ② `B-17` 홈 '오늘의 NEXA' 집계 연동(`build.py`·`today.js` — PR #6 금지 영역, 별도 작업 필요) ③ 코드·일정 자동 수집은 미구축(업무 012 설계만, 구현 금지) ④ 신규 Remote 대화방 Setup Script 자동 실행 1회 확인 |
 | **다음 작업 우선순위** | 1) 허브 데이터 단일화·테스트 확대(`B-2`·`B-5`) 2) `scripts/build.py` 점진적 모듈화 3) 업무 009 경쟁력 분석 기반 핵심 기능 우선순위 착수 |
 | **미해결 오류 요약** | `B-1`(`/feed/` 관심 게임 합산), `B-2`(허브·가이드 이중 데이터), `B-5`(허브 인라인 JS 테스트 잔여 공백), `B-6`(콘텐츠 신선도 수동) — 전체는 [BUGS.md](BUGS.md) |
-| **최신 검증 결과** | `build.py --clean` · `check_build.py` **오류 0 / 경고 0** · `run_js_tests.py` **18종 통과** · `test_hub_scroll_browser.py` **6허브 × 3해상도 통과** (2026-12-17 09:20 콘텐츠 점검분 포함) |
+| **최신 검증 결과** | `build.py --clean` · `check_build.py` **오류 0 / 경고 0** · `run_js_tests.py` **18종 통과** · QuickJS로 `nexa-shared-data.js`·codes/my 인라인 스크립트 실행 검증 통과 (2026-12-17 011-B분 포함) |
 | **관련 PR** | 병합 완료: PR #1~#5(`1472421`) · 검토 대기: `fix/content-freshness-20261217` 신규 PR |
 | **다른 AI 주의사항** | `dist/`·`main` 직접 수정 금지 · `.github/workflows/*` 임의 변경 금지 · Pickle 정각 자동화 `paused: true` 유지 · **WIP 상태 `source` 병합·운영 배포 절대 금지** · **PR #7(`feat/home-experience-v2`, Gemini 홈 개편)과 PR #6이 `HANDOFF.md`·`CHANGELOG.md`·`dist/**` 132파일에서 충돌** → 한쪽 병합 후 다른 쪽은 `source` 리베이스 + `build.py --clean` 재빌드 필요 · `data/i18n.json`·`BUGS.md`는 다른 hunk라 자동 병합 가능 |
 
@@ -47,6 +47,7 @@ PC·모바일·다른 AI(Gemini / Pickle / ChatGPT) 간 전환 시 특정 기기
 
 | 시점 | 내용 | 커밋 / PR |
 |---|---|---|
+| 12-17 10:06 | **업무 011-B 리딤 코드 신뢰성 개선**: 5단계 상태(`official_active`·`user_reported_success`·`unverified`·`verifying_expiry`·`expired`) 공통 판정 `classifyCodeStatus`·`getEligibleCodes`·`getCodesByStatus`·`summarize().eligible` 추가, 코드 센터·MY 기본 미사용 수를 공식 확인 기준으로 변경·상태 배지/분리 목록·하드코딩 개수 제거·조건부 안내 문구. `B-17`은 데이터·판정 준비 완료·홈(`build.py`/`today.js`) 연동 대기로 "진행 중" | `fix/content-freshness-20261217` (PR #6) |
 | 12-17 10:05 | **업무 011-A 추가 검증**: 빌드 220파일 확인(383=오집계), 피드 항목별 확인 시각 복원, 명조 4.0 공식 영문 공지(UTC+8→KST) 교차 확인, 코드 37개 상태 분류(공식 20·성공제보 1·미검증 10·확인중 6·만료 0)·홈/MY 집계 이슈 `B-17` | `fix/content-freshness-20261217` (PR #6) |
 | 12-17 09:20 | **업무 011 콘텐츠 최신성 전수 점검 + 검증분만 갱신**: 원신 7.3 코드 3종 추가(34→37), 스타레일 코드 만료 12-18 00:59 정정, 명조 4.0 점검 시각 오류(05:00~12:00) 수정, TFT 19.2·메이플 1.2.422 완료 반영, 피드 16건·일정 23건 정합화, [reports/content-freshness-2026-12-17.md](reports/content-freshness-2026-12-17.md) | `fix/content-freshness-20261217` (PR 대기) |
 | 12-16 18:10 | **업무 008-B `B-15` 6개 독립 허브 스크롤 복원 수정 + 회귀 테스트(#18 & 실브라우저)**: `lol`·`pokemon`·`maplestory`·`arc-raiders`·`tft`·`sts2` `scrollRestoration="manual"`/`resetTop` 제거 및 `skipHash` 적용, 360·390·1280px 실브라우저 + JS 18종 검증 통과 | `fix/hub-scroll-restoration` (PR 대기) |

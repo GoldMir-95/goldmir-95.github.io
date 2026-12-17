@@ -7,6 +7,13 @@
 
 ## 2026-12-17
 
+### 10:06 — 업무 011-B 리딤 코드 신뢰성 개선 (브랜치 `fix/content-freshness-20261217`, PR #6 갱신)
+- `site/static/js/nexa-shared-data.js`: 5단계 상태(`official_active`·`user_reported_success`·`unverified`·`verifying_expiry`·`expired`)와 공통 판정 함수 `classifyCodeStatus(code, now)` 추가. `getEligibleCodes()`, `getCodesByStatus()` 추가. `summarize()`에 기본 미사용 수 `eligible`/`eligibleCount`(공식 확인 기준)·`eligibleTotal`·`userReportedSuccess`·`unverified`·`verifyingExpiry`·`excluded`·`notCounted`·`byStatus` 추가(기존 `unused` 등은 호환용 유지). JPOOH에 `report:"success"` 표시. 기존 `nexa:codes:used` 키·사용 기록·코드/만료 목록 유지.
+- `site/extra/codes/index.html`: 코드별 5단계 배지·색상, 정렬(공식 확인 우선), KPI '미사용 코드(공식 확인 기준)'을 `eligible / eligibleTotal`로 변경. 동적 상태별 집계 문구 추가. "지금 쓸 수 있는 코드" 제목·FAQ·noscript의 단정 표현을 조건부 안내(서버·계정·선착순·기간에 따라 교환 불가 가능)로 교체. 하드코딩된 "37개" 등 개수 문구 제거.
+- `site/extra/my/index.html`: KPI·탭·목록 기본 집계를 공식 확인 기준(`eligible / eligibleTotal`)으로 변경. 기본 목록은 공식 확인 미사용 코드만 표시하고 사용 성공 제보·미검증·만료 확인 중은 `제보·미검증·만료 확인 중 코드` 접기 목록으로 분리. 게임 비서 임박 코드 계산도 공식 확인 기준으로 변경. 하드코딩된 개수 문구 제거, 조건부 안내 추가.
+- `BUGS.md` B-17을 "진행 중(데이터·판정 함수 준비 완료, 후속 `today.js`/`build.py` 연동 대기)"으로 갱신. 홈 '오늘의 NEXA'는 `build.py`/`today.js`(PR #6 변경 금지 영역) 연동 전까지 37을 계속 표시한다.
+- 검증: `build.py --clean` · `check_build.py` 오류 0/경고 0 · `run_js_tests.py` 18종 통과 · QuickJS로 `nexa-shared-data.js`·codes/my 인라인 스크립트 실행 검증.
+
 ### 10:05 — 업무 011-A 추가 검증·수정 (브랜치 `fix/content-freshness-20261217`, PR #6 갱신)
 - **빌드 산출물 검증**: 기준 `1472421`과 PR #6을 각각 깨끗한 worktree에서 `build.py --clean` → 양쪽 모두 `dist/` **220파일·9.2M**(8,510,804 bytes). 이전 보고의 '383파일'은 오집계. `diff -rq` 130개 내용 차이 중 114개는 build id(`?v=005d2916fd`→`?v=6e0fa9857e`) 교체, `search-*.json` 1개 교체뿐 추가·삭제 없음.
 - **확인 시각 구분·복원**: 피드 카드별 `checked` 필드 신설 — 12-17 재확인 7건만 `2026-12-17 09:20 KST`, 미재확인 9건은 `2026-12-16 10:00 KST`로 복원. 캘린더·코드·MY의 '확인 시각'을 '전체 페이지 점검 시각'으로 구분하고, 개별 확인 시점은 항목 메모를 따름을 명시. MY 정적 문구 3곳·JS 폴백의 `2026-12-16 10:00`을 `2026-12-17 09:20`으로 정정.

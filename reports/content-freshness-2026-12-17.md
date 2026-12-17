@@ -63,6 +63,13 @@
   로직을 바꿔야 한다(공통 JS·홈 UI 변경 금지 범위 → 별도 보고). 이번 PR에서는 데이터 쪽에 상태별 분류 주석과 화면 안내 문구
   ("활성 37개 중 공식 확인 20 · 성공 제보 1 · 미검증 10 · 만료 확인 중 6")만 추가했다.
 
+### 011-B 후속 조치 — 2026-12-17 10:06 KST (`fix/content-freshness-20261217`, PR #6)
+- `nexa-shared-data.js`에 5단계 상태 판정 `classifyCodeStatus(code, now)`와 `states`/`stateOrder` 메타를 추가하고, JPOOH를 `report:"success"`(사용 성공 제보)로 표시했다.
+- `summarize(used, now)`에 기본 미사용 집계 `eligible`/`eligibleCount`(official_active만)·`eligibleTotal`·`userReportedSuccess`·`unverified`·`verifyingExpiry`·`excluded`·`notCounted`·`byStatus`를 추가했다(기존 `total`·`unused`·`official`·`reported`는 호환용 유지). `getEligibleCodes()`, `getCodesByStatus()` 추가.
+- 코드 센터·MY 모두 기본 '미사용/안 쓴 코드' 수를 `eligible / eligibleTotal` = 20/20으로 표시하고, 상태별(사용 성공 제보 1 · 미검증 10 · 만료 확인 중 6 · 만료 0)을 별도 문구로 보여 준다. 코드 센터는 5단계 배지·상태 우선 정렬, MY는 공식 확인 코드만 기본 목록 + 기타 상태는 접기 목록.
+- 홈 '오늘의 NEXA'는 `build.py`/`today.js` 변경 금지 범위라 그대로 37을 표시한다 → `BUGS.md` B-17을 "진행 중(데이터·판정 준비 완료, 후속 `today.js`/`build.py` 연동 대기)"으로 기록.
+- 정적 문구의 "37개" 등 하드코딩과 "지금 바로 쓸 수 있는" 같은 단정 표현을 제거하고, 공식 확인 코드도 서버·계정·선착순·기간 등 조건에 따라 교환이 불가할 수 있다는 안내로 바꿨다.
+
 ## 4. 빌드 산출물 검증
 
 - 기준 `1472421` 깨끗한 worktree 빌드: `find dist -type f` = **220개**, `du -sh dist` = 9.2M.

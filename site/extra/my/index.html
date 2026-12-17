@@ -447,9 +447,13 @@
   .my-rt-soon[data-urgent="true"] { color: var(--rose); }
   .my-tag { flex: none; padding: 1px 6px; border-radius: 6px; border: 1px solid var(--line); font-size: 10px; font-weight: 800; white-space: nowrap; color: var(--text-3); }
   .my-tag[data-k="official"] { color: var(--mint); border-color: rgba(79, 224, 184, .32); background: rgba(79, 224, 184, .1); }
+  .my-tag[data-k="success"] { color: var(--sky); border-color: rgba(124, 192, 255, .32); background: rgba(124, 192, 255, .1); }
   .my-tag[data-k="reported"] { color: var(--amber); border-color: rgba(244, 199, 106, .32); background: rgba(244, 199, 106, .1); }
   .my-tag[data-k="soon"] { color: var(--rose); border-color: rgba(255, 143, 156, .32); background: rgba(255, 143, 156, .09); }
   .my-tag[data-k="check"] { color: var(--sky); border-color: rgba(124, 192, 255, .32); background: rgba(124, 192, 255, .1); }
+  .my-more-codes { margin-top: 10px; }
+  .my-more-codes > summary { cursor: pointer; padding: 6px 0; font-size: 12.5px; font-weight: 800; color: var(--text-2); }
+  .my-more-codes > summary small { margin-left: 4px; color: var(--text-3); font-family: var(--mono); }
   .my-count-note { margin: 0 0 7px; font-size: 11px; line-height: 1.55; color: var(--text-3); }
   .my-count-note b { color: var(--gold-2); font-family: var(--mono); }
 
@@ -534,7 +538,7 @@
       <div class="nx-kpis">
         <div><b id="kpi-favs">0</b><span>즐겨찾기</span></div>
         <div><b id="kpi-tasks">0/0</b><span>오늘 숙제</span></div>
-        <div><b id="kpi-codes">0</b><span>안 쓴 코드</span></div>
+        <div><b id="kpi-codes">0</b><span>공식 확인 미사용</span></div>
         <div><b id="kpi-events">0</b><span>14일 내 일정</span></div>
       </div>
     </div>
@@ -630,7 +634,7 @@
         <div class="nx-cb">
           <div class="nx-grid nx-grid--2">
             <div>
-              <p class="nx-check-head" id="ov-codes-head">아직 안 쓴 코드</p>
+              <p class="nx-check-head" id="ov-codes-head">아직 안 쓴 공식 확인 코드</p>
               <ul class="my-list my-list--box" id="ov-codes"></ul>
               <p class="my-empty" id="ov-codes-empty" hidden>지금 표시할 코드가 없습니다.</p>
             </div>
@@ -780,14 +784,21 @@
         </div>
         <div class="nx-cb">
           <p class="my-count-note" id="codes-summary">—</p>
+          <p class="my-hint" id="codes-state-counts"></p>
           <div class="my-chips" id="codes-games"></div>
           <ul class="my-list my-list--box" id="codes-list"></ul>
-          <p class="my-empty" id="codes-empty" hidden>아직 안 쓴 코드가 없습니다. 코드 센터에서 새 코드를 확인하세요.</p>
+          <p class="my-empty" id="codes-empty" hidden>아직 안 쓴 공식 확인 코드가 없습니다. 코드 센터에서 새 코드를 확인하세요.</p>
+          <details class="my-more-codes" id="codes-others" hidden>
+            <summary>제보·미검증·만료 확인 중 코드 <small id="codes-others-n"></small></summary>
+            <ul class="my-list my-list--box" id="codes-others-list"></ul>
+          </details>
           <p class="nx-note" id="codes-note">
             코드와 만료일은 <a href="{{BASE}}/codes/">리딤 코드 센터</a>와 같은 공용 데이터(전체 페이지 점검 2026-12-17 09:20 KST · 개별 확인 시점은 코드 메모 기준)를 그대로 읽습니다.
-            전체 활성 37개(공식 공지 확인 20 · 이용자 사용 성공 제보 1 · 미검증 신규 제보 10 · 만료 확인 중 6 · 만료 확정 0)와 만료 29개를 함께 담고 있어 수량이 같고, 여기서 <b>사용 완료</b>를 체크하면 코드 센터에서도 같은 코드가 사용 처리됩니다.
+            코드는 <b>공식 확인 · 사용 성공 제보 · 미검증 · 만료 확인 중 · 만료</b> 다섯 상태로 나뉘고, <b>안 쓴 코드 개수(기본 집계)에는 공식 공지에서 확인했고 기한 내인 ‘공식 확인’ 코드 중 아직 사용 완료로 체크하지 않은 것만</b> 셉니다.
+            사용 성공 제보는 별도 분류로, 미검증·만료 확인 중 코드는 기본 집계에서 제외하고 아래 ‘제보·미검증·만료 확인 중 코드’에 따로 모아 보여 줍니다. 여기서 <b>사용 완료</b>를 체크하면 코드 센터에서도 같은 코드가 사용 처리됩니다.
             만료 표기는 정확한 시각이 공지된 코드만 시간을 세고, 날짜만 공지된 코드는 <b>“YYYY-MM-DD 만료 예정 · 시각 미공지”</b>,
             확인되지 않은 코드는 <b>“만료일 미정”</b>, 오류 제보가 있는 코드는 <b>“사용 가능 여부 확인 중”</b>으로 적습니다.
+            공식 확인 코드라도 서버·계정·선착순·기간 등 사용 조건에 따라 실제 교환이 불가능할 수 있습니다.
           </p>
         </div>
       </section>
@@ -873,7 +884,7 @@
             <div>
               <p class="nx-check-head">지금 챙길 코드</p>
               <ul class="my-list my-list--box" id="adv-codes"></ul>
-              <p class="my-empty" id="adv-codes-empty" hidden>48시간 안에 마감되는 미사용 코드가 없습니다.</p>
+              <p class="my-empty" id="adv-codes-empty" hidden>48시간 안에 마감되는 공식 확인 미사용 코드가 없습니다.</p>
               <p class="my-hint" id="adv-codes-soon-note" hidden></p>
               <ul class="my-list my-list--box" id="adv-codes-soon"></ul>
             </div>
@@ -1172,13 +1183,27 @@
   ];
 
   /* ================================================================== 코드 */
-  /* 리딤 코드는 site/static/js/nexa-shared-data.js 한 곳에서 읽습니다(활성 37개 + 만료 29개).
+  /* 리딤 코드는 site/static/js/nexa-shared-data.js 한 곳에서 읽습니다.
+     5단계 상태 판정(classifyCodeStatus)·기본 미사용 집계(eligible)도 공용 함수를 그대로 씁니다.
      코드 센터와 같은 데이터·같은 localStorage 키(nexa:codes:used)를 쓰므로 수량과 만료 표기가 항상 같습니다. */
   var CODE_DATA = window.NEXA_CODES || null;
   var CODES = CODE_DATA ? CODE_DATA.active.slice(0) : [];
   var EXPIRED_CODES = CODE_DATA ? CODE_DATA.expired.slice(0) : [];
   var CODE_ORDER = CODE_DATA ? CODE_DATA.order.slice(0) : ["silver", "genshin", "wuwa", "starrail", "pokemon"];
   var CODES_VERIFIED_AT = CODE_DATA ? CODE_DATA.verifiedAt : "2026-12-17 09:20 KST";
+  var CODE_STATES = (CODE_DATA && CODE_DATA.states) ? CODE_DATA.states : {
+    official_active: { label: "공식 확인" }, user_reported_success: { label: "사용 성공 제보" },
+    unverified: { label: "미검증" }, verifying_expiry: { label: "만료 확인 중" }, expired: { label: "만료" }
+  };
+  var CODE_STATE_ORDER = (CODE_DATA && CODE_DATA.stateOrder) ? CODE_DATA.stateOrder : ["official_active", "user_reported_success", "unverified", "verifying_expiry", "expired"];
+  function codeState(code, now) {
+    if (CODE_DATA && CODE_DATA.classifyCodeStatus) return CODE_DATA.classifyCodeStatus(code, now || new Date());
+    if (!code) return "unverified";
+    if (code.s === "dead") return "expired";
+    if (code.verify) return "verifying_expiry";
+    if (code.s === "official") return "official_active";
+    return code.report === "success" ? "user_reported_success" : "unverified";
+  }
   function codeExpiry(code, now) {
     if (CODE_DATA) return CODE_DATA.expiryInfo(code, now || new Date());
     return { tier: "unknown", label: "만료일 미정", detail: "", hours: null, dday: null, urgency: "", expired: false, dateLabel: "" };
@@ -1802,7 +1827,11 @@
     var filter = filterOverride || state.codeFilter;
     if (filter !== "all" && games.indexOf(filter) === -1) { filter = "all"; state.codeFilter = "all"; }
     var now = new Date();
-    var base = CODE_DATA ? CODE_DATA.unusedList(state.codesUsed, now) : [];
+    /* 기본 미사용 목록은 공식 확인(official_active) 코드 중 사용 완료로 체크하지 않은 것만 입니다. */
+    var base;
+    if (CODE_DATA && CODE_DATA.getEligibleCodes) base = CODE_DATA.getEligibleCodes(state.codesUsed, now);
+    else if (CODE_DATA) base = CODE_DATA.unusedList(state.codesUsed, now);
+    else base = [];
     var out = [];
     for (var i = 0; i < base.length; i++) {
       var c = base[i].code, info = base[i].info;
@@ -1812,12 +1841,28 @@
     return out;
   }
 
+  /* 기본 집계 밖(사용 성공 제보·미검증·만료 확인 중) 코드 — 참고용 별도 목록. */
+  function otherStateCodes() {
+    if (!CODE_DATA || !CODE_DATA.getCodesByStatus) return [];
+    var grouped = CODE_DATA.getCodesByStatus(state.codesUsed, new Date());
+    var out = [];
+    for (var s = 0; s < CODE_STATE_ORDER.length; s++) {
+      var st = CODE_STATE_ORDER[s];
+      if (st === "official_active" || st === "expired") continue;
+      var arr = grouped[st] || [];
+      for (var i = 0; i < arr.length; i++) out.push({ c: arr[i].code, info: arr[i].info, status: st });
+    }
+    return out;
+  }
+
   function codeTagHtml(info, c) {
     var html = "";
-    if (c.s === "official") html += '<span class="my-tag" data-k="official">공식 확인</span>';
-    else html += '<span class="my-tag" data-k="reported">제보만</span>';
-    if (info.tier === "check") html += '<span class="my-tag" data-k="check">사용 가능 여부 확인 중</span>';
-    if (info.urgency === "urgent" || info.urgency === "soon") {
+    var st = codeState(c);
+    if (st === "official_active") html += '<span class="my-tag" data-k="official">' + esc(CODE_STATES[st].label) + '</span>';
+    else if (st === "user_reported_success") html += '<span class="my-tag" data-k="success">' + esc(CODE_STATES[st].label) + '</span>';
+    else if (st === "verifying_expiry") html += '<span class="my-tag" data-k="check">' + esc(CODE_STATES[st].label) + '</span>';
+    else html += '<span class="my-tag" data-k="reported">' + esc(CODE_STATES[st] ? CODE_STATES[st].label : st) + '</span>';
+    if (st !== "expired" && (info.urgency === "urgent" || info.urgency === "soon")) {
       html += '<span class="my-tag" data-k="soon">' + (info.dday === 0 ? "오늘 만료 예정" : info.dday === 1 ? "내일 만료 예정" : "만료 예정") + '</span>';
     }
     return html;
@@ -1860,17 +1905,17 @@
   /* ================================================================== 렌더 */
   function renderKpis() {
     var totals = taskTotals();
-    var sum = CODE_DATA ? CODE_DATA.summarize(state.codesUsed, new Date()) : { unused: unusedCodes("all").length, total: CODES.length };
+    var sum = CODE_DATA ? CODE_DATA.summarize(state.codesUsed, new Date()) : { eligible: unusedCodes("all").length, eligibleTotal: CODES.length };
     var events = upcomingEvents(EVENT_SPAN_DAYS).length;
     setText("kpi-favs", state.favs.length);
     setText("kpi-tasks", totals.done + "/" + totals.total);
-    setText("kpi-codes", sum.unused + "/" + sum.total);
+    setText("kpi-codes", sum.eligible + "/" + sum.eligibleTotal);
     setText("kpi-events", events);
     setText("my-chip", "숙제 " + totals.done + "/" + totals.total);
     setText("tab-n-favs", state.favs.length);
     setText("tab-n-tasks", totals.done + "/" + totals.total);
     setText("tab-n-roster", state.roster.length);
-    setText("tab-n-codes", sum.unused + "/" + sum.total);
+    setText("tab-n-codes", sum.eligible + "/" + sum.eligibleTotal);
   }
 
   /* ------------------------------------------------- 숙제 진행률 UI (P1 #02) */
@@ -2304,28 +2349,34 @@
     var allItems = unusedCodes("all");
     var now = new Date();
     var sum = CODE_DATA ? CODE_DATA.summarize(state.codesUsed, now)
-      : { unused: allItems.length, total: CODES.length, official: 0, reported: 0, urgent: 0, soon: 0, check: 0, unknownDate: 0 };
-    setText("codes-count", sum.unused + " / " + sum.total);
-    setText("ov-codes-note", "전체 미사용 " + sum.unused + "개 중 추천 " + Math.min(MAX_CODES_OV, allItems.length) + "개 · 14일 내 일정 " + upcomingEvents(EVENT_SPAN_DAYS).length + "건");
+      : { eligible: allItems.length, eligibleTotal: CODES.length, eligibleCount: allItems.length,
+          userReportedSuccess: 0, unverified: 0, verifyingExpiry: 0, excluded: 0, notCounted: 0,
+          total: CODES.length, urgent: 0, soon: 0, check: 0, unknownDate: 0, byStatus: { expired: 0 } };
+    setText("codes-count", sum.eligible + " / " + sum.eligibleTotal);
+    setText("ov-codes-note", "공식 확인 미사용 " + sum.eligible + "개 중 추천 " + Math.min(MAX_CODES_OV, allItems.length) + "개 · 14일 내 일정 " + upcomingEvents(EVENT_SPAN_DAYS).length + "건");
+    setText("codes-state-counts", "상태별: 공식 확인 미사용 " + sum.eligible + " / " + sum.eligibleTotal +
+      " · 사용 성공 제보 " + sum.userReportedSuccess + " · 미검증 " + sum.unverified +
+      " · 만료 확인 중 " + sum.verifyingExpiry + " · 만료 " + ((sum.byStatus && sum.byStatus.expired) || 0) +
+      " — 기본 미사용 수에는 공식 확인 코드만 포함됩니다.");
 
     var summaryEl = $("codes-summary");
     if (summaryEl) {
       var filterLabel = state.codeFilter === "all" ? null : (EVENT_GAMES[state.codeFilter] || state.codeFilter);
-      var countsHtml = "공식 확인 <b>" + sum.official + "</b> · 제보만 <b>" + sum.reported + "</b>" +
-        " · 7일 내 만료 <b>" + (sum.urgent + sum.soon) + "</b> · 만료일 미정 <b>" + sum.unknownDate + "</b>" +
-        " · 확인 중 <b>" + sum.check + "</b>";
+      var countsHtml = "사용 성공 제보 <b>" + sum.userReportedSuccess + "</b> · 미검증 <b>" + sum.unverified + "</b>" +
+        " · 만료 확인 중 <b>" + sum.verifyingExpiry + "</b> · 7일 내 만료 <b>" + (sum.urgent + sum.soon) + "</b>" +
+        " · 만료일 미정 <b>" + sum.unknownDate + "</b>";
       summaryEl.innerHTML = filterLabel
-        ? "전체 미사용 <b>" + sum.unused + "</b>개 중 추천 <b>" + items.length + "</b>개 (" + esc(filterLabel) + ") · " + countsHtml
-        : "전체 미사용 <b>" + sum.unused + " / " + sum.total + "</b> (" + sum.total + "개 중) · " + countsHtml;
+        ? esc(filterLabel) + " 공식 확인 미사용 <b>" + items.length + "</b>개 (전체 <b>" + sum.eligible + "</b>개) · " + countsHtml
+        : "공식 확인 기준 미사용 <b>" + sum.eligible + " / " + sum.eligibleTotal + "</b> · " + countsHtml;
     }
     var ovHead = $("ov-codes-head");
-    if (ovHead) ovHead.textContent = "아직 안 쓴 코드 · 전체 미사용 " + sum.unused + "개 중 추천 " + Math.min(MAX_CODES_OV, allItems.length) + "개";
+    if (ovHead) ovHead.textContent = "아직 안 쓴 공식 확인 코드 · 공식 확인 미사용 " + sum.eligible + "개 중 추천 " + Math.min(MAX_CODES_OV, allItems.length) + "개";
 
     if (gamesBox) {
       var allGames = codeGameList();
-      var baseUnused = CODE_DATA ? CODE_DATA.unusedList(state.codesUsed, now) : [];
+      var baseUnused = (CODE_DATA && CODE_DATA.getEligibleCodes) ? CODE_DATA.getEligibleCodes(state.codesUsed, now) : [];
       var chips = '<button type="button" class="my-chip" data-code-filter="all" aria-pressed="' +
-        (state.codeFilter === "all" ? "true" : "false") + '">전체<small>' + sum.unused + '</small></button>';
+        (state.codeFilter === "all" ? "true" : "false") + '">전체<small>' + sum.eligible + '</small></button>';
       for (var g = 0; g < allGames.length; g++) {
         var gid = allGames[g];
         var label = EVENT_GAMES[gid] || gid;
@@ -2361,6 +2412,34 @@
     }
     var empty = $("codes-empty");
     if (empty) empty.hidden = items.length > 0;
+
+    /* 기본 집계 밖 코드(사용 성공 제보·미검증·만료 확인 중)는 접어 둔 별도 목록으로 보여 줍니다. */
+    var othersWrap = $("codes-others");
+    var othersBox = $("codes-others-list");
+    var othersN = $("codes-others-n");
+    if (othersWrap && othersBox) {
+      var others = otherStateCodes();
+      var oHtml = "", oCount = 0;
+      for (var oi = 0; oi < others.length; oi++) {
+        var oc = others[oi].c, oinfo = others[oi].info;
+        if (state.codeFilter !== "all" && oc.g !== state.codeFilter) continue;
+        oCount += 1;
+        oHtml += '<li class="my-item my-item--box">' +
+          '<div class="my-item-top">' +
+            '<span class="gtag" data-g="' + esc(oc.g) + '">' + esc(oc.label) + '</span>' +
+            codeTagHtml(oinfo, oc) +
+            '<button type="button" class="my-code" data-copy="' + esc(oc.code) + '" ' +
+              'aria-label="' + esc(oc.code) + ' 복사" title="눌러서 복사">' + esc(oc.code) + '</button>' +
+            '<span class="my-dday" data-u="' + codeDdayUrgency(oinfo) + '">' + esc(codeDdayText(oinfo)) + '</span>' +
+          '</div>' +
+          '<p class="my-sub">' + esc(oc.reward) + ' · ' + esc(codeExpiryText(oc, oinfo)) + '</p>' +
+          '<label class="my-used"><input type="checkbox" data-used="' + esc(oc.g + ":" + oc.code) + '"> 사용 완료</label>' +
+        '</li>';
+      }
+      othersBox.innerHTML = oHtml;
+      othersWrap.hidden = oCount === 0;
+      if (othersN) othersN.textContent = oCount + "개 · 기본 집계 제외";
+    }
   }
 
   function renderEvents() {
@@ -2614,12 +2693,12 @@
       }
     }
 
-    /* 코드 만료 분류 — 정확한 시각(expireAt)만 시간을 세고, 날짜만 있으면 날짜(D-day) 기준으로 나눕니다. */
+    /* 코드 만료 분류 — 공식 확인(official_active) 미사용 코드만. 정확한 시각(expireAt)만 시간을 세고, 날짜만 있으면 날짜(D-day) 기준으로 나눕니다. */
     var codes = { urgent: [], soon: [], later: [] };
-    for (var c = 0; c < CODES.length; c++) {
-      var code = CODES[c];
-      if (state.codesUsed[code.g + ":" + code.code]) continue;
-      var info = codeExpiry(code, new Date());
+    var eligibleWrapped = (CODE_DATA && CODE_DATA.getEligibleCodes) ? CODE_DATA.getEligibleCodes(state.codesUsed, new Date()) : [];
+    for (var c = 0; c < eligibleWrapped.length; c++) {
+      var code = eligibleWrapped[c].code;
+      var info = eligibleWrapped[c].info || codeExpiry(code, new Date());
       if (info.expired) continue;
       var sortAt = CODE_DATA ? CODE_DATA.sortTime(code, new Date()) : Infinity;
       var row = { c: code, info: info, h: info.hours, dd: info.dday, at: sortAt };
@@ -3183,7 +3262,7 @@
     var html = '<h3>놓치기 쉬운 쿠폰·일정</h3>';
     var urgent = advCodeGroups(snap.codes.urgent);
     if (urgent.length) {
-      html += '<p>48시간 안에 마감되는 미사용 코드가 ' + snap.codes.urgent.length + '개 있습니다.</p><ul class="my-adv-mini">';
+      html += '<p>48시간 안에 마감되는 공식 확인 미사용 코드가 ' + snap.codes.urgent.length + '개 있습니다.</p><ul class="my-adv-mini">';
       for (var i = 0; i < urgent.length; i++) {
         html += '<li>' + esc(urgent[i].label) + ' ' + esc(urgent[i].codes.join(", ")) + ' — ' + esc(advCodeDetailText(urgent[i].info)) + '</li>';
       }
@@ -3195,7 +3274,7 @@
       }
       html += '</div>';
     } else {
-      html += '<p>48시간 안에 마감되는 미사용 코드는 없습니다.</p>';
+      html += '<p>48시간 안에 마감되는 공식 확인 미사용 코드는 없습니다.</p>';
     }
     var soon = advCodeGroups(snap.codes.soon);
     if (soon.length) {
