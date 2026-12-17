@@ -51,7 +51,7 @@ import os
 import re
 import shutil
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -1585,6 +1585,7 @@ class Site:
             "LANG_LABEL": esc(self.P.get("label.language", lang)),
             "LANG_SWITCH": self.lang_switch(urls, lang),
             "SEARCH_LABEL": esc(self.P.get("search.open", lang)),
+            "THEME_LABEL": esc(self.P.get("label.theme", lang)),
             "SEARCH_PLACEHOLDER": esc(self.P.get("search.placeholder", lang)),
             "SEARCH_HINT": esc(self.P.get("search.hint", lang)),
             "SEARCH_RESULTS_LABEL": esc(self.P.get("search.results", lang)),
@@ -1763,6 +1764,16 @@ class Site:
         </a>
       </article>"""
 
+    def kr_badge(self, lang: str, is_extra: bool = True, cls: str = "nx-lang-badge") -> str:
+        """한국어 전용 독립 허브(site/extra)로 이동하는 비한국어(en·zh-Hant) 링크에 사전 언어 배지를 표시합니다."""
+        if lang == "ko" or not is_extra:
+            return ""
+        badge = self.P.get("hub.kr_badge", lang)
+        tip = self.P.get("hub.kr_tooltip", lang)
+        if not badge:
+            return ""
+        return f'<span class="{cls}" title="{esc(tip)}" aria-label="{esc(tip)}">{esc(badge)}</span>'
+
     def extra_game_card(self, slug: str, lang: str) -> str:
         """site/extra/ 독립 허브를 게임 그리드에 같은 모양으로 끼워 넣는 카드."""
         meta = EXTRA_APPS[slug]
@@ -1782,7 +1793,7 @@ class Site:
                       if genre_id else "")
         game_state, data_state = self.app_states(slug)
         url = self.extra_app_href(slug)
-        tags = genre_chip + self.badge_tag(self.app_badge(slug), lang)
+        tags = genre_chip + self.badge_tag(self.app_badge(slug), lang) + self.kr_badge(lang, True, cls="nx-tag nx-tag--kr")
         lang_note = (f'<span class="game-card-langnote">{esc(self.P.get("hub.card.offline_note", lang))}</span>'
                      if lang != "ko" else "")
         return f"""
@@ -1838,9 +1849,10 @@ class Site:
         """OP.GG식 퀵 툴 진입 — 허브 첫 화면에서 계산기·도감으로 바로."""
         cards = []
         for key, game_slug, href in HUB_TOOLS:
+            kr = self.kr_badge(lang, game_slug in EXTRA_APPS)
             cards.append(f"""
       <a class="card tool-card" href="{self.hub_tool_href(lang, game_slug, href)}">
-        <span class="tool-tag">{esc(self.P.get(f'hub.tool.{key}.tag', lang))}</span>
+        <span class="tool-tag-row"><span class="tool-tag">{esc(self.P.get(f'hub.tool.{key}.tag', lang))}</span>{kr}</span>
         <h3>{esc(self.P.get(f'hub.tool.{key}.title', lang))}</h3>
         <p>{esc(self.P.get(f'hub.tool.{key}.desc', lang))}</p>
         <span class="go">{esc(self.P.get('hub.tool.open', lang))} →</span>
@@ -1942,7 +1954,7 @@ class Site:
         # 데이터는 공용 파일(nexa-shared-data.js)이 우선, 없으면 독립 허브 안의 배열을 읽습니다.
         shared = SITE / "static" / "js" / "nexa-shared-data.js"
         def read_codes(block: str) -> list | None:
-            """JSON 으로 적힌 코드 배열 → [[태그, slug, 코드], ...]. JS 리터럴이면 None."""
+            """JSON 으로 적힌 코드 배열 → [[태그, slug, 코드, 만료일], ...]. JS 리터럴이면 None."""
             items = self.json_items(block)
             if items is None:
                 return None
@@ -1957,7 +1969,7 @@ class Site:
                     continue
                 if ends and ends[:10] < today:
                     continue
-                rows.append([tag, slug_of(tag), code])
+                rows.append([tag, slug_of(tag), code, ends[:10] if ends else ""])
             return rows
 
         codes = None
@@ -1973,11 +1985,11 @@ class Site:
                     tag, code, ends = match.group(1), match.group(2), match.group(3)
                     if ends and ends[:10] < today:
                         continue
-                    codes.append([tag, slug_of(tag), code])
+                    codes.append([tag, slug_of(tag), code, ends[:10] if ends else ""])
         if codes is not None:
             data["codes"] = codes
 
-        # 일정 — 오늘 하루에 걸린 일정(진행 중 포함)
+        # 일정 — 오늘 하루에 걸린 일정(진행 중 포함, 유형 t 보존)
         block = self.extra_js_block("calendar", "var EVENTS = [")
         if block:
             events: list = []
@@ -1989,16 +2001,18 @@ class Site:
                     tag = str(item.get("g") or "")
                     start = str(item.get("start") or "")
                     end = str(item.get("end") or "")
+                    kind = str(item.get("t") or "")
                     if not tag or not start:
                         continue
                     start_day = start[:10]
                     end_day = end[:10] if end else start_day
                     if start_day <= today <= end_day:
-                        events.append([slug_of(tag), start, end_day])
+                        events.append([slug_of(tag), start, end_day, kind])
             else:
                 for match in re.finditer(r'\{ id: "([^"]+)"(.*?)(?=\n    \{ id:|\Z)', block, re.S):
                     segment = match.group(2)
                     tag = re.search(r'g: "([^"]+)"', segment)
+                    kind_m = re.search(r't: "([^"]+)"', segment)
                     start = re.search(r'start: "([^"]+)"', segment)
                     end = re.search(r'end: "([^"]+)"', segment)
                     if not tag or not start:
@@ -2006,7 +2020,7 @@ class Site:
                     start_day = start.group(1)[:10]
                     end_day = end.group(1)[:10] if end else start_day
                     if start_day <= today <= end_day:
-                        events.append([slug_of(tag.group(1)), start.group(1), end_day])
+                        events.append([slug_of(tag.group(1)), start.group(1), end_day, kind_m.group(1) if kind_m else ""])
             data["events"] = events
 
         # 신규 소식 — 오늘 날짜로 올라온 업데이트
@@ -2055,19 +2069,34 @@ class Site:
             for slug in data.get("taskDefault") or []:
                 catalog = tasks.get(slug) or {}
                 task_total += len(catalog.get("d") or []) + len(catalog.get("w") or [])
+        today = str(data.get("date") or self.build_date)[:10]
+        try:
+            soon_limit = (datetime.fromisoformat(today) + timedelta(days=7)).strftime("%Y-%m-%d")
+        except ValueError:
+            soon_limit = ""
+        expiring_soon = 0
+        if codes is not None and soon_limit:
+            for row in codes:
+                ends_day = str(row[3] if len(row) > 3 else "")[:10]
+                if ends_day and today <= ends_day <= soon_limit:
+                    expiring_soon += 1
+        ongoing_events = 0
+        if events is not None:
+            for row in events:
+                kind = str(row[3] if len(row) > 3 else "")
+                if kind in ("event", "banner"):
+                    ongoing_events += 1
         return {
             "codes": len(codes) if codes is not None else None,
             "events": len(events) if events is not None else None,
             "tasks": task_total,
             "news": len(news) if news is not None else None,
+            "expiring": expiring_soon,
+            "ongoing": ongoing_events,
         }
 
     def today_section(self, lang: str) -> str:
-        """통합 검색 바로 아래 '오늘의 NEXA' — 쿠폰·일정·숙제·소식을 한 줄로.
-
-        숫자는 빌드가 센 '전체' 값으로 먼저 그려 두고, static/js/today.js 가 즐겨찾기와
-        브라우저에 저장된 사용/완료 표시를 반영해 다시 씁니다.
-        """
+        """통합 검색 바로 아래 '오늘의 NEXA' — 쿠폰·일정·숙제·소식과 확인 가능한 만료 임박/진행 중 이벤트."""
         data = self.today_stats()
         counts = self.today_counts(data)
         tiles = [
@@ -2077,39 +2106,54 @@ class Site:
             ("news", "🔥", "hub.today.news", "feed"),
         ]
         rows = []
+        kr_tile = self.kr_badge(lang, True)
         for key, icon, label_key, app in tiles:
             count = counts.get(key)
             value = str(count) if count is not None else "—"
+            state = "missing" if count is None else ("active" if count > 0 else "zero")
+            state_cls = " is-missing" if count is None else (" is-empty" if count == 0 else "")
             href = self.extra_app_href(app) + ("#tab-tasks" if key == "tasks" else "")
             rows.append(
-                f'<li><a class="today-tile" href="{href}" data-today-tile="{key}">'
+                f'<li><a class="today-tile{state_cls}" href="{href}" data-today-tile="{key}" data-today-state="{state}">'
                 f'<span class="today-ic" aria-hidden="true">{icon}</span>'
                 f'<span class="today-body">'
                 f'<b class="today-value" data-today-value="{key}">{value}</b>'
-                f'<span class="today-label">{esc(self.P.get(label_key, lang))}</span>'
+                f'<span class="today-label">{esc(self.P.get(label_key, lang))}{kr_tile}</span>'
                 f'</span><span class="today-go" aria-hidden="true">→</span></a></li>'
             )
+        exp_n = counts.get("expiring") or 0
+        on_n = counts.get("ongoing") or 0
+        exp_text = tpl(self.P.get("hub.today.expiring", lang), n=exp_n) if exp_n else ""
+        on_text = tpl(self.P.get("hub.today.ongoing", lang), n=on_n) if on_n else ""
+        kr_note = self.P.get("hub.kr_note", lang)
+        kr_note_html = f'<span class="today-kr-note">{esc(kr_note)}</span>' if (lang != "ko" and kr_note) else ""
         payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
         return f"""
     <div class="today-card" data-today-card
          data-label-all="{esc(self.P.get('hub.today.scope.all', lang))}"
-         data-label-mine="{esc(self.P.get('hub.today.scope.mine', lang))}">
+         data-label-mine="{esc(self.P.get('hub.today.scope.mine', lang))}"
+         data-label-expiring="{esc(self.P.get('hub.today.expiring', lang))}"
+         data-label-ongoing="{esc(self.P.get('hub.today.ongoing', lang))}"
+         data-label-missing="{esc(self.P.get('hub.today.missing', lang))}">
       <div class="today-head">
         <h2>{esc(self.P.get('hub.today.title', lang))}</h2>
-        <p class="today-sub">
-          <span>{esc(self.P.get('hub.today.sub', lang))}</span>
+        <div class="today-meta">
           <span class="today-scope" data-today-scope>{esc(self.P.get('hub.today.scope.all', lang))}</span>
-        </p>
+          <a class="today-pill today-pill--warn" href="{self.extra_app_href('codes')}" data-today-expiring{"" if exp_n else " hidden"}>{esc(exp_text)}</a>
+          <a class="today-pill today-pill--live" href="{self.extra_app_href('calendar')}" data-today-ongoing{"" if on_n else " hidden"}>{esc(on_text)}</a>
+          {kr_note_html}
+        </div>
       </div>
       <ul class="today-tiles">{''.join(rows)}</ul>
     </div>
     <script type="application/json" data-today-data>{payload}</script>"""
 
     def popular_section(self, lang: str) -> str:
-        """인기 게임 — 상단 메뉴에서 내려온 개별 게임을 첫 화면 가까이에서 보여 줍니다."""
+        """추천 게임 허브 — 실제 통계 없는 인기 순위 대신 주요 허브를 첫 화면에서 바로 탐색합니다."""
         cards = []
         for slug in POPULAR_GAMES:
-            if slug in EXTRA_APPS:
+            is_extra = slug in EXTRA_APPS
+            if is_extra:
                 meta = EXTRA_APPS[slug]
                 name, name_en = self.app_label(slug, lang), self.app_name_en(slug)
                 accent, url = self.app_accent(slug), self.extra_app_href(slug)
@@ -2124,21 +2168,26 @@ class Site:
             genre_id = self.genre_of.get(slug, "")
             genre = self.genre_label(genre_id, lang) if genre_id else ""
             cover = self.cover_url(slug)
-            art = (f'<img src="{esc(cover)}" alt="" width="720" height="405" loading="lazy" decoding="async">'
+            loading = "eager" if len(cards) < 4 else "lazy"
+            art = (f'<img src="{esc(cover)}" alt="" width="720" height="405" loading="{loading}" decoding="async">'
                    if cover else f'<span class="pop-mark" aria-hidden="true">{esc(mark)}</span>')
+            kr = self.kr_badge(lang, is_extra, cls="pop-kr-badge")
             cards.append(
                 f'<li><a class="pop-game" href="{url}" style="--pop-accent:{esc(accent)}">'
-                f'<span class="pop-cover{"" if cover else " is-mark"}">{art}</span>'
+                f'<span class="pop-cover{"" if cover else " is-mark"}">{art}{kr}</span>'
                 f'<span class="pop-text"><b>{esc(name)}</b>'
                 f'<small>{esc(genre)}</small></span></a></li>'
             )
         if not cards:
             return ""
         return f"""
-<section class="section" id="popular">
+<section class="section section--featured" id="popular">
   <div class="wrap">
-    <div class="section-head">
-      <h2>{esc(self.P.get('hub.popular.title', lang))}</h2>
+    <div class="section-head section-head--compact">
+      <div class="section-head-row">
+        <h2>{esc(self.P.get('hub.popular.title', lang))}</h2>
+        <button class="my-pick-btn" type="button" data-onboard-open aria-expanded="false">{esc(self.P.get('hub.onboard.reopen', lang))}</button>
+      </div>
       <p>{esc(self.P.get('hub.popular.sub', lang))}</p>
     </div>
     <ul class="pop-grid">{''.join(cards)}</ul>
@@ -2147,7 +2196,7 @@ class Site:
 """
 
     def onboarding_dialog(self, lang: str) -> str:
-        """처음 온 사람에게 한 번만 뜨는 관심 게임 선택(#07) — static/js/onboarding.js 가 엽니다."""
+        """첫 방문 비차단형 관심 게임 선택 영역 — 강제 모달 대신 홈 본문 안에 가볍게 펼칩니다."""
         cards = []
         for slug in ONBOARD_GAMES:
             if slug in EXTRA_APPS:
@@ -2169,9 +2218,9 @@ class Site:
                 f' data-onboard-game="{esc(slug)}" data-onboard-name="{esc(name)}"'
                 f' data-onboard-url="{esc(url)}" data-onboard-color="{esc(accent)}"'
                 f' data-onboard-img="{esc(cover)}" style="--onboard-accent:{esc(accent)}">'
-                f'<span class="onboard-cover{"" if cover else " is-mark"}">{art}'
-                f'<span class="onboard-check" aria-hidden="true">✓</span></span>'
-                f'<span class="onboard-name">{esc(name)}</span></button>'
+                f'<span class="onboard-thumb{"" if cover else " is-mark"}">{art}</span>'
+                f'<span class="onboard-name">{esc(name)}</span>'
+                f'<span class="onboard-check" aria-hidden="true">✓</span></button>'
             )
         if not cards:
             return ""
@@ -2179,20 +2228,24 @@ class Site:
         labels_json = json.dumps({"picked": self.P.get("hub.onboard.picked", lang)},
                                  ensure_ascii=False).replace("</", "<\\/")
         return f"""
-<div class="nx-onboard" data-onboard hidden>
-  <div class="nx-onboard-backdrop" data-onboard-skip></div>
-  <div class="nx-onboard-panel" role="dialog" aria-modal="true" aria-labelledby="nx-onboard-title" data-onboard-panel>
-    <button class="nx-onboard-close" type="button" data-onboard-skip aria-label="{esc(self.P.get('hub.onboard.close', lang))}">×</button>
-    <h2 id="nx-onboard-title">{esc(self.P.get('hub.onboard.title', lang))}</h2>
-    <p class="nx-onboard-sub">{esc(self.P.get('hub.onboard.sub', lang))}</p>
-    <div class="nx-onboard-grid">{''.join(cards)}</div>
-    <div class="nx-onboard-foot">
-      <p class="nx-onboard-hint" data-onboard-hint hidden>{esc(self.P.get('hub.onboard.hint', lang))}</p>
-      <button class="btn" type="button" data-onboard-skip>{esc(self.P.get('hub.onboard.skip', lang))}</button>
-      <button class="btn btn--primary" type="button" data-onboard-done data-label-idle="{esc(self.P.get('hub.onboard.done', lang))}" disabled>{esc(self.P.get('hub.onboard.done', lang))}</button>
+<section class="nx-onboard" data-onboard role="region" aria-labelledby="nx-onboard-title" hidden>
+  <div class="nx-onboard-panel" data-onboard-panel>
+    <div class="nx-onboard-head">
+      <div class="nx-onboard-copy">
+        <span class="nx-onboard-badge">{esc(self.P.get('hub.onboard.badge', lang))}</span>
+        <h2 id="nx-onboard-title">{esc(self.P.get('hub.onboard.title', lang))}</h2>
+        <p class="nx-onboard-sub">{esc(self.P.get('hub.onboard.sub', lang))}</p>
+      </div>
+      <div class="nx-onboard-actions">
+        <button class="btn btn--sm btn--primary" type="button" data-onboard-done data-label-idle="{esc(self.P.get('hub.onboard.done', lang))}" disabled>{esc(self.P.get('hub.onboard.done', lang))}</button>
+        <button class="btn btn--sm" type="button" data-onboard-skip>{esc(self.P.get('hub.onboard.skip', lang))}</button>
+        <button class="nx-onboard-close" type="button" data-onboard-skip aria-label="{esc(self.P.get('hub.onboard.close', lang))}">×</button>
+      </div>
     </div>
+    <div class="nx-onboard-grid">{''.join(cards)}</div>
+    <p class="nx-onboard-hint" data-onboard-hint hidden>{esc(self.P.get('hub.onboard.hint', lang))}</p>
   </div>
-</div>
+</section>
 <script type="application/json" data-onboard-labels>{labels_json}</script>
 """
 
@@ -2204,18 +2257,20 @@ class Site:
         """
         rows = []
         for index, (key, game_slug, href) in enumerate(HUB_QUICK_LINKS, start=1):
-            if game_slug in EXTRA_APPS:
+            is_extra = game_slug in EXTRA_APPS
+            if is_extra:
                 game_label = self.app_label(game_slug, lang)
             elif game_slug in self.by_slug:
                 game_label = self.by_slug[game_slug].title(lang)
             else:
                 game_label = ""
             extra = " class=\"is-extra\" hidden" if index > HUB_QUICK_VISIBLE else ""
+            kr = self.kr_badge(lang, is_extra)
             rows.append(f"""
         <li{extra}>
           <a href="{self.hub_tool_href(lang, game_slug, href)}">
             <span class="n mono">{index:02d}</span>
-            <span class="t"><b>{esc(self.P.get(f'hub.tool.{key}.short', lang))}</b><small>{esc(game_label)}</small></span>
+            <span class="t"><b>{esc(self.P.get(f'hub.tool.{key}.short', lang))}{kr}</b><small>{esc(game_label)}</small></span>
             <span class="g" aria-hidden="true">→</span>
           </a>
         </li>""")
@@ -2239,11 +2294,6 @@ class Site:
         return [slug for slug in EXTRA_APPS if slug not in PLATFORM_TOOLS]
 
     def hub_body(self, lang: str) -> str:
-        pages_per_game = sum(len(g.modules_active()) for g in self.games)
-        pages_count = ((pages_per_game + len(EXTRA_APPS)) * len(self.languages)
-                       + len(self.languages) * len(STATIC_PAGES))
-        game_total = len(self.games) + len(self.extra_titles())
-
         # 장르 필터 탭 — 전체 + 장르별. 괄호 안 숫자는 그 묶음에 든 게임 수입니다.
         filters = [
             f'<button type="button" role="tab" aria-selected="true" data-genre-filter="all">'
@@ -2306,7 +2356,7 @@ class Site:
         <li class="release-row">
           <span class="release-dot" aria-hidden="true" style="background:{esc(self.app_accent(slug))}"></span>
           <a class="release-name" href="{self.extra_app_href(slug)}">
-            <strong>{esc(self.app_label(slug, lang))}</strong>
+            <strong>{esc(self.app_label(slug, lang))}{self.kr_badge(lang, True)}</strong>
             <small>{esc(self.app_name_en(slug))}</small>
           </a>
           <span class="release-genre">{esc(self.P.get(f'hub.{slug}.genre', lang))}</span>
@@ -2337,26 +2387,17 @@ class Site:
         <h1><span class="h1-name">{esc(self.P.get('hub.title_accent', lang))}</span><span class="h1-line">{esc(self.P.get('hub.title', lang))}</span></h1>
         {search}
         <p class="hero-sub">{esc(self.P.get('hub.sub', lang))}</p>
-        <ul class="hub-stats">
-          <li><strong>{game_total}</strong><span>{esc(self.P.get('hub.stats.games', lang))}</span></li>
-          <li><strong>{pages_count}</strong><span>{esc(self.P.get('hub.stats.pages', lang))}</span></li>
-          <li><strong>{len(self.languages)}</strong><span>{esc(self.P.get('hub.stats.langs', lang))}</span></li>
-        </ul>
+        {today}
       </div>
       {quick}
     </div>
-{today}
   </div>
 </section>
 
-<section class="section section--mine" id="my-games">
+<section class="section section--mine" id="my-games" data-my-section data-has-personal="false">
   <div class="wrap">
-    <div class="section-head">
-      <h2>{esc(self.P.get('hub.my.title', lang))}</h2>
-      <p>{esc(self.P.get('hub.my.sub', lang))}</p>
-    </div>
     {personal}
-    <p class="my-pick"><button class="my-pick-btn" type="button" data-onboard-open>{esc(self.P.get('hub.onboard.reopen', lang))}</button></p>
+    {onboard}
   </div>
 </section>
 {popular}
@@ -2398,7 +2439,6 @@ class Site:
     <p class="small muted" style="margin:1rem 0 0">{esc(self.P.get('hub.roadmap.note', lang))}</p>
   </div>
 </section>
-{onboard}
 """
 
     # ---------------- 페이지: 액티브 게임 홈 ---------------- #

@@ -1,6 +1,6 @@
 # HANDOFF.md — 다음 AI가 30초 안에 이어받는 문서
 
-> 최종 갱신 **2026-12-16 18:10 KST** · 운영 `https://goldmir-95.github.io/`
+> 최종 갱신 **2026-12-17 09:40 KST** · 운영 `https://goldmir-95.github.io/`
 > 시작 순서: **[AGENTS.md](AGENTS.md) → 이 문서(`HANDOFF.md`) → [FILE_MAP.md](FILE_MAP.md)**
 
 ---
@@ -10,17 +10,17 @@
 | 항목 | 현재 상태 |
 |---|---|
 | **운영 저장소 URL** | `https://github.com/GoldMir-95/goldmir-95.github.io.git` (별칭 무관, `git remote -v`로 URL 확인) |
-| **최신 운영 배포 (`source`)** | `9c0563e` (PR #4 병합 · Run `49759580255` 3-job 성공) |
+| **최신 운영 배포 (`source`)** | `1472421` (PR #5 병합 · Run `49939338860` 3-job 성공 · 6개 허브 라이브 HTTP 200·MD5 6/6 일치) |
 | **롤백 아카이브 (`main`)** | `5ca217a` (직접 push 금지, 비상 롤백 전용) |
-| **현재 작업 브랜치** | `fix/hub-scroll-restoration` (기준 `source` = `9c0563e`, **PR 검토 대기 — 미병합**) |
-| **진행 중인 업무 번호** | 업무 008-B (`B-15` 6개 독립 허브 스크롤 복원 수정 및 회귀 테스트 추가) |
-| **마지막 완료 작업** | PR #4(`docs/ai-workflow-optimization`) `source` 병합 및 배포 완료 (`9c0563e`) |
-| **미완료 작업** | ① `fix/hub-scroll-restoration` PR 검토·병합 ② 신규 Remote 대화방 Setup Script 자동 실행 1회 확인 |
-| **다음 작업 우선순위** | 1) 허브 데이터 단일화·테스트 확대(`B-2`·`B-5`) 2) `scripts/build.py` 점진적 모듈화 3) 업무 009 경쟁력 분석 기반 핵심 기능 우선순위 착수 |
+| **현재 작업 브랜치** | `feat/home-experience-v2` (기준 `source` = `1472421`, **PR 검토 대기 — 미병합**) |
+| **진행 중인 업무 번호** | 업무 010 (메인 홈 경험 v2 — 비차단 온보딩 · 첫 화면 게임 카드 노출 · 개인화 · 오늘의 NEXA · 글로벌 `KR` 안내 · 다크/라이트 테마) |
+| **마지막 완료 작업** | PR #5(`fix/hub-scroll-restoration`) `source` 병합 및 운영 자동 배포 완료 (`1472421`) |
+| **미완료 작업** | ① `feat/home-experience-v2` PR 검토·병합 ② 신규 Remote 대화방 Setup Script 자동 실행 1회 확인 |
+| **다음 작업 우선순위** | 1) 허브 데이터 단일화·테스트 확대(`B-2`·`B-5`) 2) `scripts/build.py` 점진적 모듈화 3) 게임 허브 다국어(#20) 및 ICS/뽑기 계산기 |
 | **미해결 오류 요약** | `B-1`(`/feed/` 관심 게임 합산), `B-2`(허브·가이드 이중 데이터), `B-5`(허브 인라인 JS 테스트 잔여 공백) — 전체는 [BUGS.md](BUGS.md) |
-| **최신 검증 결과** | `build.py --clean` (`005d2916fd`) · `check_build.py` **오류 0 / 경고 0** · `run_js_tests.py` **18종 통과** · `test_hub_scroll_browser.py` **6허브 × 3해상도(360·390·1280px) 통과** |
-| **관련 PR** | 병합 완료: PR #1(`010eed5`), PR #2(`6ebf5ce`), PR #3(`a8a0d1f`), PR #4(`9c0563e`) · 검토 대기: `fix/hub-scroll-restoration` 신규 PR |
-| **다른 AI 주의사항** | `dist/`·`main` 직접 수정 금지 · `.github/workflows/*` 임의 변경 금지 · Pickle 정각 자동화 `paused: true` 유지 · **WIP 상태 `source` 병합·운영 배포 절대 금지** |
+| **최신 검증 결과** | `build.py --clean` (`b6666f2a38`) · `check_build.py` **오류 0 / 경고 0** · `run_js_tests.py` **19종 통과** · Playwright **5해상도(360·390·768·1280·1920px) × 3언어 × 다크/라이트 overflow 0px** |
+| **관련 PR** | 병합 완료: PR #1(`010eed5`), PR #2(`6ebf5ce`), PR #3(`a8a0d1f`), PR #4(`9c0563e`), PR #5(`1472421`) · 검토 대기: `feat/home-experience-v2` 신규 PR |
+| **다른 AI 주의사항** | `dist/`·`main` 직접 수정 금지 · `.github/workflows/*` 임의 변경 금지 · Pickle 담당 원본 콘텐츠/일정/코드 데이터와 UI 작업 영역 분리 · Pickle 정각 자동화 `paused: true` 유지 · **WIP 상태 `source` 병합·운영 배포 절대 금지** |
 
 ---
 
@@ -47,9 +47,11 @@ PC·모바일·다른 AI(Gemini / Pickle / ChatGPT) 간 전환 시 특정 기기
 
 | 시점 | 내용 | 커밋 / PR |
 |---|---|---|
-| 12-16 18:10 | **업무 008-B `B-15` 6개 독립 허브 스크롤 복원 수정 + 회귀 테스트(#18 & 실브라우저)**: `lol`·`pokemon`·`maplestory`·`arc-raiders`·`tft`·`sts2` `scrollRestoration="manual"`/`resetTop` 제거 및 `skipHash` 적용, 360·390·1280px 실브라우저 + JS 18종 검증 통과 | `fix/hub-scroll-restoration` (PR 대기) |
+| 12-17 09:40 | **업무 010 메인 홈 경험 v2 (`feat/home-experience-v2`)**: 강제 온보딩 모달 제거→비차단 인라인 선택, PC 1280×800·모바일 390×844 첫 화면 게임 카드 4종 노출, 즐겨찾기/최근 방문 개인화, `오늘의 NEXA` 만료 임박·진행 중 이벤트·미확인 구분, `/en/`·`/zh-hant/` `KR` 사전 안내, 다크/라이트 테마 전환 + 회귀 테스트(#19) | `feat/home-experience-v2` (PR 대기) |
+| 12-17 09:05 | **PR #5 병합 및 운영 자동 배포 완료 (`fix/hub-scroll-restoration`)**: `B-15` 6개 독립 허브 스크롤 복원 수정 배포. Run `49939338860` 3-job 성공, 라이브 6개 허브 HTTP 200·MD5 6/6 일치 | `1472421` (PR #5) |
+| 12-16 18:10 | **업무 008-B `B-15` 6개 독립 허브 스크롤 복원 수정 + 회귀 테스트(#18 & 실브라우저)**: `lol`·`pokemon`·`maplestory`·`arc-raiders`·`tft`·`sts2` `scrollRestoration="manual"`/`resetTop` 제거 및 `skipHash` 적용 | `73170bd` (PR #5) |
 | 12-16 18:04 | **PR #4 병합 및 배포 완료 (`docs/ai-workflow-optimization`)**: `FILE_MAP.md` 신설·멀티 디바이스 인수인계·문서 효율화·6개 허브 점검(`B-15`) 기록. Run `49759580255` 3-job 성공 | `9c0563e` (PR #4) |
-| 12-16 17:51 | **업무 005 PR #3 운영 자동 배포 완료**: 모바일 요약 칩·다국어 즐겨찾기/`Today on NEXA`·`/my/`·`/codes/`·`/calendar/` 초기 스크롤(뒤로가기 복원 유지)·`/lol/` CDN 대체 UI + 회귀 테스트(#17). Run `49757267029` 3-job 성공, 라이브 12경로 HTTP 200·MD5 일치 | `a8a0d1f` (PR #3) |
+| 12-16 17:51 | **업무 005 PR #3 운영 자동 배포 완료**: 모바일 요약 칩·다국어 즐겨찾기/`Today on NEXA`·`/my/`·`/codes/`·`/calendar/` 초기 스크롤·`/lol/` CDN 대체 UI + 회귀 테스트(#17). Run `49757267029` 3-job 성공 | `a8a0d1f` (PR #3) |
 | 12-16 17:44 | **업무 006 [1] Setup Script 개선**: 프로젝트 전용 `env-setup.sh` 원격 URL 검증·누락 시 `exit 1`·`python3 -m pip`·`quickjs` import 검증·2회 반복 및 오류 격리 테스트 통과 | VM 프로젝트 설정(저장소 외) |
 | 12-16 17:03 | **업무 004 PR #2 병합·운영 자동 배포 완료**: 공통 JS 테스트 6종(10→16종) + `check_today_stats`. Run `49749372662` 3-job 성공 | `6ebf5ce` (PR #2) |
 | 12-16 16:28 | **GitHub Actions 첫 운영 자동 배포 완료**: PR #1 merge, Run `49743905846` 3-job 성공 | `010eed5` (PR #1) |
@@ -62,7 +64,7 @@ PC·모바일·다른 AI(Gemini / Pickle / ChatGPT) 간 전환 시 특정 기기
 
 | # | 할 일 | 상태·위치 | 비고 |
 |---|---|---|---|
-| 1 | **Pages Source = `GitHub Actions` / 기본 브랜치 = `source` / `github-pages` `source` 허용** | ✅ **완료** | 정상 자동 배포 운영 중 (`a8a0d1f`) |
+| 1 | **Pages Source = `GitHub Actions` / 기본 브랜치 = `source` / `github-pages` `source` 허용** | ✅ **완료** | 정상 자동 배포 운영 중 (`1472421`) |
 | 2 | **신규 Remote 대화방 Setup Script 자동 실행 1회 검증** | ⬜ 대기 — 새 Remote 대화방에서 `/home/antigravity/env-setup.exit` (`0`) 및 `import quickjs` 확인 | 현재 세션 2회 반복·오류 격리만 검증됨 |
 | 3 | **(선택) Remote 내장 브라우저 직접 운영 검수용 허용** | ⬜ 선택 — `goldmir-95.github.io`에 대해 `execute_url` 허용 시 가능 | 미허용 시 터미널 `curl` MD5 대조 + 로컬 `dist/` 브라우저 검수 병행 |
 | 4 | **(향후 선택) Actions Node.js 20 경고 해소** | ⬜ 비차단(경고만) — `.github/workflows/deploy-pages.yml` 액션 버전 업그레이드 시 | 현재 Node 24 강제 실행으로 정상 동작 |
@@ -73,25 +75,24 @@ PC·모바일·다른 AI(Gemini / Pickle / ChatGPT) 간 전환 시 특정 기기
 
 | 순위 | 항목 | 근거/메모 |
 |---|---|---|
-| 1 | **6개 독립 허브 스크롤 복원 결함(`B-15`) 수정 (업무 008-B 예정)** | `lol`, `pokemon`, `maplestory`, `arc-raiders`, `tft`, `sts2` 뒤로가기(`600→0`)·새로고침(`450→0`) 스크롤 소실 재현됨 |
-| 2 | **허브 데이터 단일화·테스트 확대(로드맵 #10 잔여)** | `calendar`/`feed`/`my` 데이터 JSON 단일화 및 허브 인라인 JS 테스트(`B-2`·`B-5`) |
-| 3 | **`scripts/build.py` 점진적 모듈화** | `EXTRA_APPS`→`apps.json` 이관 및 `scripts/builder/` 분리(`dist/` 바이트 동등성 게이트 유지) |
-| 4 | **게임 허브 다국어(#20)** | 허브 14종이 한국어 단일. 1개(`silver-palace`)부터 `/{lang}/` 실험 권장 |
-| 5 | **ICS/알림(#13·#12) · 뽑기/천장 계산기(#14) · `/feed/` 관심 게임 분리(`B-1`)** | 기존 캘린더·공유 패턴 재사용 |
-| 6 | 장기 백로그 | 행동 분석 sink(#11), 가격 비교(#17), PWA(#18), 계정(#19), 실시간 인기(#21) — [ROADMAP.md](ROADMAP.md) |
+| 1 | **허브 데이터 단일화·테스트 확대(로드맵 #10 잔여)** | `calendar`/`feed`/`my` 데이터 JSON 단일화 및 허브 인라인 JS 테스트(`B-2`·`B-5`) |
+| 2 | **`scripts/build.py` 점진적 모듈화** | `EXTRA_APPS`→`apps.json` 이관 및 `scripts/builder/` 분리(`dist/` 바이트 동등성 게이트 유지) |
+| 3 | **게임 허브 다국어(#20)** | 허브 14종이 한국어 단일. 홈에서 `KR` 사전 안내 추가 완료, 다음 단계로 1개(`silver-palace`)부터 `/{lang}/` 실험 권장 |
+| 4 | **ICS/알림(#13·#12) · 뽑기/천장 계산기(#14) · `/feed/` 관심 게임 분리(`B-1`)** | 기존 캘린더·공유 패턴 재사용 |
+| 5 | 장기 백로그 | 행동 분석 sink(#11), 가격 비교(#17), PWA(#18), 계정(#19), 실시간 인기(#21) — [ROADMAP.md](ROADMAP.md) |
 
 ---
 
-## 5. 빌드 · 테스트 기준 결과 (`a8a0d1f` · `docs/ai-workflow-optimization`)
+## 5. 빌드 · 테스트 기준 결과 (`1472421` · `feat/home-experience-v2`)
 
 ```bash
-python3 scripts/build.py --clean         # dist/ 220파일 · build id 005d2916fd · 결정적 빌드
+python3 scripts/build.py --clean         # dist/ 220파일 · build id b6666f2a38 · 결정적 빌드
 python3 scripts/check_build.py           # 콘텐츠 114 · HTML 135 · 오류 0 · 경고 0
-python3 -W error tests/run_js_tests.py   # 17종 전부 통과
+python3 -W error tests/run_js_tests.py   # 19종 전부 통과
 ```
 
 - **환경**: Python 3.12 · `quickjs` 1.19.4 (`tests/requirements-dev.txt`).
-- **브라우저 점검**: 업무 005(360·390·768·1280·1920px, 다크/라이트, 뒤로가기 복원) 통과. 업무 008-A(6개 게임 허브 390·1280px 스크롤 점검) 완료 → [BUGS.md](BUGS.md) `B-15` 기록.
+- **브라우저 점검**: 업무 010(360·390·768·1280·1920px × `/ko/`·`/en/`·`/zh-hant/`, 다크/라이트 모드, 첫 방문·재방문·온보딩 저장/재실행/Escape, `/` 키보드 단축키, 성능 측정) 및 `tests/test_hub_scroll_browser.py` 통과.
 
 ---
 

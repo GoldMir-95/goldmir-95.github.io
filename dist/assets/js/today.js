@@ -92,18 +92,35 @@
     try { return JSON.parse(text); } catch (error) { return null; }
   }
 
+  function addDays(dayStr, days) {
+    var bits = String(dayStr || "").split("-");
+    if (bits.length < 3) return "";
+    var stamp = Date.UTC(Number(bits[0]), Number(bits[1]) - 1, Number(bits[2])) + days * 86400000;
+    var d = new Date(stamp);
+    return d.getUTCFullYear() + "-" + pad(d.getUTCMonth() + 1) + "-" + pad(d.getUTCDate());
+  }
+
   function setValue(key, value, missing) {
     var el = document.querySelector('[data-today-value="' + key + '"]');
     if (!el) return;
     el.textContent = missing ? "—" : String(value);
     var tile = el.closest ? el.closest("[data-today-tile]") : null;
-    if (tile) tile.className = String(tile.className || "").replace(/\s*is-empty/g, "") + (missing || value > 0 ? "" : " is-empty");
+    if (tile) {
+      var state = missing ? "missing" : (value > 0 ? "active" : "zero");
+      if (tile.setAttribute) tile.setAttribute("data-today-state", state);
+      tile.className = String(tile.className || "").replace(/\s*is-empty/g, "").replace(/\s*is-missing/g, "")
+        + (missing ? " is-missing" : (value > 0 ? "" : " is-empty"));
+      var card = document.querySelector("[data-today-card]");
+      var missingText = card && card.getAttribute ? (card.getAttribute("data-label-missing") || "") : "";
+      if (missing && missingText && tile.setAttribute) tile.setAttribute("title", missingText);
+    }
   }
 
   function apply() {
     var data = payload();
     if (!data) return;
     var today = data.date || todayText();
+    var soonLimit = addDays(today, 7);
     var favs = favourites();
     var scope = favs.length ? favs.map(function (item) { return String(item.slug); }) : null;
 
@@ -112,7 +129,8 @@
       return scope.indexOf(String(slug)) >= 0;
     }
 
-    /* --- 1) 미사용 쿠폰 --- */
+    /* --- 1) 미사용 쿠폰 + 7일 내 만료 임박(확인된 만료일이 있는 코드만) --- */
+    var expiringSoon = 0;
     if (data.codes !== null && data.codes !== undefined) {
       var used = read(USED_KEY, {}) || {};
       var codes = 0;
@@ -121,13 +139,18 @@
         if (!inScope(entry[1])) continue;
         if (used[entry[0] + ":" + entry[2]]) continue;
         codes += 1;
+        var endsDay = String(entry[3] || "").slice(0, 10);
+        if (endsDay && soonLimit && endsDay >= today && endsDay <= soonLimit) {
+          expiringSoon += 1;
+        }
       }
       setValue("codes", codes, false);
     } else {
       setValue("codes", 0, true);
     }
 
-    /* --- 2) 오늘 일정 --- */
+    /* --- 2) 오늘 일정 + 진행 중 이벤트/픽업 --- */
+    var ongoingEvents = 0;
     if (data.events !== null && data.events !== undefined) {
       var events = 0;
       for (var j = 0; j < data.events.length; j += 1) {
@@ -135,7 +158,11 @@
         if (!inScope(row[0])) continue;
         var start = String(row[1] || "").slice(0, 10);
         var end = String(row[2] || row[1] || "").slice(0, 10);
-        if (start <= today && today <= end) events += 1;
+        if (start <= today && today <= end) {
+          events += 1;
+          var kind = String(row[3] || "");
+          if (kind === "event" || kind === "banner") ongoingEvents += 1;
+        }
       }
       setValue("events", events, false);
     } else {
@@ -198,7 +225,7 @@
       setValue("news", 0, true);
     }
 
-    /* --- 기준 표시: 내 게임 N개 / 전체 게임 --- */
+    /* --- 기준 표시 + 확인 가능한 만료 임박/진행 중 이벤트 보조 칩 --- */
     var card = document.querySelector("[data-today-card]");
     var scopeEl = document.querySelector("[data-today-scope]");
     if (scopeEl && card) {
@@ -210,6 +237,26 @@
       } else if (allLabel) {
         scopeEl.textContent = allLabel;
         scopeEl.hidden = false;
+      }
+    }
+    var expEl = document.querySelector("[data-today-expiring]");
+    if (expEl && card) {
+      var expTpl = card.getAttribute("data-label-expiring") || "{n}";
+      if (expiringSoon > 0) {
+        expEl.textContent = expTpl.replace("{n}", String(expiringSoon));
+        expEl.hidden = false;
+      } else {
+        expEl.hidden = true;
+      }
+    }
+    var onEl = document.querySelector("[data-today-ongoing]");
+    if (onEl && card) {
+      var onTpl = card.getAttribute("data-label-ongoing") || "{n}";
+      if (ongoingEvents > 0) {
+        onEl.textContent = onTpl.replace("{n}", String(ongoingEvents));
+        onEl.hidden = false;
+      } else {
+        onEl.hidden = true;
       }
     }
   }

@@ -5,9 +5,22 @@
 
 ---
 
+## 2026-12-17
+
+### 09:40 — 업무 010 메인 홈 경험 v2 개선 및 회귀 테스트(#19) 추가 (브랜치 `feat/home-experience-v2`, PR 대기)
+- `site/static/js/onboarding.js` · `scripts/build.py`: 첫 방문 강제 모달 제거 → 메인 화면 내부 비차단형 인라인 관심 게임 선택 영역(`role="region"`)으로 전환(건너뛰기·닫기·Escape·재실행 시 기존 즐겨찾기 사전 선택, 기존 `nexa:onboarded:v1`·`nexa:favs:v1` 호환 유지).
+- `site/static/css/style.css` · `scripts/build.py`: 히어로 좌측 컬럼에 컴팩트 `오늘의 NEXA` 통합 및 여백 최적화로 **PC 1280×800 첫 화면에서 주요 게임 4종 표지 이미지·게임명 노출**, 모바일 360·390px 헤더 유틸리티 정리(`overflow 0px`). 인기 순위 오해 문구를 정직한 추천 표현(`추천 게임 허브`)으로 교정.
+- `site/static/js/hub.js`: 신규 방문자 빈 즐겨찾기 박스 자동 숨김, 재방문자 즐겨찾기·최근 방문 우선 노출.
+- `site/static/js/today.js` · `scripts/build.py` · `scripts/check_build.py`: 실제 확인 데이터 기반 7일 내 만료 임박 코드·진행 중 이벤트 보조 배지 추가 및 `0건`(`zero`) vs 미확인(`missing`, `—`) 상태 명시 구분(원본 게임·일정·코드 데이터 무변경).
+- `data/i18n.json` · `site/templates/base.html` · `site/static/js/app.js`: `/en/`·`/zh-hant/`에서 한국어 전용 도구·허브 링크에 사전 `KR` 배지·안내 표시(다국어 지원 `ananta` 제외), 상단 헤더 다크/라이트 테마 전환 버튼(`nexa:theme:v1`) 및 라이트 모드 스타일 추가.
+- `tests/run_js_tests.py`: 비차단 온보딩 테스트 갱신 및 `run_home_v2_regressions`(#19) 추가(총 19종 통과). Playwright 5해상도(360·390·768·1280·1920px) × 3언어 × 다크/라이트 모드 검증 통과.
+
+### 09:05 — PR #5 병합 및 운영 자동 배포 완료 (`1472421`, 커밋 `73170bd`)
+- `1472421`: PR #5(`fix/hub-scroll-restoration` → `source`) 정상 병합 및 Run `49939338860` 3-job(`build-and-test` → `prepare-pages` → `deploy`) 성공. 라이브 6개 허브(`/lol/`, `/pokemon/`, `/maplestory/`, `/arc-raiders/`, `/tft/`, `/sts2/`) HTTP 200 및 `dist/` MD5 6/6 일치 확인.
+
 ## 2026-12-16
 
-### 18:10 — 6개 독립 게임 허브 뒤로가기·새로고침 스크롤 복원 수정(`B-15`) 및 회귀 검증 추가 (브랜치 `fix/hub-scroll-restoration`, PR 대기)
+### 18:10 — 6개 독립 게임 허브 뒤로가기·새로고침 스크롤 복원 수정(`B-15`) 및 회귀 검증 추가 (`73170bd`, PR #5)
 - `site/extra/{lol,pokemon,maplestory,arc-raiders,tft,sts2}/index.html`: `history.scrollRestoration='manual'` 및 `resetTop()`(`window.scrollTo(0, 0)`) 제거, 초기 빈 해시 진입 시 기본 `#tab-*` 강제 기록 제거(`skipHash`/`keepHash`), `hashchange` 빈 해시 복귀 지원. 디자인·데이터·기존 기능(`lol/#champ=` 모달 등) 무변경.
 - `tests/run_js_tests.py`: `run_hub_scroll_restoration`(#18) 추가(총 18종 통과, 6개 허브 실제 `setTab` 동작 QuickJS 검증).
 - `tests/test_hub_scroll_browser.py`: Playwright Chromium 360·390·1280px × 6개 허브 실브라우저 회귀 테스트(최초 진입·뒤로/앞으로가기·탭 전환·새로고침·해시 직접 진입·`localStorage` 보존) 추가 및 통과.

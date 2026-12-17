@@ -179,12 +179,24 @@
     });
   }
 
+  function syncPersonalVisibility() {
+    var section = document.querySelector("[data-my-section]");
+    var personal = document.querySelector("[data-hub-personal]");
+    var hasFavs = favorites().length > 0;
+    var hasRecents = read(VISIT_KEY).some(function (item) { return item && item.slug && item.url; });
+    if (personal) personal.hidden = !hasFavs && !hasRecents;
+    if (section && section.setAttribute) {
+      section.setAttribute("data-has-personal", (hasFavs || hasRecents) ? "true" : "false");
+    }
+  }
+
   function renderFavorites() {
     markCards();
     var list = document.querySelector("[data-fav-list]");
     var empty = document.querySelector("[data-fav-empty]");
     var count = document.querySelector("[data-fav-count]");
     var clearBtn = document.querySelector("[data-fav-clear]");
+    var favBlock = document.querySelector("[data-fav-block]");
     if (!list) return;
     var items = favorites();
     list.innerHTML = "";
@@ -203,7 +215,9 @@
       count.hidden = items.length === 0;
     }
     if (clearBtn) clearBtn.hidden = items.length === 0;
+    if (favBlock) favBlock.hidden = items.length === 0;
     list.hidden = items.length === 0;
+    syncPersonalVisibility();
   }
 
   /* ---- 최근 방문 (chrome.js 가 남긴 기록) ---- */
@@ -225,6 +239,7 @@
       }, ""));
     });
     block.hidden = items.length === 0;
+    syncPersonalVisibility();
   }
 
   /* ---- 이벤트 ---- */

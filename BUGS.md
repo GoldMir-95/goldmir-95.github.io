@@ -46,9 +46,9 @@
 - `dist/_headers` 는 Cloudflare Pages·Netlify 규약. 현재 호스팅(GitHub Pages)은 무시한다.
 - 캐시·보안 헤더를 실제로 적용하려면 Cloudflare Pages 로 옮기거나 메타 태그/CSP를 HTML에 넣어야 한다.
 
-### B-5. 자동 테스트 공백 — 공통 JS 6종·UX 회귀 해소(2026-12-16), 허브 인라인 JS 잔여
-- `tests/run_js_tests.py` 는 기존 10종 + 공통 JS 6종 + UX 회귀 1종으로 **총 17종** 확대되었고, `scripts/check_build.py` 에 `check_today_stats` 게이트가 추가됐다.
-- **남은 테스트 공백**: `site/extra/*` 14개 허브의 인라인 스크립트 전체.
+### B-5. 자동 테스트 공백 — 공통 JS·UX·허브 스크롤·홈 v2 회귀 해소(2026-12-17), 허브 인라인 JS 잔여
+- `tests/run_js_tests.py` 는 기존 10종 + 공통 JS 6종 + UX 회귀 + 6허브 스크롤 회귀 + 홈 v2 회귀로 **총 19종** 확대되었고, `scripts/check_build.py` 에 `check_today_stats` 게이트가 추가됐다.
+- **남은 테스트 공백**: `site/extra/*` 14개 허브의 인라인 스크립트 전체(6개 허브 스크롤/탭 회귀 제외).
 - 허브 인라인 스크립트를 고치면 **브라우저에서 직접** 확인해야 한다(최소 390px·1280px 두 폭, 콘솔 에러 0).
 
 ### B-6. 콘텐츠 신선도가 수동이다
@@ -100,12 +100,12 @@
   3. **`/my/` 초기 해시 스크롤 오프셋** → `/my/`(및 `/codes/`·`/calendar/`) `setTab(name, skipHash)`·`/my/` `hashchange`·`.nx-tab scroll-margin-top` 적용(브라우저 기본 `scrollRestoration="auto"` 뒤로가기 스크롤 복원 유지).
   4. **`/lol/` 챔피언 썸네일 외부 CDN 의존** → `lol/index.html`에 capture-phase `error` 대체 UI(`.lol-img-fb` 모노그램 배지) 추가(정상 환경은 기존 이미지 유지).
 
-### B-15. 해결됨(2026-12-16, `fix/hub-scroll-restoration` PR 대기) — 6개 독립 게임 허브 뒤로가기·새로고침 시 스크롤 위치 소실
+### B-15. 해결됨(2026-12-17, PR #5 `1472421` · Run `49939338860` 운영 배포 완료) — 6개 독립 게임 허브 뒤로가기·새로고침 시 스크롤 위치 소실
 - **대상**: `site/extra/{lol,pokemon,maplestory,arc-raiders,tft,sts2}/index.html` (6개 허브 전부)
 - **조치**:
   - 6개 허브에서 `history.scrollRestoration = 'manual'` 및 `resetTop()`(`window.scrollTo(0, 0)`) 제거, 초기 빈 해시 진입 시 기본 `#tab-*` 강제 기록 제거(`skipHash` / `keepHash`), `hashchange` 빈 해시 복귀 지원.
-  - `tests/run_js_tests.py`에 실제 `setTab` 동작 검증(#18 `run_hub_scroll_restoration`) 추가(총 18종) 및 `tests/test_hub_scroll_browser.py`(Playwright Chromium 360·390·1280px 실브라우저 회귀 테스트) 추가.
-- **검증**: 360px·390px·1280px × 6개 허브에서 최초 진입(`y=0`), 뒤로가기·앞으로가기 스크롤 복원, 탭 전환 및 새로고침 복원, 해시 직접 진입(`h1` 가려짐 없음), `localStorage` 보존, `lol/#champ=ahri` 모달 딥링크 전부 통과.
+  - `tests/run_js_tests.py`에 실제 `setTab` 동작 검증(#18 `run_hub_scroll_restoration`) 추가 및 `tests/test_hub_scroll_browser.py`(Playwright Chromium 360·390·1280px 실브라우저 회귀 테스트) 추가.
+- **검증**: 360px·390px·1280px × 6개 허브 통과, PR #5 병합 후 라이브 6개 허브 HTTP 200·MD5 6/6 일치 확인.
 
 ---
 

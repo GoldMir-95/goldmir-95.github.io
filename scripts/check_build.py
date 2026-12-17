@@ -725,7 +725,9 @@ def validate_today_payload(payload: object, label: str, expected_task_defaults: 
         issues.append(f"{label}: today_stats.codes 파싱 실패(None 또는 비배열)")
     else:
         for idx, row in enumerate(codes):
-            if not (isinstance(row, list) and len(row) == 3 and all(isinstance(v, str) and v.strip() for v in row)):
+            ok_base = isinstance(row, list) and len(row) in (3, 4) and all(isinstance(v, str) and v.strip() for v in row[:3])
+            ok_end = (len(row) == 3) or (isinstance(row[3], str) and (row[3] == "" or bool(re.match(r"^\d{4}-\d{2}-\d{2}$", row[3]))))
+            if not (ok_base and ok_end):
                 issues.append(f"{label}: today_stats.codes[{idx}] 형식 오류 → {row!r}")
                 break
 
@@ -735,7 +737,9 @@ def validate_today_payload(payload: object, label: str, expected_task_defaults: 
         issues.append(f"{label}: today_stats.events 파싱 실패(None 또는 비배열)")
     else:
         for idx, row in enumerate(events):
-            if not (isinstance(row, list) and len(row) == 3 and all(isinstance(v, str) and v.strip() for v in row)):
+            ok_base = isinstance(row, list) and len(row) in (3, 4) and all(isinstance(v, str) and v.strip() for v in row[:3])
+            ok_kind = (len(row) == 3) or isinstance(row[3], str)
+            if not (ok_base and ok_kind):
                 issues.append(f"{label}: today_stats.events[{idx}] 형식 오류 → {row!r}")
                 break
             if not re.match(r"^\d{4}-\d{2}-\d{2}", row[1]) or not re.match(r"^\d{4}-\d{2}-\d{2}", row[2]):

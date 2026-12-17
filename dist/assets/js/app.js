@@ -91,5 +91,32 @@
     if (event.key === "Escape") closeSearch();
   });
 
-  window.__MIRUI__ = { openSearch: openSearch, closeSearch: closeSearch };
+  /* ---- 다크 / 라이트 테마 전환 ---- */
+  var THEME_KEY = "nexa:theme:v1";
+  function applyTheme(next) {
+    var mode = next === "light" ? "light" : "dark";
+    try {
+      if (document.documentElement) {
+        if (mode === "light") document.documentElement.setAttribute("data-theme", "light");
+        else document.documentElement.removeAttribute("data-theme");
+      }
+    } catch (e) {}
+    Array.prototype.forEach.call(document.querySelectorAll("[data-theme-toggle]"), function (btn) {
+      btn.setAttribute("aria-pressed", mode === "light" ? "true" : "false");
+    });
+  }
+  try {
+    var savedTheme = window.localStorage && window.localStorage.getItem(THEME_KEY);
+    if (savedTheme === "light" || savedTheme === "dark") applyTheme(savedTheme);
+  } catch (e) {}
+  Array.prototype.forEach.call(document.querySelectorAll("[data-theme-toggle]"), function (btn) {
+    btn.addEventListener("click", function () {
+      var cur = document.documentElement && document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+      var next = cur === "light" ? "dark" : "light";
+      applyTheme(next);
+      try { if (window.localStorage) window.localStorage.setItem(THEME_KEY, next); } catch (e) {}
+    });
+  });
+
+  window.__MIRUI__ = { openSearch: openSearch, closeSearch: closeSearch, applyTheme: applyTheme };
 })();

@@ -1384,10 +1384,12 @@ def run_onboarding() -> int:
         return ctx
 
     problems = []
-    # 시나리오 A: 첫 방문 자동 열림 → 2개 선택 → 1개 해제 → 저장 및 이벤트 전파
+    # 시나리오 A: 첫 방문 시 비차단형 영역 자동 열림(body 스크롤 잠금 없음) → 2개 선택 → 1개 해제 → 저장 및 이벤트 전파
     ctx_a = make_ctx({})
-    if ctx_a.eval('__root.hidden') is not False or not ctx_a.eval('document.body.classList.contains("is-onboard-open")'):
-        problems.append("첫 방문 시 온보딩 모달이 자동으로 열리지 않음")
+    if ctx_a.eval('__root.hidden') is not False:
+        problems.append("첫 방문 시 비차단형 온보딩 영역이 자동으로 열리지 않음")
+    if ctx_a.eval('document.body.classList.contains("is-onboard-open")'):
+        problems.append("비차단형 온보딩에서 body.is-onboard-open 스크롤 잠금이 남아 있음")
     if ctx_a.eval('__done.disabled') is not True:
         problems.append("미선택 상태에서 완료 버튼이 비활성화되지 않음")
     ctx_a.eval('__cards[0]._h.click(); __cards[1]._h.click();')
@@ -1401,12 +1403,12 @@ def run_onboarding() -> int:
         problems.append(f"선택 저장 결과 불일치: {saved_favs}")
     if not saved_onboard or saved_onboard.get("v") != 1:
         problems.append(f"nexa:onboarded:v1 저장 실패: {saved_onboard}")
-    if ctx_a.eval('__root.hidden') is not True or ctx_a.eval('document.body.classList.contains("is-onboard-open")'):
-        problems.append("저장 후 모달이 닫히지 않음")
+    if ctx_a.eval('__root.hidden') is not True:
+        problems.append("저장 후 온보딩 영역이 접히지 않음")
     if {e["type"] for e in dispatched} != {"storage", "nexa:favs"}:
         problems.append(f"저장 후 동기화 이벤트 누락: {dispatched}")
 
-    # 시나리오 B: 건너뛰기 → 재방문 열기 버튼 → Escape 닫기
+    # 시나리오 B: 건너뛰기 → 재실행 버튼으로 다시 열기(기존 즐겨찾기 반영) → Escape 닫기
     ctx_b = make_ctx({})
     ctx_b.eval('__skip._h.click();')
     if ctx_b.eval('__root.hidden') is not True or ctx_b.eval('window.localStorage.getItem("nexa:favs:v1")') is not None:
@@ -1414,28 +1416,31 @@ def run_onboarding() -> int:
     if not ctx_b.eval('window.localStorage.getItem("nexa:onboarded:v1")'):
         problems.append("건너뛰기 후 nexa:onboarded:v1 미기록")
     ctx_b.eval('__opener._h.click({ preventDefault: function () {} });')
-    if ctx_b.eval('__root.hidden') is not False:
+    if ctx_b.eval('__root.hidden') is not False or ctx_b.eval('__opener.getAttribute("aria-expanded")') != "true":
         problems.append("재오픈 버튼([data-onboard-open]) 동작 실패")
     ctx_b.eval('__docHandlers.keydown({ key: "Escape" });')
-    if ctx_b.eval('__root.hidden') is not True:
-        problems.append("Escape 키로 모달 닫기 실패")
+    if ctx_b.eval('__root.hidden') is not True or ctx_b.eval('__opener.getAttribute("aria-expanded")') != "false":
+        problems.append("Escape 키로 온보딩 닫기 실패")
 
     # 시나리오 C: 재방문(nexa:onboarded:v1 존재) 시 자동 노출 금지
     ctx_c = make_ctx({"nexa:onboarded:v1": '{"v":1}'})
     if ctx_c.eval('__root.hidden') is not True:
-        problems.append("재방문 사용자에게 온보딩 모달이 다시 열림")
+        problems.append("재방문 사용자에게 온보딩 영역이 다시 열림")
 
-    # 시나리오 D: 기존 즐겨찾기 보유 시 자동 노출 금지 + onboarded 자동 기록
+    # 시나리오 D: 기존 즐겨찾기 보유 시 자동 노출 금지 + onboarded 기록 + 재열기 시 기존 선택 유지
     ctx_d = make_ctx({"nexa:favs:v1": '[{"slug":"lol"}]'})
     if ctx_d.eval('__root.hidden') is not True or not ctx_d.eval('window.localStorage.getItem("nexa:onboarded:v1")'):
         problems.append("기존 즐겨찾기 보유 사용자 처리 오류")
+    ctx_d.eval('__opener._h.click({ preventDefault: function () {} });')
+    if ctx_d.eval('__cards[1].getAttribute("aria-pressed")') != "true":
+        problems.append("재열기 시 기존 즐겨찾기(lol)가 선택 상태로 동기화되지 않음")
 
     # 시나리오 E: 손상된 storage JSON 에서도 크래시 없이 초기화
     ctx_e = make_ctx({"nexa:favs:v1": "{broken", "nexa:onboarded:v1": "{broken"})
     if ctx_e.eval('__root.hidden') is not False:
         problems.append("손상된 storage 에서 첫 방문 복구 실패")
 
-    print(f"[js] onboarding.js — 첫방문·선택저장·건너뛰기·재방문·예외복구 {'OK' if not problems else '오류'}")
+    print(f"[js] onboarding.js — 비차단첫방문·선택저장·건너뛰기·재실행·예외복구 {'OK' if not problems else '오류'}")
     for problem in problems:
         print(f"[js] 실패: {problem}", file=sys.stderr)
     return 0 if not problems else 1
@@ -1966,6 +1971,139 @@ def run_hub_scroll_restoration() -> int:
     return 0 if not problems else 1
 
 
+def run_home_v2_regressions() -> int:
+    """업무 010(홈 경험 v2) 회귀 검증: 테마 전환·Today 만료/진행/미확인·비차단 온보딩·KR 언어 배지."""
+    problems: list[str] = []
+
+    # 1) app.js 다크/라이트 테마 토글 및 localStorage(nexa:theme:v1) 복원
+    app_src = (JS / "app.js").read_text(encoding="utf-8")
+    ctx_theme = quickjs.Context()
+    ctx_theme.eval(r'''
+    var window = globalThis;
+    var __store = {};
+    window.localStorage = {
+      getItem: function (k) { return Object.prototype.hasOwnProperty.call(__store, k) ? __store[k] : null; },
+      setItem: function (k, v) { __store[k] = String(v); },
+      removeItem: function (k) { delete __store[k]; }
+    };
+    var __rootAttrs = {};
+    var __btnListeners = {};
+    var __themeBtn = {
+      _attrs: {},
+      setAttribute: function (k, v) { this._attrs[k] = String(v); },
+      getAttribute: function (k) { return this._attrs[k] || null; },
+      addEventListener: function (ev, fn) { (__btnListeners[ev] = __btnListeners[ev] || []).push(fn); }
+    };
+    var document = {
+      documentElement: {
+        setAttribute: function (k, v) { __rootAttrs[k] = String(v); },
+        getAttribute: function (k) { return __rootAttrs[k] || null; },
+        removeAttribute: function (k) { delete __rootAttrs[k]; }
+      },
+      getElementById: function () { return null; },
+      querySelector: function (sel) { return sel === "[data-theme-toggle]" ? __themeBtn : null; },
+      querySelectorAll: function (sel) { return sel === "[data-theme-toggle]" ? [__themeBtn] : []; },
+      addEventListener: function () {}
+    };
+    window.addEventListener = function () {};
+    ''')
+    ctx_theme.eval(app_src)
+    ctx_theme.eval('(__btnListeners.click || []).forEach(function (fn) { fn(); });')
+    if ctx_theme.eval('__rootAttrs["data-theme"]') != "light" or ctx_theme.eval('__store["nexa:theme:v1"]') != "light":
+        problems.append("테마 토글 1회 클릭 후 light 모드 및 nexa:theme:v1 저장 실패")
+    if ctx_theme.eval('__themeBtn._attrs["aria-pressed"]') != "true":
+        problems.append("라이트 모드 전환 시 aria-pressed='true' 미반영")
+    ctx_theme.eval('(__btnListeners.click || []).forEach(function (fn) { fn(); });')
+    if ctx_theme.eval('__rootAttrs["data-theme"]') is not None or ctx_theme.eval('__store["nexa:theme:v1"]') != "dark":
+        problems.append("테마 토글 재클릭 후 dark 복귀 실패")
+
+    # 2) today.js 만료 임박(7일 이내)·진행 중 이벤트 배지 및 0건 vs 미확인(missing) 상태 구분
+    today_src = (JS / "today.js").read_text(encoding="utf-8")
+    ctx_today = quickjs.Context()
+    ctx_today.eval(r'''
+    var window = globalThis;
+    window.localStorage = { getItem: function () { return null; }, setItem: function () {} };
+    window.addEventListener = function () {};
+    function mkEl(tag, attrs) {
+      return {
+        tagName: tag, hidden: false, textContent: "", className: "",
+        _attrs: attrs || {},
+        setAttribute: function (k, v) { this._attrs[k] = String(v); },
+        getAttribute: function (k) { return Object.prototype.hasOwnProperty.call(this._attrs, k) ? this._attrs[k] : null; },
+        closest: function (sel) { return this._tile && sel === "[data-today-tile]" ? this._tile : null; }
+      };
+    }
+    var __tiles = { codes: mkEl("a"), events: mkEl("a"), tasks: mkEl("a"), news: mkEl("a") };
+    var __vals = { codes: mkEl("span"), events: mkEl("span"), tasks: mkEl("span"), news: mkEl("span") };
+    for (var __k in __vals) __vals[__k]._tile = __tiles[__k];
+    var __expEl = mkEl("a");
+    var __ongEl = mkEl("a");
+    var __scopeEl = mkEl("span");
+    var __card = mkEl("section", {
+      "data-label-all": "전체 게임",
+      "data-label-mine": "내 게임 {n}개",
+      "data-label-expiring": "7일 내 만료 임박 {n}건",
+      "data-label-ongoing": "진행 중 이벤트 {n}건",
+      "data-label-missing": "데이터 미확인"
+    });
+    var __data = {
+      date: "2026-12-17",
+      codes: [
+        ["silver", "silver-palace", "SP1", "2026-12-19"],
+        ["lol", "lol", "L1", "2027-01-30"]
+      ],
+      events: [
+        ["genshin", "2026-12-15", "2026-12-25", "event"],
+        ["wuwa", "2026-12-17", "2026-12-17", "patch"]
+      ],
+      tasks: null,
+      news: []
+    };
+    var __dataEl = { textContent: JSON.stringify(__data) };
+    var document = {
+      querySelector: function (sel) {
+        if (sel === "[data-today-data]") return __dataEl;
+        if (sel === "[data-today-card]") return __card;
+        if (sel === "[data-today-scope]") return __scopeEl;
+        if (sel === "[data-today-expiring]") return __expEl;
+        if (sel === "[data-today-ongoing]") return __ongEl;
+        for (var k in __vals) {
+          if (sel === '[data-today-value="' + k + '"]') return __vals[k];
+        }
+        return null;
+      }
+    };
+    ''')
+    ctx_today.eval(today_src)
+    if ctx_today.eval('__expEl.hidden') is not False or "1" not in ctx_today.eval('__expEl.textContent'):
+        problems.append(f"만료 임박(7일 내) 배지 계산 오류: hidden={ctx_today.eval('__expEl.hidden')}, text={ctx_today.eval('__expEl.textContent')!r}")
+    if ctx_today.eval('__ongEl.hidden') is not False or "1" not in ctx_today.eval('__ongEl.textContent'):
+        problems.append(f"진행 중 이벤트 배지 계산 오류: hidden={ctx_today.eval('__ongEl.hidden')}, text={ctx_today.eval('__ongEl.textContent')!r}")
+    if ctx_today.eval('__tiles.tasks._attrs["data-today-state"]') != "missing" or ctx_today.eval('__vals.tasks.textContent') != "—":
+        problems.append("null 데이터(미확인) 상태 구분 실패")
+    if ctx_today.eval('__tiles.news._attrs["data-today-state"]') != "zero" or ctx_today.eval('__vals.news.textContent') != "0":
+        problems.append("0건(빈 배열) 상태 구분 실패")
+
+    # 3) 빌드된 다국어 홈 HTML 정합성: 비차단 온보딩 · 한국어 전용 도구 KR 배지 정확성
+    ko_html = (ROOT / "dist" / "ko" / "index.html").read_text(encoding="utf-8")
+    en_html = (ROOT / "dist" / "en" / "index.html").read_text(encoding="utf-8")
+    zh_html = (ROOT / "dist" / "zh-hant" / "index.html").read_text(encoding="utf-8")
+    if 'class="nx-lang-badge"' in ko_html:
+        problems.append("/ko/ 홈에 불필요한 .nx-lang-badge 가 노출됨")
+    for code, html in (("en", en_html), ("zh-hant", zh_html)):
+        if html.count('class="nx-lang-badge"') < 10:
+            problems.append(f"/{code}/ 홈 한국어 전용 도구 KR 배지 개수 부족")
+        if 'role="region"' not in html or 'role="dialog" aria-modal="true" aria-labelledby="onboard-title"' in html:
+            problems.append(f"/{code}/ 홈 온보딩이 비차단 region 이 아님")
+        if 'class="today-kr-note"' not in html:
+            problems.append(f"/{code}/ 홈 Today 영역 한국어 안내 문구 누락")
+
+    print(f"[js] 홈 v2 회귀(테마·Today만료/진행/미확인·비차단온보딩·KR배지) — {'OK' if not problems else '오류'}")
+    for problem in problems:
+        print(f"[js] 실패: {problem}", file=sys.stderr)
+    return 0 if not problems else 1
+
+
 def main() -> int:
     codes = [
         run_calculator(), run_characters_filter(), run_map_filter(), run_search_filter(),
@@ -1973,6 +2111,7 @@ def main() -> int:
         run_visit_recorder(), run_analytics(),
         run_nexa_sync(), run_shared_data(), run_today(), run_onboarding(),
         run_hub_tools(), run_app(), run_ux_regressions(), run_hub_scroll_restoration(),
+        run_home_v2_regressions(),
     ]
     if any(codes):
         print("[js] 일부 테스트 실패", file=sys.stderr)
