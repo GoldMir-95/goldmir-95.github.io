@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko" data-theme="dark">
+<html lang="ko" data-theme="dark" data-nxs-game="lol">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -506,7 +506,9 @@
   @media (max-width: 700px) { .nx-utils #report-btn { display: none; } }
   @media (max-width: 520px) { .report-actions .btn { flex: 1 1 100%; } }
 </style>
-<link rel="stylesheet" href="/assets/css/nexa-chrome.css?v=57adc99a33">
+<link rel="stylesheet" href="/assets/css/nexa-chrome.css?v=f69aabf6d8">
+<link rel="stylesheet" href="/assets/css/nexa-image-system.css?v=f69aabf6d8">
+<script src="/assets/js/nexa-image-system.js?v=f69aabf6d8"></script>
 </head>
 <body>
 
@@ -1059,7 +1061,7 @@
       var c = rows[i];
       html += '<li class="combo-item' + (state.activeChamp === i ? ' is-active' : '') + '" role="option" aria-selected="' + (state.activeChamp === i) + '"'
         + ' data-champ-opt="' + esc(c.id) + '"><button type="button" tabindex="-1" data-open-champ="' + esc(c.id) + '" data-pick-champ="' + esc(c.id) + '">'
-        + '<img src="' + esc(c.square) + '" alt="" data-fb="' + esc(c.name) + '" width="24" height="24" loading="lazy">'
+        + '<img src="' + esc(c.square) + '" alt="" data-fb="' + esc(c.name) + '" width="24" height="24" loading="lazy" decoding="async">'
         + '<span>' + esc(c.name) + '<small>' + esc(c.nameEn || c.en) + ' · ' + esc(c.role) + '</small></span></button></li>';
     }
     if (!rows.length) html = '<li class="combo-empty" role="presentation">일치하는 챔피언이 없습니다. 영문명(mundo)이나 초성(ㅈㅋㅅ)으로도 찾아 보세요.</li>';
@@ -1375,7 +1377,7 @@
       var c = D.champs[i];
       html += '<li><button type="button" data-open-champ="' + esc(c.id) + '" onclick="openModal(\'' + c.id + '\', this)"'
         + ' aria-label="' + esc(c.name) + ' · 에디터 추천 ' + esc(c.tier) + ' 티어 · 상세 빌드" title="' + esc(c.name) + ' · 에디터 추천 ' + esc(c.tier) + ' 티어">'
-        + '<img src="' + esc(c.square) + '" alt="" data-fb="' + esc(c.name) + '" width="48" height="48" loading="lazy"><b>' + esc(c.tier) + '</b></button></li>';
+        + '<img src="' + esc(c.square) + '" alt="" data-fb="' + esc(c.name) + '" width="48" height="48" loading="lazy" decoding="async"><b>' + esc(c.tier) + '</b></button></li>';
     }
     document.getElementById('strip-art').innerHTML = html;
   }
@@ -1440,7 +1442,7 @@
       var sc = champScore(c);
       html += '<button type="button" class="row" data-open-champ="' + esc(c.id) + '" onclick="openModal(\'' + c.id + '\', this)" aria-label="' + esc(c.name) + ' 상세 빌드 열기 · 에디터 추천 티어 ' + esc(c.tier) + ' · NEXA 평가 점수 ' + (sc == null ? '없음' : sc + '점') + '">'
         + '<span class="rk">' + (i + 1) + '</span>'
-        + '<img class="pf" src="' + esc(c.square) + '" alt="" data-fb="' + esc(c.name) + '" width="40" height="40" loading="lazy">'
+        + '<img class="pf" src="' + esc(c.square) + '" alt="" data-fb="' + esc(c.name) + '" width="40" height="40" loading="lazy" decoding="async">'
         + '<span class="nm"><strong>' + esc(c.name) + '</strong><small>' + esc(c.role) + ' · 증강 ' + Object.keys(c.augScores || {}).length + '종 평가</small></span>'
         + '<span class="tier ' + (c.tier === 'S+' ? 'splus' : c.tier === 'S' ? 's' : 'a') + '" title="에디터 추천 티어">' + esc(c.tier) + '</span>'
         + '<span class="wr"><b>' + (sc == null ? '—' : sc + '점') + '</b><span class="bar is-teal"><i style="width:' + (sc == null ? 0 : Math.min(100, Math.max(0, (sc - 80) * 5))) + '%"></i></span></span>'
@@ -1501,7 +1503,7 @@
       for (var m = 0; m < mates.length; m++) {
         portraits += '<button type="button" data-open-champ="' + esc(mates[m].id) + '" onclick="openModal(\'' + mates[m].id + '\', this)"'
           + ' aria-label="' + esc(mates[m].name) + ' 상세 빌드 열기" title="' + esc(mates[m].name) + ' · ' + scoreOf(mates[m], a.name) + '점">'
-          + '<img src="' + esc(mates[m].square) + '" alt="" data-fb="' + esc(mates[m].name) + '" width="26" height="26" loading="lazy"></button>';
+          + '<img src="' + esc(mates[m].square) + '" alt="" data-fb="' + esc(mates[m].name) + '" width="26" height="26" loading="lazy" decoding="async"></button>';
       }
       var syn = synergyOf(a, mates);
       html += '<article class="aug ' + gradeClass(a.grade) + '" data-aug-card="' + esc(a.name) + '">'
@@ -1524,7 +1526,7 @@
       var r = D.solo[i];
       html += '<div class="srow">'
         + '<span class="rk">' + r.rank + '</span>'
-        + '<img class="pf" src="' + esc(r.square) + '" alt="" data-fb="' + esc(r.name) + '" width="34" height="34" loading="lazy">'
+        + '<img class="pf" src="' + esc(r.square) + '" alt="" data-fb="' + esc(r.name) + '" width="34" height="34" loading="lazy" decoding="async">'
         + '<span><strong style="font-size:13px">' + esc(r.name) + '</strong></span>'
         + '<span class="ps"><b>' + r.ps.toFixed(2) + '</b><span class="bar"><i style="width:' + Math.min(100, (r.ps - 50) * 14) + '%"></i></span></span>'
         + '<span class="cells"><span><i>승</i>' + esc(r.win) + '</span><span><i>픽</i>' + esc(r.pick) + '</span><span><i>밴</i>' + esc(r.ban) + '</span></span>'
@@ -1544,7 +1546,7 @@
       for (var i = 0; i < c.builds.base.items.length; i++) {
         var it = c.builds.base.items[i];
         core += (i ? '<span class="arrow">›</span>' : '') + (it.img
-          ? '<img src="' + esc(it.img) + '" alt="' + esc(it.name) + '" width="30" height="30" loading="lazy" title="' + esc(it.name) + '">'
+          ? '<img src="' + esc(it.img) + '" alt="' + esc(it.name) + '" width="30" height="30" loading="lazy" decoding="async" title="' + esc(it.name) + '">'
           : '<span class="mod zero">' + esc(it.name) + '</span>');
       }
       rail.innerHTML = '<div class="champ-card">'
@@ -1605,26 +1607,26 @@
       builds += '<button type="button" class="flex-card' + (state.build === key ? ' is-on' : '') + '" aria-pressed="' + (state.build === key) + '"'
         + ' data-build="' + esc(key) + '" data-build-champ="' + esc(c.id) + '">'
         + '<span class="fc-tag">' + esc(vb.label) + '</span>'
-        + (vflex && vflex.img ? '<img src="' + esc(vflex.img) + '" alt="" data-fb="' + esc(vflex.name) + '" width="30" height="30" loading="lazy">' : '')
+        + (vflex && vflex.img ? '<img src="' + esc(vflex.img) + '" alt="" data-fb="' + esc(vflex.name) + '" width="30" height="30" loading="lazy" decoding="async">' : '')
         + '<span>' + esc(vflex ? vflex.name : '—') + '</span>'
         + '<span class="fc-slot">3코어</span></button>';
     }
     var spells = '';
     for (var s = 0; s < c.spells.length; s++) {
-      spells += '<div class="spell"><img src="' + esc(c.spells[s].img) + '" alt="' + esc(c.spells[s].name) + '" width="38" height="38" loading="lazy"><b>' + esc(c.spells[s].key) + '</b></div>';
+      spells += '<div class="spell"><img src="' + esc(c.spells[s].img) + '" alt="' + esc(c.spells[s].name) + '" width="38" height="38" loading="lazy" decoding="async"><b>' + esc(c.spells[s].key) + '</b></div>';
     }
     var coreItems = '';
     for (var ci = 0; ci < Math.min(2, b.items.length); ci++) {
       var coreItem = b.items[ci];
       coreItems += (ci ? '<span class="arrow">›</span>' : '') + '<span class="tree-item">'
-        + (coreItem.img ? '<img src="' + esc(coreItem.img) + '" alt="' + esc(coreItem.name) + '" width="40" height="40" loading="lazy">'
+        + (coreItem.img ? '<img src="' + esc(coreItem.img) + '" alt="' + esc(coreItem.name) + '" width="40" height="40" loading="lazy" decoding="async">'
           : '<span class="mod zero" style="height:40px;display:grid;place-items:center;width:40px">?</span>')
         + '<span>' + esc(coreItem.name) + '</span></span>';
     }
     var flexItem = b.items[2] || null;
     var flexHtml = flexItem
       ? '<span class="tree-item">'
-        + (flexItem.img ? '<img src="' + esc(flexItem.img) + '" alt="' + esc(flexItem.name) + '" width="40" height="40" loading="lazy">'
+        + (flexItem.img ? '<img src="' + esc(flexItem.img) + '" alt="' + esc(flexItem.name) + '" width="40" height="40" loading="lazy" decoding="async">'
           : '<span class="mod zero" style="height:40px;display:grid;place-items:center;width:40px">?</span>')
         + '<span>' + esc(flexItem.name) + '</span></span>'
       : '<span class="tree-item"><span>확인된 3코어 없음</span></span>';
@@ -1637,7 +1639,7 @@
     }
     var share = champHash(c.id);
     document.getElementById('modal-box').innerHTML = '<div class="m-hero">'
-      + '<img src="' + esc(c.splash) + '" alt="' + esc(c.name) + ' 스플래시" loading="lazy">'
+      + '<img src="' + esc(c.splash) + '" alt="' + esc(c.name) + ' 스플래시" loading="lazy" decoding="async">'
       + '<button type="button" class="m-close" data-close="1" aria-label="닫기">✕</button>'
       + '<div class="m-title"><img src="' + esc(c.square) + '" alt="" width="46" height="46">'
       + '<div><h3 id="m-title">' + esc(c.name) + '</h3><small>' + esc(c.title) + ' · ' + esc(c.role) + ' · ' + esc(c.tier) + ' · 에디터 추천 티어</small></div></div></div>'
@@ -1645,7 +1647,7 @@
       + '<div class="m-actions"><button type="button" class="btn btn-mini" data-copy-link="' + esc(c.id) + '">🔗 링크 복사</button>'
       + '<span class="m-url" title="이 챔피언 상세로 바로 열리는 주소">' + esc(share) + '</span>'
       + '<span class="copy-note" data-copy-note="1" role="status" aria-live="polite"></span></div>'
-      + '<div class="spells"><div class="spell"><img src="' + esc(c.passive.img) + '" alt="' + esc(c.passive.name) + '" width="38" height="38" loading="lazy"><b>P</b></div>'
+      + '<div class="spells"><div class="spell"><img src="' + esc(c.passive.img) + '" alt="' + esc(c.passive.name) + '" width="38" height="38" loading="lazy" decoding="async"><b>P</b></div>'
       + spells + '<span class="spell-names">' + c.spells.map(function (x) { return esc(x.name); }).join(' · ') + '</span></div>'
       + '<div class="mod-grid"><div><span>가하는 피해</span><b>' + esc(c.mod.dealt) + '</b></div><div><span>받는 피해</span><b>' + esc(c.mod.taken) + '</b></div>'
       + '<div><span>스킬 가속</span><b>' + esc(c.mod.haste) + '</b></div><div><span>회복·보호막</span><b>' + esc(c.mod.heal) + '</b></div></div>'
@@ -1906,6 +1908,6 @@
   init();
 })();
 </script>
-<script src="/assets/js/chrome.js?v=57adc99a33" defer></script>
+<script src="/assets/js/chrome.js?v=f69aabf6d8" defer></script>
 </body>
 </html>
