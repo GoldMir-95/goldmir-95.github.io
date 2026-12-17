@@ -2457,13 +2457,13 @@
   }
 
   /* ---------------- 탭 · 테마 ---------------- */
-  function setTab(name) {
+  function setTab(name, skipHash) {
     state.tab = name;
     ['decks', 'items', 'aug'].forEach(function (t) {
       document.getElementById('view-' + t).hidden = (t !== name);
       document.getElementById('tab-' + t).setAttribute('aria-selected', String(t === name));
     });
-    if (history.replaceState) history.replaceState(null, '', '#tab-' + name);
+    if (!skipHash && history.replaceState) history.replaceState(null, '', '#tab-' + name);
   }
   function toggleTheme() {
     var html = document.documentElement;
@@ -2497,18 +2497,14 @@
   renderAugments();
 
   var hash = location.hash.replace('#', '');
-  if (hash === 'tab-items') setTab('items');
-  else if (hash === 'tab-aug') setTab('aug');
-  else setTab('decks');
-  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-  var resetTop = function () { if (location.hash.indexOf('#tab-') === 0) window.scrollTo(0, 0); };
-  resetTop();
-  window.addEventListener('load', function () { setTimeout(resetTop, 0); });
+  if (hash === 'tab-items') setTab('items', true);
+  else if (hash === 'tab-aug') setTab('aug', true);
+  else setTab('decks', true);
   window.addEventListener('hashchange', function () {
     var h = location.hash.replace('#', '');
-    if (h === 'tab-items') setTab('items');
-    else if (h === 'tab-aug') setTab('aug');
-    else if (h === 'tab-decks') setTab('decks');
+    if (h === 'tab-items') setTab('items', true);
+    else if (h === 'tab-aug') setTab('aug', true);
+    else if (h === 'tab-decks' || !h) setTab('decks', true);
   });
 })();
 </script>

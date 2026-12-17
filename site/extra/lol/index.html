@@ -1811,18 +1811,18 @@
       setTab(raw.slice(4), false, true);
     } else {
       setTab('mayhem', false, true);
-      setHash(tabHash('mayhem'));
     }
-    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-    function resetTop() { if (location.hash.indexOf('#tab-') === 0) window.scrollTo(0, 0); }
-    resetTop();
-    window.addEventListener('load', function () { setTimeout(resetTop, 0); });
     window.addEventListener('hashchange', function () {
       var h = String(location.hash || '').replace(/^#/, '');
       var m = /^champ=(.+)$/i.exec(h);
       if (m) {
         var cid = resolveChampId(decodeURIComponent(m[1]));
         if (cid && state.modal !== cid) openModal(cid, null);
+        return;
+      }
+      if (!h) {
+        if (state.modal) closeModal(true);
+        setTab('mayhem', false, true);
         return;
       }
       if (h.indexOf('tab-') !== 0) return;

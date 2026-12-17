@@ -60,15 +60,16 @@
 
 ---
 
-## 5. 테스트 스위트 (`tests/run_js_tests.py`, 17종)
+## 5. 테스트 스위트 (`tests/run_js_tests.py` 18종 + 브라우저 회귀)
 
-| 테스트 함수 | 검증 대상 | 실행 명령 |
+| 테스트 함수 / 스크립트 | 검증 대상 | 실행 명령 |
 |---|---|---|
 | `run_calculator`, `run_characters_filter`, `run_map_filter`, `run_genre_filter` | 멀티언어 게임 모듈 4종 | `python3 -W error tests/run_js_tests.py` |
 | `run_search_filter`, `run_search_index`, `run_search_ui` | 검색 엔진·354항목 색인·검색 UI | (상동) |
 | `run_hub_personal`, `run_visit_recorder`, `run_analytics` | 홈 개인화·방문 기록·행동 집계 | (상동) |
 | `run_nexa_sync`, `run_shared_data`, `run_today`, `run_onboarding`, `run_hub_tools`, `run_app` | 공통 JS 핵심 회귀 6종 | (상동) |
-| `run_ux_regressions` | 다국어 즐겨찾기·모바일 칩·Today 줄바꿈·MY/Codes/Calendar 스크롤(`scrollRestoration="manual"` 금지)·LoL 대체 UI | (상동) |
+| `run_ux_regressions`, `run_hub_scroll_restoration` | 다국어 즐겨찾기·모바일 칩·Today 줄바꿈·LoL 대체 UI·허브 9종(`my`/`codes`/`calendar` + 6개 게임 허브) 스크롤/탭 회귀 | (상동) |
+| `tests/test_hub_scroll_browser.py` | 6개 독립 허브 × 360·390·1280px 실브라우저 스크롤·탭·해시·`localStorage` 회귀 (Playwright) | `python3 tests/test_hub_scroll_browser.py` |
 
 ---
 

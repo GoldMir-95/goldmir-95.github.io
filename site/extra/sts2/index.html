@@ -1216,7 +1216,7 @@
 
   /* ---------------- 탭 · 테마 ---------------- */
   var TABS = ['cards', 'builds', 'patch'];
-  function setTab(name) {
+  function setTab(name, skipHash) {
     if (TABS.indexOf(name) < 0) name = 'cards';
     state.tab = name;
     for (var i = 0; i < TABS.length; i++) {
@@ -1226,7 +1226,7 @@
       if (panel) panel.hidden = t !== name;
       if (btn) btn.setAttribute('aria-selected', String(t === name));
     }
-    if (history.replaceState) history.replaceState(null, '', '#tab-' + name);
+    if (!skipHash && history.replaceState) history.replaceState(null, '', '#tab-' + name);
   }
   function toggleTheme() {
     var html = document.documentElement;
@@ -1264,11 +1264,12 @@
   renderGallery();
 
   var hash = (location.hash || '').replace('#tab-', '');
-  setTab(TABS.indexOf(hash) >= 0 ? hash : 'cards');
-  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  setTab(TABS.indexOf(hash) >= 0 ? hash : 'cards', true);
   window.addEventListener('hashchange', function () {
-    var h = (location.hash || '').replace('#tab-', '');
-    if (TABS.indexOf(h) >= 0 && h !== state.tab) setTab(h);
+    var rawH = location.hash || '';
+    var h = rawH.replace('#tab-', '');
+    if (!rawH) { if (state.tab !== 'cards') setTab('cards', true); }
+    else if (TABS.indexOf(h) >= 0 && h !== state.tab) setTab(h, true);
   });
 })();
 </script>
