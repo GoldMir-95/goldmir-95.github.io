@@ -1,6 +1,6 @@
 # HANDOFF.md — 다음 AI가 30초 안에 이어받는 문서
 
-> 최종 갱신 **2026-12-16 18:10 KST** · 운영 `https://goldmir-95.github.io/`
+> 최종 갱신 **2026-12-17 09:20 KST** · 운영 `https://goldmir-95.github.io/`
 > 시작 순서: **[AGENTS.md](AGENTS.md) → 이 문서(`HANDOFF.md`) → [FILE_MAP.md](FILE_MAP.md)**
 
 ---
@@ -10,16 +10,16 @@
 | 항목 | 현재 상태 |
 |---|---|
 | **운영 저장소 URL** | `https://github.com/GoldMir-95/goldmir-95.github.io.git` (별칭 무관, `git remote -v`로 URL 확인) |
-| **최신 운영 배포 (`source`)** | `9c0563e` (PR #4 병합 · Run `49759580255` 3-job 성공) |
+| **최신 운영 배포 (`source`)** | `1472421` (PR #5 병합 — 6개 허브 스크롤 복원 `B-15` 정리) |
 | **롤백 아카이브 (`main`)** | `5ca217a` (직접 push 금지, 비상 롤백 전용) |
-| **현재 작업 브랜치** | `fix/hub-scroll-restoration` (기준 `source` = `9c0563e`, **PR 검토 대기 — 미병합**) |
-| **진행 중인 업무 번호** | 업무 008-B (`B-15` 6개 독립 허브 스크롤 복원 수정 및 회귀 테스트 추가) |
-| **마지막 완료 작업** | PR #4(`docs/ai-workflow-optimization`) `source` 병합 및 배포 완료 (`9c0563e`) |
-| **미완료 작업** | ① `fix/hub-scroll-restoration` PR 검토·병합 ② 신규 Remote 대화방 Setup Script 자동 실행 1회 확인 |
+| **현재 작업 브랜치** | `fix/content-freshness-20261217` (기준 `source` = `1472421`, **PR 검토 대기 — 미병합**) |
+| **진행 중인 업무 번호** | 업무 011 — 콘텐츠 최신성·자동갱신 점검(검증된 데이터만 갱신, 코드·일정·피드 확인 시각 갱신) |
+| **마지막 완료 작업** | PR #5(`fix/hub-scroll-restoration`) `source` 병합(`1472421`) 및 B-15 종료 |
+| **미완료 작업** | ① `fix/content-freshness-20261217` PR 검토·병합 ② 코드·일정 자동 수집은 미구축(수동 점검만) ③ 신규 Remote 대화방 Setup Script 자동 실행 1회 확인 |
 | **다음 작업 우선순위** | 1) 허브 데이터 단일화·테스트 확대(`B-2`·`B-5`) 2) `scripts/build.py` 점진적 모듈화 3) 업무 009 경쟁력 분석 기반 핵심 기능 우선순위 착수 |
-| **미해결 오류 요약** | `B-1`(`/feed/` 관심 게임 합산), `B-2`(허브·가이드 이중 데이터), `B-5`(허브 인라인 JS 테스트 잔여 공백) — 전체는 [BUGS.md](BUGS.md) |
-| **최신 검증 결과** | `build.py --clean` (`005d2916fd`) · `check_build.py` **오류 0 / 경고 0** · `run_js_tests.py` **18종 통과** · `test_hub_scroll_browser.py` **6허브 × 3해상도(360·390·1280px) 통과** |
-| **관련 PR** | 병합 완료: PR #1(`010eed5`), PR #2(`6ebf5ce`), PR #3(`a8a0d1f`), PR #4(`9c0563e`) · 검토 대기: `fix/hub-scroll-restoration` 신규 PR |
+| **미해결 오류 요약** | `B-1`(`/feed/` 관심 게임 합산), `B-2`(허브·가이드 이중 데이터), `B-5`(허브 인라인 JS 테스트 잔여 공백), `B-6`(콘텐츠 신선도 수동) — 전체는 [BUGS.md](BUGS.md) |
+| **최신 검증 결과** | `build.py --clean` · `check_build.py` **오류 0 / 경고 0** · `run_js_tests.py` **18종 통과** · `test_hub_scroll_browser.py` **6허브 × 3해상도 통과** (2026-12-17 09:20 콘텐츠 점검분 포함) |
+| **관련 PR** | 병합 완료: PR #1~#5(`1472421`) · 검토 대기: `fix/content-freshness-20261217` 신규 PR |
 | **다른 AI 주의사항** | `dist/`·`main` 직접 수정 금지 · `.github/workflows/*` 임의 변경 금지 · Pickle 정각 자동화 `paused: true` 유지 · **WIP 상태 `source` 병합·운영 배포 절대 금지** |
 
 ---
@@ -47,6 +47,7 @@ PC·모바일·다른 AI(Gemini / Pickle / ChatGPT) 간 전환 시 특정 기기
 
 | 시점 | 내용 | 커밋 / PR |
 |---|---|---|
+| 12-17 09:20 | **업무 011 콘텐츠 최신성 전수 점검 + 검증분만 갱신**: 원신 7.3 코드 3종 추가(34→37), 스타레일 코드 만료 12-18 00:59 정정, 명조 4.0 점검 시각 오류(05:00~12:00) 수정, TFT 19.2·메이플 1.2.422 완료 반영, 피드 16건·일정 23건 정합화, [reports/content-freshness-2026-12-17.md](reports/content-freshness-2026-12-17.md) | `fix/content-freshness-20261217` (PR 대기) |
 | 12-16 18:10 | **업무 008-B `B-15` 6개 독립 허브 스크롤 복원 수정 + 회귀 테스트(#18 & 실브라우저)**: `lol`·`pokemon`·`maplestory`·`arc-raiders`·`tft`·`sts2` `scrollRestoration="manual"`/`resetTop` 제거 및 `skipHash` 적용, 360·390·1280px 실브라우저 + JS 18종 검증 통과 | `fix/hub-scroll-restoration` (PR 대기) |
 | 12-16 18:04 | **PR #4 병합 및 배포 완료 (`docs/ai-workflow-optimization`)**: `FILE_MAP.md` 신설·멀티 디바이스 인수인계·문서 효율화·6개 허브 점검(`B-15`) 기록. Run `49759580255` 3-job 성공 | `9c0563e` (PR #4) |
 | 12-16 17:51 | **업무 005 PR #3 운영 자동 배포 완료**: 모바일 요약 칩·다국어 즐겨찾기/`Today on NEXA`·`/my/`·`/codes/`·`/calendar/` 초기 스크롤(뒤로가기 복원 유지)·`/lol/` CDN 대체 UI + 회귀 테스트(#17). Run `49757267029` 3-job 성공, 라이브 12경로 HTTP 200·MD5 일치 | `a8a0d1f` (PR #3) |

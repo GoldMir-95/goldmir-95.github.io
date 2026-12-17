@@ -5,6 +5,16 @@
 
 ---
 
+## 2026-12-17
+
+### 09:20 — 콘텐츠 최신성 전수 점검 및 검증된 데이터 갱신 (브랜치 `fix/content-freshness-20261217`, PR 대기)
+- `site/static/js/nexa-shared-data.js`: 확인 시각 `2026-12-17 09:20 KST`로 갱신. 원신 7.3 배포 코드 3종(`TSARITSASCALLTOARMS`·`AMONGSNEZHNAYA`·`ULBBS93Q1I7R`) 추가(활성 34→37), `TSARITSASCALLTOARMS`는 공식 공지 표기로 만료 `2027-01-16 00:59 KST` 등록. 스타레일 `2026HYFXOXO`·`REDVELVETFR1` 만료를 날짜(12-17)에서 정확 시각 `2026-12-18 00:59 KST`(원문 12-17 23:59 UTC+8)로 정정. `GS73XIABBB`·`GS73XOQOTQ` 중복 보상 제보 주석, `AZHGG7H2ZQZS`·`CDOF4X83H7X2`는 추적기 만료 분류·공식 미확인이라 "확인 중" 표시. 명조 `WUTHERINGGIFT` 출처를 12-17 확인 추적기로 교체, `SILVERPALACESPB` 상충 근거 병기.
+- `site/extra/calendar/index.html`: 스타레일 코드 만료를 `2026-12-18T00:59`로 이동, **명조 4.0 점검 시각 오류 수정**(05:00~12:00 KST, 기존 "06:00~13:00"은 환산 오류) 및 공식 라운지 출처로 교체, 롤토체스 19.2 주석·출처를 공식 패치 노트로 정정, 원신 7.3 Discord Quest 일정 추가(22→23건), 확인 시각·noscript·JSON-LD FAQ의 지난 문구 정정.
+- `site/extra/feed/index.html`: 원신 7.3·메이플 1.2.422를 "예정"에서 "적용 완료"로 전환(지난 일정이 예정처럼 노출되던 문제), 12-17 디스코드 퀘스트 항목 추가(15→16건), 좌측 목록·noscript 문구 정정.
+- `data/i18n.json`·`data/apps.json`·`site/extra/my/index.html`: 활성 코드 37개·일정 23건·피드 16건으로 수치 정합화, 확인 날짜 갱신.
+- `reports/content-freshness-2026-12-17.md`: 게임별 점검표·출처·미확인 항목·자동 갱신 진단 기록.
+- 검증: `build.py --clean` · `check_build.py` 오류 0/경고 0 · `run_js_tests.py` 18종 통과. `source` 병합·운영 배포는 하지 않음(PR 검토 대기).
+
 ## 2026-12-16
 
 ### 18:10 — 6개 독립 게임 허브 뒤로가기·새로고침 스크롤 복원 수정(`B-15`) 및 회귀 검증 추가 (브랜치 `fix/hub-scroll-restoration`, PR 대기)

@@ -485,7 +485,7 @@
     .my-code { font-size: 11px; }
   }
 </style>
-<link rel="stylesheet" href="/assets/css/nexa-chrome.css?v=005d2916fd">
+<link rel="stylesheet" href="/assets/css/nexa-chrome.css?v=6e0fa9857e">
 </head>
 <body>
 
@@ -786,7 +786,7 @@
           <p class="my-empty" id="codes-empty" hidden>아직 안 쓴 코드가 없습니다. 코드 센터에서 새 코드를 확인하세요.</p>
           <p class="nx-note" id="codes-note">
             코드와 만료일은 <a href="/codes/">리딤 코드 센터</a>와 같은 공용 데이터(2026-12-16 10:00 KST 확인)를 그대로 읽습니다.
-            전체 활성 34개와 만료 29개를 함께 담고 있어 수량이 같고, 여기서 <b>사용 완료</b>를 체크하면 코드 센터에서도 같은 코드가 사용 처리됩니다.
+            전체 활성 37개와 만료 29개를 함께 담고 있어 수량이 같고, 여기서 <b>사용 완료</b>를 체크하면 코드 센터에서도 같은 코드가 사용 처리됩니다.
             만료 표기는 정확한 시각이 공지된 코드만 시간을 세고, 날짜만 공지된 코드는 <b>“YYYY-MM-DD 만료 예정 · 시각 미공지”</b>,
             확인되지 않은 코드는 <b>“만료일 미정”</b>, 오류 제보가 있는 코드는 <b>“사용 가능 여부 확인 중”</b>으로 적습니다.
           </p>
@@ -1059,8 +1059,8 @@
   </div>
 </footer>
 
-<script src="/assets/js/nexa-shared-data.js?v=005d2916fd"></script>
-<script src="/assets/js/nexa-sync.js?v=005d2916fd"></script>
+<script src="/assets/js/nexa-shared-data.js?v=6e0fa9857e"></script>
+<script src="/assets/js/nexa-sync.js?v=6e0fa9857e"></script>
 <script>
 (function () {
   "use strict";
@@ -1238,7 +1238,7 @@
   ];
 
   /* ================================================================== 코드 */
-  /* 리딤 코드는 site/static/js/nexa-shared-data.js 한 곳에서 읽습니다(활성 34개 + 만료 29개).
+  /* 리딤 코드는 site/static/js/nexa-shared-data.js 한 곳에서 읽습니다(활성 37개 + 만료 29개).
      코드 센터와 같은 데이터·같은 localStorage 키(nexa:codes:used)를 쓰므로 수량과 만료 표기가 항상 같습니다. */
   var CODE_DATA = window.NEXA_CODES || null;
   var CODES = CODE_DATA ? CODE_DATA.active.slice(0) : [];
@@ -4037,6 +4037,6 @@
   window.setInterval(tickClock, 60000);
 })();
 </script>
-<script src="/assets/js/chrome.js?v=005d2916fd" defer></script>
+<script src="/assets/js/chrome.js?v=6e0fa9857e" defer></script>
 </body>
 </html>
