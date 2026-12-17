@@ -249,16 +249,25 @@
   @media (max-width: 520px) { .st-tl-row { grid-template-columns: 1fr; gap: 4px; } }
 
   /* ---------------------------------------------------------------- 갤러리 */
-  .st-gal { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
-  .st-shot {
-    position: relative; display: grid; place-items: center; gap: 2px; aspect-ratio: 16/9;
-    border: 1px solid var(--line); border-radius: 8px; text-decoration: none; overflow: hidden;
-    background: radial-gradient(120% %90 at 20% -10%, color-mix(in srgb, var(--gold) 16%, transparent), transparent 62%),
+  /* 중복 링크 6개 → 스팀 상점 공식 스크린샷으로 가는 링크 1개 */
+  .st-store-link {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    min-height: 76px; padding: 14px 16px; text-decoration: none;
+    border: 1px solid var(--line); border-radius: 10px;
+    background: radial-gradient(120% 90% at 20% -10%, color-mix(in srgb, var(--gold) 16%, transparent), transparent 62%),
       linear-gradient(160deg, #171a24, #0d0f15 82%);
   }
-  .st-shot:hover { border-color: var(--line-2); }
-  .st-shot-no { font-size: 20px; font-weight: 800; color: color-mix(in srgb, var(--gold) 46%, #fff 54%); line-height: 1; }
-  .st-shot-lb { font-family: var(--mono); font-size: 9px; letter-spacing: .1em; color: var(--text-3); text-transform: uppercase; }
+  .st-store-link:hover { border-color: var(--line-2); }
+  .st-store-link:focus-visible { border-color: var(--gold); outline: 2px solid var(--gold-2); outline-offset: 2px; }
+  .st-store-txt { display: grid; gap: 3px; min-width: 0; }
+  .st-store-txt b { font-size: 14px; line-height: 1.3; color: var(--text); }
+  .st-store-txt small { font-size: 11.5px; line-height: 1.4; color: var(--text-2); }
+  .st-store-go { flex: none; font-family: var(--mono); font-size: 10px; letter-spacing: .1em; color: var(--gold-2); text-transform: uppercase; }
+  @media (max-width: 520px) {
+    .st-store-link { min-height: 68px; padding: 12px 13px; gap: 8px; }
+    .st-store-txt b { font-size: 13.2px; }
+    .st-store-txt small { font-size: 10.8px; }
+  }
   .st-titleplate {
     display: grid; place-items: center; gap: 4px; text-align: center; overflow: hidden;
     background: radial-gradient(120% 90% at 24% -10%, color-mix(in srgb, var(--gold) 22%, transparent), transparent 64%),
@@ -679,8 +688,11 @@
     <div class="nx-card">
       <div class="nx-ch"><h3>공식 스크린샷</h3><span class="nx-sp">스팀 상점</span></div>
       <div class="nx-cb">
-        <div class="st-gal" id="gallery"></div>
-        <p class="nx-note" style="margin-top:8px">공식 스크린샷 6장은 Mega Crit 스팀 상점 미디어에서 봅니다. NEXA는 이미지 파일을 복제하지 않고 링크만 둡니다.</p>
+        <a class="st-store-link" id="gallery" href="https://store.steampowered.com/app/2868840/" target="_blank" rel="noopener nofollow" aria-label="Steam에서 슬레이 더 스파이어 2 공식 스크린샷 보기">
+          <span class="st-store-txt"><b>Steam에서 공식 스크린샷 보기</b><small>Mega Crit 스팀 상점 미디어 · 공식 스크린샷 6장</small></span>
+          <span class="st-store-go">Steam ↗</span>
+        </a>
+        <p class="nx-note" style="margin-top:8px">공식 스크린샷 6장은 Mega Crit 스팀 상점 미디어에서 봅니다. NEXA는 이미지 파일을 복제하지 않고 링크 하나만 둡니다.</p>
       </div>
     </div>
 
@@ -813,9 +825,6 @@
     buildChar: CHARS.length ? CHARS[0].id : 'ironclad',
     tier: 'all', arch: null, picks: {}
   };
-
-  var SHOT_COUNT = 6;
-  var STORE_URL = 'https://store.steampowered.com/app/2868840/';
 
   var COOP = [
     { c: '아이언클래드', list: ['Blaze', 'Demonic Shield', 'Outrage', 'Tank', 'Midnight'] },
@@ -1246,19 +1255,8 @@
     }
   }
 
-  /* ---------------- 갤러리 (스팀 상점 링크) ----------------
+  /* 갤러리는 정적 링크 1개(#gallery)로 두어 JS 없이도 포커스·이동이 되게 합니다.
      Mega Crit 스크린샷 파일을 직접 불러오지 않고, 스팀 상점 미디어로 보냅니다. */
-  function renderGallery() {
-    var box = byId('gallery');
-    if (!box) return;
-    var h = '';
-    for (var i = 0; i < SHOT_COUNT; i++) {
-      h += '<a class="st-shot" href="' + STORE_URL + '" target="_blank" rel="noopener nofollow" ' +
-        'aria-label="스팀 상점에서 슬레이 더 스파이어 2 스크린샷 보기 (' + (i + 1) + '/' + SHOT_COUNT + ')">' +
-        '<span class="st-shot-no">' + (i + 1) + '</span><span class="st-shot-lb">Steam ↗</span></a>';
-    }
-    box.innerHTML = h;
-  }
 
   /* ---------------- 탭 · 테마 ---------------- */
   var TABS = ['cards', 'builds', 'patch'];
@@ -1302,7 +1300,6 @@
   renderArchList();
   renderBuilder();
   renderStatics();
-  renderGallery();
 
   var hash = (location.hash || '').replace('#tab-', '');
   setTab(TABS.indexOf(hash) >= 0 ? hash : 'cards', true);
