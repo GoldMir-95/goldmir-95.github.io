@@ -1,30 +1,30 @@
 # HANDOFF.md — 다음 AI가 30초 안에 이어받는 문서
 
-> 최종 갱신 **2026-12-16 18:10 KST** · 운영 `https://goldmir-95.github.io/`
+> 최종 갱신 **2026-12-17 14:40 KST** · 운영 `https://goldmir-95.github.io/`
 > 시작 순서: **[AGENTS.md](AGENTS.md) → 이 문서(`HANDOFF.md`) → [FILE_MAP.md](FILE_MAP.md)**
 
 ---
 
 ## PR 검수 인수인계
 
-작업 재개 시 [열린 PR](https://github.com/GoldMir-95/goldmir-95.github.io/pulls)과 [이슈](https://github.com/GoldMir-95/goldmir-95.github.io/issues)를 먼저 확인한다. 아래 상태표는 과거 기록이며 원격 HEAD와 다르면 원격을 기준으로 한다. 기준 커밋 1472421에서 #5 병합을 확인했다. 숙제 기록은 #8, 쿠폰 집계는 #9, 화면 캡처 절차는 #10에서 추적한다. PR의 Actions 실행에서 home-pr-번호-SHA를 확인한다. 보관 기간은 7일이다.
+작업 재개 시 [열린 PR](https://github.com/GoldMir-95/goldmir-95.github.io/pulls)과 [이슈](https://github.com/GoldMir-95/goldmir-95.github.io/issues)를 먼저 확인한다. 아래 상태표는 과거 기록이며 원격 HEAD와 다르면 원격을 기준으로 한다. 기준 커밋 fab1188에서 #11 병합을 확인했다. 숙제 기록은 #8, 쿠폰 집계는 #9, 화면 캡처 절차는 #10에서 추적한다. PR의 Actions 실행에서 home-pr-번호-SHA를 확인한다. 보관 기간은 7일이다.
 
 ## 0. 현재 작업 상태 보드 (멀티 디바이스 · AI 교대 기준)
 
 | 항목 | 현재 상태 |
 |---|---|
 | **운영 저장소 URL** | `https://github.com/GoldMir-95/goldmir-95.github.io.git` (별칭 무관, `git remote -v`로 URL 확인) |
-| **최신 운영 배포 (`source`)** | `9c0563e` (PR #4 병합 · Run `49759580255` 3-job 성공) |
+| **최신 운영 배포 (`source`)** | `fab1188` (PR #11 병합 — PR 화면 캡처 워크플로) |
 | **롤백 아카이브 (`main`)** | `5ca217a` (직접 push 금지, 비상 롤백 전용) |
-| **현재 작업 브랜치** | `fix/hub-scroll-restoration` (기준 `source` = `9c0563e`, **PR 검토 대기 — 미병합**) |
-| **진행 중인 업무 번호** | 업무 008-B (`B-15` 6개 독립 허브 스크롤 복원 수정 및 회귀 테스트 추가) |
-| **마지막 완료 작업** | PR #4(`docs/ai-workflow-optimization`) `source` 병합 및 배포 완료 (`9c0563e`) |
-| **미완료 작업** | ① `fix/hub-scroll-restoration` PR 검토·병합 ② 신규 Remote 대화방 Setup Script 자동 실행 1회 확인 |
+| **현재 작업 브랜치** | `fix/content-freshness-20261217` (기준 `source` = `fab1188`, **PR 검토 대기 — 미병합**, 14:40 사용률 정정 커밋) |
+| **진행 중인 업무 번호** | 업무 011-B — 리딤 코드 신뢰성 개선(5단계 상태 판정·공식 확인 기준 기본 집계, 홈 연동은 B-17로 잔여) / 업무 012 사전 설계 보완(문서만) |
+| **마지막 완료 작업** | 12-17 14:40 PR #6 사용률 정정(만료된 사용 기록 제외·누적 보존) / PR #5(`fix/hub-scroll-restoration`) `source` 병합(`1472421`) 및 B-15 종료 |
+| **미완료 작업** | ① `fix/content-freshness-20261217` PR 검토·병합 ② `B-17` 홈 '오늘의 NEXA' 집계 연동(`build.py`·`today.js` — PR #6 금지 영역, 별도 작업 필요) ③ 코드·일정 자동 수집은 미구축(업무 012 설계만, 구현 금지) ④ 신규 Remote 대화방 Setup Script 자동 실행 1회 확인 |
 | **다음 작업 우선순위** | 1) 허브 데이터 단일화·테스트 확대(`B-2`·`B-5`) 2) `scripts/build.py` 점진적 모듈화 3) 업무 009 경쟁력 분석 기반 핵심 기능 우선순위 착수 |
-| **미해결 오류 요약** | `B-1`(`/feed/` 관심 게임 합산), `B-2`(허브·가이드 이중 데이터), `B-5`(허브 인라인 JS 테스트 잔여 공백) — 전체는 [BUGS.md](BUGS.md) |
-| **최신 검증 결과** | `build.py --clean` (`005d2916fd`) · `check_build.py` **오류 0 / 경고 0** · `run_js_tests.py` **18종 통과** · `test_hub_scroll_browser.py` **6허브 × 3해상도(360·390·1280px) 통과** |
-| **관련 PR** | 병합 완료: PR #1(`010eed5`), PR #2(`6ebf5ce`), PR #3(`a8a0d1f`), PR #4(`9c0563e`) · 검토 대기: `fix/hub-scroll-restoration` 신규 PR |
-| **다른 AI 주의사항** | `dist/`·`main` 직접 수정 금지 · `.github/workflows/*` 임의 변경 금지 · Pickle 정각 자동화 `paused: true` 유지 · **WIP 상태 `source` 병합·운영 배포 절대 금지** |
+| **미해결 오류 요약** | `B-1`(`/feed/` 관심 게임 합산), `B-2`(허브·가이드 이중 데이터), `B-5`(허브 인라인 JS 테스트 잔여 공백), `B-6`(콘텐츠 신선도 수동) — 전체는 [BUGS.md](BUGS.md) |
+| **최신 검증 결과** | `build.py --clean` · `check_build.py` **오류 0 / 경고 0** · `run_js_tests.py` **19종 통과** · `tests/verify_codes_b19.py` **통과**(사용/취소·7일/2일 경계·만료 전후·상태 제외·게임 선택 범위·활성=total−만료·★즐겨찾기 범위·탭 복귀 재집계·코드 센터/MY UI) · **Playwright 실제 브라우저 16화면(390/1280) 콘솔 오류 0·가로 스크롤 0** — 2026-12-17 13:40 활성 표시·즐겨찾기 반영 · 14:40 사용률 50%→0%→100%→0%(막대+텍스트) 실화면 확인 |
+| **관련 PR** | 병합 완료: PR #1~#5(`1472421`) · 검토 대기: `fix/content-freshness-20261217` 신규 PR |
+| **다른 AI 주의사항** | `dist/`·`main` 직접 수정 금지 · `.github/workflows/*` 임의 변경 금지 · Pickle 정각 자동화 `paused: true` 유지 · **WIP 상태 `source` 병합·운영 배포 절대 금지** · **PR #7(`feat/home-experience-v2`, Gemini 홈 개편)과 PR #6이 `HANDOFF.md`·`CHANGELOG.md`·`dist/**` 132파일에서 충돌** → 한쪽 병합 후 다른 쪽은 `source` 리베이스 + `build.py --clean` 재빌드 필요 · `data/i18n.json`·`BUGS.md`는 다른 hunk라 자동 병합 가능 · **브라우저 검증 환경**: 이 워크스페이스 Chromium은 `libnspr4` 등 시스템 라이브러리가 없어 그대로는 실행되지 않는다. Debian trixie `.deb`를 풀어 둔 `/workspace/.deblibs/root/usr/lib/x86_64-linux-gnu`를 `LD_LIBRARY_PATH`에 넣으면 Playwright가 뜬다(검증 스크립트 `/workspace/.qa-b19/browser_check.py`). |
 
 ---
 
@@ -51,6 +51,11 @@ PC·모바일·다른 AI(Gemini / Pickle / ChatGPT) 간 전환 시 특정 기기
 
 | 시점 | 내용 | 커밋 / PR |
 |---|---|---|
+| 12-17 12:00 | **PR #6 추가 리뷰 반영**: 최신 `source`(`fab1188`) 병합(양쪽 기록 보존, dist 재빌드) · `summarize()` 3번째 인자 게임 범위 · 코드 센터 KPI/요약/`#rail-soon`을 선택 게임으로 재그림 · MY 요약 임박 수 범위·전체 참고치 병기 · `visibilitychange`/`focus`/`pageshow`에서 저장값 변화 없이 현재 시각 재집계 · 회귀 테스트 확장(전체 2 → A 선택 1 → 사용 0 → 취소 1 → 만료 후 탭 복귀 0) | `fix/content-freshness-20261217` (PR #6) |
+| 12-17 11:14 | **B-19 PR #6 리뷰 반영**: `summarize()` urgent/soon을 `official_active`·미사용·기한 내 코드만으로 한정, 코드 센터 KPI/마감 임박·MY 임박 배지 정합, `tests/verify_codes_b19.py` 추가(사용/취소·7일/2일 경계·만료 전후·상태 제외) | `fix/content-freshness-20261217` (PR #6) |
+| 12-17 10:06 | **업무 011-B 리딤 코드 신뢰성 개선**: 5단계 상태(`official_active`·`user_reported_success`·`unverified`·`verifying_expiry`·`expired`) 공통 판정 `classifyCodeStatus`·`getEligibleCodes`·`getCodesByStatus`·`summarize().eligible` 추가, 코드 센터·MY 기본 미사용 수를 공식 확인 기준으로 변경·상태 배지/분리 목록·하드코딩 개수 제거·조건부 안내 문구. `B-17`은 데이터·판정 준비 완료·홈(`build.py`/`today.js`) 연동 대기로 "진행 중" | `fix/content-freshness-20261217` (PR #6) |
+| 12-17 10:05 | **업무 011-A 추가 검증**: 빌드 220파일 확인(383=오집계), 피드 항목별 확인 시각 복원, 명조 4.0 공식 영문 공지(UTC+8→KST) 교차 확인, 코드 37개 상태 분류(공식 20·성공제보 1·미검증 10·확인중 6·만료 0)·홈/MY 집계 이슈 `B-17` | `fix/content-freshness-20261217` (PR #6) |
+| 12-17 09:20 | **업무 011 콘텐츠 최신성 전수 점검 + 검증분만 갱신**: 원신 7.3 코드 3종 추가(34→37), 스타레일 코드 만료 12-18 00:59 정정, 명조 4.0 점검 시각 오류(05:00~12:00) 수정, TFT 19.2·메이플 1.2.422 완료 반영, 피드 16건·일정 23건 정합화, [reports/content-freshness-2026-12-17.md](reports/content-freshness-2026-12-17.md) | `fix/content-freshness-20261217` (PR 대기) |
 | 12-16 18:10 | **업무 008-B `B-15` 6개 독립 허브 스크롤 복원 수정 + 회귀 테스트(#18 & 실브라우저)**: `lol`·`pokemon`·`maplestory`·`arc-raiders`·`tft`·`sts2` `scrollRestoration="manual"`/`resetTop` 제거 및 `skipHash` 적용, 360·390·1280px 실브라우저 + JS 18종 검증 통과 | `fix/hub-scroll-restoration` (PR 대기) |
 | 12-16 18:04 | **PR #4 병합 및 배포 완료 (`docs/ai-workflow-optimization`)**: `FILE_MAP.md` 신설·멀티 디바이스 인수인계·문서 효율화·6개 허브 점검(`B-15`) 기록. Run `49759580255` 3-job 성공 | `9c0563e` (PR #4) |
 | 12-16 17:51 | **업무 005 PR #3 운영 자동 배포 완료**: 모바일 요약 칩·다국어 즐겨찾기/`Today on NEXA`·`/my/`·`/codes/`·`/calendar/` 초기 스크롤(뒤로가기 복원 유지)·`/lol/` CDN 대체 UI + 회귀 테스트(#17). Run `49757267029` 3-job 성공, 라이브 12경로 HTTP 200·MD5 일치 | `a8a0d1f` (PR #3) |

@@ -2379,14 +2379,14 @@
       "zh-Hant": "版本時間軸"
     },
     "hub.codes.note": {
-      "ko": "상시 갱신 · 2026-12-16 확인",
-      "en": "Kept current · checked 2026-12-16",
-      "zh-Hant": "持續更新 · 2026-12-16 確認"
+      "ko": "상시 갱신 · 전체 점검 2026-12-17",
+      "en": "Kept current · page reviewed 2026-12-17",
+      "zh-Hant": "持續更新 · 整頁檢查 2026-12-17"
     },
     "hub.codes.card": {
-      "ko": "게임 5종 활성 코드 34개 · 원클릭 복사 · 사용 완료 체크 · 만료 코드 분리",
-      "en": "34 live codes across 5 games · one-click copy · used marks · expired split",
-      "zh-Hant": "5 款遊戲 34 組有效兌換碼 · 一鍵複製 · 已用標記 · 過期分開"
+      "ko": "게임 5종 활성 코드 37개(공식 확인 20 · 제보·확인 중 17) · 원클릭 복사 · 사용 완료 체크 · 만료 코드 분리",
+      "en": "37 listed codes across 5 games (20 official · 17 reported or under check) · one-click copy · used marks · expired split",
+      "zh-Hant": "5 款遊戲 37 組收錄兌換碼（官方確認 20 · 回報或確認中 17） · 一鍵複製 · 已用標記 · 過期分開"
     },
     "hub.codes.genre": {
       "ko": "쿠폰 · 유틸리티",
@@ -2409,14 +2409,14 @@
       "zh-Hant": "輸入方式"
     },
     "hub.calendar.note": {
-      "ko": "매일 갱신 · 2026-12-16 확인",
-      "en": "Updated daily · checked 2026-12-16",
-      "zh-Hant": "每日更新 · 2026-12-16 確認"
+      "ko": "매일 갱신 · 전체 점검 2026-12-17",
+      "en": "Updated daily · page reviewed 2026-12-17",
+      "zh-Hant": "每日更新 · 整頁檢查 2026-12-17"
     },
     "hub.calendar.card": {
-      "ko": "일정 22건 · 월간 달력 · 픽업·점검·코드 만료 · 내 시간대 환산",
-      "en": "22 events · monthly view · banners, maintenance, code expiry · local timezone",
-      "zh-Hant": "22 項行程 · 月曆 · 卡池、維護、兌換碼到期 · 自動換算本地時間"
+      "ko": "일정 23건 · 월간 달력 · 픽업·점검·코드 만료 · 내 시간대 환산",
+      "en": "23 events · monthly view · banners, maintenance, code expiry · local timezone",
+      "zh-Hant": "23 項行程 · 月曆 · 卡池、維護、兌換碼到期 · 自動換算本地時間"
     },
     "hub.calendar.genre": {
       "ko": "일정 · 유틸리티",
@@ -2474,14 +2474,14 @@
       "zh-Hant": "遊戲助手"
     },
     "hub.feed.note": {
-      "ko": "매일 갱신 · 2026-12-16 확인",
-      "en": "Updated daily · checked 2026-12-16",
-      "zh-Hant": "每日更新 · 2026-12-16 確認"
+      "ko": "매일 갱신 · 전체 점검 2026-12-17",
+      "en": "Updated daily · page reviewed 2026-12-17",
+      "zh-Hant": "每日更新 · 整頁檢查 2026-12-17"
     },
     "hub.feed.card": {
-      "ko": "게임 11종 최신 업데이트 15건 · 패치·점검·출시 타임라인 · 이번 주 필터 · 공식 공지 출처",
-      "en": "15 latest updates across 11 games · patch, maintenance and launch timeline · this-week filter · official sources",
-      "zh-Hant": "11 款遊戲 15 則最新更新 · 改版、維護、上市時間軸 · 本週篩選 · 官方公告來源"
+      "ko": "게임 11종 최신 업데이트 16건 · 패치·점검·출시 타임라인 · 이번 주 필터 · 공식 공지 출처",
+      "en": "16 latest updates across 11 games · patch, maintenance and launch timeline · this-week filter · official sources",
+      "zh-Hant": "11 款遊戲 16 則最新更新 · 改版、維護、上市時間軸 · 本週篩選 · 官方公告來源"
     },
     "hub.feed.genre": {
       "ko": "업데이트 · 유틸리티",

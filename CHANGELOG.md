@@ -5,6 +5,65 @@
 
 ---
 
+## 2026-12-17
+
+### 14:40 — PR #6 사용률 정정: 만료된 사용 기록을 빼고 활성 사용 완료만 (리뷰 `PRR_kwDOWTwN6s8AAAABfJyB3Q`)
+- `site/static/js/nexa-shared-data.js`: `summarize()`가 사용 완료를 **누적(`used` = `usedTotal` = `totalUsed`)** 과 **활성(`activeUsed`)**·**만료(`expiredUsed`)** 로 나눠 반환. 저장된 사용 기록은 삭제·훼손 없이 보존하고, 사용률 분자에는 만료되지 않은 사용 완료만 쓴다.
+- `site/extra/codes/index.html`: 레일 사용률을 `activeUsed / active`로 계산하고 **100% 상한으로 가리던 처리를 제거**. `#rail-used`에 활성 사용 완료 수, `#rail-used-label`에 “개 사용 완료 · 이 브라우저에만 저장”과 만료 기록이 있으면 “(만료된 기록 N건은 누적에 보관)”을 병기해 누적 보존을 화면에 남긴다.
+- `site/extra/my/index.html`: 코드 사용률 미터가 없어(미사용 코드 수만 표시) 로직 변경 없음. `summarize()` 필드 추가만 공유된다.
+- `tests/verify_codes_b19.py`: `usage_core_checks`(누적/활성/만료 사용 분리 · `activeUsed ≤ active` 불변식)와 `codes_usage_rate_check`(A=24h·B=48h, A 사용 **50%** → 저장값 그대로 25시간 뒤 **0%** → B 사용 **100%** → B 취소 **0%**, 진행 막대 `style.width`와 `#rail-meter-txt` 양쪽 · 만료된 A 기록 localStorage 보존) 회귀 테스트 추가.
+- **실제 브라우저(Playwright Chromium, 1280·390)**: `/codes/` 50%(막대 130px) → 0% → 100% → 0%, 만료 후 `rail-used` 0·“만료된 기록 1건은 누적에 보관”, 시계만 넘기고 저장값 불변. `/my/` 코드 수 1/1 → 0/1 → 1/1 동기화, 코드 사용률 미터 없음 확인. 스크린샷·리포트는 검증 산출물(저장소 미포함).
+- 검증: `build.py --clean` · `check_build.py` **오류 0 · 경고 0** · `run_js_tests.py` 19종 통과 · `verify_codes_b19.py` 통과. 병합·배포 없음, 이슈 자동 종료 키워드 없음.
+
+### 13:40 — PR #6 최종 보완: 만료 코드가 활성으로 세어지던 문제 · 즐겨찾기 범위 집계 · 실제 브라우저 검증
+- `site/static/js/nexa-shared-data.js`: `summarize()`에 **`active`·`activeCount`(= `total` − `byStatus.expired`)·`expiredCount`** 추가. 원본 총계 `total`은 그대로 두고, 화면의 ‘활성’ 표시만 만료 확정 코드를 뺀다. 사용 완료 체크는 상태를 바꾸지 않으므로 활성 수를 줄이지 않는다.
+- `site/extra/codes/index.html`: `#kpi-active`·`#active-count`·탭 수·게임별 아트 숫자·게임 칩 숫자를 모두 **활성(만료 제외)** 기준으로 바꾸고, 레일 사용률 분모도 활성 수로 정정. **★ 내 즐겨찾기** 칩(`nexa:favs:v1`) 신설 — MY NEXA에서 ★한 게임만 골라 홈 ‘내 게임’과 같은 범위로 보고, 범위를 고르면 `#kpi-scope-note`·칩 이름표·`#rail-soon-scope`에 `(전체 5게임 기준: 활성 N · 7일 내 만료 N · 공식 확인 미사용 N/N)`을 병기. 게임 칩과 즐겨찾기 필터의 교집합이 비면 0으로 세고 범위 문구를 유지. 선택 상태는 `nexa:codes:fav`에 저장, `NexaSync`·`storage`로 즐겨찾기 변경을 즉시 반영.
+- `site/extra/my/index.html`: 코드 탭에 **★ 내 즐겨찾기** 칩 추가 — 요약의 7일 내 만료·상태별 수와 목록을 같은 범위로 좁히고 전체 참고치를 괄호로 병기. 즐겨찾기가 없으면 `내 즐겨찾기(없음)`으로 안내.
+- `tests/verify_codes_b19.py`: `summarize`의 `active`/`activeCount`(사용 무관) 검증, 코드 센터 A 선택 후 저장값 변화 없이 A 만료 → **활성 0 · 전체 활성 1(B) · 임박 0 · 미사용 0/0**, 즐겨찾기 필터 켜기/끄기·교집합 0·사용/취소·144h 경과·`NexaSync` 즐겨찾기 추가/비우기·새로고침 복원, MY 즐겨찾기 범위 검증 추가. 가짜 DOM에 ★칩 클릭 헬퍼 추가.
+- `tests/run_js_tests.py`: `summarize.active = total − byStatus.expired`, 사용 체크가 활성 수를 바꾸지 않는 불변식 추가.
+- **실제 브라우저 검증(Playwright Chromium 1.66)**: `dist/`를 로컬 정적 서버로 띄워 `/ko/`·`/codes/`·`/my/`·`/calendar/`·`/ko/dednet/`·`/silver-palace/`·`/lol/`·`/en/` × 390px·1280px **16화면 전부 200 · 같은 출처 콘솔 오류 0 · 가로 스크롤 0**. 코드 센터에서 즐겨찾기 켜기 37→6(임박 2→1), 사용 체크 활성 37 유지·임박 2→1, `clock` 144h 경과 후 활성 34·미사용 18/18, MY 사용 체크 → 코드 센터 `focus` 복귀 18/18→17/18 동기화, 새로고침 후 동일. 스크린샷·리포트는 검증 산출물(저장소 미포함).
+- 검증: `build.py --clean` · `check_build.py` **오류 0 · 경고 0** · `run_js_tests.py` 19종 통과 · `verify_codes_b19.py` 통과. 병합·배포 없음, 이슈 자동 종료 키워드 없음.
+
+### 12:00 — PR #6 추가 리뷰 반영: 게임 선택 범위 집계 · 저장값 변화 없는 만료 후 재집계 (B-19 후속)
+- 최신 `source`(`fab1188`, PR #11) 병합 — `BUGS.md`·`CHANGELOG.md`·`HANDOFF.md` 양쪽 기록 보존, `dist/`는 수동 편집 없이 `build.py --clean` 재빌드로만 갱신.
+- `site/static/js/nexa-shared-data.js`: `summarize(usedMap, nowDate, gameFilter)` — 3번째 인자로 게임 범위 집계(2인자 호출은 종전과 동일). 반환에 `scope`·`scoped` 추가, 범위 안에서 `total`·`eligible`·`eligibleTotal`·`urgent`·`soon`·`byStatus`를 다시 셈.
+- `site/extra/codes/index.html`: 게임 칩을 바꾸면 KPI(`kpi-active`·`kpi-unused`·`kpi-soon`)·요약 문구·미터·`#rail-soon`이 선택 게임으로 다시 그려짐. KPI 이름표에 게임명, `#kpi-scope-note`에 전체 5게임 참고치, `#rail-soon-scope`에 `(전체 N)` 표시. `visibilitychange`(`!hidden`)·`focus`·`pageshow`에서 저장값 변화 없이 `new Date()` 기준 재집계.
+- `site/extra/my/index.html`: 코드 칩 선택 시 요약의 7일 내 만료·상태별 수를 선택 범위로 계산하고 전체 참고치를 괄호로 병기. NexaSync 경로에서도 탭 복귀 시 현재 시각으로 코드·일정·비서를 다시 계산(NexaSync 는 저장값이 바뀔 때만 알림).
+- `tests/verify_codes_b19.py`: `summarize` 게임 범위(2인자 호환·단일/배열/"all"), 코드 센터·MY 흐름 **전체 2 → A 선택 1 → 사용 0 → 취소 1 → 저장값 변경 없이 A 만료 후 탭 복귀 0**, A=24h·B=48h 분리(선택 범위 0 vs 전체 1) 검증 추가. 가짜 DOM에 게임 칩 클릭·시각 이동·가시성/포커스 이벤트 헬퍼 추가.
+- 검증: `build.py --clean` · `check_build.py` **오류 0 · 경고 0** · `run_js_tests.py` **18종 통과** · `verify_codes_b19.py` 통과. 병합·배포 없음, 이슈 자동 종료 키워드 없음.
+
+### 11:14 — B-19 PR #6 리뷰 반영: 만료 임박 집계를 공식 확인·미사용·기한 내 코드로 한정
+- `site/static/js/nexa-shared-data.js`: `summarize()`의 `urgent`·`soon`을 상태가 `official_active`인 미사용·기한 내 코드만 세도록 수정. `verifying_expiry`·`unverified`·`user_reported_success`·사용 완료·기한 만료 코드는 제외(특정 코드 개수·날짜 하드코딩 없음).
+- `site/extra/codes/index.html`: KPI '7일 내 만료'를 `summarize().urgent + sum.soon` 기준으로, '마감 임박' 목록을 `getEligibleCodes()` 중 urgent/soon만으로 변경. 사용 체크·사용 취소 시 활성 요약·KPI·목록이 즉시 갱신되도록 `renderKpi()`·`updateActiveCount()` 호출 추가.
+- `site/extra/my/index.html`: 만료 임박 배지(`만료 예정`)를 `official_active` 코드에만 표시. 요약 '7일 내 만료'는 수정된 공통 `summarize()`를 그대로 사용.
+- `tests/verify_codes_b19.py`: QuickJS로 사용 체크/취소 복원, 7일·2일 경계, 만료 1초 전후, `verifying_expiry`·`unverified`·`user_reported_success` 제외(실데이터 포함)와 코드 센터·MY 인라인 스크립트 UI를 검증. `run_js_tests.py`(PR #7 충돌 방지)는 수정하지 않음.
+- 검증: `build.py --clean` · `check_build.py` 오류 0/경고 0 · `run_js_tests.py` 18종 통과 · `verify_codes_b19.py` 통과. PR #6 커밋·push(병합·배포 없음, 이슈 자동 종료 키워드 없음).
+
+### 10:06 — 업무 011-B 리딤 코드 신뢰성 개선 (브랜치 `fix/content-freshness-20261217`, PR #6 갱신)
+- `site/static/js/nexa-shared-data.js`: 5단계 상태(`official_active`·`user_reported_success`·`unverified`·`verifying_expiry`·`expired`)와 공통 판정 함수 `classifyCodeStatus(code, now)` 추가. `getEligibleCodes()`, `getCodesByStatus()` 추가. `summarize()`에 기본 미사용 수 `eligible`/`eligibleCount`(공식 확인 기준)·`eligibleTotal`·`userReportedSuccess`·`unverified`·`verifyingExpiry`·`excluded`·`notCounted`·`byStatus` 추가(기존 `unused` 등은 호환용 유지). JPOOH에 `report:"success"` 표시. 기존 `nexa:codes:used` 키·사용 기록·코드/만료 목록 유지.
+- `site/extra/codes/index.html`: 코드별 5단계 배지·색상, 정렬(공식 확인 우선), KPI '미사용 코드(공식 확인 기준)'을 `eligible / eligibleTotal`로 변경. 동적 상태별 집계 문구 추가. "지금 쓸 수 있는 코드" 제목·FAQ·noscript의 단정 표현을 조건부 안내(서버·계정·선착순·기간에 따라 교환 불가 가능)로 교체. 하드코딩된 "37개" 등 개수 문구 제거.
+- `site/extra/my/index.html`: KPI·탭·목록 기본 집계를 공식 확인 기준(`eligible / eligibleTotal`)으로 변경. 기본 목록은 공식 확인 미사용 코드만 표시하고 사용 성공 제보·미검증·만료 확인 중은 `제보·미검증·만료 확인 중 코드` 접기 목록으로 분리. 게임 비서 임박 코드 계산도 공식 확인 기준으로 변경. 하드코딩된 개수 문구 제거, 조건부 안내 추가.
+- `BUGS.md` B-17을 "진행 중(데이터·판정 함수 준비 완료, 후속 `today.js`/`build.py` 연동 대기)"으로 갱신. 홈 '오늘의 NEXA'는 `build.py`/`today.js`(PR #6 변경 금지 영역) 연동 전까지 37을 계속 표시한다.
+- 검증: `build.py --clean` · `check_build.py` 오류 0/경고 0 · `run_js_tests.py` 18종 통과 · QuickJS로 `nexa-shared-data.js`·codes/my 인라인 스크립트 실행 검증.
+
+### 10:05 — 업무 011-A 추가 검증·수정 (브랜치 `fix/content-freshness-20261217`, PR #6 갱신)
+- **빌드 산출물 검증**: 기준 `1472421`과 PR #6을 각각 깨끗한 worktree에서 `build.py --clean` → 양쪽 모두 `dist/` **220파일·9.2M**(8,510,804 bytes). 이전 보고의 '383파일'은 오집계. `diff -rq` 130개 내용 차이 중 114개는 build id(`?v=005d2916fd`→`?v=6e0fa9857e`) 교체, `search-*.json` 1개 교체뿐 추가·삭제 없음.
+- **확인 시각 구분·복원**: 피드 카드별 `checked` 필드 신설 — 12-17 재확인 7건만 `2026-12-17 09:20 KST`, 미재확인 9건은 `2026-12-16 10:00 KST`로 복원. 캘린더·코드·MY의 '확인 시각'을 '전체 페이지 점검 시각'으로 구분하고, 개별 확인 시점은 항목 메모를 따름을 명시. MY 정적 문구 3곳·JS 폴백의 `2026-12-16 10:00`을 `2026-12-17 09:20`으로 정정.
+- **명조 4.0 점검 재검증**: 한국어 공식 공지(12-15, 05:00~12:00 시간대 미표기) + 영문 공식 공지(12-14, 04:00~11:00 UTC+8 → KST 05:00~12:00) + 일본어 공지 교차 확인. 캘린더·피드에 영문 공지 링크와 환산 근거 추가.
+- **TFT 19.2 피드 정합화**: 공식 패치 노트(12-15 게시) 반영, '아직 공식 패치 노트 없음' 문구 제거.
+- **MY NEXA 일정 데이터 정정**: `EVENTS`의 스타레일 코드 만료 12-17→12-18 00:59, 명조 4.0 점검 06:00~13:00→05:00~12:00(KST, 12-22T05:00), 원신 7.3 Discord Quest(12-17 01:00) 추가.
+- **데이터 정합화**: `i18n.json`·`apps.json`의 피드 영문/중문 15→16, 캘린더 22→23건 수정. 코드 37개 상태 분류(공식 20·성공 제보 1·미검증 10·확인 중 6·만료 0)를 코드 센터·MY·홈 카드에 명시.
+- **홈/MY 코드 수 집계 이슈(B-17)**: 미검증·확인 중 16개가 '미사용/사용 가능한 코드' 수에 포함 → `build.py`·`today.js`·`summarize()` 수정이 필요해 별도 보고(공통 JS 변경 안 함).
+- `reports/content-freshness-2026-12-17.md` 갱신. 검증: `build.py --clean` · `check_build.py` · `run_js_tests.py` 재실행, `source` 병합·배포 안 함.
+
+### 09:20 — 콘텐츠 최신성 전수 점검 및 검증된 데이터 갱신 (브랜치 `fix/content-freshness-20261217`, PR 대기)
+- `site/static/js/nexa-shared-data.js`: 확인 시각 `2026-12-17 09:20 KST`로 갱신. 원신 7.3 배포 코드 3종(`TSARITSASCALLTOARMS`·`AMONGSNEZHNAYA`·`ULBBS93Q1I7R`) 추가(활성 34→37), `TSARITSASCALLTOARMS`는 공식 공지 표기로 만료 `2027-01-16 00:59 KST` 등록. 스타레일 `2026HYFXOXO`·`REDVELVETFR1` 만료를 날짜(12-17)에서 정확 시각 `2026-12-18 00:59 KST`(원문 12-17 23:59 UTC+8)로 정정. `GS73XIABBB`·`GS73XOQOTQ` 중복 보상 제보 주석, `AZHGG7H2ZQZS`·`CDOF4X83H7X2`는 추적기 만료 분류·공식 미확인이라 "확인 중" 표시. 명조 `WUTHERINGGIFT` 출처를 12-17 확인 추적기로 교체, `SILVERPALACESPB` 상충 근거 병기.
+- `site/extra/calendar/index.html`: 스타레일 코드 만료를 `2026-12-18T00:59`로 이동, **명조 4.0 점검 시각 오류 수정**(05:00~12:00 KST, 기존 "06:00~13:00"은 환산 오류) 및 공식 라운지 출처로 교체, 롤토체스 19.2 주석·출처를 공식 패치 노트로 정정, 원신 7.3 Discord Quest 일정 추가(22→23건), 확인 시각·noscript·JSON-LD FAQ의 지난 문구 정정.
+- `site/extra/feed/index.html`: 원신 7.3·메이플 1.2.422를 "예정"에서 "적용 완료"로 전환(지난 일정이 예정처럼 노출되던 문제), 12-17 디스코드 퀘스트 항목 추가(15→16건), 좌측 목록·noscript 문구 정정.
+- `data/i18n.json`·`data/apps.json`·`site/extra/my/index.html`: 활성 코드 37개·일정 23건·피드 16건으로 수치 정합화, 확인 날짜 갱신.
+- `reports/content-freshness-2026-12-17.md`: 게임별 점검표·출처·미확인 항목·자동 갱신 진단 기록.
+- 검증: `build.py --clean` · `check_build.py` 오류 0/경고 0 · `run_js_tests.py` 18종 통과. `source` 병합·운영 배포는 하지 않음(PR 검토 대기).
+
 ## 2026-12-16
 
 ### 18:10 — 6개 독립 게임 허브 뒤로가기·새로고침 스크롤 복원 수정(`B-15`) 및 회귀 검증 추가 (브랜치 `fix/hub-scroll-restoration`, PR 대기)
