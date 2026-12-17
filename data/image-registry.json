@@ -1,0 +1,577 @@
+{
+  "schema_version": "1.0.0",
+  "updated_at": "2026-12-17",
+  "checked_at": "2026-12-17",
+  "notice": "NEXA 게임 이미지의 출처·사용 조건·적용 상태를 기록하는 단일 출처(single source of truth). tests/verify_images.py 가 이 파일과 저장소를 대조한다. 여기에 없는 자산은 화면에 내보내지 않는다.",
+  "module": {
+    "css": "site/static/css/nexa-image-system.css",
+    "js": "site/static/js/nexa-image-system.js",
+    "version": "1.0.0",
+    "entry": "window.NXS",
+    "fallback": "generated_svg"
+  },
+  "principles": [
+    "공식 사이트·API에서 이미지에 접근할 수 있다는 사실은 사용 허가가 아니다. 허용 문면이 있는 경우에만 실제 이미지를 쓴다.",
+    "허용 문면이 없거나 금지된 게임은 외부 CDN(핫링크)에 의존하지 않고 자체 제작 SVG 초상(속성·역할·타입별 색/문양 + 고유 실루엣 + 이름 첫 글자)으로 그린다.",
+    "모든 이미지 박스는 width/height(또는 aspect-ratio)를 명시해 레이아웃 밀림(CLS)을 막고, loading=lazy · decoding=async 를 쓴다.",
+    "이미지 로딩이 실패하면 같은 박스에 미리 깔린 초상으로 자동 대체한다(NXS.fail → .is-failed). 깨진 아이콘을 남기지 않는다.",
+    "자산을 추가할 때는 이 파일의 games[].assets[] 에 출처·확인일·허가 상태를 먼저 적고, 그다음 허브에서 NXS.media() 로 부른다."
+  ],
+  "hosts": {
+    "allowed_cdn": ["ddragon.leagueoflegends.com"],
+    "blocked": [
+      "raw.communitydragon.org",
+      "cdn.jsdelivr.net",
+      "raw.githubusercontent.com",
+      "static.wikia.nocookie.net",
+      "enka.network",
+      "shared.akamai.steamstatic.com",
+      "silverpalace.elementagames.com"
+    ],
+    "observed_other": "위 목록 외 외부 이미지 호스트가 HTML·JS에 나타나면 tests/verify_images.py 가 실패한다. 근거 페이지 링크(정책 URL)는 이미지가 아니므로 대상이 아니다."
+  },
+  "render_rules": {
+    "portrait": { "ratio": "1 / 1", "sizes": ["xs", "sm", "md", "lg", "xl"], "fit": "cover", "position": "50% 12%" },
+    "cover": { "ratio": "16 / 9", "delivered": "720x405", "format": "webp" },
+    "media": { "loading": "lazy", "decoding": "async", "onerror": "NXS.fail(this)" }
+  },
+  "games": {
+    "lol": {
+      "name": { "ko": "리그 오브 레전드", "en": "League of Legends" },
+      "priority": "P2",
+      "hub": "site/extra/lol/index.html",
+      "rights_holder": "Riot Games, Inc.",
+      "policy": {
+        "document": "Riot Developer Portal — General Policies / Data Dragon 문서",
+        "url": "https://developer.riotgames.com/policies/general",
+        "url_secondary": "https://developer.riotgames.com/docs/lol",
+        "checked_at": "2026-12-17",
+        "commercial_web_service": "conditional",
+        "ads": "allowed_after_approval",
+        "redistribution_cache_hotlink": "allowed_via_data_dragon",
+        "attribution": "required",
+        "note": "Data Dragon·Press Kit 등 Riot이 지정한 자산만 사용. Developer Portal 제품 등록·승인(Approved/Acknowledged) 후에만 광고 수익화 가능. 보일러플레이트 문구를 플레이어가 바로 보는 위치에 상시 게시해야 한다."
+      },
+      "requirements": [
+        "Riot 법적 보일러플레이트 상시 노출 (footer.disclaimer 아래)",
+        "카드·화면 하단에 © Riot Games, Inc. 표기",
+        "Developer Portal 제품 등록(NEXA 1건) — 대표 계정으로만 제출 가능, 현재 미제출"
+      ],
+      "assets": [
+        {
+          "slot": "champion_square",
+          "kind": "character",
+          "count": 12,
+          "storage": "cdn_direct",
+          "host": "ddragon.leagueoflegends.com",
+          "status": "policy_conditional_pending_registration",
+          "source": {
+            "type": "data_dragon",
+            "page_url": "https://developer.riotgames.com/docs/lol",
+            "pattern": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/<Champion>.png",
+            "version": "16.24.1",
+            "retrieved_at": null
+          },
+          "attribution": "© Riot Games, Inc.",
+          "render": "NXS.media({ratio:'1 / 1'}) — 실패 시 자체 제작 초상",
+          "note": "등록 전에는 광고 수익화 근거가 없다. 등록 승인 시 status 를 approved 로 바꾼다."
+        },
+        {
+          "slot": "champion_splash_loading",
+          "kind": "character_art",
+          "count": 24,
+          "storage": "cdn_direct",
+          "host": "ddragon.leagueoflegends.com",
+          "status": "policy_conditional_pending_registration",
+          "source": {
+            "type": "data_dragon",
+            "page_url": "https://developer.riotgames.com/docs/lol",
+            "pattern": "https://ddragon.leagueoflegends.com/cdn/img/champion/{splash,loading}/<Champion>_0.jpg",
+            "retrieved_at": null
+          },
+          "attribution": "© Riot Games, Inc."
+        },
+        {
+          "slot": "item_icon",
+          "kind": "item",
+          "count": 36,
+          "storage": "cdn_direct",
+          "host": "ddragon.leagueoflegends.com",
+          "status": "policy_conditional_pending_registration",
+          "source": {
+            "type": "data_dragon",
+            "page_url": "https://developer.riotgames.com/docs/lol",
+            "pattern": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/<itemId>.png",
+            "retrieved_at": null
+          },
+          "attribution": "© Riot Games, Inc."
+        },
+        {
+          "slot": "skill_icon",
+          "kind": "skill",
+          "count": 60,
+          "storage": "cdn_direct",
+          "host": "ddragon.leagueoflegends.com",
+          "status": "policy_conditional_pending_registration",
+          "source": {
+            "type": "data_dragon",
+            "page_url": "https://developer.riotgames.com/docs/lol",
+            "pattern": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/{spell,passive}/<file>.png",
+            "retrieved_at": null
+          },
+          "attribution": "© Riot Games, Inc."
+        }
+      ],
+      "counts": { "targets": 12, "target_kind": "champion", "items": 36, "skills": 60, "augments": 83 }
+    },
+
+    "tft": {
+      "name": { "ko": "전략적 팀 전투", "en": "Teamfight Tactics" },
+      "priority": "P2",
+      "hub": "site/extra/tft/index.html",
+      "rights_holder": "Riot Games, Inc.",
+      "policy": {
+        "document": "Riot Developer Portal — General Policies (TFT Assets·Data Dragon)",
+        "url": "https://developer.riotgames.com/policies/general",
+        "checked_at": "2026-12-17",
+        "commercial_web_service": "conditional",
+        "ads": "allowed_after_approval",
+        "redistribution_cache_hotlink": "allowed_via_data_dragon",
+        "attribution": "required",
+        "note": "LoL과 같은 제품 1건으로 등록한다. CommunityDragon(raw.communitydragon.org)은 Riot 공식 지원 서비스가 아니므로 쓰지 않는다."
+      },
+      "assets": [
+        {
+          "slot": "unit_portrait",
+          "kind": "character",
+          "count": 40,
+          "storage": "cdn_direct",
+          "host": "ddragon.leagueoflegends.com",
+          "status": "policy_conditional_pending_registration",
+          "source": {
+            "type": "data_dragon",
+            "page_url": "https://developer.riotgames.com/docs/lol",
+            "pattern": "https://ddragon.leagueoflegends.com/cdn/img/champion/<Champion>.png",
+            "retrieved_at": null
+          },
+          "attribution": "© Riot Games, Inc.",
+          "note": "Data Dragon에 초상이 없는 TFT 전용 유닛(Smeech·Kobuko·Alune 등)은 자체 제작 초상으로 그린다."
+        }
+      ],
+      "counts": { "targets": 40, "target_kind": "unit", "items": 36, "decks": 9, "augments": 20 }
+    },
+
+    "pokemon": {
+      "name": { "ko": "포켓몬 챔피언스", "en": "Pokémon Champions" },
+      "priority": "P0",
+      "hub": "site/extra/pokemon/index.html",
+      "rights_holder": "Pokémon / Nintendo / Creatures / GAME FREAK",
+      "policy": {
+        "document": "Pokémon Champions 네트워크상의 동영상·정지화상 이용 가이드라인(2026-04-08) / Pokémon Support",
+        "url": "https://www.pokemonchampions.jp/ja/streaming_guideline/",
+        "url_secondary": "https://support.pokemon.com/hc/en-us/articles/360000634094-Can-I-use-Pok%C3%A9mon-images-or-materials",
+        "checked_at": "2026-12-17",
+        "commercial_web_service": "not_allowed",
+        "ads": "not_allowed",
+        "redistribution_cache_hotlink": "not_allowed",
+        "attribution": "required_if_permitted",
+        "note": "가이드라인은 비영리 목적의 플레이 영상·스크린샷만 허용하고, 요소(일러스트 등)만 잘라 배포하는 행위와 캐릭터 일러스트 사용을 금지한다. 공식 지원 페이지는 IP 사용을 프로젝트에 연결하지 말라고 안내한다. PokeAPI 등에서 이미지에 접근할 수 있다는 사실은 사용 허가가 아니다."
+      },
+      "assets": [
+        {
+          "slot": "pokemon_artwork",
+          "kind": "monster",
+          "count": 42,
+          "storage": "generated_svg",
+          "status": "not_permitted",
+          "source": { "type": "none", "page_url": null, "note": "PokeAPI sprites·official-artwork 핫링크는 허가 근거가 없어 제거" },
+          "fallback": {
+            "mode": "generated_svg",
+            "shape": "creature",
+            "identifiers": ["type1", "type2", "role"],
+            "color_field": "types[0].color",
+            "emblem_field": "t[0]"
+          }
+        },
+        {
+          "slot": "item_icon",
+          "kind": "item",
+          "count": 8,
+          "storage": "generated_svg",
+          "status": "not_permitted",
+          "source": { "type": "none", "page_url": null },
+          "fallback": { "mode": "generated_svg", "shape": "human", "identifiers": ["item_name"], "emblem_field": "coin" }
+        }
+      ],
+      "counts": { "targets": 42, "target_kind": "pokemon", "types": 18 }
+    },
+
+    "wuwa": {
+      "name": { "ko": "명조", "en": "Wuthering Waves" },
+      "priority": "P0",
+      "hub": "site/extra/wuwa/index.html",
+      "rights_holder": "KURO TECHNOLOGY (HONG KONG) CO., LIMITED.",
+      "policy": {
+        "document": "Guidelines for Derivative Works of Wuthering Waves (2차 창작 가이드라인)",
+        "url": "https://wutheringwaves.kurogames.com/p/en/produce.html",
+        "url_secondary": "https://wutheringwaves.kurogames.com/p/jp/produce.html",
+        "checked_at": "2026-12-17",
+        "commercial_web_service": "not_allowed",
+        "ads": "not_allowed",
+        "redistribution_cache_hotlink": "not_allowed",
+        "attribution": "required_if_permitted",
+        "note": "2차 창작은 개인·법인격 없는 단체의 비영리 목적만. 공식 소재(일러스트·영상·음성 등)를 직접 복사·스캔·샘플링·트레이스한 창작성 낮은 결과물은 금지. 게임 실황·영상은 수익화 무관하게 허용되지만, 이는 이미지 자산 재사용 허가와 별개다."
+      },
+      "assets": [
+        {
+          "slot": "resonator_portrait",
+          "kind": "character",
+          "count": 61,
+          "storage": "generated_svg",
+          "status": "not_permitted",
+          "source": { "type": "none", "page_url": "https://wutheringwaves.kurogames.com/", "note": "공식 이미지 직접 복사 금지 조항으로 미사용" },
+          "fallback": {
+            "mode": "generated_svg",
+            "shape": "human",
+            "identifiers": ["element", "role", "weapon", "rarity"],
+            "color_field": "el",
+            "emblem_field": "el"
+          }
+        }
+      ],
+      "counts": { "targets": 61, "target_kind": "resonator" }
+    },
+
+    "genshin": {
+      "name": { "ko": "원신", "en": "Genshin Impact" },
+      "priority": "P1",
+      "hub": "site/extra/genshin/index.html",
+      "rights_holder": "COGNOSPHERE PTE. LTD. (HoYoverse)",
+      "policy": {
+        "document": "Genshin Impact Legal FAQ / Fan Art Special Program (HoYoLAB)",
+        "url": "https://support.hoyoverse.com/hc/en-us/articles/51005649400729-What-are-the-guidelines-for-creating-and-selling-fan-made-content",
+        "url_secondary": "https://support.hoyoverse.com/hc/en-us/articles/50333834244633-Can-I-use-in-game-music-for-my-fan-made-content",
+        "checked_at": "2026-12-17",
+        "commercial_web_service": "not_allowed",
+        "ads": "not_allowed",
+        "redistribution_cache_hotlink": "not_allowed",
+        "attribution": "required_if_permitted",
+        "note": "이미지·텍스트·영상 자료의 비영리 개인적 이용만 허용(직접 재게시 제외)이고, 수익은 HoYoverse가 지정한 파트너 프로그램에 한정된다. 광고가 붙은 정보 사이트는 그 범위 밖이다."
+      },
+      "assets": [
+        {
+          "slot": "character_portrait",
+          "kind": "character",
+          "count": 50,
+          "storage": "generated_svg",
+          "status": "not_permitted",
+          "source": { "type": "none", "page_url": "https://genshin.hoyoverse.com/", "note": "enka.network 등 커뮤니티 미러 핫링크 제거" },
+          "fallback": {
+            "mode": "generated_svg",
+            "shape": "human",
+            "identifiers": ["element", "weapon", "role", "rarity"],
+            "color_field": "el",
+            "emblem_field": "el"
+          }
+        }
+      ],
+      "counts": { "targets": 50, "target_kind": "character" }
+    },
+
+    "starrail": {
+      "name": { "ko": "붕괴: 스타레일", "en": "Honkai: Star Rail" },
+      "priority": "P1",
+      "hub": "site/extra/starrail/index.html",
+      "rights_holder": "COGNOSPHERE PTE. LTD. (HoYoverse)",
+      "policy": {
+        "document": "Honkai: Star Rail Fan Creations Guide v2.0 / HoYoverse 팬 콘텐츠 안내",
+        "url": "https://support.hoyoverse.com/hc/en-us/articles/51005649400729-What-are-the-guidelines-for-creating-and-selling-fan-made-content",
+        "url_secondary": "https://hsr.hoyoverse.com/",
+        "checked_at": "2026-12-17",
+        "commercial_web_service": "not_allowed",
+        "ads": "not_allowed",
+        "redistribution_cache_hotlink": "not_allowed",
+        "attribution": "required_if_permitted",
+        "note": "원신과 같은 HoYoverse 팬 콘텐츠 정책 계열 — 비상업적 개인 이용 한정, 상업적 분할 사용 금지. 따라서 공식 아이콘 미사용."
+      },
+      "assets": [
+        {
+          "slot": "character_portrait",
+          "kind": "character",
+          "count": 69,
+          "storage": "generated_svg",
+          "status": "not_permitted",
+          "source": { "type": "none", "page_url": "https://hsr.hoyoverse.com/", "note": "StarRailRes 등 제3자 미러(cdn.jsdelivr.net·raw.githubusercontent.com) 의존 제거" },
+          "fallback": {
+            "mode": "generated_svg",
+            "shape": "human",
+            "identifiers": ["element", "path", "role", "rarity"],
+            "color_field": "el",
+            "emblem_field": "path"
+          }
+        }
+      ],
+      "counts": { "targets": 69, "target_kind": "character" }
+    },
+
+    "silver-palace": {
+      "name": { "ko": "실버 팰리스", "en": "Silver Palace" },
+      "priority": "P1",
+      "hub": "site/extra/silver-palace/index.html",
+      "rights_holder": "Elementa Games",
+      "policy": {
+        "document": "Silver Palace Fan Content & Streaming Guidelines (2026-07-20 시행)",
+        "url": "https://silverpalace.elementagames.com/en-us/newsDetail?id=86",
+        "url_secondary": "https://silverpalace.elementagames.com/en-us/terms-of-service",
+        "checked_at": "2026-12-17",
+        "commercial_web_service": "not_allowed",
+        "ads": "not_allowed",
+        "redistribution_cache_hotlink": "not_allowed",
+        "attribution": "required_if_permitted",
+        "note": "비영리 2차 창작만 허용. §4(1) 공식 자료(일러스트·로고·영상 등)를 직접 복사·스캔·추출·가공한 창작성 없는물 금지, §4(3) 다른 작품·브랜드·플랫폼 홍보·광고에 사용 금지. 법인·상업 이용은 사전 협의."
+      },
+      "assets": [
+        {
+          "slot": "character_seal",
+          "kind": "character",
+          "count": 20,
+          "storage": "generated_svg",
+          "status": "not_permitted",
+          "source": { "type": "none", "page_url": "https://silverpalace.elementagames.com/", "note": "2026-12-15에 자체 서빙했던 공식 초상화 40장은 2026-12-17 자산 정책 정리에서 제거됨" },
+          "fallback": {
+            "mode": "generated_svg",
+            "shape": "human",
+            "identifiers": ["attribute", "role", "rarity"],
+            "color_field": "attr",
+            "emblem_field": "attr"
+          }
+        }
+      ],
+      "counts": { "targets": 20, "target_kind": "character" }
+    },
+
+    "maplestory": {
+      "name": { "ko": "메이플스토리", "en": "MapleStory" },
+      "priority": "P2",
+      "hub": "site/extra/maplestory/index.html",
+      "rights_holder": "NEXON Korea Corp.",
+      "policy": {
+        "document": "넥슨 게임 IP 사용 가이드 (UGC)",
+        "url": "https://m.nexon.com/terms/743",
+        "url_secondary": "https://jp.nexon.com/rule/copyright.aspx",
+        "checked_at": "2026-12-17",
+        "commercial_web_service": "not_allowed",
+        "ads": "not_allowed",
+        "redistribution_cache_hotlink": "not_allowed",
+        "attribution": "required_if_permitted",
+        "note": "UGC는 비영리 용도만 허용되고, 무료 시청 플랫폼(유튜브·치지직 등)의 광고·후원 수익만 예외다. 게임 IP를 활용한 비영리 디지털 콘텐츠(앱·웹) 제작은 고객센터 개별 문의 대상."
+      },
+      "assets": [
+        {
+          "slot": "boss_thumbnail",
+          "kind": "monster",
+          "count": 56,
+          "storage": "generated_svg",
+          "status": "not_permitted",
+          "source": { "type": "none", "page_url": "https://maplestory.nexon.com/", "note": "Fandom 위키 썸네일 핫링크 제거" },
+          "fallback": {
+            "mode": "generated_svg",
+            "shape": "creature",
+            "identifiers": ["boss_difficulty", "area"],
+            "emblem_field": "crown"
+          }
+        }
+      ],
+      "counts": { "targets": 56, "target_kind": "boss", "classes": 5 }
+    },
+
+    "sts2": {
+      "name": { "ko": "슬레이 더 스파이어 2", "en": "Slay the Spire 2" },
+      "priority": "P2",
+      "hub": "site/extra/sts2/index.html",
+      "rights_holder": "Mega Crit Games",
+      "policy": {
+        "document": "Mega Crit 공식 사이트·프레스킷 / 콘텐츠 정책(영상 수익화 한정 명시)",
+        "url": "https://www.megacrit.com/",
+        "url_secondary": "https://store.steampowered.com/app/2868840/",
+        "checked_at": "2026-12-17",
+        "commercial_web_service": "unknown",
+        "ads": "unknown",
+        "redistribution_cache_hotlink": "unknown",
+        "attribution": "unknown",
+        "note": "공식 프레스킷 이미지는 있으나, 웹 정보 서비스에서의 사용·광고 결합에 대한 문면이 확인되지 않았다(영상 수익화만 명시). 근거 없음 = 사용하지 않음으로 처리."
+      },
+      "assets": [
+        {
+          "slot": "card_tile",
+          "kind": "card",
+          "count": 5,
+          "storage": "generated_svg",
+          "status": "unknown",
+          "source": { "type": "none", "page_url": "https://www.megacrit.com/", "note": "Steam 상점 헤더 이미지 핫링크 제거" },
+          "fallback": { "mode": "generated_svg", "shape": "human", "identifiers": ["character", "card_type"], "emblem_field": "card" }
+        }
+      ],
+      "counts": { "targets": 5, "target_kind": "character", "cards": 20 }
+    },
+
+    "arc-raiders": {
+      "name": { "ko": "아크 레이더스", "en": "ARC Raiders" },
+      "priority": "P2",
+      "hub": "site/extra/arc-raiders/index.html",
+      "rights_holder": "Embark Studios / NEXON",
+      "policy": {
+        "document": "공개 팬 콘텐츠 정책 없음 / Embark·Nexon 프레스 자산 약관",
+        "url": "https://arcraiders.com/",
+        "url_secondary": "https://m.nexon.com/terms/743",
+        "checked_at": "2026-12-17",
+        "commercial_web_service": "unknown",
+        "ads": "not_allowed",
+        "redistribution_cache_hotlink": "not_allowed",
+        "attribution": "unknown",
+        "note": "공개 팬 콘텐츠 가이드라인이 확인되지 않았고, 프레스 자산은 언론 보도 목적·비상업 한정이다. 근거 없음 = 사용하지 않음."
+      },
+      "assets": [
+        {
+          "slot": "item_thumb",
+          "kind": "item",
+          "count": 26,
+          "storage": "generated_svg",
+          "status": "unknown",
+          "source": { "type": "none", "page_url": "https://arcraiders.com/" },
+          "fallback": { "mode": "generated_svg", "shape": "creature", "identifiers": ["category", "rarity"], "emblem_field": "gear" }
+        }
+      ],
+      "counts": { "targets": 26, "target_kind": "item", "maps": 7 }
+    },
+
+    "ananta": {
+      "name": { "ko": "무한대 ANANTA", "en": "ANANTA" },
+      "priority": "P2",
+      "hub": "site/templates (앱 상세 페이지 — 허브 별도 HTML 없음)",
+      "rights_holder": "Naked Rain / NetEase",
+      "policy": {
+        "document": "EULA §4.5(b) 상업·광고 목적 사용 금지, §3.2(b) 복제 금지",
+        "url": null,
+        "url_secondary": null,
+        "checked_at": "2026-12-17",
+        "commercial_web_service": "not_allowed",
+        "ads": "not_allowed",
+        "redistribution_cache_hotlink": "not_allowed",
+        "attribution": "required_if_permitted",
+        "note": "2026-12-17 업무 013-A 조사(문면 확인) 결과. 원문 URL은 로그인·지역 제한으로 직접 재확인하지 못해 출처를 보고서로 대신한다: work/업무013A_공식게임이미지_확보전략_2026-12-17.md §3."
+      },
+      "assets": [
+        {
+          "slot": "cover",
+          "kind": "cover",
+          "count": 1,
+          "storage": "local_self_made",
+          "status": "self_made",
+          "file": "site/static/img/games/ananta.webp"
+        }
+      ],
+      "counts": { "targets": 0, "target_kind": "cover_only" }
+    },
+
+    "palworld-mobile": {
+      "name": { "ko": "팰월드 모바일", "en": "Palworld Mobile" },
+      "priority": "P2",
+      "hub": "site/templates (앱 상세 페이지)",
+      "rights_holder": "Krafton / Pocketpair",
+      "policy": {
+        "document": "Krafton 프레스 자산 약관(언론 보도 목적 외 사용 불가) + Pocketpair 2차 창작 가이드",
+        "url": null,
+        "checked_at": "2026-12-17",
+        "commercial_web_service": "not_allowed",
+        "ads": "not_allowed",
+        "redistribution_cache_hotlink": "not_allowed",
+        "attribution": "required_if_permitted",
+        "note": "업무 013-A 조사 결과(2026-12-17). 근거 정리는 같은 보고서 §3."
+      },
+      "assets": [
+        { "slot": "cover", "kind": "cover", "count": 1, "storage": "local_self_made", "status": "self_made", "file": "site/static/img/games/palworld-mobile.webp" }
+      ],
+      "counts": { "targets": 0, "target_kind": "cover_only" }
+    },
+
+    "dednet": {
+      "name": { "ko": "DED.NET", "en": "DED.NET" },
+      "priority": "P2",
+      "hub": "site/templates (앱 상세 페이지)",
+      "rights_holder": "Krafton",
+      "policy": {
+        "document": "Krafton Company Assets 약관 — 언론 보도 목적 외 사용 불가",
+        "url": null,
+        "checked_at": "2026-12-17",
+        "commercial_web_service": "not_allowed",
+        "ads": "not_allowed",
+        "redistribution_cache_hotlink": "not_allowed",
+        "attribution": "required_if_permitted",
+        "note": "업무 013-A 조사 결과(2026-12-17)."
+      },
+      "assets": [
+        { "slot": "cover", "kind": "cover", "count": 1, "storage": "local_self_made", "status": "self_made", "file": "site/static/img/games/dednet.webp" }
+      ],
+      "counts": { "targets": 0, "target_kind": "cover_only" }
+    },
+
+    "gta-6": {
+      "name": { "ko": "GTA 6", "en": "Grand Theft Auto VI" },
+      "priority": "P2",
+      "hub": "site/templates (앱 상세 페이지)",
+      "rights_holder": "Take-Two Interactive / Rockstar Games",
+      "policy": {
+        "document": "Take-Two Legal / 팬 콘텐츠 FAQ — 비상업의 정의에 '제품·서비스 홍보 수단으로 쓰지 않음' 포함",
+        "url": "https://www.take2games.com/legal",
+        "checked_at": "2026-12-17",
+        "commercial_web_service": "not_allowed",
+        "ads": "not_allowed",
+        "redistribution_cache_hotlink": "not_allowed",
+        "attribution": "required_if_permitted",
+        "note": "광고가 붙은 사이트는 비상업 범위 밖. 업무 013-A 조사 결과(2026-12-17)."
+      },
+      "assets": [
+        { "slot": "cover", "kind": "cover", "count": 1, "storage": "local_self_made", "status": "self_made", "file": "site/static/img/games/gta-6.webp" }
+      ],
+      "counts": { "targets": 0, "target_kind": "cover_only" }
+    },
+
+    "codes": {
+      "name": { "ko": "리딤 코드 센터", "en": "Redeem Code Center" },
+      "priority": "tool",
+      "hub": "site/extra/codes/index.html",
+      "rights_holder": null,
+      "policy": { "document": "도구 페이지 — 게임 이미지 없음", "checked_at": "2026-12-17", "note": "게임 로고·일러스트를 쓰지 않고 타입·상태 배지만 쓴다." },
+      "assets": [],
+      "counts": { "targets": 0, "target_kind": "none" }
+    },
+    "calendar": {
+      "name": { "ko": "게임 캘린더", "en": "Game Calendar" },
+      "priority": "tool",
+      "hub": "site/extra/calendar/index.html",
+      "rights_holder": null,
+      "policy": { "document": "도구 페이지 — 게임 이미지 없음", "checked_at": "2026-12-17" },
+      "assets": [],
+      "counts": { "targets": 0, "target_kind": "none" }
+    },
+    "feed": {
+      "name": { "ko": "업데이트 피드", "en": "Update Feed" },
+      "priority": "tool",
+      "hub": "site/extra/feed/index.html",
+      "rights_holder": null,
+      "policy": { "document": "도구 페이지 — 게임 이미지 없음", "checked_at": "2026-12-17" },
+      "assets": [],
+      "counts": { "targets": 0, "target_kind": "none" }
+    },
+    "my": {
+      "name": { "ko": "MY NEXA", "en": "MY NEXA" },
+      "priority": "tool",
+      "hub": "site/extra/my/index.html",
+      "rights_holder": null,
+      "policy": { "document": "도구 페이지 — 게임 이미지 없음", "checked_at": "2026-12-17" },
+      "assets": [],
+      "counts": { "targets": 0, "target_kind": "none" }
+    }
+  }
+}

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko" data-theme="dark">
+<html lang="ko" data-theme="dark" data-nxs-game="wuwa">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -452,7 +452,9 @@
   .wu-foot-right .mono { font-size: 10.5px; }
   @media (max-width: 640px) { .wu-foot-right { text-align: left; } }
 </style>
-<link rel="stylesheet" href="/assets/css/nexa-chrome.css?v=57adc99a33">
+<link rel="stylesheet" href="/assets/css/nexa-chrome.css?v=9840145427">
+<link rel="stylesheet" href="/assets/css/nexa-image-system.css?v=9840145427">
+<script src="/assets/js/nexa-image-system.js?v=9840145427"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"명조 공략 허브","url":"https://goldmir-95.github.io/wuwa/","applicationCategory":"GameApplication","operatingSystem":"Web","inLanguage":"ko","description":"명조(워더링 웨이브) 3.8 공명자 61명(방랑자 4속성 포함) 티어·속성·역할 도감, 추천 무기·에코·주옵/부옵, 역경의 탑 3인 파티 빌더, 일일·주간 루틴 체크, 리딤 코드와 웨이브플레이트 계산을 한 페이지에 모은 공략 허브","isPartOf":{"@type":"WebSite","name":"NEXA","url":"https://goldmir-95.github.io/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"NEXA","item":"https://goldmir-95.github.io/"},{"@type":"ListItem","position":2,"name":"명조 공략","item":"https://goldmir-95.github.io/wuwa/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"명조 현재 버전과 픽업은 무엇인가요?","acceptedAnswer":{"@type":"Answer","text":"2026년 12월 15일 기준 3.8 버전 2페이즈입니다. 양양·현령, 수수, 히유키가 12월 21일 11:59(서버 시간)까지 픽업이고, 12월 22일 4.0 업데이트로 안나와 루시엘이 등장합니다."}},{"@type":"Question","name":"명조 웨이브플레이트 상한과 회복 속도는?","acceptedAnswer":{"@type":"Answer","text":"상한은 240이고 6분에 1씩 회복해 0에서 가득까지 24시간이 걸립니다. 상한에 도달하면 웨이브플레이트 결정이 12분에 1개씩 최대 480까지 쌓이고, 결정은 웨이브플레이트와 1:1로 교환합니다."}},{"@type":"Question","name":"명조 리딤 코드는 무엇이 살아 있나요?","acceptedAnswer":{"@type":"Answer","text":"2026년 12월 15일 기준 상시 코드 WUTHERINGGIFT만 유효합니다. 4.0 특별 방송 코드 NEWFEDERATION·CHAPTEROFTHEYEAR·MECHREADY는 2026년 12월 13일(PT)에 만료됐습니다."}},{"@type":"Question","name":"역경의 탑은 언제 초기화되나요?","acceptedAnswer":{"@type":"Answer","text":"심경 구역(잔향·울림·심연의 탑)은 4주마다 초기화되고, 다음 초기화는 2027년 1월 4일입니다. 스테이블·실험·오버드라이브 구역 보상은 1회성입니다."}}]}]}</script>
 </head>
 <body>
@@ -1001,7 +1003,7 @@
 <div class="wu-modal" id="char-modal" onclick="if(event.target===this) closeChar()">
   <div class="wu-modal-card" role="dialog" aria-modal="true" aria-labelledby="char-modal-name" tabindex="-1" id="char-modal-card">
     <div class="wu-modal-head">
-      <span class="wu-mono" id="char-modal-mono" aria-hidden="true">?</span>
+      <span class="nxs nxs--md" id="char-modal-mono" aria-hidden="true" data-nxs-portrait data-nxs-name="명조" data-nxs-el="#6fc6d8" data-nxs-auto="1"></span>
       <div class="wu-modal-id">
         <p id="char-modal-kicker">공명자</p>
         <h2 id="char-modal-name">—</h2>
@@ -1015,7 +1017,7 @@
 
 <div class="wu-toast" id="wu-toast" role="status" aria-live="polite"></div>
 
-<script src="/assets/js/chrome.js?v=57adc99a33" defer></script>
+<script src="/assets/js/chrome.js?v=9840145427" defer></script>
 <script>
 /* ==========================================================================
    명조 허브 스크립트
@@ -1460,7 +1462,7 @@
       html += '<button type="button" class="wu-card" style="--el:' + el.color + '" data-id="' + c.id +
         '" onclick="openChar(\'' + c.id + '\')" aria-label="' + esc(c.ko) + ' 상세 보기">' +
         '<span class="wu-card-top">' +
-          '<span class="wu-mono" aria-hidden="true">' + esc(c.ko.charAt(0)) + '</span>' +
+          NXS.portrait({ name: c.ko, color: el.color, emblem: c.el, role: c.role, rarity: c.r, size: 'md' }) +
           '<span class="wu-card-id"><span class="wu-name">' + esc(c.ko) + '</span>' +
           '<span class="wu-en">' + esc(c.en) + '</span></span>' +
           '<span class="' + tierClass(c.tier) + '">' + c.tier + '</span>' +
@@ -1528,8 +1530,7 @@
     var el = EL[c.el], b = c.b || genericBuild(c);
     var modal = document.getElementById("char-modal");
     var mono = document.getElementById("char-modal-mono");
-    mono.textContent = c.ko.charAt(0);
-    mono.style.background = el.color;
+    mono.innerHTML = NXS.portrait({ name: c.ko, color: el.color, emblem: c.el, role: c.role, rarity: c.r, size: 'md' });
     document.getElementById("char-modal-kicker").textContent =
       "Tier " + c.tier + " · " + el.ko + " · " + ROLE[c.role].ko;
     document.getElementById("char-modal-name").textContent = c.ko;
@@ -1612,7 +1613,7 @@
       if (c) {
         var el = EL[c.el];
         html += '<div class="wu-slot is-filled" style="--el:' + el.color + '">' +
-          '<span class="wu-mono" style="width:32px;height:32px;border-radius:50%;font-size:13px">' + esc(c.ko.charAt(0)) + "</span>" +
+          NXS.portrait({ name: c.ko, color: el.color, emblem: c.el, role: c.role, rarity: c.r, size: 'sm', round: true }) +
           '<span class="wu-slot-body"><span class="wu-slot-no">SLOT ' + (i + 1) + "</span>" +
           '<span class="wu-slot-name">' + esc(c.ko) + "</span>" +
           '<span class="wu-slot-meta">' + el.ko + " · " + ROLE[c.role].short + " · " + c.tier + "</span></span>" +

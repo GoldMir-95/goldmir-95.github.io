@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko" data-theme="dark">
+<html lang="ko" data-theme="dark" data-nxs-game="maplestory">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -117,6 +117,7 @@
   .thumb-b .thumb-mono { font-size: 12px; }
   .thumb-j { width: 38px; height: 34px; border: 1px solid var(--line); background: var(--panel-2); }
   .thumb-j > img { width: 170%; height: auto; left: -50.2%; top: -30.7%; }
+  .thumb > .nxs { width: 100%; height: 100%; }
   .thumb-j--lg { width: 56px; height: 50px; border-radius: 11px; }
   .thumb-b { width: 30px; height: 30px; border: 1px solid var(--line);
              background: radial-gradient(120% 120% at 50% 22%, var(--gold-soft), var(--panel-2) 72%); }
@@ -326,7 +327,9 @@
   .foot-note { margin-top: 5px; max-width: 660px; font-size: 11.5px; color: var(--text-3); line-height: 1.6; }
   .foot-links { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--text-2); }
 </style>
-<link rel="stylesheet" href="/assets/css/nexa-chrome.css?v=57adc99a33">
+<link rel="stylesheet" href="/assets/css/nexa-chrome.css?v=9840145427">
+<link rel="stylesheet" href="/assets/css/nexa-image-system.css?v=9840145427">
+<script src="/assets/js/nexa-image-system.js?v=9840145427"></script>
 </head>
 <body>
 
@@ -995,11 +998,20 @@
   var D = JSON.parse(document.getElementById('maple-data').textContent);
 
   /* 직업·보스 썸네일은 게임사/팬덤 이미지를 쓰지 않고, 직업 SVG 아이콘과 이름 첫 글자 모노그램으로 그립니다. */
-  function thumb(mod, icon, mono) {
-    var fb = mono
-      ? '<span class="thumb-mono" aria-hidden="true">' + esc(mono) + '</span>'
-      : '<svg class="ico-svg thumb-fb" aria-hidden="true"><use href="#i-' + icon + '"></use></svg>';
-    return '<span class="thumb ' + mod + '">' + fb + '</span>';
+  /* 썸네일은 게임사·팬덤 이미지를 쓰지 않고 NXS 자체 제작 초상으로 그린다.
+     직업 = 이름·직업군, 보스 = 이름·난이도(왕관 문양). */
+  var JOB_COLOR = { war: "#c8695e", mag: "#9a7be0", arc: "#5fb98a", thi: "#8b7fd6", pir: "#4f9dc4" };
+  function thumb(mod, icon, mono, name, kind) {
+    var big = mod.indexOf('lg') >= 0;
+    var portrait = NXS.portrait({
+      name: name || mono || "",
+      color: kind === "boss" ? "#c98b5c" : (JOB_COLOR[icon] || "#8ea6d8"),
+      emblem: kind === "boss" ? "crown" : icon,
+      shape: kind === "boss" ? "creature" : "human",
+      size: big ? "lg" : "sm",
+      cls: "nxs--fill"
+    });
+    return '<span class="thumb ' + mod + '">' + portrait + '</span>';
   }
 
   var state = {
@@ -1087,7 +1099,7 @@
       var hexa = j.hexa.slice(0, 3).map(function (v) { return '<i>' + esc(v) + '</i>'; }).join('');
       return '<button type="button" class="job" data-id="' + j.id + '">' +
         '<span class="jc jc--' + j.clsId + '"><svg class="ico-svg" aria-hidden="true"><use href="#i-' + j.clsId + '"></use></svg>' + esc(j.cls) + '</span>' +
-        '<span class="jn">' + thumb('thumb-j', j.clsId) +
+        '<span class="jn">' + thumb('thumb-j', j.clsId, "", j.n) +
           '<span class="jn-t"><strong>' + esc(j.n) + '</strong><small>' + esc(j.stat) + '</small></span></span>' +
         '<span class="jcore">' + core + '</span>' +
         '<span class="jhexa">' + hexa + '</span>' +
@@ -1116,7 +1128,7 @@
     }).join('');
     $('modal-box').innerHTML =
       '<div class="m-head">' +
-        thumb('thumb-j thumb-j--lg', j.clsId) +
+        thumb('thumb-j thumb-j--lg', j.clsId, "", j.n) +
         '<span class="jc jc--' + j.clsId + '">' + esc(j.cls) + '</span>' +
         '<div><h3 id="m-title">' + esc(j.n) + '</h3>' +
         '<small>' + esc(j.stat) + ' · HEXA 8순위까지</small></div>' +
@@ -1180,7 +1192,7 @@
       var div = bossDivisor(b);
       return '<button type="button" class="boss-row' + (on ? ' is-on' : '') + '" data-i="' + idx + '" aria-pressed="' + on + '">' +
         '<span class="bx">✓</span>' +
-        '<span class="bn">' + thumb('thumb-b', 'skull', b.n.charAt(0)) +
+        '<span class="bn">' + thumb('thumb-b', 'skull', b.n.charAt(0), b.n, 'boss') +
           '<span class="bn-t">' + esc(b.n) +
             '<span class="badge badge--' + difClass(b.d) + '"><svg class="ico-svg" aria-hidden="true"><use href="#i-' + (b.d === '익스트림' ? 'skull' : 'crystal') + '"></use></svg>' + esc(b.d) + '</span>' +
             '<small>' + (b.cyc === 'month' ? '월간 · ' : '') + (b.max ? '최대 ' + b.max + '인' : '최대 인원 확인') + '</small></span></span>' +
@@ -1555,6 +1567,6 @@
   });
 })();
 </script>
-<script src="/assets/js/chrome.js?v=57adc99a33" defer></script>
+<script src="/assets/js/chrome.js?v=9840145427" defer></script>
 </body>
 </html>

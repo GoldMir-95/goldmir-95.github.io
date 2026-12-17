@@ -1,0 +1,123 @@
+/* NEXA 공통 이미지 시스템 — 렌더 스타일
+   2026-12-17 · 업무 016-A
+   - 실제 이미지(허용된 자산)는 .nxs-media 안에 넣고, 그 아래에 자체 제작 SVG 초상을 깔아
+     로딩 실패(onerror) 시에도 빈 칸이 생기지 않게 합니다.
+   - 자체 제작 초상은 .nxs-portrait (인라인 SVG)로 그립니다.
+   - 비율·크기는 데이터가 아니라 이 파일의 규약(--nxs-sz, aspect-ratio)으로 통일합니다. */
+
+.nxs {
+  --nxs-sz: 40px;
+  --nxs-r: 12px;
+  --nxs-h: 220;
+  --nxs-ring: rgba(255, 255, 255, .22);
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: var(--nxs-sz);
+  height: var(--nxs-sz);
+  flex: none;
+  border-radius: var(--nxs-r);
+  overflow: hidden;
+  vertical-align: middle;
+  isolation: isolate;
+  background: hsl(var(--nxs-h) 42% 20%);
+  box-shadow: inset 0 0 0 1px var(--nxs-ring);
+  contain: paint;
+}
+
+.nxs > svg { display: block; width: 100%; height: 100%; }
+.nxs > img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; }
+
+.nxs--xs { --nxs-sz: 22px; --nxs-r: 7px; }
+.nxs--sm { --nxs-sz: 32px; --nxs-r: 9px; }
+.nxs--md { --nxs-sz: 40px; --nxs-r: 11px; }
+.nxs--lg { --nxs-sz: 56px; --nxs-r: 15px; }
+.nxs--xl { --nxs-sz: 76px; --nxs-r: 19px; }
+.nxs--round, .nxs--round > img { border-radius: 50%; }
+/* 이미 있는 프레임(.sp-seal 등) 안을 가득 채우는 초상 */
+.nxs--fill { --nxs-sz: 100%; width: 100%; height: 100%; border-radius: 0; box-shadow: none; background: transparent; }
+.nxs--fill > svg { border-radius: 0; }
+.nxs--flat { box-shadow: inset 0 0 0 1px var(--nxs-ring); }
+
+/* 실제 이미지 + 초상 폴백이 겹치는 미디어 박스 */
+.nxs-media {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: var(--nxs-ratio, 1 / 1);
+  overflow: hidden;
+  border-radius: inherit;
+  background: hsl(var(--nxs-h, 220) 40% 16%);
+  contain: paint;
+}
+.nxs-media > .nxs {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  --nxs-sz: 100%;
+  border-radius: 0;
+  box-shadow: none;
+}
+.nxs-media > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 15%;
+  display: block;
+}
+.nxs-media > img.is-failed { visibility: hidden; }
+
+/* 허용 자산 고지(카드·푸터) */
+.nxs-credit {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10.5px;
+  line-height: 1.3;
+  color: var(--text-3, #8b93a7);
+  letter-spacing: .01em;
+}
+.nxs-note {
+  display: block;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--text-3, #8b93a7);
+}
+.nxs-note b { color: var(--text-2, #b9c0d1); font-weight: 700; }
+
+/* 이미지 위 속성·등급 배지 (초상 우하단) */
+.nxs-badge {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 8px;
+  font-weight: 800;
+  color: #fff;
+  background: rgba(8, 10, 16, .55);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .3);
+  pointer-events: none;
+}
+
+/* 카드 안에서 초상이 찌그러지지 않게 */
+.nxs-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.nxs-row > .nxs { flex: none; }
+
+/* 모바일 390px — 목록 밀도를 유지하면서 터치 영역을 확보한다 */
+@media (max-width: 430px) {
+  .nxs--lg { --nxs-sz: 46px; --nxs-r: 13px; }
+  .nxs--xl { --nxs-sz: 60px; --nxs-r: 16px; }
+  .nxs-media { --nxs-ratio: 4 / 3; }
+  .nxs-credit { font-size: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nxs, .nxs-media { scroll-behavior: auto; }
+}

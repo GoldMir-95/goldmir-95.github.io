@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko" data-theme="dark">
+<html lang="ko" data-theme="dark" data-nxs-game="tft">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -79,6 +79,7 @@
   .ico::before { content: attr(data-l); position: absolute; inset: 0; display: grid; place-items: center;
                  font-size: 12px; font-weight: 800; color: var(--text-3); }
   .ico img { position: relative; z-index: 1; width: 100%; height: 100%; object-fit: cover; }
+  .ico > .nxs { width: 100%; height: 100%; border-radius: inherit; }
   .ico.is-broken img { display: none; }
   .ico--sq { width: 34px; height: 34px; }
   .ico--sm { width: 26px; height: 26px; border-radius: 6px; }
@@ -266,7 +267,9 @@
   .riot-notice { margin-top: 8px; max-width: 720px; font-size: 11px; line-height: 1.65; color: var(--text-3); border-left: 2px solid var(--line-2); padding-left: 10px; }
   .foot-links { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--text-2); }
 </style>
-<link rel="stylesheet" href="/assets/css/nexa-chrome.css?v=57adc99a33">
+<link rel="stylesheet" href="/assets/css/nexa-chrome.css?v=9840145427">
+<link rel="stylesheet" href="/assets/css/nexa-image-system.css?v=9840145427">
+<script src="/assets/js/nexa-image-system.js?v=9840145427"></script>
 </head>
 <body>
 
@@ -2178,15 +2181,18 @@
   /* 초상화는 Data Dragon(공식 CDN)만 씁니다. 없으면 글자 타일로 남깁니다.
      아이템 아이콘은 외부 CDN(CommunityDragon)을 쓰지 않고 글자 타일로 그립니다. */
   var NO_DD = { 'Smeech': 1, 'Kobuko': 1, 'Alune': 1 }; /* Data Dragon에 초상화가 없는 TFT 전용 유닛 */
+  /* 유닛 초상 — Data Dragon(공식)에 있으면 그 이미지를, 없으면 자체 제작 초상(NXS)을 쓴다.
+     이미지가 실패하면 NXS 문서 리스너가 같은 자리에 초상을 그려 넣는다. */
+  var ICO_SIZE = { "ico--xs": "xs", "ico--sm": "sm", "ico--lg": "md", "ico--sq": "sm" };
   function champIco(name, cid, cls) {
-    var letter = name.charAt(0);
     var src = (cid && !NO_DD[cid]) ? DD + cid + '.png' : '';
-    if (!src) return '<span class="ico ' + cls + '" data-l="' + esc(letter) + '"></span>';
-    return '<span class="ico ' + cls + '" data-l="' + esc(letter) + '">' +
-      '<img src="' + src + '" alt="" width="34" height="34" loading="lazy" decoding="async" onerror="this.parentNode.classList.add(\'is-broken\')"></span>';
+    var size = ICO_SIZE[cls] || "sm";
+    if (!src) return NXS.portrait({ name: name, color: "#b48a4e", emblem: "sword", size: size, cls: "ico " + cls });
+    return '<span class="ico ' + cls + '" data-l="' + esc(name.charAt(0)) + '">' +
+      '<img src="' + src + '" alt="' + esc(name) + '" data-fb="' + esc(name) + '" data-nxs-emblem="sword" width="34" height="34" loading="lazy" decoding="async"></span>';
   }
   function itemIco(slug, name, cls) {
-    return '<span class="ico ' + cls + '" data-l="' + esc(name.charAt(0)) + '"></span>';
+    return NXS.portrait({ name: name, color: "#8ea6d8", emblem: "coin", size: ICO_SIZE[cls] || "xs", cls: "ico " + cls });
   }
 
   /* ---------------- 메타 덱 ---------------- */
@@ -2572,6 +2578,6 @@
   });
 })();
 </script>
-<script src="/assets/js/chrome.js?v=57adc99a33" defer></script>
+<script src="/assets/js/chrome.js?v=9840145427" defer></script>
 </body>
 </html>
