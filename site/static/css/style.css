@@ -2312,13 +2312,23 @@ html[data-theme="light"] .today-tile.is-setup {
   aspect-ratio: 16 / 9;
   background: var(--surface-2);
 }
+.pop-cover::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 44%;
+  background: linear-gradient(180deg, rgba(9, 11, 18, 0.56) 0%, transparent 100%);
+  pointer-events: none;
+  z-index: 1;
+}
 .pop-cover::after {
   content: "";
   position: absolute;
   inset: auto 0 0 0;
   height: 44%;
-  background: linear-gradient(180deg, transparent 0%, rgba(9, 11, 18, 0.62) 100%);
+  background: linear-gradient(180deg, transparent 0%, rgba(9, 11, 18, 0.66) 100%);
   pointer-events: none;
+  z-index: 1;
 }
 .pop-meta-badges {
   position: absolute;
@@ -2336,12 +2346,13 @@ html[data-theme="light"] .today-tile.is-setup {
   display: inline-flex;
   align-items: center;
   gap: 0.28rem;
-  padding: 0.18rem 0.48rem;
+  padding: 0.18rem 0.5rem;
   border-radius: 6px;
-  background: rgba(9, 11, 18, 0.76);
-  backdrop-filter: blur(6px);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: #f1f5f9;
+  background: rgba(9, 11, 18, 0.86);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.36);
+  color: #f8fafc;
   font-size: 0.7rem;
   font-weight: 700;
   line-height: 1.25;
@@ -2359,7 +2370,7 @@ html[data-theme="light"] .today-tile.is-setup {
   background: var(--state-warn);
 }
 .pop-genre-pill {
-  color: #cbd5e1;
+  color: #e2e8f0;
   font-weight: 600;
 }
 .pop-cover .pop-kr-badge {
@@ -2367,15 +2378,18 @@ html[data-theme="light"] .today-tile.is-setup {
   bottom: 0.52rem;
   left: 0.52rem;
   z-index: 2;
+  background: rgba(9, 11, 18, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #f8fafc;
 }
 @media (max-width: 520px) {
   .pop-genre-pill { display: none; }
-  .pop-status { font-size: 0.66rem; padding: 0.14rem 0.4rem; }
+  .pop-status { font-size: 0.66rem; padding: 0.14rem 0.42rem; }
 }
 
 .pop-text {
-  padding: 0.82rem 0.9rem 0.9rem;
-  gap: 0.22rem;
+  padding: 0.82rem 0.9rem 0.92rem;
+  gap: 0.4rem;
 }
 .pop-text b {
   font-size: 1rem;
@@ -2383,22 +2397,43 @@ html[data-theme="light"] .today-tile.is-setup {
   color: var(--text);
 }
 .pop-features {
-  font-size: 0.82rem;
-  color: var(--muted);
-  line-height: 1.38;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  min-width: 0;
+}
+.pop-feat-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.14rem 0.48rem;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  color: #cbd5e1;
+  font-size: 0.74rem;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+@media (max-width: 520px) {
+  .pop-feat-chip {
+    font-size: 0.69rem;
+    padding: 0.12rem 0.38rem;
+  }
 }
 
-/* 즐겨찾기 버튼 선택 상태 명확화 */
+/* 즐겨찾기 버튼 선택 상태 및 밝은 배경 대비 명확화 */
 .pop-card .game-fav,
 .game-card .game-fav {
-  background: rgba(9, 11, 18, 0.68);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  color: #e2e8f0;
-  backdrop-filter: blur(6px);
+  background: rgba(9, 11, 18, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.36);
+  color: #f8fafc;
+  backdrop-filter: blur(8px);
 }
 .pop-card .game-fav:hover,
 .game-card .game-fav:hover {
-  background: rgba(9, 11, 18, 0.88);
+  background: rgba(9, 11, 18, 0.94);
   border-color: var(--accent);
   color: #ffffff;
 }
@@ -2429,16 +2464,49 @@ html[data-theme="light"] .today-tile.is-setup {
   text-overflow: ellipsis;
 }
 
-/* 라이트 모드 카드 완성도 보강 */
+/* 히어로 우측 역할 부제목 가독성 및 모바일 온보딩 여백 절감 */
+.hero-sc--codes .hero-sc-stat,
+.hero-sc--events .hero-sc-stat,
+.hero-sc--news .hero-sc-stat {
+  font-family: var(--font);
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+.hero-sc--my[data-hero-my-unset="true"] .hero-sc-stat {
+  color: var(--accent);
+  font-weight: 700;
+}
+@media (max-width: 760px) {
+  .hero-sc--codes .hero-sc-stat,
+  .hero-sc--events .hero-sc-stat,
+  .hero-sc--news .hero-sc-stat {
+    display: none;
+  }
+  .hero-sc {
+    min-height: 58px;
+    padding: 0.45rem 0.22rem;
+  }
+  .nx-onboard-prompt {
+    padding: 0.62rem 0.78rem;
+    gap: 0.55rem;
+  }
+  .nx-onboard-prompt-text {
+    font-size: 0.84rem;
+    line-height: 1.35;
+  }
+}
+
+/* 라이트 모드 카드 · 칩 · 대비 완성도 보강 */
 html[data-theme="light"] .pop-card,
 html[data-theme="light"] .personal-link--card,
 html[data-theme="light"] .today-tile,
 html[data-theme="light"] .quick-tool-card {
   background: #ffffff;
-  border-color: rgba(15, 23, 42, 0.1);
+  border-color: rgba(15, 23, 42, 0.11);
 }
 html[data-theme="light"] .pop-card {
-  border-top: 2px solid color-mix(in srgb, var(--pop-accent, var(--accent)) 72%, rgba(15, 23, 42, 0.12));
+  border-top: 2px solid color-mix(in srgb, var(--pop-accent, var(--accent)) 76%, rgba(15, 23, 42, 0.14));
 }
 html[data-theme="light"] .pop-card:hover,
 html[data-theme="light"] .personal-link--card:hover,
@@ -2450,10 +2518,15 @@ html[data-theme="light"] .pop-text b,
 html[data-theme="light"] .personal-name {
   color: #0f172a;
 }
-html[data-theme="light"] .pop-features,
+html[data-theme="light"] .pop-feat-chip {
+  background: #eef2f7;
+  border-color: rgba(15, 23, 42, 0.12);
+  color: #334155;
+}
 html[data-theme="light"] .personal-feat {
   color: #475569;
 }
+
 
 
 

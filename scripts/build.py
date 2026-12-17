@@ -2237,9 +2237,7 @@ class Site:
 </section>"""
 
     def hero_shortcuts(self, lang: str) -> str:
-        """히어로 우측(PC 2×2) / 검색 하단(모바일 4열) 핵심 서비스 바로가기 패널."""
-        data = self.today_stats()
-        counts = self.today_counts(data)
+        """히어로 우측(PC 2×2) / 검색 하단(모바일 4열) 핵심 서비스 바로가기 패널(오늘의 NEXA 수치 중복 최소화)."""
         svgs = {
             "codes": '<svg class="nx-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></svg>',
             "calendar": '<svg class="nx-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
@@ -2248,25 +2246,28 @@ class Site:
         }
         kr = self.kr_badge(lang, True)
         items = [
-            ("codes", "codes", "hub.hero.shortcut.codes", str(counts.get("codes")) if counts.get("codes") is not None else "—"),
-            ("events", "calendar", "hub.hero.shortcut.calendar", str(counts.get("events")) if counts.get("events") is not None else "—"),
-            ("news", "feed", "hub.hero.shortcut.feed", str(counts.get("news")) if counts.get("news") is not None else "—"),
+            ("codes", "codes", "hub.hero.shortcut.codes", self.P.get("hub.hero.shortcut.codes_sub", lang)),
+            ("events", "calendar", "hub.hero.shortcut.calendar", self.P.get("hub.hero.shortcut.calendar_sub", lang)),
+            ("news", "feed", "hub.hero.shortcut.feed", self.P.get("hub.hero.shortcut.feed_sub", lang)),
             ("my", "my", "hub.hero.shortcut.my", self.P.get("hub.hero.shortcut.my_new", lang)),
         ]
         cards = []
-        for stat_key, app, title_key, stat_val in items:
-            extra_attrs = ""
+        for stat_key, app, title_key, sub_val in items:
+            link_attrs = f' data-hero-shortcut="{stat_key}"'
+            stat_attrs = ""
             if stat_key == "my":
-                extra_attrs = (
+                link_attrs += ' data-hero-my-unset="true"'
+                stat_attrs = (
+                    f' data-hero-stat="my"'
                     f' data-label-new="{esc(self.P.get("hub.hero.shortcut.my_new", lang))}"'
                     f' data-label-mine="{esc(self.P.get("hub.hero.shortcut.my_mine", lang))}"'
                 )
             cards.append(
-                f'<a class="hero-sc hero-sc--{stat_key}" href="{self.extra_app_href(app)}">'
+                f'<a class="hero-sc hero-sc--{stat_key}" href="{self.extra_app_href(app)}"{link_attrs}>'
                 f'<span class="hero-sc-ic" aria-hidden="true">{svgs[app]}</span>'
                 f'<span class="hero-sc-body">'
                 f'<strong class="hero-sc-title">{esc(self.P.get(title_key, lang))}{kr}</strong>'
-                f'<span class="hero-sc-stat" data-hero-stat="{stat_key}"{extra_attrs}>{esc(stat_val)}</span>'
+                f'<span class="hero-sc-stat"{stat_attrs}>{esc(sub_val)}</span>'
                 f'</span></a>'
             )
         return (
@@ -2275,7 +2276,7 @@ class Site:
         )
 
     def popular_section(self, lang: str) -> str:
-        """추천 게임 허브 — 첫 화면에서 큰 대표 이미지·게임명·장르/상태·핵심 기능·즐겨찾기 버튼으로 바로 탐색합니다."""
+        """추천 게임 허브 — 첫 화면에서 큰 대표 이미지·게임명·장르/상태·핵심 기능 칩·즐겨찾기 버튼으로 바로 탐색합니다."""
         cards = []
         for slug in POPULAR_GAMES:
             is_extra = slug in EXTRA_APPS
@@ -2297,6 +2298,8 @@ class Site:
             genre = self.genre_label(genre_id, lang) if genre_id else ""
             feat_key = f"hub.pop.feat.{slug}"
             subtitle = self.P.get(feat_key, lang) if self.P.has(feat_key) else genre
+            feat_parts = [p.strip() for p in subtitle.split("·") if p.strip()]
+            feat_html = "".join(f'<span class="pop-feat-chip">{esc(p)}</span>' for p in feat_parts) if feat_parts else esc(subtitle)
             cover = self.cover_url(slug)
             loading = "eager" if len(cards) < 4 else "lazy"
             art = (f'<img src="{esc(cover)}" alt="" width="720" height="405" loading="{loading}" decoding="async">'
@@ -2317,7 +2320,7 @@ class Site:
                 f'<a class="pop-game" href="{url}">'
                 f'<span class="pop-cover{"" if cover else " is-mark"}" data-cover-slot="{esc(slug)}">{art}{meta_badges}{kr}</span>'
                 f'<span class="pop-text"><b>{esc(name)}</b>'
-                f'<small class="pop-features">{esc(subtitle)}</small></span></a></article></li>'
+                f'<span class="pop-features">{feat_html}</span></span></a></article></li>'
             )
         if not cards:
             return ""

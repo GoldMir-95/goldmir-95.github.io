@@ -363,15 +363,21 @@
         }
       }
 
+      var hasAnyDone = !!(
+        Object.keys(dailyDone).some(function (k) { return !!dailyDone[k]; }) ||
+        Object.keys(weeklyDone).some(function (k) { return !!weeklyDone[k]; })
+      );
       var hasUserRecords = !!(
         (isPlainObject(store.dayKeys) && Object.keys(store.dayKeys).length) ||
         (isPlainObject(store.weekKeys) && Object.keys(store.weekKeys).length) ||
         (typeof store.dailyKey === "string" && store.dailyKey) ||
         (typeof store.weeklyKey === "string" && store.weeklyKey)
       );
+      var isPassiveAutoInit = store.autoInit === true && !hasAnyDone;
 
-      /* 관심 게임·MY 설정이 모두 없는 신규 방문자에게는 전체 33건을 개인 숙제처럼 노출하지 않고 설정 유도 */
-      var isUnsetNewVisitor = !scope && !hasEnabled && !hasUserRecords && !!tasksSetupVal;
+      /* 관심 게임·명시적 MY 설정이 모두 없는 신규 방문자(단순 /my/ 방문 autoInit 포함)에게는
+         전체 33건을 개인 숙제처럼 노출하지 않고 설정 유도 상태를 유지합니다. */
+      var isUnsetNewVisitor = !scope && (isPassiveAutoInit || (!hasEnabled && !hasUserRecords)) && !!tasksSetupVal;
       var tasksEl = document.querySelector('[data-today-value="tasks"]');
       var tasksTile = tasksEl && tasksEl.closest ? tasksEl.closest("[data-today-tile]") : null;
 
@@ -459,49 +465,49 @@
       }
     }
 
-    /* --- 히어로 우측/모바일 핵심 서비스 바로가기 수치 동기화 --- */
-    function setHeroStat(key, val) {
-      var el = document.querySelector('[data-hero-stat="' + key + '"]');
-      if (el) el.textContent = val;
-    }
-    var codesEl = document.querySelector('[data-today-value="codes"]');
-    var eventsEl = document.querySelector('[data-today-value="events"]');
-    if (codesEl) setHeroStat("codes", codesEl.textContent);
-    if (eventsEl) setHeroStat("events", eventsEl.textContent);
-    if (newsVal !== null) setHeroStat("news", String(newsVal));
+    /* --- 히어로 MY NEXA 바로가기 개인화 상태 동기화 --- */
     var myHeroEl = document.querySelector('[data-hero-stat="my"]');
+    var myHeroLink = myHeroEl && myHeroEl.closest ? myHeroEl.closest('[data-hero-shortcut="my"]') : null;
     if (myHeroEl && myHeroEl.getAttribute) {
       var myMine = myHeroEl.getAttribute("data-label-mine") || "{n}";
       var myNew = myHeroEl.getAttribute("data-label-new") || "";
       if (scope && scope.length) {
         myHeroEl.textContent = myMine.replace("{n}", String(scope.length));
+        if (myHeroLink && myHeroLink.setAttribute) myHeroLink.setAttribute("data-hero-my-unset", "false");
       } else if (myNew) {
         myHeroEl.textContent = myNew;
+        if (myHeroLink && myHeroLink.setAttribute) myHeroLink.setAttribute("data-hero-my-unset", "true");
       }
     }
   }
 
   apply();
 
-  /* 신규 방문자가 '설정' 상태의 숙제 타일을 누르면 관심 게임 설정 영역을 바로 엽니다. */
+  /* 신규 방문자가 '설정' 상태의 숙제 타일 또는 미설정 MY NEXA 바로가기를 누르면 관심 게임 설정 영역을 바로 엽니다. */
+  function openOnboardPicker(event) {
+    var onboard = document.querySelector("[data-onboard]");
+    if (!onboard) return false;
+    var trigger = onboard.hidden
+      ? document.querySelector("[data-onboard-open]")
+      : (document.querySelector("[data-onboard-expand]") || document.querySelector("[data-onboard-open]"));
+    if (!trigger || typeof trigger.click !== "function") return false;
+    event.preventDefault();
+    trigger.click();
+    if (typeof onboard.scrollIntoView === "function") {
+      onboard.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+    return true;
+  }
+
   function onDocClick(event) {
     var t = event && event.target;
     if (!t || !t.closest) return;
-    var tile = t.closest('[data-today-tile="tasks"][data-today-state="setup"]');
-    if (!tile) return;
-    var trigger = document.querySelector("[data-onboard-expand]") || document.querySelector("[data-onboard-open]");
-    if (trigger && typeof trigger.click === "function") {
-      event.preventDefault();
-      var onboard = document.querySelector("[data-onboard]");
-      if (onboard && onboard.hidden) {
-        var reopen = document.querySelector("[data-onboard-open]");
-        if (reopen) reopen.click();
-      } else {
-        trigger.click();
-      }
-      if (onboard && typeof onboard.scrollIntoView === "function") {
-        onboard.scrollIntoView({ behavior: "smooth", block: "center" });
-      }
+    if (t.closest('[data-today-tile="tasks"][data-today-state="setup"]')) {
+      openOnboardPicker(event);
+      return;
+    }
+    if (t.closest('[data-hero-shortcut="my"][data-hero-my-unset="true"]')) {
+      openOnboardPicker(event);
     }
   }
 

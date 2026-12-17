@@ -7,7 +7,17 @@
 
 ## 2026-12-17
 
-### 15:15 — 업무 016-B: NEXA 메인 홈페이지 및 공통 UI/UX 고도화 V4 (브랜치 `feat/home-ui-ux-v4`, PR 검토 대기)
+### 15:30 — 업무 016-B 추가 검수 및 016-C UX 개선 (브랜치 `feat/home-ui-ux-v4`, PR #14 추가 커밋 · 대기)
+- **신규 사용자 단순 `/my/` 방문 시 '남은 숙제 33' 재노출 수정** (`site/extra/my/index.html`, `site/static/js/today.js`, `tests/run_js_tests.py`): `loadTasks()`가 비어 있는 저장소에서 기본 게임을 자동 생성할 때 `autoInit: true`를 표시하고, 사용자가 실제로 숙제 체크(`setTaskDone`)·게임 토글(`toggleTaskGame`)·지역 변경(`setServerRegion`)을 수행하면 `autoInit`을 제거. `today.js`는 관심 게임이 없고 완료 기록 없는 `autoInit: true` 상태면 설정 유도를 유지(기존 사용자 v1/v2 저장 데이터 및 014-B 초기화 로직 100% 보존).
+- **016-C UX 고도화** (`scripts/build.py`, `site/static/css/style.css`, `data/i18n.json`, `site/static/js/today.js`):
+  1. 히어로 우측 2×2 바로가기를 역할 부제목(`공식 리딤 코드`·`패치·이벤트 일정`·`최신 소식 피드`·`관심 게임 설정`)으로 전환해 `오늘의 NEXA` 수치 중복 제거.
+  2. 게임별 대표 카드의 지원 기능을 칩(`.pop-feat-chip`)으로 구분해 한눈에 파악 가능하게 개선.
+  3. 관심 게임 미설정 상태의 히어로 `MY NEXA · 관심 게임 설정` 클릭 시 홈 인라인 관심 게임 선택 영역을 즉시 열도록 연결.
+  4. 모바일 퀵 바·온보딩 안내 여백 축소로 스크롤·클릭 최소화.
+  5. 밝은 커버 이미지(`원신`·`포켓몬 챔피언스` 등)에서도 상태 배지·즐겨찾기 버튼·카드 텍스트가 선명하도록 상단 스크림(`.pop-cover::before`) 및 다크/라이트 대비 강화.
+- **검증**: `check_build.py` 오류 0·경고 0 · `run_js_tests.py` 20종(단순 `/my/` 방문 회귀 포함) 통과 · `verify_codes_b19.py` 통과 · Playwright 1280/390px 재현 절차(`설정` → 단순 `/my/` → `설정` 유지 → 1건 체크 → `32`) 및 360/390/1280 다크·라이트·한/영 overflow 0px 확인.
+
+### 15:15 — 업무 016-B: NEXA 메인 홈페이지 및 공통 UI/UX 고도화 V4 (브랜치 `feat/home-ui-ux-v4`, PR #14)
 - **균형형 2단 커맨드 히어로 & 모바일 4열 퀵 바** (`scripts/build.py`, `site/static/css/style.css`, `data/i18n.json`): PC 히어로 우측 빈 공백을 해소하고 1120px 전체 폭 2단 그리드(좌측 헤드라인·검색창 우선순위 강화, 우측 2×2 핵심 서비스 바로가기 `쿠폰 센터`·`게임 일정`·`업데이트`·`MY NEXA` 실시간 수치 연동)로 재구성. 모바일(360/390/430px)에서는 검색 하단 4열 한 손 퀵 바로 전환.
 - **신규 방문자 개인화 숙제 UX** (`scripts/build.py`, `scripts/check_build.py`, `site/static/js/today.js`, `site/static/js/hub.js`): 관심 게임·MY 설정이 없는 신규 방문자에게 `남은 숙제 33` 대신 `설정 / 관심 게임 선택 후 집계` 유도 상태를 표시(클릭 시 관심 게임 설정 바로 열기). 관심 게임 설정 시 즉시 기존 014-A/B 쿠폰·숙제 초기화 로직으로 개인화 집계. `내 게임` 카드에 핵심 기능 부제목 추가 및 `최근 방문` 중복 제거.
 - **게임 카드 위계 & 이미지 교체 슬롯** (`scripts/build.py`, `site/static/css/style.css`): `data-cover-slot` 구조, 게임별 상단 포인트 라인(`--pop-accent`), 실제 상태(`라이브`/`출시 예정`)·장르 배지, `KR` 배지 좌하단 배치(영문/번체 겹침 해소), 즐겨찾기 버튼 활성 상태 명확화(가짜 HOT/인기/순위 없음).
