@@ -294,7 +294,7 @@
     if (data.codes !== null && data.codes !== undefined) {
       var rawUsed = read(USED_KEY, {});
       var used = isPlainObject(rawUsed) ? rawUsed : {};
-      var codes = 0, covered = !scope;
+      var codes = 0, covered = !scope || data.codes.length === 0;
       for (var i = 0; i < data.codes.length; i += 1) {
         var ev = evaluateCode(data.codes[i], now);
         if (ev.code && inScope(ev.code.slug)) covered = true;
