@@ -2104,9 +2104,9 @@
       "zh-Hant": "聯盟戰棋"
     },
     "hub.tft.release": {
-      "ko": "패치 19.1",
-      "en": "Patch 19.1",
-      "zh-Hant": "19.1 版本"
+      "ko": "패치 19.1 기준",
+      "en": "Based on Patch 19.1",
+      "zh-Hant": "資料依據 19.1 版本"
     },
     "hub.tft.card": {
       "ko": "메타 덱 9종 티어표 · 아이템 36종 조합 계산기 · 증강 티어",
@@ -2139,9 +2139,9 @@
       "zh-Hant": "ARC Raiders"
     },
     "hub.arc-raiders.release": {
-      "ko": "패치 2.10.0",
-      "en": "Patch 2.10.0",
-      "zh-Hant": "2.10.0 版本"
+      "ko": "패치 2.10.0 기준",
+      "en": "Based on Patch 2.10.0",
+      "zh-Hant": "資料依據 2.10.0 版本"
     },
     "hub.arc-raiders.card": {
       "ko": "무기 26종 티어·비교표 · 출격 로드아웃 플래너 · 맵 7종·ARC 26종",
@@ -2174,9 +2174,9 @@
       "zh-Hant": "鳴潮"
     },
     "hub.wuwa.release": {
-      "ko": "버전 3.8",
-      "en": "Version 3.8",
-      "zh-Hant": "3.8 版本"
+      "ko": "버전 3.8 기준",
+      "en": "Based on Version 3.8",
+      "zh-Hant": "資料依據 3.8 版本"
     },
     "hub.wuwa.card": {
       "ko": "공명자 61명 도감·티어 · 역경의 탑 파티 빌더 · 리딤 코드",
@@ -2209,9 +2209,9 @@
       "zh-Hant": "原神"
     },
     "hub.genshin.release": {
-      "ko": "버전 7.2",
-      "en": "Version 7.2",
-      "zh-Hant": "7.2 版本"
+      "ko": "버전 7.2 기준",
+      "en": "Based on Version 7.2",
+      "zh-Hant": "資料依據 7.2 版本"
     },
     "hub.genshin.card": {
       "ko": "캐릭터 50명 티어·원소 반응 배율 · 파티 빌더와 원소 공명 · 리딤 코드",
@@ -2244,9 +2244,9 @@
       "zh-Hant": "崩壞：星穹鐵道"
     },
     "hub.starrail.release": {
-      "ko": "버전 4.7",
-      "en": "Version 4.7",
-      "zh-Hant": "4.7 版本"
+      "ko": "버전 4.7 기준",
+      "en": "Based on Version 4.7",
+      "zh-Hant": "資料依據 4.7 版本"
     },
     "hub.starrail.card": {
       "ko": "캐릭터 69명 티어·도감 · 혼돈·허구·종말 파티 빌더 · 개척력 계산기·리딤 코드",
@@ -2279,9 +2279,9 @@
       "zh-Hant": "新楓之谷"
     },
     "hub.maplestory.release": {
-      "ko": "2026 겨울 업데이트",
-      "en": "2026 winter update",
-      "zh-Hant": "2026 冬季更新"
+      "ko": "2026 겨울 업데이트 기준",
+      "en": "Based on 2026 winter update",
+      "zh-Hant": "資料依據 2026 冬季更新"
     },
     "hub.maplestory.card": {
       "ko": "직업 15개 코강·6차 HEXA 우선순위 · 주간 보스 결정석 계산기 · 스타포스 기대비용 계산기",
@@ -2349,9 +2349,9 @@
       "zh-Hant": "更新"
     },
     "hub.sts2.release": {
-      "ko": "정식 v0.111.1 · 베타 v0.115.0",
-      "en": "Stable v0.111.1 · Beta v0.115.0",
-      "zh-Hant": "正式版 v0.111.1 · 測試版 v0.115.0"
+      "ko": "정식 v0.111.1 · 베타 v0.115.0 기준",
+      "en": "Based on Stable v0.111.1 · Beta v0.115.0",
+      "zh-Hant": "資料依據 正式版 v0.111.1 · 測試版 v0.115.0"
     },
     "hub.sts2.card": {
       "ko": "캐릭터 6명 카드·유물 티어 · 아키타입 덱 빌더 · 패치 타임라인",
@@ -2384,9 +2384,9 @@
       "zh-Hant": "持續更新 · 整頁檢查 2026-12-17"
     },
     "hub.codes.card": {
-      "ko": "게임 5종 활성 코드 37개(공식 확인 20 · 제보·확인 중 17) · 원클릭 복사 · 사용 완료 체크 · 만료 코드 분리",
-      "en": "37 listed codes across 5 games (20 official · 17 reported or under check) · one-click copy · used marks · expired split",
-      "zh-Hant": "5 款遊戲 37 組收錄兌換碼（官方確認 20 · 回報或確認中 17） · 一鍵複製 · 已用標記 · 過期分開"
+      "ko": "공식 확인·제보 코드 구분 · 복사 · 사용 완료 체크 · 만료 코드 분리",
+      "en": "Official and reported codes · copy, mark used and check expiry",
+      "zh-Hant": "區分官方與回報兌換碼 · 複製 · 已用標記 · 到期分類"
     },
     "hub.codes.genre": {
       "ko": "쿠폰 · 유틸리티",
@@ -2479,9 +2479,9 @@
       "zh-Hant": "每日更新 · 整頁檢查 2026-12-17"
     },
     "hub.feed.card": {
-      "ko": "게임 11종 최신 업데이트 16건 · 패치·점검·출시 타임라인 · 이번 주 필터 · 공식 공지 출처",
-      "en": "16 latest updates across 11 games · patch, maintenance and launch timeline · this-week filter · official sources",
-      "zh-Hant": "11 款遊戲 16 則最新更新 · 改版、維護、上市時間軸 · 本週篩選 · 官方公告來源"
+      "ko": "패치·점검·출시 일정 · 이번 주 필터 · 공식 공지 출처",
+      "en": "Patch, maintenance and launch timeline · weekly filter · official sources",
+      "zh-Hant": "改版、維護、上市時間軸 · 本週篩選 · 官方公告來源"
     },
     "hub.feed.genre": {
       "ko": "업데이트 · 유틸리티",
@@ -2709,14 +2709,14 @@
       "zh-Hant": "逆境之塔"
     },
     "hub.lol.release": {
-      "ko": "패치 26.24",
-      "en": "Patch 26.24",
-      "zh-Hant": "26.24 版本"
+      "ko": "패치 26.24 기준",
+      "en": "Based on Patch 26.24",
+      "zh-Hant": "資料依據 26.24 版本"
     },
     "hub.pokemon.release": {
-      "ko": "2026년 12월 시즌",
-      "en": "Dec 2026 season",
-      "zh-Hant": "2026 年 12 月賽季"
+      "ko": "2026년 12월 시즌 기준",
+      "en": "Based on Dec 2026 season",
+      "zh-Hant": "資料依據 2026 年 12 月賽季"
     },
     "home.countdown.since": {
       "ko": "출시 후",

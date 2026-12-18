@@ -436,14 +436,14 @@
         {
           "slot": "card_tile",
           "kind": "card",
-          "count": 5,
+          "count": 6,
           "storage": "generated_svg",
           "status": "unknown",
           "source": { "type": "none", "page_url": "https://www.megacrit.com/", "note": "Steam 상점 헤더 이미지 핫링크 제거" },
-          "fallback": { "mode": "generated_svg", "shape": "human", "identifiers": ["character", "card_type"], "emblem_field": "card" }
+          "fallback": { "mode": "generated_svg", "shape": "class_symbol", "identifiers": ["character", "card_type"], "emblem_field": "id" }
         }
       ],
-      "counts": { "targets": 5, "target_kind": "character", "cards": 20 }
+      "counts": { "targets": 6, "target_kind": "character", "cards": 20 }
     },
 
     "arc-raiders": {
@@ -467,10 +467,11 @@
           "slot": "item_thumb",
           "kind": "item",
           "count": 26,
+          "note": "무기 26종을 9개 무기군 실루엣으로 구분. 맵 7종에는 별도 지형 기호 적용.",
           "storage": "generated_svg",
           "status": "unknown",
           "source": { "type": "none", "page_url": "https://arcraiders.com/" },
-          "fallback": { "mode": "generated_svg", "shape": "creature", "identifiers": ["category", "rarity"], "emblem_field": "gear" }
+          "fallback": { "mode": "generated_svg", "shape": "weapon_class", "identifiers": ["category", "rarity"], "emblem_field": "cls" }
         }
       ],
       "counts": { "targets": 26, "target_kind": "item", "maps": 7 }

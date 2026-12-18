@@ -333,7 +333,7 @@
     </a>
     {{NAV}}
     <div class="nx-utils">
-      <span class="nx-chip nx-chip--data">EA v0.111.1</span>
+      <span class="nx-chip nx-chip--data">EA v0.111.1 기준</span>
       <button type="button" class="nx-icon-btn nx-nav-toggle" data-nx-nav-toggle
               aria-expanded="false" aria-controls="nx-games" aria-label="메뉴"><span aria-hidden="true"></span></button>
       <button type="button" class="nx-icon-btn" id="theme-btn" onclick="toggleTheme()" aria-label="밝은 테마로 전환">◐</button>
@@ -530,7 +530,7 @@
     <!-- ================= 패치 · 팁 ================= -->
     <section class="nx-panel" id="view-patch" role="tabpanel" aria-labelledby="tab-patch" hidden>
       <div class="nx-card">
-        <div class="nx-ch"><h2>지금 상태</h2><small>2026-12-15 확인</small></div>
+        <div class="nx-ch"><h2>버전별 차이</h2><small>2026-12-15 확인</small></div>
         <div class="nx-cb">
           <div class="st-now">
             <div><b>v0.111.1</b><span>정식(메인) · 2026-11-17</span></div>
@@ -667,7 +667,7 @@
 
   <aside class="nx-rail" aria-label="패치 요약과 공식 스크린샷">
     <div class="nx-card">
-      <div class="nx-ch"><h3>지금 패치</h3><span class="nx-sp mono">2026-12-15</span></div>
+      <div class="nx-ch"><h3>패치 기록</h3><span class="nx-sp mono">2026-12-15</span></div>
       <div class="nx-cb">
         <div class="nx-big"><b>v0.111.1</b><span>정식 · 2026-11-17</span></div>
         <div style="margin-top:9px">
@@ -850,11 +850,25 @@
   }
 
   /* ---------------- 캐릭터 칩 ---------------- */
+  // Original symbols for each class mechanic.
+  function classMark(c) {
+    var marks = {
+      ironclad: ['#ff9977','M5 4L19 18M19 4L5 18M3 14L10 21M14 21L21 14'],
+      silent: ['#83e6ac','M9 3H15M10 3V10L4 19Q4 21 7 21H17Q20 21 20 19L14 10V3M8 14H16'],
+      regent: ['#ffd374','M3 7L8 11L12 4L16 11L21 7L18 17H6ZM7 20H17'],
+      necrobinder: ['#e4a0ff','M8 20V16C0 12 5 3 12 3S24 12 16 16V20ZM9 10V12M15 10V12M12 18V20'],
+      defect: ['#86dcff','M11 2L5 13H12L9 22L20 9H13L16 2Z'],
+      fool: ['#ffc5de','M4 4L20 9L16 21L2 16ZM10 9L13 13L9 15L7 11Z']
+    };
+    var mark = marks[c.id];
+    if (!mark) return esc(c.ko.charAt(0));
+    return '<svg aria-hidden="true" width="85%" height="85%" viewBox="0 0 24 24" fill="none" stroke="'+mark[0]+'" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="'+mark[1]+'"/></svg>';
+  }
   function chipHTML(c, cur, hook) {
     var on = c.id === cur ? ' is-on' : '';
     var beta = c.beta ? ' <span class="st-chip-beta">BETA</span>' : '';
     return '<button type="button" class="st-chip' + on + '" data-' + hook + '="' + esc(c.id) + '">' +
-      '<span class="st-chip-mark" aria-hidden="true" style="padding:0;overflow:hidden">' + NXS.portrait({ name: c.ko, color: "#e3a03c", emblem: "card", size: "xs", cls: "nxs--fill" }) + '</span>' +
+      '<span class="st-chip-mark" aria-hidden="true" style="padding:0;overflow:hidden">' + classMark(c) + '</span>' +
       '<span class="st-chip-name">' + esc(c.ko) + beta + '</span>' +
       '<span class="st-chip-hp">' + esc(c.hp) + '</span></button>';
   }
@@ -918,7 +932,7 @@
     var html =
       '<div class="st-sum">' +
         '<div class="st-sum-head">' +
-          '<span class="st-avatar" style="padding:0;overflow:hidden">' + NXS.portrait({ name: c.ko, color: "#e3a03c", emblem: "card", role: "", cls: "nxs--fill" }) + '</span>' +
+          '<span class="st-avatar" style="padding:0;overflow:hidden">' + classMark(c) + '</span>' +
           '<div><h3>' + esc(c.ko) + ' <small>' + esc(c.en) + '</small></h3>' +
             '<p class="st-sum-line">' + esc(c.line) + '</p></div>' +
           '<div class="st-sum-hp"><b>' + esc(c.hp) + '</b><span>기본 체력</span></div>' +
