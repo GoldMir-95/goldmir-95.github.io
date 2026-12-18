@@ -996,6 +996,10 @@
     var box = document.getElementById(boxId);
     Array.prototype.forEach.call(box.querySelectorAll(".co-chip"), function (btn) {
       btn.addEventListener("click", function () {
+        if (fromToday && window.history.replaceState) {
+          window.history.replaceState(null, "", "#tab-" + state.tab);
+          fromToday = false;
+        }
         var fav = btn.getAttribute("data-fav-filter");
         if (fav) {
           state.favsOnly = !state.favsOnly;
@@ -1124,6 +1128,13 @@
   if (savedGame && (savedGame === "all" || GAMES[savedGame])) state.game = savedGame;
   state.favsOnly = readLS(LS_FAV_ON) === "1";
 
+  /* Home scope applies to this visit only. Preserve saved filters on direct entry. */
+  var fromToday = /^#today-(favs|all)$/.test(window.location.hash);
+  if (fromToday) {
+    state.game = "all";
+    state.favsOnly = window.location.hash === "#today-favs";
+  }
+
   var qEl = document.getElementById("co-q");
   qEl.addEventListener("input", function () {
     state.q = qEl.value.trim();
@@ -1143,6 +1154,13 @@
   if (hash === "tab-expired") window.setTab("expired", true);
   else if (hash === "tab-howto") window.setTab("howto", true);
   else window.setTab("active", true);
+
+  if (fromToday) {
+    window.requestAnimationFrame(function () {
+      var chips = document.getElementById("chips-active");
+      if (chips) chips.scrollIntoView({block: "center"});
+    });
+  }
 
   /* 다른 탭(MY NEXA·다른 코드 탭)에서 사용 완료를 바꾸면 새로고침 없이 바로 반영합니다. */
   function reloadUsedFromStorage() {

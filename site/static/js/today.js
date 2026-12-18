@@ -234,6 +234,7 @@
         + (missing ? " is-missing" : (value > 0 ? "" : " is-empty"));
       var card = document.querySelector("[data-today-card]");
       var missingText = card && card.getAttribute ? (card.getAttribute("data-label-missing") || "") : "";
+      if (!missing && tile.removeAttribute && tile.title === missingText) tile.removeAttribute("title");
       if (missing && missingText && tile.setAttribute) tile.setAttribute("title", missingText);
     }
   }
@@ -277,6 +278,12 @@
     var favs = favourites();
     var scope = favs.length ? favs.map(function (item) { return String(item.slug); }) : null;
 
+    var codeLink = document.querySelector('[data-today-tile="codes"]');
+    if (codeLink && codeLink.getAttribute && codeLink.setAttribute) {
+      var base = (codeLink.getAttribute("href") || "").split("#")[0];
+      if (base) codeLink.setAttribute("href", base + (scope ? "#today-favs" : "#today-all"));
+    }
+
     function inScope(slug) {
       if (!scope) return true;
       return scope.indexOf(String(slug)) >= 0;
@@ -287,16 +294,17 @@
     if (data.codes !== null && data.codes !== undefined) {
       var rawUsed = read(USED_KEY, {});
       var used = isPlainObject(rawUsed) ? rawUsed : {};
-      var codes = 0;
+      var codes = 0, covered = !scope;
       for (var i = 0; i < data.codes.length; i += 1) {
         var ev = evaluateCode(data.codes[i], now);
+        if (ev.code && inScope(ev.code.slug)) covered = true;
         if (!ev.eligible || !ev.code) continue;
         if (!inScope(ev.code.slug)) continue;
         if (used[ev.code.g + ":" + ev.code.code]) continue;
         codes += 1;
         if (ev.expiringSoon) expiringSoon += 1;
       }
-      setValue("codes", codes, false);
+      setValue("codes", codes, !covered);
     } else {
       setValue("codes", 0, true);
     }
