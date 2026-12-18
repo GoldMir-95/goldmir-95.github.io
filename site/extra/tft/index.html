@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>롤토체스 시즌 19 메타 덱 티어표 · 아이템 조합표 | TFT 19.1</title>
+<title>롤토체스 시즌 19 메타 덱 티어표 · 아이템 조합표 | TFT 19.1 집계</title>
 <meta name="description" content="롤토체스 시즌 19 프리즘 투어 19.1 패치 메타 덱 티어표(S/A/B)와 완성 아이템 36종 조합 계산기. 덱별 핵심 유닛·추천 아이템·레벨업 타이밍, 증강 티어와 실전 팁을 한 화면에 정리했습니다." />
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5619557886268899" crossorigin="anonymous"></script>
 <link rel="canonical" href="{{ORIGIN}}{{BASE}}/tft/">
@@ -78,7 +78,10 @@
   .ico::before { content: attr(data-l); position: absolute; inset: 0; display: grid; place-items: center;
                  font-size: 12px; font-weight: 800; color: var(--text-3); }
   .ico img { position: relative; z-index: 1; width: 100%; height: 100%; object-fit: cover; }
-  .ico > .nxs { width: 100%; height: 100%; border-radius: inherit; }
+  .ico > .nxs-media { width: 100%; height: 100%; }
+  .ico > .nxs-media > img { position: absolute; inset: 0; }
+  .ico > .nxs-media > .nxs ~ .nxs { display: none; }
+  .ico > .nxs-media > .nxs, .ico > .nxs { width: 100%; height: 100%; border-radius: inherit; }
   .ico.is-broken img { display: none; }
   .ico--sq { width: 34px; height: 34px; }
   .ico--sm { width: 26px; height: 26px; border-radius: 6px; }
@@ -286,12 +289,6 @@
   .rail-deck .rd-name { font-size: 12.5px; font-weight: 700; }
   .rail-deck .rd-sub { display: block; font-size: 10px; color: var(--text-3); }
   .rail-deck .rd-avg { margin-left: auto; font-family: var(--mono); font-size: 12.5px; font-weight: 800; color: var(--gold-2); }
-  .patchrow { display: flex; align-items: baseline; gap: 7px; padding: 5px 0; border-top: 1px solid var(--line); font-size: 11.5px; }
-  .patchrow:first-of-type { border-top: 0; }
-  .patchrow b { flex: none; font-family: var(--mono); font-size: 10.5px; color: var(--text-3); font-weight: 700; }
-  .patchrow span { color: var(--text-2); }
-  .patchrow .up { color: var(--cyan); font-weight: 700; }
-  .patchrow .down { color: var(--red); font-weight: 700; }
 
   .empty { padding: 22px 14px; text-align: center; color: var(--text-3); font-size: 12.5px; }
   .foot { border-top: 1px solid var(--line); background: var(--bg-2); padding: 22px 0 30px; }
@@ -318,7 +315,7 @@
     </a>
     {{NAV}}
     <div class="nx-utils">
-      <span class="nx-chip nx-chip--data">패치 19.1</span>
+      <a class="nx-chip nx-chip--data" href="https://teamfighttactics.leagueoflegends.com/ko-kr/news/game-updates/" target="_blank" rel="noopener">공식 패치 노트 ↗</a>
       <button type="button" class="nx-icon-btn nx-nav-toggle" data-nx-nav-toggle
               aria-expanded="false" aria-controls="nx-games" aria-label="메뉴"><span aria-hidden="true"></span></button>
       <button type="button" class="nx-icon-btn" id="theme-btn" onclick="toggleTheme()" aria-label="밝은 테마로 전환">◐</button>
@@ -342,8 +339,8 @@
     <div>
       <p class="nx-eyebrow">TFT SET 19 · PRISMATIC TOUR</p>
       <h1>롤토체스 <em>메타 덱 · 아이템 조합</em></h1>
-      <p class="nx-lede">19.1 패치 랭크 데이터로 정리한 덱 티어표와 완성 아이템 36종 조합 계산기. 덱을 누르면 핵심 유닛·주요 아이템·표준 배치·레벨업 타이밍이 열립니다.</p>
-      <p class="nx-sum" id="tft-sum">메타 덱 <b>9</b>종 · 완성 아이템 <b>36</b>종 · 패치 <b>19.1</b></p>
+      <p class="nx-lede">2026년 12월 15일 집계 자료입니다. <a href="https://teamfighttactics.leagueoflegends.com/ko-kr/news/game-updates/" target="_blank" rel="noopener" style="color:var(--gold-2)">라이엇 공식 업데이트 ↗</a></p>
+      <p class="nx-sum" id="tft-sum">메타 덱 <b>9</b>종 · 완성 아이템 <b>36</b>종 · 집계 <b>19.1</b></p>
     </div>
     <ul class="nx-strip-art" id="strip-decks" aria-label="상위 추천 덱 바로가기"></ul>
   </div>
@@ -357,7 +354,7 @@
       <div class="nx-card">
         <div class="nx-ch">
           <h2>메타 덱 티어표</h2>
-          <small>패치 19.1 · 플래티넘+ · 2026-12-15</small>
+          <small>과거 집계 19.1 · 플래티넘+ · 2026-12-15</small>
           <span class="nx-sp">등급·덱명·핵심 유닛·주요 아이템 순 · 행을 누르면 배치·레벨업 상세</span>
         </div>
         <div class="deck-filters" id="trait-filters" role="group" aria-label="특성 필터"></div>
@@ -471,20 +468,6 @@
 
   <aside class="nx-rail" aria-label="패치 요약과 추천 덱">
     <div class="nx-card">
-      <div class="nx-ch"><h3>지금 패치</h3><span class="nx-sp mono">19.1</span></div>
-      <div class="nx-cb">
-        <div class="nx-big"><b>19.1</b><span>2026-12-02 적용 · 다음 19.2는 12월 16일(KR) 예정</span></div>
-        <div style="margin-top:9px">
-          <div class="patchrow"><b>너프</b><span>세라핀 3성 피해량 1,240 → 1,160 · 아리 여우불 28/42 → 27/40</span></div>
-          <div class="patchrow"><b>너프</b><span>소나 K/DA 3초당 마나 30 → 22, 최대 마나 220 → 240</span></div>
-          <div class="patchrow"><b>버프</b><span class="up">케일 검당 피해 42/63 → 45/68 · 요네 주 대상 50% → 60%</span></div>
-          <div class="patchrow"><b>아이템</b><span>피바라기·푸른 파수꾼·크라운가드·죽음의 검·라바돈·쇼진의 창·거인의 결의 개편</span></div>
-          <div class="patchrow"><b>경험치</b><span>7→8레벨 필요 경험치 56 → 60</span></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="nx-card">
       <div class="nx-ch"><h3>가장 무난한 3선</h3><span class="nx-sp">평균 등수 순</span></div>
       <div class="nx-cb" id="rail-top"></div>
     </div>
@@ -501,7 +484,7 @@
 
     <div class="nx-card">
       <div class="nx-cb">
-        <p class="nx-note">티어·수치는 19.1 패치 플래티넘+ 랭크 집계(2026-12-15 기준)입니다. 세트 초반이라 덱별 표본 차이가 크고, 19.2 패치가 적용되면 다시 달라집니다.</p>
+        <p class="nx-note">티어·수치는 19.1 패치 플래티넘+ 랭크 집계(2026-12-15 기준)입니다. 이후 패치 변경 사항은 반영되지 않았습니다.</p>
       </div>
     </div>
   </aside>
@@ -511,7 +494,7 @@
   <div class="nx-shell foot-inner">
     <div>
       <p class="foot-brand">NEXA</p>
-      <p class="foot-note">덱 티어·평균 등수·순방률은 TFT Analytics 19.1 집계(2026-12-15), 세트 19 특성·구간은 라이엇 게임즈 공식 세트 개요와 19.1 패치 노트, 아이템 효과는 TFT 아이템 데이터를 정리한 값입니다. 유닛 초상화는 Riot Data Dragon을 쓰고, Data Dragon에 없는 TFT 전용 유닛(Smeech·Kobuko·Alune)과 아이템 아이콘은 글자 배지로 표시합니다(외부 커뮤니티 CDN 미사용). NEXA는 Riot Games와 무관한 비공식 정보 사이트이며, 게임 이름과 상표는 각 권리자에게 있습니다.</p>
+      <p class="foot-note">덱 티어·평균 등수·순방률은 TFT Analytics 19.1 집계(2026-12-15), 세트 19 특성·구간은 라이엇 게임즈 공식 세트 개요와 19.1 패치 노트, 아이템 효과는 TFT 아이템 데이터를 정리한 값입니다. 유닛 초상화와 아이템 아이콘은 Riot Data Dragon을 사용하며, 이미지가 없으면 자체 배지로 표시합니다. NEXA는 Riot Games와 무관한 비공식 정보 사이트이며, 게임 이름과 상표는 각 권리자에게 있습니다.</p>
       <p class="riot-notice">
         NEXA TFT Hub was created under Riot Games' "Legal Jibber Jabber" policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project.<br>
         NEXA TFT Hub isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.
@@ -538,10 +521,8 @@
 <script id="tft-data" type="application/json">
 {
   "patch": {
-    "current": "19.1",
+    "sampleVersion": "19.1",
     "since": "2026-12-02",
-    "next": "19.2",
-    "nextDate": "2026-12-16",
     "checked": "2026-12-15"
   },
   "cdn": "",
@@ -2106,7 +2087,7 @@
       "w": "도박과 복제로 6레벨 리롤의 카피를 채웁니다."
     }
   ],
-  "portraitsNote": "TFT 전용 유닛은 Data Dragon에 초상화가 없어 글자 배지로 표시합니다. 아이템 아이콘도 글자 타일로 그립니다."
+  "portraitsNote": "TFT 전용 유닛은 Data Dragon에 초상화가 없어 글자 배지로 표시합니다. 아이템은 공식 Data Dragon 아이콘을 사용합니다."
 }
 </script>
 <script>
@@ -2137,7 +2118,7 @@
     return null;
   }
   /* 초상화는 Data Dragon(공식 CDN)만 씁니다. 없으면 글자 타일로 남깁니다.
-     아이템 아이콘은 외부 CDN(CommunityDragon)을 쓰지 않고 글자 타일로 그립니다. */
+     아이템은 한국어 공식 데이터의 이름으로 매칭합니다. */
   var NO_DD = { 'Smeech': 1, 'Kobuko': 1, 'Alune': 1 }; /* Data Dragon에 초상화가 없는 TFT 전용 유닛 */
   /* 유닛 초상 — Data Dragon(공식)에 있으면 그 이미지를, 없으면 자체 제작 초상(NXS)을 쓴다.
      이미지가 실패하면 NXS 문서 리스너가 같은 자리에 초상을 그려 넣는다. */
@@ -2149,7 +2130,60 @@
     return '<span class="ico ' + cls + '" data-l="' + esc(name.charAt(0)) + '">' +
       '<img src="' + src + '" alt="' + esc(name) + '" data-fb="' + esc(name) + '" data-nxs-emblem="sword" width="34" height="34" loading="lazy" decoding="async"></span>';
   }
+  // Data Dragon 16.24.1 ko_KR/tft-item.json — exact Korean name matches.
+  var itemImages = {
+    "B.F. 대검": "DA_Component_BFSword",
+    "곡궁": "DA_Component_RecurveBow",
+    "쓸데없이 큰 지팡이": "DA_Component_NeedlesslyLargeRod",
+    "여신의 눈물": "DA_Component_TearOfTheGoddess",
+    "쇠사슬 조끼": "DA_Component_ChainVest",
+    "음전자 망토": "DA_Component_NegatronCloak",
+    "거인의 허리띠": "DA_Component_GiantsBelt",
+    "연습용 장갑": "DA_Component_SparringGloves",
+    "죽음의 검": "DA_Deathblade",
+    "거인 학살자": "DA_GiantSlayer",
+    "마법공학 총검": "DA_HextechGunblade",
+    "쇼진의 창": "DA_SpearOfShojin",
+    "밤의 끝자락": "DA_EdgeOfNight",
+    "피바라기": "DA_Bloodthirster",
+    "스테락의 도전": "DA_SteraksGage",
+    "무한의 대검": "DA_InfinityEdge",
+    "붉은 덩굴정령": "DA_RedBuff",
+    "구인수의 격노검": "DA_GuinsoosRageblade",
+    "공허의 지팡이": "DA_VoidStaff",
+    "거인의 결의": "DA_TitansResolve",
+    "크라켄의 분노": "DA_KrakensFury",
+    "내셔의 이빨": "DA_NashorsTooth",
+    "최후의 속삭임": "DA_LastWhisper",
+    "라바돈의 죽음모자": "DA_RabadonsDeathcap",
+    "대천사의 지팡이": "DA_ArchangelsStaff",
+    "크라운가드": "DA_Crownguard",
+    "이온 충격기": "DA_IonicSpark",
+    "모렐로노미콘": "DA_Morellonomicon",
+    "보석 건틀릿": "DA_JeweledGauntlet",
+    "푸른 파수꾼": "DA_BlueBuff",
+    "수호자의 맹세": "DA_ProtectorsVow",
+    "적응형 투구": "DA_AdaptiveHelm",
+    "정령의 형상": "DA_SpiritVisage",
+    "정의의 손길": "DA_HandOfJustice",
+    "덤불 조끼": "DA_BrambleVest",
+    "가고일 돌갑옷": "DA_GargoyleStoneplate",
+    "태양불꽃 망토": "DA_SunfireCape",
+    "굳건한 심장": "DA_SteadfastHeart",
+    "용의 발톱": "DA_DragonsClaw",
+    "저녁갑주": "DA_Evenshroud",
+    "수은": "DA_Quicksilver",
+    "워모그의 갑옷": "DA_WarmogsArmor",
+    "타격대의 철퇴": "DA_StrikersFlail",
+    "도적의 장갑": "DA_ThiefsGloves"
+  };
   function itemIco(slug, name, cls) {
+    var id = itemImages[name];
+    if (id) {
+      var src = 'https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/' + id + '.png';
+      return '<span class="ico ' + cls + '" role="img" aria-label="' + esc(name) + '" title="' + esc(name) + '">' +
+        NXS.media({ id: id, src: src, name: name, alt: '', width: 128, height: 128, emblem: 'coin' }) + '</span>';
+    }
     return NXS.portrait({ name: name, color: "#8ea6d8", emblem: "coin", size: ICO_SIZE[cls] || "xs", cls: "ico " + cls });
   }
 
@@ -2230,7 +2264,7 @@
     var sum = document.getElementById('tft-sum');
     if (sum) {
       sum.innerHTML = '메타 덱 <b>' + D.decks.length + '</b>종 · 완성 아이템 <b>' + D.items.length
-        + '</b>종 · 증강 <b>' + D.augments.length + '</b>종 · 패치 <b>' + esc(D.patch.current) + '</b>';
+        + '</b>종 · 증강 <b>' + D.augments.length + '</b>종 · 집계 <b>' + esc(D.patch.sampleVersion) + '</b>';
     }
     var strip = document.getElementById('strip-decks');
     if (!strip) return;
