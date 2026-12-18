@@ -840,6 +840,67 @@ def check_today_stats(site: "builder.Site") -> None:
                 errors.append(f"{rel}: 오늘의 NEXA '{key}' 표시값({rendered}) !== 계산값({exp})")
 
 
+def check_game_data(site: "builder.Site") -> None:
+    """게임 자료 SSOT(B-2) — 번들이 최신인지, 허브에 자료가 다시 하드코딩되지 않았는지 봅니다.
+
+    · data/game-data/<slug>/ 를 방금 읽은 결과와 dist 번들이 바이트까지 같아야 합니다(손으로 고친 dist 금지).
+    · 허브 HTML 은 자료 이름(inline_guard)을 리터럴로 다시 선언하면 안 됩니다 — 선언은 JSON 한 곳에만.
+    · 문장 속 숫자(캐릭터 N명·보스 N종 …)가 SSOT 와 다르면 가이드·허브 어느 쪽이든 오류입니다.
+    """
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import game_data  # noqa: E402  (같은 폴더 모듈)
+
+    for slug in game_data.slugs():
+        try:
+            game = game_data.load(slug)
+        except game_data.GameDataError as exc:  # 정합성 오류 -> 그대로 게이트 실패
+            errors.extend(str(exc).splitlines()[1:] or [str(exc)])
+            continue
+        payload = game_data.bundle_payload(game)
+        expected_js = game_data.bundle_js(slug, payload)
+        expected_json = game_data.bundle_json(payload)
+        for name, expected in ((f"{slug}.js", expected_js), (f"{slug}.json", expected_json)):
+            path = DIST / "assets" / "data" / "game-data" / name
+            if not path.exists():
+                errors.append(f"게임 자료 번들 없음: dist/assets/data/game-data/{name} — build.py --clean 으로 다시 빌드하세요")
+            elif path.read_text(encoding="utf-8") != expected:
+                errors.append(f"게임 자료 번들이 data/game-data/{slug}/ 와 다릅니다: {name} — dist 를 고치지 말고 다시 빌드하세요")
+
+        hub_url, guards = game_data.hub_inline_guards(game)
+        if hub_url:
+            hub_path = DIST / site.html_rel(hub_url)
+            if not hub_path.exists():
+                errors.append(f"허브 HTML 없음: {hub_url}")
+            else:
+                raw = read(hub_path)
+                script_src = f"/assets/data/game-data/{slug}.js"
+                if script_src not in raw:
+                    errors.append(f"{hub_url}: 게임 자료 번들({script_src})을 읽지 않습니다")
+                for name in guards:
+                    if re.search(rf"\b(?:const|let|var)\s+{re.escape(name)}\s*=\s*[\[{{]", raw):
+                        errors.append(
+                            f"{hub_url}: {name} 자료가 허브 HTML 에 다시 하드코딩됐습니다 — "
+                            f"data/game-data/{slug}/ 의 JSON 만 고치세요(B-2)")
+
+        facts = game_data.facts_of(game)
+        checked: dict[str, int] = {}
+        for guide in sorted((ROOT / "data" / "guides").glob(f"{slug}-*.json")):
+            text = guide.read_text(encoding="utf-8")
+            problems, seen = game_data.fact_conflicts(slug, facts, text, f"data/guides/{guide.name}")
+            errors.extend(problems)
+            for key, count in seen.items():
+                checked[key] = checked.get(key, 0) + count
+        if hub_url:
+            hub_path = DIST / site.html_rel(hub_url)
+            if hub_path.exists():
+                problems, seen = game_data.fact_conflicts(slug, facts, read(hub_path), hub_url)
+                errors.extend(problems)
+                for key, count in seen.items():
+                    checked[key] = checked.get(key, 0) + count
+        if guards and not checked:
+            warnings.append(f"{slug}: 사실 숫자를 문장에서 하나도 찾지 못했습니다 — FACT_RULES 를 확인하세요")
+
+
 def main() -> int:
     if not DIST.exists():
         print("dist/가 없습니다. 먼저 python3 scripts/build.py 를 실행하세요.", file=sys.stderr)
@@ -878,6 +939,7 @@ def main() -> int:
     check_today_stats(site)
     check_brand_and_locale(site)
     check_data(site)
+    check_game_data(site)
 
     print(f"[check] 콘텐츠 페이지 {len(pages)}개 · HTML {len(list(DIST.rglob('*.html')))}개 · "
           f"오류 {len(errors)} · 경고 {len(warnings)}")

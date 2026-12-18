@@ -1,0 +1,72 @@
+{
+  "checked_at": "2026-12-15",
+  "source": "https://silverpalacegame.wiki/guides/boss-guide-silver-palace/",
+  "note": "40% 내성 — 허브 보스 12종 표(1.0)에서 확인된 값만 옮겼습니다. 출처가 갈리는 게이트 보스 네 종(†)은 어느 속성인지 단정하지 않으므로 여기서도 경고하지 않습니다. row 는 허브 상성 탭 표의 행 id(boss-<row>) 와 같습니다.",
+  "resist": [
+    {
+      "name": "삶과 죽음",
+      "attr": "alba",
+      "row": "vita"
+    },
+    {
+      "name": "신데렐라",
+      "attr": "ignis",
+      "row": "cinderella"
+    },
+    {
+      "name": "렉스·감독관",
+      "attr": "fulmen",
+      "row": "rex"
+    },
+    {
+      "name": "불량아 3인방",
+      "attr": "fulmen",
+      "row": "gang"
+    },
+    {
+      "name": "매니저 & 감독관",
+      "attr": "fulmen",
+      "row": "manager"
+    },
+    {
+      "name": "매니저 & 감독관(연소)",
+      "attr": "ignis",
+      "row": "manager"
+    },
+    {
+      "name": "무혼 경",
+      "attr": "alba",
+      "row": "soulless"
+    },
+    {
+      "name": "훈장 기사",
+      "attr": "alba",
+      "row": "medallion"
+    },
+    {
+      "name": "골목 대장·쿼터백",
+      "attr": "ignis",
+      "row": "quarterback"
+    },
+    {
+      "name": "피맺힌 콘도르",
+      "attr": "glacies",
+      "row": "vulture"
+    },
+    {
+      "name": "붉은 거미",
+      "attr": "radiatio",
+      "row": "spider"
+    },
+    {
+      "name": "탐식자 「글러튼」",
+      "attr": "fulmen",
+      "row": "glutton"
+    },
+    {
+      "name": "야성의 집행자",
+      "attr": "ignis",
+      "row": "savage"
+    }
+  ]
+}

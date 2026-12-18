@@ -34,13 +34,14 @@
 | `localStorage` 키 이름(`nexa:*:v1`) | 사용자 데이터·동기화 감시 목록이 물려 있음 | 버전 업 + 마이그레이션을 함께 설계 |
 | `config.json` 의 `site_origin`/`base_path` | canonical·sitemap·링크 전체에 영향 | 도메인 전환 결정이 있을 때만 |
 | `data/registry.json` + `data/genres.json` 중 하나만 | 빌드가 멈춤(장르 누락) | 항상 같이 고친다 |
+| 게임 허브 HTML 안에 캐릭터·보스·임무 값을 다시 적기 | `check_build.py check_game_data` 가 오류로 잡음(B-2) | `data/game-data/<slug>/*.json` 만 고치고 다시 빌드([docs/UNIFIED-GAME-DATA.md](docs/UNIFIED-GAME-DATA.md)) |
 
 ## 3. 필수 명령 (커밋 전 3종)
 
 ```bash
 python3 scripts/build.py --clean     # dist/ 재생성
 python3 scripts/check_build.py       # → "오류 0 · 경고 0" 이어야 통과
-python3 -W error tests/run_js_tests.py   # → "모든 스크립트 동작 확인" (17종)
+python3 -W error tests/run_js_tests.py   # → "모든 스크립트 동작 확인" (22종)
 python3 tests/verify_images.py          # → 이미지 레지스트리·외부 호스트·<img> 속성 검사 (오류 0)
 
 ```
@@ -176,7 +177,8 @@ REPO_URL=https://github.com/GoldMir-95/goldmir-95.github.io.git
 4. `data/genres.json` 에 `{"slug": "<slug>"}`
 5. `data/i18n.json` 에 `nav.<slug>`·`hub.<slug>.*`·`hub.<slug>.mod.*` (3언어)
 6. 표지 `site/static/img/games/<slug>.webp` (720×405)
-7. 빌드 → 검사(검색 색인·상태 칩·대표 이미지 검사 포함) → 홈 카드·네비·사이트맵 확인
+7. 자료가 있으면 `data/game-data/<slug>/*.json`(meta·characters·attributes + bosses/missions/facts) 과 `python3 scripts/game_data.py --check` — [docs/UNIFIED-GAME-DATA.md](docs/UNIFIED-GAME-DATA.md)
+8. 빌드 → 검사(검색 색인·상태 칩·대표 이미지·게임 자료 검사 포함) → 홈 카드·네비·사이트맵 확인
 
 ## 6. 시크릿·개인정보·공개 범위
 

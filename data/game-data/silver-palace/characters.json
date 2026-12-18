@@ -1,0 +1,516 @@
+{
+  "checked_at": "2026-12-15",
+  "source": "https://silverpalace.elementagames.com/ko-kr/roles",
+  "note": "1.0 기준 20명. 등급·속성·전투 역할은 공개 정보와 커뮤니티 DB(Prydwen·silpal.gg) 표기를 대조했습니다. obtain: free(무료·기본 지급) / banner(공연 뽑기) / soon(예정)",
+  "aka": {
+    "detective": "Hugin(남) · Munin(여) — 고른 성별에 따라 이름이 달라집니다",
+    "cinderella": "Ashley — 'Cinderella'는 공연에서 쓰는 이름입니다",
+    "morgane": "Morgane / 모르간",
+    "firtho": "Firtho / 피르소 / 퍼소",
+    "skink": "Skink / 스킹크",
+    "kaboom": "Captain Kaboom / 캡틴 카붐"
+  },
+  "roster": [
+    {
+      "id": "detective",
+      "name": "탐정",
+      "en": "Detective",
+      "rarity": 5,
+      "attr": "gravitas",
+      "role": "dealer",
+      "roleLabel": "스킬 딜러",
+      "job": "탐정",
+      "sub": "까마귀의 발톱",
+      "obtain": "free",
+      "obtainLabel": "기본 지급",
+      "obtainDetail": "주인공. 처음부터 사용 가능한 5성"
+    },
+    {
+      "id": "cinderella",
+      "name": "신데렐라",
+      "en": "Cinderella",
+      "rarity": 5,
+      "attr": "ignis",
+      "role": "dealer",
+      "roleLabel": "스킬 딜러",
+      "job": "복수자",
+      "sub": "개미의 복수",
+      "obtain": "banner",
+      "obtainLabel": "한정 공연",
+      "obtainDetail": "기간 한정 공연 「개미의 복수」 (2027-01-04까지)"
+    },
+    {
+      "id": "cynthia-2",
+      "name": "신시아 2세",
+      "en": "Cynthia II",
+      "rarity": 5,
+      "attr": "alba",
+      "role": "support",
+      "roleLabel": "전장 서포터",
+      "job": "영애",
+      "sub": "싹튼 황금 나뭇가지",
+      "obtain": "free",
+      "obtainLabel": "출석 무료",
+      "obtainDetail": "14일 추론 출석으로 무료 지급 · 상설 공연에도 포함"
+    },
+    {
+      "id": "gratia",
+      "name": "그라티아",
+      "en": "Gratia",
+      "rarity": 5,
+      "attr": "glacies",
+      "role": "sustain",
+      "roleLabel": "생존 힐러",
+      "job": "기사",
+      "sub": "여왕의 은총",
+      "obtain": "banner",
+      "obtainLabel": "상설 공연",
+      "obtainDetail": "상설 공연 「막이 내린 뒤」 · 신인 탐정 데뷔 공연"
+    },
+    {
+      "id": "rex",
+      "name": "렉스",
+      "en": "Rex",
+      "rarity": 5,
+      "attr": "fulmen",
+      "role": "dealer",
+      "roleLabel": "공명 딜러",
+      "job": "감독관",
+      "sub": "흑과 백의 천칭",
+      "obtain": "banner",
+      "obtainLabel": "상설 공연",
+      "obtainDetail": "상설 공연 「막이 내린 뒤」"
+    },
+    {
+      "id": "tinsley",
+      "name": "틴슬리",
+      "en": "Tinsley",
+      "rarity": 5,
+      "attr": "alba",
+      "role": "breaker",
+      "roleLabel": "공명 제압",
+      "job": "우등생",
+      "sub": "위대한 유산",
+      "obtain": "banner",
+      "obtainLabel": "상설 공연",
+      "obtainDetail": "상설 공연 「막이 내린 뒤」"
+    },
+    {
+      "id": "morgane",
+      "name": "모르가네",
+      "en": "Morgane",
+      "rarity": 5,
+      "attr": "ferrugo",
+      "role": "support",
+      "roleLabel": "공명 서포터",
+      "job": "묘지기",
+      "sub": "꿰뚫어 보는 마녀",
+      "obtain": "banner",
+      "obtainLabel": "상설 공연",
+      "obtainDetail": "상설 공연 「막이 내린 뒤」 (모르간으로도 불립니다)"
+    },
+    {
+      "id": "red-rose",
+      "name": "붉은 장미",
+      "en": "Red Rose",
+      "rarity": 5,
+      "attr": "ignis",
+      "role": "support",
+      "roleLabel": "스킬 서포터",
+      "job": "댄서",
+      "sub": "장미는 살상용 무기",
+      "obtain": "soon",
+      "obtainLabel": "1/4 예정",
+      "obtainDetail": "2027-01-04 기간 한정 공연 「핏빛 성상에 피어난 장미」로 등장 예정"
+    },
+    {
+      "id": "alf",
+      "name": "알프",
+      "en": "Alf",
+      "rarity": 4,
+      "attr": "ignis",
+      "role": "dealer",
+      "roleLabel": "공명 딜러",
+      "job": "메이드",
+      "sub": "당신만을 위한 이야기",
+      "obtain": "banner",
+      "obtainLabel": "첫 뽑기 확정",
+      "obtainDetail": "메인 스토리 중 안내되는 첫 뽑기에서 확정 등장 · 상설 공연 4성 풀에도 포함"
+    },
+    {
+      "id": "argos",
+      "name": "아르고스",
+      "en": "Argos",
+      "rarity": 4,
+      "attr": "glacies",
+      "role": "support",
+      "roleLabel": "전장 서포터",
+      "job": "바텐더",
+      "sub": "아르고스의 눈",
+      "obtain": "banner",
+      "obtainLabel": "공연 UP",
+      "obtainDetail": "「개미의 복수」 UP 대상 · 상설 공연"
+    },
+    {
+      "id": "bentham",
+      "name": "벤담",
+      "en": "Bentham",
+      "rarity": 4,
+      "attr": "glacies",
+      "role": "dealer",
+      "roleLabel": "공명 딜러",
+      "job": "비서",
+      "sub": "쿼츠 넷",
+      "obtain": "free",
+      "obtainLabel": "출석 무료",
+      "obtainDetail": "14일 추론 출석 2일차 무료 지급 · 상설 공연 4성 풀에도 포함 · 「개미의 복수」 UP 대상"
+    },
+    {
+      "id": "firtho",
+      "name": "퍼소",
+      "en": "Firtho",
+      "rarity": 4,
+      "attr": "radiatio",
+      "role": "sustain",
+      "roleLabel": "생존 힐러",
+      "job": "의사",
+      "sub": "메디컬 랜싯",
+      "obtain": "free",
+      "obtainLabel": "스토리 무료",
+      "obtainDetail": "메이저 케이스 2막 3절 「모두 밝혀지다」에서 무료 합류 · 상설 공연 4성 풀에도 포함 · 「개미의 복수」 UP 대상 (피르소로도 불립니다)"
+    },
+    {
+      "id": "lorin",
+      "name": "로른",
+      "en": "Lorin",
+      "rarity": 4,
+      "attr": "fulmen",
+      "role": "breaker",
+      "roleLabel": "공명 제압",
+      "job": "경감",
+      "sub": "빠질 수 없는 조각",
+      "obtain": "free",
+      "obtainLabel": "스토리 무료",
+      "obtainDetail": "메이저 케이스 1막 1절 「귀환」에서 무료 합류 · 상설 공연 4성 풀에도 포함 · 붉은 장미 공연에서는 UP 대상"
+    },
+    {
+      "id": "grimm",
+      "name": "그림",
+      "en": "Grimm",
+      "rarity": 4,
+      "attr": "fulmen",
+      "role": "support",
+      "roleLabel": "전장 서포터",
+      "job": "기자",
+      "sub": "철펜의 독설가",
+      "obtain": "banner",
+      "obtainLabel": "상설 공연",
+      "obtainDetail": "상설 공연 · 신인 탐정 데뷔 공연"
+    },
+    {
+      "id": "kaboom",
+      "name": "덜커덩 팀장",
+      "en": "Captain Kaboom",
+      "rarity": 4,
+      "attr": "radiatio",
+      "role": "breaker",
+      "roleLabel": "스킬 제압",
+      "job": "수리공",
+      "sub": "스패너와 동요",
+      "obtain": "banner",
+      "obtainLabel": "상설 공연",
+      "obtainDetail": "상설 공연 · 신인 탐정 데뷔 공연 (캡틴 카붐으로도 불립니다)"
+    },
+    {
+      "id": "skink",
+      "name": "블루텅",
+      "en": "Skink",
+      "rarity": 4,
+      "attr": "radiatio",
+      "role": "support",
+      "roleLabel": "전장 서포터",
+      "job": "참모",
+      "sub": "구밀복검",
+      "obtain": "banner",
+      "obtainLabel": "상설 공연",
+      "obtainDetail": "상설 공연 · 신인 탐정 데뷔 공연 (스킹크로도 불립니다)"
+    },
+    {
+      "id": "gucia",
+      "name": "구시아",
+      "en": "Gucia",
+      "rarity": 4,
+      "attr": "alba",
+      "role": "support",
+      "roleLabel": "공명 서포터",
+      "job": "견습생",
+      "sub": "상아탑에서 온 자",
+      "obtain": "banner",
+      "obtainLabel": "상설 공연",
+      "obtainDetail": "상설 공연 · 신인 탐정 데뷔 공연"
+    },
+    {
+      "id": "cordelia",
+      "name": "코델리아",
+      "en": "Cordelia",
+      "rarity": 4,
+      "attr": "ignis",
+      "role": "breaker",
+      "roleLabel": "스킬 제압",
+      "job": "불량 학생",
+      "sub": "고난의 때",
+      "obtain": "free",
+      "obtainLabel": "사전예약 무료",
+      "obtainDetail": "글로벌 사전예약 달성 보상 4성 · 상설 공연에도 포함"
+    },
+    {
+      "id": "feys",
+      "name": "페시",
+      "en": "Feys",
+      "rarity": 4,
+      "attr": "gravitas",
+      "role": "sustain",
+      "roleLabel": "생존 힐러",
+      "job": "리셉셔니스트",
+      "sub": "강을 떠도는 배",
+      "obtain": "banner",
+      "obtainLabel": "상설 공연",
+      "obtainDetail": "상설 공연 · 신인 탐정 데뷔 공연"
+    },
+    {
+      "id": "susan",
+      "name": "수잔",
+      "en": "Susan",
+      "rarity": 4,
+      "attr": "gravitas",
+      "role": "support",
+      "roleLabel": "전장 서포터",
+      "job": "집배원",
+      "sub": "길 잃은 침묵의 새",
+      "obtain": "banner",
+      "obtainLabel": "상설 공연",
+      "obtainDetail": "상설 공연 · 신인 탐정 데뷔 공연"
+    }
+  ],
+  "guide": {
+    "detective": {
+      "partners": [
+        "틴슬리",
+        "수잔",
+        "그라티아"
+      ],
+      "note": "탐정(중력)을 메인 딜러로 둔 최적 조합입니다. 틴슬리가 서브 딜러, 수잔이 적을 모으며 중력 피해를 올리고, 그라티아가 보호막을 겁니다. 무과금은 덜커덩 팀장·수잔·퍼소로 같은 네 역할을 채웁니다.",
+      "skills": "킬러 레이븐(스킬) → 까마귀는 이렇게 말했다(필살기) → 양날검·진실과 기만(일반 공격) → 2분의 1의 반격(기습기)",
+      "tip": "리액터 에너지가 있을 때 기습기로 투입하면 중력 에너지가 바로 차고, 필살기 전에 스킬을 홀드해 관통 사격을 넣는 순서가 가장 빠릅니다. 무료 지급 5성이라 천성 6단계까지 올리기 쉽습니다.",
+      "src": "https://silverpalacetools.com/ko/characters/detective"
+    },
+    "cinderella": {
+      "partners": [
+        "틴슬리",
+        "신시아 2세",
+        "그라티아"
+      ],
+      "note": "신데렐라(애슐리)를 메인 딜러로 둔 최적 조합입니다. 틴슬리 서브 딜러, 신시아 2세 서포터, 그라티아 보호막입니다. 무과금은 코델리아·신시아 2세·퍼소로 짭니다.",
+      "skills": "2차 담금질 체인소드(일반 공격) → 재용련(스킬) → 공멸의 마차(필살기) → 열 접촉(기습기)",
+      "tip": "담금질 상태에서 화력을 몰아넣는 순간 화력형 딜러입니다. 다만 신데렐라 보스는 연소 40% 내성이라 본인을 주력으로 쓰면 딜이 60%만 들어갑니다.",
+      "src": "https://silverpalacetools.com/ko/characters/ashley"
+    },
+    "cynthia-2": {
+      "partners": [
+        "신데렐라",
+        "틴슬리",
+        "그라티아"
+      ],
+      "note": "연소·정화 파티의 서포터 자리입니다. 퇴장한 뒤에도 몰이와 받는 피해 증가 표식이 남아, 딜러로 교대한 뒤에도 버프가 유지됩니다. 14일 추론 출석으로 무료 지급됩니다.",
+      "skills": "사탕 새총(스킬) → 초승달의 자비(필살기) → 인형 가신(일반 공격) → 케이크볼의 헌정(기습기)",
+      "tip": "기습기로 먼저 내보내 몰이와 표식을 깔고 메인 딜러로 바꾸는 순서가 기본입니다. 불량아 3인방처럼 적이 여럿인 보스에서 몰이 담당으로 추천됩니다.",
+      "src": "https://silverpalacetools.com/ko/characters/cynthia-ii"
+    },
+    "gratia": {
+      "partners": [
+        "신데렐라",
+        "틴슬리",
+        "신시아 2세"
+      ],
+      "note": "최대 HP에 비례한 보호막이 파티 전원에게 걸리고 교대해도 유지됩니다. 응결 파티가 아니어도 작동해 연소·전격·중력 파티의 생존 자리에 모두 들어갑니다. 무과금은 알프·덜커덩 팀장·신시아 2세로도 같은 틀을 만듭니다.",
+      "skills": "찬란한 창(필살기) → 기동 방패(스킬) → 절대 계율(기습기) → 무딘 대검(일반 공격)",
+      "tip": "퍼펙트 회피 뒤 일반 공격을 누르면 4·5단 베기로 넘어가 머슬 메모리가 빨리 쌓입니다. 천성 2의 방어력 감소는 적이 공격하는 순간 기습기로 투입하면 반격·저지와 함께 들어갑니다.",
+      "src": "https://silverpalacetools.com/ko/characters/gratia"
+    },
+    "rex": {
+      "partners": [
+        "그림",
+        "틴슬리",
+        "그라티아"
+      ],
+      "note": "전격 근접 공명 딜러입니다. 그림이 심층 폭로로 전격 내성을 깎고, 틴슬리와 그라티아가 서브딜·보호막을 맡습니다. 무과금은 로른·그림·퍼소 조합입니다.",
+      "skills": "멀티 모드 철칙(스킬) → 벼락의 심판(필살기) → 다기능 경찰봉(일반 공격) → 법 집행자의 귀감(기습기)",
+      "tip": "분노를 전력으로 바꾸는 쌍절곤 연계가 핵심이고 무적 구간이 촘촘합니다. 렉스 보스전은 전격 40% 내성이라 렉스 본인을 데려가면 딜이 60%만 들어갑니다.",
+      "src": "https://silverpalacetools.com/ko/characters/rex"
+    },
+    "tinsley": {
+      "partners": [
+        "신데렐라",
+        "신시아 2세",
+        "그라티아"
+      ],
+      "note": "정화 5성 서브 딜러 겸 제압입니다. 애슐리 파티의 서브 딜러 자리이고, 틴슬리를 메인으로 쓸 때는 신시아 2세·구시아·그라티아와 짭니다.",
+      "skills": "매개변수 조정(스킬) → 디버깅 실험(필살기) → 동력 기계 도끼(일반 공격) → 초고효율 설계(기습기)",
+      "tip": "추가 피해와 그로기 유도 두 가지를 함께 봅니다. 정화 파티에서 그로기가 필요한 보스에 넣으면 딜과 제압을 동시에 챙깁니다.",
+      "src": "https://silverpalacetools.com/ko/characters/tinsley"
+    },
+    "morgane": {
+      "partners": [
+        "알프",
+        "틴슬리",
+        "그라티아"
+      ],
+      "note": "파티 전체의 공명 치명타 확률을 올려 공명 파티와 맞습니다. 알프·틴슬리·모르가네·그라티아가 최적 조합이고, 벤담 파티에도 같은 자리로 들어갑니다.",
+      "skills": "종말의 강림(필살기) → 영혼 투사(기습기) → 진실에 닿다(스킬) → 덩굴에 맺힌 꽃(일반 공격)",
+      "tip": "자기 딜보다 공명 딜러(렉스·벤담)의 치명타를 올리는 카드로 봅니다. 공명 게이지가 빨리 차는 파티일수록 값이 커집니다.",
+      "src": "https://silverpalacetools.com/ko/characters/morgane"
+    },
+    "red-rose": {
+      "partners": [
+        "신데렐라",
+        "알프",
+        "퍼소"
+      ],
+      "note": "2027-01-04 공연으로 등장 예정이라 아직 육성 데이터가 없습니다. 공개된 정보로는 기습기로 장미 꽃잎을 채워 파티 전체 치명타 피해 버프를 겁니다. 베타 대표 예시는 연소 단일 속성 팀인 애슐리·알프·붉은 장미·퍼소입니다.",
+      "skills": "공개 전 — 기습기로 꽃잎을 채우는 연계가 핵심으로 소개되었습니다.",
+      "tip": "연소 파티의 치명타 피해 서포터입니다. 신데렐라 보스는 연소 40% 내성이라 그 전투에는 넣지 않습니다.",
+      "src": "https://silverpalacetools.com/ko/characters/red-rose"
+    },
+    "alf": {
+      "partners": [
+        "틴슬리",
+        "모르가네",
+        "그라티아"
+      ],
+      "note": "연소 4성 브레이커입니다. 알프·틴슬리·모르가네·그라티아가 최적이고, 무과금은 알프·덜커덩 팀장·신시아 2세·퍼소로 짭니다.",
+      "skills": "깨달음의 화염탄(필살기) → 초보자용 산탄총(일반 공격) → 방진 리시버(기습기) → 영식 산탄(스킬)",
+      "tip": "예비 탄약을 관리하며 산탄총 연계로 그로기 게이지를 깎습니다. Tenacity가 낮은 보스는 거의 계속 그로기로 묶어 둘 수 있습니다.",
+      "src": "https://silverpalacetools.com/ko/characters/alf"
+    },
+    "argos": {
+      "partners": [
+        "벤담",
+        "틴슬리",
+        "그라티아"
+      ],
+      "note": "응결 4성 서포터입니다. 응결 피해를 증폭하고 약점을 격파하며, 무적 거합 회피를 가집니다. 벤담 파티의 서포터 자리이고, 초반 무과금 조합(탐정·알프·아르고스·퍼소)에도 들어갑니다.",
+      "skills": "축배의 샴페인(스킬) → 아르고스의 눈(필살기) → 스크루드라이버(기습기) → 지팡이와 술(일반 공격)",
+      "tip": "무적 거합 회피로 위험한 구간을 넘기면서 응결 딜러(벤담)의 피해를 올립니다.",
+      "src": "https://silverpalacetools.com/ko/characters/argos"
+    },
+    "bentham": {
+      "partners": [
+        "틴슬리",
+        "아르고스",
+        "그라티아"
+      ],
+      "note": "응결 공명 딜러입니다. 아르고스가 응결 피해를 증폭하고 틴슬리가 서브 딜러, 그라티아가 보호막을 맡습니다. 무과금은 덜커덩 팀장·아르고스·퍼소 조합입니다.",
+      "skills": "구두 속에 감춘 칼날(일반 공격) → 이성적 의사결정(필살기) → 비정기 현장 시찰(스킬) → 임시 회의(기습기)",
+      "tip": "규칙 필드 안에서 자금을 유동 자산으로 바꾸는 순환 구조라, 필드에 오래 서서 자금을 쌓는 운용이 전제입니다.",
+      "src": "https://silverpalacetools.com/ko/characters/bentham"
+    },
+    "firtho": {
+      "partners": [
+        "신데렐라",
+        "틴슬리",
+        "신시아 2세"
+      ],
+      "note": "방사 4성 프로텍터입니다. 파티 전체 회복과 두 번째 심장으로 버팀을 만듭니다. 무과금 표준 조합(탐정·덜커덩 팀장·수잔·퍼소)의 생존 자리입니다.",
+      "skills": "사신의 가면(필살기) → 두 번째 심장(스킬) → 교환 법칙(기습기) → 절단용 톱(일반 공격)",
+      "tip": "패링에 성공하면 두 번째 심장을 즉시 발동할 수 있어, 패링 위주로 싸우면 회복이 밀리지 않습니다.",
+      "src": "https://silverpalacetools.com/ko/characters/firtho"
+    },
+    "lorin": {
+      "partners": [
+        "렉스",
+        "그림",
+        "그라티아"
+      ],
+      "note": "전격 4성 브레이커입니다. 렉스 파티의 서브 딜러 겸 그로기 담당이고, 무과금은 렉스·로른·그림·퍼소로 짭니다.",
+      "skills": "작전상 후퇴(스킬) → 비치명 전류(필살기) → 신체 기억의 주먹(일반 공격) → 충돌 차단(기습기)",
+      "tip": "현장 경험 주먹 연계를 잇는 위빙이 핵심입니다. Tenacity가 낮은 보스는 로른으로 거의 계속 그로기 상태로 묶어 둘 수 있습니다.",
+      "src": "https://silverpalacetools.com/ko/characters/lorin"
+    },
+    "grimm": {
+      "partners": [
+        "렉스",
+        "틴슬리",
+        "그라티아"
+      ],
+      "note": "전격 4성 서포터입니다. 조준 촬영으로 심층 폭로를 부여해 전격 내성을 깎습니다. 렉스 파티의 서포터 자리이고, 무과금은 렉스·로른·그림·퍼소입니다.",
+      "skills": "촬영 보존(스킬) → 휴대용 권총(일반 공격) → 전면 폭로(필살기) → 독점 잠입 취재(기습기)",
+      "tip": "전격 딜러보다 먼저 넣어 폭로를 깔아야 딜이 올라갑니다.",
+      "src": "https://silverpalacetools.com/ko/characters/grimm"
+    },
+    "kaboom": {
+      "partners": [
+        "신데렐라",
+        "신시아 2세",
+        "그라티아"
+      ],
+      "note": "방사 4성 브레이커입니다. 애슐리 파티의 서브 딜러 자리이고, 무과금은 탐정·덜커덩 팀장·수잔·퍼소입니다.",
+      "skills": "점검용 대형 버니어 캘리퍼스(일반 공격) → 팀장의 기습(스킬) → 시한폭탄 태엽 곰(필살기) → 수리 지원 도착(기습기)",
+      "tip": "압력 게이지를 3단계까지 쌓아 해머를 돌리면 받는 피해가 줄어, 근접에서 버티며 그로기를 쌓기 좋습니다.",
+      "src": "https://silverpalacetools.com/ko/characters/captain-kaboom"
+    },
+    "skink": {
+      "partners": [
+        "퍼소",
+        "덜커덩 팀장"
+      ],
+      "note": "방사 4성 서포터입니다. 파티 전원의 방사 속성 피해를 올리므로 방사 캐릭터가 여럿인 파티에서 값이 큽니다. 같은 방사 속성인 퍼소(생존)와 덜커덩 팀장(제압)을 함께 넣으면 버프가 걸리는 대상이 늘어납니다.",
+      "skills": "음산한 악의(스킬) → 심연의 분출(필살기) → 흔적 없는 처리(기습기) → 그림자 발톱(일반 공격)",
+      "tip": "방사 속성 파티를 꾸릴 때 육성할 만한 카드입니다. 다른 속성 캐릭터가 주력이면 버프가 걸리는 폭이 좁습니다.",
+      "src": "https://silverpalacetools.com/ko/characters/skink"
+    },
+    "gucia": {
+      "partners": [
+        "틴슬리",
+        "신시아 2세",
+        "그라티아"
+      ],
+      "note": "정화 4성 서포터입니다. 입력 연계로 학구열 300pt를 채워 증폭 버프를 넘겨주고, 정화 속성 내성을 깎습니다. 틴슬리를 메인으로 쓰는 파티의 서포터 자리입니다.",
+      "skills": "초자연 현상 탐구(스킬) → 미확인 종 포착(필살기) → 샘플 추출용 등불(일반 공격) → 학제적 개입(기습기)",
+      "tip": "정화 내성 감소가 있어 정화 딜러(틴슬리)와 함께 쓸 때 딜 상승이 큽니다.",
+      "src": "https://silverpalacetools.com/ko/characters/gucia"
+    },
+    "cordelia": {
+      "partners": [
+        "신데렐라",
+        "신시아 2세",
+        "퍼소"
+      ],
+      "note": "연소 4성 브레이커입니다. 애슐리 파티와 무과금 알프 파티의 서브 딜러 자리에 들어갑니다. 글로벌 사전예약 보상이라 초반부터 확보됩니다.",
+      "skills": "만화 같은 체인소(일반 공격) → 장난 대작전(필살기) → 쉬는 시간의 자유(기습기) → 혼쭐내기(스킬)",
+      "tip": "적을 그로기 상태로 만드는 데 특화된 4성입니다. 연소 파티에서 그로기가 필요한 보스에 넣습니다.",
+      "src": "https://silverpalacetools.com/ko/characters/cordelia"
+    },
+    "feys": {
+      "partners": [
+        "신데렐라",
+        "틴슬리",
+        "신시아 2세"
+      ],
+      "note": "중력 4성 프로텍터입니다. 여러 방식으로 아군을 지원해 다양한 파티에 들어갑니다. 무과금 표준은 탐정·덜커덩 팀장·수잔·페시입니다.",
+      "skills": "적당한 노력(스킬) → 반짝 활약(기습기) → 진지하게 할 거예요(필살기) → 다용도 가방(일반 공격)",
+      "tip": "생존 자리가 비었을 때의 대체 카드입니다. 그라티아가 없으면 이 카드로 파티를 버팁니다.",
+      "src": "https://silverpalacetools.com/ko/characters/feys"
+    },
+    "susan": {
+      "partners": [
+        "탐정",
+        "틴슬리",
+        "그라티아"
+      ],
+      "note": "중력 4성 서포터입니다. 적을 모으고 아군의 중력 속성 피해를 올려 탐정 파티의 서포터 자리에 들어갑니다. 무과금은 덜커덩 팀장·퍼소와 함께 씁니다.",
+      "skills": "기계 깃털 장궁(일반 공격) → 죽음의 편지 도착(필살기) → 긴급 특송(기습기) → 전부 수령해 주세요(스킬)",
+      "tip": "몰이로 적을 한곳에 모아 광역 딜과 그로기를 함께 노립니다.",
+      "src": "https://silverpalacetools.com/ko/characters/susan"
+    }
+  }
+}

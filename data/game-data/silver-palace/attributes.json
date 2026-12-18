@@ -1,0 +1,108 @@
+{
+  "source": "https://silverpalacegame.wiki/guides/boss-guide-silver-palace/",
+  "note": "속성은 적 저항을 피하고 어떤 공명을 노릴지 정하는 데 씁니다. 모든 적은 7속성에 10% 저항 바닥이 깔리고, 보스는 한 속성만 40%까지 올라갑니다. 서로 다른 속성을 섞어 반응을 터뜨리는 시스템은 없습니다.",
+  "info": {
+    "ignis": {
+      "ko": "연소",
+      "lat": "Ignis",
+      "color": "#ff7a4d"
+    },
+    "glacies": {
+      "ko": "응결",
+      "lat": "Glacies",
+      "color": "#6cc8f2"
+    },
+    "fulmen": {
+      "ko": "전격",
+      "lat": "Fulmen",
+      "color": "#f2cf4a"
+    },
+    "gravitas": {
+      "ko": "중력",
+      "lat": "Gravitas",
+      "color": "#a78bfa"
+    },
+    "radiatio": {
+      "ko": "방사",
+      "lat": "Radiatio",
+      "color": "#4ade80"
+    },
+    "alba": {
+      "ko": "정화",
+      "lat": "Alba",
+      "color": "#cbb075"
+    },
+    "ferrugo": {
+      "ko": "부식",
+      "lat": "Ferrugo",
+      "color": "#d98a5b"
+    }
+  },
+  "roleLabel": {
+    "dealer": "딜러",
+    "breaker": "제압",
+    "support": "서포터",
+    "sustain": "생존"
+  },
+  "roleOrder": [
+    "dealer",
+    "breaker",
+    "support",
+    "sustain"
+  ],
+  "roleTip": {
+    "dealer": "파티 피해의 대부분을 맡는 자리입니다. 격파가 스턴을 쌓아 만든 그로기·처형 타이밍에 딜을 몰아넣는 식으로 운영합니다.",
+    "breaker": "스턴 게이지를 쌓아 그로기와 처형 타이밍을 만듭니다. 보스 게이지는 8,000이고 한 번 경직에 600씩 줄어 14회면 깨집니다.",
+    "support": "공격력·피해 증폭 버프를 걸고 적을 모읍니다. 파티 피해를 곱으로 올리는 자리라 딜러 다음으로 먼저 챙기는 편이 좋습니다.",
+    "sustain": "보호막과 회복으로 파티가 버티게 합니다. 보스전은 분 단위로 길어져 이 자리가 비면 체감이 큽니다."
+  },
+  "resonance": {
+    "ignis": {
+      "name": "극열",
+      "effect": "폭발 피해 + 주변 광역 1회",
+      "best": "무리 정리"
+    },
+    "glacies": {
+      "name": "영도",
+      "effect": "이동 둔화 + 5회 분할 피해",
+      "best": "단일 보스"
+    },
+    "fulmen": {
+      "name": "초전도",
+      "effect": "과부하 중 피격마다 추가 피해 최대 5회",
+      "best": "연타형 딜러"
+    },
+    "gravitas": {
+      "name": "암흑성",
+      "effect": "끌어모은 뒤 강한 광역 1회",
+      "best": "몰이와 광역"
+    },
+    "radiatio": {
+      "name": "붕괴",
+      "effect": "붕괴 영역으로 지속 피해",
+      "best": "자리를 잡는 보스"
+    },
+    "alba": {
+      "name": "정화",
+      "effect": "1초 간격 광역 2회",
+      "best": "무리와 단일 모두"
+    },
+    "ferrugo": {
+      "name": "붕해",
+      "effect": "약한 3회 뒤 강한 1회",
+      "best": "모르가네 단독"
+    }
+  },
+  "squadRoleKo": {
+    "dealer": "메인 딜",
+    "breaker": "격파",
+    "support": "서포터",
+    "sustain": "생존"
+  },
+  "squadRoleMiss": {
+    "dealer": "처형과 필살기를 맡을 자리가 없어 판이 길어집니다.",
+    "breaker": "보스 스턴 게이지가 거의 차지 않아 그로기 창이 열리지 않습니다.",
+    "support": "파티 피해가 곱해지지 않아 같은 장비로도 딜이 크게 줄어듭니다.",
+    "sustain": "짧은 전투는 버팁니다. 게이트·보스처럼 긴 전투에서 먼저 무너집니다."
+  }
+}
