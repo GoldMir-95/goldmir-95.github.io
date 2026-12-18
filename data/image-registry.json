@@ -1,12 +1,12 @@
 {
   "schema_version": "1.0.0",
-  "updated_at": "2026-12-17",
+  "updated_at": "2026-12-18",
   "checked_at": "2026-12-17",
   "notice": "NEXA 게임 이미지의 출처·사용 조건·적용 상태를 기록하는 단일 출처(single source of truth). tests/verify_images.py 가 이 파일과 저장소를 대조한다. 여기에 없는 자산은 화면에 내보내지 않는다.",
   "module": {
     "css": "site/static/css/nexa-image-system.css",
     "js": "site/static/js/nexa-image-system.js",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "entry": "window.NXS",
     "fallback": "generated_svg"
   },
@@ -15,7 +15,8 @@
     "허용 문면이 없거나 금지된 게임은 외부 CDN(핫링크)에 의존하지 않고 자체 제작 SVG 초상(속성·역할·타입별 색/문양 + 고유 실루엣 + 이름 첫 글자)으로 그린다.",
     "모든 이미지 박스는 width/height(또는 aspect-ratio)를 명시해 레이아웃 밀림(CLS)을 막고, loading=lazy · decoding=async 를 쓴다.",
     "이미지 로딩이 실패하면 같은 박스에 미리 깔린 초상으로 자동 대체한다(NXS.fail → .is-failed). 깨진 아이콘을 남기지 않는다.",
-    "자산을 추가할 때는 이 파일의 games[].assets[] 에 출처·확인일·허가 상태를 먼저 적고, 그다음 허브에서 NXS.media() 로 부른다."
+    "자산을 추가할 때는 이 파일의 games[].assets[] 에 출처·확인일·허가 상태를 먼저 적고, 그다음 허브에서 NXS.media() 로 부른다.",
+    "커버 슬롯(data-cover-slot)은 홈 추천 카드·전체 게임 카드·도구 카드·관심 게임 설정·검색 결과·내 게임 카드에 공통으로 쓰고, 이미지가 없거나 실패하면(coverFail) 같은 박스의 자체 제작 대체 타일(.cover-fallback)로 채운다."
   ],
   "hosts": {
     "allowed_cdn": ["ddragon.leagueoflegends.com"],
@@ -32,8 +33,22 @@
   },
   "render_rules": {
     "portrait": { "ratio": "1 / 1", "sizes": ["xs", "sm", "md", "lg", "xl"], "fit": "cover", "position": "50% 12%" },
-    "cover": { "ratio": "16 / 9", "delivered": "720x405", "format": "webp" },
-    "media": { "loading": "lazy", "decoding": "async", "onerror": "NXS.fail(this)" }
+    "cover": { "ratio": "16 / 9", "delivered": "720x405", "format": "webp", "slot_attr": "data-cover-slot", "fallback": "self_made_cover_tile" },
+    "media": { "loading": "lazy", "decoding": "async", "onerror": "NXS.fail(this)" },
+    "cover_fail": "NXS.coverFail(this) → [data-cover-fallback='1']"
+  },
+  "cover_slots": {
+    "policy": "모든 커버 이미지는 자체 제작 로컬 webp(720×405) 또는 허용된 Data Dragon만 쓴다. 외부 CDN·공식 이미지 직접 복제 금지.",
+    "applied": [
+      { "area": "홈 추천 게임(pop-card)", "count_per_lang": 8, "attr": "data-cover-slot" },
+      { "area": "홈 전체 게임 카드(game-card)", "count_per_lang": 18, "attr": "data-cover-slot" },
+      { "area": "홈 도구 카드(tool-card)", "count_per_lang": 17, "attr": "data-cover-slot" },
+      { "area": "홈 빠른 도구(quick-tool-card)", "count_per_lang": 9, "attr": "data-cover-slot" },
+      { "area": "관심 게임 설정(onboard-card)", "count_per_lang": 12, "attr": "data-cover-slot" },
+      { "area": "통합 검색 결과(quick-result-thumb)", "count_per_lang": "동적", "attr": "data-cover-slot" },
+      { "area": "내 게임 카드(personal-cover)", "count_per_lang": "동적", "attr": "data-cover-slot" }
+    ],
+    "excluded": []
   },
   "games": {
     "lol": {

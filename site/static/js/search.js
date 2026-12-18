@@ -357,8 +357,12 @@
   function thumbHtml(entry) {
     var color = entry.color || "#8b93a7";
     if (entry.img) {
-      return '<span class="quick-result-thumb" style="--thumb-color:' + escapeHtml(color) + '">' +
-        '<img src="' + escapeHtml(entry.img) + '" alt="" width="720" height="405" loading="lazy" decoding="async"></span>';
+      var title = entry.title || "?";
+      var match = String(entry.img).match(/([A-Za-z0-9-]+)\.webp/i);
+      var slot = match ? match[1] : "";
+      return '<span class="quick-result-thumb" data-cover-slot="' + escapeHtml(slot) + '" data-cover-name="' + escapeHtml(title) + '" style="--thumb-color:' + escapeHtml(color) + ';--cover-accent:' + escapeHtml(color) + '">' +
+        '<span class="cover-fallback" aria-hidden="true"><span class="cover-fallback-mark">' + escapeHtml(title.trim().charAt(0)) + '</span></span>' +
+        '<img src="' + escapeHtml(entry.img) + '" alt="" width="720" height="405" loading="lazy" decoding="async" onerror="this.style.display=&quot;none&quot;;window.NXS&amp;&amp;NXS.coverFail(this)"></span>';
     }
     return '<span class="quick-result-thumb is-mark" style="--thumb-color:' + escapeHtml(color) + '">' +
       '<b>' + escapeHtml((entry.title || "?").trim().charAt(0)) + "</b></span>";

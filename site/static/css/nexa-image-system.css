@@ -1,5 +1,7 @@
 /* NEXA 공통 이미지 시스템 — 렌더 스타일
-   2026-12-17 · 업무 016-A
+   2026-12-17 · 업무 016-A / 2026-12-18 · 업무 018-B (v1.1.0)
+   - v1.1.0: 대표 이미지 커버 슬롯([data-cover-slot])의 자체 제작 대체 타일(.cover-fallback) 추가.
+     이미지가 없거나 로딩에 실패하면(coverFail) 같은 박스 안의 타일이 색·문자 마크·이름으로 채운다.
    - 실제 이미지(허용된 자산)는 .nxs-media 안에 넣고, 그 아래에 자체 제작 SVG 초상을 깔아
      로딩 실패(onerror) 시에도 빈 칸이 생기지 않게 합니다.
    - 자체 제작 초상은 .nxs-portrait (인라인 SVG)로 그립니다.
@@ -109,6 +111,69 @@
 /* 카드 안에서 초상이 찌그러지지 않게 */
 .nxs-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .nxs-row > .nxs { flex: none; }
+
+/* ── 대표 이미지 커버 슬롯([data-cover-slot]) ──
+   모든 커버 박스는 고정 비율(aspect-ratio)을 유지하고, 그 아래에 자체 제작 대체 타일이 항상 깔린다.
+   · 이미지가 있으면 <img> 가 위에 그려지고, · 없거나 실패하면 .is-failed / [data-cover-fallback="1"] 로 img 를 숨긴다. */
+[data-cover-slot] {
+  position: relative;
+  overflow: hidden;
+}
+.cover-fallback {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 10px;
+  text-align: center;
+  background:
+    radial-gradient(120% 105% at 86% 4%, color-mix(in srgb, var(--cover-accent, #8b93a7) 54%, transparent), transparent 58%),
+    radial-gradient(90% 80% at 8% 100%, color-mix(in srgb, var(--cover-accent, #8b93a7) 28%, transparent), transparent 62%),
+    linear-gradient(150deg, color-mix(in srgb, var(--cover-accent, #8b93a7) 24%, #0b0d14), #0b0d14 74%);
+}
+.cover-fallback::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(135deg, rgba(255, 255, 255, .05) 0 1px, transparent 1px 14px);
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, .85), transparent 80%);
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, .85), transparent 80%);
+}
+.cover-fallback-mark {
+  position: relative;
+  font-family: var(--mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+  font-size: 34px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: color-mix(in srgb, var(--cover-accent, #8b93a7) 64%, #ffffff);
+  text-shadow: 0 2px 14px rgba(0, 0, 0, .55);
+}
+.cover-fallback-name {
+  position: relative;
+  max-width: 100%;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: .01em;
+  color: rgba(255, 255, 255, .76);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+[data-cover-slot] > img {
+  position: relative;
+  z-index: 0;
+}
+[data-cover-slot] > img.is-failed,
+[data-cover-slot][data-cover-fallback="1"] > img {
+  display: none;
+}
 
 /* 모바일 390px — 목록 밀도를 유지하면서 터치 영역을 확보한다 */
 @media (max-width: 430px) {

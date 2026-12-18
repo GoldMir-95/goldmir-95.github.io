@@ -1622,6 +1622,9 @@ class Site:
             "SUBNAV": self.subnav(lang, game, page) if game else "",
             "BREADCRUMB": self.breadcrumb(lang, game, page),
             "THEME_CSS": self.theme_css(game),
+            # NXS 스크립트는 커버 슬롯이 있는 홈(허브)에서만 로드 — 나머지 페이지는 CSS만(검색 썸네일 대체 타일) (018-B)
+            "NXS_JS": (f'<script src="{self.asset_url("/assets/js/nexa-image-system.js")}?v={self.build_id}" defer></script>\n'
+                       if page == "hub" else ""),
             "BODY": body,
             "COMMENTS": self.comments_section(lang) if page in COMMENT_PAGES else "",
             "SCRIPTS": scripts,
@@ -1719,29 +1722,47 @@ class Site:
 
     # ---------------- 페이지: 허브 ---------------- #
     def fav_button(self, slug: str, title: str, url: str, color: str, cover: str, lang: str, feat: str = "") -> str:
-        """게임 카드의 별표 — localStorage 에 쌓이는 '내 즐겨찾기' 토글(P1 #08)."""
+        """게임 카드의 별표 — localStorage 에 쌓이는 '내 즐겨찾기' 토글(P1 #08).
+
+        접근성(018-B): 버튼 영역은 44×44px, 접근성 이름에 게임명을 포함해 어느 카드의 ★인지 읽힌다.
+        """
         star_svg = ('<svg class="nx-svg nx-star-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" '
                     'stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
                     '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>')
         feat_attr = f' data-fav-feat="{esc(feat)}"' if feat else ""
+        fav_label = self.P.get("hub.card.fav", lang)
+        fav_label_on = self.P.get("hub.card.fav_on", lang)
+        label = f"{title} — {fav_label}" if title else fav_label
+        label_on = f"{title} — {fav_label_on}" if title else fav_label_on
         return (f'<button class="game-fav" type="button" data-fav-toggle="{esc(slug)}" '
                 f'data-fav-name="{esc(title)}" data-fav-url="{esc(url)}" '
                 f'data-fav-color="{esc(color)}" data-fav-img="{esc(cover)}"{feat_attr} '
-                f'data-fav-label="{esc(self.P.get("hub.card.fav", lang))}" '
-                f'data-fav-label-on="{esc(self.P.get("hub.card.fav_on", lang))}" '
-                f'aria-pressed="false" aria-label="{esc(self.P.get("hub.card.fav", lang))}" '
-                f'title="{esc(self.P.get("hub.card.fav", lang))}">'
+                f'data-fav-label="{esc(label)}" '
+                f'data-fav-label-on="{esc(label_on)}" '
+                f'aria-pressed="false" aria-label="{esc(label)}" '
+                f'title="{esc(label)}">'
                 f'{star_svg}</button>')
 
-    def card_cover(self, cover: str, mark: str, color: str, tags: str) -> str:
-        """게임별 대표 이미지 — 없으면 테마 색 글자 타일로 물러납니다(P1 #07)."""
-        if cover:
-            inner = (f'<img src="{esc(cover)}" alt="" width="720" height="405" '
-                     'loading="lazy" decoding="async">')
-        else:
-            inner = f'<span class="game-mark" aria-hidden="true">{esc(mark)}</span>'
+    def cover_fallback(self, name: str, mark: str, compact: bool = False) -> str:
+        """대표 이미지가 없거나 로딩에 실패했을 때 같은 박스를 채우는 자체 제작 대체 타일(018-B)."""
+        name_html = "" if compact else f'<span class="cover-fallback-name">{esc(name)}</span>'
+        return (f'<span class="cover-fallback" aria-hidden="true">'
+                f'<span class="cover-fallback-mark">{esc(mark)}</span>{name_html}</span>')
+
+    def cover_img(self, cover: str, loading: str = "lazy") -> str:
+        """허용된 로컬 대표 이미지 <img> — 크기·지연·비동기·onerror 대체(coverFail) 속성을 항상 붙인다."""
+        if not cover:
+            return ""
+        return (f'<img src="{esc(cover)}" alt="" width="720" height="405" '
+                f'loading="{loading}" decoding="async" onerror="window.NXS&amp;&amp;NXS.coverFail(this)">')
+
+    def card_cover(self, cover: str, mark: str, color: str, tags: str, slug: str = "", name: str = "") -> str:
+        """게임별 대표 이미지 — 없거나 실패하면 같은 박스의 자체 제작 대체 타일(.cover-fallback)로 물러납니다(P1 #07, 018-B)."""
+        inner = self.cover_img(cover) if cover else ""
+        fb = self.cover_fallback(name or slug, mark)
         return (f'<span class="game-card-cover{"" if cover else " is-mark"}" '
-                f'style="--cover-accent:{esc(color)}">{inner}'
+                f'data-cover-slot="{esc(slug)}" data-cover-name="{esc(name)}" '
+                f'style="--cover-accent:{esc(color)}">{fb}{inner}'
                 f'<span class="game-card-cover-tags">{tags}</span></span>')
 
     def game_card(self, game: Game, lang: str) -> str:
@@ -1774,7 +1795,7 @@ class Site:
       <article class="card game-card" data-genre-card data-genre="{esc(genre_id)}" data-slug="{esc(game.slug)}" style="--card-accent:{esc(accent)}">
         {self.fav_button(game.slug, name, url, accent, self.cover_url(game.slug), lang)}
         <a class="game-card-main" href="{url}">
-          {self.card_cover(self.cover_url(game.slug), mark, accent, tags)}
+          {self.card_cover(self.cover_url(game.slug), mark, accent, tags, game.slug, name)}
           <div class="game-card-text">
             <h3 class="game-card-name">{esc(name)}{sub}</h3>
             <p class="game-card-release">{release_line}</p>
@@ -1824,7 +1845,7 @@ class Site:
       <article class="card game-card" data-genre-card data-genre="{esc(genre_id)}" data-slug="{esc(slug)}" style="--card-accent:{esc(accent)}">
         {self.fav_button(slug, name, url, accent, self.cover_url(slug), lang)}
         <a class="game-card-main" href="{url}">
-          {self.card_cover(self.cover_url(slug), mark, accent, tags)}
+          {self.card_cover(self.cover_url(slug), mark, accent, tags, slug, name)}
           <div class="game-card-text">
             <h3 class="game-card-name">{esc(name)}{sub}</h3>
             <p class="game-card-release">{release_line}</p>
@@ -1850,7 +1871,7 @@ class Site:
         return f"""
       <div class="card game-card game-card--soon" data-genre-card data-genre="{esc(genre_id)}" style="--card-accent:{esc(color)}">
         <div class="game-card-main">
-          {self.card_cover("", meta.get('mark') or name[:1], color, f'<span class="nx-tag nx-tag--genre">{esc(self.genre_label(genre_id, lang))}</span>')}
+          {self.card_cover("", meta.get('mark') or name[:1], color, f'<span class="nx-tag nx-tag--genre">{esc(self.genre_label(genre_id, lang))}</span>', "", name)}
           <div class="game-card-text">
             <h3 class="game-card-name">{esc(name)}{sub}</h3>
             <p class="game-card-summary">{esc(self.P.get('hub.soon.desc', lang))}</p>
@@ -1874,9 +1895,25 @@ class Site:
         cards = []
         for key, game_slug, href in HUB_TOOLS:
             kr = self.kr_badge(lang, game_slug in EXTRA_APPS)
+            gname, gmark, gcolor, gcover = "", "?", "#ff2e63", ""
+            if game_slug in EXTRA_APPS:
+                gname, gcolor = self.app_label(game_slug, lang), self.app_accent(game_slug)
+                gmark = EXTRA_APPS[game_slug].get("mark", game_slug[:1].upper())
+            elif game_slug in self.by_slug:
+                g = self.by_slug[game_slug]
+                gname, gcolor = g.title(lang), g.theme_value("accent", "#ff2e63")
+                gmark = g.theme_value("mark", game_slug[:1].upper())
+            if game_slug:
+                gcover = self.cover_url(game_slug)
+            cover_thumb = ""
+            if game_slug:
+                cover_thumb = (
+                    f'<span class="tool-cover" data-cover-slot="{esc(game_slug)}" data-cover-name="{esc(gname)}" '
+                    f'style="--cover-accent:{esc(gcolor)}">{self.cover_fallback(gname, gmark, compact=True)}{self.cover_img(gcover)}</span>'
+                )
             cards.append(f"""
-      <a class="card tool-card" href="{self.hub_tool_href(lang, game_slug, href)}">
-        <span class="tool-tag-row"><span class="tool-tag">{esc(self.P.get(f'hub.tool.{key}.tag', lang))}</span>{kr}</span>
+      <a class="card tool-card" href="{self.hub_tool_href(lang, game_slug, href)}" style="--tool-accent:{esc(gcolor)}">
+        <span class="tool-head">{cover_thumb}<span class="tool-tag-row"><span class="tool-tag">{esc(self.P.get(f'hub.tool.{key}.tag', lang))}</span>{kr}</span></span>
         <h3>{esc(self.P.get(f'hub.tool.{key}.title', lang))}</h3>
         <p>{esc(self.P.get(f'hub.tool.{key}.desc', lang))}</p>
         <span class="go">{esc(self.P.get('hub.tool.open', lang))} →</span>
@@ -2302,8 +2339,8 @@ class Site:
             feat_html = "".join(f'<span class="pop-feat-chip">{esc(p)}</span>' for p in feat_parts) if feat_parts else esc(subtitle)
             cover = self.cover_url(slug)
             loading = "eager" if len(cards) < 4 else "lazy"
-            art = (f'<img src="{esc(cover)}" alt="" width="720" height="405" loading="{loading}" decoding="async">'
-                   if cover else f'<span class="pop-mark" aria-hidden="true">{esc(mark)}</span>')
+            fb = self.cover_fallback(name, mark)
+            art = self.cover_img(cover, loading)
             kr = self.kr_badge(lang, is_extra, cls="pop-kr-badge")
             status_key = "hub.card.status.live" if g_state == "live" else "hub.card.status.upcoming"
             status_cls = "is-live" if g_state == "live" else "is-upcoming"
@@ -2318,8 +2355,8 @@ class Site:
                 f'<li class="pop-item"><article class="pop-card" data-pop-slug="{esc(slug)}" data-genre="{esc(genre_id)}" style="--pop-accent:{esc(accent)}">'
                 f'{fav}'
                 f'<a class="pop-game" href="{url}">'
-                f'<span class="pop-cover{"" if cover else " is-mark"}" data-cover-slot="{esc(slug)}">{art}{meta_badges}{kr}</span>'
-                f'<span class="pop-text"><b>{esc(name)}</b>'
+                f'<span class="pop-cover{"" if cover else " is-mark"}" data-cover-slot="{esc(slug)}" data-cover-name="{esc(name)}" style="--cover-accent:{esc(accent)}">{fb}{art}{meta_badges}{kr}</span>'
+                f'<span class="pop-text"><span class="pop-title-row"><b>{esc(name)}</b><span class="pop-arrow" aria-hidden="true">→</span></span>'
                 f'<span class="pop-features">{feat_html}</span></span></a></article></li>'
             )
         if not cards:
@@ -2357,14 +2394,14 @@ class Site:
             else:
                 continue
             cover = self.cover_url(slug)
-            art = (f'<img src="{esc(cover)}" alt="" width="720" height="405" loading="lazy" decoding="async">'
-                   if cover else f'<span>{esc(mark)}</span>')
+            fb = self.cover_fallback(name, mark, compact=True)
+            art = self.cover_img(cover)
             cards.append(
                 f'<button class="onboard-card" type="button" aria-pressed="false"'
                 f' data-onboard-game="{esc(slug)}" data-onboard-name="{esc(name)}"'
                 f' data-onboard-url="{esc(url)}" data-onboard-color="{esc(accent)}"'
                 f' data-onboard-img="{esc(cover)}" style="--onboard-accent:{esc(accent)}">'
-                f'<span class="onboard-thumb{"" if cover else " is-mark"}">{art}</span>'
+                f'<span class="onboard-thumb{"" if cover else " is-mark"}" data-cover-slot="{esc(slug)}" data-cover-name="{esc(name)}" style="--cover-accent:{esc(accent)}">{fb}{art}</span>'
                 f'<span class="onboard-name">{esc(name)}</span>'
                 f'<span class="onboard-check" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span></button>'
             )
@@ -2423,23 +2460,32 @@ class Site:
         rows = []
         for index, (key, game_slug, href) in enumerate(HUB_QUICK_LINKS, start=1):
             is_extra = game_slug in EXTRA_APPS
+            gmark = "?"
             if is_extra:
                 game_label = self.app_label(game_slug, lang)
                 accent = self.app_accent(game_slug)
+                gmark = EXTRA_APPS[game_slug].get("mark", game_slug[:1].upper())
             elif game_slug in self.by_slug:
                 game_label = self.by_slug[game_slug].title(lang)
                 accent = self.by_slug[game_slug].theme_value("accent", "#ff2e63")
+                gmark = self.by_slug[game_slug].theme_value("mark", game_slug[:1].upper())
             else:
                 game_label = ""
                 accent = "#ff2e63"
             extra = ' class="is-extra" hidden' if index > HUB_QUICK_VISIBLE else ""
             kr = self.kr_badge(lang, is_extra)
             icon_svg = tool_svgs.get(key, default_svg)
+            qt_cover = ""
+            if game_slug:
+                qt_cover = (
+                    f'<span class="qt-cover" data-cover-slot="{esc(game_slug)}" data-cover-name="{esc(game_label)}" '
+                    f'style="--cover-accent:{esc(accent)}">{self.cover_fallback(game_label, gmark, compact=True)}{self.cover_img(self.cover_url(game_slug))}</span>'
+                )
             rows.append(f"""
         <li{extra}>
           <a class="quick-tool-card" href="{self.hub_tool_href(lang, game_slug, href)}" style="--qt-accent:{esc(accent)}">
             <span class="qt-ic" aria-hidden="true">{icon_svg}</span>
-            <span class="t"><b>{esc(self.P.get(f'hub.tool.{key}.short', lang))}{kr}</b><small>{esc(game_label)}</small></span>
+            <span class="t"><b>{esc(self.P.get(f'hub.tool.{key}.short', lang))}{kr}</b><small class="qt-sub">{qt_cover}<span class="qt-game">{esc(game_label)}</span></small></span>
             <span class="g" aria-hidden="true">→</span>
           </a>
         </li>""")

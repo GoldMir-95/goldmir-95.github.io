@@ -1,5 +1,8 @@
-/* NEXA 공통 이미지 시스템 (NEXA Image System, NXS) v1.0.0
- * 2026-12-17 · 업무 016-A
+/* NEXA 공통 이미지 시스템 (NEXA Image System, NXS) v1.1.0
+ * 2026-12-17 · 업무 016-A / 2026-12-18 · 업무 018-B
+ *  - v1.1.0: hueOf() 가 CSS 변수(var(--el-*))를 실제 색으로 읽어 속성별 색이 폴백되지 않게 함.
+ *            커버 슬롯([data-cover-slot]) 실패 시 자체 제작 대체 타일(.cover-fallback)로 전환(coverFail).
+ *            홈·게임 카드·도구 카드·검색 결과 썸네일까지 커버 슬롯을 확대.
  *
  * 목적
  *  - 게임 이미지의 "출처·사용 조건"과 "화면 표현"을 분리한다.
@@ -17,7 +20,7 @@
 (function (global) {
   "use strict";
 
-  var VERSION = "1.0.0";
+  var VERSION = "1.1.0";
   var NS = "http://www.w3.org/2000/svg";
   var uid = 0;
   var failed = 0;
@@ -42,12 +45,54 @@
 
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
 
-  // 색 → hue(0~359). hex / hsl() / rgb() / 숫자 모두 받는다.
+  // CSS 변수(var(--el-pyro)) 기본값(다크 기준). DOM 이 없거나 변수를 읽지 못해도 색이 폴백되지 않게 한다.
+  var TOKEN_COLORS = {
+    "--el-pyro": "#ff7a5c", "--el-hydro": "#4fb6f2", "--el-dendro": "#8fd14f",
+    "--el-electro": "#b18cff", "--el-cryo": "#86e0f2", "--el-geo": "#e8b95c", "--el-anemo": "#6fe0bf",
+    "--gold": "#ffd166", "--accent": "#ff2e63", "--cyan": "#4cc9f0", "--green": "#34d399", "--violet": "#a78bfa"
+  };
+  // 속성·역할 이름만 넘어왔을 때의 대표 hue — 색이 없어도 게임/속성별 개성이 남는다.
+  var HUE_NAMES = {
+    pyro: 11, fire: 11, flame: 14, fusion: 14, ember: 16, hydro: 202, water: 202, drop: 202,
+    cryo: 187, ice: 187, glacio: 190, snow: 187, dendro: 95, grass: 95, leaf: 95, nature: 95, bloom: 95,
+    electro: 262, lightning: 262, bolt: 262, electric: 262, fulmen: 262,
+    anemo: 161, wind: 161, aero: 161, air: 161,
+    geo: 38, rock: 38, ground: 38, stone: 38,
+    spectro: 46, light: 46, sun: 46, holy: 46,
+    havoc: 288, dark: 288, moon: 288, shadow: 288,
+    physical: 220, normal: 220, neutral: 220,
+    dps: 6, attacker: 6, dealer: 6, breaker: 6, sword: 6,
+    tank: 205, shield: 205, defender: 205, preservation: 205,
+    healer: 145, heal: 145, support: 145, abundance: 145, sup: 145, heart: 145,
+    sub: 265, mage: 265, staff: 265, catalyst: 265, caster: 265, erudition: 265,
+    hunt: 30, bow: 30, ranger: 30, archer: 30
+  };
+
+  // var(--token) / var(--token, fallback) → 실제 색 문자열. 브라우저에서는 계산된 토큰 값을 먼저 읽는다.
+  function resolveColor(color) {
+    if (color == null) return "";
+    var c = String(color).trim();
+    if (!c) return "";
+    var m = c.match(/^var\(\s*(--[A-Za-z0-9_-]+)\s*(?:,\s*(.+?))?\s*\)$/);
+    if (!m) return c;
+    var resolved = "";
+    var doc = global && global.document;
+    if (doc && doc.documentElement && typeof global.getComputedStyle === "function") {
+      try { resolved = global.getComputedStyle(doc.documentElement).getPropertyValue(m[1]).trim(); } catch (e) {}
+    }
+    if (resolved) return resolved;
+    if (Object.prototype.hasOwnProperty.call(TOKEN_COLORS, m[1])) return TOKEN_COLORS[m[1]];
+    if (m[2]) return resolveColor(m[2]);
+    return "";
+  }
+
+  // 색 → hue(0~359). hex / hsl() / rgb() / 숫자 / CSS 변수 모두 받는다.
   function hueOf(color, fallback) {
     var fb = fallback == null ? 220 : fallback;
     if (color == null || color === "") return fb;
     if (typeof color === "number") return ((color % 360) + 360) % 360;
-    var c = String(color).trim();
+    var c = resolveColor(color);
+    if (c === "") return fb;
     var m = c.match(/^hsl\(\s*([\d.]+)/i);
     if (m) return Math.round(parseFloat(m[1]));
     if (c.charAt(0) === "#") {
@@ -76,6 +121,8 @@
       hh *= 60;
       return Math.round(((hh % 360) + 360) % 360);
     }
+    var key = c.toLowerCase();
+    if (Object.prototype.hasOwnProperty.call(HUE_NAMES, key)) return HUE_NAMES[key];
     return fb;
   }
 
@@ -399,6 +446,17 @@
     if (host && host.getAttribute) host.setAttribute("data-nxs-fallback", "1");
   }
 
+  /* 커버 슬롯([data-cover-slot]) 이미지 실패 — 같은 박스 안의 자체 제작 대체 타일(.cover-fallback)이 그대로 보인다. */
+  function coverFail(img) {
+    if (!img || img.getAttribute("data-nxs-failed") === "1") return;
+    img.classList.add("is-failed");
+    img.setAttribute("data-nxs-failed", "1");
+    img.removeAttribute("onerror");
+    failed++;
+    var host = (img.closest && img.closest("[data-cover-slot]")) || img.parentNode;
+    if (host && host.setAttribute) host.setAttribute("data-cover-fallback", "1");
+  }
+
   // 게임별 고지 문구 (권리자 표기 · 비제휴)
   var CREDITS = {
     riot: "© Riot Games, Inc. Data Dragon 자산. NEXA는 Riot Games의 보증을 받지 않는 비공식 팬 사이트입니다.",
@@ -436,6 +494,7 @@
      이름은 data-fb > data-nxs-name > alt 순서로, 크기는 width 속성으로 정한다. */
   function autoFail(img) {
     if (!img || !img.parentNode || img.getAttribute("data-nxs-failed")) return;
+    if (img.closest && img.closest("[data-cover-slot]")) { coverFail(img); return; }
     var w = parseInt(img.getAttribute("width"), 10) || Math.round(img.getBoundingClientRect().width) || 32;
     var name = img.getAttribute("data-fb") || img.getAttribute("data-nxs-name") || img.getAttribute("alt") || "";
     var size = w <= 26 ? "xs" : w <= 34 ? "sm" : w <= 46 ? "md" : "lg";
@@ -456,20 +515,42 @@
     img.parentNode.replaceChild(el, img);
   }
 
+  /* 이미 DOM 파싱 중에 실패한 이미지(예: eager 이미지가 NXS 로드 전에 404/차단)를 뒤늦게라도 대체 타일로 전환한다. */
+  function sweepCovers(root) {
+    var scope = root || (typeof document !== "undefined" ? document : null);
+    if (!scope || !scope.querySelectorAll) return 0;
+    var imgs = scope.querySelectorAll("[data-cover-slot] > img, .nxs-media > img");
+    var n = 0;
+    for (var i = 0; i < imgs.length; i++) {
+      var img = imgs[i];
+      if (img.getAttribute("data-nxs-failed") === "1") continue;
+      if (img.complete && img.naturalWidth === 0) {
+        if (img.closest && img.closest("[data-cover-slot]")) coverFail(img);
+        else fail(img);
+        n++;
+      }
+    }
+    return n;
+  }
+
   if (typeof document !== "undefined") {
     document.addEventListener("error", function (e) {
       var t = e.target;
-      if (t && t.tagName === "IMG") autoFail(t);
+      if (!t || t.tagName !== "IMG") return;
+      if (t.closest && t.closest("[data-cover-slot]")) { coverFail(t); return; }
+      autoFail(t);
     }, true);
   }
 
   function audit() {
-    if (typeof document === "undefined") return { portraits: 0, media: 0, failed: failed };
+    if (typeof document === "undefined") return { portraits: 0, media: 0, covers: 0, failed: failed };
     return {
       portraits: document.querySelectorAll(".nxs-portrait, .nxs[data-nxs-portrait]").length,
       media: document.querySelectorAll(".nxs-media").length,
       mediaWithSrc: document.querySelectorAll(".nxs-media[data-nxs-src]").length,
       failed: document.querySelectorAll(".nxs-media[data-nxs-fallback]").length,
+      covers: document.querySelectorAll("[data-cover-slot]").length,
+      coverFallbacks: document.querySelectorAll("[data-cover-slot][data-cover-fallback='1']").length,
       failedGlobal: failed
     };
   }
@@ -480,10 +561,13 @@
     portraitSvg: portraitSvg,
     media: media,
     fail: fail,
+    coverFail: coverFail,
+    sweepCovers: sweepCovers,
     autoFail: autoFail,
     credit: credit,
     initials: initial,
     hue: hueOf,
+    resolveColor: resolveColor,
     glyph: glyph,
     bind: bind,
     audit: audit,
@@ -492,9 +576,11 @@
 
   if (typeof document !== "undefined") {
     if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", function () { bind(document); });
+      document.addEventListener("DOMContentLoaded", function () { bind(document); sweepCovers(); });
     } else {
       bind(document);
+      sweepCovers();
     }
+    if (typeof global.addEventListener === "function") global.addEventListener("load", function () { sweepCovers(); });
   }
 })(typeof window !== "undefined" ? window : this);

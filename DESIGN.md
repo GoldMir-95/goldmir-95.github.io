@@ -7,6 +7,7 @@
 |---|---|
 | `site/static/css/style.css` (77.8KB) | 테마 토큰(`:root`), 본문·카드·표·가이드 등 페이지 스타일 |
 | `site/static/css/nexa-chrome.css` (32.4KB) | **공통 셸** — 헤더·게임 스위처·서브탭·2컬럼 골격·댓글. base.html 페이지와 14개 허브가 같은 파일을 `<link>` |
+| `site/static/css/nexa-image-system.css` (6.0KB) | **공통 이미지 시스템(NXS)** — 자체 제작 초상(`.nxs`)·미디어 박스(`.nxs-media`)·커버 슬롯 대체 타일(`[data-cover-slot]`, `.cover-fallback`). 전 페이지 공통 로드(JS는 홈·허브에서만) |
 
 ---
 
@@ -60,7 +61,7 @@
 
 ### 1-4. 라이트 테마
 
-- **base.html 페이지(허브·가이드·정책)는 다크 단일**입니다. 토글은 두지 않습니다(giscus 위젯도 다크로 고정).
+- **base.html 페이지**는 다크 기본 + `html[data-theme="light"]` 오버라이드로 라이트 테마를 지원합니다(헤더 토글, `nexa:theme:v1` 저장 — `app.js`).
 - **독립 허브 14종은 전부 라이트 테마를 지원**합니다: `<html data-theme="dark">` 기본 + `html[data-theme="light"]`
   오버라이드 + 헤더 토글 버튼. 선택은 허브별 `localStorage` 키에 남습니다
   (`sp_theme`, `gi_theme`, `nexa:codes:theme`, `nexa:feed:theme`, `nexa:my:theme`, `nexa:cal:theme`, `nexa:tft:theme`,
@@ -111,6 +112,11 @@
 
 - **표지**: `site/static/img/games/<slug>.webp` (720×405). 카드 상단에 깔고 hover 시 `scale(1.07)`.
   파일이 없으면 글자 마크 타일로 물러납니다(깨진 이미지 금지). 타이틀 18종 전부 표지 보유.
+- **커버 슬롯(`data-cover-slot`, 018-B)**: 홈 추천 카드(8)·전체 게임 카드(18)·도구 카드(17)·빠른 도구(9)·관심 게임 설정(12)·검색 결과·내 게임 카드가 같은 슬롯 규칙을 씁니다.
+  모든 슬롯은 고정 비율(`aspect-ratio`) 박스 안에 ① 자체 제작 대체 타일 `.cover-fallback`(게임 색 그라데이션 + 문자 마크 + 게임명)을 깔고
+  ② 허용된 로컬 표지 `<img>`(`width=720 height=405 loading=lazy decoding=async onerror`)를 위에 올립니다. 이미지가 없거나 실패하면(`NXS.coverFail`/`sweepCovers`) img를 숨겨 타일이 그대로 보입니다.
+- **즐겨찾기 ★(018-B)**: 버튼 영역 44×44px(터치·스크린리더 기준), 보이는 원은 `::before` 36~38px. `aria-label`에 게임명 포함(`실버 팰리스 — 즐겨찾기에 추가`), `aria-pressed` 유지.
+- **카드 텍스트**: 추천 카드 제목은 2줄 클램프(`-webkit-line-clamp:2`)로 영문·중문 잘림을 방지하고, 게임 카드 제목·상태 칩은 `word-break:keep-all`·`white-space:nowrap`(모바일은 라벨/값 세로 정렬)로 글자 단위 줄바꿈을 막습니다. 가짜 인기 순위·이용자 수는 넣지 않습니다.
 - **카드 상태 칩은 항상 2개**: `게임 상태 · 정식 출시/출시 예정/사전예약` + `데이터 상태 · 연동 완료/사전 정보`.
   플랫폼 도구는 `도구 · 상시 운영` + `데이터 · 실시간·정기 갱신`. (`check_build.py` 가 개수를 강제)
 - **배지**: `NEW` = 공개 후 21일 이내(`NEW_WINDOW_DAYS`), `UPDATED` = 데이터 손본 뒤 2일 이내(`UPDATED_WINDOW_DAYS`).
@@ -144,6 +150,7 @@
 ## 6. 인터랙션
 
 - 카드 hover: `translateY(-4px)` + 표지 `scale(1.07)` + 테두리·그림자 / 즐겨찾기 `★` hover `scale(1.08)` + 금색 배경.
+- 키보드 포커스: 추천·게임·도구 카드는 `:focus-within`에 게임 색 2px 포커스 링(`--pop-accent`/`--card-accent`/`--tool-accent`), 그 밖의 버튼·링크는 `:focus-visible` 아웃라인. 카드 안의 제목 옆 `→`·`허브 열기 →`가 hover/focus 시 오른쪽으로 이동해 클릭 영역을 암시합니다.
 - 탭 전환·모달은 **해시 딥링크**를 지원합니다(`#tab-advisor`, `#champ=jinx`, `#party=이름,이름`, `#party2=1팀|2팀`).
   공유·재방문 시 같은 화면이 열려야 합니다.
 - 모달 접근성: 열 때 포커스 이동, 닫을 때 원위치, `Esc` 닫기, 탭 좌우 방향키 이동.
