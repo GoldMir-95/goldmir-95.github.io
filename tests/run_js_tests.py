@@ -3246,7 +3246,12 @@ def run_lol_tft_item_names_024a() -> int:
       setItem: function (k, v) { this._d[k] = String(v); },
       removeItem: function (k) { delete this._d[k]; }
     };
-    var NXS = { portrait: function (o) { return '<span class="nxs" role="img" aria-label="' + (o.label || o.name) + ' 초상">' + o.name + '</span>'; } };
+    var NXS = {
+      portrait: function (o) { return '<span class="nxs" role="img" aria-label="' + (o.label || o.name) + ' 초상">' + o.name + '</span>'; },
+      /* PR #33 공식 TFT 아이템 아이콘: 실제 이미지 + 실패 시 초상 타일 */
+      media: function (o) { return '<span class="nxs-media" data-nxs="' + (o.id || '') + '"><img src="' + (o.src || '') + '" alt="' + (o.alt == null ? (o.name || '') : o.alt) + '"></span>'; },
+      fail: function () {}
+    };
     '''
 
     # ---------------- /lol/ ----------------
@@ -3362,6 +3367,9 @@ def run_lol_tft_item_names_024a() -> int:
         first_titem = re.search(r'<button type="button" class="dk-item"[^>]*>', rows)
         if not first_titem or "title=" in first_titem.group(0):
             problems.append("tft: 아이템 버튼이 title 속성에 의존")
+        # PR #33 유지: 공식 Data Dragon TFT 아이템 아이콘을 실제 <img>로 렌더
+        if 'tft-item/DA_GargoyleStoneplate.png' not in rows or 'tft-item/DA_HandOfJustice.png' not in rows:
+            problems.append("tft: 공식 TFT 아이템 아이콘 이미지가 렌더되지 않음")
         # 2) 중복 장착은 수량으로 묶고(가고일 돌갑옷 ×2, 정의의 손길 ×2), 같은 첫 글자도 전체 이름
         if rows.count('data-item-deck="kobuko"') != 2 or rows.count('data-item-deck="qiyana"') != 2:
             problems.append("tft: 중복 장착 아이템이 수량으로 묶이지 않음")

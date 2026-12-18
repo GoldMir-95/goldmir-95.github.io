@@ -4,6 +4,10 @@
 
 `/lol/` 챔피언 카드와 `/tft/` 덱 행에서 아이템 아이콘을 누르면 상세 모달 없이 그 카드·행에만 핵심 아이템 전체 이름(`가고일 돌갑옷 ×2` 등)이 보입니다. 390×844·1280×800 전후 비교는 `docs/screenshots/task-024a` 참고.
 
+## 2026-12-18 TFT
+
+#32와 TFT 파일 통합 시 itemImages와 공식 패치 링크 유지. 집계 갱신 시 실제 표본 버전과 날짜를 함께 변경.
+
 ## 2026-12-18 · #20 홈 인라인 검색
 
 검색 결과가 열린 1280·390 화면은 docs/screenshots/issue-20에서 확인합니다.
@@ -15,7 +19,7 @@ ARC·포챔스 상단 정리 및 출처 수정. 390×844 / 1280×800 비교는 d
 > 최종 갱신 **2026-12-18 13:40 KST** · 운영 `https://goldmir-95.github.io/`
 > 시작 순서: **[AGENTS.md](AGENTS.md) → 이 문서(`HANDOFF.md`) → [FILE_MAP.md](FILE_MAP.md)** → 게임 자료를 만질 때 [docs/UNIFIED-GAME-DATA.md](docs/UNIFIED-GAME-DATA.md)
 
-> 업무 024-A — LoL(`/lol/`)·TFT(`/tft/`) 목록에서 상세 모달을 열지 않고 핵심 아이템 이름을 확인합니다(이슈 #32, 브랜치 `fix/lol-tft-item-names-024a`, 기준 `source` `2119ff50270e`, PR 검토 대기). LoL 카드의 핵심 아이템을 챔피언 선택 버튼 밖 형제 버튼(`.cp-item`)으로 분리하고, TFT 덱 행을 `div.deck`으로 바꿔 행 전체를 덮는 상세 버튼(`.deck-hit`)과 아이템 버튼(`.dk-item`)을 형제로 두었습니다. 아이콘을 클릭·탭·Enter/Space하면 그 카드·행에만 전체 이름이 보이고(중복 장착은 `아이템명 ×2`, 같은 첫 글자도 전체 이름으로 구분) 챔피언 선택·덱 상세 모달은 열리지 않습니다. 회귀 테스트 `run_lol_tft_item_names_024a` 추가(24종), 전후 캡처 `docs/screenshots/task-024a/` 16장, 첫 화면 노출 수 전후 동일(LoL 390 9/6·1280 12/12, TFT 390 4/3·1280 5/4). 검색창 onblur `closeComboSoon` 미정의 콘솔 오류도 함께 수정.
+> 업무 024-A — LoL(`/lol/`)·TFT(`/tft/`) 목록에서 상세 모달을 열지 않고 핵심 아이템 이름을 확인합니다(이슈 #32, 브랜치 `fix/lol-tft-item-names-024a`, 기준 `source` `2119ff50270e` + 최신 `source` `b1d2043`(PR #33 공식 아이템 44종·과거 집계·Riot 공식 업데이트 링크) 병합·재검증, PR 검토 대기). LoL 카드의 핵심 아이템을 챔피언 선택 버튼 밖 형제 버튼(`.cp-item`)으로 분리하고, TFT 덱 행을 `div.deck`으로 바꿔 행 전체를 덮는 상세 버튼(`.deck-hit`)과 아이템 버튼(`.dk-item`)을 형제로 두었습니다. 아이콘을 클릭·탭·Enter/Space하면 그 카드·행에만 전체 이름이 보이고(중복 장착은 `아이템명 ×2`, 같은 첫 글자도 전체 이름으로 구분) 챔피언 선택·덱 상세 모달은 열리지 않습니다. 회귀 테스트 `run_lol_tft_item_names_024a` 추가(24종), 전후 캡처 `docs/screenshots/task-024a/` 16장, 첫 화면 노출 수 전후 동일(LoL 390 9/6·1280 12/12, TFT 390 4/3·1280 5/4). 검색창 onblur `closeComboSoon` 미정의 콘솔 오류도 함께 수정.
 
 > 업무 023-A — 포챔스 형식별 안내·ARC 비교 키보드 동선 개선(이슈 #29, 브랜치 `fix/pokemon-arc-ux-023a`, 기준 `source` `c5e192f81bbe`, PR 검토 대기). `/pokemon/`: 행 안내를 실제 동작(상세·약점 갱신)에 맞추고 계산기 버튼 문구·aria 명확화, 싱글↔더블 전환 시 TOP 5 `aria-label`·표본 라벨(`싱글/더블 표본 팀`)·커뮤니티 영역(싱글 175팀 사용률 ↔ 더블 67팀 채용률 10종) 형식 일치, `떠오른 픽`·`타입 지형`에 `싱글 전용` 표기. `/arc-raiders/`: 행 상세 버튼(`wdetail`)과 `＋ 비교` 버튼(`cmpbtn`) 분리, 검색창 `Tab`→`Enter`/`Space`로 비교 추가·해제·포커스 유지·`aria-live` 알림, 검색 Enter 비추가 유지. 회귀 테스트 `run_pokemon_arc_ux_023a` 추가(23종), 전후 캡처 `docs/screenshots/task-023a/` 20장, 모바일 390×844 첫 화면 행 수 유지(포챔스 8/7·ARC 5/4 전후 동일).
 
