@@ -489,9 +489,9 @@
     .my-code { font-size: 11px; }
   }
 </style>
-<link rel="stylesheet" href="/assets/css/nexa-chrome.css?v=ebc701ecb6">
-<link rel="stylesheet" href="/assets/css/nexa-image-system.css?v=ebc701ecb6">
-<script src="/assets/js/nexa-image-system.js?v=ebc701ecb6"></script>
+<link rel="stylesheet" href="/assets/css/nexa-chrome.css?v=d3d2098e09">
+<link rel="stylesheet" href="/assets/css/nexa-image-system.css?v=d3d2098e09">
+<script src="/assets/js/nexa-image-system.js?v=d3d2098e09"></script>
 </head>
 <body>
 
@@ -1074,8 +1074,8 @@
   </div>
 </footer>
 
-<script src="/assets/js/nexa-shared-data.js?v=ebc701ecb6"></script>
-<script src="/assets/js/nexa-sync.js?v=ebc701ecb6"></script>
+<script src="/assets/js/nexa-shared-data.js?v=d3d2098e09"></script>
+<script src="/assets/js/nexa-sync.js?v=d3d2098e09"></script>
 <script>
 (function () {
   "use strict";
@@ -1598,6 +1598,7 @@
       if (raw.dayKeys && typeof raw.dayKeys === "object") t.dayKeys = raw.dayKeys;
       if (raw.weekKeys && typeof raw.weekKeys === "object") t.weekKeys = raw.weekKeys;
       if (raw.autoInit === true) t.autoInit = true;
+      if (raw.userConfigured === true) t.userConfigured = true;
       /* v1(단일 dailyKey/weeklyKey)에서 올라올 때: 기존 키를 게임별 시작 키로 옮겨 둡니다. */
       if ((!raw.dayKeys || !Object.keys(raw.dayKeys).length) && typeof raw.dailyKey === "string" && raw.dailyKey) {
         for (var dk = 0; dk < TASK_ORDER.length; dk++) t.dayKeys[TASK_ORDER[dk]] = raw.dailyKey;
@@ -1681,6 +1682,7 @@
   function setTaskDone(kind, key, done) {
     if (!state.tasks) return;
     delete state.tasks.autoInit;
+    state.tasks.userConfigured = true;
     var map = kind === "w" ? state.tasks.weeklyDone : state.tasks.dailyDone;
     if (!map) { map = {}; if (kind === "w") state.tasks.weeklyDone = map; else state.tasks.dailyDone = map; }
     if (done) map[key] = true; else delete map[key];
@@ -3813,6 +3815,7 @@
   function toggleTaskGame(slug) {
     if (!TASKS[slug]) return;
     delete state.tasks.autoInit;
+    state.tasks.userConfigured = true;
     var on = state.tasks.games[slug] === true;
     state.tasks.games[slug] = !on;
     saveTasks();
@@ -3830,6 +3833,7 @@
     if (!SERVER_REGIONS[region]) return;
     if (serverRegionKey() === region) return;
     delete state.tasks.autoInit;
+    state.tasks.userConfigured = true;
     state.tasks.region = region;
     /* 지역이 바뀌어도 이미 체크한 항목은 유지하고, 새 지역의 현재 주기 키로 다시 맞춥니다. */
     var nowR = new Date();
@@ -4204,6 +4208,6 @@
   window.setInterval(tickClock, 60000);
 })();
 </script>
-<script src="/assets/js/chrome.js?v=ebc701ecb6" defer></script>
+<script src="/assets/js/chrome.js?v=d3d2098e09" defer></script>
 </body>
 </html>

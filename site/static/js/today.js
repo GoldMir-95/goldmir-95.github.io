@@ -347,13 +347,15 @@
       /* 즐겨찾기('내 게임')가 있으면 관심 게임 기준으로 집계하고, 없으면 MY에서 켠 게임 확인 */
       var games = [];
       var hasEnabled = false;
+      var hasGamesMap = false;
       if (scope) {
         for (var s = 0; s < scope.length; s += 1) {
           if (data.tasks[scope[s]] && games.indexOf(scope[s]) < 0) games.push(scope[s]);
         }
       } else {
         var enabled = isPlainObject(store.games) ? store.games : null;
-        if (enabled) {
+        if (enabled && Object.keys(enabled).length) {
+          hasGamesMap = true;
           for (var slug in enabled) {
             if (Object.prototype.hasOwnProperty.call(enabled, slug) && enabled[slug] && data.tasks[slug]) {
               games.push(slug);
@@ -363,21 +365,38 @@
         }
       }
 
+      function isSameGameSet(listA, listB) {
+        var a = Array.isArray(listA) ? listA : [];
+        var b = Array.isArray(listB) ? listB : [];
+        var mapA = {};
+        var mapB = {};
+        var countA = 0;
+        var countB = 0;
+        for (var i = 0; i < a.length; i += 1) {
+          if (a[i] && !mapA[a[i]]) { mapA[a[i]] = true; countA += 1; }
+        }
+        for (var j = 0; j < b.length; j += 1) {
+          if (b[j] && !mapB[b[j]]) { mapB[b[j]] = true; countB += 1; }
+        }
+        if (countA !== countB) return false;
+        for (var k in mapA) {
+          if (Object.prototype.hasOwnProperty.call(mapA, k) && !mapB[k]) return false;
+        }
+        return true;
+      }
+
       var hasAnyDone = !!(
         Object.keys(dailyDone).some(function (k) { return !!dailyDone[k]; }) ||
         Object.keys(weeklyDone).some(function (k) { return !!weeklyDone[k]; })
       );
-      var hasUserRecords = !!(
-        (isPlainObject(store.dayKeys) && Object.keys(store.dayKeys).length) ||
-        (isPlainObject(store.weekKeys) && Object.keys(store.weekKeys).length) ||
-        (typeof store.dailyKey === "string" && store.dailyKey) ||
-        (typeof store.weeklyKey === "string" && store.weeklyKey)
-      );
+      var isDefaultRegion = !store.region || store.region === "asia";
       var isPassiveAutoInit = store.autoInit === true && !hasAnyDone;
+      /* 구버전 /my/ 단순 방문으로 자동 저장된 기본값(기본 4게임·아시아·완료 0건·userConfigured 없음)도
+         관심 게임 미설정 상태에서는 개인 숙제 33건으로 노출하지 않고 설정 유도를 유지합니다. */
+      var isLegacyDefaultOnly = store.userConfigured !== true && !hasAnyDone && isDefaultRegion &&
+        (!hasEnabled || isSameGameSet(games, data.taskDefault || []));
 
-      /* 관심 게임·명시적 MY 설정이 모두 없는 신규 방문자(단순 /my/ 방문 autoInit 포함)에게는
-         전체 33건을 개인 숙제처럼 노출하지 않고 설정 유도 상태를 유지합니다. */
-      var isUnsetNewVisitor = !scope && (isPassiveAutoInit || (!hasEnabled && !hasUserRecords)) && !!tasksSetupVal;
+      var isUnsetNewVisitor = !scope && (isPassiveAutoInit || isLegacyDefaultOnly) && !!tasksSetupVal;
       var tasksEl = document.querySelector('[data-today-value="tasks"]');
       var tasksTile = tasksEl && tasksEl.closest ? tasksEl.closest("[data-today-tile]") : null;
 
@@ -390,7 +409,9 @@
         }
         setTaskLabelText(tasksSetupLabel);
       } else {
-        if (!scope && !games.length) games = data.taskDefault || [];
+        /* 게임 설정 맵(store.games)이 없는 구형 v1 완료 기록만 기본 게임 목록으로 폴백합니다.
+           MY에서 사용자가 게임을 명시적으로 전부 끈 경우(hasGamesMap && !games.length)는 0건으로 유지합니다. */
+        if (!scope && !hasGamesMap && !games.length) games = data.taskDefault || [];
         var left = 0;
         for (var g = 0; g < games.length; g += 1) {
           var gSlug = games[g];
