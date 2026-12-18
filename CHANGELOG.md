@@ -7,7 +7,7 @@
 
 ## 2026-12-18
 
-### 10:05 — 업무 018-B: 전체 게임 이미지 시스템 확대 및 게임 카드 UX 고도화 (브랜치 `feat/game-visual-upgrade-v2`, PR 검토 대기)
+### 10:05 — 업무 018-B: 전체 게임 이미지 시스템 확대 및 게임 카드 UX 고도화 (브랜치 `feat/game-visual-upgrade-v2`, PR #19 검토 대기)
 - **기준**: `source` `9f00d15166156ca06bcfecc5e9812b5f036a4d34` · 제약 준수: `/feed/` 피드 로직·`site/static/js/today.js`·MY `localStorage` 스키마/키 미수정.
 - **커버 슬롯(`data-cover-slot`) 전면 확대** (`scripts/build.py`, `site/static/js/search.js`, `site/static/js/hub.js`, `data/image-registry.json`): 홈 추천 카드 8 → 전체 게임 카드 18 · 도구 카드 17 · 빠른 도구 9 · 관심 게임 설정 12 · 통합 검색 결과 · 내 게임 카드까지 확대(홈 1개 언어 기준 64개 슬롯). 대표 이미지가 없거나 로딩에 실패하면(`NXS.coverFail`) 같은 박스의 자체 제작 대체 타일(`.cover-fallback`: 게임 색 그라데이션 + 문자 마크 + 게임명)로 자동 전환되고, 늦게 실패한 이미지도 `NXS.sweepCovers()`가 회수.
 - **NXS v1.1.0** (`site/static/js/nexa-image-system.js`, `site/static/css/nexa-image-system.css`): `hueOf()`가 `var(--el-*)` CSS 변수를 브라우저 계산값(대체 토큰 표 포함)으로 읽어 원신 50명 전원이 동일 남색(hue 220)으로 보이던 결함 해결 — 속성별 8개 hue(11·40·90·162·190·202·220·259)로 분산(변경 전 1개). 속성·역할 이름만 넘어와도 대표 hue를 쓰도록 보강. NXS CSS는 전 페이지 공통(검색 결과 대체 타일), NXS JS는 커버 슬롯이 있는 홈(허브)에서만 로드.

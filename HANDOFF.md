@@ -16,14 +16,14 @@
 | **운영 저장소 URL** | `https://github.com/GoldMir-95/goldmir-95.github.io.git` (별칭 무관, `git remote -v`로 URL 확인) |
 | **최신 운영 배포 (`source`)** | `9f00d15` (PR #17 병합 — 구버전 단순 `/my/` 방문자·전체 해제 숙제 집계 수정) |
 | **롤백 아카이브 (`main`)** | `5ca217a` (직접 push 금지, 비상 롤백 전용) |
-| **현재 작업 브랜치** | `feat/game-visual-upgrade-v2` (기준 `source` = `9f00d15`, **업무 018-B PR 검토 대기 — 미병합**) |
+| **현재 작업 브랜치** | `feat/game-visual-upgrade-v2` (기준 `source` = `9f00d15`, **PR #19 업무 018-B 검토 대기 — 미병합**) |
 | **진행 중인 업무 번호** | 업무 018-B — 전체 게임 이미지 시스템 확대(커버 슬롯) 및 게임 카드 UX 고도화 (PR 검토 대기) |
 | **마지막 완료 작업** | 12-18 업무 018-B: 커버 슬롯(`data-cover-slot`)을 전체 게임·도구·빠른 도구·관심 게임 설정·검색 결과·내 게임 카드(홈 1언어 64개)까지 확대 + `NXS.coverFail`/`sweepCovers` 자체 제작 대체 타일 + `NXS.hueOf()` CSS 변수(`var(--el-*)`) 해석(원신 속성 8색) + ★ 44×44px·게임명 aria-label·포커스 링·제목 2줄 클램프·모바일 상태 칩 정렬·도구 카드 커버 썸네일 |
 | **미완료 작업** | ① 업무 018-B PR 승인 후 `source` 병합·배포 ② `B-1` `/feed/` 관심 게임 합산 ③ 코드·일정 자동 수집(업무 012 설계만) ④ 허브 데이터 단일화·테스트 확대(`B-2`·`B-5`) |
 | **다음 작업 우선순위** | 1) 업무 018-B PR 검토·승인 2) 허브 데이터 단일화(`B-2`·`B-5`) 3) `B-1` `/feed/` 관심 게임 합산 |
 | **미해결 오류 요약** | `B-1`(`/feed/` 관심 게임 합산), `B-2`(허브·가이드 이중 데이터), `B-5`(허브 인라인 JS 테스트 잔여 공백), `B-6`(콘텐츠 신선도 수동) — `B-15`·`B-16`·`B-17`·`B-18`·`B-19`는 해결. 전체는 [BUGS.md](BUGS.md) |
 | **최신 검증 결과** | `build.py --clean` · `check_build.py` **오류 0 / 경고 0**(콘텐츠 114 · HTML 135) · `run_js_tests.py -W error` **20종 통과** · `verify_codes_b19.py` **통과** · `verify_images.py` **오류 0 / 경고 0** · Playwright Chromium 3개 언어 × 1280/390 × 다크/라이트 12회 로드(콘솔 오류 0·가로 넘침 0·깨진 이미지 0·★ 44×44·제목 잘림 0) · 커버 강제 실패 64/64 대체 타일 전환 · 허브 14종·랜딩 7종 스모크 통과 |
-| **관련 PR** | 병합 완료: PR #1~#5, #11, #13~#17(`9f00d15`) · 검토 대기: **업무 018-B (`feat/game-visual-upgrade-v2`)** |
+| **관련 PR** | 병합 완료: PR #1~#5, #11, #13~#17(`9f00d15`) · 검토 대기: **PR #19 (업무 018-B, `feat/game-visual-upgrade-v2`)** |
 | **다른 AI 주의사항** | `dist/`·`main` 직접 수정 금지 · `.github/workflows/*` 임의 변경 금지 · Pickle 정각 자동화 `paused: true` 유지 · **WIP 상태 `source` 병합·운영 배포 절대 금지** · PR #6·#7의 `HANDOFF.md`·`CHANGELOG.md`·`dist/**` 충돌은 업무 015 통합 브랜치에서 해소(앞으로 같은 파일을 동시에 고치면 통합 브랜치에서 `build.py --clean` 재빌드로만 정리) · `lol-data.new.json`은 이번 릴리스에서 제외 · **브라우저 검증 환경**: 이 워크스페이스 Chromium은 `libnspr4` 등 시스템 라이브러리가 없어 그대로는 실행되지 않는다. Debian trixie `.deb`를 풀어 둔 `/workspace/.deblibs/root/usr/lib/x86_64-linux-gnu`를 `LD_LIBRARY_PATH`에 넣으면 Playwright가 뜬다(검증 스크립트 `/workspace/.qa-b19/browser_check.py`). |
 
 ---
