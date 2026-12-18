@@ -224,6 +224,10 @@
   .sr-mini.path { color: var(--text-3); }
   .sr-empty { padding: 24px 14px; text-align: center; font-size: 12.5px;
     color: var(--text-3); border: 1px dashed var(--line-2); border-radius: var(--radius-sm); }
+  .sr-empty p { margin: 0 0 6px; }
+  .sr-empty-conds { color: var(--text-2); font-weight: 700; }
+  .sr-empty-actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 10px; }
+  .sr-filter-note { margin: 6px 0 0; font-size: 11px; color: var(--text-3); }
 
   /* ------------------------------------------------------------ 운명별 요약 */
   .sr-tw { overflow-x: auto; }
@@ -515,7 +519,7 @@
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
 <script src="{{BASE}}/assets/js/nexa-image-system.js?v={{BUILD_ID}}"></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"붕괴: 스타레일 공략 허브","url":"{{ORIGIN}}{{BASE}}/starrail/","applicationCategory":"GameApplication","operatingSystem":"Web","inLanguage":"ko","description":"붕괴: 스타레일 4.7 기준 캐릭터 69명의 운명의 길·속성·역할 도감과 티어, 추천 광추·유물·차원 장신구·속도와 치명 목표, 혼돈의 기억·허구 이야기·종말의 환영 파티 빌더, 개척력 300 계산과 리딤 코드를 한 페이지에 모은 공략 허브","isPartOf":{"@type":"WebSite","name":"NEXA","url":"{{ORIGIN}}{{BASE}}/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"NEXA","item":"{{ORIGIN}}{{BASE}}/"},{"@type":"ListItem","position":2,"name":"붕괴: 스타레일 공략","item":"{{ORIGIN}}{{BASE}}/starrail/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"붕괴: 스타레일 현재 버전과 픽업은 무엇인가요?","acceptedAnswer":{"@type":"Answer","text":"2026년 12월 15일 기준 4.7 버전 「지금, 뭇별을 웃음으로」입니다. 에이언즈★아하 픽업이 12월 22일 15:00(서버)까지 열려 있고, 후반 복각으로 아케론·단항·음월·경원이 같은 시각에 끝납니다. 4.8 버전은 12월 23일 업데이트되며 젠레스 존 제로 콜라보로 엘렌과 아스트라 야오가 합류합니다."}},{"@type":"Question","name":"개척력 상한과 회복 속도는?","acceptedAnswer":{"@type":"Answer","text":"상한은 300이고 6분에 1씩 회복해 0에서 가득까지 30시간이 걸립니다. 가득 찬 뒤에는 예비 개척력이 18분에 1씩 최대 2,400까지 쌓이고, 한 번에 300까지 꺼내 쓸 수 있습니다."}},{"@type":"Question","name":"엔드게임 3종 초기화 일정은?","acceptedAnswer":{"@type":"Answer","text":"세 콘텐츠는 6주 기수로 2주 간격으로 교대합니다. 2026년 12월 15일 기준 종말의 환영 「항법과 어둠」은 12월 28일 03:59, 허구 이야기 「허구의 이치화」는 2027년 1월 11일 03:59, 혼돈의 기억 「칠흑의 잔음」은 2027년 1월 25일 03:59(서버 시간)에 끝납니다."}},{"@type":"Question","name":"지금 쓸 수 있는 리딤 코드는?","acceptedAnswer":{"@type":"Answer","text":"2026년 12월 15일 기준 OMEGA·CREATIONNYMPH·FAREWELL·IFYOUAREREADINGTHIS·STARRAILGIFT·NS4DU8AAGXBP·AEONAHA 등이 살아 있습니다. 4.8 방송 코드 HT4DV8SBYFTB·7SLDDQTSZESF·4A5DU8BBHXT3는 12월 14일 00:59에 만료됐습니다."}}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"붕괴: 스타레일 공략 허브","url":"{{ORIGIN}}{{BASE}}/starrail/","applicationCategory":"GameApplication","operatingSystem":"Web","inLanguage":"ko","description":"붕괴: 스타레일 4.7 기준 캐릭터 69명의 운명의 길·속성·역할 도감과 티어, 추천 광추·유물·차원 장신구·속도와 치명 목표, 혼돈의 기억·허구 이야기·종말의 환영 파티 빌더, 개척력 300 계산과 리딤 코드를 한 페이지에 모은 공략 허브","isPartOf":{"@type":"WebSite","name":"NEXA","url":"{{ORIGIN}}{{BASE}}/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"NEXA","item":"{{ORIGIN}}{{BASE}}/"},{"@type":"ListItem","position":2,"name":"붕괴: 스타레일 공략","item":"{{ORIGIN}}{{BASE}}/starrail/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"붕괴: 스타레일 12월 15일 기준 버전과 픽업은 무엇인가요?","acceptedAnswer":{"@type":"Answer","text":"2026년 12월 15일 기준 4.7 버전 「지금, 뭇별을 웃음으로」입니다. 에이언즈★아하 픽업이 12월 22일 15:00(서버)까지 열려 있고, 후반 복각으로 아케론·단항·음월·경원이 같은 시각에 끝납니다. 4.8 버전은 12월 23일 업데이트되며 젠레스 존 제로 콜라보로 엘렌과 아스트라 야오가 합류합니다."}},{"@type":"Question","name":"개척력 상한과 회복 속도는?","acceptedAnswer":{"@type":"Answer","text":"상한은 300이고 6분에 1씩 회복해 0에서 가득까지 30시간이 걸립니다. 가득 찬 뒤에는 예비 개척력이 18분에 1씩 최대 2,400까지 쌓이고, 한 번에 300까지 꺼내 쓸 수 있습니다."}},{"@type":"Question","name":"엔드게임 3종 초기화 일정은?","acceptedAnswer":{"@type":"Answer","text":"세 콘텐츠는 6주 기수로 2주 간격으로 교대합니다. 2026년 12월 15일 기준 종말의 환영 「항법과 어둠」은 12월 28일 03:59, 허구 이야기 「허구의 이치화」는 2027년 1월 11일 03:59, 혼돈의 기억 「칠흑의 잔음」은 2027년 1월 25일 03:59(서버 시간)에 끝납니다."}},{"@type":"Question","name":"지금 쓸 수 있는 리딤 코드는?","acceptedAnswer":{"@type":"Answer","text":"2026년 12월 15일 기준 OMEGA·CREATIONNYMPH·FAREWELL·IFYOUAREREADINGTHIS·STARRAILGIFT·NS4DU8AAGXBP·AEONAHA 등이 살아 있습니다. 4.8 방송 코드 HT4DV8SBYFTB·7SLDDQTSZESF·4A5DU8BBHXT3는 12월 14일 00:59에 만료됐습니다."}}]}]}</script>
 </head>
 <body>
 
@@ -568,7 +572,7 @@
     </a>
     {{NAV}}
     <div class="nx-utils">
-      <span class="nx-chip nx-chip--data">VER 4.7</span>
+      <span class="nx-chip nx-chip--data">VER 4.7 기준</span>
       <button type="button" class="nx-icon-btn nx-nav-toggle" data-nx-nav-toggle
               aria-expanded="false" aria-controls="nx-games" aria-label="메뉴"><span aria-hidden="true"></span></button>
       <button type="button" class="nx-icon-btn" id="btn-theme-toggle" onclick="toggleTheme()" aria-label="밝은 테마로 전환">
@@ -606,7 +610,7 @@
           혼돈의 기억·허구 이야기·종말의 환영은 4인 파티 빌더로 짜고, 개척력과 엔드게임 기수 종료 시각은 오른쪽 패널에서 바로 봅니다.
         </p>
         <div class="sr-kpis">
-          <div class="sr-kpi"><b>4.7</b><span>현행 버전</span></div>
+          <div class="sr-kpi"><b>4.7</b><span>공략 기준</span></div>
           <div class="sr-kpi"><b>69</b><span>수록 캐릭터</span></div>
           <div class="sr-kpi"><b>300</b><span>개척력 상한</span></div>
           <div class="sr-kpi"><b>12/23</b><span>4.8 업데이트</span></div>
@@ -614,7 +618,7 @@
       </div>
       <div class="sr-hero-side">
         <div class="sr-version-tag">
-          <span>현재 픽업 · 12/22 15:00(서버)</span>
+          <span>4.7 픽업 · 12/22 15:00(서버)</span>
           <b>에이언즈★아하</b>
           <small>후반 복각 아케론 · 단항•음월 · 경원</small>
         </div>
@@ -634,7 +638,7 @@
             <h2>캐릭터 티어 &amp; 도감</h2>
             <small id="roster-sub">4.7 · 엔드게임 3종 사용률 + Prydwen·Game8 대조</small>
             <span class="nx-sp" id="roster-count">69명</span>
-            <button type="button" class="nx-reset" onclick="resetRoster()">필터 초기화</button>
+            <button type="button" class="nx-reset" id="roster-reset" onclick="resetRoster()">필터 전체 초기화</button>
           </div>
           <div class="nx-cb">
             <div class="sr-bar">
@@ -643,7 +647,7 @@
                 <input type="search" id="roster-q" placeholder="이름·영문·초성 검색 (예: 아하, ㅇㅎ, aha)" autocomplete="off" oninput="onRosterSearch(this.value)" />
                 <button type="button" id="roster-clear" aria-label="검색어 지우기" hidden onclick="clearRosterSearch()">✕</button>
               </div>
-              <span class="sr-count" id="roster-shown">69 / 69</span>
+              <span class="sr-count" id="roster-shown" role="status" aria-live="polite">69 / 69</span>
             </div>
 
             <div class="sr-filters" style="margin-top:10px">
@@ -664,8 +668,18 @@
               </div>
             </div>
 
+            <p class="sr-filter-note">칩 숫자는 검색어와 다른 조건을 유지했을 때 그 조건을 골랐을 때의 결과 수입니다.</p>
+
             <div class="sr-grid" id="roster-grid" style="margin-top:12px"></div>
-            <p class="sr-empty" id="roster-empty" hidden>조건에 맞는 캐릭터가 없습니다. 검색어나 필터를 바꿔 보세요.</p>
+            <div class="sr-empty" id="roster-empty" role="status" aria-live="polite" hidden>
+              <p>조건에 맞는 캐릭터가 없습니다.</p>
+              <p class="sr-empty-conds" id="roster-empty-conds"></p>
+              <p>조건을 하나씩 풀어 보세요.</p>
+              <div class="sr-empty-actions">
+                <button type="button" class="sr-chip" id="roster-empty-clear" onclick="clearRosterSearch()">검색어만 지우기</button>
+                <button type="button" class="sr-chip" id="roster-empty-reset" onclick="resetRoster()">필터 전체 초기화</button>
+              </div>
+            </div>
 
             <p class="sr-note">
               <strong>티어 기준</strong> — 혼돈의 기억·허구 이야기·종말의 환영의 4.7 사용률 집계(CHCH, 2026-12-15 확인) SS~D를 축으로 하고,
@@ -941,7 +955,7 @@
       <section class="nx-card sr-rail-card">
         <div class="sr-rail-head">
           <svg class="icon icon--sm" aria-hidden="true"><use href="#i-star"></use></svg>
-          <h2>현재 픽업</h2>
+          <h2>4.7 픽업</h2>
           <span class="sr-sp">4.7</span>
         </div>
         <div class="sr-rail-body">
@@ -1797,52 +1811,107 @@
     return ROSTER.filter(function (c) { return c[key] === val; }).length;
   }
 
+  /* exceptKey 축만 빼고 현재 검색어·나머지 필터를 모두 적용한 판정 */
+  function matchesState(c, exceptKey) {
+    if (exceptKey !== "path" && state.path !== "all" && c.path !== state.path) return false;
+    if (exceptKey !== "el" && state.el !== "all" && c.el !== state.el) return false;
+    if (exceptKey !== "role" && state.role !== "all" && c.role !== state.role) return false;
+    if (exceptKey !== "tier" && state.tier !== "all" && c.tier !== state.tier) return false;
+    if (exceptKey !== "rar" && state.rar !== "all" && String(c.r) !== state.rar) return false;
+    return matches(c, state.q);
+  }
+
+  /* 칩 건수: 다른 조건을 유지한 채 이 축을 val로 바꿨을 때의 실제 결과 수 */
+  function facetCount(key, val) {
+    return ROSTER.filter(function (c) {
+      if (!matchesState(c, key)) return false;
+      if (val === "all") return true;
+      if (key === "rar") return String(c.r) === val;
+      return c[key] === val;
+    }).length;
+  }
+
+  function appliedConditions() {
+    var out = [];
+    if (state.q) out.push('검색어 "' + state.q + '"');
+    if (state.path !== "all") out.push("운명 " + (PATH[state.path] ? PATH[state.path].ko : state.path));
+    if (state.el !== "all") out.push("속성 " + (EL[state.el] ? EL[state.el].ko : state.el));
+    if (state.role !== "all") out.push("역할 " + (ROLE[state.role] ? ROLE[state.role].ko : state.role));
+    if (state.tier !== "all") out.push("티어 " + (state.tier === "NEW" ? "4.8 예정" : state.tier));
+    if (state.rar !== "all") out.push("등급 " + state.rar + "성");
+    return out;
+  }
+
+  function hasActiveFilter() {
+    return state.path !== "all" || state.el !== "all" || state.role !== "all" ||
+      state.tier !== "all" || state.rar !== "all";
+  }
+
+  /* 칩 DOM을 재생성하지 않고 건수·선택 상태만 갱신해 키보드 초점을 보존한다 */
+  function updateFilterCounts() {
+    Object.keys(FILTER_BOX).forEach(function (key) {
+      var box = document.getElementById(FILTER_BOX[key]);
+      if (!box) return;
+      var chips = box.querySelectorAll(".sr-chip");
+      for (var i = 0; i < chips.length; i++) {
+        var val = chips[i].getAttribute("data-" + key);
+        var n = facetCount(key, val);
+        var nEl = chips[i].querySelector(".n");
+        if (nEl) nEl.textContent = String(n);
+        var label = chips[i].getAttribute("data-label");
+        if (label) chips[i].setAttribute("aria-label", label + " " + n + "명");
+        chips[i].setAttribute("aria-pressed", state[key] === val ? "true" : "false");
+        chips[i].classList.toggle("active", state[key] === val);
+      }
+    });
+  }
+
   function renderFilterChips() {
     var pathBox = document.getElementById("filter-path");
-    var html = ['<button type="button" class="sr-chip active" data-path="all" onclick="setFilter(\'path\',\'all\')">전체 <span class="n">' + ROSTER.length + "</span></button>"];
+    var html = ['<button type="button" class="sr-chip active" data-path="all" data-label="운명 전체" aria-pressed="true" onclick="setFilter(\'path\',\'all\')">전체 <span class="n">' + ROSTER.length + "</span></button>"];
     PATH_ORDER.forEach(function (k) {
       var n = countBy("path", k);
       if (!n) return;
-      html.push('<button type="button" class="sr-chip" data-path="' + k + '" onclick="setFilter(\'path\',\'' + k + '\')">' +
+      html.push('<button type="button" class="sr-chip" data-path="' + k + '" data-label="운명 ' + PATH[k].ko + '" aria-pressed="false" onclick="setFilter(\'path\',\'' + k + '\')">' +
         pathIcon(k) + PATH[k].ko + ' <span class="n">' + n + "</span></button>");
     });
     pathBox.innerHTML = html.join("");
 
     var elBox = document.getElementById("filter-el");
-    var ehtml = ['<button type="button" class="sr-chip active" data-el="all" onclick="setFilter(\'el\',\'all\')">전체 <span class="n">' + ROSTER.length + "</span></button>"];
+    var ehtml = ['<button type="button" class="sr-chip active" data-el="all" data-label="속성 전체" aria-pressed="true" onclick="setFilter(\'el\',\'all\')">전체 <span class="n">' + ROSTER.length + "</span></button>"];
     EL_ORDER.forEach(function (k) {
       var n = countBy("el", k);
-      ehtml.push('<button type="button" class="sr-chip" data-el="' + k + '" style="--el:' + EL[k].color +
+      ehtml.push('<button type="button" class="sr-chip" data-el="' + k + '" data-label="속성 ' + EL[k].ko + '" aria-pressed="false" style="--el:' + EL[k].color +
         '" onclick="setFilter(\'el\',\'' + k + '\')">' + elIcon(k) + EL[k].ko + ' <span class="n">' + n + "</span></button>");
     });
     elBox.innerHTML = ehtml.join("");
 
     var roleBox = document.getElementById("filter-role");
-    var rhtml = ['<button type="button" class="sr-chip active" data-role="all" onclick="setFilter(\'role\',\'all\')">전체</button>'];
+    var rhtml = ['<button type="button" class="sr-chip active" data-role="all" data-label="역할 전체" aria-pressed="true" onclick="setFilter(\'role\',\'all\')">전체 <span class="n">' + ROSTER.length + "</span></button>"];
     ROLE_ORDER.forEach(function (k) {
       var n = countBy("role", k);
-      rhtml.push('<button type="button" class="sr-chip" data-role="' + k + '" onclick="setFilter(\'role\',\'' + k + '\')">' +
+      rhtml.push('<button type="button" class="sr-chip" data-role="' + k + '" data-label="역할 ' + ROLE[k].ko + '" aria-pressed="false" onclick="setFilter(\'role\',\'' + k + '\')">' +
         ROLE[k].ko + ' <span class="n">' + n + "</span></button>");
     });
     roleBox.innerHTML = rhtml.join("");
 
     var tierBox = document.getElementById("filter-tier");
-    var thtml = ['<button type="button" class="sr-chip active" data-tier="all" onclick="setFilter(\'tier\',\'all\')">전체</button>'];
+    var thtml = ['<button type="button" class="sr-chip active" data-tier="all" data-label="티어 전체" aria-pressed="true" onclick="setFilter(\'tier\',\'all\')">전체 <span class="n">' + ROSTER.length + "</span></button>"];
     TIER_ORDER.forEach(function (t) {
       var n = countBy("tier", t);
       if (!n) return;
-      thtml.push('<button type="button" class="sr-chip" data-tier="' + t + '" onclick="setFilter(\'tier\',\'' + t + '\')">' +
+      thtml.push('<button type="button" class="sr-chip" data-tier="' + t + '" data-label="티어 ' + t + '" aria-pressed="false" onclick="setFilter(\'tier\',\'' + t + '\')">' +
         t + ' <span class="n">' + n + "</span></button>");
     });
-    thtml.push('<button type="button" class="sr-chip" data-tier="NEW" onclick="setFilter(\'tier\',\'NEW\')">4.8 예정 <span class="n">' + countBy("tier", "NEW") + "</span></button>");
+    thtml.push('<button type="button" class="sr-chip" data-tier="NEW" data-label="티어 4.8 예정" aria-pressed="false" onclick="setFilter(\'tier\',\'NEW\')">4.8 예정 <span class="n">' + countBy("tier", "NEW") + "</span></button>");
     tierBox.innerHTML = thtml.join("");
 
     var rarBox = document.getElementById("filter-rarity");
     rarBox.innerHTML =
-      '<button type="button" class="sr-chip active" data-rar="all" onclick="setFilter(\'rar\',\'all\')">전체</button>' +
-      '<button type="button" class="sr-chip" data-rar="5" onclick="setFilter(\'rar\',\'5\')">5성 <span class="n">' +
+      '<button type="button" class="sr-chip active" data-rar="all" data-label="등급 전체" aria-pressed="true" onclick="setFilter(\'rar\',\'all\')">전체 <span class="n">' + ROSTER.length + "</span></button>" +
+      '<button type="button" class="sr-chip" data-rar="5" data-label="등급 5성" aria-pressed="false" onclick="setFilter(\'rar\',\'5\')">5성 <span class="n">' +
       ROSTER.filter(function (c) { return c.r === 5; }).length + "</span></button>" +
-      '<button type="button" class="sr-chip" data-rar="4" onclick="setFilter(\'rar\',\'4\')">4성 <span class="n">' +
+      '<button type="button" class="sr-chip" data-rar="4" data-label="등급 4성" aria-pressed="false" onclick="setFilter(\'rar\',\'4\')">4성 <span class="n">' +
       ROSTER.filter(function (c) { return c.r === 4; }).length + "</span></button>";
   }
 
@@ -1850,21 +1919,20 @@
 
   window.setFilter = function (key, val) {
     state[key] = val;
-    var box = document.getElementById(FILTER_BOX[key]);
-    var chips = box.querySelectorAll(".sr-chip");
-    for (var i = 0; i < chips.length; i++) {
-      chips[i].classList.toggle("active", chips[i].getAttribute("data-" + key) === val);
-    }
     renderRoster();
   };
 
+  /* 검색어와 필터를 모두 해제. 칩을 재생성하지 않아 초점을 보존하고,
+     0건 안내 버튼에서 눌렀으면 숨겨지는 버튼 대신 상단 초기화 버튼으로 초점을 옮긴다 */
   window.resetRoster = function () {
+    var fromEmpty = document.activeElement &&
+      document.activeElement.id === "roster-empty-reset";
     state = { q: "", path: "all", el: "all", role: "all", tier: "all", rar: "all" };
     document.getElementById("roster-q").value = "";
     document.getElementById("roster-clear").hidden = true;
-    renderFilterChips();
     renderRoster();
-    showToast("필터를 초기화했습니다.");
+    if (fromEmpty) document.getElementById("roster-reset").focus();
+    showToast("검색어와 필터를 모두 초기화했습니다.");
   };
 
   window.onRosterSearch = function (v) {
@@ -1872,6 +1940,7 @@
     document.getElementById("roster-clear").hidden = !v;
     renderRoster();
   };
+  /* 검색어만 지우고 필터는 유지한다. 초점은 검색 입력으로 돌린다 */
   window.clearRosterSearch = function () {
     state.q = "";
     document.getElementById("roster-q").value = "";
@@ -1881,14 +1950,7 @@
   };
 
   function visibleRoster() {
-    var list = ROSTER.filter(function (c) {
-      if (state.path !== "all" && c.path !== state.path) return false;
-      if (state.el !== "all" && c.el !== state.el) return false;
-      if (state.role !== "all" && c.role !== state.role) return false;
-      if (state.tier !== "all" && c.tier !== state.tier) return false;
-      if (state.rar !== "all" && String(c.r) !== state.rar) return false;
-      return matches(c, state.q);
-    });
+    var list = ROSTER.filter(function (c) { return matchesState(c, null); });
     list.sort(function (a, b) {
       var d = TIER_VAL[b.tier] - TIER_VAL[a.tier];
       if (d !== 0) return d;
@@ -1922,7 +1984,15 @@
       "</button>";
     }
     grid.innerHTML = html;
-    document.getElementById("roster-empty").hidden = list.length > 0;
+    var empty = document.getElementById("roster-empty");
+    empty.hidden = list.length > 0;
+    if (!list.length) {
+      document.getElementById("roster-empty-conds").textContent =
+        "적용 중: " + appliedConditions().join(" · ");
+      document.getElementById("roster-empty-clear").hidden = !state.q;
+      document.getElementById("roster-empty-reset").hidden = !hasActiveFilter();
+    }
+    updateFilterCounts();
     document.getElementById("roster-shown").textContent = list.length + " / " + ROSTER.length;
     document.getElementById("roster-count").textContent = list.length + "명";
   }

@@ -1199,7 +1199,7 @@
     </a>
     {{NAV}}
     <div class="nx-utils">
-      <span class="nx-chip nx-chip--data">VER 1.0</span>
+      <span class="nx-chip nx-chip--data">VER 1.0 기준</span>
       <button type="button" class="nx-icon-btn nx-nav-toggle" data-nx-nav-toggle
               aria-expanded="false" aria-controls="nx-games" aria-label="메뉴"><span aria-hidden="true"></span></button>
       <button type="button" class="nx-icon-btn icon-btn" id="btn-theme-toggle" onclick="toggleTheme()" aria-label="밝은 테마로 전환">
@@ -1361,8 +1361,8 @@
             <div id="roster-grid" class="db-grid"></div>
             <p class="db-note">
               등급·속성·역할은 1.0 공개 정보와 커뮤니티 DB(Prydwen·silpal.gg)의 표기를 대조해 적었습니다.
-              초상화·전신 일러스트는 <a href="https://silverpalace.elementagames.com/ko-kr/roles" target="_blank" rel="noopener noreferrer">실버 팰리스 공식 캐릭터 소개</a>의 이미지를 내려받아 씁니다.
-              카드를 누르면 전신 일러스트·획득처·역할 팁이 담긴 상세 보기가 열립니다. 카드 오른쪽 위 <b>+</b> 를 누르면 파티에 들어가고, 다시 누르면 빠집니다.
+              캐릭터 표식은 자체 제작했습니다. 원화는 <a href="https://silverpalace.elementagames.com/ko-kr/roles" target="_blank" rel="noopener noreferrer">실버 팰리스 공식 캐릭터 소개</a>에서 볼 수 있습니다.
+              카드를 누르면 획득처·역할 팁이 담긴 상세 보기가 열립니다. 카드 오른쪽 위 <b>+</b> 를 누르면 파티에 들어가고, 다시 누르면 빠집니다.
               오른쪽 아래 <b>보유</b>를 누르면 가진 캐릭터로 표시되고, <b>내 보유 캐릭터만</b> 필터와 <b>내 보유로 파티 짜기</b>가 그 목록을 씁니다. 보유 표시는 이 브라우저(localStorage <span class="mono">nexa:sp:roster:v1</span>)에만 저장됩니다.
             </p>
           </div>
@@ -1618,7 +1618,7 @@
             </div>
             <div class="field">
               <label for="stamina-input">현재 활력 (0 ~ 240)</label>
-              <input type="number" id="stamina-input" min="0" max="240" value="85" class="mono-input" oninput="calcStamina()" />
+              <input type="number" id="stamina-input" min="0" max="240" step="1" value="85" class="mono-input" oninput="calcStamina()" />
             </div>
             <p class="out" id="stamina-result"></p>
             <p class="card-note">6분당 1씩 회복해 0에서 가득까지 24시간이 걸립니다. 가득 차면 회복이 멈춥니다.</p>
@@ -2090,7 +2090,7 @@
       <button type="button" class="btn btn--quiet btn--sm" onclick="closeModal('char-modal')">닫기</button>
     </div>
     <div id="char-modal-body"></div>
-    <p class="modal-foot">초상화·전신 일러스트: <a href="https://silverpalace.elementagames.com/ko-kr/roles" target="_blank" rel="noopener noreferrer">실버 팰리스 공식 캐릭터 소개</a> · 등급·속성·역할은 1.0 기준입니다.</p>
+    <p class="modal-foot">원화 보기 · <a href="https://silverpalace.elementagames.com/ko-kr/roles" target="_blank" rel="noopener noreferrer">실버 팰리스 공식 캐릭터 소개</a> · 등급·속성·역할은 1.0 기준입니다.</p>
   </div>
 </div>
 
@@ -2463,18 +2463,38 @@ function copyTumblerCode() { copyText(tumbler.join("-"), "자물쇠 조합 " + t
 
 function decodeRoman(str) {
   const map = { I: 1, V: 5, X: 10, L: 50, C: 100 };
-  const tokens = str.toUpperCase().split(/[^IVXLC]+/).filter(Boolean);
   const out = document.getElementById("roman-output");
-  if (!tokens.length) { out.textContent = "변환 결과: -"; out.classList.remove("is-live"); return; }
-  const nums = tokens.map(tok => {
+  const raw = String(str == null ? "" : str).trim();
+  if (!raw) { out.textContent = "변환 결과: -"; out.classList.remove("is-live"); return; }
+  /* 잘못된 토큰을 건너뛰면 뒤 자리가 밀리므로, 자리마다 토큰을 그대로 두고
+     변환할 수 없는 자리는 ? 로 표시한 뒤 위치를 안내한다. 숫자 토큰(앞자리 0 포함)은 그대로 둔다. */
+  const tokens = [];
+  raw.split("-").forEach(part => {
+    const pieces = part.trim().split(/[\s,]+/).filter(Boolean);
+    if (!pieces.length) tokens.push("");
+    else pieces.forEach(p => tokens.push(p));
+  });
+  const romanRe = /^C{0,3}(XC|XL|L?X{0,3})(IX|IV|V?I{0,3})$/;
+  const bad = [];
+  const nums = tokens.map((tok, idx) => {
+    if (/^\d+$/.test(tok)) return tok;
+    const up = tok.toUpperCase();
+    if (!up || !romanRe.test(up)) { bad.push({ pos: idx + 1, tok: tok }); return "?"; }
     let sum = 0;
-    for (let i = 0; i < tok.length; i++) {
-      const cur = map[tok[i]] || 0, next = map[tok[i + 1]] || 0;
+    for (let i = 0; i < up.length; i++) {
+      const cur = map[up[i]] || 0, next = map[up[i + 1]] || 0;
       sum += cur < next ? -cur : cur;
     }
-    return sum;
+    return String(sum);
   });
-  out.innerHTML = "변환 결과: <strong>" + nums.join(" - ") + "</strong>";
+  const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  let html = "변환 결과: <strong>" + nums.join(" - ") + "</strong>";
+  if (bad.length) {
+    html += " · " + bad.map(b => b.tok
+      ? b.pos + "번째 '" + esc(b.tok) + "'는 로마 숫자가 아닙니다"
+      : b.pos + "번째가 비어 있습니다").join(", ");
+  }
+  out.innerHTML = html;
   out.classList.add("is-live");
 }
 
@@ -3490,19 +3510,32 @@ function savedAtLabel(iso) {
 
 /* ------------------------------------------------ 계산기 ------------------------------------------------ */
 function calcStamina() {
-  const cur = Math.min(240, Math.max(0, Number(document.getElementById("stamina-input").value) || 0));
+  const out = document.getElementById("stamina-result");
+  const raw = String(document.getElementById("stamina-input").value).trim();
+  const cur = Number(raw);
+  /* 빈값·소수·범위 밖을 조용히 보정하면 부동소수점 잔여가 그대로 노출되므로 허용 범위를 안내한다. */
+  if (!raw || !Number.isInteger(cur) || cur < 0 || cur > 240) {
+    out.textContent = "현재 활력을 0~240 사이 정수로 입력하세요.";
+    out.classList.remove("is-live");
+    return;
+  }
   const rem = 240 - cur;
   const mins = rem * 6;
-  const out = document.getElementById("stamina-result");
   if (rem === 0) {
     out.textContent = "이미 최대치(240)입니다. 지금 쓰지 않으면 회복이 멈춥니다.";
     out.classList.add("is-live");
     return;
   }
-  const fullAt = new Date(Date.now() + mins * 60000);
+  const now = new Date();
+  const fullAt = new Date(now.getTime() + mins * 60000);
   const hh = String(fullAt.getHours()).padStart(2, "0");
   const mm = String(fullAt.getMinutes()).padStart(2, "0");
-  out.innerHTML = "완충까지 <strong>" + Math.floor(mins / 60) + "시간 " + (mins % 60) + "분</strong> · 예상 " + hh + ":" + mm;
+  /* 자정·월말·연말을 넘겨도 어느 날인지 알 수 있게 오늘/내일과 날짜를 함께 적는다. */
+  const dayDiff = Math.round((new Date(fullAt.getFullYear(), fullAt.getMonth(), fullAt.getDate())
+    - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
+  const dayLabel = (dayDiff === 0 ? "오늘" : dayDiff === 1 ? "내일" : dayDiff + "일 뒤")
+    + "(" + (fullAt.getMonth() + 1) + "월 " + fullAt.getDate() + "일)";
+  out.innerHTML = "완충까지 <strong>" + Math.floor(mins / 60) + "시간 " + (mins % 60) + "분</strong> · 예상 " + dayLabel + " " + hh + ":" + mm;
   out.classList.add("is-live");
 }
 

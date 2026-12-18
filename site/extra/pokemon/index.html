@@ -339,7 +339,7 @@
     </a>
     {{NAV}}
     <div class="nx-utils">
-      <span class="nx-chip nx-chip--data">시즌 M-9 · 레귤 M-D</span>
+      <span class="nx-chip nx-chip--data">시즌 M-9 · 레귤 M-D 기준</span>
       <button type="button" class="nx-icon-btn nx-nav-toggle" data-nx-nav-toggle
               aria-expanded="false" aria-controls="nx-games" aria-label="메뉴"><span aria-hidden="true"></span></button>
       <button type="button" class="nx-icon-btn" id="theme-btn" onclick="toggleTheme()" aria-label="밝은 테마로 전환">◐</button>
@@ -612,6 +612,9 @@ const COLOR = Object.fromEntries(D.types.map(t => [t.ko, t.color]));
 const STAT_LABEL = ['HP','공격','방어','특공','특방','스피드'];
 const MON = Object.fromEntries(D.mons.map(m => [m.k, m]));
 const state = { tab: 'rank', mode: 'single', sel: 'primarina', t1: '물', t2: '페어리', custom: false };
+/* 형식별 유효 선택 목록. 전환 시 이 목록에 없는 이전 선택·상세는 잔존시키지 않는다. */
+const modeList = mode => mode === 'double' ? D.doubles : D.singles;
+const validInMode = (key, mode) => modeList(mode).indexOf(key) >= 0;
 
 /* ---- 포켓몬 아트워크는 외부 스프라이트(PokeAPI)를 쓰지 않고, 타입색 이니셜 SVG로 직접 그립니다. ---- */
 /* 포켓몬 아트워크는 외부 스프라이트(PokeAPI 등)를 쓰지 않는다 — 허가 근거가 없기 때문.
@@ -651,10 +654,10 @@ function renderRank() {
   document.getElementById('rank-rows').innerHTML = list.map((k, i) => {
     const m = MON[k];
     const on = m.k === state.sel;
-    const its = (!single && m.dit) ? m.dit : m.it;
+    const its = single ? m.it : (m.dit || []);
     const item = (its && its[0] && its[0][1] !== '?') ? `${its[0][0]} <small>${its[0][1]}%</small>` : (m.role || '—');
     return `\n    <button type="button" class="rrow${on ? ' is-on' : ''}" aria-pressed="${on}" aria-controls="detail" onclick="selectMon('${m.k}')">
-      <span class="rk">${i + 1}</span>
+      <span class="rk">${(single ? m.sr : m.dr) ?? '—'}</span>
       <span class="art">${img(m, 50)}</span>
       <span class="nm"><strong>${m.ko}${m.mega ? ' <span class="badge-mega">메가</span>' : ''}</strong><small>${m.en}</small></span>
       <span class="types">${m.t.map(typeChip).join('')}</span>
@@ -691,15 +694,15 @@ function renderComm() {
     </div>`).join('');
     return;
   }
-  const rows = D.doubles.map(k => ({ name: MON[k].ko, v: MON[k].dp }))
-    .filter(r => r.v !== null && r.v !== undefined)
-    .sort((a, b) => b.v - a.v);
+  /* 반올림된 %로 다시 정렬·재순위 매기지 않는다. 원본 순서와 원본 순위(dr)를 그대로 쓴다. */
+  const rows = D.doubles.map(k => ({ name: MON[k].ko, v: MON[k].dp, rank: MON[k].dr }))
+    .filter(r => r.v !== null && r.v !== undefined);
   title.textContent = '더블 커뮤니티 채용률';
   hint.textContent = '더블 · poch.ms #24 · 67팀';
   src.textContent = '출처: poch.ms 주간 메타 리포트 #24 더블 67팀 채용률(2026.12.7~12.13, 2026-12-15 확인). 더블 사용률 표의 ‘커뮤니티’ 값이 공개된 10종만 표시하며, 커뮤니티 값 없이 토너먼트 수치만 있는 2종(찌르호크·리자몽)은 뺐습니다. 토너먼트 수치는 victorpoke-champions(Limitless top-4 3,897팀, 최근 14일) 기준입니다.';
-  bars.innerHTML = rows.map((r, i) => `
+  bars.innerHTML = rows.map(r => `
     <div class="brow">
-      <span class="rank">${i + 1}</span>
+      <span class="rank">${r.rank ?? '—'}</span>
       <span class="nm2">${r.name}</span>
       <span class="ubar"><i style="width:${Math.min(100, r.v * 2)}%"></i></span>
       <b>${r.v}%</b>
@@ -849,14 +852,25 @@ function renderQuick() {
 
 /* ---------- detail rail ---------- */
 function renderDetail() {
-  const p = MON[state.sel] || MON[D.singles[0]];
+  const p = MON[state.sel] || MON[modeList(state.mode)[0]];
   const dbl = state.mode === 'double';
-  const its = (dbl && p.dit) ? p.dit : (p.it || []);
-  const abText = (dbl && p.dab) ? p.dab : (p.ab || '—');
-  const items = its.filter(x => x[1] !== '?').map(x => `<div><span class="k">${x[0]}</span><span class="v">${x[1]}%</span></div>`).join('') || '<div><span class="k">도구</span><span class="v">집계 없음</span></div>';
-  const moves = (p.mv && p.mv.length)
-    ? p.mv.map(x => `<div><span class="k">${x[0]}</span><span class="v">${x[1]}%</span></div>`).join('')
-    : '<div><span class="k">기술</span><span class="v">집계 없음</span></div>';
+  const fmt = dbl ? '더블' : '싱글';
+  /* 현재 형식 근거만 쓴다. 다른 형식 값으로 채우지 않고, 근거가 없으면 미제공으로 적는다. */
+  const its = dbl ? (p.dit || []) : (p.it || []);
+  const abText = dbl ? (p.dab || '미제공') : (p.ab || '미제공');
+  const mvList = dbl ? (p.dmv || []) : (p.mv || []);
+  const items = its.filter(x => x[1] !== '?').map(x => `<div><span class="k">${x[0]}</span><span class="v">${x[1]}%</span></div>`).join('') || '<div><span class="k">도구</span><span class="v">미제공</span></div>';
+  const moves = mvList.length
+    ? mvList.map(x => `<div><span class="k">${x[0]}</span><span class="v">${x[1]}%</span></div>`).join('')
+    : '<div><span class="k">기술</span><span class="v">미제공</span></div>';
+  /* 순위는 원본 순위 필드(sr/dr)를 그대로 쓰고, 반올림된 %로 순위를 다시 매기지 않는다. */
+  const rankRows = dbl
+    ? `<div><span class="k">더블 커뮤니티</span><span class="v">${p.dr ? '커뮤니티 ' + p.dr + '위 · ' + pct(p.dp) : '미제공'}</span></div>
+      <div><span class="k">더블 토너먼트</span><span class="v">${(p.tp !== null && p.tp !== undefined) ? '토너먼트 ' + p.tp + '%' : '미제공'}</span></div>
+      <div><span class="k">출처</span><span class="v">poch.ms #24 더블 67팀 · victorpoke-champions 토너먼트 top-4 3,897팀</span></div>`
+    : `<div><span class="k">싱글 공식</span><span class="v">${p.sr ? '공식 ' + p.sr + '위' : '미제공'}</span></div>
+      <div><span class="k">싱글 커뮤니티</span><span class="v">${(p.sp !== null && p.sp !== undefined) ? '커뮤니티 ' + p.sp + '%' : '미제공'}</span></div>
+      <div><span class="k">출처</span><span class="v">Champions Helper 공식 랭크배틀 시즌 M-9 · poch.ms 커뮤니티 최근 7일 175팀</span></div>`;
   document.getElementById('detail').innerHTML = `
     <div class="art">${img(p, 112, 'style="height:112px;width:auto"')}</div>
     <h3>${p.ko}${p.mega ? ' <span class="badge-mega">메가</span>' : ''}</h3>
@@ -864,12 +878,11 @@ function renderDetail() {
     <div class="stats">${p.s.map((v, i) => `
       <div class="stat"><span>${STAT_LABEL[i]}</span><b>${v}</b><span class="bar"><i style="width:${Math.min(100, v / 1.5)}%"></i></span></div>`).join('')}</div>
     <div class="kv">
-      <div><span class="k">특성</span><span class="v">${abText}${dbl && p.dab ? ' (더블)' : ''}</span></div>
-      <div><span class="k">성격</span><span class="v">${p.nat || '—'}</span></div>
-      <div><span class="k">싱글</span><span class="v">${p.sr ? '공식 ' + p.sr + '위' : '순위권 밖'}${p.sp !== null && p.sp !== undefined ? ' · 커뮤니티 ' + p.sp + '%' : ''}</span></div>
-      <div><span class="k">더블</span><span class="v">${[p.dr ? '커뮤니티 ' + p.dr + '위 ' + pct(p.dp) : '', (p.tp !== null && p.tp !== undefined) ? '토너먼트 ' + p.tp + '%' : ''].filter(Boolean).join(' · ') || '—'}</span></div>
+      <div><span class="k">특성 (${fmt})</span><span class="v">${abText}</span></div>
+      <div><span class="k">성격 (${fmt})</span><span class="v">${dbl ? '미제공' : (p.nat || '미제공')}</span></div>
+      ${rankRows}
     </div>
-    <div class="kv"><div><span class="k">도구</span><span class="v" style="flex:1">${items}</span></div></div>    <div class="kv"><div><span class="k">기술</span><span class="v" style="flex:1">${moves}</span></div></div>
+    <div class="kv"><div><span class="k">도구 (${fmt})</span><span class="v" style="flex:1">${items}</span></div></div>    <div class="kv"><div><span class="k">기술 (${fmt})</span><span class="v" style="flex:1">${moves}</span></div></div>
     <button type="button" class="tab" style="width:100%;margin-top:10px;justify-content:center;background:var(--panel-2);border-color:var(--line-2);border-radius:8px;color:var(--text)" onclick="openCalc('${p.k}')" aria-label="${p.ko} 타입 상성 계산기에서 보기">타입 상성 계산기에서 보기 →</button>`;
 }
 function selectMon(key) {
@@ -896,7 +909,7 @@ function renderTables() {
     const m = MON[k];
     const mv = (m.mv || []).slice(0, 3).map(x => `${x[0]} ${x[1]}%`).join(' · ') || '—';
     return `<tr>
-      <td class="mono">${m.sr || i + 1}</td>
+      <td class="mono">${m.sr ?? '—'}</td>
       <td><span class="nmc">${img(m, 26)}<b>${m.ko}</b>${m.mega ? '<span class="badge-mega">메가</span>' : ''}</span></td>
       <td>${m.t.map(typeChip).join(' ')}</td>
       <td class="sc">${m.sp !== null && m.sp !== undefined ? m.sp + '%' : '—'}</td>
@@ -908,9 +921,9 @@ function renderTables() {
   document.getElementById('tbl-double').innerHTML = D.doubles.map((k, i) => {
     const m = MON[k];
     const mv = (m.dmv || []).slice(0, 3).map(x => `${x[0]} ${x[1]}%`).join(' · ') || '—';
-    const item = (m.dit && m.dit[0]) ? `${m.dit[0][0]} ${m.dit[0][1]}%` : ((m.it && m.it[0]) ? `${m.it[0][0]} ${m.it[0][1]}%` : '—');
+    const item = (m.dit && m.dit[0]) ? `${m.dit[0][0]} ${m.dit[0][1]}%` : '미제공';
     return `<tr>
-      <td class="mono">${i + 1}</td>
+      <td class="mono">${m.dr ?? '—'}</td>
       <td><span class="nmc">${img(m, 26)}<b>${m.ko}</b>${m.mega ? '<span class="badge-mega">메가</span>' : ''}</span></td>
       <td>${m.t.map(typeChip).join(' ')}</td>
       <td class="sc">${m.dp !== null && m.dp !== undefined ? m.dp + '%' : '—'}</td>
@@ -928,7 +941,7 @@ function renderTables() {
 
   document.getElementById('tbl-core').innerHTML = ['rillaboom','whimsicott','heatran','sneasler'].map(k => {
     const m = MON[k];
-    const item = (m.dit && m.dit[0]) ? `${m.dit[0][0]} ${m.dit[0][1]}%` : ((m.it && m.it[0]) ? `${m.it[0][0]} ${m.it[0][1]}%` : '—');
+    const item = (m.dit && m.dit[0]) ? `${m.dit[0][0]} ${m.dit[0][1]}%` : '미제공';
     const mv = (m.dmv || []).slice(0, 4).map(x => `${x[0]} ${x[1]}%`).join(' · ');
     return `<tr><td><span class="nmc">${img(m, 26)}<b>${m.ko}</b></span></td><td class="mv">${item}</td><td class="mv">${m.dab || m.ab}</td><td class="mv">${mv}</td></tr>`;
   }).join('');
@@ -1008,9 +1021,17 @@ function setTab(name, skipHash) {
 }
 function setMode(mode) {
   state.mode = mode;
+  /* 이전 형식 전용 선택은 분리한다. 양쪽에 유효한 선택과, 직접 고른 타입(공통 입력)은 보존한다. */
+  if (!validInMode(state.sel, mode)) {
+    state.sel = modeList(mode)[0];
+    if (!state.custom) {
+      const m = MON[state.sel];
+      state.t1 = m.t[0]; state.t2 = m.t[1] || '없음';
+    }
+  }
   document.getElementById('mode-single').setAttribute('aria-pressed', String(mode === 'single'));
   document.getElementById('mode-double').setAttribute('aria-pressed', String(mode === 'double'));
-  renderArena(); renderRank(); renderDetail(); renderComm();
+  renderArena(); renderRank(); renderDetail(); renderComm(); renderCalc(); renderQuick();
 }
 function toggleTheme() {
   const html = document.documentElement;

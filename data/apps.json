@@ -872,9 +872,9 @@
       "tools": [
         {
           "label": {
-            "ko": "활성 리딤 코드 37개",
-            "en": "37 live redeem codes",
-            "zh-Hant": "37 組有效兌換碼"
+            "ko": "활성 리딤 코드",
+            "en": "Active redeem codes",
+            "zh-Hant": "有效兌換碼"
           },
           "href": "#tab-active",
           "cat": "tool",
@@ -1153,9 +1153,9 @@
       "tools": [
         {
           "label": {
-            "ko": "타임라인 — 최신 16건 한 줄기",
-            "en": "Timeline — the latest 16 in one stream",
-            "zh-Hant": "時間軸 — 最新 16 則一線看完"
+            "ko": "게임별 업데이트 타임라인",
+            "en": "Game update timeline",
+            "zh-Hant": "遊戲更新時間軸"
           },
           "href": "#tab-all",
           "cat": "tool",

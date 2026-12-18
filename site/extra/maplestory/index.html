@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>메이플스토리 공략 | 전 직업 코강·6차 HEXA 우선순위 · 주간 보스 결정석 · 스타포스 계산기</title>
-<meta name="description" content="메이플스토리 2026 겨울 기준 공략 허브. 15개 인기 직업의 5차 코강·6차 HEXA 우선순위와 어빌리티, 주간 보스 결정석 54종 가격(9/17 개편)과 파티 분배 수익 계산기, 스타포스 12~22성 기대비용·파괴 확률 계산기, 오늘의 일일·주간 루틴을 한 화면에 정리했습니다." />
+<title>메이플스토리 공략 | 모험가 코강·6차 HEXA 우선순위 · 주간 보스 결정석 · 스타포스 계산기</title>
+<meta name="description" content="메이플스토리 2026 겨울 기준 공략 허브. 모험가 직업의 5차 코강·6차 HEXA 우선순위와 어빌리티, 주간 보스 결정석 54종 가격(9/17 개편)과 파티 분배 수익 계산기, 스타포스 12~22성 기대비용·파괴 확률 계산기, 오늘의 일일·주간 루틴을 한 화면에 정리했습니다." />
 <!-- NEXA 애드센스 -->
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5619557886268899" crossorigin="anonymous"></script>
 <link rel="canonical" href="{{ORIGIN}}{{BASE}}/maplestory/">
@@ -14,7 +14,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="NEXA">
 <meta property="og:title" content="메이플스토리 공략 | 코강·HEXA 우선순위 · 주간 보스 결정석 · 스타포스 계산기">
-<meta property="og:description" content="15직업 5차 코강·6차 HEXA 우선순위, 주간 보스 결정석 54종(+월간 2종)과 12종 제한 계산, 스타포스 12~22성 기대비용·파괴 확률, 일일·주간 루틴.">
+<meta property="og:description" content="모험가 직업 5차 코강·6차 HEXA 우선순위, 주간 보스 결정석 54종(+월간 2종)과 12종 제한 계산, 스타포스 12~22성 기대비용·파괴 확률, 일일·주간 루틴.">
 <meta property="og:url" content="{{ORIGIN}}{{BASE}}/maplestory/">
 <meta property="og:image" content="{{ORIGIN}}{{BASE}}/assets/img/og.png">
 <meta property="og:locale" content="ko_KR">
@@ -357,7 +357,7 @@
     </a>
     {{NAV}}
     <div class="nx-utils">
-      <span class="nx-chip nx-chip--data">1.2.421</span>
+      <span class="nx-chip nx-chip--data">1.2.421 기준</span>
       <button type="button" class="nx-icon-btn nx-nav-toggle" data-nx-nav-toggle
               aria-expanded="false" aria-controls="nx-games" aria-label="메뉴"><span aria-hidden="true"></span></button>
       <button type="button" class="nx-icon-btn" id="theme-btn" onclick="toggleTheme()" aria-label="밝은 테마로 전환">◐</button>
@@ -368,7 +368,7 @@
 <div class="nx-tabbar">
   <div class="nx-shell nx-tabbar-inner">
     <div class="nx-tabs" role="tablist" aria-label="메이플스토리 화면">
-      <button type="button" class="nx-tab" role="tab" id="tab-jobs" aria-selected="true" aria-controls="view-jobs" onclick="setTab('jobs')">전 직업 코강 <small>HEXA 우선순위</small></button>
+      <button type="button" class="nx-tab" role="tab" id="tab-jobs" aria-selected="true" aria-controls="view-jobs" onclick="setTab('jobs')">모험가 코강 <small>HEXA 우선순위</small></button>
       <button type="button" class="nx-tab" role="tab" id="tab-boss" aria-selected="false" aria-controls="view-boss" onclick="setTab('boss')">주간 보스 수익 <small>결정석 계산</small></button>
       <button type="button" class="nx-tab" role="tab" id="tab-starforce" aria-selected="false" aria-controls="view-starforce" onclick="setTab('starforce')">스타포스 <small>기대비용</small></button>
     </div>
@@ -384,7 +384,7 @@
       <h1>메이플스토리 <em>코강 · 보스 수익 · 스타포스</em></h1>
       <p class="nx-lede">직업을 누르면 5차 코강 4줄과 6차 HEXA 1~8순위, 어빌리티 후보가 열립니다. 주간 보스는 잡을 보스를 체크하면 인원 분배와 12종 제한까지 반영해 이번 주 결정석 수익을 계산하고, 스타포스는 12~22성 구간 기대 메소와 파괴 횟수를 이벤트 옵션까지 넣어 뽑습니다.</p>
       <div class="nx-kpis">
-        <div><b>15</b><span>직업 코강·HEXA</span></div>
+        <div><b id="job-count-kpi">–</b><span>모험가 직업 코강·HEXA</span></div>
         <div><b>54</b><span>주간 보스 결정석</span></div>
         <div><b>30</b><span>스타포스 단계</span></div>
         <div><b>12/17</b><span>1.2.422 업데이트</span></div>
@@ -403,17 +403,18 @@
 <div class="nx-shell nx-layout">
   <main class="nx-main" id="main">
 
-    <!-- ===================== 전 직업 코강 · HEXA ===================== -->
+    <!-- ===================== 모험가 코강 · HEXA ===================== -->
     <section class="nx-panel" id="view-jobs" role="tabpanel" aria-labelledby="tab-jobs">
       <div class="nx-card">
         <div class="nx-ch">
-          <h2><svg class="ico-svg hd-ico" aria-hidden="true"><use href="#i-leaf"></use></svg>전 직업 코강 · 6차 HEXA 우선순위</h2>
+          <h2><svg class="ico-svg hd-ico" aria-hidden="true"><use href="#i-leaf"></use></svg>모험가 코강 · 6차 HEXA 우선순위</h2>
           <small>2026-11-19 패치 1.2.421 기준 · 고스펙 실사용 데이터</small>
           <span class="nx-sp">행을 누르면 상세</span>
         </div>
-        <div class="filters" id="job-filters" role="group" aria-label="직업군 필터"></div>
+        <div class="filters" id="job-filters" role="group" aria-label="계열 필터"></div>
+        <p class="hint" id="job-count" aria-live="polite" style="margin:0 0 8px"></p>
         <div class="job-head" aria-hidden="true">
-          <span>직업군</span><span>직업 · 어빌리티</span><span class="h-core">5차 코강 (강화 코어 1~4)</span><span class="h-hexa">HEXA 1~3순위</span>
+          <span>계열</span><span>직업 · 어빌리티</span><span class="h-core">5차 코강 (강화 코어 1~4)</span><span class="h-hexa">HEXA 1~3순위</span>
         </div>
         <div id="job-rows"></div>
       </div>
@@ -685,7 +686,7 @@
     <div class="nx-card">
       <div class="nx-ch"><h3>바로가기</h3></div>
       <div class="nx-cb">
-        <p class="hint" style="margin-bottom:6px;font-size:10.5px;color:var(--text-3);font-weight:800;letter-spacing:.06em;text-transform:uppercase">직업군</p>
+        <p class="hint" style="margin-bottom:6px;font-size:10.5px;color:var(--text-3);font-weight:800;letter-spacing:.06em;text-transform:uppercase">계열</p>
         <div class="abilchips" id="rail-classes"></div>
         <p class="hint" style="margin:10px 0 6px;font-size:10.5px;color:var(--text-3);font-weight:800;letter-spacing:.06em;text-transform:uppercase">결정석 단가 상위</p>
         <div id="rail-bosses"></div>
@@ -824,7 +825,7 @@
       "note": "분쇄 VI가 1순위로 5차 코강(암살 1순위)과 다릅니다. 암살·메소 익스플로젼 VI가 2~3순위로 뒤를 잇습니다."
     },
     {
-      "id": "db", "n": "듀얼블레이드", "cls": "도적", "clsId": "thi", "stat": "LUK · 단검/블레이드",
+      "id": "db", "n": "듀얼블레이더", "cls": "도적", "clsId": "thi", "stat": "LUK · 단검/블레이드",
       "vcore": ["팬텀 블로우 · 파이널 컷", "아수라", "히든 블레이드", "블레이드 퓨리 · 써든레이드"],
       "hexa": ["팬텀 블로우 VI", "블레이드 스톰 강화", "아수라 VI", "블레이드 토네이도 강화", "생자필멸", "히든 블레이드 VI", "카르마 블레이드", "카르마 퓨리 강화"],
       "abil": ["패시브 +1", "보공 20%", "상추뎀 10%"],
@@ -933,7 +934,7 @@
 
   /* 직업·보스 썸네일은 게임사/팬덤 이미지를 쓰지 않고, 직업 SVG 아이콘과 이름 첫 글자 모노그램으로 그립니다. */
   /* 썸네일은 게임사·팬덤 이미지를 쓰지 않고 NXS 자체 제작 초상으로 그린다.
-     직업 = 이름·직업군, 보스 = 이름·난이도(왕관 문양). */
+     직업 = 이름·계열, 보스 = 이름·난이도(왕관 문양). */
   var JOB_COLOR = { war: "#c8695e", mag: "#9a7be0", arc: "#5fb98a", thi: "#8b7fd6", pir: "#4f9dc4" };
   function thumb(mod, icon, mono, name, kind) {
     var big = mod.indexOf('lg') >= 0;
@@ -950,7 +951,7 @@
 
   var state = {
     tab: 'jobs',
-    jobClass: '전체',
+    jobClass: 'all',
     party: 1,
     bossTier: '전체',
     picked: {},
@@ -1005,17 +1006,28 @@
   }
 
   /* ================= 직업 ================= */
+  /* 계열 정본은 D.classes, 직업은 clsId로만 연결한다. 개수는 전부 데이터에서 산출. */
+  function classNameOf(j) {
+    for (var i = 0; i < D.classes.length; i++) if (D.classes[i].id === j.clsId) return D.classes[i].n;
+    return j.cls || '';
+  }
+  function jobCountOf(clsId) {
+    if (clsId === 'all') return D.jobs.length;
+    return D.jobs.filter(function (j) { return j.clsId === clsId; }).length;
+  }
   function renderJobFilters() {
-    var list = [{ id: '전체', n: '전체' }].concat(D.classes);
+    var kpi = $('job-count-kpi');
+    if (kpi) kpi.textContent = D.jobs.length;
+    var list = [{ id: 'all', n: '전체' }].concat(D.classes);
     $('job-filters').innerHTML = list.map(function (c) {
-      return '<button type="button" class="chip" aria-pressed="' + (state.jobClass === c.n) + '" data-c="' + esc(c.n) + '">' + esc(c.n) + '</button>';
+      return '<button type="button" class="chip" aria-pressed="' + (state.jobClass === c.id) + '" data-c="' + esc(c.id) + '">' + esc(c.n) + ' ' + jobCountOf(c.id) + '</button>';
     }).join('');
     each('#job-filters .chip', function (b) {
       b.addEventListener('click', function () { state.jobClass = b.getAttribute('data-c'); renderJobFilters(); renderJobs(); });
     });
 
     $('rail-classes').innerHTML = D.classes.map(function (c) {
-      return '<i role="button" tabindex="0" data-c="' + esc(c.n) + '" style="cursor:pointer">' + esc(c.n) + '</i>';
+      return '<i role="button" tabindex="0" data-c="' + esc(c.id) + '" style="cursor:pointer">' + esc(c.n) + '</i>';
     }).join('');
     each('#rail-classes i', function (b) {
       function go() { state.jobClass = b.getAttribute('data-c'); renderJobFilters(); renderJobs(); setTab('jobs'); window.scrollTo({ top: 0, behavior: 'smooth' }); }
@@ -1026,13 +1038,15 @@
 
   function renderJobs() {
     var box = $('job-rows');
-    var list = D.jobs.filter(function (j) { return state.jobClass === '전체' || j.cls === state.jobClass; });
-    if (!list.length) { box.innerHTML = '<p class="empty">이 직업군의 정리된 직업이 없습니다.</p>'; return; }
+    var list = D.jobs.filter(function (j) { return state.jobClass === 'all' || j.clsId === state.jobClass; });
+    var countEl = $('job-count');
+    if (countEl) countEl.textContent = '전체 제공 ' + D.jobs.length + '개 중 ' + list.length + '개 표시';
+    if (!list.length) { box.innerHTML = '<p class="empty">이 계열의 정리된 직업이 없습니다.</p>'; return; }
     box.innerHTML = list.map(function (j) {
       var core = j.vcore.map(function (v, i) { return '<span><b>' + (i + 1) + '</b>' + esc(v) + '</span>'; }).join('');
       var hexa = j.hexa.slice(0, 3).map(function (v) { return '<i>' + esc(v) + '</i>'; }).join('');
       return '<button type="button" class="job" data-id="' + j.id + '">' +
-        '<span class="jc jc--' + j.clsId + '"><svg class="ico-svg" aria-hidden="true"><use href="#i-' + j.clsId + '"></use></svg>' + esc(j.cls) + '</span>' +
+        '<span class="jc jc--' + j.clsId + '"><svg class="ico-svg" aria-hidden="true"><use href="#i-' + j.clsId + '"></use></svg>' + esc(classNameOf(j)) + '</span>' +
         '<span class="jn">' + thumb('thumb-j', j.clsId, "", j.n) +
           '<span class="jn-t"><strong>' + esc(j.n) + '</strong><small>' + esc(j.stat) + '</small></span></span>' +
         '<span class="jcore">' + core + '</span>' +
@@ -1063,7 +1077,7 @@
     $('modal-box').innerHTML =
       '<div class="m-head">' +
         thumb('thumb-j thumb-j--lg', j.clsId, "", j.n) +
-        '<span class="jc jc--' + j.clsId + '">' + esc(j.cls) + '</span>' +
+        '<span class="jc jc--' + j.clsId + '">' + esc(classNameOf(j)) + '</span>' +
         '<div><h3 id="m-title">' + esc(j.n) + '</h3>' +
         '<small>' + esc(j.stat) + ' · HEXA 8순위까지</small></div>' +
         '<button type="button" class="m-close" onclick="closeModal()" aria-label="닫기">✕</button>' +

@@ -247,12 +247,16 @@
     overflow: hidden; text-overflow: ellipsis; }
   .wu-slot-meta { font-size: 10.4px; color: var(--text-3); white-space: nowrap;
     overflow: hidden; text-overflow: ellipsis; }
+  .wu-slot-main { display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1;
+    border: 0; background: none; padding: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
   .wu-slot-x { flex: none; border: 0; background: none; color: var(--text-3); cursor: pointer;
     font-size: 13px; line-height: 1; padding: 2px 3px; }
   .wu-slot-x:hover { color: var(--rose); }
 
   .wu-picker { margin-top: 10px; padding: 10px; border-radius: var(--radius-sm);
     border: 1px solid var(--line); background: var(--panel-2); }
+  .wu-picker-head { display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin-bottom: 8px; font-size: 11.5px; font-weight: 700; color: var(--gold-2); }
   .wu-picker-list { display: flex; flex-wrap: wrap; gap: 4px; max-height: 148px;
     overflow-y: auto; margin-top: 8px; }
   .wu-pick { padding: 3px 8px; border-radius: 999px; border: 1px solid var(--line);
@@ -454,7 +458,7 @@
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
 <script src="{{BASE}}/assets/js/nexa-image-system.js?v={{BUILD_ID}}"></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"명조 공략 허브","url":"{{ORIGIN}}{{BASE}}/wuwa/","applicationCategory":"GameApplication","operatingSystem":"Web","inLanguage":"ko","description":"명조(워더링 웨이브) 3.8 공명자 61명(방랑자 4속성 포함) 티어·속성·역할 도감, 추천 무기·에코·주옵/부옵, 역경의 탑 3인 파티 빌더, 일일·주간 루틴 체크, 리딤 코드와 웨이브플레이트 계산을 한 페이지에 모은 공략 허브","isPartOf":{"@type":"WebSite","name":"NEXA","url":"{{ORIGIN}}{{BASE}}/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"NEXA","item":"{{ORIGIN}}{{BASE}}/"},{"@type":"ListItem","position":2,"name":"명조 공략","item":"{{ORIGIN}}{{BASE}}/wuwa/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"명조 현재 버전과 픽업은 무엇인가요?","acceptedAnswer":{"@type":"Answer","text":"2026년 12월 15일 기준 3.8 버전 2페이즈입니다. 양양·현령, 수수, 히유키가 12월 21일 11:59(서버 시간)까지 픽업이고, 12월 22일 4.0 업데이트로 안나와 루시엘이 등장합니다."}},{"@type":"Question","name":"명조 웨이브플레이트 상한과 회복 속도는?","acceptedAnswer":{"@type":"Answer","text":"상한은 240이고 6분에 1씩 회복해 0에서 가득까지 24시간이 걸립니다. 상한에 도달하면 웨이브플레이트 결정이 12분에 1개씩 최대 480까지 쌓이고, 결정은 웨이브플레이트와 1:1로 교환합니다."}},{"@type":"Question","name":"명조 리딤 코드는 무엇이 살아 있나요?","acceptedAnswer":{"@type":"Answer","text":"2026년 12월 15일 기준 상시 코드 WUTHERINGGIFT만 유효합니다. 4.0 특별 방송 코드 NEWFEDERATION·CHAPTEROFTHEYEAR·MECHREADY는 2026년 12월 13일(PT)에 만료됐습니다."}},{"@type":"Question","name":"역경의 탑은 언제 초기화되나요?","acceptedAnswer":{"@type":"Answer","text":"심경 구역(잔향·울림·심연의 탑)은 4주마다 초기화되고, 다음 초기화는 2027년 1월 4일입니다. 스테이블·실험·오버드라이브 구역 보상은 1회성입니다."}}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"명조 공략 허브","url":"{{ORIGIN}}{{BASE}}/wuwa/","applicationCategory":"GameApplication","operatingSystem":"Web","inLanguage":"ko","description":"명조(워더링 웨이브) 3.8 공명자 61명(방랑자 4속성 포함) 티어·속성·역할 도감, 추천 무기·에코·주옵/부옵, 역경의 탑 3인 파티 빌더, 일일·주간 루틴 체크, 리딤 코드와 웨이브플레이트 계산을 한 페이지에 모은 공략 허브","isPartOf":{"@type":"WebSite","name":"NEXA","url":"{{ORIGIN}}{{BASE}}/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"NEXA","item":"{{ORIGIN}}{{BASE}}/"},{"@type":"ListItem","position":2,"name":"명조 공략","item":"{{ORIGIN}}{{BASE}}/wuwa/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"명조 12월 15일 기준 버전과 픽업은 무엇인가요?","acceptedAnswer":{"@type":"Answer","text":"2026년 12월 15일 기준 3.8 버전 2페이즈입니다. 양양·현령, 수수, 히유키가 12월 21일 11:59(서버 시간)까지 픽업이고, 12월 22일 4.0 업데이트로 안나와 루시엘이 등장합니다."}},{"@type":"Question","name":"명조 웨이브플레이트 상한과 회복 속도는?","acceptedAnswer":{"@type":"Answer","text":"상한은 240이고 6분에 1씩 회복해 0에서 가득까지 24시간이 걸립니다. 상한에 도달하면 웨이브플레이트 결정이 12분에 1개씩 최대 480까지 쌓이고, 결정은 웨이브플레이트와 1:1로 교환합니다."}},{"@type":"Question","name":"명조 리딤 코드는 무엇이 살아 있나요?","acceptedAnswer":{"@type":"Answer","text":"2026년 12월 15일 기준 상시 코드 WUTHERINGGIFT만 유효합니다. 4.0 특별 방송 코드 NEWFEDERATION·CHAPTEROFTHEYEAR·MECHREADY는 2026년 12월 13일(PT)에 만료됐습니다."}},{"@type":"Question","name":"역경의 탑은 언제 초기화되나요?","acceptedAnswer":{"@type":"Answer","text":"심경 구역(잔향·울림·심연의 탑)은 4주마다 초기화되고, 다음 초기화는 2027년 1월 4일입니다. 스테이블·실험·오버드라이브 구역 보상은 1회성입니다."}}]}]}</script>
 </head>
 <body>
 
@@ -497,7 +501,7 @@
     </a>
     {{NAV}}
     <div class="nx-utils">
-      <span class="nx-chip nx-chip--data">VER 3.8</span>
+      <span class="nx-chip nx-chip--data">VER 3.8 기준</span>
       <button type="button" class="nx-icon-btn nx-nav-toggle" data-nx-nav-toggle
               aria-expanded="false" aria-controls="nx-games" aria-label="메뉴"><span aria-hidden="true"></span></button>
       <button type="button" class="nx-icon-btn" id="btn-theme-toggle" onclick="toggleTheme()" aria-label="밝은 테마로 전환">
@@ -534,7 +538,7 @@
           역경의 탑은 3인 파티 빌더로 짜고, 웨이브플레이트와 일일·주간 초기화는 오른쪽 패널에서 바로 봅니다.
         </p>
         <div class="wu-kpis">
-          <div class="wu-kpi"><b>3.8</b><span>현행 버전</span></div>
+          <div class="wu-kpi"><b>3.8</b><span>공략 기준</span></div>
           <div class="wu-kpi"><b>61</b><span>공명자(인물 58)</span></div>
           <div class="wu-kpi"><b>240</b><span>웨이브플레이트 상한</span></div>
           <div class="wu-kpi"><b>12/22</b><span>4.0 업데이트</span></div>
@@ -542,7 +546,7 @@
       </div>
       <div class="wu-hero-side">
         <div class="wu-version-tag">
-          <span>현재 픽업 · 12/21 11:59(서버)</span>
+          <span>3.8 픽업 · 12/21 11:59(서버)</span>
           <b>양양 · 현령 · 수수 · 히유키</b>
           <small>12/22 4.0 → 안나 · 루시엘</small>
         </div>
@@ -631,6 +635,10 @@
             <div class="wu-party" id="party-slots"></div>
 
             <div class="wu-picker" id="party-picker" hidden>
+              <div class="wu-picker-head">
+                <span id="pick-target">SLOT 1 공명자 선택</span>
+                <button type="button" class="wu-btn sm" id="pick-cancel" onclick="closePicker()">취소</button>
+              </div>
               <div class="wu-bar">
                 <div class="wu-search">
                   <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
@@ -752,7 +760,7 @@
         </div>
 
         <div class="nx-card">
-          <div class="nx-ch"><h2>이번 주 일정</h2><span class="nx-sp">2026-12-15 기준</span></div>
+          <div class="nx-ch"><h2>주요 일정</h2><span class="nx-sp">2026-12-15 기준</span></div>
           <div class="nx-cb">
             <div class="nx-table-wrap">
               <table class="wu-table">
@@ -871,7 +879,7 @@
       <section class="nx-card wu-rail-card">
         <div class="wu-rail-head">
           <svg class="icon icon--sm" aria-hidden="true"><use href="#i-layers"></use></svg>
-          <h2>현재 픽업</h2>
+          <h2>3.8 픽업</h2>
           <span class="wu-sp">3.8 Ⅱ</span>
         </div>
         <div class="wu-rail-body">
@@ -1532,67 +1540,122 @@
   };
 
   /* ----------------------------------------------------------- 파티 빌더 */
-  var party = LS.get("wu_party", []);
-  if (!Array.isArray(party)) party = [];
-  party = party.filter(function (id) { return !!BY_ID[id]; }).slice(0, 3);
+  function normalizeParty(raw) {
+    var out = [null, null, null];
+    var seen = {};
+    if (!Array.isArray(raw)) return out;
+    for (var i = 0; i < 3; i++) {
+      var id = raw[i];
+      if (typeof id === "string" && BY_ID[id] && !seen[id]) {
+        out[i] = id;
+        seen[id] = true;
+      }
+    }
+    return out;
+  }
+
+  function filledMembers() {
+    var list = [];
+    for (var i = 0; i < 3; i++) {
+      var id = party[i];
+      if (id && BY_ID[id]) list.push(BY_ID[id]);
+    }
+    return list;
+  }
+
+  var party = normalizeParty(LS.get("wu_party", null));
   var pickSlot = -1;
 
-  function saveParty() { LS.set("wu_party", party); }
+  function saveParty() { LS.set("wu_party", party.slice(0, 3)); }
+
+  function closePicker() {
+    pickSlot = -1;
+    var panel = document.getElementById("party-picker");
+    if (panel) panel.hidden = true;
+    var q = document.getElementById("pick-q");
+    if (q) q.value = "";
+    renderParty();
+  }
+  window.closePicker = closePicker;
 
   function renderParty() {
     var box = document.getElementById("party-slots");
     var html = "";
     for (var i = 0; i < 3; i++) {
-      var c = party[i] ? BY_ID[party[i]] : null;
+      var id = party[i];
+      var c = id && BY_ID[id] ? BY_ID[id] : null;
       if (c) {
-        var el = EL[c.el];
-        html += '<div class="wu-slot is-filled" style="--el:' + el.color + '">' +
-          NXS.portrait({ name: c.ko, color: el.color, emblem: c.el, role: c.role, rarity: c.r, size: 'sm', round: true }) +
-          '<span class="wu-slot-body"><span class="wu-slot-no">SLOT ' + (i + 1) + "</span>" +
-          '<span class="wu-slot-name">' + esc(c.ko) + "</span>" +
-          '<span class="wu-slot-meta">' + el.ko + " · " + ROLE[c.role].short + " · " + c.tier + "</span></span>" +
+        var el = EL[c.el] || { ko: "미확인", color: "var(--gold)" };
+        var roleInfo = ROLE[c.role] || { short: "미확인", ko: "미확인" };
+        var tierLabel = c.tier || "미확인";
+        html += '<div class="wu-slot is-filled' + (pickSlot === i ? " is-picking" : "") + '" data-slot="' + i + '" style="--el:' + el.color + '">' +
+          '<button type="button" class="wu-slot-main" onclick="openPicker(' + i + ')" aria-label="SLOT ' + (i + 1) + ' ' + esc(c.ko) + ' 교체">' +
+            NXS.portrait({ name: c.ko, color: el.color, emblem: c.el, role: c.role, rarity: c.r, size: 'sm', round: true }) +
+            '<span class="wu-slot-body"><span class="wu-slot-no">SLOT ' + (i + 1) + (pickSlot === i ? " · 교체 중" : "") + "</span>" +
+            '<span class="wu-slot-name">' + esc(c.ko) + "</span>" +
+            '<span class="wu-slot-meta">' + esc(el.ko) + " · " + esc(roleInfo.short) + " · " + esc(tierLabel) + "</span></span>" +
+          "</button>" +
           '<button type="button" class="wu-slot-x" onclick="removeSlot(' + i + ')" aria-label="' + esc(c.ko) + ' 빼기">✕</button>' +
         "</div>";
       } else {
-        html += '<button type="button" class="wu-slot' + (pickSlot === i ? " is-picking" : "") + '" onclick="openPicker(' + i + ')">' +
+        var picking = pickSlot === i;
+        html += '<button type="button" class="wu-slot' + (picking ? " is-picking" : "") + '" data-slot="' + i + '" onclick="openPicker(' + i + ')">' +
           '<span class="wu-slot-ghost">+</span>' +
-          '<span class="wu-slot-body"><span class="wu-slot-no">SLOT ' + (i + 1) + "</span>" +
-          '<span class="wu-slot-name">공명자 선택</span>' +
-          '<span class="wu-slot-meta">눌러서 도감에서 고르기</span></span>' +
+          '<span class="wu-slot-body"><span class="wu-slot-no">SLOT ' + (i + 1) + (picking ? " · 선택 중" : "") + "</span>" +
+          '<span class="wu-slot-name">' + (picking ? "아래 목록에서 선택" : "공명자 선택") + "</span>" +
+          '<span class="wu-slot-meta">' + (picking ? "선택하거나 취소를 누르세요" : "눌러서 아래 목록에서 선택") + "</span></span>" +
         "</button>";
       }
     }
     box.innerHTML = html;
 
-    document.getElementById("party-count").textContent = party.length + " / 3";
+    var members = filledMembers();
+    document.getElementById("party-count").textContent = members.length + " / 3";
 
-    var avg = 0;
-    if (party.length) {
-      party.forEach(function (id) { avg += TIER_VAL[BY_ID[id].tier]; });
-      avg = avg / party.length;
-      var tierTxt = avg >= 5.9 ? "T0" : avg >= 5.4 ? "T0.5" : avg >= 4.5 ? "T1~T1.5" : avg >= 3.5 ? "T2" : "T3 이하";
-      document.getElementById("party-tier").textContent = "평균 " + tierTxt;
+    var tierEl = document.getElementById("party-tier");
+    if (!members.length) {
+      tierEl.textContent = "평균 티어 —";
     } else {
-      document.getElementById("party-tier").textContent = "평균 티어 —";
+      var sum = 0;
+      var scored = 0;
+      members.forEach(function (m) {
+        var v = TIER_VAL[m.tier];
+        if (typeof v === "number" && isFinite(v)) {
+          sum += v;
+          scored += 1;
+        }
+      });
+      if (!scored) {
+        tierEl.textContent = "평균 티어 미확인";
+      } else {
+        var avg = sum / scored;
+        var tierTxt = avg >= 5.9 ? "T0" : avg >= 5.4 ? "T0.5" : avg >= 4.5 ? "T1~T1.5" : avg >= 3.5 ? "T2" : "T3 이하";
+        var unrated = members.length - scored;
+        tierEl.textContent = "평균 " + tierTxt + (unrated > 0 ? " (미확인 " + unrated + "명 제외)" : "");
+      }
     }
 
-    renderSynergy();
+    renderSynergy(members);
   }
 
-  function renderSynergy() {
+  function renderSynergy(members) {
     var box = document.getElementById("party-synergy");
-    if (!party.length) {
-      box.innerHTML = '<div class="wu-syn"><b>안내</b><span>3인을 채우면 속성 구성·역할 균형·티어를 계산해 보여 줍니다.</span></div>';
+    var list = Array.isArray(members) ? members : filledMembers();
+    if (!list.length) {
+      box.innerHTML = '<div class="wu-syn"><b>안내</b><span>빈 슬롯을 눌러 아래 목록에서 공명자를 고르면 속성 구성·역할 균형·평균 티어를 계산합니다.</span></div>';
       return;
     }
-    var els = {}, roles = { dps: 0, sub: 0, sup: 0 };
-    party.forEach(function (id) {
-      var c = BY_ID[id];
-      els[c.el] = (els[c.el] || 0) + 1;
-      roles[c.role] += 1;
+    var els = {}, roles = { dps: 0, sub: 0, sup: 0, unknown: 0 };
+    list.forEach(function (c) {
+      var elKey = EL[c.el] ? c.el : "__unknown__";
+      els[elKey] = (els[elKey] || 0) + 1;
+      if (c.role === "dps" || c.role === "sub" || c.role === "sup") roles[c.role] += 1;
+      else roles.unknown += 1;
     });
     var elKeys = Object.keys(els);
-    var elTxt = elKeys.map(function (k) { return EL[k].ko + " " + els[k]; }).join(" · ");
+    var elTxt = elKeys.map(function (k) {
+      return (EL[k] ? EL[k].ko : "미확인") + " " + els[k];
+    }).join(" · ");
     var msg;
     if (elKeys.length === 1) msg = "한 속성 집중 — 해당 속성 저항 감소 버프가 있는 탑에서 가장 강합니다.";
     else if (elKeys.length === 2) msg = "두 속성 — 한쪽에 저항 감소 버프가 걸려도 나머지로 대응할 수 있습니다.";
@@ -1603,12 +1666,14 @@
     else if (roles.dps === 0) roleMsg = "필드 피해를 맡을 메인 딜러가 없습니다.";
     else roleMsg = "회복 서포터가 없어 장기전에서 불리합니다.";
 
+    var roleParts = "메인 " + roles.dps + " · 서브 " + roles.sub + " · 서포 " + roles.sup +
+      (roles.unknown > 0 ? " · 미확인 " + roles.unknown : "");
+
     var html = "";
     html += '<div class="wu-syn"><b>속성</b><span>' + esc(elTxt) + " — " + esc(msg) + "</span></div>";
-    html += '<div class="wu-syn"><b>역할</b><span>메인 ' + roles.dps + " · 서브 " + roles.sub + " · 서포 " + roles.sup +
-      " — " + esc(roleMsg) + "</span></div>";
-    if (party.length === 3) {
-      var mains = party.filter(function (id) { return BY_ID[id].role === "dps"; });
+    html += '<div class="wu-syn"><b>역할</b><span>' + roleParts + " — " + esc(roleMsg) + "</span></div>";
+    if (list.length === 3) {
+      var mains = list.filter(function (c) { return c.role === "dps"; });
       var tip = mains.length === 1
         ? "반주(아웃트로)는 메인 딜러가 필드에 들어가기 직전에 두 번 끊어 쓰면 버프가 겹칩니다."
         : "딜러가 둘 이상이면 교대 딜(퀵스왑) 위주로 운용하고, 버프 지속 시간을 확인하세요.";
@@ -1618,9 +1683,17 @@
   }
 
   window.openPicker = function (slot) {
+    if (typeof slot !== "number" || slot < 0 || slot > 2) return;
     pickSlot = slot;
     var panel = document.getElementById("party-picker");
     panel.hidden = false;
+    var target = document.getElementById("pick-target");
+    if (target) {
+      var cur = party[slot] && BY_ID[party[slot]] ? BY_ID[party[slot]] : null;
+      target.textContent = cur
+        ? "SLOT " + (slot + 1) + " 교체 (" + cur.ko + ")"
+        : "SLOT " + (slot + 1) + " 공명자 선택";
+    }
     renderPicker("");
     var q = document.getElementById("pick-q");
     if (q) { q.value = ""; q.focus(); }
@@ -1629,11 +1702,15 @@
 
   function renderPicker(q) {
     var list = ROSTER.filter(function (c) { return matches(c, q); });
-    list.sort(function (a, b) { return TIER_VAL[b.tier] - TIER_VAL[a.tier]; });
+    list.sort(function (a, b) {
+      var va = typeof TIER_VAL[a.tier] === "number" ? TIER_VAL[a.tier] : -1;
+      var vb = typeof TIER_VAL[b.tier] === "number" ? TIER_VAL[b.tier] : -1;
+      return vb - va;
+    });
     var html = list.slice(0, 80).map(function (c) {
       var inParty = party.indexOf(c.id) >= 0;
       return '<button type="button" class="wu-pick' + (inParty ? " is-in" : "") + '" onclick="pickChar(\'' + c.id + '\')">' +
-        esc(c.ko) + ' <span class="mono" style="opacity:.6">' + c.tier + "</span></button>";
+        esc(c.ko) + ' <span class="mono" style="opacity:.6">' + esc(c.tier || "미확인") + "</span></button>";
     }).join("");
     document.getElementById("pick-list").innerHTML = html ||
       '<span style="font-size:11.5px;color:var(--text-3)">검색 결과가 없습니다.</span>';
@@ -1644,10 +1721,18 @@
   window.pickChar = function (id) {
     if (!BY_ID[id]) return;
     var exist = party.indexOf(id);
-    if (exist >= 0) { showToast(BY_ID[id].ko + "는 이미 파티에 있습니다."); return; }
-    if (pickSlot >= 0 && pickSlot < 3) party[pickSlot] = id;
-    else if (party.length < 3) party.push(id);
-    else party[2] = id;
+    if (exist >= 0) {
+      if (exist === pickSlot) { closePicker(); return; }
+      showToast(BY_ID[id].ko + "는 이미 SLOT " + (exist + 1) + "에 있습니다.");
+      return;
+    }
+    if (pickSlot >= 0 && pickSlot < 3) {
+      party[pickSlot] = id;
+    } else {
+      var emptyIdx = party.indexOf(null);
+      if (emptyIdx >= 0) party[emptyIdx] = id;
+      else party[2] = id;
+    }
     saveParty();
     pickSlot = -1;
     document.getElementById("party-picker").hidden = true;
@@ -1655,13 +1740,18 @@
   };
 
   window.removeSlot = function (i) {
-    party.splice(i, 1);
+    if (typeof i !== "number" || i < 0 || i > 2) return;
+    party[i] = null;
+    pickSlot = -1;
+    var panel = document.getElementById("party-picker");
+    if (panel) panel.hidden = true;
     saveParty();
     renderParty();
   };
 
   window.clearParty = function () {
-    party = [];
+    party = [null, null, null];
+    pickSlot = -1;
     saveParty();
     document.getElementById("party-picker").hidden = true;
     renderParty();
@@ -1671,7 +1761,8 @@
   window.applyPreset = function (i) {
     var p = PRESETS[i];
     if (!p) return;
-    party = p.ids.slice(0, 3);
+    party = normalizeParty(p.ids);
+    pickSlot = -1;
     saveParty();
     document.getElementById("party-picker").hidden = true;
     renderParty();
@@ -1681,11 +1772,16 @@
   window.saveMemo = function (v) { LS.set("wu_memo", v); };
 
   window.copyParty = function () {
-    if (!party.length) { showToast("파티가 비어 있습니다."); return; }
-    var lines = party.map(function (id, i) {
+    var lines = [];
+    for (var i = 0; i < 3; i++) {
+      var id = party[i];
+      if (!id || !BY_ID[id]) continue;
       var c = BY_ID[id];
-      return (i + 1) + ". " + c.ko + " (" + EL[c.el].ko + " · " + ROLE[c.role].ko + " · " + c.tier + ")";
-    });
+      var elKo = EL[c.el] ? EL[c.el].ko : "미확인";
+      var roleKo = ROLE[c.role] ? ROLE[c.role].ko : "미확인";
+      lines.push("SLOT " + (i + 1) + ". " + c.ko + " (" + elKo + " · " + roleKo + " · " + (c.tier || "미확인") + ")");
+    }
+    if (!lines.length) { showToast("파티가 비어 있습니다."); return; }
     copyText("명조 파티 구성\n" + lines.join("\n"), "파티 구성을 복사했습니다.");
   };
 

@@ -1896,7 +1896,13 @@ class Site:
     def tools_section(self, lang: str) -> str:
         """OP.GG식 퀵 툴 진입 — 허브 첫 화면에서 계산기·도감으로 바로."""
         cards = []
+        # Keep distinct tabs, but show each destination only once across both lists.
+        seen = {self.hub_tool_href(lang, game, path) for _, game, path in HUB_QUICK_LINKS}
         for key, game_slug, href in HUB_TOOLS:
+            destination = self.hub_tool_href(lang, game_slug, href)
+            if destination in seen:
+                continue
+            seen.add(destination)
             kr = self.kr_badge(lang, game_slug in EXTRA_APPS)
             gname, gmark, gcolor, gcover = "", "?", "#ff2e63", ""
             if game_slug in EXTRA_APPS:
@@ -1936,7 +1942,7 @@ class Site:
   <div class="wrap">
     <div class="section-head">
       <h2>{esc(self.P.get('hub.tools.title', lang))}</h2>
-      <p>{esc(self.P.get('hub.tools.sub', lang))}</p>
+      <a class="section-more-link" href="#quick-tools">{esc(self.P.get('hub.quick.title', lang))} ↑</a>
     </div>
     <div class="tool-grid" data-fold-wrap="tools" data-fold-limit="4">{''.join(cards)}
     </div>{fold_btn}
@@ -2653,7 +2659,6 @@ class Site:
   <div class="wrap">
     <div class="section-head">
       <h2>{esc(self.P.get('hub.games.title', lang))}</h2>
-      <p>{esc(self.P.get('hub.games.sub', lang))}</p>
     </div>
     {genre_filter}
     <div class="genre-blocks" data-genre-blocks data-fold-wrap="games" data-fold-limit="2" data-fold-mobile-only="true">{cards}
