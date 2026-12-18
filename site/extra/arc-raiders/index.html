@@ -141,6 +141,9 @@
   .wrow .cmpbtn { grid-column: 3; }
   .wrow .rk { font-size: 11px; color: var(--text-3); font-variant-numeric: tabular-nums; text-align: center; }
   .wname { min-width: 0; }
+  .wname strong { flex-wrap: wrap; }
+  .weapon-mark { float: left; width: 40px; height: 34px; margin: 1px 8px 0 0; background: #192431; border: 1px solid #334858; border-radius: 7px; color: #a9dafa; }
+  @media(max-width: 460px) { .weapon-mark { width: 32px; margin-right: 5px; } .wname small { clear: both; } }
   .wname strong { display: flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 800; }
   .wname small { display: block; margin-top: 1px; font-size: 10.5px; color: var(--text-3); }
   .rar { padding: 1px 6px; border-radius: 5px; font-size: 9.5px; font-weight: 800; letter-spacing: .02em; white-space: nowrap; }
@@ -374,7 +377,7 @@
     </a>
     {{NAV}}
     <div class="nx-utils">
-      <span class="nx-chip nx-chip--data">2.10.0</span>
+      <span class="nx-chip nx-chip--data">2.10.0 기준</span>
       <button type="button" class="nx-icon-btn nx-nav-toggle" data-nx-nav-toggle
               aria-expanded="false" aria-controls="nx-games" aria-label="메뉴"><span aria-hidden="true"></span></button>
       <button type="button" class="nx-icon-btn" id="theme-btn" onclick="toggleTheme()" aria-label="밝은 테마로 전환">◐</button>
@@ -568,11 +571,11 @@
 
   <aside class="nx-rail" aria-label="버전 현황과 초보 로드아웃">
     <div class="nx-card">
-      <div class="nx-ch"><h3>현재 버전 · 플랫폼</h3><span class="nx-sp"><span class="nx-tag nx-tag--ok">2.10.0</span></span></div>
+      <div class="nx-ch"><h3>공략 버전 · 플랫폼</h3><span class="nx-sp"><span class="nx-tag nx-tag--ok">2.10.0</span></span></div>
       <div class="nx-cb">
         <dl class="railkv">
-          <div><dt>현재</dt><dd><b>2.10.0</b> · 2026-12-15 스토어 업데이트</dd></div>
-          <div><dt>최근 라이브</dt><dd>2.9.0 · 2026-12-08</dd></div>
+          <div><dt>기준</dt><dd><b>2.10.0</b> · 2026-12-15 스토어 업데이트</dd></div>
+          <div><dt>이전 패치</dt><dd>2.9.0 · 2026-12-08</dd></div>
           <div><dt>플랫폼</dt><dd>PC(스팀·에픽) · PS5 · Xbox Series X|S · GeForce NOW</dd></div>
           <div><dt>출시</dt><dd>2025-10-30 (1주년 2026-10-30)</dd></div>
           <div><dt>라운드</dt><dd>최대 30분 · 1~3인 PvEvP</dd></div>
@@ -846,6 +849,22 @@
     });
   }
 
+  // Original category silhouettes, not game artwork.
+  function weaponMark(kind) {
+    var shapes = {
+      '돌격소총': 'M2 9H9L12 6H18V4H21V6H30V9H39V11H29V13H22L24 19H19L17 13H14L12 18H8L9 12L2 15Z',
+      '전투소총': 'M1 8H10L14 6H32V8H39V10H32V12H23V17H17V12H14L9 15H2Z',
+      'SMG': 'M4 9H12V6H26V8H34V12H25V14H21V21H17V14H14L12 19H8L10 12H4Z',
+      '산탄총': 'M2 12L10 8H38V12H31V15H20V12H15L11 15L3 18Z',
+      '권총': 'M8 6H31V11H20L18 14H15L13 20H7L10 11H8Z',
+      '핸드캐논': 'M6 6H11V4H20V6H35V11H22V14H15L12 20H5L9 12H6Z',
+      'LMG': 'M1 9H9V6H13V3H23V6H30V9H39V12H27V14H24V20H14V14H11L8 18H5L7 12H1Z',
+      '저격소총': 'M1 10H11V8H15V6H11V3H23V6H19V8H28V10H39V12H26L30 19H27L23 13H16L12 17H8L9 13L1 16Z',
+      '특수': 'M2 8H9V5H31V3H36V15H31V13H23L25 18H21L18 13H14L11 19H7L9 12H2Z'
+    };
+    if (!shapes[kind]) return '';
+    return '<svg class="weapon-mark" role="img" aria-label="'+esc(kind)+'" viewBox="-2 -5 44 34"><path fill="currentColor" d="'+shapes[kind]+'"/><path stroke="#53738c" stroke-width="1.5" d="M13 9H19"/></svg>';
+  }
   function renderWeapons() {
     var list = filtered();
     document.getElementById('wcount').textContent = list.length + ' / ' + W.length + '종';
@@ -862,7 +881,7 @@
         + '<span class="rk">' + idx + '</span>'
         + '<button type="button" class="wdetail" data-n="' + esc(w.n) + '" aria-label="' + esc(w.n) + ' 상세 보기"'
         + ' onclick="openDetail(this.getAttribute(\'data-n\'))">'
-        + '<span class="wname"><strong>' + esc(w.n) + ' <span class="rar ' + rarCls(w.rar) + '">' + esc(w.rar) + '</span></strong>'
+        + '<span class="wname">' + weaponMark(w.cls) + '<strong>' + esc(w.n) + ' <span class="rar ' + rarCls(w.rar) + '">' + esc(w.rar) + '</span></strong>'
         + '<small>' + esc(w.mode) + ' · 헤드 ' + esc(w.head) + ' · 탄창 ' + esc(w.mag) + '발</small></span>'
         + '<span class="cell hide-m">' + esc(w.cls) + '</span>'
         + '<span class="cell hide-s">' + AMMO[w.ammo].label + '</span>'
@@ -1130,12 +1149,26 @@
   function resetChecks() { picks = {}; saveChecks(); renderChecks(); }
 
   /* ---------------- 맵 · ARC ---------------- */
+  function mapMark(m) {
+    var landmarks = {
+      'Dam Battlegrounds': ['#70ceff','M3 5H21L18 15H6ZM9 5L10 15M15 5L14 15M2 19Q5 17 8 19T14 19T21 19'],
+      'Buried City': ['#ffc37c','M3 18V9H8V14M8 15V4H15V13M15 11H21V17M2 20Q12 13 22 17M11 7H12M11 10H12'],
+      'Spaceport': ['#acbaff','M9 16V9Q9 5 12 2Q15 5 15 9V16ZM9 11L5 15V19L9 16M15 11L19 15V19L15 16M12 19V22M12 8V9'],
+      'The Blue Gate': ['#66e6ed','M3 20V5H21V20H16V12A4 4 0 0 0 8 12V20ZM2 3H22M11 20L12 16L13 20'],
+      'Riven Tides': ['#61dec2','M2 15Q6 5 16 6Q10 10 16 13Q19 15 22 12M2 19Q5 17 8 19T14 19T22 18'],
+      'Stella Montis': ['#dbb5ff','M2 19L9 6L14 14L17 10L22 19ZM6 12L9 14L11 11M17 2V7M15 4H20'],
+      'Pendola Pass': ['#ffad91','M2 17L7 5L11 12M22 17L17 5L13 12M6 21L11 15H13L18 21']
+    };
+    var mark = landmarks[m.n];
+    if (!mark) return '';
+    return '<svg aria-hidden="true" viewBox="0 0 24 24" width="45" height="45" style="position:absolute;top:9px;filter:drop-shadow(0 0 9px currentColor);color:'+mark[0]+'" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round"><path d="'+mark[1]+'"/></svg>';
+  }
   function renderMaps() {
     document.getElementById('map-grid').innerHTML = MAPS.map(function (m) {
       var unlock = m.rounds === 0 ? '해금 조건 없음' : m.rounds + '판 플레이 후 해금';
       return '<article class="map-card">'
         + '<div class="map-thumb">'
-        + '<span class="map-plate" style="padding:0;overflow:hidden">' + NXS.portrait({ name: m.ko, color: "#7fa9c9", emblem: "ground", shape: "creature", cls: "nxs--fill" }) + '</span>'
+        + '<span class="map-plate" style="padding:0;overflow:hidden">' + mapMark(m) + '</span>'
         + '<span class="map-plate-note">' + esc(m.alt || m.n) + '</span>'
         + '<span class="badge">' + esc(m.ko) + '</span>'
         + '</div>'

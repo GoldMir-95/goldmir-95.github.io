@@ -901,6 +901,18 @@ def check_game_data(site: "builder.Site") -> None:
             warnings.append(f"{slug}: 사실 숫자를 문장에서 하나도 찾지 못했습니다 — FACT_RULES 를 확인하세요")
 
 
+def check_hub_snapshots() -> None:
+    """Keep fixed snapshot labels distinct from live claims on the game hubs."""
+    for path in (ROOT / "site" / "extra").glob("*/index.html"):
+        html = path.read_text(encoding="utf-8")
+        if re.search(r'>(?:지금 패치|현행 버전|현재 픽업)(?:<| ·)', html):
+            errors.append(f"{path.parent.name}: 고정 버전·픽업에는 기준일 또는 버전을 표시하세요")
+    for name in ("i18n", "apps"):
+        raw = (ROOT / "data" / f"{name}.json").read_text(encoding="utf-8")
+        if re.search(r'활성 (?:리딤 )?코드\s*\d+개|\d+ live redeem codes|\d+ 組有效兌換碼', raw):
+            errors.append(f"{name}: 활성 코드 개수를 번역문에 고정하지 마세요")
+
+
 def main() -> int:
     if not DIST.exists():
         print("dist/가 없습니다. 먼저 python3 scripts/build.py 를 실행하세요.", file=sys.stderr)
@@ -927,6 +939,7 @@ def main() -> int:
 
     check_expected(site, pages)
     check_extra_apps(site)
+    check_hub_snapshots()
     check_hub(site)
     check_genres(site)
     check_game_pages(site)
