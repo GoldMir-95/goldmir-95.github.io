@@ -269,6 +269,11 @@ code, kbd { font-family: var(--mono); font-size: 0.9em; }
 
 /* ---------- hero ---------- */
 .hero { padding: 3.2rem 0 2.4rem; position: relative; overflow: hidden; }
+/* Keep inline results above the cards without changing the closed hero. */
+.hero--hub:has(.quick-search--inline .quick-search-panel:not([hidden])) {
+  overflow: visible;
+  z-index: 10;
+}
 .hero::after {
   content: ""; position: absolute; inset: 0; z-index: -1;
   background-image: linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
