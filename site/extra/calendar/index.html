@@ -1043,9 +1043,24 @@
     });
   }
 
+  /* 게임 체크는 캘린더 보기 필터이자 관심 게임 선택입니다.
+     예전에는 토글 한 번에 7개 게임을 모두 true/false로 저장해서, 기본 전체 보기에서 게임 하나만
+     해제해도 나머지 6개가 피드 관심 게임으로 합산됐습니다(029-A).
+     이제는 기본 전체 보기와 구분해, 전체의 절반 이하로 좁힌 선택만 true로 명시하고
+     그 밖에는 해제한 게임(false)만 남깁니다. 해제만 한 상태는 관심 게임으로 세지 않습니다. */
   function persistGames() {
+    var checked = ORDER.filter(function (g) { return state.games[g] !== false; });
+    if (checked.length === ORDER.length) {
+      writeLS(LS_GAMES, "{}");
+      return;
+    }
+    var explicit = checked.length > 0 && checked.length <= (ORDER.length - checked.length);
     var o = {};
-    ORDER.forEach(function (g) { o[g] = state.games[g] !== false; });
+    ORDER.forEach(function (g) {
+      var on = state.games[g] !== false;
+      if (!on) o[g] = false;
+      else if (explicit) o[g] = true;
+    });
     writeLS(LS_GAMES, JSON.stringify(o));
   }
 
