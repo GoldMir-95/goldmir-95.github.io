@@ -157,6 +157,22 @@
       },
       "assets": [
         {
+          "slot": "item_icon",
+          "kind": "item",
+          "count": 44,
+          "storage": "cdn_direct",
+          "host": "ddragon.leagueoflegends.com",
+          "status": "policy_conditional_pending_registration",
+          "source": {
+            "type": "data_dragon",
+            "page_url": "https://developer.riotgames.com/docs/tft",
+            "pattern": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/<id>.png",
+            "retrieved_at": "2026-12-18"
+          },
+          "attribution": "© Riot Games, Inc.",
+          "note": "ko_KR/tft-item.json 기준 재료 8종과 완성 아이템 36종. 실패 시 글자 타일."
+        },
+        {
           "slot": "unit_portrait",
           "kind": "character",
           "count": 40,
