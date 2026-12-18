@@ -5,6 +5,19 @@
 
 ---
 
+## 2026-12-18
+
+### 09:40 — 업무 018-A: `/feed/` 관심 게임 개인화(B-1) 해결 및 업데이트 피드 UX 고도화 (브랜치 `feat/feed-personalization-v2`, PR 검토 대기)
+- **B-1 관심 게임 집계 오류 해결** (`site/extra/feed/index.html`):
+  - `loadInterestSummary()`로 홈·MY 즐겨찾기(`nexa:favs:v1`)와 캘린더 게임 선택(`nexa:cal:games`)을 `GAME_ORDER` 기준으로 중복 제거 합산(기존 저장 데이터 무변경, 손상 JSON 안전 무시).
+  - 상단 안내 및 우측 레일에서 출처별 수치(`즐겨찾기 X · 캘린더 Y · 중복 Z 제외`)와 게임별 출처 배지(`★`·`일정`·`★·일정`)를 명확히 표기해 기존 `즐겨찾기(N개)` 오표기 해소.
+  - 관심 게임 미설정(0개) 시 `홈에서 선택`·`MY 즐겨찾기`·`캘린더 설정` 바로가기 링크 제공.
+  - `NexaSync`/`storage`/`visibilitychange`에 더해 `pageshow`·`focus` 동기화를 추가해 타 탭 변경·뒤로가기·새로고침 시 즉시 반영.
+- **업데이트 피드 UX 개선** (`site/extra/feed/index.html`):
+  - `내 관심 게임만 보기` + 게임 + 구분 + 검색어 동시 필터링, 활성 필터 요약 바(`#feed-active`), 검색어 지우기 버튼(`×`), 필터 저장·복원(`nexa:feed:filters:v1`) 및 `필터 초기화` 제공.
+  - 실제 데이터 기준 중요 공지(`출시` 및 7일 이내 예정 업데이트) 시각 구분(`.is-major`, `.fd-major` 배지), 카드 게임 배지 허브 링크화(`a.fd-g`), `붕괴: 스타레일` 오타 수정, 상황별 빈 결과 안내 및 원클릭 복구 버튼 구현.
+- **검증**: `build.py --clean` · `check_build.py` 오류 0·경고 0 · `run_js_tests.py -W error` **21종 통과**(`run_feed_personalization` 신규 추가) · `verify_codes_b19.py` 통과 · `verify_images.py` 오류 0·경고 0 · Playwright PC 1280/모바일 390 E2E(필터 유지·빈 결과 복구·타 탭 동기화·오버플로 0px·오류 0건) 통과.
+
 ## 2026-12-17
 
 ### 16:05 — 긴급 수정: 구버전 단순 `/my/` 방문자 '남은 숙제 33개' 동시 노출 해결 (브랜치 `fix/today-tasks-legacy-compat`, PR 검토 대기)

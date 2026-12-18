@@ -1,6 +1,6 @@
 # HANDOFF.md — 다음 AI가 30초 안에 이어받는 문서
 
-> 최종 갱신 **2026-12-17 14:50 KST** · 운영 `https://goldmir-95.github.io/`
+> 최종 갱신 **2026-12-18 09:40 KST** · 운영 `https://goldmir-95.github.io/`
 > 시작 순서: **[AGENTS.md](AGENTS.md) → 이 문서(`HANDOFF.md`) → [FILE_MAP.md](FILE_MAP.md)**
 
 ---
@@ -14,17 +14,17 @@
 | 항목 | 현재 상태 |
 |---|---|
 | **운영 저장소 URL** | `https://github.com/GoldMir-95/goldmir-95.github.io.git` (별칭 무관, `git remote -v`로 URL 확인) |
-| **최신 운영 배포 (`source`)** | `4562fd0` (PR #16 업무 017 통합 릴리스 — PR #14·#15 반영, Run `49994008745` 3-job 성공) |
+| **최신 운영 배포 (`source`)** | `9f00d15` (PR #17 긴급 수정 병합·배포 완료) |
 | **롤백 아카이브 (`main`)** | `5ca217a` (직접 push 금지, 비상 롤백 전용) |
-| **현재 작업 브랜치** | `fix/today-tasks-legacy-compat` (기준 `source` = `4562fd0`, **긴급 수정 PR 검토 대기 — 미병합**) |
-| **진행 중인 업무 번호** | 긴급 수정 — 구버전 단순 `/my/` 방문자 '남은 숙제 33개' 동시 노출 해결 (PR 검토 대기) |
-| **마지막 완료 작업** | 12-17 긴급 수정(PR #17): `today.js` 구형 기본값 판정(`isLegacyDefaultOnly`) + MY `userConfigured: true` + 전체 해제(`hasGamesMap && !games.length`) 시 `taskDefault` 폴백 차단(`0` 유지, 1개 재선택 시 해당 게임만 집계, 구형 v1 완료 기록 호환 유지) |
-| **미완료 작업** | ① PR #17 승인 후 `source` 병합·배포 ② `B-1` `/feed/` 관심 게임 합산 ③ 코드·일정 자동 수집(업무 012 설계만) ④ 허브 데이터 단일화·테스트 확대(`B-2`·`B-5`) |
-| **다음 작업 우선순위** | 1) PR #17 검토·승인 2) 신규 게임 이미지 슬롯(`data-cover-slot`) 확장 3) 허브 데이터 단일화(`B-2`·`B-5`) |
-| **미해결 오류 요약** | `B-1`(`/feed/` 관심 게임 합산), `B-2`(허브·가이드 이중 데이터), `B-5`(허브 인라인 JS 테스트 잔여 공백), `B-6`(콘텐츠 신선도 수동) — `B-15`·`B-16`·`B-17`·`B-18`·`B-19`는 해결. 전체는 [BUGS.md](BUGS.md) |
-| **최신 검증 결과** | `build.py --clean` · `check_build.py` **오류 0 / 경고 0**(콘텐츠 114 · HTML 135) · `run_js_tests.py -W error` **20종 통과**(구형 단순 방문·MY 전체 해제 `0`→재선택·v1 완료 폴백 회귀 포함) · `verify_codes_b19.py` **통과** · `verify_images.py` **오류 0 / 경고 0** · Playwright 1280/390 2탭·새로고침 재현 통과 |
-| **관련 PR** | 병합 완료: PR #1~#5, #11, #13~#16(`4562fd0`) · 검토 대기: **PR #17 (`fix/today-tasks-legacy-compat`)** |
-| **다른 AI 주의사항** | `dist/`·`main` 직접 수정 금지 · `.github/workflows/*` 임의 변경 금지 · Pickle 정각 자동화 `paused: true` 유지 · **WIP 상태 `source` 병합·운영 배포 절대 금지** · PR #6·#7의 `HANDOFF.md`·`CHANGELOG.md`·`dist/**` 충돌은 업무 015 통합 브랜치에서 해소(앞으로 같은 파일을 동시에 고치면 통합 브랜치에서 `build.py --clean` 재빌드로만 정리) · `lol-data.new.json`은 이번 릴리스에서 제외 · **브라우저 검증 환경**: 이 워크스페이스 Chromium은 `libnspr4` 등 시스템 라이브러리가 없어 그대로는 실행되지 않는다. Debian trixie `.deb`를 풀어 둔 `/workspace/.deblibs/root/usr/lib/x86_64-linux-gnu`를 `LD_LIBRARY_PATH`에 넣으면 Playwright가 뜬다(검증 스크립트 `/workspace/.qa-b19/browser_check.py`). |
+| **현재 작업 브랜치** | `feat/feed-personalization-v2` (기준 `source` = `9f00d15`, **업무 018-A PR 검토 대기 — 미병합**) |
+| **진행 중인 업무 번호** | 업무 018-A — `/feed/` 관심 게임 개인화(B-1) 해결 및 업데이트 피드 UX 고도화 (PR 검토 대기) |
+| **마지막 완료 작업** | 12-18 업무 018-A(`feat/feed-personalization-v2`): `/feed/` 즐겨찾기·캘린더 중복 제거 합산 및 출처 분리 표기(`B-1` 해결), 미설정 설정 유도, 동시 필터·저장/복원(`nexa:feed:filters:v1`)·빈 결과 원클릭 복구·중요 공지 구분·타 탭/bfcache 동기화 + 회귀 테스트(#21) 추가 |
+| **미완료 작업** | ① 업무 018-A PR 검토·병합(ChatGPT 총괄 담당) ② 코드·일정 자동 수집(업무 012 설계만) ③ 허브 데이터 단일화·테스트 확대(`B-2`·`B-5`) |
+| **다음 작업 우선순위** | 1) 업무 018-A PR 검토·승인 2) 신규 게임 이미지 슬롯(`data-cover-slot`) 확장(Pickle) 3) 허브 데이터 단일화(`B-2`·`B-5`) |
+| **미해결 오류 요약** | `B-2`(허브·가이드 이중 데이터), `B-5`(허브 인라인 JS 테스트 잔여 공백), `B-6`(콘텐츠 신선도 수동) — `B-1`·`B-15`·`B-16`·`B-17`·`B-18`·`B-19`는 해결. 전체는 [BUGS.md](BUGS.md) |
+| **최신 검증 결과** | `build.py --clean` · `check_build.py` **오류 0 / 경고 0**(콘텐츠 114 · HTML 135) · `run_js_tests.py -W error` **21종 통과**(`/feed/` B-1·필터·동기화 회귀 포함) · `verify_codes_b19.py` **통과** · `verify_images.py` **오류 0 / 경고 0** · Playwright PC 1280/모바일 390 E2E(필터 유지·빈 결과 복구·타 탭 동기화·오버플로 0px) 통과 |
+| **관련 PR** | 병합 완료: PR #1~#5, #11, #13~#17(`9f00d15`) · 검토 대기: **업무 018-A (`feat/feed-personalization-v2`)** |
+| **다른 AI 주의사항** | `dist/`·`main` 직접 수정 금지 · `.github/workflows/*` 임의 변경 금지 · Pickle 정각 자동화 `paused: true` 유지 · **WIP 상태 `source` 병합·운영 배포 절대 금지** · Pickle 담당 이미지 시스템(`nexa-image-system.*`·`data/image-registry.json`) 및 카드 디자인 임의 변경 금지 · `lol-data.new.json` 제외 |
 
 ---
 
