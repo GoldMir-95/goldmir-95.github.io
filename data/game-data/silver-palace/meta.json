@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "slug": "silver-palace",
+  "name": {
+    "ko": "실버 팰리스",
+    "en": "Silver Palace"
+  },
+  "game_version": "1.0",
+  "checked_at": "2026-12-15",
+  "sections": [
+    "characters",
+    "attributes",
+    "bosses",
+    "missions",
+    "facts"
+  ],
+  "hub": {
+    "path": "/silver-palace/",
+    "inline_guard": [
+      "ROSTER",
+      "ROSTER_AKA",
+      "CHAR_GUIDE",
+      "BOSS_RESIST",
+      "sheetRows",
+      "ATTR_INFO",
+      "ATTR_RESONANCE",
+      "ROLE_TIP",
+      "SQUAD_ROLE_MISS"
+    ]
+  },
+  "notes": "허브(site/extra/silver-palace/index.html)와 가이드가 함께 읽는 단일 진실 공급원(SSOT). 값을 고칠 때는 이 폴더만 고치고 scripts/build.py 로 다시 빌드합니다. docs/UNIFIED-GAME-DATA.md 참고."
+}

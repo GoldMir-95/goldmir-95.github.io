@@ -10,7 +10,8 @@
 | 기능명 | 담당 파일 경로 | 핵심 함수 | 관련 데이터 | 연관된 다른 기능 | 필수 테스트 | 수정 시 주의사항 |
 |---|---|---|---|---|---|---|
 | 정적 사이트 빌드 | `scripts/build.py` (4,512줄) | `Site.validate`, `build_pages`, `build_static_pages`, `build_extra`, `build_search_index`, `build_sitemap`, `main` | `config.json`, `data/**`, `site/templates/base.html`, `site/extra/**` | 전체 페이지·검색 색인·SEO·`dist/` | `build.py --clean` + `check_build.py` | 결정적 빌드 유지. `EXTRA_APPS` 누락 시 허브 배포 제외. `dist/` 직접 수정 금지 |
-| 산출물·품질 게이트 | `scripts/check_build.py` (879줄) | `check_html_shell`, `check_internal_links`, `check_extra_apps`, `check_search_index`, `check_track3`, `check_brand_and_locale`, `check_today_stats` | `dist/**`, `data/*.json`, `config.json` | CI `build-and-test`, 모든 페이지/데이터 | `python3 scripts/check_build.py` | 오류 0·경고 0 기준 완화 금지. 정상 0건(`[]`)과 파싱 오류 구분 유지 |
+| 게임 자료 SSOT 로더 | `scripts/game_data.py` (신규, 2026-12-18) | `load`, `validate`, `derive_facts`, `resolved_facts`, `bundle_payload`, `bundle_js`, `write_bundles`, `FACT_RULES` | `data/game-data/<slug>/{meta,characters,attributes,bosses,missions,facts}.json` → `dist/assets/data/game-data/<slug>.{js,json}`·`index.json` | 허브 14종·가이드·`check_build.py`·`verify_game_data_v1.py` | `python3 scripts/game_data.py --check` · `tests/verify_game_data_v1.py` | 허브 HTML 에 값을 다시 적지 말 것(빌드가 오류) · `facts.json` 에 파생값(인원·행 수) 금지 · 설계 [docs/UNIFIED-GAME-DATA.md](docs/UNIFIED-GAME-DATA.md) |
+| 산출물·품질 게이트 | `scripts/check_build.py` (879줄) | `check_html_shell`, `check_internal_links`, `check_extra_apps`, `check_search_index`, `check_track3`, `check_brand_and_locale`, `check_today_stats`, `check_game_data` | `dist/**`, `data/*.json`, `data/game-data/**`, `config.json` | CI `build-and-test`, 모든 페이지/데이터 | `python3 scripts/check_build.py` | 오류 0·경고 0 기준 완화 금지. 정상 0건(`[]`)과 파싱 오류 구분 유지 |
 | 멀티언어 공통 셸 | `site/templates/base.html` | 자리표시자(`{{NAV}}`, `{{BODY}}`, `{{SCRIPTS}}`, `{{BUILD_ID}}` 등) | `config.json`, `data/i18n.json` | 언어별 게임·가이드·정책·검색 오버레이 | `check_build.py` (`check_html_shell`) | 치환되지 않은 `{{…}}` 잔존 시 빌드 실패. `<meta name="search-index">` 유지 |
 | 전역 설정 | `config.json` | — (정적 설정) | 사이트 origin, `base_path`, 언어, 공개 ID | canonical·sitemap·`ads.txt`·소유확인 | `build.py --clean` + `check_build.py` | `site_origin`/`base_path` 임의 변경 금지. 시크릿/개인정보 금지 |
 | 자동 배포 워크플로 | `.github/workflows/deploy-pages.yml` | `build-and-test` → `prepare-pages` → `deploy` | `dist/`, `tests/requirements-dev.txt` | `source` push·PR CI·GitHub Pages | GitHub Actions 실행 확인 | 작업 브랜치 배포 차단 조건 유지. 임의 수정 금지(필요 시 승인 후 변경) |
@@ -56,12 +57,12 @@
 | 분류 | 담당 파일 경로 | 주요 기능 / 연동 데이터 | 필수 테스트 | 수정 시 주의사항 |
 |---|---|---|---|---|
 | 플랫폼 도구 4종 | `site/extra/{codes,calendar,my,feed}/index.html` | `nexa-shared-data.js`, `nexa-sync.js`, `nexa:favs:v1`, `nexa:my:tasks:v1`, `nexa:cal:games` | `run_js_tests.py`(#11~#17) + 390/1280px 브라우저 검수 | `my`/`codes`/`calendar`에 `scrollRestoration="manual"` 재도입 금지(`skipHash` 유지). `feed` 관심 게임 합산 이슈(B-1) 참고 |
-| 대형 게임 허브 | `site/extra/silver-palace/index.html` (최대 규모), `site/extra/lol/index.html`, `site/extra/tft/index.html` | 자체 인라인 CSS/JS/JSON + `{{NAV}}` + giscus 자동 삽입. `lol`은 `.lol-img-fb` CDN 실패 대체 UI 포함 | `check_build.py` + `run_ux_regressions` + 390/1280px 브라우저 검수 | 인라인 JS 자동 테스트 공백(B-5). `lol`·`tft` 등 6개 허브는 `B-15` 스크롤 복원 결함 참고 |
+| 대형 게임 허브 | `site/extra/silver-palace/index.html` (최대 규모), `site/extra/lol/index.html`, `site/extra/tft/index.html` | 자체 인라인 CSS/JS + `{{NAV}}` + giscus 자동 삽입. **silver-palace 는 자료를 `data/game-data/silver-palace/*.json` 에서 읽음**(`SP_DATA`/`SP_SECTION`) · `lol`은 `.lol-img-fb` CDN 실패 대체 UI 포함 | `check_build.py`(`check_game_data`) + `verify_game_data_v1.py` + `run_ux_regressions` + 390/1280px 브라우저 검수 | 인라인 JS 조작 코드 자동 테스트 공백(B-5). `lol`·`tft` 등 6개 허브는 `B-15` 스크롤 복원 결함 참고 |
 | 기타 게임 허브 7종 | `site/extra/{pokemon,maplestory,arc-raiders,sts2,wuwa,genshin,starrail}/index.html` | 자체 인라인 CSS/JS/JSON + `data/apps.json`·`data/genres.json`·`data/i18n.json`·`EXTRA_APPS` | `check_build.py` (`check_extra_apps`, `check_track3`) + 390/1280px 브라우저 검수 | 새 허브 추가 시 4종 세트(`build.py` `EXTRA_APPS`, `apps.json`, `genres.json`, `i18n.json`) + `site/static/img/games/<slug>.webp` 필수 |
 
 ---
 
-## 5. 테스트 스위트 (`tests/run_js_tests.py` 18종 + 브라우저 회귀)
+## 5. 테스트 스위트 (`tests/run_js_tests.py` 22종 + 브라우저 회귀)
 
 | 테스트 함수 / 스크립트 | 검증 대상 | 실행 명령 |
 |---|---|---|
@@ -71,12 +72,15 @@
 | `run_nexa_sync`, `run_shared_data`, `run_today`, `run_onboarding`, `run_hub_tools`, `run_app` | 공통 JS 핵심 회귀 6종 | (상동) |
 | `run_ux_regressions`, `run_hub_scroll_restoration` | 다국어 즐겨찾기·모바일 칩·Today 줄바꿈·LoL 대체 UI·허브 9종(`my`/`codes`/`calendar` + 6개 게임 허브) 스크롤/탭 회귀 | (상동) |
 | `tests/test_hub_scroll_browser.py` | 6개 독립 허브 × 360·390·1280px 실브라우저 스크롤·탭·해시·`localStorage` 회귀 (Playwright) | `python3 tests/test_hub_scroll_browser.py` |
+| `run_game_data_v1` (`run_js_tests.py` 내부) | 게임 자료 번들(quickjs) — 로스터·보스 표·임무 건수, 게임별 키 분리, 번들==SSOT, 허브 무하드코딩 | `python3 -W error tests/run_js_tests.py` |
+| `tests/verify_game_data_v1.py` | 자료 정합성+음성 테스트 11종 · 보스 표 행 id·속성 ↔ `bosses.json` · 번들 최신성 · 문장 숫자 ↔ SSOT · 저장 키 존재 (빌드 후 실행) | `python3 tests/verify_game_data_v1.py` |
 
 ---
 
 ## 6. 작업 유형별 바로 열기 (최소 파일 경로)
 
 - **리딤 코드 추가/만료 수정**: `site/static/js/nexa-shared-data.js` → `build.py --clean` → `check_build.py` + `run_js_tests.py`
+- **게임 자료 수정(캐릭터·보스·임무·확정 수치)**: `data/game-data/<slug>/*.json` → `build.py --clean` → `check_build.py` + `verify_game_data_v1.py` (허브 HTML 에 값을 쓰지 않음)
 - **가이드 1편 추가**: `data/guides/<slug>.json` (+ 허브 카드 연동 시 해당 `site/extra/<slug>/index.html`) → `build.py --clean` → `check_build.py`
 - **다국어 UI 문구 수정**: `data/i18n.json` (또는 `data/games/<slug>/i18n.json`) → `build.py --clean` → `check_build.py`
 - **모바일 레이아웃·헤더 수정**: `site/static/css/nexa-chrome.css`, `site/static/css/style.css` → `build.py --clean` → `run_js_tests.py` + 390/1280px 브라우저 검수

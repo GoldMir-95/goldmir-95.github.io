@@ -2664,6 +2664,100 @@ def run_home_v3_final_regressions() -> int:
     return 0 if not problems else 1
 
 
+def run_game_data_v1() -> int:
+    """게임 자료 단일화(B-2) — 빌드가 만든 번들이 SSOT 와 같고 허브가 그대로 읽는지.
+
+    허브(site/extra/silver-palace/index.html)는 이제 자료를 직접 들고 있지 않고
+    `window.NEXA_GAME_DATA["silver-palace"]` 만 읽습니다. 그 경로를 그대로 재현합니다.
+    """
+    problems: list[str] = []
+    bundle = ROOT / "dist" / "assets" / "data" / "game-data" / "silver-palace.js"
+    bundle_json = ROOT / "dist" / "assets" / "data" / "game-data" / "silver-palace.json"
+    hub = ROOT / "site" / "extra" / "silver-palace" / "index.html"
+    for path in (bundle, bundle_json, hub):
+        if not path.exists():
+            print(f"[js] 게임 자료 번들 검사 건너뜀 — {path.relative_to(ROOT)} 가 없습니다(먼저 빌드)")
+            return 1
+    src = bundle.read_text(encoding="utf-8")
+    if "localStorage" in src:
+        problems.append("자료 번들이 localStorage 를 건드립니다 — 자료는 읽기 전용이어야 합니다")
+
+    ctx = quickjs.Context()
+    ctx.eval('var window = globalThis;')
+    # 두 번째 게임이 붙어도 앞 게임 자료를 지우지 않는지 먼저 확인합니다.
+    ctx.eval('window.NEXA_GAME_DATA = { "another-game": { meta: { slug: "another-game" } } };')
+    ctx.eval(src)
+
+    if not ctx.eval('typeof window.NEXA_GAME_DATA === "object" && window.NEXA_GAME_DATA !== null'):
+        problems.append("window.NEXA_GAME_DATA 가 등록되지 않음")
+        return 1
+    if not ctx.eval('!!window.NEXA_GAME_DATA["another-game"]'):
+        problems.append("다른 게임 자료를 덮어썼습니다 — 게임별 키로 나뉘어야 합니다")
+
+    # 허브가 쓰는 접근 함수(SP_SECTION)를 그대로 재현해 봅니다.
+    ctx.eval('''
+      var SP_DATA = (window.NEXA_GAME_DATA || {})["silver-palace"] || {};
+      function SP_SECTION(group, name) { var s = SP_DATA[group] || {}; return s[name]; }
+    ''')
+    summary = json.loads(ctx.eval(r'''JSON.stringify({
+      roster: (SP_SECTION("characters", "roster") || []).length,
+      free: (SP_SECTION("characters", "roster") || []).filter(function (c) { return c.obtain === "free"; }).length,
+      guide: Object.keys(SP_SECTION("characters", "guide") || {}).length,
+      aka: Object.keys(SP_SECTION("characters", "aka") || {}).length,
+      attrs: Object.keys(SP_SECTION("attributes", "info") || {}).length,
+      roles: (SP_SECTION("attributes", "roleOrder") || []).length,
+      resonance: Object.keys(SP_SECTION("attributes", "resonance") || {}).length,
+      bosses: (SP_SECTION("bosses", "resist") || []).length,
+      bossRows: (SP_SECTION("bosses", "resist") || []).map(function (b) { return b.row; })
+        .filter(function (v, i, a) { return a.indexOf(v) === i; }).length,
+      missions: (SP_SECTION("missions", "rows") || []).length,
+      factsTotal: SP_DATA.facts.roster.total,
+      missingSection: SP_SECTION("nope", "x") === undefined,
+      firstCharacter: SP_DATA.characters.roster[0].name,
+      lastBossAttr: SP_DATA.bosses.resist[SP_DATA.bosses.resist.length - 1].attr
+    })'''))
+    expected_counts = {"roster": 20, "free": 6, "guide": 20, "aka": 6, "attrs": 7, "roles": 4,
+                       "resonance": 7, "bosses": 13, "bossRows": 12, "missions": 52}
+    for key, expected in expected_counts.items():
+        if summary[key] != expected:
+            problems.append(f"번들 {key} = {summary[key]} (기대 {expected})")
+    if summary["factsTotal"] != summary["roster"]:
+        problems.append(f"facts.roster.total({summary['factsTotal']}) 과 실제 로스터({summary['roster']}) 불일치")
+    if summary["firstCharacter"] != "탐정":
+        problems.append(f"첫 캐릭터 = {summary['firstCharacter']!r} (기대 '탐정')")
+    if summary["lastBossAttr"] != "ignis":
+        problems.append(f"마지막 보스 속성 = {summary['lastBossAttr']!r} (기대 'ignis')")
+    if not summary["missingSection"]:
+        problems.append("없는 섹션 조회가 undefined 가 아님 — 허브의 || [] 폴백이 동작하지 않습니다")
+
+    # 번들 == SSOT(JSON) 값 대조 — 파이썬 쪽에서 정규화해 같은지 봅니다.
+    ssot = json.loads(bundle_json.read_text(encoding="utf-8"))
+    bundle_sections = json.loads(ctx.eval(
+        'JSON.stringify({characters: window.NEXA_GAME_DATA["silver-palace"].characters,'
+        'attributes: window.NEXA_GAME_DATA["silver-palace"].attributes,'
+        'bosses: window.NEXA_GAME_DATA["silver-palace"].bosses,'
+        'missions: window.NEXA_GAME_DATA["silver-palace"].missions})'))
+    for section in ("characters", "attributes", "bosses", "missions"):
+        if bundle_sections[section] != ssot[section]:
+            problems.append(f"번들 {section} 이 SSOT JSON 과 다릅니다")
+
+    # 허브가 자료를 다시 들고 있지 않은지
+    hub_src = hub.read_text(encoding="utf-8")
+    for name in ("ROSTER", "BOSS_RESIST", "CHAR_GUIDE", "sheetRows", "ATTR_RESONANCE"):
+        if re.search(r"\b(?:const|let)\s+" + name + r"\s*=\s*[\[{]", hub_src):
+            problems.append(f"허브에 {name} 자료가 남아 있습니다(B-2)")
+    if 'SP_SECTION("characters", "roster")' not in hub_src:
+        problems.append("허브가 자료를 SP_SECTION 으로 읽지 않습니다")
+    if "/assets/data/game-data/silver-palace.js" not in hub_src:
+        problems.append("허브에 자료 번들 script 태그가 없습니다")
+
+    print(f"[js] 게임 자료 단일화(B-2: 번들==SSOT·허브 무하드코딩·게임별 키 분리) — "
+          f"{'OK' if not problems else '오류'}")
+    for problem in problems:
+        print(f"[js] 실패: {problem}", file=sys.stderr)
+    return 0 if not problems else 1
+
+
 def run_feed_personalization() -> int:
     html = (ROOT / "site" / "extra" / "feed" / "index.html").read_text(encoding="utf-8")
     scripts = re.findall(r"<script>([\s\S]*?)</script>", html)
@@ -2869,7 +2963,7 @@ def main() -> int:
         run_nexa_sync(), run_shared_data(), run_today(), run_onboarding(),
         run_hub_tools(), run_app(), run_ux_regressions(), run_hub_scroll_restoration(),
         run_home_v2_regressions(), run_home_v3_final_regressions(),
-        run_feed_personalization(),
+        run_feed_personalization(), run_game_data_v1(),
     ]
     if any(codes):
         print("[js] 일부 테스트 실패", file=sys.stderr)

@@ -1,7 +1,9 @@
 # HANDOFF.md — 다음 AI가 30초 안에 이어받는 문서
 
-> 최종 갱신 **2026-12-18 10:00 KST** · 운영 `https://goldmir-95.github.io/`
-> 시작 순서: **[AGENTS.md](AGENTS.md) → 이 문서(`HANDOFF.md`) → [FILE_MAP.md](FILE_MAP.md)**
+> 최종 갱신 **2026-12-18 11:20 KST** · 운영 `https://goldmir-95.github.io/`
+> 시작 순서: **[AGENTS.md](AGENTS.md) → 이 문서(`HANDOFF.md`) → [FILE_MAP.md](FILE_MAP.md)** → 게임 자료를 만질 때 [docs/UNIFIED-GAME-DATA.md](docs/UNIFIED-GAME-DATA.md)
+
+> 업무 019-A — 게임 자료 단일화(SSOT) 1차: 실버 팰리스 허브의 인라인 자료 14종(103 KB)을 `data/game-data/silver-palace/*.json` 으로 옮기고 빌드가 번들을 만들게 했습니다(B-2 부분 해결). 화면·동작·저장 데이터는 전/후 실브라우저 대조에서 차이 0건.
 
 > PR #18 추가 검수 — 피드 검색창 공백 삭제 문제 수정. 한 글자씩 입력하는 회귀 테스트를 추가했고 390px·1280px에서 검색어 입력, 새로고침 복원, 지우기를 확인했다.
 
@@ -16,17 +18,17 @@
 | 항목 | 현재 상태 |
 |---|---|
 | **운영 저장소 URL** | `https://github.com/GoldMir-95/goldmir-95.github.io.git` (별칭 무관, `git remote -v`로 URL 확인) |
-| **최신 운영 배포 (`source`)** | `7adb22e` (PR #18 병합 — `/feed/` 관심 게임 개인화(`B-1`) 해결·업데이트 피드 UX 고도화) |
+| **최신 운영 배포 (`source`)** | `b7e1ef4` (PR #19 병합 — 업무 018-B 이미지 시스템·카드 UX) |
 | **롤백 아카이브 (`main`)** | `5ca217a` (직접 push 금지, 비상 롤백 전용) |
-| **현재 작업 브랜치** | `feat/game-visual-upgrade-v2` (기준 `source` = `7adb22e` 병합 완료, **PR #19 업무 018-B 검토 대기 — 미병합**) |
-| **진행 중인 업무 번호** | 업무 018-B — 전체 게임 이미지 시스템 확대(커버 슬롯) 및 게임 카드 UX 고도화 (PR #19 검토 대기) |
-| **마지막 완료 작업** | 12-18 업무 018-A(`source` 병합 `7adb22e`): `/feed/` 즐겨찾기·캘린더 중복 제거 합산 및 출처 분리 표기(`B-1` 해결), 미설정 설정 유도, 동시 필터·저장/복원(`nexa:feed:filters:v1`)·빈 결과 원클릭 복구·중요 공지 구분·타 탭/bfcache 동기화 + 회귀 테스트(#21) 추가. 12-18 업무 018-B(`feat/game-visual-upgrade-v2`): 커버 슬롯(`data-cover-slot`)을 전체 게임·도구·빠른 도구·관심 게임 설정·검색 결과·내 게임 카드(홈 1언어 64개)까지 확대 + `NXS.coverFail`/`sweepCovers` 자체 제작 대체 타일 + `NXS.hueOf()` CSS 변수(`var(--el-*)`) 해석(원신 속성 8색) + ★ 44×44px·게임명 aria-label·포커스 링·제목 2줄 클램프·모바일 상태 칩 정렬·도구 카드 커버 썸네일 |
-| **미완료 작업** | ① 업무 018-B PR #19 검토·승인 후 `source` 병합·배포 ② 코드·일정 자동 수집(업무 012 설계만) ③ 허브 데이터 단일화·테스트 확대(`B-2`·`B-5`) |
-| **다음 작업 우선순위** | 1) 업무 018-B PR #19 검토·승인 2) 허브 데이터 단일화(`B-2`·`B-5`) 3) 콘텐츠 신선도 자동화(`B-6`) |
-| **미해결 오류 요약** | `B-2`(허브·가이드 이중 데이터), `B-5`(허브 인라인 JS 테스트 잔여 공백), `B-6`(콘텐츠 신선도 수동) — `B-1`·`B-15`·`B-16`·`B-17`·`B-18`·`B-19`는 해결. 전체는 [BUGS.md](BUGS.md) |
-| **최신 검증 결과** | PR #19 브랜치에 최신 `source`(`7adb22e`) 병합 후 재검증 — `build.py --clean` · `check_build.py` **오류 0 / 경고 0**(콘텐츠 114 · HTML 135) · `run_js_tests.py -W error` **21종 통과**(PR #18 `/feed/` 개인화·검색공백 회귀 포함) · `verify_codes_b19.py` **통과** · `verify_images.py` **오류 0 / 경고 0**(허브 14종 · 대표 이미지 18장) · Playwright Chromium `/ko/`·`/feed/`·`/my/`·`/en/`·`/zh-hant/` × 390/1280 **10회 로드 200**(로컬 리소스 오류 0·가로 넘침 0) · 홈 커버 슬롯 64 전부 대체 타일 전환(강제 실패) · `/feed/` 관심 합산 `즐겨찾기 1 · 캘린더 2 · 중복 1 제외`→타 탭 즐겨찾기 추가 시 3개 즉시 반영 · 필터 저장/복원·검색 `업데이트 알림` 공백 유지 OK |
-| **관련 PR** | 병합 완료: PR #1~#5, #11, #13~#18(`7adb22e`) · 검토 대기: **PR #19 (업무 018-B, `feat/game-visual-upgrade-v2`)** |
-| **다른 AI 주의사항** | `dist/`·`main` 직접 수정 금지 · `.github/workflows/*` 임의 변경 금지 · Pickle 정각 자동화 `paused: true` 유지 · **WIP 상태 `source` 병합·운영 배포 절대 금지** · Pickle 담당 이미지 시스템(`nexa-image-system.*`·`data/image-registry.json`) 및 카드 디자인 임의 변경 금지 · `HANDOFF.md`·`CHANGELOG.md`·`dist/**`가 겹치는 PR은 최신 `source`를 병합한 뒤 `build.py --clean` 재빌드로만 정리(수동 `dist` 병합 금지) · `lol-data.new.json`은 이번 릴리스에서 제외 · **브라우저 검증 환경**: 이 워크스페이스 Chromium은 `libnspr4` 등 시스템 라이브러리가 없어 그대로는 실행되지 않는다. Debian trixie `.deb`를 풀어 둔 `/workspace/.deblibs/root/usr/lib/x86_64-linux-gnu`를 `LD_LIBRARY_PATH`에 넣으면 Playwright가 뜬다(검증 스크립트 `/workspace/.qa-b19/browser_check.py`). |
+| **현재 작업 브랜치** | `feat/unified-game-data-v1` (기준 `source` = `b7e1ef4`, **PR 검토 대기 — 미병합**) |
+| **진행 중인 업무 번호** | 업무 019-A — 게임 데이터 구조 통일 1차(조사·설계·대표 1종 적용) |
+| **마지막 완료 작업** | 12-18 업무 019-A: 실버 팰리스 자료 14종(103,054 B)을 `data/game-data/silver-palace/*.json`(SSOT)으로 이전, `scripts/game_data.py` 로더 + `build.py` 번들 생성, `check_build.py check_game_data`·`tests/verify_game_data_v1.py`·`run_game_data_v1` 회귀 추가. HTML -28.2%(367,750→266,305 B), 번들 99,465 B · 설계 [docs/UNIFIED-GAME-DATA.md](docs/UNIFIED-GAME-DATA.md) |
+| **미완료 작업** | ① 업무 019-A PR 검토·승인 후 `source` 병합·배포 ② 나머지 13종 자료 이전(B-2 2차 A/B)·가이드 문장 빌드 치환(2차 C) ③ 플랫폼 허브끼리 중복(`my`·`calendar`·`feed`) ④ 코드·일정 자동 수집(업무 012 설계만) |
+| **다음 작업 우선순위** | 1) PR 검토·승인 2) 2차 A(JSON 섬형 6종 이전) 3) B-6 콘텐츠 신선도 자동화 |
+| **미해결 오류 요약** | `B-2`(실버 팰리스만 해결, 13종 남음), `B-5`(허브 조작 코드 테스트 잔여 — 자료 검사는 해소), `B-6`(콘텐츠 신선도 수동) — `B-1`·`B-15`·`B-16`·`B-17`·`B-18`·`B-19`는 해결. 전체는 [BUGS.md](BUGS.md) |
+| **최신 검증 결과** | `build.py --clean` · `check_build.py` **오류 0/경고 0**(콘텐츠 114·HTML 135) · `run_js_tests.py -W error` **22종 통과** · `verify_codes_b19.py` 통과 · `verify_images.py` **0/0** · `verify_game_data_v1.py` 통과(음성 테스트 11종·보스 표 12행 대조·문장 사실 71회 대조) · Playwright Chromium 1280×900/390×844 전/후 대조 **의미 있는 차이 0건**(가로 넘침 0·콘솔 오류 0, 외부 giscus 404는 기존 동일) |
+| **관련 PR** | 병합 완료: PR #1~#5, #11, #13~#19(`b7e1ef4`) · 검토 대기: **PR (업무 019-A, `feat/unified-game-data-v1`)** |
+| **다른 AI 주의사항** | `dist/`·`main` 직접 수정 금지 · `.github/workflows/*` 임의 변경 금지 · Pickle 정각 자동화 `paused: true` 유지 · **WIP 상태 `source` 병합·운영 배포 절대 금지** · **게임 자료는 `data/game-data/<slug>/*.json` 만 고치고 허브 HTML 에 값을 다시 적지 말 것(빌드가 오류로 잡음)** — 허브 추가/수정 시 [docs/UNIFIED-GAME-DATA.md](docs/UNIFIED-GAME-DATA.md) · Pickle 담당 이미지 시스템(`nexa-image-system.*`·`data/image-registry.json`) 및 카드 디자인 임의 변경 금지 · `HANDOFF.md`·`CHANGELOG.md`·`dist/**`가 겹치는 PR은 최신 `source`를 병합한 뒤 `build.py --clean` 재빌드로만 정리(수동 `dist` 병합 금지) · `lol-data.new.json`은 이번 릴리스에서 제외 · **브라우저 검증 환경**: 이 워크스페이스 Chromium은 `libnspr4` 등 시스템 라이브러리가 없어 그대로는 실행되지 않는다. Debian trixie `.deb`를 풀어 둔 `/workspace/.deblibs/root/usr/lib/x86_64-linux-gnu`를 `LD_LIBRARY_PATH`에 넣으면 Playwright가 뜬다(검증 스크립트 `/workspace/.qa-b19/browser_check.py`). |
 
 ---
 
@@ -53,6 +55,7 @@ PC·모바일·다른 AI(Gemini / Pickle / ChatGPT) 간 전환 시 특정 기기
 
 | 시점 | 내용 | 커밋 / PR |
 |---|---|---|
+| 12-18 11:20 | **업무 019-A: 게임 자료 단일화(SSOT) 1차**: 실버 팰리스 인라인 자료 14종(103,054 B)을 `data/game-data/silver-palace/*.json` 으로 이전, `scripts/game_data.py` 로더·`build.py` 번들 생성, `check_build.py check_game_data`(번들 최신성·허브 하드코딩·문장 숫자) + `tests/verify_game_data_v1.py` + `run_game_data_v1` 추가. HTML -28.2%(367,750→266,305 B, gzip -32.3%)·번들 99,465 B. `check_build.py` 0/0 · JS 22종 · 실브라우저 전/후 대조 차이 0건 | `feat/unified-game-data-v1` (PR 검토 대기) |
 | 12-18 10:05 | **업무 018-B: 전체 게임 이미지 시스템 확대 및 게임 카드 UX 고도화**: `data-cover-slot`을 전체 게임 카드 18·도구 카드 17·빠른 도구 9·관심 게임 설정 12·검색 결과·내 게임 카드까지 확대(홈 1언어 64슬롯), `NXS v1.1.0`(`hueOf` CSS 변수 해석·`coverFail`·`sweepCovers`·`.cover-fallback` 대체 타일), ★ 44×44px·게임명 `aria-label`·`:focus-visible` 게임 색 링·제목 2줄 클램프·모바일 상태 칩 정렬·도구 카드 커버 썸네일. `build.py --clean`/`check_build.py` 0/0/`run_js_tests.py` 20종/`verify_codes_b19.py`/`verify_images.py` 통과, Playwright 12로드 + 커버 강제 실패 64/64 + 허브 14종·랜딩 7종 통과 | `feat/game-visual-upgrade-v2` (PR 검토 대기) |
 | 12-17 14:50 | **업무 015 통합 릴리스**: PR #6(`f6f0a2c`)·PR #7(`8c0c77b`)·PR #12(`fac2625`)를 `source` `fab1188` 기준 통합 브랜치에 순차 `--no-ff` 병합, `lol-data.new.json` 변경 제외, 문서 양쪽 보존, `dist` 전체 재빌드 · `build.py --clean`/`check_build.py`(오류 0·경고 0)/`run_js_tests.py`(20종)/`verify_codes_b19.py` 통과, 6화면 실브라우저 확인 | `release/integrate-pr-6-7-12-20261217` (통합 PR) |
 | 12-17 12:00 | **PR #6 추가 리뷰 반영**: 최신 `source`(`fab1188`) 병합(양쪽 기록 보존, dist 재빌드) · `summarize()` 3번째 인자 게임 범위 · 코드 센터 KPI/요약/`#rail-soon`을 선택 게임으로 재그림 · MY 요약 임박 수 범위·전체 참고치 병기 · `visibilitychange`/`focus`/`pageshow`에서 저장값 변화 없이 현재 시각 재집계 · 회귀 테스트 확장(전체 2 → A 선택 1 → 사용 0 → 취소 1 → 만료 후 탭 복귀 0) | `fix/content-freshness-20261217` (PR #6) |
@@ -90,7 +93,7 @@ PC·모바일·다른 AI(Gemini / Pickle / ChatGPT) 간 전환 시 특정 기기
 
 | 순위 | 항목 | 근거/메모 |
 |---|---|---|
-| 1 | **허브 데이터 단일화·테스트 확대(로드맵 #10 잔여)** | `calendar`/`feed`/`my` 데이터 JSON 단일화 및 허브 인라인 JS 테스트(`B-2`·`B-5`) |
+| 1 | **허브 자료 이전 2차(로드맵 #10 잔여)** | 실버 팰리스 1종 완료(`B-2`). JSON 섬형 6종(lol·tft·pokemon·sts2·maplestory·arc-raiders) → 인라인 상수형 3종(genshin·starrail·wuwa) → 가이드 문장 치환 → 플랫폼 허브 통합. [docs/UNIFIED-GAME-DATA.md](docs/UNIFIED-GAME-DATA.md) 6장 |
 | 2 | **`scripts/build.py` 점진적 모듈화** | `EXTRA_APPS`→`apps.json` 이관 및 `scripts/builder/` 분리(`dist/` 바이트 동등성 게이트 유지) |
 | 3 | **게임 허브 다국어(#20)** | 허브 14종이 한국어 단일. 홈에서 `KR` 사전 안내 추가 완료, 다음 단계로 1개(`silver-palace`)부터 `/{lang}/` 실험 권장 |
 | 4 | **ICS/알림(#13·#12) · 뽑기/천장 계산기(#14) · `/feed/` 관심 게임 분리(`B-1`)** | 기존 캘린더·공유 패턴 재사용 |

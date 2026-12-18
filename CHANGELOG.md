@@ -7,6 +7,17 @@
 
 ## 2026-12-18
 
+### 11:20 — 업무 019-A: 게임 자료 단일화(SSOT) 1차 — 실버 팰리스 적용 (브랜치 `feat/unified-game-data-v1`, PR 검토 대기)
+- **기준**: `source` `b7e1ef43b41a6f9d0602358ecbe02c567c0a96eb` (원격 SHA 재확인) · 별도 worktree 작업 · `source`/`main` 직접 수정·병합·배포·force push 없음 · 이슈 #20(홈 인라인 검색) 미포함.
+- **전수 조사** (`docs/UNIFIED-GAME-DATA.md` 1장): 허브 14종 + `data/guides/` 를 훑어 자료 위치·크기·중복을 표로 정리. 인라인 JS 상수형(silver-palace 103 KB·starrail ~50 KB·genshin ~25 KB·wuwa ~23 KB), JSON 섬형(lol 57.8 KB·tft 60.3 KB·sts2 27.7 KB·pokemon 25.9 KB·arc-raiders 22.5 KB·maplestory 18.0 KB), 허브↔가이드 문장 중복(실버 팰리스 18편), 허브↔허브 중복(`my`·`calendar`·`feed`) 네 형태로 분류.
+- **공통 구조 설계·구현**: `data/game-data/<slug>/*.json`(meta·characters·attributes·bosses·missions·facts)을 SSOT 로 두고, 새 로더 `scripts/game_data.py` 가 스키마·참조·중복을 검증한 뒤 `dist/assets/data/game-data/<slug>.js`(`window.NEXA_GAME_DATA["<slug>"]`)와 같은 내용의 `.json`, `index.json` 을 만든다(`build.py` 는 `copy_static()` 뒤에서 호출 — dist 수동 편집 금지 규칙 유지). 리딤 코드의 `nexa-shared-data.js` 패턴(빌드 산출 JS + 전역 객체)을 그대로 따랐고, 렌더는 여전히 동기라 첫 화면·동작이 바뀌지 않는다.
+- **대표 게임 1종 적용**: 실버 팰리스 허브의 인라인 자료 14종(`sheetRows` 78,981 B·`CHAR_GUIDE` 13,658 B·`ROSTER` 6,411 B·`BOSS_RESIST`·`ATTR_*`·`ROLE_*`·`SQUAD_ROLE_*`·`ROSTER_AKA`, 합계 **103,054 B**)을 JSON 으로 이전. 허브는 `SP_DATA`/`SP_SECTION()` 2줄 접근으로 읽고, 번들을 못 읽으면 `console.error` + 빈 값 폴백으로 페이지가 죽지 않게 했다. `localStorage` 키(`sp_favs`·`sp_steps`·`sp_squad`·`sp_theme`·`nexa:sp:roster:v1`·`nexa:sp:party:v1`·`nexa:sp:squad2:v1`)는 그대로.
+- **전후 용량(실측)**: `site/extra/silver-palace/index.html` 360,098→258,663 B(**-28.2%**, 5,143→3,795줄) · `dist/silver-palace/index.html` 367,750→266,305 B(-27.6%, gzip 92,482→62,616 = -32.3%) · 신규 `silver-palace.js` 99,465 B(gzip 30,956) · 두 파일 gzip 합 92,482→93,573 B(**+1.2%**, 요청 1회 추가) · `dist` 파일 182→185.
+- **드리프트 방지 게이트**: `check_build.py` 에 `check_game_data` 추가 — ⑴ dist 번들이 JSON 과 바이트까지 같은지(수동 편집 차단) ⑵ 허브 HTML 에 `inline_guard`(ROSTER·BOSS_RESIST·CHAR_GUIDE·sheetRows·ATTR_* 등)가 리터럴로 다시 들어오면 오류 ⑶ 문장 속 숫자(`캐릭터 N명`·`보스 N종`·`N속성`·`게이트 N종`·`활력 상한`·`한정 천장`)를 SSOT 계산값과 대조해 다르면 오류. 1차 대조량: 게이트 17·로스터 15·보스 표 15·속성 20·천장 2·활력 2회(허브+가이드 18편 합계).
+- **회귀 테스트**: `tests/verify_game_data_v1.py` 신규(정합성 + 음성 테스트 11종 + 보스 표 행 id·속성 ↔ `bosses.json` 대조 + 번들 최신성 + 저장 키 존재) · `tests/run_js_tests.py` 에 `run_game_data_v1` 추가(quickjs 로 번들 실행 — 로스터 20·무료 6·속성 7·보스 표 12행·임무 52건, 첫 캐릭터·마지막 보스 속성, 게임별 키 분리, 번들==SSOT, 허브 무하드코딩).
+- **검증**: `build.py --clean` · `check_build.py` **오류 0·경고 0**(콘텐츠 114·HTML 135) · `run_js_tests.py -W error` **22종 통과** · `verify_codes_b19.py` 통과 · `verify_images.py` 오류 0·경고 0 · 신규 `verify_game_data_v1.py` 통과 · Playwright Chromium 1280×900·390×844 전/후 대조(같은 시드로 도감·임무 검색/상세·`jumpToBoss`·무료 파티 프리셋·활력·천장·추리·루틴·가이드 탭 순회) **의미 있는 차이 0건**, 가로 넘침 0, 콘솔 오류 0(외부 `giscus.app` 404 2건은 전/후 동일한 기존 현상).
+- **남은 일**: 나머지 13종 이전(2차 A/B), 가이드 18편 문장의 빌드 치환(2차 C), 플랫폼 허브끼리 중복(3차). 상세는 `docs/UNIFIED-GAME-DATA.md` 6장.
+
 ### 10:05 — 업무 018-B: 전체 게임 이미지 시스템 확대 및 게임 카드 UX 고도화 (브랜치 `feat/game-visual-upgrade-v2`, PR #19 검토 대기)
 - **기준**: `source` `9f00d15166156ca06bcfecc5e9812b5f036a4d34` · 제약 준수: `/feed/` 피드 로직·`site/static/js/today.js`·MY `localStorage` 스키마/키 미수정.
 - **커버 슬롯(`data-cover-slot`) 전면 확대** (`scripts/build.py`, `site/static/js/search.js`, `site/static/js/hub.js`, `data/image-registry.json`): 홈 추천 카드 8 → 전체 게임 카드 18 · 도구 카드 17 · 빠른 도구 9 · 관심 게임 설정 12 · 통합 검색 결과 · 내 게임 카드까지 확대(홈 1개 언어 기준 64개 슬롯). 대표 이미지가 없거나 로딩에 실패하면(`NXS.coverFail`) 같은 박스의 자체 제작 대체 타일(`.cover-fallback`: 게임 색 그라데이션 + 문자 마크 + 게임명)로 자동 전환되고, 늦게 실패한 이미지도 `NXS.sweepCovers()`가 회수.

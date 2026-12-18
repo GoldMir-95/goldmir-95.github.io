@@ -54,6 +54,9 @@ import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import game_data  # noqa: E402  (게임 자료 SSOT 로더 — data/game-data/ → assets/data/game-data/)
+
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 GAMES_DIR = DATA / "games"
@@ -4714,6 +4717,9 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
             shutil.rmtree(dst)
         shutil.copytree(src, dst)
         self.write_og_alias(dst)
+        # 게임 자료 SSOT(data/game-data/)를 assets/ 아래 번들로 만듭니다(B-2).
+        # copy_static 이 assets/ 를 통째로 지우므로 반드시 그 뒤에 씁니다.
+        game_data.write_bundles(DIST)
         return sum(1 for p in dst.rglob("*") if p.is_file())
 
     def write_og_alias(self, dst: Path) -> None:

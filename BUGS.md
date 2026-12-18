@@ -1,6 +1,6 @@
 # BUGS.md — 알려진 이슈 · 함정 · 손대면 안 되는 것
 
-마지막 확인: 2026-12-16 15:05 KST. 여기 적힌 것은 코드·라이브·git 상태를 직접 확인한 사실입니다.
+마지막 확인: 2026-12-18 11:20 KST. 여기 적힌 것은 코드·라이브·git 상태를 직접 확인한 사실입니다.
 "검증 필요"라고 적힌 항목은 아직 재현·수정하지 않은 **후보** 입니다.
 
 ---
@@ -28,14 +28,21 @@
 - 증상(해결 전): 홈·MY 즐겨찾기(`nexa:favs:v1`)와 캘린더 게임 선택(`nexa:cal:games`)의 합산 출처가 불명확했고, 우측 레일 문구가 합집합 개수를 `즐겨찾기(N개)`로 오표기했다. 관심 게임 0개 시 설정 바로가기도 없었다.
 - 해결: `site/extra/feed/index.html`에 `loadInterestSummary()`를 도입해 두 저장소를 `GAME_ORDER` 기준으로 중복 제거 합산하고, 출처별 수치(`즐겨찾기 X · 캘린더 Y · 중복 Z 제외`)와 배지(`★`·`일정`·`★·일정`)를 정확히 분리 표기했다. 기존 저장 데이터는 변형하지 않으며, 손상 JSON 무시·`pageshow`/`focus`/타 탭 동기화·미설정 시 설정 링크(`홈에서 선택`·`MY 즐겨찾기`·`캘린더 설정`)를 추가하고 `tests/run_js_tests.py`(`run_feed_personalization`) 회귀 테스트를 구축했다.
 
-### B-2. 게임별 데이터가 허브 HTML 안 인라인 JSON·JS 상수로 흩어져 있다
-- 예: 실버 팰리스 `ROSTER`·`BOSS_RESIST`·게이트/보스 표가 `site/extra/silver-palace/index.html`(5,011줄) 안에,
-  LoL·포켓몬·TFT·메이플·슬더스2도 각 `index.html` 의 `<script type="application/json">` 블록에.
-  같은 수치가 `data/guides/*.json` 본문에도 있어 **이중 관리** 상태.
-- 위험: 가이드만 고치고 허브를 안 고치면 화면 간 수치가 갈라진다(실제로 '읽기 시간 12분→18분',
-  '무료 캐릭터 3명→6명' 같은 드리프트가 있었다).
-- 할 일: 리딤 코드처럼 `site/static/js/nexa-shared-data.js` 패턴으로 게임별 데이터 JSON을 밖으로 빼고
-  허브·가이드 빌드가 같은 파일을 읽게 한다(로드맵 #10).
+### B-2. 게임별 데이터가 허브 HTML 안 인라인 JSON·JS 상수로 흩어져 있다 — **1차 적용 완료(2026-12-18): 실버 팰리스 1종, 나머지 13종 남음**
+- **현재 상태(1차)** — `silver-palace` 는 자료를 허브 안에 들지 않습니다. `data/game-data/silver-palace/*.json`
+  (meta·characters·attributes·bosses·missions·facts)이 유일한 원본이고, `scripts/game_data.py` + `build.py` 가
+  `dist/assets/data/game-data/silver-palace.js`(`window.NEXA_GAME_DATA["silver-palace"]`)를 만들어 허브가 그것만 읽습니다.
+  인라인 자료 14종 103,054 B 제거(HTML -28.2%) · 설계·전수 조사·확장 계획은 [docs/UNIFIED-GAME-DATA.md](docs/UNIFIED-GAME-DATA.md).
+- **드리프트 방지(검사로 강제)** — `check_build.py check_game_data` 가 ⑴ dist 번들 ↔ JSON 바이트 일치 ⑵ 허브에
+  `inline_guard` 이름(ROSTER·BOSS_RESIST·CHAR_GUIDE·sheetRows·ATTR_* 등)이 리터럴로 다시 들어오면 오류
+  ⑶ 문장 속 숫자(`캐릭터 N명`·`보스 N종`·`N속성`·`게이트 N종`·`활력 상한`·`한정 천장`)가 SSOT 계산값과 다르면 오류를 냅니다.
+  `tests/verify_game_data_v1.py` 는 보스 표 행 id·속성 ↔ `bosses.json` 까지 대조합니다.
+- **남은 것** — ① lol·tft·pokemon·sts2·maplestory·arc-raiders(JSON 섬형)와 genshin·starrail·wuwa(인라인 상수형)를
+  같은 규칙으로 이전 ② 가이드 18편의 문장 숫자를 빌드 치환(`{{fact:…}}`)으로 바꿔 대조 규칙을 없애기
+  ③ `my`·`calendar`·`feed` 가 서로 들고 있는 게임 목록·일정·소식 통합(플랫폼 자료).
+- 원래 기록: 실버 팰리스 `ROSTER`·`BOSS_RESIST`·게이트/보스 표가 `index.html`(5,143줄) 안에, LoL·포켓몬·TFT·메이플·슬더스2도
+  각 `index.html` 의 `<script type="application/json">` 블록에, 같은 수치가 `data/guides/*.json` 본문에도 있어 **이중 관리** 상태였다.
+  실제로 '읽기 시간 12분→18분', '무료 캐릭터 3명→6명' 같은 드리프트가 있었다.
 
 ### B-3. sitemap `lastmod` 가 모든 URL에서 빌드 날짜
 - `Site.build_sitemap()` 이 `<lastmod>{build_date}</lastmod>` 를 전 항목에 쓴다. 가이드 `updated_at` 을 쓰지 않는다.
@@ -46,10 +53,14 @@
 - `dist/_headers` 는 Cloudflare Pages·Netlify 규약. 현재 호스팅(GitHub Pages)은 무시한다.
 - 캐시·보안 헤더를 실제로 적용하려면 Cloudflare Pages 로 옮기거나 메타 태그/CSP를 HTML에 넣어야 한다.
 
-### B-5. 자동 테스트 공백 — 공통 JS·UX·허브 스크롤·홈 V3·피드 개인화 회귀 해소(2026-12-18), 허브 인라인 JS 잔여
-- `tests/run_js_tests.py` 는 기존 10종 + 공통 JS 6종 + UX 회귀 + 6허브 스크롤 회귀 + 홈 V2/V3 최종 UX 회귀 + `/feed/` 개인화 회귀로 **총 21종** 확대되었고, `scripts/check_build.py` 에 `check_today_stats` 게이트가 추가됐다.
-- **남은 테스트 공백**: `site/extra/*` 14개 허브의 인라인 스크립트 전체(6개 허브 스크롤/탭 및 `/feed/` 개인화 회귀 제외).
-- 허브 인라인 스크립트를 고치면 **브라우저에서 직접** 확인해야 한다(최소 390px·1280px 두 폭, 콘솔 에러 0).
+### B-5. 자동 테스트 공백 — 공통 JS·UX·허브 스크롤·홈 V3·피드 개인화·게임 자료 회귀 해소(2026-12-18), 허브 조작 코드 잔여
+- `tests/run_js_tests.py` 는 기존 10종 + 공통 JS 6종 + UX 회귀 + 6허브 스크롤 회귀 + 홈 V2/V3 최종 UX 회귀 + `/feed/` 개인화 회귀
+  + **게임 자료 단일화(`run_game_data_v1`)** 로 **총 22종**이며, `scripts/check_build.py` 에 `check_today_stats`·`check_game_data` 게이트가 있다.
+- 2026-12-18 업무 019-A 로 실버 팰리스 **자료**는 DOM 없이 검증됩니다(`tests/verify_game_data_v1.py` + `run_game_data_v1`:
+  스키마·참조·중복, 검사기 음성 테스트 11종, 보스 표 ↔ 자료 대조, 번들==SSOT, 게임별 키 분리).
+- **남은 테스트 공백**: `site/extra/*` 14개 허브의 **화면 조작 인라인 스크립트**(탭·필터·모달·계산기 클릭 경로).
+  자료가 JSON 으로 나간 뒤에도 이 부분은 브라우저에서 직접 확인해야 한다(최소 390px·1280px, 콘솔 오류 0).
+  1차에서는 전/후 dist 를 같은 질문으로 찍는 Playwright 대조로 대신했다(`docs/UNIFIED-GAME-DATA.md` 4.3).
 
 ### B-6. 콘텐츠 신선도가 수동이다 — **2026-12-17 재확인**
 - `scripts/fetch_updates.py` 는 살아 있지만 **마지막 실행 기록이 2026-12-03**(`reports/last_run.json`)이고,
