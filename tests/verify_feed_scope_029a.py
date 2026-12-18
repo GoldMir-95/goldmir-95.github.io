@@ -22,6 +22,13 @@
   D. 새로고침 · 초기화
     1) 보기 필터·명시 추가 결과 새로고침(재로드) 유지
     2) 전체 보기(resetGames)/전체 칩 → 보기 필터만 {} 로 초기화, 즐겨찾기·과거 저장값·피드 관심 게임 무영향
+  E. 즐겨찾기 추가 경로 읽기/쓰기 실패 (PR #41 리뷰 반영)
+    1) 읽기 실패(getItem throw): 키 부재(null)와 구분해 쓰기 즉시 중단, 기존 값 보존,
+       성공 안내 없음(실패 안내 표시), 동기화 이벤트 0회
+    2) 쓰기 실패(setItem throw): 기존 값 보존, 성공 안내 없음("저장하지 못했습니다" 표시),
+       동기화 이벤트 0회
+    3) 각 실패 뒤 저장 가능 상태에서 재시도 시 기존 명조와 새 원신이 각각 한 번씩 남고
+       새로고침(재로드) 후에도 유지
 """
 #!/usr/bin/env python3
 from __future__ import annotations
@@ -187,7 +194,15 @@ window.matchMedia = function () { return { matches: false, addEventListener: fun
 window.scrollTo = function () {};
 window.navigator = { clipboard: null, language: "ko-KR" };
 window.__syncCallbacks = [];
-window.NexaSync = { on: function (keys, fn) { window.__syncCallbacks.push({ keys: keys, fn: fn }); return function () {}; } };
+window.__syncDispatches = [];
+window.dispatchEvent = function (ev) { window.__syncDispatches.push(ev && ev.type ? ev.type : "unknown"); return true; };
+window.NexaSync = {
+  on: function (keys, fn) { window.__syncCallbacks.push({ keys: keys, fn: fn }); return function () {}; },
+  emit: function (key) {
+    window.dispatchEvent({ type: "nexasync:change", detail: { key: key } });
+    return true;
+  }
+};
 var navigator = window.navigator;
 
 /* 캘린더 검사용 조작 도우미 */
@@ -614,6 +629,132 @@ def main() -> int:
     _cal_set(ctx, ["genshin"])
     ctx.eval("window.addCheckedToFavs()")
     ok(raw_of(ctx, "nexa:other:key") == "keep", "캘린더 조작이 무관 저장값을 지움")
+
+    # ================================================================ E. 즐겨찾기 추가 경로 읽기/쓰기 실패 (PR #41 리뷰 반영)
+    wuwa_fav = {"slug": "wuwa", "name": "명조", "url": "/wuwa/", "color": "#4fd3e0",
+                "img": "/assets/img/games/wuwa.webp"}
+    favs_only_wuwa = json.dumps([wuwa_fav], ensure_ascii=False)
+
+    def backing_raw(c, key: str):
+        """getItem 가 패치된 상태에서도 실제 저장소 값을 직접 읽습니다."""
+        k = json.dumps(key)
+        return c.eval("(window.localStorage._d[%s] === undefined ? null : window.localStorage._d[%s])" % (k, k))
+
+    def sync_count(c) -> int:
+        return c.eval(
+            "window.__syncDispatches.filter(function (t) { return t === \"nexasync:change\"; }).length"
+        )
+
+    def install_get_failure(c):
+        c.eval(
+            "window.__favGetThrows = 0; window.__favSetCalls = 0;"
+            "window.__realGetItem = window.localStorage.getItem;"
+            "window.__realSetItem = window.localStorage.setItem;"
+            "window.localStorage.getItem = function (k) {"
+            "  if (k === %s) { window.__favGetThrows++; throw new Error('read blocked'); }"
+            "  return window.__realGetItem.call(this, k); };"
+            "window.localStorage.setItem = function (k, v) {"
+            "  if (k === %s) window.__favSetCalls++;"
+            "  return window.__realSetItem.call(this, k, v); };"
+            % (json.dumps(FAVS_KEY), json.dumps(FAVS_KEY))
+        )
+
+    def install_set_failure(c):
+        c.eval(
+            "window.__favGetCalls = 0; window.__favSetThrows = 0;"
+            "window.__realGetItem = window.localStorage.getItem;"
+            "window.__realSetItem = window.localStorage.setItem;"
+            "window.localStorage.getItem = function (k) {"
+            "  if (k === %s) window.__favGetCalls++;"
+            "  return window.__realGetItem.call(this, k); };"
+            "window.localStorage.setItem = function (k, v) {"
+            "  if (k === %s) { window.__favSetThrows++; throw new Error('quota'); }"
+            "  return window.__realSetItem.call(this, k, v); };"
+            % (json.dumps(FAVS_KEY), json.dumps(FAVS_KEY))
+        )
+
+    def restore_storage(c):
+        c.eval(
+            "if (window.__realGetItem) { window.localStorage.getItem = window.__realGetItem; delete window.__realGetItem; }"
+            "if (window.__realSetItem) { window.localStorage.setItem = window.__realSetItem; delete window.__realSetItem; }"
+        )
+
+    # E-1. 읽기 실패(getItem throw) — 키 부재와 구분, 기존 값 보존, 쓰기 즉시 중단
+    ctx = cal_ctx({FAVS_KEY: favs_only_wuwa})
+    _cal_set(ctx, ["genshin"])
+    sync_before = sync_count(ctx)
+    install_get_failure(ctx)
+    ctx.eval("window.addCheckedToFavs()")
+    ok(ctx.eval("window.__favGetThrows") >= 1, "읽기 실패 시나리오에서 getItem 예외가 발생하지 않음")
+    ok(ctx.eval("window.__favSetCalls") == 0, "읽기 실패 뒤에도 즐겨찾기 쓰기를 시도함")
+    ok(backing_raw(ctx, FAVS_KEY) == favs_only_wuwa,
+       f"읽기 실패 시 기존 즐겨찾기(명조)가 덮어써짐: {backing_raw(ctx, FAVS_KEY)}")
+    note = note_text(ctx)
+    ok("추가했습니다" not in note and "읽을 수 없어" in note,
+       f"읽기 실패 시 성공 안내가 표시되거나 실패 안내가 없음: {note}")
+    ok(sync_count(ctx) == sync_before, "읽기 실패 시 동기화 이벤트가 발생함")
+    # 읽기 실패 — 빈 저장소(키 부재)에서도 쓰지 않음
+    ctx_empty = cal_ctx({})
+    _cal_set(ctx_empty, ["genshin"])
+    install_get_failure(ctx_empty)
+    ctx_empty.eval("window.addCheckedToFavs()")
+    ok(backing_raw(ctx_empty, FAVS_KEY) is None and ctx_empty.eval("window.__favSetCalls") == 0,
+       "읽기 실패를 빈 저장소로 간주해 즐겨찾기를 새로 씀")
+    ok("추가했습니다" not in note_text(ctx_empty) and "읽을 수 없어" in note_text(ctx_empty),
+       f"빈 저장소 읽기 실패 안내 오류: {note_text(ctx_empty)}")
+    ok(sync_count(ctx_empty) == 0, "빈 저장소 읽기 실패 시 동기화 이벤트가 발생함")
+    # 저장 가능 상태로 복구 후 재시도 — 기존 명조 + 새 원신 각각 한 번, 새로고침 후에도 유지
+    restore_storage(ctx)
+    ctx.eval("window.addCheckedToFavs()")
+    fl = favs_list(ctx)
+    ok(isinstance(fl, list) and [x.get("slug") for x in fl] == ["wuwa", "genshin"],
+       f"읽기 실패 복구 후 재시도 결과 오류(명조·원신 각 1회 기대): {fl}")
+    ok(len(fl) == 2 and len({x.get("slug") for x in fl}) == 2,
+       f"읽기 실패 복구 후 재시도 중복/누락: {fl}")
+    ok("1개를 추가했습니다" in note_text(ctx), f"읽기 실패 복구 후 성공 안내 오류: {note_text(ctx)}")
+    ok(sync_count(ctx) == sync_before + 1,
+       f"읽기 실패 복구 후 성공 시 동기화 이벤트가 정확히 1회가 아님: {sync_count(ctx) - sync_before}")
+    favs_after_read_retry = raw_of(ctx, FAVS_KEY)
+    ctx_re = cal_ctx({FAVS_KEY: favs_after_read_retry})
+    fl_re = favs_list(ctx_re)
+    ok(isinstance(fl_re, list) and [x.get("slug") for x in fl_re] == ["wuwa", "genshin"],
+       f"읽기 실패 복구 후 새로고침에서 명조·원신이 각각 한 번씩 유지되지 않음: {fl_re}")
+    fs = feed_summary(feed_ctx({FAVS_KEY: favs_after_read_retry}))
+    ok((fs["total"], fs["favCount"]) == (2, 2) and set(fs["list"]) == {"wuwa", "genshin"},
+       f"읽기 실패 복구 후 피드에 명조·원신이 각각 한 번씩 반영되지 않음: {fs}")
+
+    # E-2. 쓰기 실패(setItem throw) — 기존 값 보존, 성공 안내/동기화 없음
+    ctx = cal_ctx({FAVS_KEY: favs_only_wuwa})
+    _cal_set(ctx, ["genshin"])
+    sync_before = sync_count(ctx)
+    install_set_failure(ctx)
+    ctx.eval("window.addCheckedToFavs()")
+    ok(ctx.eval("window.__favSetThrows") >= 1, "쓰기 실패 시나리오에서 setItem 예외가 발생하지 않음")
+    ok(backing_raw(ctx, FAVS_KEY) == favs_only_wuwa,
+       f"쓰기 실패 시 기존 즐겨찾기(명조)가 변형됨: {backing_raw(ctx, FAVS_KEY)}")
+    note = note_text(ctx)
+    ok("추가했습니다" not in note and note.count("저장하지 못했습니다") >= 1,
+       f"쓰기 실패 시 성공 안내가 표시되거나 실패 안내가 없음: {note}")
+    ok(sync_count(ctx) == sync_before, "쓰기 실패 시 동기화 이벤트가 발생함")
+    # 저장 가능 상태로 복구 후 재시도 — 기존 명조 + 새 원신 각각 한 번, 새로고침 후에도 유지
+    restore_storage(ctx)
+    ctx.eval("window.addCheckedToFavs()")
+    fl = favs_list(ctx)
+    ok(isinstance(fl, list) and [x.get("slug") for x in fl] == ["wuwa", "genshin"],
+       f"쓰기 실패 복구 후 재시도 결과 오류(명조·원신 각 1회 기대): {fl}")
+    ok(len(fl) == 2 and len({x.get("slug") for x in fl}) == 2,
+       f"쓰기 실패 복구 후 재시도 중복/누락: {fl}")
+    ok("1개를 추가했습니다" in note_text(ctx), f"쓰기 실패 복구 후 성공 안내 오류: {note_text(ctx)}")
+    ok(sync_count(ctx) == sync_before + 1,
+       f"쓰기 실패 복구 후 성공 시 동기화 이벤트가 정확히 1회가 아님: {sync_count(ctx) - sync_before}")
+    favs_after_write_retry = raw_of(ctx, FAVS_KEY)
+    ctx_re = cal_ctx({FAVS_KEY: favs_after_write_retry})
+    fl_re = favs_list(ctx_re)
+    ok(isinstance(fl_re, list) and [x.get("slug") for x in fl_re] == ["wuwa", "genshin"],
+       f"쓰기 실패 복구 후 새로고침에서 명조·원신이 각각 한 번씩 유지되지 않음: {fl_re}")
+    fs = feed_summary(feed_ctx({FAVS_KEY: favs_after_write_retry}))
+    ok((fs["total"], fs["favCount"]) == (2, 2) and set(fs["list"]) == {"wuwa", "genshin"},
+       f"쓰기 실패 복구 후 피드에 명조·원신이 각각 한 번씩 반영되지 않음: {fs}")
 
     print(f"[031-A] 피드·캘린더 명시적 분리 검사 {checks}건 — {'OK' if not problems else '오류 ' + str(len(problems)) + '건'}")
     for p in problems:
