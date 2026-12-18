@@ -13,6 +13,9 @@
      탭·칩 숫자 = 실제 그린 카드 수, 확인 중·기한 미정은 만료 처리하지 않음,
      사용 이력 보존, 만료 카드에 교환 버튼 없음
   ③ 검색·게임 필터·즐겨찾기 범위·빈 상태에서 카드 수와 수치 일치
+  ④ (PR #28 리뷰) 다른 게임에만 일치하는 합성 코드 + 게임 칩·★ 범위 + 검색:
+     제외 범위 0건·빈 상태, 포함 범위 1건·카드 1장, #active-count ‘검색 결과 N개’가
+     실제 카드 수와 같고, 사용 완료 체크·해제와 탭 복귀 뒤에도 그대로인지 확인
 """
 from __future__ import annotations
 
@@ -400,6 +403,160 @@ def filter_checks(problems: list[str], now_ms: int) -> dict:
             for k, v in data["facts"].items()}
 
 
+# ---------------------------------------------------------------------------
+# ④ (PR #28 리뷰) 게임 칩·★ 범위 + 검색 — #active-count ‘검색 결과 N개’ = 실제 카드 수
+# ---------------------------------------------------------------------------
+SCOPE_SETUP = r"""
+(function () {
+  var C = window.NEXA_CODES;
+  function iso(ms) { return new Date(ms).toISOString(); }
+  C.active.length = 0;
+  C.expired.length = 0;
+  var end = iso(Date.now() + 30 * 24 * 3600000);
+  function mk(g, label, code) {
+    return { g: g, label: label, code: code, reward: "test reward", s: "official",
+             expireAt: end, ends: end, note: "review scope", src: "https://example.com" };
+  }
+  /* 검색어 I21R_STAR 는 스타레일 코드에만 일치합니다(실버 코드 I21R_SILVER 는 불일치). */
+  C.active.push(mk("starrail", "스타레일", "I21R_STAR"));
+  C.active.push(mk("silver", "실버 팰리스", "I21R_SILVER"));
+  window.__I21R = { q: "I21R_STAR", starUid: "starrail:I21R_STAR", silverUid: "silver:I21R_SILVER" };
+})()
+"""
+
+
+def review_checks(problems: list[str], now_ms: int) -> dict:
+    ctx = new_ctx(now_ms)
+    ctx.eval(SCOPE_SETUP)
+    ctx.eval((ROOT / "site" / "static" / "js" / "nexa-sync.js").read_text(encoding="utf-8"))
+    ctx.eval(b19.inline_script(CODES_PAGE))
+    result = ctx.eval(HELPERS + r"""
+    (function () {
+      var out = { problems: [], facts: {} };
+      function fail(m) { out.problems.push(m); }
+      function check(n, c, d) { if (!c) fail(n + ": " + d); }
+      var S = window.__I21R;
+      var q = __els2("co-q");
+      var step = {};
+      /* #active-count 에서 ‘검색 결과 N개’ 를 읽습니다. 검색어가 없으면 null. */
+      function noteN() {
+        var m = /검색 결과 (\d+)개/.exec(__text("active-count"));
+        return m ? Number(m[1]) : null;
+      }
+      function snap() {
+        return { cards: __cards("co-list"), noteN: noteN(), note: __text("active-count"),
+                 kpi: __tabN("kpi-active"), chipAll: __chip("chips-active", "all"),
+                 chipStar: __chip("chips-active", "starrail"), chipSilver: __chip("chips-active", "silver"),
+                 emptyHidden: !!__els2("co-empty").hidden, listHtml: __html("co-list") };
+      }
+      function sameCards(name, s) {
+        check(name + "_note_exists", s.noteN !== null, "#active-count 에 검색 결과 표시가 없음: " + s.note);
+        check(name + "_note_matches_cards", s.noteN === s.cards, "검색 결과 " + s.noteN + "개 vs 카드 " + s.cards + "장 — " + s.note);
+        check(name + "_empty_matches_cards", s.emptyHidden === (s.cards > 0), "카드 " + s.cards + "장 · co-empty 숨김=" + s.emptyHidden + " — " + s.note);
+      }
+
+      /* 준비 — 범위·검색 없음: 활성 2장 */
+      var base = snap();
+      step.base = base;
+      check("scope_base_cards", base.cards === 2, "cards=" + base.cards);
+      check("scope_base_no_note", base.noteN === null, base.note);
+
+      /* ① 검색만 — 일치 1장, 검색 결과 1개 */
+      q.value = S.q;
+      q._h.input();
+      var s1 = snap();
+      step.searchOnly = s1;
+      check("scope_search_cards", s1.cards === 1, "cards=" + s1.cards + " / " + s1.listHtml);
+      sameCards("scope_search", s1);
+
+      /* ② 제외된 범위 — 실버 팰리스 칩: 카드 0·빈 상태·검색 결과 0개 (집계는 범위 그대로 1) */
+      check("scope_silver_click", __chipClick("chips-active", "silver") === true, "실버 칩 없음");
+      var s2 = snap();
+      step.excluded = s2;
+      check("scope_excluded_cards", s2.cards === 0, "cards=" + s2.cards + " / " + s2.listHtml);
+      check("scope_excluded_empty_shown", s2.emptyHidden === false, "co-empty 가 보이지 않음");
+      sameCards("scope_excluded", s2);
+      check("scope_excluded_kpi_kept", s2.kpi === 1, "범위 집계는 그대로여야 함(kpi=" + s2.kpi + ")");
+      check("scope_excluded_note_zero", s2.note.indexOf("검색 결과 0개") > -1, s2.note);
+
+      /* ③ 포함된 범위 — 스타레일 칩: 카드 1·검색 결과 1개 */
+      check("scope_star_click", __chipClick("chips-active", "starrail") === true, "스타레일 칩 없음");
+      var s3 = snap();
+      step.included = s3;
+      check("scope_included_cards", s3.cards === 1, "cards=" + s3.cards + " / " + s3.listHtml);
+      check("scope_included_card_id", __idCards("co-list", S.starUid) === 1, __html("co-list"));
+      check("scope_included_empty_hidden", s3.emptyHidden === true, "co-empty 가 남아 있음");
+      sameCards("scope_included", s3);
+
+      /* ④ 사용 완료 체크 — 카드·표시 건수가 그대로 */
+      __fireChange(S.starUid, true);
+      var s4 = snap();
+      step.checked = s4;
+      check("scope_checked_cards", s4.cards === 1, "cards=" + s4.cards);
+      sameCards("scope_checked", s4);
+      check("scope_checked_stored", String(window.localStorage.getItem("nexa:codes:used")).indexOf(S.starUid) > -1,
+            String(window.localStorage.getItem("nexa:codes:used")));
+
+      /* ⑤ 사용 완료 해제 — 그대로 */
+      __fireChange(S.starUid, false);
+      var s5 = snap();
+      step.unchecked = s5;
+      sameCards("scope_unchecked", s5);
+
+      /* ⑥ 탭 복귀 — visibilitychange·focus·pageshow·탭 전환 뒤에도 표시 건수 = 카드 수 */
+      __fireVisibility("visible");
+      var s6a = snap();
+      step.tabReturn = s6a;
+      sameCards("scope_tab_return", s6a);
+      __fireWin("focus");
+      sameCards("scope_focus", snap());
+      __fireWin("pageshow");
+      sameCards("scope_pageshow", snap());
+      window.setTab("expired");
+      window.setTab("active");
+      var s6b = snap();
+      step.tabSwitch = s6b;
+      sameCards("scope_tab_switch", s6b);
+      check("scope_tab_switch_cards", s6b.cards === 1, "cards=" + s6b.cards);
+
+      /* ⑦ ★ 범위 + 검색 — 제외(실버 ★) 0건 / 포함(스타레일 ★) 1건 */
+      window.setTab("active");
+      __chipClick("chips-active", "all");
+      window.localStorage.setItem("nexa:favs:v1", JSON.stringify([{ slug: "silver-palace" }]));
+      if (window.NexaSync) window.NexaSync.emit("nexa:favs:v1");
+      check("scope_fav_click", __favClick("chips-active") === true, "★ 칩 없음");
+      var s7a = snap();
+      step.favExcluded = s7a;
+      check("scope_fav_excluded_cards", s7a.cards === 0, "cards=" + s7a.cards + " / " + s7a.listHtml);
+      check("scope_fav_excluded_empty", s7a.emptyHidden === false, "co-empty 가 보이지 않음");
+
+      window.localStorage.setItem("nexa:favs:v1", JSON.stringify([{ slug: "starrail" }]));
+      if (window.NexaSync) window.NexaSync.emit("nexa:favs:v1");
+      var s7b = snap();
+      step.favIncluded = s7b;
+      check("scope_fav_included_cards", s7b.cards === 1, "cards=" + s7b.cards + " / " + s7b.listHtml);
+      sameCards("scope_fav_included", s7b);
+
+      /* ★ 끄고 검색어 지우기 — 표시 건수 문구도 사라짐 */
+      __favClick("chips-active");
+      q.value = "";
+      q._h.input();
+      var s8 = snap();
+      step.cleared = s8;
+      check("scope_cleared_no_note", s8.noteN === null, s8.note);
+      check("scope_cleared_cards", s8.cards === 2, "cards=" + s8.cards);
+
+      out.facts = step;
+      return JSON.stringify(out);
+    })()
+    """)
+    data = json.loads(result)
+    for p in data["problems"]:
+        problems.append("[#21 범위+검색] " + p)
+    return {k: ({kk: v[kk] for kk in ("cards", "noteN", "kpi", "emptyHidden")} if isinstance(v, dict) and "cards" in v else v)
+            for k, v in data["facts"].items()}
+
+
 def main() -> int:
     problems: list[str] = []
     now_ms = int(datetime.datetime.now(datetime.timezone.utc).timestamp() * 1000)
@@ -407,6 +564,7 @@ def main() -> int:
     solo = solo_checks(problems, now_ms)
     real = real_checks(problems, now_ms)
     filters = filter_checks(problems, now_ms)
+    review = review_checks(problems, now_ms)
 
     print("[#21] 최소 데이터 — 만료 직전 1 → 직후 활성 0·만료 1(중복 0) → 탭 복귀 → 새로고침:",
           "OK" if not any(p.startswith("[#21 최소]") for p in problems) else "오류",
@@ -417,6 +575,9 @@ def main() -> int:
     print("[#21] 검색·게임·즐겨찾기·빈 상태 — 카드 수와 칩·집계 일치:",
           "OK" if not any(p.startswith("[#21 필터]") for p in problems) else "오류",
           "·", json.dumps(filters, ensure_ascii=False))
+    print("[#21] 범위+검색 — 제외 0건·포함 1건·사용 체크/해제·탭 복귀 후 ‘검색 결과 N개’ = 카드 수:",
+          "OK" if not any(p.startswith("[#21 범위+검색]") for p in problems) else "오류",
+          "·", json.dumps(review, ensure_ascii=False))
 
     if problems:
         for p in problems:

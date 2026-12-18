@@ -815,15 +815,21 @@
     return out;
   }
 
-  function updateActiveCount(now, hitCount, liveCount) {
+  /* 검색 건수 = 지금 #co-list 에 실제로 그린 카드 수.
+     카드는 검색어에 게임 칩·★ 범위까지 적용한 목록(list)으로 그리므로, 검색 건수도 같은 목록에서
+     세야 합니다(예전에는 범위 적용 전 searched.length 를 넘겨 카드 0장에 ‘검색 결과 1개’가 떴습니다).
+     게임 칩·★·사용 체크·탭 복귀 어느 경로로 다시 그려도 같은 값이 나오도록 인자 없이 매번 셉니다. */
+  function activeCardCount(t) {
+    return liveLists(t).active.filter(matchesQuery).filter(matchesGame).length;
+  }
+  function updateActiveCount(now) {
     var t = now || new Date();
     var sum = summarizeNow(t);
     var full = summarizeNow(t, "all");
     var el = document.getElementById("active-count");
     var prefix = scopeOn() ? scopeLabel() + " " : "";
-    /* 검색어를 넣었을 때는 화면에 실제로 그려진 카드 수를 함께 적어 집계와 어긋나지 않게 합니다. */
-    var searched = (typeof hitCount === "number" && typeof liveCount === "number" && hitCount !== liveCount)
-      ? " · 검색 결과 " + hitCount + "개 (전체 활성 " + liveCount + "개)" : "";
+    /* 검색어가 있을 때만 카드 수를 병기합니다. 활성·공식 확인 미사용 집계는 범위 기준 그대로입니다. */
+    var searched = state.q ? " · 검색 결과 " + activeCardCount(t) + "개" : "";
     if (el) el.textContent = prefix + "활성 " + sum.active + "개" + searched +
       " · 공식 확인 미사용 " + sum.eligible + " / " + sum.eligibleTotal +
       (sum.scoped ? " (전체 활성 " + full.active + "개 · 공식 확인 미사용 " + full.eligible + " / " + full.eligibleTotal + ")" : "") +
@@ -840,7 +846,7 @@
     box.innerHTML = list.map(function (c) { return codeRow(c, false, t); }).join("");
     document.getElementById("co-empty").hidden = list.length > 0;
 
-    updateActiveCount(t, searched.length, live.length);
+    updateActiveCount(t);
     /* 칩 숫자 = 그 칩을 눌렀을 때 보이는 카드 수 — 검색어와 ★범위를 먼저 적용한 목록에서 셀니다. */
     document.getElementById("chips-active").innerHTML = chipRow(searched.filter(inFavScope), "active");
     bindChips("chips-active");
