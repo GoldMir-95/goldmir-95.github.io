@@ -2603,6 +2603,37 @@ def run_home_v3_final_regressions() -> int:
       window.__NEXATODAY__.apply();
     ''')
     explicit_my_snap = json.loads(ctx_t.eval('JSON.stringify({ val:__vals.tasks.textContent, state:__tiles.tasks._a["data-today-state"], lbl:__taskLbl.textContent })'))
+    # MY에서 숙제 게임을 전부 끔(userConfigured:true, 모든 games=false) → taskDefault로 폴백하지 않고 0건(zero) 유지!
+    ctx_t.eval('''
+      var dk = window.__NEXATODAY__.periodDay(5, new Date());
+      var wk = window.__NEXATODAY__.periodWeek(dk);
+      window.localStorage.setItem("nexa:my:tasks:v1", JSON.stringify({
+        v: 2, userConfigured: true, region: "asia", games: { "silver-palace": false },
+        dayKeys: { "silver-palace": dk }, weekKeys: { "silver-palace": wk },
+        dailyDone: {}, weeklyDone: {}
+      }));
+      window.__NEXATODAY__.apply();
+    ''')
+    all_off_snap = json.loads(ctx_t.eval('JSON.stringify({ val:__vals.tasks.textContent, state:__tiles.tasks._a["data-today-state"] })'))
+    # 전부 끈 상태에서 게임 1개만 다시 켬 → 해당 게임만 집계(3건, active)
+    ctx_t.eval('''
+      var st = JSON.parse(window.localStorage.getItem("nexa:my:tasks:v1"));
+      st.games["silver-palace"] = true;
+      window.localStorage.setItem("nexa:my:tasks:v1", JSON.stringify(st));
+      window.__NEXATODAY__.apply();
+    ''')
+    reenable_one_snap = json.loads(ctx_t.eval('JSON.stringify({ val:__vals.tasks.textContent, state:__tiles.tasks._a["data-today-state"] })'))
+    # 게임 설정 맵이 없는 구형 v1 완료 기록은 taskDefault로 폴백해 완료 차감(2건) 유지!
+    ctx_t.eval('''
+      var dk = window.__NEXATODAY__.periodDay(5, new Date());
+      var wk = window.__NEXATODAY__.periodWeek(dk);
+      window.localStorage.setItem("nexa:my:tasks:v1", JSON.stringify({
+        reset: "04", dailyKey: dk, weeklyKey: wk,
+        dailyDone: { "silver-palace:d1": true }, weeklyDone: {}
+      }));
+      window.__NEXATODAY__.apply();
+    ''')
+    legacy_v1_done_snap = json.loads(ctx_t.eval('JSON.stringify({ val:__vals.tasks.textContent, state:__tiles.tasks._a["data-today-state"] })'))
     # 관심 게임 등록 → 개인화 및 히어로 MY 바로가기 unset=false 전환
     ctx_t.eval('window.localStorage.removeItem("nexa:my:tasks:v1"); window.localStorage.setItem("nexa:favs:v1", JSON.stringify([{slug:"silver-palace"}])); window.__NEXATODAY__.apply();')
     fav_snap = json.loads(ctx_t.eval('JSON.stringify({ val:__vals.tasks.textContent, state:__tiles.tasks._a["data-today-state"], lbl:__taskLbl.textContent, heroMy:__heroMy.textContent, unset:__heroLink._a["data-hero-my-unset"] })'))
@@ -2618,6 +2649,12 @@ def run_home_v3_final_regressions() -> int:
         problems.append(f"userConfigured:true 사용자 설정 보존 실패: {user_cfg_snap}")
     if explicit_my_snap != {"val": "2", "state": "active", "lbl": "남은 숙제"}:
         problems.append(f"016-C 명시적 /my/ 숙제 체크 후 집계 전환 오류: {explicit_my_snap}")
+    if all_off_snap != {"val": "0", "state": "zero"}:
+        problems.append(f"MY 숙제 게임 전체 해제 시 0건 유지 실패(taskDefault 폴백 의심): {all_off_snap}")
+    if reenable_one_snap != {"val": "3", "state": "active"}:
+        problems.append(f"MY 전체 해제 후 1개 게임 재선택 집계 오류: {reenable_one_snap}")
+    if legacy_v1_done_snap != {"val": "2", "state": "active"}:
+        problems.append(f"구형 v1 완료 기록 호환 집계 오류: {legacy_v1_done_snap}")
     if fav_snap != {"val": "3", "state": "active", "lbl": "남은 숙제", "heroMy": "내 게임 1개", "unset": "false"}:
         problems.append(f"016-B/C 관심 게임 등록 후 개인화 전환 오류: {fav_snap}")
 

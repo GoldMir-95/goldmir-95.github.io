@@ -347,13 +347,15 @@
       /* 즐겨찾기('내 게임')가 있으면 관심 게임 기준으로 집계하고, 없으면 MY에서 켠 게임 확인 */
       var games = [];
       var hasEnabled = false;
+      var hasGamesMap = false;
       if (scope) {
         for (var s = 0; s < scope.length; s += 1) {
           if (data.tasks[scope[s]] && games.indexOf(scope[s]) < 0) games.push(scope[s]);
         }
       } else {
         var enabled = isPlainObject(store.games) ? store.games : null;
-        if (enabled) {
+        if (enabled && Object.keys(enabled).length) {
+          hasGamesMap = true;
           for (var slug in enabled) {
             if (Object.prototype.hasOwnProperty.call(enabled, slug) && enabled[slug] && data.tasks[slug]) {
               games.push(slug);
@@ -407,7 +409,9 @@
         }
         setTaskLabelText(tasksSetupLabel);
       } else {
-        if (!scope && !games.length) games = data.taskDefault || [];
+        /* 게임 설정 맵(store.games)이 없는 구형 v1 완료 기록만 기본 게임 목록으로 폴백합니다.
+           MY에서 사용자가 게임을 명시적으로 전부 끈 경우(hasGamesMap && !games.length)는 0건으로 유지합니다. */
+        if (!scope && !hasGamesMap && !games.length) games = data.taskDefault || [];
         var left = 0;
         for (var g = 0; g < games.length; g += 1) {
           var gSlug = games[g];
