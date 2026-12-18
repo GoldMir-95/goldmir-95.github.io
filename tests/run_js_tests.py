@@ -2757,6 +2757,21 @@ def run_feed_personalization() -> int:
     if c1.eval('window.__NEXAFEED__.getState().favOnly') is not False:
         problems.append("관심 게임 0개 상태에서 favOnly가 켜짐")
 
+    # 검색창에서 단어 사이 공백을 한 글자씩 입력해도 유지되어야 한다.
+    typing = make_ctx({})
+    typing.eval("""
+      var field = __els["feed-q"];
+      for (var ch of "원신 7.3 ") {
+        field.value += ch;
+        field._h.input.call(field);
+      }
+    """)
+    if typing.eval("field.value") != "원신 7.3 " or typing.eval("window.__NEXAFEED__.getState().q") != "원신 7.3":
+        problems.append("검색창 입력 중 공백 유지 또는 검색어 정규화 실패")
+    typing.eval("window.__NEXAFEED__.setQuery('')")
+    if typing.eval("field.value") != "":
+        problems.append("검색어 지우기 실패")
+
     # 2. 즐겨찾기만 등록한 사용자
     c2 = make_ctx({"nexa:favs:v1": json.dumps([{"slug": "lol"}, {"slug": "silver-palace"}])})
     s2 = json.loads(c2.eval('JSON.stringify(window.__NEXAFEED__.interestSummary())'))

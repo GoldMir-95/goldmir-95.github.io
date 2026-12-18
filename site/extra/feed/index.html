@@ -450,7 +450,7 @@
             <span class="fd-rlabel">구분</span>
             <div class="fd-chips" id="chips-type" role="group" aria-label="구분 필터"></div>
             <div class="fd-search">
-              <input id="feed-q" type="search" placeholder="게임·버전·키워드 검색" aria-label="업데이트 검색" autocomplete="off">
+              <input id="feed-q" type="search" maxlength="80" placeholder="게임·버전·키워드 검색" aria-label="업데이트 검색" autocomplete="off">
               <button type="button" class="fd-search-clear" id="feed-q-clear" hidden aria-label="검색어 지우기" onclick="clearSearch()">×</button>
             </div>
           </div>
@@ -1046,9 +1046,10 @@
     state.favOnly = saved.favOnly === true && interestCount() > 0;
   }
 
-  function syncSearchUI() {
+  function syncSearchUI(fromInput) {
     var input = $("feed-q");
-    if (input && input.value !== state.q) input.value = state.q;
+    // 입력 중에는 공백과 한글 조합, 커서 위치를 보존한다.
+    if (!fromInput && input && input.value !== state.q) input.value = state.q;
     var clearBtn = $("feed-q-clear");
     if (clearBtn) clearBtn.hidden = !state.q;
   }
@@ -1392,9 +1393,9 @@
     renderFeed();
     saveFilters();
   }
-  function setQuery(q) {
+  function setQuery(q, fromInput) {
     state.q = String(q === null || q === undefined ? "" : q).trim().slice(0, 80);
-    syncSearchUI();
+    syncSearchUI(fromInput);
     renderFeed();
     saveFilters();
   }
@@ -1515,7 +1516,7 @@
     var input = $("feed-q");
     if (input) {
       input.addEventListener("input", function () {
-        setQuery(this.value || "");
+        setQuery(this.value || "", true);
       });
     }
 

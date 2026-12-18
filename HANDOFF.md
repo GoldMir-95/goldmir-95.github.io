@@ -3,6 +3,8 @@
 > 최종 갱신 **2026-12-18 09:40 KST** · 운영 `https://goldmir-95.github.io/`
 > 시작 순서: **[AGENTS.md](AGENTS.md) → 이 문서(`HANDOFF.md`) → [FILE_MAP.md](FILE_MAP.md)**
 
+> PR #18 추가 검수 — 피드 검색창 공백 삭제 문제 수정. 한 글자씩 입력하는 회귀 테스트를 추가했고 390px·1280px에서 검색어 입력, 새로고침 복원, 지우기를 확인했다.
+
 ---
 
 ## PR 검수 인수인계

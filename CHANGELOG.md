@@ -7,6 +7,11 @@
 
 ## 2026-12-18
 
+
+### 2026-12-18 · PR #18 후속 수정
+
+- 피드에서 여러 단어를 입력할 때 공백이 사라지는 문제를 수정하고 입력 이벤트 회귀 테스트를 추가했다.
+
 ### 09:40 — 업무 018-A: `/feed/` 관심 게임 개인화(B-1) 해결 및 업데이트 피드 UX 고도화 (브랜치 `feat/feed-personalization-v2`, PR 검토 대기)
 - **B-1 관심 게임 집계 오류 해결** (`site/extra/feed/index.html`):
   - `loadInterestSummary()`로 홈·MY 즐겨찾기(`nexa:favs:v1`)와 캘린더 게임 선택(`nexa:cal:games`)을 `GAME_ORDER` 기준으로 중복 제거 합산(기존 저장 데이터 무변경, 손상 JSON 안전 무시).
