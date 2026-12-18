@@ -411,6 +411,8 @@
       if (isUnsetNewVisitor) {
         if (tasksEl) tasksEl.textContent = tasksSetupVal;
         if (tasksTile) {
+          if (tasksTile.removeAttribute && card && card.getAttribute &&
+              tasksTile.title === card.getAttribute("data-label-missing")) tasksTile.removeAttribute("title");
           if (tasksTile.setAttribute) tasksTile.setAttribute("data-today-state", "setup");
           tasksTile.className = String(tasksTile.className || "")
             .replace(/\s*is-empty/g, "").replace(/\s*is-missing/g, "").replace(/\s*is-setup/g, "") + " is-setup";
@@ -439,7 +441,9 @@
           tasksTile.className = String(tasksTile.className || "").replace(/\s*is-setup/g, "");
         }
         setTaskLabelText(tasksDefaultLabel);
-        setValue("tasks", left, false);
+        // A populated catalog with no matching favorite is not a completed checklist.
+        var unsupported = !!scope && !games.length && Object.keys(data.tasks).length > 0;
+        setValue("tasks", left, unsupported);
       }
     } else {
       setValue("tasks", 0, true);

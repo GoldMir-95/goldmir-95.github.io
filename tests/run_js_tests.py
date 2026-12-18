@@ -1334,6 +1334,22 @@ def run_today() -> int:
     if ctx.eval('__values.tasks.textContent') != "2":
         problems.append(f"지난 dailyKey 숙제가 차감됨: tasks={ctx.eval('__values.tasks.textContent')} (기대 2)")
 
+    # 미지원 게임만 선택한 경우와 지원 게임이 섞인 경우를 구분한다.
+    ctx.eval(r'''
+    var originalFavs = window.localStorage.getItem("nexa:favs:v1");
+    window.localStorage.setItem("nexa:favs:v1", JSON.stringify([{slug:"arc-raiders"}]));
+    window.__NEXATODAY__.apply();
+    ''')
+    if ctx.eval('__values.tasks.textContent') != "—" or "is-missing" not in ctx.eval('__tiles.tasks.className'):
+        problems.append("미지원 게임의 숙제가 완료 0건으로 표시됨")
+    ctx.eval(r'''
+    window.localStorage.setItem("nexa:favs:v1", JSON.stringify([{slug:"arc-raiders"}, {slug:"silver-palace"}]));
+    window.__NEXATODAY__.apply();
+    ''')
+    if ctx.eval('__values.tasks.textContent') != "2" or "is-missing" in ctx.eval('__tiles.tasks.className'):
+        problems.append("혼합 즐겨찾기에서 지원 게임의 숙제 집계 복원 실패")
+    ctx.eval('window.localStorage.setItem("nexa:favs:v1", originalFavs)')
+
     # 5) 정상 0건(빈 배열) vs 파싱 실패(null) 구분
     ctx.eval('__payloadEl.textContent = JSON.stringify({ date: "2026-12-16", codes: [], events: [], news: [], tasks: {}, taskDefault: [] }); window.__NEXATODAY__.apply();')
     snap_empty = json.loads(ctx.eval('JSON.stringify({c:__values.codes.textContent, e:__values.events.textContent, t:__values.tasks.textContent, n:__values.news.textContent, cls:__tiles.events.className})'))
