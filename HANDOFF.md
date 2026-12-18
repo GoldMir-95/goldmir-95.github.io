@@ -1,5 +1,9 @@
 # HANDOFF.md — 다음 AI가 30초 안에 이어받는 문서
 
+## 2026-12-18 · #25 모바일 첫 화면
+
+ARC·포챔스 상단 정리 및 출처 수정. 390×844 / 1280×800 비교는 docs/screenshots/issue-25 참고.
+
 > 최종 갱신 **2026-12-18 11:20 KST** · 운영 `https://goldmir-95.github.io/`
 > 시작 순서: **[AGENTS.md](AGENTS.md) → 이 문서(`HANDOFF.md`) → [FILE_MAP.md](FILE_MAP.md)** → 게임 자료를 만질 때 [docs/UNIFIED-GAME-DATA.md](docs/UNIFIED-GAME-DATA.md)
 

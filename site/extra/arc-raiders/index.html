@@ -324,6 +324,10 @@
   .foot-links { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--text-2); }
 
   .empty { padding: 24px 14px; text-align: center; color: var(--text-3); font-size: 12.5px; }
+  .nx-strip { padding-block: 6px; }
+  .arc-intro h1 { margin: 0; font-size: clamp(18px, 2vw, 24px); }
+  .arc-intro summary { cursor: pointer; font-size: 13px; padding-block: 10px; }
+  .arc-intro p { margin: 0 0 8px; font-size: 13px; }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -362,25 +366,14 @@
 </div>
 
 <section class="nx-strip">
-  <div class="nx-shell nx-strip-inner">
-    <div>
-      <p class="nx-eyebrow">EXTRACTION SHOOTER · ARC RAIDERS</p>
-      <h1>아크 레이더스 <em>무기 · 로드아웃 허브</em></h1>
-      <p class="nx-lede">사거리·탄약·클래스로 거르는 무기 26종 비교표와, 출격 전에 그대로 짚는 로드아웃 체크리스트. 맵 7종 해금·탈출 정보와 ARC 26종 약점까지 한 화면에 모았습니다.</p>
-      <div class="nx-kpis">
-        <div><b>26</b><span>무기</span></div>
-        <div><b>7</b><span>맵</span></div>
-        <div><b>26</b><span>ARC 적</span></div>
-        <div><b>2.10.0</b><span>현재 버전</span></div>
-      </div>
-      <p class="strip-note">수치는 ARC Raiders 위키(무기·탄약·방패·증강 표) 기준, 티어는 2.9.0 기준 커뮤니티 집계입니다.</p>
-    </div>
-    <ul class="nx-strip-art" aria-label="게임 상태 요약">
-      <li><b>PC</b>스팀 · 에픽</li>
-      <li><b>PS5</b>Xbox X|S</li>
-      <li><b>30분</b>라운드</li>
-      <li class="is-live"><b class="live">휴전</b>PvE 로테이션</li>
-    </ul>
+  <div class="nx-shell arc-intro">
+    <h1>아크 레이더스 <em>무기 · 로드아웃</em></h1>
+    <details>
+      <summary>버전 2.10.0 · 티어 2.9.0 기준</summary>
+      <p>2026-12-15 기준 · 무기 26종 · 맵 7종 · ARC 26종</p>
+      <p>PC(Steam·Epic) · PS5 · Xbox X|S · 라운드 30분</p>
+      <p>무기 수치는 ARC Raiders 위키, 티어는 커뮤니티 집계 기반입니다.</p>
+    </details>
   </div>
 </section>
 
@@ -610,7 +603,7 @@
   <div class="nx-shell foot-inner">
     <div>
       <p class="foot-brand">NEXA</p>
-      <p class="foot-note">무기·탄약·방패·증강 수치는 ARC Raiders 위키 표(2.9.0 반영), 버전·컨디션·일정은 공식 패치 노트(2.9.0 · 2.10.0)를 근거로 정리했습니다. PvE/PvP 티어는 RATWATCH.GG·gamer-guides·SavyGames 등 커뮤니티 집계를 종합한 편집 판단이며, 매체마다 등급이 다릅니다. 게임 이미지는 ARC Raiders 위키(CC BY-SA 4.0) 썸네일을 사용했습니다. NEXA는 Embark Studios와 무관한 비공식 정보 사이트이고, 게임 이름과 상표는 각 권리자에게 있습니다.</p>
+      <p class="foot-note">무기·탄약·방패·증강 수치는 ARC Raiders 위키 표(2.9.0 반영), 버전·컨디션·일정은 공식 패치 노트(2.9.0 · 2.10.0)를 근거로 정리했습니다. PvE/PvP 티어는 RATWATCH.GG·gamer-guides·SavyGames 등 커뮤니티 집계를 종합한 편집 판단이며, 매체마다 등급이 다릅니다. NEXA는 Embark Studios와 무관한 비공식 정보 사이트이고, 게임 이름과 상표는 각 권리자에게 있습니다.</p>
     </div>
     <ul class="foot-links">
       <li><a href="{{BASE}}/">NEXA 홈</a></li>
@@ -832,7 +825,7 @@
       var rg = rangeOf(w), idx = W.indexOf(w) + 1;
       var on = state.cmp.indexOf(w.n) >= 0;
       return '<div class="wrow" role="button" tabindex="0" data-n="' + esc(w.n) + '" onclick="openDetail(this.getAttribute(\'data-n\'))"'
-        + ' onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();openDetail(this.getAttribute(\'data-n\'));}">'
+        + ' onkeydown="if(event.target!==this)return;if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();openDetail(this.getAttribute(\'data-n\'));}">'
         + '<span class="rk">' + idx + '</span>'
         + '<span class="wname"><strong>' + esc(w.n) + ' <span class="rar ' + rarCls(w.rar) + '">' + esc(w.rar) + '</span></strong>'
         + '<small>' + esc(w.mode) + ' · 헤드 ' + esc(w.head) + ' · 탄창 ' + esc(w.mag) + '발</small></span>'
