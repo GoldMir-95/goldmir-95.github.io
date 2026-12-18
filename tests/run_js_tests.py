@@ -2664,6 +2664,203 @@ def run_home_v3_final_regressions() -> int:
     return 0 if not problems else 1
 
 
+def run_feed_personalization() -> int:
+    html = (ROOT / "site" / "extra" / "feed" / "index.html").read_text(encoding="utf-8")
+    scripts = re.findall(r"<script>([\s\S]*?)</script>", html)
+    feed_src = max(scripts, key=len).replace("{{BASE}}", "")
+
+    def make_ctx(initial_storage: dict[str, str], initial_hash: str = "") -> quickjs.Context:
+        ctx = quickjs.Context()
+        ctx.eval(rf'''
+        var __els = {{}};
+        var __winHandlers = {{}};
+        var __docHandlers = {{}};
+        var __syncCallbacks = [];
+        function __mkEl(id) {{
+          var el = {{
+            id: id,
+            value: "",
+            textContent: "",
+            innerHTML: "",
+            hidden: false,
+            disabled: false,
+            _a: {{}},
+            _c: {{}},
+            _h: {{}},
+            classList: {{
+              add: function (c) {{ el._c[c] = true; }},
+              remove: function (c) {{ delete el._c[c]; }},
+              contains: function (c) {{ return !!el._c[c]; }}
+            }},
+            getAttribute: function (k) {{ return el._a[k] === undefined ? null : el._a[k]; }},
+            setAttribute: function (k, v) {{ el._a[k] = String(v); }},
+            addEventListener: function (t, fn) {{ el._h[t] = fn; }},
+            focus: function () {{ el.focused = true; }},
+            querySelectorAll: function (sel) {{
+              if (sel === "article.fd") {{
+                var m = String(el.innerHTML || "").match(/<article class="fd/g);
+                return m ? new Array(m.length) : [];
+              }}
+              return [];
+            }}
+          }};
+          __els[id] = el;
+          return el;
+        }}
+        [
+          "theme-btn", "feed-panel", "feed-groups", "feed-empty", "feed-count", "feed-mode",
+          "feed-q", "feed-q-clear", "feed-active", "chips-game", "chips-type",
+          "favs-toggle", "favs-note", "rail-fav", "rail-fav-note", "rail-fav-count", "rail-next",
+          "kpi-total", "kpi-done", "kpi-soon", "kpi-games",
+          "art-patch", "art-release", "art-balance", "art-event",
+          "tab-all", "tab-week", "tab-game", "tab-n-all", "tab-n-week", "tab-n-game"
+        ].forEach(__mkEl);
+
+        var window = globalThis;
+        window.location = {{ hash: {json.dumps(initial_hash)} }};
+        window.history = {{ replaceState: function (_s, _t, u) {{ window.location.hash = u; }} }};
+        window.addEventListener = function (t, fn) {{
+          if (!__winHandlers[t]) __winHandlers[t] = [];
+          __winHandlers[t].push(fn);
+        }};
+        window.localStorage = {{
+          _d: {json.dumps(initial_storage)},
+          getItem: function (k) {{ return this._d[k] === undefined ? null : this._d[k]; }},
+          setItem: function (k, v) {{ this._d[k] = String(v); }},
+          removeItem: function (k) {{ delete this._d[k]; }}
+        }};
+        window.NexaSync = {{
+          on: function (keys, fn) {{ __syncCallbacks.push({{ keys: keys, fn: fn }}); }}
+        }};
+        var document = {{
+          visibilityState: "visible",
+          documentElement: {{ dataset: {{ theme: "dark" }} }},
+          getElementById: function (id) {{ return __els[id] || null; }},
+          addEventListener: function (t, fn) {{ __docHandlers[t] = fn; }}
+        }};
+        ''')
+        ctx.eval(feed_src)
+        return ctx
+
+    problems = []
+
+    # 1. 신규 사용자: 관심 게임 0개, 설정 유도 링크 표시, favOnly 차단
+    c1 = make_ctx({})
+    s1 = json.loads(c1.eval('JSON.stringify(window.__NEXAFEED__.interestSummary())'))
+    if s1["total"] != 0 or s1["favCount"] != 0 or s1["calCount"] != 0:
+        problems.append(f"신규 사용자 집계 오류: {s1}")
+    if c1.eval('__els["favs-toggle"].disabled') is not True:
+        problems.append("신규 사용자 favs-toggle 비활성화 누락")
+    if "/ko/#my-games" not in c1.eval('__els["favs-note"].innerHTML') or "/my/" not in c1.eval('__els["rail-fav"].innerHTML'):
+        problems.append("신규 사용자 관심 게임 설정 유도 링크 누락")
+    c1.eval('window.__NEXAFEED__.toggleFavs();')
+    if c1.eval('window.__NEXAFEED__.getState().favOnly') is not False:
+        problems.append("관심 게임 0개 상태에서 favOnly가 켜짐")
+
+    # 검색창에서 단어 사이 공백을 한 글자씩 입력해도 유지되어야 한다.
+    typing = make_ctx({})
+    typing.eval("""
+      var field = __els["feed-q"];
+      for (var ch of "원신 7.3 ") {
+        field.value += ch;
+        field._h.input.call(field);
+      }
+    """)
+    if typing.eval("field.value") != "원신 7.3 " or typing.eval("window.__NEXAFEED__.getState().q") != "원신 7.3":
+        problems.append("검색창 입력 중 공백 유지 또는 검색어 정규화 실패")
+    typing.eval("window.__NEXAFEED__.setQuery('')")
+    if typing.eval("field.value") != "":
+        problems.append("검색어 지우기 실패")
+
+    # 2. 즐겨찾기만 등록한 사용자
+    c2 = make_ctx({"nexa:favs:v1": json.dumps([{"slug": "lol"}, {"slug": "silver-palace"}])})
+    s2 = json.loads(c2.eval('JSON.stringify(window.__NEXAFEED__.interestSummary())'))
+    if (s2["total"], s2["favCount"], s2["calCount"], s2["bothCount"]) != (2, 2, 0, 0):
+        problems.append(f"즐겨찾기 전용 집계 오류: {s2}")
+    if "즐겨찾기 2" not in c2.eval('__els["favs-note"].textContent'):
+        problems.append(f"즐겨찾기 전용 출처 표시 누락: {c2.eval('__els[\"favs-note\"].textContent')}")
+
+    # 3. 캘린더만 설정한 사용자 (silver -> silver-palace 별칭 매핑 포함)
+    c3 = make_ctx({"nexa:cal:games": json.dumps({"silver": True, "genshin": True, "wuwa": False})})
+    s3 = json.loads(c3.eval('JSON.stringify(window.__NEXAFEED__.interestSummary())'))
+    if (s3["total"], s3["favCount"], s3["calCount"], s3["bothCount"]) != (2, 0, 2, 0):
+        problems.append(f"캘린더 전용 집계 오류: {s3}")
+    if s3["map"].get("silver-palace") != "cal" or s3["map"].get("genshin") != "cal":
+        problems.append(f"캘린더 silver 별칭 매핑 오류: {s3['map']}")
+    if "캘린더 2" not in c3.eval('__els["favs-note"].textContent'):
+        problems.append(f"캘린더 전용 출처 표시 누락: {c3.eval('__els[\"favs-note\"].textContent')}")
+
+    # 4. 양쪽에 동일 게임 등록 (B-1 핵심: 즐겨찾기 2 + 캘린더 2, silver-palace 중복 1 -> 총 3개)
+    raw_favs = json.dumps([{"slug": "silver-palace"}, {"slug": "lol"}])
+    raw_cal = json.dumps({"silver": True, "genshin": True})
+    c4 = make_ctx({"nexa:favs:v1": raw_favs, "nexa:cal:games": raw_cal})
+    s4 = json.loads(c4.eval('JSON.stringify(window.__NEXAFEED__.interestSummary())'))
+    if (s4["total"], s4["favCount"], s4["calCount"], s4["bothCount"]) != (3, 2, 2, 1):
+        problems.append(f"B-1 중복 제거 집계 오류: {s4}")
+    if s4["map"] != {"lol": "fav", "silver-palace": "both", "genshin": "cal"}:
+        problems.append(f"B-1 출처 맵 오류: {s4['map']}")
+    rail_note4 = c4.eval('__els["rail-fav-note"].textContent')
+    if "즐겨찾기 2 · 캘린더 2 · 중복 1 제외" not in rail_note4 or "즐겨찾기(3개)" in rail_note4:
+        problems.append(f"B-1 출처 문구 오류: {rail_note4}")
+    if c4.eval('window.localStorage.getItem("nexa:favs:v1")') != raw_favs or c4.eval('window.localStorage.getItem("nexa:cal:games")') != raw_cal:
+        problems.append("피드가 기존 즐겨찾기/캘린더 저장 데이터를 변형함")
+
+    # 5. 동시 필터(관심게임 + 게임 + 구분 + 검색) & 필터 저장/복원 & 빈 결과 복구 & 초기화
+    c4.eval('window.__NEXAFEED__.toggleFavs(); window.__NEXAFEED__.setGame("genshin"); window.__NEXAFEED__.setQuery("7.3");')
+    f_match = json.loads(c4.eval('JSON.stringify(window.__NEXAFEED__.filtered().map(function(x){return x.id;}))'))
+    if not f_match or not all(x.startswith("genshin") for x in f_match):
+        problems.append(f"관심게임+게임+검색 동시 필터 오류: {f_match}")
+    saved_filters = c4.eval('window.localStorage.getItem("nexa:feed:filters:v1")')
+    if not saved_filters:
+        problems.append("필터 상태가 nexa:feed:filters:v1 에 저장되지 않음")
+    # 새로고침 시뮬레이션: 저장된 필터가 그대로 복원되는지 확인
+    c4_reload = make_ctx({
+        "nexa:favs:v1": raw_favs,
+        "nexa:cal:games": raw_cal,
+        "nexa:feed:filters:v1": saved_filters,
+    })
+    st_reload = json.loads(c4_reload.eval('JSON.stringify(window.__NEXAFEED__.getState())'))
+    if st_reload["favOnly"] is not True or st_reload["game"] != "genshin" or st_reload["q"] != "7.3":
+        problems.append(f"새로고침 후 필터 복원 실패: {st_reload}")
+    # 빈 결과 안내 + 복구 버튼
+    c4_reload.eval('window.__NEXAFEED__.setQuery("존재하지않는키워드xyz");')
+    if c4_reload.eval('__els["feed-empty"].hidden') is not False or "검색어 지우기" not in c4_reload.eval('__els["feed-empty"].innerHTML'):
+        problems.append("빈 검색 결과 안내 및 복구 버튼 누락")
+    c4_reload.eval('window.__NEXAFEED__.resetFilters(true);')
+    if c4_reload.eval('window.localStorage.getItem("nexa:feed:filters:v1")') is not None:
+        problems.append("필터 초기화 후 nexa:feed:filters:v1 미삭제")
+
+    # 6. 전체 해제 및 다른 탭 변경 즉시 반영
+    c4.eval('''
+      window.localStorage.setItem("nexa:favs:v1", "[]");
+      window.localStorage.setItem("nexa:cal:games", "{}");
+      __syncCallbacks.forEach(function (cb) { cb.fn(); });
+    ''')
+    s4_after = json.loads(c4.eval('JSON.stringify(window.__NEXAFEED__.interestSummary())'))
+    if s4_after["total"] != 0 or c4.eval('window.__NEXAFEED__.getState().favOnly') is not False:
+        problems.append(f"전체 해제/타 탭 동기화 반영 실패: summary={s4_after}, favOnly={c4.eval('window.__NEXAFEED__.getState().favOnly')}")
+
+    # 7. 손상된 저장 데이터 안전 복구
+    c6 = make_ctx({
+        "nexa:favs:v1": "{broken-json",
+        "nexa:cal:games": json.dumps({"silver": "yes", "unknown-game": True}),
+        "nexa:feed:filters:v1": "{broken"
+    })
+    s6 = json.loads(c6.eval('JSON.stringify(window.__NEXAFEED__.interestSummary())'))
+    if s6["total"] != 0:
+        problems.append(f"손상된 저장 데이터 안전 무시 실패: {s6}")
+
+    # 8. 카드 게임 허브 링크 및 중요 공지 배지 확인
+    cards_html = c1.eval('__els["feed-groups"].innerHTML')
+    if 'class="fd-major"' not in cards_html or '<a class="fd-g"' not in cards_html:
+        problems.append("중요 공지 배지(fd-major) 또는 게임 허브 링크(a.fd-g) 누락")
+
+    print(f"[js] feed 개인화(B-1 중복제거·출처분리·필터유지·타탭동기화·손상복구) — {'OK' if not problems else '오류'}")
+    for problem in problems:
+        print(f"[js] 실패: {problem}", file=sys.stderr)
+    return 0 if not problems else 1
+
+
 def main() -> int:
     codes = [
         run_calculator(), run_characters_filter(), run_map_filter(), run_search_filter(),
@@ -2672,6 +2869,7 @@ def main() -> int:
         run_nexa_sync(), run_shared_data(), run_today(), run_onboarding(),
         run_hub_tools(), run_app(), run_ux_regressions(), run_hub_scroll_restoration(),
         run_home_v2_regressions(), run_home_v3_final_regressions(),
+        run_feed_personalization(),
     ]
     if any(codes):
         print("[js] 일부 테스트 실패", file=sys.stderr)

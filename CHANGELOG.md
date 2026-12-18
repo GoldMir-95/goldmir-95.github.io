@@ -14,6 +14,21 @@
 - **게임 카드 UI/UX** (`site/static/css/style.css`, `scripts/build.py`): ① ★ 버튼 44×44px 터치 타겟(보이는 원은 `::before` 36~38px) + 게임명 포함 `aria-label`(예: `실버 팰리스 — 즐겨찾기에 추가`)·`aria-pressed` 유지 ② 카드 전체 클릭 영역 명확화(`cursor`, 제목 옆 `→`, CTA 이동) ③ PC `:hover`·키보드 `:focus-within`/`:focus-visible` 게임 색 포커스 링 ④ 추천 카드 제목 2줄 클램프로 `Pokémon Champions` 등 영문 잘림 해결, 게임 카드 상태 칩 `nowrap`·모바일 라벨/값 세로 정렬로 글자 쪼개짐 방지(GTA 6 긴 CTA 줄바꿈 포함) ⑤ 도구 카드에 게임 커버 썸네일·게임 색 상단선, 빠른 도구에 24px 커버 칩 ⑥ 다크/라이트 대비 보정.
 - **성능·검증**: 대표 이미지 18종(720×405 webp) 그대로 재사용(신규 이미지 0·외부 CDN 0), 모든 `<img>`에 `width`/`height`/`loading`/`decoding`/`onerror`, 커버 박스 `aspect-ratio` 고정. `build.py --clean` · `check_build.py` **오류 0·경고 0**(콘텐츠 114·HTML 135) · `run_js_tests.py -W error` **20종 통과** · `verify_codes_b19.py` · `verify_images.py` **0/0** · Playwright Chromium 3개 언어 × 1280/390 × 다크/라이트 12회 로드(콘솔 오류 0·가로 넘침 0·깨진 이미지 0·★ 최소 44×44·제목 잘림 0) · 커버 강제 실패 64/64 대체 타일 전환 · 허브 14종·랜딩 7종 스모크 통과. 전후 용량: `dist/` 8,241,231→8,337,693B(+1.17%), `assets/css` +10,508B, `assets/js` +5,870B, `assets/img` ±0B, `/ko/index.html` 125,008→149,212B(gzip +2,030B).
 
+### 2026-12-18 · PR #18 후속 수정
+
+- 피드에서 여러 단어를 입력할 때 공백이 사라지는 문제를 수정하고 입력 이벤트 회귀 테스트를 추가했다.
+
+### 09:40 — 업무 018-A: `/feed/` 관심 게임 개인화(B-1) 해결 및 업데이트 피드 UX 고도화 (브랜치 `feat/feed-personalization-v2`, PR 검토 대기)
+- **B-1 관심 게임 집계 오류 해결** (`site/extra/feed/index.html`):
+  - `loadInterestSummary()`로 홈·MY 즐겨찾기(`nexa:favs:v1`)와 캘린더 게임 선택(`nexa:cal:games`)을 `GAME_ORDER` 기준으로 중복 제거 합산(기존 저장 데이터 무변경, 손상 JSON 안전 무시).
+  - 상단 안내 및 우측 레일에서 출처별 수치(`즐겨찾기 X · 캘린더 Y · 중복 Z 제외`)와 게임별 출처 배지(`★`·`일정`·`★·일정`)를 명확히 표기해 기존 `즐겨찾기(N개)` 오표기 해소.
+  - 관심 게임 미설정(0개) 시 `홈에서 선택`·`MY 즐겨찾기`·`캘린더 설정` 바로가기 링크 제공.
+  - `NexaSync`/`storage`/`visibilitychange`에 더해 `pageshow`·`focus` 동기화를 추가해 타 탭 변경·뒤로가기·새로고침 시 즉시 반영.
+- **업데이트 피드 UX 개선** (`site/extra/feed/index.html`):
+  - `내 관심 게임만 보기` + 게임 + 구분 + 검색어 동시 필터링, 활성 필터 요약 바(`#feed-active`), 검색어 지우기 버튼(`×`), 필터 저장·복원(`nexa:feed:filters:v1`) 및 `필터 초기화` 제공.
+  - 실제 데이터 기준 중요 공지(`출시` 및 7일 이내 예정 업데이트) 시각 구분(`.is-major`, `.fd-major` 배지), 카드 게임 배지 허브 링크화(`a.fd-g`), `붕괴: 스타레일` 오타 수정, 상황별 빈 결과 안내 및 원클릭 복구 버튼 구현.
+- **검증**: `build.py --clean` · `check_build.py` 오류 0·경고 0 · `run_js_tests.py -W error` **21종 통과**(`run_feed_personalization` 신규 추가) · `verify_codes_b19.py` 통과 · `verify_images.py` 오류 0·경고 0 · Playwright PC 1280/모바일 390 E2E(필터 유지·빈 결과 복구·타 탭 동기화·오버플로 0px·오류 0건) 통과.
+
 ## 2026-12-17
 
 ### 16:05 — 긴급 수정: 구버전 단순 `/my/` 방문자 '남은 숙제 33개' 동시 노출 해결 (브랜치 `fix/today-tasks-legacy-compat`, PR 검토 대기)
