@@ -136,6 +136,8 @@
   .src { font-size: 10.5px; color: var(--text-3); padding: 8px 14px; border-top: 1px solid var(--line); background: var(--panel-2); line-height: 1.5; }
   .note { font-size: 12px; color: var(--text-2); line-height: 1.65; }
   .note b { color: var(--text); }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  .scope-tag { display: inline-block; margin-left: 5px; padding: 1px 6px; border-radius: 999px; background: var(--cyan-soft); color: var(--cyan); font-size: 9.5px; font-weight: 800; letter-spacing: 0; vertical-align: 1px; }
 
   /* type chips */
   .tp { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 800; color: #14161f; letter-spacing: .01em; }
@@ -371,7 +373,7 @@
         <div><b id="kpi-mode">싱글</b><span>형식</span></div>
         <div><b>284</b><span>공식 집계 종</span></div>
         <div><b>18</b><span>타입</span></div>
-        <div><b id="kpi-sample">175</b><span>커뮤니티 표본 팀</span></div>
+        <div><b id="kpi-sample">175</b><span id="kpi-sample-label">싱글 표본 팀</span></div>
       </div>
     </div>
     <ul class="arena" id="arena" aria-label="싱글 사용률 TOP 5"></ul>
@@ -384,7 +386,7 @@
       <div class="card">
         <div class="card-head">
           <h2 id="rank-title">싱글 사용률 TOP 10</h2>
-          <span class="hint">행을 누르면 타입 상성 계산기에 들어갑니다</span>
+          <span class="hint">행을 누르면 상세·약점을 봅니다</span>
           <span class="hint spacer mono" id="rank-stamp">공식 랭크배틀 · 2026-12-15 20:09 KST</span>
         </div>
         <div id="rank-rows"></div>
@@ -393,15 +395,15 @@
       </div>
 
       <div class="card">
-        <div class="card-head"><h2>이번 주 커뮤니티 사용률</h2><span class="hint spacer">싱글 · 최근 7일 · 인증 175팀</span></div>
+        <div class="card-head"><h2 id="comm-title">이번 주 커뮤니티 사용률</h2><span class="hint spacer" id="comm-hint">싱글 · 최근 7일 · 인증 175팀</span></div>
         <div class="card-body" id="comm-bars"></div>
-        <p class="src">출처: poch.ms 메타 · 사용률 — 최근 7일간 마스터볼 달성 이상 인증 싱글 배틀팀 175개 기준(2026-12-15 확인). 표본이 공식 랭크배틀과 달라 1위가 갈립니다(공식 1위 누리레느 / 커뮤니티 1위 한카리아스).</p>
+        <p class="src" id="comm-src">출처: poch.ms 메타 · 사용률 — 최근 7일간 마스터볼 달성 이상 인증 싱글 배틀팀 175개 기준(2026-12-15 확인). 표본이 공식 랭크배틀과 달라 1위가 갈립니다(공식 1위 누리레느 / 커뮤니티 1위 한카리아스).</p>
       </div>
 
       <div class="card">
-        <div class="card-head"><h2>떠오른 픽 · 내려간 픽</h2><span class="hint spacer">12/7 전반 → 12/13 후반</span></div>
+        <div class="card-head"><h2>떠오른 픽 · 내려간 픽 <span class="scope-tag">싱글 전용</span></h2><span class="hint spacer">싱글 151팀 · 12/7 전반 → 12/13 후반</span></div>
         <div class="card-body" id="risers"></div>
-        <p class="src">출처: poch.ms #24 — 같은 주 안의 전반부 대비 후반부 사용률 변화. 표본이 151팀으로 작아 주 단위 변동이 크게 나옵니다.</p>
+        <p class="src">출처: poch.ms #24 — 싱글 인증 151팀의 같은 주 안의 전반부 대비 후반부 사용률 변화(더블 자료 아님). 표본이 151팀으로 작아 주 단위 변동이 크게 나옵니다.</p>
       </div>
     </section>
 
@@ -438,9 +440,9 @@
       </div>
 
       <div class="card">
-        <div class="card-head"><h2>타입 지형</h2><span class="hint spacer">팀에 해당 타입이 한 마리라도 있는 비율</span></div>
+        <div class="card-head"><h2>타입 지형 <span class="scope-tag">싱글 전용</span></h2><span class="hint spacer">싱글 151팀 · 팀에 해당 타입이 한 마리라도 있는 비율</span></div>
         <div class="card-body" id="landscape"></div>
-        <p class="src">출처: poch.ms #24 · 2026.12.7~12.13 싱글 151팀. 드래곤 84%·물 83%가 양대 축이고, 땅 62%는 한카리아스(44%) 의존도가 큽니다.</p>
+        <p class="src">출처: poch.ms #24 · 2026.12.7~12.13 싱글 151팀 기준(더블 자료 아님). 드래곤 84%·물 83%가 양대 축이고, 땅 62%는 한카리아스(44%) 의존도가 큽니다.</p>
       </div>
     </section>
 
@@ -631,10 +633,13 @@ const pct = v => (v === null || v === undefined) ? '—' : v + '%';
 
 /* ---------- arena ---------- */
 function renderArena() {
-  const list = (state.mode === 'single' ? D.singles : D.doubles).slice(0, 5);
-  document.getElementById('arena').innerHTML = list.map(k => {
+  const single = state.mode === 'single';
+  const list = (single ? D.singles : D.doubles).slice(0, 5);
+  const arena = document.getElementById('arena');
+  arena.setAttribute('aria-label', (single ? '싱글' : '더블') + ' 사용률 TOP 5');
+  arena.innerHTML = list.map((k, i) => {
     const m = MON[k];
-    return `<li title="${m.ko}">${img(m, 54)}</li>`;
+    return `<li title="${m.ko}" aria-label="${i + 1}위 ${m.ko}"><span aria-hidden="true">${img(m, 54)}</span></li>`;
   }).join('');
 }
 
@@ -648,7 +653,7 @@ function renderRank() {
     const on = m.k === state.sel;
     const its = (!single && m.dit) ? m.dit : m.it;
     const item = (its && its[0] && its[0][1] !== '?') ? `${its[0][0]} <small>${its[0][1]}%</small>` : (m.role || '—');
-    return `\n    <button type="button" class="rrow${on ? ' is-on' : ''}" onclick="selectMon('${m.k}')">
+    return `\n    <button type="button" class="rrow${on ? ' is-on' : ''}" aria-pressed="${on}" aria-controls="detail" onclick="selectMon('${m.k}')">
       <span class="rk">${i + 1}</span>
       <span class="art">${img(m, 50)}</span>
       <span class="nm"><strong>${m.ko}${m.mega ? ' <span class="badge-mega">메가</span>' : ''}</strong><small>${m.en}</small></span>
@@ -659,20 +664,45 @@ function renderRank() {
   }).join('');
   document.getElementById('kpi-mode').textContent = single ? '싱글' : '더블';
   document.getElementById('kpi-sample').textContent = single ? D.meta.commTeams : D.meta.commDoubles;
+  document.getElementById('kpi-sample-label').textContent = single ? '싱글 표본 팀' : '더블 표본 팀';
   document.getElementById('rank-stamp').textContent = single ? '공식 랭크배틀 · 2026-12-15 20:09 KST' : 'poch.ms #24 · 2026.12.7~12.13';
   document.getElementById('rank-src').textContent = single
     ? '출처: Champions Helper — 포켓몬 챔피언스 공식 랭크배틀 순위 데이터(시즌 M-9, 싱글, 2026-12-15 20:09 KST 갱신, 284종). 순서는 공식 순위, 옆 %는 poch.ms 커뮤니티 사용률(최근 7일, 인증 175팀, 2026-12-15 기준)입니다. 특성·도구 %는 공식 집계입니다.'
     : '출처: 순서와 %는 poch.ms #24 더블 67팀 채용률(2026.12.7~12.13), 아래 작은 숫자는 victorpoke-champions 토너먼트 사용률(Limitless top-4 3,897팀, 최근 14일)입니다. 도구는 공식 더블 채용률 1순위.';
 }
 
-/* ---------- community bars ---------- */
+/* ---------- community bars (형식별로 실제 자료가 다릅니다) ---------- */
 function renderComm() {
-  document.getElementById('comm-bars').innerHTML = D.comm.map(([name, v], i) => `
+  const single = state.mode === 'single';
+  const title = document.getElementById('comm-title');
+  const hint = document.getElementById('comm-hint');
+  const src = document.getElementById('comm-src');
+  const bars = document.getElementById('comm-bars');
+  if (single) {
+    title.textContent = '이번 주 커뮤니티 사용률';
+    hint.textContent = '싱글 · 최근 7일 · 인증 175팀';
+    src.textContent = '출처: poch.ms 메타 · 사용률 — 최근 7일간 마스터볼 달성 이상 인증 싱글 배틀팀 175개 기준(2026-12-15 확인). 표본이 공식 랭크배틀과 달라 1위가 갈립니다(공식 1위 누리레느 / 커뮤니티 1위 한카리아스).';
+    bars.innerHTML = D.comm.map(([name, v], i) => `
     <div class="brow">
       <span class="rank">${i + 1}</span>
       <span class="nm2">${name}</span>
       <span class="ubar"><i style="width:${Math.min(100, v * 2)}%"></i></span>
       <b>${v}%</b>
+    </div>`).join('');
+    return;
+  }
+  const rows = D.doubles.map(k => ({ name: MON[k].ko, v: MON[k].dp }))
+    .filter(r => r.v !== null && r.v !== undefined)
+    .sort((a, b) => b.v - a.v);
+  title.textContent = '더블 커뮤니티 채용률';
+  hint.textContent = '더블 · poch.ms #24 · 67팀';
+  src.textContent = '출처: poch.ms 주간 메타 리포트 #24 더블 67팀 채용률(2026.12.7~12.13, 2026-12-15 확인). 더블 사용률 표의 ‘커뮤니티’ 값이 공개된 10종만 표시하며, 커뮤니티 값 없이 토너먼트 수치만 있는 2종(찌르호크·리자몽)은 뺐습니다. 토너먼트 수치는 victorpoke-champions(Limitless top-4 3,897팀, 최근 14일) 기준입니다.';
+  bars.innerHTML = rows.map((r, i) => `
+    <div class="brow">
+      <span class="rank">${i + 1}</span>
+      <span class="nm2">${r.name}</span>
+      <span class="ubar"><i style="width:${Math.min(100, r.v * 2)}%"></i></span>
+      <b>${r.v}%</b>
     </div>`).join('');
 }
 
@@ -814,7 +844,7 @@ function renderQuick() {
     ${p.t.map(typeChip).join('')}
     <span class="lab">약점</span>
     ${weak.length ? weak.map(t => `<span class="tp" style="background:${COLOR[t]};color:#14161f">${t} ×${m[t]}</span>`).join('') : '<span class="hint">없음</span>'}
-    <button type="button" class="more" onclick="setTab('type')">18타입 전체 →</button>`;
+    <button type="button" class="more" onclick="openCalc('${p.k}')" aria-label="${p.ko} 타입 상성 계산기 열기">상성 계산기 열기 →</button>`;
 }
 
 /* ---------- detail rail ---------- */
@@ -840,7 +870,7 @@ function renderDetail() {
       <div><span class="k">더블</span><span class="v">${[p.dr ? '커뮤니티 ' + p.dr + '위 ' + pct(p.dp) : '', (p.tp !== null && p.tp !== undefined) ? '토너먼트 ' + p.tp + '%' : ''].filter(Boolean).join(' · ') || '—'}</span></div>
     </div>
     <div class="kv"><div><span class="k">도구</span><span class="v" style="flex:1">${items}</span></div></div>    <div class="kv"><div><span class="k">기술</span><span class="v" style="flex:1">${moves}</span></div></div>
-    <button type="button" class="tab" style="width:100%;margin-top:10px;justify-content:center;background:var(--panel-2);border-color:var(--line-2);border-radius:8px;color:var(--text)" onclick="openCalc('${p.k}')">상성 계산기에 넣기</button>`;
+    <button type="button" class="tab" style="width:100%;margin-top:10px;justify-content:center;background:var(--panel-2);border-color:var(--line-2);border-radius:8px;color:var(--text)" onclick="openCalc('${p.k}')" aria-label="${p.ko} 타입 상성 계산기에서 보기">타입 상성 계산기에서 보기 →</button>`;
 }
 function selectMon(key) {
   const m = MON[key];
@@ -980,7 +1010,7 @@ function setMode(mode) {
   state.mode = mode;
   document.getElementById('mode-single').setAttribute('aria-pressed', String(mode === 'single'));
   document.getElementById('mode-double').setAttribute('aria-pressed', String(mode === 'double'));
-  renderArena(); renderRank(); renderDetail();
+  renderArena(); renderRank(); renderDetail(); renderComm();
 }
 function toggleTheme() {
   const html = document.documentElement;

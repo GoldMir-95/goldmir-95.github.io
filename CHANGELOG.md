@@ -11,6 +11,22 @@ ARC 버전 상세 접기, 모바일 포챔스 상위 5개 장식 축소, 이미�
 
 ## 2026-12-18
 
+### 13:25 — 업무 023-A: 포챔스 형식별 안내 & ARC 비교 키보드 동선 개선 (브랜치 `fix/pokemon-arc-ux-023a`, 이슈 #29, PR 검토 대기)
+- **기준**: `source` `c5e192f81bbe0c17a4b16ece879dde5780bd663b` (시작 시 원격 재확인) · 별도 worktree(`work/task-023a-wt`) · `source`/`main` 직접 수정·병합·운영 배포·force push 없음 · 작업 범위 `/pokemon/`·`/arc-raiders/`·관련 테스트·`CHANGELOG.md`·`HANDOFF.md`·`docs/screenshots/task-023a/` 한정 (PR #28·이슈 #20·코드센터·공통 CSS 미접촉, `Closes #29` 미사용).
+- **포챔스 `/pokemon/`** (`site/extra/pokemon/index.html`):
+  - 행 선택은 그대로 상세·약점 갱신 (`selectMon`)만 하므로 안내를 `행을 누르면 타입 상성 계산기에 들어갑니다` → `행을 누르면 상세·약점을 봅니다`로 실제 동작에 맞췄고, 선택 행에 `aria-pressed`·`aria-controls="detail"`를 붙였다.
+  - 계산기 이동 버튼을 명확히: 상세 패널 `상성 계산기에 넣기` → `타입 상성 계산기에서 보기 →`(`aria-label="한카리아스 타입 상성 계산기에서 보기"`), 약점 줄 `18타입 전체 →` → `상성 계산기 열기 →`(`openCalc(state.sel)`·`aria-label="… 타입 상성 계산기 열기"`).
+  - 더블·싱글 전환 시 형식 일치: `#arena`의 `aria-label`을 `싱글 사용률 TOP 5`↔`더블 사용률 TOP 5`로 갱신하고 항목마다 `aria-label="1위 누리레느"` 같은 순위+이름을 넣었다. 표본 라벨도 `싱글 표본 팀(175)`↔`더블 표본 팀(67)`.
+  - 커뮤니티 영역이 더블 전환 뒤에도 싱글 175팀 자료를 보여 주던 것을 형식별로 분리 — 싱글: `이번 주 커뮤니티 사용률 · 최근 7일 · 인증 175팀` 20종, 더블: `더블 커뮤니티 채용률 · poch.ms #24 · 67팀`로 `dp` 값이 있는 10종(고릴타 36% 1위, 출처에 토너먼트만 있는 찌르호크·리자몽 제외 명시). `setMode()`가 `renderComm()`도 다시 그린다.
+  - 싱글 전용 카드 `떠오른 픽 · 내려간 픽`·`타입 지형`에 `싱글 전용` 배지를 달고 hint·출처에 싱글 151팀 기준(더블 자료 아님)을 명시.
+  - 모바일 390×844 첫 화면 행 수 유지(전 8행 노출/7행 완전 · 후 동일, 행 높이 63px 유지) · 가로 넘침 0px.
+- **ARC Raiders `/arc-raiders/`** (`site/extra/arc-raiders/index.html`):
+  - 행(`div role="button"`+안쪽 `<button>`) 중첩 구조를 **형제 버튼 2개**로 분리 — `button.wdetail`(행 본문, `aria-label="Anvil 상세 보기"`, Enter/Space·클릭으로 상세 모달)와 `button.cmpbtn`(마지막 열, `aria-label="Anvil 비교에 담기"`↔`비교에서 빼기`, `aria-pressed`, `title`). 데스크톱은 `＋ 비교`/`✓ 비교` 텍스트 라벨, 모바일(≤900px)은 `＋`만 표시. 표 머리글에 `비교` 열 추가.
+  - 키보드 경로: 검색창에서 `Tab` → `wdetail` → `Tab` → `cmpbtn` → `Enter`/`Space`로 추가·해제. `toggleCmp()`가 다시 그린 뒤에도 같은 비교 버튼으로 포커스를 복원하고(이전: 추가 직후 포커스가 body로 사라져 Space 해제 불가) `#cmp-live`(`role="status"`, `aria-live="polite"`)로 `Anvil 비교에 담김 (1/3)`/`빠짐`을 알린다. 최대 3정 초과 시 가장 오래된 항목이 빠지며 안내에 포함.
+  - 카드 안내 `행은 상세 · 오른쪽 ＋ 비교는 비교 담기`, 비교 트레이 도움말 `#cmp-help`(데스크톱에만 키보드 경로 `· 키보드: 행에서 Tab → ＋ 비교 버튼 → Enter·Space (검색창 Enter로는 담기지 않습니다)` 표시)를 검색창 `aria-describedby`로 연결. 검색창은 기존처럼 `input` 리스너만 있어 Enter로는 비교에 담기지 않는다.
+  - 상세 모달의 비교 버튼도 현재 상태에 맞춰 `비교에 담기`/`비교에서 빼기`로 바뀐다. 모바일 390×844 첫 화면 행 수 유지(5행 노출/4행 완전 · 전후 동일, 카드 머리·필터·트레이·표 머리글 높이 동일) · 가로 넘침 0px.
+- **검증**: `build.py --clean` · `check_build.py` **오류 0·경고 0**(콘텐츠 114·HTML 135) · `python3 -W error tests/run_js_tests.py` **23종 통과**(신규 `run_pokemon_arc_ux_023a` — 두 페이지 실제 인라인 스크립트를 QuickJS 가짜 DOM에서 실행) · `verify_codes_b19.py` · `verify_images.py` 0/0 · `verify_game_data_v1.py` · `test_hub_scroll_browser.py` 6허브×3해상도 통과 · Playwright Chromium 390×844·1280×800 전후 대조(98/98 검사 통과, 가로 넘침 0px, 콘솔 오류 0, 외부 giscus 404는 전후 동일) · 전후 캡처 `docs/screenshots/task-023a/` 20장(로컬 원본 `work/task-023a-screenshots/`).
+
 ### 11:40 — 업무 020-A: LoL·TFT 첫 화면 개선 — 챔피언 이미지와 핵심 정보 중심으로 (브랜치 `feat/lol-tft-firstscreen-020a`, PR #27 검토 대기)
 - **기준**: `source` `b02878a44a5aea51800af2895b2725498ed703fa` (PR #23 업무 019-A 병합 후 최신 · 작업 도중 `source`가 전진해 기준을 `b02878a`로 옮기고 문서 양쪽(019-A·020-A) 보존, 019-A 데이터 구조 무변경) · 별도 worktree(`work/020a-wt`) · `source`/`main` 직접 수정·병합·배포·force push 없음 · 작업 범위 `/lol/`·`/tft/`·`docs/screenshots/task-020a/` 한정 (PR #23·이슈 #20·#21·공통 데이터 구조 미접촉, `Closes #24` 미사용).
 - **LoL `/lol/` 첫 화면** (`site/extra/lol/index.html`):

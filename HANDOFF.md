@@ -4,8 +4,10 @@
 
 ARC·포챔스 상단 정리 및 출처 수정. 390×844 / 1280×800 비교는 docs/screenshots/issue-25 참고.
 
-> 최종 갱신 **2026-12-18 11:40 KST** · 운영 `https://goldmir-95.github.io/`
+> 최종 갱신 **2026-12-18 13:25 KST** · 운영 `https://goldmir-95.github.io/`
 > 시작 순서: **[AGENTS.md](AGENTS.md) → 이 문서(`HANDOFF.md`) → [FILE_MAP.md](FILE_MAP.md)** → 게임 자료를 만질 때 [docs/UNIFIED-GAME-DATA.md](docs/UNIFIED-GAME-DATA.md)
+
+> 업무 023-A — 포챔스 형식별 안내·ARC 비교 키보드 동선 개선(이슈 #29, 브랜치 `fix/pokemon-arc-ux-023a`, 기준 `source` `c5e192f81bbe`, PR 검토 대기). `/pokemon/`: 행 안내를 실제 동작(상세·약점 갱신)에 맞추고 계산기 버튼 문구·aria 명확화, 싱글↔더블 전환 시 TOP 5 `aria-label`·표본 라벨(`싱글/더블 표본 팀`)·커뮤니티 영역(싱글 175팀 사용률 ↔ 더블 67팀 채용률 10종) 형식 일치, `떠오른 픽`·`타입 지형`에 `싱글 전용` 표기. `/arc-raiders/`: 행 상세 버튼(`wdetail`)과 `＋ 비교` 버튼(`cmpbtn`) 분리, 검색창 `Tab`→`Enter`/`Space`로 비교 추가·해제·포커스 유지·`aria-live` 알림, 검색 Enter 비추가 유지. 회귀 테스트 `run_pokemon_arc_ux_023a` 추가(23종), 전후 캡처 `docs/screenshots/task-023a/` 20장, 모바일 390×844 첫 화면 행 수 유지(포챔스 8/7·ARC 5/4 전후 동일).
 
 > 업무 020-A — LoL(`/lol/`)·TFT(`/tft/`) 첫 화면을 챔피언 이미지·핵심 정보 중심으로 개편했습니다(이슈 #24, PR 검토 대기). LoL 은 챔피언 선택 카드(초상화·이름·티어·핵심 아이템)로 1클릭 비교, TFT 는 덱 행을 등급→덱명→핵심 유닛→주요 아이템 순으로 재배치. 전/후 캡처 `docs/screenshots/task-020a/`, Data Dragon 16.24.1 192건 전수 로드 성공.
 
