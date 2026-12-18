@@ -3008,6 +3008,191 @@ def run_feed_personalization() -> int:
     return 0 if not problems else 1
 
 
+def run_pokemon_arc_ux_023a() -> int:
+    """업무 023-A (이슈 #29): 포챔스 형식별 안내·ARC 비교 키보드 동선 회귀 검증.
+
+    두 허브의 실제 인라인 스크립트를 가짜 DOM(QuickJS)에서 그대로 실행해
+    싱글↔더블 전환 시 TOP 5 접근성 이름·표본·커뮤니티 형식, 행 선택/계산기 이동,
+    ARC 검색 Enter 비추가·비교 버튼 토글·포커스 유지·최대 3정 교체를 확인한다.
+    """
+    problems: list[str] = []
+    mock_dom = r'''
+    function __mkEl(id) {
+      return {
+        id: id, textContent: "", innerHTML: "", value: "", hidden: false, options: { length: 0 },
+        style: {}, dataset: {}, _attrs: {}, _listeners: {}, focused: false, checked: false,
+        setAttribute: function (k, v) { this._attrs[k] = String(v); if (k === "hidden") this.hidden = true; },
+        getAttribute: function (k) { return this._attrs[k] === undefined ? null : this._attrs[k]; },
+        removeAttribute: function (k) { delete this._attrs[k]; },
+        addEventListener: function (t, fn) { (this._listeners[t] = this._listeners[t] || []).push(fn); },
+        focus: function () { this.focused = true; __focused = this; },
+        blur: function () { this.focused = false; },
+        classList: {
+          _c: {},
+          add: function (c) { this._c[c] = true; },
+          remove: function (c) { delete this._c[c]; },
+          toggle: function (c, on) { if (on === undefined) on = !this._c[c]; if (on) this._c[c] = true; else delete this._c[c]; return !!this._c[c]; },
+          contains: function (c) { return !!this._c[c]; }
+        },
+        querySelector: function () { return null; },
+        closest: function () { return null; },
+        scrollIntoView: function () {}
+      };
+    }
+    var __els = {};
+    var __focused = null;
+    var __focusTarget = null;
+    function __getEl(id) { if (!__els[id]) __els[id] = __mkEl(id); return __els[id]; }
+    var __winHandlers = {};
+    var location = { hash: "" };
+    var history = { replaceState: function (_s, _t, url) { location.hash = url; } };
+    var document = {
+      documentElement: { dataset: { theme: "dark" }, getAttribute: function () { return "ko"; } },
+      body: { style: {} },
+      getElementById: function (id) { return __getEl(id); },
+      querySelector: function (sel) {
+        var m = String(sel).match(/^#wrows \.cmpbtn\[data-cmp="(.+)"\]$/);
+        if (m) { return { focus: function () { __focusTarget = m[1]; } }; }
+        return null;
+      },
+      querySelectorAll: function () { return []; },
+      addEventListener: function () {},
+      createElement: function () { return __mkEl("_" + Math.random()); }
+    };
+    var window = globalThis;
+    window.addEventListener = function (t, fn) { __winHandlers[t] = fn; };
+    window.localStorage = {
+      _d: {},
+      getItem: function (k) { return this._d[k] === undefined ? null : this._d[k]; },
+      setItem: function (k, v) { this._d[k] = String(v); },
+      removeItem: function (k) { delete this._d[k]; }
+    };
+    var NXS = { portrait: function (o) { return '<span class="nxs" role="img" aria-label="' + (o.label || o.name) + ' 초상">' + o.name + '</span>'; } };
+    '''
+
+    # ---------------- /pokemon/ ----------------
+    pkm_html = (ROOT / "site" / "extra" / "pokemon" / "index.html").read_text(encoding="utf-8")
+    m_data = re.search(r'<script id="pkm-data" type="application/json">(.*?)</script>', pkm_html, re.S)
+    m_script = next((s for s in re.findall(r"<script>(.*?)</script>", pkm_html, re.S) if "function renderArena" in s), None)
+    if not m_data or not m_script:
+        problems.append("pokemon: 데이터 또는 인라인 스크립트 추출 실패")
+    else:
+        if "행을 누르면 상세·약점을 봅니다" not in pkm_html or "계산기에 들어갑니다" in pkm_html:
+            problems.append("pokemon: 행 안내 문구가 실제 동작(상세·약점)과 불일치")
+        if "id=\"kpi-sample-label\"" not in pkm_html or "id=\"comm-title\"" not in pkm_html or "id=\"comm-src\"" not in pkm_html:
+            problems.append("pokemon: 형식별 표본·커뮤니티 영역 id 누락")
+        if pkm_html.count("scope-tag") < 3:
+            problems.append("pokemon: 싱글 전용 범위 표기(.scope-tag) 2곳 이상 누락")
+        ctx = quickjs.Context()
+        ctx.eval(mock_dom)
+        ctx.eval("document.getElementById('pkm-data').textContent = " + json.dumps(m_data.group(1)) + ";")
+        ctx.eval(m_script)
+        # 싱글 초기 상태
+        if ctx.eval("document.getElementById('arena').getAttribute('aria-label')") != "싱글 사용률 TOP 5":
+            problems.append("pokemon: 싱글 TOP 5 aria-label 불일치")
+        arena_single = ctx.eval("document.getElementById('arena').innerHTML")
+        if 'aria-label="1위 누리레느"' not in arena_single or 'aria-label="2위 한카리아스"' not in arena_single:
+            problems.append("pokemon: TOP 5 항목 접근성 이름(순위+이름) 누락")
+        # 더블 전환: TOP 5 이름·표본·커뮤니티 형식이 모두 더블로 바뀌어야 한다
+        ctx.eval("setMode('double');")
+        if ctx.eval("document.getElementById('arena').getAttribute('aria-label')") != "더블 사용률 TOP 5":
+            problems.append("pokemon: 더블 전환 시 TOP 5 aria-label이 싱글로 남음")
+        arena_dbl = ctx.eval("document.getElementById('arena').innerHTML")
+        if 'aria-label="1위 고릴타"' not in arena_dbl or 'aria-label="5위 누리레느"' not in arena_dbl:
+            problems.append("pokemon: 더블 TOP 5 항목 접근성 이름 불일치")
+        if str(ctx.eval("document.getElementById('kpi-sample').textContent")) != "67" or ctx.eval("document.getElementById('kpi-sample-label').textContent") != "더블 표본 팀":
+            problems.append("pokemon: 더블 전환 시 표본 수·라벨 불일치")
+        if ctx.eval("document.getElementById('comm-title').textContent") != "더블 커뮤니티 채용률":
+            problems.append("pokemon: 더블 전환 시 커뮤니티 제목이 싱글로 남음")
+        comm_hint = ctx.eval("document.getElementById('comm-hint').textContent")
+        comm_bars = ctx.eval("document.getElementById('comm-bars').innerHTML")
+        if "67팀" not in comm_hint or "고릴타" not in comm_bars or "36%" not in comm_bars or comm_bars.count('class="brow"') != 10:
+            problems.append(f"pokemon: 더블 커뮤니티 영역 형식 불일치(hint={comm_hint}, rows={comm_bars.count('class=\"brow\"')})")
+        if "찌르호크" not in ctx.eval("document.getElementById('comm-src').textContent"):
+            problems.append("pokemon: 더블 커뮤니티 출처에 제외 종 설명 누락")
+        # 싱글 복귀
+        ctx.eval("setMode('single');")
+        if ctx.eval("document.getElementById('arena').getAttribute('aria-label')") != "싱글 사용률 TOP 5" or str(ctx.eval("document.getElementById('kpi-sample').textContent")) != "175" or ctx.eval("document.getElementById('kpi-sample-label').textContent") != "싱글 표본 팀":
+            problems.append("pokemon: 싱글 복귀 시 TOP 5·표본 복원 실패")
+        if ctx.eval("document.getElementById('comm-title').textContent") != "이번 주 커뮤니티 사용률" or ctx.eval("document.getElementById('comm-bars').innerHTML").count('class="brow"') != 20:
+            problems.append("pokemon: 싱글 복귀 시 커뮤니티 영역 복원 실패")
+        # 행 선택 = 상세·약점 갱신 (탭 유지), 계산기 이동 버튼 = 타입 탭
+        ctx.eval("selectMon('garchomp');")
+        if ctx.eval("state.tab") != "rank" or "한카리아스" not in ctx.eval("document.getElementById('detail').innerHTML"):
+            problems.append("pokemon: 행 선택이 상세 갱신 없이 탭을 이동함")
+        if "한카리아스" not in ctx.eval("document.getElementById('quick-weak').innerHTML"):
+            problems.append("pokemon: 행 선택 시 약점 줄 갱신 실패")
+        detail_html = ctx.eval("document.getElementById('detail').innerHTML")
+        if "타입 상성 계산기에서 보기" not in detail_html or "aria-label=\"한카리아스 타입 상성 계산기에서 보기\"" not in detail_html:
+            problems.append("pokemon: 상세의 계산기 이동 버튼 문구·aria-label 누락")
+        quick_html = ctx.eval("document.getElementById('quick-weak').innerHTML")
+        if "상성 계산기 열기" not in quick_html or "한카리아스 타입 상성 계산기 열기" not in quick_html:
+            problems.append("pokemon: 약점 줄의 계산기 버튼 문구·aria-label 누락")
+        ctx.eval("openCalc('garchomp');")
+        if ctx.eval("state.tab") != "type" or ctx.eval("document.getElementById('view-type').hidden") is not False or "한카리아스" not in ctx.eval("document.getElementById('calc-name').textContent"):
+            problems.append("pokemon: 계산기 이동 시 타입 탭·선택 유지 실패")
+
+    # ---------------- /arc-raiders/ ----------------
+    arc_html = (ROOT / "site" / "extra" / "arc-raiders" / "index.html").read_text(encoding="utf-8")
+    m_adata = re.search(r'<script id="arc-data" type="application/json">(.*?)</script>', arc_html, re.S)
+    m_ascript = next((s for s in re.findall(r"<script>(.*?)</script>", arc_html, re.S) if "function toggleCmp" in s), None)
+    if not m_adata or not m_ascript:
+        problems.append("arc-raiders: 데이터 또는 인라인 스크립트 추출 실패")
+    else:
+        if 'id="cmp-live"' not in arc_html or 'aria-describedby="cmp-help"' not in arc_html:
+            problems.append("arc-raiders: 비교 상태 알림/도움말 연결 누락")
+        if 'role="button"' in arc_html.split('<div id="wrows">')[0] and 'onkeydown' in arc_html:
+            problems.append("arc-raiders: 행 role=button·onkeydown 잔존")
+        if "＋ 비교" not in arc_html:
+            problems.append("arc-raiders: 비교 버튼·안내에 '비교' 라벨 누락")
+        actx = quickjs.Context()
+        actx.eval(mock_dom)
+        actx.eval("document.getElementById('arc-data').textContent = " + json.dumps(m_adata.group(1)) + ";")
+        actx.eval(m_ascript)
+        wrows0 = actx.eval("document.getElementById('wrows').innerHTML")
+        if 'role="button"' in wrows0 or 'onkeydown' in wrows0:
+            problems.append("arc-raiders: 무기 행에 role=button/onkeydown 잔존")
+        if 'class="wdetail"' not in wrows0 or 'class="cmpbtn"' not in wrows0 or 'aria-label="Kettle 상세 보기"' not in wrows0 or 'aria-label="Kettle 비교에 담기"' not in wrows0:
+            problems.append("arc-raiders: 행 상세 버튼·비교 버튼 분리/이름 누락")
+        if '>＋</span><span class="cmp-txt"' not in wrows0:
+            problems.append("arc-raiders: 비교 버튼 '비교' 텍스트 라벨 누락")
+        # 검색 Enter는 비교 추가와 무관: #wq 에는 input 리스너만 등록되어 있어야 한다
+        wq = json.loads(actx.eval("JSON.stringify(Object.keys(__els['wq']._listeners || {}))"))
+        if "keydown" in wq or "keypress" in wq:
+            problems.append(f"arc-raiders: 검색창에 Enter 키 핸들러가 등록됨({wq})")
+        actx.eval("__els['wq']._listeners['input'][0]({ target: { value: 'Anvil' } });")
+        wrows1 = actx.eval("document.getElementById('wrows').innerHTML")
+        if "Anvil" not in wrows1 or wrows1.count('class="wrow"') != 1:
+            problems.append("arc-raiders: 검색 필터 동작 실패")
+        if actx.eval("document.getElementById('cmp-body').innerHTML") != "":
+            problems.append("arc-raiders: 검색만으로 비교표가 채워짐")
+        # 비교 버튼 토글(추가/해제) + 포커스 복원 + 상태 알림
+        actx.eval("toggleCmp('Anvil');")
+        added = actx.eval("document.getElementById('wrows').innerHTML")
+        live1 = actx.eval("document.getElementById('cmp-live').textContent")
+        if 'aria-pressed="true"' not in added or 'aria-label="Anvil 비교에서 빼기"' not in added or 'Anvil' not in actx.eval("document.getElementById('cmp-body').innerHTML"):
+            problems.append("arc-raiders: toggleCmp 추가 상태/라벨 갱신 실패")
+        if actx.eval("__focusTarget") != "Anvil" or "비교에 담김 (1/3)" not in live1:
+            problems.append(f"arc-raiders: 토글 후 포커스 복원/상태 알림 실패(focus={actx.eval('__focusTarget')}, live={live1})")
+        actx.eval("toggleCmp('Anvil');")
+        removed = actx.eval("document.getElementById('wrows').innerHTML")
+        if 'aria-pressed="false"' not in removed or 'aria-label="Anvil 비교에 담기"' not in removed or '빠짐' not in actx.eval("document.getElementById('cmp-live').textContent"):
+            problems.append("arc-raiders: toggleCmp 해제 상태/알림 실패")
+        # 최대 3정: 4번째를 담으면 가장 오래된 항목이 빠진다
+        actx.eval("__els['wq']._listeners['input'][0]({ target: { value: '' } });")
+        actx.eval("toggleCmp('Kettle'); toggleCmp('Rattler'); toggleCmp('Arpeggio'); toggleCmp('Tempest');")
+        cmp_html = actx.eval("document.getElementById('cmp-body').innerHTML")
+        if "Kettle" in cmp_html or 'Rattler' not in cmp_html or 'Tempest' not in cmp_html or "빠짐" not in actx.eval("document.getElementById('cmp-live').textContent"):
+            problems.append("arc-raiders: 최대 3정 교체(가장 오래된 항목 제거) 실패")
+        if 'aria-label="Tempest 비교에서 빼기"' not in actx.eval("document.getElementById('wrows').innerHTML"):
+            problems.append("arc-raiders: 추가된 항목 비교 버튼 라벨 불일치")
+
+    print(f"[js] 업무 023-A 포챔스 형식별 안내·ARC 비교 키보드 동선 — {'OK' if not problems else '오류'}")
+    for problem in problems:
+        print(f"[js] 실패: {problem}", file=sys.stderr)
+    return 0 if not problems else 1
+
+
 def main() -> int:
     codes = [
         run_calculator(), run_characters_filter(), run_map_filter(), run_search_filter(),
@@ -3016,7 +3201,7 @@ def main() -> int:
         run_nexa_sync(), run_shared_data(), run_today(), run_onboarding(),
         run_hub_tools(), run_app(), run_ux_regressions(), run_hub_scroll_restoration(),
         run_home_v2_regressions(), run_home_v3_final_regressions(),
-        run_feed_personalization(), run_game_data_v1(),
+        run_feed_personalization(), run_game_data_v1(), run_pokemon_arc_ux_023a(),
     ]
     if any(codes):
         print("[js] 일부 테스트 실패", file=sys.stderr)
