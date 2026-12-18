@@ -165,6 +165,12 @@
     font-size: 10.5px; font-weight: 800; color: var(--text-2);
   }
   .mini-btn:hover { color: var(--gold-2); border-color: var(--line-2); background: var(--gold-soft); }
+  .cal-fav-btn {
+    display: block; width: 100%; padding: 7px 10px; border-radius: 10px;
+    border: 1px solid var(--line-2); background: var(--gold-soft);
+    font-size: 11.5px; font-weight: 800; color: var(--gold-2); white-space: normal; line-height: 1.4;
+  }
+  .cal-fav-btn:hover { border-color: var(--gold-2); }
   .ev.is-past { opacity: .62; }
   .empty-line { padding: 22px 14px; text-align: center; font-size: 12.5px; color: var(--text-3); }
 
@@ -336,7 +342,7 @@
           <small id="list-count">불러오는 중…</small>
           <span class="nx-sp">게임 이름을 눌러 필터</span>
         </div>
-        <div class="cal-filter" id="filter-list" role="group" aria-label="관심 게임 필터"></div>
+        <div class="cal-filter" id="filter-list" role="group" aria-label="게임 보기 필터"></div>
         <div id="upcoming"></div>
         <noscript>
           <div class="nx-cb" style="padding-top:0">
@@ -361,7 +367,7 @@
         <div class="nx-ch"><h2>이번 주에 먼저 할 것</h2><small id="week-first-sub">7일 안 마감 순 · 자동 갱신</small></div>
         <div class="nx-cb">
           <div id="week-first"></div>
-          <p class="foot-note" style="margin-top:10px">일정 데이터에서 향후 7일(최대 4건)을 자동으로 골라 만든 목록입니다. 오른쪽 ‘관심 게임’을 일부만 켜 두면 그 게임 일정을 먼저 고르고, 해당 게임에 7일 안 일정이 없으면 전체에서 골라 안내합니다. 지금 시각이 시작과 끝 사이에 있는 일정에는 <b>진행 중</b> 배지가 붙습니다. 시각이 지나면 30초 안에 다음 일정이 올라오고, 전체 페이지 점검 시각은 <span class="mono">2026-12-17 09:20 KST</span>입니다.</p>
+          <p class="foot-note" style="margin-top:10px">일정 데이터에서 향후 7일(최대 4건)을 자동으로 골라 만든 목록입니다. 오른쪽 ‘게임 보기 필터’에서 일부만 켜 두면 그 게임 일정을 먼저 고르고, 해당 게임에 7일 안 일정이 없으면 전체에서 골라 안내합니다. 지금 시각이 시작과 끝 사이에 있는 일정에는 <b>진행 중</b> 배지가 붙습니다. 시각이 지나면 30초 안에 다음 일정이 올라오고, 전체 페이지 점검 시각은 <span class="mono">2026-12-17 09:20 KST</span>입니다.</p>
         </div>
       </div>
       <div class="nx-card">
@@ -400,7 +406,7 @@
         <div class="nx-cb">
           <ul class="nx-dotlist">
             <li>칸마다 그날 일정이 최대 3개까지 보이고, 더 있으면 ‘+n’으로 표시됩니다. 칸을 누르면 전체가 아래에 펼쳐집니다.</li>
-            <li>테두리가 강조된 칸이 오늘입니다. 관심 게임 필터는 달력에도 그대로 적용됩니다.</li>
+            <li>테두리가 강조된 칸이 오늘입니다. 게임 보기 필터는 달력에도 그대로 적용됩니다.</li>
             <li>시각이 공개되지 않은 일정(예: 패치 적용일)은 날짜만 표시하고, 상세에서 ‘시각 미공지’로 적었습니다.</li>
           </ul>
         </div>
@@ -453,10 +459,12 @@
     </div>
 
     <div class="nx-card">
-      <div class="nx-ch"><h3>관심 게임</h3><button type="button" class="nx-reset" onclick="resetGames()">전체 보기</button></div>
+      <div class="nx-ch"><h3>게임 보기 필터</h3><button type="button" class="nx-reset" onclick="resetGames()">전체 보기</button></div>
       <div class="nx-cb">
         <div class="nx-checklist" id="game-checks"></div>
-        <p class="nx-note" style="margin-top:9px">체크한 게임만 목록·달력에 나옵니다. 설정은 이 브라우저에 저장됩니다.</p>
+        <p class="nx-note" style="margin-top:9px">체크한 게임만 목록·달력에 나옵니다. 이 체크는 <b>보기 필터</b>라 관심 게임으로 자동 등록되지 않습니다. 설정은 이 브라우저에 저장됩니다.</p>
+        <button type="button" class="cal-fav-btn" id="add-favs-btn" style="margin-top:9px" onclick="addCheckedToFavs()">선택한 게임을 내 게임에 추가</button>
+        <p class="nx-note" id="fav-sync-note" role="status" aria-live="polite" style="margin-top:7px">관심 게임으로 담으려면 위 버튼을 눌러 주세요. 내 게임(MY 즐겨찾기)에 추가됩니다.</p>
       </div>
     </div>
 
@@ -522,6 +530,18 @@
     ananta: { label: "무한대(ANANTA)", short: "ANANTA", href: "/ananta/" }
   };
   var ORDER = ["genshin", "starrail", "wuwa", "silver", "pokemon", "tft", "ananta"];
+
+  /* 캘린더 게임 키 → MY 즐겨찾기(nexa:favs:v1) 항목. 기존 즐겨찾기와 같은 모양으로 합칩니다. */
+  var FAV_META = {
+    genshin:  { slug: "genshin",        name: "원신",           href: "{{BASE}}/genshin/",       color: "#60a5fa" },
+    starrail: { slug: "starrail",       name: "붕괴: 스타레일",  href: "{{BASE}}/starrail/",      color: "#d9b45a" },
+    wuwa:     { slug: "wuwa",           name: "명조",           href: "{{BASE}}/wuwa/",          color: "#4fd3e0" },
+    silver:   { slug: "silver-palace",  name: "실버 팰리스",     href: "{{BASE}}/silver-palace/", color: "#d9b779" },
+    pokemon:  { slug: "pokemon",        name: "포켓몬 챔피언스",  href: "{{BASE}}/pokemon/",       color: "#f5c542" },
+    tft:      { slug: "tft",            name: "전략적 팀 전투",  href: "{{BASE}}/tft/",           color: "#eab308" },
+    ananta:   { slug: "ananta",         name: "무한대(ANANTA)", href: "{{BASE}}/ko/ananta/",     color: "#ff2e63" }
+  };
+  function favCover(slug) { return "{{BASE}}/assets/img/games/" + slug + ".webp"; }
 
   var TYPES = {
     patch: "패치", maint: "점검", code: "코드 만료", banner: "픽업 종료",
@@ -657,8 +677,13 @@
   ];
 
   /* ------------------------------------------------------------ 상태 */
+  /* nexa:cal:games 는 예전 캘린더가 보기 필터·관심 선택을 함께 저장하던 키이자 피드가 관심 게임으로 읽는 키입니다.
+     이 페이지는 이제 이 키를 쓰지 않고(읽기 전용) 보기 필터를 LS_VIEW 에만 저장합니다. */
   var LS_GAMES = "nexa:cal:games";
+  var LS_VIEW = "nexa:cal:view:v1";   /* 캘린더 보기 필터 전용 — 표시만 바꿈 */
+  var LS_FAVS = "nexa:favs:v1";       /* ‘선택한 게임을 내 게임에 추가’ 버튼이 합쳐 쓰는 기존 즐겨찾기 저장소 */
   var LS_THEME = "nexa:cal:theme";
+  var MAX_FAVS = 12;
   var LS_MONTH = "nexa:cal:month";
   var state = { tab: "list", games: {}, month: 0, picked: null, now: new Date() };
 
@@ -878,7 +903,7 @@
     var groups = groupByDay(list);
     var box = document.getElementById("upcoming");
     if (!groups.length) {
-      box.innerHTML = '<p class="empty-line">고른 게임에 남은 일정이 없습니다. 오른쪽 ‘관심 게임’에서 다른 게임을 켜 보세요.</p>';
+      box.innerHTML = '<p class="empty-line">고른 게임에 남은 일정이 없습니다. 오른쪽 ‘게임 보기 필터’에서 다른 게임을 켜 보세요.</p>';
     } else {
       box.innerHTML = groups.map(function (grp) {
         var d = ddayOf(grp.key);
@@ -917,7 +942,7 @@
     release: "출시 당일에는 사전 다운로드와 서버 상태를 먼저 확인하세요."
   };
 
-  /* 관심 게임만 보기: 필터에서 끈 게임이 하나라도 있으면 '좁힌 상태'로 봅니다. */
+  /* 게임 보기 필터에서 끈 게임이 하나라도 있으면 '좁힌 상태'로 봅니다. */
   function interestGames() {
     var on = ORDER.filter(function (g) { return state.games[g] !== false; });
     return on.length === ORDER.length ? null : on;
@@ -971,12 +996,12 @@
       var labels = picked.map(function (g) { return GAMES[g].label; }).join(" · ");
       scopeNote = '<p class="empty-line" style="margin:0 0 8px">' +
         (data.fallback
-          ? "고른 관심 게임(" + esc(labels) + ")에는 7일 안 일정이 없어, 전체 게임에서 골랐습니다."
-          : "관심 게임(" + esc(labels) + ") 일정만 골랐습니다. 오른쪽 ‘전체 보기’를 누르면 모든 게임이 다시 나옵니다.") +
+          ? "고른 게임(" + esc(labels) + ")에는 7일 안 일정이 없어, 전체 게임에서 골랐습니다."
+          : "고른 게임(" + esc(labels) + ") 일정만 골랐습니다. 오른쪽 ‘전체 보기’를 누르면 모든 게임이 다시 나옵니다.") +
         '</p>';
     }
     if (list.length) {
-      if (sub) sub.textContent = (picked ? (data.fallback ? "관심 게임 0건 · 전체에서 " : "관심 게임 우선 · ") : "") + "7일 안 " + list.length + "건 · 마감 빠른 순";
+      if (sub) sub.textContent = (picked ? (data.fallback ? "고른 게임 0건 · 전체에서 " : "고른 게임 우선 · ") : "") + "7일 안 " + list.length + "건 · 마감 빠른 순";
       box.innerHTML = scopeNote + '<ul class="nx-dotlist">' + list.map(function (ev) {
         var fact = firstFact(ev.note);
         var hint = WEEK_HINTS[ev.t] || "";
@@ -1043,26 +1068,59 @@
     });
   }
 
-  /* 게임 체크는 캘린더 보기 필터이자 관심 게임 선택입니다.
-     예전에는 토글 한 번에 7개 게임을 모두 true/false로 저장해서, 기본 전체 보기에서 게임 하나만
-     해제해도 나머지 6개가 피드 관심 게임으로 합산됐습니다(029-A).
-     이제는 기본 전체 보기와 구분해, 전체의 절반 이하로 좁힌 선택만 true로 명시하고
-     그 밖에는 해제한 게임(false)만 남깁니다. 해제만 한 상태는 관심 게임으로 세지 않습니다. */
+  /* 게임 체크는 캘린더 보기 필터 전용입니다(표시만 변경 · 031-A).
+     예전처럼 nexa:cal:games 에 저장하면 피드가 그것을 관심 게임으로 읽어, 필터를 하나만 바꿔도
+     나머지 게임이 관심 게임으로 바뀌었습니다. 이제 보기 필터는 새 키 nexa:cal:view:v1 에
+     '꺼 둔 게임(false)'만 저장하고, 모두 켜면 {} 입니다.
+     nexa:cal:games(과거 저장값·피드 관심 출처)와 nexa:favs:v1(즐겨찾기)은 이 함수가 절대 쓰지 않습니다. */
   function persistGames() {
-    var checked = ORDER.filter(function (g) { return state.games[g] !== false; });
-    if (checked.length === ORDER.length) {
-      writeLS(LS_GAMES, "{}");
+    var o = {};
+    ORDER.forEach(function (g) { if (state.games[g] === false) o[g] = false; });
+    writeLS(LS_VIEW, JSON.stringify(o));
+  }
+
+  /* 명시적 관심 반영(031-A): 체크한(보이는) 게임을 MY 즐겨찾기(nexa:favs:v1)에 합칩니다.
+     사용자가 이 버튼을 누르기 전에는 어떤 경로로도 관심 게임을 자동 등록하지 않습니다.
+     기존 즐겨찾기 항목·순서·다른 속성은 그대로 두고, 없는 게임만 같은 모양으로 덧붙이며 중복은 넣지 않습니다. */
+  window.addCheckedToFavs = function () {
+    var note = document.getElementById("fav-sync-note");
+    function say(msg) { if (note) note.textContent = msg; }
+    var picked = visibleGames();
+    if (!picked.length) {
+      say("선택한 게임이 없습니다. 관심 게임으로 담을 게임을 먼저 체크하세요.");
       return;
     }
-    var explicit = checked.length > 0 && checked.length <= (ORDER.length - checked.length);
-    var o = {};
-    ORDER.forEach(function (g) {
-      var on = state.games[g] !== false;
-      if (!on) o[g] = false;
-      else if (explicit) o[g] = true;
+    var list = [];
+    var raw = readLS(LS_FAVS);
+    if (raw !== null && raw !== "") {
+      try {
+        var parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) throw new Error("not array");
+        list = parsed;
+      } catch (e) {
+        say("저장된 즐겨찾기 값을 읽을 수 없어 변경하지 않았습니다.");
+        return;
+      }
+    }
+    var have = {};
+    list.forEach(function (it) { if (it && typeof it.slug === "string") have[it.slug] = true; });
+    var added = 0, skipped = 0;
+    picked.forEach(function (g) {
+      var m = FAV_META[g];
+      if (!m || have[m.slug]) return;
+      if (list.length >= MAX_FAVS) { skipped += 1; return; }
+      list.push({ slug: m.slug, name: m.name, url: m.href, color: m.color, img: favCover(m.slug) });
+      have[m.slug] = true;
+      added += 1;
     });
-    writeLS(LS_GAMES, JSON.stringify(o));
-  }
+    if (added > 0) {
+      writeLS(LS_FAVS, JSON.stringify(list));
+      if (window.NexaSync && typeof window.NexaSync.emit === "function") window.NexaSync.emit(LS_FAVS);
+    }
+    if (added === 0 && skipped === 0) say("선택한 게임은 이미 내 게임에 들어 있습니다.");
+    else if (skipped > 0) say("내 게임에 " + added + "개를 추가했습니다. 즐겨찾기 상한(" + MAX_FAVS + "개)으로 " + skipped + "개는 추가하지 못했습니다.");
+    else say("내 게임에 " + added + "개를 추가했습니다. MY의 즐겨찾기에서 확인할 수 있습니다.");
+  };
 
   function renderNext() {
     var list = upcomingEvents().slice(0, 4);
@@ -1249,14 +1307,22 @@
   }
 
   /* ------------------------------------------------------------ 시작 */
+  function applySavedView(raw) {
+    if (!raw) return;
+    var o = JSON.parse(raw);
+    if (o && typeof o === "object" && !Array.isArray(o)) {
+      ORDER.forEach(function (g) { if (o[g] === false) state.games[g] = false; });
+    }
+  }
   function loadGamesFromStorage() {
     ORDER.forEach(function (g) { state.games[g] = true; });
     try {
-      var saved = readLS(LS_GAMES);
-      if (saved) {
-        var o = JSON.parse(saved) || {};
-        ORDER.forEach(function (g) { if (o[g] === false) state.games[g] = false; });
+      var saved = readLS(LS_VIEW);
+      if (saved === null || saved === "") {
+        /* 새 보기 필터 키가 아직 없을 때만 예전 nexa:cal:games 를 첫 화면 필터로 참고합니다(읽기 전용 · 저장값은 그대로 둠). */
+        saved = readLS(LS_GAMES);
       }
+      applySavedView(saved);
     } catch (e) { /* 기본값 유지 */ }
   }
   loadGamesFromStorage();
@@ -1292,19 +1358,17 @@
   else if (hash === "tab-info") window.setTab("info", true);
   else window.setTab("list", true);
 
-  /* 탭 간 실시간 동기화 — 다른 탭에서 관심 게임(nexa:cal:games)을 바꾸면 새로고침 없이
+  /* 탭 간 실시간 동기화 — 다른 탭에서 보기 필터(nexa:cal:view:v1)를 바꾸면 새로고침 없이
      필터·일정 목록·수치를 바로 다시 그립니다. */
   function refreshGamesFromStorage() {
     loadGamesFromStorage();
     renderAll();
   }
-  if (window.NexaSync) {
-    window.NexaSync.on([LS_GAMES], refreshGamesFromStorage);
-  } else {
-    window.addEventListener("storage", function (e) {
-      if (!e || !e.key) return;
-      if (e.key === LS_GAMES) refreshGamesFromStorage();
-    });
+  window.addEventListener("storage", function (e) {
+    if (!e || !e.key) return;
+    if (e.key === LS_VIEW) refreshGamesFromStorage();
+  });
+  if (!window.NexaSync) {
     document.addEventListener("visibilitychange", function () {
       if (document.visibilityState === "visible") refreshGamesFromStorage();
     });

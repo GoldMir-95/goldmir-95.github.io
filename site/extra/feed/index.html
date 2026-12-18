@@ -503,7 +503,7 @@
             <li><b>카드 하나 = 업데이트 한 번.</b> 게임 배지·구분(패치/출시/밸런스/이벤트)·날짜·핵심 변경 2~3줄·공식 출처·해당 게임 허브가 한 카드에 들어 있습니다.</li>
             <li><b>날짜는 전부 한국 시간(KST)입니다.</b> 원문이 UTC+8·태평양 시간으로 적힌 경우 환산해 적고, 원래 표기는 카드 안에 남겼습니다.</li>
             <li><b>‘미리보기’와 ‘공식 노트’를 나눴습니다.</b> 공식 패치 노트가 아직 없고 테스트 서버 수치만 있는 경우(예: 롤토체스 19.2)는 미리보기라고 적었습니다.</li>
-            <li><b>관심 게임은 MY의 즐겨찾기(<span class="mono">nexa:favs:v1</span>)와 게임 캘린더의 게임 선택(<span class="mono">nexa:cal:games</span>)을 그대로 읽습니다.</b> 이 페이지는 그 값을 바꾸지 않고, 브라우저 밖으로 보내지도 않습니다.</li>
+            <li><b>관심 게임은 MY의 즐겨찾기(<span class="mono">nexa:favs:v1</span>)와, 예전 캘린더가 저장한 게임 선택(<span class="mono">nexa:cal:games</span>)을 개수와 무관하게 그대로 읽습니다.</b> 캘린더의 보기 필터(<span class="mono">nexa:cal:view:v1</span>)는 화면 표시용이라 읽지 않습니다. 캘린더에서 고른 게임을 관심 게임으로 담으려면 캘린더의 ‘선택한 게임을 내 게임에 추가’ 버튼을 눌러야 합니다. 이 페이지는 그 값을 바꾸지 않고, 브라우저 밖으로 보내지도 않습니다.</li>
           </ul>
         </div>
       </div>
@@ -923,26 +923,10 @@
   });
 
   /* ================================================================ 관심 게임 (B-1 중복 제거 · 출처 분리) */
-  /* 캘린더 게임 체크(nexa:cal:games)의 키 목록과 순서. */
-  var CAL_KEYS = ["genshin", "starrail", "wuwa", "silver", "pokemon", "tft", "ananta"];
-
-  function isLegacyCalFilterMap(cal) {
-    /* 예전 캘린더는 게임을 하나만 해제해도 7개 게임을 모두 true/false로 저장했습니다.
-       그렇게 저장된 지도에서 과반이 true인 상태(전체 보기에서 몇 개만 뺀 필터)는
-       관심 게임 선택이 아니므로 합산하지 않습니다. 절반 이하로 좁힌 선택만 관심 게임으로 셉니다.
-       일부 키만 있는 저장값(예: 직접 저장한 {genshin:true})은 기존 계약대로 그대로 읽습니다. */
-    if (!cal || typeof cal !== "object" || Array.isArray(cal)) return false;
-    var present = 0;
-    var on = 0;
-    for (var i = 0; i < CAL_KEYS.length; i++) {
-      var k = CAL_KEYS[i];
-      if (!hasOwn(cal, k) || typeof cal[k] !== "boolean") return false;
-      present += 1;
-      if (cal[k] === true) on += 1;
-    }
-    return present === CAL_KEYS.length && on > CAL_KEYS.length - on;
-  }
-
+  /* 031-A: 개수 기반 과반 휴리스틱을 없앴습니다.
+     - 캘린더 보기 필터(nexa:cal:view:v1)는 표시 전용이라 여기서 읽지 않습니다(필터 변경으로 관심 게임이 생기지 않음).
+     - 즐겨찾기(nexa:favs:v1)와 예전 캘린더 저장값(nexa:cal:games)의 true 키는 개수와 무관하게
+       모두 관심 게임으로 셉니다(0~7개 모두, 명시 선택 4개 포함). 중복 게임은 한 번만 셉니다. */
   function resolveCalSlug(key) {
     var k = String(key || "").trim();
     if (!k) return "";
@@ -966,7 +950,7 @@
       });
     }
     var cal = readJSON(LS.cal, null);
-    if (cal && typeof cal === "object" && !Array.isArray(cal) && !isLegacyCalFilterMap(cal)) {
+    if (cal && typeof cal === "object" && !Array.isArray(cal)) {
       Object.keys(cal).forEach(function (key) {
         if (cal[key] !== true) return;
         var slug = resolveCalSlug(key);
