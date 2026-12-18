@@ -1133,7 +1133,60 @@ def run_shared_data() -> int:
     if s1["active"] != s0["active"]:
         problems.append(f"사용 체크가 활성 수를 바꿈: {s0['active']} -> {s1['active']}")
 
-    print(f"[js] nexa-shared-data.js — 활성 {len(meta['active'])} · 만료 {len(meta['expired'])} · 중복 0 · 만료4단계·차감 {'OK' if not problems else '오류'}")
+    # 이슈 #21 — 화면 목록 분리(splitCodes): 기한 경과 코드는 활성 목록에서 빠지고 만료 목록에 딱 한 번.
+    # 확인 중(verify)·기한 미정(ends 없음)은 만료로 만들지 않고, 분리 결과는 원본 배열을 건드리지 않습니다.
+    split = json.loads(ctx.eval(r'''(function () {
+      var C = window.NEXA_CODES;
+      var nowMs = new Date("2026-12-16T10:00:00+09:00").getTime();
+      var now = new Date(nowMs);
+      var later = new Date(nowMs + 6000);
+      var origA = C.active.length, origE = C.expired.length;
+      function mk(code, fields) {
+        var c = { g: "starrail", label: "스타레일", code: code, reward: "t", s: "official", note: "t", src: "https://example.com" };
+        for (var k in fields) c[k] = fields[k];
+        return c;
+      }
+      var edge = mk("SPLIT_EDGE", { expireAt: "2026-12-16T10:00:03", ends: "2026-12-16T10:00:03" });
+      var verifying = mk("SPLIT_VERIFY", { verify: true, ends: "" });
+      var unknown = mk("SPLIT_UNKNOWN", { ends: "" });
+      var dupActive = mk("SPLIT_DUP", { s: "dead", ends: "" });
+      C.active.push(edge); C.active.push(verifying); C.active.push(unknown); C.active.push(dupActive);
+      C.expired.push(mk("SPLIT_DUP", { s: "dead", ends: "" }));
+      var before = C.splitCodes(now);
+      var after = C.splitCodes(later);
+      function has(list, code) { for (var i = 0; i < list.length; i++) if (list[i].code === code) return true; return false; }
+      function count(list, code) { var n = 0; for (var j = 0; j < list.length; j++) if (list[j].code === code) n += 1; return n; }
+      var consistent = true;
+      [before, after].forEach(function (s) {
+        s.active.forEach(function (c) { if (C.classifyCodeStatus(c, s.now) === "expired") consistent = false; });
+        s.expired.forEach(function (c) { if (C.classifyCodeStatus(c, s.now) !== "expired") consistent = false; });
+      });
+      var out = {
+        beforeActive: has(before.active, "SPLIT_EDGE"), beforeExpired: has(before.expired, "SPLIT_EDGE"),
+        afterActive: has(after.active, "SPLIT_EDGE"), afterExpired: count(after.expired, "SPLIT_EDGE"),
+        dupExpiredOnce: count(before.expired, "SPLIT_DUP"), dupActive: has(before.active, "SPLIT_DUP"),
+        verifyKept: has(after.active, "SPLIT_VERIFY"), unknownKept: has(after.active, "SPLIT_UNKNOWN"),
+        verifyDead: has(after.expired, "SPLIT_VERIFY"), unknownDead: has(after.expired, "SPLIT_UNKNOWN"),
+        activeLen: C.active.length === origA + 4, expiredLen: C.expired.length === origE + 1,
+        consistent: consistent,
+        activeMatches: before.active.length === C.summarize({}, now).active
+      };
+      C.active.length = origA;
+      C.expired.length = origE;
+      return JSON.stringify(out);
+    })()'''))
+    if not split["beforeActive"] or split["beforeExpired"]:
+        problems.append(f"만료 직전 분리 오류: {split}")
+    if split["afterActive"] or split["afterExpired"] != 1:
+        problems.append(f"만료 직후 분리 오류(활성에 남거나 중복): {split}")
+    if split["dupExpiredOnce"] != 1 or split["dupActive"]:
+        problems.append(f"양쪽 배열 중복 코드 처리 오류: {split}")
+    if not split["verifyKept"] or not split["unknownKept"] or split["verifyDead"] or split["unknownDead"]:
+        problems.append(f"확인 중·기한 미정을 만료로 처리함: {split}")
+    if not (split["activeLen"] and split["expiredLen"] and split["consistent"] and split["activeMatches"]):
+        problems.append(f"분리 결과 불일치(원본 변형·판정 불일치·활성 수 불일치): {split}")
+
+    print(f"[js] nexa-shared-data.js — 활성 {len(meta['active'])} · 만료 {len(meta['expired'])} · 중복 0 · 만료4단계·차감·목록분리 {'OK' if not problems else '오류'}")
     for problem in problems:
         print(f"[js] 실패: {problem}", file=sys.stderr)
     return 0 if not problems else 1
