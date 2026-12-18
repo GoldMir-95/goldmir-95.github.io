@@ -837,6 +837,9 @@
     return sum;
   }
 
+  var emptyCodes = document.getElementById("co-empty");
+  var defaultEmptyMessage = emptyCodes.textContent;
+
   function renderActive(now) {
     var t = now || new Date();
     var live = liveLists(t).active;
@@ -844,7 +847,10 @@
     var list = searched.filter(matchesGame).slice().sort(function (a, b) { return sortActive(a, b, t); });
     var box = document.getElementById("co-list");
     box.innerHTML = list.map(function (c) { return codeRow(c, false, t); }).join("");
-    document.getElementById("co-empty").hidden = list.length > 0;
+    emptyCodes.hidden = list.length > 0;
+    emptyCodes.textContent = state.favsOnly && !favGameCount()
+      ? "내 즐겨찾기에 쿠폰 정보를 제공하는 게임이 없어요. ★ 내 즐겨찾기를 끄면 다른 게임도 볼 수 있어요."
+      : defaultEmptyMessage;
 
     updateActiveCount(t);
     /* 칩 숫자 = 그 칩을 눌렀을 때 보이는 카드 수 — 검색어와 ★범위를 먼저 적용한 목록에서 셀니다. */
@@ -1003,13 +1009,14 @@
         var fav = btn.getAttribute("data-fav-filter");
         if (fav) {
           state.favsOnly = !state.favsOnly;
-          writeLS(LS_FAV_ON, state.favsOnly ? "1" : "0");
         } else {
           var g = btn.getAttribute("data-game");
           if (!g || (g !== "all" && !GAMES[g])) return;
           state.game = g;
-          writeLS(LS_GAME, state.game);
         }
+        /* An explicit chip choice saves the visible pair, including the Today override. */
+        writeLS(LS_GAME, state.game);
+        writeLS(LS_FAV_ON, state.favsOnly ? "1" : "0");
         /* 범위를 바꾸면 목록·KPI·요약·마감 임박을 모두 같은 범위로 다시 그립니다. */
         renderAllScoped();
       });
