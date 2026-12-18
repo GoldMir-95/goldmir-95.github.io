@@ -113,6 +113,35 @@
     {"g": "pokemon", "label": "포켓몬 챔피언스", "code": "ENJ0YW0RLDS26", "reward": "WCS2026 기념 의상", "s": "dead", "expireDate": "2026-09-04", "ends": "2026-09-04", "note": "WCS2026 기념 · 09-04 08:59 마감", "src": "https://game8.jp/pokemon-champions/778139"}
   ];
 
+  /* 화면 목록 분리 — 같은 '지금' 하나로 활성 목록과 만료 목록을 나눕니다(이슈 #21).
+     ACTIVE 는 확인된 사실 기록이고, 그중 기한이 지난 코드는 화면에서 활성 목록으로 그리지 않고
+     만료 목록으로 옮겨 딱 한 번만 그립니다. 판정은 classifyCodeStatus 하나만 씁니다.
+       - 기한 경과(s:"dead" 또는 만료 시각·날짜 경과) → 만료 목록
+       - 확인 중(verify) · 기한 미정(만료일 없음) → 활성 목록 유지 (임의로 만료 처리하지 않음)
+     같은 게임·코드가 양쪽 배열에 있어도 한 번만 남깁니다(만료 기록 우선). */
+  function splitCodes(nowDate) {
+    var now = nowDate || new Date();
+    var active = [], expired = [], seen = {};
+    function keep(list, c) {
+      if (!c || !c.g || !c.code) return;
+      var id = c.g + ":" + c.code;
+      if (seen[id]) return;
+      seen[id] = true;
+      list.push(c);
+    }
+    for (var i = 0; i < EXPIRED.length; i++) keep(expired, EXPIRED[i]);
+    for (var j = 0; j < ACTIVE.length; j++) {
+      var c = ACTIVE[j];
+      if (classifyCodeStatus(c, now) === "expired") keep(expired, c);
+      else keep(active, c);
+    }
+    return { now: now, active: active, expired: expired };
+  }
+
+  /* 화면이 필요로 하는 한쪽 목록만 — splitCodes 와 같은 판정·같은 시각 기준입니다. */
+  function activeCodes(nowDate) { return splitCodes(nowDate).active; }
+  function expiredCodes(nowDate) { return splitCodes(nowDate).expired; }
+
   var KST_OFFSET_MS = 9 * 3600000;
 
   function pad(n) { return (n < 10 ? "0" : "") + n; }
@@ -486,6 +515,9 @@
     order: ORDER,
     active: ACTIVE,
     expired: EXPIRED,
+    splitCodes: splitCodes,
+    activeCodes: activeCodes,
+    expiredCodes: expiredCodes,
     parseExact: parseExact,
     exactOf: exactOf,
     dateOnlyOf: dateOnlyOf,

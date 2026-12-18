@@ -11,6 +11,16 @@ ARC 버전 상세 접기, 모바일 포챔스 상위 5개 장식 축소, 이미�
 
 ## 2026-12-18
 
+### 12:40 — 업무 022-A: 코드 센터 만료 쿠폰 목록 분리 (이슈 #21, 브랜치 `fix/codes-expired-filter-022a`, PR 검토 대기)
+- **기준**: `source` `c5e192f81bbe0c17a4b16ece879dde5780bd663b` (PR #26·#27 병합 후 최신 · brief 기재 `b02878a` 이후 전진 → 재동기화 후 착수) · 별도 worktree(`work/task-022a-wt`) · `source`/`main` 직접 수정·병합·배포·force push 없음 · `Closes #21` 등 자동 종료 키워드 미사용 · 특정 쿠폰 삭제 없음.
+- **원인**: `site/extra/codes/index.html`의 `renderActive`·`renderExpired`가 고정 배열(`ACTIVE`/`EXPIRED`)만 읽어, 기한이 지난 코드(예: 스타레일 `REDVELVETFR1`·`2026HYFXOXO`, 12-18 00:59 만료)가 `#co-list`에 남고 `#co-dead-list`에는 없었다(활성 카드 37장 ↔ KPI·탭 35 의 불일치).
+- **공용 판정 추가** (`site/static/js/nexa-shared-data.js`): `splitCodes(now)` / `activeCodes` / `expiredCodes` — `classifyCodeStatus` 하나로 같은 시각 기준의 활성·만료 목록을 만들고, `g:code` 기준 중복을 제거(만료 기록 우선). 원본 `ACTIVE`/`EXPIRED` 배열과 `nexa:codes:used` 키는 그대로 두고 화면 목록만 파생.
+- **코드 센터** (`site/extra/codes/index.html`): 모든 랜더가 한 번의 `now`를 받아 `liveLists()`로 목록을 나눔 — 기한 경과 코드는 활성 목록에서 빠지고 만료 목록에 **한 번만** 표시. `visibilitychange`·`focus`·`pageshow` 복귀와 새로고침에서도 같은 판정으로 다시 그림. 칩 숫자는 검색어·★범위를 먼저 적용한 목록에서 세어 “칩 숫자 = 그 칩을 눌렀을 때 보이는 카드 수”가 되고, `#active-count`에는 검색 결과 수를 병기, `#expired-count`는 현재 범위 카드 수(전체와 다를 때만 `/ 전체 N개` 병기). 탭 숫자 `#tab-n-expired`는 만료 목록 길이로 교체. 확인 중(`verify`)·기한 미정(만료일 없음) 코드는 1년 뒤에도 활성 목록에 유지.
+- **만료 후 교환 유도 정리**: 만료 카드에서 `공식 교환` 링크를 뺀 자리에 `만료 · 교환 불가` 안내(`.co-dead-tag`)를 두고, 복사 버튼은 참고용으로 유지(aria-label `복사 (만료된 코드)`). 사용 완료 기록은 지우지 않아 `is-used` 표시와 “만료된 기록 N건은 누적에 보관” 문구가 그대로 남는다.
+- **정적 FAQ·JSON-LD 점검**: JSON-LD `FAQPage` 1번 답변(2026-12-17 09:20 기준 코드 나열)에 “이 목록은 점검 시점 기록이며, 이후 기한이 지난 코드(예: REDVELVETFR1)는 화면이 지금 시각으로 다시 판정해 만료 코드 탭으로 옮긴다”는 문장을 덧붙이고, `noscript` 목록의 날짜를 `공지 마감`으로 표기해 현재 유효로 오인되지 않게 했다. 기존 답변·데이터는 삭제하지 않았다.
+- **회귀 테스트**: `tests/verify_codes_issue21.py` 신규(합성 코드로 만료 직전 1 → 직후 활성 0·만료 1·중복 0 → `visibilitychange`/`focus`/`pageshow` 복귀 → 새로고침, 사용 이력 보존, 확인 중·기한 미정 비만료 유지, 검색·게임·★범위·빈 상태 수치 일치) · `tests/run_js_tests.py` `run_shared_data`에 `splitCodes` 검사 추가(CI 보호, 종수 22 그대로).
+- **검증**: `build.py --clean` · `check_build.py` **오류 0·경고 0**(콘텐츠 114·HTML 135) · `run_js_tests.py -W error` **22종 통과**(목록분리 포함) · `verify_codes_b19.py` 통과 · 신규 `verify_codes_issue21.py` 통과 · `verify_images.py` 오류 0·경고 0 · `verify_game_data_v1.py` 통과 · Playwright Chromium 390×844·1280×800 전/후 대조: 활성 카드 37→35, 만료 카드 29→31(중복 0), 탭 35/29→35/31, 칩 35/29→35/31, `REDVELVETFR1` 활성→만료 1회, 합성 쿠폰 만료 전/후·탭 복귀·새로고침 정상, 검색 1/1·빈 상태·★범위 11/11/11, 가로 넘침 0px, 콘솔 오류 0(외부 `giscus.app` 404 2건은 전/후 동일) · 전후 캡처 `docs/screenshots/task-022a/` 10장(로컬 원본 `work/task-022a-screenshots/`).
+
 ### 11:40 — 업무 020-A: LoL·TFT 첫 화면 개선 — 챔피언 이미지와 핵심 정보 중심으로 (브랜치 `feat/lol-tft-firstscreen-020a`, PR #27 검토 대기)
 - **기준**: `source` `b02878a44a5aea51800af2895b2725498ed703fa` (PR #23 업무 019-A 병합 후 최신 · 작업 도중 `source`가 전진해 기준을 `b02878a`로 옮기고 문서 양쪽(019-A·020-A) 보존, 019-A 데이터 구조 무변경) · 별도 worktree(`work/020a-wt`) · `source`/`main` 직접 수정·병합·배포·force push 없음 · 작업 범위 `/lol/`·`/tft/`·`docs/screenshots/task-020a/` 한정 (PR #23·이슈 #20·#21·공통 데이터 구조 미접촉, `Closes #24` 미사용).
 - **LoL `/lol/` 첫 화면** (`site/extra/lol/index.html`):

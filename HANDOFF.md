@@ -4,8 +4,10 @@
 
 ARC·포챔스 상단 정리 및 출처 수정. 390×844 / 1280×800 비교는 docs/screenshots/issue-25 참고.
 
-> 최종 갱신 **2026-12-18 11:40 KST** · 운영 `https://goldmir-95.github.io/`
+> 최종 갱신 **2026-12-18 12:40 KST** · 운영 `https://goldmir-95.github.io/`
 > 시작 순서: **[AGENTS.md](AGENTS.md) → 이 문서(`HANDOFF.md`) → [FILE_MAP.md](FILE_MAP.md)** → 게임 자료를 만질 때 [docs/UNIFIED-GAME-DATA.md](docs/UNIFIED-GAME-DATA.md)
+
+> 업무 022-A — 코드 센터(`/codes/`)가 화면을 열 때마다 지금 시각으로 활성/만료 목록을 다시 나눕니다(이슈 #21, PR 검토 대기). 공용 `NEXA_CODES.splitCodes()` 를 추가해 기한이 지난 코드는 활성 목록에서 빠져 만료 탭에 한 번만 그려지고, 탭·칩·집계 수치가 실제 카드 수와 같아졌습니다. 전/후 캡처 `docs/screenshots/task-022a/`.
 
 > 업무 020-A — LoL(`/lol/`)·TFT(`/tft/`) 첫 화면을 챔피언 이미지·핵심 정보 중심으로 개편했습니다(이슈 #24, PR 검토 대기). LoL 은 챔피언 선택 카드(초상화·이름·티어·핵심 아이템)로 1클릭 비교, TFT 는 덱 행을 등급→덱명→핵심 유닛→주요 아이템 순으로 재배치. 전/후 캡처 `docs/screenshots/task-020a/`, Data Dragon 16.24.1 192건 전수 로드 성공.
 
@@ -24,17 +26,17 @@ ARC·포챔스 상단 정리 및 출처 수정. 390×844 / 1280×800 비교는 d
 | 항목 | 현재 상태 |
 |---|---|
 | **운영 저장소 URL** | `https://github.com/GoldMir-95/goldmir-95.github.io.git` (별칭 무관, `git remote -v`로 URL 확인) |
-| **최신 운영 배포 (`source`)** | `b02878a` (PR #23 병합 — 업무 019-A 게임 자료 단일화 1차) |
+| **최신 운영 배포 (`source`)** | `c5e192f8` (PR #26·#27 병합 — 업무 021-A 모바일 목록·업무 020-A LoL·TFT 첫 화면) |
 | **롤백 아카이브 (`main`)** | `5ca217a` (직접 push 금지, 비상 롤백 전용) |
-| **현재 작업 브랜치** | `feat/lol-tft-firscreen-020a` (기준 `source` = `b02878a` 병합 반영, **PR 검토 대기 — 미병합**) |
-| **진행 중인 업무 번호** | 업무 020-A — LoL·TFT 첫 화면 개선(이슈 #24) |
-| **마지막 완료 작업** | 12-18 업무 020-A: `/lol/` 상단 통계 중복 제거(KPI 4칸·최고점 표시 삭제, ‘12명 · 증강 83종 · 패치 26.24’ 1줄) · 챔피언 선택 카드 12칸(초상화·이름·역할·티어·핵심 아이템, 1클릭 비교기 삽입, `상세` 1클릭) · 순서를 선택→비교→티어표로 · `/tft/` 덱 행 등급→덱명→핵심 유닛→주요 아이템→지표 재배치(모바일에서도 유닛·아이템 노출) · 운영·레벨업 설명은 모달로 · 상단 요약 1줄 + 상위 5덱 바로가기 · Data Dragon 16.24.1 192 URL 전수 성공 · 전후 캡처 14장 |
+| **현재 작업 브랜치** | `fix/codes-expired-filter-022a` (기준 `source` = `c5e192f8`, **PR 검토 대기 — 미병합**) |
+| **진행 중인 업무 번호** | 업무 022-A — 코드 센터 만료 쿠폰 목록 분리(이슈 #21) |
+| **마지막 완료 작업** | 12-18 업무 022-A: `NEXA_CODES.splitCodes()` 로 활성/만료 목록을 같은 시각 기준으로 분리(중복 0), 코드 센터 모든 랜더가 한 번의 `now` 사용 · `#tab-n-expired`·`#expired-count`·칩 숫자를 실제 카드 수와 일치 · 만료 카드는 `공식 교환` 링크 대신 `만료 · 교환 불가` 안내(복사·사용 기록 보존) · JSON-LD FAQ·`noscript` 기준 시각 명시 · `tests/verify_codes_issue21.py` + `run_shared_data` splitCodes 회귀 |
 | **직전 완료 작업(병합됨)** | 12-18 업무 019-A: 실버 팰리스 자료 14종(103,054 B)을 `data/game-data/silver-palace/*.json`(SSOT)으로 이전, `scripts/game_data.py` 로더 + `build.py` 번들 생성, `check_build.py check_game_data`·`tests/verify_game_data_v1.py`·`run_game_data_v1` 회귀 추가. HTML -28.2%(367,750→266,305 B), 번들 99,465 B · 설계 [docs/UNIFIED-GAME-DATA.md](docs/UNIFIED-GAME-DATA.md) |
-| **미완료 작업** | ① 업무 020-A PR 검토·승인 후 `source` 병합·배포 ② 나머지 13종 자료 이전(B-2 2차 A/B)·가이드 문장 빌드 치환(2차 C) ③ 플랫폼 허브끼리 중복(`my`·`calendar`·`feed`) ④ 코드·일정 자동 수집(업무 012 설계만) ⑤ 이슈 #20(홈 인라인 검색)·#21(코드 센터) 대기 |
-| **다음 작업 우선순위** | 1) 업무 020-A PR 검토·승인 2) 2차 A(JSON 섬형 6종 이전 — `/lol/`·`/tft/` 인라인 데이터 포함) 3) B-6 콘텐츠 신선도 자동화 |
+| **미완료 작업** | ① 업무 022-A PR 검토·승인 후 `source` 병합·배포 ② 나머지 13종 자료 이전(B-2 2차 A/B)·가이드 문장 빌드 치환(2차 C) ③ 플랫폼 허브끼리 중복(`my`·`calendar`·`feed`) ④ 코드·일정 자동 수집(업무 012 설계만) ⑤ 이슈 #20(홈 인라인 검색) 대기 |
+| **다음 작업 우선순위** | 1) 업무 022-A PR 검토·승인 2) 이슈 #20(홈 인라인 검색) 3) 2차 A(JSON 섬형 6종 이전) |
 | **미해결 오류 요약** | `B-2`(실버 팰리스만 해결, 13종 남음), `B-5`(허브 조작 코드 테스트 잔여 — 자료 검사는 해소), `B-6`(콘텐츠 신선도 수동) — `B-1`·`B-15`·`B-16`·`B-17`·`B-18`·`B-19`는 해결. 전체는 [BUGS.md](BUGS.md) |
-| **최신 검증 결과** | 020-A 브랜치(최신 `source` `b02878a` 병합 후 재빌드): `build.py --clean` · `check_build.py` **오류 0/경고 0**(콘텐츠 114·HTML 135) · `run_js_tests.py -W error` **22종 통과** · `verify_codes_b19.py` · `verify_images.py` **0/0** · `verify_game_data_v1.py` 통과 · Playwright Chromium 390×844/1280×800 전후 대조(가로 넘침 0·CLS 0·콘솔 오류 0, 외부 giscus 404는 전/후 동일) · Data Dragon 16.24.1 **192/192 성공** · 이미지 차단 상태에서 이름·선택·비교 정상 |
-| **관련 PR** | 병합 완료: PR #1~#5, #11, #13~#19(`b7e1ef4`) · PR #23(`b02878a`, 업무 019-A) · 검토 대기: **PR (업무 020-A, `feat/lol-tft-firscreen-020a`)** |
+| **최신 검증 결과** | 022-A 브랜치(기준 `source` `c5e192f8`): `build.py --clean` · `check_build.py` **오류 0/경고 0**(콘텐츠 114·HTML 135) · `run_js_tests.py -W error` **22종 통과**(`run_shared_data` 에 splitCodes 검사 추가) · `verify_codes_b19.py` · 신규 `verify_codes_issue21.py` 통과 · `verify_images.py` **0/0** · `verify_game_data_v1.py` 통과 · Playwright Chromium 390×844/1280×800 전후 대조(활성 카드 37→35·만료 29→31·중복 0·탭/칩 수치 일치·가로 넘침 0·콘솔 오류 0, 외부 giscus 404는 전/후 동일) · 캡처 `docs/screenshots/task-022a/` 10장 |
+| **관련 PR** | 병합 완료: PR #1~#5, #11, #13~#19(`b7e1ef4`) · #23(`b02878a`) · #26·#27(`c5e192f8`) · 검토 대기: **PR (업무 022-A, `fix/codes-expired-filter-022a`)** |
 | **다른 AI 주의사항** | `dist/`·`main` 직접 수정 금지 · `.github/workflows/*` 임의 변경 금지 · Pickle 정각 자동화 `paused: true` 유지 · **WIP 상태 `source` 병합·운영 배포 절대 금지** · **게임 자료는 `data/game-data/<slug>/*.json` 만 고치고 허브 HTML 에 값을 다시 적지 말 것(빌드가 오류로 잡음)** — 허브 추가/수정 시 [docs/UNIFIED-GAME-DATA.md](docs/UNIFIED-GAME-DATA.md) · Pickle 담당 이미지 시스템(`nexa-image-system.*`·`data/image-registry.json`) 및 카드 디자인 임의 변경 금지 · `HANDOFF.md`·`CHANGELOG.md`·`dist/**`가 겹치는 PR은 최신 `source`를 병합한 뒤 `build.py --clean` 재빌드로만 정리(수동 `dist` 병합 금지) · `lol-data.new.json`은 이번 릴리스에서 제외 · **브라우저 검증 환경**: 이 워크스페이스 Chromium은 `libnspr4` 등 시스템 라이브러리가 없어 그대로는 실행되지 않는다. Debian trixie `.deb`를 풀어 둔 `/workspace/.deblibs/root/usr/lib/x86_64-linux-gnu`를 `LD_LIBRARY_PATH`에 넣으면 Playwright가 뜬다(검증 스크립트 `/workspace/.qa-b19/browser_check.py`). |
 
 ---
