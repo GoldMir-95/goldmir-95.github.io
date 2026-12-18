@@ -1061,7 +1061,13 @@
     openChampList();
   }
   function onChampFocus() { openChampList(); }
+  /* 한글 조합 중 Enter·방향키는 조합 확정/이동용이므로 목록 선택·이동으로 처리하지 않는다.
+     일부 브라우저·IME는 isComposing 대신 keyCode/which 229로만 알려준다. */
+  function isComposingEvent(e) {
+    return !!(e && (e.isComposing || e.keyCode === 229 || e.which === 229));
+  }
   function onChampKey(e) {
+    if (isComposingEvent(e)) return;
     var rows = champMatches(document.getElementById('champ-q').value);
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       if (!rows.length) return;
@@ -1163,6 +1169,7 @@
     updateCompare();
   }
   function onAugKey(e, i) {
+    if (isComposingEvent(e)) return;
     var ul = document.getElementById('aug-list-' + i);
     var items = ul ? ul.querySelectorAll('[data-aug-opt]') : [];
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
@@ -1263,6 +1270,9 @@
     var box = document.getElementById('best');
     var help = document.getElementById('cmp-help');
     var res = compareResult();
+    /* 이름 수정으로 선택이 무효가 되는 등 모든 상태 전이에서 등수 배지를 다시 계산한다.
+       ok가 아니면 markSlotRanks가 기존 배지를 모두 지운다. */
+    markSlotRanks(res);
     if (res.state === 'no-champ') {
       box.hidden = true;
       help.hidden = false;
@@ -1306,7 +1316,6 @@
     } else {
       skip.hidden = true;
     }
-    markSlotRanks(res);
   }
 
   function markSlotRanks(res) {

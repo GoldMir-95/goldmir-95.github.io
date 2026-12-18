@@ -493,7 +493,7 @@
         <div class="nx-ch">
           <h2>출격 로드아웃</h2>
           <small>고르면 이 브라우저에 저장됩니다</small>
-          <span class="nx-sp saved" id="plan-saved"></span>
+          <span class="nx-sp saved" id="plan-saved" role="status" aria-live="polite"></span>
         </div>
         <div class="nx-cb">
           <div class="pl-grid">
@@ -1061,13 +1061,38 @@
     plan.map = document.getElementById('pl-map').value;
   }
 
+  var planStatusTimer = null;
+  function showPlanStatus(msg, keep) {
+    var s = document.getElementById('plan-saved');
+    s.textContent = msg;
+    if (planStatusTimer) { clearTimeout(planStatusTimer); planStatusTimer = null; }
+    if (!keep) {
+      planStatusTimer = setTimeout(function () {
+        if (s.textContent === msg) s.textContent = '';
+        planStatusTimer = null;
+      }, 1400);
+    }
+  }
+
+  // 쓰기가 실제로 반영됐을 때만 true. 실패하면 이전 기록은 그대로 남는다.
+  function savePlan() {
+    try {
+      var raw = JSON.stringify(plan);
+      localStorage.setItem(PLAN_KEY, raw);
+      return localStorage.getItem(PLAN_KEY) === raw;
+    } catch (e) { return false; }
+  }
+
   function onPlan() {
     readForm();
-    try { localStorage.setItem(PLAN_KEY, JSON.stringify(plan)); } catch (e) {}
-    var s = document.getElementById('plan-saved');
-    s.textContent = '저장됨';
-    setTimeout(function () { s.textContent = ''; }, 1400);
     renderPlanSum();
+    if (savePlan()) {
+      showPlanStatus('저장됨');
+      return true;
+    }
+    // 편집 상태는 화면에 그대로 두고, 저장됐다고 안내하지 않는다.
+    showPlanStatus('저장하지 못했어요 · 이 화면에서만 유지됩니다. 다시 바꿔보세요', true);
+    return false;
   }
 
   function renderPlanSum() {
@@ -1094,16 +1119,33 @@
     }
   }
   function resetPlan() {
+    var removed = false;
+    try {
+      localStorage.removeItem(PLAN_KEY);
+      removed = localStorage.getItem(PLAN_KEY) === null;
+    } catch (e) { removed = false; }
+    if (!removed) {
+      // 삭제가 안 됐으면 화면도 이전 기록 그대로 두고 다시 누를 수 있게 한다.
+      showPlanStatus('초기화하지 못했어요 · 이전 기록이 그대로예요. 다시 눌러보세요', true);
+      return false;
+    }
     plan = { aug: 'loot1', shield: 'light', w1: 'Ferro', w2: 'Stitcher', ammo: 120, q: ['밴디지', '실드 리차저', '연막 수류탄', '라이더 툴'], map: 'Dam Battlegrounds' };
-    try { localStorage.removeItem(PLAN_KEY); } catch (e) {}
     applyPlanToForm(); renderPlanSum();
+    showPlanStatus('초기화됨');
+    return true;
   }
   function applyBeginner(gotoPlanner) {
     plan.aug = 'loot1'; plan.shield = 'light'; plan.w1 = 'Ferro'; plan.w2 = 'Stitcher';
     plan.ammo = 120; plan.q = ['밴디지', '실드 리차저', '연막 수류탄', '라이더 툴']; plan.map = 'Dam Battlegrounds';
-    try { localStorage.setItem(PLAN_KEY, JSON.stringify(plan)); } catch (e) {}
     applyPlanToForm(); renderPlanSum();
+    var saved = savePlan();
+    if (saved) {
+      showPlanStatus('저장됨');
+    } else {
+      showPlanStatus('저장하지 못했어요 · 이 화면에서만 유지됩니다. 다시 눌러보세요', true);
+    }
     if (gotoPlanner) setTab('planner');
+    return saved;
   }
 
   /* ---------------- 체크리스트 ---------------- */

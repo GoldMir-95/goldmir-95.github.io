@@ -294,6 +294,25 @@
   }
   .my-slot select:focus { outline: none; border-color: var(--gold); }
   .my-party-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+  .my-party-saved { display: grid; gap: 6px; margin-top: 10px; }
+  .my-party-saved .my-empty { margin: 0; }
+  .my-party-saved-row {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px;
+    padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px;
+    background: var(--panel-2); font-size: 11.5px;
+  }
+  .my-party-saved-row.is-editing { border-color: var(--gold); }
+  .my-ps-body { flex: 1 1 160px; min-width: 0; display: grid; gap: 2px; }
+  .my-ps-kind { font-size: 10px; font-weight: 800; letter-spacing: .05em; color: var(--text-3); }
+  .my-ps-names { font-size: 12px; font-weight: 700; line-height: 1.45; color: var(--text-2); overflow-wrap: anywhere; }
+  .my-ps-when { font-size: 10px; color: var(--text-3); }
+  .my-ps-actions { display: flex; flex-wrap: wrap; gap: 5px; }
+  .my-ps-btn {
+    display: inline-flex; align-items: center;
+    padding: 4px 9px; border-radius: 8px; border: 1px solid var(--line-2);
+    background: transparent; color: var(--text-2); font-family: inherit; font-size: 10.5px; font-weight: 800;
+  }
+  .my-ps-btn:hover { color: var(--text); border-color: var(--gold); }
   .my-note {
     width: 100%; min-height: 58px; margin-top: 9px; padding: 8px 10px; resize: vertical;
     border: 1px solid var(--line); border-radius: 9px;
@@ -779,8 +798,10 @@
             <button type="button" class="my-btn" id="party-save" data-party-save>파티 저장</button>
             <button type="button" class="my-btn my-btn--quiet" id="party-reload" data-party-reload>저장본 다시 읽기</button>
             <span class="my-meta" id="party-saved">—</span>
-            <a class="my-btn my-btn--quiet" href="{{BASE}}/silver-palace/#tab-combat">허브 파티 빌더 →</a>
+            <a class="my-btn my-btn--quiet" href="{{BASE}}/silver-palace/#tab-roster">허브 파티 빌더 →</a>
           </div>
+          <div class="my-party-saved" id="party-list" aria-live="polite"></div>
+          <p class="my-hint" id="party-warn" role="status" hidden></p>
           <label class="visually-hidden" for="party-note">파티 운용 메모</label>
           <textarea class="my-note" id="party-note" placeholder="파티 운용 메모 — 예: 탐정은 개막 딜, 모르가네는 부식 유지. 이 브라우저에 저장됩니다."></textarea>
         </div>
@@ -1274,7 +1295,8 @@
     visited: [],
     tasks: null,
     roster: [],
-    party: { members: [], shape: "none" },
+    party: { status: "none", format: "none", entries: [], members: [], raw: null, warning: "", tokens: [], editingIndex: null },
+    partyLoaded: false,
     codesUsed: {},
     calGames: {},
     codeFilter: "all",
@@ -1822,80 +1844,444 @@
     writeJSON(LS.roster, state.roster);
   }
 
-  function loadParty() {
-    var raw = readJSON(LS.party, null);
-    var members = [];
-    var shape = "none";
-    if (Array.isArray(raw)) {
-      shape = "array";
-      for (var i = 0; i < raw.length; i++) {
-        var item = raw[i];
-        var val = typeof item === "string" ? item : (item && (item.id || item.name || item.slug)) || "";
-        if (val) members.push(String(val));
-      }
-    } else if (raw && typeof raw === "object") {
-      shape = "object";
-      var fields = ["members", "slots", "ids", "party", "list", "chars"];
-      for (var f = 0; f < fields.length; f++) {
-        var arr = raw[fields[f]];
-        if (Array.isArray(arr)) {
-          for (var a = 0; a < arr.length; a++) {
-            var v = arr[a];
-            var s = typeof v === "string" ? v : (v && (v.id || v.name || v.slug)) || "";
-            if (s) members.push(String(s));
-          }
-          break;
-        }
-        if (arr && typeof arr === "object") {
-          var okeys = Object.keys(arr);
-          for (var ok = 0; ok < okeys.length; ok++) {
-            var ov = arr[okeys[ok]];
-            var os = typeof ov === "string" ? ov : (ov && (ov.id || ov.name)) || "";
-            if (os) members.push(String(os));
-          }
-          break;
-        }
-      }
-    }
+  /* ============================================ 실버 팰리스 저장 파티 (nexa:sp:party:v1)
+     이 키의 정본은 실버 팰리스 허브(/silver-palace/)의 "저장한 파티" 목록입니다.
+       · 허브 목록 형식: [{ members: ["탐정", …], savedAt: "ISO" }, { teams: [[…], […]], savedAt: "ISO" }, …] (최대 3개)
+       · 구형 기록: 이름·ID 문자열 단일 배열, 또는 단일 객체({ members|slots|ids|party|list|chars })
+     MY는 읽기만으로 기록을 바꾸지 않으며, 사용자가 저장·덮어쓰기·지우기를 누를 때만 목록 형식으로 기록합니다.
+     여러 파티나 2팀(teams)은 평탄화하지 않습니다. */
+  var PARTY_LIMIT = 3;
+  var PARTY_MEMBER_FIELDS = ["members", "slots", "ids", "party", "list", "chars"];
+
+  function isPlainObject(v) {
+    return v !== null && typeof v === "object" && !Array.isArray(v);
+  }
+
+  function partyNameOf(value) {
+    var chr = resolveChar(value);
+    return chr ? chr.name : String(value);
+  }
+
+  function partyIdsOfNames(names) {
     var ids = [];
-    for (var m = 0; m < members.length && ids.length < 4; m++) {
-      var chr = resolveChar(members[m]);
-      var id = chr ? chr.id : members[m];
+    if (!Array.isArray(names)) return ids;
+    for (var i = 0; i < names.length && ids.length < 4; i++) {
+      var chr = resolveChar(names[i]);
+      var id = chr ? chr.id : String(names[i]);
+      if (!id) continue;
       var dup = false;
       for (var d = 0; d < ids.length; d++) if (ids[d] === id) dup = true;
       if (!dup) ids.push(id);
     }
-    state.party = { members: ids, shape: shape, raw: raw };
+    return ids;
   }
 
-  function saveParty(ids) {
-    var raw = state.party ? state.party.raw : null;
+  function cleanPartyIds(ids) {
     var clean = [];
     for (var i = 0; i < ids.length; i++) {
-      if (!ids[i]) continue;
+      var id = ids[i] ? String(ids[i]) : "";
+      if (!id) continue;
       var dup = false;
-      for (var j = 0; j < clean.length; j++) if (clean[j] === ids[i]) dup = true;
-      if (!dup) clean.push(ids[i]);
+      for (var j = 0; j < clean.length; j++) if (clean[j] === id) dup = true;
+      if (!dup) clean.push(id);
     }
-    var writeValue = clean.slice(0, 4);
-    if (raw && typeof raw === "object" && !Array.isArray(raw)) {
-      var copy = {};
-      var keys = Object.keys(raw);
-      for (var k = 0; k < keys.length; k++) copy[keys[k]] = raw[keys[k]];
-      var fields = ["members", "slots", "ids", "party", "list", "chars"];
-      var slot = "";
-      for (var f = 0; f < fields.length; f++) {
-        if (raw[fields[f]] !== undefined) { slot = fields[f]; break; }
+    return clean.slice(0, 4);
+  }
+
+  function allStrings(arr) {
+    if (!Array.isArray(arr)) return false;
+    for (var i = 0; i < arr.length; i++) if (typeof arr[i] !== "string") return false;
+    return true;
+  }
+
+  function mapPartyNames(list) {
+    var out = [];
+    for (var i = 0; i < list.length; i++) {
+      var name = partyNameOf(list[i]);
+      if (name) out.push(name);
+    }
+    return out;
+  }
+
+  /* 허브 목록의 한 항목(객체 {members|teams, savedAt} 또는 구형 중첩 문자열 배열)을 분류합니다. */
+  function classifyPartyEntry(item) {
+    var savedAt = isPlainObject(item) && typeof item.savedAt === "string" ? item.savedAt : "";
+    if (Array.isArray(item)) {
+      if (!allStrings(item)) return null;
+      return { kind: "single", members: mapPartyNames(item), teams: null, savedAt: savedAt, orig: item, from: "hub" };
+    }
+    if (!isPlainObject(item)) return null;
+    if (Array.isArray(item.teams)) {
+      if (item.teams.length === 2 && allStrings(item.teams[0]) && allStrings(item.teams[1])) {
+        return {
+          kind: "duo",
+          members: [],
+          teams: [mapPartyNames(item.teams[0]), mapPartyNames(item.teams[1])],
+          savedAt: savedAt, orig: item, from: "hub"
+        };
       }
-      if (!slot) slot = "members";
-      copy[slot] = writeValue;
-      writeValue = copy;
+      if (!Array.isArray(item.members)) return null;
     }
-    var ok = writeJSON(LS.party, writeValue);
-    if (ok) {
-      state.party = { members: clean.slice(0, 4), shape: raw && !Array.isArray(raw) ? "object" : "array", raw: writeValue };
+    if (!Array.isArray(item.members) || !allStrings(item.members)) return null;
+    return { kind: "single", members: mapPartyNames(item.members), teams: null, savedAt: savedAt, orig: item, from: "hub" };
+  }
+
+  /* 구형 단일 객체({members·slots·ids·party·list·chars} 또는 teams). */
+  function classifyLegacyObject(obj) {
+    var savedAt = typeof obj.savedAt === "string" ? obj.savedAt : "";
+    if (Array.isArray(obj.teams)) {
+      if (obj.teams.length === 2 && allStrings(obj.teams[0]) && allStrings(obj.teams[1])) {
+        return {
+          kind: "duo", members: [],
+          teams: [mapPartyNames(obj.teams[0]), mapPartyNames(obj.teams[1])],
+          savedAt: savedAt, orig: obj, from: "legacy-object", field: "teams"
+        };
+      }
+      return null;
     }
-    return ok;
+    for (var f = 0; f < PARTY_MEMBER_FIELDS.length; f++) {
+      var field = PARTY_MEMBER_FIELDS[f];
+      var val = obj[field];
+      if (val === undefined) continue;
+      var names = [];
+      if (Array.isArray(val)) {
+        for (var i = 0; i < val.length; i++) {
+          var item = val[i];
+          var s = typeof item === "string" ? item : (item && (item.id || item.name || item.slug)) || "";
+          if (s) names.push(partyNameOf(String(s)));
+        }
+        return { kind: "single", members: names, teams: null, savedAt: savedAt, orig: obj, from: "legacy-object", field: field };
+      }
+      if (isPlainObject(val)) {
+        var keys = Object.keys(val);
+        for (var k = 0; k < keys.length; k++) {
+          if (!val[keys[k]]) continue;
+          var ov = val[keys[k]];
+          var os = typeof ov === "string" ? ov : (ov && (ov.id || ov.name)) || "";
+          if (os) names.push(partyNameOf(String(os)));
+        }
+        return { kind: "single", members: names, teams: null, savedAt: savedAt, orig: obj, from: "legacy-object", field: field };
+      }
+      return null;
+    }
+    return null;
+  }
+
+  function classifyPartyValue(value) {
+    if (Array.isArray(value)) {
+      if (!value.length) return { status: "ok", format: "hub-list", entries: [] };
+      if (allStrings(value)) {
+        /* 구형 단일 배열(이름 또는 ID). 허브도 이름 문자열 배열 하나를 한 파티로 읽습니다. */
+        return {
+          status: "legacy-array", format: "legacy-array",
+          entries: [{ kind: "single", members: mapPartyNames(value), teams: null, savedAt: "", orig: value, from: "legacy-array" }]
+        };
+      }
+      var list = [];
+      for (var i = 0; i < value.length; i++) {
+        var e = classifyPartyEntry(value[i]);
+        if (!e) return { status: "unsupported", format: "none", entries: [] };
+        list.push(e);
+      }
+      return { status: "ok", format: "hub-list", entries: list };
+    }
+    if (isPlainObject(value)) {
+      var legacy = classifyLegacyObject(value);
+      if (legacy) return { status: "legacy-object", format: "legacy-object", entries: [legacy] };
+      return { status: "unsupported", format: "none", entries: [] };
+    }
+    return { status: "unsupported", format: "none", entries: [] };
+  }
+
+  /* 읽기 예외(저장소 차단)·파싱 오류(손상)·미지원 형식을 구분해 돌려줍니다. 읽기만 하며 아무것도 쓰지 않습니다. */
+  function readPartyStore() {
+    var raw;
+    try { raw = window.localStorage.getItem(LS.party); }
+    catch (e) { return { status: "read_error", format: "none", entries: [], raw: null }; }
+    if (raw === null || raw === "") return { status: "none", format: "none", entries: [], raw: raw };
+    var value;
+    try { value = JSON.parse(raw); }
+    catch (e2) { return { status: "corrupt", format: "none", entries: [], raw: raw }; }
+    var classified = classifyPartyValue(value);
+    classified.raw = raw;
+    return classified;
+  }
+
+  function partySignature(entry) {
+    if (entry.kind === "duo") return "duo|" + (entry.teams[0] || []).join("|") + "#" + (entry.teams[1] || []).join("|");
+    return "single|" + (entry.members || []).join("|");
+  }
+
+  function partyEntryToken(entry) {
+    return partySignature(entry) + "@" + (entry.savedAt || "");
+  }
+
+  function partyTokens(entries) {
+    var out = [];
+    for (var i = 0; i < entries.length; i++) out.push(partyEntryToken(entries[i]));
+    return out;
+  }
+
+  function cloneJson(v) {
+    return JSON.parse(JSON.stringify(v));
+  }
+
+  /* 수정하지 않은 기존 항목 → 허브 목록 형식. 허브 항목은 원본 필드를 그대로 보존합니다. */
+  function partyEntryToWritable(entry) {
+    if (entry.from === "hub") {
+      if (isPlainObject(entry.orig)) return cloneJson(entry.orig);
+      return { members: entry.members.slice(0), savedAt: entry.savedAt || "" };
+    }
+    if (entry.from === "legacy-array") {
+      return { members: entry.members.slice(0), savedAt: entry.savedAt || "" };
+    }
+    if (entry.from === "legacy-object") {
+      var copy = {};
+      var keys = Object.keys(entry.orig);
+      for (var k = 0; k < keys.length; k++) copy[keys[k]] = cloneJson(entry.orig[keys[k]]);
+      if (entry.field && entry.field !== "members" && entry.field !== "teams") delete copy[entry.field];
+      if (entry.kind === "duo") return copy;
+      copy.members = entry.members.slice(0);
+      if (typeof copy.savedAt !== "string") copy.savedAt = entry.savedAt || "";
+      return copy;
+    }
+    return { members: entry.members.slice(0), savedAt: entry.savedAt || "" };
+  }
+
+  /* 편집한 저장본 항목의 members·savedAt만 바꾸고 나머지 필드는 보존합니다. */
+  function partyEntryWithMembers(entry, names, savedAtIso) {
+    if (isPlainObject(entry.orig)) {
+      var out = cloneJson(entry.orig);
+      if (entry.field && entry.field !== "members" && out[entry.field] !== undefined) delete out[entry.field];
+      out.members = names.slice(0);
+      out.savedAt = savedAtIso;
+      return out;
+    }
+    return { members: names.slice(0), savedAt: savedAtIso };
+  }
+
+  function applyPartyStore(store, keepDraft) {
+    var entries = store.entries || [];
+    var draft = [];
+    var editing = null;
+    if (keepDraft && state.party && state.party.members) {
+      draft = state.party.members.slice(0);
+      editing = state.party.editingIndex;
+      if (editing !== null && editing !== undefined) {
+        var tokens = partyTokens(entries);
+        if (!state.party.tokens || state.party.tokens[editing] !== tokens[editing]) editing = null;
+      }
+    } else {
+      /* 첫 진입: 첫 번째 1팀 파티만 4칸에 불러옵니다. 2팀(teams) 파티는 평탄화하지 않습니다. */
+      for (var i = 0; i < entries.length; i++) {
+        if (entries[i].kind === "single") { draft = partyIdsOfNames(entries[i].members); break; }
+      }
+    }
+    var warning = keepDraft && state.party ? (state.party.warning || "") : "";
+    state.party = {
+      status: store.status,
+      format: store.format,
+      entries: entries,
+      members: draft,
+      raw: store.raw === undefined ? null : store.raw,
+      warning: warning,
+      tokens: partyTokens(entries),
+      editingIndex: editing
+    };
+    state.partyLoaded = true;
+  }
+
+  function loadParty(keepDraft) {
+    applyPartyStore(readPartyStore(), keepDraft === true);
+  }
+
+  function partyStatusText() {
+    var p = state.party;
+    if (!p) return "";
+    if (p.status === "read_error") return "저장소를 읽지 못함 — 원본 보존";
+    if (p.status === "corrupt") return "저장 기록 손상 — 원본 보존";
+    if (p.status === "unsupported") return "지원하지 않는 형식 — 원본 보존";
+    if (p.status === "none") return "저장된 파티 없음";
+    if (p.status === "legacy-array" || p.status === "legacy-object") return "구형 단일 파티 기록 · 저장 시 허브 형식으로 저장";
+    return "실버 팰리스 허브와 같은 기록 · 저장 " + p.entries.length + " / " + PARTY_LIMIT;
+  }
+
+  function partyWarningText(reason) {
+    switch (reason) {
+      case "empty": return "먼저 파티를 편성해 주세요. 4칸 중 한 명 이상을 고르면 저장할 수 있습니다.";
+      case "full": return "저장 칸이 가득 찼습니다(" + PARTY_LIMIT + " / " + PARTY_LIMIT + "). 기존 파티는 그대로 두었습니다. 하나를 지우거나 기존 파티를 불러와 수정한 뒤 저장해 주세요.";
+      case "corrupt": return "저장된 파티 기록이 손상되어 읽거나 저장하지 않았습니다. 원본은 그대로 두었습니다.";
+      case "unsupported": return "저장된 파티 기록이 지원하지 않는 형식이라 읽거나 저장하지 않았습니다. 원본은 그대로 두었습니다.";
+      case "read_error": return "브라우저 저장소를 읽지 못해 저장하지 않았습니다. 기존 기록은 그대로입니다.";
+      case "write_failed": return "이 브라우저에 저장하지 못했습니다(저장 차단 또는 용량 부족). 기존 기록은 그대로입니다.";
+      case "stale": return "다른 곳에서 저장본이 바뀌어 덮어쓰지 않았습니다. 저장본 다시 읽기를 누른 뒤 다시 시도해 주세요.";
+      default: return "";
+    }
+  }
+
+  function currentPartyWarning() {
+    var p = state.party;
+    if (!p) return "";
+    if (p.warning) return partyWarningText(p.warning);
+    if (p.status === "corrupt") return partyWarningText("corrupt");
+    if (p.status === "unsupported") return partyWarningText("unsupported");
+    if (p.status === "read_error") return partyWarningText("read_error");
+    return "";
+  }
+
+  function setPartyWarning(reason) {
+    if (state.party) state.party.warning = reason || "";
+  }
+
+  function partyResultToast(res) {
+    if (res && res.ok) {
+      if (res.updated) return "같은 편성의 저장 시각을 갱신했습니다 (" + res.count + " / " + PARTY_LIMIT + "). 실버 팰리스 허브에도 함께 보입니다.";
+      return "내 파티를 저장했습니다 (" + res.count + " / " + PARTY_LIMIT + "). 실버 팰리스 허브에도 함께 보입니다.";
+    }
+    return partyWarningText(res ? res.reason : "") || "파티를 저장하지 못했습니다.";
+  }
+
+  /* 사용자가 명시적으로 저장할 때만 씁니다. 저장 직전 localStorage를 다시 읽어 최신 상태에 반영합니다. */
+  function savePartyIds(ids) {
+    var clean = cleanPartyIds(ids);
+    if (!clean.length) return { ok: false, reason: "empty" };
+    var names = [];
+    for (var n = 0; n < clean.length; n++) names.push(partyNameOf(clean[n]));
+
+    var store = readPartyStore();
+    if (store.status === "read_error" || store.status === "corrupt" || store.status === "unsupported") {
+      setPartyWarning(store.status);
+      return { ok: false, reason: store.status };
+    }
+    var entries = store.entries || [];
+    var tokens = partyTokens(entries);
+    var editing = state.party ? state.party.editingIndex : null;
+    var sig = "single|" + names.join("|");
+    var nowIso = new Date().toISOString();
+    var next = [];
+    var updated = false;
+    var target = -1;
+
+    if (editing !== null && editing !== undefined) {
+      /* 불러와서 편집 중이던 저장본 — 그 저장본이 그대로일 때만 덮어씁니다(사용자 선택). */
+      if (editing < 0 || editing >= entries.length || !state.party.tokens ||
+          state.party.tokens[editing] !== tokens[editing] || entries[editing].kind !== "single") {
+        setPartyWarning("stale");
+        return { ok: false, reason: "stale" };
+      }
+      target = editing;
+    } else {
+      for (var i = 0; i < entries.length; i++) {
+        if (entries[i].kind === "single" && partySignature(entries[i]) === sig) { target = i; break; }
+      }
+    }
+
+    if (target >= 0) {
+      /* 구형 기록을 같은 편성 그대로 옮길 때는 원래 savedAt을 보존하고, 허브 저장본을 다시 저장하거나 편집 덮어쓰기 때만 저장 시각을 갱신합니다. */
+      var stamp = nowIso;
+      var targetEntry = entries[target];
+      if ((editing === null || editing === undefined) &&
+          (targetEntry.from === "legacy-array" || targetEntry.from === "legacy-object")) {
+        stamp = targetEntry.savedAt || "";
+      }
+      for (var a = 0; a < entries.length; a++) {
+        if (a === target) {
+          next.push(partyEntryWithMembers(entries[a], names, stamp));
+        } else if (entries[a].kind === "single" && partySignature(entries[a]) === sig) {
+          /* 편집한 편성과 같은 편성이 다른 칸에 있으면 한 칸으로 합칩니다. */
+          continue;
+        } else {
+          next.push(partyEntryToWritable(entries[a]));
+        }
+      }
+      updated = true;
+    } else {
+      if (entries.length >= PARTY_LIMIT) {
+        setPartyWarning("full");
+        return { ok: false, reason: "full" };
+      }
+      next.push({ members: names.slice(0), savedAt: nowIso });
+      for (var b = 0; b < entries.length; b++) next.push(partyEntryToWritable(entries[b]));
+      updated = false;
+    }
+
+    try { window.localStorage.setItem(LS.party, JSON.stringify(next)); }
+    catch (e) { setPartyWarning("write_failed"); return { ok: false, reason: "write_failed" }; }
+
+    var after = readPartyStore();
+    applyPartyStore(after, false);
+    if (after.status === "ok" || after.status === "none") {
+      state.party.members = clean;
+      state.party.warning = "";
+      state.party.editingIndex = null;
+    }
+    return { ok: true, reason: "saved", updated: updated, count: after.entries ? after.entries.length : 0 };
+  }
+
+  function loadSavedPartyIntoDraft(index) {
+    var store = readPartyStore();
+    if (store.status === "read_error" || store.status === "corrupt" || store.status === "unsupported") {
+      applyPartyStore(store, true);
+      setPartyWarning(store.status);
+      renderParty();
+      renderAdvisor();
+      showToast(partyWarningText(store.status));
+      return;
+    }
+    applyPartyStore(store, true);
+    var entries = state.party.entries || [];
+    if (index < 0 || index >= entries.length || entries[index].kind !== "single") { renderParty(); return; }
+    state.party.members = partyIdsOfNames(entries[index].members);
+    state.party.editingIndex = index;
+    state.party.warning = "";
+    renderParty();
+    renderAdvisor();
+    showToast("저장 " + (index + 1) + " 파티를 불러왔습니다. 고친 뒤 저장을 누르면 이 파티에 덮어씁니다.");
+  }
+
+  function deleteSavedPartyAt(index) {
+    var store = readPartyStore();
+    if (store.status === "read_error" || store.status === "corrupt" || store.status === "unsupported") {
+      setPartyWarning(store.status);
+      renderParty();
+      showToast(partyWarningText(store.status));
+      return;
+    }
+    var entries = store.entries || [];
+    var tokens = partyTokens(entries);
+    if (index < 0 || index >= entries.length || !state.party || !state.party.tokens ||
+        state.party.tokens[index] !== tokens[index]) {
+      applyPartyStore(store, true);
+      setPartyWarning("stale");
+      renderParty();
+      showToast(partyWarningText("stale"));
+      return;
+    }
+    var next = [];
+    for (var i = 0; i < entries.length; i++) {
+      if (i === index) continue;
+      next.push(partyEntryToWritable(entries[i]));
+    }
+    try { window.localStorage.setItem(LS.party, JSON.stringify(next)); }
+    catch (e) {
+      setPartyWarning("write_failed");
+      renderParty();
+      showToast(partyWarningText("write_failed"));
+      return;
+    }
+    var prevDraft = state.party.members.slice(0);
+    var prevEditing = state.party.editingIndex;
+    var after = readPartyStore();
+    applyPartyStore(after, true);
+    state.party.members = prevDraft;
+    if (prevEditing !== null && prevEditing !== undefined) {
+      var adj = prevEditing === index ? null : (prevEditing > index ? prevEditing - 1 : prevEditing);
+      state.party.editingIndex = (adj !== null && adj >= 0 && adj < state.party.entries.length) ? adj : null;
+    }
+    state.party.warning = "";
+    renderParty();
+    renderAdvisor();
+    showToast("저장 " + (index + 1) + " 파티를 지웠습니다. 실버 팰리스 허브에서도 빠집니다.");
   }
 
   function loadCodesUsed() {
@@ -1936,7 +2322,7 @@
     loadVisited();
     loadTasks();
     loadRoster();
-    loadParty();
+    loadParty(state.partyLoaded === true);
     loadCodesUsed();
     loadCalGames();
     loadPartyNote();
@@ -2521,21 +2907,102 @@
     return owned.concat(rest);
   }
 
+  function partyDraftSignature() {
+    var names = [];
+    for (var i = 0; i < state.party.members.length; i++) names.push(partyNameOf(state.party.members[i]));
+    return "single|" + names.join("|");
+  }
+
+  function partySavedAtLabel(iso) {
+    if (!iso) return "";
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return "";
+    return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + " " +
+      pad(d.getHours()) + ":" + pad(d.getMinutes()) + " 저장";
+  }
+
+  function partyDraftSavedText() {
+    var p = state.party;
+    if (!p.members.length) return "아직 저장하지 않았습니다";
+    var sig = partyDraftSignature();
+    var entries = p.entries || [];
+    for (var i = 0; i < entries.length; i++) {
+      if (entries[i].kind === "single" && partySignature(entries[i]) === sig) {
+        return p.members.length + "명 현재 편성 · 저장 " + (i + 1) + "에 있음";
+      }
+    }
+    return p.members.length + "명 현재 편성 · 저장 전";
+  }
+
+  function renderPartySaveButton() {
+    var btn = $("party-save");
+    if (!btn) return;
+    var p = state.party;
+    if (p.editingIndex !== null && p.editingIndex !== undefined && p.entries[p.editingIndex]) {
+      btn.textContent = "저장 " + (p.editingIndex + 1) + "에 덮어쓰기";
+    } else {
+      btn.textContent = "파티 저장";
+    }
+  }
+
+  function renderPartyList() {
+    var box = $("party-list");
+    if (!box) return;
+    var p = state.party;
+    var entries = p.entries || [];
+    if (p.status === "corrupt" || p.status === "unsupported" || p.status === "read_error") {
+      box.innerHTML = '<p class="my-empty">저장된 파티를 표시할 수 없습니다. 원본 기록은 그대로 두었습니다.</p>';
+      return;
+    }
+    if (!entries.length) {
+      box.innerHTML = '<p class="my-empty">저장된 파티가 없습니다. 위에서 4명을 고르고 <b>파티 저장</b>을 누르면 실버 팰리스 허브의 저장 파티(최대 ' + PARTY_LIMIT + '개)에 함께 저장됩니다.</p>';
+      return;
+    }
+    var html = "";
+    for (var i = 0; i < entries.length; i++) {
+      var e = entries[i];
+      var kindLabel = "저장 " + (i + 1) + " · " + (e.kind === "duo" ? "2팀" : "1팀");
+      if (e.from === "legacy-array" || e.from === "legacy-object") kindLabel += " · 구형 기록";
+      var names;
+      if (e.kind === "duo") {
+        names = "1팀 " + (e.teams[0].join(" · ") || "비어 있음") + " / 2팀 " + (e.teams[1].join(" · ") || "비어 있음");
+      } else {
+        names = e.members.join(" · ") || "비어 있음";
+      }
+      var when = partySavedAtLabel(e.savedAt);
+      var isEditing = p.editingIndex === i;
+      html += '<div class="my-party-saved-row' + (isEditing ? " is-editing" : "") + '" data-party-row="' + i + '">' +
+        '<span class="my-ps-body">' +
+          '<span class="my-ps-kind">' + esc(kindLabel) + (isEditing ? " · 편집 중" : "") + '</span>' +
+          '<span class="my-ps-names">' + esc(names) + '</span>' +
+          (when ? '<span class="my-ps-when">' + esc(when) + '</span>' : '') +
+        '</span>' +
+        '<span class="my-ps-actions">' +
+          (e.kind === "duo"
+            ? '<a class="my-ps-btn" href="{{BASE}}/silver-palace/#tab-roster" aria-label="저장 ' + (i + 1) + ' 2팀 파티를 허브에서 편집">허브에서 편집</a>'
+            : '<button type="button" class="my-ps-btn" data-party-load="' + i + '" aria-label="저장 ' + (i + 1) + ' 파티 불러오기">불러오기</button>') +
+          '<button type="button" class="my-ps-btn" data-party-delete="' + i + '" aria-label="저장 ' + (i + 1) + ' 파티 지우기">지우기</button>' +
+        '</span>' +
+      '</div>';
+    }
+    box.innerHTML = html;
+  }
+
   function renderParty() {
     var box = $("party-slots");
     setText("party-count", state.party.members.length + " / 4");
     var source = $("party-source");
-    if (source) {
-      source.textContent = state.party.shape === "none"
-        ? "저장된 파티 없음"
-        : (state.party.shape === "array" ? "실버 팰리스 허브와 같은 기록" : "저장된 파티 불러옴");
-    }
+    if (source) source.textContent = partyStatusText();
     var saved = $("party-saved");
-    if (saved) {
-      saved.textContent = state.party.members.length
-        ? state.party.members.length + "명 저장됨"
-        : "아직 저장하지 않았습니다";
+    if (saved) saved.textContent = partyDraftSavedText();
+    var warn = $("party-warn");
+    if (warn) {
+      var msg = currentPartyWarning();
+      warn.textContent = msg;
+      warn.hidden = !msg;
     }
+    renderPartySaveButton();
+    renderPartyList();
     if (!box) return;
     var order = ownedOrder();
     var ownedSet = rosterSet();
@@ -3903,13 +4370,15 @@
       showToast("보유 캐릭터를 먼저 표시해 주세요.");
       return;
     }
-    if (!saveParty(ids)) {
-      showToast("이 브라우저에 저장할 수 없습니다.");
-      return;
-    }
+    state.party.members = cleanPartyIds(ids);
+    var res = savePartyIds(ids);
     renderParty();
     renderAdvisor();
-    showToast("추천 파티 " + ids.length + "명을 내 파티에 저장했습니다. 실버 팰리스 허브에도 함께 보입니다.");
+    if (res.ok) {
+      showToast("추천 파티 " + ids.length + "명을 내 파티에 저장했습니다." + (res.updated ? " (저장 시각 갱신)" : "") + " 실버 팰리스 허브에도 함께 보입니다.");
+    } else {
+      showToast(partyResultToast(res));
+    }
   }
 
   /* ================================================================ 동작 */
@@ -4071,8 +4540,8 @@
       if (state.party.members.indexOf(id) > -1) {
         var pm = [];
         for (var p = 0; p < state.party.members.length; p++) if (state.party.members[p] !== id) pm.push(state.party.members[p]);
+        /* 현재 편성(초안)에서만 뺍니다. 저장된 파티는 '파티 저장'을 누를 때만 바뀝니다. */
         state.party.members = pm;
-        saveParty(pm);
       }
     } else {
       state.roster.push(id);
@@ -4107,9 +4576,11 @@
     var ids = partySlotIds();
     var wanted = 0;
     for (var i = 0; i < ids.length; i++) if (ids[i]) wanted += 1;
-    var ok = saveParty(ids);
-    if (!ok) { showToast("이 브라우저에 저장할 수 없습니다."); return; }
-    if (state.party.members.length < wanted) {
+    var clean = cleanPartyIds(ids);
+    /* 슬롯을 바꾸는 것만으로는 저장하지 않습니다 — 초안만 갱신하고 저장은 [파티 저장]에서 합니다. */
+    state.party.members = clean;
+    state.party.warning = "";
+    if (clean.length < wanted) {
       renderParty();
       showToast("같은 캐릭터는 한 번만 넣을 수 있습니다.");
       return;
@@ -4121,34 +4592,43 @@
   function renderPartySavedOnly() {
     setText("party-count", state.party.members.length + " / 4");
     var saved = $("party-saved");
-    if (saved) {
-      saved.textContent = state.party.members.length
-        ? state.party.members.length + "명 저장됨"
-        : "아직 저장하지 않았습니다";
+    if (saved) saved.textContent = partyDraftSavedText();
+    var warn = $("party-warn");
+    if (warn) {
+      var msg = currentPartyWarning();
+      warn.textContent = msg;
+      warn.hidden = !msg;
     }
+    renderPartySaveButton();
+    renderPartyList();
   }
 
   function savePartyClick() {
-    var ids = partySlotIds();
-    var ok = saveParty(ids);
+    var res = savePartyIds(partySlotIds());
     renderParty();
     renderAdvisor();
-    if (ok) showToast("내 파티를 저장했습니다. 실버 팰리스 허브에서도 함께 보입니다.");
-    else showToast("이 브라우저에 저장할 수 없습니다.");
+    showToast(partyResultToast(res));
   }
 
   function clearParty() {
+    /* 현재 편성(초안)만 비웁니다. 저장된 파티(nexa:sp:party:v1)는 지우지 않습니다. */
     state.party.members = [];
-    saveParty([]);
+    state.party.editingIndex = null;
+    state.party.warning = "";
     renderParty();
     renderAdvisor();
-    showToast("파티를 비웠습니다.");
+    showToast("파티 칸을 비웠습니다. 저장된 파티는 그대로입니다.");
   }
 
   function reloadParty() {
-    loadParty();
+    loadParty(false);
     renderParty();
-    showToast("저장된 파티를 다시 읽었습니다.");
+    renderAdvisor();
+    var st = state.party.status;
+    if (st === "corrupt") showToast(partyWarningText("corrupt"));
+    else if (st === "unsupported") showToast(partyWarningText("unsupported"));
+    else if (st === "read_error") showToast(partyWarningText("read_error"));
+    else showToast("저장된 파티를 다시 읽었습니다.");
   }
 
   function toggleCodeUsed(id, checked) {
@@ -4268,6 +4748,10 @@
     if (node.hasAttribute("data-party-save")) { event.preventDefault(); savePartyClick(); return; }
     if (node.hasAttribute("data-party-clear")) { event.preventDefault(); clearParty(); return; }
     if (node.hasAttribute("data-party-reload")) { event.preventDefault(); reloadParty(); return; }
+    attr = node.getAttribute("data-party-load");
+    if (attr !== null && attr !== undefined && attr !== "") { event.preventDefault(); loadSavedPartyIntoDraft(parseInt(attr, 10)); return; }
+    attr = node.getAttribute("data-party-delete");
+    if (attr !== null && attr !== undefined && attr !== "") { event.preventDefault(); deleteSavedPartyAt(parseInt(attr, 10)); return; }
     if (node.hasAttribute("data-wipe-tasks")) { event.preventDefault(); wipeTasks(); return; }
     if (node.hasAttribute("data-wipe-all")) { event.preventDefault(); wipeAll(); return; }
     attr = node.getAttribute("data-copy");

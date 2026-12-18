@@ -224,6 +224,10 @@
   .sr-mini.path { color: var(--text-3); }
   .sr-empty { padding: 24px 14px; text-align: center; font-size: 12.5px;
     color: var(--text-3); border: 1px dashed var(--line-2); border-radius: var(--radius-sm); }
+  .sr-empty p { margin: 0 0 6px; }
+  .sr-empty-conds { color: var(--text-2); font-weight: 700; }
+  .sr-empty-actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 10px; }
+  .sr-filter-note { margin: 6px 0 0; font-size: 11px; color: var(--text-3); }
 
   /* ------------------------------------------------------------ 운명별 요약 */
   .sr-tw { overflow-x: auto; }
@@ -634,7 +638,7 @@
             <h2>캐릭터 티어 &amp; 도감</h2>
             <small id="roster-sub">4.7 · 엔드게임 3종 사용률 + Prydwen·Game8 대조</small>
             <span class="nx-sp" id="roster-count">69명</span>
-            <button type="button" class="nx-reset" onclick="resetRoster()">필터 초기화</button>
+            <button type="button" class="nx-reset" id="roster-reset" onclick="resetRoster()">필터 전체 초기화</button>
           </div>
           <div class="nx-cb">
             <div class="sr-bar">
@@ -643,7 +647,7 @@
                 <input type="search" id="roster-q" placeholder="이름·영문·초성 검색 (예: 아하, ㅇㅎ, aha)" autocomplete="off" oninput="onRosterSearch(this.value)" />
                 <button type="button" id="roster-clear" aria-label="검색어 지우기" hidden onclick="clearRosterSearch()">✕</button>
               </div>
-              <span class="sr-count" id="roster-shown">69 / 69</span>
+              <span class="sr-count" id="roster-shown" role="status" aria-live="polite">69 / 69</span>
             </div>
 
             <div class="sr-filters" style="margin-top:10px">
@@ -664,8 +668,18 @@
               </div>
             </div>
 
+            <p class="sr-filter-note">칩 숫자는 검색어와 다른 조건을 유지했을 때 그 조건을 골랐을 때의 결과 수입니다.</p>
+
             <div class="sr-grid" id="roster-grid" style="margin-top:12px"></div>
-            <p class="sr-empty" id="roster-empty" hidden>조건에 맞는 캐릭터가 없습니다. 검색어나 필터를 바꿔 보세요.</p>
+            <div class="sr-empty" id="roster-empty" role="status" aria-live="polite" hidden>
+              <p>조건에 맞는 캐릭터가 없습니다.</p>
+              <p class="sr-empty-conds" id="roster-empty-conds"></p>
+              <p>조건을 하나씩 풀어 보세요.</p>
+              <div class="sr-empty-actions">
+                <button type="button" class="sr-chip" id="roster-empty-clear" onclick="clearRosterSearch()">검색어만 지우기</button>
+                <button type="button" class="sr-chip" id="roster-empty-reset" onclick="resetRoster()">필터 전체 초기화</button>
+              </div>
+            </div>
 
             <p class="sr-note">
               <strong>티어 기준</strong> — 혼돈의 기억·허구 이야기·종말의 환영의 4.7 사용률 집계(CHCH, 2026-12-15 확인) SS~D를 축으로 하고,
@@ -1797,52 +1811,107 @@
     return ROSTER.filter(function (c) { return c[key] === val; }).length;
   }
 
+  /* exceptKey 축만 빼고 현재 검색어·나머지 필터를 모두 적용한 판정 */
+  function matchesState(c, exceptKey) {
+    if (exceptKey !== "path" && state.path !== "all" && c.path !== state.path) return false;
+    if (exceptKey !== "el" && state.el !== "all" && c.el !== state.el) return false;
+    if (exceptKey !== "role" && state.role !== "all" && c.role !== state.role) return false;
+    if (exceptKey !== "tier" && state.tier !== "all" && c.tier !== state.tier) return false;
+    if (exceptKey !== "rar" && state.rar !== "all" && String(c.r) !== state.rar) return false;
+    return matches(c, state.q);
+  }
+
+  /* 칩 건수: 다른 조건을 유지한 채 이 축을 val로 바꿨을 때의 실제 결과 수 */
+  function facetCount(key, val) {
+    return ROSTER.filter(function (c) {
+      if (!matchesState(c, key)) return false;
+      if (val === "all") return true;
+      if (key === "rar") return String(c.r) === val;
+      return c[key] === val;
+    }).length;
+  }
+
+  function appliedConditions() {
+    var out = [];
+    if (state.q) out.push('검색어 "' + state.q + '"');
+    if (state.path !== "all") out.push("운명 " + (PATH[state.path] ? PATH[state.path].ko : state.path));
+    if (state.el !== "all") out.push("속성 " + (EL[state.el] ? EL[state.el].ko : state.el));
+    if (state.role !== "all") out.push("역할 " + (ROLE[state.role] ? ROLE[state.role].ko : state.role));
+    if (state.tier !== "all") out.push("티어 " + (state.tier === "NEW" ? "4.8 예정" : state.tier));
+    if (state.rar !== "all") out.push("등급 " + state.rar + "성");
+    return out;
+  }
+
+  function hasActiveFilter() {
+    return state.path !== "all" || state.el !== "all" || state.role !== "all" ||
+      state.tier !== "all" || state.rar !== "all";
+  }
+
+  /* 칩 DOM을 재생성하지 않고 건수·선택 상태만 갱신해 키보드 초점을 보존한다 */
+  function updateFilterCounts() {
+    Object.keys(FILTER_BOX).forEach(function (key) {
+      var box = document.getElementById(FILTER_BOX[key]);
+      if (!box) return;
+      var chips = box.querySelectorAll(".sr-chip");
+      for (var i = 0; i < chips.length; i++) {
+        var val = chips[i].getAttribute("data-" + key);
+        var n = facetCount(key, val);
+        var nEl = chips[i].querySelector(".n");
+        if (nEl) nEl.textContent = String(n);
+        var label = chips[i].getAttribute("data-label");
+        if (label) chips[i].setAttribute("aria-label", label + " " + n + "명");
+        chips[i].setAttribute("aria-pressed", state[key] === val ? "true" : "false");
+        chips[i].classList.toggle("active", state[key] === val);
+      }
+    });
+  }
+
   function renderFilterChips() {
     var pathBox = document.getElementById("filter-path");
-    var html = ['<button type="button" class="sr-chip active" data-path="all" onclick="setFilter(\'path\',\'all\')">전체 <span class="n">' + ROSTER.length + "</span></button>"];
+    var html = ['<button type="button" class="sr-chip active" data-path="all" data-label="운명 전체" aria-pressed="true" onclick="setFilter(\'path\',\'all\')">전체 <span class="n">' + ROSTER.length + "</span></button>"];
     PATH_ORDER.forEach(function (k) {
       var n = countBy("path", k);
       if (!n) return;
-      html.push('<button type="button" class="sr-chip" data-path="' + k + '" onclick="setFilter(\'path\',\'' + k + '\')">' +
+      html.push('<button type="button" class="sr-chip" data-path="' + k + '" data-label="운명 ' + PATH[k].ko + '" aria-pressed="false" onclick="setFilter(\'path\',\'' + k + '\')">' +
         pathIcon(k) + PATH[k].ko + ' <span class="n">' + n + "</span></button>");
     });
     pathBox.innerHTML = html.join("");
 
     var elBox = document.getElementById("filter-el");
-    var ehtml = ['<button type="button" class="sr-chip active" data-el="all" onclick="setFilter(\'el\',\'all\')">전체 <span class="n">' + ROSTER.length + "</span></button>"];
+    var ehtml = ['<button type="button" class="sr-chip active" data-el="all" data-label="속성 전체" aria-pressed="true" onclick="setFilter(\'el\',\'all\')">전체 <span class="n">' + ROSTER.length + "</span></button>"];
     EL_ORDER.forEach(function (k) {
       var n = countBy("el", k);
-      ehtml.push('<button type="button" class="sr-chip" data-el="' + k + '" style="--el:' + EL[k].color +
+      ehtml.push('<button type="button" class="sr-chip" data-el="' + k + '" data-label="속성 ' + EL[k].ko + '" aria-pressed="false" style="--el:' + EL[k].color +
         '" onclick="setFilter(\'el\',\'' + k + '\')">' + elIcon(k) + EL[k].ko + ' <span class="n">' + n + "</span></button>");
     });
     elBox.innerHTML = ehtml.join("");
 
     var roleBox = document.getElementById("filter-role");
-    var rhtml = ['<button type="button" class="sr-chip active" data-role="all" onclick="setFilter(\'role\',\'all\')">전체</button>'];
+    var rhtml = ['<button type="button" class="sr-chip active" data-role="all" data-label="역할 전체" aria-pressed="true" onclick="setFilter(\'role\',\'all\')">전체 <span class="n">' + ROSTER.length + "</span></button>"];
     ROLE_ORDER.forEach(function (k) {
       var n = countBy("role", k);
-      rhtml.push('<button type="button" class="sr-chip" data-role="' + k + '" onclick="setFilter(\'role\',\'' + k + '\')">' +
+      rhtml.push('<button type="button" class="sr-chip" data-role="' + k + '" data-label="역할 ' + ROLE[k].ko + '" aria-pressed="false" onclick="setFilter(\'role\',\'' + k + '\')">' +
         ROLE[k].ko + ' <span class="n">' + n + "</span></button>");
     });
     roleBox.innerHTML = rhtml.join("");
 
     var tierBox = document.getElementById("filter-tier");
-    var thtml = ['<button type="button" class="sr-chip active" data-tier="all" onclick="setFilter(\'tier\',\'all\')">전체</button>'];
+    var thtml = ['<button type="button" class="sr-chip active" data-tier="all" data-label="티어 전체" aria-pressed="true" onclick="setFilter(\'tier\',\'all\')">전체 <span class="n">' + ROSTER.length + "</span></button>"];
     TIER_ORDER.forEach(function (t) {
       var n = countBy("tier", t);
       if (!n) return;
-      thtml.push('<button type="button" class="sr-chip" data-tier="' + t + '" onclick="setFilter(\'tier\',\'' + t + '\')">' +
+      thtml.push('<button type="button" class="sr-chip" data-tier="' + t + '" data-label="티어 ' + t + '" aria-pressed="false" onclick="setFilter(\'tier\',\'' + t + '\')">' +
         t + ' <span class="n">' + n + "</span></button>");
     });
-    thtml.push('<button type="button" class="sr-chip" data-tier="NEW" onclick="setFilter(\'tier\',\'NEW\')">4.8 예정 <span class="n">' + countBy("tier", "NEW") + "</span></button>");
+    thtml.push('<button type="button" class="sr-chip" data-tier="NEW" data-label="티어 4.8 예정" aria-pressed="false" onclick="setFilter(\'tier\',\'NEW\')">4.8 예정 <span class="n">' + countBy("tier", "NEW") + "</span></button>");
     tierBox.innerHTML = thtml.join("");
 
     var rarBox = document.getElementById("filter-rarity");
     rarBox.innerHTML =
-      '<button type="button" class="sr-chip active" data-rar="all" onclick="setFilter(\'rar\',\'all\')">전체</button>' +
-      '<button type="button" class="sr-chip" data-rar="5" onclick="setFilter(\'rar\',\'5\')">5성 <span class="n">' +
+      '<button type="button" class="sr-chip active" data-rar="all" data-label="등급 전체" aria-pressed="true" onclick="setFilter(\'rar\',\'all\')">전체 <span class="n">' + ROSTER.length + "</span></button>" +
+      '<button type="button" class="sr-chip" data-rar="5" data-label="등급 5성" aria-pressed="false" onclick="setFilter(\'rar\',\'5\')">5성 <span class="n">' +
       ROSTER.filter(function (c) { return c.r === 5; }).length + "</span></button>" +
-      '<button type="button" class="sr-chip" data-rar="4" onclick="setFilter(\'rar\',\'4\')">4성 <span class="n">' +
+      '<button type="button" class="sr-chip" data-rar="4" data-label="등급 4성" aria-pressed="false" onclick="setFilter(\'rar\',\'4\')">4성 <span class="n">' +
       ROSTER.filter(function (c) { return c.r === 4; }).length + "</span></button>";
   }
 
@@ -1850,21 +1919,20 @@
 
   window.setFilter = function (key, val) {
     state[key] = val;
-    var box = document.getElementById(FILTER_BOX[key]);
-    var chips = box.querySelectorAll(".sr-chip");
-    for (var i = 0; i < chips.length; i++) {
-      chips[i].classList.toggle("active", chips[i].getAttribute("data-" + key) === val);
-    }
     renderRoster();
   };
 
+  /* 검색어와 필터를 모두 해제. 칩을 재생성하지 않아 초점을 보존하고,
+     0건 안내 버튼에서 눌렀으면 숨겨지는 버튼 대신 상단 초기화 버튼으로 초점을 옮긴다 */
   window.resetRoster = function () {
+    var fromEmpty = document.activeElement &&
+      document.activeElement.id === "roster-empty-reset";
     state = { q: "", path: "all", el: "all", role: "all", tier: "all", rar: "all" };
     document.getElementById("roster-q").value = "";
     document.getElementById("roster-clear").hidden = true;
-    renderFilterChips();
     renderRoster();
-    showToast("필터를 초기화했습니다.");
+    if (fromEmpty) document.getElementById("roster-reset").focus();
+    showToast("검색어와 필터를 모두 초기화했습니다.");
   };
 
   window.onRosterSearch = function (v) {
@@ -1872,6 +1940,7 @@
     document.getElementById("roster-clear").hidden = !v;
     renderRoster();
   };
+  /* 검색어만 지우고 필터는 유지한다. 초점은 검색 입력으로 돌린다 */
   window.clearRosterSearch = function () {
     state.q = "";
     document.getElementById("roster-q").value = "";
@@ -1881,14 +1950,7 @@
   };
 
   function visibleRoster() {
-    var list = ROSTER.filter(function (c) {
-      if (state.path !== "all" && c.path !== state.path) return false;
-      if (state.el !== "all" && c.el !== state.el) return false;
-      if (state.role !== "all" && c.role !== state.role) return false;
-      if (state.tier !== "all" && c.tier !== state.tier) return false;
-      if (state.rar !== "all" && String(c.r) !== state.rar) return false;
-      return matches(c, state.q);
-    });
+    var list = ROSTER.filter(function (c) { return matchesState(c, null); });
     list.sort(function (a, b) {
       var d = TIER_VAL[b.tier] - TIER_VAL[a.tier];
       if (d !== 0) return d;
@@ -1922,7 +1984,15 @@
       "</button>";
     }
     grid.innerHTML = html;
-    document.getElementById("roster-empty").hidden = list.length > 0;
+    var empty = document.getElementById("roster-empty");
+    empty.hidden = list.length > 0;
+    if (!list.length) {
+      document.getElementById("roster-empty-conds").textContent =
+        "적용 중: " + appliedConditions().join(" · ");
+      document.getElementById("roster-empty-clear").hidden = !state.q;
+      document.getElementById("roster-empty-reset").hidden = !hasActiveFilter();
+    }
+    updateFilterCounts();
     document.getElementById("roster-shown").textContent = list.length + " / " + ROSTER.length;
     document.getElementById("roster-count").textContent = list.length + "명";
   }

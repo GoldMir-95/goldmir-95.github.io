@@ -1074,22 +1074,38 @@
   }
   function clearPicks() { state.picks[state.buildChar + ':' + state.arch] = []; renderBuilder(); }
 
+  /* 빌더 통계: 비용 0·X·미확인·고정(숫자)을 분리한다.
+     평균은 숫자 비용(0 포함)만으로 내고 X·누락은 제외하며, 계산 대상이
+     없으면 0.0이 아니라 '—'로 표시한다. 유형 미확인은 별도로 세어
+     공격+스킬+파워+미확인 = 전체가 되게 한다. 중복 수량도 그대로 반영한다.
+     데이터에 없는 카드의 비용·유형은 추정으로 채우지 않는다. */
+  function builderStats(charId, picked) {
+    var s = {
+      total: picked.length, avg: '—', costCount: 0, xCount: 0, unknownCost: 0,
+      atk: 0, skl: 0, pow: 0, unknownType: 0
+    };
+    var costs = 0;
+    for (var i = 0; i < picked.length; i++) {
+      var cd = cardByName(charId, picked[i]);
+      if (cd && cd.c === 'X') s.xCount++;
+      else if (cd && /^\d+(\.\d+)?$/.test(String(cd.c))) { costs += parseFloat(cd.c); s.costCount++; }
+      else s.unknownCost++;
+      if (cd && cd.k === 'Attack') s.atk++;
+      else if (cd && cd.k === 'Skill') s.skl++;
+      else if (cd && cd.k === 'Power') s.pow++;
+      else s.unknownType++;
+    }
+    if (s.costCount) s.avg = (costs / s.costCount).toFixed(1);
+    return s;
+  }
+
   function renderBuilder() {
     var c = findChar(state.buildChar);
     var a = findArch(state.buildChar, state.arch);
     var box = byId('builder');
     if (!c || !a || !box) return;
     var picked = pickList();
-    var costs = 0, cn = 0, atk = 0, skl = 0, pow = 0;
-    for (var i = 0; i < picked.length; i++) {
-      var cd = cardByName(state.buildChar, picked[i]);
-      if (!cd) continue;
-      if (cd.c !== 'X' && !isNaN(parseInt(cd.c, 10))) { costs += parseInt(cd.c, 10); cn++; }
-      if (cd.k === 'Attack') atk++;
-      else if (cd.k === 'Power') pow++;
-      else skl++;
-    }
-    var avg = cn ? (costs / cn).toFixed(1) : '0.0';
+    var bs = builderStats(state.buildChar, picked);
 
     function pickBtn(name, core) {
       var on = picked.indexOf(name) >= 0 ? ' is-on' : '';
@@ -1107,7 +1123,10 @@
       warn = '카드를 눌러 이번 판에 담을 카드를 표시해 보세요. 코어(점선)만으로도 엔진은 돌아갑니다.';
     } else if (picked.length < 4) {
       warn = '카드가 4장 미만입니다. 코어 카드부터 채우면 덱이 훨씬 안정적으로 돌아갑니다.';
-    } else if (pow === 0) {
+    } else if (bs.pow === 0 && bs.unknownType > 0) {
+      /* 유형 미확인 카드가 파워일 수 있어 '파워 없음'을 단정하지 않는다. */
+      warn = '유형 미확인 카드 ' + bs.unknownType + '장이 있어 파워 유무를 단정할 수 없습니다. 확인된 카드만으로는 파워가 0장입니다.';
+    } else if (bs.pow === 0) {
       warn = '파워(Power)가 한 장도 없습니다. 이 아키타입은 파워가 엔진인 경우가 많아, 한두 장은 넣는 편이 좋습니다.';
     } else {
       warn = '좋습니다 — 코어 ' + a.core.length + '장 중 ' + picked.filter(function (x) { return a.core.indexOf(x) >= 0; }).length + '장을 담았습니다.';
@@ -1120,11 +1139,14 @@
         '<p class="st-build-tip" style="margin-top:4px">' + esc(a.win) + '</p>' +
       '</div>' +
       '<div class="st-build-stats">' +
-        '<span class="st-stat"><b>' + picked.length + '</b>담은 카드</span>' +
-        '<span class="st-stat"><b>' + avg + '</b>평균 코스트</span>' +
-        '<span class="st-stat"><b>' + atk + '</b>공격</span>' +
-        '<span class="st-stat"><b>' + skl + '</b>스킬</span>' +
-        '<span class="st-stat"><b>' + pow + '</b>파워</span>' +
+        '<span class="st-stat"><b>' + bs.total + '</b>담은 카드</span>' +
+        '<span class="st-stat"><b>' + bs.avg + '</b>평균 코스트 (계산대상 ' + bs.costCount + '/' + bs.total + ')</span>' +
+        '<span class="st-stat"><b>' + bs.xCount + '</b>X 코스트</span>' +
+        '<span class="st-stat"><b>' + bs.unknownCost + '</b>비용 미확인</span>' +
+        '<span class="st-stat"><b>' + bs.atk + '</b>공격</span>' +
+        '<span class="st-stat"><b>' + bs.skl + '</b>스킬</span>' +
+        '<span class="st-stat"><b>' + bs.pow + '</b>파워</span>' +
+        '<span class="st-stat"><b>' + bs.unknownType + '</b>유형 미확인</span>' +
       '</div>' +
       '<div><p class="st-lbl">코어 카드</p><div class="st-pick-grid">' + coreHtml + '</div></div>' +
       '<div><p class="st-lbl">보조 카드</p><div class="st-pick-grid">' + extHtml + '</div></div>' +
