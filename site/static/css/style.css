@@ -1040,21 +1040,30 @@ body[data-page="hub"] .nx-brand-title { font-weight: 800; }
 .game-card .go { font-size: 0.76rem; }
 .game-card--soon .game-card-cover { aspect-ratio: 16 / 7; }
 
-/* 즐겨찾기 별표 */
+/* 즐겨찾기 별표 — 누르는 영역은 44×44px(접근성 기준), 보이는 원은 ::before 36px (018-B) */
 .game-fav {
-  position: absolute; top: 0.5rem; right: 0.5rem; z-index: 3;
-  width: 28px; height: 28px; border-radius: 50%; cursor: pointer;
+  position: absolute; top: 0.25rem; right: 0.25rem; z-index: 3;
+  width: 44px; height: 44px; padding: 0; border-radius: 50%; cursor: pointer;
   display: grid; place-items: center; font-size: 0.92rem; line-height: 1;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  background: rgba(6, 7, 12, 0.6); color: rgba(255, 255, 255, 0.55);
-  backdrop-filter: blur(6px);
-  transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+  border: 0; background: transparent; color: rgba(255, 255, 255, 0.82);
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.15s ease, transform 0.15s ease;
 }
-.game-fav:hover { color: #fff; transform: scale(1.08); }
-.game-fav.is-on {
-  color: #ffd166; border-color: rgba(255, 209, 102, 0.65);
+.game-fav::before {
+  content: ""; position: absolute; inset: 4px; border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(6, 7, 12, 0.66);
+  backdrop-filter: blur(6px); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.32);
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+.game-fav > svg { position: relative; z-index: 1; }
+.game-fav:hover { color: #fff; }
+.game-fav:hover::before { transform: scale(1.06); background: rgba(9, 11, 18, 0.9); }
+.game-fav:active { transform: scale(0.94); }
+.game-fav.is-on { color: #ffd166; text-shadow: 0 0 12px rgba(255, 209, 102, 0.55); }
+.game-fav.is-on::before {
+  border-color: rgba(255, 209, 102, 0.65);
   background: rgba(255, 209, 102, 0.18);
-  text-shadow: 0 0 12px rgba(255, 209, 102, 0.55);
 }
 /* ★을 누를 때 — 별이 톡 튀어 오르고 테두리가 한 번 퍼집니다 (hub.js 가 is-pop 을 붙였다 뺍니다) */
 @keyframes nx-fav-pop {
@@ -1068,7 +1077,7 @@ body[data-page="hub"] .nx-brand-title { font-weight: 800; }
   100% { opacity: 0; transform: scale(1.85); }
 }
 .game-fav::after {
-  content: ""; position: absolute; inset: -2px; border-radius: inherit;
+  content: ""; position: absolute; inset: 4px; border-radius: inherit;
   border: 1px solid currentColor; opacity: 0; pointer-events: none;
 }
 .game-fav.is-pop { animation: nx-fav-pop 0.46s cubic-bezier(0.22, 0.85, 0.3, 1); }
@@ -1609,25 +1618,7 @@ body[data-page="hub"] .section-head p {
   .pop-text small { font-size: 0.78rem; }
 }
 
-/* ---------- 즐겨찾기 버튼 (36~38px 터치 영역 + 통일된 SVG 별표) ---------- */
-.game-fav {
-  position: absolute; top: 0.5rem; right: 0.5rem; z-index: 3;
-  width: 36px; height: 36px; border-radius: 999px; cursor: pointer;
-  display: grid; place-items: center;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  background: rgba(9, 11, 18, 0.62); color: rgba(255, 255, 255, 0.82);
-  backdrop-filter: blur(6px);
-  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
-}
-@media (pointer: coarse) {
-  .game-fav { width: 38px; height: 38px; }
-}
-.game-fav:hover { color: #ffffff; background: rgba(9, 11, 18, 0.82); transform: scale(1.05); }
-.game-fav:active { transform: scale(0.94); }
-.game-fav.is-on {
-  color: #fbbf24; border-color: rgba(251, 191, 36, 0.6);
-  background: rgba(17, 20, 32, 0.86); text-shadow: none;
-}
+/* ---------- 즐겨찾기 버튼 (018-B: 44×44px 터치 타겟 + 통일된 SVG 별표, 보이는 원은 ::before) ---------- */
 .game-fav.is-on .nx-star-svg { fill: currentColor; }
 
 /* 전체 게임 카드 타이포·가독성 정렬 */
@@ -1910,7 +1901,8 @@ html[data-theme="light"] .btn--primary { background: var(--accent); color: #ffff
 
 /* 터치 영역 · 오클릭 방지 */
 @media (max-width: 720px), (pointer: coarse) {
-  .game-fav { width: 40px; height: 40px; top: 0.42rem; right: 0.42rem; z-index: 4; }
+  .game-fav { width: 44px; height: 44px; top: 0.2rem; right: 0.2rem; z-index: 4; }
+  .game-fav::before { inset: 3px; }
   .personal-item--card .personal-remove { width: 36px; height: 36px; top: 0.4rem; right: 0.4rem; z-index: 4; }
 }
 
@@ -2422,27 +2414,35 @@ html[data-theme="light"] .today-tile.is-setup {
   }
 }
 
-/* 즐겨찾기 버튼 선택 상태 및 밝은 배경 대비 명확화 */
+/* 즐겨찾기 버튼 선택 상태 및 밝은 배경 대비 명확화 — 배경/테두리는 ::before 원에 그린다 (018-B) */
 .pop-card .game-fav,
 .game-card .game-fav {
+  color: #f8fafc;
+}
+.pop-card .game-fav::before,
+.game-card .game-fav::before {
   background: rgba(9, 11, 18, 0.84);
   border: 1px solid rgba(255, 255, 255, 0.26);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.36);
-  color: #f8fafc;
   backdrop-filter: blur(8px);
 }
 .pop-card .game-fav:hover,
-.game-card .game-fav:hover {
+.game-card .game-fav:hover { color: #ffffff; }
+.pop-card .game-fav:hover::before,
+.game-card .game-fav:hover::before {
   background: rgba(9, 11, 18, 0.94);
   border-color: var(--accent);
-  color: #ffffff;
 }
 .pop-card .game-fav.is-on,
 .game-card .game-fav.is-on,
 .game-fav[aria-pressed="true"] {
+  color: #ffffff;
+}
+.pop-card .game-fav.is-on::before,
+.game-card .game-fav.is-on::before,
+.game-fav[aria-pressed="true"]::before {
   background: var(--accent);
   border-color: var(--accent);
-  color: #ffffff;
 }
 .pop-card .game-fav.is-on .nx-star-svg,
 .game-card .game-fav.is-on .nx-star-svg,
@@ -2530,3 +2530,154 @@ html[data-theme="light"] .personal-feat {
 
 
 
+
+/* ==========================================================================
+   업무 018-B — 전체 게임 이미지 시스템 확대(커버 슬롯) · 게임 카드 UX 고도화
+   ========================================================================== */
+
+/* ---------- 1) 공통 커버 슬롯(.cover-fallback) 크기 · 비율 ---------- */
+.pop-cover .cover-fallback { padding: 0.85rem; }
+.pop-cover .cover-fallback-mark { font-size: clamp(26px, 3vw, 40px); }
+.game-card-cover .cover-fallback { padding: 0.55rem; }
+.game-card-cover .cover-fallback-mark { font-size: clamp(22px, 2.6vw, 34px); }
+.game-card-cover .cover-fallback-name { font-size: 11px; }
+.game-card-cover::after { z-index: 1; }
+.game-card-cover-tags { right: 2.9rem; }
+.game-card-cover-tags .nx-tag, .game-card-cover-tags .card-badge,
+.pop-meta-badges, .pop-cover .pop-kr-badge { z-index: 2; }
+
+/* ---------- 2) 추천 게임 카드(pop-card) — 제목 줄바꿈 · 클릭 안내 · 포커스 ---------- */
+.pop-title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.4rem; min-width: 0; }
+.pop-text .pop-title-row b {
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  overflow: hidden; white-space: normal; text-overflow: clip;
+  min-width: 0; overflow-wrap: anywhere; word-break: keep-all;
+}
+.pop-arrow {
+  flex: none; font-size: 0.95rem; line-height: 1.35; color: var(--muted-2);
+  transition: transform 0.16s ease, color 0.16s ease;
+}
+.pop-card:hover .pop-arrow, .pop-card:focus-within .pop-arrow {
+  color: var(--pop-accent, var(--accent)); transform: translateX(3px);
+}
+.pop-card:hover .pop-text b, .pop-card:focus-within .pop-text b { color: var(--text); }
+html[data-theme="light"] .pop-card:hover .pop-text b,
+html[data-theme="light"] .pop-card:focus-within .pop-text b { color: #0f172a; }
+.pop-card:focus-within {
+  outline: 2px solid var(--pop-accent, var(--accent));
+  outline-offset: 2px;
+  border-color: color-mix(in srgb, var(--pop-accent, var(--accent)) 55%, var(--border-strong));
+}
+.pop-game:focus-visible { outline: none; }
+
+/* ---------- 3) 전체 게임 카드(game-card) — 위계 · 포커스 · 클릭 영역 ---------- */
+.game-card-main { cursor: pointer; }
+.game-card-main:focus-visible { outline: none; }
+.game-card:focus-within {
+  outline: 2px solid var(--card-accent, var(--accent));
+  outline-offset: 2px;
+  border-color: color-mix(in srgb, var(--card-accent, var(--accent)) 50%, var(--border-strong));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--card-accent, var(--accent)) 24%, transparent), var(--shadow-hover);
+}
+.game-card .go { display: inline-block; transition: transform 0.16s ease; }
+.game-card:hover .go, .game-card:focus-within .go { transform: translateX(2px); }
+.game-card-name { overflow-wrap: anywhere; word-break: keep-all; }
+.game-card-name small { overflow-wrap: anywhere; word-break: break-word; }
+.game-card-cover img { transition: transform 0.34s cubic-bezier(0.2, 0.7, 0.2, 1), filter 0.34s ease; }
+@media (hover: hover) {
+  .game-card:hover, .game-card:focus-within { transform: translateY(-3px); }
+}
+.game-card--soon:hover, .game-card--soon:focus-within { transform: none; }
+@media (max-width: 620px) {
+  .pop-text .pop-title-row b { font-size: 0.94rem; line-height: 1.3; }
+}
+
+/* ---------- 4) 도구 카드(tool-card) — 게임 커버 썸네일 + 게임 색 ---------- */
+.tool-card { border-top: 2px solid color-mix(in srgb, var(--tool-accent, var(--accent)) 58%, var(--border)); }
+.tool-head { display: flex; align-items: center; gap: 0.55rem; margin-bottom: 0.55rem; min-width: 0; }
+.tool-head .tool-tag-row { min-width: 0; }
+.tool-head .tool-tag { margin-bottom: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tool-cover {
+  width: 64px; aspect-ratio: 16 / 9; border-radius: 8px; flex: none;
+  border: 1px solid var(--border); background: #0b0d14;
+  box-shadow: 0 3px 10px -6px rgba(0, 0, 0, 0.5);
+}
+.tool-cover .cover-fallback { padding: 0; }
+.tool-cover .cover-fallback-mark { font-size: 17px; }
+.tool-cover img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s ease; display: block; }
+.tool-card h3 { color: var(--text); }
+.tool-card .go { transition: transform 0.16s ease; }
+@media (hover: hover) {
+  .tool-card:hover { border-color: color-mix(in srgb, var(--tool-accent, var(--accent)) 45%, var(--border-strong)); }
+  .tool-card:hover .tool-cover img { transform: scale(1.08); }
+  .tool-card:hover .go { transform: translateX(2px); }
+}
+.tool-card:focus-visible {
+  outline: 2px solid var(--tool-accent, var(--accent)); outline-offset: 2px;
+  border-color: color-mix(in srgb, var(--tool-accent, var(--accent)) 45%, var(--border-strong));
+}
+
+/* 빠른 도구(quick-tool-card) — 작은 게임 커버 칩 */
+.section--quicktools .hub-quick-list .t small.qt-sub {
+  display: flex; align-items: center; gap: 0.34rem; min-width: 0;
+}
+.qt-cover {
+  width: 24px; aspect-ratio: 16 / 9; border-radius: 4px; flex: none;
+  border: 1px solid var(--border); background: #0b0d14;
+}
+.qt-cover .cover-fallback { padding: 0; }
+.qt-cover .cover-fallback-mark { font-size: 9px; }
+.qt-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.qt-game { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.section--quicktools .hub-quick-list a.quick-tool-card:focus-visible {
+  outline: 2px solid var(--qt-accent, var(--accent)); outline-offset: 2px;
+}
+
+/* ---------- 5) 관심 게임 설정(onboard) · 검색 결과 · 내 게임 커버 ---------- */
+.onboard-thumb .cover-fallback { padding: 0; }
+.onboard-thumb .cover-fallback-mark { font-size: 14px; }
+.onboard-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.quick-result-thumb { position: relative; }
+.quick-result-thumb .cover-fallback { padding: 0; }
+.quick-result-thumb .cover-fallback-mark { font-size: 15px; }
+.quick-result-thumb img { position: relative; z-index: 0; }
+.personal-cover .cover-fallback { padding: 0.55rem; }
+.personal-cover .cover-fallback-mark { font-size: clamp(22px, 2.4vw, 32px); }
+.personal-item--card:focus-within {
+  outline: 2px solid var(--accent); outline-offset: 2px;
+}
+
+/* ---------- 6) 다크/라이트 공통 대비 보정 ---------- */
+html[data-theme="light"] .game-card-cover[data-cover-fallback="1"]::after,
+html[data-theme="light"] .game-card-cover.is-mark::after {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0) 62%, rgba(255, 255, 255, 0.16) 88%, #ffffff 100%);
+}
+html[data-theme="light"] .tool-card {
+  background: #ffffff; border-color: var(--border);
+  border-top-color: color-mix(in srgb, var(--tool-accent, var(--accent)) 68%, rgba(15, 23, 42, 0.14));
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+html[data-theme="light"] .tool-cover,
+html[data-theme="light"] .qt-cover { border-color: rgba(15, 23, 42, 0.16); }
+html[data-theme="light"] .game-card:focus-within,
+html[data-theme="light"] .pop-card:focus-within {
+  box-shadow: 0 10px 24px -14px rgba(15, 23, 42, 0.24);
+}
+@media (prefers-reduced-motion: reduce) {
+  .cover-fallback, .tool-cover img, .pop-arrow, .game-card .go { transition: none !important; }
+}
+
+/* 018-B 모바일(≤620px) 상태 칩 — 좁은 2열 카드에서 라벨/값이 글자 단위로 쪼개지지 않게 세로 정렬 */
+@media (max-width: 620px) {
+  body[data-page="hub"] .game-card-foot .state-chip {
+    flex-direction: column; align-items: flex-start; gap: 0;
+    line-height: 1.25; white-space: nowrap; max-width: 100%;
+  }
+  body[data-page="hub"] .game-card-foot .state-chip i { font-size: 0.6rem; }
+  body[data-page="hub"] .game-card-foot .state-chip b { font-size: 0.68rem; }
+}
+
+/* 018-B 게임 카드 하단 — 긴 CTA(예: GTA 6 '출시 정보·공략 보기')가 상태 칩을 좁혀 글자를 쪼개지 않게 */
+.game-card-foot { flex-wrap: wrap; row-gap: 0.35rem; }
+.game-card-foot .state-chip { white-space: nowrap; }
+.game-card-foot .go { margin-left: auto; }

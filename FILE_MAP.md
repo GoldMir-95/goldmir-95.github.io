@@ -31,6 +31,7 @@
 | 게임 랜딩 탭·체크리스트 | `site/static/js/hub-tools.js` (139줄) | `setupTabs`, `activate`, `setupChecklist`, `refresh` | `nexa:check:<storage-id>` | 멀티언어 게임 홈(`home.json`) | `run_hub_tools` | 키보드 내비게이션·해시 진입 동작 유지 |
 | 전역 보조(내비·카운트다운·단축키) | `site/static/js/app.js` (95줄) | `openSearch`, `closeSearch`, `window.__MIRUI__` | DOM `[data-countdown]` 등 | `base.html`, `search.js` | `run_app` | 전역 단축키(`/`, `Esc`) 및 입력창 포커스 예외 유지 |
 | 공통 스타일·테마 | `site/static/css/nexa-chrome.css`, `site/static/css/style.css` | CSS 토큰, `.nx-strip-art`, `.nx-tab`, `.today-label` | 다크/라이트 테마 변수 | 전체 페이지 및 독립 허브 | `run_ux_regressions` + 390/1280px 검수 | `1fr` 대신 `minmax(0,1fr)` 사용. `scrollWidth === clientWidth` 유지 |
+| 공통 이미지 시스템(NXS v1.1.0) · 커버 슬롯 | `site/static/js/nexa-image-system.js`, `site/static/css/nexa-image-system.css`, `data/image-registry.json` | `NXS.portrait`, `NXS.media`, `NXS.coverFail`, `NXS.sweepCovers`, `NXS.hueOf`, `NXS.resolveColor`, `.cover-fallback` | `data-cover-slot`, `data-cover-name`, `data-cover-fallback`, `--cover-accent`; 레지스트리 `games[].assets[]`, `cover_slots` | 홈 카드(`build.py` `card_cover`/`pop-cover`/`tool-cover`/`qt-cover`/`onboard-thumb`), 검색 결과(`search.js` `thumbHtml`), 내 게임 카드(`hub.js` `chip()`), 허브 14종 초상 | `verify_images.py`, 390/1280px 검수, 커버 강제 실패 시나리오 | 외부 CDN·공식 이미지 무단 복제 금지. 대표 커버는 자체 제작 720×405 webp. NXS JS는 홈(`page == hub`)에서만 로드, CSS는 전 페이지 공통(018-B). `data-cover-slot`은 이미지 실패 시 `.cover-fallback` 타일로 대체 |
 
 ---
 
@@ -79,5 +80,6 @@
 - **가이드 1편 추가**: `data/guides/<slug>.json` (+ 허브 카드 연동 시 해당 `site/extra/<slug>/index.html`) → `build.py --clean` → `check_build.py`
 - **다국어 UI 문구 수정**: `data/i18n.json` (또는 `data/games/<slug>/i18n.json`) → `build.py --clean` → `check_build.py`
 - **모바일 레이아웃·헤더 수정**: `site/static/css/nexa-chrome.css`, `site/static/css/style.css` → `build.py --clean` → `run_js_tests.py` + 390/1280px 브라우저 검수
+- **게임 이미지·카드 슬롯 수정**: `scripts/build.py`(`card_cover`·`cover_fallback`·`cover_img`·`fav_button`·`tools_section`·`quick_panel`) → `site/static/js/nexa-image-system.js`/`.css` → `data/image-registry.json` → `build.py --clean` → `check_build.py` + `verify_images.py` + 커버 강제 실패 검증
 - **신규 독립 허브 추가**: `site/extra/<slug>/index.html` + `scripts/build.py`(`EXTRA_APPS`) + `data/apps.json` + `data/genres.json` + `data/i18n.json` + `site/static/img/games/<slug>.webp`
 - **신규 멀티언어 게임 추가**: `data/games/<slug>/game_meta.json` + `data/registry.json` + `data/genres.json` (+ 선택 모듈 JSON)

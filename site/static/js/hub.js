@@ -157,9 +157,19 @@
     if (asCard) {
       var cover = el("span", "personal-cover");
       if (item.img) {
+        /* 018-B: 대표 이미지 커버 슬롯 — 실패해도 같은 박스의 대체 타일이 남는다. */
+        cover.setAttribute("data-cover-slot", item.slug || "");
+        cover.setAttribute("data-cover-name", item.name || "");
+        if (item.color && cover.style && cover.style.setProperty) cover.style.setProperty("--cover-accent", item.color);
+        var fb = el("span", "cover-fallback");
+        fb.setAttribute("aria-hidden", "true");
+        fb.appendChild(el("span", "cover-fallback-mark", (item.name || item.slug || "?").slice(0, 1).toUpperCase()));
+        cover.appendChild(fb);
         var img = el("img", "");
         img.src = item.img;
         img.alt = "";
+        img.width = 720;
+        img.height = 405;
         img.loading = "eager";
         img.decoding = "async";
         cover.appendChild(img);
