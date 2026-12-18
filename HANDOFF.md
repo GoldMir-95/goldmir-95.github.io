@@ -1,5 +1,9 @@
 # HANDOFF.md — 다음 AI가 30초 안에 이어받는 문서
 
+## 2026-12-18 · #32 LoL·TFT 핵심 아이템 이름 확인
+
+`/lol/` 챔피언 카드와 `/tft/` 덱 행에서 아이템 아이콘을 누르면 상세 모달 없이 그 카드·행에만 핵심 아이템 전체 이름(`가고일 돌갑옷 ×2` 등)이 보입니다. 390×844·1280×800 전후 비교는 `docs/screenshots/task-024a` 참고.
+
 ## 2026-12-18 · #20 홈 인라인 검색
 
 검색 결과가 열린 1280·390 화면은 docs/screenshots/issue-20에서 확인합니다.
@@ -8,8 +12,10 @@
 
 ARC·포챔스 상단 정리 및 출처 수정. 390×844 / 1280×800 비교는 docs/screenshots/issue-25 참고.
 
-> 최종 갱신 **2026-12-18 13:25 KST** · 운영 `https://goldmir-95.github.io/`
+> 최종 갱신 **2026-12-18 13:40 KST** · 운영 `https://goldmir-95.github.io/`
 > 시작 순서: **[AGENTS.md](AGENTS.md) → 이 문서(`HANDOFF.md`) → [FILE_MAP.md](FILE_MAP.md)** → 게임 자료를 만질 때 [docs/UNIFIED-GAME-DATA.md](docs/UNIFIED-GAME-DATA.md)
+
+> 업무 024-A — LoL(`/lol/`)·TFT(`/tft/`) 목록에서 상세 모달을 열지 않고 핵심 아이템 이름을 확인합니다(이슈 #32, 브랜치 `fix/lol-tft-item-names-024a`, 기준 `source` `2119ff50270e`, PR 검토 대기). LoL 카드의 핵심 아이템을 챔피언 선택 버튼 밖 형제 버튼(`.cp-item`)으로 분리하고, TFT 덱 행을 `div.deck`으로 바꿔 행 전체를 덮는 상세 버튼(`.deck-hit`)과 아이템 버튼(`.dk-item`)을 형제로 두었습니다. 아이콘을 클릭·탭·Enter/Space하면 그 카드·행에만 전체 이름이 보이고(중복 장착은 `아이템명 ×2`, 같은 첫 글자도 전체 이름으로 구분) 챔피언 선택·덱 상세 모달은 열리지 않습니다. 회귀 테스트 `run_lol_tft_item_names_024a` 추가(24종), 전후 캡처 `docs/screenshots/task-024a/` 16장, 첫 화면 노출 수 전후 동일(LoL 390 9/6·1280 12/12, TFT 390 4/3·1280 5/4). 검색창 onblur `closeComboSoon` 미정의 콘솔 오류도 함께 수정.
 
 > 업무 023-A — 포챔스 형식별 안내·ARC 비교 키보드 동선 개선(이슈 #29, 브랜치 `fix/pokemon-arc-ux-023a`, 기준 `source` `c5e192f81bbe`, PR 검토 대기). `/pokemon/`: 행 안내를 실제 동작(상세·약점 갱신)에 맞추고 계산기 버튼 문구·aria 명확화, 싱글↔더블 전환 시 TOP 5 `aria-label`·표본 라벨(`싱글/더블 표본 팀`)·커뮤니티 영역(싱글 175팀 사용률 ↔ 더블 67팀 채용률 10종) 형식 일치, `떠오른 픽`·`타입 지형`에 `싱글 전용` 표기. `/arc-raiders/`: 행 상세 버튼(`wdetail`)과 `＋ 비교` 버튼(`cmpbtn`) 분리, 검색창 `Tab`→`Enter`/`Space`로 비교 추가·해제·포커스 유지·`aria-live` 알림, 검색 Enter 비추가 유지. 회귀 테스트 `run_pokemon_arc_ux_023a` 추가(23종), 전후 캡처 `docs/screenshots/task-023a/` 20장, 모바일 390×844 첫 화면 행 수 유지(포챔스 8/7·ARC 5/4 전후 동일).
 
@@ -32,17 +38,17 @@ ARC·포챔스 상단 정리 및 출처 수정. 390×844 / 1280×800 비교는 d
 | 항목 | 현재 상태 |
 |---|---|
 | **운영 저장소 URL** | `https://github.com/GoldMir-95/goldmir-95.github.io.git` (별칭 무관, `git remote -v`로 URL 확인) |
-| **최신 운영 배포 (`source`)** | `c5e192f8` (PR #26·#27 병합 — 업무 021-A 모바일 목록·업무 020-A LoL·TFT 첫 화면) |
+| **최신 운영 배포 (`source`)** | `2119ff50` (PR #31 병합 — 업무 023-A 포챔스·ARC, PR #28·#30 포함) |
 | **롤백 아카이브 (`main`)** | `5ca217a` (직접 push 금지, 비상 롤백 전용) |
-| **현재 작업 브랜치** | `fix/codes-expired-filter-022a` (기준 `source` = `c5e192f8`, **PR 검토 대기 — 미병합**) |
-| **진행 중인 업무 번호** | 업무 022-A — 코드 센터 만료 쿠폰 목록 분리(이슈 #21) |
-| **마지막 완료 작업** | 12-18 업무 022-A: `NEXA_CODES.splitCodes()` 로 활성/만료 목록을 같은 시각 기준으로 분리(중복 0), 코드 센터 모든 랜더가 한 번의 `now` 사용 · `#tab-n-expired`·`#expired-count`·칩 숫자를 실제 카드 수와 일치 · 만료 카드는 `공식 교환` 링크 대신 `만료 · 교환 불가` 안내(복사·사용 기록 보존) · JSON-LD FAQ·`noscript` 기준 시각 명시 · `tests/verify_codes_issue21.py` + `run_shared_data` splitCodes 회귀 |
+| **현재 작업 브랜치** | `fix/lol-tft-item-names-024a` (기준 `source` = `2119ff50`, **PR 검토 대기 — 미병합**) |
+| **진행 중인 업무 번호** | 업무 024-A — LoL·TFT 목록에서 핵심 아이템 이름 확인(이슈 #32) |
+| **마지막 완료 작업** | 12-18 업무 024-A: `/lol/` 카드 핵심 아이템을 `.cp-btn` 밖 형제 버튼 `.cp-item`으로, `/tft/` 덱 행을 `div.deck` + 형제 `.deck-hit`·`.dk-item`으로 분리 · 클릭·탭·Enter/Space로 선택한 카드/행에만 전체 이름(중복 `아이템명 ×2`, `가고일 돌갑옷 ×2`·`정의의 손길 ×2`) 표시 · `title` 비의존·버튼 중첩 0 · 이미지 차단 시에도 이름·선택·비교 정상 · `run_lol_tft_item_names_024a` 회귀(24종) · `closeComboSoon` 미정의 오류 수정 |
 | **직전 완료 작업(병합됨)** | 12-18 업무 019-A: 실버 팰리스 자료 14종(103,054 B)을 `data/game-data/silver-palace/*.json`(SSOT)으로 이전, `scripts/game_data.py` 로더 + `build.py` 번들 생성, `check_build.py check_game_data`·`tests/verify_game_data_v1.py`·`run_game_data_v1` 회귀 추가. HTML -28.2%(367,750→266,305 B), 번들 99,465 B · 설계 [docs/UNIFIED-GAME-DATA.md](docs/UNIFIED-GAME-DATA.md) |
-| **미완료 작업** | ① 업무 022-A PR 검토·승인 후 `source` 병합·배포 ② 나머지 13종 자료 이전(B-2 2차 A/B)·가이드 문장 빌드 치환(2차 C) ③ 플랫폼 허브끼리 중복(`my`·`calendar`·`feed`) ④ 코드·일정 자동 수집(업무 012 설계만) ⑤ 이슈 #20(홈 인라인 검색) 대기 |
-| **다음 작업 우선순위** | 1) 업무 022-A PR 검토·승인 2) 이슈 #20(홈 인라인 검색) 3) 2차 A(JSON 섬형 6종 이전) |
+| **미완료 작업** | ① 업무 024-A PR 검토·승인 후 `source` 병합·배포 ② 나머지 13종 자료 이전(B-2 2차 A/B)·가이드 문장 빌드 치환(2차 C) ③ 플랫폼 허브끼리 중복(`my`·`calendar`·`feed`) ④ 코드·일정 자동 수집(업무 012 설계만) |
+| **다음 작업 우선순위** | 1) 업무 024-A PR 검토·승인 2) 2차 A(JSON 섬형 6종 이전) 3) 023-B 후속(확인 중+기한 경과 정책) |
 | **미해결 오류 요약** | `B-2`(실버 팰리스만 해결, 13종 남음), `B-5`(허브 조작 코드 테스트 잔여 — 자료 검사는 해소), `B-6`(콘텐츠 신선도 수동) — `B-1`·`B-15`·`B-16`·`B-17`·`B-18`·`B-19`는 해결. 전체는 [BUGS.md](BUGS.md) |
-| **최신 검증 결과** | 022-A 브랜치(기준 `source` `c5e192f8`, 리뷰 반영 HEAD `e6edef6d`): `build.py --clean` · `check_build.py` **오류 0/경고 0**(콘텐츠 114·HTML 135) · `run_js_tests.py -W error` **22종 통과**(`run_shared_data` 에 splitCodes 검사 추가) · `verify_codes_b19.py` · `verify_codes_issue21.py`(④ 게임 칩·★ 범위+검색 건수=카드 수) 통과 · `verify_images.py` **0/0** · `verify_game_data_v1.py` 통과 · Playwright Chromium 390×844/1280×800 전후 대조(활성 카드 37→35·만료 29→31·중복 0·탭/칩 수치 일치·검색 건수=카드 수·가로 넘침 0·콘솔 오류 0, 외부 giscus 404는 전/후 동일) · 캡처 `docs/screenshots/task-022a/` 10장 |
-| **관련 PR** | 병합 완료: PR #1~#5, #11, #13~#19(`b7e1ef4`) · #23(`b02878a`) · #26·#27(`c5e192f8`) · 검토 대기: **PR (업무 022-A, `fix/codes-expired-filter-022a`)** |
+| **최신 검증 결과** | 024-A 브랜치(기준 `source` `2119ff50270e`): `build.py --clean` · `check_build.py` **오류 0/경고 0**(콘텐츠 114·HTML 135) · `run_js_tests.py -W error` **24종 통과**(`run_lol_tft_item_names_024a` 신규) · `verify_codes_b19.py` · `verify_codes_issue21.py` · `verify_images.py` **0/0** · `verify_game_data_v1.py` 통과 · Playwright Chromium 390×844/1280×800 110/110(마우스·키보드·터치, 이미지 차단, 가로 넘침 0px, 페이지 콘솔 오류 0 — 외부 giscus 404 2건은 전후 동일) · 첫 화면 노출 수 전후 동일(LoL 390 9/6·1280 12/12, TFT 390 4/3·1280 5/4) · 캡처 `docs/screenshots/task-024a/` 16장 |
+| **관련 PR** | 병합 완료: PR #1~#5, #11, #13~#19(`b7e1ef4`) · #23(`b02878a`) · #26·#27(`c5e192f8`) · #28·#30(`52f2234`) · #31(`2119ff5`) · 검토 대기: **PR (업무 024-A, `fix/lol-tft-item-names-024a`)** |
 | **다른 AI 주의사항** | `dist/`·`main` 직접 수정 금지 · `.github/workflows/*` 임의 변경 금지 · Pickle 정각 자동화 `paused: true` 유지 · **WIP 상태 `source` 병합·운영 배포 절대 금지** · **게임 자료는 `data/game-data/<slug>/*.json` 만 고치고 허브 HTML 에 값을 다시 적지 말 것(빌드가 오류로 잡음)** — 허브 추가/수정 시 [docs/UNIFIED-GAME-DATA.md](docs/UNIFIED-GAME-DATA.md) · Pickle 담당 이미지 시스템(`nexa-image-system.*`·`data/image-registry.json`) 및 카드 디자인 임의 변경 금지 · `HANDOFF.md`·`CHANGELOG.md`·`dist/**`가 겹치는 PR은 최신 `source`를 병합한 뒤 `build.py --clean` 재빌드로만 정리(수동 `dist` 병합 금지) · `lol-data.new.json`은 이번 릴리스에서 제외 · **브라우저 검증 환경**: 이 워크스페이스 Chromium은 `libnspr4` 등 시스템 라이브러리가 없어 그대로는 실행되지 않는다. Debian trixie `.deb`를 풀어 둔 `/workspace/.deblibs/root/usr/lib/x86_64-linux-gnu`를 `LD_LIBRARY_PATH`에 넣으면 Playwright가 뜬다(검증 스크립트 `/workspace/.qa-b19/browser_check.py`). |
 
 ---

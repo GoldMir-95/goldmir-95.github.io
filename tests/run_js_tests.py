@@ -3193,6 +3193,221 @@ def run_pokemon_arc_ux_023a() -> int:
     return 0 if not problems else 1
 
 
+def run_lol_tft_item_names_024a() -> int:
+    """업무 024-A (이슈 #32): LoL·TFT 목록에서 핵심 아이템 이름 확인 회귀 검증.
+
+    두 허브의 실제 인라인 스크립트를 가짜 DOM(QuickJS)에서 실행해
+    - 아이템 버튼이 챔피언 선택 버튼/덱 상세 버튼 안에 중첩되지 않고 형제인지
+    - 선택한 항목에만 전체 이름(중복은 '아이템명 ×2')이 표시되고, 선택·모달이 오작동하지 않는지
+    - 기존 챔피언 선택·비교기·상세 모달이 그대로 동작하는지 확인한다.
+    """
+    problems: list[str] = []
+    mock_dom = r'''
+    function __mkEl(id) {
+      return {
+        id: id, textContent: "", innerHTML: "", value: "", hidden: false,
+        style: {}, dataset: {}, _attrs: {}, _listeners: {}, focused: false, tabIndex: 0,
+        setAttribute: function (k, v) { this._attrs[k] = String(v); if (k === "hidden") this.hidden = true; },
+        getAttribute: function (k) { return this._attrs[k] === undefined ? null : this._attrs[k]; },
+        removeAttribute: function (k) { delete this._attrs[k]; },
+        addEventListener: function (t, fn) { (this._listeners[t] = this._listeners[t] || []).push(fn); },
+        focus: function () { this.focused = true; },
+        blur: function () { this.focused = false; },
+        classList: {
+          _c: {},
+          add: function (c) { this._c[c] = true; },
+          remove: function (c) { delete this._c[c]; },
+          toggle: function (c, on) { if (on === undefined) on = !this._c[c]; if (on) this._c[c] = true; else delete this._c[c]; return !!this._c[c]; },
+          contains: function (c) { return !!this._c[c]; }
+        },
+        querySelector: function () { return null; },
+        querySelectorAll: function () { return []; },
+        scrollIntoView: function () {}
+      };
+    }
+    var __els = {};
+    function __getEl(id) { if (!__els[id]) __els[id] = __mkEl(id); return __els[id]; }
+    var location = { href: "http://127.0.0.1/lol/", hash: "" };
+    var history = { replaceState: function (_s, _t, url) { location.hash = String(url); } };
+    var document = {
+      documentElement: { dataset: { theme: "dark" }, getAttribute: function () { return "ko"; } },
+      body: { style: {} },
+      getElementById: function (id) { return __getEl(id); },
+      querySelector: function () { return null; },
+      querySelectorAll: function () { return []; },
+      addEventListener: function () {},
+      createElement: function () { return __mkEl("_" + Math.random()); }
+    };
+    var window = globalThis;
+    window.addEventListener = function () {};
+    window.localStorage = {
+      _d: {},
+      getItem: function (k) { return this._d[k] === undefined ? null : this._d[k]; },
+      setItem: function (k, v) { this._d[k] = String(v); },
+      removeItem: function (k) { delete this._d[k]; }
+    };
+    var NXS = { portrait: function (o) { return '<span class="nxs" role="img" aria-label="' + (o.label || o.name) + ' 초상">' + o.name + '</span>'; } };
+    '''
+
+    # ---------------- /lol/ ----------------
+    lol_html = (ROOT / "site" / "extra" / "lol" / "index.html").read_text(encoding="utf-8")
+    m_ldata = re.search(r'<script id="lol-data" type="application/json">(.*?)</script>', lol_html, re.S)
+    m_lscript = next((s for s in re.findall(r"<script>(.*?)</script>", lol_html, re.S) if "function renderChampGrid" in s), None)
+    if not m_ldata or not m_lscript:
+        problems.append("lol: 데이터 또는 인라인 스크립트 추출 실패")
+    else:
+        ctx = quickjs.Context()
+        ctx.eval(mock_dom)
+        ctx.eval("document.getElementById('lol-data').textContent = " + json.dumps(m_ldata.group(1)) + ";")
+        ctx.eval(m_lscript)
+        grid = ctx.eval("document.getElementById('champ-grid').innerHTML")
+        # 1) 아이템 버튼은 챔피언 선택 버튼(.cp-btn) 안이 아니라 형제
+        cp_btns = re.findall(r'<button type="button" class="cp-btn"[^>]*>.*?</button>', grid, re.S)
+        if len(cp_btns) != 12:
+            problems.append(f"lol: 챔피언 선택 버튼 12개 추출 실패({len(cp_btns)})")
+        if any("cp-item" in b or "cp-items" in b for b in cp_btns):
+            problems.append("lol: 핵심 아이템 버튼이 챔피언 선택 버튼 안에 중첩됨")
+        if grid.count('class="cp-item"') != 36:
+            problems.append(f"lol: 핵심 아이템 버튼 36개(12명×3) 불일치({grid.count('class=\"cp-item\"')})")
+        if '<div class="cp-items"' not in grid:
+            problems.append("lol: 핵심 아이템 그룹이 형제 요소로 분리되지 않음")
+        first_item = re.search(r'<button type="button" class="cp-item"[^>]*>', grid)
+        if not first_item or "title=" in first_item.group(0) or 'type="button"' not in first_item.group(0):
+            problems.append("lol: 아이템 버튼이 title 속성에 의존하거나 type=button 누락")
+        for expect in ('aria-label="애쉬 핵심 아이템 크라켄 학살자 — 이름 확인"',
+                       'aria-label="애쉬 핵심 아이템 무한의 대검 — 이름 확인"',
+                       'aria-label="제이스 핵심 아이템 무라마나 — 이름 확인"',
+                       'data-fb="크라켄 학살자"'):
+            if expect not in grid:
+                problems.append(f"lol: 아이템 버튼 전체 이름/대체 배지 이름 누락 — {expect}")
+        if "cp-item-name" in grid:
+            problems.append("lol: 선택 전인데 아이템 이름이 카드마다 상시 표시됨")
+        # 2) 아이템 선택 — 선택한 카드에만 이름 표시, 챔피언 선택·모달 오작동 없음
+        ctx.eval("toggleItemPeek('Ashe', '크라켄 학살자');")
+        grid2 = ctx.eval("document.getElementById('champ-grid').innerHTML")
+        if '<span class="cp-item-name" role="status">크라켄 학살자</span>' not in grid2:
+            problems.append("lol: 아이템 선택 시 해당 카드에 전체 이름이 표시되지 않음")
+        if grid2.count("cp-item-name") != 1:
+            problems.append("lol: 아이템 이름이 선택한 카드 외에도 표시됨")
+        if 'data-item-champ="Ashe" data-item-name="크라켄 학살자" aria-pressed="true"' not in grid2:
+            problems.append("lol: 선택한 아이템 버튼 aria-pressed=true 누락")
+        if ctx.eval("document.getElementById('modal').classList.contains('open')") is not False:
+            problems.append("lol: 아이템 선택만으로 상세 모달이 열림")
+        if "애쉬" in str(ctx.eval("document.getElementById('pick-name').textContent")):
+            problems.append("lol: 아이템 선택만으로 챔피언이 선택됨")
+        if ctx.eval("document.getElementById('cp-item-live').textContent") != "애쉬 크라켄 학살자":
+            problems.append("lol: 아이템 선택 라이브 알림 텍스트 불일치")
+        # 같은 카드의 다른 아이템 선택 시 이전 선택 해제
+        ctx.eval("toggleItemPeek('Ashe', '무한의 대검');")
+        grid3 = ctx.eval("document.getElementById('champ-grid').innerHTML")
+        if '>무한의 대검</span>' not in grid3 or grid3.count("cp-item-name") != 1:
+            problems.append("lol: 다른 아이템 선택 시 이름 교체 실패")
+        ctx.eval("toggleItemPeek('Ashe', '무한의 대검');")
+        grid4 = ctx.eval("document.getElementById('champ-grid').innerHTML")
+        if "cp-item-name" in grid4:
+            problems.append("lol: 같은 아이템 재선택 시 이름 숨김 실패")
+        # 3) 기존 선택·상세 기능 회귀
+        ctx.eval("pickChamp('Ashe');")
+        if "애쉬" not in str(ctx.eval("document.getElementById('pick-name').textContent")):
+            problems.append("lol: 아이템 버튼 추가 후 챔피언 선택 회귀")
+        if 'data-pick-champ="Ashe" aria-pressed="true"' not in ctx.eval("document.getElementById('champ-grid').innerHTML"):
+            problems.append("lol: 챔피언 선택 상태(aria-pressed) 반영 실패")
+        ctx.eval("openModal('Ashe', null);")
+        if ctx.eval("document.getElementById('modal').classList.contains('open')") is not True or "애쉬" not in ctx.eval("document.getElementById('modal-box').innerHTML"):
+            problems.append("lol: 상세 모달 열기 회귀")
+        ctx.eval("closeModal();")
+        if ctx.eval("document.getElementById('modal').classList.contains('open')") is not False:
+            problems.append("lol: 상세 모달 닫기 회귀")
+        # 키보드 Tab으로 검색창을 지나칠 때 onblur가 찾는 함수가 전역에 노출돼 있어야 한다
+        if ctx.eval("typeof window.closeComboSoon") != "function":
+            problems.append("lol: 챔피언 검색창 onblur(closeComboSoon)가 전역에 노출되지 않아 콘솔 오류 발생")
+        # 4) 중복 장착 수량·같은 첫 글자 구분 helper
+        m_grp = re.search(r"(function groupItems\(names\)\s*\{.*?\n  \}\n  function itemLabel\(group\)\s*\{.*?\n  \})", lol_html, re.S)
+        if not m_grp:
+            problems.append("lol: groupItems/itemLabel 함수 추출 실패")
+        else:
+            gctx = quickjs.Context()
+            gctx.eval(m_grp.group(1))
+            groups = json.loads(gctx.eval("JSON.stringify(groupItems(['가고일 돌갑옷','가고일 돌갑옷','워모그의 갑옷']))"))
+            if groups != [{"name": "가고일 돌갑옷", "count": 2}, {"name": "워모그의 갑옷", "count": 1}]:
+                problems.append(f"lol: groupItems 중복 묶기 실패 {groups}")
+            if gctx.eval("itemLabel(groupItems(['가고일 돌갑옷','가고일 돌갑옷'])[0])") != "가고일 돌갑옷 ×2":
+                problems.append("lol: itemLabel 중복 수량 표기(아이템명 ×2) 실패")
+            if gctx.eval("itemLabel(groupItems(['무한의 대검'])[0]) === itemLabel(groupItems(['무라마나'])[0])"):
+                problems.append("lol: 같은 첫 글자 아이템이 전체 이름으로 구별되지 않음")
+
+    # ---------------- /tft/ ----------------
+    tft_html = (ROOT / "site" / "extra" / "tft" / "index.html").read_text(encoding="utf-8")
+    m_tdata = re.search(r'<script id="tft-data" type="application/json">(.*?)</script>', tft_html, re.S)
+    m_tscript = next((s for s in re.findall(r"<script>(.*?)</script>", tft_html, re.S) if "function renderDecks" in s), None)
+    if not m_tdata or not m_tscript:
+        problems.append("tft: 데이터 또는 인라인 스크립트 추출 실패")
+    else:
+        tctx = quickjs.Context()
+        tctx.eval(mock_dom)
+        tctx.eval("document.getElementById('tft-data').textContent = " + json.dumps(m_tdata.group(1)) + ";")
+        tctx.eval(m_tscript)
+        rows = tctx.eval("document.getElementById('deck-rows').innerHTML")
+        # 1) 덱 행은 상세 버튼(.deck-hit)과 아이템 버튼(.dk-item)이 형제 (중첩 버튼 없음)
+        if rows.count('class="deck"') != 9 or rows.count('class="deck-hit"') != 9:
+            problems.append("tft: 덱 행/상세 버튼 9개 구조 불일치")
+        if '<button type="button" class="deck"' in rows:
+            problems.append("tft: 덱 행 전체가 버튼으로 남아 있어 아이템 버튼이 중첩됨")
+        hit_btns = re.findall(r'<button type="button" class="deck-hit"[^>]*>.*?</button>', rows, re.S)
+        if len(hit_btns) != 9 or any("dk-item" in b or "<button" in b.split(">", 1)[1] for b in hit_btns):
+            problems.append("tft: 상세 버튼 안에 아이템 버튼이 중첩됨")
+        item_total = rows.count('class="dk-item"')
+        if item_total != 25:
+            problems.append(f"tft: 아이템 버튼 수 불일치(중복 묶음 후 25 기대, {item_total})")
+        first_titem = re.search(r'<button type="button" class="dk-item"[^>]*>', rows)
+        if not first_titem or "title=" in first_titem.group(0):
+            problems.append("tft: 아이템 버튼이 title 속성에 의존")
+        # 2) 중복 장착은 수량으로 묶고(가고일 돌갑옷 ×2, 정의의 손길 ×2), 같은 첫 글자도 전체 이름
+        if rows.count('data-item-deck="kobuko"') != 2 or rows.count('data-item-deck="qiyana"') != 2:
+            problems.append("tft: 중복 장착 아이템이 수량으로 묶이지 않음")
+        for expect in ('aria-label="하이퍼팝 코부코 리롤 주요 아이템 가고일 돌갑옷 ×2 — 이름 확인"',
+                       'aria-label="True Damage 키아나 리롤 주요 아이템 정의의 손길 ×2 — 이름 확인"',
+                       'aria-label="True Damage 키아나 리롤 주요 아이템 밤의 끝자락 — 이름 확인"',
+                       '>×2</span>'):
+            if expect not in rows:
+                problems.append(f"tft: 중복 수량·전체 이름 표기 누락 — {expect}")
+        if "dk-item-name" in rows:
+            problems.append("tft: 선택 전인데 아이템 이름이 덱마다 상시 표시됨")
+        # 3) 아이템 선택 — 그 덱 행에만 이름 표시, 덱 상세 모달 오작동 없음
+        tctx.eval("toggleDeckItem('kobuko', '가고일 돌갑옷');")
+        rows2 = tctx.eval("document.getElementById('deck-rows').innerHTML")
+        if '<span class="dk-item-name" role="status">가고일 돌갑옷 ×2</span>' not in rows2:
+            problems.append("tft: 중복 아이템 선택 시 '가고일 돌갑옷 ×2' 표시 실패")
+        if rows2.count("dk-item-name") != 1:
+            problems.append("tft: 아이템 이름이 선택한 덱 외에도 표시됨")
+        if 'data-item-deck="kobuko" data-item-name="가고일 돌갑옷" aria-pressed="true"' not in rows2:
+            problems.append("tft: 선택한 아이템 버튼 aria-pressed=true 누락")
+        if tctx.eval("document.getElementById('modal').classList.contains('open')") is not False:
+            problems.append("tft: 아이템 선택만으로 덱 상세 모달이 열림")
+        if tctx.eval("document.getElementById('deck-item-live').textContent") != "하이퍼팝 코부코 리롤 가고일 돌갑옷 ×2":
+            problems.append("tft: 아이템 선택 라이브 알림 텍스트 불일치")
+        # 같은 첫 글자(정의의 손길 ×2 / 밤의 끝자락)를 전체 이름으로 구분
+        tctx.eval("toggleDeckItem('qiyana', '밤의 끝자락');")
+        rows3 = tctx.eval("document.getElementById('deck-rows').innerHTML")
+        if '>밤의 끝자락</span>' not in rows3 or rows3.count("dk-item-name") != 1:
+            problems.append("tft: 다른 덱 아이템 선택 시 이름 교체 실패")
+        tctx.eval("toggleDeckItem('qiyana', '밤의 끝자락');")
+        if "dk-item-name" in tctx.eval("document.getElementById('deck-rows').innerHTML"):
+            problems.append("tft: 같은 아이템 재선택 시 이름 숨김 실패")
+        # 4) 기존 덱 상세 모달 회귀
+        tctx.eval("openDeck('jax');")
+        if tctx.eval("document.getElementById('modal').classList.contains('open')") is not True or "잭스 슬로우 롤" not in tctx.eval("document.getElementById('modal-box').innerHTML"):
+            problems.append("tft: 덱 상세 모달 열기 회귀")
+        tctx.eval("closeModal();")
+        if tctx.eval("document.getElementById('modal').classList.contains('open')") is not False:
+            problems.append("tft: 덱 상세 모달 닫기 회귀")
+
+    print(f"[js] 업무 024-A LoL·TFT 핵심 아이템 이름 확인 — {'OK' if not problems else '오류'}")
+    for problem in problems:
+        print(f"[js] 실패: {problem}", file=sys.stderr)
+    return 0 if not problems else 1
+
+
 def main() -> int:
     codes = [
         run_calculator(), run_characters_filter(), run_map_filter(), run_search_filter(),
@@ -3202,6 +3417,7 @@ def main() -> int:
         run_hub_tools(), run_app(), run_ux_regressions(), run_hub_scroll_restoration(),
         run_home_v2_regressions(), run_home_v3_final_regressions(),
         run_feed_personalization(), run_game_data_v1(), run_pokemon_arc_ux_023a(),
+        run_lol_tft_item_names_024a(),
     ]
     if any(codes):
         print("[js] 일부 테스트 실패", file=sys.stderr)

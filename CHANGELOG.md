@@ -1,5 +1,9 @@
 # CHANGELOG — NEXA 릴리스 이력
 
+## 2026-12-18 · #32 LoL·TFT 핵심 아이템 이름 확인
+
+`/lol/` 챔피언 카드와 `/tft/` 덱 목록에서 아이콘을 누르면 상세 모달 없이 그 카드·행에만 핵심 아이템 전체 이름(중복 장착은 `아이템명 ×2`)이 보입니다.
+
 ## 2026-12-18 · #20 홈 인라인 검색
 
 홈 검색 결과가 추천 카드 위에 표시되도록 상단 잘림을 수정했습니다.
@@ -14,6 +18,21 @@ ARC 버전 상세 접기, 모바일 포챔스 상위 5개 장식 축소, 이미�
 ---
 
 ## 2026-12-18
+
+### 13:40 — 업무 024-A: LoL·TFT 목록에서 핵심 아이템 이름 확인 (브랜치 `fix/lol-tft-item-names-024a`, 이슈 #32, PR 검토 대기)
+- **기준**: `source` `2119ff50270e08842d9ff2965f55989f1d10da9a` (PR #31 업무 023-A 병합 후 최신, 착수 시 원격 재확인) · 별도 worktree(`work/task-024a-wt`) · `source`/`main` 직접 수정·병합·운영 배포·force push 없음 · 작업 범위 `/lol/`·`/tft/`·`tests/run_js_tests.py`·`CHANGELOG.md`·`HANDOFF.md`·`docs/screenshots/task-024a/` 한정 (PR #31·기존 데이터·새 외부 이미지·`Closes #32` 미사용).
+- **LoL `/lol/`** (`site/extra/lol/index.html`):
+  - 챔피언 카드의 핵심 아이템 아이콘을 **챔피언 선택 버튼(`.cp-btn`) 밖 형제 버튼(`.cp-item`)으로 분리**했다(버튼 중첩 금지). 각 아이템 버튼은 `type="button"`·`aria-pressed`·`aria-label="애쉬 핵심 아이템 크라켄 학살자 — 이름 확인"`을 갖고, `title` 없이도 동작한다. 클릭·탭·Enter/Space로 `toggleItemPeek()`가 그 카드에만 `.cp-item-name`(전체 이름, 중복은 `아이템명 ×2`, 예: `무한의 대검`·`무라마나` 같은 첫 글자도 전체 이름으로 구별)을 표시하고 `#cp-item-live`(role=status, aria-live=polite)로 알린다. 다시 누르면 숨김. 아이템 조작은 `pickChamp()`·`openModal()`을 호출하지 않아 챔피언 선택·상세 모달이 잘못 열리지 않는다. 다시 그린 뒤 같은 아이템 버튼으로 포커스를 복원한다.
+  - `groupItems()`·`itemLabel()`로 같은 이름 중복 장착을 `{name, count}`로 묶어 `이름 ×N`으로 표시한다(현재 LoL 기본 빌드는 중복 0, 데이터로 대비). 아이콘은 기존 데이터의 Data Dragon `img`를 그대로 쓰고, 이미지 실패 시 기존 `.lol-img-fb`/NXS 대체 타일 경로가 그대로 동작한다.
+  - 카드 높이 유지: 아이템 버튼 20×20px(기존 아이콘과 동일)·터치 영역은 `::after`로 확장해 레이아웃을 늘리지 않았다. 첫 화면 카드 노출 수 동일.
+  - 부수 회귀 수정: 챔피언 검색창 `onblur="closeComboSoon('champ')"`가 찾는 함수가 전역에 노출되지 않아 키보드로 검색창을 Tab으로 지나가면 `closeComboSoon is not defined` 오류가 나던 것을 `window.closeComboSoon = closeComboSoon;`으로 고쳤다.
+- **TFT `/tft/`** (`site/extra/tft/index.html`):
+  - 덱 행을 전체 `<button>`에서 `<div class="deck">`로 바꾸고, 행 전체를 덮는 상세 버튼(`button.deck-hit`, `aria-label="… 상세 보기"`)과 아이템 버튼(`button.dk-item`)을 **형제**로 두었다(버튼 중첩 금지). 텍스트 그리드 자식은 `pointer-events:none`으로 클릭을 상세 버튼에 통과시키고, `.dk-items`만 위(z-index 2)에 올린다.
+  - 덱 행의 주요 아이템은 `deckItemGroups()`로 중복 장착을 묶어(하이퍼팝 코부코 리롤 `가고일 돌갑옷 ×2`+`워모그의 갑옷`, True Damage 키아나 리롤 `정의의 손길 ×2`+`밤의 끝자락`) 2개 타일 + `×2` 배지로 그린다. 타일마다 `aria-label="… 주요 아이템 정의의 손길 ×2 — 이름 확인"`·`aria-pressed`를 갖고, 클릭·탭·Enter/Space로 `toggleDeckItem()`이 그 덱 행에만 `.dk-item-name`(모바일은 4번째 줄, 데스크톱은 행 아래)을 표시하고 `#deck-item-live`로 알린다. 다시 누르면 숨김, 조작 뒤 포커스를 같은 타일로 복원. `openDeck()`은 열리지 않는다.
+  - 행 높이·열 구조 유지(데스크톱 5열, 모바일 3행). 선택한 덱 행만 이름 한 줄(모바일 +22px·데스크톱 +27px)만큼 늘어난다.
+- **회귀 테스트**: `tests/run_js_tests.py`에 `run_lol_tft_item_names_024a` 신규(24종) — 두 페이지 실제 인라인 스크립트를 QuickJS 가짜 DOM에서 실행해 ① 아이템 버튼이 `.cp-btn`/`.deck-hit` 안에 중첩되지 않은 형제인지, ② 선택 전에는 이름이 상시 표시되지 않고 선택한 카드/행에만 전체 이름(중복 `×2`, 같은 첫 글자 `무한의 대검`/`무라마나`, `정의의 손길 ×2`/`밤의 끝자락`)이 표시되는지, ③ 아이템 조작 시 챔피언 선택·상세 모달이 열리지 않는지, ④ 챔피언 선택·3택 비교기·상세 모달·덱 상세 모달이 그대로 동작하는지, ⑤ `groupItems`/`itemLabel` 중복 묶기와 `closeComboSoon` 전역 노출을 확인.
+- **검증**: `build.py --clean` · `check_build.py` **오류 0·경고 0**(콘텐츠 114·HTML 135) · `python3 -W error tests/run_js_tests.py` **24종 통과** · `verify_codes_b19.py` · `verify_codes_issue21.py` · `verify_images.py` **오류 0·경고 0**(허브 14종) · `verify_game_data_v1.py` 통과 · Playwright Chromium 390×844·1280×800 **110/110 검사 통과**: 마우스·터치 탭·키보드(Tab→아이템 버튼이 선택/상세 버튼 바로 다음 형제, Enter/Space 토글, 포커스 유지, Escape 오작동 없음)·이미지 차단(ddragon 차단 시 LoL 대체 타일 36개, 이름·선택·비교·모달 정상; TFT 이름·모달 정상) 확인, 가로 넘침 0px, 페이지 콘솔 오류 0(외부 `giscus.app` 404 2건은 전후 동일).
+- **전후 첫 화면 노출 수(동일)**: LoL 390×844 **9장 노출/6장 완전**(카드 높이 174px) · 1280×800 **12/12**(177px) · TFT 390×844 **4행 노출/3행 완전**(행 높이 113px) · 1280×800 **5/4**(61px) — 전부 변경 전후 동일. 아이템 버튼 36개(LoL 12×3)·25개(TFT 9덱×3−중복 묶음 2) 모두 버튼 안 중첩 0. 전후 캡처 `docs/screenshots/task-024a/` 16장(로컬 원본 `work/task-024a-screenshots/`).
 
 ### 13:25 — 업무 023-A: 포챔스 형식별 안내 & ARC 비교 키보드 동선 개선 (브랜치 `fix/pokemon-arc-ux-023a`, 이슈 #29, PR 검토 대기)
 - **기준**: `source` `c5e192f81bbe0c17a4b16ece879dde5780bd663b` (시작 시 원격 재확인) → 작업 중 최신 `source` `52f2234c`(PR #28 022-A·PR #30 이슈 #20 병합)를 브랜치에 병합해 `CHANGELOG.md`·`HANDOFF.md` 충돌만 양쪽 보존으로 해소하고 `dist` 전체 재빌드 · 별도 worktree(`work/task-023a-wt`) · `source`/`main` 직접 수정·병합·운영 배포·force push 없음 · 작업 범위 `/pokemon/`·`/arc-raiders/`·관련 테스트·`CHANGELOG.md`·`HANDOFF.md`·`docs/screenshots/task-023a/` 한정 (PR #28·#30 변경분과 이슈 #20·코드센터·공통 CSS는 수정하지 않음, `Closes #29` 미사용).

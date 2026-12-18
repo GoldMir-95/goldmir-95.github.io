@@ -119,9 +119,17 @@
   .deck-head .h-units { grid-area: units; }
   .deck-head .h-items { grid-area: items; }
   .deck-head .h-stats { grid-area: stats; }
+  .deck { position: relative; }
   .deck:last-child { border-bottom: 0; }
   .deck:hover { background: rgba(167, 139, 250, .07); }
-  .deck > .tier { grid-area: tier; }
+  .deck > .tier { grid-area: tier; position: relative; z-index: 1; pointer-events: none; }
+  /* 024-A: 상세 버튼(.deck-hit)은 행 전체를 덮는 형제 버튼이고, 아이템 버튼(.dk-item)은 그 위에 따로 둔다(버튼 중첩 금지). */
+  .deck-hit {
+    position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; padding: 0;
+    border: 0; border-radius: 0; background: transparent; cursor: pointer;
+  }
+  .deck-hit:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+  .deck > .dk-name, .deck > .dk-units, .deck > .dk-stats { position: relative; z-index: 1; pointer-events: none; }
   .tier { display: inline-grid; place-items: center; width: 30px; height: 24px; border-radius: 7px;
           font-size: 11.5px; font-weight: 800; letter-spacing: .02em; }
   .tier.t-splus { background: linear-gradient(160deg, var(--gold-2), var(--gold)); color: #17122a; }
@@ -136,8 +144,28 @@
               color: var(--vio); background: var(--vio-soft); border: 1px solid rgba(167,139,250,.24); white-space: nowrap; }
   .dk-units { grid-area: units; display: flex; gap: 3px; }
   .dk-units .ico { width: 26px; height: 26px; border-radius: 7px; }
-  .dk-items { grid-area: items; display: flex; gap: 3px; padding-left: 8px; border-left: 1px solid var(--line); }
+  .dk-items {
+    grid-area: items; position: relative; z-index: 2; display: flex; gap: 3px; align-self: center;
+    padding-left: 8px; border-left: 1px solid var(--line); pointer-events: none;
+  }
   .dk-items .ico { width: 24px; height: 24px; border-radius: 6px; }
+  .dk-item {
+    position: relative; display: inline-grid; place-items: center; flex: none; padding: 0;
+    border: 0; border-radius: 6px; background: transparent; pointer-events: auto;
+  }
+  .dk-item::after { content: ""; position: absolute; inset: -4px; }
+  .dk-item .ico { pointer-events: none; }
+  .dk-item[aria-pressed="true"] { outline: 2px solid var(--gold-2); outline-offset: 1px; }
+  .dk-item:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .dk-ct {
+    position: absolute; right: -3px; bottom: -3px; z-index: 2; padding: 0 2px; border-radius: 4px;
+    background: var(--gold); color: #17122a; font-size: 8px; font-weight: 800; line-height: 1.35; pointer-events: none;
+  }
+  .dk-item-name {
+    grid-column: 1 / -1; grid-row: 2; padding: 2px 0 0 44px;
+    font-size: 11px; font-weight: 700; line-height: 1.4; color: var(--gold-2);
+  }
+  .item-live { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
   .dk-stats { grid-area: stats; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
   .dk-stat b { display: block; font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; }
   .dk-stat span { display: block; font-size: 9.5px; color: var(--text-3); letter-spacing: -.01em; }
@@ -155,6 +183,7 @@
     .dk-stat { display: flex; align-items: baseline; gap: 3px; }
     .dk-stat b { font-size: 12.5px; }
     .dk-items { border-left: 0; padding-left: 0; justify-content: flex-end; }
+    .dk-item-name { grid-row: 4; padding-left: 0; }
   }
   @media (max-width: 560px) {
     .deck-filters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
@@ -358,7 +387,7 @@
         <div class="nx-ch">
           <h2>메타 덱 티어표</h2>
           <small>패치 19.1 · 플래티넘+ · 2026-12-15</small>
-          <span class="nx-sp">등급·덱명·핵심 유닛·주요 아이템 순 · 행을 누르면 배치·레벨업 상세</span>
+          <span class="nx-sp">등급·덱명·핵심 유닛·주요 아이템 순 · 행을 누르면 배치·레벨업 상세, 아이템 아이콘을 누르면 이름</span>
         </div>
         <div class="deck-filters" id="trait-filters" role="group" aria-label="특성 필터"></div>
         <div class="deck-head" aria-hidden="true">
@@ -366,6 +395,7 @@
           <span class="h-items">주요 아이템</span><span class="h-stats">평균 등수 · 순방 · 픽률</span>
         </div>
         <div id="deck-rows"></div>
+        <p class="item-live" id="deck-item-live" role="status" aria-live="polite"></p>
       </div>
 
       <div class="nx-card">
@@ -2122,7 +2152,8 @@
     augGrade: '전체',
     a: null,
     b: null,
-    modal: null
+    modal: null,
+    peekItem: null
   };
 
   function esc(s) {
@@ -2195,6 +2226,26 @@
     return (carry && carry.items ? carry.items : []).slice(0, 3);
   }
 
+  /* 024-A: 주요 아이템 이름 확인 — 같은 이름 중복 장착은 수량으로 묶고(아이템명 ×2),
+     같은 첫 글자 타일도 전체 이름으로 구별한다. */
+  function groupItems(names) {
+    var out = [];
+    for (var i = 0; i < names.length; i++) {
+      var name = names[i];
+      var hit = null;
+      for (var j = 0; j < out.length; j++) if (out[j].name === name) { hit = out[j]; break; }
+      if (hit) hit.count++;
+      else out.push({ name: name, count: 1 });
+    }
+    return out;
+  }
+  function itemLabel(group) {
+    return group.name + (group.count > 1 ? ' ×' + group.count : '');
+  }
+  function deckItemGroups(d) {
+    return groupItems(deckKeyItems(d)).slice(0, 3);
+  }
+
   function renderDecks() {
     var box = document.getElementById('deck-rows');
     var list = decks();
@@ -2202,27 +2253,67 @@
       box.innerHTML = '<p class="empty">이 특성으로 분류된 덱이 아직 없습니다. 다른 특성을 골라 보세요.</p>';
       return;
     }
+    var peek = state.peekItem;
     box.innerHTML = list.map(function (d) {
       var units = d.units.slice(0, 6).map(function (u) { return champIco(u.n, u.c, ''); }).join('');
-      var items = deckKeyItems(d).map(function (n) { return itemIco('', n, ''); }).join('');
+      var groups = deckItemGroups(d);
+      var peekLabel = '';
+      if (peek && peek.deck === d.id) {
+        for (var g = 0; g < groups.length; g++) if (groups[g].name === peek.name) peekLabel = itemLabel(groups[g]);
+      }
+      var items = groups.map(function (grp) {
+        var on = !!(peek && peek.deck === d.id && peek.name === grp.name);
+        return '<button type="button" class="dk-item" data-item-deck="' + esc(d.id) + '" data-item-name="' + esc(grp.name) + '"'
+          + ' aria-pressed="' + on + '" aria-label="' + esc(d.name) + ' 주요 아이템 ' + esc(itemLabel(grp)) + ' — 이름 확인"'
+          + ' onclick="toggleDeckItem(this.getAttribute(\'data-item-deck\'), this.getAttribute(\'data-item-name\'))">'
+          + itemIco('', grp.name, '')
+          + (grp.count > 1 ? '<span class="dk-ct" aria-hidden="true">×' + grp.count + '</span>' : '')
+          + '</button>';
+      }).join('');
       var tch = d.traits.map(function (t) { return '<i>' + esc(t) + '</i>'; }).join('');
-      return '<button type="button" class="deck" data-id="' + d.id + '"'
+      return '<div class="deck" data-id="' + d.id + '">'
+        + '<button type="button" class="deck-hit" data-open-deck="' + d.id + '"'
         + ' aria-label="' + esc(d.tier) + ' 티어 ' + esc(d.name) + ' 덱 · 핵심 유닛 ' + d.units.slice(0, 6).map(function (u) { return esc(u.n); }).join(', ')
-        + ' · 주요 아이템 ' + (deckKeyItems(d).join(', ') || '없음') + ' · 평균 등수 ' + esc(d.stats.avg) + ' · 상세 보기">' +
+        + ' · 주요 아이템 ' + (groups.length ? groups.map(itemLabel).join(', ') : '없음') + ' · 평균 등수 ' + esc(d.stats.avg) + ' · 상세 보기"></button>' +
         '<span class="tier t-' + d.tier.toLowerCase() + '">' + d.tier + '</span>' +
         '<span class="dk-name"><strong>' + esc(d.name) + '</strong><span class="tchips">' + tch + '</span></span>' +
         '<span class="dk-units" role="group" aria-label="핵심 유닛">' + units + '</span>' +
-        '<span class="dk-items" role="group" aria-label="주요 아이템" title="' + esc(deckKeyItems(d).join(' · ') || '아이템 없음') + '">' + (items || '<span class="hint" style="font-size:9.5px">—</span>') + '</span>' +
+        '<div class="dk-items" role="group" aria-label="' + esc(d.name) + ' 주요 아이템">' + (items || '<span class="hint" style="font-size:9.5px">—</span>') + '</div>' +
         '<span class="dk-stats">' +
           '<span class="dk-stat dk-avg"><b>' + d.stats.avg + '</b><span>평균 등수</span></span>' +
           '<span class="dk-stat dk-top is-top"><b>' + d.stats.top4 + '</b><span>순방</span></span>' +
           '<span class="dk-stat dk-pick"><b>' + d.stats.pick + '</b><span>픽률</span></span>' +
         '</span>' +
-        '</button>';
+        (peekLabel ? '<span class="dk-item-name" role="status">' + esc(peekLabel) + '</span>' : '') +
+        '</div>';
     }).join('');
-    Array.prototype.forEach.call(document.querySelectorAll('#deck-rows .deck'), function (b) {
-      b.addEventListener('click', function () { openDeck(b.getAttribute('data-id')); });
+    Array.prototype.forEach.call(document.querySelectorAll('#deck-rows .deck-hit'), function (b) {
+      b.addEventListener('click', function () { openDeck(b.getAttribute('data-open-deck')); });
     });
+  }
+
+  /* 아이템 타일을 누르면(마우스·터치·Enter/Space) 그 덱 행에만 이름을 표시한다.
+     덱 상세 모달(openDeck)은 열지 않는다. */
+  function toggleDeckItem(deckId, name) {
+    var cur = state.peekItem;
+    if (cur && cur.deck === deckId && cur.name === name) state.peekItem = null;
+    else state.peekItem = { deck: deckId, name: name };
+    renderDecks();
+    var d = deckById(deckId);
+    var live = document.getElementById('deck-item-live');
+    if (live) {
+      var text = '';
+      if (state.peekItem && d) {
+        var groups = deckItemGroups(d);
+        for (var g = 0; g < groups.length; g++) if (groups[g].name === name) text = d.name + ' ' + itemLabel(groups[g]);
+      }
+      live.textContent = text;
+    }
+    if (document.querySelector) {
+      var safe = String(name).replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+      var btn = document.querySelector('#deck-rows .dk-item[data-item-deck="' + deckId + '"][data-item-name="' + safe + '"]');
+      if (btn && btn.focus) btn.focus({ preventScroll: true });
+    }
   }
 
   /* 상단 요약(데이터 연동) + 추천 덱 바로가기 */
@@ -2541,6 +2632,7 @@
   window.setTab = setTab;
   window.closeModal = closeModal;
   window.openDeck = openDeck;
+  window.toggleDeckItem = toggleDeckItem;
   window.resetCalc = resetCalc;
 
   document.addEventListener('keydown', function (e) {
