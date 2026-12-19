@@ -108,6 +108,16 @@
   .ttag[data-t="release"] { color: #ffb193; border-color: rgba(255, 138, 92, .32); background: rgba(255, 138, 92, .1); }
   .ttag[data-t="cup"] { color: #8fd0ff; border-color: rgba(143, 208, 255, .32); background: rgba(143, 208, 255, .1); }
 
+  /* ------------------------------------------------------------- 신선도(기준일) */
+  /* 037-E: 모든 일정 카드에 마지막 확인 시각을 표시하고, 기준 일수가 지나면 ‘확인 필요’로 바꿉니다. */
+  .fresh {
+    flex: none; padding: 1px 7px; border-radius: 6px; white-space: nowrap;
+    font-size: 10px; font-weight: 800; letter-spacing: .01em;
+    border: 1px solid var(--line); color: var(--text-3); background: rgba(255, 255, 255, .04);
+  }
+  .fresh[data-state="stale"] { color: var(--amber); border-color: rgba(244, 199, 106, .38); background: rgba(244, 199, 106, .12); }
+  .mini-btn[data-stale="1"] { color: var(--amber); border-color: rgba(244, 199, 106, .4); background: rgba(244, 199, 106, .1); white-space: normal; text-align: right; line-height: 1.35; }
+
   /* ------------------------------------------------------------- 필터 줄 */
   .cal-filter {
     display: flex; flex-wrap: wrap; gap: 5px; align-items: center;
@@ -312,7 +322,7 @@
       <p class="nx-lede">
         패치·점검·픽업 종료·리딤 코드 만료일·대회 일정을 게임 7종에서 모았습니다.
         관심 게임만 골라 보고, 시각은 한국 시간(KST)으로 먼저 보여 주며 내 시간대가 다르면 환산 시각을 함께 붙입니다.
-        일정은 구글 캘린더에 바로 담을 수 있습니다. 전체 페이지 점검 시각은 2026년 12월 17일 09:20(한국 시간)이며, 개별 일정의 확인 시점은 각 항목 메모·출처 표기를 따릅니다(이번에 재확인하지 않은 일정은 2026-12-16 10:00 기준 유지).
+        일정은 구글 캘린더에 바로 담을 수 있습니다. 전체 페이지 점검 시각은 2026년 12월 17일 09:20(한국 시간)이며, 개별 일정의 확인 시각은 각 카드의 ‘확인’ 배지로 표시합니다(이번에 재확인하지 않은 일정은 2026-12-16 10:00 기준 유지). 코드 만료 일정은 확인 뒤 3일, 그 밖의 일정은 7일이 지나면 ‘확인 필요’로 표시합니다.
       </p>
       <div class="nx-kpis">
         <div><b id="kpi-week">0</b><span>7일 안 일정</span></div>
@@ -367,7 +377,7 @@
         <div class="nx-ch"><h2>이번 주에 먼저 할 것</h2><small id="week-first-sub">7일 안 마감 순 · 자동 갱신</small></div>
         <div class="nx-cb">
           <div id="week-first"></div>
-          <p class="foot-note" style="margin-top:10px">일정 데이터에서 향후 7일(최대 4건)을 자동으로 골라 만든 목록입니다. 오른쪽 ‘게임 보기 필터’에서 일부만 켜 두면 그 게임 일정을 먼저 고르고, 해당 게임에 7일 안 일정이 없으면 전체에서 골라 안내합니다. 지금 시각이 시작과 끝 사이에 있는 일정에는 <b>진행 중</b> 배지가 붙습니다. 시각이 지나면 30초 안에 다음 일정이 올라오고, 전체 페이지 점검 시각은 <span class="mono">2026-12-17 09:20 KST</span>입니다.</p>
+          <p class="foot-note" style="margin-top:10px">일정 데이터에서 향후 7일(최대 4건)을 자동으로 골라 만든 목록입니다. 오른쪽 ‘게임 보기 필터’에서 일부만 켜 두면 그 게임 일정을 먼저 고르고, 해당 게임에 7일 안 일정이 없으면 전체에서 골라 안내합니다. 지금 시각이 시작과 끝 사이에 있는 일정에는 <b>진행 중</b> 배지가 붙습니다. 시각이 지나면 30초 안에 다음 일정이 올라오고, 마지막 확인 시각은 <span class="mono">2026-12-17 09:20 KST</span>(미재확인 항목은 2026-12-16 10:00 KST)이며, 기준 일수를 지난 일정에는 <b>확인 필요</b> 배지가 붙습니다.</p>
         </div>
       </div>
       <div class="nx-card">
@@ -436,12 +446,17 @@
               <h3>바뀔 수 있는 일정</h3>
               <p>점검은 연장될 수 있고, 라이엇은 패치일이 바뀔 수 있다고 공지합니다. 중요한 일정은 각 게임 공식 채널의 공지를 한 번 더 확인하세요. NEXA는 각 게임사와 무관한 비공식 사이트입니다.</p>
             </div>
+            <div class="info">
+              <h3>신선도(기준일) 표시</h3>
+              <p>각 일정에는 마지막으로 확인한 시각을 <b>‘확인 연-월-일 시:분’</b> 배지로 붙입니다. <b>코드 만료</b> 일정은 확인 뒤 <b>3일</b>, 점검·패치·개막·픽업·이벤트·대회·출시 일정은 확인 뒤 <b>7일</b>이 지나면 그 일정을 <b>‘확인 필요’</b>로 바꿉니다.</p>
+              <p>‘확인 필요’ 항목에는 데이터에 이미 들어 있는 공식 URL만 <b>공식 링크</b>로 연결합니다. 공식 URL이 없는 항목은 링크를 새로 만들지 않고 <b>‘공식 링크 없음(확인 필요)’</b>이라고 적습니다.</p>
+            </div>
           </div>
         </div>
       </div>
 
       <div class="nx-card">
-        <div class="nx-ch"><h2>일정별 출처</h2><small>전체 점검 2026-12-17 09:20 KST · 개별 확인 시점은 항목 메모 기준</small></div>
+        <div class="nx-ch"><h2>일정별 출처</h2><small>전체 점검 2026-12-17 09:20 KST · 개별 확인 시각은 항목별 표기</small></div>
         <div class="nx-cb">
           <ul class="nx-linklist" id="source-list"></ul>
         </div>
@@ -501,7 +516,7 @@
   <div class="nx-shell foot-inner">
     <div>
       <p class="foot-brand">NEXA</p>
-      <p class="foot-note">패치·점검·픽업·코드 만료·대회 일정은 전체 페이지 점검 시각인 2026-12-17 09:20(한국 시간)에 각 게임사 공식 공지와 공식 일정 페이지를 대조해 정리했습니다. 개별 일정의 마지막 확인 시점은 각 항목 메모·출처의 원문 게시일을 따르며, 이번에 다시 확인하지 않은 일정은 2026-12-16 10:00 기준을 그대로 둡니다. 원문이 UTC+8·PT로 적힌 일정은 한국 시간으로 환산했고, 환산값은 공지된 날짜를 기준으로 계산한 값입니다. 점검 시간은 연장될 수 있고 패치일은 변경될 수 있습니다. NEXA는 각 게임사와 무관한 비공식 정보 사이트이며, 게임 이름과 상표는 각 권리자에게 있습니다.</p>
+      <p class="foot-note">패치·점검·픽업·코드 만료·대회 일정은 전체 페이지 점검 시각인 2026-12-17 09:20(한국 시간)에 각 게임사 공식 공지와 공식 일정 페이지를 대조해 정리했습니다. 개별 일정의 마지막 확인 시각은 각 카드의 ‘확인’ 배지로 표시하며, 이번에 다시 확인하지 않은 일정은 2026-12-16 10:00 기준을 그대로 둡니다. 코드 만료 일정은 확인 뒤 3일, 그 밖의 일정은 7일이 지나면 ‘확인 필요’로 표시하고 데이터에 있는 공식 URL만 공식 링크로 연결합니다. 원문이 UTC+8·PT로 적힌 일정은 한국 시간으로 환산했고, 환산값은 공지된 날짜를 기준으로 계산한 값입니다. 점검 시간은 연장될 수 있고 패치일은 변경될 수 있습니다. NEXA는 각 게임사와 무관한 비공식 정보 사이트이며, 게임 이름과 상표는 각 권리자에게 있습니다.</p>
     </div>
     <ul class="foot-links">
       <li><a href="{{BASE}}/">NEXA 홈</a></li>
@@ -560,128 +575,164 @@
     event: "이벤트", release: "출시", cup: "대회"
   };
 
+  /* ------------------------------------------------------------ 신선도(기준일) 규칙
+     037-E: 각 일정에는 마지막으로 확인한 시각(checked)이 들어 있습니다.
+     - 2026-12-17 09:20 KST 전체 점검에서 다시 확인한 일정은 그 시각, 나머지는 페이지에 적힌 대로
+       2026-12-16 10:00 KST 기준을 유지합니다(각 일정 데이터의 checked 필드).
+     - 경과 기준: 코드 만료 일정은 3일(72시간), 그 밖의 일정은 7일(168시간).
+     - 기준을 넘으면 ‘확인 필요’ 배지와 함께, 데이터에 이미 있는 공식 URL만 공식 링크로 연결하고
+       없으면 ‘공식 링크 없음(확인 필요)’이라고 적습니다. 링크를 새로 만들지 않습니다. */
+  var CAL_STALE_DAYS_CODE = 3;
+  var CAL_STALE_DAYS_OTHER = 7;
+  /* 데이터에 있는 URL의 호스트만 검사합니다. 공식 도메인이 아니면 공식 링크로 쓰지 않습니다. */
+  function isOfficialUrl(url) {
+    if (!url) return false;
+    var m = /^https?:\/\/([^\/?#]+)/i.exec(String(url));
+    if (!m) return false;
+    var host = m[1].toLowerCase().replace(/:\d+$/, "");
+    if (host === "game.naver.com" && /\/lounge\/WutheringWaves(\/|$)/i.test(String(url))) return true;
+    return /(^|\.)(elementagames\.com|hoyoverse\.com|hoyolab\.com|kurogames\.com|pokemon-home\.com|pokemonkorea\.co\.kr|leagueoflegends\.com)$/i.test(host);
+  }
+  function checkedMsOf(ev) {
+    var raw = ev && ev.checked ? String(ev.checked) : "";
+    var m = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})/.exec(raw);
+    if (!m) return null;
+    var ms = Date.parse(m[1] + "-" + m[2] + "-" + m[3] + "T" + m[4] + ":" + m[5] + ":00+09:00");
+    return isNaN(ms) ? null : ms;
+  }
+  function calStaleDays(ev) { return ev && ev.t === "code" ? CAL_STALE_DAYS_CODE : CAL_STALE_DAYS_OTHER; }
+  function isStaleEvent(ev) {
+    var cms = checkedMsOf(ev);
+    if (cms === null || !state.now) return false;
+    return state.now.getTime() - cms > calStaleDays(ev) * 86400000;
+  }
+  function checkedShort(ev) {
+    var raw = ev && ev.checked ? String(ev.checked) : "";
+    return raw.replace(/ KST$/, "");
+  }
+
   /* ------------------------------------------------------------ 일정 데이터
      start/end: 한국 시간(KST) 표기. 'YYYY-MM-DD' 는 시각 미공지(종일). */
   var EVENTS = [
-    { id: "g-maint", g: "genshin", t: "maint", short: "원신 7.3 점검",
+    { id: "g-maint", g: "genshin", t: "maint", short: "원신 7.3 점검", checked: "2026-12-16 10:00 KST",
       title: "원신 7.3 「그녀가 사랑한 세상」 업데이트 점검",
       start: "2026-12-16T07:00", end: "2026-12-16T12:00",
       note: "예상 5시간 · 점검 보상 원석 300(점검 전 모험 등급 5 이상, 우편 30일) · 7.3부터 iOS 최소 사양 15 · 사전 다운로드 PC 약 10GB·모바일 약 4GB",
       src: "https://gamepatchkr.com/board/genshin/7-3-12-16-07-300-2hpeu", srcName: "원신 7.3 점검 예고 정리(공식 공지 인용)" },
-    { id: "g-open", g: "genshin", t: "patch", short: "원신 7.3 개막",
+    { id: "g-open", g: "genshin", t: "patch", short: "원신 7.3 개막", checked: "2026-12-16 10:00 KST",
       title: "원신 7.3 「그녀가 사랑한 세상」 개막 · 전반 기원 「극야의 첫 여명」",
       start: "2026-12-16T12:00",
       note: "아나스타샤(얼음·활)와 다니카(번개·양손검) 등장 · 버전 기간 2027-01-27까지 (한국 시간 기준)",
       src: "https://www.pickupcal.com/games/genshin/", srcName: "픽업캘린더 — 원신 7.3 기간" },
-    { id: "g-code1", g: "genshin", t: "code", short: "POYMANSXF877 만료",
+    { id: "g-code1", g: "genshin", t: "code", short: "POYMANSXF877 만료", checked: "2026-12-16 10:00 KST",
       title: "원신 POYMANSXF877 코드 만료",
       start: "2026-12-16T01:00",
       note: "원석 20 · 구현의 수정 160 · 추적기·매체 공통 표기 마감 시각",
       src: "https://www.digwow.net/", srcName: "DIGWOW — 원신 리딤코드 목록" },
-    { id: "g-code2", g: "genshin", t: "code", short: "PJ2KEBRAYSRM 만료",
+    { id: "g-code2", g: "genshin", t: "code", short: "PJ2KEBRAYSRM 만료", checked: "2026-12-16 10:00 KST",
       title: "원신 PJ2KEBRAYSRM 코드 만료",
       start: "2026-12-30",
       note: "원석 60 · 모험가의 경험 5 · 추적기마다 12-29~30으로 하루 차이 표기",
       src: "https://www.digwow.net/", srcName: "DIGWOW — 원신 리딤코드 목록" },
 
-    { id: "s-code", g: "starrail", t: "code", short: "HYFXOXO 만료",
+    { id: "s-code", g: "starrail", t: "code", short: "HYFXOXO 만료", checked: "2026-12-17 09:20 KST",
       title: "스타레일 2026HYFXOXO · REDVELVETFR1 코드 만료",
       start: "2026-12-18T00:59",
       note: "성옥 60씩(합 120) · 12-11 공개 · 공식 표기 12-17 23:59(UTC+8) → 한국 시간 12-18 00:59 · 2026HYFXOXO는 일부 계정 오류 제보 있음",
       src: "https://www.hoyolab.com/article/47760658", srcName: "HoYoLAB — HoYoFair 코드 공지(12-11)" },
-    { id: "s-maint", g: "starrail", t: "maint", short: "스타레일 4.8 점검",
+    { id: "s-maint", g: "starrail", t: "maint", short: "스타레일 4.8 점검", checked: "2026-12-16 10:00 KST",
       title: "스타레일 4.8 「필름에서 온 여행객」 업데이트 점검",
       start: "2026-12-23T07:00", end: "2026-12-23T12:00",
       note: "공지 기준 점검은 12-22 22:00~12-23 03:00 UTC · 한국 시간 환산 07:00~12:00 · 젠레스 존 제로 콜라보(엘렌·아스트라 야오), 4.8 기간 로그인 시 아스트라 야오 100% 지급",
       src: "https://gachafans.com/hsr/community/yhpyrnq-honkai-star-rail-4-8-release-date-and-time-december-23-by-re", srcName: "GachaFans — 4.8 지역별 출시 시각" },
-    { id: "s-open", g: "starrail", t: "patch", short: "스타레일 4.8 개막",
+    { id: "s-open", g: "starrail", t: "patch", short: "스타레일 4.8 개막", checked: "2026-12-16 10:00 KST",
       title: "스타레일 4.8 버전 개막",
       start: "2026-12-23T12:00",
       note: "4.7 종료 후 4.8 적용 · 젠레스 존 제로 콜라보 캐릭터가 플레이어블로 합류",
       src: "https://www.gematsu.com/2026/12/honkai-star-rail-version-4-8-update-traveler-from-the-film-reel-launches-december-23", srcName: "Gematsu — 4.8 업데이트 발표" },
 
-    { id: "w-maint", g: "wuwa", t: "maint", short: "명조 4.0 점검",
+    { id: "w-maint", g: "wuwa", t: "maint", short: "명조 4.0 점검", checked: "2026-12-17 09:20 KST",
       title: "명조 4.0 「저물어 가는 고향, 아물지 않은 상처」 업데이트 점검",
       start: "2026-12-22T05:00", end: "2026-12-22T12:00",
       note: "공식 한국어 공지(12-15) 05:00~12:00(시간대 미표기, 7시간) · 영문 공식 공지(12-14) \"2026-12-22 04:00~11:00 (UTC+8)\" → UTC+9 환산 05:00~12:00으로 일치 · 점검 보상 별의 소리 300·결정 용제 2(12-22 05:00 전 캐릭터 생성·우편 해금 계정이 대상) · 사전 다운로드 12-20 11:00(KST, 영문 공지 10:00 UTC+8) · 연장 시 추가 공지 · 영문 공지: wutheringwaves.kurogames.com/en/main/news/detail/5930",
       src: "https://game.naver.com/lounge/WutheringWaves/board/detail/8585476", srcName: "명조 공식 라운지 — 4.0 업데이트 점검 사전 공지" },
-    { id: "w-open", g: "wuwa", t: "patch", short: "명조 4.0 개막",
+    { id: "w-open", g: "wuwa", t: "patch", short: "명조 4.0 개막", checked: "2026-12-17 09:20 KST",
       title: "명조 4.0 개막 · 연간 대형 스토리 「영원을 밝힐 불씨」",
       start: "2026-12-22T12:00",
       note: "4.0 점검 종료(12-22 12:00 KST, 영문 공식 공지 11:00 UTC+8 환산) 시점 개막 · 신 연방·버팔로 산맥 지역, 스트라이더 메카슈트, 신규 캐릭터 안나·루시엘, 엣지러너 콜라보 튜닝 복각",
       src: "https://wuwabase.com/updates/news/4-0-preview-recap/", srcName: "WUWABASE — 4.0 프리뷰 방송 정리" },
 
-    { id: "p-code", g: "silver", t: "code", short: "SILVERPALACE1214 만료",
+    { id: "p-code", g: "silver", t: "code", short: "SILVERPALACE1214 만료", checked: "2026-12-16 10:00 KST",
       title: "실버 팰리스 SILVERPALACE1214 쿠폰 만료",
       start: "2026-12-22T00:59",
       note: "리액터 결정 1,600 · 온스 30,000 · 육성 재료·런칭 장비 3종 · 원문 12-21 23:59(UTC+8) · 캐릭터당 1회 · 보상은 우편 30일",
       src: "https://silverpalace.elementagames.com/ko-kr/news", srcName: "실버 팰리스 공식 공지(출시 프리뷰)" },
-    { id: "p-banner", g: "silver", t: "banner", short: "신데렐라 픽업 종료",
+    { id: "p-banner", g: "silver", t: "banner", short: "신데렐라 픽업 종료", checked: "2026-12-16 10:00 KST",
       title: "실버 팰리스 한정 공연 「개미의 복수」 종료 — 신데렐라",
       start: "2027-01-04T11:59",
       note: "100회 안에 픽업 5성 확정 · 시각은 서버 시간 표기 · 누적 횟수는 다음 한정 공연으로 이월",
       src: "https://silverpalace.elementagames.com/ko-kr/news", srcName: "실버 팰리스 공식 공지(1.0 공연 일정)" },
 
-    { id: "k-mc", g: "pokemon", t: "cup", short: "월간 챌린지 개최",
+    { id: "k-mc", g: "pokemon", t: "cup", short: "월간 챌린지 개최", checked: "2026-12-16 10:00 KST",
       title: "포켓몬 챔피언스 Monthly Challenge Series 2026.12 개최",
       start: "2026-12-18T11:00", end: "2026-12-21T10:59",
       note: "싱글·레귤레이션 M-D · 3전 이상 시 개굴닌자(유대변화)·퀵 쿠폰 100장·칭호 · 엔트리는 12-11 11:00부터",
       src: "https://news.pokemon-home.com/ko/page/886.html", srcName: "포켓몬 공식 뉴스 — Monthly Challenge 2026.12" },
-    { id: "k-gc", g: "pokemon", t: "cup", short: "글로벌 챌린지 개최",
+    { id: "k-gc", g: "pokemon", t: "cup", short: "글로벌 챌린지 개최", checked: "2026-12-16 10:00 KST",
       title: "포켓몬 챔피언스 Global Challenge 2027 III 개최",
       start: "2026-12-25T11:00", end: "2026-12-28T10:59",
       note: "더블·레귤레이션 M-D · 3전 이상 시 오오뉴라·칭호 · PTC2027 출전권 · 엔트리는 12-18 11:00부터",
       src: "https://pokachamp.xyz/news/887", srcName: "포카챔프 — Global Challenge 2027 III 공지 인용" },
-    { id: "k-code", g: "pokemon", t: "code", short: "10M1NTRNR 만료",
+    { id: "k-code", g: "pokemon", t: "code", short: "10M1NTRNR 만료", checked: "2026-12-16 10:00 KST",
       title: "포켓몬 챔피언스 10M1NTRNR 시리얼 코드 만료",
       start: "2026-12-31",
       note: "퀵 쿠폰 100장 · 전 세계 공용 · 계정당 1회 · 보상은 메일 박스",
       src: "https://pokebase.app/pokemon-champions/mystery-codes", srcName: "PokéBase — Mystery Gift 코드" },
-    { id: "k-go", g: "pokemon", t: "event", short: "GO 연동 캠페인 종료",
+    { id: "k-go", g: "pokemon", t: "event", short: "GO 연동 캠페인 종료", checked: "2026-12-16 10:00 KST",
       title: "포켓몬 챔피언스 · Pokémon GO 연동 캠페인 종료",
       start: "2026-12-18T23:59",
       note: "GO에서 잡은 포켓몬을 HOME을 거쳐 원정 → 윌로우박사 코디웨어 세트·트레이닝 티켓 최대 10장 · 12-08 10:00 시작 · 원문 12-18 14:59 UTC",
       src: "https://op.gg/ko/pokemon-champions/gift", srcName: "OP.GG — 포켓몬 챔피언스 선물 목록" },
-    { id: "k-bp", g: "pokemon", t: "event", short: "배틀패스 M-9 종료",
+    { id: "k-bp", g: "pokemon", t: "event", short: "배틀패스 M-9 종료", checked: "2026-12-16 10:00 KST",
       title: "포켓몬 챔피언스 배틀패스 시즌 M-9 종료",
       start: "2027-01-06T10:59",
       note: "2026-12-02 11:00 시작 · 시즌 보상은 기간 안에 수령",
       src: "https://www.pokeginer.com/ko/codes/mystery-gift/", srcName: "Pokeginer — 시즌 M-9 배틀패스 기간" },
 
-    { id: "t-patch", g: "tft", t: "patch", short: "TFT 19.2 패치",
+    { id: "t-patch", g: "tft", t: "patch", short: "TFT 19.2 패치", checked: "2026-12-17 09:20 KST",
       title: "롤토체스 19.2 패치 적용 (한국 서버)",
       start: "2026-12-16",
       note: "라이엇 공식 일정은 PT 12-15, 한국은 12-16 · 공식 패치 노트가 12-15 게시됐고 연말까지 다음 패치 없음(19.3은 1월) · 정확한 점검 시각은 사전 공지로 확정",
       src: "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/", srcName: "롤토체스 공식 — 19.2 패치 노트" },
 
-    { id: "g-quest", g: "genshin", t: "event", short: "7.3 Discord Quest",
+    { id: "g-quest", g: "genshin", t: "event", short: "7.3 Discord Quest", checked: "2026-12-17 09:20 KST",
       title: "원신 7.3 Discord Quest — PC에서 15분 플레이하고 원석 받기",
       start: "2026-12-16T13:00", end: "2026-12-31T00:59",
       note: "공식 공지 표기 12-16 12:00~12-30 23:59(UTC+8) → 한국 시간 12-16 13:00~12-31 00:59 · 보상 원석 20·모라 20,000·정제용 마법 광물 5·영웅의 경험 3 · 90만 명 선착순 · 보상 수령은 2027-01-27 00:59(한국 시간)까지",
       src: "https://genshin.hoyoverse.com/ko/news/detail/168399", srcName: "원신 공식 — 7.3 버전 Discord Quest(12-16)" },
 
-    { id: "a-release", g: "ananta", t: "release", short: "무한대 출시",
+    { id: "a-release", g: "ananta", t: "release", short: "무한대 출시", checked: "2026-12-16 10:00 KST",
       title: "무한대(ANANTA) 전 세계 동시 출시",
       start: "2027-01-15",
       note: "PC·PS5·iOS·Android · 무료 플레이 · 중국 포함 동시 출시 · 출시 시각은 공식 미발표",
       src: "https://prtimes.jp/main/html/rd/p/000000668.000071247.html", srcName: "PR TIMES — 2027-01-15 발표" },
 
-    { id: "past-p-launch", g: "silver", t: "release", short: "실버 팰리스 출시",
+    { id: "past-p-launch", g: "silver", t: "release", short: "실버 팰리스 출시", checked: "2026-12-16 10:00 KST",
       title: "실버 팰리스 1.0 정식 출시",
       start: "2026-12-14",
       note: "글로벌 동시 출시 · 캐릭터 20명 · 활력 상한 240",
       src: "https://silverpalace.elementagames.com/ko-kr/", srcName: "실버 팰리스 공식 사이트" },
-    { id: "past-g-code", g: "genshin", t: "code", short: "7.3 방송 코드 만료",
+    { id: "past-g-code", g: "genshin", t: "code", short: "7.3 방송 코드 만료", checked: "2026-12-16 10:00 KST",
       title: "원신 7.3 방송 코드 3종 만료",
       start: "2026-12-07T13:00",
       note: "THEHEADMAID·CRYOARCHONAFS·THEWORLDSHELOVES · 원석 300 상당",
       src: "https://game8.co/games/Genshin-Impact/archives/642585", srcName: "Game8 — 7.3 코드" },
-    { id: "past-w-code", g: "wuwa", t: "code", short: "4.0 방송 코드 만료",
+    { id: "past-w-code", g: "wuwa", t: "code", short: "4.0 방송 코드 만료", checked: "2026-12-16 10:00 KST",
       title: "명조 4.0 프리뷰 코드 3종 만료",
       start: "2026-12-14T01:00",
       note: "NEWFEDERATION·CHAPTEROFTHEYEAR·MECHREADY · 별의 소리 300 상당",
       src: "https://wuwawiki.com/ko/codes/", srcName: "WuWa Wiki — 코드 기록" },
-    { id: "past-s-code", g: "starrail", t: "code", short: "4.8 방송 코드 만료",
+    { id: "past-s-code", g: "starrail", t: "code", short: "4.8 방송 코드 만료", checked: "2026-12-16 10:00 KST",
       title: "스타레일 4.8 방송 코드 3종 만료",
       start: "2026-12-14T01:00",
       note: "HT4DV8SBYFTB·7SLDDQTSZESF·4A5DU8BBHXT3 · 성옥 300 상당",
@@ -931,20 +982,36 @@
       chip = '<span class="mini-btn" aria-hidden="true">' + esc(endLabel) + ' 지남</span>';
     }
     var live = !past && isRunning(ev);
+    /* 037-E: 기준일(마지막 확인 시각) 배지 — 지난 일정은 ‘확인 필요’로 올리지 않습니다. */
+    var stale = !past && isStaleEvent(ev);
+    var freshTip = "마지막 확인 시각 " + checkedShort(ev) + " KST · " + (stale
+      ? calStaleDays(ev) + "일 경과 — 공식 채널에서 다시 확인해 주세요"
+      : (ev.t === "code" ? CAL_STALE_DAYS_CODE : CAL_STALE_DAYS_OTHER) + "일 기준 이내");
+    var freshBadge = '<span class="fresh" data-state="' + (stale ? "stale" : "fresh") + '" data-checked="' + esc(ev.checked || "") + '" title="' + esc(freshTip) + '">' +
+      (stale ? "확인 필요 · " : "확인 ") + esc(checkedShort(ev)) + '</span>';
+    var freshAct = "";
+    if (stale) {
+      /* 데이터에 이미 있는 URL만 사용합니다. 공식 도메인이 아니면 링크를 만들지 않고 정직하게 표시합니다. */
+      freshAct = isOfficialUrl(ev.src)
+        ? '<a class="mini-btn" data-stale="1" href="' + esc(ev.src) + '" target="_blank" rel="noopener nofollow">공식 링크</a>'
+        : '<span class="mini-btn" data-stale="1" data-official="missing" title="데이터에 공식 URL이 없어 링크를 새로 만들지 않았습니다">공식 링크 없음(확인 필요)</span>';
+    }
     return '' +
-      '<li class="ev' + (past ? " is-past" : "") + (live ? " is-live" : "") + '">' +
+      '<li class="ev' + (past ? " is-past" : "") + (live ? " is-live" : "") + (stale ? " is-stale" : "") + '">' +
         whenCell(ev) +
         '<div class="ev-main">' +
           '<div class="ev-top">' +
             '<span class="gtag" data-g="' + ev.g + '">' + esc(GAMES[ev.g].label) + '</span>' +
             '<span class="ttag" data-t="' + ev.t + '">' + esc(TYPES[ev.t]) + '</span>' +
             (live ? '<span class="ttag ttag--live">진행 중</span>' : '') +
+            freshBadge +
           '</div>' +
           '<p class="ev-title">' + esc(ev.title) + '</p>' +
           '<p class="ev-note">' + note + '</p>' +
         '</div>' +
         '<div class="ev-act">' +
           '<a class="mini-btn" href="' + esc(googleLink(ev)) + '" target="_blank" rel="noopener nofollow">캘린더 추가</a>' +
+          freshAct +
           chip +
         '</div>' +
       '</li>';
@@ -1094,8 +1161,9 @@
         if (ev.t === "patch" && hasTime(ev.start)) hint = "공지된 시각에 개막합니다. 그 전에 재화·일일 숙제를 정리하세요.";
         if (isRunning(ev)) hint = "지금 진행 중입니다. 종료(" + endDateLabel(ev) + ") 전에 남은 일을 정리하세요.";
         var live = isRunning(ev);
-        return '<li data-g="' + ev.g + '"' + (live ? ' class="is-live"' : '') + '><b>' + esc(weekWhen(ev)) + ':</b> ' +
-          (live ? '<span class="ttag ttag--live">진행 중</span> ' : '') + esc(ev.title) +
+        return '<li data-g="' + ev.g + '"' + (live ? ' class="is-live"' : '') + ' data-stale="' + (isStaleEvent(ev) ? '1' : '0') + '"><b>' + esc(weekWhen(ev)) + ':</b> ' +
+          (live ? '<span class="ttag ttag--live">진행 중</span> ' : '') +
+          (isStaleEvent(ev) ? '<span class="fresh" data-state="stale">확인 필요</span> ' : '') + esc(ev.title) +
           ' <span class="nx-sp">· ' + esc(TYPES[ev.t]) + '</span>' +
           (fact ? ' — ' + esc(fact) + '. ' : ' ') +
           (hint ? esc(hint) : '') + '</li>';
@@ -1368,10 +1436,11 @@
     var seen = {};
     var rows = [];
     EVENTS.slice().sort(function (a, b) { return toDate(a.start) - toDate(b.start); }).forEach(function (ev) {
-      if (!ev.src || seen[ev.src]) return;
-      seen[ev.src] = true;
+      var key = ev.src + "|" + (ev.checked || "");
+      if (!ev.src || seen[key]) return;
+      seen[key] = true;
       rows.push('<li><a href="' + esc(ev.src) + '" target="_blank" rel="noopener nofollow">' +
-        esc(ev.srcName || ev.src) + ' <span class="nx-sp">' + esc(monthDayLabel(toDate(ev.start))) + '</span></a></li>');
+        esc(ev.srcName || ev.src) + ' <span class="nx-sp">' + esc(monthDayLabel(toDate(ev.start))) + ' · 확인 ' + esc(checkedShort(ev)) + '</span></a></li>');
     });
     document.getElementById("source-list").innerHTML = rows.join("");
   }
@@ -1457,7 +1526,20 @@
   window.__NEXACAL__ = {
     getViewState: function () {
       return { mode: state.viewMode || computeViewMode(), source: state.viewSource, games: visibleGames() };
-    }
+    },
+    /* 037-E: 신선도 규칙 조회(테스트·검증용) */
+    getFreshness: function () {
+      var nowMs = state.now ? state.now.getTime() : Date.now();
+      return EVENTS.map(function (ev) {
+        return {
+          id: ev.id, t: ev.t, checked: ev.checked || "", src: ev.src || "",
+          official: isOfficialUrl(ev.src), days: calStaleDays(ev),
+          ageHours: checkedMsOf(ev) === null ? null : (nowMs - checkedMsOf(ev)) / 3600000,
+          stale: isStaleEvent(ev), past: isPast(ev)
+        };
+      });
+    },
+    staleRule: { codeDays: CAL_STALE_DAYS_CODE, otherDays: CAL_STALE_DAYS_OTHER }
   };
 
   /* ------------------------------------------------------------ 시작 */

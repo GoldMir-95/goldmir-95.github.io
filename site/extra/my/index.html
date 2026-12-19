@@ -411,6 +411,24 @@
   .my-adv-top { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
   .my-adv-title { margin: 0; font-size: 12.5px; font-weight: 800; line-height: 1.45; }
   .my-adv-why { margin: 0; font-size: 11px; line-height: 1.55; color: var(--text-3); }
+  /* 037-E 마감 우선순위 — 정렬 기준 안내·항목별 우선순위 배지/사유 */
+  .my-prio-guide {
+    margin: 0 0 9px; padding: 8px 10px; border-radius: 9px;
+    border: 1px dashed var(--line-2); background: rgba(255, 255, 255, .02);
+    font-size: 11px; line-height: 1.6; color: var(--text-2);
+  }
+  .my-prio-guide b { color: var(--gold-2); font-weight: 800; }
+  .my-prio {
+    flex: none; display: inline-block; padding: 1px 7px; border-radius: 6px;
+    border: 1px solid var(--line); color: var(--text-2); background: rgba(255, 255, 255, .04);
+    font-style: normal; font-size: 10px; font-weight: 800; letter-spacing: .01em; white-space: nowrap;
+  }
+  .my-prio[data-tier="1"] { color: var(--rose); border-color: rgba(255, 143, 156, .36); background: rgba(255, 143, 156, .1); }
+  .my-prio[data-tier="2"] { color: var(--amber); border-color: rgba(244, 199, 106, .36); background: rgba(244, 199, 106, .1); }
+  .my-prio[data-tier="3"] { color: var(--sky); border-color: rgba(124, 192, 255, .32); background: rgba(124, 192, 255, .09); }
+  .my-adv-prio-why { margin: 0; font-size: 10.5px; line-height: 1.55; color: var(--text-2); }
+  .my-adv-prio-why b { color: var(--text); font-weight: 800; }
+  .my-adv-mini li em.my-prio { margin-right: 4px; vertical-align: 1px; }
   .my-adv-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 3px; }
   .my-adv-tag {
     flex: none; padding: 1px 7px; border-radius: 6px;
@@ -630,6 +648,7 @@
         </div>
         <div class="nx-cb">
           <p class="my-adv-lede" id="adv-ov-line">—</p>
+          <p class="my-prio-guide" id="adv-ov-guide"><b>정렬 기준</b> 마감 임박 우선 · 시각 미확인 별도 표기 · 관심 게임 순서 · 짧은 행동 순</p>
           <ol class="my-adv-mini" id="adv-ov-list"></ol>
           <p class="my-hint" id="adv-ov-empty" hidden>즐겨찾기와 보유 캐릭터를 채우면 브리핑이 더 구체해집니다.</p>
         </div>
@@ -946,6 +965,7 @@
           <button type="button" class="nx-reset" data-adv-refresh>다시 분석</button>
         </div>
         <div class="nx-cb">
+          <p class="my-prio-guide" id="adv-prio-guide"><b>정렬 기준</b> 마감 임박 우선 · 시각 미확인 별도 표기 · 관심 게임 순서 · 짧은 행동 순 — ① 마감 임박(48시간 안 코드 만료·점검 시작·일일/주간 초기화, 마감 가까운 순) → ② 날짜만 있는 일정(시각 미확인) → ③ 관심 게임 순서(즐겨찾기 순) → ④ 짧은 행동 순(코드 복사 1탭 → 일정 확인 → 적은 숙제 → 점검 정리 순). 항목마다 어느 기준으로 이 자리에 왔는지 아래에 적습니다.</p>
           <ol class="my-adv-acts" id="adv-actions"></ol>
           <p class="my-hint" id="adv-actions-more" hidden></p>
           <ul class="my-adv-mini" id="adv-tips" hidden></ul>
@@ -4007,64 +4027,159 @@
     return notes;
   }
 
-  /* ------------------------------------------------------------ 우선순위 */
+  /* ------------------------------------------------------------ 우선순위 (037-E)
+     ‘지금 챙길 우선순위(오늘 할 일)’ 정렬 기준:
+       ① 마감 임박(48시간 안 코드 만료·점검 시작·일일/주간 초기화) — 마감이 가까운 순
+       ② 날짜만 있는 일정(시각 미확인 표기) — 시간이 공지되지 않은 일정
+       ③ 관심 게임 순서 — 즐겨찾기(nexa:favs:v1)에 담은 순서
+       ④ 짧은 행동 순 — 코드 복사(1탭), 일정 확인, 적은 숙제, 점검 정리 순
+     각 항목에 왜 그 자리에 왔는지(우선순위 라벨·사유)를 함께 담아 화면에 표시합니다. */
+  function advFavRank(slug) {
+    var s = advSlugOfCode(slug || "");
+    for (var i = 0; i < state.favs.length; i++) {
+      if (state.favs[i] && state.favs[i].slug === s) return i + 1;
+    }
+    return 0;
+  }
+  function advPrioWhy(a, deadlineText) {
+    var parts = [];
+    if (a.tier === 1) parts.push("① 마감 임박 — " + deadlineText);
+    else if (a.tier === 2) parts.push("② 날짜만 있는 일정 — 시각 미확인(날짜만 공지)");
+    else parts.push(a.favRank > 0 ? "③ 관심 게임 " + a.favRank + "순위" : "③ 관심 게임 외(기본 게임 순서)");
+    parts.push("④ 짧은 행동 — " + a.costLabel);
+    return parts.join(" · ");
+  }
+  function advTierLabel(a) {
+    if (a.tier === 1) return "마감 임박";
+    if (a.tier === 2) return "시각 미확인";
+    return a.favRank > 0 ? "관심 게임 " + a.favRank + "순위" : "관심 게임 외";
+  }
+  function advHoursVal(x) { return (x === null || x === undefined) ? Infinity : x; }
+  function advCompareActions(a, b) {
+    if (a.tier !== b.tier) return a.tier - b.tier;
+    if (a.tier === 1) {
+      /* 마감 임박끼리는 마감이 가까운 순 → 관심 게임 순서 → 짧은 행동 순 */
+      var ah = advHoursVal(a.hours), bh = advHoursVal(b.hours);
+      if (ah !== bh) return ah - bh;
+    }
+    var ar = a.favRank > 0 ? a.favRank : 999, br = b.favRank > 0 ? b.favRank : 999;
+    if (ar !== br) return ar - br;
+    if (a.cost !== b.cost) return a.cost - b.cost;
+    var ah2 = advHoursVal(a.hours), bh2 = advHoursVal(b.hours);
+    if (ah2 !== bh2) return ah2 - bh2;
+    return String(a.title).localeCompare(String(b.title));
+  }
+
   function advActions(snap) {
     var out = [];
+
+    /* ① 마감 임박 — 48시간 안에 닫히는 공식 확인 미사용 코드 */
     var urgent = advCodeGroups(snap.codes.urgent);
     for (var i = 0; i < urgent.length; i++) {
       var grp = urgent[i];
       var info = grp.info || codeExpiry(urgent[i].c || {});
-      var score = 880;
-      if (info.tier === "exact" && info.hours !== null) score = info.hours <= 12 ? 980 - info.hours * 4 : 880 - (info.hours - 12) * 2;
-      else if (info.dday !== null) score = info.dday <= 1 ? 960 - info.dday * 10 : 860 - (info.dday - 1) * 2;
-      else score = 700;
-      out.push({
+      var codeSlug = advSlugOfCode(grp.g);
+      var codeBadge = advCodeBadgeText(info);
+      var codeHours = info.hours;
+      if (codeHours === null || codeHours === undefined) {
+        if (info.dday !== null && info.dday !== undefined) codeHours = Math.max(0, info.dday) * 24;
+      }
+      var a = {
         k: "code",
+        key: "code:" + grp.g,
         tag: "코드",
-        g: advTagKey(advSlugOfCode(grp.g)),
-        score: score,
-        hours: null,
-        badge: advCodeBadgeText(info),
+        g: advTagKey(codeSlug),
+        tier: 1,
+        favRank: advFavRank(codeSlug),
+        cost: 1,
+        costLabel: "코드 복사 1탭",
+        hours: codeHours,
+        badge: codeBadge,
         urgent: info.urgency || "",
         title: grp.label + " 코드 " + (grp.codes.length > 1 ? grp.codes.length + "개 " : "") + "복사",
         why: advRewardText(grp.rewards) + " · " + advCodeDetailText(info),
         codes: grp.codes.slice(0),
-        href: gameOf(advSlugOfCode(grp.g)).href,
+        href: gameOf(codeSlug).href,
         hrefLabel: grp.label + " 열기"
-      });
+      };
+      a.deadlineText = codeBadge;
+      a.prioLabel = advTierLabel(a);
+      a.prioWhy = advPrioWhy(a, codeBadge);
+      out.push(a);
     }
 
-    /* 점검(maint)만 '지금 할 일'로 올립니다 — 패치·픽업은 아래 루트에 시간순으로 둡니다. */
+    /* ① 마감 임박 — 48시간 안에 시작하는 점검(시각이 공지된 일정만). 날짜만 있는 일정은 아래 ②로 올립니다. */
     for (var m = 0; m < snap.events.length; m++) {
       var item = snap.events[m];
       if (item.ev.t !== "maint") continue;
+      if (advIsDateOnly(item.ev.start)) continue;
       if (item.h > ADV_URGENT_HOURS) continue;
       var prep = ADV_PREP[item.ev.g] || ADV_PREP[advSlugOfCode(item.ev.g)] || { short: "남은 일일 숙제 정리", detail: "점검 전 일일 보상 수령" };
-      out.push({
+      var maintSlug = advSlugOfCode(item.ev.g);
+      var ma = {
         k: "maint",
+        key: "maint:" + item.ev.id,
         tag: "점검",
-        g: advTagKey(item.ev.g),
-        score: 760 - item.h,
+        g: advTagKey(maintSlug),
+        tier: 1,
+        favRank: advFavRank(maintSlug),
+        cost: 3,
+        costLabel: "점검 전 정리",
         hours: item.h,
         urgent: advUrgency(item.h),
         title: advGameLabel(item.ev.g) + " 점검 전 " + prep.short,
         why: item.ev.title + " · " + advDuration(item.h) + " 시작" + (prep.detail ? " — " + prep.detail : ""),
-        href: gameOf(advSlugOfCode(item.ev.g)).href,
+        href: gameOf(maintSlug).href,
         hrefLabel: advGameLabel(item.ev.g) + " 열기"
-      });
+      };
+      ma.deadlineText = advDuration(item.h) + " 시작";
+      ma.prioLabel = advTierLabel(ma);
+      ma.prioWhy = advPrioWhy(ma, ma.deadlineText);
+      out.push(ma);
+    }
+
+    /* ② 날짜만 있는 일정 — 시각 미확인 별도 표기 */
+    for (var e0 = 0; e0 < snap.events.length; e0++) {
+      var de = snap.events[e0];
+      if (!advIsDateOnly(de.ev.start)) continue;
+      var dateSlug = advSlugOfCode(de.ev.g);
+      var da = {
+        k: "dateonly",
+        key: "dateonly:" + de.ev.id,
+        tag: "일정",
+        g: advTagKey(dateSlug),
+        tier: 2,
+        favRank: advFavRank(dateSlug),
+        cost: 2,
+        costLabel: "일정 확인",
+        hours: de.h,
+        urgent: "",
+        badge: "시각 미확인",
+        title: de.ev.title + " — 시각 미확인(날짜만 공지)",
+        why: de.ev.title + " · " + eventDateLabel(de.ev.start) + " 종일 · " + advDuration(de.h) + " 뒤 날짜 종료 — 정확한 시각은 공식 공지에서 확인 필요",
+        href: "{{BASE}}/calendar/#tab-list",
+        hrefLabel: "캘린더에서 보기"
+      };
+      da.deadlineText = "시각 미확인";
+      da.prioLabel = advTierLabel(da);
+      da.prioWhy = advPrioWhy(da, "시각 미확인");
+      out.push(da);
     }
 
     for (var d = 0; d < snap.daily.length; d++) {
       var day = snap.daily[d];
       var dayH = day.hours === null || day.hours === undefined ? snap.resetHours : day.hours;
-      var dailyBoost = dayH <= 10 ? (10 - dayH) * 12 : 0;
       var open = [];
       for (var oi = 0; oi < day.open.length && oi < 2; oi++) open.push(day.open[oi].t);
-      out.push({
+      var da2 = {
         k: "daily",
+        key: "daily:" + day.slug,
         tag: "일일",
         g: advTagKey(day.slug),
-        score: 430 + dailyBoost + (snap.favSet[day.slug] ? 10 : 0),
+        tier: dayH <= ADV_URGENT_HOURS ? 1 : 3,
+        favRank: advFavRank(day.slug),
+        cost: Math.max(1, day.left),
+        costLabel: "숙제 " + day.left + "개",
         hours: dayH,
         urgent: advUrgency(dayH),
         title: day.label + " 일일 " + day.left + "개 남음",
@@ -4072,20 +4187,27 @@
         href: gameOf(day.slug).href,
         hrefLabel: day.label + " 열기",
         goto: "tasks"
-      });
+      };
+      da2.deadlineText = advDuration(dayH) + " 초기화";
+      da2.prioLabel = advTierLabel(da2);
+      da2.prioWhy = advPrioWhy(da2, da2.deadlineText);
+      out.push(da2);
     }
 
     for (var w = 0; w < snap.weekly.length; w++) {
       var wk = snap.weekly[w];
       var wkH = wk.hours === null || wk.hours === undefined ? snap.weekHours : wk.hours;
-      var weekBoost = wkH <= 60 ? (60 - wkH) * 2 : 0;
       var wopen = [];
       for (var wi = 0; wi < wk.open.length && wi < 2; wi++) wopen.push(wk.open[wi].t);
-      out.push({
+      var wa = {
         k: "weekly",
+        key: "weekly:" + wk.slug,
         tag: "주간",
         g: advTagKey(wk.slug),
-        score: 330 + weekBoost,
+        tier: wkH <= ADV_URGENT_HOURS ? 1 : 3,
+        favRank: advFavRank(wk.slug),
+        cost: Math.max(1, wk.left),
+        costLabel: "주간 숙제 " + wk.left + "개",
         hours: wkH,
         urgent: advUrgency(wkH),
         title: wk.label + " 주간 " + wk.left + "개 남음",
@@ -4093,15 +4215,14 @@
         href: gameOf(wk.slug).href,
         hrefLabel: wk.label + " 열기",
         goto: "tasks"
-      });
+      };
+      wa.deadlineText = advDuration(wkH) + " 초기화";
+      wa.prioLabel = advTierLabel(wa);
+      wa.prioWhy = advPrioWhy(wa, wa.deadlineText);
+      out.push(wa);
     }
 
-    out.sort(function (a, b) {
-      if (b.score !== a.score) return b.score - a.score;
-      var ah = a.hours === null || a.hours === undefined ? 99999 : a.hours;
-      var bh = b.hours === null || b.hours === undefined ? 99999 : b.hours;
-      return ah - bh;
-    });
+    out.sort(advCompareActions);
     return out;
   }
 
@@ -4307,10 +4428,10 @@
     }
     html += '<ol class="my-adv-mini">';
     for (var j = 0; j < top.length; j++) {
-      html += '<li><b>' + (j + 1) + '</b> ' + esc(top[j].title) + ' — ' + esc(top[j].why) + '</li>';
+      html += '<li><b>' + (j + 1) + '</b> <em class="my-prio" data-tier="' + esc(top[j].tier) + '">' + esc(top[j].prioLabel || "") + '</em> ' + esc(top[j].title) + ' — ' + esc(top[j].why) + '</li>';
     }
     html += '</ol>';
-    html += '<p>마감 시각 · 일일 리셋까지 남은 시간 · 보유 캐릭터를 함께 보고 정한 순서입니다.</p>';
+    html += '<p>정렬 기준: ① 마감 임박(48시간 안 코드 만료·점검 시작·일일/주간 초기화) → ② 날짜만 있는 일정(시각 미확인) → ③ 관심 게임 순서 → ④ 짧은 행동 순으로 정했습니다. 각 항목의 우선순위 근거는 ‘게임 비서 → 지금 챙길 우선순위’에 있습니다.</p>';
     var codes = [];
     for (var c = 0; c < top.length; c++) {
       if (!top[c].codes) continue;
@@ -4473,10 +4594,11 @@
     for (var i = 0; i < actions.length && shown < ADV_ACTION_LIMIT; i++) {
       var a = actions[i];
       shown += 1;
-      html += '<li class="my-adv-act">' +
+      html += '<li class="my-adv-act" data-tier="' + esc(a.tier) + '" data-key="' + esc(a.key || '') + '">' +
         '<span class="my-adv-rank" aria-hidden="true">' + shown + '</span>' +
         '<div class="my-adv-body">' +
           '<div class="my-adv-top">' +
+            '<em class="my-prio" data-tier="' + esc(a.tier) + '">' + esc(a.prioLabel || "") + '</em>' +
             (a.g ? '<span class="gtag" data-g="' + esc(a.g) + '">' + esc(advGameLabel(a.g)) + '</span>' : '') +
             '<span class="my-adv-tag" data-k="' + esc(a.k) + '">' + esc(a.tag) + '</span>' +
             (a.badge ? '<span class="my-dday" data-u="' + esc(a.urgent || '') + '">' + esc(a.badge) + '</span>' :
@@ -4485,6 +4607,7 @@
           '</div>' +
           '<p class="my-adv-title">' + esc(a.title) + '</p>' +
           '<p class="my-adv-why">' + esc(a.why) + '</p>' +
+          (a.prioWhy ? '<p class="my-adv-prio-why">우선순위 근거: ' + esc(a.prioWhy) + '</p>' : '') +
           '<div class="my-adv-btns">' + advActionButtons(a) + '</div>' +
         '</div>' +
       '</li>';
@@ -4660,7 +4783,7 @@
     if (list) {
       var html = "";
       for (var i = 0; i < actions.length && i < 3; i++) {
-        html += '<li><b>' + (i + 1) + '</b> ' + esc(actions[i].title) + '<span>' + esc(actions[i].why) + '</span></li>';
+        html += '<li data-tier="' + esc(actions[i].tier) + '"><b>' + (i + 1) + '</b> <em class="my-prio" data-tier="' + esc(actions[i].tier) + '">' + esc(actions[i].prioLabel || "") + '</em> ' + esc(actions[i].title) + '<span>' + esc(actions[i].why) + '</span></li>';
       }
       list.innerHTML = html;
       list.hidden = !html;
