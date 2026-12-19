@@ -625,6 +625,26 @@
   };
   var GAME_ORDER = ["lol", "tft", "silver-palace", "genshin", "wuwa", "starrail",
     "pokemon", "maplestory", "arc-raiders", "sts2", "ananta"];
+  /* 036-E: 즐겨찾기에 담을 수 있는 나머지 항목 — 피드 항목은 없지만 현재 사이트에 있는 게임 3개와 도구 4개.
+     삭제된 옛 게임 slug는 표시·개수에서 제외하고 저장값은 파괴하지 않습니다. */
+  var FAV_EXTRA = {
+    "palworld-mobile": { name: "팰월드 모바일", short: "팰월드", href: "{{BASE}}/ko/palworld-mobile/" },
+    "gta-6": { name: "GTA 6", short: "GTA 6", href: "{{BASE}}/ko/gta-6/" },
+    "dednet": { name: "PUBG: DED.NET", short: "DED.NET", href: "{{BASE}}/ko/dednet/" },
+    "codes": { name: "리딤 코드 센터", short: "코드", href: "{{BASE}}/codes/" },
+    "calendar": { name: "게임 캘린더", short: "캘린더", href: "{{BASE}}/calendar/" },
+    "feed": { name: "업데이트 피드", short: "피드", href: "{{BASE}}/feed/" },
+    "my": { name: "MY NEXA", short: "MY", href: "{{BASE}}/my/" }
+  };
+  var FAV_ORDER = GAME_ORDER.concat(["palworld-mobile", "gta-6", "dednet", "codes", "calendar", "feed", "my"]);
+  function favMeta(slug) {
+    if (hasOwn(GAMES, slug)) return GAMES[slug];
+    if (hasOwn(FAV_EXTRA, slug)) return FAV_EXTRA[slug];
+    return null;
+  }
+  function isKnownFavSlug(slug) {
+    return typeof slug === "string" && !!favMeta(slug);
+  }
 
   var TYPES = { patch: "패치", release: "출시", balance: "밸런스", event: "이벤트" };
   var TYPE_ORDER = ["patch", "release", "balance", "event"];
@@ -1042,35 +1062,46 @@
   function loadInterestSummary() {
     var favSet = {};
     var calSet = {};
-    var configured = false;
+    var favConfigured = false;
+    var calConfigured = false;
     var favSrc = readInterestSource(LS.favs);
     if (favSrc.ok && Array.isArray(favSrc.value)) {
-      configured = true;
+      var favValid = 0;
       favSrc.value.forEach(function (f) {
         if (!f || typeof f !== "object" || typeof f.slug !== "string") return;
         var slug = f.slug.trim();
-        if (hasOwn(GAMES, slug)) favSet[slug] = true;
+        /* 036-E: 옛 게임 slug는 개수·목록에서 조용히 제외합니다. */
+        if (!isKnownFavSlug(slug)) return;
+        favSet[slug] = true;
+        favValid += 1;
       });
+      /* [] 는 사용자가 모두 해제한 ‘명시적 0개’로 보고, 옛 slug만 남은 배열은 미설정으로 되살립니다. */
+      favConfigured = favValid > 0 || favSrc.value.length === 0;
     } else if (favSrc.ok && favSrc.value !== null) {
       backupCorrupt(LS.favs, favSrc.raw);
     }
     var calSrc = readInterestSource(LS.cal);
     if (calSrc.ok && calSrc.value && typeof calSrc.value === "object" && !Array.isArray(calSrc.value)) {
-      configured = true;
-      Object.keys(calSrc.value).forEach(function (key) {
-        if (calSrc.value[key] !== true) return;
+      var calKeys = Object.keys(calSrc.value);
+      var calKnown = 0;
+      calKeys.forEach(function (key) {
         var slug = resolveCalSlug(key);
-        if (slug) calSet[slug] = true;
+        if (!slug) return;
+        calKnown += 1;
+        if (calSrc.value[key] === true) calSet[slug] = true;
       });
+      /* {} 는 명시적 0개(기존 계약 유지), 옛 slug 키만 남은 지도는 미설정으로 되살립니다. */
+      calConfigured = calKnown > 0 || calKeys.length === 0;
     } else if (calSrc.ok && calSrc.value !== null) {
       backupCorrupt(LS.cal, calSrc.raw);
     }
+    var configured = favConfigured || calConfigured;
     var map = {};
     var list = [];
     var favList = [];
     var calList = [];
     var bothCount = 0;
-    GAME_ORDER.forEach(function (slug) {
+    FAV_ORDER.forEach(function (slug) {
       var inFav = !!favSet[slug];
       var inCal = !!calSet[slug];
       if (inFav) favList.push(slug);
@@ -1447,7 +1478,7 @@
     if (rail) {
       if (n > 0) {
         rail.innerHTML = sum.list.map(function (slug) {
-          var g = GAMES[slug];
+          var g = favMeta(slug) || { name: slug, short: slug, href: "#" };
           var src = sum.map[slug];
           var badge = src === "both" ? "★·일정" : src === "fav" ? "★" : "일정";
           var title = src === "both" ? g.name + " (즐겨찾기 · 캘린더 모두 등록)"
