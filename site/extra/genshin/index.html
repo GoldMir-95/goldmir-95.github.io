@@ -1414,7 +1414,11 @@
       try { var v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; }
     },
     set: function (k, v) {
-      try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 저장 불가 환경 무시 */ }
+      try {
+        var raw = JSON.stringify(v);
+        localStorage.setItem(k, raw);
+        return localStorage.getItem(k) === raw;
+      } catch (e) { return false; }
     }
   };
 
@@ -1473,6 +1477,18 @@
     el.classList.add("show");
     clearTimeout(window._giToast);
     window._giToast = setTimeout(function () { el.classList.remove("show"); }, 2600);
+  }
+
+  /* 초기화 확인 통일: 첫 클릭은 범위 안내만, 5초 안에 한 번 더 누르면 실행 */
+  var _resetConfirm = { key: "", at: 0 };
+  function confirmReset(key, message, action) {
+    var now = Date.now();
+    if (_resetConfirm.key === key && now - _resetConfirm.at < 5000) {
+      _resetConfirm = { key: "", at: 0 }; action(); return true;
+    }
+    _resetConfirm = { key: key, at: now };
+    showToast(message + " — 5초 안에 한 번 더 누르면 실행합니다.");
+    return false;
   }
   function copyText(text, msg) {
     var done = function () { showToast(msg || "복사했습니다."); };
@@ -1748,7 +1764,7 @@
   party = party.filter(function (id) { return !!BY_ID[id]; }).slice(0, 4);
   var pickSlot = -1;
 
-  function saveParty() { LS.set("gi_party", party); }
+  function saveParty() { return LS.set("gi_party", party); }
 
   function renderParty() {
     var box = document.getElementById("party-slots");
@@ -1910,11 +1926,15 @@
   };
 
   window.clearParty = function () {
-    party = [];
-    saveParty();
-    document.getElementById("party-picker").hidden = true;
-    renderParty();
-    showToast("파티를 비웠습니다.");
+    if (!party.length) { showToast("비울 파티가 없습니다."); return; }
+    confirmReset("party", "현재 파티 편성만 비웁니다. 루틴 체크와 메모는 남습니다", function () {
+      var prev = party;
+      party = [];
+      if (!saveParty()) { party = prev; showToast("초기화하지 못했어요 · 이전 편성이 그대로예요. 다시 눌러보세요."); return; }
+      document.getElementById("party-picker").hidden = true;
+      renderParty();
+      showToast("파티를 비웠습니다.");
+    });
   };
 
   window.applyPreset = function (i) {
@@ -2164,14 +2184,17 @@
   };
 
   window.resetRoutine = function () {
-    var now = new Date(), region = serverRegionKey(), win = routineWindows();
-    var keep = {};
-    Object.keys(win).forEach(function (k) { if (k !== region) keep[k] = win[k]; });
-    keep[region] = { day: dayKey(now, region), week: weekKey(now, region), month: monthKey(now, region) };
-    routineState = { _win: keep };
-    LS.set("gi_routine", routineState);
-    renderRoutine();
-    showToast("전체 체크를 해제했습니다.");
+    confirmReset("routine", "현재 지역 루틴 체크만 해제합니다. 다른 지역 기록·파티·메모는 남습니다", function () {
+      var now = new Date(), region = serverRegionKey(), win = routineWindows();
+      var keep = {};
+      Object.keys(win).forEach(function (k) { if (k !== region) keep[k] = win[k]; });
+      keep[region] = { day: dayKey(now, region), week: weekKey(now, region), month: monthKey(now, region) };
+      var prev = routineState;
+      routineState = { _win: keep };
+      if (!LS.set("gi_routine", routineState)) { routineState = prev; showToast("초기화하지 못했어요 · 이전 체크가 그대로예요. 다시 눌러보세요."); return; }
+      renderRoutine();
+      showToast("전체 체크를 해제했습니다.");
+    });
   };
 
   /* ------------------------------------------------------------ 카운트다운 */

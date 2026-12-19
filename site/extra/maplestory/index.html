@@ -1208,15 +1208,54 @@
       msg.innerHTML = '체크한 주간 보스 <b>' + week.length + '종</b>이 12종 제한 안에 있습니다. 남은 칸 ' + (12 - week.length) + '종.';
     }
   }
+
+  /* 초기화 확인 통일: 첫 클릭은 범위 안내만, 5초 안에 한 번 더 누르면 실행 */
+  var _resetConfirm = { key: "", at: 0 };
+  function resetToast(msg) {
+    if (!document.createElement || !document.body) return;
+    var el = document.getElementById("nx-reset-toast");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "nx-reset-toast"; el.setAttribute("role", "status"); el.setAttribute("aria-live", "polite");
+      el.style.cssText = "position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9999;max-width:min(92vw,560px);padding:12px 16px;border-radius:12px;background:#26221D;color:#F5EFE3;font-size:14px;line-height:1.5;box-shadow:0 8px 30px rgba(0,0,0,.35);opacity:0;transition:opacity .2s;pointer-events:none;text-align:center";
+      document.body.appendChild(el);
+    }
+    el.textContent = msg; el.style.opacity = "1";
+    clearTimeout(window._nxResetToast);
+    window._nxResetToast = setTimeout(function () { el.style.opacity = "0"; }, 4200);
+  }
+  function confirmReset(key, message, action) {
+    var now = Date.now();
+    if (_resetConfirm.key === key && now - _resetConfirm.at < 5000) {
+      _resetConfirm = { key: "", at: 0 }; action(); return true;
+    }
+    _resetConfirm = { key: key, at: now };
+    resetToast(message + " — 5초 안에 한 번 더 누르면 실행합니다.");
+    return false;
+  }
   function resetBoss() {
+    if (!Object.keys(state.picked).length && state.party === 1) { resetToast('초기화할 보스 선택이 없습니다.'); return; }
+    confirmReset('maple-boss', '선택한 보스와 파티 인원만 초기화합니다. 루틴 체크와 스타포스 입력은 남습니다', doResetBoss);
+  }
+  function doResetBoss() {
+    var prevPicked = state.picked, prevParty = state.party;
     state.picked = {};
     state.party = 1;
-    saveBoss();
+    if (!saveBoss()) {
+      state.picked = prevPicked; state.party = prevParty;
+      resetToast('초기화하지 못했어요 · 이전 선택이 그대로예요. 다시 눌러보세요.');
+      return;
+    }
     renderParty(); renderBossRows(); computeBoss();
+    resetToast('보스 선택을 초기화했습니다.');
   }
 
   function saveBoss() {
-    try { localStorage.setItem('nexa:maple:boss', JSON.stringify({ picked: state.picked, party: state.party })); } catch (e) {}
+    try {
+      var raw = JSON.stringify({ picked: state.picked, party: state.party });
+      localStorage.setItem('nexa:maple:boss', raw);
+      return localStorage.getItem('nexa:maple:boss') === raw;
+    } catch (e) { return false; }
   }
   function loadBoss() {
     try {
@@ -1386,9 +1425,12 @@
     $('sf-prob').querySelector('tbody').innerHTML = prob;
   }
   function resetSF() {
-    state.sf = { lv: 160, from: 17, to: 22, disc: 0, starCatch: true, shining: false, destroy30: false, free: false, safeguard: false };
-    $('sf-lv').value = '160'; $('sf-disc').value = '0';
-    sfStars(); renderSfOpts(); calcSF();
+    confirmReset('maple-sf', '스타포스 계산 입력값만 기본값으로 되돌립니다. 보스 선택과 루틴 체크는 남습니다', function () {
+      state.sf = { lv: 160, from: 17, to: 22, disc: 0, starCatch: true, shining: false, destroy30: false, free: false, safeguard: false };
+      $('sf-lv').value = '160'; $('sf-disc').value = '0';
+      sfStars(); renderSfOpts(); calcSF();
+      resetToast('스타포스 입력을 초기화했습니다.');
+    });
   }
 
   /* ================= 루틴 ================= */
