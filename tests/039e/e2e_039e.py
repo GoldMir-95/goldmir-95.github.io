@@ -307,6 +307,54 @@ def run_viewport(browser: Browser, base: str, vp_name: str, vp: dict, shots: Pat
             ok(len(recent_items(pg)) == n_before2, "[B] 선택 삭제 되돌리기 복원")
     shot(pg, shots, f"{vp_name}_my_recent_tools")
 
+    # 공간 확보용 실제 MY 삭제 버튼이 미복구 재시도 대상을 덮어쓰지 않는지 (리뷰 #2 반영)
+    now_s = int(pg.evaluate("Date.now()"))
+    set_local(pg, RT_KEY, [{"tool_id": "calendar", "game_slug": "genshin", "last_used_at": now_s - 5000, "use_count": 2}])
+    pg.reload(wait_until="domcontentloaded")
+    pg.wait_for_timeout(350)
+    if pg.locator("#tab-overview").count():
+        pg.click("#tab-overview")
+        pg.wait_for_timeout(150)
+    pg.locator("#recent-tools-list [data-rt-delete]").first.click()
+    pg.wait_for_timeout(200)
+    ok(len(recent_items(pg)) == 0 and pg.locator("#recent-tools-undo").is_visible(),
+       "[B] 최근 도구 단건 삭제 후 저장소 빈 목록 + 되돌리기 안내 표시")
+    fill_base = int(pg.evaluate("Date.now()"))
+    other_games = ["lol", "pokemon", "tft", "silver-palace", "wuwa", "starrail", "maplestory", "sts2"]
+    pg.evaluate("""([games, base]) => {
+      for (let i = 0; i < games.length; i++) {
+        window.__NEXA039__.rt.record('feed', games[i], base - 3000 + i * 100);
+      }
+    }""", [other_games, fill_base])
+    pg.wait_for_timeout(150)
+    ok(len(recent_items(pg)) == 8, "[B] 다른 탭이 피드 게임 필터 8개로 상한을 채움", str(len(recent_items(pg))))
+    pg.locator("#recent-tools-undo-btn").click()
+    pg.wait_for_timeout(200)
+    note_short = pg.locator("#recent-tools-undo-note").inner_text()
+    ok(pg.locator("#recent-tools-undo").is_visible() and "공간 부족" in note_short and
+       pg.locator("#recent-tools-undo-btn").inner_text() == "다시 시도",
+       "[B] 상한이 가득 차면 공간 부족 안내 + ‘다시 시도’ 표시", note_short)
+    freed_key = pg.locator("#recent-tools-list .rt-item").first.get_attribute("data-key")
+    pg.locator("#recent-tools-list [data-rt-delete]").first.click()
+    pg.wait_for_timeout(200)
+    after_free = recent_items(pg)
+    ok(len(after_free) == 7 and freed_key not in [x["tool_id"] + "|" + x["game_slug"] for x in after_free],
+       "[B] 같은 MY 화면의 실제 삭제 버튼으로 공간 확보(저장 7건)", f"{freed_key} {len(after_free)}")
+    ok(pg.locator("#recent-tools-undo").is_visible() and "공간 부족" in pg.locator("#recent-tools-undo-note").inner_text() and
+       pg.locator("#recent-tools-undo-btn").inner_text() == "다시 시도",
+       "[B] 공간 확보용 삭제 후에도 원래 미복구 항목의 ‘다시 시도’ 유지",
+       pg.locator("#recent-tools-undo-note").inner_text() + " / " + pg.locator("#recent-tools-undo-btn").inner_text())
+    pg.locator("#recent-tools-undo-btn").click()
+    pg.wait_for_timeout(200)
+    after_retry = recent_items(pg)
+    keys_retry = [x["tool_id"] + "|" + x["game_slug"] for x in after_retry]
+    ok(len(after_retry) == 8 and len(set(keys_retry)) == 8 and
+       any(x["tool_id"] == "calendar" and x["game_slug"] == "genshin" and x["use_count"] == 2 for x in after_retry),
+       "[B] ‘다시 시도’로 원래 미복구 항목 복구(8건·중복 없음)", str(keys_retry))
+    ok(freed_key not in keys_retry,
+       "[B] 공간 확보용으로 지운 항목은 복구 목록에서 빠지고 8개 상한 유지", f"{freed_key} {keys_retry}")
+    ok(pg.locator("#recent-tools-undo").is_hidden(), "[B] 원래 미복구 항목 복구 후 되돌리기 안내 숨김")
+
     # MY 숙제 체크 기록
     pg.click("#tab-tasks")
     pg.wait_for_timeout(200)

@@ -225,13 +225,23 @@ def main() -> int:
     ret0b = ctx.eval("window.__NEXA039__.rt.undoLast()")
     ok(ret0b is False and "공간 부족" in H.text_of(ctx, "toast") and len(json.loads(H.raw(ctx, RT_KEY))) == 8,
        "[F] (리뷰) 재시도해도 상한이 그대로면 다시 공간 부족 안내·저장 키 8건 유지")
-    ctx.eval("window.__NEXA039__.rt.remove(['feed|lol'], %d)" % now2)
-    ok(len(json.loads(H.raw(ctx, RT_KEY))) == 7, "[F] (리뷰) 공간 확보 후 저장 키 7건")
+    d_free0 = j(ctx, "window.__NEXA039__.rt.deleteKeys(['feed|lol'])")
+    freed0 = json.loads(H.raw(ctx, RT_KEY))
+    ok(d_free0["ok"] and len(d_free0["removed"]) == 1 and len(freed0) == 7 and
+       all(not (x["tool_id"] == "feed" and x["game_slug"] == "lol") for x in freed0),
+       "[F] (리뷰) 공간 확보용 실제 deleteKeys로 1건 삭제(저장 키 7건)", str(d_free0)[:120])
+    ok(H.hidden_of(ctx, "recent-tools-undo") is False and "공간 부족" in H.text_of(ctx, "recent-tools-undo-note") and
+       H.text_of(ctx, "recent-tools-undo-btn") == "다시 시도",
+       "[F] (리뷰) 공간 확보용 삭제가 미복구 대기 이력·‘다시 시도’를 덮어쓰지 않음",
+       H.text_of(ctx, "recent-tools-undo-note") + " / " + H.text_of(ctx, "recent-tools-undo-btn"))
     ret0c = ctx.eval("window.__NEXA039__.rt.undoLast()")
     stored0c = json.loads(H.raw(ctx, RT_KEY))
-    ok(ret0c is True and len(stored0c) == 8 and
+    keys0c = [x["tool_id"] + "|" + x["game_slug"] for x in stored0c]
+    ok(ret0c is True and len(stored0c) == 8 and len(set(keys0c)) == 8 and
        any(x["tool_id"] == "calendar" and x["game_slug"] == "genshin" and x["use_count"] == 2 and x["last_used_at"] == now2 - 5000 for x in stored0c),
        "[F] (리뷰) 공간이 생기면 남겨 둔 항목 재시도로 복구", str(stored0c)[:200])
+    ok("feed|lol" not in keys0c and len(stored0c) == 8,
+       "[F] (리뷰) 공간 확보용으로 지운 항목은 빠지고 나머지 기록·8개 상한 유지", str(keys0c))
     ok(H.hidden_of(ctx, "recent-tools-undo") is True, "[F] (리뷰) 재시도 성공 후 되돌리기 안내 숨김")
 
     # (리뷰 반영) 선택(2건) 삭제 후 일부 1건만 복구되는 경우
@@ -258,12 +268,24 @@ def main() -> int:
     note1 = H.text_of(ctx, "recent-tools-undo-note")
     ok(H.hidden_of(ctx, "recent-tools-undo") is False and "공간 부족" in note1 and "1개" in note1,
        "[F] (리뷰) 복구된 1건은 이력에서 빠지고 미복구 1건만 남아 재시도 가능", note1)
-    ctx.eval("window.__NEXA039__.rt.remove(['feed|%s'], %d)" % (seven[0], now3))
+    del_key = "feed|" + seven[0]
+    d_free1 = j(ctx, "window.__NEXA039__.rt.deleteKeys([%s])" % json.dumps(del_key))
+    freed1 = json.loads(H.raw(ctx, RT_KEY))
+    ok(d_free1["ok"] and len(d_free1["removed"]) == 1 and len(freed1) == 7 and
+       del_key not in [x["tool_id"] + "|" + x["game_slug"] for x in freed1],
+       "[F] (리뷰) 공간 확보용 실제 deleteKeys로 1건 삭제(저장 키 7건)", str(d_free1)[:120])
+    note1b = H.text_of(ctx, "recent-tools-undo-note")
+    ok(H.hidden_of(ctx, "recent-tools-undo") is False and "공간 부족" in note1b and "1개" in note1b and
+       H.text_of(ctx, "recent-tools-undo-btn") == "다시 시도",
+       "[F] (리뷰) 공간 확보용 삭제가 미복구 1건의 재시도 이력을 유지",
+       note1b + " / " + H.text_of(ctx, "recent-tools-undo-btn"))
     ret1b = ctx.eval("window.__NEXA039__.rt.undoLast()")
     stored1b = json.loads(H.raw(ctx, RT_KEY))
     keys1b = [x["tool_id"] + "|" + x["game_slug"] for x in stored1b]
-    ok(ret1b is True and len(stored1b) == 8 and "calendar|wuwa" in keys1b and "codes|genshin" in keys1b,
+    ok(ret1b is True and len(stored1b) == 8 and len(set(keys1b)) == 8 and "calendar|wuwa" in keys1b and "codes|genshin" in keys1b,
        "[F] (리뷰) 미복구 1건 재시도 복구 완료(저장 키 8건)", str(keys1b))
+    ok(del_key not in keys1b and len(stored1b) == 8,
+       "[F] (리뷰) 공간 확보용으로 지운 항목은 빠지고 나머지 기록·8개 상한 유지", str(keys1b))
     ok(H.hidden_of(ctx, "recent-tools-undo") is True, "[F] (리뷰) 미복구 1건까지 복구 후 되돌리기 안내 숨김")
 
     # 저장 실패 보호

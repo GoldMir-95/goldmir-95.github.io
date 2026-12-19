@@ -2267,9 +2267,9 @@
     if (nx039eRtUndo && nx039eRtUndo.items && nx039eRtUndo.items.length) {
       if (undoBox) undoBox.hidden = false;
       var uNote = document.getElementById("recent-tools-undo-note");
-      if (uNote) uNote.textContent = "최근 도구 " + nx039eRtUndo.items.length + "개를 삭제했습니다. 되돌릴 수 있습니다.";
+      if (uNote) uNote.textContent = nx039eRtUndo.note || ("최근 도구 " + nx039eRtUndo.items.length + "개를 삭제했습니다. 되돌릴 수 있습니다.");
       var uBtn = document.getElementById("recent-tools-undo-btn");
-      if (uBtn) uBtn.textContent = "되돌리기";
+      if (uBtn) uBtn.textContent = nx039eRtUndo.note ? "다시 시도" : "되돌리기";
     } else if (undoBox) {
       undoBox.hidden = true;
     }
@@ -2287,12 +2287,19 @@
     if (typeof showToast === "function") { try { showToast(msg); } catch (e) {} }
   }
   function nx039eRtDeleteKeys(keys) {
+    /* 공간 부족으로 미복구 항목이 대기 중일 때의 삭제는 공간 확보용으로 처리해 기존 재시도 이력을 유지합니다. */
+    var pendingShortage = !!(nx039eRtUndo && nx039eRtUndo.items && nx039eRtUndo.items.length && nx039eRtUndo.note);
     var res = nx039eRtRemove(keys, new Date().getTime());
     if (!res.ok) { nx039eRtToast("저장소에 쓸 수 없어 최근 도구를 삭제하지 못했습니다."); nx039eRtRenderMy(); return { ok: false, removed: [] }; }
     if (!res.removed.length) { nx039eRtRenderMy(); return res; }
-    nx039eRtUndo = { items: res.removed };
     nx039eRtSelected = {};
     if (nx039eRtSelectMode) nx039eRtSelectMode = false;
+    if (pendingShortage) {
+      nx039eRtRenderMy();
+      nx039eRtToast("공간 확보를 위해 최근 도구 " + res.removed.length + "개를 삭제했습니다. 남아 있는 미복구 항목을 ‘다시 시도’로 복구할 수 있습니다.");
+      return res;
+    }
+    nx039eRtUndo = { items: res.removed };
     nx039eRtRenderMy();
     nx039eRtToast("최근 도구 " + res.removed.length + "개를 삭제했습니다. 되돌리기로 복구할 수 있습니다.");
     return res;
