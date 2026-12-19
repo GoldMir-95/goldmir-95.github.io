@@ -1142,7 +1142,35 @@
       warn.hidden = true;
     }
   }
+
+  /* 초기화 확인 통일: 첫 클릭은 범위 안내만, 5초 안에 한 번 더 누르면 실행 */
+  var _resetConfirm = { key: "", at: 0 };
+  function resetToast(msg) {
+    if (!document.createElement || !document.body) return;
+    var el = document.getElementById("nx-reset-toast");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "nx-reset-toast"; el.setAttribute("role", "status"); el.setAttribute("aria-live", "polite");
+      el.style.cssText = "position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9999;max-width:min(92vw,560px);padding:12px 16px;border-radius:12px;background:#26221D;color:#F5EFE3;font-size:14px;line-height:1.5;box-shadow:0 8px 30px rgba(0,0,0,.35);opacity:0;transition:opacity .2s;pointer-events:none;text-align:center";
+      document.body.appendChild(el);
+    }
+    el.textContent = msg; el.style.opacity = "1";
+    clearTimeout(window._nxResetToast);
+    window._nxResetToast = setTimeout(function () { el.style.opacity = "0"; }, 4200);
+  }
+  function confirmReset(key, message, action) {
+    var now = Date.now();
+    if (_resetConfirm.key === key && now - _resetConfirm.at < 5000) {
+      _resetConfirm = { key: "", at: 0 }; action(); return true;
+    }
+    _resetConfirm = { key: key, at: now };
+    resetToast(message + " — 5초 안에 한 번 더 누르면 실행합니다.");
+    return false;
+  }
   function resetPlan() {
+    return confirmReset('arc-plan', '플래너 저장값(증강·방패·무기·탄약·퀵유즈·맵)만 지웁니다. 체크리스트 기록은 남습니다', doResetPlan);
+  }
+  function doResetPlan() {
     var removed = false;
     try {
       localStorage.removeItem(PLAN_KEY);
@@ -1179,7 +1207,13 @@
       if (raw) { var p = JSON.parse(raw); if (p && typeof p === 'object') picks = p; }
     } catch (e) {}
   }
-  function saveChecks() { try { localStorage.setItem(CHK_KEY, JSON.stringify(picks)); } catch (e) {} }
+  function saveChecks() {
+    try {
+      var raw = JSON.stringify(picks);
+      localStorage.setItem(CHK_KEY, raw);
+      return localStorage.getItem(CHK_KEY) === raw;
+    } catch (e) { return false; }
+  }
 
   function renderChecks() {
     var host = document.getElementById('chk-groups');
@@ -1212,7 +1246,14 @@
     document.getElementById('chk-bar').style.width = pct + '%';
     document.getElementById('chk-num').textContent = done + ' / ' + total;
   }
-  function resetChecks() { picks = {}; saveChecks(); renderChecks(); }
+  function resetChecks() {
+    if (!Object.keys(picks).length) { resetToast('초기화할 체크 기록이 없습니다.'); return; }
+    confirmReset('arc-checks', '체크리스트 체크 기록만 지웁니다. 플래너 저장값은 남습니다', function () {
+      var prev = picks; picks = {};
+      if (!saveChecks()) { picks = prev; resetToast('초기화하지 못했어요 · 이전 기록이 그대로예요. 다시 눌러보세요.'); return; }
+      renderChecks(); resetToast('체크리스트를 초기화했습니다.');
+    });
+  }
 
   /* ---------------- 맵 · ARC ---------------- */
   function mapMark(m) {

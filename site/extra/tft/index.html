@@ -2497,9 +2497,38 @@
     state.a = a; state.b = b;
     syncComp('a'); syncComp('b'); syncComboHit(); renderCalc();
   }
+
+  /* 초기화 확인 통일: 첫 클릭은 범위 안내만, 5초 안에 한 번 더 누르면 실행 */
+  var _resetConfirm = { key: "", at: 0 };
+  function resetToast(msg) {
+    if (!document.createElement || !document.body) return;
+    var el = document.getElementById("nx-reset-toast");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "nx-reset-toast"; el.setAttribute("role", "status"); el.setAttribute("aria-live", "polite");
+      el.style.cssText = "position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9999;max-width:min(92vw,560px);padding:12px 16px;border-radius:12px;background:#26221D;color:#F5EFE3;font-size:14px;line-height:1.5;box-shadow:0 8px 30px rgba(0,0,0,.35);opacity:0;transition:opacity .2s;pointer-events:none;text-align:center";
+      document.body.appendChild(el);
+    }
+    el.textContent = msg; el.style.opacity = "1";
+    clearTimeout(window._nxResetToast);
+    window._nxResetToast = setTimeout(function () { el.style.opacity = "0"; }, 4200);
+  }
+  function confirmReset(key, message, action) {
+    var now = Date.now();
+    if (_resetConfirm.key === key && now - _resetConfirm.at < 5000) {
+      _resetConfirm = { key: "", at: 0 }; action(); return true;
+    }
+    _resetConfirm = { key: key, at: now };
+    resetToast(message + " — 5초 안에 한 번 더 누르면 실행합니다.");
+    return false;
+  }
   function resetCalc() {
-    state.a = null; state.b = null;
-    syncComp('a'); syncComp('b'); syncComboHit(); renderCalc();
+    if (!state.a && !state.b) { resetToast('초기화할 재료 선택이 없습니다.'); return; }
+    confirmReset('tft-calc', '선택한 재료 2개만 초기화합니다. 다른 화면 선택은 남습니다', function () {
+      state.a = null; state.b = null;
+      syncComp('a'); syncComp('b'); syncComboHit(); renderCalc();
+      resetToast('재료 선택을 초기화했습니다.');
+    });
   }
 
   function renderItems() {

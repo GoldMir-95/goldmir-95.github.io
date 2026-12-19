@@ -1006,7 +1006,37 @@
     var ps = byId('potion-sub');
     if (ps) ps.textContent = c.ko + ' 전용 ' + c.potions.length + '종';
   }
-  function resetTier() { state.tier = 'all'; renderTierFilters(); renderCards(); }
+
+  /* 초기화 확인 통일: 첫 클릭은 범위 안내만, 5초 안에 한 번 더 누르면 실행 */
+  var _resetConfirm = { key: "", at: 0 };
+  function resetToast(msg) {
+    if (!document.createElement || !document.body) return;
+    var el = document.getElementById("nx-reset-toast");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "nx-reset-toast"; el.setAttribute("role", "status"); el.setAttribute("aria-live", "polite");
+      el.style.cssText = "position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9999;max-width:min(92vw,560px);padding:12px 16px;border-radius:12px;background:#26221D;color:#F5EFE3;font-size:14px;line-height:1.5;box-shadow:0 8px 30px rgba(0,0,0,.35);opacity:0;transition:opacity .2s;pointer-events:none;text-align:center";
+      document.body.appendChild(el);
+    }
+    el.textContent = msg; el.style.opacity = "1";
+    clearTimeout(window._nxResetToast);
+    window._nxResetToast = setTimeout(function () { el.style.opacity = "0"; }, 4200);
+  }
+  function confirmReset(key, message, action) {
+    var now = Date.now();
+    if (_resetConfirm.key === key && now - _resetConfirm.at < 5000) {
+      _resetConfirm = { key: "", at: 0 }; action(); return true;
+    }
+    _resetConfirm = { key: key, at: now };
+    resetToast(message + " — 5초 안에 한 번 더 누르면 실행합니다.");
+    return false;
+  }
+  function resetTier() {
+    if (state.tier === 'all') { resetToast('이미 전체 보기입니다.'); return; }
+    confirmReset('sts2-tier', '티어 필터만 전체 보기로 바꿉니다. 덱 빌더 선택은 남습니다', function () {
+      state.tier = 'all'; renderTierFilters(); renderCards();
+    });
+  }
 
   /* ---------------- 유물 · 포션 ---------------- */
   function renderRelics() {
@@ -1072,7 +1102,14 @@
     if (i >= 0) arr.splice(i, 1); else arr.push(name);
     renderBuilder();
   }
-  function clearPicks() { state.picks[state.buildChar + ':' + state.arch] = []; renderBuilder(); }
+  function clearPicks() {
+    var key = state.buildChar + ':' + state.arch;
+    if (!(state.picks[key] || []).length) { resetToast('비울 덱 선택이 없습니다.'); return; }
+    confirmReset('sts2-picks', '지금 캐릭터·아키타입 덱 선택만 비웁니다. 다른 덱 선택은 남습니다', function () {
+      state.picks[key] = []; renderBuilder();
+      resetToast('덱 선택을 비웠습니다.');
+    });
+  }
 
   /* 빌더 통계: 비용 0·X·미확인·고정(숫자)을 분리한다.
      평균은 숫자 비용(0 포함)만으로 내고 X·누락은 제외하며, 계산 대상이

@@ -1200,7 +1200,11 @@
       try { var v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; }
     },
     set: function (k, v) {
-      try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 저장 불가 환경 무시 */ }
+      try {
+        var raw = JSON.stringify(v);
+        localStorage.setItem(k, raw);
+        return localStorage.getItem(k) === raw;
+      } catch (e) { return false; }
     }
   };
 
@@ -1248,6 +1252,18 @@
     el.classList.add("show");
     clearTimeout(window._wuToast);
     window._wuToast = setTimeout(function () { el.classList.remove("show"); }, 2400);
+  }
+
+  /* 초기화 확인 통일: 첫 클릭은 범위 안내만, 5초 안에 한 번 더 누르면 실행 */
+  var _resetConfirm = { key: "", at: 0 };
+  function confirmReset(key, message, action) {
+    var now = Date.now();
+    if (_resetConfirm.key === key && now - _resetConfirm.at < 5000) {
+      _resetConfirm = { key: "", at: 0 }; action(); return true;
+    }
+    _resetConfirm = { key: key, at: now };
+    showToast(message + " — 5초 안에 한 번 더 누르면 실행합니다.");
+    return false;
   }
   function copyText(text, msg) {
     var done = function () { showToast(msg || "복사했습니다."); };
@@ -1566,7 +1582,7 @@
   var party = normalizeParty(LS.get("wu_party", null));
   var pickSlot = -1;
 
-  function saveParty() { LS.set("wu_party", party.slice(0, 3)); }
+  function saveParty() { return LS.set("wu_party", party.slice(0, 3)); }
 
   function closePicker() {
     pickSlot = -1;
@@ -1750,12 +1766,15 @@
   };
 
   window.clearParty = function () {
-    party = [null, null, null];
-    pickSlot = -1;
-    saveParty();
-    document.getElementById("party-picker").hidden = true;
-    renderParty();
-    showToast("파티를 비웠습니다.");
+    if (!party.some(function (x) { return !!x; })) { showToast("비울 파티가 없습니다."); return; }
+    confirmReset("party", "현재 파티 편성만 비웁니다. 루틴 체크와 메모는 남습니다", function () {
+      var prev = party, prevSlot = pickSlot;
+      party = [null, null, null]; pickSlot = -1;
+      if (!saveParty()) { party = prev; pickSlot = prevSlot; showToast("초기화하지 못했어요 · 이전 편성이 그대로예요. 다시 눌러보세요."); return; }
+      document.getElementById("party-picker").hidden = true;
+      renderParty();
+      showToast("파티를 비웠습니다.");
+    });
   };
 
   window.applyPreset = function (i) {
@@ -1872,10 +1891,13 @@
   };
 
   window.resetRoutine = function () {
-    routineState = { _day: dayKey(new Date()), _week: weekKey(new Date()) };
-    LS.set("wu_routine", routineState);
-    renderRoutine();
-    showToast("전체 체크를 해제했습니다.");
+    confirmReset("routine", "루틴 체크만 해제합니다. 파티 편성과 메모는 남습니다", function () {
+      var prev = routineState;
+      routineState = { _day: dayKey(new Date()), _week: weekKey(new Date()) };
+      if (!LS.set("wu_routine", routineState)) { routineState = prev; showToast("초기화하지 못했어요 · 이전 체크가 그대로예요. 다시 눌러보세요."); return; }
+      renderRoutine();
+      showToast("전체 체크를 해제했습니다.");
+    });
   };
 
   /* ------------------------------------------------------------- 리딤 코드 */
