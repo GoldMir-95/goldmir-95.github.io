@@ -2569,9 +2569,10 @@ def run_home_v3_final_regressions() -> int:
 
     # 5) 빌드 산출물(3언어) 마크업 확인: 실제 기능 표기 · Undo · Back-to-top · Fold
     for code, expected_feat in (
-        ("ko", ("증강 비교 · 챔피언 티어", "리딤 코드 · 캐릭터 도감", "캐릭터 도감 · 공략 가이드", "아이템 조합 · 메타 덱")),
-        ("en", ("Augment picker · Tier list", "Redeem codes · Characters", "Character codex · Guides", "Item recipes · Meta comps")),
-        ("zh-hant", ("強化比較 · 英雄梯度", "兌換碼 · 角色圖鑑", "角色圖鑑 · 攻略指南", "裝備合成 · 版本陣容")),
+        # PR #61([035] home-label)에서 홈 TFT 카드 문구가 ‘19.1 과거 덱’으로 바뀐 데 맞춘 기대값 (035-E)
+        ("ko", ("증강 비교 · 챔피언 티어", "리딤 코드 · 캐릭터 도감", "캐릭터 도감 · 공략 가이드", "아이템 조합 · 19.1 과거 덱")),
+        ("en", ("Augment picker · Tier list", "Redeem codes · Characters", "Character codex · Guides", "Item recipes · Past comps (19.1)")),
+        ("zh-hant", ("強化比較 · 英雄梯度", "兌換碼 · 角色圖鑑", "角色圖鑑 · 攻略指南", "裝備合成 · 19.1 過去陣容")),
     ):
         html = (ROOT / "dist" / code / "index.html").read_text(encoding="utf-8")
         for feat in expected_feat:
