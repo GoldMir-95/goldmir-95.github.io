@@ -2422,8 +2422,13 @@ function likeMission(slug) {
 }
 
 /* ------------------------------------------------ 탭 ---------------------------------------------------- */
-function switchTab(tab) {
+function switchTab(tab, fromHash) {
   currentTab = tab;
+  if (!fromHash) {
+    /* 탭을 해시에 남겨 공유·새로고침 때 복원되게 합니다. 파티 공유 해시(#party=)는 보존합니다. */
+    const party = (location.hash || "").match(/(party2?=[^&]*)/);
+    try { history.replaceState(null, "", "#tab-" + tab + (party ? "&" + party[1] : "")); } catch (e) {}
+  }
   document.querySelectorAll(".nx-tab").forEach(btn => {
     const on = btn.dataset.tab === tab;
     btn.classList.toggle("active", on);
@@ -2443,9 +2448,9 @@ function goTab(tab) {
 /* 다른 페이지에서 #tab-roster 처럼 들어올 때 해당 탭을 바로 엽니다. */
 function openTabFromLocation() {
   const fromQuery = (location.search.match(/[?&]tab=([a-z]+)/) || [])[1];
-  const fromHash = (location.hash.match(/^#(?:tab-)?(roster|search|combat|routine|cipher|board|guides)$/) || [])[1];
+  const fromHash = (location.hash.match(/^#(?:tab-)?(roster|search|combat|routine|cipher|board|guides)(?:&|$)/) || [])[1];
   const target = fromQuery || fromHash;
-  if (target && document.getElementById("tab-" + target)) switchTab(target);
+  if (target && document.getElementById("tab-" + target)) switchTab(target, true);
 }
 
 /* ------------------------------------------------ 추리 도구 --------------------------------------------- */
@@ -2691,9 +2696,9 @@ let pendingConfirm = { key: "", at: 0 };
 
 function clearOwnedRoster() {
   if (!ownedIds.length) { showToast("보유로 체크한 캐릭터가 없습니다."); return; }
-  confirmTwice("owned", "보유 표시 " + ownedIds.length + "명을 모두 해제합니다", () => {
-    ownedIds = [];
-    writeStoredJson(LS_OWNED, ownedIds);
+  confirmTwice("owned", "보유 표시 " + ownedIds.length + "명만 모두 해제합니다. 현재 편성과 저장 파티는 남습니다", () => {
+    const prevOwned = ownedIds; ownedIds = [];
+    if (!writeStoredJson(LS_OWNED, ownedIds)) { ownedIds = prevOwned; showToast("초기화하지 못했어요 · 이전 기록이 그대로예요. 다시 눌러보세요."); return; }
     renderRoster();
     syncModalOwned();
     renderSquadDiagnosis();
@@ -2840,8 +2845,8 @@ function squadTeamNo(name) {
 /* 두 팀 편성은 sp_squad2 하나에 모아 저장합니다. sp_squad(1팀)는 기존 저장과 호환되게 그대로 둡니다. */
 function persistDuo() {
   const ok = writeStoredJson(LS_SQUAD2, { mode: squadMode, team1: selectedSquad, team2: selectedSquad2 });
-  writeStoredJson("sp_squad", selectedSquad);
-  return ok;
+  const ok2 = writeStoredJson("sp_squad", selectedSquad);
+  return ok && ok2;
 }
 
 function sanitizeTeam(list, limit) {
@@ -2989,11 +2994,22 @@ function toggleSquadMember(name) {
 }
 
 function clearSquad() {
-  if (isDuo() && activeTeam === 2) selectedSquad2 = [];
-  else selectedSquad = [];
-  persistDuo();
-  renderSquad();
-  showToast(isDuo() ? teamLabel(activeTeam) + " 편성을 비웠습니다." : "파티 편성을 비웠습니다.");
+  const cur = (isDuo() && activeTeam === 2) ? selectedSquad2 : selectedSquad;
+  if (!cur.length) { showToast("비울 편성이 없습니다."); return; }
+  const scope = isDuo() ? teamLabel(activeTeam) + " 편성만 비웁니다. 다른 팀·보유 표시·저장 파티는 남습니다"
+                        : "현재 파티 편성만 비웁니다. 보유 표시와 저장 파티는 남습니다";
+  confirmTwice("squad", scope, () => {
+    const prev1 = selectedSquad, prev2 = selectedSquad2;
+    if (isDuo() && activeTeam === 2) selectedSquad2 = [];
+    else selectedSquad = [];
+    if (!persistDuo()) {
+      selectedSquad = prev1; selectedSquad2 = prev2;
+      showToast("초기화하지 못했어요 · 이전 편성이 그대로예요. 다시 눌러보세요.");
+      return;
+    }
+    renderSquad();
+    showToast(isDuo() ? teamLabel(activeTeam) + " 편성을 비웠습니다." : "파티 편성을 비웠습니다.");
+  });
 }
 
 /* 역할 4칸을 채운 참고용 편성 — 무료 캐릭터를 먼저 쓰고, 빈 역할은 목록 순서로 채웁니다.
@@ -3585,14 +3601,44 @@ function restoreBoard() {
 }
 
 /* ------------------------------------------------ 모달 -------------------------------------------------- */
-function openVersionModal() { document.getElementById("version-modal").classList.add("open"); }
+/* modal-history:start — 모달이 열린 동안 히스토리 항목을 하나 쌓아
+   뒤로가기가 페이지를 나가지 않고 모달만 닫게 합니다. URL은 그대로 둬
+   #tab-*·#party= 해시와 충돌하지 않습니다. 다른 모달로 갈아탈 때는
+   항목을 새로 쌓지 않고 교체합니다. */
+let modalHistId = null;
+let modalPopClosing = false;
+function noteModalOpen(id) {
+  if (modalHistId === id) return;
+  try {
+    if (modalHistId) history.replaceState({ nexaModal: id }, "", location.href);
+    else history.pushState({ nexaModal: id }, "", location.href);
+  } catch (e) {}
+  modalHistId = id;
+}
+function closeModal(id) {
+  const el = document.getElementById(id);
+  const wasOpen = el.classList.contains("open");
+  el.classList.remove("open");
+  if (wasOpen && modalHistId === id) {
+    modalHistId = null;
+    if (!modalPopClosing) { try { history.back(); } catch (e) {} }
+  }
+}
+window.addEventListener("popstate", () => {
+  if (!modalHistId) return;
+  modalPopClosing = true;
+  closeModal(modalHistId);
+  modalPopClosing = false;
+});
+/* modal-history:end */
+function openVersionModal() { document.getElementById("version-modal").classList.add("open"); noteModalOpen("version-modal"); }
 function openReportModal() {
   const t = document.getElementById("report-title");
   if (!t.value) t.value = currentQuery;
   document.getElementById("report-modal").classList.add("open");
+  noteModalOpen("report-modal");
   setTimeout(() => t.focus(), 30);
 }
-function closeModal(id) { document.getElementById(id).classList.remove("open"); }
 
 /* --------------------------------------------- 캐릭터 상세 모달 ------------------------------------------ */
 let charModalName = "";
@@ -3603,6 +3649,7 @@ function openCharModal(name) {
   charModalName = name;
   renderCharModal();
   document.getElementById("char-modal").classList.add("open");
+  noteModalOpen("char-modal");
 }
 
 function charModalSquad() {

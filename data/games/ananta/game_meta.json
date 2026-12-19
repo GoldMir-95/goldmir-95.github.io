@@ -18,7 +18,7 @@
   },
   "title_romanized": "ANANTA",
   "former_title": "Project Mugen",
-  "release_date": "2027-01-15T00:00:00Z",
+  "release_date": "2027-01-15T00:00:00+09:00",
   "release_date_display": {
     "ko": "2027년 1월 15일 (금)",
     "en": "January 15, 2027 (Fri)",
@@ -27,9 +27,9 @@
   "release_date_status": "confirmed",
   "release_time_confirmed": false,
   "release_time_note": {
-    "ko": "출시 시각(시간대)과 사전 다운로드 일정은 아직 발표되지 않았습니다. 카운트다운은 날짜만 확정된 상태라 2027-01-15 00:00 UTC를 기준으로 표시합니다.",
-    "en": "The exact launch hour and pre-load schedule are not announced. Only the date is confirmed, so the countdown uses 2027-01-15 00:00 UTC.",
-    "zh-Hant": "上市時刻與預先下載時程尚未公布。僅日期確定，倒數以 2027-01-15 00:00 UTC 為基準。"
+    "ko": "출시 시각(시간대)과 사전 다운로드 일정은 아직 발표되지 않았습니다. 카운트다운은 날짜만 확정된 상태라 한국 날짜 기준 2027-01-15 00:00(한국 시간 자정)으로 표시합니다.",
+    "en": "The exact launch hour and pre-load schedule are not announced. Only the date is confirmed, so the countdown uses 2027-01-15 00:00 KST (Korean date).",
+    "zh-Hant": "上市時刻與預先下載時程尚未公布。僅日期確定，倒數以韓國日期 2027-01-15 00:00（韓國時間午夜）為基準。"
   },
   "developer": "Naked Rain",
   "publisher": "NetEase Games",

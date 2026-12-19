@@ -470,7 +470,7 @@
           <span class="hintx">Combat Mk.1·Mk.2, Tactical Mk.2, Looting Mk.3(Survivor) 등 · 무게 7.0</span>
         </div>
         <div class="eq-row">
-          <b>Heavy Shield</b><span class="val">80</span><span class="val hide-m">52.5%</span><span class="val hide-m">-15%</span>
+          <b>Heavy Shield</b><span class="val">90</span><span class="val hide-m">52.5%</span><span class="val hide-m">-10%</span>
           <span class="hintx">Combat Mk.2·Mk.3(Aggressive), Tactical Mk.3(Defensive), Looting Mk.3(Safekeeper) · 무게 9.0</span>
         </div>
         <div class="eq-row" style="border-top:1px solid var(--line)">
@@ -639,7 +639,7 @@
   <div class="nx-shell foot-inner">
     <div>
       <p class="foot-brand">NEXA</p>
-      <p class="foot-note">무기·탄약·방패·증강 수치는 ARC Raiders 위키 표(2.9.0 반영), 버전·컨디션·일정은 공식 패치 노트(2.9.0 · 2.10.0)를 근거로 정리했습니다. PvE/PvP 티어는 RATWATCH.GG·gamer-guides·SavyGames 등 커뮤니티 집계를 종합한 편집 판단이며, 매체마다 등급이 다릅니다. NEXA는 Embark Studios와 무관한 비공식 정보 사이트이고, 게임 이름과 상표는 각 권리자에게 있습니다.</p>
+      <p class="foot-note">무기·탄약·증강 수치는 ARC Raiders 위키 표(2.9.0 반영), 방패 수치는 공식 패치 노트(2.0 이속 패널티 · 2.3.0 Heavy Shield 충전 90)와 위키 표를, 버전·컨디션·일정은 공식 패치 노트(2.9.0 · 2.10.0)를 근거로 정리했습니다. PvE/PvP 티어는 RATWATCH.GG·gamer-guides·SavyGames 등 커뮤니티 집계를 종합한 편집 판단이며, 매체마다 등급이 다릅니다. NEXA는 Embark Studios와 무관한 비공식 정보 사이트이고, 게임 이름과 상표는 각 권리자에게 있습니다.</p>
     </div>
     <ul class="foot-links">
       <li><a href="{{BASE}}/">NEXA 홈</a></li>
@@ -760,13 +760,13 @@
   var SHIELDS = [
     { id: 'light', n: 'Light Shield', charge: 40, mit: '40%', w: 5.0 },
     { id: 'medium', n: 'Medium Shield', charge: 70, mit: '42.5%', w: 7.0 },
-    { id: 'heavy', n: 'Heavy Shield', charge: 80, mit: '52.5%', w: 9.0 }
+    { id: 'heavy', n: 'Heavy Shield', charge: 90, mit: '52.5%', w: 9.0 }
   ];
   var QUICK = ['밴디지', '실드 리차저', '연막 수류탄', '아드레날린 샷', '제세동기', '울프팩 수류탄', '시커 수류탄', '스냅 블라스트', '라이더 툴', '레이더 해치 키'];
   var CHECKS = [
     { g: '출격 전 (스퍼란자)', items: [
       { k: 'aug', t: '증강 장착 확인', d: '무게 한도·방패 호환·인벤 칸이 여기서 정해집니다. 탑사이드에서는 교체 불가.' },
-      { k: 'shield', t: '방패 충전', d: '경량 40 · 중형 70 · 중량 80. 내구도가 닳았으면 워크숍에서 수리.' },
+      { k: 'shield', t: '방패 충전', d: '경량 40 · 중형 70 · 중량 90. 내구도가 닳았으면 워크숍에서 수리.' },
       { k: 'ammo1', t: '주무기 탄약 지참', d: '경량 100 · 중형 80 · 중량 60 · 산탄 20 · 에너지 5클립 · 런처 24발이 한 스택.' },
       { k: 'ammo2', t: '보조무기 탄약 따로', d: '탄약 종류가 다르면 무게와 칸을 따로 씁니다. 경량+중량 조합이 가장 흔합니다.' },
       { k: 'meds', t: '밴디지 5 · 실드 리차저 5', d: '퀵유즈 슬롯당 5개까지 겹칩니다. 실드 리차저가 밴디지보다 먼저 떨어지는 판이 많습니다.' },
@@ -992,11 +992,35 @@
     document.getElementById('modal-box').innerHTML = h;
     document.getElementById('modal').classList.add('open');
     document.body.style.overflow = 'hidden';
+    noteModalOpen();
+  }
+  /* modal-history:start — 모달이 열린 동안 히스토리 항목을 하나 쌓아
+     뒤로가기가 페이지를 나가지 않고 모달만 닫게 합니다. URL은 그대로 둬
+     기존 #tab-* 해시 라우팅과 충돌하지 않습니다. */
+  var modalHistOpen = false;
+  var modalPopClosing = false;
+  function noteModalOpen() {
+    if (modalHistOpen) return;
+    modalHistOpen = true;
+    try { history.pushState({ nexaModal: 'arc-detail' }, '', location.href); } catch (e) {}
   }
   function closeModal() {
-    document.getElementById('modal').classList.remove('open');
+    var el = document.getElementById('modal');
+    var wasOpen = el.classList.contains('open');
+    el.classList.remove('open');
     document.body.style.overflow = '';
+    if (wasOpen && modalHistOpen) {
+      modalHistOpen = false;
+      if (!modalPopClosing) { try { history.back(); } catch (e) {} }
+    }
   }
+  window.addEventListener('popstate', function () {
+    if (!modalHistOpen) return;
+    modalPopClosing = true;
+    closeModal();
+    modalPopClosing = false;
+  });
+  /* modal-history:end */
 
   /* ---------------- 플래너 ---------------- */
   var PLAN_KEY = 'nexa:arc:planner:v1';
@@ -1118,7 +1142,35 @@
       warn.hidden = true;
     }
   }
+
+  /* 초기화 확인 통일: 첫 클릭은 범위 안내만, 5초 안에 한 번 더 누르면 실행 */
+  var _resetConfirm = { key: "", at: 0 };
+  function resetToast(msg) {
+    if (!document.createElement || !document.body) return;
+    var el = document.getElementById("nx-reset-toast");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "nx-reset-toast"; el.setAttribute("role", "status"); el.setAttribute("aria-live", "polite");
+      el.style.cssText = "position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9999;max-width:min(92vw,560px);padding:12px 16px;border-radius:12px;background:#26221D;color:#F5EFE3;font-size:14px;line-height:1.5;box-shadow:0 8px 30px rgba(0,0,0,.35);opacity:0;transition:opacity .2s;pointer-events:none;text-align:center";
+      document.body.appendChild(el);
+    }
+    el.textContent = msg; el.style.opacity = "1";
+    clearTimeout(window._nxResetToast);
+    window._nxResetToast = setTimeout(function () { el.style.opacity = "0"; }, 4200);
+  }
+  function confirmReset(key, message, action) {
+    var now = Date.now();
+    if (_resetConfirm.key === key && now - _resetConfirm.at < 5000) {
+      _resetConfirm = { key: "", at: 0 }; action(); return true;
+    }
+    _resetConfirm = { key: key, at: now };
+    resetToast(message + " — 5초 안에 한 번 더 누르면 실행합니다.");
+    return false;
+  }
   function resetPlan() {
+    return confirmReset('arc-plan', '플래너 저장값(증강·방패·무기·탄약·퀵유즈·맵)만 지웁니다. 체크리스트 기록은 남습니다', doResetPlan);
+  }
+  function doResetPlan() {
     var removed = false;
     try {
       localStorage.removeItem(PLAN_KEY);
@@ -1155,7 +1207,13 @@
       if (raw) { var p = JSON.parse(raw); if (p && typeof p === 'object') picks = p; }
     } catch (e) {}
   }
-  function saveChecks() { try { localStorage.setItem(CHK_KEY, JSON.stringify(picks)); } catch (e) {} }
+  function saveChecks() {
+    try {
+      var raw = JSON.stringify(picks);
+      localStorage.setItem(CHK_KEY, raw);
+      return localStorage.getItem(CHK_KEY) === raw;
+    } catch (e) { return false; }
+  }
 
   function renderChecks() {
     var host = document.getElementById('chk-groups');
@@ -1188,7 +1246,14 @@
     document.getElementById('chk-bar').style.width = pct + '%';
     document.getElementById('chk-num').textContent = done + ' / ' + total;
   }
-  function resetChecks() { picks = {}; saveChecks(); renderChecks(); }
+  function resetChecks() {
+    if (!Object.keys(picks).length) { resetToast('초기화할 체크 기록이 없습니다.'); return; }
+    confirmReset('arc-checks', '체크리스트 체크 기록만 지웁니다. 플래너 저장값은 남습니다', function () {
+      var prev = picks; picks = {};
+      if (!saveChecks()) { picks = prev; resetToast('초기화하지 못했어요 · 이전 기록이 그대로예요. 다시 눌러보세요.'); return; }
+      renderChecks(); resetToast('체크리스트를 초기화했습니다.');
+    });
+  }
 
   /* ---------------- 맵 · ARC ---------------- */
   function mapMark(m) {

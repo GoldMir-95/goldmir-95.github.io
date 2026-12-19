@@ -129,9 +129,13 @@
    --------------------------------------------------------------------------
    · 세는 것: 페이지 조회 · 검색어(결과 0건 포함) · 게임 카드/도구 클릭 · 즐겨찾기 토글
    · 남기는 곳: 이 브라우저의 localStorage 한 곳뿐입니다. 서버로 보내는 코드는 없습니다.
-   · 나중에 GA4/Plausible 을 붙일 때는 아래 한 줄이면 됩니다(값·이름은 이미 그대로 쓸 수 있게 맞춰 둠):
+   · 나중에 GA4/Plausible 을 붙일 때는 아래 한 줄이면 됩니다:
        window.NEXA_ANALYTICS.sink = function (name, params) { gtag('event', name, params); };
      sink 를 넣지 않아도 페이지에 gtag()/plausible() 이 있으면 그쪽으로도 보냅니다.
+     단, 외부로 나가는 params 는 sanitizeForForward 를 거칩니다(036):
+     원본 검색어 q·title·label 은 길이/존재 버킷으로만, href 는 경로만 보냅니다.
+   · 최소 이벤트 스펙(036): page_view · search/search_no_result · search_select ·
+     select_game/select_item · favorite_toggle · tool_complete(완료 행동)
    · 직접 남길 때: window.NEXA_TRACK('custom_event', { key: 'value' })
    · 지우기/끄기: window.NEXA_ANALYTICS.clear() · window.NEXA_ANALYTICS.setEnabled(false)
    · Do Not Track / Global Privacy Control 이 켜져 있으면 자동 수집을 하지 않습니다.
@@ -229,13 +233,56 @@
         .slice(0, max || 80);
     }
 
-    /* ---- GA4 / Plausible 로 넘길 준비 (기본은 아무 데도 보내지 않음) ---- */
+    /* ---- GA4 / Plausible 로 넘길 준비 (기본은 아무 데도 보내지 않음) ----
+       외부 전송 안전화(036): 원본 검색어 q · 결과 title · 클릭 label/item 은
+       절대 그대로 보내지 않습니다. 길이/존재 여부 버킷으로만 바꿉니다.
+       href/path 는 쿼리·해시를 떼어 경로만 보냅니다. 허용 목록 밖 키는 버립니다.
+       로컬(localStorage) 기록은 기존대로 이 브라우저에만 남습니다. */
+    var SAFE_KEYS = {
+      slug: 1, game: 1, lang: 1, page: 1, results: 1, on: 1,
+      tool: 1, action: 1, result: 1, count: 1
+    };
+    function lenBucket(value) {
+      var n = String(value === undefined || value === null ? "" : value).length;
+      if (!n) return "0";
+      if (n <= 2) return "1-2";
+      if (n <= 5) return "3-5";
+      if (n <= 10) return "6-10";
+      if (n <= 20) return "11-20";
+      return "21+";
+    }
+    function pathOnly(value) {
+      var text = clean(value, 160);
+      if (!text) return "";
+      text = text.replace(/^https?:\/\/[^/]+/i, "");
+      return text.split(/[?#]/)[0].slice(0, 120);
+    }
+    function sanitizeForForward(params) {
+      var out = {};
+      params = params || {};
+      for (var key in params) {
+        if (!Object.prototype.hasOwnProperty.call(params, key)) continue;
+        var value = params[key];
+        if (key === "q" || key === "title" || key === "label" || key === "item") {
+          out["has_" + key] = !!clean(value, 160);
+          out[key + "_len"] = lenBucket(value);
+        } else if (key === "href" || key === "path") {
+          var p = pathOnly(value);
+          if (p) out.path = p;
+        } else if (SAFE_KEYS[key]) {
+          out[key] = typeof value === "string" ? clean(value, 40) : value;
+        }
+        /* 허용 목록 밖 키(ref·memo 등)는 외부로 보내지 않습니다. */
+      }
+      return out;
+    }
     function forward(name, params) {
       var api = window.NEXA_ANALYTICS;
+      var safe = sanitizeForForward(params);
       try {
-        if (api && typeof api.sink === "function") { api.sink(name, params); return; }
-        if (typeof window.gtag === "function") { window.gtag("event", name, params); return; }
-        if (typeof window.plausible === "function") { window.plausible(name, { props: params }); }
+        if (api && typeof api.sink === "function") { api.sink(name, safe); return; }
+        if (typeof window.gtag === "function") { window.gtag("event", name, safe); return; }
+        if (typeof window.plausible === "function") { window.plausible(name, { props: safe }); }
       } catch (error) {}
     }
 
@@ -421,7 +468,17 @@
         else { writeRaw(OPT_OUT_KEY, "1"); removeRaw(KEY); store = blank(); store.enabled = false; }
         return store.enabled;
       },
-      enabled: function () { return store.enabled !== false; }
+      enabled: function () { return store.enabled !== false; },
+      /* 완료 행동(036 최소 스펙): 도구에서 목적을 이룬 순간만 셉니다.
+         tool/action 은 slug 형태만 허용하고 원본 입력값은 받지 않습니다. */
+      trackComplete: function (tool, action) {
+        try {
+          var t = clean(tool, 40).toLowerCase().replace(/[^a-z0-9-]/g, "");
+          var a = clean(action || "complete", 40).toLowerCase().replace(/[^a-z0-9-]/g, "");
+          if (!t) return;
+          record("tool_complete", { tool: t, action: a || "complete", game: clean(bodyAttr("data-game") || "", 40), lang: langOf() });
+        } catch (error) {}
+      }
     };
 
     if (store.enabled === false || privacyOptOut()) return;
@@ -438,6 +495,12 @@
       try {
         var node = event.target;
         if (!node) return;
+        var copyButton = closest(node, "[data-copy]", document.body);
+        if (copyButton) {
+          /* 복사 완료 행동만 셉니다 — 복사되는 값 자체는 기록·전송하지 않습니다. */
+          window.NEXA_ANALYTICS.trackComplete("copy", "copy");
+          return;
+        }
         var favButton = closest(node, "[data-fav-toggle]", document.body);
         if (favButton) {
           /* hub.js 가 aria-pressed 를 바꾼 뒤에 읽어야 켜짐/꺼짐이 맞습니다. */

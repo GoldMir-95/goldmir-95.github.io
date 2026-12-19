@@ -2569,9 +2569,10 @@ def run_home_v3_final_regressions() -> int:
 
     # 5) 빌드 산출물(3언어) 마크업 확인: 실제 기능 표기 · Undo · Back-to-top · Fold
     for code, expected_feat in (
-        ("ko", ("증강 비교 · 챔피언 티어", "리딤 코드 · 캐릭터 도감", "캐릭터 도감 · 공략 가이드", "아이템 조합 · 메타 덱")),
-        ("en", ("Augment picker · Tier list", "Redeem codes · Characters", "Character codex · Guides", "Item recipes · Meta comps")),
-        ("zh-hant", ("強化比較 · 英雄梯度", "兌換碼 · 角色圖鑑", "角色圖鑑 · 攻略指南", "裝備合成 · 版本陣容")),
+        # PR #61([035] home-label)에서 홈 TFT 카드 문구가 ‘19.1 과거 덱’으로 바뀐 데 맞춘 기대값 (035-E)
+        ("ko", ("증강 비교 · 챔피언 티어", "리딤 코드 · 캐릭터 도감", "캐릭터 도감 · 공략 가이드", "아이템 조합 · 19.1 과거 덱")),
+        ("en", ("Augment picker · Tier list", "Redeem codes · Characters", "Character codex · Guides", "Item recipes · Past comps (19.1)")),
+        ("zh-hant", ("強化比較 · 英雄梯度", "兌換碼 · 角色圖鑑", "角色圖鑑 · 攻略指南", "裝備合成 · 19.1 過去陣容")),
     ):
         html = (ROOT / "dist" / code / "index.html").read_text(encoding="utf-8")
         for feat in expected_feat:
@@ -2970,8 +2971,8 @@ def run_feed_personalization() -> int:
 
     # 5. 동시 필터(관심게임 + 게임 + 구분 + 검색) & 필터 저장/복원 & 빈 결과 복구 & 초기화
     c4.eval('window.__NEXAFEED__.toggleFavs(); window.__NEXAFEED__.setGame("genshin"); window.__NEXAFEED__.setQuery("7.3");')
-    f_match = json.loads(c4.eval('JSON.stringify(window.__NEXAFEED__.filtered().map(function(x){return x.id;}))'))
-    if not f_match or not all(x.startswith("genshin") for x in f_match):
+    f_match = json.loads(c4.eval('JSON.stringify(window.__NEXAFEED__.filtered().map(function(x){return {id:x.id, g:x.g};}))'))
+    if not f_match or not all(x["g"] == "genshin" for x in f_match):
         problems.append(f"관심게임+게임+검색 동시 필터 오류: {f_match}")
     saved_filters = c4.eval('window.localStorage.getItem("nexa:feed:filters:v1")')
     if not saved_filters:
