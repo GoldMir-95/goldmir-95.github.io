@@ -15,6 +15,8 @@ Playwright Chromium 필요(로컬 검증용 — CI의 Build and test에는 포�
   D. 저장 보호 — 손상 숙제 값 방문 시 원본 보존 + backup 키 보관; 쓰기 실패 시 성공 안내 없이 실패 안내.
   E. 다중 탭 병합 — 다른 탭이 localStorage 에 체크를 저장한 뒤 현재 탭이 다른 항목을 체크해도 둘 다 남음.
   F. 피드 필터 저장 실패 안내(#feed-save-note).
+  G. 다중 탭 저장 직전 읽기 실패 — 최초 getItem만 예외 시 쓰기 중단·A 체크 보존·재시도 안내,
+     읽기 복구 후 재시도하면 두 체크 모두 유지.
   + 모든 화면 가로 넘침 0px, 페이지/콘솔 오류 0.
 """
 from __future__ import annotations
@@ -282,6 +284,51 @@ def run_viewport(browser, vw, vh) -> None:
     }""")
     check(f"[{tag}] 다중 탭: 다른 탭 A 체크 유지", "genshin:d-comm" in merged["done"], str(merged["done"]))
     check(f"[{tag}] 다중 탭: 현재 탭 B 체크 저장", "wuwa:d-plate" in merged["done"], str(merged["done"]))
+    ctx.close()
+
+    # ---------------- G. 다중 탭 저장 직전 읽기 실패(read_error) 보호
+    errors = []
+    ctx = new_ctx(browser, vw, vh, kst_ms(2026, 12, 19, 20, 47), seeded_tasks_js(["genshin", "wuwa"]))
+    pg = ctx.new_page()
+    attach_errors(pg, errors)
+    pg.goto(f"{BASE}/my/", wait_until="domcontentloaded")
+    pg.click("#tab-tasks")
+    pg.wait_for_selector('#task-body input[data-task-key="genshin:d-resin"]', timeout=15000)
+    # 다른 탭 A가 genshin:d-comm 을 체크해 저장(이 페이지는 storage 이벤트 없이 옛 메모리 상태)
+    pg.evaluate("""() => {
+      const key = 'nexa:my:tasks:v1';
+      const doc = JSON.parse(localStorage.getItem(key));
+      doc.dailyDone = doc.dailyDone || {};
+      doc.dailyDone['genshin:d-comm'] = true;
+      localStorage.setItem(key, JSON.stringify(doc));
+    }""")
+    before = pg.evaluate("() => localStorage.getItem('nexa:my:tasks:v1')")
+    # B의 nexa:my:tasks:v1 최초 getItem만 예외, 이후 쓰기·되읽기는 허용
+    pg.evaluate("""() => {
+      const orig = Storage.prototype.getItem;
+      let left = 1;
+      Storage.prototype.getItem = function (k) {
+        if (left > 0 && k === 'nexa:my:tasks:v1') { left -= 1; throw new Error('blocked'); }
+        return orig.call(this, k);
+      };
+    }""")
+    pg.locator('#task-body input[data-task-key="genshin:d-resin"]').first.click()
+    pg.wait_for_timeout(200)
+    after_fail = pg.evaluate("() => localStorage.getItem('nexa:my:tasks:v1')")
+    toast = pg.evaluate("() => (document.getElementById('toast').textContent || '').trim()")
+    box = pg.evaluate("""() => { const e = document.querySelector('#task-body input[data-task-key="genshin:d-resin"]'); return e ? !!e.checked : null; }""")
+    check(f"[{tag}] 읽기 실패: 원본과 A의 체크 보존(쓰기 중단)", after_fail == before and '"genshin:d-comm":true' in (after_fail or ""), str(after_fail)[:120])
+    check(f"[{tag}] 읽기 실패: 재시도 안내 표시", "다시 시도" in toast and "마쳤습니다" not in toast, toast)
+    check(f"[{tag}] 읽기 실패: 체크박스 되돌림", box is False, str(box))
+    shot(pg, f"my_readfail_{tag}")
+    # 읽기 복구 후 같은 항목 재시도
+    pg.locator('#task-body input[data-task-key="genshin:d-resin"]').first.click()
+    pg.wait_for_timeout(200)
+    done = pg.evaluate("""() => { const doc = JSON.parse(localStorage.getItem('nexa:my:tasks:v1') || '{}'); return Object.keys(doc.dailyDone || {}); }""")
+    toast2 = pg.evaluate("() => (document.getElementById('toast').textContent || '').trim()")
+    check(f"[{tag}] 읽기 복구 후 재시도: 두 체크 유지", "genshin:d-comm" in done and "genshin:d-resin" in done, str(done))
+    check(f"[{tag}] 읽기 복구 후 재시도: 성공 안내", "마쳤습니다" in toast2, toast2)
+    check(f"[{tag}] 읽기 실패 흐름 콘솔/페이지 오류 0", not errors, "; ".join(errors[:3]))
     ctx.close()
 
     # ---------------- F. 피드 필터 저장 실패 안내

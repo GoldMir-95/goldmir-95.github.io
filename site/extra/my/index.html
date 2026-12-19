@@ -1309,6 +1309,8 @@
 
   /* ============================================================== 저장 도우미 */
   var SAVE_FAIL_MSG = "이 브라우저에 저장하지 못했습니다. 저장 공간이 가득 찼거나 저장이 차단된 상태입니다.";
+  var READ_FAIL_MSG = "최신 저장값을 읽지 못해 저장하지 않았습니다. 잠시 후 다시 시도해 주세요.";
+  var lastTasksCommitError = "";
   function readRaw(key) {
     try { return window.localStorage.getItem(key); } catch (e) { return null; }
   }
@@ -1723,33 +1725,48 @@
     return doc;
   }
   /* 저장 직전 localStorage에서 최신 숙제 값을 다시 읽습니다.
-     저장값이 없거나 깨졌으면(깨진 원본은 readStored가 백업) 현재 메모리 상태를 기준으로 합니다. */
+     저장값이 없거나 깨졌으면(깨진 원본은 readStored가 백업) 현재 메모리 상태를 기준으로 합니다.
+     읽기 예외(read_error)면 최신값을 확인할 수 없으므로 다른 탭의 기록을 덮어쓰지 않도록
+     ok:false를 돌려주고 쓰기를 중단합니다. */
   function readLatestTaskDoc() {
     var st = readStored(LS.tasks);
     if (st.status === "ok" && st.value && typeof st.value === "object" && !Array.isArray(st.value)) {
-      return normalizeTaskDoc(st.value);
+      return { ok: true, doc: normalizeTaskDoc(st.value) };
     }
     if (st.status === "ok") backupCorrupt(LS.tasks, st.raw);
-    return normalizeTaskDoc(cloneJsonValue(state.tasks || {}));
+    if (st.status === "read_error") return { ok: false, doc: null };
+    return { ok: true, doc: normalizeTaskDoc(cloneJsonValue(state.tasks || {})) };
   }
-  /* 최신값을 다시 읽은 뒤 mutate(최신값)로 이 탭이 바꾼 항목만 반영해 저장합니다(다중 탭 병합). */
+  /* 최신값을 다시 읽은 뒤 mutate(최신값)로 이 탭이 바꾼 항목만 반영해 저장합니다(다중 탭 병합).
+     최신값을 읽지 못하면(read_error) setItem 쓰기와 메모리 상태 갱신을 모두 중단하고 false.
+     lastTasksCommitError에 원인("read"|"write")을 남겨 호출부가 재시도 안내를 구분합니다. */
   function commitTasks(mutate) {
-    var latest = readLatestTaskDoc();
+    lastTasksCommitError = "";
+    var read = readLatestTaskDoc();
+    if (!read.ok) { lastTasksCommitError = "read"; return false; }
+    var latest = read.doc;
     rollPeriodsOn(latest, new Date());
     if (typeof mutate === "function") mutate(latest);
     state.tasks = latest;
     state.tasksSourceBroken = false;
-    return writeJSON(LS.tasks, latest);
+    var ok = writeJSON(LS.tasks, latest);
+    if (!ok) lastTasksCommitError = "write";
+    return ok;
+  }
+  function tasksSaveFailMessage() {
+    return lastTasksCommitError === "read" ? READ_FAIL_MSG : SAVE_FAIL_MSG;
   }
 
   function syncTasksWithFavs() {
     if (!state.tasks || state.tasksSourceBroken) return false;
     if (!isAutoTaskState(state.tasks)) return false;
+    var prev = cloneJsonValue(state.tasks);
     var changed = applyAutoTaskGames(state.tasks);
     if (changed) {
-      commitTasks(function (latest) {
+      var saved = commitTasks(function (latest) {
         if (isAutoTaskState(latest)) applyAutoTaskGames(latest);
       });
+      if (!saved) { state.tasks = prev; return false; }
     }
     return changed;
   }
@@ -4583,8 +4600,10 @@
   function toggleFav(slug) {
     if (!slug) return;
     var focusFav = activeAttr("data-fav-toggle") || activeAttr("data-fav-remove");
-    /* 저장 직전 최신 즐겨찾기 목록을 다시 읽어 이 게임 하나만 더하거나 뺍니다(다중 탭 병합). */
+    /* 저장 직전 최신 즐겨찾기 목록을 다시 읽어 이 게임 하나만 더하거나 뺍니다(다중 탭 병합).
+       읽지 못하면 빈 목록으로 덮어쓰지 않고 중단합니다. */
     var st = readStored(LS.favs);
+    if (st.status === "read_error") { showToast(READ_FAIL_MSG); return; }
     var base = [];
     if (st.status === "ok" && Array.isArray(st.value)) base = st.value.slice(0);
     else if (st.status === "ok") backupCorrupt(LS.favs, st.raw);
@@ -4622,13 +4641,9 @@
   }
 
   function removeVisit(slug) {
-    var next = [];
-    for (var i = 0; i < state.visited.length; i++) {
-      if (state.visited[i].slug !== slug) next.push(state.visited[i]);
-    }
-    state.visited = next;
-    /* 최신 방문 기록을 다시 읽어 이 항목만 지웁니다(다중 탭 병합). */
+    /* 최신 방문 기록을 다시 읽어 이 항목만 지웁니다(다중 탭 병합). 읽지 못하면 쓰지 않습니다. */
     var st = readStored(LS.visited);
+    if (st.status === "read_error") { showToast(READ_FAIL_MSG); return; }
     var out = [];
     if (st.status === "ok" && Array.isArray(st.value)) {
       for (var j = 0; j < st.value.length; j++) {
@@ -4637,7 +4652,12 @@
         out.push(item);
       }
     } else if (st.status === "ok") backupCorrupt(LS.visited, st.raw);
-    if (!writeJSON(LS.visited, out)) showToast(SAVE_FAIL_MSG);
+    if (!writeJSON(LS.visited, out)) { showToast(SAVE_FAIL_MSG); renderRecent(); return; }
+    var next = [];
+    for (var i = 0; i < state.visited.length; i++) {
+      if (state.visited[i].slug !== slug) next.push(state.visited[i]);
+    }
+    state.visited = next;
     renderRecent();
   }
 
@@ -4653,7 +4673,7 @@
     var focusInTasks = !!(document.activeElement && document.activeElement.closest && document.activeElement.closest("#task-body"));
     var ok = setTaskDone(kind === "w" ? "w" : "d", key, checked);
     var slug = String(key).split(":")[0];
-    if (!ok) showToast(SAVE_FAIL_MSG);
+    if (!ok) showToast(tasksSaveFailMessage());
     else if (checked && slug && TASKS[slug]) showToast(TASKS[slug].label + " 항목을 마쳤습니다.");
     renderTasks();
     renderOverviewTasks();
@@ -4672,7 +4692,7 @@
       if (!latest.games || typeof latest.games !== "object") latest.games = {};
       latest.games[slug] = latest.games[slug] !== true;
     });
-    if (!ok) showToast(SAVE_FAIL_MSG);
+    if (!ok) showToast(tasksSaveFailMessage());
     renderTaskGames();
     renderTasks();
     renderOverviewTasks();
@@ -4705,7 +4725,7 @@
     renderRail();
     renderKpis();
     renderAdvisor();
-    if (!ok) { showToast(SAVE_FAIL_MSG); return; }
+    if (!ok) { showToast(tasksSaveFailMessage()); return; }
     var reg = SERVER_REGIONS[region];
     showToast("서버 지역을 " + reg.label + "(UTC" + (reg.utc > 0 ? "+" : "") + reg.utc + ")으로 바꿨습니다. 원신·스타레일·명조·실버 팰리스 일일 초기화는 " + hhmm(resetHourKST("genshin")) + " KST입니다.");
   }
@@ -4717,12 +4737,14 @@
     renderRail();
     renderKpis();
     renderAdvisor();
-    showToast(ok ? "오늘·이번 주 체크를 비웠습니다." : SAVE_FAIL_MSG);
+    showToast(ok ? "오늘·이번 주 체크를 비웠습니다." : tasksSaveFailMessage());
   }
 
   function toggleRoster(id) {
-    /* 저장 직전 최신 보유 목록을 다시 읽어 이 캐릭터 하나만 더하거나 뺍니다(다중 탭 병합). */
+    /* 저장 직전 최신 보유 목록을 다시 읽어 이 캐릭터 하나만 더하거나 뺍니다(다중 탭 병합).
+       읽지 못하면 빈 목록으로 덮어쓰지 않고 중단합니다. */
     var st = readStored(LS.roster);
+    if (st.status === "read_error") { showToast(READ_FAIL_MSG); return; }
     var raw = st.status === "ok" ? st.value : null;
     if (st.status === "ok" && (raw === null || typeof raw !== "object")) { backupCorrupt(LS.roster, st.raw); raw = null; }
     var ids = normalizeRosterValue(raw);
@@ -4830,7 +4852,10 @@
   function toggleCodeUsed(id, checked) {
     if (!id) return;
     var focusUsed = activeAttr("data-used");
-    /* 저장 직전 최신 사용 기록을 다시 읽어 이 코드 하나만 반영합니다(다중 탭 병합). */
+    /* 저장 직전 최신 사용 기록을 다시 읽어 이 코드 하나만 반영합니다(다중 탭 병합).
+       읽지 못하면 빈 기록으로 덮어쓰지 않고 중단합니다. */
+    var stUsed = readStored(LS.codesUsed);
+    if (stUsed.status === "read_error") { showToast(READ_FAIL_MSG); return; }
     var latest = CODE_DATA ? CODE_DATA.loadUsed() : readJSON(LS.codesUsed, {});
     var map = {};
     if (latest && typeof latest === "object" && !Array.isArray(latest)) {
@@ -4889,7 +4914,7 @@
     if (!window.confirm("오늘·이번 주 숙제 체크를 모두 지웁니다. 계속할까요?")) return;
     var ok = commitTasks(function (latest) { latest.dailyDone = {}; latest.weeklyDone = {}; });
     renderAll();
-    showToast(ok ? "숙제 기록을 지웠습니다." : SAVE_FAIL_MSG);
+    showToast(ok ? "숙제 기록을 지웠습니다." : tasksSaveFailMessage());
   }
 
   function wipeAll() {
@@ -5047,6 +5072,12 @@
   });
   window.addEventListener("focus", recomputeForNow);
   window.addEventListener("pageshow", recomputeForNow);
+
+  /* 테스트·검증용 최소 API (값을 바꾸지 않고 읽기/단일 저장 함수 호출만 노출) */
+  window.__NEXAMY__ = {
+    setTaskDone: setTaskDone,
+    getTasks: function () { return state.tasks; }
+  };
 
   window.setTab = function (name, skipHash) {
     var names = ["overview", "tasks", "roster", "codes", "advisor"];

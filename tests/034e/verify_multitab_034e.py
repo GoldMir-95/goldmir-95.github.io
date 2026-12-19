@@ -15,6 +15,9 @@
   E. MY 보유 캐릭터: A가 cinderella 추가 → B가 gratia 추가 → 셋 다 남음
   F. MY 코드 사용 기록: A가 genshin 코드 사용 → B가 wuwa 코드 사용 → 둘 다 남음
   G. MY 최근 방문 삭제: A가 tft 추가 → B가 wuwa 삭제 → wuwa만 빠지고 tft 포함 나머지 유지
+  H. 저장 직전 읽기 실패(read_error): 최초 getItem만 예외 → 쓰기 중단·A의 체크 보존·재시도 안내·
+     setTaskDone false, 읽기 복구 후 재시도 시 A와 B의 체크 둘 다 유지
+  I. 다른 병합 경로(즐겨찾기·보유 캐릭터·최근 방문·코드 사용)도 read_error 시 기존 저장값 보존
 """
 from __future__ import annotations
 
@@ -124,6 +127,75 @@ def main() -> int:
     v_slugs = [x.get("slug") for x in vis_out]
     R.ok("wuwa" not in v_slugs, "최근 방문: 현재 탭 B가 지운 항목 제외", str(v_slugs))
     R.ok("tft" in v_slugs and "genshin" in v_slugs and "starrail" in v_slugs, "최근 방문: 다른 탭 A가 추가한 항목·나머지 유지", str(v_slugs))
+
+    # ---------------- H. 저장 직전 읽기 실패(read_error) 보호
+    tabH = H.load_my(NOW, {TASKS: base_tasks})
+    a_doc3 = json.loads(base_tasks)
+    a_doc3.setdefault("dailyDone", {})["genshin:d-comm"] = True
+    a_raw = json.dumps(a_doc3, ensure_ascii=False)
+    set_raw(tabH, TASKS, a_raw)   # 다른 탭 A가 일일 의뢰를 완료해 저장한 상황
+    # B의 nexa:my:tasks:v1 최초 getItem만 예외, 이후 쓰기·되읽기는 허용
+    tabH.eval("""
+var __origGetItemH = window.localStorage.getItem;
+window.__tasksGetThrows = 1;
+window.localStorage.getItem = function (k) {
+  if (window.__tasksGetThrows > 0 && k === "nexa:my:tasks:v1") {
+    window.__tasksGetThrows -= 1;
+    throw new Error("blocked");
+  }
+  return __origGetItemH.call(this, k);
+};
+""")
+    tabH.eval('__myChange({"data-task-kind":"d","data-task-key":"genshin:d-resin"}, true);')
+    R.ok(raw_of(tabH, TASKS) == a_raw, "읽기 실패: 원본과 다른 탭 A의 체크 보존(쓰기 중단)", str(raw_of(tabH, TASKS))[:160])
+    toast_h = H.txt(tabH, "toast")
+    R.ok("다시 시도" in toast_h, "읽기 실패: 재시도 안내 표시", toast_h)
+    R.ok("마쳤습니다" not in toast_h, "읽기 실패: 성공 안내 미표시", toast_h)
+    # setTaskDone 반환값 직접 확인(최초 getItem 예외를 다시 한 번 무장)
+    has_hook = bool(tabH.eval('typeof window.__NEXAMY__ !== "undefined" && !!window.__NEXAMY__.setTaskDone'))
+    ret_h = "(no hook)"
+    if has_hook:
+        tabH.eval("window.__tasksGetThrows = 1;")
+        ret_h = str(tabH.eval('String(window.__NEXAMY__.setTaskDone("d", "genshin:d-resin", true))'))
+    R.ok(ret_h == "false", "읽기 실패: setTaskDone false 반환", ret_h)
+    R.ok(raw_of(tabH, TASKS) == a_raw, "읽기 실패(setTaskDone): 저장값 변경 없음", str(raw_of(tabH, TASKS))[:160])
+    # 읽기 복구 후 같은 항목 재시도
+    tabH.eval('__myChange({"data-task-kind":"d","data-task-key":"genshin:d-resin"}, true);')
+    out_h = doc_of(tabH)
+    d_h = out_h.get("dailyDone", {})
+    R.ok(d_h.get("genshin:d-comm") is True, "읽기 복구 후 재시도: 다른 탭 A의 체크 유지", str(sorted(d_h.keys())))
+    R.ok(d_h.get("genshin:d-resin") is True, "읽기 복구 후 재시도: 현재 탭 B의 체크 저장", str(sorted(d_h.keys())))
+    R.ok("마쳤습니다" in H.txt(tabH, "toast"), "읽기 복구 후 재시도: 성공 안내", H.txt(tabH, "toast"))
+
+    # ---------------- I. 다른 다중 탭 병합 경로도 read_error 시 기존 저장값 보존
+    favs_a = json.dumps([{"slug": "genshin"}, {"slug": "wuwa"}])
+    tabI = H.load_my(NOW, {"nexa:favs:v1": json.dumps([{"slug": "genshin"}])})
+    set_raw(tabI, "nexa:favs:v1", favs_a)
+    tabI.eval('(function(){var g=window.localStorage.getItem; var n=1; window.localStorage.getItem=function(k){ if(n>0&&k==="nexa:favs:v1"){n-=1; throw new Error("blocked");} return g.call(this,k); };})()')
+    tabI.eval('__myClick({"data-fav-toggle":"tft"});')
+    R.ok(raw_of(tabI, "nexa:favs:v1") == favs_a, "읽기 실패: 즐겨찾기 기존 저장값 보존", str(raw_of(tabI, "nexa:favs:v1"))[:120])
+    R.ok("다시 시도" in H.txt(tabI, "toast"), "읽기 실패: 즐겨찾기 재시도 안내", H.txt(tabI, "toast"))
+
+    roster_a = json.dumps(["detective", "cinderella"])
+    tabJ = H.load_my(NOW, {"nexa:sp:roster:v1": json.dumps(["detective"])})
+    set_raw(tabJ, "nexa:sp:roster:v1", roster_a)
+    tabJ.eval('(function(){var g=window.localStorage.getItem; var n=1; window.localStorage.getItem=function(k){ if(n>0&&k==="nexa:sp:roster:v1"){n-=1; throw new Error("blocked");} return g.call(this,k); };})()')
+    tabJ.eval('__myClick({"data-roster-toggle":"gratia"});')
+    R.ok(raw_of(tabJ, "nexa:sp:roster:v1") == roster_a, "읽기 실패: 보유 캐릭터 기존 저장값 보존", str(raw_of(tabJ, "nexa:sp:roster:v1"))[:120])
+
+    visited_a_raw = json.dumps([{"slug": "tft", "t": 4}, {"slug": "wuwa", "t": 2}])
+    tabK = H.load_my(NOW, {"nexa:visited:v1": json.dumps([{"slug": "wuwa", "t": 2}])})
+    set_raw(tabK, "nexa:visited:v1", visited_a_raw)
+    tabK.eval('(function(){var g=window.localStorage.getItem; var n=1; window.localStorage.getItem=function(k){ if(n>0&&k==="nexa:visited:v1"){n-=1; throw new Error("blocked");} return g.call(this,k); };})()')
+    tabK.eval('__myClick({"data-visit-remove":"wuwa"});')
+    R.ok(raw_of(tabK, "nexa:visited:v1") == visited_a_raw, "읽기 실패: 최근 방문 기존 저장값 보존", str(raw_of(tabK, "nexa:visited:v1"))[:120])
+
+    used_a = json.dumps({"genshin:CODEA": True})
+    tabL = H.load_my(NOW, {})
+    set_raw(tabL, "nexa:codes:used", used_a)
+    tabL.eval('(function(){var g=window.localStorage.getItem; var n=1; window.localStorage.getItem=function(k){ if(n>0&&k==="nexa:codes:used"){n-=1; throw new Error("blocked");} return g.call(this,k); };})()')
+    tabL.eval('__myChange({"data-used":"wuwa:CODEB"}, true);')
+    R.ok(raw_of(tabL, "nexa:codes:used") == used_a, "읽기 실패: 코드 사용 기록 기존 저장값 보존", str(raw_of(tabL, "nexa:codes:used"))[:120])
 
     return R.finish()
 
