@@ -293,12 +293,59 @@
   .fd-foot .srcs a { text-decoration: underline; text-underline-offset: 2px; text-decoration-color: var(--line-2); }
   .fd-foot .hub { margin-left: auto; font-weight: 700; color: var(--gold-2); }
   .fd-foot .checked { font-family: var(--mono); }
+  /* 037-E 신선도 — 확인 시각이 7일을 넘으면 ‘확인 필요’와 공식 링크(또는 공식 링크 없음) 표시 */
+  .fd-stale {
+    flex: none; padding: 1px 7px; border-radius: 6px; border: 1px solid rgba(244, 199, 106, .38);
+    font-size: 10px; font-weight: 800; color: var(--amber); background: rgba(244, 199, 106, .12); white-space: nowrap;
+  }
+  .fd-official { color: var(--amber) !important; font-weight: 800; text-decoration: underline; text-underline-offset: 2px; }
+  .fd-stale-missing {
+    padding: 1px 7px; border-radius: 999px; border: 1px dashed rgba(244, 199, 106, .4);
+    font-size: 10px; font-weight: 800; color: var(--amber); white-space: nowrap;
+  }
 
   .fd-empty {
     padding: 22px 14px; text-align: center; font-size: 12.5px; color: var(--text-2);
     border: 1px dashed var(--line-2); border-radius: 12px; background: var(--panel-2);
   }
   .fd-empty[hidden] { display: none; }
+
+  /* 037-E: 네 상태 범주가 모두 0건일 때의 한 줄 안내 + 접기 버튼 */
+  .fd-quiet { margin: 2px 0 10px; }
+  .fd-quiet[hidden] { display: none; }
+  .fd-quiet-line {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
+    padding: 10px 12px; border-radius: 10px;
+    border: 1px solid var(--line); background: var(--panel-2);
+  }
+  .fd-quiet-tag {
+    flex: none; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line);
+    font-size: 10px; font-weight: 800; color: var(--text-3); white-space: nowrap;
+  }
+  .fd-quiet[data-kind="quiet"] .fd-quiet-tag { color: var(--gold-2); border-color: var(--line-2); background: var(--gold-soft); }
+  .fd-quiet[data-kind="filtered"] .fd-quiet-tag { color: var(--sky); border-color: rgba(124, 192, 255, .32); background: rgba(124, 192, 255, .1); }
+  .fd-quiet[data-kind="unverified"] .fd-quiet-tag { color: var(--violet); border-color: rgba(179, 156, 255, .32); background: rgba(179, 156, 255, .1); }
+  .fd-quiet-msg { margin: 0; flex: 1 1 180px; min-width: 0; font-size: 12.5px; font-weight: 700; line-height: 1.5; color: var(--text); }
+  .fd-quiet-btn {
+    flex: none; padding: 4px 11px; border-radius: 999px;
+    border: 1px solid var(--line-2); background: transparent;
+    color: var(--gold-2); font-size: 11px; font-weight: 800;
+  }
+  .fd-quiet-btn:hover { color: var(--text); border-color: var(--gold); }
+  .fd-quiet-detail {
+    margin-top: 7px; padding: 10px 12px; border-radius: 10px;
+    border: 1px dashed var(--line); background: rgba(255, 255, 255, .02);
+    font-size: 11.5px; line-height: 1.65; color: var(--text-2);
+  }
+  .fd-quiet-detail[hidden] { display: none; }
+  .fd-quiet-detail p { margin: 0; }
+  .fd-quiet-detail p + p { margin-top: 6px; }
+  .fd-quiet-cats { display: flex; flex-wrap: wrap; gap: 5px; margin: 0 0 6px; padding: 0; list-style: none; }
+  .fd-quiet-cats li {
+    padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line);
+    font-size: 10.5px; font-weight: 700; color: var(--text-3);
+  }
+  .fd-quiet-cats li b { font-family: var(--mono); color: var(--text-2); }
   .fd-empty-sub { margin-top: 6px; font-size: 11.5px; color: var(--text-3); }
   .fd-empty-actions {
     display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; margin-top: 12px;
@@ -484,6 +531,14 @@
 
         <div class="fd-body">
           <p class="nx-note" id="feed-read-note" role="status" aria-live="polite" hidden style="margin-bottom:8px"></p>
+          <div class="fd-quiet" id="feed-quiet" data-kind="" hidden role="status" aria-live="polite">
+            <div class="fd-quiet-line">
+              <span class="fd-quiet-tag" id="feed-quiet-tag"></span>
+              <p class="fd-quiet-msg" id="feed-quiet-msg"></p>
+              <button type="button" class="fd-quiet-btn" id="feed-quiet-toggle" aria-expanded="false" aria-controls="feed-quiet-detail">펼치기</button>
+            </div>
+            <div class="fd-quiet-detail" id="feed-quiet-detail" hidden></div>
+          </div>
           <div class="fd-groups" id="feed-groups"></div>
           <div class="fd-empty" id="feed-empty" hidden role="status" aria-live="polite">
             <p class="fd-empty-msg">조건에 맞는 업데이트가 없습니다.</p>
@@ -509,7 +564,7 @@
           </noscript>
 
           <p class="fd-note" style="margin-top:12px">
-            전체 페이지 점검 시각 <b>2026-12-17 09:20(KST)</b>. 카드 하단의 확인 시각은 그 항목을 마지막으로 확인한 시점입니다(이번에 재확인한 항목 2026-12-17 09:20 · 재확인하지 않은 항목 2026-12-16 10:00 기준 유지). 게임사 공식 공지·패치 노트를 먼저 보고, 매체 정리를 인용한 항목은
+            전체 페이지 점검 시각 <b>2026-12-17 09:20(KST)</b>. 카드 하단의 확인 시각은 그 항목을 마지막으로 확인한 시점입니다(이번에 재확인한 항목 2026-12-17 09:20 · 재확인하지 않은 항목 2026-12-16 10:00 기준 유지). 확인 시각에서 <b>7일</b>이 지나면 카드에 <b>확인 필요</b> 배지가 붙고, 데이터에 있는 공식 링크가 있으면 연결하고 없으면 <b>공식 링크 없음(확인 필요)</b>이라고 적습니다. 게임사 공식 공지·패치 노트를 먼저 보고, 매체 정리를 인용한 항목은
             카드에 매체 이름을 적었습니다. <b>적용</b>은 이미 서버에 올라간 것, <b>곧 적용</b>은 게임사가 날짜를 공지한 것입니다.
             적용 시각이 공지되지 않은 항목은 날짜만 적었습니다.
           </p>
@@ -656,6 +711,8 @@
      2026-12-16 10:00 KST(직전 확인 시점)로 표시합니다.
      status: "done"(이미 적용) / "soon"(날짜가 공지된 예정) — 비우면 날짜로 계산합니다. */
   var ITEM_CHECKED_AT = "2026-12-16 10:00 KST";
+  /* 037-E: 항목의 확인 시각(checked 또는 직전 확인 시각)에서 7일이 지나면 ‘확인 필요’로 표시합니다. */
+  var FEED_STALE_DAYS = 7;
   var ITEMS = [
     {
       id: "arc-2100", g: "arc-raiders", t: "patch", date: "2026-12-15T19:00", status: "done",
@@ -881,7 +938,10 @@
     summary: { map: {}, list: [], favList: [], calList: [], total: 0, favCount: 0, calCount: 0, bothCount: 0, configured: false, unset: true },
     read: {},
     readCorrupt: false,
-    readLoadError: false
+    readLoadError: false,
+    storageReadError: false,
+    quietOpen: false,
+    emptyInfo: null
   };
 
   function $(id) { return document.getElementById(id); }
@@ -1017,6 +1077,36 @@
     return "적용 완료 · " + ddayText(it);
   }
 
+  /* 037-E: 신선도(기준일) — 카드에 표시하는 확인 시각이 7일을 넘으면 ‘확인 필요’.
+     데이터에 있는 출처 URL 중 공식 도메인만 공식 링크로 쓰고, 없으면 ‘공식 링크 없음(확인 필요)’으로 적습니다. */
+  function feedCheckedMs(it) {
+    var raw = String((it && it.checked) || ITEM_CHECKED_AT || "");
+    var m = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})/.exec(raw);
+    if (!m) return null;
+    var ms = Date.parse(m[1] + "-" + m[2] + "-" + m[3] + "T" + m[4] + ":" + m[5] + ":00+09:00");
+    return isNaN(ms) ? null : ms;
+  }
+  function isStaleItem(it) {
+    var cms = feedCheckedMs(it);
+    if (cms === null) return false;
+    return new Date().getTime() - cms > FEED_STALE_DAYS * 86400000;
+  }
+  function isOfficialFeedUrl(url) {
+    if (!url) return false;
+    var m = /^https?:\/\/([^\/?#]+)/i.exec(String(url));
+    if (!m) return false;
+    var host = m[1].toLowerCase().replace(/:\d+$/, "");
+    if (host === "game.naver.com" && /\/lounge\/WutheringWaves(\/|$)/i.test(String(url))) return true;
+    return /(^|\.)(elementagames\.com|hoyoverse\.com|hoyolab\.com|kurogames\.com|pokemon-home\.com|pokemonkorea\.co\.kr|leagueoflegends\.com|arcraiders\.com|steampowered\.com|nexon\.com|playstation\.com)$/i.test(host);
+  }
+  function firstOfficialSource(it) {
+    var srcs = (it && it.sources) || [];
+    for (var i = 0; i < srcs.length; i++) {
+      if (srcs[i] && isOfficialFeedUrl(srcs[i].u)) return srcs[i];
+    }
+    return null;
+  }
+
   /* ================================================================ 검색 색인 */
   ITEMS.forEach(function (it) {
     var g = GAMES[it.g] || { name: it.g, short: it.g };
@@ -1048,7 +1138,7 @@
      배열·객체가 저장되어 있으면 true 키가 0개라도 configured=true(명시적 0개)입니다. */
   function readInterestSource(key) {
     var raw = null;
-    try { raw = window.localStorage.getItem(key); } catch (e) { return { raw: null, value: null, present: false }; }
+    try { raw = window.localStorage.getItem(key); } catch (e) { state.storageReadError = true; return { raw: null, value: null, present: false }; }
     if (raw === null || raw === "") return { raw: raw, value: null, present: false };
     try {
       var val = JSON.parse(raw);
@@ -1181,7 +1271,12 @@
   }
 
   function restoreFilters() {
-    var saved = readJSON(LS.filters, null);
+    var raw = null;
+    try { raw = window.localStorage.getItem(LS.filters); }
+    catch (e) { state.storageReadError = true; return; }
+    if (!raw) return;
+    var saved = null;
+    try { saved = JSON.parse(raw); } catch (e) { backupCorrupt(LS.filters, raw); return; }
     if (!saved || typeof saved !== "object" || Array.isArray(saved)) return;
     if (["all", "week", "game"].indexOf(saved.tab) !== -1) state.tab = saved.tab;
     if (saved.game === "all" || (typeof saved.game === "string" && hasOwn(GAMES, saved.game))) {
@@ -1212,6 +1307,7 @@
     return true;
   }
   function filtered() {
+    if (!Array.isArray(ITEMS)) return [];
     var tokens = state.q ? state.q.toLowerCase().split(/\s+/).filter(Boolean) : [];
     var interestUnset = state.summary.unset === true;
     return ITEMS.filter(function (it) {
@@ -1242,8 +1338,15 @@
       return '<a href="' + esc(s.u) + '" target="_blank" rel="noopener nofollow">' + esc(s.n) + ' ↗</a>';
     }).join("");
     var majorLabel = it.t === "release" ? "중요 공지" : "중요 · 예정";
+    var stale = isStaleItem(it);
+    var offSrc = stale ? firstOfficialSource(it) : null;
+    var staleBadge = stale ? '<span class="fd-stale" data-stale="1" title="확인 시각에서 ' + FEED_STALE_DAYS + '일이 지났습니다 — 공식 채널에서 다시 확인해 주세요">확인 필요</span>' : '';
+    var staleFoot = stale
+      ? (offSrc ? '<a class="fd-official" data-stale-link="official" href="' + esc(offSrc.u) + '" target="_blank" rel="noopener nofollow">공식 링크</a>'
+                : '<span class="fd-stale-missing" data-official="missing" title="데이터에 공식 URL이 없어 링크를 새로 만들지 않았습니다">공식 링크 없음(확인 필요)</span>')
+      : "";
     return '' +
-      '<article class="fd' + (soon ? ' is-soon' : '') + (major ? ' is-major' : '') + (read ? ' is-read' : '') + '" data-id="' + esc(it.id) + '" data-g="' + esc(it.g) + '" data-t="' + esc(it.t) + '" data-read="' + (read ? "1" : "0") + '">' +
+      '<article class="fd' + (soon ? ' is-soon' : '') + (major ? ' is-major' : '') + (read ? ' is-read' : '') + (stale ? ' is-stale' : '') + '" data-id="' + esc(it.id) + '" data-g="' + esc(it.g) + '" data-t="' + esc(it.t) + '" data-read="' + (read ? "1" : "0") + '" data-checked="' + esc(it.checked || ITEM_CHECKED_AT) + '" data-stale="' + (stale ? "1" : "0") + '">' +
         '<div class="fd-when">' +
           '<b>' + esc(mmdd(when)) + '</b>' +
           '<span class="wd">' + esc(weekdayOf(it.date)) + '</span>' +
@@ -1256,6 +1359,7 @@
             '<a class="fd-g" data-g="' + esc(it.g) + '" href="' + esc(g.href || "#") + '" title="' + esc(g.name) + ' 허브로 이동">' + esc(g.short) + '</a>' +
             '<span class="fd-t" data-t="' + esc(it.t) + '">' + esc(TYPES[it.t] || it.t) + '</span>' +
             (major ? '<span class="fd-major">' + majorLabel + '</span>' : '') +
+            staleBadge +
             (read ? '<span class="fd-read-tag">읽음</span>' : '') +
             '<span class="fd-state' + (soon ? ' is-soon' : '') + '">' + esc(stateText(it)) + '</span>' +
           '</div>' +
@@ -1269,6 +1373,7 @@
             '<span class="srcs">' + (srcs || '<span>출처 없음</span>') + '</span>' +
             '<a class="hub" href="' + esc(g.href || "#") + '">NEXA ' + esc(g.short) + ' 허브 →</a>' +
             '<span class="checked">확인 ' + esc(it.checked || ITEM_CHECKED_AT) + '</span>' +
+            staleFoot +
           '</div>' +
         '</div>' +
       '</article>';
@@ -1346,6 +1451,121 @@
       '<div class="fd-empty-actions">' + actions.join("") + '</div>';
   }
 
+  /* ================================================================ 업데이트 없는 날 (037-E)
+     실제 피드의 네 상태 범주 — 진행 중 / 예정 / 종료 / 적용 완료 (stateText 와 같은 네 갈래).
+     네 범주가 모두 0건일 때 한 줄 안내 + 버튼 하나로 접기(펼치기/접기)를 보여 주고,
+     ‘0건(해당 없음)’과 ‘미확인(데이터 확인 안 됨·필터·저장 읽기 실패)’을 문구로 분명히 나눕니다.
+     가짜 긴급함(빨간 배지·서두르라는 문구)은 쓰지 않습니다. */
+  var STATUS_CATS = [
+    { k: "ongoing", label: "진행 중" },
+    { k: "soon", label: "예정" },
+    { k: "ended", label: "종료" },
+    { k: "done", label: "적용 완료" }
+  ];
+  function statusCategoryOf(it) {
+    if (isOngoing(it)) return "ongoing";
+    if (isSoon(it)) return "soon";
+    if (it.end) return "ended";
+    return "done";
+  }
+  function statusCounts(list) {
+    var c = { ongoing: 0, soon: 0, ended: 0, done: 0 };
+    for (var i = 0; i < (list || []).length; i++) {
+      var k = statusCategoryOf(list[i]);
+      c[k] = (c[k] || 0) + 1;
+    }
+    return c;
+  }
+  function typeCounts(list) {
+    var c = {};
+    TYPE_ORDER.forEach(function (t) { c[t] = 0; });
+    for (var i = 0; i < (list || []).length; i++) {
+      if (c[list[i].t] !== undefined) c[list[i].t] += 1;
+    }
+    return c;
+  }
+  function filterActive() {
+    return state.tab !== "all" || state.game !== "all" || state.type !== "all" || !!state.q || !!state.favOnly;
+  }
+  function quietFilterList() {
+    var fa = [];
+    if (state.tab !== "all") fa.push("탭: " + (state.tab === "week" ? "이번 주" : "게임별 최신"));
+    if (state.game !== "all") fa.push("게임: " + (GAMES[state.game] ? GAMES[state.game].short : state.game));
+    if (state.type !== "all") fa.push("구분: " + (TYPES[state.type] || state.type));
+    if (state.q) fa.push("검색: “" + state.q + "”");
+    if (state.favOnly) fa.push("내 관심 게임만 보기");
+    return fa.join(" · ");
+  }
+  /* shownList: 지금 화면에 그릴 목록. dataOverride 를 주면 그 값을 데이터 존재 여부 판단에 씁니다(테스트용). */
+  function classifyEmpty(shownList, dataOverride) {
+    var data = dataOverride === undefined ? ITEMS : dataOverride;
+    var dataOk = !!data && typeof data === "object" && typeof data.length === "number";
+    var sc = statusCounts(dataOk ? shownList : []);
+    var tc = typeCounts(dataOk ? shownList : []);
+    var total = sc.ongoing + sc.soon + sc.ended + sc.done;
+    if (!dataOk) {
+      return {
+        kind: "unverified", count: 0, status: sc, types: tc, tag: "미확인",
+        msg: "업데이트 데이터를 확인하지 못해 0건으로 단정할 수 없습니다.",
+        detail: "데이터를 불러오지 못한 상태(데이터 확인 안 됨)입니다. 0건(해당 없음)과 다르며, 업데이트가 없는 날인지 확인할 수 없습니다."
+      };
+    }
+    if (total > 0) return { kind: "has-items", count: total, status: sc, types: tc };
+    if (state.storageReadError) {
+      return {
+        kind: "unverified", count: 0, status: sc, types: tc, tag: "미확인",
+        msg: "저장된 설정을 읽지 못해 표시 결과를 확인할 수 없습니다.",
+        detail: "브라우저 저장소(localStorage) 읽기 실패로 필터·읽음 상태를 읽지 못했습니다(저장 읽기 실패). 0건(해당 없음)으로 단정하지 않습니다. 새로고침하거나 필터를 초기화해 다시 확인해 주세요."
+      };
+    }
+    if (filterActive()) {
+      return {
+        kind: "filtered", count: 0, status: sc, types: tc, tag: "필터로 0건",
+        msg: "필터 때문에 표시할 업데이트가 0건입니다 — 업데이트가 없는 날이 아닙니다.",
+        detail: "적용 중인 필터 — " + quietFilterList() + ". 게임·구분·검색어·관심 게임 필터나 탭 선택으로 가려진 상태입니다. 필터를 초기화하면 전체 업데이트를 볼 수 있습니다."
+      };
+    }
+    return {
+      kind: "quiet", count: 0, status: sc, types: tc, tag: "0건 · 해당 없음",
+      msg: "등록된 업데이트가 없습니다 — 0건(해당 없음).",
+      detail: "진행 중·예정·종료·적용 완료 네 상태 범주가 모두 0건이고 패치·출시·밸런스·이벤트 구분도 모두 0건입니다. 필터나 오류 때문이 아니므로 업데이트가 없는 날입니다. 새 업데이트가 확인되면 이 피드에 올라갑니다."
+    };
+  }
+  function quietCatsHtml(info, label, cats, counts) {
+    var h = '<ul class="fd-quiet-cats" aria-label="' + esc(label) + '">';
+    for (var i = 0; i < cats.length; i++) {
+      var k = cats[i].k;
+      h += '<li>' + esc(cats[i].label) + ' <b>' + esc((counts && counts[k]) || 0) + '</b>건</li>';
+    }
+    return h + '</ul>';
+  }
+  function renderQuietBlock(info) {
+    var box = $("feed-quiet");
+    if (!box) return;
+    state.emptyInfo = info;
+    if (!info || info.kind === "has-items") {
+      box.hidden = true;
+      box.setAttribute("data-kind", "");
+      return;
+    }
+    box.hidden = false;
+    box.setAttribute("data-kind", info.kind);
+    var tag = $("feed-quiet-tag"), msg = $("feed-quiet-msg"), btn = $("feed-quiet-toggle"), detail = $("feed-quiet-detail");
+    if (tag) tag.textContent = info.tag;
+    if (msg) msg.textContent = info.msg;
+    if (detail) {
+      var tcats = TYPE_ORDER.map(function (t) { return { k: t, label: TYPES[t] || t }; });
+      detail.innerHTML = quietCatsHtml(info, "상태 범주별 건수", STATUS_CATS, info.status) +
+        quietCatsHtml(info, "업데이트 구분별 건수", tcats, info.types) +
+        '<p>' + esc(info.detail) + '</p>';
+      detail.hidden = !state.quietOpen;
+    }
+    if (btn) {
+      btn.textContent = state.quietOpen ? "접기" : "펼치기";
+      btn.setAttribute("aria-expanded", state.quietOpen ? "true" : "false");
+    }
+  }
+
   function renderFeed() {
     var box = $("feed-groups");
     var empty = $("feed-empty");
@@ -1355,6 +1575,7 @@
     var done = list.filter(function (it) { return !isSoon(it); })
       .sort(function (a, b) { return toDate(b.date) - toDate(a.date); });
     var html = "";
+    var displayed = [];
 
     if (state.tab === "week") {
       soon = soon.filter(inWeek);
@@ -1372,17 +1593,22 @@
         var g = GAMES[grp.slug];
         return groupHTML(g.name, g.short + " · 최근 1건", grp.items);
       }).join("");
+      groups.forEach(function (grp) { grp.items.forEach(function (it) { displayed.push(it); }); });
     } else {
       if (soon.length) html += groupHTML("곧 적용될 업데이트", "날짜가 공지된 예정·진행 항목", soon);
       if (done.length) html += groupHTML("최근 적용된 업데이트", "이미 서버에 올라간 항목", done);
+      displayed = soon.concat(done);
     }
 
     box.innerHTML = html;
     // 표시 건수는 실제로 그린 카드 수 — 이번 주·게임별 탭에서는 필터 결과보다 적다.
     var shown = box.querySelectorAll("article.fd").length;
+    var emptyInfo = classifyEmpty(displayed);
+    renderQuietBlock(emptyInfo);
     if (empty) {
-      empty.hidden = shown > 0;
-      if (shown === 0) renderEmptyState(empty);
+      var showEmpty = shown === 0 && emptyInfo.kind === "filtered";
+      empty.hidden = !showEmpty;
+      if (showEmpty) renderEmptyState(empty);
     }
     renderActiveFilters();
     var cnt = $("feed-count");
@@ -1536,7 +1762,7 @@
   function loadReadState() {
     var raw = null;
     try { raw = window.localStorage.getItem(LS.read); }
-    catch (e) { state.readLoadError = true; return {}; }
+    catch (e) { state.readLoadError = true; state.storageReadError = true; return {}; }
     state.readLoadError = false;
     if (raw === null || raw === "") { state.readCorrupt = false; return {}; }
     try {
@@ -1777,6 +2003,32 @@
     isRead: isRead,
     toggleRead: toggleRead,
     markRead: markRead,
+    /* 037-E 업데이트 없는 날 분류(테스트·검증용) */
+    classifyEmpty: classifyEmpty,
+    statusCounts: statusCounts,
+    statusCategoryOf: statusCategoryOf,
+    typeCounts: typeCounts,
+    isStaleItem: isStaleItem,
+    isOfficialFeedUrl: isOfficialFeedUrl,
+    feedCheckedMs: feedCheckedMs,
+    feedStaleDays: FEED_STALE_DAYS,
+    getFreshness: function () {
+      return ITEMS.map(function (it) {
+        return { id: it.id, checked: it.checked || ITEM_CHECKED_AT, stale: isStaleItem(it), official: !!firstOfficialSource(it) };
+      });
+    },
+    getEmptyInfo: function () { return state.emptyInfo; },
+    getQuiet: function () {
+      var box = $("feed-quiet"), detail = $("feed-quiet-detail"), btn = $("feed-quiet-toggle");
+      return { hidden: box ? !!box.hidden : true, kind: box ? (box.getAttribute("data-kind") || "") : "",
+        tag: $("feed-quiet-tag") ? String($("feed-quiet-tag").textContent || "") : "",
+        msg: $("feed-quiet-msg") ? String($("feed-quiet-msg").textContent || "") : "",
+        detailHidden: detail ? !!detail.hidden : true,
+        detailHtml: detail ? String(detail.innerHTML || "") : "",
+        btnText: btn ? String(btn.textContent || "") : "",
+        btnExpanded: btn ? btn.getAttribute("aria-expanded") : null,
+        storageReadError: !!state.storageReadError };
+    },
     getReadState: function () {
       var note = $("feed-read-note");
       return {
@@ -1842,6 +2094,13 @@
     }
 
     /* 카드 안의 링크 클릭 = 읽음, ‘읽음 표시’ 버튼 = 읽음 토글 (실제 사용자 상호작용만 반영). */
+    var quietBtn = $("feed-quiet-toggle");
+    if (quietBtn && quietBtn.addEventListener) {
+      quietBtn.addEventListener("click", function () {
+        state.quietOpen = !state.quietOpen;
+        renderQuietBlock(state.emptyInfo || classifyEmpty([]));
+      });
+    }
     var groupsBox = $("feed-groups");
     if (groupsBox && groupsBox.addEventListener) {
       groupsBox.addEventListener("click", function (e) {
