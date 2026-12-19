@@ -1675,7 +1675,8 @@ class Site:
             bits.append(
                 '<script async src="https://www.googletagmanager.com/gtag/js?id=' + esc(ga4) + '"></script>\n'
                 "<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}"
-                "gtag('js',new Date());gtag('config','" + esc(ga4) + "');</script>"
+                # send_page_view:false — page_view 는 chrome.js 가 1회만 보냅니다(이중 집계 방지, 036)
+                "gtag('js',new Date());gtag('config','" + esc(ga4) + "',{send_page_view:false});</script>"
             )
         cf = (analytics.get("cloudflare_token") or "").strip()
         if cf:
