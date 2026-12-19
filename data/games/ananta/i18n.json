@@ -29,9 +29,9 @@
       "zh-Hant": "《無限大》是網易與 Naked Rain 打造的城市開放世界 RPG。免費遊玩，角色靠遊玩取得而非轉蛋。在此追蹤上市日、角色與數值工具。"
     },
     "home.countdown.note": {
-      "ko": "출시 시각은 공식 미발표입니다. 카운트다운은 2027-01-15 00:00 UTC 기준입니다.",
-      "en": "The exact launch hour is not announced; the countdown uses 2027-01-15 00:00 UTC.",
-      "zh-Hant": "上市時刻尚未公布，倒數以 2027-01-15 00:00 UTC 為基準。"
+      "ko": "출시 시각은 공식 미발표입니다. 카운트다운은 한국 날짜 기준 2027-01-15 00:00(한국 시간 자정)입니다.",
+      "en": "The exact launch hour is not announced; the countdown uses 2027-01-15 00:00 KST (Korean date).",
+      "zh-Hant": "上市時刻尚未公布，倒數以韓國日期 2027-01-15 00:00（韓國時間午夜）為基準。"
     },
     "home.meta.price_value": {
       "ko": "무료 플레이 (F2P)",
