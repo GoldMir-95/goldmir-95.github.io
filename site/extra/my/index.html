@@ -156,6 +156,29 @@
   .my-add:hover { color: var(--text); border-color: var(--line-2); }
   .my-add[aria-pressed="true"] { color: var(--gold-2); border-color: var(--line-2); background: var(--gold-soft); }
   .my-add[aria-pressed="true"] i { color: var(--gold); }
+  .my-add[data-fav-cap="1"] { opacity: .72; }
+  /* 036-E: 즐겨찾기 편집 보호 — 상한 안내·되돌리기 히스토리 */
+  .my-fav-note { margin: 8px 0 0; font-size: 11.5px; line-height: 1.55; color: var(--amber); font-weight: 700; }
+  .my-undo {
+    margin-top: 10px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 10px;
+    background: rgba(255, 255, 255, .025);
+  }
+  .my-undo-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 8px; }
+  .my-undo-note { font-size: 11px; font-weight: 700; color: var(--text-2); }
+  .my-undo-list { display: grid; gap: 5px; margin: 7px 0 0; padding: 0; list-style: none; }
+  .my-undo-list li {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 8px;
+    padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel-2);
+  }
+  .my-undo-text { min-width: 0; font-size: 11.5px; font-weight: 650; color: var(--text-2); overflow-wrap: anywhere; }
+  .my-wipe-confirm {
+    margin-top: 10px; padding: 10px 11px; border: 1px solid var(--line-2); border-radius: 10px;
+    background: var(--panel-2); font-size: 11.5px; line-height: 1.65; color: var(--text-2);
+  }
+  .my-wipe-confirm p { margin: 0 0 6px; }
+  .my-wipe-confirm b { color: var(--text); }
+  .my-wipe-confirm ul { margin: 3px 0 8px; padding-left: 16px; }
+  .my-wipe-confirm li { margin: 1px 0; }
 
   /* ------------------------------------------------------------------ 목록 */
   .my-list { display: grid; gap: 3px; }
@@ -627,6 +650,14 @@
           </p>
           <p class="nx-check-head">게임 추가 · 제거</p>
           <div class="my-addrow" id="fav-add"></div>
+          <p class="my-fav-note" id="fav-limit-note" role="status" aria-live="polite" hidden></p>
+          <div class="my-undo" id="fav-undo" role="status" aria-live="polite" hidden>
+            <div class="my-undo-head">
+              <span class="my-undo-note" id="fav-undo-note">되돌릴 수 있는 변경 0건</span>
+              <button type="button" class="my-btn my-btn--quiet" id="fav-undo-last" data-fav-undo-last>마지막 변경 되돌리기</button>
+            </div>
+            <ul class="my-undo-list" id="fav-undo-list"></ul>
+          </div>
         </div>
       </section>
 
@@ -1018,10 +1049,34 @@
         </p>
         <p class="nx-check-head">내 기록 지우기</p>
         <div class="my-party-foot">
-          <button type="button" class="my-btn my-btn--quiet" data-wipe-tasks>숙제 기록만 지우기</button>
-          <button type="button" class="my-btn my-btn--quiet" data-wipe-all>MY NEXA 기록 모두 지우기</button>
+          <button type="button" class="my-btn my-btn--quiet" id="wipe-tasks-btn" data-wipe-tasks>숙제 기록만 지우기</button>
+          <button type="button" class="my-btn my-btn--quiet" id="wipe-all-btn" data-wipe-all>MY NEXA 기록 모두 지우기</button>
         </div>
-        <p class="my-meta" style="margin-top:7px">모두 지우기는 즐겨찾기·최근 방문·숙제·파티 메모를 지웁니다. 보유 캐릭터·파티는 허브와 함께 쓰는 기록이라 남겨 둡니다.</p>
+        <p class="my-meta" id="wipe-all-note" style="margin-top:7px; white-space:normal">‘MY NEXA 기록 모두 지우기’는 확인을 한 번 더 거친 뒤에만 지웁니다. 지워지는 항목: 즐겨찾기(관심 게임 ★ 목록)·최근 방문·오늘의 숙제 기록(게임 선택 포함)·MY 파티 메모. 남는 항목: 코드 사용 기록·캘린더 설정·실버 팰리스 보유 캐릭터와 저장 파티·개별 게임 허브 저장값·검색 기록·테마.</p>
+        <div class="my-wipe-confirm" id="wipe-confirm" role="alertdialog" aria-modal="false" aria-labelledby="wipe-confirm-title" aria-describedby="wipe-confirm-desc" hidden>
+          <p><b id="wipe-confirm-title">MY NEXA 기록을 모두 지울까요?</b></p>
+          <div id="wipe-confirm-desc">
+            <p><b>지워지는 항목</b></p>
+            <ul>
+              <li>즐겨찾기(관심 게임 ★ 목록 — 홈·피드·캘린더·코드센터와 같은 저장소)</li>
+              <li>최근 방문 기록</li>
+              <li>오늘의 숙제 체크 기록(게임 선택·일일/주간 완료 표시·서버 지역 포함)</li>
+              <li>MY 파티 메모</li>
+            </ul>
+            <p><b>남는 항목</b></p>
+            <ul>
+              <li>코드 사용 완료 기록(코드센터·MY 공용)</li>
+              <li>캘린더 설정(보기 필터·게임 선택)</li>
+              <li>실버 팰리스 보유 캐릭터·저장 파티(게임 허브와 공용)</li>
+              <li>그 밖의 개별 게임 허브 저장값(파티·설정·입력값)</li>
+              <li>검색 기록·피드 읽음 상태·테마 등 화면 설정</li>
+            </ul>
+          </div>
+          <div class="my-party-foot">
+            <button type="button" class="my-btn my-btn--quiet" id="wipe-cancel-btn" data-wipe-cancel>취소</button>
+            <button type="button" class="my-btn" id="wipe-confirm-btn" data-wipe-confirm>모두 지우기</button>
+          </div>
+        </div>
       </div>
     </section>
   </aside>
@@ -1096,10 +1151,19 @@
     "maplestory": { name: "메이플스토리", short: "메이플", href: "{{BASE}}/maplestory/", color: "#f0a83c", cat: "game" },
     "sts2": { name: "슬레이 더 스파이어 2", short: "슬더스2", href: "{{BASE}}/sts2/", color: "#e3a03c", cat: "game" },
     "codes": { name: "리딤 코드 센터", short: "코드", href: "{{BASE}}/codes/", color: "#3ddc97", cat: "tool" },
-    "calendar": { name: "게임 캘린더", short: "캘린더", href: "{{BASE}}/calendar/", color: "#7ba6ff", cat: "tool" }
+    "calendar": { name: "게임 캘린더", short: "캘린더", href: "{{BASE}}/calendar/", color: "#7ba6ff", cat: "tool" },
+    /* 홈 카드에서도 ★할 수 있는 나머지 도구 — GAME_ORDER(추가 칩)에는 넣지 않고, 즐겨찾기 표시·유효성 검사에만 씁니다. */
+    "feed": { name: "업데이트 피드", short: "피드", href: "{{BASE}}/feed/", color: "#3ddc97", cat: "tool" },
+    "my": { name: "MY NEXA", short: "MY", href: "{{BASE}}/my/", color: "#a78bfa", cat: "tool" }
   };
   var GAME_ORDER = ["lol", "pokemon", "tft", "silver-palace", "ananta", "palworld-mobile", "wuwa",
     "genshin", "starrail", "gta-6", "arc-raiders", "dednet", "maplestory", "sts2", "codes", "calendar"];
+
+  /* 036-E: 현재 사이트에 있는 항목(게임 14개 + 도구 4개)만 유효한 즐겨찾기입니다.
+     삭제된 옛 게임 slug는 표시·개수·집계에서 제외하되 저장값(nexa:favs:v1)은 건드리지 않습니다. */
+  function isKnownFavSlug(slug) {
+    return typeof slug === "string" && Object.prototype.hasOwnProperty.call(GAMES, slug);
+  }
 
   function gameOf(slug) {
     return GAMES[slug] || { name: slug, short: slug, href: "#", color: "#a78bfa", cat: "game" };
@@ -1303,7 +1367,8 @@
     codeFilter: "all",
     favsOnly: false,
     partyNote: "",
-    advChip: ""
+    advChip: "",
+    favUndo: []
   };
   var toastTimer = 0;
 
@@ -1589,16 +1654,21 @@
   /* ================================================================= 불러오기 */
   function normalizeFavItems(raw) {
     var list = [];
+    var seen = {};
     if (Array.isArray(raw)) {
       for (var i = 0; i < raw.length; i++) {
         var item = raw[i];
         if (!item || !item.slug) continue;
+        var slug = String(item.slug);
+        /* 036-E: 삭제된 옛 게임 slug·중복은 표시와 개수에서 조용히 제외합니다(원본 저장값은 보존). */
+        if (!isKnownFavSlug(slug) || seen[slug]) continue;
+        seen[slug] = true;
         list.push({
-          slug: String(item.slug),
-          name: item.name || gameOf(item.slug).name,
-          url: item.url || gameOf(item.slug).href,
-          color: item.color || gameOf(item.slug).color,
-          img: item.img || coverOf(item.slug)
+          slug: slug,
+          name: item.name || gameOf(slug).name,
+          url: item.url || gameOf(slug).href,
+          color: item.color || gameOf(slug).color,
+          img: item.img || coverOf(slug)
         });
       }
     }
@@ -1615,11 +1685,15 @@
     if (st.status === "ok" && !Array.isArray(st.value)) backupCorrupt(LS.visited, st.raw);
     var raw = st.status === "ok" ? st.value : [];
     var list = [];
+    var seen = {};
     if (Array.isArray(raw)) {
       for (var i = 0; i < raw.length; i++) {
         var item = raw[i];
         if (!item || !item.slug) continue;
         if (item.slug === "my") continue;
+        /* 036-E: 삭제된 옛 게임 slug는 최근 방문 표시·개수에서 제외합니다(저장값은 보존). */
+        if (!isKnownFavSlug(String(item.slug)) || seen[item.slug]) continue;
+        seen[item.slug] = true;
         list.push({
           slug: String(item.slug),
           title: item.title || gameOf(item.slug).name,
@@ -2782,6 +2856,14 @@
     var empty = $("fav-empty");
     var add = $("fav-add");
     setText("fav-count", state.favs.length + " / " + MAX_FAVS);
+    var atCap = state.favs.length >= MAX_FAVS;
+    var capNote = $("fav-limit-note");
+    if (capNote) {
+      capNote.hidden = !atCap;
+      capNote.textContent = atCap
+        ? "관심 게임 상한(" + MAX_FAVS + "개)에 도달했습니다. 새 게임을 담으려면 하나를 먼저 빼 주세요."
+        : "";
+    }
     if (grid) {
       var html = "";
       for (var i = 0; i < state.favs.length; i++) {
@@ -2809,13 +2891,32 @@
         var slug = GAME_ORDER[o];
         var gm = gameOf(slug);
         var on = !!set[slug];
+        var chipTitle = on ? "즐겨찾기에서 빼기"
+          : (atCap ? "관심 게임 상한(" + MAX_FAVS + "개) 도달 — 하나를 빼야 새로 담을 수 있습니다" : "즐겨찾기에 추가");
         chips += '<button type="button" class="my-add" data-fav-toggle="' + esc(slug) + '" ' +
-          'aria-pressed="' + (on ? "true" : "false") + '" title="' + esc(on ? "즐겨찾기에서 빼기" : "즐겨찾기에 추가") + '">' +
+          (atCap && !on ? 'data-fav-cap="1" ' : '') +
+          'aria-pressed="' + (on ? "true" : "false") + '" title="' + esc(chipTitle) + '">' +
           '<i aria-hidden="true">' + (on ? "★" : "☆") + '</i>' +
           '<span class="my-add-n">' + esc(gm.name) + '</span>' +
         '</button>';
       }
       add.innerHTML = chips;
+    }
+    /* 036-E: 연속 삭제도 각각·순서대로 되돌릴 수 있는 되돌리기 스택 */
+    var undoBox = $("fav-undo");
+    var undoList = $("fav-undo-list");
+    var undoNote = $("fav-undo-note");
+    if (undoBox) undoBox.hidden = state.favUndo.length === 0;
+    if (undoNote) undoNote.textContent = "되돌릴 수 있는 변경 " + state.favUndo.length + "건";
+    if (undoList) {
+      var uhtml = "";
+      for (var ui = state.favUndo.length - 1; ui >= 0; ui--) {
+        var ue = state.favUndo[ui];
+        var uname = gameOf(ue.slug).name;
+        uhtml += '<li><span class="my-undo-text">' + esc(uname) + ' · ' + (ue.action === "remove" ? "즐겨찾기에서 뺌" : "즐겨찾기에 담음") + '</span>' +
+          '<button type="button" class="my-btn my-btn--quiet" data-fav-undo-index="' + ui + '" aria-label="' + esc(uname) + ' 변경 되돌리기">되돌리기</button></li>';
+      }
+      undoList.innerHTML = uhtml;
     }
   }
 
@@ -4622,38 +4723,40 @@
     }
   }
 
-  function toggleFav(slug) {
-    if (!slug) return;
-    var focusFav = activeAttr("data-fav-toggle") || activeAttr("data-fav-remove");
-    /* 저장 직전 최신 즐겨찾기 목록을 다시 읽어 이 게임 하나만 더하거나 뺍니다(다중 탭 병합).
-       읽지 못하면 빈 목록으로 덮어쓰지 않고 중단합니다. */
-    var st = readStored(LS.favs);
-    if (st.status === "read_error") { showToast(READ_FAIL_MSG); return; }
-    var base = [];
-    if (st.status === "ok" && Array.isArray(st.value)) base = st.value.slice(0);
-    else if (st.status === "ok") backupCorrupt(LS.favs, st.raw);
-    var next = [];
-    var found = false;
-    for (var i = 0; i < base.length; i++) {
-      var it = base[i];
-      if (!it || !it.slug) continue;
-      if (String(it.slug) === slug) { found = true; continue; }
-      next.push(it);
+  /* ==================================== 036-E: 관심 게임 편집 보호 (상한·되돌리기) */
+  var MAX_FAV_UNDO = 12;
+  function pushFavUndo(entry) {
+    if (!entry || !entry.slug) return;
+    state.favUndo.push(entry);
+    if (state.favUndo.length > MAX_FAV_UNDO) state.favUndo.shift();
+  }
+  /* 최신 저장 목록의 ‘유효 항목 순서’ 기준 위치에 항목을 끼워 넣습니다. 옛 slug·중복은 건너뜁니다. */
+  function insertFavAtValidIndex(arr, item, validIndex) {
+    var want = Number(validIndex);
+    if (!(want >= 0)) want = 0;
+    var seen = {}, count = 0;
+    for (var i = 0; i < arr.length; i++) {
+      var it = arr[i];
+      if (!it || !it.slug || !isKnownFavSlug(String(it.slug)) || seen[it.slug]) continue;
+      seen[it.slug] = true;
+      if (count === want) { arr.splice(i, 0, item); return; }
+      count += 1;
     }
-    if (!found) {
-      var g = gameOf(slug);
-      next.push({ slug: slug, name: g.name, url: g.href, color: g.color, img: coverOf(slug) });
-      if (next.length > MAX_FAVS) next = next.slice(next.length - MAX_FAVS);
+    arr.push(item);
+  }
+  /* 삭제 직전 바로 앞에 있던 게임(anchor)이 아직 목록에 있으면 그 뒤에 꺼 넣습니다.
+     중간에 다른 항목을 되돌리거나 다른 탭이 바꿔도 원래 상대 위치를 지키기 위한 것입니다. */
+  function insertFavAfterAnchor(arr, item, anchorSlug, validIndex) {
+    if (anchorSlug) {
+      for (var i = 0; i < arr.length; i++) {
+        var it = arr[i];
+        if (it && it.slug && String(it.slug) === anchorSlug) { arr.splice(i + 1, 0, item); return; }
+      }
     }
-    var ok = writeJSON(LS.favs, next);
-    if (!ok) showToast(SAVE_FAIL_MSG);
-    else showToast(found ? gameOf(slug).name + " 즐겨찾기에서 뺐습니다." : gameOf(slug).name + " 즐겨찾기에 담았습니다.");
-    /* 이미 읽은 최신 목록에 이 변경만 반영한 next를 그대로 상태에 씁니다(두 번째 읽기 없음). */
-    if (ok) state.favs = normalizeFavItems(next);
-    /* 미설정 자동값이면 관심 게임 변경을 숙제 목록 재평가에 바로 반영합니다. */
-    var tasksChanged = syncTasksWithFavs();
+    insertFavAtValidIndex(arr, item, validIndex);
+  }
+  function refreshFavViews(tasksChanged) {
     renderFavs();
-    if (focusFav === slug) restoreFocus('#fav-add [data-fav-toggle="' + cssAttrVal(slug) + '"]');
     renderTaskGames();
     if (tasksChanged) {
       renderTasks();
@@ -4664,6 +4767,131 @@
     renderCodes();
     renderOverviewCodes();
     renderAdvisor();
+  }
+  function favCapBlockedToast() {
+    showToast("관심 게임은 최대 " + MAX_FAVS + "개까지 담을 수 있습니다. 새 게임을 담으려면 먼저 하나를 빼 주세요.");
+  }
+
+  function toggleFav(slug) {
+    if (!slug || !isKnownFavSlug(String(slug))) return;
+    var focusFav = activeAttr("data-fav-toggle") || activeAttr("data-fav-remove");
+    /* 저장 직전 최신 즐겨찾기 목록을 다시 읽어 이 게임 하나만 더하거나 뺍니다(다중 탭 병합).
+       읽지 못하면 빈 목록으로 덮어쓰지 않고 중단합니다. 옛 slug 등 다른 항목은 원형 그대로 보존합니다. */
+    var st = readStored(LS.favs);
+    if (st.status === "read_error") { showToast(READ_FAIL_MSG); return; }
+    var base = [];
+    if (st.status === "ok" && Array.isArray(st.value)) base = st.value.slice(0);
+    else if (st.status === "ok") backupCorrupt(LS.favs, st.raw);
+    var validBefore = normalizeFavItems(base);
+    var next = [];
+    var found = false;
+    var removedItem = null;
+    var removedIndex = -1;
+    var removedPrev = "";
+    for (var i = 0; i < base.length; i++) {
+      var it = base[i];
+      if (!it || !it.slug) continue;
+      if (String(it.slug) === slug) {
+        if (!found) {
+          found = true;
+          removedItem = { slug: String(it.slug), name: it.name || gameOf(slug).name, url: it.url || gameOf(slug).href, color: it.color || gameOf(slug).color, img: it.img || coverOf(slug) };
+          for (var vi = 0; vi < validBefore.length; vi++) { if (validBefore[vi].slug === slug) { removedIndex = vi; break; } }
+          removedPrev = removedIndex > 0 ? validBefore[removedIndex - 1].slug : "";
+        }
+        continue;
+      }
+      next.push(it);
+    }
+    if (!found) {
+      /* 036-E: 12개 상한에서는 가장 오래된 게임을 조용히 빼지 않고 추가를 막고 안내합니다. */
+      if (validBefore.length >= MAX_FAVS) {
+        favCapBlockedToast();
+        renderFavs();
+        if (focusFav === slug) restoreFocus('#fav-add [data-fav-toggle="' + cssAttrVal(slug) + '"]');
+        return;
+      }
+      var g = gameOf(slug);
+      next.push({ slug: slug, name: g.name, url: g.href, color: g.color, img: coverOf(slug) });
+    }
+    var ok = writeJSON(LS.favs, next);
+    if (!ok) {
+      showToast(SAVE_FAIL_MSG);
+    } else {
+      if (found) {
+        pushFavUndo({ action: "remove", slug: slug, item: removedItem, index: removedIndex < 0 ? 0 : removedIndex, prev: removedPrev });
+        showToast(gameOf(slug).name + " 즐겨찾기에서 뺐습니다.");
+      } else {
+        pushFavUndo({ action: "add", slug: slug, item: null, index: validBefore.length });
+        showToast(gameOf(slug).name + " 즐겨찾기에 담았습니다.");
+      }
+      /* 이미 읽은 최신 목록에 이 변경만 반영한 next를 그대로 상태에 씁니다(두 번째 읽기 없음). */
+      state.favs = normalizeFavItems(next);
+    }
+    /* 미설정 자동값이면 관심 게임 변경을 숙제 목록 재평가에 바로 반영합니다. */
+    var tasksChanged = syncTasksWithFavs();
+    refreshFavViews(tasksChanged);
+    if (focusFav === slug) restoreFocus('#fav-add [data-fav-toggle="' + cssAttrVal(slug) + '"]');
+  }
+
+  /* 실행 취소 — 전체 스냅샷으로 덮어쓰지 않고, 최신 저장값을 다시 읽어 그 항목 하나만 정확히 되돌립니다.
+     그 사이 다른 탭·이후 조작으로 생긴 변경은 그대로 보존됩니다. */
+  function undoFavChange(index) {
+    if (!(index >= 0 && index < state.favUndo.length)) return;
+    var entry = state.favUndo[index];
+    if (!entry || !entry.slug || !isKnownFavSlug(entry.slug)) { state.favUndo.splice(index, 1); renderFavs(); return; }
+    var st = readStored(LS.favs);
+    if (st.status === "read_error") { showToast(READ_FAIL_MSG); return; }
+    if (st.status === "corrupt") { showToast("저장된 즐겨찾기 값을 읽을 수 없어 되돌리지 못했습니다."); return; }
+    var latest = [];
+    if (st.status === "ok" && Array.isArray(st.value)) latest = st.value.slice(0);
+    else if (st.status === "ok") backupCorrupt(LS.favs, st.raw);
+    var valid = normalizeFavItems(latest);
+    var exists = false;
+    for (var i = 0; i < valid.length; i++) if (valid[i].slug === entry.slug) { exists = true; break; }
+    var name = gameOf(entry.slug).name;
+    var next = latest.slice(0);
+    if (entry.action === "remove") {
+      if (exists) {
+        state.favUndo.splice(index, 1);
+        renderFavs();
+        showToast(name + "은(는) 이미 즐겨찾기에 있습니다.");
+        return;
+      }
+      if (valid.length >= MAX_FAVS) {
+        renderFavs();
+        showToast("관심 게임 상한(" + MAX_FAVS + "개)에 도달해 되돌릴 수 없습니다. 하나를 빼고 다시 시도해 주세요.");
+        return;
+      }
+      var g = gameOf(entry.slug);
+      var item = (entry.item && entry.item.slug) ? cloneJsonValue(entry.item)
+        : { slug: entry.slug, name: g.name, url: g.href, color: g.color, img: coverOf(entry.slug) };
+      insertFavAfterAnchor(next, item, entry.prev || "", entry.index);
+    } else {
+      /* 담기 실행 취소 → 그 게임 하나만 뺍니다. */
+      if (!exists) {
+        state.favUndo.splice(index, 1);
+        renderFavs();
+        showToast(name + "은(는) 이미 즐겨찾기에 없습니다.");
+        return;
+      }
+      var filtered = [];
+      for (var k = 0; k < next.length; k++) {
+        var x = next[k];
+        if (x && x.slug && String(x.slug) === entry.slug) continue;
+        filtered.push(x);
+      }
+      next = filtered;
+    }
+    if (!writeJSON(LS.favs, next)) { renderFavs(); showToast(SAVE_FAIL_MSG); return; }
+    state.favUndo.splice(index, 1);
+    state.favs = normalizeFavItems(next);
+    var tasksChanged = syncTasksWithFavs();
+    showToast(entry.action === "remove" ? name + " — 즐겨찾기에 되돌렸습니다." : name + " — 즐겨찾기 담기를 되돌렸습니다.");
+    refreshFavViews(tasksChanged);
+  }
+  function undoLastFavChange() {
+    if (!state.favUndo.length) return;
+    undoFavChange(state.favUndo.length - 1);
   }
 
   function removeVisit(slug) {
@@ -4938,9 +5166,27 @@
     showToast(ok ? "숙제 기록을 지웠습니다." : tasksSaveFailMessage());
   }
 
+  /* 036-E: ‘모두 지우기’는 바로 지우지 않고 인라인 확인 단계를 거칩니다.
+     지워지는 항목과 남는 항목은 #wipe-confirm 문구에 그대로 적습니다. */
+  function openWipeConfirm() {
+    var box = $("wipe-confirm");
+    if (!box) return;
+    box.hidden = false;
+    var cancel = $("wipe-cancel-btn");
+    if (cancel && cancel.focus) { try { cancel.focus(); } catch (e) {} }
+  }
+  function closeWipeConfirm(restoreFocus) {
+    var box = $("wipe-confirm");
+    if (box) box.hidden = true;
+    if (restoreFocus) {
+      var btn = $("wipe-all-btn");
+      if (btn && btn.focus) { try { btn.focus(); } catch (e) {} }
+    }
+  }
   function wipeAll() {
-    if (!window.confirm("MY NEXA 기록(즐겨찾기·최근 방문·숙제·파티 메모)을 모두 지웁니다. 보유 캐릭터·파티는 허브와 함께 쓰는 기록이라 남습니다. 계속할까요?")) return;
     var ok = true;
+    /* 지워지는 항목: 즐겨찾기·최근 방문·MY 숙제 기록·MY 파티 메모.
+       남는 항목: 코드 사용 기록·캘린더 설정·보유 캐릭터·저장 파티(허브 공용)·다른 허브 저장값·검색 기록·테마. */
     if (!removeKey(LS.favs)) ok = false;
     if (!removeKey(LS.visited)) ok = false;
     if (!removeKey(LS.tasks)) ok = false;
@@ -4949,8 +5195,10 @@
     state.visited = [];
     state.tasks = null;
     state.partyNote = "";
+    state.favUndo = [];
     loadAll();
     renderAll();
+    closeWipeConfirm(false);
     showToast(ok ? "MY NEXA 기록을 지웠습니다." : "일부 기록을 지우지 못했습니다. 브라우저 저장소를 확인해 주세요.");
   }
 
@@ -4978,6 +5226,9 @@
     if (!node) return;
     var attr;
     if (node.hasAttribute("data-task-focus-games")) { event.preventDefault(); focusTaskGames(); return; }
+    if (node.hasAttribute("data-fav-undo-last")) { event.preventDefault(); undoLastFavChange(); return; }
+    attr = node.getAttribute("data-fav-undo-index");
+    if (attr !== null && attr !== undefined && attr !== "") { event.preventDefault(); undoFavChange(parseInt(attr, 10)); return; }
     attr = node.getAttribute("data-fav-toggle");
     if (attr) { event.preventDefault(); toggleFav(attr); return; }
     attr = node.getAttribute("data-fav-remove");
@@ -5003,7 +5254,9 @@
     attr = node.getAttribute("data-party-delete");
     if (attr !== null && attr !== undefined && attr !== "") { event.preventDefault(); deleteSavedPartyAt(parseInt(attr, 10)); return; }
     if (node.hasAttribute("data-wipe-tasks")) { event.preventDefault(); wipeTasks(); return; }
-    if (node.hasAttribute("data-wipe-all")) { event.preventDefault(); wipeAll(); return; }
+    if (node.hasAttribute("data-wipe-all")) { event.preventDefault(); openWipeConfirm(); return; }
+    if (node.hasAttribute("data-wipe-cancel")) { event.preventDefault(); closeWipeConfirm(true); return; }
+    if (node.hasAttribute("data-wipe-confirm")) { event.preventDefault(); wipeAll(); return; }
     attr = node.getAttribute("data-copy");
     if (attr) { event.preventDefault(); copyText(attr); return; }
     attr = node.getAttribute("data-code-filter");
@@ -5040,6 +5293,12 @@
       if (!noteOk && !partyNoteWarned) { partyNoteWarned = true; showToast(SAVE_FAIL_MSG); }
       if (noteOk) partyNoteWarned = false;
     }
+  });
+
+  document.addEventListener("keydown", function (event) {
+    if (!event || event.key !== "Escape") return;
+    var box = $("wipe-confirm");
+    if (box && !box.hidden) { event.preventDefault(); closeWipeConfirm(true); }
   });
 
   /* 다른 탭·다른 페이지에서 바뀐 같은 기록을 바로 반영합니다. */
@@ -5171,6 +5430,10 @@
     }
     window.setTab("overview", true);
   }
+
+  /* 인라인 확인 상자는 HTML의 hidden과 같은 상태로 시작합니다. */
+  var wipeConfirmInit = $("wipe-confirm");
+  if (wipeConfirmInit) wipeConfirmInit.hidden = true;
 
   loadAll();
   renderAll();

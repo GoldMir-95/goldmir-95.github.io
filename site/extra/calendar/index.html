@@ -544,6 +544,16 @@
     ananta:   { slug: "ananta",         name: "무한대(ANANTA)", href: "{{BASE}}/ko/ananta/",     color: "#ff2e63" }
   };
   function favCover(slug) { return "{{BASE}}/assets/img/games/" + slug + ".webp"; }
+  /* 036-E: 현재 사이트의 즐겨찾기 대상(게임 14개 + 도구 4개).
+     삭제된 옛 게임 slug는 표시·상한 계산에서 제외하되 저장값(nexa:favs:v1)은 파괴하지 않습니다. */
+  var KNOWN_FAV_SLUGS = {
+    lol: 1, pokemon: 1, tft: 1, "silver-palace": 1, ananta: 1, "palworld-mobile": 1, wuwa: 1,
+    genshin: 1, starrail: 1, "gta-6": 1, "arc-raiders": 1, dednet: 1, maplestory: 1, sts2: 1,
+    codes: 1, calendar: 1, feed: 1, my: 1
+  };
+  function isKnownFavSlug(slug) {
+    return typeof slug === "string" && Object.prototype.hasOwnProperty.call(KNOWN_FAV_SLUGS, slug);
+  }
 
   var TYPES = {
     patch: "패치", maint: "점검", code: "코드 만료", banner: "픽업 종료",
@@ -1191,12 +1201,18 @@
       }
     }
     var have = {};
-    list.forEach(function (it) { if (it && typeof it.slug === "string") have[it.slug] = true; });
+    var validCount = 0;
+    list.forEach(function (it) {
+      if (!it || typeof it.slug !== "string") return;
+      if (!have[it.slug] && isKnownFavSlug(it.slug)) validCount += 1;
+      have[it.slug] = true;
+    });
     var added = 0, skipped = 0;
     picked.forEach(function (g) {
       var m = FAV_META[g];
       if (!m || have[m.slug]) return;
-      if (list.length >= MAX_FAVS) { skipped += 1; return; }
+      /* 036-E: 상한은 유효한 즐겨찾기만 셉니다. 옛 slug가 자리를 차지하지 않으며 원본 목록에는 그대로 남깁니다. */
+      if (validCount + added >= MAX_FAVS) { skipped += 1; return; }
       list.push({ slug: m.slug, name: m.name, url: m.href, color: m.color, img: favCover(m.slug) });
       have[m.slug] = true;
       added += 1;
@@ -1450,8 +1466,14 @@
     try {
       var o = JSON.parse(raw);
       if (o && typeof o === "object" && !Array.isArray(o)) {
-        ORDER.forEach(function (g) { if (o[g] === false) state.games[g] = false; });
-        if (Object.keys(o).length) state.viewHasKeys = true;
+        var known = 0;
+        ORDER.forEach(function (g) {
+          if (!Object.prototype.hasOwnProperty.call(o, g)) return;
+          known += 1;
+          if (o[g] === false) state.games[g] = false;
+        });
+        /* 036-E: 옛 게임 slug 등 현재 캘린더 게임(ORDER)에 없는 키는 보기 필터로 세지 않습니다. */
+        if (known) state.viewHasKeys = true;
       } else {
         backupCorrupt(key, raw);
       }
