@@ -18,6 +18,11 @@
   H. 저장 직전 읽기 실패(read_error): 최초 getItem만 예외 → 쓰기 중단·A의 체크 보존·재시도 안내·
      setTaskDone false, 읽기 복구 후 재시도 시 A와 B의 체크 둘 다 유지
   I. 다른 병합 경로(즐겨찾기·보유 캐릭터·최근 방문·코드 사용)도 read_error 시 기존 저장값 보존
+  J. 코드 사용 기록: nexa:codes:used의 두 번째 getItem 호출만 예외 → 단일 읽기로 A·B 모두 유지·
+     성공 안내, MY와 코드센터(CODE_DATA.loadUsed()) 사용 기록 일치
+  K. 코드 사용 기록: 최초 읽기 실패 → 쓰기·성공 안내 없이 A 보존, 읽기 복구 후 재시도 시 A·B 유지·
+     MY와 코드센터 사용 기록 일치
+  L. 코드 사용 기록: 기존 배열 형식(["genshin:CODEA"]) 불러오기·병합 유지, MY와 코드센터 일치
 """
 from __future__ import annotations
 
@@ -38,6 +43,14 @@ def raw_of(ctx, key: str):
 
 def set_raw(ctx, key: str, raw: str):
     ctx.eval("window.localStorage._d[%s] = %s;" % (json.dumps(key), json.dumps(raw)))
+
+
+def my_codes_used(ctx, fallback):
+    """MY 메모리 상태의 코드 사용 기록. 훅이 없는 이전 코드는 저장값(fallback)으로 봅니다."""
+    raw = ctx.eval('(window.__NEXAMY__ && window.__NEXAMY__.getCodesUsed) ? JSON.stringify(window.__NEXAMY__.getCodesUsed()) : "null"')
+    if raw in (None, "null"):
+        return fallback
+    return json.loads(raw)
 
 
 def doc_of(ctx, key: str = TASKS):
@@ -196,6 +209,65 @@ window.localStorage.getItem = function (k) {
     tabL.eval('(function(){var g=window.localStorage.getItem; var n=1; window.localStorage.getItem=function(k){ if(n>0&&k==="nexa:codes:used"){n-=1; throw new Error("blocked");} return g.call(this,k); };})()')
     tabL.eval('__myChange({"data-used":"wuwa:CODEB"}, true);')
     R.ok(raw_of(tabL, "nexa:codes:used") == used_a, "읽기 실패: 코드 사용 기록 기존 저장값 보존", str(raw_of(tabL, "nexa:codes:used"))[:120])
+
+    # ---------------- J. 코드 사용 기록: 두 번째 getItem만 예외(이중 읽기 제거 확인)
+    CODES_USED = "nexa:codes:used"
+    tabM = H.load_my(NOW, {})
+    set_raw(tabM, CODES_USED, json.dumps({"genshin:CODEA": True}))
+    # 이 키의 두 번째 getItem 호출만 예외, 이후 호출은 허용
+    tabM.eval("""
+var __origGetCodesJ = window.localStorage.getItem;
+window.__codesGetCountJ = 0;
+window.localStorage.getItem = function (k) {
+  if (k === "nexa:codes:used") {
+    window.__codesGetCountJ += 1;
+    if (window.__codesGetCountJ === 2) throw new Error("blocked");
+  }
+  return __origGetCodesJ.call(this, k);
+};
+""")
+    tabM.eval('__myChange({"data-used":"wuwa:CODEB"}, true);')
+    tabM.eval("window.localStorage.getItem = __origGetCodesJ;")
+    used_j = json.loads(raw_of(tabM, CODES_USED))
+    R.ok(used_j.get("genshin:CODEA") is True, "코드 사용(두 번째 읽기 예외): 다른 탭 A의 기록 유지", str(used_j))
+    R.ok(used_j.get("wuwa:CODEB") is True, "코드 사용(두 번째 읽기 예외): 현재 탭 B의 기록 저장", str(used_j))
+    toast_j = H.txt(tabM, "toast")
+    R.ok("사용 완료로 기록했습니다" in toast_j, "코드 사용(두 번째 읽기 예외): 성공 안내 표시", toast_j)
+    center_j = json.loads(tabM.eval('JSON.stringify(window.NEXA_CODES.loadUsed())'))
+    my_j = my_codes_used(tabM, used_j)
+    R.ok(my_j == center_j == {"genshin:CODEA": True, "wuwa:CODEB": True}, "코드 사용(두 번째 읽기 예외): MY와 코드센터 사용 기록 일치", "MY=%s center=%s" % (my_j, center_j))
+
+    # ---------------- K. 코드 사용 기록: 최초 읽기 실패 → 쓰기·성공 안내 없이 보존, 재시도 후 병합·일치
+    tabN = H.load_my(NOW, {})
+    used_k_a = json.dumps({"genshin:CODEA": True})
+    set_raw(tabN, CODES_USED, used_k_a)
+    tabN.eval('(function(){var g=window.localStorage.getItem; var n=1; window.localStorage.getItem=function(k){ if(n>0&&k==="nexa:codes:used"){n-=1; throw new Error("blocked");} return g.call(this,k); };})()')
+    tabN.eval('__myChange({"data-used":"wuwa:CODEB"}, true);')
+    R.ok(raw_of(tabN, CODES_USED) == used_k_a, "코드 사용(최초 읽기 실패): 기존 저장값 보존·쓰기 중단", str(raw_of(tabN, CODES_USED))[:120])
+    toast_k = H.txt(tabN, "toast")
+    R.ok("다시 시도" in toast_k, "코드 사용(최초 읽기 실패): 재시도 안내 표시", toast_k)
+    R.ok("사용 완료로 기록했습니다" not in toast_k, "코드 사용(최초 읽기 실패): 성공 안내 미표시", toast_k)
+    # 읽기 복구 후 같은 항목 재시도
+    tabN.eval('__myChange({"data-used":"wuwa:CODEB"}, true);')
+    used_k = json.loads(raw_of(tabN, CODES_USED))
+    R.ok(used_k.get("genshin:CODEA") is True and used_k.get("wuwa:CODEB") is True, "코드 사용(재시도): A·B 기록 모두 유지", str(used_k))
+    R.ok("사용 완료로 기록했습니다" in H.txt(tabN, "toast"), "코드 사용(재시도): 성공 안내 표시", H.txt(tabN, "toast"))
+    center_k = json.loads(tabN.eval('JSON.stringify(window.NEXA_CODES.loadUsed())'))
+    my_k = my_codes_used(tabN, used_k)
+    R.ok(my_k == center_k == {"genshin:CODEA": True, "wuwa:CODEB": True}, "코드 사용(재시도): MY와 코드센터 사용 기록 일치", "MY=%s center=%s" % (my_k, center_k))
+
+    # ---------------- L. 코드 사용 기록: 기존 배열 형식 유지
+    legacy = json.dumps(["genshin:CODEA"])
+    tabO = H.load_my(NOW, {CODES_USED: legacy})
+    center_o0 = json.loads(tabO.eval('JSON.stringify(window.NEXA_CODES.loadUsed())'))
+    my_o0 = my_codes_used(tabO, center_o0)
+    R.ok(my_o0 == center_o0 == {"genshin:CODEA": True}, "코드 사용(배열 형식): 불러오기 시 기존 배열 항목 유지", "MY=%s center=%s" % (my_o0, center_o0))
+    tabO.eval('__myChange({"data-used":"wuwa:CODEB"}, true);')
+    used_o = json.loads(raw_of(tabO, CODES_USED))
+    R.ok(used_o.get("genshin:CODEA") is True and used_o.get("wuwa:CODEB") is True, "코드 사용(배열 형식): 기존 항목과 새 항목 모두 유지", str(used_o))
+    center_o = json.loads(tabO.eval('JSON.stringify(window.NEXA_CODES.loadUsed())'))
+    my_o = my_codes_used(tabO, used_o)
+    R.ok(my_o == center_o == {"genshin:CODEA": True, "wuwa:CODEB": True}, "코드 사용(배열 형식): MY와 코드센터 사용 기록 일치", "MY=%s center=%s" % (my_o, center_o))
 
     return R.finish()
 

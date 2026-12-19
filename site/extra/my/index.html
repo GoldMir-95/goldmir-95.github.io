@@ -2444,19 +2444,32 @@
     showToast("저장 " + (index + 1) + " 파티를 지웠습니다. 실버 팰리스 허브에서도 빠집니다.");
   }
 
+  /* 사용 기록 맵 정규화 — 객체·구형 배열·JSON 문자열을 모두 { "게임:코드": true } 맵으로 바꿉니다.
+     공용 CODE_DATA.normalizeUsed와 같은 규칙이며, 이미 읽은 값을 다시 읽지 않고 씁니다. */
+  function normalizeCodesUsed(raw) {
+    if (CODE_DATA && CODE_DATA.normalizeUsed) return CODE_DATA.normalizeUsed(raw);
+    var map = {};
+    if (!raw) return map;
+    if (typeof raw === "string") {
+      try { raw = JSON.parse(raw); } catch (e) { return map; }
+    }
+    if (Array.isArray(raw)) {
+      for (var i = 0; i < raw.length; i++) if (typeof raw[i] === "string" && raw[i]) map[raw[i]] = true;
+      return map;
+    }
+    if (typeof raw === "object") {
+      var keys = Object.keys(raw);
+      for (var k = 0; k < keys.length; k++) if (raw[keys[k]]) map[keys[k]] = true;
+    }
+    return map;
+  }
+
   function loadCodesUsed() {
+    /* 한 번 읽은 값을 그대로 정규화합니다. CODE_DATA.loadUsed()로 다시 읽으면 두 번째 읽기 예외 시
+       기존 기록이 빈 값으로 보여 MY와 코드센터 상태가 어긋납니다. */
     var st = readStored(LS.codesUsed);
     if (st.status === "ok" && (!st.value || typeof st.value !== "object")) backupCorrupt(LS.codesUsed, st.raw);
-    if (CODE_DATA) { state.codesUsed = CODE_DATA.loadUsed(); return; }
-    var raw = st.status === "ok" ? st.value : {};
-    var map = {};
-    if (raw && typeof raw === "object" && !Array.isArray(raw)) {
-      var keys = Object.keys(raw);
-      for (var i = 0; i < keys.length; i++) if (raw[keys[i]]) map[keys[i]] = true;
-    } else if (Array.isArray(raw)) {
-      for (var j = 0; j < raw.length; j++) if (typeof raw[j] === "string") map[raw[j]] = true;
-    }
-    state.codesUsed = map;
+    state.codesUsed = normalizeCodesUsed(st.status === "ok" ? st.value : {});
   }
 
   function saveCodesUsed() {
@@ -4623,7 +4636,8 @@
     var ok = writeJSON(LS.favs, next);
     if (!ok) showToast(SAVE_FAIL_MSG);
     else showToast(found ? gameOf(slug).name + " 즐겨찾기에서 뺐습니다." : gameOf(slug).name + " 즐겨찾기에 담았습니다.");
-    loadFavs();
+    /* 이미 읽은 최신 목록에 이 변경만 반영한 next를 그대로 상태에 씁니다(두 번째 읽기 없음). */
+    if (ok) state.favs = normalizeFavItems(next);
     /* 미설정 자동값이면 관심 게임 변경을 숙제 목록 재평가에 바로 반영합니다. */
     var tasksChanged = syncTasksWithFavs();
     renderFavs();
@@ -4852,16 +4866,11 @@
   function toggleCodeUsed(id, checked) {
     if (!id) return;
     var focusUsed = activeAttr("data-used");
-    /* 저장 직전 최신 사용 기록을 다시 읽어 이 코드 하나만 반영합니다(다중 탭 병합).
+    /* 저장 직전 최신 사용 기록을 한 번만 읽어 이 코드 하나만 반영합니다(다중 탭 병합).
        읽지 못하면 빈 기록으로 덮어쓰지 않고 중단합니다. */
     var stUsed = readStored(LS.codesUsed);
     if (stUsed.status === "read_error") { showToast(READ_FAIL_MSG); return; }
-    var latest = CODE_DATA ? CODE_DATA.loadUsed() : readJSON(LS.codesUsed, {});
-    var map = {};
-    if (latest && typeof latest === "object" && !Array.isArray(latest)) {
-      var ks = Object.keys(latest);
-      for (var mi = 0; mi < ks.length; mi++) if (latest[ks[mi]]) map[ks[mi]] = true;
-    }
+    var map = normalizeCodesUsed(stUsed.status === "ok" ? stUsed.value : {});
     if (checked) map[id] = true; else delete map[id];
     state.codesUsed = map;
     var ok = saveCodesUsed();
@@ -5076,7 +5085,8 @@
   /* 테스트·검증용 최소 API (값을 바꾸지 않고 읽기/단일 저장 함수 호출만 노출) */
   window.__NEXAMY__ = {
     setTaskDone: setTaskDone,
-    getTasks: function () { return state.tasks; }
+    getTasks: function () { return state.tasks; },
+    getCodesUsed: function () { return state.codesUsed; }
   };
 
   window.setTab = function (name, skipHash) {
