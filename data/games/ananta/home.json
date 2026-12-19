@@ -140,9 +140,9 @@
             "zh-Hant": "上市時刻未定"
           },
           "text": {
-            "ko": "날짜만 확정됐고 시각·시간대와 사전 다운로드 일정은 발표되지 않았습니다. 카운트다운은 00:00 UTC 기준입니다.",
-            "en": "Only the date is fixed; the hour, time zone and pre-load schedule are not announced, so the countdown runs on 00:00 UTC.",
-            "zh-Hant": "僅確定日期，時刻、時區與預先下載時程尚未公布，倒數以 00:00 UTC 計算。"
+            "ko": "날짜만 확정됐고 시각·시간대와 사전 다운로드 일정은 발표되지 않았습니다. 카운트다운은 한국 날짜 기준 자정(00:00 한국 시간)입니다.",
+            "en": "Only the date is fixed; the hour, time zone and pre-load schedule are not announced, so the countdown runs on midnight KST (Korean date).",
+            "zh-Hant": "僅確定日期，時刻、時區與預先下載時程尚未公布，倒數以韓國日期午夜（00:00 韓國時間）計算。"
           },
           "tag": {
             "ko": "미발표",

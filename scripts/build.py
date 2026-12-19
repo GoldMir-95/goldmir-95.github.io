@@ -2696,17 +2696,25 @@ class Site:
 
     # ---------------- 페이지: 액티브 게임 홈 ---------------- #
     def _release_state(self, game: Game) -> tuple[bool, int]:
-        """(출시일이 지났는지, 남은/지난 일수). 날짜만 확정된 게임은 00:00 UTC 기준."""
+        """(출시일이 지났는지, 남은/지난 일수). 한국 날짜(KST 자정) 기준 달력 일수.
+
+        남은 시간을 24시간 단위로 내림하면 출시일까지의 달력 일수보다 하루 적게
+        표시되므로(예: 12-18 → 1-15 출시가 D-27), 날짜 차이로 계산합니다.
+        """
         try:
             target = datetime.fromisoformat(game.release_iso().replace("Z", "+00:00"))
         except ValueError:
             return False, 0
+        kst = timezone(timedelta(hours=9))
         if target.tzinfo is None:
-            target = target.replace(tzinfo=timezone.utc)
-        days = (datetime.now(timezone.utc) - target)
-        if days.total_seconds() >= 0:
-            return True, days.days
-        return False, (-days).days
+            target_date = target.date()
+        else:
+            target_date = target.astimezone(kst).date()
+        today = datetime.now(kst).date()
+        diff = (target_date - today).days
+        if diff <= 0:
+            return True, -diff
+        return False, diff
 
     def _rail_href(self, lang: str, game: Game, url: str) -> tuple[str, bool]:
         """home.json 의 rail 링크 — '/characters/' 는 같은 게임 페이지, 나머지는 바깥 링크."""
