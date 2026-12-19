@@ -3535,10 +3535,22 @@
     lol: { short: "주간 보상 수령", detail: "주간 보상·이벤트 미션 확인" }
   };
 
-  function advHoursUntil(str) {
+  function advIsDateOnly(str) {
+    return !!str && String(str).indexOf("T") === -1;
+  }
+  /* 일정이 유효한 마지막 시각(ms). 날짜만 있는 일정(시각 미지정)은 그날 끝 23:59:59.999 KST까지 유효합니다.
+     일반 일정 목록(ddayOf)이 날짜만 있는 일정을 당일 내내 유지하는 기준과 맞춥니다.
+     시각이 지정된 일정은 그 시각 그대로입니다. */
+  function advEventEnd(str) {
     var d = parseStart(str);
     if (!d) return null;
-    return (d.getTime() - Date.now()) / 3600000;
+    if (advIsDateOnly(str)) return d.getTime() + 86400000 - 1;
+    return d.getTime();
+  }
+  function advHoursUntil(str) {
+    var end = advEventEnd(str);
+    if (end === null) return null;
+    return (end - Date.now()) / 3600000;
   }
 
   function advDuration(hours) {
