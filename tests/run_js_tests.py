@@ -2970,8 +2970,8 @@ def run_feed_personalization() -> int:
 
     # 5. 동시 필터(관심게임 + 게임 + 구분 + 검색) & 필터 저장/복원 & 빈 결과 복구 & 초기화
     c4.eval('window.__NEXAFEED__.toggleFavs(); window.__NEXAFEED__.setGame("genshin"); window.__NEXAFEED__.setQuery("7.3");')
-    f_match = json.loads(c4.eval('JSON.stringify(window.__NEXAFEED__.filtered().map(function(x){return x.id;}))'))
-    if not f_match or not all(x.startswith("genshin") for x in f_match):
+    f_match = json.loads(c4.eval('JSON.stringify(window.__NEXAFEED__.filtered().map(function(x){return {id:x.id, g:x.g};}))'))
+    if not f_match or not all(x["g"] == "genshin" for x in f_match):
         problems.append(f"관심게임+게임+검색 동시 필터 오류: {f_match}")
     saved_filters = c4.eval('window.localStorage.getItem("nexa:feed:filters:v1")')
     if not saved_filters:

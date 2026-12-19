@@ -1267,12 +1267,12 @@
     { id: "g-open", g: "genshin", t: "patch", short: "원신 7.3 개막", title: "원신 7.3 개막 · 전반 기원 「극야의 첫 여명」", start: "2026-12-16T12:00" },
     { id: "s-code", g: "starrail", t: "code", short: "HYFXOXO 만료", title: "스타레일 2026HYFXOXO · REDVELVETFR1 코드 만료", start: "2026-12-18T00:59" },
     { id: "k-go", g: "pokemon", t: "event", short: "GO 연동 종료", title: "포켓몬 챔피언스 · Pokémon GO 연동 캠페인 종료", start: "2026-12-18T23:59" },
-    { id: "k-mc", g: "pokemon", t: "cup", short: "월간 챌린지 개최", title: "포켓몬 챔피언스 Monthly Challenge Series 2026.12 개최", start: "2026-12-18T11:00" },
-    { id: "g-quest", g: "genshin", t: "event", short: "7.3 Discord Quest", title: "원신 7.3 Discord Quest — PC에서 15분 플레이하고 원석 받기", start: "2026-12-16T13:00" },
+    { id: "k-mc", g: "pokemon", t: "cup", short: "월간 챌린지 개최", title: "포켓몬 챔피언스 Monthly Challenge Series 2026.12 개최", start: "2026-12-18T11:00", end: "2026-12-21T10:59" },
+    { id: "g-quest", g: "genshin", t: "event", short: "7.3 Discord Quest", title: "원신 7.3 Discord Quest — PC에서 15분 플레이하고 원석 받기", start: "2026-12-16T13:00", end: "2026-12-31T00:59" },
     { id: "w-maint", g: "wuwa", t: "maint", short: "명조 4.0 점검", title: "명조 4.0 업데이트 점검 (05:00~12:00 KST)", start: "2026-12-22T05:00" },
     { id: "p-code", g: "silver", t: "code", short: "SILVERPALACE1214 만료", title: "실버 팰리스 SILVERPALACE1214 쿠폰 만료", start: "2026-12-22T00:59" },
     { id: "s-maint", g: "starrail", t: "maint", short: "스타레일 4.8 점검", title: "스타레일 4.8 「필름에서 온 여행객」 업데이트 점검", start: "2026-12-23T07:00" },
-    { id: "k-gc", g: "pokemon", t: "cup", short: "글로벌 챌린지 개최", title: "포켓몬 챔피언스 Global Challenge 2027 III 개최", start: "2026-12-25T11:00" },
+    { id: "k-gc", g: "pokemon", t: "cup", short: "글로벌 챌린지 개최", title: "포켓몬 챔피언스 Global Challenge 2027 III 개최", start: "2026-12-25T11:00", end: "2026-12-28T10:59" },
     { id: "g-code2", g: "genshin", t: "code", short: "PJ2KEBRAYSRM 만료", title: "원신 PJ2KEBRAYSRM 코드 만료", start: "2026-12-30" },
     { id: "k-code", g: "pokemon", t: "code", short: "10M1NTRNR 만료", title: "포켓몬 챔피언스 10M1NTRNR 시리얼 코드 만료", start: "2026-12-31" },
     { id: "p-banner", g: "silver", t: "banner", short: "신데렐라 픽업 종료", title: "실버 팰리스 한정 공연 「개미의 복수」 종료 — 신데렐라", start: "2027-01-04T11:59" },
@@ -1294,6 +1294,7 @@
     favs: [],
     visited: [],
     tasks: null,
+    tasksSourceBroken: false, /* 숙제 저장값이 손상·읽기 불가여서 방문만으로는 다시 쓰지 않는 상태 */
     roster: [],
     party: { status: "none", format: "none", entries: [], members: [], raw: null, warning: "", tokens: [], editingIndex: null },
     partyLoaded: false,
@@ -1307,23 +1308,45 @@
   var toastTimer = 0;
 
   /* ============================================================== 저장 도우미 */
+  var SAVE_FAIL_MSG = "이 브라우저에 저장하지 못했습니다. 저장 공간이 가득 찼거나 저장이 차단된 상태입니다.";
   function readRaw(key) {
     try { return window.localStorage.getItem(key); } catch (e) { return null; }
   }
-  function readJSON(key, fallback) {
-    var raw = readRaw(key);
-    if (raw === null || raw === "") return fallback;
+  /* 깨진 저장값은 원본 키를 건드리지 않고 백업 키(key:backup)에 그대로 보관합니다. */
+  function backupCorrupt(key, raw) {
+    if (raw === null || raw === undefined) return false;
     try {
-      var value = JSON.parse(raw);
-      return value === null ? fallback : value;
-    } catch (e) { return fallback; }
+      var bk = key + ":backup";
+      var prev = null;
+      try { prev = window.localStorage.getItem(bk); } catch (e) { prev = null; }
+      if (prev !== raw) window.localStorage.setItem(bk, raw);
+      return true;
+    } catch (e) { return false; }
+  }
+  /* 읽기 결과를 부재/정상/파싱 오류(손상)/읽기 예외로 구분합니다. 손상이면 백업만 남기고 원본 키는 그대로 둡니다. */
+  function readStored(key) {
+    var raw;
+    try { raw = window.localStorage.getItem(key); }
+    catch (e) { return { status: "read_error", raw: null }; }
+    if (raw === null || raw === "") return { status: "missing", raw: raw };
+    try { return { status: "ok", raw: raw, value: JSON.parse(raw) }; }
+    catch (e) { backupCorrupt(key, raw); return { status: "corrupt", raw: raw }; }
+  }
+  function readJSON(key, fallback) {
+    var st = readStored(key);
+    if (st.status !== "ok") return fallback;
+    return st.value === null || st.value === undefined ? fallback : st.value;
   }
   function writeJSON(key, value) {
-    try { window.localStorage.setItem(key, JSON.stringify(value)); return true; }
-    catch (e) { return false; }
+    try {
+      var raw = JSON.stringify(value);
+      window.localStorage.setItem(key, raw);
+      /* 실제 저장 성공(되읽음 일치)을 확인합니다. */
+      return window.localStorage.getItem(key) === raw;
+    } catch (e) { return false; }
   }
   function removeKey(key) {
-    try { window.localStorage.removeItem(key); } catch (e) {}
+    try { window.localStorage.removeItem(key); return window.localStorage.getItem(key) === null; } catch (e) { return false; }
   }
   function esc(value) {
     return String(value === null || value === undefined ? "" : value)
@@ -1405,12 +1428,15 @@
     var r = state && state.tasks ? state.tasks.region : "";
     return SERVER_REGIONS[r] ? r : "asia";
   }
-  function resetHourKST(slug) {
+  function resetHourForRegion(slug, region) {
     var rule = RESET_RULES[slug];
     if (!rule) return 5;
     if (rule.mode === "kst") return rule.serverHour;
-    var reg = SERVER_REGIONS[serverRegionKey()];
+    var reg = SERVER_REGIONS[region] || SERVER_REGIONS.asia;
     return (rule.serverHour + (9 - reg.utc) + 24) % 24;
+  }
+  function resetHourKST(slug) {
+    return resetHourForRegion(slug, serverRegionKey());
   }
   function hhmm(hour) { return pad(hour) + ":00"; }
   function resetRuleText(slug) {
@@ -1476,6 +1502,39 @@
     var d = str.indexOf("T") > -1 ? new Date(str + ":00+09:00") : new Date(str + "T00:00:00+09:00");
     return isNaN(d.getTime()) ? null : d;
   }
+  /* 일정의 끝 시각 — 날짜만 있는 값은 그날 23:59:59.999 KST까지 유효합니다. */
+  function parseEventEnd(str) {
+    var d = parseStart(str);
+    if (!d) return null;
+    if (String(str).indexOf("T") > -1) return d;
+    return new Date(d.getTime() + 86400000 - 1);
+  }
+  function eventStartAt(ev) { return parseStart(ev.start); }
+  function eventEndAt(ev) {
+    if (ev.end) return parseEventEnd(ev.end);
+    return parseEventEnd(ev.start);
+  }
+  function eventFirstDay(ev) { return String(ev.start).slice(0, 10); }
+  function eventLastDay(ev) { return String(ev.end || ev.start).slice(0, 10); }
+  function isMultiDay(ev) { return !!ev.end && eventLastDay(ev) !== eventFirstDay(ev); }
+  function isEventRunning(ev, at) {
+    if (!ev.end) return false;
+    var t = (at || new Date()).getTime();
+    var s = eventStartAt(ev), e = eventEndAt(ev);
+    return !!s && !!e && t >= s.getTime() && t < e.getTime();
+  }
+  function endDdayText(dd) {
+    if (dd === null) return "일정 미정";
+    if (dd > 0) return "종료 D-" + dd;
+    if (dd === 0) return "오늘 종료";
+    return "종료 D+" + Math.abs(dd);
+  }
+  /* 일정의 날짜 범위 표기 — 기간 일정은 종료일까지 함께 적습니다. */
+  function eventRangeLabel(ev) {
+    var base = eventDateLabel(ev.start);
+    if (!ev.end) return base;
+    return base + " ~ " + eventDateLabel(ev.end);
+  }
   function dayNumKST(date) {
     var p = kstParts(date);
     return Date.UTC(Number(p.y), Number(p.m) - 1, Number(p.d));
@@ -1526,8 +1585,7 @@
   }
 
   /* ================================================================= 불러오기 */
-  function loadFavs() {
-    var raw = readJSON(LS.favs, []);
+  function normalizeFavItems(raw) {
     var list = [];
     if (Array.isArray(raw)) {
       for (var i = 0; i < raw.length; i++) {
@@ -1542,11 +1600,18 @@
         });
       }
     }
-    state.favs = list;
+    return list;
+  }
+  function loadFavs() {
+    var st = readStored(LS.favs);
+    if (st.status === "ok" && !Array.isArray(st.value)) backupCorrupt(LS.favs, st.raw);
+    state.favs = normalizeFavItems(st.status === "ok" ? st.value : []);
   }
 
   function loadVisited() {
-    var raw = readJSON(LS.visited, []);
+    var st = readStored(LS.visited);
+    if (st.status === "ok" && !Array.isArray(st.value)) backupCorrupt(LS.visited, st.raw);
+    var raw = st.status === "ok" ? st.value : [];
     var list = [];
     if (Array.isArray(raw)) {
       for (var i = 0; i < raw.length; i++) {
@@ -1644,17 +1709,61 @@
     if (t.autoInit !== true) { t.autoInit = true; changed = true; }
     return changed;
   }
+  /* ============================================ 숙제 저장 병합·보호 도우미 */
+  function cloneJsonValue(v) { return JSON.parse(JSON.stringify(v)); }
+  function normalizeTaskDoc(doc) {
+    if (!doc || typeof doc !== "object" || Array.isArray(doc)) doc = {};
+    if (!doc.games || typeof doc.games !== "object" || Array.isArray(doc.games)) doc.games = {};
+    if (!doc.dayKeys || typeof doc.dayKeys !== "object" || Array.isArray(doc.dayKeys)) doc.dayKeys = {};
+    if (!doc.weekKeys || typeof doc.weekKeys !== "object" || Array.isArray(doc.weekKeys)) doc.weekKeys = {};
+    if (!doc.dailyDone || typeof doc.dailyDone !== "object" || Array.isArray(doc.dailyDone)) doc.dailyDone = {};
+    if (!doc.weeklyDone || typeof doc.weeklyDone !== "object" || Array.isArray(doc.weeklyDone)) doc.weeklyDone = {};
+    if (!doc.region || !SERVER_REGIONS[doc.region]) doc.region = "asia";
+    doc.v = 2;
+    return doc;
+  }
+  /* 저장 직전 localStorage에서 최신 숙제 값을 다시 읽습니다.
+     저장값이 없거나 깨졌으면(깨진 원본은 readStored가 백업) 현재 메모리 상태를 기준으로 합니다. */
+  function readLatestTaskDoc() {
+    var st = readStored(LS.tasks);
+    if (st.status === "ok" && st.value && typeof st.value === "object" && !Array.isArray(st.value)) {
+      return normalizeTaskDoc(st.value);
+    }
+    if (st.status === "ok") backupCorrupt(LS.tasks, st.raw);
+    return normalizeTaskDoc(cloneJsonValue(state.tasks || {}));
+  }
+  /* 최신값을 다시 읽은 뒤 mutate(최신값)로 이 탭이 바꾼 항목만 반영해 저장합니다(다중 탭 병합). */
+  function commitTasks(mutate) {
+    var latest = readLatestTaskDoc();
+    rollPeriodsOn(latest, new Date());
+    if (typeof mutate === "function") mutate(latest);
+    state.tasks = latest;
+    state.tasksSourceBroken = false;
+    return writeJSON(LS.tasks, latest);
+  }
+
   function syncTasksWithFavs() {
-    if (!state.tasks) return false;
+    if (!state.tasks || state.tasksSourceBroken) return false;
     if (!isAutoTaskState(state.tasks)) return false;
     var changed = applyAutoTaskGames(state.tasks);
-    if (changed) saveTasks();
+    if (changed) {
+      commitTasks(function (latest) {
+        if (isAutoTaskState(latest)) applyAutoTaskGames(latest);
+      });
+    }
     return changed;
   }
 
   function loadTasks() {
-    var raw = readJSON(LS.tasks, null);
-    var hasRaw = !!(raw && typeof raw === "object" && !Array.isArray(raw));
+    var st = readStored(LS.tasks);
+    var raw = null;
+    if (st.status === "ok") {
+      if (st.value && typeof st.value === "object" && !Array.isArray(st.value)) raw = st.value;
+      else backupCorrupt(LS.tasks, st.raw); /* 객체가 아닌 값도 손상으로 보고 백업합니다. */
+    }
+    var hasRaw = !!raw;
+    /* 파싱 오류·읽기 예외·모양 손상: 방문만으로 원본을 다시 쓰지 않습니다. */
+    var sourceBroken = st.status === "corrupt" || st.status === "read_error" || (st.status === "ok" && !raw);
     var t = {
       v: 2, games: {}, region: "asia",
       dayKeys: {}, weekKeys: {}, dailyDone: {}, weeklyDone: {}
@@ -1687,8 +1796,20 @@
       changed = true;
     }
     state.tasks = t;
-    var rolled = rollPeriods(true);
-    if (changed && !rolled) saveTasks();
+    state.tasksSourceBroken = sourceBroken;
+    var rolled = rollPeriodsOn(t, new Date());
+    if (sourceBroken) return;
+    if (changed || rolled) {
+      commitTasks(function (latest) {
+        if (changed) {
+          if (auto) applyAutoTaskGames(latest);
+          else if (!Object.keys(latest.games).length && latest.userConfigured !== true) {
+            for (var dg2 = 0; dg2 < DEFAULT_TASK_GAMES.length; dg2++) latest.games[DEFAULT_TASK_GAMES[dg2]] = true;
+          }
+        }
+        rollPeriodsOn(latest, new Date());
+      });
+    }
   }
 
   function clearPrefixed(map, prefix) {
@@ -1700,27 +1821,29 @@
   }
 
   /* 게임별 실제 KST 초기화 시각(일일·주간 분리)을 지나면 그 게임의 해당 체크만 비웁니다. */
-  function rollPeriods(persist) {
-    var t = state.tasks;
+  function rollPeriodsOn(t, now) {
     if (!t) return false;
     if (!t.dayKeys || typeof t.dayKeys !== "object") t.dayKeys = {};
     if (!t.weekKeys || typeof t.weekKeys !== "object") t.weekKeys = {};
-    var now = new Date();
+    if (!t.dailyDone || typeof t.dailyDone !== "object") t.dailyDone = {};
+    if (!t.weeklyDone || typeof t.weeklyDone !== "object") t.weeklyDone = {};
+    var ref = now || new Date();
     var changed = false;
     var seen = {};
     var slugs = TASK_ORDER.slice(0);
     /* 꺼 둔 게임이어도 체크가 남아 있으면 함께 정리합니다. */
-    var dkeys = Object.keys(t.dailyDone || {}).concat(Object.keys(t.weeklyDone || {}));
+    var dkeys = Object.keys(t.dailyDone).concat(Object.keys(t.weeklyDone));
     for (var d = 0; d < dkeys.length; d++) {
       var sg = dkeys[d].split(":")[0];
       if (slugs.indexOf(sg) === -1 && TASKS[sg]) slugs.push(sg);
     }
+    var region = (t.region && SERVER_REGIONS[t.region]) ? t.region : "asia";
     for (var i = 0; i < slugs.length; i++) {
       var slug = slugs[i];
       if (seen[slug]) continue;
       seen[slug] = true;
-      var hour = resetHourKST(slug);
-      var day = periodDay(hour, now);
+      var hour = resetHourForRegion(slug, region);
+      var day = periodDay(hour, ref);
       var week = periodWeek(day);
       if (t.dayKeys[slug] !== day) {
         if (t.dayKeys[slug] !== undefined) clearPrefixed(t.dailyDone, slug + ":");
@@ -1733,13 +1856,17 @@
         changed = true;
       }
     }
-    if (changed && persist) saveTasks();
     return changed;
   }
-
-  function saveTasks() {
-    if (!state.tasks) return;
-    writeJSON(LS.tasks, state.tasks);
+  function rollPeriods(persist) {
+    var t = state.tasks;
+    if (!t) return false;
+    var changed = rollPeriodsOn(t, new Date());
+    if (changed && persist && !state.tasksSourceBroken) {
+      /* 저장 직전 최신값을 다시 읽어 이번에 롤한 결과만 반영합니다. */
+      commitTasks(null);
+    }
+    return changed;
   }
 
   function isTaskDone(kind, key) {
@@ -1749,13 +1876,15 @@
   }
 
   function setTaskDone(kind, key, done) {
-    if (!state.tasks) return;
-    delete state.tasks.autoInit;
-    state.tasks.userConfigured = true;
-    var map = kind === "w" ? state.tasks.weeklyDone : state.tasks.dailyDone;
-    if (!map) { map = {}; if (kind === "w") state.tasks.weeklyDone = map; else state.tasks.dailyDone = map; }
-    if (done) map[key] = true; else delete map[key];
-    saveTasks();
+    if (!state.tasks) return false;
+    var field = kind === "w" ? "weeklyDone" : "dailyDone";
+    /* 다른 탭이 같은 숙제를 동시에 바꿀 수 있으므로 저장 직전 최신값에 이 항목만 반영합니다. */
+    return commitTasks(function (latest) {
+      delete latest.autoInit;
+      latest.userConfigured = true;
+      if (!latest[field] || typeof latest[field] !== "object") latest[field] = {};
+      if (done) latest[field][key] = true; else delete latest[field][key];
+    });
   }
 
   function enabledTaskGames() {
@@ -1811,8 +1940,7 @@
     return null;
   }
 
-  function loadRoster() {
-    var raw = readJSON(LS.roster, []);
+  function normalizeRosterValue(raw) {
     var ids = [];
     if (Array.isArray(raw)) {
       for (var i = 0; i < raw.length; i++) {
@@ -1831,7 +1959,13 @@
         }
       }
     }
-    state.roster = ids;
+    return ids;
+  }
+  function loadRoster() {
+    var st = readStored(LS.roster);
+    var raw = st.status === "ok" ? st.value : [];
+    if (st.status === "ok" && (raw === null || typeof raw !== "object")) backupCorrupt(LS.roster, st.raw);
+    state.roster = normalizeRosterValue(raw);
   }
 
   function rosterSet() {
@@ -1841,7 +1975,7 @@
   }
 
   function saveRoster() {
-    writeJSON(LS.roster, state.roster);
+    return writeJSON(LS.roster, state.roster);
   }
 
   /* ============================================ 실버 팰리스 저장 파티 (nexa:sp:party:v1)
@@ -2001,7 +2135,7 @@
     if (raw === null || raw === "") return { status: "none", format: "none", entries: [], raw: raw };
     var value;
     try { value = JSON.parse(raw); }
-    catch (e2) { return { status: "corrupt", format: "none", entries: [], raw: raw }; }
+    catch (e2) { backupCorrupt(LS.party, raw); return { status: "corrupt", format: "none", entries: [], raw: raw }; }
     var classified = classifyPartyValue(value);
     classified.raw = raw;
     return classified;
@@ -2205,7 +2339,12 @@
       updated = false;
     }
 
-    try { window.localStorage.setItem(LS.party, JSON.stringify(next)); }
+    var payload = JSON.stringify(next);
+    try {
+      window.localStorage.setItem(LS.party, payload);
+      /* 실제 저장 성공(되읽음 일치)을 확인한 뒤에만 성공으로 안내합니다. */
+      if (window.localStorage.getItem(LS.party) !== payload) throw new Error("verify");
+    }
     catch (e) { setPartyWarning("write_failed"); return { ok: false, reason: "write_failed" }; }
 
     var after = readPartyStore();
@@ -2262,7 +2401,11 @@
       if (i === index) continue;
       next.push(partyEntryToWritable(entries[i]));
     }
-    try { window.localStorage.setItem(LS.party, JSON.stringify(next)); }
+    var payloadDel = JSON.stringify(next);
+    try {
+      window.localStorage.setItem(LS.party, payloadDel);
+      if (window.localStorage.getItem(LS.party) !== payloadDel) throw new Error("verify");
+    }
     catch (e) {
       setPartyWarning("write_failed");
       renderParty();
@@ -2285,8 +2428,10 @@
   }
 
   function loadCodesUsed() {
+    var st = readStored(LS.codesUsed);
+    if (st.status === "ok" && (!st.value || typeof st.value !== "object")) backupCorrupt(LS.codesUsed, st.raw);
     if (CODE_DATA) { state.codesUsed = CODE_DATA.loadUsed(); return; }
-    var raw = readJSON(LS.codesUsed, {});
+    var raw = st.status === "ok" ? st.value : {};
     var map = {};
     if (raw && typeof raw === "object" && !Array.isArray(raw)) {
       var keys = Object.keys(raw);
@@ -2298,12 +2443,14 @@
   }
 
   function saveCodesUsed() {
-    if (CODE_DATA) { CODE_DATA.saveUsed(state.codesUsed); return; }
-    writeJSON(LS.codesUsed, state.codesUsed);
+    if (CODE_DATA) return !!CODE_DATA.saveUsed(state.codesUsed);
+    return writeJSON(LS.codesUsed, state.codesUsed);
   }
 
   function loadCalGames() {
-    var raw = readJSON(LS.calGames, {});
+    var st = readStored(LS.calGames);
+    if (st.status === "ok" && (!st.value || typeof st.value !== "object" || Array.isArray(st.value))) backupCorrupt(LS.calGames, st.raw);
+    var raw = st.status === "ok" ? st.value : {};
     var map = {};
     if (raw && typeof raw === "object" && !Array.isArray(raw)) {
       var keys = Object.keys(raw);
@@ -2451,15 +2598,35 @@
 
   function upcomingEvents(spanDays) {
     var out = [];
+    var nowD = new Date();
+    var tNow = nowD.getTime();
     for (var i = 0; i < EVENTS.length; i++) {
       var ev = EVENTS[i];
       if (state.calGames[ev.g] === false) continue;
-      var dd = ddayOf(ev.start);
-      if (dd === null || dd < 0) continue;
-      if (spanDays && dd > spanDays) continue;
-      out.push({ ev: ev, dd: dd });
+      var startDd = ddayOf(ev.start);
+      if (startDd === null) continue;
+      if (!ev.end) {
+        /* 종료 시각이 없는 일정은 기존처럼 시작 KST 날짜 기준(당일 내내)으로 유지합니다. */
+        if (startDd < 0) continue;
+        if (spanDays && startDd > spanDays) continue;
+        out.push({ ev: ev, dd: startDd, startDd: startDd, endDd: startDd, running: false });
+        continue;
+      }
+      /* 여러 날 일정은 시작일이 지나도 종료일까지 계속 보이고, 종료 시각이 지난 뒤에만 뺍니다. */
+      var s = eventStartAt(ev), e = eventEndAt(ev);
+      if (!s || !e) continue;
+      if (tNow >= e.getTime()) continue;
+      var running = tNow >= s.getTime();
+      var endDd = ddayOf(eventLastDay(ev));
+      if (spanDays && !running) {
+        if (startDd > spanDays) continue;
+      }
+      out.push({ ev: ev, dd: running ? endDd : startDd, startDd: startDd, endDd: endDd, running: running });
     }
-    out.sort(function (a, b) { return a.dd - b.dd; });
+    out.sort(function (a, b) {
+      if (a.running !== b.running) return a.running ? -1 : 1;
+      return a.dd - b.dd;
+    });
     return out;
   }
 
@@ -2574,7 +2741,8 @@
     var list = upcomingEvents(EVENT_SPAN_DAYS).slice(0, 3);
     var html = "";
     for (var i = 0; i < list.length; i++) {
-      html += '<li><b>' + esc(ddayText(list[i].dd)) + '</b>' + esc(list[i].ev.short) + '</li>';
+      var label = list[i].running ? endDdayText(list[i].endDd) : ddayText(list[i].dd);
+      html += '<li><b>' + esc(label) + '</b>' + esc(list[i].ev.short) + '</li>';
     }
     if (!html) html = '<li><b>—</b>예정된 일정 없음</li>';
     box.innerHTML = html;
@@ -3217,12 +3385,13 @@
 
     function row(item, compact) {
       var ev = item.ev;
+      var badge = item.running ? endDdayText(item.endDd) : ddayText(item.dd);
       var html = '<li class="my-item my-item--box">' +
         '<div class="my-item-top">' +
           '<span class="gtag" data-g="' + esc(ev.g) + '">' + esc(EVENT_GAMES[ev.g] || ev.g) + '</span>' +
           '<span class="ttag" data-t="' + esc(ev.t) + '">' + esc(TYPE_LABEL[ev.t] || ev.t) + '</span>' +
-          '<span class="my-meta mono">' + esc(eventDateLabel(ev.start)) + '</span>' +
-          '<span class="my-dday" data-u="' + ddayUrgency(item.dd) + '">' + esc(ddayText(item.dd)) + '</span>' +
+          '<span class="my-meta mono">' + esc(eventRangeLabel(ev)) + '</span>' +
+          '<span class="my-dday" data-u="' + ddayUrgency(item.dd) + '">' + esc(badge) + '</span>' +
         '</div>';
       if (!compact) html += '<p class="my-name">' + esc(ev.title) + '</p>';
       else html += '<p class="my-sub">' + esc(ev.title) + '</p>';
@@ -3485,10 +3654,21 @@
     for (var e = 0; e < EVENTS.length; e++) {
       var ev = EVENTS[e];
       if (state.calGames[ev.g] === false) continue;
-      var eh = advHoursUntil(ev.start);
-      if (eh === null || eh < 0) continue;
-      if (eh > ADV_SOON_DAYS * 24) continue;
-      events.push({ ev: ev, h: eh, dd: ddayOf(ev.start) });
+      var evS = eventStartAt(ev), evE = eventEndAt(ev);
+      if (!evS || !evE) continue;
+      var eh = (evE.getTime() - Date.now()) / 3600000;
+      if (eh < 0) continue;
+      /* 여러 날 일정은 시작일이 지나도 종료일까지 남은 시간(eh)으로 계속 포함합니다. */
+      var runningEv = !!ev.end && Date.now() >= evS.getTime();
+      var startDd = ddayOf(ev.start);
+      var endDd = ev.end ? ddayOf(eventLastDay(ev)) : startDd;
+      if (!runningEv) {
+        var dateOnlyStart = String(ev.start).indexOf("T") === -1;
+        if (dateOnlyStart) {
+          if (startDd === null || startDd > ADV_SOON_DAYS) continue;
+        } else if (eh > ADV_SOON_DAYS * 24) continue;
+      }
+      events.push({ ev: ev, h: eh, dd: runningEv ? endDd : startDd, startDd: startDd, endDd: endDd, running: runningEv });
     }
     events.sort(function (a, b) { return a.h - b.h; });
 
@@ -3920,11 +4100,11 @@
       if (ev.t === "code") continue;
       if (ev.t === "maint") {
         var prep = ADV_PREP[ev.g] || ADV_PREP[advSlugOfCode(ev.g)] || { short: "일일 숙제 정리", detail: "" };
-        add("ev_" + ev.id, item.h, eventDateLabel(ev.start),
+        add("ev_" + ev.id, item.h, eventRangeLabel(ev),
           advGameLabel(ev.g) + " 점검 " + advDuration(item.h) + " 시작 — 그 전에 " + prep.short + (prep.detail ? " (" + prep.detail + ")" : ""), "amber");
       } else {
-        add("ev_" + ev.id, item.h, eventDateLabel(ev.start),
-          advGameLabel(ev.g) + " · " + (TYPE_LABEL[ev.t] || ev.t) + " — " + ev.title + " (" + advDuration(item.h) + ")", "");
+        add("ev_" + ev.id, item.h, eventRangeLabel(ev),
+          advGameLabel(ev.g) + " · " + (TYPE_LABEL[ev.t] || ev.t) + " — " + ev.title + " (" + (item.running ? "종료까지 " : "") + advDuration(item.h) + ")", "");
       }
     }
     groups.sort(function (a, b) { return a.at - b.at; });
@@ -4055,7 +4235,7 @@
     if (evs.length) {
       html += '<p style="margin-top:8px">7일 안 일정:</p><ul class="my-adv-mini">';
       for (var v = 0; v < evs.length; v++) {
-        html += '<li>' + esc(eventDateLabel(evs[v].ev.start)) + ' ' + esc(evs[v].ev.title) + ' (' + esc(advDuration(evs[v].h)) + ')</li>';
+        html += '<li>' + esc(eventRangeLabel(evs[v].ev)) + ' ' + esc(evs[v].ev.title) + ' (' + esc((evs[v].running ? "종료까지 " : "") + advDuration(evs[v].h)) + ')</li>';
       }
       html += '</ul>';
     } else {
@@ -4218,8 +4398,8 @@
         '<div class="my-item-top">' +
           '<span class="gtag" data-g="' + esc(advTagKey(ev.g)) + '">' + esc(advGameLabel(ev.g)) + '</span>' +
           '<span class="ttag" data-t="' + esc(ev.t) + '">' + esc(TYPE_LABEL[ev.t] || ev.t) + '</span>' +
-          '<span class="my-meta mono">' + esc(eventDateLabel(ev.start)) + '</span>' +
-          '<span class="my-dday" data-u="' + esc(advUrgency(item.h)) + '">' + esc(advDuration(item.h)) + '</span>' +
+          '<span class="my-meta mono">' + esc(eventRangeLabel(ev)) + '</span>' +
+          '<span class="my-dday" data-u="' + esc(advUrgency(item.h)) + '">' + esc((item.running ? "종료까지 " : "") + advDuration(item.h)) + '</span>' +
         '</div>' +
         '<p class="my-sub">' + esc(ev.title) + '</p>' +
       '</li>';
@@ -4403,22 +4583,27 @@
   function toggleFav(slug) {
     if (!slug) return;
     var focusFav = activeAttr("data-fav-toggle") || activeAttr("data-fav-remove");
+    /* 저장 직전 최신 즐겨찾기 목록을 다시 읽어 이 게임 하나만 더하거나 뺍니다(다중 탭 병합). */
+    var st = readStored(LS.favs);
+    var base = [];
+    if (st.status === "ok" && Array.isArray(st.value)) base = st.value.slice(0);
+    else if (st.status === "ok") backupCorrupt(LS.favs, st.raw);
     var next = [];
     var found = false;
-    for (var i = 0; i < state.favs.length; i++) {
-      if (state.favs[i].slug === slug) { found = true; continue; }
-      next.push(state.favs[i]);
+    for (var i = 0; i < base.length; i++) {
+      var it = base[i];
+      if (!it || !it.slug) continue;
+      if (String(it.slug) === slug) { found = true; continue; }
+      next.push(it);
     }
     if (!found) {
       var g = gameOf(slug);
       next.push({ slug: slug, name: g.name, url: g.href, color: g.color, img: coverOf(slug) });
       if (next.length > MAX_FAVS) next = next.slice(next.length - MAX_FAVS);
-      showToast(g.name + " 즐겨찾기에 담았습니다.");
-    } else {
-      showToast(gameOf(slug).name + " 즐겨찾기에서 뺐습니다.");
     }
     var ok = writeJSON(LS.favs, next);
-    if (!ok) { showToast("이 브라우저에 저장할 수 없습니다."); }
+    if (!ok) showToast(SAVE_FAIL_MSG);
+    else showToast(found ? gameOf(slug).name + " 즐겨찾기에서 뺐습니다." : gameOf(slug).name + " 즐겨찾기에 담았습니다.");
     loadFavs();
     /* 미설정 자동값이면 관심 게임 변경을 숙제 목록 재평가에 바로 반영합니다. */
     var tasksChanged = syncTasksWithFavs();
@@ -4442,32 +4627,34 @@
       if (state.visited[i].slug !== slug) next.push(state.visited[i]);
     }
     state.visited = next;
-    var raw = readJSON(LS.visited, []);
+    /* 최신 방문 기록을 다시 읽어 이 항목만 지웁니다(다중 탭 병합). */
+    var st = readStored(LS.visited);
     var out = [];
-    if (Array.isArray(raw)) {
-      for (var j = 0; j < raw.length; j++) {
-        var item = raw[j];
+    if (st.status === "ok" && Array.isArray(st.value)) {
+      for (var j = 0; j < st.value.length; j++) {
+        var item = st.value[j];
         if (!item || !item.slug || item.slug === slug) continue;
         out.push(item);
       }
-    }
-    writeJSON(LS.visited, out);
+    } else if (st.status === "ok") backupCorrupt(LS.visited, st.raw);
+    if (!writeJSON(LS.visited, out)) showToast(SAVE_FAIL_MSG);
     renderRecent();
   }
 
   function clearRecent() {
-    writeJSON(LS.visited, []);
+    var ok = writeJSON(LS.visited, []);
     state.visited = [];
     renderRecent();
-    showToast("최근 방문 기록을 지웠습니다.");
+    showToast(ok ? "최근 방문 기록을 지웠습니다." : SAVE_FAIL_MSG);
   }
 
   function toggleTask(kind, key, checked) {
     var focusKey = activeAttr("data-task-key");
     var focusInTasks = !!(document.activeElement && document.activeElement.closest && document.activeElement.closest("#task-body"));
-    setTaskDone(kind === "w" ? "w" : "d", key, checked);
+    var ok = setTaskDone(kind === "w" ? "w" : "d", key, checked);
     var slug = String(key).split(":")[0];
-    if (checked && slug && TASKS[slug]) showToast(TASKS[slug].label + " 항목을 마쳤습니다.");
+    if (!ok) showToast(SAVE_FAIL_MSG);
+    else if (checked && slug && TASKS[slug]) showToast(TASKS[slug].label + " 항목을 마쳤습니다.");
     renderTasks();
     renderOverviewTasks();
     renderRail();
@@ -4479,11 +4666,13 @@
   function toggleTaskGame(slug) {
     if (!TASKS[slug]) return;
     var focusSlug = activeAttr("data-task-game");
-    delete state.tasks.autoInit;
-    state.tasks.userConfigured = true;
-    var on = state.tasks.games[slug] === true;
-    state.tasks.games[slug] = !on;
-    saveTasks();
+    var ok = commitTasks(function (latest) {
+      delete latest.autoInit;
+      latest.userConfigured = true;
+      if (!latest.games || typeof latest.games !== "object") latest.games = {};
+      latest.games[slug] = latest.games[slug] !== true;
+    });
+    if (!ok) showToast(SAVE_FAIL_MSG);
     renderTaskGames();
     renderTasks();
     renderOverviewTasks();
@@ -4498,45 +4687,49 @@
   function setServerRegion(region) {
     if (!SERVER_REGIONS[region]) return;
     if (serverRegionKey() === region) return;
-    delete state.tasks.autoInit;
-    state.tasks.userConfigured = true;
-    state.tasks.region = region;
-    /* 지역이 바뀌어도 이미 체크한 항목은 유지하고, 새 지역의 현재 주기 키로 다시 맞춥니다. */
-    var nowR = new Date();
-    for (var ri = 0; ri < TASK_ORDER.length; ri++) {
-      var rs = TASK_ORDER[ri];
-      var rday = periodDay(resetHourKST(rs), nowR);
-      state.tasks.dayKeys[rs] = rday;
-      state.tasks.weekKeys[rs] = periodWeek(rday);
-    }
-    saveTasks();
+    var ok = commitTasks(function (latest) {
+      delete latest.autoInit;
+      latest.userConfigured = true;
+      latest.region = region;
+      /* 지역이 바뀌어도 이미 체크한 항목은 유지하고, 새 지역의 현재 주기 키로 다시 맞춥니다. */
+      var nowR = new Date();
+      for (var ri = 0; ri < TASK_ORDER.length; ri++) {
+        var rs = TASK_ORDER[ri];
+        var rday = periodDay(resetHourForRegion(rs, region), nowR);
+        latest.dayKeys[rs] = rday;
+        latest.weekKeys[rs] = periodWeek(rday);
+      }
+    });
     renderTasks();
     renderOverviewTasks();
     renderRail();
     renderKpis();
     renderAdvisor();
+    if (!ok) { showToast(SAVE_FAIL_MSG); return; }
     var reg = SERVER_REGIONS[region];
     showToast("서버 지역을 " + reg.label + "(UTC" + (reg.utc > 0 ? "+" : "") + reg.utc + ")으로 바꿨습니다. 원신·스타레일·명조·실버 팰리스 일일 초기화는 " + hhmm(resetHourKST("genshin")) + " KST입니다.");
   }
 
   function resetNow() {
-    state.tasks.dailyDone = {};
-    state.tasks.weeklyDone = {};
-    saveTasks();
+    var ok = commitTasks(function (latest) { latest.dailyDone = {}; latest.weeklyDone = {}; });
     renderTasks();
     renderOverviewTasks();
     renderRail();
     renderKpis();
     renderAdvisor();
-    showToast("오늘·이번 주 체크를 비웠습니다.");
+    showToast(ok ? "오늘·이번 주 체크를 비웠습니다." : SAVE_FAIL_MSG);
   }
 
   function toggleRoster(id) {
-    var set = rosterSet();
-    if (set[id]) {
-      var next = [];
-      for (var i = 0; i < state.roster.length; i++) if (state.roster[i] !== id) next.push(state.roster[i]);
-      state.roster = next;
+    /* 저장 직전 최신 보유 목록을 다시 읽어 이 캐릭터 하나만 더하거나 뺍니다(다중 탭 병합). */
+    var st = readStored(LS.roster);
+    var raw = st.status === "ok" ? st.value : null;
+    if (st.status === "ok" && (raw === null || typeof raw !== "object")) { backupCorrupt(LS.roster, st.raw); raw = null; }
+    var ids = normalizeRosterValue(raw);
+    var has = ids.indexOf(id) > -1;
+    var next = [];
+    if (has) {
+      for (var i = 0; i < ids.length; i++) if (ids[i] !== id) next.push(ids[i]);
       if (state.party.members.indexOf(id) > -1) {
         var pm = [];
         for (var p = 0; p < state.party.members.length; p++) if (state.party.members[p] !== id) pm.push(state.party.members[p]);
@@ -4544,9 +4737,12 @@
         state.party.members = pm;
       }
     } else {
-      state.roster.push(id);
+      next = ids.slice(0);
+      next.push(id);
     }
-    saveRoster();
+    state.roster = next;
+    var ok = saveRoster();
+    if (!ok) showToast(SAVE_FAIL_MSG);
     renderRoster();
     renderParty();
     renderKpis();
@@ -4555,12 +4751,12 @@
 
   function clearRoster() {
     state.roster = [];
-    saveRoster();
+    var ok = saveRoster();
     renderRoster();
     renderParty();
     renderKpis();
     renderAdvisor();
-    showToast("보유 표시를 모두 해제했습니다.");
+    showToast(ok ? "보유 표시를 모두 해제했습니다." : SAVE_FAIL_MSG);
   }
 
   function partySlotIds() {
@@ -4634,13 +4830,22 @@
   function toggleCodeUsed(id, checked) {
     if (!id) return;
     var focusUsed = activeAttr("data-used");
-    if (checked) state.codesUsed[id] = true; else delete state.codesUsed[id];
-    saveCodesUsed();
+    /* 저장 직전 최신 사용 기록을 다시 읽어 이 코드 하나만 반영합니다(다중 탭 병합). */
+    var latest = CODE_DATA ? CODE_DATA.loadUsed() : readJSON(LS.codesUsed, {});
+    var map = {};
+    if (latest && typeof latest === "object" && !Array.isArray(latest)) {
+      var ks = Object.keys(latest);
+      for (var mi = 0; mi < ks.length; mi++) if (latest[ks[mi]]) map[ks[mi]] = true;
+    }
+    if (checked) map[id] = true; else delete map[id];
+    state.codesUsed = map;
+    var ok = saveCodesUsed();
+    if (!ok) showToast(SAVE_FAIL_MSG);
+    else if (checked) showToast("사용 완료로 기록했습니다. 코드 센터에도 반영됩니다.");
     renderCodes();
     renderOverviewCodes();
     renderKpis();
     renderAdvisor();
-    if (checked) showToast("사용 완료로 기록했습니다. 코드 센터에도 반영됩니다.");
     if (focusUsed === id) restoreFocus('#codes-list input[data-used="' + cssAttrVal(id) + '"], #codes-others-list input[data-used="' + cssAttrVal(id) + '"]');
   }
 
@@ -4682,26 +4887,25 @@
 
   function wipeTasks() {
     if (!window.confirm("오늘·이번 주 숙제 체크를 모두 지웁니다. 계속할까요?")) return;
-    state.tasks.dailyDone = {};
-    state.tasks.weeklyDone = {};
-    saveTasks();
+    var ok = commitTasks(function (latest) { latest.dailyDone = {}; latest.weeklyDone = {}; });
     renderAll();
-    showToast("숙제 기록을 지웠습니다.");
+    showToast(ok ? "숙제 기록을 지웠습니다." : SAVE_FAIL_MSG);
   }
 
   function wipeAll() {
     if (!window.confirm("MY NEXA 기록(즐겨찾기·최근 방문·숙제·파티 메모)을 모두 지웁니다. 보유 캐릭터·파티는 허브와 함께 쓰는 기록이라 남습니다. 계속할까요?")) return;
-    removeKey(LS.favs);
-    removeKey(LS.visited);
-    removeKey(LS.tasks);
-    removeKey(LS.partyNote);
+    var ok = true;
+    if (!removeKey(LS.favs)) ok = false;
+    if (!removeKey(LS.visited)) ok = false;
+    if (!removeKey(LS.tasks)) ok = false;
+    if (!removeKey(LS.partyNote)) ok = false;
     state.favs = [];
     state.visited = [];
     state.tasks = null;
     state.partyNote = "";
     loadAll();
     renderAll();
-    showToast("MY NEXA 기록을 지웠습니다.");
+    showToast(ok ? "MY NEXA 기록을 지웠습니다." : "일부 기록을 지우지 못했습니다. 브라우저 저장소를 확인해 주세요.");
   }
 
   /* ================================================================ 이벤트 */
@@ -4785,11 +4989,15 @@
     if (!target || !target.id) return;
     if (target.id === "party-note") {
       state.partyNote = target.value;
-      try { window.localStorage.setItem(LS.partyNote, state.partyNote); } catch (e) {}
+      var noteOk = false;
+      try { window.localStorage.setItem(LS.partyNote, state.partyNote); noteOk = window.localStorage.getItem(LS.partyNote) === state.partyNote; } catch (e) { noteOk = false; }
+      if (!noteOk && !partyNoteWarned) { partyNoteWarned = true; showToast(SAVE_FAIL_MSG); }
+      if (noteOk) partyNoteWarned = false;
     }
   });
 
   /* 다른 탭·다른 페이지에서 바뀐 같은 기록을 바로 반영합니다. */
+  var partyNoteWarned = false;
   function refreshFromStorage() {
     loadAll();
     if (rollPeriods(true)) {
@@ -4859,7 +5067,9 @@
     var html = document.documentElement;
     var next = html.dataset.theme === "light" ? "dark" : "light";
     html.dataset.theme = next;
-    try { window.localStorage.setItem(LS.theme, next); } catch (e) {}
+    var themeOk = false;
+    try { window.localStorage.setItem(LS.theme, next); themeOk = window.localStorage.getItem(LS.theme) === next; } catch (e) { themeOk = false; }
+    if (!themeOk) showToast(SAVE_FAIL_MSG);
     renderTheme();
   };
 
