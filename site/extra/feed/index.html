@@ -461,6 +461,7 @@
             <span class="fd-fav-note" id="favs-note">관심 게임 확인 중…</span>
           </div>
           <div class="fd-active" id="feed-active" hidden aria-live="polite"></div>
+          <p class="nx-note" id="feed-save-note" role="status" aria-live="polite" hidden></p>
         </div>
 
         <div class="fd-body">
@@ -629,7 +630,7 @@
       sources: [{ n: "아크 레이더스 공식 — Store Update 2.10.0", u: "https://arcraiders.com/news/store-update-2-10-0" }]
     },
     {
-      id: "silver-10", g: "silver-palace", t: "release", date: "2026-12-14T12:00", status: "done",
+      id: "past-p-launch", g: "silver-palace", t: "release", date: "2026-12-14T12:00", status: "done",
       title: "1.0 정식 출시 — 12-14 12:00 글로벌 동시 오픈",
       lines: [
         "PC·iOS·Android·PS5에 12-14 12:00(KST) 동시 출시했습니다. 빅토리아풍 도시 실버니아를 무대로 하는 추리 액션 RPG입니다.",
@@ -642,7 +643,7 @@
       ]
     },
     {
-      id: "tft-192", g: "tft", t: "patch", date: "2026-12-15", checked: "2026-12-17 09:20 KST",
+      id: "t-patch", g: "tft", t: "patch", date: "2026-12-15", checked: "2026-12-17 09:20 KST",
       title: "19.2 — 시즌 19 첫 밸런스 패치 (KR 12-15~16 적용)",
       lines: [
         "라이엇 공식 일정은 태평양 시간 12-15이고, 한국 서버에는 12-15~16에 걸쳐 적용됐습니다. 공식 패치 노트는 12-15에 게시됐습니다.",
@@ -687,7 +688,7 @@
       sources: [{ n: "리그 오브 레전드 공식 26.24 패치 노트", u: "https://www.leagueoflegends.com/ko-kr/news/game-updates/league-of-legends-patch-26-24-notes/" }]
     },
     {
-      id: "pokemon-md", g: "pokemon", t: "balance", date: "2026-12-02", status: "done",
+      id: "pokemon-md", g: "pokemon", t: "balance", date: "2026-12-02", end: "2027-03-03T10:59", status: "done",
       title: "레귤레이션 M-D 개막 — 준전설 12종 입국",
       lines: [
         "기간은 12-02~2027-03-03 10:59입니다. 메가진화는 배틀당 1회, 테라스탈은 이번에도 허용되지 않고, 같은 도구를 두 마리에 지닐 수 없습니다.",
@@ -700,7 +701,7 @@
       ]
     },
     {
-      id: "pokemon-m9", g: "pokemon", t: "event", date: "2026-12-02", status: "done",
+      id: "pokemon-m9", g: "pokemon", t: "event", date: "2026-12-02", end: "2027-01-06T10:59", status: "done",
       title: "랭크배틀·배틀패스 시즌 M-9 시작",
       lines: [
         "랭크배틀은 12-02~2027-01-06 10:59, 룰은 레귤레이션 M-D입니다. 챔피언급과 마스터볼급 1~3은 12-09에 해금됐습니다.",
@@ -715,7 +716,7 @@
 
     /* ------------------------------------------------------------- 곧 적용 */
     {
-      id: "genshin-quest", g: "genshin", t: "event", date: "2026-12-16T13:00", checked: "2026-12-17 09:20 KST",
+      id: "g-quest", g: "genshin", t: "event", date: "2026-12-16T13:00", end: "2026-12-31T00:59", checked: "2026-12-17 09:20 KST",
       title: "7.3 Discord Quest 시작 — PC에서 15분 플레이하면 원석 20",
       lines: [
         "공식 공지 기준 기간은 12-16 12:00~12-30 23:59(UTC+8), 한국 시간으로는 12-16 13:00~12-31 00:59입니다. 보상은 원석 20·모라 20,000·정제용 마법 광물 5·영웅의 경험 3입니다.",
@@ -726,7 +727,7 @@
       sources: [{ n: "원신 공식 — 7.3 버전 Discord Quest(2026-12-16)", u: "https://genshin.hoyoverse.com/ko/news/detail/168399" }]
     },
     {
-      id: "genshin-code", g: "genshin", t: "event", date: "2026-12-16T01:00", status: "done", checked: "2026-12-17 09:20 KST",
+      id: "g-code1", g: "genshin", t: "event", date: "2026-12-16T01:00", status: "done", checked: "2026-12-17 09:20 KST",
       title: "POYMANSXF877 만료 — 12-16 01:00에 닫혔습니다",
       lines: [
         "원석 20 + 구현의 수정 160, 계정당 1회였습니다. 12-17 09:20 KST 확인 기준 만료 처리돼 리딤 코드 센터의 만료 목록으로 옮겼습니다.",
@@ -740,7 +741,7 @@
       ]
     },
     {
-      id: "genshin-73", g: "genshin", t: "patch", date: "2026-12-16T12:00", status: "done", checked: "2026-12-17 09:20 KST",
+      id: "g-open", g: "genshin", t: "patch", date: "2026-12-16T12:00", status: "done", checked: "2026-12-17 09:20 KST",
       title: "7.3 「그녀가 사랑한 세상」 개막 — 점검(07:00~12:00) 종료, 12-16 12:00 오픈",
       lines: [
         "점검은 12-16 07:00~12:00(한국 시간, 약 5시간) 예고대로 진행됐고, 공식 채널이 7.3 오픈을 알렸습니다(12-17 Discord Quest 공지에 '7.3이 오픈되었습니다' 표기).",
@@ -768,7 +769,7 @@
       ]
     },
     {
-      id: "silver-code", g: "silver-palace", t: "event", date: "2026-12-22T00:59", status: "soon", checked: "2026-12-17 09:20 KST",
+      id: "p-code", g: "silver-palace", t: "event", date: "2026-12-22T00:59", status: "soon", checked: "2026-12-17 09:20 KST",
       title: "SILVERPALACE1214 교환 마감 — 12-22 00:59",
       lines: [
         "리액터 결정 1,600은 160개당 탄환 1개로 바꿔 뽑기 10회분입니다. 온스 30,000과 성장 재료 7종도 함께 옵니다.",
@@ -781,7 +782,7 @@
       ]
     },
     {
-      id: "wuwa-40", g: "wuwa", t: "patch", date: "2026-12-22T05:00", status: "soon", checked: "2026-12-17 09:20 KST",
+      id: "w-maint", g: "wuwa", t: "patch", date: "2026-12-22T05:00", status: "soon", checked: "2026-12-17 09:20 KST",
       title: "4.0 「저물어 가는 고향, 아물지 않은 상처」 — 12-22 점검",
       lines: [
         "점검은 12-22 05:00~12:00(한국 시간, 7시간). 영문 공식 공지(12-14)는 2026-12-22 04:00~11:00(UTC+8)로, UTC+9(한국) 환산 시 +1시간이 되어 05:00~12:00과 일치합니다. 한국어 공지(12-15)도 05:00~12:00으로 표기합니다(시간대 미표기). 보상은 별의 소리 300·결정 용제 2로, 12-22 05:00 전에 캐릭터를 만들고 우편을 해금한 계정이 대상입니다.",
@@ -794,7 +795,7 @@
       ]
     },
     {
-      id: "starrail-48", g: "starrail", t: "patch", date: "2026-12-23T07:00", status: "soon",
+      id: "s-maint", g: "starrail", t: "patch", date: "2026-12-23T07:00", status: "soon",
       title: "4.8 「필름에서 온 여행객」 — 12-23 업데이트",
       lines: [
         "젠레스 존 제로 콜라보로 엘렌(얼음·파멸)과 아스트라 야오(양자·화합)가 플레이어블로 합류합니다. 두 캐릭터가 함께 나서면 뉴에리두 스타일 합동 콤보가 나옵니다.",
@@ -805,7 +806,7 @@
       sources: [{ n: "호요버스 보도자료 — 4.8 업데이트(루리웹)", u: "https://m.ruliweb.com/news/read/233309" }]
     },
     {
-      id: "ananta-release", g: "ananta", t: "release", date: "2027-01-15", status: "soon",
+      id: "a-release", g: "ananta", t: "release", date: "2027-01-15", status: "soon",
       title: "무한대(ANANTA) — 2027-01-15 전 세계 출시",
       lines: [
         "PC(스팀·자체 클라이언트)·PS5·iOS·Android 무료 출시입니다. 캐릭터 뽑기 없이 스킨 중심으로 과금하고 한국어 자막·음성을 지원합니다.",
@@ -847,19 +848,39 @@
   function hasOwn(obj, key) {
     return !!obj && Object.prototype.hasOwnProperty.call(obj, key);
   }
+  /* 깨진 저장값은 원본 키를 건드리지 않고 백업 키(key:backup)에 그대로 보관합니다. */
+  function backupCorrupt(key, raw) {
+    if (raw === null || raw === undefined) return false;
+    try {
+      var bk = key + ":backup";
+      var prev = null;
+      try { prev = window.localStorage.getItem(bk); } catch (e) { prev = null; }
+      if (prev !== raw) window.localStorage.setItem(bk, raw);
+      return true;
+    } catch (e) { return false; }
+  }
   function readJSON(key, fallback) {
     try {
       var raw = window.localStorage.getItem(key);
       if (!raw) return fallback;
-      var val = JSON.parse(raw);
+      var val;
+      try { val = JSON.parse(raw); }
+      catch (e) { backupCorrupt(key, raw); return fallback; }
       return val === null || val === undefined ? fallback : val;
     } catch (e) { return fallback; }
   }
   function writeRaw(key, value) {
-    try { window.localStorage.setItem(key, value); } catch (e) { /* 사생활 보호 모드 */ }
+    try { window.localStorage.setItem(key, value); return true; } catch (e) { return false; /* 사생활 보호 모드 */ }
   }
   function removeRaw(key) {
-    try { window.localStorage.removeItem(key); } catch (e) { /* 사생활 보호 모드 */ }
+    try { window.localStorage.removeItem(key); return window.localStorage.getItem(key) === null; } catch (e) { return false; }
+  }
+  function setFeedSaveNote(ok, failMsg) {
+    var el = $("feed-save-note");
+    if (!el) return;
+    if (ok) { el.hidden = true; el.textContent = ""; return; }
+    el.hidden = false;
+    el.textContent = failMsg || "필터 설정을 저장하지 못했습니다. 브라우저 저장소가 차단되었거나 가득 찼습니다.";
   }
 
   /* ================================================================ 날짜 도우미 */
@@ -874,6 +895,13 @@
   function hasTime(s) { return String(s).indexOf("T") > -1; }
   function toDate(s) { return new Date(hasTime(s) ? s + ":00+09:00" : s + "T00:00:00+09:00"); }
   function endOf(s) { return new Date(toDate(s).getTime() + (hasTime(s) ? 0 : 86400000 - 1)); }
+  /* 기간 일정(end 있음)은 시작~종료일 내내 "진행 중"으로 보고, D-day도 종료일 기준으로 셉니다. */
+  function itemEnd(it) { return endOf(it.end || it.date); }
+  function isOngoing(it) {
+    if (!it.end) return false;
+    var t = new Date().getTime();
+    return t >= toDate(it.date).getTime() && t < endOf(it.end).getTime();
+  }
   function pad(n) { return (n < 10 ? "0" : "") + n; }
   function kstDay(d) {
     if (YMD) return YMD.format(d);
@@ -891,24 +919,37 @@
   function isSoon(it) {
     if (it.status === "soon") return true;
     if (it.status === "done") return false;
-    return new Date().getTime() < endOf(it.date).getTime();
+    return new Date().getTime() < itemEnd(it).getTime();
   }
   function isImportant(it) {
     if (!it) return false;
     if (it.t === "release") return true;
     if (isSoon(it)) {
-      var diff = dayDiff(it.date.slice(0, 10), kstDay(new Date()));
-      if (diff >= 0 && diff <= 7) return true;
+      var today = kstDay(new Date());
+      var s = dayDiff(it.date.slice(0, 10), today);
+      var e = dayDiff((it.end || it.date).slice(0, 10), today);
+      if (s >= 0 && s <= 7) return true;
+      if (it.end && s < 0 && e >= 0 && e <= 7) return true;
     }
     return false;
   }
   function ddayText(it) {
-    var diff = dayDiff(it.date.slice(0, 10), kstDay(new Date()));
-    if (diff === 0) return "오늘";
-    return diff > 0 ? "D-" + diff : "D+" + Math.abs(diff);
+    var today = kstDay(new Date());
+    var nowMs = new Date().getTime();
+    var startDiff = dayDiff(it.date.slice(0, 10), today);
+    if (it.end) {
+      var endDiff = dayDiff(it.end.slice(0, 10), today);
+      if (nowMs < toDate(it.date).getTime()) return startDiff > 0 ? "D-" + startDiff : "오늘";
+      if (nowMs < endOf(it.end).getTime()) return endDiff === 0 ? "오늘 종료" : "종료 D-" + endDiff;
+      return endDiff === 0 ? "오늘" : (endDiff < 0 ? "D+" + Math.abs(endDiff) : "D-" + endDiff);
+    }
+    if (startDiff === 0) return "오늘";
+    return startDiff > 0 ? "D-" + startDiff : "D+" + Math.abs(startDiff);
   }
   function stateText(it) {
+    if (isOngoing(it)) return "진행 중 · " + ddayText(it);
     if (isSoon(it)) return "예정 · " + ddayText(it);
+    if (it.end) return "종료 · " + ddayText(it);
     return "적용 완료 · " + ddayText(it);
   }
 
@@ -1020,18 +1061,22 @@
     var isDefault = state.tab === "all" && state.game === "all" &&
       state.type === "all" && !state.q && !state.favOnly;
     if (isDefault) {
-      removeRaw(LS.filters);
-      return;
+      var removed = removeRaw(LS.filters);
+      setFeedSaveNote(removed);
+      return removed;
     }
+    var ok = false;
     try {
-      writeRaw(LS.filters, JSON.stringify({
+      ok = writeRaw(LS.filters, JSON.stringify({
         tab: state.tab,
         game: state.game,
         type: state.type,
         q: state.q,
         favOnly: !!state.favOnly
       }));
-    } catch (e) { /* 무시 */ }
+    } catch (e) { ok = false; }
+    setFeedSaveNote(ok);
+    return ok;
   }
 
   function restoreFilters() {
@@ -1076,8 +1121,11 @@
     });
   }
   function inWeek(it) {
-    var diff = dayDiff(it.date.slice(0, 10), kstDay(new Date()));
-    return diff >= -7 && diff <= 7;
+    /* 기간 일정은 시작일~종료일이 [오늘-7, 오늘+7]과 겹치면 이번 주에 표시합니다. */
+    var today = kstDay(new Date());
+    var s = dayDiff(it.date.slice(0, 10), today);
+    var e = dayDiff((it.end || it.date).slice(0, 10), today);
+    return s <= 7 && e >= -7;
   }
 
   /* ================================================================ 카드 그리기 */
@@ -1096,6 +1144,7 @@
           '<b>' + esc(mmdd(when)) + '</b>' +
           '<span class="wd">' + esc(weekdayOf(it.date)) + '</span>' +
           (hasTime(it.date) ? '<span class="tm">' + esc(it.date.slice(11, 16)) + '</span>' : '') +
+          (it.end ? '<span class="tm">~' + esc(it.end.slice(5, 10)) + (hasTime(it.end) ? ' ' + esc(it.end.slice(11, 16)) : '') + '</span>' : '') +
           '<span class="dd">' + esc(ddayText(it)) + '</span>' +
         '</div>' +
         '<div class="fd-main">' +
@@ -1193,7 +1242,7 @@
     var empty = $("feed-empty");
     if (!box) return;
     var list = filtered();
-    var soon = list.filter(isSoon).sort(function (a, b) { return toDate(a.date) - toDate(b.date); });
+    var soon = list.filter(isSoon).sort(function (a, b) { return toDate(a.end || a.date) - toDate(b.end || b.date); });
     var done = list.filter(function (it) { return !isSoon(it); })
       .sort(function (a, b) { return toDate(b.date) - toDate(a.date); });
     var html = "";
@@ -1215,7 +1264,7 @@
         return groupHTML(g.name, g.short + " · 최근 1건", grp.items);
       }).join("");
     } else {
-      if (soon.length) html += groupHTML("곧 적용될 업데이트", "날짜가 공지된 예정 항목", soon);
+      if (soon.length) html += groupHTML("곧 적용될 업데이트", "날짜가 공지된 예정·진행 항목", soon);
       if (done.length) html += groupHTML("최근 적용된 업데이트", "이미 서버에 올라간 항목", done);
     }
 
@@ -1344,7 +1393,7 @@
   function renderRailNext() {
     var box = $("rail-next");
     if (!box) return;
-    var soon = ITEMS.filter(isSoon).sort(function (a, b) { return toDate(a.date) - toDate(b.date); }).slice(0, 6);
+    var soon = ITEMS.filter(isSoon).sort(function (a, b) { return toDate(a.end || a.date) - toDate(b.end || b.date); }).slice(0, 6);
     if (!soon.length) {
       box.innerHTML = '<li><b>—</b><span>공지된 예정 업데이트가 없습니다.</span></li>';
       return;
@@ -1354,7 +1403,8 @@
       return '<li><b>' + esc(ddayText(it)) + '</b><span>' +
         '<a href="' + esc(g.href) + '">' + esc(g.short) + ' · ' + esc(it.title) + '</a>' +
         '<small>' + esc(mmdd(it.date.slice(0, 10))) + ' ' + esc(weekdayOf(it.date)) +
-        (hasTime(it.date) ? ' · ' + esc(it.date.slice(11, 16)) + ' KST' : ' · 시각 미공지') + '</small>' +
+        (hasTime(it.date) ? ' · ' + esc(it.date.slice(11, 16)) + ' KST' : ' · 시각 미공지') +
+        (it.end ? ' ~ ' + esc(mmdd(it.end.slice(0, 10))) + (hasTime(it.end) ? ' ' + esc(it.end.slice(11, 16)) : '') : '') + '</small>' +
         '</span></li>';
     }).join("");
   }
@@ -1429,7 +1479,8 @@
     renderChips();
     renderFavs();
     renderFeed();
-    removeRaw(LS.filters);
+    if (!removeRaw(LS.filters)) setFeedSaveNote(false);
+    else setFeedSaveNote(true);
   }
 
   function refreshInterestFromStorage() {
@@ -1455,7 +1506,7 @@
     var html = document.documentElement;
     var next = html.dataset.theme === "light" ? "dark" : "light";
     html.dataset.theme = next;
-    writeRaw(LS.theme, next);
+    if (!writeRaw(LS.theme, next)) setFeedSaveNote(false, "테마 설정을 저장하지 못했습니다. 브라우저 저장소가 차단되었거나 가득 찼습니다.");
     renderTheme();
   };
   window.setTab = setTab;

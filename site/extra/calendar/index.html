@@ -463,6 +463,7 @@
       <div class="nx-cb">
         <div class="nx-checklist" id="game-checks"></div>
         <p class="nx-note" style="margin-top:9px">체크한 게임만 목록·달력에 나옵니다. 이 체크는 <b>보기 필터</b>라 관심 게임으로 자동 등록되지 않습니다. 설정은 이 브라우저에 저장됩니다.</p>
+        <p class="nx-note" id="cal-save-note" role="status" aria-live="polite" style="margin-top:7px" hidden></p>
         <button type="button" class="cal-fav-btn" id="add-favs-btn" style="margin-top:9px" onclick="addCheckedToFavs()">선택한 게임을 내 게임에 추가</button>
         <p class="nx-note" id="fav-sync-note" role="status" aria-live="polite" style="margin-top:7px">관심 게임으로 담으려면 위 버튼을 눌러 주세요. 내 게임(MY 즐겨찾기)에 추가됩니다.</p>
       </div>
@@ -688,7 +689,25 @@
   var state = { tab: "list", games: {}, month: 0, picked: null, now: new Date() };
 
   function readLS(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
-  function writeLS(k, v) { try { window.localStorage.setItem(k, v); } catch (e) { /* 사생활 보호 모드 */ } }
+  function writeLS(k, v) { try { window.localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+  /* 깨진 저장값은 원본 키를 건드리지 않고 백업 키(key:backup)에 그대로 보관합니다. */
+  function backupCorrupt(key, raw) {
+    if (raw === null || raw === undefined) return false;
+    try {
+      var bk = key + ":backup";
+      var prev = null;
+      try { prev = window.localStorage.getItem(bk); } catch (e) { prev = null; }
+      if (prev !== raw) window.localStorage.setItem(bk, raw);
+      return true;
+    } catch (e) { return false; }
+  }
+  function setSaveNote(ok) {
+    var el = document.getElementById("cal-save-note");
+    if (!el) return;
+    if (ok) { el.hidden = true; el.textContent = ""; return; }
+    el.hidden = false;
+    el.textContent = "보기 필터를 저장하지 못했습니다. 브라우저 저장소가 차단되었거나 가득 찼습니다.";
+  }
   /* 즐겨찾기 추가처럼 결과를 사용자에게 정확히 알려야 하는 경로는
      키 부재(null)와 읽기 예외를 구분하고, 쓰기 성공 여부를 돌려줍니다. */
   function readLSStrict(k) {
@@ -777,17 +796,46 @@
     if (hasTime(ev.start)) return toDate(ev.start);
     return null;
   }
+  /* 일정의 유효 구간(ms). end 가 있으면 그 시각(날짜만이면 그날 끝)까지,
+     end 가 없으면 시각이 있는 start 는 그 시각까지(단일 시점 일정), 날짜만 있는 start 는 그날 끝까지입니다. */
+  function eventStartMs(ev) { return toDate(ev.start).getTime(); }
+  function eventEndMs(ev) {
+    if (ev.end) {
+      var ed = toDate(ev.end);
+      return hasTime(ev.end) ? ed.getTime() : ed.getTime() + 86400000 - 1;
+    }
+    var sd = toDate(ev.start);
+    return hasTime(ev.start) ? sd.getTime() : sd.getTime() + 86400000 - 1;
+  }
   function isPast(ev) {
+    if (ev.end) return state.now.getTime() >= eventEndMs(ev);
     var end = eventEnd(ev);
     if (end) return state.now.getTime() >= end.getTime();
     return ddayOf(ev.start) < 0;
   }
-  /* 진행 중: 시작 시각과 끝 시각이 모두 공지된 일정이 지금 그 사이에 있는 경우.
-     (시작 시각만 있는 일정은 '지남' 판정만 하고 진행 중으로 보지 않습니다.) */
+  /* 진행 중: 끝 시각(end)이 있는 일정이 지금 시작~끝 사이에 있는 경우. 시작 시각만 있는 일정은 진행 중으로 보지 않습니다. */
   function isRunning(ev) {
-    if (!hasTime(ev.start) || !ev.end || !hasTime(ev.end)) return false;
+    if (!ev.end) return false;
     var t = state.now.getTime();
-    return t >= toDate(ev.start).getTime() && t < toDate(ev.end).getTime();
+    return t >= eventStartMs(ev) && t < eventEndMs(ev);
+  }
+  /* 여러 날일정 — KST 달력 날짜 기준으로 시작일~종료일 내내 표시합니다. */
+  function dayKeyOf(str) { return kstKey(toDate(str)); }
+  function eventFirstDay(ev) { return dayKeyOf(ev.start); }
+  function eventLastDay(ev) { return ev.end ? dayKeyOf(ev.end) : dayKeyOf(ev.start); }
+  function isMultiDay(ev) { return eventLastDay(ev) !== eventFirstDay(ev); }
+  function eventActiveOn(ev, key) { return key >= eventFirstDay(ev) && key <= eventLastDay(ev); }
+  function endDateLabel(ev) {
+    if (!ev.end) return "";
+    return monthDayLabel(toDate(ev.end)) + (hasTime(ev.end) ? " " + hmStr(ev.end) : "");
+  }
+  /* 카드의 D-day 표기 — 진행 중인 다일 일정은 종료일 기준("종료 D-n" / "오늘 종료"), 그 밖에는 시작일 기준. */
+  function eventDdayText(ev) {
+    if (isRunning(ev)) {
+      var ed = ddayOf(eventLastDay(ev));
+      return ed === 0 ? "오늘 종료" : (ed > 0 ? "종료 D-" + ed : "종료 D+" + Math.abs(ed));
+    }
+    return ddayText(ddayOf(ev.start));
   }
   function upcomingEvents() {
     return visibleEvents().filter(function (ev) { return !isPast(ev); });
@@ -843,27 +891,31 @@
 
   function whenCell(ev) {
     if (!hasTime(ev.start)) {
-      return '<div class="ev-when"><b>종일</b><span>시각 미공지</span></div>';
+      var line0 = '<div class="ev-when"><b>종일</b><span>시각 미공지</span>';
+      if (ev.end && isMultiDay(ev)) line0 += '<span>~' + esc(endDateLabel(ev)) + '</span>';
+      return line0 + '</div>';
     }
     var line = '<div class="ev-when"><b>' + esc(hmStr(ev.start)) + '</b><span>KST</span>';
     if (!IS_KST) {
       line += '<span>내 ' + esc(localHM(toDate(ev.start))) + '</span>';
     }
-    if (ev.end && hasTime(ev.end)) {
-      line += '<span>~' + esc(hmStr(ev.end)) + '</span>';
+    if (ev.end) {
+      /* 여러 날 일정은 종료 날짜까지 함께 적어 중간·종료일에 언제 끝나는지 보이게 합니다. */
+      if (isMultiDay(ev)) line += '<span>~' + esc(endDateLabel(ev)) + '</span>';
+      else if (hasTime(ev.end)) line += '<span>~' + esc(hmStr(ev.end)) + '</span>';
     }
     return line + '</div>';
   }
 
   function eventRow(ev, past) {
-    var d = ddayOf(ev.start);
     var note = ev.note + (ev.src ? ' <a href="' + esc(ev.src) + '" target="_blank" rel="noopener nofollow">출처</a>' : "");
     var chip = "";
     if (!past) {
-      chip = '<span class="mini-btn" aria-hidden="true">' + esc(ddayText(d)) + '</span>';
-    } else if (hasTime(ev.start)) {
+      chip = '<span class="mini-btn" aria-hidden="true">' + esc(eventDdayText(ev)) + '</span>';
+    } else if (hasTime(ev.start) || (ev.end && hasTime(ev.end))) {
       var endD = eventEnd(ev);
-      var endLabel = endD ? kstParts(endD).hour + ":" + kstParts(endD).minute : hmStr(ev.start);
+      var endLabel = ev.end && isMultiDay(ev) ? endDateLabel(ev)
+        : (endD && hasTime(ev.start) ? kstParts(endD).hour + ":" + kstParts(endD).minute : hmStr(ev.start));
       chip = '<span class="mini-btn" aria-hidden="true">' + esc(endLabel) + ' 지남</span>';
     }
     var live = !past && isRunning(ev);
@@ -886,17 +938,23 @@
       '</li>';
   }
 
+  /* 다일 일정은 기간의 모든 날짜에 배치합니다 — 오늘부터 각 일정의 종료일까지 날짜별로 묶습니다. */
   function groupByDay(list) {
-    var out = [];
-    var map = {};
+    var todayKey = kstKey(state.now);
+    var lastKey = todayKey;
     list.forEach(function (ev) {
-      var key = kstKey(toDate(ev.start));
-      if (!map[key]) {
-        map[key] = { key: key, date: toDate(ev.start), items: [] };
-        out.push(map[key]);
-      }
-      map[key].items.push(ev);
+      var lk = eventLastDay(ev);
+      if (lk > lastKey) lastKey = lk;
     });
+    var out = [];
+    var t = Date.parse(todayKey + "T00:00:00Z");
+    var endT = Date.parse(lastKey + "T00:00:00Z");
+    while (t <= endT) {
+      var key = new Date(t).toISOString().slice(0, 10);
+      var items = list.filter(function (ev) { return eventActiveOn(ev, key); });
+      if (items.length) out.push({ key: key, date: toDate(key), items: items });
+      t += 86400000;
+    }
     return out;
   }
 
@@ -961,9 +1019,10 @@
   function weekFirstPool() {
     return EVENTS.filter(function (ev) {
       if (isPast(ev)) return false;
+      if (isRunning(ev)) return true;
       var d = ddayOf(ev.start);
       return d >= 0 && d <= 7;
-    }).sort(function (a, b) { return toDate(a.start) - toDate(b.start); });
+    }).sort(function (a, b) { return eventEndMs(a) - eventEndMs(b); });
   }
 
   function weekFirstEvents() {
@@ -980,10 +1039,13 @@
   function weekWhen(ev) {
     var d = toDate(ev.start);
     var label = monthDayLabel(d) + "(" + weekdayLabel(d) + ")";
-    if (!hasTime(ev.start)) return label + " 종일 · " + ddayText(ddayOf(ev.start));
-    var line = label + " " + hmStr(ev.start);
-    if (ev.end && hasTime(ev.end)) line += "~" + hmStr(ev.end);
-    return line + " · " + ddayText(ddayOf(ev.start));
+    var tail = "";
+    if (ev.end) {
+      if (isMultiDay(ev)) tail = " ~ " + endDateLabel(ev);
+      else if (hasTime(ev.start) && hasTime(ev.end)) tail = "~" + hmStr(ev.end);
+    }
+    if (!hasTime(ev.start)) return label + " 종일" + tail + " · " + eventDdayText(ev);
+    return label + " " + hmStr(ev.start) + tail + " · " + eventDdayText(ev);
   }
 
   function firstFact(note) {
@@ -1016,7 +1078,7 @@
         var fact = firstFact(ev.note);
         var hint = WEEK_HINTS[ev.t] || "";
         if (ev.t === "patch" && hasTime(ev.start)) hint = "공지된 시각에 개막합니다. 그 전에 재화·일일 숙제를 정리하세요.";
-        if (isRunning(ev)) hint = "지금 진행 중입니다. 끝 시각(" + hmStr(ev.end) + ") 전에 남은 일을 정리하세요.";
+        if (isRunning(ev)) hint = "지금 진행 중입니다. 종료(" + endDateLabel(ev) + ") 전에 남은 일을 정리하세요.";
         var live = isRunning(ev);
         return '<li data-g="' + ev.g + '"' + (live ? ' class="is-live"' : '') + '><b>' + esc(weekWhen(ev)) + ':</b> ' +
           (live ? '<span class="ttag ttag--live">진행 중</span> ' : '') + esc(ev.title) +
@@ -1086,7 +1148,9 @@
   function persistGames() {
     var o = {};
     ORDER.forEach(function (g) { if (state.games[g] === false) o[g] = false; });
-    writeLS(LS_VIEW, JSON.stringify(o));
+    var ok = writeLS(LS_VIEW, JSON.stringify(o));
+    setSaveNote(ok);
+    return ok;
   }
 
   /* 명시적 관심 반영(031-A): 체크한(보이는) 게임을 MY 즐겨찾기(nexa:favs:v1)에 합칩니다.
@@ -1115,6 +1179,7 @@
         if (!Array.isArray(parsed)) throw new Error("not array");
         list = parsed;
       } catch (e) {
+        backupCorrupt(LS_FAVS, raw);
         say("저장된 즐겨찾기 값을 읽을 수 없어 변경하지 않았습니다.");
         return;
       }
@@ -1153,20 +1218,23 @@
       return;
     }
     var first = list[0];
-    document.getElementById("rail-next").textContent = ddayText(ddayOf(first.start));
-    document.getElementById("rail-next-sub").textContent = GAMES[first.g].label + " · " + monthDayLabel(toDate(first.start));
-    document.getElementById("next-chip").textContent = ddayText(ddayOf(first.start));
+    document.getElementById("rail-next").textContent = eventDdayText(first);
+    document.getElementById("rail-next-sub").textContent = GAMES[first.g].label + " · " +
+      (isMultiDay(first) ? monthDayLabel(toDate(first.start)) + "~" + endDateLabel(first) : monthDayLabel(toDate(first.start)));
+    document.getElementById("next-chip").textContent = eventDdayText(first);
     box.innerHTML = list.map(function (ev) {
-      var d = ddayText(ddayOf(ev.start));
+      var d = eventDdayText(ev);
       var when = hasTime(ev.start) ? hmStr(ev.start) + " KST" : "종일";
+      var range = isMultiDay(ev) ? monthDayLabel(toDate(ev.start)) + "~" + endDateLabel(ev) : monthDayLabel(toDate(ev.start));
       return '<li><b>' + esc(d) + '</b><span>' + esc(ev.short) +
-        '<small>' + esc(monthDayLabel(toDate(ev.start))) + ' · ' + esc(when) + '</small></span></li>';
+        '<small>' + esc(range) + ' · ' + esc(when) + '</small></span></li>';
     }).join("");
   }
 
   function renderKpi() {
     var vis = visibleEvents();
     var week = upcomingEvents().filter(function (ev) {
+      if (isRunning(ev)) return true;
       var d = ddayOf(ev.start);
       return d >= 0 && d <= 7;
     }).length;
@@ -1188,7 +1256,7 @@
     d = new Date(d.getFullYear(), d.getMonth() + delta, 1);
     state.month = d;
     state.picked = null;
-    writeLS(LS_MONTH, d.getFullYear() + "-" + (d.getMonth() + 1));
+    if (!writeLS(LS_MONTH, d.getFullYear() + "-" + (d.getMonth() + 1))) setSaveNote(false);
     renderCalendar();
   }
   window.shiftMonth = shiftMonth;
@@ -1207,8 +1275,14 @@
     var vis = visibleEvents();
     var byDay = {};
     vis.forEach(function (ev) {
-      var k = kstKey(toDate(ev.start));
-      (byDay[k] = byDay[k] || []).push(ev);
+      /* 여러 날 일정은 시작일~종료일의 모든 날짜 칸에 표시합니다. */
+      var t = Date.parse(eventFirstDay(ev) + "T00:00:00Z");
+      var e = Date.parse(eventLastDay(ev) + "T00:00:00Z");
+      while (t <= e) {
+        var k = new Date(t).toISOString().slice(0, 10);
+        (byDay[k] = byDay[k] || []).push(ev);
+        t += 86400000;
+      }
     });
 
     var firstDow = (new Date(Date.UTC(y, m, 1)).getUTCDay() + 6) % 7; /* 월요일 시작 */
@@ -1258,7 +1332,7 @@
       return;
     }
     var key = state.picked;
-    var items = visibleEvents().filter(function (ev) { return kstKey(toDate(ev.start)) === key; });
+    var items = visibleEvents().filter(function (ev) { return eventActiveOn(ev, key); });
     var d = toDate(key);
     label.textContent = monthDayLabel(d);
     count.textContent = weekdayLabel(d) + " · 일정 " + items.length + "개";
@@ -1328,23 +1402,30 @@
   }
 
   /* ------------------------------------------------------------ 시작 */
-  function applySavedView(raw) {
+  function applySavedView(raw, key) {
     if (!raw) return;
-    var o = JSON.parse(raw);
-    if (o && typeof o === "object" && !Array.isArray(o)) {
-      ORDER.forEach(function (g) { if (o[g] === false) state.games[g] = false; });
+    try {
+      var o = JSON.parse(raw);
+      if (o && typeof o === "object" && !Array.isArray(o)) {
+        ORDER.forEach(function (g) { if (o[g] === false) state.games[g] = false; });
+      } else {
+        backupCorrupt(key, raw);
+      }
+    } catch (e) {
+      /* 깨진 보기 필터는 백업 키에 보관하고 원본 키는 그대로 둡니다(방문만으로 덮어쓰지 않음). */
+      backupCorrupt(key, raw);
     }
   }
   function loadGamesFromStorage() {
     ORDER.forEach(function (g) { state.games[g] = true; });
-    try {
-      var saved = readLS(LS_VIEW);
-      if (saved === null || saved === "") {
-        /* 새 보기 필터 키가 아직 없을 때만 예전 nexa:cal:games 를 첫 화면 필터로 참고합니다(읽기 전용 · 저장값은 그대로 둠). */
-        saved = readLS(LS_GAMES);
-      }
-      applySavedView(saved);
-    } catch (e) { /* 기본값 유지 */ }
+    var saved = readLS(LS_VIEW);
+    if (saved !== null && saved !== "") {
+      applySavedView(saved, LS_VIEW);
+      return;
+    }
+    /* 새 보기 필터 키가 아직 없을 때만 예전 nexa:cal:games 를 첫 화면 필터로 참고합니다(읽기 전용 · 저장값은 그대로 둠). */
+    var legacy = readLS(LS_GAMES);
+    if (legacy !== null && legacy !== "") applySavedView(legacy, LS_GAMES);
   }
   loadGamesFromStorage();
 

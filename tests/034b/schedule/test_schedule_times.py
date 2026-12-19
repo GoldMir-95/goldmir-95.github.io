@@ -42,8 +42,8 @@ m = re.search(r'id: "g-quest".*?start: "([^"]+)"', my)
 check("MY g-quest 시작", bool(m) and m.group(1) == "2026-12-16T13:00", m.group(1) if m else "없음")
 
 feed = read("site/extra/feed/index.html")
-m = re.search(r'id: "genshin-quest".*?date: "([^"]+)"', feed, re.S)
-check("피드 genshin-quest 날짜", bool(m) and m.group(1) == "2026-12-16T13:00", m.group(1) if m else "없음")
+m = re.search(r'id: "g-quest".*?date: "([^"]+)"', feed, re.S)
+check("피드 g-quest 날짜", bool(m) and m.group(1) == "2026-12-16T13:00", m.group(1) if m else "없음")
 check("피드 잘못된 변환 문구 없음", "한국 시간으로는 12-17 01:00" not in feed)
 check("피드 보상 기한 KST 표기", "2027-01-27 00:59" in feed)
 
