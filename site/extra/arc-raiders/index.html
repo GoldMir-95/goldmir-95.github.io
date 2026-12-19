@@ -992,11 +992,35 @@
     document.getElementById('modal-box').innerHTML = h;
     document.getElementById('modal').classList.add('open');
     document.body.style.overflow = 'hidden';
+    noteModalOpen();
+  }
+  /* modal-history:start — 모달이 열린 동안 히스토리 항목을 하나 쌓아
+     뒤로가기가 페이지를 나가지 않고 모달만 닫게 합니다. URL은 그대로 둬
+     기존 #tab-* 해시 라우팅과 충돌하지 않습니다. */
+  var modalHistOpen = false;
+  var modalPopClosing = false;
+  function noteModalOpen() {
+    if (modalHistOpen) return;
+    modalHistOpen = true;
+    try { history.pushState({ nexaModal: 'arc-detail' }, '', location.href); } catch (e) {}
   }
   function closeModal() {
-    document.getElementById('modal').classList.remove('open');
+    var el = document.getElementById('modal');
+    var wasOpen = el.classList.contains('open');
+    el.classList.remove('open');
     document.body.style.overflow = '';
+    if (wasOpen && modalHistOpen) {
+      modalHistOpen = false;
+      if (!modalPopClosing) { try { history.back(); } catch (e) {} }
+    }
   }
+  window.addEventListener('popstate', function () {
+    if (!modalHistOpen) return;
+    modalPopClosing = true;
+    closeModal();
+    modalPopClosing = false;
+  });
+  /* modal-history:end */
 
   /* ---------------- 플래너 ---------------- */
   var PLAN_KEY = 'nexa:arc:planner:v1';

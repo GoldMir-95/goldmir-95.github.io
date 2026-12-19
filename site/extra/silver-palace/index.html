@@ -2422,8 +2422,13 @@ function likeMission(slug) {
 }
 
 /* ------------------------------------------------ 탭 ---------------------------------------------------- */
-function switchTab(tab) {
+function switchTab(tab, fromHash) {
   currentTab = tab;
+  if (!fromHash) {
+    /* 탭을 해시에 남겨 공유·새로고침 때 복원되게 합니다. 파티 공유 해시(#party=)는 보존합니다. */
+    const party = (location.hash || "").match(/(party2?=[^&]*)/);
+    try { history.replaceState(null, "", "#tab-" + tab + (party ? "&" + party[1] : "")); } catch (e) {}
+  }
   document.querySelectorAll(".nx-tab").forEach(btn => {
     const on = btn.dataset.tab === tab;
     btn.classList.toggle("active", on);
@@ -2443,9 +2448,9 @@ function goTab(tab) {
 /* 다른 페이지에서 #tab-roster 처럼 들어올 때 해당 탭을 바로 엽니다. */
 function openTabFromLocation() {
   const fromQuery = (location.search.match(/[?&]tab=([a-z]+)/) || [])[1];
-  const fromHash = (location.hash.match(/^#(?:tab-)?(roster|search|combat|routine|cipher|board|guides)$/) || [])[1];
+  const fromHash = (location.hash.match(/^#(?:tab-)?(roster|search|combat|routine|cipher|board|guides)(?:&|$)/) || [])[1];
   const target = fromQuery || fromHash;
-  if (target && document.getElementById("tab-" + target)) switchTab(target);
+  if (target && document.getElementById("tab-" + target)) switchTab(target, true);
 }
 
 /* ------------------------------------------------ 추리 도구 --------------------------------------------- */
@@ -3585,14 +3590,44 @@ function restoreBoard() {
 }
 
 /* ------------------------------------------------ 모달 -------------------------------------------------- */
-function openVersionModal() { document.getElementById("version-modal").classList.add("open"); }
+/* modal-history:start — 모달이 열린 동안 히스토리 항목을 하나 쌓아
+   뒤로가기가 페이지를 나가지 않고 모달만 닫게 합니다. URL은 그대로 둬
+   #tab-*·#party= 해시와 충돌하지 않습니다. 다른 모달로 갈아탈 때는
+   항목을 새로 쌓지 않고 교체합니다. */
+let modalHistId = null;
+let modalPopClosing = false;
+function noteModalOpen(id) {
+  if (modalHistId === id) return;
+  try {
+    if (modalHistId) history.replaceState({ nexaModal: id }, "", location.href);
+    else history.pushState({ nexaModal: id }, "", location.href);
+  } catch (e) {}
+  modalHistId = id;
+}
+function closeModal(id) {
+  const el = document.getElementById(id);
+  const wasOpen = el.classList.contains("open");
+  el.classList.remove("open");
+  if (wasOpen && modalHistId === id) {
+    modalHistId = null;
+    if (!modalPopClosing) { try { history.back(); } catch (e) {} }
+  }
+}
+window.addEventListener("popstate", () => {
+  if (!modalHistId) return;
+  modalPopClosing = true;
+  closeModal(modalHistId);
+  modalPopClosing = false;
+});
+/* modal-history:end */
+function openVersionModal() { document.getElementById("version-modal").classList.add("open"); noteModalOpen("version-modal"); }
 function openReportModal() {
   const t = document.getElementById("report-title");
   if (!t.value) t.value = currentQuery;
   document.getElementById("report-modal").classList.add("open");
+  noteModalOpen("report-modal");
   setTimeout(() => t.focus(), 30);
 }
-function closeModal(id) { document.getElementById(id).classList.remove("open"); }
 
 /* --------------------------------------------- 캐릭터 상세 모달 ------------------------------------------ */
 let charModalName = "";
@@ -3603,6 +3638,7 @@ function openCharModal(name) {
   charModalName = name;
   renderCharModal();
   document.getElementById("char-modal").classList.add("open");
+  noteModalOpen("char-modal");
 }
 
 function charModalSquad() {
