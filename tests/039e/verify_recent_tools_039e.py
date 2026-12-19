@@ -11,7 +11,8 @@
      주입한 검색어·URL·메모·계정 ID·쿠폰 코드는 모두 버림, 잘못된 tool_id/URL slug 차단
   D. 상한 — use_count 99 상한, 최대 8개 보관, 4개 표시
   E. 수명 — 30일 경계(정확히 30일 포함, 30일+1ms 숨김), 90일 경계(정확히 90일 유지, 90일+1ms 자동 삭제)
-  F. 삭제 + 되돌리기(개별·선택), 저장 실패 보호, 손상 저장 백업 보존
+  F. 삭제 + 되돌리기(개별·선택), 저장 실패 보호, 손상 저장 백업 보존,
+     다른 탭이 8개 상한을 채운 뒤 0건/일부만 복구될 때 공간 부족 안내·미복구 항목 재시도 유지
   G. 카드 HTML 렌더링(제목·게임 배지·횟수·삭제 버튼)
 """
 from __future__ import annotations
@@ -196,6 +197,74 @@ def main() -> int:
     ok([x["tool_id"] for x in left2] == ["codes"], "[F] 선택 삭제(2개) 후 남은 항목 1개", str(left2))
     ctx.eval("window.__NEXA039__.rt.undoLast()")
     ok(len(json.loads(H.raw(ctx, RT_KEY))) == 3, "[F] 선택 삭제 되돌리기로 3개 복원")
+
+    # (리뷰 반영) 단건 삭제 후 다른 탭이 상한(8개)을 채워 0건만 복구되는 경우
+    now2 = ms(2026, 12, 20, 3, 10)
+    seed_single = [
+        {"tool_id": "calendar", "game_slug": "genshin", "last_used_at": now2 - 5000, "use_count": 2},
+    ]
+    ctx = H.my_ctx(now2, {RT_KEY: json.dumps(seed_single, ensure_ascii=False)})
+    d1 = j(ctx, "window.__NEXA039__.rt.deleteKeys(['calendar|genshin'])")
+    ok(d1["ok"] and len(d1["removed"]) == 1 and json.loads(H.raw(ctx, RT_KEY)) == [],
+       "[F] (리뷰) 단건 삭제 후 저장 키는 빈 목록", str(d1)[:120])
+    other_games = ["lol", "pokemon", "tft", "silver-palace", "wuwa", "starrail", "maplestory", "sts2"]
+    for i, g in enumerate(other_games):
+        ctx.eval("window.__NEXA039__.rt.record('feed', %s, %d)" % (json.dumps(g), now2 + (i + 1) * 1000))
+    full8 = json.loads(H.raw(ctx, RT_KEY))
+    ok(len(full8) == 8 and all(x["tool_id"] == "feed" for x in full8),
+       "[F] (리뷰) 다른 탭이 피드 게임 필터 8개로 상한을 채움", str(len(full8)))
+    ret0 = ctx.eval("window.__NEXA039__.rt.undoLast()")
+    stored0 = json.loads(H.raw(ctx, RT_KEY))
+    ok(ret0 is False, "[F] (리뷰) 0건 복구 시 되돌리기 성공을 거짓으로 보고", repr(ret0))
+    ok(len(stored0) == 8 and all(x["tool_id"] == "feed" for x in stored0),
+       "[F] (리뷰) 0건 복구 시 저장 키 8건(다른 탭 기록) 유지", str(stored0)[:120])
+    toast0 = H.text_of(ctx, "toast")
+    ok("공간 부족" in toast0 and "1개" in toast0, "[F] (리뷰) 0건 복구 시 공간 부족 안내 표시", toast0)
+    ok(H.hidden_of(ctx, "recent-tools-undo") is False and "공간 부족" in H.text_of(ctx, "recent-tools-undo-note"),
+       "[F] (리뷰) 0건 복구 후에도 미복구 항목이 남아 되돌리기 재시도 가능", H.text_of(ctx, "recent-tools-undo-note"))
+    ret0b = ctx.eval("window.__NEXA039__.rt.undoLast()")
+    ok(ret0b is False and "공간 부족" in H.text_of(ctx, "toast") and len(json.loads(H.raw(ctx, RT_KEY))) == 8,
+       "[F] (리뷰) 재시도해도 상한이 그대로면 다시 공간 부족 안내·저장 키 8건 유지")
+    ctx.eval("window.__NEXA039__.rt.remove(['feed|lol'], %d)" % now2)
+    ok(len(json.loads(H.raw(ctx, RT_KEY))) == 7, "[F] (리뷰) 공간 확보 후 저장 키 7건")
+    ret0c = ctx.eval("window.__NEXA039__.rt.undoLast()")
+    stored0c = json.loads(H.raw(ctx, RT_KEY))
+    ok(ret0c is True and len(stored0c) == 8 and
+       any(x["tool_id"] == "calendar" and x["game_slug"] == "genshin" and x["use_count"] == 2 and x["last_used_at"] == now2 - 5000 for x in stored0c),
+       "[F] (리뷰) 공간이 생기면 남겨 둔 항목 재시도로 복구", str(stored0c)[:200])
+    ok(H.hidden_of(ctx, "recent-tools-undo") is True, "[F] (리뷰) 재시도 성공 후 되돌리기 안내 숨김")
+
+    # (리뷰 반영) 선택(2건) 삭제 후 일부 1건만 복구되는 경우
+    now3 = ms(2026, 12, 20, 3, 20)
+    seed_two = [
+        {"tool_id": "codes", "game_slug": "genshin", "last_used_at": now3 - 1000, "use_count": 4},
+        {"tool_id": "calendar", "game_slug": "wuwa", "last_used_at": now3 - 50000, "use_count": 1},
+    ]
+    ctx = H.my_ctx(now3, {RT_KEY: json.dumps(seed_two, ensure_ascii=False)})
+    d2 = j(ctx, "window.__NEXA039__.rt.deleteKeys(['codes|genshin','calendar|wuwa'])")
+    ok(d2["ok"] and len(d2["removed"]) == 2 and json.loads(H.raw(ctx, RT_KEY)) == [],
+       "[F] (리뷰) 선택 2건 삭제 후 저장 키 빈 목록")
+    seven = other_games[:7]
+    for i, g in enumerate(seven):
+        ctx.eval("window.__NEXA039__.rt.record('feed', %s, %d)" % (json.dumps(g), now3 + (i + 1) * 1000))
+    ret1 = ctx.eval("window.__NEXA039__.rt.undoLast()")
+    stored1 = json.loads(H.raw(ctx, RT_KEY))
+    keys1 = [x["tool_id"] + "|" + x["game_slug"] for x in stored1]
+    ok(ret1 is True and len(stored1) == 8 and "codes|genshin" in keys1 and "calendar|wuwa" not in keys1 and len(set(keys1)) == 8,
+       "[F] (리뷰) 2건 중 최신 1건만 복구(저장 키 8건·중복 없음)", str(keys1))
+    toast1 = H.text_of(ctx, "toast")
+    ok("1개를 되돌렸습니다" in toast1 and "1개" in toast1 and "공간 부족" in toast1 and "복구하지 못했습니다" in toast1,
+       "[F] (리뷰) 1건 복구 + 1건 공간 부족 미복구 안내", toast1)
+    note1 = H.text_of(ctx, "recent-tools-undo-note")
+    ok(H.hidden_of(ctx, "recent-tools-undo") is False and "공간 부족" in note1 and "1개" in note1,
+       "[F] (리뷰) 복구된 1건은 이력에서 빠지고 미복구 1건만 남아 재시도 가능", note1)
+    ctx.eval("window.__NEXA039__.rt.remove(['feed|%s'], %d)" % (seven[0], now3))
+    ret1b = ctx.eval("window.__NEXA039__.rt.undoLast()")
+    stored1b = json.loads(H.raw(ctx, RT_KEY))
+    keys1b = [x["tool_id"] + "|" + x["game_slug"] for x in stored1b]
+    ok(ret1b is True and len(stored1b) == 8 and "calendar|wuwa" in keys1b and "codes|genshin" in keys1b,
+       "[F] (리뷰) 미복구 1건 재시도 복구 완료(저장 키 8건)", str(keys1b))
+    ok(H.hidden_of(ctx, "recent-tools-undo") is True, "[F] (리뷰) 미복구 1건까지 복구 후 되돌리기 안내 숨김")
 
     # 저장 실패 보호
     ctx = H.my_ctx(now, {RT_KEY: json.dumps(seed, ensure_ascii=False)})

@@ -2646,14 +2646,21 @@
     nx039eRtNotify();
     return { ok: true, removed: removed };
   }
+  /* 되돌리기 — 최종 저장 목록(최대 8개)에 실제로 포함된 항목만 restored 로, 상한 밖으로 밀려나지 못한 항목은 missing 으로 반환합니다. */
   function nx039eRtRestore(restoreItems, now) {
     var tms = nx039eNow(now);
     var st = nx039eRtRead(tms);
-    if (st.status === "read_error") return false;
+    if (st.status === "read_error") return { ok: false, restored: [], missing: [] };
     var items = st.items.slice(0);
+    var wanted = [];
+    var seen = {};
     for (var i = 0; i < (restoreItems || []).length; i++) {
       var it = nx039eRtSanitizeItem(restoreItems[i]);
       if (!it) continue;
+      var wk = nx039eRtKeyOf(it);
+      if (seen[wk]) continue;
+      seen[wk] = true;
+      wanted.push(it);
       var idx = -1;
       for (var j = 0; j < items.length; j++) {
         if (items[j].tool_id === it.tool_id && items[j].game_slug === it.game_slug) { idx = j; break; }
@@ -2670,9 +2677,16 @@
     }
     items = nx039eRtSort(items);
     if (items.length > NX039E_RT_MAX_STORED) items = items.slice(0, NX039E_RT_MAX_STORED);
-    var ok = nx039eStrictWrite(NX039E_RT_KEY, items);
-    if (ok) nx039eRtNotify();
-    return ok;
+    if (!nx039eStrictWrite(NX039E_RT_KEY, items)) return { ok: false, restored: [], missing: [] };
+    nx039eRtNotify();
+    var kept = {};
+    for (var m = 0; m < items.length; m++) kept[nx039eRtKeyOf(items[m])] = true;
+    var restored = [], missing = [];
+    for (var w = 0; w < wanted.length; w++) {
+      if (kept[nx039eRtKeyOf(wanted[w])]) restored.push(wanted[w]);
+      else missing.push(wanted[w]);
+    }
+    return { ok: true, restored: restored, missing: missing };
   }
   function nx039eRecord(toolId, gameSlug) {
     var ok = nx039eRtRecord(toolId, gameSlug);
@@ -2787,12 +2801,22 @@
   }
   function nx039eRtUndoLast() {
     if (!nx039eRtUndo || !nx039eRtUndo.items || !nx039eRtUndo.items.length) return false;
-    var ok = nx039eRtRestore(nx039eRtUndo.items, new Date().getTime());
-    if (!ok) { nx039eRtToast("저장소에 쓸 수 없어 되돌리지 못했습니다."); nx039eRtRenderMy(); return false; }
-    var n = nx039eRtUndo.items.length;
+    var res = nx039eRtRestore(nx039eRtUndo.items, new Date().getTime());
+    if (!res || !res.ok) { nx039eRtToast("저장소에 쓸 수 없어 되돌리지 못했습니다."); nx039eRtRenderMy(); return false; }
+    var restoredN = res.restored.length;
+    var missingN = res.missing.length;
+    if (missingN > 0) {
+      var shortageMsg = restoredN > 0
+        ? "최근 도구 " + restoredN + "개를 되돌렸습니다. " + missingN + "개는 공간 부족(최대 " + NX039E_RT_MAX_STORED + "개 보관)으로 복구하지 못했습니다. 다른 기록을 정리한 뒤 다시 시도해 주세요."
+        : "공간 부족(최대 " + NX039E_RT_MAX_STORED + "개 보관)으로 최근 도구 " + missingN + "개를 복구하지 못했습니다. 다른 기록을 정리한 뒤 다시 시도해 주세요.";
+      nx039eRtUndo = { items: res.missing, note: shortageMsg };
+      nx039eRtRenderMy();
+      nx039eRtToast(shortageMsg);
+      return restoredN > 0;
+    }
     nx039eRtUndo = null;
     nx039eRtRenderMy();
-    nx039eRtToast("최근 도구 " + n + "개를 되돌렸습니다.");
+    nx039eRtToast("최근 도구 " + restoredN + "개를 되돌렸습니다.");
     return true;
   }
 
