@@ -431,6 +431,75 @@
     .fd-when .dd { margin-top: 0; margin-left: auto; }
     .fd-state { margin-left: 0; }
   }
+
+  /* ================================================== 039-E 공통 (최근 도구 · 정정 접수 · 커뮤니티 맥락) */
+  .nx039e-community { display: grid; gap: 14px; padding: 18px 0 6px; }
+  .nx039e-community .nx-card { margin: 0; }
+  .nx039e-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line-2, var(--line));
+    background: var(--gold-soft, rgba(255, 255, 255, .06)); color: var(--text);
+    font-size: 12px; font-weight: 700; line-height: 1.3; cursor: pointer; text-decoration: none;
+  }
+  .nx039e-btn:hover { border-color: var(--gold); color: var(--gold-2, var(--gold)); }
+  .nx039e-btn--quiet { background: transparent; color: var(--text-2); }
+  .nx039e-btn[disabled] { opacity: .5; cursor: default; }
+  .nx039e-btn--sm { padding: 4px 9px; font-size: 11px; }
+  .nx039e-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 9px; }
+  .nx039e-field { display: grid; gap: 4px; margin-top: 10px; font-size: 12px; color: var(--text-2); }
+  .nx039e-field select, .nx039e-field textarea, .nx039e-field input {
+    width: 100%; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line);
+    background: var(--panel-2, rgba(255, 255, 255, .04)); color: var(--text);
+    font: inherit; font-size: 12.5px; line-height: 1.55;
+  }
+  .nx039e-field textarea { min-height: 78px; resize: vertical; }
+  .nx039e-field select:focus, .nx039e-field textarea:focus { outline: none; border-color: var(--gold); }
+  .nx039e-status { margin: 8px 0 0; font-size: 12px; line-height: 1.55; color: var(--text-2); }
+  .nx039e-status[data-tone="ok"] { color: var(--gold-2, var(--gold)); }
+  .nx039e-status[data-tone="warn"] { color: var(--amber, #f4c76a); }
+  .nx039e-status[data-tone="err"] { color: var(--rose, #ff8f9c); }
+  .nx039e-list { display: grid; gap: 6px; list-style: none; margin: 8px 0 0; padding: 0; }
+  .nx039e-list li {
+    padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line);
+    background: var(--panel-2, rgba(255, 255, 255, .03)); font-size: 12px; line-height: 1.55;
+  }
+  .nx039e-muted { color: var(--text-3, var(--text-2)); font-size: 11.5px; line-height: 1.55; }
+  .nx039e-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .nx039e-chip {
+    padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: transparent;
+    color: var(--text-2); font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .nx039e-chip[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: #14101f; }
+  .nx039e-draft {
+    margin: 9px 0 0; padding: 9px 10px; border-radius: 10px; border: 1px dashed var(--line-2, var(--line));
+    background: var(--panel-2, rgba(255, 255, 255, .03)); color: var(--text-2);
+    font-family: var(--mono, monospace); font-size: 11.5px; line-height: 1.55;
+    white-space: pre-wrap; word-break: break-word;
+  }
+  .nx039e-rules { margin-top: 9px; font-size: 12px; color: var(--text-2); }
+  .nx039e-rules summary { cursor: pointer; font-weight: 700; color: var(--text); }
+  .nx039e-rules p { margin: 6px 0 0; line-height: 1.6; }
+  .nx039e-mini {
+    display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px;
+    border: 1px solid var(--line); background: transparent; color: var(--text-3, var(--text-2));
+    font-size: 10.5px; font-weight: 700; line-height: 1.5; cursor: pointer;
+  }
+  .nx039e-mini:hover { color: var(--text); border-color: var(--line-2, var(--line)); }
+  .rt-item { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .rt-item-main { flex: 1 1 150px; min-width: 0; }
+  .rt-item-title { margin: 0; font-size: 12.5px; font-weight: 800; line-height: 1.45; }
+  .rt-item-title .rt-game {
+    margin-left: 5px; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--line-2, var(--line));
+    font-size: 10.5px; font-weight: 700; color: var(--text-2); vertical-align: 1px;
+  }
+  .rt-item-meta { margin: 2px 0 0; font-size: 11px; color: var(--text-3, var(--text-2)); line-height: 1.5; }
+  .rt-item-acts { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+  .rt-check { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; color: var(--text-2); }
+  .rt-check[hidden] { display: none !important; }
+  @media (max-width: 520px) {
+    .nx039e-community { padding-top: 12px; }
+    .nx039e-row .nx039e-btn { flex: 1 1 auto; }
+  }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -637,6 +706,130 @@
     </section>
   </aside>
 </div>
+
+
+
+<div class="nx-shell nx039e-community" id="nx039e-community" data-nx039e-page="feed">
+  <!-- ①-② 가이드 정정 접수 (비공개 로컬 큐 + 공개 정정 이력) -->
+  <section class="nx-card" id="corr-card" aria-labelledby="corr-title">
+    <div class="nx-ch">
+      <h2 id="corr-title">가이드 정정 제보</h2>
+      <small id="corr-count-badge">내 접수 0</small>
+      <span class="nx-sp">비공개 로컬 큐 · 서버 전송 없음</span>
+      <button type="button" class="nx-reset" id="corr-open-btn" data-corr-open aria-expanded="false">정정 제보</button>
+    </div>
+    <div class="nx-cb">
+      <p class="nx-note">
+        게임별 최신 업데이트 피드의 안내·도구 내용이 실제와 다르면 알려 주세요. 제보는 현재 페이지와 항목 ID·제목 맥락을 자동으로 붙여
+        <b>이 브라우저의 비공개 큐</b>에만 보관합니다. 외부 비공개 큐로 보낼 수 있도록 정규화 페이로드(<span class="mono">nexa.correction.v1</span>)도 만들 수 있지만,
+        정적 사이트에는 아직 외부 서버 전송이 연결되어 있지 않습니다.
+      </p>
+      <p class="nx039e-muted" id="corr-context-line" aria-live="polite">현재 맥락: —</p>
+      <form id="corr-form" hidden novalidate>
+        <div class="nx039e-field">
+          <label for="corr-kind">제보 유형</label>
+          <select id="corr-kind">
+            <option value="wrong">정보 오류</option>
+            <option value="stale">만료·변경</option>
+            <option value="link">표기·링크 오류</option>
+            <option value="missing">누락 정보</option>
+            <option value="other">기타</option>
+          </select>
+        </div>
+        <div class="nx039e-field">
+          <label for="corr-target">대상 항목 (현재 맥락)</label>
+          <select id="corr-target"></select>
+        </div>
+        <div class="nx039e-field">
+          <label for="corr-message">정정 내용</label>
+          <textarea id="corr-message" maxlength="500" placeholder="예: SILVERPALACE1214 마감 시각이 12-22 00:59가 아니라 12-23 00:59로 공지됐습니다. (5자 이상 · 최대 500자)"></textarea>
+        </div>
+        <div class="nx039e-row">
+          <button type="submit" class="nx039e-btn" id="corr-submit">비공개 큐에 접수</button>
+          <button type="button" class="nx039e-btn nx039e-btn--quiet" id="corr-cancel" data-corr-cancel>닫기</button>
+        </div>
+        <p class="nx039e-status" id="corr-status" role="status" aria-live="polite"></p>
+      </form>
+      <details class="nx039e-rules" id="corr-rules">
+        <summary>스팸 격리 · 중복 병합 기준</summary>
+        <p><b>접수 거부</b>: 빈 내용·공백만 있거나 5자 미만, 500자 초과.</p>
+        <p><b>스팸 격리</b>(대기 큐로 보내지 않고 격리 카운트만 증가): URL 2개 이상(URL 도배), 금지어(광고·도박·카지노 등), 같은 문자 10회 이상 반복, <b>10분 안에 새 제보 3건 초과</b>(단시간 도배). 격리된 제보는 정규 페이로드에 포함되지 않습니다.</p>
+        <p><b>중복 병합</b>: 같은 페이지·항목·유형의 제보가 <b>30분 안에</b> 다시 들어오면 새로 쌓지 않고 기존 제보의 ‘합침 횟수’만 올립니다.</p>
+        <p><b>보관한도</b>: 대기 큐·격리 큐 각각 최근 20건까지 로컬에 보관하며, 저장값이 손상되면 원본 키를 건드리지 않고 <span class="mono">:backup</span>에 보관합니다.</p>
+      </details>
+      <p class="nx039e-status" id="corr-queue-summary" aria-live="polite">이 브라우저에서 접수한 제보: 대기 0건 · 격리 0건</p>
+      <ul class="nx039e-list" id="corr-queue-list" hidden></ul>
+      <h3 class="nx-check-head" style="margin-top:12px">공개 정정 이력 <small class="nx039e-muted">(검증 완료 · 실제 반영분만)</small></h3>
+      <ul class="nx039e-list" id="corr-history-list"></ul>
+      <p class="nx039e-muted" id="corr-history-note">공개 이력에는 확인을 거쳐 실제로 반영된 정정만 표시합니다. 내가 접수한 제보는 비공개 큐에만 보관되며 자동으로 공개되지 않습니다.</p>
+    </div>
+  </section>
+
+  <!-- ③ 정보에서 커뮤니티로 -->
+  <section class="nx-card" id="comm-card" aria-labelledby="comm-title">
+    <div class="nx-ch">
+      <h2 id="comm-title">이 정보, 내 상황에선?</h2>
+      <small id="comm-context-label">—</small>
+      <span class="nx-sp">실제 글·댓글 수를 지어내지 않습니다</span>
+    </div>
+    <div class="nx-cb">
+      <p class="nx-note">
+        궁금한 점·정정·팁이 있으면 <b>유형</b>과 <b>현재 맥락</b>을 골라 이어가세요. 이 영역은 게시글 수·작성자·댓글 수를 만들어 표시하지 않으며,
+        아래 <b>giscus 댓글</b>은 이 저장소의 실제 GitHub Discussions에 연결됩니다. ‘정보 정정’은 비공개 정정 제보로 접수할 수 있습니다.
+      </p>
+      <div class="nx039e-chips" id="comm-types" role="group" aria-label="커뮤니티 글 유형">
+        <button type="button" class="nx039e-chip" data-comm-type="question" aria-pressed="false">질문</button>
+        <button type="button" class="nx039e-chip" data-comm-type="correction" aria-pressed="false">정보 정정</button>
+        <button type="button" class="nx039e-chip" data-comm-type="tip" aria-pressed="false">한 줄 팁</button>
+      </div>
+      <div class="nx039e-field">
+        <label for="comm-target">현재 맥락 (페이지 · 항목)</label>
+        <select id="comm-target"></select>
+      </div>
+      <div class="nx039e-field">
+        <label for="comm-text">내 상황 · 한 줄</label>
+        <textarea id="comm-text" maxlength="300" placeholder="예: 방금 원신 코드를 넣었는데 이미 사용된 코드라고 나와요."></textarea>
+      </div>
+      <div class="nx039e-row">
+        <button type="button" class="nx039e-btn" id="comm-build" data-comm-build>초안 만들기</button>
+        <button type="button" class="nx039e-btn nx039e-btn--quiet" id="comm-copy" data-comm-copy>초안 복사</button>
+        <button type="button" class="nx039e-btn nx039e-btn--quiet" id="comm-to-corr" data-comm-to-corr hidden>정정 제보로 접수</button>
+        <a class="nx039e-btn nx039e-btn--quiet" id="comm-giscus-jump" href="#nx-giscus">커뮤니티 댓글로 이동 ↓</a>
+      </div>
+      <pre class="nx039e-draft" id="comm-draft" hidden></pre>
+      <p class="nx039e-status" id="comm-status" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <!-- 실제 커뮤니티 경로: giscus (저장소 GitHub Discussions, build.py 와 같은 설정) -->
+  <section class="nx-comments" id="nx-giscus" aria-labelledby="nx-giscus-title">
+    <div class="nx-comments-inner">
+      <div class="nx-comments-head">
+        <h2 class="nx-comments-title" id="nx-giscus-title"><span class="nx-comments-dot" aria-hidden="true"></span>이 페이지 커뮤니티 댓글</h2>
+        <p class="nx-comments-desc">위 ‘이 정보, 내 상황에선?’에서 만든 초안을 붙여넣어 질문·한 줄 팁·정정 제안을 남겨 주세요. 댓글은 이 사이트의 GitHub Discussions에 게시됩니다.</p>
+      </div>
+      <div class="nx-comments-body">
+        <script src="https://giscus.app/client.js"
+                data-repo="GoldMir-95/goldmir-95.github.io"
+                data-repo-id="R_kgDOWTwN6g"
+                data-category="General"
+                data-category-id="DIC_kwDOWTwN6s4DNiDc"
+                data-mapping="pathname"
+                data-strict="0"
+                data-reactions-enabled="1"
+                data-emit-metadata="0"
+                data-input-position="top"
+                data-theme="dark"
+                data-lang="ko"
+                data-loading="lazy"
+                crossorigin="anonymous"
+                async></script>
+      </div>
+      <p class="nx-comments-foot">댓글은 GitHub Discussions에 저장됩니다. <a href="https://github.com/GoldMir-95/goldmir-95.github.io/discussions" rel="noopener nofollow" target="_blank">GitHub Discussions 열기</a></p>
+    </div>
+  </section>
+</div>
+
 
 <footer class="foot">
   <div class="nx-shell foot-inner">
@@ -1373,6 +1566,7 @@
             '<span class="srcs">' + (srcs || '<span>출처 없음</span>') + '</span>' +
             '<a class="hub" href="' + esc(g.href || "#") + '">NEXA ' + esc(g.short) + ' 허브 →</a>' +
             '<span class="checked">확인 ' + esc(it.checked || ITEM_CHECKED_AT) + '</span>' +
+            '<button type="button" class="nx039e-mini" data-corr-item="' + esc(it.id) + '" data-corr-section="feed-item" data-corr-title="' + esc(g.short + ' · ' + it.title) + '">정정 제보</button>' +
             staleFoot +
           '</div>' +
         '</div>' +
@@ -2141,6 +2335,1116 @@
     window.addEventListener("pageshow", refreshAllFromStorage);
     window.addEventListener("focus", refreshAllFromStorage);
   })();
+
+
+  /* ---------------------------------------------------- 039-E 페이지 연결 (피드) */
+  var NX039E_PAGE = {
+    id: "feed", path: "/feed/", title: "게임별 최신 업데이트 피드",
+    hasRecentToolsCard: false, defaultSection: "feed-list", publicCorrections: []
+  };
+  function nx039ePageContexts() {
+    var out = [{ id: "", title: "업데이트 피드 · 페이지 전체", section: "page" }];
+    (Array.isArray(ITEMS) ? ITEMS : []).forEach(function (it) {
+      var g = GAMES[it.g];
+      out.push({ id: it.id, title: (g ? g.short : it.g) + " · " + it.title, section: "feed-item" });
+    });
+    return out;
+  }
+  function nx039ePageSnapshot() {
+    return {
+      panel: state.tab || "",
+      filter: [state.game || "all", state.type || "all", state.favOnly ? "favs" : ""].join("/").replace(/\/+$/, "")
+    };
+  }
+  function nx039eHookActions() {
+    document.addEventListener("click", function (e) {
+      var t = e && e.target;
+      if (!t || !t.closest) return;
+      var chip = t.closest(".fd-chip");
+      if (chip) {
+        var cg = chip.getAttribute ? chip.getAttribute("data-g") : null;
+        if (cg !== null && cg !== undefined) nx039eRecord("feed", (cg && cg !== "all") ? cg : "");
+        else nx039eRecord("feed", (state.game && state.game !== "all") ? state.game : "");
+        return;
+      }
+      var readBtn = t.closest(".fd-read-btn");
+      if (readBtn) {
+        var card = readBtn.closest("article.fd");
+        nx039eRecord("feed", (card && card.getAttribute && card.getAttribute("data-g")) || "");
+        return;
+      }
+      var cardLink = t.closest("article.fd a");
+      if (cardLink) {
+        var card2 = cardLink.closest("article.fd");
+        nx039eRecord("feed", (card2 && card2.getAttribute && card2.getAttribute("data-g")) || "");
+        return;
+      }
+      if (t.closest("#favs-toggle")) {
+        nx039eRecord("feed", (state.game && state.game !== "all") ? state.game : "");
+      }
+    }, true);
+  }
+
+
+  /* ======================================================================
+     039-E — 최근 도구 이어하기 · 가이드 정정 접수 · 정보에서 커뮤니티로
+     저장은 이 브라우저의 localStorage 에만 합니다. 서버로 보내지 않습니다.
+     최근 도구 저장 항목은 tool_id · game_slug · last_used_at · use_count 네 개뿐이며
+     검색어·URL·메모·계정 ID·쿠폰 코드는 받아도 버립니다.
+     ====================================================================== */
+  var NX039E_RT_KEY = "nexa:recent-tools:v1";
+  var NX039E_CORR_KEY = "nexa:corrections:queue:v1";
+  var NX039E_SPAM_KEY = "nexa:corrections:spam:v1";
+  var NX039E_RT_MAX_STORED = 8;
+  var NX039E_RT_DISPLAY = 4;
+  var NX039E_RT_VISIBLE_MS = 30 * 86400000;
+  var NX039E_RT_PURGE_MS = 90 * 86400000;
+  var NX039E_RT_USE_CAP = 99;
+  var NX039E_TOOL_META = {
+    codes: { label: "리딤 코드 센터", short: "코드", href: "{{BASE}}/codes/" },
+    calendar: { label: "게임 캘린더", short: "캘린더", href: "{{BASE}}/calendar/" },
+    feed: { label: "업데이트 피드", short: "피드", href: "{{BASE}}/feed/" },
+    my: { label: "MY NEXA", short: "MY", href: "{{BASE}}/my/" }
+  };
+  var NX039E_GAME_LABELS = {
+    "lol": "리그 오브 레전드", "pokemon": "포켓몬 챔피언스", "tft": "전략적 팀 전투",
+    "silver-palace": "실버 팰리스", "ananta": "무한대(ANANTA)", "palworld-mobile": "팰월드 모바일",
+    "wuwa": "명조", "genshin": "원신", "starrail": "붕괴: 스타레일", "gta-6": "GTA 6",
+    "arc-raiders": "아크 레이더스", "dednet": "PUBG: DED.NET", "maplestory": "메이플스토리",
+    "sts2": "슬레이 더 스파이어 2", "codes": "리딤 코드 센터", "calendar": "게임 캘린더",
+    "feed": "업데이트 피드", "my": "MY NEXA"
+  };
+  var NX039E_CORR_KINDS = { wrong: "정보 오류", stale: "만료·변경", link: "표기·링크 오류", missing: "누락 정보", other: "기타" };
+  var NX039E_COMM_TYPES = { question: "질문", correction: "정보 정정", tip: "한 줄 팁" };
+  var NX039E_SPAM = {
+    rateWindowMs: 10 * 60 * 1000, rateMax: 3,
+    dupWindowMs: 30 * 60 * 1000,
+    minLen: 5, maxLen: 500,
+    maxUrls: 1,
+    bannedWords: ["광고", "도박", "카지노", "바카라", "토토", "먹튀", "성인", "야동", "불법", "대출", "환전", "리딩방", "텔레그램", "선착순 이벤트"]
+  };
+  var NX039E_EXTERNAL_QUEUE_SPEC = {
+    schema: "nexa.correction.v1",
+    transport: "unconfigured-static-site",
+    method: "POST",
+    contentType: "application/json",
+    note: "정적 사이트에는 비공개 서버 큐가 아직 없습니다. 이 브라우저의 로컬 큐에 보관하고, 정규화 페이로드를 외부 비공개 큐로 보낼 수 있게 규격만 제공합니다."
+  };
+
+  function nx039eHas(obj, key) { return Object.prototype.hasOwnProperty.call(obj, key); }
+  function nx039eNow(now) {
+    if (typeof now === "number" && isFinite(now)) return now;
+    if (now && typeof now.getTime === "function") return now.getTime();
+    return new Date().getTime();
+  }
+  function nx039eEsc(v) {
+    return String(v === null || v === undefined ? "" : v)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+  function nx039eLsGet(key) {
+    try { return window.localStorage.getItem(key); }
+    catch (e) { return undefined; } /* undefined = 읽기 예외 */
+  }
+  function nx039eStrictRead(key) {
+    var raw = nx039eLsGet(key);
+    if (raw === undefined) return { status: "read_error", raw: null };
+    if (raw === null || raw === "") return { status: "missing", raw: raw };
+    try { return { status: "ok", raw: raw, value: JSON.parse(raw) }; }
+    catch (e) { return { status: "corrupt", raw: raw }; }
+  }
+  function nx039eBackup(key, raw) {
+    if (raw === null || raw === undefined) return false;
+    try {
+      var bk = key + ":backup";
+      var prev = window.localStorage.getItem(bk);
+      if (prev !== raw) window.localStorage.setItem(bk, raw);
+      return true;
+    } catch (e) { return false; }
+  }
+  function nx039eStrictWrite(key, value) {
+    try {
+      var raw = JSON.stringify(value);
+      window.localStorage.setItem(key, raw);
+      return window.localStorage.getItem(key) === raw;
+    } catch (e) { return false; }
+  }
+  function nx039eCleanText(v, max) {
+    if (typeof v !== "string") return "";
+    var s = v.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, " ").trim();
+    if (max && s.length > max) s = s.slice(0, max);
+    return s;
+  }
+  function nx039eCleanSlug(v) {
+    return (typeof v === "string" && nx039eHas(NX039E_GAME_LABELS, v)) ? v : "";
+  }
+  function nx039eCleanToolId(v) {
+    return (typeof v === "string" && nx039eHas(NX039E_TOOL_META, v)) ? v : "";
+  }
+
+  /* ================================================================ 최근 도구 저장소 */
+  function nx039eRtSanitizeItem(raw) {
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+    var tool = nx039eCleanToolId(raw.tool_id);
+    if (!tool) return null;
+    var t = Math.floor(Number(raw.last_used_at));
+    if (!isFinite(t) || t <= 0) return null;
+    var n = Math.floor(Number(raw.use_count));
+    if (!isFinite(n) || n < 1) n = 1;
+    if (n > NX039E_RT_USE_CAP) n = NX039E_RT_USE_CAP;
+    return { tool_id: tool, game_slug: nx039eCleanSlug(raw.game_slug), last_used_at: t, use_count: n };
+  }
+  function nx039eRtSort(items) {
+    return items.slice(0).sort(function (a, b) {
+      if (b.last_used_at !== a.last_used_at) return b.last_used_at - a.last_used_at;
+      if (a.tool_id !== b.tool_id) return a.tool_id < b.tool_id ? -1 : 1;
+      return a.game_slug < b.game_slug ? -1 : (a.game_slug > b.game_slug ? 1 : 0);
+    });
+  }
+  function nx039eRtRawKeysOk(raw) {
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return false;
+    var keys = [];
+    for (var k in raw) if (nx039eHas(raw, k)) keys.push(k);
+    if (keys.length !== 4) return false;
+    return nx039eHas(raw, "tool_id") && nx039eHas(raw, "game_slug") && nx039eHas(raw, "last_used_at") && nx039eHas(raw, "use_count");
+  }
+  function nx039eRtRead(now) {
+    var tms = nx039eNow(now);
+    var st = nx039eStrictRead(NX039E_RT_KEY);
+    var items = [];
+    var corrupt = false;
+    var dirty = false;
+    if (st.status === "ok") {
+      if (Array.isArray(st.value)) {
+        var map = {};
+        var order = [];
+        for (var i = 0; i < st.value.length; i++) {
+          if (!nx039eRtRawKeysOk(st.value[i])) dirty = true;
+          var it = nx039eRtSanitizeItem(st.value[i]);
+          if (!it) { dirty = true; continue; }
+          var k = it.tool_id + "|" + it.game_slug;
+          if (nx039eHas(map, k)) {
+            dirty = true;
+            var prev = map[k];
+            map[k] = {
+              tool_id: prev.tool_id, game_slug: prev.game_slug,
+              last_used_at: Math.max(prev.last_used_at, it.last_used_at),
+              use_count: Math.min(NX039E_RT_USE_CAP, Math.max(prev.use_count, it.use_count))
+            };
+          } else {
+            map[k] = it;
+            order.push(k);
+          }
+        }
+        for (var j = 0; j < order.length; j++) items.push(map[order[j]]);
+        if (items.length > NX039E_RT_MAX_STORED) dirty = true;
+      } else if (st.value !== null) {
+        corrupt = true;
+        nx039eBackup(NX039E_RT_KEY, st.raw);
+      }
+    } else if (st.status === "corrupt") {
+      corrupt = true;
+      nx039eBackup(NX039E_RT_KEY, st.raw);
+    }
+    var kept = [];
+    var purged = 0;
+    for (var m = 0; m < items.length; m++) {
+      if (tms - items[m].last_used_at > NX039E_RT_PURGE_MS) purged += 1;
+      else kept.push(items[m]);
+    }
+    kept = nx039eRtSort(kept);
+    if (kept.length > NX039E_RT_MAX_STORED) kept = kept.slice(0, NX039E_RT_MAX_STORED);
+    return {
+      status: st.status === "read_error" ? "read_error" : (corrupt ? "corrupt" : "ok"),
+      items: kept, purged: purged, dirty: dirty || purged > 0
+    };
+  }
+  /* 90일이 지난 항목 제거·허용하지 않는 필드 제거·8개 상한 초과 정리를 저장소에도 반영합니다. */
+  function nx039eRtMaintenance(now) {
+    var st = nx039eRtRead(now);
+    if (st.status === "read_error") return { ok: false, removed: 0, kept: st.items };
+    if (st.status === "ok" && st.dirty) {
+      if (!nx039eStrictWrite(NX039E_RT_KEY, st.items)) return { ok: false, removed: st.purged, kept: st.items };
+      return { ok: true, removed: st.purged, kept: st.items };
+    }
+    return { ok: true, removed: st.purged, kept: st.items };
+  }
+  function nx039eRtNotify() {
+    try {
+      if (typeof CustomEvent === "function" && window.dispatchEvent) {
+        window.dispatchEvent(new CustomEvent("nexa039:recent-tools"));
+      }
+    } catch (e) {}
+  }
+  /* 기록 — 인자로 객체를 받으면 허용된 네 필드만 읽고 나머지(검색어·URL·메모·계정 ID·쿠폰 코드 등)는 버립니다. */
+  function nx039eRtRecord(input, gameSlug, now) {
+    var toolId, slug, tms;
+    if (input && typeof input === "object" && !Array.isArray(input)) {
+      toolId = input.tool_id !== undefined ? input.tool_id : input.toolId;
+      slug = input.game_slug !== undefined ? input.game_slug : input.gameSlug;
+      var tArg = (now !== undefined) ? now : (typeof gameSlug === "number" ? gameSlug : undefined);
+      tms = nx039eNow(input.last_used_at !== undefined ? input.last_used_at : tArg);
+    } else {
+      toolId = input;
+      slug = gameSlug;
+      tms = nx039eNow(now);
+    }
+    toolId = nx039eCleanToolId(toolId);
+    if (!toolId) return false; /* "codes?q=..." 처럼 허용 목록 밖 tool_id 는 기록하지 않음 */
+    var st = nx039eRtRead(tms);
+    if (st.status === "read_error") return false;
+    var cleanSlug = nx039eCleanSlug(slug);
+    var items = st.items.slice(0);
+    var found = -1;
+    for (var i = 0; i < items.length; i++) {
+      if (items[i].tool_id === toolId && items[i].game_slug === cleanSlug) { found = i; break; }
+    }
+    if (found >= 0) {
+      items[found] = {
+        tool_id: toolId, game_slug: cleanSlug, last_used_at: tms,
+        use_count: Math.min(NX039E_RT_USE_CAP, items[found].use_count + 1)
+      };
+    } else {
+      items.push({ tool_id: toolId, game_slug: cleanSlug, last_used_at: tms, use_count: 1 });
+    }
+    items = nx039eRtSort(items);
+    if (items.length > NX039E_RT_MAX_STORED) items = items.slice(0, NX039E_RT_MAX_STORED);
+    var out = [];
+    for (var j = 0; j < items.length; j++) {
+      out.push({
+        tool_id: items[j].tool_id, game_slug: items[j].game_slug,
+        last_used_at: items[j].last_used_at, use_count: items[j].use_count
+      });
+    }
+    if (!nx039eStrictWrite(NX039E_RT_KEY, out)) return false;
+    nx039eRtNotify();
+    if (NX039E_PAGE.hasRecentToolsCard && typeof nx039eRtRenderMy === "function") nx039eRtRenderMy();
+    return true;
+  }
+  function nx039eRtAll(now) {
+    return nx039eRtRead(now).items.slice(0);
+  }
+  function nx039eRtVisible(now) {
+    var tms = nx039eNow(now);
+    var list = nx039eRtAll(tms).filter(function (x) { return tms - x.last_used_at <= NX039E_RT_VISIBLE_MS; });
+    return list.slice(0, NX039E_RT_DISPLAY);
+  }
+  function nx039eRtKeyOf(item) { return item.tool_id + "|" + item.game_slug; }
+  function nx039eRtRemove(keys, now) {
+    var tms = nx039eNow(now);
+    var st = nx039eRtRead(tms);
+    if (st.status === "read_error") return { ok: false, removed: [] };
+    var want = {};
+    for (var i = 0; i < (keys || []).length; i++) want[keys[i]] = true;
+    var kept = [], removed = [];
+    for (var j = 0; j < st.items.length; j++) {
+      if (want[nx039eRtKeyOf(st.items[j])]) removed.push(st.items[j]);
+      else kept.push(st.items[j]);
+    }
+    if (!removed.length) return { ok: true, removed: [] };
+    if (!nx039eStrictWrite(NX039E_RT_KEY, kept)) return { ok: false, removed: [] };
+    nx039eRtNotify();
+    return { ok: true, removed: removed };
+  }
+  function nx039eRtRestore(restoreItems, now) {
+    var tms = nx039eNow(now);
+    var st = nx039eRtRead(tms);
+    if (st.status === "read_error") return false;
+    var items = st.items.slice(0);
+    for (var i = 0; i < (restoreItems || []).length; i++) {
+      var it = nx039eRtSanitizeItem(restoreItems[i]);
+      if (!it) continue;
+      var idx = -1;
+      for (var j = 0; j < items.length; j++) {
+        if (items[j].tool_id === it.tool_id && items[j].game_slug === it.game_slug) { idx = j; break; }
+      }
+      if (idx >= 0) {
+        items[idx] = {
+          tool_id: it.tool_id, game_slug: it.game_slug,
+          last_used_at: Math.max(it.last_used_at, items[idx].last_used_at),
+          use_count: Math.min(NX039E_RT_USE_CAP, Math.max(it.use_count, items[idx].use_count))
+        };
+      } else {
+        items.push(it);
+      }
+    }
+    items = nx039eRtSort(items);
+    if (items.length > NX039E_RT_MAX_STORED) items = items.slice(0, NX039E_RT_MAX_STORED);
+    var ok = nx039eStrictWrite(NX039E_RT_KEY, items);
+    if (ok) nx039eRtNotify();
+    return ok;
+  }
+  function nx039eRecord(toolId, gameSlug) {
+    var ok = nx039eRtRecord(toolId, gameSlug);
+    if (NX039E_PAGE.hasRecentToolsCard && typeof nx039eRtRenderMy === "function") nx039eRtRenderMy();
+    return ok;
+  }
+
+  /* ================================================================ MY 최근 도구 UI */
+  var nx039eRtUndo = null;      /* { items: [...] } */
+  var nx039eRtSelectMode = false;
+  var nx039eRtSelected = {};
+  function nx039eRelTime(ms, now) {
+    var d = nx039eNow(now) - ms;
+    if (d < 0) d = 0;
+    var min = Math.floor(d / 60000);
+    if (min < 1) return "방금 전";
+    if (min < 60) return min + "분 전";
+    var h = Math.floor(min / 60);
+    if (h < 24) return h + "시간 전";
+    return Math.floor(h / 24) + "일 전";
+  }
+  function nx039eRtRenderMy(now) {
+    if (!NX039E_PAGE.hasRecentToolsCard) return;
+    var tms = nx039eNow(now);
+    var read = nx039eRtRead(tms);
+    var all = read.items;
+    var visible = all.filter(function (x) { return tms - x.last_used_at <= NX039E_RT_VISIBLE_MS; }).slice(0, NX039E_RT_DISPLAY);
+    var count = document.getElementById("recent-tools-count");
+    if (count) count.textContent = visible.length + " / " + NX039E_RT_DISPLAY;
+    var list = document.getElementById("recent-tools-list");
+    if (list) {
+      if (!visible.length) {
+        list.innerHTML = "";
+      } else {
+        var html = "";
+        for (var i = 0; i < visible.length; i++) {
+          var it = visible[i];
+          var key = nx039eRtKeyOf(it);
+          var meta = NX039E_TOOL_META[it.tool_id];
+          var gameLabel = it.game_slug ? NX039E_GAME_LABELS[it.game_slug] : "";
+          var checked = nx039eRtSelected[key] ? " checked" : "";
+          html += '<li class="rt-item" data-tool-id="' + nx039eEsc(it.tool_id) + '" data-game-slug="' + nx039eEsc(it.game_slug) + '" data-last-used="' + it.last_used_at + '" data-use-count="' + it.use_count + '" data-key="' + nx039eEsc(key) + '">' +
+            '<label class="rt-check"' + (nx039eRtSelectMode ? "" : " hidden") + '><input type="checkbox" data-rt-check="' + nx039eEsc(key) + '"' + checked + ' aria-label="' + nx039eEsc(meta.label + (gameLabel ? " " + gameLabel : "") + " 선택") + '"> 선택</label>' +
+            '<div class="rt-item-main">' +
+              '<p class="rt-item-title">' + nx039eEsc(meta.label) + (gameLabel ? '<span class="rt-game">' + nx039eEsc(gameLabel) + '</span>' : "") + '</p>' +
+              '<p class="rt-item-meta">마지막 사용 ' + nx039eEsc(nx039eRelTime(it.last_used_at, tms)) + ' · 총 ' + it.use_count + '회 · 30일 이내 표시</p>' +
+            '</div>' +
+            '<div class="rt-item-acts">' +
+              '<a class="nx039e-btn nx039e-btn--quiet nx039e-btn--sm" href="' + nx039eEsc(meta.href) + '">이어 하기 →</a>' +
+              '<button type="button" class="nx039e-btn nx039e-btn--quiet nx039e-btn--sm" data-rt-delete="' + nx039eEsc(key) + '" aria-label="' + nx039eEsc(meta.label + (gameLabel ? " " + gameLabel : "") + " 최근 도구 삭제") + '">삭제</button>' +
+            '</div>' +
+          '</li>';
+        }
+        list.innerHTML = html;
+      }
+      if (list.hidden) list.hidden = false;
+    }
+    var empty = document.getElementById("recent-tools-empty");
+    if (empty) empty.hidden = visible.length > 0;
+    var guide = document.getElementById("recent-tools-guide");
+    if (guide) {
+      guide.innerHTML = '<b>기록 기준</b> 의미 있는 행동(코드 복사·사용 토글, 캘린더 필터, 피드 읽음·필터, MY 숙제·비서 조작)만 기록합니다. ' +
+        '저장 항목은 tool_id · game_slug · last_used_at · use_count 뿐이며 검색어·URL·메모·계정 ID·쿠폰 코드는 저장하지 않습니다. ' +
+        '최대 ' + NX039E_RT_MAX_STORED + '개 보관 · ' + NX039E_RT_DISPLAY + '개 표시 · 30일 이내만 노출 · 90일 경과 자동 삭제.';
+    }
+    var toggle = document.getElementById("recent-tools-select-toggle");
+    if (toggle) {
+      toggle.textContent = nx039eRtSelectMode ? "선택 취소" : "선택 삭제";
+      toggle.setAttribute("aria-pressed", nx039eRtSelectMode ? "true" : "false");
+    }
+    var bulk = document.getElementById("recent-tools-bulk");
+    if (bulk) bulk.hidden = !nx039eRtSelectMode;
+    var selCount = 0;
+    for (var k in nx039eRtSelected) { if (nx039eRtSelected[k]) selCount += 1; }
+    var selText = document.getElementById("recent-tools-selected-count");
+    if (selText) selText.textContent = selCount + "개 선택";
+    var delSel = document.getElementById("recent-tools-delete-selected");
+    if (delSel) delSel.disabled = selCount === 0;
+    var undoBox = document.getElementById("recent-tools-undo");
+    if (nx039eRtUndo && nx039eRtUndo.items && nx039eRtUndo.items.length) {
+      if (undoBox) undoBox.hidden = false;
+      var uNote = document.getElementById("recent-tools-undo-note");
+      if (uNote) uNote.textContent = "최근 도구 " + nx039eRtUndo.items.length + "개를 삭제했습니다. 되돌릴 수 있습니다.";
+      var uBtn = document.getElementById("recent-tools-undo-btn");
+      if (uBtn) uBtn.textContent = "되돌리기";
+    } else if (undoBox) {
+      undoBox.hidden = true;
+    }
+    var card = document.getElementById("recent-tools-card");
+    if (card && card.setAttribute) {
+      card.setAttribute("data-stored-count", String(all.length));
+      card.setAttribute("data-visible-count", String(visible.length));
+    }
+  }
+  function nx039eRtRefreshMy() {
+    nx039eRtMaintenance();
+    nx039eRtRenderMy();
+  }
+  function nx039eRtToast(msg) {
+    if (typeof showToast === "function") { try { showToast(msg); } catch (e) {} }
+  }
+  function nx039eRtDeleteKeys(keys) {
+    var res = nx039eRtRemove(keys, new Date().getTime());
+    if (!res.ok) { nx039eRtToast("저장소에 쓸 수 없어 최근 도구를 삭제하지 못했습니다."); nx039eRtRenderMy(); return { ok: false, removed: [] }; }
+    if (!res.removed.length) { nx039eRtRenderMy(); return res; }
+    nx039eRtUndo = { items: res.removed };
+    nx039eRtSelected = {};
+    if (nx039eRtSelectMode) nx039eRtSelectMode = false;
+    nx039eRtRenderMy();
+    nx039eRtToast("최근 도구 " + res.removed.length + "개를 삭제했습니다. 되돌리기로 복구할 수 있습니다.");
+    return res;
+  }
+  function nx039eRtUndoLast() {
+    if (!nx039eRtUndo || !nx039eRtUndo.items || !nx039eRtUndo.items.length) return false;
+    var ok = nx039eRtRestore(nx039eRtUndo.items, new Date().getTime());
+    if (!ok) { nx039eRtToast("저장소에 쓸 수 없어 되돌리지 못했습니다."); nx039eRtRenderMy(); return false; }
+    var n = nx039eRtUndo.items.length;
+    nx039eRtUndo = null;
+    nx039eRtRenderMy();
+    nx039eRtToast("최근 도구 " + n + "개를 되돌렸습니다.");
+    return true;
+  }
+
+  /* ================================================================ 정정 접수 비공개 큐 */
+  function nx039eCorrSanitizeEntry(raw) {
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+    var created = Math.floor(Number(raw.created_at));
+    if (!isFinite(created) || created <= 0) return null;
+    var updated = Math.floor(Number(raw.updated_at));
+    if (!isFinite(updated) || updated < created) updated = created;
+    var kind = (typeof raw.kind === "string" && nx039eHas(NX039E_CORR_KINDS, raw.kind)) ? raw.kind : "other";
+    var mc = Math.floor(Number(raw.merge_count));
+    if (!isFinite(mc) || mc < 1) mc = 1;
+    if (mc > 99) mc = 99;
+    var page = nx039eCleanText(raw.page, 60);
+    if (page.indexOf("http://") === 0 || page.indexOf("https://") === 0 || page.indexOf("?") > -1) page = NX039E_PAGE.path;
+    if (page.charAt(0) !== "/") page = NX039E_PAGE.path;
+    var section = nx039eCleanText(raw.section, 60);
+    var itemId = nx039eCleanText(raw.item_id, 140);
+    var itemTitle = nx039eCleanText(raw.item_title, 180);
+    return {
+      id: nx039eCleanText(raw.id, 60) || ("corr-" + created),
+      schema: "nexa.correction.v1",
+      created_at: created,
+      updated_at: updated,
+      page: page,
+      section: section,
+      item_id: itemId,
+      item_title: itemTitle,
+      kind: kind,
+      message: nx039eCleanText(raw.message, NX039E_SPAM.maxLen + 200),
+      status: "queued",
+      merge_count: mc,
+      dedupe_key: nx039eCleanText(raw.dedupe_key, 260) || (page + "|" + itemId + "|" + kind),
+      panel: nx039eCleanText(raw.panel, 40),
+      filter: nx039eCleanText(raw.filter, 80)
+    };
+  }
+  function nx039eSpamSanitizeEntry(raw) {
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+    var created = Math.floor(Number(raw.created_at));
+    if (!isFinite(created) || created <= 0) return null;
+    var updated = Math.floor(Number(raw.updated_at));
+    if (!isFinite(updated) || updated < created) updated = created;
+    var count = Math.floor(Number(raw.count));
+    if (!isFinite(count) || count < 1) count = 1;
+    if (count > 99) count = 99;
+    return {
+      id: nx039eCleanText(raw.id, 60) || ("spam-" + created),
+      created_at: created,
+      updated_at: updated,
+      page: nx039eCleanText(raw.page, 60) || NX039E_PAGE.path,
+      section: nx039eCleanText(raw.section, 60),
+      item_id: nx039eCleanText(raw.item_id, 140),
+      item_title: nx039eCleanText(raw.item_title, 180),
+      kind: (typeof raw.kind === "string" && nx039eHas(NX039E_CORR_KINDS, raw.kind)) ? raw.kind : "other",
+      reason: nx039eCleanText(raw.reason, 40) || "spam",
+      count: count,
+      dedupe_key: nx039eCleanText(raw.dedupe_key, 260),
+      message: nx039eCleanText(raw.message, 200)
+    };
+  }
+  function nx039eReadCorrStore(key, sanitizer) {
+    var st = nx039eStrictRead(key);
+    if (st.status === "read_error") return { status: "read_error", items: [] };
+    if (st.status === "missing") return { status: "missing", items: [] };
+    if (st.status === "corrupt") { nx039eBackup(key, st.raw); return { status: "corrupt", items: [] }; }
+    if (!Array.isArray(st.value)) { nx039eBackup(key, st.raw); return { status: "corrupt", items: [] }; }
+    var out = [];
+    for (var i = 0; i < st.value.length; i++) {
+      var it = sanitizer(st.value[i]);
+      if (it) out.push(it);
+    }
+    return { status: "ok", items: out };
+  }
+  function nx039eCorrQueue() { return nx039eReadCorrStore(NX039E_CORR_KEY, nx039eCorrSanitizeEntry); }
+  function nx039eSpamQueue() { return nx039eReadCorrStore(NX039E_SPAM_KEY, nx039eSpamSanitizeEntry); }
+  function nx039eCountUrls(text) {
+    var m = String(text || "").match(/https?:\/\/[^\s]+|www\.[^\s]+/gi);
+    return m ? m.length : 0;
+  }
+  function nx039eSpamContentReason(text) {
+    var s = String(text || "");
+    if (nx039eCountUrls(s) > NX039E_SPAM.maxUrls) return "url_flood";
+    for (var i = 0; i < NX039E_SPAM.bannedWords.length; i++) {
+      if (s.indexOf(NX039E_SPAM.bannedWords[i]) > -1) return "banned_word";
+    }
+    if (/(.)\1{9,}/.test(s)) return "char_flood";
+    if (/(https?:\/\/|www\.)\S+\s+(https?:\/\/|www\.)\S+/i.test(s)) return "url_flood";
+    return "";
+  }
+  function nx039eCorrDedupeKey(page, itemId, kind) {
+    return (page || NX039E_PAGE.path) + "|" + (itemId || "") + "|" + (kind || "other");
+  }
+  function nx039eAddSpamEntry(sp, payload, reason, tms) {
+    for (var i = 0; i < sp.items.length; i++) {
+      var e = sp.items[i];
+      if (e.dedupe_key === payload.dedupe_key && e.reason === reason && tms - e.created_at <= NX039E_SPAM.dupWindowMs) {
+        e.count = Math.min(99, e.count + 1);
+        e.updated_at = tms;
+        return { entry: e, merged: true };
+      }
+    }
+    var entry = {
+      id: "spam-" + tms + "-" + Math.floor(Math.random() * 1679616).toString(36),
+      created_at: tms, updated_at: tms,
+      page: payload.page, section: payload.section, item_id: payload.item_id, item_title: payload.item_title,
+      kind: payload.kind, reason: reason, count: 1,
+      dedupe_key: payload.dedupe_key, message: payload.message.slice(0, 200)
+    };
+    sp.items.unshift(entry);
+    if (sp.items.length > 20) sp.items = sp.items.slice(0, 20);
+    return { entry: entry, merged: false };
+  }
+  function nx039eSubmitCorrection(input, now) {
+    var tms = nx039eNow(now);
+    input = input || {};
+    var msg = nx039eCleanText(typeof input.message === "string" ? input.message : "", 4000);
+    var kind = (typeof input.kind === "string" && nx039eHas(NX039E_CORR_KINDS, input.kind)) ? input.kind : "other";
+    var page = nx039eCleanText(input.page, 60);
+    if (page.indexOf("http://") === 0 || page.indexOf("https://") === 0 || page.indexOf("?") > -1 || page.charAt(0) !== "/") page = NX039E_PAGE.path;
+    var section = nx039eCleanText(input.section, 60) || NX039E_PAGE.defaultSection || "page";
+    var itemId = nx039eCleanText(input.item_id, 140);
+    var itemTitle = nx039eCleanText(input.item_title, 180);
+    var panel = nx039eCleanText(input.panel, 40);
+    var filter = nx039eCleanText(input.filter, 80);
+    if (!msg) return { ok: false, status: "rejected", reason: "empty", message: "빈 내용은 접수되지 않습니다. 정정할 내용을 적어 주세요." };
+    if (msg.length < NX039E_SPAM.minLen) return { ok: false, status: "rejected", reason: "too_short", message: "내용이 너무 짧습니다. " + NX039E_SPAM.minLen + "자 이상 적어 주세요." };
+    if (msg.length > NX039E_SPAM.maxLen) return { ok: false, status: "rejected", reason: "too_long", message: "내용이 너무 깁니다. " + NX039E_SPAM.maxLen + "자 이내로 적어 주세요." };
+
+    var q = nx039eCorrQueue();
+    var sp = nx039eSpamQueue();
+    if (q.status === "read_error" || sp.status === "read_error") {
+      return { ok: false, status: "read_error", message: "저장된 제보 기록을 읽지 못해 접수하지 않았습니다. 잠시 후 다시 시도해 주세요." };
+    }
+    var dedupe = nx039eCorrDedupeKey(page, itemId, kind);
+    var payload = {
+      page: page, section: section, item_id: itemId, item_title: itemTitle,
+      kind: kind, message: msg, dedupe_key: dedupe
+    };
+    var bad = nx039eSpamContentReason(msg);
+    if (bad) {
+      var spRes1 = nx039eAddSpamEntry(sp, payload, bad, tms);
+      if (!nx039eStrictWrite(NX039E_SPAM_KEY, sp.items)) return { ok: false, status: "save_failed", message: "브라우저 저장소에 쓸 수 없어 격리 기록을 저장하지 못했습니다." };
+      return {
+        ok: false, status: "isolated", reason: bad, message: "스팸 기준에 해당해 격리되었습니다 (" + nx039eSpamReasonLabel(bad) + "). 대기 큐로 보내지 않았습니다.",
+        spam_count: spRes1.entry.count
+      };
+    }
+    for (var i = 0; i < q.items.length; i++) {
+      var ex = q.items[i];
+      if (ex.dedupe_key === dedupe && tms - ex.created_at <= NX039E_SPAM.dupWindowMs) {
+        ex.merge_count = Math.min(99, ex.merge_count + 1);
+        ex.updated_at = tms;
+        if (!nx039eStrictWrite(NX039E_CORR_KEY, q.items)) return { ok: false, status: "save_failed", message: "브라우저 저장소에 쓸 수 없어 합치지 못했습니다." };
+        return { ok: true, status: "merged", entry: ex, merge_count: ex.merge_count, message: "이미 접수된 같은 항목·유형의 제보에 합쳤습니다." };
+      }
+    }
+    var recent = 0;
+    for (var a = 0; a < q.items.length; a++) if (tms - q.items[a].created_at <= NX039E_SPAM.rateWindowMs) recent += 1;
+    for (var b = 0; b < sp.items.length; b++) if (tms - sp.items[b].created_at <= NX039E_SPAM.rateWindowMs) recent += 1;
+    if (recent >= NX039E_SPAM.rateMax) {
+      var spRes2 = nx039eAddSpamEntry(sp, payload, "rate_limit", tms);
+      if (!nx039eStrictWrite(NX039E_SPAM_KEY, sp.items)) return { ok: false, status: "save_failed", message: "브라우저 저장소에 쓸 수 없어 격리 기록을 저장하지 못했습니다." };
+      return {
+        ok: false, status: "isolated", reason: "rate_limit", message: "짧은 시간(10분) 안에 새 제보가 3건을 넘어 격리되었습니다 (" + nx039eSpamReasonLabel("rate_limit") + ").",
+        spam_count: spRes2.entry.count
+      };
+    }
+    var entry = {
+      id: "corr-" + tms + "-" + Math.floor(Math.random() * 1679616).toString(36),
+      schema: "nexa.correction.v1",
+      created_at: tms, updated_at: tms,
+      page: page, section: section, item_id: itemId, item_title: itemTitle,
+      kind: kind, message: msg, status: "queued", merge_count: 1,
+      dedupe_key: dedupe, panel: panel, filter: filter
+    };
+    q.items.unshift(entry);
+    if (q.items.length > 20) q.items = q.items.slice(0, 20);
+    if (!nx039eStrictWrite(NX039E_CORR_KEY, q.items)) return { ok: false, status: "save_failed", message: "브라우저 저장소에 쓸 수 없어 접수하지 못했습니다. 저장 공간을 확인해 주세요." };
+    return { ok: true, status: "queued", entry: entry, merge_count: 1, message: "비공개 로컬 큐에 접수했습니다(이 브라우저에만 보관)." };
+  }
+  function nx039eSpamReasonLabel(r) {
+    if (r === "url_flood") return "URL 도배";
+    if (r === "banned_word") return "금지어";
+    if (r === "char_flood") return "같은 문자 반복";
+    if (r === "rate_limit") return "단시간 도배";
+    return r || "스팸";
+  }
+  /* 외부 비공개 큐 전송용 정규화 페이로드 (nexa.correction.v1) */
+  function nx039eBuildPayload(entry) {
+    if (!entry) return null;
+    var created = Math.floor(Number(entry.created_at)) || 0;
+    var updated = Math.floor(Number(entry.updated_at)) || created;
+    return {
+      schema: "nexa.correction.v1",
+      id: entry.id,
+      created_at: created ? new Date(created).toISOString() : "",
+      updated_at: updated ? new Date(updated).toISOString() : "",
+      page: entry.page,
+      section: entry.section,
+      item_id: entry.item_id,
+      item_title: entry.item_title,
+      kind: entry.kind,
+      message: entry.message,
+      merge_count: entry.merge_count || 1,
+      context: { panel: entry.panel || "", filter: entry.filter || "" },
+      source: "static-local-queue",
+      target: "private-queue"
+    };
+  }
+
+  /* ================================================================ 커뮤니티 맥락 카드 */
+  var nx039eCtxList = [];
+  var nx039eCommType = "question";
+  var nx039eCommDraft = "";
+  function nx039eBuildContexts() {
+    nx039eCtxList = (typeof nx039ePageContexts === "function")
+      ? nx039ePageContexts()
+      : [{ id: "", title: NX039E_PAGE.title + " · 페이지 전체", section: "page" }];
+    if (!nx039eCtxList.length) nx039eCtxList = [{ id: "", title: NX039E_PAGE.title + " · 페이지 전체", section: "page" }];
+    ["corr-target", "comm-target"].forEach(function (id) {
+      var sel = document.getElementById(id);
+      if (!sel) return;
+      var html = "";
+      for (var i = 0; i < nx039eCtxList.length; i++) {
+        html += '<option value="' + i + '">' + nx039eEsc(nx039eCtxList[i].title) + '</option>';
+      }
+      sel.innerHTML = html;
+      try { sel.selectedIndex = 0; sel.value = "0"; } catch (e) {}
+    });
+    nx039eUpdateContextLine();
+  }
+  function nx039eCtxByIndex(idx) {
+    var i = parseInt(idx, 10);
+    if (!(i >= 0 && i < nx039eCtxList.length)) i = 0;
+    return nx039eCtxList[i] || { id: "", title: NX039E_PAGE.title, section: "page" };
+  }
+  function nx039eSelectContextById(selectId, itemId, section) {
+    var sel = document.getElementById(selectId);
+    if (!sel) return false;
+    for (var i = 0; i < nx039eCtxList.length; i++) {
+      if (itemId && nx039eCtxList[i].id === itemId) {
+        try { sel.selectedIndex = i; sel.value = String(i); } catch (e) {}
+        nx039eUpdateContextLine();
+        return true;
+      }
+    }
+    if (section) {
+      for (var j = 0; j < nx039eCtxList.length; j++) {
+        if (nx039eCtxList[j].section === section) {
+          try { sel.selectedIndex = j; sel.value = String(j); } catch (e) {}
+          nx039eUpdateContextLine();
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+  function nx039eCurrentContext(selectId) {
+    var sel = document.getElementById(selectId);
+    var idx = sel && sel.value !== undefined && sel.value !== null ? sel.value : 0;
+    var ctx = nx039eCtxByIndex(idx);
+    var snap = (typeof nx039ePageSnapshot === "function") ? nx039ePageSnapshot() : {};
+    return {
+      page: NX039E_PAGE.path,
+      page_title: NX039E_PAGE.title,
+      section: ctx.section || NX039E_PAGE.defaultSection || "page",
+      item_id: ctx.id || "",
+      item_title: ctx.id ? ctx.title : "",
+      target_title: ctx.title || (NX039E_PAGE.title + " · 페이지 전체"),
+      panel: snap.panel || "",
+      filter: snap.filter || ""
+    };
+  }
+  function nx039eUpdateContextLine() {
+    var c = nx039eCurrentContext("corr-target");
+    var line = document.getElementById("corr-context-line");
+    if (line) {
+      var bits = ["페이지 " + c.page, "구역 " + c.section];
+      if (c.item_id) bits.push("항목 " + c.item_title + " (" + c.item_id + ")");
+      bits.push("자동 맥락은 현재 페이지·항목 정보만 담고 검색어·계정 정보는 담지 않습니다");
+      line.textContent = "현재 맥락: " + bits.join(" · ");
+    }
+    var cc = nx039eCurrentContext("comm-target");
+    var label = document.getElementById("comm-context-label");
+    if (label) label.textContent = cc.target_title || NX039E_PAGE.title;
+  }
+  function nx039eSetStatus(id, msg, tone) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = msg || "";
+    if (tone) { if (el.setAttribute) el.setAttribute("data-tone", tone); }
+    else if (el.removeAttribute) el.removeAttribute("data-tone");
+  }
+  function nx039eRenderQueue() {
+    var q = nx039eCorrQueue();
+    var sp = nx039eSpamQueue();
+    var qn = q.items.length;
+    var sn = 0;
+    for (var i = 0; i < sp.items.length; i++) sn += sp.items[i].count || 1;
+    var summary = document.getElementById("corr-queue-summary");
+    if (summary) summary.textContent = "이 브라우저에서 접수한 제보: 대기 " + qn + "건 · 격리 " + sn + "건 (외부 전송 안 됨 · 로컬 보관)";
+    var badge = document.getElementById("corr-count-badge");
+    if (badge) badge.textContent = "내 접수 " + qn;
+    var list = document.getElementById("corr-queue-list");
+    if (list) {
+      if (!qn) {
+        list.innerHTML = "";
+        list.hidden = true;
+      } else {
+        var html = "";
+        var show = q.items.slice(0, 5);
+        for (var j = 0; j < show.length; j++) {
+          var e = show[j];
+          var kindLabel = NX039E_CORR_KINDS[e.kind] || e.kind;
+          html += '<li data-corr-id="' + nx039eEsc(e.id) + '">' +
+            '<b>' + nx039eEsc(kindLabel) + '</b> · ' + nx039eEsc(e.item_title || e.section || "페이지 전체") +
+            (e.merge_count > 1 ? ' · 합침 ' + e.merge_count + '건' : '') +
+            '<br><span class="nx039e-muted">' + nx039eEsc(e.message) + '</span>' +
+            '<div class="nx039e-row"><button type="button" class="nx039e-btn nx039e-btn--quiet nx039e-btn--sm" data-corr-payload="' + nx039eEsc(e.id) + '">정규 페이로드 복사</button></div>' +
+          '</li>';
+        }
+        list.innerHTML = html;
+        list.hidden = false;
+      }
+    }
+  }
+  function nx039eRenderHistory() {
+    var box = document.getElementById("corr-history-list");
+    if (!box) return;
+    var src = NX039E_PAGE.publicCorrections;
+    var list = [];
+    if (Array.isArray(src)) {
+      for (var i = 0; i < src.length; i++) {
+        var x = src[i];
+        if (x && x.verified === true && x.summary && x.date) list.push(x);
+      }
+    }
+    if (!list.length) {
+      box.innerHTML = '<li data-empty="1" class="corr-history-empty">검증 완료된 공개 정정 이력이 아직 없습니다. 접수된 제보는 확인을 거쳐 실제로 반영된 뒤에만 이곳에 표시됩니다.</li>';
+      return;
+    }
+    var html = "";
+    for (var j = 0; j < list.length; j++) {
+      var c = list[j];
+      html += '<li data-history-id="' + nx039eEsc(c.id || "") + '"><b>' + nx039eEsc(c.date) + '</b> · ' +
+        nx039eEsc(c.target || c.item_id || "") + ' — ' + nx039eEsc(c.summary) +
+        (c.source ? ' <span class="nx039e-muted">(' + nx039eEsc(c.source) + ')</span>' : '') + '</li>';
+    }
+    box.innerHTML = html;
+  }
+  function nx039eBuildDraft(type, context, text) {
+    var label = NX039E_COMM_TYPES[type] || NX039E_COMM_TYPES.question;
+    var ctx = context || {};
+    var lines = ["[" + label + "] " + (ctx.target_title || NX039E_PAGE.title)];
+    lines.push("페이지: " + (ctx.page || NX039E_PAGE.path));
+    if (ctx.item_id) lines.push("대상 항목: " + (ctx.item_title || ctx.item_id) + " (" + ctx.item_id + ")");
+    if (ctx.filter) lines.push("적용 필터: " + ctx.filter);
+    lines.push("");
+    var body = String(text || "").trim().slice(0, 300);
+    if (!body) {
+      body = type === "question" ? "(내 상황을 한 줄로 적어 주세요)"
+        : type === "tip" ? "(한 줄 팁을 적어 주세요)"
+        : "(정정할 내용을 적어 주세요)";
+    }
+    lines.push(body);
+    return lines.join("\n");
+  }
+  function nx039eCopyText(text, done) {
+    var ok = function (v) { if (typeof done === "function") done(!!v); };
+    try {
+      if (window.navigator && window.navigator.clipboard && window.navigator.clipboard.writeText) {
+        window.navigator.clipboard.writeText(text).then(function () { ok(true); }, function () { legacyCopy039e(text, ok); });
+        return;
+      }
+    } catch (e) {}
+    legacyCopy039e(text, ok);
+  }
+  function legacyCopy039e(text, done) {
+    try {
+      var area = document.createElement("textarea");
+      area.value = text;
+      area.setAttribute("readonly", "readonly");
+      area.style.position = "fixed";
+      area.style.left = "-9999px";
+      document.body.appendChild(area);
+      area.select();
+      var ok = document.execCommand && document.execCommand("copy");
+      document.body.removeChild(area);
+      done(!!ok);
+    } catch (e) { done(false); }
+  }
+  function nx039eRenderCommType() {
+    var btns = document.querySelectorAll ? document.querySelectorAll("#comm-types [data-comm-type]") : [];
+    for (var i = 0; i < btns.length; i++) {
+      var b = btns[i];
+      if (!b || !b.getAttribute) continue;
+      var on = b.getAttribute("data-comm-type") === nx039eCommType;
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    }
+    var toCorr = document.getElementById("comm-to-corr");
+    if (toCorr) toCorr.hidden = nx039eCommType !== "correction";
+    var build = document.getElementById("comm-build");
+    if (build) build.textContent = "초안 만들기";
+    nx039eUpdateContextLine();
+  }
+  function nx039eBuildCommDraftUi() {
+    var ctx = nx039eCurrentContext("comm-target");
+    var ta = document.getElementById("comm-text");
+    var d = nx039eBuildDraft(nx039eCommType, ctx, ta ? ta.value : "");
+    nx039eCommDraft = d;
+    var pre = document.getElementById("comm-draft");
+    if (pre) { pre.textContent = d; pre.hidden = false; }
+    nx039eSetStatus("comm-status", "초안을 만들었습니다. 복사해 커뮤니티 댓글에 붙여넣거나, ‘정보 정정’이면 ‘정정 제보로 접수’를 눌러 비공개 큐로 보내세요.", "ok");
+    return d;
+  }
+  function nx039eOpenCorr(context, prefillMessage, prefillKind) {
+    var wrap = document.getElementById("corr-form");
+    var openBtn = document.getElementById("corr-open-btn");
+    if (wrap) wrap.hidden = false;
+    if (openBtn) openBtn.setAttribute("aria-expanded", "true");
+    if (context) {
+      if (context.item_id) nx039eSelectContextById("corr-target", context.item_id, context.section);
+      else if (context.section) nx039eSelectContextById("corr-target", "", context.section);
+    }
+    var kindSel = document.getElementById("corr-kind");
+    if (kindSel && prefillKind && nx039eHas(NX039E_CORR_KINDS, prefillKind)) {
+      try { kindSel.value = prefillKind; } catch (e) {}
+    }
+    var ta = document.getElementById("corr-message");
+    if (ta && prefillMessage !== undefined && prefillMessage !== null) {
+      ta.value = String(prefillMessage).slice(0, NX039E_SPAM.maxLen);
+    }
+    nx039eUpdateContextLine();
+    nx039eSetStatus("corr-status", "", "");
+    if (ta && ta.focus) { try { ta.focus(); } catch (e) {} }
+    var card = document.getElementById("corr-card");
+    if (card && card.scrollIntoView) { try { card.scrollIntoView({ block: "start" }); } catch (e) {} }
+  }
+  function nx039eCloseCorr() {
+    var wrap = document.getElementById("corr-form");
+    var openBtn = document.getElementById("corr-open-btn");
+    if (wrap) wrap.hidden = true;
+    if (openBtn) openBtn.setAttribute("aria-expanded", "false");
+    nx039eSetStatus("corr-status", "", "");
+  }
+  function nx039eSubmitCorrForm() {
+    var ctx = nx039eCurrentContext("corr-target");
+    var kindSel = document.getElementById("corr-kind");
+    var ta = document.getElementById("corr-message");
+    var msg = ta ? ta.value : "";
+    var kind = kindSel && kindSel.value ? kindSel.value : "other";
+    var res = nx039eSubmitCorrection({
+      page: ctx.page, section: ctx.section, item_id: ctx.item_id, item_title: ctx.item_title,
+      kind: kind, message: msg, panel: ctx.panel, filter: ctx.filter
+    });
+    if (res.ok) {
+      if (ta) ta.value = "";
+      nx039eSetStatus("corr-status", res.message + (res.merge_count > 1 ? " (합침 " + res.merge_count + "건)" : ""), "ok");
+    } else {
+      nx039eSetStatus("corr-status", res.message, res.status === "isolated" ? "warn" : "err");
+    }
+    nx039eRenderQueue();
+    nx039eRenderHistory();
+    return res;
+  }
+  function nx039eWatchTheme() {
+    try {
+      if (!window.MutationObserver || !document.documentElement) return;
+      var mo = new MutationObserver(function () {
+        window.setTimeout(function () {
+          try {
+            var box = document.getElementById("nx-giscus");
+            if (!box || !box.querySelector) return;
+            var frame = box.querySelector("iframe.giscus-frame");
+            if (!frame || !frame.contentWindow) return;
+            var theme = document.documentElement.dataset && document.documentElement.dataset.theme === "light" ? "light" : "dark";
+            frame.contentWindow.postMessage({ giscus: { setConfig: { theme: theme } } }, "https://giscus.app");
+          } catch (e) {}
+        }, 60);
+      });
+      mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    } catch (e) {}
+  }
+  function nx039eBindUi() {
+    document.addEventListener("click", function (e) {
+      var t = e && e.target;
+      if (!t || !t.closest) return;
+      var n;
+      /* MY 최근 도구 */
+      if (t.closest("[data-rt-select-toggle]")) {
+        e.preventDefault();
+        nx039eRtSelectMode = !nx039eRtSelectMode;
+        if (!nx039eRtSelectMode) nx039eRtSelected = {};
+        nx039eRtRenderMy();
+        return;
+      }
+      n = t.closest("[data-rt-delete]");
+      if (n) { e.preventDefault(); nx039eRtDeleteKeys([n.getAttribute("data-rt-delete")]); return; }
+      if (t.closest("[data-rt-delete-selected]")) {
+        e.preventDefault();
+        var keys = [];
+        for (var k in nx039eRtSelected) if (nx039eRtSelected[k]) keys.push(k);
+        if (keys.length) nx039eRtDeleteKeys(keys);
+        return;
+      }
+      if (t.closest("[data-rt-cancel-select]")) {
+        e.preventDefault();
+        nx039eRtSelectMode = false; nx039eRtSelected = {}; nx039eRtRenderMy();
+        return;
+      }
+      if (t.closest("[data-rt-undo]")) { e.preventDefault(); nx039eRtUndoLast(); return; }
+
+      /* 정정 제보 */
+      if (t.closest("[data-corr-open]")) {
+        e.preventDefault();
+        nx039eOpenCorr(null, null, null);
+        return;
+      }
+      if (t.closest("[data-corr-cancel]")) { e.preventDefault(); nx039eCloseCorr(); return; }
+      n = t.closest("[data-corr-item]");
+      if (n) {
+        e.preventDefault();
+        var itemId = n.getAttribute("data-corr-item") || "";
+        var section = n.getAttribute("data-corr-section") || "";
+        nx039eOpenCorr({ item_id: itemId, section: section }, null, null);
+        return;
+      }
+      n = t.closest("[data-corr-payload]");
+      if (n) {
+        e.preventDefault();
+        var cid = n.getAttribute("data-corr-payload");
+        var q = nx039eCorrQueue();
+        var found = null;
+        for (var qi = 0; qi < q.items.length; qi++) if (q.items[qi].id === cid) { found = q.items[qi]; break; }
+        if (!found) { nx039eSetStatus("corr-status", "해당 제보를 찾을 수 없습니다.", "err"); return; }
+        var json = JSON.stringify(nx039eBuildPayload(found), null, 2);
+        nx039eCopyText(json, function (ok) {
+          nx039eSetStatus("corr-status", ok ? "정규 페이로드(nexa.correction.v1)를 복사했습니다." : "복사하지 못했습니다.", ok ? "ok" : "err");
+        });
+        return;
+      }
+
+      /* 커뮤니티 맥락 카드 */
+      n = t.closest("[data-comm-type]");
+      if (n) {
+        e.preventDefault();
+        var ty = n.getAttribute("data-comm-type");
+        if (nx039eHas(NX039E_COMM_TYPES, ty)) {
+          nx039eCommType = ty;
+          nx039eRenderCommType();
+          nx039eSetStatus("comm-status", "유형: " + NX039E_COMM_TYPES[ty] + " — 맥락을 고르고 ‘초안 만들기’를 눌러 주세요.", "");
+        }
+        return;
+      }
+      if (t.closest("[data-comm-build]")) {
+        e.preventDefault();
+        nx039eBuildCommDraftUi();
+        return;
+      }
+      if (t.closest("[data-comm-copy]")) {
+        e.preventDefault();
+        if (!nx039eCommDraft) nx039eBuildCommDraftUi();
+        nx039eCopyText(nx039eCommDraft, function (ok) {
+          nx039eSetStatus("comm-status", ok ? "초안을 복사했습니다. 커뮤니티 댓글에 붙여넣어 주세요." : "복사하지 못했습니다. 초안을 길게 눌러 직접 복사해 주세요.", ok ? "ok" : "err");
+        });
+        return;
+      }
+      if (t.closest("[data-comm-to-corr]")) {
+        e.preventDefault();
+        var ctx = nx039eCurrentContext("comm-target");
+        var ta = document.getElementById("comm-text");
+        var raw = ta ? String(ta.value || "").trim() : "";
+        var d = raw || nx039eBuildDraft("correction", ctx, "");
+        var corrSel = document.getElementById("corr-target");
+        if (corrSel) { try { corrSel.value = document.getElementById("comm-target").value; corrSel.selectedIndex = document.getElementById("comm-target").selectedIndex; } catch (e2) {} }
+        nx039eOpenCorr(ctx, d, "wrong");
+        nx039eSetStatus("corr-status", "커뮤니티 초안을 정정 제보 양식으로 옮겼습니다. 내용을 다듬고 ‘비공개 큐에 접수’를 눌러 주세요.", "");
+        return;
+      }
+    });
+    document.addEventListener("change", function (e) {
+      var t = e && e.target;
+      if (!t || !t.getAttribute) return;
+      var chk = t.getAttribute("data-rt-check");
+      if (chk) {
+        nx039eRtSelected[chk] = !!t.checked;
+        nx039eRtRenderMy();
+        return;
+      }
+      if (t.id === "corr-target" || t.id === "comm-target") {
+        nx039eUpdateContextLine();
+        if (t.id === "comm-target") nx039eCommDraft = "";
+      }
+    });
+    var form = document.getElementById("corr-form");
+    if (form && form.addEventListener) {
+      form.addEventListener("submit", function (e) {
+        if (e && e.preventDefault) e.preventDefault();
+        nx039eSubmitCorrForm();
+      });
+    }
+  }
+  function nx039eInit() {
+    nx039eRtMaintenance();
+    nx039eBuildContexts();
+    nx039eRenderHistory();
+    nx039eRenderQueue();
+    nx039eRenderCommType();
+    if (NX039E_PAGE.hasRecentToolsCard) {
+      nx039eRtRenderMy();
+      if (window.addEventListener) {
+        window.addEventListener("storage", function (e) {
+          if (e && e.key === NX039E_RT_KEY) nx039eRtRefreshMy();
+        });
+        window.addEventListener("focus", function () { nx039eRtRefreshMy(); });
+      }
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState !== "hidden") nx039eRtRefreshMy();
+      });
+    }
+    nx039eBindUi();
+    if (typeof nx039eHookActions === "function") nx039eHookActions();
+    nx039eWatchTheme();
+    window.__NEXA039__ = {
+      page: NX039E_PAGE.id,
+      path: NX039E_PAGE.path,
+      rt: {
+        KEY: NX039E_RT_KEY, MAX_STORED: NX039E_RT_MAX_STORED, DISPLAY: NX039E_RT_DISPLAY,
+        VISIBLE_MS: NX039E_RT_VISIBLE_MS, PURGE_MS: NX039E_RT_PURGE_MS, USE_CAP: NX039E_RT_USE_CAP,
+        read: nx039eRtRead, record: nx039eRtRecord, list: nx039eRtVisible, all: nx039eRtAll,
+        remove: nx039eRtRemove, restore: nx039eRtRestore, maintenance: nx039eRtMaintenance,
+        render: function (now) { nx039eRtRenderMy(now); },
+        deleteKeys: nx039eRtDeleteKeys, undoLast: nx039eRtUndoLast
+      },
+      corr: {
+        KEY: NX039E_CORR_KEY, SPAM_KEY: NX039E_SPAM_KEY, KINDS: NX039E_CORR_KINDS, SPAM: NX039E_SPAM,
+        EXTERNAL_SPEC: NX039E_EXTERNAL_QUEUE_SPEC,
+        submit: nx039eSubmitCorrection, queue: nx039eCorrQueue, spam: nx039eSpamQueue,
+        buildPayload: nx039eBuildPayload, publicHistory: function () { return (NX039E_PAGE.publicCorrections || []).slice(); },
+        reasonLabel: nx039eSpamReasonLabel,
+        renderQueue: nx039eRenderQueue, renderHistory: nx039eRenderHistory
+      },
+      comm: {
+        TYPES: NX039E_COMM_TYPES, buildDraft: nx039eBuildDraft,
+        contexts: function () { return nx039eCtxList.slice(); }
+      }
+    };
+  }
+
+  nx039eInit();
 })();
 </script>
 <script src="{{BASE}}/assets/js/chrome.js?v={{BUILD_ID}}" defer></script>
