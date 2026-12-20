@@ -310,6 +310,16 @@
   .srcs span { color: var(--text-3); }
   .srcs a { color: var(--cyan); }
 
+  .pk-tools{display:flex;gap:8px;flex-wrap:wrap;padding:10px 12px;border-bottom:1px solid var(--line)}
+  .pk-tools input,.pk-tools select{min-height:44px;border:1px solid var(--line-2);border-radius:8px;background:var(--panel-2);color:var(--text);padding:0 12px;font-size:14px}
+  .pk-tools input{flex:1;min-width:160px}
+  .tier{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:7px;font-weight:900;font-size:12px;background:var(--panel-2);border:1px solid var(--line-2)}
+  .tier-S{color:#f59e0b}.tier-A{color:#38bdf8}.tier-B{color:#a3e635}
+  .counter{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+  .counter button{min-height:44px;border:1px solid var(--line-2);background:var(--panel-2);color:var(--text);border-radius:8px;padding:6px 10px;cursor:pointer}
+  .party-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;padding:12px}
+  .party-grid select{min-height:44px;width:100%;border:1px solid var(--line-2);border-radius:8px;background:var(--panel-2);color:var(--text);padding:0 8px}
+  .party-result{padding:0 12px 12px;font-size:13px;line-height:1.7}
   .foot { border-top: 1px solid var(--line); background: var(--bg-2); padding: 22px 0 30px; }
   .foot-inner { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; justify-content: space-between; }
   .foot-brand { font-size: 12px; font-weight: 800; letter-spacing: .16em; color: var(--gold); }
@@ -320,6 +330,116 @@
     .strip-inner { padding-block: 8px; }
     .strip-inner h1 { font-size: 20px; }
     .strip-inner .kpis { margin-top: 4px; }
+  }
+
+  /* ===== 053-B 시각 개선: 카드·랭킹 행·티어 배지·아트 크기·타이포 위계 ===== */
+  :root { --radius: 16px; --radius-sm: 12px; }
+  .strip {
+    background:
+      radial-gradient(680px 230px at 88% -30%, color-mix(in srgb, var(--gold) 14%, transparent), transparent 65%),
+      radial-gradient(520px 200px at 4% -20%, color-mix(in srgb, var(--cyan) 10%, transparent), transparent 65%),
+      linear-gradient(180deg, var(--gold-soft), transparent 78%);
+  }
+  .strip-inner { padding: 28px 0 22px; }
+  .eyebrow { font-size: 11.5px; }
+  h1 { margin-top: 8px; font-size: clamp(26px, 3.4vw, 34px); line-height: 1.18; letter-spacing: -.035em; }
+  .kpis { gap: 8px; }
+  .kpis div {
+    padding: 8px 13px; border-radius: 12px; border: 1px solid var(--line);
+    background: color-mix(in srgb, var(--panel) 78%, transparent);
+    box-shadow: 0 10px 24px -18px rgba(0,0,0,.65);
+  }
+  .kpis b { font-size: 23px; line-height: 1.1; }
+  .card {
+    border-radius: var(--radius);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--panel-2) 55%, var(--panel)), var(--panel) 130px);
+    box-shadow: 0 1px 0 rgba(255,255,255,.04) inset, 0 14px 34px -22px rgba(0,0,0,.65);
+  }
+  .card-head {
+    padding: 14px 17px;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--gold) 7%, transparent), transparent 55%);
+  }
+  .card-head h2, .card-head h3 { display: inline-flex; align-items: center; gap: 9px; font-size: 15.5px; letter-spacing: -.02em; }
+  .card-head h2::before, .card-head h3::before {
+    content: ""; flex: none; width: 4px; height: 17px; border-radius: 3px;
+    background: linear-gradient(180deg, var(--gold-2), var(--gold));
+    box-shadow: 0 0 10px color-mix(in srgb, var(--gold) 55%, transparent);
+  }
+  .card-body { padding: 16px 17px; }
+  .mode button { border-radius: 999px; }
+  .mode button[aria-pressed="true"] { box-shadow: inset 0 -2px 0 var(--gold); font-weight: 800; }
+  /* 랭킹 행 */
+  .rrow { grid-template-columns: 34px 60px minmax(0, 1.1fr) minmax(0, .95fr) minmax(0, .85fr) 22px; padding: 11px 16px; gap: 12px; transition: background-color .15s ease, box-shadow .15s ease; }
+  .rrow:nth-child(even) { background: rgba(150,165,220,.04); }
+  .rrow:hover { background: color-mix(in srgb, var(--gold) 8%, transparent); box-shadow: inset 3px 0 0 var(--gold); }
+  .rrow.is-on { background: color-mix(in srgb, var(--gold) 12%, transparent); box-shadow: inset 3px 0 0 var(--gold); }
+  .rrow .rk { font-size: 19px; font-weight: 900; }
+  .rrow .art {
+    width: 58px; height: 58px; border-radius: 12px;
+    border: 1px solid var(--line); background: radial-gradient(circle at 50% 78%, color-mix(in srgb, var(--cyan) 14%, transparent), var(--panel-2) 72%);
+    box-shadow: 0 6px 16px -8px rgba(0,0,0,.65);
+  }
+  .rrow .nm strong { font-size: 15.5px; letter-spacing: -.02em; }
+  .rrow .nm small { font-size: 12px; }
+  .rrow .item b { font-size: 13px; }
+  .tp { padding: 3px 10px; font-size: 11.5px; box-shadow: inset 0 -2px 0 rgba(0,0,0,.18); }
+  .tier { width: 31px; height: 31px; border-radius: 9px; font-size: 13.5px; }
+  .tier-S { background: linear-gradient(160deg, rgba(245,158,11,.34), rgba(245,158,11,.12)); border-color: rgba(245,158,11,.55); box-shadow: inset 0 -2px 0 #f59e0b, 0 4px 14px -5px rgba(245,158,11,.7); }
+  .tier-A { background: linear-gradient(160deg, rgba(56,189,248,.3), rgba(56,189,248,.1)); border-color: rgba(56,189,248,.5); box-shadow: inset 0 -2px 0 #38bdf8; }
+  .tier-B { background: linear-gradient(160deg, rgba(163,230,53,.28), rgba(163,230,53,.09)); border-color: rgba(163,230,53,.48); box-shadow: inset 0 -2px 0 #a3e635; }
+  .badge-mega { padding: 2px 8px; font-size: 11.5px; }
+  /* 타입 상성·카운트 */
+  .counts { gap: 8px; }
+  .counts div { padding: 11px 12px; border-radius: var(--radius-sm); text-align: center; }
+  .counts b { font-size: 24px; }
+  .type-grid { gap: 8px; padding: 14px 16px 18px; }
+  .tt { padding: 11px 6px 10px; border-radius: var(--radius-sm); transition: transform .15s ease, border-color .15s ease; }
+  .tt:hover { transform: translateY(-2px); border-color: var(--line-2); }
+  .tt .mul { font-size: 15px; font-weight: 900; }
+  .pick { border-radius: var(--radius-sm); transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease; }
+  .pick:hover { transform: translateY(-2px); box-shadow: 0 14px 28px -18px rgba(0,0,0,.65); }
+  .pick[aria-pressed="true"] { box-shadow: inset 0 -3px 0 var(--gold); }
+  /* 팀·빌드·표 */
+  .team { border-radius: var(--radius-sm); transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease; }
+  .team:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--gold) 42%, transparent); box-shadow: 0 16px 32px -20px rgba(0,0,0,.7); }
+  .team-head { padding: 12px 13px; }
+  .team-head strong { font-size: 14.5px; letter-spacing: -.02em; }
+  .mem { padding: 7px 8px; border-radius: 9px; }
+  .mem img { width: 34px; height: 34px; }
+  .mem b { font-size: 12.5px; }
+  .build { padding: 13px; border-radius: var(--radius-sm); transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease; }
+  .build:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--gold) 42%, transparent); box-shadow: 0 16px 32px -20px rgba(0,0,0,.7); }
+  .build b { font-size: 13.5px; }
+  table.tr th, table.tr td { padding: 9px 10px; }
+  table.tr tbody tr:nth-child(even) { background: rgba(150,165,220,.04); }
+  table.tr tbody tr:hover { background: color-mix(in srgb, var(--gold) 8%, transparent); box-shadow: inset 3px 0 0 var(--gold); }
+  .ubar { height: 7px; border-radius: 999px; }
+  .stat .bar { height: 7px; border-radius: 999px; }
+  .detail h3 { font-size: 19px; letter-spacing: -.02em; }
+  .pk-tools input, .pk-tools select { border-radius: 999px; }
+  .arena li { width: 72px; height: 72px; border-radius: 14px; box-shadow: 0 10px 24px -16px rgba(0,0,0,.7); }
+  .arena img { width: 60px; height: 60px; }
+  @media (max-width: 900px) {
+    .strip-inner { padding: 20px 0 16px; }
+    h1 { font-size: 24px; }
+  }
+  @media (max-width: 600px) {
+    .strip-inner { padding-block: 12px; }
+    .strip-inner .kpis { margin-top: 10px; }
+  }
+  @media (max-width: 760px) {
+    .rrow { grid-template-columns: 26px 50px minmax(0,1fr) minmax(0,.9fr); padding: 10px 12px; gap: 9px; }
+    .rrow .art, .rrow .art img { width: 48px; height: 48px; }
+    .rrow .rk { font-size: 16px; }
+    .rrow .nm strong { font-size: 14.5px; }
+    .card-head { padding: 12px 14px; }
+    .card-head h2, .card-head h3 { font-size: 14.5px; }
+    .card-body { padding: 13px 14px; }
+    .kpis b { font-size: 19px; }
+    .type-grid { padding: 12px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .rrow, .tt, .pick, .team, .build { transition: none !important; transform: none !important; }
   }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
@@ -388,6 +508,11 @@
           <h2 id="rank-title">싱글 사용률 TOP 10</h2>
           <span class="hint">행을 누르면 상세·약점을 봅니다</span>
           <span class="hint spacer mono" id="rank-stamp">공식 랭크배틀 · 2026-12-15 20:09 KST</span>
+        </div>
+        <div class="pk-tools">
+          <input id="pk-q" type="search" placeholder="포켓몬 이름 검색 (한글·영문)" aria-label="포켓몬 이름 검색" oninput="renderRank()">
+          <select id="pk-type" aria-label="타입 필터" onchange="renderRank()"><option value="">모든 타입</option></select>
+          <select id="pk-sort" aria-label="정렬" onchange="renderRank()"><option value="rank">순위순</option><option value="use">사용률순</option><option value="speed">스피드순</option></select>
         </div>
         <div id="rank-rows"></div>
         <div class="quick" id="quick-weak"></div>
@@ -509,6 +634,12 @@
         <p class="src">출처: poch.ms 주간 메타 리포트 #24 「주목할 배틀팀」 — X에 인증된 마스터볼+ 배틀팀 중 레이팅 상위 4팀. 리포트에 공개된 구성원과 기술만 표시했고, 공개되지 않은 슬롯은 비워 뒀습니다. 도구는 팀별로 공개되지 않아 표기하지 않았습니다(각 포켓몬 1순위 도구는 ‘사용률 표’ 탭 참고).</p>
       </div>
 
+      <div class="card">
+        <div class="card-head"><h2>내 파티 약점 체크</h2><span class="hint spacer">최대 6마리 · 공통 약점 자동 계산</span></div>
+        <div class="party-grid" id="party-grid"></div>
+        <div class="party-result" id="party-result" aria-live="polite"></div>
+        <p class="src">타입 상성표 기준 자동 계산입니다. 특성·도구·테라스탈 등 배틀 변수는 반영하지 않으니 선출 참고용으로 쓰세요.</p>
+      </div>
       <div class="card">
         <div class="card-head"><h2>샘플 세팅</h2><span class="hint spacer">공식 채용률 1순위 조합</span></div>
         <div class="builds" id="builds"></div>
@@ -649,24 +780,45 @@ function renderArena() {
 }
 
 /* ---------- ranking ---------- */
+const tierOf = r => !r ? '—' : r<=3?'S':r<=10?'A':r<=20?'B':'C';
+function weakTypes(m){return TYPES.filter(t=>m.t.reduce((a,d)=>a*(D.chart[d][t]??1),1)>1);}
+function countersFor(p){const w=weakTypes(p);return D.mons.filter(m=>m.k!==p.k&&m.t.some(t=>w.includes(t))).sort((a,b)=>((a.sr||99)-(b.sr||99))).slice(0,4);}
+function renderParty(){
+  const grid=document.getElementById('party-grid'); if(!grid) return;
+  const opts='<option value="">선택 안 함</option>'+D.mons.map(m=>`<option value="${m.k}">${m.ko}</option>`).join('');
+  if(!(grid.children&&grid.children.length)){grid.innerHTML=Array.from({length:6},(_,i)=>`<label>${i+1}번<select id="party-${i}" onchange="renderParty()">${opts}</select></label>`).join('');}
+  const sel=Array.from({length:6},(_,i)=>(document.getElementById('party-'+i)||{}).value).filter(Boolean).map(k=>MON[k]);
+  const box=document.getElementById('party-result');
+  if(!sel.length){box.textContent='포켓몬을 선택하면 공통 약점과 타입 구성을 보여줍니다.';return;}
+  const weak={}; sel.forEach(m=>weakTypes(m).forEach(t=>weak[t]=(weak[t]||0)+1));
+  const danger=Object.entries(weak).filter(([,n])=>n>=2).sort((a,b)=>b[1]-a[1]);
+  const types=[...new Set(sel.flatMap(m=>m.t))];
+  box.innerHTML=`<b>${sel.map(m=>m.ko).join(' · ')}</b><br>타입 구성: ${types.map(typeChip).join(' ')}<br>`+(danger.length?`⚠ 공통 약점: ${danger.map(([t,n])=>`${t} ${n}마리`).join(' · ')} — 이 타입을 받아낼 포켓몬을 고려하세요.`:'✅ 2마리 이상 겹치는 공통 약점이 없습니다.');
+}
 function renderRank() {
   const single = state.mode === 'single';
-  const list = (single ? D.singles : D.doubles).slice(0, 10);
+  const q=(document.getElementById('pk-q')?.value||'').trim().toLowerCase();
+  const tf=document.getElementById('pk-type')?.value||'';
+  const sort=document.getElementById('pk-sort')?.value||'rank';
+  let list=(single?D.singles:D.doubles).filter(k=>{const m=MON[k];return (!q||m.ko.includes(q)||m.en.toLowerCase().includes(q))&&(!tf||m.t.includes(tf));});
+  if(sort==='use')list.sort((a,b)=>((single?MON[b].sp:MON[b].dp)||0)-((single?MON[a].sp:MON[a].dp)||0));
+  if(sort==='speed')list.sort((a,b)=>MON[b].s[5]-MON[a].s[5]);
+  list=list.slice(0,10);
   document.getElementById('rank-title').textContent = single ? '싱글 사용률 TOP 10' : '더블 사용률 TOP 10';
-  document.getElementById('rank-rows').innerHTML = list.map((k, i) => {
+  document.getElementById('rank-rows').innerHTML = list.length ? list.map((k, i) => {
     const m = MON[k];
     const on = m.k === state.sel;
     const its = single ? m.it : (m.dit || []);
     const item = (its && its[0] && its[0][1] !== '?') ? `${its[0][0]} <small>${its[0][1]}%</small>` : (m.role || '—');
     return `\n    <button type="button" class="rrow${on ? ' is-on' : ''}" aria-pressed="${on}" aria-controls="detail" onclick="selectMon('${m.k}')">
-      <span class="rk">${(single ? m.sr : m.dr) ?? '—'}</span>
+      <span class="rk">${(single ? m.sr : m.dr) ?? '—'}</span><span class="tier tier-${tierOf(single?m.sr:m.dr)}" title="순위 기반 티어">${tierOf(single?m.sr:m.dr)}</span>
       <span class="art">${img(m, 50)}</span>
       <span class="nm"><strong>${m.ko}${m.mega ? ' <span class="badge-mega">메가</span>' : ''}</strong><small>${m.en}</small></span>
       <span class="types">${m.t.map(typeChip).join('')}</span>
       <span class="item"><b>${item}</b><small>${single ? '커뮤니티 ' + pct(m.sp) : '커뮤니티 ' + pct(m.dp) + (m.tp !== null && m.tp !== undefined ? ' · 토너먼트 ' + m.tp + '%' : '')}</small></span>
       <span class="go" aria-hidden="true">›</span>
     </button>`;
-  }).join('');
+  }).join('') : '<p class="note" style="padding:14px">검색 결과가 없습니다. 이름 철자나 타입 필터를 확인하세요.</p>';
   document.getElementById('kpi-mode').textContent = single ? '싱글' : '더블';
   document.getElementById('kpi-sample').textContent = single ? D.meta.commTeams : D.meta.commDoubles;
   document.getElementById('kpi-sample-label').textContent = single ? '싱글 표본 팀' : '더블 표본 팀';
@@ -885,12 +1037,14 @@ function renderDetail() {
       ${rankRows}
     </div>
     <div class="kv"><div><span class="k">도구 (${fmt})</span><span class="v" style="flex:1">${items}</span></div></div>    <div class="kv"><div><span class="k">기술 (${fmt})</span><span class="v" style="flex:1">${moves}</span></div></div>
+    <div class="kv"><div><span class="k">약점 타입</span><span class="v">${weakTypes(p).map(typeChip).join(' ')||'없음'}</span></div></div>
+    <div class="kv"><div><span class="k">카운터 후보</span><span class="v" style="flex:1"><span class="counter">${countersFor(p).map(m=>`<button type="button" onclick="selectMon('${m.k}')">${m.ko} ${m.t.map(typeChip).join('')}</button>`).join('')||'데이터 없음'}</span><small>약점 타입을 찌를 수 있는 상위권 포켓몬 (타입 상성 기준)</small></span></div></div>
     <button type="button" class="tab" style="width:100%;margin-top:10px;justify-content:center;background:var(--panel-2);border-color:var(--line-2);border-radius:8px;color:var(--text)" onclick="openCalc('${p.k}')" aria-label="${p.ko} 타입 상성 계산기에서 보기">타입 상성 계산기에서 보기 →</button>`;
 }
 function selectMon(key) {
   const m = MON[key];
   if (!m) return;
-  state.sel = key; state.t1 = m.t[0]; state.t2 = m.t[1] || '없음'; state.custom = false;
+  state.sel = key; try{history.replaceState(null,'','#mon-'+key);}catch(e){} state.t1 = m.t[0]; state.t2 = m.t[1] || '없음'; state.custom = false;
   renderRank(); renderDetail(); renderCalc(); renderQuick();
 }
 function openCalc(key) { selectMon(key); setTab('type'); }
@@ -1053,7 +1207,7 @@ function toggleTheme() {
   const first = MON[D.singles[0]];
   state.sel = first.k; state.t1 = first.t[0]; state.t2 = first.t[1] || '없음';
   renderArena(); renderRank(); renderComm(); renderRisers();
-  renderPicker(); renderCalc(); renderDetail(); renderQuick();
+  const _h=location.hash.match(/^#mon-(.+)$/); if(_h&&MON[_h[1]]) state.sel=_h[1]; renderPicker(); document.getElementById('pk-type').innerHTML='<option value="">모든 타입</option>'+TYPES.map(t=>`<option>${t}</option>`).join(''); renderParty(); renderCalc(); renderDetail(); renderQuick();
   renderTables(); renderLandscape(); renderRating();
   renderTeams(); renderSources();
   const hash = location.hash.replace('#', '');

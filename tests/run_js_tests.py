@@ -2282,6 +2282,7 @@ def run_hub_scroll_restoration() -> int:
         var __replaceCalls = [];
         var history = {{ replaceState: function (_s, _t, u) {{ __replaceCalls.push(u); }} }};
         function tabHash(n) {{ return "#tab-" + n; }}
+        function currentHash(n) {{ return "#tab-" + n; }}
         function setHash(h) {{ history.replaceState(null, "", h); }}
         function closeModal() {{ state.modal = null; }}
         function renderPlanSum() {{}}
@@ -3687,6 +3688,173 @@ def run_arc_hub_050() -> int:
     return 0 if not problems else 1
 
 
+def run_guide_hubs_052b() -> int:
+    """052-B 명조·원신·스타레일 초보 가이드 탭 회귀.
+
+    각 허브에 시작 순서·첫 주·파티/빌드·루틴 동선 카드와 출처 링크가 있고,
+    가이드에서 기존 파티 빌더·루틴 체크·코드 탭으로 이동할 수 있으며,
+    기존 쿠폰/루틴 패널이 그대로 남아 있는지 확인합니다.
+    """
+    problems = []
+    hubs = {
+        "wuwa": ("routine", "tower"),
+        "genshin": ("codes", "reactions"),
+        "starrail": ("codes", "endgame"),
+    }
+    for slug, (routine_tab, builder_tab) in hubs.items():
+        html = (ROOT / "site" / "extra" / slug / "index.html").read_text(encoding="utf-8")
+        for needle in ('data-tab="guide"', 'id="tab-guide"', 'id="panel-guide"',
+                       "초보 가이드 · 시작 순서", "첫 주 할 일", "추천 파티 · 빌드 요약",
+                       "일일 · 주간 루틴 동선", "출처 — 공개 초보·루틴 가이드",
+                       f"switchTab('{routine_tab}')", f"switchTab('{builder_tab}')",
+                       'id="panel-codes"', 'id="routine-list"', 'id="code-active"'):
+            if needle not in html:
+                problems.append(f"052-B {slug} 허브 누락: {needle}")
+        if html.count('id="panel-guide"') != 1 or html.count('id="tab-guide"') != 1:
+            problems.append(f"052-B {slug} 가이드 탭/패널 중복")
+        if '"guide"' not in html and "'guide'" not in html and 'hash === "guide"' not in html:
+            problems.append(f"052-B {slug} 가이드 탭 해시 등록 누락")
+    print("[js] 052-B 명조·원신·스타레일 초보 가이드 탭 — 시작 순서·첫 주·파티/빌드·루틴 동선·출처 확인")
+    for problem in problems:
+        print(f"[js] 실패: {problem}", file=sys.stderr)
+    return 0 if not problems else 1
+
+
+
+def run_lol_hub_052a() -> int:
+    """052-A LoL 허브: 포지션·티어 필터/정렬 공유, 상세 룬·카운터, 딥링크, 솔로·증강 연계."""
+    problems: list[str] = []
+    lol_html = (ROOT / "site" / "extra" / "lol" / "index.html").read_text(encoding="utf-8")
+    m_data = re.search(r'<script id="lol-data" type="application/json">(.*?)</script>', lol_html, re.S)
+    m_script = next((x for x in re.findall(r"<script>(.*?)</script>", lol_html, re.S)
+                     if "function renderChampGrid" in x), None)
+    if not m_data or not m_script:
+        print("[js] 052-A LoL 허브 — 데이터/스크립트 추출 실패", file=sys.stderr)
+        return 1
+    data = json.loads(m_data.group(1))
+    ids = {c["id"] for c in data["champs"]}
+    if len(data["champs"]) != 12:
+        problems.append("052-A 챔피언 12명 유지 실패")
+    for c in data["champs"]:
+        if not c.get("positions") or not (c.get("runes") or {}).get("key") or not c.get("summoners"):
+            problems.append(f"052-A {c['id']} 포지션/룬/소환사 주문 누락")
+        for kind in ("hard", "easy"):
+            rows = (c.get("counters") or {}).get(kind) or []
+            if len(rows) != 3 or any(r["id"] not in ids or r["id"] == c["id"] or not r.get("why") for r in rows):
+                problems.append(f"052-A {c['id']} 카운터 {kind} 3종·근거 이상")
+    for needle in ('id="pos-filters"', 'id="tier-filters"', 'id="filter-reset"',
+                   'id="aug-cat-filters"', 'id="aug-sort"', 'id="solo-q"', 'id="solo-sort"',
+                   "function filteredChamps", "function counterRowsHtml", "function useAugInCompare",
+                   "function currentHash", "min-height: 44px", ".cp-item { width: 44px; height: 44px; }",
+                   "실경기 승률·표본 아님"):
+        if needle not in lol_html:
+            problems.append(f"052-A LoL 허브 누락: {needle}")
+
+    mock = r"""
+    function __mkEl(id) {
+      return {
+        id: id, textContent: "", innerHTML: "", value: "", hidden: false,
+        style: {}, dataset: {}, _attrs: {}, _listeners: {}, focused: false, tabIndex: 0,
+        setAttribute: function (k, v) { this._attrs[k] = String(v); if (k === "hidden") this.hidden = true; },
+        getAttribute: function (k) { return this._attrs[k] === undefined ? null : this._attrs[k]; },
+        removeAttribute: function (k) { delete this._attrs[k]; },
+        addEventListener: function (t, fn) { (this._listeners[t] = this._listeners[t] || []).push(fn); },
+        focus: function () { this.focused = true; },
+        classList: { _c: {}, add: function (c) { this._c[c] = true; },
+          remove: function (c) { delete this._c[c]; },
+          contains: function (c) { return !!this._c[c]; } },
+        querySelector: function () { return null; },
+        querySelectorAll: function () { return []; },
+        scrollIntoView: function () {}
+      };
+    }
+    var __els = {};
+    function __getEl(id) { if (!__els[id]) __els[id] = __mkEl(id); return __els[id]; }
+    var location = { href: "http://127.0.0.1/lol/", hash: __HASH__ };
+    var history = { replaceState: function (_s, _t, url) { location.hash = String(url); } };
+    var document = {
+      documentElement: { dataset: { theme: "dark" } },
+      body: { style: {}, contains: function () { return false; } },
+      getElementById: function (id) { return __getEl(id); },
+      querySelector: function () { return null; },
+      querySelectorAll: function () { return []; },
+      addEventListener: function () {},
+      createElement: function () { return __mkEl("_" + Math.random()); }
+    };
+    var window = globalThis;
+    window.addEventListener = function () {};
+    window.localStorage = { getItem: function () { return null; }, setItem: function () {} };
+    var setTimeout = function () { return 0; };
+    var clearTimeout = function () {};
+    """
+
+    def make_ctx(hash_value=""):
+        ctx = quickjs.Context()
+        ctx.eval(mock.replace("__HASH__", json.dumps(hash_value)))
+        ctx.eval("document.getElementById('lol-data').textContent = " + json.dumps(m_data.group(1)) + ";")
+        ctx.eval(m_script)
+        return ctx
+
+    ctx = make_ctx()
+    grid = ctx.eval("document.getElementById('champ-grid').innerHTML")
+    rows = ctx.eval("document.getElementById('tier-rows').innerHTML")
+    if grid.count('class="cp-btn"') != 12 or rows.count('class="row"') != 12:
+        problems.append("052-A 기본 그리드/티어표 12명 표시 실패")
+    ctx.eval("setPos('미드');")
+    grid = ctx.eval("document.getElementById('champ-grid').innerHTML")
+    rows = ctx.eval("document.getElementById('tier-rows').innerHTML")
+    if grid.count('class="cp-btn"') != 5 or rows.count('class="row"') != 5:
+        problems.append(f"052-A 미드 필터 그리드/티어표 공유 실패({grid.count(chr(34)+'cp-btn')}/{rows.count(chr(34)+'row')})")
+    if ctx.eval("location.hash") != "#tab-mayhem/pos-mid":
+        problems.append(f"052-A 포지션 딥링크 해시 이상: {ctx.eval('location.hash')}")
+    ctx.eval("resetFilters(); setTierF('S+');")
+    if ctx.eval("document.getElementById('tier-rows').innerHTML").count('class="row"') != 3:
+        problems.append("052-A S+ 티어 필터 3명 표시 실패")
+    ctx.eval("resetFilters(); setSort('name');")
+    rows = ctx.eval("document.getElementById('tier-rows').innerHTML")
+    if rows.find("럭스") > rows.find("카이사") or "럭스" not in rows:
+        problems.append("052-A 이름순 정렬 실패")
+    if ctx.eval("location.hash") != "#tab-mayhem/sort-name":
+        problems.append(f"052-A 정렬 딥링크 해시 이상: {ctx.eval('location.hash')}")
+    ctx.eval("resetFilters(); openModal('Ashe', null);")
+    modal = ctx.eval("document.getElementById('modal-box').innerHTML")
+    for needle in ("추천 룬", "치명적 속도", "카운터", "상대하기 어려운 챔피언",
+                   'data-counter-champ="Malphite"', 'data-sec="counter"', "원딜 · 서폿"):
+        if needle not in modal:
+            problems.append(f"052-A 애쉬 상세 누락: {needle}")
+    if ctx.eval("location.hash") != "#champ=ashe":
+        problems.append(f"052-A 챔피언 딥링크 해시 이상: {ctx.eval('location.hash')}")
+    ctx.eval("openModal('Ashe', null, { build: 'jewel', sec: 'counter' });")
+    modal = ctx.eval("document.getElementById('modal-box').innerHTML")
+    if "보석 건틀릿 · 치명 W 포킹" not in modal:
+        problems.append("052-A 빌드 딥링크(jewel) 반영 실패")
+    if ctx.eval("location.hash") != "#champ=ashe/build-jewel/sec-counter":
+        problems.append(f"052-A 빌드/섹션 딥링크 해시 이상: {ctx.eval('location.hash')}")
+    ctx.eval("closeModal(); pickChamp('Brand'); useAugInCompare('보석 건틀릿');")
+    if 'value="보석 건틀릿"' not in ctx.eval("document.getElementById('slots').innerHTML"):
+        problems.append("052-A 증강 비교기 연계 실패")
+    ctx.eval("setSoloSort('win');")
+    solo = ctx.eval("document.getElementById('solo-rows').innerHTML")
+    if solo.find("워윅") > solo.find("갱플랭크") or 'data-open-champ="Malphite"' not in solo:
+        problems.append("052-A 솔로 승률순 정렬/상세 연계 실패")
+    ctx.eval("setAugCat('피해량');")
+    aug_count = ctx.eval("document.getElementById('aug-count').textContent")
+    if "분류 피해량" not in aug_count or aug_count.startswith("83종"):
+        problems.append(f"052-A 증강 분류 필터 실패: {aug_count}")
+
+    deep = make_ctx("#tab-mayhem/pos-mid/tier-s")
+    if deep.eval("document.getElementById('tier-rows').innerHTML").count('class="row"') != 3:
+        problems.append("052-A 딥링크 진입(미드·S티어 3명) 실패")
+    deep2 = make_ctx("#champ=ashe/build-jewel/sec-counter")
+    if "보석 건틀릿 · 치명 W 포킹" not in deep2.eval("document.getElementById('modal-box').innerHTML"):
+        problems.append("052-A 챔피언 빌드 딥링크 진입 실패")
+
+    print(f"[js] 052-A LoL 허브 — {'OK' if not problems else '오류'}")
+    for problem in problems:
+        print(f"[js] 실패: {problem}", file=sys.stderr)
+    return 0 if not problems else 1
+
+
 def main() -> int:
     codes = [
         run_calculator(), run_characters_filter(), run_map_filter(), run_search_filter(),
@@ -3697,7 +3865,7 @@ def main() -> int:
         run_home_v2_regressions(), run_home_v3_final_regressions(),
         run_feed_personalization(), run_game_data_v1(), run_pokemon_arc_ux_023a(),
         run_lol_tft_item_names_024a(), run_personal_patterns_045a(), run_today_summary_041e(),
-        run_arc_hub_050(),
+        run_arc_hub_050(), run_lol_hub_052a(), run_guide_hubs_052b(),
     ]
     if any(codes):
         print("[js] 일부 테스트 실패", file=sys.stderr)

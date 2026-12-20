@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>LoL 증바람 티어표 · 증강 3택 비교기 | 리그 오브 레전드 26.24</title>
-<meta name="description" content="리그 오브 레전드 증바람(아수라장) 허브. 인게임 10초 증강 3택 비교기, 12챔피언 티어표와 칼바람 밸런스 보정치, 상황별 템트리, 증강 도감, 26.24 패치 탑 라인 TOP 10과 LCK 2026 순위표." />
+<title>LoL 챔피언 티어표 · 빌드 · 룬 · 카운터 · 증강 3택 | 리그 오브 레전드 26.24</title>
+<meta name="description" content="리그 오브 레전드 허브. 포지션·티어 필터와 정렬로 보는 12챔피언 티어표, 챔피언별 빌드·추천 룬·카운터, 인게임 10초 증강 3택 비교기, 증강 도감, 26.24 패치 탑 라인 TOP 10과 LCK 2026 순위표." />
 <!-- NEXA 애드센스 -->
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5619557886268899" crossorigin="anonymous"></script>
 <link rel="canonical" href="{{ORIGIN}}{{BASE}}/lol/">
@@ -13,14 +13,14 @@
 <link rel="icon" href="{{BASE}}/assets/img/favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="NEXA">
-<meta property="og:title" content="LoL 증바람 티어표 · 증강 3택 비교기">
-<meta property="og:description" content="12챔피언 증바람 티어표, 10초 증강 3택 비교기, 상황별 템트리, 26.24 탑 라인 TOP 10.">
+<meta property="og:title" content="LoL 챔피언 티어표 · 빌드 · 룬 · 카운터">
+<meta property="og:description" content="포지션·티어 필터 12챔피언 티어표, 빌드·추천 룬·카운터, 10초 증강 3택 비교기, 26.24 탑 라인 TOP 10.">
 <meta property="og:url" content="{{ORIGIN}}{{BASE}}/lol/">
 <meta property="og:image" content="{{ORIGIN}}{{BASE}}/assets/img/og.png">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#091428">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"NEXA 리그 오브 레전드 증바람 허브","url":"{{ORIGIN}}{{BASE}}/lol/","applicationCategory":"GameApplication","inLanguage":"ko","description":"증바람(아수라장) 증강 3택 비교기와 12챔피언 티어표, 상황별 템트리, 26.24 패치 티어표를 한 화면에 모은 비공식 정보 허브입니다.","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"publisher":{"@type":"Organization","name":"NEXA","url":"{{ORIGIN}}{{BASE}}/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"NEXA","item":"{{ORIGIN}}{{BASE}}/"},{"@type":"ListItem","position":2,"name":"리그 오브 레전드 · 증바람","item":"{{ORIGIN}}{{BASE}}/lol/"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"NEXA 리그 오브 레전드 증바람 허브","url":"{{ORIGIN}}{{BASE}}/lol/","applicationCategory":"GameApplication","inLanguage":"ko","description":"챔피언 티어표(포지션·티어 필터·정렬)와 빌드·추천 룬·카운터, 증바람(아수라장) 증강 3택 비교기, 26.24 패치 탑 라인 TOP 10을 한 화면에 모은 비공식 정보 허브입니다.","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"publisher":{"@type":"Organization","name":"NEXA","url":"{{ORIGIN}}{{BASE}}/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"NEXA","item":"{{ORIGIN}}{{BASE}}/"},{"@type":"ListItem","position":2,"name":"리그 오브 레전드 · 증바람","item":"{{ORIGIN}}{{BASE}}/lol/"}]}]}</script>
 <style>
   :root {
     --bg: #091428;
@@ -541,6 +541,207 @@
   .nx-toast[hidden] { display: none; }
   @media (max-width: 700px) { .nx-utils #report-btn { display: none; } }
   @media (max-width: 520px) { .report-actions .btn { flex: 1 1 100%; } }
+
+  /* ---------- 052-A: 포지션·티어 필터 · 상세 룬/카운터 · 터치 44px ---------- */
+  .filter-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px 14px 2px; }
+  .filter-bar .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .filter-count { font-size: 11.5px; font-weight: 700; color: var(--text-3); font-variant-numeric: tabular-nums; }
+  .filter-reset { margin-left: auto; }
+  .chip { min-height: 44px; padding: 6px 13px; }
+  .nx-tab { min-height: 44px; align-items: center; }
+  .nx-icon-btn { width: 44px; height: 44px; }
+  button.nx-chip { min-height: 44px; }
+  .btn, .btn-mini { min-height: 44px; }
+  .sortsel select { min-height: 44px; padding: 6px 8px; font-size: 12.5px; }
+  .search { min-height: 44px; }
+  .search input { min-height: 32px; font-size: 13px; }
+  .cp-search input, .combo input { min-height: 44px; font-size: 13px; }
+  .combo-item button { min-height: 44px; }
+  .slot-clear { min-height: 44px; min-width: 44px; padding: 4px 10px; }
+  .cp-item { width: 44px; height: 44px; }
+  .cp-item::after { inset: 0; }
+  .cp-items { gap: 0; }
+  .cp-more { min-height: 44px; min-width: 56px; }
+  .syn button, .aug-portraits { width: 44px; height: 44px; display: inline-grid; place-items: center; }
+  .syn button img { width: 30px; height: 30px; }
+  .syn .lol-img-fb { width: 30px; height: 30px; }
+  .m-close { width: 44px; height: 44px; }
+  .report-inline { min-height: 44px; padding: 6px 4px; }
+  .row { grid-template-columns: 30px 44px minmax(0, 1.15fr) 46px 108px minmax(0, 1.25fr) minmax(0, .9fr) 18px; min-height: 56px; }
+  .rows-head { grid-template-columns: 30px 44px minmax(0, 1.15fr) 46px 108px minmax(0, 1.25fr) minmax(0, .9fr) 18px; }
+  .row-chev { color: var(--text-3); font-weight: 800; text-align: right; }
+  .pos-tag { display: inline-block; padding: 1px 6px; border-radius: 5px; background: var(--blue-soft); color: var(--blue); font-size: 11.5px; font-weight: 800; }
+  .srow { min-height: 52px; }
+  button.srow { width: 100%; background: transparent; border-left: 0; border-right: 0; border-top: 0; text-align: left; color: inherit; font: inherit; cursor: pointer; }
+  button.srow:hover { background: rgba(200,170,110,.06); }
+  .srow .solo-note { display: block; font-size: 11.5px; color: var(--text-3); }
+  .aug-use { width: 100%; margin-top: 9px; }
+  .m-nav { display: flex; flex-wrap: wrap; gap: 5px; }
+  .m-nav button { min-height: 44px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel-2); color: var(--text-2); font-size: 12px; font-weight: 700; }
+  .m-nav button:hover { color: var(--gold-2); border-color: var(--line-2); }
+  .m-sec { scroll-margin-top: 12px; }
+  .m-sec > h4 { font-size: 13px; color: var(--gold-2); margin-bottom: 7px; }
+  .m-sec .sec-note { font-size: 11.5px; line-height: 1.55; color: var(--text-3); margin-top: 7px; }
+  .ov-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 6px; }
+  .ov-grid div { padding: 8px; border-radius: 8px; background: var(--panel-2); border: 1px solid var(--line); text-align: center; min-width: 0; }
+  .ov-grid b { display: block; font-size: 14px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .ov-grid span { font-size: 11.5px; color: var(--text-3); }
+  .rune-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 6px; }
+  .rune-cell { padding: 9px 10px; border-radius: 8px; background: var(--panel-2); border: 1px solid var(--line); }
+  .rune-cell span { display: block; font-size: 11.5px; color: var(--text-3); font-weight: 700; }
+  .rune-cell b { display: block; margin-top: 2px; font-size: 13.5px; color: var(--gold-2); }
+  .rune-cell small { display: block; margin-top: 2px; font-size: 11.5px; color: var(--text-2); line-height: 1.45; }
+  .counter-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; }
+  .counter-col h5 { margin: 0 0 6px; font-size: 12px; }
+  .counter-col.is-hard h5 { color: var(--red); }
+  .counter-col.is-easy h5 { color: var(--teal); }
+  .counter-row { display: flex; align-items: flex-start; gap: 8px; width: 100%; min-height: 52px; padding: 7px 8px; margin-bottom: 5px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel-2); color: var(--text); text-align: left; }
+  .counter-row:hover { border-color: var(--line-2); background: var(--panel-3); }
+  .counter-row img, .counter-row .lol-img-fb { width: 34px; height: 34px; border-radius: 7px; flex: none; }
+  .counter-row .ct-main { flex: 1; min-width: 0; }
+  .counter-row .ct-main b { font-size: 12.5px; }
+  .counter-row .ct-main small { display: block; font-size: 11.5px; line-height: 1.45; color: var(--text-3); }
+  button.augrow { width: 100%; min-height: 44px; padding: 5px 6px; border: 1px solid transparent; border-radius: 7px; background: transparent; color: var(--text); text-align: left; font: inherit; cursor: pointer; }
+  button.augrow:hover { border-color: var(--line-2); background: var(--panel-2); }
+  @media (max-width: 860px) {
+    .row, .rows-head { grid-template-columns: 22px 38px minmax(0,1fr) 40px 86px 16px; }
+  }
+  @media (max-width: 700px) {
+    .filter-bar { padding: 8px 12px 2px; }
+    .filter-reset { margin-left: 0; }
+    .ov-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    .counter-grid { grid-template-columns: minmax(0,1fr); }
+    .rune-grid { grid-template-columns: minmax(0,1fr); }
+    .modal { padding: 10px; }
+    .flex-grid { grid-template-columns: repeat(3, minmax(0,1fr)); }
+    .flex-card { min-height: 64px; }
+    /* 390px에서 핵심 아이템 3개(44px 터치)가 카드 안에 들어가도록 2열 */
+    .champ-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cp-img { max-width: 84px; }
+    .cp-role { display: block; }
+  }
+  @media (max-width: 760px) {
+    .srow { grid-template-columns: 22px 32px minmax(0,1fr) 92px; row-gap: 3px; padding-top: 9px; padding-bottom: 9px; }
+    .srow .cells { display: flex; grid-column: 3 / -1; }
+    .srow .n { display: none; }
+    .srow-head .cells, .srow-head .n { display: none; }
+  }
+
+  /* ===== 053-B 시각 개선: 카드·행·티어 배지·초상 크기·타이포 위계 ===== */
+  :root { --radius: 16px; --radius-sm: 12px; }
+  .strip {
+    background:
+      radial-gradient(720px 240px at 88% -30%, color-mix(in srgb, var(--gold) 15%, transparent), transparent 65%),
+      linear-gradient(180deg, var(--gold-soft), transparent 78%);
+  }
+  .strip-inner { padding: 28px 0 22px; }
+  .eyebrow {
+    display: inline-flex; padding: 4px 10px; border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--gold) 42%, transparent);
+    background: color-mix(in srgb, var(--gold) 11%, transparent);
+    font-size: 11.5px; font-weight: 800;
+  }
+  h1 { margin-top: 10px; font-size: clamp(26px, 3.4vw, 34px); line-height: 1.18; letter-spacing: -.035em; }
+  .lede { margin-top: 10px; font-size: 13.5px; line-height: 1.65; }
+  .card {
+    border-radius: var(--radius); overflow: hidden;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--panel-2) 55%, var(--panel)), var(--panel) 130px);
+    box-shadow: 0 1px 0 rgba(255,255,255,.04) inset, 0 14px 34px -22px rgba(0,0,0,.65);
+  }
+  .card-head {
+    padding: 14px 17px;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--gold) 7%, transparent), transparent 55%);
+  }
+  .card-head h2, .card-head h3 { display: inline-flex; align-items: center; gap: 9px; font-size: 15.5px; letter-spacing: -.02em; }
+  .card-head h2::before, .card-head h3::before {
+    content: ""; flex: none; width: 4px; height: 17px; border-radius: 3px;
+    background: linear-gradient(180deg, var(--gold-2), var(--gold));
+    box-shadow: 0 0 10px color-mix(in srgb, var(--gold) 55%, transparent);
+  }
+  .card-body { padding: 16px 17px; }
+  .chip { padding: 6px 13px; font-size: 12px; background: var(--panel-2); transition: color .15s ease, border-color .15s ease, background-color .15s ease; }
+  .chip[aria-pressed="true"] {
+    color: var(--gold-2); font-weight: 800;
+    background: linear-gradient(160deg, color-mix(in srgb, var(--gold) 32%, transparent), color-mix(in srgb, var(--gold) 14%, transparent));
+    border-color: color-mix(in srgb, var(--gold) 58%, transparent);
+    box-shadow: inset 0 -2px 0 var(--gold);
+  }
+  .filters, .filter-bar { padding: 12px 16px; }
+  .search { border-radius: 999px; }
+  /* 챔피언 행 */
+  .rows-head { padding: 9px 16px; font-size: 11.5px; letter-spacing: .04em; text-transform: uppercase; background: color-mix(in srgb, var(--panel-2) 80%, transparent); }
+  .row { padding: 10px 16px; transition: background-color .15s ease, box-shadow .15s ease; }
+  .row:nth-child(even) { background: rgba(140,160,200,.04); }
+  .row:hover { background: color-mix(in srgb, var(--gold) 8%, transparent); box-shadow: inset 3px 0 0 var(--gold); }
+  .row .rk { font-size: 13px; font-weight: 800; color: var(--text-2); }
+  .row .pf { width: 44px; height: 44px; border-radius: 10px; border-color: var(--line-2); box-shadow: 0 5px 14px -6px rgba(0,0,0,.65); }
+  .row .nm strong { font-size: 15px; letter-spacing: -.02em; }
+  .row .nm small { font-size: 12px; }
+  .row .wr b { font-size: 14.5px; font-weight: 800; }
+  .tier { min-width: 34px; min-height: 27px; padding: 3px 8px; border-radius: 8px; font-size: 12.5px; font-weight: 900; }
+  .tier.splus { background: linear-gradient(155deg, #fff3d6, var(--gold-2) 45%, var(--gold)); color: #17203a; box-shadow: 0 4px 14px -4px color-mix(in srgb, var(--gold) 75%, transparent), inset 0 1px 0 rgba(255,255,255,.65); }
+  .tier.s { background: linear-gradient(160deg, color-mix(in srgb, var(--gold) 34%, transparent), color-mix(in srgb, var(--gold) 14%, transparent)); color: var(--gold-2); border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent); box-shadow: inset 0 -2px 0 var(--gold); }
+  .tier.a { background: linear-gradient(160deg, color-mix(in srgb, var(--blue) 30%, transparent), color-mix(in srgb, var(--blue) 12%, transparent)); color: var(--blue); border: 1px solid color-mix(in srgb, var(--blue) 48%, transparent); box-shadow: inset 0 -2px 0 var(--blue); }
+  .pos-tag, .aug-tag { border-radius: 999px; }
+  /* 증강·슬롯·챔피언 그리드 */
+  .aug-grid { gap: 12px; padding: 14px 16px; }
+  .aug { padding: 14px; border-radius: var(--radius-sm); transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease; }
+  .aug:hover { transform: translateY(-2px); box-shadow: 0 16px 32px -20px rgba(0,0,0,.7); }
+  .aug-top strong { font-size: 14.5px; letter-spacing: -.02em; }
+  .aug p { font-size: 12.5px; line-height: 1.6; }
+  .grade { padding: 3px 10px; font-size: 11.5px; }
+  .grade.prism { box-shadow: 0 4px 14px -4px color-mix(in srgb, var(--gold) 75%, transparent), inset 0 1px 0 rgba(255,255,255,.6); }
+  .syn img { width: 28px; height: 28px; border-radius: 7px; }
+  .slot { padding: 12px; border-radius: var(--radius-sm); }
+  .slot.is-best { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 45%, transparent), 0 12px 28px -18px color-mix(in srgb, var(--gold) 65%, transparent); }
+  .best { padding: 13px 15px; border-radius: var(--radius-sm); }
+  .best strong { font-size: 15px; }
+  .best .score b { font-size: 22px; }
+  .champ-grid { gap: 10px; padding: 14px 16px 6px; }
+  .cp { gap: 6px; }
+  .cp-btn { gap: 5px; padding: 10px 6px 9px; border-radius: var(--radius-sm);
+            background: linear-gradient(170deg, color-mix(in srgb, var(--panel-3) 65%, var(--panel-2)), var(--panel-2));
+            transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease, background-color .16s ease; }
+  .cp-btn:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--gold) 48%, transparent); box-shadow: 0 16px 32px -20px rgba(0,0,0,.7); }
+  .cp-btn[aria-pressed="true"] { box-shadow: inset 0 -3px 0 var(--gold), 0 12px 26px -16px color-mix(in srgb, var(--gold) 70%, transparent); }
+  .cp-img { max-width: 88px; border-radius: 10px; border-color: var(--line-2); }
+  .cp-nm { font-size: 13.5px; }
+  .cp-tier { padding: 1px 7px; border-radius: 7px; font-size: 11.5px; border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent); }
+  .srow { padding: 10px 16px; transition: background-color .15s ease, box-shadow .15s ease; }
+  .srow:nth-child(even) { background: rgba(140,160,200,.04); }
+  .srow:hover { background: color-mix(in srgb, var(--gold) 8%, transparent); box-shadow: inset 3px 0 0 var(--gold); }
+  .srow .pf { width: 38px; height: 38px; border-radius: 9px; }
+  .srow .ps b { font-size: 14px; font-weight: 800; }
+  .bar { height: 7px; border-radius: 999px; }
+  .btn, .btn-mini { border-radius: 999px; }
+  .btn-gold { box-shadow: 0 8px 20px -10px color-mix(in srgb, var(--gold) 80%, transparent); font-weight: 800; }
+  .modal-box { border-radius: 18px; }
+  .m-title h3 { font-size: 20px; letter-spacing: -.02em; }
+  .m-body { padding: 16px 18px 20px; }
+  @media (max-width: 900px) {
+    .strip-inner { padding: 20px 0 16px; }
+    h1 { font-size: 24px; }
+  }
+  @media (max-width: 640px) {
+    .strip-inner { padding: 14px 0 12px; }
+    h1 { font-size: 22px; }
+  }
+  @media (max-width: 860px) {
+    .row, .rows-head { padding-inline: 12px; }
+    .row .pf { width: 38px; height: 38px; border-radius: 9px; }
+    .row .nm strong { font-size: 14px; }
+    .tier { min-width: 31px; min-height: 25px; font-size: 12px; }
+    .card-head { padding: 12px 14px; }
+    .card-head h2, .card-head h3 { font-size: 14.5px; }
+    .card-body { padding: 13px 14px; }
+  }
+  @media (max-width: 760px) {
+    .srow { padding-inline: 12px; }
+    .srow .pf { width: 32px; height: 32px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .row, .srow, .aug, .cp-btn, .chip { transition: none !important; transform: none !important; }
+  }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -583,10 +784,10 @@
 <section class="strip">
   <div class="nx-shell strip-inner">
     <div>
-      <p class="eyebrow">증바람 · ARAM MAYHEM · 26.24</p>
-      <h1>증바람 <em>티어 · 증강 3택</em></h1>
-      <p class="lede">챔피언을 고르고 게임에 뜬 증강 3개를 넣으면 추천 순위와 이유가 바로 나옵니다. 점수·티어 표기는 아래 티어표와 상세 빌드에서 확인하세요.</p>
-      <p class="eval-note"><b>점수·티어는 NEXA 에디터 평가 값입니다(실경기 표본·공식 승률 아님).</b> 실제 경기 데이터 연동 시 승률·픽률·밴률이 별도 표기됩니다.</p>
+      <p class="eyebrow">리그 오브 레전드 · 증바람 ARAM MAYHEM · 26.24</p>
+      <h1>챔피언 <em>티어 · 빌드 · 카운터</em></h1>
+      <p class="lede">포지션·티어로 챔피언을 좁히고, 행을 눌러 빌드·추천 룬·카운터를 확인하세요. 게임에 뜬 증강 3개를 넣으면 추천 순위와 이유가 바로 나옵니다.</p>
+      <p class="eval-note"><b>점수·티어·포지션·추천 룬·카운터는 NEXA 에디터 평가 값입니다(실경기 표본·공식 승률 아님, 카운터는 같은 12챔피언 풀 기준).</b> 실제 경기 데이터 연동 시 승률·픽률·밴률이 별도 표기됩니다.</p>
     </div>
   </div>
 </section>
@@ -599,7 +800,7 @@
       <div class="card champ-pick">
         <div class="card-head">
           <h2>증바람 챔피언 선택</h2>
-          <span class="hint hide-sm">초상화를 누르면 비교기에 담깁니다</span>
+          <span class="hint hide-sm">초상화=비교기 담기 · 상세=빌드·룬·카운터</span>
         </div>
         <div class="cp-bar">
           <p class="cp-sum">챔피언 <b id="kpi-champs">12</b>명 · 증강 <b id="kpi-augs">83</b>종 · 패치 <b>26.24</b></p>
@@ -611,9 +812,15 @@
             <ul class="combo-list" id="champ-list" role="listbox" aria-label="챔피언 검색 결과" hidden></ul>
           </div>
         </div>
+        <div class="filter-bar" role="group" aria-label="챔피언 포지션·티어 필터">
+          <div class="chips" id="pos-filters" role="group" aria-label="포지션 필터"></div>
+          <div class="chips" id="tier-filters" role="group" aria-label="티어 필터"></div>
+          <span class="filter-count" id="filter-count" role="status" aria-live="polite"></span>
+          <button type="button" class="btn btn-mini filter-reset" id="filter-reset" onclick="resetFilters()" hidden>필터 초기화</button>
+        </div>
         <ul class="champ-grid" id="champ-grid" aria-label="증바람 챔피언 목록 — 초상화를 누르면 비교기에 담깁니다"></ul>
         <p class="item-live" id="cp-item-live" role="status" aria-live="polite"></p>
-        <p class="cp-note">초상화·이름·티어·핵심 아이템까지 먼저 보여 줍니다. 아이템 아이콘을 누르면 이름이 보이고, 추천 점수·추천 이유·전체 수치는 ‘상세’에서 펼쳐집니다.</p>
+        <p class="cp-note">위 검색·포지션·티어 필터는 아래 티어표와 함께 움직입니다. 아이템 아이콘을 누르면 이름이 보이고, 빌드·추천 룬·카운터는 ‘상세’에서 펼쳐집니다.</p>
       </div>
 
       <div class="card cmp-card">
@@ -658,15 +865,16 @@
       <div class="card">
         <div class="card-head">
           <h2>증바람 티어표</h2>
-          <span class="hint">에디터 추천 티어 · NEXA 평가 점수 · 행을 누르면 상세 빌드</span>
+          <span class="hint">에디터 추천 티어 · NEXA 평가 점수</span>
         </div>
         <div class="filters">
-          <div class="chips" id="role-filters" role="group" aria-label="역할 필터"></div>
+          <span class="hint">검색·포지션·티어 필터는 위 챔피언 선택과 공유 · 행을 누르면 빌드·룬·카운터</span>
           <label class="sortsel">
             <span>정렬</span>
             <select id="sort-select" onchange="setSort(this.value)" aria-label="순위 기준">
               <option value="tier">에디터 추천순 (티어 → 추천 점수)</option>
               <option value="score">추천 점수순</option>
+              <option value="name">이름순</option>
             </select>
           </label>
           <label class="search">
@@ -675,7 +883,7 @@
           </label>
         </div>
         <p class="table-note" id="table-note">챔피언 12명 기준 · 정렬: 에디터 추천순(티어 → 추천 점수) · NEXA 평가 점수 = 추천 증강 상위 3개 점수 평균(100점 만점) · 실경기 승률 아님</p>
-        <div class="rows-head" aria-hidden="true"><span>#</span><span></span><span>챔피언</span><span>티어</span><span class="h-sc">NEXA 평가 점수</span><span class="h-mod">밸런스 보정</span><span class="h-aug">1순위 증강</span></div>
+        <div class="rows-head" aria-hidden="true"><span>#</span><span></span><span>챔피언 · 포지션</span><span>티어</span><span class="h-sc">NEXA 평가 점수</span><span class="h-mod">밸런스 보정</span><span class="h-aug">1순위 증강</span><span></span></div>
         <div class="rows" id="tier-rows"></div>
       </div>
     </section>
@@ -688,6 +896,15 @@
         </div>
         <div class="filters">
           <div class="chips" id="aug-filters" role="group" aria-label="등급 필터"></div>
+          <div class="chips" id="aug-cat-filters" role="group" aria-label="증강 분류 필터"></div>
+          <label class="sortsel">
+            <span>정렬</span>
+            <select id="aug-sort" onchange="setAugSort(this.value)" aria-label="증강 정렬 기준">
+              <option value="pick">픽률순</option>
+              <option value="tier">증바GG 티어순</option>
+              <option value="name">이름순</option>
+            </select>
+          </label>
           <label class="search">
             <span aria-hidden="true">⌕</span>
             <input id="aug-q" type="search" placeholder="증강 이름 · 줄임말 · 초성 (보건, 거학, ㄱㅇㅎㅅㅈ)" aria-label="증강 이름 검색" autocomplete="off">
@@ -712,7 +929,23 @@
           <a href="https://lol.ps/statistics" target="_blank" rel="noopener">원본: LOL.PS 챔피언 랭킹 ↗</a>
           · 수집 시점에 따라 값이 달라질 수 있습니다.
         </div>
-        <div class="srow" style="background:var(--panel-2)">
+        <div class="filters">
+          <span class="hint">탑 라인만 집계된 표입니다. 다른 포지션은 위 증바람 포지션 필터에서 보세요.</span>
+          <label class="sortsel">
+            <span>정렬</span>
+            <select id="solo-sort" onchange="setSoloSort(this.value)" aria-label="솔로 랭크 정렬 기준">
+              <option value="ps">PS 점수순</option>
+              <option value="win">승률순</option>
+              <option value="pick">픽률순</option>
+              <option value="ban">밴율순</option>
+            </select>
+          </label>
+          <label class="search">
+            <span aria-hidden="true">⌕</span>
+            <input id="solo-q" type="search" placeholder="챔피언 검색 (말파이트, jax)" aria-label="솔로 랭크 챔피언 검색" autocomplete="off">
+          </label>
+        </div>
+        <div class="srow srow-head" style="background:var(--panel-2)">
           <span class="rk">#</span><span></span><span class="hint">챔피언</span><span class="hint">PS 점수</span>
           <span class="cells" style="font-size:11.5px">승률 · 픽률 · 밴율</span><span class="n">표본</span>
         </div>
@@ -764,7 +997,7 @@
   <div class="nx-shell foot-inner">
     <div>
       <p class="foot-brand">NEXA</p>
-      <p class="foot-note">챔피언·스펠·아이템 이미지는 Riot Data Dragon(16.24.1)입니다. 증강 이름·등급·효과는 증바GG·ARAM Mayhem의 26.24 한국 서버 표기를 2026-12-15에 대조했습니다. 점수·티어는 NEXA 에디터 평가 값입니다(실경기 표본·공식 승률 아님). 실제 경기 데이터 연동 시 승률·픽률·밴률이 별도 표기됩니다. NEXA는 Riot Games와 무관한 비공식 정보 사이트이며, 게임 이름과 상표는 각 권리자에게 있습니다.</p>
+      <p class="foot-note">챔피언·스펠·아이템 이미지는 Riot Data Dragon(16.24.1)입니다. 증강 이름·등급·효과는 증바GG·ARAM Mayhem의 26.24 한국 서버 표기를 2026-12-15에 대조했습니다. 점수·티어·포지션·추천 룬·카운터는 NEXA 에디터 평가 값입니다(실경기 표본·공식 승률 아님, 카운터는 같은 12챔피언 풀 기준). 실제 경기 데이터 연동 시 승률·픽률·밴률이 별도 표기됩니다. NEXA는 Riot Games와 무관한 비공식 정보 사이트이며, 게임 이름과 상표는 각 권리자에게 있습니다.</p>
       <p class="riot-notice">
         NEXA LoL Hub was created under Riot Games' "Legal Jibber Jabber" policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project.<br>
         NEXA LoL Hub isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.
@@ -809,7 +1042,7 @@
   </div>
 </div>
 
-<script id="lol-data" type="application/json">{"version":"16.24.1","cdn":"https://ddragon.leagueoflegends.com/cdn/16.24.1","champs":[{"id":"Ashe","en":"애쉬","name":"애쉬","title":"서리 궁수","role":"원딜","tier":"S+","nerf":"딜 -10% / 가속 -10","bestAug":"보석 건틀릿","mod":{"dealt":"-10%","taken":"+5%","haste":"-10","heal":"0%"},"builds":{"base":{"label":"기본 정석 · 공격 속도/치명타","items":[{"name":"크라켄 학살자","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6672.png"},{"name":"유령 무희","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3046.png"},{"name":"무한의 대검","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3031.png"}]},"jewel":{"label":"보석 건틀릿 · 치명 W 포킹","items":[{"name":"무라마나","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3042.png"},{"name":"징수의 총","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6676.png"},{"name":"무한의 대검","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3031.png"}]},"haste":{"label":"가속/지옥의 전도체 · 무한 W","items":[{"name":"제국의 명령","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/4005.png"},{"name":"악의","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3118.png"},{"name":"리안드리의 고통","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6653.png"}]}},"augScores":{"보석 건틀릿":96,"지옥의 전도체":92,"양손잡이":96,"민병대":88,"되풀이":90,"거인 학살자":86,"마법 미사일":91},"square":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Ashe.png","loading":"https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Ashe_0.jpg","splash":"https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Ashe_0.jpg","passive":{"name":"서리 화살","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/passive/Ashe_P.png"},"spells":[{"key":"Q","name":"궁사의 집중","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/AsheQ.png"},{"key":"W","name":"일제 사격","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/Volley.png"},{"key":"E","name":"매 날리기","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/AsheSpiritOfTheHawk.png"},{"key":"R","name":"마법의 수정화살","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/EnchantedCrystalArrow.png"}],"aliases":["ashe","애쉬","애쉬","서리 궁수"],"augWhy":{"보석 건틀릿":"치명 W 포킹 빌드에서 W·R 한 방이 치명타로 터져 견제력이 크게 올라갑니다.","양손잡이":"Q 연사로 평타를 몰아 치는 애쉬라 추가 투사체가 그대로 딜로 곱해집니다. 공격 속도·적중 시 빌드면 이쪽, W 포킹이면 보석 건틀릿이 동률입니다."},"nameEn":"Ashe"},{"id":"Ahri","en":"아리","name":"아리","title":"구미호","role":"메이지","tier":"S","nerf":"딜 +5% / 받피 -5%","bestAug":"보석 건틀릿","mod":{"dealt":"+5%","taken":"-5%","haste":"0","heal":"0%"},"builds":{"base":{"label":"기본 정석 · 악의 폭딜","items":[{"name":"악의","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3118.png"},{"name":"그림자불꽃","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/4645.png"},{"name":"라바돈의 죽음모자","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3089.png"}]},"jewel":{"label":"보석 건틀릿","items":[{"name":"악의","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3118.png"},{"name":"그림자불꽃","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/4645.png"},{"name":"무한의 대검","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3031.png"}]},"haste":{"label":"가속/지옥의 전도체","items":[{"name":"어둠불꽃 횃불","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/2503.png"},{"name":"우주의 추진력","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/4629.png"},{"name":"리안드리의 고통","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6653.png"}]}},"augScores":{"보석 건틀릿":95,"지옥의 전도체":91,"되풀이":94,"민병대":87,"양손잡이":70,"거인 학살자":78,"마법 미사일":89},"square":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Ahri.png","loading":"https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Ahri_0.jpg","splash":"https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Ahri_0.jpg","passive":{"name":"정기 흡수","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/passive/Ahri_SoulEater2.png"},"spells":[{"key":"Q","name":"현혹의 구슬","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/AhriQ.png"},{"key":"W","name":"여우불","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/AhriW.png"},{"key":"E","name":"매혹","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/AhriE.png"},{"key":"R","name":"혼령 질주","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/AhriR.png"}],"aliases":["ahri","아리"],"augWhy":{"되풀이":"E 적중 후 콤보를 한 번 더 돌리는 판에 스킬 가속 60이 바로 붙습니다.","보석 건틀릿":"주문력으로 치명타 확률을 채우니 Q·W 사거리 견제가 강해집니다."},"nameEn":"Ahri"},{"id":"Jinx","en":"징크스","name":"징크스","title":"난폭한 말괄량이","role":"원딜","tier":"S+","nerf":"딜 -10% / 받피 +5%","bestAug":"양손잡이","mod":{"dealt":"-10%","taken":"+5%","haste":"0","heal":"0%"},"builds":{"base":{"label":"기본 정석 · 치명타","items":[{"name":"윤 탈 야생화살","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3032.png"},{"name":"루난의 허리케인","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3085.png"},{"name":"무한의 대검","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3031.png"}]},"jewel":{"label":"보석 건틀릿 · 궁극기 폭딜","items":[{"name":"기회","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6701.png"},{"name":"징수의 총","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6676.png"},{"name":"무한의 대검","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3031.png"}]},"haste":{"label":"가속/지옥의 전도체","items":[{"name":"정수 약탈자","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3508.png"},{"name":"나보리 명멸검","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6675.png"},{"name":"도미닉 경의 인사","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3036.png"}]}},"augScores":{"양손잡이":98,"민병대":93,"보석 건틀릿":85,"거인 학살자":91,"지옥의 전도체":72,"되풀이":75,"마법 미사일":68},"square":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Jinx.png","loading":"https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Jinx_0.jpg","splash":"https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Jinx_0.jpg","passive":{"name":"신난다!","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/passive/Jinx_Passive.png"},"spells":[{"key":"Q","name":"휘릭휘릭!","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/JinxQ.png"},{"key":"W","name":"빠직!","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/JinxW.png"},{"key":"E","name":"와작와작 뻥!","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/JinxE.png"},{"key":"R","name":"초강력 초토화 로켓!","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/JinxR.png"}],"aliases":["jinx","징크스","징크"],"augWhy":{"양손잡이":"미니건 연사에 투사체가 더해져 평타 DPS가 가장 크게 오릅니다.","거인 학살자":"탱커가 앞에 서면 크기 차이 덕에 로켓·평타 피해가 더 들어갑니다."},"nameEn":"Jinx"},{"id":"Lux","en":"럭스","name":"럭스","title":"광명의 소녀","role":"메이지","tier":"S","nerf":"딜 -15% / 받피 +10%","bestAug":"되풀이","mod":{"dealt":"-15%","taken":"+10%","haste":"0","heal":"-20%"},"builds":{"base":{"label":"기본 정석 · 루덴","items":[{"name":"루덴의 동반자","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6655.png"},{"name":"폭풍 쇄도","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/4646.png"},{"name":"라바돈의 죽음모자","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3089.png"}]},"jewel":{"label":"보석 건틀릿 · R 치명타","items":[{"name":"루덴의 동반자","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6655.png"},{"name":"그림자불꽃","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/4645.png"},{"name":"무한의 대검","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3031.png"}]},"haste":{"label":"가속/지옥의 전도체","items":[{"name":"악의","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3118.png"},{"name":"지평선의 초점","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/4628.png"},{"name":"우주의 추진력","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/4629.png"}]}},"augScores":{"되풀이":96,"보석 건틀릿":95,"마법 미사일":92,"지옥의 전도체":88,"민병대":74,"양손잡이":60,"거인 학살자":79},"square":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Lux.png","loading":"https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Lux_0.jpg","splash":"https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Lux_0.jpg","passive":{"name":"광채","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/passive/LuxIlluminatingFraulein.png"},"spells":[{"key":"Q","name":"빛의 속박","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/LuxLightBinding.png"},{"key":"W","name":"프리즘 보호막","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/LuxPrismaticWave.png"},{"key":"E","name":"광휘의 특이점","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/LuxLightStrikeKugel.png"},{"key":"R","name":"최후의 섬광","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/LuxR.png"}],"aliases":["lux","럭스"],"augWhy":{"되풀이":"R 쿨을 줄여 한타마다 궁을 한 번 더 쓰는 빌드에 맞습니다.","보석 건틀릿":"R·E에 치명타가 붙어 포킹 한 방이 커집니다."},"nameEn":"Lux"},{"id":"Lucian","en":"루시안","name":"루시안","title":"정화의 사도","role":"원딜","tier":"S","nerf":"딜 +5% / 가속 +10","bestAug":"보석 건틀릿","mod":{"dealt":"+5%","taken":"-5%","haste":"+10","heal":"0%"},"builds":{"base":{"label":"기본 정석","items":[{"name":"정수 약탈자","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3508.png"},{"name":"나보리 명멸검","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6675.png"},{"name":"무한의 대검","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3031.png"}]},"jewel":{"label":"보석 건틀릿 · 궁극기 원콤","items":[{"name":"징수의 총","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6676.png"},{"name":"무한의 대검","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3031.png"},{"name":"세릴다의 원한","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6694.png"}]},"haste":{"label":"가속/지옥의 전도체","items":[{"name":"쇼진의 창","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3161.png"},{"name":"칠흑의 양날 도끼","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3071.png"},{"name":"정수 약탈자","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3508.png"}]}},"augScores":{"보석 건틀릿":97,"양손잡이":92,"되풀이":90,"민병대":88,"지옥의 전도체":83,"거인 학살자":86,"마법 미사일":81},"square":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Lucian.png","loading":"https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Lucian_0.jpg","splash":"https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Lucian_0.jpg","passive":{"name":"빛의 사수","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/passive/Lucian_Passive.png"},"spells":[{"key":"Q","name":"꿰뚫는 빛","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/LucianQ.png"},{"key":"W","name":"타는 불길","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/LucianW.png"},{"key":"E","name":"끈질긴 추격","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/LucianE.png"},{"key":"R","name":"빛의 심판","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/LucianR.png"}],"aliases":["lucian","루시안","루시"],"augWhy":{"보석 건틀릿":"R 탄환마다 치명타가 붙어 궁극기 피해가 크게 오릅니다.","양손잡이":"패시브 두 발 평타가 잦아 투사체 추가 효과를 자주 봅니다."},"nameEn":"Lucian"},{"id":"Malphite","en":"말파이트","name":"말파이트","title":"거석의 파편","role":"탱커","tier":"S","nerf":"보정 없음","bestAug":"거인 학살자","mod":{"dealt":"0%","taken":"0%","haste":"0","heal":"0%"},"builds":{"base":{"label":"기본 정석 · 방어 탱","items":[{"name":"태양불꽃 방패","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3068.png"},{"name":"얼어붙은 건틀릿","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6662.png"},{"name":"가시 갑옷","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3075.png"}]},"jewel":{"label":"보석 건틀릿 · AP 핵궁","items":[{"name":"악의","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3118.png"},{"name":"폭풍 쇄도","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/4646.png"},{"name":"라바돈의 죽음모자","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3089.png"}]},"haste":{"label":"가속/지옥의 전도체","items":[{"name":"강철심장","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3084.png"},{"name":"끝없는 절망","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/2502.png"},{"name":"정령의 형상","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3065.png"}]}},"augScores":{"보석 건틀릿":93,"되풀이":90,"지옥의 전도체":87,"거인 학살자":85,"민병대":80,"마법 미사일":84,"양손잡이":62},"square":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Malphite.png","loading":"https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Malphite_0.jpg","splash":"https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Malphite_0.jpg","passive":{"name":"화강암 방패","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/passive/Malphite_GraniteShield.png"},"spells":[{"key":"Q","name":"지진의 파편","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/SeismicShard.png"},{"key":"W","name":"천둥소리","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/Obduracy.png"},{"key":"E","name":"지면 강타","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/Landslide.png"},{"key":"R","name":"멈출 수 없는 힘","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/UFSlash.png"}],"aliases":["malphite","말파이트","말파"],"augWhy":{"거인 학살자":"탱커 상대로 크기 차이 추가 피해가 붙고, 작아진 몸으로 진입이 쉽습니다.","되풀이":"R 쿨을 줄여 이니시를 더 자주 여는 탱커 빌드에 맞습니다."},"nameEn":"Malphite"},{"id":"Brand","en":"브랜드","name":"브랜드","title":"타오르는 복수","role":"메이지","tier":"S+","nerf":"딜 -10% / 받피 +10%","bestAug":"마법 미사일","mod":{"dealt":"-10%","taken":"+10%","haste":"0","heal":"0%"},"builds":{"base":{"label":"기본 정석 · 도트 화상","items":[{"name":"어둠불꽃 횃불","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/2503.png"},{"name":"리안드리의 고통","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6653.png"},{"name":"라일라이의 수정홀","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3116.png"}]},"jewel":{"label":"보석 건틀릿","items":[{"name":"어둠불꽃 횃불","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/2503.png"},{"name":"그림자불꽃","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/4645.png"},{"name":"무한의 대검","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3031.png"}]},"haste":{"label":"가속/지옥의 전도체","items":[{"name":"어둠불꽃 횃불","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/2503.png"},{"name":"리안드리의 고통","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6653.png"},{"name":"우주의 추진력","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/4629.png"}]}},"augScores":{"마법 미사일":99,"지옥의 전도체":95,"보석 건틀릿":93,"되풀이":89,"거인 학살자":87,"민병대":77,"양손잡이":58},"square":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Brand.png","loading":"https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Brand_0.jpg","splash":"https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Brand_0.jpg","passive":{"name":"불길","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/passive/BrandP.png"},"spells":[{"key":"Q","name":"불태우기","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/BrandQ.png"},{"key":"W","name":"화염 기둥","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/BrandW.png"},{"key":"E","name":"발화","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/BrandE.png"},{"key":"R","name":"파멸의 불덩이","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/BrandR.png"}],"aliases":["brand","브랜드"],"augWhy":{"지옥의 전도체":"패시브 화상과 겹쳐 화상 피해마다 Q·W 쿨이 계속 줄어듭니다.","마법 미사일":"짧은 쿨 광역 스킬이라 미사일이 여러 번 나가 한타 딜이 붙습니다."},"nameEn":"Brand"},{"id":"Kaisa","en":"카이사","name":"카이사","title":"공허의 딸","role":"원딜","tier":"A","nerf":"딜 +5%","bestAug":"되풀이","mod":{"dealt":"+5%","taken":"0%","haste":"0","heal":"0%"},"builds":{"base":{"label":"하이브리드","items":[{"name":"스태틱의 단검","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3087.png"},{"name":"구인수의 격노검","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3124.png"},{"name":"내셔의 이빨","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3115.png"}]},"jewel":{"label":"보석 건틀릿 · AP W","items":[{"name":"무라마나","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3042.png"},{"name":"루덴의 동반자","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6655.png"},{"name":"그림자불꽃","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/4645.png"}]},"haste":{"label":"가속/지옥의 전도체","items":[{"name":"무라마나","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3042.png"},{"name":"지평선의 초점","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/4628.png"},{"name":"라바돈의 죽음모자","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3089.png"}]}},"augScores":{"되풀이":94,"양손잡이":93,"보석 건틀릿":91,"마법 미사일":90,"민병대":87,"지옥의 전도체":84,"거인 학살자":86},"square":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Kaisa.png","loading":"https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Kaisa_0.jpg","splash":"https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Kaisa_0.jpg","passive":{"name":"두 번째 피부","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/passive/Kaisa_Passive.png"},"spells":[{"key":"Q","name":"이케시아 폭우","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/KaisaQ.png"},{"key":"W","name":"공허추적자","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/KaisaW.png"},{"key":"E","name":"고속 충전","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/KaisaE.png"},{"key":"R","name":"사냥본능","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/KaisaR.png"}],"aliases":["kaisa","kai'sa","카이사","카이"],"augWhy":{"되풀이":"E·W 쿨을 줄여 진화 조건과 생존기를 빠르게 돌립니다.","양손잡이":"구인수·내셔 빌드에서 적중 시 효과가 한 번 더 적용됩니다."},"nameEn":"Kai'Sa"},{"id":"Jayce","en":"제이스","name":"제이스","title":"미래의 수호자","role":"전사","tier":"A","nerf":"딜 +5%","bestAug":"보석 건틀릿","mod":{"dealt":"+5%","taken":"0%","haste":"0","heal":"0%"},"builds":{"base":{"label":"방관 포킹","items":[{"name":"무라마나","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3042.png"},{"name":"요우무의 유령검","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3142.png"},{"name":"세릴다의 원한","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6694.png"}]},"jewel":{"label":"보석 건틀릿","items":[{"name":"무라마나","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3042.png"},{"name":"징수의 총","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6676.png"},{"name":"무한의 대검","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3031.png"}]},"haste":{"label":"가속/지옥의 전도체","items":[{"name":"무라마나","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3042.png"},{"name":"쇼진의 창","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3161.png"},{"name":"칠흑의 양날 도끼","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3071.png"}]}},"augScores":{"보석 건틀릿":94,"되풀이":92,"지옥의 전도체":84,"민병대":85,"거인 학살자":83,"마법 미사일":86,"양손잡이":74},"square":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Jayce.png","loading":"https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Jayce_0.jpg","splash":"https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Jayce_0.jpg","passive":{"name":"마법공학 축전기","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/passive/Jayce_Passive.png"},"spells":[{"key":"Q","name":"하늘로! / 전격 폭발","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/JayceToTheSkies.png"},{"key":"W","name":"전류 역장 / 초전하","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/JayceStaticField.png"},{"key":"E","name":"천둥 강타 / 가속 관문","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/JayceThunderingBlow.png"},{"key":"R","name":"머큐리 캐논 / 머큐리 해머","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/JayceStanceHtG.png"}],"aliases":["jayce","제이스"],"augWhy":{"보석 건틀릿":"해머 E·포킹 Q에 치명타가 붙어 탱커 체력을 크게 깎습니다.","되풀이":"두 형태 스킬을 번갈아 쓰는 챔피언이라 스킬 가속 60이 바로 체감됩니다."},"nameEn":"Jayce"},{"id":"Ezreal","en":"이즈리얼","name":"이즈리얼","title":"무모한 탐험가","role":"원딜","tier":"A","nerf":"보정 없음","bestAug":"되풀이","mod":{"dealt":"0%","taken":"0%","haste":"0","heal":"0%"},"builds":{"base":{"label":"트포 마나무네","items":[{"name":"삼위일체","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3078.png"},{"name":"무라마나","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3042.png"},{"name":"세릴다의 원한","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6694.png"}]},"jewel":{"label":"보석 건틀릿","items":[{"name":"무라마나","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3042.png"},{"name":"정수 약탈자","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3508.png"},{"name":"무한의 대검","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3031.png"}]},"haste":{"label":"가속/지옥의 전도체","items":[{"name":"무라마나","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3042.png"},{"name":"쇼진의 창","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3161.png"},{"name":"나보리 명멸검","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6675.png"}]}},"augScores":{"되풀이":95,"마법 미사일":91,"보석 건틀릿":90,"지옥의 전도체":88,"민병대":86,"양손잡이":84,"거인 학살자":82},"square":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Ezreal.png","loading":"https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Ezreal_0.jpg","splash":"https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Ezreal_0.jpg","passive":{"name":"끓어오르는 주문의 힘","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/passive/Ezreal_RisingSpellForce.png"},"spells":[{"key":"Q","name":"신비한 화살","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/EzrealQ.png"},{"key":"W","name":"정수의 흐름","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/EzrealW.png"},{"key":"E","name":"비전 이동","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/EzrealE.png"},{"key":"R","name":"정조준 일격","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/EzrealR.png"}],"aliases":["ezreal","이즈리얼","이즈"],"augWhy":{"되풀이":"Q 적중으로 쿨을 돌리는 구조라 가속이 곧 DPS입니다.","마법 미사일":"Q를 계속 맞히는 견제형이라 미사일 추가 피해가 꾸준합니다."},"nameEn":"Ezreal"},{"id":"DrMundo","en":"문도 박사","name":"문도 박사","title":"자운의 광인","role":"탱커","tier":"A","nerf":"받피 +5% / 회복 -10%","bestAug":"거인 학살자","mod":{"dealt":"0%","taken":"+5%","haste":"0","heal":"-10%"},"builds":{"base":{"label":"강철심장 · 무한 탱","items":[{"name":"강철심장","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3084.png"},{"name":"워모그의 갑옷","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3083.png"},{"name":"정령의 형상","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3065.png"}]},"jewel":{"label":"체력 계수 딜탱","items":[{"name":"강철심장","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3084.png"},{"name":"거대한 히드라","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3748.png"},{"name":"지배자의 피갑옷","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/2501.png"}]},"haste":{"label":"가속/지옥의 전도체","items":[{"name":"강철심장","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3084.png"},{"name":"끝없는 절망","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/2502.png"},{"name":"가시 갑옷","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3075.png"}]}},"augScores":{"거인 학살자":92,"지옥의 전도체":86,"민병대":84,"되풀이":82,"보석 건틀릿":71,"마법 미사일":76,"양손잡이":69},"square":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/DrMundo.png","loading":"https://ddragon.leagueoflegends.com/cdn/img/champion/loading/DrMundo_0.jpg","splash":"https://ddragon.leagueoflegends.com/cdn/img/champion/splash/DrMundo_0.jpg","passive":{"name":"가고 싶은 데로 간다","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/passive/DrMundo_P.png"},"spells":[{"key":"Q","name":"오염된 뼈톱","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/DrMundoQ.png"},{"key":"W","name":"심장 전기 충격","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/DrMundoW.png"},{"key":"E","name":"둔기에 의한 외상","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/DrMundoE.png"},{"key":"R","name":"최대 투여량","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/DrMundoR.png"}],"aliases":["drmundo","mundo","문도","문도 박사","문도박사"],"augWhy":{"거인 학살자":"탱커끼리 붙는 판에서 크기 차이 추가 피해로 딜 부족을 메웁니다.","되풀이":"Q·E 쿨을 줄여 라인 유지와 딜 교환을 빠르게 반복합니다."},"nameEn":"Dr. Mundo"},{"id":"Sona","en":"소나","name":"소나","title":"현의 명인","role":"서포터","tier":"S","nerf":"딜 -5% / 회복 -20% / 가속 -20","bestAug":"지옥의 전도체","mod":{"dealt":"-5%","taken":"+5%","haste":"-20","heal":"-20%"},"builds":{"base":{"label":"유틸 힐러","items":[{"name":"월석 재생기","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6617.png"},{"name":"헬리아의 메아리","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6620.png"},{"name":"흐르는 물의 지팡이","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6616.png"}]},"jewel":{"label":"보석 건틀릿 · 딜소나","items":[{"name":"리치베인","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3100.png"},{"name":"그림자불꽃","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/4645.png"},{"name":"라바돈의 죽음모자","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3089.png"}]},"haste":{"label":"가속/지옥의 전도체","items":[{"name":"대천사의 포옹","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3040.png"},{"name":"새벽심장","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6621.png"},{"name":"우주의 추진력","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/4629.png"}]}},"augScores":{"지옥의 전도체":96,"되풀이":94,"민병대":88,"마법 미사일":86,"보석 건틀릿":78,"거인 학살자":70,"양손잡이":55},"square":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Sona.png","loading":"https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Sona_0.jpg","splash":"https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Sona_0.jpg","passive":{"name":"파워 코드","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/passive/Sona_Passive_Charged.png"},"spells":[{"key":"Q","name":"용맹의 찬가","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/SonaQ.png"},{"key":"W","name":"인내의 아리아","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/SonaW.png"},{"key":"E","name":"기민함의 노래","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/SonaE.png"},{"key":"R","name":"크레센도","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/SonaR.png"}],"aliases":["sona","소나"],"augWhy":{"되풀이":"스킬을 계속 돌리는 서포터라 가속 60이 아군 회복·보호막 회전을 올립니다.","지옥의 전도체":"Q 오라로 화상을 계속 넣어 W 쿨을 돌리는 힐러 빌드에 맞습니다."},"nameEn":"Sona"}],"augments":[{"name":"보석 건틀릿","grade":"프리즘","tier":"C","pick":7.3,"cat":"피해량","effect":"스킬에 치명타가 적용되어 45% 증가한 피해를 입히고, 치명타 확률을 25%(+4.5% 주문력) 얻습니다. 원래 치명타가 터지던 스킬에는 적용되지 않습니다.","aliases":["보건","보석건틀릿","보석","jeweled gauntlet"],"why":"스킬 한 방에 치명타를 붙이는 프리즘 증강입니다. 치명타 확률을 주문력으로도 채울 수 있어요.","when":"평타가 주력이거나 스킬에 원래 치명타가 붙는 챔피언이면 묵직한 한 방·광신자가 낫습니다.","active":true,"patch":"26.24","source":"증바GG"},{"name":"양손잡이","grade":"프리즘","tier":"S","pick":3.0,"cat":"피해량","effect":"기본 공격 시 40%의 피해를 입히고 적중 시 효과를 40%만큼 적용하는 투사체를 발사합니다. 총 공격 속도가 10% 증가합니다.","aliases":["양손","양잡","dual wield"],"why":"평타마다 적중 시 효과를 한 번 더 적용하는 프리즘 증강입니다. 평타 비중이 높을수록 값이 커집니다.","when":"스킬 비중이 큰 챔피언이거나 평타를 거의 못 넣는 판이면 효율이 떨어집니다.","active":true,"patch":"26.24","source":"증바GG"},{"name":"거인 학살자","grade":"프리즘","tier":"S","pick":2.8,"cat":"속도 · 피해량","effect":"크기가 작아져 20%의 이동 속도를 얻으며, 상대가 자신보다 큰 정도에 비례해 챔피언에게 10%~30%의 추가 피해를 입힙니다.","aliases":["거학","거인학살자","giant slayer"],"why":"작아져 이동 속도를 얻고, 나보다 큰 적에게 크기 단계(작음·중간·큼·아주 큼)에 따라 10/15/25/30% 추가 피해를 줍니다.","when":"상대에 큰 챔피언이 없으면 추가 피해가 거의 붙지 않습니다. 탱커가 둘 이상일 때 값이 큽니다.","active":true,"patch":"26.24","source":"증바GG"},{"name":"무한 반복","grade":"프리즘","tier":"S","pick":3.2,"cat":"보조","effect":"스킬 가속을 60 얻고, 처치 관여마다 3씩 추가로 얻습니다.","aliases":["무한반복","무반","infinite recursion"],"why":"스킬 가속 60에 처치 관여마다 3이 더 붙는 프리즘 증강입니다. 첫 선택에서 고르는 비율이 51%입니다.","when":"이미 스킬 가속이 넘치는 판이면 피해 증강이 낫습니다.","active":true,"patch":"26.24","source":"증바GG"},{"name":"지옥의 전도체","grade":"프리즘","tier":"A","pick":2.2,"cat":"피해량 · 속도","effect":"스킬 사용 시 무한히 중첩되는 화상을 3초간 남기고(매초 레벨 비례 + 주문력 1.2% + 추가 공격력 2.8% 마법 피해), 화상이 피해를 줄 때마다 기본 스킬 재사용 대기시간이 0.08초 줄어듭니다.","aliases":["지전","전도체","지옥전도체","infernal conduit"],"why":"화상을 무한 중첩시키고, 화상 피해마다 기본 스킬 쿨을 0.08초씩 돌려주는 프리즘 증강입니다.","when":"지속 피해를 못 넣는 단발 폭딜 챔피언이면 유레카·무한 반복이 낫습니다.","active":true,"patch":"26.24","source":"증바GG"},{"name":"마법 미사일","grade":"골드","tier":"C","pick":4.3,"cat":"피해량","effect":"스킬 피해를 입히면 적중한 적마다 투사체 3개를 발사해, 이동 거리에 따라 최대 각각 최대 체력 1%의 고정 피해를 입힙니다.","aliases":["마법의 미사일","마미","마법미사일","magic missile"],"why":"스킬 피해마다 최대 체력 비례 고정 피해 투사체가 붙는 골드 증강입니다. 쿨이 짧은 광역 스킬과 잘 맞습니다.","when":"스킬을 거의 쓰지 않는 평타 챔피언이면 다른 피해 증강이 낫습니다.","active":true,"patch":"26.24","source":"증바GG"},{"name":"되풀이","grade":"골드","tier":"B","pick":8.0,"cat":"속도","effect":"스킬 가속이 60 증가합니다.","aliases":["재귀","되풀이","recursion"],"why":"스킬 가속 60을 즉시 얻는 골드 증강입니다. 픽률 8%로 전체 4위입니다.","when":"주력기가 단발 폭딜이라 쿨이 남아도면 효과가 작습니다.","active":true,"patch":"26.24","source":"증바GG"},{"name":"붐 앤 베이스","grade":"골드","tier":"S","pick":6.1,"cat":"피해량 · 보조","effect":"스킬 사용 후 기본 공격에 마법 피해와 이동 속도가 붙습니다.","aliases":["붐베"],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"기본으로 돌아가기","grade":"프리즘","tier":"S","pick":2.3,"cat":"일반","effect":"궁극기를 봉인하는 대신 스킬 피해량과 스킬 가속이 증가합니다.","aliases":["기돌","기본"],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"미친 과학자","grade":"프리즘","tier":"S","pick":2.6,"cat":"일반","effect":"부활하면 커지거나 작아지며 능력치를 얻습니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"운명의 무기","grade":"골드","tier":"S","pick":5.4,"cat":"일반","effect":"첫 전설급 아이템의 능력치가 처치마다 증가합니다.","aliases":["운무"],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"장갑 충격","grade":"골드","tier":"S","pick":2.7,"cat":"피해량 · 저항","effect":"스킬 사용 후 기본 공격에 방어력 비례 광역 피해를 줍니다.","aliases":["장충"],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"도주 계획","grade":"실버","tier":"S","pick":3.3,"cat":"속도 · 저항","effect":"체력이 낮아지면 보호막·이동 속도·축소 효과를 얻습니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"벌이다!!!","grade":"골드","tier":"S","pick":5.8,"cat":"보조 · 피해량","effect":"스킬 적중 시 벌집을 던져 둔화와 마법 피해를 줍니다.","aliases":["꿀벌","벌이다"],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"육중한 힘","grade":"실버","tier":"S","pick":4.5,"cat":"피해량","effect":"공격력이 20% 증가합니다.","aliases":["육중"],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"민병대","grade":"실버","tier":"S","pick":3.7,"cat":"속도","effect":"이동 속도가 70% 증가합니다. 피해를 입으면 3초 동안 효과가 멈춥니다.","aliases":["민병"],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"탱크 엔진","grade":"골드","tier":"S","pick":3.8,"cat":"저항","effect":"처치 관여 시 크기와 최대 체력이 증가합니다.","aliases":["탱엔"],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"거인","grade":"프리즘","tier":"S","pick":3.4,"cat":"저항 · 피해량","effect":"크기가 커져 체력 35%와 적응형 능력치 15%를 얻습니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"궁극의 히드라","grade":"프리즘","tier":"S","pick":1.6,"cat":"퀘스트 · 피해량","effect":"히드라 3종을 보유하면 궁극의 히드라를 얻습니다.","aliases":["궁드라"],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"죽지 않아","grade":"골드","tier":"S","pick":4.6,"cat":"저항","effect":"잃은 체력에 비례해 공격 속도와 생명력 흡수가 증가합니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"유레카","grade":"프리즘","tier":"S","pick":4.9,"cat":"속도","effect":"주문력에 비례해 스킬 가속이 증가합니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"광대 대학","grade":"프리즘","tier":"S","pick":2.4,"cat":"보조","effect":"암습과 속임수를 얻고, 사망 시 공포를 폭발시킵니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"퀘스트: 강철 같은 심장","grade":"골드","tier":"S","pick":2.5,"cat":"저항 · 퀘스트","effect":"퀘스트를 완료하면 강철심장 중첩을 3배로 얻습니다.","aliases":["강심퀘"],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"강타자","grade":"실버","tier":"S","pick":2.4,"cat":"저항 · 피해량","effect":"기본 공격 시 추가 물리 피해를 줍니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"그림자 질주","grade":"실버","tier":"A","pick":2.1,"cat":"속도","effect":"돌진·점멸·은신 해제 후 이동 속도가 크게 증가합니다.","aliases":["그질"],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"마도사의 주스 상자","grade":"골드","tier":"A","pick":4.8,"cat":"저항","effect":"주문력에 비례해 모든 피해 흡혈을 얻습니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"축소 엔진","grade":"골드","tier":"A","pick":5.0,"cat":"보조 · 속도","effect":"처치 관여마다 크기가 줄고 스킬 가속이 오릅니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"이빨 요정","grade":"골드","tier":"A","pick":3.1,"cat":"피해량","effect":"짧은 시간에 체력을 크게 깎으면 적이 이빨을 떨굽니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"전부 다 무너뜨려","grade":"골드","tier":"A","pick":3.6,"cat":"피해량","effect":"적중마다 중첩되고, 5중첩이면 잃은 체력 비례 피해를 줍니다.","aliases":["전다무"],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"부식","grade":"실버","tier":"A","pick":1.9,"cat":"보조 · 피해량","effect":"피해를 줄 때 적 방어력과 마법 저항력을 중첩 감소시킵니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"영혼 흡수","grade":"골드","tier":"A","pick":3.9,"cat":"피해량 · 저항","effect":"치명타 확률이 오르고 치명타 시 생명력을 흡수합니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"극악무도","grade":"골드","tier":"A","pick":3.6,"cat":"피해량","effect":"스킬로 챔피언을 맞히면 주문력이 영구히 증가합니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"폭풍 쇄도 업그레이드","grade":"골드","tier":"A","pick":4.4,"cat":"피해량","effect":"골드를 얻고, 폭풍 쇄도의 질풍이 항상 폭발합니다.","aliases":["폭쇄업"],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"검을 뽑아라","grade":"프리즘","tier":"A","pick":0.9,"cat":"피해량 · 저항","effect":"근접 챔피언으로 간주되며 여러 능력치를 얻습니다.","aliases":["검뽑"],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"바람전달자의 축복","grade":"프리즘","tier":"A","pick":0.3,"cat":"보조 · 저항","effect":"회복·보호막 대상의 방어력과 마법 저항력이 증가합니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"튕기는 꿀벌","grade":"프리즘","tier":"A","pick":0.8,"cat":"피해량","effect":"스킬 사용 후 튕기는 기본 공격이 나가고, 퀘스트로 공격력이 증가합니다.","aliases":["튕벌","튕기는꿀벌"],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"점액 천지","grade":"실버","tier":"A","pick":1.0,"cat":"피해량 · 저항","effect":"주기적으로 점액이 폭발하고, 밟으면 회복하는 방울이 생깁니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"푸른 방어막","grade":"실버","tier":"A","pick":1.4,"cat":"저항","effect":"사용한 마나에 비례해 보호막을 얻습니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"확고한 의지로","grade":"실버","tier":"A","pick":0.6,"cat":"피해량","effect":"지정 스킬 적중마다 방어력 또는 마법 저항력을 얻습니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"빠르고 안전하게","grade":"실버","tier":"A","pick":1.2,"cat":"저항","effect":"돌진·점멸 후 보호막을 얻습니다.","aliases":["빠안"],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"마법사 (물리)","grade":"실버","tier":"A","pick":1.1,"cat":"일반","effect":"주문력을 추가 공격력으로 전환합니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"주문 분산","grade":"프리즘","tier":"A","pick":1.0,"cat":"피해량","effect":"지정 스킬 투사체가 두 개로 나뉩니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"속전속결","grade":"실버","tier":"A","pick":0.5,"cat":"피해량","effect":"대상보다 빠를수록 추가 피해량이 커집니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"능수능란","grade":"실버","tier":"B","pick":2.6,"cat":"속도","effect":"공격 속도가 60% 증가합니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"장인의 솜씨","grade":"실버","tier":"B","pick":2.2,"cat":"보조","effect":"아이템·증강 피해량이 45% 증가합니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"리치 두뇌","grade":"실버","tier":"B","pick":1.6,"cat":"피해량","effect":"주문력을 30 이상 얻습니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"선혈포식","grade":"실버","tier":"B","pick":2.9,"cat":"저항","effect":"모든 피해 흡혈 15%를 얻습니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"광신자","grade":"실버","tier":"B","pick":2.4,"cat":"일반","effect":"치명타 확률과 공격 속도가 증가합니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"환영 무기","grade":"골드","tier":"B","pick":4.0,"cat":"피해량 · 보조","effect":"스킬에 적중 시 효과가 적용됩니다.","aliases":["환무"],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"신비한 주먹","grade":"프리즘","tier":"B","pick":2.6,"cat":"속도","effect":"적중 시 스킬 재사용 대기시간이 줄어듭니다.","aliases":["신주"],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"하체 운동의 날","grade":"실버","tier":"B","pick":2.1,"cat":"속도","effect":"이동 속도와 둔화 저항이 증가합니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"탭 댄서","grade":"프리즘","tier":"B","pick":1.7,"cat":"속도","effect":"기본 공격마다 이동 속도가 중첩되고 공격 속도가 증가합니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"취약","grade":"골드","tier":"B","pick":2.8,"cat":"피해량","effect":"아이템과 지속 피해 효과에 치명타가 적용됩니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"천상의 신체","grade":"골드","tier":"B","pick":2.4,"cat":"저항","effect":"체력 1500을 얻고 받는 피해가 감소합니다.","aliases":["천신"],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"마나 없음, 상관없음","grade":"실버","tier":"B","pick":1.6,"cat":"피해량","effect":"아이템 마나를 주문력으로 전환합니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"거인의 결의","grade":"프리즘","tier":"B","pick":1.8,"cat":"저항 · 피해량","effect":"피해를 주고받으면 중첩되어 능력치와 크기가 증가합니다.","aliases":["거결"],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"최상급 조준경 부착","grade":"프리즘","tier":"B","pick":3.0,"cat":"일반","effect":"공격 사거리가 250 증가합니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"상급 조준경 부착","grade":"골드","tier":"B","pick":4.9,"cat":"일반","effect":"공격 사거리가 150 증가합니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"보석 팔찌","grade":"골드","tier":"B","pick":2.8,"cat":"피해량","effect":"지정 스킬에 치명타가 적용되고 치명타 확률이 증가합니다.","aliases":["보팔"],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"마법 명사수","grade":"골드","tier":"B","pick":2.3,"cat":"피해량","effect":"기본 공격 시 주문력 비례 추가 물리 피해를 줍니다.","aliases":["마명"],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"압력솥","grade":"골드","tier":"B","pick":1.1,"cat":"피해량 · 퀘스트","effect":"주변 적에게 중첩 화상을 적용하고 퀘스트로 성장합니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"3연발","grade":"프리즘","tier":"B","pick":0.8,"cat":"피해량","effect":"지정 스킬이 전방의 적 2명을 추가로 대상 지정합니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"우당탕탕","grade":"실버","tier":"B","pick":1.0,"cat":"피해량 · 저항","effect":"적의 이동을 제한하면 적응형 능력치가 중첩됩니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"속행","grade":"골드","tier":"B","pick":1.7,"cat":"속도","effect":"스킬 가속에 비례해 이동 속도가 증가합니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"앙파상","grade":"프리즘","tier":"B","pick":0.6,"cat":"보조","effect":"적의 급소를 타격하면 고정 피해와 체력 회복이 붙습니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"묵직한 한 방","grade":"프리즘","tier":"C","pick":2.6,"cat":"피해량","effect":"공격 속도를 치명타 피해량으로 전환합니다.","aliases":["묵직","묵한"],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"태풍","grade":"실버","tier":"C","pick":1.6,"cat":"피해량","effect":"기본 공격 시 추가 대상에게 투사체를 발사합니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"조준경 부착","grade":"실버","tier":"C","pick":2.4,"cat":"일반","effect":"공격 사거리가 75 증가합니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"노련한 저격수","grade":"골드","tier":"C","pick":3.2,"cat":"피해량","effect":"원거리에서 저격하면 기본 스킬 쿨이 반환됩니다.","aliases":["노저"],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"한 발에 두 놈","grade":"프리즘","tier":"C","pick":1.7,"cat":"피해량","effect":"치명타 시 적중 시 효과가 한 번 더 적용됩니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"확보된 킬","grade":"실버","tier":"C","pick":0.7,"cat":"속도","effect":"체력이 낮은 적에게 접근하면 이동 속도가 증가합니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"점멸 난사","grade":"골드","tier":"C","pick":1.3,"cat":"속도","effect":"점멸 사용 가능 횟수가 3회가 됩니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"신난다!","grade":"골드","tier":"C","pick":1.6,"cat":"피해량","effect":"처치 관여 시 이동 속도와 공격 속도가 증가합니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"차가운 냉기","grade":"실버","tier":"C","pick":1.4,"cat":"보조","effect":"둔화 효과에 이동 속도 추가 감소가 붙습니다.","aliases":["차냉"],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"돌진","grade":"프리즘","tier":"C","pick":1.4,"cat":"속도","effect":"돌진·도약·점멸·순간이동 스킬의 가속이 증가합니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"궁극기 대변혁","grade":"프리즘","tier":"D","pick":2.5,"cat":"속도","effect":"궁극기 사용 후 궁극기가 초기화됩니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"판도라의 상자","grade":"프리즘","tier":"D","pick":1.6,"cat":"보조","effect":"모든 증강을 무작위 프리즘 증강으로 전환합니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"최첨단 발명가","grade":"골드","tier":"D","pick":0.7,"cat":"속도 · 보조","effect":"아이템 가속이 100 증가합니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"밤의 추적","grade":"골드","tier":"D","pick":1.8,"cat":"보조","effect":"처치 시 이동 속도가 오르고 투명해집니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"바늘꽂이","grade":"프리즘","tier":"D","pick":0.5,"cat":"피해량 · 속도","effect":"지정 스킬 중 기본 공격에 대못이 박히고 종료 시 폭발합니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"감쇠 광선","grade":"골드","tier":"D","pick":0.8,"cat":"보조","effect":"기본 공격 시 적의 피해량이 감소합니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"유리 대포","grade":"프리즘","tier":"D","pick":0.6,"cat":"피해량","effect":"최대 체력이 줄지만 피해량 비례 추가 고정 피해를 줍니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"간지럼 괴물","grade":"골드","tier":"D","pick":0.6,"cat":"속도","effect":"공격력을 공격 속도로 전환하고 적중 시 마법 피해를 줍니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"}],"solo":[{"rank":1,"name":"갱플랭크","id":"Gangplank","ps":56.17,"win":"51.54%","pick":"5.88%","ban":"26.72%","n":"12,300","square":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Gangplank.png"},{"rank":2,"name":"말파이트","id":"Malphite","ps":55.28,"win":"51.75%","pick":"6.34%","ban":"15.99%","n":"13,247","square":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Malphite.png"},{"rank":3,"name":"잭스","id":"Jax","ps":55.07,"win":"50.32%","pick":"8.34%","ban":"14.31%","n":"17,425","square":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Jax.png"},{"rank":4,"name":"이렐리아","id":"Irelia","ps":54.46,"win":"50.60%","pick":"5.56%","ban":"25.95%","n":"11,625","square":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Irelia.png"},{"rank":5,"name":"올라프","id":"Olaf","ps":54.04,"win":"51.12%","pick":"5.67%","ban":"7.13%","n":"11,852","square":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Olaf.png"},{"rank":6,"name":"피오라","id":"Fiora","ps":53.52,"win":"50.59%","pick":"5.51%","ban":"5.25%","n":"11,523","square":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Fiora.png"},{"rank":7,"name":"케넨","id":"Kennen","ps":52.86,"win":"51.47%","pick":"3.65%","ban":"3.82%","n":"7,620","square":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Kennen.png"},{"rank":8,"name":"레넥톤","id":"Renekton","ps":52.75,"win":"50.33%","pick":"6.20%","ban":"4.70%","n":"12,959","square":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Renekton.png"},{"rank":9,"name":"워윅","id":"Warwick","ps":52.5,"win":"53.32%","pick":"1.70%","ban":"0.57%","n":"3,552","square":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Warwick.png"},{"rank":10,"name":"다리우스","id":"Darius","ps":52.0,"win":"50.29%","pick":"4.19%","ban":"7.33%","n":"8,758","square":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Darius.png"}],"lck":[{"rank":1,"team":"Gen.G","code":"GEN","w":3,"l":0,"diff":"+7"},{"rank":2,"team":"한화생명 e스포츠","code":"HLE","w":2,"l":2,"diff":"-1"},{"rank":3,"team":"T1","code":"T1","w":2,"l":2,"diff":"0"},{"rank":4,"team":"Dplus KIA","code":"DK","w":2,"l":2,"diff":"-2"},{"rank":5,"team":"KT 롤스터","code":"KT","w":1,"l":2,"diff":"-2"},{"rank":6,"team":"BNK 피어엑스","code":"BFX","w":0,"l":2,"diff":"-2"}],"dataChecked":{"date":"2026-12-15","patch":"26.24","sources":[{"name":"증바GG — 증바람 증강 도감(패치 26.24, 한국 서버)","url":"https://jeungba.gg/augments/"},{"name":"ARAM Mayhem — 칼바람 아수라장 증강 목록(26.24)","url":"https://arammayhem.com/ko-kr/augments/"},{"name":"League of Legends Wiki — ARAM: Mayhem/Augments","url":"https://wiki.leagueoflegends.com/en-us/ARAM:_Mayhem/Augments"}],"note":"증강 이름·등급(프리즘/골드/실버)·효과·픽률은 위 출처의 26.24 한국 서버 표기와 대조해 고쳤습니다. 챔피언 승률·티어와 12챔피언 증강 추천 점수는 NEXA 편집 값이며 실경기 표본이 아닙니다.","editorial":"편집 추천 · 실경기 표본 없음"}}</script>
+<script id="lol-data" type="application/json">{"version":"16.24.1","cdn":"https://ddragon.leagueoflegends.com/cdn/16.24.1","champs":[{"id":"Ashe","en":"애쉬","name":"애쉬","title":"서리 궁수","role":"원딜","tier":"S+","nerf":"딜 -10% / 가속 -10","bestAug":"보석 건틀릿","mod":{"dealt":"-10%","taken":"+5%","haste":"-10","heal":"0%"},"builds":{"base":{"label":"기본 정석 · 공격 속도/치명타","items":[{"name":"크라켄 학살자","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6672.png"},{"name":"유령 무희","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3046.png"},{"name":"무한의 대검","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3031.png"}]},"jewel":{"label":"보석 건틀릿 · 치명 W 포킹","items":[{"name":"무라마나","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3042.png"},{"name":"징수의 총","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6676.png"},{"name":"무한의 대검","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3031.png"}]},"haste":{"label":"가속/지옥의 전도체 · 무한 W","items":[{"name":"제국의 명령","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/4005.png"},{"name":"악의","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3118.png"},{"name":"리안드리의 고통","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6653.png"}]}},"augScores":{"보석 건틀릿":96,"지옥의 전도체":92,"양손잡이":96,"민병대":88,"되풀이":90,"거인 학살자":86,"마법 미사일":91},"square":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Ashe.png","loading":"https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Ashe_0.jpg","splash":"https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Ashe_0.jpg","passive":{"name":"서리 화살","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/passive/Ashe_P.png"},"spells":[{"key":"Q","name":"궁사의 집중","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/AsheQ.png"},{"key":"W","name":"일제 사격","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/Volley.png"},{"key":"E","name":"매 날리기","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/AsheSpiritOfTheHawk.png"},{"key":"R","name":"마법의 수정화살","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/EnchantedCrystalArrow.png"}],"aliases":["ashe","애쉬","애쉬","서리 궁수"],"augWhy":{"보석 건틀릿":"치명 W 포킹 빌드에서 W·R 한 방이 치명타로 터져 견제력이 크게 올라갑니다.","양손잡이":"Q 연사로 평타를 몰아 치는 애쉬라 추가 투사체가 그대로 딜로 곱해집니다. 공격 속도·적중 시 빌드면 이쪽, W 포킹이면 보석 건틀릿이 동률입니다."},"nameEn":"Ashe","positions":["원딜","서폿"],"runes":{"key":"치명적 속도","pri":"정밀","sec":"영감","note":"평타 지속 딜 중심. 서폿이면 혜성·탈진으로 바꾸세요."},"summoners":["점멸","회복"],"counters":{"hard":[{"id":"Malphite","why":"궁극기 진입을 평타 사거리로 막기 어렵습니다."},{"id":"Brand","why":"광역 도트에 뭉친 아군과 함께 녹기 쉽습니다."},{"id":"Lux","why":"빛의 속박에 걸리면 후속 광역 딜을 그대로 받습니다."}],"easy":[{"id":"DrMundo","why":"둔화와 카이팅으로 접근을 계속 끊을 수 있습니다."},{"id":"Sona","why":"사거리 우위로 힐이 닿기 전에 견제할 수 있습니다."},{"id":"Jayce","why":"궁극기 선공으로 포킹 각을 끊을 수 있습니다."}]}},{"id":"Ahri","en":"아리","name":"아리","title":"구미호","role":"메이지","tier":"S","nerf":"딜 +5% / 받피 -5%","bestAug":"보석 건틀릿","mod":{"dealt":"+5%","taken":"-5%","haste":"0","heal":"0%"},"builds":{"base":{"label":"기본 정석 · 악의 폭딜","items":[{"name":"악의","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3118.png"},{"name":"그림자불꽃","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/4645.png"},{"name":"라바돈의 죽음모자","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3089.png"}]},"jewel":{"label":"보석 건틀릿","items":[{"name":"악의","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3118.png"},{"name":"그림자불꽃","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/4645.png"},{"name":"무한의 대검","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3031.png"}]},"haste":{"label":"가속/지옥의 전도체","items":[{"name":"어둠불꽃 횃불","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/2503.png"},{"name":"우주의 추진력","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/4629.png"},{"name":"리안드리의 고통","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6653.png"}]}},"augScores":{"보석 건틀릿":95,"지옥의 전도체":91,"되풀이":94,"민병대":87,"양손잡이":70,"거인 학살자":78,"마법 미사일":89},"square":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Ahri.png","loading":"https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Ahri_0.jpg","splash":"https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Ahri_0.jpg","passive":{"name":"정기 흡수","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/passive/Ahri_SoulEater2.png"},"spells":[{"key":"Q","name":"현혹의 구슬","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/AhriQ.png"},{"key":"W","name":"여우불","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/AhriW.png"},{"key":"E","name":"매혹","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/AhriE.png"},{"key":"R","name":"혼령 질주","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/AhriR.png"}],"aliases":["ahri","아리"],"augWhy":{"되풀이":"E 적중 후 콤보를 한 번 더 돌리는 판에 스킬 가속 60이 바로 붙습니다.","보석 건틀릿":"주문력으로 치명타 확률을 채우니 Q·W 사거리 견제가 강해집니다."},"nameEn":"Ahri","positions":["미드"],"runes":{"key":"감전","pri":"지배","sec":"마법","note":"매혹 적중 시 폭딜 연계 중심입니다."},"summoners":["점멸","점화"],"counters":{"hard":[{"id":"Malphite","why":"단단한 몸과 궁극기 진입에 폭딜이 막힙니다."},{"id":"Sona","why":"회복·보호막이 암살 각을 지웁니다."},{"id":"Ashe","why":"수정화살 선공에 이동기가 묶입니다."}],"easy":[{"id":"Brand","why":"궁극기 기동으로 스킬샷을 피하며 파고들 수 있습니다."},{"id":"Jinx","why":"이동기가 없어 매혹 각을 만들기 쉽습니다."},{"id":"Ezreal","why":"매혹 한 번이면 비전 이동 후에도 추격이 됩니다."}]}},{"id":"Jinx","en":"징크스","name":"징크스","title":"난폭한 말괄량이","role":"원딜","tier":"S+","nerf":"딜 -10% / 받피 +5%","bestAug":"양손잡이","mod":{"dealt":"-10%","taken":"+5%","haste":"0","heal":"0%"},"builds":{"base":{"label":"기본 정석 · 치명타","items":[{"name":"윤 탈 야생화살","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3032.png"},{"name":"루난의 허리케인","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3085.png"},{"name":"무한의 대검","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3031.png"}]},"jewel":{"label":"보석 건틀릿 · 궁극기 폭딜","items":[{"name":"기회","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6701.png"},{"name":"징수의 총","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6676.png"},{"name":"무한의 대검","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3031.png"}]},"haste":{"label":"가속/지옥의 전도체","items":[{"name":"정수 약탈자","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3508.png"},{"name":"나보리 명멸검","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6675.png"},{"name":"도미닉 경의 인사","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3036.png"}]}},"augScores":{"양손잡이":98,"민병대":93,"보석 건틀릿":85,"거인 학살자":91,"지옥의 전도체":72,"되풀이":75,"마법 미사일":68},"square":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Jinx.png","loading":"https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Jinx_0.jpg","splash":"https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Jinx_0.jpg","passive":{"name":"신난다!","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/passive/Jinx_Passive.png"},"spells":[{"key":"Q","name":"휘릭휘릭!","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/JinxQ.png"},{"key":"W","name":"빠직!","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/JinxW.png"},{"key":"E","name":"와작와작 뻥!","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/JinxE.png"},{"key":"R","name":"초강력 초토화 로켓!","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/JinxR.png"}],"aliases":["jinx","징크스","징크"],"augWhy":{"양손잡이":"미니건 연사에 투사체가 더해져 평타 DPS가 가장 크게 오릅니다.","거인 학살자":"탱커가 앞에 서면 크기 차이 덕에 로켓·평타 피해가 더 들어갑니다."},"nameEn":"Jinx","positions":["원딜"],"runes":{"key":"치명적 속도","pri":"정밀","sec":"영감","note":"처치 관여 후 가속을 굴리는 지속 딜 중심입니다."},"summoners":["점멸","회복"],"counters":{"hard":[{"id":"Malphite","why":"궁극기 한 번에 포지션이 무너집니다."},{"id":"Ahri","why":"매혹과 기동으로 후방까지 파고듭니다."},{"id":"Brand","why":"광역 도트가 뭉친 진형 전체를 태웁니다."}],"easy":[{"id":"DrMundo","why":"사거리 밖에서 체력을 깎으며 카이팅할 수 있습니다."},{"id":"Sona","why":"사거리 우위로 먼저 견제할 수 있습니다."},{"id":"Jayce","why":"후반 지속 딜에서 포킹을 압도합니다."}]}},{"id":"Lux","en":"럭스","name":"럭스","title":"광명의 소녀","role":"메이지","tier":"S","nerf":"딜 -15% / 받피 +10%","bestAug":"되풀이","mod":{"dealt":"-15%","taken":"+10%","haste":"0","heal":"-20%"},"builds":{"base":{"label":"기본 정석 · 루덴","items":[{"name":"루덴의 동반자","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6655.png"},{"name":"폭풍 쇄도","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/4646.png"},{"name":"라바돈의 죽음모자","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3089.png"}]},"jewel":{"label":"보석 건틀릿 · R 치명타","items":[{"name":"루덴의 동반자","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6655.png"},{"name":"그림자불꽃","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/4645.png"},{"name":"무한의 대검","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3031.png"}]},"haste":{"label":"가속/지옥의 전도체","items":[{"name":"악의","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3118.png"},{"name":"지평선의 초점","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/4628.png"},{"name":"우주의 추진력","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/4629.png"}]}},"augScores":{"되풀이":96,"보석 건틀릿":95,"마법 미사일":92,"지옥의 전도체":88,"민병대":74,"양손잡이":60,"거인 학살자":79},"square":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Lux.png","loading":"https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Lux_0.jpg","splash":"https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Lux_0.jpg","passive":{"name":"광채","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/passive/LuxIlluminatingFraulein.png"},"spells":[{"key":"Q","name":"빛의 속박","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/LuxLightBinding.png"},{"key":"W","name":"프리즘 보호막","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/LuxPrismaticWave.png"},{"key":"E","name":"광휘의 특이점","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/LuxLightStrikeKugel.png"},{"key":"R","name":"최후의 섬광","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/LuxR.png"}],"aliases":["lux","럭스"],"augWhy":{"되풀이":"R 쿨을 줄여 한타마다 궁을 한 번 더 쓰는 빌드에 맞습니다.","보석 건틀릿":"R·E에 치명타가 붙어 포킹 한 방이 커집니다."},"nameEn":"Lux","positions":["미드","서폿"],"runes":{"key":"신비로운 유성","pri":"마법","sec":"영감","note":"긴 사거리 포킹과 속박 연계 중심입니다."},"summoners":["점멸","방어막"],"counters":{"hard":[{"id":"Ahri","why":"기동으로 스킬샷을 피하며 파고듭니다."},{"id":"Ezreal","why":"비전 이동으로 속박을 쉽게 흘립니다."},{"id":"Lucian","why":"대시로 스킬을 피하고 근접 딜을 넣습니다."}],"easy":[{"id":"Ashe","why":"사거리 우위와 속박으로 먼저 묶을 수 있습니다."},{"id":"Sona","why":"뭉친 진형에 광역 스킬이 잘 들어갑니다."},{"id":"Brand","why":"사거리에서 먼저 견제해 진입을 막습니다."}]}},{"id":"Lucian","en":"루시안","name":"루시안","title":"정화의 사도","role":"원딜","tier":"S","nerf":"딜 +5% / 가속 +10","bestAug":"보석 건틀릿","mod":{"dealt":"+5%","taken":"-5%","haste":"+10","heal":"0%"},"builds":{"base":{"label":"기본 정석","items":[{"name":"정수 약탈자","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3508.png"},{"name":"나보리 명멸검","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6675.png"},{"name":"무한의 대검","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3031.png"}]},"jewel":{"label":"보석 건틀릿 · 궁극기 원콤","items":[{"name":"징수의 총","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6676.png"},{"name":"무한의 대검","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3031.png"},{"name":"세릴다의 원한","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6694.png"}]},"haste":{"label":"가속/지옥의 전도체","items":[{"name":"쇼진의 창","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3161.png"},{"name":"칠흑의 양날 도끼","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3071.png"},{"name":"정수 약탈자","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3508.png"}]}},"augScores":{"보석 건틀릿":97,"양손잡이":92,"되풀이":90,"민병대":88,"지옥의 전도체":83,"거인 학살자":86,"마법 미사일":81},"square":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Lucian.png","loading":"https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Lucian_0.jpg","splash":"https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Lucian_0.jpg","passive":{"name":"빛의 사수","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/passive/Lucian_Passive.png"},"spells":[{"key":"Q","name":"꿰뚫는 빛","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/LucianQ.png"},{"key":"W","name":"타는 불길","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/LucianW.png"},{"key":"E","name":"끈질긴 추격","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/LucianE.png"},{"key":"R","name":"빛의 심판","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/LucianR.png"}],"aliases":["lucian","루시안","루시"],"augWhy":{"보석 건틀릿":"R 탄환마다 치명타가 붙어 궁극기 피해가 크게 오릅니다.","양손잡이":"패시브 두 발 평타가 잦아 투사체 추가 효과를 자주 봅니다."},"nameEn":"Lucian","positions":["원딜","미드"],"runes":{"key":"집중 공격","pri":"정밀","sec":"지배","note":"스킬-평타 연계 폭딜 중심입니다."},"summoners":["점멸","회복"],"counters":{"hard":[{"id":"Ashe","why":"둔화와 사거리 우위에 접근이 끊깁니다."},{"id":"Lux","why":"빛의 속박에 대시가 묶입니다."},{"id":"Malphite","why":"방어력과 궁극기에 폭딜이 막힙니다."}],"easy":[{"id":"Jinx","why":"초반 폭딜로 성장 전에 압박할 수 있습니다."},{"id":"Sona","why":"대시 진입으로 힐이 닿기 전에 끊을 수 있습니다."},{"id":"Ezreal","why":"근접 폭딜 교환에서 우위입니다."}]}},{"id":"Malphite","en":"말파이트","name":"말파이트","title":"거석의 파편","role":"탱커","tier":"S","nerf":"보정 없음","bestAug":"거인 학살자","mod":{"dealt":"0%","taken":"0%","haste":"0","heal":"0%"},"builds":{"base":{"label":"기본 정석 · 방어 탱","items":[{"name":"태양불꽃 방패","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3068.png"},{"name":"얼어붙은 건틀릿","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6662.png"},{"name":"가시 갑옷","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3075.png"}]},"jewel":{"label":"보석 건틀릿 · AP 핵궁","items":[{"name":"악의","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3118.png"},{"name":"폭풍 쇄도","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/4646.png"},{"name":"라바돈의 죽음모자","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3089.png"}]},"haste":{"label":"가속/지옥의 전도체","items":[{"name":"강철심장","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3084.png"},{"name":"끝없는 절망","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/2502.png"},{"name":"정령의 형상","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3065.png"}]}},"augScores":{"보석 건틀릿":93,"되풀이":90,"지옥의 전도체":87,"거인 학살자":85,"민병대":80,"마법 미사일":84,"양손잡이":62},"square":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Malphite.png","loading":"https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Malphite_0.jpg","splash":"https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Malphite_0.jpg","passive":{"name":"화강암 방패","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/passive/Malphite_GraniteShield.png"},"spells":[{"key":"Q","name":"지진의 파편","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/SeismicShard.png"},{"key":"W","name":"천둥소리","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/Obduracy.png"},{"key":"E","name":"지면 강타","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/Landslide.png"},{"key":"R","name":"멈출 수 없는 힘","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/UFSlash.png"}],"aliases":["malphite","말파이트","말파"],"augWhy":{"거인 학살자":"탱커 상대로 크기 차이 추가 피해가 붙고, 작아진 몸으로 진입이 쉽습니다.","되풀이":"R 쿨을 줄여 이니시를 더 자주 여는 탱커 빌드에 맞습니다."},"nameEn":"Malphite","positions":["탑","서폿"],"runes":{"key":"착취의 손아귀","pri":"결의","sec":"영감","note":"방어 탱 기준입니다. AP 빌드면 유성으로 바꾸세요."},"summoners":["점멸","순간이동"],"counters":{"hard":[{"id":"Brand","why":"체력 비례 도트에 탱킹이 녹습니다."},{"id":"Kaisa","why":"체력 비례 딜과 기동으로 카이팅당합니다."},{"id":"Ezreal","why":"포킹과 비전 이동에 진입 각이 막힙니다."}],"easy":[{"id":"Jinx","why":"이동기 없는 후방을 궁극기로 묶을 수 있습니다."},{"id":"Ashe","why":"궁극기 진입으로 사거리 우위를 지웁니다."},{"id":"Lucian","why":"방어력으로 폭딜을 받아내며 역진입합니다."}]}},{"id":"Brand","en":"브랜드","name":"브랜드","title":"타오르는 복수","role":"메이지","tier":"S+","nerf":"딜 -10% / 받피 +10%","bestAug":"마법 미사일","mod":{"dealt":"-10%","taken":"+10%","haste":"0","heal":"0%"},"builds":{"base":{"label":"기본 정석 · 도트 화상","items":[{"name":"어둠불꽃 횃불","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/2503.png"},{"name":"리안드리의 고통","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6653.png"},{"name":"라일라이의 수정홀","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3116.png"}]},"jewel":{"label":"보석 건틀릿","items":[{"name":"어둠불꽃 횃불","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/2503.png"},{"name":"그림자불꽃","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/4645.png"},{"name":"무한의 대검","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3031.png"}]},"haste":{"label":"가속/지옥의 전도체","items":[{"name":"어둠불꽃 횃불","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/2503.png"},{"name":"리안드리의 고통","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6653.png"},{"name":"우주의 추진력","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/4629.png"}]}},"augScores":{"마법 미사일":99,"지옥의 전도체":95,"보석 건틀릿":93,"되풀이":89,"거인 학살자":87,"민병대":77,"양손잡이":58},"square":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Brand.png","loading":"https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Brand_0.jpg","splash":"https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Brand_0.jpg","passive":{"name":"불길","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/passive/BrandP.png"},"spells":[{"key":"Q","name":"불태우기","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/BrandQ.png"},{"key":"W","name":"화염 기둥","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/BrandW.png"},{"key":"E","name":"발화","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/BrandE.png"},{"key":"R","name":"파멸의 불덩이","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/BrandR.png"}],"aliases":["brand","브랜드"],"augWhy":{"지옥의 전도체":"패시브 화상과 겹쳐 화상 피해마다 Q·W 쿨이 계속 줄어듭니다.","마법 미사일":"짧은 쿨 광역 스킬이라 미사일이 여러 번 나가 한타 딜이 붙습니다."},"nameEn":"Brand","positions":["서폿","미드"],"runes":{"key":"신비로운 유성","pri":"마법","sec":"지배","note":"도트와 광역 스킬 연계 중심입니다."},"summoners":["점멸","점화"],"counters":{"hard":[{"id":"Lux","why":"사거리 우위와 속박에 먼저 묶입니다."},{"id":"Ahri","why":"기동으로 스킬샷을 피하며 파고듭니다."},{"id":"Ezreal","why":"비전 이동으로 핵심 스킬을 흘립니다."}],"easy":[{"id":"DrMundo","why":"체력 비례 도트가 높은 체력을 녹입니다."},{"id":"Malphite","why":"탱커를 상대로 도트 효율이 높습니다."},{"id":"Sona","why":"뭉친 진형에 광역 도트가 번집니다."}]}},{"id":"Kaisa","en":"카이사","name":"카이사","title":"공허의 딸","role":"원딜","tier":"A","nerf":"딜 +5%","bestAug":"되풀이","mod":{"dealt":"+5%","taken":"0%","haste":"0","heal":"0%"},"builds":{"base":{"label":"하이브리드","items":[{"name":"스태틱의 단검","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3087.png"},{"name":"구인수의 격노검","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3124.png"},{"name":"내셔의 이빨","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3115.png"}]},"jewel":{"label":"보석 건틀릿 · AP W","items":[{"name":"무라마나","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3042.png"},{"name":"루덴의 동반자","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6655.png"},{"name":"그림자불꽃","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/4645.png"}]},"haste":{"label":"가속/지옥의 전도체","items":[{"name":"무라마나","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3042.png"},{"name":"지평선의 초점","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/4628.png"},{"name":"라바돈의 죽음모자","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3089.png"}]}},"augScores":{"되풀이":94,"양손잡이":93,"보석 건틀릿":91,"마법 미사일":90,"민병대":87,"지옥의 전도체":84,"거인 학살자":86},"square":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Kaisa.png","loading":"https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Kaisa_0.jpg","splash":"https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Kaisa_0.jpg","passive":{"name":"두 번째 피부","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/passive/Kaisa_Passive.png"},"spells":[{"key":"Q","name":"이케시아 폭우","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/KaisaQ.png"},{"key":"W","name":"공허추적자","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/KaisaW.png"},{"key":"E","name":"고속 충전","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/KaisaE.png"},{"key":"R","name":"사냥본능","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/KaisaR.png"}],"aliases":["kaisa","kai'sa","카이사","카이"],"augWhy":{"되풀이":"E·W 쿨을 줄여 진화 조건과 생존기를 빠르게 돌립니다.","양손잡이":"구인수·내셔 빌드에서 적중 시 효과가 한 번 더 적용됩니다."},"nameEn":"Kai'Sa","positions":["원딜"],"runes":{"key":"칼날비","pri":"지배","sec":"정밀","note":"빠른 패시브 중첩과 진입 폭딜 중심입니다."},"summoners":["점멸","회복"],"counters":{"hard":[{"id":"Ashe","why":"둔화와 사거리 우위에 진입이 끊깁니다."},{"id":"Lux","why":"빛의 속박에 진입 각이 막힙니다."},{"id":"Malphite","why":"궁극기 진입과 방어력에 폭딜이 막힙니다."}],"easy":[{"id":"DrMundo","why":"체력 비례 딜로 탱킹을 녹일 수 있습니다."},{"id":"Sona","why":"진입 폭딜로 힐이 닿기 전에 끊을 수 있습니다."},{"id":"Jayce","why":"궁극기 진입으로 포킹 거리를 지웁니다."}]}},{"id":"Jayce","en":"제이스","name":"제이스","title":"미래의 수호자","role":"전사","tier":"A","nerf":"딜 +5%","bestAug":"보석 건틀릿","mod":{"dealt":"+5%","taken":"0%","haste":"0","heal":"0%"},"builds":{"base":{"label":"방관 포킹","items":[{"name":"무라마나","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3042.png"},{"name":"요우무의 유령검","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3142.png"},{"name":"세릴다의 원한","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6694.png"}]},"jewel":{"label":"보석 건틀릿","items":[{"name":"무라마나","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3042.png"},{"name":"징수의 총","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6676.png"},{"name":"무한의 대검","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3031.png"}]},"haste":{"label":"가속/지옥의 전도체","items":[{"name":"무라마나","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3042.png"},{"name":"쇼진의 창","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3161.png"},{"name":"칠흑의 양날 도끼","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3071.png"}]}},"augScores":{"보석 건틀릿":94,"되풀이":92,"지옥의 전도체":84,"민병대":85,"거인 학살자":83,"마법 미사일":86,"양손잡이":74},"square":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Jayce.png","loading":"https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Jayce_0.jpg","splash":"https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Jayce_0.jpg","passive":{"name":"마법공학 축전기","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/passive/Jayce_Passive.png"},"spells":[{"key":"Q","name":"하늘로! / 전격 폭발","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/JayceToTheSkies.png"},{"key":"W","name":"전류 역장 / 초전하","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/JayceStaticField.png"},{"key":"E","name":"천둥 강타 / 가속 관문","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/JayceThunderingBlow.png"},{"key":"R","name":"머큐리 캐논 / 머큐리 해머","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/JayceStanceHtG.png"}],"aliases":["jayce","제이스"],"augWhy":{"보석 건틀릿":"해머 E·포킹 Q에 치명타가 붙어 탱커 체력을 크게 깎습니다.","되풀이":"두 형태 스킬을 번갈아 쓰는 챔피언이라 스킬 가속 60이 바로 체감됩니다."},"nameEn":"Jayce","positions":["탑","미드"],"runes":{"key":"정복자","pri":"정밀","sec":"지배","note":"포킹 후 해머 진입 연계 중심입니다."},"summoners":["점멸","순간이동"],"counters":{"hard":[{"id":"Malphite","why":"방어력에 포킹이 막히고 궁극기에 묶입니다."},{"id":"Ahri","why":"기동과 매혹으로 포킹 각을 지웁니다."},{"id":"Lux","why":"사거리 우위와 속박에 먼저 묶입니다."}],"easy":[{"id":"DrMundo","why":"포킹으로 체력을 깎고 접근을 끊을 수 있습니다."},{"id":"Sona","why":"광역 포킹이 뭉친 진형에 잘 들어갑니다."},{"id":"Ashe","why":"포킹 교환에서 먼저 체력을 깎을 수 있습니다."}]}},{"id":"Ezreal","en":"이즈리얼","name":"이즈리얼","title":"무모한 탐험가","role":"원딜","tier":"A","nerf":"보정 없음","bestAug":"되풀이","mod":{"dealt":"0%","taken":"0%","haste":"0","heal":"0%"},"builds":{"base":{"label":"트포 마나무네","items":[{"name":"삼위일체","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3078.png"},{"name":"무라마나","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3042.png"},{"name":"세릴다의 원한","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6694.png"}]},"jewel":{"label":"보석 건틀릿","items":[{"name":"무라마나","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3042.png"},{"name":"정수 약탈자","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3508.png"},{"name":"무한의 대검","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3031.png"}]},"haste":{"label":"가속/지옥의 전도체","items":[{"name":"무라마나","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3042.png"},{"name":"쇼진의 창","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3161.png"},{"name":"나보리 명멸검","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6675.png"}]}},"augScores":{"되풀이":95,"마법 미사일":91,"보석 건틀릿":90,"지옥의 전도체":88,"민병대":86,"양손잡이":84,"거인 학살자":82},"square":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Ezreal.png","loading":"https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Ezreal_0.jpg","splash":"https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Ezreal_0.jpg","passive":{"name":"끓어오르는 주문의 힘","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/passive/Ezreal_RisingSpellForce.png"},"spells":[{"key":"Q","name":"신비한 화살","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/EzrealQ.png"},{"key":"W","name":"정수의 흐름","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/EzrealW.png"},{"key":"E","name":"비전 이동","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/EzrealE.png"},{"key":"R","name":"정조준 일격","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/EzrealR.png"}],"aliases":["ezreal","이즈리얼","이즈"],"augWhy":{"되풀이":"Q 적중으로 쿨을 돌리는 구조라 가속이 곧 DPS입니다.","마법 미사일":"Q를 계속 맞히는 견제형이라 미사일 추가 피해가 꾸준합니다."},"nameEn":"Ezreal","positions":["원딜"],"runes":{"key":"정복자","pri":"정밀","sec":"영감","note":"스킬 적중을 쌓는 포킹·지속 딜 중심입니다."},"summoners":["점멸","회복"],"counters":{"hard":[{"id":"Ashe","why":"둔화와 사거리 우위에 포킹 각이 줄어듭니다."},{"id":"Ahri","why":"매혹과 기동으로 비전 이동 후에도 추격당합니다."},{"id":"Lucian","why":"근접 폭딜 교환에서 밀립니다."}],"easy":[{"id":"Brand","why":"비전 이동으로 핵심 스킬을 피할 수 있습니다."},{"id":"Malphite","why":"포킹과 이동기로 진입을 흘릴 수 있습니다."},{"id":"DrMundo","why":"사거리 밖에서 체력을 계속 깎을 수 있습니다."}]}},{"id":"DrMundo","en":"문도 박사","name":"문도 박사","title":"자운의 광인","role":"탱커","tier":"A","nerf":"받피 +5% / 회복 -10%","bestAug":"거인 학살자","mod":{"dealt":"0%","taken":"+5%","haste":"0","heal":"-10%"},"builds":{"base":{"label":"강철심장 · 무한 탱","items":[{"name":"강철심장","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3084.png"},{"name":"워모그의 갑옷","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3083.png"},{"name":"정령의 형상","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3065.png"}]},"jewel":{"label":"체력 계수 딜탱","items":[{"name":"강철심장","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3084.png"},{"name":"거대한 히드라","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3748.png"},{"name":"지배자의 피갑옷","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/2501.png"}]},"haste":{"label":"가속/지옥의 전도체","items":[{"name":"강철심장","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3084.png"},{"name":"끝없는 절망","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/2502.png"},{"name":"가시 갑옷","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3075.png"}]}},"augScores":{"거인 학살자":92,"지옥의 전도체":86,"민병대":84,"되풀이":82,"보석 건틀릿":71,"마법 미사일":76,"양손잡이":69},"square":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/DrMundo.png","loading":"https://ddragon.leagueoflegends.com/cdn/img/champion/loading/DrMundo_0.jpg","splash":"https://ddragon.leagueoflegends.com/cdn/img/champion/splash/DrMundo_0.jpg","passive":{"name":"가고 싶은 데로 간다","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/passive/DrMundo_P.png"},"spells":[{"key":"Q","name":"오염된 뼈톱","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/DrMundoQ.png"},{"key":"W","name":"심장 전기 충격","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/DrMundoW.png"},{"key":"E","name":"둔기에 의한 외상","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/DrMundoE.png"},{"key":"R","name":"최대 투여량","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/DrMundoR.png"}],"aliases":["drmundo","mundo","문도","문도 박사","문도박사"],"augWhy":{"거인 학살자":"탱커끼리 붙는 판에서 크기 차이 추가 피해로 딜 부족을 메웁니다.","되풀이":"Q·E 쿨을 줄여 라인 유지와 딜 교환을 빠르게 반복합니다."},"nameEn":"Dr. Mundo","positions":["탑","정글"],"runes":{"key":"착취의 손아귀","pri":"결의","sec":"정밀","note":"체력·재생 탱킹 중심입니다. 정글이면 강타를 드세요."},"summoners":["점멸","순간이동"],"counters":{"hard":[{"id":"Brand","why":"체력 비례 도트에 재생이 따라가지 못합니다."},{"id":"Kaisa","why":"체력 비례 딜로 탱킹이 녹습니다."},{"id":"Ashe","why":"둔화 카이팅에 접근이 계속 끊깁니다."}],"easy":[{"id":"Sona","why":"높은 체력으로 견제를 버티며 파고들 수 있습니다."},{"id":"Lux","why":"스킬을 맞아도 체력으로 버티며 진입합니다."},{"id":"Jayce","why":"포킹을 체력으로 받아내며 거리를 좁힙니다."}]}},{"id":"Sona","en":"소나","name":"소나","title":"현의 명인","role":"서포터","tier":"S","nerf":"딜 -5% / 회복 -20% / 가속 -20","bestAug":"지옥의 전도체","mod":{"dealt":"-5%","taken":"+5%","haste":"-20","heal":"-20%"},"builds":{"base":{"label":"유틸 힐러","items":[{"name":"월석 재생기","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6617.png"},{"name":"헬리아의 메아리","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6620.png"},{"name":"흐르는 물의 지팡이","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6616.png"}]},"jewel":{"label":"보석 건틀릿 · 딜소나","items":[{"name":"리치베인","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3100.png"},{"name":"그림자불꽃","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/4645.png"},{"name":"라바돈의 죽음모자","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3089.png"}]},"haste":{"label":"가속/지옥의 전도체","items":[{"name":"대천사의 포옹","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3040.png"},{"name":"새벽심장","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6621.png"},{"name":"우주의 추진력","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/4629.png"}]}},"augScores":{"지옥의 전도체":96,"되풀이":94,"민병대":88,"마법 미사일":86,"보석 건틀릿":78,"거인 학살자":70,"양손잡이":55},"square":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Sona.png","loading":"https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Sona_0.jpg","splash":"https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Sona_0.jpg","passive":{"name":"파워 코드","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/passive/Sona_Passive_Charged.png"},"spells":[{"key":"Q","name":"용맹의 찬가","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/SonaQ.png"},{"key":"W","name":"인내의 아리아","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/SonaW.png"},{"key":"E","name":"기민함의 노래","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/SonaE.png"},{"key":"R","name":"크레센도","img":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/SonaR.png"}],"aliases":["sona","소나"],"augWhy":{"되풀이":"스킬을 계속 돌리는 서포터라 가속 60이 아군 회복·보호막 회전을 올립니다.","지옥의 전도체":"Q 오라로 화상을 계속 넣어 W 쿨을 돌리는 힐러 빌드에 맞습니다."},"nameEn":"Sona","positions":["서폿"],"runes":{"key":"콩콩이 소환","pri":"마법","sec":"영감","note":"회복·보호막과 오라 유지 중심입니다."},"summoners":["점멸","탈진"],"counters":{"hard":[{"id":"Brand","why":"광역 도트가 뭉친 아군 전체를 태웁니다."},{"id":"Lux","why":"사거리 우위와 속박에 먼저 묶입니다."},{"id":"Ahri","why":"매혹 폭딜에 힐이 닿기 전에 끊깁니다."}],"easy":[{"id":"DrMundo","why":"회복과 둔화로 접근을 늦출 수 있습니다."},{"id":"Malphite","why":"궁극기 진입 후 회복으로 한타를 되돌립니다."},{"id":"Ashe","why":"회복·보호막으로 견제를 상쇄합니다."}]}}],"augments":[{"name":"보석 건틀릿","grade":"프리즘","tier":"C","pick":7.3,"cat":"피해량","effect":"스킬에 치명타가 적용되어 45% 증가한 피해를 입히고, 치명타 확률을 25%(+4.5% 주문력) 얻습니다. 원래 치명타가 터지던 스킬에는 적용되지 않습니다.","aliases":["보건","보석건틀릿","보석","jeweled gauntlet"],"why":"스킬 한 방에 치명타를 붙이는 프리즘 증강입니다. 치명타 확률을 주문력으로도 채울 수 있어요.","when":"평타가 주력이거나 스킬에 원래 치명타가 붙는 챔피언이면 묵직한 한 방·광신자가 낫습니다.","active":true,"patch":"26.24","source":"증바GG"},{"name":"양손잡이","grade":"프리즘","tier":"S","pick":3.0,"cat":"피해량","effect":"기본 공격 시 40%의 피해를 입히고 적중 시 효과를 40%만큼 적용하는 투사체를 발사합니다. 총 공격 속도가 10% 증가합니다.","aliases":["양손","양잡","dual wield"],"why":"평타마다 적중 시 효과를 한 번 더 적용하는 프리즘 증강입니다. 평타 비중이 높을수록 값이 커집니다.","when":"스킬 비중이 큰 챔피언이거나 평타를 거의 못 넣는 판이면 효율이 떨어집니다.","active":true,"patch":"26.24","source":"증바GG"},{"name":"거인 학살자","grade":"프리즘","tier":"S","pick":2.8,"cat":"속도 · 피해량","effect":"크기가 작아져 20%의 이동 속도를 얻으며, 상대가 자신보다 큰 정도에 비례해 챔피언에게 10%~30%의 추가 피해를 입힙니다.","aliases":["거학","거인학살자","giant slayer"],"why":"작아져 이동 속도를 얻고, 나보다 큰 적에게 크기 단계(작음·중간·큼·아주 큼)에 따라 10/15/25/30% 추가 피해를 줍니다.","when":"상대에 큰 챔피언이 없으면 추가 피해가 거의 붙지 않습니다. 탱커가 둘 이상일 때 값이 큽니다.","active":true,"patch":"26.24","source":"증바GG"},{"name":"무한 반복","grade":"프리즘","tier":"S","pick":3.2,"cat":"보조","effect":"스킬 가속을 60 얻고, 처치 관여마다 3씩 추가로 얻습니다.","aliases":["무한반복","무반","infinite recursion"],"why":"스킬 가속 60에 처치 관여마다 3이 더 붙는 프리즘 증강입니다. 첫 선택에서 고르는 비율이 51%입니다.","when":"이미 스킬 가속이 넘치는 판이면 피해 증강이 낫습니다.","active":true,"patch":"26.24","source":"증바GG"},{"name":"지옥의 전도체","grade":"프리즘","tier":"A","pick":2.2,"cat":"피해량 · 속도","effect":"스킬 사용 시 무한히 중첩되는 화상을 3초간 남기고(매초 레벨 비례 + 주문력 1.2% + 추가 공격력 2.8% 마법 피해), 화상이 피해를 줄 때마다 기본 스킬 재사용 대기시간이 0.08초 줄어듭니다.","aliases":["지전","전도체","지옥전도체","infernal conduit"],"why":"화상을 무한 중첩시키고, 화상 피해마다 기본 스킬 쿨을 0.08초씩 돌려주는 프리즘 증강입니다.","when":"지속 피해를 못 넣는 단발 폭딜 챔피언이면 유레카·무한 반복이 낫습니다.","active":true,"patch":"26.24","source":"증바GG"},{"name":"마법 미사일","grade":"골드","tier":"C","pick":4.3,"cat":"피해량","effect":"스킬 피해를 입히면 적중한 적마다 투사체 3개를 발사해, 이동 거리에 따라 최대 각각 최대 체력 1%의 고정 피해를 입힙니다.","aliases":["마법의 미사일","마미","마법미사일","magic missile"],"why":"스킬 피해마다 최대 체력 비례 고정 피해 투사체가 붙는 골드 증강입니다. 쿨이 짧은 광역 스킬과 잘 맞습니다.","when":"스킬을 거의 쓰지 않는 평타 챔피언이면 다른 피해 증강이 낫습니다.","active":true,"patch":"26.24","source":"증바GG"},{"name":"되풀이","grade":"골드","tier":"B","pick":8.0,"cat":"속도","effect":"스킬 가속이 60 증가합니다.","aliases":["재귀","되풀이","recursion"],"why":"스킬 가속 60을 즉시 얻는 골드 증강입니다. 픽률 8%로 전체 4위입니다.","when":"주력기가 단발 폭딜이라 쿨이 남아도면 효과가 작습니다.","active":true,"patch":"26.24","source":"증바GG"},{"name":"붐 앤 베이스","grade":"골드","tier":"S","pick":6.1,"cat":"피해량 · 보조","effect":"스킬 사용 후 기본 공격에 마법 피해와 이동 속도가 붙습니다.","aliases":["붐베"],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"기본으로 돌아가기","grade":"프리즘","tier":"S","pick":2.3,"cat":"일반","effect":"궁극기를 봉인하는 대신 스킬 피해량과 스킬 가속이 증가합니다.","aliases":["기돌","기본"],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"미친 과학자","grade":"프리즘","tier":"S","pick":2.6,"cat":"일반","effect":"부활하면 커지거나 작아지며 능력치를 얻습니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"운명의 무기","grade":"골드","tier":"S","pick":5.4,"cat":"일반","effect":"첫 전설급 아이템의 능력치가 처치마다 증가합니다.","aliases":["운무"],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"장갑 충격","grade":"골드","tier":"S","pick":2.7,"cat":"피해량 · 저항","effect":"스킬 사용 후 기본 공격에 방어력 비례 광역 피해를 줍니다.","aliases":["장충"],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"도주 계획","grade":"실버","tier":"S","pick":3.3,"cat":"속도 · 저항","effect":"체력이 낮아지면 보호막·이동 속도·축소 효과를 얻습니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"벌이다!!!","grade":"골드","tier":"S","pick":5.8,"cat":"보조 · 피해량","effect":"스킬 적중 시 벌집을 던져 둔화와 마법 피해를 줍니다.","aliases":["꿀벌","벌이다"],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"육중한 힘","grade":"실버","tier":"S","pick":4.5,"cat":"피해량","effect":"공격력이 20% 증가합니다.","aliases":["육중"],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"민병대","grade":"실버","tier":"S","pick":3.7,"cat":"속도","effect":"이동 속도가 70% 증가합니다. 피해를 입으면 3초 동안 효과가 멈춥니다.","aliases":["민병"],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"탱크 엔진","grade":"골드","tier":"S","pick":3.8,"cat":"저항","effect":"처치 관여 시 크기와 최대 체력이 증가합니다.","aliases":["탱엔"],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"거인","grade":"프리즘","tier":"S","pick":3.4,"cat":"저항 · 피해량","effect":"크기가 커져 체력 35%와 적응형 능력치 15%를 얻습니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"궁극의 히드라","grade":"프리즘","tier":"S","pick":1.6,"cat":"퀘스트 · 피해량","effect":"히드라 3종을 보유하면 궁극의 히드라를 얻습니다.","aliases":["궁드라"],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"죽지 않아","grade":"골드","tier":"S","pick":4.6,"cat":"저항","effect":"잃은 체력에 비례해 공격 속도와 생명력 흡수가 증가합니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"유레카","grade":"프리즘","tier":"S","pick":4.9,"cat":"속도","effect":"주문력에 비례해 스킬 가속이 증가합니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"광대 대학","grade":"프리즘","tier":"S","pick":2.4,"cat":"보조","effect":"암습과 속임수를 얻고, 사망 시 공포를 폭발시킵니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"퀘스트: 강철 같은 심장","grade":"골드","tier":"S","pick":2.5,"cat":"저항 · 퀘스트","effect":"퀘스트를 완료하면 강철심장 중첩을 3배로 얻습니다.","aliases":["강심퀘"],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"강타자","grade":"실버","tier":"S","pick":2.4,"cat":"저항 · 피해량","effect":"기본 공격 시 추가 물리 피해를 줍니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"그림자 질주","grade":"실버","tier":"A","pick":2.1,"cat":"속도","effect":"돌진·점멸·은신 해제 후 이동 속도가 크게 증가합니다.","aliases":["그질"],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"마도사의 주스 상자","grade":"골드","tier":"A","pick":4.8,"cat":"저항","effect":"주문력에 비례해 모든 피해 흡혈을 얻습니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"축소 엔진","grade":"골드","tier":"A","pick":5.0,"cat":"보조 · 속도","effect":"처치 관여마다 크기가 줄고 스킬 가속이 오릅니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"이빨 요정","grade":"골드","tier":"A","pick":3.1,"cat":"피해량","effect":"짧은 시간에 체력을 크게 깎으면 적이 이빨을 떨굽니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"전부 다 무너뜨려","grade":"골드","tier":"A","pick":3.6,"cat":"피해량","effect":"적중마다 중첩되고, 5중첩이면 잃은 체력 비례 피해를 줍니다.","aliases":["전다무"],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"부식","grade":"실버","tier":"A","pick":1.9,"cat":"보조 · 피해량","effect":"피해를 줄 때 적 방어력과 마법 저항력을 중첩 감소시킵니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"영혼 흡수","grade":"골드","tier":"A","pick":3.9,"cat":"피해량 · 저항","effect":"치명타 확률이 오르고 치명타 시 생명력을 흡수합니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"극악무도","grade":"골드","tier":"A","pick":3.6,"cat":"피해량","effect":"스킬로 챔피언을 맞히면 주문력이 영구히 증가합니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"폭풍 쇄도 업그레이드","grade":"골드","tier":"A","pick":4.4,"cat":"피해량","effect":"골드를 얻고, 폭풍 쇄도의 질풍이 항상 폭발합니다.","aliases":["폭쇄업"],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"검을 뽑아라","grade":"프리즘","tier":"A","pick":0.9,"cat":"피해량 · 저항","effect":"근접 챔피언으로 간주되며 여러 능력치를 얻습니다.","aliases":["검뽑"],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"바람전달자의 축복","grade":"프리즘","tier":"A","pick":0.3,"cat":"보조 · 저항","effect":"회복·보호막 대상의 방어력과 마법 저항력이 증가합니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"튕기는 꿀벌","grade":"프리즘","tier":"A","pick":0.8,"cat":"피해량","effect":"스킬 사용 후 튕기는 기본 공격이 나가고, 퀘스트로 공격력이 증가합니다.","aliases":["튕벌","튕기는꿀벌"],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"점액 천지","grade":"실버","tier":"A","pick":1.0,"cat":"피해량 · 저항","effect":"주기적으로 점액이 폭발하고, 밟으면 회복하는 방울이 생깁니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"푸른 방어막","grade":"실버","tier":"A","pick":1.4,"cat":"저항","effect":"사용한 마나에 비례해 보호막을 얻습니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"확고한 의지로","grade":"실버","tier":"A","pick":0.6,"cat":"피해량","effect":"지정 스킬 적중마다 방어력 또는 마법 저항력을 얻습니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"빠르고 안전하게","grade":"실버","tier":"A","pick":1.2,"cat":"저항","effect":"돌진·점멸 후 보호막을 얻습니다.","aliases":["빠안"],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"마법사 (물리)","grade":"실버","tier":"A","pick":1.1,"cat":"일반","effect":"주문력을 추가 공격력으로 전환합니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"주문 분산","grade":"프리즘","tier":"A","pick":1.0,"cat":"피해량","effect":"지정 스킬 투사체가 두 개로 나뉩니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"속전속결","grade":"실버","tier":"A","pick":0.5,"cat":"피해량","effect":"대상보다 빠를수록 추가 피해량이 커집니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"능수능란","grade":"실버","tier":"B","pick":2.6,"cat":"속도","effect":"공격 속도가 60% 증가합니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"장인의 솜씨","grade":"실버","tier":"B","pick":2.2,"cat":"보조","effect":"아이템·증강 피해량이 45% 증가합니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"리치 두뇌","grade":"실버","tier":"B","pick":1.6,"cat":"피해량","effect":"주문력을 30 이상 얻습니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"선혈포식","grade":"실버","tier":"B","pick":2.9,"cat":"저항","effect":"모든 피해 흡혈 15%를 얻습니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"광신자","grade":"실버","tier":"B","pick":2.4,"cat":"일반","effect":"치명타 확률과 공격 속도가 증가합니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"환영 무기","grade":"골드","tier":"B","pick":4.0,"cat":"피해량 · 보조","effect":"스킬에 적중 시 효과가 적용됩니다.","aliases":["환무"],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"신비한 주먹","grade":"프리즘","tier":"B","pick":2.6,"cat":"속도","effect":"적중 시 스킬 재사용 대기시간이 줄어듭니다.","aliases":["신주"],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"하체 운동의 날","grade":"실버","tier":"B","pick":2.1,"cat":"속도","effect":"이동 속도와 둔화 저항이 증가합니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"탭 댄서","grade":"프리즘","tier":"B","pick":1.7,"cat":"속도","effect":"기본 공격마다 이동 속도가 중첩되고 공격 속도가 증가합니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"취약","grade":"골드","tier":"B","pick":2.8,"cat":"피해량","effect":"아이템과 지속 피해 효과에 치명타가 적용됩니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"천상의 신체","grade":"골드","tier":"B","pick":2.4,"cat":"저항","effect":"체력 1500을 얻고 받는 피해가 감소합니다.","aliases":["천신"],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"마나 없음, 상관없음","grade":"실버","tier":"B","pick":1.6,"cat":"피해량","effect":"아이템 마나를 주문력으로 전환합니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"거인의 결의","grade":"프리즘","tier":"B","pick":1.8,"cat":"저항 · 피해량","effect":"피해를 주고받으면 중첩되어 능력치와 크기가 증가합니다.","aliases":["거결"],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"최상급 조준경 부착","grade":"프리즘","tier":"B","pick":3.0,"cat":"일반","effect":"공격 사거리가 250 증가합니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"상급 조준경 부착","grade":"골드","tier":"B","pick":4.9,"cat":"일반","effect":"공격 사거리가 150 증가합니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"보석 팔찌","grade":"골드","tier":"B","pick":2.8,"cat":"피해량","effect":"지정 스킬에 치명타가 적용되고 치명타 확률이 증가합니다.","aliases":["보팔"],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"마법 명사수","grade":"골드","tier":"B","pick":2.3,"cat":"피해량","effect":"기본 공격 시 주문력 비례 추가 물리 피해를 줍니다.","aliases":["마명"],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"압력솥","grade":"골드","tier":"B","pick":1.1,"cat":"피해량 · 퀘스트","effect":"주변 적에게 중첩 화상을 적용하고 퀘스트로 성장합니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"3연발","grade":"프리즘","tier":"B","pick":0.8,"cat":"피해량","effect":"지정 스킬이 전방의 적 2명을 추가로 대상 지정합니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"우당탕탕","grade":"실버","tier":"B","pick":1.0,"cat":"피해량 · 저항","effect":"적의 이동을 제한하면 적응형 능력치가 중첩됩니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"속행","grade":"골드","tier":"B","pick":1.7,"cat":"속도","effect":"스킬 가속에 비례해 이동 속도가 증가합니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"앙파상","grade":"프리즘","tier":"B","pick":0.6,"cat":"보조","effect":"적의 급소를 타격하면 고정 피해와 체력 회복이 붙습니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"묵직한 한 방","grade":"프리즘","tier":"C","pick":2.6,"cat":"피해량","effect":"공격 속도를 치명타 피해량으로 전환합니다.","aliases":["묵직","묵한"],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"태풍","grade":"실버","tier":"C","pick":1.6,"cat":"피해량","effect":"기본 공격 시 추가 대상에게 투사체를 발사합니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"조준경 부착","grade":"실버","tier":"C","pick":2.4,"cat":"일반","effect":"공격 사거리가 75 증가합니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"노련한 저격수","grade":"골드","tier":"C","pick":3.2,"cat":"피해량","effect":"원거리에서 저격하면 기본 스킬 쿨이 반환됩니다.","aliases":["노저"],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"한 발에 두 놈","grade":"프리즘","tier":"C","pick":1.7,"cat":"피해량","effect":"치명타 시 적중 시 효과가 한 번 더 적용됩니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"확보된 킬","grade":"실버","tier":"C","pick":0.7,"cat":"속도","effect":"체력이 낮은 적에게 접근하면 이동 속도가 증가합니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"점멸 난사","grade":"골드","tier":"C","pick":1.3,"cat":"속도","effect":"점멸 사용 가능 횟수가 3회가 됩니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"신난다!","grade":"골드","tier":"C","pick":1.6,"cat":"피해량","effect":"처치 관여 시 이동 속도와 공격 속도가 증가합니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"차가운 냉기","grade":"실버","tier":"C","pick":1.4,"cat":"보조","effect":"둔화 효과에 이동 속도 추가 감소가 붙습니다.","aliases":["차냉"],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"돌진","grade":"프리즘","tier":"C","pick":1.4,"cat":"속도","effect":"돌진·도약·점멸·순간이동 스킬의 가속이 증가합니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"궁극기 대변혁","grade":"프리즘","tier":"D","pick":2.5,"cat":"속도","effect":"궁극기 사용 후 궁극기가 초기화됩니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"판도라의 상자","grade":"프리즘","tier":"D","pick":1.6,"cat":"보조","effect":"모든 증강을 무작위 프리즘 증강으로 전환합니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"최첨단 발명가","grade":"골드","tier":"D","pick":0.7,"cat":"속도 · 보조","effect":"아이템 가속이 100 증가합니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"밤의 추적","grade":"골드","tier":"D","pick":1.8,"cat":"보조","effect":"처치 시 이동 속도가 오르고 투명해집니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"바늘꽂이","grade":"프리즘","tier":"D","pick":0.5,"cat":"피해량 · 속도","effect":"지정 스킬 중 기본 공격에 대못이 박히고 종료 시 폭발합니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"감쇠 광선","grade":"골드","tier":"D","pick":0.8,"cat":"보조","effect":"기본 공격 시 적의 피해량이 감소합니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"유리 대포","grade":"프리즘","tier":"D","pick":0.6,"cat":"피해량","effect":"최대 체력이 줄지만 피해량 비례 추가 고정 피해를 줍니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"},{"name":"간지럼 괴물","grade":"골드","tier":"D","pick":0.6,"cat":"속도","effect":"공격력을 공격 속도로 전환하고 적중 시 마법 피해를 줍니다.","aliases":[],"why":"","when":"","active":true,"patch":"26.24","source":"증바GG"}],"solo":[{"rank":1,"name":"갱플랭크","id":"Gangplank","ps":56.17,"win":"51.54%","pick":"5.88%","ban":"26.72%","n":"12,300","square":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Gangplank.png"},{"rank":2,"name":"말파이트","id":"Malphite","ps":55.28,"win":"51.75%","pick":"6.34%","ban":"15.99%","n":"13,247","square":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Malphite.png"},{"rank":3,"name":"잭스","id":"Jax","ps":55.07,"win":"50.32%","pick":"8.34%","ban":"14.31%","n":"17,425","square":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Jax.png"},{"rank":4,"name":"이렐리아","id":"Irelia","ps":54.46,"win":"50.60%","pick":"5.56%","ban":"25.95%","n":"11,625","square":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Irelia.png"},{"rank":5,"name":"올라프","id":"Olaf","ps":54.04,"win":"51.12%","pick":"5.67%","ban":"7.13%","n":"11,852","square":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Olaf.png"},{"rank":6,"name":"피오라","id":"Fiora","ps":53.52,"win":"50.59%","pick":"5.51%","ban":"5.25%","n":"11,523","square":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Fiora.png"},{"rank":7,"name":"케넨","id":"Kennen","ps":52.86,"win":"51.47%","pick":"3.65%","ban":"3.82%","n":"7,620","square":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Kennen.png"},{"rank":8,"name":"레넥톤","id":"Renekton","ps":52.75,"win":"50.33%","pick":"6.20%","ban":"4.70%","n":"12,959","square":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Renekton.png"},{"rank":9,"name":"워윅","id":"Warwick","ps":52.5,"win":"53.32%","pick":"1.70%","ban":"0.57%","n":"3,552","square":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Warwick.png"},{"rank":10,"name":"다리우스","id":"Darius","ps":52.0,"win":"50.29%","pick":"4.19%","ban":"7.33%","n":"8,758","square":"https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Darius.png"}],"lck":[{"rank":1,"team":"Gen.G","code":"GEN","w":3,"l":0,"diff":"+7"},{"rank":2,"team":"한화생명 e스포츠","code":"HLE","w":2,"l":2,"diff":"-1"},{"rank":3,"team":"T1","code":"T1","w":2,"l":2,"diff":"0"},{"rank":4,"team":"Dplus KIA","code":"DK","w":2,"l":2,"diff":"-2"},{"rank":5,"team":"KT 롤스터","code":"KT","w":1,"l":2,"diff":"-2"},{"rank":6,"team":"BNK 피어엑스","code":"BFX","w":0,"l":2,"diff":"-2"}],"dataChecked":{"date":"2026-12-15","patch":"26.24","sources":[{"name":"증바GG — 증바람 증강 도감(패치 26.24, 한국 서버)","url":"https://jeungba.gg/augments/"},{"name":"ARAM Mayhem — 칼바람 아수라장 증강 목록(26.24)","url":"https://arammayhem.com/ko-kr/augments/"},{"name":"League of Legends Wiki — ARAM: Mayhem/Augments","url":"https://wiki.leagueoflegends.com/en-us/ARAM:_Mayhem/Augments"}],"note":"증강 이름·등급(프리즘/골드/실버)·효과·픽률은 위 출처의 26.24 한국 서버 표기와 대조해 고쳤습니다. 챔피언 승률·티어와 12챔피언 증강 추천 점수는 NEXA 편집 값이며 실경기 표본이 아닙니다. 포지션·추천 룬·소환사 주문·카운터(같은 12챔피언 풀 기준)는 2026-12-20 NEXA 편집 판단이며 실경기 승률·표본이 아닙니다.","editorial":"편집 추천 · 실경기 표본 없음"}}</script>
 <script>
 (function () {
   "use strict";
@@ -821,9 +1054,14 @@
   var REPORT_ISSUE = 'https://github.com/GoldMir-95/Partner/issues/new';
   var CHO = ["ㄱ","ㄲ","ㄴ","ㄷ","ㄸ","ㄹ","ㅁ","ㅂ","ㅃ","ㅅ","ㅆ","ㅇ","ㅈ","ㅉ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"];
   var TABS = ['mayhem', 'augments', 'solo', 'lck'];
+  var POSITIONS = ['전체', '탑', '정글', '미드', '원딜', '서폿'];
+  var POS_SLUG = { '탑': 'top', '정글': 'jungle', '미드': 'mid', '원딜': 'adc', '서폿': 'support' };
+  var TIER_FILTERS = ['전체', 'S+', 'S', 'A'];
+  var AUG_CATS = ['전체', '피해량', '속도', '보조', '저항', '일반', '퀘스트'];
   var state = {
     tab: 'mayhem', pick: null, picks: [null, null, null], openSlot: null, champq: '',
-    role: '전체', q: '', grade: '전체', augq: '', sort: 'tier', build: 'base',
+    role: '전체', pos: '전체', tierF: '전체', q: '', grade: '전체', augq: '', sort: 'tier', build: 'base',
+    augSort: 'pick', augCat: '전체', soloQ: '', soloSort: 'ps',
     modal: null, opener: null, reportChamp: null, peekItem: null
   };
 
@@ -854,7 +1092,8 @@
   }
   function byId(id) { for (var i = 0; i < D.champs.length; i++) if (D.champs[i].id === id) return D.champs[i]; return null; }
   function augByName(name) { for (var i = 0; i < D.augments.length; i++) if (D.augments[i].name === name) return D.augments[i]; return null; }
-  function champCandidates(c) { return [c.name, c.en].concat(c.aliases || []); }
+  function champCandidates(c) { return [c.name, c.en, c.role, c.tier].concat(c.positions || []).concat(c.aliases || []); }
+  function posLabel(c) { return (c.positions && c.positions.length) ? c.positions.join(' · ') : c.role; }
   function augCandidates(a) { return [a.name].concat(a.aliases || []); }
   function scoreOf(champ, name) {
     if (!champ || !champ.augScores) return null;
@@ -900,14 +1139,77 @@
     return name === 'augments' ? '증강 도감' : name === 'solo' ? '솔로 랭크' : name === 'lck' ? 'LCK 순위' : '증바람 3택 비교기';
   }
   function tabHash(name) { return '#tab-' + name; }
-  function champHash(id) { return '#champ=' + String(id == null ? '' : id).toLowerCase(); }
+  function champHash(id, build, sec) {
+    var h = '#champ=' + String(id == null ? '' : id).toLowerCase();
+    if (build && build !== 'base') h += '/build-' + build;
+    if (sec) h += '/sec-' + sec;
+    return h;
+  }
+  /* 052-A 딥링크: 기본 상태면 기존 '#tab-<탭>' 그대로, 필터가 걸리면 뒤에 붙인다.
+     예) #tab-mayhem/pos-mid/tier-s/sort-name/q-아리 · #tab-solo/sort-win · #champ=ashe/build-jewel/sec-counter */
+  function currentHash(name) {
+    var tab = name || state.tab;
+    var parts = [];
+    if (tab === 'mayhem') {
+      if (state.pos !== '전체' && POS_SLUG[state.pos]) parts.push('pos-' + POS_SLUG[state.pos]);
+      if (state.tierF !== '전체') parts.push('tier-' + state.tierF.toLowerCase().replace('+', 'plus'));
+      if (state.sort !== 'tier') parts.push('sort-' + state.sort);
+      if (norm(state.q)) parts.push('q-' + encodeURIComponent(String(state.q).trim()));
+    } else if (tab === 'augments') {
+      if (state.grade !== '전체') parts.push('grade-' + encodeURIComponent(state.grade));
+      if (state.augCat !== '전체') parts.push('cat-' + encodeURIComponent(state.augCat));
+      if (state.augSort !== 'pick') parts.push('sort-' + state.augSort);
+      if (norm(state.augq)) parts.push('q-' + encodeURIComponent(String(state.augq).trim()));
+    } else if (tab === 'solo') {
+      if (state.soloSort !== 'ps') parts.push('sort-' + state.soloSort);
+      if (norm(state.soloQ)) parts.push('q-' + encodeURIComponent(String(state.soloQ).trim()));
+    }
+    return tabHash(tab) + (parts.length ? '/' + parts.join('/') : '');
+  }
+  function syncHash() { if (!state.modal) setHash(currentHash()); }
+  function applyHashParts(tab, parts) {
+    for (var i = 0; i < parts.length; i++) {
+      var part = parts[i];
+      var dash = part.indexOf('-');
+      if (dash < 0) continue;
+      var key = part.slice(0, dash), val = part.slice(dash + 1);
+      try { val = decodeURIComponent(val); } catch (e) {}
+      if (tab === 'mayhem') {
+        if (key === 'pos') { for (var p in POS_SLUG) if (POS_SLUG[p] === val) state.pos = p; }
+        else if (key === 'tier') state.tierF = val === 'splus' ? 'S+' : val.toUpperCase();
+        else if (key === 'sort' && ['tier', 'score', 'name'].indexOf(val) !== -1) state.sort = val;
+        else if (key === 'q') { state.q = val; state.champq = val; }
+      } else if (tab === 'augments') {
+        if (key === 'grade' && ['프리즘', '골드', '실버'].indexOf(val) !== -1) state.grade = val;
+        else if (key === 'cat' && AUG_CATS.indexOf(val) !== -1) state.augCat = val;
+        else if (key === 'sort' && ['pick', 'tier', 'name'].indexOf(val) !== -1) state.augSort = val;
+        else if (key === 'q') state.augq = val;
+      } else if (tab === 'solo') {
+        if (key === 'sort' && ['ps', 'win', 'pick', 'ban'].indexOf(val) !== -1) state.soloSort = val;
+        else if (key === 'q') state.soloQ = val;
+      }
+    }
+    if (TIER_FILTERS.indexOf(state.tierF) === -1) state.tierF = '전체';
+  }
+  function syncFilterInputs() {
+    var pairs = [['champ-q', state.q], ['champ-filter', state.q], ['aug-q', state.augq], ['solo-q', state.soloQ]];
+    for (var i = 0; i < pairs.length; i++) {
+      var el = document.getElementById(pairs[i][0]);
+      if (el && el.value !== pairs[i][1]) el.value = pairs[i][1];
+    }
+    var sels = [['sort-select', state.sort], ['aug-sort', state.augSort], ['solo-sort', state.soloSort]];
+    for (var j = 0; j < sels.length; j++) {
+      var sel = document.getElementById(sels[j][0]);
+      if (sel) sel.value = sels[j][1];
+    }
+  }
   function setHash(hash) {
     try {
       if (history && history.replaceState) history.replaceState(null, '', hash);
       else location.hash = hash;
     } catch (e) { location.hash = hash; }
   }
-  function shareUrl(id) { return location.href.split('#')[0] + champHash(id); }
+  function shareUrl(id, build) { return location.href.split('#')[0] + champHash(id, build); }
   function resolveChampId(value) {
     var raw = String(value == null ? '' : value).trim();
     if (!raw) return null;
@@ -1000,7 +1302,7 @@
       modal.setAttribute('aria-hidden', 'false');
       document.body.style.overflow = 'hidden';
     }
-    setHash(tabHash(state.tab));
+    setHash(currentHash());
     if (body && body.focus) body.focus();
   }
   function closeReport() {
@@ -1011,7 +1313,7 @@
     document.body.style.overflow = '';
     var btn = document.getElementById('report-btn');
     if (btn && btn.focus) btn.focus();
-    setHash(tabHash(state.tab));
+    setHash(currentHash());
   }
   function copyReport() {
     var body = document.getElementById('report-body');
@@ -1036,7 +1338,7 @@
       html += '<li class="combo-item' + (state.activeChamp === i ? ' is-active' : '') + '" role="option" aria-selected="' + (state.activeChamp === i) + '"'
         + ' data-champ-opt="' + esc(c.id) + '"><button type="button" tabindex="-1" data-open-champ="' + esc(c.id) + '" data-pick-champ="' + esc(c.id) + '">'
         + '<img src="' + esc(c.square) + '" alt="" data-fb="' + esc(c.name) + '" width="24" height="24" loading="lazy" decoding="async">'
-        + '<span>' + esc(c.name) + '<small>' + esc(c.nameEn || c.en) + ' · ' + esc(c.role) + '</small></span></button></li>';
+        + '<span>' + esc(c.name) + '<small>' + esc(c.nameEn || c.en) + ' · ' + esc(posLabel(c)) + ' · ' + esc(c.tier) + ' 티어</small></span></button></li>';
     }
     if (!rows.length) html = '<li class="combo-empty" role="presentation">일치하는 챔피언이 없습니다. 영문명(mundo)이나 초성(ㅈㅋㅅ)으로도 찾아 보세요.</li>';
     list.innerHTML = html;
@@ -1059,7 +1361,12 @@
   }
   function onChampInput(value) {
     state.champq = value || '';
+    state.q = state.champq;
+    syncFilterInputs();
     renderChampGrid();
+    renderTiers();
+    renderFilters();
+    syncHash();
     openChampList();
   }
   function onChampFocus() { openChampList(); }
@@ -1088,10 +1395,14 @@
   function pickChamp(id) {
     state.pick = id;
     closeChampList();
-    document.getElementById('champ-q').value = '';
     state.champq = '';
+    state.q = '';
+    syncFilterInputs();
     render();
     renderChampGrid();
+    renderTiers();
+    renderFilters();
+    syncHash();
     var first = document.getElementById('aug-q-0');
     if (first) first.focus();
   }
@@ -1414,13 +1725,65 @@
     }
     return html;
   }
+  /* 052-A: 검색·포지션·티어 필터는 챔피언 그리드와 티어표가 공유한다 */
+  function filteredChamps() {
+    return D.champs.filter(function (c) {
+      return (state.pos === '전체' || (c.positions || []).indexOf(state.pos) !== -1)
+        && (state.tierF === '전체' || c.tier === state.tierF)
+        && hits(state.q, champCandidates(c));
+    });
+  }
+  function sortChamps(list) {
+    return list.sort(function (a, b) {
+      if (state.sort === 'name') return a.name < b.name ? -1 : a.name > b.name ? 1 : 0;
+      var d = (champScore(b) || 0) - (champScore(a) || 0);
+      if (state.sort === 'score') return d || (tierRank(a.tier) - tierRank(b.tier));
+      return (tierRank(a.tier) - tierRank(b.tier)) || d;
+    });
+  }
+  function filtersActive() {
+    return state.pos !== '전체' || state.tierF !== '전체' || !!norm(state.q);
+  }
+  function renderFilters() {
+    var posBox = document.getElementById('pos-filters');
+    if (posBox) {
+      var html = '';
+      for (var i = 0; i < POSITIONS.length; i++) {
+        html += '<button type="button" class="chip" aria-pressed="' + (state.pos === POSITIONS[i]) + '" onclick="setPos(\'' + POSITIONS[i] + '\')">' + POSITIONS[i] + '</button>';
+      }
+      posBox.innerHTML = html;
+    }
+    var tierBox = document.getElementById('tier-filters');
+    if (tierBox) {
+      var thtml = '';
+      for (var t = 0; t < TIER_FILTERS.length; t++) {
+        var label = TIER_FILTERS[t] === '전체' ? '티어 전체' : TIER_FILTERS[t] + ' 티어';
+        thtml += '<button type="button" class="chip" aria-pressed="' + (state.tierF === TIER_FILTERS[t]) + '" onclick="setTierF(\'' + TIER_FILTERS[t] + '\')">' + label + '</button>';
+      }
+      tierBox.innerHTML = thtml;
+    }
+    var count = document.getElementById('filter-count');
+    if (count) count.textContent = filteredChamps().length + '/' + D.champs.length + '명 표시';
+    var reset = document.getElementById('filter-reset');
+    if (reset) reset.hidden = !filtersActive();
+  }
+  function refreshChampViews() {
+    renderFilters();
+    renderChampGrid();
+    renderTiers();
+    syncHash();
+  }
+  function setPos(pos) { state.pos = pos; refreshChampViews(); }
+  function setTierF(tier) { state.tierF = tier; refreshChampViews(); }
+  function resetFilters() {
+    state.pos = '전체'; state.tierF = '전체'; state.q = ''; state.champq = '';
+    syncFilterInputs();
+    refreshChampViews();
+  }
   function renderChampGrid() {
     var box = document.getElementById('champ-grid');
     if (!box) return;
-    var list = state.champq ? champMatches(state.champq) : D.champs.slice();
-    list.sort(function (a, b) {
-      return (tierRank(a.tier) - tierRank(b.tier)) || ((champScore(b) || 0) - (champScore(a) || 0));
-    });
+    var list = sortChamps(filteredChamps());
     var peek = state.peekItem;
     var html = '';
     for (var i = 0; i < list.length; i++) {
@@ -1432,12 +1795,12 @@
       }
       html += '<li class="cp">'
         + '<button type="button" class="cp-btn" data-pick-champ="' + esc(c.id) + '" aria-pressed="' + (state.pick === c.id) + '"'
-        + ' aria-label="' + esc(c.name) + ' · ' + esc(c.role) + ' · 에디터 추천 ' + esc(c.tier) + ' 티어 · 비교기에 담기"'
+        + ' aria-label="' + esc(c.name) + ' · ' + esc(posLabel(c)) + ' · ' + esc(c.role) + ' · 에디터 추천 ' + esc(c.tier) + ' 티어 · 비교기에 담기"'
         + ' onclick="pickChamp(\'' + c.id + '\')">'
         + '<span class="cp-img"><img src="' + esc(c.square) + '" alt="' + esc(c.name) + ' 초상화" data-fb="' + esc(c.name) + '"'
         + ' width="72" height="72" loading="lazy" decoding="async"><b class="cp-tier">' + esc(c.tier) + '</b></span>'
         + '<span class="cp-nm">' + esc(c.name) + '</span>'
-        + '<span class="cp-role">' + esc(c.role) + '</span>'
+        + '<span class="cp-role">' + esc(posLabel(c)) + ' · ' + esc(c.role) + '</span>'
         + '</button>'
         + '<div class="cp-items" role="group" aria-label="' + esc(c.name) + ' 핵심 아이템">' + coreItemsHtml(c, groups) + '</div>'
         + (peekGroup ? '<span class="cp-item-name" role="status">' + esc(itemLabel(peekGroup)) + '</span>' : '')
@@ -1446,7 +1809,7 @@
         + '</li>';
     }
     if (!list.length) {
-      html = '<li class="cp-empty">일치하는 챔피언이 없습니다. 영문명(mundo)이나 초성(ㅈㅋㅅ)으로도 찾아 보세요.</li>';
+      html = '<li class="cp-empty">조건에 맞는 챔피언이 없습니다. 포지션·티어를 넓히거나 영문명(mundo)·초성(ㅈㅋㅅ)으로 찾아 보세요. <button type="button" class="btn btn-mini" onclick="resetFilters()">필터 초기화</button></li>';
     }
     box.innerHTML = html;
   }
@@ -1527,29 +1890,19 @@
   function tierRank(t) { return t === 'S+' ? 0 : t === 'S' ? 1 : t === 'A' ? 2 : 3; }
 
   function renderTiers() {
-    var roles = ['전체', '원딜', '메이지', '탱커', '전사', '서포터'];
-    var chips = '';
-    for (var r = 0; r < roles.length; r++) {
-      chips += '<button type="button" class="chip" aria-pressed="' + (state.role === roles[r]) + '" onclick="setRole(\'' + roles[r] + '\')">' + roles[r] + '</button>';
-    }
-    document.getElementById('role-filters').innerHTML = chips;
-
-    var list = D.champs.filter(function (c) {
-      return (state.role === '전체' || c.role === state.role) && hits(state.q, champCandidates(c));
-    });
-    list.sort(function (a, b) {
-      var d = (champScore(b) || 0) - (champScore(a) || 0);
-      if (state.sort === 'score') return d || (tierRank(a.tier) - tierRank(b.tier));
-      return (tierRank(a.tier) - tierRank(b.tier)) || d;
-    });
-
-    document.getElementById('table-note').textContent = '챔피언 ' + list.length + '/12명 표시 · 정렬: '
-      + (state.sort === 'score' ? '추천 점수순' : '에디터 추천순(티어 → 추천 점수)')
+    var list = sortChamps(filteredChamps());
+    var filterBits = [];
+    if (state.pos !== '전체') filterBits.push('포지션 ' + state.pos);
+    if (state.tierF !== '전체') filterBits.push(state.tierF + ' 티어');
+    if (norm(state.q)) filterBits.push('검색 “' + String(state.q).trim() + '”');
+    document.getElementById('table-note').textContent = '챔피언 ' + list.length + '/' + D.champs.length + '명 표시'
+      + (filterBits.length ? ' · ' + filterBits.join(' · ') : '')
+      + ' · 정렬: ' + (state.sort === 'score' ? '추천 점수순' : state.sort === 'name' ? '이름순' : '에디터 추천순(티어 → 추천 점수)')
       + ' · NEXA 평가 점수 = 추천 증강 상위 3개 점수 평균(100점 만점) · 실경기 승률 아님';
 
     var box = document.getElementById('tier-rows');
     if (!list.length) {
-      box.innerHTML = '<p class="empty">조건에 맞는 챔피언이 없습니다. 초성이나 영문명을 지우고 다시 찾아 보세요.</p>';
+      box.innerHTML = '<p class="empty">조건에 맞는 챔피언이 없습니다. <button type="button" class="btn btn-mini" onclick="resetFilters()">필터 초기화</button></p>';
       return;
     }
     var html = '';
@@ -1559,11 +1912,12 @@
       html += '<button type="button" class="row" data-open-champ="' + esc(c.id) + '" onclick="openModal(\'' + c.id + '\', this)" aria-label="' + esc(c.name) + ' 상세 빌드 열기 · 에디터 추천 티어 ' + esc(c.tier) + ' · NEXA 평가 점수 ' + (sc == null ? '없음' : sc + '점') + '">'
         + '<span class="rk">' + (i + 1) + '</span>'
         + '<img class="pf" src="' + esc(c.square) + '" alt="" data-fb="' + esc(c.name) + '" width="40" height="40" loading="lazy" decoding="async">'
-        + '<span class="nm"><strong>' + esc(c.name) + '</strong><small>' + esc(c.role) + ' · 증강 ' + Object.keys(c.augScores || {}).length + '종 평가</small></span>'
+        + '<span class="nm"><strong>' + esc(c.name) + '</strong><small><span class="pos-tag">' + esc(posLabel(c)) + '</span> ' + esc(c.role) + ' · 증강 ' + Object.keys(c.augScores || {}).length + '종 평가</small></span>'
         + '<span class="tier ' + (c.tier === 'S+' ? 'splus' : c.tier === 'S' ? 's' : 'a') + '" title="에디터 추천 티어">' + esc(c.tier) + '</span>'
         + '<span class="wr"><b>' + (sc == null ? '—' : sc + '점') + '</b><span class="bar is-teal"><i style="width:' + (sc == null ? 0 : Math.min(100, Math.max(0, (sc - 80) * 5))) + '%"></i></span></span>'
         + '<span class="mods">' + modChips(c.mod) + '</span>'
         + '<span class="augcell"><span class="aug-tag">' + esc(c.bestAug) + '</span></span>'
+        + '<span class="row-chev" aria-hidden="true">›</span>'
         + '</button>';
     }
     box.innerHTML = html;
@@ -1591,6 +1945,7 @@
     return { text: '챔피언별 근거는 확인하지 못했습니다. 등급·효과·픽률만 참고하세요.', champSpecific: false };
   }
 
+  function augCatOf(a) { return String(a.cat || '일반').split('·')[0].trim(); }
   function renderAugments() {
     var grades = ['전체', '프리즘', '골드', '실버'];
     var chips = '';
@@ -1598,16 +1953,34 @@
       chips += '<button type="button" class="chip" aria-pressed="' + (state.grade === grades[g]) + '" onclick="setGrade(\'' + grades[g] + '\')">' + grades[g] + '</button>';
     }
     document.getElementById('aug-filters').innerHTML = chips;
+    var catBox = document.getElementById('aug-cat-filters');
+    if (catBox) {
+      var cchips = '';
+      for (var ci = 0; ci < AUG_CATS.length; ci++) {
+        cchips += '<button type="button" class="chip" aria-pressed="' + (state.augCat === AUG_CATS[ci]) + '" onclick="setAugCat(\'' + AUG_CATS[ci] + '\')">' + AUG_CATS[ci] + '</button>';
+      }
+      catBox.innerHTML = cchips;
+    }
 
     var q = state.augq;
     var list = D.augments.filter(function (a) {
-      return (state.grade === '전체' || a.grade === state.grade) && hits(q, augCandidates(a));
+      return (state.grade === '전체' || a.grade === state.grade)
+        && (state.augCat === '전체' || augCatOf(a) === state.augCat)
+        && hits(q, augCandidates(a));
+    });
+    var augTierRank = { S: 0, A: 1, B: 2, C: 3, D: 4 };
+    list.sort(function (a, b) {
+      if (state.augSort === 'name') return a.name < b.name ? -1 : a.name > b.name ? 1 : 0;
+      if (state.augSort === 'tier') return ((augTierRank[a.tier] == null ? 9 : augTierRank[a.tier]) - (augTierRank[b.tier] == null ? 9 : augTierRank[b.tier])) || (b.pick - a.pick);
+      return b.pick - a.pick;
     });
     var filterBits = [];
     if (state.grade !== '전체') filterBits.push('등급 ' + state.grade);
+    if (state.augCat !== '전체') filterBits.push('분류 ' + state.augCat);
     if (norm(q)) filterBits.push('검색 “' + String(q).trim() + '”');
+    filterBits.push('정렬 ' + (state.augSort === 'tier' ? '증바GG 티어순' : state.augSort === 'name' ? '이름순' : '픽률순'));
     document.getElementById('aug-count').textContent = list.length + '종 표시 · 전체 ' + D.augments.length + '종 · 패치 ' + PATCH
-      + (filterBits.length ? ' · ' + filterBits.join(' · ') : '');
+      + ' · ' + filterBits.join(' · ');
 
     var html = '';
     for (var i = 0; i < list.length; i++) {
@@ -1629,27 +2002,53 @@
         + (a.aliases && a.aliases.length ? '<p class="aug-alias">검색어: ' + esc(a.aliases.slice(0, 3).join(', ')) + '</p>' : '')
         + '<div class="syn"><span class="syn-label">최강 시너지' + (mates.length ? ' ' + mates.length : '') + '</span>' + (portraits || '<span class="syn-none">확인된 챔피언 없음</span>') + '</div>'
         + '<p class="syn-why"><b>근거</b> ' + esc(syn.text) + '</p>'
+        + '<button type="button" class="btn btn-mini aug-use" data-aug-use="' + esc(a.name) + '" onclick="useAugInCompare(this.getAttribute(\'data-aug-use\'))">3택 비교기에 넣기</button>'
         + '</article>';
     }
     if (!html) {
-      html = '<p class="empty">조건에 맞는 증강이 없습니다. 줄임말(보건·거학)이나 초성(ㄱㅇㅎㅅㅈ)으로 찾아보세요.</p>';
+      html = '<p class="empty">조건에 맞는 증강이 없습니다. 등급·분류를 넓히거나 줄임말(보건·거학)·초성(ㄱㅇㅎㅅㅈ)으로 찾아보세요.</p>';
     }
     document.getElementById('aug-grid').innerHTML = html;
   }
+  function pctNum(v) { var n = parseFloat(String(v).replace('%', '')); return isNaN(n) ? 0 : n; }
   function renderSolo() {
+    var list = D.solo.filter(function (r) {
+      return hits(state.soloQ, [r.name, r.id]);
+    });
+    list.sort(function (a, b) {
+      if (state.soloSort === 'win') return pctNum(b.win) - pctNum(a.win);
+      if (state.soloSort === 'pick') return pctNum(b.pick) - pctNum(a.pick);
+      if (state.soloSort === 'ban') return pctNum(b.ban) - pctNum(a.ban);
+      return b.ps - a.ps;
+    });
     var html = '';
-    for (var i = 0; i < D.solo.length; i++) {
-      var r = D.solo[i];
-      html += '<div class="srow">'
-        + '<span class="rk">' + r.rank + '</span>'
+    for (var i = 0; i < list.length; i++) {
+      var r = list[i];
+      var inPool = !!byId(r.id);
+      var inner = '<span class="rk">' + r.rank + '</span>'
         + '<img class="pf" src="' + esc(r.square) + '" alt="" data-fb="' + esc(r.name) + '" width="34" height="34" loading="lazy" decoding="async">'
-        + '<span><strong style="font-size:13px">' + esc(r.name) + '</strong></span>'
-        + '<span class="ps"><b>' + r.ps.toFixed(2) + '</b><span class="bar"><i style="width:' + Math.min(100, (r.ps - 50) * 14) + '%"></i></span></span>'
+        + '<span><strong style="font-size:13px">' + esc(r.name) + '</strong>'
+        + (inPool ? '<span class="solo-note">눌러서 빌드·룬·카운터 보기 ›</span>' : '<span class="solo-note">증바람 12챔피언 풀 밖</span>') + '</span>'
+        + '<span class="ps"><b>' + r.ps.toFixed(2) + '</b><span class="bar"><i style="width:' + Math.min(100, Math.max(0, (r.ps - 50) * 14)) + '%"></i></span></span>'
         + '<span class="cells"><span><i>승</i>' + esc(r.win) + '</span><span><i>픽</i>' + esc(r.pick) + '</span><span><i>밴</i>' + esc(r.ban) + '</span></span>'
-        + '<span class="n">' + esc(r.n) + '</span>'
-        + '</div>';
+        + '<span class="n">' + esc(r.n) + '</span>';
+      html += inPool
+        ? '<button type="button" class="srow" data-open-champ="' + esc(r.id) + '" onclick="openModal(\'' + r.id + '\', this)" aria-label="' + esc(r.name) + ' 상세 빌드·룬·카운터 열기 · 탑 ' + r.rank + '위">' + inner + '</button>'
+        : '<div class="srow">' + inner + '</div>';
     }
+    if (!html) html = '<p class="empty">조건에 맞는 챔피언이 없습니다. 검색어를 지우고 다시 찾아 보세요.</p>';
     document.getElementById('solo-rows').innerHTML = html;
+  }
+  function useAugInCompare(name) {
+    if (state.picks.indexOf(name) !== -1) { showToast('이미 비교기에 들어 있는 증강입니다: ' + name); setTab('mayhem'); return; }
+    var slot = state.picks.indexOf(null);
+    if (slot === -1) slot = 0;
+    state.picks[slot] = name;
+    setTab('mayhem');
+    render();
+    showToast(name + '을(를) 선택지 ' + (slot + 1) + '에 넣었습니다.' + (state.pick ? '' : ' 챔피언을 먼저 고르세요.'));
+    var target = state.pick ? document.getElementById('aug-q-' + slot) : document.getElementById('champ-q');
+    if (target && target.focus) target.focus();
   }
 
   function renderRail() {
@@ -1667,13 +2066,13 @@
       }
       rail.innerHTML = '<div class="champ-card">'
         + '<div class="cc-top"><img class="sq" src="' + esc(c.square) + '" alt="' + esc(c.name) + '" width="52" height="52">'
-        + '<div><strong>' + esc(c.name) + '</strong><small>' + esc(c.title) + ' · ' + esc(c.role) + '</small></div>'
+        + '<div><strong>' + esc(c.name) + '</strong><small>' + esc(c.title) + ' · ' + esc(posLabel(c)) + ' · ' + esc(c.role) + '</small></div>'
         + '<span class="tier ' + (c.tier === 'S+' ? 'splus' : c.tier === 'S' ? 's' : 'a') + '" style="margin-left:auto">' + esc(c.tier) + '</span></div>'
         + '<div class="cc-stats"><div><b>' + (champScore(c) == null ? '—' : champScore(c) + '점') + '</b><span>NEXA 평가 점수</span></div>'
         + '<div><b>' + esc(c.tier) + '</b><span>에디터 추천 티어</span></div>'
         + '<div><b style="font-size:11.5px">' + esc(c.bestAug) + '</b><span>1순위 증강(편집)</span></div></div>'
         + '<div class="core">' + core + '</div>'
-        + '<button type="button" class="btn btn-gold btn-wide" data-open-champ="' + esc(c.id) + '" onclick="openModal(\'' + c.id + '\', this)">상세 빌드 보기</button>'
+        + '<button type="button" class="btn btn-gold btn-wide" data-open-champ="' + esc(c.id) + '" onclick="openModal(\'' + c.id + '\', this)">빌드·룬·카운터 보기</button>'
         + '</div>';
     }
     renderLckTables();
@@ -1704,11 +2103,26 @@
 
   /* ---------------- 모달 ---------------- */
 
-  function openModal(id, opener) {
+  function counterRowsHtml(c, kind) {
+    var rows = (c.counters && c.counters[kind]) || [];
+    var html = '';
+    for (var i = 0; i < rows.length; i++) {
+      var other = byId(rows[i].id);
+      if (!other) continue;
+      html += '<button type="button" class="counter-row" data-open-champ="' + esc(other.id) + '" data-counter-champ="' + esc(other.id) + '"'
+        + ' aria-label="' + esc(other.name) + ' 상세 보기 · ' + (kind === 'hard' ? '상대하기 어려운 챔피언' : '상대하기 수월한 챔피언') + '">'
+        + '<img src="' + esc(other.square) + '" alt="" data-fb="' + esc(other.name) + '" width="34" height="34" loading="lazy" decoding="async">'
+        + '<span class="ct-main"><b>' + esc(other.name) + '</b> <span class="tier ' + (other.tier === 'S+' ? 'splus' : other.tier === 'S' ? 's' : 'a') + '">' + esc(other.tier) + '</span>'
+        + '<small>' + esc(rows[i].why) + '</small></span><span class="row-chev" aria-hidden="true">›</span></button>';
+    }
+    return html || '<p class="slot-ref">편집 근거를 확인하지 못했습니다.</p>';
+  }
+  function openModal(id, opener, opts) {
     var c = byId(id);
     if (!c) return;
     state.modal = id;
-    state.opener = opener || null;
+    if (opener) state.opener = opener;
+    if (opts && opts.build && c.builds[opts.build]) state.build = opts.build;
     state.build = state.build && c.builds[state.build] ? state.build : 'base';
     var b = c.builds[state.build] || c.builds.base;
     var augTop = [];
@@ -1749,32 +2163,56 @@
       : '<span class="tree-item"><span>확인된 3코어 없음</span></span>';
     var augRows = '';
     for (var a = 0; a < augTop.length; a++) {
-      augRows += '<div class="augrow"><span class="mono" style="color:var(--text-3)">' + (a + 1) + '</span>'
+      augRows += '<button type="button" class="augrow" data-aug-use="' + esc(augTop[a][0]) + '" data-aug-champ="' + esc(c.id) + '"'
+        + ' aria-label="' + esc(augTop[a][0]) + ' — ' + esc(c.name) + '와 함께 3택 비교기에 넣기">'
+        + '<span class="mono" style="color:var(--text-3)">' + (a + 1) + '</span>'
         + '<span>' + esc(augTop[a][0]) + '</span>'
         + '<span class="bar"><i style="width:' + Math.max(10, Math.min(100, Math.round((augTop[a][1] - 70) / 30 * 100))) + '%"></i></span>'
-        + '<em>' + augTop[a][1] + '</em></div>';
+        + '<em>' + augTop[a][1] + '</em></button>';
     }
-    var share = champHash(c.id);
+    var share = champHash(c.id, state.build, opts && opts.sec);
+    var runes = c.runes || {};
+    var sc = champScore(c);
     document.getElementById('modal-box').innerHTML = '<div class="m-hero">'
       + '<img src="' + esc(c.splash) + '" alt="' + esc(c.name) + ' 스플래시" loading="lazy" decoding="async">'
       + '<button type="button" class="m-close" data-close="1" aria-label="닫기">✕</button>'
       + '<div class="m-title"><img src="' + esc(c.square) + '" alt="" width="46" height="46">'
-      + '<div><h3 id="m-title">' + esc(c.name) + '</h3><small>' + esc(c.title) + ' · ' + esc(c.role) + ' · ' + esc(c.tier) + ' · 에디터 추천 티어</small></div></div></div>'
+      + '<div><h3 id="m-title">' + esc(c.name) + '</h3><small>' + esc(c.title) + ' · ' + esc(posLabel(c)) + ' · ' + esc(c.role) + ' · ' + esc(c.tier) + ' · 에디터 추천 티어</small></div></div></div>'
       + '<div class="m-body">'
       + '<div class="m-actions"><button type="button" class="btn btn-mini" data-copy-link="' + esc(c.id) + '">🔗 링크 복사</button>'
       + '<span class="m-url" title="이 챔피언 상세로 바로 열리는 주소">' + esc(share) + '</span>'
       + '<span class="copy-note" data-copy-note="1" role="status" aria-live="polite"></span></div>'
-      + '<div class="spells"><div class="spell"><img src="' + esc(c.passive.img) + '" alt="' + esc(c.passive.name) + '" width="38" height="38" loading="lazy" decoding="async"><b>P</b></div>'
+      + '<nav class="m-nav" aria-label="챔피언 상세 목차">'
+      + '<button type="button" data-sec="overview">개요</button><button type="button" data-sec="build">빌드</button>'
+      + '<button type="button" data-sec="rune">추천 룬</button><button type="button" data-sec="aug">증강 순위</button>'
+      + '<button type="button" data-sec="counter">카운터</button></nav>'
+      + '<section class="m-sec" id="m-sec-overview"><h4>개요</h4>'
+      + '<div class="ov-grid"><div><b>' + esc(c.tier) + '</b><span>에디터 추천 티어</span></div>'
+      + '<div><b>' + (sc == null ? '—' : sc + '점') + '</b><span>NEXA 평가 점수</span></div>'
+      + '<div><b>' + esc(posLabel(c)) + '</b><span>포지션 · ' + esc(c.role) + '</span></div>'
+      + '<div><b style="font-size:12px">' + esc(c.bestAug) + '</b><span>1순위 증강(편집)</span></div></div>'
+      + '<div class="spells" style="margin-top:10px"><div class="spell"><img src="' + esc(c.passive.img) + '" alt="' + esc(c.passive.name) + '" width="38" height="38" loading="lazy" decoding="async"><b>P</b></div>'
       + spells + '<span class="spell-names">' + c.spells.map(function (x) { return esc(x.name); }).join(' · ') + '</span></div>'
-      + '<div class="mod-grid"><div><span>가하는 피해</span><b>' + esc(c.mod.dealt) + '</b></div><div><span>받는 피해</span><b>' + esc(c.mod.taken) + '</b></div>'
+      + '<div class="mod-grid" style="margin-top:10px"><div><span>가하는 피해</span><b>' + esc(c.mod.dealt) + '</b></div><div><span>받는 피해</span><b>' + esc(c.mod.taken) + '</b></div>'
       + '<div><span>스킬 가속</span><b>' + esc(c.mod.haste) + '</b></div><div><span>회복·보호막</span><b>' + esc(c.mod.heal) + '</b></div></div>'
-      + '<div class="build-wrap">'
+      + '<p class="sec-note">칼바람 밸런스 보정치입니다. 점수·티어는 NEXA 에디터 평가이며 실경기 승률이 아닙니다.</p></section>'
+      + '<section class="m-sec" id="m-sec-build"><h4>추천 빌드</h4><div class="build-wrap">'
       + '<div><div class="bd-head"><b>첫 2코어</b><span>' + esc(b.label) + ' 기준 · 순서가 고정인 두 칸</span></div><div class="tree">' + coreItems + '</div></div>'
       + '<div><div class="bd-head"><b>3코어 · 상황별 가변</b><span>상대 조합·고른 증강에 따라 바꾸는 칸</span></div><div class="tree is-flex">' + flexHtml + '</div>'
       + '<div class="flex-grid">' + builds + '</div>'
-      + '<p class="slot-ref">카드를 누르면 그 증강 빌드의 첫 2코어·3코어로 바뀝니다.</p></div>'
-      + '</div>'
-      + '<div><p class="hint" style="margin-bottom:6px">' + esc(c.name) + ' 증강 순위(편집 추천 · 실경기 표본 없음)</p><div class="auglist">' + augRows + '</div></div>'
+      + '<p class="slot-ref">카드를 누르면 그 증강 빌드의 첫 2코어·3코어로 바뀌고 주소(#champ=' + esc(c.id.toLowerCase()) + '/build-…)도 함께 바뀝니다.</p></div>'
+      + '</div></section>'
+      + '<section class="m-sec" id="m-sec-rune"><h4>추천 룬 · 소환사 주문</h4><div class="rune-grid">'
+      + '<div class="rune-cell"><span>핵심 룬</span><b>' + esc(runes.key || '—') + '</b><small>' + esc(runes.note || '') + '</small></div>'
+      + '<div class="rune-cell"><span>주 룬 / 보조 룬</span><b>' + esc(runes.pri || '—') + ' / ' + esc(runes.sec || '—') + '</b>'
+      + '<small>소환사 주문: ' + esc((c.summoners || []).join(' · ') || '—') + '</small></div></div>'
+      + '<p class="sec-note">솔로 랭크 기준 NEXA 편집 추천입니다(실경기 표본 아님). 증바람에서는 고른 증강과 역할이 겹치는지 확인하세요.</p></section>'
+      + '<section class="m-sec" id="m-sec-aug"><h4>' + esc(c.name) + ' 증강 순위</h4>'
+      + '<p class="hint" style="margin-bottom:6px">편집 추천 · 실경기 표본 없음 · 행을 누르면 이 챔피언과 함께 비교기에 들어갑니다</p><div class="auglist">' + augRows + '</div></section>'
+      + '<section class="m-sec" id="m-sec-counter"><h4>카운터 · 상성</h4><div class="counter-grid">'
+      + '<div class="counter-col is-hard"><h5>상대하기 어려운 챔피언</h5>' + counterRowsHtml(c, 'hard') + '</div>'
+      + '<div class="counter-col is-easy"><h5>상대하기 수월한 챔피언</h5>' + counterRowsHtml(c, 'easy') + '</div></div>'
+      + '<p class="sec-note">같은 12챔피언 풀 안에서 스킬 구성만 보고 매긴 NEXA 편집 판단입니다(실경기 승률·표본 아님). 챔피언을 누르면 그 상세로 이동합니다.</p></section>'
       + '<button type="button" class="btn btn-gold btn-wide" data-use="' + esc(c.id) + '">3택 비교기에 이 챔피언 넣기</button>'
       + '<button type="button" class="btn btn-mini" data-report-champ="' + esc(c.id) + '">이 빌드 정보가 틀렸나요? 오류 제보</button>'
       + '</div>';
@@ -1802,12 +2240,37 @@
     for (var cp = 0; cp < copyBtns.length; cp++) {
       copyBtns[cp].addEventListener('click', function () {
         var target = this.getAttribute('data-copy-link');
-        copyText(shareUrl(target), function () {
+        copyText(shareUrl(target, state.build), function () {
           var note = document.querySelector('[data-copy-note]');
           if (note) note.textContent = '복사됨';
           showToast('이 챔피언 상세 주소를 복사했습니다.');
         });
       });
+    }
+    var counterBtns = box.querySelectorAll('[data-counter-champ]');
+    for (var cb = 0; cb < counterBtns.length; cb++) {
+      counterBtns[cb].addEventListener('click', function () { openModal(this.getAttribute('data-counter-champ'), state.opener); });
+    }
+    var secBtns = box.querySelectorAll('[data-sec]');
+    for (var sb = 0; sb < secBtns.length; sb++) {
+      secBtns[sb].addEventListener('click', function () {
+        var sec = this.getAttribute('data-sec');
+        var el = document.getElementById('m-sec-' + sec);
+        if (el && el.scrollIntoView) el.scrollIntoView({ block: 'start' });
+        setHash(champHash(state.modal, state.build, sec));
+      });
+    }
+    var augUseBtns = box.querySelectorAll('[data-aug-use]');
+    for (var au = 0; au < augUseBtns.length; au++) {
+      augUseBtns[au].addEventListener('click', function () {
+        state.pick = this.getAttribute('data-aug-champ');
+        closeModal(true);
+        useAugInCompare(this.getAttribute('data-aug-use'));
+      });
+    }
+    if (opts && opts.sec) {
+      var targetSec = document.getElementById('m-sec-' + opts.sec);
+      if (targetSec && targetSec.scrollIntoView) targetSec.scrollIntoView({ block: 'start' });
     }
     var reportBtns = box.querySelectorAll('[data-report-champ]');
     for (var rb = 0; rb < reportBtns.length; rb++) {
@@ -1825,7 +2288,7 @@
     state.modal = null;
     renderRail();
     render();
-    if (!keepHash) setHash(tabHash(state.tab));
+    if (!keepHash) setHash(currentHash());
     var opener = state.opener;
     state.opener = null;
     var target = null;
@@ -1866,7 +2329,7 @@
     if (focus) document.getElementById('tab-' + name).focus();
     if (!keepHash) {
       if (state.modal) closeModal(true);
-      setHash(tabHash(name));
+      setHash(currentHash(name));
     }
   }
   function onTabKey(e) {
@@ -1882,8 +2345,11 @@
     }
   }
   function setRole(r) { state.role = r; renderTiers(); }
-  function setGrade(g) { state.grade = g; renderAugments(); }
-  function setSort(v) { state.sort = v; renderTiers(); }
+  function setGrade(g) { state.grade = g; renderAugments(); syncHash(); }
+  function setAugCat(c) { state.augCat = c; renderAugments(); syncHash(); }
+  function setAugSort(v) { state.augSort = v; renderAugments(); syncHash(); }
+  function setSoloSort(v) { state.soloSort = v; renderSolo(); syncHash(); }
+  function setSort(v) { state.sort = v; renderChampGrid(); renderTiers(); syncHash(); }
   function loadSample() {
     state.pick = 'Brand';
     state.picks = ['지옥의 전도체', '보석 건틀릿', '마법 미사일'];
@@ -1911,6 +2377,13 @@
   window.setRole = setRole;
   window.setGrade = setGrade;
   window.setSort = setSort;
+  window.setPos = setPos;
+  window.setTierF = setTierF;
+  window.resetFilters = resetFilters;
+  window.setAugCat = setAugCat;
+  window.setAugSort = setAugSort;
+  window.setSoloSort = setSoloSort;
+  window.useAugInCompare = useAugInCompare;
   window.openReport = openReport;
   window.closeReport = closeReport;
   window.copyReport = copyReport;
@@ -1937,8 +2410,12 @@
     document.getElementById('tablist').addEventListener('keydown', onTabKey);
     document.getElementById('modal').addEventListener('keydown', function (e) { trapFocusIn(e, 'modal-box'); });
     document.getElementById('report-modal').addEventListener('keydown', function (e) { trapFocusIn(e, 'report-box'); });
-    document.getElementById('champ-filter').addEventListener('input', function (e) { state.q = e.target.value; renderTiers(); });
-    document.getElementById('aug-q').addEventListener('input', function (e) { state.augq = e.target.value; renderAugments(); });
+    document.getElementById('champ-filter').addEventListener('input', function (e) {
+      state.q = e.target.value; state.champq = state.q; syncFilterInputs();
+      renderChampGrid(); renderTiers(); renderFilters(); syncHash();
+    });
+    document.getElementById('aug-q').addEventListener('input', function (e) { state.augq = e.target.value; renderAugments(); syncHash(); });
+    document.getElementById('solo-q').addEventListener('input', function (e) { state.soloQ = e.target.value; renderSolo(); syncHash(); });
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape') return;
       var rep = document.getElementById('report-modal');
@@ -1973,6 +2450,7 @@
     }, true);
     window.__LOL_IMG_FB__ = applyImgFallback;
 
+    renderFilters();
     renderChampGrid();
     renderTiers();
     renderAugments();
@@ -1980,29 +2458,51 @@
     renderLckTables();
     render();
 
+    function parseChampHash(raw) {
+      var m = /^champ=([^/]+)(?:\/(.*))?$/i.exec(raw);
+      if (!m) return null;
+      var opts = {};
+      var parts = m[2] ? m[2].split('/') : [];
+      for (var i = 0; i < parts.length; i++) {
+        if (parts[i].indexOf('build-') === 0) opts.build = parts[i].slice(6);
+        else if (parts[i].indexOf('sec-') === 0) opts.sec = parts[i].slice(4);
+      }
+      var id = null;
+      try { id = resolveChampId(decodeURIComponent(m[1])); } catch (e) { id = resolveChampId(m[1]); }
+      return { id: id, raw: m[1], opts: opts };
+    }
+    function applyTabHash(raw) {
+      var seg = raw.split('/');
+      var name = seg[0].slice(4);
+      if (TABS.indexOf(name) === -1) return false;
+      applyHashParts(name, seg.slice(1));
+      syncFilterInputs();
+      renderFilters(); renderChampGrid(); renderTiers(); renderAugments(); renderSolo();
+      setTab(name, false, true);
+      return true;
+    }
+
     var raw = String(location.hash || '').replace(/^#/, '');
-    var champLink = /^champ=(.+)$/i.exec(raw);
+    var champLink = parseChampHash(raw);
     if (champLink) {
-      var linkedId = resolveChampId(decodeURIComponent(champLink[1]));
       setTab('mayhem', false, true);
-      if (linkedId) {
-        setHash(champHash(linkedId));
-        openModal(linkedId, null);
+      if (champLink.id) {
+        openModal(champLink.id, null, champLink.opts);
       } else {
         setHash(tabHash('mayhem'));
-        showToast('링크의 챔피언을 찾지 못했습니다: ' + champLink[1]);
+        showToast('링크의 챔피언을 찾지 못했습니다: ' + champLink.raw);
       }
-    } else if (raw === 'tab-augments' || raw === 'tab-solo' || raw === 'tab-lck') {
-      setTab(raw.slice(4), false, true);
+    } else if (raw.indexOf('tab-') === 0 && applyTabHash(raw)) {
+      /* 딥링크 탭·필터 적용 완료 */
     } else {
       setTab('mayhem', false, true);
     }
     window.addEventListener('hashchange', function () {
       var h = String(location.hash || '').replace(/^#/, '');
-      var m = /^champ=(.+)$/i.exec(h);
-      if (m) {
-        var cid = resolveChampId(decodeURIComponent(m[1]));
-        if (cid && state.modal !== cid) openModal(cid, null);
+      var link = parseChampHash(h);
+      if (link) {
+        if (link.id && state.modal !== link.id) openModal(link.id, null, link.opts);
+        else if (link.id && link.opts.sec) openModal(link.id, null, link.opts);
         return;
       }
       if (!h) {
@@ -2011,10 +2511,8 @@
         return;
       }
       if (h.indexOf('tab-') !== 0) return;
-      var name = h.slice(4);
-      if (TABS.indexOf(name) === -1) return;
       if (state.modal) closeModal(true);
-      setTab(name, false, true);
+      applyTabHash(h);
     });
   }
   init();
