@@ -2893,6 +2893,26 @@
       "en": "ANANTA",
       "zh-Hant": "無限大"
     },
+    "search.clear_query": {
+      "ko": "검색어 지우기",
+      "en": "Clear search",
+      "zh-Hant": "清除搜尋"
+    },
+    "search.empty_suggest": {
+      "ko": "혹시 이걸 찾으셨나요?",
+      "en": "Did you mean:",
+      "zh-Hant": "您是不是要找："
+    },
+    "search.load_failed": {
+      "ko": "검색 목록을 불러오지 못했습니다.",
+      "en": "Could not load the search index.",
+      "zh-Hant": "無法載入搜尋索引。"
+    },
+    "search.retry": {
+      "ko": "다시 시도",
+      "en": "Retry",
+      "zh-Hant": "重試"
+    },
     "search.tip": {
       "ko": "초성·영문·약칭 모두 됩니다 (예: ㄹ, lol, 증바람)",
       "en": "Initials, English and short names all work (e.g. ㄹ, lol, mayhem)",

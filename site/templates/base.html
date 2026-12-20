@@ -90,14 +90,17 @@
           data-label-recent="{{SEARCH_RECENT_LABEL}}"
           data-label-popular="{{SEARCH_POPULAR_LABEL}}"
           data-label-clear="{{SEARCH_CLEAR_ALL}}"
-          data-label-tip="{{SEARCH_TIP}}">
+          data-label-tip="{{SEARCH_TIP}}"
+          data-label-empty-suggest="{{SEARCH_EMPTY_SUGGEST}}"
+          data-label-load-failed="{{SEARCH_LOAD_FAILED}}"
+          data-label-retry="{{SEARCH_RETRY}}">
       <label class="visually-hidden" for="q-overlay">{{SEARCH_LABEL}}</label>
       <div class="quick-search-field">
         <span class="quick-search-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
         <input id="q-overlay" type="search" name="q" data-search-input placeholder="{{SEARCH_PLACEHOLDER}}"
                aria-label="{{SEARCH_LABEL}}" aria-expanded="false" aria-controls="q-overlay-results"
                role="combobox" aria-autocomplete="list">
-        <button class="quick-search-clear" type="button" data-search-clear hidden aria-label="{{SEARCH_CLOSE}}">×</button>
+        <button class="quick-search-clear" type="button" data-search-clear hidden aria-label="{{SEARCH_CLEAR_QUERY}}">×</button>
       </div>
       <p class="quick-search-hint">{{SEARCH_HINT}}</p>
       <div class="quick-search-panel" data-search-panel>
