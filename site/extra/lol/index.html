@@ -742,6 +742,10 @@
   @media (prefers-reduced-motion: reduce) {
     .row, .srow, .aug, .cp-btn, .chip { transition: none !important; transform: none !important; }
   }
+  .nx-intro-more { margin-top: 8px; max-width: 68ch; }
+  .nx-intro-more summary { cursor: pointer; font-size: 12px; font-weight: 700; color: var(--text-3, #666); padding-block: 4px; }
+  .nx-intro-more summary:hover { color: var(--text-2, #444); }
+  .nx-intro-more > p { margin: 4px 0 0; font-size: 12.5px; line-height: 1.65; color: var(--text-2, #444); }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -786,8 +790,12 @@
     <div>
       <p class="eyebrow">리그 오브 레전드 · 증바람 ARAM MAYHEM · 26.24</p>
       <h1>챔피언 <em>티어 · 빌드 · 카운터</em></h1>
-      <p class="lede">포지션·티어로 챔피언을 좁히고, 행을 눌러 빌드·추천 룬·카운터를 확인하세요. 게임에 뜬 증강 3개를 넣으면 추천 순위와 이유가 바로 나옵니다.</p>
-      <p class="eval-note"><b>점수·티어·포지션·추천 룬·카운터는 NEXA 에디터 평가 값입니다(실경기 표본·공식 승률 아님, 카운터는 같은 12챔피언 풀 기준).</b> 실제 경기 데이터 연동 시 승률·픽률·밴률이 별도 표기됩니다.</p>
+      <p class="lede">리그 오브 레전드 챔피언 티어·빌드·추천 룬·카운터와 증강 3택 비교기를 한 화면에서 확인하세요.</p>
+      <details class="nx-intro-more">
+        <summary>점수·티어는 NEXA 에디터 평가 · 공식 승률 아님 — 자세히</summary>
+        <p>포지션·티어로 챔피언을 좁히고, 행을 눌러 빌드·추천 룬·카운터를 확인하세요. 게임에 뜬 증강 3개를 넣으면 추천 순위와 이유가 바로 나옵니다.</p>
+        <p class="eval-note"><b>점수·티어·포지션·추천 룬·카운터는 NEXA 에디터 평가 값입니다(실경기 표본·공식 승률 아님, 카운터는 같은 12챔피언 풀 기준).</b> 실제 경기 데이터 연동 시 승률·픽률·밴률이 별도 표기됩니다.</p>
+      </details>
     </div>
   </div>
 </section>

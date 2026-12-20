@@ -811,6 +811,13 @@ body[data-page="hub"] .nx-top:not(.is-scrolled) .nx-search-btn { display: none; 
 .nx-genretabs { max-width: 100%; overflow-x: auto; scrollbar-width: none;
   mask-image: linear-gradient(90deg, #000 92%, transparent); }
 html[data-theme="light"] .nx-tag--wait { color: #b45309; }
+/* 056-C 밝은 테마 대비: ok 태그는 다크용 #6ee7b7(흰 배경 1.52) → #047857(5.48, 틴트 위 5.25).
+   태그·표 경계는 alpha .08~.14(대비 1.18~1.35)라 밝은 배경에서 안 보여 .28(1.86)로 상향
+   (장식 구분선이라 비텍스트 3:1 대상은 아님 — 강제 시 alpha .47 필요). */
+html[data-theme="light"] .nx-tag--ok { color: #047857; }
+html[data-theme="light"] .nx-tag { border-color: color-mix(in srgb, var(--text, #0f172a) 28%, transparent); }
+html[data-theme="light"] .nx-table th,
+html[data-theme="light"] .nx-table td { border-top-color: color-mix(in srgb, var(--text, #0f172a) 28%, transparent); }
 /* 독립 허브에서도 쓰는 공통 상태 UI (style.css에서 이식) */
 .nx-state-empty, .nx-state-error, .nx-state-loading {
   border-radius: var(--nx-radius-sm, 10px);
