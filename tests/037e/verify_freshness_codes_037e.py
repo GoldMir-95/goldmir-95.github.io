@@ -117,7 +117,8 @@ def main() -> int:
                f"[D] {k} 공식 URL 없음 확인", v["src"])
 
     html = H.html_of(ctx, "co-list")
-    ok(len(re.findall(r'<p class="co-fresh" data-stale="', html)) == 35, "[A] 활성 카드 35건 모두 기준일 줄 표시",
+    # 048-E: 구 원신 허브에만 있던 제보 코드 2건(GS73XANALH·GS73XANLRT)을 공용 ACTIVE에 흡수해 35 → 37건.
+    ok(len(re.findall(r'<p class="co-fresh" data-stale="', html)) == 37, "[A] 활성 카드 37건 모두 기준일 줄 표시",
        str(len(re.findall(r'<p class="co-fresh" data-stale="', html))))
     ok('data-checked="2026-12-17 09:20 KST"' in html, "[A] 카드에 전체 페이지 점검 시각 데이터 속성")
     ok("기준일 " in html and "기준일 12-17 09:20" in html, "[A] 메모 날짜/전체 점검 시각 기준일 표시")

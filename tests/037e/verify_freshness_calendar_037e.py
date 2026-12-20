@@ -27,6 +27,8 @@ import harness as H  # noqa: E402
 KST = datetime.timezone(datetime.timedelta(hours=9))
 RECHECKED = {"g-quest", "t-patch"}
 RECHECKED_1220 = {"s-code", "s-maint", "s-open", "w-maint", "w-open", "p-code"}
+# 048-E: 공식 확인 활성 쿠폰(TSARITSASCALLTOARMS)은 공용 데이터에서 자동 파생된 일정 — 기준일은 VERIFIED_AT.
+AUTO_DERIVED = {"code-auto-genshin-TSARITSASCALLTOARMS"}
 
 
 def ms(y: int, mo: int, d: int, h: int, mi: int = 0) -> int:
@@ -75,19 +77,19 @@ def main() -> int:
     # ------------------------------------------------------------ A/B/C/D/E/F
     ctx = H.calendar_ctx(ms(2026, 12, 20, 0, 2), {})
     fr = freshness(ctx)
-    ok(len(fr) == 23, "[A] 캘린더 일정 23건 모두 freshness 조회", str(len(fr)))
-    ok(len(fr) == 23 and all(f["checked"].endswith("KST") for f in fr), "[A] 모든 일정에 확인 시각(checked) 존재")
+    ok(len(fr) == 24, "[A] 캘린더 일정 24건(파생 코드 1건 포함) 모두 freshness 조회", str(len(fr)))
+    ok(len(fr) == 24 and all(f["checked"].endswith("KST") for f in fr), "[A] 모든 일정에 확인 시각(checked) 존재")
     re_ids = {f["id"] for f in fr if f["checked"] == "2026-12-17 09:20 KST"}
-    ok(re_ids == RECHECKED, "[A] 12-17 09:20 재확인 2건", str(sorted(re_ids)))
+    ok(re_ids == RECHECKED | AUTO_DERIVED, "[A] 12-17 09:20 기준 2건 + 자동 파생 쿠폰 일정 1건", str(sorted(re_ids)))
     re1220 = {f["id"] for f in fr if f["checked"] == "2026-12-20 14:04 KST"}
     ok(re1220 == RECHECKED_1220, "[A] 12-20 재확인 6건(명조 4.0·스타레일 4.8·실버 코드)", str(sorted(re1220)))
-    ok(all(f["checked"] == "2026-12-16 10:00 KST" for f in fr if f["id"] not in RECHECKED | RECHECKED_1220) and len(fr) == 23,
+    ok(all(f["checked"] == "2026-12-16 10:00 KST" for f in fr if f["id"] not in RECHECKED | RECHECKED_1220 | AUTO_DERIVED) and len(fr) == 24,
        "[A] 나머지 15건은 12-16 10:00 기준")
 
     stale_upcoming = {f["id"] for f in fr if f["stale"] and not f["past"]}
     ok(stale_upcoming == {"g-code2", "k-code"}, "[B] 12-20 00:02 기준 확인 필요(진행 예정) 2건(p-code 12-20 재확인으로 해소)",
        str(sorted(stale_upcoming)))
-    ok(len(fr) == 23 and all(f["days"] == (3 if f["t"] == "code" else 7) for f in fr),
+    ok(len(fr) == 24 and all(f["days"] == (3 if f["t"] == "code" else 7) for f in fr),
        "[C] 기준 일수: 코드 만료 3일 · 그 밖의 일정 7일")
 
     up = H.html_of(ctx, "upcoming")

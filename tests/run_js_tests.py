@@ -1186,7 +1186,33 @@ def run_shared_data() -> int:
     if not (split["activeLen"] and split["expiredLen"] and split["consistent"] and split["activeMatches"]):
         problems.append(f"분리 결과 불일치(원본 변형·판정 불일치·활성 수 불일치): {split}")
 
-    print(f"[js] nexa-shared-data.js — 활성 {len(meta['active'])} · 만료 {len(meta['expired'])} · 중복 0 · 만료4단계·차감·목록분리 {'OK' if not problems else '오류'}")
+    # 048-E: 허브 쿠폰 SSOT(hubCodes) · calendar/MY 일정 단일화(events · 코드 만료일 파생)
+    web = json.loads(ctx.eval(r'''(function () {
+      var C = window.NEXA_CODES;
+      var now = new Date("2026-12-20T15:00:00+09:00");
+      var sr = C.hubCodes ? C.hubCodes("starrail", now) : { active: [], soft: [], expired: [] };
+      function codes(list) { return list.map(function (r) { return r.code.code; }); }
+      var evs = C.events || [], byId = {};
+      for (var i = 0; i < evs.length; i++) byId[evs[i].id] = evs[i];
+      return JSON.stringify({
+        hasHub: typeof C.hubCodes === "function", hasBuild: typeof C.buildEvents === "function",
+        srActive: codes(sr.active), srExpired: codes(sr.expired),
+        evLen: evs.length,
+        pStart: byId["p-code"] && byId["p-code"].start,
+        g2Start: byId["g-code2"] && byId["g-code2"].start,
+        kStart: byId["k-code"] && byId["k-code"].start,
+        auto: byId["code-auto-genshin-TSARITSASCALLTOARMS"] && byId["code-auto-genshin-TSARITSASCALLTOARMS"].start
+      });
+    })()'''))
+    if not web["hasHub"] or not web["hasBuild"]:
+        problems.append("048-E hubCodes/buildEvents API 누락")
+    if "NS4DU8AAGXBP" in web["srActive"] or "NS4DU8AAGXBP" not in web["srExpired"]:
+        problems.append(f"048-E NS4DU8AAGXBP 스타레일 허브 분류 오류: {web}")
+    if not web["evLen"] or web["pStart"] != "2026-12-22T00:59" or web["g2Start"] != "2026-12-30" \
+            or web["kStart"] != "2026-12-31" or web["auto"] != "2027-01-16T00:59":
+        problems.append(f"048-E 일정 파생 오류: {web}")
+
+    print(f"[js] nexa-shared-data.js — 활성 {len(meta['active'])} · 만료 {len(meta['expired'])} · 중복 0 · 만료4단계·차감·목록분리·허브SSOT·일정파생 {'OK' if not problems else '오류'}")
     for problem in problems:
         print(f"[js] 실패: {problem}", file=sys.stderr)
     return 0 if not problems else 1
@@ -2159,11 +2185,26 @@ def run_ux_regressions() -> int:
     maple_html = (ROOT / "site" / "extra" / "maplestory" / "index.html").read_text(encoding="utf-8")
     if "현재 1.2.422" not in maple_html or "패치 미리보기" in maple_html:
         problems.append("045-C 메이플 1.2.422 적용 표기 누락/미리보기 잔존")
-    genshin_html = (ROOT / "site" / "extra" / "genshin" / "index.html").read_text(encoding="utf-8")
-    ok_block = genshin_html.split("var CODES_OK = [")[1].split("];")[0]
-    dead_block = genshin_html.split("var CODES_DEAD = [")[1].split("];")[0]
-    if "POYMANSXF877" in ok_block or "POYMANSXF877" not in dead_block:
+    # 048-E: 허브는 인라인 코드 목록을 두지 않고 nexa-shared-data.js 한 곳에서 읽습니다.
+    shared_src = (JS / "nexa-shared-data.js").read_text(encoding="utf-8")
+    shared_ok = shared_src.split("var ACTIVE = [")[1].split("\n  ];")[0]
+    shared_dead = shared_src.split("var EXPIRED = [")[1].split("\n  ];")[0]
+    if "POYMANSXF877" in shared_ok or "POYMANSXF877" not in shared_dead:
         problems.append("045-C 원신 만료 코드 POYMANSXF877 강등 실패")
+    for slug in ("genshin", "wuwa", "starrail"):
+        hub_html = (ROOT / "site" / "extra" / slug / "index.html").read_text(encoding="utf-8")
+        if "nexa-shared-data.js" not in hub_html or "NEXA_CODES.hubCodes" not in hub_html:
+            problems.append(f"048-E {slug} 허브가 공용 쿠폰 데이터를 읽지 않음")
+        for legacy in ("var CODES_OK = [", "var CODES_SOFT = [", "var CODES_DEAD = [",
+                       "var CODES_ACTIVE = [", "var CODES_EXPIRED = ["):
+            if legacy in hub_html:
+                problems.append(f"048-E {slug} 허브에 인라인 코드 목록 잔존: {legacy}")
+    for slug in ("calendar", "my"):
+        page_html = (ROOT / "site" / "extra" / slug / "index.html").read_text(encoding="utf-8")
+        if "NEXA_CODES.events" not in page_html:
+            problems.append(f"048-E {slug} 가 공용 일정 소스를 읽지 않음")
+        if "var EVENTS = [" in page_html:
+            problems.append(f"048-E {slug} 에 일정 목록 사본 잔존")
     apps = json.loads((ROOT / "data" / "apps.json").read_text(encoding="utf-8"))
     for slug, expected in (("tft", "2026-12-20"), ("arc-raiders", "2026-12-20"),
                            ("silver-palace", "2026-12-16"), ("wuwa", "2026-12-20"),

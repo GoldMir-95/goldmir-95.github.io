@@ -19,6 +19,7 @@ import json
 import os
 import re
 import sys
+from datetime import datetime, timedelta, timezone
 from html.parser import HTMLParser
 from pathlib import Path
 from xml.etree import ElementTree
@@ -858,7 +859,7 @@ def check_today_stats(site: "builder.Site") -> None:
     # 원본 소스 블록 마커가 살아 있는지 확인(정상적인 '오늘 일정 0건'과 마커 파손을 구분)
     source_blocks = [
         ("codes", "var ACTIVE = [", "[", builder.SITE / "static" / "js" / "nexa-shared-data.js"),
-        ("calendar", "var EVENTS = [", "[", None),
+        ("calendar", "var EVENTS = [", "[", builder.SITE / "static" / "js" / "nexa-shared-data.js"),
         ("feed", "var ITEMS = [", "[", None),
         ("my", "var TASKS = {", "{", None),
     ]
@@ -980,6 +981,441 @@ def check_hub_snapshots() -> None:
             errors.append(f"{name}: 활성 코드 개수를 번역문에 고정하지 마세요")
 
 
+# --------------------------------------------------------------------------- 048-E 쿠폰 SSOT 정합성
+# 042-E(#79)·043-E(#85)의 check_coupon_consistency()는 게임 허브 HTML 의 인라인
+# `var CODES_* = [` 배열을 읽습니다. 048-E 에서 원신·명조·스타레일 허브는 인라인 목록 없이
+# NEXA_CODES.hubCodes() 로 공용 데이터(nexa-shared-data.js)를 그리므로, 같은 이름의 검사를
+# 공용 데이터 방식으로 다시 정의합니다. 파이썬은 파일에서 뒤에 정의된 함수를 쓰므로
+# #79/#85 가 함께 병합돼도 이 검사가 실행됩니다.
+_KST = timezone(timedelta(hours=9))
+_HUB_COUPON_SPECS: dict[str, dict] = {
+    "genshin": {
+        "helpers": ("esc", "codeExpiryNote", "codeUntilText", "renderCodes"),
+        "containers": {"code-active": "active", "code-soft": "soft", "code-expired": "expired"},
+        "counts": {"tabcount-codes": "active", "rail-code-count": "active개"},
+        "rail": ("rail-codes", 4),
+    },
+    "starrail": {
+        "helpers": ("esc", "srCodeTag", "renderCodes"),
+        "containers": {"code-active": "active+soft", "code-expired": "expired"},
+        "counts": {"tabcount-codes": "active", "code-count": "active개 활성",
+                   "rail-code-count": "active개", "code-dead-count": "expired개"},
+        "rail": ("rail-codes", 6),
+    },
+    "wuwa": {
+        "helpers": ("esc", "renderCodes"),
+        "containers": {"code-active": "active+soft", "code-expired": "expired"},
+        "counts": {"tabcount-codes": "active"},
+    },
+}
+_LEGACY_HUB_COUPON_VARS = ("CODES_OK", "CODES_SOFT", "CODES_DEAD", "CODES_ACTIVE", "CODES_EXPIRED")
+_coupon_consistency_checked = False
+
+
+def _extract_js_function(src: str, name: str) -> str | None:
+    """`function name(...) { ... }` 한 덩어리를 문자열·주석·정규식 리터럴을 건너뛰며 꺼냅니다."""
+    m = re.search(r"function\s+" + re.escape(name) + r"\s*\(", src)
+    if not m:
+        return None
+    start = src.find("{", m.end())
+    if start < 0:
+        return None
+    depth = 0
+    j = start
+    n = len(src)
+    while j < n:
+        ch = src[j]
+        nxt = src[j + 1] if j + 1 < n else ""
+        if ch == "/" and nxt == "/":
+            nl = src.find("\n", j)
+            j = n if nl < 0 else nl
+            continue
+        if ch == "/" and nxt == "*":
+            end = src.find("*/", j + 2)
+            j = n if end < 0 else end + 2
+            continue
+        if ch in "\"'`":
+            quote = ch
+            j += 1
+            while j < n:
+                if src[j] == "\\":
+                    j += 2
+                    continue
+                if src[j] == quote:
+                    j += 1
+                    break
+                j += 1
+            continue
+        if ch == "/":
+            k = j - 1
+            while k >= 0 and src[k] in " \t\r\n":
+                k -= 1
+            if k < 0 or src[k] in "(=:[,!&|?{};+-*%<>~^":
+                j += 1
+                in_class = False
+                while j < n:
+                    if src[j] == "\\":
+                        j += 2
+                        continue
+                    if src[j] == "[":
+                        in_class = True
+                    elif src[j] == "]":
+                        in_class = False
+                    elif src[j] == "/" and not in_class:
+                        j += 1
+                        break
+                    elif src[j] == "\n":
+                        break
+                    j += 1
+                continue
+        if ch == "{":
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+            if depth == 0:
+                return src[m.start():j + 1]
+        j += 1
+    return None
+
+
+def _coupon_shared_arrays() -> tuple[list[dict], list[dict]]:
+    text = read(ROOT / "site" / "static" / "js" / "nexa-shared-data.js")
+    arrays: list[list[dict]] = []
+    for name in ("ACTIVE", "EXPIRED"):
+        m = re.search(r"var\s+" + name + r"\s*=\s*(\[.*?\n\s*\]);", text, re.S)
+        if not m:
+            errors.append(f"nexa-shared-data.js: {name} 배열을 찾지 못했습니다")
+            arrays.append([])
+            continue
+        try:
+            val = json.loads(m.group(1))
+        except json.JSONDecodeError as exc:
+            errors.append(f"nexa-shared-data.js: {name} JSON 파싱 오류 — {exc}")
+            val = []
+        arrays.append(val if isinstance(val, list) else [])
+    return arrays[0], arrays[1]
+
+
+def _coupon_exact_ms(c: dict) -> int | None:
+    raw = c.get("expireAt") or ""
+    ends = c.get("ends")
+    if not raw and isinstance(ends, str) and "T" in ends:
+        raw = ends
+    if not raw or "T" not in str(raw):
+        return None
+    s = str(raw)
+    if not re.search(r"(Z|[+-]\d{2}:?\d{2})$", s):
+        s += "+09:00"
+    try:
+        return int(datetime.fromisoformat(s.replace("Z", "+00:00")).timestamp() * 1000)
+    except ValueError:
+        return None
+
+
+def _coupon_date_only(c: dict) -> str:
+    raw = c.get("expireDate") or ""
+    if raw:
+        return str(raw)[:10]
+    ends = c.get("ends")
+    if isinstance(ends, str) and ends and "T" not in ends:
+        return ends[:10]
+    return ""
+
+
+def _coupon_expiry_boundary_ms(c: dict) -> int | None:
+    """활성→만료로 바뀌는 경계 시각(ms). 정확한 시각은 그 시각, 날짜만이면 다음 날 00:00 KST."""
+    exact = _coupon_exact_ms(c)
+    if exact is not None:
+        return exact
+    d = _coupon_date_only(c)
+    if re.fullmatch(r"\d{4}-\d{2}-\d{2}", d):
+        try:
+            day = datetime.strptime(d, "%Y-%m-%d").replace(tzinfo=_KST)
+        except ValueError:
+            return None
+        return int((day + timedelta(days=1)).timestamp() * 1000)
+    return None
+
+
+def _coupon_class(c: dict, now_ms: int) -> str:
+    """nexa-shared-data.js classifyCodeStatus 와 같은 규칙의 독립 분류(검증 기준값)."""
+    if c.get("s") == "dead":
+        return "expired"
+    boundary = _coupon_expiry_boundary_ms(c)
+    if boundary is not None and boundary <= now_ms:
+        return "expired"
+    if c.get("verify"):
+        return "verifying_expiry"
+    if c.get("s") == "official":
+        return "official_active"
+    if c.get("s") == "reported" and (c.get("report") == "success" or c.get("success") is True):
+        return "user_reported_success"
+    return "unverified"
+
+
+def _coupon_baseline(active_arr: list[dict], expired_arr: list[dict], now_ms: int) -> dict[str, dict[str, list[str]]]:
+    """같은 기준 시각에서 공용 데이터를 직접 분류한 게임별 활성·미확인·만료 집합."""
+    groups: dict[str, dict[str, list[str]]] = {}
+    seen: set[tuple[str, str]] = set()
+
+    def add(c: dict, bucket: str, status: str) -> None:
+        g = str(c.get("g") or "")
+        code = str(c.get("code") or "")
+        entry = groups.setdefault(g, {"active": [], "soft": [], "expired": []})
+        if bucket == "expired":
+            entry["expired"].append(code)
+        elif status in ("official_active", "verifying_expiry"):
+            entry["active"].append(code)
+        else:
+            entry["soft"].append(code)
+
+    for c in expired_arr:
+        key = (str(c.get("g") or ""), str(c.get("code") or ""))
+        if key in seen:
+            continue
+        seen.add(key)
+        add(c, "expired", "expired")
+    for c in active_arr:
+        key = (str(c.get("g") or ""), str(c.get("code") or ""))
+        if key in seen:
+            continue
+        seen.add(key)
+        status = _coupon_class(c, now_ms)
+        add(c, "expired" if status == "expired" else "active", status)
+    return groups
+
+
+def _coupon_js_context(shared_text: str, helper_src: str, now_iso: str):
+    import quickjs  # tests/requirements-dev.txt — CI 의 Build and test 는 설치 후 실행합니다
+
+    ctx = quickjs.Context()
+    parts = [
+        "var window = globalThis; window.localStorage = {_d:{},"
+        "getItem:function(k){return this._d[k]===undefined?null:this._d[k];},"
+        "setItem:function(k,v){this._d[k]=String(v);}};",
+        shared_text,
+        "var _els = {}; var document = { getElementById: function(id){"
+        " return _els[id] || (_els[id] = { id: id, innerHTML: '', textContent: '' }); } };",
+        "var __RealDate = Date; var __FIXED = __RealDate.parse(" + json.dumps(now_iso) + ");",
+        "function __FakeDate(a,b,c,d,e,f,g){"
+        " if (!(this instanceof __FakeDate)) return new __RealDate(__FIXED).toString();"
+        " if (arguments.length === 0) return new __RealDate(__FIXED);"
+        " if (arguments.length === 1) return new __RealDate(a);"
+        " if (arguments.length === 2) return new __RealDate(a,b);"
+        " if (arguments.length === 3) return new __RealDate(a,b,c);"
+        " if (arguments.length === 4) return new __RealDate(a,b,c,d);"
+        " if (arguments.length === 5) return new __RealDate(a,b,c,d,e);"
+        " if (arguments.length === 6) return new __RealDate(a,b,c,d,e,f);"
+        " return new __RealDate(a,b,c,d,e,f,g); }",
+        "__FakeDate.prototype = __RealDate.prototype;"
+        "__FakeDate.now = function(){ return __FIXED; };"
+        "__FakeDate.parse = __RealDate.parse; __FakeDate.UTC = __RealDate.UTC;",
+        "Date = __FakeDate;",
+        helper_src,
+    ]
+    ctx.eval("\n".join(parts))
+    return ctx
+
+
+def _coupon_hub_snapshot(slug: str, html: str, shared_text: str, now_iso: str) -> dict:
+    """같은 기준 시각(고정 Date)으로 hubCodes() 결과와 renderCodes() 렌더 결과를 실행합니다."""
+    spec = _HUB_COUPON_SPECS[slug]
+    srcs = []
+    for name in spec["helpers"]:
+        fn = _extract_js_function(html, name)
+        if not fn:
+            return {"error": f"허브 스크립트에서 함수 {name}()를 찾지 못했습니다"}
+        srcs.append(fn)
+    try:
+        ctx = _coupon_js_context(shared_text, "\n".join(srcs), now_iso)
+        hub = json.loads(ctx.eval(
+            "JSON.stringify((function(){"
+            " var h = window.NEXA_CODES.hubCodes(" + json.dumps(slug) + ", new Date());"
+            " function m(list){ return list.map(function(r){ return r.code.code; }); }"
+            " return { active: m(h.active), soft: m(h.soft), expired: m(h.expired) };"
+            "})())"))
+        els = json.loads(ctx.eval("(renderCodes(), JSON.stringify(_els))"))
+    except Exception as exc:  # QuickJS 실행 오류도 빌드 게이트 오류로 보고
+        return {"error": f"QuickJS 실행 오류 — {exc}"}
+    return {"hub": hub, "els": els}
+
+
+def _coupon_container_codes(slug: str, container: str, inner: str) -> list[str]:
+    if slug == "starrail" and container == "code-expired":
+        return re.findall(r'<td class="mono">([A-Z0-9]+)</td>', inner)
+    return re.findall(r"<b>([A-Z0-9]+)</b>", inner)
+
+
+def check_coupon_consistency() -> None:
+    """공용 쿠폰 데이터(nexa-shared-data.js)와 게임 허브 표시가 같은지 검증합니다(048-E).
+
+    · 원신·명조·스타레일 허브는 인라인 목록 없이 NEXA_CODES.hubCodes() 로 공용 데이터를 그려야 합니다.
+    · 같은 기준 시각에서 공용 ACTIVE·EXPIRED 를 직접 분류한 기대값과 hubCodes() 결과, 그리고
+      허브 renderCodes() 가 실제로 그린 목록(활성·미확인·만료)을 비교해 누락·중복·만료 재노출을 검출합니다.
+    · 만료 경계 1분 전/후에도 허브 분류가 공용 분류를 따라가는지 확인합니다.
+    · 실버 팰리스 허브는 공용 공식 활성 코드 안내 일치·만료 코드 비노출을 확인합니다.
+    """
+    global _coupon_consistency_checked
+    if _coupon_consistency_checked:
+        return
+    _coupon_consistency_checked = True
+
+    shared_text = read(ROOT / "site" / "static" / "js" / "nexa-shared-data.js")
+    active_arr, expired_arr = _coupon_shared_arrays()
+
+    for label, arr in (("ACTIVE", active_arr), ("EXPIRED", expired_arr)):
+        counts: dict[tuple[str, str], int] = {}
+        for c in arr:
+            key = (str(c.get("g") or ""), str(c.get("code") or ""))
+            counts[key] = counts.get(key, 0) + 1
+        dupes = sorted(f"{g}:{code}" for (g, code), n in counts.items() if n > 1)
+        if dupes:
+            errors.append(f"nexa-shared-data.js {label} 중복 코드: {', '.join(dupes)}")
+
+    try:
+        import quickjs  # noqa: F401
+    except ImportError:
+        errors.append("check_coupon_consistency: quickjs가 필요합니다 — pip install -r tests/requirements-dev.txt")
+        return
+
+    now_ms = int(datetime.now(timezone.utc).timestamp() * 1000)
+
+    def iso_of(ms: int) -> str:
+        return datetime.fromtimestamp(ms / 1000, _KST).isoformat()
+
+    def verify_at(slug: str, html: str, at_ms: int, at_label: str) -> tuple[dict, dict] | None:
+        spec = _HUB_COUPON_SPECS[slug]
+        base = _coupon_baseline(active_arr, expired_arr, at_ms).get(
+            slug, {"active": [], "soft": [], "expired": []})
+        snap = _coupon_hub_snapshot(slug, html, shared_text, iso_of(at_ms))
+        if "error" in snap:
+            errors.append(f"{slug} 허브 검증 실패({at_label}): {snap['error']}")
+            return None
+        hub, els = snap["hub"], snap["els"]
+        h_active, h_soft, h_exp = hub["active"], hub["soft"], hub["expired"]
+        for label, values in (("활성", h_active), ("미확인", h_soft), ("만료", h_exp)):
+            d = sorted({c for c in values if values.count(c) > 1})
+            if d:
+                errors.append(f"{slug} 허브 {label} 코드 중복({at_label}): {', '.join(d)}")
+        for label, got, want in (("활성", h_active, base["active"]), ("미확인", h_soft, base["soft"]),
+                                 ("만료", h_exp, base["expired"])):
+            gs, ws = set(got), set(want)
+            if gs != ws:
+                errors.append(
+                    f"{slug} 허브 {label} 코드가 공용 분류와 불일치({at_label}) — "
+                    f"허브에만 {sorted(gs - ws)} · 공용에만 {sorted(ws - gs)}")
+        overlap = sorted((set(h_active) | set(h_soft)) & set(h_exp))
+        if overlap:
+            errors.append(f"{slug} 허브 활성·만료 양쪽에 같은 코드({at_label}): {', '.join(overlap)}")
+        reexposed = sorted((set(h_active) | set(h_soft)) & set(base["expired"]))
+        if reexposed:
+            errors.append(f"{slug} 허브 활성·미확인 영역에 만료 코드 재노출({at_label}): {', '.join(reexposed)}")
+
+        for container, kind in spec["containers"].items():
+            inner = (els.get(container) or {}).get("innerHTML", "") or ""
+            rendered = _coupon_container_codes(slug, container, inner)
+            rd = sorted({c for c in rendered if rendered.count(c) > 1})
+            if rd:
+                errors.append(f"{slug} 허브 #{container} 코드 중복 렌더({at_label}): {', '.join(rd)}")
+            expected = {
+                "active": base["active"],
+                "soft": base["soft"],
+                "expired": base["expired"],
+                "active+soft": base["active"] + base["soft"],
+            }[kind]
+            rs, es = set(rendered), set(expected)
+            if rs != es:
+                errors.append(
+                    f"{slug} 허브 #{container} 렌더 불일치({at_label}) — "
+                    f"화면에만 {sorted(rs - es)} · 누락 {sorted(es - rs)}")
+            if kind != "expired":
+                leaked = sorted(rs & set(base["expired"]))
+                if leaked:
+                    errors.append(f"{slug} 허브 #{container} 만료 코드 재노출({at_label}): {', '.join(leaked)}")
+
+        for el_id, pattern in spec["counts"].items():
+            got_text = ((els.get(el_id) or {}).get("textContent") or "").strip()
+            want_text = {
+                "active": str(len(base["active"])),
+                "active개": f"{len(base['active'])}개",
+                "active개 활성": f"{len(base['active'])}개 활성",
+                "expired개": f"{len(base['expired'])}개",
+            }[pattern]
+            if got_text != want_text:
+                errors.append(f"{slug} 허브 카운터 #{el_id} '{got_text}' != 기대 '{want_text}'({at_label})")
+
+        if spec.get("rail"):
+            rail_id, limit = spec["rail"]
+            inner = (els.get(rail_id) or {}).get("innerHTML", "") or ""
+            rendered = _coupon_container_codes(slug, rail_id, inner)
+            want_rail = h_active[:limit]
+            if rendered != want_rail:
+                errors.append(f"{slug} 허브 #{rail_id} 상단 목록 불일치({at_label}) — 화면 {rendered} · 기대 {want_rail}")
+        return base, hub
+
+    hub_html: dict[str, str] = {}
+    for slug in _HUB_COUPON_SPECS:
+        path = ROOT / "site" / "extra" / slug / "index.html"
+        if not path.exists():
+            errors.append(f"{slug} 허브 파일이 없습니다: site/extra/{slug}/index.html")
+            continue
+        html = read(path)
+        hub_html[slug] = html
+        if "assets/js/nexa-shared-data.js" not in html:
+            errors.append(f"{slug} 허브: nexa-shared-data.js를 읽지 않습니다(048-E 공용 쿠폰 SSOT)")
+        if "NEXA_CODES" not in html or not re.search(r"\.hubCodes\(\s*[\"']" + re.escape(slug) + r"[\"']", html):
+            errors.append(f"{slug} 허브: NEXA_CODES.hubCodes(\"{slug}\", …) 호출이 없습니다 — 공용 쿠폰 데이터를 그려야 합니다")
+        for var in _LEGACY_HUB_COUPON_VARS:
+            if re.search(r"var\s+" + var + r"\s*=\s*\[", html):
+                errors.append(f"{slug} 허브: 인라인 쿠폰 목록 var {var} = [ 가 남아 있습니다 — 공용 데이터(nexa-shared-data.js)만 고치세요")
+
+    # 현재 시각 기준: 허브 표시(활성·미확인·만료) = 같은 시각의 공용 분류
+    for slug, html in hub_html.items():
+        verify_at(slug, html, now_ms, iso_of(now_ms))
+
+    # 만료 경계 1분 전/후: 상태가 공용 분류와 함께 넘어가는지(만료 전후 일치·재노출 없음) 확인
+    checked_boundary: dict[str, int] = {}
+    for c in active_arr:
+        slug = str(c.get("g") or "")
+        code = str(c.get("code") or "")
+        if slug not in hub_html or c.get("s") == "dead" or checked_boundary.get(slug, 0) >= 2:
+            continue
+        boundary = _coupon_expiry_boundary_ms(c)
+        if boundary is None:
+            continue
+        checked_boundary[slug] = checked_boundary.get(slug, 0) + 1
+        for delta, phase in ((-60_000, "만료 1분 전"), (60_000, "만료 1분 후")):
+            at_ms = boundary + delta
+            result = verify_at(slug, hub_html[slug], at_ms, f"{code} {phase} {iso_of(at_ms)}")
+            if not result:
+                continue
+            base, hub = result
+            hub_active_all = set(hub["active"]) | set(hub["soft"])
+            if delta < 0:
+                if code not in base["active"] or code not in hub_active_all:
+                    errors.append(f"{slug} 허브: {code} 가 {phase}에 활성으로 표시되지 않습니다")
+            else:
+                if code not in base["expired"] or code in hub_active_all or code not in set(hub["expired"]):
+                    errors.append(f"{slug} 허브: {code} 가 {phase}에 만료로 넘어가지 않았습니다(만료 재노출 위험)")
+
+    # 실버 팰리스 허브: 정적 쿠폰 카드가 공용 공식 활성 코드와 일치하고 만료 코드를 싣지 않아야 합니다.
+    silver_path = ROOT / "site" / "extra" / "silver-palace" / "index.html"
+    if silver_path.exists():
+        silver_html = read(silver_path)
+        silver_now = _coupon_baseline(active_arr, expired_arr, now_ms).get(
+            "silver", {"active": [], "soft": [], "expired": []})
+        official_silver = [str(c.get("code")) for c in active_arr
+                           if c.get("g") == "silver" and _coupon_class(c, now_ms) == "official_active"]
+        missing_silver = [code for code in official_silver if code not in silver_html]
+        if missing_silver:
+            errors.append(f"silver-palace 허브에 공용 공식 활성 코드 안내 누락: {', '.join(missing_silver)}")
+        card = re.search(r"활성 쿠폰\s*</h3>.*?</section>", silver_html, re.S)
+        card_text = card.group(0) if card else silver_html
+        for code in silver_now["expired"]:
+            if re.search(r"(?<![A-Z0-9])" + re.escape(code) + r"(?![A-Z0-9])", card_text):
+                errors.append(f"silver-palace 허브 활성 쿠폰 안내에 만료 코드가 남아 있습니다: {code}")
+
+
 def main() -> int:
     if not DIST.exists():
         print("dist/가 없습니다. 먼저 python3 scripts/build.py 를 실행하세요.", file=sys.stderr)
@@ -1005,6 +1441,7 @@ def main() -> int:
             check_html_shell(shortcut, require_meta=False)
 
     check_expected(site, pages)
+    check_coupon_consistency()
     check_extra_apps(site)
     check_prerender(site)
     check_hub_snapshots()

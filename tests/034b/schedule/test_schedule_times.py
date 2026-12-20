@@ -30,15 +30,17 @@ end_kst = datetime(2026, 12, 30, 23, 59, tzinfo=utc8).astimezone(kst)
 check("공식 시작 UTC+8→KST 변환", start_kst.strftime("%Y-%m-%dT%H:%M") == "2026-12-16T13:00", str(start_kst))
 check("공식 종료 UTC+8→KST 변환", end_kst.strftime("%Y-%m-%dT%H:%M") == "2026-12-31T00:59", str(end_kst))
 
-cal = read("site/extra/calendar/index.html")
-m = re.search(r'id: "g-quest".*?start: "([^"]+)", end: "([^"]+)"', cal, re.S)
+# 048-E: 일정 단일 소스(nexa-shared-data.js)의 EVENTS 를 calendar 와 MY 가 함께 읽습니다.
+shared = read("site/static/js/nexa-shared-data.js")
+cal = read("site/extra/calendar/index.html") + "\n" + shared
+m = re.search(r'"id": "g-quest".*?"start": "([^"]+)", "end": "([^"]+)"', shared, re.S)
 check("캘린더 g-quest 시작", bool(m) and m.group(1) == "2026-12-16T13:00", m.group(1) if m else "없음")
 check("캘린더 g-quest 종료", bool(m) and m.group(2) == "2026-12-31T00:59", m.group(2) if m else "없음")
 check("캘린더 잘못된 변환 문구 없음", "한국 시간 12-17 01:00" not in cal)
 check("캘린더 보상 기한 KST 표기", "2027-01-27 00:59" in cal)
 
-my = read("site/extra/my/index.html")
-m = re.search(r'id: "g-quest".*?start: "([^"]+)"', my)
+my = read("site/extra/my/index.html") + "\n" + shared
+m = re.search(r'"id": "g-quest".*?"start": "([^"]+)"', shared, re.S)
 check("MY g-quest 시작", bool(m) and m.group(1) == "2026-12-16T13:00", m.group(1) if m else "없음")
 
 feed = read("site/extra/feed/index.html")
