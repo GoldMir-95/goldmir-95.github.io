@@ -540,6 +540,51 @@
   .my-count-note { margin: 0 0 7px; font-size: 11.5px; line-height: 1.55; color: var(--text-3); }
   .my-count-note b { color: var(--gold-2); font-family: var(--mono); }
 
+
+  /* ------------------------------------------------------ 041-E: 오늘 할 것 요약 */
+  /* 개요 탭과 무관하게 MY 상단에 붙는 띠 — nx-layout 두 열을 모두 차지 */
+  .my-today-band { grid-column: 1 / -1; }
+  .my-today-rows { display: grid; gap: 6px; }
+  .my-today-rows[hidden] { display: none; }
+  .my-today-row { min-width: 0; }
+  .my-today-link {
+    display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 9px 11px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--panel-2);
+    transition: border-color .16s ease, background-color .16s ease;
+  }
+  .my-today-link:hover { border-color: var(--gold); background: var(--gold-soft); }
+  .my-today-kind {
+    flex: none; min-width: 46px; text-align: center; padding: 2px 7px; border-radius: 999px;
+    font-size: 10.5px; font-weight: 800; letter-spacing: .01em;
+    color: var(--text-2); border: 1px solid var(--line-2); background: rgba(255, 255, 255, .03);
+  }
+  .my-today-kind[data-k="codes"] { color: var(--rose); border-color: rgba(255, 143, 156, .45); background: rgba(255, 143, 156, .1); }
+  .my-today-kind[data-k="events"] { color: var(--gold-2); border-color: var(--line-2); background: var(--gold-soft); }
+  .my-today-kind[data-k="feed"] { color: var(--mint); border-color: rgba(79, 224, 184, .36); background: rgba(79, 224, 184, .1); }
+  html[data-theme="light"] .my-today-kind[data-k="feed"] { color: #0b7a63; }
+  .my-today-body { min-width: 0; flex: 1 1 auto; display: flex; flex-direction: column; gap: 2px; }
+  .my-today-body b { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; font-size: 13px; font-weight: 750; color: var(--text); }
+  .my-today-num { font-family: var(--mono); font-size: 12px; font-weight: 800; color: var(--gold-2); }
+  .my-today-sub { font-size: 11.5px; color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .my-today-arrow { flex: none; color: var(--gold-2); font-weight: 800; }
+  /* 24시간 안 마감 — 캘린더 .ttag--imminent 와 같은 로즈 색·굵기·문구(마감 임박 · N시간) */
+  .my-today-tag {
+    flex: none; padding: 1px 7px; border-radius: 6px; white-space: nowrap;
+    font-size: 10.5px; font-weight: 800; letter-spacing: .01em;
+    border: 1px solid var(--line); color: var(--text-3);
+  }
+  .my-today-tag[data-k="imminent"] {
+    color: var(--rose); border-color: rgba(255, 143, 156, .55); background: rgba(255, 143, 156, .16); font-weight: 800;
+  }
+  html[data-theme="light"] .my-today-tag[data-k="imminent"] { color: #9e1f36; border-color: rgba(158, 31, 54, .55); background: rgba(191, 58, 76, .14); }
+  .my-today-empty { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+  .my-today-empty[hidden] { display: none; }
+  .my-today-empty-msg { flex: 1 1 220px; min-width: 0; font-size: 13px; line-height: 1.55; color: var(--text-2); }
+  @media (max-width: 640px) {
+    .my-today-link { min-height: 52px; }
+    .my-today-empty .my-btn { min-height: 44px; }
+  }
+
   /* --------------------------------------------------------------- 푸터·토스트 */
   .foot { border-top: 1px solid var(--line); background: var(--bg-2); padding: 22px 0 30px; margin-top: 8px; }
   .foot-inner { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; justify-content: space-between; }
@@ -632,6 +677,24 @@
 </section>
 
 <div class="nx-shell nx-layout">
+
+    <!-- 041-E: 오늘 할 것 — 즐겨찾기 게임 기준 오늘 마감 쿠폰·오늘 일정·새 피드 항목. 요약 대상이 모두 0건이면 숨김 -->
+    <section class="nx-card my-today my-today-band" id="today-card" aria-labelledby="today-title" hidden data-today-state="hidden">
+      <div class="nx-ch">
+        <h2 id="today-title">오늘 할 것</h2>
+        <small id="today-count">—</small>
+        <span class="nx-sp">즐겨찾기 게임 기준 · 이 브라우저에서 계산</span>
+      </div>
+      <div class="nx-cb">
+        <ul class="my-today-rows" id="today-rows" hidden></ul>
+        <div class="my-today-empty" id="today-empty" hidden>
+          <p class="my-today-empty-msg" id="today-empty-msg">자주 하는 게임을 즐겨찾기에 추가하면 오늘 할 것을 모아드려요.</p>
+          <button type="button" class="my-btn" id="today-add-fav" data-today-add-fav>즐겨찾기 게임 추가하기</button>
+        </div>
+        <p class="my-hint" id="today-hint" hidden></p>
+      </div>
+    </section>
+
   <main class="nx-main" id="main">
 
     <!-- ============================================================ 개요 -->
@@ -664,7 +727,8 @@
         <div class="nx-cb">
           <div class="my-favgrid" id="fav-grid"></div>
           <p class="my-empty" id="fav-empty">
-            아직 즐겨찾기한 게임이 없습니다. 아래 <b>게임 추가</b>에서 ★를 누르거나,
+            자주 하는 게임을 즐겨찾기에 추가하면 오늘 할 것을 모아드려요.
+            아래 <b>게임 추가</b>에서 ★를 누르거나,
             <a href="{{BASE}}/ko/">NEXA 홈</a>의 게임 카드에서 ★를 눌러 보세요.
           </p>
           <p class="nx-check-head">게임 추가 · 제거</p>
@@ -689,7 +753,7 @@
         </div>
         <div class="nx-cb">
           <ul class="my-list" id="recent-list"></ul>
-          <p class="my-empty" id="recent-empty">아직 방문 기록이 없습니다. 허브를 하나 열면 여기에 이어집니다.</p>
+          <p class="my-empty" id="recent-empty">아직 방문 기록이 없습니다. <a href="{{BASE}}/ko/">게임 목록</a>에서 게임을 골라 한 번 열어 보세요.</p>
         </div>
       </section>
 
@@ -912,7 +976,7 @@
         </div>
         <div class="nx-cb">
           <ul class="my-list my-list--box" id="events-list"></ul>
-          <p class="my-empty" id="events-empty" hidden>14일 안에 표시할 일정이 없습니다. 캘린더에서 전체 일정을 보세요.</p>
+          <p class="my-empty" id="events-empty" hidden>14일 안에 표시할 일정이 없습니다. <a href="{{BASE}}/calendar/">게임 캘린더</a>에서 전체 일정을 확인해 보세요.</p>
           <p class="nx-note">
             일정 시각은 한국 시간(KST)입니다. 게임 캘린더에서 게임별로 감춘 일정은 여기서도 감춰지고,
             <a href="{{BASE}}/calendar/#tab-month">월 보기</a>에서 구글 캘린더로 바로 담을 수 있습니다.
@@ -2754,6 +2818,199 @@
     return out;
   }
 
+  /* ===================================================== 041-E: 오늘 할 것 요약 */
+  /* feed/index.html 의 ITEMS 와 같은 id·게임 목록입니다. 항목이 바뀌면 함께 갱신하며,
+     tests/041e 가 두 목록의 id·게임이 완전히 같은지 검사합니다. */
+  var FEED_INDEX = [
+    { id: "arc-2100", g: "arc-raiders" },
+    { id: "past-p-launch", g: "silver-palace" },
+    { id: "t-patch", g: "tft" },
+    { id: "tft-191", g: "tft" },
+    { id: "sts2-0115", g: "sts2" },
+    { id: "lol-2624", g: "lol" },
+    { id: "pokemon-md", g: "pokemon" },
+    { id: "pokemon-m9", g: "pokemon" },
+    { id: "g-quest", g: "genshin" },
+    { id: "g-code1", g: "genshin" },
+    { id: "g-open", g: "genshin" },
+    { id: "maple-1422", g: "maplestory" },
+    { id: "p-code", g: "silver-palace" },
+    { id: "w-maint", g: "wuwa" },
+    { id: "s-maint", g: "starrail" },
+    { id: "a-release", g: "ananta" }
+  ];
+  var FEED_READ_KEY = "nexa:feed:read:v1";
+  var TODAY_WINDOW_MS = 24 * 3600000;
+  /* 캘린더 저장 키(nexa:cal:games) → MY 즐겨찾기 slug. 피드 GAMES[].cal 매핑과 같습니다. */
+  var CAL_KEY_SLUG = { tft: "tft", silver: "silver-palace", genshin: "genshin", wuwa: "wuwa", starrail: "starrail", pokemon: "pokemon", ananta: "ananta" };
+
+  /* 관심 게임 = 즐겨찾기(nexa:favs:v1) ∪ 캘린더 게임 선택(nexa:cal:games 에서 true 인 키).
+     피드가 ‘관심 게임’으로 읽는 두 출처와 같은 규칙(개수와 무관·중복 제거)입니다. */
+  function todayInterest() {
+    var map = {}, count = 0;
+    function add(slug) { if (slug && isKnownFavSlug(slug) && !map[slug]) { map[slug] = true; count += 1; } }
+    for (var i = 0; i < state.favs.length; i++) add(String(state.favs[i].slug || ""));
+    var keys = Object.keys(state.calGames || {});
+    for (var j = 0; j < keys.length; j++) {
+      if (state.calGames[keys[j]] !== true) continue;
+      add(CAL_KEY_SLUG[keys[j]] || keys[j]);
+    }
+    return { map: map, count: count, configured: count > 0 };
+  }
+
+  /* 24시간 안에 마감하는, 아직 안 쓴 공식 확인 코드 — 코드 센터·MY 코드 목록과 같은 기본 집계
+     (official_active · 미사용)를 쓰고 관심 게임 코드만 셉니다. 날짜만 공지된 코드는 오늘(D-0) 만료만 포함합니다. */
+  function todayClosingCodes(interest, at) {
+    var nowD = at || new Date();
+    var out = [];
+    if (!CODE_DATA || !CODE_DATA.getEligibleCodes) return out;
+    var base = CODE_DATA.getEligibleCodes(state.codesUsed, nowD);
+    for (var i = 0; i < base.length; i++) {
+      var c = base[i].code, info = base[i].info;
+      var slug = CODE_GAME_SLUG[c.g] || "";
+      if (!slug || !interest[slug]) continue;
+      if (!info || info.expired) continue;
+      var hours = null;
+      if (info.hours !== null && info.hours !== undefined && isFinite(info.hours)) {
+        if (!(info.hours > 0 && info.hours <= 24)) continue;
+        hours = Math.max(1, Math.ceil(info.hours));
+      } else if (info.dday === 0) {
+        hours = null; /* 시각 미공지 · 오늘 만료 */
+      } else {
+        continue;
+      }
+      out.push({ c: c, info: info, hours: hours });
+    }
+    out.sort(function (a, b) {
+      var ah = a.hours === null ? Infinity : a.hours, bh = b.hours === null ? Infinity : b.hours;
+      if (ah !== bh) return ah - bh;
+      return CODE_ORDER.indexOf(a.c.g) - CODE_ORDER.indexOf(b.c.g);
+    });
+    return out;
+  }
+
+  /* 오늘(KST 하루)과 시간이 겹치는 일정 — 오늘 시작·진행·마감 포함. 캘린더에서 감춘 게임·관심 밖 게임 제외. */
+  function todayEvents(interest, at) {
+    var nowD = at || new Date();
+    var p = kstParts(nowD);
+    var dayStart = Date.UTC(Number(p.y), Number(p.m) - 1, Number(p.d)) - 9 * 3600000; /* KST 00:00 */
+    var dayEnd = dayStart + 86400000;
+    var out = [];
+    for (var i = 0; i < EVENTS.length; i++) {
+      var ev = EVENTS[i];
+      if (state.calGames[ev.g] === false) continue;
+      var slug = CAL_KEY_SLUG[ev.g] || "";
+      if (!slug || !interest[slug]) continue;
+      var s = eventStartAt(ev), e = eventEndAt(ev);
+      if (!s || !e) continue;
+      if (e.getTime() < dayStart || s.getTime() >= dayEnd) continue;
+      out.push({ ev: ev, startMs: s.getTime(), endMs: e.getTime(), running: nowD.getTime() >= s.getTime() && nowD.getTime() < e.getTime() });
+    }
+    out.sort(function (a, b) { return a.endMs - b.endMs; });
+    return out;
+  }
+
+  /* nexa:feed:read:v1 읽기 — 피드 normalizeReadMap 과 같은 규칙(true 또는 0보다 큰 숫자 = 읽음).
+     손상된 값은 ‘읽음 없음’으로 계산할 뿐 원본 키는 건드리지 않습니다(백업은 피드가 맡습니다). */
+  function readFeedReadMap() {
+    var raw = null;
+    try { raw = window.localStorage.getItem(FEED_READ_KEY); } catch (e) { return { ok: false, map: {} }; }
+    if (raw === null || raw === "") return { ok: true, map: {} };
+    try {
+      var parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return { ok: true, map: {} };
+      var out = {};
+      Object.keys(parsed).forEach(function (k) {
+        var v = parsed[k];
+        if (v === true) out[k] = 1;
+        else if (typeof v === "number" && isFinite(v) && v > 0) out[k] = v;
+      });
+      return { ok: true, map: out };
+    } catch (e) { return { ok: true, map: {} }; }
+  }
+  /* 관심 게임의 피드 항목 중 아직 읽지 않은 것 — 피드의 항목 id·게임 slug 를 그대로 씁니다. */
+  function todayFeedUnread(interest) {
+    var rr = readFeedReadMap();
+    var list = [];
+    for (var i = 0; i < FEED_INDEX.length; i++) {
+      var it = FEED_INDEX[i];
+      if (!interest[it.g]) continue;
+      if (rr.map[it.id]) continue;
+      list.push(it);
+    }
+    return { list: list, ok: rr.ok };
+  }
+
+  /* MY 상단 ‘오늘 할 것’ — 관심 게임이 없으면 추가 안내를, 있으면 0건인 줄을 뺀 요약만 보여 주고
+     세 줄이 모두 0건이면 카드 자체를 숨깁니다. */
+  function renderTodaySummary() {
+    var card = $("today-card");
+    if (!card) return;
+    var rowsBox = $("today-rows");
+    var emptyBox = $("today-empty");
+    var nowD = new Date();
+    var interestInfo = todayInterest();
+    var interest = interestInfo.map;
+    var codes = [], events = [], feed = { list: [], ok: true };
+    if (interestInfo.configured) {
+      codes = todayClosingCodes(interest, nowD);
+      events = todayEvents(interest, nowD);
+      feed = todayFeedUnread(interest);
+    }
+    var total = codes.length + events.length + feed.list.length;
+    var rows = [];
+    if (codes.length) {
+      var near = codes[0];
+      var badgeText = near.hours !== null ? "마감 임박 · " + near.hours + "시간" : "마감 임박 · 오늘";
+      var codeSub = near.hours !== null
+        ? (near.c.label + " " + near.c.code + " · " + near.hours + "시간 안에 마감")
+        : (near.c.label + " " + near.c.code + " · 오늘 마감(시각 미공지)");
+      rows.push('<li class="my-today-row"><a class="my-today-link" href="{{BASE}}/codes/" data-today-row="codes" data-today-count="' + codes.length + '">' +
+        '<span class="my-today-kind" data-k="codes">쿠폰</span>' +
+        '<span class="my-today-body"><b>오늘 마감 쿠폰 <span class="my-today-num">' + codes.length + '개</span>' +
+        '<span class="my-today-tag" data-k="imminent">' + esc(badgeText) + '</span></b>' +
+        '<span class="my-today-sub">' + esc(codeSub) + '</span></span>' +
+        '<span class="my-today-arrow" aria-hidden="true">→</span></a></li>');
+    }
+    if (events.length) {
+      var ev0 = events[0].ev;
+      var evSub = "가장 가까운 일정: " + ev0.title + " (" + eventDateLabel(ev0.end || ev0.start) + ")";
+      rows.push('<li class="my-today-row"><a class="my-today-link" href="{{BASE}}/calendar/" data-today-row="events" data-today-count="' + events.length + '">' +
+        '<span class="my-today-kind" data-k="events">일정</span>' +
+        '<span class="my-today-body"><b>오늘 일정 <span class="my-today-num">' + events.length + '건</span></b>' +
+        '<span class="my-today-sub">' + esc(evSub) + '</span></span>' +
+        '<span class="my-today-arrow" aria-hidden="true">→</span></a></li>');
+    }
+    if (feed.list.length) {
+      rows.push('<li class="my-today-row"><a class="my-today-link" href="{{BASE}}/feed/" data-today-row="feed" data-today-count="' + feed.list.length + '">' +
+        '<span class="my-today-kind" data-k="feed">피드</span>' +
+        '<span class="my-today-body"><b>새로 바뀐 피드 항목 <span class="my-today-num">' + feed.list.length + '건</span></b>' +
+        '<span class="my-today-sub">즐겨찾기 게임의 안 읽은 업데이트 · 누르면 피드에서 확인</span></span>' +
+        '<span class="my-today-arrow" aria-hidden="true">→</span></a></li>');
+    }
+    if (rowsBox) { rowsBox.innerHTML = rows.join(""); rowsBox.hidden = rows.length === 0; }
+    var showOnboarding = !interestInfo.configured;
+    if (emptyBox) emptyBox.hidden = !showOnboarding;
+    var show = showOnboarding || rows.length > 0;
+    card.hidden = !show;
+    var stateName = show ? (showOnboarding ? "onboarding" : "summary") : "hidden";
+    card.setAttribute("data-today-state", stateName);
+    setText("today-count", show ? (showOnboarding ? "—" : total + "개") : "0");
+    state.today = {
+      state: stateName, configured: interestInfo.configured, interest: Object.keys(interest),
+      codes: codes.map(function (x) { return { id: x.c.g + ":" + x.c.code, code: x.c.code, hours: x.hours }; }),
+      events: events.map(function (x) { return { id: x.ev.id, title: x.ev.title, running: x.running }; }),
+      feed: feed.list.map(function (x) { return x.id; }),
+      total: total, rows: rows.length
+    };
+  }
+  window.__NEXA_TODAY__ = {
+    get: function () { return state.today || null; },
+    render: renderTodaySummary,
+    feedReadKey: FEED_READ_KEY,
+    feedIndex: function () { return FEED_INDEX.slice(); }
+  };
+
   /* ================================================================== 렌더 */
   function renderKpis() {
     var totals = taskTotals();
@@ -3621,6 +3878,7 @@
     renderOverviewCodes();
     renderPartyNote();
     renderTheme();
+    renderTodaySummary();
     renderAdvisor();
   }
 
@@ -4889,6 +5147,8 @@
     renderKpis();
     renderCodes();
     renderOverviewCodes();
+    /* 즐겨찾기는 ‘오늘 할 것’ 관심 게임의 한 출처라 같은 탭에서 바꾼 직후 바로 다시 그립니다. */
+    renderTodaySummary();
     renderAdvisor();
   }
   function favCapBlockedToast() {
@@ -5242,6 +5502,8 @@
     renderCodes();
     renderOverviewCodes();
     renderKpis();
+    /* 사용 체크·해제는 ‘오늘 할 것’의 마감 쿠폰 집계에 바로 반영합니다. */
+    renderTodaySummary();
     renderAdvisor();
     if (focusUsed === id) restoreFocus('#codes-list input[data-used="' + cssAttrVal(id) + '"], #codes-others-list input[data-used="' + cssAttrVal(id) + '"]');
   }
@@ -5344,10 +5606,18 @@
     if (first.focus) first.focus();
   }
 
+  function focusFavAdd() {
+    var box = $("fav-add");
+    var first = box && box.querySelector ? box.querySelector("button[data-fav-toggle]") : null;
+    if (first && first.scrollIntoView) { try { first.scrollIntoView({ block: "center" }); } catch (e) {} }
+    if (first && first.focus) { try { first.focus(); } catch (e) {} }
+  }
+
   document.addEventListener("click", function (event) {
     var node = closestButton(event.target);
     if (!node) return;
     var attr;
+    if (node.hasAttribute("data-today-add-fav")) { event.preventDefault(); focusFavAdd(); return; }
     if (node.hasAttribute("data-task-focus-games")) { event.preventDefault(); focusTaskGames(); return; }
     if (node.hasAttribute("data-fav-undo-last")) { event.preventDefault(); undoLastFavChange(); return; }
     attr = node.getAttribute("data-fav-undo-index");
@@ -5465,6 +5735,7 @@
       renderKpis();
       renderEvents();
       renderAdvisor();
+      renderTodaySummary();
     } else {
       refreshFromStorage();
     }
@@ -5475,6 +5746,14 @@
   });
   window.addEventListener("focus", recomputeForNow);
   window.addEventListener("pageshow", recomputeForNow);
+
+  /* 041-E: 피드 읽음(nexa:feed:read:v1)은 NexaSync 감시 목록 밖이라 이 페이지가 직접 듣습니다.
+     다른 탭에서 읽음 처리하면 storage 이벤트로, /feed/ 에 갔다가 돌아오면 pageshow·visibilitychange
+     (위 recomputeForNow)로 ‘오늘 할 것’의 새 항목 수를 곧바로 다시 셉니다. */
+  window.addEventListener("storage", function (event) {
+    if (!event) return;
+    if (event.key === FEED_READ_KEY || event.key === null) renderTodaySummary();
+  });
 
   /* 테스트·검증용 최소 API (값을 바꾸지 않고 읽기/단일 저장 함수 호출만 노출) */
   window.__NEXAMY__ = {
@@ -5568,6 +5847,7 @@
   /* 1분마다 초기화 남은 시간·진행률만 갱신합니다(목록을 다시 그려 체크 중인 포커스를 잃지 않도록). */
   function tickClock() {
     var rolled = rollPeriods(true);
+    renderTodaySummary();
     if (rolled) {
       renderTasks();
       renderOverviewTasks();
