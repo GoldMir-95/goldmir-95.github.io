@@ -91,7 +91,7 @@
     if (event.key === "Escape") closeSearch();
   });
 
-  /* ---- 다크 / 라이트 테마 전환 ---- */
+  /* ---- 라이트(기본) / 다크 테마 전환: 저장값이 없으면 밝은 테마가 기본 ---- */
   var THEME_KEY = "nexa:theme:v1";
   function applyTheme(next) {
     var mode = next === "light" ? "light" : "dark";
@@ -107,7 +107,7 @@
   }
   try {
     var savedTheme = window.localStorage && window.localStorage.getItem(THEME_KEY);
-    if (savedTheme === "light" || savedTheme === "dark") applyTheme(savedTheme);
+    applyTheme(savedTheme === "dark" ? "dark" : "light");
   } catch (e) {}
   Array.prototype.forEach.call(document.querySelectorAll("[data-theme-toggle]"), function (btn) {
     btn.addEventListener("click", function () {
