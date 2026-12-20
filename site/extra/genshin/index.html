@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko" data-theme="dark" data-nxs-game="genshin">
+<html lang="ko" data-theme="light" data-nxs-game="genshin">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -19,7 +19,7 @@
 <meta property="og:image" content="{{ORIGIN}}{{BASE}}/assets/img/og.png">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0a0f18">
+<meta name="theme-color" content="#f4f6f9">
 <style>
   /* ==========================================================================
      원신(Genshin Impact) 허브 — NEXA 독립 앱 시트
@@ -498,6 +498,143 @@
   .gi-foot-right { font-size: 11.5px; color: var(--text-3); text-align: right; }
   .gi-foot-right .mono { font-size: 11.5px; }
   @media (max-width: 640px) { .gi-foot-right { text-align: left; } }
+
+  /* ===== 054 시각 개선(원신): 053 주요 허브와 같은 언어 — 배너/KPI·카드 깊이·
+     알약 칩 활성 채움·티어 배지·표 지브라+hover·아이콘 확대. 토큰만 사용해
+     다크·라이트 모두 대응. 기능·데이터·JS 무변경. ===== */
+  :root { --radius: 16px; --radius-sm: 12px; }
+  .gi-hero {
+    background:
+      radial-gradient(720px 240px at 88% -30%, color-mix(in srgb, var(--gold) 17%, transparent), transparent 65%),
+      linear-gradient(180deg, var(--gold-soft), transparent 80%);
+  }
+  .gi-hero-inner { padding: 28px 0 22px; }
+  .gi-eyebrow {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 4px 10px; border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--gold) 40%, transparent);
+    background: color-mix(in srgb, var(--gold) 12%, transparent);
+  }
+  .gi-hero h1 { margin-top: 10px; font-size: clamp(26px, 3.4vw, 34px); line-height: 1.18; }
+  .gi-lede { margin-top: 10px; font-size: 13.5px; line-height: 1.65; }
+  .gi-kpis { gap: 8px; margin-top: 16px; }
+  .gi-kpi {
+    align-items: baseline; gap: 7px; padding: 8px 13px; border-radius: 12px;
+    background: color-mix(in srgb, var(--panel) 80%, transparent);
+    box-shadow: var(--nx-shadow-card);
+  }
+  .gi-kpi b { font-size: 20px; line-height: 1.1; }
+  .gi-kpi span { font-size: 11.5px; }
+  .gi-version-tag {
+    border-radius: 12px; box-shadow: var(--nx-shadow-card);
+    background: linear-gradient(160deg, color-mix(in srgb, var(--gold) 16%, transparent), color-mix(in srgb, var(--gold) 6%, transparent));
+  }
+  .gi-version-tag b { font-size: 14.5px; }
+  /* 섹션 제목 위계 */
+  .gi-lede-row h2, .gi-grouphead h3 {
+    display: inline-flex; align-items: center; gap: 9px; letter-spacing: -.02em;
+  }
+  .gi-lede-row h2 { font-size: 15.5px; font-weight: 800; }
+  .gi-lede-row h2::before, .gi-grouphead h3::before {
+    content: ""; flex: none; width: 4px; height: 16px; border-radius: 3px;
+    background: linear-gradient(180deg, var(--gold-2), var(--gold));
+    box-shadow: 0 0 10px color-mix(in srgb, var(--gold) 55%, transparent);
+  }
+  /* 검색·필터 칩 */
+  .gi-search { padding: 9px 14px; box-shadow: var(--nx-shadow-card); }
+  .gi-search:focus-within {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 22%, transparent);
+  }
+  .gi-chip { padding: 6px 13px; font-size: 12px; }
+  .gi-chip.active {
+    font-weight: 800;
+    background: linear-gradient(160deg, color-mix(in srgb, var(--gold) 30%, transparent), color-mix(in srgb, var(--gold) 13%, transparent));
+    border-color: color-mix(in srgb, var(--gold) 55%, transparent);
+    box-shadow: inset 0 -2px 0 var(--gold);
+  }
+  /* 도감 카드 */
+  .gi-grid { gap: 10px; }
+  .gi-card {
+    gap: 8px; padding: 13px 14px; border-radius: var(--radius-sm);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--panel-2) 62%, var(--panel)), var(--panel) 120px);
+    box-shadow: var(--nx-shadow-card);
+    transition: border-color .16s ease, transform .16s ease, box-shadow .16s ease;
+  }
+  .gi-card:hover { transform: translateY(-3px); box-shadow: var(--nx-shadow-lift); }
+  .gi-mono { width: 38px; height: 38px; border-radius: 11px; font-size: 16px;
+    box-shadow: 0 5px 14px -6px rgba(0,0,0,.6), inset 0 0 0 1px rgba(255,255,255,.22); }
+  .gi-name { font-size: 14.5px; font-weight: 800; letter-spacing: -.02em; }
+  .gi-en { font-size: 12px; }
+  .gi-tier { padding: 2px 8px; font-size: 11.5px; font-weight: 900; }
+  .gi-tier.t0 { box-shadow: 0 4px 14px -4px color-mix(in srgb, var(--gold) 75%, transparent), inset 0 1px 0 rgba(255,255,255,.55); }
+  .gi-tier.t05 { box-shadow: inset 0 -2px 0 var(--gold); }
+  .gi-mini { padding: 2px 8px; font-size: 11.5px; }
+  /* 파티 슬롯·피커 */
+  .gi-slot { padding: 11px 13px; min-height: 64px; border-radius: var(--radius-sm); }
+  .gi-slot.is-filled { box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--el, var(--gold)) 70%, transparent), var(--nx-shadow-card); }
+  .gi-slot-name { font-size: 13.5px; font-weight: 800; }
+  .gi-pick { padding: 5px 11px; font-size: 12px; }
+  .gi-pick.is-in { font-weight: 800; box-shadow: inset 0 -2px 0 var(--gold); }
+  .gi-btn { padding: 8px 14px; border-radius: 999px; font-size: 12.5px; }
+  .gi-btn.accent { box-shadow: 0 8px 20px -10px color-mix(in srgb, var(--gold) 80%, transparent); font-weight: 800; }
+  /* 루틴 체크·코드 */
+  .gi-check { padding: 10px 12px; border-radius: var(--radius-sm); }
+  .gi-check input { width: 17px; height: 17px; }
+  .gi-check b { font-size: 13px; }
+  .gi-meter-bar { height: 7px; }
+  .gi-code { padding: 13px 14px; border-radius: var(--radius-sm); box-shadow: var(--nx-shadow-card);
+    transition: border-color .15s ease, transform .15s ease, box-shadow .15s ease; }
+  .gi-code:hover { transform: translateY(-2px); box-shadow: var(--nx-shadow-lift); }
+  .gi-code-main b { font-size: 14.5px; }
+  .gi-code-badge { padding: 2px 9px; font-size: 11.5px; }
+  /* 표 지브라+hover */
+  table.gi-table { font-size: 12.5px; }
+  .gi-table th, .gi-table td { padding: 9px 11px; }
+  .gi-table tbody tr:nth-child(even) { background: rgba(127,140,170,.045); }
+  .gi-table tbody tr:hover {
+    background: color-mix(in srgb, var(--gold) 8%, transparent);
+    box-shadow: inset 3px 0 0 var(--gold);
+  }
+  /* 레일·모달 */
+  .gi-rail-head { padding: 13px 15px;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--gold) 8%, transparent), transparent 55%); }
+  .gi-rail-head h2 { font-size: 13.5px; font-weight: 800; }
+  .gi-rail-body { padding: 13px 15px; }
+  .gi-cd-row { padding: 7px 2px; border-radius: 6px; }
+  .gi-cd-row:nth-child(even) { background: rgba(127,140,170,.045); }
+  .gi-cd-row > b { font-size: 13.5px; }
+  .gi-modal-card { border-radius: 18px; }
+  .gi-modal-head { padding: 17px 18px 14px; }
+  .gi-modal-id h2 { font-size: 19px; }
+  .gi-modal-body { padding: 16px 18px 18px; }
+  .gi-block { padding: 13px 14px; border-radius: var(--radius-sm); }
+  .gi-port-wrap { width: 44px; height: 44px; border-radius: 12px;
+    box-shadow: 0 5px 14px -6px rgba(0,0,0,.6), inset 0 0 0 1px color-mix(in srgb, var(--el) 42%, transparent); }
+  .gi-port--sm { width: 36px; height: 36px; }
+  .gi-react { gap: 10px; }
+  .gi-rx { padding: 12px 13px; border-radius: var(--radius-sm); box-shadow: var(--nx-shadow-card);
+    transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease; }
+  .gi-rx:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--gold) 42%, transparent); box-shadow: var(--nx-shadow-lift); }
+  .gi-rx-h b { font-size: 13.5px; }
+  .gi-rx-h .mult { font-size: 13px; }
+  .gi-dot { width: 10px; height: 10px; }
+  @media (max-width: 900px) {
+    .gi-hero-inner { padding: 20px 0 16px; }
+    .gi-hero h1 { font-size: 24px; }
+  }
+  @media (max-width: 640px) {
+    .gi-hero-inner { padding: 16px 0 14px; }
+    .gi-hero h1 { font-size: 22px; }
+    .gi-kpi { padding: 7px 10px; }
+    .gi-kpi b { font-size: 17px; }
+    .gi-card { padding: 11px 12px; }
+    .gi-mono { width: 34px; height: 34px; font-size: 14.5px; }
+    .gi-name { font-size: 13.5px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .gi-card, .gi-code, .gi-chip { transition: none !important; transform: none !important; }
+  }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -555,8 +692,8 @@
       <span class="nx-chip nx-chip--data">VER 7.3 현재 · 티어 7.2 기준</span>
       <button type="button" class="nx-icon-btn nx-nav-toggle" data-nx-nav-toggle
               aria-expanded="false" aria-controls="nx-games" aria-label="메뉴"><span aria-hidden="true"></span></button>
-      <button type="button" class="nx-icon-btn" id="btn-theme-toggle" onclick="toggleTheme()" aria-label="밝은 테마로 전환">
-        <svg class="icon icon--sm" aria-hidden="true" id="theme-icon"><use href="#i-sun"></use></svg>
+      <button type="button" class="nx-icon-btn" id="btn-theme-toggle" onclick="toggleTheme()" aria-label="어두운 테마로 전환">
+        <svg class="icon icon--sm" aria-hidden="true" id="theme-icon"><use href="#i-moon"></use></svg>
       </button>
     </div>
   </div>
@@ -2388,7 +2525,7 @@
 
   /* ----------------------------------------------------------- 초기 실행 */
   function boot() {
-    applyTheme(LS.get("gi_theme", "dark"));
+    applyTheme(LS.get("gi_theme", "light"));
 
     renderFilterChips();
     renderRoster();

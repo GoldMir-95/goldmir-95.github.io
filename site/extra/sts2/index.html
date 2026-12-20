@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko" data-theme="dark" data-nxs-game="sts2">
+<html lang="ko" data-theme="light" data-nxs-game="sts2">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -19,7 +19,7 @@
 <meta property="og:image" content="{{ORIGIN}}{{BASE}}/assets/img/og.png">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0c090d">
+<meta name="theme-color" content="#f7f4ee">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"NEXA 슬레이 더 스파이어 2 공략 허브","url":"{{ORIGIN}}{{BASE}}/sts2/","applicationCategory":"GameApplication","operatingSystem":"Web","inLanguage":"ko","description":"슬레이 더 스파이어 2 정식 v0.111.1·베타 v0.115.0 기준 캐릭터 6명의 핵심 카드·전용 유물 티어표, 아키타입 덱 빌더, 3막 보스와 승천 10단계, 패치 타임라인을 모은 비공식 정보 허브입니다.","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"publisher":{"@type":"Organization","name":"NEXA","url":"{{ORIGIN}}{{BASE}}/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"NEXA","item":"{{ORIGIN}}{{BASE}}/"},{"@type":"ListItem","position":2,"name":"슬레이 더 스파이어 2","item":"{{ORIGIN}}{{BASE}}/sts2/"}]}]}</script>
 <style>
   /* ==========================================================================
@@ -315,6 +315,79 @@
   .foot-brand { font-size: 12px; font-weight: 800; letter-spacing: .16em; color: var(--gold); }
   .foot-note { margin-top: 5px; max-width: 660px; font-size: 11.5px; color: var(--text-3); line-height: 1.65; }
   .foot-links { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--text-2); list-style: none; padding: 0; margin: 0; }
+
+  /* ===== 054 시각 개선(STS2): 053과 같은 언어 — 칩 활성 채움·티어 배지·
+     카드 깊이·아바타 확대·표 지브라. 토큰만 사용, 다크·라이트 대응. JS 무변경. ===== */
+  .st-hero-shot { width: 264px; }
+  .st-hero-shot .st-shotbox { border-radius: 14px; box-shadow: var(--nx-shadow-card); }
+  .st-chip { padding: 6px 14px 6px 7px; font-size: 13px; }
+  .st-chip.is-on {
+    font-weight: 800;
+    background: linear-gradient(160deg, color-mix(in srgb, var(--gold) 30%, transparent), color-mix(in srgb, var(--gold) 13%, transparent));
+    border-color: color-mix(in srgb, var(--gold) 55%, transparent);
+    box-shadow: inset 0 -2px 0 var(--gold);
+  }
+  .st-chip-mark { width: 26px; height: 26px; font-size: 12.5px;
+    box-shadow: 0 3px 10px -4px color-mix(in srgb, var(--gold) 65%, transparent); }
+  .st-avatar { width: 60px; height: 60px; border-radius: 16px; font-size: 24px;
+    box-shadow: 0 8px 20px -10px color-mix(in srgb, var(--gold) 70%, transparent); }
+  .st-sum-head h3 { font-size: 18px; letter-spacing: -.02em; }
+  .st-sum-line { font-size: 12.5px; }
+  .st-sum-hp b { font-size: 25px; }
+  .st-sum-note { padding: 11px 13px; border-radius: 12px; font-size: 12.5px; }
+  .st-fbtn { padding: 6px 13px; font-size: 12px; }
+  .st-fbtn.is-on {
+    font-weight: 800;
+    background: linear-gradient(160deg, color-mix(in srgb, var(--gold) 30%, transparent), color-mix(in srgb, var(--gold) 13%, transparent));
+    border-color: color-mix(in srgb, var(--gold) 55%, transparent);
+    box-shadow: inset 0 -2px 0 var(--gold);
+  }
+  .st-tier { min-width: 26px; height: 26px; padding: 0 6px; border-radius: 8px; font-size: 12.5px; }
+  .st-tier.t-S { box-shadow: 0 4px 14px -4px color-mix(in srgb, var(--gold) 75%, transparent), inset 0 -2px 0 var(--gold); }
+  .st-tier.t-A, .st-tier.t-B { box-shadow: inset 0 -2px 0 currentColor; }
+  .st-cost { min-width: 22px; height: 22px; font-size: 12px; }
+  .st-cardname { font-size: 13px; }
+  .st-cardtext { font-size: 12px; }
+  .st-arch-grid { gap: 10px; }
+  .st-arch { padding: 14px; border-radius: var(--nx-radius-sm); box-shadow: var(--nx-shadow-card);
+    transition: border-color .16s ease, transform .16s ease, box-shadow .16s ease; }
+  .st-arch:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--gold) 42%, transparent); box-shadow: var(--nx-shadow-lift); }
+  .st-arch.is-on { box-shadow: inset 0 -2px 0 var(--gold), var(--nx-shadow-card); }
+  .st-arch-top b { font-size: 14.5px; letter-spacing: -.02em; }
+  .st-arch-win { font-size: 12px; }
+  .st-mini { padding: 2px 8px; font-size: 11.5px; }
+  .st-stat { padding: 8px 13px; border-radius: 12px; box-shadow: var(--nx-shadow-card); }
+  .st-stat b { font-size: 16px; }
+  .st-pick-grid { gap: 7px; }
+  .st-pick { padding: 8px 11px; border-radius: 10px; font-size: 12.5px; }
+  .st-pick.is-on { font-weight: 800; box-shadow: inset 0 -2px 0 var(--gold); }
+  .st-tl-row { padding: 13px 8px; border-radius: 8px; }
+  .st-tl-row:nth-child(even) { background: rgba(150,130,120,.045); }
+  .st-tl-ver { font-size: 13.5px; }
+  .st-tl-body h4 { font-size: 14px; }
+  .st-store-link { border-radius: var(--nx-radius-sm); box-shadow: var(--nx-shadow-card);
+    transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease; }
+  .st-store-link:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--gold) 42%, transparent); box-shadow: var(--nx-shadow-lift); }
+  .st-store-txt b { font-size: 15.5px; }
+  .st-tip-grid, .st-tiles { gap: 10px; }
+  .st-tip { padding: 13px 14px; border-left: 3px solid color-mix(in srgb, var(--gold) 65%, transparent);
+    border-radius: var(--nx-radius-sm); box-shadow: var(--nx-shadow-card); }
+  .st-tip b { font-size: 13px; }
+  .st-tip p { font-size: 12px; line-height: 1.65; }
+  .st-now { gap: 9px; }
+  .st-now > div { padding: 12px 13px; border-radius: var(--nx-radius-sm); box-shadow: var(--nx-shadow-card); }
+  .st-now b { font-size: 17px; }
+  .patchrow { padding: 7px 2px; border-radius: 6px; }
+  .patchrow:nth-child(even) { background: rgba(150,130,120,.045); }
+  @media (max-width: 900px) { .st-hero-shot { width: 100%; max-width: 400px; } }
+  @media (max-width: 640px) {
+    .st-avatar { width: 52px; height: 52px; font-size: 21px; }
+    .st-sum-head h3 { font-size: 16px; }
+    .st-arch { padding: 12px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .st-arch, .st-store-link, .st-chip, .st-fbtn { transition: none !important; transform: none !important; }
+  }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -336,7 +409,7 @@
       <span class="nx-chip nx-chip--data">EA v0.111.1 기준</span>
       <button type="button" class="nx-icon-btn nx-nav-toggle" data-nx-nav-toggle
               aria-expanded="false" aria-controls="nx-games" aria-label="메뉴"><span aria-hidden="true"></span></button>
-      <button type="button" class="nx-icon-btn" id="theme-btn" onclick="toggleTheme()" aria-label="밝은 테마로 전환">◐</button>
+      <button type="button" class="nx-icon-btn" id="theme-btn" onclick="toggleTheme()" aria-label="어두운 테마로 전환">◐</button>
     </div>
   </div>
 </header>

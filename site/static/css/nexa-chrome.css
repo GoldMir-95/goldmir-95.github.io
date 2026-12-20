@@ -881,16 +881,18 @@ pre { max-width: 100%; overflow-x: auto; }
    다크·라이트·게임별 테마에서 모두 같은 구조로 보입니다.
    ========================================================================== */
 :root {
+  color-scheme: dark;
   --nx-shell: 1200px;
-  --nx-gap: 18px;
+  --nx-gap: 20px;
   --nx-radius: 16px;
   --nx-radius-sm: 12px;
   --nx-shadow-card: 0 1px 0 rgba(255, 255, 255, .04) inset, 0 14px 34px -22px rgba(0, 0, 0, .65);
   --nx-shadow-lift: 0 1px 0 rgba(255, 255, 255, .05) inset, 0 18px 38px -20px rgba(0, 0, 0, .7);
 }
 html[data-theme="light"] {
-  --nx-shadow-card: 0 1px 2px rgba(30, 25, 60, .05), 0 14px 30px -22px rgba(30, 25, 60, .28);
-  --nx-shadow-lift: 0 2px 4px rgba(30, 25, 60, .06), 0 20px 36px -20px rgba(30, 25, 60, .34);
+  color-scheme: light;
+  --nx-shadow-card: 0 1px 2px rgba(15, 23, 42, .04), 0 12px 28px -20px rgba(15, 23, 42, .16);
+  --nx-shadow-lift: 0 2px 4px rgba(15, 23, 42, .05), 0 18px 36px -20px rgba(15, 23, 42, .2);
 }
 ::selection { background: color-mix(in srgb, var(--gold, var(--accent, #888)) 38%, transparent); }
 

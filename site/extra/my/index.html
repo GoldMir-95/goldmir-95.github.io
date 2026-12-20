@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko" data-theme="dark" data-nxs-game="my">
+<html lang="ko" data-theme="light" data-nxs-game="my">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -18,7 +18,7 @@
 <meta property="og:image" content="{{ORIGIN}}{{BASE}}/assets/img/og.png">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0a0812">
+<meta name="theme-color" content="#f5f3fb">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"MY NEXA 개인 대시보드","url":"{{ORIGIN}}{{BASE}}/my/","applicationCategory":"GameApplication","operatingSystem":"Web","inLanguage":"ko","description":"NEXA에서 즐겨찾기한 게임과 최근 방문, 게임별 일일·주간 숙제 체크, 실버 팰리스 보유 캐릭터·내 파티, 아직 쓰지 않은 리딤 코드와 다가오는 패치·마감 일정을 한 화면에 모은 개인 대시보드입니다. 모든 기록은 브라우저 localStorage에만 저장되는 비공식 정보 도구입니다.","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"publisher":{"@type":"Organization","name":"NEXA","url":"{{ORIGIN}}{{BASE}}/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"NEXA","item":"{{ORIGIN}}{{BASE}}/"},{"@type":"ListItem","position":2,"name":"MY NEXA","item":"{{ORIGIN}}{{BASE}}/my/"}]}]}</script>
 <style>
   /* ==========================================================================
@@ -570,6 +570,75 @@
     .my-item { padding: 7px 6px; }
     .my-code { font-size: 11.5px; }
   }
+
+  /* ===== 054 시각 개선(MY NEXA): 053과 같은 언어 — 게임 커버 카드 깊이·칩 활성 채움·
+     항목 행 지브라+hover·그룹 제목 액센트 바. 토큰만 사용, 다크·라이트 대응. JS 무변경. ===== */
+  .my-favgrid { gap: 11px; }
+  .my-game {
+    border-radius: var(--nx-radius-sm);
+    background: linear-gradient(180deg, var(--panel-3, var(--panel-2)), var(--panel-2));
+    box-shadow: var(--nx-shadow-card);
+    transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease;
+  }
+  .my-game:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--gold) 45%, transparent); box-shadow: var(--nx-shadow-lift); }
+  .my-game-cover img { filter: saturate(1.15) contrast(1.03); transition: transform .25s ease; }
+  .my-game:hover .my-game-cover img { transform: scale(1.05); }
+  .my-game-name { padding: 9px 11px 10px; font-size: 13px; font-weight: 800; }
+  .my-addrow { gap: 7px; }
+  .my-add { padding: 8px 12px; border-radius: 999px; font-size: 12px; background: var(--panel-2); }
+  .my-add[aria-pressed="true"] {
+    font-weight: 800;
+    background: linear-gradient(160deg, color-mix(in srgb, var(--gold) 30%, transparent), color-mix(in srgb, var(--gold) 13%, transparent));
+    border-color: color-mix(in srgb, var(--gold) 55%, transparent);
+    box-shadow: inset 0 -2px 0 var(--gold);
+  }
+  .my-list { gap: 4px; }
+  .my-item { padding: 9px 11px; border-radius: 10px; font-size: 12.5px;
+    transition: background-color .15s ease, box-shadow .15s ease, border-color .15s ease; }
+  .my-item:nth-child(even) { background: rgba(150,140,200,.045); }
+  .my-item:hover { background: color-mix(in srgb, var(--gold) 8%, transparent); box-shadow: inset 3px 0 0 var(--gold); }
+  .my-item--box { padding: 12px 13px; border-radius: var(--nx-radius-sm); box-shadow: var(--nx-shadow-card); }
+  .my-item--box:hover { transform: translateY(-2px); box-shadow: var(--nx-shadow-lift); }
+  .my-item--box .my-name { font-size: 13.5px; font-weight: 800; }
+  .my-code { padding: 2px 8px; font-size: 12px; }
+  .my-dday { padding: 2px 9px; font-size: 11.5px; }
+  .gtag, .ttag { padding: 2px 9px; font-size: 11.5px; }
+  .my-chips { gap: 6px; }
+  .my-chip { padding: 6px 13px; font-size: 12px; background: var(--panel-2); }
+  .my-chip[aria-pressed="true"] {
+    font-weight: 800;
+    background: linear-gradient(160deg, color-mix(in srgb, var(--gold) 30%, transparent), color-mix(in srgb, var(--gold) 13%, transparent));
+    border-color: color-mix(in srgb, var(--gold) 55%, transparent);
+    box-shadow: inset 0 -2px 0 var(--gold);
+  }
+  .my-gh-name { display: inline-flex; align-items: center; gap: 9px; font-size: 14px; letter-spacing: -.02em; }
+  .my-gh-name::before {
+    content: ""; flex: none; width: 4px; height: 16px; border-radius: 3px;
+    background: linear-gradient(180deg, var(--gold-2), var(--gold));
+    box-shadow: 0 0 10px color-mix(in srgb, var(--gold) 55%, transparent);
+  }
+  .my-roster { gap: 8px; }
+  .my-chr { padding: 11px 12px; border-radius: var(--nx-radius-sm); box-shadow: var(--nx-shadow-card);
+    transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease; }
+  .my-chr:hover { transform: translateY(-2px); box-shadow: var(--nx-shadow-lift); }
+  .my-chr[aria-pressed="true"] { box-shadow: inset 0 -2px 0 var(--gold), var(--nx-shadow-card); }
+  .my-chr-name { font-size: 13px; font-weight: 800; }
+  .my-btn { border-radius: 999px; padding: 8px 15px; }
+  .my-other { gap: 9px; }
+  .my-other-card { padding: 13px 14px; border-radius: var(--nx-radius-sm); box-shadow: var(--nx-shadow-card);
+    transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease; }
+  .my-other-card:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--gold) 42%, transparent); box-shadow: var(--nx-shadow-lift); }
+  .my-party-saved-row { padding: 10px 12px; border-radius: var(--nx-radius-sm); }
+  .my-party-saved-row:nth-child(even) { background: rgba(150,140,200,.045); }
+  @media (max-width: 640px) {
+    .my-game-name { font-size: 12.5px; }
+    .my-item { padding: 8px 9px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .my-game, .my-game-cover img, .my-item, .my-chr, .my-other-card, .my-chip {
+      transition: none !important; transform: none !important;
+    }
+  }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -591,7 +660,7 @@
       <span class="nx-chip nx-chip--data" id="my-chip">숙제 0/0</span>
       <button type="button" class="nx-icon-btn nx-nav-toggle" data-nx-nav-toggle
               aria-expanded="false" aria-controls="nx-games" aria-label="메뉴"><span aria-hidden="true"></span></button>
-      <button type="button" class="nx-icon-btn" id="theme-btn" onclick="toggleTheme()" aria-label="밝은 테마로 전환">◐</button>
+      <button type="button" class="nx-icon-btn" id="theme-btn" onclick="toggleTheme()" aria-label="어두운 테마로 전환">◐</button>
     </div>
   </div>
 </header>

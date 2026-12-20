@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko" data-theme="dark" data-nxs-game="feed">
+<html lang="ko" data-theme="light" data-nxs-game="feed">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -18,7 +18,7 @@
 <meta property="og:image" content="{{ORIGIN}}{{BASE}}/assets/img/og.png">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#070c10">
+<meta name="theme-color" content="#f3f7f5">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"NEXA 게임별 최신 업데이트 피드","url":"{{ORIGIN}}{{BASE}}/feed/","applicationCategory":"GameApplication","operatingSystem":"Web","inLanguage":"ko","description":"게임사 공식 공지로 확인된 최신 패치·점검·출시 소식을 게임별 타임라인으로 모아 보고, 게임·구분·키워드로 거르는 비공식 정보 도구입니다.","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"publisher":{"@type":"Organization","name":"NEXA","url":"{{ORIGIN}}{{BASE}}/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"NEXA","item":"{{ORIGIN}}{{BASE}}/"},{"@type":"ListItem","position":2,"name":"업데이트 피드","item":"{{ORIGIN}}{{BASE}}/feed/"}]}]}</script>
 <style>
   /* ==========================================================================
@@ -431,6 +431,56 @@
     .fd-when .dd { margin-top: 0; margin-left: auto; }
     .fd-state { margin-left: 0; }
   }
+
+  /* ===== 054 시각 개선(업데이트 피드): 053과 같은 언어 — 칩 활성 채움·피드 카드 깊이·
+     날짜 위계·그룹 제목 액센트 바. 토큰만 사용, 다크·라이트 대응. JS 무변경. ===== */
+  .fd-tools { gap: 11px; padding: 13px 16px; }
+  .fd-chips { gap: 6px; }
+  .fd-chip { padding: 6px 13px; font-size: 12px; background: var(--panel-2);
+    transition: color .15s ease, border-color .15s ease, background-color .15s ease; }
+  .fd-chip[aria-pressed="true"] {
+    font-weight: 800;
+    background: linear-gradient(160deg, color-mix(in srgb, var(--gold) 30%, transparent), color-mix(in srgb, var(--gold) 13%, transparent));
+    border-color: color-mix(in srgb, var(--gold) 55%, transparent);
+    box-shadow: inset 0 -2px 0 var(--gold);
+  }
+  .fd-search input { height: 36px; font-size: 13px; box-shadow: var(--nx-shadow-card); }
+  .fd-search input:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 22%, transparent); }
+  .fd-fav { padding: 6px 13px 6px 11px; font-size: 12px; background: var(--panel-2); }
+  .fd-fav[aria-pressed="true"] { font-weight: 800; box-shadow: inset 0 -2px 0 var(--gold); }
+  .fd-body { padding: 15px 16px 17px; }
+  .fd-groups { gap: 17px; }
+  .fd-gh h3 { display: inline-flex; align-items: center; gap: 9px; font-size: 14px; color: var(--text); letter-spacing: -.02em; }
+  .fd-gh h3::before {
+    content: ""; flex: none; width: 4px; height: 16px; border-radius: 3px;
+    background: linear-gradient(180deg, var(--gold-2), var(--gold));
+    box-shadow: 0 0 10px color-mix(in srgb, var(--gold) 55%, transparent);
+  }
+  .fd-list { gap: 10px; }
+  .fd {
+    grid-template-columns: 66px minmax(0, 1fr); gap: 14px;
+    padding: 13px 15px 14px; border-radius: var(--nx-radius-sm);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--panel-3, var(--panel-2)) 55%, var(--panel-2)), var(--panel-2) 120px);
+    box-shadow: var(--nx-shadow-card);
+    transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease, opacity .16s ease;
+  }
+  .fd:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--gold) 42%, transparent); box-shadow: var(--nx-shadow-lift); }
+  .fd.is-soon { box-shadow: inset 3px 0 0 var(--gold), var(--nx-shadow-card); }
+  .fd-when b { font-size: 17px; }
+  .fd-g, .fd-t, .fd-major, .fd-read-tag { padding: 2px 9px; font-size: 11.5px; }
+  .fd-title { margin-top: 6px; font-size: 15.5px; }
+  .fd-changes { gap: 4px; margin-top: 7px; }
+  .fd-read-btn { padding: 4px 11px; font-size: 12px; }
+  .fd-read-btn[aria-pressed="true"] { font-weight: 800; box-shadow: inset 0 -2px 0 var(--gold); }
+  @media (max-width: 640px) {
+    .fd { grid-template-columns: 54px minmax(0, 1fr); gap: 10px; padding: 11px 12px; }
+    .fd-title { font-size: 14px; }
+    .fd-when b { font-size: 15px; }
+    .fd-body { padding-inline: 12px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .fd, .fd-chip { transition: none !important; transform: none !important; }
+  }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -452,7 +502,7 @@
       <span class="nx-chip nx-chip--data" id="live-chip">전체 점검 12-17 09:20</span>
       <button type="button" class="nx-icon-btn nx-nav-toggle" data-nx-nav-toggle
               aria-expanded="false" aria-controls="nx-games" aria-label="메뉴"><span aria-hidden="true"></span></button>
-      <button type="button" class="nx-icon-btn" id="theme-btn" onclick="toggleTheme()" aria-label="밝은 테마로 전환">◐</button>
+      <button type="button" class="nx-icon-btn" id="theme-btn" onclick="toggleTheme()" aria-label="어두운 테마로 전환">◐</button>
     </div>
   </div>
 </header>
