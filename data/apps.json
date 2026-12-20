@@ -806,6 +806,24 @@
             "meso",
             "메소"
           ]
+        },
+        {
+          "label": {
+            "ko": "초보 가이드 (시작 순서·첫 주)",
+            "en": "Beginner guide (start order & first week)",
+            "zh-Hant": "新手指南（開始順序・第一週）"
+          },
+          "href": "#tab-guide",
+          "cat": "guide",
+          "aliases": [
+            "초보",
+            "초보 가이드",
+            "시작",
+            "첫 주",
+            "뉴비",
+            "beginner",
+            "guide"
+          ]
         }
       ],
       "updated": "2026-12-20"
@@ -880,6 +898,24 @@
             "타임라인",
             "patch",
             "0.115"
+          ]
+        },
+        {
+          "label": {
+            "ko": "초보 가이드 (첫 판·덱 방향)",
+            "en": "Beginner guide (first runs & deck direction)",
+            "zh-Hant": "新手指南（首局・牌組方向）"
+          },
+          "href": "#tab-guide",
+          "cat": "guide",
+          "aliases": [
+            "초보",
+            "초보 가이드",
+            "시작",
+            "첫 판",
+            "뉴비",
+            "beginner",
+            "guide"
           ]
         }
       ]

@@ -17,6 +17,9 @@
 <meta property="og:description" content="1.0 캐릭터 20명 도감과 추천 조합·4인 파티 빌더, 7속성 상성, 금고 31곳·퍼즐 8종, 보스 12종 내성·테너시티 표, 게이트 8종 임플리먼트 파밍표, 공략 52건 검색, 쿠폰 SILVERPALACE1214와 활력 240·천장 계산기.">
 <meta property="og:url" content="{{ORIGIN}}{{BASE}}/silver-palace/">
 <meta property="og:image" content="{{ORIGIN}}{{BASE}}/assets/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:image" content="{{ORIGIN}}{{BASE}}/assets/img/og.png">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#f6f5f2">
@@ -232,6 +235,15 @@
 
   /* ----------------------------------------------------------- guide cards */
   .guide-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  /* 058-D 초보 가이드 카드 */
+  .sp-ggrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(228px, 1fr)); gap: 8px; margin-bottom: 14px; }
+  .sp-gtip { padding: 11px 13px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel-2, var(--surface)); }
+  .sp-gtip b { display: block; font-size: 12.5px; margin-bottom: 3px; }
+  .sp-gtip b em { font-style: normal; color: var(--gold); margin-right: 5px; }
+  .sp-gtip p { margin: 0; font-size: 12px; line-height: 1.62; color: var(--text-2); }
+  .sp-ghead { margin: 4px 0 10px; font-size: 15px; }
+  .sp-ghead small { display: block; margin-top: 2px; font-size: 12px; font-weight: 600; color: var(--text-3); }
+  .sp-gsrc { margin: 0 0 20px; font-size: 11.5px; line-height: 1.65; color: var(--text-3); }
   @media (max-width: 900px) { .guide-grid { grid-template-columns: 1fr; } }
 
   .gcard {
@@ -1315,7 +1327,7 @@
       <button type="button" class="nx-tab" role="tab" data-tab="routine" aria-selected="false" aria-controls="tab-routine" onclick="switchTab('routine')">활력·천장 <small>240</small></button>
       <button type="button" class="nx-tab" role="tab" data-tab="cipher" aria-selected="false" aria-controls="tab-cipher" onclick="switchTab('cipher')">추리 <small>4자리</small></button>
       <button type="button" class="nx-tab" role="tab" data-tab="board" aria-selected="false" aria-controls="tab-board" onclick="switchTab('board')">1.0 루틴 <small>게이트 8</small></button>
-      <button type="button" class="nx-tab" role="tab" data-tab="guides" aria-selected="false" aria-controls="tab-guides" onclick="switchTab('guides')">가이드 <small>9편</small></button>
+      <button type="button" class="nx-tab" role="tab" data-tab="guides" aria-selected="false" aria-controls="tab-guides" onclick="switchTab('guides')">가이드 <small>초보·9편</small></button>
     </div>
     <span class="nx-tabbar-meta is-text mono">KR · 2026-12-16 기준</span>
   </div>
@@ -1938,6 +1950,36 @@
         </div>
         <a class="more" href="{{BASE}}/ko/guides/">가이드 전체 보기</a>
       </div>
+
+      <h3 class="sp-ghead">초보 가이드 · 시작 순서<small>요약 카드만 · 자세한 내용은 아래 가이드 9편에서</small></h3>
+      <div class="sp-ggrid">
+        <div class="sp-gtip"><b><em>1</em> 메인 케이스 먼저</b><p>스토리(메이저 케이스)를 밀면 시스템과 무료 캐릭터가 차례로 열립니다. 곁가지보다 케이스 진행이 먼저입니다.</p></div>
+        <div class="sp-gtip"><b><em>2</em> 무료 캐릭터 챙기기</b><p>출석·스토리·우편으로 들어오는 무료 캐릭터부터 확인하세요. 초반 파티는 무료만으로 충분히 짭니다.</p></div>
+        <div class="sp-gtip"><b><em>3</em> 쿠폰·우편 수령</b><p>활성 쿠폰과 우편 보상을 먼저 받고 시작하면 초반 재화가 넉넉해집니다. 쿠폰은 오른쪽 패널에서 복사하세요.</p></div>
+        <div class="sp-gtip"><b><em>4</em> 활력은 비워 두기</b><p>활력 상한 240이 가득 차면 회복이 멈춥니다. 접속할 때마다 소모처를 정해 비우는 습관이 핵심입니다.</p></div>
+      </div>
+      <h3 class="sp-ghead">첫 주 할 일</h3>
+      <div class="sp-ggrid">
+        <div class="sp-gtip"><b>출석·일일</b><p>추론 출석과 일일 과제를 매일 챙깁니다. 무료 캐릭터가 출석 보상에 들어 있습니다.</p></div>
+        <div class="sp-gtip"><b>명성 올리기</b><p>명성이 오르면 게이트·호텔 같은 파밍 콘텐츠가 열립니다. 막히면 명성 조건부터 확인하세요.</p></div>
+        <div class="sp-gtip"><b>게이트 순서대로</b><p>해금된 게이트부터 차례로 돌며 장비 재료를 모읍니다. 순서는 1.0 루틴 탭을 참고하세요.</p></div>
+        <div class="sp-gtip"><b>뽑기는 계획하고</b><p>천장까지 남은 횟수를 활력·천장 탭에서 확인하고, 노릴 캐릭터를 정한 뒤에 뽑으세요.</p></div>
+      </div>
+      <h3 class="sp-ghead">추천 파티 방향</h3>
+      <div class="sp-ggrid">
+        <div class="sp-gtip"><b>역할 4칸 채우기</b><p>딜러·서포터·생존·격파 역할을 한 명씩 채우는 틀이 기본입니다. 오른쪽 파티 빌더로 확인하세요.</p></div>
+        <div class="sp-gtip"><b>속성 공명 몰기</b><p>같은 속성 3명에 다른 속성 1명을 섞는 공명 구성이 무난합니다. 속성·상성 탭에서 효과를 보세요.</p></div>
+        <div class="sp-gtip"><b>무료 파티부터</b><p>처음에는 무료 캐릭터로 한 팀을 완성하고, 뽑기 캐릭터는 역할이 겹치지 않게 교체합니다.</p></div>
+        <div class="sp-gtip"><b>육성은 한 팀 집중</b><p>여러 명을 고르게 올리기보다 주력 4명의 레벨·장비를 먼저 맞추는 편이 체감이 큽니다.</p></div>
+      </div>
+      <h3 class="sp-ghead">루틴 동선</h3>
+      <div class="sp-ggrid">
+        <div class="sp-gtip"><b>접속하면</b><p>우편·출석·이벤트 보상 수령부터. 기간 한정 보상은 놓치면 돌아오지 않습니다.</p></div>
+        <div class="sp-gtip"><b>매일</b><p>일일 과제와 활력 240 소모. 부족한 재료가 나오는 콘텐츠를 그날의 소모처로 정하세요.</p></div>
+        <div class="sp-gtip"><b>주간</b><p>호텔·사고 실험 같은 주간 콘텐츠는 해금된 뒤 초기화 전에 정리합니다.</p></div>
+        <div class="sp-gtip"><b>막히면</b><p>임무 검색 탭에서 이름·초성으로 찾고, 보스는 속성·상성 탭의 약점부터 확인하세요.</p></div>
+      </div>
+      <p class="sp-gsrc">출처 — 공개 정보를 참고해 자체 문장으로 정리했습니다: <a href="https://silverpalace.elementagames.com/ko-kr/" target="_blank" rel="noopener">실버 팰리스 공식 사이트</a> · <a href="{{BASE}}/ko/guides/silver-palace-reroll-tier-guide/">리세마라·첫 주 루트 가이드</a> · <a href="{{BASE}}/ko/guides/silver-palace-daily-vitality-farming-guide/">일일·주간 루틴 가이드</a>. 수치·해금 조건은 게임 내 표기가 우선합니다.</p>
 
       <div class="guide-grid">
         <a class="gcard" href="{{BASE}}/ko/guides/silver-palace-world-detective-combat/">
