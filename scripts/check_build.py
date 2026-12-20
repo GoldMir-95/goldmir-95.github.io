@@ -119,6 +119,7 @@ def check_html_shell(path: Path, *, require_meta: bool) -> str:
             "canonical": r'<link rel="canonical" href="' + re.escape(ORIGIN) + r"/[^\"]*\"",
             "og:title": r'<meta property="og:title"',
             "og:image": r'<meta property="og:image" content="' + re.escape(ORIGIN) + r"/[^\"]+\"",
+            "twitter:image": r'<meta name="twitter:image" content="' + re.escape(ORIGIN) + r"/[^\"]+\"",
             "jsonld": r'<script type="application/ld\+json">',
         }
         for name, pattern in checks.items():
@@ -135,6 +136,9 @@ def check_html_shell(path: Path, *, require_meta: bool) -> str:
         if h1_count != 1:
             errors.append(f"{rel}: h1 개수 {h1_count}")
 
+        desc = re.search(r'<meta name="description" content="([^"]+)"', raw)
+        if desc and len(desc.group(1)) > 200:
+            errors.append(f"{rel}: meta description {len(desc.group(1))}자 — 200자 이하로 줄일 것 (058-B)")
         for block in re.findall(r'<script type="application/ld\+json">(.*?)</script>', raw, re.S):
             try:
                 json.loads(block)
@@ -206,6 +210,11 @@ def check_extra_apps(site: "builder.Site") -> None:
         og_image = re.search(r'<meta property="og:image" content="([^"]+)"', raw)
         if not og_image or not og_image.group(1).startswith(ORIGIN + "/"):
             errors.append(f"{rel}: og:image 가 사이트 주소를 가리키지 않음")
+        if not re.search(r'<meta name="twitter:image" content="' + re.escape(ORIGIN) + r'/[^"]+"', raw):
+            errors.append(f"{rel}: twitter:image 없음 (058-B)")
+        desc = re.search(r'<meta name="description" content="([^"]+)"', raw)
+        if desc and len(desc.group(1)) > 200:
+            errors.append(f"{rel}: meta description {len(desc.group(1))}자 — 200자 이하로 줄일 것 (058-B)")
         if len(re.findall(r"<h1[ >]", raw)) != 1:
             errors.append(f"{rel}: h1 개수 {len(re.findall(r'<h1[ >]', raw))}")
         for block in re.findall(r'<script type="application/ld\+json">(.*?)</script>', raw, re.S):

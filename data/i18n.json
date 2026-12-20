@@ -380,7 +380,7 @@
     },
     "meta.hub.desc": {
       "ko": "리그 오브 레전드·포켓몬 챔피언스·롤토체스·실버 팰리스·원신·명조·붕괴: 스타레일·메이플스토리 등 14개 타이틀을 한 주소에서. 게임을 고르면 티어표·상성 계산기·도감·지도가 열립니다. 모든 수치에 출처와 확인일을 붙입니다.",
-      "en": "League of Legends, Pokémon Champions, Teamfight Tactics, Silver Palace, Genshin Impact, Wuthering Waves, Honkai: Star Rail, MapleStory and more — 14 titles in one place. Pick a game to open its tier lists, calculators, database and maps. Every number carries a source and a verification date.",
+      "en": "LoL, Pokémon Champions, TFT, Silver Palace, Genshin, Wuthering Waves, Star Rail, MapleStory and more — 14 titles, with tier lists, calculators, databases and maps.",
       "zh-Hant": "《英雄聯盟》、《寶可夢冠軍》、《聯盟戰棋》、《白銀之城》、《原神》、《鳴潮》、《崩壞：星穹鐵道》、《新楓之谷》等 14 款作品一站整合。選擇遊戲即可開啟梯度表、相性計算器、圖鑑與地圖，所有數值皆附來源與確認日期。"
     },
     "meta.page.home": {
@@ -1674,9 +1674,9 @@
       "zh-Hant": "查看全部指南"
     },
     "meta.guides.desc": {
-      "ko": "아난타·팰월드 모바일·PUBG: DED.NET 가이드 모음. 출시일, 플랫폼, 전투·피해 계산, 캐릭터, 지도 이용법을 출처와 함께 정리했습니다.",
-      "en": "Guides for ANANTA, Palworld Mobile and PUBG: DED.NET — release dates, platforms, combat and damage maths, characters and maps, each with sources.",
-      "zh-Hant": "《無限大》、《幻獸帕魯 Mobile》與《PUBG: DED.NET》指南整理：上市日、平台、戰鬥與傷害計算、角色與地圖，皆附來源。"
+      "ko": "실버 팰리스·아난타·팰월드 모바일·PUBG: DED.NET·GTA 6 가이드 모음. 출시일, 캐릭터, 전투·피해 계산, 지도 이용법을 출처와 함께 정리했습니다.",
+      "en": "Guides for Silver Palace, ANANTA, Palworld Mobile, PUBG: DED.NET and GTA 6 — release dates, characters, combat maths and maps, each with sources.",
+      "zh-Hant": "《白銀之城》、《無限大》、《幻獸帕魯 Mobile》、《PUBG: DED.NET》與《GTA 6》指南整理：上市日、角色、戰鬥計算與地圖，皆附來源。"
     },
     "search.kind.guide": {
       "ko": "가이드",

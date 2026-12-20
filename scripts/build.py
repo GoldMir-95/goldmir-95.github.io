@@ -1742,7 +1742,7 @@ class Site:
           <div class="quick-search-chips" data-search-chips hidden></div>
           <p class="quick-search-status" data-search-status hidden>{esc(self.P.get("search.loading", lang))}</p>
           <ul class="quick-search-list" id="q-{variant}-results" role="listbox" aria-label="{esc(self.P.get('search.results', lang))}" data-search-results></ul>
-          <p class="quick-search-empty" data-search-empty hidden>{empty}</p>
+          <div class="quick-search-empty" data-search-empty hidden>{empty}</div>
         </div>
       </form>"""
 
@@ -1985,6 +1985,8 @@ class Site:
          data-label-removed="{esc(self.P.get('hub.fav.removed', lang))}"
          data-label-cleared="{esc(self.P.get('hub.fav.cleared', lang))}"
          data-label-undo="{esc(self.P.get('hub.fav.undo', lang))}"
+         data-label-fav-badge="★ {esc(self.P.get('hub.fav.title', lang))}"
+         data-label-recent-badge="{esc(self.P.get('hub.recent.title', lang))}"
          data-label-remove-aria="{esc(self.P.get('hub.fav.remove_label', lang))}">
       <section class="personal-block personal-block--favs" data-fav-block>
         <div class="personal-head">
@@ -2003,7 +2005,7 @@ class Site:
           <button class="personal-clear" type="button" data-recent-clear>{esc(self.P.get('hub.recent.clear', lang))}</button>
         </div>
         <p class="personal-empty" data-recent-empty hidden>{esc(self.P.get('hub.recent.empty', lang))}</p>
-        <ul class="personal-list" data-recent-list></ul>
+        <ul class="personal-list personal-list--cards personal-list--recent-cards" data-recent-list></ul>
       </section>
     </div>
     <div class="nx-undo-toast" data-fav-undo-toast role="status" aria-live="polite" hidden>
@@ -4025,7 +4027,10 @@ class Site:
             "dateModified": guide.updated_at,
             "author": {"@type": "Organization", "name": self.site_name,
                        "url": f"{self.origin}{self.url(lang, None, 'hub')}"},
-            "publisher": {"@type": "Organization", "name": self.site_name},
+            "publisher": {"@type": "Organization", "name": self.site_name,
+                          "url": f"{self.origin}{self.url(lang, None, 'hub')}",
+                          "logo": {"@type": "ImageObject", "url": self.og_image_url()}},
+            "image": self.og_image_url(),
             "isAccessibleForFree": True,
         }
         if game is not None:
@@ -4075,8 +4080,17 @@ class Site:
             "@context": "https://schema.org",
             "@graph": [
                 {
-                    "@type": "WebSite",
+                    "@type": "Organization",
+                    "@id": self.abs_url(lang, None, "hub") + "#org",
                     "name": self.site_name,
+                    "url": self.abs_url(lang, None, "hub"),
+                    "logo": {"@type": "ImageObject", "url": self.og_image_url()},
+                },
+                {
+                    "@type": "WebSite",
+                    "@id": self.abs_url(lang, None, "hub") + "#website",
+                    "name": self.site_name,
+                    "publisher": {"@id": self.abs_url(lang, None, "hub") + "#org"},
                     "url": self.abs_url(lang, None, "hub"),
                     "inLanguage": HTML_LANGS.get(lang, lang),
                     "description": self.P.get("meta.hub.desc", lang),
@@ -4109,8 +4123,8 @@ class Site:
         video_game = {
             "@type": "VideoGame",
             "name": game.title(lang),
-            "alternateName": [game.title_en()] if game.title_en() != game.title(lang) else [],
             "url": self.abs_url(lang, game, page),
+            "image": self.og_image_url(),
             "description": self.page_description(game, page, lang),
             "applicationCategory": "Game",
             "inLanguage": self.languages,
@@ -4118,6 +4132,12 @@ class Site:
             "author": {"@type": "Organization", "name": meta.get("developer", "")},
             "gamePlatform": [p.get("label", "") for p in meta.get("platforms", [])],
         }
+        if game.title_en() != game.title(lang):
+            video_game["alternateName"] = [game.title_en()]
+        for key in ("publisher", "author"):
+            if not video_game[key]["name"]:
+                del video_game[key]
+        video_game["gamePlatform"] = [p for p in video_game["gamePlatform"] if p]
         if release:
             video_game["releaseDate"] = release[:10]
         items = [
@@ -4148,6 +4168,19 @@ class Site:
             title = (game.S.get(f"meta.game.{page}.title", lang) if game.S.has(f"meta.game.{page}.title")
                      else tpl(self.P.get(f"meta.page.{page}", lang), game=name))
         return f"{title} · {self.site_name}"
+
+    @staticmethod
+    def meta_description(text: str, limit: int = 160) -> str:
+        """검색 결과용 설명 — 긴 요약은 문장 경계에서 잘라 160자 안으로 맞춥니다(058-B)."""
+        text = " ".join(text.split())
+        if len(text) <= limit:
+            return text
+        cut = text[:limit]
+        for sep in (". ", "。", "다. ", "요. "):
+            idx = cut.rfind(sep)
+            if idx >= limit * 0.5:
+                return cut[:idx + len(sep)].strip()
+        return cut.rsplit(" ", 1)[0].rstrip(",·—-") + "…"
 
     def page_description(self, game: Game | None, page: str, lang: str) -> str:
         if game is None:
@@ -4256,7 +4289,7 @@ class Site:
                 scripts = analytics or ""
                 html_out = self.render_page(lang=lang, game=None, page="guide",
                                             title=f"{guide.title(lang)} · {self.site_name}",
-                                            description=guide.summary(lang), body=self.guide_body(guide, lang),
+                                            description=self.meta_description(guide.summary(lang)), body=self.guide_body(guide, lang),
                                             scripts=scripts, jsonld=self.guide_jsonld(guide, lang), urls=urls)
                 self.write(self.html_rel(urls[lang]), html_out)
                 count += 1

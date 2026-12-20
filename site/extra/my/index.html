@@ -16,6 +16,9 @@
 <meta property="og:description" content="즐겨찾기 게임·최근 방문·일일/주간 숙제·보유 캐릭터와 파티·안 쓴 리딤 코드·다가오는 일정을 한 화면에. 기록은 이 브라우저에만 남습니다.">
 <meta property="og:url" content="{{ORIGIN}}{{BASE}}/my/">
 <meta property="og:image" content="{{ORIGIN}}{{BASE}}/assets/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:image" content="{{ORIGIN}}{{BASE}}/assets/img/og.png">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#f5f3fb">
@@ -689,6 +692,10 @@
   .my-more .nx-note { margin-top: 0; }
   .my-one { font-size: 12.5px; line-height: 1.6; color: var(--text-2); }
   html[data-theme="light"] .my-more > summary { background: #fff; }
+  /* 058-C 대비: placeholder 기본 회색·★ hover 흰 글자/연분홍 배경·포커스 링 보정 */
+  .my-note::placeholder { color: var(--text-3); opacity: 1; }
+  html[data-theme="light"] .my-star:hover { background: rgba(10, 8, 18, .88); }
+  .my-note:focus, .my-slot select:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 28%, transparent); }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -733,12 +740,9 @@
     <div>
       <p class="nx-eyebrow">MY NEXA · PERSONAL DASHBOARD</p>
       <h1>내 <em>게임 대시보드</em></h1>
-      <p class="nx-lede">
-        즐겨찾기·숙제·보유 캐릭터·리딤 코드·일정을 한 화면에 모았습니다.
-        <b>입력한 내용은 이 브라우저에만 저장됩니다.</b>
-      </p>
+      <p class="nx-lede">즐겨찾기·숙제·코드·일정을 한 화면에.</p>
       <details class="my-more">
-        <summary>표시 범위 · 점검 시각 자세히 보기</summary>
+        <summary>범위 · 점검 시각</summary>
         <p>홈에서 ★로 담은 게임과 최근 방문, 게임별 일일·주간 숙제, 실버 팰리스 보유 캐릭터와 내 파티, 아직 쓰지 않은 리딤 코드와 다가오는 패치·마감 일정을 함께 보여 줍니다. 즐겨찾기·보유 캐릭터·남은 숙제·임박 쿠폰을 다시 계산해 지금 할 일을 정리하는 <b>개인화 게임 비서</b>도 있습니다. 리딤 코드·일정·전체 페이지 점검 시각은 <b>2026-12-17 09:20(KST)</b>이며, 개별 항목의 확인 시점은 각 메모·카드 표기를 따릅니다.</p>
       </details>
       <div class="nx-kpis">
@@ -764,14 +768,14 @@
         <div class="nx-ch">
           <h2>개인화 게임 비서</h2>
           <small id="adv-ov-badge">—</small>
-          <span class="nx-sp">내 기록만으로 계산 · 서버 전송 없음</span>
+          <span class="nx-sp">서버 전송 없음</span>
           <button type="button" class="nx-reset" onclick="setTab('advisor')">비서 전체 보기 →</button>
         </div>
         <div class="nx-cb">
           <p class="my-adv-lede" id="adv-ov-line">—</p>
           <p class="my-prio-guide" id="adv-ov-guide"><b>정렬 기준</b> ① 마감 임박 → ② 시각 미확인 → ③ 관심 게임 → ④ 짧은 행동</p>
           <ol class="my-adv-mini" id="adv-ov-list"></ol>
-          <p class="my-hint" id="adv-ov-empty" hidden>즐겨찾기와 보유 캐릭터를 채우면 브리핑이 구체해집니다.</p>
+          <p class="my-hint" id="adv-ov-empty" hidden>즐겨찾기·보유 캐릭터를 채워 보세요.</p>
         </div>
       </section>
 
@@ -784,10 +788,7 @@
         </div>
         <div class="nx-cb">
           <div class="my-favgrid" id="fav-grid"></div>
-          <p class="my-empty" id="fav-empty">
-            아직 즐겨찾기가 없습니다. 아래 <b>게임 추가</b>에서 ★를 누르거나
-            <a href="{{BASE}}/ko/">NEXA 홈</a>에서 담으세요.
-          </p>
+          <p class="my-empty" id="fav-empty">즐겨찾기가 없습니다. 아래에서 ★를 누르세요.</p>
           <p class="nx-check-head">게임 추가 · 제거</p>
           <div class="my-addrow" id="fav-add"></div>
           <p class="my-fav-note" id="fav-limit-note" role="status" aria-live="polite" hidden></p>
@@ -805,12 +806,12 @@
         <div class="nx-ch">
           <h2>최근 방문</h2>
           <small id="recent-count">0</small>
-          <span class="nx-sp">허브·도구를 열면 자동으로 쌓입니다</span>
+          <span class="nx-sp">자동 기록</span>
           <button type="button" class="nx-reset" id="recent-clear" data-recent-clear>기록 지우기</button>
         </div>
         <div class="nx-cb">
           <ul class="my-list" id="recent-list"></ul>
-          <p class="my-empty" id="recent-empty">방문 기록이 없습니다. 허브를 열면 여기 쌓입니다.</p>
+          <p class="my-empty" id="recent-empty">방문 기록이 없습니다.</p>
         </div>
       </section>
 
@@ -835,7 +836,7 @@
           </div>
           <p class="my-done-note" id="ov-done" hidden>지금 숙제를 모두 마쳤습니다.</p>
           <div class="nx-checklist" id="ov-next"></div>
-          <p class="my-empty" id="ov-empty" hidden>켠 게임이 없습니다. <b>오늘의 숙제</b> 탭에서 게임을 켜세요.</p>
+          <p class="my-empty" id="ov-empty" hidden>켠 게임이 없습니다. 숙제 탭에서 켜세요.</p>
         </div>
       </section>
 
@@ -898,9 +899,9 @@
         <div class="nx-cb">
           <div class="my-chips" id="task-games"></div>
           <p class="my-hint" id="task-favs-note" hidden></p>
-          <p class="my-one">체크는 이 브라우저에만 저장되고 일일·주간 초기화 시각에 자동으로 비워집니다.</p>
+          <p class="my-one">체크는 이 브라우저에만 저장 · 초기화 때 자동 비움.</p>
           <details class="my-more">
-            <summary>숙제 자동 초기화 자세히 보기</summary>
+            <summary>자동 초기화 기준</summary>
             <p>체크는 <b>일일</b>과 <b>주간</b>으로 나뉘어 이 브라우저에만 저장됩니다. 아래에서 고른 서버 지역과 게임별 실제 초기화 시각을 기준으로, 일일 항목은 일일 초기화에, 주간 항목은 월요일 주간 초기화에 게임별로 자동으로 비워집니다.</p>
           </details>
         </div>
@@ -926,7 +927,7 @@
           <div class="my-reset-table" id="reset-table"></div>
           <p class="my-one">게임 서버 04:00 기준 — 아시아 05:00 · 유럽 12:00 · 아메리카 18:00 KST. LoL·TFT는 매일 00:00 KST.</p>
           <details class="my-more">
-            <summary>초기화 시각 기준 자세히 보기</summary>
+            <summary>초기화 기준</summary>
             <p class="nx-note" style="margin-top:10px">
             원신·스타레일·명조·실버 팰리스는 게임 서버 시간 <b>04:00</b>에 일일·주간 항목이 초기화됩니다.
             서버 지역에 따라 한국 시간이 달라 아시아 <b>05:00</b>, 유럽 <b>12:00</b>, 아메리카 <b>18:00 KST</b>가 되며,
@@ -952,10 +953,10 @@
         </div>
         <div class="nx-cb">
           <div class="my-roster" id="roster-grid"></div>
-          <p class="my-hint" id="roster-hint" hidden>보유 캐릭터를 아직 고르지 않았습니다. 위에서 눌러 표시하세요.</p>
-          <p class="my-one">캐릭터를 누르면 <b>보유 중</b>으로 표시되고 도감과 바로 동기화됩니다.</p>
+          <p class="my-hint" id="roster-hint" hidden>보유 캐릭터가 없습니다. 위에서 골라 주세요.</p>
+          <p class="my-one">누르면 <b>보유 중</b> · 도감과 동기화.</p>
           <details class="my-more">
-            <summary>보유 캐릭터 동기화 자세히 보기</summary>
+            <summary>동기화 방식</summary>
             <p>실버 팰리스 허브의 캐릭터 도감에서 체크해도 이 화면에 그대로 나타나고, 여기서 바꾼 내용도 허브에 바로 반영됩니다. 보유 캐릭터는 아래 <b>내 파티</b>의 선택지에 먼저 나옵니다.</p>
           </details>
         </div>
@@ -979,7 +980,7 @@
           <div class="my-party-saved" id="party-list" aria-live="polite"></div>
           <p class="my-hint" id="party-warn" role="status" hidden></p>
           <label class="visually-hidden" for="party-note">파티 운용 메모</label>
-          <textarea class="my-note" id="party-note" placeholder="파티 운용 메모 — 예: 탐정은 개막 딜, 모르가네는 부식 유지. 이 브라우저에 저장됩니다."></textarea>
+          <textarea class="my-note" id="party-note" placeholder="파티 운용 메모 (이 브라우저에 저장)"></textarea>
         </div>
       </section>
 
@@ -990,7 +991,7 @@
         </div>
         <div class="nx-cb">
           <div class="my-other" id="other-party"></div>
-          <p class="my-one">원신·명조·스타레일 파티는 각 허브 파티 빌더에서 고른 그대로를 셉니다.</p>
+          <p class="my-one">각 허브 파티 빌더 구성을 그대로 셉니다.</p>
         </div>
       </section>
 
@@ -1016,9 +1017,9 @@
             <summary>제보·미검증·만료 확인 중 코드 <small id="codes-others-n"></small></summary>
             <ul class="my-list my-list--box" id="codes-others-list"></ul>
           </details>
-          <p class="my-one">리딤 코드 센터와 같은 공용 데이터(2026-12-17 09:20 KST 기준)를 읽습니다.</p>
+          <p class="my-one">코드 센터와 같은 데이터(2026-12-17 09:20 KST).</p>
           <details class="my-more my-more--box">
-            <summary>코드 상태 · 집계 기준 자세히 보기</summary>
+            <summary>코드 상태 · 집계 기준</summary>
             <p class="nx-note" id="codes-note">
             코드와 만료일은 <a href="{{BASE}}/codes/">리딤 코드 센터</a>와 같은 공용 데이터(개별 확인 시점은 코드 메모 기준)를 그대로 읽습니다.
             코드는 <b>공식 확인 · 사용 성공 제보 · 미검증 · 만료 확인 중 · 만료</b> 다섯 상태로 나뉘고, <b>안 쓴 코드 개수(기본 집계)에는 공식 공지에서 확인했고 기한 내인 ‘공식 확인’ 코드 중 아직 사용 완료로 체크하지 않은 것만</b> 셉니다.
@@ -1042,9 +1043,9 @@
         <div class="nx-cb">
           <ul class="my-list my-list--box" id="events-list"></ul>
           <p class="my-empty" id="events-empty" hidden>14일 안 일정이 없습니다.</p>
-          <p class="my-one">일정 시각은 한국 시간(KST)입니다. 캘린더 보기 필터를 그대로 따릅니다.</p>
+          <p class="my-one">KST · 캘린더 필터를 따릅니다.</p>
           <details class="my-more">
-            <summary>일정 표시 범위 자세히 보기</summary>
+            <summary>표시 범위</summary>
             <p>게임 캘린더에서 게임별로 감춘 일정은 여기서도 감춰지고, <a href="{{BASE}}/calendar/#tab-month">월 보기</a>에서 구글 캘린더로 바로 담을 수 있습니다.</p>
           </details>
         </div>
@@ -1077,12 +1078,12 @@
           <div class="my-adv-stats" id="adv-stats"></div>
           <div class="my-adv-chips" id="adv-chips" role="group" aria-label="빠른 상담 질문"></div>
           <div class="my-adv-answer" id="adv-answer" aria-live="polite">
-            <p class="my-empty" id="adv-answer-idle">질문을 누르면 내 기록만으로 바로 답합니다.</p>
+            <p class="my-empty" id="adv-answer-idle">질문을 눌러 보세요.</p>
             <div id="adv-answer-body" hidden></div>
           </div>
-          <p class="my-one">이 브라우저에서만 다시 계산합니다 — 서버·외부 AI로 보내지 않습니다.</p>
+          <p class="my-one">이 브라우저에서만 계산 · 외부 전송 없음.</p>
           <details class="my-more">
-            <summary>비서 계산 범위 자세히 보기</summary>
+            <summary>계산 범위</summary>
             <p>즐겨찾기 · 실버 팰리스 보유 캐릭터(<b>nexa:sp:roster:v1</b>) · 남은 숙제 · 임박 쿠폰 · 일정을 이 브라우저에서만 다시 계산합니다. 서버나 외부 AI로 보내는 값은 없고, 화면을 열거나 기록이 바뀔 때 지금 상태로 다시 계산합니다.</p>
           </details>
         </div>
@@ -1098,13 +1099,13 @@
         <div class="nx-cb">
           <p class="my-prio-guide" id="adv-prio-guide"><b>정렬 기준</b> ① 마감 임박 → ② 시각 미확인 → ③ 관심 게임 → ④ 짧은 행동</p>
           <details class="my-more">
-            <summary>정렬 기준 자세히 보기</summary>
+            <summary>정렬 기준</summary>
             <p>① 마감 임박(48시간 안 코드 만료·점검 시작·일일/주간 초기화, 마감 가까운 순) → ② 날짜만 있는 일정(시각 미확인) → ③ 관심 게임 순서(즐겨찾기 순) → ④ 짧은 행동 순(코드 복사 1탭 → 일정 확인 → 적은 숙제 → 점검 정리 순). 항목마다 어느 기준으로 이 자리에 왔는지 아래에 적습니다.</p>
           </details>
           <ol class="my-adv-acts" id="adv-actions"></ol>
           <p class="my-hint" id="adv-actions-more" hidden></p>
           <ul class="my-adv-mini" id="adv-tips" hidden></ul>
-          <p class="my-empty" id="adv-actions-empty" hidden>지금 급한 항목이 없습니다. 즐겨찾기를 채우면 더 구체적으로 안내합니다.</p>
+          <p class="my-empty" id="adv-actions-empty" hidden>급한 항목이 없습니다.</p>
         </div>
       </section>
 
@@ -1149,7 +1150,7 @@
             <span class="my-meta" id="adv-plan-note">—</span>
           </div>
           <ul class="my-adv-notes" id="adv-party-notes"></ul>
-          <p class="my-hint" id="adv-party-empty" hidden>보유 캐릭터가 없습니다. 캐릭터·파티 탭에서 골라 주세요.</p>
+          <p class="my-hint" id="adv-party-empty" hidden>보유 캐릭터가 없습니다.</p>
         </div>
       </section>
 
@@ -1162,7 +1163,7 @@
         </div>
         <div class="nx-cb">
           <ol class="my-adv-route" id="adv-route"></ol>
-          <p class="my-empty" id="adv-route-empty" hidden>오늘 남은 숙제·7일 안 일정이 없습니다.</p>
+          <p class="my-empty" id="adv-route-empty" hidden>남은 숙제·일정이 없습니다.</p>
         </div>
       </section>
 
@@ -1198,15 +1199,15 @@
     <section class="nx-card">
       <div class="nx-ch"><h3>저장 위치</h3></div>
       <div class="nx-cb">
-        <p class="my-one">기록은 이 브라우저(localStorage)에만 저장됩니다. 서버 전송·기기 동기화 없음.</p>
+        <p class="my-one">이 브라우저에만 저장 · 동기화 없음.</p>
         <p class="nx-check-head">내 기록 지우기</p>
         <div class="my-party-foot">
           <button type="button" class="my-btn my-btn--quiet" id="wipe-tasks-btn" data-wipe-tasks>숙제 기록만 지우기</button>
           <button type="button" class="my-btn my-btn--quiet" id="wipe-all-btn" data-wipe-all>MY NEXA 기록 모두 지우기</button>
         </div>
-        <p class="my-one" style="margin-top:7px">‘모두 지우기’는 확인을 한 번 더 거칩니다.</p>
+        <p class="my-one" style="margin-top:7px">‘모두 지우기’는 한 번 더 확인합니다.</p>
         <details class="my-more my-more--box">
-          <summary>지워지는 · 남는 항목 자세히 보기</summary>
+          <summary>지워지는 · 남는 항목</summary>
           <p class="my-meta" id="wipe-all-note" style="margin-top:10px; white-space:normal">‘MY NEXA 기록 모두 지우기’는 확인을 한 번 더 거친 뒤에만 지웁니다. 지워지는 항목: 즐겨찾기(관심 게임 ★ 목록)·최근 방문·오늘의 숙제 기록(게임 선택 포함)·MY 파티 메모. 남는 항목: 코드 사용 기록·캘린더 설정·실버 팰리스 보유 캐릭터와 저장 파티·개별 게임 허브 저장값·검색 기록·테마.</p>
         </details>
         <div class="my-wipe-confirm" id="wipe-confirm" role="alertdialog" aria-modal="false" aria-labelledby="wipe-confirm-title" aria-describedby="wipe-confirm-desc" hidden>
@@ -1245,7 +1246,7 @@
     <div>
       <p class="foot-brand">MY NEXA</p>
       <details class="my-more">
-        <summary>안내 자세히 보기</summary>
+        <summary>안내</summary>
       <p class="foot-note">
         MY NEXA는 NEXA가 직접 굴리는 개인 대시보드입니다. 즐겨찾기·최근 방문·숙제 체크·보유 캐릭터·내 파티·코드 사용 기록은
         모두 이용자 브라우저의 localStorage에만 저장되며 서버로 전송되지 않습니다. 숙제·코드·일정 정보는 전체 페이지 점검 시각 2026-12-17 09:20(KST) 기준으로(개별 항목은 각 메모·카드의 확인 시점 유지)
@@ -3137,10 +3138,10 @@
     }
     if (kind === "no-favs") {
       return '<div class="my-task-setup" data-task-setup="no-favs">' +
-        '<b>아직 관심 게임이 없습니다.</b> 아래에서 숙제를 볼 게임을 고르세요.' +
+        '<b>관심 게임이 없습니다.</b> 아래에서 고르세요.' +
         taskSetupActionsHtml() + '</div>';
     }
-    return '<p class="my-empty" data-task-setup="off">켠 게임이 없습니다. 위에서 게임을 하나 이상 켜세요.</p>';
+    return '<p class="my-empty" data-task-setup="off">켠 게임이 없습니다. 위에서 켜세요.</p>';
   }
 
   function renderTaskGames() {
@@ -3253,7 +3254,7 @@
           '<button type="button" class="my-link-btn" data-adv-goto="tasks">게임 선택</button> · ' +
           '<a href="{{BASE}}/ko/">관심 게임 설정</a>';
       } else if (kind === "off") {
-        empty.innerHTML = '켠 게임이 없습니다. <b>오늘의 숙제</b> 탭에서 게임을 켜세요.';
+        empty.innerHTML = '켠 게임이 없습니다. 숙제 탭에서 켜세요.';
       }
     }
 
@@ -3412,7 +3413,7 @@
       return;
     }
     if (!entries.length) {
-      box.innerHTML = '<p class="my-empty">저장된 파티가 없습니다. 4명을 고르고 <b>파티 저장</b>을 누르세요(최대 ' + PARTY_LIMIT + '개).</p>';
+      box.innerHTML = '<p class="my-empty">저장된 파티가 없습니다. 4명을 골라 저장하세요(최대 ' + PARTY_LIMIT + '개).</p>';
       return;
     }
     var html = "";

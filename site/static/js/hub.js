@@ -1,6 +1,7 @@
 /* NEXA — 허브 개인화 (의존성 없음)
    1) 게임 카드의 ★로 '내 즐겨찾기'를 localStorage 에 쌓고 게임 목록 위에 보여 줍니다.
-   2) site/extra/ 허브가 chrome.js 로 남긴 '최근 방문'을 같은 자리에 이어 붙입니다.
+   2) site/extra/ 허브가 chrome.js 로 남긴 '최근 방문'도 즐겨찾기와 같은 카드로 이어 붙입니다.
+   즐겨찾기·최근이 있으면 홈 상단 카드가 먼저, 없으면 개인화 영역을 숨겨 인기 피처드가 첫 카드 줄이 됩니다.
    3) 오른쪽 퀵 패널의 '나머지 N개 더 보기'를 폅니다.
    저장 키: nexa:favs:v1, nexa:visited:v1 (모두 이 브라우저에만 남습니다) */
 (function () {
@@ -9,7 +10,7 @@
   var FAV_KEY = "nexa:favs:v1";
   var VISIT_KEY = "nexa:visited:v1";
   var MAX_FAVS = 12;
-  var MAX_RECENT = 6;
+  var MAX_RECENT = 4; /* 상단 카드 줄 — 최근은 4개까지만 크게 */
 
   function read(key) {
     try {
@@ -177,6 +178,7 @@
         cover.style.background = item.color || "var(--accent)";
         cover.appendChild(el("span", "personal-cover-mark", (item.name || item.slug || "?").slice(0, 1).toUpperCase()));
       }
+      if (item.badge) cover.appendChild(el("span", "personal-kind", item.badge));
       link.appendChild(cover);
       var meta = el("span", "personal-card-meta");
       meta.appendChild(el("span", "personal-name", item.name || item.slug));
@@ -322,7 +324,8 @@
         url: card.url || item.url || "#",
         color: card.color || item.color || "",
         img: card.img || item.img || "",
-        feat: card.feat || item.feat || ""
+        feat: card.feat || item.feat || "",
+        badge: (personal && personal.getAttribute && personal.getAttribute("data-label-fav-badge")) || ""
       }, "data-fav-remove", asCards, removeAriaTpl));
     });
     if (empty) empty.hidden = items.length > 0;
@@ -347,6 +350,7 @@
     var items = read(VISIT_KEY).filter(function (item) {
       return item && item.slug && item.url && !mine[item.slug];
     }).slice(0, MAX_RECENT);
+    var personal = document.querySelector("[data-hub-personal]");
     list.innerHTML = "";
     items.forEach(function (item) {
       var card = cards[item.slug] || {};
@@ -355,8 +359,10 @@
         name: card.name || item.title || item.slug,
         url: card.url || item.url,
         color: card.color || item.color || "",
-        img: card.img || ""
-      }, "", false, ""));
+        img: card.img || item.img || "",
+        feat: card.feat || "",
+        badge: (personal && personal.getAttribute && personal.getAttribute("data-label-recent-badge")) || ""
+      }, "", true, ""));
     });
     block.hidden = items.length === 0;
     syncPersonalVisibility();
