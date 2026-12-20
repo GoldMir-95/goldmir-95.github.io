@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko" data-theme="dark" data-nxs-game="calendar">
+<html lang="ko" data-theme="light" data-nxs-game="calendar">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -18,7 +18,7 @@
 <meta property="og:image" content="{{ORIGIN}}{{BASE}}/assets/img/og.png">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#080b14">
+<meta name="theme-color" content="#f4f6fc">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"NEXA 통합 게임 캘린더","url":"{{ORIGIN}}{{BASE}}/calendar/","applicationCategory":"GameApplication","operatingSystem":"Web","inLanguage":"ko","description":"원신·명조·스타레일·실버 팰리스·포켓몬 챔피언스·롤토체스·무한대의 패치·점검·픽업·리딤 코드 만료일을 한 화면에 모은 비공식 일정 도구입니다.","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"publisher":{"@type":"Organization","name":"NEXA","url":"{{ORIGIN}}{{BASE}}/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"NEXA","item":"{{ORIGIN}}{{BASE}}/"},{"@type":"ListItem","position":2,"name":"통합 게임 캘린더","item":"{{ORIGIN}}{{BASE}}/calendar/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"지금 가장 먼저 챙겨야 하는 게임 일정은 무엇인가요?","acceptedAnswer":{"@type":"Answer","text":"2026년 12월 20일 재확인 기준으로 가장 가까운 마감은 실버 팰리스 SILVERPALACE1214 코드로 12-22 00:59(한국 시간, 원문 12-21 23:59 UTC+8)까지입니다. 다음 업데이트는 명조 4.0(12-22)과 스타레일 4.8(12-23)입니다."}},{"@type":"Question","name":"일정 시각은 어떤 시간대인가요?","acceptedAnswer":{"@type":"Answer","text":"기본 표기는 한국 시간(KST, UTC+9)입니다. 원문이 UTC+8이나 PT로 적힌 일정은 한국 시간으로 환산해 적었고, 접속한 기기의 시간대가 한국이 아니면 내 시간대 환산 시각을 함께 보여 줍니다."}},{"@type":"Question","name":"관심 게임 설정은 어디에 저장되나요?","acceptedAnswer":{"@type":"Answer","text":"이 브라우저의 localStorage에만 저장됩니다. 서버로 보내지 않으며 브라우저 데이터를 지우면 초기화됩니다."}},{"@type":"Question","name":"일정을 구글 캘린더에 넣으면 시간대가 어떻게 되나요?","acceptedAnswer":{"@type":"Answer","text":"KST 일정은 Asia/Seoul 시간대로, 시각이 공개되지 않은 일정은 종일 일정으로 추가됩니다. 추가 전에 캘린더 화면에서 날짜와 시각을 한 번 더 확인하세요."}}]}]}</script>
 <style>
   /* ==========================================================================
@@ -277,6 +277,71 @@
   .foot-brand { font-size: 12px; font-weight: 800; letter-spacing: .16em; color: var(--gold); }
   .foot-note { margin-top: 5px; max-width: 640px; font-size: 11.5px; color: var(--text-3); line-height: 1.6; }
   .foot-links { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--text-2); }
+
+  /* ===== 054 시각 개선(캘린더): 053과 같은 언어 — 칩 활성 채움·일정 카드 깊이·
+     날짜 제목 액센트 바·달력 셀 강조. 토큰만 사용, 다크·라이트 대응. JS 무변경. ===== */
+  .cal-filter { gap: 6px; padding: 12px 16px; }
+  .gbtn { padding: 6px 13px; font-size: 12px; background: var(--panel-2);
+    transition: color .15s ease, border-color .15s ease, background-color .15s ease; }
+  .gbtn[aria-pressed="true"] {
+    font-weight: 800;
+    background: linear-gradient(160deg, color-mix(in srgb, var(--gold) 30%, transparent), color-mix(in srgb, var(--gold) 13%, transparent));
+    border-color: color-mix(in srgb, var(--gold) 55%, transparent);
+    box-shadow: inset 0 -2px 0 var(--gold);
+  }
+  .gtag, .ttag, .fresh { padding: 2px 9px; font-size: 11.5px; }
+  .day-group { padding: 14px 16px 6px; }
+  .day-head h3 { display: inline-flex; align-items: center; gap: 9px; font-size: 14.5px; letter-spacing: -.02em; }
+  .day-head h3::before {
+    content: ""; flex: none; width: 4px; height: 16px; border-radius: 3px;
+    background: linear-gradient(180deg, var(--gold-2), var(--gold));
+    box-shadow: 0 0 10px color-mix(in srgb, var(--gold) 55%, transparent);
+  }
+  .ev-list { gap: 9px; }
+  .ev {
+    grid-template-columns: 70px minmax(0, 1fr) auto; gap: 12px;
+    padding: 12px 14px; border-radius: var(--nx-radius-sm);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--panel-3) 55%, var(--panel-2)), var(--panel-2) 110px);
+    box-shadow: var(--nx-shadow-card);
+    transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease;
+  }
+  .ev:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--gold) 42%, transparent); box-shadow: var(--nx-shadow-lift); }
+  .ev.is-live { box-shadow: inset 3px 0 0 var(--gold), var(--nx-shadow-card); }
+  .ev-when b { font-size: 15px; }
+  .ev-title { font-size: 14px; font-weight: 800; letter-spacing: -.01em; }
+  .ev-note { font-size: 12px; }
+  .mini-btn { padding: 5px 11px; font-size: 12px; }
+  .cal-bar { padding: 12px 16px; }
+  .cal-bar h2 { font-size: 15.5px; letter-spacing: -.02em; }
+  .nav-btn { width: 32px; height: 32px; border-radius: 10px; }
+  .cal-grid { gap: 5px; padding: 12px 14px 6px; }
+  .cal-cell { min-height: 84px; padding: 7px 7px 5px; border-radius: 11px;
+    transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease; }
+  .cal-cell:hover { transform: translateY(-2px); box-shadow: var(--nx-shadow-card); }
+  .cal-cell.is-today {
+    background: linear-gradient(160deg, color-mix(in srgb, var(--gold) 16%, transparent), transparent 75%), var(--panel-2);
+    box-shadow: inset 0 -2px 0 var(--gold), var(--nx-shadow-card);
+  }
+  .cal-cell.is-picked { box-shadow: inset 0 0 0 1px var(--line-2), var(--nx-shadow-card); }
+  .cal-num { font-size: 13px; }
+  .cal-chip { padding: 2px 6px; border-radius: 6px; font-size: 11px; border-left-width: 3px; }
+  .info { padding: 14px 15px; border-radius: var(--nx-radius-sm); border-left: 3px solid color-mix(in srgb, var(--gold) 65%, transparent);
+    box-shadow: var(--nx-shadow-card); }
+  .info h3 { font-size: 13.5px; }
+  .info p { font-size: 12.5px; }
+  .rail-num b { font-size: 30px; }
+  .next-list li { padding: 6px 8px; border-radius: 8px; font-size: 12.5px; }
+  .next-list li:nth-child(even) { background: rgba(130,150,200,.05); }
+  .next-list li:hover { background: color-mix(in srgb, var(--gold) 8%, transparent); }
+  @media (max-width: 700px) {
+    .ev { grid-template-columns: 58px minmax(0, 1fr); padding: 11px 12px; }
+    .cal-cell { min-height: 64px; }
+    .cal-chip { font-size: 10.5px; padding-inline: 4px; }
+    .day-group { padding-inline: 12px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ev, .cal-cell, .gbtn { transition: none !important; transform: none !important; }
+  }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -298,7 +363,7 @@
       <span class="nx-chip nx-chip--data" id="next-chip">D—</span>
       <button type="button" class="nx-icon-btn nx-nav-toggle" data-nx-nav-toggle
               aria-expanded="false" aria-controls="nx-games" aria-label="메뉴"><span aria-hidden="true"></span></button>
-      <button type="button" class="nx-icon-btn" id="theme-btn" onclick="toggleTheme()" aria-label="밝은 테마로 전환">◐</button>
+      <button type="button" class="nx-icon-btn" id="theme-btn" onclick="toggleTheme()" aria-label="어두운 테마로 전환">◐</button>
     </div>
   </div>
 </header>

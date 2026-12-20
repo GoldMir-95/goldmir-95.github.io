@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko" data-theme="dark" data-nxs-game="wuwa">
+<html lang="ko" data-theme="light" data-nxs-game="wuwa">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -19,7 +19,7 @@
 <meta property="og:image" content="{{ORIGIN}}{{BASE}}/assets/img/og.png">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#070d12">
+<meta name="theme-color" content="#f4f6f8">
 <style>
   /* ==========================================================================
      명조(Wuthering Waves) 허브 — NEXA 독립 앱 시트
@@ -153,6 +153,11 @@
   .wu-note { margin: 10px 0 0; font-size: 11.2px; line-height: 1.6; color: var(--text-3); }
   .wu-note strong { color: var(--text-2); font-weight: 700; }
   .wu-note a { color: var(--gold-2); }
+
+  .wu-steps { margin: 0; padding-left: 20px; font-size: 12.5px; line-height: 1.75; color: var(--text-2); }
+  .wu-steps li { margin: 3px 0; }
+  .wu-steps strong { color: var(--text); }
+  .wu-guide-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 
   .wu-sec { display: grid; gap: 12px; }
   .wu-sec + .wu-sec { margin-top: 12px; }
@@ -454,6 +459,135 @@
   .wu-foot-right { font-size: 11.5px; color: var(--text-3); text-align: right; }
   .wu-foot-right .mono { font-size: 11.5px; }
   @media (max-width: 640px) { .wu-foot-right { text-align: left; } }
+
+  /* ===== 054 시각 개선(명조): 053 주요 허브와 같은 언어 — 배너/KPI·카드 깊이·
+     알약 칩 활성 채움·티어 배지·표 지브라+hover·아이콘 확대. 토큰만 사용해
+     다크·라이트 모두 대응. 기능·데이터·JS 무변경. ===== */
+  :root { --radius: 16px; --radius-sm: 12px; }
+  .wu-hero {
+    background:
+      radial-gradient(720px 240px at 88% -30%, color-mix(in srgb, var(--gold) 17%, transparent), transparent 65%),
+      linear-gradient(180deg, var(--gold-soft), transparent 80%);
+  }
+  .wu-hero-inner { padding: 28px 0 22px; }
+  .wu-eyebrow {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 4px 10px; border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--gold) 40%, transparent);
+    background: color-mix(in srgb, var(--gold) 12%, transparent);
+  }
+  .wu-hero h1 { margin-top: 10px; font-size: clamp(26px, 3.4vw, 34px); line-height: 1.18; }
+  .wu-lede { margin-top: 10px; font-size: 13.5px; line-height: 1.65; }
+  .wu-kpis { gap: 8px; margin-top: 16px; }
+  .wu-kpi {
+    align-items: baseline; gap: 7px; padding: 8px 13px; border-radius: 12px;
+    background: color-mix(in srgb, var(--panel) 80%, transparent);
+    box-shadow: var(--nx-shadow-card);
+  }
+  .wu-kpi b { font-size: 20px; line-height: 1.1; }
+  .wu-kpi span { font-size: 11.5px; }
+  .wu-version-tag {
+    border-radius: 12px; box-shadow: var(--nx-shadow-card);
+    background: linear-gradient(160deg, color-mix(in srgb, var(--gold) 16%, transparent), color-mix(in srgb, var(--gold) 6%, transparent));
+  }
+  .wu-version-tag b { font-size: 14.5px; }
+  /* 섹션 제목 위계 */
+  .wu-lede-row h2, .wu-grouphead h3 {
+    display: inline-flex; align-items: center; gap: 9px; letter-spacing: -.02em;
+  }
+  .wu-lede-row h2 { font-size: 15.5px; font-weight: 800; }
+  .wu-lede-row h2::before, .wu-grouphead h3::before {
+    content: ""; flex: none; width: 4px; height: 16px; border-radius: 3px;
+    background: linear-gradient(180deg, var(--gold-2), var(--gold));
+    box-shadow: 0 0 10px color-mix(in srgb, var(--gold) 55%, transparent);
+  }
+  /* 검색·필터 칩 */
+  .wu-search { padding: 9px 14px; box-shadow: var(--nx-shadow-card); }
+  .wu-search:focus-within {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 22%, transparent);
+  }
+  .wu-chip { padding: 6px 13px; font-size: 12px; }
+  .wu-chip.active {
+    font-weight: 800;
+    background: linear-gradient(160deg, color-mix(in srgb, var(--gold) 30%, transparent), color-mix(in srgb, var(--gold) 13%, transparent));
+    border-color: color-mix(in srgb, var(--gold) 55%, transparent);
+    box-shadow: inset 0 -2px 0 var(--gold);
+  }
+  /* 도감 카드 */
+  .wu-grid { gap: 10px; }
+  .wu-card {
+    gap: 8px; padding: 13px 14px; border-radius: var(--radius-sm);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--panel-2) 62%, var(--panel)), var(--panel) 120px);
+    box-shadow: var(--nx-shadow-card);
+    transition: border-color .16s ease, transform .16s ease, box-shadow .16s ease;
+  }
+  .wu-card:hover { transform: translateY(-3px); box-shadow: var(--nx-shadow-lift); }
+  .wu-mono { width: 38px; height: 38px; border-radius: 11px; font-size: 16px;
+    box-shadow: 0 5px 14px -6px rgba(0,0,0,.6), inset 0 0 0 1px rgba(255,255,255,.22); }
+  .wu-name { font-size: 14.5px; font-weight: 800; letter-spacing: -.02em; }
+  .wu-en { font-size: 11px; }
+  .wu-tier { padding: 2px 8px; font-size: 11.5px; font-weight: 900; }
+  .wu-tier.t0 { box-shadow: 0 4px 14px -4px color-mix(in srgb, var(--gold) 75%, transparent), inset 0 1px 0 rgba(255,255,255,.55); }
+  .wu-tier.t05 { box-shadow: inset 0 -2px 0 var(--gold); }
+  .wu-mini { padding: 2px 8px; font-size: 11.5px; }
+  /* 파티 슬롯·피커 */
+  .wu-slot { padding: 11px 13px; min-height: 64px; border-radius: var(--radius-sm); }
+  .wu-slot.is-filled { box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--el, var(--gold)) 70%, transparent), var(--nx-shadow-card); }
+  .wu-slot-name { font-size: 13.5px; font-weight: 800; }
+  .wu-pick { padding: 5px 11px; font-size: 12px; }
+  .wu-pick.is-in { font-weight: 800; box-shadow: inset 0 -2px 0 var(--gold); }
+  .wu-btn { padding: 8px 14px; border-radius: 999px; font-size: 12.5px; }
+  .wu-btn.accent { box-shadow: 0 8px 20px -10px color-mix(in srgb, var(--gold) 80%, transparent); font-weight: 800; }
+  /* 루틴 체크·코드 */
+  .wu-check { padding: 10px 12px; border-radius: var(--radius-sm); }
+  .wu-check input { width: 17px; height: 17px; }
+  .wu-check b { font-size: 13px; }
+  .wu-meter-bar { height: 7px; }
+  .wu-code { padding: 13px 14px; border-radius: var(--radius-sm); box-shadow: var(--nx-shadow-card);
+    transition: border-color .15s ease, transform .15s ease, box-shadow .15s ease; }
+  .wu-code:hover { transform: translateY(-2px); box-shadow: var(--nx-shadow-lift); }
+  .wu-code-main b { font-size: 14.5px; }
+  .wu-code-badge { padding: 2px 9px; font-size: 11.5px; }
+  /* 표 지브라+hover */
+  table.wu-table { font-size: 12.5px; }
+  .wu-table th, .wu-table td { padding: 9px 11px; }
+  .wu-table tbody tr:nth-child(even) { background: rgba(127,140,170,.045); }
+  .wu-table tbody tr:hover {
+    background: color-mix(in srgb, var(--gold) 8%, transparent);
+    box-shadow: inset 3px 0 0 var(--gold);
+  }
+  /* 레일·모달 */
+  .wu-rail-head { padding: 13px 15px;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--gold) 8%, transparent), transparent 55%); }
+  .wu-rail-head h2 { font-size: 13.5px; font-weight: 800; }
+  .wu-rail-body { padding: 13px 15px; }
+  .wu-cd-row { padding: 7px 2px; border-radius: 6px; }
+  .wu-cd-row:nth-child(even) { background: rgba(127,140,170,.045); }
+  .wu-cd-row > b { font-size: 13.5px; }
+  .wu-modal-card { border-radius: 18px; }
+  .wu-modal-head { padding: 17px 18px 14px; }
+  .wu-modal-id h2 { font-size: 19px; }
+  .wu-modal-body { padding: 16px 18px 18px; }
+  .wu-block { padding: 13px 14px; border-radius: var(--radius-sm); }
+  .wu-syn { padding: 10px 12px; border-radius: var(--radius-sm); font-size: 12.5px; }
+  .wu-syn b { font-size: 12px; }
+  @media (max-width: 900px) {
+    .wu-hero-inner { padding: 20px 0 16px; }
+    .wu-hero h1 { font-size: 24px; }
+  }
+  @media (max-width: 640px) {
+    .wu-hero-inner { padding: 16px 0 14px; }
+    .wu-hero h1 { font-size: 22px; }
+    .wu-kpi { padding: 7px 10px; }
+    .wu-kpi b { font-size: 17px; }
+    .wu-card { padding: 11px 12px; }
+    .wu-mono { width: 34px; height: 34px; font-size: 14.5px; }
+    .wu-name { font-size: 13.5px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .wu-card, .wu-code, .wu-chip { transition: none !important; transform: none !important; }
+  }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -504,8 +638,8 @@
       <span class="nx-chip nx-chip--data">VER 3.8 기준</span>
       <button type="button" class="nx-icon-btn nx-nav-toggle" data-nx-nav-toggle
               aria-expanded="false" aria-controls="nx-games" aria-label="메뉴"><span aria-hidden="true"></span></button>
-      <button type="button" class="nx-icon-btn" id="btn-theme-toggle" onclick="toggleTheme()" aria-label="밝은 테마로 전환">
-        <svg class="icon icon--sm" aria-hidden="true" id="theme-icon"><use href="#i-sun"></use></svg>
+      <button type="button" class="nx-icon-btn" id="btn-theme-toggle" onclick="toggleTheme()" aria-label="어두운 테마로 전환">
+        <svg class="icon icon--sm" aria-hidden="true" id="theme-icon"><use href="#i-moon"></use></svg>
       </button>
     </div>
   </div>
@@ -516,6 +650,8 @@
     <div class="nx-tabs" role="tablist" aria-label="명조 화면">
       <button type="button" class="nx-tab" role="tab" data-tab="roster" id="tab-roster"
               aria-selected="true" aria-controls="panel-roster" onclick="switchTab('roster')">공명자 도감 <small id="tabcount-roster">61명</small></button>
+      <button type="button" class="nx-tab" role="tab" data-tab="guide" id="tab-guide"
+              aria-selected="false" aria-controls="panel-guide" onclick="switchTab('guide')">초보 가이드 <small>시작 순서·첫 주</small></button>
       <button type="button" class="nx-tab" role="tab" data-tab="tower" id="tab-tower"
               aria-selected="false" aria-controls="panel-tower" onclick="switchTab('tower')">역경의 탑 <small>파티 빌더</small></button>
       <button type="button" class="nx-tab" role="tab" data-tab="routine" id="tab-routine"
@@ -535,7 +671,7 @@
         <h1>명조 <em>공략 허브</em></h1>
         <p class="wu-lede">
           공명자 61명(방랑자 4속성 포함)의 속성·역할·등급과 티어를 한 화면에서 보고, 카드를 눌러 추천 무기·에코 세트·주옵/부옵·추천 파티를 확인하세요.
-          역경의 탑은 3인 파티 빌더로 짜고, 웨이브플레이트와 일일·주간 초기화는 오른쪽 패널에서 바로 봅니다.
+          처음 시작한다면 초보 가이드 탭에서 시작 순서와 첫 주 할 일을 먼저 보고, 역경의 탑은 3인 파티 빌더로 짜며, 웨이브플레이트와 일일·주간 초기화는 오른쪽 패널에서 바로 봅니다.
         </p>
         <div class="wu-kpis">
           <div class="wu-kpi"><b>3.8</b><span>공략 기준</span></div>
@@ -618,6 +754,82 @@
               속성은 적 저항과 파티 버프(저항 감소·피해 보너스)를 맞추는 기준입니다. 역경의 탑은 탑마다
               저항 감소 속성이 다르므로, 시즌 버프에 맞는 속성 딜러를 한 명씩 준비해 두면 편합니다.
             </p>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ======================================================== 초보 가이드 (052-B) -->
+      <section class="nx-panel" id="panel-guide" role="tabpanel" aria-labelledby="tab-guide" hidden>
+        <div class="nx-card">
+          <div class="nx-ch"><h2>초보 가이드 · 시작 순서</h2><small>시작 순서 · 첫 주 · 파티/빌드 · 루틴 동선</small><span class="nx-sp">스토리 먼저</span></div>
+          <div class="nx-cb">
+            <ol class="wu-steps">
+              <li><strong>메인 스토리를 먼저 밉니다.</strong> 연동 레벨이 오를수록 일일 활동·테이싯 필드·역경의 탑 같은 시스템이 차례로 열리므로, 곁가지 탐색보다 스토리 진행이 초반 성장 속도를 결정합니다.</li>
+              <li><strong>지나가는 소형 비콘은 켜고, 처음 보는 에코는 흡수합니다.</strong> 데이터뱅크(터미널) 레벨이 오르면 에코 드롭률과 등급 상한이 함께 오릅니다. 초반 에코 수집은 장비가 아니라 데이터뱅크를 키우는 일입니다.</li>
+              <li><strong>초보자 튜닝과 리딤 코드를 먼저 챙깁니다.</strong> 신규 계정용 튜닝으로 첫 5성을 확보한 뒤, 그 공명자를 중심으로 파티를 짜면 육성 재료를 낭비하지 않습니다. 활성 코드는 코드 탭에서 확인하세요.</li>
+              <li><strong>웨이브플레이트는 상한(240)에 닿기 전에 씁니다.</strong> 6분에 1씩 차서 하루면 가득 차고, 가득 찬 뒤에는 결정으로 느리게만 쌓입니다. 초반에는 돌파 보스와 연성·시뮬레이션 도전처럼 당장 강해지는 곳에 쓰세요.</li>
+              <li><strong>에코 부옵션 파밍은 뒤로 미룹니다.</strong> 데이터뱅크와 연동 레벨이 낮을 때는 좋은 등급 에코 자체가 잘 나오지 않습니다. 세트 효과와 주옵션만 맞추고, 재료는 캐릭터·무기·포르테(스킬)에 먼저 넣으세요.</li>
+            </ol>
+            <p class="wu-note">한 줄 요약 — <strong>스토리로 시스템을 열고, 에코는 모으되 다듬지 말고, 웨이브플레이트는 매일 비우는 것</strong>이 첫 주의 전부입니다.</p>
+          </div>
+        </div>
+        <div class="nx-card">
+          <div class="nx-ch"><h2>첫 주 할 일</h2><span class="nx-sp">단계별</span></div>
+          <div class="nx-cb">
+            <div class="nx-table-wrap">
+              <table class="wu-table">
+                <thead><tr><th>구간</th><th>할 일</th><th>왜</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>첫날</strong></td><td>프롤로그·메인 스토리, 조작(회피·교체) 익히기, 리딤 코드 입력</td><td>시스템 해금의 출발점</td></tr>
+                  <tr><td><strong>일일 활동 해금 후</strong></td><td>가이드북 일일 활동 100점 + 웨이브플레이트 180 이상 소모</td><td>별의 소리와 연동 경험치의 고정 수입</td></tr>
+                  <tr><td><strong>테이싯 필드 해금 후</strong></td><td>주력 파티 세트에 맞는 필드만 골라 에코·재료 수급</td><td>세트 5효과를 먼저 완성</td></tr>
+                  <tr><td><strong>역경의 탑 해금 후</strong></td><td>깰 수 있는 층까지만 도전, 막히면 육성으로 복귀</td><td>주기 보상은 챙기되 벽에 시간 쓰지 않기</td></tr>
+                  <tr><td><strong>주말·월요일 전</strong></td><td>주간 도전 3회, 가이드북 주간 보상 수령 확인</td><td>주간 재료는 스킬 레벨에 직결</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="wu-note">진행 속도는 플레이 시간마다 다릅니다. 날짜보다 <strong>해금 순서</strong>를 기준으로 삼고, 막히면 다음 강화에 부족한 재료가 무엇인지부터 확인하세요.</p>
+          </div>
+        </div>
+        <div class="nx-card">
+          <div class="nx-ch"><h2>추천 파티 · 빌드 요약</h2><span class="nx-sp">3인 구조</span></div>
+          <div class="nx-cb">
+            <div class="nx-table-wrap">
+              <table class="wu-table">
+                <thead><tr><th>자리</th><th>역할</th><th>육성 포인트</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>메인 딜러</strong></td><td>필드에 가장 오래 머물며 피해 대부분 담당</td><td>레벨·무기·핵심 포르테를 가장 먼저</td></tr>
+                  <tr><td><strong>서브 딜러 / 버퍼</strong></td><td>짧게 나와 협공하고 반주 스킬로 다음 캐릭터 강화</td><td>공명 효율을 확보해 교체 사이클 유지</td></tr>
+                  <tr><td><strong>서포터 / 힐러</strong></td><td>회복과 파티 버프로 생존·화력 동시 지원</td><td>공명 효율과 회복 관련 스탯 우선</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <ol class="wu-steps">
+              <li><strong>교체 순서가 곧 로테이션입니다.</strong> 서포터로 버프를 켜고, 서브 딜러의 반주 스킬을 받은 메인 딜러가 변주 스킬로 들어와 몰아치는 흐름이 기본입니다. 반주 효과가 누구에게 붙는지 도감 상세에서 확인하세요.</li>
+              <li><strong>에코는 총 코스트 12, 4-3-3-1-1이 표준입니다.</strong> 메인 딜러는 4코스트에 치명타 계열, 3코스트에 속성 피해, 1코스트에 공격력% 주옵션이 무난합니다. 서포터는 공명 효율과 회복·체력 쪽으로 맞춥니다.</li>
+              <li><strong>육성 순서는 메인 딜러 → 무기·포르테 → 서포터 → 서브 딜러.</strong> 세 명을 고르게 올리는 것보다 한 파티를 완성하는 편이 탑과 주간 콘텐츠에서 체감이 큽니다.</li>
+            </ol>
+            <div class="wu-guide-actions">
+              <button type="button" class="wu-btn sm" onclick="switchTab('tower')">파티 빌더로 3인 짜기</button>
+              <button type="button" class="wu-btn sm" onclick="switchTab('roster')">도감에서 추천 파티 보기</button>
+            </div>
+          </div>
+        </div>
+        <div class="nx-card">
+          <div class="nx-ch"><h2>일일 · 주간 루틴 동선</h2><span class="nx-sp">체크는 루틴 탭</span></div>
+          <div class="nx-cb">
+            <ol class="wu-steps">
+              <li><strong>접속하면 우편·출석·이벤트부터 수령</strong>합니다. 기간 한정 보상은 놓치면 돌아오지 않습니다.</li>
+              <li><strong>가이드북 일일 활동을 확인하고 웨이브플레이트 180 소모를 계획</strong>합니다. 부족한 돌파·스킬 재료를 그날의 소모처로 정하면 활동 점수와 육성이 함께 진행됩니다.</li>
+              <li><strong>무료 에코(나이트메어 정화·테이싯 둥지)를 챙기고</strong>, 탐색 중 처음 보는 에코는 흡수해 데이터뱅크를 올립니다.</li>
+              <li><strong>주간은 월요일 초기화 뒤 한 번에 정리</strong>합니다 — 주간 도전 3회, 주간 활동 보상, 합성·강화 흡수 횟수를 확인하세요.</li>
+            </ol>
+            <div class="wu-guide-actions">
+              <button type="button" class="wu-btn sm" onclick="switchTab('routine')">일일·주간 루틴 체크 열기</button>
+              <button type="button" class="wu-btn sm" onclick="switchTab('codes')">리딤 코드 확인</button>
+            </div>
+            <p class="wu-note">출처 — 공개 초보·루틴 가이드를 참고해 자체 문장으로 정리했습니다: <a href="https://wutheringwaves.party/ko/guides/beginner-guide/" target="_blank" rel="noopener">명조 필드 가이드 초보자 가이드</a> · <a href="https://wutheringwaves.party/ko/guides/daily-weekly-routine/" target="_blank" rel="noopener">일일·주간 루틴</a> · <a href="https://ntgame.com/en/wutheringwaves/beginner/" target="_blank" rel="noopener">NTGame Beginner's Guide</a>. 수치·해금 조건은 게임 내 가이드북 표기가 우선합니다.</p>
           </div>
         </div>
       </section>
@@ -1994,7 +2206,7 @@
 
   /* ----------------------------------------------------------- 초기 실행 */
   function boot() {
-    applyTheme(LS.get("wu_theme", "dark"));
+    applyTheme(LS.get("wu_theme", "light"));
 
     renderFilterChips();
     renderRoster();
@@ -2019,7 +2231,7 @@
     setInterval(tickClocks, 1000);
 
     var hash = (location.hash || "").replace("#tab-", "");
-    if (hash === "roster" || hash === "tower" || hash === "routine" || hash === "codes") {
+    if (hash === "roster" || hash === "guide" || hash === "tower" || hash === "routine" || hash === "codes") {
       switchTab(hash);
     } else {
       switchTab("roster");
@@ -2028,7 +2240,7 @@
     /* 같은 페이지 안에서 #tab-... 링크를 눌러도 탭이 따라 움직이도록 */
     window.addEventListener("hashchange", function () {
       var h = (location.hash || "").replace("#tab-", "");
-      if ((h === "roster" || h === "tower" || h === "routine" || h === "codes") && h !== currentTab) {
+      if ((h === "roster" || h === "guide" || h === "tower" || h === "routine" || h === "codes") && h !== currentTab) {
         switchTab(h);
       }
     });

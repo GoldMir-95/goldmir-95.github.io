@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko" data-theme="dark" data-nxs-game="genshin">
+<html lang="ko" data-theme="light" data-nxs-game="genshin">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -19,7 +19,7 @@
 <meta property="og:image" content="{{ORIGIN}}{{BASE}}/assets/img/og.png">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0a0f18">
+<meta name="theme-color" content="#f4f6f9">
 <style>
   /* ==========================================================================
      원신(Genshin Impact) 허브 — NEXA 독립 앱 시트
@@ -155,6 +155,11 @@
   .gi-note { margin: 10px 0 0; font-size: 11.2px; line-height: 1.6; color: var(--text-3); }
   .gi-note strong { color: var(--text-2); font-weight: 700; }
   .gi-note a { color: var(--gold-2); }
+
+  .gi-steps { margin: 0; padding-left: 20px; font-size: 12.5px; line-height: 1.75; color: var(--text-2); }
+  .gi-steps li { margin: 3px 0; }
+  .gi-steps strong { color: var(--text); }
+  .gi-guide-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
   .gi-note code { font-family: var(--mono); font-size: 11.5px; padding: 1px 4px;
     border-radius: 4px; background: rgba(255, 255, 255, .05); color: var(--text-2); }
 
@@ -493,6 +498,143 @@
   .gi-foot-right { font-size: 11.5px; color: var(--text-3); text-align: right; }
   .gi-foot-right .mono { font-size: 11.5px; }
   @media (max-width: 640px) { .gi-foot-right { text-align: left; } }
+
+  /* ===== 054 시각 개선(원신): 053 주요 허브와 같은 언어 — 배너/KPI·카드 깊이·
+     알약 칩 활성 채움·티어 배지·표 지브라+hover·아이콘 확대. 토큰만 사용해
+     다크·라이트 모두 대응. 기능·데이터·JS 무변경. ===== */
+  :root { --radius: 16px; --radius-sm: 12px; }
+  .gi-hero {
+    background:
+      radial-gradient(720px 240px at 88% -30%, color-mix(in srgb, var(--gold) 17%, transparent), transparent 65%),
+      linear-gradient(180deg, var(--gold-soft), transparent 80%);
+  }
+  .gi-hero-inner { padding: 28px 0 22px; }
+  .gi-eyebrow {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 4px 10px; border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--gold) 40%, transparent);
+    background: color-mix(in srgb, var(--gold) 12%, transparent);
+  }
+  .gi-hero h1 { margin-top: 10px; font-size: clamp(26px, 3.4vw, 34px); line-height: 1.18; }
+  .gi-lede { margin-top: 10px; font-size: 13.5px; line-height: 1.65; }
+  .gi-kpis { gap: 8px; margin-top: 16px; }
+  .gi-kpi {
+    align-items: baseline; gap: 7px; padding: 8px 13px; border-radius: 12px;
+    background: color-mix(in srgb, var(--panel) 80%, transparent);
+    box-shadow: var(--nx-shadow-card);
+  }
+  .gi-kpi b { font-size: 20px; line-height: 1.1; }
+  .gi-kpi span { font-size: 11.5px; }
+  .gi-version-tag {
+    border-radius: 12px; box-shadow: var(--nx-shadow-card);
+    background: linear-gradient(160deg, color-mix(in srgb, var(--gold) 16%, transparent), color-mix(in srgb, var(--gold) 6%, transparent));
+  }
+  .gi-version-tag b { font-size: 14.5px; }
+  /* 섹션 제목 위계 */
+  .gi-lede-row h2, .gi-grouphead h3 {
+    display: inline-flex; align-items: center; gap: 9px; letter-spacing: -.02em;
+  }
+  .gi-lede-row h2 { font-size: 15.5px; font-weight: 800; }
+  .gi-lede-row h2::before, .gi-grouphead h3::before {
+    content: ""; flex: none; width: 4px; height: 16px; border-radius: 3px;
+    background: linear-gradient(180deg, var(--gold-2), var(--gold));
+    box-shadow: 0 0 10px color-mix(in srgb, var(--gold) 55%, transparent);
+  }
+  /* 검색·필터 칩 */
+  .gi-search { padding: 9px 14px; box-shadow: var(--nx-shadow-card); }
+  .gi-search:focus-within {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 22%, transparent);
+  }
+  .gi-chip { padding: 6px 13px; font-size: 12px; }
+  .gi-chip.active {
+    font-weight: 800;
+    background: linear-gradient(160deg, color-mix(in srgb, var(--gold) 30%, transparent), color-mix(in srgb, var(--gold) 13%, transparent));
+    border-color: color-mix(in srgb, var(--gold) 55%, transparent);
+    box-shadow: inset 0 -2px 0 var(--gold);
+  }
+  /* 도감 카드 */
+  .gi-grid { gap: 10px; }
+  .gi-card {
+    gap: 8px; padding: 13px 14px; border-radius: var(--radius-sm);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--panel-2) 62%, var(--panel)), var(--panel) 120px);
+    box-shadow: var(--nx-shadow-card);
+    transition: border-color .16s ease, transform .16s ease, box-shadow .16s ease;
+  }
+  .gi-card:hover { transform: translateY(-3px); box-shadow: var(--nx-shadow-lift); }
+  .gi-mono { width: 38px; height: 38px; border-radius: 11px; font-size: 16px;
+    box-shadow: 0 5px 14px -6px rgba(0,0,0,.6), inset 0 0 0 1px rgba(255,255,255,.22); }
+  .gi-name { font-size: 14.5px; font-weight: 800; letter-spacing: -.02em; }
+  .gi-en { font-size: 11px; }
+  .gi-tier { padding: 2px 8px; font-size: 11.5px; font-weight: 900; }
+  .gi-tier.t0 { box-shadow: 0 4px 14px -4px color-mix(in srgb, var(--gold) 75%, transparent), inset 0 1px 0 rgba(255,255,255,.55); }
+  .gi-tier.t05 { box-shadow: inset 0 -2px 0 var(--gold); }
+  .gi-mini { padding: 2px 8px; font-size: 11.5px; }
+  /* 파티 슬롯·피커 */
+  .gi-slot { padding: 11px 13px; min-height: 64px; border-radius: var(--radius-sm); }
+  .gi-slot.is-filled { box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--el, var(--gold)) 70%, transparent), var(--nx-shadow-card); }
+  .gi-slot-name { font-size: 13.5px; font-weight: 800; }
+  .gi-pick { padding: 5px 11px; font-size: 12px; }
+  .gi-pick.is-in { font-weight: 800; box-shadow: inset 0 -2px 0 var(--gold); }
+  .gi-btn { padding: 8px 14px; border-radius: 999px; font-size: 12.5px; }
+  .gi-btn.accent { box-shadow: 0 8px 20px -10px color-mix(in srgb, var(--gold) 80%, transparent); font-weight: 800; }
+  /* 루틴 체크·코드 */
+  .gi-check { padding: 10px 12px; border-radius: var(--radius-sm); }
+  .gi-check input { width: 17px; height: 17px; }
+  .gi-check b { font-size: 13px; }
+  .gi-meter-bar { height: 7px; }
+  .gi-code { padding: 13px 14px; border-radius: var(--radius-sm); box-shadow: var(--nx-shadow-card);
+    transition: border-color .15s ease, transform .15s ease, box-shadow .15s ease; }
+  .gi-code:hover { transform: translateY(-2px); box-shadow: var(--nx-shadow-lift); }
+  .gi-code-main b { font-size: 14.5px; }
+  .gi-code-badge { padding: 2px 9px; font-size: 11.5px; }
+  /* 표 지브라+hover */
+  table.gi-table { font-size: 12.5px; }
+  .gi-table th, .gi-table td { padding: 9px 11px; }
+  .gi-table tbody tr:nth-child(even) { background: rgba(127,140,170,.045); }
+  .gi-table tbody tr:hover {
+    background: color-mix(in srgb, var(--gold) 8%, transparent);
+    box-shadow: inset 3px 0 0 var(--gold);
+  }
+  /* 레일·모달 */
+  .gi-rail-head { padding: 13px 15px;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--gold) 8%, transparent), transparent 55%); }
+  .gi-rail-head h2 { font-size: 13.5px; font-weight: 800; }
+  .gi-rail-body { padding: 13px 15px; }
+  .gi-cd-row { padding: 7px 2px; border-radius: 6px; }
+  .gi-cd-row:nth-child(even) { background: rgba(127,140,170,.045); }
+  .gi-cd-row > b { font-size: 13.5px; }
+  .gi-modal-card { border-radius: 18px; }
+  .gi-modal-head { padding: 17px 18px 14px; }
+  .gi-modal-id h2 { font-size: 19px; }
+  .gi-modal-body { padding: 16px 18px 18px; }
+  .gi-block { padding: 13px 14px; border-radius: var(--radius-sm); }
+  .gi-port-wrap { width: 44px; height: 44px; border-radius: 12px;
+    box-shadow: 0 5px 14px -6px rgba(0,0,0,.6), inset 0 0 0 1px color-mix(in srgb, var(--el) 42%, transparent); }
+  .gi-port--sm { width: 36px; height: 36px; }
+  .gi-react { gap: 10px; }
+  .gi-rx { padding: 12px 13px; border-radius: var(--radius-sm); box-shadow: var(--nx-shadow-card);
+    transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease; }
+  .gi-rx:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--gold) 42%, transparent); box-shadow: var(--nx-shadow-lift); }
+  .gi-rx-h b { font-size: 13.5px; }
+  .gi-rx-h .mult { font-size: 13px; }
+  .gi-dot { width: 10px; height: 10px; }
+  @media (max-width: 900px) {
+    .gi-hero-inner { padding: 20px 0 16px; }
+    .gi-hero h1 { font-size: 24px; }
+  }
+  @media (max-width: 640px) {
+    .gi-hero-inner { padding: 16px 0 14px; }
+    .gi-hero h1 { font-size: 22px; }
+    .gi-kpi { padding: 7px 10px; }
+    .gi-kpi b { font-size: 17px; }
+    .gi-card { padding: 11px 12px; }
+    .gi-mono { width: 34px; height: 34px; font-size: 14.5px; }
+    .gi-name { font-size: 13.5px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .gi-card, .gi-code, .gi-chip { transition: none !important; transform: none !important; }
+  }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -550,8 +692,8 @@
       <span class="nx-chip nx-chip--data">VER 7.3 현재 · 티어 7.2 기준</span>
       <button type="button" class="nx-icon-btn nx-nav-toggle" data-nx-nav-toggle
               aria-expanded="false" aria-controls="nx-games" aria-label="메뉴"><span aria-hidden="true"></span></button>
-      <button type="button" class="nx-icon-btn" id="btn-theme-toggle" onclick="toggleTheme()" aria-label="밝은 테마로 전환">
-        <svg class="icon icon--sm" aria-hidden="true" id="theme-icon"><use href="#i-sun"></use></svg>
+      <button type="button" class="nx-icon-btn" id="btn-theme-toggle" onclick="toggleTheme()" aria-label="어두운 테마로 전환">
+        <svg class="icon icon--sm" aria-hidden="true" id="theme-icon"><use href="#i-moon"></use></svg>
       </button>
     </div>
   </div>
@@ -562,6 +704,8 @@
     <div class="nx-tabs" role="tablist" aria-label="원신 화면">
       <button type="button" class="nx-tab" role="tab" data-tab="roster" id="tab-roster"
               aria-selected="true" aria-controls="panel-roster" onclick="switchTab('roster')">캐릭터 도감 <small id="tabcount-roster">50명</small></button>
+      <button type="button" class="nx-tab" role="tab" data-tab="guide" id="tab-guide"
+              aria-selected="false" aria-controls="panel-guide" onclick="switchTab('guide')">초보 가이드 <small>시작 순서·첫 주</small></button>
       <button type="button" class="nx-tab" role="tab" data-tab="reactions" id="tab-reactions"
               aria-selected="false" aria-controls="panel-reactions" onclick="switchTab('reactions')">원소 반응 <small>4인 파티 빌더</small></button>
       <button type="button" class="nx-tab" role="tab" data-tab="codes" id="tab-codes"
@@ -579,7 +723,7 @@
         <h1>원신 <em>공략 허브</em></h1>
         <p class="gi-lede">
           캐릭터 50명의 원소·무기·역할·티어를 한 화면에서 보고, 카드를 눌러 추천 무기·성유물 4세트·주옵/부옵·목표 스탯과 파티 조합을 확인하세요.
-          7원소 반응 배율과 별빛 반응은 반응 탭에, 파티는 4인 빌더로 짜고, 퓨어 레진 완충 시각과 리딤 코드는 오른쪽 패널에서 바로 봅니다.
+          처음 시작한다면 초보 가이드 탭에서 시작 순서와 첫 주 할 일을 먼저 보고, 7원소 반응 배율과 별빛 반응은 반응 탭에, 파티는 4인 빌더로 짜며, 퓨어 레진 완충 시각과 리딤 코드는 오른쪽 패널에서 바로 봅니다.
         </p>
         <div class="gi-kpis">
           <div class="gi-kpi"><b>7.3</b><span>현재 버전</span></div>
@@ -665,6 +809,83 @@
               원소는 적 내성과 파티 버프(내성 감소·피해 보너스)를 맞추는 기준입니다. 같은 원소 2명을 넣으면 원소 공명이 켜지므로,
               딜러 원소를 정한 뒤 서포터 원소를 맞추는 순서가 편합니다. 원소 공명 8종 효과는 오른쪽 패널에 요약해 두었습니다.
             </p>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ======================================================== 초보 가이드 (052-B) -->
+      <section class="nx-panel" id="panel-guide" role="tabpanel" aria-labelledby="tab-guide" hidden>
+        <div class="nx-card">
+          <div class="nx-ch"><h2>초보 가이드 · 시작 순서</h2><small>시작 순서 · 첫 주 · 파티/빌드 · 루틴 동선</small><span class="nx-sp">마신 임무 먼저</span></div>
+          <div class="nx-cb">
+            <ol class="gi-steps">
+              <li><strong>마신 임무(메인 스토리)를 따라갑니다.</strong> 모험 등급과 시스템 해금이 스토리에 묶여 있어, 초반에는 임무 진행이 가장 빠른 성장입니다.</li>
+              <li><strong>워프 포인트와 일곱 신상은 보이는 대로 켭니다.</strong> 이동 동선이 짧아지고 스태미나 상한도 오릅니다. 길가의 재료는 일단 주워 두세요 — 돌파·요리에 쓰입니다.</li>
+              <li><strong>모험 등급 12부터 일일 의뢰 4개를 매일 끝냅니다.</strong> 캐서린 보고까지 마치면 원석 60과 모험 경험치를 받는 고정 수입입니다.</li>
+              <li><strong>퓨어 레진은 상한(200)에 닿기 전에 씁니다.</strong> 8분에 1씩, 하루 180이 회복됩니다. 시간이 없으면 농축 레진으로 바꿔 두는 것도 방법입니다.</li>
+              <li><strong>성유물 비경 파밍은 모험 등급 45 이후로 미룹니다.</strong> 그 전에는 최고 등급 성유물이 확정으로 나오지 않아 레진 효율이 낮습니다. 초반 레진은 지맥의 꽃(경험치·모라), 특성·무기 재료, 필드 보스 돌파 재료에 쓰세요. 약한 레진도 이때를 위해 아껴 둡니다.</li>
+            </ol>
+            <p class="gi-note">한 줄 요약 — <strong>스토리로 열고, 의뢰로 벌고, 레진은 캐릭터·특성부터</strong>. 성유물은 나중입니다.</p>
+          </div>
+        </div>
+        <div class="nx-card">
+          <div class="nx-ch"><h2>첫 주 할 일</h2><span class="nx-sp">단계별</span></div>
+          <div class="nx-cb">
+            <div class="gi-table-wrap">
+              <table class="gi-table">
+                <thead><tr><th>구간</th><th>할 일</th><th>왜</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>첫날</strong></td><td>마신 임무 프롤로그, 워프·신상 활성화, 리딤 코드 입력</td><td>이동·해금의 기반</td></tr>
+                  <tr><td><strong>모험 등급 12 이후</strong></td><td>일일 의뢰 4개 + 캐서린 보고를 매일</td><td>원석 60 고정 수입</td></tr>
+                  <tr><td><strong>탐사 파견 해금 후</strong></td><td>파견을 걸어 두고 접속할 때마다 수령·재파견</td><td>놀고 있는 캐릭터로 재료 수급</td></tr>
+                  <tr><td><strong>주중</strong></td><td>요일별 특성·무기 재료 비경, 필드 보스 돌파 재료</td><td>요일 로테이션을 놓치지 않기</td></tr>
+                  <tr><td><strong>주말·월요일 전</strong></td><td>주간 보스 3회(할인 구간), 평판 의뢰·현상금, 기행 주간 경험치</td><td>주간 한도는 이월되지 않음</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="gi-note">특성·무기 재료 비경은 요일마다 열리는 종류가 다르고 일요일에는 모두 열립니다. 주력 캐릭터 재료 요일을 먼저 확인해 레진을 배분하세요.</p>
+          </div>
+        </div>
+        <div class="nx-card">
+          <div class="nx-ch"><h2>추천 파티 · 빌드 요약</h2><span class="nx-sp">4인 구조</span></div>
+          <div class="nx-cb">
+            <div class="gi-table-wrap">
+              <table class="gi-table">
+                <thead><tr><th>자리</th><th>역할</th><th>육성 포인트</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>메인 딜러</strong></td><td>필드에 오래 머물며 반응을 일으키거나 피해 집중</td><td>레벨·무기·핵심 특성을 가장 먼저</td></tr>
+                  <tr><td><strong>서브 딜러</strong></td><td>스킬만 쓰고 교체, 대기 중에도 원소 부착·피해</td><td>원소 폭발을 매 로테이션 돌릴 충전 효율</td></tr>
+                  <tr><td><strong>서포터</strong></td><td>버프·내성 감소·적 모으기로 파티 화력 증폭</td><td>버프 유지에 필요한 스탯·충전 우선</td></tr>
+                  <tr><td><strong>생존 (힐·보호막)</strong></td><td>회복·보호막으로 로테이션이 끊기지 않게 유지</td><td>생존 스탯과 충전 효율</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <ol class="gi-steps">
+              <li><strong>파티는 반응부터 정합니다.</strong> 메인 딜러의 원소를 정하고, 그 원소와 반응하는 서브 딜러를 붙인 뒤, 남은 자리를 서포터와 생존으로 채우세요. 같은 원소 2명의 원소 공명도 함께 확인합니다.</li>
+              <li><strong>전투 순서는 보조 원소 먼저, 메인 폭발은 마지막.</strong> 적에게 원소를 묻힌 뒤 메인 딜러가 반응을 터뜨려야 증폭 효과를 온전히 받습니다.</li>
+              <li><strong>빌드 순서는 레벨·무기·특성 → 성유물 주옵션 → 부옵션.</strong> 성유물은 세트 효과와 주옵션이 맞으면 초반에는 충분하고, 부옵션 다듬기는 모험 등급 45 이후의 일입니다.</li>
+            </ol>
+            <div class="gi-guide-actions">
+              <button type="button" class="gi-btn sm" onclick="switchTab('reactions')">파티 빌더·반응표 열기</button>
+              <button type="button" class="gi-btn sm" onclick="switchTab('roster')">도감에서 추천 조합 보기</button>
+            </div>
+          </div>
+        </div>
+        <div class="nx-card">
+          <div class="nx-ch"><h2>일일 · 주간 루틴 동선</h2><span class="nx-sp">체크는 코드 탭</span></div>
+          <div class="nx-cb">
+            <ol class="gi-steps">
+              <li><strong>접속하면 탐사 파견 수령·재파견과 우편 확인</strong>부터 합니다.</li>
+              <li><strong>일일 의뢰 4개를 끝내고 캐서린에게 보고</strong>합니다. 의뢰 지역은 익숙한 곳으로 고정하면 동선이 짧아집니다.</li>
+              <li><strong>레진을 비웁니다.</strong> 그날 열리는 특성·무기 재료, 부족한 돌파 재료, 모자라면 지맥의 꽃 순서로 쓰면 낭비가 없습니다.</li>
+              <li><strong>주간은 주간 보스 3회 할인 구간부터</strong> 쓰고, 평판·기행 주간 한도를 확인합니다. 나선비경과 환상극은 초기화 주기에 맞춰 몰아서 도전하세요.</li>
+            </ol>
+            <div class="gi-guide-actions">
+              <button type="button" class="gi-btn sm" onclick="switchTab('codes')">루틴 체크·리딤 코드 열기</button>
+              <button type="button" class="gi-btn sm" onclick="switchTab('reactions')">원소 반응 확인</button>
+            </div>
+            <p class="gi-note">출처 — 공개 초보·루틴 가이드를 참고해 자체 문장으로 정리했습니다: <a href="https://www.mas4games.com/en/news/genshin-impact-daily-commissions-and-resin" target="_blank" rel="noopener">MAS4Games 일일 의뢰·레진 가이드</a> · <a href="https://gamewith.net/genshin-impact/article/show/22379" target="_blank" rel="noopener">GameWith Daily To Do's</a> · <a href="https://levelcrux.com/ko/genshin-impact/best-team/" target="_blank" rel="noopener">LevelCrux 파티 구성 가이드</a>. 수치·해금 조건은 게임 내 표기가 우선합니다.</p>
           </div>
         </div>
       </section>
@@ -1527,7 +1748,7 @@
 
   /* ---------------------------------------------------------------- 탭 */
   var currentTab = "roster";
-  var TAB_NAMES = ["roster", "reactions", "codes"];
+  var TAB_NAMES = ["roster", "guide", "reactions", "codes"];
   window.switchTab = function (name) {
     if (TAB_NAMES.indexOf(name) < 0) return;
     currentTab = name;
@@ -2304,7 +2525,7 @@
 
   /* ----------------------------------------------------------- 초기 실행 */
   function boot() {
-    applyTheme(LS.get("gi_theme", "dark"));
+    applyTheme(LS.get("gi_theme", "light"));
 
     renderFilterChips();
     renderRoster();

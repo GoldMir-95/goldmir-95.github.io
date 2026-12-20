@@ -5,6 +5,7 @@
    ========================================================================== */
 
 :root {
+  color-scheme: dark;
   --bg: #090b12;
   --bg-soft: #0e111b;
   --surface: #131724;
@@ -44,21 +45,22 @@
 }
 
 html[data-theme="light"] {
-  --bg: #f6f8fc;
-  --bg-soft: #eef1f7;
+  color-scheme: light;
+  --bg: #f7f8fa;
+  --bg-soft: #eef0f4;
   --surface: #ffffff;
-  --surface-2: #f1f4f9;
-  --surface-3: #e5eaf3;
-  --border: rgba(15, 23, 42, 0.09);
-  --border-strong: rgba(15, 23, 42, 0.18);
-  --text: #0f172a;
-  --muted: #475569;
-  --muted-2: #5b6b80;
+  --surface-2: #f4f6f9;
+  --surface-3: #e8ecf2;
+  --border: rgba(15, 23, 42, 0.08);
+  --border-strong: rgba(15, 23, 42, 0.16);
+  --text: #1a2233;
+  --muted: #55606e;
+  --muted-2: #6b7686;
   --accent: #e11d48;
   --accent-soft: color-mix(in srgb, var(--accent) 10%, transparent);
   --green: #047857;
   --cyan: #0369a1;
-  --shadow: 0 10px 24px -16px rgba(15, 23, 42, 0.18);
+  --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 28px -20px rgba(15, 23, 42, 0.16);
   --bg-2: var(--bg-soft);
   --panel: var(--surface);
   --panel-2: var(--surface-2);
@@ -72,9 +74,7 @@ html[data-theme="light"] {
   --gold-soft: var(--accent-soft);
   --gold-line: color-mix(in srgb, var(--accent) 34%, transparent);
   background-color: var(--bg);
-  background-image:
-    radial-gradient(1000px 520px at 15% -12%, color-mix(in srgb, var(--accent) 7%, transparent), transparent 60%),
-    linear-gradient(180deg, #f8fafd 0%, #f3f6fb 60%, #eff3f8 100%);
+  background-image: linear-gradient(180deg, #fbfcfd 0%, #f7f8fa 55%, #f4f6f8 100%);
   background-repeat: no-repeat;
 }
 
@@ -101,7 +101,7 @@ body {
   color: var(--text);
   font-family: var(--font);
   font-size: 16px;
-  line-height: 1.6;
+  line-height: 1.65;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -116,17 +116,17 @@ html[data-theme="light"] a:hover { color: #000; }
 }
 
 h1, h2, h3, h4 { line-height: 1.24; margin: 0 0 0.5em; letter-spacing: -0.025em; word-break: keep-all; }
-h1 { font-size: clamp(1.7rem, 3vw, 2.5rem); font-weight: 750; letter-spacing: -0.035em; }
-h2 { font-size: clamp(1.3rem, 2.2vw, 1.75rem); font-weight: 720; }
+h1 { font-size: clamp(1.7rem, 3vw, 2.5rem); font-weight: 700; letter-spacing: -0.03em; }
+h2 { font-size: clamp(1.3rem, 2.2vw, 1.75rem); font-weight: 700; }
 h3 { font-size: 1.05rem; font-weight: 700; }
 p { margin: 0 0 1em; }
 ul, ol { margin: 0 0 1em; padding-left: 1.2em; }
 code, kbd { font-family: var(--mono); font-size: 0.9em; }
 
 .wrap { width: min(1120px, calc(100% - 2.5rem)); margin-inline: auto; }
-.section { padding: 3.2rem 0; }
+.section { padding: 3.6rem 0; }
 .section + .section { border-top: 1px solid var(--border); }
-.section-head { display: flex; flex-direction: column; align-items: flex-start; gap: 0.4rem; margin-bottom: 1.6rem; }
+.section-head { display: flex; flex-direction: column; align-items: flex-start; gap: 0.45rem; margin-bottom: 1.9rem; }
 .section-head h2 { margin-bottom: 0; }
 .section-head p { color: var(--muted); margin: 0; max-width: 46rem; font-size: 0.93rem; line-height: 1.65; word-break: keep-all; }
 
@@ -940,7 +940,7 @@ body[data-page="hub"] .nx-brand-mark {
   border-color: color-mix(in srgb, var(--accent) 55%, transparent);
   box-shadow: 0 6px 18px -8px color-mix(in srgb, var(--accent) 70%, transparent);
 }
-body[data-page="hub"] .nx-brand-site { color: var(--text); font-size: 11px; letter-spacing: 0.2em; }
+body[data-page="hub"] .nx-brand-site { color: var(--text); font-size: 11.5px; letter-spacing: 0.2em; }
 body[data-page="hub"] .nx-brand-title { font-weight: 800; }
 
 /* ---------- (P1 #06 + Home v2) 첫 화면 밀도 — PC 1280×800 첫 화면에 게임 카드 노출 ---------- */
@@ -2022,8 +2022,8 @@ html[data-theme="light"] .nx-back-top {
 }
 
 html[data-theme="light"] {
-  --shadow-sm: 0 3px 10px -6px rgba(15, 23, 42, 0.14);
-  --shadow-hover: 0 12px 24px -12px rgba(15, 23, 42, 0.2);
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05), 0 6px 16px -10px rgba(15, 23, 42, 0.1);
+  --shadow-hover: 0 2px 6px rgba(15, 23, 42, 0.05), 0 16px 32px -18px rgba(15, 23, 42, 0.18);
   --state-ok: #059669;
   --state-warn: #d97706;
   --state-err: #dc2626;
@@ -2545,7 +2545,7 @@ html[data-theme="light"] .personal-feat {
 .pop-cover .cover-fallback-mark { font-size: clamp(26px, 3vw, 40px); }
 .game-card-cover .cover-fallback { padding: 0.55rem; }
 .game-card-cover .cover-fallback-mark { font-size: clamp(22px, 2.6vw, 34px); }
-.game-card-cover .cover-fallback-name { font-size: 11px; }
+.game-card-cover .cover-fallback-name { font-size: 11.5px; }
 .game-card-cover::after { z-index: 1; }
 .game-card-cover-tags { right: 2.9rem; }
 .game-card-cover-tags .nx-tag, .game-card-cover-tags .card-badge,
@@ -2913,4 +2913,286 @@ body[data-page="hub"] .pop-text { gap: 0.35rem; }
   body[data-page="hub"] .today-pill,
   body[data-page="hub"] .today-my-link { flex: 1 1 auto; justify-content: center; }
   body[data-page="hub"] .today-scope { flex: none; min-height: 44px; }
+}
+
+/* ==========================================================================
+   053-A 홈 UI 시각 개선 — "검증 반복"이 아니라 눈에 띄는 첫인상 교체.
+   방향: Steam(커버 아트 중심·피처드 카드) / OP.GG(검색 우선·큰 타이포) /
+   dak.gg(섹션 밴드·색 코딩). 홈(data-page="hub")에만 적용, 기능·마크업 무변경.
+   기존 평면 카드(표면 #131724 + 테두리 .08)를 깊이·채도·글로우로 끌어올립니다.
+   ========================================================================== */
+
+/* ---------- 1) 히어로: 게임 커버 콜라주 배경 + 글래스 검색 ----------
+   기존 커버(webp 720×405)를 우측에 깔고 왼쪽·아래로 페이드아웃합니다.
+   새 에셋 없음 — 이미 배포 중인 표지 4장을 재사용합니다. */
+body[data-page="hub"] .hero--hub {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 2.6rem 0 2.1rem;
+  border-bottom: 1px solid var(--border);
+  background:
+    radial-gradient(720px 380px at 8% -20%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 62%),
+    radial-gradient(640px 360px at 96% -10%, rgba(76, 201, 240, 0.14), transparent 60%),
+    linear-gradient(180deg, color-mix(in srgb, var(--surface) 55%, transparent), transparent 88%);
+}
+body[data-page="hub"] .hero--hub::before {
+  content: "";
+  position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background-image:
+    url("../img/games/lol.webp"),
+    url("../img/games/wuwa.webp"),
+    url("../img/games/genshin.webp"),
+    url("../img/games/arc-raiders.webp");
+  background-repeat: no-repeat;
+  background-size: 34% auto, 30% auto, 30% auto, 34% auto;
+  background-position: 112% -18%, 84% 118%, 58% -32%, 124% 96%;
+  opacity: 0.34;
+  filter: saturate(1.25);
+  -webkit-mask-image:
+    linear-gradient(90deg, transparent 30%, #000 72%),
+    linear-gradient(180deg, #000 55%, transparent 98%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(90deg, transparent 30%, #000 72%),
+    linear-gradient(180deg, #000 55%, transparent 98%);
+  mask-composite: intersect;
+}
+body[data-page="hub"] .hero--hub .wrap { position: relative; z-index: 1; }
+body[data-page="hub"] .hub-hero-main h1 {
+  font-size: clamp(2.125rem, 3.4vw, 2.875rem);
+  font-weight: 850;
+  line-height: 1.14;
+  letter-spacing: -0.035em;
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.45);
+}
+body[data-page="hub"] .hero--hub .h1-line {
+  margin-top: 0.65rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+body[data-page="hub"] .hub-hero-main .quick-search-field {
+  min-height: 56px;
+  border-radius: 14px;
+  border: 1.5px solid var(--border-strong);
+  background: color-mix(in srgb, var(--surface) 86%, transparent);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+body[data-page="hub"] .hub-hero-main .quick-search-field:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 24%, transparent),
+    0 18px 40px -18px rgba(0, 0, 0, 0.75);
+}
+body[data-page="hub"] .hub-hero-main .quick-search-field input { font-size: 1.02rem; font-weight: 600; }
+body[data-page="hub"] .hero-sc {
+  min-height: 68px;
+  padding: 0.8rem 0.95rem;
+  border-radius: 14px;
+  border-top: 2px solid var(--border-strong);
+  background: color-mix(in srgb, var(--surface) 84%, transparent);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 14px 32px -20px rgba(0, 0, 0, 0.8);
+}
+body[data-page="hub"] .hero-sc--codes { border-top-color: var(--accent); }
+body[data-page="hub"] .hero-sc--events { border-top-color: var(--cyan); }
+body[data-page="hub"] .hero-sc--news { border-top-color: var(--state-warn, #fbbf24); }
+body[data-page="hub"] .hero-sc--my { border-top-color: var(--state-ok, #34d399); }
+body[data-page="hub"] .hero-sc:hover { transform: translateY(-2px); background: var(--surface-2); }
+body[data-page="hub"] .hero-sc-ic { width: 40px; height: 40px; border-radius: 11px; }
+body[data-page="hub"] .hero-sc-title { font-size: 0.94rem; font-weight: 800; }
+body[data-page="hub"] .hero-sc-stat { font-size: 0.82rem; }
+
+/* ---------- 2) 섹션 위계·밴드: 제목 확대 + 교대 배경 밴드 ---------- */
+body[data-page="hub"] .section { padding: 1.9rem 0 2.1rem; }
+body[data-page="hub"] .section--mine { padding: 1.15rem 0 0.9rem; }
+body[data-page="hub"] .section--today,
+body[data-page="hub"] .section--allgames {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--bg-soft) 82%, transparent), transparent 92%);
+}
+body[data-page="hub"] .section-head h2,
+body[data-page="hub"] .today-head h2,
+body[data-page="hub"] .personal-block--favs .personal-head h2 {
+  font-size: clamp(1.5625rem, 2.1vw, 1.875rem);
+  font-weight: 850;
+  letter-spacing: -0.03em;
+}
+body[data-page="hub"] .section-head h2::before,
+body[data-page="hub"] .today-head h2::before,
+body[data-page="hub"] .personal-block--favs .personal-head h2::before {
+  width: 5px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, var(--accent), var(--cyan));
+}
+body[data-page="hub"] .section-head { margin-bottom: 1.25rem; }
+body[data-page="hub"] .section-sub { font-size: 0.94rem; }
+body[data-page="hub"] .genre-head { font-size: 1.125rem; font-weight: 850; }
+body[data-page="hub"] .genre-head::before {
+  content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 2px;
+  margin-right: 0.45rem; background: var(--accent); vertical-align: 0.08em;
+}
+
+/* ---------- 3) 추천 게임: Steam식 피처드(첫 카드 2칸) + 커버 채도·깊이 ---------- */
+body[data-page="hub"] .pop-grid { gap: 1.1rem; }
+body[data-page="hub"] .pop-item:first-child { grid-column: span 2; }
+body[data-page="hub"] .pop-card {
+  border-radius: 16px;
+  border-top-width: 3px;
+  background: linear-gradient(180deg, var(--surface-2), var(--surface));
+  box-shadow: 0 16px 36px -24px rgba(0, 0, 0, 0.85);
+}
+body[data-page="hub"] .pop-cover img { filter: saturate(1.18) contrast(1.04); }
+body[data-page="hub"] .pop-cover::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, transparent 52%, rgba(5, 6, 11, 0.42) 100%);
+}
+body[data-page="hub"] .pop-item:first-child .pop-cover { flex: 1; aspect-ratio: auto; min-height: 180px; }
+body[data-page="hub"] .pop-text { flex: 1; padding: 0.95rem 1.05rem 1rem; gap: 0.45rem; }
+body[data-page="hub"] .pop-text .pop-title-row b { font-size: 1.125rem; font-weight: 820; letter-spacing: -0.02em; }
+body[data-page="hub"] .pop-item:first-child .pop-text .pop-title-row b { font-size: 1.375rem; }
+body[data-page="hub"] .pop-features { margin-top: auto; }
+body[data-page="hub"] .pop-feat-chip { font-size: 0.78rem; padding: 0.22rem 0.58rem; }
+@media (hover: hover) {
+  body[data-page="hub"] .pop-card:hover {
+    transform: translateY(-5px);
+    border-color: color-mix(in srgb, var(--pop-accent, var(--accent)) 62%, var(--border-strong));
+    box-shadow: 0 26px 48px -26px rgba(0, 0, 0, 0.9),
+      0 0 34px -14px color-mix(in srgb, var(--pop-accent, var(--accent)) 65%, transparent);
+  }
+  body[data-page="hub"] .pop-card:hover .pop-cover img { transform: scale(1.06); }
+}
+
+/* ---------- 4) 내 게임·전체 게임 카드: 같은 깊이 언어 ---------- */
+body[data-page="hub"] .personal-item--card,
+body[data-page="hub"] .game-card {
+  border-radius: 16px;
+  background: linear-gradient(180deg, var(--surface-2), var(--surface));
+  box-shadow: 0 16px 36px -26px rgba(0, 0, 0, 0.85);
+}
+body[data-page="hub"] .personal-cover img,
+body[data-page="hub"] .game-card-cover img { filter: saturate(1.15) contrast(1.03); }
+body[data-page="hub"] .personal-item--card .personal-name { font-size: 1.06rem; font-weight: 800; }
+body[data-page="hub"] .game-card-text { padding: 0.95rem 1.05rem 1rem; gap: 0.42rem; }
+body[data-page="hub"] .game-card-name { font-size: 1.125rem; font-weight: 820; letter-spacing: -0.02em; }
+body[data-page="hub"] .game-card-summary {
+  font-size: 0.9rem; line-height: 1.55;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+body[data-page="hub"] .game-grid { gap: 1.1rem; }
+@media (hover: hover) {
+  body[data-page="hub"] .personal-item--card:hover,
+  body[data-page="hub"] .game-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 24px 44px -26px rgba(0, 0, 0, 0.9),
+      0 0 30px -16px color-mix(in srgb, var(--card-accent, var(--accent)) 55%, transparent);
+  }
+}
+
+/* ---------- 5) 오늘의 NEXA: 색 코딩 아이콘 타일 + 큰 숫자 ---------- */
+body[data-page="hub"] .today-tile {
+  padding: 1.1rem 1.15rem;
+  border-radius: 16px;
+  background: linear-gradient(160deg, var(--surface-2), var(--surface));
+  box-shadow: 0 14px 32px -26px rgba(0, 0, 0, 0.85);
+}
+body[data-page="hub"] .today-ic { width: 46px; height: 46px; border-radius: 12px; }
+body[data-page="hub"] .today-ic--codes { color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, transparent); }
+body[data-page="hub"] .today-ic--events { background: color-mix(in srgb, var(--cyan) 16%, transparent); }
+body[data-page="hub"] .today-ic--tasks { background: color-mix(in srgb, var(--green) 16%, transparent); }
+body[data-page="hub"] .today-ic--news { background: rgba(245, 158, 11, 0.16); }
+body[data-page="hub"] .today-value { font-size: 1.75rem; font-weight: 850; letter-spacing: -0.02em; }
+body[data-page="hub"] .today-label { font-size: 0.88rem; font-weight: 650; }
+body[data-page="hub"] .today-tile:hover { transform: translateY(-3px); border-color: var(--border-strong); }
+
+/* ---------- 6) 빠른 도구·도구·가이드 카드 ---------- */
+body[data-page="hub"] .section--quicktools .hub-quick-list { gap: 0.9rem; }
+body[data-page="hub"] .section--quicktools .hub-quick-list a.quick-tool-card {
+  padding: 1rem 1.05rem;
+  border-radius: 15px;
+  background: linear-gradient(160deg, var(--surface-2), var(--surface));
+  box-shadow: 0 12px 28px -24px rgba(0, 0, 0, 0.85);
+}
+body[data-page="hub"] .qt-ic { width: 42px; height: 42px; border-radius: 11px; }
+body[data-page="hub"] .section--quicktools .hub-quick-list .t b { font-size: 0.97rem; font-weight: 780; }
+body[data-page="hub"] .section--quicktools .hub-quick-list a.quick-tool-card:hover {
+  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--qt-accent, var(--accent)) 55%, var(--border-strong));
+}
+body[data-page="hub"] .tool-card,
+body[data-page="hub"] .guide-card {
+  border-radius: 16px;
+  padding: 1.25rem 1.3rem 1.15rem;
+  background: linear-gradient(180deg, var(--surface-2), var(--surface));
+  box-shadow: 0 14px 32px -26px rgba(0, 0, 0, 0.85);
+}
+body[data-page="hub"] .tool-card h3 { font-size: 1.08rem; font-weight: 800; }
+body[data-page="hub"] .tool-card p { font-size: 0.9rem; line-height: 1.6; }
+body[data-page="hub"] .tool-cover { width: 76px; border-radius: 9px; }
+body[data-page="hub"] .guide-card-title { font-size: 1.08rem; font-weight: 800; line-height: 1.4; }
+body[data-page="hub"] .guide-card-summary { font-size: 0.9rem; line-height: 1.6; }
+body[data-page="hub"] .guide-game { font-size: 0.72rem; padding: 0.2rem 0.6rem; }
+
+/* ---------- 7) 라이트 테마: 콜라주는 옅게, 글래스는 흰색 ---------- */
+html[data-theme="light"] body[data-page="hub"] .hero--hub::before { opacity: 0.16; }
+html[data-theme="light"] body[data-page="hub"] .hub-hero-main h1 { text-shadow: none; }
+html[data-theme="light"] body[data-page="hub"] .hub-hero-main .quick-search-field,
+html[data-theme="light"] body[data-page="hub"] .hero-sc {
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: 0 14px 32px -22px rgba(15, 23, 42, 0.35);
+}
+html[data-theme="light"] body[data-page="hub"] .pop-card,
+html[data-theme="light"] body[data-page="hub"] .personal-item--card,
+html[data-theme="light"] body[data-page="hub"] .game-card,
+html[data-theme="light"] body[data-page="hub"] .today-tile,
+html[data-theme="light"] body[data-page="hub"] .tool-card,
+html[data-theme="light"] body[data-page="hub"] .guide-card,
+html[data-theme="light"] body[data-page="hub"] .section--quicktools .hub-quick-list a.quick-tool-card {
+  background: #ffffff;
+  box-shadow: 0 10px 26px -20px rgba(15, 23, 42, 0.28);
+}
+
+/* ---------- 8) 모바일 첫 화면 스캔: 큰 검색 → 피처드 커버가 바로 보임 ---------- */
+@media (max-width: 960px) {
+  body[data-page="hub"] .pop-item:first-child { grid-column: span 2; }
+}
+@media (max-width: 620px) {
+  body[data-page="hub"] .hero--hub { padding: 1.5rem 0 1.25rem; }
+  body[data-page="hub"] .hero--hub::before {
+    background-size: 62% auto, 54% auto, 54% auto, 62% auto;
+    background-position: 118% -10%, 92% 112%, 30% -24%, 130% 92%;
+    opacity: 0.26;
+  }
+  body[data-page="hub"] .hub-hero-main h1 { font-size: clamp(1.625rem, 7vw, 1.875rem); }
+  body[data-page="hub"] .hero--hub .h1-line { font-size: 0.9rem; margin-top: 0.45rem; }
+  body[data-page="hub"] .hub-hero-main .quick-search-field { min-height: 52px; border-radius: 13px; }
+  body[data-page="hub"] .hero-sc { min-height: 64px; padding: 0.55rem 0.3rem; border-radius: 12px; }
+  body[data-page="hub"] .hero-sc-ic { width: 34px; height: 34px; }
+  body[data-page="hub"] .section { padding: 1.35rem 0 1.5rem; }
+  body[data-page="hub"] .section--mine { padding: 0.8rem 0 0.7rem; }
+  body[data-page="hub"] .section-head h2,
+  body[data-page="hub"] .today-head h2,
+  body[data-page="hub"] .personal-block--favs .personal-head h2 {
+    font-size: clamp(1.3125rem, 5.6vw, 1.5rem);
+  }
+  body[data-page="hub"] .pop-grid { gap: 0.8rem; }
+  body[data-page="hub"] .pop-item:first-child { grid-column: span 2; }
+  body[data-page="hub"] .pop-item:first-child .pop-cover { aspect-ratio: 16 / 9; min-height: 0; flex: none; }
+  body[data-page="hub"] .pop-item:first-child .pop-text .pop-title-row b { font-size: 1.1875rem; }
+  body[data-page="hub"] .pop-text { padding: 0.75rem 0.8rem 0.82rem; }
+  body[data-page="hub"] .pop-text .pop-title-row b { font-size: 1rem; }
+  body[data-page="hub"] .game-grid { gap: 0.8rem; }
+  body[data-page="hub"] .game-card-text { padding: 0.72rem 0.78rem 0.8rem; }
+  body[data-page="hub"] .game-card-name { font-size: 1rem; }
+  body[data-page="hub"] .game-card-summary { font-size: 0.84rem; }
+  body[data-page="hub"] .today-tile { padding: 0.95rem 1rem; }
+  body[data-page="hub"] .today-value { font-size: 1.5rem; }
+  body[data-page="hub"] .today-ic { width: 40px; height: 40px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body[data-page="hub"] .pop-card,
+  body[data-page="hub"] .game-card,
+  body[data-page="hub"] .personal-item--card,
+  body[data-page="hub"] .today-tile,
+  body[data-page="hub"] .hero-sc { transition: none !important; }
 }
