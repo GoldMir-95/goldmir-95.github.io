@@ -98,6 +98,11 @@ ICON_LINK_OLD = f'<link rel="icon" href="{{{{BASE}}}}{FAVICON_PATH}" type="image
 ICON_LINK_NEW = (ICON_LINK_OLD +
                  f'\n<link rel="apple-touch-icon" href="{{{{BASE}}}}{APPLE_TOUCH_ICON_PATH}">')
 
+# 정적 사전 렌더링(046-A 파일럿) — 독립 허브 원본에 이 자리표시자를 둔 허브만
+# build_extra() 가 요약 문단+도구 링크 목록으로 바꿔 넣습니다. 없는 허브는 건너뛰고
+# 빌드 로그에 남겨 점진 적용합니다. JS 는 이 섹션을 건드리지 않으므로 중복 렌더링이 없습니다.
+PRERENDER_PLACEHOLDER = "<!--PRERENDER:SUMMARY-->"
+
 # 게임 상태(game) ≠ 데이터 상태(data). 두 값을 따로 적어 카드·출시 일정·상세가 같은 값을 쓰게 합니다.
 STATE_GAME_VALUES = ("live", "upcoming", "prereg")
 STATE_DATA_VALUES = ("live", "preview")
@@ -4653,6 +4658,62 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
     def extra_app_href(self, slug: str) -> str:
         return f"{self.base_path}/{slug}/"
 
+    def prerender_summary(self, slug: str, lang: str) -> str:
+        """독립 허브 초기 HTML 에 넣을 정적 요약+도구 링크 목록(046-A 파일럿).
+
+        data/apps.json 의 tools[] 와 data/i18n.json 의 hub.<slug>.desc/card 를
+        단일 소스로 씁니다(JS 전용 도구 목록이 초기 HTML 에도 있게). 허브 JS 는
+        이 섹션을 건드리지 않고, 도구 링크는 기존 #tab- 해시 동선을 그대로 타므로
+        중복 렌더링 없이 탭 전환이 됩니다. 자료가 없으면 빈 섹션을 내보내지 않고
+        빌드를 멈춥니다.
+        """
+        if slug not in EXTRA_APPS:
+            die(f"사전 렌더링: {slug} 는 EXTRA_APPS 에 없는 허브입니다.")
+        name = self.app_label(slug, lang)
+        desc = ""
+        for key in (f"hub.{slug}.desc", f"hub.{slug}.card"):
+            if self.P.has(key):
+                desc = self.P.get(key, lang)
+                break
+        meta_bits = [self.P.get(f"hub.{slug}.{part}", lang)
+                     for part in ("genre", "release") if self.P.has(f"hub.{slug}.{part}")]
+        items = []
+        for tool in self.app_meta(slug).get("tools") or []:
+            label = tr(tool.get("label"), lang)
+            href = str(tool.get("href") or "")
+            if not label or not href:
+                continue
+            if href.startswith("#"):
+                href = self.extra_app_href(slug) + href
+            elif not href.startswith(("http://", "https://", "/")):
+                href = self.extra_app_href(slug) + href.lstrip("/")
+            items.append(f'        <li><a href="{esc(href)}">{esc(label)}</a></li>')
+        if not desc and not items:
+            die(f"site/extra/{slug}/: 사전 렌더링 자료가 없습니다 — "
+                f"data/i18n.json hub.{slug}.card 와 data/apps.json tools[] 를 확인하세요.")
+        title = tpl(self.P.get("hub.prerender.title", lang), name=name)
+        lines = [
+            f'<section class="prerender-summary nx-card" data-prerender-summary="{esc(slug)}" '
+            f'aria-labelledby="prerender-{esc(slug)}-title">',
+            '  <div class="nx-ch">',
+            f'    <h2 id="prerender-{esc(slug)}-title">{esc(title)}</h2>',
+        ]
+        if meta_bits:
+            lines.append(f'    <small>{esc(" · ".join(meta_bits))}</small>')
+        lines.append('  </div>')
+        lines.append('  <div class="nx-cb">')
+        if desc:
+            lines.append(f'    <p class="prerender-summary-text">{esc(desc)}</p>')
+        if items:
+            lines.append('    <ul class="nx-linklist">')
+            lines.extend(items)
+            lines.append('    </ul>')
+        lines.append(f'    <noscript><p class="nx-note">'
+                     f'{esc(self.P.get("hub.prerender.noscript", lang))}</p></noscript>')
+        lines.append('  </div>')
+        lines.append('</section>')
+        return "\n".join(lines)
+
     def extra_comments(self, text: str, lang: str) -> str:
         """독립 허브 HTML 의 최상위 <footer> 직전에 giscus 댓글 카드를 넣습니다.
 
@@ -4699,6 +4760,7 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
         # EXTRA_APPS 에 아직 등록되지 않은 폴더(다른 작업이 만드는 중인 허브)는 경고만 남기고 건너뜁니다.
         # 등록하면 다음 빌드부터 자동으로 dist/ 루트에 올라갑니다.
         skipped: set[str] = set()
+        prerender_skipped: list[str] = []
         for path in sorted(EXTRA_DIR.rglob("*")):
             if not path.is_file():
                 continue
@@ -4718,6 +4780,17 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
             # 독립 허브의 상단 로고·파비콘·OG 이미지를 본체와 같은 NEXA 심볼로 맞춥니다.
             # (site/extra/ 원본은 건드리지 않고, 빌드 결과만 바꿉니다.)
             text = self.unify_brand_assets(text)
+            # 정적 사전 렌더링(046-A): 자리표시자를 둔 허브만 요약 섹션으로 치환하고,
+            # 없는 허브 index 는 건너뛴 목록으로 로그에 남깁니다(점진 적용).
+            if PRERENDER_PLACEHOLDER in text:
+                if text.count(PRERENDER_PLACEHOLDER) != 1:
+                    die(f"site/extra/{rel}: {PRERENDER_PLACEHOLDER} 가 "
+                        f"{text.count(PRERENDER_PLACEHOLDER)}개입니다 — 1개만 두세요.")
+                slug = rel.split("/")[0]
+                lang = EXTRA_APPS[slug].get("lang", self.default_lang)
+                text = text.replace(PRERENDER_PLACEHOLDER, self.prerender_summary(slug, lang))
+            elif rel == f"{top}/index.html":
+                prerender_skipped.append(top)
             if rel.endswith(".html"):
                 lang = EXTRA_APPS.get(rel.split("/")[0], {}).get("lang", lang)
                 text = self.extra_comments(text, lang)
@@ -4729,8 +4802,12 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
             leftover = re.findall(r"\{\{[A-Za-z_]+\}\}", text)
             if leftover:
                 die(f"site/extra/{rel}: 치환되지 않은 자리표시자 {', '.join(sorted(set(leftover)))}")
+            if PRERENDER_PLACEHOLDER in text:
+                die(f"site/extra/{rel}: 치환되지 않은 {PRERENDER_PLACEHOLDER} 가 남아 있습니다.")
             self.write(rel, text)
             count += 1
+        if prerender_skipped:
+            print(f"[build] 안내: 사전 렌더링 자리표시자 없음(건너뜀): {', '.join(prerender_skipped)}")
         return count
 
     def build_search_index(self) -> None:

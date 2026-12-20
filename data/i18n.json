@@ -1873,6 +1873,16 @@
       "en": "Stamina & pity",
       "zh-Hant": "活力·保底"
     },
+    "hub.prerender.title": {
+      "ko": "{name} 도구 목록",
+      "en": "{name} tools",
+      "zh-Hant": "{name} 工具列表"
+    },
+    "hub.prerender.noscript": {
+      "ko": "자바스크립트가 꺼져 있어 표·계산기는 표시되지 않습니다. 위 도구 목록과 본문 요약은 그대로 볼 수 있습니다.",
+      "en": "JavaScript is off, so tables and calculators are not shown. The tool list above and the page summary are still available.",
+      "zh-Hant": "JavaScript 已關閉，因此不顯示表格與計算器。上方工具列表與頁面摘要仍可查看。"
+    },
     "hub.tools.title": {
       "ko": "다른 게임 도구",
       "en": "More game tools",

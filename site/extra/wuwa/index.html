@@ -38,7 +38,7 @@
     --line-2: rgba(255, 255, 255, 0.15);
     --text: #e8eef4;
     --text-2: #9db0c0;
-    --text-3: #6b7f91;
+    --text-3: #778a9a;
     --gold: #4fd3e0;      /* 공통 크롬이 쓰는 액센트 토큰 = 명조 시안 */
     --gold-2: #a9f0f7;
     --gold-soft: rgba(79, 211, 224, 0.11);
@@ -67,11 +67,11 @@
     --line-2: rgba(12, 30, 44, 0.2);
     --text: #101c26;
     --text-2: #46596a;
-    --text-3: #6c7f90;
+    --text-3: #5f6f7e;
     --gold: #0b7e8c;
     --gold-2: #0a6673;
     --gold-soft: rgba(11, 126, 140, 0.09);
-    --emerald: #0d8a68;
+    --emerald: #0c7c5e;
     --rose: #c2374f;
     --amber: #996713;
     --shadow: 0 16px 34px -26px rgba(10, 26, 38, 0.4);
@@ -119,7 +119,7 @@
     background: linear-gradient(180deg, rgba(79, 211, 224, 0.07), transparent 78%); }
   .wu-hero-inner { display: grid; grid-template-columns: minmax(0, 1fr) auto;
     align-items: end; gap: 22px; padding: 26px 0 20px; }
-  .wu-eyebrow { font-size: 10.5px; font-weight: 800; letter-spacing: .14em;
+  .wu-eyebrow { font-size: 11.5px; font-weight: 800; letter-spacing: .14em;
     text-transform: uppercase; color: var(--gold); }
   .wu-hero h1 { margin-top: 7px; font-size: clamp(21px, 2.6vw, 27px);
     font-weight: 800; letter-spacing: -.035em; }
@@ -130,15 +130,15 @@
   .wu-kpi { display: flex; align-items: baseline; gap: 6px; padding: 5px 11px;
     border-radius: 999px; border: 1px solid var(--line); background: var(--panel); }
   .wu-kpi b { font-family: var(--mono); font-size: 13px; font-weight: 800; color: var(--gold-2); }
-  .wu-kpi span { font-size: 10.5px; font-weight: 600; color: var(--text-3); }
+  .wu-kpi span { font-size: 11.5px; font-weight: 600; color: var(--text-3); }
   .wu-hero-side { display: flex; flex-direction: column; gap: 7px; align-items: flex-end; }
   .wu-version-tag { padding: 10px 14px; border-radius: var(--radius-sm);
     border: 1px solid rgba(79, 211, 224, 0.34); background: rgba(79, 211, 224, 0.09);
     text-align: right; min-width: 208px; }
-  .wu-version-tag span { display: block; font-size: 9.5px; font-weight: 800;
+  .wu-version-tag span { display: block; font-size: 10.5px; font-weight: 800;
     letter-spacing: .12em; text-transform: uppercase; color: var(--gold); }
   .wu-version-tag b { display: block; margin-top: 2px; font-size: 13px; }
-  .wu-version-tag small { display: block; margin-top: 3px; font-size: 11px; color: var(--text-3); }
+  .wu-version-tag small { display: block; margin-top: 3px; font-size: 11.5px; color: var(--text-3); }
   @media (max-width: 880px) {
     .wu-hero-inner { grid-template-columns: 1fr; gap: 14px; }
     .wu-hero-side { align-items: flex-start; }
@@ -172,7 +172,7 @@
 
   .wu-filters { display: grid; gap: 6px; }
   .wu-frow { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
-  .wu-flabel { width: 30px; flex: none; font-size: 9.5px; font-weight: 800; letter-spacing: .08em;
+  .wu-flabel { width: 30px; flex: none; font-size: 10.5px; font-weight: 800; letter-spacing: .08em;
     text-transform: uppercase; color: var(--text-3); }
   .wu-chip { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px;
     border-radius: 999px; border: 1px solid var(--line-2); background: var(--panel-2);
@@ -182,7 +182,7 @@
   .wu-chip.active { color: var(--gold-2); border-color: rgba(79, 211, 224, 0.42);
     background: var(--gold-soft); }
   .wu-chip .glyph { color: var(--el, currentColor); }
-  .wu-chip .n { font-family: var(--mono); font-size: 9.5px; opacity: .7; }
+  .wu-chip .n { font-family: var(--mono); font-size: 10.5px; opacity: .85; }
 
   /* ------------------------------------------------------------------ 도감 */
   .wu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 8px; }
@@ -206,10 +206,10 @@
   .wu-card-id { min-width: 0; flex: 1; }
   .wu-name { display: block; font-size: 13.2px; font-weight: 750; letter-spacing: -.01em;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .wu-en { display: block; font-family: var(--mono); font-size: 9.3px; letter-spacing: .03em;
+  .wu-en { display: block; font-family: var(--mono); font-size: 10.5px; letter-spacing: .03em;
     text-transform: uppercase; color: var(--text-3);
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .wu-tier { flex: none; font-family: var(--mono); font-size: 9.5px; font-weight: 800;
+  .wu-tier { flex: none; font-family: var(--mono); font-size: 10.5px; font-weight: 800;
     padding: 1px 6px; border-radius: 999px; border: 1px solid var(--line-2); color: var(--text-3); }
   .wu-tier.t0 { color: #07141a; background: var(--gold); border-color: transparent; }
   .wu-tier.t05 { color: var(--gold-2); border-color: rgba(79, 211, 224, .45); background: var(--gold-soft); }
@@ -219,7 +219,7 @@
   html[data-theme="light"] .wu-tier.t0 { color: #fff; }
   .wu-card-meta { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 4px; }
   .wu-mini { display: inline-flex; align-items: center; gap: 3px; padding: 1px 6px;
-    border-radius: 999px; border: 1px solid var(--line); font-size: 9.8px; font-weight: 700;
+    border-radius: 999px; border: 1px solid var(--line); font-size: 10.5px; font-weight: 700;
     color: var(--text-2); background: rgba(255, 255, 255, .03); }
   .wu-mini.el { color: var(--el); border-color: color-mix(in srgb, var(--el) 38%, transparent); }
   .wu-mini.role { color: var(--text-3); }
@@ -241,11 +241,11 @@
   .wu-slot-ghost { width: 32px; height: 32px; flex: none; display: grid; place-items: center;
     border-radius: 50%; border: 1px dashed var(--line-2); color: var(--text-3); font-size: 14px; }
   .wu-slot-body { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 1px; }
-  .wu-slot-no { font-family: var(--mono); font-size: 9.3px; font-weight: 800;
+  .wu-slot-no { font-family: var(--mono); font-size: 10.5px; font-weight: 800;
     letter-spacing: .09em; color: var(--text-3); }
   .wu-slot-name { font-size: 12.8px; font-weight: 750; white-space: nowrap;
     overflow: hidden; text-overflow: ellipsis; }
-  .wu-slot-meta { font-size: 10.4px; color: var(--text-3); white-space: nowrap;
+  .wu-slot-meta { font-size: 11.5px; color: var(--text-3); white-space: nowrap;
     overflow: hidden; text-overflow: ellipsis; }
   .wu-slot-main { display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1;
     border: 0; background: none; padding: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
@@ -270,7 +270,7 @@
   .wu-syn { display: flex; align-items: baseline; gap: 8px; padding: 8px 10px;
     border-radius: var(--radius-sm); border: 1px solid var(--line);
     background: var(--panel-2); font-size: 11.8px; line-height: 1.6; color: var(--text-2); }
-  .wu-syn b { flex: none; font-size: 10px; font-weight: 800; letter-spacing: .07em;
+  .wu-syn b { flex: none; font-size: 11.5px; font-weight: 800; letter-spacing: .07em;
     text-transform: uppercase; color: var(--gold); }
   .wu-presets { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
 
@@ -296,7 +296,7 @@
     margin-bottom: 7px; }
   .wu-grouphead h3 { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; }
   .wu-grouphead .wu-reset { border: 1px solid var(--line); background: transparent;
-    color: var(--text-3); font-size: 9.8px; font-weight: 700; padding: 2px 8px;
+    color: var(--text-3); font-size: 10.5px; font-weight: 700; padding: 2px 8px;
     border-radius: 999px; cursor: pointer; }
   .wu-grouphead .wu-reset:hover { color: var(--text); }
   .wu-check { display: flex; align-items: flex-start; gap: 9px; padding: 8px 10px;
@@ -307,7 +307,7 @@
   .wu-check input { margin: 3px 0 0; flex: none; width: 14px; height: 14px;
     accent-color: var(--gold); cursor: pointer; }
   .wu-check b { display: block; font-size: 12.2px; font-weight: 700; color: var(--text); }
-  .wu-check span { display: block; font-size: 11px; line-height: 1.55; color: var(--text-3); }
+  .wu-check span { display: block; font-size: 11.5px; line-height: 1.55; color: var(--text-3); }
   .wu-check.is-done { opacity: .55; }
   .wu-check.is-done b { text-decoration: line-through;
     text-decoration-color: rgba(79, 211, 224, .6); }
@@ -316,7 +316,7 @@
     background: rgba(255, 255, 255, .08); overflow: hidden; }
   .wu-meter-bar span { display: block; height: 100%; width: 0; border-radius: 999px;
     background: linear-gradient(90deg, var(--gold), var(--gold-2)); transition: width .25s ease; }
-  .wu-meter b { font-family: var(--mono); font-size: 10.5px; color: var(--text-2); min-width: 52px;
+  .wu-meter b { font-family: var(--mono); font-size: 11.5px; color: var(--text-2); min-width: 52px;
     text-align: right; }
 
   /* ------------------------------------------------------------- 리딤 코드 */
@@ -331,9 +331,9 @@
   .wu-code-main b { display: block; font-family: var(--mono); font-size: 13.2px; letter-spacing: .03em;
     color: var(--gold-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .wu-code.is-dead .wu-code-main b { color: var(--text-2); text-decoration: line-through; }
-  .wu-code-main span { display: block; margin-top: 2px; font-size: 10.6px; line-height: 1.5;
+  .wu-code-main span { display: block; margin-top: 2px; font-size: 11.5px; line-height: 1.5;
     color: var(--text-3); }
-  .wu-code-badge { flex: none; padding: 2px 8px; border-radius: 999px; font-size: 9.6px;
+  .wu-code-badge { flex: none; padding: 2px 8px; border-radius: 999px; font-size: 10.5px;
     font-weight: 800; letter-spacing: .05em; border: 1px solid rgba(95, 214, 176, .35);
     color: var(--emerald); background: rgba(95, 214, 176, .1); }
   .wu-code.is-dead .wu-code-badge { color: var(--text-3); border-color: var(--line-2);
@@ -345,7 +345,7 @@
   table.wu-table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 440px; }
   .wu-table th, .wu-table td { padding: 8px 11px; text-align: left; vertical-align: top;
     border-bottom: 1px solid var(--line); }
-  .wu-table thead th { font-size: 10px; font-weight: 800; letter-spacing: .06em;
+  .wu-table thead th { font-size: 11.5px; font-weight: 800; letter-spacing: .06em;
     text-transform: uppercase; color: var(--text-3); background: var(--panel-2); }
   .wu-table tbody tr:last-child td { border-bottom: 0; }
   .wu-table tbody tr:hover { background: rgba(255, 255, 255, .022); }
@@ -358,7 +358,7 @@
     border-bottom: 1px solid var(--line); }
   .wu-rail-head h2 { font-size: 12px; letter-spacing: -.01em; }
   .wu-rail-head .icon { color: var(--gold); }
-  .wu-rail-head .wu-sp { margin-left: auto; font-family: var(--mono); font-size: 10px;
+  .wu-rail-head .wu-sp { margin-left: auto; font-family: var(--mono); font-size: 11.5px;
     color: var(--text-3); }
   .wu-rail-body { padding: 11px 13px; }
   .wu-rail-body > :last-child { margin-bottom: 0; }
@@ -370,10 +370,10 @@
   .wu-cd-row > span { font-size: 11.2px; color: var(--text-2); }
   .wu-cd-row > b { font-family: var(--mono); font-size: 12.5px; font-weight: 800; color: var(--gold-2);
     font-variant-numeric: tabular-nums; }
-  .wu-cd-row small { display: block; font-size: 9.8px; color: var(--text-3); font-weight: 500; }
+  .wu-cd-row small { display: block; font-size: 10.5px; color: var(--text-3); font-weight: 500; }
 
   .wu-field { display: grid; gap: 4px; margin-bottom: 9px; }
-  .wu-field label { font-size: 10.8px; font-weight: 650; color: var(--text-2); }
+  .wu-field label { font-size: 11.5px; font-weight: 650; color: var(--text-2); }
   .wu-field input { width: 100%; padding: 8px 10px; border-radius: 8px;
     border: 1px solid var(--line-2); background: var(--bg); font-size: 13px;
     font-family: var(--mono); outline: none; }
@@ -388,9 +388,9 @@
   .wu-pick-dot { width: 6px; height: 6px; border-radius: 50%; flex: none; background: var(--el, var(--gold)); }
   .wu-pick-body { flex: 1; min-width: 0; }
   .wu-pick-body b { display: block; font-size: 12px; font-weight: 750; }
-  .wu-pick-body span { display: block; font-size: 10.2px; color: var(--text-3);
+  .wu-pick-body span { display: block; font-size: 11.5px; color: var(--text-3);
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .wu-pick-w { flex: none; font-family: var(--mono); font-size: 9.4px; color: var(--text-3);
+  .wu-pick-w { flex: none; font-family: var(--mono); font-size: 10.5px; color: var(--text-3);
     text-align: right; max-width: 84px; }
 
   /* ------------------------------------------------------------------ 모달 */
@@ -403,11 +403,11 @@
     border-bottom: 1px solid var(--line); }
   .wu-modal-head .wu-mono { width: 38px; height: 38px; border-radius: 11px; font-size: 16px; }
   .wu-modal-id { flex: 1; min-width: 0; }
-  .wu-modal-id p { margin: 0 0 2px; font-size: 9.8px; font-weight: 800; letter-spacing: .1em;
+  .wu-modal-id p { margin: 0 0 2px; font-size: 10.5px; font-weight: 800; letter-spacing: .1em;
     text-transform: uppercase; color: var(--gold); }
   .wu-modal-id h2 { font-size: 17px; letter-spacing: -.02em; }
   .wu-modal-id small { display: block; margin-top: 2px; font-family: var(--mono);
-    font-size: 10px; color: var(--text-3); }
+    font-size: 11.5px; color: var(--text-3); }
   .wu-modal-x { flex: none; width: 28px; height: 28px; display: grid; place-items: center;
     border-radius: 8px; border: 1px solid var(--line); background: var(--panel-2);
     color: var(--text-2); cursor: pointer; font-size: 13px; line-height: 1; }
@@ -416,18 +416,18 @@
   .wu-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 12px; }
   .wu-block { padding: 11px 12px; border-radius: var(--radius-sm); border: 1px solid var(--line);
     background: var(--panel-2); margin-bottom: 8px; }
-  .wu-block h3 { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 800;
+  .wu-block h3 { display: flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 800;
     letter-spacing: .06em; text-transform: uppercase; color: var(--gold); margin-bottom: 6px; }
   .wu-block p { margin: 0; font-size: 12.2px; line-height: 1.65; color: var(--text-2); }
   .wu-block p + p { margin-top: 4px; }
   .wu-block p b { color: var(--text); font-weight: 700; }
-  .wu-block .wu-k { color: var(--text-3); font-size: 10.8px; }
+  .wu-block .wu-k { color: var(--text-3); font-size: 11.5px; }
   .wu-team { display: flex; flex-wrap: wrap; gap: 5px; }
   .wu-team span { padding: 2px 9px; border-radius: 999px; border: 1px solid var(--line-2);
     font-size: 11.4px; font-weight: 700; color: var(--text-2); }
   .wu-team span.first { color: var(--gold-2); border-color: rgba(79, 211, 224, .4);
     background: var(--gold-soft); }
-  .wu-modal-foot { margin: 4px 0 0; font-size: 10.4px; line-height: 1.6; color: var(--text-3); }
+  .wu-modal-foot { margin: 4px 0 0; font-size: 11.5px; line-height: 1.6; color: var(--text-3); }
   .wu-modal-foot a { color: var(--gold-2); }
 
   /* ------------------------------------------------------------------ 토스트 */
@@ -445,14 +445,14 @@
   .wu-foot-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; }
   .wu-foot-brand { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px;
     font-weight: 700; }
-  .wu-foot-brand .nx-brand-mark { width: 24px; height: 24px; font-size: 11px; border-radius: 7px; }
-  .wu-foot-note { margin: 8px 0 0; max-width: 62ch; font-size: 11px; line-height: 1.6;
+  .wu-foot-brand .nx-brand-mark { width: 24px; height: 24px; font-size: 11.5px; border-radius: 7px; }
+  .wu-foot-note { margin: 8px 0 0; max-width: 62ch; font-size: 11.5px; line-height: 1.6;
     color: var(--text-3); }
   .wu-foot-links { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 9px;
     font-size: 11.2px; color: var(--text-2); }
   .wu-foot-links a:hover { color: var(--gold-2); }
-  .wu-foot-right { font-size: 11px; color: var(--text-3); text-align: right; }
-  .wu-foot-right .mono { font-size: 10.5px; }
+  .wu-foot-right { font-size: 11.5px; color: var(--text-3); text-align: right; }
+  .wu-foot-right .mono { font-size: 11.5px; }
   @media (max-width: 640px) { .wu-foot-right { text-align: left; } }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
@@ -787,7 +787,7 @@
           </div>
           <div class="nx-cb">
             <div id="code-active"></div>
-            <h3 style="margin:14px 0 7px;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3)">만료된 코드 (참고)</h3>
+            <h3 style="margin:14px 0 7px;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3)">만료된 코드 (참고)</h3>
             <div id="code-expired"></div>
             <p class="wu-note">
               교환은 인게임 <strong>터미널 → 설정 → 기타 설정 → 교환 코드</strong>에서 하고(연동 레벨 2 이상),
