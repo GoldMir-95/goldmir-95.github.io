@@ -1,7 +1,10 @@
 /* NEXA — 허브 개인화 (의존성 없음)
-   1) 게임 카드의 ★로 '내 즐겨찾기'를 localStorage 에 쌓고 게임 목록 위에 보여 줍니다.
-   2) site/extra/ 허브가 chrome.js 로 남긴 '최근 방문'을 같은 자리에 이어 붙입니다.
-   3) 오른쪽 퀵 패널의 '나머지 N개 더 보기'를 폅니다.
+   1) 게임 카드의 ★로 '내 즐겨찾기'를 localStorage 에 쌓고 게임 목록 위에 커버 카드로 보여 줍니다.
+   2) site/extra/ 허브가 chrome.js 로 남긴 '최근 방문'도 같은 모양의 카드로 이어 붙입니다.
+      (지금 홈에 카드가 없는 옛 slug 는 표시하지 않지만 저장값은 지우지 않습니다)
+   3) 관심 게임(즐겨찾기·최근 방문)이 하나도 없으면 인기 게임 피처드(#popular 의 카드 그리드)를
+      홈 상단 [data-mine-fallback-slot] 로 옮겨 와 빈 화면이 되지 않게 합니다.
+   4) 오른쪽 퀵 패널의 '나머지 N개 더 보기'를 폅니다.
    저장 키: nexa:favs:v1, nexa:visited:v1 (모두 이 브라우저에만 남습니다) */
 (function () {
   "use strict";
@@ -75,7 +78,8 @@
       var link = card.querySelector("a.game-card-main");
       var nameEl = card.querySelector(".game-card-name");
       var img = card.querySelector(".game-card-cover img");
-      var existing = map[slug] || { slug: slug, name: "", url: "", color: "", img: "" };
+      var summaryEl = card.querySelector(".game-card-summary");
+      var existing = map[slug] || { slug: slug, name: "", url: "", color: "", img: "", feat: "" };
       if (!existing.name && nameEl) {
         existing.name = ((nameEl.childNodes && nameEl.childNodes[0] && nameEl.childNodes[0].textContent) || nameEl.textContent || "").trim();
       }
@@ -84,6 +88,8 @@
         existing.color = (card.style.getPropertyValue("--card-accent") || "").trim();
       }
       if (!existing.img && img) existing.img = (img.getAttribute("src") || "").trim();
+      /* 피처드 카드가 아닌 게임은 한 줄 소개(.game-card-summary)를 카드 부제로 씁니다. */
+      if (!existing.feat && summaryEl) existing.feat = (summaryEl.textContent || "").trim();
       map[slug] = existing;
     });
     return map;
@@ -152,15 +158,19 @@
 
   function chip(item, removeAttr, asCard, removeAriaTpl) {
     var li = el("li", asCard ? "personal-item personal-item--card" : "personal-item");
-    var link = el("a", asCard ? "personal-link personal-link--card" : "personal-link");
+    /* 카드 상단 강조선(--card-accent) — 피처드 카드(.pop-card)와 같은 색 언어. */
+    if (asCard && item.color && li.style && li.style.setProperty) li.style.setProperty("--card-accent", item.color);
+    /* 클래스 이름에 '-link' 를 쓰지 않습니다: nexa-chrome.css 의 모바일 터치 규칙이
+       a[class*="-link"] 를 inline-flex 로 바꿔 커버 카드 배치를 무너뜨리기 때문입니다. */
+    var link = el("a", asCard ? "personal-card-main" : "personal-link");
     link.href = item.url || "#";
     if (asCard) {
       var cover = el("span", "personal-cover");
+      cover.setAttribute("data-cover-slot", item.slug || "");
+      cover.setAttribute("data-cover-name", item.name || "");
+      if (item.color && cover.style && cover.style.setProperty) cover.style.setProperty("--cover-accent", item.color);
       if (item.img) {
         /* 018-B: 대표 이미지 커버 슬롯 — 실패해도 같은 박스의 대체 타일이 남는다. */
-        cover.setAttribute("data-cover-slot", item.slug || "");
-        cover.setAttribute("data-cover-name", item.name || "");
-        if (item.color && cover.style && cover.style.setProperty) cover.style.setProperty("--cover-accent", item.color);
         var fb = el("span", "cover-fallback");
         fb.setAttribute("aria-hidden", "true");
         fb.appendChild(el("span", "cover-fallback-mark", (item.name || item.slug || "?").slice(0, 1).toUpperCase()));
@@ -170,13 +180,18 @@
         img.alt = "";
         img.width = 720;
         img.height = 405;
-        img.loading = "eager";
+        img.loading = "lazy";
         img.decoding = "async";
+        img.addEventListener("error", function () {
+          if (window.NXS && typeof window.NXS.coverFail === "function") window.NXS.coverFail(this);
+          else if (this.style) this.style.display = "none";
+        });
         cover.appendChild(img);
       } else {
-        cover.style.background = item.color || "var(--accent)";
+        if (cover.style) cover.style.background = item.color || "var(--accent)";
         cover.appendChild(el("span", "personal-cover-mark", (item.name || item.slug || "?").slice(0, 1).toUpperCase()));
       }
+      if (item.badge) cover.appendChild(el("span", "personal-badge", item.badge));
       link.appendChild(cover);
       var meta = el("span", "personal-card-meta");
       meta.appendChild(el("span", "personal-name", item.name || item.slug));
@@ -259,14 +274,53 @@
     });
   }
 
+  /* 최근 방문에서 보여 줄 항목 — 즐겨찾기에 이미 담긴 게임과 지금 홈에 카드가 없는 옛 slug 는 뺍니다.
+     (저장된 nexa:visited:v1 값 자체는 건드리지 않습니다) */
+  function recentItems() {
+    var mine = {};
+    favorites().forEach(function (item) { if (item && item.slug) mine[item.slug] = true; });
+    return read(VISIT_KEY).filter(function (item) {
+      if (!item || !item.slug || !item.url) return false;
+      if (mine[item.slug]) return false;
+      if (!cards[item.slug]) return false;
+      return true;
+    }).slice(0, MAX_RECENT);
+  }
+
+  /* 인기 게임 카드 그리드(.pop-grid)는 평소 #popular 안에 있고, 관심 게임이 하나도 없을 때만
+     홈 상단 [data-mine-fallback-slot] 로 옮겨집니다 — 어느 자리에 있든 찾을 수 있게 둘 다 봅니다. */
+  function popularGrid(section) {
+    var grid = section.querySelector ? section.querySelector(".pop-grid") : null;
+    if (grid) return grid;
+    var slot = document.querySelector("[data-mine-fallback-slot]");
+    return slot && slot.querySelector ? slot.querySelector(".pop-grid") : null;
+  }
+
   /* 재방문자('내 게임' 보유)는 '다른 게임 탐색'(#popular)에서 이미 등록된 게임을 중복 노출하지 않습니다.
-     모든 추천 게임이 이미 등록되어 남은 카드가 없으면 빈 섹션을 깔끔히 접고, #games 전체 목록은 항상 유지합니다. */
+     모든 추천 게임이 이미 등록되어 남은 카드가 없으면 빈 섹션을 깔끔히 접고, #games 전체 목록은 항상 유지합니다.
+     관심 게임이 하나도 없는 신규 방문자에게는 인기 게임 피처드 그리드를 #my-games 안의
+     [data-mine-fallback-slot] 으로 옮겨 와 홈 상단을 채웁니다(같은 카드라 중복 노출 없음). */
   function syncPopularSection() {
     var section = document.querySelector("#popular");
     if (!section) return;
     var favs = favorites();
     var mine = {};
     favs.forEach(function (item) { mine[item.slug] = true; });
+    var fallback = document.querySelector("[data-mine-fallback]");
+    var fallbackSlot = document.querySelector("[data-mine-fallback-slot]");
+    var returning = favs.length > 0 || recentItems().length > 0;
+    var grid = popularGrid(section);
+    var popSlot = (section.querySelector && section.querySelector("[data-pop-grid-slot]")) || section;
+    if (!returning) {
+      /* 관심 게임 0개: 인기 게임 그리드를 홈 상단 대체 자리로 옮기고 #popular 는 접습니다. */
+      if (grid && fallbackSlot && typeof fallbackSlot.appendChild === "function") fallbackSlot.appendChild(grid);
+      section.hidden = true;
+      if (fallback) fallback.hidden = false;
+      return;
+    }
+    /* 재방문자: 그리드를 먼저 #popular 자리로 되돌린 뒤, 즐겨찾기와 겹치는 카드를 숨깁니다. */
+    if (grid && popSlot && grid.parentNode !== popSlot && typeof popSlot.appendChild === "function") popSlot.appendChild(grid);
+    if (fallback) fallback.hidden = true;
     var items = section.querySelectorAll(".pop-item");
     var visibleCount = 0;
     Array.prototype.forEach.call(items, function (li) {
@@ -284,10 +338,13 @@
     var personal = document.querySelector("[data-hub-personal]");
     var flow = document.querySelector("[data-hub-flow]");
     var popTitle = document.querySelector("[data-popular-title]");
+    var fallback = document.querySelector("[data-mine-fallback]");
     var hasFavs = favorites().length > 0;
-    var hasRecents = read(VISIT_KEY).some(function (item) { return item && item.slug && item.url; });
+    var hasRecents = recentItems().length > 0;
     var returning = hasFavs || hasRecents;
-    if (personal) personal.hidden = !returning;
+    /* 대체 카드(인기 게임)가 있으면 빈 상태에서도 개인화 영역을 접지 않습니다. */
+    if (personal) personal.hidden = fallback ? false : !returning;
+    if (fallback) fallback.hidden = returning;
     if (section && section.setAttribute) {
       section.setAttribute("data-has-personal", returning ? "true" : "false");
     }
@@ -337,26 +394,26 @@
     syncPersonalVisibility();
   }
 
-  /* ---- 최근 방문 (chrome.js 가 남긴 기록 · 이미 '내 게임'에 담긴 항목은 중복 제외) ---- */
+  /* ---- 최근 방문 (chrome.js 가 남긴 기록 · 이미 '내 게임'에 담긴 항목·옛 slug 는 제외) ---- */
   function renderRecent() {
     var block = document.querySelector("[data-recent-block]");
     var list = document.querySelector("[data-recent-list]");
     if (!block || !list) return;
-    var mine = {};
-    favorites().forEach(function (item) { mine[item.slug] = true; });
-    var items = read(VISIT_KEY).filter(function (item) {
-      return item && item.slug && item.url && !mine[item.slug];
-    }).slice(0, MAX_RECENT);
+    var items = recentItems();
+    var asCards = !!(list.className && String(list.className).indexOf("personal-list--cards") >= 0);
+    var badge = (list.getAttribute && list.getAttribute("data-label-recent-badge")) || "";
     list.innerHTML = "";
     items.forEach(function (item) {
       var card = cards[item.slug] || {};
       list.appendChild(chip({
         slug: item.slug,
         name: card.name || item.title || item.slug,
-        url: card.url || item.url,
+        url: item.url || card.url || "#",
         color: card.color || item.color || "",
-        img: card.img || ""
-      }, "", false, ""));
+        img: card.img || "",
+        feat: card.feat || "",
+        badge: asCards ? badge : ""
+      }, "", asCards, ""));
     });
     block.hidden = items.length === 0;
     syncPersonalVisibility();

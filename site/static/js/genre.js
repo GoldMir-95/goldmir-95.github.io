@@ -18,7 +18,7 @@
     if (tabs[0].parentNode) tabs[0].parentNode.appendChild(live);
   } catch (error) { live = null; }
 
-  var select = function (genre) {
+  var select = function (genre, revealTab) {
     var shown = 0;
     var i;
     for (i = 0; i < cards.length; i++) {
@@ -53,7 +53,9 @@
       for (var k = 0; k < tabs.length; k++) {
         if (tabs[k].getAttribute("data-genre-filter") === genre) {
           label = (tabs[k].textContent || genre).replace(/\s*\d+\s*$/, "").trim();
-          if (tabs[k].scrollIntoView) {
+          /* 탭을 '누른' 때만 그 탭을 가로 스트립 안으로 드러냅니다. 첫 로드는 세로로
+             페이지 전체를 끌어내려(load 시 자동 스크롤) 홈이 중간에서 열린 것처럼 보였습니다. */
+          if (revealTab && tabs[k].scrollIntoView) {
             try { tabs[k].scrollIntoView({ block: "nearest", inline: "nearest" }); } catch (e) {}
           }
         }
@@ -64,7 +66,7 @@
   };
 
   var apply = function (genre, remember) {
-    select(genre);
+    select(genre, remember);
     if (!remember) return;
     try {
       var url = new URL(window.location.href);
