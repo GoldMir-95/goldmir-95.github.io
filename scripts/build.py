@@ -188,6 +188,7 @@ EXTRA_APPS = {
             ("hub.arc-raiders.mod.weapons", "#tab-weapons"),
             ("hub.arc-raiders.mod.planner", "#tab-planner"),
             ("hub.arc-raiders.mod.maps", "#tab-maps"),
+            ("hub.arc-raiders.mod.guide", "#tab-guide"),
         ],
     },
     "wuwa": {
