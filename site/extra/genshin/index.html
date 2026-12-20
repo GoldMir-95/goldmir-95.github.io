@@ -38,7 +38,7 @@
     --line-2: rgba(255, 255, 255, 0.15);
     --text: #e9eef6;
     --text-2: #9fb0c6;
-    --text-3: #6b7d94;
+    --text-3: #798a9e;
     --gold: #60a5fa;      /* 공통 크롬이 쓰는 액센트 토큰 = 원신 별빛 하늘색 */
     --gold-2: #bcdcff;
     --gold-soft: rgba(96, 165, 250, 0.12);
@@ -74,17 +74,17 @@
     --line-2: rgba(12, 26, 44, 0.2);
     --text: #0f1c2a;
     --text-2: #445a70;
-    --text-3: #6a7f95;
+    --text-3: #5c6e82;
     --gold: #1f6db3;
     --gold-2: #155a94;
     --gold-soft: rgba(31, 109, 179, 0.09);
     --el-pyro: #c94a2c;
     --el-hydro: #1874b8;
-    --el-dendro: #4d8f1b;
+    --el-dendro: #427a17;
     --el-electro: #6b45c4;
-    --el-cryo: #1a8ea6;
-    --el-geo: #9a7017;
-    --el-anemo: #0f8a72;
+    --el-cryo: #16768b;
+    --el-geo: #8c6615;
+    --el-anemo: #0d7a65;
     --shadow: 0 16px 34px -26px rgba(10, 26, 38, 0.4);
   }
 
@@ -125,7 +125,7 @@
     background: linear-gradient(180deg, rgba(96, 165, 250, 0.08), transparent 78%); }
   .gi-hero-inner { display: grid; grid-template-columns: minmax(0, 1fr) auto;
     align-items: end; gap: 22px; padding: 26px 0 20px; }
-  .gi-eyebrow { font-size: 10.5px; font-weight: 800; letter-spacing: .14em;
+  .gi-eyebrow { font-size: 11.5px; font-weight: 800; letter-spacing: .14em;
     text-transform: uppercase; color: var(--gold); }
   .gi-hero h1 { margin-top: 7px; font-size: clamp(21px, 2.6vw, 27px);
     font-weight: 800; letter-spacing: -.035em; }
@@ -136,15 +136,15 @@
   .gi-kpi { display: flex; align-items: baseline; gap: 6px; padding: 5px 11px;
     border-radius: 999px; border: 1px solid var(--line); background: var(--panel); }
   .gi-kpi b { font-family: var(--mono); font-size: 13px; font-weight: 800; color: var(--gold-2); }
-  .gi-kpi span { font-size: 10.5px; font-weight: 600; color: var(--text-3); }
+  .gi-kpi span { font-size: 11.5px; font-weight: 600; color: var(--text-3); }
   .gi-hero-side { display: flex; flex-direction: column; gap: 7px; align-items: flex-end; }
   .gi-version-tag { padding: 10px 14px; border-radius: var(--radius-sm);
     border: 1px solid rgba(96, 165, 250, 0.34); background: rgba(96, 165, 250, 0.1);
     text-align: right; min-width: 218px; }
-  .gi-version-tag span { display: block; font-size: 9.5px; font-weight: 800;
+  .gi-version-tag span { display: block; font-size: 10.5px; font-weight: 800;
     letter-spacing: .12em; text-transform: uppercase; color: var(--gold); }
   .gi-version-tag b { display: block; margin-top: 2px; font-size: 13px; }
-  .gi-version-tag small { display: block; margin-top: 3px; font-size: 11px; color: var(--text-3); }
+  .gi-version-tag small { display: block; margin-top: 3px; font-size: 11.5px; color: var(--text-3); }
   @media (max-width: 880px) {
     .gi-hero-inner { grid-template-columns: 1fr; gap: 14px; }
     .gi-hero-side { align-items: flex-start; }
@@ -155,7 +155,7 @@
   .gi-note { margin: 10px 0 0; font-size: 11.2px; line-height: 1.6; color: var(--text-3); }
   .gi-note strong { color: var(--text-2); font-weight: 700; }
   .gi-note a { color: var(--gold-2); }
-  .gi-note code { font-family: var(--mono); font-size: 10.8px; padding: 1px 4px;
+  .gi-note code { font-family: var(--mono); font-size: 11.5px; padding: 1px 4px;
     border-radius: 4px; background: rgba(255, 255, 255, .05); color: var(--text-2); }
 
   /* ------------------------------------------------------------ 검색 · 필터 */
@@ -173,7 +173,7 @@
 
   .gi-filters { display: grid; gap: 6px; }
   .gi-frow { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
-  .gi-flabel { width: 30px; flex: none; font-size: 9.5px; font-weight: 800; letter-spacing: .08em;
+  .gi-flabel { width: 30px; flex: none; font-size: 10.5px; font-weight: 800; letter-spacing: .08em;
     text-transform: uppercase; color: var(--text-3); }
   .gi-chip { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px;
     border-radius: 999px; border: 1px solid var(--line-2); background: var(--panel-2);
@@ -183,7 +183,7 @@
   .gi-chip.active { color: var(--gold-2); border-color: rgba(96, 165, 250, 0.42);
     background: var(--gold-soft); }
   .gi-chip .glyph { color: var(--el, currentColor); }
-  .gi-chip .n { font-family: var(--mono); font-size: 9.5px; opacity: .7; }
+  .gi-chip .n { font-family: var(--mono); font-size: 10.5px; opacity: .85; }
 
   /* ------------------------------------------------------------------ 도감 */
   .gi-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(172px, 1fr)); gap: 8px; }
@@ -207,10 +207,10 @@
   .gi-card-id { min-width: 0; flex: 1; }
   .gi-name { display: block; font-size: 13.2px; font-weight: 750; letter-spacing: -.01em;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .gi-en { display: block; font-family: var(--mono); font-size: 9.3px; letter-spacing: .03em;
+  .gi-en { display: block; font-family: var(--mono); font-size: 10.5px; letter-spacing: .03em;
     text-transform: uppercase; color: var(--text-3);
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .gi-tier { flex: none; font-family: var(--mono); font-size: 9.5px; font-weight: 800;
+  .gi-tier { flex: none; font-family: var(--mono); font-size: 10.5px; font-weight: 800;
     padding: 1px 6px; border-radius: 999px; border: 1px solid var(--line-2); color: var(--text-3); }
   .gi-tier.t0 { color: #07141a; background: var(--gold); border-color: transparent; }
   .gi-tier.t05 { color: var(--gold-2); border-color: rgba(96, 165, 250, .45); background: var(--gold-soft); }
@@ -220,7 +220,7 @@
   html[data-theme="light"] .gi-tier.t0 { color: #fff; }
   .gi-card-meta { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 4px; }
   .gi-mini { display: inline-flex; align-items: center; gap: 3px; padding: 1px 6px;
-    border-radius: 999px; border: 1px solid var(--line); font-size: 9.8px; font-weight: 700;
+    border-radius: 999px; border: 1px solid var(--line); font-size: 10.5px; font-weight: 700;
     color: var(--text-2); background: rgba(255, 255, 255, .03); }
   .gi-mini.el { color: var(--el); border-color: color-mix(in srgb, var(--el) 38%, transparent); }
   .gi-mini.role { color: var(--text-3); }
@@ -233,7 +233,7 @@
     background: var(--panel-2); }
   .gi-rx-h { display: flex; align-items: center; gap: 6px; margin-bottom: 3px; }
   .gi-rx-h b { font-size: 12.4px; font-weight: 750; }
-  .gi-rx-h .mult { margin-left: auto; font-family: var(--mono); font-size: 11px;
+  .gi-rx-h .mult { margin-left: auto; font-family: var(--mono); font-size: 11.5px;
     font-weight: 800; color: var(--gold-2); }
   .gi-rx p { margin: 0; font-size: 11.2px; line-height: 1.55; color: var(--text-3); }
   .gi-dots { display: inline-flex; gap: 2px; }
@@ -254,11 +254,11 @@
   .gi-slot-ghost { width: 30px; height: 30px; flex: none; display: grid; place-items: center;
     border-radius: 50%; border: 1px dashed var(--line-2); color: var(--text-3); font-size: 13px; }
   .gi-slot-body { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 1px; }
-  .gi-slot-no { font-family: var(--mono); font-size: 9.2px; font-weight: 800;
+  .gi-slot-no { font-family: var(--mono); font-size: 10.5px; font-weight: 800;
     letter-spacing: .09em; color: var(--text-3); }
   .gi-slot-name { font-size: 12.6px; font-weight: 750; white-space: nowrap;
     overflow: hidden; text-overflow: ellipsis; }
-  .gi-slot-meta { font-size: 10.2px; color: var(--text-3); white-space: nowrap;
+  .gi-slot-meta { font-size: 11.5px; color: var(--text-3); white-space: nowrap;
     overflow: hidden; text-overflow: ellipsis; }
   .gi-slot-x { flex: none; border: 0; background: none; color: var(--text-3); cursor: pointer;
     font-size: 13px; line-height: 1; padding: 2px 3px; }
@@ -279,7 +279,7 @@
   .gi-syn { display: flex; align-items: baseline; gap: 8px; padding: 8px 10px;
     border-radius: var(--radius-sm); border: 1px solid var(--line);
     background: var(--panel-2); font-size: 11.8px; line-height: 1.6; color: var(--text-2); }
-  .gi-syn b { flex: none; font-size: 10px; font-weight: 800; letter-spacing: .07em;
+  .gi-syn b { flex: none; font-size: 11.5px; font-weight: 800; letter-spacing: .07em;
     text-transform: uppercase; color: var(--gold); }
   .gi-presets { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
 
@@ -305,7 +305,7 @@
     margin-bottom: 7px; }
   .gi-grouphead h3 { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; }
   .gi-grouphead .gi-reset { border: 1px solid var(--line); background: transparent;
-    color: var(--text-3); font-size: 9.8px; font-weight: 700; padding: 2px 8px;
+    color: var(--text-3); font-size: 10.5px; font-weight: 700; padding: 2px 8px;
     border-radius: 999px; cursor: pointer; }
   .gi-grouphead .gi-reset:hover { color: var(--text); }
   .gi-check { display: flex; align-items: flex-start; gap: 9px; padding: 8px 10px;
@@ -316,7 +316,7 @@
   .gi-check input { margin: 3px 0 0; flex: none; width: 14px; height: 14px;
     accent-color: var(--gold); cursor: pointer; }
   .gi-check b { display: block; font-size: 12.2px; font-weight: 700; color: var(--text); }
-  .gi-check span { display: block; font-size: 11px; line-height: 1.55; color: var(--text-3); }
+  .gi-check span { display: block; font-size: 11.5px; line-height: 1.55; color: var(--text-3); }
   .gi-check.is-done { opacity: .55; }
   .gi-check.is-done b { text-decoration: line-through;
     text-decoration-color: rgba(96, 165, 250, .6); }
@@ -325,7 +325,7 @@
     background: rgba(255, 255, 255, .08); overflow: hidden; }
   .gi-meter-bar span { display: block; height: 100%; width: 0; border-radius: 999px;
     background: linear-gradient(90deg, var(--gold), var(--gold-2)); transition: width .25s ease; }
-  .gi-meter b { font-family: var(--mono); font-size: 10.5px; color: var(--text-2); min-width: 52px;
+  .gi-meter b { font-family: var(--mono); font-size: 11.5px; color: var(--text-2); min-width: 52px;
     text-align: right; }
 
   /* ------------------------------------------------------------- 리딤 코드 */
@@ -341,9 +341,9 @@
   .gi-code-main b { display: block; font-family: var(--mono); font-size: 13px; letter-spacing: .03em;
     color: var(--gold-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .gi-code.is-dead .gi-code-main b { color: var(--text-2); text-decoration: line-through; }
-  .gi-code-main span { display: block; margin-top: 2px; font-size: 10.6px; line-height: 1.5;
+  .gi-code-main span { display: block; margin-top: 2px; font-size: 11.5px; line-height: 1.5;
     color: var(--text-3); }
-  .gi-code-badge { flex: none; padding: 2px 8px; border-radius: 999px; font-size: 9.6px;
+  .gi-code-badge { flex: none; padding: 2px 8px; border-radius: 999px; font-size: 10.5px;
     font-weight: 800; letter-spacing: .05em; border: 1px solid rgba(95, 214, 176, .35);
     color: var(--emerald); background: rgba(95, 214, 176, .1); }
   .gi-code.is-soft .gi-code-badge { color: var(--amber); border-color: rgba(234, 182, 90, .35);
@@ -357,7 +357,7 @@
   table.gi-table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 440px; }
   .gi-table th, .gi-table td { padding: 8px 11px; text-align: left; vertical-align: top;
     border-bottom: 1px solid var(--line); }
-  .gi-table thead th { font-size: 10px; font-weight: 800; letter-spacing: .06em;
+  .gi-table thead th { font-size: 11.5px; font-weight: 800; letter-spacing: .06em;
     text-transform: uppercase; color: var(--text-3); background: var(--panel-2); }
   .gi-table tbody tr:last-child td { border-bottom: 0; }
   .gi-table tbody tr:hover { background: rgba(255, 255, 255, .022); }
@@ -369,7 +369,7 @@
     border-bottom: 1px solid var(--line); }
   .gi-rail-head h2 { font-size: 12px; letter-spacing: -.01em; }
   .gi-rail-head .icon { color: var(--gold); }
-  .gi-rail-head .gi-sp { margin-left: auto; font-family: var(--mono); font-size: 10px;
+  .gi-rail-head .gi-sp { margin-left: auto; font-family: var(--mono); font-size: 11.5px;
     color: var(--text-3); }
   .gi-rail-body { padding: 11px 13px; }
   .gi-rail-body > :last-child { margin-bottom: 0; }
@@ -381,10 +381,10 @@
   .gi-cd-row > span { font-size: 11.2px; color: var(--text-2); }
   .gi-cd-row > b { font-family: var(--mono); font-size: 12.5px; font-weight: 800; color: var(--gold-2);
     font-variant-numeric: tabular-nums; }
-  .gi-cd-row small { display: block; font-size: 9.8px; color: var(--text-3); font-weight: 500; }
+  .gi-cd-row small { display: block; font-size: 10.5px; color: var(--text-3); font-weight: 500; }
 
   .gi-field { display: grid; gap: 4px; margin-bottom: 9px; }
-  .gi-field label { font-size: 10.8px; font-weight: 650; color: var(--text-2); }
+  .gi-field label { font-size: 11.5px; font-weight: 650; color: var(--text-2); }
   .gi-field input, .gi-field select { width: 100%; padding: 8px 10px; border-radius: 8px;
     border: 1px solid var(--line-2); background: var(--bg); font-size: 13px;
     font-family: var(--mono); outline: none; }
@@ -400,7 +400,7 @@
     border-radius: 8px; border: 1px solid var(--line); background: var(--panel-2); }
   .gi-res-item .glyph { color: var(--el, var(--gold)); }
   .gi-res-item b { font-size: 11.6px; font-weight: 750; }
-  .gi-res-item span { margin-left: auto; font-size: 10.4px; color: var(--text-3); text-align: right; }
+  .gi-res-item span { margin-left: auto; font-size: 11.5px; color: var(--text-3); text-align: right; }
 
   .gi-pickup { display: grid; gap: 6px; }
   .gi-pick-item { display: flex; align-items: center; gap: 8px; padding: 7px 9px;
@@ -408,9 +408,9 @@
   .gi-pick-dot { width: 6px; height: 6px; border-radius: 50%; flex: none; background: var(--el, var(--gold)); }
   .gi-pick-body { flex: 1; min-width: 0; }
   .gi-pick-body b { display: block; font-size: 12px; font-weight: 750; }
-  .gi-pick-body span { display: block; font-size: 10.2px; color: var(--text-3);
+  .gi-pick-body span { display: block; font-size: 11.5px; color: var(--text-3);
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .gi-pick-w { flex: none; font-family: var(--mono); font-size: 9.4px; color: var(--text-3);
+  .gi-pick-w { flex: none; font-family: var(--mono); font-size: 10.5px; color: var(--text-3);
     text-align: right; max-width: 84px; }
 
   /* --------------------------------------------------------------- 초상화 */
@@ -427,7 +427,7 @@
   .gi-port--sm { width: 32px; height: 32px; border-radius: 50%; }
   .gi-port--sm .gi-port-fb { font-size: 12px; }
   .gi-port--xs { width: 16px; height: 16px; border-radius: 4px; margin-right: 3px; }
-  .gi-port--xs .gi-port-fb { font-size: 8px; }
+  .gi-port--xs .gi-port-fb { font-size: 10.5px; }
   .gi-modal-head .gi-port-wrap { width: 46px; height: 46px; border-radius: 12px; }
   .gi-modal-head .gi-port-fb { font-size: 17px; }
   .gi-pick { display: inline-flex; align-items: center; }
@@ -442,11 +442,11 @@
     border-bottom: 1px solid var(--line); }
   .gi-modal-head .gi-mono { width: 38px; height: 38px; border-radius: 11px; font-size: 16px; }
   .gi-modal-id { flex: 1; min-width: 0; }
-  .gi-modal-id p { margin: 0 0 2px; font-size: 9.8px; font-weight: 800; letter-spacing: .1em;
+  .gi-modal-id p { margin: 0 0 2px; font-size: 10.5px; font-weight: 800; letter-spacing: .1em;
     text-transform: uppercase; color: var(--gold); }
   .gi-modal-id h2 { font-size: 17px; letter-spacing: -.02em; }
   .gi-modal-id small { display: block; margin-top: 2px; font-family: var(--mono);
-    font-size: 10px; color: var(--text-3); }
+    font-size: 11.5px; color: var(--text-3); }
   .gi-modal-x { flex: none; width: 28px; height: 28px; display: grid; place-items: center;
     border-radius: 8px; border: 1px solid var(--line); background: var(--panel-2);
     color: var(--text-2); cursor: pointer; font-size: 13px; line-height: 1; }
@@ -455,18 +455,18 @@
   .gi-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 12px; }
   .gi-block { padding: 11px 12px; border-radius: var(--radius-sm); border: 1px solid var(--line);
     background: var(--panel-2); margin-bottom: 8px; }
-  .gi-block h3 { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 800;
+  .gi-block h3 { display: flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 800;
     letter-spacing: .06em; text-transform: uppercase; color: var(--gold); margin-bottom: 6px; }
   .gi-block p { margin: 0; font-size: 12.2px; line-height: 1.65; color: var(--text-2); }
   .gi-block p + p { margin-top: 4px; }
   .gi-block p b { color: var(--text); font-weight: 700; }
-  .gi-block .gi-k { color: var(--text-3); font-size: 10.8px; }
+  .gi-block .gi-k { color: var(--text-3); font-size: 11.5px; }
   .gi-team { display: flex; flex-wrap: wrap; gap: 5px; }
   .gi-team span { padding: 2px 9px; border-radius: 999px; border: 1px solid var(--line-2);
     font-size: 11.4px; font-weight: 700; color: var(--text-2); }
   .gi-team span.first { color: var(--gold-2); border-color: rgba(96, 165, 250, .4);
     background: var(--gold-soft); }
-  .gi-modal-foot { margin: 4px 0 0; font-size: 10.4px; line-height: 1.6; color: var(--text-3); }
+  .gi-modal-foot { margin: 4px 0 0; font-size: 11.5px; line-height: 1.6; color: var(--text-3); }
   .gi-modal-foot a { color: var(--gold-2); }
 
   /* ------------------------------------------------------------------ 토스트 */
@@ -484,20 +484,20 @@
   .gi-foot-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; }
   .gi-foot-brand { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px;
     font-weight: 700; }
-  .gi-foot-brand .nx-brand-mark { width: 24px; height: 24px; font-size: 11px; border-radius: 7px; }
-  .gi-foot-note { margin: 8px 0 0; max-width: 62ch; font-size: 11px; line-height: 1.6;
+  .gi-foot-brand .nx-brand-mark { width: 24px; height: 24px; font-size: 11.5px; border-radius: 7px; }
+  .gi-foot-note { margin: 8px 0 0; max-width: 62ch; font-size: 11.5px; line-height: 1.6;
     color: var(--text-3); }
   .gi-foot-links { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 9px;
     font-size: 11.2px; color: var(--text-2); }
   .gi-foot-links a:hover { color: var(--gold-2); }
-  .gi-foot-right { font-size: 11px; color: var(--text-3); text-align: right; }
-  .gi-foot-right .mono { font-size: 10.5px; }
+  .gi-foot-right { font-size: 11.5px; color: var(--text-3); text-align: right; }
+  .gi-foot-right .mono { font-size: 11.5px; }
   @media (max-width: 640px) { .gi-foot-right { text-align: left; } }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
 <script src="{{BASE}}/assets/js/nexa-image-system.js?v={{BUILD_ID}}"></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"원신 공략 허브","url":"{{ORIGIN}}{{BASE}}/genshin/","applicationCategory":"GameApplication","operatingSystem":"Web","inLanguage":"ko","description":"원신 현재 7.3 「그녀가 사랑한 세상」(2026-12-16 적용) 공략 허브. 티어·육성 수치는 7.2 기준으로 분리 표기한 캐릭터 50명의 원소·무기·역할·티어 도감, 추천 무기·성유물·목표 스탯, 7원소 반응 배율과 별빛 반응, 4인 파티 빌더·원소 공명, 리딤 코드와 퓨어 레진 완충 계산을 한 페이지에 모은 공략 허브","isPartOf":{"@type":"WebSite","name":"NEXA","url":"{{ORIGIN}}{{BASE}}/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"NEXA","item":"{{ORIGIN}}{{BASE}}/"},{"@type":"ListItem","position":2,"name":"원신 공략","item":"{{ORIGIN}}{{BASE}}/genshin/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"원신 공략의 현재 버전과 티어 기준은 무엇인가요?","acceptedAnswer":{"@type":"Answer","text":"현재 버전은 7.3 「그녀가 사랑한 세상」으로, 2026년 12월 16일 07시(한국 시간) 점검을 거쳐 적용됐습니다. 전반 기원에서는 아나스타샤(얼음·활)와 다니카(번개·양손검)가 등장합니다. 이 페이지의 티어·육성 수치는 7.2 기준으로 분리 표기합니다."}},{"@type":"Question","name":"퓨어 레진 상한과 회복 속도는?","acceptedAnswer":{"@type":"Answer","text":"상한은 200이고 8분에 1씩 회복해 0에서 가득까지 26시간 40분, 하루 180이 회복됩니다. 160 상한은 4.7 버전 이전 수치이며, 상한에 도달하면 회복이 멈춥니다."}},{"@type":"Question","name":"원신 리딤 코드로 지금 쓸 수 있는 것은?","acceptedAnswer":{"@type":"Answer","text":"2026년 12월 15일 기준 두 곳 이상의 코드 트래커가 교차 확인한 코드는 GS73XIABBB, GS73XOQOTQ, ANASTASYA, BDDXLL2RKD9S, AZHGG7H2ZQZS, POYMANSXF877, QYJWFB784MFL, CDOF4X83H7X2, PJ2KEBRAYSRM이고, 상시 코드 GENSHINGIFT가 있습니다. 7.3 특별 방송 코드 THEHEADMAID·CRYOARCHONAFS·THEWORLDSHELOVES는 12월 7일 만료됐습니다."}},{"@type":"Question","name":"촉진과 만개 반응 계수는 얼마인가요?","acceptedAnswer":{"@type":"Answer","text":"격변 반응 계수는 과부하 2.75, 감전 2.0, 초전도 1.5, 확산 0.6, 연소 0.25, 개화 2.0, 만개 3.0, 발화 3.0, 쇄빙 3.0입니다. 격화 반응은 촉진 1.15, 발산 1.25가 기본 피해에 합연산되고, 증발·융해는 원소 부착 순서에 따라 1.5배 또는 2배가 곱해집니다."}}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"원신 공략 허브","url":"{{ORIGIN}}{{BASE}}/genshin/","applicationCategory":"GameApplication","operatingSystem":"Web","inLanguage":"ko","description":"원신 현재 7.3 「그녀가 사랑한 세상」(2026-12-16 적용) 공략 허브. 티어·육성 수치는 7.2 기준으로 분리 표기한 캐릭터 50명의 원소·무기·역할·티어 도감, 추천 무기·성유물·목표 스탯, 7원소 반응 배율과 별빛 반응, 4인 파티 빌더·원소 공명, 리딤 코드와 퓨어 레진 완충 계산을 한 페이지에 모은 공략 허브","isPartOf":{"@type":"WebSite","name":"NEXA","url":"{{ORIGIN}}{{BASE}}/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"NEXA","item":"{{ORIGIN}}{{BASE}}/"},{"@type":"ListItem","position":2,"name":"원신 공략","item":"{{ORIGIN}}{{BASE}}/genshin/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"원신 공략의 현재 버전과 티어 기준은 무엇인가요?","acceptedAnswer":{"@type":"Answer","text":"현재 버전은 7.3 「그녀가 사랑한 세상」으로, 2026년 12월 16일 07시(한국 시간) 점검을 거쳐 적용됐습니다. 전반 기원에서는 아나스타샤(얼음·활)와 다니카(번개·양손검)가 등장합니다. 이 페이지의 티어·육성 수치는 7.2 기준으로 분리 표기합니다."}},{"@type":"Question","name":"퓨어 레진 상한과 회복 속도는?","acceptedAnswer":{"@type":"Answer","text":"상한은 200이고 8분에 1씩 회복해 0에서 가득까지 26시간 40분, 하루 180이 회복됩니다. 160 상한은 4.7 버전 이전 수치이며, 상한에 도달하면 회복이 멈춥니다."}},{"@type":"Question","name":"원신 리딤 코드로 지금 쓸 수 있는 것은?","acceptedAnswer":{"@type":"Answer","text":"2026년 12월 20일 확인 기준 코드는 GS73XIABBB, GS73XOQOTQ, ANASTASYA, BDDXLL2RKD9S, QYJWFB784MFL, PJ2KEBRAYSRM이고, 상시 코드 GENSHINGIFT가 있습니다. AZHGG7H2ZQZS·CDOF4X83H7X2는 일부 추적기가 만료로 분류해 만료 확인 중입니다. POYMANSXF877은 12월 16일, 7.3 특별 방송 코드 THEHEADMAID·CRYOARCHONAFS·THEWORLDSHELOVES는 12월 7일 만료됐습니다."}},{"@type":"Question","name":"촉진과 만개 반응 계수는 얼마인가요?","acceptedAnswer":{"@type":"Answer","text":"격변 반응 계수는 과부하 2.75, 감전 2.0, 초전도 1.5, 확산 0.6, 연소 0.25, 개화 2.0, 만개 3.0, 발화 3.0, 쇄빙 3.0입니다. 격화 반응은 촉진 1.15, 발산 1.25가 기본 피해에 합연산되고, 증발·융해는 원소 부착 순서에 따라 1.5배 또는 2배가 곱해집니다."}}]}]}</script>
 </head>
 <body>
 
@@ -780,14 +780,14 @@
         <div class="nx-card">
           <div class="nx-ch">
             <h2>리딤 코드</h2>
-            <small id="codes-checked">2026-12-15 교차 확인</small>
+            <small id="codes-checked">2026-12-20 확인</small>
             <span class="nx-sp">누르면 복사</span>
           </div>
           <div class="nx-cb">
             <div id="code-active"></div>
-            <h3 style="margin:14px 0 7px;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3)">제보만 된 코드 (동작 미확인)</h3>
+            <h3 style="margin:14px 0 7px;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3)">제보만 된 코드 (동작 미확인)</h3>
             <div id="code-soft"></div>
-            <h3 style="margin:14px 0 7px;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3)">만료된 코드 (참고)</h3>
+            <h3 style="margin:14px 0 7px;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3)">만료된 코드 (참고)</h3>
             <div id="code-expired"></div>
             <p class="gi-note">
               교환은 공식 웹 교환소(<strong>genshin.hoyoverse.com/gift</strong>)에서 HoYoverse 통행증으로 로그인한 뒤 하거나,
@@ -864,6 +864,8 @@
         </div>
       </section>
 
+      <!-- 정적 사전 렌더링(047-A 확대): 빌드가 요약+도구 목록으로 치환합니다. JS는 이 섹션을 건드리지 않습니다. -->
+      <!--PRERENDER:SUMMARY-->
     </div><!-- /.nx-main -->
     <!-- ============================================================= 레일 -->
     <aside class="nx-rail" aria-label="리딤 코드 · 퓨어 레진 · 원소 공명 · 픽업">
@@ -1343,10 +1345,9 @@
     { code: "GS73XOQOTQ", note: "2026-12-09 공식 게시 · 만료일 미표기", reward: "모라 30,000 · 영웅의 경험 3 · 정제용 마법 광물 5" },
     { code: "ANASTASYA", note: "7.3 특별 방송 · 한 추적기는 2027-02-12까지로 표기", reward: "모라 20,000 · 영웅의 경험 2 · 정제용 마법 광물 2" },
     { code: "BDDXLL2RKD9S", note: "2026-12-04 공식 게시 · 만료일 미표기", reward: "원석 60 · 모험가의 경험 5" },
-    { code: "AZHGG7H2ZQZS", note: "2026-11-25 · 만료일 미표기", reward: "모라 10,000 · 모험가의 경험 10 · 정제용 광물 5 · 요리 2종" },
-    { code: "POYMANSXF877", note: "2026-11-20 · 만료일 미표기", reward: "원석 20 · 구현의 수정 160" },
+    { code: "AZHGG7H2ZQZS", note: "2026-11-25 · 만료 확인 중(일부 추적기 만료 분류)", reward: "모라 10,000 · 모험가의 경험 10 · 정제용 광물 5 · 요리 2종" },
     { code: "QYJWFB784MFL", note: "2026-11-08 · 만료일 미표기", reward: "원석 60 · 모험가의 경험 5" },
-    { code: "CDOF4X83H7X2", note: "2026-11-04 · 만료일 미표기", reward: "모라 10,000 · 모험가의 경험 10 · 정제용 광물 5" },
+    { code: "CDOF4X83H7X2", note: "2026-11-04 · 만료 확인 중(일부 추적기 만료 분류)", reward: "모라 10,000 · 모험가의 경험 10 · 정제용 광물 5" },
     { code: "PJ2KEBRAYSRM", note: "2026-10-23 · 만료 2026-12-29 표기", reward: "원석 60 · 모험가의 경험 5" }
   ];
   var CODES_SOFT = [
@@ -1361,6 +1362,7 @@
     { code: "2BJ64QRZ7RT8", note: "원석 60 계열 · 제보만" }
   ];
   var CODES_DEAD = [
+    { code: "POYMANSXF877", until: "2026-12-16", note: "원석 20 · 구현의 수정 160" },
     { code: "THEHEADMAID", until: "2026-12-07", note: "7.3 방송 · 원석 100 · 모라 50,000" },
     { code: "CRYOARCHONAFS", until: "2026-12-07", note: "7.3 방송 · 원석 100 · 영웅의 경험 5" },
     { code: "THEWORLDSHELOVES", until: "2026-12-07", note: "7.3 방송 · 원석 100 · 정제용 마법 광물 10" },

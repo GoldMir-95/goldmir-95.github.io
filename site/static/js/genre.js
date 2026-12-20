@@ -9,6 +9,14 @@
   if (!tabs.length || !cards.length) return;
 
   var blocks = document.querySelectorAll("[data-genre-group]");
+  var live = null;
+  try {
+    live = document.createElement("p");
+    live.className = "visually-hidden";
+    live.setAttribute("aria-live", "polite");
+    live.setAttribute("data-genre-live", "");
+    if (tabs[0].parentNode) tabs[0].parentNode.appendChild(live);
+  } catch (error) { live = null; }
 
   var select = function (genre) {
     var shown = 0;
@@ -40,6 +48,18 @@
     }
     var foldBar = document.querySelector('[data-fold-bar="games"]');
     if (foldBar) foldBar.hidden = (genre !== "all");
+    if (live) {
+      var label = genre;
+      for (var k = 0; k < tabs.length; k++) {
+        if (tabs[k].getAttribute("data-genre-filter") === genre) {
+          label = (tabs[k].textContent || genre).replace(/\s*\d+\s*$/, "").trim();
+          if (tabs[k].scrollIntoView) {
+            try { tabs[k].scrollIntoView({ block: "nearest", inline: "nearest" }); } catch (e) {}
+          }
+        }
+      }
+      live.textContent = label + " · " + shown;
+    }
     return shown;
   };
 

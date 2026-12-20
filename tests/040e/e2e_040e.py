@@ -126,6 +126,39 @@ CONTRAST_JS = r"""
 """
 
 
+CLIP_JS = r"""
+(selectors) => {
+  const out = [];
+  for (const sel of selectors) {
+    for (const el of document.querySelectorAll(sel)) {
+      if (el.offsetParent === null) continue;
+      const s = getComputedStyle(el);
+      if (s.display === 'none' || s.visibility === 'hidden') continue;
+      const r = el.getBoundingClientRect();
+      if (r.width < 1 || r.height < 1) continue;
+      const dx = el.scrollWidth - el.clientWidth;
+      const dy = el.scrollHeight - el.clientHeight;
+      const nowrap = s.whiteSpace === 'nowrap' || s.whiteSpace === 'pre';
+      const clipsX = dx > 1 && (s.overflowX !== 'visible' || nowrap);
+      const clipsY = dy > 1 && s.overflowY !== 'visible';
+      if (clipsX || clipsY) {
+        out.push({sel, cls: String(el.className || el.tagName), text: (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 28), dx, dy,
+                  overflowX: s.overflowX, overflowY: s.overflowY, nowrap});
+      }
+    }
+  }
+  return out;
+}
+"""
+
+CAL_CLIP_SELECTORS = ['.day-head', '.day-head h3', '.day-rel', '.dday', '.ev-title', '.ev-note', '.ev-when b', '.ev-when span',
+                      '.ttag--imminent', '.gbtn', '.gbtn small']
+FEED_CLIP_SELECTORS = ['.fd-top', '.fd-ico', '.fd-g', '.fd-t', '.fd-base', '.fd-state', '.fd-read-tag', '.fd-title', '.fd-changes li',
+                       '.fd-read-btn', '.fd-chip', '.fd-next-hint']
+MY_CLIP_SELECTORS = ['.my-resume-link', '.my-resume-kind', '.my-resume-body b', '.my-resume-body small', '.my-game-name',
+                     '.my-game-tool', '.my-chips', '.my-add', '.my-star', '.my-favgrid', '.nx-reset']
+
+
 def new_context(browser: Browser, vp: dict, fixed_ms: int, theme: str | None, page_key: str | None, seed: dict | None = None):
     ctx = browser.new_context(viewport=vp, timezone_id="Asia/Seoul", locale="ko-KR")
     ctx.add_init_script(FAKE_DATE_JS.replace("__FIXED__", str(fixed_ms)))
@@ -220,6 +253,7 @@ def run_viewport(browser: Browser, base: str, vp_name: str, vp: dict, shots: Pat
         }""")
         pg.evaluate("window.scrollTo(0, 0)")
         low = pg.evaluate(CONTRAST_JS, ["#main", ".nx-rail", ".nx-tabbar"])
+        cal_clip = pg.evaluate(CLIP_JS, CAL_CLIP_SELECTORS)
         cal_ratio = pg.evaluate("""() => {
           const el = document.querySelector('.ev-note'); if (!el) return null;
           const s = getComputedStyle(el); const m = s.color.match(/rgba?\\(([^)]+)\\)/); const p = m[1].split(',').map(Number);
@@ -245,10 +279,11 @@ def run_viewport(browser: Browser, base: str, vp_name: str, vp: dict, shots: Pat
         ok(cal["noteFs"] is not None and cal["noteFs"] >= 12 and cal["noteRatio"] >= 1.6, f"calendar {theme} 일정 메모 12px·줄간격 1.6 이상", (cal["noteFs"], round(cal["noteRatio"] or 0, 2)))
         ok(cal["bodyRatio"] >= 1.5, f"calendar {theme} 본문 줄간격 1.5 이상", round(cal["bodyRatio"], 2))
         ok(not low, f"calendar {theme} 본문 대비 4.5:1 이상", low[:3])
+        ok(not cal_clip, f"calendar {theme} 040-E 요소 잘림 없음", cal_clip[:4])
         ok(overflow(pg) == 0, f"calendar {theme} 가로 넘침 0px", overflow(pg))
         ok(not errs, f"calendar {theme} 콘솔·페이지 오류 0", errs[:2])
         facts[f"cal-{tag}"] = {"stickyTop": sticky["top"], "evNoteContrast": cal_ratio, "titleFs": cal["titleFs"], "noteFs": cal["noteFs"], "noteRatio": round(cal["noteRatio"] or 0, 2),
-                               "lowContrast": low[:3], "imminent": cal["immBadge"], "relLabels": [x["t"] for x in cal["rels"]][:4]}
+                               "lowContrast": low[:3], "clipped": cal_clip[:3], "imminent": cal["immBadge"], "relLabels": [x["t"] for x in cal["rels"]][:4]}
 
         # 필터 칩을 꺼서 비선택 상태와 비교 (굵기·테두리)
         toggled = pg.evaluate("""() => {
@@ -327,6 +362,7 @@ def run_viewport(browser: Browser, base: str, vp_name: str, vp: dict, shots: Pat
           };
         }""")
         low = pg.evaluate(CONTRAST_JS, ["#main", ".nx-rail", ".nx-tabbar"])
+        feed_clip = pg.evaluate(CLIP_JS, FEED_CLIP_SELECTORS)
         shot(pg, shots, f"feed-{tag}")
 
         ok(feed["count"] == 16, f"feed {theme} 카드 16장", feed["count"])
@@ -350,11 +386,12 @@ def run_viewport(browser: Browser, base: str, vp_name: str, vp: dict, shots: Pat
         ok(feed["titleFs"] and feed["titleFs"] >= 15, f"feed {theme} 카드 제목 15px", feed["titleFs"])
         ok(feed["lineFs"] and feed["lineFs"] >= 13 and feed["lineRatio"] >= 1.6, f"feed {theme} 변경 줄 13px·줄간격 1.6 이상", (feed["lineFs"], round(feed["lineRatio"] or 0, 2)))
         ok(not low, f"feed {theme} 본문 대비 4.5:1 이상", low[:3])
+        ok(not feed_clip, f"feed {theme} 040-E 요소 잘림 없음", feed_clip[:4])
         ok(overflow(pg) == 0, f"feed {theme} 가로 넘침 0px", overflow(pg))
         ok(not errs, f"feed {theme} 콘솔·페이지 오류 0", errs[:2])
         facts[f"feed-{tag}"] = {"iconsLoaded": f"{icons_ok}/{len(feed['icons'])}", "readOpacity": feed["read"]["opacity"] if feed["read"] else None,
                                 "readBorder": feed["read"]["borderStyle"] if feed["read"] else None, "unreadLeft": feed["unread"]["borderLeft"] if feed["unread"] else None,
-                                "titleFs": feed["titleFs"], "lineFs": feed["lineFs"], "chipFont": (feed["pressed"]["fw"], feed["unpressed"]["fw"]), "lowContrast": low[:3]}
+                                "titleFs": feed["titleFs"], "lineFs": feed["lineFs"], "chipFont": (feed["pressed"]["fw"], feed["unpressed"]["fw"]), "lowContrast": low[:3], "clipped": feed_clip[:3]}
 
         # 빈 상태 — 다음 업데이트 예정
         pg.evaluate("window.__NEXAFEED__.setQuery('zzzzzz')")
@@ -419,6 +456,7 @@ def run_viewport(browser: Browser, base: str, vp_name: str, vp: dict, shots: Pat
           };
         }""")
         low = pg.evaluate(CONTRAST_JS, ["#main", ".nx-rail", ".nx-tabbar"])
+        my_clip = pg.evaluate(CLIP_JS, MY_CLIP_SELECTORS)
         shot(pg, shots, f"my-{tag}")
 
         ok(my["resumeHidden"] is False and my["resumeCount"] == "4" and len(my["items"]) == 4,
@@ -440,10 +478,11 @@ def run_viewport(browser: Browser, base: str, vp_name: str, vp: dict, shots: Pat
         ok(my["gameNameFs"] and my["gameNameFs"] >= 13, f"MY {theme} 즐겨찾기 카드 이름 13px 이상", my["gameNameFs"])
         ok(my["resumeFs"] and my["resumeFs"] >= 13, f"MY {theme} 이어보기 제목 13px 이상", my["resumeFs"])
         ok(not low, f"MY {theme} 본문 대비 4.5:1 이상", low[:3])
+        ok(not my_clip, f"MY {theme} 040-E 요소 잘림 없음", my_clip[:4])
         ok(overflow(pg) == 0, f"MY {theme} 가로 넘침 0px", overflow(pg))
         ok(not errs, f"MY {theme} 콘솔·페이지 오류 0", errs[:2])
         facts[f"my-{tag}"] = {"resumeCount": my["resumeCount"], "resumeHrefs": [x["href"] for x in my["items"]], "toolsPerCard": {c["slug"]: len(c["tools"]) for c in my["fcards"]},
-                              "gameNameFs": my["gameNameFs"], "resumeFs": my["resumeFs"], "lowContrast": low[:3]}
+                              "gameNameFs": my["gameNameFs"], "resumeFs": my["resumeFs"], "lowContrast": low[:3], "clipped": my_clip[:3]}
         if mobile:
             bad = [b for b in my["sizes"] if b["h"] < 44]
             ok(not bad, f"MY {theme} 모바일 390 터치 영역 44px 이상(추가 칩·도구·별·이어보기·탭)", bad[:4])

@@ -306,9 +306,55 @@
     }).slice(0, 5);
   }
 
+  /* 045-A: 검색어를 치기 전 패널 — Steam 검색 패널의 '최근 본 항목'처럼, 즐겨찾기
+     (nexa:favs:v1)와 최근 방문(nexa:visited:v1)을 기본 추천보다 앞에 둡니다.
+     순수 함수로 분리해 테스트합니다. favs/visited 는 저장된 배열 그대로 받습니다. */
+  var MAX_PERSONAL = 5;
+  var MAX_EMPTY_PANEL = 8;
+  function personalEntries(favs, visited, fallback, labelMy, labelVisited) {
+    var seen = {};
+    var out = [];
+    function push(title, url, badge, color, img, slug) {
+      var name = String(title || "").trim();
+      var href = String(url || "").trim();
+      if (!name || !href || seen[href] || (slug && seen["slug:" + slug])) return;
+      seen[href] = true;
+      if (slug) seen["slug:" + slug] = true;
+      out.push({
+        kind: "game", cat: "personal", title: name, url: href,
+        sub: badge || "", badge: badge || "",
+        color: color || "", img: img || ""
+      });
+    }
+    (Array.isArray(favs) ? favs : []).forEach(function (item) {
+      if (item) push(item.name, item.url, labelMy, item.color, item.img, item.slug);
+    });
+    (Array.isArray(visited) ? visited : []).forEach(function (item) {
+      if (item) push(item.title, item.url, labelVisited, item.color, "", item.slug);
+    });
+    out = out.slice(0, MAX_PERSONAL);
+    (Array.isArray(fallback) ? fallback : []).forEach(function (entry) {
+      if (out.length >= MAX_EMPTY_PANEL || !entry || seen[entry.url]) return;
+      seen[entry.url] = true;
+      out.push(entry);
+    });
+    return out;
+  }
+
+  function readStoredList(key) {
+    try {
+      var raw = window.localStorage.getItem(key);
+      var list = raw ? JSON.parse(raw) : [];
+      return Array.isArray(list) ? list : [];
+    } catch (error) {
+      return [];
+    }
+  }
+
   window.__MIRSEARCH__ = {
     filter: filter, normalize: normalize, squish: squish, initials: initials,
-    defaults: defaults, score: scoreEntry, suggest: suggest
+    defaults: defaults, score: scoreEntry, suggest: suggest,
+    personalEntries: personalEntries
   };
 
   /* ---------------------------------------------------------------- 색인 로드 */
@@ -426,6 +472,8 @@
     var labelTip = root.getAttribute("data-label-tip") || "";
     var labelEmptySuggest = root.getAttribute("data-label-empty-suggest") || "";
     var labelLoadFailed = root.getAttribute("data-label-load-failed") || "";
+    var labelMy = root.getAttribute("data-label-my") || "";
+    var labelVisited = root.getAttribute("data-label-visited") || "";
     var labelRetry = root.getAttribute("data-label-retry") || "";
     var lang = document.documentElement.getAttribute("lang") || "en";
     var active = -1;
@@ -438,6 +486,11 @@
 
     function setActive(index) {
       active = index;
+      if (index >= 0 && list.children[index] && list.children[index].id) {
+        input.setAttribute("aria-activedescendant", list.children[index].id);
+      } else if (input.removeAttribute) {
+        input.removeAttribute("aria-activedescendant");
+      }
       Array.prototype.forEach.call(list.children, function (item, i) {
         var link = item.querySelector ? item.querySelector("a") : null;
         if (link) link.classList.toggle("is-active", i === index);
@@ -502,8 +555,9 @@
           renderChips(true); /* 인기 칩을 무결과일 때 다시 보여준다 */
         }
       }
-      entries.forEach(function (entry) {
+      entries.forEach(function (entry, idx) {
         var li = document.createElement("li");
+        li.id = (list.id || "q-results") + "-opt-" + idx;
         li.setAttribute("role", "option");
         li.setAttribute("aria-selected", "false");
         li.innerHTML = resultHtml(entry, query);
@@ -519,7 +573,10 @@
         load().then(function (entries) {
           if (input.value.trim()) return;
           renderChips(true);
-          render(defaults(entries, lang), "", false);
+          render(personalEntries(
+            readStoredList("nexa:favs:v1"), readStoredList("nexa:visited:v1"),
+            defaults(entries, lang), labelMy, labelVisited
+          ), "", false);
         }).catch(function () { setExpanded(false); });
         return;
       }

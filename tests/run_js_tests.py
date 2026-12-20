@@ -2130,6 +2130,92 @@ def run_ux_regressions() -> int:
         if ctx_lol.eval('__loc.hidden') is not False or ctx_lol.eval('__loc.parentNode.children.length') != 0:
             problems.append("lol/index.html: 로컬 이미지가 잘못 대체 처리됨")
 
+    # 5) 045-B 공통 UX: 터치 영역·선택 상태 대비·라이트 토큰·데이터 신선도
+    def _lum(hex_color):
+        vals = [int(hex_color[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+        vals = [v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4 for v in vals]
+        return 0.2126 * vals[0] + 0.7152 * vals[1] + 0.0722 * vals[2]
+    def _contrast(a, b):
+        la, lb = _lum(a), _lum(b)
+        return (max(la, lb) + 0.05) / (min(la, lb) + 0.05)
+    for token, bg in (("#5b6b80", "#f1f4f9"), ("#047857", "#ffffff"), ("#0369a1", "#ffffff"), ("#b45309", "#ffffff")):
+        if _contrast(token, bg) < 4.5:
+            problems.append(f"045-B 라이트 토큰 {token} on {bg} 대비 {_contrast(token, bg):.2f} < 4.5")
+    if 'color: #fff' in (re.search(r'\.chip\[aria-pressed="true"\] \{([^}]+)\}', style_css).group(1)):
+        problems.append("045-B .chip 선택 상태 흰 글자 고정 회귀")
+    if 'color: #fff' in (re.search(r'\.tab\[aria-current="page"\] \{([^}]+)\}', style_css).group(1)):
+        problems.append("045-B .tab 선택 상태 흰 글자 고정 회귀")
+    for needle in ("@media (pointer: coarse)", ".nx-icon-btn, .nx-nav-toggle { width: 44px",
+                   ":where(a, button, input, select, textarea, [tabindex]):focus-visible",
+                   ".nx-state-empty, .nx-state-error, .nx-state-loading"):
+        if needle not in chrome_css:
+            problems.append(f"045-B nexa-chrome.css 누락: {needle}")
+    search_src = (JS / "search.js").read_text(encoding="utf-8")
+    if "aria-activedescendant" not in search_src or '"-opt-"' not in search_src:
+        problems.append("045-B search.js 옵션 id/aria-activedescendant 누락")
+    genre_src = (JS / "genre.js").read_text(encoding="utf-8")
+    if "data-genre-live" not in genre_src or "scrollIntoView" not in genre_src:
+        problems.append("045-B genre.js live 안내/scrollIntoView 누락")
+    maple_html = (ROOT / "site" / "extra" / "maplestory" / "index.html").read_text(encoding="utf-8")
+    if "현재 1.2.422" not in maple_html or "패치 미리보기" in maple_html:
+        problems.append("045-C 메이플 1.2.422 적용 표기 누락/미리보기 잔존")
+    genshin_html = (ROOT / "site" / "extra" / "genshin" / "index.html").read_text(encoding="utf-8")
+    ok_block = genshin_html.split("var CODES_OK = [")[1].split("];")[0]
+    dead_block = genshin_html.split("var CODES_DEAD = [")[1].split("];")[0]
+    if "POYMANSXF877" in ok_block or "POYMANSXF877" not in dead_block:
+        problems.append("045-C 원신 만료 코드 POYMANSXF877 강등 실패")
+    apps = json.loads((ROOT / "data" / "apps.json").read_text(encoding="utf-8"))
+    for slug, expected in (("tft", "2026-12-20"), ("arc-raiders", "2026-12-20"),
+                           ("silver-palace", "2026-12-16"), ("wuwa", "2026-12-20"),
+                           ("starrail", "2026-12-20"), ("genshin", "2026-12-20"),
+                           ("maplestory", "2026-12-20")):
+        if apps["apps"][slug].get("updated") != expected:
+            problems.append(f"045-C apps.json {slug} updated 불일치")
+
+    # 6) 046-B 허브 인라인 잔존: 글자 하한·--text-3 대비·공통 터치 하한
+    for needle in ("046-B 허브 인라인 CSS 잔존 정리", "min-height: 44px !important",
+                   "overflow-x: clip", 'label:has(> input[type="checkbox"])'):
+        if needle not in chrome_css:
+            problems.append(f"046-B nexa-chrome.css 누락: {needle}")
+    for hub_dir in sorted((ROOT / "site" / "extra").iterdir()):
+        hub_html = (hub_dir / "index.html").read_text(encoding="utf-8")
+        for size in re.findall(r"font-size\s*:\s*([0-9.]+)px", hub_html):
+            value = float(size)
+            if value < 10.5 or 10.5 < value <= 11:
+                problems.append(f"046-B {hub_dir.name} 글자 하한 위반: {size}px")
+                break
+        for theme_pat in (r":root\s*\{([^}]*)\}", r'html\[data-theme="light"\]\s*\{([^}]*)\}'):
+            m_block = re.search(theme_pat, hub_html)
+            if not m_block:
+                continue
+            tokens = dict(re.findall(r"(--[\w-]+)\s*:\s*([^;]+);", m_block.group(1)))
+            panel = (tokens.get("--panel") or tokens.get("--surface") or "").strip()
+            text3 = tokens.get("--text-3", "").strip()
+            if re.fullmatch(r"#[0-9a-fA-F]{6}", panel) and re.fullmatch(r"#[0-9a-fA-F]{6}", text3):
+                if _contrast(text3, panel) < 4.5:
+                    problems.append(
+                        f"046-B {hub_dir.name} --text-3 {text3} on {panel} 대비 {_contrast(text3, panel):.2f} < 4.5")
+
+    # 7) 047-B 홈 가독성: 섹션 위계·카드 밀도·오늘 할 것 동선
+    for needle in ("047-B 홈 가독성", ".hub-flow > .section + .section",
+                   ".today-my-link", ".pop-features", "flex-wrap: nowrap",
+                   "#today,", "scroll-margin-top: calc(var(--nx-header-h, 64px) + 16px)"):
+        if needle not in style_css:
+            problems.append(f"047-B style.css 누락: {needle}")
+    build_src = (ROOT / "scripts" / "build.py").read_text(encoding="utf-8")
+    for needle in ("data-today-my-link", "hub.today.my_link", "hub.quick.sub",
+                   "hub.popular.sub", "hub.games.sub", "hub.tools.sub", "hub.today.sub"):
+        if needle not in build_src:
+            problems.append(f"047-B build.py 누락: {needle}")
+    today_src = (JS / "today.js").read_text(encoding="utf-8")
+    if "[data-today-expiring]" not in today_src or "#today-favs" not in today_src:
+        problems.append("047-B today.js 임박 pill 범위 해시 동기화 누락")
+    i18n = json.loads((ROOT / "data" / "i18n.json").read_text(encoding="utf-8"))["strings"]
+    for key in ("hub.today.my_link", "hub.quick.sub"):
+        entry = i18n.get(key) or {}
+        if not all(entry.get(lang) for lang in ("ko", "en", "zh-Hant")):
+            problems.append(f"047-B i18n {key} 3언어 누락")
+
     print(f"[js] UX 회귀(다국어즐겨찾기·모바일칩·Today줄바꿈·MY스크롤·LoL대체UI) — {'OK' if not problems else '오류'}")
     for problem in problems:
         print(f"[js] 실패: {problem}", file=sys.stderr)
@@ -2143,7 +2229,7 @@ def run_hub_scroll_restoration() -> int:
         ("lol", ["mayhem", "augments", "solo", "lck"], "mayhem", "augments", "lol"),
         ("pokemon", ["rank", "type", "stat", "team"], "rank", "type", "std"),
         ("maplestory", ["jobs", "boss", "starforce"], "jobs", "boss", "std"),
-        ("arc-raiders", ["weapons", "planner", "maps"], "weapons", "planner", "std"),
+        ("arc-raiders", ["weapons", "planner", "maps", "guide"], "weapons", "planner", "std"),  # 050 가이드 탭
         ("tft", ["decks", "items", "aug"], "decks", "items", "std"),
         ("sts2", ["cards", "builds", "patch"], "cards", "builds", "std"),
     ]
@@ -2199,6 +2285,7 @@ def run_hub_scroll_restoration() -> int:
         function setHash(h) {{ history.replaceState(null, "", h); }}
         function closeModal() {{ state.modal = null; }}
         function renderPlanSum() {{}}
+        function ensureHubImages() {{}} // 047-C: ARC 허브 이미지 지연 로드 스텁
         ''')
         ctx.eval(fn_src)
         if mode == "lol":
@@ -3380,18 +3467,17 @@ def run_lol_tft_item_names_024a() -> int:
         if len(hit_btns) != 11 or any("dk-item" in b or "<button" in b.split(">", 1)[1] for b in hit_btns):
             problems.append("tft: 상세 버튼 안에 아이템 버튼이 중첩됨")
         # 아이템 버튼: 캐리(없으면 첫 장착 유닛) 아이템 최대 3개를 중복 묶음 후 표시.
-        # 19.2 데이터 재계산 — 애쉬 덱은 장착 아이템 없음(0), 키아나는 정의의 손길 ×2 묶음으로 2,
-        # 나머지 9개 덱은 각 3 → 0 + 2 + 9×3 = 29
+        # 049 가이드 데이터 재계산 — 11덱 모두 캐리 아이템 3개, 키아나는 정의의 손길 ×2 묶음으로 2 → 10×3+2=32
         item_total = rows.count('class="dk-item"')
-        if item_total != 29:
-            problems.append(f"tft: 아이템 버튼 수 불일치(중복 묶음 후 29 기대, {item_total})")
-        if rows.count('data-item-deck="ashe"') != 0:
-            problems.append("tft: 장착 아이템 없는 애쉬 덱에 아이템 버튼이 표시됨")
+        if item_total != 32:
+            problems.append(f"tft: 아이템 버튼 수 불일치(중복 묶음 후 32 기대, {item_total})")
+        if rows.count('data-item-deck="ashe"') != 3:
+            problems.append("tft: 애쉬 덱 캐리 아이템 버튼 3개 불일치")
         first_titem = re.search(r'<button type="button" class="dk-item"[^>]*>', rows)
         if not first_titem or "title=" in first_titem.group(0):
             problems.append("tft: 아이템 버튼이 title 속성에 의존")
         # PR #33 유지: 공식 Data Dragon TFT 아이템 아이콘을 실제 <img>로 렌더
-        if 'tft-item/DA_GargoyleStoneplate.png' not in rows or 'tft-item/DA_HandOfJustice.png' not in rows:
+        if 'tft-item/DA_InfinityEdge.png' not in rows or 'tft-item/DA_HandOfJustice.png' not in rows:
             problems.append("tft: 공식 TFT 아이템 아이콘 이미지가 렌더되지 않음")
         # 2) 중복 장착은 수량으로 묶고(19.2에서는 키아나 정의의 손길 ×2가 유일한 중복), 전체 이름 표기
         if rows.count('data-item-deck="qiyana"') != 2 or rows.count('>×2</span>') != 1:
@@ -3438,6 +3524,142 @@ def run_lol_tft_item_names_024a() -> int:
     return 0 if not problems else 1
 
 
+def run_personal_patterns_045a() -> int:
+    """045-A — 검색 패널 개인화(search.js)와 메가메뉴 내 게임 행(chrome.js)의 순수 함수.
+
+    즐겨찾기 먼저, 최근 방문 다음, 주소 중복 제거, 상한(개인 5·패널 8 / 메가 6),
+    지금 페이지 제외(메가), 기록이 없으면 기본 추천 그대로인지 확인합니다.
+    """
+    problems = []
+
+    # search.js personalEntries
+    ctx = quickjs.Context()
+    ctx.eval(PRELUDE)
+    ctx.eval((JS / "search.js").read_text(encoding="utf-8"))
+    favs = [
+        {"slug": "lol", "name": "리그 오브 레전드", "url": "/lol/", "color": "#c89b3c", "img": ""},
+        {"slug": "wuwa", "name": "명조", "url": "/wuwa/", "color": "", "img": ""},
+    ]
+    visited = [
+        {"slug": "lol", "title": "리그 오브 레전드", "url": "/lol/#tab-augments"},
+        {"slug": "tft", "title": "전략적 팀 전투", "url": "/tft/"},
+        {"slug": "bad", "title": "", "url": "/bad/"},
+        {"slug": "nourl", "title": "주소 없음", "url": ""},
+    ]
+    fallback = [
+        {"kind": "game", "title": "명조", "url": "/wuwa/", "badge": "게임", "cat": "game"},
+        {"kind": "game", "title": "원신", "url": "/genshin/", "badge": "게임", "cat": "game"},
+    ]
+    raw = ctx.eval(
+        "JSON.stringify(__MIRSEARCH__.personalEntries(%s, %s, %s, '내 게임', '최근 방문'))"
+        % (json.dumps(favs, ensure_ascii=False), json.dumps(visited, ensure_ascii=False),
+           json.dumps(fallback, ensure_ascii=False))
+    )
+    panel = json.loads(raw)
+    urls = [item["url"] for item in panel]
+    if urls[:3] != ["/lol/", "/wuwa/", "/tft/"]:
+        problems.append(f"검색 패널 순서 오류(즐겨찾기→최근 방문): {urls}")
+    if panel[0].get("badge") != "내 게임" or panel[2].get("badge") != "최근 방문":
+        problems.append(f"검색 패널 배지 오류: {[item.get('badge') for item in panel]}")
+    if urls.count("/wuwa/") != 1 or "/genshin/" not in urls:
+        problems.append(f"검색 패널 중복 제거·기본 추천 채움 오류: {urls}")
+    if any(item["url"] in ("/bad/", "") for item in panel):
+        problems.append(f"검색 패널에 이름·주소 없는 항목 포함: {urls}")
+    empty_raw = ctx.eval(
+        "JSON.stringify(__MIRSEARCH__.personalEntries([], [], %s, '내 게임', '최근 방문'))"
+        % json.dumps(fallback, ensure_ascii=False)
+    )
+    if [item["url"] for item in json.loads(empty_raw)] != ["/wuwa/", "/genshin/"]:
+        problems.append("기록이 없을 때 기본 추천이 그대로 나오지 않음")
+    many = [{"slug": f"g{i}", "name": f"게임{i}", "url": f"/g{i}/"} for i in range(9)]
+    capped = json.loads(ctx.eval(
+        "JSON.stringify(__MIRSEARCH__.personalEntries(%s, [], %s, '내 게임', '최근 방문'))"
+        % (json.dumps(many, ensure_ascii=False), json.dumps(fallback, ensure_ascii=False))
+    ))
+    if len(capped) != 7 or capped[5]["url"] != "/wuwa/":
+        problems.append(f"개인 항목 상한 5 + 기본 추천 채움 오류: {[i['url'] for i in capped]}")
+
+    # chrome.js mineItems
+    cctx = quickjs.Context()
+    cctx.eval("""
+    var window = globalThis;
+    window.localStorage = { getItem: function () { return null; },
+      setItem: function () {}, removeItem: function () {} };
+    var document = { body: { hasAttribute: function () { return true; } },
+      querySelector: function () { return null; },
+      querySelectorAll: function () { return []; }, addEventListener: function () {} };
+    var location = { hash: "", pathname: "/tft/" };
+    """)
+    cctx.eval((JS / "chrome.js").read_text(encoding="utf-8"))
+    mine = json.loads(cctx.eval(
+        "JSON.stringify(__NXMEGA__.mineItems(%s, %s, '/tft/'))"
+        % (json.dumps(favs, ensure_ascii=False), json.dumps(visited, ensure_ascii=False))
+    ))
+    mine_urls = [item["url"] for item in mine]
+    if mine_urls != ["/lol/", "/wuwa/"]:
+        problems.append(f"메가메뉴 항목 오류(현재 페이지 /tft/ 제외 기대): {mine_urls}")
+    if [item["kind"] for item in mine] != ["fav", "fav"]:
+        problems.append(f"메가메뉴 종류 표시 오류: {[item['kind'] for item in mine]}")
+    none_mine = json.loads(cctx.eval("JSON.stringify(__NXMEGA__.mineItems([], [], '/'))"))
+    if none_mine:
+        problems.append(f"기록이 없는데 메가메뉴 항목이 나옴: {none_mine}")
+
+    print(f"[js] 045-A 개인화 패턴 — 검색 패널 {len(panel)}건 · 메가메뉴 {len(mine)}건 확인")
+    for problem in problems:
+        print(f"[js] 실패: {problem}", file=sys.stderr)
+    return 0 if not problems else 1
+
+
+
+def run_arc_hub_050() -> int:
+    """050 ARC 허브: 한줄 설명·장갑 효과성·핵심 스펙·가이드 탭·빠른 진입 회귀.
+
+    상세 검사는 tests/050/arc-hub/arc-hub.test.js (node) 가 맡고, 여기서는
+    CI 게이트에서 같은 계약의 핵심만 확인합니다.
+    """
+    problems = []
+    arc = (ROOT / "site" / "extra" / "arc-raiders" / "index.html").read_text(encoding="utf-8")
+    m = re.search(r'<script id="arc-data" type="application/json">(.*?)</script>', arc, re.S)
+    weapons = json.loads(m.group(1))["weapons"] if m else []
+    if len(weapons) != 26 or not all(10 <= len(w.get("one", "")) <= 60 for w in weapons):
+        problems.append("050 무기 26종 한줄 설명(one) 누락·길이 이상")
+    armor_of = {"light": "lo", "shotgun": "lo", "medium": "mid",
+                "heavy": "hi", "energy": "hi", "launcher": "hi"}
+    for ammo, armor in armor_of.items():
+        if not re.search(ammo + r":\s+\{[^}]*armor: '" + armor + "'", arc):
+            problems.append(f"050 탄약 {ammo} 장갑 효과성 {armor} 누락")
+    for needle in ("장갑에 매우 효과적", "장갑에 다소 효과적", "장갑에 약함",
+                   'class="wdesc"', "armorBadge(w)", "slotText(w)", "ammoSpec(w)",
+                   'id="f-armor"', "function setArmor", "['장갑 효과성'", "['탄약 무게'",
+                   'id="tab-guide"', 'id="view-guide"', "['weapons', 'planner', 'maps', 'guide']",
+                   'id="guide-beginner"', 'id="guide-loadouts"', 'id="guide-farming"',
+                   'id="guide-extract"', "function applyPreset", "window.applyPreset = applyPreset",
+                   'href="#weapons-table"', 'href="#planner-form"', 'href="#maps-list"',
+                   'href="#guide-beginner"', "var ANCHOR_TAB", "function routeHash",
+                   "무기 자체 무게는 위키 표에 없어 표시하지 않고"):
+        if needle not in arc:
+            problems.append(f"050 ARC 허브 누락: {needle}")
+    for key in ("solo", "farming", "pvp", "arc"):
+        if f"applyPreset('{key}')" not in arc:
+            problems.append(f"050 가이드 프리셋 버튼 누락: {key}")
+    build = (ROOT / "scripts" / "build.py").read_text(encoding="utf-8")
+    if '("hub.arc-raiders.mod.guide", "#tab-guide")' not in build:
+        problems.append("050 build.py 가이드 모듈 등록 누락")
+    i18n = json.loads((ROOT / "data" / "i18n.json").read_text(encoding="utf-8"))["strings"]
+    guide_key = i18n.get("hub.arc-raiders.mod.guide", {})
+    if not all(guide_key.get(lang) for lang in ("ko", "en", "zh-Hant")):
+        problems.append("050 i18n 가이드 모듈 3언어 누락")
+    apps = json.loads((ROOT / "data" / "apps.json").read_text(encoding="utf-8"))["apps"]
+    if not any(t.get("href") == "#tab-guide" for t in apps["arc-raiders"]["tools"]):
+        problems.append("050 apps.json 가이드 도구 등록 누락")
+    if re.search(r'<script[^>]*src="[^"]*arc-hub-images\.js', arc):
+        problems.append("050 허브 이미지 지연 로딩 깨짐(초기 script 태그)")
+    print(f"[js] 050 ARC 허브 — 무기 {len(weapons)}종 한줄 설명·장갑 효과성·가이드·빠른 진입 확인")
+    for problem in problems:
+        print(f"[js] 실패: {problem}", file=sys.stderr)
+    return 0 if not problems else 1
+
+
 def main() -> int:
     codes = [
         run_calculator(), run_characters_filter(), run_map_filter(), run_search_filter(),
@@ -3447,7 +3669,7 @@ def main() -> int:
         run_hub_tools(), run_app(), run_ux_regressions(), run_hub_scroll_restoration(),
         run_home_v2_regressions(), run_home_v3_final_regressions(),
         run_feed_personalization(), run_game_data_v1(), run_pokemon_arc_ux_023a(),
-        run_lol_tft_item_names_024a(),
+        run_lol_tft_item_names_024a(), run_personal_patterns_045a(), run_arc_hub_050(),
     ]
     if any(codes):
         print("[js] 일부 테스트 실패", file=sys.stderr)

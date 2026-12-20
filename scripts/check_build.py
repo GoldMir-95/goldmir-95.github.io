@@ -226,6 +226,73 @@ def check_extra_apps(site: "builder.Site") -> None:
         _ = path
 
 
+def check_prerender(site: "builder.Site") -> None:
+    """정적 사전 렌더링(046-A) — 자리표시자 잔존 0, 섹션 링크가 sitemap URL 과 일치.
+
+    원본(site/extra/<slug>/index.html)에 자리표시자를 둔 허브만 섹션이 있어야 하고,
+    없는 허브에는 없어야 합니다(점진 적용·중복 렌더링 방지). 도구 링크는
+    data/apps.json tools[] 와 같은 순서·주소여야 하며, #앵커 대상 id 가 실제로
+    있어야 합니다.
+    """
+    for path in DIST.rglob("*.html"):
+        if builder.PRERENDER_PLACEHOLDER in read(path):
+            errors.append(f"{path.relative_to(DIST).as_posix()}: "
+                          f"치환되지 않은 {builder.PRERENDER_PLACEHOLDER} 가 남아 있음")
+    sitemap = DIST / "sitemap.xml"
+    locs = set(re.findall(r"<loc>([^<]+)</loc>", read(sitemap))) if sitemap.exists() else set()
+    for app in site.extra_app_urls():
+        slug, lang = app["slug"], app["lang"]
+        rel = site.html_rel(app["url"])
+        path = DIST / rel
+        source = ROOT / "site" / "extra" / slug / "index.html"
+        if not path.exists() or not source.exists():
+            continue
+        raw = read(path)
+        sections = raw.count(f'data-prerender-summary="{slug}"')
+        if builder.PRERENDER_PLACEHOLDER not in source.read_text(encoding="utf-8"):
+            if sections:
+                errors.append(f"{rel}: 원본에 자리표시자가 없는데 사전 렌더링 섹션이 있음")
+            continue
+        if sections != 1:
+            errors.append(f"{rel}: 사전 렌더링 섹션 {sections}개 (기대 1개)")
+            continue
+        match = re.search(
+            rf'<section class="prerender-summary[^>]*data-prerender-summary="{re.escape(slug)}"[^>]*>'
+            rf"(.*?)</section>", raw, re.S)
+        if not match:
+            errors.append(f"{rel}: 사전 렌더링 섹션을 읽을 수 없음")
+            continue
+        section = match.group(1)
+        if "<noscript>" not in section:
+            errors.append(f"{rel}: 사전 렌더링 섹션에 noscript 안내가 없음")
+        desc = ""
+        for key in (f"hub.{slug}.desc", f"hub.{slug}.card"):
+            if site.P.has(key):
+                desc = site.P.get(key, lang)
+                break
+        if desc and builder.esc(desc) not in section:
+            errors.append(f"{rel}: 사전 렌더링 요약 문단이 i18n 과 다름")
+        expected_links = []
+        for tool in site.app_meta(slug).get("tools") or []:
+            href = str(tool.get("href") or "")
+            if not href or not tr_safe(tool.get("label"), lang):
+                continue
+            if href.startswith("#"):
+                href = app["url"] + href
+            elif not href.startswith(("http://", "https://", "/")):
+                href = app["url"] + href.lstrip("/")
+            expected_links.append(href)
+        links = re.findall(r'<a href="([^"]+)">', section)
+        if links != expected_links:
+            errors.append(f"{rel}: 사전 렌더링 도구 링크 {links} (기대 {expected_links})")
+        for link in links:
+            base, _, anchor = link.partition("#")
+            if base and ORIGIN + base not in locs:
+                errors.append(f"{rel}: 사전 렌더링 링크가 sitemap URL 과 다름 → {link}")
+            if anchor and f'id="{anchor}"' not in raw:
+                errors.append(f"{rel}: 사전 렌더링 링크 앵커 대상 없음 → {link}")
+
+
 def expected_pages(site: "builder.Site") -> list[dict]:
     pages = []
     for lang in site.languages:
@@ -939,6 +1006,7 @@ def main() -> int:
 
     check_expected(site, pages)
     check_extra_apps(site)
+    check_prerender(site)
     check_hub_snapshots()
     check_hub(site)
     check_genres(site)
