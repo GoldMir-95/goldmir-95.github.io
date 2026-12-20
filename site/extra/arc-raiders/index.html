@@ -143,6 +143,10 @@
   .wname { min-width: 0; }
   .wname strong { flex-wrap: wrap; }
   .weapon-mark { float: left; width: 40px; height: 34px; margin: 1px 8px 0 0; background: #192431; border: 1px solid #334858; border-radius: 7px; color: #a9dafa; }
+  .weapon-icon { float: left; width: 72px; height: 36px; margin: 0 8px 0 0; object-fit: contain; background: #192431; border: 1px solid #334858; border-radius: 7px; }
+  .weapon-icon--lg { float: none; width: 220px; height: 110px; margin: 0 0 8px; }
+  .weapon-icon--sm { width: 56px; height: 28px; float: none; display: block; margin: 0 auto 2px; }
+  @media(max-width: 460px) { .weapon-icon { width: 52px; height: 30px; } }
   @media(max-width: 460px) { .weapon-mark { width: 32px; margin-right: 5px; } .wname small { clear: both; } }
   .wname strong { display: flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 800; }
   .wname small { display: block; margin-top: 1px; font-size: 10.5px; color: var(--text-3); }
@@ -370,6 +374,7 @@
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
 <script src="{{BASE}}/assets/js/nexa-image-system.js?v={{BUILD_ID}}"></script>
+<script src="{{BASE}}/assets/js/arc-weapon-icons.js?v={{BUILD_ID}}"></script>
 </head>
 <body>
 
@@ -516,6 +521,7 @@
             <label class="field"><span>퀵유즈 4</span><select id="pl-q4" onchange="onPlan()"></select></label>
             <label class="field"><span>맵</span><select id="pl-map" onchange="onPlan()"></select></label>
           </div>
+          <div id="plan-icons" aria-hidden="true"></div>
           <div class="pl-sum">
             <div><b id="sum-ammo">—</b><span>탄약 무게 (참고)</span></div>
             <div><b id="sum-limit">—</b><span>증강 무게 한도</span></div>
@@ -647,7 +653,7 @@
   <div class="nx-shell foot-inner">
     <div>
       <p class="foot-brand">NEXA</p>
-      <p class="foot-note">무기·탄약·증강 수치는 ARC Raiders 위키 표(2.9.0 반영), 방패 수치는 공식 패치 노트(2.0 이속 패널티 · 2.3.0 Heavy Shield 충전 90)와 위키 표를, 버전·컨디션·일정은 공식 패치 노트(2.9.0 · 2.10.0)를 근거로 정리했습니다. PvE/PvP 티어는 RATWATCH.GG·gamer-guides·SavyGames 등 커뮤니티 집계를 종합한 편집 판단이며, 매체마다 등급이 다릅니다. NEXA는 Embark Studios와 무관한 비공식 정보 사이트이고, 게임 이름과 상표는 각 권리자에게 있습니다.</p>
+      <p class="foot-note">무기·탄약·증강 수치는 ARC Raiders 위키 표(2.9.0 반영), 방패 수치는 공식 패치 노트(2.0 이속 패널티 · 2.3.0 Heavy Shield 충전 90)와 위키 표를, 버전·컨디션·일정은 공식 패치 노트(2.9.0 · 2.10.0)를 근거로 정리했습니다. PvE/PvP 티어는 RATWATCH.GG·gamer-guides·SavyGames 등 커뮤니티 집계를 종합한 편집 판단이며, 매체마다 등급이 다릅니다. NEXA는 Embark Studios와 무관한 비공식 팬 사이트입니다. 무기 아이콘 등 게임 이미지는 식별·정보 제공 목적으로 표시되며 모든 권리는 Embark Studios에 있습니다. 권리자 삭제 요청 시 즉시 제거합니다. 삭제 요청·문의: <a href=\"https://github.com/GoldMir-95/goldmir-95.github.io/issues\">GitHub 이슈</a> 또는 <a href=\"{{BASE}}/ko/contact/\">문의 페이지</a>.</p>
     </div>
     <ul class="foot-links">
       <li><a href="{{BASE}}/">NEXA 홈</a></li>
@@ -914,6 +920,14 @@
     if (!shapes[kind]) return '';
     return '<svg class="weapon-mark" role="img" aria-label="'+esc(kind)+'" viewBox="-2 -5 44 34"><path fill="currentColor" d="'+shapes[kind]+'"/><path stroke="#53738c" stroke-width="1.5" d="M13 9H19"/></svg>';
   }
+  // 실제 무기 아이콘(공정 이용 고지 참조). 로드 실패 시 자체 SVG로 폴백.
+  function weaponIcon(w, cls) {
+    var slug = w.n.toLowerCase().replace(/ /g, '_');
+    var uri = (window.ARC_WEAPON_ICONS || {})[slug];
+    if (!uri) return weaponMark(w.cls);
+    return '<img class="weapon-icon' + (cls ? ' ' + cls : '') + '" src="' + uri + '" alt="' + esc(w.n) + ' 아이콘" loading="lazy" width="72" height="36" onerror="this.outerHTML=window.__weaponMarkFallback(\'' + esc(w.cls) + '\')">';
+  }
+  window.__weaponMarkFallback = weaponMark;
   function renderWeapons() {
     var list = sortWeapons(filtered(), state.sort);
     document.getElementById('wcount').textContent = list.length + ' / ' + W.length + '종';
@@ -930,7 +944,7 @@
         + '<span class="rk">' + idx + '</span>'
         + '<button type="button" class="wdetail" data-n="' + esc(w.n) + '" aria-label="' + esc(w.n) + ' 상세 보기"'
         + ' onclick="openDetail(this.getAttribute(\'data-n\'))">'
-        + '<span class="wname">' + weaponMark(w.cls) + '<strong>' + esc(w.n) + ' <span class="rar ' + rarCls(w.rar) + '">' + esc(w.rar) + '</span></strong>'
+        + '<span class="wname">' + weaponIcon(w) + '<strong>' + esc(w.n) + ' <span class="rar ' + rarCls(w.rar) + '">' + esc(w.rar) + '</span></strong>'
         + '<small>' + esc(w.mode) + ' · 헤드 ' + esc(w.head) + ' · 탄창 ' + esc(w.mag) + '발</small></span>'
         + '<span class="cell hide-m">' + esc(w.cls) + '</span>'
         + '<span class="cell hide-s">' + AMMO[w.ammo].label + '</span>'
@@ -968,7 +982,7 @@
       ['모드 슬롯', function (w) { return w.slots.length ? w.slots.length + '개' : '없음'; }]
     ];
     var html = '<table class="cmp-table"><thead><tr><th>항목</th>'
-      + picked.map(function (w) { return '<th>' + esc(w.n) + '</th>'; }).join('') + '</tr></thead><tbody>'
+      + picked.map(function (w) { return '<th>' + weaponIcon(w, 'weapon-icon--sm') + esc(w.n) + '</th>'; }).join('') + '</tr></thead><tbody>'
       + rows.map(function (r) {
         var win = r[2] ? cmpWinner(picked, r[2]) : null;
         return '<tr><td>' + r[0] + '</td>' + picked.map(function (w) {
@@ -1018,7 +1032,7 @@
     var parts = partsFor(w);
     var rg = rangeOf(w);
     var h = '<div class="m-head">'
-      + '<div><h3 id="m-title">' + esc(w.n) + '</h3>'
+      + '<div>' + weaponIcon(w, 'weapon-icon--lg') + '<h3 id="m-title">' + esc(w.n) + '</h3>'
       + '<small>' + esc(w.cls) + ' · ' + AMMO[w.ammo].label + '탄 · ' + esc(w.rar) + '</small></div>'
       + '<button type="button" class="m-close" onclick="closeModal()" aria-label="닫기">✕</button></div>'
       + '<div class="m-body">'
@@ -1183,6 +1197,7 @@
     document.getElementById('sum-limit').textContent = aug.limit + '';
     document.getElementById('sum-shield').textContent = sh.charge + ' · ' + sh.mit;
     document.getElementById('sum-slots').textContent = aug.slots + '칸';
+    var pi = document.getElementById('plan-icons'); if (pi) pi.innerHTML = (w1 ? weaponIcon(w1) : '') + (w2 ? weaponIcon(w2) : '');
     var warn = document.getElementById('pl-warn');
     var bad = aug.shields.indexOf(plan.shield) < 0;
     if (bad) {
