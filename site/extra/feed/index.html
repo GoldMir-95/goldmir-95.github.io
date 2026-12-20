@@ -35,7 +35,7 @@
     --line-2: rgba(120, 240, 200, .28);
     --text: #e8f2ee;
     --text-2: #a2b7b0;
-    --text-3: #7c8f88;
+    --text-3: #889c95;
     --gold: #3ddc97;
     --gold-2: #8bf5c6;
     --gold-soft: rgba(61, 220, 151, .12);
@@ -56,13 +56,13 @@
     --line-2: rgba(12, 60, 44, .26);
     --text: #0f1a16;
     --text-2: #42554e;
-    --text-3: #60706a;
-    --gold: #0b7a55;
-    --gold-2: #075d41;
+    --text-3: #56655f;
+    --gold: #0a6e4c;
+    --gold-2: #055239;
     --gold-soft: rgba(11, 122, 85, .1);
-    --amber: #9a6a08;
-    --rose: #bf3a4c;
-    --sky: #1a6ba8;
+    --amber: #7d5607;
+    --rose: #b02f42;
+    --sky: #175f8c;
     --violet: #5b46b8;
   }
   *, *::before, *::after { box-sizing: border-box; }
@@ -481,6 +481,41 @@
   @media (prefers-reduced-motion: reduce) {
     .fd, .fd-chip { transition: none !important; transform: none !important; }
   }
+
+  /* ===== 055-E 밝은 기본 테마: 대비 4.5:1 보정 · 긴 안내 접기 · 가벼운 문구 ===== */
+  /* 읽음 카드·비활성 버튼·숨은 수를 opacity 로 흐리게 하면 대비가 4.5:1 아래로 떨어집니다.
+     글자는 또렷하게 두고 테두리선·배경으로 구분합니다. */
+  .fd.is-read { opacity: 1; background: var(--panel-2); border-style: dashed; box-shadow: none; }
+  .fd.is-read:hover { opacity: 1; }
+  .fd.is-read .fd-title { color: var(--text-2); }
+  .fd.is-read .fd-changes li { color: var(--text-3); }
+  .fd-read-tag { color: var(--text-2); }
+  .fd-interest .fd-src { opacity: 1; }
+  .fd-chip[aria-pressed="true"] small { color: var(--gold-2); } /* 그라데이션 위 gold 는 3.4:1 → gold-2 로 */
+  .fd-fav[disabled] { opacity: 1; color: var(--text-3); border-style: dashed; }
+  html[data-theme="light"] .fd-read-tag { background: rgba(12, 60, 44, .08); }
+  /* 공통 크롬(nexa-chrome.css 가 뒤에 로드)의 연한 글자 보정 — 특이도로 이깁니다. */
+  html[data-theme] .nx-brand-sep { color: var(--text-3); }
+  html[data-theme] .nx-eyebrow { color: var(--gold-2); }
+  html[data-theme] .nx-tab[aria-selected="true"] small { color: var(--gold-2); }
+  html[data-theme] .nx-comments-foot { color: var(--text-2); }
+  html[data-theme] .nx-comments-foot a { color: var(--gold-2); }
+  html[data-theme="light"] .nx-skip { color: #fff; }
+  /* 접기(details) 공통 — 요약만 먼저, 자세한 기준은 펼칠 때만. */
+  .fd-more { margin-top: 12px; max-width: 760px; }
+  .fd-more > summary {
+    display: inline-flex; align-items: center; gap: 6px; cursor: pointer; list-style: none;
+    padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line);
+    background: var(--panel); color: var(--text-2); font-size: 12px; font-weight: 700;
+  }
+  .fd-more > summary::-webkit-details-marker { display: none; }
+  .fd-more > summary::after { content: "+"; color: var(--gold-2); font-weight: 800; }
+  .fd-more[open] > summary::after { content: "–"; }
+  .fd-more > summary:hover { color: var(--text); border-color: var(--line-2); }
+  .fd-more > p, .fd-more > ul, .fd-more > div { margin-top: 10px; font-size: 12.5px; line-height: 1.7; color: var(--text-2); }
+  .fd-more--box { max-width: none; }
+  .fd-one { font-size: 12.5px; line-height: 1.6; color: var(--text-2); }
+  html[data-theme="light"] .fd-more > summary { background: #fff; }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -524,10 +559,13 @@
       <p class="nx-eyebrow">NEXA FEED · PATCH &amp; UPDATE TIMELINE</p>
       <h1>게임별 <em>최신 업데이트</em> 피드</h1>
       <p class="nx-lede">
-        게임사 공지로 확인된 패치·점검·출시 소식만 한 줄기 타임라인으로 모았습니다.
-        지금 서버에 올라간 것과 곧 열리는 것을 나눠 보여 주고, 게임·구분·키워드로 걸러
-        관심 게임만 남길 수 있습니다. 전체 페이지 점검 시각은 2026년 12월 17일 09:20(한국 시간)이며, 항목별 확인 시점은 카드 하단에 표시합니다.
+        게임사 공지로 확인된 패치·점검·출시 소식을 한 줄기 타임라인으로 모았습니다.
+        <b>게임·구분·키워드로 걸러 보세요.</b>
       </p>
+      <details class="fd-more">
+        <summary>표시 기준 · 점검 시각 자세히 보기</summary>
+        <p>지금 서버에 올라간 것과 곧 열리는 것을 나눠 보여 주고, 관심 게임만 남길 수 있습니다. 전체 페이지 점검 시각은 2026년 12월 17일 09:20(한국 시간)이며, 항목별 확인 시점은 카드 하단에 표시합니다.</p>
+      </details>
       <div class="nx-kpis">
         <div><b id="kpi-total">0</b><span>수록 업데이트</span></div>
         <div><b id="kpi-done">0</b><span>적용 완료</span></div>
@@ -592,7 +630,7 @@
           <div class="fd-groups" id="feed-groups"></div>
           <div class="fd-empty" id="feed-empty" hidden role="status" aria-live="polite">
             <p class="fd-empty-msg">조건에 맞는 업데이트가 없습니다.</p>
-            <p class="fd-empty-sub">게임·구분을 ‘전체’로 돌리거나 검색어를 지워 보세요.</p>
+            <p class="fd-empty-sub">필터를 바꾸거나 검색어를 지워 보세요.</p>
             <div class="fd-empty-actions">
               <button type="button" onclick="resetFilters(true)">필터 초기화</button>
             </div>
@@ -613,23 +651,29 @@
             </div>
           </noscript>
 
-          <p class="fd-note" style="margin-top:12px">
-            전체 페이지 점검 시각 <b>2026-12-17 09:20(KST)</b>. 카드 하단의 확인 시각은 그 항목을 마지막으로 확인한 시점입니다(이번에 재확인한 항목 2026-12-17 09:20 · 재확인하지 않은 항목 2026-12-16 10:00 기준 유지). 확인 시각에서 <b>7일</b>이 지나면 카드에 <b>확인 필요</b> 배지가 붙고, 데이터에 있는 공식 링크가 있으면 연결하고 없으면 <b>공식 링크 없음(확인 필요)</b>이라고 적습니다. 게임사 공식 공지·패치 노트를 먼저 보고, 매체 정리를 인용한 항목은
-            카드에 매체 이름을 적었습니다. <b>적용</b>은 이미 서버에 올라간 것, <b>곧 적용</b>은 게임사가 날짜를 공지한 것입니다.
-            적용 시각이 공지되지 않은 항목은 날짜만 적었습니다.
+          <p class="fd-one" style="margin-top:12px">확인 시각에서 7일이 지나면 카드에 <b>확인 필요</b> 배지가 붙습니다.</p>
+          <details class="fd-more">
+            <summary>확인·출처 표시 기준 자세히 보기</summary>
+          <p class="fd-note" style="margin-top:10px">
+            전체 페이지 점검 시각 <b>2026-12-17 09:20(KST)</b>. 카드 하단의 확인 시각은 그 항목을 마지막으로 확인한 시점입니다(이번에 재확인한 항목 2026-12-17 09:20 · 재확인하지 않은 항목 2026-12-16 10:00 기준 유지). 데이터에 있는 공식 링크가 있으면 연결하고 없으면 <b>공식 링크 없음(확인 필요)</b>이라고 적습니다. 게임사 공식 공지·패치 노트를 먼저 보고, 매체 정리를 인용한 항목은 카드에 매체 이름을 적었습니다. <b>적용</b>은 이미 서버에 올라간 것, <b>곧 적용</b>은 게임사가 날짜를 공지한 것입니다. 적용 시각이 공지되지 않은 항목은 날짜만 적었습니다.
           </p>
+          </details>
         </div>
       </div>
 
       <div class="nx-card">
-        <div class="nx-ch"><h2>이 피드를 읽는 법</h2><small>기준을 먼저 아는 편이 빠릅니다</small></div>
+        <div class="nx-ch"><h2>이 피드를 읽는 법</h2><small>카드 하나 = 업데이트 한 번</small></div>
         <div class="nx-cb">
-          <ul class="fd-guide">
-            <li><b>카드 하나 = 업데이트 한 번.</b> 게임 배지·구분(패치/출시/밸런스/이벤트)·날짜·핵심 변경 2~3줄·공식 출처·해당 게임 허브가 한 카드에 들어 있습니다.</li>
-            <li><b>날짜는 전부 한국 시간(KST)입니다.</b> 원문이 UTC+8·태평양 시간으로 적힌 경우 환산해 적고, 원래 표기는 카드 안에 남겼습니다.</li>
-            <li><b>‘미리보기’와 ‘공식 노트’를 나눴습니다.</b> 공식 패치 노트가 아직 없고 테스트 서버 수치만 있는 경우(예: 롤토체스 19.2)는 미리보기라고 적었습니다.</li>
-            <li><b>관심 게임은 MY의 즐겨찾기(<span class="mono">nexa:favs:v1</span>)와, 예전 캘린더가 저장한 게임 선택(<span class="mono">nexa:cal:games</span>)을 개수와 무관하게 그대로 읽습니다.</b> 캘린더의 보기 필터(<span class="mono">nexa:cal:view:v1</span>)는 화면 표시용이라 읽지 않습니다. 캘린더에서 고른 게임을 관심 게임으로 담으려면 캘린더의 ‘선택한 게임을 내 게임에 추가’ 버튼을 눌러야 합니다. 이 페이지는 그 값을 바꾸지 않고, 브라우저 밖으로 보내지도 않습니다.</li>
-          </ul>
+          <p class="fd-one">카드 하나에 게임·구분·날짜·핵심 변경·출처가 모두 들어 있습니다. 날짜는 전부 한국 시간(KST)입니다.</p>
+          <details class="fd-more fd-more--box">
+            <summary>읽는 법 자세히 보기</summary>
+            <ul class="fd-guide" style="margin-top:10px">
+              <li><b>카드 하나 = 업데이트 한 번.</b> 게임 배지·구분(패치/출시/밸런스/이벤트)·날짜·핵심 변경 2~3줄·공식 출처·해당 게임 허브가 한 카드에 들어 있습니다.</li>
+              <li><b>날짜는 전부 한국 시간(KST)입니다.</b> 원문이 UTC+8·태평양 시간으로 적힌 경우 환산해 적고, 원래 표기는 카드 안에 남겼습니다.</li>
+              <li><b>‘미리보기’와 ‘공식 노트’를 나눴습니다.</b> 공식 패치 노트가 아직 없고 테스트 서버 수치만 있는 경우(예: 롤토체스 19.2)는 미리보기라고 적었습니다.</li>
+              <li><b>관심 게임은 MY의 즐겨찾기(<span class="mono">nexa:favs:v1</span>)와, 예전 캘린더가 저장한 게임 선택(<span class="mono">nexa:cal:games</span>)을 그대로 읽습니다.</b> 캘린더의 보기 필터(<span class="mono">nexa:cal:view:v1</span>)는 화면 표시용이라 읽지 않습니다. 이 페이지는 그 값을 바꾸지 않고 브라우저 밖으로 보내지도 않습니다.</li>
+            </ul>
+          </details>
         </div>
       </div>
     </section>
@@ -643,7 +687,7 @@
         <ul class="fd-next" id="rail-next">
           <li><b>—</b><span>불러오는 중…</span></li>
         </ul>
-        <p class="fd-rail-note">게임사가 날짜를 공지한 항목만 셉니다. 시각이 공지되지 않은 일정은 날짜 기준입니다.</p>
+        <p class="fd-rail-note">날짜가 공지된 항목만 셉니다. 시각 미공지 일정은 날짜 기준.</p>
       </div>
     </section>
 
@@ -651,7 +695,7 @@
       <div class="nx-ch"><h2>내 관심 게임</h2><span class="nx-sp" id="rail-fav-count">0</span></div>
       <div class="fd-rail-body">
         <div class="fd-interest" id="rail-fav"></div>
-        <p class="fd-rail-note" id="rail-fav-note">MY의 즐겨찾기와 게임 캘린더의 게임 선택을 읽습니다.</p>
+        <p class="fd-rail-note" id="rail-fav-note">MY 즐겨찾기 · 캘린더 게임 선택을 읽습니다.</p>
       </div>
     </section>
 
@@ -692,7 +736,10 @@
   <div class="nx-shell foot-inner">
     <div>
       <p class="foot-brand">NEXA</p>
+      <details class="fd-more">
+        <summary>안내 자세히 보기</summary>
       <p class="foot-note">업데이트 피드는 전체 페이지 점검 시각인 2026-12-17 09:20(한국 시간)에 각 게임사 공식 공지·패치 노트와 보도자료를 대조해 정리했습니다. 개별 항목의 확인 시점은 카드 하단에 표시하며, 이번에 다시 확인하지 않은 항목은 2026-12-16 10:00 기준을 그대로 둡니다. 확인된 항목만 싣고, 날짜가 공지되지 않은 것은 비워 두었습니다. 원문 표기가 UTC+8·태평양 시간인 경우 한국 시간으로 환산해 적었으며, 환산 값과 원문 표기가 다를 수 있습니다. NEXA는 엘리멘타·호요버스·쿠로게임즈·포켓몬코리아·라이엇 게임즈·넥슨·엠바크 스튜디오·넷이즈·메가크리트와 무관한 비공식 정보 사이트이고, 게임 이름과 상표는 각 권리자에게 있습니다.</p>
+      </details>
     </div>
     <ul class="foot-links">
       <li><a href="{{BASE}}/">NEXA 홈</a></li>
@@ -1469,28 +1516,28 @@
   function renderEmptyState(emptyEl) {
     if (!emptyEl) return;
     var msg = "조건에 맞는 업데이트가 없습니다.";
-    var sub = "게임·구분을 ‘전체’로 돌리거나 검색어를 지워 보세요.";
+    var sub = "필터를 바꾸거나 검색어를 지워 보세요.";
     var actions = [];
 
     if (state.favOnly && state.game !== "all" && !state.interest[state.game] && GAMES[state.game]) {
-      msg = "선택한 게임(" + GAMES[state.game].name + ")이 내 관심 게임에 포함되어 있지 않습니다.";
-      sub = "‘내 관심 게임만 보기’를 끄거나 게임을 ‘전체’로 바꾸면 소식을 볼 수 있습니다.";
+      msg = "관심 게임에 없는 게임입니다.";
+      sub = "‘내 관심 게임만 보기’를 끄거나 ‘전체’ 게임으로 바꾸세요.";
       actions.push('<button type="button" onclick="toggleFavs()">관심 게임만 보기 끄기</button>');
       actions.push('<button type="button" onclick="setGame(\'all\')">전체 게임 보기</button>');
     } else if (state.q) {
       msg = "“" + state.q + "” 검색 결과가 없습니다.";
-      sub = "다른 키워드(게임명·버전·패치 항목)로 검색하거나 필터를 줄여 보세요.";
+      sub = "다른 키워드로 찾거나 필터를 줄여 보세요.";
       actions.push('<button type="button" onclick="clearSearch()">검색어 지우기</button>');
       if (state.favOnly) actions.push('<button type="button" onclick="toggleFavs()">관심 게임만 보기 끄기</button>');
       if (state.game !== "all") actions.push('<button type="button" onclick="setGame(\'all\')">전체 게임 보기</button>');
     } else if (state.tab === "week") {
-      msg = "최근 7일~앞으로 7일 사이에 조건에 맞는 업데이트가 없습니다.";
-      sub = "‘타임라인’ 탭으로 전환하면 전체 기간의 업데이트를 볼 수 있습니다.";
+      msg = "이번 주 조건에 맞는 업데이트가 없습니다.";
+      sub = "‘타임라인’ 탭에서 전체 기간을 보세요.";
       actions.push('<button type="button" onclick="setTab(\'all\')">전체 타임라인 보기</button>');
       if (state.favOnly) actions.push('<button type="button" onclick="toggleFavs()">관심 게임만 보기 끄기</button>');
     } else if (state.favOnly) {
-      msg = "선택한 조건에 해당하는 내 관심 게임 업데이트가 없습니다.";
-      sub = "구분을 ‘전체’로 바꾸거나 관심 게임 필터를 꺼서 전체 소식을 확인해 보세요.";
+      msg = "조건에 맞는 관심 게임 업데이트가 없습니다.";
+      sub = "구분을 ‘전체’로 바꾸거나 관심 게임 필터를 끄세요.";
       actions.push('<button type="button" onclick="toggleFavs()">관심 게임만 보기 끄기</button>');
     }
 
@@ -1738,9 +1785,9 @@
     '</span>';
     if (note) {
       if (unset) {
-        note.innerHTML = '관심 게임 미설정 — 전체 게임 업데이트를 보여 주는 중입니다.' + setupLinks;
+        note.innerHTML = '관심 게임 미설정 — 전체 게임 업데이트를 보여 줍니다.' + setupLinks;
       } else if (n === 0) {
-        note.innerHTML = '관심 게임 0개 (모두 해제한 상태) — 홈·MY 즐겨찾기나 캘린더에서 게임을 다시 고르면 맞춤으로 볼 수 있습니다.' + setupLinks;
+        note.innerHTML = '관심 게임 0개 (모두 해제) — 게임을 다시 고르면 맞춤으로 보여 줍니다.' + setupLinks;
       } else if (state.favOnly) {
         note.textContent = "관심 게임 " + n + "개만 보는 중 (" + breakdown + ")";
       } else {
@@ -1772,10 +1819,10 @@
       }
       if (railNote) {
         railNote.textContent = n > 0
-          ? "총 " + n + "개 (" + breakdown + "). ‘내 관심 게임만 보기’로 바로 걸러 볼 수 있습니다."
+          ? "총 " + n + "개 (" + breakdown + "). ‘내 관심 게임만 보기’로 거릅니다."
           : unset
-            ? "관심 게임을 아직 설정하지 않아 전체 게임 업데이트를 보여 드립니다. 홈·MY 즐겨찾기나 게임 캘린더에서 게임을 선택하면 중복 없이 합산해 보여 드립니다."
-            : "관심 게임을 모두 해제한 상태입니다(0개). 홈·MY 즐겨찾기나 게임 캘린더에서 게임을 선택하면 중복 없이 합산해 보여 드립니다.";
+            ? "관심 게임 미설정 — 전체 게임 업데이트를 보여 드립니다."
+            : "관심 게임 0개 — 모두 해제 상태라 전체 게임을 보여 드립니다.";
       }
     }
   }
