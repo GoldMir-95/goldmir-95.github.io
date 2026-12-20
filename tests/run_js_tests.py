@@ -2569,10 +2569,10 @@ def run_home_v3_final_regressions() -> int:
 
     # 5) 빌드 산출물(3언어) 마크업 확인: 실제 기능 표기 · Undo · Back-to-top · Fold
     for code, expected_feat in (
-        # PR #61([035] home-label)에서 홈 TFT 카드 문구가 ‘19.1 과거 덱’으로 바뀐 데 맞춘 기대값 (035-E)
-        ("ko", ("증강 비교 · 챔피언 티어", "리딤 코드 · 캐릭터 도감", "캐릭터 도감 · 공략 가이드", "아이템 조합 · 19.1 과거 덱")),
-        ("en", ("Augment picker · Tier list", "Redeem codes · Characters", "Character codex · Guides", "Item recipes · Past comps (19.1)")),
-        ("zh-hant", ("強化比較 · 英雄梯度", "兌換碼 · 角色圖鑑", "角色圖鑑 · 攻略指南", "裝備合成 · 19.1 過去陣容")),
+        # TFT 19.2 메타 갱신(040-041)에서 홈 TFT 카드 문구가 현재 덱 표기로 바뀐 데 맞춘 기대값 (044)
+        ("ko", ("증강 비교 · 챔피언 티어", "리딤 코드 · 캐릭터 도감", "캐릭터 도감 · 공략 가이드", "아이템 조합 · 19.2 메타 덱")),
+        ("en", ("Augment picker · Tier list", "Redeem codes · Characters", "Character codex · Guides", "Item recipes · Meta comps (19.2)")),
+        ("zh-hant", ("強化比較 · 英雄梯度", "兌換碼 · 角色圖鑑", "角色圖鑑 · 攻略指南", "裝備合成 · 19.2 陣容")),
     ):
         html = (ROOT / "dist" / code / "index.html").read_text(encoding="utf-8")
         for feat in expected_feat:
@@ -3371,27 +3371,32 @@ def run_lol_tft_item_names_024a() -> int:
         tctx.eval(m_tscript)
         rows = tctx.eval("document.getElementById('deck-rows').innerHTML")
         # 1) 덱 행은 상세 버튼(.deck-hit)과 아이템 버튼(.dk-item)이 형제 (중첩 버튼 없음)
-        if rows.count('class="deck"') != 9 or rows.count('class="deck-hit"') != 9:
-            problems.append("tft: 덱 행/상세 버튼 9개 구조 불일치")
+        #    19.2 메타 덱 11종 기준 (044)
+        if rows.count('class="deck"') != 11 or rows.count('class="deck-hit"') != 11:
+            problems.append("tft: 덱 행/상세 버튼 11개 구조 불일치")
         if '<button type="button" class="deck"' in rows:
             problems.append("tft: 덱 행 전체가 버튼으로 남아 있어 아이템 버튼이 중첩됨")
         hit_btns = re.findall(r'<button type="button" class="deck-hit"[^>]*>.*?</button>', rows, re.S)
-        if len(hit_btns) != 9 or any("dk-item" in b or "<button" in b.split(">", 1)[1] for b in hit_btns):
+        if len(hit_btns) != 11 or any("dk-item" in b or "<button" in b.split(">", 1)[1] for b in hit_btns):
             problems.append("tft: 상세 버튼 안에 아이템 버튼이 중첩됨")
+        # 아이템 버튼: 캐리(없으면 첫 장착 유닛) 아이템 최대 3개를 중복 묶음 후 표시.
+        # 19.2 데이터 재계산 — 애쉬 덱은 장착 아이템 없음(0), 키아나는 정의의 손길 ×2 묶음으로 2,
+        # 나머지 9개 덱은 각 3 → 0 + 2 + 9×3 = 29
         item_total = rows.count('class="dk-item"')
-        if item_total != 25:
-            problems.append(f"tft: 아이템 버튼 수 불일치(중복 묶음 후 25 기대, {item_total})")
+        if item_total != 29:
+            problems.append(f"tft: 아이템 버튼 수 불일치(중복 묶음 후 29 기대, {item_total})")
+        if rows.count('data-item-deck="ashe"') != 0:
+            problems.append("tft: 장착 아이템 없는 애쉬 덱에 아이템 버튼이 표시됨")
         first_titem = re.search(r'<button type="button" class="dk-item"[^>]*>', rows)
         if not first_titem or "title=" in first_titem.group(0):
             problems.append("tft: 아이템 버튼이 title 속성에 의존")
         # PR #33 유지: 공식 Data Dragon TFT 아이템 아이콘을 실제 <img>로 렌더
         if 'tft-item/DA_GargoyleStoneplate.png' not in rows or 'tft-item/DA_HandOfJustice.png' not in rows:
             problems.append("tft: 공식 TFT 아이템 아이콘 이미지가 렌더되지 않음")
-        # 2) 중복 장착은 수량으로 묶고(가고일 돌갑옷 ×2, 정의의 손길 ×2), 같은 첫 글자도 전체 이름
-        if rows.count('data-item-deck="kobuko"') != 2 or rows.count('data-item-deck="qiyana"') != 2:
+        # 2) 중복 장착은 수량으로 묶고(19.2에서는 키아나 정의의 손길 ×2가 유일한 중복), 전체 이름 표기
+        if rows.count('data-item-deck="qiyana"') != 2 or rows.count('>×2</span>') != 1:
             problems.append("tft: 중복 장착 아이템이 수량으로 묶이지 않음")
-        for expect in ('aria-label="하이퍼팝 코부코 리롤 주요 아이템 가고일 돌갑옷 ×2 — 이름 확인"',
-                       'aria-label="True Damage 키아나 리롤 주요 아이템 정의의 손길 ×2 — 이름 확인"',
+        for expect in ('aria-label="True Damage 키아나 리롤 주요 아이템 정의의 손길 ×2 — 이름 확인"',
                        'aria-label="True Damage 키아나 리롤 주요 아이템 밤의 끝자락 — 이름 확인"',
                        '>×2</span>'):
             if expect not in rows:
@@ -3399,24 +3404,24 @@ def run_lol_tft_item_names_024a() -> int:
         if "dk-item-name" in rows:
             problems.append("tft: 선택 전인데 아이템 이름이 덱마다 상시 표시됨")
         # 3) 아이템 선택 — 그 덱 행에만 이름 표시, 덱 상세 모달 오작동 없음
-        tctx.eval("toggleDeckItem('kobuko', '가고일 돌갑옷');")
+        tctx.eval("toggleDeckItem('qiyana', '정의의 손길');")
         rows2 = tctx.eval("document.getElementById('deck-rows').innerHTML")
-        if '<span class="dk-item-name" role="status">가고일 돌갑옷 ×2</span>' not in rows2:
-            problems.append("tft: 중복 아이템 선택 시 '가고일 돌갑옷 ×2' 표시 실패")
+        if '<span class="dk-item-name" role="status">정의의 손길 ×2</span>' not in rows2:
+            problems.append("tft: 중복 아이템 선택 시 '정의의 손길 ×2' 표시 실패")
         if rows2.count("dk-item-name") != 1:
             problems.append("tft: 아이템 이름이 선택한 덱 외에도 표시됨")
-        if 'data-item-deck="kobuko" data-item-name="가고일 돌갑옷" aria-pressed="true"' not in rows2:
+        if 'data-item-deck="qiyana" data-item-name="정의의 손길" aria-pressed="true"' not in rows2:
             problems.append("tft: 선택한 아이템 버튼 aria-pressed=true 누락")
         if tctx.eval("document.getElementById('modal').classList.contains('open')") is not False:
             problems.append("tft: 아이템 선택만으로 덱 상세 모달이 열림")
-        if tctx.eval("document.getElementById('deck-item-live').textContent") != "하이퍼팝 코부코 리롤 가고일 돌갑옷 ×2":
+        if tctx.eval("document.getElementById('deck-item-live').textContent") != "True Damage 키아나 리롤 정의의 손길 ×2":
             problems.append("tft: 아이템 선택 라이브 알림 텍스트 불일치")
-        # 같은 첫 글자(정의의 손길 ×2 / 밤의 끝자락)를 전체 이름으로 구분
-        tctx.eval("toggleDeckItem('qiyana', '밤의 끝자락');")
+        # 다른 덱(비에고)의 아이템 선택 시 이전 선택이 교체되고 전체 이름으로 구분됨
+        tctx.eval("toggleDeckItem('viego', '밤의 끝자락');")
         rows3 = tctx.eval("document.getElementById('deck-rows').innerHTML")
         if '>밤의 끝자락</span>' not in rows3 or rows3.count("dk-item-name") != 1:
             problems.append("tft: 다른 덱 아이템 선택 시 이름 교체 실패")
-        tctx.eval("toggleDeckItem('qiyana', '밤의 끝자락');")
+        tctx.eval("toggleDeckItem('viego', '밤의 끝자락');")
         if "dk-item-name" in tctx.eval("document.getElementById('deck-rows').innerHTML"):
             problems.append("tft: 같은 아이템 재선택 시 이름 숨김 실패")
         # 4) 기존 덱 상세 모달 회귀
