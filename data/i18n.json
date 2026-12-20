@@ -2229,9 +2229,9 @@
       "zh-Hant": "原神"
     },
     "hub.genshin.release": {
-      "ko": "버전 7.2 기준",
-      "en": "Based on Version 7.2",
-      "zh-Hant": "資料依據 7.2 版本"
+      "ko": "버전 7.3 기준",
+      "en": "Based on Version 7.3",
+      "zh-Hant": "資料依據 7.3 版本"
     },
     "hub.genshin.card": {
       "ko": "캐릭터 50명 티어·원소 반응 배율 · 파티 빌더와 원소 공명 · 리딤 코드",
@@ -2299,9 +2299,9 @@
       "zh-Hant": "新楓之谷"
     },
     "hub.maplestory.release": {
-      "ko": "2026 겨울 업데이트 기준",
-      "en": "Based on 2026 winter update",
-      "zh-Hant": "資料依據 2026 冬季更新"
+      "ko": "현재 1.2.422 · 수치 1.2.421 기준",
+      "en": "Current 1.2.422 · stats 1.2.421",
+      "zh-Hant": "目前 1.2.422 · 數值 1.2.421 基準"
     },
     "hub.maplestory.card": {
       "ko": "직업 15개 코강·6차 HEXA 우선순위 · 주간 보스 결정석 계산기 · 스타포스 기대비용 계산기",
@@ -2734,9 +2734,9 @@
       "zh-Hant": "資料依據 26.24 版本"
     },
     "hub.pokemon.release": {
-      "ko": "2026년 12월 시즌 기준",
-      "en": "Based on Dec 2026 season",
-      "zh-Hant": "資料依據 2026 年 12 月賽季"
+      "ko": "시즌 M-9 · 레귤레이션 M-D 기준",
+      "en": "Season M-9 · Regulation M-D",
+      "zh-Hant": "賽季 M-9 · 規則 M-D 基準"
     },
     "home.countdown.since": {
       "ko": "출시 후",

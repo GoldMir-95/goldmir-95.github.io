@@ -1,5 +1,9 @@
 # HANDOFF.md — 다음 AI가 30초 안에 이어받는 문서
 
+## 2026-12-20 · 043-E 후속 (기준 `integration/026-home-tools` `2f013a01`, 브랜치 `fix/043e-i18n-version-tab-tasks-sync`)
+
+PR #79(042-E) 작업분을 047(`2f013a01`) 위로 통합 포함한 후속 PR. 원신 i18n 3언어 `hub.genshin.release`를 7.2→7.3으로 맞춰 홈 카드·사전 렌더링·허브(`Ver 7.3`)를 일치시켰고(공식 7.3 2026-12-16 적용, https://genshin.hoyoverse.com/ko/news/detail/168359), 전 게임 14종 버전/장르/카드 메타를 공식 출처로 대조해 TFT 정적 요약(`9종·19.1`→`11종·증강 20종·19.2`)·피드 바로가기(원신 7.3·TFT 19.2)를 정정, 포켓몬(시즌 M-9/레귤 M-D)·메이플(현재 1.2.422·수치 1.2.421) i18n release를 허브와 맞췄다. `/my/#tab-tasks` 착지(홈 클릭·직접 진입·해시체인지·즐겨찾기, 390/1280)는 문제 없었고 calendar·feed·my 사전 렌더링 제외 유지 확인. `tests/037e/verify_feed_empty_037e.py` 기대값을 12-20 재확인에 동기화. 미확인: 스타레일 4.8 점검 공식 공지는 12-20 기준 미게시(07:00 KST 시작=4.7 공식 종료 시각, 종료 12:00 예상 유지), 원신 티어·육성 데이터는 7.2 기준(2026-12-15 대조) 그대로.
+
 ## 2026-12-20 · 050 ARC Raiders 허브 전면 개선
 
 기준 HEAD `2f013a01`(047 병합). 참고 사이트(arcraidershub.com) 구조·정보설계만 참고, 콘텐츠·이미지 복사 없음.
@@ -21,6 +25,10 @@
 - 겹침 5파일(arc-raiders·codes·lol·sts2·`tests/run_js_tests.py`)은 기준 커밋 대비 3-way 병합, 양쪽 변경 모두 유지.
 - 검증: build --clean, check_build 오류 0·경고 0, JS 테스트 전체, prerender/perf 개별 테스트(PR 본문 참조). 실기기·브라우저 390/1280 렌더링은 미검증 — 배포 전 화면 확인 필요.
 - 남은 일: 원신 i18n `hub.genshin.release` "버전 7.2 기준" vs 히어로 "Ver 7.3" 낡음(홈 카드도 같은 값), 스타레일 쿠폰 공용 데이터↔허브 불일치 후속, calendar/feed/MY 후속, NXS 블로킹 7허브·silver-palace 데이터 번들 지연 로딩은 별도 과제.
+
+## 2026-12-20 · 042-E 후속 (기준 `integration/026-home-tools` `3e5805e8`, 브랜치 `fix/042e-coupon-cal-feed-my-sync`)
+
+쿠폰 대조와 calendar·feed·MY·codes·home 정합성 후속. 스타레일 NS4DU8AAGXBP를 만료(12-02)로 허브·공용 데이터 일치, 원신 허브에 누락 3코드(TSARITSASCALLTOARMS·AMONGSNEZHNAYA·ULBBS93Q1I7R) 추가 및 제보 코드 정리, 실팰 허브에 매체 보도 코드 구분 안내. 임박 3코드(SILVERPALACE1214·PJ2KEBRAYSRM·10M1NTRNR) 12-20 유효 재확인. 스타레일 4.8 점검은 공식 공지 미게시 확인 후 예상 시각으로 정정. 캘린더 경과 일정 자동 강등 확인, 피드 읽음 키 `nexa:feed:read:v1` nexa-sync 감시 추가, 코드 센터 KPI 점검 시각 동적화. `check_build.py check_coupon_consistency` 추가, `tests/042e/verify_042e_sync.py` 43건 통과. 전체 검증은 CHANGELOG·PR 본문 참고.
 
 ## 2026-12-18 통합 릴리스 #37
 

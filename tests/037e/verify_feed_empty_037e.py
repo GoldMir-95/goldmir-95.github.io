@@ -167,18 +167,20 @@ def main() -> int:
        "[D] 저장 읽기 실패 상세에 0건과 구분하는 설명")
 
     # ---------------- E. 피드 신선도 (확인 필요) ----------------
+    # 2026-12-20 재확인(042-E)으로 p-code·s-maint checked 가 12-20 14:50 KST 로 갱신되어,
+    # 12-24 00:00 기준 7일을 넘긴 항목은 12-16 10:00 확인 8건만 남습니다.
     ctx_f = H.feed_ctx(ms(2026, 12, 24, 0, 0), {})
     try:
         fr = json.loads(ctx_f.eval("JSON.stringify(window.__NEXAFEED__.getFreshness ? window.__NEXAFEED__.getFreshness() : [])"))
     except Exception:
         fr = []
     stale_ids = {f["id"] for f in fr if f["stale"]}
-    ok(len(stale_ids) == 9, "[E] 12-24 00:00 — 12-16 확인 9건만 확인 필요(12-17 확인 7건은 아직 신선)", str(len(stale_ids)))
-    ok("t-patch" not in stale_ids and "arc-2100" in stale_ids, "[E] 체크 시각별 경과 판정")
+    ok(len(stale_ids) == 8, "[E] 12-24 00:00 — 12-16 확인 8건만 확인 필요(12-17·12-20 확인은 아직 신선)", str(len(stale_ids)))
+    ok("t-patch" not in stale_ids and "arc-2100" in stale_ids and "s-maint" not in stale_ids, "[E] 체크 시각별 경과 판정")
 
     ctx_f2 = H.feed_ctx(ms(2026, 12, 24, 9, 21), {})
     groups = H.html_of(ctx_f2, "feed-groups")
-    ok(groups.count('class="fd-stale"') >= 16, "[E] 12-24 09:21 — 모든 카드에 확인 필요 배지", str(groups.count('class="fd-stale"')))
+    ok(groups.count('class="fd-stale"') >= 14, "[E] 12-24 09:21 — 확인 필요 배지 14건 이상", str(groups.count('class="fd-stale"')))
     tp = ""
     sm = ""
     ar = ""
@@ -191,10 +193,20 @@ def main() -> int:
             ar = m.group(0)
     ok(tp and "확인 필요" in tp and 'class="fd-official"' in tp and "teamfighttactics.leagueoflegends.com" in tp,
        "[E] t-patch — 확인 필요 + 데이터에 있는 공식 링크", tp[:120])
-    ok(sm and "확인 필요" in sm and "공식 링크 없음(확인 필요)" in sm and 'class="fd-official"' not in sm,
-       "[E] s-maint(비공식 출처만) — 공식 링크 없음 정직 표기", sm[:120])
+    ok(sm and "확인 필요" not in sm and 'class="fd-official"' not in sm,
+       "[E] s-maint — 12-20 재확인으로 12-24에는 아직 신선(확인 필요 없음)", sm[:120])
     ok(ar and 'class="fd-official"' in ar and "playstation.com" in ar,
        "[E] a-release — 데이터에 있는 공식(PlayStation.Blog) 링크", ar[:120])
+
+    # 12-28 09:21 이면 12-20 확인 s-maint 도 7일이 지나 확인 필요가 되고, 비공식 출처만 있어 '공식 링크 없음(확인 필요)'으로 정직 표기합니다.
+    ctx_f3 = H.feed_ctx(ms(2026, 12, 28, 9, 21), {})
+    groups3 = H.html_of(ctx_f3, "feed-groups")
+    sm3 = ""
+    for m in re.finditer(r'<article class="fd[^"]*" data-id="([^"]+)"[^>]*>(.*?)</article>', groups3, re.S):
+        if m.group(1) == "s-maint":
+            sm3 = m.group(0)
+    ok(sm3 and "확인 필요" in sm3 and "공식 링크 없음(확인 필요)" in sm3 and 'class="fd-official"' not in sm3,
+       "[E] s-maint(비공식 출처만) — 12-28 확인 필요 + 공식 링크 없음 정직 표기", sm3[:120])
 
     # 공식 링크로 쓰인 URL 은 모두 데이터에 이미 있는 출처 URL 이어야 함
     src_html = H.page_source("site/extra/feed/index.html")
