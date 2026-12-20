@@ -33,10 +33,10 @@ def ms(y: int, mo: int, d: int, h: int, mi: int = 0) -> int:
 
 BASIS = {
     # 코드: 기대 기준일 (메모 날짜 / 없으면 데이터셋 점검일)
-    ("silver", "SILVERPALACE1214"): "2026-12-14",
+    ("silver", "SILVERPALACE1214"): "2026-12-20",
     ("silver", "JPOOH"): "2026-12-15",
     ("silver", "SP1214"): "2026-12-17",
-    ("genshin", "PJ2KEBRAYSRM"): "2026-12-17",
+    ("genshin", "PJ2KEBRAYSRM"): "2026-12-20",
     ("genshin", "TSARITSASCALLTOARMS"): "2026-12-17",   # 범위 12-16~12-21·만료 2027-01-16 제외 → 데이터셋 점검일
     ("genshin", "AMONGSNEZHNAYA"): "2026-12-16",
     ("genshin", "GENSHINGIFT"): "2026-12-17",
@@ -47,7 +47,7 @@ BASIS = {
     ("starrail", "7B4VU9SSYEVT"): "2026-12-02",
     ("starrail", "AEONAHA"): "2026-11-11",
     ("starrail", "5S6ZHRWTDNJB"): "2026-09-01",
-    ("pokemon", "10M1NTRNR"): "2026-12-17",             # 만료 표기 12-30 제외 → 데이터셋 점검일
+    ("pokemon", "10M1NTRNR"): "2026-12-20",             # 12-20 확인(유효) 메모
 }
 
 
@@ -99,11 +99,11 @@ def main() -> int:
         ok(got == expect, f"[A/B] {g}:{code} 기준일 {expect}", str(got))
 
     # 기한 표기가 기준일을 덮지 않아야 함: 날짜만 있는 만료·UTC 원문이 더 최신이어도 무시
-    ok(basis.get("pokemon:10M1NTRNR", {}).get("date") == "2026-12-17",
-       "[B] 10M1NTRNR의 만료 표기(12-30)는 기준일로 쓰지 않음")
-    ok(basis.get("genshin:PJ2KEBRAYSRM", {}).get("date") == "2026-12-17",
-       "[B] PJ2KEBRAYSRM의 만료 표기(12-29)가 아니라 12-17 GachaFeed 확인이 기준일")
-    ok(basis.get("silver:SILVERPALACE1214", {}).get("date") == "2026-12-14",
+    ok(basis.get("pokemon:10M1NTRNR", {}).get("date") == "2026-12-20",
+       "[B] 10M1NTRNR의 만료 표기(12-30)가 아니라 12-20 확인이 기준일")
+    ok(basis.get("genshin:PJ2KEBRAYSRM", {}).get("date") == "2026-12-20",
+       "[B] PJ2KEBRAYSRM의 만료 표기(12-29)가 아니라 12-20 GachaFeed 확인이 기준일")
+    ok(basis.get("silver:SILVERPALACE1214", {}).get("date") == "2026-12-20",
        "[B] SILVERPALACE1214의 원문 만료 12-21은 기준일이 아님")
 
     stale_active = sorted(k for k, v in basis.items() if v["stale"] and k in {
@@ -155,20 +155,28 @@ def main() -> int:
        "[C] 기준 경과한 공식 URL 코드는 공식 링크 연결", gs[:160])
     ok("공식 링크 없음" not in gs, "[C] 공식 링크가 있으면 ‘없음’ 표기 없음")
 
-    # SILVERPALACE1214 (basis 12-14 00:00 → 12-21 00:00 경과)
-    s_before = safe_basis(H.codes_ctx(ms(2026, 12, 21, 0, 0), {}))
-    s_after = safe_basis(H.codes_ctx(ms(2026, 12, 21, 0, 1), {}))
-    ok(s_before.get("silver:SILVERPALACE1214", {}).get("stale") is False, "[F] 실버 코드 12-21 00:00 아직 신선")
-    ok(s_after.get("silver:SILVERPALACE1214", {}).get("stale") is True, "[F] 실버 코드 12-21 00:01 확인 필요")
-    ctx_s = H.codes_ctx(ms(2026, 12, 21, 0, 1), {})
-    sc = card_html(ctx_s, "co-list", "silver:SILVERPALACE1214")
-    ok('href="https://silverpalace.elementagames.com/ko-kr/news"' in sc and "확인 필요" in sc,
-       "[C] 실버 코드 공식 링크 연결", sc[:160])
+    # SILVERPALACE1214: 12-20 확인으로 기준일이 12-20이 되어 7일 경과(12-27) 전에 코드 자체가 만료(12-22 00:59)됩니다.
+    # 따라서 만료 경계에서 활성 목록 → 만료 목록으로 옮겨지는지 확인합니다.
+    s_before = safe_basis(H.codes_ctx(ms(2026, 12, 22, 0, 58), {}))
+    s_after = safe_basis(H.codes_ctx(ms(2026, 12, 22, 1, 0), {}))
+    ok(s_before.get("silver:SILVERPALACE1214", {}).get("stale") is False, "[F] 실버 코드 만료 직전(12-22 00:58) 신선")
+    ctx_s = H.codes_ctx(ms(2026, 12, 22, 1, 0), {})
+    ok(card_html(ctx_s, "co-list", "silver:SILVERPALACE1214") == "", "[F] 실버 코드 만료(12-22 01:00) 후 활성 목록에서 제거")
+    dead_html = H.html_of(ctx_s, "co-dead-list")
+    ok('data-id="silver:SILVERPALACE1214"' in dead_html, "[F] 실버 코드 만료 후 만료 목록에 표시")
+    ok(s_after.get("silver:SILVERPALACE1214", {}).get("src", "").startswith("https://silverpalace.elementagames.com/"),
+       "[F] 실버 코드 공식 URL 유지")
 
     # 정적 안내 문구
     page = H.page_source("site/extra/codes/index.html")
     ok("기준일" in page and "7일" in page and "확인 필요" in page and "공식 링크 없음(확인 필요)" in page,
        "[A] 페이지 안내 문구에 기준일·7일·공식 링크 없음 규칙")
+
+    # 코드(word) 밖 만료 목록 포함 여부는 12-20 00:02 기준으로 확인
+    ok(all(k in basis for k in ("silver:SILVERPALACE1214", "starrail:NS4DU8AAGXBP")),
+       "[A] 실버 코드·스타레일 NS4DU8AAGXBP 가 같은 판정에 포함됨")
+    ok(basis.get("starrail:NS4DU8AAGXBP", {}).get("date") == "2026-12-20",
+       "[A] NS4DU8AAGXBP 만료(12-02) 메모에 12-20 확인 기록")
 
     print()
     if problems:

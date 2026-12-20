@@ -968,6 +968,89 @@ def check_game_data(site: "builder.Site") -> None:
             warnings.append(f"{slug}: 사실 숫자를 문장에서 하나도 찾지 못했습니다 — FACT_RULES 를 확인하세요")
 
 
+def _shared_code_sets() -> tuple[dict[str, set[str]], dict[str, set[str]]]:
+    """공용 리딤 코드 데이터(nexa-shared-data.js)의 게임별 활성·만료 코드 집합."""
+    text = read(ROOT / "site" / "static" / "js" / "nexa-shared-data.js")
+    def load_array(name: str) -> list[dict]:
+        m = re.search(r"var " + name + r" = (\[.*?\]);", text, re.S)
+        if not m:
+            errors.append(f"nexa-shared-data.js: {name} 배열을 찾지 못했습니다")
+            return []
+        try:
+            val = json.loads(m.group(1))
+        except json.JSONDecodeError as exc:
+            errors.append(f"nexa-shared-data.js: {name} JSON 파싱 오류 {exc}")
+            return []
+        return val if isinstance(val, list) else []
+    active: dict[str, set[str]] = {}
+    expired: dict[str, set[str]] = {}
+    for item in load_array("ACTIVE"):
+        if isinstance(item, dict) and item.get("g") and item.get("code"):
+            active.setdefault(str(item["g"]), set()).add(str(item["code"]))
+    for item in load_array("EXPIRED"):
+        if isinstance(item, dict) and item.get("g") and item.get("code"):
+            expired.setdefault(str(item["g"]), set()).add(str(item["code"]))
+    return active, expired
+
+
+def _hub_code_var(html: str, var_name: str) -> list[str]:
+    m = re.search(r"var " + re.escape(var_name) + r" = \[(.*?)\];", html, re.S)
+    if not m:
+        return []
+    return re.findall(r'\{\s*code:\s*"([A-Z0-9]+)"', m.group(1))
+
+
+def check_coupon_consistency() -> None:
+    """게임 허브 자체 쿠폰 목록이 공용 데이터(nexa-shared-data.js)와 어긋나지 않는지 확인합니다.
+
+    한쪽이 활성·다른 쪽이 만료인 코드가 남지 않도록, 게임별 활성·만료 코드 집합을
+    공용 데이터와 정확히 같은지 대조합니다(042-E).
+    """
+    active, expired = _shared_code_sets()
+    specs = {
+        "genshin": (["CODES_OK", "CODES_SOFT"], ["CODES_DEAD"]),
+        "starrail": (["CODES_ACTIVE"], ["CODES_EXPIRED"]),
+        "wuwa": (["CODES_ACTIVE"], ["CODES_EXPIRED"]),
+    }
+    for slug, (active_vars, expired_vars) in specs.items():
+        path = ROOT / "site" / "extra" / slug / "index.html"
+        if not path.exists():
+            continue
+        html = read(path)
+        hub_active: list[str] = []
+        for var in active_vars:
+            hub_active.extend(_hub_code_var(html, var))
+        hub_expired: list[str] = []
+        for var in expired_vars:
+            hub_expired.extend(_hub_code_var(html, var))
+        for label, values in (("활성", hub_active), ("만료", hub_expired)):
+            dupes = sorted({c for c in values if values.count(c) > 1})
+            if dupes:
+                errors.append(f"{slug} 허브 {label} 코드 중복: {', '.join(dupes)}")
+        shared_active = active.get(slug, set())
+        shared_expired = expired.get(slug, set())
+        if set(hub_active) != shared_active:
+            errors.append(
+                f"{slug} 허브 활성 코드가 공용 데이터와 불일치 — "
+                f"허브에만 {sorted(set(hub_active) - shared_active)} · "
+                f"공용에만 {sorted(shared_active - set(hub_active))}")
+        if set(hub_expired) != shared_expired:
+            errors.append(
+                f"{slug} 허브 만료 코드가 공용 데이터와 불일치 — "
+                f"허브에만 {sorted(set(hub_expired) - shared_expired)} · "
+                f"공용에만 {sorted(shared_expired - set(hub_expired))}")
+        overlap = sorted(set(hub_active) & set(hub_expired))
+        if overlap:
+            errors.append(f"{slug} 허브 활성·만료 양쪽에 같은 코드: {', '.join(overlap)}")
+    # 실버 팰리스 허브는 정적 쿠폰 카드라 공용 데이터의 활성 코드(공식+제보)가 모두 안내되어야 합니다.
+    silver_path = ROOT / "site" / "extra" / "silver-palace" / "index.html"
+    if silver_path.exists():
+        silver_html = read(silver_path)
+        missing = sorted(c for c in active.get("silver", set()) if c not in silver_html)
+        if missing:
+            errors.append(f"silver-palace 허브에 공용 활성 코드 안내 누락: {', '.join(missing)}")
+
+
 def check_hub_snapshots() -> None:
     """Keep fixed snapshot labels distinct from live claims on the game hubs."""
     for path in (ROOT / "site" / "extra").glob("*/index.html"):
@@ -1018,6 +1101,7 @@ def main() -> int:
     check_search_index(site)
     check_track3(site)
     check_today_stats(site)
+    check_coupon_consistency()
     check_brand_and_locale(site)
     check_data(site)
     check_game_data(site)
