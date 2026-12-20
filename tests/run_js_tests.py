@@ -3566,6 +3566,34 @@ def run_personal_patterns_045a() -> int:
     return 0 if not problems else 1
 
 
+def run_today_summary_041e() -> int:
+    """041-E — MY ‘오늘 할 것’의 피드 색인(FEED_INDEX)이 feed ITEMS 의 id·게임과 같은지 확인합니다.
+
+    MY는 안 읽은 피드 항목 수를 ‘새로 바뀐 피드 항목’으로 세므로, 두 페이지의 항목 id·게임 slug 가
+    정확히 같아야 읽음(nexa:feed:read:v1) 매칭이 어긋나지 않습니다.
+    """
+    problems = []
+    my_html = (ROOT / "site" / "extra" / "my" / "index.html").read_text(encoding="utf-8")
+    feed_html = (ROOT / "site" / "extra" / "feed" / "index.html").read_text(encoding="utf-8")
+    feed_body = feed_html[feed_html.find("var ITEMS = ["):]
+    feed_items = re.findall(r'\{\s*\n\s*id:\s*"([^"]+)",\s*g:\s*"([^"]+)",', feed_body)
+    m = re.search(r"var FEED_INDEX = \[(.*?)\];", my_html, re.S)
+    my_items = re.findall(r'\{\s*id:\s*"([^"]+)",\s*g:\s*"([^"]+)"\s*\}', m.group(1)) if m else []
+    if not feed_items:
+        problems.append("feed ITEMS 를 읽지 못했습니다")
+    if my_items != feed_items:
+        diff = [(a, b) for a, b in zip(my_items, feed_items) if a != b][:3]
+        problems.append(f"MY FEED_INDEX 와 feed ITEMS 불일치(양쪽 {len(my_items)}/{len(feed_items)}건): {diff}")
+    if 'id="today-card"' not in my_html or 'data-today-add-fav' not in my_html:
+        problems.append("MY ‘오늘 할 것’ 카드/추가 버튼이 없습니다")
+    if ".ttag--imminent" not in (ROOT / "site" / "extra" / "calendar" / "index.html").read_text(encoding="utf-8"):
+        problems.append("캘린더 24시간 임박 배지(.ttag--imminent)가 없습니다")
+    print(f"[js] 041-E 오늘 할 것 — 피드 색인 {len(my_items)}건 == feed ITEMS {len(feed_items)}건 · 임박 배지 확인")
+    for problem in problems:
+        print(f"[js] 실패: {problem}", file=sys.stderr)
+    return 0 if not problems else 1
+
+
 def main() -> int:
     codes = [
         run_calculator(), run_characters_filter(), run_map_filter(), run_search_filter(),
@@ -3576,6 +3604,7 @@ def main() -> int:
         run_home_v2_regressions(), run_home_v3_final_regressions(),
         run_feed_personalization(), run_game_data_v1(), run_pokemon_arc_ux_023a(),
         run_lol_tft_item_names_024a(), run_personal_patterns_045a(),
+        run_today_summary_041e(),
     ]
     if any(codes):
         print("[js] 일부 테스트 실패", file=sys.stderr)

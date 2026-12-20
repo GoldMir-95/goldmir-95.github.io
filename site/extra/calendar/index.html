@@ -271,6 +271,27 @@
   .tz-card p { font-size: 11px; line-height: 1.6; color: var(--text-3); }
   .tz-card p + p { margin-top: 5px; }
 
+
+  /* ------------------------------------------------------- 041-E: 24시간 안 마감 임박 */
+  /* MY ‘오늘 할 것’ 요약의 임박 배지와 같은 로즈 강조색·문구(마감 임박 · N시간)를 씁니다. */
+  .ev.is-imminent {
+    border-color: rgba(255, 143, 156, .55);
+    background: linear-gradient(150deg, rgba(255, 143, 156, .12), transparent 72%), var(--panel-2);
+    box-shadow: inset 3px 0 0 var(--rose);
+  }
+  html[data-theme="light"] .ev.is-imminent { background: linear-gradient(150deg, rgba(191, 58, 76, .09), transparent 72%), var(--panel-2); }
+  .ev.is-imminent .ev-when b { color: var(--rose); }
+  .ttag--imminent {
+    color: var(--rose); border-color: rgba(255, 143, 156, .55); background: rgba(255, 143, 156, .16);
+    font-weight: 800;
+  }
+  html[data-theme="light"] .ttag--imminent { color: #9e1f36; border-color: rgba(158, 31, 54, .55); background: rgba(191, 58, 76, .14); }
+  .cal-chip.is-imminent { border-left-color: var(--rose); box-shadow: inset 0 0 0 1px rgba(255, 143, 156, .55); }
+  .nx-dotlist li.is-imminent b { color: var(--rose); }
+  /* 지난 일정은 <details> 기본 닫힘 — 접기 전에는 안쪽 안내·목록을 그리지 않습니다. */
+  .nx-past:not([open]) > .nx-past-body { display: none; }
+  .nx-past > summary { cursor: pointer; }
+
   /* ------------------------------------------------------------- 푸터 */
   .foot { border-top: 1px solid var(--line); background: var(--bg-2); padding: 22px 0 30px; }
   .foot-inner { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; justify-content: space-between; }
@@ -365,10 +386,13 @@
           </div>
         </noscript>
         <div class="nx-cb" style="padding-top:0">
-          <details class="nx-faq" style="margin-top:2px">
-            <summary>지난 일정 보기 <span class="mono" id="past-count"></span></summary>
-            <p class="nx-note" style="margin-top:6px">시각까지 지난 일정은 오늘 것이어도 여기로 내려갑니다. 날짜만 공지된 일정은 그날이 지나야 넘어갑니다.</p>
-            <div id="past-list" style="margin-top:8px"></div>
+          <!-- 041-E: 지난 일정은 기본 접힘(open 속성 없음) — 오늘 이후 일정이 먼저 보입니다. -->
+          <details class="nx-faq nx-past" id="past-details" style="margin-top:2px">
+            <summary>지난 일정 보기 · 기본 접힘<span class="mono" id="past-count" style="margin-left:4px"></span></summary>
+            <div class="nx-past-body">
+              <p class="nx-note" style="margin-top:6px">시각까지 지난 일정은 오늘 것이어도 여기로 내려갑니다. 날짜만 공지된 일정은 그날이 지나야 넘어갑니다. 누르면 펼쳐집니다.</p>
+              <div id="past-list" style="margin-top:8px"></div>
+            </div>
           </details>
         </div>
       </div>
@@ -377,7 +401,7 @@
         <div class="nx-ch"><h2>이번 주에 먼저 할 것</h2><small id="week-first-sub">7일 안 마감 순 · 자동 갱신</small></div>
         <div class="nx-cb">
           <div id="week-first"></div>
-          <p class="foot-note" style="margin-top:10px">일정 데이터에서 향후 7일(최대 4건)을 자동으로 골라 만든 목록입니다. 오른쪽 ‘게임 보기 필터’에서 일부만 켜 두면 그 게임 일정을 먼저 고르고, 해당 게임에 7일 안 일정이 없으면 전체에서 골라 안내합니다. 지금 시각이 시작과 끝 사이에 있는 일정에는 <b>진행 중</b> 배지가 붙습니다. 시각이 지나면 30초 안에 다음 일정이 올라오고, 마지막 확인 시각은 <span class="mono">2026-12-17 09:20 KST</span>(미재확인 항목은 2026-12-16 10:00 KST)이며, 기준 일수를 지난 일정에는 <b>확인 필요</b> 배지가 붙습니다.</p>
+          <p class="foot-note" style="margin-top:10px">일정 데이터에서 향후 7일(최대 4건)을 자동으로 골라 만든 목록입니다. 오른쪽 ‘게임 보기 필터’에서 일부만 켜 두면 그 게임 일정을 먼저 고르고, 해당 게임에 7일 안 일정이 없으면 전체에서 골라 안내합니다. 지금 시각이 시작과 끝 사이에 있는 일정에는 <b>진행 중</b> 배지가 붙습니다. 마감까지 24시간 이내인 예정 일정에는 로즈색 <b>마감 임박 · N시간</b> 배지와 테두리가 붙습니다. 시각이 지나면 30초 안에 다음 일정이 올라오고, 마지막 확인 시각은 <span class="mono">2026-12-17 09:20 KST</span>(미재확인 항목은 2026-12-16 10:00 KST)이며, 기준 일수를 지난 일정에는 <b>확인 필요</b> 배지가 붙습니다. 지난 일정은 목록 아래 ‘지난 일정 보기’에 접힌 채로 모입니다.</p>
         </div>
       </div>
       <div class="nx-card">
@@ -882,6 +906,19 @@
     var t = state.now.getTime();
     return t >= eventStartMs(ev) && t < eventEndMs(ev);
   }
+  /* 041-E: 마감(종료 시각, 없으면 시작 시각·그날 끝)까지 24시간 이내인 예정 일정을 임박으로 본다.
+     MY ‘오늘 할 것’ 요약의 ‘오늘 마감 쿠폰’과 같은 기준(24시간·같은 로즈 색·‘마감 임박 · N시간’)입니다. */
+  var IMMINENT_MS = 24 * 3600000;
+  function msUntilDeadline(ev) { return eventEndMs(ev) - state.now.getTime(); }
+  function isImminent(ev) {
+    if (!ev || isPast(ev)) return false;
+    var left = msUntilDeadline(ev);
+    return left > 0 && left <= IMMINENT_MS;
+  }
+  function imminentText(ev) {
+    var h = Math.max(1, Math.ceil(msUntilDeadline(ev) / 3600000));
+    return "마감 임박 · " + h + "시간";
+  }
   /* 여러 날일정 — KST 달력 날짜 기준으로 시작일~종료일 내내 표시합니다. */
   function dayKeyOf(str) { return kstKey(toDate(str)); }
   function eventFirstDay(ev) { return dayKeyOf(ev.start); }
@@ -984,6 +1021,7 @@
     var live = !past && isRunning(ev);
     /* 037-E: 기준일(마지막 확인 시각) 배지 — 지난 일정은 ‘확인 필요’로 올리지 않습니다. */
     var stale = !past && isStaleEvent(ev);
+    var imminent = !past && isImminent(ev);
     var freshTip = "마지막 확인 시각 " + checkedShort(ev) + " KST · " + (stale
       ? calStaleDays(ev) + "일 경과 — 공식 채널에서 다시 확인해 주세요"
       : (ev.t === "code" ? CAL_STALE_DAYS_CODE : CAL_STALE_DAYS_OTHER) + "일 기준 이내");
@@ -997,13 +1035,14 @@
         : '<span class="mini-btn" data-stale="1" data-official="missing" title="데이터에 공식 URL이 없어 링크를 새로 만들지 않았습니다">공식 링크 없음(확인 필요)</span>';
     }
     return '' +
-      '<li class="ev' + (past ? " is-past" : "") + (live ? " is-live" : "") + (stale ? " is-stale" : "") + '">' +
+      '<li class="ev' + (past ? " is-past" : "") + (live ? " is-live" : "") + (imminent ? " is-imminent" : "") + (stale ? " is-stale" : "") + '">' +
         whenCell(ev) +
         '<div class="ev-main">' +
           '<div class="ev-top">' +
             '<span class="gtag" data-g="' + ev.g + '">' + esc(GAMES[ev.g].label) + '</span>' +
             '<span class="ttag" data-t="' + ev.t + '">' + esc(TYPES[ev.t]) + '</span>' +
             (live ? '<span class="ttag ttag--live">진행 중</span>' : '') +
+            (imminent ? '<span class="ttag ttag--imminent" data-imminent="1">' + esc(imminentText(ev)) + '</span>' : '') +
             freshBadge +
           '</div>' +
           '<p class="ev-title">' + esc(ev.title) + '</p>' +
@@ -1052,7 +1091,7 @@
     if (!groups.length) {
       box.innerHTML = '<p class="empty-line">' + (state.viewMode === "none"
         ? "모든 게임을 해제한 상태라 표시할 일정이 없습니다. 오른쪽 ‘전체 보기’를 누르면 모든 게임 일정이 다시 보입니다."
-        : "고른 게임에 남은 일정이 없습니다. 오른쪽 ‘게임 보기 필터’에서 다른 게임을 켜 보세요.") + '</p>';
+        : "고른 게임에 남은 일정이 없습니다. 오른쪽 ‘게임 보기 필터’에서 다른 게임을 켜 보거나 ‘전체’를 눌러 보세요.") + '</p>';
     } else {
       box.innerHTML = groups.map(function (grp) {
         var d = ddayOf(grp.key);
@@ -1161,8 +1200,10 @@
         if (ev.t === "patch" && hasTime(ev.start)) hint = "공지된 시각에 개막합니다. 그 전에 재화·일일 숙제를 정리하세요.";
         if (isRunning(ev)) hint = "지금 진행 중입니다. 종료(" + endDateLabel(ev) + ") 전에 남은 일을 정리하세요.";
         var live = isRunning(ev);
-        return '<li data-g="' + ev.g + '"' + (live ? ' class="is-live"' : '') + ' data-stale="' + (isStaleEvent(ev) ? '1' : '0') + '"><b>' + esc(weekWhen(ev)) + ':</b> ' +
+        var imminent = isImminent(ev);
+        return '<li data-g="' + ev.g + '"' + (live ? ' class="is-live"' : (imminent ? ' class="is-imminent"' : '')) + ' data-imminent="' + (imminent ? '1' : '0') + '" data-stale="' + (isStaleEvent(ev) ? '1' : '0') + '"><b>' + esc(weekWhen(ev)) + ':</b> ' +
           (live ? '<span class="ttag ttag--live">진행 중</span> ' : '') +
+          (imminent ? '<span class="ttag ttag--imminent" data-imminent="1">' + esc(imminentText(ev)) + '</span> ' : '') +
           (isStaleEvent(ev) ? '<span class="fresh" data-state="stale">확인 필요</span> ' : '') + esc(ev.title) +
           ' <span class="nx-sp">· ' + esc(TYPES[ev.t]) + '</span>' +
           (fact ? ' — ' + esc(fact) + '. ' : ' ') +
@@ -1175,7 +1216,7 @@
     box.innerHTML = scopeNote + '<p class="empty-line">7일 안에 마감하는 일정이 없습니다.' +
       (next.length ? " 다음 일정은 " + next.map(function (ev) {
         return esc(ev.short) + "(" + esc(ddayText(ddayOf(ev.start))) + ")";
-      }).join(" · ") + "입니다." : "") + '</p>';
+      }).join(" · ") + "입니다. ‘일정 목록’에서 전체 일정을 확인하세요." : " ‘일정 목록’에서 전체 일정을 확인하세요.") + '</p>';
   }
 
   function renderFilters() {
@@ -1302,7 +1343,7 @@
     var list = upcomingEvents().slice(0, 4);
     var box = document.getElementById("next-list");
     if (!list.length) {
-      box.innerHTML = '<li><b>—</b><span>표시할 일정이 없습니다.</span></li>';
+      box.innerHTML = '<li><b>—</b><span>표시할 일정이 없습니다. ‘게임 보기 필터’에서 다른 게임을 켜 보세요.</span></li>';
       document.getElementById("rail-next").textContent = "—";
       document.getElementById("rail-next-sub").textContent = "D-day";
       return;
@@ -1391,7 +1432,7 @@
       var key = kstKey(cell.d);
       var items = byDay[key] || [];
       var chips = items.slice(0, 3).map(function (ev) {
-        return '<span class="cal-chip' + (isPast(ev) ? ' is-past' : (isRunning(ev) ? ' is-live' : '')) + '" data-g="' + ev.g + '">' + esc(ev.short) + '</span>';
+        return '<span class="cal-chip' + (isPast(ev) ? ' is-past' : (isRunning(ev) ? ' is-live' : '')) + (isImminent(ev) ? ' is-imminent' : '') + '" data-g="' + ev.g + '">' + esc(ev.short) + '</span>';
       }).join("");
       var more = items.length > 3 ? '<span class="cal-more">+' + (items.length - 3) + '</span>' : "";
       var num = new Date(cell.d.getUTCFullYear(), cell.d.getUTCMonth(), cell.d.getUTCDate()).getDate();
@@ -1428,7 +1469,7 @@
     count.textContent = weekdayLabel(d) + " · 일정 " + items.length + "개";
     box.innerHTML = items.length
       ? '<ul class="ev-list">' + items.map(function (ev) { return eventRow(ev, isPast(ev)); }).join("") + '</ul>'
-      : '<p class="empty-line">이날은 일정이 없습니다.</p>';
+      : '<p class="empty-line">이날은 일정이 없습니다. 다른 날짜를 누르거나 ‘일정 목록’ 탭에서 다가오는 일정을 확인하세요.</p>';
   }
 
   /* ------------------------------------------------------------ 출처 목록 */
@@ -1539,7 +1580,14 @@
         };
       });
     },
-    staleRule: { codeDays: CAL_STALE_DAYS_CODE, otherDays: CAL_STALE_DAYS_OTHER }
+    staleRule: { codeDays: CAL_STALE_DAYS_CODE, otherDays: CAL_STALE_DAYS_OTHER },
+    /* 041-E: 24시간 안 마감 일정 조회(테스트·검증용) */
+    getImminent: function () {
+      return EVENTS.filter(function (ev) { return !isPast(ev) && isImminent(ev); }).map(function (ev) {
+        return { id: ev.id, hours: Math.max(1, Math.ceil(msUntilDeadline(ev) / 3600000)), text: imminentText(ev) };
+      });
+    },
+    imminentMs: IMMINENT_MS
   };
 
   /* ------------------------------------------------------------ 시작 */

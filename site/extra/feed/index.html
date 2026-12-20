@@ -578,6 +578,7 @@
             <li><b>카드 하나 = 업데이트 한 번.</b> 게임 배지·구분(패치/출시/밸런스/이벤트)·날짜·핵심 변경 2~3줄·공식 출처·해당 게임 허브가 한 카드에 들어 있습니다.</li>
             <li><b>날짜는 전부 한국 시간(KST)입니다.</b> 원문이 UTC+8·태평양 시간으로 적힌 경우 환산해 적고, 원래 표기는 카드 안에 남겼습니다.</li>
             <li><b>‘미리보기’와 ‘공식 노트’를 나눴습니다.</b> 공식 패치 노트가 아직 없고 테스트 서버 수치만 있는 경우(예: 롤토체스 19.2)는 미리보기라고 적었습니다.</li>
+            <li><b>읽음 표시</b>는 카드의 ‘읽음 표시’ 버튼이나 카드 안의 공식 링크를 누르면 저장되고(<span class="mono">nexa:feed:read:v1</span>), MY의 ‘오늘 할 것 — 새로 바뀐 피드 항목’ 수가 같은 기준으로 바로 줄어듭니다. 페이지를 열기만 해서는 읽음으로 바뀌지 않습니다.</li>
             <li><b>관심 게임은 MY의 즐겨찾기(<span class="mono">nexa:favs:v1</span>)와, 예전 캘린더가 저장한 게임 선택(<span class="mono">nexa:cal:games</span>)을 개수와 무관하게 그대로 읽습니다.</b> 캘린더의 보기 필터(<span class="mono">nexa:cal:view:v1</span>)는 화면 표시용이라 읽지 않습니다. 캘린더에서 고른 게임을 관심 게임으로 담으려면 캘린더의 ‘선택한 게임을 내 게임에 추가’ 버튼을 눌러야 합니다. 이 페이지는 그 값을 바꾸지 않고, 브라우저 밖으로 보내지도 않습니다.</li>
           </ul>
         </div>
@@ -1419,28 +1420,28 @@
   function renderEmptyState(emptyEl) {
     if (!emptyEl) return;
     var msg = "조건에 맞는 업데이트가 없습니다.";
-    var sub = "게임·구분을 ‘전체’로 돌리거나 검색어를 지워 보세요.";
+    var sub = "게임·구분을 ‘전체’로 바꾸거나 검색어를 지우고, ‘필터 초기화’를 눌러 전체 업데이트를 다시 보세요.";
     var actions = [];
 
     if (state.favOnly && state.game !== "all" && !state.interest[state.game] && GAMES[state.game]) {
       msg = "선택한 게임(" + GAMES[state.game].name + ")이 내 관심 게임에 포함되어 있지 않습니다.";
-      sub = "‘내 관심 게임만 보기’를 끄거나 게임을 ‘전체’로 바꾸면 소식을 볼 수 있습니다.";
+      sub = "아래 ‘관심 게임만 보기 끄기’나 ‘전체 게임 보기’를 누르면 이 게임 소식을 바로 볼 수 있습니다.";
       actions.push('<button type="button" onclick="toggleFavs()">관심 게임만 보기 끄기</button>');
       actions.push('<button type="button" onclick="setGame(\'all\')">전체 게임 보기</button>');
     } else if (state.q) {
       msg = "“" + state.q + "” 검색 결과가 없습니다.";
-      sub = "다른 키워드(게임명·버전·패치 항목)로 검색하거나 필터를 줄여 보세요.";
+      sub = "다른 키워드(게임명·버전·패치 항목)로 다시 검색하거나 ‘검색어 지우기’를 눌러 보세요.";
       actions.push('<button type="button" onclick="clearSearch()">검색어 지우기</button>');
       if (state.favOnly) actions.push('<button type="button" onclick="toggleFavs()">관심 게임만 보기 끄기</button>');
       if (state.game !== "all") actions.push('<button type="button" onclick="setGame(\'all\')">전체 게임 보기</button>');
     } else if (state.tab === "week") {
       msg = "최근 7일~앞으로 7일 사이에 조건에 맞는 업데이트가 없습니다.";
-      sub = "‘타임라인’ 탭으로 전환하면 전체 기간의 업데이트를 볼 수 있습니다.";
+      sub = "‘전체 타임라인 보기’를 누르면 기간 제한 없이 모든 업데이트를 볼 수 있습니다.";
       actions.push('<button type="button" onclick="setTab(\'all\')">전체 타임라인 보기</button>');
       if (state.favOnly) actions.push('<button type="button" onclick="toggleFavs()">관심 게임만 보기 끄기</button>');
     } else if (state.favOnly) {
       msg = "선택한 조건에 해당하는 내 관심 게임 업데이트가 없습니다.";
-      sub = "구분을 ‘전체’로 바꾸거나 관심 게임 필터를 꺼서 전체 소식을 확인해 보세요.";
+      sub = "‘관심 게임만 보기 끄기’로 전체 게임 소식을 보거나, 구분을 ‘전체’로 바꿔 보세요.";
       actions.push('<button type="button" onclick="toggleFavs()">관심 게임만 보기 끄기</button>');
     }
 
