@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>게임별 최신 업데이트 피드 | 실버 팰리스·원신·명조·스타레일·LoL·TFT 패치 타임라인</title>
-<meta name="description" content="2026-12-17 09:20 KST 확인 기준, 게임사 공식 공지로 확인된 최신 패치·업데이트만 모은 타임라인. 실버 팰리스 1.0, LoL 26.24, TFT 19.2, 원신 7.3, 명조 4.0, 스타레일 4.8, 포켓몬 챔피언스 M-D, 메이플 1.2.422, 아크 레이더스 2.10.0을 게임·구분·키워드로 걸러 봅니다." />
+<meta name="description" content="게임사 공식 공지로 확인된 최신 패치·업데이트만 모은 타임라인. 실버 팰리스 1.0, LoL 26.24, TFT 19.2, 원신 7.3, 명조 3.8(4.0 일정 포함), 스타레일 4.7(4.8 일정 포함), 포켓몬 챔피언스 M-D, 메이플 1.2.422, 아크 레이더스 2.10.0을 게임·구분·키워드로 걸러 봅니다." />
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5619557886268899" crossorigin="anonymous"></script>
 <link rel="canonical" href="{{ORIGIN}}{{BASE}}/feed/">
 <link rel="alternate" hreflang="ko" href="{{ORIGIN}}{{BASE}}/feed/">
@@ -13,9 +13,12 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="NEXA">
 <meta property="og:title" content="게임별 최신 업데이트 피드 | 패치·점검·출시 타임라인">
-<meta property="og:description" content="실버 팰리스 출시 쿠폰부터 LoL 26.24, TFT 19.2, 원신 7.3 점검, 명조 4.0, 스타레일 4.8, 메이플 1.2.422까지 — 2026-12-17 09:20 KST 확인 기준 공식 발표만 골라 한 줄기 타임라인으로.">
+<meta property="og:description" content="실버 팰리스 출시 쿠폰부터 LoL 26.24, TFT 19.2, 원신 7.3 점검, 명조 3.8(4.0 업데이트 일정 포함), 스타레일 4.7(4.8 일정 포함), 메이플 1.2.422까지 — 2026-12-17 09:20 KST 확인 기준 공식 발표만 골라 한 줄기 타임라인으로.">
 <meta property="og:url" content="{{ORIGIN}}{{BASE}}/feed/">
 <meta property="og:image" content="{{ORIGIN}}{{BASE}}/assets/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:image" content="{{ORIGIN}}{{BASE}}/assets/img/og.png">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#f3f7f5">
@@ -122,7 +125,7 @@
     background: var(--panel-2); color: var(--text);
     font-family: inherit; font-size: 12px;
   }
-  .fd-search input::placeholder { color: var(--text-3); }
+  .fd-search input::placeholder { color: var(--text-3); opacity: 1; }
   .fd-search input:focus { outline: none; border-color: var(--gold); }
   .fd-search input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
   .fd-search-clear {
@@ -558,12 +561,9 @@
     <div>
       <p class="nx-eyebrow">NEXA FEED · PATCH &amp; UPDATE TIMELINE</p>
       <h1>게임별 <em>최신 업데이트</em> 피드</h1>
-      <p class="nx-lede">
-        게임사 공지로 확인된 패치·점검·출시 소식을 한 줄기 타임라인으로 모았습니다.
-        <b>게임·구분·키워드로 걸러 보세요.</b>
-      </p>
+      <p class="nx-lede">패치·점검·출시 소식을 최신순으로.</p>
       <details class="fd-more">
-        <summary>표시 기준 · 점검 시각 자세히 보기</summary>
+        <summary>기준 · 점검 시각</summary>
         <p>지금 서버에 올라간 것과 곧 열리는 것을 나눠 보여 주고, 관심 게임만 남길 수 있습니다. 전체 페이지 점검 시각은 2026년 12월 17일 09:20(한국 시간)이며, 항목별 확인 시점은 카드 하단에 표시합니다.</p>
       </details>
       <div class="nx-kpis">
@@ -629,8 +629,8 @@
           </div>
           <div class="fd-groups" id="feed-groups"></div>
           <div class="fd-empty" id="feed-empty" hidden role="status" aria-live="polite">
-            <p class="fd-empty-msg">조건에 맞는 업데이트가 없습니다.</p>
-            <p class="fd-empty-sub">필터를 바꾸거나 검색어를 지워 보세요.</p>
+            <p class="fd-empty-msg">맞는 업데이트가 없습니다.</p>
+            <p class="fd-empty-sub">필터나 검색어를 바꿔 보세요.</p>
             <div class="fd-empty-actions">
               <button type="button" onclick="resetFilters(true)">필터 초기화</button>
             </div>
@@ -651,9 +651,9 @@
             </div>
           </noscript>
 
-          <p class="fd-one" style="margin-top:12px">확인 시각에서 7일이 지나면 카드에 <b>확인 필요</b> 배지가 붙습니다.</p>
+          <p class="fd-one" style="margin-top:12px">확인 후 7일이 지나면 <b>확인 필요</b> 배지가 붙습니다.</p>
           <details class="fd-more">
-            <summary>확인·출처 표시 기준 자세히 보기</summary>
+            <summary>확인 · 출처 기준</summary>
           <p class="fd-note" style="margin-top:10px">
             전체 페이지 점검 시각 <b>2026-12-17 09:20(KST)</b>. 카드 하단의 확인 시각은 그 항목을 마지막으로 확인한 시점입니다(이번에 재확인한 항목 2026-12-17 09:20 · 재확인하지 않은 항목 2026-12-16 10:00 기준 유지). 데이터에 있는 공식 링크가 있으면 연결하고 없으면 <b>공식 링크 없음(확인 필요)</b>이라고 적습니다. 게임사 공식 공지·패치 노트를 먼저 보고, 매체 정리를 인용한 항목은 카드에 매체 이름을 적었습니다. <b>적용</b>은 이미 서버에 올라간 것, <b>곧 적용</b>은 게임사가 날짜를 공지한 것입니다. 적용 시각이 공지되지 않은 항목은 날짜만 적었습니다.
           </p>
@@ -664,9 +664,9 @@
       <div class="nx-card">
         <div class="nx-ch"><h2>이 피드를 읽는 법</h2><small>카드 하나 = 업데이트 한 번</small></div>
         <div class="nx-cb">
-          <p class="fd-one">카드 하나에 게임·구분·날짜·핵심 변경·출처가 모두 들어 있습니다. 날짜는 전부 한국 시간(KST)입니다.</p>
+          <p class="fd-one">날짜는 전부 한국 시간(KST)입니다.</p>
           <details class="fd-more fd-more--box">
-            <summary>읽는 법 자세히 보기</summary>
+            <summary>읽는 법</summary>
             <ul class="fd-guide" style="margin-top:10px">
               <li><b>카드 하나 = 업데이트 한 번.</b> 게임 배지·구분(패치/출시/밸런스/이벤트)·날짜·핵심 변경 2~3줄·공식 출처·해당 게임 허브가 한 카드에 들어 있습니다.</li>
               <li><b>날짜는 전부 한국 시간(KST)입니다.</b> 원문이 UTC+8·태평양 시간으로 적힌 경우 환산해 적고, 원래 표기는 카드 안에 남겼습니다.</li>
@@ -687,7 +687,7 @@
         <ul class="fd-next" id="rail-next">
           <li><b>—</b><span>불러오는 중…</span></li>
         </ul>
-        <p class="fd-rail-note">날짜가 공지된 항목만 셉니다. 시각 미공지 일정은 날짜 기준.</p>
+        <p class="fd-rail-note">공지된 날짜만 셉니다.</p>
       </div>
     </section>
 
@@ -695,7 +695,7 @@
       <div class="nx-ch"><h2>내 관심 게임</h2><span class="nx-sp" id="rail-fav-count">0</span></div>
       <div class="fd-rail-body">
         <div class="fd-interest" id="rail-fav"></div>
-        <p class="fd-rail-note" id="rail-fav-note">MY 즐겨찾기 · 캘린더 게임 선택을 읽습니다.</p>
+        <p class="fd-rail-note" id="rail-fav-note">MY · 캘린더 선택 기준.</p>
       </div>
     </section>
 
@@ -737,7 +737,7 @@
     <div>
       <p class="foot-brand">NEXA</p>
       <details class="fd-more">
-        <summary>안내 자세히 보기</summary>
+        <summary>안내</summary>
       <p class="foot-note">업데이트 피드는 전체 페이지 점검 시각인 2026-12-17 09:20(한국 시간)에 각 게임사 공식 공지·패치 노트와 보도자료를 대조해 정리했습니다. 개별 항목의 확인 시점은 카드 하단에 표시하며, 이번에 다시 확인하지 않은 항목은 2026-12-16 10:00 기준을 그대로 둡니다. 확인된 항목만 싣고, 날짜가 공지되지 않은 것은 비워 두었습니다. 원문 표기가 UTC+8·태평양 시간인 경우 한국 시간으로 환산해 적었으며, 환산 값과 원문 표기가 다를 수 있습니다. NEXA는 엘리멘타·호요버스·쿠로게임즈·포켓몬코리아·라이엇 게임즈·넥슨·엠바크 스튜디오·넷이즈·메가크리트와 무관한 비공식 정보 사이트이고, 게임 이름과 상표는 각 권리자에게 있습니다.</p>
       </details>
     </div>
@@ -1515,29 +1515,29 @@
 
   function renderEmptyState(emptyEl) {
     if (!emptyEl) return;
-    var msg = "조건에 맞는 업데이트가 없습니다.";
-    var sub = "필터를 바꾸거나 검색어를 지워 보세요.";
+    var msg = "맞는 업데이트가 없습니다.";
+    var sub = "필터나 검색어를 바꿔 보세요.";
     var actions = [];
 
     if (state.favOnly && state.game !== "all" && !state.interest[state.game] && GAMES[state.game]) {
       msg = "관심 게임에 없는 게임입니다.";
-      sub = "‘내 관심 게임만 보기’를 끄거나 ‘전체’ 게임으로 바꾸세요.";
+      sub = "관심 게임 필터를 끄거나 ‘전체’로 바꾸세요.";
       actions.push('<button type="button" onclick="toggleFavs()">관심 게임만 보기 끄기</button>');
       actions.push('<button type="button" onclick="setGame(\'all\')">전체 게임 보기</button>');
     } else if (state.q) {
       msg = "“" + state.q + "” 검색 결과가 없습니다.";
-      sub = "다른 키워드로 찾거나 필터를 줄여 보세요.";
+      sub = "다른 키워드로 찾아보세요.";
       actions.push('<button type="button" onclick="clearSearch()">검색어 지우기</button>');
       if (state.favOnly) actions.push('<button type="button" onclick="toggleFavs()">관심 게임만 보기 끄기</button>');
       if (state.game !== "all") actions.push('<button type="button" onclick="setGame(\'all\')">전체 게임 보기</button>');
     } else if (state.tab === "week") {
-      msg = "이번 주 조건에 맞는 업데이트가 없습니다.";
+      msg = "이번 주 업데이트가 없습니다.";
       sub = "‘타임라인’ 탭에서 전체 기간을 보세요.";
       actions.push('<button type="button" onclick="setTab(\'all\')">전체 타임라인 보기</button>');
       if (state.favOnly) actions.push('<button type="button" onclick="toggleFavs()">관심 게임만 보기 끄기</button>');
     } else if (state.favOnly) {
-      msg = "조건에 맞는 관심 게임 업데이트가 없습니다.";
-      sub = "구분을 ‘전체’로 바꾸거나 관심 게임 필터를 끄세요.";
+      msg = "관심 게임 업데이트가 없습니다.";
+      sub = "구분을 ‘전체’로 바꿔 보세요.";
       actions.push('<button type="button" onclick="toggleFavs()">관심 게임만 보기 끄기</button>');
     }
 
@@ -1785,9 +1785,9 @@
     '</span>';
     if (note) {
       if (unset) {
-        note.innerHTML = '관심 게임 미설정 — 전체 게임 업데이트를 보여 줍니다.' + setupLinks;
+        note.innerHTML = '관심 게임 미설정 — 전체 업데이트를 보여 줍니다.' + setupLinks;
       } else if (n === 0) {
-        note.innerHTML = '관심 게임 0개 (모두 해제) — 게임을 다시 고르면 맞춤으로 보여 줍니다.' + setupLinks;
+        note.innerHTML = '관심 게임 0개 (모두 해제)' + setupLinks;
       } else if (state.favOnly) {
         note.textContent = "관심 게임 " + n + "개만 보는 중 (" + breakdown + ")";
       } else {
@@ -1968,7 +1968,7 @@
     if (!box) return;
     var soon = ITEMS.filter(isSoon).sort(function (a, b) { return toDate(a.end || a.date) - toDate(b.end || b.date); }).slice(0, 6);
     if (!soon.length) {
-      box.innerHTML = '<li><b>—</b><span>공지된 예정 업데이트가 없습니다.</span></li>';
+      box.innerHTML = '<li><b>—</b><span>예정 업데이트가 없습니다.</span></li>';
       return;
     }
     box.innerHTML = soon.map(function (it) {

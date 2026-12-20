@@ -3267,3 +3267,98 @@ html[data-theme="light"] table.data td { border-bottom-color: rgba(15, 23, 42, 0
 html[data-theme="light"] .release-list { border-top-color: rgba(15, 23, 42, 0.28); }
 html[data-theme="light"] .release-row { border-bottom-color: rgba(15, 23, 42, 0.28); }
 html[data-theme="light"] .badge { border-color: rgba(15, 23, 42, 0.28); }
+
+/* ==========================================================================
+   058-A 홈 개인화 상단 카드 + 검색 결과 카드
+   · 즐겨찾기·최근 본 게임 모두 커버 카드(종류 배지 포함)로 홈 상단에 먼저.
+     둘 다 없으면 개인화 영역이 숨겨져 인기 피처드(#popular)가 첫 카드 줄.
+   · 검색 결과: 큰 게임 아이콘 + 종류 배지 + 설명 한 줄 카드, 무결과 추천 칩 크게.
+   ========================================================================== */
+
+/* --- 개인화 카드 종류 배지 (커버 좌상단) --- */
+.personal-cover { position: relative; }
+.personal-kind {
+  position: absolute; left: 0.5rem; top: 0.5rem; z-index: 2;
+  padding: 0.16rem 0.55rem; border-radius: 999px;
+  font-size: 0.72rem; font-weight: 800; line-height: 1.35; letter-spacing: 0.01em;
+  color: #f8fafc; background: rgba(9, 11, 18, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.28); backdrop-filter: blur(6px);
+}
+.personal-block--recent .personal-head h3 {
+  font-size: clamp(1.125rem, 1.6vw, 1.375rem); font-weight: 800;
+  letter-spacing: -0.02em; color: var(--text);
+}
+.personal-block--recent .personal-list--cards { gap: 0.95rem; }
+.personal-feat {
+  display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+@media (max-width: 620px) {
+  .personal-block--recent .personal-list--cards { gap: 0.75rem; }
+  .personal-kind { font-size: 0.68rem; padding: 0.12rem 0.45rem; }
+}
+
+/* --- 검색 결과 카드 --- */
+.quick-search-panel { padding: 0.55rem; }
+.quick-search-list { gap: 0.45rem; }
+.quick-result--card {
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+  column-gap: 0.8rem; align-items: center;
+  padding: 0.6rem 0.7rem; border-radius: 14px;
+  border: 1px solid var(--border); background: var(--surface-2);
+  text-decoration: none;
+  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
+}
+.quick-result--card:hover, .quick-result--card.is-active {
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  background: var(--accent-soft);
+}
+.quick-result--card .quick-result-thumb {
+  width: 56px; height: 56px; border-radius: 12px;
+}
+.quick-result--card .quick-result-thumb.is-mark b { font-size: 1.35rem; }
+.quick-result--card .quick-result-title {
+  font-size: 0.98rem; font-weight: 800; line-height: 1.3; color: var(--text);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.quick-result--card .quick-result-sub {
+  font-size: 0.82rem; line-height: 1.4; color: var(--muted);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.quick-result-side {
+  display: inline-flex; align-items: center; gap: 0.35rem; flex: none;
+}
+.quick-result--card .quick-result-badge {
+  font-size: 0.74rem; font-weight: 800; padding: 0.24rem 0.6rem;
+}
+.quick-result-arrow {
+  font-size: 1.15rem; font-weight: 700; line-height: 1; color: var(--muted-2);
+}
+.quick-result--card:hover .quick-result-arrow,
+.quick-result--card.is-active .quick-result-arrow { color: var(--accent); }
+@media (max-width: 480px) {
+  .quick-result--card { grid-template-columns: 48px minmax(0, 1fr) auto; column-gap: 0.65rem; padding: 0.55rem 0.6rem; }
+  .quick-result--card .quick-result-thumb { width: 48px; height: 48px; border-radius: 10px; }
+  .quick-result--card .quick-result-title { font-size: 0.94rem; }
+  .quick-result-arrow { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .quick-result--card { transition: none; }
+}
+
+/* --- 무결과: 추천 칩 크게 (터치 44px+) --- */
+.quick-search-empty { padding: 0.9rem 0.85rem 0.55rem; font-size: 0.92rem; line-height: 1.5; }
+.quick-empty-suggest {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem;
+  margin-top: 0.65rem; font-weight: 700; color: var(--text);
+}
+.quick-chip--lg,
+.quick-search-chips.is-large .quick-chip {
+  min-height: 44px; padding: 0.6rem 1.05rem;
+  font-size: 0.95rem; font-weight: 750; border-radius: 999px;
+  background: var(--surface-2);
+}
+.quick-chip--lg:hover,
+.quick-search-chips.is-large .quick-chip:hover { background: var(--accent-soft); }
+.quick-search-chips.is-large { gap: 0.55rem; padding: 0.5rem 0.45rem 0.45rem; }
+.quick-search-chips.is-large .quick-chips-row { gap: 0.5rem; }
+.quick-search-chips.is-large .quick-chips-head { font-size: 0.74rem; }

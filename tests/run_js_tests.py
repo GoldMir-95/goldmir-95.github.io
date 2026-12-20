@@ -557,6 +557,8 @@ def run_hub_personal() -> int:
         problems.append("최근 방문 바가 보이지 않음")
     if ctx.eval("recentList.children.length") != 2:
         problems.append(f"최근 방문 칩 {ctx.eval('recentList.children.length')}개 (기대 2)")
+    if "personal-item--card" not in (ctx.eval("recentList.children[0].className") or ""):
+        problems.append("최근 방문이 카드형이 아님 (058-A)")
     if ctx.eval("favEmpty.hidden") is not False:
         problems.append("즐겨찾기가 비었을 때 안내가 보이지 않음")
 
@@ -655,6 +657,21 @@ def run_search_ui() -> int:
         problems.append("결과 배지(카테고리)가 없음")
     if "quick-result-thumb" not in (first or ""):
         problems.append("결과 썸네일이 없음")
+    if "quick-result--card" not in (first or "") or "quick-result-badge" not in (first or ""):
+        problems.append("결과 카드/종류 배지가 없음 (058-A)")
+    if "quick-result-sub" not in (first or ""):
+        problems.append("결과 설명 한 줄이 없음 (058-A)")
+    # 무결과 — 추천/인기 칩이 큰 칩 모드로 다시 보인다 (058-A)
+    ctx.eval("input.value = '없는게임xyz'; input._h.input();")
+    for _ in range(20):
+        if not ctx.execute_pending_job():
+            break
+    if ctx.eval("empty.hidden") is not False:
+        problems.append("무결과 안내가 보이지 않음")
+    if not ctx.eval("chips.classList.contains('is-large')"):
+        problems.append("무결과 추천 칩이 큰 칩 모드가 아님 (058-A)")
+    if "quick-chip" not in (ctx.eval("chips.innerHTML") or ""):
+        problems.append("무결과일 때 인기 칩이 다시 보이지 않음")
 
     print(f"[js] search ui — 칩 {len(chips_html or '')}자 · '증바람' 결과 {'OK' if not problems else '오류'}")
     for problem in problems:

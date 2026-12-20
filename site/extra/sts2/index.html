@@ -17,6 +17,9 @@
 <meta property="og:description" content="정식 v0.111.1·베타 v0.115.0 기준 캐릭터 6명의 카드·유물 티어표, 아키타입 덱 빌더, 보스·승천 정리, 패치 타임라인.">
 <meta property="og:url" content="{{ORIGIN}}{{BASE}}/sts2/">
 <meta property="og:image" content="{{ORIGIN}}{{BASE}}/assets/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:image" content="{{ORIGIN}}{{BASE}}/assets/img/og.png">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#f7f4ee">
@@ -422,6 +425,7 @@
   <div class="nx-shell nx-tabbar-inner">
     <div class="nx-tabs" role="tablist" aria-label="슬레이 더 스파이어 2 화면">
       <button type="button" class="nx-tab" role="tab" id="tab-cards" aria-selected="true" aria-controls="view-cards" onclick="setTab('cards')">캐릭터 · 카드 <small>6명</small></button>
+      <button type="button" class="nx-tab" role="tab" id="tab-guide" aria-selected="false" aria-controls="view-guide" onclick="setTab('guide')">초보 가이드 <small>첫 판·덱 방향</small></button>
       <button type="button" class="nx-tab" role="tab" id="tab-builds" aria-selected="false" aria-controls="view-builds" onclick="setTab('builds')">덱 빌드 <small>아키타입</small></button>
       <button type="button" class="nx-tab" role="tab" id="tab-patch" aria-selected="false" aria-controls="view-patch" onclick="setTab('patch')">패치 · 팁 <small>0.115.0</small></button>
     </div>
@@ -552,6 +556,61 @@
       <div class="nx-card">
         <div class="nx-ch"><h2>전용 포션</h2><small id="potion-sub">캐릭터 전용 3종</small></div>
         <div class="nx-cb"><ul class="st-mini-list" id="potion-list"></ul></div>
+      </div>
+    </section>
+
+    <!-- ================= 초보 가이드 (058-D) ================= -->
+    <section class="nx-panel" id="view-guide" role="tabpanel" aria-labelledby="tab-guide" hidden>
+      <div class="nx-card">
+        <div class="nx-ch"><h2>초보 가이드 · 시작 순서</h2><small>요약 카드만 · 카드 상세는 캐릭터 탭에서</small><span class="nx-sp">한 판 끝내기</span></div>
+        <div class="nx-cb">
+          <div class="st-tip-grid">
+            <div class="st-tip"><b><em>1</em> 첫 캐릭터로 한 판 끝내기</b><p>이길 필요 없이 판을 끝내면 다음 캐릭터가 열립니다. 해금 순서는 캐릭터 탭 안내를 따르세요.</p></div>
+            <div class="st-tip"><b><em>2</em> 카드는 적게 가져가기</b><p>보상 카드를 전부 받으면 덱이 무거워집니다. 지금 덱에 필요한 것만 고르고, 애매하면 넘기세요.</p></div>
+            <div class="st-tip"><b><em>3</em> 막 보스부터 확인</b><p>경로를 고르기 전에 그 막의 보스를 보고, 엘리트·휴식·상점 배치를 거꾸로 계획합니다.</p></div>
+            <div class="st-tip"><b><em>4</em> 휴식에서는 강화 우선</b><p>체력이 급하지 않으면 핵심 카드를 강화하는 쪽이 이후 전투를 편하게 만듭니다.</p></div>
+          </div>
+          <p class="nx-note" style="margin-top:10px">한 줄 요약 — <strong>덱은 얇게, 방향은 하나로, 보스를 보고 경로 짜기</strong>가 첫 판들의 전부입니다.</p>
+        </div>
+      </div>
+      <div class="nx-card">
+        <div class="nx-ch"><h2>첫 주 할 일</h2><span class="nx-sp">판 수 기준</span></div>
+        <div class="nx-cb">
+          <div class="st-tip-grid">
+            <div class="st-tip"><b>캐릭터 해금</b><p>순서대로 한 판씩 끝내며 전 캐릭터를 열어 보고, 손에 맞는 한 명을 정합니다.</p></div>
+            <div class="st-tip"><b>키워드 익히기</b><p>취약·약화·소진 같은 기본 키워드는 캐릭터 탭의 키워드 카드로 먼저 익히세요.</p></div>
+            <div class="st-tip"><b>아키타입 하나 고르기</b><p>덱 빌드 탭에서 캐릭터별 아키타입을 보고, 한 판은 한 방향으로만 밀어 봅니다.</p></div>
+            <div class="st-tip"><b>승천은 천천히</b><p>승천 단계는 캐릭터별로 따로 열립니다. 기본 난이도가 익숙해진 뒤 한 단계씩 올리세요.</p></div>
+          </div>
+        </div>
+      </div>
+      <div class="nx-card">
+        <div class="nx-ch"><h2>추천 덱 방향</h2><span class="nx-sp">세 축만 챙기기</span></div>
+        <div class="nx-cb">
+          <div class="st-tip-grid">
+            <div class="st-tip"><b>공격 축 하나</b><p>힘·독·오브처럼 피해를 키우는 축을 하나로 정하고, 그 축을 키우는 카드만 모읍니다.</p></div>
+            <div class="st-tip"><b>방어 수단</b><p>블록을 꾸준히 만드는 카드가 없으면 후반 막에서 무너집니다. 공격만큼 방어도 챙기세요.</p></div>
+            <div class="st-tip"><b>드로우·에너지</b><p>손패를 돌리는 카드가 있어야 핵심 카드가 제때 옵니다. 덱이 커질수록 더 중요합니다.</p></div>
+            <div class="st-tip"><b>티어는 참고만</b><p>카드 티어표는 편집 평가입니다. 지금 덱과 맞물리는지가 티어보다 먼저입니다.</p></div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:7px;margin-top:12px">
+            <button type="button" class="nx-reset" onclick="setTab('cards')">캐릭터·카드 보기</button>
+            <button type="button" class="nx-reset" onclick="setTab('builds')">덱 빌드 열기</button>
+            <button type="button" class="nx-reset" onclick="setTab('patch')">패치·팁 확인</button>
+          </div>
+        </div>
+      </div>
+      <div class="nx-card">
+        <div class="nx-ch"><h2>판 루틴</h2><span class="nx-sp">매 판 같은 순서</span></div>
+        <div class="nx-cb">
+          <div class="st-tip-grid">
+            <div class="st-tip"><b>시작 전</b><p>캐릭터와 노릴 아키타입을 정하고 시작합니다. 방향 없이 고른 카드가 덱을 무겁게 합니다.</p></div>
+            <div class="st-tip"><b>막 시작</b><p>보스를 확인하고 엘리트 수와 휴식 위치를 보고 경로를 정합니다.</p></div>
+            <div class="st-tip"><b>보상 선택</b><p>지금 부족한 축(공격·방어·드로우)만 채우고, 나머지는 넘깁니다.</p></div>
+            <div class="st-tip"><b>패배 후</b><p>어느 막에서 왜 무너졌는지 한 가지만 정해 다음 판에 반영하세요.</p></div>
+          </div>
+          <p class="nx-note" style="margin-top:10px">출처 — 공개 정보를 참고해 자체 문장으로 정리했습니다: <a href="https://slaythespire.wiki.gg/wiki/Slay_the_Spire_2_Wiki" target="_blank" rel="noopener nofollow">Slay the Spire 2 위키</a> · <a href="https://store.steampowered.com/app/2868840/" target="_blank" rel="noopener">Steam 상점 페이지</a> · <a href="https://sts2.gg/cards" target="_blank" rel="noopener nofollow">STS2.GG 카드 데이터</a>. 얼리액세스라 수치·해금 조건은 게임 내 표기가 우선합니다.</p>
+        </div>
       </div>
     </section>
 
@@ -1352,7 +1411,7 @@
      Mega Crit 스크린샷 파일을 직접 불러오지 않고, 스팀 상점 미디어로 보냅니다. */
 
   /* ---------------- 탭 · 테마 ---------------- */
-  var TABS = ['cards', 'builds', 'patch'];
+  var TABS = ['cards', 'guide', 'builds', 'patch'];
   function setTab(name, skipHash) {
     if (TABS.indexOf(name) < 0) name = 'cards';
     state.tab = name;

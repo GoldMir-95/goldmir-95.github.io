@@ -440,15 +440,18 @@
     var cat = entry.related ? "related" : (entry.cat || entry.kind || "game");
     var sub = entry.sub || "";
     if (entry.kind === "game" && entry.state) sub = sub ? sub + " · " + entry.state : entry.state;
-    return '<a class="quick-result" href="' + escapeHtml(entry.url) + '">' +
+    return '<a class="quick-result quick-result--card" data-kind="' + escapeHtml(entry.kind || cat) +
+      '" href="' + escapeHtml(entry.url) + '">' +
       thumbHtml(entry) +
       '<span class="quick-result-main">' +
         '<span class="quick-result-title">' + highlight(entry.title, query) + "</span>" +
         '<span class="quick-result-sub">' + highlight(sub, query) + "</span>" +
       "</span>" +
-      '<span class="quick-result-badge" data-cat="' + escapeHtml(cat) + '">' +
-        escapeHtml(entry.badge || "") + "</span>" +
-      "</a>";
+      '<span class="quick-result-side">' +
+        '<span class="quick-result-badge" data-cat="' + escapeHtml(cat) + '">' +
+          escapeHtml(entry.badge || "") + "</span>" +
+        '<span class="quick-result-arrow" aria-hidden="true">›</span>' +
+      "</span></a>";
   }
 
   function chipHtml(label, extra) {
@@ -499,8 +502,9 @@
       });
     }
 
-    function renderChips(show) {
+    function renderChips(show, large) {
       if (!chips) return;
+      if (chips.classList) chips.classList.toggle("is-large", !!large);
       if (!show) {
         chips.hidden = true;
         chips.innerHTML = "";
@@ -547,12 +551,12 @@
           if (sugg.length) {
             html += '<span class="quick-empty-suggest">' + escapeHtml(labelEmptySuggest) + " " +
               sugg.map(function (e) {
-                return '<button type="button" class="quick-chip" data-search-chip="' +
+                return '<button type="button" class="quick-chip quick-chip--lg" data-search-chip="' +
                   escapeHtml(e.title) + '">' + escapeHtml(e.title) + "</button>";
               }).join(" ") + "</span>";
           }
           empty.innerHTML = html;
-          renderChips(true); /* 인기 칩을 무결과일 때 다시 보여준다 */
+          renderChips(true, true); /* 인기 칩을 무결과일 때 크게 다시 보여준다 */
         }
       }
       entries.forEach(function (entry, idx) {
@@ -652,7 +656,7 @@
         if (!node || node.tagName !== "BUTTON") return;
         if (node.hasAttribute("data-search-clear-recent")) {
           clearRecent();
-          renderChips(true);
+          renderChips(true, !!(empty && !empty.hidden));
           return;
         }
         var term = node.getAttribute("data-search-chip") || node.textContent || "";
