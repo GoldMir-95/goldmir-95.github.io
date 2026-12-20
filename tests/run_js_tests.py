@@ -2130,6 +2130,48 @@ def run_ux_regressions() -> int:
         if ctx_lol.eval('__loc.hidden') is not False or ctx_lol.eval('__loc.parentNode.children.length') != 0:
             problems.append("lol/index.html: 로컬 이미지가 잘못 대체 처리됨")
 
+    # 5) 045-B 공통 UX: 터치 영역·선택 상태 대비·라이트 토큰·데이터 신선도
+    def _lum(hex_color):
+        vals = [int(hex_color[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+        vals = [v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4 for v in vals]
+        return 0.2126 * vals[0] + 0.7152 * vals[1] + 0.0722 * vals[2]
+    def _contrast(a, b):
+        la, lb = _lum(a), _lum(b)
+        return (max(la, lb) + 0.05) / (min(la, lb) + 0.05)
+    for token, bg in (("#5b6b80", "#f1f4f9"), ("#047857", "#ffffff"), ("#0369a1", "#ffffff"), ("#b45309", "#ffffff")):
+        if _contrast(token, bg) < 4.5:
+            problems.append(f"045-B 라이트 토큰 {token} on {bg} 대비 {_contrast(token, bg):.2f} < 4.5")
+    if 'color: #fff' in (re.search(r'\.chip\[aria-pressed="true"\] \{([^}]+)\}', style_css).group(1)):
+        problems.append("045-B .chip 선택 상태 흰 글자 고정 회귀")
+    if 'color: #fff' in (re.search(r'\.tab\[aria-current="page"\] \{([^}]+)\}', style_css).group(1)):
+        problems.append("045-B .tab 선택 상태 흰 글자 고정 회귀")
+    for needle in ("@media (pointer: coarse)", ".nx-icon-btn, .nx-nav-toggle { width: 44px",
+                   ":where(a, button, input, select, textarea, [tabindex]):focus-visible",
+                   ".nx-state-empty, .nx-state-error, .nx-state-loading"):
+        if needle not in chrome_css:
+            problems.append(f"045-B nexa-chrome.css 누락: {needle}")
+    search_src = (JS / "search.js").read_text(encoding="utf-8")
+    if "aria-activedescendant" not in search_src or '"-opt-"' not in search_src:
+        problems.append("045-B search.js 옵션 id/aria-activedescendant 누락")
+    genre_src = (JS / "genre.js").read_text(encoding="utf-8")
+    if "data-genre-live" not in genre_src or "scrollIntoView" not in genre_src:
+        problems.append("045-B genre.js live 안내/scrollIntoView 누락")
+    maple_html = (ROOT / "site" / "extra" / "maplestory" / "index.html").read_text(encoding="utf-8")
+    if "현재 1.2.422" not in maple_html or "패치 미리보기" in maple_html:
+        problems.append("045-C 메이플 1.2.422 적용 표기 누락/미리보기 잔존")
+    genshin_html = (ROOT / "site" / "extra" / "genshin" / "index.html").read_text(encoding="utf-8")
+    ok_block = genshin_html.split("var CODES_OK = [")[1].split("];")[0]
+    dead_block = genshin_html.split("var CODES_DEAD = [")[1].split("];")[0]
+    if "POYMANSXF877" in ok_block or "POYMANSXF877" not in dead_block:
+        problems.append("045-C 원신 만료 코드 POYMANSXF877 강등 실패")
+    apps = json.loads((ROOT / "data" / "apps.json").read_text(encoding="utf-8"))
+    for slug, expected in (("tft", "2026-12-20"), ("arc-raiders", "2026-12-20"),
+                           ("silver-palace", "2026-12-16"), ("wuwa", "2026-12-15"),
+                           ("starrail", "2026-12-15"), ("genshin", "2026-12-20"),
+                           ("maplestory", "2026-12-20")):
+        if apps["apps"][slug].get("updated") != expected:
+            problems.append(f"045-C apps.json {slug} updated 불일치")
+
     print(f"[js] UX 회귀(다국어즐겨찾기·모바일칩·Today줄바꿈·MY스크롤·LoL대체UI) — {'OK' if not problems else '오류'}")
     for problem in problems:
         print(f"[js] 실패: {problem}", file=sys.stderr)
@@ -3438,6 +3480,92 @@ def run_lol_tft_item_names_024a() -> int:
     return 0 if not problems else 1
 
 
+def run_personal_patterns_045a() -> int:
+    """045-A — 검색 패널 개인화(search.js)와 메가메뉴 내 게임 행(chrome.js)의 순수 함수.
+
+    즐겨찾기 먼저, 최근 방문 다음, 주소 중복 제거, 상한(개인 5·패널 8 / 메가 6),
+    지금 페이지 제외(메가), 기록이 없으면 기본 추천 그대로인지 확인합니다.
+    """
+    problems = []
+
+    # search.js personalEntries
+    ctx = quickjs.Context()
+    ctx.eval(PRELUDE)
+    ctx.eval((JS / "search.js").read_text(encoding="utf-8"))
+    favs = [
+        {"slug": "lol", "name": "리그 오브 레전드", "url": "/lol/", "color": "#c89b3c", "img": ""},
+        {"slug": "wuwa", "name": "명조", "url": "/wuwa/", "color": "", "img": ""},
+    ]
+    visited = [
+        {"slug": "lol", "title": "리그 오브 레전드", "url": "/lol/#tab-augments"},
+        {"slug": "tft", "title": "전략적 팀 전투", "url": "/tft/"},
+        {"slug": "bad", "title": "", "url": "/bad/"},
+        {"slug": "nourl", "title": "주소 없음", "url": ""},
+    ]
+    fallback = [
+        {"kind": "game", "title": "명조", "url": "/wuwa/", "badge": "게임", "cat": "game"},
+        {"kind": "game", "title": "원신", "url": "/genshin/", "badge": "게임", "cat": "game"},
+    ]
+    raw = ctx.eval(
+        "JSON.stringify(__MIRSEARCH__.personalEntries(%s, %s, %s, '내 게임', '최근 방문'))"
+        % (json.dumps(favs, ensure_ascii=False), json.dumps(visited, ensure_ascii=False),
+           json.dumps(fallback, ensure_ascii=False))
+    )
+    panel = json.loads(raw)
+    urls = [item["url"] for item in panel]
+    if urls[:3] != ["/lol/", "/wuwa/", "/tft/"]:
+        problems.append(f"검색 패널 순서 오류(즐겨찾기→최근 방문): {urls}")
+    if panel[0].get("badge") != "내 게임" or panel[2].get("badge") != "최근 방문":
+        problems.append(f"검색 패널 배지 오류: {[item.get('badge') for item in panel]}")
+    if urls.count("/wuwa/") != 1 or "/genshin/" not in urls:
+        problems.append(f"검색 패널 중복 제거·기본 추천 채움 오류: {urls}")
+    if any(item["url"] in ("/bad/", "") for item in panel):
+        problems.append(f"검색 패널에 이름·주소 없는 항목 포함: {urls}")
+    empty_raw = ctx.eval(
+        "JSON.stringify(__MIRSEARCH__.personalEntries([], [], %s, '내 게임', '최근 방문'))"
+        % json.dumps(fallback, ensure_ascii=False)
+    )
+    if [item["url"] for item in json.loads(empty_raw)] != ["/wuwa/", "/genshin/"]:
+        problems.append("기록이 없을 때 기본 추천이 그대로 나오지 않음")
+    many = [{"slug": f"g{i}", "name": f"게임{i}", "url": f"/g{i}/"} for i in range(9)]
+    capped = json.loads(ctx.eval(
+        "JSON.stringify(__MIRSEARCH__.personalEntries(%s, [], %s, '내 게임', '최근 방문'))"
+        % (json.dumps(many, ensure_ascii=False), json.dumps(fallback, ensure_ascii=False))
+    ))
+    if len(capped) != 7 or capped[5]["url"] != "/wuwa/":
+        problems.append(f"개인 항목 상한 5 + 기본 추천 채움 오류: {[i['url'] for i in capped]}")
+
+    # chrome.js mineItems
+    cctx = quickjs.Context()
+    cctx.eval("""
+    var window = globalThis;
+    window.localStorage = { getItem: function () { return null; },
+      setItem: function () {}, removeItem: function () {} };
+    var document = { body: { hasAttribute: function () { return true; } },
+      querySelector: function () { return null; },
+      querySelectorAll: function () { return []; }, addEventListener: function () {} };
+    var location = { hash: "", pathname: "/tft/" };
+    """)
+    cctx.eval((JS / "chrome.js").read_text(encoding="utf-8"))
+    mine = json.loads(cctx.eval(
+        "JSON.stringify(__NXMEGA__.mineItems(%s, %s, '/tft/'))"
+        % (json.dumps(favs, ensure_ascii=False), json.dumps(visited, ensure_ascii=False))
+    ))
+    mine_urls = [item["url"] for item in mine]
+    if mine_urls != ["/lol/", "/wuwa/"]:
+        problems.append(f"메가메뉴 항목 오류(현재 페이지 /tft/ 제외 기대): {mine_urls}")
+    if [item["kind"] for item in mine] != ["fav", "fav"]:
+        problems.append(f"메가메뉴 종류 표시 오류: {[item['kind'] for item in mine]}")
+    none_mine = json.loads(cctx.eval("JSON.stringify(__NXMEGA__.mineItems([], [], '/'))"))
+    if none_mine:
+        problems.append(f"기록이 없는데 메가메뉴 항목이 나옴: {none_mine}")
+
+    print(f"[js] 045-A 개인화 패턴 — 검색 패널 {len(panel)}건 · 메가메뉴 {len(mine)}건 확인")
+    for problem in problems:
+        print(f"[js] 실패: {problem}", file=sys.stderr)
+    return 0 if not problems else 1
+
+
 def main() -> int:
     codes = [
         run_calculator(), run_characters_filter(), run_map_filter(), run_search_filter(),
@@ -3447,7 +3575,7 @@ def main() -> int:
         run_hub_tools(), run_app(), run_ux_regressions(), run_hub_scroll_restoration(),
         run_home_v2_regressions(), run_home_v3_final_regressions(),
         run_feed_personalization(), run_game_data_v1(), run_pokemon_arc_ux_023a(),
-        run_lol_tft_item_names_024a(),
+        run_lol_tft_item_names_024a(), run_personal_patterns_045a(),
     ]
     if any(codes):
         print("[js] 일부 테스트 실패", file=sys.stderr)
