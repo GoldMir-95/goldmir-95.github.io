@@ -283,6 +283,12 @@
       var base = (codeLink.getAttribute("href") || "").split("#")[0];
       if (base) codeLink.setAttribute("href", base + (scope ? "#today-favs" : "#today-all"));
     }
+    /* 047-B: 임박 마감 pill도 코드 타일과 같은 범위 해시로 바로 들어가게 맞춥니다. */
+    var expLink = document.querySelector("[data-today-expiring]");
+    if (expLink && expLink.getAttribute && expLink.setAttribute) {
+      var expBase = (expLink.getAttribute("href") || "").split("#")[0];
+      if (expBase) expLink.setAttribute("href", expBase + (scope ? "#today-favs" : "#today-all"));
+    }
 
     function inScope(slug) {
       if (!scope) return true;

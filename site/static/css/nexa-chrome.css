@@ -587,6 +587,9 @@ body[data-page="hub"] .nx-top:not(.is-scrolled) .nx-search-btn { display: none; 
 }
 .prerender-summary .nx-linklist a { min-height: 44px; box-sizing: border-box; }
 .prerender-summary .nx-note { margin-top: 10px; }
+/* 047-A 확대: main.content 허브(LoL·포켓몬)는 flex gap 이 없어 위 간격을 직접 줍니다.
+   nx-main 허브는 gap 이 이미 있어 적용하지 않습니다. */
+.content > .prerender-summary { margin-top: var(--nx-gap, 16px); }
 .nx-crumb { display: flex; flex-wrap: wrap; gap: 6px; font-size: 11px; color: var(--text-3, var(--muted-2)); margin-bottom: 8px; }
 .nx-crumb a { color: inherit; }
 .nx-crumb a:hover { color: var(--text, #e9edf7); }

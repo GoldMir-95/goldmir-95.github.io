@@ -1962,9 +1962,14 @@ class Site:
         return f"""
 <section class="section" id="tools">
   <div class="wrap">
-    <div class="section-head">
-      <h2>{esc(self.P.get('hub.tools.title', lang))}</h2>
-      <a class="section-more-link" href="#quick-tools">{esc(self.P.get('hub.quick.title', lang))} ↑</a>
+    <div class="section-head section-head--compact">
+      <div class="section-head-row">
+        <h2>{esc(self.P.get('hub.tools.title', lang))}</h2>
+        <div class="section-head-actions">
+          <a class="section-more-link" href="#quick-tools">{esc(self.P.get('hub.quick.title', lang))} ↑</a>
+        </div>
+      </div>
+      <p class="section-sub">{esc(self.P.get('hub.tools.sub', lang))}</p>
     </div>
     <div class="tool-grid" data-fold-wrap="tools" data-fold-limit="4">{''.join(cards)}
     </div>{fold_btn}
@@ -2290,11 +2295,15 @@ class Site:
          data-label-tasks-setup="{esc(self.P.get('hub.today.tasks.setup', lang))}"
          data-label-tasks-setup-label="{esc(self.P.get('hub.today.tasks.setup_label', lang))}">
       <div class="today-head">
-        <h2>{esc(self.P.get('hub.today.title', lang))}</h2>
+        <div class="today-title">
+          <h2>{esc(self.P.get('hub.today.title', lang))}</h2>
+          <p class="section-sub">{esc(self.P.get('hub.today.sub', lang))}</p>
+        </div>
         <div class="today-meta">
           <span class="today-scope" data-today-scope>{esc(self.P.get('hub.today.scope.all', lang))}</span>
           <a class="today-pill today-pill--warn" href="{self.extra_app_href('codes')}" data-today-expiring{"" if exp_n else " hidden"}>{esc(exp_text)}</a>
           <a class="today-pill today-pill--live" href="{self.extra_app_href('calendar')}" data-today-ongoing{"" if on_n else " hidden"}>{esc(on_text)}</a>
+          <a class="today-my-link" href="{self.extra_app_href('my')}#tab-tasks" data-today-my-link>{esc(self.P.get('hub.today.my_link', lang))}{kr_tile}</a>
           {kr_note_html}
         </div>
       </div>
@@ -2403,6 +2412,7 @@ class Site:
           <a class="section-more-link" href="#games">{esc(self.P.get('hub.popular.all_link', lang))} →</a>
         </div>
       </div>
+      <p class="section-sub">{esc(self.P.get('hub.popular.sub', lang))}</p>
     </div>
     <ul class="pop-grid">{''.join(cards)}</ul>
   </div>
@@ -2537,6 +2547,7 @@ class Site:
           <a class="section-more-link" href="#tools">{esc(self.P.get('hub.quick.more', lang))} →</a>
         </div>
       </div>
+      <p class="section-sub">{esc(self.P.get('hub.quick.sub', lang))}</p>
     </div>
     <ul class="hub-quick-list" data-quick-list>{''.join(rows)}
     </ul>
@@ -2679,8 +2690,14 @@ class Site:
 
 <section class="section section--allgames" id="games">
   <div class="wrap">
-    <div class="section-head">
-      <h2>{esc(self.P.get('hub.games.title', lang))}</h2>
+    <div class="section-head section-head--compact">
+      <div class="section-head-row">
+        <h2>{esc(self.P.get('hub.games.title', lang))}</h2>
+        <div class="section-head-actions">
+          <a class="section-more-link" href="#today">{esc(self.P.get('hub.today.title', lang))} ↑</a>
+        </div>
+      </div>
+      <p class="section-sub">{esc(self.P.get('hub.games.sub', lang))}</p>
     </div>
     {genre_filter}
     <div class="genre-blocks" data-genre-blocks data-fold-wrap="games" data-fold-limit="2" data-fold-mobile-only="true">{cards}
