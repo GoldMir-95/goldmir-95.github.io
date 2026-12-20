@@ -378,9 +378,11 @@
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
-<script src="{{BASE}}/assets/js/nexa-image-system.js?v={{BUILD_ID}}"></script>
-<script src="{{BASE}}/assets/js/arc-weapon-icons.js?v={{BUILD_ID}}"></script>
-<script src="{{BASE}}/assets/js/arc-hub-images.js?v={{BUILD_ID}}"></script>
+<script src="{{BASE}}/assets/js/nexa-image-system.js?v={{BUILD_ID}}" defer></script>
+<!-- 무기 아이콘은 defer: 파싱을 막지 않고, 도착하면 DOMContentLoaded 에서 다시 그립니다(그 전에는 자체 SVG 폴백).
+     arc-hub-images.js(파츠·방패·맵·ARC 적, 약 291KB)는 초기 로드에서 빼고
+     맵·플래너 탭 진입/상세 모달 오픈 시에만 지연 로드합니다(ensureHubImages). -->
+<script src="{{BASE}}/assets/js/arc-weapon-icons.js?v={{BUILD_ID}}" defer></script>
 </head>
 <body>
 
@@ -587,6 +589,8 @@
         </div>
       </div>
     </section>
+    <!-- 정적 사전 렌더링(047-A 확대): 빌드가 요약+도구 목록으로 치환합니다. JS는 이 섹션을 건드리지 않습니다. -->
+    <!--PRERENDER:SUMMARY-->
   </main>
 
   <aside class="nx-rail" aria-label="버전 현황과 초보 로드아웃">
@@ -886,6 +890,40 @@
     return '<img class="part-icon' + (cls ? ' ' + cls : '') + '" src="' + uri + '" alt="' + esc(label) + ' 아이콘" loading="lazy" width="40" height="40" onerror="this.remove()">';
   }
 
+  /* arc-hub-images.js 지연 로드: 초기 화면(무기 탭)에 필요 없는 약 291KB를
+     맵·플래너 탭 진입, 상세 모달 오픈, 탭 호버/포커스 시에만 불러옵니다.
+     로드 전·실패 시에는 기존 SVG/모노그램/텍스트 폴백이 그대로 보입니다. */
+  var HUB_IMAGES_SRC = '{{BASE}}/assets/js/arc-hub-images.js?v={{BUILD_ID}}';
+  var hubImagesState = 'idle'; // idle | loading | done
+  var detailName = '';
+  function applyShieldIcons() {
+    document.querySelectorAll('[data-shield-icon]').forEach(function (el) {
+      if (el.querySelector('.shield-icon')) return;
+      var uri = hubImg('shields', el.getAttribute('data-shield-icon'));
+      if (!uri) return;
+      var img = document.createElement('img');
+      img.className = 'shield-icon'; img.src = uri; img.alt = ''; img.width = 34; img.height = 34;
+      img.onerror = function () { img.remove(); };
+      el.insertBefore(img, el.firstChild);
+    });
+  }
+  function ensureHubImages() {
+    if (hubImagesState !== 'idle') return;
+    if (window.ARC_HUB_IMAGES) { hubImagesState = 'done'; return; }
+    hubImagesState = 'loading';
+    var s = document.createElement('script');
+    s.src = HUB_IMAGES_SRC;
+    s.onload = function () {
+      hubImagesState = 'done';
+      applyShieldIcons();
+      renderMaps();
+      renderArc();
+      if (detailName && document.getElementById('modal').classList.contains('open')) openDetail(detailName);
+    };
+    s.onerror = function () { hubImagesState = 'idle'; }; // 다음 진입 때 재시도, 폴백 유지
+    document.head.appendChild(s);
+  }
+
   /* ---------------- 무기 필터 · 표 ---------------- */
   function buildFilters() {
     var ranges = ['전체', '근거리', '중거리', '장거리'];
@@ -1046,6 +1084,8 @@
   function openDetail(n) {
     var w = W.filter(function (x) { return x.n === n; })[0];
     if (!w) return;
+    detailName = n;
+    ensureHubImages(); // 추천 파츠 아이콘용 — 도착하면 모달을 다시 그립니다
     var parts = partsFor(w);
     var rg = rangeOf(w);
     var h = '<div class="m-head">'
@@ -1416,6 +1456,7 @@
     });
     if (!skipHash && history.replaceState) history.replaceState(null, '', '#tab-' + name);
     if (name === 'planner') { renderPlanSum(); }
+    if (name === 'planner' || name === 'maps') ensureHubImages();
   }
   function toggleTheme() {
     var html = document.documentElement;
@@ -1435,13 +1476,19 @@
   qEl.addEventListener('input', function (e) { state.q = e.target.value; renderWeapons(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
 
-  document.querySelectorAll('[data-shield-icon]').forEach(function (el) {
-    var uri = hubImg('shields', el.getAttribute('data-shield-icon'));
-    if (!uri) return;
-    var img = document.createElement('img');
-    img.className = 'shield-icon'; img.src = uri; img.alt = ''; img.width = 34; img.height = 34;
-    img.onerror = function () { img.remove(); };
-    el.insertBefore(img, el.firstChild);
+  applyShieldIcons(); // 허브 이미지 도착 전에는 no-op, 도착 후 ensureHubImages 가 다시 적용
+  ['tab-planner', 'tab-maps'].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('pointerenter', ensureHubImages);
+    el.addEventListener('focus', ensureHubImages);
+  });
+  // defer 로 도착한 무기 아이콘 반영 (실패 시 자체 SVG 폴백 유지)
+  document.addEventListener('DOMContentLoaded', function () {
+    if (!window.ARC_WEAPON_ICONS) return;
+    renderWeapons();
+    renderCmp();
+    renderPlanSum();
   });
   buildFilters();
   renderWeapons();

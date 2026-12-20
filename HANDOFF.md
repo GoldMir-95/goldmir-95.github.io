@@ -1,5 +1,16 @@
 # HANDOFF.md — 다음 AI가 30초 안에 이어받는 문서
 
+## 2026-12-20 · 047 통합 (사전 렌더링 확대 · 홈 가독성 · 성능 지연 로딩)
+
+기준 `integration/026-home-tools` `3e5805e8`(046 병합 후). A/B/C 3묶음 통합 PR이며 병합·배포 여부는 PR/원격 상태를 기준으로 확인한다.
+
+- **A 사전 렌더링 확대**: TFT 파일럿을 genshin·wuwa·starrail·codes·lol·pokemon·arc-raiders·maplestory·sts2까지 총 10/14 허브로 확대. 허브마다 `<!--PRERENDER:SUMMARY-->` 1개, 빌더가 apps.json+i18n 단일 소스로 요약·도구 링크·noscript 생성. 제외: calendar·feed·my(개인화/플랫폼), silver-palace(정적 텍스트 이미 풍부).
+- **B 홈 가독성**: 홈 섹션 간격 단일 리듬·구분선·h2 악센트 바·설명 한 줄(5섹션), 추천 카드 칩 한 줄 고정, 글자 하한 상향, 임박 pill 44px CTA화, `내 게임 오늘 할 것`→`/my/#tab-tasks` 링크, 임박 pill 범위 해시(`#today-favs`/`#today-all`) 동기화. i18n `hub.today.my_link`·`hub.quick.sub` 3언어.
+- **C 성능**: ARC `arc-hub-images.js`(290,610B) 수요 로딩(맵·플래너 탭/상세 모달/프리페치 시), `arc-weapon-icons.js` defer, NXS 동기 호출 없는 7허브(arc-raiders·calendar·codes·feed·lol·my·sts2) `nexa-image-system.js` defer. ARC 초기 JS raw -51%, 초기 총합 gz 추정 -49%.
+- 겹침 5파일(arc-raiders·codes·lol·sts2·`tests/run_js_tests.py`)은 기준 커밋 대비 3-way 병합, 양쪽 변경 모두 유지.
+- 검증: build --clean, check_build 오류 0·경고 0, JS 테스트 전체, prerender/perf 개별 테스트(PR 본문 참조). 실기기·브라우저 390/1280 렌더링은 미검증 — 배포 전 화면 확인 필요.
+- 남은 일: 원신 i18n `hub.genshin.release` "버전 7.2 기준" vs 히어로 "Ver 7.3" 낡음(홈 카드도 같은 값), 스타레일 쿠폰 공용 데이터↔허브 불일치 후속, calendar/feed/MY 후속, NXS 블로킹 7허브·silver-palace 데이터 번들 지연 로딩은 별도 과제.
+
 ## 2026-12-18 통합 릴리스 #37
 
 #37 통합 후보 11388b8에 #34·35, #39~53의 기능과 전용 테스트 반영. 같은 변경을 개별 PR로 재병합하지 마세요. 기준 source b1d2043. 배포 장애 시 #37 squash 커밋을 revert하고 source Actions와 운영 페이지를 재확인합니다. dist는 clean build로 생성합니다.

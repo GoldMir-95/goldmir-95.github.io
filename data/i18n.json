@@ -2048,6 +2048,11 @@
       "en": "More tools",
       "zh-Hant": "更多工具"
     },
+    "hub.quick.sub": {
+      "ko": "자주 쓰는 계산기·도감으로 바로 이동하세요.",
+      "en": "Jump straight to the calculators and databases you use most.",
+      "zh-Hant": "直接前往常用的計算器與圖鑑。"
+    },
     "nav.lol": {
       "ko": "LoL · 증바람",
       "en": "LoL · Mayhem",
@@ -3002,6 +3007,11 @@
       "ko": "진행 중 이벤트 {n}건",
       "en": "{n} ongoing events",
       "zh-Hant": "進行中活動 {n} 筆"
+    },
+    "hub.today.my_link": {
+      "ko": "내 게임 오늘 할 것",
+      "en": "Today in My games",
+      "zh-Hant": "我的遊戲今日待辦"
     },
     "hub.today.missing": {
       "ko": "데이터 미확인",
