@@ -223,7 +223,7 @@
   .note a { color: var(--gold-2); }
 
   /* ------------------------------------------------ 장비 표 */
-  .eq-row { display: grid; grid-template-columns: 108px 66px 66px 66px minmax(0,1fr); gap: 8px; align-items: center; padding: 8px 14px; border-bottom: 1px solid var(--line); font-size: 12px; }
+  .eq-row { display: grid; grid-template-columns: 142px 66px 66px 66px minmax(0,1fr); gap: 8px; align-items: center; padding: 8px 14px; border-bottom: 1px solid var(--line); font-size: 12px; }
   .eq-row:last-child { border-bottom: 0; }
   .eq-row.head { background: var(--panel-2); font-size: 10px; font-weight: 800; letter-spacing: .05em; color: var(--text-3); text-transform: uppercase; }
   .eq-row b { font-size: 12.5px; }
@@ -268,7 +268,8 @@
   .map-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); gap: 10px; padding: 12px 14px; }
   .map-card { border: 1px solid var(--line); border-radius: 11px; overflow: hidden; background: var(--panel-2); }
   .map-thumb { position: relative; height: 108px; overflow: hidden; background: var(--panel-3); }
-  /* 자체 제작 지도 플레이트 — 위키 지도 이미지를 쓰지 않고 격자·모노그램으로 표시합니다. */
+  .map-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  /* 자체 제작 지도 플레이트 — 실제 맵 이미지 로드 실패 시 격자·모노그램 폴백으로 표시합니다. */
   .map-plate {
     position: absolute; inset: 0; display: grid; place-items: center; isolation: isolate;
     background:
@@ -289,12 +290,13 @@
     text-shadow: 0 2px 16px rgba(0, 0, 0, .7);
   }
   .map-plate-note {
-    position: absolute; left: 9px; bottom: 30px; right: 9px; z-index: 1;
-    font-size: 10px; line-height: 1.35; color: var(--text-3); letter-spacing: .01em;
+    position: absolute; left: 8px; bottom: 30px; right: auto; max-width: calc(100% - 16px); z-index: 1;
+    padding: 2px 7px; border-radius: 999px; background: rgba(11, 13, 16, .72); color: #d8e2ea;
+    font-size: 10px; line-height: 1.35; letter-spacing: .01em;
     display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;
   }
   .arc-seal {
-    display: grid; place-items: center; width: 44px; height: 44px; border-radius: 9px;
+    display: grid; place-items: center; width: 76px; height: 57px; border-radius: 9px;
     border: 1px solid var(--line); font-size: 14px; font-weight: 800; letter-spacing: -.03em;
     color: #f4f1ea; background:
       radial-gradient(circle at 32% 20%, color-mix(in srgb, var(--gold) 62%, #12161a), #0c1013 78%);
@@ -313,9 +315,9 @@
 
   /* ------------------------------------------------ ARC */
   .arc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(272px, 1fr)); gap: 10px; padding: 12px 14px; }
-  .arc-card { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 9px; padding: 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel-2); }
+  .arc-card { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 9px; padding: 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel-2); }
   .arc-card.ic { border-color: var(--line-2); background: linear-gradient(160deg, var(--gold-soft), transparent 70%), var(--panel-2); }
-  .arc-icon { width: 44px; height: 44px; border-radius: 9px; border: 1px solid var(--line); background: var(--panel-3); padding: 3px; object-fit: contain; }
+  .arc-icon { width: 76px; height: 57px; border-radius: 9px; border: 1px solid var(--line); background: var(--panel-3); object-fit: cover; }
   .arc-card h4 { display: flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 800; }
   .arc-card .kind { font-size: 10px; color: var(--text-3); font-weight: 700; }
   .arc-card dl { margin: 5px 0 0; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 2px 6px; font-size: 11px; }
@@ -353,7 +355,10 @@
   .m-stats b { font-size: 13px; font-variant-numeric: tabular-nums; }
   .m-sub { font-size: 10.5px; font-weight: 800; letter-spacing: .06em; color: var(--text-3); text-transform: uppercase; }
   .m-parts { display: grid; gap: 4px; }
-  .m-parts li { padding: 6px 9px; border-radius: 7px; border: 1px solid var(--line); background: var(--panel-2); font-size: 11.5px; color: var(--text-2); }
+  .m-parts li { display: flex; align-items: center; gap: 9px; padding: 5px 9px; border-radius: 7px; border: 1px solid var(--line); background: var(--panel-2); font-size: 11.5px; color: var(--text-2); }
+  .part-icon { flex: none; width: 40px; height: 40px; object-fit: contain; background: #192431; border: 1px solid #334858; border-radius: 7px; }
+  .part-icon--inline { width: 24px; height: 24px; vertical-align: -7px; margin: 0 2px; border-radius: 5px; }
+  .shield-icon { width: 34px; height: 34px; object-fit: contain; vertical-align: middle; margin-right: 6px; background: #192431; border: 1px solid #334858; border-radius: 7px; }
   .m-slots { display: flex; flex-wrap: wrap; gap: 4px; }
   .m-note { font-size: 11.5px; line-height: 1.6; color: var(--text-2); }
   @media (max-width: 520px) { .m-stats { grid-template-columns: repeat(2, 1fr); } }
@@ -375,6 +380,7 @@
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
 <script src="{{BASE}}/assets/js/nexa-image-system.js?v={{BUILD_ID}}"></script>
 <script src="{{BASE}}/assets/js/arc-weapon-icons.js?v={{BUILD_ID}}"></script>
+<script src="{{BASE}}/assets/js/arc-hub-images.js?v={{BUILD_ID}}"></script>
 </head>
 <body>
 
@@ -475,15 +481,15 @@
           <span>방패</span><span>충전</span><span class="hide-m">경감</span><span class="hide-m">이속</span><span>호환 증강</span>
         </div>
         <div class="eq-row">
-          <b>Light Shield</b><span class="val">40</span><span class="val hide-m">40%</span><span class="val hide-m">없음</span>
+          <b data-shield-icon="light_shield">Light Shield</b><span class="val">40</span><span class="val hide-m">40%</span><span class="val hide-m">없음</span>
           <span class="hintx">모든 증강 · 무게 5.0 · 프리 로드아웃 기본 지급</span>
         </div>
         <div class="eq-row">
-          <b>Medium Shield</b><span class="val">70</span><span class="val hide-m">42.5%</span><span class="val hide-m">-5%</span>
+          <b data-shield-icon="medium_shield">Medium Shield</b><span class="val">70</span><span class="val hide-m">42.5%</span><span class="val hide-m">-5%</span>
           <span class="hintx">Combat Mk.1·Mk.2, Tactical Mk.2, Looting Mk.3(Survivor) 등 · 무게 7.0</span>
         </div>
         <div class="eq-row">
-          <b>Heavy Shield</b><span class="val">90</span><span class="val hide-m">52.5%</span><span class="val hide-m">-10%</span>
+          <b data-shield-icon="heavy_shield">Heavy Shield</b><span class="val">90</span><span class="val hide-m">52.5%</span><span class="val hide-m">-10%</span>
           <span class="hintx">Combat Mk.2·Mk.3(Aggressive), Tactical Mk.3(Defensive), Looting Mk.3(Safekeeper) · 무게 9.0</span>
         </div>
         <div class="eq-row" style="border-top:1px solid var(--line)">
@@ -653,7 +659,7 @@
   <div class="nx-shell foot-inner">
     <div>
       <p class="foot-brand">NEXA</p>
-      <p class="foot-note">무기·탄약·증강 수치는 ARC Raiders 위키 표(2.9.0 반영), 방패 수치는 공식 패치 노트(2.0 이속 패널티 · 2.3.0 Heavy Shield 충전 90)와 위키 표를, 버전·컨디션·일정은 공식 패치 노트(2.9.0 · 2.10.0)를 근거로 정리했습니다. PvE/PvP 티어는 RATWATCH.GG·gamer-guides·SavyGames 등 커뮤니티 집계를 종합한 편집 판단이며, 매체마다 등급이 다릅니다. NEXA는 Embark Studios와 무관한 비공식 팬 사이트입니다. 무기 아이콘 등 게임 이미지는 식별·정보 제공 목적으로 표시되며 모든 권리는 Embark Studios에 있습니다. 권리자 삭제 요청 시 즉시 제거합니다. 삭제 요청·문의: <a href=\"https://github.com/GoldMir-95/goldmir-95.github.io/issues\">GitHub 이슈</a> 또는 <a href=\"{{BASE}}/ko/contact/\">문의 페이지</a>.</p>
+      <p class="foot-note">무기·탄약·증강 수치는 ARC Raiders 위키 표(2.9.0 반영), 방패 수치는 공식 패치 노트(2.0 이속 패널티 · 2.3.0 Heavy Shield 충전 90)와 위키 표를, 버전·컨디션·일정은 공식 패치 노트(2.9.0 · 2.10.0)를 근거로 정리했습니다. PvE/PvP 티어는 RATWATCH.GG·gamer-guides·SavyGames 등 커뮤니티 집계를 종합한 편집 판단이며, 매체마다 등급이 다릅니다. NEXA는 Embark Studios와 무관한 비공식 팬 사이트입니다. 무기·파츠·방패·맵·ARC 적 등 게임 이미지는 ARC Raiders 커뮤니티 위키(arcraiders.wiki) 파일을 식별·정보 제공 목적으로 표시하며, 모든 권리는 Embark Studios에 있습니다. 권리자 삭제 요청 시 즉시 제거합니다. 삭제 요청·문의: <a href=\"https://github.com/GoldMir-95/goldmir-95.github.io/issues\">GitHub 이슈</a> 또는 <a href=\"{{BASE}}/ko/contact/\">문의 페이지</a>.</p>
     </div>
     <ul class="foot-links">
       <li><a href="{{BASE}}/">NEXA 홈</a></li>
@@ -853,20 +859,31 @@
       return vb - va;
     });
   }
+  // 추천 파츠: [이미지 키(arc-hub-images.js parts), 표시 문구]. 키가 없으면 문구만 표시합니다.
   function partsFor(w) {
     var s = w.slots || [], out = [];
     if (s.indexOf('Muzzle') >= 0) {
-      if (w.cls === '저격소총') out.push('머즐 · Extended Barrel II — 탄속 20%↑, 유효사거리 10%↑');
-      else out.push('머즐 · Muzzle Brake II — 수평·수직 반동 20% 감소');
+      if (w.cls === '저격소총') out.push(['extended_barrel_ii', '머즐 · Extended Barrel II — 탄속 20%↑, 유효사거리 10%↑']);
+      else out.push(['muzzle_brake_ii', '머즐 · Muzzle Brake II — 수평·수직 반동 20% 감소']);
     }
-    if (s.indexOf('Shotgun Muzzle') >= 0) out.push('산탄 머즐 · Shotgun Choke II — 기본 확산 20% 감소');
-    if (s.indexOf('Underbarrel') >= 0) out.push('언더배럴 · Angled Grip I — 수평 반동 20% 감소');
-    if (s.indexOf('Light Magazine') >= 0) out.push('경량 탄창 · Extended Light Mag II — +10발');
-    if (s.indexOf('Medium Magazine') >= 0) out.push('중형 탄창 · Extended Medium Mag II — +8발');
-    if (s.indexOf('Shotgun Magazine') >= 0) out.push('산탄 탄창 · Extended Shotgun Mag II — +4발');
-    if (s.indexOf('Stock') >= 0) out.push('개머리판 · Padded Stock — 반동·분산 15~20% 감소(ADS 느려짐)');
-    if (!out.length) out.push('모드 슬롯 없음 — 업그레이드(I~IV)와 증폭으로만 성능을 올립니다');
+    if (s.indexOf('Shotgun Muzzle') >= 0) out.push(['shotgun_choke_ii', '산탄 머즐 · Shotgun Choke II — 기본 확산 20% 감소']);
+    if (s.indexOf('Underbarrel') >= 0) out.push(['angled_grip_i', '언더배럴 · Angled Grip I — 수평 반동 20% 감소']);
+    if (s.indexOf('Light Magazine') >= 0) out.push(['extended_light_mag_ii', '경량 탄창 · Extended Light Mag II — +10발']);
+    if (s.indexOf('Medium Magazine') >= 0) out.push(['extended_medium_mag_ii', '중형 탄창 · Extended Medium Mag II — +8발']);
+    if (s.indexOf('Shotgun Magazine') >= 0) out.push(['extended_shotgun_mag_ii', '산탄 탄창 · Extended Shotgun Mag II — +4발']);
+    if (s.indexOf('Stock') >= 0) out.push(['padded_stock', '개머리판 · Padded Stock — 반동·분산 15~20% 감소(ADS 느려짐)']);
+    if (!out.length) out.push(['', '모드 슬롯 없음 — 업그레이드(I~IV)와 증폭으로만 성능을 올립니다']);
     return out.slice(0, 4);
+  }
+  // 실제 파츠·방패·맵·ARC 적 이미지(공정 이용 고지 참조). 없거나 로드 실패 시 기존 표시로 폴백합니다.
+  function hubImg(group, name) {
+    var slug = String(name || '').toLowerCase().replace(/ /g, '_');
+    return ((window.ARC_HUB_IMAGES || {})[group] || {})[slug] || '';
+  }
+  function partIcon(slug, label, cls) {
+    var uri = slug ? hubImg('parts', slug) : '';
+    if (!uri) return '';
+    return '<img class="part-icon' + (cls ? ' ' + cls : '') + '" src="' + uri + '" alt="' + esc(label) + ' 아이콘" loading="lazy" width="40" height="40" onerror="this.remove()">';
   }
 
   /* ---------------- 무기 필터 · 표 ---------------- */
@@ -1051,9 +1068,9 @@
       + (w.slots.length ? w.slots.map(function (s) { return '<span class="nx-tag">' + esc(s) + '</span>'; }).join('') : '<span class="nx-tag nx-tag--mute">없음</span>')
       + '</div></div>'
       + '<div><p class="m-sub">추천 파츠</p><ul class="m-parts" style="margin-top:5px">'
-      + parts.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('')
+      + parts.map(function (p) { return '<li>' + partIcon(p[0], p[1].split('· ')[1] ? p[1].split('· ')[1].split(' —')[0] : p[1]) + '<span>' + esc(p[1]) + '</span></li>'; }).join('')
       + '</ul></div>'
-      + '<p class="note">소음을 줄이고 싶으면 머즐 슬롯에 Silencer II(소음 -40%)를, 반동보다 기동이 중요하면 개머리판에 Lightweight Stock(ADS 200%↑)을 씁니다. 파츠는 Gunsmith에서 만들고 자유롭게 탈착됩니다.</p>'
+      + '<p class="note">소음을 줄이고 싶으면 머즐 슬롯에 ' + partIcon('silencer_ii', 'Silencer II', 'part-icon--inline') + 'Silencer II(소음 -40%)를, 반동보다 기동이 중요하면 개머리판에 ' + partIcon('lightweight_stock', 'Lightweight Stock', 'part-icon--inline') + 'Lightweight Stock(ADS 200%↑)을 씁니다. 파츠는 Gunsmith에서 만들고 자유롭게 탈착됩니다.</p>'
       + '<button type="button" class="btn btn-accent" aria-pressed="' + (state.cmp.indexOf(w.n) >= 0) + '" onclick="toggleCmp(\'' + w.n + '\');closeModal();setTab(\'weapons\')">' + (state.cmp.indexOf(w.n) >= 0 ? '비교에서 빼기' : '비교에 담기') + '</button>'
       + '</div>';
     document.getElementById('modal-box').innerHTML = h;
@@ -1341,9 +1358,11 @@
   function renderMaps() {
     document.getElementById('map-grid').innerHTML = MAPS.map(function (m) {
       var unlock = m.rounds === 0 ? '해금 조건 없음' : m.rounds + '판 플레이 후 해금';
+      var uri = hubImg('maps', m.n);
       return '<article class="map-card">'
         + '<div class="map-thumb">'
         + '<span class="map-plate" style="padding:0;overflow:hidden">' + mapMark(m) + '</span>'
+        + (uri ? '<img class="map-img" src="' + uri + '" alt="' + esc(m.n) + ' (' + esc(m.ko) + ') 맵 이미지" loading="lazy" width="480" height="270" onerror="this.remove()">' : '')
         + '<span class="map-plate-note">' + esc(m.alt || m.n) + '</span>'
         + '<span class="badge">' + esc(m.ko) + '</span>'
         + '</div>'
@@ -1361,13 +1380,24 @@
   }
   function setArcCat(id) { state.arcCat = id; renderArcCats(); renderArc(); }
 
+  function arcSeal(a, ic) {
+    return '<span class="arc-seal" aria-hidden="true">' + esc(a.n.replace(/^ARC[ _-]?/i, '').slice(0, 2)) + '</span>';
+  }
+  window.__arcSealFallback = function (n) {
+    return '<span class="arc-seal" aria-hidden="true">' + esc(String(n).replace(/^ARC[ _-]?/i, '').slice(0, 2)) + '</span>';
+  };
+  function arcIcon(a, ic) {
+    var uri = hubImg('arc', a.n);
+    if (!uri) return arcSeal(a, ic);
+    return '<img class="arc-icon" src="' + uri + '" alt="' + esc(a.n) + ' 이미지" loading="lazy" width="76" height="57" data-n="' + esc(a.n) + '" onerror="this.outerHTML=window.__arcSealFallback(this.getAttribute(\'data-n\'))">';
+  }
   function renderArc() {
     var list = ARCS.filter(function (a) { return state.arcCat === 'all' || a.cat === state.arcCat; });
     document.getElementById('acount').textContent = list.length + ' / ' + ARCS.length + '종';
     document.getElementById('arc-grid').innerHTML = list.map(function (a) {
       var ic = a.cat === 'gg' || a.cat === 'gl';
       return '<article class="arc-card' + (ic ? ' ic' : '') + '">'
-        + '<span class="arc-seal" aria-hidden="true">' + esc(a.n.replace(/^ARC[ _-]?/i, '').slice(0, 2)) + '</span>'
+        + arcIcon(a, ic)
         + '<div><h4>' + esc(a.n) + ' <span class="kind">' + esc(a.k) + '</span></h4>'
         + '<dl><dt>약점</dt><dd>' + esc(a.weak) + '</dd>'
         + '<dt>공략</dt><dd>' + esc(a.tip) + '</dd>'
@@ -1405,6 +1435,14 @@
   qEl.addEventListener('input', function (e) { state.q = e.target.value; renderWeapons(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
 
+  document.querySelectorAll('[data-shield-icon]').forEach(function (el) {
+    var uri = hubImg('shields', el.getAttribute('data-shield-icon'));
+    if (!uri) return;
+    var img = document.createElement('img');
+    img.className = 'shield-icon'; img.src = uri; img.alt = ''; img.width = 34; img.height = 34;
+    img.onerror = function () { img.remove(); };
+    el.insertBefore(img, el.firstChild);
+  });
   buildFilters();
   renderWeapons();
   renderCmp();
