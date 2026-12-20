@@ -145,12 +145,12 @@ def run_viewport(browser: Browser, base: str, vp_name: str, vp: dict, shots: Pat
     ok(cal["n"] >= 10 and cal["freshBadges"] == cal["n"], "[calendar] 모든 일정 카드에 기준일 배지", str(cal["freshBadges"]))
     ok(cal["has1717"] and cal["has1616"], "[calendar] 확인 시각(12-17 09:20 · 12-16 10:00) 표시")
     stale = [r for r in cal["rows"] if "is-stale" in r["cls"]]
-    ok(len(stale) == 3, "[calendar] 확인 필요 3건(진행 예정)", str([r["title"][:20] for r in stale]))
+    ok(len(stale) == 2, "[calendar] 확인 필요 2건(진행 예정, p-code 12-20 재확인)", str([r["title"][:20] for r in stale]))
     p_code = next((r for r in cal["rows"] if "SILVERPALACE1214" in r["title"]), None)
     g2 = next((r for r in cal["rows"] if "PJ2KEBRAYSRM" in r["title"]), None)
     kc = next((r for r in cal["rows"] if "10M1NTRNR" in r["title"]), None)
-    ok(p_code and "확인 필요" in p_code["text"] and p_code["official"].startswith("https://silverpalace.elementagames.com"),
-       "[calendar] p-code 확인 필요 + 공식 링크", str(p_code and p_code["official"]))
+    ok(p_code and "확인 필요" not in p_code["text"] and "2026-12-20" in p_code["text"],
+       "[calendar] p-code 12-20 재확인 신선 표시", str(p_code and p_code["text"][:80]))
     ok(g2 and "공식 링크 없음(확인 필요)" in g2["text"] and not g2["official"] and g2["missing"],
        "[calendar] g-code2 공식 링크 없음 정직 표기", str(g2 and g2["text"][:80]))
     ok(kc and "공식 링크 없음(확인 필요)" in kc["text"] and not kc["official"],

@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "updated_at": "2026-12-17",
+  "updated_at": "2026-12-20",
   "notice": "site/extra/ 독립 허브(EXTRA_APPS)의 검색·표시 메타. 이름(name)·검색 별칭(aliases)·하위 도구(tools)·게임/데이터 상태(states)·대표 이미지(image)를 여기서 관리합니다. 여기 없는 앱은 build.py 가 EXTRA_APPS 값으로 최소 정보만 만들어 냅니다(새 앱을 급히 붙일 때 빌드가 멈추지 않도록).",
   "apps": {
     "lol": {
@@ -15,7 +15,7 @@
         "data": "live"
       },
       "since": "2026-01-01",
-      "updated": "2026-12-15",
+      "updated": "2026-12-20",
       "aliases": [
         "롤",
         "lol",
@@ -54,7 +54,15 @@
             "챔피언 빌드",
             "코어",
             "핵심 코어",
-            "build"
+            "build",
+            "룬",
+            "추천 룬",
+            "카운터",
+            "상성",
+            "포지션",
+            "챔피언 상세",
+            "counter",
+            "rune"
           ]
         },
         {
@@ -198,7 +206,7 @@
         "data": "live"
       },
       "since": "2026-01-01",
-      "updated": "2026-12-02",
+      "updated": "2026-12-20",
       "aliases": [
         "롤토체스",
         "롤체",
@@ -211,9 +219,9 @@
       "tools": [
         {
           "label": {
-            "ko": "19.1 과거 덱 9종 티어표",
-            "en": "9 past deck tiers (19.1)",
-            "zh-Hant": "19.1 過去陣容梯度 9 套"
+            "ko": "19.2 메타 덱 11종 티어표",
+            "en": "11 meta deck tiers (19.2)",
+            "zh-Hant": "19.2 陣容梯度 11 套"
           },
           "href": "#tab-decks",
           "cat": "stats",
@@ -400,7 +408,8 @@
             "초보"
           ]
         }
-      ]
+      ],
+      "updated": "2026-12-16"
     },
     "arc-raiders": {
       "name": {
@@ -414,7 +423,7 @@
         "data": "live"
       },
       "since": "2026-01-01",
-      "updated": "2026-12-08",
+      "updated": "2026-12-20",
       "aliases": [
         "아크 레이더스",
         "아크",
@@ -472,6 +481,25 @@
             "arc",
             "약점",
             "map"
+          ]
+        },
+        {
+          "label": {
+            "ko": "초보 · 상황별 가이드",
+            "en": "Beginner & situational guides",
+            "zh-Hant": "新手與情境指南"
+          },
+          "href": "#tab-guide",
+          "cat": "guide",
+          "aliases": [
+            "가이드",
+            "초보",
+            "공략",
+            "파밍",
+            "탈출",
+            "추천 로드아웃",
+            "guide",
+            "beginner"
           ]
         }
       ]
@@ -560,7 +588,8 @@
             "codes"
           ]
         }
-      ]
+      ],
+      "updated": "2026-12-20"
     },
     "genshin": {
       "name": {
@@ -630,7 +659,8 @@
             "codes"
           ]
         }
-      ]
+      ],
+      "updated": "2026-12-20"
     },
     "starrail": {
       "name": {
@@ -702,7 +732,8 @@
             "codes"
           ]
         }
-      ]
+      ],
+      "updated": "2026-12-20"
     },
     "maplestory": {
       "name": {
@@ -776,7 +807,8 @@
             "메소"
           ]
         }
-      ]
+      ],
+      "updated": "2026-12-20"
     },
     "sts2": {
       "name": {
@@ -864,7 +896,7 @@
         "data": "live"
       },
       "since": "2026-12-15",
-      "updated": "2026-12-17",
+      "updated": "2026-12-20",
       "aliases": [
         "리딤 코드",
         "리딤코드",
@@ -942,7 +974,7 @@
         "data": "live"
       },
       "since": "2026-12-15",
-      "updated": "2026-12-17",
+      "updated": "2026-12-20",
       "aliases": [
         "게임 캘린더",
         "게임 일정",

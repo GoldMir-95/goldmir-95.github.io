@@ -276,6 +276,28 @@
     return top;
   }
 
+  /* 무결과 대안: 제목/별칭 단어와 편집거리·접두사가 가까운 항목 최대 3개 */
+  function suggest(entries, query, lang) {
+    var q = squish(query);
+    if (!q) return [];
+    var scored = [];
+    entries.forEach(function (entry, order) {
+      if (lang && entry.lang && entry.lang !== lang) return;
+      var idx = prepare(entry);
+      var best = 99;
+      idx.words.concat([idx.titleSquish]).forEach(function (word) {
+        var w = word.replace(/ /g, "");
+        if (!w) return;
+        var d = levenshtein(w, q, 4);
+        if (w.indexOf(q) === 0 || q.indexOf(w) === 0) d = Math.min(d, 1);
+        if (d < best) best = d;
+      });
+      if (best <= 3) scored.push({ entry: entry, d: best, order: order });
+    });
+    scored.sort(function (a, b) { return a.d - b.d || a.order - b.order; });
+    return scored.slice(0, 3).map(function (x) { return x.entry; });
+  }
+
   function defaults(entries, lang) {
     return entries.filter(function (entry) {
       return !lang || !entry.lang || entry.lang === lang;
@@ -284,9 +306,55 @@
     }).slice(0, 5);
   }
 
+  /* 045-A: 검색어를 치기 전 패널 — Steam 검색 패널의 '최근 본 항목'처럼, 즐겨찾기
+     (nexa:favs:v1)와 최근 방문(nexa:visited:v1)을 기본 추천보다 앞에 둡니다.
+     순수 함수로 분리해 테스트합니다. favs/visited 는 저장된 배열 그대로 받습니다. */
+  var MAX_PERSONAL = 5;
+  var MAX_EMPTY_PANEL = 8;
+  function personalEntries(favs, visited, fallback, labelMy, labelVisited) {
+    var seen = {};
+    var out = [];
+    function push(title, url, badge, color, img, slug) {
+      var name = String(title || "").trim();
+      var href = String(url || "").trim();
+      if (!name || !href || seen[href] || (slug && seen["slug:" + slug])) return;
+      seen[href] = true;
+      if (slug) seen["slug:" + slug] = true;
+      out.push({
+        kind: "game", cat: "personal", title: name, url: href,
+        sub: badge || "", badge: badge || "",
+        color: color || "", img: img || ""
+      });
+    }
+    (Array.isArray(favs) ? favs : []).forEach(function (item) {
+      if (item) push(item.name, item.url, labelMy, item.color, item.img, item.slug);
+    });
+    (Array.isArray(visited) ? visited : []).forEach(function (item) {
+      if (item) push(item.title, item.url, labelVisited, item.color, "", item.slug);
+    });
+    out = out.slice(0, MAX_PERSONAL);
+    (Array.isArray(fallback) ? fallback : []).forEach(function (entry) {
+      if (out.length >= MAX_EMPTY_PANEL || !entry || seen[entry.url]) return;
+      seen[entry.url] = true;
+      out.push(entry);
+    });
+    return out;
+  }
+
+  function readStoredList(key) {
+    try {
+      var raw = window.localStorage.getItem(key);
+      var list = raw ? JSON.parse(raw) : [];
+      return Array.isArray(list) ? list : [];
+    } catch (error) {
+      return [];
+    }
+  }
+
   window.__MIRSEARCH__ = {
     filter: filter, normalize: normalize, squish: squish, initials: initials,
-    defaults: defaults, score: scoreEntry
+    defaults: defaults, score: scoreEntry, suggest: suggest,
+    personalEntries: personalEntries
   };
 
   /* ---------------------------------------------------------------- 색인 로드 */
@@ -402,6 +470,11 @@
     var labelPopular = root.getAttribute("data-label-popular") || "";
     var labelClear = root.getAttribute("data-label-clear") || "";
     var labelTip = root.getAttribute("data-label-tip") || "";
+    var labelEmptySuggest = root.getAttribute("data-label-empty-suggest") || "";
+    var labelLoadFailed = root.getAttribute("data-label-load-failed") || "";
+    var labelMy = root.getAttribute("data-label-my") || "";
+    var labelVisited = root.getAttribute("data-label-visited") || "";
+    var labelRetry = root.getAttribute("data-label-retry") || "";
     var lang = document.documentElement.getAttribute("lang") || "en";
     var active = -1;
     var current = [];
@@ -413,6 +486,11 @@
 
     function setActive(index) {
       active = index;
+      if (index >= 0 && list.children[index] && list.children[index].id) {
+        input.setAttribute("aria-activedescendant", list.children[index].id);
+      } else if (input.removeAttribute) {
+        input.removeAttribute("aria-activedescendant");
+      }
       Array.prototype.forEach.call(list.children, function (item, i) {
         var link = item.querySelector ? item.querySelector("a") : null;
         if (link) link.classList.toggle("is-active", i === index);
@@ -457,9 +535,29 @@
       current = entries;
       list.innerHTML = "";
       if (status) status.hidden = !isLoading;
-      if (empty) empty.hidden = isLoading || entries.length > 0;
-      entries.forEach(function (entry) {
+      if (empty) {
+        var showEmpty = !isLoading && entries.length === 0 && !!query;
+        empty.hidden = !showEmpty;
+        if (showEmpty) {
+          empty.setAttribute("role", "status");
+          var base = empty.getAttribute("data-empty-base") || empty.textContent;
+          empty.setAttribute("data-empty-base", base);
+          var sugg = cache ? suggest(cache, query, lang) : [];
+          var html = escapeHtml(base) + ' <b>"' + escapeHtml(query) + '"</b>';
+          if (sugg.length) {
+            html += '<span class="quick-empty-suggest">' + escapeHtml(labelEmptySuggest) + " " +
+              sugg.map(function (e) {
+                return '<button type="button" class="quick-chip" data-search-chip="' +
+                  escapeHtml(e.title) + '">' + escapeHtml(e.title) + "</button>";
+              }).join(" ") + "</span>";
+          }
+          empty.innerHTML = html;
+          renderChips(true); /* 인기 칩을 무결과일 때 다시 보여준다 */
+        }
+      }
+      entries.forEach(function (entry, idx) {
         var li = document.createElement("li");
+        li.id = (list.id || "q-results") + "-opt-" + idx;
         li.setAttribute("role", "option");
         li.setAttribute("aria-selected", "false");
         li.innerHTML = resultHtml(entry, query);
@@ -475,7 +573,10 @@
         load().then(function (entries) {
           if (input.value.trim()) return;
           renderChips(true);
-          render(defaults(entries, lang), "", false);
+          render(personalEntries(
+            readStoredList("nexa:favs:v1"), readStoredList("nexa:visited:v1"),
+            defaults(entries, lang), labelMy, labelVisited
+          ), "", false);
         }).catch(function () { setExpanded(false); });
         return;
       }
@@ -491,8 +592,16 @@
       load().then(function (entries) {
         if (input.value.trim() === query) render(filter(entries, query, lang), query, false);
       }).catch(function () {
-        if (status) status.hidden = true;
-        if (empty) empty.hidden = false;
+        /* 로드 실패는 무결과와 구분: 검색어 유지 + 재시도 버튼 */
+        if (empty) empty.hidden = true;
+        if (status) {
+          status.hidden = false;
+          status.setAttribute("role", "alert");
+          status.innerHTML = escapeHtml(labelLoadFailed) +
+            ' <button type="button" class="quick-chip" data-search-retry>' +
+            escapeHtml(labelRetry) + "</button>";
+        }
+        setExpanded(true);
       });
     }
 
@@ -525,8 +634,7 @@
           window.location.href = current[active].url;
         }
       } else if (event.key === "Escape") {
-        input.value = "";
-        if (clear) clear.hidden = true;
+        /* ESC는 패널만 닫고 검색어 유지 (지우기는 × 버튼) */
         setExpanded(false);
       }
     });
@@ -556,6 +664,20 @@
         runQuery(term);
       });
     }
+    panel.addEventListener("click", function (event) {
+      var node = event.target;
+      while (node && node !== panel && node.tagName !== "BUTTON") node = node.parentNode;
+      if (!node || node.tagName !== "BUTTON") return;
+      if (node.hasAttribute("data-search-retry")) { runQuery(input.value.trim()); return; }
+      if (node.hasAttribute("data-search-chip") && !(chips && chips.contains(node))) {
+        var term = node.getAttribute("data-search-chip") || "";
+        if (!term) return;
+        input.value = term;
+        if (clear) clear.hidden = false;
+        input.focus();
+        runQuery(term);
+      }
+    });
     if (clear) {
       clear.addEventListener("click", function () {
         input.value = "";

@@ -38,7 +38,7 @@
     --line-2: rgba(255, 255, 255, 0.15);
     --text: #ece9e0;
     --text-2: #a9a59a;
-    --text-3: #77736b;
+    --text-3: #87837c;
     --gold: #d9b45a;      /* 공통 크롬이 쓰는 액센트 토큰 = 스타레일 금빛 */
     --gold-2: #f7e3a4;
     --gold-soft: rgba(217, 180, 90, 0.11);
@@ -67,11 +67,11 @@
     --line-2: rgba(38, 30, 12, 0.2);
     --text: #1a1710;
     --text-2: #57503f;
-    --text-3: #7d7563;
+    --text-3: #716959;
     --gold: #8a6a1c;
     --gold-2: #6d5314;
     --gold-soft: rgba(138, 106, 28, 0.09);
-    --emerald: #0d8a68;
+    --emerald: #0b785b;
     --rose: #c2374f;
     --amber: #996713;
     --shadow: 0 16px 34px -26px rgba(32, 24, 8, 0.4);
@@ -119,7 +119,7 @@
   @media (max-width: 880px) { .sr-hero-mark { width: 150px; height: 150px; bottom: -30px; opacity: .05; } }
   .sr-hero-inner { display: grid; grid-template-columns: minmax(0, 1fr) auto;
     align-items: end; gap: 22px; padding: 26px 0 20px; }
-  .sr-eyebrow { font-size: 10.5px; font-weight: 800; letter-spacing: .14em;
+  .sr-eyebrow { font-size: 11.5px; font-weight: 800; letter-spacing: .14em;
     text-transform: uppercase; color: var(--gold); }
   .sr-hero h1 { margin-top: 7px; font-size: clamp(21px, 2.6vw, 27px);
     font-weight: 800; letter-spacing: -.035em; }
@@ -130,15 +130,15 @@
   .sr-kpi { display: flex; align-items: baseline; gap: 6px; padding: 5px 11px;
     border-radius: 999px; border: 1px solid var(--line); background: var(--panel); }
   .sr-kpi b { font-family: var(--mono); font-size: 13px; font-weight: 800; color: var(--gold-2); }
-  .sr-kpi span { font-size: 10.5px; font-weight: 600; color: var(--text-3); }
+  .sr-kpi span { font-size: 11.5px; font-weight: 600; color: var(--text-3); }
   .sr-hero-side { display: flex; flex-direction: column; gap: 7px; align-items: flex-end; }
   .sr-version-tag { padding: 10px 14px; border-radius: var(--radius-sm);
     border: 1px solid rgba(217, 180, 90, 0.34); background: rgba(217, 180, 90, 0.09);
     text-align: right; min-width: 218px; }
-  .sr-version-tag span { display: block; font-size: 9.5px; font-weight: 800;
+  .sr-version-tag span { display: block; font-size: 10.5px; font-weight: 800;
     letter-spacing: .12em; text-transform: uppercase; color: var(--gold); }
   .sr-version-tag b { display: block; margin-top: 2px; font-size: 13px; }
-  .sr-version-tag small { display: block; margin-top: 3px; font-size: 11px; color: var(--text-3); }
+  .sr-version-tag small { display: block; margin-top: 3px; font-size: 11.5px; color: var(--text-3); }
   @media (max-width: 880px) {
     .sr-hero-inner { grid-template-columns: 1fr; gap: 14px; }
     .sr-hero-side { align-items: flex-start; }
@@ -148,6 +148,11 @@
   .sr-note { margin: 10px 0 0; font-size: 11.2px; line-height: 1.6; color: var(--text-3); }
   .sr-note strong { color: var(--text-2); font-weight: 700; }
   .sr-note a { color: var(--gold-2); }
+
+  .sr-steps { margin: 0; padding-left: 20px; font-size: 12.5px; line-height: 1.75; color: var(--text-2); }
+  .sr-steps li { margin: 3px 0; }
+  .sr-steps strong { color: var(--text); }
+  .sr-guide-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
   .sr-sec { display: grid; gap: 12px; }
   .sr-sec + .sr-sec { margin-top: 12px; }
   .sr-lede-row { display: flex; flex-wrap: wrap; align-items: baseline;
@@ -170,7 +175,7 @@
 
   .sr-filters { display: grid; gap: 6px; }
   .sr-frow { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
-  .sr-flabel { width: 30px; flex: none; font-size: 9.5px; font-weight: 800; letter-spacing: .08em;
+  .sr-flabel { width: 30px; flex: none; font-size: 10.5px; font-weight: 800; letter-spacing: .08em;
     text-transform: uppercase; color: var(--text-3); }
   .sr-chip { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px;
     border-radius: 999px; border: 1px solid var(--line-2); background: var(--panel-2);
@@ -180,7 +185,7 @@
   .sr-chip.active { color: var(--gold-2); border-color: rgba(217, 180, 90, 0.42);
     background: var(--gold-soft); }
   .sr-chip .glyph { color: var(--el, currentColor); }
-  .sr-chip .n { font-family: var(--mono); font-size: 9.5px; opacity: .7; }
+  .sr-chip .n { font-family: var(--mono); font-size: 10.5px; opacity: .85; }
 
   /* ------------------------------------------------------------------ 도감 */
   .sr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(172px, 1fr)); gap: 8px; }
@@ -204,10 +209,10 @@
   .sr-card-id { min-width: 0; flex: 1; }
   .sr-name { display: block; font-size: 13.2px; font-weight: 750; letter-spacing: -.01em;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .sr-en { display: block; font-family: var(--mono); font-size: 9.3px; letter-spacing: .03em;
+  .sr-en { display: block; font-family: var(--mono); font-size: 10.5px; letter-spacing: .03em;
     text-transform: uppercase; color: var(--text-3);
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .sr-tier { flex: none; font-family: var(--mono); font-size: 9.5px; font-weight: 800;
+  .sr-tier { flex: none; font-family: var(--mono); font-size: 10.5px; font-weight: 800;
     padding: 1px 6px; border-radius: 999px; border: 1px solid var(--line-2); color: var(--text-3); }
   .sr-tier.t0 { color: #12100a; background: var(--gold); border-color: transparent; }
   .sr-tier.t05 { color: var(--gold-2); border-color: rgba(217, 180, 90, 0.45); background: var(--gold-soft); }
@@ -218,7 +223,7 @@
   html[data-theme="light"] .sr-tier.t0 { color: #fff; }
   .sr-card-meta { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 4px; }
   .sr-mini { display: inline-flex; align-items: center; gap: 3px; padding: 1px 6px;
-    border-radius: 999px; border: 1px solid var(--line); font-size: 9.8px; font-weight: 700;
+    border-radius: 999px; border: 1px solid var(--line); font-size: 10.5px; font-weight: 700;
     color: var(--text-2); background: rgba(255, 255, 255, .03); }
   .sr-mini.el { color: var(--el); border-color: color-mix(in srgb, var(--el) 38%, transparent); }
   .sr-mini.path { color: var(--text-3); }
@@ -227,14 +232,14 @@
   .sr-empty p { margin: 0 0 6px; }
   .sr-empty-conds { color: var(--text-2); font-weight: 700; }
   .sr-empty-actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 10px; }
-  .sr-filter-note { margin: 6px 0 0; font-size: 11px; color: var(--text-3); }
+  .sr-filter-note { margin: 6px 0 0; font-size: 11.5px; color: var(--text-3); }
 
   /* ------------------------------------------------------------ 운명별 요약 */
   .sr-tw { overflow-x: auto; }
   .sr-table { width: 100%; border-collapse: collapse; font-size: 12px; }
   .sr-table th, .sr-table td { padding: 7px 8px; text-align: left;
     border-top: 1px solid var(--line); vertical-align: top; }
-  .sr-table thead th { border-top: 0; font-size: 10.5px; font-weight: 800;
+  .sr-table thead th { border-top: 0; font-size: 11.5px; font-weight: 800;
     letter-spacing: .04em; text-transform: uppercase; color: var(--text-3); white-space: nowrap; }
   .sr-table tbody tr:hover { background: rgba(255, 255, 255, .025); }
   .sr-table .num { font-family: var(--mono); color: var(--text-2); text-align: right; white-space: nowrap; }
@@ -247,14 +252,14 @@
   .sr-mode.is-live { border-color: color-mix(in srgb, var(--gold) 40%, var(--line)); }
   .sr-mode-h { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
   .sr-mode-h h3 { font-size: 12.8px; }
-  .sr-mode-h span { font-family: var(--mono); font-size: 10px; color: var(--text-3); }
+  .sr-mode-h span { font-family: var(--mono); font-size: 11.5px; color: var(--text-3); }
   .sr-mode p { margin: 5px 0 0; font-size: 11.4px; line-height: 1.6; color: var(--text-2); }
   .sr-mode .sr-mode-buff { margin-top: 7px; padding: 6px 8px; border-radius: 8px;
-    border: 1px dashed var(--line-2); font-size: 11px; line-height: 1.55; color: var(--text-2); }
+    border: 1px dashed var(--line-2); font-size: 11.5px; line-height: 1.55; color: var(--text-2); }
   .sr-mode .sr-mode-buff b { color: var(--gold-2); font-weight: 700; }
   .sr-mode-team { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 7px; }
   .sr-mode-team span { padding: 1px 6px; border-radius: 999px; border: 1px solid var(--line);
-    font-size: 10.2px; font-weight: 650; color: var(--text-2); }
+    font-size: 11.5px; font-weight: 650; color: var(--text-2); }
 
   .sr-party { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
   @media (max-width: 720px) { .sr-party { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -271,11 +276,11 @@
   .sr-slot-ghost { width: 32px; height: 32px; flex: none; display: grid; place-items: center;
     border-radius: 50%; border: 1px dashed var(--line-2); color: var(--text-3); font-size: 14px; }
   .sr-slot-body { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 1px; }
-  .sr-slot-no { font-family: var(--mono); font-size: 9.3px; font-weight: 800;
+  .sr-slot-no { font-family: var(--mono); font-size: 10.5px; font-weight: 800;
     letter-spacing: .09em; color: var(--text-3); }
   .sr-slot-name { font-size: 12.8px; font-weight: 750; white-space: nowrap;
     overflow: hidden; text-overflow: ellipsis; }
-  .sr-slot-meta { font-size: 10.4px; color: var(--text-3); white-space: nowrap;
+  .sr-slot-meta { font-size: 11.5px; color: var(--text-3); white-space: nowrap;
     overflow: hidden; text-overflow: ellipsis; }
   .sr-slot-x { flex: none; border: 0; background: none; color: var(--text-3); cursor: pointer;
     font-size: 13px; line-height: 1; padding: 2px 3px; }
@@ -296,7 +301,7 @@
   .sr-syn { display: flex; align-items: baseline; gap: 8px; padding: 8px 10px;
     border-radius: var(--radius-sm); border: 1px solid var(--line);
     background: var(--panel-2); font-size: 11.8px; line-height: 1.6; color: var(--text-2); }
-  .sr-syn b { flex: none; font-size: 10px; font-weight: 800; letter-spacing: .07em;
+  .sr-syn b { flex: none; font-size: 11.5px; font-weight: 800; letter-spacing: .07em;
     text-transform: uppercase; color: var(--gold); }
   .sr-presets { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
 
@@ -317,7 +322,7 @@
     margin-bottom: 7px; }
   .sr-grouphead h3 { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; }
   .sr-grouphead .sr-reset { border: 1px solid var(--line); background: transparent;
-    color: var(--text-3); font-size: 9.8px; font-weight: 700; padding: 2px 8px;
+    color: var(--text-3); font-size: 10.5px; font-weight: 700; padding: 2px 8px;
     border-radius: 999px; cursor: pointer; }
   .sr-grouphead .sr-reset:hover { color: var(--text); }
   .sr-check { display: flex; align-items: flex-start; gap: 9px; padding: 8px 10px;
@@ -328,7 +333,7 @@
   .sr-check input { margin: 3px 0 0; flex: none; width: 14px; height: 14px;
     accent-color: var(--gold); cursor: pointer; }
   .sr-check b { display: block; font-size: 12.2px; font-weight: 700; color: var(--text); }
-  .sr-check span { display: block; font-size: 11px; line-height: 1.55; color: var(--text-3); }
+  .sr-check span { display: block; font-size: 11.5px; line-height: 1.55; color: var(--text-3); }
   .sr-check.is-done { opacity: .55; }
   .sr-check.is-done b { text-decoration: line-through;
     text-decoration-color: rgba(217, 180, 90, 0.6); }
@@ -337,7 +342,7 @@
     background: rgba(255, 255, 255, .08); overflow: hidden; }
   .sr-meter-bar span { display: block; height: 100%; width: 0; border-radius: 999px;
     background: linear-gradient(90deg, var(--gold), var(--gold-2)); transition: width .25s ease; }
-  .sr-meter b { font-family: var(--mono); font-size: 10.5px; color: var(--text-2); min-width: 52px;
+  .sr-meter b { font-family: var(--mono); font-size: 11.5px; color: var(--text-2); min-width: 52px;
     text-align: right; }
 
   /* ------------------------------------------------------------- 리딤 코드 */
@@ -353,9 +358,9 @@
   .sr-code-main b { display: block; font-family: var(--mono); font-size: 13px; letter-spacing: .03em;
     color: var(--gold-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .sr-code.is-dead .sr-code-main b { color: var(--text-2); text-decoration: line-through; }
-  .sr-code-main span { display: block; margin-top: 1px; font-size: 10.6px; line-height: 1.5;
+  .sr-code-main span { display: block; margin-top: 1px; font-size: 11.5px; line-height: 1.5;
     color: var(--text-3); }
-  .sr-code-badge { flex: none; font-size: 9.5px; font-weight: 800; padding: 1px 6px;
+  .sr-code-badge { flex: none; font-size: 10.5px; font-weight: 800; padding: 1px 6px;
     border-radius: 999px; border: 1px solid rgba(217, 180, 90, 0.4); color: var(--gold-2); }
   .sr-code.is-dead .sr-code-badge { border-color: var(--line-2); color: var(--text-3); }
 
@@ -365,11 +370,11 @@
     border-bottom: 1px solid var(--line); }
   .sr-rail-head .icon { color: var(--gold); }
   .sr-rail-head h2 { font-size: 12.5px; font-weight: 800; }
-  .sr-rail-head .sr-sp { margin-left: auto; font-family: var(--mono); font-size: 10px;
+  .sr-rail-head .sr-sp { margin-left: auto; font-family: var(--mono); font-size: 11.5px;
     color: var(--text-3); }
   .sr-rail-body { padding: 11px 12px; }
   .sr-field { display: flex; align-items: center; gap: 8px; }
-  .sr-field label { font-size: 11px; color: var(--text-2); white-space: nowrap; }
+  .sr-field label { font-size: 11.5px; color: var(--text-2); white-space: nowrap; }
   .sr-field input { flex: 1; min-width: 0; padding: 6px 9px; border-radius: 8px;
     border: 1px solid var(--line-2); background: var(--bg); font-family: var(--mono);
     font-size: 13px; outline: none; }
@@ -382,12 +387,12 @@
     padding: 6px 0; border-top: 1px solid var(--line); font-size: 11.2px; }
   .sr-cd-row:first-child { border-top: 0; }
   .sr-cd-row span { color: var(--text-2); }
-  .sr-cd-row span small { display: block; font-size: 9.6px; color: var(--text-3); }
+  .sr-cd-row span small { display: block; font-size: 10.5px; color: var(--text-3); }
   .sr-cd-row b { font-family: var(--mono); font-size: 11.5px; color: var(--gold-2); white-space: nowrap; }
 
-  .sr-bp { width: 100%; border-collapse: collapse; font-size: 10.8px; }
+  .sr-bp { width: 100%; border-collapse: collapse; font-size: 11.5px; }
   .sr-bp th, .sr-bp td { padding: 5px 4px; text-align: left; border-top: 1px solid var(--line); }
-  .sr-bp thead th { border-top: 0; font-size: 9px; font-weight: 800; letter-spacing: .05em;
+  .sr-bp thead th { border-top: 0; font-size: 10.5px; font-weight: 800; letter-spacing: .05em;
     text-transform: uppercase; color: var(--text-3); }
   .sr-bp tbody tr:first-child td { border-top: 0; }
   .sr-bp td.n { font-family: var(--mono); font-weight: 800; color: var(--gold-2); }
@@ -403,7 +408,7 @@
   .sr-rail-code:hover { border-color: rgba(217, 180, 90, 0.42); }
   .sr-rail-code b { flex: 1; min-width: 0; font-family: var(--mono); font-size: 11.5px;
     color: var(--gold-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .sr-rail-code span { flex: none; font-size: 9.6px; color: var(--text-3); }
+  .sr-rail-code span { flex: none; font-size: 10.5px; color: var(--text-3); }
 
   .sr-pickup { display: grid; gap: 6px; }
   .sr-pick-item { display: flex; align-items: center; gap: 8px; padding: 7px 9px;
@@ -412,12 +417,12 @@
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--el, var(--gold)) 18%, transparent); }
   .sr-pick-face { width: 24px; height: 24px; flex: none; border-radius: 6px; object-fit: cover;
     background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); }
-  .sr-mono--mini { width: 24px; height: 24px; border-radius: 6px; font-size: 11px; }
+  .sr-mono--mini { width: 24px; height: 24px; border-radius: 6px; font-size: 11.5px; }
   .sr-pick-face.sr-mono { background: var(--el, var(--panel-2)); color: #12120c; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22); }
   .sr-pick-body { min-width: 0; flex: 1; }
   .sr-pick-body b { display: block; font-size: 11.8px; font-weight: 750; }
-  .sr-pick-body span { display: block; font-size: 10px; color: var(--text-3); }
-  .sr-pick-w { flex: none; font-family: var(--mono); font-size: 9.4px; color: var(--text-3);
+  .sr-pick-body span { display: block; font-size: 11.5px; color: var(--text-3); }
+  .sr-pick-w { flex: none; font-family: var(--mono); font-size: 10.5px; color: var(--text-3);
     max-width: 40%; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   /* --------------------------------------------------------------- 이미지 */
@@ -461,10 +466,10 @@
   .sr-modal-head .sr-face { width: 42px; height: 42px; }
   .sr-modal-head .sr-face .sr-mono { width: 100%; height: 100%; font-size: 16px; }
   .sr-modal-id { min-width: 0; flex: 1; }
-  .sr-modal-id p { margin: 0; font-size: 10px; font-weight: 800; letter-spacing: .1em;
+  .sr-modal-id p { margin: 0; font-size: 11.5px; font-weight: 800; letter-spacing: .1em;
     text-transform: uppercase; color: var(--gold); }
   .sr-modal-id h2 { margin-top: 1px; font-size: 17px; font-weight: 800; }
-  .sr-modal-id small { display: block; font-family: var(--mono); font-size: 10px;
+  .sr-modal-id small { display: block; font-family: var(--mono); font-size: 11.5px;
     letter-spacing: .03em; color: var(--text-3); }
   .sr-modal-x { flex: none; border: 1px solid var(--line); background: var(--panel-2);
     width: 28px; height: 28px; border-radius: 8px; cursor: pointer; color: var(--text-3);
@@ -476,19 +481,19 @@
   .sr-block { padding: 10px 12px; border-radius: var(--radius-sm); border: 1px solid var(--line);
     background: var(--panel-2); }
   .sr-block h3 { display: flex; align-items: center; gap: 6px; margin-bottom: 6px;
-    font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
+    font-size: 11.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
     color: var(--gold); }
   .sr-block p { margin: 0; font-size: 12px; line-height: 1.62; color: var(--text-2); }
   .sr-block p + p { margin-top: 4px; }
   .sr-block b { color: var(--text); font-weight: 700; }
-  .sr-k { display: inline-block; min-width: 52px; margin-right: 6px; font-size: 10px;
+  .sr-k { display: inline-block; min-width: 52px; margin-right: 6px; font-size: 11.5px;
     font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--text-3); }
   .sr-team { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
   .sr-team span { padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line);
-    font-size: 11px; font-weight: 650; color: var(--text-2); background: var(--panel); }
+    font-size: 11.5px; font-weight: 650; color: var(--text-2); background: var(--panel); }
   .sr-team span.first { color: var(--gold-2); border-color: rgba(217, 180, 90, 0.4);
     background: var(--gold-soft); }
-  .sr-modal-foot { margin: 0; font-size: 10.6px; line-height: 1.6; color: var(--text-3); }
+  .sr-modal-foot { margin: 0; font-size: 11.5px; line-height: 1.6; color: var(--text-3); }
   .sr-modal-foot a { color: var(--gold-2); }
 
   .sr-toast { position: fixed; left: 50%; bottom: 26px; z-index: 120;
@@ -506,15 +511,153 @@
   .sr-foot-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; }
   .sr-foot-brand { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px;
     font-weight: 700; }
-  .sr-foot-brand .nx-brand-mark { width: 24px; height: 24px; font-size: 11px; border-radius: 7px; }
-  .sr-foot-note { margin: 8px 0 0; max-width: 66ch; font-size: 11px; line-height: 1.6;
+  .sr-foot-brand .nx-brand-mark { width: 24px; height: 24px; font-size: 11.5px; border-radius: 7px; }
+  .sr-foot-note { margin: 8px 0 0; max-width: 66ch; font-size: 11.5px; line-height: 1.6;
     color: var(--text-3); }
   .sr-foot-links { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 9px;
     font-size: 11.2px; color: var(--text-2); }
   .sr-foot-links a:hover { color: var(--gold-2); }
-  .sr-foot-right { font-size: 11px; color: var(--text-3); text-align: right; }
-  .sr-foot-right .mono { font-size: 10.5px; }
+  .sr-foot-right { font-size: 11.5px; color: var(--text-3); text-align: right; }
+  .sr-foot-right .mono { font-size: 11.5px; }
   @media (max-width: 640px) { .sr-foot-right { text-align: left; } }
+
+  /* ===== 054 시각 개선(스타레일): 053 주요 허브와 같은 언어 — 배너/KPI·카드 깊이·
+     알약 칩 활성 채움·티어 배지·표 지브라+hover·아이콘 확대. 토큰만 사용해
+     다크·라이트 모두 대응. 기능·데이터·JS 무변경. ===== */
+  :root { --radius: 16px; --radius-sm: 12px; }
+  .sr-hero {
+    background:
+      radial-gradient(720px 240px at 88% -30%, color-mix(in srgb, var(--gold) 17%, transparent), transparent 65%),
+      linear-gradient(180deg, var(--gold-soft), transparent 80%);
+  }
+  .sr-hero-inner { padding: 28px 0 22px; }
+  .sr-eyebrow {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 4px 10px; border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--gold) 40%, transparent);
+    background: color-mix(in srgb, var(--gold) 12%, transparent);
+  }
+  .sr-hero h1 { margin-top: 10px; font-size: clamp(26px, 3.4vw, 34px); line-height: 1.18; }
+  .sr-lede { margin-top: 10px; font-size: 13.5px; line-height: 1.65; }
+  .sr-kpis { gap: 8px; margin-top: 16px; }
+  .sr-kpi {
+    align-items: baseline; gap: 7px; padding: 8px 13px; border-radius: 12px;
+    background: color-mix(in srgb, var(--panel) 80%, transparent);
+    box-shadow: var(--nx-shadow-card);
+  }
+  .sr-kpi b { font-size: 20px; line-height: 1.1; }
+  .sr-kpi span { font-size: 11.5px; }
+  .sr-version-tag {
+    border-radius: 12px; box-shadow: var(--nx-shadow-card);
+    background: linear-gradient(160deg, color-mix(in srgb, var(--gold) 16%, transparent), color-mix(in srgb, var(--gold) 6%, transparent));
+  }
+  .sr-version-tag b { font-size: 14.5px; }
+  /* 섹션 제목 위계 */
+  .sr-lede-row h2, .sr-grouphead h3 {
+    display: inline-flex; align-items: center; gap: 9px; letter-spacing: -.02em;
+  }
+  .sr-lede-row h2 { font-size: 15.5px; font-weight: 800; }
+  .sr-lede-row h2::before, .sr-grouphead h3::before {
+    content: ""; flex: none; width: 4px; height: 16px; border-radius: 3px;
+    background: linear-gradient(180deg, var(--gold-2), var(--gold));
+    box-shadow: 0 0 10px color-mix(in srgb, var(--gold) 55%, transparent);
+  }
+  /* 검색·필터 칩 */
+  .sr-search { padding: 9px 14px; box-shadow: var(--nx-shadow-card); }
+  .sr-search:focus-within {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 22%, transparent);
+  }
+  .sr-chip { padding: 6px 13px; font-size: 12px; }
+  .sr-chip.active {
+    font-weight: 800;
+    background: linear-gradient(160deg, color-mix(in srgb, var(--gold) 30%, transparent), color-mix(in srgb, var(--gold) 13%, transparent));
+    border-color: color-mix(in srgb, var(--gold) 55%, transparent);
+    box-shadow: inset 0 -2px 0 var(--gold);
+  }
+  /* 도감 카드 */
+  .sr-grid { gap: 10px; }
+  .sr-card {
+    gap: 8px; padding: 13px 14px; border-radius: var(--radius-sm);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--panel-2) 62%, var(--panel)), var(--panel) 120px);
+    box-shadow: var(--nx-shadow-card);
+    transition: border-color .16s ease, transform .16s ease, box-shadow .16s ease;
+  }
+  .sr-card:hover { transform: translateY(-3px); box-shadow: var(--nx-shadow-lift); }
+  .sr-mono { width: 38px; height: 38px; border-radius: 11px; font-size: 16px;
+    box-shadow: 0 5px 14px -6px rgba(0,0,0,.6), inset 0 0 0 1px rgba(255,255,255,.22); }
+  .sr-name { font-size: 14.5px; font-weight: 800; letter-spacing: -.02em; }
+  .sr-en { font-size: 11.5px; }
+  .sr-tier { padding: 2px 8px; font-size: 11.5px; font-weight: 900; }
+  .sr-tier.t0 { box-shadow: 0 4px 14px -4px color-mix(in srgb, var(--gold) 75%, transparent), inset 0 1px 0 rgba(255,255,255,.55); }
+  .sr-tier.t05 { box-shadow: inset 0 -2px 0 var(--gold); }
+  .sr-mini { padding: 2px 8px; font-size: 11.5px; }
+  /* 파티 슬롯·피커 */
+  .sr-slot { padding: 11px 13px; min-height: 64px; border-radius: var(--radius-sm); }
+  .sr-slot.is-filled { box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--el, var(--gold)) 70%, transparent), var(--nx-shadow-card); }
+  .sr-slot-name { font-size: 13.5px; font-weight: 800; }
+  .sr-pick { padding: 5px 11px; font-size: 12px; }
+  .sr-pick.is-in { font-weight: 800; box-shadow: inset 0 -2px 0 var(--gold); }
+  .sr-btn { padding: 8px 14px; border-radius: 999px; font-size: 12.5px; }
+  .sr-btn.accent { box-shadow: 0 8px 20px -10px color-mix(in srgb, var(--gold) 80%, transparent); font-weight: 800; }
+  /* 루틴 체크·코드 */
+  .sr-check { padding: 10px 12px; border-radius: var(--radius-sm); }
+  .sr-check input { width: 17px; height: 17px; }
+  .sr-check b { font-size: 13px; }
+  .sr-meter-bar { height: 7px; }
+  .sr-code { padding: 13px 14px; border-radius: var(--radius-sm); box-shadow: var(--nx-shadow-card);
+    transition: border-color .15s ease, transform .15s ease, box-shadow .15s ease; }
+  .sr-code:hover { transform: translateY(-2px); box-shadow: var(--nx-shadow-lift); }
+  .sr-code-main b { font-size: 14.5px; }
+  .sr-code-badge { padding: 2px 9px; font-size: 11.5px; }
+  /* 표 지브라+hover */
+  table.sr-table { font-size: 12.5px; }
+  .sr-table th, .sr-table td { padding: 9px 11px; }
+  .sr-table tbody tr:nth-child(even) { background: rgba(127,140,170,.045); }
+  .sr-table tbody tr:hover {
+    background: color-mix(in srgb, var(--gold) 8%, transparent);
+    box-shadow: inset 3px 0 0 var(--gold);
+  }
+  /* 레일·모달 */
+  .sr-rail-head { padding: 13px 15px;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--gold) 8%, transparent), transparent 55%); }
+  .sr-rail-head h2 { font-size: 13.5px; font-weight: 800; }
+  .sr-rail-body { padding: 13px 15px; }
+  .sr-cd-row { padding: 7px 2px; border-radius: 6px; }
+  .sr-cd-row:nth-child(even) { background: rgba(127,140,170,.045); }
+  .sr-cd-row > b { font-size: 13.5px; }
+  .sr-modal-card { border-radius: 18px; }
+  .sr-modal-head { padding: 17px 18px 14px; }
+  .sr-modal-id h2 { font-size: 19px; }
+  .sr-modal-body { padding: 16px 18px 18px; }
+  .sr-block { padding: 13px 14px; border-radius: var(--radius-sm); }
+  .sr-face { width: 40px; height: 40px; border-radius: 11px;
+    box-shadow: 0 5px 14px -6px rgba(0,0,0,.6), inset 0 0 0 1px rgba(255,255,255,.16); }
+  .sr-face--lg { width: 48px; height: 48px; border-radius: 13px; }
+  .sr-mode { padding: 14px; border-radius: var(--radius-sm); box-shadow: var(--nx-shadow-card);
+    transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease; }
+  .sr-mode:hover { transform: translateY(-2px); box-shadow: var(--nx-shadow-lift); }
+  .sr-mode.is-live { box-shadow: inset 0 -2px 0 var(--gold), var(--nx-shadow-card); }
+  .sr-mode-h h3 { font-size: 14px; }
+  .sr-bp th, .sr-bp td { padding: 7px 6px; }
+  .sr-bp tbody tr:nth-child(even) { background: rgba(127,140,170,.045); }
+  .sr-bp tbody tr:hover { background: color-mix(in srgb, var(--gold) 8%, transparent); }
+  @media (max-width: 900px) {
+    .sr-hero-inner { padding: 20px 0 16px; }
+    .sr-hero h1 { font-size: 24px; }
+  }
+  @media (max-width: 640px) {
+    .sr-hero-inner { padding: 16px 0 14px; }
+    .sr-hero h1 { font-size: 22px; }
+    .sr-kpi { padding: 7px 10px; }
+    .sr-kpi b { font-size: 17px; }
+    .sr-card { padding: 11px 12px; }
+    .sr-mono { width: 34px; height: 34px; font-size: 14.5px; }
+    .sr-name { font-size: 13.5px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sr-card, .sr-code, .sr-chip { transition: none !important; transform: none !important; }
+  }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -587,6 +730,8 @@
     <div class="nx-tabs" role="tablist" aria-label="붕괴: 스타레일 화면">
       <button type="button" class="nx-tab" role="tab" data-tab="roster" id="tab-roster"
               aria-selected="true" aria-controls="panel-roster" onclick="switchTab('roster')">캐릭터 도감 <small id="tabcount-roster">69명</small></button>
+      <button type="button" class="nx-tab" role="tab" data-tab="guide" id="tab-guide"
+              aria-selected="false" aria-controls="panel-guide" onclick="switchTab('guide')">초보 가이드 <small>시작 순서·첫 주</small></button>
       <button type="button" class="nx-tab" role="tab" data-tab="endgame" id="tab-endgame"
               aria-selected="false" aria-controls="panel-endgame" onclick="switchTab('endgame')">엔드게임 <small>파티 빌더</small></button>
       <button type="button" class="nx-tab" role="tab" data-tab="codes" id="tab-codes"
@@ -607,7 +752,7 @@
         <h1>붕괴: 스타레일 <em>공략 허브</em></h1>
         <p class="sr-lede">
           캐릭터 69명의 운명의 길·속성·역할과 티어를 한 화면에서 보고, 카드를 눌러 추천 광추·유물 세트·차원 장신구·속도와 치명 목표·시너지 파티를 확인하세요.
-          혼돈의 기억·허구 이야기·종말의 환영은 4인 파티 빌더로 짜고, 개척력과 엔드게임 기수 종료 시각은 오른쪽 패널에서 바로 봅니다.
+          처음 시작한다면 초보 가이드 탭에서 시작 순서와 첫 주 할 일을 먼저 보고, 혼돈의 기억·허구 이야기·종말의 환영은 4인 파티 빌더로 짜며, 개척력과 엔드게임 기수 종료 시각은 오른쪽 패널에서 바로 봅니다.
         </p>
         <div class="sr-kpis">
           <div class="sr-kpi"><b>4.7</b><span>공략 기준</span></div>
@@ -714,6 +859,83 @@
               상위 파티 대부분을 차지하고, 기억은 기억 정령을 쓰는 카스토리스·에버나이트·히아킨 조합이 2인자로 자리했습니다.
               <strong>종말</strong>은 4.8 이후 반디•끝빛과 개척자•종말이 열 예정이라 아직 재적 캐릭터가 없습니다.
             </p>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ======================================================== 초보 가이드 (052-B) -->
+      <section class="nx-panel" id="panel-guide" role="tabpanel" aria-labelledby="tab-guide" hidden>
+        <div class="nx-card">
+          <div class="nx-ch"><h2>초보 가이드 · 시작 순서</h2><small>시작 순서 · 첫 주 · 파티/빌드 · 루틴 동선</small><span class="nx-sp">개척 임무 먼저</span></div>
+          <div class="nx-cb">
+            <ol class="sr-steps">
+              <li><strong>개척 임무(메인 스토리)를 먼저 밉니다.</strong> 개척 레벨과 균형 레벨이 오를수록 재료 스테이지와 주간 콘텐츠가 열립니다. 레벨이 모자라 막히면 일일 훈련과 개척력 소모로 경험치를 채우세요.</li>
+              <li><strong>주력 4명만 정해 키웁니다.</strong> 딜러 1명, 서포터·서브 딜러 2명, 생존 1명이 기본 틀입니다. 재료를 여러 캐릭터에 흩으면 어느 쪽도 강해지지 않습니다.</li>
+              <li><strong>개척력은 상한(300) 아래로 유지합니다.</strong> 6분에 1씩 차고, 넘치면 예비 개척력으로 느리게만 쌓입니다. 초반에는 경험치·신용 포인트와 승급·행적 재료에 먼저 쓰세요.</li>
+              <li><strong>유물 파밍은 균형 레벨이 오른 뒤에.</strong> 초반 유물은 주옵션만 맞으면 충분합니다. 무작위 부옵션을 다듬는 데 개척력을 쓰기 전에 캐릭터·광추·행적을 먼저 올리세요.</li>
+              <li><strong>시뮬레이션 우주는 열리는 대로 주간 보상을 챙깁니다.</strong> 개척력을 쓰지 않고도 성옥과 재료를 주는 주간 수입원입니다.</li>
+            </ol>
+            <p class="sr-note">한 줄 요약 — <strong>스토리로 열고, 4명만 키우고, 개척력은 레벨·행적부터</strong>. 유물은 나중입니다.</p>
+          </div>
+        </div>
+        <div class="nx-card">
+          <div class="nx-ch"><h2>첫 주 할 일</h2><span class="nx-sp">단계별</span></div>
+          <div class="nx-cb">
+            <div class="sr-tw">
+              <table class="sr-table">
+                <thead><tr><th>구간</th><th>할 일</th><th>왜</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>첫날</strong></td><td>개척 임무 진행, 리딤 코드 입력, 주력 4명 선정</td><td>해금과 육성 방향 확정</td></tr>
+                  <tr><td><strong>일일 훈련 해금 후</strong></td><td>활약도 500점을 채워 일일 보상 수령</td><td>성옥의 가장 안정적인 수입</td></tr>
+                  <tr><td><strong>의뢰 파견 해금 후</strong></td><td>긴 파견을 걸어 두고 접속할 때마다 수령·재파견</td><td>접속하지 않는 시간에도 재료 수급</td></tr>
+                  <tr><td><strong>균형 레벨 상승 시</strong></td><td>승급 재료(정체된 허상)와 행적 재료(붉은 꽃받침) 우선 파밍</td><td>레벨 상한을 여는 재료가 먼저</td></tr>
+                  <tr><td><strong>주말·월요일 전</strong></td><td>전쟁의 여운 3회, 시뮬레이션·차분화 우주 주간 보상</td><td>주간 한도는 이월되지 않음</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="sr-note">연료(개척력 회복 아이템)는 균형 레벨이 올라 드롭이 좋아진 뒤에 쓰는 편이 효율적입니다. 초반에는 자연 회복분만으로 충분합니다.</p>
+          </div>
+        </div>
+        <div class="nx-card">
+          <div class="nx-ch"><h2>추천 파티 · 빌드 요약</h2><span class="nx-sp">4인 구조</span></div>
+          <div class="nx-cb">
+            <div class="sr-tw">
+              <table class="sr-table">
+                <thead><tr><th>자리</th><th>역할</th><th>육성 포인트</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>메인 딜러</strong></td><td>버프를 집중받아 파티 화력 대부분 담당</td><td>레벨·광추·핵심 행적을 가장 먼저</td></tr>
+                  <tr><td><strong>서포터</strong></td><td>버프·디버프·행동 순서 조정으로 딜러 지원</td><td>속도를 맞춰 딜러보다 먼저 행동</td></tr>
+                  <tr><td><strong>서브 딜러 / 유동 슬롯</strong></td><td>추가 공격·지속 피해·격파로 화력 보충</td><td>파티 기믹(격파·추공 등)에 맞는 역할</td></tr>
+                  <tr><td><strong>생존 (풍요·보존)</strong></td><td>회복·보호막·디버프 해제로 파티 유지</td><td>생존 스탯과 속도, 필살기 회전</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <ol class="sr-steps">
+              <li><strong>전투 스킬 포인트(SP)는 파티 공용입니다.</strong> 일반 공격으로 모으고 전투 스킬로 쓰는 균형이 맞아야 로테이션이 돌므로, SP를 많이 먹는 딜러에는 SP를 벌어 주는 서포터·생존을 붙이세요.</li>
+              <li><strong>적 약점 속성을 맞추면 강인성이 깎이고 격파로 행동이 밀립니다.</strong> 화력이 부족하게 느껴지면 육성 전에 약점 대응부터 확인하세요.</li>
+              <li><strong>빌드 순서는 레벨·광추·행적 → 유물 주옵션 → 속도·부옵션.</strong> 서포터 속도는 오른쪽 속도 기준표를 참고해 딜러와의 행동 순서를 맞추는 것이 핵심입니다.</li>
+            </ol>
+            <div class="sr-guide-actions">
+              <button type="button" class="sr-btn sm" onclick="switchTab('endgame')">파티 빌더 열기</button>
+              <button type="button" class="sr-btn sm" onclick="switchTab('roster')">도감에서 시너지 파티 보기</button>
+            </div>
+          </div>
+        </div>
+        <div class="nx-card">
+          <div class="nx-ch"><h2>일일 · 주간 루틴 동선</h2><span class="nx-sp">체크는 코드 탭</span></div>
+          <div class="nx-cb">
+            <ol class="sr-steps">
+              <li><strong>접속하면 의뢰 파견 수령·재파견과 우편 확인</strong>부터 합니다.</li>
+              <li><strong>개척력을 소모하면서 일일 훈련 활약도를 채웁니다.</strong> 재료 스테이지를 도는 것만으로 훈련 항목 상당수가 함께 진행됩니다.</li>
+              <li><strong>남은 개척력은 부족한 재료 순서로</strong> — 승급 재료, 행적 재료, 경험치·신용 포인트, 그다음 유물입니다.</li>
+              <li><strong>주간은 전쟁의 여운 3회와 우주 주간 보상부터</strong> 챙기고, 엔드게임 기수 종료가 가까우면 별 보상부터 회수하세요.</li>
+            </ol>
+            <div class="sr-guide-actions">
+              <button type="button" class="sr-btn sm" onclick="switchTab('codes')">루틴 체크·리딤 코드 열기</button>
+              <button type="button" class="sr-btn sm" onclick="switchTab('endgame')">엔드게임 기수 확인</button>
+            </div>
+            <p class="sr-note">출처 — 공개 초보·루틴 가이드를 참고해 자체 문장으로 정리했습니다: <a href="https://gamex.jp/en/hsr-top/hsr-beginner-guide" target="_blank" rel="noopener">GameX Beginner Guide</a> · <a href="https://www.icy-veins.com/honkai-star-rail/dailies" target="_blank" rel="noopener">Icy Veins Dailies and Weeklies</a> · <a href="https://ntgame.com/en/hsr/beginner/" target="_blank" rel="noopener">NTGame Beginner's Guide</a>. 수치·해금 조건은 게임 내 표기가 우선합니다.</p>
           </div>
         </div>
       </section>
@@ -871,6 +1093,8 @@
         </div>
       </section>
 
+      <!-- 정적 사전 렌더링(047-A 확대): 빌드가 요약+도구 목록으로 치환합니다. JS는 이 섹션을 건드리지 않습니다. -->
+      <!--PRERENDER:SUMMARY-->
     </div><!-- /.nx-main -->
 
     <!-- ============================================================== 레일 -->
@@ -943,7 +1167,7 @@
         </div>
         <div class="sr-rail-body">
           <div class="sr-cd">
-            <div class="sr-cd-row"><span>4.7 종료<small>2026-12-23 07:00</small></span><b id="cd-patch">--:--:--</b></div>
+            <div class="sr-cd-row"><span>4.7 종료(예상)<small>2026-12-23 07:00 예상 · 점검 시각 공식 미공지</small></span><b id="cd-patch">--:--:--</b></div>
             <div class="sr-cd-row"><span>종말의 환영 종료<small>2026-12-28 04:59</small></span><b id="cd-as">--:--:--</b></div>
             <div class="sr-cd-row"><span>허구 이야기 종료<small>2027-01-11 04:59</small></span><b id="cd-pf">--:--:--</b></div>
             <div class="sr-cd-row"><span>혼돈의 기억 종료<small>2027-01-25 04:59</small></span><b id="cd-moc">--:--:--</b></div>
@@ -1620,11 +1844,11 @@
     { code: "STARRAILGIFT", reward: "성옥 50 · 여행 가이드 2 · 병 음료 5 · 신용 포인트 10,000", tag: "상시" },
     { code: "NS4DU8AAGXBP", reward: "성옥 50 · 신용 포인트 10,000", tag: "기간 미공개" },
     { code: "AEONAHA", reward: "에이언즈 풍선 2 · 여행 가이드 3", tag: "기간 미공개" },
-    { code: "7B4VU9SSYEVT", reward: "성옥 50 · 신용 포인트 10,000", tag: "12-02 배포" },
-    { code: "2026HYFXOXO", reward: "성옥 60", tag: "호요페어" },
-    { code: "REDVELVETFR1", reward: "성옥 60", tag: "호요페어" }
+    { code: "7B4VU9SSYEVT", reward: "성옥 50 · 신용 포인트 10,000", tag: "12-02 배포" }
   ];
   var CODES_EXPIRED = [
+    { code: "2026HYFXOXO", reward: "성옥 60", until: "2026-12-18 00:59" },
+    { code: "REDVELVETFR1", reward: "성옥 60", until: "2026-12-18 00:59" },
     { code: "HT4DV8SBYFTB", reward: "성옥 100 · 신용 포인트 50,000", until: "2026-12-14 00:59" },
     { code: "7SLDDQTSZESF", reward: "성옥 100 · 여행 가이드 5", until: "2026-12-14 00:59" },
     { code: "4A5DU8BBHXT3", reward: "성옥 100 · 정제한 에테르 4", until: "2026-12-14 00:59" }
@@ -1802,7 +2026,7 @@
 
   /* ---------------------------------------------------------------- 탭 */
   var currentTab = "roster";
-  var TABS = ["roster", "endgame", "codes"];
+  var TABS = ["roster", "guide", "endgame", "codes"];
   window.switchTab = function (name) {
     if (!name) return;
     currentTab = name;
@@ -2167,7 +2391,7 @@
     MODES.forEach(function (m) {
       html += '<div class="sr-mode is-live">' +
         '<div class="sr-mode-h"><h3>' + esc(m.name) + '</h3><span class="mono">' + esc(m.cycle) + "</span></div>" +
-        '<p class="mono" style="font-size:10.5px;color:var(--text-3)">' + esc(m.period) + "</p>" +
+        '<p class="mono" style="font-size:11.5px;color:var(--text-3)">' + esc(m.period) + "</p>" +
         "<p>" + esc(m.desc) + "</p>" +
         '<div class="sr-mode-buff"><b>이번 기수</b> ' + esc(m.buff) + "</div>" +
         '<div class="sr-mode-team">' +

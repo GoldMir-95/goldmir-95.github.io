@@ -124,6 +124,76 @@
     } catch (error) {}
   })();
 
+/* --- 045-A: '전체 게임' 메가메뉴 맨 위 '내 게임·최근 방문' 행 ---
+   홈 개인화 바는 홈에서만 보입니다. 즐겨찾기(nexa:favs:v1)·최근 방문(nexa:visited:v1)이
+   있으면 어느 페이지에서든 메가메뉴를 열어 한 번에 내 게임으로 이동하게 합니다.
+   기록이 없으면 행 자체를 숨긴 채로 둡니다(빈 행·안내 문구 없음). */
+(function megaMine() {
+  "use strict";
+  var MAX_MINE = 6;
+
+  /* 순수 함수 — 저장 배열을 받아 표시할 항목만 추립니다(즐겨찾기 먼저, 주소 중복 제거,
+     지금 보고 있는 페이지는 제외). 테스트에서 그대로 호출합니다. */
+  function mineItems(favs, visited, currentPath) {
+    var seen = {};
+    var out = [];
+    function push(name, url, color, kind, slug) {
+      var label = String(name || "").trim();
+      var href = String(url || "").trim();
+      if (!label || !href || seen[href] || (slug && seen["slug:" + slug])) return;
+      if (currentPath && href.split("#")[0] === currentPath) return;
+      seen[href] = true;
+      if (slug) seen["slug:" + slug] = true;
+      out.push({ name: label, url: href, color: String(color || ""), kind: kind });
+    }
+    (Array.isArray(favs) ? favs : []).forEach(function (item) {
+      if (item) push(item.name, item.url, item.color, "fav", item.slug);
+    });
+    (Array.isArray(visited) ? visited : []).forEach(function (item) {
+      if (item) push(item.title, item.url, item.color, "visited", item.slug);
+    });
+    return out.slice(0, MAX_MINE);
+  }
+  window.__NXMEGA__ = { mineItems: mineItems };
+
+  try {
+    var row = document.querySelector("[data-nx-mega-mine]");
+    if (!row) return;
+    var read = function (key) {
+      try {
+        var raw = window.localStorage.getItem(key);
+        var list = raw ? JSON.parse(raw) : [];
+        return Array.isArray(list) ? list : [];
+      } catch (error) { return []; }
+    };
+    var escapeHtml = function (value) {
+      return String(value === null || value === undefined ? "" : value)
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    };
+    var items = mineItems(read("nexa:favs:v1"), read("nexa:visited:v1"),
+      (typeof location !== "undefined" && location.pathname) || "");
+    if (!items.length) return;
+    var labelMy = row.getAttribute("data-label-my") || "";
+    var labelVisited = row.getAttribute("data-label-visited") || "";
+    var hasFav = items.some(function (item) { return item.kind === "fav"; });
+    var head = hasFav ? labelMy : labelVisited;
+    row.innerHTML =
+      '<span class="nx-mega-mine-head">' + escapeHtml(head) + "</span>" +
+      '<span class="nx-mega-mine-list">' + items.map(function (item) {
+        var dot = item.color
+          ? '<span class="nx-mega-mine-dot" aria-hidden="true" style="background:' +
+            escapeHtml(item.color) + '"></span>'
+          : "";
+        var star = item.kind === "fav"
+          ? '<span class="nx-mega-mine-star" aria-hidden="true">★</span>' : "";
+        return '<a class="nx-mega-mine-item" href="' + escapeHtml(item.url) + '">' +
+          dot + escapeHtml(item.name) + star + "</a>";
+      }).join("") + "</span>";
+    row.hidden = false;
+  } catch (error) {}
+})();
+
 /* ==========================================================================
    이용자 행동 분석 (P2 #17) — nexa:analytics:v1
    --------------------------------------------------------------------------

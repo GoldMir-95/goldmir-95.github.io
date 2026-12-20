@@ -38,7 +38,7 @@
     --line-2: rgba(255, 255, 255, 0.15);
     --text: #e9eef6;
     --text-2: #9fb0c6;
-    --text-3: #6b7d94;
+    --text-3: #798a9e;
     --gold: #60a5fa;      /* 공통 크롬이 쓰는 액센트 토큰 = 원신 별빛 하늘색 */
     --gold-2: #bcdcff;
     --gold-soft: rgba(96, 165, 250, 0.12);
@@ -74,17 +74,17 @@
     --line-2: rgba(12, 26, 44, 0.2);
     --text: #0f1c2a;
     --text-2: #445a70;
-    --text-3: #6a7f95;
+    --text-3: #5c6e82;
     --gold: #1f6db3;
     --gold-2: #155a94;
     --gold-soft: rgba(31, 109, 179, 0.09);
     --el-pyro: #c94a2c;
     --el-hydro: #1874b8;
-    --el-dendro: #4d8f1b;
+    --el-dendro: #427a17;
     --el-electro: #6b45c4;
-    --el-cryo: #1a8ea6;
-    --el-geo: #9a7017;
-    --el-anemo: #0f8a72;
+    --el-cryo: #16768b;
+    --el-geo: #8c6615;
+    --el-anemo: #0d7a65;
     --shadow: 0 16px 34px -26px rgba(10, 26, 38, 0.4);
   }
 
@@ -125,7 +125,7 @@
     background: linear-gradient(180deg, rgba(96, 165, 250, 0.08), transparent 78%); }
   .gi-hero-inner { display: grid; grid-template-columns: minmax(0, 1fr) auto;
     align-items: end; gap: 22px; padding: 26px 0 20px; }
-  .gi-eyebrow { font-size: 10.5px; font-weight: 800; letter-spacing: .14em;
+  .gi-eyebrow { font-size: 11.5px; font-weight: 800; letter-spacing: .14em;
     text-transform: uppercase; color: var(--gold); }
   .gi-hero h1 { margin-top: 7px; font-size: clamp(21px, 2.6vw, 27px);
     font-weight: 800; letter-spacing: -.035em; }
@@ -136,15 +136,15 @@
   .gi-kpi { display: flex; align-items: baseline; gap: 6px; padding: 5px 11px;
     border-radius: 999px; border: 1px solid var(--line); background: var(--panel); }
   .gi-kpi b { font-family: var(--mono); font-size: 13px; font-weight: 800; color: var(--gold-2); }
-  .gi-kpi span { font-size: 10.5px; font-weight: 600; color: var(--text-3); }
+  .gi-kpi span { font-size: 11.5px; font-weight: 600; color: var(--text-3); }
   .gi-hero-side { display: flex; flex-direction: column; gap: 7px; align-items: flex-end; }
   .gi-version-tag { padding: 10px 14px; border-radius: var(--radius-sm);
     border: 1px solid rgba(96, 165, 250, 0.34); background: rgba(96, 165, 250, 0.1);
     text-align: right; min-width: 218px; }
-  .gi-version-tag span { display: block; font-size: 9.5px; font-weight: 800;
+  .gi-version-tag span { display: block; font-size: 10.5px; font-weight: 800;
     letter-spacing: .12em; text-transform: uppercase; color: var(--gold); }
   .gi-version-tag b { display: block; margin-top: 2px; font-size: 13px; }
-  .gi-version-tag small { display: block; margin-top: 3px; font-size: 11px; color: var(--text-3); }
+  .gi-version-tag small { display: block; margin-top: 3px; font-size: 11.5px; color: var(--text-3); }
   @media (max-width: 880px) {
     .gi-hero-inner { grid-template-columns: 1fr; gap: 14px; }
     .gi-hero-side { align-items: flex-start; }
@@ -155,7 +155,12 @@
   .gi-note { margin: 10px 0 0; font-size: 11.2px; line-height: 1.6; color: var(--text-3); }
   .gi-note strong { color: var(--text-2); font-weight: 700; }
   .gi-note a { color: var(--gold-2); }
-  .gi-note code { font-family: var(--mono); font-size: 10.8px; padding: 1px 4px;
+
+  .gi-steps { margin: 0; padding-left: 20px; font-size: 12.5px; line-height: 1.75; color: var(--text-2); }
+  .gi-steps li { margin: 3px 0; }
+  .gi-steps strong { color: var(--text); }
+  .gi-guide-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .gi-note code { font-family: var(--mono); font-size: 11.5px; padding: 1px 4px;
     border-radius: 4px; background: rgba(255, 255, 255, .05); color: var(--text-2); }
 
   /* ------------------------------------------------------------ 검색 · 필터 */
@@ -173,7 +178,7 @@
 
   .gi-filters { display: grid; gap: 6px; }
   .gi-frow { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
-  .gi-flabel { width: 30px; flex: none; font-size: 9.5px; font-weight: 800; letter-spacing: .08em;
+  .gi-flabel { width: 30px; flex: none; font-size: 10.5px; font-weight: 800; letter-spacing: .08em;
     text-transform: uppercase; color: var(--text-3); }
   .gi-chip { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px;
     border-radius: 999px; border: 1px solid var(--line-2); background: var(--panel-2);
@@ -183,7 +188,7 @@
   .gi-chip.active { color: var(--gold-2); border-color: rgba(96, 165, 250, 0.42);
     background: var(--gold-soft); }
   .gi-chip .glyph { color: var(--el, currentColor); }
-  .gi-chip .n { font-family: var(--mono); font-size: 9.5px; opacity: .7; }
+  .gi-chip .n { font-family: var(--mono); font-size: 10.5px; opacity: .85; }
 
   /* ------------------------------------------------------------------ 도감 */
   .gi-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(172px, 1fr)); gap: 8px; }
@@ -207,10 +212,10 @@
   .gi-card-id { min-width: 0; flex: 1; }
   .gi-name { display: block; font-size: 13.2px; font-weight: 750; letter-spacing: -.01em;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .gi-en { display: block; font-family: var(--mono); font-size: 9.3px; letter-spacing: .03em;
+  .gi-en { display: block; font-family: var(--mono); font-size: 10.5px; letter-spacing: .03em;
     text-transform: uppercase; color: var(--text-3);
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .gi-tier { flex: none; font-family: var(--mono); font-size: 9.5px; font-weight: 800;
+  .gi-tier { flex: none; font-family: var(--mono); font-size: 10.5px; font-weight: 800;
     padding: 1px 6px; border-radius: 999px; border: 1px solid var(--line-2); color: var(--text-3); }
   .gi-tier.t0 { color: #07141a; background: var(--gold); border-color: transparent; }
   .gi-tier.t05 { color: var(--gold-2); border-color: rgba(96, 165, 250, .45); background: var(--gold-soft); }
@@ -220,7 +225,7 @@
   html[data-theme="light"] .gi-tier.t0 { color: #fff; }
   .gi-card-meta { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 4px; }
   .gi-mini { display: inline-flex; align-items: center; gap: 3px; padding: 1px 6px;
-    border-radius: 999px; border: 1px solid var(--line); font-size: 9.8px; font-weight: 700;
+    border-radius: 999px; border: 1px solid var(--line); font-size: 10.5px; font-weight: 700;
     color: var(--text-2); background: rgba(255, 255, 255, .03); }
   .gi-mini.el { color: var(--el); border-color: color-mix(in srgb, var(--el) 38%, transparent); }
   .gi-mini.role { color: var(--text-3); }
@@ -233,7 +238,7 @@
     background: var(--panel-2); }
   .gi-rx-h { display: flex; align-items: center; gap: 6px; margin-bottom: 3px; }
   .gi-rx-h b { font-size: 12.4px; font-weight: 750; }
-  .gi-rx-h .mult { margin-left: auto; font-family: var(--mono); font-size: 11px;
+  .gi-rx-h .mult { margin-left: auto; font-family: var(--mono); font-size: 11.5px;
     font-weight: 800; color: var(--gold-2); }
   .gi-rx p { margin: 0; font-size: 11.2px; line-height: 1.55; color: var(--text-3); }
   .gi-dots { display: inline-flex; gap: 2px; }
@@ -254,11 +259,11 @@
   .gi-slot-ghost { width: 30px; height: 30px; flex: none; display: grid; place-items: center;
     border-radius: 50%; border: 1px dashed var(--line-2); color: var(--text-3); font-size: 13px; }
   .gi-slot-body { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 1px; }
-  .gi-slot-no { font-family: var(--mono); font-size: 9.2px; font-weight: 800;
+  .gi-slot-no { font-family: var(--mono); font-size: 10.5px; font-weight: 800;
     letter-spacing: .09em; color: var(--text-3); }
   .gi-slot-name { font-size: 12.6px; font-weight: 750; white-space: nowrap;
     overflow: hidden; text-overflow: ellipsis; }
-  .gi-slot-meta { font-size: 10.2px; color: var(--text-3); white-space: nowrap;
+  .gi-slot-meta { font-size: 11.5px; color: var(--text-3); white-space: nowrap;
     overflow: hidden; text-overflow: ellipsis; }
   .gi-slot-x { flex: none; border: 0; background: none; color: var(--text-3); cursor: pointer;
     font-size: 13px; line-height: 1; padding: 2px 3px; }
@@ -279,7 +284,7 @@
   .gi-syn { display: flex; align-items: baseline; gap: 8px; padding: 8px 10px;
     border-radius: var(--radius-sm); border: 1px solid var(--line);
     background: var(--panel-2); font-size: 11.8px; line-height: 1.6; color: var(--text-2); }
-  .gi-syn b { flex: none; font-size: 10px; font-weight: 800; letter-spacing: .07em;
+  .gi-syn b { flex: none; font-size: 11.5px; font-weight: 800; letter-spacing: .07em;
     text-transform: uppercase; color: var(--gold); }
   .gi-presets { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
 
@@ -305,7 +310,7 @@
     margin-bottom: 7px; }
   .gi-grouphead h3 { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; }
   .gi-grouphead .gi-reset { border: 1px solid var(--line); background: transparent;
-    color: var(--text-3); font-size: 9.8px; font-weight: 700; padding: 2px 8px;
+    color: var(--text-3); font-size: 10.5px; font-weight: 700; padding: 2px 8px;
     border-radius: 999px; cursor: pointer; }
   .gi-grouphead .gi-reset:hover { color: var(--text); }
   .gi-check { display: flex; align-items: flex-start; gap: 9px; padding: 8px 10px;
@@ -316,7 +321,7 @@
   .gi-check input { margin: 3px 0 0; flex: none; width: 14px; height: 14px;
     accent-color: var(--gold); cursor: pointer; }
   .gi-check b { display: block; font-size: 12.2px; font-weight: 700; color: var(--text); }
-  .gi-check span { display: block; font-size: 11px; line-height: 1.55; color: var(--text-3); }
+  .gi-check span { display: block; font-size: 11.5px; line-height: 1.55; color: var(--text-3); }
   .gi-check.is-done { opacity: .55; }
   .gi-check.is-done b { text-decoration: line-through;
     text-decoration-color: rgba(96, 165, 250, .6); }
@@ -325,7 +330,7 @@
     background: rgba(255, 255, 255, .08); overflow: hidden; }
   .gi-meter-bar span { display: block; height: 100%; width: 0; border-radius: 999px;
     background: linear-gradient(90deg, var(--gold), var(--gold-2)); transition: width .25s ease; }
-  .gi-meter b { font-family: var(--mono); font-size: 10.5px; color: var(--text-2); min-width: 52px;
+  .gi-meter b { font-family: var(--mono); font-size: 11.5px; color: var(--text-2); min-width: 52px;
     text-align: right; }
 
   /* ------------------------------------------------------------- 리딤 코드 */
@@ -341,9 +346,9 @@
   .gi-code-main b { display: block; font-family: var(--mono); font-size: 13px; letter-spacing: .03em;
     color: var(--gold-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .gi-code.is-dead .gi-code-main b { color: var(--text-2); text-decoration: line-through; }
-  .gi-code-main span { display: block; margin-top: 2px; font-size: 10.6px; line-height: 1.5;
+  .gi-code-main span { display: block; margin-top: 2px; font-size: 11.5px; line-height: 1.5;
     color: var(--text-3); }
-  .gi-code-badge { flex: none; padding: 2px 8px; border-radius: 999px; font-size: 9.6px;
+  .gi-code-badge { flex: none; padding: 2px 8px; border-radius: 999px; font-size: 10.5px;
     font-weight: 800; letter-spacing: .05em; border: 1px solid rgba(95, 214, 176, .35);
     color: var(--emerald); background: rgba(95, 214, 176, .1); }
   .gi-code.is-soft .gi-code-badge { color: var(--amber); border-color: rgba(234, 182, 90, .35);
@@ -357,7 +362,7 @@
   table.gi-table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 440px; }
   .gi-table th, .gi-table td { padding: 8px 11px; text-align: left; vertical-align: top;
     border-bottom: 1px solid var(--line); }
-  .gi-table thead th { font-size: 10px; font-weight: 800; letter-spacing: .06em;
+  .gi-table thead th { font-size: 11.5px; font-weight: 800; letter-spacing: .06em;
     text-transform: uppercase; color: var(--text-3); background: var(--panel-2); }
   .gi-table tbody tr:last-child td { border-bottom: 0; }
   .gi-table tbody tr:hover { background: rgba(255, 255, 255, .022); }
@@ -369,7 +374,7 @@
     border-bottom: 1px solid var(--line); }
   .gi-rail-head h2 { font-size: 12px; letter-spacing: -.01em; }
   .gi-rail-head .icon { color: var(--gold); }
-  .gi-rail-head .gi-sp { margin-left: auto; font-family: var(--mono); font-size: 10px;
+  .gi-rail-head .gi-sp { margin-left: auto; font-family: var(--mono); font-size: 11.5px;
     color: var(--text-3); }
   .gi-rail-body { padding: 11px 13px; }
   .gi-rail-body > :last-child { margin-bottom: 0; }
@@ -381,10 +386,10 @@
   .gi-cd-row > span { font-size: 11.2px; color: var(--text-2); }
   .gi-cd-row > b { font-family: var(--mono); font-size: 12.5px; font-weight: 800; color: var(--gold-2);
     font-variant-numeric: tabular-nums; }
-  .gi-cd-row small { display: block; font-size: 9.8px; color: var(--text-3); font-weight: 500; }
+  .gi-cd-row small { display: block; font-size: 10.5px; color: var(--text-3); font-weight: 500; }
 
   .gi-field { display: grid; gap: 4px; margin-bottom: 9px; }
-  .gi-field label { font-size: 10.8px; font-weight: 650; color: var(--text-2); }
+  .gi-field label { font-size: 11.5px; font-weight: 650; color: var(--text-2); }
   .gi-field input, .gi-field select { width: 100%; padding: 8px 10px; border-radius: 8px;
     border: 1px solid var(--line-2); background: var(--bg); font-size: 13px;
     font-family: var(--mono); outline: none; }
@@ -400,7 +405,7 @@
     border-radius: 8px; border: 1px solid var(--line); background: var(--panel-2); }
   .gi-res-item .glyph { color: var(--el, var(--gold)); }
   .gi-res-item b { font-size: 11.6px; font-weight: 750; }
-  .gi-res-item span { margin-left: auto; font-size: 10.4px; color: var(--text-3); text-align: right; }
+  .gi-res-item span { margin-left: auto; font-size: 11.5px; color: var(--text-3); text-align: right; }
 
   .gi-pickup { display: grid; gap: 6px; }
   .gi-pick-item { display: flex; align-items: center; gap: 8px; padding: 7px 9px;
@@ -408,9 +413,9 @@
   .gi-pick-dot { width: 6px; height: 6px; border-radius: 50%; flex: none; background: var(--el, var(--gold)); }
   .gi-pick-body { flex: 1; min-width: 0; }
   .gi-pick-body b { display: block; font-size: 12px; font-weight: 750; }
-  .gi-pick-body span { display: block; font-size: 10.2px; color: var(--text-3);
+  .gi-pick-body span { display: block; font-size: 11.5px; color: var(--text-3);
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .gi-pick-w { flex: none; font-family: var(--mono); font-size: 9.4px; color: var(--text-3);
+  .gi-pick-w { flex: none; font-family: var(--mono); font-size: 10.5px; color: var(--text-3);
     text-align: right; max-width: 84px; }
 
   /* --------------------------------------------------------------- 초상화 */
@@ -427,7 +432,7 @@
   .gi-port--sm { width: 32px; height: 32px; border-radius: 50%; }
   .gi-port--sm .gi-port-fb { font-size: 12px; }
   .gi-port--xs { width: 16px; height: 16px; border-radius: 4px; margin-right: 3px; }
-  .gi-port--xs .gi-port-fb { font-size: 8px; }
+  .gi-port--xs .gi-port-fb { font-size: 10.5px; }
   .gi-modal-head .gi-port-wrap { width: 46px; height: 46px; border-radius: 12px; }
   .gi-modal-head .gi-port-fb { font-size: 17px; }
   .gi-pick { display: inline-flex; align-items: center; }
@@ -442,11 +447,11 @@
     border-bottom: 1px solid var(--line); }
   .gi-modal-head .gi-mono { width: 38px; height: 38px; border-radius: 11px; font-size: 16px; }
   .gi-modal-id { flex: 1; min-width: 0; }
-  .gi-modal-id p { margin: 0 0 2px; font-size: 9.8px; font-weight: 800; letter-spacing: .1em;
+  .gi-modal-id p { margin: 0 0 2px; font-size: 10.5px; font-weight: 800; letter-spacing: .1em;
     text-transform: uppercase; color: var(--gold); }
   .gi-modal-id h2 { font-size: 17px; letter-spacing: -.02em; }
   .gi-modal-id small { display: block; margin-top: 2px; font-family: var(--mono);
-    font-size: 10px; color: var(--text-3); }
+    font-size: 11.5px; color: var(--text-3); }
   .gi-modal-x { flex: none; width: 28px; height: 28px; display: grid; place-items: center;
     border-radius: 8px; border: 1px solid var(--line); background: var(--panel-2);
     color: var(--text-2); cursor: pointer; font-size: 13px; line-height: 1; }
@@ -455,18 +460,18 @@
   .gi-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 12px; }
   .gi-block { padding: 11px 12px; border-radius: var(--radius-sm); border: 1px solid var(--line);
     background: var(--panel-2); margin-bottom: 8px; }
-  .gi-block h3 { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 800;
+  .gi-block h3 { display: flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 800;
     letter-spacing: .06em; text-transform: uppercase; color: var(--gold); margin-bottom: 6px; }
   .gi-block p { margin: 0; font-size: 12.2px; line-height: 1.65; color: var(--text-2); }
   .gi-block p + p { margin-top: 4px; }
   .gi-block p b { color: var(--text); font-weight: 700; }
-  .gi-block .gi-k { color: var(--text-3); font-size: 10.8px; }
+  .gi-block .gi-k { color: var(--text-3); font-size: 11.5px; }
   .gi-team { display: flex; flex-wrap: wrap; gap: 5px; }
   .gi-team span { padding: 2px 9px; border-radius: 999px; border: 1px solid var(--line-2);
     font-size: 11.4px; font-weight: 700; color: var(--text-2); }
   .gi-team span.first { color: var(--gold-2); border-color: rgba(96, 165, 250, .4);
     background: var(--gold-soft); }
-  .gi-modal-foot { margin: 4px 0 0; font-size: 10.4px; line-height: 1.6; color: var(--text-3); }
+  .gi-modal-foot { margin: 4px 0 0; font-size: 11.5px; line-height: 1.6; color: var(--text-3); }
   .gi-modal-foot a { color: var(--gold-2); }
 
   /* ------------------------------------------------------------------ 토스트 */
@@ -484,20 +489,157 @@
   .gi-foot-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; }
   .gi-foot-brand { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px;
     font-weight: 700; }
-  .gi-foot-brand .nx-brand-mark { width: 24px; height: 24px; font-size: 11px; border-radius: 7px; }
-  .gi-foot-note { margin: 8px 0 0; max-width: 62ch; font-size: 11px; line-height: 1.6;
+  .gi-foot-brand .nx-brand-mark { width: 24px; height: 24px; font-size: 11.5px; border-radius: 7px; }
+  .gi-foot-note { margin: 8px 0 0; max-width: 62ch; font-size: 11.5px; line-height: 1.6;
     color: var(--text-3); }
   .gi-foot-links { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 9px;
     font-size: 11.2px; color: var(--text-2); }
   .gi-foot-links a:hover { color: var(--gold-2); }
-  .gi-foot-right { font-size: 11px; color: var(--text-3); text-align: right; }
-  .gi-foot-right .mono { font-size: 10.5px; }
+  .gi-foot-right { font-size: 11.5px; color: var(--text-3); text-align: right; }
+  .gi-foot-right .mono { font-size: 11.5px; }
   @media (max-width: 640px) { .gi-foot-right { text-align: left; } }
+
+  /* ===== 054 시각 개선(원신): 053 주요 허브와 같은 언어 — 배너/KPI·카드 깊이·
+     알약 칩 활성 채움·티어 배지·표 지브라+hover·아이콘 확대. 토큰만 사용해
+     다크·라이트 모두 대응. 기능·데이터·JS 무변경. ===== */
+  :root { --radius: 16px; --radius-sm: 12px; }
+  .gi-hero {
+    background:
+      radial-gradient(720px 240px at 88% -30%, color-mix(in srgb, var(--gold) 17%, transparent), transparent 65%),
+      linear-gradient(180deg, var(--gold-soft), transparent 80%);
+  }
+  .gi-hero-inner { padding: 28px 0 22px; }
+  .gi-eyebrow {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 4px 10px; border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--gold) 40%, transparent);
+    background: color-mix(in srgb, var(--gold) 12%, transparent);
+  }
+  .gi-hero h1 { margin-top: 10px; font-size: clamp(26px, 3.4vw, 34px); line-height: 1.18; }
+  .gi-lede { margin-top: 10px; font-size: 13.5px; line-height: 1.65; }
+  .gi-kpis { gap: 8px; margin-top: 16px; }
+  .gi-kpi {
+    align-items: baseline; gap: 7px; padding: 8px 13px; border-radius: 12px;
+    background: color-mix(in srgb, var(--panel) 80%, transparent);
+    box-shadow: var(--nx-shadow-card);
+  }
+  .gi-kpi b { font-size: 20px; line-height: 1.1; }
+  .gi-kpi span { font-size: 11.5px; }
+  .gi-version-tag {
+    border-radius: 12px; box-shadow: var(--nx-shadow-card);
+    background: linear-gradient(160deg, color-mix(in srgb, var(--gold) 16%, transparent), color-mix(in srgb, var(--gold) 6%, transparent));
+  }
+  .gi-version-tag b { font-size: 14.5px; }
+  /* 섹션 제목 위계 */
+  .gi-lede-row h2, .gi-grouphead h3 {
+    display: inline-flex; align-items: center; gap: 9px; letter-spacing: -.02em;
+  }
+  .gi-lede-row h2 { font-size: 15.5px; font-weight: 800; }
+  .gi-lede-row h2::before, .gi-grouphead h3::before {
+    content: ""; flex: none; width: 4px; height: 16px; border-radius: 3px;
+    background: linear-gradient(180deg, var(--gold-2), var(--gold));
+    box-shadow: 0 0 10px color-mix(in srgb, var(--gold) 55%, transparent);
+  }
+  /* 검색·필터 칩 */
+  .gi-search { padding: 9px 14px; box-shadow: var(--nx-shadow-card); }
+  .gi-search:focus-within {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 22%, transparent);
+  }
+  .gi-chip { padding: 6px 13px; font-size: 12px; }
+  .gi-chip.active {
+    font-weight: 800;
+    background: linear-gradient(160deg, color-mix(in srgb, var(--gold) 30%, transparent), color-mix(in srgb, var(--gold) 13%, transparent));
+    border-color: color-mix(in srgb, var(--gold) 55%, transparent);
+    box-shadow: inset 0 -2px 0 var(--gold);
+  }
+  /* 도감 카드 */
+  .gi-grid { gap: 10px; }
+  .gi-card {
+    gap: 8px; padding: 13px 14px; border-radius: var(--radius-sm);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--panel-2) 62%, var(--panel)), var(--panel) 120px);
+    box-shadow: var(--nx-shadow-card);
+    transition: border-color .16s ease, transform .16s ease, box-shadow .16s ease;
+  }
+  .gi-card:hover { transform: translateY(-3px); box-shadow: var(--nx-shadow-lift); }
+  .gi-mono { width: 38px; height: 38px; border-radius: 11px; font-size: 16px;
+    box-shadow: 0 5px 14px -6px rgba(0,0,0,.6), inset 0 0 0 1px rgba(255,255,255,.22); }
+  .gi-name { font-size: 14.5px; font-weight: 800; letter-spacing: -.02em; }
+  .gi-en { font-size: 11.5px; }
+  .gi-tier { padding: 2px 8px; font-size: 11.5px; font-weight: 900; }
+  .gi-tier.t0 { box-shadow: 0 4px 14px -4px color-mix(in srgb, var(--gold) 75%, transparent), inset 0 1px 0 rgba(255,255,255,.55); }
+  .gi-tier.t05 { box-shadow: inset 0 -2px 0 var(--gold); }
+  .gi-mini { padding: 2px 8px; font-size: 11.5px; }
+  /* 파티 슬롯·피커 */
+  .gi-slot { padding: 11px 13px; min-height: 64px; border-radius: var(--radius-sm); }
+  .gi-slot.is-filled { box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--el, var(--gold)) 70%, transparent), var(--nx-shadow-card); }
+  .gi-slot-name { font-size: 13.5px; font-weight: 800; }
+  .gi-pick { padding: 5px 11px; font-size: 12px; }
+  .gi-pick.is-in { font-weight: 800; box-shadow: inset 0 -2px 0 var(--gold); }
+  .gi-btn { padding: 8px 14px; border-radius: 999px; font-size: 12.5px; }
+  .gi-btn.accent { box-shadow: 0 8px 20px -10px color-mix(in srgb, var(--gold) 80%, transparent); font-weight: 800; }
+  /* 루틴 체크·코드 */
+  .gi-check { padding: 10px 12px; border-radius: var(--radius-sm); }
+  .gi-check input { width: 17px; height: 17px; }
+  .gi-check b { font-size: 13px; }
+  .gi-meter-bar { height: 7px; }
+  .gi-code { padding: 13px 14px; border-radius: var(--radius-sm); box-shadow: var(--nx-shadow-card);
+    transition: border-color .15s ease, transform .15s ease, box-shadow .15s ease; }
+  .gi-code:hover { transform: translateY(-2px); box-shadow: var(--nx-shadow-lift); }
+  .gi-code-main b { font-size: 14.5px; }
+  .gi-code-badge { padding: 2px 9px; font-size: 11.5px; }
+  /* 표 지브라+hover */
+  table.gi-table { font-size: 12.5px; }
+  .gi-table th, .gi-table td { padding: 9px 11px; }
+  .gi-table tbody tr:nth-child(even) { background: rgba(127,140,170,.045); }
+  .gi-table tbody tr:hover {
+    background: color-mix(in srgb, var(--gold) 8%, transparent);
+    box-shadow: inset 3px 0 0 var(--gold);
+  }
+  /* 레일·모달 */
+  .gi-rail-head { padding: 13px 15px;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--gold) 8%, transparent), transparent 55%); }
+  .gi-rail-head h2 { font-size: 13.5px; font-weight: 800; }
+  .gi-rail-body { padding: 13px 15px; }
+  .gi-cd-row { padding: 7px 2px; border-radius: 6px; }
+  .gi-cd-row:nth-child(even) { background: rgba(127,140,170,.045); }
+  .gi-cd-row > b { font-size: 13.5px; }
+  .gi-modal-card { border-radius: 18px; }
+  .gi-modal-head { padding: 17px 18px 14px; }
+  .gi-modal-id h2 { font-size: 19px; }
+  .gi-modal-body { padding: 16px 18px 18px; }
+  .gi-block { padding: 13px 14px; border-radius: var(--radius-sm); }
+  .gi-port-wrap { width: 44px; height: 44px; border-radius: 12px;
+    box-shadow: 0 5px 14px -6px rgba(0,0,0,.6), inset 0 0 0 1px color-mix(in srgb, var(--el) 42%, transparent); }
+  .gi-port--sm { width: 36px; height: 36px; }
+  .gi-react { gap: 10px; }
+  .gi-rx { padding: 12px 13px; border-radius: var(--radius-sm); box-shadow: var(--nx-shadow-card);
+    transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease; }
+  .gi-rx:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--gold) 42%, transparent); box-shadow: var(--nx-shadow-lift); }
+  .gi-rx-h b { font-size: 13.5px; }
+  .gi-rx-h .mult { font-size: 13px; }
+  .gi-dot { width: 10px; height: 10px; }
+  @media (max-width: 900px) {
+    .gi-hero-inner { padding: 20px 0 16px; }
+    .gi-hero h1 { font-size: 24px; }
+  }
+  @media (max-width: 640px) {
+    .gi-hero-inner { padding: 16px 0 14px; }
+    .gi-hero h1 { font-size: 22px; }
+    .gi-kpi { padding: 7px 10px; }
+    .gi-kpi b { font-size: 17px; }
+    .gi-card { padding: 11px 12px; }
+    .gi-mono { width: 34px; height: 34px; font-size: 14.5px; }
+    .gi-name { font-size: 13.5px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .gi-card, .gi-code, .gi-chip { transition: none !important; transform: none !important; }
+  }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
 <script src="{{BASE}}/assets/js/nexa-image-system.js?v={{BUILD_ID}}"></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"원신 공략 허브","url":"{{ORIGIN}}{{BASE}}/genshin/","applicationCategory":"GameApplication","operatingSystem":"Web","inLanguage":"ko","description":"원신 현재 7.3 「그녀가 사랑한 세상」(2026-12-16 적용) 공략 허브. 티어·육성 수치는 7.2 기준으로 분리 표기한 캐릭터 50명의 원소·무기·역할·티어 도감, 추천 무기·성유물·목표 스탯, 7원소 반응 배율과 별빛 반응, 4인 파티 빌더·원소 공명, 리딤 코드와 퓨어 레진 완충 계산을 한 페이지에 모은 공략 허브","isPartOf":{"@type":"WebSite","name":"NEXA","url":"{{ORIGIN}}{{BASE}}/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"NEXA","item":"{{ORIGIN}}{{BASE}}/"},{"@type":"ListItem","position":2,"name":"원신 공략","item":"{{ORIGIN}}{{BASE}}/genshin/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"원신 공략의 현재 버전과 티어 기준은 무엇인가요?","acceptedAnswer":{"@type":"Answer","text":"현재 버전은 7.3 「그녀가 사랑한 세상」으로, 2026년 12월 16일 07시(한국 시간) 점검을 거쳐 적용됐습니다. 전반 기원에서는 아나스타샤(얼음·활)와 다니카(번개·양손검)가 등장합니다. 이 페이지의 티어·육성 수치는 7.2 기준으로 분리 표기합니다."}},{"@type":"Question","name":"퓨어 레진 상한과 회복 속도는?","acceptedAnswer":{"@type":"Answer","text":"상한은 200이고 8분에 1씩 회복해 0에서 가득까지 26시간 40분, 하루 180이 회복됩니다. 160 상한은 4.7 버전 이전 수치이며, 상한에 도달하면 회복이 멈춥니다."}},{"@type":"Question","name":"원신 리딤 코드로 지금 쓸 수 있는 것은?","acceptedAnswer":{"@type":"Answer","text":"2026년 12월 15일 기준 두 곳 이상의 코드 트래커가 교차 확인한 코드는 GS73XIABBB, GS73XOQOTQ, ANASTASYA, BDDXLL2RKD9S, AZHGG7H2ZQZS, POYMANSXF877, QYJWFB784MFL, CDOF4X83H7X2, PJ2KEBRAYSRM이고, 상시 코드 GENSHINGIFT가 있습니다. 7.3 특별 방송 코드 THEHEADMAID·CRYOARCHONAFS·THEWORLDSHELOVES는 12월 7일 만료됐습니다."}},{"@type":"Question","name":"촉진과 만개 반응 계수는 얼마인가요?","acceptedAnswer":{"@type":"Answer","text":"격변 반응 계수는 과부하 2.75, 감전 2.0, 초전도 1.5, 확산 0.6, 연소 0.25, 개화 2.0, 만개 3.0, 발화 3.0, 쇄빙 3.0입니다. 격화 반응은 촉진 1.15, 발산 1.25가 기본 피해에 합연산되고, 증발·융해는 원소 부착 순서에 따라 1.5배 또는 2배가 곱해집니다."}}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"원신 공략 허브","url":"{{ORIGIN}}{{BASE}}/genshin/","applicationCategory":"GameApplication","operatingSystem":"Web","inLanguage":"ko","description":"원신 현재 7.3 「그녀가 사랑한 세상」(2026-12-16 적용) 공략 허브. 티어·육성 수치는 7.2 기준으로 분리 표기한 캐릭터 50명의 원소·무기·역할·티어 도감, 추천 무기·성유물·목표 스탯, 7원소 반응 배율과 별빛 반응, 4인 파티 빌더·원소 공명, 리딤 코드와 퓨어 레진 완충 계산을 한 페이지에 모은 공략 허브","isPartOf":{"@type":"WebSite","name":"NEXA","url":"{{ORIGIN}}{{BASE}}/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"NEXA","item":"{{ORIGIN}}{{BASE}}/"},{"@type":"ListItem","position":2,"name":"원신 공략","item":"{{ORIGIN}}{{BASE}}/genshin/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"원신 공략의 현재 버전과 티어 기준은 무엇인가요?","acceptedAnswer":{"@type":"Answer","text":"현재 버전은 7.3 「그녀가 사랑한 세상」으로, 2026년 12월 16일 07시(한국 시간) 점검을 거쳐 적용됐습니다. 전반 기원에서는 아나스타샤(얼음·활)와 다니카(번개·양손검)가 등장합니다. 이 페이지의 티어·육성 수치는 7.2 기준으로 분리 표기합니다."}},{"@type":"Question","name":"퓨어 레진 상한과 회복 속도는?","acceptedAnswer":{"@type":"Answer","text":"상한은 200이고 8분에 1씩 회복해 0에서 가득까지 26시간 40분, 하루 180이 회복됩니다. 160 상한은 4.7 버전 이전 수치이며, 상한에 도달하면 회복이 멈춥니다."}},{"@type":"Question","name":"원신 리딤 코드로 지금 쓸 수 있는 것은?","acceptedAnswer":{"@type":"Answer","text":"2026년 12월 20일 확인 기준 코드는 GS73XIABBB, GS73XOQOTQ, ANASTASYA, BDDXLL2RKD9S, QYJWFB784MFL, PJ2KEBRAYSRM이고, 상시 코드 GENSHINGIFT가 있습니다. AZHGG7H2ZQZS·CDOF4X83H7X2는 일부 추적기가 만료로 분류해 만료 확인 중입니다. POYMANSXF877은 12월 16일, 7.3 특별 방송 코드 THEHEADMAID·CRYOARCHONAFS·THEWORLDSHELOVES는 12월 7일 만료됐습니다."}},{"@type":"Question","name":"촉진과 만개 반응 계수는 얼마인가요?","acceptedAnswer":{"@type":"Answer","text":"격변 반응 계수는 과부하 2.75, 감전 2.0, 초전도 1.5, 확산 0.6, 연소 0.25, 개화 2.0, 만개 3.0, 발화 3.0, 쇄빙 3.0입니다. 격화 반응은 촉진 1.15, 발산 1.25가 기본 피해에 합연산되고, 증발·융해는 원소 부착 순서에 따라 1.5배 또는 2배가 곱해집니다."}}]}]}</script>
 </head>
 <body>
 
@@ -562,6 +704,8 @@
     <div class="nx-tabs" role="tablist" aria-label="원신 화면">
       <button type="button" class="nx-tab" role="tab" data-tab="roster" id="tab-roster"
               aria-selected="true" aria-controls="panel-roster" onclick="switchTab('roster')">캐릭터 도감 <small id="tabcount-roster">50명</small></button>
+      <button type="button" class="nx-tab" role="tab" data-tab="guide" id="tab-guide"
+              aria-selected="false" aria-controls="panel-guide" onclick="switchTab('guide')">초보 가이드 <small>시작 순서·첫 주</small></button>
       <button type="button" class="nx-tab" role="tab" data-tab="reactions" id="tab-reactions"
               aria-selected="false" aria-controls="panel-reactions" onclick="switchTab('reactions')">원소 반응 <small>4인 파티 빌더</small></button>
       <button type="button" class="nx-tab" role="tab" data-tab="codes" id="tab-codes"
@@ -579,7 +723,7 @@
         <h1>원신 <em>공략 허브</em></h1>
         <p class="gi-lede">
           캐릭터 50명의 원소·무기·역할·티어를 한 화면에서 보고, 카드를 눌러 추천 무기·성유물 4세트·주옵/부옵·목표 스탯과 파티 조합을 확인하세요.
-          7원소 반응 배율과 별빛 반응은 반응 탭에, 파티는 4인 빌더로 짜고, 퓨어 레진 완충 시각과 리딤 코드는 오른쪽 패널에서 바로 봅니다.
+          처음 시작한다면 초보 가이드 탭에서 시작 순서와 첫 주 할 일을 먼저 보고, 7원소 반응 배율과 별빛 반응은 반응 탭에, 파티는 4인 빌더로 짜며, 퓨어 레진 완충 시각과 리딤 코드는 오른쪽 패널에서 바로 봅니다.
         </p>
         <div class="gi-kpis">
           <div class="gi-kpi"><b>7.3</b><span>현재 버전</span></div>
@@ -665,6 +809,83 @@
               원소는 적 내성과 파티 버프(내성 감소·피해 보너스)를 맞추는 기준입니다. 같은 원소 2명을 넣으면 원소 공명이 켜지므로,
               딜러 원소를 정한 뒤 서포터 원소를 맞추는 순서가 편합니다. 원소 공명 8종 효과는 오른쪽 패널에 요약해 두었습니다.
             </p>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ======================================================== 초보 가이드 (052-B) -->
+      <section class="nx-panel" id="panel-guide" role="tabpanel" aria-labelledby="tab-guide" hidden>
+        <div class="nx-card">
+          <div class="nx-ch"><h2>초보 가이드 · 시작 순서</h2><small>시작 순서 · 첫 주 · 파티/빌드 · 루틴 동선</small><span class="nx-sp">마신 임무 먼저</span></div>
+          <div class="nx-cb">
+            <ol class="gi-steps">
+              <li><strong>마신 임무(메인 스토리)를 따라갑니다.</strong> 모험 등급과 시스템 해금이 스토리에 묶여 있어, 초반에는 임무 진행이 가장 빠른 성장입니다.</li>
+              <li><strong>워프 포인트와 일곱 신상은 보이는 대로 켭니다.</strong> 이동 동선이 짧아지고 스태미나 상한도 오릅니다. 길가의 재료는 일단 주워 두세요 — 돌파·요리에 쓰입니다.</li>
+              <li><strong>모험 등급 12부터 일일 의뢰 4개를 매일 끝냅니다.</strong> 캐서린 보고까지 마치면 원석 60과 모험 경험치를 받는 고정 수입입니다.</li>
+              <li><strong>퓨어 레진은 상한(200)에 닿기 전에 씁니다.</strong> 8분에 1씩, 하루 180이 회복됩니다. 시간이 없으면 농축 레진으로 바꿔 두는 것도 방법입니다.</li>
+              <li><strong>성유물 비경 파밍은 모험 등급 45 이후로 미룹니다.</strong> 그 전에는 최고 등급 성유물이 확정으로 나오지 않아 레진 효율이 낮습니다. 초반 레진은 지맥의 꽃(경험치·모라), 특성·무기 재료, 필드 보스 돌파 재료에 쓰세요. 약한 레진도 이때를 위해 아껴 둡니다.</li>
+            </ol>
+            <p class="gi-note">한 줄 요약 — <strong>스토리로 열고, 의뢰로 벌고, 레진은 캐릭터·특성부터</strong>. 성유물은 나중입니다.</p>
+          </div>
+        </div>
+        <div class="nx-card">
+          <div class="nx-ch"><h2>첫 주 할 일</h2><span class="nx-sp">단계별</span></div>
+          <div class="nx-cb">
+            <div class="gi-table-wrap">
+              <table class="gi-table">
+                <thead><tr><th>구간</th><th>할 일</th><th>왜</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>첫날</strong></td><td>마신 임무 프롤로그, 워프·신상 활성화, 리딤 코드 입력</td><td>이동·해금의 기반</td></tr>
+                  <tr><td><strong>모험 등급 12 이후</strong></td><td>일일 의뢰 4개 + 캐서린 보고를 매일</td><td>원석 60 고정 수입</td></tr>
+                  <tr><td><strong>탐사 파견 해금 후</strong></td><td>파견을 걸어 두고 접속할 때마다 수령·재파견</td><td>놀고 있는 캐릭터로 재료 수급</td></tr>
+                  <tr><td><strong>주중</strong></td><td>요일별 특성·무기 재료 비경, 필드 보스 돌파 재료</td><td>요일 로테이션을 놓치지 않기</td></tr>
+                  <tr><td><strong>주말·월요일 전</strong></td><td>주간 보스 3회(할인 구간), 평판 의뢰·현상금, 기행 주간 경험치</td><td>주간 한도는 이월되지 않음</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="gi-note">특성·무기 재료 비경은 요일마다 열리는 종류가 다르고 일요일에는 모두 열립니다. 주력 캐릭터 재료 요일을 먼저 확인해 레진을 배분하세요.</p>
+          </div>
+        </div>
+        <div class="nx-card">
+          <div class="nx-ch"><h2>추천 파티 · 빌드 요약</h2><span class="nx-sp">4인 구조</span></div>
+          <div class="nx-cb">
+            <div class="gi-table-wrap">
+              <table class="gi-table">
+                <thead><tr><th>자리</th><th>역할</th><th>육성 포인트</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>메인 딜러</strong></td><td>필드에 오래 머물며 반응을 일으키거나 피해 집중</td><td>레벨·무기·핵심 특성을 가장 먼저</td></tr>
+                  <tr><td><strong>서브 딜러</strong></td><td>스킬만 쓰고 교체, 대기 중에도 원소 부착·피해</td><td>원소 폭발을 매 로테이션 돌릴 충전 효율</td></tr>
+                  <tr><td><strong>서포터</strong></td><td>버프·내성 감소·적 모으기로 파티 화력 증폭</td><td>버프 유지에 필요한 스탯·충전 우선</td></tr>
+                  <tr><td><strong>생존 (힐·보호막)</strong></td><td>회복·보호막으로 로테이션이 끊기지 않게 유지</td><td>생존 스탯과 충전 효율</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <ol class="gi-steps">
+              <li><strong>파티는 반응부터 정합니다.</strong> 메인 딜러의 원소를 정하고, 그 원소와 반응하는 서브 딜러를 붙인 뒤, 남은 자리를 서포터와 생존으로 채우세요. 같은 원소 2명의 원소 공명도 함께 확인합니다.</li>
+              <li><strong>전투 순서는 보조 원소 먼저, 메인 폭발은 마지막.</strong> 적에게 원소를 묻힌 뒤 메인 딜러가 반응을 터뜨려야 증폭 효과를 온전히 받습니다.</li>
+              <li><strong>빌드 순서는 레벨·무기·특성 → 성유물 주옵션 → 부옵션.</strong> 성유물은 세트 효과와 주옵션이 맞으면 초반에는 충분하고, 부옵션 다듬기는 모험 등급 45 이후의 일입니다.</li>
+            </ol>
+            <div class="gi-guide-actions">
+              <button type="button" class="gi-btn sm" onclick="switchTab('reactions')">파티 빌더·반응표 열기</button>
+              <button type="button" class="gi-btn sm" onclick="switchTab('roster')">도감에서 추천 조합 보기</button>
+            </div>
+          </div>
+        </div>
+        <div class="nx-card">
+          <div class="nx-ch"><h2>일일 · 주간 루틴 동선</h2><span class="nx-sp">체크는 코드 탭</span></div>
+          <div class="nx-cb">
+            <ol class="gi-steps">
+              <li><strong>접속하면 탐사 파견 수령·재파견과 우편 확인</strong>부터 합니다.</li>
+              <li><strong>일일 의뢰 4개를 끝내고 캐서린에게 보고</strong>합니다. 의뢰 지역은 익숙한 곳으로 고정하면 동선이 짧아집니다.</li>
+              <li><strong>레진을 비웁니다.</strong> 그날 열리는 특성·무기 재료, 부족한 돌파 재료, 모자라면 지맥의 꽃 순서로 쓰면 낭비가 없습니다.</li>
+              <li><strong>주간은 주간 보스 3회 할인 구간부터</strong> 쓰고, 평판·기행 주간 한도를 확인합니다. 나선비경과 환상극은 초기화 주기에 맞춰 몰아서 도전하세요.</li>
+            </ol>
+            <div class="gi-guide-actions">
+              <button type="button" class="gi-btn sm" onclick="switchTab('codes')">루틴 체크·리딤 코드 열기</button>
+              <button type="button" class="gi-btn sm" onclick="switchTab('reactions')">원소 반응 확인</button>
+            </div>
+            <p class="gi-note">출처 — 공개 초보·루틴 가이드를 참고해 자체 문장으로 정리했습니다: <a href="https://www.mas4games.com/en/news/genshin-impact-daily-commissions-and-resin" target="_blank" rel="noopener">MAS4Games 일일 의뢰·레진 가이드</a> · <a href="https://gamewith.net/genshin-impact/article/show/22379" target="_blank" rel="noopener">GameWith Daily To Do's</a> · <a href="https://levelcrux.com/ko/genshin-impact/best-team/" target="_blank" rel="noopener">LevelCrux 파티 구성 가이드</a>. 수치·해금 조건은 게임 내 표기가 우선합니다.</p>
           </div>
         </div>
       </section>
@@ -780,14 +1001,14 @@
         <div class="nx-card">
           <div class="nx-ch">
             <h2>리딤 코드</h2>
-            <small id="codes-checked">2026-12-15 교차 확인</small>
+            <small id="codes-checked">2026-12-20 확인</small>
             <span class="nx-sp">누르면 복사</span>
           </div>
           <div class="nx-cb">
             <div id="code-active"></div>
-            <h3 style="margin:14px 0 7px;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3)">제보만 된 코드 (동작 미확인)</h3>
+            <h3 style="margin:14px 0 7px;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3)">제보만 된 코드 (동작 미확인)</h3>
             <div id="code-soft"></div>
-            <h3 style="margin:14px 0 7px;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3)">만료된 코드 (참고)</h3>
+            <h3 style="margin:14px 0 7px;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3)">만료된 코드 (참고)</h3>
             <div id="code-expired"></div>
             <p class="gi-note">
               교환은 공식 웹 교환소(<strong>genshin.hoyoverse.com/gift</strong>)에서 HoYoverse 통행증으로 로그인한 뒤 하거나,
@@ -864,6 +1085,8 @@
         </div>
       </section>
 
+      <!-- 정적 사전 렌더링(047-A 확대): 빌드가 요약+도구 목록으로 치환합니다. JS는 이 섹션을 건드리지 않습니다. -->
+      <!--PRERENDER:SUMMARY-->
     </div><!-- /.nx-main -->
     <!-- ============================================================= 레일 -->
     <aside class="nx-rail" aria-label="리딤 코드 · 퓨어 레진 · 원소 공명 · 픽업">
@@ -1343,10 +1566,9 @@
     { code: "GS73XOQOTQ", note: "2026-12-09 공식 게시 · 만료일 미표기", reward: "모라 30,000 · 영웅의 경험 3 · 정제용 마법 광물 5" },
     { code: "ANASTASYA", note: "7.3 특별 방송 · 한 추적기는 2027-02-12까지로 표기", reward: "모라 20,000 · 영웅의 경험 2 · 정제용 마법 광물 2" },
     { code: "BDDXLL2RKD9S", note: "2026-12-04 공식 게시 · 만료일 미표기", reward: "원석 60 · 모험가의 경험 5" },
-    { code: "AZHGG7H2ZQZS", note: "2026-11-25 · 만료일 미표기", reward: "모라 10,000 · 모험가의 경험 10 · 정제용 광물 5 · 요리 2종" },
-    { code: "POYMANSXF877", note: "2026-11-20 · 만료일 미표기", reward: "원석 20 · 구현의 수정 160" },
+    { code: "AZHGG7H2ZQZS", note: "2026-11-25 · 만료 확인 중(일부 추적기 만료 분류)", reward: "모라 10,000 · 모험가의 경험 10 · 정제용 광물 5 · 요리 2종" },
     { code: "QYJWFB784MFL", note: "2026-11-08 · 만료일 미표기", reward: "원석 60 · 모험가의 경험 5" },
-    { code: "CDOF4X83H7X2", note: "2026-11-04 · 만료일 미표기", reward: "모라 10,000 · 모험가의 경험 10 · 정제용 광물 5" },
+    { code: "CDOF4X83H7X2", note: "2026-11-04 · 만료 확인 중(일부 추적기 만료 분류)", reward: "모라 10,000 · 모험가의 경험 10 · 정제용 광물 5" },
     { code: "PJ2KEBRAYSRM", note: "2026-10-23 · 만료 2026-12-29 표기", reward: "원석 60 · 모험가의 경험 5" }
   ];
   var CODES_SOFT = [
@@ -1361,6 +1583,7 @@
     { code: "2BJ64QRZ7RT8", note: "원석 60 계열 · 제보만" }
   ];
   var CODES_DEAD = [
+    { code: "POYMANSXF877", until: "2026-12-16", note: "원석 20 · 구현의 수정 160" },
     { code: "THEHEADMAID", until: "2026-12-07", note: "7.3 방송 · 원석 100 · 모라 50,000" },
     { code: "CRYOARCHONAFS", until: "2026-12-07", note: "7.3 방송 · 원석 100 · 영웅의 경험 5" },
     { code: "THEWORLDSHELOVES", until: "2026-12-07", note: "7.3 방송 · 원석 100 · 정제용 마법 광물 10" },
@@ -1526,7 +1749,7 @@
 
   /* ---------------------------------------------------------------- 탭 */
   var currentTab = "roster";
-  var TAB_NAMES = ["roster", "reactions", "codes"];
+  var TAB_NAMES = ["roster", "guide", "reactions", "codes"];
   window.switchTab = function (name) {
     if (TAB_NAMES.indexOf(name) < 0) return;
     currentTab = name;

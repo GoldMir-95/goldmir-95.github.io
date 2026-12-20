@@ -166,7 +166,7 @@
   font-size: 9.5px; font-weight: 700;
   padding: 1px 5px; border-radius: 999px; border: 1px dashed var(--line-2, var(--border-strong));
 }
-.nx-mega-list a.nx-mega-all { color: var(--text-3, var(--muted-2)); font-size: 11px; font-weight: 700; }
+.nx-mega-list a.nx-mega-all { color: var(--text-3, var(--muted-2)); font-size: 11.5px; font-weight: 700; }
 .nx-mega-list a.nx-mega-all:hover { color: var(--text-2, var(--muted)); }
 .nx-mega-foot {
   display: flex; justify-content: flex-end;
@@ -182,7 +182,7 @@
   border: 1px solid var(--line-2, var(--border-strong));
   background: var(--gold-soft, var(--accent-soft));
   color: var(--gold-2, var(--accent));
-  font-size: 11px; font-weight: 700; white-space: nowrap;
+  font-size: 11.5px; font-weight: 700; white-space: nowrap;
   transition: color 0.18s ease, border-color 0.18s ease, background-color 0.18s ease, transform 0.18s ease;
 }
 .nx-chip strong { font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; }
@@ -360,7 +360,7 @@ body[data-page="hub"] .nx-top:not(.is-scrolled) .nx-search-btn { display: none; 
 .nx-tab--back { margin-left: auto; color: var(--text-3, var(--muted-2)); font-weight: 600; }
 .nx-tabbar-meta {
   margin-left: auto; display: flex; align-items: center; gap: 8px;
-  font-size: 11px; color: var(--text-3, var(--muted-2)); white-space: nowrap;
+  font-size: 11.5px; color: var(--text-3, var(--muted-2)); white-space: nowrap;
 }
 @media (max-width: 760px) { .nx-tabbar-meta.is-text { display: none; } }
 
@@ -397,7 +397,7 @@ body[data-page="hub"] .nx-top:not(.is-scrolled) .nx-search-btn { display: none; 
   padding: 22px 0 18px;
 }
 .nx-eyebrow {
-  font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase;
+  font-size: 11.5px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase;
   color: var(--gold, var(--accent));
 }
 .nx-strip h1 {
@@ -433,8 +433,8 @@ body[data-page="hub"] .nx-top:not(.is-scrolled) .nx-search-btn { display: none; 
   padding: 11px 14px; border-bottom: 1px solid var(--line, var(--border));
 }
 .nx-ch h2, .nx-ch h3 { margin: 0; font-size: 13.5px; font-weight: 800; letter-spacing: -.01em; }
-.nx-ch .nx-sp { margin-left: auto; font-size: 11px; color: var(--text-3, var(--muted-2)); }
-.nx-ch small { font-size: 11px; font-weight: 600; color: var(--text-3, var(--muted-2)); }
+.nx-ch .nx-sp { margin-left: auto; font-size: 11.5px; color: var(--text-3, var(--muted-2)); }
+.nx-ch small { font-size: 11.5px; font-weight: 600; color: var(--text-3, var(--muted-2)); }
 .nx-cb { padding: 13px 14px; }
 .nx-cb > :last-child { margin-bottom: 0; }
 
@@ -528,13 +528,13 @@ body[data-page="hub"] .nx-top:not(.is-scrolled) .nx-search-btn { display: none; 
 .nx-check input { margin: 2px 0 0; flex: none; width: 15px; height: 15px; accent-color: var(--gold, var(--accent)); }
 .nx-check .nx-check-body { min-width: 0; }
 .nx-check strong { display: block; font-size: 12.5px; font-weight: 700; }
-.nx-check span { display: block; font-size: 11px; line-height: 1.55; color: var(--text-3, var(--muted-2)); }
+.nx-check span { display: block; font-size: 11.5px; line-height: 1.55; color: var(--text-3, var(--muted-2)); }
 .nx-check.is-done { border-color: var(--line-2, var(--border-strong)); background: color-mix(in srgb, var(--gold-soft, var(--accent-soft)) 62%, transparent); }
 .nx-check.is-done strong { text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--gold, var(--accent)) 70%, transparent); }
 .nx-meter { display: flex; align-items: center; gap: 9px; margin-bottom: 9px; }
 .nx-meter-bar { flex: 1; height: 6px; border-radius: 999px; background: rgba(255, 255, 255, .08); overflow: hidden; }
 .nx-meter-bar span { display: block; height: 100%; width: 0; border-radius: 999px; background: linear-gradient(90deg, var(--gold, var(--accent)), var(--gold-2, var(--accent))); transition: width .25s ease; }
-.nx-meter b { font-family: var(--mono); font-size: 11px; color: var(--text-2, var(--muted)); min-width: 44px; text-align: right; }
+.nx-meter b { font-family: var(--mono); font-size: 11.5px; color: var(--text-2, var(--muted)); min-width: 44px; text-align: right; }
 
 /* 표 */
 .nx-table-wrap { overflow-x: auto; }
@@ -571,7 +571,7 @@ body[data-page="hub"] .nx-top:not(.is-scrolled) .nx-search-btn { display: none; 
 .nx-rail .nx-cb { padding: 11px 13px; }
 .nx-big { display: flex; align-items: baseline; gap: 7px; }
 .nx-big b { font-size: 26px; font-weight: 800; line-height: 1; color: var(--gold-2, var(--accent)); font-variant-numeric: tabular-nums; }
-.nx-big span { font-size: 11px; color: var(--text-3, var(--muted-2)); }
+.nx-big span { font-size: 11.5px; color: var(--text-3, var(--muted-2)); }
 .nx-linklist { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
 .nx-linklist a {
   display: flex; align-items: center; gap: 7px; padding: 7px 8px; border-radius: 8px;
@@ -579,7 +579,18 @@ body[data-page="hub"] .nx-top:not(.is-scrolled) .nx-search-btn { display: none; 
 }
 .nx-linklist a:hover { background: rgba(255, 255, 255, .05); color: var(--text, #e9edf7); }
 .nx-linklist a .nx-sp { margin-left: auto; color: var(--text-3, var(--muted-2)); font-size: 10.5px; font-weight: 700; }
-.nx-crumb { display: flex; flex-wrap: wrap; gap: 6px; font-size: 11px; color: var(--text-3, var(--muted-2)); margin-bottom: 8px; }
+
+/* 정적 사전 렌더링 요약(046-A) — 빌드가 초기 HTML 에 넣는 허브 요약+도구 목록.
+   JS 렌더링 영역과 겹치지 않게 본문 하단에 두고, 링크 터치 영역은 44px 이상. */
+.prerender-summary-text {
+  margin: 0 0 8px; font-size: 12px; line-height: 1.65; color: var(--text-2, var(--muted));
+}
+.prerender-summary .nx-linklist a { min-height: 44px; box-sizing: border-box; }
+.prerender-summary .nx-note { margin-top: 10px; }
+/* 047-A 확대: main.content 허브(LoL·포켓몬)는 flex gap 이 없어 위 간격을 직접 줍니다.
+   nx-main 허브는 gap 이 이미 있어 적용하지 않습니다. */
+.content > .prerender-summary { margin-top: var(--nx-gap, 16px); }
+.nx-crumb { display: flex; flex-wrap: wrap; gap: 6px; font-size: 11.5px; color: var(--text-3, var(--muted-2)); margin-bottom: 8px; }
 .nx-crumb a { color: inherit; }
 .nx-crumb a:hover { color: var(--text, #e9edf7); }
 .nx-crumb span[aria-current] { color: var(--text-2, var(--muted)); }
@@ -634,7 +645,7 @@ body[data-page="hub"] .nx-top:not(.is-scrolled) .nx-search-btn { display: none; 
     flex: 0 1 auto;
     max-width: 100%;
     padding: 6px 10px;
-    font-size: 11px;
+    font-size: 11.5px;
     line-height: 1.3;
     white-space: normal;
     word-break: keep-all;
@@ -730,4 +741,307 @@ body[data-page="hub"] .nx-top:not(.is-scrolled) .nx-search-btn { display: none; 
     transform: none !important;
   }
   .nx-brand:hover .nx-brand-mark { transform: none; filter: none; }
+}
+
+/* 045-A: 메가메뉴 '내 게임·최근 방문' 행 — 기록이 있을 때만 chrome.js 가 채웁니다 */
+.nx-mega-mine {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px;
+  margin: 0 0 10px; padding: 8px 8px 10px;
+  border-bottom: 1px solid var(--line, var(--border));
+}
+.nx-mega-mine[hidden] { display: none; }
+.nx-mega-mine-head {
+  flex: none; font-size: 11.5px; font-weight: 800; letter-spacing: -.01em;
+  color: var(--gold-2, var(--accent));
+}
+.nx-mega-mine-list { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.nx-mega-mine-item {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 10px; border-radius: 999px;
+  border: 1px solid var(--line-2, var(--border-strong));
+  background: rgba(255, 255, 255, .04);
+  font-size: 12px; font-weight: 700; color: var(--text, #e9edf7);
+  white-space: nowrap; text-decoration: none;
+}
+.nx-mega-mine-item:hover { background: rgba(255, 255, 255, .09); }
+.nx-mega-mine-dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+.nx-mega-mine-star { font-size: 10px; color: var(--gold-2, var(--accent)); }
+@media (max-width: 1100px) {
+  .nx-mega-mine { padding: 8px 12px 10px; }
+}
+
+/* 045-B 공통 UX: 터치 영역·가독성·대비·포커스 (감사 notes-b 적용) */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--gold, var(--accent));
+  outline-offset: 2px;
+}
+.nx-skip:focus { min-height: 44px; display: inline-flex; align-items: center; }
+.nx-icon-btn, .nx-nav-toggle { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
+.nx-lang-btn { min-height: 44px; }
+.nx-chip { min-height: 40px; font-size: 12px; display: inline-flex; align-items: center; }
+.nx-games a, .nx-mega-btn { min-height: 40px; display: inline-flex; align-items: center; }
+.nx-mega-list a { min-height: 36px; display: flex; align-items: center; }
+.nx-lang-menu a { min-height: 44px; display: flex; align-items: center; }
+.nx-tab { min-height: 44px; font-size: 13.5px; }
+.nx-seg button { min-height: 44px; font-size: 13px; }
+.nx-linklist a { min-height: 40px; }
+.nx-reset { min-height: 36px; padding: 6px 12px; font-size: 11.5px; }
+.nx-faq summary { min-height: 44px; display: flex; align-items: center; }
+.nx-check { min-height: 44px; }
+.nx-check input { width: 18px; height: 18px; }
+.nx-crumb a, .nx-mega-foot a { display: inline-flex; align-items: center; min-height: 36px; font-size: 12px; }
+.nx-brand-site { font-size: 11.5px; }
+.nx-mega-head small { font-size: 11.5px; }
+.nx-mega-soon small { font-size: 10.5px; }
+.nx-tab small, .nx-seg button small { font-size: 11.5px; }
+.nx-tile p { font-size: 12.5px; line-height: 1.6; }
+.nx-kv > div, .nx-table { font-size: 12.5px; }
+.nx-table thead th { font-size: 11.5px; }
+.nx-note, .nx-dotlist li { font-size: 12.5px; line-height: 1.65; }
+.nx-lede { font-size: 13.5px; line-height: 1.65; }
+.nx-check span { font-size: 12px; }
+.nx-comments-foot { font-size: 12.5px; }
+.nx-tag { font-size: 11.5px; }
+.nx-tab[aria-selected="true"], .nx-seg button[aria-selected="true"] {
+  background: color-mix(in srgb, var(--gold, var(--accent)) 22%, transparent);
+  border-color: var(--gold-line, var(--gold, var(--accent)));
+  color: var(--text, #e9edf7); font-weight: 800;
+}
+.nx-tab[aria-selected="true"] small, .nx-seg button[aria-selected="true"] small { color: inherit; }
+.nx-genretabs { max-width: 100%; overflow-x: auto; scrollbar-width: none;
+  mask-image: linear-gradient(90deg, #000 92%, transparent); }
+html[data-theme="light"] .nx-tag--wait { color: #b45309; }
+/* 독립 허브에서도 쓰는 공통 상태 UI (style.css에서 이식) */
+.nx-state-empty, .nx-state-error, .nx-state-loading {
+  border-radius: var(--nx-radius-sm, 10px);
+  border: 1px solid var(--line, var(--border));
+  background: var(--panel, var(--surface));
+  padding: 1.25rem 1.4rem;
+  color: var(--text-2, var(--muted));
+  font-size: 14px; line-height: 1.55;
+}
+.nx-state-error { color: var(--text, #e9edf7); }
+.nx-state-loading {
+  background: linear-gradient(90deg, var(--panel, var(--surface)) 25%, var(--panel-2, var(--surface-2)) 50%, var(--panel, var(--surface)) 75%);
+  background-size: 200% 100%;
+  animation: nx-shimmer 1.6s ease-in-out infinite;
+}
+@keyframes nx-shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .nx-state-loading { animation: none; } }
+@media (max-width: 1100px) {
+  .nx-games a, .nx-mega-btn, .nx-mega-list a { min-height: 44px; }
+}
+@media (pointer: coarse) {
+  .nx-chip, .nx-games a, .nx-mega-btn, .nx-mega-list a, .nx-linklist a,
+  .nx-reset, .nx-crumb a, .nx-mega-foot a { min-height: 44px; }
+}
+
+/* 046-B 허브 인라인 CSS 잔존 정리: 터치 하한·390px 넘침 가드.
+   독립 허브의 인라인 <style>이 이 파일보다 뒤에 로드돼 같은 특이도에서는 인라인이 이기므로,
+   개별 허브 값을 일일이 고치는 대신 터치 하한만 !important 로 공통 보장합니다.
+   데스크톱(마우스·넓은 폭) 밀도는 건드리지 않고 coarse 포인터/좁은 폭에서만 적용합니다. */
+img, video, canvas { max-width: 100%; }
+pre { max-width: 100%; overflow-x: auto; }
+@media (pointer: coarse), (max-width: 640px) {
+  button, select, summary, [role="button"], [role="tab"],
+  input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="range"]),
+  a[class*="btn"], a[class*="chip"], a[class*="-link"],
+  nav a, .games a, .topnav a, .foot-links a, .fd-fav-setup a, .co-uses a {
+    min-height: 44px !important;
+  }
+  a[class*="btn"], a[class*="chip"], a[class*="-link"],
+  nav a, .games a, .topnav a, .foot-links a, .fd-fav-setup a, .co-uses a {
+    display: inline-flex; align-items: center;
+  }
+  button[class*="close"], button[class*="clear"], button.icon-btn, button.nav-btn {
+    min-width: 44px !important;
+  }
+  input[type="checkbox"], input[type="radio"] {
+    width: 18px !important; height: 18px !important; flex: none;
+  }
+  label:has(> input[type="checkbox"]), label:has(> input[type="radio"]) {
+    min-height: 44px;
+  }
+  /* iOS 포커스 자동 확대 방지: 텍스트 입력만 16px (select 는 좁은 슬롯 잘림 방지 위해 제외) */
+  input[type="text"], input[type="search"], input[type="number"],
+  input:not([type]), textarea {
+    font-size: 16px !important;
+  }
+}
+@media (max-width: 640px) {
+  /* 390px 가로 넘침 최종 가드. clip 은 스크롤 컨테이너를 만들지 않아 sticky 헤더를 깨지 않습니다.
+     표 내부 가로 스크롤(.nx-table-wrap 등)은 그대로 동작합니다. */
+  html, body { overflow-x: clip; }
+}
+
+/* ==========================================================================
+   053-B 주요 허브 UI 시각 개선 — 공통 크롬 레이어
+   카드 깊이감(그라데이션·그림자·상단 하이라이트), 섹션 제목 위계(액센트 바),
+   티어/탭 활성 상태, KPI 칩, 표 지브라, 모바일 스캔성. 토큰만 사용해
+   다크·라이트·게임별 테마에서 모두 같은 구조로 보입니다.
+   ========================================================================== */
+:root {
+  --nx-shell: 1200px;
+  --nx-gap: 18px;
+  --nx-radius: 16px;
+  --nx-radius-sm: 12px;
+  --nx-shadow-card: 0 1px 0 rgba(255, 255, 255, .04) inset, 0 14px 34px -22px rgba(0, 0, 0, .65);
+  --nx-shadow-lift: 0 1px 0 rgba(255, 255, 255, .05) inset, 0 18px 38px -20px rgba(0, 0, 0, .7);
+}
+html[data-theme="light"] {
+  --nx-shadow-card: 0 1px 2px rgba(30, 25, 60, .05), 0 14px 30px -22px rgba(30, 25, 60, .28);
+  --nx-shadow-lift: 0 2px 4px rgba(30, 25, 60, .06), 0 20px 36px -20px rgba(30, 25, 60, .34);
+}
+::selection { background: color-mix(in srgb, var(--gold, var(--accent, #888)) 38%, transparent); }
+
+/* 상단 헤더 — 브랜드를 키우고 현재 게임 표시를 또렷하게 */
+.nx-top { box-shadow: 0 10px 28px -18px rgba(0, 0, 0, .55); }
+.nx-brand-mark { width: 32px; height: 32px; border-radius: 9px; font-size: 13px; }
+.nx-brand-site { font-size: 11.5px; }
+.nx-brand-title { font-size: 15px; font-weight: 800; }
+.nx-games a { padding: 7px 11px; border-radius: 9px; font-size: 13px; }
+.nx-games a[aria-current="page"] {
+  background: color-mix(in srgb, var(--gold, var(--accent)) 20%, transparent);
+  border-color: transparent;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold, var(--accent)) 45%, transparent);
+  font-weight: 800;
+}
+.nx-chip { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold, var(--accent)) 22%, transparent); }
+
+/* 서브탭 — 알약형, 활성은 채움+하단 인디케이터로 한눈에 */
+.nx-tabbar { box-shadow: 0 12px 26px -20px rgba(0, 0, 0, .6); }
+.nx-tabs { gap: 6px; padding-block: 5px; }
+.nx-tab {
+  padding: 8px 15px; border-radius: 999px;
+  border-color: var(--line, var(--border));
+  background: color-mix(in srgb, var(--panel, var(--surface, #12141d)) 72%, transparent);
+  font-size: 13.5px;
+}
+.nx-tab:hover { border-color: var(--line-2, var(--border-strong)); }
+.nx-tab[aria-current="page"],
+.nx-tab[aria-selected="true"],
+.nx-tab.is-active {
+  color: var(--gold-2, var(--accent));
+  background: linear-gradient(160deg,
+    color-mix(in srgb, var(--gold, var(--accent)) 30%, transparent),
+    color-mix(in srgb, var(--gold, var(--accent)) 13%, transparent));
+  border-color: color-mix(in srgb, var(--gold, var(--accent)) 55%, transparent);
+  box-shadow: inset 0 -2px 0 var(--gold, var(--accent)), 0 6px 16px -10px color-mix(in srgb, var(--gold, var(--accent)) 70%, transparent);
+  font-weight: 800;
+}
+
+/* 상단 배너 — 제목 위계와 KPI 칩 */
+.nx-strip {
+  background:
+    radial-gradient(720px 240px at 88% -30%, color-mix(in srgb, var(--gold, var(--accent)) 16%, transparent), transparent 65%),
+    linear-gradient(180deg, var(--gold-soft, var(--accent-soft)), transparent 78%);
+}
+.nx-strip-inner { padding: 28px 0 22px; }
+.nx-eyebrow {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 4px 10px; border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--gold, var(--accent)) 40%, transparent);
+  background: color-mix(in srgb, var(--gold, var(--accent)) 12%, transparent);
+  font-size: 11.5px;
+}
+.nx-strip h1 { margin-top: 10px; font-size: clamp(26px, 3.4vw, 34px); line-height: 1.18; letter-spacing: -.035em; }
+.nx-lede { margin-top: 10px; font-size: 13.5px; }
+.nx-kpis { gap: 8px; margin-top: 16px; }
+.nx-kpis div {
+  align-items: baseline; gap: 7px; padding: 8px 13px; border-radius: 12px;
+  border: 1px solid var(--line, var(--border));
+  background: color-mix(in srgb, var(--panel, var(--surface, #12141d)) 78%, transparent);
+  box-shadow: var(--nx-shadow-card);
+}
+.nx-kpis b { font-size: 23px; line-height: 1.1; }
+.nx-kpis span { font-size: 11.5px; font-weight: 600; }
+.nx-strip-art li {
+  min-width: 72px; padding: 10px 12px; border-radius: 12px;
+  box-shadow: var(--nx-shadow-card); font-size: 11.5px;
+}
+.nx-strip-art li b { font-size: 15px; margin-bottom: 1px; }
+
+/* 카드 — 깊이감과 섹션 제목 위계 */
+.nx-layout { padding: 22px 0 48px; }
+.nx-card {
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--panel-2, var(--surface-2, #171a26)) 55%, var(--panel, var(--surface, #12141d))),
+    var(--panel, var(--surface, #12141d)) 130px);
+  box-shadow: var(--nx-shadow-card);
+}
+.nx-ch {
+  gap: 10px; padding: 14px 17px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--gold, var(--accent)) 7%, transparent), transparent 55%);
+}
+.nx-ch h2, .nx-ch h3 {
+  display: inline-flex; align-items: center; gap: 9px;
+  font-size: 15.5px; font-weight: 800; letter-spacing: -.02em;
+}
+.nx-ch h2::before, .nx-ch h3::before {
+  content: ""; flex: none; width: 4px; height: 17px; border-radius: 3px;
+  background: linear-gradient(180deg, var(--gold-2, var(--accent)), var(--gold, var(--accent)));
+  box-shadow: 0 0 10px color-mix(in srgb, var(--gold, var(--accent)) 55%, transparent);
+}
+.nx-ch .nx-sp { font-size: 11.5px; font-weight: 600; }
+.nx-cb { padding: 16px 17px; }
+.nx-rail .nx-cb { padding: 14px 15px; }
+.nx-big b { font-size: 30px; }
+
+/* 타일·태그·세그먼트 */
+.nx-tile {
+  padding: 13px 14px;
+  background: linear-gradient(165deg, color-mix(in srgb, var(--panel-3, var(--panel-2, #1e1a34)) 60%, var(--panel-2, var(--surface-2, #171a26))), var(--panel-2, var(--surface-2, #171a26)));
+  transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease;
+}
+.nx-tile h3, .nx-tile h4 { font-size: 13.5px; margin-bottom: 5px; }
+a.nx-tile:hover, .nx-tile--accent:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--gold, var(--accent)) 45%, transparent);
+  box-shadow: var(--nx-shadow-lift);
+}
+.nx-tag { padding: 2px 9px; font-size: 11.5px; }
+.nx-seg { padding: 4px; }
+.nx-seg button { padding: 7px 15px; font-size: 13px; }
+.nx-seg button[aria-selected="true"] {
+  color: var(--gold-2, var(--accent));
+  background: linear-gradient(160deg,
+    color-mix(in srgb, var(--gold, var(--accent)) 30%, transparent),
+    color-mix(in srgb, var(--gold, var(--accent)) 13%, transparent));
+  border-color: color-mix(in srgb, var(--gold, var(--accent)) 55%, transparent);
+  box-shadow: inset 0 -2px 0 var(--gold, var(--accent));
+  font-weight: 800;
+}
+
+/* 표·목록 — 지브라와 행 강조로 스캔성 */
+.nx-table th, .nx-table td { padding: 9px 10px; }
+.nx-table thead th { background: color-mix(in srgb, var(--panel-2, var(--surface-2, #171a26)) 80%, transparent); }
+.nx-table tbody tr:nth-child(even) { background: rgba(127, 127, 160, .045); }
+.nx-table tbody tr:hover {
+  background: color-mix(in srgb, var(--gold, var(--accent)) 8%, transparent);
+  box-shadow: inset 3px 0 0 var(--gold, var(--accent));
+}
+.nx-linklist a { padding: 8px 10px; border-radius: 9px; font-size: 12.5px; transition: background-color .15s ease, transform .15s ease, color .15s ease; }
+.nx-linklist a:hover { transform: translateX(2px); }
+.nx-check { padding: 10px 12px; border-radius: var(--nx-radius-sm); }
+.nx-faq details { padding: 11px 13px; border-radius: var(--nx-radius-sm); }
+.nx-note { padding: 11px 13px; border-radius: var(--nx-radius-sm); }
+
+/* 모바일 — 제목·카드 여백을 줄여 첫 화면 밀도 확보, 탭은 가로 스크롤 유지 */
+@media (max-width: 900px) {
+  .nx-strip-inner { padding: 20px 0 16px; }
+  .nx-strip h1 { font-size: 24px; }
+}
+@media (max-width: 640px) {
+  .nx-layout { padding: 14px 0 36px; }
+  .nx-ch { padding: 12px 14px; }
+  .nx-ch h2, .nx-ch h3 { font-size: 14.5px; }
+  .nx-cb { padding: 13px 14px; }
+  .nx-kpis { gap: 6px; }
+  .nx-kpis div { padding: 7px 10px; }
+  .nx-kpis b { font-size: 19px; }
+  .nx-tab { padding: 8px 13px; }
+  .nx-brand-mark { width: 30px; height: 30px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nx-tile, .nx-linklist a { transition: none !important; transform: none !important; }
 }

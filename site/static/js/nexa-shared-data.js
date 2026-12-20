@@ -39,7 +39,7 @@
   /* 활성 목록(만료 확정 EXPIRED 와 별도). ends = expireAt(정확한 시각) 또는 expireDate(날짜만) 또는 빈 값(미정).
      verify = 사용자 오류 제보로 확인 중 · report:"success" = 사용자 사용 성공 제보.
      상태는 아래 classifyCodeStatus 로 파생하므로 별도 상태 필드를 중복 저장하지 않습니다.
-     (2026-12-17 09:40 KST 기준 참고: 공식 확인 20 · 성공 제보 1 · 미검증 10 · 만료 확인 중 6 · 만료 0) */
+     (2026-12-20 재확인 기준 참고: 활성 35건 = 공식 확인 19 · 성공 제보 1 · 미검증 10 · 만료 확인 중 5 · 만료 0. 만료 확정 2건(2026HYFXOXO·REDVELVETFR1)은 EXPIRED로 이동) */
   var ACTIVE = [
     {"g": "silver", "label": "실버 팰리스", "code": "SILVERPALACE1214", "reward": "리액터 결정 1,600 · 온스 30,000 · 〈만물 연구〉 입문편 40 · 음모의 종이 책갈피 40 · 본능의 비밀 상자 10 · 표준 중합 원액 4 · 런칭 장비 3종", "s": "official", "expireAt": "2026-12-22T00:59", "ends": "2026-12-22T00:59", "note": "엘리멘타 정식 출시 프리뷰(12-05) 발표 · 12-14 출시 후부터 · 캐릭터당 1회 · 원문 표기 12-21 23:59(UTC+8)", "src": "https://silverpalace.elementagames.com/ko-kr/news"},
     {"g": "silver", "label": "실버 팰리스", "code": "JPOOH", "reward": "온스 20,000 · 〈만물 연구〉 확장편 2 · 재연의 도금 책갈피 2", "s": "reported", "report": "success", "ends": "", "note": "GamesRadar+(12-15)·게임트렌드가 ‘동작 확인’으로 소개 · 아시아 서버 교환 사례 · 엘리멘타 공식 발표는 없음", "src": "https://www.gamesradar.com/games/action-rpg/silver-palace-codes/"},
@@ -65,8 +65,6 @@
     {"g": "genshin", "label": "원신", "code": "QYJWQVRI39BE", "reward": "원석 60 · 모험가의 경험 5", "s": "reported", "ends": "", "note": "QYJW 묶음 제보 코드 · 만료일 미표기", "src": "https://www.digwow.net/"},
     {"g": "genshin", "label": "원신", "code": "KHTQ9H12ZRJO", "reward": "원석 60 · 모험가의 경험 5", "s": "reported", "ends": "", "note": "제보만 · 원석 60 계열", "src": "https://www.digwow.net/"},
     {"g": "wuwa", "label": "명조", "code": "WUTHERINGGIFT", "reward": "별의 소리 50 · 특급 공명 촉진제 2 · 중급 소생 스프레이 2 · 중급 에너지팩 2 · 클램 코인 10,000", "s": "official", "ends": "", "note": "상시 코드 · 만료일 미공지 · 12-17 추적기 3곳(GachaFeed·Lawod·Wiki.gg) 모두 사용 가능 표기 · 일부 계정 제보 있음 · 연각 레벨 2 이상 · 게임 안에서만 입력", "src": "https://gachafeed.moe/ko/wuwa/codes/"},
-    {"g": "starrail", "label": "스타레일", "code": "2026HYFXOXO", "reward": "성옥 60", "s": "official", "expireAt": "2026-12-18T00:59", "ends": "2026-12-18T00:59", "verify": true, "note": "12-11 공개 · 공식 표기 \"Valid until December 17, 2026, at 23:59 (UTC+8)\" → 한국 시간 12-18 00:59 · 일부 계정에서 안 된다는 제보가 있어 확인 중", "src": "https://www.hoyolab.com/article/47760658"},
-    {"g": "starrail", "label": "스타레일", "code": "REDVELVETFR1", "reward": "성옥 60", "s": "official", "expireAt": "2026-12-18T00:59", "ends": "2026-12-18T00:59", "note": "12-11 공개 · 공식 표기 12-17 23:59(UTC+8) → 한국 시간 12-18 00:59 · 2026HYFXOXO와 같은 묶음", "src": "https://www.hoyolab.com/article/47760658"},
     {"g": "starrail", "label": "스타레일", "code": "7B4VU9SSYEVT", "reward": "성옥 50 · 신용 포인트 10,000", "s": "official", "ends": "", "note": "12-02 공식 게시 · 만료일 미표기", "src": "https://gachafeed.moe/ko/hsr/codes/"},
     {"g": "starrail", "label": "스타레일", "code": "STARRAILGIFT", "reward": "성옥 50 · 여행 가이드 2 · 병 음료 5 · 신용 포인트 10,000", "s": "official", "ends": "", "note": "출시부터 이어진 상시 코드 · 계정당 1회", "src": "https://hsr.hoyoverse.com/ko/gift"},
     {"g": "starrail", "label": "스타레일", "code": "OMEGA", "reward": "성옥 60 · 연료 1", "s": "official", "ends": "", "note": "장기 유지 코드 · 우편에 짧은 메시지가 함께 옴", "src": "https://gachafeed.moe/ko/hsr/codes/"},
@@ -82,6 +80,8 @@
 
   /* 만료 확정 기록(참고용). 상태 판정은 classifyCodeStatus 가 s:"dead"·기한 경과로 계산합니다. */
   var EXPIRED = [
+    {"g": "starrail", "label": "스타레일", "code": "2026HYFXOXO", "reward": "성옥 60", "s": "dead", "expireAt": "2026-12-18T00:59", "ends": "2026-12-18T00:59", "note": "12-11 공개 · 공식 표기 \"Valid until December 17, 2026, at 23:59 (UTC+8)\" → 한국 시간 12-18 00:59 · 일부 계정 오류 제보가 있었음 · 2026-12-20 재확인 기준 만료 확정", "src": "https://www.hoyolab.com/article/47760658"},
+    {"g": "starrail", "label": "스타레일", "code": "REDVELVETFR1", "reward": "성옥 60", "s": "dead", "expireAt": "2026-12-18T00:59", "ends": "2026-12-18T00:59", "note": "12-11 공개 · 공식 표기 12-17 23:59(UTC+8) → 한국 시간 12-18 00:59 · 2026HYFXOXO와 같은 묶음 · 2026-12-20 재확인 기준 만료 확정", "src": "https://www.hoyolab.com/article/47760658"},
     {"g": "genshin", "label": "원신", "code": "POYMANSXF877", "reward": "원석 20 · 구현의 수정 160", "s": "dead", "expireAt": "2026-12-16T01:00", "ends": "2026-12-16T01:00", "note": "추적기 DIGWOW 표기 한국 시간 12-16 01:00 마감 · 12-16 01:00에 종료 · 10:00 확인 기준 만료 목록 · 다른 추적기는 기한 미정이었음", "src": "https://www.digwow.net/"},
     {"g": "silver", "label": "실버 팰리스", "code": "SILVERPALACESPB", "reward": "〈만물 연구〉 확장편 3 · 재연의 도금 책갈피 3 · 온스 20,000", "s": "dead", "ends": "", "note": "일부 서버에서 더 이상 교환되지 않는다는 제보 · 12-17 기준 GamesRadar+는 사용 가능 목록에 넣음 · 엘리멘타 공식 발표 없음 · 판정 갈림", "src": "https://metahub.wiki/silver-palace/coupons/"},
     {"g": "genshin", "label": "원신", "code": "THEHEADMAID", "reward": "원석 100 · 모라 50,000", "s": "dead", "expireDate": "2026-12-07", "ends": "2026-12-07", "note": "7.3 특별 방송 · 12-07 13:00 만료", "src": "https://game8.co/games/Genshin-Impact/archives/642585"},
