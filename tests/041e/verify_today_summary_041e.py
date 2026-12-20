@@ -15,6 +15,8 @@
   H. 캘린더 게임 선택(nexa:cal:games)도 관심 게임 출처(피드와 같은 규칙·중복 제거)
   I. 피드 읽음 연동 — storage 이벤트·pageshow·visibilitychange 직후 수가 즉시 줄고, 손상값은 원본 보존
   J. 임박 배지 문구·색이 캘린더 .ttag--imminent 와 같은 형식(마감 임박 · N시간 · 로즈)
+  K. 같은 탭 상태 변경 직후 ‘오늘 할 것’ 즉시 갱신(PR #77 리뷰 회귀)
+     — 첫 즐겨찾기 추가(안내→집계)·마지막 게임 삭제·되돌리기·캘린더 선택 유지·쿠폰 사용 체크/해제·모두 지우기·동기화
 """
 from __future__ import annotations
 
@@ -277,6 +279,134 @@ def main() -> int:
        "[J] 캘린더 밝은 테마 임박 배지 색(#9e1f36)")
     ok('마감 임박 · " + h + "시간' in cal_src or "마감 임박 · " in cal_src, "[J] 캘린더 임박 문구 형식")
     ok('"마감 임박 · " + near.hours + "시간"' in my_src, "[J] MY 임박 문구가 같은 형식(마감 임박 · N시간)")
+
+    # ---------------- K. 같은 탭 상태 변경 직후 ‘오늘 할 것’ 즉시 갱신(PR #77 리뷰 회귀) ----------------
+    K_NOW = ms(2026, 12, 21, 2, 0)  # 실팰 SILVERPALACE1214(12-22 00:59 만료)까지 23시간
+
+    def count_text(c):
+        return H.text_of(c, "today-count")
+
+    def brief(s):
+        return {k: s[k] for k in ("state", "configured", "interest", "total", "rows")}
+
+    # K1. 관심 게임 없음(onboarding) → ‘즐겨찾기 게임 추가하기’로 첫 게임 추가 → 즉시 집계 상태
+    c = my_ctx(K_NOW, {}, with_sync=True)
+    ok(today(c)["state"] == "onboarding" and H.hidden_of(c, "today-empty") is False,
+       "[K] 시작: 즐겨찾기·캘린더 선택 모두 없음 → onboarding 안내", today(c)["state"])
+    H.click_btn(c, {"data-fav-toggle": "silver-palace"})
+    s = today(c)
+    ok(s["state"] == "summary" and s["configured"] is True and s["interest"] == ["silver-palace"],
+       "[K] 첫 게임 추가 직후(새로고침·창 전환·타이머 없이) onboarding → summary 즉시 전환", brief(s))
+    ok(H.hidden_of(c, "today-empty") is True and H.hidden_of(c, "today-card") is False
+       and H.hidden_of(c, "today-rows") is False,
+       "[K] 추가 직후 안내 숨김·요약 카드 표시", (H.hidden_of(c, "today-empty"), H.hidden_of(c, "today-card")))
+    first_hours = s["codes"][0]["hours"] if s["codes"] else None
+    ok([x["code"] for x in s["codes"]] == ["SILVERPALACE1214"] and first_hours == 23,
+       "[K] 추가 직후 쿠폰 집계 1개(23시간) 즉시 반영", s["codes"])
+    html = H.html_of(c, "today-rows")
+    ok('data-today-row="codes"' in html and 'data-today-row="feed"' in html and 'data-today-row="events"' not in html,
+       "[K] 추가 직후 줄 = 쿠폰·피드(실팰 오늘 일정 없음) 즉시 렌더", html[:160])
+    ok(s["total"] == 3 and count_text(c) == "3개",
+       "[K] 추가 직후 상단 합계 3개 = 실제 집계(쿠폰 1+일정 0+피드 2)", (count_text(c), s["total"]))
+    ok('data-today-count="1"' in html and 'data-today-count="2"' in html,
+       "[K] 추가 직후 줄별 배지 수 즉시 갱신(쿠폰 1·피드 2)")
+
+    # 마지막 게임 삭제 → 즉시 onboarding
+    H.click_btn(c, {"data-fav-remove": "silver-palace"})
+    s = today(c)
+    ok(s["state"] == "onboarding" and s["configured"] is False and s["interest"] == [],
+       "[K] 마지막 게임 삭제 직후(같은 탭) 즉시 onboarding", brief(s))
+    ok(H.hidden_of(c, "today-empty") is False and H.hidden_of(c, "today-rows") is True,
+       "[K] 삭제 직후 안내 표시·요약 줄 비움", (H.hidden_of(c, "today-empty"), H.hidden_of(c, "today-rows")))
+    ok(count_text(c) == "—", "[K] 삭제 직후 상단 합계 —", count_text(c))
+
+    # 되돌리기(방금 삭제한 게임 복원) 직후 → 즉시 summary
+    H.click_btn(c, {"data-fav-undo-last": ""})
+    s = today(c)
+    ok(s["state"] == "summary" and s["interest"] == ["silver-palace"]
+       and [x["code"] for x in s["codes"]] == ["SILVERPALACE1214"],
+       "[K] 되돌리기 직후(같은 탭) 즉시 summary·쿠폰 행 복귀", brief(s))
+    ok('data-today-row="codes"' in H.html_of(c, "today-rows") and count_text(c) == "3개" and s["total"] == 3,
+       "[K] 되돌리기 직후 쿠폰 줄·합계 일치", (count_text(c), s["total"]))
+
+    # 담기 되돌리기(추가 취소) → 즉시 onboarding
+    c = my_ctx(K_NOW, {}, with_sync=True)
+    H.click_btn(c, {"data-fav-toggle": "genshin"})
+    ok(today(c)["state"] == "summary", "[K] 원신 추가 직후 summary", today(c)["state"])
+    H.click_btn(c, {"data-fav-undo-last": ""})
+    s = today(c)
+    ok(s["state"] == "onboarding" and s["interest"] == [],
+       "[K] 담기 되돌리기(추가 취소) 직후 즉시 onboarding", brief(s))
+
+    # K2. 즐겨찾기에서 빼도 캘린더에서 계속 선택된 게임은 관심 게임 유지
+    c = my_ctx(K_NOW, {"nexa:favs:v1": favs_raw(["silver-palace"]),
+                       "nexa:cal:games": json.dumps({"silver": True})}, with_sync=True)
+    ok(today(c)["interest"] == ["silver-palace"], "[K] 시작: 즐겨찾기+캘린더 선택 실팰 → 관심 게임 1개")
+    H.click_btn(c, {"data-fav-remove": "silver-palace"})
+    s = today(c)
+    ok(s["state"] == "summary" and s["interest"] == ["silver-palace"],
+       "[K] 즐겨찾기에서 빼도 캘린더 선택 게임은 관심 게임으로 유지", brief(s))
+    ok([x["code"] for x in s["codes"]] == ["SILVERPALACE1214"]
+       and 'data-today-row="codes"' in H.html_of(c, "today-rows") and H.hidden_of(c, "today-empty") is True,
+       "[K] 캘린더 선택 유지 → 쿠폰 요약 유지·안내 아님", s["codes"])
+
+    # K3. 쿠폰 사용 체크·해제 직후 요약 즉시 갱신 (2026-12-21 02:00 KST)
+    c = my_ctx(K_NOW, {"nexa:favs:v1": favs_raw(["silver-palace"])}, with_sync=True)
+    s0 = today(c)
+    ok([x["code"] for x in s0["codes"]] == ["SILVERPALACE1214"] and s0["total"] == 3 and count_text(c) == "3개",
+       "[K] 쿠폰 사용 전: 마감 쿠폰 1개(23시간)·합계 3", brief(s0))
+    c.eval("__fireChange('silver:SILVERPALACE1214', true)")
+    s1 = today(c)
+    ok(s1["codes"] == [],
+       "[K] 사용 체크 직후(타이머·새로고침 없이) 마감 쿠폰 0개", s1["codes"])
+    html1 = H.html_of(c, "today-rows")
+    ok('data-today-row="codes"' not in html1 and 'data-today-row="feed"' in html1,
+       "[K] 사용 체크 직후 쿠폰 행 즉시 사라지고 피드 행만 남음", html1[:160])
+    ok(s1["total"] == 2 and count_text(c) == "2개" and s1["rows"] == 1,
+       "[K] 사용 체크 직후 합계 3→2 즉시 반영", (s1["total"], count_text(c), s1["rows"]))
+    used = json.loads(H.raw(c, "nexa:codes:used") or "{}")
+    ok(used.get("silver:SILVERPALACE1214") is True,
+       "[K] 사용 체크 저장값(nexa:codes:used) 일치", used)
+    c.eval("__fireChange('silver:SILVERPALACE1214', false)")
+    s2 = today(c)
+    first_hours2 = s2["codes"][0]["hours"] if s2["codes"] else None
+    ok([x["code"] for x in s2["codes"]] == ["SILVERPALACE1214"] and first_hours2 == 23,
+       "[K] 사용 해제 직후 마감 쿠폰 1개(23시간) 복귀", s2["codes"])
+    ok('data-today-row="codes"' in H.html_of(c, "today-rows") and s2["total"] == 3 and count_text(c) == "3개",
+       "[K] 사용 해제 직후 쿠폰 행·합계 2→3 즉시 복귀", (s2["total"], count_text(c)))
+
+    # K4. 그 외 같은 탭·동기화 경로 — 모두 지우기, 캘린더 게임 선택 동기화, 숙제 초기화
+    c = my_ctx(K_NOW, {"nexa:favs:v1": favs_raw(["silver-palace"])}, with_sync=True)
+    ok(today(c)["state"] == "summary", "[K] 모두 지우기 전: summary")
+    H.click_btn(c, {"data-wipe-all": ""})
+    H.click_btn(c, {"data-wipe-confirm": ""})
+    s = today(c)
+    ok(s["state"] == "onboarding" and s["interest"] == [] and H.raw(c, "nexa:favs:v1") is None,
+       "[K] MY 기록 모두 지우기 직후 즉시 onboarding", brief(s))
+    ok(H.hidden_of(c, "today-empty") is False and H.hidden_of(c, "today-rows") is True,
+       "[K] 모두 지우기 직후 안내 표시·요약 줄 비움")
+
+    c = my_ctx(K_NOW, {}, with_sync=True)
+    ok(today(c)["state"] == "onboarding", "[K] 캘린더 동기화 전: onboarding")
+    H.set_raw(c, "nexa:cal:games", json.dumps({"silver": True}))
+    c.eval("window.NexaSync.emit('nexa:cal:games')")
+    s = today(c)
+    ok(s["state"] == "summary" and s["interest"] == ["silver-palace"]
+       and [x["code"] for x in s["codes"]] == ["SILVERPALACE1214"],
+       "[K] 캘린더 게임 선택 변경 동기화 직후 즉시 summary", brief(s))
+
+    c = my_ctx(ms(2026, 12, 20, 14, 2), {"nexa:favs:v1": favs_raw(["genshin"])}, with_sync=True)
+    ok([x["id"] for x in today(c)["events"]] == ["g-quest"], "[K] 원신 12-20 동기화 전 오늘 일정 g-quest",
+       today(c)["events"])
+    H.set_raw(c, "nexa:cal:games", json.dumps({"genshin": False}))
+    c.eval("window.NexaSync.emit('nexa:cal:games')")
+    ok(today(c)["events"] == [], "[K] 캘린더에서 원신 감춤 동기화 직후 오늘 일정 즉시 제거", today(c)["events"])
+
+    c = my_ctx(K_NOW, {"nexa:favs:v1": favs_raw(["silver-palace"])}, with_sync=True)
+    H.click_btn(c, {"data-reset-now": ""})
+    s = today(c)
+    ok(s["state"] == "summary" and [x["code"] for x in s["codes"]] == ["SILVERPALACE1214"],
+       "[K] 숙제 초기화(체크 모두 비우기) 뒤에도 요약 유지", brief(s))
 
     print()
     if problems:

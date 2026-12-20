@@ -13,6 +13,9 @@
      다가오는 일정이 지난 일정보다 위
   E. 라이트 테마에서 임박 배지 색(#9e1f36 = rgb(158,31,54)) · 다크 테마(로즈 #ff8f9c)
   F. 피드 빈 상태 다음 행동 문구, 가로 넘침 0px · 콘솔/페이지 오류 0
+  G. 같은 탭 상태 변경 직후 ‘오늘 할 것’ 즉시 갱신(PR #77 리뷰 회귀) —
+     첫 게임 추가(onboarding→summary)·마지막 게임 삭제·되돌리기·캘린더 선택 유지·
+     쿠폰 사용 체크/해제 직후(새로고침·창 전환·타이머 없이) 쿠폰 줄·합계 일치
 """
 from __future__ import annotations
 
@@ -340,6 +343,133 @@ def run_viewport(browser: Browser, base_url: str, vp_name: str, viewport: dict) 
         rec("F_feed_empty_action", "검색어 지우기" in fe["sub"] and any("검색어 지우기" in b for b in fe["buttons"]), fe)
         rec("F_feed_overflow", overflow(page) <= 1, overflow(page))
         rec("F_feed_no_errors", len(errors) == 0, errors[:3])
+    finally:
+        out["errors"].extend(errors)
+        ctx.close()
+
+    # ============================================================ G. 같은 탭 상태 변경 직후 ‘오늘 할 것’ 즉시 갱신(PR #77 리뷰)
+    # G1. 관심 게임 없음 → 첫 즐겨찾기 추가 → 새로고침·창 전환·1분 타이머 없이 즉시 집계 상태
+    ctx, page = new_page(browser, viewport, at=kst(2026, 12, 21, 2, 0))
+    errors = watch_errors(page)
+    try:
+        page.goto(base_url + "/my/", wait_until="domcontentloaded")
+        page.wait_for_function("() => window.__NEXA_TODAY__ && window.__NEXA_TODAY__.get()")
+        st0 = today_state(page)
+        rec("G1_start_onboarding", st0["state"]["state"] == "onboarding" and st0["cardAttr"] == "onboarding"
+            and st0["emptyHidden"] is False and st0["rowsHidden"] is True, (st0["state"], st0["cardAttr"]))
+        page.locator("#today-add-fav").click()
+        page.locator('#fav-add [data-fav-toggle="silver-palace"]').click()
+        st1 = today_state(page)
+        out["G1_after_add"] = st1
+        rec("G1_after_add_summary_immediate", st1["state"]["state"] == "summary" and st1["cardAttr"] == "summary"
+            and st1["cardHidden"] is False and st1["emptyHidden"] is True
+            and st1["state"]["interest"] == ["silver-palace"],
+            (st1["state"], st1["cardAttr"], st1["emptyHidden"]))
+        rows1 = {r["row"]: r for r in st1["rows"]}
+        rec("G1_after_add_rows", sorted(rows1.keys()) == ["codes", "feed"], list(rows1.keys()))
+        rec("G1_after_add_codes_row", rows1.get("codes", {}).get("count") == "1"
+            and "마감 임박 · 23시간" in rows1.get("codes", {}).get("text", "")
+            and "SILVERPALACE1214" in rows1.get("codes", {}).get("text", ""), rows1.get("codes"))
+        rec("G1_after_add_feed_row", rows1.get("feed", {}).get("count") == "2", rows1.get("feed"))
+        total_text = page.locator("#today-count").text_content()
+        rec("G1_after_add_total", total_text == "3개" and st1["state"]["total"] == 3, (total_text, st1["state"]["total"]))
+        rec("G1_overflow", overflow(page) <= 1, overflow(page))
+        # 마지막 게임 삭제 → 즉시 onboarding
+        page.locator('#fav-grid [data-fav-remove="silver-palace"]').click()
+        st2 = today_state(page)
+        out["G1_after_remove"] = st2
+        rec("G1_after_remove_onboarding_immediate", st2["state"]["state"] == "onboarding" and st2["cardAttr"] == "onboarding"
+            and st2["emptyHidden"] is False and st2["rowsHidden"] is True and st2["state"]["interest"] == [],
+            (st2["state"], st2["cardAttr"]))
+        # 되돌리기 → 즉시 summary
+        page.locator("#fav-undo-last").click()
+        st3 = today_state(page)
+        out["G1_after_undo"] = st3
+        rec("G1_after_undo_summary_immediate", st3["state"]["state"] == "summary"
+            and st3["state"]["interest"] == ["silver-palace"]
+            and any(r["row"] == "codes" and r["count"] == "1" for r in st3["rows"])
+            and page.locator("#today-count").text_content() == "3개",
+            (st3["state"], st3["rows"], page.locator("#today-count").text_content()))
+        rec("G1_no_errors", len(errors) == 0, errors[:3])
+    finally:
+        out["errors"].extend(errors)
+        ctx.close()
+
+    # G1b. 즐겨찾기에서 빼도 캘린더에서 계속 선택된 게임은 관심 게임으로 유지
+    ctx, page = new_page(
+        browser, viewport, at=kst(2026, 12, 21, 2, 0),
+        storage={"nexa:favs:v1": json.dumps([{"slug": "silver-palace", "name": "실버 팰리스"}], ensure_ascii=False),
+                 "nexa:cal:games": json.dumps({"silver": True})},
+    )
+    errors = watch_errors(page)
+    try:
+        page.goto(base_url + "/my/", wait_until="domcontentloaded")
+        page.wait_for_function("() => window.__NEXA_TODAY__ && window.__NEXA_TODAY__.get()")
+        page.locator('#fav-grid [data-fav-remove="silver-palace"]').click()
+        st4 = today_state(page)
+        out["G1b"] = st4
+        rec("G1b_cal_interest_kept", st4["state"]["state"] == "summary"
+            and st4["state"]["interest"] == ["silver-palace"]
+            and any(r["row"] == "codes" and r["count"] == "1" for r in st4["rows"])
+            and st4["emptyHidden"] is True, (st4["state"], st4["rows"]))
+        rec("G1b_no_errors", len(errors) == 0, errors[:3])
+    finally:
+        out["errors"].extend(errors)
+        ctx.close()
+
+    # G2. 쿠폰 사용 체크·해제 직후 요약 즉시 갱신 (2026-12-21 02:00 KST · 실팰 SILVERPALACE1214)
+    ctx, page = new_page(
+        browser, viewport, at=kst(2026, 12, 21, 2, 0),
+        storage={"nexa:favs:v1": json.dumps([{"slug": "silver-palace", "name": "실버 팰리스"}], ensure_ascii=False)},
+    )
+    errors = watch_errors(page)
+    try:
+        page.goto(base_url + "/my/", wait_until="domcontentloaded")
+        page.wait_for_function("() => window.__NEXA_TODAY__ && window.__NEXA_TODAY__.get()")
+        st0 = today_state(page)
+        rec("G2_before_codes_1", any(r["row"] == "codes" and r["count"] == "1" for r in st0["rows"])
+            and st0["state"]["total"] == 3 and page.locator("#today-count").text_content() == "3개",
+            (st0["state"], st0["rows"]))
+        page.locator("#tab-codes").click()
+        box = page.locator('#codes-list input[data-used="silver:SILVERPALACE1214"]')
+        rec("G2_checkbox_visible", box.count() == 1 and box.is_visible(), box.count())
+        # 사용 체크 직후 목록이 다시 그려져 이 체크박스는 사라지므로 check() 대신 click() 으로 누릅니다.
+        box.click()
+        st1 = today_state(page)
+        out["G2_after_used"] = st1
+        rec("G2_after_used_codes_0", st1["state"]["codes"] == []
+            and all(r["row"] != "codes" for r in st1["rows"]), st1["state"])
+        rec("G2_after_used_total_2", st1["state"]["total"] == 2
+            and page.locator("#today-count").text_content() == "2개",
+            (st1["state"]["total"], page.locator("#today-count").text_content()))
+        rec("G2_after_used_rows", [r["row"] for r in st1["rows"]] == ["feed"]
+            and st1["rows"][0]["count"] == "2", st1["rows"])
+        used = page.evaluate("JSON.parse(localStorage.getItem('nexa:codes:used') || '{}')")
+        rec("G2_after_used_storage", used.get("silver:SILVERPALACE1214") is True, used)
+        # 해제 직후 — 사용 처리 후 미사용 목록에서 사라진 체크박스 대신 같은 change 위임 경로를
+        # 실제 DOM 체크박스(미체크)로 한 번 더 발화해 toggleCodeUsed(id, false) 경로를 확인합니다.
+        page.evaluate(
+            """() => {
+              const list = document.getElementById('codes-list');
+              const inp = document.createElement('input');
+              inp.type = 'checkbox';
+              inp.setAttribute('data-used', 'silver:SILVERPALACE1214');
+              inp.checked = false;
+              list.appendChild(inp);
+              inp.dispatchEvent(new Event('change', { bubbles: true }));
+            }"""
+        )
+        st2 = today_state(page)
+        out["G2_after_uncheck"] = st2
+        rec("G2_after_uncheck_codes_1", [x["code"] for x in st2["state"]["codes"]] == ["SILVERPALACE1214"]
+            and any(r["row"] == "codes" and r["count"] == "1" for r in st2["rows"]), st2["state"])
+        rec("G2_after_uncheck_total_3", st2["state"]["total"] == 3
+            and page.locator("#today-count").text_content() == "3개",
+            (st2["state"]["total"], page.locator("#today-count").text_content()))
+        rec("G2_after_uncheck_hours", bool(st2["state"]["codes"]) and st2["state"]["codes"][0]["hours"] == 23,
+            st2["state"]["codes"])
+        rec("G2_overflow", overflow(page) <= 1, overflow(page))
+        rec("G2_no_errors", len(errors) == 0, errors[:3])
     finally:
         out["errors"].extend(errors)
         ctx.close()

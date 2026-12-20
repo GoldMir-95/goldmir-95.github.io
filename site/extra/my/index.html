@@ -5147,6 +5147,8 @@
     renderKpis();
     renderCodes();
     renderOverviewCodes();
+    /* 즐겨찾기는 ‘오늘 할 것’ 관심 게임의 한 출처라 같은 탭에서 바꾼 직후 바로 다시 그립니다. */
+    renderTodaySummary();
     renderAdvisor();
   }
   function favCapBlockedToast() {
@@ -5500,6 +5502,8 @@
     renderCodes();
     renderOverviewCodes();
     renderKpis();
+    /* 사용 체크·해제는 ‘오늘 할 것’의 마감 쿠폰 집계에 바로 반영합니다. */
+    renderTodaySummary();
     renderAdvisor();
     if (focusUsed === id) restoreFocus('#codes-list input[data-used="' + cssAttrVal(id) + '"], #codes-others-list input[data-used="' + cssAttrVal(id) + '"]');
   }
