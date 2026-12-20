@@ -707,8 +707,8 @@
   @media (max-width: 640px) { .lineup-inner { gap: 10px; padding: 11px 0; } .lineup-item img { width: 38px; height: 38px; } .lineup-label b { font-size: 11.5px; } }
 
   /* ------------------------------------------------------------------
-     자체 제작 캐릭터 씰(모노그램) — 게임사 공식 초상화를 쓰지 않습니다.
-     이름 첫 글자 + 속성 고유색 + 등급 링만으로 캐릭터를 구분합니다.
+     캐릭터 씰 — 실제 아이콘(silver-icons.js, 공정 이용 고지 참조)을 원형으로 표시합니다.
+     아이콘이 없거나 로드 실패 시 자체 제작 초상(이름 첫 글자 + 속성색 + 등급 링)으로 폴백합니다.
      ------------------------------------------------------------------ */
   .sp-seal {
     --seal-sz: 44px;
@@ -735,6 +735,8 @@
     letter-spacing: -.03em; text-shadow: 0 1px 4px rgba(0, 0, 0, .75), 0 0 10px color-mix(in srgb, var(--attr-color, var(--gold)) 42%, transparent);
     color: #fdfbf6;
   }
+  .sp-seal > img.sp-icon-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 6%; display: block; }
+  .sp-poster-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 2%; display: block; }
   .sp-seal--xs { --seal-sz: 20px; }
   .sp-seal--sm { --seal-sz: 24px; }
   .sp-seal--md { --seal-sz: 36px; }
@@ -1474,7 +1476,8 @@
               <summary>캐릭터 표기 출처·카드 사용법 자세히</summary>
             <p class="db-note">
               등급·속성·역할은 1.0 공개 정보와 커뮤니티 DB(Prydwen·silpal.gg)의 표기를 대조해 적었습니다.
-              캐릭터 표식은 자체 제작했습니다. 원화는 <a href="https://silverpalace.elementagames.com/ko-kr/roles" target="_blank" rel="noopener noreferrer">실버 팰리스 공식 캐릭터 소개</a>에서 볼 수 있습니다.
+              캐릭터 아이콘은 커뮤니티 DB(silverpalace.gg) 카드 이미지를 식별·정보 제공 목적으로 표시하며, 권리는 Elementa Games에 있습니다(푸터 고지 참조).
+              원화는 <a href="https://silverpalace.elementagames.com/ko-kr/roles" target="_blank" rel="noopener noreferrer">실버 팰리스 공식 캐릭터 소개</a>에서 볼 수 있습니다.
               카드를 누르면 획득처·역할 팁이 담긴 상세 보기가 열립니다. 카드 오른쪽 위 <b>+</b> 를 누르면 파티에 들어가고, 다시 누르면 빠집니다.
               오른쪽 아래 <b>보유</b>를 누르면 가진 캐릭터로 표시되고, <b>내 보유 캐릭터만</b> 필터와 <b>내 보유로 파티 짜기</b>가 그 목록을 씁니다. 보유 표시는 이 브라우저(localStorage <span class="mono">nexa:sp:roster:v1</span>)에만 저장됩니다.
             </p>
@@ -2155,6 +2158,10 @@
         <p class="foot-note">
           비공식 팬 사이트입니다. 실버 팰리스의 개발사·퍼블리셔와 제휴하거나 승인을 받지 않았습니다.
           게임 명칭과 상표는 각 권리자에게 있습니다.
+          캐릭터 아이콘은 커뮤니티 DB(silverpalace.gg) 파일을 식별·정보 제공 목적으로 표시하며,
+          모든 권리는 Elementa Games에 있습니다. 권리자 삭제 요청 시 즉시 제거합니다.
+          삭제 요청·문의: <a href="https://github.com/GoldMir-95/goldmir-95.github.io/issues" target="_blank" rel="noopener">GitHub 이슈</a>
+          또는 <a href="{{BASE}}/ko/contact/">문의 페이지</a>.
         </p>
         <nav class="foot-links" aria-label="사이트 링크">
           <a href="{{BASE}}/">NEXA 홈</a>
@@ -2675,12 +2682,24 @@ function attrOf(c) { return ATTR_INFO[c.attr] || { ko: c.attr, lat: c.attr, colo
 function escAttr(v) {
   return String(v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
-function sealHtml(c, cls) {
+/* 실제 캐릭터 아이콘(공정 이용 고지 참조). 없거나 로드 실패 시 자체 제작 초상으로 폴백합니다. */
+function sealPortrait(c) {
   const a = attrOf(c);
-  return '<span class="sp-seal' + (cls ? " " + cls : "") + '" style="--attr-color:' + a.color + '">' +
-    NXS.portrait({ name: c.name, color: a.color, emblem: c.attr, role: c.role, rarity: c.rarity, cls: 'nxs--fill' }) +
-    "</span>";
+  return NXS.portrait({ name: c.name, color: a.color, emblem: c.attr, role: c.role, rarity: c.rarity, cls: 'nxs--fill' });
 }
+function sealHtml(c, cls, forcePortrait) {
+  const a = attrOf(c);
+  const uri = !forcePortrait && (window.SILVER_ICONS || {})[c.id];
+  const inner = uri
+    ? '<img class="sp-icon-img" src="' + uri + '" alt="" width="160" height="160" loading="lazy" decoding="async"' +
+      ' onerror="this.parentNode.outerHTML=window.__spSealFallback(\'' + escAttr(c.id) + '\',\'' + escAttr(cls || "") + '\')">'
+    : sealPortrait(c);
+  return '<span class="sp-seal' + (cls ? " " + cls : "") + '" style="--attr-color:' + a.color + '">' + inner + "</span>";
+}
+window.__spSealFallback = function (id, cls) {
+  const c = ROSTER.find(x => x.id === id);
+  return c ? sealHtml(c, cls, true) : "";
+};
 
 /* 정적 마크업으로 남아 있는 .sp-seal[data-mono] 도 같은 초상으로 채운다.
    동적으로 다시 그려지는 목록(팀 편성·도감)에도 적용되도록 MutationObserver 로 따라간다. */
@@ -2697,10 +2716,24 @@ function upgradeSeals(root) {
     const color = el.style.getPropertyValue("--attr-color") || (ATTR_INFO[key] || {}).color || "";
     const size = el.classList.contains("sp-seal--xs") ? "nxs--fill"
       : el.classList.contains("sp-seal--sm") ? "nxs--fill" : "nxs--fill";
+    const mono = el.getAttribute("data-mono") || "";
     el.removeAttribute("data-mono");
     el.setAttribute("data-nxs-upgraded", "1");
     if (name) {
-      el.innerHTML = NXS.portrait({ name: name, color: color, emblem: key, cls: size });
+      /* 제목의 이름으로, 없으면 첫 글자+속성색이 유일하게 맞는 캐릭터로 아이콘을 찾습니다. */
+      let c = ROSTER.find(x => x.name === name);
+      if (!c && mono) {
+        const cand = ROSTER.filter(x => x.name.slice(0, 1) === mono &&
+          attrOf(x).color.toLowerCase() === String(color).trim().toLowerCase());
+        if (cand.length === 1) c = cand[0];
+      }
+      const uri = c && (window.SILVER_ICONS || {})[c.id];
+      if (uri) {
+        el.setAttribute("data-sp-char", c.id);
+        el.innerHTML = '<img class="sp-icon-img" src="' + uri + '" alt="" width="160" height="160" loading="lazy" decoding="async" onerror="this.remove()">';
+      } else {
+        el.innerHTML = NXS.portrait({ name: name, color: color, emblem: key, cls: size });
+      }
     }
   }
 }
@@ -2718,9 +2751,11 @@ if (window.MutationObserver && document.body) {
 }
 function posterHtml(c) {
   const a = attrOf(c);
+  const uri = (window.SILVER_ICONS || {})[c.id];
   return '<span class="sp-poster" style="--attr-color:' + a.color + '" role="img" aria-label="' +
     escAttr(c.name + " · " + a.ko + " · " + c.rarity + "성 " + c.roleLabel) + '">' +
     '<span class="sp-poster-glyph" aria-hidden="true">' + escAttr(c.name.slice(0, 1)) + '</span>' +
+    (uri ? '<img class="sp-poster-art" src="' + uri + '" alt="" width="160" height="160" loading="lazy" decoding="async" onerror="this.remove()">' : "") +
     '<span class="sp-poster-meta"><small>' + escAttr(c.en) + '</small><b>' + escAttr(c.name) + '</b>' +
     '<span>' + c.rarity + '★ · ' + escAttr(a.ko) + ' · ' + escAttr(c.roleLabel) + '</span></span></span>';
 }
@@ -4012,7 +4047,19 @@ openTabFromLocation();
 window.addEventListener("hashchange", () => { openTabFromLocation(); applySquadFromHash(); });
 updateKstResetClock();
 setInterval(updateKstResetClock, 1000);
+
+/* defer 로 도착한 캐릭터 아이콘 반영 (실패 시 자체 제작 초상 폴백 유지) */
+document.addEventListener("DOMContentLoaded", function () {
+  if (!window.SILVER_ICONS) return;
+  upgradeSeals();
+  renderRoster();
+  renderSquad();
+  renderSavedParties();
+  if (charModalName) renderCharModal();
+});
 </script>
+<!-- 캐릭터 실제 아이콘(silver-icons.js, 약 246KB)은 초기 로드에서 빼고 defer 로 받습니다. 도착 전·실패 시 자체 제작 초상 폴백. -->
+<script src="{{BASE}}/assets/js/silver-icons.js?v={{BUILD_ID}}" defer></script>
 <script src="{{BASE}}/assets/js/chrome.js?v={{BUILD_ID}}" defer></script>
 </body>
 </html>
