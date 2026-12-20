@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "updated_at": "2026-12-18",
+  "updated_at": "2026-12-20",
   "checked_at": "2026-12-17",
   "notice": "NEXA 게임 이미지의 출처·사용 조건·적용 상태를 기록하는 단일 출처(single source of truth). tests/verify_images.py 가 이 파일과 저장소를 대조한다. 여기에 없는 자산은 화면에 내보내지 않는다.",
   "module": {
@@ -258,9 +258,10 @@
           "slot": "resonator_portrait",
           "kind": "character",
           "count": 61,
-          "storage": "generated_svg",
-          "status": "not_permitted",
-          "source": { "type": "none", "page_url": "https://wutheringwaves.kurogames.com/", "note": "공식 이미지 직접 복사 금지 조항으로 미사용" },
+          "storage": "local_base64_js",
+          "status": "fair_use_notice",
+          "file": "site/static/js/wuwa-icons.js",
+          "source": { "type": "community_wiki", "page_url": "https://wutheringwaves.wiki.gg/", "note": "059-C: Resonator_* 아이콘 61종(방랑자 4속성 공유, 고유 58장)을 96px webp base64로 자체 서빙, 핫링크 없음. 권리 KURO GAMES, 허브 푸터에 비공식·출처·삭제 요청 고지. 아이콘 없거나 실패 시 자체 제작 SVG 초상 폴백." },
           "fallback": {
             "mode": "generated_svg",
             "shape": "human",
@@ -366,9 +367,10 @@
           "slot": "character_seal",
           "kind": "character",
           "count": 20,
-          "storage": "generated_svg",
-          "status": "not_permitted",
-          "source": { "type": "none", "page_url": "https://silverpalace.elementagames.com/", "note": "2026-12-15에 자체 서빙했던 공식 초상화 40장은 2026-12-17 자산 정책 정리에서 제거됨" },
+          "storage": "local_base64_js",
+          "status": "fair_use_notice",
+          "file": "site/static/js/silver-icons.js",
+          "source": { "type": "community_db", "page_url": "https://silverpalace.gg/characters/", "note": "059-C: 캐릭터 카드 이미지 20종(탐정=Munin, 신데렐라=Ashley 카드)을 160px webp base64로 자체 서빙, 핫링크 없음. 권리 Elementa Games, 허브 푸터에 비공식·출처·삭제 요청 고지. 아이콘 없거나 실패 시 자체 제작 SVG 초상 폴백." },
           "fallback": {
             "mode": "generated_svg",
             "shape": "human",
