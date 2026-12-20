@@ -1615,6 +1615,10 @@ class Site:
             "SEARCH_LOADING": esc(self.P.get("search.loading", lang)),
             "SEARCH_EMPTY": esc(self.P.get("search.empty", lang) if self.P.has("search.empty") else self.P.get("hub.search.empty", lang)),
             "SEARCH_CLOSE": esc(self.P.get("search.close", lang)),
+            "SEARCH_CLEAR_QUERY": esc(self.P.get("search.clear_query", lang)),
+            "SEARCH_EMPTY_SUGGEST": esc(self.P.get("search.empty_suggest", lang)),
+            "SEARCH_LOAD_FAILED": esc(self.P.get("search.load_failed", lang)),
+            "SEARCH_RETRY": esc(self.P.get("search.retry", lang)),
             "SEARCH_INDEX_URL": self.search_index_url(),
             "SEARCH_POPULAR": "|".join(esc(self.P.get(f"search.pop.{n}", lang)) for n in range(1, 6)),
             "SEARCH_RECENT_LABEL": esc(self.P.get("search.recent", lang)),
@@ -1707,13 +1711,16 @@ class Site:
             data-label-recent="{esc(self.P.get('search.recent', lang))}"
             data-label-popular="{esc(self.P.get('search.popular', lang))}"
             data-label-clear="{esc(self.P.get('search.recent.clear', lang))}"
-            data-label-tip="{esc(self.P.get('search.tip', lang))}">
+            data-label-tip="{esc(self.P.get('search.tip', lang))}"
+            data-label-empty-suggest="{esc(self.P.get('search.empty_suggest', lang))}"
+            data-label-load-failed="{esc(self.P.get('search.load_failed', lang))}"
+            data-label-retry="{esc(self.P.get('search.retry', lang))}">
         <label class="visually-hidden" for="q-{variant}">{label}</label>
         <div class="quick-search-field">
           <span class="quick-search-icon" aria-hidden="true"><svg class="nx-svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
           <input id="q-{variant}" type="search" name="q" data-search-input placeholder="{placeholder}"
                  aria-label="{label}" aria-expanded="false" aria-controls="q-{variant}-results" role="combobox" aria-autocomplete="list">
-          <button class="quick-search-clear" type="button" data-search-clear hidden aria-label="{esc(self.P.get('search.close', lang))}">×</button>
+          <button class="quick-search-clear" type="button" data-search-clear hidden aria-label="{esc(self.P.get('search.clear_query', lang))}">×</button>
         </div>
         <p class="quick-search-hint">{hint}</p>
         <div class="quick-search-panel" data-search-panel hidden>
