@@ -474,9 +474,9 @@
       "zh-Hant": "遊戲列表"
     },
     "hub.games.sub": {
-      "ko": "플레이할 게임을 선택하세요",
-      "en": "Pick a game to play",
-      "zh-Hant": "請選擇要玩的遊戲"
+      "ko": "장르별로 찾기",
+      "en": "Browse by genre",
+      "zh-Hant": "依類型瀏覽"
     },
     "hub.today.title": {
       "ko": "오늘의 NEXA",
@@ -484,9 +484,9 @@
       "zh-Hant": "今日 NEXA"
     },
     "hub.today.sub": {
-      "ko": "내 게임 기준으로 쿠폰·일정·숙제·소식을 모았습니다.",
-      "en": "Coupons, schedule, quests and news for your games.",
-      "zh-Hant": "依你的遊戲整理兌換券、行程、任務與消息。"
+      "ko": "내 게임 기준",
+      "en": "For your games",
+      "zh-Hant": "依你的遊戲"
     },
     "hub.today.scope.all": {
       "ko": "전체 게임",
@@ -539,9 +539,9 @@
       "zh-Hant": "精選遊戲專站"
     },
     "hub.popular.sub": {
-      "ko": "주요 게임 허브와 도구부터 바로 탐색하세요.",
-      "en": "Start with our core game hubs and tools.",
-      "zh-Hant": "從主要遊戲專站與工具立即開始。"
+      "ko": "핵심 허브부터",
+      "en": "Core hubs first",
+      "zh-Hant": "核心專站優先"
     },
     "hub.onboard.title": {
       "ko": "어떤 게임을 플레이하시나요?",
@@ -624,9 +624,9 @@
       "zh-Hant": "換遊戲也同一位置"
     },
     "hub.platform.sub": {
-      "ko": "도구의 위치와 조작이 같습니다.",
-      "en": "Tools stay in the same spot.",
-      "zh-Hant": "工具位置與操作一致。"
+      "ko": "도구 위치·조작 동일",
+      "en": "Same spot, same controls",
+      "zh-Hant": "位置與操作一致"
     },
     "hub.point.data.title": {
       "ko": "도감 · 계산기 · 지도 한 세트",
@@ -664,9 +664,9 @@
       "zh-Hant": "上市時程"
     },
     "hub.roadmap.sub": {
-      "ko": "공식 발표만.",
-      "en": "Official dates only.",
-      "zh-Hant": "僅列官方公布。"
+      "ko": "공식 발표만",
+      "en": "Official only",
+      "zh-Hant": "僅官方公布"
     },
     "hub.roadmap.note": {
       "ko": "지역·플랫폼에 따라 하루 앞뒤로 갈 수 있습니다.",
@@ -1689,8 +1689,8 @@
       "zh-Hant": "最新攻略"
     },
     "hub.guides.sub": {
-      "ko": "시작 전에 읽을 글.",
-      "en": "Read before you start.",
+      "ko": "시작 전 필독",
+      "en": "Read first",
       "zh-Hant": "開始前先讀。"
     },
     "home.guides.title": {
@@ -1889,9 +1889,9 @@
       "zh-Hant": "其他遊戲工具"
     },
     "hub.tools.sub": {
-      "ko": "필요한 화면부터 한 번에.",
-      "en": "Open what you need first.",
-      "zh-Hant": "直接開啟需要的畫面。"
+      "ko": "한 번에 열기",
+      "en": "Open in one tap",
+      "zh-Hant": "一鍵開啟"
     },
     "hub.tool.open": {
       "ko": "열기",
@@ -2049,9 +2049,9 @@
       "zh-Hant": "更多工具"
     },
     "hub.quick.sub": {
-      "ko": "자주 쓰는 계산기·도감으로 바로 이동하세요.",
-      "en": "Jump straight to the calculators and databases you use most.",
-      "zh-Hant": "直接前往常用的計算器與圖鑑。"
+      "ko": "계산기·도감 바로가기",
+      "en": "Calculators & databases",
+      "zh-Hant": "計算器與圖鑑"
     },
     "nav.lol": {
       "ko": "LoL · 증바람",

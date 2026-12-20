@@ -635,6 +635,10 @@
   @media (prefers-reduced-motion: reduce) {
     .gi-card, .gi-code, .gi-chip { transition: none !important; transform: none !important; }
   }
+  .nx-intro-more { margin-top: 8px; max-width: 68ch; }
+  .nx-intro-more summary { cursor: pointer; font-size: 12px; font-weight: 700; color: var(--text-3, #666); padding-block: 4px; }
+  .nx-intro-more summary:hover { color: var(--text-2, #444); }
+  .nx-intro-more > p { margin: 4px 0 0; font-size: 12.5px; line-height: 1.65; color: var(--text-2, #444); }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -721,10 +725,12 @@
       <div>
         <p class="gi-eyebrow">Ver 7.3 · 그녀가 사랑한 세상 · 2026-12-16 적용</p>
         <h1>원신 <em>공략 허브</em></h1>
-        <p class="gi-lede">
-          캐릭터 50명의 원소·무기·역할·티어를 한 화면에서 보고, 카드를 눌러 추천 무기·성유물 4세트·주옵/부옵·목표 스탯과 파티 조합을 확인하세요.
-          처음 시작한다면 초보 가이드 탭에서 시작 순서와 첫 주 할 일을 먼저 보고, 7원소 반응 배율과 별빛 반응은 반응 탭에, 파티는 4인 빌더로 짜며, 퓨어 레진 완충 시각과 리딤 코드는 오른쪽 패널에서 바로 봅니다.
-        </p>
+        <p class="gi-lede">원신 캐릭터 50명 티어·추천 무기·성유물, 원소 반응, 파티 빌더와 리딤 코드를 한 화면에서 확인하세요.</p>
+        <details class="nx-intro-more">
+          <summary>사용법·초보 안내 자세히</summary>
+          <p>캐릭터 50명의 원소·무기·역할·티어를 한 화면에서 보고, 카드를 눌러 추천 무기·성유물 4세트·주옵/부옵·목표 스탯과 파티 조합을 확인하세요.
+          처음 시작한다면 초보 가이드 탭에서 시작 순서와 첫 주 할 일을 먼저 보고, 7원소 반응 배율과 별빛 반응은 반응 탭에, 파티는 4인 빌더로 짜며, 퓨어 레진 완충 시각과 리딤 코드는 오른쪽 패널에서 바로 봅니다.</p>
+        </details>
         <div class="gi-kpis">
           <div class="gi-kpi"><b>7.3</b><span>현재 버전</span></div>
           <div class="gi-kpi"><b>50</b><span>수록 캐릭터</span></div>
@@ -783,6 +789,8 @@
             <div class="gi-grid" id="roster-grid" style="margin-top:12px"></div>
             <p class="gi-empty" id="roster-empty" hidden>조건에 맞는 캐릭터가 없습니다. 검색어나 필터를 바꿔 보세요.</p>
 
+            <details class="nx-intro-more">
+              <summary>티어 기준 · Prydwen 7.2 종합 등급 자세히</summary>
             <p class="gi-note">
               <strong>티어 기준</strong> — Prydwen의 7.2 종합 등급(2026-11-24 갱신, 나선비경·현실 속 환상극·Stygian Onslaught 기준)을
               옮기고, 게임스킴(나선비경 사용률 2026-11-15~12-15 집계)과 크게 갈리는 캐릭터는 표기를 유지한 채 상세 창에 함께 적었습니다.
@@ -793,6 +801,7 @@
               <strong>원소·무기·등급</strong>은 ambr·yatta 캐릭터 데이터와 대조해 확인했고,
               카드는 원소색과 이름 첫 글자로 구분합니다.
             </p>
+            </details>
           </div>
         </div>
 

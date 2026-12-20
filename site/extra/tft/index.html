@@ -423,6 +423,10 @@
   @media (prefers-reduced-motion: reduce) {
     .deck, .combo, .comp-btn, .chip { transition: none !important; transform: none !important; }
   }
+  .nx-intro-more { margin-top: 8px; max-width: 68ch; }
+  .nx-intro-more summary { cursor: pointer; font-size: 12px; font-weight: 700; color: var(--text-3, #666); padding-block: 4px; }
+  .nx-intro-more summary:hover { color: var(--text-2, #444); }
+  .nx-intro-more > p { margin: 4px 0 0; font-size: 12.5px; line-height: 1.65; color: var(--text-2, #444); }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -465,7 +469,11 @@
     <div>
       <p class="nx-eyebrow">TFT SET 19 · PRISMATIC TOUR</p>
       <h1>롤토체스 <em>19.2 메타 덱 티어표 · 아이템 조합</em></h1>
-      <p class="nx-lede"><b>패치 19.2 메타 덱</b> · 덱 티어표는 OP.GG 19.2 집계(2026년 12월 20일 확인, 분석 보드 3,449,663개) 기준입니다. 증강 티어는 19.1 기준 판단을 유지합니다. <a href="https://teamfighttactics.leagueoflegends.com/ko-kr/news/game-updates/teamfight-tactics-patch-19-2/" target="_blank" rel="noopener" style="color:var(--gold-2)">19.2 공식 패치 노트 ↗</a></p>
+      <p class="nx-lede">롤토체스 시즌 19 패치 19.2 메타 덱 티어표와 완성 아이템 36종 조합표를 한 화면에서 확인하세요.</p>
+      <details class="nx-intro-more">
+        <summary>덱 집계 기준 · OP.GG 19.2 · 2026-12-20 확인 — 자세히</summary>
+        <p><b>패치 19.2 메타 덱</b> · 덱 티어표는 OP.GG 19.2 집계(2026년 12월 20일 확인, 분석 보드 3,449,663개) 기준입니다. 증강 티어는 19.1 기준 판단을 유지합니다. <a href="https://teamfighttactics.leagueoflegends.com/ko-kr/news/game-updates/teamfight-tactics-patch-19-2/" target="_blank" rel="noopener" style="color:var(--gold-2)">19.2 공식 패치 노트 ↗</a></p>
+      </details>
       <p class="nx-sum" id="tft-sum">19.2 메타 덱 <b>9</b>종 · 완성 아이템 <b>36</b>종 · 집계 <b>19.1</b> · 현재 패치 <b>19.2</b></p>
     </div>
     <ul class="nx-strip-art" id="strip-decks" aria-label="19.2 메타 상위 덱 바로가기"></ul>
