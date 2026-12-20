@@ -8,9 +8,17 @@
 ## 2026-12-20 · 047 통합에서 확인한 남은 항목
 
 - 원신 사전 렌더링 섹션·홈 카드 메타가 i18n `hub.genshin.release` 기준 "버전 7.2 기준"인데 허브 히어로는 "Ver 7.3" — i18n 단일 소스가 낡았다. 데이터 신선도 담당에서 함께 갱신 필요(047-A 관찰, 본 범위에서 수정 안 함).
-- 스타레일 쿠폰 공용 데이터↔허브 자체 목록 불일치 후속 확인이 남아 있다(공식 출처 대조 전 단정 금지).
+- 스타레일 쿠폰 공용 데이터↔허브 자체 목록 불일치 — **042-E 후속에서 해소(2026-12-20, 아래 042-E 항목)**: NS4DU8AAGXBP를 추적기 다수 판정(12-02 만료, GachaFeed 12-20 만료 표기) 기준으로 만료 목록으로 옮겨 허브·공용 데이터를 같은 만료 집합으로 맞췄다. HoYoverse 공식 만료 공지는 확인되지 않아 공식 만료로 단정하지 않는다.
 - 성능 잔여: NXS.portrait/media 동기 호출 7허브(genshin·maplestory·pokemon·silver-palace·starrail·tft·wuwa)는 `nexa-image-system.js` 블로킹 유지, silver-palace 데이터 번들 약 99KB·`nexa-shared-data.js` 43,874B도 인라인 동기 의존이라 지연 로딩 보류 — 초기화 구조 변경이 필요한 별도 과제.
 - 047 변경분 실브라우저(390/1280) 육안·콘솔·네트워크 타이밍 미검증: 홈 칩 페이드 잘림, ARC 아이콘 스왑 레이아웃 흔들림, 사전 렌더링 카드 간격은 배포 전 확인 필요.
+
+## 2026-12-20 · 042-E 후속 쿠폰 대조·동기화
+
+- **해결**: 스타레일 허브 NS4DU8AAGXBP가 공용 데이터(만료)와 달리 활성으로 남던 불일치 — **추적기 판정**은 12-02 만료(4.7 상반기 종료와 함께 종료. HoYoLAB 팬 공지 "유효기간 4.7 상반기 종료까지", CHCH GIT·GachaFeed 12-20 만료·게임스킴·bytekitty 등 다수 추적기, 일부 추적기(Prydwen·Game8 JP·CHCH Wiki)는 활성 표기 잔존). **HoYoverse 공식 만료 공지는 확인되지 않아** 공식 만료로 단정하지 않고, 허브 `CODES_ACTIVE`에서 빼 만료 목록으로 옮겨 공용 데이터와 같은 만료 집합으로 맞췄다. 원신 허브에 공용 데이터의 TSARITSASCALLTOARMS·AMONGSNEZHNAYA·ULBBS93Q1I7R가 빠져 있던 것과 ANASTASYA의 만료일 오기(2027-02-12는 YSUQJBOHAYII)도 수정.
+- **해결**: `nexa:feed:read:v1`이 `nexa-sync.js` 감시 키에 없어 피드 읽음 상태가 다른 탭 storage 이벤트로 갱신되지 않던 문제 — 감시 키 10개로 추가.
+- **회귀 방지**: `check_build.py check_coupon_consistency` — genshin·starrail·wuwa 허브 자체 코드 배열과 공용 데이터의 활성/만료 집합이 다르면 오류. 실팰 허브는 공용 활성 코드가 모두 안내돼야 통과.
+- **통합**: 047(`2f013a0`)·049(`e66696d`)·050(`91d8203`)이 반영된 `integration/026-home-tools` `91d8203` 위로 rebase하고 이 문서·CHANGELOG·HANDOFF에 047·049·050과 042-E 기록을 함께 보존, 047의 스타레일 쿠폰 불일치 메모를 이 결과에 연결. `git merge-tree --write-tree` 충돌 0건.
+- **남은 것**: (1) 오픈 PR #69·#76·#77은 서로 같은 파일(calendar/feed/my)을 건드리는 이전 작업으로 통합 브랜치 미병합 — merge-tree 참고 충돌 별도 확인. (2) 원신 신규 후보 코드 QIZSPTZEZGVG·IVYY6F3FI6ZM은 단일 추적기(ennead.cc)만 확인·공식 발표 없음이라 데이터에 넣지 않음. (3) `tests/037e/verify_priority_my_037e.py`는 12-16 시점의 2026HYFXOXO(48시간 임박 코드)를 기대값으로 쥐고 있어 046 이후 만료 이동으로 기존부터 실패 — 이번 변경과 무관.
 
 ## 2026-12-18 통합 릴리스 #37
 

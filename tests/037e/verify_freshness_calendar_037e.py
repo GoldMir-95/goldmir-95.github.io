@@ -27,6 +27,7 @@ import harness as H  # noqa: E402
 KST = datetime.timezone(datetime.timedelta(hours=9))
 RECHECKED = {"g-quest", "t-patch"}
 RECHECKED_1220 = {"s-code", "s-maint", "s-open", "w-maint", "w-open", "p-code"}
+RECHECKED_1220_1450 = {"g-code2", "k-code"}
 
 
 def ms(y: int, mo: int, d: int, h: int, mi: int = 0) -> int:
@@ -80,12 +81,14 @@ def main() -> int:
     re_ids = {f["id"] for f in fr if f["checked"] == "2026-12-17 09:20 KST"}
     ok(re_ids == RECHECKED, "[A] 12-17 09:20 재확인 2건", str(sorted(re_ids)))
     re1220 = {f["id"] for f in fr if f["checked"] == "2026-12-20 14:04 KST"}
-    ok(re1220 == RECHECKED_1220, "[A] 12-20 재확인 6건(명조 4.0·스타레일 4.8·실버 코드)", str(sorted(re1220)))
-    ok(all(f["checked"] == "2026-12-16 10:00 KST" for f in fr if f["id"] not in RECHECKED | RECHECKED_1220) and len(fr) == 23,
-       "[A] 나머지 15건은 12-16 10:00 기준")
+    ok(re1220 == RECHECKED_1220, "[A] 12-20 14:04 재확인 6건(명조 4.0·스타레일 4.8·실버 코드)", str(sorted(re1220)))
+    re1450 = {f["id"] for f in fr if f["checked"] == "2026-12-20 14:50 KST"}
+    ok(re1450 == RECHECKED_1220_1450, "[A] 12-20 14:50 재확인 2건(원신 PJ2KEBRAYSRM·포켓몬 10M1NTRNR)", str(sorted(re1450)))
+    ok(all(f["checked"] == "2026-12-16 10:00 KST" for f in fr if f["id"] not in RECHECKED | RECHECKED_1220 | RECHECKED_1220_1450) and len(fr) == 23,
+       "[A] 나머지 13건은 12-16 10:00 기준")
 
     stale_upcoming = {f["id"] for f in fr if f["stale"] and not f["past"]}
-    ok(stale_upcoming == {"g-code2", "k-code"}, "[B] 12-20 00:02 기준 확인 필요(진행 예정) 2건(p-code 12-20 재확인으로 해소)",
+    ok(stale_upcoming == set(), "[B] 12-20 00:02 기준 확인 필요(진행 예정) 0건 — 임박 코드 3건 모두 12-20 재확인",
        str(sorted(stale_upcoming)))
     ok(len(fr) == 23 and all(f["days"] == (3 if f["t"] == "code" else 7) for f in fr),
        "[C] 기준 일수: 코드 만료 3일 · 그 밖의 일정 7일")
@@ -93,19 +96,19 @@ def main() -> int:
     up = H.html_of(ctx, "upcoming")
     ok('class="fresh"' in up and "확인 2026-12-17 09:20" in up and "확인 2026-12-16 10:00" in up,
        "[B] 일정 카드에 ‘확인 …’ 기준일 배지 표시")
-    ok(up.count('data-state="stale"') == 2, "[D] 기준 경과 항목에 확인 필요 배지 2건(g-code2·k-code)", str(up.count('data-state="stale"')))
+    ok(up.count('data-state="stale"') == 0, "[D] 기준 경과 항목에 확인 필요 배지 0건(임박 코드 3건 12-20 재확인)", str(up.count('data-state="stale"')))
 
     p = row_html(ctx, "SILVERPALACE1214 쿠폰 만료")
     ok("is-stale" not in p and "확인 2026-12-20 14:04" in p and "확인 필요" not in p, "[D] p-code(실버 코드) 12-20 재확인으로 신선 표시")
     ok("공식 링크 없음" not in p, "[D] p-code는 공식 링크가 있으므로 ‘없음’ 표기 없음")
 
     g2 = row_html(ctx, "PJ2KEBRAYSRM 코드 만료")
-    ok("is-stale" in g2 and "공식 링크 없음(확인 필요)" in g2, "[E] g-code2(공식 URL 없음) 정직 표기")
-    ok('data-stale="1" href=' not in g2, "[E] g-code2에는 공식 링크를 지어내지 않음")
+    ok("is-stale" not in g2 and "확인 2026-12-20 14:50" in g2 and "공식 링크 없음" not in g2,
+       "[D] g-code2(PJ2KEBRAYSRM) 12-20 재확인으로 신선 표시")
 
     kc = row_html(ctx, "10M1NTRNR 시리얼 코드 만료")
-    ok("is-stale" in kc and "공식 링크 없음(확인 필요)" in kc and 'data-stale="1" href=' not in kc,
-       "[E] k-code(공식 URL 없음) 정직 표기")
+    ok("is-stale" not in kc and "확인 2026-12-20 14:50" in kc and "공식 링크 없음" not in kc,
+       "[D] k-code(10M1NTRNR) 12-20 재확인으로 신선 표시")
 
     fresh_row = row_html(ctx, "명조 4.0 「저물어 가는 고향")
     ok("is-stale" not in fresh_row and "확인 2026-12-20 14:04" in fresh_row and "확인 필요" not in fresh_row,
@@ -145,13 +148,13 @@ def main() -> int:
         ok(official_map.get(i) is False, f"[E] {i} 비공식/보도자료 URL은 공식 링크로 쓰지 않음")
 
     # ------------------------------------------------------------ C. 경계 검사
-    # 코드 만료 일정 g-code2: checked 2026-12-16 10:00 → 72시간 = 2026-12-19 10:00
+    # 코드 만료 일정 past-g-code: checked 2026-12-16 10:00 → 72시간 = 2026-12-19 10:00
     before = freshness(H.calendar_ctx(ms(2026, 12, 19, 9, 59), {}))
     at = freshness(H.calendar_ctx(ms(2026, 12, 19, 10, 0), {}))
     after = freshness(H.calendar_ctx(ms(2026, 12, 19, 10, 1), {}))
-    ok(stale_of(before, "g-code2") is False, "[C] 코드 만료: 72시간 직전(71h59m) 신선")
-    ok(stale_of(at, "g-code2") is False, "[C] 코드 만료: 정확히 72시간은 아직 신선")
-    ok(stale_of(after, "g-code2") is True, "[C] 코드 만료: 72시간 1분 경과 → 확인 필요")
+    ok(stale_of(before, "past-g-code") is False, "[C] 코드 만료: 72시간 직전(71h59m) 신선")
+    ok(stale_of(at, "past-g-code") is False, "[C] 코드 만료: 정확히 72시간은 아직 신선")
+    ok(stale_of(after, "past-g-code") is True, "[C] 코드 만료: 72시간 1분 경과 → 확인 필요")
 
     # 일반 일정 p-banner: checked 2026-12-16 10:00 → 168시간 = 2026-12-23 10:00
     b1 = freshness(H.calendar_ctx(ms(2026, 12, 23, 9, 59), {}))
