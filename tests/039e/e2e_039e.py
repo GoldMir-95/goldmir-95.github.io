@@ -149,6 +149,40 @@ def run_viewport(browser: Browser, base: str, vp_name: str, vp: dict, shots: Pat
             pg.locator("[data-corr-cancel]").first.click()
             pg.wait_for_timeout(80)
         shot(pg, shots, f"{vp_name}_{path}_community")
+
+        # 055-B 밝은 기본 테마 전환 뒤에도 039-E 정정 제보·커뮤니티·(MY) 최근 도구가 두 테마 모두에서 보이는지 확인
+        def theme_visible(tag: str) -> None:
+            vis = pg.evaluate("""() => {
+              const ids = ['corr-card', 'comm-card', 'recent-tools-card'];
+              const out = { theme: document.documentElement.dataset.theme || '' };
+              for (const id of ids) {
+                const el = document.getElementById(id);
+                if (!el) { out[id] = null; continue; }
+                const r = el.getBoundingClientRect();
+                const cs = getComputedStyle(el);
+                out[id] = {
+                  w: r.width, h: r.height, display: cs.display,
+                  visibility: cs.visibility, opacity: cs.opacity,
+                  color: cs.color, bg: cs.backgroundColor,
+                  hidden: !!el.hidden || !!el.closest('[hidden]') || !!el.closest('[aria-hidden="true"]')
+                };
+              }
+              return out;
+            }""")
+            ok(vis["theme"] == tag, f"[A][{path}] {tag} 테마 적용", str(vis.get("theme")))
+            for el_id in (("corr-card", "comm-card", "recent-tools-card") if path == "my" else ("corr-card", "comm-card")):
+                v = vis.get(el_id)
+                ok(bool(v) and v["w"] > 0 and v["h"] > 0 and v["display"] != "none"
+                   and v["visibility"] == "visible" and float(v["opacity"] or 1) > 0 and not v["hidden"],
+                   f"[A][{path}] {tag} 테마에서 {el_id} 가시", str(v))
+        t0 = pg.evaluate("document.documentElement.dataset.theme || ''")
+        ok(t0 in ("light", "dark"), f"[A][{path}] 기본 테마 지정", t0)
+        theme_visible(t0)
+        pg.locator("#theme-btn").first.click()
+        pg.wait_for_timeout(120)
+        t1 = pg.evaluate("document.documentElement.dataset.theme || ''")
+        ok(t1 in ("light", "dark") and t1 != t0, f"[A][{path}] 테마 전환 동작", f"{t0}->{t1}")
+        theme_visible(t1)
         ctx.close()
 
     # ============================================================ B. 최근 도구 이어하기 (4페이지 가로지르기)

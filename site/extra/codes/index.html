@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko" data-theme="dark" data-nxs-game="codes">
+<html lang="ko" data-theme="light" data-nxs-game="codes">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -18,7 +18,7 @@
 <meta property="og:image" content="{{ORIGIN}}{{BASE}}/assets/img/og.png">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#070c10">
+<meta name="theme-color" content="#f3f7f5">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"NEXA 통합 리딤 코드 센터","url":"{{ORIGIN}}{{BASE}}/codes/","applicationCategory":"GameApplication","operatingSystem":"Web","inLanguage":"ko","description":"실버 팰리스·원신·명조·스타레일·포켓몬 챔피언스의 리딤 코드를 한 화면에서 확인하고 복사·사용 기록하는 비공식 정보 도구입니다.","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"publisher":{"@type":"Organization","name":"NEXA","url":"{{ORIGIN}}{{BASE}}/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"NEXA","item":"{{ORIGIN}}{{BASE}}/"},{"@type":"ListItem","position":2,"name":"통합 리딤 코드 센터","item":"{{ORIGIN}}{{BASE}}/codes/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"공식 공지에서 확인된 리딤 코드는 무엇인가요?","acceptedAnswer":{"@type":"Answer","text":"2026-12-17 09:20(한국 시간) 점검 시점에 공식 공지로 확인된 코드는 실버 팰리스 SILVERPALACE1214(12월 22일 00:59까지), 원신 TSARITSASCALLTOARMS(2027-01-16 00:59까지)·AMONGSNEZHNAYA·GENSHINGIFT, 명조 WUTHERINGGIFT, 스타레일 STARRAILGIFT, 포켓몬 챔피언스 10M1NTRNR(12월 31일까지) 등입니다. 스타레일 REDVELVETFR1·2026HYFXOXO(공지 마감 12월 18일 00:59)처럼 점검 시점 뒤에 기한이 지난 코드는 페이지를 열 때와 기한이 지나는 순간 지금 시각으로 다시 판정해 활성 목록·개수·탭에서 빼고 만료 코드 탭에만 표시합니다. 이 JSON-LD 답변은 2026-12-17 09:20 점검 시점의 기록이므로, 지금도 유효한 코드는 페이지의 활성 목록과 상태 표시로 확인해 주세요. 코드 상태는 공식 확인·사용 성공 제보·미검증·만료 확인 중·만료로 나뉘며, 공식 확인 코드라도 서버·계정·선착순·기간 등 사용 조건에 따라 교환이 되지 않을 수 있으므로 게임 안에서 결과를 확인해 주세요."}},{"@type":"Question","name":"리딤 코드는 어디에 입력하나요?","acceptedAnswer":{"@type":"Answer","text":"원신은 genshin.hoyoverse.com/ko/gift, 스타레일은 hsr.hoyoverse.com/ko/gift에서 호요버스 계정으로 로그인해 입력합니다. 실버 팰리스는 공식 사이트 쿠폰 페이지나 게임 안 설정 → 계정 → 리딤 코드에서, 명조와 포켓몬 챔피언스는 게임 안에서만 입력할 수 있습니다."}},{"@type":"Question","name":"만료된 코드를 다시 입력하면 보상을 받을 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"받을 수 없습니다. 기간이 지난 코드는 서버가 거부하며, 계정당 1회 제한이 걸린 코드는 이미 사용한 계정에서 다시 입력해도 보상이 오지 않습니다. 만료 코드는 참고용으로만 남겨 두었습니다."}},{"@type":"Question","name":"사용 완료 체크는 어디에 저장되나요?","acceptedAnswer":{"@type":"Answer","text":"이 브라우저의 localStorage에만 저장됩니다. 서버로 보내지 않으며, 브라우저 데이터를 지우면 함께 사라집니다."}}]}]}</script>
 <style>
   /* ==========================================================================
@@ -26,16 +26,16 @@
      잉크빛 바탕 · 민트 액센트 · 코드는 모노스페이스 · 체크 상태는 로컬 저장
      ========================================================================== */
   :root {
-    --bg: #070c10;
-    --bg-2: #0a1116;
-    --panel: #0d151b;
-    --panel-2: #111d24;
-    --panel-3: #16262f;
-    --line: rgba(120, 240, 200, .12);
-    --line-2: rgba(120, 240, 200, .28);
-    --text: #e8f2ee;
-    --text-2: #a2b7b0;
-    --text-3: #7c8f88;
+    --bg: #16222b;
+    --bg-2: #1a2933;
+    --panel: #1f303c;
+    --panel-2: #243845;
+    --panel-3: #2d4657;
+    --line: rgba(150, 235, 205, .18);
+    --line-2: rgba(150, 235, 205, .38);
+    --text: #f4faf7;
+    --text-2: #c9dbd3;
+    --text-3: #a5bcb2;
     --gold: #3ddc97;
     --gold-2: #8bf5c6;
     --gold-soft: rgba(61, 220, 151, .12);
@@ -415,6 +415,66 @@
     .nx039e-community { padding-top: 12px; }
     .nx039e-row .nx039e-btn { flex: 1 1 auto; }
   }
+
+  /* ===== 055-B 밝고 심플하게: 밝은 카드·넓은 여백·긴 설명 접기·스캔 우선.
+     토큰/페이지 로컬 클래스만 사용, 기능·JS·데이터 무변경. ===== */
+  body { font-size: 15px; line-height: 1.65;
+    background:
+      radial-gradient(900px 420px at 88% -14%, rgba(61, 220, 151, .2), transparent 62%),
+      radial-gradient(760px 360px at 0% -6%, rgba(124, 192, 255, .16), transparent 58%),
+      var(--bg); }
+  /* 히어로 단순화: 게임별 개수는 아래 필터 칩과 중복이라 숨기고 한 줄 요약만 */
+  .nx-strip-art { display: none; }
+  .nx-strip-inner { grid-template-columns: minmax(0, 1fr); padding-block: 30px 24px; }
+  .nx-lede { max-width: 640px; font-size: 15px; line-height: 1.7; color: var(--text-2); }
+  .nx-lede b { color: var(--text); }
+  .nx-kpis { gap: 10px; margin-top: 18px; }
+  .nx-kpis div { padding: 10px 16px; border-radius: 14px; background: var(--panel); }
+  .nx-kpis b { font-size: 24px; }
+  /* 접기(details) 공통 — 요약만 먼저, 자세한 기준은 펼칠 때만 */
+  .co-more { margin-top: 12px; max-width: 760px; }
+  .co-more > summary {
+    display: inline-flex; align-items: center; gap: 6px; cursor: pointer; list-style: none;
+    padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line);
+    background: var(--panel); color: var(--text-2); font-size: 12px; font-weight: 700;
+  }
+  .co-more > summary::-webkit-details-marker { display: none; }
+  .co-more > summary::after { content: "+"; color: var(--gold-2); font-weight: 800; }
+  .co-more[open] > summary::after { content: "–"; }
+  .co-more > summary:hover { color: var(--text); border-color: var(--line-2); }
+  .co-more > p { margin-top: 10px; font-size: 12.5px; line-height: 1.7; color: var(--text-2); }
+  .co-more--box { max-width: none; margin-top: 16px; }
+  /* 카드: 밝게, 여백 넓게 */
+  .nx-layout { gap: 22px; padding-block: 22px 34px; }
+  .nx-card { background: var(--panel); border-radius: 18px; }
+  .nx-cb { padding: 18px; }
+  .co-list { gap: 14px; }
+  .co { padding: 18px 20px 19px; border-radius: 16px;
+    background: linear-gradient(180deg, var(--panel-3), var(--panel-2) 140px); }
+  .co-top { gap: 8px; }
+  .code-btn { margin-top: 14px; padding: 14px 16px; border-radius: 13px; font-size: 18px;
+    background: color-mix(in srgb, var(--gold-soft) 80%, transparent); }
+  .code-btn .cp { font-size: 12.5px; }
+  .co-data { margin-top: 12px; font-size: 13.5px; line-height: 1.65; color: var(--text); }
+  .co-note { margin-top: 5px; font-size: 12.5px; line-height: 1.65; }
+  .co-fresh { margin-top: 10px; }
+  .co-foot { margin-top: 12px; gap: 10px; font-size: 12.5px; }
+  .co-toolbar { padding: 14px 18px; gap: 10px; }
+  .co-chip { padding: 7px 14px; font-size: 12.5px; background: var(--panel-2); }
+  .co-search input { height: 38px; background: var(--panel-2); }
+  .how { padding: 17px 19px; border-radius: 16px; background: var(--panel-2); }
+  .how ol { font-size: 13px; line-height: 1.8; }
+  .dead-group { background: var(--panel-2); border-radius: 14px; padding-inline: 16px; margin-bottom: 10px; }
+  .rail-list li { padding: 7px 10px; font-size: 13px; }
+  .foot { padding: 28px 0 38px; }
+  html[data-theme="light"] .co { background: linear-gradient(180deg, #ffffff, var(--panel-2) 140px); }
+  html[data-theme="light"] .nx-kpis div, html[data-theme="light"] .co-more > summary { background: #ffffff; }
+  @media (max-width: 640px) {
+    .nx-cb { padding: 14px; }
+    .co { padding: 15px 16px 16px; }
+    .code-btn { font-size: 16px; padding: 12px 14px; }
+    .nx-strip-inner { padding-block: 22px 18px; }
+  }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -436,7 +496,7 @@
       <span class="nx-chip nx-chip--data" id="live-chip">활성 0</span>
       <button type="button" class="nx-icon-btn nx-nav-toggle" data-nx-nav-toggle
               aria-expanded="false" aria-controls="nx-games" aria-label="메뉴"><span aria-hidden="true"></span></button>
-      <button type="button" class="nx-icon-btn" id="theme-btn" onclick="toggleTheme()" aria-label="밝은 테마로 전환">◐</button>
+      <button type="button" class="nx-icon-btn" id="theme-btn" onclick="toggleTheme()" aria-label="어두운 테마로 전환">◐</button>
     </div>
   </div>
 </header>
@@ -458,10 +518,13 @@
       <p class="nx-eyebrow">NEXA TOOL · REDEEM CODE CENTER</p>
       <h1>통합 <em>리딤 코드 센터</em></h1>
       <p class="nx-lede">
-        실버 팰리스·원신·명조·스타레일·포켓몬 챔피언스의 코드를 한 화면에 모았습니다.
-        공식 채널로 확인된 코드와 제보만 된 코드를 구분해 표시하고, 코드를 누르면 복사,
-        체크하면 사용 기록이 이 브라우저에 남습니다. 전체 페이지 점검 시각은 2026년 12월 17일 09:20(한국 시간)이고, 개별 코드의 ‘기준일’은 각 코드 메모에 적힌 마지막 확인·공개 날짜(메모에 날짜가 없으면 전체 점검 시각)를 따릅니다. 기준일에서 7일이 지나면 ‘확인 필요’로 표시하고, 데이터에 있는 공식 URL만 공식 링크로 연결합니다(공식 URL이 없으면 ‘공식 링크 없음(확인 필요)’이라고 적습니다).
+        게임 5종의 리딤 코드를 한 화면에 모았습니다.
+        <b>코드를 누르면 복사</b>되고, 사용 완료를 체크하면 이 브라우저에 기록이 남습니다.
       </p>
+      <details class="co-more">
+        <summary>표시 기준 자세히 보기</summary>
+        <p>공식 채널로 확인된 코드와 제보만 된 코드를 구분해 표시합니다. 전체 페이지 점검 시각은 2026년 12월 17일 09:20(한국 시간)이고, 개별 코드의 ‘기준일’은 각 코드 메모에 적힌 마지막 확인·공개 날짜(메모에 날짜가 없으면 전체 점검 시각)를 따릅니다. 기준일에서 7일이 지나면 ‘확인 필요’로 표시하고, 데이터에 있는 공식 URL만 공식 링크로 연결합니다(공식 URL이 없으면 ‘공식 링크 없음(확인 필요)’이라고 적습니다).</p>
+      </details>
       <div class="nx-kpis">
         <div><b id="kpi-active">0</b><span id="kpi-active-label">활성 코드</span></div>
         <div><b id="kpi-unused">0/0</b><span id="kpi-unused-label">미사용 코드 (공식 확인 기준)</span></div>
@@ -513,7 +576,9 @@
               전체 목록·복사·사용 완료 체크는 자바스크립트가 필요합니다.
             </div>
           </noscript>
-          <p class="nx-note" style="margin-top:12px">
+          <details class="co-more co-more--box">
+            <summary>상태·만료 표기 기준 자세히 보기</summary>
+          <p class="nx-note" style="margin-top:10px">
             리딤 코드는 <b>공식 확인 · 사용 성공 제보 · 미검증 · 만료 확인 중 · 만료</b> 다섯 상태로 나눠 표시합니다.
             <b>미사용 코드 개수(기본 집계)에는 공식 공지에서 확인했고 기한 내인 ‘공식 확인’ 코드 중 아직 사용 완료로 체크하지 않은 것만</b> 셉니다.
             사용 성공 제보는 별도 분류로 보여 주고, 미검증·만료 확인 중 코드는 기본 집계에서 제외하되 참고용으로 목록에 함께 표시합니다.
@@ -532,6 +597,7 @@
             <b>★ 내 즐겨찾기</b>를 누르면 <a href="{{BASE}}/my/" style="text-decoration:underline">MY NEXA</a>에서 담은 게임만 골라 홈 화면의 ‘내 게임’ 수치와 같은 범위로 볼 수 있습니다.
             범위를 고르면 아래에 전체 5게임 기준 수치를 함께 적어, 어느 쪽이 전체인지 항상 구분됩니다.
           </p>
+          </details>
         </div>
       </div>
     </section>
@@ -549,12 +615,15 @@
         </div>
         <div class="nx-cb">
           <div class="co-list" id="co-dead-list"></div>
+          <details class="co-more co-more--box">
+            <summary>만료 코드 안내 자세히 보기</summary>
           <p class="co-expired-note">
             검색하면 아직 ‘신규 코드’로 걸리는 것들이 있습니다. 방송 코드는 공개 뒤 48~72시간 안에 닫히고,
             만료된 코드는 서버가 거부합니다. 여기에는 다시 확인해도 보상이 오지 않는 코드만 남겼습니다.
             기한이 지난 코드는 활성 목록에서 자동으로 이 탭으로 옮겨지며, 복사만 남기고 교환 버튼은 두지 않았습니다.
             이미 사용 완료로 체크한 기록은 지우지 않고 그대로 보관합니다.
           </p>
+          </details>
         </div>
       </div>
 
@@ -648,7 +717,10 @@
       <div class="nx-cb">
         <div class="rail-num"><b id="rail-used">0</b><span id="rail-used-label">개 사용 완료 · 이 브라우저에만 저장</span></div>
         <div class="nx-meter"><div class="nx-meter-bar"><span id="rail-meter"></span></div><b id="rail-meter-txt">0%</b></div>
-        <p class="nx-note">체크는 localStorage에 저장되고 서버로 보내지 않습니다. 확인을 거친 뒤 초기화하며, 게임 필터와 무관하게 전체 게임의 사용 기록(만료된 코드의 과거 기록 포함)이 지워집니다. 즐겨찾기·필터·테마는 유지됩니다.</p>
+        <details class="co-more">
+          <summary>저장 방식 자세히 보기</summary>
+        <p class="nx-note" style="margin-top:8px">체크는 localStorage에 저장되고 서버로 보내지 않습니다. 확인을 거친 뒤 초기화하며, 게임 필터와 무관하게 전체 게임의 사용 기록(만료된 코드의 과거 기록 포함)이 지워집니다. 즐겨찾기·필터·테마는 유지됩니다.</p>
+        </details>
       </div>
     </div>
 
@@ -676,11 +748,14 @@
     <div class="nx-card">
       <div class="nx-ch"><h3>근거</h3><span class="nx-sp">전체 점검 2026-12-17 09:20 KST</span></div>
       <div class="nx-cb">
-        <div class="rail-src">
+        <details class="co-more">
+          <summary>출처 자세히 보기</summary>
+        <div class="rail-src" style="margin-top:8px">
           <p>공식 발표: <a href="https://silverpalace.elementagames.com/ko-kr/news" target="_blank" rel="noopener nofollow">엘리멘타 공지</a> · <a href="https://genshin.hoyoverse.com/ko/news" target="_blank" rel="noopener nofollow">원신 공식</a> · <a href="https://hsr.hoyoverse.com/ko-kr/" target="_blank" rel="noopener nofollow">스타레일 공식</a> · <a href="https://news.pokemon-home.com/ko/" target="_blank" rel="noopener nofollow">포켓몬 공식 뉴스</a></p>
           <p>교차 확인: <a href="https://www.gamesradar.com/games/action-rpg/silver-palace-codes/" target="_blank" rel="noopener nofollow">GamesRadar+</a> · <a href="https://gachafeed.moe/ko/hsr/codes/" target="_blank" rel="noopener nofollow">GachaFeed</a> · <a href="https://game8.co/games/Genshin-Impact/archives/642585" target="_blank" rel="noopener nofollow">Game8</a> · <a href="https://wuwawiki.com/ko/codes/" target="_blank" rel="noopener nofollow">WuWa Wiki</a> · <a href="https://pokebase.app/pokemon-champions/mystery-codes" target="_blank" rel="noopener nofollow">PokéBase</a></p>
           <p>NEXA는 각 게임사와 무관한 비공식 정보 사이트입니다. 코드는 대신 입력해 확인할 수 없으므로, 실제 지급 여부는 게임 안에서 확인해 주세요.</p>
         </div>
+        </details>
       </div>
     </div>
   </aside>
@@ -827,7 +902,10 @@
   <div class="nx-shell foot-inner">
     <div>
       <p class="foot-brand">NEXA</p>
+      <details class="co-more">
+        <summary>안내 자세히 보기</summary>
       <p class="foot-note">리딤 코드는 전체 페이지 점검 시각인 2026-12-17 09:20(한국 시간)에 각 게임사 공식 채널과 코드 추적 사이트를 대조해 정리했습니다. 개별 코드의 기준일은 각 코드 메모에 적힌 마지막 확인·공개 날짜를 따르며(메모에 날짜가 없으면 전체 점검 시각), 기준일에서 7일이 지나면 ‘확인 필요’로 표시하고 데이터에 있는 공식 URL만 공식 링크로 연결합니다. 공식 URL이 없는 항목은 ‘공식 링크 없음(확인 필요)’으로 표시하며 링크를 새로 만들지 않습니다. 공식 확인·사용 성공 제보·미검증·만료 확인 중·만료 다섯 상태로 나누어 표시했고, 만료된 코드는 참고용으로만 남겼습니다. 미사용 개수는 공식 확인 코드를 기준으로 세며, 공식 확인 코드라도 서버·계정·선착순·기간 등 사용 조건에 따라 교환이 되지 않을 수 있습니다. 코드는 계정당 1회 제한이 있으며 서버·플랫폼에 따라 결과가 다를 수 있습니다. NEXA는 엘리멘타·호요버스·쿠로게임즈·포켓몬코리아와 무관한 비공식 정보 사이트이고, 게임 이름과 상표는 각 권리자에게 있습니다.</p>
+      </details>
     </div>
     <ul class="foot-links">
       <li><a href="{{BASE}}/">NEXA 홈</a></li>

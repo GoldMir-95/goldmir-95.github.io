@@ -2358,14 +2358,17 @@ def run_home_v2_regressions() -> int:
     window.addEventListener = function () {};
     ''')
     ctx_theme.eval(app_src)
-    ctx_theme.eval('(__btnListeners.click || []).forEach(function (fn) { fn(); });')
-    if ctx_theme.eval('__rootAttrs["data-theme"]') != "light" or ctx_theme.eval('__store["nexa:theme:v1"]') != "light":
-        problems.append("테마 토글 1회 클릭 후 light 모드 및 nexa:theme:v1 저장 실패")
+    # 055-A: 저장값이 없으면 라이트가 기본
+    if ctx_theme.eval('__rootAttrs["data-theme"]') != "light":
+        problems.append("저장값 없을 때 기본 테마가 light 가 아님")
     if ctx_theme.eval('__themeBtn._attrs["aria-pressed"]') != "true":
-        problems.append("라이트 모드 전환 시 aria-pressed='true' 미반영")
+        problems.append("라이트 기본 모드에서 aria-pressed='true' 미반영")
     ctx_theme.eval('(__btnListeners.click || []).forEach(function (fn) { fn(); });')
     if ctx_theme.eval('__rootAttrs["data-theme"]') is not None or ctx_theme.eval('__store["nexa:theme:v1"]') != "dark":
-        problems.append("테마 토글 재클릭 후 dark 복귀 실패")
+        problems.append("테마 토글 1회 클릭 후 dark 모드 및 nexa:theme:v1 저장 실패")
+    ctx_theme.eval('(__btnListeners.click || []).forEach(function (fn) { fn(); });')
+    if ctx_theme.eval('__rootAttrs["data-theme"]') != "light" or ctx_theme.eval('__store["nexa:theme:v1"]') != "light":
+        problems.append("테마 토글 재클릭 후 light 복귀 실패")
 
     # 2) today.js 만료 임박(7일 이내)·진행 중 이벤트 배지 및 0건 vs 미확인(missing) 상태 구분
     today_src = (JS / "today.js").read_text(encoding="utf-8")
