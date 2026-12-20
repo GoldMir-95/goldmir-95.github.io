@@ -454,6 +454,9 @@
   .wu-foot-brand { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px;
     font-weight: 700; }
   .wu-foot-brand .nx-brand-mark { width: 24px; height: 24px; font-size: 11.5px; border-radius: 7px; }
+  .nxs.wu-icon { background: radial-gradient(circle at 50% 18%, color-mix(in srgb, var(--el, #6fc6d8) 34%, transparent), transparent 78%), var(--surface-2); }
+  .nxs.wu-icon > img { object-position: 50% 6%; }
+  .wu-pick .nxs { vertical-align: -6px; margin-right: 6px; }
   .wu-foot-note { margin: 8px 0 0; max-width: 62ch; font-size: 11.5px; line-height: 1.6;
     color: var(--text-3); }
   .wu-foot-links { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 9px;
@@ -1146,6 +1149,10 @@
       <p class="wu-foot-note">
         비공식 팬 사이트입니다. 명조(워더링 웨이브)의 개발사·퍼블리셔와 제휴하거나 승인을 받지 않았습니다.
         게임 명칭·캐릭터·상표는 각 권리자에게 있습니다.
+        공명자 아이콘은 Wuthering Waves Wiki(wutheringwaves.wiki.gg) 파일을 식별·정보 제공 목적으로 표시하며,
+        모든 권리는 KURO GAMES에 있습니다. 권리자 삭제 요청 시 즉시 제거합니다.
+        삭제 요청·문의: <a href="https://github.com/GoldMir-95/goldmir-95.github.io/issues" target="_blank" rel="noopener">GitHub 이슈</a>
+        또는 <a href="{{BASE}}/ko/contact/">문의 페이지</a>.
       </p>
       <nav class="wu-foot-links" aria-label="사이트 링크">
         <a href="{{BASE}}/">NEXA 홈</a>
@@ -1185,6 +1192,8 @@
 
 <div class="wu-toast" id="wu-toast" role="status" aria-live="polite"></div>
 
+<!-- 공명자 실제 아이콘(wuwa-icons.js, 약 437KB)은 초기 로드에서 빼고 defer 로 받습니다. 도착 전·실패 시 자체 제작 초상 폴백. -->
+<script src="{{BASE}}/assets/js/wuwa-icons.js?v={{BUILD_ID}}" defer></script>
 <script src="{{BASE}}/assets/js/chrome.js?v={{BUILD_ID}}" defer></script>
 <script>
 /* ==========================================================================
@@ -1636,6 +1645,26 @@
     return list;
   }
 
+  /* 실제 공명자 아이콘(공정 이용 고지 참조). 없거나 로드 실패 시 자체 제작 초상으로 폴백합니다. */
+  function charPortrait(c, size, round) {
+    var el = EL[c.el] || { color: "#6fc6d8" };
+    return NXS.portrait({ name: c.ko, color: el.color, emblem: c.el, role: c.role, rarity: c.r, size: size, round: !!round });
+  }
+  function charIcon(c, size, round) {
+    var uri = (window.WUWA_ICONS || {})[c.id];
+    if (!uri) return charPortrait(c, size, round);
+    var el = EL[c.el] || { color: "#6fc6d8" };
+    return '<span class="nxs nxs--' + size + (round ? " nxs--round" : "") + ' wu-icon" style="--el:' + el.color +
+      '" role="img" aria-label="' + esc(c.ko) + ' 아이콘">' +
+      '<img src="' + uri + '" alt="" width="96" height="96" loading="lazy" decoding="async"' +
+      ' onerror="this.parentNode.outerHTML=window.__wuIconFallback(\'' + c.id + '\',\'' + size + '\',' + (round ? 1 : 0) + ')">' +
+      "</span>";
+  }
+  window.__wuIconFallback = function (id, size, round) {
+    var c = BY_ID[id];
+    return c ? charPortrait(c, size, !!round) : "";
+  };
+
   function renderRoster() {
     var list = visibleRoster();
     var grid = document.getElementById("roster-grid");
@@ -1646,7 +1675,7 @@
       html += '<button type="button" class="wu-card" style="--el:' + el.color + '" data-id="' + c.id +
         '" onclick="openChar(\'' + c.id + '\')" aria-label="' + esc(c.ko) + ' 상세 보기">' +
         '<span class="wu-card-top">' +
-          NXS.portrait({ name: c.ko, color: el.color, emblem: c.el, role: c.role, rarity: c.r, size: 'md' }) +
+          charIcon(c, 'md') +
           '<span class="wu-card-id"><span class="wu-name">' + esc(c.ko) + '</span>' +
           '<span class="wu-en">' + esc(c.en) + '</span></span>' +
           '<span class="' + tierClass(c.tier) + '">' + c.tier + '</span>' +
@@ -1714,7 +1743,7 @@
     var el = EL[c.el], b = c.b || genericBuild(c);
     var modal = document.getElementById("char-modal");
     var mono = document.getElementById("char-modal-mono");
-    mono.innerHTML = NXS.portrait({ name: c.ko, color: el.color, emblem: c.el, role: c.role, rarity: c.r, size: 'md' });
+    mono.innerHTML = charIcon(c, 'md');
     document.getElementById("char-modal-kicker").textContent =
       "Tier " + c.tier + " · " + el.ko + " · " + ROLE[c.role].ko;
     document.getElementById("char-modal-name").textContent = c.ko;
@@ -1832,7 +1861,7 @@
         var tierLabel = c.tier || "미확인";
         html += '<div class="wu-slot is-filled' + (pickSlot === i ? " is-picking" : "") + '" data-slot="' + i + '" style="--el:' + el.color + '">' +
           '<button type="button" class="wu-slot-main" onclick="openPicker(' + i + ')" aria-label="SLOT ' + (i + 1) + ' ' + esc(c.ko) + ' 교체">' +
-            NXS.portrait({ name: c.ko, color: el.color, emblem: c.el, role: c.role, rarity: c.r, size: 'sm', round: true }) +
+            charIcon(c, 'sm', true) +
             '<span class="wu-slot-body"><span class="wu-slot-no">SLOT ' + (i + 1) + (pickSlot === i ? " · 교체 중" : "") + "</span>" +
             '<span class="wu-slot-name">' + esc(c.ko) + "</span>" +
             '<span class="wu-slot-meta">' + esc(el.ko) + " · " + esc(roleInfo.short) + " · " + esc(tierLabel) + "</span></span>" +
@@ -1952,7 +1981,7 @@
     var html = list.slice(0, 80).map(function (c) {
       var inParty = party.indexOf(c.id) >= 0;
       return '<button type="button" class="wu-pick' + (inParty ? " is-in" : "") + '" onclick="pickChar(\'' + c.id + '\')">' +
-        esc(c.ko) + ' <span class="mono" style="opacity:.6">' + esc(c.tier || "미확인") + "</span></button>";
+        charIcon(c, 'xs', true) + esc(c.ko) + ' <span class="mono" style="opacity:.6">' + esc(c.tier || "미확인") + "</span></button>";
     }).join("");
     document.getElementById("pick-list").innerHTML = html ||
       '<span style="font-size:11.5px;color:var(--text-3)">검색 결과가 없습니다.</span>';
@@ -2271,6 +2300,15 @@
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
+
+  /* defer 로 도착한 공명자 아이콘 반영 (실패 시 자체 제작 초상 폴백 유지) */
+  document.addEventListener("DOMContentLoaded", function () {
+    if (!window.WUWA_ICONS) return;
+    renderRoster();
+    renderParty();
+    var picker = document.getElementById("party-picker");
+    if (picker && !picker.hidden) renderPicker((document.getElementById("pick-q") || {}).value || "");
+  });
 })();
 </script>
 </body>
