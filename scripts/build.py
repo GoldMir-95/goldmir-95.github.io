@@ -4826,7 +4826,39 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
             count += 1
         if prerender_skipped:
             print(f"[build] 안내: 사전 렌더링 자리표시자 없음(건너뜀): {', '.join(prerender_skipped)}")
+        self.build_feed_index()
         return count
+
+    def build_feed_index(self) -> None:
+        """MY 대시보드의 ‘새 피드 수’ 계산용 요약 인덱스(053-E).
+
+        피드 데이터의 단일 원본은 site/extra/feed/index.html 의 ITEMS 이고,
+        여기서는 id·게임·구분·날짜·제목만 뽑아 dist/assets/data/feed-index.js 로 파생합니다.
+        (원본을 고치지 않고 읽기만 하며, 모양이 맞지 않으면 아무것도 쓰지 않습니다.)
+        """
+        block = self.extra_js_block("feed", "var ITEMS = [")
+        if not block:
+            return
+        entries = []
+        for m in re.finditer(
+            r'\{\s*id:\s*"([^"]+)",\s*g:\s*"([^"]+)",\s*t:\s*"([^"]+)",\s*date:\s*"([^"]+)"',
+            block,
+        ):
+            title_m = re.search(r'title:\s*"([^"]+)"', block[m.end():m.end() + 800])
+            entries.append({
+                "id": m.group(1),
+                "g": m.group(2),
+                "t": m.group(3),
+                "date": m.group(4),
+                "title": title_m.group(1) if title_m else "",
+            })
+        if not entries:
+            return
+        js = ("/* NEXA 빌드 산출물 — site/extra/feed/index.html 의 ITEMS 에서 파생했습니다. "
+              "직접 고치지 말고 피드 원본을 고치세요. */\n"
+              "window.NEXA_FEED_INDEX = " + json.dumps(entries, ensure_ascii=False) + ";\n")
+        self.write("assets/data/feed-index.js", js)
+        self.write("assets/data/feed-index.json", json.dumps(entries, ensure_ascii=False))
 
     def build_search_index(self) -> None:
         path = self.search_index_url()
