@@ -327,6 +327,102 @@
   .foot-note { margin-top: 5px; max-width: 640px; font-size: 11.5px; color: var(--text-3); line-height: 1.6; }
   .riot-notice { margin-top: 8px; max-width: 720px; font-size: 11.5px; line-height: 1.65; color: var(--text-3); border-left: 2px solid var(--line-2); padding-left: 10px; }
   .foot-links { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--text-2); }
+
+  .dg-nav{display:flex;gap:6px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--line)}
+  .dg-nav button{min-height:44px;padding:8px 12px;border:1px solid var(--line-2);border-radius:999px;background:var(--panel-2);color:var(--text);font-weight:700}
+  .dg-foot{display:flex;gap:8px;align-items:center;padding:12px 14px;border-top:1px solid var(--line)}
+  .dg-foot button{min-height:44px;flex:1;border:1px solid var(--line-2);border-radius:10px;background:var(--panel-2);color:var(--text);font-weight:800}
+  .dg-alt{font-size:12px;color:var(--text-3);margin-top:4px}
+  .bcell{position:relative}
+  .bcell .dg-cap{position:absolute;left:0;right:0;bottom:-2px;font-size:10.5px;text-align:center;color:var(--text-2)}
+  .bcell.is-carry{outline:2px solid var(--gold)}
+  @media(max-width:640px){.modal{padding:8px}.m-stats{grid-template-columns:1fr 1fr}}
+
+  /* ===== 053-B 시각 개선: 덱 행·티어 배지·아이콘 크기·카드 위계 ===== */
+  .ico { box-shadow: 0 3px 10px -4px rgba(0,0,0,.55); }
+  .chip { padding: 6px 13px; font-size: 12px; background: var(--panel-2); transition: color .15s ease, border-color .15s ease, background-color .15s ease; }
+  .chip[aria-pressed="true"] {
+    color: var(--gold-2); font-weight: 800;
+    background: linear-gradient(160deg, color-mix(in srgb, var(--gold) 32%, transparent), color-mix(in srgb, var(--gold) 14%, transparent));
+    border-color: color-mix(in srgb, var(--gold) 58%, transparent);
+    box-shadow: inset 0 -2px 0 var(--gold);
+  }
+  .deck-filters { gap: 6px; padding: 12px 16px; }
+  .deck-head, .deck {
+    grid-template-columns: 38px minmax(0, 1fr) 214px 96px minmax(0, 160px);
+    gap: 12px; padding: 11px 16px;
+  }
+  .deck-head { font-size: 11.5px; padding-block: 8px; }
+  .deck { transition: background-color .15s ease, box-shadow .15s ease; }
+  .deck:nth-child(even) { background: rgba(127,127,170,.04); }
+  .deck:hover { background: color-mix(in srgb, var(--vio) 10%, transparent); box-shadow: inset 3px 0 0 var(--vio); }
+  .tier { width: 34px; height: 28px; border-radius: 8px; font-size: 13px; font-weight: 900; letter-spacing: .01em; }
+  .tier.t-splus { background: linear-gradient(155deg, #fff3d6, var(--gold-2) 45%, var(--gold)); box-shadow: 0 4px 14px -4px color-mix(in srgb, var(--gold) 75%, transparent), inset 0 1px 0 rgba(255,255,255,.65); }
+  .tier.t-s { background: linear-gradient(160deg, color-mix(in srgb, var(--gold) 34%, transparent), color-mix(in srgb, var(--gold) 14%, transparent)); border-color: color-mix(in srgb, var(--gold) 55%, transparent); box-shadow: inset 0 -2px 0 var(--gold); }
+  .tier.t-a { background: linear-gradient(160deg, color-mix(in srgb, var(--vio) 30%, transparent), color-mix(in srgb, var(--vio) 12%, transparent)); border-color: color-mix(in srgb, var(--vio) 50%, transparent); box-shadow: inset 0 -2px 0 var(--vio); }
+  .tier.t-b { background: linear-gradient(160deg, color-mix(in srgb, var(--cyan) 26%, transparent), color-mix(in srgb, var(--cyan) 10%, transparent)); border-color: color-mix(in srgb, var(--cyan) 45%, transparent); box-shadow: inset 0 -2px 0 var(--cyan); }
+  .dk-name strong { font-size: 15px; letter-spacing: -.02em; }
+  .dk-name small { margin-top: 2px; font-size: 12px; }
+  .tchips { gap: 4px; margin-top: 6px; }
+  .tchips i { padding: 2px 8px; font-size: 11.5px; }
+  .dk-units { gap: 4px; }
+  .dk-units .ico { width: 32px; height: 32px; border-radius: 8px; }
+  .dk-items { gap: 4px; padding-left: 10px; }
+  .dk-items .ico { width: 28px; height: 28px; border-radius: 7px; }
+  .dk-stat b { font-size: 14.5px; }
+  .dk-stat span { font-size: 11.5px; font-weight: 600; }
+  .dk-stat.is-top b { text-shadow: 0 0 14px color-mix(in srgb, var(--gold) 55%, transparent); }
+  /* 계산기·조합·증강·팁 */
+  .calc { gap: 14px; padding: 16px; }
+  .calc-col { padding: 13px; border-radius: var(--nx-radius-sm); }
+  .comp-btn { padding: 8px 2px 7px; border-radius: 10px; transition: border-color .15s ease, background-color .15s ease, transform .15s ease; }
+  .comp-btn:hover { transform: translateY(-1px); }
+  .calc-col .ico { width: 34px; height: 34px; border-radius: 8px; }
+  .calc-out { padding: 15px; border-radius: var(--nx-radius-sm); box-shadow: inset 0 1px 0 rgba(255,255,255,.05); }
+  .calc-out .co-top .ico { width: 54px; height: 54px; border-radius: 12px; }
+  .calc-out .co-top strong { font-size: 18px; letter-spacing: -.02em; }
+  .combo-grid { gap: 10px; padding: 14px 16px; }
+  .combo { grid-template-columns: 46px minmax(0,1fr); gap: 11px; padding: 12px; border-radius: var(--nx-radius-sm);
+           transition: border-color .15s ease, background-color .15s ease, transform .15s ease, box-shadow .15s ease; }
+  .combo:hover { transform: translateY(-2px); box-shadow: 0 14px 28px -18px rgba(0,0,0,.65); }
+  .combo .ico { width: 46px; height: 46px; border-radius: 10px; }
+  .combo strong { font-size: 13.5px; }
+  .aug-row { padding: 12px 16px; }
+  .aug-row:nth-child(even) { background: rgba(127,127,170,.04); }
+  .aug-row strong { font-size: 13.5px; }
+  .aug-row p { font-size: 12px; }
+  .tips { gap: 10px; padding: 14px 16px; }
+  .tip { padding: 13px 14px; border-left: 3px solid color-mix(in srgb, var(--gold) 65%, transparent); border-radius: var(--nx-radius-sm); }
+  .tip b { font-size: 13px; }
+  .tip p { font-size: 12px; }
+  .rail-deck { padding: 9px 4px; border-radius: 8px; }
+  .rail-deck:hover { background: rgba(127,127,170,.06); }
+  .rail-deck .rd-name { font-size: 13.5px; font-weight: 800; }
+  .modal-box { border-radius: 18px; }
+  .m-head { padding: 16px 18px; }
+  .m-head h3 { font-size: 19px; letter-spacing: -.02em; }
+  .m-body { gap: 16px; padding: 16px 18px 20px; }
+  .m-stats b { font-size: 16px; }
+  @media (max-width: 1120px) {
+    .deck, .deck-head { grid-template-columns: 34px minmax(0,1fr) auto; row-gap: 7px; padding: 11px 14px; }
+    .deck-head { display: none; }
+    .dk-units .ico { width: 30px; height: 30px; }
+    .dk-items .ico { width: 27px; height: 27px; }
+    .dk-stats { gap: 5px 14px; padding-top: 2px; }
+  }
+  @media (max-width: 560px) {
+    .deck { padding: 10px 12px; gap: 6px 8px; }
+    .tier { width: 31px; height: 26px; font-size: 12px; }
+    .dk-name strong { font-size: 14px; }
+    .dk-units .ico { width: 27px; height: 27px; border-radius: 7px; }
+    .dk-items .ico { width: 25px; height: 25px; }
+    .dk-stat b { font-size: 13px; }
+    .combo-grid { padding: 12px; }
+    .calc { padding: 12px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .deck, .combo, .comp-btn, .chip { transition: none !important; transform: none !important; }
+  }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -909,10 +1005,14 @@
       "name": "전쟁기계 애쉬 리롤",
       "tier": "S",
       "tempo": "리롤",
-      "lv": "6레벨 리롤",
+      "lv": "3-2에 6레벨 · 50골드 위 슬로우 롤, 3성 완성 후 레벨업",
       "carry": "애쉬",
       "traits": [
-        "전쟁기계"
+        "전쟁기계",
+        "비치 팝",
+        "안무가",
+        "신속타격대",
+        "비전 마법사"
       ],
       "stats": {
         "avg": "4.14",
@@ -923,77 +1023,164 @@
       "units": [
         {
           "n": "애쉬",
+          "cid": "Ashe",
           "c": "Ashe",
-          "items": [],
-          "pos": "0-0",
-          "star": 3
+          "items": [
+            "무한의 대검",
+            "최후의 속삭임",
+            "크라켄의 분노"
+          ],
+          "pos": "3-0",
+          "posEstimated": false,
+          "star": 3,
+          "itemAlt": [
+            "죽음의 검"
+          ],
+          "note": "OP.GG 최종보드는 크라켄 대신 죽음의 검. 두 빌드 모두 확인됨"
         },
         {
           "n": "애니",
+          "cid": "Annie",
           "c": "Annie",
-          "items": [],
-          "pos": "0-0",
-          "star": 3
+          "items": [
+            "가고일 돌갑옷",
+            "가고일 돌갑옷",
+            "크라운가드"
+          ],
+          "pos": "0-3",
+          "posEstimated": false,
+          "star": 3,
+          "itemAlt": [
+            "정령의 형상"
+          ],
+          "note": "OP.GG는 가고일+크라운가드+정령의 형상"
         },
         {
           "n": "룰루",
+          "cid": "Lulu",
           "c": "Lulu",
-          "items": [],
-          "pos": "0-0",
-          "star": 3
+          "items": [
+            "쇼진의 창",
+            "대천사의 지팡이",
+            "푸른 파수꾼"
+          ],
+          "pos": "3-1",
+          "posEstimated": false,
+          "star": 3,
+          "note": "애쉬 바로 옆 배치(적중 효과 연계)"
         },
         {
           "n": "타릭",
+          "cid": "Taric",
           "c": "Taric",
-          "items": [],
-          "pos": "0-0",
+          "items": [
+            "워모그의 갑옷",
+            "가고일 돌갑옷",
+            "정령의 형상"
+          ],
+          "pos": "0-5",
+          "posEstimated": true,
           "star": 3
         },
         {
           "n": "자크",
+          "cid": "Zac",
           "c": "Zac",
           "items": [],
-          "pos": "0-0"
+          "pos": "1-1",
+          "posEstimated": false,
+          "note": "후반 합류, 핵심 아이템 없음"
         },
         {
           "n": "신드라",
+          "cid": "Syndra",
           "c": "Syndra",
           "items": [],
-          "pos": "0-0"
+          "pos": "3-4",
+          "posEstimated": true,
+          "note": "핵심 아이템 없음"
         },
         {
           "n": "직스",
+          "cid": "Ziggs",
           "c": "Ziggs",
           "items": [],
-          "pos": "0-0"
+          "pos": "3-6",
+          "posEstimated": true,
+          "note": "핵심 아이템 없음"
         },
         {
           "n": "요릭",
+          "cid": "Yorick",
           "c": "Yorick",
           "items": [],
-          "pos": "0-0"
+          "pos": "1-0",
+          "posEstimated": false,
+          "note": "후반 합류, 핵심 아이템 없음"
         }
       ],
-      "augs": [],
+      "augs": [
+        {
+          "n": "프리즘 티켓",
+          "w": "6레벨 슬로우 롤에서 새로고침 비용을 줄여 2코스트 3성 셋을 앞당깁니다."
+        },
+        {
+          "n": "길을 내라",
+          "w": "골드·아이템을 채워 3-2 6레벨 리롤 구간을 안정시킵니다."
+        },
+        {
+          "n": "파묻힌 보물 III",
+          "w": "애쉬·애니·룰루 세 명 모두 3템이 필요해 조합 아이템 수급 가치가 큽니다."
+        },
+        {
+          "n": "비치 팝 머리띠",
+          "w": "비치 팝 상징과 챔피언을 함께 받아 특성 구간을 올릴 때."
+        },
+        {
+          "n": "흐르는 눈물",
+          "w": "룰루의 쇼진·푸른 파수꾼·대천사 재료인 눈물을 보충합니다."
+        },
+        {
+          "n": "추가 선물",
+          "w": "아이템이 많이 필요한 덱이라 완성 아이템 수급이 그대로 전력입니다."
+        },
+        {
+          "n": "판도라의 아이템",
+          "w": "곡궁·눈물·조끼 위주 재료로 바꿔 코어를 맞출 때."
+        },
+        {
+          "n": "사이버네틱 통신",
+          "w": "아이템 장착 유닛이 많은 덱과 맞습니다."
+        }
+      ],
       "plan": [
         {
-          "s": "초반",
-          "t": "핵심 기물과 아이템 재료를 모으며 체력을 관리합니다."
+          "s": "2단계",
+          "t": "애쉬·룰루·직스·애니 4인으로 시작. 첫 가고일은 애니, 쇼진 재료는 룰루가 듭니다."
         },
         {
-          "s": "중반",
-          "t": "6레벨 리롤 타이밍에 맞춰 보드를 완성합니다."
+          "s": "3단계",
+          "t": "3-2에 6레벨, 50골드 위에서 슬로우 롤. 타릭·신드라 합류, 애쉬·룰루·애니 3성이 목표입니다."
         },
         {
-          "s": "후반",
-          "t": "남은 골드로 핵심 기물 별 등급과 배치를 다듬습니다."
+          "s": "4단계",
+          "t": "3성 셋이 완성된 뒤에야 레벨을 올려 요릭·자크를 넣습니다. 4-2에도 애쉬가 2성이면 6레벨 리롤을 계속합니다."
         }
       ],
       "note": "OP.GG 19.2 평균 순위 1위 덱입니다.",
       "src": "https://op.gg/ko/tft/meta-trends/comps",
-      "early": "OP.GG 19.2 상위 덱입니다. 핵심 캐리 기물과 아이템 재료를 먼저 모으고, 덱 상세의 최종 보드를 목표로 운영하세요.",
-      "boardTip": "캐리는 반대쪽 코너에, 탱커는 1열 중앙에 배치해 시선을 끄세요.",
-      "itemOrder": "핵심 캐리 아이템 3개를 먼저 완성하고, 남는 재료로 탱커 아이템을 채우세요."
+      "early": "2단계 애쉬·룰루·직스·애니. 애니 앞줄 가고일, 룰루 쇼진 홀더로 시작합니다.",
+      "boardTip": "애쉬 3-0, 룰루는 바로 옆 3-1에 붙입니다. 애니는 0-3 앞줄 중앙 단독 탱커, 요릭 1-0·자크 1-1은 2열 왼쪽에서 후방을 지킵니다.",
+      "itemOrder": "애쉬: 무한의 대검·최후의 속삭임 먼저, 세 번째는 크라켄의 분노 또는 죽음의 검. 애니 가고일, 룰루 쇼진 순으로 재료를 나눕니다. 재료 우선순위는 곡궁>눈물>조끼>장갑.",
+      "guide": {
+        "sources": [
+          "https://op.gg/ko/tft/meta-trends/comps?deckId=c24e8c1a24b4d60060ebe6b568c87c3a&region=global&tier=PLATINUM%2B&window=72&version=set19-v54&runId=20261219T142331Z",
+          "https://tftanalytics.com/en/comps/ashe-reroll"
+        ],
+        "verification": "구성원 8인·3성 4인(애쉬/애니/룰루/타릭)은 OP.GG와 TFT Analytics 일치. 아이템은 출처 간 세 번째 슬롯 차이(크라켄 vs 죽음의 검, 애니 2가고일 vs 정령) 있어 alt로 병기.",
+        "checked": "2026-12-20",
+        "flexUnits": []
+      }
     },
     {
       "id": "jhin",
@@ -1024,7 +1211,9 @@
             "무한의 대검",
             "최후의 속삭임"
           ],
-          "pos": "3-6"
+          "pos": "3-6",
+          "cid": "Jhin",
+          "posEstimated": true
         },
         {
           "n": "쓰레쉬",
@@ -1034,7 +1223,9 @@
             "크라운가드",
             "가고일 돌갑옷"
           ],
-          "pos": "0-4"
+          "pos": "0-4",
+          "cid": "Thresh",
+          "posEstimated": true
         },
         {
           "n": "블라디미르",
@@ -1043,37 +1234,54 @@
             "푸른 파수꾼",
             "모렐로노미콘"
           ],
-          "pos": "2-5"
+          "pos": "2-5",
+          "cid": "Vladimir",
+          "posEstimated": true
         },
         {
           "n": "루시안",
           "c": "Lucian",
           "items": [],
-          "pos": "3-1"
+          "pos": "3-1",
+          "cid": "Lucian",
+          "posEstimated": true,
+          "note": "핵심 아이템 없음(로컬 기존값)"
         },
         {
           "n": "나서스",
           "c": "Nasus",
           "items": [],
-          "pos": "0-2"
+          "pos": "0-2",
+          "cid": "Nasus",
+          "posEstimated": true,
+          "note": "핵심 아이템 없음(로컬 기존값)"
         },
         {
           "n": "갈리오",
           "c": "Galio",
           "items": [],
-          "pos": "1-3"
+          "pos": "1-3",
+          "cid": "Galio",
+          "posEstimated": true,
+          "note": "핵심 아이템 없음(로컬 기존값)"
         },
         {
           "n": "크산테",
           "c": "KSante",
           "items": [],
-          "pos": "1-5"
+          "pos": "1-5",
+          "cid": "KSante",
+          "posEstimated": true,
+          "note": "핵심 아이템 없음(로컬 기존값)"
         },
         {
           "n": "멜",
           "c": "Mel",
           "items": [],
-          "pos": "2-0"
+          "pos": "2-0",
+          "cid": "Mel",
+          "posEstimated": true,
+          "note": "핵심 아이템 없음(로컬 기존값)"
         }
       ],
       "augs": [
@@ -1120,7 +1328,15 @@
       "src": "https://op.gg/ko/tft/meta-trends/comps",
       "early": "2-1은 릴리아·나서스·사미라·레나타 글라스크 2성으로 버팁니다. 첫 장착은 탱커의 가고일 돌갑옷이고, 대검·장갑·곡궁은 진 몫으로 남겨 둡니다. 3-5에 7레벨, 4-1에 8레벨을 찍는 계산으로 골드를 30 이상 유지합니다.",
       "boardTip": "진은 3-6 코너에 고정하고 쓰레쉬가 0-4로 앞줄 왼쪽을 잡습니다. 블라디미르는 진 바로 앞칸에서 스킬을 맞으며 마나를 모읍니다.",
-      "itemOrder": "진: 죽음의 검 → 무한의 대검 → 최후의 속삭임. 대검과 장갑을 진에게 몰아주고, 쓰레쉬는 정령의 형상 → 크라운가드 → 가고일 돌갑옷 순입니다."
+      "itemOrder": "진: 죽음의 검 → 무한의 대검 → 최후의 속삭임. 대검과 장갑을 진에게 몰아주고, 쓰레쉬는 정령의 형상 → 크라운가드 → 가고일 돌갑옷 순입니다.",
+      "guide": {
+        "sources": [
+          "https://op.gg/ko/tft/meta-trends/comps"
+        ],
+        "verification": "OP.GG 구성원은 스미치 포함 9인(로컬 8인+9레벨 자리). 코어 템·증강·운영은 로컬 기존값 유지, 이번 확인에서 반증 없음. 배치 pos는 로컬 기존값으로 출처 미확인 추정(posEstimated=true).",
+        "checked": "2026-12-20",
+        "flexUnits": []
+      }
     },
     {
       "id": "kayle",
@@ -1151,7 +1367,9 @@
             "타격대의 철퇴",
             "보석 건틀릿"
           ],
-          "pos": "3-6"
+          "pos": "3-6",
+          "cid": "Kayle",
+          "posEstimated": true
         },
         {
           "n": "요릭",
@@ -1161,7 +1379,9 @@
             "정령의 형상",
             "크라운가드"
           ],
-          "pos": "0-5"
+          "pos": "0-5",
+          "cid": "Yorick",
+          "posEstimated": true
         },
         {
           "n": "스미치",
@@ -1171,7 +1391,9 @@
             "스테락의 도전",
             "피바라기"
           ],
-          "pos": "1-5"
+          "pos": "1-5",
+          "cid": "Smeech",
+          "posEstimated": true
         },
         {
           "n": "멜",
@@ -1180,37 +1402,54 @@
             "모렐로노미콘",
             "공허의 지팡이"
           ],
-          "pos": "3-4"
+          "pos": "3-4",
+          "cid": "Mel",
+          "posEstimated": true
         },
         {
           "n": "로크",
           "c": "Locke",
           "items": [],
-          "pos": "0-2"
+          "pos": "0-2",
+          "cid": "Locke",
+          "posEstimated": true,
+          "note": "핵심 아이템 없음(로컬 기존값)"
         },
         {
           "n": "갈리오",
           "c": "Galio",
           "items": [],
-          "pos": "1-3"
+          "pos": "1-3",
+          "cid": "Galio",
+          "posEstimated": true,
+          "note": "핵심 아이템 없음(로컬 기존값)"
         },
         {
           "n": "올라프",
           "c": "Olaf",
           "items": [],
-          "pos": "0-0"
+          "pos": "0-0",
+          "cid": "Olaf",
+          "posEstimated": true,
+          "note": "핵심 아이템 없음(로컬 기존값)"
         },
         {
           "n": "스웨인",
           "c": "Swain",
           "items": [],
-          "pos": "2-1"
+          "pos": "2-1",
+          "cid": "Swain",
+          "posEstimated": true,
+          "note": "핵심 아이템 없음(로컬 기존값)"
         },
         {
           "n": "바드",
           "c": "Bard",
           "items": [],
-          "pos": "3-1"
+          "pos": "3-1",
+          "cid": "Bard",
+          "posEstimated": true,
+          "note": "핵심 아이템 없음(로컬 기존값)"
         }
       ],
       "augs": [
@@ -1257,7 +1496,15 @@
       "src": "https://op.gg/ko/tft/meta-trends/comps",
       "early": "올라프·카서스·나르·애니로 2-1을 열고, 첫 격노검은 나르가, 첫 가고일은 애니가 듭니다. 3-2에 6레벨을 찍으면서 바드에게 격노검과 보석 건틀릿을 넘길 준비를 하고, 그때까지 30골드 위를 유지합니다.",
       "boardTip": "케일은 3-6 코너에서 각도를 만들고 요릭·스미치가 1열 양쪽으로 벌어져 케일 쪽으로 오는 적을 막습니다. 멜은 케일 옆칸에서 같이 딜합니다.",
-      "itemOrder": "케일: 구인수의 격노검 → 타격대의 철퇴 → 보석 건틀릿. 요릭은 가고일 돌갑옷 → 정령의 형상 → 크라운가드, 멜은 모렐로노미콘·공허의 지팡이."
+      "itemOrder": "케일: 구인수의 격노검 → 타격대의 철퇴 → 보석 건틀릿. 요릭은 가고일 돌갑옷 → 정령의 형상 → 크라운가드, 멜은 모렐로노미콘·공허의 지팡이.",
+      "guide": {
+        "sources": [
+          "https://op.gg/ko/tft/meta-trends/comps"
+        ],
+        "verification": "OP.GG 구성원 9인과 로컬 일치. 코어 템·증강·운영은 로컬 기존값 유지. 배치 pos는 로컬 기존값으로 출처 미확인 추정(posEstimated=true).",
+        "checked": "2026-12-20",
+        "flexUnits": []
+      }
     },
     {
       "id": "qiyana",
@@ -1289,7 +1536,9 @@
             "밤의 끝자락",
             "정의의 손길"
           ],
-          "pos": "1-1"
+          "pos": "1-1",
+          "cid": "Qiyana",
+          "posEstimated": true
         },
         {
           "n": "나서스",
@@ -1300,7 +1549,9 @@
             "수호자의 맹세",
             "크라운가드"
           ],
-          "pos": "0-3"
+          "pos": "0-3",
+          "cid": "Nasus",
+          "posEstimated": true
         },
         {
           "n": "사미라",
@@ -1311,37 +1562,54 @@
             "무한의 대검",
             "최후의 속삭임"
           ],
-          "pos": "3-6"
+          "pos": "3-6",
+          "cid": "Samira",
+          "posEstimated": true
         },
         {
           "n": "브라움",
           "c": "Braum",
           "items": [],
-          "pos": "0-5"
+          "pos": "0-5",
+          "cid": "Braum",
+          "posEstimated": true,
+          "note": "핵심 아이템 없음(로컬 기존값)"
         },
         {
           "n": "에코",
           "c": "Ekko",
           "items": [],
-          "pos": "2-2"
+          "pos": "2-2",
+          "cid": "Ekko",
+          "posEstimated": true,
+          "note": "핵심 아이템 없음(로컬 기존값)"
         },
         {
           "n": "드레이븐",
           "c": "Draven",
           "items": [],
-          "pos": "3-0"
+          "pos": "3-0",
+          "cid": "Draven",
+          "posEstimated": true,
+          "note": "핵심 아이템 없음(로컬 기존값)"
         },
         {
           "n": "케넨",
           "c": "Kennen",
           "items": [],
-          "pos": "1-4"
+          "pos": "1-4",
+          "cid": "Kennen",
+          "posEstimated": true,
+          "note": "핵심 아이템 없음(로컬 기존값)"
         },
         {
           "n": "그레이브즈",
           "c": "Graves",
           "items": [],
-          "pos": "2-5"
+          "pos": "2-5",
+          "cid": "Graves",
+          "posEstimated": true,
+          "note": "핵심 아이템 없음(로컬 기존값)"
         }
       ],
       "augs": [
@@ -1388,7 +1656,15 @@
       "src": "https://op.gg/ko/tft/meta-trends/comps",
       "early": "케넨·키아나·사미라·에코를 2성으로 시작하고 정의의 손길을 가장 먼저 만듭니다. 3-2에 6레벨을 찍은 뒤 50골드 위의 돈으로 키아나·사미라·나서스 3성을 노립니다.",
       "boardTip": "키아나를 1열 측면에 세워 적 후방으로 파고들게 하고 나서스가 정면을 받습니다. 사미라는 3-6 코너에서 안전하게 딜합니다.",
-      "itemOrder": "키아나: 정의의 손길 → 밤의 끝자락 → 정의의 손길. 사미라는 죽음의 검 → 무한의 대검 → 최후의 속삭임, 나서스는 가고일 → 수호자의 맹세 → 크라운가드."
+      "itemOrder": "키아나: 정의의 손길 → 밤의 끝자락 → 정의의 손길. 사미라는 죽음의 검 → 무한의 대검 → 최후의 속삭임, 나서스는 가고일 → 수호자의 맹세 → 크라운가드.",
+      "guide": {
+        "sources": [
+          "https://op.gg/ko/tft/meta-trends/comps"
+        ],
+        "verification": "주의: OP.GG 현재 '무법자 키아나' 보드(그라가스·이블린·그레이브즈·에코·크산테·케넨)와 로컬 True Damage 보드가 다름. 로컬은 True Damage 변형으로 유지하고 교체 여부는 부모 판단 필요. 배치 pos는 로컬 기존값으로 출처 미확인 추정(posEstimated=true).",
+        "checked": "2026-12-20",
+        "flexUnits": []
+      }
     },
     {
       "id": "morde",
@@ -1417,7 +1693,9 @@
             "피바라기",
             "밤의 끝자락"
           ],
-          "pos": "2-0"
+          "pos": "2-0",
+          "cid": "Mordekaiser",
+          "posEstimated": true
         },
         {
           "n": "케일",
@@ -1426,7 +1704,9 @@
             "보석 건틀릿",
             "공허의 지팡이"
           ],
-          "pos": "3-0"
+          "pos": "3-0",
+          "cid": "Kayle",
+          "posEstimated": true
         },
         {
           "n": "요릭",
@@ -1436,7 +1716,9 @@
             "워모그의 갑옷",
             "가고일 돌갑옷"
           ],
-          "pos": "0-3"
+          "pos": "0-3",
+          "cid": "Yorick",
+          "posEstimated": true
         },
         {
           "n": "카서스",
@@ -1445,7 +1727,9 @@
             "보석 건틀릿",
             "공허의 지팡이"
           ],
-          "pos": "3-4"
+          "pos": "3-4",
+          "cid": "Karthus",
+          "posEstimated": true
         },
         {
           "n": "로크",
@@ -1453,31 +1737,45 @@
           "items": [
             "도적의 장갑"
           ],
-          "pos": "1-5"
+          "pos": "1-5",
+          "cid": "Locke",
+          "posEstimated": true
         },
         {
           "n": "올라프",
           "c": "Olaf",
           "items": [],
-          "pos": "0-1"
+          "pos": "0-1",
+          "cid": "Olaf",
+          "posEstimated": true,
+          "note": "핵심 아이템 없음(로컬 기존값)"
         },
         {
           "n": "나르",
           "c": "Gnar",
           "items": [],
-          "pos": "1-3"
+          "pos": "1-3",
+          "cid": "Gnar",
+          "posEstimated": true,
+          "note": "핵심 아이템 없음(로컬 기존값)"
         },
         {
           "n": "애니",
           "c": "Annie",
           "items": [],
-          "pos": "2-5"
+          "pos": "2-5",
+          "cid": "Annie",
+          "posEstimated": true,
+          "note": "핵심 아이템 없음(로컬 기존값)"
         },
         {
           "n": "비에고",
           "c": "Viego",
           "items": [],
-          "pos": "1-1"
+          "pos": "1-1",
+          "cid": "Viego",
+          "posEstimated": true,
+          "note": "핵심 아이템 없음(로컬 기존값)"
         }
       ],
       "augs": [
@@ -1528,17 +1826,30 @@
       "src": "https://op.gg/ko/tft/meta-trends/comps",
       "early": "올라프·나르·애니·카서스 2성으로 초반을 버티고, 첫 구인수의 격노검은 나르가 잠시 맡습니다. 3-5에 7레벨, 4-1에 8레벨로 모데카이저 2성과 케일 2성을 함께 찾습니다.",
       "boardTip": "모데카이저는 2-0 측면에서 케일과 각도를 맞추고 요릭이 1열 중앙을 잡습니다. 케일은 3-0에서 모데카이저 뒤를 봅니다.",
-      "itemOrder": "모데카이저: 구인수의 격노검 → 피바라기 → 밤의 끝자락. 요릭은 태양불꽃 → 워모그 → 가고일, 케일은 보석 건틀릿·공허의 지팡이 순입니다."
+      "itemOrder": "모데카이저: 구인수의 격노검 → 피바라기 → 밤의 끝자락. 요릭은 태양불꽃 → 워모그 → 가고일, 케일은 보석 건틀릿·공허의 지팡이 순입니다.",
+      "guide": {
+        "sources": [
+          "https://op.gg/ko/tft/meta-trends/comps",
+          "https://tftanalytics.com/en/comps/pentakill-kayle-fast-8"
+        ],
+        "verification": "주의: OP.GG '펜타킬 모데카이저'는 패스트 9 보드(가렌·멜·니달리·렐 등)로 로컬 패스트 8 보드(케일·로크·카서스)와 다름. 로컬 보드는 TFT Analytics 펜타킬 모데카이저 패스트 8과 대체로 일치(애니↔스웨인 차이, 케일 템에 구인수 추가 변형). 배치 pos는 로컬 기존값으로 출처 미확인 추정(posEstimated=true).",
+        "checked": "2026-12-20",
+        "flexUnits": []
+      }
     },
     {
       "id": "draven",
       "name": "일류 비트 드레이븐 리롤",
       "tier": "A",
       "tempo": "리롤",
-      "lv": "7레벨 리롤",
+      "lv": "3-5에 7레벨 · 30골드 위 슬로우 롤, 3성 완성 후 8레벨",
       "carry": "드레이븐",
       "traits": [
-        "일류 비트"
+        "일류 비트",
+        "재주꾼",
+        "락",
+        "전쟁기계",
+        "프론트맨"
       ],
       "stats": {
         "avg": "4.30",
@@ -1549,73 +1860,171 @@
       "units": [
         {
           "n": "드레이븐",
+          "cid": "Draven",
           "c": "Draven",
-          "items": [],
-          "pos": "0-0",
-          "star": 3
+          "items": [
+            "무한의 대검",
+            "쇼진의 창",
+            "죽음의 검"
+          ],
+          "pos": "3-5",
+          "posEstimated": false,
+          "star": 3,
+          "itemAlt": [
+            "타격대의 철퇴"
+          ]
         },
         {
           "n": "카이사",
+          "cid": "Kaisa",
           "c": "Kaisa",
-          "items": [],
-          "pos": "0-0",
-          "star": 3
+          "items": [
+            "구인수의 격노검",
+            "크라켄의 분노",
+            "최후의 속삭임"
+          ],
+          "pos": "3-6",
+          "posEstimated": true,
+          "star": 3,
+          "note": "드레이븐 옆 코너"
         },
         {
           "n": "브라움",
+          "cid": "Braum",
           "c": "Braum",
           "items": [
             "가고일 돌갑옷",
-            "정령의 형상",
-            "태양불꽃 망토"
+            "크라운가드",
+            "수호자의 맹세"
           ],
-          "pos": "0-0"
+          "pos": "0-4",
+          "posEstimated": false,
+          "star": 3,
+          "itemAlt": [
+            "정령의 형상",
+            "태양불꽃 망토",
+            "워모그의 갑옷"
+          ],
+          "note": "로컬 기존값은 가고일+정령+태양불꽃"
         },
         {
           "n": "스웨인",
+          "cid": "Swain",
           "c": "Swain",
           "items": [],
-          "pos": "0-0"
+          "pos": "1-3",
+          "posEstimated": true,
+          "star": 2,
+          "note": "핵심 아이템 없음"
         },
         {
           "n": "베인",
+          "cid": "Vayne",
           "c": "Vayne",
           "items": [],
-          "pos": "0-0"
+          "pos": "3-0",
+          "posEstimated": true,
+          "star": 2,
+          "note": "8레벨 합류 축, 핵심 아이템 없음"
         },
         {
           "n": "일라오이",
+          "cid": "Illaoi",
           "c": "Illaoi",
           "items": [],
-          "pos": "0-0"
+          "pos": "0-2",
+          "posEstimated": true,
+          "star": 2,
+          "note": "앞줄, 핵심 아이템 없음"
         },
         {
           "n": "올라프",
+          "cid": "Olaf",
           "c": "Olaf",
           "items": [],
-          "pos": "0-0"
+          "pos": "0-6",
+          "posEstimated": true,
+          "star": 2,
+          "note": "앞줄 끝, 핵심 아이템 없음"
         }
       ],
-      "augs": [],
+      "augs": [
+        {
+          "n": "무장한 관대함",
+          "w": "데이터상 이 덱 S급 증강으로 분류됩니다."
+        },
+        {
+          "n": "복제 생성",
+          "w": "3코스트 3성 셋(드레이븐·카이사·브라움)의 카피를 직접 채웁니다."
+        },
+        {
+          "n": "동료 제작",
+          "w": "데이터상 이 덱 S급 증강으로 분류됩니다."
+        },
+        {
+          "n": "거래 중심지",
+          "w": "7레벨 리롤 물량을 늘려 3성 셋 완성을 앞당깁니다."
+        },
+        {
+          "n": "프리즘 티켓",
+          "w": "새로고침 무료 확률로 7레벨 슬로우 롤 비용을 줄입니다."
+        },
+        {
+          "n": "교환의 장",
+          "w": "라운드마다 무료 새로고침이 붙어 이자를 유지하며 굴립니다."
+        },
+        {
+          "n": "일류 비트 머리띠",
+          "w": "일류 비트 상징과 드레이븐을 함께 받아 구간과 카피를 동시에 채웁니다."
+        },
+        {
+          "n": "넘치는 허리띠",
+          "w": "브라움 탱커템 재료가 부족할 때."
+        },
+        {
+          "n": "길을 내라",
+          "w": "3-5 7레벨 타이밍과 아이템을 앞당깁니다."
+        }
+      ],
       "plan": [
         {
-          "s": "초반",
-          "t": "핵심 기물과 아이템 재료를 모으며 체력을 관리합니다."
+          "s": "2단계",
+          "t": "나르·엘리스·일라오이·드레이븐 등으로 시작. 무한의 대검은 드레이븐이 바로 들어도 됩니다. 드레이븐 3템에 대검이 4개, 카이사 템마다 곡궁이 필요합니다."
         },
         {
-          "s": "중반",
-          "t": "7레벨 리롤 타이밍에 맞춰 보드를 완성합니다."
+          "s": "3단계",
+          "t": "6레벨에 에코·브라움·스웨인·카이사 합류. 3-5에 7레벨을 찍고 30골드 위에서 드레이븐·카이사·브라움 3성을 노립니다."
         },
         {
-          "s": "후반",
-          "t": "남은 골드로 핵심 기물 별 등급과 배치를 다듬습니다."
+          "s": "4단계",
+          "t": "3성 셋이 끝나면 8레벨로 올려 베인·트위스티드 페이트를 넣습니다. 9레벨 유미는 유연 카드입니다."
         }
       ],
       "note": "OP.GG 19.2 상위 리롤 덱입니다.",
       "src": "https://op.gg/ko/tft/meta-trends/comps",
-      "early": "OP.GG 19.2 상위 덱입니다. 핵심 캐리 기물과 아이템 재료를 먼저 모으고, 덱 상세의 최종 보드를 목표로 운영하세요.",
-      "boardTip": "캐리는 반대쪽 코너에, 탱커는 1열 중앙에 배치해 시선을 끄세요.",
-      "itemOrder": "핵심 캐리 아이템 3개를 먼저 완성하고, 남는 재료로 탱커 아이템을 채우세요."
+      "early": "나르·엘리스·일라오이·드레이븐 4인 축. 대검·곡궁 재료를 우선 모읍니다.",
+      "boardTip": "브라움 0-4 앞줄 중앙, 드레이븐 3-5·카이사 3-6 후방 오른쪽. 반대쪽 코너에는 미끼 유닛을 둬 광역·암살 시선을 분산합니다.",
+      "itemOrder": "드레이븐: 무한의 대검 → 쇼진의 창 → 죽음의 검. 카이사: 구인수·크라켄·최후의 속삭임. 브라움: 가고일 먼저. 재료 우선순위는 대검>곡궁>장갑>눈물.",
+      "guide": {
+        "sources": [
+          "https://op.gg/ko/tft/meta-trends/comps",
+          "https://tftanalytics.com/en/comps/illbeats-reroll-3mg8uykuebtqmipehvh1l2vbftb",
+          "https://www.metasrc.com/ko/tft/comps/illbeats-draven"
+        ],
+        "verification": "구성원 7인은 OP.GG와 일치, TFT Analytics 최종보드는 트위스티드 페이트 포함 8인이라 flex로 분리. 레벨 타이밍은 TFT Analytics 3-5 7레벨 vs MetaSRC 4-1 7레벨로 출처 차이 있음(전자를 채택, 후자는 체력 압박 시 대안). 브라움 템은 출처 간 차이 있어 alt 병기.",
+        "checked": "2026-12-20",
+        "flexUnits": [
+          {
+            "n": "트위스티드 페이트",
+            "cid": "TwistedFate",
+            "c": "TwistedFate",
+            "items": [],
+            "pos": "3-6",
+            "posEstimated": true,
+            "note": "8레벨 최종 자리 후보. 넣을 경우 카이사를 3-4 등으로 이동"
+          }
+        ]
+      }
     },
     {
       "id": "jax",
@@ -1645,7 +2054,9 @@
             "피바라기",
             "거인의 결의"
           ],
-          "pos": "1-3"
+          "pos": "1-3",
+          "cid": "Jax",
+          "posEstimated": true
         },
         {
           "n": "세라핀",
@@ -1656,7 +2067,9 @@
             "쇼진의 창",
             "모렐로노미콘"
           ],
-          "pos": "3-6"
+          "pos": "3-6",
+          "cid": "Seraphine",
+          "posEstimated": true
         },
         {
           "n": "나서스",
@@ -1667,39 +2080,56 @@
             "정령의 형상",
             "크라운가드"
           ],
-          "pos": "0-2"
+          "pos": "0-2",
+          "cid": "Nasus",
+          "posEstimated": true
         },
         {
           "n": "케넨",
           "c": "Kennen",
           "star": 3,
           "items": [],
-          "pos": "2-1"
+          "pos": "2-1",
+          "cid": "Kennen",
+          "posEstimated": true,
+          "note": "핵심 아이템 없음(로컬 기존값)"
         },
         {
           "n": "릴리아",
           "c": "Lillia",
           "star": 3,
           "items": [],
-          "pos": "2-4"
+          "pos": "2-4",
+          "cid": "Lillia",
+          "posEstimated": true,
+          "note": "핵심 아이템 없음(로컬 기존값)"
         },
         {
           "n": "레오나",
           "c": "Leona",
           "items": [],
-          "pos": "0-4"
+          "pos": "0-4",
+          "cid": "Leona",
+          "posEstimated": true,
+          "note": "핵심 아이템 없음(로컬 기존값)"
         },
         {
           "n": "바이",
           "c": "Vi",
           "items": [],
-          "pos": "0-6"
+          "pos": "0-6",
+          "cid": "Vi",
+          "posEstimated": true,
+          "note": "핵심 아이템 없음(로컬 기존값)"
         },
         {
           "n": "크산테",
           "c": "KSante",
           "items": [],
-          "pos": "1-5"
+          "pos": "1-5",
+          "cid": "KSante",
+          "posEstimated": true,
+          "note": "핵심 아이템 없음(로컬 기존값)"
         }
       ],
       "augs": [
@@ -1746,7 +2176,15 @@
       "src": "https://op.gg/ko/tft/meta-trends/comps",
       "early": "2-1에 잭스·세라핀·나서스·케넨 네 명으로 시작합니다. 재료는 거인의 결의(곡궁+사슬 조끼)와 피바라기(B.F.+망토) 쪽으로 모으고, 잭스가 안 나오면 릴리아가 임시로 받아 둡니다. 3-2 전까지 50골드를 만드는 것이 이 덱의 첫 목표입니다.",
       "boardTip": "잭스는 2열 중앙에서 혼자 딜을 받아내고 나서스·케넨이 1열에서 시선을 끕니다. 세라핀은 반대쪽 코너에 두어 광역이 넓게 들어가게 합니다.",
-      "itemOrder": "잭스: 쇼진의 창 → 피바라기 → 거인의 결의. 쇼진이 먼저여야 스킬 회전이 돌고, 세라핀은 공허의 지팡이 → 쇼진 → 모렐로노미콘 순으로 남는 재료에서 채웁니다."
+      "itemOrder": "잭스: 쇼진의 창 → 피바라기 → 거인의 결의. 쇼진이 먼저여야 스킬 회전이 돌고, 세라핀은 공허의 지팡이 → 쇼진 → 모렐로노미콘 순으로 남는 재료에서 채웁니다.",
+      "guide": {
+        "sources": [
+          "https://op.gg/ko/tft/meta-trends/comps"
+        ],
+        "verification": "OP.GG 구성원 8인과 로컬 일치. 코어 템·증강·운영은 로컬 기존값 유지. 배치 pos는 로컬 기존값으로 출처 미확인 추정(posEstimated=true).",
+        "checked": "2026-12-20",
+        "flexUnits": []
+      }
     },
     {
       "id": "viego",
@@ -1776,7 +2214,9 @@
             "정의의 손길",
             "밤의 끝자락"
           ],
-          "pos": "1-2"
+          "pos": "1-2",
+          "cid": "Viego",
+          "posEstimated": true
         },
         {
           "n": "브라이어",
@@ -1787,7 +2227,9 @@
             "피바라기",
             "죽음의 검"
           ],
-          "pos": "1-5"
+          "pos": "1-5",
+          "cid": "Briar",
+          "posEstimated": true
         },
         {
           "n": "아무무",
@@ -1798,7 +2240,9 @@
             "가고일 돌갑옷",
             "워모그의 갑옷"
           ],
-          "pos": "0-3"
+          "pos": "0-3",
+          "cid": "Amumu",
+          "posEstimated": true
         },
         {
           "n": "요네",
@@ -1808,31 +2252,45 @@
             "스테락의 도전",
             "거인의 결의"
           ],
-          "pos": "2-6"
+          "pos": "2-6",
+          "cid": "Yone",
+          "posEstimated": true
         },
         {
           "n": "가렌",
           "c": "Garen",
           "items": [],
-          "pos": "0-1"
+          "pos": "0-1",
+          "cid": "Garen",
+          "posEstimated": true,
+          "note": "핵심 아이템 없음(로컬 기존값)"
         },
         {
           "n": "카밀",
           "c": "Camille",
           "items": [],
-          "pos": "2-1"
+          "pos": "2-1",
+          "cid": "Camille",
+          "posEstimated": true,
+          "note": "핵심 아이템 없음(로컬 기존값)"
         },
         {
           "n": "케인",
           "c": "Kayn",
           "items": [],
-          "pos": "2-4"
+          "pos": "2-4",
+          "cid": "Kayn",
+          "posEstimated": true,
+          "note": "핵심 아이템 없음(로컬 기존값)"
         },
         {
           "n": "야스오",
           "c": "Yasuo",
           "items": [],
-          "pos": "1-6"
+          "pos": "1-6",
+          "cid": "Yasuo",
+          "posEstimated": true,
+          "note": "핵심 아이템 없음(로컬 기존값)"
         }
       ],
       "augs": [
@@ -1879,17 +2337,27 @@
       "src": "https://op.gg/ko/tft/meta-trends/comps",
       "early": "케인·엘리스·세트 2성으로 2-1을 시작합니다. 허리띠와 장갑은 먼저 템을 들 유닛에게 주고, 3-5에 7레벨을 찍은 뒤 30골드 위로 슬로우 롤해 3코스트 3성 셋을 노립니다.",
       "boardTip": "비에고와 브라이어를 2열 양쪽에 두어 서로 다른 대상에게 붙게 하고, 아무무가 1열 중앙에서 CC를 받아냅니다. 요네는 3열 측면.",
-      "itemOrder": "비에고: 무한의 대검 → 정의의 손길 → 밤의 끝자락. 브라이어는 스테락 → 피바라기 → 죽음의 검, 아무무는 태양불꽃 → 가고일 → 워모그 순입니다."
+      "itemOrder": "비에고: 무한의 대검 → 정의의 손길 → 밤의 끝자락. 브라이어는 스테락 → 피바라기 → 죽음의 검, 아무무는 태양불꽃 → 가고일 → 워모그 순입니다.",
+      "guide": {
+        "sources": [
+          "https://op.gg/ko/tft/meta-trends/comps"
+        ],
+        "verification": "OP.GG 구성원 7인에 로컬은 가렌 추가 8인(8레벨 자리). 코어 템·증강·운영은 로컬 기존값 유지. 배치 pos는 로컬 기존값으로 출처 미확인 추정(posEstimated=true).",
+        "checked": "2026-12-20",
+        "flexUnits": []
+      }
     },
     {
       "id": "malzahar",
       "name": "신동 말자하",
       "tier": "A",
-      "tempo": "패스트 8",
-      "lv": "8레벨",
+      "tempo": "리롤",
+      "lv": "3-5에 7레벨 · 30골드 위 슬로우 롤, 말자하 완성 후 8레벨",
       "carry": "말자하",
       "traits": [
-        "신동"
+        "신동",
+        "전쟁기계",
+        "HEARTSTEEL"
       ],
       "stats": {
         "avg": "4.37",
@@ -1900,75 +2368,161 @@
       "units": [
         {
           "n": "말자하",
+          "cid": "Malzahar",
           "c": "Malzahar",
+          "items": [
+            "마법공학 총검",
+            "보석 건틀릿",
+            "타격대의 철퇴"
+          ],
+          "pos": "3-3",
+          "posEstimated": false,
+          "star": 3,
+          "itemAlt": [
+            "라바돈의 죽음모자",
+            "대천사의 지팡이"
+          ]
+        },
+        {
+          "n": "아무무",
+          "cid": "Amumu",
+          "c": "Amumu",
+          "items": [],
+          "pos": "0-5",
+          "posEstimated": true,
+          "itemAlt": [
+            "가고일 돌갑옷",
+            "정령의 형상"
+          ],
+          "note": "신동 상징 보유 시 방어템과 함께 장착하는 변형이 있음"
+        },
+        {
+          "n": "알룬",
+          "cid": "Alune",
+          "c": "Alune",
           "items": [
             "모렐로노미콘",
             "쇼진의 창",
             "공허의 지팡이"
           ],
-          "pos": "0-0"
-        },
-        {
-          "n": "아무무",
-          "c": "Amumu",
-          "items": [],
-          "pos": "0-0"
-        },
-        {
-          "n": "알룬",
-          "c": "Alune",
-          "items": [],
-          "pos": "0-0"
+          "pos": "3-0",
+          "posEstimated": false,
+          "itemAlt": [
+            "보석 건틀릿",
+            "라바돈의 죽음모자"
+          ]
         },
         {
           "n": "에코",
+          "cid": "Ekko",
           "c": "Ekko",
-          "items": [],
-          "pos": "0-0"
+          "items": [
+            "크라운가드",
+            "가고일 돌갑옷",
+            "정령의 형상"
+          ],
+          "pos": "0-3",
+          "posEstimated": true,
+          "note": "단독 탱커로 앞줄 중앙"
         },
         {
           "n": "브라움",
+          "cid": "Braum",
           "c": "Braum",
-          "items": [
-            "가고일 돌갑옷",
-            "정령의 형상",
-            "워모그의 갑옷"
-          ],
-          "pos": "0-0"
+          "items": [],
+          "pos": "0-1",
+          "posEstimated": true,
+          "note": "핵심 아이템 없음(로컬 기존 브라움 3템은 에코 탱커셋으로 정정)"
         },
         {
           "n": "럭스",
+          "cid": "Lux",
           "c": "Lux",
           "items": [],
-          "pos": "0-0"
+          "pos": "3-6",
+          "posEstimated": true,
+          "note": "핵심 아이템 없음"
         },
         {
           "n": "니코",
+          "cid": "Neeko",
           "c": "Neeko",
           "items": [],
-          "pos": "0-0"
+          "pos": "2-5",
+          "posEstimated": true,
+          "note": "핵심 아이템 없음"
         }
       ],
-      "augs": [],
+      "augs": [
+        {
+          "n": "복제 생성",
+          "w": "말자하 3성 카피를 직접 채우는 S급 선택입니다."
+        },
+        {
+          "n": "문제가 두 배",
+          "w": "이 덱에서 S급으로 분류되는 리롤 증강입니다."
+        },
+        {
+          "n": "넘치는 지팡이",
+          "w": "말자하·알룬 AP 코어 재료인 지팡이를 한 번에 채웁니다."
+        },
+        {
+          "n": "남작의 소굴",
+          "w": "탱커템 1개와 8초 뒤 전원 성장이 긴 전투와 맞습니다."
+        },
+        {
+          "n": "파묻힌 보물 III",
+          "w": "말자하·알룬·에코 세 세트가 모두 필요해 아이템 수급 가치가 큽니다."
+        },
+        {
+          "n": "요리용 냄비",
+          "w": "상징 제작으로 신동 구간을 올릴 때."
+        },
+        {
+          "n": "판도라의 아이템",
+          "w": "지팡이·장갑 위주 재료로 바꿀 때."
+        }
+      ],
       "plan": [
         {
-          "s": "초반",
-          "t": "핵심 기물과 아이템 재료를 모으며 체력을 관리합니다."
+          "s": "2단계",
+          "t": "케넨·니코·릴리아·말자하로 시작. 말자하는 보석 건틀릿, 릴리아는 나중에 에코로 넘길 가고일을 듭니다."
         },
         {
-          "s": "중반",
-          "t": "8레벨 타이밍에 맞춰 보드를 완성합니다."
+          "s": "3단계",
+          "t": "6레벨에 브라움·아무무·에코·럭스 합류. 3-5에 7레벨, 30골드 위에서 말자하 3성을 찾습니다(우선순위 말자하>에코>아무무/브라움)."
         },
         {
-          "s": "후반",
-          "t": "남은 골드로 핵심 기물 별 등급과 배치를 다듬습니다."
+          "s": "4단계",
+          "t": "말자하가 완성되면 8레벨로 올려 알룬을 찾고 내셔 남작으로 마무리합니다. 4-2에도 말자하 2성이면 레벨보다 7레벨 리롤을 계속합니다."
         }
       ],
       "note": "OP.GG 19.2 상위 덱입니다.",
       "src": "https://op.gg/ko/tft/meta-trends/comps",
-      "early": "OP.GG 19.2 상위 덱입니다. 핵심 캐리 기물과 아이템 재료를 먼저 모으고, 덱 상세의 최종 보드를 목표로 운영하세요.",
-      "boardTip": "캐리는 반대쪽 코너에, 탱커는 1열 중앙에 배치해 시선을 끄세요.",
-      "itemOrder": "핵심 캐리 아이템 3개를 먼저 완성하고, 남는 재료로 탱커 아이템을 채우세요."
+      "early": "케넨·니코·릴리아·말자하. 지팡이를 먼저 모으고 가고일은 임시 홀더가 듭니다.",
+      "boardTip": "에코 0-3 단독 탱커, 말자하 3-3 후방에서 아이템 없는 상대 탱커를 먼저 노리도록 좌우를 맞춥니다. 알룬 3-0 반대 코너.",
+      "itemOrder": "가고일 돌갑옷 → 보석 건틀릿 → 지팡이 재료 순. 말자하: 마법공학 총검·보석 건틀릿·타격대의 철퇴, 알룬: 모렐로노미콘·쇼진·공허의 지팡이.",
+      "guide": {
+        "sources": [
+          "https://op.gg/ko/tft/meta-trends/comps",
+          "https://tftanalytics.com/ko/comps/bridge-429001",
+          "https://lolchess.gg/builder/guide/78372d7b533edbd3278341f09811c4b170a49893?type=guide",
+          "https://emblemcomp.gg/comp/prodigy-malzahar?emblem=illbeats"
+        ],
+        "verification": "로컬 기존값 정정: 레벨 '8레벨'→7레벨 리롤, 말자하 템(모렐로/쇼진/공허는 알룬 것)→마법공학 총검/보석/타격대, 브라움 3템→에코 탱커셋. 구성원 7인은 OP.GG와 일치, 내셔 남작은 후반 flex로 분리.",
+        "checked": "2026-12-20",
+        "flexUnits": [
+          {
+            "n": "내셔 남작",
+            "cid": "BaronNashor",
+            "c": "BaronNashor",
+            "items": [],
+            "pos": "3-1",
+            "posEstimated": false,
+            "note": "후반 마무리 유닛. AD 아이템이 남을 때 피바라기·무한의 대검·스테락 계열"
+          }
+        ]
+      }
     },
     {
       "id": "ahri",
@@ -1999,7 +2553,9 @@
             "보석 건틀릿",
             "라바돈의 죽음모자"
           ],
-          "pos": "3-6"
+          "pos": "3-6",
+          "cid": "Ahri",
+          "posEstimated": true
         },
         {
           "n": "알룬",
@@ -2009,7 +2565,9 @@
             "쇼진의 창",
             "모렐로노미콘"
           ],
-          "pos": "3-0"
+          "pos": "3-0",
+          "cid": "Alune",
+          "posEstimated": true
         },
         {
           "n": "가렌",
@@ -2018,7 +2576,9 @@
             "스테락의 도전",
             "가고일 돌갑옷"
           ],
-          "pos": "0-3"
+          "pos": "0-3",
+          "cid": "Garen",
+          "posEstimated": true
         },
         {
           "n": "요네",
@@ -2026,31 +2586,45 @@
           "items": [
             "도적의 장갑"
           ],
-          "pos": "2-2"
+          "pos": "2-2",
+          "cid": "Yone",
+          "posEstimated": true
         },
         {
           "n": "크산테",
           "c": "KSante",
           "items": [],
-          "pos": "0-5"
+          "pos": "0-5",
+          "cid": "KSante",
+          "posEstimated": true,
+          "note": "핵심 아이템 없음(로컬 기존값)"
         },
         {
           "n": "비에고",
           "c": "Viego",
           "items": [],
-          "pos": "1-1"
+          "pos": "1-1",
+          "cid": "Viego",
+          "posEstimated": true,
+          "note": "핵심 아이템 없음(로컬 기존값)"
         },
         {
           "n": "말자하",
           "c": "Malzahar",
           "items": [],
-          "pos": "2-5"
+          "pos": "2-5",
+          "cid": "Malzahar",
+          "posEstimated": true,
+          "note": "핵심 아이템 없음(로컬 기존값)"
         },
         {
           "n": "레오나",
           "c": "Leona",
           "items": [],
-          "pos": "0-1"
+          "pos": "0-1",
+          "cid": "Leona",
+          "posEstimated": true,
+          "note": "핵심 아이템 없음(로컬 기존값)"
         }
       ],
       "augs": [
@@ -2097,7 +2671,15 @@
       "src": "https://op.gg/ko/tft/meta-trends/comps",
       "early": "2-1은 카서스가 나르·올라프·애니 옆에서 보석 건틀릿과 쇼진의 창을 임시로 듭니다. 3-2에 6레벨(말자하 합류), 3-5에 7레벨을 찍고 4-1 8레벨을 위해 50골드를 모읍니다.",
       "boardTip": "아리는 3-6, 알룬은 반대편 3-0에 두어 두 AP 캐리가 서로 다른 각도를 봅니다. 가렌·크산테가 1열, 요네는 2열 측면에서 진입합니다.",
-      "itemOrder": "아리: 쇼진의 창 → 보석 건틀릿 → 라바돈. 알룬은 보석 건틀릿 → 쇼진 → 모렐로노미콘 순으로, 둘 다 2코어까지는 재료가 겹치지 않게 나눕니다."
+      "itemOrder": "아리: 쇼진의 창 → 보석 건틀릿 → 라바돈. 알룬은 보석 건틀릿 → 쇼진 → 모렐로노미콘 순으로, 둘 다 2코어까지는 재료가 겹치지 않게 나눕니다.",
+      "guide": {
+        "sources": [
+          "https://op.gg/ko/tft/meta-trends/comps"
+        ],
+        "verification": "주의: OP.GG 현재 아리 보드는 안무가/경호대 변형으로 로컬 구성과 일부 다름. 로컬 기존값 유지, 교체 여부는 부모 판단 필요. 배치 pos는 로컬 기존값으로 출처 미확인 추정(posEstimated=true).",
+        "checked": "2026-12-20",
+        "flexUnits": []
+      }
     },
     {
       "id": "vayne",
@@ -2128,7 +2710,9 @@
             "크라켄의 분노",
             "최후의 속삭임"
           ],
-          "pos": "3-6"
+          "pos": "3-6",
+          "cid": "Vayne",
+          "posEstimated": true
         },
         {
           "n": "자크",
@@ -2138,7 +2722,9 @@
             "가고일 돌갑옷",
             "태양불꽃 망토"
           ],
-          "pos": "0-3"
+          "pos": "0-3",
+          "cid": "Zac",
+          "posEstimated": true
         },
         {
           "n": "그레이브즈",
@@ -2148,37 +2734,54 @@
             "정의의 손길",
             "타격대의 철퇴"
           ],
-          "pos": "2-4"
+          "pos": "2-4",
+          "cid": "Graves",
+          "posEstimated": true
         },
         {
           "n": "나르",
           "c": "Gnar",
           "items": [],
-          "pos": "1-2"
+          "pos": "1-2",
+          "cid": "Gnar",
+          "posEstimated": true,
+          "note": "핵심 아이템 없음(로컬 기존값)"
         },
         {
           "n": "타릭",
           "c": "Taric",
           "items": [],
-          "pos": "0-5"
+          "pos": "0-5",
+          "cid": "Taric",
+          "posEstimated": true,
+          "note": "핵심 아이템 없음(로컬 기존값)"
         },
         {
           "n": "요릭",
           "c": "Yorick",
           "items": [],
-          "pos": "1-6"
+          "pos": "1-6",
+          "cid": "Yorick",
+          "posEstimated": true,
+          "note": "핵심 아이템 없음(로컬 기존값)"
         },
         {
           "n": "파이크",
           "c": "Pyke",
           "items": [],
-          "pos": "2-0"
+          "pos": "2-0",
+          "cid": "Pyke",
+          "posEstimated": true,
+          "note": "핵심 아이템 없음(로컬 기존값)"
         },
         {
           "n": "올라프",
           "c": "Olaf",
           "items": [],
-          "pos": "0-1"
+          "pos": "0-1",
+          "cid": "Olaf",
+          "posEstimated": true,
+          "note": "핵심 아이템 없음(로컬 기존값)"
         }
       ],
       "augs": [
@@ -2225,7 +2828,15 @@
       "src": "https://op.gg/ko/tft/meta-trends/comps",
       "early": "2-1은 올라프·타릭 2성으로 앞줄을 세우고 구인수의 격노검은 나오는 즉시 장착합니다. 베인이 오기 전까지 나르가 크라켄의 분노를 임시로 들고, 가장 강한 전장으로 연승을 이어 골드를 모읍니다.",
       "boardTip": "베인은 3-6 코너, 자크와 타릭은 1열 중앙입니다. 그레이브즈는 2열에서 베인과 각도를 달리해 광역에 같이 맞지 않게 둡니다.",
-      "itemOrder": "베인: 구인수의 격노검 → 크라켄의 분노 → 최후의 속삭임. 자크는 수호자의 맹세 → 가고일 → 태양불꽃, 그레이브즈는 스테락 → 정의의 손길 → 타격대의 철퇴."
+      "itemOrder": "베인: 구인수의 격노검 → 크라켄의 분노 → 최후의 속삭임. 자크는 수호자의 맹세 → 가고일 → 태양불꽃, 그레이브즈는 스테락 → 정의의 손길 → 타격대의 철퇴.",
+      "guide": {
+        "sources": [
+          "https://op.gg/ko/tft/meta-trends/comps"
+        ],
+        "verification": "OP.GG 구성원은 트위스티드 페이트 포함 9인, 로컬 8인과 대체로 일치. 코어 템·증강·운영은 로컬 기존값 유지. 배치 pos는 로컬 기존값으로 출처 미확인 추정(posEstimated=true).",
+        "checked": "2026-12-20",
+        "flexUnits": []
+      }
     }
   ],
   "augments": [
@@ -2433,7 +3044,8 @@
       "w": "도박과 복제로 6레벨 리롤의 카피를 채웁니다."
     }
   ],
-  "portraitsNote": "TFT 전용 유닛은 Data Dragon에 초상화가 없어 글자 배지로 표시합니다. 아이템은 공식 Data Dragon 아이콘을 사용합니다."
+  "portraitsNote": "TFT 전용 유닛은 Data Dragon에 초상화가 없어 글자 배지로 표시합니다. 아이템은 공식 Data Dragon 아이콘을 사용합니다.",
+  "guideNote": "덱 가이드: OP.GG 19.2 집계와 공개 가이드 사실 데이터 기준, 설명은 자체 작성. 배치 중 추정 칸은 표기."
 }</script>
 <script>
 (function () {
@@ -2931,8 +3543,8 @@
       var row = '';
       for (var c = 0; c < 7; c++) {
         var u = at[r + '-' + c];
-        row += '<span class="bcell' + (u ? ' is-on' : '') + '"' + (u ? ' title="' + esc(u.n) + '"' : '') + '>' +
-          (u ? champIco(u.n, u.c, 'ico--xs') : '') + '</span>';
+        row += '<span class="bcell' + (u ? ' is-on' : '') + (u && u.n===d.carry ? ' is-carry' : '') + '"' + (u ? ' title="' + esc(u.n) + (u.posEstimated?' (배치 추정)':'') + '"' : '') + '>' +
+          (u ? champIco(u.n, u.c, 'ico--xs') + '<span class="dg-cap">' + esc(u.n) + '</span>' : '') + '</span>';
       }
       rows += '<span class="brow">' + row + '</span>';
     }
@@ -2940,10 +3552,11 @@
       '<p class="board-legend">위가 앞줄 · 아래가 후방 · 점선 칸은 빈 자리</p>';
   }
 
-  function openDeck(id) {
+  function openDeck(id, opts) { opts=opts||{};
     var d = deckById(id);
     if (!d) return;
     state.modal = id;
+    if(!opts.skipHash && history.pushState) history.pushState({deck:id},'', '#deck-'+id);
     var units = d.units.map(function (u) {
       var star = u.star ? ' <em>' + u.star + '★</em>' : '';
       var its = u.items.map(function (n) {
@@ -2951,10 +3564,11 @@
         if (!it) return '<button type="button" disabled>' + esc(n) + '</button>';
         return '<button type="button" data-item="' + esc(n) + '">' + itemIco(it.i, n, '') + esc(n) + '</button>';
       }).join('');
+      var alt=(u.itemAlt&&u.itemAlt.length)?'<span class="dg-alt">대체: '+u.itemAlt.map(esc).join(' · ')+'</span>':'';
       return '<div class="urow">' + champIco(u.n, u.c, 'ico--sm') +
         '<span class="un">' + esc(u.n) + star + '</span>' +
         '<span class="uis">' + (its || '<span class="pos">아이템 없음</span>') + '</span>' +
-        '<span class="pos">' + (u.pos ? esc(u.pos) : '') + '</span></div>';
+        '<span class="pos">' + (u.pos ? esc(u.pos) : '') + '</span>' + alt + '</div>';
     }).join('');
 
     document.getElementById('modal-box').innerHTML =
@@ -2964,6 +3578,7 @@
         '<small>' + esc(d.tempo) + ' · ' + esc(d.lv) + ' · 캐리 ' + esc(d.carry) + '</small></div>' +
         '<button type="button" class="m-close" onclick="closeModal()" aria-label="닫기">✕</button>' +
       '</div>' +
+      '<nav class="dg-nav" aria-label="가이드 목차">'+['개요','구성원','배치','레벨업','증강'].map(function(s,i){return '<button type="button" data-dg-sec="'+i+'">'+s+'</button>';}).join('')+'<button type="button" id="dg-copy">링크 복사</button></nav>'+
       '<div class="m-body">' +
         '<div class="m-stats">' +
           '<div><b>' + d.stats.avg + '</b><span>평균 등수</span></div>' +
@@ -2986,6 +3601,7 @@
           d.augs.map(function (a) { return '<li><b>' + esc(a.n) + '</b><span>' + esc(a.w) + '</span></li>'; }).join('') +
         '</ul></div>' +
         '<p class="nx-note">' + esc(d.note) + '</p>' +
+        '<div class="dg-foot"><button type="button" id="dg-prev">← 이전 덱</button><span>'+(D.decks.indexOf(d)+1)+' / '+D.decks.length+'</span><button type="button" id="dg-next">다음 덱 →</button></div>'+
         '<p class="m-src">집계 출처: <a href="' + d.src + '" target="_blank" rel="noopener nofollow">OP.GG 19.2</a> · 2026-12-20 확인</p>' +
       '</div>';
 
@@ -2993,7 +3609,7 @@
       b.addEventListener('click', function () {
         var it = itemByName(b.getAttribute('data-item'));
         if (!it) return;
-        closeModal();
+        closeModal(true);
         setTab('items');
         pickRecipe(it.a, it.b);
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -3001,9 +3617,17 @@
     });
 
     document.getElementById('modal').classList.add('open');
+    var secs=document.querySelectorAll('#modal-box .m-sec');
+    Array.prototype.forEach.call(document.querySelectorAll('#modal-box [data-dg-sec]'),function(b){b.addEventListener('click',function(){var s=secs[+b.getAttribute('data-dg-sec')]; if(s)s.scrollIntoView({behavior:'smooth',block:'start'});});});
+    var idx=D.decks.indexOf(d);
+    var pv=document.getElementById('dg-prev'), nx=document.getElementById('dg-next'), cp=document.getElementById('dg-copy');
+    if(pv)pv.onclick=function(){openDeck(D.decks[(idx-1+D.decks.length)%D.decks.length].id);};
+    if(nx)nx.onclick=function(){openDeck(D.decks[(idx+1)%D.decks.length].id);};
+    if(cp)cp.onclick=function(){var url=location.href.split('#')[0]+'#deck-'+d.id; if(navigator.clipboard)navigator.clipboard.writeText(url); cp.textContent='복사됨';};
     document.body.style.overflow = 'hidden';
   }
-  function closeModal() {
+  function closeModal(skipBack) {
+    if(state.modal && !skipBack && location.hash.indexOf('#deck-')===0){history.back(); return;}
     state.modal = null;
     document.getElementById('modal').classList.remove('open');
     document.body.style.overflow = '';
@@ -3052,14 +3676,16 @@
   renderAugments();
 
   var hash = location.hash.replace('#', '');
-  if (hash === 'tab-items') setTab('items', true);
+  if (hash.indexOf('deck-')===0) { setTab('decks', true); openDeck(hash.slice(5), {skipHash:true}); }
+  else if (hash === 'tab-items') setTab('items', true);
   else if (hash === 'tab-aug') setTab('aug', true);
   else setTab('decks', true);
   window.addEventListener('hashchange', function () {
     var h = location.hash.replace('#', '');
-    if (h === 'tab-items') setTab('items', true);
+    if (h.indexOf('deck-')===0) { setTab('decks', true); if(state.modal!==h.slice(5)) openDeck(h.slice(5), {skipHash:true}); }
+    else { if(state.modal) closeModal(true); if (h === 'tab-items') setTab('items', true);
     else if (h === 'tab-aug') setTab('aug', true);
-    else if (h === 'tab-decks' || !h) setTab('decks', true);
+    else if (h === 'tab-decks' || !h) setTab('decks', true); }
   });
 })();
 </script>

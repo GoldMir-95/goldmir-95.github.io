@@ -4,6 +4,17 @@
 
 PR #79(042-E) 작업분을 047(`2f013a01`) 위로 통합 포함한 후속 PR. 원신 i18n 3언어 `hub.genshin.release`를 7.2→7.3으로 맞춰 홈 카드·사전 렌더링·허브(`Ver 7.3`)를 일치시켰고(공식 7.3 2026-12-16 적용, https://genshin.hoyoverse.com/ko/news/detail/168359), 전 게임 14종 버전/장르/카드 메타를 공식 출처로 대조해 TFT 정적 요약(`9종·19.1`→`11종·증강 20종·19.2`)·피드 바로가기(원신 7.3·TFT 19.2)를 정정, 포켓몬(시즌 M-9/레귤 M-D)·메이플(현재 1.2.422·수치 1.2.421) i18n release를 허브와 맞췄다. `/my/#tab-tasks` 착지(홈 클릭·직접 진입·해시체인지·즐겨찾기, 390/1280)는 문제 없었고 calendar·feed·my 사전 렌더링 제외 유지 확인. `tests/037e/verify_feed_empty_037e.py` 기대값을 12-20 재확인에 동기화. 미확인: 스타레일 4.8 점검 공식 공지는 12-20 기준 미게시(07:00 KST 시작=4.7 공식 종료 시각, 종료 12:00 예상 유지), 원신 티어·육성 데이터는 7.2 기준(2026-12-15 대조) 그대로.
 
+## 2026-12-20 · 050 ARC Raiders 허브 전면 개선
+
+기준 HEAD `2f013a01`(047 병합). 참고 사이트(arcraidershub.com) 구조·정보설계만 참고, 콘텐츠·이미지 복사 없음.
+
+- 무기 행: 한줄 설명 `one`(26종, 기존 note 도출), 장갑 효과성 배지(AMMO.armor: heavy/energy/launcher=hi, medium=mid, light/shotgun=lo — 분포 10/8/8), 핵심 스펙(탄창·개조 슬롯·헤드·탄약 무게/스택). 장갑 효과 필터, 비교표·모달 동기화. 무기 무게는 데이터 없어 미표시.
+- 가이드 탭(`#tab-guide`): 초보·상황별(솔로 Anvil/Stitcher, 파밍 Ferro/Stitcher+Looting Mk.2, PvP Tempest/Vulcano, ARC Hullcracker/Bettina)·파밍·탈출. 프리셋 `PRESETS`+`applyPreset()`가 플래너에 저장까지 수행. 가이드 카드 문구와 프리셋 값은 테스트로 동기화 검사.
+- 빠른 진입 4종 + 섹션 앵커(`ANCHOR_TAB`/`routeHash`): 앵커 해시는 소속 탭 전환 후 스크롤. 모르는 해시는 기존 탭 유지(모달 히스토리와 무충돌).
+- 등록: build.py mods, i18n `hub.arc-raiders.mod.guide` 3언어, apps.json tools(사전 렌더링 도구 링크 4종으로 증가).
+- 검증: build --clean, check_build 오류 0·경고 0, JS 테스트 전체, 050 node 테스트 80건. 실브라우저 390/1280 육안·콘솔은 미검증 — 배포 전 화면 확인 필요.
+- 남은 일: Embark 이미지 허가 답변 확인(기존), 무기 자체 무게는 위키 표 확인 시에만 추가.
+
 ## 2026-12-20 · 047 통합 (사전 렌더링 확대 · 홈 가독성 · 성능 지연 로딩)
 
 기준 `integration/026-home-tools` `3e5805e8`(046 병합 후). A/B/C 3묶음 통합 PR이며 병합·배포 여부는 PR/원격 상태를 기준으로 확인한다.

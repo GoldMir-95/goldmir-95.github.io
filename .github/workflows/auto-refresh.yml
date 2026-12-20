@@ -1,0 +1,56 @@
+name: Auto Refresh Data
+on:
+  schedule:
+    - cron: "0 21 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+concurrency:
+  group: auto-refresh
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout integration
+        uses: actions/checkout@v4
+        with:
+          ref: integration/026-home-tools
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: tests/requirements-dev.txt
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r tests/requirements-dev.txt
+      - name: Run auto refresh
+        id: refresh
+        run: |
+          set -o pipefail
+          python3 scripts/auto_refresh.py | tee /tmp/auto-refresh.log
+          grep -o 'CHANGED=[01]' /tmp/auto-refresh.log >> "$GITHUB_OUTPUT"
+          cat reports/auto-refresh.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Validate
+        if: steps.refresh.outputs.CHANGED == '1'
+        run: |
+          python3 scripts/build.py --clean
+          python3 scripts/check_build.py
+          python3 tests/run_js_tests.py
+      - name: Create PR with changes
+        if: steps.refresh.outputs.CHANGED == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          BRANCH="auto/refresh-$(date -u +%Y%m%d)"
+          git config user.name "nexa-auto-refresh[bot]"
+          git config user.email "noreply@muse.dev"
+          git checkout -b "$BRANCH"
+          git add site/static/js/nexa-shared-data.js reports/auto-refresh.md
+          git commit -m "[auto] coupon expiry auto refresh"
+          git push origin "$BRANCH"
+          gh pr create --base integration/026-home-tools --head "$BRANCH" --title "[auto] data auto refresh" --body-file reports/auto-refresh.md

@@ -2064,9 +2064,9 @@
       "zh-Hant": "寶可夢冠軍"
     },
     "hub.lol.card": {
-      "ko": "증강 3택 비교 · 12챔피언 티어표 · 상황별 템트리 · 증강 도감",
-      "en": "Augment picker · 12-champion tiers · item trees · augment codex",
-      "zh-Hant": "強化三選一 · 12 名英雄梯度 · 出裝路線 · 強化圖鑑"
+      "ko": "포지션·티어 필터 · 빌드·추천 룬·카운터 · 증강 3택 비교",
+      "en": "Position/tier filters · builds, runes & counters · augment picker",
+      "zh-Hant": "位置・梯度篩選 · 出裝・推薦符文・克制 · 強化三選一"
     },
     "hub.lol.genre": {
       "ko": "AOS · 무작위 총력전",
@@ -2182,6 +2182,11 @@
       "ko": "맵 · ARC 약점",
       "en": "Maps & ARC weaknesses",
       "zh-Hant": "地圖與 ARC 弱點"
+    },
+    "hub.arc-raiders.mod.guide": {
+      "ko": "초보 · 상황별 가이드",
+      "en": "Beginner & situational guides",
+      "zh-Hant": "新手與情境指南"
     },
     "nav.wuwa": {
       "ko": "명조",

@@ -2240,7 +2240,7 @@ def run_hub_scroll_restoration() -> int:
         ("lol", ["mayhem", "augments", "solo", "lck"], "mayhem", "augments", "lol"),
         ("pokemon", ["rank", "type", "stat", "team"], "rank", "type", "std"),
         ("maplestory", ["jobs", "boss", "starforce"], "jobs", "boss", "std"),
-        ("arc-raiders", ["weapons", "planner", "maps"], "weapons", "planner", "std"),
+        ("arc-raiders", ["weapons", "planner", "maps", "guide"], "weapons", "planner", "std"),  # 050 가이드 탭
         ("tft", ["decks", "items", "aug"], "decks", "items", "std"),
         ("sts2", ["cards", "builds", "patch"], "cards", "builds", "std"),
     ]
@@ -2293,6 +2293,7 @@ def run_hub_scroll_restoration() -> int:
         var __replaceCalls = [];
         var history = {{ replaceState: function (_s, _t, u) {{ __replaceCalls.push(u); }} }};
         function tabHash(n) {{ return "#tab-" + n; }}
+        function currentHash(n) {{ return "#tab-" + n; }}
         function setHash(h) {{ history.replaceState(null, "", h); }}
         function closeModal() {{ state.modal = null; }}
         function renderPlanSum() {{}}
@@ -3478,18 +3479,17 @@ def run_lol_tft_item_names_024a() -> int:
         if len(hit_btns) != 11 or any("dk-item" in b or "<button" in b.split(">", 1)[1] for b in hit_btns):
             problems.append("tft: 상세 버튼 안에 아이템 버튼이 중첩됨")
         # 아이템 버튼: 캐리(없으면 첫 장착 유닛) 아이템 최대 3개를 중복 묶음 후 표시.
-        # 19.2 데이터 재계산 — 애쉬 덱은 장착 아이템 없음(0), 키아나는 정의의 손길 ×2 묶음으로 2,
-        # 나머지 9개 덱은 각 3 → 0 + 2 + 9×3 = 29
+        # 049 가이드 데이터 재계산 — 11덱 모두 캐리 아이템 3개, 키아나는 정의의 손길 ×2 묶음으로 2 → 10×3+2=32
         item_total = rows.count('class="dk-item"')
-        if item_total != 29:
-            problems.append(f"tft: 아이템 버튼 수 불일치(중복 묶음 후 29 기대, {item_total})")
-        if rows.count('data-item-deck="ashe"') != 0:
-            problems.append("tft: 장착 아이템 없는 애쉬 덱에 아이템 버튼이 표시됨")
+        if item_total != 32:
+            problems.append(f"tft: 아이템 버튼 수 불일치(중복 묶음 후 32 기대, {item_total})")
+        if rows.count('data-item-deck="ashe"') != 3:
+            problems.append("tft: 애쉬 덱 캐리 아이템 버튼 3개 불일치")
         first_titem = re.search(r'<button type="button" class="dk-item"[^>]*>', rows)
         if not first_titem or "title=" in first_titem.group(0):
             problems.append("tft: 아이템 버튼이 title 속성에 의존")
         # PR #33 유지: 공식 Data Dragon TFT 아이템 아이콘을 실제 <img>로 렌더
-        if 'tft-item/DA_GargoyleStoneplate.png' not in rows or 'tft-item/DA_HandOfJustice.png' not in rows:
+        if 'tft-item/DA_InfinityEdge.png' not in rows or 'tft-item/DA_HandOfJustice.png' not in rows:
             problems.append("tft: 공식 TFT 아이템 아이콘 이미지가 렌더되지 않음")
         # 2) 중복 장착은 수량으로 묶고(19.2에서는 키아나 정의의 손길 ×2가 유일한 중복), 전체 이름 표기
         if rows.count('data-item-deck="qiyana"') != 2 or rows.count('>×2</span>') != 1:
@@ -3622,6 +3622,223 @@ def run_personal_patterns_045a() -> int:
     return 0 if not problems else 1
 
 
+
+def run_arc_hub_050() -> int:
+    """050 ARC 허브: 한줄 설명·장갑 효과성·핵심 스펙·가이드 탭·빠른 진입 회귀.
+
+    상세 검사는 tests/050/arc-hub/arc-hub.test.js (node) 가 맡고, 여기서는
+    CI 게이트에서 같은 계약의 핵심만 확인합니다.
+    """
+    problems = []
+    arc = (ROOT / "site" / "extra" / "arc-raiders" / "index.html").read_text(encoding="utf-8")
+    m = re.search(r'<script id="arc-data" type="application/json">(.*?)</script>', arc, re.S)
+    weapons = json.loads(m.group(1))["weapons"] if m else []
+    if len(weapons) != 26 or not all(10 <= len(w.get("one", "")) <= 60 for w in weapons):
+        problems.append("050 무기 26종 한줄 설명(one) 누락·길이 이상")
+    armor_of = {"light": "lo", "shotgun": "lo", "medium": "mid",
+                "heavy": "hi", "energy": "hi", "launcher": "hi"}
+    for ammo, armor in armor_of.items():
+        if not re.search(ammo + r":\s+\{[^}]*armor: '" + armor + "'", arc):
+            problems.append(f"050 탄약 {ammo} 장갑 효과성 {armor} 누락")
+    for needle in ("장갑에 매우 효과적", "장갑에 다소 효과적", "장갑에 약함",
+                   'class="wdesc"', "armorBadge(w)", "slotText(w)", "ammoSpec(w)",
+                   'id="f-armor"', "function setArmor", "['장갑 효과성'", "['탄약 무게'",
+                   'id="tab-guide"', 'id="view-guide"', "['weapons', 'planner', 'maps', 'guide']",
+                   'id="guide-beginner"', 'id="guide-loadouts"', 'id="guide-farming"',
+                   'id="guide-extract"', "function applyPreset", "window.applyPreset = applyPreset",
+                   'href="#weapons-table"', 'href="#planner-form"', 'href="#maps-list"',
+                   'href="#guide-beginner"', "var ANCHOR_TAB", "function routeHash",
+                   "무기 자체 무게는 위키 표에 없어 표시하지 않고"):
+        if needle not in arc:
+            problems.append(f"050 ARC 허브 누락: {needle}")
+    for key in ("solo", "farming", "pvp", "arc"):
+        if f"applyPreset('{key}')" not in arc:
+            problems.append(f"050 가이드 프리셋 버튼 누락: {key}")
+    build = (ROOT / "scripts" / "build.py").read_text(encoding="utf-8")
+    if '("hub.arc-raiders.mod.guide", "#tab-guide")' not in build:
+        problems.append("050 build.py 가이드 모듈 등록 누락")
+    i18n = json.loads((ROOT / "data" / "i18n.json").read_text(encoding="utf-8"))["strings"]
+    guide_key = i18n.get("hub.arc-raiders.mod.guide", {})
+    if not all(guide_key.get(lang) for lang in ("ko", "en", "zh-Hant")):
+        problems.append("050 i18n 가이드 모듈 3언어 누락")
+    apps = json.loads((ROOT / "data" / "apps.json").read_text(encoding="utf-8"))["apps"]
+    if not any(t.get("href") == "#tab-guide" for t in apps["arc-raiders"]["tools"]):
+        problems.append("050 apps.json 가이드 도구 등록 누락")
+    if re.search(r'<script[^>]*src="[^"]*arc-hub-images\.js', arc):
+        problems.append("050 허브 이미지 지연 로딩 깨짐(초기 script 태그)")
+    print(f"[js] 050 ARC 허브 — 무기 {len(weapons)}종 한줄 설명·장갑 효과성·가이드·빠른 진입 확인")
+    for problem in problems:
+        print(f"[js] 실패: {problem}", file=sys.stderr)
+    return 0 if not problems else 1
+
+
+def run_guide_hubs_052b() -> int:
+    """052-B 명조·원신·스타레일 초보 가이드 탭 회귀.
+
+    각 허브에 시작 순서·첫 주·파티/빌드·루틴 동선 카드와 출처 링크가 있고,
+    가이드에서 기존 파티 빌더·루틴 체크·코드 탭으로 이동할 수 있으며,
+    기존 쿠폰/루틴 패널이 그대로 남아 있는지 확인합니다.
+    """
+    problems = []
+    hubs = {
+        "wuwa": ("routine", "tower"),
+        "genshin": ("codes", "reactions"),
+        "starrail": ("codes", "endgame"),
+    }
+    for slug, (routine_tab, builder_tab) in hubs.items():
+        html = (ROOT / "site" / "extra" / slug / "index.html").read_text(encoding="utf-8")
+        for needle in ('data-tab="guide"', 'id="tab-guide"', 'id="panel-guide"',
+                       "초보 가이드 · 시작 순서", "첫 주 할 일", "추천 파티 · 빌드 요약",
+                       "일일 · 주간 루틴 동선", "출처 — 공개 초보·루틴 가이드",
+                       f"switchTab('{routine_tab}')", f"switchTab('{builder_tab}')",
+                       'id="panel-codes"', 'id="routine-list"', 'id="code-active"'):
+            if needle not in html:
+                problems.append(f"052-B {slug} 허브 누락: {needle}")
+        if html.count('id="panel-guide"') != 1 or html.count('id="tab-guide"') != 1:
+            problems.append(f"052-B {slug} 가이드 탭/패널 중복")
+        if '"guide"' not in html and "'guide'" not in html and 'hash === "guide"' not in html:
+            problems.append(f"052-B {slug} 가이드 탭 해시 등록 누락")
+    print("[js] 052-B 명조·원신·스타레일 초보 가이드 탭 — 시작 순서·첫 주·파티/빌드·루틴 동선·출처 확인")
+    for problem in problems:
+        print(f"[js] 실패: {problem}", file=sys.stderr)
+    return 0 if not problems else 1
+
+
+
+def run_lol_hub_052a() -> int:
+    """052-A LoL 허브: 포지션·티어 필터/정렬 공유, 상세 룬·카운터, 딥링크, 솔로·증강 연계."""
+    problems: list[str] = []
+    lol_html = (ROOT / "site" / "extra" / "lol" / "index.html").read_text(encoding="utf-8")
+    m_data = re.search(r'<script id="lol-data" type="application/json">(.*?)</script>', lol_html, re.S)
+    m_script = next((x for x in re.findall(r"<script>(.*?)</script>", lol_html, re.S)
+                     if "function renderChampGrid" in x), None)
+    if not m_data or not m_script:
+        print("[js] 052-A LoL 허브 — 데이터/스크립트 추출 실패", file=sys.stderr)
+        return 1
+    data = json.loads(m_data.group(1))
+    ids = {c["id"] for c in data["champs"]}
+    if len(data["champs"]) != 12:
+        problems.append("052-A 챔피언 12명 유지 실패")
+    for c in data["champs"]:
+        if not c.get("positions") or not (c.get("runes") or {}).get("key") or not c.get("summoners"):
+            problems.append(f"052-A {c['id']} 포지션/룬/소환사 주문 누락")
+        for kind in ("hard", "easy"):
+            rows = (c.get("counters") or {}).get(kind) or []
+            if len(rows) != 3 or any(r["id"] not in ids or r["id"] == c["id"] or not r.get("why") for r in rows):
+                problems.append(f"052-A {c['id']} 카운터 {kind} 3종·근거 이상")
+    for needle in ('id="pos-filters"', 'id="tier-filters"', 'id="filter-reset"',
+                   'id="aug-cat-filters"', 'id="aug-sort"', 'id="solo-q"', 'id="solo-sort"',
+                   "function filteredChamps", "function counterRowsHtml", "function useAugInCompare",
+                   "function currentHash", "min-height: 44px", ".cp-item { width: 44px; height: 44px; }",
+                   "실경기 승률·표본 아님"):
+        if needle not in lol_html:
+            problems.append(f"052-A LoL 허브 누락: {needle}")
+
+    mock = r"""
+    function __mkEl(id) {
+      return {
+        id: id, textContent: "", innerHTML: "", value: "", hidden: false,
+        style: {}, dataset: {}, _attrs: {}, _listeners: {}, focused: false, tabIndex: 0,
+        setAttribute: function (k, v) { this._attrs[k] = String(v); if (k === "hidden") this.hidden = true; },
+        getAttribute: function (k) { return this._attrs[k] === undefined ? null : this._attrs[k]; },
+        removeAttribute: function (k) { delete this._attrs[k]; },
+        addEventListener: function (t, fn) { (this._listeners[t] = this._listeners[t] || []).push(fn); },
+        focus: function () { this.focused = true; },
+        classList: { _c: {}, add: function (c) { this._c[c] = true; },
+          remove: function (c) { delete this._c[c]; },
+          contains: function (c) { return !!this._c[c]; } },
+        querySelector: function () { return null; },
+        querySelectorAll: function () { return []; },
+        scrollIntoView: function () {}
+      };
+    }
+    var __els = {};
+    function __getEl(id) { if (!__els[id]) __els[id] = __mkEl(id); return __els[id]; }
+    var location = { href: "http://127.0.0.1/lol/", hash: __HASH__ };
+    var history = { replaceState: function (_s, _t, url) { location.hash = String(url); } };
+    var document = {
+      documentElement: { dataset: { theme: "dark" } },
+      body: { style: {}, contains: function () { return false; } },
+      getElementById: function (id) { return __getEl(id); },
+      querySelector: function () { return null; },
+      querySelectorAll: function () { return []; },
+      addEventListener: function () {},
+      createElement: function () { return __mkEl("_" + Math.random()); }
+    };
+    var window = globalThis;
+    window.addEventListener = function () {};
+    window.localStorage = { getItem: function () { return null; }, setItem: function () {} };
+    var setTimeout = function () { return 0; };
+    var clearTimeout = function () {};
+    """
+
+    def make_ctx(hash_value=""):
+        ctx = quickjs.Context()
+        ctx.eval(mock.replace("__HASH__", json.dumps(hash_value)))
+        ctx.eval("document.getElementById('lol-data').textContent = " + json.dumps(m_data.group(1)) + ";")
+        ctx.eval(m_script)
+        return ctx
+
+    ctx = make_ctx()
+    grid = ctx.eval("document.getElementById('champ-grid').innerHTML")
+    rows = ctx.eval("document.getElementById('tier-rows').innerHTML")
+    if grid.count('class="cp-btn"') != 12 or rows.count('class="row"') != 12:
+        problems.append("052-A 기본 그리드/티어표 12명 표시 실패")
+    ctx.eval("setPos('미드');")
+    grid = ctx.eval("document.getElementById('champ-grid').innerHTML")
+    rows = ctx.eval("document.getElementById('tier-rows').innerHTML")
+    if grid.count('class="cp-btn"') != 5 or rows.count('class="row"') != 5:
+        problems.append(f"052-A 미드 필터 그리드/티어표 공유 실패({grid.count(chr(34)+'cp-btn')}/{rows.count(chr(34)+'row')})")
+    if ctx.eval("location.hash") != "#tab-mayhem/pos-mid":
+        problems.append(f"052-A 포지션 딥링크 해시 이상: {ctx.eval('location.hash')}")
+    ctx.eval("resetFilters(); setTierF('S+');")
+    if ctx.eval("document.getElementById('tier-rows').innerHTML").count('class="row"') != 3:
+        problems.append("052-A S+ 티어 필터 3명 표시 실패")
+    ctx.eval("resetFilters(); setSort('name');")
+    rows = ctx.eval("document.getElementById('tier-rows').innerHTML")
+    if rows.find("럭스") > rows.find("카이사") or "럭스" not in rows:
+        problems.append("052-A 이름순 정렬 실패")
+    if ctx.eval("location.hash") != "#tab-mayhem/sort-name":
+        problems.append(f"052-A 정렬 딥링크 해시 이상: {ctx.eval('location.hash')}")
+    ctx.eval("resetFilters(); openModal('Ashe', null);")
+    modal = ctx.eval("document.getElementById('modal-box').innerHTML")
+    for needle in ("추천 룬", "치명적 속도", "카운터", "상대하기 어려운 챔피언",
+                   'data-counter-champ="Malphite"', 'data-sec="counter"', "원딜 · 서폿"):
+        if needle not in modal:
+            problems.append(f"052-A 애쉬 상세 누락: {needle}")
+    if ctx.eval("location.hash") != "#champ=ashe":
+        problems.append(f"052-A 챔피언 딥링크 해시 이상: {ctx.eval('location.hash')}")
+    ctx.eval("openModal('Ashe', null, { build: 'jewel', sec: 'counter' });")
+    modal = ctx.eval("document.getElementById('modal-box').innerHTML")
+    if "보석 건틀릿 · 치명 W 포킹" not in modal:
+        problems.append("052-A 빌드 딥링크(jewel) 반영 실패")
+    if ctx.eval("location.hash") != "#champ=ashe/build-jewel/sec-counter":
+        problems.append(f"052-A 빌드/섹션 딥링크 해시 이상: {ctx.eval('location.hash')}")
+    ctx.eval("closeModal(); pickChamp('Brand'); useAugInCompare('보석 건틀릿');")
+    if 'value="보석 건틀릿"' not in ctx.eval("document.getElementById('slots').innerHTML"):
+        problems.append("052-A 증강 비교기 연계 실패")
+    ctx.eval("setSoloSort('win');")
+    solo = ctx.eval("document.getElementById('solo-rows').innerHTML")
+    if solo.find("워윅") > solo.find("갱플랭크") or 'data-open-champ="Malphite"' not in solo:
+        problems.append("052-A 솔로 승률순 정렬/상세 연계 실패")
+    ctx.eval("setAugCat('피해량');")
+    aug_count = ctx.eval("document.getElementById('aug-count').textContent")
+    if "분류 피해량" not in aug_count or aug_count.startswith("83종"):
+        problems.append(f"052-A 증강 분류 필터 실패: {aug_count}")
+
+    deep = make_ctx("#tab-mayhem/pos-mid/tier-s")
+    if deep.eval("document.getElementById('tier-rows').innerHTML").count('class="row"') != 3:
+        problems.append("052-A 딥링크 진입(미드·S티어 3명) 실패")
+    deep2 = make_ctx("#champ=ashe/build-jewel/sec-counter")
+    if "보석 건틀릿 · 치명 W 포킹" not in deep2.eval("document.getElementById('modal-box').innerHTML"):
+        problems.append("052-A 챔피언 빌드 딥링크 진입 실패")
+
+    print(f"[js] 052-A LoL 허브 — {'OK' if not problems else '오류'}")
+    for problem in problems:
+        print(f"[js] 실패: {problem}", file=sys.stderr)
+    return 0 if not problems else 1
+
+
 def main() -> int:
     codes = [
         run_calculator(), run_characters_filter(), run_map_filter(), run_search_filter(),
@@ -3631,7 +3848,9 @@ def main() -> int:
         run_hub_tools(), run_app(), run_ux_regressions(), run_hub_scroll_restoration(),
         run_home_v2_regressions(), run_home_v3_final_regressions(),
         run_feed_personalization(), run_game_data_v1(), run_pokemon_arc_ux_023a(),
-        run_lol_tft_item_names_024a(), run_personal_patterns_045a(),
+        run_lol_tft_item_names_024a(), run_personal_patterns_045a(), run_arc_hub_050(),
+        run_lol_hub_052a(),
+        run_guide_hubs_052b(),
     ]
     if any(codes):
         print("[js] 일부 테스트 실패", file=sys.stderr)
