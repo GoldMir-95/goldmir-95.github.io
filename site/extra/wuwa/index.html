@@ -588,6 +588,10 @@
   @media (prefers-reduced-motion: reduce) {
     .wu-card, .wu-code, .wu-chip { transition: none !important; transform: none !important; }
   }
+  .nx-intro-more { margin-top: 8px; max-width: 68ch; }
+  .nx-intro-more summary { cursor: pointer; font-size: 12px; font-weight: 700; color: var(--text-3, #666); padding-block: 4px; }
+  .nx-intro-more summary:hover { color: var(--text-2, #444); }
+  .nx-intro-more > p { margin: 4px 0 0; font-size: 12.5px; line-height: 1.65; color: var(--text-2, #444); }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -669,10 +673,12 @@
       <div>
         <p class="wu-eyebrow">Ver 3.8 · Lilies in a Dying Dream</p>
         <h1>명조 <em>공략 허브</em></h1>
-        <p class="wu-lede">
-          공명자 61명(방랑자 4속성 포함)의 속성·역할·등급과 티어를 한 화면에서 보고, 카드를 눌러 추천 무기·에코 세트·주옵/부옵·추천 파티를 확인하세요.
-          처음 시작한다면 초보 가이드 탭에서 시작 순서와 첫 주 할 일을 먼저 보고, 역경의 탑은 3인 파티 빌더로 짜며, 웨이브플레이트와 일일·주간 초기화는 오른쪽 패널에서 바로 봅니다.
-        </p>
+        <p class="wu-lede">명조 공명자 61명 티어·추천 무기·에코, 역경의 탑 파티 빌더와 리딤 코드를 한 화면에서 확인하세요.</p>
+        <details class="nx-intro-more">
+          <summary>사용법·초보 안내 자세히</summary>
+          <p>공명자 61명(방랑자 4속성 포함)의 속성·역할·등급과 티어를 한 화면에서 보고, 카드를 눌러 추천 무기·에코 세트·주옵/부옵·추천 파티를 확인하세요.
+          처음 시작한다면 초보 가이드 탭에서 시작 순서와 첫 주 할 일을 먼저 보고, 역경의 탑은 3인 파티 빌더로 짜며, 웨이브플레이트와 일일·주간 초기화는 오른쪽 패널에서 바로 봅니다.</p>
+        </details>
         <div class="wu-kpis">
           <div class="wu-kpi"><b>3.8</b><span>공략 기준</span></div>
           <div class="wu-kpi"><b>61</b><span>공명자(인물 58)</span></div>
@@ -731,6 +737,8 @@
             <div class="wu-grid" id="roster-grid" style="margin-top:12px"></div>
             <p class="wu-empty" id="roster-empty" hidden>조건에 맞는 공명자가 없습니다. 검색어나 필터를 바꿔 보세요.</p>
 
+            <details class="nx-intro-more">
+              <summary>티어 기준 · 3.8 역경의 탑 등급 자세히</summary>
             <p class="wu-note">
               <strong>티어 기준</strong> — Prydwen·Game8·WuWa Wiki의 3.8 역경의 탑 등급을 종합한 커뮤니티 표기를
               5성 전용 무기 1재련, 4성 공명 체인 6단계 기준으로 옮겼습니다. T0 최상위 / T0.5 상위 / T1 준수 /
@@ -738,6 +746,7 @@
               사이트별로 등급이 갈리는 <strong>쇄명 · 린네 · 에이메스 · 유노 · 루실라</strong>는 T0/T0.5 사이로 두었습니다.
               <strong>이름 표기</strong>는 한국어 클라이언트 명칭을 우선하고, 무기·에코 이름은 글로벌 표기를 그대로 씁니다.
             </p>
+            </details>
           </div>
         </div>
 
