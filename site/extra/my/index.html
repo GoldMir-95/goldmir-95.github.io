@@ -113,6 +113,38 @@
   .ttag[data-t="event"] { color: var(--mint); border-color: rgba(79, 224, 184, .32); background: rgba(79, 224, 184, .1); }
   .ttag[data-t="release"] { color: #ffb193; border-color: rgba(255, 138, 92, .32); background: rgba(255, 138, 92, .1); }
   .ttag[data-t="cup"] { color: #8fd0ff; border-color: rgba(143, 208, 255, .32); background: rgba(143, 208, 255, .1); }
+  /* 040-E: 밝은 테마에서 하드코딩된 파스텔 배지 글자색을 어둡게 눌러 대비 확보 */
+  html[data-theme="light"] .gtag[data-g="silver"] { color: #6b5327; }
+  html[data-theme="light"] .gtag[data-g="genshin"] { color: #1d4f8c; }
+  html[data-theme="light"] .gtag[data-g="wuwa"] { color: #0d6673; }
+  html[data-theme="light"] .gtag[data-g="starrail"] { color: #6a5420; }
+  html[data-theme="light"] .gtag[data-g="pokemon"] { color: #7a5c06; }
+  html[data-theme="light"] .gtag[data-g="tft"] { color: #0b6a58; }
+  html[data-theme="light"] .gtag[data-g="ananta"] { color: #a01a3c; }
+  html[data-theme="light"] .ttag[data-t="banner"] { color: #5b3fa8; }
+  html[data-theme="light"] .ttag[data-t="release"] { color: #9a3c14; }
+  html[data-theme="light"] .ttag[data-t="cup"] { color: #1a5a8a; }
+
+  /* ------------------------------------------------------------- 이어보기 (040-E) */
+  .my-resume { display: grid; gap: 7px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+  .my-resume[hidden] { display: none; }
+  .my-resume-item { min-width: 0; }
+  .my-resume-link {
+    display: flex; align-items: center; gap: 9px; min-height: 48px; padding: 8px 11px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--panel-2);
+    transition: border-color .16s ease, background-color .16s ease;
+  }
+  .my-resume-link:hover { border-color: var(--gold); background: var(--gold-soft); }
+  .my-resume-kind {
+    flex: none; padding: 2px 7px; border-radius: 999px; font-size: 11.5px; font-weight: 800;
+    color: var(--text-2); border: 1px solid var(--line-2); background: rgba(255, 255, 255, .03);
+  }
+  .my-resume-kind[data-kind="tool"] { color: var(--gold-2); border-color: var(--line-2); background: var(--gold-soft); }
+  .my-resume-body { min-width: 0; flex: 1 1 auto; display: flex; flex-direction: column; gap: 1px; }
+  .my-resume-body b { font-size: 13px; font-weight: 750; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* 040-E: 최신 11.5px 기준에서도 잘리지 않도록 보조 줄은 줄바꿈을 허용한다. */
+  .my-resume-body small { font-size: 11.5px; line-height: 1.4; color: var(--text-3); overflow-wrap: anywhere; }
+  .my-resume-arrow { flex: none; color: var(--gold-2); font-weight: 800; }
 
   /* ------------------------------------------------------------- 내 게임 카드 */
   .my-favgrid {
@@ -132,29 +164,42 @@
     background: linear-gradient(180deg, transparent 42%, rgba(8, 6, 16, .82));
   }
   .my-game-name {
-    display: block; padding: 7px 9px 8px; font-size: 12px; font-weight: 700; line-height: 1.35;
+    display: block; padding: 7px 9px 5px; font-size: 13px; font-weight: 750; line-height: 1.4;
     color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
+  /* 040-E: 즐겨찾기 카드의 핵심 도구 바로가기 (쿠폰·일정·허브 탭) */
+  .my-game-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 0 7px 8px; }
+  .my-game-tool {
+    display: inline-flex; align-items: center; justify-content: center; min-height: 30px; padding: 4px 5px;
+    border-radius: 8px; border: 1px solid var(--line); background: rgba(255, 255, 255, .03);
+    color: var(--text-2); font-size: 11.5px; font-weight: 700; text-align: center; white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis;
+  }
+  .my-game-tool:hover { color: var(--gold-2); border-color: var(--line-2); background: var(--gold-soft); }
+  html[data-theme="light"] .my-game-tool { background: rgba(60, 40, 120, .04); }
   .my-star {
     position: absolute; top: 6px; right: 6px; z-index: 2;
-    display: grid; place-items: center; width: 24px; height: 24px; padding: 0;
+    display: grid; place-items: center; width: 28px; height: 28px; padding: 0;
     border-radius: 8px; border: 1px solid var(--line-2);
-    background: rgba(10, 8, 18, .74); color: var(--gold-2); font-size: 12px; line-height: 1;
+    background: rgba(10, 8, 18, .74); color: var(--gold-2); font-size: 13px; line-height: 1;
     backdrop-filter: blur(4px);
   }
   .my-star:hover { color: #fff; background: rgba(255, 143, 156, .28); }
+  /* 040-E: 밝은 테마에서도 어두운 반투명 별 배지 위 글자가 보이도록 밝은 금색 사용 */
+  html[data-theme="light"] .my-star { color: #ffe08a; border-color: rgba(255, 255, 255, .42); }
 
   .my-addrow { display: grid; gap: 6px; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); }
   .my-add {
     display: flex; align-items: center; gap: 6px; min-width: 0;
-    padding: 6px 9px; border-radius: 9px; border: 1px solid var(--line);
+    padding: 6px 9px; border-radius: 9px; border: 1px solid var(--line-2);
     background: transparent; color: var(--text-2); font-family: inherit;
-    font-size: 11.5px; font-weight: 700; text-align: left;
+    font-size: 12px; font-weight: 600; text-align: left;
   }
   .my-add span.my-add-n { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .my-add i { font-style: normal; flex: none; color: var(--text-3); }
   .my-add:hover { color: var(--text); border-color: var(--line-2); }
-  .my-add[aria-pressed="true"] { color: var(--gold-2); border-color: var(--line-2); background: var(--gold-soft); }
+  /* 040-E: 선택 칩은 색 외에 글자 굵기·테두리 링으로도 구분 */
+  .my-add[aria-pressed="true"] { color: var(--gold-2); border-color: var(--gold); background: var(--gold-soft); font-weight: 800; box-shadow: inset 0 0 0 1px var(--gold); }
   .my-add[aria-pressed="true"] i { color: var(--gold); }
   .my-add[data-fav-cap="1"] { opacity: .72; }
   /* 036-E: 즐겨찾기 편집 보호 — 상한 안내·되돌리기 히스토리 */
@@ -190,7 +235,7 @@
   }
   .my-item:hover { background: rgba(255, 255, 255, .035); border-color: var(--line); }
   .my-link { flex: 1 1 auto; min-width: 0; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .my-link small { display: block; font-size: 11.5px; font-weight: 600; color: var(--text-3); overflow: hidden; text-overflow: ellipsis; }
+  .my-link small { display: block; font-size: 11.5px; font-weight: 600; color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .my-meta { font-size: 11.5px; color: var(--text-3); white-space: nowrap; }
   .my-x {
     flex: none; width: 20px; height: 20px; padding: 0; border-radius: 6px;
@@ -201,8 +246,8 @@
   .my-item--box { display: block; padding: 9px 10px; border-color: var(--line); background: var(--panel-2); }
   .my-item--box:hover { border-color: var(--line-2); }
   .my-item-top { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
-  .my-item--box .my-name { margin: 5px 0 0; font-size: 12.5px; font-weight: 700; line-height: 1.4; }
-  .my-item--box .my-sub { margin: 3px 0 0; font-size: 11.5px; line-height: 1.55; color: var(--text-3); }
+  .my-item--box .my-name { margin: 5px 0 0; font-size: 13px; font-weight: 700; line-height: 1.45; }
+  .my-item--box .my-sub { margin: 3px 0 0; font-size: 12px; line-height: 1.6; color: var(--text-3); }
   .my-code {
     padding: 1px 6px; border-radius: 6px; border: 1px solid var(--line);
     background: var(--panel-3); color: var(--text);
@@ -233,14 +278,15 @@
   /* --------------------------------------------------- 숙제: 게임 켜기 · 리셋 */
   .my-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
   .my-chip {
-    display: inline-flex; align-items: baseline; gap: 5px;
-    padding: 5px 11px; border-radius: 999px; border: 1px solid var(--line);
-    background: transparent; color: var(--text-3);
-    font-size: 11.5px; font-weight: 700; white-space: nowrap;
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 5px 11px; border-radius: 999px; border: 1px solid var(--line-2);
+    background: transparent; color: var(--text-2);
+    font-size: 12px; font-weight: 600; white-space: nowrap;
   }
-  .my-chip small { font-family: var(--mono); font-size: 11.5px; color: var(--text-3); }
+  .my-chip small { font-family: var(--mono); font-size: 11.5px; color: var(--text-3); font-weight: 600; }
   .my-chip:hover { color: var(--text); border-color: var(--line-2); }
-  .my-chip[aria-pressed="true"] { color: var(--gold-2); border-color: var(--line-2); background: var(--gold-soft); }
+  /* 040-E: 선택 칩은 색 외에 글자 굵기·테두리 링으로도 구분 */
+  .my-chip[aria-pressed="true"] { color: var(--gold-2); border-color: var(--gold); background: var(--gold-soft); font-weight: 800; box-shadow: inset 0 0 0 1px var(--gold); }
   .my-chip[aria-pressed="true"] small { color: var(--gold); }
 
   .my-resetbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
@@ -248,7 +294,8 @@
   .my-resetbar .nx-seg { padding: 3px; }
   .my-resetbar .nx-seg button { padding: 4px 11px; font-size: 11.5px; }
   .my-resetbar .nx-seg button[aria-pressed="true"] {
-    color: var(--gold-2); background: var(--gold-soft); border-color: var(--line-2);
+    color: var(--gold-2); background: var(--gold-soft); border-color: var(--gold); font-weight: 800;
+    box-shadow: inset 0 0 0 1px var(--gold);
   }
   .my-resetbar #reset-now { margin-left: auto; }
 
@@ -563,6 +610,28 @@
     .my-party { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .my-resetbar #reset-now { margin-left: 0; }
   }
+  @media (max-width: 640px) {
+    /* 040-E: 모바일 390px 터치 영역 44px 이상 — 탭·버튼·칩·액션 링크 */
+    .nx-tab { min-height: 44px; }
+    .nx-top .nx-icon-btn, .nx-top .nx-nav-toggle { width: 44px; height: 44px; }
+    .my-btn { min-height: 44px; padding: 10px 14px; display: inline-flex; align-items: center; justify-content: center; }
+    .my-add { min-height: 44px; padding: 8px 10px; }
+    .my-chip { min-height: 44px; padding: 9px 13px; font-size: 12.5px; }
+    .my-resetbar .nx-seg button { min-height: 44px; padding: 8px 12px; }
+    .my-star { width: 44px; height: 44px; top: 4px; right: 4px; font-size: 16px; }
+    .my-x { width: 44px; height: 44px; font-size: 14px; }
+    .my-game-tool { min-height: 44px; font-size: 12px; }
+    .my-resume-link { min-height: 52px; }
+    .my-item { min-height: 44px; }
+    .my-link { display: flex; flex-direction: column; justify-content: center; min-height: 44px; }
+    .my-used { min-height: 44px; }
+    .my-code { min-height: 44px; display: inline-flex; align-items: center; padding: 4px 8px; }
+    /* nexa-chrome.css 의 .nx-reset(36px)보다 우선하도록 a/button 선택자로 특이도를 올립니다. */
+    a.nx-reset, button.nx-reset { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 12px; font-size: 11.5px; }
+    .nx-card .nx-linklist a { display: flex; align-items: center; min-height: 44px; }
+    .nx-check { min-height: 44px; }
+    .my-game-name { font-size: 13.5px; }
+  }
   @media (max-width: 520px) {
     .my-favgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .my-roster { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -637,6 +706,18 @@
     <!-- ============================================================ 개요 -->
     <div class="nx-panel" id="panel-overview" role="tabpanel" aria-label="개요">
 
+      <!-- 040-E: 이어보기 — 최근 본 도구·게임을 MY 상단에서 한 번에 다시 연다. 기록이 없으면 숨김 -->
+      <section class="nx-card my-resume-card" id="resume-card" aria-labelledby="resume-title" data-resume-count="0" hidden>
+        <div class="nx-ch">
+          <h2 id="resume-title">이어보기</h2>
+          <small id="resume-count">0</small>
+          <span class="nx-sp">최근 본 도구·게임 · 이 브라우저에만 저장</span>
+        </div>
+        <div class="nx-cb">
+          <ul class="my-resume" id="resume-list"></ul>
+          <p class="my-hint" id="resume-note">최근 본 게임·도구 중 가장 최근 4건을 다시 여는 바로가기입니다. 기록은 이 브라우저에만 저장됩니다.</p>
+        </div>
+      </section>
 
       <!-- 개인화 게임 비서 요약 (P4 #20) -->
       <section class="nx-card">
@@ -1139,6 +1220,7 @@
   var LS = {
     favs: "nexa:favs:v1",
     visited: "nexa:visited:v1",
+    recentTools: "nexa:recent-tools:v1",
     tasks: "nexa:my:tasks:v1",
     roster: "nexa:sp:roster:v1",
     party: "nexa:sp:party:v1",
@@ -1377,6 +1459,7 @@
   var state = {
     favs: [],
     visited: [],
+    resume: [],
     tasks: null,
     tasksSourceBroken: false, /* 숙제 저장값이 손상·읽기 불가여서 방문만으로는 다시 쓰지 않는 상태 */
     roster: [],
@@ -1723,6 +1806,98 @@
       }
     }
     state.visited = list.slice(0, 24);
+  }
+
+  /* 040-E: 이어보기 — 최근 본 도구·게임.
+     실제 저장소 구조 두 가지를 읽습니다.
+     · nexa:visited:v1 (chrome.js가 허브·도구 방문마다 기록): [{slug,title,url,t}] — 지금 통합본에 있음
+     · nexa:recent-tools:v1 (039-E 최근 사용 도구 카드가 기록): [{tool_id,game_slug,last_used_at,use_count}]
+     어느 쪽도 쓰지 않고 읽기만 하며, 기록이 없으면 카드를 숨깁니다. */
+  var RECENT_TOOLS_IDS = { codes: 1, calendar: 1, feed: 1, my: 1 };
+  function resumeToolHref(toolId) {
+    return (GAMES[toolId] && GAMES[toolId].href) || "#";
+  }
+  function loadResume() {
+    var map = {};
+    var order = [];
+    function push(entry) {
+      if (!entry || !entry.href || entry.href === "#") return;
+      var key = String(entry.href).split("#")[0];
+      if (!map[key]) { map[key] = entry; order.push(key); }
+      else if (entry.t > map[key].t) { map[key] = entry; }
+    }
+    /* 1) 도구 사용 기록(039-E가 만드는 키 — 아직 없으면 지나갑니다) */
+    var rt = readStored(LS.recentTools);
+    if (rt.status === "ok" && Array.isArray(rt.value)) {
+      for (var r = 0; r < rt.value.length; r++) {
+        var rIt = rt.value[r];
+        if (!rIt || typeof rIt.tool_id !== "string" || !RECENT_TOOLS_IDS[rIt.tool_id]) continue;
+        var rT = Number(rIt.last_used_at) || 0;
+        if (rT <= 0) continue;
+        var rGame = (typeof rIt.game_slug === "string" && isKnownFavSlug(rIt.game_slug) && GAMES[rIt.game_slug].cat !== "tool") ? gameOf(rIt.game_slug) : null;
+        var toolG = gameOf(rIt.tool_id);
+        if (rIt.tool_id === "my") continue;
+        push({
+          key: "tool:" + rIt.tool_id, kind: "tool", href: resumeToolHref(rIt.tool_id),
+          label: rGame ? rGame.name + " · " + toolG.name : toolG.name,
+          sub: rGame ? "최근 사용한 " + toolG.name : "최근 사용한 도구", t: rT
+        });
+      }
+    } else if (rt.status === "corrupt") {
+      backupCorrupt(LS.recentTools, rt.raw);
+    }
+    /* 2) 방문 기록(chrome.js) — 게임 허브와 도구 모두 포함 */
+    for (var i = 0; i < state.visited.length; i++) {
+      var v = state.visited[i];
+      var g = gameOf(v.slug);
+      if (v.slug === "my") continue;
+      push({
+        key: "visit:" + v.slug, kind: g.cat === "tool" ? "tool" : "game",
+        href: v.url || g.href, label: v.title || g.name,
+        sub: (g.cat === "tool" ? "도구" : g.name), t: v.t || 0, slug: v.slug
+      });
+    }
+    var list = order.map(function (k) { return map[k]; });
+    list.sort(function (a, b) { return (b.t || 0) - (a.t || 0); });
+    state.resume = list.slice(0, 4);
+  }
+
+  /* 040-E: 즐겨찾기 게임 카드의 핵심 도구 바로가기.
+     각 허브에 실제로 있는 탭(#tab-…)만 연결합니다. */
+  var GAME_TOOLS = {
+    "lol": [{ l: "증바람", h: "#tab-mayhem" }, { l: "증강", h: "#tab-augments" }],
+    "tft": [{ l: "메타 덱", h: "#tab-decks" }, { l: "조합", h: "#tab-items" }],
+    "silver-palace": [{ l: "도감", h: "#tab-roster" }, { l: "상성", h: "#tab-combat" }, { l: "활력", h: "#tab-routine" }],
+    "genshin": [{ l: "도감", h: "#tab-roster" }, { l: "파티", h: "#tab-reactions" }],
+    "wuwa": [{ l: "도감", h: "#tab-roster" }, { l: "파티", h: "#tab-tower" }],
+    "starrail": [{ l: "도감", h: "#tab-roster" }, { l: "파티", h: "#tab-endgame" }],
+    "pokemon": [{ l: "랭킹", h: "#tab-rank" }, { l: "상성", h: "#tab-type" }, { l: "배틀팀", h: "#tab-team" }],
+    "maplestory": [{ l: "코강", h: "#tab-jobs" }, { l: "보스", h: "#tab-boss" }],
+    "arc-raiders": [{ l: "무기", h: "#tab-weapons" }, { l: "맵", h: "#tab-maps" }],
+    "sts2": [{ l: "카드", h: "#tab-cards" }, { l: "빌드", h: "#tab-builds" }]
+  };
+  var TOOL_QUICK = {
+    "codes": [{ l: "전체 코드", href: "{{BASE}}/codes/" }, { l: "일정", href: "{{BASE}}/calendar/" }],
+    "calendar": [{ l: "일정 목록", href: "{{BASE}}/calendar/" }, { l: "월간 달력", href: "{{BASE}}/calendar/#tab-month" }],
+    "feed": [{ l: "타임라인", href: "{{BASE}}/feed/" }, { l: "이번 주", href: "{{BASE}}/feed/#tab-week" }],
+    "my": [{ l: "MY 개요", href: "{{BASE}}/my/" }]
+  };
+  function quickToolsFor(slug) {
+    var g = gameOf(slug);
+    var out = [];
+    if (g.cat === "tool") {
+      var tq = TOOL_QUICK[slug] || [];
+      for (var t = 0; t < tq.length; t++) out.push({ key: slug + ":" + t, label: tq[t].l, href: tq[t].href });
+      return out.slice(0, 4);
+    }
+    var custom = GAME_TOOLS[slug] || [];
+    for (var i = 0; i < custom.length && i < 2; i++) {
+      out.push({ key: slug + ":" + custom[i].h.slice(1), label: custom[i].l, href: (g.href || "#") + custom[i].h });
+    }
+    /* 모든 게임 카드에 공통으로 쿠폰·일정으로 한 번에 가는 동선을 둔다. */
+    out.push({ key: "codes", label: "쿠폰", href: "{{BASE}}/codes/" });
+    out.push({ key: "calendar", label: "일정", href: "{{BASE}}/calendar/" });
+    return out.slice(0, 4);
   }
 
   /* ---------------------------------------------- 숙제 자동값 재평가 (027-A) */
@@ -2591,6 +2766,7 @@
   function loadAll() {
     loadFavs();
     loadVisited();
+    loadResume();
     loadTasks();
     loadRoster();
     loadParty(state.partyLoaded === true);
@@ -2889,7 +3065,17 @@
       for (var i = 0; i < state.favs.length; i++) {
         var f = state.favs[i];
         var g = gameOf(f.slug);
-        html += '<article class="my-game">' +
+        /* 040-E: 카드에서 게임별 핵심 도구(쿠폰·일정·허브 탭)로 한 번에 이동하는 동선 */
+        var tools = quickToolsFor(f.slug);
+        var toolsHtml = "";
+        if (tools.length) {
+          toolsHtml = '<div class="my-game-tools" role="group" aria-label="' + esc(f.name) + ' 바로가기">';
+          for (var ti = 0; ti < tools.length; ti++) {
+            toolsHtml += '<a class="my-game-tool" data-quick-tool="' + esc(tools[ti].key) + '" href="' + esc(tools[ti].href) + '">' + esc(tools[ti].label) + '</a>';
+          }
+          toolsHtml += '</div>';
+        }
+        html += '<article class="my-game" data-fav-slug="' + esc(f.slug) + '">' +
           '<button type="button" class="my-star" data-fav-remove="' + esc(f.slug) + '" ' +
             'aria-label="' + esc(f.name) + ' 즐겨찾기에서 빼기" title="즐겨찾기에서 빼기">★</button>' +
           '<a class="my-game-cover" href="' + esc(f.url || g.href) + '" aria-label="' + esc(f.name) + ' 열기">' +
@@ -2897,6 +3083,7 @@
             '<span aria-hidden="true"></span>' +
           '</a>' +
           '<a class="my-game-name" href="' + esc(f.url || g.href) + '">' + esc(f.name) + '</a>' +
+          toolsHtml +
         '</article>';
       }
       grid.innerHTML = html;
@@ -2938,6 +3125,33 @@
       }
       undoList.innerHTML = uhtml;
     }
+  }
+
+  /* 040-E: MY 상단 이어보기 — 최근 본 도구·게임 4건. 기록이 없으면 카드를 숨긴다. */
+  function renderResume() {
+    var card = $("resume-card");
+    var list = $("resume-list");
+    var count = $("resume-count");
+    if (!card || !list) return;
+    var items = state.resume || [];
+    card.hidden = items.length === 0;
+    card.setAttribute("data-resume-count", String(items.length));
+    if (count) count.textContent = items.length ? (items.length + "건") : "0";
+    var html = "";
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      var kindLabel = it.kind === "tool" ? "도구" : "게임";
+      var tail = it.t ? relativeTime(it.t) : "";
+      var sub = (it.sub || kindLabel) + (tail ? " · " + tail : "");
+      html += '<li class="my-resume-item">' +
+        '<a class="my-resume-link" href="' + esc(it.href) + '" data-resume-key="' + esc(it.key || "") + '" data-resume-kind="' + esc(it.kind || "") + '">' +
+          '<span class="my-resume-kind" data-kind="' + esc(it.kind || "") + '">' + kindLabel + '</span>' +
+          '<span class="my-resume-body"><b>' + esc(it.label) + '</b><small>' + esc(sub) + '</small></span>' +
+          '<span class="my-resume-arrow" aria-hidden="true">→</span>' +
+        '</a></li>';
+    }
+    list.innerHTML = html;
+    list.hidden = items.length === 0;
   }
 
   function renderRecent() {
@@ -3608,6 +3822,7 @@
     renderKpis();
     renderStrip();
     renderFavs();
+    renderResume();
     renderRecent();
     renderTaskGames();
     renderTasks();
@@ -5436,9 +5651,19 @@
 
   /* 탭 간 실시간 동기화 (P1 #04) — nexa-sync.js 가 storage·visibilitychange 를 감지해 즉시 호출합니다. */
   var SYNC_KEYS = [
-    LS.favs, LS.visited, LS.tasks, LS.roster, LS.party, LS.codesUsed, LS.calGames, LS.partyNote,
+    LS.favs, LS.visited, LS.recentTools, LS.tasks, LS.roster, LS.party, LS.codesUsed, LS.calGames, LS.partyNote,
     "nexa:codes:used:v1", "nexa:tasks:done:v1", "nexa:sp:squad2:v1"
   ];
+  /* 039-E 최근 사용 도구 카드·다른 탭이 기록을 바꿀 때도 이어보기를 다시 그립니다.
+     nexa:recent-tools:v1 은 공용 nexa-sync 감시 목록 밖이라 storage 이벤트를 따로 듣습니다. */
+  if (window.addEventListener) {
+    window.addEventListener("nexa039:recent-tools", function () { loadResume(); renderResume(); });
+    window.addEventListener("storage", function (event) {
+      if (!event || event.key !== LS.recentTools) return;
+      loadResume();
+      renderResume();
+    });
+  }
   function onSyncChange(change) {
     if (change && (change.canonicalKey === LS.theme || change.key === LS.theme)) return;
     refreshFromStorage();
@@ -5460,6 +5685,8 @@
      현재 시각으로 코드·일정·비서를 다시 계산합니다. */
   function recomputeForNow() {
     if (window.NexaSync) {
+      loadResume();
+      renderResume();
       renderCodes();
       renderOverviewCodes();
       renderKpis();
@@ -5480,7 +5707,9 @@
   window.__NEXAMY__ = {
     setTaskDone: setTaskDone,
     getTasks: function () { return state.tasks; },
-    getCodesUsed: function () { return state.codesUsed; }
+    getCodesUsed: function () { return state.codesUsed; },
+    getResume: function () { return state.resume; },
+    getQuickTools: quickToolsFor
   };
 
   window.setTab = function (name, skipHash) {
