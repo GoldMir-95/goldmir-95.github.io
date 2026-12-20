@@ -1391,6 +1391,11 @@ class Site:
             f'<span class="nx-mega-count" aria-hidden="true">{total}</span>'
             '<span class="nx-mega-caret" aria-hidden="true">▾</span></button>'
             '<div class="nx-mega-panel" id="nx-mega-panel" data-nx-mega-panel hidden>'
+            # 045-A: 즐겨찾기·최근 방문이 있으면 chrome.js 가 이 행을 채워 어느 페이지에서든
+            # 내 게임으로 한 번에 이동하게 합니다(없으면 hidden 유지 — 빈 행을 보여 주지 않음).
+            f'<div class="nx-mega-mine" data-nx-mega-mine hidden '
+            f'data-label-my="{esc(self.P.get("hub.fav.title", lang))}" '
+            f'data-label-visited="{esc(self.P.get("hub.recent.title", lang))}"></div>'
             f'<div class="nx-mega-grid">{"".join(columns)}</div>'
             f'<p class="nx-mega-foot"><a href="{hub_url}#games">'
             f'{esc(self.P.get("nav.all_by_genre", lang))} →</a></p>'
@@ -1622,6 +1627,8 @@ class Site:
             "SEARCH_INDEX_URL": self.search_index_url(),
             "SEARCH_POPULAR": "|".join(esc(self.P.get(f"search.pop.{n}", lang)) for n in range(1, 6)),
             "SEARCH_RECENT_LABEL": esc(self.P.get("search.recent", lang)),
+            "SEARCH_MY_LABEL": esc(self.P.get("hub.fav.title", lang)),
+            "SEARCH_VISITED_LABEL": esc(self.P.get("hub.recent.title", lang)),
             "SEARCH_POPULAR_LABEL": esc(self.P.get("search.popular", lang)),
             "SEARCH_CLEAR_ALL": esc(self.P.get("search.recent.clear", lang)),
             "SEARCH_TIP": esc(self.P.get("search.tip", lang)),
@@ -1714,6 +1721,8 @@ class Site:
             data-label-tip="{esc(self.P.get('search.tip', lang))}"
             data-label-empty-suggest="{esc(self.P.get('search.empty_suggest', lang))}"
             data-label-load-failed="{esc(self.P.get('search.load_failed', lang))}"
+            data-label-my="{esc(self.P.get('hub.fav.title', lang))}"
+            data-label-visited="{esc(self.P.get('hub.recent.title', lang))}"
             data-label-retry="{esc(self.P.get('search.retry', lang))}">
         <label class="visually-hidden" for="q-{variant}">{label}</label>
         <div class="quick-search-field">
