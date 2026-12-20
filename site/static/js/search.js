@@ -276,6 +276,28 @@
     return top;
   }
 
+  /* 무결과 대안: 제목/별칭 단어와 편집거리·접두사가 가까운 항목 최대 3개 */
+  function suggest(entries, query, lang) {
+    var q = squish(query);
+    if (!q) return [];
+    var scored = [];
+    entries.forEach(function (entry, order) {
+      if (lang && entry.lang && entry.lang !== lang) return;
+      var idx = prepare(entry);
+      var best = 99;
+      idx.words.concat([idx.titleSquish]).forEach(function (word) {
+        var w = word.replace(/ /g, "");
+        if (!w) return;
+        var d = levenshtein(w, q, 4);
+        if (w.indexOf(q) === 0 || q.indexOf(w) === 0) d = Math.min(d, 1);
+        if (d < best) best = d;
+      });
+      if (best <= 3) scored.push({ entry: entry, d: best, order: order });
+    });
+    scored.sort(function (a, b) { return a.d - b.d || a.order - b.order; });
+    return scored.slice(0, 3).map(function (x) { return x.entry; });
+  }
+
   function defaults(entries, lang) {
     return entries.filter(function (entry) {
       return !lang || !entry.lang || entry.lang === lang;
@@ -286,7 +308,7 @@
 
   window.__MIRSEARCH__ = {
     filter: filter, normalize: normalize, squish: squish, initials: initials,
-    defaults: defaults, score: scoreEntry
+    defaults: defaults, score: scoreEntry, suggest: suggest
   };
 
   /* ---------------------------------------------------------------- 색인 로드 */
@@ -402,6 +424,9 @@
     var labelPopular = root.getAttribute("data-label-popular") || "";
     var labelClear = root.getAttribute("data-label-clear") || "";
     var labelTip = root.getAttribute("data-label-tip") || "";
+    var labelEmptySuggest = root.getAttribute("data-label-empty-suggest") || "";
+    var labelLoadFailed = root.getAttribute("data-label-load-failed") || "";
+    var labelRetry = root.getAttribute("data-label-retry") || "";
     var lang = document.documentElement.getAttribute("lang") || "en";
     var active = -1;
     var current = [];
@@ -457,7 +482,26 @@
       current = entries;
       list.innerHTML = "";
       if (status) status.hidden = !isLoading;
-      if (empty) empty.hidden = isLoading || entries.length > 0;
+      if (empty) {
+        var showEmpty = !isLoading && entries.length === 0 && !!query;
+        empty.hidden = !showEmpty;
+        if (showEmpty) {
+          empty.setAttribute("role", "status");
+          var base = empty.getAttribute("data-empty-base") || empty.textContent;
+          empty.setAttribute("data-empty-base", base);
+          var sugg = cache ? suggest(cache, query, lang) : [];
+          var html = escapeHtml(base) + ' <b>"' + escapeHtml(query) + '"</b>';
+          if (sugg.length) {
+            html += '<span class="quick-empty-suggest">' + escapeHtml(labelEmptySuggest) + " " +
+              sugg.map(function (e) {
+                return '<button type="button" class="quick-chip" data-search-chip="' +
+                  escapeHtml(e.title) + '">' + escapeHtml(e.title) + "</button>";
+              }).join(" ") + "</span>";
+          }
+          empty.innerHTML = html;
+          renderChips(true); /* 인기 칩을 무결과일 때 다시 보여준다 */
+        }
+      }
       entries.forEach(function (entry) {
         var li = document.createElement("li");
         li.setAttribute("role", "option");
@@ -491,8 +535,16 @@
       load().then(function (entries) {
         if (input.value.trim() === query) render(filter(entries, query, lang), query, false);
       }).catch(function () {
-        if (status) status.hidden = true;
-        if (empty) empty.hidden = false;
+        /* 로드 실패는 무결과와 구분: 검색어 유지 + 재시도 버튼 */
+        if (empty) empty.hidden = true;
+        if (status) {
+          status.hidden = false;
+          status.setAttribute("role", "alert");
+          status.innerHTML = escapeHtml(labelLoadFailed) +
+            ' <button type="button" class="quick-chip" data-search-retry>' +
+            escapeHtml(labelRetry) + "</button>";
+        }
+        setExpanded(true);
       });
     }
 
@@ -525,8 +577,7 @@
           window.location.href = current[active].url;
         }
       } else if (event.key === "Escape") {
-        input.value = "";
-        if (clear) clear.hidden = true;
+        /* ESC는 패널만 닫고 검색어 유지 (지우기는 × 버튼) */
         setExpanded(false);
       }
     });
@@ -556,6 +607,20 @@
         runQuery(term);
       });
     }
+    panel.addEventListener("click", function (event) {
+      var node = event.target;
+      while (node && node !== panel && node.tagName !== "BUTTON") node = node.parentNode;
+      if (!node || node.tagName !== "BUTTON") return;
+      if (node.hasAttribute("data-search-retry")) { runQuery(input.value.trim()); return; }
+      if (node.hasAttribute("data-search-chip") && !(chips && chips.contains(node))) {
+        var term = node.getAttribute("data-search-chip") || "";
+        if (!term) return;
+        input.value = term;
+        if (clear) clear.hidden = false;
+        input.focus();
+        runQuery(term);
+      }
+    });
     if (clear) {
       clear.addEventListener("click", function () {
         input.value = "";

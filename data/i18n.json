@@ -2104,14 +2104,14 @@
       "zh-Hant": "聯盟戰棋"
     },
     "hub.tft.release": {
-      "ko": "패치 19.1 기준",
-      "en": "Based on Patch 19.1",
-      "zh-Hant": "資料依據 19.1 版本"
+      "ko": "패치 19.2 기준",
+      "en": "Based on Patch 19.2",
+      "zh-Hant": "資料依據 19.2 版本"
     },
     "hub.tft.card": {
-      "ko": "19.1 과거 덱 9종 티어표 · 아이템 36종 조합 계산기 · 증강 티어",
-      "en": "9 past deck tiers (19.1) · 36-item combine calculator · augment tiers",
-      "zh-Hant": "19.1 過去陣容梯度 9 套 · 36 件合成裝備計算器 · 強化梯度"
+      "ko": "19.2 메타 덱 11종 티어표 · 아이템 36종 조합 계산기 · 증강 티어",
+      "en": "11 meta deck tiers (19.2) · 36-item combine calculator · augment tiers",
+      "zh-Hant": "19.2 陣容梯度 11 套 · 36 件合成裝備計算器 · 強化梯度"
     },
     "hub.tft.genre": {
       "ko": "오토배틀러 · 전략",
@@ -2119,9 +2119,9 @@
       "zh-Hant": "自走棋 · 策略"
     },
     "hub.tft.mod.decks": {
-      "ko": "19.1 과거 덱 티어표",
-      "en": "Past deck tiers (19.1)",
-      "zh-Hant": "19.1 過去陣容梯度"
+      "ko": "19.2 메타 덱 티어표",
+      "en": "Meta deck tiers (19.2)",
+      "zh-Hant": "19.2 陣容梯度"
     },
     "hub.tft.mod.items": {
       "ko": "아이템 조합 계산기",
@@ -2594,19 +2594,19 @@
       "zh-Hant": "聯盟戰棋 · 陣容"
     },
     "hub.tool.tft-decks.title": {
-      "ko": "19.1 과거 덱 9종 티어표",
-      "en": "9 past decks for 19.1",
-      "zh-Hant": "19.1 過去 9 套陣容"
+      "ko": "19.2 메타 덱 11종 티어표",
+      "en": "11 meta decks for 19.2",
+      "zh-Hant": "19.2 11 套陣容"
     },
     "hub.tool.tft-decks.desc": {
-      "ko": "19.1 과거 집계입니다(현재 패치 19.2 미반영). 덱을 누르면 핵심 유닛·추천 아이템·레벨업 타이밍이 열립니다.",
-      "en": "Past 19.1 data (current patch 19.2 not reflected). Tap a deck for core units, recommended items and level-up timing.",
-      "zh-Hant": "19.1 過去資料（未反映目前 19.2 版本）。點選陣容即可查看核心棋子、推薦裝備與升級時機。"
+      "ko": "패치 19.2 OP.GG 집계입니다(2026-12-20 확인). 덱을 누르면 핵심 유닛·추천 아이템·레벨업 타이밍이 열립니다.",
+      "en": "Patch 19.2 OP.GG data (checked 2026-12-20). Tap a deck for core units, recommended items and level-up timing.",
+      "zh-Hant": "19.2 OP.GG 資料（2026-12-20 確認）。點選陣容即可查看核心棋子、推薦裝備與升級時機。"
     },
     "hub.tool.tft-decks.short": {
-      "ko": "19.1 과거 덱 티어",
-      "en": "Past deck tiers (19.1)",
-      "zh-Hant": "19.1 過去陣容梯度"
+      "ko": "19.2 메타 덱 티어",
+      "en": "Meta deck tiers (19.2)",
+      "zh-Hant": "19.2 陣容梯度"
     },
     "hub.tool.tft-items.tag": {
       "ko": "롤토체스 · 계산",
@@ -2893,6 +2893,26 @@
       "en": "ANANTA",
       "zh-Hant": "無限大"
     },
+    "search.clear_query": {
+      "ko": "검색어 지우기",
+      "en": "Clear search",
+      "zh-Hant": "清除搜尋"
+    },
+    "search.empty_suggest": {
+      "ko": "혹시 이걸 찾으셨나요?",
+      "en": "Did you mean:",
+      "zh-Hant": "您是不是要找："
+    },
+    "search.load_failed": {
+      "ko": "검색 목록을 불러오지 못했습니다.",
+      "en": "Could not load the search index.",
+      "zh-Hant": "無法載入搜尋索引。"
+    },
+    "search.retry": {
+      "ko": "다시 시도",
+      "en": "Retry",
+      "zh-Hant": "重試"
+    },
     "search.tip": {
       "ko": "초성·영문·약칭 모두 됩니다 (예: ㄹ, lol, 증바람)",
       "en": "Initials, English and short names all work (e.g. ㄹ, lol, mayhem)",
@@ -3144,9 +3164,9 @@
       "zh-Hant": "屬性相性 · 單打排行"
     },
     "hub.pop.feat.tft": {
-      "ko": "아이템 조합 · 19.1 과거 덱",
-      "en": "Item recipes · Past comps (19.1)",
-      "zh-Hant": "裝備合成 · 19.1 過去陣容"
+      "ko": "아이템 조합 · 19.2 메타 덱",
+      "en": "Item recipes · Meta comps (19.2)",
+      "zh-Hant": "裝備合成 · 19.2 陣容"
     },
     "hub.fav.removed": {
       "ko": "{name} — 내 게임에서 제거했습니다.",
