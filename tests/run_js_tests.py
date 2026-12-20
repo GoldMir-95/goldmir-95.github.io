@@ -2166,11 +2166,35 @@ def run_ux_regressions() -> int:
         problems.append("045-C 원신 만료 코드 POYMANSXF877 강등 실패")
     apps = json.loads((ROOT / "data" / "apps.json").read_text(encoding="utf-8"))
     for slug, expected in (("tft", "2026-12-20"), ("arc-raiders", "2026-12-20"),
-                           ("silver-palace", "2026-12-16"), ("wuwa", "2026-12-15"),
-                           ("starrail", "2026-12-15"), ("genshin", "2026-12-20"),
+                           ("silver-palace", "2026-12-16"), ("wuwa", "2026-12-20"),
+                           ("starrail", "2026-12-20"), ("genshin", "2026-12-20"),
                            ("maplestory", "2026-12-20")):
         if apps["apps"][slug].get("updated") != expected:
             problems.append(f"045-C apps.json {slug} updated 불일치")
+
+    # 6) 046-B 허브 인라인 잔존: 글자 하한·--text-3 대비·공통 터치 하한
+    for needle in ("046-B 허브 인라인 CSS 잔존 정리", "min-height: 44px !important",
+                   "overflow-x: clip", 'label:has(> input[type="checkbox"])'):
+        if needle not in chrome_css:
+            problems.append(f"046-B nexa-chrome.css 누락: {needle}")
+    for hub_dir in sorted((ROOT / "site" / "extra").iterdir()):
+        hub_html = (hub_dir / "index.html").read_text(encoding="utf-8")
+        for size in re.findall(r"font-size\s*:\s*([0-9.]+)px", hub_html):
+            value = float(size)
+            if value < 10.5 or 10.5 < value <= 11:
+                problems.append(f"046-B {hub_dir.name} 글자 하한 위반: {size}px")
+                break
+        for theme_pat in (r":root\s*\{([^}]*)\}", r'html\[data-theme="light"\]\s*\{([^}]*)\}'):
+            m_block = re.search(theme_pat, hub_html)
+            if not m_block:
+                continue
+            tokens = dict(re.findall(r"(--[\w-]+)\s*:\s*([^;]+);", m_block.group(1)))
+            panel = (tokens.get("--panel") or tokens.get("--surface") or "").strip()
+            text3 = tokens.get("--text-3", "").strip()
+            if re.fullmatch(r"#[0-9a-fA-F]{6}", panel) and re.fullmatch(r"#[0-9a-fA-F]{6}", text3):
+                if _contrast(text3, panel) < 4.5:
+                    problems.append(
+                        f"046-B {hub_dir.name} --text-3 {text3} on {panel} 대비 {_contrast(text3, panel):.2f} < 4.5")
 
     print(f"[js] UX 회귀(다국어즐겨찾기·모바일칩·Today줄바꿈·MY스크롤·LoL대체UI) — {'OK' if not problems else '오류'}")
     for problem in problems:

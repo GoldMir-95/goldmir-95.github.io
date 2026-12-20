@@ -35,7 +35,7 @@
     --line-2: rgba(140, 170, 255, .3);
     --text: #e9eefb;
     --text-2: #a3b0cc;
-    --text-3: #6d7c9b;
+    --text-3: #7a88a4;
     --gold: #7ba6ff;
     --gold-2: #b8d0ff;
     --gold-soft: rgba(123, 166, 255, .13);
@@ -55,7 +55,7 @@
     --line-2: rgba(24, 40, 80, .26);
     --text: #101728;
     --text-2: #47536d;
-    --text-3: #6d7893;
+    --text-3: #626b83;
     --gold: #2a5bd7;
     --gold-2: #1a3fa0;
     --gold-soft: rgba(42, 91, 215, .1);
@@ -84,7 +84,7 @@
   /* ------------------------------------------------------------- 게임 태그 */
   .gtag {
     flex: none; padding: 1px 8px; border-radius: 999px;
-    font-size: 10.5px; font-weight: 800; letter-spacing: -.01em;
+    font-size: 11.5px; font-weight: 800; letter-spacing: -.01em;
     border: 1px solid var(--line-2); color: var(--text-2); background: rgba(255, 255, 255, .04);
   }
   .gtag[data-g="silver"] { color: #efd9ab; border-color: rgba(217, 183, 121, .4); background: rgba(217, 183, 121, .13); }
@@ -97,7 +97,7 @@
 
   .ttag {
     flex: none; padding: 1px 7px; border-radius: 6px;
-    font-size: 10px; font-weight: 800; letter-spacing: .02em;
+    font-size: 11.5px; font-weight: 800; letter-spacing: .02em;
     border: 1px solid var(--line); color: var(--text-3);
   }
   .ttag[data-t="patch"] { color: var(--gold-2); border-color: var(--line-2); background: var(--gold-soft); }
@@ -112,7 +112,7 @@
   /* 037-E: 모든 일정 카드에 마지막 확인 시각을 표시하고, 기준 일수가 지나면 ‘확인 필요’로 바꿉니다. */
   .fresh {
     flex: none; padding: 1px 7px; border-radius: 6px; white-space: nowrap;
-    font-size: 10px; font-weight: 800; letter-spacing: .01em;
+    font-size: 11.5px; font-weight: 800; letter-spacing: .01em;
     border: 1px solid var(--line); color: var(--text-3); background: rgba(255, 255, 255, .04);
   }
   .fresh[data-state="stale"] { color: var(--amber); border-color: rgba(244, 199, 106, .38); background: rgba(244, 199, 106, .12); }
@@ -129,7 +129,7 @@
     background: transparent; color: var(--text-3);
     font-size: 11.5px; font-weight: 700; white-space: nowrap;
   }
-  .gbtn small { font-family: var(--mono); font-size: 10px; color: var(--text-3); }
+  .gbtn small { font-family: var(--mono); font-size: 11.5px; color: var(--text-3); }
   .gbtn:hover { color: var(--text); border-color: var(--line-2); }
   .gbtn[aria-pressed="true"] { color: var(--text); border-color: var(--line-2); background: rgba(255, 255, 255, .06); }
   .gbtn[aria-pressed="true"] small { color: var(--text-2); }
@@ -145,7 +145,7 @@
   .day-head h3 { font-size: 13px; font-weight: 800; }
   .day-head .dow { font-size: 11.5px; font-weight: 700; color: var(--text-3); }
   .day-head .dday {
-    margin-left: auto; font-family: var(--mono); font-size: 10.5px; font-weight: 800;
+    margin-left: auto; font-family: var(--mono); font-size: 11.5px; font-weight: 800;
     padding: 1px 7px; border-radius: 6px; border: 1px solid var(--line); color: var(--text-3);
     background: rgba(255, 255, 255, .04);
   }
@@ -162,17 +162,17 @@
   .ev:hover { border-color: var(--line-2); }
   .ev-when { text-align: right; }
   .ev-when b { display: block; font-family: var(--mono); font-size: 12.5px; font-weight: 800; color: var(--text); }
-  .ev-when span { display: block; margin-top: 1px; font-size: 10px; color: var(--text-3); }
+  .ev-when span { display: block; margin-top: 1px; font-size: 11.5px; color: var(--text-3); }
   .ev-main { min-width: 0; }
   .ev-top { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
   .ev-title { margin-top: 5px; font-size: 12.5px; font-weight: 700; line-height: 1.45; }
-  .ev-note { margin-top: 3px; font-size: 11px; line-height: 1.55; color: var(--text-3); }
+  .ev-note { margin-top: 3px; font-size: 11.5px; line-height: 1.55; color: var(--text-3); }
   .ev-note a { color: var(--text-2); text-decoration: underline; text-underline-offset: 2px; }
   .ev-act { display: flex; flex-direction: column; gap: 4px; align-items: flex-end; }
   .mini-btn {
     padding: 3px 9px; border-radius: 999px; white-space: nowrap;
     border: 1px solid var(--line); background: transparent;
-    font-size: 10.5px; font-weight: 800; color: var(--text-2);
+    font-size: 11.5px; font-weight: 800; color: var(--text-2);
   }
   .mini-btn:hover { color: var(--gold-2); border-color: var(--line-2); background: var(--gold-soft); }
   .cal-fav-btn {
@@ -190,7 +190,7 @@
     padding: 10px 14px; border-bottom: 1px solid var(--line);
   }
   .cal-bar h2 { font-size: 13.5px; font-weight: 800; }
-  .cal-bar .sp { margin-left: auto; font-size: 11px; color: var(--text-3); }
+  .cal-bar .sp { margin-left: auto; font-size: 11.5px; color: var(--text-3); }
   .nav-btn {
     width: 28px; height: 28px; display: grid; place-items: center; border-radius: 8px;
     border: 1px solid var(--line); background: var(--panel-2); color: var(--text-2);
@@ -198,7 +198,7 @@
   }
   .nav-btn:hover { color: var(--gold-2); border-color: var(--line-2); }
   .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; padding: 10px 12px 4px; }
-  .cal-dow { text-align: center; font-size: 10px; font-weight: 800; letter-spacing: .04em; color: var(--text-3); padding: 2px 0 4px; }
+  .cal-dow { text-align: center; font-size: 11.5px; font-weight: 800; letter-spacing: .04em; color: var(--text-3); padding: 2px 0 4px; }
   .cal-cell {
     min-height: 74px; padding: 5px 5px 4px; border-radius: 9px;
     border: 1px solid var(--line); background: var(--panel-2);
@@ -209,11 +209,11 @@
   .cal-cell.is-out { opacity: .38; }
   .cal-cell.is-today { border-color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold-soft); }
   .cal-cell.is-picked { border-color: var(--line-2); background: var(--panel-3); }
-  .cal-num { font-family: var(--mono); font-size: 11px; font-weight: 800; color: var(--text-2); }
+  .cal-num { font-family: var(--mono); font-size: 11.5px; font-weight: 800; color: var(--text-2); }
   .cal-cell.is-today .cal-num { color: var(--gold-2); }
   .cal-chip {
     display: block; width: 100%; padding: 1px 4px; border-radius: 5px;
-    font-size: 9.5px; font-weight: 700; line-height: 1.5; color: var(--text-2);
+    font-size: 10.5px; font-weight: 700; line-height: 1.5; color: var(--text-2);
     background: rgba(255, 255, 255, .05); border-left: 2px solid var(--line-2);
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
@@ -230,15 +230,15 @@
   .ttag--live::before { content: ""; display: inline-block; width: .4em; height: .4em; margin-right: .35em; border-radius: 50%; background: #0d1117; vertical-align: middle; }
   .ev.is-live .ev-when b { color: var(--gold-2); }
   .nx-dotlist li.is-live b { color: var(--gold-2); }
-  .cal-more { font-size: 9px; font-weight: 700; color: var(--text-3); }
+  .cal-more { font-size: 10.5px; font-weight: 700; color: var(--text-3); }
   .cal-day-panel { padding: 4px 12px 14px; }
   .cal-day-title { display: flex; align-items: baseline; gap: 8px; padding: 8px 2px 6px; border-top: 1px solid var(--line); }
   .cal-day-title b { font-size: 12.5px; font-weight: 800; }
-  .cal-day-title span { font-size: 11px; color: var(--text-3); }
+  .cal-day-title span { font-size: 11.5px; color: var(--text-3); }
   @media (max-width: 700px) {
     .cal-grid { gap: 2px; padding: 8px 6px 2px; }
     .cal-cell { min-height: 58px; padding: 4px 3px; }
-    .cal-chip { font-size: 8.5px; }
+    .cal-chip { font-size: 10.5px; }
     .ev { grid-template-columns: 52px minmax(0, 1fr); }
     .ev-act { grid-column: 1 / -1; flex-direction: row; justify-content: flex-end; }
   }
@@ -257,18 +257,18 @@
   /* ------------------------------------------------------------- 오른쪽 패널 */
   .rail-num { display: flex; align-items: baseline; gap: 6px; margin-bottom: 7px; }
   .rail-num b { font-size: 24px; font-weight: 800; color: var(--gold-2); font-variant-numeric: tabular-nums; line-height: 1; }
-  .rail-num span { font-size: 11px; color: var(--text-3); }
+  .rail-num span { font-size: 11.5px; color: var(--text-3); }
   .next-list { display: grid; gap: 7px; }
   .next-list li { display: grid; grid-template-columns: 38px minmax(0, 1fr); gap: 8px; align-items: baseline; font-size: 11.5px; color: var(--text-2); }
   .next-list li b {
-    font-family: var(--mono); font-size: 10px; font-weight: 800; color: var(--gold-2);
+    font-family: var(--mono); font-size: 11.5px; font-weight: 800; color: var(--gold-2);
     padding: 1px 0; border-radius: 5px; text-align: center; background: var(--gold-soft);
     border: 1px solid var(--line);
   }
   .next-list li span { line-height: 1.5; }
-  .next-list li small { display: block; font-size: 10px; color: var(--text-3); }
+  .next-list li small { display: block; font-size: 11.5px; color: var(--text-3); }
   .tz-card b { font-family: var(--mono); font-size: 13px; font-weight: 800; color: var(--text); }
-  .tz-card p { font-size: 11px; line-height: 1.6; color: var(--text-3); }
+  .tz-card p { font-size: 11.5px; line-height: 1.6; color: var(--text-3); }
   .tz-card p + p { margin-top: 5px; }
 
   /* ------------------------------------------------------------- 푸터 */
@@ -322,7 +322,7 @@
       <p class="nx-lede">
         패치·점검·픽업 종료·리딤 코드 만료일·대회 일정을 게임 7종에서 모았습니다.
         관심 게임만 골라 보고, 시각은 한국 시간(KST)으로 먼저 보여 주며 내 시간대가 다르면 환산 시각을 함께 붙입니다.
-        일정은 구글 캘린더에 바로 담을 수 있습니다. 전체 페이지 점검 시각은 2026년 12월 17일 09:20(한국 시간)이며, 개별 일정의 확인 시각은 각 카드의 ‘확인’ 배지로 표시합니다(이번에 재확인하지 않은 일정은 2026-12-16 10:00 기준 유지). 코드 만료 일정은 확인 뒤 3일, 그 밖의 일정은 7일이 지나면 ‘확인 필요’로 표시합니다.
+        일정은 구글 캘린더에 바로 담을 수 있습니다. 전체 페이지 점검 시각은 2026년 12월 17일 09:20(한국 시간)이며, 명조 4.0·스타레일 4.8·실버 팰리스 코드 등 임박 일정은 2026년 12월 20일에 다시 확인했습니다. 개별 일정의 확인 시각은 각 카드의 ‘확인’ 배지로 표시합니다(재확인하지 않은 일정은 2026-12-16 10:00 기준 유지). 코드 만료 일정은 확인 뒤 3일, 그 밖의 일정은 7일이 지나면 ‘확인 필요’로 표시합니다.
       </p>
       <div class="nx-kpis">
         <div><b id="kpi-week">0</b><span>7일 안 일정</span></div>
@@ -377,7 +377,7 @@
         <div class="nx-ch"><h2>이번 주에 먼저 할 것</h2><small id="week-first-sub">7일 안 마감 순 · 자동 갱신</small></div>
         <div class="nx-cb">
           <div id="week-first"></div>
-          <p class="foot-note" style="margin-top:10px">일정 데이터에서 향후 7일(최대 4건)을 자동으로 골라 만든 목록입니다. 오른쪽 ‘게임 보기 필터’에서 일부만 켜 두면 그 게임 일정을 먼저 고르고, 해당 게임에 7일 안 일정이 없으면 전체에서 골라 안내합니다. 지금 시각이 시작과 끝 사이에 있는 일정에는 <b>진행 중</b> 배지가 붙습니다. 시각이 지나면 30초 안에 다음 일정이 올라오고, 마지막 확인 시각은 <span class="mono">2026-12-17 09:20 KST</span>(미재확인 항목은 2026-12-16 10:00 KST)이며, 기준 일수를 지난 일정에는 <b>확인 필요</b> 배지가 붙습니다.</p>
+          <p class="foot-note" style="margin-top:10px">일정 데이터에서 향후 7일(최대 4건)을 자동으로 골라 만든 목록입니다. 오른쪽 ‘게임 보기 필터’에서 일부만 켜 두면 그 게임 일정을 먼저 고르고, 해당 게임에 7일 안 일정이 없으면 전체에서 골라 안내합니다. 지금 시각이 시작과 끝 사이에 있는 일정에는 <b>진행 중</b> 배지가 붙습니다. 시각이 지나면 30초 안에 다음 일정이 올라오고, 마지막 확인 시각은 항목별로 <span class="mono">2026-12-20</span> 재확인분과 <span class="mono">2026-12-17 09:20 KST</span> 전체 점검분으로 나뉘고(미재확인 항목은 2026-12-16 10:00 KST), 기준 일수를 지난 일정에는 <b>확인 필요</b> 배지가 붙습니다.</p>
         </div>
       </div>
       <div class="nx-card">
@@ -456,7 +456,7 @@
       </div>
 
       <div class="nx-card">
-        <div class="nx-ch"><h2>일정별 출처</h2><small>전체 점검 2026-12-17 09:20 KST · 개별 확인 시각은 항목별 표기</small></div>
+        <div class="nx-ch"><h2>일정별 출처</h2><small>전체 점검 2026-12-17 09:20 KST · 임박 일정 2026-12-20 재확인 · 개별 확인 시각은 항목별 표기</small></div>
         <div class="nx-cb">
           <ul class="nx-linklist" id="source-list"></ul>
         </div>
@@ -516,7 +516,7 @@
   <div class="nx-shell foot-inner">
     <div>
       <p class="foot-brand">NEXA</p>
-      <p class="foot-note">패치·점검·픽업·코드 만료·대회 일정은 전체 페이지 점검 시각인 2026-12-17 09:20(한국 시간)에 각 게임사 공식 공지와 공식 일정 페이지를 대조해 정리했습니다. 개별 일정의 마지막 확인 시각은 각 카드의 ‘확인’ 배지로 표시하며, 이번에 다시 확인하지 않은 일정은 2026-12-16 10:00 기준을 그대로 둡니다. 코드 만료 일정은 확인 뒤 3일, 그 밖의 일정은 7일이 지나면 ‘확인 필요’로 표시하고 데이터에 있는 공식 URL만 공식 링크로 연결합니다. 원문이 UTC+8·PT로 적힌 일정은 한국 시간으로 환산했고, 환산값은 공지된 날짜를 기준으로 계산한 값입니다. 점검 시간은 연장될 수 있고 패치일은 변경될 수 있습니다. NEXA는 각 게임사와 무관한 비공식 정보 사이트이며, 게임 이름과 상표는 각 권리자에게 있습니다.</p>
+      <p class="foot-note">패치·점검·픽업·코드 만료·대회 일정은 전체 페이지 점검 시각인 2026-12-17 09:20(한국 시간)에 각 게임사 공식 공지와 공식 일정 페이지를 대조해 정리했습니다. 명조 4.0·스타레일 4.8·실버 팰리스 코드 등 임박 일정은 2026-12-20에 다시 확인했고, 개별 일정의 마지막 확인 시각은 각 카드의 ‘확인’ 배지로 표시하며, 다시 확인하지 않은 일정은 2026-12-16 10:00 기준을 그대로 둡니다. 코드 만료 일정은 확인 뒤 3일, 그 밖의 일정은 7일이 지나면 ‘확인 필요’로 표시하고 데이터에 있는 공식 URL만 공식 링크로 연결합니다. 원문이 UTC+8·PT로 적힌 일정은 한국 시간으로 환산했고, 환산값은 공지된 날짜를 기준으로 계산한 값입니다. 점검 시간은 연장될 수 있고 패치일은 변경될 수 있습니다. NEXA는 각 게임사와 무관한 비공식 정보 사이트이며, 게임 이름과 상표는 각 권리자에게 있습니다.</p>
     </div>
     <ul class="foot-links">
       <li><a href="{{BASE}}/">NEXA 홈</a></li>
@@ -577,7 +577,8 @@
 
   /* ------------------------------------------------------------ 신선도(기준일) 규칙
      037-E: 각 일정에는 마지막으로 확인한 시각(checked)이 들어 있습니다.
-     - 2026-12-17 09:20 KST 전체 점검에서 다시 확인한 일정은 그 시각, 나머지는 페이지에 적힌 대로
+     - 2026-12-20 재확인한 임박 일정(명조 4.0·스타레일 4.8·실버 코드 등)은 그 시각,
+       2026-12-17 09:20 KST 전체 점검에서 확인한 일정은 그 시각, 나머지는 페이지에 적힌 대로
        2026-12-16 10:00 KST 기준을 유지합니다(각 일정 데이터의 checked 필드).
      - 경과 기준: 코드 만료 일정은 3일(72시간), 그 밖의 일정은 7일(168시간).
      - 기준을 넘으면 ‘확인 필요’ 배지와 함께, 데이터에 이미 있는 공식 URL만 공식 링크로 연결하고
@@ -635,34 +636,34 @@
       note: "원석 60 · 모험가의 경험 5 · 추적기마다 12-29~30으로 하루 차이 표기",
       src: "https://www.digwow.net/", srcName: "DIGWOW — 원신 리딤코드 목록" },
 
-    { id: "s-code", g: "starrail", t: "code", short: "HYFXOXO 만료", checked: "2026-12-17 09:20 KST",
+    { id: "s-code", g: "starrail", t: "code", short: "HYFXOXO 만료", checked: "2026-12-20 14:04 KST",
       title: "스타레일 2026HYFXOXO · REDVELVETFR1 코드 만료",
       start: "2026-12-18T00:59",
       note: "성옥 60씩(합 120) · 12-11 공개 · 공식 표기 12-17 23:59(UTC+8) → 한국 시간 12-18 00:59 · 2026HYFXOXO는 일부 계정 오류 제보 있음",
       src: "https://www.hoyolab.com/article/47760658", srcName: "HoYoLAB — HoYoFair 코드 공지(12-11)" },
-    { id: "s-maint", g: "starrail", t: "maint", short: "스타레일 4.8 점검", checked: "2026-12-16 10:00 KST",
+    { id: "s-maint", g: "starrail", t: "maint", short: "스타레일 4.8 점검", checked: "2026-12-20 14:04 KST",
       title: "스타레일 4.8 「필름에서 온 여행객」 업데이트 점검",
       start: "2026-12-23T07:00", end: "2026-12-23T12:00",
-      note: "공지 기준 점검은 12-22 22:00~12-23 03:00 UTC · 한국 시간 환산 07:00~12:00 · 젠레스 존 제로 콜라보(엘렌·아스트라 야오), 4.8 기간 로그인 시 아스트라 야오 100% 지급",
+      note: "점검 정확 시각은 공식 미공지(2026-12-20 재확인 기준) · 통상 패턴 기준 07:00~12:00(KST) 예상으로 표기 · 젠레스 존 제로 콜라보(엘렌·아스트라 야오), 4.8 기간 로그인 시 아스트라 야오 100% 지급",
       src: "https://gachafans.com/hsr/community/yhpyrnq-honkai-star-rail-4-8-release-date-and-time-december-23-by-re", srcName: "GachaFans — 4.8 지역별 출시 시각" },
-    { id: "s-open", g: "starrail", t: "patch", short: "스타레일 4.8 개막", checked: "2026-12-16 10:00 KST",
+    { id: "s-open", g: "starrail", t: "patch", short: "스타레일 4.8 개막", checked: "2026-12-20 14:04 KST",
       title: "스타레일 4.8 버전 개막",
       start: "2026-12-23T12:00",
       note: "4.7 종료 후 4.8 적용 · 젠레스 존 제로 콜라보 캐릭터가 플레이어블로 합류",
       src: "https://www.gematsu.com/2026/12/honkai-star-rail-version-4-8-update-traveler-from-the-film-reel-launches-december-23", srcName: "Gematsu — 4.8 업데이트 발표" },
 
-    { id: "w-maint", g: "wuwa", t: "maint", short: "명조 4.0 점검", checked: "2026-12-17 09:20 KST",
+    { id: "w-maint", g: "wuwa", t: "maint", short: "명조 4.0 점검", checked: "2026-12-20 14:04 KST",
       title: "명조 4.0 「저물어 가는 고향, 아물지 않은 상처」 업데이트 점검",
       start: "2026-12-22T05:00", end: "2026-12-22T12:00",
       note: "공식 한국어 공지(12-15) 05:00~12:00(시간대 미표기, 7시간) · 영문 공식 공지(12-14) \"2026-12-22 04:00~11:00 (UTC+8)\" → UTC+9 환산 05:00~12:00으로 일치 · 점검 보상 별의 소리 300·결정 용제 2(12-22 05:00 전 캐릭터 생성·우편 해금 계정이 대상) · 사전 다운로드 12-20 11:00(KST, 영문 공지 10:00 UTC+8) · 연장 시 추가 공지 · 영문 공지: wutheringwaves.kurogames.com/en/main/news/detail/5930",
       src: "https://game.naver.com/lounge/WutheringWaves/board/detail/8585476", srcName: "명조 공식 라운지 — 4.0 업데이트 점검 사전 공지" },
-    { id: "w-open", g: "wuwa", t: "patch", short: "명조 4.0 개막", checked: "2026-12-17 09:20 KST",
+    { id: "w-open", g: "wuwa", t: "patch", short: "명조 4.0 개막", checked: "2026-12-20 14:04 KST",
       title: "명조 4.0 개막 · 연간 대형 스토리 「영원을 밝힐 불씨」",
       start: "2026-12-22T12:00",
       note: "4.0 점검 종료(12-22 12:00 KST, 영문 공식 공지 11:00 UTC+8 환산) 시점 개막 · 신 연방·버팔로 산맥 지역, 스트라이더 메카슈트, 신규 캐릭터 안나·루시엘, 엣지러너 콜라보 튜닝 복각",
       src: "https://wuwabase.com/updates/news/4-0-preview-recap/", srcName: "WUWABASE — 4.0 프리뷰 방송 정리" },
 
-    { id: "p-code", g: "silver", t: "code", short: "SILVERPALACE1214 만료", checked: "2026-12-16 10:00 KST",
+    { id: "p-code", g: "silver", t: "code", short: "SILVERPALACE1214 만료", checked: "2026-12-20 14:04 KST",
       title: "실버 팰리스 SILVERPALACE1214 쿠폰 만료",
       start: "2026-12-22T00:59",
       note: "리액터 결정 1,600 · 온스 30,000 · 육성 재료·런칭 장비 3종 · 원문 12-21 23:59(UTC+8) · 캐릭터당 1회 · 보상은 우편 30일",

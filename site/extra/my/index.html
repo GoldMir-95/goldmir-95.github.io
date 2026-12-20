@@ -56,7 +56,7 @@
     --line-2: rgba(60, 40, 120, .26);
     --text: #14101f;
     --text-2: #4a4360;
-    --text-3: #6f6885;
+    --text-3: #6d6683;
     --gold: #6d4fd0;
     --gold-2: #4f37a8;
     --gold-soft: rgba(109, 79, 208, .1);
@@ -90,7 +90,7 @@
   /* ------------------------------------------------------------- 게임 태그 */
   .gtag {
     flex: none; padding: 1px 8px; border-radius: 999px;
-    font-size: 10.5px; font-weight: 800; letter-spacing: -.01em;
+    font-size: 11.5px; font-weight: 800; letter-spacing: -.01em;
     border: 1px solid var(--line-2); color: var(--text-2); background: rgba(255, 255, 255, .04);
     white-space: nowrap;
   }
@@ -103,7 +103,7 @@
   .gtag[data-g="ananta"] { color: #ffb193; border-color: rgba(255, 138, 92, .36); background: rgba(255, 138, 92, .13); }
   .ttag {
     flex: none; padding: 1px 7px; border-radius: 6px;
-    font-size: 10px; font-weight: 800; letter-spacing: .02em;
+    font-size: 11.5px; font-weight: 800; letter-spacing: .02em;
     border: 1px solid var(--line); color: var(--text-3); white-space: nowrap;
   }
   .ttag[data-t="patch"] { color: var(--gold-2); border-color: var(--line-2); background: var(--gold-soft); }
@@ -164,7 +164,7 @@
     background: rgba(255, 255, 255, .025);
   }
   .my-undo-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 8px; }
-  .my-undo-note { font-size: 11px; font-weight: 700; color: var(--text-2); }
+  .my-undo-note { font-size: 11.5px; font-weight: 700; color: var(--text-2); }
   .my-undo-list { display: grid; gap: 5px; margin: 7px 0 0; padding: 0; list-style: none; }
   .my-undo-list li {
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 8px;
@@ -190,8 +190,8 @@
   }
   .my-item:hover { background: rgba(255, 255, 255, .035); border-color: var(--line); }
   .my-link { flex: 1 1 auto; min-width: 0; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .my-link small { display: block; font-size: 10px; font-weight: 600; color: var(--text-3); overflow: hidden; text-overflow: ellipsis; }
-  .my-meta { font-size: 10.5px; color: var(--text-3); white-space: nowrap; }
+  .my-link small { display: block; font-size: 11.5px; font-weight: 600; color: var(--text-3); overflow: hidden; text-overflow: ellipsis; }
+  .my-meta { font-size: 11.5px; color: var(--text-3); white-space: nowrap; }
   .my-x {
     flex: none; width: 20px; height: 20px; padding: 0; border-radius: 6px;
     border: 1px solid transparent; background: transparent; color: var(--text-3);
@@ -202,7 +202,7 @@
   .my-item--box:hover { border-color: var(--line-2); }
   .my-item-top { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
   .my-item--box .my-name { margin: 5px 0 0; font-size: 12.5px; font-weight: 700; line-height: 1.4; }
-  .my-item--box .my-sub { margin: 3px 0 0; font-size: 11px; line-height: 1.55; color: var(--text-3); }
+  .my-item--box .my-sub { margin: 3px 0 0; font-size: 11.5px; line-height: 1.55; color: var(--text-3); }
   .my-code {
     padding: 1px 6px; border-radius: 6px; border: 1px solid var(--line);
     background: var(--panel-3); color: var(--text);
@@ -212,14 +212,14 @@
   .my-dday {
     margin-left: auto; flex: none; padding: 1px 7px; border-radius: 999px;
     border: 1px solid var(--line); color: var(--text-2);
-    font-family: var(--mono); font-size: 10px; font-weight: 800;
+    font-family: var(--mono); font-size: 11.5px; font-weight: 800;
   }
   .my-dday[data-u="urgent"] { color: var(--rose); border-color: rgba(255, 143, 156, .38); background: rgba(255, 143, 156, .1); }
   .my-dday[data-u="soon"] { color: var(--amber); border-color: rgba(244, 199, 106, .34); background: rgba(244, 199, 106, .09); }
   .my-dday[data-u="past"] { color: var(--text-3); }
   .my-used {
     display: inline-flex; align-items: center; gap: 4px;
-    margin-left: 2px; font-size: 10.5px; font-weight: 700; color: var(--text-3); cursor: pointer;
+    margin-left: 2px; font-size: 11.5px; font-weight: 700; color: var(--text-3); cursor: pointer;
   }
   .my-used input { width: 13px; height: 13px; margin: 0; accent-color: var(--gold); }
   .my-item.is-used .my-code { color: var(--text-3); text-decoration: line-through; }
@@ -238,13 +238,13 @@
     background: transparent; color: var(--text-3);
     font-size: 11.5px; font-weight: 700; white-space: nowrap;
   }
-  .my-chip small { font-family: var(--mono); font-size: 10px; color: var(--text-3); }
+  .my-chip small { font-family: var(--mono); font-size: 11.5px; color: var(--text-3); }
   .my-chip:hover { color: var(--text); border-color: var(--line-2); }
   .my-chip[aria-pressed="true"] { color: var(--gold-2); border-color: var(--line-2); background: var(--gold-soft); }
   .my-chip[aria-pressed="true"] small { color: var(--gold); }
 
   .my-resetbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-  .my-resetbar-label { font-size: 11px; font-weight: 800; color: var(--text-3); letter-spacing: .02em; }
+  .my-resetbar-label { font-size: 11.5px; font-weight: 800; color: var(--text-3); letter-spacing: .02em; }
   .my-resetbar .nx-seg { padding: 3px; }
   .my-resetbar .nx-seg button { padding: 4px 11px; font-size: 11.5px; }
   .my-resetbar .nx-seg button[aria-pressed="true"] {
@@ -257,11 +257,11 @@
   .my-gh { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-bottom: 8px; }
   .my-gh-name { font-size: 12.5px; font-weight: 800; }
   .my-gh-name:hover { color: var(--gold-2); }
-  .my-gh small { font-family: var(--mono); font-size: 10.5px; font-weight: 700; color: var(--text-3); }
-  .my-reset-note { margin-left: auto; font-size: 10.5px; color: var(--text-3); }
+  .my-gh small { font-family: var(--mono); font-size: 11.5px; font-weight: 700; color: var(--text-3); }
+  .my-reset-note { margin-left: auto; font-size: 11.5px; color: var(--text-3); }
   .my-group .nx-check-head { margin: 9px 0 5px; }
   .my-group .nx-check-head:first-of-type { margin-top: 0; }
-  .my-done-note { margin: 0 0 4px; font-size: 11px; color: var(--mint); }
+  .my-done-note { margin: 0 0 4px; font-size: 11.5px; color: var(--mint); }
   .my-hint { margin: 8px 0 0; font-size: 11.5px; line-height: 1.55; color: var(--text-2); }
   /* 027-A: 자동 초기화(미지원·미설정) 안내 상자와 설정 진입 버튼 */
   .my-task-setup {
@@ -300,15 +300,15 @@
     background: linear-gradient(150deg, var(--gold-soft), transparent 82%), var(--panel-2);
   }
   .my-chr-top { display: flex; align-items: center; gap: 4px; }
-  .my-chr-r { font-size: 9.5px; font-weight: 800; color: var(--amber); }
-  .my-chr-mark { margin-left: auto; font-size: 10px; font-weight: 800; color: var(--gold); }
+  .my-chr-r { font-size: 10.5px; font-weight: 800; color: var(--amber); }
+  .my-chr-mark { margin-left: auto; font-size: 11.5px; font-weight: 800; color: var(--gold); }
   .my-chr-name { display: block; margin-top: 2px; font-size: 12px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .my-chr-sub { display: block; margin-top: 1px; font-size: 10px; color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .my-chr-sub { display: block; margin-top: 1px; font-size: 11.5px; color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .my-chr-sub i { display: inline-block; width: 6px; height: 6px; margin-right: 4px; border-radius: 50%; font-style: normal; vertical-align: 1px; }
 
   .my-party { display: grid; gap: 7px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .my-slot { display: grid; gap: 4px; min-width: 0; }
-  .my-slot b { font-size: 10px; font-weight: 800; color: var(--text-3); letter-spacing: .04em; text-transform: uppercase; }
+  .my-slot b { font-size: 11.5px; font-weight: 800; color: var(--text-3); letter-spacing: .04em; text-transform: uppercase; }
   .my-slot select {
     width: 100%; height: 32px; padding: 0 7px;
     border: 1px solid var(--line); border-radius: 8px;
@@ -326,14 +326,14 @@
   }
   .my-party-saved-row.is-editing { border-color: var(--gold); }
   .my-ps-body { flex: 1 1 160px; min-width: 0; display: grid; gap: 2px; }
-  .my-ps-kind { font-size: 10px; font-weight: 800; letter-spacing: .05em; color: var(--text-3); }
+  .my-ps-kind { font-size: 11.5px; font-weight: 800; letter-spacing: .05em; color: var(--text-3); }
   .my-ps-names { font-size: 12px; font-weight: 700; line-height: 1.45; color: var(--text-2); overflow-wrap: anywhere; }
-  .my-ps-when { font-size: 10px; color: var(--text-3); }
+  .my-ps-when { font-size: 11.5px; color: var(--text-3); }
   .my-ps-actions { display: flex; flex-wrap: wrap; gap: 5px; }
   .my-ps-btn {
     display: inline-flex; align-items: center;
     padding: 4px 9px; border-radius: 8px; border: 1px solid var(--line-2);
-    background: transparent; color: var(--text-2); font-family: inherit; font-size: 10.5px; font-weight: 800;
+    background: transparent; color: var(--text-2); font-family: inherit; font-size: 11.5px; font-weight: 800;
   }
   .my-ps-btn:hover { color: var(--text); border-color: var(--gold); }
   .my-note {
@@ -361,7 +361,7 @@
   }
   .my-other-card:hover { border-color: var(--line-2); }
   .my-other-card b { font-size: 12px; font-weight: 800; }
-  .my-other-card span { font-size: 10.5px; color: var(--text-3); }
+  .my-other-card span { font-size: 11.5px; color: var(--text-3); }
 
 
   /* ------------------------------------------- 개인화 게임 비서 (P4 #20) */
@@ -376,7 +376,7 @@
   .my-adv-stat {
     padding: 3px 9px; border-radius: 999px; border: 1px solid var(--line);
     background: rgba(255, 255, 255, .03);
-    font-size: 10.5px; font-weight: 700; color: var(--text-2);
+    font-size: 11.5px; font-weight: 700; color: var(--text-2);
   }
   .my-adv-stat b { font-family: var(--mono); font-weight: 800; color: var(--gold-2); }
   .my-adv-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 11px; }
@@ -405,35 +405,35 @@
   .my-adv-rank {
     flex: none; display: grid; place-items: center; width: 22px; height: 22px;
     border-radius: 50%; border: 1px solid var(--line-2); background: var(--gold-soft);
-    color: var(--gold-2); font-family: var(--mono); font-size: 11px; font-weight: 800;
+    color: var(--gold-2); font-family: var(--mono); font-size: 11.5px; font-weight: 800;
   }
   .my-adv-body { flex: 1 1 auto; min-width: 0; display: grid; gap: 3px; }
   .my-adv-top { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
   .my-adv-title { margin: 0; font-size: 12.5px; font-weight: 800; line-height: 1.45; }
-  .my-adv-why { margin: 0; font-size: 11px; line-height: 1.55; color: var(--text-3); }
+  .my-adv-why { margin: 0; font-size: 11.5px; line-height: 1.55; color: var(--text-3); }
   /* 037-E 마감 우선순위 — 정렬 기준 안내·항목별 우선순위 배지/사유 */
   .my-prio-guide {
     margin: 0 0 9px; padding: 8px 10px; border-radius: 9px;
     border: 1px dashed var(--line-2); background: rgba(255, 255, 255, .02);
-    font-size: 11px; line-height: 1.6; color: var(--text-2);
+    font-size: 11.5px; line-height: 1.6; color: var(--text-2);
   }
   .my-prio-guide b { color: var(--gold-2); font-weight: 800; }
   .my-prio {
     flex: none; display: inline-block; padding: 1px 7px; border-radius: 6px;
     border: 1px solid var(--line); color: var(--text-2); background: rgba(255, 255, 255, .04);
-    font-style: normal; font-size: 10px; font-weight: 800; letter-spacing: .01em; white-space: nowrap;
+    font-style: normal; font-size: 11.5px; font-weight: 800; letter-spacing: .01em; white-space: nowrap;
   }
   .my-prio[data-tier="1"] { color: var(--rose); border-color: rgba(255, 143, 156, .36); background: rgba(255, 143, 156, .1); }
   .my-prio[data-tier="2"] { color: var(--amber); border-color: rgba(244, 199, 106, .36); background: rgba(244, 199, 106, .1); }
   .my-prio[data-tier="3"] { color: var(--sky); border-color: rgba(124, 192, 255, .32); background: rgba(124, 192, 255, .09); }
-  .my-adv-prio-why { margin: 0; font-size: 10.5px; line-height: 1.55; color: var(--text-2); }
+  .my-adv-prio-why { margin: 0; font-size: 11.5px; line-height: 1.55; color: var(--text-2); }
   .my-adv-prio-why b { color: var(--text); font-weight: 800; }
   .my-adv-mini li em.my-prio { margin-right: 4px; vertical-align: 1px; }
   .my-adv-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 3px; }
   .my-adv-tag {
     flex: none; padding: 1px 7px; border-radius: 6px;
     border: 1px solid var(--line); color: var(--text-3);
-    font-size: 10px; font-weight: 800; white-space: nowrap;
+    font-size: 11.5px; font-weight: 800; white-space: nowrap;
   }
   .my-adv-tag[data-k="code"] { color: var(--rose); border-color: rgba(255, 143, 156, .32); background: rgba(255, 143, 156, .09); }
   .my-adv-tag[data-k="maint"] { color: var(--amber); border-color: rgba(244, 199, 106, .32); background: rgba(244, 199, 106, .1); }
@@ -446,7 +446,7 @@
   .my-adv-role {
     display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px;
     border-radius: 999px; border: 1px solid var(--line);
-    font-size: 11px; font-weight: 700; color: var(--text-3);
+    font-size: 11.5px; font-weight: 700; color: var(--text-3);
   }
   .my-adv-role b { font-weight: 800; color: var(--text-2); }
   .my-adv-role[data-on="true"] { color: var(--mint); border-color: rgba(79, 224, 184, .34); background: rgba(79, 224, 184, .08); }
@@ -462,9 +462,9 @@
     display: block; font-size: 11.5px; font-weight: 800;
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
-  .my-adv-slot b em { font-style: normal; font-size: 10px; color: var(--gold-2); }
+  .my-adv-slot b em { font-style: normal; font-size: 11.5px; color: var(--gold-2); }
   .my-adv-slot span {
-    display: block; margin-top: 2px; font-size: 10px; color: var(--text-3);
+    display: block; margin-top: 2px; font-size: 11.5px; color: var(--text-3);
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
   .my-adv-slot span i {
@@ -490,7 +490,7 @@
   }
   .my-adv-when {
     flex: none; width: 76px; font-family: var(--mono);
-    font-size: 10px; font-weight: 800; line-height: 1.5; color: var(--gold-2);
+    font-size: 11.5px; font-weight: 800; line-height: 1.5; color: var(--gold-2);
   }
   .my-adv-steps { display: grid; gap: 3px; min-width: 0; list-style: none; padding: 0; }
   .my-adv-steps li { font-size: 11.5px; line-height: 1.55; color: var(--text-2); }
@@ -499,14 +499,14 @@
   .my-adv-mini { display: grid; gap: 4px; margin-top: 8px; list-style: none; padding: 0; }
   .my-adv-mini li { font-size: 11.5px; line-height: 1.55; color: var(--text-2); }
   .my-adv-mini li b { margin-right: 4px; font-family: var(--mono); color: var(--gold-2); }
-  .my-adv-mini li span { display: block; font-size: 10.5px; color: var(--text-3); }
+  .my-adv-mini li span { display: block; font-size: 11.5px; color: var(--text-3); }
   @media (max-width: 780px) {
     .my-adv-plan { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .my-adv-when { width: 62px; }
   }
   @media (max-width: 520px) {
     .my-adv-act { padding: 9px; }
-    .my-adv-chip { padding: 6px 10px; font-size: 11px; }
+    .my-adv-chip { padding: 6px 10px; font-size: 11.5px; }
   }
 
   /* ------------------------------------------- 숙제 진행률 · 서버 초기화 (P1 #02·#05) */
@@ -514,21 +514,21 @@
   .my-task-summary b { font-family: var(--mono); color: var(--gold-2); }
   .my-taskbars { display: grid; gap: 7px; margin: 0 0 10px; }
   .my-taskbar { display: grid; gap: 3px; }
-  .my-taskbar-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; font-size: 11px; font-weight: 800; color: var(--text-2); }
-  .my-taskbar-head b { font-family: var(--mono); font-size: 11px; font-weight: 800; color: var(--gold-2); }
+  .my-taskbar-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; font-size: 11.5px; font-weight: 800; color: var(--text-2); }
+  .my-taskbar-head b { font-family: var(--mono); font-size: 11.5px; font-weight: 800; color: var(--gold-2); }
   .my-taskbar .nx-meter { margin: 0; }
   .my-reset-table { display: grid; gap: 6px; grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); margin-top: 10px; }
   .my-rt { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel-2); }
   .my-rt[data-on="false"] { opacity: .62; }
   .my-rt-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px; }
   .my-rt-top b { font-size: 12px; font-weight: 800; }
-  .my-rt-top small { font-family: var(--mono); font-size: 10px; font-weight: 700; color: var(--text-3); }
-  .my-rt-rule { margin-top: 3px; font-size: 10.5px; line-height: 1.5; color: var(--text-3); }
-  .my-rt-times { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 5px; font-size: 10.5px; color: var(--text-2); }
+  .my-rt-top small { font-family: var(--mono); font-size: 11.5px; font-weight: 700; color: var(--text-3); }
+  .my-rt-rule { margin-top: 3px; font-size: 11.5px; line-height: 1.5; color: var(--text-3); }
+  .my-rt-times { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 5px; font-size: 11.5px; color: var(--text-2); }
   .my-rt-times b { font-family: var(--mono); font-weight: 800; color: var(--gold-2); }
-  .my-rt-soon { margin-top: 4px; font-size: 10.5px; font-weight: 800; color: var(--amber); }
+  .my-rt-soon { margin-top: 4px; font-size: 11.5px; font-weight: 800; color: var(--amber); }
   .my-rt-soon[data-urgent="true"] { color: var(--rose); }
-  .my-tag { flex: none; padding: 1px 6px; border-radius: 6px; border: 1px solid var(--line); font-size: 10px; font-weight: 800; white-space: nowrap; color: var(--text-3); }
+  .my-tag { flex: none; padding: 1px 6px; border-radius: 6px; border: 1px solid var(--line); font-size: 11.5px; font-weight: 800; white-space: nowrap; color: var(--text-3); }
   .my-tag[data-k="official"] { color: var(--mint); border-color: rgba(79, 224, 184, .32); background: rgba(79, 224, 184, .1); }
   .my-tag[data-k="success"] { color: var(--sky); border-color: rgba(124, 192, 255, .32); background: rgba(124, 192, 255, .1); }
   .my-tag[data-k="reported"] { color: var(--amber); border-color: rgba(244, 199, 106, .32); background: rgba(244, 199, 106, .1); }
@@ -537,7 +537,7 @@
   .my-more-codes { margin-top: 10px; }
   .my-more-codes > summary { cursor: pointer; padding: 6px 0; font-size: 12.5px; font-weight: 800; color: var(--text-2); }
   .my-more-codes > summary small { margin-left: 4px; color: var(--text-3); font-family: var(--mono); }
-  .my-count-note { margin: 0 0 7px; font-size: 11px; line-height: 1.55; color: var(--text-3); }
+  .my-count-note { margin: 0 0 7px; font-size: 11.5px; line-height: 1.55; color: var(--text-3); }
   .my-count-note b { color: var(--gold-2); font-family: var(--mono); }
 
   /* --------------------------------------------------------------- 푸터·토스트 */
@@ -568,7 +568,7 @@
     .my-roster { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .my-addrow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .my-item { padding: 7px 6px; }
-    .my-code { font-size: 11px; }
+    .my-code { font-size: 11.5px; }
   }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
