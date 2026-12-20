@@ -1,0 +1,16 @@
+const fs=require('fs'),path=require('path');
+const root=path.join(__dirname,'../../..');
+const html=fs.readFileSync(path.join(root,'site/extra/tft/index.html'),'utf8');
+const apps=fs.readFileSync(path.join(root,'data/apps.json'),'utf8');
+const i18n=fs.readFileSync(path.join(root,'data/i18n.json'),'utf8');
+let pass=0,fail=0;const ok=(c,n)=>{c?pass++:fail++;console.log((c?'ok':'FAIL')+' - '+n)};
+const d=JSON.parse(html.match(/<script id="tft-data" type="application\/json">([\s\S]*?)<\/script>/)[1]);
+ok(d.patch.sampleVersion==='19.2'&&d.patch.checked==='2026-12-20','19.2 집계 기준일');
+ok(d.decks.length>=9,'덱 9종 이상: '+d.decks.length);
+ok(d.decks.every(x=>x.stats.avg&&x.stats.top4&&x.units.length>=7),'전 덱 평균/순방/유닛');
+ok(d.decks[0].name.includes('애쉬')&&d.decks[0].stats.avg==='4.14','OP.GG 1위 애쉬 4.14');
+ok(!html.includes('과거 덱 티어표')&&html.includes('19.2 메타 덱 티어표'),'과거 표기 제거');
+ok(html.includes('OP.GG')&&html.includes('3,449,663'),'출처·표본 명시');
+ok(apps.includes('19.2 메타 덱 11종')&&i18n.includes('19.2 메타 덱'),'홈/검색 라벨 복원');
+ok(apps.includes('과거 덱'),'검색 별칭 유지');
+console.log(pass+' passed, '+fail+' failed');process.exit(fail?1:0);
