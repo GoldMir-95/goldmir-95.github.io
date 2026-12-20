@@ -544,7 +544,7 @@
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
-<script src="{{BASE}}/assets/js/nexa-image-system.js?v={{BUILD_ID}}"></script>
+<script src="{{BASE}}/assets/js/nexa-image-system.js?v={{BUILD_ID}}" defer></script>
 </head>
 <body>
 
@@ -742,6 +742,8 @@
         <p class="data-note">승패는 시리즈 기준, 득실은 세트 득실차입니다. 공식 순위·일정은 위 LoL Esports 링크에서 확인하세요. 표기가 다르면 <button type="button" class="report-inline" onclick="openReport()">오류 제보</button>로 알려 주세요.</p>
       </div>
     </section>
+    <!-- 정적 사전 렌더링(047-A 확대): 빌드가 요약+도구 목록으로 치환합니다. JS는 이 섹션을 건드리지 않습니다. -->
+    <!--PRERENDER:SUMMARY-->
   </main>
 
   <aside class="nx-rail" aria-label="선택 챔피언과 LCK 순위">

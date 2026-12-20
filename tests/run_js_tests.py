@@ -2196,6 +2196,26 @@ def run_ux_regressions() -> int:
                     problems.append(
                         f"046-B {hub_dir.name} --text-3 {text3} on {panel} 대비 {_contrast(text3, panel):.2f} < 4.5")
 
+    # 7) 047-B 홈 가독성: 섹션 위계·카드 밀도·오늘 할 것 동선
+    for needle in ("047-B 홈 가독성", ".hub-flow > .section + .section",
+                   ".today-my-link", ".pop-features", "flex-wrap: nowrap",
+                   "#today,", "scroll-margin-top: calc(var(--nx-header-h, 64px) + 16px)"):
+        if needle not in style_css:
+            problems.append(f"047-B style.css 누락: {needle}")
+    build_src = (ROOT / "scripts" / "build.py").read_text(encoding="utf-8")
+    for needle in ("data-today-my-link", "hub.today.my_link", "hub.quick.sub",
+                   "hub.popular.sub", "hub.games.sub", "hub.tools.sub", "hub.today.sub"):
+        if needle not in build_src:
+            problems.append(f"047-B build.py 누락: {needle}")
+    today_src = (JS / "today.js").read_text(encoding="utf-8")
+    if "[data-today-expiring]" not in today_src or "#today-favs" not in today_src:
+        problems.append("047-B today.js 임박 pill 범위 해시 동기화 누락")
+    i18n = json.loads((ROOT / "data" / "i18n.json").read_text(encoding="utf-8"))["strings"]
+    for key in ("hub.today.my_link", "hub.quick.sub"):
+        entry = i18n.get(key) or {}
+        if not all(entry.get(lang) for lang in ("ko", "en", "zh-Hant")):
+            problems.append(f"047-B i18n {key} 3언어 누락")
+
     print(f"[js] UX 회귀(다국어즐겨찾기·모바일칩·Today줄바꿈·MY스크롤·LoL대체UI) — {'OK' if not problems else '오류'}")
     for problem in problems:
         print(f"[js] 실패: {problem}", file=sys.stderr)
@@ -2265,6 +2285,7 @@ def run_hub_scroll_restoration() -> int:
         function setHash(h) {{ history.replaceState(null, "", h); }}
         function closeModal() {{ state.modal = null; }}
         function renderPlanSum() {{}}
+        function ensureHubImages() {{}} // 047-C: ARC 허브 이미지 지연 로드 스텁
         ''')
         ctx.eval(fn_src)
         if mode == "lol":
