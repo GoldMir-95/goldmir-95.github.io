@@ -531,6 +531,7 @@
   </div>
 </footer>
 
+<script src="{{BASE}}/assets/js/nexa-shared-data.js?v={{BUILD_ID}}"></script>
 <script src="{{BASE}}/assets/js/nexa-sync.js?v={{BUILD_ID}}"></script>
 <script>
 (function () {
@@ -612,133 +613,12 @@
     return raw.replace(/ KST$/, "");
   }
 
-  /* ------------------------------------------------------------ 일정 데이터
+  /* ------------------------------------------------------------ 일정 데이터 (048-E)
+     calendar 와 my 가 함께 읽는 단일 소스 — site/static/js/nexa-shared-data.js 의 NEXA_CODES.events.
+     일반 일정과 코드 만료 일정(코드 만료일에서 start 를 파생)이 모두 그 파일에서 내려옵니다.
+     이 페이지에는 일정 목록 사본을 두지 않습니다.
      start/end: 한국 시간(KST) 표기. 'YYYY-MM-DD' 는 시각 미공지(종일). */
-  var EVENTS = [
-    { id: "g-maint", g: "genshin", t: "maint", short: "원신 7.3 점검", checked: "2026-12-16 10:00 KST",
-      title: "원신 7.3 「그녀가 사랑한 세상」 업데이트 점검",
-      start: "2026-12-16T07:00", end: "2026-12-16T12:00",
-      note: "예상 5시간 · 점검 보상 원석 300(점검 전 모험 등급 5 이상, 우편 30일) · 7.3부터 iOS 최소 사양 15 · 사전 다운로드 PC 약 10GB·모바일 약 4GB",
-      src: "https://gamepatchkr.com/board/genshin/7-3-12-16-07-300-2hpeu", srcName: "원신 7.3 점검 예고 정리(공식 공지 인용)" },
-    { id: "g-open", g: "genshin", t: "patch", short: "원신 7.3 개막", checked: "2026-12-16 10:00 KST",
-      title: "원신 7.3 「그녀가 사랑한 세상」 개막 · 전반 기원 「극야의 첫 여명」",
-      start: "2026-12-16T12:00",
-      note: "아나스타샤(얼음·활)와 다니카(번개·양손검) 등장 · 버전 기간 2027-01-27까지 (한국 시간 기준)",
-      src: "https://www.pickupcal.com/games/genshin/", srcName: "픽업캘린더 — 원신 7.3 기간" },
-    { id: "g-code1", g: "genshin", t: "code", short: "POYMANSXF877 만료", checked: "2026-12-16 10:00 KST",
-      title: "원신 POYMANSXF877 코드 만료",
-      start: "2026-12-16T01:00",
-      note: "원석 20 · 구현의 수정 160 · 추적기·매체 공통 표기 마감 시각",
-      src: "https://www.digwow.net/", srcName: "DIGWOW — 원신 리딤코드 목록" },
-    { id: "g-code2", g: "genshin", t: "code", short: "PJ2KEBRAYSRM 만료", checked: "2026-12-16 10:00 KST",
-      title: "원신 PJ2KEBRAYSRM 코드 만료",
-      start: "2026-12-30",
-      note: "원석 60 · 모험가의 경험 5 · 추적기마다 12-29~30으로 하루 차이 표기",
-      src: "https://www.digwow.net/", srcName: "DIGWOW — 원신 리딤코드 목록" },
-
-    { id: "s-code", g: "starrail", t: "code", short: "HYFXOXO 만료", checked: "2026-12-20 14:04 KST",
-      title: "스타레일 2026HYFXOXO · REDVELVETFR1 코드 만료",
-      start: "2026-12-18T00:59",
-      note: "성옥 60씩(합 120) · 12-11 공개 · 공식 표기 12-17 23:59(UTC+8) → 한국 시간 12-18 00:59 · 2026HYFXOXO는 일부 계정 오류 제보 있음",
-      src: "https://www.hoyolab.com/article/47760658", srcName: "HoYoLAB — HoYoFair 코드 공지(12-11)" },
-    { id: "s-maint", g: "starrail", t: "maint", short: "스타레일 4.8 점검", checked: "2026-12-20 14:04 KST",
-      title: "스타레일 4.8 「필름에서 온 여행객」 업데이트 점검",
-      start: "2026-12-23T07:00", end: "2026-12-23T12:00",
-      note: "점검 정확 시각은 공식 미공지(2026-12-20 재확인 기준) · 통상 패턴 기준 07:00~12:00(KST) 예상으로 표기 · 젠레스 존 제로 콜라보(엘렌·아스트라 야오), 4.8 기간 로그인 시 아스트라 야오 100% 지급",
-      src: "https://gachafans.com/hsr/community/yhpyrnq-honkai-star-rail-4-8-release-date-and-time-december-23-by-re", srcName: "GachaFans — 4.8 지역별 출시 시각" },
-    { id: "s-open", g: "starrail", t: "patch", short: "스타레일 4.8 개막", checked: "2026-12-20 14:04 KST",
-      title: "스타레일 4.8 버전 개막",
-      start: "2026-12-23T12:00",
-      note: "4.7 종료 후 4.8 적용 · 젠레스 존 제로 콜라보 캐릭터가 플레이어블로 합류",
-      src: "https://www.gematsu.com/2026/12/honkai-star-rail-version-4-8-update-traveler-from-the-film-reel-launches-december-23", srcName: "Gematsu — 4.8 업데이트 발표" },
-
-    { id: "w-maint", g: "wuwa", t: "maint", short: "명조 4.0 점검", checked: "2026-12-20 14:04 KST",
-      title: "명조 4.0 「저물어 가는 고향, 아물지 않은 상처」 업데이트 점검",
-      start: "2026-12-22T05:00", end: "2026-12-22T12:00",
-      note: "공식 한국어 공지(12-15) 05:00~12:00(시간대 미표기, 7시간) · 영문 공식 공지(12-14) \"2026-12-22 04:00~11:00 (UTC+8)\" → UTC+9 환산 05:00~12:00으로 일치 · 점검 보상 별의 소리 300·결정 용제 2(12-22 05:00 전 캐릭터 생성·우편 해금 계정이 대상) · 사전 다운로드 12-20 11:00(KST, 영문 공지 10:00 UTC+8) · 연장 시 추가 공지 · 영문 공지: wutheringwaves.kurogames.com/en/main/news/detail/5930",
-      src: "https://game.naver.com/lounge/WutheringWaves/board/detail/8585476", srcName: "명조 공식 라운지 — 4.0 업데이트 점검 사전 공지" },
-    { id: "w-open", g: "wuwa", t: "patch", short: "명조 4.0 개막", checked: "2026-12-20 14:04 KST",
-      title: "명조 4.0 개막 · 연간 대형 스토리 「영원을 밝힐 불씨」",
-      start: "2026-12-22T12:00",
-      note: "4.0 점검 종료(12-22 12:00 KST, 영문 공식 공지 11:00 UTC+8 환산) 시점 개막 · 신 연방·버팔로 산맥 지역, 스트라이더 메카슈트, 신규 캐릭터 안나·루시엘, 엣지러너 콜라보 튜닝 복각",
-      src: "https://wuwabase.com/updates/news/4-0-preview-recap/", srcName: "WUWABASE — 4.0 프리뷰 방송 정리" },
-
-    { id: "p-code", g: "silver", t: "code", short: "SILVERPALACE1214 만료", checked: "2026-12-20 14:04 KST",
-      title: "실버 팰리스 SILVERPALACE1214 쿠폰 만료",
-      start: "2026-12-22T00:59",
-      note: "리액터 결정 1,600 · 온스 30,000 · 육성 재료·런칭 장비 3종 · 원문 12-21 23:59(UTC+8) · 캐릭터당 1회 · 보상은 우편 30일",
-      src: "https://silverpalace.elementagames.com/ko-kr/news", srcName: "실버 팰리스 공식 공지(출시 프리뷰)" },
-    { id: "p-banner", g: "silver", t: "banner", short: "신데렐라 픽업 종료", checked: "2026-12-16 10:00 KST",
-      title: "실버 팰리스 한정 공연 「개미의 복수」 종료 — 신데렐라",
-      start: "2027-01-04T11:59",
-      note: "100회 안에 픽업 5성 확정 · 시각은 서버 시간 표기 · 누적 횟수는 다음 한정 공연으로 이월",
-      src: "https://silverpalace.elementagames.com/ko-kr/news", srcName: "실버 팰리스 공식 공지(1.0 공연 일정)" },
-
-    { id: "k-mc", g: "pokemon", t: "cup", short: "월간 챌린지 개최", checked: "2026-12-16 10:00 KST",
-      title: "포켓몬 챔피언스 Monthly Challenge Series 2026.12 개최",
-      start: "2026-12-18T11:00", end: "2026-12-21T10:59",
-      note: "싱글·레귤레이션 M-D · 3전 이상 시 개굴닌자(유대변화)·퀵 쿠폰 100장·칭호 · 엔트리는 12-11 11:00부터",
-      src: "https://news.pokemon-home.com/ko/page/886.html", srcName: "포켓몬 공식 뉴스 — Monthly Challenge 2026.12" },
-    { id: "k-gc", g: "pokemon", t: "cup", short: "글로벌 챌린지 개최", checked: "2026-12-16 10:00 KST",
-      title: "포켓몬 챔피언스 Global Challenge 2027 III 개최",
-      start: "2026-12-25T11:00", end: "2026-12-28T10:59",
-      note: "더블·레귤레이션 M-D · 3전 이상 시 오오뉴라·칭호 · PTC2027 출전권 · 엔트리는 12-18 11:00부터",
-      src: "https://pokachamp.xyz/news/887", srcName: "포카챔프 — Global Challenge 2027 III 공지 인용" },
-    { id: "k-code", g: "pokemon", t: "code", short: "10M1NTRNR 만료", checked: "2026-12-16 10:00 KST",
-      title: "포켓몬 챔피언스 10M1NTRNR 시리얼 코드 만료",
-      start: "2026-12-31",
-      note: "퀵 쿠폰 100장 · 전 세계 공용 · 계정당 1회 · 보상은 메일 박스",
-      src: "https://pokebase.app/pokemon-champions/mystery-codes", srcName: "PokéBase — Mystery Gift 코드" },
-    { id: "k-go", g: "pokemon", t: "event", short: "GO 연동 캠페인 종료", checked: "2026-12-16 10:00 KST",
-      title: "포켓몬 챔피언스 · Pokémon GO 연동 캠페인 종료",
-      start: "2026-12-18T23:59",
-      note: "GO에서 잡은 포켓몬을 HOME을 거쳐 원정 → 윌로우박사 코디웨어 세트·트레이닝 티켓 최대 10장 · 12-08 10:00 시작 · 원문 12-18 14:59 UTC",
-      src: "https://op.gg/ko/pokemon-champions/gift", srcName: "OP.GG — 포켓몬 챔피언스 선물 목록" },
-    { id: "k-bp", g: "pokemon", t: "event", short: "배틀패스 M-9 종료", checked: "2026-12-16 10:00 KST",
-      title: "포켓몬 챔피언스 배틀패스 시즌 M-9 종료",
-      start: "2027-01-06T10:59",
-      note: "2026-12-02 11:00 시작 · 시즌 보상은 기간 안에 수령",
-      src: "https://www.pokeginer.com/ko/codes/mystery-gift/", srcName: "Pokeginer — 시즌 M-9 배틀패스 기간" },
-
-    { id: "t-patch", g: "tft", t: "patch", short: "TFT 19.2 패치", checked: "2026-12-17 09:20 KST",
-      title: "롤토체스 19.2 패치 적용 (한국 서버)",
-      start: "2026-12-16",
-      note: "라이엇 공식 일정은 PT 12-15, 한국은 12-16 · 공식 패치 노트가 12-15 게시됐고 연말까지 다음 패치 없음(19.3은 1월) · 정확한 점검 시각은 사전 공지로 확정",
-      src: "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/", srcName: "롤토체스 공식 — 19.2 패치 노트" },
-
-    { id: "g-quest", g: "genshin", t: "event", short: "7.3 Discord Quest", checked: "2026-12-17 09:20 KST",
-      title: "원신 7.3 Discord Quest — PC에서 15분 플레이하고 원석 받기",
-      start: "2026-12-16T13:00", end: "2026-12-31T00:59",
-      note: "공식 공지 표기 12-16 12:00~12-30 23:59(UTC+8) → 한국 시간 12-16 13:00~12-31 00:59 · 보상 원석 20·모라 20,000·정제용 마법 광물 5·영웅의 경험 3 · 90만 명 선착순 · 보상 수령은 2027-01-27 00:59(한국 시간)까지",
-      src: "https://genshin.hoyoverse.com/ko/news/detail/168399", srcName: "원신 공식 — 7.3 버전 Discord Quest(12-16)" },
-
-    { id: "a-release", g: "ananta", t: "release", short: "무한대 출시", checked: "2026-12-16 10:00 KST",
-      title: "무한대(ANANTA) 전 세계 동시 출시",
-      start: "2027-01-15",
-      note: "PC·PS5·iOS·Android · 무료 플레이 · 중국 포함 동시 출시 · 출시 시각은 공식 미발표",
-      src: "https://prtimes.jp/main/html/rd/p/000000668.000071247.html", srcName: "PR TIMES — 2027-01-15 발표" },
-
-    { id: "past-p-launch", g: "silver", t: "release", short: "실버 팰리스 출시", checked: "2026-12-16 10:00 KST",
-      title: "실버 팰리스 1.0 정식 출시",
-      start: "2026-12-14",
-      note: "글로벌 동시 출시 · 캐릭터 20명 · 활력 상한 240",
-      src: "https://silverpalace.elementagames.com/ko-kr/", srcName: "실버 팰리스 공식 사이트" },
-    { id: "past-g-code", g: "genshin", t: "code", short: "7.3 방송 코드 만료", checked: "2026-12-16 10:00 KST",
-      title: "원신 7.3 방송 코드 3종 만료",
-      start: "2026-12-07T13:00",
-      note: "THEHEADMAID·CRYOARCHONAFS·THEWORLDSHELOVES · 원석 300 상당",
-      src: "https://game8.co/games/Genshin-Impact/archives/642585", srcName: "Game8 — 7.3 코드" },
-    { id: "past-w-code", g: "wuwa", t: "code", short: "4.0 방송 코드 만료", checked: "2026-12-16 10:00 KST",
-      title: "명조 4.0 프리뷰 코드 3종 만료",
-      start: "2026-12-14T01:00",
-      note: "NEWFEDERATION·CHAPTEROFTHEYEAR·MECHREADY · 별의 소리 300 상당",
-      src: "https://wuwawiki.com/ko/codes/", srcName: "WuWa Wiki — 코드 기록" },
-    { id: "past-s-code", g: "starrail", t: "code", short: "4.8 방송 코드 만료", checked: "2026-12-16 10:00 KST",
-      title: "스타레일 4.8 방송 코드 3종 만료",
-      start: "2026-12-14T01:00",
-      note: "HT4DV8SBYFTB·7SLDDQTSZESF·4A5DU8BBHXT3 · 성옥 300 상당",
-      src: "https://www.polygon.com/honkai-star-rail-version-4-8-livestream-codes-redeem/", srcName: "Polygon — 4.8 방송 코드" }
-  ];
+  var EVENTS = (window.NEXA_CODES && window.NEXA_CODES.events) || [];
 
   /* ------------------------------------------------------------ 상태 */
   /* nexa:cal:games 는 예전 캘린더가 보기 필터·관심 선택을 함께 저장하던 키이자 피드가 관심 게임으로 읽는 키입니다.

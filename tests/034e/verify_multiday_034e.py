@@ -144,9 +144,14 @@ def main() -> int:
     R.ok("종료 ·" in card_a and "진행 중" not in card_a, "피드 g-quest 종료 후 '종료' 상태", card_a[:240])
 
     # 피드 ID 통일 — 캘린더와 겹치는 일정은 같은 ID
-    cal_ids = set(re.findall(r'id: "([a-z0-9-]+)"', src_cal.split("var EVENTS = [")[1].split("];")[0]))
+    # 048-E: 일정 단일 소스는 nexa-shared-data.js 의 EVENTS — calendar·MY 모두 같은 목록을 읽습니다.
+    shared_events_src = (H.ROOT / "site/static/js/nexa-shared-data.js").read_text(encoding="utf-8")
+    ev_items = shared_events_src.split("var EVENTS = [")[1].split("\n  ];")[0]
+    cal_ids = set(re.findall(r'"id": "([a-z0-9-]+)"', ev_items))
     feed_ids = re.findall(r'id: "([a-z0-9-]+)"', src_feed.split("var ITEMS = [")[1].split("];")[0])
-    my_ids = set(re.findall(r'id: "([a-z0-9-]+)"', src_my.split("var EVENTS = [")[1].split("];")[0]))
+    my_ids = set(re.findall(r'"id": "([a-z0-9-]+)"', ev_items))
+    R.ok("NEXA_CODES.events" in src_cal and "NEXA_CODES.events" in src_my and "var EVENTS = [" not in src_cal and "var EVENTS = [" not in src_my,
+         "048-E calendar·MY 가 같은 EVENTS 단일 소스를 읽고 인라인 사본이 없음")
     for unified in ("g-quest", "g-open", "g-code1", "p-code", "w-maint", "s-maint", "a-release", "t-patch"):
         R.ok(unified in feed_ids, f"피드 ID 통일: {unified}")
     for old in ("genshin-quest", "genshin-code", "genshin-73", "silver-code", "wuwa-40", "starrail-48", "ananta-release", "tft-192", "silver-10"):

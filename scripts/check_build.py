@@ -858,7 +858,7 @@ def check_today_stats(site: "builder.Site") -> None:
     # 원본 소스 블록 마커가 살아 있는지 확인(정상적인 '오늘 일정 0건'과 마커 파손을 구분)
     source_blocks = [
         ("codes", "var ACTIVE = [", "[", builder.SITE / "static" / "js" / "nexa-shared-data.js"),
-        ("calendar", "var EVENTS = [", "[", None),
+        ("calendar", "var EVENTS = [", "[", builder.SITE / "static" / "js" / "nexa-shared-data.js"),
         ("feed", "var ITEMS = [", "[", None),
         ("my", "var TASKS = {", "{", None),
     ]

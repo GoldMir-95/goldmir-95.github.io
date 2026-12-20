@@ -371,7 +371,8 @@ def feed_ctx(now_ms: int, storage: dict | None = None, with_sync: bool = False):
 
 
 def calendar_ctx(now_ms: int, storage: dict | None = None, with_sync: bool = False):
-    ctx = new_ctx(now_ms, storage, shared=False)
+    # 048-E: calendar 도 nexa-shared-data.js 의 EVENTS 를 읽습니다.
+    ctx = new_ctx(now_ms, storage, shared=True)
     if with_sync:
         ctx.eval(SYNC_JS.read_text(encoding="utf-8"))
     ctx.eval(inline_script(PAGES["calendar"]))

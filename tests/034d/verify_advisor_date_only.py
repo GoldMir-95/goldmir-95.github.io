@@ -45,7 +45,7 @@ DATE_ONLY_D7_TITLE = "원신 PJ2KEBRAYSRM 코드 만료"
 TIMED_DAY_TIME = "2026-12-16T07:00"   # EVENTS g-maint (시각 지정)
 TIMED_DAY_TITLE = "원신 7.3 「그녀가 사랑한 세상」 업데이트 점검"
 TIMED_NOON = "2026-12-16T12:00"       # EVENTS g-open (시각 지정)
-TIMED_NOON_TITLE = "원신 7.3 개막"
+TIMED_NOON_TITLE = "전반 기원 「극야의 첫 여명」"
 
 EXPORT_ANCHOR = "  loadAll();\n  renderAll();\n  startTabFromHash();"
 EXPORT_LINE = (
@@ -179,9 +179,12 @@ def test_timed_event_exact_time() -> None:
     # 07:00:00 — 기존 eh < 0 기준과 동일하게 0시간 시점까지 포함.
     r_exact = run_at(kst(2026, 12, 16, 7, 0, 0))
     check("07:00:00 비서 시각 지정 기존 기준 유지", has(r_exact["advEvents"], TIMED_DAY_TITLE), "adv-events 에 없음")
-    # 07:00:01 — 1초 지나면 비서에서 제외되어야 합니다.
+    # 048-E: MY가 캘린더 단일 소스 EVENTS를 쓰면서 g-maint에 종료 시각(12:00)이 함께 들어옵니다.
+    # 07:00:01에는 진행 중인 점검으로 남고, 12:00:01 종료 후에는 비서에서 빠집니다.
     r_after = run_at(kst(2026, 12, 16, 7, 0, 1))
-    check("07:00:01 비서 시각 지정 제외", not has(r_after["advEvents"], TIMED_DAY_TITLE), "adv-events 에 남음")
+    check("07:00:01 비서 진행 중 점검 유지(12:00 종료)", has(r_after["advEvents"], TIMED_DAY_TITLE), "adv-events 에서 빠짐")
+    r_maint_end = run_at(kst(2026, 12, 16, 12, 0, 1))
+    check("12:00:01 비서 점검 종료 후 제외", not has(r_maint_end["advEvents"], TIMED_DAY_TITLE), "adv-events 에 남음")
     check("07:00:01 일반 목록은 기존처럼 당일 유지", has(r_after["eventsList"], TIMED_DAY_TITLE), "일반 목록에서도 빠짐(기존 동작과 다름)")
 
     # 12:00 개막도 같은 기준.

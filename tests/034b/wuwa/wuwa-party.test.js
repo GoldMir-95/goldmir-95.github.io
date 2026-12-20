@@ -16,7 +16,7 @@ function slice(startMarker, endMarker) {
   return src.slice(a, b);
 }
 const code = [
-  slice('  var EL = {', '  var CODES_ACTIVE'),
+  slice('  var EL = {', '  var ROUTINE = ['),
   slice('  var LS = {', '  var CHOSEONG'),
   slice('  function norm(', '  function matches('),
   slice('  function esc(s) {', '  function matches('),

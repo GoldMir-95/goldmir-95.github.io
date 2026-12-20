@@ -2122,11 +2122,33 @@ class Site:
             data["codes"] = codes
 
         # 일정 — 오늘 하루에 걸린 일정(진행 중 포함, 유형 t 보존)
-        block = self.extra_js_block("calendar", "var EVENTS = [")
+        # 048-E: 일정 단일 소스는 site/static/js/nexa-shared-data.js 의 EVENTS 입니다.
+        # 코드 만료 일정(t=="code")은 codes 만 적혀 있고 start 가 없어, 쿠폰
+        # ACTIVE·EXPIRED 의 expireAt·expireDate 에서 start 를 파생합니다
+        # (nexa-shared-data.js buildEvents() 와 같은 규칙).
+        coupon_exp: dict = {}
+        act_items: list = []
+        if shared.is_file():
+            for bucket in ("ACTIVE", "EXPIRED"):
+                citems = self.json_items(
+                    self.extra_js_block("codes", f"var {bucket} = [", path=shared)) or []
+                if bucket == "ACTIVE":
+                    act_items = citems
+                for citem in citems:
+                    if not isinstance(citem, dict):
+                        continue
+                    exp = str(citem.get("expireAt") or citem.get("expireDate")
+                              or citem.get("ends") or "").strip()
+                    if exp:
+                        coupon_exp[(str(citem.get("g") or ""),
+                                    str(citem.get("code") or ""))] = exp
+        block = self.extra_js_block("calendar", "var EVENTS = [", path=shared)
         if block:
             events: list = []
             items = self.json_items(block)
             if items is not None:
+                covered: set = set()
+                derived: list = []
                 for item in items:
                     if not isinstance(item, dict):
                         continue
@@ -2134,25 +2156,34 @@ class Site:
                     start = str(item.get("start") or "")
                     end = str(item.get("end") or "")
                     kind = str(item.get("t") or "")
+                    if kind == "code" and item.get("codes"):
+                        starts = []
+                        for code in item.get("codes") or []:
+                            covered.add((tag, str(code)))
+                            exp = coupon_exp.get((tag, str(code)), "")
+                            if exp:
+                                starts.append(exp)
+                        start = min(starts) if starts else ""
                     if not tag or not start:
                         continue
+                    derived.append([tag, start, end, kind])
+                # 묶음에 없는 공식 확인 활성 쿠폰(만료일 있음)은 자동으로 일정을 만듭니다.
+                for citem in act_items:
+                    if not isinstance(citem, dict):
+                        continue
+                    if str(citem.get("s") or "") != "official" or citem.get("verify"):
+                        continue
+                    key = (str(citem.get("g") or ""), str(citem.get("code") or ""))
+                    if key in covered:
+                        continue
+                    exp = coupon_exp.get(key, "")
+                    if exp:
+                        derived.append([key[0], exp, "", "code"])
+                for tag, start, end, kind in derived:
                     start_day = start[:10]
                     end_day = end[:10] if end else start_day
                     if start_day <= today <= end_day:
                         events.append([slug_of(tag), start, end_day, kind])
-            else:
-                for match in re.finditer(r'\{ id: "([^"]+)"(.*?)(?=\n    \{ id:|\Z)', block, re.S):
-                    segment = match.group(2)
-                    tag = re.search(r'g: "([^"]+)"', segment)
-                    kind_m = re.search(r't: "([^"]+)"', segment)
-                    start = re.search(r'start: "([^"]+)"', segment)
-                    end = re.search(r'end: "([^"]+)"', segment)
-                    if not tag or not start:
-                        continue
-                    start_day = start.group(1)[:10]
-                    end_day = end.group(1)[:10] if end else start_day
-                    if start_day <= today <= end_day:
-                        events.append([slug_of(tag.group(1)), start.group(1), end_day, kind_m.group(1) if kind_m else ""])
             data["events"] = events
 
         # 신규 소식 — 오늘 날짜로 올라온 업데이트

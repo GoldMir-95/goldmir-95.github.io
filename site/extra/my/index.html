@@ -1343,26 +1343,11 @@
     return { tier: "unknown", label: "만료일 미정", detail: "", hours: null, dday: null, urgency: "", expired: false, dateLabel: "" };
   }
 
-  /* ================================================================== 일정 */
-  /* 게임 캘린더의 일정 중 앞으로의 것만 옮겼습니다. g 값은 nexa:cal:games 의 키와 같습니다. */
-  var EVENTS = [
-    { id: "t-patch", g: "tft", t: "patch", short: "TFT 19.2 패치", title: "롤토체스 19.2 패치 적용 (한국 서버)", start: "2026-12-16" },
-    { id: "g-maint", g: "genshin", t: "maint", short: "원신 7.3 점검", title: "원신 7.3 「그녀가 사랑한 세상」 업데이트 점검", start: "2026-12-16T07:00" },
-    { id: "g-open", g: "genshin", t: "patch", short: "원신 7.3 개막", title: "원신 7.3 개막 · 전반 기원 「극야의 첫 여명」", start: "2026-12-16T12:00" },
-    { id: "s-code", g: "starrail", t: "code", short: "HYFXOXO 만료", title: "스타레일 2026HYFXOXO · REDVELVETFR1 코드 만료", start: "2026-12-18T00:59" },
-    { id: "k-go", g: "pokemon", t: "event", short: "GO 연동 종료", title: "포켓몬 챔피언스 · Pokémon GO 연동 캠페인 종료", start: "2026-12-18T23:59" },
-    { id: "k-mc", g: "pokemon", t: "cup", short: "월간 챌린지 개최", title: "포켓몬 챔피언스 Monthly Challenge Series 2026.12 개최", start: "2026-12-18T11:00", end: "2026-12-21T10:59" },
-    { id: "g-quest", g: "genshin", t: "event", short: "7.3 Discord Quest", title: "원신 7.3 Discord Quest — PC에서 15분 플레이하고 원석 받기", start: "2026-12-16T13:00", end: "2026-12-31T00:59" },
-    { id: "w-maint", g: "wuwa", t: "maint", short: "명조 4.0 점검", title: "명조 4.0 업데이트 점검 (05:00~12:00 KST)", start: "2026-12-22T05:00" },
-    { id: "p-code", g: "silver", t: "code", short: "SILVERPALACE1214 만료", title: "실버 팰리스 SILVERPALACE1214 쿠폰 만료", start: "2026-12-22T00:59" },
-    { id: "s-maint", g: "starrail", t: "maint", short: "스타레일 4.8 점검", title: "스타레일 4.8 「필름에서 온 여행객」 업데이트 점검", start: "2026-12-23T07:00" },
-    { id: "k-gc", g: "pokemon", t: "cup", short: "글로벌 챌린지 개최", title: "포켓몬 챔피언스 Global Challenge 2027 III 개최", start: "2026-12-25T11:00", end: "2026-12-28T10:59" },
-    { id: "g-code2", g: "genshin", t: "code", short: "PJ2KEBRAYSRM 만료", title: "원신 PJ2KEBRAYSRM 코드 만료", start: "2026-12-30" },
-    { id: "k-code", g: "pokemon", t: "code", short: "10M1NTRNR 만료", title: "포켓몬 챔피언스 10M1NTRNR 시리얼 코드 만료", start: "2026-12-31" },
-    { id: "p-banner", g: "silver", t: "banner", short: "신데렐라 픽업 종료", title: "실버 팰리스 한정 공연 「개미의 복수」 종료 — 신데렐라", start: "2027-01-04T11:59" },
-    { id: "k-bp", g: "pokemon", t: "event", short: "배틀패스 M-9 종료", title: "포켓몬 챔피언스 배틀패스 시즌 M-9 종료", start: "2027-01-06T10:59" },
-    { id: "a-release", g: "ananta", t: "release", short: "무한대 출시", title: "무한대(ANANTA) 전 세계 동시 출시", start: "2027-01-15" }
-  ];
+  /* ================================================================== 일정 (048-E)
+     calendar 와 MY 가 함께 읽는 단일 소스 — site/static/js/nexa-shared-data.js 의 NEXA_CODES.events.
+     코드 만료 일정(t:"code")의 start 는 그 파일에서 쿠폰 만료일로부터 파생됩니다.
+     이 페이지에는 일정 목록 사본을 두지 않습니다. */
+  var EVENTS = (window.NEXA_CODES && window.NEXA_CODES.events) || [];
   var EVENT_GAMES = { genshin: "원신", starrail: "스타레일", wuwa: "명조", silver: "실팰", pokemon: "포켓몬", tft: "TFT", ananta: "ANANTA" };
   var TYPE_LABEL = { patch: "패치", maint: "점검", code: "코드 만료", banner: "픽업 종료", event: "이벤트", release: "출시", cup: "대회" };
   /* 다른 게임 허브가 저장한 파티 키 → 표시 이름·링크 */
@@ -3831,7 +3816,9 @@
           if (startDd === null || startDd > ADV_SOON_DAYS) continue;
         } else if (eh > ADV_SOON_DAYS * 24) continue;
       }
-      events.push({ ev: ev, h: eh, dd: runningEv ? endDd : startDd, startDd: startDd, endDd: endDd, running: runningEv });
+      /* startH: 시작까지 남은 시간(점검 전 준비 알림용 — 종료 시각이 있는 점검도 시작 기준으로 셈). */
+      var startH = (evS.getTime() - Date.now()) / 3600000;
+      events.push({ ev: ev, h: eh, startH: startH, dd: runningEv ? endDd : startDd, startDd: startDd, endDd: endDd, running: runningEv });
     }
     events.sort(function (a, b) { return a.h - b.h; });
 
@@ -4108,12 +4095,15 @@
       out.push(a);
     }
 
-    /* ① 마감 임박 — 48시간 안에 시작하는 점검(시각이 공지된 일정만). 날짜만 있는 일정은 아래 ②로 올립니다. */
+    /* ① 마감 임박 — 48시간 안에 시작하는 점검(시각이 공지된 일정만). 날짜만 있는 일정은 아래 ②로 올립니다.
+       이미 시작한 점검(running)은 ‘점검 전 정리’ 대상이 아니고, 시각은 종료가 아니라 시작까지 남은 시간(startH)으로 셉니다. */
     for (var m = 0; m < snap.events.length; m++) {
       var item = snap.events[m];
       if (item.ev.t !== "maint") continue;
       if (advIsDateOnly(item.ev.start)) continue;
-      if (item.h > ADV_URGENT_HOURS) continue;
+      if (item.running) continue;
+      var maintH = item.startH === null || item.startH === undefined ? item.h : item.startH;
+      if (maintH < 0 || maintH > ADV_URGENT_HOURS) continue;
       var prep = ADV_PREP[item.ev.g] || ADV_PREP[advSlugOfCode(item.ev.g)] || { short: "남은 일일 숙제 정리", detail: "점검 전 일일 보상 수령" };
       var maintSlug = advSlugOfCode(item.ev.g);
       var ma = {
@@ -4125,14 +4115,14 @@
         favRank: advFavRank(maintSlug),
         cost: 3,
         costLabel: "점검 전 정리",
-        hours: item.h,
-        urgent: advUrgency(item.h),
+        hours: maintH,
+        urgent: advUrgency(maintH),
         title: advGameLabel(item.ev.g) + " 점검 전 " + prep.short,
-        why: item.ev.title + " · " + advDuration(item.h) + " 시작" + (prep.detail ? " — " + prep.detail : ""),
+        why: item.ev.title + " · " + advDuration(maintH) + " 시작" + (prep.detail ? " — " + prep.detail : ""),
         href: gameOf(maintSlug).href,
         hrefLabel: advGameLabel(item.ev.g) + " 열기"
       };
-      ma.deadlineText = advDuration(item.h) + " 시작";
+      ma.deadlineText = advDuration(maintH) + " 시작";
       ma.prioLabel = advTierLabel(ma);
       ma.prioWhy = advPrioWhy(ma, ma.deadlineText);
       out.push(ma);

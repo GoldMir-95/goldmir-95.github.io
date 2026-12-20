@@ -243,6 +243,8 @@ def inline_script(path: pathlib.Path) -> str:
 
 FEED_JS = inline_script(ROOT / "site" / "extra" / "feed" / "index.html")
 CAL_JS = inline_script(ROOT / "site" / "extra" / "calendar" / "index.html")
+# 048-E: calendar 는 nexa-shared-data.js 의 EVENTS 를 먼저 읽습니다.
+SHARED_JS = (ROOT / "site" / "static" / "js" / "nexa-shared-data.js").read_text(encoding="utf-8")
 
 
 def new_ctx(storage: dict[str, str] | None = None):
@@ -262,6 +264,7 @@ def feed_ctx(storage=None):
 
 def cal_ctx(storage=None):
     ctx = new_ctx(storage)
+    ctx.eval(SHARED_JS)
     ctx.eval(CAL_JS)
     return ctx
 
