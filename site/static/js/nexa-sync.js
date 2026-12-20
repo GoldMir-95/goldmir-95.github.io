@@ -23,7 +23,8 @@
     "nexa:sp:squad2:v1",
     "nexa:cal:games",
     "nexa:visited:v1",
-    "nexa:my:party:note:v1"
+    "nexa:my:party:note:v1",
+    "nexa:feed:read:v1"
   ];
 
   /* 별칭 → 실제 저장 키 */

@@ -879,8 +879,8 @@ def run_nexa_sync() -> int:
     problems = []
     if not ctx.eval('window.NexaSync && window.NexaSync.supported === true'):
         problems.append("NexaSync 초기화 또는 supported=true 실패")
-    if ctx.eval('window.NexaSync.keys.length') != 9:
-        problems.append(f"감시 키 수 불일치: {ctx.eval('window.NexaSync.keys.length')} (기대 9)")
+    if ctx.eval('window.NexaSync.keys.length') != 10:
+        problems.append(f"감시 키 수 불일치: {ctx.eval('window.NexaSync.keys.length')} (기대 10)")
     if ctx.eval('window.NexaSync.get("nexa:favs:v1")') != '[{"slug":"lol"}]':
         problems.append("초기 localStorage 상태 복원 실패(nexa:favs:v1)")
     if ctx.eval('window.NexaSync.get("nexa:codes:used:v1")') != '{"silver:SP1214":true}':
@@ -891,6 +891,8 @@ def run_nexa_sync() -> int:
         problems.append("별칭 키 isWatched 판별 실패")
     if ctx.eval('window.NexaSync.isWatched("unrelated:key")') is not False:
         problems.append("비감시 키가 isWatched=true 로 판별됨")
+    if ctx.eval('window.NexaSync.isWatched("nexa:feed:read:v1")') is not True:
+        problems.append("피드 읽음 키(nexa:feed:read:v1)가 감시 대상이 아님")
 
     # storage 이벤트 · 별칭 · 예외 격리 · 중복/다른 storageArea/비감시 키 무시
     ctx.eval(r'''
@@ -958,6 +960,15 @@ def run_nexa_sync() -> int:
     if set(cleared_keys) != {"nexa:favs:v1", "nexa:codes:used", "nexa:my:tasks:v1"}:
         problems.append(f"storage clear(key=null) 알림 키 불일치: {cleared_keys}")
 
+    # 피드 읽음 상태(nexa:feed:read:v1) storage 이벤트 전달
+    ctx.eval(r'''
+    window.localStorage.setItem("nexa:feed:read:v1", '{"p-code":1}');
+    __fireWin("storage", { key: "nexa:feed:read:v1", newValue: '{"p-code":1}', oldValue: null, storageArea: window.localStorage });
+    ''')
+    read_events = [e for e in json.loads(ctx.eval('JSON.stringify(__any)')) if e.get("key") == "nexa:feed:read:v1"]
+    if not read_events or read_events[-1].get("newValue") != '{"p-code":1}':
+        problems.append(f"nexa:feed:read:v1 storage 이벤트가 전달되지 않음: {read_events[-1] if read_events else None}")
+
     # 사생활 보호 모드 등 localStorage 접근 예외 시 안전 초기화
     ctx_locked = quickjs.Context()
     ctx_locked.eval(r'''
@@ -974,7 +985,7 @@ def run_nexa_sync() -> int:
     if ctx_locked.eval('window.NexaSync.refresh().length') != 0:
         problems.append("localStorage 예외 환경에서 refresh() 가 빈 배열이 아님")
 
-    print(f"[js] nexa-sync.js — 감시 9키 · storage/별칭/diff/예외격리/차단복구 {'OK' if not problems else '오류'}")
+    print(f"[js] nexa-sync.js — 감시 10키 · storage/별칭/diff/예외격리/차단복구 {'OK' if not problems else '오류'}")
     for problem in problems:
         print(f"[js] 실패: {problem}", file=sys.stderr)
     return 0 if not problems else 1

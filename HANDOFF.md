@@ -11,6 +11,10 @@
 - 검증: build --clean, check_build 오류 0·경고 0, JS 테스트 전체, prerender/perf 개별 테스트(PR 본문 참조). 실기기·브라우저 390/1280 렌더링은 미검증 — 배포 전 화면 확인 필요.
 - 남은 일: 원신 i18n `hub.genshin.release` "버전 7.2 기준" vs 히어로 "Ver 7.3" 낡음(홈 카드도 같은 값), 스타레일 쿠폰 공용 데이터↔허브 불일치 후속, calendar/feed/MY 후속, NXS 블로킹 7허브·silver-palace 데이터 번들 지연 로딩은 별도 과제.
 
+## 2026-12-20 · 042-E 후속 (기준 `integration/026-home-tools` `3e5805e8`, 브랜치 `fix/042e-coupon-cal-feed-my-sync`)
+
+쿠폰 대조와 calendar·feed·MY·codes·home 정합성 후속. 스타레일 NS4DU8AAGXBP를 만료(12-02)로 허브·공용 데이터 일치, 원신 허브에 누락 3코드(TSARITSASCALLTOARMS·AMONGSNEZHNAYA·ULBBS93Q1I7R) 추가 및 제보 코드 정리, 실팰 허브에 매체 보도 코드 구분 안내. 임박 3코드(SILVERPALACE1214·PJ2KEBRAYSRM·10M1NTRNR) 12-20 유효 재확인. 스타레일 4.8 점검은 공식 공지 미게시 확인 후 예상 시각으로 정정. 캘린더 경과 일정 자동 강등 확인, 피드 읽음 키 `nexa:feed:read:v1` nexa-sync 감시 추가, 코드 센터 KPI 점검 시각 동적화. `check_build.py check_coupon_consistency` 추가, `tests/042e/verify_042e_sync.py` 43건 통과. 전체 검증은 CHANGELOG·PR 본문 참고.
+
 ## 2026-12-18 통합 릴리스 #37
 
 #37 통합 후보 11388b8에 #34·35, #39~53의 기능과 전용 테스트 반영. 같은 변경을 개별 PR로 재병합하지 마세요. 기준 source b1d2043. 배포 장애 시 #37 squash 커밋을 revert하고 source Actions와 운영 페이지를 재확인합니다. dist는 clean build로 생성합니다.

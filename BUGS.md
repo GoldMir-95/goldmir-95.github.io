@@ -7,6 +7,13 @@
 - 성능 잔여: NXS.portrait/media 동기 호출 7허브(genshin·maplestory·pokemon·silver-palace·starrail·tft·wuwa)는 `nexa-image-system.js` 블로킹 유지, silver-palace 데이터 번들 약 99KB·`nexa-shared-data.js` 43,874B도 인라인 동기 의존이라 지연 로딩 보류 — 초기화 구조 변경이 필요한 별도 과제.
 - 047 변경분 실브라우저(390/1280) 육안·콘솔·네트워크 타이밍 미검증: 홈 칩 페이드 잘림, ARC 아이콘 스왑 레이아웃 흔들림, 사전 렌더링 카드 간격은 배포 전 확인 필요.
 
+## 2026-12-20 · 042-E 후속 쿠폰 대조·동기화
+
+- **해결**: 스타레일 허브 NS4DU8AAGXBP가 공용 데이터(만료)와 달리 활성으로 남던 불일치 — 4.7 상반기 종료와 함께 12-02 만료 확인, 허브 만료 목록으로 이동. 원신 허브에 공용 데이터의 TSARITSASCALLTOARMS·AMONGSNEZHNAYA·ULBBS93Q1I7R가 빠져 있던 것과 ANASTASYA의 만료일 오기(2027-02-12는 YSUQJBOHAYII)도 수정.
+- **해결**: `nexa:feed:read:v1`이 `nexa-sync.js` 감시 키에 없어 피드 읽음 상태가 다른 탭 storage 이벤트로 갱신되지 않던 문제 — 감시 키 10개로 추가.
+- **회귀 방지**: `check_build.py check_coupon_consistency` — genshin·starrail·wuwa 허브 자체 코드 배열과 공용 데이터의 활성/만료 집합이 다르면 오류. 실팰 허브는 공용 활성 코드가 모두 안내돼야 통과.
+- **남은 것**: (1) 오픈 PR #69·#76·#77은 서로 같은 파일(calendar/feed/my)을 건드리는 이전 작업으로 통합 브랜치 미병합 — merge-tree 참고 충돌 별도 확인. (2) 원신 신규 후보 코드 QIZSPTZEZGVG·IVYY6F3FI6ZM은 단일 추적기(ennead.cc)만 확인·공식 발표 없음이라 데이터에 넣지 않음. (3) `tests/037e/verify_priority_my_037e.py`는 12-16 시점의 2026HYFXOXO(48시간 임박 코드)를 기대값으로 쥐고 있어 046 이후 만료 이동으로 기존부터 실패 — 이번 변경과 무관.
+
 ## 2026-12-18 통합 릴리스 #37
 
 파티 저장·코드 초기화 수정의 회귀 검사는 tests/034a 및 tests/e2e/034c에서 확인합니다. 외부 광고와 댓글 요청이 차단되면 브라우저 콘솔 검사가 실패할 수 있습니다. 격리 검사 결과와 외부 의존성 검사를 구분하세요. 실제 모바일 IME와 원신 지역별 초기화 시간은 추가 점검 대상입니다.
