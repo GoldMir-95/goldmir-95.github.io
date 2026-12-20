@@ -3467,18 +3467,17 @@ def run_lol_tft_item_names_024a() -> int:
         if len(hit_btns) != 11 or any("dk-item" in b or "<button" in b.split(">", 1)[1] for b in hit_btns):
             problems.append("tft: 상세 버튼 안에 아이템 버튼이 중첩됨")
         # 아이템 버튼: 캐리(없으면 첫 장착 유닛) 아이템 최대 3개를 중복 묶음 후 표시.
-        # 19.2 데이터 재계산 — 애쉬 덱은 장착 아이템 없음(0), 키아나는 정의의 손길 ×2 묶음으로 2,
-        # 나머지 9개 덱은 각 3 → 0 + 2 + 9×3 = 29
+        # 049 가이드 데이터 재계산 — 11덱 모두 캐리 아이템 3개, 키아나는 정의의 손길 ×2 묶음으로 2 → 10×3+2=32
         item_total = rows.count('class="dk-item"')
-        if item_total != 29:
-            problems.append(f"tft: 아이템 버튼 수 불일치(중복 묶음 후 29 기대, {item_total})")
-        if rows.count('data-item-deck="ashe"') != 0:
-            problems.append("tft: 장착 아이템 없는 애쉬 덱에 아이템 버튼이 표시됨")
+        if item_total != 32:
+            problems.append(f"tft: 아이템 버튼 수 불일치(중복 묶음 후 32 기대, {item_total})")
+        if rows.count('data-item-deck="ashe"') != 3:
+            problems.append("tft: 애쉬 덱 캐리 아이템 버튼 3개 불일치")
         first_titem = re.search(r'<button type="button" class="dk-item"[^>]*>', rows)
         if not first_titem or "title=" in first_titem.group(0):
             problems.append("tft: 아이템 버튼이 title 속성에 의존")
         # PR #33 유지: 공식 Data Dragon TFT 아이템 아이콘을 실제 <img>로 렌더
-        if 'tft-item/DA_GargoyleStoneplate.png' not in rows or 'tft-item/DA_HandOfJustice.png' not in rows:
+        if 'tft-item/DA_InfinityEdge.png' not in rows or 'tft-item/DA_HandOfJustice.png' not in rows:
             problems.append("tft: 공식 TFT 아이템 아이콘 이미지가 렌더되지 않음")
         # 2) 중복 장착은 수량으로 묶고(19.2에서는 키아나 정의의 손길 ×2가 유일한 중복), 전체 이름 표기
         if rows.count('data-item-deck="qiyana"') != 2 or rows.count('>×2</span>') != 1:
