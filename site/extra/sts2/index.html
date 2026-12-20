@@ -388,6 +388,10 @@
   @media (prefers-reduced-motion: reduce) {
     .st-arch, .st-store-link, .st-chip, .st-fbtn { transition: none !important; transform: none !important; }
   }
+  .nx-intro-more { margin-top: 8px; max-width: 68ch; }
+  .nx-intro-more summary { cursor: pointer; font-size: 12px; font-weight: 700; color: var(--text-3, #666); padding-block: 4px; }
+  .nx-intro-more summary:hover { color: var(--text-2, #444); }
+  .nx-intro-more > p { margin: 4px 0 0; font-size: 12.5px; line-height: 1.65; color: var(--text-2, #444); }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -430,10 +434,12 @@
     <div>
       <p class="nx-eyebrow">SLAY THE SPIRE 2 · EARLY ACCESS</p>
       <h1>슬레이 더 스파이어 2 <em>캐릭터 · 카드 · 덱 빌드</em></h1>
-      <p class="nx-lede">
-        2026년 3월 5일 얼리액세스로 돌아온 첨탑. 정식 v0.111.1 기준 캐릭터 5명에 베타 전용 <b>더 풀</b>까지 6명의
-        핵심 카드·전용 유물 정리, 아키타입 덱 빌더, 3막 보스와 승천 10단계, 패치 타임라인을 한 페이지에 모았습니다.
-      </p>
+      <p class="nx-lede">슬레이 더 스파이어 2 캐릭터 6명의 핵심 카드·전용 유물 티어, 덱 빌더와 패치 정리를 한 화면에서 확인하세요.</p>
+      <details class="nx-intro-more">
+        <summary>버전·수록 범위 자세히</summary>
+        <p>2026년 3월 5일 얼리액세스로 돌아온 첨탑. 정식 v0.111.1 기준 캐릭터 5명에 베타 전용 <b>더 풀</b>까지 6명의
+        핵심 카드·전용 유물 정리, 아키타입 덱 빌더, 3막 보스와 승천 10단계, 패치 타임라인을 한 페이지에 모았습니다.</p>
+      </details>
       <div class="nx-kpis">
         <div><b>6</b><span>캐릭터</span></div>
         <div><b>3</b><span>막</span></div>
@@ -515,12 +521,15 @@
               <tbody id="card-rows"></tbody>
             </table>
           </div>
+          <details class="nx-intro-more">
+            <summary>티어 기준 · NEXA 편집 평가 (공식 통계 아님) 자세히</summary>
           <p class="nx-note" style="margin-top:10px">
             티어(S·A·B)는 <b>NEXA 편집 평가</b>로 공식 통계가 아닙니다. 코스트·유형·희귀도·효과 문구는
             <a href="https://sts2.gg/cards" target="_blank" rel="noopener nofollow">STS2.GG 카드 데이터</a>와
             <a href="https://slaythespire.wiki.gg/wiki/Slay_the_Spire_2_Wiki" target="_blank" rel="noopener nofollow">Slay the Spire 2 위키</a>를
             대조한 값이며, v0.111.1(정식) 시점입니다. 카드명과 효과는 영문 원문 그대로 적었습니다(게임 내 한국어 표기와 다를 수 있습니다).
           </p>
+          </details>
         </div>
       </div>
 

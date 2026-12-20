@@ -407,6 +407,10 @@
   @media (prefers-reduced-motion: reduce) {
     .job, .boss-row, .chip, .sf-opt { transition: none !important; }
   }
+  .nx-intro-more { margin-top: 8px; max-width: 68ch; }
+  .nx-intro-more summary { cursor: pointer; font-size: 12px; font-weight: 700; color: var(--text-3, #666); padding-block: 4px; }
+  .nx-intro-more summary:hover { color: var(--text-2, #444); }
+  .nx-intro-more > p { margin: 4px 0 0; font-size: 12.5px; line-height: 1.65; color: var(--text-2, #444); }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -464,7 +468,11 @@
     <div>
       <p class="nx-eyebrow">MAPLESTORY · 2026 WINTER SELECTION</p>
       <h1>메이플스토리 <em>코강 · 보스 수익 · 스타포스</em></h1>
-      <p class="nx-lede">직업을 누르면 5차 코강 4줄과 6차 HEXA 1~8순위, 어빌리티 후보가 열립니다. 주간 보스는 잡을 보스를 체크하면 인원 분배와 12종 제한까지 반영해 이번 주 결정석 수익을 계산하고, 스타포스는 12~22성 구간 기대 메소와 파괴 횟수를 이벤트 옵션까지 넣어 뽑습니다.</p>
+      <p class="nx-lede">메이플스토리 모험가 코강·6차 HEXA 우선순위, 주간 보스 결정석 수익과 스타포스 기대비용을 한 화면에서 계산하세요.</p>
+      <details class="nx-intro-more">
+        <summary>계산 방법 자세히</summary>
+        <p>직업을 누르면 5차 코강 4줄과 6차 HEXA 1~8순위, 어빌리티 후보가 열립니다. 주간 보스는 잡을 보스를 체크하면 인원 분배와 12종 제한까지 반영해 이번 주 결정석 수익을 계산하고, 스타포스는 12~22성 구간 기대 메소와 파괴 횟수를 이벤트 옵션까지 넣어 뽑습니다.</p>
+      </details>
       <div class="nx-kpis">
         <div><b id="job-count-kpi">–</b><span>모험가 직업 코강·HEXA</span></div>
         <div><b>54</b><span>주간 보스 결정석</span></div>

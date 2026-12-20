@@ -55,11 +55,12 @@ html[data-theme="light"] {
   --border-strong: rgba(15, 23, 42, 0.16);
   --text: #1a2233;
   --muted: #55606e;
-  --muted-2: #6b7686;
-  --accent: #e11d48;
+  --muted-2: #5f6b7a; /* 056-C: #6b7686은 #f7f8fa 4.33·#f4f6f9 4.25·#e8ecf2 3.88 → 5.11·5.01·4.58 */
+  --accent: #c9184a; /* 056-C: #e11d48은 #f7f8fa 4.42·accent-soft 위 4.00 → 5.32·4.80 (흰 글자 위 5.66) */
   --accent-soft: color-mix(in srgb, var(--accent) 10%, transparent);
   --green: #047857;
   --cyan: #0369a1;
+  --violet: #7c3aed; /* 056-C: 라이트 값 없어 다크 #a78bfa(흰 배경 2.72) 사용 중 → 5.70, 틴트 위 4.91 */
   --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 28px -20px rgba(15, 23, 42, 0.16);
   --bg-2: var(--bg-soft);
   --panel: var(--surface);
@@ -2024,8 +2025,8 @@ html[data-theme="light"] .nx-back-top {
 html[data-theme="light"] {
   --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05), 0 6px 16px -10px rgba(15, 23, 42, 0.1);
   --shadow-hover: 0 2px 6px rgba(15, 23, 42, 0.05), 0 16px 32px -18px rgba(15, 23, 42, 0.18);
-  --state-ok: #059669;
-  --state-warn: #d97706;
+  --state-ok: #047857; /* 056-C: 흰 배경 3.77 → 5.48 */
+  --state-warn: #92400e; /* 056-C: 흰 배경 3.19 → 7.09 (아이콘·틴트 위 글자) */
   --state-err: #dc2626;
   --state-info: #2563eb;
 }
@@ -3196,3 +3197,73 @@ html[data-theme="light"] body[data-page="hub"] .section--quicktools .hub-quick-l
   body[data-page="hub"] .today-tile,
   body[data-page="hub"] .hero-sc { transition: none !important; }
 }
+
+/* ==========================================================================
+   056-C 홈 설명 축소 + 밝은 테마 대비
+   1) 홈 섹션 설명: 문구 자체는 i18n에서 짧은 구로 줄이고(예: "주요 게임 허브와
+      도구부터 바로 탐색하세요." → "핵심 허브부터"), 여기서는 설명을 한 단계
+      작게·연하게 낮추는 대신 섹션 사이 여백을 넓혀 제목 위계로 구분합니다.
+   2) 밝은 테마 대비(WCAG AA 본문 4.5:1): 토큰 수정(--muted-2·--accent·--violet·
+      --state-ok·--state-warn)은 위 라이트 토큰 블록에, 클래스 단위 미달만 여기.
+      표·배지 경계선은 장식 구분선이라 3:1(비텍스트) 대상은 아니지만, 기존
+      alpha .08(대비 1.18)은 밝은 배경에서 사실상 안 보여 .28(1.86)로 올립니다.
+      3:1을 강제하면 alpha .47 수준의 진한 격자가 필요합니다.
+   ========================================================================== */
+
+/* --- 1) 홈 섹션 리듬·설명 위계 --- */
+body[data-page="hub"] .section { padding: 2.1rem 0 2.2rem; }
+body[data-page="hub"] .section--mine { padding: 1.15rem 0 0.9rem; }
+body[data-page="hub"] .section-head { margin-bottom: 1rem; gap: 0.2rem; }
+body[data-page="hub"] .section-head--compact { margin-bottom: 0.75rem; }
+body[data-page="hub"] .section-sub,
+body[data-page="hub"] .section-head p {
+  margin: 0.1rem 0 0;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+  color: var(--muted);
+}
+@media (max-width: 620px) {
+  body[data-page="hub"] .section { padding: 1.5rem 0 1.6rem; }
+  body[data-page="hub"] .section--mine { padding: 0.8rem 0 0.7rem; }
+  body[data-page="hub"] .section-sub,
+  body[data-page="hub"] .section-head p { font-size: 0.8125rem; }
+}
+
+/* --- 2) 밝은 테마 배지·연한 글자 미달분 --- */
+/* 경고 pill: #b45309은 경고 틴트(rgba(245,158,11,.16) on #f7f8fa) 위 4.23 → #92400e 5.97 */
+html[data-theme="light"] .today-pill--warn,
+html[data-theme="light"] body[data-page="hub"] .today-pill--warn { color: #92400e; }
+/* 검색 통계 배지: 다크용 #ffd166(흰 배경 1.44) → #92400e (틴트 위 6.81) */
+html[data-theme="light"] .quick-result-badge[data-cat="stats"] { color: #92400e; }
+/* 허브 카드 금색 배지·링크: #d8b46c(흰 배경 1.97) → #7c5a1a (6.30, 틴트 위 5.93) */
+html[data-theme="light"] .hub-badge,
+html[data-theme="light"] .hub-card .go { color: #7c5a1a; }
+/* 안내 박스: 다크용 연한 글자(#f2e2bd 1.28 / #d3ecf7 1.23)가 밝은 배경에 그대로 노출 */
+html[data-theme="light"] .notice { color: #5b4a1f; }
+html[data-theme="light"] .notice--info { color: #164e63; }
+/* 게임별 악센트 작은 글자(출시일·CTA·마크·퀵 아이콘): 원색은 흰 카드 위 1.62~3.96.
+   밝은 테마에서만 슬레이트와 섞어 최악(포켓몬 #f5c542) 4.72 이상으로. */
+html[data-theme="light"] .game-card-release,
+html[data-theme="light"] .game-card .go:not(.is-soon),
+html[data-theme="light"] .game-mark {
+  color: color-mix(in srgb, var(--card-accent, var(--accent)) 52%, #0f172a);
+}
+html[data-theme="light"] .qt-ic {
+  color: color-mix(in srgb, var(--qt-accent, var(--accent)) 52%, #0f172a);
+}
+html[data-theme="light"] .pop-card:hover .pop-arrow,
+html[data-theme="light"] .pop-card:focus-within .pop-arrow {
+  color: color-mix(in srgb, var(--pop-accent, var(--accent)) 52%, #0f172a);
+}
+/* 커버 위 어두운 pill 배지: 밝은 테마의 어두운 글자색이 그대로 들어가 안 읽힘 → 밝은 글자 복원 */
+html[data-theme="light"] .game-card-cover-tags .nx-tag--genre { color: #e2e8f0; }
+html[data-theme="light"] .game-card-cover-tags .card-badge--updated { color: #6ee7b7; }
+
+/* --- 3) 밝은 테마 표·배지 경계 가시성 --- */
+html[data-theme="light"] .table-wrap { border-color: rgba(15, 23, 42, 0.28); }
+html[data-theme="light"] table.data th,
+html[data-theme="light"] table.data td { border-bottom-color: rgba(15, 23, 42, 0.28); }
+html[data-theme="light"] .release-list { border-top-color: rgba(15, 23, 42, 0.28); }
+html[data-theme="light"] .release-row { border-bottom-color: rgba(15, 23, 42, 0.28); }
+html[data-theme="light"] .badge { border-color: rgba(15, 23, 42, 0.28); }

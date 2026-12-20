@@ -1241,6 +1241,10 @@
   @media (prefers-reduced-motion: reduce) {
     .gcard, .db-card, .mission-card, .chip, .db-chip { transition: none !important; transform: none !important; }
   }
+  .nx-intro-more { margin-top: 8px; max-width: 68ch; }
+  .nx-intro-more summary { cursor: pointer; font-size: 12px; font-weight: 700; color: var(--text-3, #666); padding-block: 4px; }
+  .nx-intro-more summary:hover { color: var(--text-2, #444); }
+  .nx-intro-more > p { margin: 4px 0 0; font-size: 12.5px; line-height: 1.65; color: var(--text-2, #444); }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -1323,11 +1327,13 @@
       <div class="sp-banner-copy">
         <p class="nx-eyebrow">Ver 1.0 · 잿더미 신데렐라</p>
         <h1>실버 팰리스 <em>공략 허브</em></h1>
-        <p class="sp-banner-lead">
-          1.0 캐릭터 20명의 등급·속성·역할·획득처를 한 표에서 보고, 카드를 눌러 4인 파티를 짭니다.
+        <p class="sp-banner-lead">실버 팰리스 캐릭터 20명 도감·파티 빌더, 보스·게이트 공략과 활력·천장 계산을 한 화면에서 확인하세요.</p>
+        <details class="nx-intro-more">
+          <summary>보스·임무·계산기 안내 자세히</summary>
+          <p>1.0 캐릭터 20명의 등급·속성·역할·획득처를 한 표에서 보고, 카드를 눌러 4인 파티를 짭니다.
           보스 12종의 40% 내성·테너시티와 게이트 8종 임플리먼트 세트는 표 하나로 확인하고,
-          막힌 임무는 이름·화면 문구·초성으로 찾으세요. 활력·천장·쿠폰은 계산기에서 바로 나옵니다.
-        </p>
+          막힌 임무는 이름·화면 문구·초성으로 찾으세요. 활력·천장·쿠폰은 계산기에서 바로 나옵니다.</p>
+        </details>
         <div class="nx-kpis">
           <div><b>2026.12.14</b><span>글로벌 출시</span></div>
           <div><b>20</b><span>캐릭터</span></div>
@@ -1452,12 +1458,15 @@
             </div>
 
             <div id="roster-grid" class="db-grid"></div>
+            <details class="nx-intro-more">
+              <summary>캐릭터 표기 출처·카드 사용법 자세히</summary>
             <p class="db-note">
               등급·속성·역할은 1.0 공개 정보와 커뮤니티 DB(Prydwen·silpal.gg)의 표기를 대조해 적었습니다.
               캐릭터 표식은 자체 제작했습니다. 원화는 <a href="https://silverpalace.elementagames.com/ko-kr/roles" target="_blank" rel="noopener noreferrer">실버 팰리스 공식 캐릭터 소개</a>에서 볼 수 있습니다.
               카드를 누르면 획득처·역할 팁이 담긴 상세 보기가 열립니다. 카드 오른쪽 위 <b>+</b> 를 누르면 파티에 들어가고, 다시 누르면 빠집니다.
               오른쪽 아래 <b>보유</b>를 누르면 가진 캐릭터로 표시되고, <b>내 보유 캐릭터만</b> 필터와 <b>내 보유로 파티 짜기</b>가 그 목록을 씁니다. 보유 표시는 이 브라우저(localStorage <span class="mono">nexa:sp:roster:v1</span>)에만 저장됩니다.
             </p>
+            </details>
           </div>
       </section>
 
