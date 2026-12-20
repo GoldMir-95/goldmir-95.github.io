@@ -39,7 +39,7 @@
     --line-2: rgba(255, 255, 255, 0.17);
     --text: #efe7e1;
     --text-2: #b4a59e;
-    --text-3: #7e716b;
+    --text-3: #8d827c;
     --gold: #e3a03c;          /* 공통 크롬이 쓰는 액센트 토큰 = 잔불빛 금빛 */
     --gold-2: #ffd489;
     --gold-soft: rgba(227, 160, 60, 0.12);
@@ -62,7 +62,7 @@
     --line-2: rgba(42, 26, 14, 0.24);
     --text: #1d1410;
     --text-2: #56463d;
-    --text-3: #7c6b61;
+    --text-3: #76655c;
     --gold: #a8641a;
     --gold-2: #8a4b0d;
     --gold-soft: rgba(168, 100, 26, 0.1);
@@ -104,7 +104,7 @@
   .st-hero-shot { width: 236px; flex: none; margin: 0; }
   .st-hero-shot .st-shotbox { border-radius: 12px; overflow: hidden; border: 1px solid var(--line-2); background: var(--panel-2); aspect-ratio: 16/9; }
   .st-hero-shot img { width: 100%; height: 100%; object-fit: cover; }
-  .st-hero-shot figcaption { margin-top: 5px; font-size: 10px; color: var(--text-3); text-align: right; }
+  .st-hero-shot figcaption { margin-top: 5px; font-size: 11.5px; color: var(--text-3); text-align: right; }
   @media (max-width: 900px) { .st-hero-shot { width: 100%; max-width: 360px; } .st-hero-shot figcaption { text-align: left; } }
 
   /* --------------------------------------------------------- 캐릭터 칩 */
@@ -121,12 +121,12 @@
   .st-chip-mark {
     display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%;
     background: color-mix(in srgb, var(--gold) 16%, transparent);
-    color: var(--gold-2); font-size: 11px; font-weight: 900; letter-spacing: .02em;
+    color: var(--gold-2); font-size: 11.5px; font-weight: 900; letter-spacing: .02em;
   }
   .st-chip.is-on .st-chip-mark { background: color-mix(in srgb, var(--gold) 30%, transparent); }
-  .st-chip-hp { font-family: ui-monospace, Menlo, monospace; font-size: 10px; font-weight: 700; color: var(--text-3); }
+  .st-chip-hp { font-family: ui-monospace, Menlo, monospace; font-size: 11.5px; font-weight: 700; color: var(--text-3); }
   .st-chip-beta {
-    padding: 0 5px; border-radius: 4px; font-size: 9px; font-weight: 900; letter-spacing: .04em;
+    padding: 0 5px; border-radius: 4px; font-size: 10.5px; font-weight: 900; letter-spacing: .04em;
     color: var(--amber); border: 1px solid color-mix(in srgb, var(--amber) 40%, transparent);
     background: color-mix(in srgb, var(--amber) 12%, transparent);
   }
@@ -142,11 +142,11 @@
     color: var(--gold-2); font-size: 21px; font-weight: 900; letter-spacing: -.02em;
   }
   .st-sum-head h3 { font-size: 16px; }
-  .st-sum-head h3 small { margin-left: 6px; font-size: 11px; font-weight: 600; color: var(--text-3); letter-spacing: 0; }
+  .st-sum-head h3 small { margin-left: 6px; font-size: 11.5px; font-weight: 600; color: var(--text-3); letter-spacing: 0; }
   .st-sum-line { margin: 3px 0 0; font-size: 12px; color: var(--text-2); }
   .st-sum-hp { margin-left: auto; text-align: right; flex: none; }
   .st-sum-hp b { display: block; font-size: 21px; font-weight: 800; color: var(--gold-2); line-height: 1.1; font-variant-numeric: tabular-nums; }
-  .st-sum-hp span { font-size: 10px; color: var(--text-3); }
+  .st-sum-hp span { font-size: 11.5px; color: var(--text-3); }
   .st-sum .nx-kv { margin-top: 12px; }
   .st-sum-note {
     margin: 11px 0 0; padding: 9px 11px; border-radius: 10px;
@@ -178,12 +178,12 @@
   .st-cost {
     display: inline-grid; place-items: center; min-width: 19px; height: 19px; border-radius: 50%;
     border: 1px solid var(--line-2); font-family: ui-monospace, Menlo, monospace;
-    font-size: 10.5px; font-weight: 800; color: var(--text-2);
+    font-size: 11.5px; font-weight: 800; color: var(--text-2);
   }
   .st-cardname { font-weight: 700; color: var(--text); }
-  .st-star { color: var(--gold); font-size: 11px; }
+  .st-star { color: var(--gold); font-size: 11.5px; }
   .st-cardtext { font-size: 11.5px; color: var(--text-2); line-height: 1.55; }
-  .st-k { font-size: 10.5px; font-weight: 700; color: var(--text-3); }
+  .st-k { font-size: 11.5px; font-weight: 700; color: var(--text-3); }
   .st-k--power { color: var(--gold); }
   .st-k--attack { color: var(--rose); }
   .st-k--skill { color: #86b7e0; }
@@ -205,14 +205,14 @@
   .st-arch-top .nx-tag { margin-left: auto; }
   .st-arch-win { margin: 0; font-size: 11.4px; line-height: 1.55; color: var(--text-2); }
   .st-arch-cards { display: flex; flex-wrap: wrap; gap: 4px; margin-top: auto; }
-  .st-mini { padding: 1px 6px; border-radius: 5px; background: rgba(255, 255, 255, .05); border: 1px solid var(--line); font-size: 10px; color: var(--text-3); }
+  .st-mini { padding: 1px 6px; border-radius: 5px; background: rgba(255, 255, 255, .05); border: 1px solid var(--line); font-size: 11.5px; color: var(--text-3); }
 
   /* ---------------------------------------------------------------- 빌더 */
   .st-build { display: grid; gap: 11px; }
   .st-build-stats { display: flex; flex-wrap: wrap; gap: 7px; }
   .st-stat {
     display: flex; align-items: baseline; gap: 5px; padding: 5px 10px; border-radius: 8px;
-    border: 1px solid var(--line); background: var(--panel-2); font-size: 11px; color: var(--text-3);
+    border: 1px solid var(--line); background: var(--panel-2); font-size: 11.5px; color: var(--text-3);
   }
   .st-stat b { font-family: ui-monospace, Menlo, monospace; font-size: 13px; font-weight: 800; color: var(--gold-2); }
   .st-pick-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 5px; }
@@ -224,11 +224,11 @@
   }
   .st-pick:hover { border-color: var(--line-2); color: var(--text); }
   .st-pick.is-on { border-color: rgba(227, 160, 60, .5); background: var(--gold-soft); color: var(--gold-2); }
-  .st-pick .st-cost { min-width: 17px; height: 17px; font-size: 10px; }
-  .st-pick small { margin-left: auto; font-size: 9.5px; font-weight: 700; color: var(--text-3); }
+  .st-pick .st-cost { min-width: 17px; height: 17px; font-size: 11.5px; }
+  .st-pick small { margin-left: auto; font-size: 10.5px; font-weight: 700; color: var(--text-3); }
   .st-pick-core { border-style: dashed; }
   .st-build-tip { margin: 0; font-size: 11.8px; line-height: 1.65; color: var(--text-2); }
-  .st-lbl { margin: 0 0 5px; font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); }
+  .st-lbl { margin: 0 0 5px; font-size: 11.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); }
   .st-warn {
     margin: 0; padding: 8px 10px; border-radius: 8px; font-size: 11.4px; line-height: 1.6;
     border: 1px solid color-mix(in srgb, var(--amber) 34%, transparent);
@@ -241,7 +241,7 @@
   .st-tl-row:first-child { border-top: 0; padding-top: 0; }
   .st-tl-row:last-child { padding-bottom: 0; }
   .st-tl-ver { font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; font-weight: 800; color: var(--gold-2); }
-  .st-tl-date { display: block; margin-top: 2px; font-size: 10.5px; color: var(--text-3); }
+  .st-tl-date { display: block; margin-top: 2px; font-size: 11.5px; color: var(--text-3); }
   .st-tl-body h4 { font-size: 13px; }
   .st-tl-body p { margin: 4px 0 0; font-size: 11.8px; line-height: 1.62; color: var(--text-2); }
   .st-tl-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
@@ -261,11 +261,11 @@
   .st-store-txt { display: grid; gap: 3px; min-width: 0; }
   .st-store-txt b { font-size: 14px; line-height: 1.3; color: var(--text); }
   .st-store-txt small { font-size: 11.5px; line-height: 1.4; color: var(--text-2); }
-  .st-store-go { flex: none; font-family: var(--mono); font-size: 10px; letter-spacing: .1em; color: var(--gold-2); text-transform: uppercase; }
+  .st-store-go { flex: none; font-family: var(--mono); font-size: 11.5px; letter-spacing: .1em; color: var(--gold-2); text-transform: uppercase; }
   @media (max-width: 520px) {
     .st-store-link { min-height: 68px; padding: 12px 13px; gap: 8px; }
     .st-store-txt b { font-size: 13.2px; }
-    .st-store-txt small { font-size: 10.8px; }
+    .st-store-txt small { font-size: 11.5px; }
   }
   .st-titleplate {
     display: grid; place-items: center; gap: 4px; text-align: center; overflow: hidden;
@@ -274,12 +274,12 @@
   }
   .st-titleplate-mark { font-size: 44px; font-weight: 800; letter-spacing: -.05em; line-height: 1; color: color-mix(in srgb, var(--gold) 52%, #fff 48%); }
   .st-titleplate-meta { display: grid; gap: 1px; }
-  .st-titleplate-meta small { font-family: var(--mono); font-size: 8.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--text-3); }
+  .st-titleplate-meta small { font-family: var(--mono); font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--text-3); }
   .st-titleplate-meta b { font-size: 12px; color: var(--text-2); }
   .st-shotbox { position: relative; }
   .st-shotbox.is-missing::after {
     content: "공식 이미지 불러오기 실패"; position: absolute; inset: 0; display: grid; place-items: center;
-    font-size: 10px; color: var(--text-3); background: var(--surface-3);
+    font-size: 11.5px; color: var(--text-3); background: var(--surface-3);
   }
   .st-modal { position: fixed; inset: 0; z-index: 120; display: none; place-items: center; background: rgba(4, 2, 6, .86); padding: 18px; }
   .st-modal.open { display: grid; }
@@ -294,12 +294,12 @@
   .st-tip-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(238px, 1fr)); gap: 8px; }
   .st-tip { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel-2); }
   .st-tip b { display: block; font-size: 12px; margin-bottom: 3px; }
-  .st-tip b em { font-style: normal; color: var(--gold); margin-right: 5px; font-family: ui-monospace, Menlo, monospace; font-size: 11px; }
+  .st-tip b em { font-style: normal; color: var(--gold); margin-right: 5px; font-family: ui-monospace, Menlo, monospace; font-size: 11.5px; }
   .st-tip p { margin: 0; font-size: 11.5px; line-height: 1.6; color: var(--text-2); }
   .patchrow { display: flex; align-items: baseline; gap: 7px; padding: 5px 0; font-size: 11.5px; }
   .patchrow + .patchrow { border-top: 1px solid var(--line); }
   .patchrow:first-child { padding-top: 0; }
-  .patchrow b { flex: none; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 10.5px; color: var(--text-3); font-weight: 700; }
+  .patchrow b { flex: none; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 11.5px; color: var(--text-3); font-weight: 700; }
   .patchrow span { color: var(--text-2); }
   .st-mini-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
   .st-mini-list li { position: relative; padding-left: 11px; font-size: 11.6px; line-height: 1.6; color: var(--text-2); }
@@ -308,7 +308,7 @@
   .st-now { display: grid; grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: 7px; }
   .st-now > div { padding: 9px 11px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel-2); }
   .st-now b { display: block; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 14px; font-weight: 800; color: var(--gold-2); }
-  .st-now span { display: block; font-size: 10.5px; color: var(--text-3); }
+  .st-now span { display: block; font-size: 11.5px; color: var(--text-3); }
 
   .foot { border-top: 1px solid var(--line); background: var(--bg-2); padding: 22px 0 30px; }
   .foot-inner { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; justify-content: space-between; }
@@ -318,7 +318,7 @@
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
-<script src="{{BASE}}/assets/js/nexa-image-system.js?v={{BUILD_ID}}"></script>
+<script src="{{BASE}}/assets/js/nexa-image-system.js?v={{BUILD_ID}}" defer></script>
 </head>
 <body>
 
@@ -663,6 +663,8 @@
         </div>
       </div>
     </section>
+    <!-- 정적 사전 렌더링(047-A 확대): 빌드가 요약+도구 목록으로 치환합니다. JS는 이 섹션을 건드리지 않습니다. -->
+    <!--PRERENDER:SUMMARY-->
   </main>
 
   <aside class="nx-rail" aria-label="패치 요약과 공식 스크린샷">

@@ -579,6 +579,17 @@ body[data-page="hub"] .nx-top:not(.is-scrolled) .nx-search-btn { display: none; 
 }
 .nx-linklist a:hover { background: rgba(255, 255, 255, .05); color: var(--text, #e9edf7); }
 .nx-linklist a .nx-sp { margin-left: auto; color: var(--text-3, var(--muted-2)); font-size: 10.5px; font-weight: 700; }
+
+/* 정적 사전 렌더링 요약(046-A) — 빌드가 초기 HTML 에 넣는 허브 요약+도구 목록.
+   JS 렌더링 영역과 겹치지 않게 본문 하단에 두고, 링크 터치 영역은 44px 이상. */
+.prerender-summary-text {
+  margin: 0 0 8px; font-size: 12px; line-height: 1.65; color: var(--text-2, var(--muted));
+}
+.prerender-summary .nx-linklist a { min-height: 44px; box-sizing: border-box; }
+.prerender-summary .nx-note { margin-top: 10px; }
+/* 047-A 확대: main.content 허브(LoL·포켓몬)는 flex gap 이 없어 위 간격을 직접 줍니다.
+   nx-main 허브는 gap 이 이미 있어 적용하지 않습니다. */
+.content > .prerender-summary { margin-top: var(--nx-gap, 16px); }
 .nx-crumb { display: flex; flex-wrap: wrap; gap: 6px; font-size: 11px; color: var(--text-3, var(--muted-2)); margin-bottom: 8px; }
 .nx-crumb a { color: inherit; }
 .nx-crumb a:hover { color: var(--text, #e9edf7); }
@@ -823,4 +834,42 @@ html[data-theme="light"] .nx-tag--wait { color: #b45309; }
 @media (pointer: coarse) {
   .nx-chip, .nx-games a, .nx-mega-btn, .nx-mega-list a, .nx-linklist a,
   .nx-reset, .nx-crumb a, .nx-mega-foot a { min-height: 44px; }
+}
+
+/* 046-B 허브 인라인 CSS 잔존 정리: 터치 하한·390px 넘침 가드.
+   독립 허브의 인라인 <style>이 이 파일보다 뒤에 로드돼 같은 특이도에서는 인라인이 이기므로,
+   개별 허브 값을 일일이 고치는 대신 터치 하한만 !important 로 공통 보장합니다.
+   데스크톱(마우스·넓은 폭) 밀도는 건드리지 않고 coarse 포인터/좁은 폭에서만 적용합니다. */
+img, video, canvas { max-width: 100%; }
+pre { max-width: 100%; overflow-x: auto; }
+@media (pointer: coarse), (max-width: 640px) {
+  button, select, summary, [role="button"], [role="tab"],
+  input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="range"]),
+  a[class*="btn"], a[class*="chip"], a[class*="-link"],
+  nav a, .games a, .topnav a, .foot-links a, .fd-fav-setup a, .co-uses a {
+    min-height: 44px !important;
+  }
+  a[class*="btn"], a[class*="chip"], a[class*="-link"],
+  nav a, .games a, .topnav a, .foot-links a, .fd-fav-setup a, .co-uses a {
+    display: inline-flex; align-items: center;
+  }
+  button[class*="close"], button[class*="clear"], button.icon-btn, button.nav-btn {
+    min-width: 44px !important;
+  }
+  input[type="checkbox"], input[type="radio"] {
+    width: 18px !important; height: 18px !important; flex: none;
+  }
+  label:has(> input[type="checkbox"]), label:has(> input[type="radio"]) {
+    min-height: 44px;
+  }
+  /* iOS 포커스 자동 확대 방지: 텍스트 입력만 16px (select 는 좁은 슬롯 잘림 방지 위해 제외) */
+  input[type="text"], input[type="search"], input[type="number"],
+  input:not([type]), textarea {
+    font-size: 16px !important;
+  }
+}
+@media (max-width: 640px) {
+  /* 390px 가로 넘침 최종 가드. clip 은 스크롤 컨테이너를 만들지 않아 sticky 헤더를 깨지 않습니다.
+     표 내부 가로 스크롤(.nx-table-wrap 등)은 그대로 동작합니다. */
+  html, body { overflow-x: clip; }
 }

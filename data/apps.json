@@ -474,6 +474,25 @@
             "약점",
             "map"
           ]
+        },
+        {
+          "label": {
+            "ko": "초보 · 상황별 가이드",
+            "en": "Beginner & situational guides",
+            "zh-Hant": "新手與情境指南"
+          },
+          "href": "#tab-guide",
+          "cat": "guide",
+          "aliases": [
+            "가이드",
+            "초보",
+            "공략",
+            "파밍",
+            "탈출",
+            "추천 로드아웃",
+            "guide",
+            "beginner"
+          ]
         }
       ]
     },
@@ -562,7 +581,7 @@
           ]
         }
       ],
-      "updated": "2026-12-15"
+      "updated": "2026-12-20"
     },
     "genshin": {
       "name": {
@@ -706,7 +725,7 @@
           ]
         }
       ],
-      "updated": "2026-12-15"
+      "updated": "2026-12-20"
     },
     "maplestory": {
       "name": {
@@ -869,7 +888,7 @@
         "data": "live"
       },
       "since": "2026-12-15",
-      "updated": "2026-12-17",
+      "updated": "2026-12-20",
       "aliases": [
         "리딤 코드",
         "리딤코드",
@@ -947,7 +966,7 @@
         "data": "live"
       },
       "since": "2026-12-15",
-      "updated": "2026-12-17",
+      "updated": "2026-12-20",
       "aliases": [
         "게임 캘린더",
         "게임 일정",
