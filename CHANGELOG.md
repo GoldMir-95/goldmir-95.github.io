@@ -1,5 +1,15 @@
 # CHANGELOG — NEXA 릴리스 이력
 
+## 2026-12-20 · 043-E 후속 — 원신 i18n/허브 버전 일치 · 전 게임 메타 대조 · `/my/#tab-tasks` 착지 (기준 047 `2f013a01`)
+
+- **PR #79(042-E) 작업분을 047 기준 위로 통합 포함** — 쿠폰 대조·캘린더/피드/MY 동기화·check_coupon_consistency를 047(`2f013a01`) 위에 병합.
+- **원신 버전 일치**: i18n `hub.genshin.release`가 `버전 7.2 기준`으로 낡아 홈 카드·사전 렌더링 요약이 허브 히어로(`Ver 7.3`)와 어긋나던 것을 3언어 모두 7.3으로 갱신(`버전 7.3 기준` / `Based on Version 7.3` / `資料依據 7.3 版本`). 공식 7.3 「그녀가 사랑한 세상」 2026-12-16 적용 확인(https://genshin.hoyoverse.com/ko/news/detail/168359). 티어·육성 데이터 기준은 7.2(2026-12-15 대조)로 허브가 분리 표기 유지.
+- **전 게임(14개) 메타 대조**: LoL 26.24 · TFT 19.2 · 포켓몬 챔피언스 시즌 M-9/레귤레이션 M-D · 실버 팰리스 1.0(12-14 출시) · ARC Raiders 2.10.0 · 명조 3.8 · 원신 7.3 · 스타레일 4.7 · 메이플 1.2.422 · 스파이어 2 v0.111.1/v0.115.0 · ANANTA 2027-01-15 · 팰월드 모바일·DED.NET 2027 · GTA 6 2026-11-19 공식 출처로 재확인. 포켓몬·메이플 i18n release를 허브 표기와 같은 최신 기준으로 맞추고, TFT 허브 정적 요약(`#tft-sum`)의 낡은 `9종·집계 19.1`을 실제 데이터(`11종·증강 20종·집계 19.2`)로 정정, 피드 바로가기의 원신 7.2→7.3·TFT 19.1→19.2 표기 수정.
+- **`/my/#tab-tasks` 착지 검증**: 홈의 `내 게임 오늘 할 것` 링크 클릭·직접 해시 진입·해시체인지 모두 `tab-tasks` 활성·`panel-tasks` 표시·첫 숙제 항목이 고정 탭바 아래(124px > 111px)에 착지, 즐겨찾기 2게임 시 17개 체크 표시, 390×844·1280×800 넘침 0·콘솔 오류 0(외부 giscus 404 제외). 버그 없음.
+- **사전 렌더링 제외 확인**: calendar·feed·my(및 silver-palace)에 자리표시자·`data-prerender-summary` 없음. 10개 허브 3언어/사전 렌더링 요약은 최신 버전 기준으로 일치.
+- **테스트**: `tests/037e/verify_feed_empty_037e.py` 기대값을 12-20 재확인(p-code·s-maint)에 맞춰 동기화(65건 통과). `tests/042e/verify_042e_sync.py` 43건 · 035e/036e/034e/037e/코드센터/게임자료 검증 통과.
+- **검증**: `build.py --clean` · `check_build.py` 오류 0/경고 0 · `tests/run_js_tests.py` 전체 통과 · Playwright 26/26 통과.
+
 ## 2026-12-20 · 047 통합 (기준 integration `3e5805e8`)
 
 - **사전 렌더링 확대(A)**: TFT 파일럿을 9개 허브(genshin·wuwa·starrail·codes·lol·pokemon·arc-raiders·maplestory·sts2)까지 확대해 총 10/14. 초기 HTML에 요약·도구 링크·noscript 생성(허브당 가시 텍스트 +158~196자), 제외 4개(calendar·feed·my·silver-palace)는 무변화.
