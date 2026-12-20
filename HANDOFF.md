@@ -1,5 +1,16 @@
 # HANDOFF.md — 다음 AI가 30초 안에 이어받는 문서
 
+## 2026-12-20 · 050 ARC Raiders 허브 전면 개선
+
+기준 HEAD `2f013a01`(047 병합). 참고 사이트(arcraidershub.com) 구조·정보설계만 참고, 콘텐츠·이미지 복사 없음.
+
+- 무기 행: 한줄 설명 `one`(26종, 기존 note 도출), 장갑 효과성 배지(AMMO.armor: heavy/energy/launcher=hi, medium=mid, light/shotgun=lo — 분포 10/8/8), 핵심 스펙(탄창·개조 슬롯·헤드·탄약 무게/스택). 장갑 효과 필터, 비교표·모달 동기화. 무기 무게는 데이터 없어 미표시.
+- 가이드 탭(`#tab-guide`): 초보·상황별(솔로 Anvil/Stitcher, 파밍 Ferro/Stitcher+Looting Mk.2, PvP Tempest/Vulcano, ARC Hullcracker/Bettina)·파밍·탈출. 프리셋 `PRESETS`+`applyPreset()`가 플래너에 저장까지 수행. 가이드 카드 문구와 프리셋 값은 테스트로 동기화 검사.
+- 빠른 진입 4종 + 섹션 앵커(`ANCHOR_TAB`/`routeHash`): 앵커 해시는 소속 탭 전환 후 스크롤. 모르는 해시는 기존 탭 유지(모달 히스토리와 무충돌).
+- 등록: build.py mods, i18n `hub.arc-raiders.mod.guide` 3언어, apps.json tools(사전 렌더링 도구 링크 4종으로 증가).
+- 검증: build --clean, check_build 오류 0·경고 0, JS 테스트 전체, 050 node 테스트 80건. 실브라우저 390/1280 육안·콘솔은 미검증 — 배포 전 화면 확인 필요.
+- 남은 일: Embark 이미지 허가 답변 확인(기존), 무기 자체 무게는 위키 표 확인 시에만 추가.
+
 ## 2026-12-20 · 047 통합 (사전 렌더링 확대 · 홈 가독성 · 성능 지연 로딩)
 
 기준 `integration/026-home-tools` `3e5805e8`(046 병합 후). A/B/C 3묶음 통합 PR이며 병합·배포 여부는 PR/원격 상태를 기준으로 확인한다.

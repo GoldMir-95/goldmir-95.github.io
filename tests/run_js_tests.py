@@ -2229,7 +2229,7 @@ def run_hub_scroll_restoration() -> int:
         ("lol", ["mayhem", "augments", "solo", "lck"], "mayhem", "augments", "lol"),
         ("pokemon", ["rank", "type", "stat", "team"], "rank", "type", "std"),
         ("maplestory", ["jobs", "boss", "starforce"], "jobs", "boss", "std"),
-        ("arc-raiders", ["weapons", "planner", "maps"], "weapons", "planner", "std"),
+        ("arc-raiders", ["weapons", "planner", "maps", "guide"], "weapons", "planner", "std"),  # 050 가이드 탭
         ("tft", ["decks", "items", "aug"], "decks", "items", "std"),
         ("sts2", ["cards", "builds", "patch"], "cards", "builds", "std"),
     ]
@@ -3467,18 +3467,17 @@ def run_lol_tft_item_names_024a() -> int:
         if len(hit_btns) != 11 or any("dk-item" in b or "<button" in b.split(">", 1)[1] for b in hit_btns):
             problems.append("tft: 상세 버튼 안에 아이템 버튼이 중첩됨")
         # 아이템 버튼: 캐리(없으면 첫 장착 유닛) 아이템 최대 3개를 중복 묶음 후 표시.
-        # 19.2 데이터 재계산 — 애쉬 덱은 장착 아이템 없음(0), 키아나는 정의의 손길 ×2 묶음으로 2,
-        # 나머지 9개 덱은 각 3 → 0 + 2 + 9×3 = 29
+        # 049 가이드 데이터 재계산 — 11덱 모두 캐리 아이템 3개, 키아나는 정의의 손길 ×2 묶음으로 2 → 10×3+2=32
         item_total = rows.count('class="dk-item"')
-        if item_total != 29:
-            problems.append(f"tft: 아이템 버튼 수 불일치(중복 묶음 후 29 기대, {item_total})")
-        if rows.count('data-item-deck="ashe"') != 0:
-            problems.append("tft: 장착 아이템 없는 애쉬 덱에 아이템 버튼이 표시됨")
+        if item_total != 32:
+            problems.append(f"tft: 아이템 버튼 수 불일치(중복 묶음 후 32 기대, {item_total})")
+        if rows.count('data-item-deck="ashe"') != 3:
+            problems.append("tft: 애쉬 덱 캐리 아이템 버튼 3개 불일치")
         first_titem = re.search(r'<button type="button" class="dk-item"[^>]*>', rows)
         if not first_titem or "title=" in first_titem.group(0):
             problems.append("tft: 아이템 버튼이 title 속성에 의존")
         # PR #33 유지: 공식 Data Dragon TFT 아이템 아이콘을 실제 <img>로 렌더
-        if 'tft-item/DA_GargoyleStoneplate.png' not in rows or 'tft-item/DA_HandOfJustice.png' not in rows:
+        if 'tft-item/DA_InfinityEdge.png' not in rows or 'tft-item/DA_HandOfJustice.png' not in rows:
             problems.append("tft: 공식 TFT 아이템 아이콘 이미지가 렌더되지 않음")
         # 2) 중복 장착은 수량으로 묶고(19.2에서는 키아나 정의의 손길 ×2가 유일한 중복), 전체 이름 표기
         if rows.count('data-item-deck="qiyana"') != 2 or rows.count('>×2</span>') != 1:
@@ -3611,6 +3610,56 @@ def run_personal_patterns_045a() -> int:
     return 0 if not problems else 1
 
 
+
+def run_arc_hub_050() -> int:
+    """050 ARC 허브: 한줄 설명·장갑 효과성·핵심 스펙·가이드 탭·빠른 진입 회귀.
+
+    상세 검사는 tests/050/arc-hub/arc-hub.test.js (node) 가 맡고, 여기서는
+    CI 게이트에서 같은 계약의 핵심만 확인합니다.
+    """
+    problems = []
+    arc = (ROOT / "site" / "extra" / "arc-raiders" / "index.html").read_text(encoding="utf-8")
+    m = re.search(r'<script id="arc-data" type="application/json">(.*?)</script>', arc, re.S)
+    weapons = json.loads(m.group(1))["weapons"] if m else []
+    if len(weapons) != 26 or not all(10 <= len(w.get("one", "")) <= 60 for w in weapons):
+        problems.append("050 무기 26종 한줄 설명(one) 누락·길이 이상")
+    armor_of = {"light": "lo", "shotgun": "lo", "medium": "mid",
+                "heavy": "hi", "energy": "hi", "launcher": "hi"}
+    for ammo, armor in armor_of.items():
+        if not re.search(ammo + r":\s+\{[^}]*armor: '" + armor + "'", arc):
+            problems.append(f"050 탄약 {ammo} 장갑 효과성 {armor} 누락")
+    for needle in ("장갑에 매우 효과적", "장갑에 다소 효과적", "장갑에 약함",
+                   'class="wdesc"', "armorBadge(w)", "slotText(w)", "ammoSpec(w)",
+                   'id="f-armor"', "function setArmor", "['장갑 효과성'", "['탄약 무게'",
+                   'id="tab-guide"', 'id="view-guide"', "['weapons', 'planner', 'maps', 'guide']",
+                   'id="guide-beginner"', 'id="guide-loadouts"', 'id="guide-farming"',
+                   'id="guide-extract"', "function applyPreset", "window.applyPreset = applyPreset",
+                   'href="#weapons-table"', 'href="#planner-form"', 'href="#maps-list"',
+                   'href="#guide-beginner"', "var ANCHOR_TAB", "function routeHash",
+                   "무기 자체 무게는 위키 표에 없어 표시하지 않고"):
+        if needle not in arc:
+            problems.append(f"050 ARC 허브 누락: {needle}")
+    for key in ("solo", "farming", "pvp", "arc"):
+        if f"applyPreset('{key}')" not in arc:
+            problems.append(f"050 가이드 프리셋 버튼 누락: {key}")
+    build = (ROOT / "scripts" / "build.py").read_text(encoding="utf-8")
+    if '("hub.arc-raiders.mod.guide", "#tab-guide")' not in build:
+        problems.append("050 build.py 가이드 모듈 등록 누락")
+    i18n = json.loads((ROOT / "data" / "i18n.json").read_text(encoding="utf-8"))["strings"]
+    guide_key = i18n.get("hub.arc-raiders.mod.guide", {})
+    if not all(guide_key.get(lang) for lang in ("ko", "en", "zh-Hant")):
+        problems.append("050 i18n 가이드 모듈 3언어 누락")
+    apps = json.loads((ROOT / "data" / "apps.json").read_text(encoding="utf-8"))["apps"]
+    if not any(t.get("href") == "#tab-guide" for t in apps["arc-raiders"]["tools"]):
+        problems.append("050 apps.json 가이드 도구 등록 누락")
+    if re.search(r'<script[^>]*src="[^"]*arc-hub-images\.js', arc):
+        problems.append("050 허브 이미지 지연 로딩 깨짐(초기 script 태그)")
+    print(f"[js] 050 ARC 허브 — 무기 {len(weapons)}종 한줄 설명·장갑 효과성·가이드·빠른 진입 확인")
+    for problem in problems:
+        print(f"[js] 실패: {problem}", file=sys.stderr)
+    return 0 if not problems else 1
+
+
 def main() -> int:
     codes = [
         run_calculator(), run_characters_filter(), run_map_filter(), run_search_filter(),
@@ -3620,7 +3669,7 @@ def main() -> int:
         run_hub_tools(), run_app(), run_ux_regressions(), run_hub_scroll_restoration(),
         run_home_v2_regressions(), run_home_v3_final_regressions(),
         run_feed_personalization(), run_game_data_v1(), run_pokemon_arc_ux_023a(),
-        run_lol_tft_item_names_024a(), run_personal_patterns_045a(),
+        run_lol_tft_item_names_024a(), run_personal_patterns_045a(), run_arc_hub_050(),
     ]
     if any(codes):
         print("[js] 일부 테스트 실패", file=sys.stderr)

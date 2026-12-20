@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>아크 레이더스 무기 티어 · 로드아웃 플래너 | 맵·ARC 공략 2.10.0</title>
-<meta name="description" content="아크 레이더스(ARC Raiders) 2.10.0 기준 무기 26종 티어·비교표(사거리·클래스·탄약 필터), 출격 로드아웃 플래너와 체크리스트, 맵 7종 해금·탈출 정리, ARC 적 26종 약점 공략을 한 화면에 모았습니다." />
+<meta name="description" content="아크 레이더스(ARC Raiders) 2.10.0 기준 무기 26종 티어·비교표(한줄 설명·ARC 장갑판 효과성·핵심 스펙), 출격 로드아웃 플래너와 체크리스트, 맵 7종·ARC 적 26종 공략, 초보·상황별 추천 로드아웃 가이드를 한 화면에 모았습니다." />
 <!-- NEXA 애드센스 -->
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5619557886268899" crossorigin="anonymous"></script>
 <link rel="canonical" href="{{ORIGIN}}{{BASE}}/arc-raiders/">
@@ -14,13 +14,13 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="NEXA">
 <meta property="og:title" content="아크 레이더스 무기 티어 · 로드아웃 플래너">
-<meta property="og:description" content="무기 26종 티어·비교표, 출격 로드아웃 플래너, 맵 7종과 ARC 26종 약점 공략. 2.10.0 기준.">
+<meta property="og:description" content="무기 26종 티어·장갑 효과성·핵심 스펙, 로드아웃 플래너, 맵 7종과 ARC 26종 공략, 초보·상황별 가이드. 2.10.0 기준.">
 <meta property="og:url" content="{{ORIGIN}}{{BASE}}/arc-raiders/">
 <meta property="og:image" content="{{ORIGIN}}{{BASE}}/assets/img/og.png">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0b0d10">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"NEXA 아크 레이더스 무기·로드아웃 허브","url":"{{ORIGIN}}{{BASE}}/arc-raiders/","applicationCategory":"GameApplication","inLanguage":"ko","description":"아크 레이더스 2.10.0 기준 무기 26종 티어·비교표와 출격 로드아웃 플래너, 맵·ARC 적 공략을 한 화면에 모은 비공식 정보 허브입니다.","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"publisher":{"@type":"Organization","name":"NEXA","url":"{{ORIGIN}}{{BASE}}/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"NEXA","item":"{{ORIGIN}}{{BASE}}/"},{"@type":"ListItem","position":2,"name":"아크 레이더스","item":"{{ORIGIN}}{{BASE}}/arc-raiders/"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"NEXA 아크 레이더스 무기·로드아웃 허브","url":"{{ORIGIN}}{{BASE}}/arc-raiders/","applicationCategory":"GameApplication","inLanguage":"ko","description":"아크 레이더스 2.10.0 기준 무기 26종 티어·비교표와 출격 로드아웃 플래너, 맵·ARC 적 공략, 초보·상황별 가이드를 한 화면에 모은 비공식 정보 허브입니다.","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"publisher":{"@type":"Organization","name":"NEXA","url":"{{ORIGIN}}{{BASE}}/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"NEXA","item":"{{ORIGIN}}{{BASE}}/"},{"@type":"ListItem","position":2,"name":"아크 레이더스","item":"{{ORIGIN}}{{BASE}}/arc-raiders/"}]}]}</script>
 <style>
   /* ==========================================================================
      아크 레이더스 허브 — NEXA 독립 앱 시트
@@ -375,6 +375,48 @@
   .arc-intro h1 { margin: 0; font-size: clamp(18px, 2vw, 24px); }
   .arc-intro summary { cursor: pointer; font-size: 13px; padding-block: 10px; }
   .arc-intro p { margin: 0 0 8px; font-size: 13px; }
+
+  /* ------------------------------------------------ 050: 빠른 진입 · 장갑 배지 · 가이드 */
+  .nx-card[id], .guide-sec[id] { scroll-margin-top: 118px; }
+  .quick-entry { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 4px 0 12px; }
+  .qe-card {
+    display: block; padding: 10px 12px; border-radius: 11px; border: 1px solid var(--line);
+    background: var(--panel); min-height: 44px;
+  }
+  .qe-card:hover { border-color: var(--line-2); background: var(--panel-2); color: inherit; }
+  .qe-card strong { display: block; font-size: 13.5px; font-weight: 800; color: var(--gold-2); }
+  .qe-card span { display: block; margin-top: 2px; font-size: 11.5px; line-height: 1.45; color: var(--text-3); }
+  @media (max-width: 760px) { .quick-entry { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .armor { padding: 1px 6px; border-radius: 5px; font-size: 10.5px; font-weight: 800; letter-spacing: .02em; white-space: nowrap; }
+  .armor.hi { background: var(--teal-soft); color: var(--teal); }
+  .armor.mid { background: var(--gold-soft); color: var(--gold-2); }
+  .armor.lo { background: var(--red-soft); color: var(--red); }
+  .wname small.wdesc { font-size: 12px; color: var(--text-2); line-height: 1.45; }
+  .wname small.wspec { font-variant-numeric: tabular-nums; }
+  .guide-nav { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  .guide-nav a {
+    padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line);
+    font-size: 12px; font-weight: 700; color: var(--text-2); min-height: 32px;
+    display: inline-flex; align-items: center;
+  }
+  .guide-nav a:hover { color: var(--gold-2); border-color: var(--line-2); }
+  .g-steps { display: grid; gap: 8px; }
+  .g-steps li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 8px; font-size: 12.5px; line-height: 1.6; color: var(--text-2); }
+  .g-steps li b.n {
+    display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%;
+    background: var(--gold-soft); color: var(--gold-2); font-size: 11.5px; font-weight: 800;
+  }
+  .g-steps strong { color: var(--text); }
+  .load-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 760px) { .load-grid { grid-template-columns: 1fr; } }
+  .load-card { border: 1px solid var(--line); border-radius: 11px; padding: 11px 12px; background: var(--panel-2); }
+  .load-card h3 { font-size: 14px; }
+  .load-card .why { margin-top: 5px; font-size: 12px; line-height: 1.6; color: var(--text-2); }
+  .load-card .btn { margin-top: 9px; width: 100%; min-height: 40px; }
+  .g-list { display: grid; gap: 5px; }
+  .g-list li { position: relative; padding-left: 12px; font-size: 12.5px; line-height: 1.6; color: var(--text-2); }
+  .g-list li::before { content: ""; position: absolute; left: 2px; top: .6em; width: 4px; height: 4px; border-radius: 50%; background: var(--gold); }
+  .g-list strong { color: var(--text); }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -411,6 +453,7 @@
       <button type="button" class="nx-tab" role="tab" id="tab-weapons" aria-selected="true" aria-controls="view-weapons" onclick="setTab('weapons')">무기 · 장비 <small>26종</small></button>
       <button type="button" class="nx-tab" role="tab" id="tab-planner" aria-selected="false" aria-controls="view-planner" onclick="setTab('planner')">로드아웃 플래너 <small>체크리스트</small></button>
       <button type="button" class="nx-tab" role="tab" id="tab-maps" aria-selected="false" aria-controls="view-maps" onclick="setTab('maps')">맵 · ARC <small>7맵 · 26종</small></button>
+      <button type="button" class="nx-tab" role="tab" id="tab-guide" aria-selected="false" aria-controls="view-guide" onclick="setTab('guide')">가이드 <small>초보 · 상황별</small></button>
     </div>
     <span class="nx-tabbar-meta is-text mono">2.10.0 · 2026-12-15 기준</span>
   </div>
@@ -425,6 +468,12 @@
       <p>PC(Steam·Epic) · PS5 · Xbox X|S · 라운드 30분</p>
       <p>무기 수치는 ARC Raiders 위키, 티어는 커뮤니티 집계 기반입니다.</p>
     </details>
+    <nav class="quick-entry" aria-label="목적별 빠른 진입">
+      <a class="qe-card" href="#weapons-table"><strong>무기 고르기</strong><span>26종 한줄 설명 · 장갑 효과성 · 핵심 스펙 비교</span></a>
+      <a class="qe-card" href="#planner-form"><strong>로드아웃 짜기</strong><span>증강·방패·무기 무게와 출격 체크리스트</span></a>
+      <a class="qe-card" href="#maps-list"><strong>맵 · 적 공략</strong><span>맵 7종 해금·탈출, ARC 26종 약점</span></a>
+      <a class="qe-card" href="#guide-beginner"><strong>초보 가이드</strong><span>첫 판부터 상황별 추천 로드아웃까지</span></a>
+    </nav>
   </div>
 </section>
 
@@ -433,7 +482,7 @@
 
     <!-- ============================ 무기 · 장비 ============================ -->
     <section class="nx-panel" id="view-weapons" role="tabpanel" aria-labelledby="tab-weapons">
-      <div class="nx-card">
+      <div class="nx-card" id="weapons-table">
         <div class="nx-ch">
           <h2>무기 티어 · 비교표</h2>
           <small>행은 상세 · 오른쪽 ＋ 비교는 비교 담기</small>
@@ -443,6 +492,7 @@
           <div class="fgroup" id="f-range" role="group" aria-label="사거리 필터"></div>
           <div class="fgroup" id="f-class" role="group" aria-label="클래스 필터"></div>
           <div class="fgroup" id="f-ammo" role="group" aria-label="탄약 필터"></div>
+          <div class="fgroup" id="f-armor" role="group" aria-label="ARC 장갑판 효과성 필터"></div>
           <div class="fgroup" id="f-sort" role="group" aria-label="정렬"></div>
           <label class="search">
             <span aria-hidden="true">⌕</span>
@@ -470,11 +520,11 @@
         </div>
         <div id="wrows"></div>
         <div style="padding:11px 14px 13px">
-          <p class="note">피해·연사·탄창·사거리 숫자는 ARC Raiders 위키의 무기 표를 그대로 옮겼고, 관통 등급은 탄약 종류 규칙(경량 &lt; 산탄 &lt; 중형 &lt; 중량 &lt; 런처)에 따릅니다. <b>PvE/PvP 티어</b>는 2.9.0 기준 커뮤니티 집계(RATWATCH.GG·gamer-guides 등)를 종합한 값이라 매체마다 한 칸씩 다를 수 있습니다. 2.9.0은 명중 판정만 손봐 무기 피해·연사는 바뀌지 않았습니다.</p>
+          <p class="note">피해·연사·탄창·사거리 숫자는 ARC Raiders 위키의 무기 표를 그대로 옮겼고, 관통 등급은 탄약 종류 규칙(경량 &lt; 산탄 &lt; 중형 &lt; 중량 &lt; 런처)에 따릅니다. <b>장갑 효과성 배지</b>는 이 관통 등급을 3단계로 묶은 값입니다 — 중량·에너지·런처는 '매우 효과적', 중형은 '다소 효과적', 경량·산탄은 '약함'(장갑판은 중형탄 이상만 박힙니다). 무기 자체 무게는 위키 표에 없어 표시하지 않고, 대신 탄약 1발 무게와 스택을 적었습니다. <b>PvE/PvP 티어</b>는 2.9.0 기준 커뮤니티 집계(RATWATCH.GG·gamer-guides 등)를 종합한 값이라 매체마다 한 칸씩 다를 수 있습니다. 2.9.0은 명중 판정만 손봐 무기 피해·연사는 바뀌지 않았습니다.</p>
         </div>
       </div>
 
-      <div class="nx-card">
+      <div class="nx-card" id="gear">
         <div class="nx-ch">
           <h2>방패 · 증강 · 퀵유즈</h2>
           <small>무기는 탄만 있으면 되지만, 방패는 증강이 받쳐 줘야 합니다</small>
@@ -510,7 +560,7 @@
 
     <!-- ============================ 로드아웃 플래너 ============================ -->
     <section class="nx-panel" id="view-planner" role="tabpanel" aria-labelledby="tab-planner" hidden>
-      <div class="nx-card">
+      <div class="nx-card" id="planner-form">
         <div class="nx-ch">
           <h2>출격 로드아웃</h2>
           <small>고르면 이 브라우저에 저장됩니다</small>
@@ -545,7 +595,7 @@
         </div>
       </div>
 
-      <div class="nx-card">
+      <div class="nx-card" id="checklist">
         <div class="nx-ch">
           <h2>출격 · 귀환 체크리스트</h2>
           <small>스퍼란자에서 나가기 전에 위에서부터</small>
@@ -563,7 +613,7 @@
 
     <!-- ============================ 맵 · ARC ============================ -->
     <section class="nx-panel" id="view-maps" role="tabpanel" aria-labelledby="tab-maps" hidden>
-      <div class="nx-card">
+      <div class="nx-card" id="maps-list">
         <div class="nx-ch">
           <h2>맵 7종 · 해금과 탈출</h2>
           <small>플레이 판수로 열립니다 · 라운드 최대 30분</small>
@@ -574,7 +624,7 @@
         </div>
       </div>
 
-      <div class="nx-card">
+      <div class="nx-card" id="arc-list">
         <div class="nx-ch">
           <h2>ARC 적 공략</h2>
           <small>스캐너 불빛 색으로 상태를 읽고, 약점부터</small>
@@ -586,6 +636,132 @@
         <div class="arc-grid" id="arc-grid"></div>
         <div style="padding:0 14px 13px">
           <p class="note"><b>관통 규칙</b> — 무광 흰색(비장갑)은 모든 탄이 통하고, 광택 나는 진회색(장갑)은 중형 이상만 박힙니다. 무광 노란색 약점은 본체에 직접 피해가 들어가니 항상 최우선. 2.9.0부터 <b>피해를 입은 ARC는 스턴에 더 취약</b>해지고, 부위 파괴 연출·판정이 강해졌습니다.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================ 가이드 ============================ -->
+    <section class="nx-panel" id="view-guide" role="tabpanel" aria-labelledby="tab-guide" hidden>
+      <div class="nx-card">
+        <div class="nx-ch">
+          <h2>가이드</h2>
+          <small>이 허브의 무기·맵·ARC 데이터로만 정리했습니다</small>
+        </div>
+        <nav class="guide-nav" aria-label="가이드 목차">
+          <a href="#guide-beginner">초보 가이드</a>
+          <a href="#guide-loadouts">상황별 추천 로드아웃</a>
+          <a href="#guide-farming">파밍 팁</a>
+          <a href="#guide-extract">탈출 팁</a>
+        </nav>
+        <div class="nx-cb">
+          <p class="note">근거: 무기·탄약·증강 수치는 ARC Raiders 위키 표, 버전·컨디션은 공식 패치 노트(2.9.0 · 2.10.0), PvE/PvP 티어는 커뮤니티 집계(RATWATCH.GG·gamer-guides 등) 종합입니다. 추천 조합은 이 데이터에서 고른 편집 판단이라 정답이 아니며, 잃어도 되는 장비부터 익히는 쪽을 권합니다.</p>
+        </div>
+      </div>
+
+      <div class="nx-card guide-sec" id="guide-beginner">
+        <div class="nx-ch"><h2>초보 가이드 — 첫 10판</h2><small>죽어도 잃을 게 적은 세팅부터</small></div>
+        <div class="nx-cb">
+          <ol class="g-steps">
+            <li><b class="n">1</b><span><strong>첫 판은 Dam Battlegrounds.</strong> 해금 조건이 없는 시작 맵입니다. 휴전(Ceasefire) 컨디션이 걸린 맵이 있으면 레이더끼리 피해를 줄 수 없어 ARC만 상대하며 연습하기 좋습니다.</span></li>
+            <li><b class="n">2</b><span><strong>잃어도 되는 무기부터.</strong> Ferro·Stitcher·Kettle은 블루프린트 없이 Gunsmith I에서 제작됩니다. Ferro(중량탄·피해 40)는 장갑 관통이 되고, Stitcher(경량탄 연사)는 실내 교전·보조용입니다.</span></li>
+            <li><b class="n">3</b><span><strong>방패는 체력이 아니라 경감입니다.</strong> Light Shield는 충전 40·경감 40%에 이속 패널티가 없습니다. 충전이 1이라도 남아 있으면 한 방은 똑같이 경감되니, 실드 리차저를 밴디지보다 먼저 챙기세요.</span></li>
+            <li><b class="n">4</b><span><strong>스캐너 불빛 색으로 상태를 읽으세요.</strong> 파랑=순찰, 노랑=수색, 빨강=교전. 노랑에서 엄폐하면 대개 순찰로 돌아갑니다.</span></li>
+            <li><b class="n">5</b><span><strong>약점부터 쏘세요.</strong> 무광 노란 약점 &gt; 비장갑 흰색 &gt; 장갑 회색 순서입니다. 장갑판은 중형탄 이상만 박히니, 경량탄 무기로 장갑을 긁지 마세요 — 무기 목록의 장갑 효과성 배지가 이 기준입니다.</span></li>
+            <li><b class="n">6</b><span><strong>Snitch·Spotter는 발견 즉시.</strong> Snitch는 증원을 방송하고 Spotter는 Bombardier 포격을 유도합니다. 둘 다 스러스터가 약점입니다.</span></li>
+            <li><b class="n">7</b><span><strong>탈출 지점은 400m 안에서 확인.</strong> HUD 상단에 뜨는 순간 위치와 마감 시간을 같이 보세요. 라운드는 최대 30분이고, 시간이 지나면 추출 지점이 하나씩 닫힙니다.</span></li>
+          </ol>
+          <div class="pl-actions">
+            <button type="button" class="btn btn-accent" onclick="applyBeginner(true)">초보 추천 세팅을 플래너에 넣기</button>
+            <a class="btn" href="#checklist">출격 체크리스트 보기</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="nx-card guide-sec" id="guide-loadouts">
+        <div class="nx-ch"><h2>상황별 추천 로드아웃</h2><small>버튼을 누르면 플래너에 그대로 들어갑니다</small></div>
+        <div class="nx-cb">
+          <div class="load-grid">
+            <article class="load-card">
+              <h3>솔로</h3>
+              <ul class="rail-load">
+                <li><b>증강</b><span>Combat Mk.1 (한도 45 · 16칸)</span></li>
+                <li><b>방패</b><span>Medium Shield (충전 70 · 경감 42.5%)</span></li>
+                <li><b>주무기</b><span>Anvil (중량탄 · PvE S / PvP S)</span></li>
+                <li><b>보조</b><span>Stitcher (경량탄 · PvP A)</span></li>
+                <li><b>퀵유즈</b><span>밴디지 · 실드 리차저 · 연막 · 레이더 해치 키</span></li>
+              </ul>
+              <p class="why">Anvil은 PvP·PvE 양쪽 S인 유일한 무기라 혼자서 레이더와 ARC를 모두 상대할 때 기준이 됩니다. 연막은 추적을 끊는 이탈용, 해치 키는 타이머 없는 탈출구용입니다.</p>
+              <button type="button" class="btn btn-accent" onclick="applyPreset('solo')">플래너에 넣기</button>
+            </article>
+            <article class="load-card">
+              <h3>파밍</h3>
+              <ul class="rail-load">
+                <li><b>증강</b><span>Looting Mk.2 (한도 60 · 22칸)</span></li>
+                <li><b>방패</b><span>Light Shield (충전 40 · 경감 40%)</span></li>
+                <li><b>주무기</b><span>Ferro (중량탄 · PvE A / PvP A)</span></li>
+                <li><b>보조</b><span>Stitcher (경량탄 · PvP A)</span></li>
+                <li><b>퀵유즈</b><span>밴디지 · 실드 리차저 · 라이더 툴 · 레이더 해치 키</span></li>
+              </ul>
+              <p class="why">인벤 22칸으로 이 허브 증강 중 가장 많이 담습니다. Ferro·Stitcher는 블루프린트 없이 제작돼 죽어도 타격이 작고, 라이더 툴이 있어야 잠긴 방과 ARC 프로브를 엽니다.</p>
+              <button type="button" class="btn btn-accent" onclick="applyPreset('farming')">플래너에 넣기</button>
+            </article>
+            <article class="load-card">
+              <h3>PvP</h3>
+              <ul class="rail-load">
+                <li><b>증강</b><span>Combat Mk.2 (한도 55 · 18칸)</span></li>
+                <li><b>방패</b><span>Heavy Shield (충전 90 · 경감 52.5% · 이속 -10%)</span></li>
+                <li><b>주무기</b><span>Tempest (중형탄 · PvP S)</span></li>
+                <li><b>보조</b><span>Vulcano (산탄 · PvP S)</span></li>
+                <li><b>퀵유즈</b><span>밴디지 · 실드 리차저 · 연막 · 아드레날린 샷</span></li>
+              </ul>
+              <p class="why">Tempest는 PvP 중거리 교전의 기준점, Vulcano는 방 하나를 정리하는 속도가 가장 빠른 산탄입니다. 둘 다 장갑에는 약한 편이라 ARC가 많은 판에서는 보조를 중량탄 무기로 바꾸세요.</p>
+              <button type="button" class="btn btn-accent" onclick="applyPreset('pvp')">플래너에 넣기</button>
+            </article>
+            <article class="load-card">
+              <h3>ARC 사냥</h3>
+              <ul class="rail-load">
+                <li><b>증강</b><span>Combat Mk.2 (한도 55 · 18칸)</span></li>
+                <li><b>방패</b><span>Medium Shield (충전 70 · 경감 42.5%)</span></li>
+                <li><b>주무기</b><span>Hullcracker (런처탄 · PvE S)</span></li>
+                <li><b>보조</b><span>Bettina (중량탄 · PvE S / PvP A)</span></li>
+                <li><b>퀵유즈</b><span>밴디지 · 실드 리차저 · 울프팩 수류탄 · 라이더 툴</span></li>
+              </ul>
+              <p class="why">Hullcracker는 퀸·마트리아크·프리깃 코어를 뜯는 표준 장비지만 레이더 상대로는 사실상 무용이라, Bettina로 레이더와 장갑 ARC를 함께 상대합니다. 울프팩은 대형 ARC 부위 파괴용입니다.</p>
+              <button type="button" class="btn btn-accent" onclick="applyPreset('arc')">플래너에 넣기</button>
+            </article>
+          </div>
+        </div>
+      </div>
+
+      <div class="nx-card guide-sec" id="guide-farming">
+        <div class="nx-ch"><h2>파밍 팁</h2><small>무게 한도의 60~70%만 장비로</small></div>
+        <div class="nx-cb">
+          <ul class="g-list">
+            <li><strong>ARC Alloy·Powercell·씨앗은 보이면 무조건.</strong> ARC Alloy와 Powercell은 ARC에서만 나오고, 씨앗은 셀레스트에게 주는 화폐입니다.</li>
+            <li><strong>탄약은 ARC 드랍으로 보충됩니다.</strong> Wasp는 경량탄, Hornet은 중형탄을 떨어뜨립니다. 주무기 탄약이 떨어지면 해당 ARC부터 노리세요.</li>
+            <li><strong>컨디션을 확인하세요.</strong> Buried City의 Bird City 컨디션은 굴뚝 새 떼 근처에 전리품이 몰리고, Spaceport의 Launch Tower Loot·Hidden Bunker는 라운드가 40분으로 늘어납니다.</li>
+            <li><strong>무게 계산은 탄약부터.</strong> 1발 무게는 경량 0.017 · 중형 0.025 · 중량 0.05 · 산탄 0.085 · 에너지 0.3 · 런처 0.1입니다. 한도의 60~70%만 탄약·장비로 써야 루팅품을 담을 자리가 남습니다.</li>
+            <li><strong>칸수가 필요하면 Looting 계열.</strong> Looting Mk.2는 22칸으로 가장 많고, Looting Mk.3 (Survivor)는 한도 80에 중형 방패까지 됩니다. 증강은 탑사이드에서 교체할 수 없으니 출격 전에 정하세요.</li>
+            <li><strong>라이더 툴을 빼먹지 마세요.</strong> ARC 프로브 개방과 문 브리칭에 씁니다. 없으면 맵의 잠긴 방을 그냥 지나치게 됩니다.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="nx-card guide-sec" id="guide-extract">
+        <div class="nx-ch"><h2>탈출 팁</h2><small>라운드 최대 30분 · 종료 시 전원 쓰러짐</small></div>
+        <div class="nx-cb">
+          <ul class="g-list">
+            <li><strong>추출 지점은 시간이 지나면 닫힙니다.</strong> 400m 안에 들어와 HUD 상단에 뜨는 순간 위치와 마감 시간을 같이 확인하세요.</li>
+            <li><strong>카고 엘리베이터는 호출 후 약 45초.</strong> 그 소음이 ARC와 레이더를 부르니, 호출 전에 주변을 정리하고 엄폐 위치를 정해 두세요.</li>
+            <li><strong>레이더 해치 키는 타이머 없는 탈출구.</strong> 개방 후 10~15초만 열려 있고 1명씩 들어갑니다. 파티면 순서를 미리 정하세요.</li>
+            <li><strong>쓰러져도 조작은 됩니다.</strong> 다운 상태에서도 터미널·곤돌라 트랜시버는 조작되니 마지막 1초까지 시도하세요. 마감 직전에 터미널을 건드리면 추출이 취소되지 않고 한 번 더 기회가 생깁니다.</li>
+            <li><strong>펜돌라 패스는 곤돌라뿐입니다.</strong> 맵의 트랜시버를 켜서 Ballistic Gondola를 불러야 안전하게 탈출합니다.</li>
+            <li><strong>40분 라운드를 노리세요.</strong> Spaceport의 Hidden Bunker, The Blue Gate의 Locked Gate 컨디션에서는 라운드가 40분으로 늘어납니다. 반대로 종료 시각까지 남아 있으면 ARC Orbiter가 내려와 전원이 쓰러집니다.</li>
+          </ul>
+          <div class="pl-actions">
+            <a class="btn" href="#maps-list">맵별 해금·탈출 보기</a>
+            <a class="btn" href="#arc-list">ARC 약점 보기</a>
+          </div>
         </div>
       </div>
     </section>
@@ -682,32 +858,32 @@
 </div>
 
 <script id="arc-data" type="application/json">{"weapons":[
-{"n":"Kettle","cls":"돌격소총","ammo":"light","rar":"Common","mode":"반자동","dmg":"8.5","rpm":"450","mag":"20","head":"21.25","range":42.8,"pvp":"B","pve":"C","slots":["Muzzle","Underbarrel","Light Magazine","Stock"],"note":"프리 로드아웃에 자주 나오는 기본 AR. 정확도는 좋지만 경량탄이라 장갑 상대 화력이 약합니다."},
-{"n":"Rattler","cls":"돌격소총","ammo":"medium","rar":"Common","mode":"완전자동","dmg":"9","rpm":"500","mag":"12","head":"18","range":56.2,"pvp":"C","pve":"B","slots":["Muzzle","Underbarrel","Stock"],"note":"중형탄 AR. 12발 탄창이 발목을 잡아 초탄 명중률과 짧은 교전에 강합니다. 4강·모드로 쓸 때 값이 오릅니다."},
-{"n":"Arpeggio","cls":"돌격소총","ammo":"medium","rar":"Common","mode":"3점사","dmg":"9.5","rpm":"284","mag":"24","head":"19","range":55.9,"pvp":"C","pve":"B","slots":["Muzzle","Underbarrel","Medium Magazine","Stock"],"note":"3점사 중형 AR. 점사 리듬에 익숙하면 중거리에서 안정적입니다."},
-{"n":"Tempest","cls":"돌격소총","ammo":"medium","rar":"Epic","mode":"완전자동","dmg":"10","rpm":"550","mag":"25","head":"15","range":55.9,"pvp":"S","pve":"B","slots":["Muzzle","Underbarrel","Medium Magazine"],"note":"반동이 억제된 25발 완전자동. PvP 중거리 교전의 기준점입니다."},
-{"n":"Bettina","cls":"돌격소총","ammo":"heavy","rar":"Epic","mode":"완전자동","dmg":"16","rpm":"273","mag":"22","head":"32","range":51.3,"pvp":"A","pve":"S","slots":["Muzzle","Underbarrel","Stock"],"note":"중량탄 AR. 레이더와 장갑 ARC를 한 총으로 상대하려는 판에 가장 무난합니다(1.29.0에서 피해 14→16 상향)."},
-{"n":"Ferro","cls":"전투소총","ammo":"heavy","rar":"Common","mode":"브레이크액션","dmg":"40","rpm":"20","mag":"1","head":"100","range":53.1,"pvp":"A","pve":"A","slots":["Muzzle","Underbarrel","Stock"],"note":"블루프린트 없이 만드는 중량탄 단발. 장갑 관통이 되면서 잃어도 거의 손해가 없는 가성비의 기준입니다."},
-{"n":"Stiletto","cls":"전투소총","ammo":"light","rar":"Uncommon","mode":"반자동","dmg":"19","rpm":"175","mag":"10","head":"34.2","range":null,"pvp":"B","pve":"C","slots":["Muzzle","Underbarrel","Stock"],"note":"Frozen Trail(2.0)에서 추가된 경량 반자동 전투소총. 10발·경량탄이라 장갑 상대보다 레이더 견제용에 가깝습니다."},
-{"n":"Renegade","cls":"전투소총","ammo":"medium","rar":"Rare","mode":"레버액션","dmg":"35","rpm":"45","mag":"8","head":"78.75","range":68.8,"pvp":"S","pve":"A","slots":["Muzzle","Medium Magazine","Stock"],"note":"장거리 레버액션. 헤드 배수가 커서 조준만 되면 저격총을 대체합니다."},
-{"n":"Aphelion","cls":"전투소총","ammo":"energy","rar":"Legendary","mode":"2점사","dmg":"25","rpm":"170","mag":"10","head":"50","range":76,"pvp":"B","pve":"A","slots":["Underbarrel","Stock"],"note":"에너지 2점사. 탄이 도탄해 벽 너머 견제가 되지만 근접 교전에서는 손해를 봅니다."},
-{"n":"Stitcher","cls":"SMG","ammo":"light","rar":"Common","mode":"완전자동","dmg":"6.5","rpm":"680","mag":"20","head":"11.375","range":42.1,"pvp":"A","pve":"C","slots":["Muzzle","Underbarrel","Light Magazine","Stock"],"note":"프리 로드아웃의 주력 SMG. 실내 교전과 보조무기로 여전히 1티어입니다."},
-{"n":"Canto","cls":"SMG","ammo":"medium","rar":"Rare","mode":"완전자동","dmg":"6.5","rpm":"850","mag":"18","head":"11.375","range":51,"pvp":"A","pve":"C","slots":["Muzzle","Underbarrel","Medium Magazine","Stock"],"note":"중형탄 SMG. 탄약 수급이 경량보다 무겁지만 판 후반까지 화력이 유지됩니다."},
-{"n":"Bobcat","cls":"SMG","ammo":"light","rar":"Epic","mode":"완전자동","dmg":"6","rpm":"1000","mag":"20","head":"12","range":44,"pvp":"S","pve":"C","slots":["Muzzle","Underbarrel","Light Magazine","Stock"],"note":"분당 1000발. 방 안에서 가장 빠르게 상대를 눕히는 SMG입니다. 장갑 ARC에는 거의 흠집만 냅니다."},
-{"n":"Il Toro","cls":"산탄총","ammo":"shotgun","rar":"Uncommon","mode":"펌프액션","dmg":"63","rpm":"38","mag":"5","head":"63","range":20,"pvp":"A","pve":"C","slots":["Shotgun Muzzle","Underbarrel","Shotgun Magazine","Stock"],"note":"한 발에 7×9 펠릿. 문턱 안쪽에서 한 방을 노리는 총입니다."},
-{"n":"Vulcano","cls":"산탄총","ammo":"shotgun","rar":"Epic","mode":"반자동","dmg":"49.5","rpm":"120","mag":"6","head":"49.5","range":26,"pvp":"S","pve":"C","slots":["Shotgun Muzzle","Underbarrel","Shotgun Magazine","Stock"],"note":"반자동 산탄. 방 하나를 정리하는 속도가 가장 빠릅니다. 거리 이탈이 시작되면 급격히 약해집니다."},
-{"n":"Dolabra","cls":"산탄총","ammo":"energy","rar":"Legendary","mode":"반자동(힙 / ADS 빔)","dmg":"50","rpm":"55 (ADS 37)","mag":"8","head":"50","range":null,"pvp":"S","pve":"A","slots":[],"note":"힙파이어 확산과 ADS 빔 두 가지 사격 모드. 에너지라 관통이 좋아 산탄 중 유일하게 ARC에도 쓸 만합니다. 업그레이드 불가."},
-{"n":"Hairpin","cls":"권총","ammo":"light","rar":"Common","mode":"슬라이드액션","dmg":"20","rpm":"54","mag":"8","head":"50","range":38.6,"pvp":"C","pve":"C","slots":["Light Magazine"],"note":"소음 위주의 초기 권총. 화력보다 은신·마무리용입니다."},
-{"n":"Burletta","cls":"권총","ammo":"light","rar":"Uncommon","mode":"반자동","dmg":"10","rpm":"500","mag":"12","head":"25","range":41.7,"pvp":"B","pve":"C","slots":["Muzzle","Light Magazine"],"note":"연사가 빠른 경량 권총. 탄창 모드와 함께 쓰면 보조 화력이 됩니다."},
-{"n":"Venator","cls":"권총","ammo":"medium","rar":"Rare","mode":"반자동","dmg":"16 (8×2)","rpm":"228","mag":"10","head":"32","range":48.4,"pvp":"A","pve":"B","slots":["Underbarrel","Medium Magazine"],"note":"한 번에 2발이 나가는 중형 권총. 근중거리에서 의외로 강합니다."},
-{"n":"Bantam","cls":"핸드캐논","ammo":"heavy","rar":"Uncommon","mode":"더블액션","dmg":"24","rpm":"200 (ADS 85)","mag":"8","head":"36","range":32.4,"pvp":"B","pve":"B","slots":[],"note":"Frozen Trail에서 추가된 중량 리볼버. 모드 슬롯은 없지만 중량탄 관통으로 값 대비 화력이 좋습니다."},
-{"n":"Anvil","cls":"핸드캐논","ammo":"heavy","rar":"Rare","mode":"싱글액션","dmg":"40","rpm":"40","mag":"6","head":"100","range":50.2,"pvp":"S","pve":"S","slots":["Muzzle"],"note":"피해 40·헤드 100, 게다가 중량탄. PvP·PvE 양쪽 S인 유일한 총이라 주무기든 보조든 한 자리를 차지합니다."},
-{"n":"Torrente","cls":"LMG","ammo":"medium","rar":"Rare","mode":"완전자동","dmg":"8","rpm":"800","mag":"60","head":"16","range":49.9,"pvp":"B","pve":"A","slots":["Muzzle","Medium Magazine","Stock"],"note":"60발(4강 90발) 지속사격. 보스전에서 재장전 없이 갈아 넣는 용도입니다."},
-{"n":"Osprey","cls":"저격소총","ammo":"medium","rar":"Rare","mode":"볼트액션","dmg":"45","rpm":"32","mag":"8","head":"90","range":80.3,"pvp":"A","pve":"B","slots":["Muzzle","Underbarrel","Medium Magazine","Stock"],"note":"게임 내 최장 사거리. 개활지에서 상대를 묶어 두는 역할입니다."},
-{"n":"Jupiter","cls":"저격소총","ammo":"energy","rar":"Legendary","mode":"볼트액션","dmg":"60","rpm":"22","mag":"5","head":"120","range":71.7,"pvp":"B","pve":"S","slots":[],"note":"에너지 저격. 2.0에서 장갑 상대 화력이 올랐고 약점 피해는 조금 줄었습니다. 큰 ARC 부위 파괴용."},
-{"n":"Rascal","cls":"특수","ammo":"launcher","rar":"Rare","mode":"브레이크액션","dmg":"75 (레이더 20)","rpm":"13.7","mag":"1","head":"25","range":28.3,"pvp":"✗","pve":"A","slots":[],"note":"ARC에 맞을 때만 폭발하는 유탄. 레이더 상대로는 사실상 무용이라 PvP 티어가 없습니다. 무게 4.0."},
-{"n":"Hullcracker","cls":"특수","ammo":"launcher","rar":"Epic","mode":"펌프액션","dmg":"100 (레이더 20)","rpm":"20.3","mag":"5","head":"25","range":38.9,"pvp":"✗","pve":"S","slots":["Underbarrel","Stock"],"note":"관통 2.5배, 5발 펌프. 퀸·마트리아크·프리깃 코어를 뜯는 표준 장비입니다. 무게 7.0."},
-{"n":"Equalizer","cls":"특수","ammo":"energy","rar":"Legendary","mode":"완전자동","dmg":"8","rpm":"600","mag":"50","head":"16","range":68.6,"pvp":"C","pve":"S","slots":[],"note":"장갑 관통 빔. ARC 상대로는 최상급이지만 레이더 상대로는 화력이 눕습니다."}
+{"n":"Kettle","cls":"돌격소총","ammo":"light","rar":"Common","mode":"반자동","dmg":"8.5","rpm":"450","mag":"20","head":"21.25","range":42.8,"pvp":"B","pve":"C","slots":["Muzzle","Underbarrel","Light Magazine","Stock"],"note":"프리 로드아웃에 자주 나오는 기본 AR. 정확도는 좋지만 경량탄이라 장갑 상대 화력이 약합니다.","one":"정확도 좋은 기본 AR, 경량탄이라 장갑 화력은 약함"},
+{"n":"Rattler","cls":"돌격소총","ammo":"medium","rar":"Common","mode":"완전자동","dmg":"9","rpm":"500","mag":"12","head":"18","range":56.2,"pvp":"C","pve":"B","slots":["Muzzle","Underbarrel","Stock"],"note":"중형탄 AR. 12발 탄창이 발목을 잡아 초탄 명중률과 짧은 교전에 강합니다. 4강·모드로 쓸 때 값이 오릅니다.","one":"12발 탄창이 약점인 중형탄 AR, 짧은 교전에 강함"},
+{"n":"Arpeggio","cls":"돌격소총","ammo":"medium","rar":"Common","mode":"3점사","dmg":"9.5","rpm":"284","mag":"24","head":"19","range":55.9,"pvp":"C","pve":"B","slots":["Muzzle","Underbarrel","Medium Magazine","Stock"],"note":"3점사 중형 AR. 점사 리듬에 익숙하면 중거리에서 안정적입니다.","one":"점사 리듬에 익숙하면 중거리에서 안정적인 3점사 AR"},
+{"n":"Tempest","cls":"돌격소총","ammo":"medium","rar":"Epic","mode":"완전자동","dmg":"10","rpm":"550","mag":"25","head":"15","range":55.9,"pvp":"S","pve":"B","slots":["Muzzle","Underbarrel","Medium Magazine"],"note":"반동이 억제된 25발 완전자동. PvP 중거리 교전의 기준점입니다.","one":"반동 억제된 25발 완전자동, PvP 중거리 교전의 기준점"},
+{"n":"Bettina","cls":"돌격소총","ammo":"heavy","rar":"Epic","mode":"완전자동","dmg":"16","rpm":"273","mag":"22","head":"32","range":51.3,"pvp":"A","pve":"S","slots":["Muzzle","Underbarrel","Stock"],"note":"중량탄 AR. 레이더와 장갑 ARC를 한 총으로 상대하려는 판에 가장 무난합니다(1.29.0에서 피해 14→16 상향).","one":"레이더와 장갑 ARC를 한 총으로 상대하는 중량탄 AR"},
+{"n":"Ferro","cls":"전투소총","ammo":"heavy","rar":"Common","mode":"브레이크액션","dmg":"40","rpm":"20","mag":"1","head":"100","range":53.1,"pvp":"A","pve":"A","slots":["Muzzle","Underbarrel","Stock"],"note":"블루프린트 없이 만드는 중량탄 단발. 장갑 관통이 되면서 잃어도 거의 손해가 없는 가성비의 기준입니다.","one":"블루프린트 없이 만드는 중량탄 단발, 장갑 관통 가성비 기준"},
+{"n":"Stiletto","cls":"전투소총","ammo":"light","rar":"Uncommon","mode":"반자동","dmg":"19","rpm":"175","mag":"10","head":"34.2","range":null,"pvp":"B","pve":"C","slots":["Muzzle","Underbarrel","Stock"],"note":"Frozen Trail(2.0)에서 추가된 경량 반자동 전투소총. 10발·경량탄이라 장갑 상대보다 레이더 견제용에 가깝습니다.","one":"경량 반자동 전투소총, 장갑보다 레이더 견제용"},
+{"n":"Renegade","cls":"전투소총","ammo":"medium","rar":"Rare","mode":"레버액션","dmg":"35","rpm":"45","mag":"8","head":"78.75","range":68.8,"pvp":"S","pve":"A","slots":["Muzzle","Medium Magazine","Stock"],"note":"장거리 레버액션. 헤드 배수가 커서 조준만 되면 저격총을 대체합니다.","one":"헤드 배수가 커서 조준만 되면 저격총을 대체하는 레버액션"},
+{"n":"Aphelion","cls":"전투소총","ammo":"energy","rar":"Legendary","mode":"2점사","dmg":"25","rpm":"170","mag":"10","head":"50","range":76,"pvp":"B","pve":"A","slots":["Underbarrel","Stock"],"note":"에너지 2점사. 탄이 도탄해 벽 너머 견제가 되지만 근접 교전에서는 손해를 봅니다.","one":"탄이 도탄해 벽 너머 견제가 되는 에너지 2점사"},
+{"n":"Stitcher","cls":"SMG","ammo":"light","rar":"Common","mode":"완전자동","dmg":"6.5","rpm":"680","mag":"20","head":"11.375","range":42.1,"pvp":"A","pve":"C","slots":["Muzzle","Underbarrel","Light Magazine","Stock"],"note":"프리 로드아웃의 주력 SMG. 실내 교전과 보조무기로 여전히 1티어입니다.","one":"실내 교전과 보조무기로 여전히 1티어인 프리 로드아웃 SMG"},
+{"n":"Canto","cls":"SMG","ammo":"medium","rar":"Rare","mode":"완전자동","dmg":"6.5","rpm":"850","mag":"18","head":"11.375","range":51,"pvp":"A","pve":"C","slots":["Muzzle","Underbarrel","Medium Magazine","Stock"],"note":"중형탄 SMG. 탄약 수급이 경량보다 무겁지만 판 후반까지 화력이 유지됩니다.","one":"판 후반까지 화력이 유지되는 중형탄 SMG"},
+{"n":"Bobcat","cls":"SMG","ammo":"light","rar":"Epic","mode":"완전자동","dmg":"6","rpm":"1000","mag":"20","head":"12","range":44,"pvp":"S","pve":"C","slots":["Muzzle","Underbarrel","Light Magazine","Stock"],"note":"분당 1000발. 방 안에서 가장 빠르게 상대를 눕히는 SMG입니다. 장갑 ARC에는 거의 흠집만 냅니다.","one":"분당 1000발, 방 안에서 가장 빠르게 눕히는 SMG"},
+{"n":"Il Toro","cls":"산탄총","ammo":"shotgun","rar":"Uncommon","mode":"펌프액션","dmg":"63","rpm":"38","mag":"5","head":"63","range":20,"pvp":"A","pve":"C","slots":["Shotgun Muzzle","Underbarrel","Shotgun Magazine","Stock"],"note":"한 발에 7×9 펠릿. 문턱 안쪽에서 한 방을 노리는 총입니다.","one":"문턱 안쪽에서 한 방을 노리는 7×9 펠릿 펌프 산탄"},
+{"n":"Vulcano","cls":"산탄총","ammo":"shotgun","rar":"Epic","mode":"반자동","dmg":"49.5","rpm":"120","mag":"6","head":"49.5","range":26,"pvp":"S","pve":"C","slots":["Shotgun Muzzle","Underbarrel","Shotgun Magazine","Stock"],"note":"반자동 산탄. 방 하나를 정리하는 속도가 가장 빠릅니다. 거리 이탈이 시작되면 급격히 약해집니다.","one":"방 하나를 정리하는 속도가 가장 빠른 반자동 산탄"},
+{"n":"Dolabra","cls":"산탄총","ammo":"energy","rar":"Legendary","mode":"반자동(힙 / ADS 빔)","dmg":"50","rpm":"55 (ADS 37)","mag":"8","head":"50","range":null,"pvp":"S","pve":"A","slots":[],"note":"힙파이어 확산과 ADS 빔 두 가지 사격 모드. 에너지라 관통이 좋아 산탄 중 유일하게 ARC에도 쓸 만합니다. 업그레이드 불가.","one":"힙파이어 확산과 ADS 빔, 산탄 중 유일하게 ARC에도 쓸 만함"},
+{"n":"Hairpin","cls":"권총","ammo":"light","rar":"Common","mode":"슬라이드액션","dmg":"20","rpm":"54","mag":"8","head":"50","range":38.6,"pvp":"C","pve":"C","slots":["Light Magazine"],"note":"소음 위주의 초기 권총. 화력보다 은신·마무리용입니다.","one":"화력보다 은신·마무리용 소음 위주 초기 권총"},
+{"n":"Burletta","cls":"권총","ammo":"light","rar":"Uncommon","mode":"반자동","dmg":"10","rpm":"500","mag":"12","head":"25","range":41.7,"pvp":"B","pve":"C","slots":["Muzzle","Light Magazine"],"note":"연사가 빠른 경량 권총. 탄창 모드와 함께 쓰면 보조 화력이 됩니다.","one":"연사 빠른 경량 권총, 탄창 모드와 함께 보조 화력"},
+{"n":"Venator","cls":"권총","ammo":"medium","rar":"Rare","mode":"반자동","dmg":"16 (8×2)","rpm":"228","mag":"10","head":"32","range":48.4,"pvp":"A","pve":"B","slots":["Underbarrel","Medium Magazine"],"note":"한 번에 2발이 나가는 중형 권총. 근중거리에서 의외로 강합니다.","one":"한 번에 2발 나가는 중형 권총, 근중거리에서 의외로 강함"},
+{"n":"Bantam","cls":"핸드캐논","ammo":"heavy","rar":"Uncommon","mode":"더블액션","dmg":"24","rpm":"200 (ADS 85)","mag":"8","head":"36","range":32.4,"pvp":"B","pve":"B","slots":[],"note":"Frozen Trail에서 추가된 중량 리볼버. 모드 슬롯은 없지만 중량탄 관통으로 값 대비 화력이 좋습니다.","one":"모드 슬롯은 없지만 중량탄 관통으로 값 대비 화력이 좋음"},
+{"n":"Anvil","cls":"핸드캐논","ammo":"heavy","rar":"Rare","mode":"싱글액션","dmg":"40","rpm":"40","mag":"6","head":"100","range":50.2,"pvp":"S","pve":"S","slots":["Muzzle"],"note":"피해 40·헤드 100, 게다가 중량탄. PvP·PvE 양쪽 S인 유일한 총이라 주무기든 보조든 한 자리를 차지합니다.","one":"피해 40·헤드 100 중량탄, PvP·PvE 양쪽 S인 유일한 총"},
+{"n":"Torrente","cls":"LMG","ammo":"medium","rar":"Rare","mode":"완전자동","dmg":"8","rpm":"800","mag":"60","head":"16","range":49.9,"pvp":"B","pve":"A","slots":["Muzzle","Medium Magazine","Stock"],"note":"60발(4강 90발) 지속사격. 보스전에서 재장전 없이 갈아 넣는 용도입니다.","one":"60발 지속사격, 보스전에서 재장전 없이 갈아 넣는 LMG"},
+{"n":"Osprey","cls":"저격소총","ammo":"medium","rar":"Rare","mode":"볼트액션","dmg":"45","rpm":"32","mag":"8","head":"90","range":80.3,"pvp":"A","pve":"B","slots":["Muzzle","Underbarrel","Medium Magazine","Stock"],"note":"게임 내 최장 사거리. 개활지에서 상대를 묶어 두는 역할입니다.","one":"게임 내 최장 사거리, 개활지에서 상대를 묶는 저격총"},
+{"n":"Jupiter","cls":"저격소총","ammo":"energy","rar":"Legendary","mode":"볼트액션","dmg":"60","rpm":"22","mag":"5","head":"120","range":71.7,"pvp":"B","pve":"S","slots":[],"note":"에너지 저격. 2.0에서 장갑 상대 화력이 올랐고 약점 피해는 조금 줄었습니다. 큰 ARC 부위 파괴용.","one":"장갑 상대 화력이 오른 에너지 저격, 큰 ARC 부위 파괴용"},
+{"n":"Rascal","cls":"특수","ammo":"launcher","rar":"Rare","mode":"브레이크액션","dmg":"75 (레이더 20)","rpm":"13.7","mag":"1","head":"25","range":28.3,"pvp":"✗","pve":"A","slots":[],"note":"ARC에 맞을 때만 폭발하는 유탄. 레이더 상대로는 사실상 무용이라 PvP 티어가 없습니다. 무게 4.0.","one":"ARC에 맞을 때만 폭발하는 유탄, 레이더 상대는 사실상 무용"},
+{"n":"Hullcracker","cls":"특수","ammo":"launcher","rar":"Epic","mode":"펌프액션","dmg":"100 (레이더 20)","rpm":"20.3","mag":"5","head":"25","range":38.9,"pvp":"✗","pve":"S","slots":["Underbarrel","Stock"],"note":"관통 2.5배, 5발 펌프. 퀸·마트리아크·프리깃 코어를 뜯는 표준 장비입니다. 무게 7.0.","one":"퀸·마트리아크·프리깃 코어를 뜯는 표준 장비, 5발 펌프"},
+{"n":"Equalizer","cls":"특수","ammo":"energy","rar":"Legendary","mode":"완전자동","dmg":"8","rpm":"600","mag":"50","head":"16","range":68.6,"pvp":"C","pve":"S","slots":[],"note":"장갑 관통 빔. ARC 상대로는 최상급이지만 레이더 상대로는 화력이 눕습니다.","one":"장갑 관통 빔, ARC 상대로 최상급인 에너지 무기"}
 ],
 "arc":[
 {"n":"Wasp","k":"전투 드론 · 소형 비행","cat":"fs","icon":"7/7f","weak":"스러스터","tip":"2~5기 편대가 흔합니다. 스러스터를 부수면 추락하니 한 기씩 처리하세요.","drop":"경량탄 · Simple Gun Parts · Wasp Driver","xp":"파괴 +100 / 루팅 +200"},
@@ -753,14 +929,23 @@
   var D = JSON.parse(document.getElementById('arc-data').textContent);
   var W = D.weapons, ARCS = D.arc, MAPS = D.maps;
 
+  // armor: 탄약 관통 등급(pen)을 ARC 장갑판 효과성 3단계로 묶은 값입니다.
+  // 장갑판은 중형탄 이상만 박히므로 경량·산탄은 '약함', 중형은 '다소', 중량 이상은 '매우'입니다.
   var AMMO = {
-    light:    { label: '경량', pen: '매우 약함', w: 0.017, stack: 100 },
-    shotgun:  { label: '산탄', pen: '약함', w: 0.085, stack: 20 },
-    medium:   { label: '중형', pen: '보통', w: 0.025, stack: 80 },
-    heavy:    { label: '중량', pen: '강함', w: 0.05, stack: 60 },
-    energy:   { label: '에너지', pen: '강함+', w: 0.3, stack: 5 },
-    launcher: { label: '런처', pen: '매우 강함', w: 0.1, stack: 24 }
+    light:    { label: '경량', pen: '매우 약함', armor: 'lo', w: 0.017, stack: 100 },
+    shotgun:  { label: '산탄', pen: '약함', armor: 'lo', w: 0.085, stack: 20 },
+    medium:   { label: '중형', pen: '보통', armor: 'mid', w: 0.025, stack: 80 },
+    heavy:    { label: '중량', pen: '강함', armor: 'hi', w: 0.05, stack: 60 },
+    energy:   { label: '에너지', pen: '강함+', armor: 'hi', w: 0.3, stack: 5 },
+    launcher: { label: '런처', pen: '매우 강함', armor: 'hi', w: 0.1, stack: 24 }
   };
+  var ARMOR_LABEL = { hi: '장갑에 매우 효과적', mid: '장갑에 다소 효과적', lo: '장갑에 약함' };
+  function armorBadge(w) {
+    var a = AMMO[w.ammo].armor;
+    return '<span class="armor ' + a + '" title="탄약 관통 등급(' + AMMO[w.ammo].pen + ') 기준">' + ARMOR_LABEL[a] + '</span>';
+  }
+  function slotText(w) { return w.slots.length ? '개조 슬롯 ' + w.slots.length + '개' : '개조 슬롯 없음'; }
+  function ammoSpec(w) { return '탄약 ' + AMMO[w.ammo].w + '/발 · 스택 ' + AMMO[w.ammo].stack + '발'; }
   var ARC_CATS = [
     { id: 'all', label: '전체' },
     { id: 'fs', label: '소형 비행' },
@@ -815,7 +1000,7 @@
     ]}
   ];
 
-  var state = { tab: 'weapons', range: '전체', cls: '전체', ammo: '전체', q: '', cmp: [], arcCat: 'all', sort: '기본' };
+  var state = { tab: 'weapons', range: '전체', cls: '전체', ammo: '전체', armor: '전체', q: '', cmp: [], arcCat: 'all', sort: '기본' };
 
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   function rarCls(r) { return r === 'Common' ? 'c' : r === 'Uncommon' ? 'u' : r === 'Rare' ? 'r' : r === 'Epic' ? 'e' : 'l'; }
@@ -939,6 +1124,11 @@
       var label = a === '전체' ? '전체' : AMMO[a].label;
       return '<button type="button" class="chip" aria-pressed="' + (state.ammo === a) + '" onclick="setAmmo(\'' + a + '\')">' + label + '</button>';
     }).join('');
+    var armors = ['전체', 'hi', 'mid', 'lo'];
+    document.getElementById('f-armor').innerHTML = '<span class="lb">장갑 효과</span>' + armors.map(function (a) {
+      var label = a === '전체' ? '전체' : ARMOR_LABEL[a].replace('장갑에 ', '');
+      return '<button type="button" class="chip" aria-pressed="' + (state.armor === a) + '" onclick="setArmor(\'' + a + '\')">' + label + '</button>';
+    }).join('');
     var sorts = ['기본', '피해순', '연사순', '사거리순', '탄창순'];
     document.getElementById('f-sort').innerHTML = '<span class="lb">정렬</span>' + sorts.map(function (x) {
       return '<button type="button" class="chip" aria-pressed="' + (state.sort === x) + '" onclick="setSort(\'' + x + '\')">' + x + '</button>';
@@ -950,9 +1140,10 @@
     return W.filter(function (w) {
       if (state.cls !== '전체' && w.cls !== state.cls) return false;
       if (state.ammo !== '전체' && w.ammo !== state.ammo) return false;
+      if (state.armor !== '전체' && AMMO[w.ammo].armor !== state.armor) return false;
       if (state.range !== '전체' && rangeOf(w).band !== state.range) return false;
       if (q) {
-        var hay = (w.n + ' ' + w.cls + ' ' + AMMO[w.ammo].label + ' ' + w.note).toLowerCase();
+        var hay = (w.n + ' ' + w.cls + ' ' + AMMO[w.ammo].label + ' ' + (w.one || '') + ' ' + w.note).toLowerCase();
         if (hay.indexOf(q) < 0) return false;
       }
       return true;
@@ -999,8 +1190,9 @@
         + '<span class="rk">' + idx + '</span>'
         + '<button type="button" class="wdetail" data-n="' + esc(w.n) + '" aria-label="' + esc(w.n) + ' 상세 보기"'
         + ' onclick="openDetail(this.getAttribute(\'data-n\'))">'
-        + '<span class="wname">' + weaponIcon(w) + '<strong>' + esc(w.n) + ' <span class="rar ' + rarCls(w.rar) + '">' + esc(w.rar) + '</span></strong>'
-        + '<small>' + esc(w.mode) + ' · 헤드 ' + esc(w.head) + ' · 탄창 ' + esc(w.mag) + '발</small></span>'
+        + '<span class="wname">' + weaponIcon(w) + '<strong>' + esc(w.n) + ' <span class="rar ' + rarCls(w.rar) + '">' + esc(w.rar) + '</span> ' + armorBadge(w) + '</strong>'
+        + '<small class="wdesc">' + esc(w.one || w.note) + '</small>'
+        + '<small class="wspec">' + esc(w.mode) + ' · 탄창 ' + esc(w.mag) + '발 · ' + slotText(w) + ' · 헤드 ' + esc(w.head) + ' · ' + ammoSpec(w) + '</small></span>'
         + '<span class="cell hide-m">' + esc(w.cls) + '</span>'
         + '<span class="cell hide-s">' + AMMO[w.ammo].label + '</span>'
         + '<span class="cell hide-m"><b>' + esc(w.dmg) + '</b>' + statBar(numOf(w.dmg), 100) + '</span>'
@@ -1034,7 +1226,9 @@
       ['연사', function (w) { return esc(w.rpm) + ' RPM' + statBar(numOf(w.rpm), 1000); }, 'rpm'],
       ['탄창', function (w) { return esc(w.mag) + '발' + statBar(numOf(w.mag), 60); }, 'mag'],
       ['사거리', function (w) { return rangeText(w) + statBar(w.range, 85); }, 'range'],
-      ['모드 슬롯', function (w) { return w.slots.length ? w.slots.length + '개' : '없음'; }]
+      ['장갑 효과성', function (w) { return armorBadge(w); }],
+      ['개조 슬롯', function (w) { return w.slots.length ? w.slots.length + '개' : '없음'; }],
+      ['탄약 무게', function (w) { return AMMO[w.ammo].w + '/발 · 스택 ' + AMMO[w.ammo].stack + '발'; }]
     ];
     var html = '<table class="cmp-table"><thead><tr><th>항목</th>'
       + picked.map(function (w) { return '<th>' + weaponIcon(w, 'weapon-icon--sm') + esc(w.n) + '</th>'; }).join('') + '</tr></thead><tbody>'
@@ -1078,6 +1272,7 @@
   function setRange(r) { state.range = r; buildFilters(); renderWeapons(); }
   function setClass(c) { state.cls = c; buildFilters(); renderWeapons(); }
   function setAmmo(a) { state.ammo = a; buildFilters(); renderWeapons(); }
+  function setArmor(a) { state.armor = a; buildFilters(); renderWeapons(); }
   function setSort(x) { state.sort = x; buildFilters(); renderWeapons(); }
 
   /* ---------------- 상세 모달 ---------------- */
@@ -1090,7 +1285,7 @@
     var rg = rangeOf(w);
     var h = '<div class="m-head">'
       + '<div>' + weaponIcon(w, 'weapon-icon--lg') + '<h3 id="m-title">' + esc(w.n) + '</h3>'
-      + '<small>' + esc(w.cls) + ' · ' + AMMO[w.ammo].label + '탄 · ' + esc(w.rar) + '</small></div>'
+      + '<small>' + esc(w.cls) + ' · ' + AMMO[w.ammo].label + '탄 · ' + esc(w.rar) + ' · ' + armorBadge(w) + '</small></div>'
       + '<button type="button" class="m-close" onclick="closeModal()" aria-label="닫기">✕</button></div>'
       + '<div class="m-body">'
       + '<div class="m-stats">'
@@ -1102,7 +1297,10 @@
       + '<div><span>관통</span><b style="font-size:11.5px">' + AMMO[w.ammo].pen + '</b></div>'
       + '<div><span>PvE 티어</span><b><span class="tt ' + ttCls(w.pve) + '">' + w.pve + '</span></b></div>'
       + '<div><span>PvP 티어</span><b><span class="tt ' + ttCls(w.pvp) + '">' + w.pvp + '</span></b></div>'
+      + '<div><span>개조 슬롯</span><b>' + (w.slots.length ? w.slots.length + '개' : '없음') + '</b></div>'
+      + '<div><span>탄약 무게</span><b style="font-size:11.5px">' + AMMO[w.ammo].w + '/발 · 스택 ' + AMMO[w.ammo].stack + '발</b></div>'
       + '</div>'
+      + '<p class="m-note"><b>' + esc(w.one || '') + '</b></p>'
       + '<p class="m-note">' + esc(w.note) + '</p>'
       + '<div><p class="m-sub">모드 슬롯</p><div class="m-slots" style="margin-top:5px">'
       + (w.slots.length ? w.slots.map(function (s) { return '<span class="nx-tag">' + esc(s) + '</span>'; }).join('') : '<span class="nx-tag nx-tag--mute">없음</span>')
@@ -1325,6 +1523,26 @@
     return saved;
   }
 
+  /* 상황별 추천 로드아웃 프리셋 — 가이드 탭 카드와 같은 값입니다.
+     탄약 수는 주무기 기준 한 스택(파밍·솔로 중량 60, PvP 중형 160=2스택, ARC 런처 24)입니다. */
+  var PRESETS = {
+    solo:    { aug: 'combat1', shield: 'medium', w1: 'Anvil', w2: 'Stitcher', ammo: 60, q: ['밴디지', '실드 리차저', '연막 수류탄', '레이더 해치 키'], map: 'Dam Battlegrounds' },
+    farming: { aug: 'loot2', shield: 'light', w1: 'Ferro', w2: 'Stitcher', ammo: 60, q: ['밴디지', '실드 리차저', '라이더 툴', '레이더 해치 키'], map: 'Dam Battlegrounds' },
+    pvp:     { aug: 'combat2', shield: 'heavy', w1: 'Tempest', w2: 'Vulcano', ammo: 160, q: ['밴디지', '실드 리차저', '연막 수류탄', '아드레날린 샷'], map: 'Buried City' },
+    arc:     { aug: 'combat2', shield: 'medium', w1: 'Hullcracker', w2: 'Bettina', ammo: 24, q: ['밴디지', '실드 리차저', '울프팩 수류탄', '라이더 툴'], map: 'Spaceport' }
+  };
+  function applyPreset(key) {
+    var p = PRESETS[key];
+    if (!p) return false;
+    plan.aug = p.aug; plan.shield = p.shield; plan.w1 = p.w1; plan.w2 = p.w2;
+    plan.ammo = p.ammo; plan.q = p.q.slice(); plan.map = p.map;
+    applyPlanToForm(); renderPlanSum();
+    var saved = savePlan();
+    showPlanStatus(saved ? '저장됨' : '저장하지 못했어요 · 이 화면에서만 유지됩니다. 다시 눌러보세요', !saved);
+    setTab('planner');
+    return saved;
+  }
+
   /* ---------------- 체크리스트 ---------------- */
   function loadChecks() {
     try {
@@ -1450,7 +1668,7 @@
   /* ---------------- 탭 · 테마 ---------------- */
   function setTab(name, skipHash) {
     state.tab = name;
-    ['weapons', 'planner', 'maps'].forEach(function (t) {
+    ['weapons', 'planner', 'maps', 'guide'].forEach(function (t) {
       document.getElementById('view-' + t).hidden = t !== name;
       document.getElementById('tab-' + t).setAttribute('aria-selected', String(t === name));
     });
@@ -1503,22 +1721,38 @@
   renderArcCats();
   renderArc();
 
-  var hash = (location.hash || '').replace('#', '');
-  if (hash === 'tab-planner') setTab('planner', true);
-  else if (hash === 'tab-maps') setTab('maps', true);
-  else setTab('weapons', true);
-
-  window.addEventListener('hashchange', function () {
+  // 섹션 앵커 → 소속 탭. 빠른 진입·가이드 목차 링크(#guide-beginner 등)가
+  // 탭 전환과 스크롤을 함께 처리합니다. 모르는 해시는 기존 탭을 유지합니다.
+  var ANCHOR_TAB = {
+    'weapons-table': 'weapons', 'gear': 'weapons',
+    'planner-form': 'planner', 'checklist': 'planner',
+    'maps-list': 'maps', 'arc-list': 'maps',
+    'guide-beginner': 'guide', 'guide-loadouts': 'guide',
+    'guide-farming': 'guide', 'guide-extract': 'guide'
+  };
+  function routeHash(scroll) {
     var h = (location.hash || '').replace('#', '');
-    if (h === 'tab-planner' || h === 'tab-maps' || h === 'tab-weapons') setTab(h.replace('tab-', ''), true);
-    else if (!h) setTab('weapons', true);
-  });
+    if (h === 'tab-planner' || h === 'tab-maps' || h === 'tab-weapons' || h === 'tab-guide') {
+      setTab(h.replace('tab-', ''), true);
+    } else if (ANCHOR_TAB[h]) {
+      setTab(ANCHOR_TAB[h], true);
+      if (scroll) {
+        var el = document.getElementById(h);
+        if (el && el.scrollIntoView) el.scrollIntoView();
+      }
+    } else if (!h) {
+      setTab('weapons', true);
+    }
+  }
+  routeHash(true);
 
-  window.setRange = setRange; window.setClass = setClass; window.setAmmo = setAmmo; window.setSort = setSort;
+  window.addEventListener('hashchange', function () { routeHash(true); });
+
+  window.setRange = setRange; window.setClass = setClass; window.setAmmo = setAmmo; window.setArmor = setArmor; window.setSort = setSort;
   window.toggleCmp = toggleCmp; window.clearCmp = clearCmp;
   window.openDetail = openDetail; window.closeModal = closeModal;
   window.setTab = setTab; window.toggleTheme = toggleTheme;
-  window.onPlan = onPlan; window.resetPlan = resetPlan; window.applyBeginner = applyBeginner;
+  window.onPlan = onPlan; window.resetPlan = resetPlan; window.applyBeginner = applyBeginner; window.applyPreset = applyPreset;
   window.toggleCheck = toggleCheck; window.resetChecks = resetChecks;
   window.setArcCat = setArcCat;
 })();
