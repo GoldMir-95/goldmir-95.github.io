@@ -310,6 +310,16 @@
   .srcs span { color: var(--text-3); }
   .srcs a { color: var(--cyan); }
 
+  .pk-tools{display:flex;gap:8px;flex-wrap:wrap;padding:10px 12px;border-bottom:1px solid var(--line)}
+  .pk-tools input,.pk-tools select{min-height:44px;border:1px solid var(--line-2);border-radius:8px;background:var(--panel-2);color:var(--text);padding:0 12px;font-size:14px}
+  .pk-tools input{flex:1;min-width:160px}
+  .tier{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:7px;font-weight:900;font-size:12px;background:var(--panel-2);border:1px solid var(--line-2)}
+  .tier-S{color:#f59e0b}.tier-A{color:#38bdf8}.tier-B{color:#a3e635}
+  .counter{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+  .counter button{min-height:44px;border:1px solid var(--line-2);background:var(--panel-2);color:var(--text);border-radius:8px;padding:6px 10px;cursor:pointer}
+  .party-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;padding:12px}
+  .party-grid select{min-height:44px;width:100%;border:1px solid var(--line-2);border-radius:8px;background:var(--panel-2);color:var(--text);padding:0 8px}
+  .party-result{padding:0 12px 12px;font-size:13px;line-height:1.7}
   .foot { border-top: 1px solid var(--line); background: var(--bg-2); padding: 22px 0 30px; }
   .foot-inner { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; justify-content: space-between; }
   .foot-brand { font-size: 12px; font-weight: 800; letter-spacing: .16em; color: var(--gold); }
@@ -388,6 +398,11 @@
           <h2 id="rank-title">싱글 사용률 TOP 10</h2>
           <span class="hint">행을 누르면 상세·약점을 봅니다</span>
           <span class="hint spacer mono" id="rank-stamp">공식 랭크배틀 · 2026-12-15 20:09 KST</span>
+        </div>
+        <div class="pk-tools">
+          <input id="pk-q" type="search" placeholder="포켓몬 이름 검색 (한글·영문)" aria-label="포켓몬 이름 검색" oninput="renderRank()">
+          <select id="pk-type" aria-label="타입 필터" onchange="renderRank()"><option value="">모든 타입</option></select>
+          <select id="pk-sort" aria-label="정렬" onchange="renderRank()"><option value="rank">순위순</option><option value="use">사용률순</option><option value="speed">스피드순</option></select>
         </div>
         <div id="rank-rows"></div>
         <div class="quick" id="quick-weak"></div>
@@ -509,6 +524,12 @@
         <p class="src">출처: poch.ms 주간 메타 리포트 #24 「주목할 배틀팀」 — X에 인증된 마스터볼+ 배틀팀 중 레이팅 상위 4팀. 리포트에 공개된 구성원과 기술만 표시했고, 공개되지 않은 슬롯은 비워 뒀습니다. 도구는 팀별로 공개되지 않아 표기하지 않았습니다(각 포켓몬 1순위 도구는 ‘사용률 표’ 탭 참고).</p>
       </div>
 
+      <div class="card">
+        <div class="card-head"><h2>내 파티 약점 체크</h2><span class="hint spacer">최대 6마리 · 공통 약점 자동 계산</span></div>
+        <div class="party-grid" id="party-grid"></div>
+        <div class="party-result" id="party-result" aria-live="polite"></div>
+        <p class="src">타입 상성표 기준 자동 계산입니다. 특성·도구·테라스탈 등 배틀 변수는 반영하지 않으니 선출 참고용으로 쓰세요.</p>
+      </div>
       <div class="card">
         <div class="card-head"><h2>샘플 세팅</h2><span class="hint spacer">공식 채용률 1순위 조합</span></div>
         <div class="builds" id="builds"></div>
@@ -649,24 +670,45 @@ function renderArena() {
 }
 
 /* ---------- ranking ---------- */
+const tierOf = r => !r ? '—' : r<=3?'S':r<=10?'A':r<=20?'B':'C';
+function weakTypes(m){return TYPES.filter(t=>m.t.reduce((a,d)=>a*(D.chart[d][t]??1),1)>1);}
+function countersFor(p){const w=weakTypes(p);return D.mons.filter(m=>m.k!==p.k&&m.t.some(t=>w.includes(t))).sort((a,b)=>((a.sr||99)-(b.sr||99))).slice(0,4);}
+function renderParty(){
+  const grid=document.getElementById('party-grid'); if(!grid) return;
+  const opts='<option value="">선택 안 함</option>'+D.mons.map(m=>`<option value="${m.k}">${m.ko}</option>`).join('');
+  if(!(grid.children&&grid.children.length)){grid.innerHTML=Array.from({length:6},(_,i)=>`<label>${i+1}번<select id="party-${i}" onchange="renderParty()">${opts}</select></label>`).join('');}
+  const sel=Array.from({length:6},(_,i)=>(document.getElementById('party-'+i)||{}).value).filter(Boolean).map(k=>MON[k]);
+  const box=document.getElementById('party-result');
+  if(!sel.length){box.textContent='포켓몬을 선택하면 공통 약점과 타입 구성을 보여줍니다.';return;}
+  const weak={}; sel.forEach(m=>weakTypes(m).forEach(t=>weak[t]=(weak[t]||0)+1));
+  const danger=Object.entries(weak).filter(([,n])=>n>=2).sort((a,b)=>b[1]-a[1]);
+  const types=[...new Set(sel.flatMap(m=>m.t))];
+  box.innerHTML=`<b>${sel.map(m=>m.ko).join(' · ')}</b><br>타입 구성: ${types.map(typeChip).join(' ')}<br>`+(danger.length?`⚠ 공통 약점: ${danger.map(([t,n])=>`${t} ${n}마리`).join(' · ')} — 이 타입을 받아낼 포켓몬을 고려하세요.`:'✅ 2마리 이상 겹치는 공통 약점이 없습니다.');
+}
 function renderRank() {
   const single = state.mode === 'single';
-  const list = (single ? D.singles : D.doubles).slice(0, 10);
+  const q=(document.getElementById('pk-q')?.value||'').trim().toLowerCase();
+  const tf=document.getElementById('pk-type')?.value||'';
+  const sort=document.getElementById('pk-sort')?.value||'rank';
+  let list=(single?D.singles:D.doubles).filter(k=>{const m=MON[k];return (!q||m.ko.includes(q)||m.en.toLowerCase().includes(q))&&(!tf||m.t.includes(tf));});
+  if(sort==='use')list.sort((a,b)=>((single?MON[b].sp:MON[b].dp)||0)-((single?MON[a].sp:MON[a].dp)||0));
+  if(sort==='speed')list.sort((a,b)=>MON[b].s[5]-MON[a].s[5]);
+  list=list.slice(0,10);
   document.getElementById('rank-title').textContent = single ? '싱글 사용률 TOP 10' : '더블 사용률 TOP 10';
-  document.getElementById('rank-rows').innerHTML = list.map((k, i) => {
+  document.getElementById('rank-rows').innerHTML = list.length ? list.map((k, i) => {
     const m = MON[k];
     const on = m.k === state.sel;
     const its = single ? m.it : (m.dit || []);
     const item = (its && its[0] && its[0][1] !== '?') ? `${its[0][0]} <small>${its[0][1]}%</small>` : (m.role || '—');
     return `\n    <button type="button" class="rrow${on ? ' is-on' : ''}" aria-pressed="${on}" aria-controls="detail" onclick="selectMon('${m.k}')">
-      <span class="rk">${(single ? m.sr : m.dr) ?? '—'}</span>
+      <span class="rk">${(single ? m.sr : m.dr) ?? '—'}</span><span class="tier tier-${tierOf(single?m.sr:m.dr)}" title="순위 기반 티어">${tierOf(single?m.sr:m.dr)}</span>
       <span class="art">${img(m, 50)}</span>
       <span class="nm"><strong>${m.ko}${m.mega ? ' <span class="badge-mega">메가</span>' : ''}</strong><small>${m.en}</small></span>
       <span class="types">${m.t.map(typeChip).join('')}</span>
       <span class="item"><b>${item}</b><small>${single ? '커뮤니티 ' + pct(m.sp) : '커뮤니티 ' + pct(m.dp) + (m.tp !== null && m.tp !== undefined ? ' · 토너먼트 ' + m.tp + '%' : '')}</small></span>
       <span class="go" aria-hidden="true">›</span>
     </button>`;
-  }).join('');
+  }).join('') : '<p class="note" style="padding:14px">검색 결과가 없습니다. 이름 철자나 타입 필터를 확인하세요.</p>';
   document.getElementById('kpi-mode').textContent = single ? '싱글' : '더블';
   document.getElementById('kpi-sample').textContent = single ? D.meta.commTeams : D.meta.commDoubles;
   document.getElementById('kpi-sample-label').textContent = single ? '싱글 표본 팀' : '더블 표본 팀';
@@ -885,12 +927,14 @@ function renderDetail() {
       ${rankRows}
     </div>
     <div class="kv"><div><span class="k">도구 (${fmt})</span><span class="v" style="flex:1">${items}</span></div></div>    <div class="kv"><div><span class="k">기술 (${fmt})</span><span class="v" style="flex:1">${moves}</span></div></div>
+    <div class="kv"><div><span class="k">약점 타입</span><span class="v">${weakTypes(p).map(typeChip).join(' ')||'없음'}</span></div></div>
+    <div class="kv"><div><span class="k">카운터 후보</span><span class="v" style="flex:1"><span class="counter">${countersFor(p).map(m=>`<button type="button" onclick="selectMon('${m.k}')">${m.ko} ${m.t.map(typeChip).join('')}</button>`).join('')||'데이터 없음'}</span><small>약점 타입을 찌를 수 있는 상위권 포켓몬 (타입 상성 기준)</small></span></div></div>
     <button type="button" class="tab" style="width:100%;margin-top:10px;justify-content:center;background:var(--panel-2);border-color:var(--line-2);border-radius:8px;color:var(--text)" onclick="openCalc('${p.k}')" aria-label="${p.ko} 타입 상성 계산기에서 보기">타입 상성 계산기에서 보기 →</button>`;
 }
 function selectMon(key) {
   const m = MON[key];
   if (!m) return;
-  state.sel = key; state.t1 = m.t[0]; state.t2 = m.t[1] || '없음'; state.custom = false;
+  state.sel = key; try{history.replaceState(null,'','#mon-'+key);}catch(e){} state.t1 = m.t[0]; state.t2 = m.t[1] || '없음'; state.custom = false;
   renderRank(); renderDetail(); renderCalc(); renderQuick();
 }
 function openCalc(key) { selectMon(key); setTab('type'); }
@@ -1053,7 +1097,7 @@ function toggleTheme() {
   const first = MON[D.singles[0]];
   state.sel = first.k; state.t1 = first.t[0]; state.t2 = first.t[1] || '없음';
   renderArena(); renderRank(); renderComm(); renderRisers();
-  renderPicker(); renderCalc(); renderDetail(); renderQuick();
+  const _h=location.hash.match(/^#mon-(.+)$/); if(_h&&MON[_h[1]]) state.sel=_h[1]; renderPicker(); document.getElementById('pk-type').innerHTML='<option value="">모든 타입</option>'+TYPES.map(t=>`<option>${t}</option>`).join(''); renderParty(); renderCalc(); renderDetail(); renderQuick();
   renderTables(); renderLandscape(); renderRating();
   renderTeams(); renderSources();
   const hash = location.hash.replace('#', '');
