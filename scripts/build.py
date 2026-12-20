@@ -360,13 +360,13 @@ GISCUS = {
     "category": "General",
     "category_id": "DIC_kwDOWTwN6s4DNiDc",
     "mapping": "pathname",
-    "theme": "dark",  # NEXA 는 다크 단일 테마 — 라이트 OS 에서도 위젯이 배경과 붙습니다.
+    "theme": "light",  # NEXA 기본 테마는 라이트 — 다크 선택 시 아래 스크립트가 위젯을 따라 바꿉니다.
 }
 # giscus 가 받는 언어 코드 (사이트 언어 → giscus data-lang)
 GISCUS_LANGS = {"ko": "ko", "en": "en", "zh-Hant": "zh-TW"}
 # 댓글을 붙이는 페이지 id. 정책·안내(about·contact·privacy·terms)·404 에는 붙이지 않습니다.
 COMMENT_PAGES = {"home", "guides", "guide"}
-# 독립 허브·본체 모두 다크 단일 테마지만, site/extra/ 허브에는 밝은/어두운 전환 버튼이 있습니다.
+# 독립 허브·본체 모두 라이트가 기본 테마이고, 밝은/어두운 전환 버튼이 있습니다.
 # 위젯이 페이지 테마를 따라가도록 giscus 에 setConfig 를 postMessage 합니다(토글·OS 설정 모두 감시).
 COMMENTS_THEME_SCRIPT = """<script>
 (function () {

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko" data-theme="dark" data-nxs-game="wuwa">
+<html lang="ko" data-theme="light" data-nxs-game="wuwa">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -19,7 +19,7 @@
 <meta property="og:image" content="{{ORIGIN}}{{BASE}}/assets/img/og.png">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#070d12">
+<meta name="theme-color" content="#f4f6f8">
 <style>
   /* ==========================================================================
      명조(Wuthering Waves) 허브 — NEXA 독립 앱 시트
@@ -638,8 +638,8 @@
       <span class="nx-chip nx-chip--data">VER 3.8 기준</span>
       <button type="button" class="nx-icon-btn nx-nav-toggle" data-nx-nav-toggle
               aria-expanded="false" aria-controls="nx-games" aria-label="메뉴"><span aria-hidden="true"></span></button>
-      <button type="button" class="nx-icon-btn" id="btn-theme-toggle" onclick="toggleTheme()" aria-label="밝은 테마로 전환">
-        <svg class="icon icon--sm" aria-hidden="true" id="theme-icon"><use href="#i-sun"></use></svg>
+      <button type="button" class="nx-icon-btn" id="btn-theme-toggle" onclick="toggleTheme()" aria-label="어두운 테마로 전환">
+        <svg class="icon icon--sm" aria-hidden="true" id="theme-icon"><use href="#i-moon"></use></svg>
       </button>
     </div>
   </div>
@@ -2206,7 +2206,7 @@
 
   /* ----------------------------------------------------------- 초기 실행 */
   function boot() {
-    applyTheme(LS.get("wu_theme", "dark"));
+    applyTheme(LS.get("wu_theme", "light"));
 
     renderFilterChips();
     renderRoster();
