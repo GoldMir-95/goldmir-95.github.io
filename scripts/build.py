@@ -1628,6 +1628,7 @@ class Site:
             "SEARCH_CLOSE": esc(self.P.get("search.close", lang)),
             "SEARCH_CLEAR_QUERY": esc(self.P.get("search.clear_query", lang)),
             "SEARCH_EMPTY_SUGGEST": esc(self.P.get("search.empty_suggest", lang)),
+            "SEARCH_RECOMMEND": esc(self.P.get("search.empty_recommend", lang)),
             "SEARCH_LOAD_FAILED": esc(self.P.get("search.load_failed", lang)),
             "SEARCH_RETRY": esc(self.P.get("search.retry", lang)),
             "SEARCH_INDEX_URL": self.search_index_url(),
@@ -1729,6 +1730,7 @@ class Site:
             data-label-load-failed="{esc(self.P.get('search.load_failed', lang))}"
             data-label-my="{esc(self.P.get('hub.fav.title', lang))}"
             data-label-visited="{esc(self.P.get('hub.recent.title', lang))}"
+            data-label-recommend="{esc(self.P.get('search.empty_recommend', lang))}"
             data-label-retry="{esc(self.P.get('search.retry', lang))}">
         <label class="visually-hidden" for="q-{variant}">{label}</label>
         <div class="quick-search-field">
@@ -1979,14 +1981,18 @@ class Site:
 """
 
     def personal_bar(self, lang: str) -> str:
-        """재방문자·즐겨찾기 사용자의 '내 게임' + '최근 방문' 영역 — static/js/hub.js 가 localStorage 로 그립니다."""
+        """홈 상단 개인화 영역 — '내 게임'(즐겨찾기)과 '최근 방문'을 같은 커버 카드로 보여 줍니다.
+
+        static/js/hub.js 가 localStorage 로 그립니다. 관심 게임이 하나도 없으면 인기 게임
+        피처드(#popular 의 카드 그리드)를 이 자리([data-mine-fallback-slot])로 옮겨 와
+        첫 화면이 비지 않게 합니다(옮기는 일도 hub.js)."""
         return f"""
     <div class="hub-personal" data-hub-personal hidden
          data-label-removed="{esc(self.P.get('hub.fav.removed', lang))}"
          data-label-cleared="{esc(self.P.get('hub.fav.cleared', lang))}"
          data-label-undo="{esc(self.P.get('hub.fav.undo', lang))}"
          data-label-remove-aria="{esc(self.P.get('hub.fav.remove_label', lang))}">
-      <section class="personal-block personal-block--favs" data-fav-block>
+      <section class="personal-block personal-block--favs" data-fav-block hidden>
         <div class="personal-head">
           <h2>{esc(self.P.get('hub.fav.title', lang))}<span class="personal-count" data-fav-count hidden></span></h2>
           <div class="personal-actions">
@@ -1994,7 +2000,7 @@ class Site:
             <button class="personal-clear" type="button" data-fav-clear hidden>{esc(self.P.get('hub.fav.clear', lang))}</button>
           </div>
         </div>
-        <p class="personal-empty" data-fav-empty>{esc(self.P.get('hub.fav.empty', lang))}</p>
+        <p class="personal-empty" data-fav-empty hidden>{esc(self.P.get('hub.fav.empty', lang))}</p>
         <ul class="personal-list personal-list--cards" data-fav-list></ul>
       </section>
       <section class="personal-block personal-block--recent" data-recent-block hidden>
@@ -2003,7 +2009,20 @@ class Site:
           <button class="personal-clear" type="button" data-recent-clear>{esc(self.P.get('hub.recent.clear', lang))}</button>
         </div>
         <p class="personal-empty" data-recent-empty hidden>{esc(self.P.get('hub.recent.empty', lang))}</p>
-        <ul class="personal-list" data-recent-list></ul>
+        <ul class="personal-list personal-list--cards personal-list--recent" data-recent-list
+            data-label-recent-badge="{esc(self.P.get('hub.recent.badge', lang))}"></ul>
+      </section>
+      <section class="personal-block personal-block--fallback" data-mine-fallback hidden>
+        <div class="section-head section-head--compact">
+          <div class="section-head-row">
+            <h2>{esc(self.P.get('hub.mine.fallback.title', lang))}</h2>
+            <div class="section-head-actions">
+              <a class="section-more-link" href="#games">{esc(self.P.get('hub.popular.all_link', lang))} →</a>
+            </div>
+          </div>
+          <p class="section-sub">{esc(self.P.get('hub.mine.fallback.sub', lang))}</p>
+        </div>
+        <div class="mine-fallback-slot" data-mine-fallback-slot></div>
       </section>
     </div>
     <div class="nx-undo-toast" data-fav-undo-toast role="status" aria-live="polite" hidden>
@@ -2415,7 +2434,9 @@ class Site:
       </div>
       <p class="section-sub">{esc(self.P.get('hub.popular.sub', lang))}</p>
     </div>
+    <div class="pop-grid-slot" data-pop-grid-slot>
     <ul class="pop-grid">{''.join(cards)}</ul>
+    </div>
   </div>
 </section>
 """
@@ -2681,8 +2702,8 @@ class Site:
 <div class="hub-flow" data-hub-flow="new">
 <section class="section section--mine" id="my-games" data-my-section data-has-personal="false">
   <div class="wrap">
-    {personal}
     {onboard}
+    {personal}
   </div>
 </section>
 {popular}

@@ -3196,3 +3196,169 @@ html[data-theme="light"] body[data-page="hub"] .section--quicktools .hub-quick-l
   body[data-page="hub"] .today-tile,
   body[data-page="hub"] .hero-sc { transition: none !important; }
 }
+
+/* ==========================================================================
+   054-E 홈 개인화 카드(내 게임 · 최근 방문 · 인기 게임 대체) · 검색 결과 카드형 ·
+   무결과 추천 검색 칩. 홈과 검색 패널 모두에서 씁니다.
+   ========================================================================== */
+
+/* ---------- 1) 내 게임 · 최근 방문: 피처드(.pop-card)와 같은 커버 카드 언어 ---------- */
+body[data-page="hub"] .personal-list--cards { gap: 0.95rem; }
+body[data-page="hub"] .personal-item--card {
+  border-top: 3px solid color-mix(in srgb, var(--card-accent, var(--accent)) 68%, var(--border));
+}
+body[data-page="hub"] .personal-item--card:hover {
+  border-color: color-mix(in srgb, var(--card-accent, var(--accent)) 55%, var(--border-strong));
+  border-top-color: var(--card-accent, var(--accent));
+}
+/* 앵커 클래스에 '-link' 를 피합니다 — nexa-chrome.css 의 모바일 터치 규칙
+   (a[class*="-link"] { display: inline-flex })이 커버 카드 세로 배치를 깨뜨립니다. */
+.personal-card-main {
+  position: relative; display: grid; grid-template-rows: auto 1fr;
+  gap: 0; width: 100%; color: inherit; text-decoration: none;
+}
+.personal-card-main:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.personal-item--card .personal-cover { position: relative; }
+.personal-item--card .personal-cover::after {
+  content: ""; position: absolute; inset: auto 0 0 0; height: 46%;
+  background: linear-gradient(180deg, transparent, rgba(5, 6, 11, 0.4));
+  pointer-events: none;
+}
+.personal-badge {
+  position: absolute; top: 0.5rem; left: 0.5rem; z-index: 2;
+  display: inline-flex; align-items: center;
+  padding: 0.16rem 0.48rem; border-radius: 6px;
+  background: rgba(9, 11, 18, 0.84); border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #f8fafc; font-size: 0.7rem; font-weight: 700; line-height: 1.25;
+  backdrop-filter: blur(6px);
+}
+.personal-item--card .personal-card-meta { min-width: 0; }
+.personal-item--card .personal-name { font-weight: 800; }
+.personal-item--card .personal-feat {
+  display: block; font-size: 0.8rem; font-weight: 500; color: var(--muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+/* 인기 게임 대체 블록 (#my-games 안의 [data-mine-fallback]) */
+.personal-block--fallback .section-head { margin-bottom: 1.05rem; }
+.personal-block--fallback .mine-fallback-slot { min-width: 0; }
+.personal-block--fallback .mine-fallback-slot .pop-grid { margin-top: 0.2rem; }
+html[data-theme="light"] .personal-badge {
+  background: rgba(15, 23, 42, 0.8); border-color: rgba(255, 255, 255, 0.4); color: #ffffff;
+}
+
+/* ---------- 2) 검색 결과: 카드형(아이콘 · 종류 배지 · 설명 한 줄) ---------- */
+.quick-search-panel { padding: 0.5rem; }
+.quick-search-list { grid-template-columns: minmax(0, 1fr); min-height: 0; gap: 0.45rem; padding: 0.1rem; }
+.quick-search-list > li { min-width: 0; }
+.quick-result.quick-result--card {
+  display: flex; align-items: center; gap: 0.75rem;
+  padding: 0.6rem 0.7rem; border-radius: 14px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--surface-2) 82%, var(--surface));
+  box-shadow: 0 10px 26px -24px rgba(0, 0, 0, 0.9);
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+}
+.quick-result.quick-result--card:hover,
+.quick-result.quick-result--card.is-active {
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border-strong));
+  box-shadow: 0 14px 30px -22px rgba(0, 0, 0, 0.9);
+  transform: translateY(-1px);
+}
+.quick-result--card .quick-result-thumb {
+  width: 56px; height: 56px; border-radius: 12px;
+}
+.quick-result--card .quick-result-thumb .cover-fallback-mark { font-size: 1.25rem; }
+.quick-result--card .quick-result-main {
+  display: flex; flex-direction: column; justify-content: center;
+  gap: 0.22rem; min-width: 0; flex: 1 1 auto; align-self: center;
+}
+.quick-result-head { display: flex; align-items: center; flex-wrap: wrap; gap: 0.25rem 0.4rem; min-width: 0; }
+.quick-result--card .quick-result-title {
+  display: block; min-width: 0; max-width: 100%;
+  font-size: 0.96rem; font-weight: 750; line-height: 1.3; color: var(--text);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.quick-result--card .quick-result-badge {
+  flex: none; font-size: 0.7rem; padding: 0.1rem 0.48rem; border-radius: 999px; line-height: 1.4;
+}
+.quick-result-state { flex: none; font-size: 0.68rem; font-weight: 600; color: var(--muted-2); white-space: nowrap; }
+.quick-result--card .quick-result-sub {
+  display: block; grid-column: auto; min-width: 0;
+  font-size: 0.8rem; line-height: 1.4; color: var(--muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.quick-result--card .quick-result-arrow {
+  flex: none; margin-left: auto; color: var(--muted-2); font-size: 0.95rem; line-height: 1;
+  transition: transform 0.15s ease, color 0.15s ease;
+}
+.quick-result--card:hover .quick-result-arrow,
+.quick-result--card.is-active .quick-result-arrow { color: var(--accent); transform: translateX(3px); }
+
+/* ---------- 3) 무결과: 큰 추천 검색 칩(터치 48px) ---------- */
+.quick-search-empty { padding: 0.35rem 0.3rem 0.45rem; }
+.quick-empty-msg { display: block; font-size: 0.9rem; line-height: 1.5; color: var(--muted); }
+.quick-empty-msg b { color: var(--text); font-weight: 750; }
+.quick-empty-recommend { display: block; margin-top: 0.75rem; }
+.quick-recommend-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.2rem 0.5rem; margin-bottom: 0.45rem; }
+.quick-recommend-title { font-size: 0.8rem; font-weight: 800; color: var(--text); letter-spacing: 0.01em; }
+.quick-recommend-sub { font-size: 0.74rem; color: var(--muted-2); }
+.quick-recommend-list { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+.quick-recommend-chip {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem;
+  min-height: 48px; padding: 0.55rem 1.05rem;
+  border-radius: 12px; border: 1px solid var(--border-strong);
+  background: var(--surface-2); color: var(--text);
+  font: inherit; font-size: 0.92rem; font-weight: 700; line-height: 1.2; cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+.quick-recommend-chip:hover,
+.quick-recommend-chip:focus-visible {
+  border-color: var(--accent); color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface-2));
+}
+.quick-recommend-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 620px) {
+  .quick-recommend-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .quick-recommend-chip { width: 100%; height: 48px; padding: 0.6rem 0.7rem; }
+  .quick-result--card .quick-result-thumb { width: 52px; height: 52px; }
+  .quick-result.quick-result--card { gap: 0.65rem; padding: 0.55rem 0.6rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .quick-result.quick-result--card,
+  .quick-result--card .quick-result-arrow,
+  .quick-recommend-chip { transition: none !important; }
+}
+
+/* ---------- 4) 검색 결과 배지·상태 대비 ----------
+   호버/키보드 선택(.is-active) 행은 액센트가 섞인 배경이라 기본 배지 색이 4.5:1 아래로
+   내려갑니다. 배지 자체 배경을 진하게(다크) / 옅게(라이트) 하고 글자를 조정합니다. */
+.quick-result-badge[data-cat="game"],
+.quick-result-badge[data-cat="personal"] {
+  color: color-mix(in srgb, var(--accent) 55%, #ffffff);
+  border-color: color-mix(in srgb, var(--accent) 46%, transparent);
+  background: color-mix(in srgb, var(--accent) 18%, #0b0d14);
+}
+.quick-result-badge[data-cat="tool"] { color: var(--cyan); background: rgba(76, 201, 240, 0.14); }
+.quick-result-badge[data-cat="stats"] { color: #ffd166; background: rgba(255, 209, 102, 0.14); }
+.quick-result-badge[data-cat="guide"] { color: var(--green); background: rgba(52, 211, 153, 0.14); }
+.quick-result-badge[data-cat="character"] { color: #c4b5fd; background: rgba(167, 139, 250, 0.16); }
+.quick-result-badge[data-cat="related"] { color: #cbd5e1; border-style: dashed; }
+.quick-result-state { color: var(--muted); }
+html[data-theme="light"] .quick-result-badge[data-cat="game"],
+html[data-theme="light"] .quick-result-badge[data-cat="personal"] {
+  color: #b3123a; border-color: rgba(179, 18, 58, 0.42); background: rgba(225, 29, 72, 0.08);
+}
+html[data-theme="light"] .quick-result-badge[data-cat="stats"] {
+  color: #92400e; border-color: rgba(146, 64, 14, 0.45); background: rgba(245, 158, 11, 0.14);
+}
+html[data-theme="light"] .quick-result-badge[data-cat="guide"] {
+  color: #065f46; border-color: rgba(6, 95, 70, 0.45); background: rgba(4, 120, 87, 0.1);
+}
+html[data-theme="light"] .quick-result-badge[data-cat="tool"] {
+  color: #075985; border-color: rgba(7, 89, 133, 0.45); background: rgba(3, 105, 161, 0.1);
+}
+html[data-theme="light"] .quick-result-badge[data-cat="character"] {
+  color: #6d28d9; border-color: rgba(109, 40, 217, 0.42); background: rgba(109, 40, 217, 0.1);
+}
+html[data-theme="light"] .quick-result-badge[data-cat="related"] { color: #475569; border-color: rgba(15, 23, 42, 0.3); }

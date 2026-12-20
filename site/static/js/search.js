@@ -436,18 +436,33 @@
       '<b>' + escapeHtml((entry.title || "?").trim().charAt(0)) + "</b></span>";
   }
 
+  /* 054-E: 검색 결과 카드 — 게임 아이콘(썸네일) · 종류 배지 · 한 줄 설명을 한눈에.
+     게임의 상태(entry.state: "정식 출시 · 데이터 연동 완료")는 설명 줄을 밀어내지 않도록
+     제목 옆의 짧은 상태 표기로 붙입니다. */
+  function shortState(value) {
+    var text = String(value === null || value === undefined ? "" : value).trim();
+    var cut = text.indexOf(" · ");
+    return cut > 0 ? text.slice(0, cut) : text;
+  }
+
   function resultHtml(entry, query) {
     var cat = entry.related ? "related" : (entry.cat || entry.kind || "game");
     var sub = entry.sub || "";
-    if (entry.kind === "game" && entry.state) sub = sub ? sub + " · " + entry.state : entry.state;
-    return '<a class="quick-result" href="' + escapeHtml(entry.url) + '">' +
+    var state = entry.kind === "game" && entry.state
+      ? '<span class="quick-result-state">' + escapeHtml(shortState(entry.state)) + "</span>" : "";
+    if (entry.kind === "game" && entry.state && !sub) sub = shortState(entry.state);
+    return '<a class="quick-result quick-result--card" href="' + escapeHtml(entry.url) + '">' +
       thumbHtml(entry) +
       '<span class="quick-result-main">' +
-        '<span class="quick-result-title">' + highlight(entry.title, query) + "</span>" +
+        '<span class="quick-result-head">' +
+          '<span class="quick-result-title">' + highlight(entry.title, query) + "</span>" +
+          '<span class="quick-result-badge" data-cat="' + escapeHtml(cat) + '">' +
+            escapeHtml(entry.badge || "") + "</span>" +
+          state +
+        "</span>" +
         '<span class="quick-result-sub">' + highlight(sub, query) + "</span>" +
       "</span>" +
-      '<span class="quick-result-badge" data-cat="' + escapeHtml(cat) + '">' +
-        escapeHtml(entry.badge || "") + "</span>" +
+      '<span class="quick-result-arrow" aria-hidden="true">→</span>' +
       "</a>";
   }
 
@@ -471,6 +486,7 @@
     var labelClear = root.getAttribute("data-label-clear") || "";
     var labelTip = root.getAttribute("data-label-tip") || "";
     var labelEmptySuggest = root.getAttribute("data-label-empty-suggest") || "";
+    var labelRecommend = root.getAttribute("data-label-recommend") || labelPopular;
     var labelLoadFailed = root.getAttribute("data-label-load-failed") || "";
     var labelMy = root.getAttribute("data-label-my") || "";
     var labelVisited = root.getAttribute("data-label-visited") || "";
@@ -534,6 +550,7 @@
     function render(entries, query, isLoading) {
       current = entries;
       list.innerHTML = "";
+      if (list) list.hidden = entries.length === 0;   /* 무결과·로딩 중에는 빈 목록 자리를 차지하지 않습니다 */
       if (status) status.hidden = !isLoading;
       if (empty) {
         var showEmpty = !isLoading && entries.length === 0 && !!query;
@@ -543,16 +560,35 @@
           var base = empty.getAttribute("data-empty-base") || empty.textContent;
           empty.setAttribute("data-empty-base", base);
           var sugg = cache ? suggest(cache, query, lang) : [];
-          var html = escapeHtml(base) + ' <b>"' + escapeHtml(query) + '"</b>';
-          if (sugg.length) {
-            html += '<span class="quick-empty-suggest">' + escapeHtml(labelEmptySuggest) + " " +
-              sugg.map(function (e) {
-                return '<button type="button" class="quick-chip" data-search-chip="' +
-                  escapeHtml(e.title) + '">' + escapeHtml(e.title) + "</button>";
-              }).join(" ") + "</span>";
+          /* 무결과 추천 검색 칩 — 비슷한 항목 → 인기 검색어 → 최근 검색어 순, 중복 없이 최대 8개.
+             모두 큰 버튼(.quick-recommend-chip, 48px+)이라 누르면 바로 그 검색어로 다시 찾습니다. */
+          var recommend = [];
+          var seenTerm = {};
+          function pushTerm(term) {
+            var text = String(term === null || term === undefined ? "" : term).trim();
+            if (!text || seenTerm[text.toLowerCase()]) return;
+            seenTerm[text.toLowerCase()] = true;
+            recommend.push(text);
+          }
+          sugg.forEach(function (e) { pushTerm(e.title); });
+          popular.forEach(function (t) { pushTerm(t); });
+          readRecent().forEach(function (t) { pushTerm(t); });
+          var html = '<span class="quick-empty-msg">' + escapeHtml(base) + ' <b>"' + escapeHtml(query) + '"</b></span>';
+          if (recommend.length) {
+            html += '<span class="quick-empty-recommend">' +
+              '<span class="quick-recommend-head">' +
+                '<span class="quick-recommend-title">' + escapeHtml(labelRecommend) + "</span>" +
+                (sugg.length ? '<span class="quick-recommend-sub">' + escapeHtml(labelEmptySuggest) + "</span>" : "") +
+              "</span>" +
+              '<span class="quick-recommend-list">' +
+              recommend.slice(0, 8).map(function (term) {
+                return '<button type="button" class="quick-recommend-chip" data-search-chip="' +
+                  escapeHtml(term) + '">' + escapeHtml(term) + "</button>";
+              }).join("") +
+              "</span></span>";
           }
           empty.innerHTML = html;
-          renderChips(true); /* 인기 칩을 무결과일 때 다시 보여준다 */
+          renderChips(false); /* 무결과일 때는 추천 칩을 빈 결과 안에 한 번만 보여 줍니다 */
         }
       }
       entries.forEach(function (entry, idx) {
@@ -588,6 +624,7 @@
       if (status) status.hidden = false;
       if (empty) empty.hidden = true;
       list.innerHTML = "";
+      if (list) list.hidden = true;
       setExpanded(true);
       load().then(function (entries) {
         if (input.value.trim() === query) render(filter(entries, query, lang), query, false);

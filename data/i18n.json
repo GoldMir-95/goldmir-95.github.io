@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0.0",
-  "updated_at": "2026-12-15T00:00:00Z",
+  "updated_at": "2026-12-20T00:00:00Z",
   "languages": [
     "ko",
     "en",
@@ -3242,6 +3242,26 @@
       "ko": "맨 위로 이동",
       "en": "Back to top",
       "zh-Hant": "回到頂部"
+    },
+    "hub.mine.fallback.title": {
+      "ko": "인기 게임",
+      "en": "Popular games",
+      "zh-Hant": "熱門遊戲"
+    },
+    "hub.mine.fallback.sub": {
+      "ko": "관심 게임을 정하면 이 자리에 내 게임과 최근 본 게임이 먼저 표시됩니다.",
+      "en": "Once you pick games, your games and recently viewed games appear here first.",
+      "zh-Hant": "設定關注遊戲後，這裡會優先顯示你的遊戲與最近瀏覽的遊戲。"
+    },
+    "hub.recent.badge": {
+      "ko": "최근",
+      "en": "Recent",
+      "zh-Hant": "最近"
+    },
+    "search.empty_recommend": {
+      "ko": "추천 검색",
+      "en": "Suggested searches",
+      "zh-Hant": "推薦搜尋"
     }
   }
 }
