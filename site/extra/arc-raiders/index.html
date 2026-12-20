@@ -206,6 +206,13 @@
   .cmp-table td:first-child, .cmp-table th:first-child { color: var(--text-3); font-size: 11px; white-space: nowrap; }
   .cmp-table td b { font-variant-numeric: tabular-nums; }
   .cmp-empty { padding: 6px 0 2px; font-size: 11.5px; color: var(--text-3); }
+  .stat-bar { display: block; height: 4px; margin-top: 3px; border-radius: 2px; background: rgba(255,255,255,.08); overflow: hidden; min-width: 44px; }
+  .stat-bar i { display: block; height: 100%; border-radius: 2px; background: var(--gold); }
+  .stat-na { font-size: 9.5px; color: var(--text-3); }
+  .wrow { border-left: 3px solid transparent; }
+  .cmp-table td.cmp-win { background: var(--gold-soft); font-weight: 800; color: var(--text); }
+  .cmp-table td.cmp-win::after { content: ' ▲'; color: var(--gold-2); font-size: 10px; }
+  .est { font-size: 10px; color: var(--text-3); border: 1px dashed var(--line-2); border-radius: 4px; padding: 0 4px; }
 
   /* ------------------------------------------------ 표 아래 각주 */
   .note { margin: 0; padding: 9px 12px; border-radius: 10px; border: 1px dashed var(--line-2); font-size: 11.5px; line-height: 1.6; color: var(--text-3); }
@@ -423,6 +430,7 @@
           <div class="fgroup" id="f-range" role="group" aria-label="사거리 필터"></div>
           <div class="fgroup" id="f-class" role="group" aria-label="클래스 필터"></div>
           <div class="fgroup" id="f-ammo" role="group" aria-label="탄약 필터"></div>
+          <div class="fgroup" id="f-sort" role="group" aria-label="정렬"></div>
           <label class="search">
             <span aria-hidden="true">⌕</span>
             <input id="wq" type="search" placeholder="무기 이름 (anvil, 렌…) " aria-label="무기 검색" aria-describedby="cmp-help" autocomplete="off">
@@ -791,7 +799,7 @@
     ]}
   ];
 
-  var state = { tab: 'weapons', range: '전체', cls: '전체', ammo: '전체', q: '', cmp: [], arcCat: 'all' };
+  var state = { tab: 'weapons', range: '전체', cls: '전체', ammo: '전체', q: '', cmp: [], arcCat: 'all', sort: '기본' };
 
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   function rarCls(r) { return r === 'Common' ? 'c' : r === 'Uncommon' ? 'u' : r === 'Rare' ? 'r' : r === 'Epic' ? 'e' : 'l'; }
@@ -801,6 +809,43 @@
     var r = w.range;
     var band = r < 40 ? '근거리' : r < 60 ? '중거리' : '장거리';
     return { band: band, text: String(r) };
+  }
+
+  var CLS_COLORS = { '돌격소총':'#f97316','전투소총':'#fb923c','SMG':'#38bdf8','산탄총':'#f43f5e','권총':'#a3e635','핸드캐논':'#eab308','LMG':'#818cf8','저격소총':'#2dd4bf','특수':'#c084fc' };
+  function clsColor(cls) { return CLS_COLORS[cls] || '#94a3b8'; }
+  function numOf(v) { var m = String(v == null ? '' : v).match(/[0-9]+(\.[0-9]+)?/); return m ? parseFloat(m[0]) : null; }
+  function statBar(v, max) {
+    if (v == null || !max) return '<span class="stat-na">미확인</span>';
+    var pct = Math.max(2, Math.min(100, Math.round(v / max * 100)));
+    return '<span class="stat-bar" aria-hidden="true"><i style="width:' + pct + '%"></i></span>';
+  }
+  function rangeText(w) {
+    if (w.range == null) return rangeOf(w).band + ' <span class="est">추정</span>';
+    return w.range + 'm';
+  }
+  function cmpWinner(picked, key) {
+    var best = null, bestVal = null, tie = false;
+    picked.forEach(function (w) {
+      var v = key === 'range' ? w.range : numOf(w[key]);
+      if (v == null) return;
+      if (bestVal == null || v > bestVal) { best = w.n; bestVal = v; tie = false; }
+      else if (v === bestVal) tie = true;
+    });
+    return tie ? null : best;
+  }
+  function sortWeapons(list, sort) {
+    var arr = list.slice();
+    if (sort === '기본') return arr;
+    var key = { '피해순':'dmg', '연사순':'rpm', '사거리순':'range', '탄창순':'mag' }[sort];
+    if (!key) return arr;
+    return arr.sort(function (a, b) {
+      var va = key === 'range' ? a.range : numOf(a[key]);
+      var vb = key === 'range' ? b.range : numOf(b[key]);
+      if (va == null && vb == null) return 0;
+      if (va == null) return 1;
+      if (vb == null) return -1;
+      return vb - va;
+    });
   }
   function partsFor(w) {
     var s = w.slots || [], out = [];
@@ -832,6 +877,10 @@
     document.getElementById('f-ammo').innerHTML = '<span class="lb">탄약</span>' + ammos.map(function (a) {
       var label = a === '전체' ? '전체' : AMMO[a].label;
       return '<button type="button" class="chip" aria-pressed="' + (state.ammo === a) + '" onclick="setAmmo(\'' + a + '\')">' + label + '</button>';
+    }).join('');
+    var sorts = ['기본', '피해순', '연사순', '사거리순', '탄창순'];
+    document.getElementById('f-sort').innerHTML = '<span class="lb">정렬</span>' + sorts.map(function (x) {
+      return '<button type="button" class="chip" aria-pressed="' + (state.sort === x) + '" onclick="setSort(\'' + x + '\')">' + x + '</button>';
     }).join('');
   }
 
@@ -866,7 +915,7 @@
     return '<svg class="weapon-mark" role="img" aria-label="'+esc(kind)+'" viewBox="-2 -5 44 34"><path fill="currentColor" d="'+shapes[kind]+'"/><path stroke="#53738c" stroke-width="1.5" d="M13 9H19"/></svg>';
   }
   function renderWeapons() {
-    var list = filtered();
+    var list = sortWeapons(filtered(), state.sort);
     document.getElementById('wcount').textContent = list.length + ' / ' + W.length + '종';
     var box = document.getElementById('wrows');
     if (!list.length) {
@@ -877,7 +926,7 @@
       var rg = rangeOf(w), idx = W.indexOf(w) + 1;
       var on = state.cmp.indexOf(w.n) >= 0;
       var cmpLabel = w.n + (on ? ' 비교에서 빼기' : ' 비교에 담기');
-      return '<div class="wrow" data-n="' + esc(w.n) + '">'
+      return '<div class="wrow" data-n="' + esc(w.n) + '" style="border-left-color:' + clsColor(w.cls) + '">'
         + '<span class="rk">' + idx + '</span>'
         + '<button type="button" class="wdetail" data-n="' + esc(w.n) + '" aria-label="' + esc(w.n) + ' 상세 보기"'
         + ' onclick="openDetail(this.getAttribute(\'data-n\'))">'
@@ -885,8 +934,8 @@
         + '<small>' + esc(w.mode) + ' · 헤드 ' + esc(w.head) + ' · 탄창 ' + esc(w.mag) + '발</small></span>'
         + '<span class="cell hide-m">' + esc(w.cls) + '</span>'
         + '<span class="cell hide-s">' + AMMO[w.ammo].label + '</span>'
-        + '<span class="cell hide-m"><b>' + esc(w.dmg) + '</b></span>'
-        + '<span class="cell hide-s mono">' + rg.text + '</span>'
+        + '<span class="cell hide-m"><b>' + esc(w.dmg) + '</b>' + statBar(numOf(w.dmg), 100) + '</span>'
+        + '<span class="cell hide-s mono">' + rangeText(w) + statBar(w.range, 85) + '</span>'
         + '<span class="cell hide-m">' + AMMO[w.ammo].pen + '</span>'
         + '<span class="tierpair"><span class="tt ' + ttCls(w.pve) + '" title="PvE">' + w.pve + '</span><span class="tt ' + ttCls(w.pvp) + '" title="PvP">' + w.pvp + '</span></span>'
         + '</button>'
@@ -912,16 +961,19 @@
       ['PvE · PvP', function (w) { return '<span class="tt ' + ttCls(w.pve) + '">' + w.pve + '</span> <span class="tt ' + ttCls(w.pvp) + '">' + w.pvp + '</span>'; }],
       ['클래스', function (w) { return esc(w.cls); }],
       ['탄약', function (w) { return AMMO[w.ammo].label + ' <small style="color:var(--text-3)">(' + AMMO[w.ammo].pen + ')</small>'; }],
-      ['피해', function (w) { return '<b>' + esc(w.dmg) + '</b>'; }],
-      ['연사', function (w) { return esc(w.rpm) + ' RPM'; }],
-      ['탄창', function (w) { return esc(w.mag) + '발'; }],
-      ['사거리', function (w) { var r = rangeOf(w); return r.text === '—' ? r.band : r.text; }],
+      ['피해', function (w) { return '<b>' + esc(w.dmg) + '</b>' + statBar(numOf(w.dmg), 100); }, 'dmg'],
+      ['연사', function (w) { return esc(w.rpm) + ' RPM' + statBar(numOf(w.rpm), 1000); }, 'rpm'],
+      ['탄창', function (w) { return esc(w.mag) + '발' + statBar(numOf(w.mag), 60); }, 'mag'],
+      ['사거리', function (w) { return rangeText(w) + statBar(w.range, 85); }, 'range'],
       ['모드 슬롯', function (w) { return w.slots.length ? w.slots.length + '개' : '없음'; }]
     ];
     var html = '<table class="cmp-table"><thead><tr><th>항목</th>'
       + picked.map(function (w) { return '<th>' + esc(w.n) + '</th>'; }).join('') + '</tr></thead><tbody>'
       + rows.map(function (r) {
-        return '<tr><td>' + r[0] + '</td>' + picked.map(function (w) { return '<td>' + r[1](w) + '</td>'; }).join('') + '</tr>';
+        var win = r[2] ? cmpWinner(picked, r[2]) : null;
+        return '<tr><td>' + r[0] + '</td>' + picked.map(function (w) {
+          return '<td' + (win === w.n ? ' class="cmp-win" title="이 항목 우세"' : '') + '>' + r[1](w) + '</td>';
+        }).join('') + '</tr>';
       }).join('')
       + '</tbody></table>';
     body.innerHTML = html;
@@ -957,6 +1009,7 @@
   function setRange(r) { state.range = r; buildFilters(); renderWeapons(); }
   function setClass(c) { state.cls = c; buildFilters(); renderWeapons(); }
   function setAmmo(a) { state.ammo = a; buildFilters(); renderWeapons(); }
+  function setSort(x) { state.sort = x; buildFilters(); renderWeapons(); }
 
   /* ---------------- 상세 모달 ---------------- */
   function openDetail(n) {
@@ -1361,7 +1414,7 @@
     else if (!h) setTab('weapons', true);
   });
 
-  window.setRange = setRange; window.setClass = setClass; window.setAmmo = setAmmo;
+  window.setRange = setRange; window.setClass = setClass; window.setAmmo = setAmmo; window.setSort = setSort;
   window.toggleCmp = toggleCmp; window.clearCmp = clearCmp;
   window.openDetail = openDetail; window.closeModal = closeModal;
   window.setTab = setTab; window.toggleTheme = toggleTheme;
