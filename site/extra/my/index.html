@@ -699,6 +699,7 @@
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
+<link rel="stylesheet" href="{{BASE}}/assets/css/nexa-today-coupons.css?v={{BUILD_ID}}">
 <script src="{{BASE}}/assets/js/nexa-image-system.js?v={{BUILD_ID}}" defer></script>
 </head>
 <body>
@@ -755,6 +756,11 @@
     <ul class="nx-strip-art" id="strip-next" aria-label="가장 가까운 일정"></ul>
   </div>
 </section>
+
+<!-- 063-E: 즐겨찾기 게임 오늘 마감 쿠폰 카드 — 공용 모듈(nexa-today-coupons.js)이 채우고 0건이면 숨깁니다. -->
+<div class="nx-shell">
+  <section class="nxtc-card" id="today-coupons" data-nxtc-root data-codes-href="{{BASE}}/codes/" hidden aria-labelledby="nxtc-title"></section>
+</div>
 
 <div class="nx-shell nx-layout">
   <main class="nx-main" id="main">
@@ -1271,6 +1277,7 @@
 
 <script src="{{BASE}}/assets/js/nexa-shared-data.js?v={{BUILD_ID}}"></script>
 <script src="{{BASE}}/assets/js/nexa-sync.js?v={{BUILD_ID}}"></script>
+<script src="{{BASE}}/assets/js/nexa-today-coupons.js?v={{BUILD_ID}}"></script>
 <script>
 (function () {
   "use strict";
@@ -3743,6 +3750,17 @@
     btn.setAttribute("aria-label", light ? "어두운 테마로 전환" : "밝은 테마로 전환");
   }
 
+  /* 063-E: 같은 탭에서 즐겨찾기·사용 기록을 바꾼 직후 상단 오늘 마감 쿠폰 카드도 바로 다시 그립니다.
+     (다른 탭·창 변경·복귀는 공용 모듈이 nexa-sync.js·복귀 리스너·타이머로 직접 한 번만 다시 그립니다.
+      그래서 저장값에서 다시 그리는 refreshFromStorage 경로에서는 카드 갱신을 건너뜁니다.) */
+  var skipTodayCouponsInRenderAll = false;
+  function refreshTodayCoupons() {
+    if (skipTodayCouponsInRenderAll) return;
+    if (window.NEXA_TODAY_COUPONS && typeof window.NEXA_TODAY_COUPONS.refresh === "function") {
+      window.NEXA_TODAY_COUPONS.refresh();
+    }
+  }
+
   function renderAll() {
     renderKpis();
     renderStrip();
@@ -3761,6 +3779,7 @@
     renderPartyNote();
     renderTheme();
     renderAdvisor();
+    refreshTodayCoupons();
   }
 
 
@@ -5029,6 +5048,7 @@
     renderCodes();
     renderOverviewCodes();
     renderAdvisor();
+    refreshTodayCoupons();
   }
   function favCapBlockedToast() {
     showToast("관심 게임은 최대 " + MAX_FAVS + "개까지 담을 수 있습니다. 새 게임을 담으려면 먼저 하나를 빼 주세요.");
@@ -5382,6 +5402,7 @@
     renderOverviewCodes();
     renderKpis();
     renderAdvisor();
+    refreshTodayCoupons();
     if (focusUsed === id) restoreFocus('#codes-list input[data-used="' + cssAttrVal(id) + '"], #codes-others-list input[data-used="' + cssAttrVal(id) + '"]');
   }
 
@@ -5570,7 +5591,12 @@
     if (rollPeriods(true)) {
       renderTasks();
     }
-    renderAll();
+    skipTodayCouponsInRenderAll = true;
+    try {
+      renderAll();
+    } finally {
+      skipTodayCouponsInRenderAll = false;
+    }
   }
 
   /* 탭 간 실시간 동기화 (P1 #04) — nexa-sync.js 가 storage·visibilitychange 를 감지해 즉시 호출합니다. */
@@ -5596,7 +5622,8 @@
 
   /* 저장값이 그대로여도 만료 시각을 넘기면 임박 수·배지가 달라집니다.
      NexaSync 는 저장값이 바뀔 때만 알리므로, 탭 복귀(visibilitychange·focus·pageshow)에는
-     현재 시각으로 코드·일정·비서를 다시 계산합니다. */
+     현재 시각으로 코드·일정·비서를 다시 계산합니다.
+     (상단 오늘 마감 쿠폰 카드는 공용 모듈의 복귀·타이머 예약이 직접 다시 그리므로 여기서 또 부르지 않습니다.) */
   function recomputeForNow() {
     if (window.NexaSync) {
       renderCodes();
