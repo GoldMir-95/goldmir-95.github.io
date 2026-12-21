@@ -3795,7 +3795,7 @@ class Site:
           <span class="guide-min">{esc(tpl(self.P.get('guides.min', lang), n=guide.minutes(lang)))}</span>
         </div>
         <h3 class="guide-card-title">{esc(guide.title(lang))}</h3>
-        <p class="guide-card-summary">{esc(guide.summary(lang))}</p>
+        <p class="guide-card-summary">{esc(self.meta_description(guide.summary(lang), 110))}</p>
         <div class="guide-card-foot">
           <span class="mono">{esc(guide.published_at)}</span>
           <span class="go">{esc(self.P.get('guides.read', lang))} →</span>
@@ -3846,11 +3846,23 @@ class Site:
         return None
 
     def related_guides(self, guide: Guide, limit: int = 3) -> list[Guide]:
-        """같은 게임 가이드만 관련 글로 — 게임 없는 글은 최신 글에서(062-B)."""
+        """같은 게임 가이드만 관련 글로 — 게임 없는 글은 최신 글에서(062-B).
+
+        063-A: 최신순만으로는 주제가 먼 글이 붙어, 공통 태그가 많은 글을
+        먼저 보여 줍니다(동점이면 기존 최신순 유지).
+        """
         group = self.guide_game_slug(guide)
         pool = [g for g in self.guides if g.slug != guide.slug
                 and (group is None or self.guide_game_slug(g) == group)]
+        tags = set(guide.tags)
+        pool.sort(key=lambda g: -len(tags & set(g.tags)))
         return pool[:limit]
+
+    def guide_index_faq(self, lang: str) -> list[dict]:
+        """063-A: 가이드 목록 FAQ — 화면과 FAQPage JSON-LD 가 같은 문장."""
+        return [{"q": self.P.get(f"guides.index_faq.{n}.q", lang),
+                 "a": self.P.get(f"guides.index_faq.{n}.a", lang)}
+                for n in (1, 2, 3)]
 
     def guide_index_body(self, lang: str) -> str:
         cards = "".join(self.guide_card(guide, lang) for guide in self.guides)
@@ -3875,6 +3887,11 @@ class Site:
                 href, label = self.url(lang, game, "home"), game.title(lang)
             entries.append(f'<li><a href="{href}">{esc(label)}</a><span>{count}</span></li>')
         by_game = "".join(entries)
+        # 063-A: 검색으로 처음 온 방문자용 짧은 FAQ(화면=JSON-LD 같은 문장).
+        faq_rows = "".join(
+            f'<details><summary>{esc(item["q"])}</summary>'
+            f'<p class="prerender-summary-text">{esc(item["a"])}</p></details>'
+            for item in self.guide_index_faq(lang))
         return f"""
 <section class="hero hero--hub">
   <div class="wrap">
@@ -3890,7 +3907,10 @@ class Site:
     <div class="guide-grid">{cards}
     </div>
     {empty}
-    <p class="small muted" style="margin-top:1.5rem">{esc(self.P.get('guides.note', lang))}</p>
+    <section class="guide-section guide-faq" id="faq">
+      <h2>{esc(self.P.get('guides.faq', lang))}</h2>
+      {faq_rows}
+    </section>
   </div>
 </section>
 """
@@ -3955,9 +3975,22 @@ class Site:
         related_block = ""
         if related:
             cards = "".join(self.guide_card(other, lang) for other in related)
+            # 063-A: 글 끝에서 게임 허브·쿠폰으로 이어지는 내부링크(검색 앵커).
+            group = self.guide_game_slug(guide)
+            next_links = ""
+            if group:
+                label = (self.app_label(group, lang) if group in EXTRA_APPS
+                         else self.by_slug[group].title(lang))
+                next_links = (f'<li><a href="{esc(self.game_href(lang, group))}">'
+                              f'{esc(self._seo_anchor(group, label, lang))}</a></li>')
+                if group in (self.seo_related.get("codes_for") or []):
+                    next_links += (f'<li><a href="{esc(self.extra_app_href("codes"))}">'
+                                   f'{esc(self.app_label("codes", lang))}</a></li>')
+            next_block = (f'\n    <ul class="guide-stats">{next_links}</ul>'
+                          if next_links else "")
             related_block = (f'\n<section class="section">\n  <div class="wrap">\n'
                              f'    <div class="section-head"><h2>{esc(self.P.get("guides.related", lang))}</h2></div>\n'
-                             f'    <div class="guide-grid">{cards}\n    </div>\n  </div>\n</section>')
+                             f'    <div class="guide-grid">{cards}\n    </div>{next_block}\n  </div>\n</section>')
 
         meta_bits = [
             f'<span>{esc(self.P.get("guides.published", lang))} <span class="mono">{esc(guide.published_at)}</span></span>',
@@ -4099,6 +4132,15 @@ class Site:
         if game is not None:
             article["about"] = {"@type": "VideoGame", "name": game.title(lang),
                                "url": f"{self.origin}{self.url(lang, game, 'home')}"}
+        else:
+            # 063-A: 독립 허브 게임(실버 팰리스 등) 가이드도 about 을 붙입니다.
+            group = self.guide_game_slug(guide)
+            if group in EXTRA_APPS:
+                article["about"] = {"@type": "VideoGame",
+                                    "name": self.app_label(group, lang),
+                                    "url": f"{self.origin}{self.extra_app_href(group)}"}
+        if guide.tags:
+            article["keywords"] = ", ".join(guide.tags)
         graph = [article, {"@type": "BreadcrumbList", "itemListElement": items}]
         if guide.faq:
             # 061-A: 화면에 이미 있는 FAQ 를 구조화 데이터로도 냅니다(같은 문장).
@@ -4129,6 +4171,13 @@ class Site:
                      {"@type": "ListItem", "position": index, "name": guide.title(lang),
                       "url": f"{self.origin}{self.guide_url(lang, guide)}"}
                      for index, guide in enumerate(self.guides, start=1)
+                 ]},
+                # 063-A: 목록 화면 FAQ 와 같은 문장의 FAQPage.
+                {"@type": "FAQPage",
+                 "mainEntity": [
+                     {"@type": "Question", "name": item["q"],
+                      "acceptedAnswer": {"@type": "Answer", "text": item["a"]}}
+                     for item in self.guide_index_faq(lang)
                  ]},
             ],
         }
@@ -4341,7 +4390,8 @@ class Site:
             for page_id in STATIC_PAGES:
                 urls = self.url_by_lang(lambda other, pid=page_id: self.static_url(other, pid))
                 if page_id == "guides":
-                    title = f"{self.P.get('guides.title', lang)} · {self.site_name}"
+                    # 063-A: '가이드'만으로는 검색 제목이 약해 게임명을 붙입니다.
+                    title = f"{self.P.get('meta.guides.title', lang)} · {self.site_name}"
                     desc = self.P.get("meta.guides.desc", lang)
                     body = self.guide_index_body(lang)
                     jsonld = self.guide_index_jsonld(lang)
@@ -4935,7 +4985,10 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
             if app not in seen and slug not in PLATFORM_TOOLS:
                 links.append((self.extra_app_href(app), self.app_label(app, lang)))
                 seen.add(app)
-        links.append((self.static_url(lang, "guides"), self.P.get("nav.guides", lang)))
+        # 063-A: '가이드'보다 검색어에 가까운 앵커.
+        guides_label = ("게임 공략 가이드" if lang == "ko"
+                        else self.P.get("nav.guides", lang))
+        links.append((self.static_url(lang, "guides"), guides_label))
         return links[:7]
 
     def extra_seo_block(self, slug: str, lang: str, *, has_faq: bool,

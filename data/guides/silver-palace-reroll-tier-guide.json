@@ -88,9 +88,9 @@
     {
      "type": "p",
      "text": {
-      "ko": "결론부터 쓰면 필수가 아닙니다. 1.0은 무료 지급이 두텁습니다. 시작 캐릭터인 탐정이 5성이고, 사전예약 보상인 코델리아 4성과 14일 추론 출석의 5성 신시아 2세(+전용 모티브)가 뽑기 없이 들어옵니다. 여기에 4성 벤담(출석 2일차), 로른(1막 1절), 퍼소(2막 3절)가 스토리·출석으로 붙어 1주차 4인 파티가 뽑기 없이 완성됩니다. 상시 티켓 110뽑과 쿠폰 SILVERPALACE1214의 리액터 결정 1,600개(10뽑)가 더해지고, 그중 50뽑을 초보자 공연에 넣으면 5성이 확정됩니다. 즉 뽑기를 한 번도 사지 않아도 5성이 최소 셋(탐정·신시아 2세·초보자 공연 1명)입니다.",
-      "en": "Short answer: rerolling is optional. Version 1.0 hands out a lot for free. The Detective starts as a 5-star, Cordelia comes from the pre-registration mail and the Fortnight of Deduction login gives 5-star Cynthia II with her signature Motive — none of it needs a pull. Add 4-star Bentham (login day 2), Lorin (Act I, Scene I) and Firtho (Act II, Scene III) from login and story, and a working four-person party is done without pulling. On top of that you get 110 standard Shots and 1,600 Reactor Crystals (10 pulls) from the coupon SILVERPALACE1214; put 50 pulls into the beginner banner and one 5-star is guaranteed. Even buying nothing, you end up with at least three 5-stars (Detective, Cynthia II and the beginner-banner unit).",
-      "zh-Hant": "結論：並非必要。1.0 的免費贈送相當充足。開局偵探即為 5 星，Cordelia 來自預約信件，14 天推理登入送 5 星 Cynthia II 與專屬 Motive，全都不必抽卡。再加上 4 星 Bentham（登入第 2 天）、Lorin（第一章第一節）、Firtho（第二章第三節）隨登入與主線自動加入，第一週的四人隊不必抽卡就能成形。另有 110 抽常駐票與兌換碼 SILVERPALACE1214 的 1,600 反應釜結晶（10 抽）；把其中 50 抽投入新手卡池即可保底一名 5 星。即使完全不付費，也至少有三名 5 星（偵探、Cynthia II、新手卡池一名）。"
+      "ko": "결론부터 쓰면 필수가 아닙니다. 1.0은 무료 지급이 두텁습니다. 시작 캐릭터인 탐정이 5성이고, 사전예약 보상인 코델리아 4성과 14일 추론 출석의 5성 신시아 2세(+전용 모티브)가 뽑기 없이 들어옵니다. 여기에 4성 벤담(출석 2일차), 로른(1막 1절), 퍼소(2막 3절)가 스토리·출석으로 붙어 1주차 4인 파티가 뽑기 없이 완성됩니다. 상시 티켓 110뽑과 쿠폰 SILVERPALACE1214(2026-12-22 00:59 KST까지)의 리액터 결정 1,600개(10뽑)가 더해지고, 그중 50뽑을 초보자 공연에 넣으면 5성이 확정됩니다. 즉 뽑기를 한 번도 사지 않아도 5성이 최소 셋(탐정·신시아 2세·초보자 공연 1명)입니다.",
+      "en": "Short answer: rerolling is optional. Version 1.0 hands out a lot for free. The Detective starts as a 5-star, Cordelia comes from the pre-registration mail and the Fortnight of Deduction login gives 5-star Cynthia II with her signature Motive — none of it needs a pull. Add 4-star Bentham (login day 2), Lorin (Act I, Scene I) and Firtho (Act II, Scene III) from login and story, and a working four-person party is done without pulling. On top of that you get 110 standard Shots and 1,600 Reactor Crystals (10 pulls) from the coupon SILVERPALACE1214 (until 22 Dec 2026, 00:59 KST); put 50 pulls into the beginner banner and one 5-star is guaranteed. Even buying nothing, you end up with at least three 5-stars (Detective, Cynthia II and the beginner-banner unit).",
+      "zh-Hant": "結論：並非必要。1.0 的免費贈送相當充足。開局偵探即為 5 星，Cordelia 來自預約信件，14 天推理登入送 5 星 Cynthia II 與專屬 Motive，全都不必抽卡。再加上 4 星 Bentham（登入第 2 天）、Lorin（第一章第一節）、Firtho（第二章第三節）隨登入與主線自動加入，第一週的四人隊不必抽卡就能成形。另有 110 抽常駐票與兌換碼 SILVERPALACE1214（至 2026-12-22 00:59 KST）的 1,600 反應釜結晶（10 抽）；把其中 50 抽投入新手卡池即可保底一名 5 星。即使完全不付費，也至少有三名 5 星（偵探、Cynthia II、新手卡池一名）。"
      }
     },
     {
@@ -257,9 +257,9 @@
         "zh-Hant": "1,600 結晶（10 抽）"
        },
        {
-        "ko": "쿠폰 SILVERPALACE1214",
-        "en": "Code SILVERPALACE1214",
-        "zh-Hant": "兌換碼 SILVERPALACE1214"
+        "ko": "쿠폰 SILVERPALACE1214 (12-22 00:59까지)",
+        "en": "Code SILVERPALACE1214 (until 22 Dec 00:59 KST)",
+        "zh-Hant": "兌換碼 SILVERPALACE1214（至 12-22 00:59 KST）"
        },
        {
         "ko": "2026-12-22 00:59 KST까지 · 캐릭터당 1회",
@@ -358,9 +358,9 @@
        "zh-Hant": "通關第一章第一節（Return）開啟信箱，領取預約獎勵與已到的歡迎禮。"
       },
       {
-       "ko": "쿠폰 SILVERPALACE1214를 넣어 리액터 결정 1,600개(10뽑)를 받습니다. 설정 → 계정 → 쿠폰 또는 공식 교환 페이지에서 입력합니다.",
-       "en": "Redeem SILVERPALACE1214 for 1,600 Reactor Crystals (10 pulls) in Settings → Account → Redemption Code, or on the official exchange page.",
-       "zh-Hant": "在設定 → 帳號 → 兌換碼或官方兌換頁輸入 SILVERPALACE1214，取得 1,600 結晶（10 抽）。"
+       "ko": "쿠폰 SILVERPALACE1214(2026-12-22 00:59 KST까지)를 넣어 리액터 결정 1,600개(10뽑)를 받습니다. 기한이 지나면 이 단계는 건너뜁니다. 설정 → 계정 → 쿠폰 또는 공식 교환 페이지에서 입력합니다.",
+       "en": "Redeem SILVERPALACE1214 (until 22 Dec 2026, 00:59 KST; skip this step after that) for 1,600 Reactor Crystals (10 pulls) in Settings → Account → Redemption Code, or on the official exchange page.",
+       "zh-Hant": "在設定 → 帳號 → 兌換碼或官方兌換頁輸入 SILVERPALACE1214（至 2026-12-22 00:59 KST，逾期後跳過此步），取得 1,600 結晶（10 抽）。"
       },
       {
        "ko": "1막 2절(사건 파일)을 클리어해 공연(뽑기)을 엽니다. 장면은 스킵해도 됩니다.",
@@ -406,9 +406,9 @@
      "rows": [
       [
        {
-        "ko": "쿠폰 SILVERPALACE1214",
-        "en": "Code SILVERPALACE1214",
-        "zh-Hant": "兌換碼 SILVERPALACE1214"
+        "ko": "쿠폰 SILVERPALACE1214 (12-22 00:59까지)",
+        "en": "Code SILVERPALACE1214 (until 22 Dec 00:59 KST)",
+        "zh-Hant": "兌換碼 SILVERPALACE1214（至 12-22 00:59 KST）"
        },
        {
         "ko": "10뽑 (결정 1,600)",

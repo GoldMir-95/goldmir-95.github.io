@@ -2187,7 +2187,7 @@ def run_ux_regressions() -> int:
     for slug, expected in (("tft", "2026-12-20"), ("arc-raiders", "2026-12-20"),
                            ("silver-palace", "2026-12-16"), ("wuwa", "2026-12-20"),
                            ("starrail", "2026-12-20"), ("genshin", "2026-12-20"),
-                           ("maplestory", "2026-12-20")):
+                           ("maplestory", "2026-12-21")):
         if apps["apps"][slug].get("updated") != expected:
             problems.append(f"045-C apps.json {slug} updated 불일치")
 
@@ -3795,8 +3795,8 @@ def run_guide_hubs_060d() -> int:
                 problems.append(f"060-D {slug} 허브 누락: {needle}")
         if html.count('id="view-guide"') != 1 or html.count('id="tab-guide"') != 1:
             problems.append(f"060-D {slug} 가이드 탭/패널 중복")
-        # 062-D: tft는 '자주 하는 실수' 카드 4장 추가 → 20장
-        expected_cards = 20 if slug == "tft" else 16
+        # 062-D tft + 063-D lol·pokemon: '자주 하는 실수' 카드 4장 추가 → 20장
+        expected_cards = 20
         if html.count('class="gd-tip"') != expected_cards:
             problems.append(f"060-D {slug} 가이드 카드 {expected_cards}장 아님: {html.count(chr(34)+'gd-tip')}")
         if f'("hub.{slug}.mod.guide", "#tab-guide")' not in build:
@@ -3809,7 +3809,7 @@ def run_guide_hubs_060d() -> int:
         entry = i18n.get(f"hub.{slug}.mod.guide") or {}
         if not all(entry.get(lang) for lang in ("ko", "en", "zh-Hant")):
             problems.append(f"060-D {slug} i18n 가이드 3언어 누락")
-    print("[js] 060-D LoL·TFT·포켓몬 초보 가이드 탭 — 카드 16장·출처·등록 동기화 확인")
+    print("[js] 060-D LoL·TFT·포켓몬 초보 가이드 탭 — 카드 20장·출처·등록 동기화 확인")
     for problem in problems:
         print(f"[js] 실패: {problem}", file=sys.stderr)
     return 0 if not problems else 1

@@ -5,7 +5,7 @@
     NEXA_ROOT=/workspace/work/037e-before python3 tests/037e/verify_freshness_calendar_037e.py  # 수정 전 실패 재현
 
 확인 항목
-  A. 모든 일정 데이터에 확인 시각(checked)이 있고, 12-20 재확인 6건·12-17 재확인 2건 외에는 12-16 10:00 기준
+  A. 모든 일정 데이터에 확인 시각(checked)이 있고, 12-21 재확인 13건·12-20 재확인 1건·12-17 재확인 1건 외에는 12-16 10:00 기준
   B. 카드마다 ‘확인 …’ 기준일 배지가 표시됨
   C. 경과 기준: 코드 만료 일정 3일(72h) · 그 밖의 일정 7일(168h) — 경계 직전/직후
   D. 기준을 넘은 항목은 ‘확인 필요’ + 데이터에 있는 공식 URL만 공식 링크로 연결
@@ -25,8 +25,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "036e"))
 import harness as H  # noqa: E402
 
 KST = datetime.timezone(datetime.timedelta(hours=9))
-RECHECKED = {"g-quest", "t-patch"}
-RECHECKED_1220 = {"s-code", "s-maint", "s-open", "w-maint", "w-open", "p-code"}
+RECHECKED = {"t-patch"}
+RECHECKED_1220 = {"s-code"}
+RECHECKED_1221 = {"g-code2", "s-maint", "s-open", "s-gift", "w-maint", "w-open", "p-code", "p-banner", "k-gc", "k-code", "k-bp", "g-quest", "a-release"}
 
 
 def ms(y: int, mo: int, d: int, h: int, mi: int = 0) -> int:
@@ -73,42 +74,44 @@ def main() -> int:
             print("PASS " + msg)
 
     # ------------------------------------------------------------ A/B/C/D/E/F
-    ctx = H.calendar_ctx(ms(2026, 12, 20, 0, 2), {})
+    ctx = H.calendar_ctx(ms(2026, 12, 21, 15, 0), {})
     fr = freshness(ctx)
-    ok(len(fr) == 23, "[A] 캘린더 일정 23건 모두 freshness 조회", str(len(fr)))
-    ok(len(fr) == 23 and all(f["checked"].endswith("KST") for f in fr), "[A] 모든 일정에 확인 시각(checked) 존재")
+    ok(len(fr) == 24, "[A] 캘린더 일정 24건 모두 freshness 조회", str(len(fr)))
+    ok(len(fr) == 24 and all(f["checked"].endswith("KST") for f in fr), "[A] 모든 일정에 확인 시각(checked) 존재")
     re_ids = {f["id"] for f in fr if f["checked"] == "2026-12-17 09:20 KST"}
-    ok(re_ids == RECHECKED, "[A] 12-17 09:20 재확인 2건", str(sorted(re_ids)))
+    ok(re_ids == RECHECKED, "[A] 12-17 09:20 재확인 1건", str(sorted(re_ids)))
     re1220 = {f["id"] for f in fr if f["checked"] == "2026-12-20 14:04 KST"}
-    ok(re1220 == RECHECKED_1220, "[A] 12-20 재확인 6건(명조 4.0·스타레일 4.8·실버 코드)", str(sorted(re1220)))
-    ok(all(f["checked"] == "2026-12-16 10:00 KST" for f in fr if f["id"] not in RECHECKED | RECHECKED_1220) and len(fr) == 23,
-       "[A] 나머지 15건은 12-16 10:00 기준")
+    ok(re1220 == RECHECKED_1220, "[A] 12-20 재확인 1건(지난 스타레일 코드)", str(sorted(re1220)))
+    re1221 = {f["id"] for f in fr if f["checked"] == "2026-12-21 14:12 KST"}
+    ok(re1221 == RECHECKED_1221, "[A] 12-21 재확인 13건(다가오는 일정)", str(sorted(re1221)))
+    ok(all(f["checked"] == "2026-12-16 10:00 KST" for f in fr if f["id"] not in RECHECKED | RECHECKED_1220 | RECHECKED_1221) and len(fr) == 24,
+       "[A] 나머지 9건은 12-16 10:00 기준(지난 일정)")
 
     stale_upcoming = {f["id"] for f in fr if f["stale"] and not f["past"]}
-    ok(stale_upcoming == {"g-code2", "k-code"}, "[B] 12-20 00:02 기준 확인 필요(진행 예정) 2건(p-code 12-20 재확인으로 해소)",
+    ok(stale_upcoming == set(), "[B] 12-21 15:00 기준 확인 필요(진행 예정) 0건(다가오는 일정 재확인)",
        str(sorted(stale_upcoming)))
-    ok(len(fr) == 23 and all(f["days"] == (3 if f["t"] == "code" else 7) for f in fr),
+    ok(len(fr) == 24 and all(f["days"] == (3 if f["t"] == "code" else 7) for f in fr),
        "[C] 기준 일수: 코드 만료 3일 · 그 밖의 일정 7일")
 
     up = H.html_of(ctx, "upcoming")
-    ok('class="fresh"' in up and "확인 2026-12-17 09:20" in up and "확인 2026-12-16 10:00" in up,
+    ok('class="fresh"' in up and "확인 2026-12-21 14:12" in up,
        "[B] 일정 카드에 ‘확인 …’ 기준일 배지 표시")
-    ok(up.count('data-state="stale"') == 2, "[D] 기준 경과 항목에 확인 필요 배지 2건(g-code2·k-code)", str(up.count('data-state="stale"')))
+    ok(up.count('data-state="stale"') == 0, "[D] 기준 경과 항목에 확인 필요 배지 0건", str(up.count('data-state="stale"')))
 
     p = row_html(ctx, "SILVERPALACE1214 쿠폰 만료")
-    ok("is-stale" not in p and "확인 2026-12-20 14:04" in p and "확인 필요" not in p, "[D] p-code(실버 코드) 12-20 재확인으로 신선 표시")
+    ok("is-stale" not in p and "확인 2026-12-21 14:12" in p and "확인 필요" not in p, "[D] p-code(실버 코드) 12-21 재확인으로 신선 표시")
     ok("공식 링크 없음" not in p, "[D] p-code는 공식 링크가 있으므로 ‘없음’ 표기 없음")
 
     g2 = row_html(ctx, "PJ2KEBRAYSRM 코드 만료")
-    ok("is-stale" in g2 and "공식 링크 없음(확인 필요)" in g2, "[E] g-code2(공식 URL 없음) 정직 표기")
+    ok("is-stale" not in g2 and "확인 필요" not in g2, "[E] g-code2 12-21 재확인으로 신선 표시")
     ok('data-stale="1" href=' not in g2, "[E] g-code2에는 공식 링크를 지어내지 않음")
 
     kc = row_html(ctx, "10M1NTRNR 시리얼 코드 만료")
-    ok("is-stale" in kc and "공식 링크 없음(확인 필요)" in kc and 'data-stale="1" href=' not in kc,
-       "[E] k-code(공식 URL 없음) 정직 표기")
+    ok("is-stale" not in kc and "확인 필요" not in kc,
+       "[E] k-code 12-21 재확인으로 신선 표시")
 
     fresh_row = row_html(ctx, "명조 4.0 「저물어 가는 고향")
-    ok("is-stale" not in fresh_row and "확인 2026-12-20 14:04" in fresh_row and "확인 필요" not in fresh_row,
+    ok("is-stale" not in fresh_row and "확인 2026-12-21 14:12" in fresh_row and "확인 필요" not in fresh_row,
        "[B] 기준 이내 항목은 확인 배지만, 확인 필요 없음")
 
     ok('href="https://www.digwow.net/"' in g2 or 'href="https://www.digwow.net/"' in up,
@@ -125,11 +128,11 @@ def main() -> int:
 
     # 이번 주에 먼저 할 것 — 확인 필요 표시
     wf = H.html_of(ctx, "week-first")
-    ok('data-stale="1"' not in wf and "SILVERPALACE1214" in wf, "[G] 이번 주 먼저 할 것 임박 일정 전부 신선(p-code 12-20 재확인)")
+    ok('data-stale="1"' not in wf and "SILVERPALACE1214" in wf, "[G] 이번 주 먼저 할 것 임박 일정 전부 신선(p-code 12-21 재확인)")
 
     # 일정별 출처 — 확인 시각 표기
     srcs = H.html_of(ctx, "source-list")
-    ok("확인 2026-12-17 09:20" in srcs and "확인 2026-12-16 10:00" in srcs, "[G] 일정별 출처에 확인 시각 표기")
+    ok("확인 2026-12-21 14:12" in srcs and "확인 2026-12-16 10:00" in srcs, "[G] 일정별 출처에 확인 시각 표기")
 
     # 정적 안내 문구
     page = H.page_source("site/extra/calendar/index.html")
@@ -145,28 +148,28 @@ def main() -> int:
         ok(official_map.get(i) is False, f"[E] {i} 비공식/보도자료 URL은 공식 링크로 쓰지 않음")
 
     # ------------------------------------------------------------ C. 경계 검사
-    # 코드 만료 일정 g-code2: checked 2026-12-16 10:00 → 72시간 = 2026-12-19 10:00
-    before = freshness(H.calendar_ctx(ms(2026, 12, 19, 9, 59), {}))
-    at = freshness(H.calendar_ctx(ms(2026, 12, 19, 10, 0), {}))
-    after = freshness(H.calendar_ctx(ms(2026, 12, 19, 10, 1), {}))
+    # 코드 만료 일정 g-code2: checked 2026-12-21 14:12 → 72시간 = 2026-12-24 14:12
+    before = freshness(H.calendar_ctx(ms(2026, 12, 24, 14, 11), {}))
+    at = freshness(H.calendar_ctx(ms(2026, 12, 24, 14, 12), {}))
+    after = freshness(H.calendar_ctx(ms(2026, 12, 24, 14, 13), {}))
     ok(stale_of(before, "g-code2") is False, "[C] 코드 만료: 72시간 직전(71h59m) 신선")
     ok(stale_of(at, "g-code2") is False, "[C] 코드 만료: 정확히 72시간은 아직 신선")
     ok(stale_of(after, "g-code2") is True, "[C] 코드 만료: 72시간 1분 경과 → 확인 필요")
 
-    # 일반 일정 p-banner: checked 2026-12-16 10:00 → 168시간 = 2026-12-23 10:00
-    b1 = freshness(H.calendar_ctx(ms(2026, 12, 23, 9, 59), {}))
-    b2 = freshness(H.calendar_ctx(ms(2026, 12, 23, 10, 1), {}))
+    # 일반 일정 p-banner: checked 2026-12-21 14:12 → 168시간 = 2026-12-28 14:12
+    b1 = freshness(H.calendar_ctx(ms(2026, 12, 28, 14, 11), {}))
+    b2 = freshness(H.calendar_ctx(ms(2026, 12, 28, 14, 13), {}))
     ok(stale_of(b1, "p-banner") is False, "[C] 일반 일정: 7일 직전(167h59m) 신선")
     ok(stale_of(b2, "p-banner") is True, "[C] 일반 일정: 7일 1분 경과 → 확인 필요")
 
-    # 재확인 일정 g-quest: 2026-12-17 09:20 + 7일 = 2026-12-24 09:20
-    q1 = freshness(H.calendar_ctx(ms(2026, 12, 24, 9, 19), {}))
-    q2 = freshness(H.calendar_ctx(ms(2026, 12, 24, 9, 21), {}))
-    ok(stale_of(q1, "g-quest") is False, "[C] 12-17 재확인 일정: 7일 직전 신선")
-    ok(stale_of(q2, "g-quest") is True, "[C] 12-17 재확인 일정: 7일 경과 → 확인 필요")
+    # 재확인 일정 g-quest: 2026-12-21 14:12 + 7일 = 2026-12-28 14:12
+    q1 = freshness(H.calendar_ctx(ms(2026, 12, 28, 14, 11), {}))
+    q2 = freshness(H.calendar_ctx(ms(2026, 12, 28, 14, 13), {}))
+    ok(stale_of(q1, "g-quest") is False, "[C] 12-21 재확인 일정: 7일 직전 신선")
+    ok(stale_of(q2, "g-quest") is True, "[C] 12-21 재확인 일정: 7일 경과 → 확인 필요")
 
-    # 12-24 09:21에는 공식 URL이 있는 g-quest도 확인 필요 + 공식 링크
-    ctx_late = H.calendar_ctx(ms(2026, 12, 24, 9, 21), {})
+    # 12-28 14:13에는 공식 URL이 있는 g-quest도 확인 필요 + 공식 링크
+    ctx_late = H.calendar_ctx(ms(2026, 12, 28, 14, 13), {})
     late_up = H.html_of(ctx_late, "upcoming")
     gq = ""
     for m in re.finditer(r'<li class="ev[^"]*">(.*?)</li>', late_up, re.S):
