@@ -439,6 +439,20 @@
   .e69-sort { display: flex; align-items: center; gap: 7px; margin: 0 0 8px; font-size: 12px; font-weight: 700; color: var(--text-2); }
   .e69-sort select { font: inherit; font-size: 12.5px; padding: 6px 9px; border-radius: 999px; border: 1px solid var(--line-2, var(--line)); background: transparent; color: var(--text); }
   td .e69-empty-actions { justify-content: flex-start; }
+  /* 070-E 실제 캐릭터 이미지 히어로 + 덱 복사 */
+  .e70-hero-chars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .e70-hero-char { display: grid; justify-items: center; gap: 4px; padding: 10px 4px 8px; border-radius: 12px;
+    border: 1px solid var(--line); background: var(--panel); font: inherit; cursor: pointer; color: var(--text); }
+  .e70-hero-char:hover { border-color: var(--gold); }
+  .e70-hero-char:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .e70-hero-char img { width: 52px; height: 52px; object-fit: contain; }
+  .e70-hero-char .e70-mark { width: 52px; height: 52px; display: grid; place-items: center; font-size: 24px; font-weight: 800; color: var(--gold-2); }
+  .e70-hero-char small { font-size: 11.5px; font-weight: 700; color: var(--text-2); }
+  .e70-copy { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; padding: 8px 14px;
+    border-radius: 999px; border: 1px solid var(--line-2, var(--line)); background: var(--panel-2); color: var(--text);
+    font: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer; }
+  .e70-copy:hover { border-color: var(--gold); color: var(--gold-2); }
+  .e70-copy:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
   @media (max-width: 640px) { .e65-quick { grid-template-columns: 1fr; } .e65-q { padding: 10px 12px; } }
 
   .e65-search { padding: 0 0 10px; }
@@ -520,11 +534,8 @@
       </div>
     </div>
     <figure class="st-hero-shot">
-      <div class="st-shotbox st-titleplate" aria-hidden="true">
-        <span class="st-titleplate-mark">슬</span>
-        <span class="st-titleplate-meta"><small>Slay the Spire 2</small><b>슬레이 더 스파이어 2</b></span>
-      </div>
-      <figcaption>NEXA 자체 제작 커버 · 공식 이미지 미사용</figcaption>
+      <div class="e70-hero-chars" id="hero-chars" data-070e="hero-chars" aria-label="캐릭터 바로 선택"></div>
+      <figcaption>캐릭터를 누르면 카드·유물이 바로 바뀝니다 · 이미지 출처는 푸터 고지</figcaption>
     </figure>
   </div>
 </section>
@@ -737,6 +748,7 @@
           <h2>덱 플랜 빌더</h2>
           <small id="build-sub">코어는 점선, 보조는 실선</small>
           <button type="button" class="nx-reset" onclick="clearPicks()">비우기</button>
+          <button type="button" class="nx-reset" data-070e="deck-copy" onclick="copyDeckPlan()">덱 플랜 복사</button>
         </div>
         <div class="nx-cb">
           <div class="st-build" id="builder"></div>
@@ -1168,6 +1180,30 @@
         setTab('cards');
       };
     }
+    renderHeroChars();
+  }
+  /* 070-E: 히어로 실제 캐릭터 이미지(아이콘 도착 전·실패 시 문양 폴백), 누르면 그 캐릭터로 */
+  function renderHeroChars() {
+    var box = byId('hero-chars');
+    if (!box) return;
+    var h = '';
+    for (var i = 0; i < ALL.length; i++) {
+      var c = ALL[i], uri = (window.STS2_ICONS || {})[c.id];
+      h += '<button type="button" class="e70-hero-char" data-hero-char="' + esc(c.id) + '"' +
+        ' aria-pressed="' + (c.id === state.char) + '" aria-label="' + esc(c.ko) + ' 카드·유물 보기">' +
+        (uri ? '<img src="' + uri + '" alt="" width="52" height="52" loading="lazy" decoding="async" onerror="this.outerHTML=\'<span class=&quot;e70-mark&quot; aria-hidden=&quot;true&quot;>' + esc(c.mark || c.ko.charAt(0)) + '</span>\'">'
+             : '<span class="e70-mark" aria-hidden="true">' + esc(c.mark || c.ko.charAt(0)) + '</span>') +
+        '<small>' + esc(c.ko) + (c.beta ? ' · 베타' : '') + '</small></button>';
+    }
+    box.innerHTML = h;
+    box.onclick = function (e) {
+      var b = e.target.closest ? e.target.closest('[data-hero-char]') : null;
+      if (!b) return;
+      selectChar(b.getAttribute('data-hero-char'));
+      setTab('cards');
+      var main = byId('main');
+      if (main && main.scrollIntoView) main.scrollIntoView({ behavior: 'smooth' });
+    };
   }
 
   /* ---------------- 요약 ---------------- */
@@ -1572,6 +1608,30 @@
     };
   }
 
+  /* 070-E: 덱 플랜 한 줄 복사(담은 카드가 없으면 안내만) */
+  function copyDeckPlan() {
+    var c = findChar(state.buildChar), a = findArch(state.buildChar, state.arch);
+    var picked = pickList();
+    if (!c || !a) return;
+    if (!picked.length) { resetToast('먼저 덱 플랜에 카드를 담아 보세요.'); return; }
+    var core = picked.filter(function (x) { return a.core.indexOf(x) >= 0; });
+    var ext = picked.filter(function (x) { return a.core.indexOf(x) < 0; });
+    var text = '[NEXA STS2] ' + c.ko + ' · ' + a.name +
+      ' | 코어: ' + (core.join(', ') || '없음') +
+      ' | 보조: ' + (ext.join(', ') || '없음') +
+      ' | 같이 쓰는 유물: ' + a.relics.join(', ');
+    function done() { resetToast('덱 플랜을 복사했습니다.'); }
+    function fail() { resetToast('복사하지 못했어요. ' + text); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, fail);
+    } else {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy') ? done() : fail(); } catch (e) { fail(); }
+      ta.remove();
+    }
+  }
   function selectArch(id) {
     state.arch = id;
     renderArchList();
@@ -1677,6 +1737,7 @@
   window.clearCardCostOnly = clearCardCostOnly;
   window.clearPicks = clearPicks;
   window.pickCoreAll = pickCoreAll;
+  window.copyDeckPlan = copyDeckPlan;
 
   /* 069-E: 탭 ←/→/Home/End, / 카드 검색 포커스, 검색창 Esc 지우기 (IME 조합 중 무시) */
   document.addEventListener('keydown', function (e) {

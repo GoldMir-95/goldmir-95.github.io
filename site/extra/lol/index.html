@@ -1263,6 +1263,36 @@
   .b069-favnote{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
   .b069-top{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:60;width:48px;height:48px;border-radius:50%;border:1px solid var(--line-2,var(--line));background:var(--panel);color:var(--text);font-size:18px;font-weight:800;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.18)}
   .b069-top[hidden]{display:none}
+  /* 070-B: 포지션×티어 한눈표 · 상대 카운터 픽 · 솔로 밴/꿀픽 (밝고 심플, 편집 추천 표기) */
+  .b070-matrix{margin:10px 0 2px;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--panel-2,var(--panel));min-width:0}
+  .b070-matrix h3{font-size:13px;margin:0 0 8px}
+  .b070-matrix h3 small{font-size:11.5px;color:var(--muted);font-weight:600;margin-left:6px}
+  .b070-mgrid{display:grid;grid-template-columns:52px repeat(3,minmax(0,1fr));gap:6px;align-items:stretch}
+  .b070-mgrid .mh{font-size:11.5px;font-weight:800;color:var(--muted);text-align:center;align-self:center}
+  .b070-mgrid .mp{font-size:12.5px;font-weight:800;align-self:center}
+  .b070-cell{min-height:44px;border:1px solid var(--line-2,var(--line));border-radius:10px;background:var(--panel);color:var(--text);font-size:14px;font-weight:800;cursor:pointer}
+  .b070-cell small{display:block;font-size:11.5px;color:var(--muted);font-weight:600}
+  .b070-cell[aria-pressed="true"]{border-color:var(--gold-2);background:var(--gold-soft,transparent);color:var(--gold-2)}
+  .b070-cell:disabled{opacity:.35;cursor:default}
+  .b070-enemies{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+  .b070-enemy{min-height:44px;display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid var(--line-2,var(--line));border-radius:999px;background:var(--panel-2,var(--panel));color:var(--text);font-size:12.5px;font-weight:700;cursor:pointer;max-width:100%}
+  .b070-enemy img{width:26px;height:26px;border-radius:8px}
+  .b070-enemy[aria-pressed="true"]{border-color:var(--red,#d33);color:var(--red,#d33)}
+  .b070-picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(210px,100%),1fr));gap:8px}
+  .b070-pick{text-align:left;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--panel-2,var(--panel));color:var(--text);cursor:pointer;min-width:0}
+  .b070-pick b{font-size:14px}
+  .b070-pick .sc{float:right;font-size:12px;font-weight:800;color:var(--gold-2)}
+  .b070-pick p{font-size:12px;color:var(--muted);margin:6px 0 0;overflow-wrap:anywhere}
+  .b070-pick .good{color:var(--teal)}
+  .b070-pick .bad{color:var(--red,#d33)}
+  .b070-note{font-size:12px;color:var(--muted);margin:8px 0 0;overflow-wrap:anywhere}
+  .b070-solo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:8px;margin:10px 0}
+  .b070-solo-card{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--panel-2,var(--panel));min-width:0}
+  .b070-solo-card h3{font-size:13px;margin:0 0 6px}
+  .b070-solo-card h3 small{font-size:11.5px;color:var(--muted);font-weight:600;margin-left:6px}
+  .b070-solo-row{display:flex;width:100%;align-items:center;gap:8px;min-height:44px;padding:4px 6px;border:0;border-radius:10px;background:transparent;color:var(--text);font-size:13px;font-weight:700;cursor:pointer;text-align:left}
+  .b070-solo-row img{width:30px;height:30px;border-radius:8px}
+  .b070-solo-row span{margin-left:auto;font-size:12px;color:var(--muted);font-weight:600;text-align:right}
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -1350,6 +1380,7 @@
           </div>
         </div>
         <div class="b069-favstrip" id="b069-fav-strip" data-069b="fav-strip" aria-label="즐겨찾기·최근 본 챔피언 빠른 선택"></div>
+        <div class="b070-matrix" id="b070-matrix" data-070b="pos-tier-matrix"></div>
         <div class="filter-bar" role="group" aria-label="챔피언 역할군·포지션·티어 필터">
           <div class="chips" id="role-filters" role="group" aria-label="역할군 필터 — 증바람 역할 기준"></div>
           <div class="chips" id="pos-filters" role="group" aria-label="솔로 포지션 필터"></div>
@@ -1483,6 +1514,19 @@
         </div>
         <p class="gd-src">역할 커버리지는 챔피언 역할군 기준 편집 진단입니다. 실경기 승률 예측이 아니며, 부족한 역할의 후보는 같은 24챔피언 풀에서 티어·편집 점수 순으로 제안합니다.</p>
       </div>
+
+      <!-- 070-B 상대 팀 카운터 픽 추천 (기존 카운터 편집 데이터 재사용) -->
+      <div class="card" data-070b="counter-pick">
+        <div class="card-head">
+          <h2>상대 팀 보고 카운터 픽 고르기</h2>
+          <span class="hint">편집 추천 · 실경기 표본 아님 · 최대 5명</span>
+          <button type="button" class="btn btn-mini spacer" onclick="b070ClearEnemies()">상대 비우기</button>
+        </div>
+        <p class="b070-note" style="margin:0 0 8px">상대 챔피언을 누르면, 그 상대를 상대하기 쉽다고 편집된 챔피언부터 보여줍니다. 카드를 누르면 위 비교기에 담깁니다.</p>
+        <div class="b070-enemies" id="b070-enemies" role="group" aria-label="상대 챔피언 선택 — 최대 5명"></div>
+        <div id="b070-counter-out" aria-live="polite"></div>
+        <p class="b070-note">점수 = 상대하기 쉬운 상대 1명당 +2 · 힘든 상대 1명당 −3 (NEXA 편집 카운터 기준, 24챔피언 풀). 동점이면 편집 티어·평가 점수 순입니다.</p>
+      </div>
     </section>
 
 
@@ -1576,6 +1620,7 @@
           <button type="button" class="chip" data-solo-pos="adc" aria-pressed="false" onclick="setSoloPos('adc')">원딜<small>9 · 편집</small></button>
           <button type="button" class="chip" data-solo-pos="support" aria-pressed="false" onclick="setSoloPos('support')">서폿<small>9 · 편집</small></button>
         </div>
+        <div class="b070-solo" id="b070-solo-picks" data-070b="solo-picks"></div>
         <div class="ps-note" id="solo-source-note">
           <span class="solo-source is-measured">실측</span> <b>PS 점수</b>는 <b>LOL.PS</b>가 26.24 패치 · 에메랄드+ · 한국 표본으로 자체 산정하는 성능 점수(PS 스코어)입니다. 같은 화면의 승률·픽률·밴율·표본과 나란히 놓고 보는 지표이며, NEXA 평가 점수(편집 추천)와는 다른 값입니다. 카운터·한줄 팁은 NEXA 편집입니다.
           <a href="https://lol.ps/statistics" target="_blank" rel="noopener">원본: LOL.PS 챔피언 랭킹 ↗</a>
@@ -2671,6 +2716,7 @@
     renderFilters();
     renderChampGrid();
     renderTiers();
+    if (typeof b070RenderMatrix === 'function') b070RenderMatrix(); /* 070-B */
     syncHash();
   }
   function setPos(pos) { state.pos = pos; refreshChampViews(); }
@@ -3255,6 +3301,7 @@
         : '조건에 맞는 챔피언이 없습니다. ')
       + '<button type="button" class="btn btn-mini" onclick="resetSoloFilters()">필터 초기화</button></p>';
     document.getElementById('solo-rows').innerHTML = html;
+    if (typeof b070RenderSoloPicks === 'function') b070RenderSoloPicks(); /* 070-B */
   }
   /* 067-E 시너지 조합: 두 증강 모두 편집 추천 88점 이상인 챔피언 수 기준 (기존 최강 시너지와 같은 기준) */
   function synergyCombos() {
@@ -5110,6 +5157,128 @@
     window.addEventListener('scroll',onScroll,{passive:true}); onScroll();
     top.addEventListener('click',function(){ window.scrollTo({top:0,behavior:'smooth'}); }); })();
 
+  /* 070-B: 포지션×티어 한눈표 · 상대 카운터 픽 · 솔로 밴/꿀픽.
+     수치는 기존 lol-data(편집 티어·카운터·솔로 실측)만 재사용, 새 수치 없음. */
+  function b070Matrix(champs, positions){
+    return positions.map(function(pos){
+      var row={pos:pos,total:0,tiers:{'S+':0,'S':0,'A':0}};
+      champs.forEach(function(c){
+        if((c.positions||[]).indexOf(pos)===-1) return;
+        row.total++; if(row.tiers.hasOwnProperty(c.tier)) row.tiers[c.tier]++;
+      });
+      return row;
+    });
+  }
+  function b070RenderMatrix(){
+    var box=document.getElementById('b070-matrix'); if(!box) return;
+    var rows=b070Matrix(D.champs,POSITIONS.slice(1));
+    var html='<h3>포지션 × 티어 한눈표<small>칸을 누르면 그 포지션·티어로 바로 좁혀요 · 편집 티어 · 겹치는 포지션은 양쪽 집계</small></h3>'
+      +'<div class="b070-mgrid" role="group" aria-label="포지션 티어 분포 — 칸 선택 시 필터 적용"><span></span>'
+      +TIER_FILTERS.slice(1).map(function(t){return '<span class="mh">'+esc(t)+' 티어</span>';}).join('');
+    rows.forEach(function(r){
+      html+='<span class="mp">'+esc(r.pos)+'<small style="display:block;font-size:11.5px;color:var(--muted)">'+r.total+'명</small></span>'
+        +TIER_FILTERS.slice(1).map(function(t){
+          var n=r.tiers[t], on=(state.pos===r.pos&&state.tierF===t);
+          return '<button type="button" class="b070-cell" data-b070-pos="'+esc(r.pos)+'" data-b070-tier="'+esc(t)+'" aria-pressed="'+on+'"'
+            +(n?'':' disabled')+' aria-label="'+esc(r.pos)+' '+esc(t)+' 티어 '+n+'명 필터">'+n+'<small>명</small></button>';
+        }).join('');
+    });
+    box.innerHTML=html+'</div>';
+    Array.prototype.forEach.call(box.querySelectorAll('[data-b070-pos]'),function(b){
+      b.addEventListener('click',function(){
+        var pos=b.getAttribute('data-b070-pos'), tier=b.getAttribute('data-b070-tier');
+        if(state.pos===pos&&state.tierF===tier){ state.pos='전체'; state.tierF='전체'; }
+        else { state.pos=pos; state.tierF=tier; }
+        refreshChampViews();
+      });
+    });
+  }
+  var b070Enemies=[];
+  function b070CounterRank(enemyIds, champs){
+    var tierOrd={'S+':0,'S':1,'A':2};
+    return champs.filter(function(c){ return enemyIds.indexOf(c.id)===-1; })
+      .map(function(c){
+        var easy=(c.counters&&c.counters.easy||[]).filter(function(x){return enemyIds.indexOf(x.id)!==-1;});
+        var hard=(c.counters&&c.counters.hard||[]).filter(function(x){return enemyIds.indexOf(x.id)!==-1;});
+        return {id:c.id,score:easy.length*2-hard.length*3,easy:easy,hard:hard,
+          tier:c.tier,champScore:(typeof c.score==='number'?c.score:0)};
+      })
+      .sort(function(a,b){ return b.score-a.score
+        || (tierOrd[a.tier]==null?3:tierOrd[a.tier])-(tierOrd[b.tier]==null?3:tierOrd[b.tier])
+        || b.champScore-a.champScore || a.id.localeCompare(b.id); });
+  }
+  function b070RenderCounter(){
+    var box=document.getElementById('b070-enemies'), out=document.getElementById('b070-counter-out');
+    if(!box||!out) return;
+    box.innerHTML=D.champs.map(function(c){
+      var on=b070Enemies.indexOf(c.id)!==-1;
+      return '<button type="button" class="b070-enemy" data-b070-enemy="'+esc(c.id)+'" aria-pressed="'+on+'" aria-label="상대 '+esc(c.name)+(on?' 선택 해제':' 선택')+'">'
+        +'<img src="'+esc(c.square)+'" alt="" data-fb="'+esc(c.name)+'" width="26" height="26" loading="lazy" decoding="async">'+esc(c.name)+'</button>';
+    }).join('');
+    Array.prototype.forEach.call(box.querySelectorAll('[data-b070-enemy]'),function(b){
+      b.addEventListener('click',function(){
+        var id=b.getAttribute('data-b070-enemy'), i=b070Enemies.indexOf(id);
+        if(i!==-1) b070Enemies.splice(i,1);
+        else if(b070Enemies.length>=5){ showToast('상대는 최대 5명까지 고를 수 있어요'); return; }
+        else b070Enemies.push(id);
+        b070RenderCounter();
+      });
+    });
+    if(!b070Enemies.length){
+      out.innerHTML='<p class="b070-note">예: 말파이트·브랜드를 눌러 보세요. 둘 다 상대하기 쉬운 픽이 위로 올라옵니다.</p>'; return;
+    }
+    var pool=D.champs.map(function(c){ return {id:c.id,tier:c.tier,score:champScore(c),counters:c.counters}; });
+    var top=b070CounterRank(b070Enemies,pool).slice(0,5);
+    out.innerHTML='<div class="b070-picks">'+top.map(function(r,i){
+      var c=byId(r.id);
+      var good=r.easy.map(function(x){return byId(x.id).name;}).join(' · ');
+      var bad=r.hard.map(function(x){return byId(x.id).name;}).join(' · ');
+      var why=r.easy.length?esc(r.easy[0].why):'';
+      return '<button type="button" class="b070-pick" data-b070-pick="'+esc(r.id)+'" aria-label="'+esc(c.name)+' 비교기에 담기">'
+        +'<span class="sc">'+(i+1)+'순위 · '+(r.score>0?'+':'')+r.score+'점</span><b>'+esc(c.name)+'</b> <small>'+esc(c.tier)+' 티어 · '+esc(posLabel(c))+'</small>'
+        +(good?'<p class="good">쉬운 상대: '+esc(good)+'</p>':'')
+        +(bad?'<p class="bad">힘든 상대: '+esc(bad)+'</p>':'')
+        +(why?'<p>'+why+'</p>':'')+'</button>';
+    }).join('')+'</div>';
+    Array.prototype.forEach.call(out.querySelectorAll('[data-b070-pick]'),function(b){
+      b.addEventListener('click',function(){
+        pickChamp(b.getAttribute('data-b070-pick'));
+        var a=document.getElementById('d068-anchor-build');
+        if(a) a.scrollIntoView({behavior:'smooth',block:'start'});
+      });
+    });
+  }
+  function b070ClearEnemies(){ b070Enemies=[]; b070RenderCounter(); }
+  window.b070ClearEnemies=b070ClearEnemies;
+  function b070SoloPicks(rows){
+    function pct(v){ var n=parseFloat(String(v).replace('%','')); return isNaN(n)?0:n; }
+    var bans=rows.map(function(r){return pct(r.ban);}).sort(function(a,b){return a-b;});
+    var median=bans.length?bans[Math.floor(bans.length/2)]:0;
+    var banTop=rows.slice().sort(function(a,b){return pct(b.ban)-pct(a.ban);}).slice(0,3).map(function(r){return r.id;});
+    var honey=rows.filter(function(r){return pct(r.ban)<=median;})
+      .sort(function(a,b){return pct(b.win)-pct(a.win)||pct(a.ban)-pct(b.ban);}).slice(0,3).map(function(r){return r.id;});
+    return {ban:banTop,honey:honey,medianBan:median};
+  }
+  function b070RenderSoloPicks(){
+    var box=document.getElementById('b070-solo-picks'); if(!box) return;
+    var meta=soloPosMeta(state.soloPos), all=soloList(meta.key);
+    if(!meta.measured){
+      var sTier=all.filter(function(r){return r.tier==='S';}).slice(0,3);
+      box.innerHTML='<div class="b070-solo-card"><h3>'+esc(meta.label)+' 먼저 볼 픽<small>NEXA 편집 추천 S 티어 · 실측 수치 없음</small></h3>'
+        +sTier.map(function(r){ return '<button type="button" class="b070-solo-row" onclick="openSoloDetail(\''+esc(r.id)+'\',this)"><img src="'+esc(r.square)+'" alt="" data-fb="'+esc(r.name)+'" width="30" height="30" loading="lazy" decoding="async">'+esc(r.name)+'<span>S 티어 · 편집</span></button>'; }).join('')
+        +'</div>';
+      return;
+    }
+    var picks=b070SoloPicks(all);
+    function row(id,sub){ var r=all.filter(function(x){return x.id===id;})[0]; if(!r) return '';
+      return '<button type="button" class="b070-solo-row" onclick="openSoloDetail(\''+esc(r.id)+'\',this)"><img src="'+esc(r.square)+'" alt="" data-fb="'+esc(r.name)+'" width="30" height="30" loading="lazy" decoding="async">'+esc(r.name)+'<span>'+esc(sub(r))+'</span></button>'; }
+    box.innerHTML=
+      '<div class="b070-solo-card"><h3>지금 밴할 3<small>밴율 높은 순 · LOL.PS 실측</small></h3>'
+      +picks.ban.map(function(id){return row(id,function(r){return '밴율 '+r.ban+' · 승률 '+r.win;});}).join('')+'</div>'
+      +'<div class="b070-solo-card"><h3>저밴 꿀픽 3<small>밴율 중앙값 이하 중 승률 높은 순 · 편집 판단</small></h3>'
+      +picks.honey.map(function(id){return row(id,function(r){return '승률 '+r.win+' · 밴율 '+r.ban;});}).join('')+'</div>';
+  }
+
   function init() {
     try {
       var t = localStorage.getItem('nexa:lol:theme');
@@ -5190,6 +5359,7 @@
     renderCombos();
     render();
     b069RenderFavStrip();
+    b070RenderMatrix(); b070RenderCounter(); /* 070-B */
 
     function parseChampHash(raw) {
       var m = /^champ=([^/]+)(?:\/(.*))?$/i.exec(raw);

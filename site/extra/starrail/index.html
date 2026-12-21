@@ -833,7 +833,7 @@
       <button type="button" class="nx-tab" role="tab" data-tab="codes" id="tab-codes"
               aria-selected="false" aria-controls="panel-codes" onclick="switchTab('codes')">리딤 코드 <small id="tabcount-codes">10</small></button>
     </div>
-    <span class="nx-tabbar-meta is-text mono">KR · 2026-12-15 기준</span>
+    <span class="nx-tabbar-meta is-text mono" id="phase-meta">KR · 4.7 기준 · 4.8 예정</span>
   </div>
 </div>
 
@@ -844,7 +844,7 @@
     </div>
     <div class="nx-shell sr-hero-inner">
       <div>
-        <p class="sr-eyebrow">Ver 4.7 · 지금, 뭇별을 웃음으로</p>
+        <p class="sr-eyebrow" id="phase-eyebrow">Ver 4.7 · 지금, 뭇별을 웃음으로</p>
         <h1>붕괴: 스타레일 <em>공략 허브</em></h1>
         <p class="sr-lede">붕괴: 스타레일 캐릭터 69명 티어·추천 광추·유물, 엔드게임 파티 빌더와 리딤 코드를 한 화면에서 확인하세요.</p>
         <details class="nx-intro-more">
@@ -876,12 +876,19 @@
         </nav>
       </div>
       <div class="sr-hero-side">
-        <div class="sr-version-tag" data-069d="phase">
+        <div class="sr-version-tag" data-069d="phase" aria-live="polite">
           <span id="phase-tag-top">4.7 픽업 · 12/22 15:00(서버)</span>
           <b id="phase-tag-main">에이언즈★아하</b>
           <small id="phase-tag-sub">후반 복각 아케론 · 단항•음월 · 경원</small>
         </div>
         <div class="nx-chip"><span id="hero-phase-label">4.8 예상까지</span>&nbsp;<span class="mono" id="hero-phase-timer">--:--:--</span></div>
+        <div class="d69-check" data-070d="checklist">
+          <div class="d69-check-head"><b id="check-title">4.8 업데이트 전 체크</b><span id="check-count">0/4</span></div>
+          <label><input type="checkbox" data-check="power" onchange="toggleCheck070(this)" /><span><span id="check-power-t">개척력 비워 두기</span><small id="check-power-s">상한 300 · 가득이면 회복이 예비 개척력으로 느려집니다</small></span></label>
+          <label><input type="checkbox" data-check="mail" onchange="toggleCheck070(this)" /><span><span id="check-mail-t">우편함 확인</span><small id="check-mail-s">코드·보상은 우편함에서 받고, 오래 두면 사라집니다</small></span></label>
+          <label><input type="checkbox" data-check="code" onchange="toggleCheck070(this)" /><span><span id="check-code-t">리딤 코드 확인</span><small id="check-code-s">활성 코드는 코드 탭에서 복사 · 4.8 방송 코드는 만료됐습니다</small></span></label>
+          <label><input type="checkbox" data-check="party" onchange="toggleCheck070(this)" /><span><span id="check-party-t">엘렌·아스트라 야오 대비</span><small id="check-party-s">아스트라 야오는 로그인 무료 지급 예정 · 육성은 출시 후 확정</small></span></label>
+        </div>
         <div class="sr-hero-faces" id="hero-faces" aria-label="이번 픽업 캐릭터"></div>
       </div>
     </div>
@@ -1324,7 +1331,7 @@
         </div>
         <div class="sr-rail-body">
           <div class="sr-cd">
-            <div class="sr-cd-row"><span>4.7 종료(예상)<small>2026-12-23 07:00 예상 · 점검 시각 공식 미공지</small></span><b id="cd-patch">--:--:--</b></div>
+            <div class="sr-cd-row"><span><span id="cd-patch-label">4.7 종료(예상)</span><small>2026-12-23 07:00 예상 · 점검 시각 공식 미공지</small></span><b id="cd-patch">--:--:--</b></div>
             <div class="sr-cd-row"><span>종말의 환영 종료<small>2026-12-28 04:59</small></span><b id="cd-as">--:--:--</b></div>
             <div class="sr-cd-row"><span>허구 이야기 종료<small>2027-01-11 04:59</small></span><b id="cd-pf">--:--:--</b></div>
             <div class="sr-cd-row"><span>혼돈의 기억 종료<small>2027-01-25 04:59</small></span><b id="cd-moc">--:--:--</b></div>
@@ -1336,8 +1343,8 @@
       <section class="nx-card sr-rail-card" id="rail-pickup">
         <div class="sr-rail-head">
           <svg class="icon icon--sm" aria-hidden="true"><use href="#i-star"></use></svg>
-          <h2>4.7 픽업</h2>
-          <span class="sr-sp">4.7</span>
+          <h2 id="rail-pickup-title">4.7 픽업</h2>
+          <span class="sr-sp" id="rail-pickup-sp">4.7</span>
         </div>
         <div class="sr-rail-body">
           <div class="sr-pickup">
@@ -1362,7 +1369,7 @@
               <span class="sr-pick-w">동트기 전</span>
             </button>
           </div>
-          <p class="sr-note" style="margin-top:8px">
+          <p class="sr-note" id="rail-pickup-note" style="margin-top:8px">
             아하 픽업은 4.7 전체(11-11 ~ 12-22 15:00 서버), 후반 복각 3인은 12-02 12:00 ~ 같은 시각입니다.
             <strong>12-23 4.8</strong>은 젠레스 존 제로 콜라보로 엘렌(얼음·파멸)과 아스트라 야오(양자·화합)가 합류하고,
             로그인만 하면 아스트라 야오와 육성 재료를 100% 지급합니다.
@@ -3210,7 +3217,9 @@
     ];
     pairs.forEach(function (p) {
       var el = document.getElementById(p[0]);
-      if (el) el.textContent = fmtLeft(p[1]);
+      if (!el) return;
+      /* 070-D: 4.8은 예상 시각이라 지나도 "종료"로 단정하지 않는다 */
+      el.textContent = (p[0] === "cd-patch" && p[1] <= 0) ? "확인 전" : fmtLeft(p[1]);
     });
     renderPhase069(now);
   }
@@ -3221,26 +3230,62 @@
     if (nowMs < BANNER_END) return { key: "banner",
       top: "4.7 픽업 · 12/22 15:00(서버)", main: "에이언즈★아하",
       sub: "후반 복각 아케론 · 단항•음월 · 경원",
-      hero: "4.8 예상까지", kpiV: "12/23", kpiL: "4.8 업데이트", quick: "4.7 픽업" };
+      hero: "4.8 예상까지", kpiV: "12/23", kpiL: "4.8 업데이트", quick: "4.7 픽업",
+      eyebrow: "Ver 4.7 · 지금, 뭇별을 웃음으로", meta: "KR · 4.7 기준 · 4.8 예정",
+      rail: "4.7 픽업", railSp: "4.7", faces: "이번 픽업 캐릭터", cdPatch: "4.7 종료(예상)",
+      railNote: "아하 픽업은 4.7 전체(11-11 ~ 12-22 15:00 서버), 후반 복각 3인은 12-02 12:00 ~ 같은 시각입니다. 12-23 4.8은 젠레스 존 제로 콜라보로 엘렌(얼음·파멸)과 아스트라 야오(양자·화합)가 합류하고, 로그인하면 아스트라 야오와 육성 재료를 100% 지급합니다.",
+      check: "4.8 업데이트 전 체크",
+      checks: { power: ["개척력 비워 두기", "상한 300 · 가득이면 회복이 예비 개척력으로 느려집니다"],
+        mail: ["우편함 확인", "코드·보상은 우편함에서 받고, 오래 두면 사라집니다"],
+        code: ["리딤 코드 확인", "활성 코드는 코드 탭에서 복사 · 4.8 방송 코드는 만료됐습니다"],
+        party: ["엘렌·아스트라 야오 대비", "아스트라 야오는 로그인 무료 지급 예정 · 육성은 출시 후 확정"] } };
     if (nowMs < PATCH_END) return { key: "wait",
       top: "4.7 픽업 종료 · 4.8 업데이트 대기", main: "엘렌 · 아스트라 야오",
       sub: "젠레스 존 제로 콜라보 예정 · 점검 시각 공식 미공지(12/23 07:00 예상)",
-      hero: "4.8 예상까지", kpiV: "12/23", kpiL: "4.8 업데이트 예상", quick: "4.8 예정" };
+      hero: "4.8 예상까지", kpiV: "12/23", kpiL: "4.8 업데이트 예상", quick: "4.8 예정",
+      eyebrow: "Ver 4.7 픽업 종료 · 4.8 업데이트 대기", meta: "KR · 4.8 대기 · 기준 4.7",
+      rail: "4.7 픽업 종료", railSp: "4.8 예정", faces: "종료된 4.7 픽업 캐릭터", cdPatch: "4.7 종료(예상)",
+      railNote: "아하·후반 복각 픽업은 종료됐습니다. 12-23 4.8은 젠레스 존 제로 콜라보로 엘렌(얼음·파멸)과 아스트라 야오(양자·화합)가 합류 예정이고, 점검 시각은 공식 미공지(12/23 07:00 예상)입니다.",
+      check: "4.8 대기 체크",
+      checks: { power: ["개척력 비워 두기", "상한 300 · 가득이면 회복이 예비 개척력으로 느려집니다"],
+        mail: ["우편함 확인", "코드·보상은 우편함에서 받고, 오래 두면 사라집니다"],
+        code: ["리딤 코드 확인", "활성 코드는 코드 탭에서 복사 · 새 코드는 공지 확인"],
+        party: ["엘렌·아스트라 야오 대비", "아스트라 야오는 로그인 무료 지급 예정 · 육성은 출시 후 확정"] } };
     return { key: "after",
       top: "4.8 예정 시각 지남 · 공식 확인 전", main: "엘렌 · 아스트라 야오",
       sub: "공략 기준 4.7 · 4.8 데이터 갱신 전",
-      hero: "공식 공지 확인", kpiV: "4.8", kpiL: "갱신 전 · 기준 4.7", quick: "4.8 예정" };
+      hero: "공식 공지 확인", kpiV: "4.8", kpiL: "갱신 전 · 기준 4.7", quick: "4.8 예정",
+      eyebrow: "Ver 4.8 예정 시각 지남 · 공식 확인 전 · 기준 4.7", meta: "KR · 4.8 공식 확인 전 · 기준 4.7",
+      rail: "4.8 예정 · 공식 확인 전", railSp: "기준 4.7", faces: "종료된 4.7 픽업 캐릭터", cdPatch: "4.8 예정 시각",
+      railNote: "4.8 예정 시각이 지났습니다. 공식 공지로 개막을 확인하기 전에는 4.7 기준으로 보세요. 엘렌·아스트라 야오 데이터는 갱신 전입니다.",
+      check: "4.8 공식 확인 전 체크",
+      checks: { power: ["개척력 확인", "상한 300 · 가득이면 회복이 예비 개척력으로 느려집니다"],
+        mail: ["우편함 확인", "코드·보상은 우편함에서 받고, 오래 두면 사라집니다"],
+        code: ["리딤 코드 확인", "활성 코드는 코드 탭에서 복사 · 새 코드는 공지 확인"],
+        party: ["엘렌·아스트라 야오 확인", "공식 공지 확인 전 · 육성은 데이터 갱신 후 확정"] } };
   }
   var phaseKey069 = "";
   function renderPhase069(now) {
     var ph = phase069(now.getTime());
     if (ph.key !== phaseKey069) {
       phaseKey069 = ph.key;
+      /* 070-D: 레일·눈썹·메타·체크 항목까지 단계 전환 */
       [["phase-tag-top", ph.top], ["phase-tag-main", ph.main], ["phase-tag-sub", ph.sub],
        ["hero-phase-label", ph.hero], ["phase-kpi-v", ph.kpiV], ["phase-kpi-l", ph.kpiL],
-       ["quick-pickup-label", ph.quick]].forEach(function (pair) {
+       ["quick-pickup-label", ph.quick], ["phase-eyebrow", ph.eyebrow],
+       ["phase-meta", ph.meta], ["rail-pickup-title", ph.rail],
+       ["rail-pickup-sp", ph.railSp], ["rail-pickup-note", ph.railNote],
+       ["cd-patch-label", ph.cdPatch], ["check-title", ph.check]].forEach(function (pair) {
         var el = document.getElementById(pair[0]);
         if (el) el.textContent = pair[1];
+      });
+      var faces = document.getElementById("hero-faces");
+      if (faces) faces.setAttribute("aria-label", ph.faces);
+      Object.keys(ph.checks).forEach(function (k) {
+        var t = document.getElementById("check-" + k + "-t");
+        var sub = document.getElementById("check-" + k + "-s");
+        if (t) t.textContent = ph.checks[k][0];
+        if (sub) sub.textContent = ph.checks[k][1];
       });
     }
     var hero = document.getElementById("hero-phase-timer");
@@ -3248,7 +3293,30 @@
     return ph;
   }
   window.__069D__ = { phase069: phase069, condList069: condList069 };
-
+  /* 070-D: 4.8 준비 체크리스트 (이 기기에만 저장) */
+  function syncCheck070() {
+    var done = LS.get("sr_48check_v1", []) || [];
+    var boxes = document.querySelectorAll("[data-check]");
+    var n = 0;
+    for (var i = 0; i < boxes.length; i++) {
+      var on = done.indexOf(boxes[i].getAttribute("data-check")) >= 0;
+      boxes[i].checked = on;
+      if (boxes[i].parentNode && boxes[i].parentNode.classList) boxes[i].parentNode.classList.toggle("is-done", on);
+      if (on) n++;
+    }
+    var el = document.getElementById("check-count");
+    if (el) el.textContent = n + "/" + boxes.length + (boxes.length && n === boxes.length ? " · 완료" : "");
+    return n;
+  }
+  window.toggleCheck070 = function (box) {
+    var done = LS.get("sr_48check_v1", []) || [];
+    var id = box.getAttribute("data-check");
+    var at = done.indexOf(id);
+    if (box.checked && at < 0) done.push(id);
+    if (!box.checked && at >= 0) done.splice(at, 1);
+    LS.set("sr_48check_v1", done);
+    syncCheck070();
+  };
 
   /* ----------------------------------------------------------- 개척력 계산 */
   var CAP = 300, MIN_PER = 6;
@@ -3405,6 +3473,7 @@
     document.getElementById("roster-count").textContent = ROSTER.length + "명";
     renderHeroFaces();
 
+    syncCheck070();
     tickClocks();
     setInterval(tickClocks, 1000);
 

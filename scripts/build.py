@@ -1605,7 +1605,9 @@ class Site:
 
     def render_page(self, *, lang: str, game: Game | None, page: str, title: str, description: str,
                     body: str, scripts: str = "", jsonld: dict | None = None,
-                    noindex: bool = False, urls: dict[str, str] | None = None) -> str:
+                    noindex: bool = False, urls: dict[str, str] | None = None,
+                    og_type: str = "website", article_published: str = "",
+                    article_modified: str = "") -> str:
         if not title or not description:
             die(f"{page}: title/description 이 비었습니다.")
         urls = urls or self.url_by_lang(lambda other: self.url(other, game, page))
@@ -1687,6 +1689,13 @@ class Site:
             "FOOTER_GAMES": self.footer_games(lang),
             "BUILD_ID": self.build_id,
             "BUILD_DATE": self.build_date,
+            "OG_TYPE": esc(og_type),
+            # 070-F: 가이드 글은 og:type=article + 발행/수정 시각을 JSON-LD·
+            # sitemap lastmod 와 같은 날짜로 내보내 신선도 신호를 맞춥니다.
+            "ARTICLE_META": "\n".join(
+                f'<meta property="article:{kind}_time" content="{esc(value)}">'
+                for kind, value in (("published", article_published),
+                                    ("modified", article_modified)) if value),
             "JSONLD": self.jsonld_tag(jsonld) if jsonld else "",
             "VERIFY": self.verify_tags(),
             # 069-A: 색인 페이지는 큰 이미지·긴 스니펫 미리보기를 허용합니다.
@@ -1802,7 +1811,10 @@ class Site:
             data-actions="{self.search_actions(lang)}"
             data-label-updated="{esc(self.P.get('search.updated', lang))}"
             data-label-share="{esc(self.P.get('search.share', lang))}"
-            data-label-copied="{esc(self.P.get('search.copied', lang))}">
+            data-label-copied="{esc(self.P.get('search.copied', lang))}"
+            data-label-more="{esc(self.P.get('search.more', lang))}"
+            data-label-group-mine="{esc(self.P.get('search.group.mine', lang))}"
+            data-label-group-featured="{esc(self.P.get('search.group.featured', lang))}">
         <label class="visually-hidden" for="q-{variant}">{label}</label>
         <div class="quick-search-field">
           <span class="quick-search-icon" aria-hidden="true"><svg class="nx-svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
@@ -1893,7 +1905,7 @@ class Site:
         url = self.url(lang, game, "home")
         tags = genre_chip + self.badge_tag(self.game_badge(game), lang)
         return f"""
-      <article class="card game-card" data-genre-card data-genre="{esc(genre_id)}" data-slug="{esc(game.slug)}" style="--card-accent:{esc(accent)}">
+      <article class="card game-card" data-genre-card data-genre="{esc(genre_id)}" data-slug="{esc(game.slug)}" data-name="{esc(name)}" data-updated="{esc(str(game.meta.get('updated_at') or '')[:10])}" style="--card-accent:{esc(accent)}">
         {self.fav_button(game.slug, name, url, accent, self.cover_url(game.slug), lang)}
         <a class="game-card-main" href="{url}">
           {self.card_cover(self.cover_url(game.slug), mark, accent, tags, game.slug, name)}
@@ -1943,7 +1955,7 @@ class Site:
         lang_note = (f'<span class="game-card-langnote">{esc(self.P.get("hub.card.offline_note", lang))}</span>'
                      if lang != "ko" else "")
         return f"""
-      <article class="card game-card" data-genre-card data-genre="{esc(genre_id)}" data-slug="{esc(slug)}" style="--card-accent:{esc(accent)}">
+      <article class="card game-card" data-genre-card data-genre="{esc(genre_id)}" data-slug="{esc(slug)}" data-name="{esc(name)}" data-updated="{esc(str(self.app_meta(slug).get('updated') or '')[:10])}" style="--card-accent:{esc(accent)}">
         {self.fav_button(slug, name, url, accent, self.cover_url(slug), lang)}
         <a class="game-card-main" href="{url}">
           {self.card_cover(self.cover_url(slug), mark, accent, tags, slug, name)}
@@ -1970,7 +1982,7 @@ class Site:
         sub = "" if (lang == "en" or name == name_en) else f"<small>{esc(name_en)}</small>"
         color = meta.get('accent', '#8b93a7')
         return f"""
-      <div class="card game-card game-card--soon" data-genre-card data-genre="{esc(genre_id)}" style="--card-accent:{esc(color)}">
+      <div class="card game-card game-card--soon" data-genre-card data-genre="{esc(genre_id)}" data-name="{esc(name)}" data-updated="" style="--card-accent:{esc(color)}">
         <div class="game-card-main">
           {self.card_cover("", meta.get('mark') or name[:1], color, f'<span class="nx-tag nx-tag--genre">{esc(self.genre_label(genre_id, lang))}</span>', "", name)}
           <div class="game-card-text">
@@ -2523,8 +2535,13 @@ class Site:
     <div class="section-head section-head--compact fresh-head">
       <h2>{esc(self.P.get('hub.fresh.title', lang))}</h2>
       <p class="section-sub">{esc(self.P.get('hub.fresh.sub', lang))}</p>
+      <span class="fresh-nav">
+        <button class="fresh-nav-btn" type="button" data-fresh-prev aria-label="{esc(self.P.get('hub.fresh.prev', lang))}" disabled>‹</button>
+        <button class="fresh-nav-btn" type="button" data-fresh-next aria-label="{esc(self.P.get('hub.fresh.next', lang))}">›</button>
+      </span>
     </div>
-    <ul class="fresh-rail">{''.join(cards)}</ul>
+    <ul class="fresh-rail" data-fresh-rail>{''.join(cards)}</ul>
+    <div class="fresh-progress" aria-hidden="true"><i data-fresh-progress></i></div>
   </div>
 </section>"""
 
@@ -2884,7 +2901,20 @@ class Site:
       </div>
       <p class="section-sub">{esc(self.P.get('hub.games.sub', lang))}</p>
     </div>
-    {genre_filter}
+    <div class="games-controls">
+      {genre_filter}
+      <div class="games-controls-side">
+        <div class="games-sort" role="group" aria-label="{esc(self.P.get('hub.games.sort.label', lang))}">
+          <button type="button" data-game-sort="default" aria-pressed="true">{esc(self.P.get('hub.games.sort.default', lang))}</button>
+          <button type="button" data-game-sort="fresh" aria-pressed="false">{esc(self.P.get('hub.games.sort.fresh', lang))}</button>
+          <button type="button" data-game-sort="name" aria-pressed="false">{esc(self.P.get('hub.games.sort.name', lang))}</button>
+        </div>
+        <div class="games-view" role="group" aria-label="{esc(self.P.get('hub.games.view.label', lang))}">
+          <button type="button" data-game-view="grid" aria-pressed="true" aria-label="{esc(self.P.get('hub.games.view.grid', lang))}" title="{esc(self.P.get('hub.games.view.grid', lang))}">▦</button>
+          <button type="button" data-game-view="list" aria-pressed="false" aria-label="{esc(self.P.get('hub.games.view.list', lang))}" title="{esc(self.P.get('hub.games.view.list', lang))}">☰</button>
+        </div>
+      </div>
+    </div>
     <div class="genre-blocks" data-genre-blocks data-fold-wrap="games" data-fold-limit="2" data-fold-mobile-only="true">{cards}
     </div>{games_fold}
     {genre_note}
@@ -4726,7 +4756,10 @@ class Site:
                 html_out = self.render_page(lang=lang, game=None, page="guide",
                                             title=guide_title,
                                             description=self.meta_description(guide.summary(lang)), body=self.guide_body(guide, lang),
-                                            scripts=scripts, jsonld=self.guide_jsonld(guide, lang), urls=urls)
+                                            scripts=scripts, jsonld=self.guide_jsonld(guide, lang), urls=urls,
+                                            og_type="article",
+                                            article_published=guide.published_at,
+                                            article_modified=guide.updated_at)
                 self.write(self.html_rel(urls[lang]), html_out)
                 count += 1
         return count
@@ -4752,7 +4785,17 @@ class Site:
 <meta property="og:title" content="{esc(self.site_name)}">
 <meta property="og:description" content="{esc(self.P.get("meta.hub.desc", self.default_lang))}">
 <meta property="og:image" content="{self.og_image_url()}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{esc(self.site_name)}">
 <meta property="og:url" content="{self.abs_url(self.default_lang, None, "hub")}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{esc(self.site_name)}">
+<meta name="twitter:description" content="{esc(self.P.get("meta.hub.desc", self.default_lang))}">
+<meta name="twitter:image" content="{self.og_image_url()}">
+<meta name="theme-color" content="#f7f8fa">
+<link rel="manifest" href="{self.base_path}/manifest.webmanifest">
+<link rel="alternate" type="application/rss+xml" title="{esc(self.site_name)}" href="{self.base_path}/feed.xml">
 <link rel="canonical" href="{self.abs_url(self.default_lang, None, "hub")}">
 <link rel="icon" href="{self.asset_url(FAVICON_PATH)}" type="image/svg+xml">
 <link rel="apple-touch-icon" href="{self.asset_url(APPLE_TOUCH_ICON_PATH)}">
@@ -4798,6 +4841,16 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:#ff2e63;text-deco
 <meta property="og:description" content="{esc(self.page_description(game, "home", self.default_lang))}">
 <meta property="og:url" content="{self.abs_url(self.default_lang, game, "home")}">
 <meta property="og:image" content="{self.og_image_url()}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{esc(self.site_name)}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{esc(game.title(self.default_lang))} · {esc(self.site_name)}">
+<meta name="twitter:description" content="{esc(self.page_description(game, "home", self.default_lang))}">
+<meta name="twitter:image" content="{self.og_image_url()}">
+<meta name="theme-color" content="#f7f8fa">
+<link rel="manifest" href="{self.base_path}/manifest.webmanifest">
+<link rel="alternate" type="application/rss+xml" title="{esc(self.site_name)}" href="{self.base_path}/feed.xml">
 <noscript><meta http-equiv="refresh" content="0; url={self.url(self.default_lang, game, "home")}"></noscript>
 <link rel="canonical" href="{self.abs_url(self.default_lang, game, "home")}">
 {self.hreflang_links(game_urls)}
@@ -4831,8 +4884,11 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
 
     def url_groups(self) -> list[tuple[dict[str, str], str]]:
         """같은 페이지의 언어별 주소 묶음 + 실제 갱신일(sitemap lastmod)."""
+        # 070-F: hub_jsonld dateModified 와 같은 재료(게임 메타 포함)를 써서
+        # sitemap lastmod 와 구조화 데이터 수정일이 어긋나지 않게 합니다.
         hub_mod = self._lastmod(
             *[str(m.get("updated") or "") for m in self.apps_meta.values()],
+            *[str(g.meta.get("updated_at") or "") for g in self.games],
             *[g.updated_at for g in self.guides])
         groups = [(self.url_by_lang(lambda lang: self.url(lang, None, "hub")), hub_mod)]
         for game in self.games:
@@ -5039,6 +5095,33 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
             + "\n".join(entries) + "\n</channel></rss>"
         )
         self.write("feed.xml", xml)
+
+    def build_manifest(self) -> None:
+        """070-F: 웹 앱 매니페스트 — 홈 화면 추가·설치 시 이름·아이콘·테마를
+        밝은 기본 테마(#f7f8fa)로 맞춥니다. 시작 주소는 주 사용 언어(ko)
+        허브이며, 아이콘은 기존 브랜드 자산만 씁니다(maskable 은 여백이
+        검증되지 않아 선언하지 않습니다)."""
+        start_lang = "ko" if "ko" in self.languages else self.default_lang
+        manifest = {
+            "name": self.P.get("meta.hub.title", start_lang),
+            "short_name": self.site_name,
+            "description": self.P.get("meta.hub.desc", start_lang),
+            "lang": HTML_LANGS.get(start_lang, start_lang),
+            "start_url": self.url(start_lang, None, "hub"),
+            "scope": f"{self.base_path}/",
+            "display": "standalone",
+            "background_color": "#f7f8fa",
+            "theme_color": "#f7f8fa",
+            "categories": ["games", "entertainment"],
+            "icons": [
+                {"src": self.asset_url(APPLE_TOUCH_ICON_PATH),
+                 "sizes": "180x180", "type": "image/png", "purpose": "any"},
+                {"src": self.asset_url(FAVICON_PATH),
+                 "sizes": "any", "type": "image/svg+xml", "purpose": "any"},
+            ],
+        }
+        self.write("manifest.webmanifest",
+                   json.dumps(manifest, ensure_ascii=False, indent=2) + "\n")
 
     def build_404(self) -> None:
         lang = self.default_lang
@@ -5432,8 +5515,7 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
                 text = text.replace("</head>", tag + "\n</head>", 1)
         return text
 
-    @staticmethod
-    def extra_social_meta(text: str) -> str:
+    def extra_social_meta(self, text: str) -> str:
         """066-G: 독립 허브에 twitter:title/description 이 없으면 og 값으로 채웁니다.
 
         본체 템플릿(base.html)은 둘 다 내보내지만 site/extra/ 허브 14종은
@@ -5450,6 +5532,20 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
                 'max-snippet:-1,max-video-preview:-1">')
         if 'property="og:image"' in text and 'property="og:image:type"' not in text:
             additions.append('<meta property="og:image:type" content="image/png">')
+        # 070-F: 본체(base.html)와 같은 OG 이미지 크기·대체텍스트, RSS·manifest
+        # 발견 링크를 독립 허브에도 채웁니다(원본 site/extra/ 는 건드리지 않음).
+        if 'property="og:image"' in text and 'property="og:image:width"' not in text:
+            additions.append('<meta property="og:image:width" content="1200">')
+            additions.append('<meta property="og:image:height" content="630">')
+        if 'property="og:image"' in text and 'property="og:image:alt"' not in text:
+            additions.append('<meta property="og:image:alt" content="NEXA">')
+        if 'application/rss+xml' not in text:
+            additions.append(
+                f'<link rel="alternate" type="application/rss+xml" title="NEXA" '
+                f'href="{self.base_path}/feed.xml">')
+        if 'rel="manifest"' not in text:
+            additions.append(
+                f'<link rel="manifest" href="{self.base_path}/manifest.webmanifest">')
         if 'name="twitter:image:alt"' not in text:
             additions.append('<meta name="twitter:image:alt" content="NEXA">')
         if 'property="og:locale:alternate"' not in text:
@@ -5647,6 +5743,7 @@ def main() -> int:
     site.build_sitemap()
     site.build_robots()
     site.build_feed()
+    site.build_manifest()
     site.build_404()
     site.build_headers()
     site.build_ads_txt()

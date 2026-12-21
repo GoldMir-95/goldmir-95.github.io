@@ -3975,3 +3975,90 @@ html[data-theme="light"] .fresh-card { background: #ffffff; border-color: rgba(1
   .fresh-card { transition: none; }
   .quick-skeleton { animation: none; }
 }
+
+/* ==========================================================================
+   070-A 홈/검색 보완 — 빈 패널 그룹·결과 더 보기·게임 정렬/보기·레일 컨트롤.
+   밝고 깔끔 심플, 글 짧게, 글자 하한 11.5px.
+   ========================================================================== */
+.quick-group-head {
+  list-style: none; padding: 0.55rem 0.7rem 0.2rem;
+  font-size: 0.72rem; font-weight: 800; letter-spacing: 0.04em;
+  color: var(--muted-2); text-transform: uppercase;
+}
+.quick-more-chip { font-weight: 800; color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+html[data-theme="light"] .quick-more-chip { background: var(--accent-soft); }
+
+/* 게임 목록 컨트롤 줄 — 장르 탭 + 정렬 + 보기 */
+.games-controls {
+  display: flex; align-items: flex-start; gap: 0.6rem; flex-wrap: wrap;
+  justify-content: space-between;
+}
+.games-controls .nx-genretabs { margin-bottom: 1.15rem; }
+.games-controls-side { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
+.games-sort, .games-view {
+  display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--surface);
+}
+html[data-theme="light"] .games-sort, html[data-theme="light"] .games-view {
+  background: #ffffff; border-color: rgba(15, 23, 42, 0.12);
+}
+.games-sort button, .games-view button {
+  font: inherit; font-size: 0.78rem; font-weight: 700; color: var(--muted);
+  min-height: 34px; padding: 0.3rem 0.7rem; border: 0; border-radius: 999px;
+  background: transparent; cursor: pointer; white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.games-view button { min-width: 38px; padding: 0.3rem 0.5rem; font-size: 0.9rem; }
+.games-sort button:hover, .games-view button:hover { color: var(--text); }
+.games-sort button[aria-pressed="true"], .games-view button[aria-pressed="true"] {
+  background: var(--accent); color: #ffffff;
+}
+@media (max-width: 620px) {
+  .games-controls-side { width: 100%; justify-content: space-between; }
+  .games-sort button { padding: 0.3rem 0.55rem; }
+}
+
+/* 목록 보기 — 가로형 컴팩트 행(Steam 라이브러리식), 실제 커버 유지 */
+.genre-blocks.is-list-view .game-grid { grid-template-columns: minmax(0, 1fr); gap: 0.55rem; }
+@media (min-width: 1041px) {
+  .genre-blocks.is-list-view .game-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.genre-blocks.is-list-view .game-card-main { flex-direction: row; align-items: stretch; }
+.genre-blocks.is-list-view .game-card-cover {
+  flex: none; width: 148px; aspect-ratio: auto; min-height: 84px;
+}
+.genre-blocks.is-list-view .game-card-cover.is-mark { aspect-ratio: auto; }
+.genre-blocks.is-list-view .game-card-text { padding: 0.6rem 0.8rem 0.65rem; }
+.genre-blocks.is-list-view .game-card-summary {
+  display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;
+}
+.genre-blocks.is-list-view .game-card-mods { display: none; }
+.genre-blocks.is-list-view .game-card-foot { margin-top: 0.35rem; padding-top: 0.4rem; }
+@media (max-width: 480px) {
+  .genre-blocks.is-list-view .game-card-cover { width: 104px; min-height: 76px; }
+}
+
+/* 최근 업데이트 레일 컨트롤 */
+.fresh-head { align-items: center; }
+.fresh-nav { margin-left: auto; display: inline-flex; gap: 0.35rem; }
+.fresh-nav-btn {
+  width: 36px; height: 36px; border-radius: 999px; cursor: pointer;
+  font: inherit; font-size: 1.15rem; font-weight: 800; line-height: 1;
+  color: var(--text); border: 1px solid var(--border); background: var(--surface);
+  transition: border-color 0.15s ease, opacity 0.15s ease, transform 0.15s ease;
+}
+.fresh-nav-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.fresh-nav-btn:active:not(:disabled) { transform: scale(0.94); }
+.fresh-nav-btn:disabled { opacity: 0.35; cursor: default; }
+html[data-theme="light"] .fresh-nav-btn { background: #ffffff; border-color: rgba(15, 23, 42, 0.12); }
+.fresh-progress {
+  height: 3px; border-radius: 999px; overflow: hidden;
+  background: var(--border); margin: 0 2px;
+}
+.fresh-progress i {
+  display: block; height: 100%; width: 100%; border-radius: 999px;
+  background: var(--accent); transition: transform 0.12s linear;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fresh-nav-btn, .fresh-progress i, .games-sort button, .games-view button { transition: none; }
+}

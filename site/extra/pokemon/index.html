@@ -539,6 +539,16 @@
     .rrow-wrap { grid-template-columns: minmax(0, 1fr) 44px 40px; }
     .detail-actions { grid-template-columns: 1fr; }
   }
+  /* ===== 070-C 포켓몬 UX: TOP 펼치기·최근 본 포켓몬·타입 개수 (op.gg 장점) ===== */
+  .pk-recent { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 14px 0; font-size: 11.5px; color: var(--text-3); }
+  .pk-recent[hidden] { display: none; }
+  .pk-recent .lb { font-weight: 800; letter-spacing: .06em; }
+  .pk-recent button { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 3px 10px 3px 5px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--panel-2); color: var(--text); font-size: 12px; font-weight: 800; cursor: pointer; }
+  .pk-recent button:hover { border-color: var(--gold); }
+  .pk-recent .pk-recent-clear { padding: 3px 10px; color: var(--text-3); font-weight: 700; }
+  .rank-expand { display: block; width: calc(100% - 28px); min-height: 44px; margin: 10px 14px 4px; border-radius: 10px; border: 1px solid var(--line-2); background: var(--panel-2); color: var(--text); font-size: 12.5px; font-weight: 800; cursor: pointer; }
+  .rank-expand:hover { border-color: var(--gold); color: var(--gold-2); }
+  .rank-expand[hidden] { display: none; }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -618,9 +628,11 @@
           <select id="pk-sort" aria-label="정렬" onchange="renderRank()"><option value="rank">순위순</option><option value="use">사용률순</option><option value="speed">스피드순</option><option value="total">종족값합순</option></select>
           <button type="button" class="pk-reset" id="pk-reset" onclick="resetRank()" hidden>초기화</button>
         </div>
+        <div class="pk-recent" id="pk-recent" hidden></div> <!-- 070-C 최근 본 포켓몬 -->
         <div class="pk-cmp-tray" id="pk-cmp-tray"></div>
         <p class="pk-count" id="pk-count" role="status"></p>
         <div id="rank-rows"></div>
+        <button type="button" class="rank-expand" id="rank-expand" aria-expanded="false" onclick="toggleRankExpand()" hidden></button> <!-- 070-C -->
         <div class="quick" id="quick-weak"></div>
         <p class="src" id="rank-src">출처: Champions Helper — 포켓몬 챔피언스 공식 랭크배틀 순위 데이터(시즌 M-9, 싱글, 2026-12-15 20:09 KST 갱신, 284종). 순서는 공식 순위, 옆 %는 poch.ms 커뮤니티 사용률(최근 7일, 인증 175팀)입니다.</p>
       </div>
@@ -918,7 +930,7 @@ const TYPES = D.types.map(t => t.ko);
 const COLOR = Object.fromEntries(D.types.map(t => [t.ko, t.color]));
 const STAT_LABEL = ['HP','공격','방어','특공','특방','스피드'];
 const MON = Object.fromEntries(D.mons.map(m => [m.k, m]));
-const state = { tab: 'rank', mode: 'single', sel: 'primarina', t1: '물', t2: '페어리', custom: false, cmp: [], favs: [], favOnly: false }; /* 065-C · 069-C favs */
+const state = { tab: 'rank', mode: 'single', sel: 'primarina', t1: '물', t2: '페어리', custom: false, cmp: [], favs: [], favOnly: false, recent: [], rankExpand: false }; /* 070-C */ /* 065-C · 069-C favs */
 /* 형식별 유효 선택 목록. 전환 시 이 목록에 없는 이전 선택·상세는 잔존시키지 않는다. */
 const modeList = mode => mode === 'double' ? D.doubles : D.singles;
 const validInMode = (key, mode) => modeList(mode).indexOf(key) >= 0;
@@ -976,6 +988,20 @@ function loadFavs(){try{const r=JSON.parse(localStorage.getItem(PK_FAV_KEY)||'[]
 function saveFavs(){try{localStorage.setItem(PK_FAV_KEY,JSON.stringify(state.favs));}catch(e){}}
 function toggleFav(k){const i=state.favs.indexOf(k);if(i>=0)state.favs.splice(i,1);else state.favs.push(k);saveFavs();renderRank();renderDetail();return state.favs.includes(k);}
 function setFavOnly(){state.favOnly=!state.favOnly;const b=document.getElementById('pk-favonly');if(b)b.setAttribute('aria-pressed',String(state.favOnly));renderRank();}
+/* 070-C: 최근 본 포켓몬 — 상세 연 순서대로 최대 6마리, 이 브라우저에만 저장 */
+const PK_RECENT_KEY='nexa:pkm:recent:v1';
+function loadRecent(){try{const r=JSON.parse(localStorage.getItem(PK_RECENT_KEY)||'[]');if(Array.isArray(r))state.recent=r.filter(k=>MON[k]).slice(0,6);}catch(e){state.recent=[];}}
+function saveRecent(){try{localStorage.setItem(PK_RECENT_KEY,JSON.stringify(state.recent));}catch(e){}}
+function pushRecent(k){const i=state.recent.indexOf(k);if(i>=0)state.recent.splice(i,1);state.recent.unshift(k);state.recent=state.recent.slice(0,6);saveRecent();renderRecent();}
+function clearRecent(){state.recent=[];saveRecent();renderRecent();}
+function renderRecent(){
+  const host=document.getElementById('pk-recent'); if(!host)return;
+  const list=state.recent.map(k=>MON[k]).filter(Boolean);
+  host.hidden=!list.length;
+  host.innerHTML=list.length?'<span class="lb">최근 본 포켓몬</span>'+list.map(m=>`<button type="button" aria-label="${m.ko} 상세 다시 보기" onclick="selectMon('${m.k}', true)">${img(m,26)}${m.ko}</button>`).join('')+'<button type="button" class="pk-recent-clear" onclick="clearRecent()">지우기</button>':'';
+}
+/* 070-C: 랭킹 펼치기 — TOP 10 아래(싱글 11~25위·더블 11~12위)도 같은 목록에서 본다 */
+function toggleRankExpand(){state.rankExpand=!state.rankExpand;renderRank();return state.rankExpand;}
 /* 066-C: 이름(한글)으로 상세 열기 — 데이터에 있는 포켓몬만 버튼화 */
 const MON_BY_KO=Object.fromEntries(D.mons.map(m=>[m.ko,m]));
 function nameBtn(name){const m=MON_BY_KO[name];return m?`<button type="button" class="name-btn" onclick="selectMon('${m.k}', true)">${name}</button>`:name;}
@@ -1033,6 +1059,7 @@ function renderParty(){
 }
 function statTotal(m){return m.s.reduce((a,v)=>a+v,0);}
 function resetRank(){
+  state.rankExpand=false; /* 070-C */
   state.favOnly=false; const fb=document.getElementById('pk-favonly'); if(fb)fb.setAttribute('aria-pressed','false'); /* 069-C */
   const q=document.getElementById('pk-q'); if(q)q.value='';
   const t=document.getElementById('pk-type'); if(t)t.value='';
@@ -1089,8 +1116,11 @@ function renderRank() {
   /* 069-C: 사용률 바 기준 — 현재 목록 1위 대비 상대 길이 */
   const useOf=k=>(single?MON[k].sp:MON[k].dp)||0;
   const maxUse=Math.max(0,...list.map(useOf));
-  list=list.slice(0,filtering?20:10);
-  document.getElementById('rank-title').textContent = filtering ? ((single?'싱글':'더블')+' 검색·필터 결과') : (single ? '싱글 사용률 TOP 10' : '더블 사용률 TOP 10');
+  const poolLen=pool.length; /* 070-C */
+  list=list.slice(0,filtering?20:(state.rankExpand?poolLen:10)); /* 070-C */
+  document.getElementById('rank-title').textContent = filtering ? ((single?'싱글':'더블')+' 검색·필터 결과') : ((single?'싱글':'더블')+' 사용률 TOP '+(state.rankExpand?poolLen:10)); /* 070-C */
+  const exp=document.getElementById('rank-expand'); /* 070-C */
+  if(exp){exp.hidden=filtering||poolLen<=10;exp.setAttribute('aria-expanded',String(state.rankExpand));exp.textContent=state.rankExpand?'TOP 10으로 접기 ▴':'TOP '+poolLen+'까지 보기 ▾';}
   const cnt=document.getElementById('pk-count');
   if(cnt)cnt.textContent=filtering?('전체 '+D.mons.length+'종 중 '+total+'종'+(total>list.length?' · 상위 '+list.length+'종 표시':'')):'';
   const rst=document.getElementById('pk-reset'); if(rst)rst.hidden=!filtering;
@@ -1353,6 +1383,7 @@ function selectMon(key, scrollDetail) {
   const m = MON[key];
   if (!m) return;
   state.sel = key; try{history.replaceState(null,'','#mon-'+key);}catch(e){} state.t1 = m.t[0]; state.t2 = m.t[1] || '없음'; state.custom = false;
+  pushRecent(key); /* 070-C */
   renderRank(); renderDetail(); renderCalc(); renderQuick();
   /* 065-C: 모바일에서는 상세가 목록 아래라 눌러도 안 보였음 */
   if(scrollDetail && window.matchMedia && window.matchMedia('(max-width: 1000px)').matches){
@@ -1506,6 +1537,7 @@ function setTab(name, skipHash) {
 }
 function setMode(mode) {
   state.mode = mode;
+  state.rankExpand=false; /* 070-C 형식 바뀌면 TOP 10부터 */
   /* 이전 형식 전용 선택은 분리한다. 양쪽에 유효한 선택과, 직접 고른 타입(공통 입력)은 보존한다. */
   if (!validInMode(state.sel, mode)) {
     state.sel = modeList(mode)[0];
@@ -1537,14 +1569,16 @@ function toggleTheme() {
   state.sel = first.k; state.t1 = first.t[0]; state.t2 = first.t[1] || '없음';
   loadPkCmp(); /* 065-C */
   loadFavs(); /* 069-C */
+  loadRecent(); renderRecent(); /* 070-C */
   renderArena(); renderRank(); renderPkCmp(); renderComm(); renderRisers();
-  const _h=location.hash.match(/^#mon-(.+)$/); if(_h&&MON[_h[1]]) state.sel=_h[1]; renderPicker(); document.getElementById('pk-type').innerHTML='<option value="">모든 타입</option>'+TYPES.map(t=>`<option>${t}</option>`).join(''); renderParty(); renderCalc(); renderDetail(); renderQuick();
+  const _h=location.hash.match(/^#mon-(.+)$/); if(_h&&MON[_h[1]]) state.sel=_h[1]; renderPicker(); document.getElementById('pk-type').innerHTML='<option value="">모든 타입 ('+D.mons.length+'종)</option>'+TYPES.map(t=>`<option value="${t}">${t} · ${D.mons.filter(m=>m.t.includes(t)).length}종</option>`).join(''); /* 070-C 타입별 개수 */ renderParty(); renderCalc(); renderDetail(); renderQuick();
   renderTables(); renderLandscape(); renderRating();
   renderTeams(); renderSources();
   /* defer 로 도착한 공식 아트워크 반영 (실패 시 타입색 이니셜 초상 폴백 유지) */
   document.addEventListener('DOMContentLoaded', () => {
     if (!window.POKEMON_ICONS) return;
     renderArena(); renderRank(); renderPkCmp(); renderDetail(); renderCalc();
+    renderRecent(); /* 070-C 실제 아트워크 반영 */
     renderPicker(); renderTables(); renderTeams();
   });
 
