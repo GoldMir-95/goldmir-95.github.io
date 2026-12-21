@@ -278,7 +278,7 @@
   .spells { display: flex; gap: 7px; align-items: center; }
   .spell { position: relative; }
   .spell img { width: 38px; height: 38px; border-radius: 7px; border: 1px solid var(--line-2); }
-  .spell b { position: absolute; left: -4px; top: -4px; display: grid; place-items: center; width: 15px; height: 15px; border-radius: 4px; background: var(--gold); color: #17203a; font-size: 10.5px; font-weight: 800; }
+  .spell b { position: absolute; left: -4px; top: -4px; display: grid; place-items: center; width: 15px; height: 15px; border-radius: 4px; background: var(--gold); color: #17203a; font-size: 11.5px; font-weight: 800; }
   .spell-names { margin-left: 4px; font-size: 11.5px; color: var(--text-2); line-height: 1.5; }
   .mod-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
   .mod-grid div { padding: 7px 8px; border-radius: 7px; border: 1px solid var(--line); background: var(--panel-2); }
@@ -328,14 +328,14 @@
   .cp-img { position: relative; display: block; width: 100%; aspect-ratio: 1 / 1; max-width: 72px; border-radius: 8px; overflow: hidden; background: var(--panel-3); border: 1px solid var(--line); }
   .cp-img img { width: 100%; height: 100%; object-fit: cover; }
   .cp-tier {
-    position: absolute; right: 2px; bottom: 2px; padding: 0 4px; border-radius: 5px; font-size: 10.5px; font-weight: 800;
+    position: absolute; right: 2px; bottom: 2px; padding: 0 4px; border-radius: 5px; font-size: 11.5px; font-weight: 800;
     line-height: 1.5; background: rgba(9,20,40,.86); color: var(--gold-2);
   }
   .cp-nm { font-size: 12.5px; font-weight: 800; line-height: 1.3; }
   .cp-role { font-size: 11.5px; color: var(--text-3); line-height: 1.2; }
   .cp-items { display: flex; gap: 2px; justify-content: center; }
   .cp-items img { width: 20px; height: 20px; border-radius: 5px; border: 1px solid var(--line); object-fit: cover; }
-  .cp-items .lol-img-fb { width: 20px; height: 20px; border-radius: 5px; font-size: 10.5px; }
+  .cp-items .lol-img-fb { width: 20px; height: 20px; border-radius: 5px; font-size: 11.5px; }
   /* 024-A: 핵심 아이템 이름 확인 — 아이콘은 챔피언 선택 버튼 밖(형제)의 버튼. 기본 높이는 기존 20px 유지. */
   .cp-item {
     position: relative; display: inline-grid; place-items: center; flex: none;
@@ -347,7 +347,7 @@
   .cp-item[aria-pressed="true"] { background: var(--gold-soft); outline: 2px solid var(--gold); outline-offset: 1px; }
   .cp-item-ct {
     position: absolute; right: -3px; bottom: -3px; z-index: 2; padding: 0 2px; border-radius: 4px;
-    background: var(--gold); color: #17203a; font-size: 10.5px; font-weight: 800; line-height: 1.35; pointer-events: none;
+    background: var(--gold); color: #17203a; font-size: 11.5px; font-weight: 800; line-height: 1.35; pointer-events: none;
   }
   .cp-item-name {
     display: block; padding: 1px 2px 0; font-size: 11.5px; font-weight: 700; line-height: 1.3;
@@ -369,7 +369,7 @@
     .cp-search { flex: 1 1 100%; max-width: none; margin-left: 0; }
     .cp-role { display: none; }
     .cp-more { min-height: 44px; min-width: 56px; font-size: 11.5px; }
-    .cp-item-name { font-size: 10.5px; }
+    .cp-item-name { font-size: 11.5px; }
   }
   .btn-mini { padding: 4px 10px; font-size: 11.5px; font-weight: 700; border-radius: 7px; }
   .cmp-card .card-head { align-items: center; }
@@ -481,7 +481,7 @@
     .search { margin-left: 0; width: 100%; }
     .search input { width: 100%; }
   }
-  .slot-rank { margin-left: auto; margin-right: 6px; font-size: 10.5px; font-weight: 800; letter-spacing: .02em; color: var(--text-3); }
+  .slot-rank { margin-left: auto; margin-right: 6px; font-size: 11.5px; font-weight: 800; letter-spacing: .02em; color: var(--text-3); }
   .slot-rank.is-best { color: #17203a; background: linear-gradient(160deg, var(--gold-2), var(--gold)); padding: 1px 6px; border-radius: 999px; }
 
   /* ---------- 2026-12-15 2차 QA: 공유 URL · 빌드 구분 · PS/LCK 출처 · 제보 ---------- */
@@ -498,14 +498,14 @@
   .flex-card:hover { border-color: var(--line-2); color: var(--text); }
   .flex-card.is-on { border-color: var(--gold); background: var(--gold-soft); color: var(--gold-2); }
   .flex-card img { width: 30px; height: 30px; border-radius: 6px; border: 1px solid var(--line-2); background: var(--panel-3); }
-  .flex-card .fc-tag { font-size: 10.5px; color: var(--text-3); }
-  .flex-card .fc-slot { font-size: 10.5px; color: var(--text-3); letter-spacing: .04em; }
+  .flex-card .fc-tag { font-size: 11.5px; color: var(--text-3); }
+  .flex-card .fc-slot { font-size: 11.5px; color: var(--text-3); letter-spacing: .04em; }
   .flex-card.is-on .fc-tag, .flex-card.is-on .fc-slot { color: var(--gold); }
-  @media (max-width: 520px) { .tree-item { width: 54px; } .flex-card { font-size: 10.5px; } }
+  @media (max-width: 520px) { .tree-item { width: 54px; } .flex-card { font-size: 11.5px; } }
   .syn-why { margin: 5px 0 0 !important; font-size: 11.5px !important; line-height: 1.5 !important; color: var(--text-3) !important; }
   .syn-why b { color: var(--gold); font-weight: 800; margin-right: 3px; }
   .syn-none { margin-left: 0; font-size: 11.5px; color: var(--text-3); }
-  .fx-label { display: inline-block; margin-right: 4px; font-size: 10.5px; font-weight: 800; letter-spacing: .04em; color: var(--gold); }
+  .fx-label { display: inline-block; margin-right: 4px; font-size: 11.5px; font-weight: 800; letter-spacing: .04em; color: var(--gold); }
   .ps-note, .stage-note { margin: 10px 14px 0; padding: 9px 11px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel-2); font-size: 11.5px; line-height: 1.65; color: var(--text-2); }
   .ps-note b, .stage-note b { color: var(--gold-2); }
   .ps-note a, .stage-note a, .lck-note a { color: var(--gold); text-decoration: underline; }
@@ -536,7 +536,7 @@
   .srow .lol-img-fb { width: 34px; height: 34px; border-radius: 7px; font-size: 11.5px; }
   .cc-top .lol-img-fb { width: 52px; height: 52px; border-radius: 10px; font-size: 14px; }
   .syn .lol-img-fb { width: 26px; height: 26px; border-radius: 6px; font-size: 11.5px; }
-  .combo-item .lol-img-fb { width: 24px; height: 24px; border-radius: 5px; font-size: 10.5px; }
+  .combo-item .lol-img-fb { width: 24px; height: 24px; border-radius: 5px; font-size: 11.5px; }
   .report-actions .btn { flex: 1 1 130px; }
   .report-note { font-size: 11.5px; line-height: 1.55; color: var(--text-3); }
   .report-note a { color: var(--gold); text-decoration: underline; }

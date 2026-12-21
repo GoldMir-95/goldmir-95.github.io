@@ -1005,6 +1005,17 @@ class Site:
         # site/extra/ 독립 허브의 검색·표시 메타 (없으면 EXTRA_APPS 값으로 최소 정보만 만듭니다)
         self.apps_meta: dict = load_json(DATA / "apps.json", optional=True).get("apps") or {}
         self.source_labels = load_json(DATA / "source-labels.json", optional=True).get("labels") or {}
+        # 061-A 검색 유입: 독립 허브 관련 링크·FAQ 단일 소스(data/seo-related.json).
+        self.seo_related = load_json(DATA / "seo-related.json", label="data/seo-related.json")
+        for slug in self.seo_related.get("codes_for") or []:
+            if slug not in EXTRA_APPS:
+                die(f"data/seo-related.json codes_for: {slug} 는 EXTRA_APPS 에 없는 허브입니다.")
+        for slug, faq in (self.seo_related.get("faq") or {}).items():
+            if slug not in EXTRA_APPS:
+                die(f"data/seo-related.json faq: {slug} 는 EXTRA_APPS 에 없는 허브입니다.")
+            if not faq or any(not str(i.get("q") or "").strip() or not str(i.get("a") or "").strip()
+                              for i in faq):
+                die(f"data/seo-related.json faq.{slug}: q/a 가 빈 항목이 있습니다.")
         self.guides: list[Guide] = []
         if GUIDES_DIR.exists():
             for path in sorted(GUIDES_DIR.glob("*.json")):
@@ -3822,6 +3833,10 @@ class Site:
     def guide_index_body(self, lang: str) -> str:
         cards = "".join(self.guide_card(guide, lang) for guide in self.guides)
         empty = "" if self.guides else f'<p class="muted">{esc(self.P.get("guides.empty", lang))}</p>'
+        # 061-A: 가이드 목록에서 쿠폰·일정·업데이트로 가는 내부링크.
+        tool_links = "".join(
+            f'<li><a href="{self.extra_app_href(app)}">{esc(self.P.get(f"nav.{app}", lang))}</a></li>'
+            for app in ("codes", "calendar", "feed"))
         by_game = "".join(
             f'<li><a href="{self.url(lang, game, "home")}">{esc(game.title(lang))}</a>'
             f'<span>{len(self.guides_for(game.slug))}</span></li>'
@@ -3833,6 +3848,7 @@ class Site:
     <p class="eyebrow">{esc(self.P.get('guides.kicker', lang))}</p>
     <h1><span class="h1-name">{esc(self.P.get('guides.title', lang))}</span><span class="h1-line">{esc(self.P.get('guides.sub', lang))}</span></h1>
     <ul class="guide-stats">{by_game}</ul>
+    <ul class="guide-stats">{tool_links}</ul>
   </div>
 </section>
 
@@ -3858,6 +3874,17 @@ class Site:
         if game is not None:
             eyebrow = f'{eyebrow} · {game.title(lang)}'
         game_link = (f'<a href="{self.url(lang, game, "home")}">{esc(game.title(lang))}</a>' if game else "")
+        if not game_link:
+            # 061-A: 독립 허브 게임의 가이드(실버 팰리스 등)는 game 이 비어 있어
+            # 허브·쿠폰으로 돌아가는 내부링크가 없었다 — slug 접두사로 연결합니다.
+            for app_slug in EXTRA_APPS:
+                if guide.slug.startswith(app_slug + "-"):
+                    game_link = (f'<a href="{self.extra_app_href(app_slug)}">'
+                                 f'{esc(self.app_label(app_slug, lang))}</a>')
+                    if app_slug in (self.seo_related.get("codes_for") or []):
+                        game_link += (f'<a href="{self.extra_app_href("codes")}">'
+                                      f'{esc(self.P.get("nav.codes", lang))}</a>')
+                    break
 
         toc = "".join(
             f'<li><a href="#{esc(section["id"])}">{esc(multi(section.get("title"), lang, guide._label))}</a></li>'
@@ -4039,8 +4066,20 @@ class Site:
         if game is not None:
             article["about"] = {"@type": "VideoGame", "name": game.title(lang),
                                "url": f"{self.origin}{self.url(lang, game, 'home')}"}
-        return {"@context": "https://schema.org",
-                "@graph": [article, {"@type": "BreadcrumbList", "itemListElement": items}]}
+        graph = [article, {"@type": "BreadcrumbList", "itemListElement": items}]
+        if guide.faq:
+            # 061-A: 화면에 이미 있는 FAQ 를 구조화 데이터로도 냅니다(같은 문장).
+            graph.append({
+                "@type": "FAQPage",
+                "mainEntity": [
+                    {"@type": "Question",
+                     "name": multi(item.get("q"), lang, guide._label),
+                     "acceptedAnswer": {"@type": "Answer",
+                                        "text": multi(item.get("a"), lang, guide._label)}}
+                    for item in guide.faq
+                ],
+            })
+        return {"@context": "https://schema.org", "@graph": graph}
 
     def guide_index_jsonld(self, lang: str) -> dict:
         return {
@@ -4768,6 +4807,110 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
         lines.append('</section>')
         return "\n".join(lines)
 
+    def extra_seo_links(self, slug: str, lang: str) -> list[tuple[str, str]]:
+        """061-A: 독립 허브 하단 내부링크 — 같은 장르 형제 허브 + 쿠폰/가이드/일정.
+
+        장르는 data/genres.json 단일 소스를 따르고, 쿠폰 링크는
+        data/seo-related.json codes_for 에 있는 게임에만 붙입니다.
+        """
+        links: list[tuple[str, str]] = []
+        seen = {slug}
+        if slug == "codes":
+            # 쿠폰 센터에서 각 게임 허브로 — 검색 유입이 게임 페이지로 이어지게.
+            for other in self.seo_related.get("codes_for") or []:
+                seen.add(other)
+                links.append((self.extra_app_href(other), self.app_label(other, lang)))
+        for group in self.genre_groups:
+            slugs = [i["slug"] for i in group["items"] if i["kind"] == "game"]
+            if slug not in slugs:
+                continue
+            for other in slugs:
+                if other in seen or len(links) >= 3:
+                    continue
+                seen.add(other)
+                links.append((self.game_href(lang, other), self.game_nav_label(lang, other)))
+        if slug in (self.seo_related.get("codes_for") or []) and "codes" not in seen:
+            links.append((self.extra_app_href("codes"), self.P.get("nav.codes", lang)))
+            seen.add("codes")
+        for app in ("calendar", "feed"):
+            if app not in seen and slug not in PLATFORM_TOOLS:
+                links.append((self.extra_app_href(app), self.P.get(f"nav.{app}", lang)))
+                seen.add(app)
+        links.append((self.static_url(lang, "guides"), self.P.get("nav.guides", lang)))
+        return links[:7]
+
+    def extra_seo_block(self, slug: str, lang: str, *, has_faq: bool) -> str:
+        """관련 링크 + (FAQPage 가 아직 없는 허브만) 짧은 FAQ. 기존 nx-card 재사용."""
+        items = "".join(
+            f'        <li><a href="{esc(href)}">{esc(label)}</a></li>\n'
+            for href, label in self.extra_seo_links(slug, lang))
+        lines = [
+            # 푸터 앞(셸 밖)에 붙으므로 댓글 섹션과 같은 폭으로 맞춥니다(CSS 파일 무수정).
+            f'<section class="prerender-summary nx-card" data-seo-related="{esc(slug)}" '
+            f'aria-labelledby="seo-related-{esc(slug)}-title" '
+            f'style="width:min(var(--nx-shell,1180px),calc(100% - var(--nx-gutter,36px)));'
+            f'margin:24px auto 0">',
+            '  <div class="nx-ch">',
+            f'    <h2 id="seo-related-{esc(slug)}-title">'
+            f'{esc(self.seo_related.get("related_title") or "함께 보면 좋아요")}</h2>',
+            '  </div>',
+            '  <div class="nx-cb">',
+            '    <ul class="nx-linklist">',
+            items.rstrip("\n"),
+            '    </ul>',
+        ]
+        faq = [] if has_faq else (self.seo_related.get("faq") or {}).get(slug) or []
+        if faq:
+            lines.append(f'    <h3>{esc(self.seo_related.get("faq_title") or "자주 묻는 질문")}</h3>')
+            for item in faq:
+                lines.append(f'    <details><summary>{esc(item["q"])}</summary>'
+                             f'<p class="prerender-summary-text">{esc(item["a"])}</p></details>')
+        lines += ['  </div>', '</section>', '']
+        return "\n".join(lines)
+
+    def extra_seo_faq_jsonld(self, slug: str) -> str:
+        """화면 FAQ 와 같은 문장의 FAQPage JSON-LD(061-A). 자료 없으면 빈 문자열."""
+        faq = (self.seo_related.get("faq") or {}).get(slug) or []
+        if not faq:
+            return ""
+        return self.jsonld_tag({
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            "mainEntity": [
+                {"@type": "Question", "name": item["q"],
+                 "acceptedAnswer": {"@type": "Answer", "text": item["a"]}}
+                for item in faq
+            ],
+        })
+
+    def extra_seo_inject(self, text: str, slug: str, lang: str) -> str:
+        """독립 허브 index 에 관련 링크·FAQ 를 푸터 앞, FAQPage 를 </head> 앞에 넣습니다.
+
+        이미 FAQPage 가 있는 허브는 FAQ 를 중복으로 넣지 않고 링크만 붙입니다.
+        원본(site/extra/)은 건드리지 않고 빌드 결과에만 넣습니다(extra_comments 와 같은 방식).
+        """
+        if 'data-seo-related="' in text:
+            return text
+        has_faq = '"FAQPage"' in text
+        block = self.extra_seo_block(slug, lang, has_faq=has_faq)
+        match = re.search(r"^([ \t]*)<footer\b[^>]*>", text, re.M)
+        if match:
+            indent = match.group(1)
+            if indent:
+                block = "\n".join(indent + line if line.strip() else line
+                                  for line in block.split("\n"))
+            text = text[:match.start()] + block + text[match.start():]
+        else:
+            close = text.rfind("</body>")
+            if close == -1:
+                return text
+            text = text[:close] + block + text[close:]
+        if not has_faq:
+            tag = self.extra_seo_faq_jsonld(slug)
+            if tag and "</head>" in text:
+                text = text.replace("</head>", tag + "\n</head>", 1)
+        return text
+
     def extra_comments(self, text: str, lang: str) -> str:
         """독립 허브 HTML 의 최상위 <footer> 직전에 giscus 댓글 카드를 넣습니다.
 
@@ -4845,6 +4988,9 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
                 text = text.replace(PRERENDER_PLACEHOLDER, self.prerender_summary(slug, lang))
             elif rel == f"{top}/index.html":
                 prerender_skipped.append(top)
+            if rel == f"{top}/index.html":
+                lang = EXTRA_APPS.get(top, {}).get("lang", lang)
+                text = self.extra_seo_inject(text, top, lang)
             if rel.endswith(".html"):
                 lang = EXTRA_APPS.get(rel.split("/")[0], {}).get("lang", lang)
                 text = self.extra_comments(text, lang)
