@@ -4100,8 +4100,9 @@
     var totals = taskTotals();
     var codes = unusedCodes("all").length;
     var events = upcomingEvents(7).length;
+    /* 072-E 글 짧게: 같은 수를 두 번 쓰지 않고 항목만 간단히 */
     line.innerHTML = "숙제 <b>" + totals.done + "/" + totals.total + "</b> · 남은 <b>" + totals.left +
-      "</b> · 안 쓴 코드 <b>" + codes + "</b> · 7일 안 일정 <b>" + events + "</b>";
+      "</b> · 안 쓴 코드 <b>" + codes + "</b> · 일정 <b>" + events + "</b>";
   }
   window.copyTodaySummary = function () {
     var text = todaySummaryText();
