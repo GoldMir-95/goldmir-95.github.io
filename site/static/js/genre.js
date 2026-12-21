@@ -52,7 +52,9 @@
     return { set: set, count: count };
   };
 
-  var select = function (genre) {
+  /* select(genre, scroll) — scroll 은 장르 탭을 직접 선택했을 때만 참입니다.
+     새로고침(저장된 장르 복원)·즐겨찾기 변경·내 게임 토글에서는 자동 스크롤하지 않습니다. */
+  var select = function (genre, scroll) {
     currentGenre = genre;
     var favs = mineOn ? favSlugs().set : null;
     var shown = 0;
@@ -94,7 +96,7 @@
       for (var k = 0; k < tabs.length; k++) {
         if (tabs[k].getAttribute("data-genre-filter") === genre) {
           label = (tabs[k].textContent || genre).replace(/\s*\d+\s*$/, "").trim();
-          if (tabs[k].scrollIntoView) {
+          if (scroll && tabs[k].scrollIntoView) {
             try { tabs[k].scrollIntoView({ block: "nearest", inline: "nearest" }); } catch (e) {}
           }
         }
@@ -105,7 +107,7 @@
   };
 
   var apply = function (genre, remember) {
-    select(genre);
+    select(genre, !!remember);
     if (!remember) return;
     try {
       var url = new URL(window.location.href);

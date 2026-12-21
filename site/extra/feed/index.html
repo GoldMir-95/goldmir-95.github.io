@@ -1941,7 +1941,7 @@
     renderDensity();
     renderOneFlow();
     var cnt = $("feed-count");
-    if (cnt) cnt.textContent = shown + "건 표시 · 전체 " + ITEMS.length + "건";
+    if (cnt) cnt.textContent = shown === ITEMS.length ? shown + "건" : shown + " / " + ITEMS.length + "건";
     var mode = $("feed-mode");
     if (mode) {
       mode.textContent = state.tab === "week" ? "최근 7일 ~ 앞으로 7일"
@@ -2090,8 +2090,9 @@
       var list = filtered();
       var unread = ITEMS.filter(function (it) { return !isRead(it.id); }).length;
       var nextPatch = OF.urgentPatches(new Date(), { favSlugs: favs, limit: 1 })[0];
-      line.innerHTML = "표시 <b>" + list.length + "</b>건 · 안 읽음 <b>" + unread + "</b>건" +
-        (nextPatch ? " · 다음 <b>" + esc(nextPatch.title) + "</b> " + esc(nextPatch.ddayText) : "");
+      /* 072-E 글 짧게: '건'을 덜고 다음 패치는 게임·버전 이름만 */
+      line.innerHTML = "표시 <b>" + list.length + "</b> · 안 읽음 <b>" + unread + "</b>" +
+        (nextPatch ? " · 다음 <b>" + esc(nextPatch.name || nextPatch.title) + "</b> " + esc(nextPatch.ddayText) : "");
     }
     var cp = $("of-coupons");
     if (cp) {

@@ -1682,6 +1682,8 @@ class Site:
             # NXS 스크립트는 커버 슬롯이 있는 홈(허브)에서만 로드 — 나머지 페이지는 CSS만(검색 썸네일 대체 타일) (018-B)
             "NXS_JS": (f'<script src="{self.asset_url("/assets/js/nexa-image-system.js")}?v={self.build_id}" defer></script>\n'
                        if page == "hub" else ""),
+            # 069-E 홈 한 화면 흐름(내 게임 우선 랭킹·빠른 이동) 전용 스타일 — 허브에서만 로드
+            "HOME_CSS": self.home_css(page),
             "BODY": body,
             "COMMENTS": self.comments_section(lang) if page in COMMENT_PAGES else "",
             "SCRIPTS": scripts,
@@ -1721,7 +1723,89 @@ class Site:
         leftover = re.findall(r"\{\{[A-Za-z_]+\}\}", out)
         if leftover:
             die(f"base.html에 채우지 못한 자리표시자가 있습니다: {sorted(set(leftover))}")
+        return self.oneflow_inject(out, lang, page, game)
+
+    # 070-E 전 화면 공통 한 화면 흐름을 붙이는 base.html 페이지(홈·게임 홈·게임 도구)
+    ONEFLOW_FULL_PAGES = {"hub", "home", "characters", "calculator", "map"}
+
+    def oneflow_inject(self, out: str, lang: str, page: str, game: "Game | None") -> str:
+        """070-E 전 화면 공통(하단 이동 바 · 내 게임 바 · 오늘 핵심)을 base.html 페이지에 이어 붙입니다.
+
+        템플릿 자리표시자를 늘리지 않고 완성된 HTML에만 끼워 넣어, 같은 시기에 열린
+        홈 개선(069-E, base.html)과 겹치지 않게 합니다.
+        홈 · 게임 홈 · 게임 도구 페이지는 3종 세트 전체, 가이드·정책 페이지는 하단 이동 바만 붙입니다.
+        """
+        css = f'<link rel="stylesheet" href="{self.asset_url("/assets/css/nexa-oneflow.css")}?v={self.build_id}">'
+        if css not in out and "</head>" in out:
+            out = out.replace("</head>", css + "\n</head>", 1)
+        # 하단 이동 바의 홈 링크가 언어 prefix(/ko/ · /en/ · /zh-hant/)를 지키도록 기준 경로만 전달합니다.
+        html_tag = re.search(r"<html\b[^>]*>", out)
+        if html_tag and "data-of-base=" not in html_tag.group(0):
+            tag = html_tag.group(0)
+            out = tag[:-1] + f' data-of-base="{esc(self.base_path)}">' + out[html_tag.end():]
+        # 073-E: registry 게임 허브(게임 홈)도 코드 센터·독립 허브와 같은 첫 화면 압축 규칙을 받게 합니다.
+        if page == "home" and game is not None:
+            hub_tag = re.search(r"<html\b[^>]*>", out)
+            if hub_tag and "data-of-hub=" not in hub_tag.group(0):
+                tag = hub_tag.group(0)
+                out = tag[:-1] + ' data-of-hub="1">' + out[hub_tag.end():]
+        if page in self.ONEFLOW_FULL_PAGES and '<main id="main">' in out:
+            mount = (
+                '<div class="of-stack of-universal nx-shell" id="of-top" data-of-universal '
+                f'data-page="{esc(page)}" data-lang="{esc(lang)}" data-game="{esc(game.slug if game else "")}">'
+                '</div>'
+            )
+            out = out.replace('<main id="main">', '<main id="main">\n' + mount, 1)
+            scripts = (
+                f'<script src="{self.asset_url("/assets/js/nexa-sync.js")}?v={self.build_id}"></script>\n'
+                f'<script src="{self.asset_url("/assets/js/nexa-shared-data.js")}?v={self.build_id}"></script>\n'
+                f'<script src="{self.asset_url("/assets/js/nexa-oneflow.js")}?v={self.build_id}"></script>\n'
+            )
+        else:
+            scripts = f'<script src="{self.asset_url("/assets/js/nexa-oneflow.js")}?v={self.build_id}"></script>\n'
+        if "</body>" in out:
+            out = out.replace("</body>", scripts + "</body>", 1)
         return out
+
+    def extra_oneflow(self, text: str, slug: str, lang: str) -> str:
+        """070-E 전 화면 공통 한 화면 흐름을 site/extra/ 독립 허브(codes · 게임 허브)에도 같은 모듈로 붙입니다.
+
+        calendar · feed · MY 는 068-E 때 자체 마크업(#of-top · #of-dock)과 nexa-oneflow 를 이미 쓰므로
+        그대로 둡니다. 원본 site/extra/ 파일은 건드리지 않고 빌드 결과(dist/)에만 넣습니다.
+        """
+        if "nexa-oneflow.js" in text or "</body>" not in text:
+            return text
+        # 073-E: codes · 독립 게임 허브는 같은 '첫 화면 압축' 규칙을 쓰도록 html 에 표시를 붙입니다.
+        html_tag = re.search(r"<html\b[^>]*>", text)
+        if html_tag and "data-of-hub=" not in html_tag.group(0):
+            tag = html_tag.group(0)
+            text = tag[:-1] + ' data-of-hub="1">' + text[html_tag.end():]
+        if "nexa-oneflow.css" not in text and "</head>" in text:
+            text = text.replace(
+                "</head>",
+                '<link rel="stylesheet" href="{{BASE}}/assets/css/nexa-oneflow.css?v={{BUILD_ID}}">\n</head>', 1)
+        game = "" if slug == "codes" else slug
+        mount = (
+            '\n<div class="of-stack of-universal nx-shell" id="of-top" data-of-universal '
+            f'data-page="{esc(slug)}" data-lang="{esc(lang)}" data-game="{esc(game)}" data-base="{{{{BASE}}}}"></div>\n'
+        )
+        anchor = re.search(r'^([ \t]*)<div class="nx-shell nx-layout"', text, re.M)
+        if anchor:
+            text = text[:anchor.start()] + mount + text[anchor.start():]
+        else:
+            foot = re.search(r'^([ \t]*)<footer\b', text, re.M)
+            if foot:
+                text = text[:foot.start()] + mount + text[foot.start():]
+            else:
+                text = text.replace("</body>", mount + "</body>", 1)
+        add = ""
+        if "nexa-sync.js" not in text:
+            add += '<script src="{{BASE}}/assets/js/nexa-sync.js?v={{BUILD_ID}}"></script>\n'
+        if "nexa-shared-data.js" not in text:
+            add += '<script src="{{BASE}}/assets/js/nexa-shared-data.js?v={{BUILD_ID}}"></script>\n'
+        add += '<script src="{{BASE}}/assets/js/nexa-oneflow.js?v={{BUILD_ID}}"></script>\n'
+        text = text.replace("</body>", add + "</body>", 1)
+        return text
 
     def verify_tags(self) -> str:
         verification = self.config.get("verification", {}) or {}
@@ -2472,6 +2556,106 @@ class Site:
                 f'<span class="hub-hot-label">{flame}{label}</span>'
                 f'<ol class="hub-hot-list">{items}</ol></nav>')
 
+    def home_css(self, page: str) -> str:
+        """069-E 홈 한 화면 흐름 스타일 — 허브 페이지에서만 로드합니다."""
+        if page != "hub":
+            return ""
+        return f'<link rel="stylesheet" href="{self.asset_url("/assets/css/nexa-homeflow.css")}?v={self.build_id}">'
+
+    def home_recent(self, lang: str) -> str:
+        """069-E 홈 히어로 '최근 검색' 칩 자리 — static/js/search.js 가 nexa:recent-search:v1 로 그립니다."""
+        return (
+            f'<div class="hub-recent" data-home-recent hidden '
+            f'data-label-recent="{esc(self.P.get("search.recent", lang))}" '
+            f'data-label-clear="{esc(self.P.get("search.recent.clear", lang))}" '
+            f'data-label-remove="{esc(self.P.get("search.recent.remove", lang))}">'
+            f'<span class="hub-recent-label">{esc(self.P.get("search.recent", lang))}</span>'
+            f'<div class="hub-recent-list" data-home-recent-list></div></div>'
+        )
+
+    def _flow_game(self, slug: str, lang: str) -> dict | None:
+        """069-E 홈 랭킹 행에 쓸 게임 메타 — 인기·허브 게임 카드와 같은 값(POPULAR_GAMES 기준)."""
+        if slug in EXTRA_APPS:
+            meta = EXTRA_APPS[slug]
+            name = self.app_label(slug, lang)
+            accent, url = self.app_accent(slug), self.extra_app_href(slug)
+            mark = meta.get("mark", slug[:1].upper())
+        elif slug in self.by_slug:
+            game = self.by_slug[slug]
+            name = game.title(lang)
+            accent, url = game.theme_value("accent", "#ff2e63"), self.url(lang, game, "home")
+            mark = game.theme_value("mark", slug[:1].upper())
+        else:
+            return None
+        genre_id = self.genre_of.get(slug, "")
+        genre = self.genre_label(genre_id, lang) if genre_id else ""
+        feat_key = f"hub.pop.feat.{slug}"
+        subtitle = self.P.get(feat_key, lang) if self.P.has(feat_key) else genre
+        return {"slug": slug, "name": name, "url": url, "accent": accent, "mark": mark,
+                "cover": self.cover_url(slug), "subtitle": subtitle}
+
+    def home_flow(self, lang: str) -> str:
+        """069-E 홈 첫 화면 흐름 — ① 내 게임 우선 랭킹(즐겨찾기 → 최근 방문 → 인기 게임 순,
+        즐겨찾기가 없으면 인기 게임이 그대로 채움) ② 빠른 이동(핵심 허브 타일 + 오늘 마감 쿠폰·
+        일정·이벤트·소식·숙제 칩, static/js/nexa-homeflow.js 가 localStorage 로 갱신)을 한 묶음으로."""
+        rows = []
+        for idx, slug in enumerate(POPULAR_GAMES[:5], start=1):
+            meta = self._flow_game(slug, lang)
+            if not meta:
+                continue
+            fb = self.cover_fallback(meta["name"], meta["mark"], compact=True)
+            art = self.cover_img(meta["cover"], "eager" if idx <= 2 else "lazy")
+            badge = esc(self.P.get("hub.flow.rank.badge_popular", lang))
+            rows.append(
+                f'<li class="hf-rank-item">'
+                f'<a class="hf-rank-row" href="{meta["url"]}" data-hf-slug="{esc(slug)}" data-hf-kind="popular">'
+                f'<span class="hf-rank-num" aria-hidden="true">{idx}</span>'
+                f'<span class="hf-rank-thumb" data-cover-slot="{esc(slug)}" data-cover-name="{esc(meta["name"])}" '
+                f'style="--hf-accent:{esc(meta["accent"])}">{fb}{art}</span>'
+                f'<span class="hf-rank-main"><span class="hf-rank-name">{esc(meta["name"])}</span>'
+                f'<span class="hf-rank-sub">{esc(meta["subtitle"])}</span></span>'
+                f'<span class="hf-rank-badge" data-hf-badge="popular">{badge}</span>'
+                f'<span class="hf-rank-arrow" aria-hidden="true">›</span></a></li>'
+            )
+        hero_sc = self.hero_shortcuts(lang)
+        my_href = self.extra_app_href("my")
+        codes_href = self.extra_app_href("codes")
+        calendar_href = self.extra_app_href("calendar")
+        feed_href = self.extra_app_href("feed")
+        return f"""
+<section class="hf" id="home-flow" data-hf
+  data-label-sub-mine="{esc(self.P.get('hub.flow.rank.sub_mine', lang))}"
+  data-label-sub-popular="{esc(self.P.get('hub.flow.rank.sub_popular', lang))}"
+  data-label-badge-mine="{esc(self.P.get('hub.flow.rank.badge_mine', lang))}"
+  data-label-badge-visited="{esc(self.P.get('hub.flow.rank.badge_visited', lang))}"
+  data-label-badge-popular="{esc(self.P.get('hub.flow.rank.badge_popular', lang))}"
+  data-label-card-mine="{esc(self.P.get('hub.fav.title', lang))}"
+  data-label-card-visited="{esc(self.P.get('hub.recent.title', lang))}"
+  data-label-coupon="{esc(self.P.get('hub.flow.quick.coupon_today', lang))}"
+  data-label-events="{esc(self.P.get('hub.flow.quick.events_today', lang))}"
+  data-label-ongoing="{esc(self.P.get('hub.flow.quick.events_live', lang))}"
+  data-label-news="{esc(self.P.get('hub.flow.quick.news_today', lang))}"
+  data-label-tasks="{esc(self.P.get('hub.flow.quick.tasks_left', lang))}"
+  data-href-codes="{codes_href}" data-href-calendar="{calendar_href}"
+  data-href-feed="{feed_href}" data-href-my="{my_href}">
+  <div class="wrap hf-wrap">
+    <section class="hf-card hf-rank" aria-labelledby="hf-rank-title">
+      <div class="hf-head">
+        <h2 id="hf-rank-title">{esc(self.P.get('hub.flow.rank.title', lang))}</h2>
+        <span class="hf-sub" data-hf-rank-sub>{esc(self.P.get('hub.flow.rank.sub_popular', lang))}</span>
+        <a class="hf-link" href="#games">{esc(self.P.get('hub.flow.rank.all_link', lang))} →</a>
+      </div>
+      <ol class="hf-rank-list" data-hf-rank-list aria-label="{esc(self.P.get('hub.flow.rank.aria', lang))}">{''.join(rows)}</ol>
+    </section>
+    <section class="hf-card hf-quick" aria-labelledby="hf-quick-title">
+      <div class="hf-head">
+        <h2 id="hf-quick-title">{esc(self.P.get('hub.flow.quick.title', lang))}</h2>
+      </div>
+      {hero_sc}
+      <div class="hf-chips" data-hf-chips hidden></div>
+    </section>
+  </div>
+</section>"""
 
     def fresh_items(self, lang: str, limit: int = 8) -> list[dict]:
         """069-A 최근 업데이트 — 기존 updated/updated_at 만으로 최신순 정렬합니다.
@@ -2873,6 +3057,8 @@ class Site:
         )
         hero_sc = self.hero_shortcuts(lang)
         hot = self.hot_strip(lang)
+        recent = self.home_recent(lang)
+        flow = self.home_flow(lang)
         return f"""
 <section class="hero hero--hub">
   <div class="wrap">
@@ -2881,11 +3067,12 @@ class Site:
         <h1><span class="h1-name">{esc(self.P.get('hub.title_accent', lang))}</span><span class="h1-line">{esc(self.P.get('hub.title', lang))}</span></h1>
         {search}
         {hot}
+        {recent}
       </div>
-      {hero_sc}
     </div>
   </div>
 </section>
+{flow}
 <button class="hub-sticky-search" type="button" data-search-open data-sticky-search hidden
         aria-label="{esc(self.P.get('hub.sticky_search', lang))}">
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
@@ -4746,7 +4933,9 @@ class Site:
                     scripts = (f'<script src="{self.asset_url("/assets/js/genre.js")}?v={self.build_id}" defer></script>'
                                f'\n<script src="{self.asset_url("/assets/js/hub.js")}?v={self.build_id}" defer></script>'
                                f'\n<script src="{self.asset_url("/assets/js/today.js")}?v={self.build_id}" defer></script>'
-                               f'\n<script src="{self.asset_url("/assets/js/onboarding.js")}?v={self.build_id}" defer></script>')
+                               f'\n<script src="{self.asset_url("/assets/js/onboarding.js")}?v={self.build_id}" defer></script>'
+                               f'\n<script src="{self.asset_url("/assets/js/nexa-sync.js")}?v={self.build_id}" defer></script>'
+                               f'\n<script src="{self.asset_url("/assets/js/nexa-homeflow.js")}?v={self.build_id}" defer></script>')
                 elif page == "home" and game.status == "active":
                     scripts = (f'<script>window.__RELEASE__ = {json.dumps({"iso": game.release_iso(), "liveLabel": self.t("home.countdown.live", lang, game)}, ensure_ascii=False)};</script>'
                                f'\n<script src="{self.asset_url("/assets/js/hub-tools.js")}?v={self.build_id}" defer></script>')
@@ -5769,6 +5958,7 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
             if rel.endswith(".html"):
                 lang = EXTRA_APPS.get(rel.split("/")[0], {}).get("lang", lang)
                 text = self.extra_comments(text, lang)
+                text = self.extra_oneflow(text, rel.split("/")[0], lang)
             text = (text.replace("{{ORIGIN}}", self.origin)
                         .replace("{{BASE}}", self.base_path)
                         .replace("{{SITE_NAME}}", self.site_name)

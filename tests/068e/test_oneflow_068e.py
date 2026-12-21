@@ -21,6 +21,7 @@ import pathlib
 import socketserver
 import sys
 import threading
+from datetime import datetime, timedelta, timezone
 
 from playwright.sync_api import sync_playwright
 
@@ -33,6 +34,15 @@ FAVS = json.dumps([
 FAVS_SMALL = json.dumps([{"slug": "silver-palace"}, {"slug": "wuwa"}, {"slug": "starrail"}])
 THEME_KEYS = {"calendar": "nexa:cal:theme", "feed": "nexa:feed:theme", "my": "nexa:my:theme"}
 FAV_GAMES = {"silver-palace", "genshin", "wuwa", "starrail", "lol"}
+KST = timezone(timedelta(hours=9))
+# SILVERPALACE1214 만료(2026-12-22 00:59 KST) 이전 시각. 072-E/073-E와 같이 Playwright 시계를
+# 고정해 실행 날짜와 관계없이 쿠폰 카드 시나리오가 같은 조건에서 검증되게 한다.
+AT = datetime(2026, 12, 21, 20, 40, 0, tzinfo=KST)
+
+
+def freeze_clock(pg) -> None:
+    pg.clock.install(time=AT)
+    pg.clock.pause_at(AT)
 
 CONTRAST_JS = r"""() => {
   function parseRGB(s){ const m=s.match(/rgba?\(([^)]+)\)/); if(!m) return null; const p=m[1].split(',').map(x=>parseFloat(x)); return {r:p[0],g:p[1],b:p[2],a:p.length>3?p[3]:1}; }
@@ -109,6 +119,7 @@ def main() -> int:
         ctx.add_init_script(
             "(() => { const s=%s; for (const k in s) localStorage.setItem(k, s[k]); })()" % json.dumps(items))
         pg = ctx.new_page()
+        freeze_clock(pg)
         errors: list[str] = []
         pg.on("pageerror", lambda e: errors.append(str(e)))
         pg.on("response", lambda r: errors.append(f"http {r.status} {r.url}")
@@ -321,10 +332,10 @@ def main() -> int:
             # ============================================================ 5. 탭 간 실시간 동기화
             ctx = browser.new_context(viewport={"width": 390, "height": 844})
             ctx.add_init_script("(() => { localStorage.setItem('nexa:favs:v1', %s); localStorage.setItem('nexa:codes:used','{}'); localStorage.setItem('nexa:cal:theme','light'); localStorage.setItem('nexa:feed:theme','light'); localStorage.setItem('nexa:my:theme','light'); })()" % json.dumps(FAVS_SMALL))
-            pa = ctx.new_page(); pa.goto(f"{base}/calendar/", wait_until="networkidle")
-            pb = ctx.new_page(); pb.goto(f"{base}/feed/", wait_until="networkidle")
-            pc = ctx.new_page(); pc.goto(f"{base}/my/", wait_until="networkidle")
-            pd = ctx.new_page(); pd.goto(f"{base}/codes/", wait_until="networkidle")
+            pa = ctx.new_page(); freeze_clock(pa); pa.goto(f"{base}/calendar/", wait_until="networkidle")
+            pb = ctx.new_page(); freeze_clock(pb); pb.goto(f"{base}/feed/", wait_until="networkidle")
+            pc = ctx.new_page(); freeze_clock(pc); pc.goto(f"{base}/my/", wait_until="networkidle")
+            pd = ctx.new_page(); freeze_clock(pd); pd.goto(f"{base}/codes/", wait_until="networkidle")
             ok(all("SILVERPALACE1214" in pg.inner_text("#of-coupons") for pg in (pa, pb, pc)), "[5] 초기 세 탭 오늘 마감 쿠폰 표시 실패")
             # 다른 탭(codes)에서 사용 완료 체크 → A/B/C 탭 쿠폰 카드가 저장 변경에 즉시 반응해 숨김
             pd.evaluate("() => localStorage.setItem('nexa:codes:used', JSON.stringify({'silver:SILVERPALACE1214': true}))")

@@ -562,12 +562,15 @@
           <button type="button" onclick="jumpToDay('next')">다음 일정</button>
           <span class="cal-jump-note" id="cal-jump-note" role="status" aria-live="polite"></span>
         </div>
-        <div class="cal-export" role="group" aria-label="내 캘린더로 가져가기">
-          <span class="cal-export-label">내 캘린더로</span>
-          <button type="button" id="cal-ics-btn" onclick="downloadIcs()">보이는 다가오는 일정 .ics 받기</button>
-          <label class="cal-export-alarm"><input type="checkbox" id="cal-ics-alarm" checked> 하루 전 알림 포함</label>
-          <span class="cal-export-note" id="cal-ics-note" role="status" aria-live="polite">구글·애플·아웃룩 캘린더에 한 번에 넣을 수 있어요. 게임 필터가 그대로 적용돼요.</span>
-        </div>
+        <details class="cal-export-wrap">
+          <summary>내 캘린더로 내보내기 <span class="cal-export-sum">.ics</span></summary>
+          <div class="cal-export" role="group" aria-label="내 캘린더로 가져가기">
+            <span class="cal-export-label">내 캘린더로</span>
+            <button type="button" id="cal-ics-btn" onclick="downloadIcs()">보이는 다가오는 일정 .ics 받기</button>
+            <label class="cal-export-alarm"><input type="checkbox" id="cal-ics-alarm" checked> 하루 전 알림 포함</label>
+            <span class="cal-export-note" id="cal-ics-note" role="status" aria-live="polite">구글·애플·아웃룩 캘린더에 한 번에 넣을 수 있어요. 게임 필터가 그대로 적용돼요.</span>
+          </div>
+        </details>
         <div id="upcoming"></div>
         <noscript>
           <div class="nx-cb" style="padding-top:0">
@@ -1366,8 +1369,9 @@
         return d >= 0 && d <= 7;
       }).length;
       var nextPatch = OF.urgentPatches(state.now, { favSlugs: favs, limit: 1 })[0];
-      line.innerHTML = "오늘 일정 <b>" + todayN + "</b>건 · 7일 안 <b>" + weekN + "</b>건" +
-        (nextPatch ? " · 다음 <b>" + esc(nextPatch.title) + "</b> " + esc(nextPatch.ddayText) : "");
+      /* 072-E 글 짧게: '건'을 덜고 다음 패치는 게임·버전 이름만 */
+      line.innerHTML = "오늘 일정 <b>" + todayN + "</b> · 7일 안 <b>" + weekN + "</b>" +
+        (nextPatch ? " · 다음 <b>" + esc(nextPatch.name || nextPatch.title) + "</b> " + esc(nextPatch.ddayText) : "");
     }
     var cp = document.getElementById("of-coupons");
     if (cp) {
