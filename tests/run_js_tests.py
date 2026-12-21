@@ -997,6 +997,297 @@ def run_nexa_sync() -> int:
     return 0 if not problems else 1
 
 
+def run_cal_fav_patch_065e() -> int:
+    """065-E calendar 즐겨찾기 게임 패치·점검 임박 카드 — 필터·임박순(12-22 명조 4.0 > 12-23 스타레일 4.8)·
+    허브 링크·지난 일정 제외·빈 상태 숨김·실시간 동기화·KST 자정/경계 정각 갱신(32비트 상한)."""
+    cal_html = (ROOT / "site" / "extra" / "calendar" / "index.html").read_text(encoding="utf-8")
+    css_path = ROOT / "site" / "static" / "css" / "nexa-cal-fav-patch.css"
+    css = css_path.read_text(encoding="utf-8") if css_path.is_file() else ""
+    scripts = re.findall(r"<script>([\s\S]*?)</script>", cal_html)
+    cal_src = max(scripts, key=len)
+    cal_src = cal_src.replace("{{BASE}}", "").replace("{{ORIGIN}}", "https://example.com").replace("{{BUILD_ID}}", "test")
+    problems: list[str] = []
+
+    def check(label: str, ok: bool) -> None:
+        if not ok:
+            problems.append(label)
+
+    # ------------------------------------------------------------------ 정적 연결
+    check("065-E: 캘린더 즐겨찾기 패치·점검 카드 컨테이너 누락",
+          'id="fav-patch-card"' in cal_html and "data-cal-fp-root" in cal_html and "cal-fp" in cal_html)
+    check("065-E: 카드가 히어로 아래 · 다가오는 일정 목록 위에 없음",
+          cal_html.find('id="panel-list"') < cal_html.find('id="fav-patch-card"') < cal_html.find("다가오는 일정"))
+    check("065-E: 전용 CSS 연결 누락", "assets/css/nexa-cal-fav-patch.css" in cal_html and css_path.is_file())
+    check("065-E: 터치 영역 44px 이상 스타일 누락",
+          ".cal-fp-item" in css and "min-height: 74px" in css and "min-height: 68px" in css)
+    check("065-E: 밝은 테마 기본·모바일 규칙 누락",
+          ".cal-fp-title" in css and "var(--text)" in css and "var(--gold-2)" in css and "@media (max-width: 700px)" in css)
+    check("065-E: 32비트 setTimeout 상한 안전 처리 누락",
+          "CAL_FP_MAX_TIMEOUT_MS = 2147483647" in cal_src and "function favPatchClampDelay" in cal_src)
+    games_m = re.search(r"var GAMES = \{([\s\S]*?)\};", cal_src)
+    games_block = games_m.group(1) if games_m else ""
+    check("065-E: 새 게임 추가 금지 위반(GAMES 게임 키 7개 유지)",
+          len(re.findall(r"\n\s+[a-z]+: \{ label:", games_block)) == 7 and "ananta" in games_block)
+
+    prelude = r"""
+    var __FIXED_NOW = __FIXED_NOW_ARG__;
+    var __RealDate = Date;
+    function __FakeDate(a, b, c, d, e, f, g) {
+      if (!(this instanceof __FakeDate)) return new __RealDate(__FIXED_NOW).toString();
+      if (arguments.length === 0) return new __RealDate(__FIXED_NOW);
+      if (arguments.length === 1) return new __RealDate(a);
+      switch (arguments.length) {
+        case 2: return new __RealDate(a, b);
+        case 3: return new __RealDate(a, b, c);
+        case 4: return new __RealDate(a, b, c, d);
+        case 5: return new __RealDate(a, b, c, d, e);
+        case 6: return new __RealDate(a, b, c, d, e, f);
+        default: return new __RealDate(a, b, c, d, e, f, g);
+      }
+    }
+    __FakeDate.prototype = __RealDate.prototype;
+    __FakeDate.now = function () { return __FIXED_NOW; };
+    __FakeDate.UTC = __RealDate.UTC;
+    __FakeDate.parse = __RealDate.parse;
+    Date = __FakeDate;
+
+    function __p2(n) { return (n < 10 ? "0" : "") + n; }
+    var __WD = ["일", "월", "화", "수", "목", "금", "토"];
+    var Intl = {
+      DateTimeFormat: function (locale, opts) {
+        opts = opts || {};
+        function kst(date) { return new __RealDate(date.getTime() + 9 * 3600000); }
+        function wd(date) { return __WD[kst(date).getUTCDay()]; }
+        this.format = function (date) {
+          var k = kst(date);
+          var mo = k.getUTCMonth() + 1, dd = k.getUTCDate();
+          if (opts.weekday) return (opts.month && opts.day) ? mo + "월 " + dd + "일 (" + wd(date) + ")" : wd(date);
+          if (opts.month && opts.day) return mo + "월 " + dd + "일";
+          if (opts.hour) return __p2(k.getUTCHours()) + ":" + __p2(k.getUTCMinutes());
+          return k.getUTCFullYear() + "-" + __p2(mo) + "-" + __p2(dd);
+        };
+        this.formatToParts = function (date) {
+          var k = kst(date);
+          return [
+            { type: "year", value: String(k.getUTCFullYear()) },
+            { type: "month", value: __p2(k.getUTCMonth() + 1) },
+            { type: "day", value: __p2(k.getUTCDate()) },
+            { type: "hour", value: __p2(k.getUTCHours()) },
+            { type: "minute", value: __p2(k.getUTCMinutes()) }
+          ];
+        };
+        this.resolvedOptions = function () { return { timeZone: "Asia/Seoul" }; };
+      },
+      NumberFormat: function () { this.format = function (n) { return String(n); }; }
+    };
+
+    var __els = {};
+    function __mkEl(id) {
+      var el = {
+        id: id, value: "", textContent: "", innerHTML: "", hidden: false, checked: false, disabled: false,
+        style: {}, dataset: {}, _a: {}, _h: {}, tagName: "DIV", className: "",
+        classList: { add: function () {}, remove: function () {}, toggle: function () { return false; }, contains: function () { return false; } },
+        addEventListener: function (t, fn) { (this._h[t] = this._h[t] || []).push(fn); },
+        setAttribute: function (k, v) { this._a[k] = String(v); },
+        getAttribute: function (k) { return this._a[k] === undefined ? null : this._a[k]; },
+        hasAttribute: function (k) { return this._a[k] !== undefined; },
+        querySelector: function () { return null; },
+        querySelectorAll: function () { return []; },
+        appendChild: function (c) { return c; }, removeChild: function (c) { return c; },
+        focus: function () {}, scrollIntoView: function () {}
+      };
+      __els[id] = el;
+      return el;
+    }
+    var __docHandlers = {};
+    var __winHandlers = {};
+    var __syncRegs = [];
+    var __interval = null;
+    var __timers = {};
+    var __timerSeq = 0;
+    var document = {
+      documentElement: { dataset: { theme: "light" }, setAttribute: function () {} },
+      body: { appendChild: function () {}, removeChild: function () {} },
+      visibilityState: "visible", hidden: false,
+      getElementById: function (id) { return __els[id] || __mkEl(id); },
+      querySelector: function () { return null; },
+      querySelectorAll: function () { return []; },
+      createElement: function (tag) { var e = __mkEl("_el_" + Math.random()); e.tagName = tag; return e; },
+      addEventListener: function (type, fn) { (__docHandlers[type] = __docHandlers[type] || []).push(fn); }
+    };
+    var __storageData = __STORAGE_DATA__;
+    var window = globalThis;
+    window.localStorage = {
+      _d: __storageData,
+      getItem: function (k) { return this._d[k] === undefined ? null : this._d[k]; },
+      setItem: function (k, v) { this._d[k] = String(v); },
+      removeItem: function (k) { delete this._d[k]; }
+    };
+    window.location = { hash: "" };
+    window.history = { replaceState: function () {}, pushState: function () {} };
+    window.addEventListener = function (type, fn) { (__winHandlers[type] = __winHandlers[type] || []).push(fn); };
+    window.setTimeout = function (fn, ms) { var id = ++__timerSeq; __timers[id] = { fn: fn, ms: ms }; return id; };
+    window.clearTimeout = function (id) { delete __timers[id]; };
+    window.setInterval = function (fn, ms) { __interval = { fn: fn, ms: ms }; return 1; };
+    window.clearInterval = function () {};
+    window.document = document;
+    __NEXASYNC_STUB__
+    function __fireDoc(type, ev) {
+      var hs = __docHandlers[type] || [];
+      for (var i = 0; i < hs.length; i++) hs[i](ev || {});
+    }
+    function __fireWin(type, ev) {
+      var hs = __winHandlers[type] || [];
+      for (var i = 0; i < hs.length; i++) hs[i](ev || {});
+    }
+    """
+    sync_stub = r"""
+    window.NexaSync = {
+      on: function (keys, fn) { __syncRegs.push({ keys: keys, fn: fn }); return function () {}; },
+      emit: function () { return true; }
+    };
+    """
+
+    def kst_ms(y: int, mo: int, d: int, h: int = 0, mi: int = 0) -> int:
+        from datetime import datetime, timedelta, timezone
+        return int(datetime(y, mo, d, h, mi, tzinfo=timezone(timedelta(hours=9))).timestamp() * 1000)
+
+    def favs_json(slugs):
+        return json.dumps([{"slug": s} for s in slugs], ensure_ascii=False)
+
+    def make_ctx(now_ms: int, storage: dict | None = None, sync: bool = True):
+        ctx = quickjs.Context()
+        pre = prelude.replace("__FIXED_NOW_ARG__", str(int(now_ms))).replace("__STORAGE_DATA__", json.dumps(storage or {}, ensure_ascii=False))
+        pre = pre.replace("__NEXASYNC_STUB__", sync_stub if sync else "")
+        ctx.eval(pre)
+        ctx.eval(cal_src)
+        return ctx
+
+    def jget(ctx, expr: str):
+        return json.loads(ctx.eval("JSON.stringify(" + expr + ")"))
+
+    # ---- 1) 2026-12-21 16:00 KST — 즐겨찾기 명조·스타레일 → 임박순 4건(명조 4.0 → 스타레일 4.8)
+    c1 = make_ctx(kst_ms(2026, 12, 21, 16, 0), {"nexa:favs:v1": favs_json(["wuwa", "starrail"])})
+    l1 = jget(c1, 'window.__NEXACAL__.favPatchList("2026-12-21T16:00:00+09:00")')
+    s1 = jget(c1, "window.__NEXACAL__.favPatchState()")
+    check(f"12-21 16:00 임박순 정렬 오류: {[x['id'] for x in l1]}",
+          [x["id"] for x in l1] == ["w-maint", "w-open", "s-maint", "s-open"])
+    check(f"허브 링크 오류: {[x['href'] for x in l1]}",
+          [x["href"] for x in l1] == ["/wuwa/", "/wuwa/", "/starrail/", "/starrail/"])
+    check(f"D-day 표기 오류: {[x['status'] for x in l1]}",
+          [x["status"] for x in l1] == ["D-1", "D-1", "D-2", "D-2"])
+    check(f"명조 4.0 > 스타레일 4.8 순서 아님: {[x['short'] for x in l1]}",
+          [x["short"] for x in l1] == ["명조 4.0 점검", "명조 4.0 개막", "스타레일 4.8 점검", "스타레일 4.8 개막"]
+          and [x["t"] for x in l1] == ["maint", "patch", "maint", "patch"])
+    check(f"기본 렌더 상태 오류: hidden={s1['hidden']} count={s1['count']}", s1["hidden"] is False and s1["count"] == 4)
+    for needle in ("즐겨찾기 패치·점검", "4개", "임박 순 · 누르면 허브로",
+                   'href="/wuwa/"', 'href="/starrail/"', 'data-game="wuwa"', 'data-game="starrail"',
+                   'data-id="w-maint"', 'data-id="s-open"', "명조 4.0 점검", "스타레일 4.8 점검",
+                   "05:00~12:00 KST", "07:00~12:00 KST", "허브 →", ">점검<", ">패치<", ">D-1<", ">D-2<"):
+        check(f"카드 HTML 누락: {needle}", needle in s1["html"])
+    check("카드 HTML 순서가 명조 → 스타레일이 아님",
+          0 <= s1["html"].find("명조 4.0 점검") < s1["html"].find("스타레일 4.8 점검"))
+    regs1 = jget(c1, "__syncRegs.map(function (r) { return r.keys; })")
+    check(f"NexaSync 감시 키 오류: {regs1}",
+          bool(regs1) and "nexa:favs:v1" in regs1[0] and "nexa:cal:games" in regs1[0])
+    check(f"초기 타이머 예약 오류(다음 KST 자정 8시간): {jget(c1, 'Object.keys(__timers).map(function (k) { return __timers[k].ms; })')}",
+          jget(c1, "Object.keys(__timers).map(function (k) { return __timers[k].ms; })") == [28800000])
+
+    # ---- 2) 필터: 패치·점검만 · 도구/비대상 게임 제외 · 지난 일정 제외 · 빈 상태는 숨김
+    for label, stor in (
+        ("도구·기타 즐겨찾기", {"nexa:favs:v1": favs_json(["codes", "calendar", "feed", "my", "genshin", "silver-palace", "pokemon", "tft", "lol"])}),
+        ("즐겨찾기 없음", {}),
+        ("깨진 즐겨찾기", {"nexa:favs:v1": "{not-json"}),
+    ):
+        c2 = make_ctx(kst_ms(2026, 12, 21, 16, 0), stor)
+        l2 = jget(c2, 'window.__NEXACAL__.favPatchList("2026-12-21T16:00:00+09:00")')
+        s2 = jget(c2, "window.__NEXACAL__.favPatchState()")
+        check(f"{label}: 패치·점검 외 일정이 남음: {[x['id'] for x in l2]}", l2 == [])
+        check(f"{label}: 0건인데 카드가 보임: hidden={s2['hidden']} count={s2['count']}",
+              s2["hidden"] is True and s2["count"] == 0 and s2["html"] == "")
+
+    # ---- 3) silver ↔ silver-palace 별칭 · 임의 일정으로 정렬·진행 중 우선 확인
+    alias = jget(c1, 'window.__NEXACAL__.favPatchList("2026-12-21T16:00:00+09:00", {favSlugs: ["silver-palace"], events: [{id: "p-maint-x", g: "silver", t: "maint", short: "실버 팰리스 점검", start: "2026-12-22T05:00", end: "2026-12-22T09:00"}]})')
+    check(f"silver-palace 즐겨찾기 별칭 연결 오류: {alias}",
+          len(alias) == 1 and alias[0]["g"] == "silver" and alias[0]["href"] == "/silver-palace/" and alias[0]["id"] == "p-maint-x")
+    custom_sort = jget(c1, 'window.__NEXACAL__.favPatchList("2026-12-21T16:00:00+09:00", {favSlugs: ["starrail", "wuwa"], events: ['
+                           '{id: "s-x", g: "starrail", t: "maint", short: "스타레일 점검", start: "2026-12-23T07:00", end: "2026-12-23T12:00"},'
+                           '{id: "w-x", g: "wuwa", t: "maint", short: "명조 점검", start: "2026-12-22T05:00", end: "2026-12-22T12:00"}]})')
+    check(f"임의 일정 임박순 정렬 오류: {[x['id'] for x in custom_sort]}", [x["id"] for x in custom_sort] == ["w-x", "s-x"])
+    running_first = jget(c1, 'window.__NEXACAL__.favPatchList("2026-12-21T16:00:00+09:00", {favSlugs: ["starrail", "wuwa"], events: ['
+                              '{id: "future-x", g: "wuwa", t: "patch", short: "명조 개막", start: "2026-12-22T05:00"},'
+                              '{id: "live-x", g: "starrail", t: "maint", short: "스타레일 점검", start: "2026-12-21T10:00", end: "2026-12-21T18:00"}]})')
+    check(f"진행 중 일정이 맨 위가 아님: {[(x['id'], x['status']) for x in running_first]}",
+          [x["id"] for x in running_first] == ["live-x", "future-x"] and running_first[0]["running"] is True and running_first[0]["status"] == "진행 중")
+
+    # ---- 4) 시간 경과: 지난 일정 제외 · 진행 중 · 오늘 · 종료 후 빈 상태
+    c3 = make_ctx(kst_ms(2026, 12, 22, 12, 30), {"nexa:favs:v1": favs_json(["wuwa", "starrail"])})
+    l3 = jget(c3, 'window.__NEXACAL__.favPatchList("2026-12-22T12:30:00+09:00")')
+    check(f"지난 일정(명조 4.0)이 남음: {[x['id'] for x in l3]}", [x["id"] for x in l3] == ["s-maint", "s-open"])
+    c4 = make_ctx(kst_ms(2026, 12, 23, 8, 0), {"nexa:favs:v1": favs_json(["wuwa", "starrail"])})
+    l4 = jget(c4, 'window.__NEXACAL__.favPatchList("2026-12-23T08:00:00+09:00")')
+    s4 = jget(c4, "window.__NEXACAL__.favPatchState()")
+    check(f"진행 중·오늘 표기 오류: {[(x['id'], x['status'], x['running']) for x in l4]}",
+          [x["id"] for x in l4] == ["s-maint", "s-open"] and l4[0]["status"] == "진행 중" and l4[0]["running"] is True
+          and l4[1]["status"] == "오늘" and l4[1]["running"] is False)
+    check("진행 중 항목 카드 스타일/배지 누락", s4["hidden"] is False and "is-live" in s4["html"] and "ttag--live" in s4["html"])
+    c5 = make_ctx(kst_ms(2026, 12, 23, 12, 5), {"nexa:favs:v1": favs_json(["wuwa", "starrail"])})
+    l5 = jget(c5, 'window.__NEXACAL__.favPatchList("2026-12-23T12:05:00+09:00")')
+    s5 = jget(c5, "window.__NEXACAL__.favPatchState()")
+    check(f"모든 일정이 끝난 뒤 카드가 남음: {[x['id'] for x in l5]}", l5 == [] and s5["hidden"] is True and s5["count"] == 0)
+
+    # ---- 5) 실시간 동기화(NexaSync · pageshow · focus · visibilitychange)
+    c1.eval('window.localStorage.setItem("nexa:favs:v1", JSON.stringify([{slug: "wuwa"}])); __syncRegs[0].fn({key: "nexa:favs:v1", source: "storage"});')
+    s6 = jget(c1, "window.__NEXACAL__.favPatchState()")
+    check(f"NexaSync 즐겨찾기 변경 즉시 반영 실패: count={s6['count']}",
+          s6["count"] == 2 and "/wuwa/" in s6["html"] and "/starrail/" not in s6["html"])
+    c1.eval('window.localStorage.setItem("nexa:favs:v1", JSON.stringify([{slug: "starrail"}])); __syncRegs[0].fn({key: "nexa:cal:games", source: "storage"});')
+    s7 = jget(c1, "window.__NEXACAL__.favPatchState()")
+    check(f"nexa:cal:games 변경 즉시 반영 실패: count={s7['count']}",
+          s7["count"] == 2 and "/starrail/" in s7["html"] and "/wuwa/" not in s7["html"])
+    c1.eval('window.localStorage.setItem("nexa:favs:v1", "[]"); __fireWin("pageshow", {});')
+    check("pageshow 복귀 동기화 실패", jget(c1, "window.__NEXACAL__.favPatchState().hidden") is True)
+    c1.eval('window.localStorage.setItem("nexa:favs:v1", JSON.stringify([{slug: "wuwa"}])); __fireWin("focus", {});')
+    check("focus 복귀 동기화 실패", jget(c1, "window.__NEXACAL__.favPatchState().count") == 2)
+    c1.eval('window.localStorage.setItem("nexa:favs:v1", JSON.stringify([{slug: "starrail"}])); __fireDoc("visibilitychange", {});')
+    s8 = jget(c1, "window.__NEXACAL__.favPatchState()")
+    check("visibilitychange 복귀 동기화 실패", s8["count"] == 2 and "/starrail/" in s8["html"])
+
+    # ---- 6) NexaSync 가 없을 때: storage 이벤트로 같은 동기화
+    c6 = make_ctx(kst_ms(2026, 12, 21, 16, 0), {"nexa:favs:v1": "[]"}, sync=False)
+    check("NexaSync 없음: 0건 숨김 아님", jget(c6, "window.__NEXACAL__.favPatchState().hidden") is True)
+    c6.eval('window.localStorage.setItem("nexa:favs:v1", JSON.stringify([{slug: "wuwa"}])); __fireWin("storage", {key: "nexa:favs:v1"});')
+    s9 = jget(c6, "window.__NEXACAL__.favPatchState()")
+    check(f"NexaSync 없음: storage(nexa:favs:v1) 동기화 실패: count={s9['count']}",
+          s9["count"] == 2 and "/wuwa/" in s9["html"])
+    c6.eval('window.localStorage.setItem("nexa:favs:v1", JSON.stringify([{slug: "starrail"}])); __fireWin("storage", {key: "nexa:cal:games"});')
+    s10 = jget(c6, "window.__NEXACAL__.favPatchState()")
+    check("NexaSync 없음: storage(nexa:cal:games) 동기화 실패", s10["count"] == 2 and "/starrail/" in s10["html"])
+
+    # ---- 7) 정각 갱신 예약: 다음 자정 · 일정 시작/종료 시각 · 32비트 상한
+    def timer_ms(cx):
+        return jget(cx, "Object.keys(__timers).map(function (k) { return __timers[k].ms; })")
+
+    c7 = make_ctx(kst_ms(2026, 12, 22, 2, 0), {"nexa:favs:v1": favs_json(["wuwa", "starrail"])})
+    check(f"명조 4.0 점검 시작(05:00) 정각 예약 오류: {timer_ms(c7)}", timer_ms(c7) == [10800000])
+    c8 = make_ctx(kst_ms(2026, 12, 22, 5, 0), {"nexa:favs:v1": favs_json(["wuwa", "starrail"])})
+    check(f"명조 4.0 점검 종료(12:00) 정각 예약 오류: {timer_ms(c8)}", timer_ms(c8) == [25200000])
+    c9 = make_ctx(kst_ms(2026, 12, 22, 11, 30), {"nexa:favs:v1": favs_json(["wuwa", "starrail"])})
+    check(f"종료 30분 전 정각 예약 오류: {timer_ms(c9)}", timer_ms(c9) == [1800000])
+    c10 = make_ctx(kst_ms(2026, 12, 22, 12, 5), {"nexa:favs:v1": favs_json(["wuwa", "starrail"])})
+    check(f"종료 뒤 다음 KST 자정 예약 오류: {timer_ms(c10)}", timer_ms(c10) == [42900000])
+    check("setTimeout 32비트 상한 클램프 오류",
+          c10.eval("window.__NEXACAL__.favPatchClampDelay(3000000000)") == 2147483647
+          and c10.eval("window.__NEXACAL__.favPatchClampDelay(0)") == 1
+          and c10.eval("window.__NEXACAL__.maxFavPatchTimeoutMs") == 2147483647)
+    check("30초 시계(기존 30초 갱신)가 사라짐", c10.eval("__interval && __interval.ms") == 30000)
+
+    print(f"[js] 065-E 캘린더 즐겨찾기 패치·점검 카드 — {'OK' if not problems else '오류'}")
+    for problem in problems:
+        print(f"[js] 실패: {problem}", file=sys.stderr)
+    return 0 if not problems else 1
+
+
 def run_shared_data() -> int:
     src = (JS / "nexa-shared-data.js").read_text(encoding="utf-8")
     prelude = r'''
@@ -3952,7 +4243,7 @@ def main() -> int:
         run_visit_recorder(), run_analytics(),
         run_nexa_sync(), run_shared_data(), run_today(), run_onboarding(),
         run_hub_tools(), run_app(), run_ux_regressions(), run_hub_scroll_restoration(),
-        run_home_v2_regressions(), run_home_v3_final_regressions(),
+        run_home_v2_regressions(), run_home_v3_final_regressions(), run_cal_fav_patch_065e(),
         run_feed_personalization(), run_game_data_v1(), run_pokemon_arc_ux_023a(),
         run_lol_tft_item_names_024a(), run_personal_patterns_045a(), run_arc_hub_050(),
         run_lol_hub_052a(),

@@ -1,0 +1,194 @@
+/* ==========================================================================
+   NEXA 게임 캘린더 — 즐겨찾기 게임 패치·점검 임박 카드 (065-E)
+   즐겨찾기 게임의 패치·점검 일정을 카드 상단에 크게 보여 주고,
+   누르면 그 게임 허브로 이동합니다. 밝은 테마 기본 · 어두운 테마 대응.
+   색은 calendar 페이지의 토큰(--panel·--panel-2·--text·--text-2·--gold-2·
+   --gold·--line·--line-2·--rose)만 씁니다. 대비 4.5:1 이상.
+   ========================================================================== */
+
+.cal-fp {
+  padding: 0;
+  border: 1px solid var(--line-2);
+}
+
+.cal-fp-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 14px 17px 12px;
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--gold) 9%, transparent), transparent 60%);
+}
+.cal-fp-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -.02em;
+  color: var(--text);
+}
+.cal-fp-title::before {
+  content: "";
+  flex: none;
+  width: 5px;
+  height: 19px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, var(--gold-2), var(--gold));
+}
+.cal-fp-count {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line-2);
+  background: var(--gold-soft);
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--gold-2);
+  white-space: nowrap;
+}
+.cal-fp-sub {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+.cal-fp-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 14px 17px 17px;
+  list-style: none;
+}
+.cal-fp-list li { min-width: 0; }
+
+.cal-fp-item {
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 74px;
+  height: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--line-2);
+  border-radius: 14px;
+  background: var(--panel-2);
+  color: var(--text);
+  text-decoration: none;
+  transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease;
+}
+.cal-fp-item:hover {
+  color: var(--text);
+  border-color: var(--gold);
+  box-shadow: var(--nx-shadow-lift, 0 8px 20px -16px rgba(15, 23, 42, .2));
+  transform: translateY(-2px);
+}
+.cal-fp-item:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+.cal-fp-item.is-live {
+  border-color: color-mix(in srgb, var(--gold) 55%, transparent);
+  box-shadow: inset 3px 0 0 var(--gold);
+}
+
+.cal-fp-date {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  padding: 6px 3px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  text-align: center;
+}
+.cal-fp-date b {
+  font-size: 14.5px;
+  font-weight: 800;
+  letter-spacing: .01em;
+  color: var(--gold-2);
+  white-space: nowrap;
+}
+.cal-fp-date span {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text-2);
+}
+
+.cal-fp-main {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.cal-fp-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+.cal-fp-dday {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--line-2);
+  background: var(--gold-soft);
+  color: var(--gold-2);
+  font-size: 11.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.cal-fp-dday[data-u="urgent"] {
+  color: var(--rose);
+  border-color: color-mix(in srgb, var(--rose) 40%, transparent);
+  background: color-mix(in srgb, var(--rose) 10%, transparent);
+}
+.cal-fp-name {
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.35;
+  letter-spacing: -.01em;
+  color: var(--text);
+}
+.cal-fp-when {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+.cal-fp-go {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--gold-2);
+  white-space: nowrap;
+}
+
+@media (max-width: 700px) {
+  .cal-fp-head { padding: 12px 13px 10px; }
+  .cal-fp-title { font-size: 16.5px; }
+  .cal-fp-title::before { height: 17px; }
+  .cal-fp-sub { font-size: 11.5px; }
+  .cal-fp-list { padding: 12px 12px 14px; gap: 8px; }
+  .cal-fp-item {
+    grid-template-columns: 48px minmax(0, 1fr) auto;
+    gap: 10px;
+    min-height: 68px;
+    padding: 11px 11px;
+    border-radius: 13px;
+  }
+  .cal-fp-date b { font-size: 13.5px; }
+  .cal-fp-name { font-size: 14.5px; }
+  .cal-fp-go { font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cal-fp-item { transition: none; transform: none !important; }
+}

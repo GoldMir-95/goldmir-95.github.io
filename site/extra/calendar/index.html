@@ -10,6 +10,7 @@
 <link rel="alternate" hreflang="ko" href="{{ORIGIN}}{{BASE}}/calendar/">
 <link rel="alternate" hreflang="x-default" href="{{ORIGIN}}{{BASE}}/calendar/">
 <link rel="icon" href="{{BASE}}/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="{{BASE}}/assets/css/nexa-cal-fav-patch.css?v={{BUILD_ID}}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="NEXA">
 <meta property="og:title" content="통합 게임 캘린더 | 패치·점검·픽업·코드 만료일">
@@ -470,6 +471,8 @@
 
     <!-- ===================== 일정 목록 ===================== -->
     <section class="nx-panel" id="panel-list" role="tabpanel" aria-labelledby="tab-list">
+      <!-- 065-E: 즐겨찾기 게임 패치·점검 임박 큰 카드 — 즐겨찾기 게임의 패치·점검만 임박 순으로, 누르면 그 게임 허브로 이동합니다. 0건이면 숨깁니다. -->
+      <section class="nx-card cal-fp" id="fav-patch-card" data-cal-fp-root aria-labelledby="cal-fp-title" hidden></section>
       <div class="nx-card">
         <div class="nx-ch">
           <h2>다가오는 일정</h2>
@@ -982,10 +985,10 @@
     var f = new Intl.DateTimeFormat("ko-KR", { timeZone: TZ, weekday: "short" });
     return f.format(d);
   }
-  function ddayOf(dateStr) {
+  function ddayOf(dateStr, nowDate) {
     var target = toDate(dateStr);
     var p = kstParts(target);
-    var q = kstParts(state.now);
+    var q = kstParts(nowDate || state.now);
     var a = Date.UTC(Number(p.year), Number(p.month) - 1, Number(p.day));
     var b = Date.UTC(Number(q.year), Number(q.month) - 1, Number(q.day));
     return Math.round((a - b) / 86400000);
@@ -1022,16 +1025,19 @@
     var sd = toDate(ev.start);
     return hasTime(ev.start) ? sd.getTime() : sd.getTime() + 86400000 - 1;
   }
-  function isPast(ev) {
-    if (ev.end) return state.now.getTime() >= eventEndMs(ev);
+  function isPast(ev) { return isPastAt(ev, state.now); }
+  /* 시각을 명시해 판정하는 같은 규칙(065-E 카드에서 현재 시각을 인자로 넘길 때 씁니다). */
+  function isPastAt(ev, now) {
+    if (ev.end) return now.getTime() >= eventEndMs(ev);
     var end = eventEnd(ev);
-    if (end) return state.now.getTime() >= end.getTime();
-    return ddayOf(ev.start) < 0;
+    if (end) return now.getTime() >= end.getTime();
+    return ddayOf(ev.start, now) < 0;
   }
   /* 진행 중: 끝 시각(end)이 있는 일정이 지금 시작~끝 사이에 있는 경우. 시작 시각만 있는 일정은 진행 중으로 보지 않습니다. */
-  function isRunning(ev) {
+  function isRunning(ev) { return isRunningAt(ev, state.now); }
+  function isRunningAt(ev, now) {
     if (!ev.end) return false;
-    var t = state.now.getTime();
+    var t = now.getTime();
     return t >= eventStartMs(ev) && t < eventEndMs(ev);
   }
   /* 여러 날일정 — KST 달력 날짜 기준으로 시작일~종료일 내내 표시합니다. */
@@ -1449,6 +1455,218 @@
     else say("내 게임에 " + added + "개를 추가했습니다.");
   };
 
+  /* ------------------------------------------------------------ 065-E 즐겨찾기 게임 패치·점검 임박 카드
+     즐겨찾기(nexa:favs:v1)에 담긴 게임(도구 즐겨찾기 제외)의 patch·maint 일정만 골라
+     진행 중·임박 순으로 큰 카드에 보여 주고, 누르면 그 게임 허브로 이동합니다.
+     지난 일정은 빼고, 0건이면 카드를 숨깁니다.
+     즐겨찾기·nexa:cal:games 변경(NexaSync/storage/pageshow/visibilitychange/focus)과
+     KST 자정·일정 시작/종료 시각에 맞춰 다시 그립니다(setTimeout 지연은 32비트 상한 이하). */
+  var FAV_TO_CAL_GAME = {};
+  ORDER.forEach(function (g) { if (FAV_META[g] && FAV_META[g].slug) FAV_TO_CAL_GAME[FAV_META[g].slug] = g; });
+  var FAV_PATCH_TYPES = { patch: true, maint: true };
+  var CAL_FP_MAX_TIMEOUT_MS = 2147483647;
+  var favPatchTimer = null;
+  var favPatchSig = "";
+
+  /* nexa:favs:v1 — [{slug, …}] 배열(또는 slug 문자열 배열)에서 slug 만 꺼냅니다. */
+  function readFavSlugs() {
+    var raw = readLS(LS_FAVS);
+    if (!raw) return [];
+    var arr;
+    try { arr = JSON.parse(raw); } catch (e) { return []; }
+    if (!Array.isArray(arr)) return [];
+    var out = [], seen = {};
+    arr.forEach(function (it) {
+      var slug = typeof it === "string" ? it : (it && typeof it.slug === "string" ? it.slug : "");
+      slug = String(slug || "").trim();
+      if (!slug || seen[slug]) return;
+      seen[slug] = true;
+      out.push(slug);
+    });
+    return out;
+  }
+  /* 즐겨찾기 slug → 캘린더 게임 키. FAV_META(silver → silver-palace 등)에서 만든 역매핑만 씁니다.
+     도구(codes·calendar·feed·my)와 캘린더에 없는 게임(lol 등)은 자동으로 빠집니다. */
+  function favGamesOf(slugs) {
+    var set = {};
+    (slugs || []).forEach(function (slug) {
+      var g = FAV_TO_CAL_GAME[String(slug || "").trim()];
+      if (g) set[g] = true;
+    });
+    return set;
+  }
+  function favPatchHref(g) {
+    return "{{BASE}}" + (GAMES[g] && GAMES[g].href ? GAMES[g].href : "/");
+  }
+  function favPatchList(nowDate, opts) {
+    var now = nowDate instanceof Date && !isNaN(nowDate.getTime()) ? nowDate : state.now;
+    var options = opts || {};
+    var favGames = favGamesOf(options.favSlugs || readFavSlugs());
+    var events = options.events || EVENTS;
+    var rows = [];
+    for (var i = 0; i < events.length; i++) {
+      var ev = events[i];
+      if (!ev || !favGames[ev.g]) continue;
+      if (!FAV_PATCH_TYPES[ev.t]) continue;
+      if (isPastAt(ev, now)) continue;
+      rows.push({
+        ev: ev, i: i,
+        startMs: eventStartMs(ev), endMs: eventEndMs(ev),
+        running: isRunningAt(ev, now), dday: ddayOf(ev.start, now)
+      });
+    }
+    /* 임박순: 시작 시각 빠른 순(진행 중인 일정은 시작이 이미 지났으므로 맨 위) → 끝 시각 → 원래 순서. */
+    rows.sort(function (a, b) {
+      if (a.startMs !== b.startMs) return a.startMs - b.startMs;
+      if (a.endMs !== b.endMs) return a.endMs - b.endMs;
+      return a.i - b.i;
+    });
+    return rows;
+  }
+  function favPatchStatus(row) {
+    return row.running ? "진행 중" : ddayText(row.dday);
+  }
+  function favPatchDateShort(ev) {
+    var p = kstParts(toDate(ev.start));
+    return p.month + "-" + p.day;
+  }
+  function favPatchWhen(ev) {
+    if (!hasTime(ev.start)) return "종일 · 시각 미공지";
+    var text = hmStr(ev.start);
+    if (ev.end && hasTime(ev.end)) {
+      text += kstKey(toDate(ev.end)) === kstKey(toDate(ev.start))
+        ? "~" + hmStr(ev.end)
+        : " ~ " + monthDayLabel(toDate(ev.end)) + " " + hmStr(ev.end);
+    }
+    return text + " KST";
+  }
+  function favPatchHtml(rows) {
+    var html = '<div class="cal-fp-head">' +
+        '<h2 class="cal-fp-title" id="cal-fp-title">즐겨찾기 패치·점검</h2>' +
+        '<span class="cal-fp-count">' + rows.length + '개</span>' +
+        '<span class="cal-fp-sub">임박 순 · 누르면 허브로</span>' +
+      '</div>' +
+      '<ul class="cal-fp-list">';
+    rows.forEach(function (row) {
+      var ev = row.ev;
+      var gm = GAMES[ev.g];
+      var status = favPatchStatus(row);
+      html += '<li>' +
+        '<a class="cal-fp-item' + (row.running ? ' is-live' : '') + '" href="' + esc(favPatchHref(ev.g)) + '"' +
+          ' data-game="' + esc(ev.g) + '" data-id="' + esc(ev.id) + '" data-t="' + esc(ev.t) + '"' +
+          ' aria-label="' + esc(ev.short + " — " + status + ". " + gm.label + " 허브로 이동") + '">' +
+          '<span class="cal-fp-date"><b class="mono">' + esc(favPatchDateShort(ev)) + '</b><span>' + esc(weekdayLabel(toDate(ev.start))) + '</span></span>' +
+          '<span class="cal-fp-main">' +
+            '<span class="cal-fp-tags">' +
+              '<span class="gtag" data-g="' + esc(ev.g) + '">' + esc(gm.label) + '</span>' +
+              '<span class="ttag" data-t="' + esc(ev.t) + '">' + esc(TYPES[ev.t]) + '</span>' +
+              (row.running
+                ? '<span class="ttag ttag--live">진행 중</span>'
+                : '<span class="cal-fp-dday mono" data-u="' + esc(urgencyOf(row.dday)) + '">' + esc(status) + '</span>') +
+            '</span>' +
+            '<b class="cal-fp-name">' + esc(ev.short) + '</b>' +
+            '<span class="cal-fp-when mono">' + esc(favPatchWhen(ev)) + '</span>' +
+          '</span>' +
+          '<span class="cal-fp-go" aria-hidden="true">허브 →</span>' +
+        '</a>' +
+      '</li>';
+    });
+    return html + '</ul>';
+  }
+
+  /* 타이머: 다음 KST 자정(00:00:00)과 표시 중 일정의 다음 시작/종료 시각 중 가장 이른 때에 깨어납니다.
+     setTimeout 은 32비트 부호 있는 정수(ms)까지만 받으므로 한 번에 이 상한까지만 기다립니다. */
+  function nextKstMidnightMs(nowMs) {
+    var shifted = nowMs + 9 * 3600000;
+    var dayStart = Math.floor(shifted / 86400000) * 86400000;
+    return dayStart + 86400000 - 9 * 3600000;
+  }
+  function favPatchBoundaryMs(rows, nowMs) {
+    var best = null;
+    for (var i = 0; i < rows.length; i++) {
+      var marks = [rows[i].startMs, rows[i].endMs];
+      for (var j = 0; j < marks.length; j++) {
+        var ms = marks[j];
+        if (ms > nowMs && (best === null || ms < best)) best = ms;
+      }
+    }
+    return best;
+  }
+  function favPatchClampDelay(ms) {
+    if (!(ms > 0)) return 1;
+    if (ms > CAL_FP_MAX_TIMEOUT_MS) return CAL_FP_MAX_TIMEOUT_MS;
+    return ms;
+  }
+  function favPatchWakeDelay(nowMs, rows) {
+    var next = nextKstMidnightMs(nowMs);
+    var boundary = favPatchBoundaryMs(rows || [], nowMs);
+    if (boundary !== null && boundary < next) next = boundary;
+    return favPatchClampDelay(next - nowMs);
+  }
+  function clearFavPatchTimer() {
+    if (favPatchTimer !== null && favPatchTimer !== undefined && typeof window.clearTimeout === "function") {
+      window.clearTimeout(favPatchTimer);
+    }
+    favPatchTimer = null;
+  }
+  function scheduleFavPatchWake(nowMs, rows) {
+    clearFavPatchTimer();
+    if (typeof window.setTimeout !== "function") return;
+    favPatchTimer = window.setTimeout(function () {
+      favPatchTimer = null;
+      state.now = new Date();
+      renderAll();
+    }, favPatchWakeDelay(nowMs, rows));
+  }
+  function renderFavPatchCard(nowDate) {
+    var box = document.getElementById("fav-patch-card");
+    if (!box) return [];
+    var now = nowDate instanceof Date && !isNaN(nowDate.getTime()) ? nowDate : state.now;
+    var rows = favPatchList(now);
+    if (!rows.length) {
+      favPatchSig = "";
+      box.hidden = true;
+      box.innerHTML = "";
+      if (box.setAttribute) box.setAttribute("data-count", "0");
+      scheduleFavPatchWake(now.getTime(), rows);
+      return rows;
+    }
+    var sigParts = [];
+    rows.forEach(function (row) { sigParts.push(row.ev.id + "|" + favPatchStatus(row) + "|" + favPatchWhen(row.ev)); });
+    var sig = sigParts.join("\n");
+    if (sig !== favPatchSig) {
+      favPatchSig = sig;
+      box.innerHTML = favPatchHtml(rows);
+    }
+    box.hidden = false;
+    if (box.setAttribute) box.setAttribute("data-count", String(rows.length));
+    scheduleFavPatchWake(now.getTime(), rows);
+    return rows;
+  }
+  function favPatchRefreshNow() {
+    state.now = new Date();
+    return renderFavPatchCard(state.now);
+  }
+  function bindFavPatchSync() {
+    var sync = window.NexaSync;
+    if (sync && typeof sync.on === "function") {
+      sync.on([LS_FAVS, LS_GAMES], function (change) {
+        if (change && (change.source === "focus" || change.source === "pageshow" || change.source === "visibilitychange")) return;
+        favPatchRefreshNow();
+      });
+    } else {
+      window.addEventListener("storage", function (e) {
+        if (!e || e.key === null || e.key === undefined || e.key === LS_FAVS || e.key === LS_GAMES) favPatchRefreshNow();
+      });
+    }
+    window.addEventListener("pageshow", favPatchRefreshNow);
+    window.addEventListener("focus", favPatchRefreshNow);
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState === "hidden" || document.hidden === true) return;
+      favPatchRefreshNow();
+    });
+  }
+
   function renderNext() {
     var list = upcomingEvents().slice(0, 4);
     var box = document.getElementById("next-list");
@@ -1669,6 +1887,7 @@
     renderGameChecks();
     renderUpcoming();
     renderWeekFirst();
+    renderFavPatchCard();
     renderNext();
     renderKpi();
     if (state.tab === "month") renderCalendar();
@@ -1690,7 +1909,31 @@
         };
       });
     },
-    staleRule: { codeDays: CAL_STALE_DAYS_CODE, otherDays: CAL_STALE_DAYS_OTHER }
+    staleRule: { codeDays: CAL_STALE_DAYS_CODE, otherDays: CAL_STALE_DAYS_OTHER },
+    /* 065-E: 즐겨찾기 게임 패치·점검 임박 카드 조회(테스트·검증용) */
+    favPatchList: function (nowIso, opts) {
+      var now = nowIso ? new Date(nowIso) : state.now;
+      return favPatchList(now, opts).map(function (row) {
+        return {
+          id: row.ev.id, g: row.ev.g, t: row.ev.t, short: row.ev.short,
+          start: row.ev.start, end: row.ev.end || "", href: favPatchHref(row.ev.g),
+          running: row.running, dday: row.dday, status: favPatchStatus(row)
+        };
+      });
+    },
+    favPatchState: function () {
+      var box = document.getElementById("fav-patch-card");
+      return {
+        exists: !!box,
+        hidden: !!(box && box.hidden),
+        count: box && box.getAttribute ? Number(box.getAttribute("data-count") || "0") : 0,
+        html: box ? box.innerHTML : ""
+      };
+    },
+    favPatchClampDelay: favPatchClampDelay,
+    favPatchWakeDelay: function (nowMs, rows) { return favPatchWakeDelay(nowMs, rows || []); },
+    refreshFavPatch: function (nowIso) { return renderFavPatchCard(nowIso ? new Date(nowIso) : state.now); },
+    maxFavPatchTimeoutMs: CAL_FP_MAX_TIMEOUT_MS
   };
 
   /* ------------------------------------------------------------ 시작 */
@@ -1760,6 +2003,7 @@
   renderKpi();
   renderSources();
   renderCalendar();
+  renderFavPatchCard();
   tick();
   window.setInterval(tick, 30000);
 
@@ -1783,6 +2027,7 @@
       if (document.visibilityState === "visible") refreshGamesFromStorage();
     });
   }
+  bindFavPatchSync();
 })();
 </script>
 <script src="{{BASE}}/assets/js/chrome.js?v={{BUILD_ID}}" defer></script>
