@@ -4453,7 +4453,7 @@ def main() -> int:
         run_lol_tft_item_names_024a(), run_personal_patterns_045a(), run_arc_hub_050(),
         run_lol_hub_052a(),
         run_guide_hubs_052b(), run_guide_hubs_060d(),
-        run_oneflow_068e(), run_homeflow_069e(),
+        run_oneflow_068e(), run_homeflow_069e(), run_mobile_onehand_071e(),
     ]
     if any(codes):
         print("[js] 일부 테스트 실패", file=sys.stderr)
@@ -4649,6 +4649,76 @@ def run_global_oneflow_070e() -> int:
     for problem in problems:
         print(f"[js] 실패: {problem}", file=sys.stderr)
     return 0 if not problems else 1
+
+
+def run_mobile_onehand_071e() -> int:
+    """071-E 홈·calendar·feed·MY 모바일 한 손 조작 대개선 — 공용 모듈 라벨·CSS 계약·빌드 반영 확인."""
+    shared_src = (JS / "nexa-shared-data.js").read_text(encoding="utf-8")
+    of_src = (JS / "nexa-oneflow.js").read_text(encoding="utf-8")
+    of_css = (JS.parent / "css" / "nexa-oneflow.css").read_text(encoding="utf-8")
+    home_css = (JS.parent / "css" / "nexa-homeflow.css").read_text(encoding="utf-8")
+    problems: list[str] = []
+
+    # 내 게임 바 '전체' 라벨 — 4화면 같은 짧은 라벨(ko/en/zh-Hant)로 통일
+    ctx = quickjs.Context()
+    ctx.eval(rf'''
+    var window = globalThis;
+    window.localStorage = {{ _d: {{}}, getItem: function(k) {{ return null; }}, setItem: function(k,v) {{}}, removeItem: function(k) {{}} }};
+    ''')
+    ctx.eval(shared_src)
+    ctx.eval(of_src)
+    labels = json.loads(ctx.eval("JSON.stringify({ko:NEXA_ONEFLOW.labels.ko.allGames, en:NEXA_ONEFLOW.labels.en.allGames, zh:NEXA_ONEFLOW.labels['zh-Hant'].allGames})"))
+    if labels != {"ko": "전체", "en": "All", "zh": "全部"}:
+        problems.append(f"071-E 내 게임 바 '전체' 라벨 오류: {labels}")
+    hb = str(ctx.eval('NEXA_ONEFLOW.hubBarHtml({favSlugs: ["wuwa", "silver-palace"], base: "", lang: "ko"})'))
+    if ">전체<" not in hb or ">명조<" not in hb or ">실팰<" not in hb:
+        problems.append(f"071-E 홈 내 게임 바 라벨/링크 오류: {hb[:180]}")
+    # 범위 표기('전체 기준')는 그대로 유지
+    if ctx.eval("NEXA_ONEFLOW.labels.ko.scopeAll") != "전체 기준" or ctx.eval("NEXA_ONEFLOW.labels.en.scopeAll") != "All games":
+        problems.append("071-E 쿠폰 전체 기준 표기 회귀")
+
+    # CSS 계약 — 4화면 공통 간격 8px·카드 압축·하단 바 52px + safe-area + 본문 64px·패치 2열·홈 빠른 이동 우선
+    for needle, label in (
+        ("071-E 모바일 한 손 통일", "071-E 주석"),
+        (".of-stack { gap: 8px !important; }", "카드 간격 8px"),
+        (".of-universal { margin: 8px auto; }", "홈 여백 8px"),
+        ("nav.of-dock a", "하단 바 링크"),
+        ("min-height: 52px", "하단 바 52px"),
+        ("padding-bottom: env(safe-area-inset-bottom, 0px)", "safe-area"),
+        ("padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px))", "본문 하단 여백 64px"),
+        ("box-shadow: inset 0 -2px 0 var(--gold)", "활성 탭 강조"),
+        ("#of-patches .of-list { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }", "패치 2열"),
+        ("html[data-nxs-game=\"calendar\"] .of-controls", "캘린더 한 줄 컨트롤"),
+        (".of-mygames .of-link { display: none; }", "모바일 편집 링크 접기"),
+    ):
+        if needle not in of_css:
+            problems.append(f"071-E nexa-oneflow.css 에 {label} 누락: {needle!r}")
+    for needle, label in (
+        ("@media (max-width: 959px)", "모바일 빠른 이동 우선"),
+        (".hf-wrap .hf-quick { order: 1; }", "빠른 이동 order 1"),
+        (".hf-wrap .hf-rank { order: 2; }", "랭킹 order 2"),
+        ("body[data-page=\"hub\"] .hf-quick .hero-sc", "홈 빠른 타일 압축"),
+        ("clip-path: inset(50%)", "첫 화면 히어로 제목 접기"),
+    ):
+        if needle not in home_css:
+            problems.append(f"071-E nexa-homeflow.css 에 {label} 누락: {needle!r}")
+
+    dist = ROOT / "dist"
+    if not dist.exists():
+        problems.append("071-E dist/ 가 없습니다 — build.py 를 먼저 실행하세요")
+    else:
+        d_css = (dist / "assets" / "css" / "nexa-oneflow.css").read_text(encoding="utf-8")
+        d_home = (dist / "assets" / "css" / "nexa-homeflow.css").read_text(encoding="utf-8")
+        if "nav.of-dock a" not in d_css or "071-E 모바일 한 손 통일" not in d_css:
+            problems.append("071-E dist nexa-oneflow.css 에 모바일 압축 규칙 누락")
+        if ".hf-wrap .hf-quick { order: 1; }" not in d_home:
+            problems.append("071-E dist nexa-homeflow.css 에 빠른 이동 우선 규칙 누락")
+
+    print(f"[js] 071-E 모바일 한 손 조작 — {'OK' if not problems else '오류'}")
+    for problem in problems:
+        print(f"[js] 실패: {problem}", file=sys.stderr)
+    return 0 if not problems else 1
+
 
 if __name__ == "__main__":
     raise SystemExit(main())

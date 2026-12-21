@@ -85,7 +85,7 @@
   var CODE_LABEL_ZH = { silver: "白銀之城", genshin: "原神", wuwa: "鳴潮", starrail: "星穹鐵道", pokemon: "寶可夢" };
   var LABELS = {
     ko: {
-      mygames: "내 게임", edit: "편집 →", today: "오늘 핵심", allGames: "전체 게임",
+      mygames: "내 게임", edit: "편집 →", today: "오늘 핵심", allGames: "전체",
       barAria: "내 게임 바로가기",
       barEmpty: "내 게임을 고르면 여기에 빠르게 모여요.", barPick: "내 게임 고르기 →",
       actCalendar: "일정 전체", actTasks: "남은 숙제", actNews: "새 소식",
@@ -98,13 +98,14 @@
       weekdays: ["일", "월", "화", "수", "목", "금", "토"], dateSuffix: "KST",
       dateLabel: function (p) { return Number(p.m) + "월 " + Number(p.d) + "일 (" + this.weekdays[p.dow] + ") " + this.dateSuffix; },
       todayLine: function (o) {
+        /* 071-E 글 짧게: 다음 항목은 점검/패치 구분을 빼고 게임·버전 이름만 씁니다(명조 4.0 D-1). */
         return "오늘 마감 쿠폰 <b>" + o.coupons + "</b>개" + (o.couponScope ? " (" + esc(o.couponScope) + ")" : "") +
-          " · 임박 패치·점검 <b>" + o.patches + "</b>개" +
-          (o.next ? " · 다음 <b>" + esc(o.next.title) + "</b> " + esc(o.next.ddayText) : "");
+          " · 패치·점검 <b>" + o.patches + "</b>개" +
+          (o.next ? " · 다음 <b>" + esc(o.next.name || o.next.title) + "</b> " + esc(o.next.ddayText) : "");
       }
     },
     en: {
-      mygames: "My games", edit: "Edit →", today: "Today at a glance", allGames: "All games",
+      mygames: "My games", edit: "Edit →", today: "Today at a glance", allGames: "All",
       barAria: "My game shortcuts",
       barEmpty: "Pick your games and they will gather here.", barPick: "Choose my games →",
       actCalendar: "Calendar", actTasks: "Tasks left", actNews: "Latest news",
@@ -118,12 +119,12 @@
       dateLabel: function (p) { return Number(p.m) + "/" + Number(p.d) + " (" + this.weekdays[p.dow] + ") " + this.dateSuffix; },
       todayLine: function (o) {
         return "Codes ending today <b>" + o.coupons + "</b>" + (o.couponScope ? " (" + esc(o.couponScope) + ")" : "") +
-          " · Patch / maintenance <b>" + o.patches + "</b>" +
-          (o.next ? " · Next <b>" + esc(o.next.title) + "</b> " + esc(o.next.ddayText) : "");
+          " · Patches <b>" + o.patches + "</b>" +
+          (o.next ? " · Next <b>" + esc(o.next.name || o.next.title) + "</b> " + esc(o.next.ddayText) : "");
       }
     },
     "zh-Hant": {
-      mygames: "我的遊戲", edit: "編輯 →", today: "今日重點", allGames: "全部遊戲",
+      mygames: "我的遊戲", edit: "編輯 →", today: "今日重點", allGames: "全部",
       barAria: "我的遊戲捷徑",
       barEmpty: "選好遊戲後，這裡會快速集合。", barPick: "選擇我的遊戲 →",
       actCalendar: "行事曆", actTasks: "剩餘任務", actNews: "最新消息",
@@ -137,8 +138,8 @@
       dateLabel: function (p) { return Number(p.m) + "月" + Number(p.d) + "日（" + this.weekdays[p.dow] + "）" + this.dateSuffix; },
       todayLine: function (o) {
         return "今日到期兌換碼 <b>" + o.coupons + "</b>個" + (o.couponScope ? "（" + esc(o.couponScope) + "）" : "") +
-          " · 近期更新・維護 <b>" + o.patches + "</b>個" +
-          (o.next ? " · 下一個 <b>" + esc(o.next.title) + "</b> " + esc(o.next.ddayText) : "");
+          " · 更新・維護 <b>" + o.patches + "</b>個" +
+          (o.next ? " · 下一個 <b>" + esc(o.next.name || o.next.title) + "</b> " + esc(o.next.ddayText) : "");
       }
     }
   };
