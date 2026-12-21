@@ -3738,3 +3738,36 @@ html[data-theme="light"] .game-card-cover-tags .card-badge--new {
   .footer-games li { flex: none; }
   .footer-games a { display: inline-flex; align-items: center; min-height: 44px; }
 }
+
+/* ==========================================================================
+   064-D 허브 밖 페이지 밝은 심플 후속 — 063-B 뒤에도 남아 있던
+   rgba(255,255,255,.02~.08) 면(밝은 배경에서 사라짐)과 다크용 격자를 정리.
+   기능·데이터·DOM 무변경: 밝은 테마 표시만 바꿉니다.
+   ========================================================================== */
+html[data-theme="light"] .site-nav a.nav-link:hover,
+html[data-theme="light"] .release-row:hover {
+  background: rgba(15, 23, 42, 0.05);
+}
+html[data-theme="light"] .lang-switch,
+html[data-theme="light"] .badge,
+html[data-theme="light"] .search-trigger,
+html[data-theme="light"] .nx-lang-badge {
+  background: #ffffff;
+}
+html[data-theme="light"] .btn:hover {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.32);
+}
+html[data-theme="light"] .quick-search-clear:hover,
+html[data-theme="light"] .nx-onboard-close:hover {
+  background: rgba(15, 23, 42, 0.08);
+}
+/* 히어로 배경 격자: 흰 선이라 밝은 테마에서 안 보이던 것 */
+html[data-theme="light"] .hero::after {
+  background-image: linear-gradient(rgba(15, 23, 42, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(15, 23, 42, 0.04) 1px, transparent 1px);
+}
+/* 아직 허브가 없는 게임 카드: 면이 사라져 점선 테두리만 남던 것 */
+html[data-theme="light"] .game-card--soon {
+  background: var(--surface-2);
+}

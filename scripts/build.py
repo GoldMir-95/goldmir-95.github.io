@@ -2748,6 +2748,7 @@ class Site:
     <p class="small muted" style="margin:1rem 0 0">{esc(self.P.get('hub.roadmap.note', lang))}</p>
   </div>
 </section>
+{self.faq_section(self.hub_faq(lang), lang)}
 """
 
     # ---------------- 페이지: 액티브 게임 홈 ---------------- #
@@ -3141,7 +3142,8 @@ class Site:
   {self._rail(game, lang, home, released, days)}
 </div>
 """
-        return strip + layout
+        # 064-C: 게임 홈 끝 관련 내부링크(FAQ 는 패널 화면+JSON-LD).
+        return strip + layout + self.game_related_section(game, lang, "home")
 
     def news_item(self, item: dict, lang: str, game: Game) -> str:
         date = (item.get("published_at") or "")[:10]
@@ -3347,6 +3349,8 @@ class Site:
     </div>
   </div>
 </section>
+{self.faq_section(self.game_faq(game, lang), lang)}
+{self.game_related_section(game, lang, "home")}
 """
 
     # ---------------- 페이지: 캐릭터 ---------------- #
@@ -3387,6 +3391,7 @@ class Site:
     <p class="small muted" style="margin-top:1.25rem">{esc(self.t("characters.stats_note", lang, game))}</p>
   </div>
 </section>
+{self.game_related_section(game, lang, "characters")}
 """
 
     @staticmethod
@@ -3628,6 +3633,7 @@ class Site:
   </div>
 </section>
 <script>window.__CALC__ = {json.dumps(calc_payload, ensure_ascii=False)};</script>
+{self.game_related_section(game, lang, "calculator")}
 """
 
     # ---------------- 페이지: 지도 ---------------- #
@@ -3760,6 +3766,7 @@ class Site:
   </div>
 </section>
 <script>window.__MAP__ = {json.dumps({"storageKey": f"gmeta:{game.slug}:visited:v1"}, ensure_ascii=False)};</script>
+{self.game_related_section(game, lang, "map")}
 """
 
     # ---------------- 가이드·정책 페이지 ---------------- #
@@ -3861,6 +3868,102 @@ class Site:
         return [{"q": self.P.get(f"guides.index_faq.{n}.q", lang),
                  "a": self.P.get(f"guides.index_faq.{n}.a", lang)}
                 for n in (1, 2, 3)]
+
+    # 064-C 검색 유입: FAQ 가 없던 홈·게임 콘텐츠 페이지 FAQ + 관련 내부링크.
+    # 화면 문장과 FAQPage JSON-LD 는 아래 단일 소스를 함께 씁니다.
+    def faq_section(self, items: list[dict], lang: str) -> str:
+        if not items:
+            return ""
+        details = "".join(
+            f'<details><summary>{esc(item["q"])}</summary>'
+            f'<p>{esc(item["a"])}</p></details>'
+            for item in items
+        )
+        return (f'\n<section class="section" data-seo-faq>\n  <div class="wrap">\n'
+                f'    <div class="section-head"><h2>{esc(self.P.get("guides.faq", lang))}</h2></div>\n'
+                f'    <div class="nx-faq">{details}</div>\n  </div>\n</section>')
+
+    @staticmethod
+    def faq_jsonld_node(items: list[dict]) -> dict | None:
+        if not items:
+            return None
+        return {
+            "@type": "FAQPage",
+            "mainEntity": [
+                {"@type": "Question", "name": item["q"],
+                 "acceptedAnswer": {"@type": "Answer", "text": item["a"]}}
+                for item in items
+            ],
+        }
+
+    def hub_faq(self, lang: str) -> list[dict]:
+        return [{"q": self.P.get(f"hub.faq.{n}.q", lang),
+                 "a": self.P.get(f"hub.faq.{n}.a", lang)}
+                for n in (1, 2, 3)]
+
+    def game_faq(self, game: Game, lang: str) -> list[dict]:
+        """게임 홈 FAQ 단일 소스(064-C).
+
+        액티브 게임은 이미 화면에 있는 패널 FAQ(home.json)를 그대로 쓰고
+        (지금까지 JSON-LD 만 없었습니다), 출시 전 게임은 확인된 메타
+        (상태·출시 메모·플랫폼·개발/퍼블리싱)만으로 답을 만듭니다.
+        새 수치를 만들지 않습니다.
+        """
+        for panel in (game.home or {}).get("panels", []):
+            faq = panel.get("faq") or []
+            if faq:
+                return [{"q": tr(item.get("q"), lang), "a": tr(item.get("a"), lang)}
+                        for item in faq
+                        if tr(item.get("q"), lang) and tr(item.get("a"), lang)]
+        if game.status != "upcoming":
+            return []
+        name = game.title(lang)
+        release_a = " ".join(filter(None, [
+            tr(game.meta.get("status_label"), lang),
+            tr(game.meta.get("release_note"), lang),
+        ]))
+        platforms = " · ".join(p.get("label", "") for p in game.meta.get("platforms", [])
+                               if p.get("label"))
+        items = []
+        if release_a:
+            items.append({"q": tpl(self.P.get("game.faq.release.q", lang), game=name),
+                          "a": release_a})
+        if platforms:
+            items.append({
+                "q": tpl(self.P.get("game.faq.platform.q", lang), game=name),
+                "a": tpl(self.P.get("game.faq.platform.a", lang), platforms=platforms,
+                         developer=game.meta.get("developer", ""),
+                         publisher=game.meta.get("publisher", "")),
+            })
+        items.append({"q": tpl(self.P.get("game.faq.official.q", lang), game=name),
+                      "a": self.P.get("game.faq.official.a", lang)})
+        return items
+
+    def game_related_section(self, game: Game, lang: str, page: str = "home") -> str:
+        """게임 페이지 끝 관련 내부링크(064-C) — 다른 게임·모듈·가이드 목록.
+
+        앵커는 게임명만 쓰지 않고 '공략 허브'까지 붙여 검색어에 가깝게 합니다.
+        """
+        links: list[tuple[str, str]] = []
+        if page != "home":
+            links.append((self._seo_anchor(game.slug, game.title(lang), lang),
+                          self.url(lang, game, "home")))
+            for module in ("characters", "calculator", "map"):
+                if module in game.modules and module != page:
+                    links.append((f"{game.title(lang)} {self.t(NAV_KEY[module], lang, game)}",
+                                  self.url(lang, game, module)))
+        for other in self.games:
+            if other.slug != game.slug:
+                links.append((self._seo_anchor(other.slug, other.title(lang), lang),
+                              self.url(lang, other, "home")))
+        links.append((self.P.get("seo.related.guides", lang),
+                      self.static_url(lang, "guides")))
+        items = "".join(f'<li><a href="{esc(href)}">{esc(label)}</a></li>'
+                        for label, href in links)
+        return (f'\n<section class="section" data-seo-related-game="{esc(game.slug)}">\n'
+                f'  <div class="wrap">\n'
+                f'    <div class="section-head"><h2>{esc(self.P.get("seo.related.title", lang))}</h2></div>\n'
+                f'    <ul class="guide-stats">{items}</ul>\n  </div>\n</section>')
 
     def guide_index_body(self, lang: str) -> str:
         cards = "".join(self.guide_card(guide, lang) for guide in self.guides)
@@ -4198,6 +4301,13 @@ class Site:
 
     # ---------------- JSON-LD ---------------- #
     def hub_jsonld(self, lang: str) -> dict:
+        # 064-C: ItemList 를 화면 게임 목록과 맞춤 — 레지스트리 게임만이 아니라
+        # 독립 허브 게임(플랫폼 도구 제외)까지 담습니다(기존 4개 → 전체 타이틀).
+        game_items = [(game.title(lang), self.abs_url(lang, game, "home"))
+                      for game in self.games]
+        game_items += [(self.app_label(slug, lang),
+                        f"{self.origin}{self.extra_app_href(slug)}")
+                       for slug in EXTRA_APPS if slug not in PLATFORM_TOOLS]
         return {
             "@context": "https://schema.org",
             "@graph": [
@@ -4225,17 +4335,15 @@ class Site:
                 {
                     "@type": "ItemList",
                     "name": self.P.get("hub.games.title", lang),
-                    "numberOfItems": len(self.games),
+                    "numberOfItems": len(game_items),
                     "itemListElement": [
-                        {
-                            "@type": "ListItem",
-                            "position": index,
-                            "name": game.title(lang),
-                            "url": self.abs_url(lang, game, "home"),
-                        }
-                        for index, game in enumerate(self.games, start=1)
+                        {"@type": "ListItem", "position": index,
+                         "name": name, "url": url}
+                        for index, (name, url) in enumerate(game_items, start=1)
                     ],
                 },
+                # 064-C: 홈 화면 FAQ 와 같은 문장의 FAQPage.
+                self.faq_jsonld_node(self.hub_faq(lang)),
             ],
         }
 
@@ -4271,13 +4379,13 @@ class Site:
         if page != "home":
             items.append({"@type": "ListItem", "position": 3, "name": self.t(NAV_KEY[page], lang, game),
                           "item": self.abs_url(lang, game, page)})
-        return {
-            "@context": "https://schema.org",
-            "@graph": [
-                video_game,
-                {"@type": "BreadcrumbList", "itemListElement": items},
-            ],
-        }
+        graph = [video_game, {"@type": "BreadcrumbList", "itemListElement": items}]
+        if page == "home":
+            # 064-C: 화면 FAQ(패널/출시 전 섹션)와 같은 문장의 FAQPage.
+            faq_node = self.faq_jsonld_node(self.game_faq(game, lang))
+            if faq_node:
+                graph.append(faq_node)
+        return {"@context": "https://schema.org", "@graph": graph}
 
     # ---------------- 메타 ---------------- #
     def page_title(self, game: Game | None, page: str, lang: str) -> str:

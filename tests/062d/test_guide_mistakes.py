@@ -17,7 +17,8 @@ for g in GAMES:
     pos = s.index(marker)
     if not (start < pos < end):
         fails.append(f"{g}: card outside guide panel")
-    card = s[pos:end]
+    nxt = s.find("<!-- 064-E", pos)  # 064-E 10분 루틴 카드 앞까지가 실수 카드 구간
+    card = s[pos:min(end, nxt) if nxt > pos else end]
     if "<h2>자주 하는 실수 · 막혔을 때</h2>" not in card:
         fails.append(f"{g}: h2 missing")
     items = card.count("<tr><td><strong>") + card.count('<div class="tip"><b>') \

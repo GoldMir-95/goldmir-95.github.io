@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>LoL 챔피언 티어표 · 빌드 · 룬 · 카운터 · 증강 3택 | 리그 오브 레전드 26.24</title>
-<meta name="description" content="리그 오브 레전드 허브. 포지션·티어 필터와 정렬로 보는 12챔피언 티어표, 챔피언별 빌드·추천 룬·카운터, 인게임 10초 증강 3택 비교기, 증강 도감, 26.24 패치 탑 라인 TOP 10과 LCK 2026 순위표." />
+<meta name="description" content="리그 오브 레전드 허브. 포지션·티어 필터와 정렬로 보는 전체 챔피언 도감·12챔피언 티어표, 챔피언별 빌드·추천 룬·카운터, 인게임 10초 증강 3택 비교기, 증강 도감, 26.24 패치 탑 라인 TOP 10과 LCK 2026 순위표." />
 <!-- NEXA 애드센스 -->
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5619557886268899" crossorigin="anonymous"></script>
 <link rel="canonical" href="{{ORIGIN}}{{BASE}}/lol/">
@@ -14,7 +14,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="NEXA">
 <meta property="og:title" content="LoL 챔피언 티어표 · 빌드 · 룬 · 카운터">
-<meta property="og:description" content="포지션·티어 필터 12챔피언 티어표, 빌드·추천 룬·카운터, 10초 증강 3택 비교기, 26.24 탑 라인 TOP 10.">
+<meta property="og:description" content="전체 챔피언 도감, 포지션·티어 필터 12챔피언 티어표, 빌드·추천 룬·카운터, 10초 증강 3택 비교기, 26.24 탑 라인 TOP 10.">
 <meta property="og:url" content="{{ORIGIN}}{{BASE}}/lol/">
 <meta property="og:image" content="{{ORIGIN}}{{BASE}}/assets/img/og.png">
 <meta property="og:image:width" content="1200">
@@ -764,6 +764,24 @@
   /* 062-C 밝은 테마 대비: 증강 등급 파스텔(1.53/1.70) → AA */
   html[data-theme="light"] .grade.gold { color: #7a5a12; }
   html[data-theme="light"] .grade.silver { color: #475569; }
+
+  /* 064 전체 챔피언 도감 (Riot Data Dragon) */
+  .roster-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;padding:12px 14px}
+  .roster-card{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;border:1px solid var(--line);border-radius:10px;background:var(--panel-2);text-align:center;min-height:44px}
+  .roster-card:hover{border-color:var(--gold)}
+  .roster-card img{width:56px;height:56px;border-radius:8px;object-fit:cover}
+  .roster-card b{font-size:12.5px;line-height:1.3}
+  .roster-card span{font-size:11.5px;color:var(--text-3);line-height:1.3}
+  .roster-badge{color:var(--gold-2);font-weight:800}
+  .roster-detail{margin:0 14px 14px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel-2)}
+  .roster-detail img.hero{width:100%;max-height:280px;object-fit:cover;object-position:center 20%;display:block}
+  .roster-detail .rd-body{padding:14px}
+  .roster-detail h3{margin:0 0 4px;font-size:20px}
+  .rd-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-top:10px}
+  .rd-stats div{border:1px solid var(--line);border-radius:8px;padding:8px;font-size:12.5px}
+  .rd-stats b{display:block;font-size:15px}
+  @media(max-width:1000px){.roster-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+  @media(max-width:560px){.roster-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:10px}.roster-card img{width:48px;height:48px}}
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -795,6 +813,7 @@
   <div class="nx-shell nx-tabbar-inner">
     <div class="nx-tabs" role="tablist" id="tablist" aria-label="리그 오브 레전드 화면">
       <button type="button" class="nx-tab" role="tab" id="tab-mayhem" aria-selected="true" aria-controls="view-mayhem" tabindex="0" onclick="setTab('mayhem')">증바람 <small>아수라장</small></button>
+      <button type="button" class="nx-tab" role="tab" id="tab-roster" aria-selected="false" aria-controls="view-roster" tabindex="-1" onclick="setTab('roster')">전체 챔피언 <small id="tab-roster-count">도감</small></button>
       <button type="button" class="nx-tab" role="tab" id="tab-augments" aria-selected="false" aria-controls="view-augments" tabindex="-1" onclick="setTab('augments')">증강 도감 <small id="tab-aug-count">83종</small></button>
       <button type="button" class="nx-tab" role="tab" id="tab-solo" aria-selected="false" aria-controls="view-solo" tabindex="-1" onclick="setTab('solo')">솔로 랭크 <small>탑 라인 TOP 10</small></button>
       <button type="button" class="nx-tab" role="tab" id="tab-lck" aria-selected="false" aria-controls="view-lck" tabindex="-1" onclick="setTab('lck')">LCK <small>2026 순위</small></button>
@@ -915,6 +934,22 @@
       </div>
     </section>
 
+
+    <section class="view" id="view-roster" role="tabpanel" aria-labelledby="tab-roster" hidden>
+      <div class="card">
+        <div class="card-head"><h2>전체 챔피언 도감</h2><span class="hint" id="roster-count">Riot Data Dragon 불러오는 중…</span></div>
+        <div class="filters">
+          <div class="chips" id="roster-filters" role="group" aria-label="챔피언 역할 필터"></div>
+          <label class="search"><span aria-hidden="true">⌕</span>
+            <input id="roster-q" type="search" placeholder="챔피언 · 초성 · 영문 (아트록스, ㅇㅌㄹㅅ, aatrox)" aria-label="전체 챔피언 검색" autocomplete="off" oninput="onRosterQ(this.value)">
+          </label>
+        </div>
+        <div id="roster-detail"></div>
+        <div class="roster-grid" id="roster-grid" aria-label="전체 챔피언 목록"></div>
+        <p class="cp-note">챔피언 목록·이름·칭호·역할·기본 능력치와 이미지는 Riot 공식 Data Dragon(패치 <span id="roster-ver">26.24</span>) 기준입니다. ‘상세 있음’ 표시는 빌드·룬·카운터가 준비된 12챔피언입니다.</p>
+      </div>
+    </section>
+
     <section class="view" id="view-augments" role="tabpanel" aria-labelledby="tab-augments" hidden>
       <div class="card">
         <div class="card-head">
@@ -1005,7 +1040,7 @@
     <!-- 초보 가이드 (060-D) -->
     <section class="view" id="view-guide" role="tabpanel" aria-labelledby="tab-guide" hidden>
       <div class="card">
-        <div class="card-head"><h2>초보 가이드 · 시작 순서</h2><span class="hint">요약 카드만 · 자세한 수치는 각 탭에서 · 실수 점검 포함</span></div>
+        <div class="card-head"><h2>초보 가이드 · 시작 순서</h2><span class="hint">요약 카드만 · 자세한 수치는 각 탭에서 · 실수 점검 · 10분 루틴 포함</span></div>
         <div class="gd-grid">
           <div class="gd-tip"><b><em>1</em> 챔피언은 1~2개로 고정</b><p>처음엔 손에 익는 챔피언만 반복하세요. 챔피언이 바뀌면 증강·템 판단이 매판 처음부터입니다.</p></div>
           <div class="gd-tip"><b><em>2</em> 증강은 챔피언 방향에 맞추기</b><p>3택 중 등급만 보지 말고, 내 챔피언이 포킹인지 지속딜인지에 맞는 쪽을 고릅니다. 비교는 증바람 탭에서.</p></div>
@@ -1057,6 +1092,16 @@
           <div class="gd-tip"><b>버티는데 팀이 밀려요</b><p>체력·마나가 바닥인데 버티거나 체력팩을 독차지한 경우입니다. 아이템 살 골드가 모이면 정리되는 편이 낫습니다.</p></div>
         </div>
         <p class="gd-src">출처 — 위 실전 팁과 같은 공개 정보를 참고해 자체 문장으로 정리했습니다: <a href="https://jeungba.gg/augments/" target="_blank" rel="noopener">증바GG 증강 도감</a> · <a href="https://wiki.leagueoflegends.com/en-us/ARAM:_Mayhem/Augments" target="_blank" rel="noopener">League of Legends Wiki</a>. 추천 점수는 NEXA 편집 값입니다.</p>
+      </div>
+      <!-- 064-E 시간 없을 때 · 10분 루틴 -->
+      <div class="card" data-064e="ten-min">
+        <div class="card-head"><h2>시간 없을 때 · 10분 루틴</h2><span class="hint">이것만 하고 끄기</span></div>
+        <div class="gd-grid">
+          <div class="gd-tip"><b>1분 · 챔피언 방향 정하기</b><p>포킹인지 지속딜인지 방향을 먼저 정하면 증강 3택에서 고민이 줄어듭니다.</p></div>
+          <div class="gd-tip"><b>5분 · 웨이브와 함께</b><p>웨이브 없이 타워에 붙지 말고, 부쉬는 얼굴이 아닌 스킬로 확인하세요.</p></div>
+          <div class="gd-tip"><b>남은 시간 · 체력팩 양보</b><p>급하지 않으면 체력팩은 아군에게. 아이템 살 골드가 모이면 버티지 말고 정리되는 편이 낫습니다.</p></div>
+        </div>
+        <p class="gd-src">한 판만 할 때는 <strong>방향 고정과 웨이브 동행</strong>만 지켜도 실수가 줄어듭니다.</p>
       </div>
     </section>
     <!-- 정적 사전 렌더링(047-A 확대): 빌드가 요약+도구 목록으로 치환합니다. JS는 이 섹션을 건드리지 않습니다. -->
@@ -1137,7 +1182,7 @@
   var REPORT_MAIL = 'goldmir100@gmail.com';
   var REPORT_ISSUE = 'https://github.com/GoldMir-95/Partner/issues/new';
   var CHO = ["ㄱ","ㄲ","ㄴ","ㄷ","ㄸ","ㄹ","ㅁ","ㅂ","ㅃ","ㅅ","ㅆ","ㅇ","ㅈ","ㅉ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"];
-  var TABS = ['mayhem', 'augments', 'solo', 'lck', 'guide'];
+  var TABS = ['mayhem', 'roster', 'augments', 'solo', 'lck', 'guide'];
   var POSITIONS = ['전체', '탑', '정글', '미드', '원딜', '서폿'];
   var POS_SLUG = { '탑': 'top', '정글': 'jungle', '미드': 'mid', '원딜': 'adc', '서폿': 'support' };
   var TIER_FILTERS = ['전체', 'S+', 'S', 'A'];
@@ -1220,7 +1265,7 @@
 
   /* ---------------- 공유 URL · 클립보드 · 제보 ---------------- */
   function tabLabel(name) {
-    return name === 'augments' ? '증강 도감' : name === 'solo' ? '솔로 랭크' : name === 'lck' ? 'LCK 순위' : '증바람 3택 비교기';
+    return name === 'roster' ? '전체 챔피언 도감' : name === 'augments' ? '증강 도감' : name === 'solo' ? '솔로 랭크' : name === 'lck' ? 'LCK 순위' : '증바람 3택 비교기';
   }
   function tabHash(name) { return '#tab-' + name; }
   function champHash(id, build, sec) {
@@ -2401,6 +2446,80 @@
 
   /* ---------------- 이벤트 ---------------- */
 
+
+  /* ---------------- 064 전체 챔피언 도감 (Riot Data Dragon) ---------------- */
+  var ROSTER_TAGS = [['전체',''],['전사','Fighter'],['탱커','Tank'],['메이지','Mage'],['암살자','Assassin'],['원딜','Marksman'],['서폿','Support']];
+  var roster = { all: null, tag: '', q: '', loading: false };
+  function rosterTagKo(t){ for(var i=0;i<ROSTER_TAGS.length;i++) if(ROSTER_TAGS[i][1]===t) return ROSTER_TAGS[i][0]; return t; }
+  function loadRoster(){
+    if(roster.all || roster.loading) { renderRoster(); return; }
+    roster.loading = true;
+    var ver = (D && D.version) || '16.24.1';
+    var url = 'https://ddragon.leagueoflegends.com/cdn/' + ver + '/data/ko_KR/champion.json';
+    fetch(url).then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); }).then(function(j){
+      roster.all = Object.keys(j.data).map(function(k){ return j.data[k]; })
+        .sort(function(a,b){ return a.name.localeCompare(b.name,'ko'); });
+      roster.loading = false; renderRoster();
+    }).catch(function(){
+      roster.loading = false;
+      var g=document.getElementById('roster-grid');
+      if(g) g.innerHTML = '<p class="cp-empty">전체 챔피언을 불러오지 못했어요. <button type="button" class="btn btn-mini" onclick="loadRoster()">다시 시도</button></p>';
+      var c=document.getElementById('roster-count'); if(c) c.textContent='불러오기 실패';
+    });
+  }
+  function renderRosterFilters(){
+    var el=document.getElementById('roster-filters'); if(!el) return;
+    el.innerHTML = ROSTER_TAGS.map(function(t){
+      return '<button type="button" class="chip" aria-pressed="'+(roster.tag===t[1])+'" onclick="setRosterTag(\''+t[1]+'\')">'+t[0]+'</button>';
+    }).join('');
+  }
+  function setRosterTag(t){ roster.tag=t; renderRoster(); }
+  function onRosterQ(v){ roster.q=v; renderRoster(); }
+  function renderRoster(){
+    renderRosterFilters();
+    var g=document.getElementById('roster-grid'); if(!g) return;
+    if(!roster.all){ g.innerHTML='<p class="cp-empty">전체 챔피언 불러오는 중…</p>'; return; }
+    var ver=(D&&D.version)||'16.24.1';
+    var list=roster.all.filter(function(c){
+      if(roster.tag && (c.tags||[]).indexOf(roster.tag)===-1) return false;
+      return hits(roster.q,[c.name,c.id,c.title].concat((c.tags||[]).map(rosterTagKo)));
+    });
+    var cnt=document.getElementById('roster-count');
+    if(cnt) cnt.textContent='전체 '+roster.all.length+'명 중 '+list.length+'명 · Data Dragon '+ver;
+    var tc=document.getElementById('tab-roster-count'); if(tc) tc.textContent=roster.all.length+'명';
+    g.innerHTML = list.length ? list.map(function(c){
+      var has = !!byId(c.id);
+      return '<button type="button" class="roster-card" onclick="openRosterDetail(\''+c.id+'\')" aria-label="'+esc(c.name)+' 상세">'
+        +'<img loading="lazy" decoding="async" width="120" height="120" alt="" src="https://ddragon.leagueoflegends.com/cdn/'+ver+'/img/champion/'+c.image.full+'">'
+        +'<b>'+esc(c.name)+'</b><span>'+(c.tags||[]).map(rosterTagKo).join(' · ')+'</span>'
+        +(has?'<span class="roster-badge">상세 있음</span>':'')+'</button>';
+    }).join('') : '<p class="cp-empty">검색 결과가 없어요.</p>';
+  }
+  function openRosterDetail(id){
+    if(!roster.all) return;
+    var c=null; for(var i=0;i<roster.all.length;i++) if(roster.all[i].id===id) c=roster.all[i];
+    if(!c) return;
+    var st=c.stats||{}, info=c.info||{};
+    var has=byId(c.id);
+    var el=document.getElementById('roster-detail');
+    el.innerHTML='<div class="roster-detail"><img class="hero" loading="lazy" decoding="async" width="1215" height="717" alt="'+esc(c.name)+' 일러스트" src="https://ddragon.leagueoflegends.com/cdn/img/champion/splash/'+c.id+'_0.jpg">'
+      +'<div class="rd-body"><h3>'+esc(c.name)+' <small>'+esc(c.title)+'</small></h3>'
+      +'<p>'+(c.tags||[]).map(rosterTagKo).join(' · ')+' · ' + esc(c.partype||'자원 없음') + ' · 난이도 '+(info.difficulty||'-')+'/10</p>'
+      +'<p>'+esc(c.blurb||'')+'</p>'
+      +'<div class="rd-stats">'
+      +'<div>체력<b>'+st.hp+' (+'+st.hpperlevel+')</b></div>'
+      +'<div>공격력<b>'+st.attackdamage+'</b></div>'
+      +'<div>방어력<b>'+st.armor+' (+'+st.armorperlevel+')</b></div>'
+      +'<div>마법 저항력<b>'+st.spellblock+' (+'+st.spellblockperlevel+')</b></div>'
+      +'<div>공격 사거리<b>'+st.attackrange+'</b></div>'
+      +'<div>이동 속도<b>'+st.movespeed+'</b></div></div>'
+      +(has?'<p style="margin-top:12px"><button type="button" class="btn btn-mini" onclick="setTab(\'mayhem\');openModal(\''+c.id+'\')">빌드·룬·카운터 보기</button></p>'
+           :'<p class="cp-note">빌드·룬·카운터 상세는 준비 중이에요.</p>')
+      +'</div></div>';
+    el.scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  window.loadRoster=loadRoster; window.setRosterTag=setRosterTag; window.onRosterQ=onRosterQ; window.openRosterDetail=openRosterDetail;
+
   function setTab(name, focus, keepHash) {
     state.tab = name;
     for (var i = 0; i < TABS.length; i++) {
@@ -2410,6 +2529,7 @@
       btn.setAttribute('aria-selected', String(t === name));
       btn.tabIndex = t === name ? 0 : -1;
     }
+    if (name === 'roster') loadRoster();
     if (focus) document.getElementById('tab-' + name).focus();
     if (!keepHash) {
       if (state.modal) closeModal(true);

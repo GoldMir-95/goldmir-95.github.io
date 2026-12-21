@@ -18,7 +18,7 @@ for g,(panel,item,src) in GAMES.items():
     if not (0<=start<pos): fails.append(f"{g}: card outside guide panel")
     if "실수 점검" not in s[start:pos]: fails.append(f"{g}: header lacks 실수 점검")
     # 카드 구간: 다음 섹션/가이드 그리드 전까지
-    ends=[i for i in (s.find("</section>",pos), s.find('<div class="guide-grid"',pos)) if i>pos]
+    ends=[i for i in (s.find("</section>",pos), s.find('<div class="guide-grid"',pos), s.find("<!-- 064-E",pos)) if i>pos]  # 064-E 카드 앞까지
     end=min(ends) if ends else len(s)
     card=s[pos:end]
     if "자주 하는 실수 · 막혔을 때" not in card: fails.append(f"{g}: title missing")
