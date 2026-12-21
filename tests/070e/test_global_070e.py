@@ -31,6 +31,9 @@ from playwright.sync_api import sync_playwright
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 DIST = ROOT / "dist"
 KST = timezone(timedelta(hours=9))
+# SILVERPALACE1214 만료(2026-12-22 00:59 KST) 이전 시각. 072-E/073-E와 같이 Playwright 시계를
+# 고정해 실행 날짜와 관계없이 쿠폰 시나리오를 검증한다.
+AT = datetime(2026, 12, 21, 20, 40, 0, tzinfo=KST)
 
 FAVS = json.dumps([
     {"slug": "silver-palace"}, {"slug": "genshin"}, {"slug": "wuwa"},
@@ -156,12 +159,15 @@ def main() -> int:
             problems.append(msg)
 
     def new_page(browser, route: str, theme: str, w: int, h: int, favs: str | None = FAVS,
-                 wait: str = "domcontentloaded"):
+                 wait: str = "domcontentloaded", freeze_at=None):
         ctx = browser.new_context(viewport={"width": w, "height": h})
         if favs is not None:
             ctx.add_init_script(
                 "(() => { localStorage.setItem('nexa:favs:v1', %s); })()" % json.dumps(favs))
         pg = ctx.new_page()
+        if freeze_at is not None:
+            pg.clock.install(time=freeze_at)
+            pg.clock.pause_at(freeze_at)
         errors: list[str] = []
         pg.on("pageerror", lambda e: errors.append(str(e)))
         pg.on("console", lambda m: errors.append("console:" + m.text)
@@ -187,7 +193,7 @@ def main() -> int:
             for theme in ("light", "dark"):
                 for label, w, h in (("390x844", 390, 844), ("1280x800", 1280, 800)):
                     for route, lang, title, patch_name, dock_cur, hero in PAGES:
-                        ctx, pg, errors = new_page(browser, route, theme, w, h)
+                        ctx, pg, errors = new_page(browser, route, theme, w, h, freeze_at=AT)
                         inf = info(pg, [hero])
                         tag = f"{route} {theme} {label}"
                         ok(not errors, f"[1] {tag} 콘솔/리소스 오류: {errors[:3]}")
@@ -256,7 +262,7 @@ def main() -> int:
 
             # ==================================================== 3. 즐겨찾기 0명 — 쿠폰은 전체 기준 폴백(#115 빠른 칩과 같은 범위)
             for route in ("ko/", "codes/", "wuwa/"):
-                ctx, pg, errors = new_page(browser, route, "light", 390, 844, favs=None)
+                ctx, pg, errors = new_page(browser, route, "light", 390, 844, favs=None, freeze_at=AT)
                 inf = info(pg, [])
                 ok(not errors, f"[3] {route} 오류: {errors[:2]}")
                 ok(inf["favCount"] == "0 / 12", f"[3] {route} 내 게임 수 오류: {inf['favCount']}")
@@ -264,8 +270,9 @@ def main() -> int:
                    f"[3] {route} 즐겨찾기 0명인데 전체 기준 마감 쿠폰이 보이지 않음: {inf['couponText'][:80]}")
                 ok("1개 전체 기준" in inf["couponText"] and "오늘 마감 쿠폰 1개 (전체 기준)" in inf["line"],
                    f"[3] {route} 즐겨찾기 0명 쿠폰 범위(전체 기준) 표시 누락: {inf['couponText'][:60]}")
-                sub_href = pg.evaluate("() => { const a = document.querySelector('#of-coupons .of-sub-link'); return a ? a.getAttribute('href') : ''; }")
-                ok(sub_href == "/codes/#today-all", f"[3] {route} 전체 기준 쿠폰 센터 링크 오류: {sub_href}")
+                sub_href = pg.evaluate("() => { const a = document.querySelector('#of-coupons .of-sub-link'); return a ? a.getAttribute('href') : null; }")
+                ok(sub_href is not None, f"[3] {route} 쿠폰 센터 링크(#of-coupons .of-sub-link) 없음: coupons={inf['couponText'][:60]!r}")
+                ok(sub_href == "/codes/#today-all", f"[3] {route} 전체 기준 쿠폰 센터 링크 오류: {sub_href!r}")
                 ok("/codes/?game=silver&code=SILVERPALACE1214" in inf["couponHref"],
                    f"[3] {route} 전체 기준 쿠폰 이동 대상 오류: {inf['couponHref']}")
                 ok(inf["patchesHidden"] is False and "명조 4.0" in inf["patchText"],
@@ -309,10 +316,12 @@ def main() -> int:
             ctx.add_init_script("localStorage.setItem('nexa:favs:v1', %s);" % json.dumps(json.dumps(
                 [{"slug": "silver-palace"}, {"slug": "wuwa"}])))
             pa = ctx.new_page()
+            pa.clock.install(time=AT); pa.clock.pause_at(AT)
             pa_errs: list[str] = []
             pa.on("pageerror", lambda e: pa_errs.append(str(e)))
             pa.goto(f"{base}/ko/", wait_until="domcontentloaded"); pa.wait_for_timeout(350)
             pb = ctx.new_page()
+            pb.clock.install(time=AT); pb.clock.pause_at(AT)
             pb.goto(f"{base}/calendar/", wait_until="domcontentloaded"); pb.wait_for_timeout(350)
             ok(not pa_errs, f"[5] 홈 탭 오류: {pa_errs[:2]}")
 
@@ -332,8 +341,11 @@ def main() -> int:
             ok(not s0["couponsHidden"] and "SILVERPALACE1214" in s0["couponText"], "[5] 초기 쿠폰 누락")
             ok("전체 기준" not in s0["couponText"] and "1개" in s0["couponText"],
                f"[5] 실버 포함 즐겨찾기에서 쿠폰이 내 게임 범위로 표시되지 않음: {s0['couponText'][:80]}")
-            ok(pa.evaluate("() => document.querySelector('#of-coupons .of-sub-link').getAttribute('href')") == "/codes/#today-favs",
-               "[5] 실버 포함 즐겨찾기 쿠폰 센터 링크가 #today-favs 가 아님")
+            sub_fav = pa.evaluate("() => { const a = document.querySelector('#of-coupons .of-sub-link'); return a ? a.getAttribute('href') : null; }")
+            ok(sub_fav is not None,
+               f"[5] 쿠폰 센터 링크(#of-coupons .of-sub-link) 없음: coupons={s0['couponText'][:60]!r} hidden={s0['couponsHidden']}")
+            ok(sub_fav == "/codes/#today-favs",
+               f"[5] 실버 포함 즐겨찾기 쿠폰 센터 링크가 #today-favs 가 아님: {sub_fav!r}")
 
             # 다른 탭(calendar)에서 사용 완료 체크 → 홈 쿠폰 카드가 즉시 숨김 (내 게임 범위)
             pb.evaluate("""() => localStorage.setItem('nexa:codes:used', JSON.stringify({'silver:SILVERPALACE1214': true}))""")
@@ -358,8 +370,11 @@ def main() -> int:
                f"[5] 즐겨찾기에서 실버 제거 후 전체 기준 쿠폰 폴백 오류: {s2['couponText'][:80]}")
             ok("오늘 마감 쿠폰 1개 (전체 기준)" in s2["line"],
                f"[5] 즐겨찾기에서 실버 제거 후 오늘 요약 범위 표시 오류: {s2['line'][:80]}")
-            ok(pa.evaluate("() => document.querySelector('#of-coupons .of-sub-link').getAttribute('href')") == "/codes/#today-all",
-               "[5] 전체 기준 폴백 쿠폰 센터 링크가 #today-all 이 아님")
+            sub_all = pa.evaluate("() => { const a = document.querySelector('#of-coupons .of-sub-link'); return a ? a.getAttribute('href') : null; }")
+            ok(sub_all is not None,
+               f"[5] 전체 기준 폴백 쿠폰 센터 링크(#of-coupons .of-sub-link) 없음: coupons={s2['couponText'][:60]!r}")
+            ok(sub_all == "/codes/#today-all",
+               f"[5] 전체 기준 폴백 쿠폰 센터 링크가 #today-all 이 아님: {sub_all!r}")
             # 전체 기준 폴백 상태에서 사용 완료 → 두 영역(요약·쿠폰 카드)에서 함께 빠짐
             pb.evaluate("""() => localStorage.setItem('nexa:codes:used', JSON.stringify({'silver:SILVERPALACE1214': true}))""")
             pa.wait_for_timeout(450)
@@ -463,7 +478,7 @@ def main() -> int:
             ]
             for case_i, (seed, expect_all, scope_label, count_text, line_text) in enumerate(scope_cases):
                 for route, lang in (("ko/", "ko"), ("en/", "en"), ("zh-hant/", "zh-Hant")):
-                    ctx, pg, errors = new_page(browser, route, "light", 390, 844, favs=seed)
+                    ctx, pg, errors = new_page(browser, route, "light", 390, 844, favs=seed, freeze_at=AT)
                     sc = pg.evaluate(SCOPE_JS)
                     tag = f"[8] {route} 케이스{case_i}"
                     ok(not errors, f"{tag} 오류: {errors[:2]}")
@@ -490,7 +505,12 @@ def main() -> int:
 
             # 이동 대상 확인: 전체 기준 링크 → /codes/#today-all · 내 게임 링크 → /codes/#today-favs 에서 같은 쿠폰이 보입니다.
             for seed, expect_hash in ((json.dumps([{"slug": "lol"}]), "#today-all"), (FAVS, "#today-favs")):
-                ctx, pg, errors = new_page(browser, "ko/", "light", 390, 844, favs=seed)
+                ctx, pg, errors = new_page(browser, "ko/", "light", 390, 844, favs=seed, freeze_at=AT)
+                sub_link = pg.evaluate("() => { const a = document.querySelector('#of-coupons .of-sub-link'); return a ? a.getAttribute('href') : null; }")
+                ok(sub_link is not None, f"[8] {expect_hash} 쿠폰 센터 링크(#of-coupons .of-sub-link) 없음")
+                if sub_link is None:
+                    ctx.close()
+                    continue
                 pg.click("#of-coupons .of-sub-link")
                 pg.wait_for_url(f"**/codes/{expect_hash}", wait_until="domcontentloaded", timeout=15000)
                 pg.wait_for_timeout(400)

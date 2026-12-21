@@ -32,6 +32,9 @@ from playwright.sync_api import sync_playwright
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 DIST = ROOT / "dist"
 KST = timezone(timedelta(hours=9))
+# SILVERPALACE1214 만료(2026-12-22 00:59 KST) 이전 시각. 072-E/073-E와 같이 Playwright 시계를
+# 고정해 실행 날짜와 관계없이 1절 빠른 칩(쿠폰) 시나리오를 검증한다.
+AT = datetime(2026, 12, 21, 20, 40, 0, tzinfo=KST)
 
 FAVS = [
     {"slug": "lol", "name": "리그 오브 레전드", "url": "/lol/", "color": "#c8aa6e", "img": "/assets/img/games/lol.webp"},
@@ -185,7 +188,7 @@ def main() -> int:
             problems.append(msg)
 
     def new_page(browser, path: str, *, w=390, h=844, theme="light", favs=None, visited=None,
-                 recent=None, onboarded=True, extra=None):
+                 recent=None, onboarded=True, extra=None, freeze_at=None):
         ctx = browser.new_context(viewport={"width": w, "height": h})
         items: dict[str, str] = {"nexa:theme:v1": theme}
         if favs is not None:
@@ -200,6 +203,9 @@ def main() -> int:
             items.update(extra)
         ctx.add_init_script(seed_js(items))
         pg = ctx.new_page()
+        if freeze_at is not None:
+            pg.clock.install(time=freeze_at)
+            pg.clock.pause_at(freeze_at)
         errors: list[str] = []
         pg.on("pageerror", lambda e: errors.append("pageerror:" + str(e)))
         pg.on("console", lambda m: errors.append("console:" + m.text)
@@ -296,6 +302,7 @@ def main() -> int:
                             favs=FAVS if mode == "fav" else [],
                             visited=VISITED if mode == "fav" else [],
                             recent=RECENT if mode == "fav" else [],
+                            freeze_at=AT,
                         )
                         tag = f"ko {theme} {label} {mode}"
                         ok(not errors, f"[1] {tag} 콘솔/리소스 오류: {errors[:3]}")
