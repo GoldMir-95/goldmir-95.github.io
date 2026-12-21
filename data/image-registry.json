@@ -76,7 +76,7 @@
         {
           "slot": "champion_square",
           "kind": "character",
-          "count": 12,
+          "count": 24,
           "storage": "cdn_direct",
           "host": "ddragon.leagueoflegends.com",
           "status": "policy_conditional_pending_registration",
@@ -94,7 +94,7 @@
         {
           "slot": "champion_splash_loading",
           "kind": "character_art",
-          "count": 24,
+          "count": 48,
           "storage": "cdn_direct",
           "host": "ddragon.leagueoflegends.com",
           "status": "policy_conditional_pending_registration",
@@ -109,7 +109,7 @@
         {
           "slot": "item_icon",
           "kind": "item",
-          "count": 36,
+          "count": 70,
           "storage": "cdn_direct",
           "host": "ddragon.leagueoflegends.com",
           "status": "policy_conditional_pending_registration",
@@ -124,7 +124,7 @@
         {
           "slot": "skill_icon",
           "kind": "skill",
-          "count": 60,
+          "count": 120,
           "storage": "cdn_direct",
           "host": "ddragon.leagueoflegends.com",
           "status": "policy_conditional_pending_registration",
@@ -137,7 +137,7 @@
           "attribution": "© Riot Games, Inc."
         }
       ],
-      "counts": { "targets": 12, "target_kind": "champion", "items": 36, "skills": 60, "augments": 83 }
+      "counts": { "targets": 24, "target_kind": "champion", "items": 70, "skills": 120, "augments": 83 }
     },
 
     "tft": {

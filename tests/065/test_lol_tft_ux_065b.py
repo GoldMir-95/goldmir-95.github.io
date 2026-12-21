@@ -88,8 +88,8 @@ check("lol 정렬 칩-셀렉트 동기화", "sel.value = v" in lol and "renderFi
 check("lol 도감 지표 정렬 매핑",
       "{diff:'difficulty',atk:'attack',def:'defense',mag:'magic'}" in lol)
 check("lol 도감 티어 배지", "esc(has.tier)+' 티어 · 상세</span>'" in lol)
-check("lol 챔피언 12명 전원 점수·1순위 증강",
-      len(ldata["champs"]) == 12 and all(c["bestAug"] and c["augScores"] for c in ldata["champs"]))
+check("lol 챔피언 24명 전원 점수·1순위 증강(067-A 확장)",
+      len(ldata["champs"]) == 24 and all(c["bestAug"] and c["augScores"] for c in ldata["champs"]))
 
 # ---------- 글자 하한 ----------
 for name, src in (("tft", tft), ("lol", lol)):
