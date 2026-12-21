@@ -1293,6 +1293,19 @@
   .b070-solo-row{display:flex;width:100%;align-items:center;gap:8px;min-height:44px;padding:4px 6px;border:0;border-radius:10px;background:transparent;color:var(--text);font-size:13px;font-weight:700;cursor:pointer;text-align:left}
   .b070-solo-row img{width:30px;height:30px;border-radius:8px}
   .b070-solo-row span{margin-left:auto;font-size:12px;color:var(--muted);font-weight:600;text-align:right}
+  /* 071-B: 아군 시너지 추천 · 선픽 안전 픽 (밝고 심플, 편집 추천 표기) */
+  .b071-chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+  .b071-chip{min-height:44px;display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid var(--line-2,var(--line));border-radius:999px;background:var(--panel-2,var(--panel));color:var(--text);font-size:12.5px;font-weight:700;cursor:pointer;max-width:100%}
+  .b071-chip img{width:26px;height:26px;border-radius:8px}
+  .b071-chip[aria-pressed="true"]{border-color:var(--gold-2);background:var(--gold-soft,transparent);color:var(--gold-2)}
+  .b071-picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(210px,100%),1fr));gap:8px}
+  .b071-pick{text-align:left;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--panel-2,var(--panel));color:var(--text);cursor:pointer;min-width:0}
+  .b071-pick b{font-size:14px}
+  .b071-pick .sc{float:right;font-size:12px;font-weight:800;color:var(--gold-2)}
+  .b071-pick p{font-size:12px;color:var(--muted);margin:6px 0 0;overflow-wrap:anywhere}
+  .b071-pick .good{color:var(--teal)}
+  .b071-note{font-size:12px;color:var(--muted);margin:8px 0 0;overflow-wrap:anywhere}
+  .b071-flex{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:8px}
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -1526,6 +1539,30 @@
         <div class="b070-enemies" id="b070-enemies" role="group" aria-label="상대 챔피언 선택 — 최대 5명"></div>
         <div id="b070-counter-out" aria-live="polite"></div>
         <p class="b070-note">점수 = 상대하기 쉬운 상대 1명당 +2 · 힘든 상대 1명당 −3 (NEXA 편집 카운터 기준, 24챔피언 풀). 동점이면 편집 티어·평가 점수 순입니다.</p>
+      </div>
+
+      <!-- 071-B 내 챔피언 기준 아군 시너지 (기존 카운터·역할 편집 데이터 재사용) -->
+      <div class="card" data-071b="ally-synergy">
+        <div class="card-head">
+          <h2>내 챔피언과 같이 가면 좋은 아군</h2>
+          <span class="hint">편집 추천 · 실경기 표본 아님</span>
+          <button type="button" class="btn btn-mini spacer" onclick="b071ClearMine()">내 픽 비우기</button>
+        </div>
+        <p class="b071-note" style="margin:0 0 8px">내 챔피언을 누르면, 내 약점(힘든 상대)을 대신 상대하기 쉬운 아군부터 보여줍니다. 카드를 누르면 위 비교기에 담깁니다.</p>
+        <div class="b071-chips" id="b071-mine" role="group" aria-label="내 챔피언 선택"></div>
+        <div id="b071-ally-out" aria-live="polite"></div>
+        <p class="b071-note">점수 = 내 힘든 상대를 쉬운 상대로 둔 아군 1명당 +3 · 역할군이 다르면 +2 · 포지션이 안 겹치면 +1 (NEXA 편집 카운터·역할 기준, 24챔피언 풀). 동점이면 편집 티어·평가 점수 순입니다.</p>
+      </div>
+
+      <!-- 071-B 선픽 안전 픽 (포지션 유연성·편집 티어 재사용) -->
+      <div class="card" data-071b="flex-pick">
+        <div class="card-head">
+          <h2>먼저 뽑아도 되는 픽 · 선픽 안전</h2>
+          <span class="hint">편집 추천 · 포지션 유연성 기준</span>
+        </div>
+        <p class="b071-note" style="margin:0 0 8px">상대를 모르는 선픽·블라인드에서는 포지션을 바꿔 갈 수 있는 챔피언이 안전합니다. 카드를 누르면 위 비교기에 담깁니다.</p>
+        <div id="b071-flex-out" aria-live="polite"></div>
+        <p class="b071-note">점수 = 갈 수 있는 포지션 수 ×2 + 편집 티어 점수(S+ 3 · S 2 · A 1). 실경기 승률이 아니며, 카운터 상성은 위 카운터 픽에서 따로 확인하세요.</p>
       </div>
     </section>
 
@@ -5279,6 +5316,100 @@
       +picks.honey.map(function(id){return row(id,function(r){return '승률 '+r.win+' · 밴율 '+r.ban;});}).join('')+'</div>';
   }
 
+  /* 071-B: 아군 시너지 추천 · 선픽 안전 픽.
+     수치는 기존 lol-data(편집 카운터·역할·포지션·티어)만 재사용, 새 수치 없음. */
+  function b071AllyRank(mineId, champs){
+    var mine=null;
+    champs.forEach(function(c){ if(c.id===mineId) mine=c; });
+    if(!mine) return [];
+    var hardIds=(mine.counters&&mine.counters.hard||[]).map(function(x){return x.id;});
+    var tierOrd={'S+':0,'S':1,'A':2};
+    return champs.filter(function(c){ return c.id!==mineId; })
+      .map(function(c){
+        var cover=(c.counters&&c.counters.easy||[]).filter(function(x){return hardIds.indexOf(x.id)!==-1;});
+        var diffRole=c.role!==mine.role;
+        var posOverlap=(c.positions||[]).some(function(p){return (mine.positions||[]).indexOf(p)!==-1;});
+        return {id:c.id,score:cover.length*3+(diffRole?2:0)+(posOverlap?0:1),
+          cover:cover,diffRole:diffRole,posOverlap:posOverlap,
+          tier:c.tier,champScore:(typeof c.score==='number'?c.score:0)};
+      })
+      .sort(function(a,b){ return b.score-a.score
+        || (tierOrd[a.tier]==null?3:tierOrd[a.tier])-(tierOrd[b.tier]==null?3:tierOrd[b.tier])
+        || b.champScore-a.champScore || a.id.localeCompare(b.id); });
+  }
+  var b071Mine=null;
+  function b071RenderAlly(){
+    var box=document.getElementById('b071-mine'), out=document.getElementById('b071-ally-out');
+    if(!box||!out) return;
+    box.innerHTML=D.champs.map(function(c){
+      var on=b071Mine===c.id;
+      return '<button type="button" class="b071-chip" data-b071-mine="'+esc(c.id)+'" aria-pressed="'+on+'" aria-label="내 챔피언 '+esc(c.name)+(on?' 선택 해제':' 선택')+'">'
+        +'<img src="'+esc(c.square)+'" alt="" data-fb="'+esc(c.name)+'" width="26" height="26" loading="lazy" decoding="async">'+esc(c.name)+'</button>';
+    }).join('');
+    Array.prototype.forEach.call(box.querySelectorAll('[data-b071-mine]'),function(b){
+      b.addEventListener('click',function(){
+        var id=b.getAttribute('data-b071-mine');
+        b071Mine=(b071Mine===id)?null:id;
+        b071RenderAlly();
+      });
+    });
+    if(!b071Mine){
+      out.innerHTML='<p class="b071-note">예: 애쉬를 눌러 보세요. 애쉬가 힘들어하는 말파이트·브랜드·럭스를 대신 상대하기 쉬운 아군이 위로 올라옵니다.</p>'; return;
+    }
+    var mine=byId(b071Mine);
+    var pool=D.champs.map(function(c){ return {id:c.id,tier:c.tier,role:c.role,positions:c.positions,score:champScore(c),counters:c.counters}; });
+    var top=b071AllyRank(b071Mine,pool).slice(0,5);
+    out.innerHTML='<div class="b071-picks">'+top.map(function(r,i){
+      var c=byId(r.id);
+      var cover=r.cover.map(function(x){return byId(x.id).name;}).join(' · ');
+      var why=[];
+      if(cover) why.push(esc(mine.name)+'의 힘든 상대 '+esc(cover)+'을(를) 상대하기 쉬움');
+      if(r.diffRole) why.push(esc(mine.role)+'와 다른 '+esc(c.role)+' 역할 보완');
+      if(!r.posOverlap) why.push('포지션 안 겹침 ('+esc(posLabel(c))+')');
+      return '<button type="button" class="b071-pick" data-b071-ally="'+esc(r.id)+'" aria-label="'+esc(c.name)+' 비교기에 담기">'
+        +'<span class="sc">'+(i+1)+'순위 · +'+r.score+'점</span><b>'+esc(c.name)+'</b> <small>'+esc(c.tier)+' 티어 · '+esc(c.role)+'</small>'
+        +(why.length?'<p class="good">'+why.join('<br>')+'</p>':'')+'</button>';
+    }).join('')+'</div>';
+    Array.prototype.forEach.call(out.querySelectorAll('[data-b071-ally]'),function(b){
+      b.addEventListener('click',function(){
+        pickChamp(b.getAttribute('data-b071-ally'));
+        var a=document.getElementById('d068-anchor-build');
+        if(a) a.scrollIntoView({behavior:'smooth',block:'start'});
+      });
+    });
+  }
+  function b071ClearMine(){ b071Mine=null; b071RenderAlly(); }
+  window.b071ClearMine=b071ClearMine;
+  function b071FlexRank(champs){
+    var tierPts={'S+':3,'S':2,'A':1};
+    return champs.map(function(c){
+        var n=(c.positions||[]).length;
+        return {id:c.id,score:n*2+(tierPts[c.tier]||0),posCount:n,tier:c.tier,
+          champScore:(typeof c.score==='number'?c.score:0)};
+      })
+      .filter(function(r){ return r.posCount>=2; })
+      .sort(function(a,b){ return b.score-a.score || b.champScore-a.champScore || a.id.localeCompare(b.id); });
+  }
+  function b071RenderFlex(){
+    var out=document.getElementById('b071-flex-out'); if(!out) return;
+    var pool=D.champs.map(function(c){ return {id:c.id,tier:c.tier,positions:c.positions,score:champScore(c)}; });
+    var top=b071FlexRank(pool).slice(0,6);
+    out.innerHTML='<div class="b071-flex">'+top.map(function(r,i){
+      var c=byId(r.id);
+      return '<button type="button" class="b071-pick" data-b071-flex="'+esc(r.id)+'" aria-label="'+esc(c.name)+' 비교기에 담기">'
+        +'<span class="sc">'+(i+1)+'순위 · '+r.score+'점</span><b>'+esc(c.name)+'</b> <small>'+esc(c.tier)+' 티어</small>'
+        +'<p class="good">'+esc(posLabel(c))+' — '+r.posCount+'개 포지션 가능</p>'
+        +'<p>추천 증강: '+esc(c.bestAug)+'</p></button>';
+    }).join('')+'</div>';
+    Array.prototype.forEach.call(out.querySelectorAll('[data-b071-flex]'),function(b){
+      b.addEventListener('click',function(){
+        pickChamp(b.getAttribute('data-b071-flex'));
+        var a=document.getElementById('d068-anchor-build');
+        if(a) a.scrollIntoView({behavior:'smooth',block:'start'});
+      });
+    });
+  }
+
   function init() {
     try {
       var t = localStorage.getItem('nexa:lol:theme');
@@ -5360,6 +5491,7 @@
     render();
     b069RenderFavStrip();
     b070RenderMatrix(); b070RenderCounter(); /* 070-B */
+    b071RenderAlly(); b071RenderFlex(); /* 071-B */
 
     function parseChampHash(raw) {
       var m = /^champ=([^/]+)(?:\/(.*))?$/i.exec(raw);

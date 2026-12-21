@@ -623,6 +623,32 @@
   .w-recent button:hover { border-color: var(--gold); }
   .w-recent .w-recent-clear { color: var(--text-3); font-weight: 700; }
   .w-recent .weapon-icon, .w-recent .weapon-mark { width: 36px; height: 18px; object-fit: contain; }
+  /* ===== 071-C ARC UX: PvE 티어 분포 스트립·카드 보기·상세 링크 (arcraidershub 장점) ===== */
+  .w-tools071 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 14px 2px; }
+  .tier-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .tier-strip .lb { font-size: 11.5px; font-weight: 800; letter-spacing: .06em; color: var(--text-3); }
+  .tier-strip button { min-height: 36px; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--panel-2); color: var(--text); font-size: 12px; font-weight: 800; cursor: pointer; }
+  .tier-strip button small { font-weight: 700; color: var(--text-3); margin-left: 3px; }
+  .tier-strip button[aria-pressed="true"] { background: var(--gold-soft); border-color: var(--gold); color: var(--gold-2); box-shadow: inset 0 -3px 0 var(--gold); }
+  .view-toggle { display: inline-flex; margin-left: auto; border: 1px solid var(--line-2); border-radius: 999px; overflow: hidden; }
+  .view-toggle button { min-height: 36px; padding: 4px 14px; border: 0; background: var(--panel-2); color: var(--text-2); font-size: 12px; font-weight: 800; cursor: pointer; }
+  .view-toggle button[aria-pressed="true"] { background: var(--gold); color: #fff; }
+  .wgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; padding: 12px 14px; }
+  .wcard { border: 1px solid var(--line); border-top: 4px solid var(--line-2); border-radius: 12px; background: var(--panel-2); padding: 10px 12px 12px; display: grid; gap: 6px; align-content: start; }
+  .wcard.rar-c { border-top-color: #b6c0cc; } .wcard.rar-u { border-top-color: var(--teal); }
+  .wcard.rar-r { border-top-color: var(--blue); } .wcard.rar-e { border-top-color: var(--violet); }
+  .wcard.rar-l { border-top-color: var(--gold); }
+  .wcard .wc-open { border: 0; background: transparent; color: var(--text); text-align: left; padding: 0; cursor: pointer; display: grid; gap: 6px; font: inherit; }
+  .wcard .wc-open:hover strong { color: var(--gold-2); }
+  .wcard .weapon-icon, .wcard .weapon-mark { float: none; width: 100%; height: 64px; margin: 0; object-fit: contain; }
+  .wcard strong { font-size: 15px; display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+  .wcard .wc-one { font-size: 12px; line-height: 1.5; color: var(--text-2); }
+  .wcard .wc-spec { display: flex; flex-wrap: wrap; gap: 5px; font-size: 11.5px; color: var(--text-3); }
+  .wcard .wc-spec span { padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); }
+  .wcard .wc-foot { display: flex; align-items: center; gap: 6px; }
+  .wcard .wc-foot .tierpair { margin-right: auto; }
+  .wcard .cmpbtn, .wcard .ownbtn { min-height: 36px; }
+  @media (max-width: 560px) { .wgrid { grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); padding: 10px; } .view-toggle { margin-left: 0; } }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -696,6 +722,13 @@
           <span class="nx-sp count-note" id="wcount">26종</span>
         </div>
         <div class="w-recent" id="w-recent" hidden></div> <!-- 070-C 최근 본 무기 -->
+        <div class="w-tools071"><!-- 071-C PvE 티어 분포·보기 방식 -->
+          <div class="tier-strip" id="tier-strip" role="group" aria-label="PvE 티어 분포 필터"></div>
+          <div class="view-toggle" role="group" aria-label="무기 보기 방식">
+            <button type="button" id="view-list" aria-pressed="true" onclick="setViewMode('list')">목록</button>
+            <button type="button" id="view-card" aria-pressed="false" onclick="setViewMode('card')">카드</button>
+          </div>
+        </div>
         <div class="preset-bar" id="f-preset" role="group" aria-label="목적별 빠른 필터"></div>
         <div class="fbar">
           <div class="fgroup" id="f-range" role="group" aria-label="사거리 필터"></div>
@@ -722,7 +755,7 @@
           <div id="cmp-body"></div>
           <p class="sr-only" id="cmp-live" role="status" aria-live="polite"></p>
         </div>
-        <div class="wthead" aria-hidden="true">
+        <div class="wthead" id="wthead" aria-hidden="true"> <!-- 071-C 카드 보기에서 숨김 -->
           <span class="rk">#</span>
           <span class="wthead-main">
             <span>무기</span><span class="hide-m">클래스</span><span class="hide-s">탄약</span>
@@ -1245,7 +1278,7 @@
     ]}
   ];
 
-  var state = { tab: 'weapons', range: '전체', cls: '전체', ammo: '전체', armor: '전체', rar: '전체', q: '', cmp: [], owned: [], recent: [], /* 070-C */ arcCat: 'all', sort: '기본', preset: 'all', arcQ: '', arcSort: '기본', myRounds: null }; /* 065-C · 066-C · 069-C rar/owned */
+  var state = { tab: 'weapons', range: '전체', cls: '전체', ammo: '전체', armor: '전체', rar: '전체', q: '', cmp: [], owned: [], recent: [], /* 070-C */ arcCat: 'all', sort: '기본', preset: 'all', tier: '전체', view: 'list', /* 071-C */ arcQ: '', arcSort: '기본', myRounds: null }; /* 065-C · 066-C · 069-C rar/owned */
 
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   function rarCls(r) { return r === 'Common' ? 'c' : r === 'Uncommon' ? 'u' : r === 'Rare' ? 'r' : r === 'Epic' ? 'e' : 'l'; }
@@ -1404,13 +1437,28 @@
     document.getElementById('f-preset').innerHTML = '<span class="lb">빠른 선택</span>' + presets.map(function (p) {
       return '<button type="button" class="chip preset" aria-pressed="' + (state.preset === p[0]) + '" onclick="setPreset(\'' + p[0] + '\')">' + p[1] + '</button>';
     }).join('');
-    var active = state.preset !== 'all' || state.range !== '전체' || state.cls !== '전체' || state.ammo !== '전체' || state.armor !== '전체' || state.rar !== '전체' || state.sort !== '기본' || !!state.q.trim();
+    /* 071-C: PvE 티어 분포 스트립 — 개수 병기, 같은 티어 다시 누르면 해제 */
+    var ts = document.getElementById('tier-strip');
+    if (ts) ts.innerHTML = '<span class="lb">PvE 티어</span>' + ['S', 'A', 'B', 'C'].map(function (t) {
+      var cnt = W.filter(function (w) { return w.pve === t; }).length;
+      return '<button type="button" aria-pressed="' + (state.tier === t) + '" aria-label="PvE ' + t + '티어 ' + cnt + '종만 보기" onclick="setTier(\'' + t + '\')">' + t + '<small>' + cnt + '종</small></button>';
+    }).join('');
+    var active = state.tier !== '전체' || state.preset !== 'all' || state.range !== '전체' || state.cls !== '전체' || state.ammo !== '전체' || state.armor !== '전체' || state.rar !== '전체' || state.sort !== '기본' || !!state.q.trim();
     document.getElementById('f-reset').hidden = !active;
     renderActiveFilters(); /* 069-C */
   }
   function setPreset(p) { state.preset = p; buildFilters(); renderWeapons(); }
+  /* 071-C: 단일 PvE 티어 필터 (065-C S·A 프리셋과 다름) + 목록/카드 보기 저장 */
+  function setTier(t) { state.tier = state.tier === t ? '전체' : t; buildFilters(); renderWeapons(); return state.tier; }
+  var VIEW_KEY = 'nexa:arc:view:v1';
+  function loadViewMode() { try { if (localStorage.getItem(VIEW_KEY) === 'card') state.view = 'card'; } catch (e) {} }
+  function setViewMode(v) {
+    state.view = v === 'card' ? 'card' : 'list';
+    try { localStorage.setItem(VIEW_KEY, state.view); } catch (e) {}
+    renderWeapons(); return state.view;
+  }
   function resetFilters() {
-    state.preset = 'all'; state.range = '전체'; state.cls = '전체'; state.ammo = '전체';
+    state.preset = 'all'; state.tier = '전체'; /* 071-C */ state.range = '전체'; state.cls = '전체'; state.ammo = '전체';
     state.armor = '전체'; state.rar = '전체'; state.sort = '기본'; state.q = '';
     var q = document.getElementById('wq'); if (q) q.value = '';
     buildFilters(); renderWeapons();
@@ -1421,6 +1469,7 @@
     var out = [];
     var presetLabel = { pve: 'PvE 강함 S·A', pvp: 'PvP 강함 S·A', armor: '장갑 잘 뚫음', beginner: '초보 무난', owned: '★ 보유만' }[state.preset];
     if (presetLabel) out.push(['preset', presetLabel]);
+    if (state.tier !== '전체') out.push(['tier', 'PvE ' + state.tier + '티어']); /* 071-C */
     if (state.range !== '전체') out.push(['range', '사거리 ' + state.range]);
     if (state.cls !== '전체') out.push(['cls', state.cls]);
     if (state.ammo !== '전체') out.push(['ammo', AMMO[state.ammo].label + '탄']);
@@ -1440,6 +1489,7 @@
   }
   function clearFilter(key) {
     if (key === 'preset') state.preset = 'all';
+    else if (key === 'tier') state.tier = '전체'; /* 071-C */
     else if (key === 'range') state.range = '전체';
     else if (key === 'cls') state.cls = '전체';
     else if (key === 'ammo') state.ammo = '전체';
@@ -1506,6 +1556,7 @@
       if (state.preset === 'beginner' && !((w.pve === 'S' || w.pve === 'A') && (w.rar === 'Common' || w.rar === 'Uncommon'))) return false;
       if (state.preset === 'owned' && state.owned.indexOf(w.n) < 0) return false; /* 069-C */
       if (state.rar !== '전체' && w.rar !== state.rar) return false; /* 069-C */
+      if (state.tier !== '전체' && w.pve !== state.tier) return false; /* 071-C */
       if (state.cls !== '전체' && w.cls !== state.cls) return false;
       if (state.ammo !== '전체' && w.ammo !== state.ammo) return false;
       if (state.armor !== '전체' && AMMO[w.ammo].armor !== state.armor) return false;
@@ -1546,8 +1597,32 @@
     var list = sortWeapons(filtered(), state.sort);
     document.getElementById('wcount').textContent = list.length + ' / ' + W.length + '종' + (state.owned.length ? ' · ★ 보유 ' + state.owned.length + '종' : ''); /* 069-C */
     var box = document.getElementById('wrows');
+    /* 071-C: 카드 보기 — 표 머리글 숨기고 밝은 타일 그리드 (비교·보유 버튼 유지) */
+    var head = document.getElementById('wthead');
+    if (head && head.style) head.style.display = state.view === 'card' ? 'none' : '';
+    var vl = document.getElementById('view-list'), vc = document.getElementById('view-card');
+    if (vl) vl.setAttribute('aria-pressed', String(state.view !== 'card'));
+    if (vc) vc.setAttribute('aria-pressed', String(state.view === 'card'));
+    box.className = state.view === 'card' && list.length ? 'wgrid' : '';
     if (!list.length) {
       box.innerHTML = '<div class="empty">' + (state.preset === 'owned' && !state.owned.length ? '아직 ★ 보유 표시한 무기가 없습니다. 행 오른쪽 ☆를 눌러 내 무기를 표시하세요.' : '조건에 맞는 무기가 없습니다.') + '<button type="button" class="f-reset" onclick="resetFilters()">필터 초기화</button></div>'; /* 069-C */
+      return;
+    }
+    if (state.view === 'card') {
+      box.innerHTML = list.map(function (w) {
+        var on2 = state.cmp.indexOf(w.n) >= 0;
+        return '<div class="wcard rar-' + rarCls(w.rar) + '" data-n="' + esc(w.n) + '">'
+          + '<button type="button" class="wc-open" data-n="' + esc(w.n) + '" aria-label="' + esc(w.n) + ' 상세 보기" onclick="openDetail(this.getAttribute(\'data-n\'))">'
+          + weaponIcon(w)
+          + '<strong>' + esc(w.n) + ' <span class="rar ' + rarCls(w.rar) + '">' + esc(w.rar) + '</span></strong>'
+          + '<span class="wc-one">' + esc(w.one || w.note) + '</span>'
+          + '<span class="wc-spec"><span>' + esc(w.cls) + '</span><span>' + AMMO[w.ammo].label + '탄</span><span>피해 ' + esc(w.dmg) + '</span><span>탄창 ' + esc(w.mag) + '</span><span>' + rangeText(w) + '</span></span>'
+          + '</button>'
+          + '<div class="wc-foot"><span class="tierpair"><span class="tt ' + ttCls(w.pve) + '" title="PvE 티어"><small>PvE</small>' + w.pve + '</span><span class="tt ' + ttCls(w.pvp) + '" title="PvP 티어"><small>PvP</small>' + w.pvp + '</span></span>'
+          + '<button type="button" class="cmpbtn" data-cmp="' + esc(w.n) + '" aria-pressed="' + on2 + '" aria-label="' + esc(w.n + (on2 ? ' 비교에서 빼기' : ' 비교에 담기')) + '" onclick="toggleCmp(this.getAttribute(\'data-cmp\'))"><span aria-hidden="true">' + (on2 ? '✓' : '＋') + '</span><span class="cmp-txt" aria-hidden="true">비교</span></button>'
+          + '<button type="button" class="ownbtn" data-own="' + esc(w.n) + '" aria-pressed="' + (state.owned.indexOf(w.n) >= 0) + '" aria-label="' + esc(w.n + (state.owned.indexOf(w.n) >= 0 ? ' 보유 해제' : ' 보유 표시')) + '" title="보유 표시" onclick="toggleOwned(this.getAttribute(\'data-own\'))">' + (state.owned.indexOf(w.n) >= 0 ? '★' : '☆') + '</button>'
+          + '</div></div>';
+      }).join('');
       return;
     }
     box.innerHTML = list.map(function (w) {
@@ -1733,11 +1808,30 @@
       + '<button type="button" class="btn btn-accent" aria-pressed="' + (state.cmp.indexOf(w.n) >= 0) + '" onclick="toggleCmp(\'' + w.n + '\');closeModal();setTab(\'weapons\')">' + (state.cmp.indexOf(w.n) >= 0 ? '비교에서 빼기' : '비교에 담기') + '</button>'
       + '<button type="button" class="btn" onclick="planWith(\'' + esc(w.n) + '\')">로드아웃 주무기로</button>'
       + '<button type="button" class="btn" aria-pressed="' + (state.owned.indexOf(w.n) >= 0) + '" onclick="toggleOwned(\'' + esc(w.n) + '\')">' + (state.owned.indexOf(w.n) >= 0 ? '★ 보유 중' : '☆ 보유 표시') + '</button>'
+      + '<button type="button" class="btn" id="m-link" onclick="copyWeaponLink(\'' + esc(w.n) + '\')">상세 링크 복사</button>' /* 071-C */
       + '</div></div>';
     document.getElementById('modal-box').innerHTML = h;
     document.getElementById('modal').classList.add('open');
     document.body.style.overflow = 'hidden';
     noteModalOpen();
+  }
+  /* 071-C: 무기 상세 딥링크 #weapon-<slug> — 현재 해시는 건드리지 않고 복사만,
+     링크로 들어오면 routeHash가 모달을 엽니다 (모달 히스토리와 무충돌). */
+  function weaponSlug(n) { return String(n).toLowerCase().replace(/ /g, '-'); }
+  function weaponLink(n) {
+    var base = (typeof location !== 'undefined' && location.href) ? location.href.split('#')[0] : '';
+    return base + '#weapon-' + weaponSlug(n);
+  }
+  function copyWeaponLink(n) {
+    var text = weaponLink(n);
+    if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        var b = document.getElementById('m-link'); if (b) b.textContent = '링크 복사됨';
+      }, function () {
+        var b = document.getElementById('m-link'); if (b) b.textContent = '복사 실패';
+      });
+    }
+    return text;
   }
   /* modal-history:start — 모달이 열린 동안 히스토리 항목을 하나 쌓아
      뒤로가기가 페이지를 나가지 않고 모달만 닫게 합니다. URL은 그대로 둬
@@ -2223,6 +2317,7 @@
   loadCmp(); /* 065-C */
   loadOwned(); /* 069-C */
   loadRecent(); renderRecent(); /* 070-C */
+  loadViewMode(); /* 071-C */
   buildFilters();
   renderWeapons();
   renderCmp();
@@ -2250,6 +2345,11 @@
     var h = (location.hash || '').replace('#', '');
     if (h === 'tab-planner' || h === 'tab-maps' || h === 'tab-weapons' || h === 'tab-guide') {
       setTab(h.replace('tab-', ''), true);
+    } else if (h.indexOf('weapon-') === 0) { /* 071-C 상세 딥링크 */
+      var slug = h.slice(7);
+      var hit = W.filter(function (w) { return weaponSlug(w.n) === slug; })[0];
+      setTab('weapons', true);
+      if (hit) openDetail(hit.n);
     } else if (ANCHOR_TAB[h]) {
       setTab(ANCHOR_TAB[h], true);
       if (scroll) {
@@ -2275,6 +2375,7 @@
   window.setArcSort = setArcSort; window.setArcQ = setArcQ; window.resetArcFilter = resetArcFilter;
   window.setRar = setRar; window.toggleOwned = toggleOwned; window.clearFilter = clearFilter; /* 069-C */
   window.clearRecent = clearRecent; window.dpsOf = dpsOf; /* 070-C */
+  window.setTier = setTier; window.setViewMode = setViewMode; window.copyWeaponLink = copyWeaponLink; window.weaponLink = weaponLink; /* 071-C */
 })();
 </script>
 <script src="{{BASE}}/assets/js/chrome.js?v={{BUILD_ID}}" defer></script>

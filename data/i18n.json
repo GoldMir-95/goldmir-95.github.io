@@ -3099,9 +3099,19 @@
       "zh-Hant": "快速前往"
     },
     "search.keys_hint": {
-      "ko": "↑↓ 이동 · Tab 완성 · Enter 열기 · Alt+1~9 바로 열기 · Esc 닫기",
-      "en": "↑↓ move · Tab complete · Enter open · Alt+1–9 jump · Esc close",
-      "zh-Hant": "↑↓ 移動 · Tab 補全 · Enter 開啟 · Alt+1–9 直達 · Esc 關閉"
+      "ko": "↑↓ 이동 · Tab 완성 · Enter 열기 · Ctrl+Enter 새 탭 · Alt+1~9 · Esc",
+      "en": "↑↓ move · Tab complete · Enter open · Ctrl+Enter new tab · Alt+1–9 · Esc",
+      "zh-Hant": "↑↓ 移動 · Tab 補全 · Enter 開啟 · Ctrl+Enter 新分頁 · Alt+1–9 · Esc"
+    },
+    "search.pin": {
+      "ko": "{term} 고정",
+      "en": "Pin {term}",
+      "zh-Hant": "固定 {term}"
+    },
+    "search.unpin": {
+      "ko": "{term} 고정 해제",
+      "en": "Unpin {term}",
+      "zh-Hant": "取消固定 {term}"
     },
     "search.updated": {
       "ko": "{date} 업데이트",
@@ -3167,6 +3177,16 @@
       "ko": "목록 보기",
       "en": "List view",
       "zh-Hant": "清單檢視"
+    },
+    "hub.games.mine_only": {
+      "ko": "★ 내 게임만",
+      "en": "★ My games",
+      "zh-Hant": "★ 我的遊戲"
+    },
+    "hub.games.mine_empty": {
+      "ko": "여기엔 내 게임이 없어요 — 카드의 ★로 추가하세요",
+      "en": "No saved games here — tap ★ on a card to add",
+      "zh-Hant": "這裡還沒有我的遊戲 — 點卡片的 ★ 加入"
     },
     "hub.fresh.prev": {
       "ko": "이전 업데이트 보기",

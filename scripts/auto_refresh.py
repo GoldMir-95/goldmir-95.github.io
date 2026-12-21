@@ -547,6 +547,56 @@ def needs_review(warnings: list[dict], actionable: list[dict]) -> bool:
     return bool(warnings or actionable)
 
 
+# 071-F: 보고서 첫 화면 요약 — 검토자가 섹션을 다 읽기 전에
+# "자동으로 고쳐진 것 / 사람이 봐야 할 것" 건수를 한눈에 보게 합니다.
+# 경고 message·key(fingerprint 재료)는 건드리지 않고 표시만 바꿉니다.
+CATEGORY_LABELS = {
+    "expiry": "쿠폰 만료 임박",
+    "guide-expired": "가이드 본문 만료 코드 잔재",
+    "hub-meta-expired": "허브 메타 만료 코드 잔재",
+    "verified": "쿠폰 점검일",
+    "calendar": "캘린더 일정 점검일",
+    "label": "버전 라벨 불일치",
+    "patch": "패치 감지(조치 필요)",
+}
+
+
+def summary_counts(moved: list, warnings: list[dict],
+                   actionable: list[dict]) -> dict:
+    """기계·사람 공용 요약 건수 (071-F). 카테고리는 안정 키 순서 유지."""
+    by_category: dict[str, int] = {}
+    for item in warnings + actionable:
+        cat = str(item.get("category") or "기타")
+        by_category[cat] = by_category.get(cat, 0) + 1
+    return {
+        "moved": len(moved),
+        "actionable": len(actionable),
+        "warnings": len(warnings),
+        "urgent": sum(1 for w in warnings if w.get("level") == "urgent"),
+        "by_category": dict(sorted(by_category.items())),
+    }
+
+
+def summary_lines(moved: list, warnings: list[dict],
+                  actionable: list[dict]) -> list[str]:
+    counts = summary_counts(moved, warnings, actionable)
+    status = ("확인 필요" if (warnings or actionable)
+              else "이상 없음 — 조치 불필요")
+    lines = ["## 한눈에 보기", "",
+             f"- 상태: **{status}**",
+             f"- 자동 수정(쿠폰 강등): {counts['moved']}건",
+             f"- 조치 필요 패치 감지: {counts['actionable']}건",
+             f"- 신선도 경고: {counts['warnings']}건"
+             f" (긴급 {counts['urgent']}건)"]
+    if counts["by_category"]:
+        detail = " · ".join(
+            f"{CATEGORY_LABELS.get(cat, cat)} {n}건"
+            for cat, n in counts["by_category"].items())
+        lines.append(f"- 종류별: {detail}")
+    lines.append("")
+    return lines
+
+
 def detect_http_version(src: dict, fixture_dir: Path | None) -> str | None:
     """auto-sources.json http_version_sources 항목 하나의 버전 문자열."""
     try:
@@ -601,6 +651,7 @@ def main() -> int:
     lines = [f"# 자동 갱신 보고서 — {now.strftime('%Y-%m-%d %H:%M KST')}", "",
              f"<!-- nexa-auto-refresh fingerprint={fp} "
              f"needs_review={int(review)} urgent={urgent} -->", ""]
+    lines += summary_lines(moved, warnings, actionable)
     lines.append("## 자동 수정 (쿠폰 만료 강등)")
     if moved:
         for e in moved:
@@ -613,8 +664,21 @@ def main() -> int:
     lines += [f"- {'[조치 필요] ' if n in act_msgs else ''}{n}"
               for n in detections] or ["- 감지 결과 없음(소스 조회 실패 포함)"]
     lines += ["", "## 신선도 경고 (만료 임박·점검일 경과·라벨 불일치·본문 잔재)"]
-    lines += [f"- [{'긴급' if w['level'] == 'urgent' else '경고'}] "
-              f"{w['message']}" for w in warnings] or ["- 경고 없음"]
+    if warnings:
+        # 071-F: 종류별 소제목으로 묶어 같은 종류를 한 번에 처리하게 합니다.
+        seen_cats: list[str] = []
+        for w in warnings:
+            cat = str(w.get("category") or "기타")
+            if cat not in seen_cats:
+                seen_cats.append(cat)
+        for cat in seen_cats:
+            group = [w for w in warnings
+                     if str(w.get("category") or "기타") == cat]
+            lines.append(f"### {CATEGORY_LABELS.get(cat, cat)} ({len(group)}건)")
+            lines += [f"- [{'긴급' if w['level'] == 'urgent' else '경고'}] "
+                      f"{w['message']}" for w in group]
+    else:
+        lines.append("- 경고 없음")
     if review:
         lines += ["", "## 다음 조치",
                   "- 위 [긴급]/[경고]/[조치 필요] 항목을 확인해 데이터·본문을"
@@ -637,6 +701,7 @@ def main() -> int:
             "generated_at": now.isoformat(), "changed": bool(moved),
             "moved": [e.get("code", "") for e in moved],
             "needs_review": review, "urgent": urgent,
+            "summary": summary_counts(moved, warnings, actionable),
             "fingerprint": fp, "warnings": warnings,
             "actionable": actionable, "detections": detections,
         }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

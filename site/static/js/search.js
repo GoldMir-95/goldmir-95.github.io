@@ -19,6 +19,7 @@
   var MAX_RESULTS = 10;
   var MAX_EXPANDED = 24; /* 070-A '더 보기' 상한 */
   var RECENT_KEY = "nexa:recent-search:v1";
+  var PINNED_KEY = "nexa:pinned-search:v1"; /* 071-A 고정 검색어 */
   var MAX_RECENT = 6;
   var cache = null;
   var pending = null;
@@ -433,6 +434,29 @@
     return normalize(title) === q ? "" : title;
   }
 
+  /* 071-A 검색어 고정(Discord 고정 메시지식) — 고정어는 최근 목록 맨 앞에 남고,
+     전체 지우기·개수 제한에서도 밀려나지 않습니다. 순수 함수로 테스트합니다. */
+  function togglePinnedList(pinned, term) {
+    var list = (Array.isArray(pinned) ? pinned : []).filter(function (x) { return x !== term; });
+    if ((Array.isArray(pinned) ? pinned : []).indexOf(term) === -1 && term) list.unshift(term);
+    return list.slice(0, MAX_RECENT);
+  }
+  function mergeRecent(recent, pinned) {
+    var seen = {}, out = [];
+    (pinned || []).concat(recent || []).forEach(function (term) {
+      if (term && !seen[term]) { seen[term] = true; out.push(term); }
+    });
+    return out;
+  }
+  /* 개수 제한 적용 — 고정어는 항상 남기고 나머지만 최근순으로 채웁니다. */
+  function capRecent(recent, pinned) {
+    var keep = mergeRecent(recent, pinned);
+    var pinnedSet = {};
+    (pinned || []).forEach(function (t) { pinnedSet[t] = true; });
+    var rest = keep.filter(function (t) { return !pinnedSet[t]; });
+    return mergeRecent(rest.slice(0, Math.max(0, MAX_RECENT - (pinned || []).length)), pinned);
+  }
+
   window.__MIRSEARCH__ = {
     filter: filter, normalize: normalize, squish: squish, initials: initials,
     defaults: defaults, score: scoreEntry, suggest: suggest,
@@ -441,6 +465,7 @@
     entryCat: entryCat, catCounts: catCounts, filterByCat: filterByCat,
     recent: { read: readRecent, save: saveRecent, remove: removeRecent, clear: clearRecent },
     highlight: highlight, completionFor: completionFor,
+    togglePinnedList: togglePinnedList, mergeRecent: mergeRecent, capRecent: capRecent,
     MAX_RESULTS: MAX_RESULTS, MAX_EXPANDED: MAX_EXPANDED
   };
 
@@ -476,28 +501,41 @@
     }
   }
 
+  function readPinned() {
+    try {
+      var raw = window.localStorage.getItem(PINNED_KEY);
+      var list = raw ? JSON.parse(raw) : [];
+      return Array.isArray(list) ? list.filter(function (x) { return typeof x === "string"; }) : [];
+    } catch (error) { return []; }
+  }
+  function writeList(key, list) {
+    try {
+      if (list.length) window.localStorage.setItem(key, JSON.stringify(list));
+      else window.localStorage.removeItem(key);
+    } catch (error) {}
+  }
+  function togglePinned(term) {
+    writeList(PINNED_KEY, togglePinnedList(readPinned(), term));
+    renderHomeRecent();
+  }
+
   function saveRecent(term) {
     var value = String(term || "").trim();
     if (value.length < 1) return;
     var list = readRecent().filter(function (x) { return x !== value; });
     list.unshift(value);
-    try {
-      window.localStorage.setItem(RECENT_KEY, JSON.stringify(list.slice(0, MAX_RECENT)));
-    } catch (error) {}
+    writeList(RECENT_KEY, capRecent(list, readPinned()));
     renderHomeRecent();
   }
 
   function removeRecent(term) {
-    var list = readRecent().filter(function (x) { return x !== term; });
-    try {
-      if (list.length) window.localStorage.setItem(RECENT_KEY, JSON.stringify(list));
-      else window.localStorage.removeItem(RECENT_KEY);
-    } catch (error) {}
+    writeList(RECENT_KEY, readRecent().filter(function (x) { return x !== term; }));
+    if (readPinned().indexOf(term) !== -1) togglePinned(term); /* × 는 고정도 함께 해제 */
     renderHomeRecent();
   }
 
   function clearRecent() {
-    try { window.localStorage.removeItem(RECENT_KEY); } catch (error) {}
+    writeList(RECENT_KEY, readPinned()); /* 고정어는 전체 지우기에도 남습니다 */
     renderHomeRecent();
   }
 
@@ -621,6 +659,8 @@
     var labelMore = root.getAttribute("data-label-more") || "";
     var labelGroupMine = root.getAttribute("data-label-group-mine") || "";
     var labelGroupFeatured = root.getAttribute("data-label-group-featured") || "";
+    var labelPin = root.getAttribute("data-label-pin") || "";
+    var labelUnpin = root.getAttribute("data-label-unpin") || "";
     var isInline = !!(root.className && root.className.indexOf("--inline") !== -1);
     var catLabels = {};
     (root.getAttribute("data-cat-labels") || "").split("|").forEach(function (pair) {
@@ -675,7 +715,8 @@
         chips.innerHTML = "";
         return;
       }
-      var recent = readRecent();
+      var pinned = readPinned();
+      var recent = mergeRecent(readRecent(), pinned);
       var html = "";
       if (recent.length) {
         html += '<div class="quick-chips-head"><span>' + escapeHtml(labelRecent) + "</span>" +
@@ -683,8 +724,18 @@
           escapeHtml(labelClear) + "</button></div>" +
           '<div class="quick-chips-row">' +
           recent.map(function (term) {
-            return '<span class="quick-chip-wrap">' +
+            var isPinned = pinned.indexOf(term) !== -1;
+            var pinSvg = '<svg width="11" height="11" viewBox="0 0 24 24" fill="' +
+              (isPinned ? "currentColor" : "none") + '" stroke="currentColor" stroke-width="2" ' +
+              'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+              '<path d="M12 17v5"/><path d="M9 3h6l1 7 3 3H5l3-3z"/></svg>';
+            return '<span class="quick-chip-wrap' + (isPinned ? " is-pinned" : "") + '">' +
               chipHtml(term, ' data-search-chip="' + escapeHtml(term) + '" data-recent="1"') +
+              '<button type="button" class="quick-chip-pin" data-search-pin="' +
+              escapeHtml(term) + '" aria-pressed="' + (isPinned ? "true" : "false") +
+              '" aria-label="' +
+              escapeHtml((isPinned ? labelUnpin : labelPin).replace("{term}", term)) + '">' +
+              pinSvg + '</button>' +
               '<button type="button" class="quick-chip-remove" data-search-remove-recent="' +
               escapeHtml(term) + '" aria-label="' +
               escapeHtml(labelRemoveRecent.replace("{term}", term)) + '">×</button></span>';
@@ -970,7 +1021,12 @@
         if (current.length && active >= 0) {
           event.preventDefault();
           saveRecent(input.value.trim());
-          window.location.href = current[active].url;
+          /* 071-A Ctrl/⌘+Enter — 결과를 새 탭으로(검색 화면 유지) */
+          if (event.ctrlKey || event.metaKey) {
+            window.open(current[active].url, "_blank", "noopener");
+          } else {
+            window.location.href = current[active].url;
+          }
         }
       } else if (event.key === "Escape") {
         /* ESC는 패널만 닫고 검색어 유지 (지우기는 × 버튼) — type=search 의 기본 지우기 동작도 막습니다. */
@@ -990,6 +1046,11 @@
         var node = event.target;
         while (node && node !== chips && node.tagName !== "BUTTON") node = node.parentNode;
         if (!node || node.tagName !== "BUTTON") return;
+        if (node.hasAttribute("data-search-pin")) {
+          togglePinned(node.getAttribute("data-search-pin") || "");
+          renderChips(true, !!(empty && !empty.hidden));
+          return;
+        }
         if (node.hasAttribute("data-search-remove-recent")) {
           removeRecent(node.getAttribute("data-search-remove-recent") || "");
           renderChips(true, !!(empty && !empty.hidden));
@@ -1079,6 +1140,28 @@
       else runQuery(query);
     }
 
+    /* 071-A 히어로 placeholder 순환 — 인기 검색어를 예시로 돌려 보여줍니다.
+       입력·포커스 중, 모션 줄이기 설정, 탭 비활성일 때는 멈춥니다. */
+    if (isInline) {
+      var examples = (root.getAttribute("data-placeholder-examples") || "")
+        .split("|").filter(Boolean);
+      var basePlaceholder = input.getAttribute("placeholder") || "";
+      var reduceMotion = false;
+      try {
+        reduceMotion = !!(window.matchMedia &&
+          window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+      } catch (error) {}
+      if (examples.length && !reduceMotion && typeof setInterval === "function") {
+        var phIndex = -1;
+        setInterval(function () {
+          if (input.value || document.activeElement === input ||
+              (typeof document !== "undefined" && document.hidden)) return;
+          phIndex = (phIndex + 1) % (examples.length + 1);
+          input.setAttribute("placeholder",
+            phIndex === examples.length ? basePlaceholder : examples[phIndex]);
+        }, 3200);
+      }
+    }
     return { root: root, update: runQuery, input: input, refresh: refresh };
   }
 
@@ -1123,7 +1206,7 @@
     var wraps = document.querySelectorAll("[data-home-recent]");
     Array.prototype.forEach.call(wraps, function (wrap) {
       var listEl = wrap.querySelector("[data-home-recent-list]");
-      var recent = readRecent();
+      var recent = mergeRecent(readRecent(), readPinned());
       if (!recent.length) {
         wrap.hidden = true;
         if (listEl) listEl.innerHTML = "";
@@ -1178,7 +1261,7 @@
   /* 069-E 실시간 동기화 — 다른 탭에서 즐겨찾기·최근 방문·최근 검색이 바뀌면 즉시 반영 */
   function syncFromStorage(event) {
     var key = event && event.key;
-    if (key && key !== "nexa:favs:v1" && key !== "nexa:visited:v1" && key !== RECENT_KEY) return;
+    if (key && key !== "nexa:favs:v1" && key !== "nexa:visited:v1" && key !== RECENT_KEY && key !== PINNED_KEY) return;
     renderHomeRecent();
     refreshOpenBoxes();
   }

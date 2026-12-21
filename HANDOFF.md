@@ -1,5 +1,13 @@
 # HANDOFF.md — 다음 AI가 30초 안에 이어받는 문서
 
+## 2026-12-21 · 071 게임별 UI/UX 최적화 통합 (A~F 6묶음)
+
+기준 HEAD `81e8fcb8` (070). 겹침은 `scripts/build.py`(A+F) 1곳, 3-way 병합 충돌 0. 상세는 CHANGELOG 071.
+
+- 검증: build --clean, check_build 오류 0·경고 0(HTML 135), JS 전체, 071 신규 A48·B25·C42·D60·E40·F17 전부 통과, verify_images 오류 0(경고 5: 기존 arc-raiders 4+Pillow 없음). 실브라우저 390/1280 검수 미실시.
+- 기존 069 extra_social_meta 실패는 A/F 통합만으로는 해소 안 됐고, 테스트 호출을 `site.extra_social_meta(...)`로 1줄 고쳐 59건 전부 통과로 해소.
+- 남은 일: 명조 4.0(12-22)·스타레일 4.8(12-23) 개막 후 데이터/티어 갱신, 실버 쿠폰 만료 후 메타/JSON-LD 문구 정리, 제목 70자 초과 19쪽.
+
 ## 2026-12-21 · 070 게임별 UI/UX 최적화 통합 (A~F 6묶음)
 
 기준 HEAD `93102fa2` (069). 겹침은 `scripts/build.py`(A+F) 1곳, 3-way 병합 충돌 0. 상세는 CHANGELOG 070.
