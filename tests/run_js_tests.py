@@ -3702,6 +3702,189 @@ def run_arc_hub_050() -> int:
     return 0 if not problems else 1
 
 
+def run_arc_party_061() -> int:
+    """061 ARC Raiders '같이 할 사람 찾기' 파일럿 카드.
+
+    · 허브 상단(빠른 진입 앞) 큰 카드 · 5개 선택 그룹 · 맵은 허브 맵 데이터와 일치
+    · 선택 조합마다 모집 문구 갱신 · '지금 바로' 30분 뒤 만료 시각·카운트다운
+    · 개인 ID 입력·노출 없음 · 복사 버튼 클립보드 복사 + 피드백
+    """
+    from datetime import datetime, timezone
+
+    problems: list[str] = []
+    arc = (ROOT / "site" / "extra" / "arc-raiders" / "index.html").read_text(encoding="utf-8")
+    m_data = re.search(r'<script id="arc-data" type="application/json">(.*?)</script>', arc, re.S)
+    m_script = re.search(r'<script id="arc-party-script">(.*?)</script>', arc, re.S)
+    if not m_data or not m_script:
+        print("[js] 실패: 061 파티 카드 데이터·스크립트 추출 실패", file=sys.stderr)
+        return 1
+    maps = json.loads(m_data.group(1))["maps"]
+    map_labels = [m.get("ko") or m["n"] for m in maps]
+
+    # ---------------- 정적 계약 ----------------
+    for needle in ('id="party-finder"', 'class="nx-card party-card"', 'id="party-preview"',
+                   'id="party-copy"', 'id="party-status"', 'id="party-timer"',
+                   'onclick="copyParty()"', 'id="pchips-map"', 'id="pchips-purpose"',
+                   'id="pchips-size"', 'id="pchips-start"', 'id="pchips-voice"',
+                   'aria-live="polite"', '개인 ID 없이', 'aria-pressed'):
+        if needle not in arc:
+            problems.append(f"061 파티 카드 누락: {needle}")
+    if 'id="party-finder"' in arc and 'class="quick-entry"' in arc:
+        if arc.index('id="party-finder"') > arc.index('class="quick-entry"'):
+            problems.append("061 파티 카드가 빠른 진입 뒤에 있음(허브 상단 아님)")
+    card_html = ""
+    if 'id="party-finder"' in arc:
+        card_html = arc.split('id="party-finder"', 1)[1].split("</section>", 1)[0]
+        if re.search(r"<(?:input|textarea)\b", card_html, re.I):
+            problems.append("061 파티 카드에 개인 ID 입력 필드가 있음")
+        if re.search(r"(?:discord\.gg|discord\.com|@)", card_html, re.I):
+            problems.append("061 파티 카드에 외부 계정·식별자 요소가 있음")
+    chip_css = re.search(r"\.pchip\s*\{([^}]*)\}", arc)
+    if not chip_css or "min-height: 44px" not in chip_css.group(1):
+        problems.append("061 파티 칩 터치 최소 44px 누락")
+    copy_css = re.search(r"\.party-copy\s*\{([^}]*)\}", arc)
+    if not copy_css or "min-height: 48px" not in copy_css.group(1):
+        problems.append("061 복사 버튼 높이 48px 누락")
+    for size in re.findall(r"\.party-[^{]*\{[^}]*font-size\s*:\s*([0-9.]+)px", arc):
+        if float(size) < 11.5:
+            problems.append(f"061 파티 카드 글자 하한 미달: {size}px")
+    for v in ("var(--panel)", "var(--text)", "var(--gold-2)", "var(--teal)"):
+        if v not in (arc.split("061 파일럿: 같이 할 사람 찾기", 1)[-1].split("</style>", 1)[0] if "061 파일럿: 같이 할 사람 찾기" in arc else ""):
+            problems.append(f"061 파티 카드 테마 변수 누락: {v}")
+
+    # ---------------- 런타임(quickjs) ----------------
+    fixed = int(datetime(2026, 12, 21, 2, 0, 0, tzinfo=timezone.utc).timestamp() * 1000)  # 11:00 KST
+    setup = f"""
+    {PRELUDE}
+    window.__now = {fixed};
+    Date.now = function () {{ return window.__now; }};
+    var __adata = __mkEl("arc-data", "");
+    __adata.textContent = {json.dumps(m_data.group(1))};
+    ["pchips-map", "pchips-purpose", "pchips-size", "pchips-start", "pchips-voice",
+     "party-preview", "party-copy", "party-status", "party-timer"].forEach(function (id) {{ __mkEl(id, ""); }});
+    document.body = {{ appendChild: function () {{}}, removeChild: function () {{}} }};
+    var navigator = {{ clipboard: {{ writeText: function (t) {{
+      window.__copied = t;
+      return {{ then: function (ok) {{ ok(); }} }};
+    }} }} }};
+    function __chips(group) {{ return document.getElementById("pchips-" + group).children; }}
+    function __click(group, id) {{
+      var list = __chips(group);
+      for (var i = 0; i < list.length; i++) {{
+        if (list[i].getAttribute("data-id") === String(id)) {{ list[i]._h.click(); return true; }}
+      }}
+      return false;
+    }}
+    function __pressed(group, id) {{
+      var list = __chips(group);
+      for (var i = 0; i < list.length; i++) {{
+        if (list[i].getAttribute("data-id") === String(id))
+          return list[i].getAttribute("aria-pressed") === "true";
+      }}
+      return null;
+    }}
+    """
+    ctx = quickjs.Context()
+    ctx.eval(setup)
+    ctx.eval(m_script.group(1))
+
+    def ev(js):
+        return ctx.eval(js)
+
+    def preview():
+        return ev("document.getElementById('party-preview').textContent")
+
+    # 5개 그룹 칩: 맵은 허브 맵 데이터 7종과 일치
+    map_js = "JSON.stringify(__chips('map').map(function(b){return [b.getAttribute('data-group'), b.getAttribute('data-id'), b.textContent];}))"
+    got_maps = json.loads(ev(map_js))
+    if [c[2] for c in got_maps] != map_labels:
+        problems.append(f"061 맵 칩이 허브 맵 7종과 불일치: {[c[2] for c in got_maps]} vs {map_labels}")
+    if not all(c[0] == "map" for c in got_maps):
+        problems.append("061 맵 칩 data-group 불일치")
+    expected_groups = {
+        "purpose": ["파밍·루트런", "보스·ARC 처치", "퀘스트·임무", "가벼운 생존"],
+        "size": ["+1명 (2인)", "+2명 (3인)"],
+        "start": ["지금 바로", "오늘 저녁", "시간 조율"],
+        "voice": ["음성 ON", "핑·채팅만", "상관없음"],
+    }
+    for group, labels in expected_groups.items():
+        got = json.loads(ev(f"JSON.stringify(__chips('{group}').map(function(b){{return b.textContent;}}))"))
+        if got != labels:
+            problems.append(f"061 {group} 선택지 불일치: {got} vs {labels}")
+    if ev("document.getElementById('party-timer').hidden") is not False:
+        problems.append("061 '지금 바로' 기본 선택 시 타이머가 보이지 않음")
+
+    tail = "\n같이 하실 분 구해요. 관심 있으면 댓글이나 답글로 알려 주세요."
+    default_text = "[ARC Raiders] 댐 전장 · 파밍·루트런 · +1명 (2인) · 지금 바로 (11:30 만료 · 30분) · 음성 ON" + tail
+    if preview() != default_text:
+        problems.append(f"061 기본 모집 문구 불일치: {preview()!r}")
+    if ev("document.getElementById('party-timer').textContent") != "30:00 남음 · 11:30 만료":
+        problems.append(f"061 기본 만료 표시 불일치: {ev('document.getElementById(\"party-timer\").textContent')!r}")
+    if not (ev("__pressed('map', 0)") is True and ev("__pressed('start', 'now')") is True):
+        problems.append("061 기본 선택 칩 aria-pressed 가 아님")
+
+    # 조합 1: 맵 스페이스포트 · 보스/ARC 처치 · +2명 · 오늘 저녁 · 핑/채팅만
+    for g, i in (("map", "2"), ("purpose", "boss"), ("size", "2"), ("start", "evening"), ("voice", "ping")):
+        if ev(f"__click('{g}', '{i}')") is not True:
+            problems.append(f"061 칩 클릭 실패: {g}={i}")
+    combo1 = "[ARC Raiders] 스페이스포트 · 보스·ARC 처치 · +2명 (3인) · 오늘 저녁 · 핑·채팅만" + tail
+    if preview() != combo1:
+        problems.append(f"061 조합1 문구 불일치: {preview()!r}")
+    if ev("document.getElementById('party-timer').hidden") is not True:
+        problems.append("061 '지금 바로' 외 선택 시 타이머가 숨겨지지 않음")
+    if ev("__pressed('map', 2)") is not True or ev("__pressed('map', 0)") is not False:
+        problems.append("061 맵 선택 변경 aria-pressed 불일치")
+
+    # 조합 2: 맵 푸른 관문 · 퀘스트 · +1명 · 시간 조율 · 상관없음
+    for g, i in (("map", "3"), ("purpose", "quest"), ("size", "1"), ("start", "flex"), ("voice", "any")):
+        ev(f"__click('{g}', '{i}')")
+    combo2 = "[ARC Raiders] 푸른 관문 · 퀘스트·임무 · +1명 (2인) · 시간 조율 · 상관없음" + tail
+    if preview() != combo2:
+        problems.append(f"061 조합2 문구 불일치: {preview()!r}")
+
+    # 조합 3: 가벼운 생존 · 펜돌라 패스 · 지금 바로 → 30분 만료·카운트다운·만료·재선택 갱신
+    ev("__click('map', '6')"); ev("__click('purpose', 'chill')"); ev("__click('start', 'now')")
+    if "[ARC Raiders] 펜돌라 패스 · 가벼운 생존 · +1명 (2인) · 지금 바로 (11:30 만료 · 30분) · 상관없음" not in preview():
+        problems.append(f"061 조합3 '지금 바로' 문구 불일치: {preview()!r}")
+    ev(f"window.__now = {fixed} + 10 * 60 * 1000 + 1000; tickParty();")
+    timer1 = ev("document.getElementById('party-timer').textContent")
+    if timer1 != "19:59 남음 · 11:30 만료":
+        problems.append(f"061 카운트다운 불일치: {timer1!r}")
+    if "지금 바로 (11:30 만료 · 30분)" not in preview():
+        problems.append("061 만료 전 문구가 바뀜")
+    ev(f"window.__now = {fixed} + 31 * 60 * 1000; tickParty();")
+    if "지금 바로 (만료됨)" not in preview():
+        problems.append(f"061 30분 뒤 만료 문구 불일치: {preview()!r}")
+    timer2 = ev("document.getElementById('party-timer').textContent")
+    if "만료됨" not in timer2 or "is-expired" not in ev("document.getElementById('party-timer').className"):
+        problems.append(f"061 만료 타이머 표시 불일치: {timer2!r}")
+    ev("__click('start', 'now')")
+    if "지금 바로 (12:01 만료 · 30분)" not in preview() or "30:00 남음 · 12:01 만료" != ev("document.getElementById('party-timer').textContent"):
+        problems.append(f"061 '지금 바로' 재선택 30분 갱신 실패: {preview()!r} / {ev('document.getElementById(\"party-timer\").textContent')!r}")
+
+    # 개인 ID 미노출: 모든 조합 문구에 @·ID·닉네임·링크 없음
+    for text in (default_text, combo1, combo2, preview()):
+        if re.search(r"@|\bID\b|닉네임|디스코드 태그|discord|https?://", text, re.I):
+            problems.append(f"061 모집 문구에 개인 식별자·링크 노출: {text!r}")
+
+    # 복사 동작 + 피드백
+    ev("window.__copied = ''; copyParty();")
+    copied = ev("window.__copied")
+    if copied != preview():
+        problems.append(f"061 복사된 문구가 미리보기와 다름: {copied!r}")
+    if ev("document.getElementById('party-copy').textContent") != "복사됨 ✓":
+        problems.append(f"061 복사 버튼 피드백 불일치: {ev('document.getElementById(\"party-copy\").textContent')!r}")
+    if "복사했어요" not in ev("document.getElementById('party-status').textContent"):
+        problems.append("061 복사 완료 상태 메시지 누락")
+    if "is-copied" not in ev("document.getElementById('party-copy').className"):
+        problems.append("061 복사 완료 버튼 스타일 클래스 누락")
+
+    print(f"[js] 061 ARC 같이 할 사람 찾기 — 맵 {len(got_maps)}종 · 선택 조합 3종 · 30분 만료 · 복사 확인")
+    for problem in problems:
+        print(f"[js] 실패: {problem}", file=sys.stderr)
+    return 0 if not problems else 1
+
+
 def run_guide_hubs_052b() -> int:
     """052-B 명조·원신·스타레일 초보 가이드 탭 회귀.
 
@@ -3924,6 +4107,7 @@ def main() -> int:
         run_feed_personalization(), run_game_data_v1(), run_pokemon_arc_ux_023a(),
         run_lol_tft_item_names_024a(), run_personal_patterns_045a(), run_arc_hub_050(),
         run_lol_hub_052a(),
+        run_arc_party_061(),
         run_guide_hubs_052b(), run_guide_hubs_060d(),
     ]
     if any(codes):
