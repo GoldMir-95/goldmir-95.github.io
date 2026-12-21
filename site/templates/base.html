@@ -48,7 +48,7 @@
     <div class="nx-utils">
       <button class="nx-chip nx-search-btn" type="button" data-search-open aria-label="{{SEARCH_LABEL}}">
         <svg class="nx-ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-        <span class="nx-search-label">{{SEARCH_LABEL}}</span>
+        <span class="nx-search-label">{{SEARCH_LABEL}}</span><kbd class="nx-kbd" aria-hidden="true">Ctrl K</kbd>
       </button>
       <button class="nx-icon-btn nx-theme-btn" type="button" data-theme-toggle aria-label="{{THEME_LABEL}}" title="{{THEME_LABEL}}" aria-pressed="true">
         <svg class="nx-theme-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
@@ -99,7 +99,11 @@
           data-label-load-failed="{{SEARCH_LOAD_FAILED}}"
           data-label-my="{{SEARCH_MY_LABEL}}"
           data-label-visited="{{SEARCH_VISITED_LABEL}}"
-          data-label-retry="{{SEARCH_RETRY}}">
+          data-label-retry="{{SEARCH_RETRY}}"
+          data-label-count="{{SEARCH_COUNT}}"
+          data-label-filter-all="{{SEARCH_FILTER_ALL}}"
+          data-label-remove-recent="{{SEARCH_REMOVE_RECENT}}"
+          data-cat-labels="{{SEARCH_CAT_LABELS}}">
       <label class="visually-hidden" for="q-overlay">{{SEARCH_LABEL}}</label>
       <div class="quick-search-field">
         <span class="quick-search-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
@@ -111,6 +115,7 @@
       <p class="quick-search-hint">{{SEARCH_HINT}}</p>
       <div class="quick-search-panel" data-search-panel>
         <div class="quick-search-chips" data-search-chips hidden></div>
+        <div class="quick-search-filters" data-search-filters hidden></div>
         <p class="quick-search-status" data-search-status hidden>{{SEARCH_LOADING}}</p>
         <ul class="quick-search-list" id="q-overlay-results" role="listbox" aria-label="{{SEARCH_RESULTS_LABEL}}" data-search-results></ul>
         <p class="quick-search-empty" data-search-empty hidden>{{SEARCH_EMPTY}}</p>

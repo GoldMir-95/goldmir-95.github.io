@@ -541,6 +541,32 @@
     color: #5f4512;
     background: radial-gradient(circle at 32% 20%, color-mix(in srgb, var(--gold) 26%, #ffffff), #f1ead9 78%);
   }
+
+  /* ===== 065-C ARC UX: 프리셋·초기화·비교 트레이·상세 ===== */
+  .preset-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 10px 14px 2px; }
+  .preset-bar .lb { font-size: 11.5px; font-weight: 800; letter-spacing: .06em; color: var(--text-3); }
+  .chip { min-height: 36px; }
+  .chip.preset[aria-pressed="true"] { color: #fff; background: var(--gold); border-color: var(--gold); }
+  html[data-theme="light"] .chip.preset[aria-pressed="true"] { color: #fff; }
+  .f-reset { margin-left: auto; min-height: 36px; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--panel-2); color: var(--gold-2); font-size: 12px; font-weight: 800; }
+  .cmp-tray.is-empty { padding-block: 7px; }
+  .cmp-tray.is-empty .cmp-head strong, .cmp-tray.is-empty .cmp-empty { display: inline; }
+  .cmp-tray.is-empty .cmp-empty { padding: 0 0 0 8px; }
+  .cmp-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .cmp-table { min-width: 420px; }
+  .cmp-x { margin-left: 4px; width: 26px; height: 26px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel-2); color: var(--text-2); font-weight: 800; vertical-align: middle; }
+  .cmpbtn { min-height: 36px; min-width: 44px; }
+  .empty .f-reset { margin: 10px auto 0; display: block; }
+  .m-stats .stat-bar { margin-top: 5px; }
+  .m-similar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 5px; }
+  .m-similar button { min-height: 36px; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel-2); color: var(--text-2); font-size: 12px; font-weight: 700; }
+  .m-similar button:hover { color: var(--gold-2); border-color: var(--line-2); }
+  .m-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .m-actions .btn { min-height: 44px; }
+  @media (max-width: 560px) {
+    .wthead, .wrow { grid-template-columns: minmax(0,1fr) 68px 46px; }
+    .f-reset { margin-left: 0; }
+  }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -613,12 +639,14 @@
           <small>행은 상세 · 오른쪽 ＋ 비교는 비교 담기</small>
           <span class="nx-sp count-note" id="wcount">26종</span>
         </div>
+        <div class="preset-bar" id="f-preset" role="group" aria-label="목적별 빠른 필터"></div>
         <div class="fbar">
           <div class="fgroup" id="f-range" role="group" aria-label="사거리 필터"></div>
           <div class="fgroup" id="f-class" role="group" aria-label="클래스 필터"></div>
           <div class="fgroup" id="f-ammo" role="group" aria-label="탄약 필터"></div>
           <div class="fgroup" id="f-armor" role="group" aria-label="ARC 장갑판 효과성 필터"></div>
           <div class="fgroup" id="f-sort" role="group" aria-label="정렬"></div>
+          <button type="button" class="f-reset" id="f-reset" onclick="resetFilters()" hidden>필터 초기화</button>
           <label class="search">
             <span aria-hidden="true">⌕</span>
             <input id="wq" type="search" placeholder="무기 이름 (anvil, 렌…) " aria-label="무기 검색" aria-describedby="cmp-help" autocomplete="off">
@@ -628,9 +656,10 @@
           <div class="cmp-head">
             <strong>무기 비교</strong>
             <span class="count-note" id="cmp-help">오른쪽 ＋ 비교 버튼으로 최대 3정까지 담습니다<span class="kbd-only"> · 키보드: 행에서 Tab → ＋ 비교 버튼 → Enter·Space (검색창 Enter로는 담기지 않습니다)</span></span>
+            <button type="button" class="btn" onclick="copyCmp()" id="cmp-copy" hidden>비교 복사</button>
             <button type="button" class="btn" onclick="clearCmp()" id="cmp-clear" hidden>비우기</button>
           </div>
-          <p class="cmp-empty" id="cmp-empty">아직 담은 무기가 없습니다.</p>
+          <p class="cmp-empty" id="cmp-empty">행 오른쪽 ＋비교로 최대 3정까지 나란히 봅니다.</p>
           <div id="cmp-body"></div>
           <p class="sr-only" id="cmp-live" role="status" aria-live="polite"></p>
         </div>
@@ -1152,7 +1181,7 @@
     ]}
   ];
 
-  var state = { tab: 'weapons', range: '전체', cls: '전체', ammo: '전체', armor: '전체', q: '', cmp: [], arcCat: 'all', sort: '기본' };
+  var state = { tab: 'weapons', range: '전체', cls: '전체', ammo: '전체', armor: '전체', q: '', cmp: [], arcCat: 'all', sort: '기본', preset: 'all' }; /* 065-C */
 
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   function rarCls(r) { return r === 'Common' ? 'c' : r === 'Uncommon' ? 'u' : r === 'Rare' ? 'r' : r === 'Epic' ? 'e' : 'l'; }
@@ -1189,6 +1218,15 @@
   function sortWeapons(list, sort) {
     var arr = list.slice();
     if (sort === '기본') return arr;
+    /* 065-C: 티어표인데 티어순 정렬이 없었음 */
+    if (sort === 'PvE티어순' || sort === 'PvP티어순') {
+      var tk = sort === 'PvE티어순' ? 'pve' : 'pvp';
+      var tr = { S: 0, A: 1, B: 2, C: 3, D: 4, F: 5 };
+      return arr.sort(function (a, b) {
+        var d = (tr[a[tk]] == null ? 9 : tr[a[tk]]) - (tr[b[tk]] == null ? 9 : tr[b[tk]]);
+        return d || ((numOf(b.dmg) || 0) - (numOf(a.dmg) || 0));
+      });
+    }
     var key = { '피해순':'dmg', '연사순':'rpm', '사거리순':'range', '탄창순':'mag' }[sort];
     if (!key) return arr;
     return arr.sort(function (a, b) {
@@ -1281,15 +1319,34 @@
       var label = a === '전체' ? '전체' : ARMOR_LABEL[a].replace('장갑에 ', '');
       return '<button type="button" class="chip" aria-pressed="' + (state.armor === a) + '" onclick="setArmor(\'' + a + '\')">' + label + '</button>';
     }).join('');
-    var sorts = ['기본', '피해순', '연사순', '사거리순', '탄창순'];
+    var sorts = ['기본', 'PvE티어순', 'PvP티어순', '피해순', '연사순', '사거리순', '탄창순'];
     document.getElementById('f-sort').innerHTML = '<span class="lb">정렬</span>' + sorts.map(function (x) {
       return '<button type="button" class="chip" aria-pressed="' + (state.sort === x) + '" onclick="setSort(\'' + x + '\')">' + x + '</button>';
     }).join('');
+    /* 065-C: 목적 프리셋 한 줄 + 활성 필터가 있을 때만 초기화 노출 */
+    var presets = [['all', '전체'], ['pve', 'PvE 강함 S·A'], ['pvp', 'PvP 강함 S·A'], ['armor', '장갑 잘 뚫음'], ['beginner', '초보 무난']];
+    document.getElementById('f-preset').innerHTML = '<span class="lb">빠른 선택</span>' + presets.map(function (p) {
+      return '<button type="button" class="chip preset" aria-pressed="' + (state.preset === p[0]) + '" onclick="setPreset(\'' + p[0] + '\')">' + p[1] + '</button>';
+    }).join('');
+    var active = state.preset !== 'all' || state.range !== '전체' || state.cls !== '전체' || state.ammo !== '전체' || state.armor !== '전체' || state.sort !== '기본' || !!state.q.trim();
+    document.getElementById('f-reset').hidden = !active;
+  }
+  function setPreset(p) { state.preset = p; buildFilters(); renderWeapons(); }
+  function resetFilters() {
+    state.preset = 'all'; state.range = '전체'; state.cls = '전체'; state.ammo = '전체';
+    state.armor = '전체'; state.sort = '기본'; state.q = '';
+    var q = document.getElementById('wq'); if (q) q.value = '';
+    buildFilters(); renderWeapons();
   }
 
   function filtered() {
     var q = state.q.trim().toLowerCase();
     return W.filter(function (w) {
+      /* 065-C 프리셋: 초보 무난 = PvE S·A 이면서 Common·Uncommon(구하기 쉬움) */
+      if (state.preset === 'pve' && !(w.pve === 'S' || w.pve === 'A')) return false;
+      if (state.preset === 'pvp' && !(w.pvp === 'S' || w.pvp === 'A')) return false;
+      if (state.preset === 'armor' && AMMO[w.ammo].armor !== 'hi') return false;
+      if (state.preset === 'beginner' && !((w.pve === 'S' || w.pve === 'A') && (w.rar === 'Common' || w.rar === 'Uncommon'))) return false;
       if (state.cls !== '전체' && w.cls !== state.cls) return false;
       if (state.ammo !== '전체' && w.ammo !== state.ammo) return false;
       if (state.armor !== '전체' && AMMO[w.ammo].armor !== state.armor) return false;
@@ -1331,7 +1388,7 @@
     document.getElementById('wcount').textContent = list.length + ' / ' + W.length + '종';
     var box = document.getElementById('wrows');
     if (!list.length) {
-      box.innerHTML = '<p class="empty">조건에 맞는 무기가 없습니다. 필터를 하나씩 풀어 보세요.</p>';
+      box.innerHTML = '<div class="empty">조건에 맞는 무기가 없습니다.<button type="button" class="f-reset" onclick="resetFilters()">필터 초기화</button></div>';
       return;
     }
     box.innerHTML = list.map(function (w) {
@@ -1365,6 +1422,12 @@
     var clear = document.getElementById('cmp-clear');
     var picked = state.cmp.map(function (n) { return W.filter(function (w) { return w.n === n; })[0]; }).filter(Boolean);
     clear.hidden = !picked.length;
+    /* 065-C: 빈 트레이는 한 줄로, 개수·복사 버튼 표시 */
+    var tray = document.getElementById('cmp-tray');
+    if (tray && tray.classList) tray.classList.toggle('is-empty', !picked.length);
+    var copy = document.getElementById('cmp-copy'); if (copy) copy.hidden = picked.length < 2;
+    var head = document.querySelector('#cmp-tray .cmp-head strong');
+    if (head) head.textContent = picked.length ? '무기 비교 ' + picked.length + '/3' : '무기 비교';
     if (!picked.length) {
       empty.hidden = false; body.innerHTML = '';
       return;
@@ -1382,16 +1445,35 @@
       ['개조 슬롯', function (w) { return w.slots.length ? w.slots.length + '개' : '없음'; }],
       ['탄약 무게', function (w) { return AMMO[w.ammo].w + '/발 · 스택 ' + AMMO[w.ammo].stack + '발'; }]
     ];
-    var html = '<table class="cmp-table"><thead><tr><th>항목</th>'
-      + picked.map(function (w) { return '<th>' + weaponIcon(w, 'weapon-icon--sm') + esc(w.n) + '</th>'; }).join('') + '</tr></thead><tbody>'
+    var html = '<div class="cmp-scroll"><table class="cmp-table"><thead><tr><th>항목</th>'
+      + picked.map(function (w) { return '<th>' + weaponIcon(w, 'weapon-icon--sm') + esc(w.n) + '<button type="button" class="cmp-x" aria-label="' + esc(w.n) + ' 비교에서 빼기" onclick="toggleCmp(\'' + esc(w.n) + '\')">×</button></th>'; }).join('') + '</tr></thead><tbody>'
       + rows.map(function (r) {
         var win = r[2] ? cmpWinner(picked, r[2]) : null;
         return '<tr><td>' + r[0] + '</td>' + picked.map(function (w) {
           return '<td' + (win === w.n ? ' class="cmp-win" title="이 항목 우세"' : '') + '>' + r[1](w) + '</td>';
         }).join('') + '</tr>';
       }).join('')
-      + '</tbody></table>';
+      + '</tbody></table></div>';
     body.innerHTML = html;
+  }
+  /* 065-C: 비교 목록 저장·복원 + 텍스트 복사 */
+  var CMP_KEY = 'nexa:arc:cmp:v1';
+  function saveCmp() { try { localStorage.setItem(CMP_KEY, JSON.stringify(state.cmp)); } catch (e) {} }
+  function loadCmp() {
+    try {
+      var raw = JSON.parse(localStorage.getItem(CMP_KEY) || '[]');
+      if (Array.isArray(raw)) state.cmp = raw.filter(function (n) { return W.some(function (w) { return w.n === n; }); }).slice(0, 3);
+    } catch (e) { state.cmp = []; }
+  }
+  function copyCmp() {
+    var picked = state.cmp.map(function (n) { return W.filter(function (w) { return w.n === n; })[0]; }).filter(Boolean);
+    var text = picked.map(function (w) {
+      return w.n + ' · PvE ' + w.pve + '/PvP ' + w.pvp + ' · 피해 ' + w.dmg + ' · 연사 ' + w.rpm + ' · 탄창 ' + w.mag + ' · 사거리 ' + rangeText(w).replace(/<[^>]+>/g, '');
+    }).join('\n');
+    var live = document.getElementById('cmp-live');
+    if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { if (live) live.textContent = '비교 내용을 복사했습니다'; }, function () { if (live) live.textContent = '복사에 실패했습니다'; });
+    } else if (live) live.textContent = '이 브라우저에서는 복사를 지원하지 않습니다';
   }
 
   function toggleCmp(n) {
@@ -1404,6 +1486,7 @@
     } else {
       state.cmp.splice(i, 1);
     }
+    saveCmp();
     renderWeapons(); renderCmp();
     var live = document.getElementById('cmp-live');
     if (live) {
@@ -1416,7 +1499,7 @@
     if (target && target.focus) { try { target.focus(); } catch (e) {} }
   }
   function clearCmp() {
-    state.cmp = [];
+    state.cmp = []; saveCmp();
     renderWeapons(); renderCmp();
     var live = document.getElementById('cmp-live');
     if (live) live.textContent = '비교 목록을 비움';
@@ -1427,6 +1510,13 @@
   function setArmor(a) { state.armor = a; buildFilters(); renderWeapons(); }
   function setSort(x) { state.sort = x; buildFilters(); renderWeapons(); }
 
+  /* 065-C: 상세에서 바로 로드아웃 주무기로 */
+  function planWith(n) {
+    var sel = document.getElementById('pl-w1');
+    if (sel) sel.value = n;
+    closeModal(); setTab('planner');
+    if (typeof onPlan === 'function') onPlan();
+  }
   /* ---------------- 상세 모달 ---------------- */
   function openDetail(n) {
     var w = W.filter(function (x) { return x.n === n; })[0];
@@ -1441,10 +1531,10 @@
       + '<button type="button" class="m-close" onclick="closeModal()" aria-label="닫기">✕</button></div>'
       + '<div class="m-body">'
       + '<div class="m-stats">'
-      + '<div><span>피해</span><b>' + esc(w.dmg) + '</b></div>'
-      + '<div><span>연사</span><b>' + esc(w.rpm) + '</b></div>'
-      + '<div><span>탄창</span><b>' + esc(w.mag) + '</b></div>'
-      + '<div><span>사거리</span><b>' + (rg.text === '—' ? rg.band + ' 추정' : rg.text) + '</b></div>'
+      + '<div><span>피해</span><b>' + esc(w.dmg) + '</b>' + statBar(numOf(w.dmg), 100) + '</div>'
+      + '<div><span>연사</span><b>' + esc(w.rpm) + '</b>' + statBar(numOf(w.rpm), 1000) + '</div>'
+      + '<div><span>탄창</span><b>' + esc(w.mag) + '</b>' + statBar(numOf(w.mag), 60) + '</div>'
+      + '<div><span>사거리</span><b>' + (rg.text === '—' ? rg.band + ' 추정' : rg.text) + '</b>' + statBar(w.range, 85) + '</div>'
       + '<div><span>헤드 피해</span><b>' + esc(w.head) + '</b></div>'
       + '<div><span>관통</span><b style="font-size:11.5px">' + AMMO[w.ammo].pen + '</b></div>'
       + '<div><span>PvE 티어</span><b><span class="tt ' + ttCls(w.pve) + '">' + w.pve + '</span></b></div>'
@@ -1461,8 +1551,15 @@
       + parts.map(function (p) { return '<li>' + partIcon(p[0], p[1].split('· ')[1] ? p[1].split('· ')[1].split(' —')[0] : p[1]) + '<span>' + esc(p[1]) + '</span></li>'; }).join('')
       + '</ul></div>'
       + '<p class="note">소음을 줄이고 싶으면 머즐 슬롯에 ' + partIcon('silencer_ii', 'Silencer II', 'part-icon--inline') + 'Silencer II(소음 -40%)를, 반동보다 기동이 중요하면 개머리판에 ' + partIcon('lightweight_stock', 'Lightweight Stock', 'part-icon--inline') + 'Lightweight Stock(ADS 200%↑)을 씁니다. 파츠는 Gunsmith에서 만들고 자유롭게 탈착됩니다.</p>'
+      + '<div><p class="m-sub">같은 ' + esc(w.cls) + ' 다른 무기</p><div class="m-similar">'
+      + W.filter(function (x) { return x.cls === w.cls && x.n !== w.n; })
+          .sort(function (a, b) { return 'SABCD'.indexOf(a.pve) - 'SABCD'.indexOf(b.pve); }).slice(0, 4)
+          .map(function (x) { return '<button type="button" onclick="openDetail(\'' + esc(x.n) + '\')">' + esc(x.n) + ' · PvE ' + x.pve + '</button>'; }).join('')
+      + '</div></div>'
+      + '<div class="m-actions">'
       + '<button type="button" class="btn btn-accent" aria-pressed="' + (state.cmp.indexOf(w.n) >= 0) + '" onclick="toggleCmp(\'' + w.n + '\');closeModal();setTab(\'weapons\')">' + (state.cmp.indexOf(w.n) >= 0 ? '비교에서 빼기' : '비교에 담기') + '</button>'
-      + '</div>';
+      + '<button type="button" class="btn" onclick="planWith(\'' + esc(w.n) + '\')">로드아웃 주무기로</button>'
+      + '</div></div>';
     document.getElementById('modal-box').innerHTML = h;
     document.getElementById('modal').classList.add('open');
     document.body.style.overflow = 'hidden';
@@ -1843,7 +1940,7 @@
   } catch (e) {}
 
   var qEl = document.getElementById('wq');
-  qEl.addEventListener('input', function (e) { state.q = e.target.value; renderWeapons(); });
+  qEl.addEventListener('input', function (e) { state.q = e.target.value; buildFilters(); renderWeapons(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
 
   applyShieldIcons(); // 허브 이미지 도착 전에는 no-op, 도착 후 ensureHubImages 가 다시 적용
@@ -1860,6 +1957,7 @@
     renderCmp();
     renderPlanSum();
   });
+  loadCmp(); /* 065-C */
   buildFilters();
   renderWeapons();
   renderCmp();
@@ -1901,7 +1999,7 @@
   window.addEventListener('hashchange', function () { routeHash(true); });
 
   window.setRange = setRange; window.setClass = setClass; window.setAmmo = setAmmo; window.setArmor = setArmor; window.setSort = setSort;
-  window.toggleCmp = toggleCmp; window.clearCmp = clearCmp;
+  window.toggleCmp = toggleCmp; window.clearCmp = clearCmp; window.copyCmp = copyCmp; window.setPreset = setPreset; window.resetFilters = resetFilters; window.planWith = planWith;
   window.openDetail = openDetail; window.closeModal = closeModal;
   window.setTab = setTab; window.toggleTheme = toggleTheme;
   window.onPlan = onPlan; window.resetPlan = resetPlan; window.applyBeginner = applyBeginner; window.applyPreset = applyPreset;

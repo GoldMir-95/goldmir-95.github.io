@@ -1652,6 +1652,12 @@ class Site:
             "SEARCH_POPULAR_LABEL": esc(self.P.get("search.popular", lang)),
             "SEARCH_CLEAR_ALL": esc(self.P.get("search.recent.clear", lang)),
             "SEARCH_TIP": esc(self.P.get("search.tip", lang)),
+            "SEARCH_COUNT": esc(self.P.get("search.count", lang)),
+            "SEARCH_FILTER_ALL": esc(self.P.get("search.filter.all", lang)),
+            "SEARCH_REMOVE_RECENT": esc(self.P.get("search.recent.remove", lang)),
+            "SEARCH_CAT_LABELS": "|".join(
+                f"{cat}:{esc(self.P.get(f'search.cat.{cat}', lang))}"
+                for cat in ("game", "tool", "stats", "guide", "character", "related")),
             "SKIP": esc(self.P.get("a11y.skip", lang)),
             "SUBNAV": self.subnav(lang, game, page) if game else "",
             "BREADCRUMB": self.breadcrumb(lang, game, page),
@@ -1743,7 +1749,11 @@ class Site:
             data-label-load-failed="{esc(self.P.get('search.load_failed', lang))}"
             data-label-my="{esc(self.P.get('hub.fav.title', lang))}"
             data-label-visited="{esc(self.P.get('hub.recent.title', lang))}"
-            data-label-retry="{esc(self.P.get('search.retry', lang))}">
+            data-label-retry="{esc(self.P.get('search.retry', lang))}"
+            data-label-count="{esc(self.P.get('search.count', lang))}"
+            data-label-filter-all="{esc(self.P.get('search.filter.all', lang))}"
+            data-label-remove-recent="{esc(self.P.get('search.recent.remove', lang))}"
+            data-cat-labels="{'|'.join(f"{cat}:{esc(self.P.get(f'search.cat.{cat}', lang))}" for cat in ('game', 'tool', 'stats', 'guide', 'character', 'related'))}">
         <label class="visually-hidden" for="q-{variant}">{label}</label>
         <div class="quick-search-field">
           <span class="quick-search-icon" aria-hidden="true"><svg class="nx-svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
@@ -1754,6 +1764,7 @@ class Site:
         <p class="quick-search-hint">{hint}</p>
         <div class="quick-search-panel" data-search-panel hidden>
           <div class="quick-search-chips" data-search-chips hidden></div>
+          <div class="quick-search-filters" data-search-filters hidden></div>
           <p class="quick-search-status" data-search-status hidden>{esc(self.P.get("search.loading", lang))}</p>
           <ul class="quick-search-list" id="q-{variant}-results" role="listbox" aria-label="{esc(self.P.get('search.results', lang))}" data-search-results></ul>
           <div class="quick-search-empty" data-search-empty hidden>{empty}</div>
@@ -2369,6 +2380,22 @@ class Site:
             f'{"".join(cards)}</nav>'
         )
 
+    def hot_strip(self, lang: str) -> str:
+        """히어로 검색 아래 인기 검색 순위 스트립 — 탭 한 번으로 검색 실행(065-A).
+
+        실시간 집계가 아니라 기존 인기 검색어(search.pop.*)를 순위 칩으로 노출합니다."""
+        flame = ('<svg class="nx-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" '
+                 'stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" '
+                 'aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>')
+        items = "".join(
+            f'<li><button class="hub-hot-chip" type="button" data-hot-term="{esc(self.P.get(f"search.pop.{n}", lang))}">'
+            f'<b class="hub-hot-rank" aria-hidden="true">{n}</b>{esc(self.P.get(f"search.pop.{n}", lang))}</button></li>'
+            for n in range(1, 6))
+        label = esc(self.P.get("search.popular", lang))
+        return (f'<nav class="hub-hot" aria-label="{label}">'
+                f'<span class="hub-hot-label">{flame}{label}</span>'
+                f'<ol class="hub-hot-list">{items}</ol></nav>')
+
     def popular_section(self, lang: str) -> str:
         """추천 게임 허브 — 첫 화면에서 큰 대표 이미지·게임명·장르/상태·핵심 기능 칩·즐겨찾기 버튼으로 바로 탐색합니다."""
         cards = []
@@ -2681,6 +2708,7 @@ class Site:
             fold_limit=3,
         )
         hero_sc = self.hero_shortcuts(lang)
+        hot = self.hot_strip(lang)
         return f"""
 <section class="hero hero--hub">
   <div class="wrap">
@@ -2688,6 +2716,7 @@ class Site:
       <div class="hub-hero-main">
         <h1><span class="h1-name">{esc(self.P.get('hub.title_accent', lang))}</span><span class="h1-line">{esc(self.P.get('hub.title', lang))}</span></h1>
         {search}
+        {hot}
       </div>
       {hero_sc}
     </div>
@@ -3853,15 +3882,37 @@ class Site:
     def related_guides(self, guide: Guide, limit: int = 3) -> list[Guide]:
         """같은 게임 가이드만 관련 글로 — 게임 없는 글은 최신 글에서(062-B).
 
-        063-A: 최신순만으로는 주제가 먼 글이 붙어, 공통 태그가 많은 글을
-        먼저 보여 줍니다(동점이면 기존 최신순 유지).
+        063-A: 공통 태그가 많은 글을 먼저 보여 줍니다.
+        065-G: 태그만 보면 인기 글 몇 편에 링크가 몰리고(최대 10개) 받는
+        링크가 0개인 글이 생겨, 이미 배정된 링크 수만큼 감점해 내부링크를
+        고르게 나눕니다(결정적 탐욕 배정, 언어와 무관하게 같은 결과).
+        같은 게임 글이 모자란 단일 글 그룹(GTA 6 등)은 게임 없는 일반
+        가이드로 채워 관련 글 블록이 비지 않게 합니다.
         """
-        group = self.guide_game_slug(guide)
-        pool = [g for g in self.guides if g.slug != guide.slug
-                and (group is None or self.guide_game_slug(g) == group)]
-        tags = set(guide.tags)
-        pool.sort(key=lambda g: -len(tags & set(g.tags)))
-        return pool[:limit]
+        cache = getattr(self, "_related_guides_cache", None)
+        if cache is None:
+            cache = {}
+            indegree: dict[str, int] = {}
+            order = {g.slug: i for i, g in enumerate(self.guides)}
+            for src in self.guides:
+                group = self.guide_game_slug(src)
+                pool = [g for g in self.guides if g.slug != src.slug
+                        and (group is None or self.guide_game_slug(g) == group)]
+                if len(pool) < 3:
+                    # 채움 후보는 전체 가이드 — 태그 겹침 정렬이 release·
+                    # platform 같은 공통 주제로 골라 줍니다.
+                    pool += [g for g in self.guides
+                             if g.slug != src.slug and g not in pool]
+                tags = set(src.tags)
+                pool.sort(key=lambda g: (
+                    indegree.get(g.slug, 0) - 1.5 * len(tags & set(g.tags)),
+                    order[g.slug]))
+                picked = pool[:3]
+                cache[src.slug] = picked
+                for g in picked:
+                    indegree[g.slug] = indegree.get(g.slug, 0) + 1
+            self._related_guides_cache = cache
+        return cache.get(guide.slug, [])[:limit]
 
     def guide_index_faq(self, lang: str) -> list[dict]:
         """063-A: 가이드 목록 FAQ — 화면과 FAQPage JSON-LD 가 같은 문장."""
@@ -4518,8 +4569,13 @@ class Site:
             for guide in self.guides:
                 urls = self.url_by_lang(lambda other, g=guide: self.guide_url(other, g))
                 scripts = analytics or ""
+                # 065-G: 긴 가이드 제목은 검색 결과에서 잘리므로, 62자를
+                # 넘으면 사이트명 접미사를 빼 핵심 키워드가 먼저 보이게 합니다.
+                guide_title = guide.title(lang)
+                if len(guide_title) + len(self.site_name) + 3 <= 62:
+                    guide_title = f"{guide_title} · {self.site_name}"
                 html_out = self.render_page(lang=lang, game=None, page="guide",
-                                            title=f"{guide.title(lang)} · {self.site_name}",
+                                            title=guide_title,
                                             description=self.meta_description(guide.summary(lang)), body=self.guide_body(guide, lang),
                                             scripts=scripts, jsonld=self.guide_jsonld(guide, lang), urls=urls)
                 self.write(self.html_rel(urls[lang]), html_out)
