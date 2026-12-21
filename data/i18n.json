@@ -3029,29 +3029,29 @@
       "zh-Hant": "熱門搜尋"
     },
     "search.pop.1": {
-      "ko": "롤 증바람",
-      "en": "LoL mayhem",
-      "zh-Hant": "LoL 大亂鬥"
+      "ko": "명조 4.0",
+      "en": "WuWa 4.0",
+      "zh-Hant": "鳴潮 4.0"
     },
     "search.pop.2": {
-      "ko": "포켓몬 상성",
-      "en": "Pokémon type chart",
-      "zh-Hant": "寶可夢 相性"
+      "ko": "스타레일 4.8",
+      "en": "Star Rail 4.8",
+      "zh-Hant": "星穹鐵道 4.8"
     },
     "search.pop.3": {
-      "ko": "실버 팰리스",
-      "en": "Silver Palace",
-      "zh-Hant": "白銀之城"
+      "ko": "원신 7.3",
+      "en": "Genshin 7.3",
+      "zh-Hant": "原神 7.3"
     },
     "search.pop.4": {
-      "ko": "원신",
-      "en": "Genshin Impact",
-      "zh-Hant": "原神"
+      "ko": "LoL",
+      "en": "LoL",
+      "zh-Hant": "LoL"
     },
     "search.pop.5": {
-      "ko": "무한대",
-      "en": "ANANTA",
-      "zh-Hant": "無限大"
+      "ko": "쿠폰",
+      "en": "Gift codes",
+      "zh-Hant": "兌換碼中心"
     },
     "search.clear_query": {
       "ko": "검색어 지우기",
@@ -3122,6 +3122,81 @@
       "ko": "게임·도구 검색",
       "en": "Search games & tools",
       "zh-Hant": "搜尋遊戲與工具"
+    },
+    "hub.flow.rank.title": {
+      "ko": "내 게임 우선 랭킹",
+      "en": "My games first",
+      "zh-Hant": "我的遊戲優先排行"
+    },
+    "hub.flow.rank.aria": {
+      "ko": "게임 랭킹",
+      "en": "Game ranking",
+      "zh-Hant": "遊戲排行"
+    },
+    "hub.flow.rank.sub_mine": {
+      "ko": "내 게임 우선",
+      "en": "Your games first",
+      "zh-Hant": "你的遊戲優先"
+    },
+    "hub.flow.rank.sub_popular": {
+      "ko": "인기 게임",
+      "en": "Popular games",
+      "zh-Hant": "熱門遊戲"
+    },
+    "hub.flow.rank.badge_mine": {
+      "ko": "★ 내 게임",
+      "en": "★ My game",
+      "zh-Hant": "★ 我的遊戲"
+    },
+    "hub.flow.rank.badge_visited": {
+      "ko": "최근 방문",
+      "en": "Recent",
+      "zh-Hant": "最近瀏覽"
+    },
+    "hub.flow.rank.badge_popular": {
+      "ko": "인기",
+      "en": "Popular",
+      "zh-Hant": "熱門"
+    },
+    "hub.flow.rank.all_link": {
+      "ko": "전체 랭킹",
+      "en": "All games",
+      "zh-Hant": "全部排行"
+    },
+    "hub.flow.quick.title": {
+      "ko": "빠른 이동",
+      "en": "Quick jump",
+      "zh-Hant": "快速前往"
+    },
+    "hub.flow.quick.aria": {
+      "ko": "빠른 이동",
+      "en": "Quick jump",
+      "zh-Hant": "快速前往"
+    },
+    "hub.flow.quick.coupon_today": {
+      "ko": "오늘 마감 쿠폰 {n}",
+      "en": "Codes ending today {n}",
+      "zh-Hant": "今日到期兌換碼 {n}"
+    },
+    "hub.flow.quick.events_today": {
+      "ko": "오늘 일정 {n}",
+      "en": "Today {n}",
+      "zh-Hant": "今日行程 {n}"
+    },
+    "hub.flow.quick.events_live": {
+      "ko": "진행 중 이벤트 {n}",
+      "en": "Ongoing events {n}",
+      "zh-Hant": "進行中活動 {n}"
+    },
+    "hub.flow.quick.news_today": {
+      "ko": "오늘 소식 {n}",
+      "en": "Today's news {n}",
+      "zh-Hant": "今日消息 {n}"
+    },
+    "hub.flow.quick.tasks_left": {
+      "ko": "남은 숙제 {n}",
+      "en": "Tasks left {n}",
+      "zh-Hant": "剩餘任務 {n}"
     },
     "hub.fav.title": {
       "ko": "내 게임",
