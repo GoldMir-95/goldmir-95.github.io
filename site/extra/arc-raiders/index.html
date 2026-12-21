@@ -582,6 +582,39 @@
   .arc-search input { min-height: 36px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--panel-2); color: var(--text); font-size: 13px; min-width: 170px; }
   .chk-prog { margin-left: 8px; font-size: 11.5px; font-weight: 800; color: var(--gold-2); }
   @media (max-width: 560px) { .arc-search { margin-left: 0; width: 100%; } .arc-search input { flex: 1; min-width: 0; } }
+
+  /* ===== 069-C ARC UX: 희귀도 필터·보유(★) 추적·활성 필터 요약·티어 라벨 (arcraidershub 장점) ===== */
+  .wthead, .wrow { grid-template-columns: 24px minmax(0, 1fr) 66px 44px; }
+  .wthead .own-h { grid-column: 4; text-align: center; }
+  .wrow .ownbtn { grid-column: 4; }
+  .ownbtn { min-height: 36px; min-width: 40px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel-2); color: var(--text-3); font-size: 15px; line-height: 1; cursor: pointer; }
+  .ownbtn:hover { color: var(--gold-2); border-color: var(--line-2); }
+  .ownbtn:focus-visible { outline: 2px solid var(--line-2); outline-offset: 2px; }
+  .ownbtn[aria-pressed="true"] { background: var(--gold-soft); border-color: var(--line-2); color: var(--gold-2); }
+  .tierpair .tt { flex-direction: column; }
+  .tierpair .tt small { display: block; font-size: 11.5px; font-weight: 800; letter-spacing: .04em; opacity: .75; line-height: 1.1; }
+  .f-active { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 14px; border-bottom: 1px solid var(--line); font-size: 11.5px; color: var(--text-3); }
+  .f-active[hidden] { display: none; }
+  .f-active .lb { font-weight: 800; letter-spacing: .06em; }
+  .f-active button { min-height: 32px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--gold-soft); color: var(--gold-2); font-size: 11.5px; font-weight: 800; cursor: pointer; }
+  .m-actions { grid-template-columns: 1fr 1fr 1fr; }
+  @media (max-width: 900px) {
+    .wthead, .wrow { grid-template-columns: 20px minmax(0,1fr) 36px 40px; }
+  }
+  @media (max-width: 760px) {
+    /* 필터 그룹은 줄바꿈 폭주 대신 가로 스크롤 한 줄 — 한 손 조작 */
+    .fbar { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+    .fbar::-webkit-scrollbar { display: none; }
+    .fgroup { flex-wrap: nowrap; flex: none; }
+    .fbar .search { flex: none; width: auto; margin-left: 0; }
+    .fbar .search input { width: 140px; }
+  }
+  @media (max-width: 560px) {
+    .wthead, .wrow { grid-template-columns: minmax(0,1fr) 68px 36px 40px; }
+    .wthead .own-h { grid-column: 4; }
+    .wrow .ownbtn { grid-column: 4; min-width: 36px; }
+    .m-actions { grid-template-columns: 1fr; }
+  }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -651,7 +684,7 @@
       <div class="nx-card" id="weapons-table">
         <div class="nx-ch">
           <h2>무기 티어 · 비교표</h2>
-          <small>행은 상세 · 오른쪽 ＋ 비교는 비교 담기</small>
+          <small>행은 상세 · ＋ 비교 담기 · ★ 보유 표시</small>
           <span class="nx-sp count-note" id="wcount">26종</span>
         </div>
         <div class="preset-bar" id="f-preset" role="group" aria-label="목적별 빠른 필터"></div>
@@ -660,6 +693,7 @@
           <div class="fgroup" id="f-class" role="group" aria-label="클래스 필터"></div>
           <div class="fgroup" id="f-ammo" role="group" aria-label="탄약 필터"></div>
           <div class="fgroup" id="f-armor" role="group" aria-label="ARC 장갑판 효과성 필터"></div>
+          <div class="fgroup" id="f-rar" role="group" aria-label="희귀도 필터"></div> <!-- 069-C -->
           <div class="fgroup" id="f-sort" role="group" aria-label="정렬"></div>
           <button type="button" class="f-reset" id="f-reset" onclick="resetFilters()" hidden>필터 초기화</button>
           <label class="search">
@@ -667,6 +701,7 @@
             <input id="wq" type="search" placeholder="무기 이름 (anvil, 렌…) " aria-label="무기 검색" aria-describedby="cmp-help" autocomplete="off">
           </label>
         </div>
+        <div class="f-active" id="f-active" hidden></div> <!-- 069-C 활성 필터 요약 -->
         <div class="cmp-tray" id="cmp-tray">
           <div class="cmp-head">
             <strong>무기 비교</strong>
@@ -685,7 +720,7 @@
             <span class="hide-m">피해</span><span class="hide-s">사거리</span><span class="hide-m">관통</span>
             <span>PvE / PvP</span>
           </span>
-          <span class="cmp-h">비교</span>
+          <span class="cmp-h">비교</span><span class="own-h">보유</span>
         </div>
         <div id="wrows"></div>
         <div style="padding:11px 14px 13px">
@@ -1201,7 +1236,7 @@
     ]}
   ];
 
-  var state = { tab: 'weapons', range: '전체', cls: '전체', ammo: '전체', armor: '전체', q: '', cmp: [], arcCat: 'all', sort: '기본', preset: 'all', arcQ: '', arcSort: '기본', myRounds: null }; /* 065-C · 066-C arcQ/arcSort/myRounds */
+  var state = { tab: 'weapons', range: '전체', cls: '전체', ammo: '전체', armor: '전체', rar: '전체', q: '', cmp: [], owned: [], arcCat: 'all', sort: '기본', preset: 'all', arcQ: '', arcSort: '기본', myRounds: null }; /* 065-C · 066-C · 069-C rar/owned */
 
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   function rarCls(r) { return r === 'Common' ? 'c' : r === 'Uncommon' ? 'u' : r === 'Rare' ? 'r' : r === 'Epic' ? 'e' : 'l'; }
@@ -1339,24 +1374,85 @@
       var label = a === '전체' ? '전체' : ARMOR_LABEL[a].replace('장갑에 ', '');
       return '<button type="button" class="chip" aria-pressed="' + (state.armor === a) + '" onclick="setArmor(\'' + a + '\')">' + label + '</button>';
     }).join('');
+    /* 069-C: 희귀도 필터 (arcraidershub식 아이템 DB 필터, 개수 병기) */
+    var rars = ['전체', 'Common', 'Uncommon', 'Rare', 'Epic', 'Legendary'];
+    document.getElementById('f-rar').innerHTML = '<span class="lb">희귀도</span>' + rars.map(function (r) {
+      var cnt = r === '전체' ? W.length : W.filter(function (w) { return w.rar === r; }).length;
+      return '<button type="button" class="chip" aria-pressed="' + (state.rar === r) + '" onclick="setRar(\'' + r + '\')">' + r + ' ' + cnt + '</button>';
+    }).join('');
     var sorts = ['기본', 'PvE티어순', 'PvP티어순', '피해순', '연사순', '사거리순', '탄창순'];
     document.getElementById('f-sort').innerHTML = '<span class="lb">정렬</span>' + sorts.map(function (x) {
       return '<button type="button" class="chip" aria-pressed="' + (state.sort === x) + '" onclick="setSort(\'' + x + '\')">' + x + '</button>';
     }).join('');
     /* 065-C: 목적 프리셋 한 줄 + 활성 필터가 있을 때만 초기화 노출 */
-    var presets = [['all', '전체'], ['pve', 'PvE 강함 S·A'], ['pvp', 'PvP 강함 S·A'], ['armor', '장갑 잘 뚫음'], ['beginner', '초보 무난']];
+    var presets = [['all', '전체'], ['pve', 'PvE 강함 S·A'], ['pvp', 'PvP 강함 S·A'], ['armor', '장갑 잘 뚫음'], ['beginner', '초보 무난'], ['owned', '★ 보유만 ' + state.owned.length]]; /* 069-C */
     document.getElementById('f-preset').innerHTML = '<span class="lb">빠른 선택</span>' + presets.map(function (p) {
       return '<button type="button" class="chip preset" aria-pressed="' + (state.preset === p[0]) + '" onclick="setPreset(\'' + p[0] + '\')">' + p[1] + '</button>';
     }).join('');
-    var active = state.preset !== 'all' || state.range !== '전체' || state.cls !== '전체' || state.ammo !== '전체' || state.armor !== '전체' || state.sort !== '기본' || !!state.q.trim();
+    var active = state.preset !== 'all' || state.range !== '전체' || state.cls !== '전체' || state.ammo !== '전체' || state.armor !== '전체' || state.rar !== '전체' || state.sort !== '기본' || !!state.q.trim();
     document.getElementById('f-reset').hidden = !active;
+    renderActiveFilters(); /* 069-C */
   }
   function setPreset(p) { state.preset = p; buildFilters(); renderWeapons(); }
   function resetFilters() {
     state.preset = 'all'; state.range = '전체'; state.cls = '전체'; state.ammo = '전체';
-    state.armor = '전체'; state.sort = '기본'; state.q = '';
+    state.armor = '전체'; state.rar = '전체'; state.sort = '기본'; state.q = '';
     var q = document.getElementById('wq'); if (q) q.value = '';
     buildFilters(); renderWeapons();
+  }
+
+  /* 069-C: 활성 필터 요약 — 적용 중인 조건만 칩으로, 눌러서 하나씩 해제 */
+  function activeFilterList() {
+    var out = [];
+    var presetLabel = { pve: 'PvE 강함 S·A', pvp: 'PvP 강함 S·A', armor: '장갑 잘 뚫음', beginner: '초보 무난', owned: '★ 보유만' }[state.preset];
+    if (presetLabel) out.push(['preset', presetLabel]);
+    if (state.range !== '전체') out.push(['range', '사거리 ' + state.range]);
+    if (state.cls !== '전체') out.push(['cls', state.cls]);
+    if (state.ammo !== '전체') out.push(['ammo', AMMO[state.ammo].label + '탄']);
+    if (state.armor !== '전체') out.push(['armor', ARMOR_LABEL[state.armor]]);
+    if (state.rar !== '전체') out.push(['rar', state.rar]);
+    if (state.sort !== '기본') out.push(['sort', state.sort]);
+    if (state.q.trim()) out.push(['q', '검색 "' + state.q.trim() + '"']);
+    return out;
+  }
+  function renderActiveFilters() {
+    var host = document.getElementById('f-active'); if (!host) return;
+    var list = activeFilterList();
+    host.hidden = !list.length;
+    host.innerHTML = list.length ? '<span class="lb">적용 중</span>' + list.map(function (x) {
+      return '<button type="button" onclick="clearFilter(\'' + x[0] + '\')" aria-label="' + esc(x[1]) + ' 필터 해제">' + esc(x[1]) + ' ×</button>';
+    }).join('') + '<button type="button" onclick="resetFilters()">전부 초기화</button>' : '';
+  }
+  function clearFilter(key) {
+    if (key === 'preset') state.preset = 'all';
+    else if (key === 'range') state.range = '전체';
+    else if (key === 'cls') state.cls = '전체';
+    else if (key === 'ammo') state.ammo = '전체';
+    else if (key === 'armor') state.armor = '전체';
+    else if (key === 'rar') state.rar = '전체';
+    else if (key === 'sort') state.sort = '기본';
+    else if (key === 'q') { state.q = ''; var q = document.getElementById('wq'); if (q) q.value = ''; }
+    buildFilters(); renderWeapons();
+  }
+  function setRar(r) { state.rar = r; buildFilters(); renderWeapons(); }
+  /* 069-C: 보유(★) 추적 — 내 스태시에 있는 무기 표시, 이 브라우저에만 저장 */
+  var OWNED_KEY = 'nexa:arc:owned:v1';
+  function loadOwned() {
+    try {
+      var raw = JSON.parse(localStorage.getItem(OWNED_KEY) || '[]');
+      if (Array.isArray(raw)) state.owned = raw.filter(function (n) { return W.some(function (w) { return w.n === n; }); });
+    } catch (e) { state.owned = []; }
+  }
+  function saveOwned() { try { localStorage.setItem(OWNED_KEY, JSON.stringify(state.owned)); } catch (e) {} }
+  function toggleOwned(n) {
+    var i = state.owned.indexOf(n);
+    if (i >= 0) state.owned.splice(i, 1); else state.owned.push(n);
+    saveOwned(); buildFilters(); renderWeapons();
+    /* 플래너 무기 옵션의 ★ 표시도 동기화 (무기 select만 다시 그림, 다른 선택 유지) */
+    var w1 = document.getElementById('pl-w1'), w2 = document.getElementById('pl-w2');
+    if (w1 && w2 && w1.value) { var v1 = w1.value, v2 = w2.value; w1.innerHTML = weaponOptions(); w2.innerHTML = weaponOptions(); w1.value = v1; w2.value = v2; }
+    if (detailName === n && document.getElementById('modal').classList.contains('open')) openDetail(n);
+    return state.owned.indexOf(n) >= 0;
   }
 
   function filtered() {
@@ -1367,12 +1463,14 @@
       if (state.preset === 'pvp' && !(w.pvp === 'S' || w.pvp === 'A')) return false;
       if (state.preset === 'armor' && AMMO[w.ammo].armor !== 'hi') return false;
       if (state.preset === 'beginner' && !((w.pve === 'S' || w.pve === 'A') && (w.rar === 'Common' || w.rar === 'Uncommon'))) return false;
+      if (state.preset === 'owned' && state.owned.indexOf(w.n) < 0) return false; /* 069-C */
+      if (state.rar !== '전체' && w.rar !== state.rar) return false; /* 069-C */
       if (state.cls !== '전체' && w.cls !== state.cls) return false;
       if (state.ammo !== '전체' && w.ammo !== state.ammo) return false;
       if (state.armor !== '전체' && AMMO[w.ammo].armor !== state.armor) return false;
       if (state.range !== '전체' && rangeOf(w).band !== state.range) return false;
       if (q) {
-        var hay = (w.n + ' ' + w.cls + ' ' + AMMO[w.ammo].label + ' ' + (w.one || '') + ' ' + w.note).toLowerCase();
+        var hay = (w.n + ' ' + w.cls + ' ' + w.rar + ' ' + AMMO[w.ammo].label + ' ' + (w.one || '') + ' ' + w.note).toLowerCase(); /* 069-C 희귀도 검색 */
         if (hay.indexOf(q) < 0) return false;
       }
       return true;
@@ -1405,10 +1503,10 @@
   window.__weaponMarkFallback = weaponMark;
   function renderWeapons() {
     var list = sortWeapons(filtered(), state.sort);
-    document.getElementById('wcount').textContent = list.length + ' / ' + W.length + '종';
+    document.getElementById('wcount').textContent = list.length + ' / ' + W.length + '종' + (state.owned.length ? ' · ★ 보유 ' + state.owned.length + '종' : ''); /* 069-C */
     var box = document.getElementById('wrows');
     if (!list.length) {
-      box.innerHTML = '<div class="empty">조건에 맞는 무기가 없습니다.<button type="button" class="f-reset" onclick="resetFilters()">필터 초기화</button></div>';
+      box.innerHTML = '<div class="empty">' + (state.preset === 'owned' && !state.owned.length ? '아직 ★ 보유 표시한 무기가 없습니다. 행 오른쪽 ☆를 눌러 내 무기를 표시하세요.' : '조건에 맞는 무기가 없습니다.') + '<button type="button" class="f-reset" onclick="resetFilters()">필터 초기화</button></div>'; /* 069-C */
       return;
     }
     box.innerHTML = list.map(function (w) {
@@ -1427,11 +1525,12 @@
         + '<span class="cell hide-m"><b>' + esc(w.dmg) + '</b>' + statBar(numOf(w.dmg), 100) + '</span>'
         + '<span class="cell hide-s mono">' + rangeText(w) + statBar(w.range, 85) + '</span>'
         + '<span class="cell hide-m">' + AMMO[w.ammo].pen + '</span>'
-        + '<span class="tierpair"><span class="tt ' + ttCls(w.pve) + '" title="PvE">' + w.pve + '</span><span class="tt ' + ttCls(w.pvp) + '" title="PvP">' + w.pvp + '</span></span>'
+        + '<span class="tierpair"><span class="tt ' + ttCls(w.pve) + '" title="PvE 티어"><small>PvE</small>' + w.pve + '</span><span class="tt ' + ttCls(w.pvp) + '" title="PvP 티어"><small>PvP</small>' + w.pvp + '</span></span>'
         + '</button>'
         + '<button type="button" class="cmpbtn" data-cmp="' + esc(w.n) + '" aria-pressed="' + on + '" aria-label="' + esc(cmpLabel) + '" title="' + esc(on ? '비교에서 빼기' : '비교에 담기') + '"'
         + ' onclick="toggleCmp(this.getAttribute(\'data-cmp\'))">'
         + '<span aria-hidden="true">' + (on ? '✓' : '＋') + '</span><span class="cmp-txt" aria-hidden="true">비교</span></button>'
+        + '<button type="button" class="ownbtn" data-own="' + esc(w.n) + '" aria-pressed="' + (state.owned.indexOf(w.n) >= 0) + '" aria-label="' + esc(w.n) + (state.owned.indexOf(w.n) >= 0 ? ' 보유 해제' : ' 보유 표시') + '" title="보유 표시" onclick="toggleOwned(this.getAttribute(\'data-own\'))">' + (state.owned.indexOf(w.n) >= 0 ? '★' : '☆') + '</button>'
         + '</div>';
     }).join('');
   }
@@ -1537,6 +1636,15 @@
     closeModal(); setTab('planner');
     if (typeof onPlan === 'function') onPlan();
   }
+  /* 069-C: 같은 클래스 내 순위 (기존 PvE 티어 → 피해 순 계산, 새 수치 없음) */
+  function classRank(w) {
+    var tr = { S: 0, A: 1, B: 2, C: 3, D: 4 };
+    var peers = W.filter(function (x) { return x.cls === w.cls; }).sort(function (a, b) {
+      var d = (tr[a.pve] == null ? 9 : tr[a.pve]) - (tr[b.pve] == null ? 9 : tr[b.pve]);
+      return d || ((numOf(b.dmg) || 0) - (numOf(a.dmg) || 0));
+    });
+    return (peers.indexOf(w) + 1) + ' / ' + peers.length + '위';
+  }
   /* ---------------- 상세 모달 ---------------- */
   function openDetail(n) {
     var w = W.filter(function (x) { return x.n === n; })[0];
@@ -1561,6 +1669,7 @@
       + '<div><span>PvP 티어</span><b><span class="tt ' + ttCls(w.pvp) + '">' + w.pvp + '</span></b></div>'
       + '<div><span>개조 슬롯</span><b>' + (w.slots.length ? w.slots.length + '개' : '없음') + '</b></div>'
       + '<div><span>탄약 무게</span><b style="font-size:11.5px">' + AMMO[w.ammo].w + '/발 · 스택 ' + AMMO[w.ammo].stack + '발</b></div>'
+      + '<div><span>' + esc(w.cls) + ' 내 순위</span><b>' + classRank(w) + '</b><small style="display:block;font-size:11.5px;color:var(--text-3)">PvE 티어·피해 순 · 편집 기준</small></div>'
       + '</div>'
       + '<p class="m-note"><b>' + esc(w.one || '') + '</b></p>'
       + '<p class="m-note">' + esc(w.note) + '</p>'
@@ -1579,6 +1688,7 @@
       + '<div class="m-actions">'
       + '<button type="button" class="btn btn-accent" aria-pressed="' + (state.cmp.indexOf(w.n) >= 0) + '" onclick="toggleCmp(\'' + w.n + '\');closeModal();setTab(\'weapons\')">' + (state.cmp.indexOf(w.n) >= 0 ? '비교에서 빼기' : '비교에 담기') + '</button>'
       + '<button type="button" class="btn" onclick="planWith(\'' + esc(w.n) + '\')">로드아웃 주무기로</button>'
+      + '<button type="button" class="btn" aria-pressed="' + (state.owned.indexOf(w.n) >= 0) + '" onclick="toggleOwned(\'' + esc(w.n) + '\')">' + (state.owned.indexOf(w.n) >= 0 ? '★ 보유 중' : '☆ 보유 표시') + '</button>'
       + '</div></div>';
     document.getElementById('modal-box').innerHTML = h;
     document.getElementById('modal').classList.add('open');
@@ -1619,13 +1729,16 @@
   var plan = { aug: 'loot1', shield: 'light', w1: 'Ferro', w2: 'Stitcher', ammo: 120, q: ['밴디지', '실드 리차저', '연막 수류탄', '라이더 툴'], map: 'Dam Battlegrounds' };
   var picks = {};
 
+  function weaponOptions() { /* 069-C 보유 ★ 표시 */
+    return W.map(function (w) { return '<option value="' + w.n + '">' + (state.owned.indexOf(w.n) >= 0 ? '★ ' : '') + w.n + ' · ' + w.cls + '</option>'; }).join('');
+  }
   function fillSelects() {
     var aug = document.getElementById('pl-aug');
     aug.innerHTML = AUGS.map(function (a) { return '<option value="' + a.id + '">' + a.n + ' (한도 ' + a.limit + ')</option>'; }).join('');
     var sh = document.getElementById('pl-shield');
     sh.innerHTML = SHIELDS.map(function (s) { return '<option value="' + s.id + '">' + s.n + ' (충전 ' + s.charge + ')</option>'; }).join('');
     var w1 = document.getElementById('pl-w1'), w2 = document.getElementById('pl-w2');
-    var opts = W.map(function (w) { return '<option value="' + w.n + '">' + w.n + ' · ' + w.cls + '</option>'; }).join('');
+    var opts = weaponOptions();
     w1.innerHTML = opts; w2.innerHTML = opts;
     ['pl-q1', 'pl-q2', 'pl-q3', 'pl-q4'].forEach(function (id, i) {
       document.getElementById(id).innerHTML = '<option value="">—</option>' + QUICK.map(function (q) {
@@ -2063,6 +2176,7 @@
     renderPlanSum();
   });
   loadCmp(); /* 065-C */
+  loadOwned(); /* 069-C */
   buildFilters();
   renderWeapons();
   renderCmp();
@@ -2113,6 +2227,7 @@
   window.setArcCat = setArcCat;
   window.copyPlan = copyPlan; window.setMyRounds = setMyRounds; window.planMap = planMap; /* 066-C */
   window.setArcSort = setArcSort; window.setArcQ = setArcQ; window.resetArcFilter = resetArcFilter;
+  window.setRar = setRar; window.toggleOwned = toggleOwned; window.clearFilter = clearFilter; /* 069-C */
 })();
 </script>
 <script src="{{BASE}}/assets/js/chrome.js?v={{BUILD_ID}}" defer></script>
