@@ -187,11 +187,11 @@ def run_viewport(browser: Browser, base_url: str, vp_name: str, viewport: dict) 
         rec("A_screen_note", "기한이 지나는 순간" in texts["body"] and "타이머" in texts["body"],
             texts["body"][:120])
         faq_active = texts["ld"].split("등입니다")[0].split("등이 있습니다")[0]
-        rec("A_jsonld_snapshot", "2026-12-17 09:20" in texts["ld"] and "만료 코드 탭" in texts["ld"], texts["ld"][:120])
+        rec("A_jsonld_snapshot", "2026-12-21 14:12" in texts["ld"] and "만료 코드 탭" in texts["ld"], texts["ld"][:120])
         rec("A_jsonld_no_expired_active", "REDVELVETFR1" not in faq_active, faq_active[-160:])
         nos_head = texts["noscript"].split("기한이 지난 코드")[0]
         rec("A_noscript_no_expired_active", "REDVELVETFR1" not in nos_head and "2026HYFXOXO" not in nos_head, nos_head[:160])
-        rec("A_noscript_snapshot", "2026-12-17 09:20" in texts["noscript"] and "만료 코드 탭" in texts["noscript"],
+        rec("A_noscript_snapshot", "2026-12-21 14:12" in texts["noscript"] and "만료 코드 탭" in texts["noscript"],
             texts["noscript"][:120])
 
         # 만료 쿠폰 복사 버튼은 현재 동작 유지(결정 필요 항목으로 PR 기재)

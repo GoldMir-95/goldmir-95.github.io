@@ -6,7 +6,7 @@
 
 브라우저 시계를 고정(KST)해서 세 과제를 실제 UI로 확인합니다.
   A. /calendar/ (2026-12-20 00:02) — ‘확인 …’ 기준일 배지, 확인 필요 3건(p-code 공식 링크 / g-code2·k-code 공식 링크 없음), 안내 패널
-  B. /codes/    (2026-12-20 00:02) — 카드 35건 기준일, 확인 필요 5건 + 공식 링크 없음, 공식 링크 0건
+  B. /codes/    (2026-12-20 00:02) — 카드 37건 기준일 + 공식 링크 없음, 공식 링크 0건
   C. /my/       (2026-12-16 10:00) — 정렬 기준 안내, ① 마감 임박 → ② 시각 미확인(t-patch) → ③ 관심 게임 순서 → ④ 짧은 행동 순
                                       (관심 게임 [원신, 실팰, 명조]), 항목별 라벨·근거, 개요 요약·‘지금 뭐부터 할까?’ 답변
   D. /feed/     (2026-12-20 00:02) — 평소 숨김 → 검색으로 0건(필터) 표시(한 줄 + 버튼 하나로 접기/펼치기, ‘업데이트 없는 날 아님’),
@@ -135,7 +135,7 @@ def run_viewport(browser: Browser, base: str, vp_name: str, vp: dict, shots: Pat
       return {
         n: rows.length,
         freshBadges: document.querySelectorAll('#upcoming .fresh').length,
-        has1717: (document.getElementById('upcoming').innerText || '').includes('확인 2026-12-17 09:20'),
+        has1717: (document.getElementById('upcoming').innerText || '').includes('확인 2026-12-21 14:12'),
         has1616: (document.getElementById('upcoming').innerText || '').includes('확인 2026-12-16 10:00'),
         rows,
         infoHasRule: info.includes('신선도(기준일) 표시') && info.includes('공식 링크 없음(확인 필요)'),
@@ -189,9 +189,9 @@ def run_viewport(browser: Browser, base: str, vp_name: str, vp: dict, shots: Pat
         overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth
       };
     }""")
-    ok(codes["n"] == 35 and codes["freshCount"] == 35, "[codes] 활성 카드 35건 모두 기준일 배지", f"{codes['n']}/{codes['freshCount']}")
+    ok(codes["n"] == 37 and codes["freshCount"] == 37, "[codes] 활성 카드 37건 모두 기준일 배지", f"{codes['n']}/{codes['freshCount']}")
     ok(codes["hasBasisText"], "[codes] 카드에 기준일 표시")
-    ok(codes["checked"] == "2026-12-17 09:20 KST", "[codes] 전체 점검 시각 데이터 속성", str(codes["checked"]))
+    ok(codes["checked"] == "2026-12-21 14:12 KST", "[codes] 전체 점검 시각 데이터 속성", str(codes["checked"]))
     ok(codes["staleCount"] == 5, "[codes] 확인 필요 5건", str(codes["staleCount"]))
     ok(codes["staleMissing"] == 5 and codes["staleLinks"] == 0, "[codes] 공식 링크 없음(확인 필요) 정직 표기",
        f"missing={codes['staleMissing']} links={codes['staleLinks']}")
