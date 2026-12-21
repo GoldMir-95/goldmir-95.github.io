@@ -270,11 +270,12 @@ body[data-page="hub"] .quick-result--card[data-mine="1"] {
   .hf-rank-thumb { width: 42px; }
   .hf-rank-name { font-size: 13px; }
   .hf-rank-badge { font-size: 11.5px; padding: 1px 6px; }
-  body[data-page="hub"] .hf-quick .hero-sc { min-height: 48px; padding: .06rem .15rem; gap: 0; }
-  body[data-page="hub"] .hf-quick .hero-sc-ic { width: 18px; height: 18px; border-radius: 5px; }
-  body[data-page="hub"] .hf-quick .hero-sc-ic svg { width: 11px; height: 11px; }
+  /* 072-E: 4요소를 위로 당긴 072-E 여백으로 확보한 공간에 빠른 이동 타일을 54px 로 키워 한 손 조작을 쉽게. */
+  body[data-page="hub"] .hf-quick .hero-sc { min-height: 54px; padding: .1rem .15rem; gap: 1px; }
+  body[data-page="hub"] .hf-quick .hero-sc-ic { width: 20px; height: 20px; border-radius: 6px; }
+  body[data-page="hub"] .hf-quick .hero-sc-ic svg { width: 12px; height: 12px; }
   body[data-page="hub"] .hf-quick .hero-sc-body { gap: 0; }
-  body[data-page="hub"] .hf-quick .hero-sc-title { font-size: 12px; line-height: 1.15; }
+  body[data-page="hub"] .hf-quick .hero-sc-title { font-size: 12.5px; line-height: 1.15; }
   body[data-page="hub"] .hf-quick .hero-sc-stat { font-size: 11.5px; line-height: 1.15; }
   .hf-quick .hub-hero-shortcuts { gap: .3rem; }
   .hf-chips { gap: 4px; }

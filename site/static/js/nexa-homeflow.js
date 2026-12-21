@@ -20,6 +20,7 @@
   var USED_KEY = "nexa:codes:used";
   var SEARCH_KEY = "nexa:recent-search:v1";
   var TASKS_KEY = "nexa:my:tasks:v1";
+  var SORT_KEY = "nexa:hub-sort:v1"; /* 070-A/#119 genre.js 정렬 저장값 */
   var TOOL_SLUGS = { codes: true, calendar: true, feed: true, my: true };
   var MAX_RANK = 5;
   var KST_OFFSET_MS = 9 * 3600000;
@@ -382,28 +383,47 @@
     list.innerHTML = ranking.map(rankRowHtml).join("");
   }
 
-  /* 전체 게임 목록(#games): 내 게임을 장르 묶음 맨 앞으로 + 배지 */
+  /* 072-E/#119: 지금 #games 정렬 모드 — genre.js 가 저장한 값(기본 default · 최신 fresh · 이름 name).
+     저장값이 없으면 눌린 정렬 버튼으로 판단하고, 그 밖에는 기본 정렬입니다. */
+  function hubSortMode() {
+    var raw = String(readRaw(SORT_KEY) || "").trim();
+    if (raw === "fresh" || raw === "name" || raw === "default") return raw;
+    var btn = document.querySelector ? document.querySelector('[data-game-sort][aria-pressed="true"]') : null;
+    var pressed = btn && btn.getAttribute ? String(btn.getAttribute("data-game-sort") || "").trim() : "";
+    return (pressed === "fresh" || pressed === "name") ? pressed : "default";
+  }
+
+  /* 전체 게임 목록(#games): 내 게임을 장르 묶음 맨 앞으로 + 배지
+     072-E/#119 리뷰: 개인화 순서는 기본 정렬에서만 적용합니다. 이름순·최신순에서는
+     genre.js 가 고른 순서를 그대로 두고(배지·is-mine 만 갱신) 선택한 정렬을 덮어쓰지 않습니다. */
   function syncGamesFirst() {
     var favs = favSlugs();
     var vis = visitedList();
     var favIdx = {}, visIdx = {};
     favs.forEach(function (slug, i) { favIdx[slug] = i; });
     vis.forEach(function (item, i) { if (!(item.slug in favIdx) && !(item.slug in visIdx)) visIdx[item.slug] = i; });
+    var personalize = hubSortMode() === "default";
 
-    Array.prototype.forEach.call(document.querySelectorAll("#games .game-grid"), function (grid) {
-      var cards = Array.prototype.slice.call(grid.children);
-      cards.forEach(function (card, i) {
-        if (card.hasAttribute && !card.hasAttribute("data-hf-orig")) card.setAttribute("data-hf-orig", String(i));
+    if (personalize) {
+      Array.prototype.forEach.call(document.querySelectorAll("#games .game-grid"), function (grid) {
+        var cards = Array.prototype.slice.call(grid.children);
+        cards.forEach(function (card, i) {
+          if (!card.hasAttribute || card.hasAttribute("data-hf-orig")) return;
+          /* genre.js 가 붙인 data-sort-idx 가 원래(기본) 순서입니다. 이름순·최신순으로 열린 화면에서도
+             기본 순서를 정확히 복원하기 위해 있으면 그 값을 씁니다. */
+          var sortIdx = card.getAttribute ? card.getAttribute("data-sort-idx") : null;
+          card.setAttribute("data-hf-orig", sortIdx !== null && sortIdx !== undefined && sortIdx !== "" ? sortIdx : String(i));
+        });
+        function rankOf(card) {
+          var slug = card.getAttribute ? (card.getAttribute("data-slug") || "") : "";
+          if (slug in favIdx) return favIdx[slug];
+          if (slug in visIdx) return 100 + visIdx[slug];
+          return 1000 + Number(card.getAttribute("data-hf-orig") || 0);
+        }
+        cards.sort(function (a, b) { return rankOf(a) - rankOf(b); });
+        cards.forEach(function (card) { grid.appendChild(card); });
       });
-      function rankOf(card) {
-        var slug = card.getAttribute ? (card.getAttribute("data-slug") || "") : "";
-        if (slug in favIdx) return favIdx[slug];
-        if (slug in visIdx) return 100 + visIdx[slug];
-        return 1000 + Number(card.getAttribute("data-hf-orig") || 0);
-      }
-      cards.sort(function (a, b) { return rankOf(a) - rankOf(b); });
-      cards.forEach(function (card) { grid.appendChild(card); });
-    });
+    }
 
     Array.prototype.forEach.call(document.querySelectorAll("#games .game-card[data-slug]"), function (card) {
       var slug = card.getAttribute("data-slug") || "";
@@ -562,8 +582,20 @@
   function onStorage(event) {
     var key = event && event.key;
     if (key && key !== FAV_KEY && key !== VISIT_KEY && key !== SEARCH_KEY &&
-        key !== USED_KEY && key !== TASKS_KEY) return;
+        key !== USED_KEY && key !== TASKS_KEY && key !== SORT_KEY) return;
     refresh();
+  }
+  /* 정렬 버튼을 누른 직후(genre.js 가 먼저 정렬한 뒤) 기본 정렬이면 개인화 순서를 바로 다시 적용합니다.
+     이름순·최신순이면 syncGamesFirst 안에서 순서를 건드리지 않습니다. */
+  function onSortClick(event) {
+    var node = event && event.target;
+    while (node && node !== document.body) {
+      if (node.getAttribute && node.getAttribute("data-game-sort") !== null) {
+        syncGamesFirst();
+        return;
+      }
+      node = node.parentNode;
+    }
   }
   function onVisible() { if (!document.hidden) refresh(); }
 
@@ -577,6 +609,7 @@
     }
     if (document.addEventListener) {
       document.addEventListener("visibilitychange", onVisible);
+      document.addEventListener("click", onSortClick);
       document.addEventListener("nexa:today", function () {
         renderQuickChips();
         scheduleRefreshTimer(Date.now());

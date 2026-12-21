@@ -479,3 +479,114 @@ nav.of-dock a[aria-current="page"] {
 @media (prefers-reduced-motion: reduce) {
   .of-gbtn, .of-scope-btn, .of-btn, .of-coupon, .of-patch, .of-seg button { transition: none !important; }
 }
+
+/* ================================================================
+   072-E 첫 화면 4요소(오늘 핵심 · 내 게임 · 마감 쿠폰 · 임박 패치) 스크롤 0
+   · 모바일: 4화면 공통 카드 여백을 더 조여 홈 '빠른 이동'과 도구 화면 '첫 카드'를 위로 당깁니다.
+   · 피드·MY: 오늘 핵심 컨트롤(범위 + 액션)을 달력처럼 한 줄에 나란히.
+   · 도구 화면 목록 카드: 필터·보조 컨트롤을 한 줄 레일로 접어 첫 일정/소식/숙제를 위로.
+   · 데스크톱(≥900px): 도구 화면 상단 띠·내 게임 바·오늘 핵심(쿠폰/패치 2열)을 압축.
+   ================================================================ */
+@media (max-width: 720px) {
+  .of-mygames { padding: 2px 8px 3px; }
+  .of-mygames .of-head { min-height: 16px; }
+  .of-today { padding: 4px 10px 5px; }
+  .of-today .of-head { margin-bottom: 0; }
+  .of-today-line { margin: 0 0 2px; }
+  .of-controls { margin-top: 3px; }
+  .of-sub { margin-top: 2px; padding-top: 2px; }
+  .of-sub-head { margin-bottom: 0; }
+  .of-list { gap: 3px; }
+  .of-coupon { min-height: 44px; padding: 3px 8px; }
+  .of-patch { min-height: 44px; }
+
+  /* 072-E: 피드·MY 오늘 핵심 컨트롤을 달력처럼 한 줄(왼쪽 범위 + 오른쪽 액션)으로 */
+  html[data-nxs-game="feed"] .of-controls { grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); align-items: stretch; }
+  html[data-nxs-game="feed"] .of-controls > .of-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html[data-nxs-game="my"] .of-controls { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: stretch; }
+  html[data-nxs-game="my"] .of-controls > .of-actions { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  html[data-nxs-game="feed"] .of-controls .of-scope-btn,
+  html[data-nxs-game="my"] .of-controls .of-scope-btn { font-size: 12px; padding: 2px 3px; gap: 3px; }
+  html[data-nxs-game="my"] .of-controls .of-scope-btn small { padding: 0 4px; }
+  html[data-nxs-game="feed"] .of-controls .of-btn,
+  html[data-nxs-game="my"] .of-controls .of-btn { font-size: 11.5px; padding: 3px 4px; line-height: 1.2; }
+  html[data-nxs-game="my"] .of-controls .of-btn { padding: 3px 2px; }
+  html[data-nxs-game="feed"] .of-controls .of-unread-n { font-size: 11.5px; }
+
+  /* 도구 화면 목록 카드 헤더/여백 압축 */
+  :is(html[data-nxs-game="calendar"], html[data-nxs-game="feed"], html[data-nxs-game="my"]) .nx-panel > .nx-card > .nx-ch { padding: 5px 10px; gap: 6px; }
+  :is(html[data-nxs-game="calendar"], html[data-nxs-game="feed"], html[data-nxs-game="my"]) .nx-panel > .nx-card > .nx-ch h2 { font-size: 14px; }
+  :is(html[data-nxs-game="calendar"], html[data-nxs-game="feed"], html[data-nxs-game="my"]) .nx-panel > .nx-card > .nx-ch .nx-reset { min-height: 44px; padding: 0 4px; font-size: 12px; }
+
+  /* 달력 목록: 필터/기간/점프를 한 줄 레일로 — 내보내기는 접고 첫 일정을 위로 */
+  html[data-nxs-game="calendar"] #panel-list .cal-filter { padding: 4px 0 4px; }
+  html[data-nxs-game="calendar"] #panel-list .cal-range { padding: 4px 0 0; flex-wrap: nowrap; gap: 6px; }
+  html[data-nxs-game="calendar"] #panel-list .cal-range .of-seg { flex: 1 1 auto; min-width: 0; }
+  html[data-nxs-game="calendar"] #panel-list .cal-range .of-seg-note { display: none; }
+  html[data-nxs-game="calendar"] #panel-list .cal-jump { flex-wrap: nowrap; overflow-x: auto; gap: 6px; margin: 4px 0 0; padding: 4px 0; scrollbar-width: thin; }
+  html[data-nxs-game="calendar"] #panel-list .cal-jump > * { flex: none; }
+  html[data-nxs-game="calendar"] #panel-list .cal-jump button { min-height: 44px; padding: 0 12px; }
+  html[data-nxs-game="calendar"] #panel-list .day-group { padding: 6px 0 2px; }
+  html[data-nxs-game="calendar"] #panel-list .day-head { padding-bottom: 4px; margin-bottom: 5px; }
+
+  /* 피드 목록: 게임/구분/보기 필터를 한 줄씩(라벨 인라인 + 가로 레일) */
+  html[data-nxs-game="feed"] #feed-panel .fd-tools { padding: 4px 0 6px; gap: 4px; margin-bottom: 0; }
+  html[data-nxs-game="feed"] #feed-panel .fd-row { flex-wrap: nowrap; gap: 6px; min-width: 0; }
+  html[data-nxs-game="feed"] #feed-panel .fd-rlabel { flex: none; width: auto; font-size: 11.5px; }
+  html[data-nxs-game="feed"] #feed-panel .fd-chips { flex: 1 1 0; min-width: 0; max-width: none; overflow-x: auto; gap: 4px; }
+  html[data-nxs-game="feed"] #feed-panel .fd-row .fd-search { flex: 0 0 112px; max-width: 112px; margin-left: auto; }
+  html[data-nxs-game="feed"] #feed-panel .fd-search input { height: 44px; min-height: 44px; font-size: 12.5px; }
+  html[data-nxs-game="feed"] #feed-panel .fd-row .of-seg { flex: 0 0 auto; }
+  html[data-nxs-game="feed"] #feed-panel .fd-body { padding: 6px 10px 10px; }
+  html[data-nxs-game="feed"] #feed-panel .fd-gh { padding-bottom: 4px; }
+  html[data-nxs-game="feed"] #feed-panel .fd-group { gap: 6px; }
+
+  /* MY 개요 첫 카드(오늘의 숙제) */
+  html[data-nxs-game="my"] #panel-overview .my-task-summary { margin-bottom: 4px; }
+  html[data-nxs-game="my"] #panel-overview .my-taskbars { gap: 4px; margin-bottom: 6px; }
+}
+
+/* 달력: 072-E 내 캘린더로 내보내기 접기(요약 44px) — 기본 위 (첫 일정을 첫 화면으로) */
+html[data-nxs-game="calendar"] #panel-list .cal-export-wrap { margin: 0 0 4px; }
+html[data-nxs-game="calendar"] #panel-list .cal-export-wrap > summary {
+  display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 2px;
+  cursor: pointer; list-style: none; font-size: 12px; font-weight: 800; color: var(--gold-2);
+}
+html[data-nxs-game="calendar"] #panel-list .cal-export-wrap > summary::-webkit-details-marker { display: none; }
+html[data-nxs-game="calendar"] #panel-list .cal-export-wrap > summary::after { content: "+"; margin-left: auto; font-weight: 800; }
+html[data-nxs-game="calendar"] #panel-list .cal-export-wrap[open] > summary::after { content: "–"; }
+html[data-nxs-game="calendar"] #panel-list .cal-export-wrap .cal-export-sum { font-size: 11.5px; font-weight: 600; color: var(--text-3); }
+html[data-nxs-game="calendar"] #panel-list .cal-export-wrap .cal-export { margin: 0; padding: 2px 2px 8px; }
+
+/* 072-E 데스크톱(≥900px) 도구 화면 — 상단 띠·내 게임 바·오늘 핵심 2열 압축 */
+@media (min-width: 900px) {
+  :is(html[data-nxs-game="calendar"], html[data-nxs-game="feed"], html[data-nxs-game="my"]) .nx-strip-inner { padding: 6px 0 5px; }
+  :is(html[data-nxs-game="calendar"], html[data-nxs-game="feed"], html[data-nxs-game="my"]) .nx-strip .nx-eyebrow { display: none; }
+  :is(html[data-nxs-game="calendar"], html[data-nxs-game="feed"], html[data-nxs-game="my"]) .nx-strip h1 { margin-top: 0; font-size: clamp(19px, 1.9vw, 23px); }
+  :is(html[data-nxs-game="calendar"], html[data-nxs-game="feed"], html[data-nxs-game="my"]) .nx-strip .nx-lede { margin-top: 1px; font-size: 12.5px; }
+  :is(html[data-nxs-game="calendar"], html[data-nxs-game="feed"], html[data-nxs-game="my"]) .nx-layout { padding-top: 8px; }
+  :is(html[data-nxs-game="calendar"], html[data-nxs-game="feed"], html[data-nxs-game="my"]) .nx-main { gap: 8px; }
+
+  :is(html[data-nxs-game="calendar"], html[data-nxs-game="feed"], html[data-nxs-game="my"]) #of-top > .of-mygames { display: flex; align-items: center; gap: 8px; padding: 5px 12px; }
+  :is(html[data-nxs-game="calendar"], html[data-nxs-game="feed"], html[data-nxs-game="my"]) #of-top > .of-mygames .of-head { margin: 0; flex: none; gap: 6px; }
+  :is(html[data-nxs-game="calendar"], html[data-nxs-game="feed"], html[data-nxs-game="my"]) #of-top > .of-mygames .of-link { padding-left: 4px; }
+  :is(html[data-nxs-game="calendar"], html[data-nxs-game="feed"], html[data-nxs-game="my"]) #of-top > .of-mygames .of-games { flex: 1 1 auto; min-width: 0; grid-template-columns: repeat(auto-fit, minmax(44px, 1fr)); gap: 4px; }
+  :is(html[data-nxs-game="calendar"], html[data-nxs-game="feed"], html[data-nxs-game="my"]) #of-top > .of-mygames .of-gbtn { min-height: 44px; padding: 2px 2px; font-size: 12px; }
+  :is(html[data-nxs-game="calendar"], html[data-nxs-game="feed"], html[data-nxs-game="my"]) #of-top > .of-mygames .of-empty { margin: 0; font-size: 12px; }
+  :is(html[data-nxs-game="calendar"], html[data-nxs-game="feed"], html[data-nxs-game="my"]) #of-top > .of-mygames .of-bigbtn { width: auto; flex: none; min-height: 44px; margin-left: auto; padding: 0 16px; font-size: 12.5px; }
+
+  :is(html[data-nxs-game="calendar"], html[data-nxs-game="feed"], html[data-nxs-game="my"]) #of-top > .of-today { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 14px; align-items: start; padding: 6px 12px 9px; }
+  :is(html[data-nxs-game="calendar"], html[data-nxs-game="feed"], html[data-nxs-game="my"]) #of-top > .of-today > .of-head,
+  :is(html[data-nxs-game="calendar"], html[data-nxs-game="feed"], html[data-nxs-game="my"]) #of-top > .of-today > .of-today-line,
+  :is(html[data-nxs-game="calendar"], html[data-nxs-game="feed"], html[data-nxs-game="my"]) #of-top > .of-today > .of-controls { grid-column: 1 / -1; }
+  :is(html[data-nxs-game="calendar"], html[data-nxs-game="feed"], html[data-nxs-game="my"]) #of-top > .of-today > .of-head { margin-bottom: 2px; }
+  :is(html[data-nxs-game="calendar"], html[data-nxs-game="feed"], html[data-nxs-game="my"]) #of-top > .of-today > .of-today-line { margin: 0 0 2px; }
+  :is(html[data-nxs-game="calendar"], html[data-nxs-game="feed"], html[data-nxs-game="my"]) #of-top > .of-today > .of-controls { margin-top: 2px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; }
+  :is(html[data-nxs-game="calendar"], html[data-nxs-game="feed"], html[data-nxs-game="my"]) #of-top > .of-today .of-scope { padding: 2px; }
+  :is(html[data-nxs-game="calendar"], html[data-nxs-game="feed"], html[data-nxs-game="my"]) #of-top > .of-today > .of-sub { margin-top: 4px; padding-top: 4px; }
+  :is(html[data-nxs-game="calendar"], html[data-nxs-game="feed"], html[data-nxs-game="my"]) #of-top > .of-today > #of-coupons { grid-column: 1; }
+  :is(html[data-nxs-game="calendar"], html[data-nxs-game="feed"], html[data-nxs-game="my"]) #of-top > .of-today > #of-patches { grid-column: 2; }
+  :is(html[data-nxs-game="calendar"], html[data-nxs-game="feed"], html[data-nxs-game="my"]) #of-top > .of-today > #of-coupons[hidden] + #of-patches { grid-column: 1 / -1; }
+
+  html[data-nxs-game="calendar"] #panel-list .cal-export-wrap { margin: 0 0 4px; }
+}
