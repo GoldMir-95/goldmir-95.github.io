@@ -3099,9 +3099,9 @@
       "zh-Hant": "快速前往"
     },
     "search.keys_hint": {
-      "ko": "↑↓ 이동 · Enter 열기 · Alt+1~9 바로 열기 · Esc 닫기",
-      "en": "↑↓ move · Enter open · Alt+1–9 jump · Esc close",
-      "zh-Hant": "↑↓ 移動 · Enter 開啟 · Alt+1–9 直達 · Esc 關閉"
+      "ko": "↑↓ 이동 · Tab 완성 · Enter 열기 · Alt+1~9 바로 열기 · Esc 닫기",
+      "en": "↑↓ move · Tab complete · Enter open · Alt+1–9 jump · Esc close",
+      "zh-Hant": "↑↓ 移動 · Tab 補全 · Enter 開啟 · Alt+1–9 直達 · Esc 關閉"
     },
     "search.updated": {
       "ko": "{date} 업데이트",
@@ -3117,6 +3117,66 @@
       "ko": "복사됨",
       "en": "Copied",
       "zh-Hant": "已複製"
+    },
+    "search.more": {
+      "ko": "결과 더 보기",
+      "en": "Show more results",
+      "zh-Hant": "顯示更多結果"
+    },
+    "search.group.mine": {
+      "ko": "내 게임·최근 방문",
+      "en": "My games · Recent",
+      "zh-Hant": "我的遊戲 · 最近造訪"
+    },
+    "search.group.featured": {
+      "ko": "추천 게임",
+      "en": "Featured games",
+      "zh-Hant": "精選遊戲"
+    },
+    "hub.games.sort.label": {
+      "ko": "정렬",
+      "en": "Sort",
+      "zh-Hant": "排序"
+    },
+    "hub.games.sort.default": {
+      "ko": "기본순",
+      "en": "Default",
+      "zh-Hant": "預設"
+    },
+    "hub.games.sort.fresh": {
+      "ko": "최신순",
+      "en": "Newest",
+      "zh-Hant": "最新"
+    },
+    "hub.games.sort.name": {
+      "ko": "이름순",
+      "en": "Name",
+      "zh-Hant": "名稱"
+    },
+    "hub.games.view.label": {
+      "ko": "보기 방식",
+      "en": "View",
+      "zh-Hant": "檢視方式"
+    },
+    "hub.games.view.grid": {
+      "ko": "카드 보기",
+      "en": "Card view",
+      "zh-Hant": "卡片檢視"
+    },
+    "hub.games.view.list": {
+      "ko": "목록 보기",
+      "en": "List view",
+      "zh-Hant": "清單檢視"
+    },
+    "hub.fresh.prev": {
+      "ko": "이전 업데이트 보기",
+      "en": "Previous updates",
+      "zh-Hant": "上一批更新"
+    },
+    "hub.fresh.next": {
+      "ko": "다음 업데이트 보기",
+      "en": "Next updates",
+      "zh-Hant": "下一批更新"
     },
     "hub.sticky_search": {
       "ko": "게임·도구 검색",

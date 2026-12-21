@@ -490,6 +490,46 @@
   }
   syncFresh();
 
+  /* 070-A 최근 업데이트 레일 — 좌우 버튼 + 스크롤 진행바(Steam 캐러셀식).
+     넘칠 때만 버튼을 켜고, 끝에서는 해당 방향을 끕니다. */
+  function initFreshRail() {
+    var section = document.querySelector("[data-fresh]");
+    if (!section || !section.querySelector) return;
+    var rail = section.querySelector("[data-fresh-rail]");
+    var prev = section.querySelector("[data-fresh-prev]");
+    var next = section.querySelector("[data-fresh-next]");
+    var bar = section.querySelector("[data-fresh-progress]");
+    if (!rail || !prev || !next) return;
+    function sync() {
+      var max = Math.max(0, (rail.scrollWidth || 0) - (rail.clientWidth || 0));
+      var left = rail.scrollLeft || 0;
+      prev.disabled = left <= 2;
+      next.disabled = max <= 2 || left >= max - 2;
+      if (bar && bar.style) {
+        var ratio = max > 0 ? Math.min(1, Math.max(0.12, (rail.clientWidth || 0) / (rail.scrollWidth || 1))) : 1;
+        var pos = max > 0 ? (left / max) * (1 - ratio) : 0;
+        bar.style.width = (ratio * 100) + "%";
+        bar.style.transform = "translateX(" + (ratio > 0 ? (pos / ratio) * 100 : 0) + "%)";
+      }
+    }
+    function page(dir) {
+      var amount = Math.max(220, (rail.clientWidth || 320) * 0.8) * dir;
+      if (rail.scrollBy) {
+        try { rail.scrollBy({ left: amount, behavior: "smooth" }); return; } catch (error) {}
+      }
+      rail.scrollLeft = (rail.scrollLeft || 0) + amount;
+      sync();
+    }
+    prev.addEventListener("click", function () { page(-1); });
+    next.addEventListener("click", function () { page(1); });
+    if (rail.addEventListener) rail.addEventListener("scroll", sync, { passive: true });
+    if (typeof window !== "undefined" && window.addEventListener) {
+      window.addEventListener("resize", sync);
+    }
+    sync();
+  }
+  initFreshRail();
+
   syncButtons();
   renderFavorites();
   renderRecent();
