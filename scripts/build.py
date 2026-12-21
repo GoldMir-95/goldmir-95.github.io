@@ -2171,8 +2171,10 @@ class Site:
                         events.append([slug_of(tag.group(1)), start.group(1), end_day, kind_m.group(1) if kind_m else ""])
             data["events"] = events
 
-        # 신규 소식 — 오늘 날짜로 올라온 업데이트
-        block = self.extra_js_block("feed", "var ITEMS = [")
+        # 신규 소식 — 오늘 날짜로 올라온 업데이트 (공용 단일 소스 nexa-feed-data.js, 없으면 피드 페이지)
+        block = self.extra_js_block("feed", "var ITEMS = [", path=SITE / "static" / "js" / "nexa-feed-data.js")
+        if not block:
+            block = self.extra_js_block("feed", "var ITEMS = [")
         if block:
             news: list = []
             items = self.json_items(block)

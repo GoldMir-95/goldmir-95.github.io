@@ -263,6 +263,7 @@ def load_calendar(now_ms: int, storage: dict | None = None):
 def load_feed(now_ms: int, storage: dict | None = None):
     ctx = new_ctx(now_ms, storage)
     ctx.eval(shared_js())
+    ctx.eval((ROOT / "site" / "static" / "js" / "nexa-feed-data.js").read_text(encoding="utf-8"))
     ctx.eval(inline_script("site/extra/feed/index.html"))
     return ctx
 

@@ -43,6 +43,7 @@ def feed_ctx_empty_items(now_ms: int, fail_keys=()):
     ctx = H.new_ctx(now_ms, {}, shared=False)
     for k in fail_keys:
         ctx.eval("__failGet[%s] = true;" % json.dumps(k))
+    ctx.eval(H.FEED_JS.read_text(encoding="utf-8"))
     ctx.eval(script)
     return ctx
 
@@ -197,7 +198,7 @@ def main() -> int:
        "[E] a-release — 데이터에 있는 공식(PlayStation.Blog) 링크", ar[:120])
 
     # 공식 링크로 쓰인 URL 은 모두 데이터에 이미 있는 출처 URL 이어야 함
-    src_html = H.page_source("site/extra/feed/index.html")
+    src_html = H.page_source("site/extra/feed/index.html") + H.FEED_JS.read_text(encoding="utf-8")
     existing_urls = set(re.findall(r'u: "([^"]+)"', src_html))
     for m in re.finditer(r'class="fd-official"[^>]*href="([^"]+)"', groups):
         ok(m.group(1) in existing_urls, f"[E] 공식 링크가 데이터의 기존 URL: {m.group(1)[:60]}")
