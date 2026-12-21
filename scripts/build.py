@@ -3830,18 +3830,49 @@ class Site:
   </div>
 </section>"""
 
+    def guide_game_slug(self, guide: Guide) -> str | None:
+        """가이드가 속한 게임 — registry 게임이거나 slug 접두사의 독립 허브(062-B).
+
+        실버 팰리스 가이드는 game 이 비어 있어(독립 허브) 예전에는 관련 글이
+        전체 가이드에서 뽑혔고, 목록의 게임별 묶음에도 안 잡혔습니다.
+        """
+        if guide.game:
+            return guide.game
+        for app_slug in EXTRA_APPS:
+            if guide.slug.startswith(app_slug + "-"):
+                return app_slug
+        return None
+
+    def related_guides(self, guide: Guide, limit: int = 3) -> list[Guide]:
+        """같은 게임 가이드만 관련 글로 — 게임 없는 글은 최신 글에서(062-B)."""
+        group = self.guide_game_slug(guide)
+        pool = [g for g in self.guides if g.slug != guide.slug
+                and (group is None or self.guide_game_slug(g) == group)]
+        return pool[:limit]
+
     def guide_index_body(self, lang: str) -> str:
         cards = "".join(self.guide_card(guide, lang) for guide in self.guides)
         empty = "" if self.guides else f'<p class="muted">{esc(self.P.get("guides.empty", lang))}</p>'
         # 061-A: 가이드 목록에서 쿠폰·일정·업데이트로 가는 내부링크.
+        # 062-B: 앵커는 짧은 네비 이름 대신 페이지 이름(리딤 코드 센터)으로.
         tool_links = "".join(
-            f'<li><a href="{self.extra_app_href(app)}">{esc(self.P.get(f"nav.{app}", lang))}</a></li>'
+            f'<li><a href="{self.extra_app_href(app)}">{esc(self.app_label(app, lang))}</a></li>'
             for app in ("codes", "calendar", "feed"))
-        by_game = "".join(
-            f'<li><a href="{self.url(lang, game, "home")}">{esc(game.title(lang))}</a>'
-            f'<span>{len(self.guides_for(game.slug))}</span></li>'
-            for game in self.games
-        )
+        # 062-B: 가이드가 있는 게임만, 독립 허브(실버 팰리스) 포함해 글 수 순으로.
+        counts: dict[str, int] = {}
+        for guide in self.guides:
+            slug = self.guide_game_slug(guide)
+            if slug:
+                counts[slug] = counts.get(slug, 0) + 1
+        entries = []
+        for slug, count in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0])):
+            if slug in EXTRA_APPS:
+                href, label = self.extra_app_href(slug), self.app_label(slug, lang)
+            else:
+                game = self.by_slug[slug]
+                href, label = self.url(lang, game, "home"), game.title(lang)
+            entries.append(f'<li><a href="{href}">{esc(label)}</a><span>{count}</span></li>')
+        by_game = "".join(entries)
         return f"""
 <section class="hero hero--hub">
   <div class="wrap">
@@ -3883,7 +3914,7 @@ class Site:
                                  f'{esc(self.app_label(app_slug, lang))}</a>')
                     if app_slug in (self.seo_related.get("codes_for") or []):
                         game_link += (f'<a href="{self.extra_app_href("codes")}">'
-                                      f'{esc(self.P.get("nav.codes", lang))}</a>')
+                                      f'{esc(self.app_label("codes", lang))}</a>')
                     break
 
         toc = "".join(
@@ -3918,7 +3949,7 @@ class Site:
                             f'  <h2>{esc(self.P.get("guides.sources", lang))}</h2>\n'
                             f'  <ul class="source-list">{sources}</ul>\n</section>')
 
-        related = [g for g in self.guides_for(guide.game) if g.slug != guide.slug][:3]
+        related = self.related_guides(guide)  # 062-B: 같은 게임 글만
         related_block = ""
         if related:
             cards = "".join(self.guide_card(other, lang) for other in related)
@@ -4423,16 +4454,41 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
             count += 1
         return count
 
-    def url_groups(self) -> list[dict[str, str]]:
-        """같은 페이지의 언어별 주소 묶음 — sitemap·검증이 공유하는 단일 출처."""
-        groups = [self.url_by_lang(lambda lang: self.url(lang, None, "hub"))]
+    def _lastmod(self, *values: str) -> str:
+        """sitemap lastmod(062-B) — 실제 갱신일 중 가장 최근 값.
+
+        예전에는 전 페이지가 빌드 날짜라, 빌드할 때마다 128개 URL 이 전부
+        '오늘 수정'으로 보여 검색엔진이 lastmod 를 신뢰하기 어려웠습니다.
+        날짜가 없거나 미래면 빌드 날짜로 맞춥니다.
+        """
+        dates = [str(v)[:10] for v in values
+                 if re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(v or "")[:10])]
+        latest = max(dates) if dates else self.build_date
+        return min(latest, self.build_date)
+
+    def url_groups(self) -> list[tuple[dict[str, str], str]]:
+        """같은 페이지의 언어별 주소 묶음 + 실제 갱신일(sitemap lastmod)."""
+        hub_mod = self._lastmod(
+            *[str(m.get("updated") or "") for m in self.apps_meta.values()],
+            *[g.updated_at for g in self.guides])
+        groups = [(self.url_by_lang(lambda lang: self.url(lang, None, "hub")), hub_mod)]
         for game in self.games:
+            mod = self._lastmod(str(game.meta.get("updated_at") or ""))
             for module in game.modules_active():
-                groups.append(self.url_by_lang(lambda lang, g=game, m=module: self.url(lang, g, m)))
+                groups.append((self.url_by_lang(
+                    lambda lang, g=game, m=module: self.url(lang, g, m)), mod))
+        pages_data = self.pages_data.get("pages") or {}
         for page_id in STATIC_PAGES:
-            groups.append(self.url_by_lang(lambda lang, pid=page_id: self.static_url(lang, pid)))
+            if page_id == "guides":
+                mod = self._lastmod(*[g.updated_at for g in self.guides])
+            else:
+                mod = self._lastmod(str((pages_data.get(page_id) or {}).get("updated_at") or ""))
+            groups.append((self.url_by_lang(
+                lambda lang, pid=page_id: self.static_url(lang, pid)), mod))
         for guide in self.guides:
-            groups.append(self.url_by_lang(lambda lang, g=guide: self.guide_url(lang, g)))
+            groups.append((self.url_by_lang(
+                lambda lang, g=guide: self.guide_url(lang, g)),
+                self._lastmod(guide.updated_at)))
         return groups
 
     def build_sitemap(self) -> None:
@@ -4442,13 +4498,13 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
                 continue
             entries.append(
                 f"  <url>\n    <loc>{self.origin}{app['url']}</loc>\n"
-                f"    <lastmod>{self.build_date}</lastmod>\n"
+                f"    <lastmod>{self._lastmod(str(self.app_meta(app['slug']).get('updated') or ''))}</lastmod>\n"
                 f'      <xhtml:link rel="alternate" hreflang="{app["lang"]}" '
                 f'href="{self.origin}{app["url"]}"/>\n'
                 f'      <xhtml:link rel="alternate" hreflang="x-default" '
                 f'href="{self.origin}{app["url"]}"/>\n  </url>'
             )
-        for group in self.url_groups():
+        for group, lastmod in self.url_groups():
             alternates = "".join(
                 f'\n      <xhtml:link rel="alternate" hreflang="{other}" href="{self.origin}{group[other]}"/>'
                 for other in self.languages
@@ -4458,7 +4514,7 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
             for lang in self.languages:
                 entries.append(
                     f"  <url>\n    <loc>{self.origin}{group[lang]}</loc>\n"
-                    f"    <lastmod>{self.build_date}</lastmod>"
+                    f"    <lastmod>{lastmod}</lastmod>"
                     f"{alternates}\n  </url>"
                 )
         xml = (
@@ -4807,6 +4863,45 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
         lines.append('</section>')
         return "\n".join(lines)
 
+    @staticmethod
+    def _seo_anchor(slug: str, label: str, lang: str) -> str:
+        """062-B: 관련 링크 앵커를 검색어에 가깝게 — '원신'보다 '원신 공략 허브'.
+
+        플랫폼 도구(쿠폰·캘린더 등)는 이름 자체가 설명이라 그대로 둡니다.
+        """
+        if lang == "ko" and slug not in PLATFORM_TOOLS and not label.endswith("허브"):
+            return f"{label} 공략 허브"
+        return label
+
+    @staticmethod
+    def extra_faq_from_jsonld(text: str) -> list[dict]:
+        """독립 허브 원본의 FAQPage JSON-LD 에서 Q&A 를 그대로 뽑습니다(062-B).
+
+        calendar·codes·genshin·silver-palace·starrail·wuwa 는 FAQPage 만 있고
+        화면에는 Q&A 가 없어, 구조화 데이터가 화면에 없는 내용을 주장했습니다.
+        빌드가 같은 문장을 화면에도 렌더링해 둘을 일치시킵니다(원본 무수정).
+        """
+        found: list[dict] = []
+        seen: set[str] = set()
+        for raw in re.findall(r'<script type="application/ld\+json">(.*?)</script>', text, re.S):
+            try:
+                payload = json.loads(raw)
+            except ValueError:
+                continue
+            nodes = payload.get("@graph") if isinstance(payload, dict) else None
+            for node in nodes if isinstance(nodes, list) else [payload]:
+                if not isinstance(node, dict) or node.get("@type") != "FAQPage":
+                    continue
+                for entry in node.get("mainEntity") or []:
+                    if not isinstance(entry, dict):
+                        continue
+                    q = str(entry.get("name") or "").strip()
+                    a = str((entry.get("acceptedAnswer") or {}).get("text") or "").strip()
+                    if q and a and q not in seen:
+                        seen.add(q)
+                        found.append({"q": q, "a": a})
+        return found
+
     def extra_seo_links(self, slug: str, lang: str) -> list[tuple[str, str]]:
         """061-A: 독립 허브 하단 내부링크 — 같은 장르 형제 허브 + 쿠폰/가이드/일정.
 
@@ -4819,7 +4914,8 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
             # 쿠폰 센터에서 각 게임 허브로 — 검색 유입이 게임 페이지로 이어지게.
             for other in self.seo_related.get("codes_for") or []:
                 seen.add(other)
-                links.append((self.extra_app_href(other), self.app_label(other, lang)))
+                links.append((self.extra_app_href(other),
+                              self._seo_anchor(other, self.app_label(other, lang), lang)))
         for group in self.genre_groups:
             slugs = [i["slug"] for i in group["items"] if i["kind"] == "game"]
             if slug not in slugs:
@@ -4828,19 +4924,25 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
                 if other in seen or len(links) >= 3:
                     continue
                 seen.add(other)
-                links.append((self.game_href(lang, other), self.game_nav_label(lang, other)))
+                links.append((self.game_href(lang, other),
+                              self._seo_anchor(other, self.game_nav_label(lang, other), lang)))
         if slug in (self.seo_related.get("codes_for") or []) and "codes" not in seen:
-            links.append((self.extra_app_href("codes"), self.P.get("nav.codes", lang)))
+            links.append((self.extra_app_href("codes"), self.app_label("codes", lang)))
             seen.add("codes")
         for app in ("calendar", "feed"):
             if app not in seen and slug not in PLATFORM_TOOLS:
-                links.append((self.extra_app_href(app), self.P.get(f"nav.{app}", lang)))
+                links.append((self.extra_app_href(app), self.app_label(app, lang)))
                 seen.add(app)
         links.append((self.static_url(lang, "guides"), self.P.get("nav.guides", lang)))
         return links[:7]
 
-    def extra_seo_block(self, slug: str, lang: str, *, has_faq: bool) -> str:
-        """관련 링크 + (FAQPage 가 아직 없는 허브만) 짧은 FAQ. 기존 nx-card 재사용."""
+    def extra_seo_block(self, slug: str, lang: str, *, has_faq: bool,
+                        visible_faq: list[dict] | None = None) -> str:
+        """관련 링크 + 짧은 FAQ. 기존 nx-card 재사용.
+
+        FAQ 는 두 경우만 화면에 냅니다: ①원본 FAQPage 의 Q&A 를 그대로(062-B,
+        visible_faq) ②FAQPage 가 없는 허브의 seo-related.json Q&A(061-A).
+        """
         items = "".join(
             f'        <li><a href="{esc(href)}">{esc(label)}</a></li>\n'
             for href, label in self.extra_seo_links(slug, lang))
@@ -4859,7 +4961,8 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
             items.rstrip("\n"),
             '    </ul>',
         ]
-        faq = [] if has_faq else (self.seo_related.get("faq") or {}).get(slug) or []
+        faq = visible_faq or ([] if has_faq
+                              else (self.seo_related.get("faq") or {}).get(slug) or [])
         if faq:
             lines.append(f'    <h3>{esc(self.seo_related.get("faq_title") or "자주 묻는 질문")}</h3>')
             for item in faq:
@@ -4892,7 +4995,9 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
         if 'data-seo-related="' in text:
             return text
         has_faq = '"FAQPage"' in text
-        block = self.extra_seo_block(slug, lang, has_faq=has_faq)
+        block = self.extra_seo_block(
+            slug, lang, has_faq=has_faq,
+            visible_faq=self.extra_faq_from_jsonld(text) if has_faq else None)
         match = re.search(r"^([ \t]*)<footer\b[^>]*>", text, re.M)
         if match:
             indent = match.group(1)

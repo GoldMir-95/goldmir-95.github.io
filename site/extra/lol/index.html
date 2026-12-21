@@ -761,6 +761,9 @@
             padding: 7px 13px; min-height: 44px; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
   .gd-btn:hover { border-color: var(--gold); color: var(--gold-2); }
   .gd-src { padding: 0 14px 13px; margin: 0; font-size: 11.5px; line-height: 1.65; color: var(--text-3); }
+  /* 062-C 밝은 테마 대비: 증강 등급 파스텔(1.53/1.70) → AA */
+  html[data-theme="light"] .grade.gold { color: #7a5a12; }
+  html[data-theme="light"] .grade.silver { color: #475569; }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -935,10 +938,10 @@
           </label>
         </div>
         <div class="aug-grid" id="aug-grid"></div>
-        <p class="data-note">
+        <details class="nx-note-more"><summary>증강 등급·효과 출처 자세히</summary><p class="data-note">
           등급·효과·픽률은 <a href="https://jeungba.gg/augments/" target="_blank" rel="noopener">증바GG 26.24 한국 서버</a> 표기, 등급 정의는 <a href="https://arammayhem.com/ko-kr/augments/" target="_blank" rel="noopener">ARAM Mayhem 26.24</a>를 대조했습니다(확인 2026-12-15).
           '최강 시너지'는 NEXA 편집 선정이며 실경기 표본이 아닙니다. 근거 한 줄은 챔피언별 편집 사유(없으면 증강 공식 효과)를 줄인 것이고, 공식 효과 문구에 없는 판정은 넣지 않았습니다.
-        </p>
+        </p></details>
       </div>
     </section>
 

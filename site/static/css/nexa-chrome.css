@@ -1246,3 +1246,14 @@ html[data-theme="light"] .nx-meter-bar { background: rgba(15, 23, 42, 0.1); }
     max-width: 100%; overflow-wrap: anywhere;
   }
 }
+
+/* ===== 062-C 밝은 심플 후속 · 글 줄이기 ===== */
+/* 긴 노트 접기: 사실·출처는 그대로 두고 첫 화면 글만 줄인다 (nx-intro-more와 같은 결) */
+.nx-note-more { margin-top: 6px; max-width: 68ch; }
+.nx-note-more summary { cursor: pointer; font-size: 12px; font-weight: 700;
+  color: var(--text-3, var(--muted-2)); padding-block: 6px; }
+.nx-note-more summary:hover { color: var(--text-2, var(--muted)); }
+.nx-note-more > p { margin-top: 2px; }
+/* 상태 태그 파스텔 글자(흰 배경 1.52/1.67) → 밝은 테마에서만 AA */
+html[data-theme="light"] .nx-tag--ok { color: #047857; }
+html[data-theme="light"] .nx-tag--wait { color: #92400e; }

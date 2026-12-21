@@ -425,6 +425,9 @@
   .thumb > img.thumb-img { inset: 0; width: 100%; height: 100%; object-fit: contain; }
   .thumb-b > img.thumb-img { object-fit: cover; padding: 0; }
   .thumb > img.thumb-img.is-broken { display: none; }
+  /* 062-C 밝은 테마 대비: 직업군 칩 파스텔(2.38/2.02) → AA */
+  html[data-theme="light"] .jc--war { color: #b91c1c; }
+  html[data-theme="light"] .jc--thi { color: #6d28d9; }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -566,7 +569,7 @@
     <!-- ===================== 초보 가이드 (058-D) ===================== -->
     <section class="nx-panel" id="view-guide" role="tabpanel" aria-labelledby="tab-guide" hidden>
       <div class="nx-card">
-        <div class="nx-ch"><h2>초보 가이드 · 시작 순서</h2><small>요약 카드만 · 자세한 수치는 각 탭에서</small><span class="nx-sp">직업 먼저</span></div>
+        <div class="nx-ch"><h2>초보 가이드 · 시작 순서</h2><small>요약 카드만 · 실수 점검 포함</small><span class="nx-sp">직업 먼저</span></div>
         <div class="mp-ggrid">
           <div class="tip"><b><em>1</em> 직업부터 고르기</b><p>사냥이 편한지 보스가 좋은지 취향으로 고르고, 코강 탭에서 그 직업의 5차 코강·HEXA 순서를 미리 봐 두세요.</p></div>
           <div class="tip"><b><em>2</em> 성장 이벤트 확인</b><p>버닝 같은 성장 지원이 열려 있으면 본캐에 먼저 지정합니다. 기간·조건은 공식 공지 표기가 우선입니다.</p></div>
@@ -608,7 +611,18 @@
         </div>
         <p class="mp-gsrc">출처 — 공개 정보를 참고해 자체 문장으로 정리했습니다: <a href="https://maplestory.nexon.com/news/update" target="_blank" rel="noopener">메이플스토리 공식 업데이트 공지</a> · <a href="https://maple-info.com/bosses" target="_blank" rel="noopener">Maple Info 보스</a> · <a href="https://maple-info.com/starforce" target="_blank" rel="noopener">Maple Info 스타포스</a>. 이벤트 기간·조건은 게임 내 표기와 공식 공지가 우선합니다.</p>
       </div>
-    </section>
+          <!-- 062-D 자주 하는 실수 · 막혔을 때 -->
+      <div class="nx-card">
+        <div class="nx-ch"><h2>자주 하는 실수 · 막혔을 때</h2><span class="nx-sp">증상부터 점검</span></div>
+        <div class="mp-ggrid">
+          <div class="tip"><b>사냥이 느려요</b><p>장비보다 사냥터 포스 수치, 코강·HEXA 순서, 링크·유니온 칸이 원인인 경우가 많습니다. 순서부터 점검하세요.</p></div>
+          <div class="tip"><b>보스에서 자꾸 죽어요</b><p>결정석 욕심으로 무리한 난이도에 들어가거나 패턴·무적기 타이밍을 모르는 경우가 흔합니다. 잡을 수 있는 난이도부터 확정하세요.</p></div>
+          <div class="tip"><b>메소가 새는 느낌이에요</b><p>이벤트 기간이 아닌 스타포스와 잠재 재설정에 몰아 쓰는 게 대표적입니다. 강화 전에 스타포스 탭에서 기대비용부터 확인하세요.</p></div>
+          <div class="tip"><b>조각이 늘 모자라요</b><p>HEXA 한 코어에 몰아 넣거나 주간 콘텐츠를 빠뜨린 경우가 많습니다. 뼈대를 먼저 열고 주간 수급을 고정하세요.</p></div>
+        </div>
+        <p class="mp-gsrc">막혔을 때 비싼 강화부터 하지 말고, <strong>포스·코어 순서·주간 수급</strong>부터 점검하세요.</p>
+      </div>
+</section>
 
     <!-- ===================== 주간 보스 수익 ===================== -->
     <section class="nx-panel" id="view-boss" role="tabpanel" aria-labelledby="tab-boss" hidden>
