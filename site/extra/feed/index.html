@@ -160,6 +160,36 @@
   }
   .fd-fav-setup a:hover { border-color: var(--gold); background: var(--gold-soft); }
 
+  /* 066-E: 피드 범위 토글 — 전체 / 내 게임(즐겨찾기 게임 소식만). 한 손으로 바로 누르는 큰 세그먼트(높이 46px). */
+  .fd-scope-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; }
+  .fd-scope {
+    display: flex; flex: 1 1 240px; width: 100%; max-width: 420px; gap: 4px;
+    padding: 4px; border-radius: 999px;
+    border: 1px solid var(--line-2); background: var(--panel-3);
+  }
+  .fd-scope-btn {
+    flex: 1 1 0; min-width: 0; min-height: 46px; padding: 8px 14px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    border: 1px solid transparent; border-radius: 999px;
+    background: transparent; color: var(--text-2);
+    font-size: 14.5px; font-weight: 800; letter-spacing: -.01em; white-space: nowrap;
+    transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+  }
+  .fd-scope-btn small {
+    font-family: var(--mono); font-size: 12px; font-weight: 800; line-height: 1.3;
+    padding: 1px 7px; border-radius: 999px;
+    color: var(--text-2); background: var(--panel); border: 1px solid var(--line);
+  }
+  .fd-scope-btn:hover { color: var(--text); border-color: var(--line-2); }
+  .fd-scope-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .fd-scope-btn[aria-pressed="true"] {
+    color: #fff; background: var(--gold); border-color: var(--gold);
+  }
+  html:not([data-theme="light"]) .fd-scope-btn[aria-pressed="true"] { color: #06120d; }
+  .fd-scope-btn[aria-pressed="true"] small { color: inherit; background: transparent; border-color: currentColor; }
+  .fd-scope-note { flex: 1 1 120px; min-width: 0; font-size: 11.5px; line-height: 1.45; color: var(--text-3); }
+  @media (prefers-reduced-motion: reduce) { .fd-scope-btn { transition: none !important; } }
+
   .fd-active {
     display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
     padding-top: 4px; font-size: 11.5px; color: var(--text-3);
@@ -618,6 +648,13 @@
         </div>
 
         <div class="fd-tools">
+          <div class="fd-scope-row">
+            <div class="fd-scope" id="feed-scope" role="group" aria-label="피드 범위 — 전체 또는 내 게임">
+              <button type="button" class="fd-scope-btn" id="scope-all" data-scope="all" aria-pressed="true" onclick="setScope('all')">전체</button>
+              <button type="button" class="fd-scope-btn" id="scope-fav" data-scope="fav" aria-pressed="false" onclick="setScope('fav')">내 게임 <small id="scope-fav-count">0</small></button>
+            </div>
+            <span class="fd-scope-note" id="scope-note">내 게임 = 즐겨찾기 게임</span>
+          </div>
           <div class="fd-row">
             <span class="fd-rlabel">게임</span>
             <div class="fd-chips" id="chips-game" role="group" aria-label="게임 필터"></div>
@@ -676,7 +713,7 @@
                 <li><b>12-22 명조 4.0</b> — 05:00~12:00 점검, 신 연방·버팔로 산맥 개방.</li>
                 <li><b>12-23 스타레일 4.8</b> — 젠레스 존 제로 콜라보, 아스트라 야오 100% 지급.</li>
               </ul>
-              <p class="fd-note">필터·검색·관심 게임 토글은 자바스크립트가 필요합니다.</p>
+              <p class="fd-note">필터·검색·내 게임 토글은 자바스크립트가 필요합니다.</p>
             </div>
           </noscript>
 
@@ -701,6 +738,7 @@
               <li><b>날짜는 전부 한국 시간(KST)입니다.</b> 원문이 UTC+8·태평양 시간으로 적힌 경우 환산해 적고, 원래 표기는 카드 안에 남겼습니다.</li>
               <li><b>‘미리보기’와 ‘공식 노트’를 나눴습니다.</b> 공식 패치 노트가 아직 없고 테스트 서버 수치만 있는 경우(예: 롤토체스 19.2)는 미리보기라고 적었습니다.</li>
               <li><b>관심 게임은 MY의 즐겨찾기(<span class="mono">nexa:favs:v1</span>)와, 예전 캘린더가 저장한 게임 선택(<span class="mono">nexa:cal:games</span>)을 그대로 읽습니다.</b> 캘린더의 보기 필터(<span class="mono">nexa:cal:view:v1</span>)는 화면 표시용이라 읽지 않습니다. 이 페이지는 그 값을 바꾸지 않고 브라우저 밖으로 보내지도 않습니다.</li>
+              <li><b>‘내 게임’은 MY 즐겨찾기 게임(도구 제외)의 소식만 모아 봅니다.</b> 선택한 범위(전체 / 내 게임)는 이 브라우저에 저장되어 다음 방문에도 유지됩니다.</li>
             </ul>
           </details>
         </div>
@@ -818,6 +856,8 @@
     "my": { name: "MY NEXA", short: "MY", href: "{{BASE}}/my/" }
   };
   var FAV_ORDER = GAME_ORDER.concat(["palworld-mobile", "gta-6", "dednet", "codes", "calendar", "feed", "my"]);
+  /* 066-E: ‘내 게임’ 범위에서 도구는 게임이 아니므로 제외합니다. */
+  var TOOL_SLUGS = { codes: true, calendar: true, feed: true, my: true };
   function favMeta(slug) {
     if (hasOwn(GAMES, slug)) return GAMES[slug];
     if (hasOwn(FAV_EXTRA, slug)) return FAV_EXTRA[slug];
@@ -825,6 +865,10 @@
   }
   function isKnownFavSlug(slug) {
     return typeof slug === "string" && !!favMeta(slug);
+  }
+  function isFavoriteGameSlug(slug) {
+    if (hasOwn(GAMES, slug)) return true;
+    return hasOwn(FAV_EXTRA, slug) && !TOOL_SLUGS[slug];
   }
 
   var TYPES = { patch: "패치", release: "출시", balance: "밸런스", event: "이벤트" };
@@ -1050,7 +1094,8 @@
     theme: "nexa:feed:theme",
     filters: "nexa:feed:filters:v1",
     read: "nexa:feed:read:v1",
-    seen: "nexa:feed:seen:v1"
+    seen: "nexa:feed:seen:v1",
+    scope: "nexa:feed:scope:v1"
   };
   var TZ = "Asia/Seoul";
   /* 지난 출시 공지의 ‘중요 공지’ 배지는 출시일로부터 이 기간(일)이 지나면 내립니다. */
@@ -1061,6 +1106,7 @@
     type: "all",
     q: "",
     favOnly: false,
+    scope: "all",
     interest: {},
     summary: { map: {}, list: [], favList: [], calList: [], total: 0, favCount: 0, calCount: 0, bothCount: 0, configured: false, unset: true },
     read: {},
@@ -1338,11 +1384,23 @@
         list.push(slug);
       }
     });
+    /* 066-E: ‘내 게임’ 범위는 즐겨찾기(nexa:favs:v1)의 게임만 셉니다 — 도구(codes·calendar·feed·my)는 뺍니다.
+       피드 항목이 없는 게임(팰월드 모바일 등)은 세되, 소식이 0건이면 빈 상태 안내로 이어집니다. */
+    var favGameList = [];
+    var favGameMap = {};
+    favList.forEach(function (slug) {
+      if (!isFavoriteGameSlug(slug)) return;
+      favGameList.push(slug);
+      favGameMap[slug] = true;
+    });
     return {
       map: map,
       list: list,
       favList: favList,
       calList: calList,
+      favGameList: favGameList,
+      favGameMap: favGameMap,
+      favGameCount: favGameList.length,
       total: list.length,
       favCount: favList.length,
       calCount: calList.length,
@@ -1351,6 +1409,14 @@
       unset: !configured,
       defaultAll: !configured
     };
+  }
+
+  /* 066-E: ‘내 게임’ = MY 즐겨찾기(nexa:favs:v1)의 게임(도구 제외). */
+  function favGameCount() {
+    return (state.summary && state.summary.favGameCount) || 0;
+  }
+  function isFavGame(slug) {
+    return !!(slug && state.summary && state.summary.favGameMap && state.summary.favGameMap[slug]);
   }
 
   function loadInterest() {
@@ -1421,6 +1487,27 @@
     state.favOnly = saved.favOnly === true && interestCount() > 0;
   }
 
+  /* ================================================================ 범위 저장·복원 (전체 / 내 게임) */
+  function saveScope() {
+    var ok = writeRaw(LS.scope, state.scope === "fav" ? "fav" : "all");
+    setFeedSaveNote(ok);
+    return ok;
+  }
+
+  function readScope() {
+    var raw = null;
+    try { raw = window.localStorage.getItem(LS.scope); }
+    catch (e) { state.storageReadError = true; return "all"; }
+    if (raw === null || raw === "") return "all";
+    if (raw === "fav" || raw === "all") return raw;
+    backupCorrupt(LS.scope, raw);
+    return "all";
+  }
+
+  function restoreScope() {
+    state.scope = readScope();
+  }
+
   function syncSearchUI(fromInput) {
     var input = $("feed-q");
     // 입력 중에는 공백과 한글 조합, 커서 위치를 보존한다.
@@ -1443,6 +1530,8 @@
     return ITEMS.filter(function (it) {
       /* 관심 게임 미설정(unset)은 ‘전체 게임’으로 보아 전체 일정을 보여 줍니다. */
       if (state.favOnly && !interestUnset && !state.interest[it.g]) return false;
+      /* 066-E: ‘내 게임’ 범위는 즐겨찾기 게임 소식만 남깁니다(다른 필터와 함께 AND). */
+      if (state.scope === "fav" && !isFavGame(it.g)) return false;
       if (state.game !== "all" && it.g !== state.game) return false;
       if (state.type !== "all" && it.t !== state.type) return false;
       if (tokens.length && !matchQuery(it, tokens)) return false;
@@ -1526,6 +1615,9 @@
     var bar = $("feed-active");
     if (!bar) return;
     var tags = [];
+    if (state.scope === "fav") {
+      tags.push('<span class="fd-active-tag">내 게임 (' + favGameCount() + '개)</span>');
+    }
     if (state.favOnly) {
       tags.push('<span class="fd-active-tag">내 관심 게임만 (' +
         (state.summary.unset === true ? "전체" : interestCount() + "개") + ')</span>');
@@ -1553,8 +1645,23 @@
     var msg = "맞는 업데이트가 없습니다.";
     var sub = "필터나 검색어를 바꿔 보세요.";
     var actions = [];
+    var scopeFav = state.scope === "fav";
+    var favN = favGameCount();
+    var skipReset = false;
 
-    if (state.favOnly && state.game !== "all" && !state.interest[state.game] && GAMES[state.game]) {
+    if (scopeFav && favN === 0) {
+      /* 066-E: 내 게임인데 즐겨찾기 게임(도구 제외)이 없을 때 — 전체로 돌아가거나 MY에서 추가. */
+      msg = "즐겨찾기 게임이 없습니다.";
+      sub = "MY에서 게임을 추가하면 새 소식만 모아 보여요.";
+      actions.push('<button type="button" onclick="setScope(\'all\')">전체로 보기</button>');
+      actions.push('<a href="{{BASE}}/my/">즐겨찾기 추가</a>');
+      skipReset = true;
+    } else if (scopeFav && state.game !== "all" && GAMES[state.game] && !isFavGame(state.game)) {
+      msg = "내 게임에 없는 게임입니다.";
+      sub = "‘전체’로 바꾸거나 다른 게임을 고르세요.";
+      actions.push('<button type="button" onclick="setScope(\'all\')">전체로 보기</button>');
+      actions.push('<button type="button" onclick="setGame(\'all\')">전체 게임 보기</button>');
+    } else if (state.favOnly && state.game !== "all" && !state.interest[state.game] && GAMES[state.game]) {
       msg = "관심 게임에 없는 게임입니다.";
       sub = "관심 게임 필터를 끄거나 ‘전체’로 바꾸세요.";
       actions.push('<button type="button" onclick="toggleFavs()">관심 게임만 보기 끄기</button>');
@@ -1563,20 +1670,29 @@
       msg = "“" + state.q + "” 검색 결과가 없습니다.";
       sub = "다른 키워드로 찾아보세요.";
       actions.push('<button type="button" onclick="clearSearch()">검색어 지우기</button>');
+      if (scopeFav) actions.push('<button type="button" onclick="setScope(\'all\')">전체로 보기</button>');
       if (state.favOnly) actions.push('<button type="button" onclick="toggleFavs()">관심 게임만 보기 끄기</button>');
       if (state.game !== "all") actions.push('<button type="button" onclick="setGame(\'all\')">전체 게임 보기</button>');
     } else if (state.tab === "week") {
       msg = "이번 주 업데이트가 없습니다.";
       sub = "‘타임라인’ 탭에서 전체 기간을 보세요.";
       actions.push('<button type="button" onclick="setTab(\'all\')">전체 타임라인 보기</button>');
+      if (scopeFav) actions.push('<button type="button" onclick="setScope(\'all\')">전체로 보기</button>');
       if (state.favOnly) actions.push('<button type="button" onclick="toggleFavs()">관심 게임만 보기 끄기</button>');
     } else if (state.favOnly) {
       msg = "관심 게임 업데이트가 없습니다.";
       sub = "구분을 ‘전체’로 바꿔 보세요.";
       actions.push('<button type="button" onclick="toggleFavs()">관심 게임만 보기 끄기</button>');
+    } else if (scopeFav) {
+      /* 066-E: 즐겨찾기 게임은 있지만 표시할 소식이 0건일 때. */
+      msg = "내 게임 새 소식이 없습니다.";
+      var scopeOnly = ITEMS.filter(function (it) { return isFavGame(it.g); }).length;
+      sub = scopeOnly > 0 ? "다른 필터를 풀어 보세요." : "즐겨찾기 게임의 새 소식이 아직 없어요.";
+      actions.push('<button type="button" onclick="setScope(\'all\')">전체로 보기</button>');
+      actions.push('<a href="{{BASE}}/my/">즐겨찾기 관리</a>');
     }
 
-    actions.push('<button type="button" onclick="resetFilters(true)">필터 초기화</button>');
+    if (!skipReset) actions.push('<button type="button" onclick="resetFilters(true)">필터 초기화</button>');
     emptyEl.innerHTML =
       '<p class="fd-empty-msg">' + esc(msg) + '</p>' +
       '<p class="fd-empty-sub">' + esc(sub) + '</p>' +
@@ -1617,7 +1733,7 @@
     return c;
   }
   function filterActive() {
-    return state.tab !== "all" || state.game !== "all" || state.type !== "all" || !!state.q || !!state.favOnly;
+    return state.tab !== "all" || state.game !== "all" || state.type !== "all" || !!state.q || !!state.favOnly || state.scope === "fav";
   }
   function quietFilterList() {
     var fa = [];
@@ -1626,6 +1742,7 @@
     if (state.type !== "all") fa.push("구분: " + (TYPES[state.type] || state.type));
     if (state.q) fa.push("검색: “" + state.q + "”");
     if (state.favOnly) fa.push("내 관심 게임만 보기");
+    if (state.scope === "fav") fa.push("내 게임만 보기");
     return fa.join(" · ");
   }
   /* shownList: 지금 화면에 그릴 목록. dataOverride 를 주면 그 값을 데이터 존재 여부 판단에 씁니다(테스트용). */
@@ -1648,6 +1765,13 @@
         kind: "unverified", count: 0, status: sc, types: tc, tag: "미확인",
         msg: "저장된 설정을 읽지 못해 표시 결과를 확인할 수 없습니다.",
         detail: "브라우저 저장소(localStorage) 읽기 실패로 필터·읽음 상태를 읽지 못했습니다(저장 읽기 실패). 0건(해당 없음)으로 단정하지 않습니다. 새로고침하거나 필터를 초기화해 다시 확인해 주세요."
+      };
+    }
+    if (state.scope === "fav" && favGameCount() === 0) {
+      return {
+        kind: "filtered", count: 0, status: sc, types: tc, tag: "내 게임 0개",
+        msg: "즐겨찾기 게임이 없어 표시할 소식이 없습니다.",
+        detail: "‘내 게임’은 MY 즐겨찾기 게임의 소식만 모읍니다. MY에서 게임을 즐겨찾기에 추가하거나 ‘전체’로 돌아가면 모든 업데이트를 볼 수 있습니다."
       };
     }
     if (filterActive()) {
@@ -1798,6 +1922,24 @@
           esc(TYPES[t]) + ' <small>' + n + '</small></button>';
       });
       tbox.innerHTML = thtml;
+    }
+  }
+
+  function renderScope() {
+    var allBtn = $("scope-all");
+    var favBtn = $("scope-fav");
+    var cnt = $("scope-fav-count");
+    var note = $("scope-note");
+    var group = $("feed-scope");
+    var on = state.scope === "fav";
+    var n = favGameCount();
+    if (allBtn) allBtn.setAttribute("aria-pressed", on ? "false" : "true");
+    if (favBtn) favBtn.setAttribute("aria-pressed", on ? "true" : "false");
+    if (cnt) cnt.textContent = String(n);
+    if (group) group.setAttribute("data-scope", on ? "fav" : "all");
+    if (note) {
+      if (on) note.textContent = n > 0 ? "즐겨찾기 " + n + "개 게임만 보는 중" : "즐겨찾기 게임 없음";
+      else note.textContent = n > 0 ? "내 게임 = 즐겨찾기 " + n + "개" : "내 게임 = 즐겨찾기 게임";
     }
   }
 
@@ -2095,18 +2237,29 @@
     renderFeed();
     saveFilters();
   }
+  /* 066-E: 전체 ↔ 내 게임 범위 전환. 선택은 nexa:feed:scope:v1 에 저장됩니다. */
+  function setScope(scope) {
+    var next = scope === "fav" ? "fav" : "all";
+    if (state.scope === next) return;
+    state.scope = next;
+    renderScope();
+    renderFeed();
+    saveScope();
+  }
   function resetFilters(includeTab) {
     state.game = "all";
     state.type = "all";
     state.q = "";
     state.favOnly = false;
+    state.scope = "all";
     if (includeTab) state.tab = "all";
     syncSearchUI();
     syncTabs();
     renderChips();
     renderFavs();
+    renderScope();
     renderFeed();
-    if (!removeRaw(LS.filters)) setFeedSaveNote(false);
+    if (!removeRaw(LS.filters) || !removeRaw(LS.scope)) setFeedSaveNote(false);
     else setFeedSaveNote(true);
   }
 
@@ -2117,8 +2270,18 @@
       state.favOnly = false;
       saveFilters();
     }
+    renderScope();
     renderChips();
     renderFavs();
+    renderFeed();
+  }
+
+  /* 범위 토글은 다른 탭에서 바뀌면 새로고침 없이 바로 따라갑니다. */
+  function refreshScopeFromStorage() {
+    var before = state.scope;
+    state.scope = readScope();
+    if (state.scope === before) return;
+    renderScope();
     renderFeed();
   }
 
@@ -2142,6 +2305,7 @@
   window.setQuery = setQuery;
   window.clearSearch = clearSearch;
   window.toggleFavs = toggleFavs;
+  window.setScope = setScope;
   window.resetFilters = resetFilters;
 
   window.__NEXAFEED__ = {
@@ -2198,6 +2362,7 @@
         type: state.type,
         q: state.q,
         favOnly: state.favOnly,
+        scope: state.scope,
         summary: state.summary
       };
     },
@@ -2209,6 +2374,11 @@
     toggleFavs: toggleFavs,
     resetFilters: resetFilters,
     refreshInterestFromStorage: refreshInterestFromStorage,
+    /* 066-E 범위 토글(테스트·검증용) */
+    setScope: setScope,
+    getScope: function () { return state.scope; },
+    favGameCount: favGameCount,
+    refreshScopeFromStorage: refreshScopeFromStorage,
     getNewIds: function () { return Object.keys(state.newIds); },
     loadNewIds: loadNewIds,
     renderNewBar: renderNewBar
@@ -2280,7 +2450,10 @@
     if (state.readCorrupt) {
       setReadNote(false, "이전 읽음 기록을 읽을 수 없어 " + LS.read + ":backup 에 보관했습니다. 새로 읽음 표시를 누르면 새 기록으로 저장됩니다.");
     }
+    /* 065-F: 지난 방문 기록(seen)과 비교한 NEW 표시를 첫 렌더 전에 준비합니다. */
+    loadNewIds();
     restoreFilters();
+    restoreScope();
 
     var hash = (window.location.hash || "").replace("#", "");
     if (/^tab-(all|week|game)$/.test(hash)) {
@@ -2290,6 +2463,7 @@
     renderKpis();
     renderChips();
     renderFavs();
+    renderScope();
     renderRailNext();
     pruneStaticWeekRail();
     syncSearchUI();
@@ -2334,20 +2508,25 @@
     function refreshAllFromStorage() {
       refreshInterestFromStorage();
       refreshReadFromStorage();
+      refreshScopeFromStorage();
     }
     if (window.NexaSync) {
       window.NexaSync.on([LS.favs, LS.cal], refreshInterestFromStorage);
       window.NexaSync.on([LS.read], refreshReadFromStorage);
-    } else {
-      window.addEventListener("storage", function (e) {
-        if (!e || !e.key) return;
+    }
+    /* 범위 토글(nexa:feed:scope:v1)은 NexaSync 감시 목록 밖이라 storage 이벤트를 직접 듣습니다.
+       NexaSync 가 없는 환경에서는 즐겨찾기·읽음도 여기서 함께 처리합니다. */
+    window.addEventListener("storage", function (e) {
+      if (!e || !e.key) return;
+      if (e.key === LS.scope) refreshScopeFromStorage();
+      if (!window.NexaSync) {
         if (e.key === LS.favs || e.key === LS.cal) refreshInterestFromStorage();
         if (e.key === LS.read) refreshReadFromStorage();
-      });
-      document.addEventListener("visibilitychange", function () {
-        if (document.visibilityState === "visible") refreshAllFromStorage();
-      });
-    }
+      }
+    });
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState === "visible") refreshAllFromStorage();
+    });
     window.addEventListener("pageshow", refreshAllFromStorage);
     window.addEventListener("focus", refreshAllFromStorage);
   })();
