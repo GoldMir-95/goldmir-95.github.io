@@ -677,6 +677,36 @@
   button.gi-pick-item { width: 100%; font: inherit; color: inherit; text-align: left; cursor: pointer; }
   button.gi-pick-item:hover { border-color: var(--gold); background: var(--gold-soft); }
   .gi-flash { outline: 2px solid var(--gold); outline-offset: 3px; }
+
+  /* 066-D 정렬·비교·최근 본 캐릭터·모달 이동 */
+  .d66-tools { margin-top: 12px; display: grid; gap: 8px; }
+  .d66-sort { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .d66-sort > span, .d66-recent-label { font-size: 11.5px; font-weight: 800; color: var(--text-3); }
+  .d66-chip { min-height: 36px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line);
+    background: var(--panel); color: var(--text-2); font: inherit; font-size: 12px; font-weight: 750; cursor: pointer; }
+  .d66-chip:hover { border-color: var(--gold); color: var(--gold-2); }
+  .d66-chip.is-on { border-color: var(--gold); background: var(--gold-soft); color: var(--gold-2); }
+  .d66-recent { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .d66-recent .d66-chip { min-height: 32px; padding: 4px 10px; font-size: 11.5px; }
+  .d66-recent .d66-chip small { color: var(--text-3); font-weight: 700; }
+  .d66-clear { min-height: 32px; padding: 4px 8px; border: 0; background: none; color: var(--text-3);
+    font: inherit; font-size: 11.5px; font-weight: 750; cursor: pointer; }
+  .d66-compare { border: 1px solid var(--line); border-radius: var(--radius-sm, 12px); background: var(--panel-2); padding: 10px 12px; }
+  .d66-compare-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .d66-compare-head b { font-size: 13px; color: var(--text); }
+  .d66-compare-head small { font-size: 11.5px; color: var(--text-3); }
+  .d66-compare-head .d66-sp { flex: 1; }
+  .d66-scroll { overflow-x: auto; }
+  .d66-table { width: 100%; border-collapse: collapse; font-size: 12px; color: var(--text-2); }
+  .d66-table th, .d66-table td { padding: 7px 8px; border-top: 1px solid var(--line); text-align: left; vertical-align: top; min-width: 110px; }
+  .d66-table th:first-child, .d66-table td:first-child { min-width: 64px; color: var(--text-3); font-weight: 800; white-space: nowrap; }
+  .d66-table thead th { border-top: 0; color: var(--text); font-size: 13px; }
+  .d66-best { background: var(--gold-soft); color: var(--gold-2); font-weight: 800; border-radius: 6px; }
+  .d66-name { border: 0; background: none; padding: 0; font: inherit; font-weight: 800; color: var(--text); cursor: pointer; }
+  .d66-x { min-width: 32px; min-height: 32px; border: 0; background: none; color: var(--text-3); font: inherit; cursor: pointer; }
+  .d66-modal-nav { display: flex; align-items: center; gap: 8px; padding: 10px 16px 0; }
+  .d66-modal-nav .d66-chip { min-height: 36px; }
+  .d66-modal-nav .d66-pos { flex: 1; text-align: center; font-size: 11.5px; font-weight: 800; color: var(--text-3); }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -844,6 +874,7 @@
               </div>
             </div>
 
+            <div class="d66-tools" data-066d="tools"><div class="d66-sort" role="group" aria-label="캐릭터 정렬"><span>정렬</span><button type="button" class="d66-chip" data-sort="tier" aria-pressed="false" onclick="setRosterSort('tier')">티어순</button><button type="button" class="d66-chip" data-sort="name" aria-pressed="false" onclick="setRosterSort('name')">이름순</button><button type="button" class="d66-chip" data-sort="ver" aria-pressed="false" onclick="setRosterSort('ver')">최신순</button><button type="button" class="d66-chip" data-sort="rarity" aria-pressed="false" onclick="setRosterSort('rarity')">등급순</button></div><div class="d66-recent" id="recent-strip" hidden></div><div class="d66-compare" id="compare-panel" hidden></div></div>
             <div class="gi-grid" id="roster-grid" style="margin-top:12px"></div>
             <p class="gi-empty" id="roster-empty" hidden>조건에 맞는 캐릭터가 없습니다. 검색어나 필터를 바꿔 보세요.</p>
 
@@ -1359,6 +1390,7 @@
       </div>
       <button type="button" class="gi-modal-x" onclick="closeChar()" aria-label="닫기">✕</button>
     </div>
+    <div class="d66-modal-nav" id="char-modal-nav"></div>
     <div class="gi-modal-body" id="char-modal-body"></div>
   </div>
 </div>
@@ -1888,7 +1920,7 @@
   };
 
   /* -------------------------------------------------------------- 도감 렌더 */
-  var state = { q: "", el: "all", role: "all", tier: "all", rar: "all", ownedOnly: false };
+  var state = { q: "", el: "all", role: "all", tier: "all", rar: "all", ownedOnly: false, sort: "tier" };
 
   function renderFilterChips() {
     var elBox = document.getElementById("filter-el");
@@ -1940,7 +1972,7 @@
   };
 
   window.resetRoster = function () {
-    state = { q: "", el: "all", role: "all", tier: "all", rar: "all", ownedOnly: false };
+    state = { q: "", el: "all", role: "all", tier: "all", rar: "all", ownedOnly: false, sort: "tier" };
     document.getElementById("roster-q").value = "";
     document.getElementById("roster-clear").hidden = true;
     renderFilterChips();
@@ -1961,6 +1993,162 @@
     document.getElementById("roster-q").focus();
   };
 
+
+  /* ===== 066-D 정렬·비교·최근 본 캐릭터·모달 이전/다음 (065-D 퀵 진입·보유·파티 링크와 별개) ===== */
+  var D66_KEY = "gi";
+  var D66_ROWS = [["티어",function(c){return c.tier;}],["원소",function(c){return EL[c.el].ko;}],["역할",function(c){return ROLE[c.role].ko;}],["등급",function(c){return c.r+"성";}],["무기",function(c){return WP[c.wp];}],["추가 버전",function(c){return c.ver||"—";}],["추천 무기",function(c){return c.w||"—";}],["성유물",function(c){return c.set||"—";}],["목표 스탯",function(c){return c.tg||"—";}],["추천 파티",function(c){return c.team?c.team.join(" · "):"—";}]];
+  function d66Load(name, fallback) {
+    try { var v = JSON.parse(localStorage.getItem(D66_KEY + "_" + name) || "null"); return v == null ? fallback : v; }
+    catch (e) { return fallback; }
+  }
+  function d66Save(name, v) { try { localStorage.setItem(D66_KEY + "_" + name, JSON.stringify(v)); } catch (e) {} }
+  var cmpList = d66Load("cmp", []).filter(function (id) { return BY_ID[id]; }).slice(0, 3);
+  var recentList = d66Load("recent", []).filter(function (id) { return BY_ID[id]; }).slice(0, 8);
+  var currentCharId66 = null;
+  (function () { var s = d66Load("sort", "tier");
+    if (["tier","name","ver","rarity"].indexOf(s) >= 0) state.sort = s; })();
+
+  function tierCmp(a, b) {
+    var d = (TIER_VAL[b.tier] || 0) - (TIER_VAL[a.tier] || 0);
+    if (d !== 0) return d;
+    if (a.r !== b.r) return b.r - a.r;
+    return a.ko.localeCompare(b.ko, "ko");
+  }
+  function sortRosterList(list, mode) {
+    mode = mode || state.sort || "tier";
+    list.sort(function (a, b) {
+      if (mode === "name") return a.ko.localeCompare(b.ko, "ko") || tierCmp(a, b);
+      if (mode === "rarity") { if (a.r !== b.r) return b.r - a.r; return tierCmp(a, b); }
+      if (mode === "ver") {
+        var d = (parseFloat(b.ver) || 0) - (parseFloat(a.ver) || 0);
+        return d !== 0 ? d : tierCmp(a, b);
+      }
+      return tierCmp(a, b);
+    });
+    return list;
+  }
+  function toggleCompareList(list, id) {
+    var at = list.indexOf(id);
+    if (at >= 0) return { list: list.filter(function (x) { return x !== id; }), error: "" };
+    if (list.length >= 3) return { list: list.slice(), error: "비교는 최대 3명까지예요. 하나를 빼고 다시 골라 주세요." };
+    return { list: list.concat([id]), error: "" };
+  }
+  window.__066D__ = { sortList: sortRosterList, toggleCompareList: toggleCompareList };
+  window.setRosterSort = function (mode) {
+    state.sort = mode; d66Save("sort", mode); renderRoster();
+  };
+  function renderSortBar() {
+    var btns = document.querySelectorAll("[data-sort]");
+    for (var i = 0; i < btns.length; i++) {
+      var on = btns[i].getAttribute("data-sort") === (state.sort || "tier");
+      btns[i].classList.toggle("is-on", on);
+      btns[i].setAttribute("aria-pressed", String(on));
+    }
+  }
+  window.toggleCompare = function (id) {
+    if (!BY_ID[id]) return;
+    var r = toggleCompareList(cmpList, id);
+    if (r.error) { showToast(r.error); return; }
+    cmpList = r.list; d66Save("cmp", cmpList); renderRoster();
+  };
+  window.clearCompare = function () { cmpList = []; d66Save("cmp", cmpList); renderRoster(); };
+  window.copyCompare = function () {
+    if (!cmpList.length) return;
+    var lines = ["캐릭터 비교 (" + cmpList.length + "명)"];
+    cmpList.forEach(function (id) {
+      var c = BY_ID[id];
+      lines.push("- " + c.ko + " · " + D66_ROWS.map(function (row) {
+        return row[0] + " " + row[1](c); }).join(" · "));
+    });
+    var text = lines.join("\n");
+    function done() { showToast("비교 내용을 복사했어요."); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { showToast("복사에 실패했어요."); });
+    } else {
+      var ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta);
+      ta.select(); try { document.execCommand("copy"); done(); } catch (e) { showToast("복사에 실패했어요."); }
+      ta.remove();
+    }
+  };
+  function renderCompare() {
+    var box = document.getElementById("compare-panel");
+    if (!box) return;
+    if (!cmpList.length) { box.hidden = true; box.innerHTML = ""; return; }
+    box.hidden = false;
+    var chars = cmpList.map(function (id) { return BY_ID[id]; });
+    var best = Math.max.apply(null, chars.map(function (c) { return TIER_VAL[c.tier] || 0; }));
+    var html = '<div class="d66-compare-head"><b>캐릭터 비교 ' + chars.length + '/3</b>' +
+      (chars.length < 2 ? "<small>카드의 비교 버튼으로 한 명 더 골라 보세요.</small>" : "") +
+      '<span class="d66-sp"></span>' +
+      '<button type="button" class="d66-chip" onclick="copyCompare()">비교 복사</button>' +
+      '<button type="button" class="d66-chip" onclick="clearCompare()">비우기</button></div>' +
+      '<div class="d66-scroll"><table class="d66-table"><thead><tr><th></th>' +
+      chars.map(function (c) {
+        return '<th><button type="button" class="d66-name" onclick="openChar(\'' + c.id + '\')">' + esc(c.ko) +
+          '</button><button type="button" class="d66-x" aria-label="' + esc(c.ko) +
+          ' 비교에서 빼기" onclick="toggleCompare(\'' + c.id + '\')">✕</button></th>';
+      }).join("") + "</tr></thead><tbody>";
+    D66_ROWS.forEach(function (row) {
+      html += "<tr><td>" + esc(row[0]) + "</td>" + chars.map(function (c) {
+        var v = String(row[1](c));
+        var cls = row[0] === "티어" && (TIER_VAL[c.tier] || 0) === best && chars.length > 1 ? ' class="d66-best"' : "";
+        return "<td" + cls + ">" + esc(v) + "</td>";
+      }).join("") + "</tr>";
+    });
+    box.innerHTML = html + "</tbody></table></div>";
+  }
+  function noteRecent(id) {
+    currentCharId66 = id;
+    recentList = [id].concat(recentList.filter(function (x) { return x !== id; })).slice(0, 8);
+    d66Save("recent", recentList); renderRecent();
+  }
+  window.clearRecent = function () { recentList = []; d66Save("recent", recentList); renderRecent(); };
+  function renderRecent() {
+    var box = document.getElementById("recent-strip");
+    if (!box) return;
+    if (!recentList.length) { box.hidden = true; box.innerHTML = ""; return; }
+    box.hidden = false;
+    box.innerHTML = '<span class="d66-recent-label">최근 본 캐릭터</span>' + recentList.map(function (id) {
+      var c = BY_ID[id];
+      return '<button type="button" class="d66-chip" onclick="openChar(\'' + id + '\')">' + esc(c.ko) +
+        " <small>" + esc(c.tier === "NEW" ? "4.8" : c.tier) + "</small></button>";
+    }).join("") + '<button type="button" class="d66-clear" onclick="clearRecent()">지우기</button>';
+  }
+  function navList66() {
+    var list = visibleRoster();
+    var ids = list.map(function (c) { return c.id; });
+    if (ids.indexOf(currentCharId66) < 0) list = sortRosterList(ROSTER.slice());
+    return list;
+  }
+  function renderModalNav(id) {
+    var box = document.getElementById("char-modal-nav");
+    if (!box) return;
+    var list = navList66();
+    var idx = list.map(function (c) { return c.id; }).indexOf(id);
+    if (idx < 0 || list.length < 2) { box.innerHTML = ""; return; }
+    var prev = list[(idx - 1 + list.length) % list.length];
+    var next = list[(idx + 1) % list.length];
+    box.innerHTML =
+      '<button type="button" class="d66-chip" onclick="openChar(\'' + prev.id + '\')" aria-label="이전 캐릭터 ' +
+        esc(prev.ko) + '">← ' + esc(prev.ko) + "</button>" +
+      '<span class="d66-pos">' + (idx + 1) + " / " + list.length + "</span>" +
+      '<button type="button" class="d66-chip" onclick="openChar(\'' + next.id + '\')" aria-label="다음 캐릭터 ' +
+        esc(next.ko) + '">' + esc(next.ko) + " →</button>";
+  }
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    var modal = document.getElementById("char-modal");
+    if (!modal || !modal.classList.contains("open") || !currentCharId66) return;
+    var t = e.target;
+    if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT")) return;
+    var list = navList66();
+    var idx = list.map(function (c) { return c.id; }).indexOf(currentCharId66);
+    if (idx < 0) return;
+    var step = e.key === "ArrowRight" ? 1 : -1;
+    openChar(list[(idx + step + list.length) % list.length].id);
+  });
+  /* ===== /066-D ===== */
+
   function visibleRoster() {
     var list = ROSTER.filter(function (c) {
       if (state.el !== "all" && c.el !== state.el) return false;
@@ -1970,13 +2158,7 @@
       if (state.ownedOnly && !ownedSet[c.id]) return false;
       return matches(c, state.q);
     });
-    list.sort(function (a, b) {
-      var d = TIER_VAL[b.tier] - TIER_VAL[a.tier];
-      if (d !== 0) return d;
-      if (a.r !== b.r) return b.r - a.r;
-      return a.ko.localeCompare(b.ko, "ko");
-    });
-    return list;
+    return sortRosterList(list);
   }
 
   function renderRoster() {
@@ -2007,6 +2189,7 @@
     document.getElementById("roster-shown").textContent = list.length + " / " + ROSTER.length;
     document.getElementById("roster-count").textContent = list.length + "명";
     syncOwnedToggle();
+    renderSortBar(); renderRecent(); renderCompare();
     if (!list.length && state.ownedOnly && !ownedCount()) {
       document.getElementById("roster-empty").textContent =
         "아직 보유 표시가 없어요. 카드의 ★ 보유를 눌러 표시하세요.";
@@ -2072,6 +2255,7 @@
   window.openChar = function (id) {
     var c = BY_ID[id];
     if (!c) return;
+    noteRecent(id); renderModalNav(id);
     var el = EL[c.el];
     var modal = document.getElementById("char-modal");
     var mono = document.getElementById("char-modal-mono");
@@ -2701,6 +2885,9 @@
         (inParty ? "✓ 파티" : "+ 파티") + "</button>" +
       '<button type="button" class="gi-qa' + (owned ? " is-on" : "") + '" aria-pressed="' + owned +
         '" onclick="toggleOwned(\'' + c.id + '\')" aria-label="' + esc(c.ko) + ' 보유 표시">★ 보유</button>' +
+      '<button type="button" class="gi-qa' + (cmpList.indexOf(c.id) >= 0 ? " is-on" : "") + '" aria-pressed="' +
+        (cmpList.indexOf(c.id) >= 0) + '" onclick="toggleCompare(\'' + c.id + '\')" aria-label="' + esc(c.ko) + ' 비교에 넣기/빼기">' +
+        (cmpList.indexOf(c.id) >= 0 ? "✓ 비교" : "비교") + "</button>" +
       "</span>";
   }
   function partyFilled() { return party.filter(function (id) { return id && BY_ID[id]; }).length; }

@@ -3854,3 +3854,44 @@ html[data-theme="light"] .quick-filter-chip.is-on { background: var(--accent); c
 .quick-chip-remove:hover { color: var(--text); background: var(--accent-soft); }
 html[data-theme="light"] .quick-chip-remove { background: #ffffff; }
 html[data-theme="light"] .quick-chip { background: #ffffff; }
+
+/* ==========================================================================
+   066-A 홈/검색 UX — 빠른 이동 액션 · 내 게임 개인화 표시 · 키보드 힌트 ·
+   모바일 하단 검색 필. 밝은 심플 유지, 글자 하한 11.5px.
+   ========================================================================== */
+.quick-result.is-action { background: var(--accent-soft); }
+.quick-result-thumb.is-action {
+  display: grid; place-items: center; color: #ffffff;
+  background: var(--accent); font-size: 1rem; font-weight: 800;
+}
+.quick-result-badge[data-cat="action"] { color: var(--accent); font-weight: 800; }
+.quick-result-mine {
+  font-size: 0.74rem; font-weight: 800; color: var(--accent);
+  white-space: nowrap; margin-right: 0.35rem;
+}
+.quick-search-keys {
+  margin: 0; padding: 0.42rem 0.7rem; font-size: 0.74rem; font-weight: 600;
+  color: var(--muted-2); border-top: 1px solid var(--border); text-align: center;
+}
+@media (max-width: 760px) { .quick-search-keys { display: none; } }
+
+/* 모바일 홈 하단 검색 필 — 히어로를 지나도 한 손으로 검색 진입 */
+.hub-sticky-search { display: none; }
+@media (max-width: 760px) {
+  .hub-sticky-search:not([hidden]) {
+    position: fixed; left: 50%; transform: translateX(-50%);
+    bottom: calc(0.85rem + env(safe-area-inset-bottom, 0px)); z-index: 60;
+    display: inline-flex; align-items: center; gap: 0.45rem;
+    min-height: 48px; padding: 0.6rem 1.15rem; border-radius: 999px;
+    font: inherit; font-size: 0.92rem; font-weight: 700; color: var(--text);
+    border: 1px solid var(--border-strong); background: var(--surface);
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.22); cursor: pointer;
+    max-width: calc(100vw - 2rem); white-space: nowrap;
+  }
+  .hub-sticky-search:active { transform: translateX(-50%) scale(0.97); }
+  body.is-search-open .hub-sticky-search { display: none; }
+}
+html[data-theme="light"] .hub-sticky-search { background: #ffffff; }
+@media (prefers-reduced-motion: reduce) {
+  .hub-sticky-search { transition: none; }
+}

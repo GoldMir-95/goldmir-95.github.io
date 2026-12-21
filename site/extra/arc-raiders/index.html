@@ -567,6 +567,21 @@
     .wthead, .wrow { grid-template-columns: minmax(0,1fr) 68px 46px; }
     .f-reset { margin-left: 0; }
   }
+  /* ===== 066-C ARC UX: 플래너 진단·맵 해금·ARC 검색/정렬·체크 그룹 진행 ===== */
+  .plan-diag { display: grid; gap: 5px; margin-top: 10px; }
+  .plan-diag p { margin: 0; padding: 7px 10px; border-radius: 9px; background: var(--panel-2); border: 1px solid var(--line); font-size: 12px; color: var(--text-2); }
+  .plan-diag p.bad { border-color: var(--gold); color: var(--gold-2); font-weight: 700; }
+  .plan-diag p.ok { color: var(--text-2); }
+  .rounds-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 14px 2px; font-size: 12px; color: var(--text-2); }
+  .rounds-bar input { width: 76px; min-height: 36px; padding: 4px 8px; border-radius: 9px; border: 1px solid var(--line-2); background: var(--panel-2); color: var(--text); font-size: 13px; }
+  .map-lock { font-size: 11.5px; font-weight: 800; color: var(--gold-2); }
+  .map-lock.open { color: var(--text-3); }
+  .map-plan-btn { margin-top: 8px; min-height: 36px; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--panel-2); color: var(--gold-2); font-size: 12px; font-weight: 800; cursor: pointer; }
+  .arc-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .arc-search { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+  .arc-search input { min-height: 36px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--panel-2); color: var(--text); font-size: 13px; min-width: 170px; }
+  .chk-prog { margin-left: 8px; font-size: 11.5px; font-weight: 800; color: var(--gold-2); }
+  @media (max-width: 560px) { .arc-search { margin-left: 0; width: 100%; } .arc-search input { flex: 1; min-width: 0; } }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -741,8 +756,10 @@
             <div><b id="sum-slots">—</b><span>인벤토리 칸</span></div>
           </div>
           <p class="warn" id="pl-warn" hidden></p>
+          <div class="plan-diag" id="plan-diag" aria-live="polite"></div> <!-- 066-C -->
           <div class="pl-actions">
             <button type="button" class="btn btn-accent" onclick="applyBeginner()">초보 추천 세팅 불러오기</button>
+            <button type="button" class="btn" onclick="copyPlan()">로드아웃 복사</button> <!-- 066-C -->
             <button type="button" class="btn" onclick="resetPlan()">플래너 초기화</button>
           </div>
           <details class="nx-note-more"><summary>탄약 무게는 위키 표의 1발 무게(경량 0… 자세히</summary><p class="note" style="margin-top:10px">탄약 무게는 위키 표의 <b>1발 무게</b>(경량 0.017 · 중형 0.025 · 중량 0.05 · 산탄 0.085 · 에너지 0.3 · 런처 0.1)로 계산한 참고값입니다. 실제 무게 한도에는 무기·방패·도구·루팅품이 모두 포함되니, 한도의 60~70%만 탄약·장비로 쓰는 편이 안전합니다. 탄약 스택은 경량 100 · 중형 80 · 중량 60 · 산탄 20 · 에너지 5클립 · 런처 24발입니다.</p></details>
@@ -772,6 +789,7 @@
           <h2>맵 7종 · 해금과 탈출</h2>
           <small>플레이 판수로 열립니다 · 라운드 최대 30분</small>
         </div>
+        <div class="rounds-bar"><label>내 플레이 <input id="my-rounds" type="number" min="0" max="999" step="1" inputmode="numeric" aria-label="내 플레이 판수" oninput="setMyRounds(this.value)"> 판</label><span>판수를 넣으면 맵별 해금까지 남은 판수를 보여줍니다.</span></div> <!-- 066-C -->
         <div class="map-grid" id="map-grid"></div>
         <div style="padding:0 14px 13px">
           <p class="note">모든 맵은 <b>30분</b> 라운드이고, Spaceport는 Hidden Bunker 컨디션에서, Blue Gate는 Locked Gate 컨디션에서 40분으로 늘어납니다. 라운드 종료 시각까지 탑사이드에 남아 있으면 ARC Orbiter가 내려와 전원이 쓰러집니다.</p>
@@ -784,8 +802,10 @@
           <small>스캐너 불빛 색으로 상태를 읽고, 약점부터</small>
           <span class="nx-sp count-note" id="acount">26종</span>
         </div>
-        <div class="fbar">
+        <div class="fbar arc-tools"> <!-- 066-C -->
           <div class="fgroup" id="f-arccat" role="group" aria-label="ARC 분류"></div>
+          <div class="fgroup" id="f-arcsort" role="group" aria-label="ARC 정렬"></div>
+          <label class="arc-search"><span aria-hidden="true">⌕</span><input id="arc-q" type="search" placeholder="ARC 이름·약점·드랍 검색" aria-label="ARC 적 검색" autocomplete="off" oninput="setArcQ(this.value)"></label>
         </div>
         <div class="arc-grid" id="arc-grid"></div>
         <div style="padding:0 14px 13px">
@@ -1181,7 +1201,7 @@
     ]}
   ];
 
-  var state = { tab: 'weapons', range: '전체', cls: '전체', ammo: '전체', armor: '전체', q: '', cmp: [], arcCat: 'all', sort: '기본', preset: 'all' }; /* 065-C */
+  var state = { tab: 'weapons', range: '전체', cls: '전체', ammo: '전체', armor: '전체', q: '', cmp: [], arcCat: 'all', sort: '기본', preset: 'all', arcQ: '', arcSort: '기본', myRounds: null }; /* 065-C · 066-C arcQ/arcSort/myRounds */
 
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   function rarCls(r) { return r === 'Common' ? 'c' : r === 'Uncommon' ? 'u' : r === 'Rare' ? 'r' : r === 'Epic' ? 'e' : 'l'; }
@@ -1713,6 +1733,37 @@
     } else {
       warn.hidden = true;
     }
+    renderPlanDiag(w1, w2, weight, aug); /* 066-C */
+  }
+  /* 066-C: 플래너 진단 — 기존 경고(방패 호환·탄약 무게) 밖의 실수를 잡는다.
+     새 수치 없음: 스택 수는 기존 AMMO.stack, 나머지는 선택값 비교뿐이다. */
+  function renderPlanDiag(w1, w2, weight, aug) {
+    var host = document.getElementById('plan-diag'); if (!host) return;
+    var rows = [];
+    if (w1 && w2 && w1.n === w2.n) rows.push(['bad', '주무기와 보조무기가 같은 ' + w1.n + '입니다. 탄약·역할이 겹치니 하나를 바꿔 보세요.']);
+    var qs = plan.q.filter(Boolean);
+    var dup = qs.filter(function (q, i) { return qs.indexOf(q) !== i; });
+    if (dup.length) rows.push(['bad', '퀵유즈 중복: ' + dup.filter(function (q, i) { return dup.indexOf(q) === i; }).join(' · ') + ' — 슬롯을 다른 도구로 채우는 편이 낫습니다.']);
+    if (qs.length < 4) rows.push(['', '퀵유즈 빈 슬롯 ' + (4 - qs.length) + '개 — 밴디지·실드 리차저부터 채워 보세요.']);
+    if (!plan.ammo) rows.push(['bad', '주무기 탄약이 0발입니다. 출격 전에 탄약을 챙기세요.']);
+    else if (w1) rows.push(['', '주무기 탄약 ' + plan.ammo + '발 = ' + AMMO[w1.ammo].label + '탄 ' + Math.ceil(plan.ammo / AMMO[w1.ammo].stack) + '스택(인벤 칸) · 무게 ' + weight + ' / 한도 ' + aug.limit + '.']);
+    if (w1 && w2 && w1.ammo !== w2.ammo) rows.push(['', '보조무기(' + w2.n + ')는 ' + AMMO[w2.ammo].label + '탄이라 탄약을 따로 챙겨야 합니다(위 무게에 미포함).']);
+    if (!rows.some(function (r) { return r[0] === 'bad'; })) rows.unshift(['ok', '점검 통과 — 중복·빈 슬롯·탄약 0발 같은 실수는 없습니다.']);
+    host.innerHTML = rows.map(function (r) { return '<p class="' + r[0] + '">' + esc(r[1]) + '</p>'; }).join('');
+  }
+  /* 066-C: 로드아웃 텍스트 복사 (비교 복사와 같은 방식) */
+  function copyPlan() {
+    readForm();
+    var aug = AUGS.filter(function (a) { return a.id === plan.aug; })[0];
+    var sh = SHIELDS.filter(function (x) { return x.id === plan.shield; })[0];
+    var text = 'ARC 로드아웃 · ' + plan.map + '\n'
+      + '증강 ' + (aug ? aug.n : plan.aug) + ' · 방패 ' + (sh ? sh.n : plan.shield) + '\n'
+      + '주무기 ' + plan.w1 + ' (탄약 ' + plan.ammo + '발) · 보조무기 ' + plan.w2 + '\n'
+      + '퀵유즈 ' + (plan.q.filter(Boolean).join(' · ') || '없음');
+    if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { showPlanStatus('로드아웃 복사됨'); }, function () { showPlanStatus('복사에 실패했어요', true); });
+    } else showPlanStatus('이 브라우저에서는 복사를 지원하지 않아요', true);
+    return text;
   }
 
   /* 초기화 확인 통일: 첫 클릭은 범위 안내만, 5초 안에 한 번 더 누르면 실행 */
@@ -1811,7 +1862,8 @@
     var host = document.getElementById('chk-groups');
     var html = '';
     CHECKS.forEach(function (grp) {
-      html += '<p class="nx-check-head">' + esc(grp.g) + '</p><div class="nx-checklist">';
+      var gdone = grp.items.filter(function (it) { return picks[it.k]; }).length; /* 066-C 그룹 진행 */
+      html += '<p class="nx-check-head">' + esc(grp.g) + '<span class="chk-prog">' + gdone + ' / ' + grp.items.length + (gdone === grp.items.length ? ' · 완료' : '') + '</span></p><div class="nx-checklist">';
       grp.items.forEach(function (it) {
         var on = !!picks[it.k];
         html += '<label class="nx-check' + (on ? ' is-done' : '') + '">'
@@ -1837,6 +1889,12 @@
     var pct = total ? Math.round(done / total * 100) : 0;
     document.getElementById('chk-bar').style.width = pct + '%';
     document.getElementById('chk-num').textContent = done + ' / ' + total;
+    /* 066-C: 그룹별 진행도도 함께 갱신 (체크 토글 시 재렌더 없이) */
+    var progs = document.querySelectorAll ? document.querySelectorAll('.chk-prog') : [];
+    CHECKS.forEach(function (g, gi) {
+      var gd = g.items.filter(function (it) { return picks[it.k]; }).length;
+      if (progs[gi]) progs[gi].textContent = gd + ' / ' + g.items.length + (gd === g.items.length ? ' · 완료' : '');
+    });
   }
   function resetChecks() {
     if (!Object.keys(picks).length) { resetToast('초기화할 체크 기록이 없습니다.'); return; }
@@ -1862,9 +1920,31 @@
     if (!mark) return '';
     return '<svg aria-hidden="true" viewBox="0 0 24 24" width="45" height="45" style="position:absolute;top:9px;filter:drop-shadow(0 0 9px currentColor);color:'+mark[0]+'" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round"><path d="'+mark[1]+'"/></svg>';
   }
+  /* 066-C: 내 판수 기준 해금 상태 + 맵에서 플래너로 바로 넘기기 */
+  var ROUNDS_KEY = 'nexa:arc:rounds:v1';
+  function setMyRounds(v) {
+    var n = parseInt(v, 10);
+    state.myRounds = isNaN(n) ? null : Math.max(0, Math.min(999, n));
+    try { if (state.myRounds == null) localStorage.removeItem(ROUNDS_KEY); else localStorage.setItem(ROUNDS_KEY, String(state.myRounds)); } catch (e) {}
+    renderMaps();
+  }
+  function loadMyRounds() {
+    try { var n = parseInt(localStorage.getItem(ROUNDS_KEY), 10); if (!isNaN(n)) state.myRounds = Math.max(0, Math.min(999, n)); } catch (e) {}
+    var el = document.getElementById('my-rounds'); if (el && state.myRounds != null) el.value = state.myRounds;
+  }
+  function planMap(name) {
+    var sel = document.getElementById('pl-map'); if (sel) sel.value = name;
+    setTab('planner'); onPlan();
+  }
   function renderMaps() {
     document.getElementById('map-grid').innerHTML = MAPS.map(function (m) {
       var unlock = m.rounds === 0 ? '해금 조건 없음' : m.rounds + '판 플레이 후 해금';
+      var lock = '';
+      if (state.myRounds != null) {
+        lock = state.myRounds >= m.rounds
+          ? '<p class="map-lock open">해금됨</p>'
+          : '<p class="map-lock">해금까지 ' + (m.rounds - state.myRounds) + '판 남음</p>';
+      }
       var uri = hubImg('maps', m.n);
       return '<article class="map-card">'
         + '<div class="map-thumb">'
@@ -1874,8 +1954,9 @@
         + '<span class="badge">' + esc(m.ko) + '</span>'
         + '</div>'
         + '<div class="map-body"><strong>' + esc(m.n) + '</strong>'
-        + '<p class="sub">' + unlock + ' · ' + esc(m.dur) + '</p>'
-        + '<p>' + esc(m.tip) + '</p></div>'
+        + '<p class="sub">' + unlock + ' · ' + esc(m.dur) + '</p>' + lock
+        + '<p>' + esc(m.tip) + '</p>'
+        + '<button type="button" class="map-plan-btn" onclick="planMap(\'' + esc(m.n) + '\')">이 맵으로 플래너 짜기</button></div>'
         + '</article>';
     }).join('');
   }
@@ -1884,8 +1965,21 @@
     document.getElementById('f-arccat').innerHTML = ARC_CATS.map(function (c) {
       return '<button type="button" class="chip" aria-pressed="' + (state.arcCat === c.id) + '" onclick="setArcCat(\'' + c.id + '\')">' + c.label + '</button>';
     }).join('');
+    /* 066-C: ARC 정렬 칩 */
+    document.getElementById('f-arcsort').innerHTML = '<span class="lb">정렬</span>' + ['기본', '경험치순', '이름순'].map(function (x) {
+      return '<button type="button" class="chip" aria-pressed="' + (state.arcSort === x) + '" onclick="setArcSort(\'' + x + '\')">' + x + '</button>';
+    }).join('');
   }
   function setArcCat(id) { state.arcCat = id; renderArcCats(); renderArc(); }
+  /* 066-C: ARC 검색·정렬·초기화 (약점·드랍까지 검색) */
+  function setArcSort(x) { state.arcSort = x; renderArcCats(); renderArc(); }
+  function setArcQ(v) { state.arcQ = v || ''; renderArc(); }
+  function resetArcFilter() {
+    state.arcCat = 'all'; state.arcSort = '기본'; state.arcQ = '';
+    var q = document.getElementById('arc-q'); if (q) q.value = '';
+    renderArcCats(); renderArc();
+  }
+  function arcXp(a) { var m = String(a.xp || '').match(/[0-9]+/g); return m ? Math.max.apply(null, m.map(Number)) : 0; }
 
   function arcSeal(a, ic) {
     return '<span class="arc-seal" aria-hidden="true">' + esc(a.n.replace(/^ARC[ _-]?/i, '').slice(0, 2)) + '</span>';
@@ -1899,8 +1993,19 @@
     return '<img class="arc-icon" src="' + uri + '" alt="' + esc(a.n) + ' 이미지" loading="lazy" width="76" height="57" data-n="' + esc(a.n) + '" onerror="this.outerHTML=window.__arcSealFallback(this.getAttribute(\'data-n\'))">';
   }
   function renderArc() {
-    var list = ARCS.filter(function (a) { return state.arcCat === 'all' || a.cat === state.arcCat; });
+    var q = state.arcQ.trim().toLowerCase(); /* 066-C */
+    var list = ARCS.filter(function (a) {
+      if (state.arcCat !== 'all' && a.cat !== state.arcCat) return false;
+      if (q && (a.n + ' ' + a.k + ' ' + a.weak + ' ' + a.tip + ' ' + a.drop).toLowerCase().indexOf(q) < 0) return false;
+      return true;
+    });
+    if (state.arcSort === '경험치순') list = list.slice().sort(function (a, b) { return arcXp(b) - arcXp(a); });
+    if (state.arcSort === '이름순') list = list.slice().sort(function (a, b) { return a.n < b.n ? -1 : a.n > b.n ? 1 : 0; });
     document.getElementById('acount').textContent = list.length + ' / ' + ARCS.length + '종';
+    if (!list.length) {
+      document.getElementById('arc-grid').innerHTML = '<div class="empty">조건에 맞는 ARC가 없습니다.<button type="button" class="f-reset" onclick="resetArcFilter()">필터 초기화</button></div>';
+      return;
+    }
     document.getElementById('arc-grid').innerHTML = list.map(function (a) {
       var ic = a.cat === 'gg' || a.cat === 'gl';
       return '<article class="arc-card' + (ic ? ' ic' : '') + '">'
@@ -1967,6 +2072,7 @@
   renderPlanSum();
   loadChecks();
   renderChecks();
+  loadMyRounds(); /* 066-C */
   renderMaps();
   renderArcCats();
   renderArc();
@@ -2005,6 +2111,8 @@
   window.onPlan = onPlan; window.resetPlan = resetPlan; window.applyBeginner = applyBeginner; window.applyPreset = applyPreset;
   window.toggleCheck = toggleCheck; window.resetChecks = resetChecks;
   window.setArcCat = setArcCat;
+  window.copyPlan = copyPlan; window.setMyRounds = setMyRounds; window.planMap = planMap; /* 066-C */
+  window.setArcSort = setArcSort; window.setArcQ = setArcQ; window.resetArcFilter = resetArcFilter;
 })();
 </script>
 <script src="{{BASE}}/assets/js/chrome.js?v={{BUILD_ID}}" defer></script>
