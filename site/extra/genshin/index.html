@@ -812,7 +812,7 @@
       <button type="button" class="nx-tab" role="tab" data-tab="codes" id="tab-codes"
               aria-selected="false" aria-controls="panel-codes" onclick="switchTab('codes')">리딤 코드 <small id="tabcount-codes">10</small></button>
     </div>
-    <span class="nx-tabbar-meta is-text mono">KR · 현재 7.3 · 티어 7.2 기준</span>
+    <span class="nx-tabbar-meta is-text mono" id="phase-meta">KR · 현재 7.3 · 티어 7.2 기준</span>
   </div>
 </div>
 
@@ -820,7 +820,7 @@
   <section class="gi-hero">
     <div class="nx-shell gi-hero-inner">
       <div>
-        <p class="gi-eyebrow">Ver 7.3 · 그녀가 사랑한 세상 · 2026-12-16 적용</p>
+        <p class="gi-eyebrow" id="phase-eyebrow">Ver 7.3 · 그녀가 사랑한 세상 · 2026-12-16 적용</p>
         <h1>원신 <em>공략 허브</em></h1>
         <p class="gi-lede">원신 캐릭터 50명 티어·추천 무기·성유물, 원소 반응, 파티 빌더와 리딤 코드를 한 화면에서 확인하세요.</p>
         <details class="nx-intro-more">
@@ -852,11 +852,12 @@
         </nav>
       </div>
       <div class="gi-hero-side">
-        <div class="gi-version-tag" data-069d="phase">
+        <div class="gi-version-tag" data-069d="phase" aria-live="polite">
           <span id="phase-tag-top">7.3 전반 기원 · 12/16~1/5</span>
           <b id="phase-tag-main">아나스타샤 · 다니카</b>
           <small id="phase-tag-sub">후반 1/5~ 니콜 · 바르카 복각</small>
         </div>
+        <div class="nx-chip"><span id="hero-phase-label">전반 종료까지</span>&nbsp;<span class="mono" id="hero-phase-timer">--:--:--</span></div>
         <a class="nx-chip" href="https://genshin.hoyoverse.com/ko/news" target="_blank" rel="noopener">공식 소식 ↗</a>
       </div>
     </div>
@@ -1242,8 +1243,8 @@
                   <tr><td><strong>7.2 후반 기원 종료</strong></td><td class="num">12-15 15:59</td><td>자백 · 린네아 기원 종료</td></tr>
                   <tr><td><strong>나선비경 초기화</strong></td><td class="num">12-16 05:00</td><td>매월 1일 · 16일</td></tr>
                   <tr><td><strong>7.3 업데이트 점검</strong></td><td class="num">12-16 07:00~12:00</td><td>점검 종료 시각은 미확정, 5시간 예상</td></tr>
-                  <tr><td><strong>7.3 전반 기원</strong></td><td class="num">12-16 12:00 ~ 1-05 18:59</td><td>아나스타샤 · 다니카</td></tr>
-                  <tr><td><strong>7.3 후반 기원</strong></td><td class="num">1-05 19:00 ~ 1-26 15:59</td><td>니콜 · 바르카 복각</td></tr>
+                  <tr><td><strong id="sched-p1-t">7.3 전반 기원</strong></td><td class="num">12-16 12:00 ~ 1-05 18:59</td><td id="sched-p1-note">아나스타샤 · 다니카</td></tr>
+                  <tr><td><strong id="sched-p2-t">7.3 후반 기원</strong></td><td class="num">1-05 19:00 ~ 1-26 15:59</td><td id="sched-p2-note">니콜 · 바르카 복각</td></tr>
                   <tr><td><strong>바람의 노래와 꽃의 이름</strong></td><td class="num">12-31 11:00 ~ 1-18 04:59</td><td>이벤트 양손검 「라이언의 열정」</td></tr>
                   <tr><td><strong>수정이 우거진 땅 탐사 보너스</strong></td><td class="num">~2027-01-26 15:59</td><td>탐사 임무 완료 시 원석 400</td></tr>
                 </tbody>
@@ -1310,8 +1311,8 @@
         <div class="gi-rail-body">
           <div class="gi-cd">
 
-            <div class="gi-cd-row"><span>7.3 전반 종료<small>2027-01-05 18:59</small></span><b id="cd-p1">--:--:--</b></div>
-            <div class="gi-cd-row"><span>7.3 후반 종료<small>2027-01-26 15:59</small></span><b id="cd-p2">--:--:--</b></div>
+            <div class="gi-cd-row"><span><span id="cd-p1-label">7.3 전반 종료</span><small>2027-01-05 18:59</small></span><b id="cd-p1">--:--:--</b></div>
+            <div class="gi-cd-row"><span><span id="cd-p2-label">7.3 후반 종료</span><small>2027-01-26 15:59</small></span><b id="cd-p2">--:--:--</b></div>
             <div class="gi-cd-row"><span>탐사 보너스<small>2027-01-26 15:59</small></span><b id="cd-explore">--:--:--</b></div>
           </div>
         </div>
@@ -1336,33 +1337,33 @@
       <section class="nx-card" id="rail-pickup">
         <div class="gi-rail-head">
           <svg class="icon icon--sm" aria-hidden="true"><use href="#i-book"></use></svg>
-          <h2>7.3 기원</h2>
-          <span class="gi-sp">12/16~</span>
+          <h2 id="rail-pickup-title">7.3 기원</h2>
+          <span class="gi-sp" id="rail-pickup-sp">12/16~</span>
         </div>
         <div class="gi-rail-body">
           <div class="gi-pickup">
             <div class="gi-pick-item" style="--el:var(--el-cryo)">
               <span class="gi-pick-dot"></span>
-              <span class="gi-pick-body"><b>아나스타샤</b><span>얼음 · 활 · 5성 신규</span></span>
+              <span class="gi-pick-body"><b>아나스타샤</b><span id="pick-sub-0">얼음 · 활 · 5성 신규 · 전반 진행 중</span></span>
               <span class="gi-pick-w">은빛 백야</span>
             </div>
             <div class="gi-pick-item" style="--el:var(--el-electro)">
               <span class="gi-pick-dot"></span>
-              <span class="gi-pick-body"><b>다니카</b><span>번개 · 양손검 · 5성 신규</span></span>
+              <span class="gi-pick-body"><b>다니카</b><span id="pick-sub-1">번개 · 양손검 · 5성 신규 · 전반 진행 중</span></span>
               <span class="gi-pick-w">봄의 파도</span>
             </div>
             <button type="button" class="gi-pick-item" style="--el:var(--el-pyro)" onclick="openChar('nicole')" aria-label="픽업 캐릭터 상세 보기">
               <span class="gi-pick-dot"></span>
-              <span class="gi-pick-body"><b>니콜 (복각)</b><span>불 · 법구 · 후반 1/5~</span></span>
+              <span class="gi-pick-body"><b>니콜 (복각)</b><span id="pick-sub-2">불 · 법구 · 후반 1/5~</span></span>
               <span class="gi-pick-w">일곱빛 계시</span>
             </button>
             <button type="button" class="gi-pick-item" style="--el:var(--el-anemo)" onclick="openChar('varka')" aria-label="픽업 캐릭터 상세 보기">
               <span class="gi-pick-dot"></span>
-              <span class="gi-pick-body"><b>바르카 (복각)</b><span>바람 · 양손검 · 후반 1/5~</span></span>
+              <span class="gi-pick-body"><b>바르카 (복각)</b><span id="pick-sub-3">바람 · 양손검 · 후반 1/5~</span></span>
               <span class="gi-pick-w">늑대의 무용담</span>
             </button>
           </div>
-          <p class="gi-note">
+          <p class="gi-note" id="rail-pickup-note">
             7.3 전반 4성 UP은 알료샤 · 레일라 · 설탕입니다. 두 신규 기원은 천장 횟수를 공유하고, 무기 기원은 따로 셉니다.
             7.2 후반 기원은 12월 15일 종료됐습니다. 아래 일정은 12월 15일 공지 기준입니다.
           </p>
@@ -2965,24 +2966,73 @@
   var P2_START = new Date("2027-01-05T19:00:00+09:00").getTime();
   function phase069(nowMs) {
     if (nowMs < P1_END) return { key: "p1", top: "7.3 전반 기원 · 12/16~1/5",
-      main: "아나스타샤 · 다니카", sub: "후반 1/5~ 니콜 · 바르카 복각", quick: "7.3 기원" };
+      main: "아나스타샤 · 다니카", sub: "후반 1/5~ 니콜 · 바르카 복각", quick: "7.3 기원",
+      hero: "전반 종료까지", eyebrow: "Ver 7.3 · 그녀가 사랑한 세상 · 2026-12-16 적용",
+      meta: "KR · 현재 7.3 · 티어 7.2 기준", rail: "7.3 전반 기원", railSp: "12/16~1/5",
+      subs: ["얼음 · 활 · 5성 신규 · 전반 진행 중", "번개 · 양손검 · 5성 신규 · 전반 진행 중",
+        "불 · 법구 · 후반 1/5~", "바람 · 양손검 · 후반 1/5~"],
+      schedP1T: "7.3 전반 기원", schedP1: "아나스타샤 · 다니카 · 진행 중",
+      schedP2T: "7.3 후반 기원", schedP2: "니콜 · 바르카 복각 · 1/5 19:00 시작",
+      cdP1: "7.3 전반 종료", cdP2: "7.3 후반 종료",
+      railNote: "7.3 전반 4성 UP은 알료샤 · 레일라 · 설탕입니다. 두 신규 기원은 천장 횟수를 공유하고, 무기 기원은 따로 셉니다. 후반은 1/5 19:00에 니콜 · 바르카 복각이 시작됩니다." };
     if (nowMs < P2_START) return { key: "gap", top: "7.3 전반 종료 · 후반 19:00 시작",
-      main: "니콜 · 바르카 복각", sub: "전반 아나스타샤 · 다니카 기원은 종료됐습니다", quick: "7.3 기원" };
+      main: "니콜 · 바르카 복각", sub: "전반 아나스타샤 · 다니카 기원은 종료됐습니다", quick: "7.3 기원",
+      hero: "후반 시작까지", eyebrow: "Ver 7.3 · 전반 종료 · 후반 오늘 19:00 시작",
+      meta: "KR · 7.3 후반 대기 · 티어 7.2 기준", rail: "7.3 기원 전환 중", railSp: "오늘 19:00~",
+      subs: ["얼음 · 활 · 전반 종료", "번개 · 양손검 · 전반 종료",
+        "불 · 법구 · 후반 오늘 19:00~", "바람 · 양손검 · 후반 오늘 19:00~"],
+      schedP1T: "7.3 전반 기원 종료", schedP1: "아나스타샤 · 다니카 · 종료",
+      schedP2T: "7.3 후반 기원", schedP2: "니콜 · 바르카 복각 · 오늘 19:00 시작",
+      cdP1: "7.3 전반 종료", cdP2: "7.3 후반 종료",
+      railNote: "전반 기원은 종료됐고 후반 니콜 · 바르카 복각은 오늘 19:00에 시작됩니다. 티어·육성은 7.2 기준입니다." };
     if (nowMs < P2_END) return { key: "p2", top: "7.3 후반 기원 · 1/5~1/26",
-      main: "니콜 · 바르카 복각", sub: "티어·육성은 7.2 기준", quick: "7.3 기원" };
+      main: "니콜 · 바르카 복각", sub: "티어·육성은 7.2 기준", quick: "7.3 기원",
+      hero: "후반 종료까지", eyebrow: "Ver 7.3 · 후반 기원 진행 중 · 티어 7.2 기준",
+      meta: "KR · 7.3 후반 · 티어 7.2 기준", rail: "7.3 후반 기원", railSp: "1/5~1/26",
+      subs: ["얼음 · 활 · 전반 종료", "번개 · 양손검 · 전반 종료",
+        "불 · 법구 · 후반 진행 중", "바람 · 양손검 · 후반 진행 중"],
+      schedP1T: "7.3 전반 기원 종료", schedP1: "아나스타샤 · 다니카 · 종료",
+      schedP2T: "7.3 후반 기원", schedP2: "니콜 · 바르카 복각 · 진행 중",
+      cdP1: "7.3 전반 종료", cdP2: "7.3 후반 종료",
+      railNote: "7.3 후반 기원 진행 중입니다. 전반 4성 UP은 알료샤 · 레일라 · 설탕이었고, 두 신규 기원은 천장 횟수를 공유하며 무기 기원은 따로 셉니다. 티어·육성은 7.2 기준입니다." };
     return { key: "after", top: "7.3 기원 종료", main: "다음 버전 공지 확인",
-      sub: "티어·육성은 7.2 기준 · 갱신 전", quick: "기원 일정" };
+      sub: "티어·육성은 7.2 기준 · 갱신 전", quick: "기원 일정",
+      hero: "7.3 기원", eyebrow: "Ver 7.3 기원 종료 · 티어 7.2 기준",
+      meta: "KR · 7.3 기원 종료 · 티어 7.2 기준", rail: "7.3 기원 종료", railSp: "종료",
+      subs: ["얼음 · 활 · 기원 종료", "번개 · 양손검 · 기원 종료",
+        "불 · 법구 · 기원 종료", "바람 · 양손검 · 기원 종료"],
+      schedP1T: "7.3 전반 기원 종료", schedP1: "아나스타샤 · 다니카 · 종료",
+      schedP2T: "7.3 후반 기원 종료", schedP2: "니콜 · 바르카 복각 · 종료",
+      cdP1: "7.3 전반 종료", cdP2: "7.3 후반 종료",
+      railNote: "7.3 기원은 종료됐습니다. 다음 버전 일정은 공식 공지로 확인하세요. 티어·육성은 7.2 기준 · 갱신 전입니다." };
   }
   var phaseKey069 = "";
   function renderPhase069(now) {
     var ph = phase069(now.getTime());
-    if (ph.key === phaseKey069) return ph;
-    phaseKey069 = ph.key;
-    [["phase-tag-top", ph.top], ["phase-tag-main", ph.main],
-     ["phase-tag-sub", ph.sub], ["quick-pickup-label", ph.quick]].forEach(function (pair) {
-      var el = document.getElementById(pair[0]);
-      if (el) el.textContent = pair[1];
-    });
+    if (ph.key !== phaseKey069) {
+      phaseKey069 = ph.key;
+      /* 070-D: 레일·일정표·눈썹·메타까지 단계 전환 + 히어로 타이머 신설 */
+      [["phase-tag-top", ph.top], ["phase-tag-main", ph.main],
+       ["phase-tag-sub", ph.sub], ["quick-pickup-label", ph.quick],
+       ["hero-phase-label", ph.hero], ["phase-eyebrow", ph.eyebrow],
+       ["phase-meta", ph.meta], ["rail-pickup-title", ph.rail],
+       ["rail-pickup-sp", ph.railSp], ["rail-pickup-note", ph.railNote],
+       ["sched-p1-t", ph.schedP1T], ["sched-p1-note", ph.schedP1],
+       ["sched-p2-t", ph.schedP2T], ["sched-p2-note", ph.schedP2],
+       ["cd-p1-label", ph.cdP1], ["cd-p2-label", ph.cdP2]].forEach(function (pair) {
+        var el = document.getElementById(pair[0]);
+        if (el) el.textContent = pair[1];
+      });
+      ph.subs.forEach(function (text, i) {
+        var el = document.getElementById("pick-sub-" + i);
+        if (el) el.textContent = text;
+      });
+    }
+    var hero = document.getElementById("hero-phase-timer");
+    if (hero) {
+      var target = ph.key === "p1" ? P1_END : ph.key === "gap" ? P2_START : P2_END;
+      hero.textContent = ph.key === "after" ? "종료" : fmtLeft(target - now.getTime());
+    }
     return ph;
   }
   window.__069D__ = { phase069: phase069, condList069: condList069 };

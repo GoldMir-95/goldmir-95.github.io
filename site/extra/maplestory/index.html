@@ -468,6 +468,12 @@
   .e69-empty-actions { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; margin-top: 10px; }
   .e69-empty-actions .e65-clear { margin-top: 0; }
   .nx-tab:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  /* 070-E 결과 한 줄 복사 버튼 */
+  .e70-copy { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; padding: 8px 14px;
+    border-radius: 999px; border: 1px solid var(--line-2); background: var(--panel-2); color: var(--text);
+    font: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer; }
+  .e70-copy:hover { border-color: var(--gold); color: var(--gold-2); }
+  .e70-copy:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -542,7 +548,7 @@
       </div>
     </div>
     <ul class="nx-strip-art" aria-label="이번 주 요약">
-      <li><b>D-1</b>하이퍼 버닝</li>
+      <li><b id="maple-burning-state">진행 중</b>하이퍼 버닝 MAX<span class="mono"> ~2027-03-17</span></li>
       <li><b>350</b>최고 레벨</li>
       <li><b>12</b>주간 보스</li>
       <li><b>22성</b>목표</li>
@@ -701,6 +707,7 @@
             <div class="bc-box is-alert"><b id="sum-cut">0종</b><span>12종 넘어 제외</span></div>
           </div>
           <p class="bc-note" id="boss-msg">잡을 보스를 체크하면 결정석 단가가 높은 순서로 상위 12종만 합산합니다.</p>
+          <button type="button" class="e70-copy" data-070e="boss-copy" onclick="copyBossSummary()">이번 주 수익 한 줄 복사</button>
         </div>
         <div class="filters" id="boss-filters" role="group" aria-label="결정석 구간 필터"></div>
         <div class="e65-search" data-066e="boss-search">
@@ -815,6 +822,7 @@
             <div class="bc-box is-dim"><b id="sf-safe">—</b><span>파괴 없이 도달</span></div>
           </div>
           <div class="sf-stat" id="sf-stat"></div>
+          <button type="button" class="e70-copy" data-070e="sf-copy" onclick="copySfSummary()">스타포스 결과 한 줄 복사</button>
         </div>
       </div>
 
@@ -1573,6 +1581,48 @@
     }
   }
 
+  /* 070-E: 계산 결과 한 줄 복사(클립보드 실패 시 토스트로 원문 안내) */
+  function copyLine(text, okMsg) {
+    function done() { resetToast(okMsg); }
+    function fail() { resetToast('복사하지 못했어요. 결과: ' + text); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, fail);
+    } else {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy') ? done() : fail(); } catch (e) { fail(); }
+      ta.remove();
+    }
+  }
+  function copyBossSummary() {
+    var week = $('sum-week').textContent, pick = $('sum-pick').textContent;
+    if (!Object.keys(state.picked).length) { resetToast('먼저 잡을 보스를 체크하세요.'); return; }
+    copyLine('[NEXA 메이플] 이번 주 결정석 ' + week + ' · 체크 ' + pick +
+      (state.party === 1 ? ' (솔플)' : ' (' + state.party + '인 분배)') +
+      ' · 제외 ' + $('sum-cut').textContent,
+      '이번 주 수익 한 줄을 복사했습니다.');
+  }
+  function copySfSummary() {
+    copyLine('[NEXA 메이플] 스타포스 ' + state.sf.lv + '제 ' + state.sf.from + '성→' + state.sf.to +
+      '성 평균 ' + $('sf-cost').textContent + ' · 파괴 ' + $('sf-dest').textContent +
+      ' · 파괴 없이 도달 ' + $('sf-safe').textContent,
+      '스타포스 결과 한 줄을 복사했습니다.');
+  }
+  /* 070-E: 하이퍼 버닝 MAX 상태는 날짜로 판정(낡은 D-1 표기 재발 방지) */
+  function burningStateText(nowMs) {
+    var start = Date.parse('2026-12-17T00:00:00+09:00');
+    var end = Date.parse('2027-03-17T23:59:59+09:00');
+    var now = typeof nowMs === 'number' ? nowMs : Date.now();
+    if (now < start) return 'D-' + Math.ceil((start - now) / 86400000);
+    if (now <= end) return '진행 중';
+    return '종료';
+  }
+  (function () {
+    var el = $('maple-burning-state');
+    if (el) el.textContent = burningStateText();
+  })();
+
   /* 초기화 확인 통일: 첫 클릭은 범위 안내만, 5초 안에 한 번 더 누르면 실행 */
   var _resetConfirm = { key: "", at: 0 };
   function resetToast(msg) {
@@ -1903,6 +1953,8 @@
   window.clearBossTierOnly = clearBossTierOnly;
   window.clearBossPickedOnly = clearBossPickedOnly;
   window.setSfPreset = setSfPreset;
+  window.copyBossSummary = copyBossSummary;
+  window.copySfSummary = copySfSummary;
 
   document.addEventListener('keydown', function (e) {
     if (e.isComposing || e.keyCode === 229) return;

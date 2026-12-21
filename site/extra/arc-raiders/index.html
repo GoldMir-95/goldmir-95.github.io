@@ -615,6 +615,14 @@
     .wrow .ownbtn { grid-column: 4; min-width: 36px; }
     .m-actions { grid-template-columns: 1fr; }
   }
+  /* ===== 070-C ARC UX: 최근 본 무기·이론 DPS (arcraidershub 장점) ===== */
+  .w-recent { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 14px; border-bottom: 1px solid var(--line); font-size: 11.5px; color: var(--text-3); }
+  .w-recent[hidden] { display: none; }
+  .w-recent .lb { font-weight: 800; letter-spacing: .06em; }
+  .w-recent button { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--panel-2); color: var(--text); font-size: 12px; font-weight: 800; cursor: pointer; }
+  .w-recent button:hover { border-color: var(--gold); }
+  .w-recent .w-recent-clear { color: var(--text-3); font-weight: 700; }
+  .w-recent .weapon-icon, .w-recent .weapon-mark { width: 36px; height: 18px; object-fit: contain; }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -687,6 +695,7 @@
           <small>행은 상세 · ＋ 비교 담기 · ★ 보유 표시</small>
           <span class="nx-sp count-note" id="wcount">26종</span>
         </div>
+        <div class="w-recent" id="w-recent" hidden></div> <!-- 070-C 최근 본 무기 -->
         <div class="preset-bar" id="f-preset" role="group" aria-label="목적별 빠른 필터"></div>
         <div class="fbar">
           <div class="fgroup" id="f-range" role="group" aria-label="사거리 필터"></div>
@@ -1236,7 +1245,7 @@
     ]}
   ];
 
-  var state = { tab: 'weapons', range: '전체', cls: '전체', ammo: '전체', armor: '전체', rar: '전체', q: '', cmp: [], owned: [], arcCat: 'all', sort: '기본', preset: 'all', arcQ: '', arcSort: '기본', myRounds: null }; /* 065-C · 066-C · 069-C rar/owned */
+  var state = { tab: 'weapons', range: '전체', cls: '전체', ammo: '전체', armor: '전체', rar: '전체', q: '', cmp: [], owned: [], recent: [], /* 070-C */ arcCat: 'all', sort: '기본', preset: 'all', arcQ: '', arcSort: '기본', myRounds: null }; /* 065-C · 066-C · 069-C rar/owned */
 
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   function rarCls(r) { return r === 'Common' ? 'c' : r === 'Uncommon' ? 'u' : r === 'Rare' ? 'r' : r === 'Epic' ? 'e' : 'l'; }
@@ -1260,10 +1269,15 @@
     if (w.range == null) return rangeOf(w).band + ' <span class="est">추정</span>';
     return w.range + 'm';
   }
+  /* 070-C: 이론 DPS = 피해 × 연사 / 60 (전탄 명중·재장전 제외 가정, 기존 수치에서 계산) */
+  function dpsOf(w) {
+    var d = numOf(w.dmg), r = numOf(w.rpm);
+    return (d == null || r == null) ? null : Math.round(d * r / 60 * 10) / 10;
+  }
   function cmpWinner(picked, key) {
     var best = null, bestVal = null, tie = false;
     picked.forEach(function (w) {
-      var v = key === 'range' ? w.range : numOf(w[key]);
+      var v = key === 'range' ? w.range : key === 'dps' ? dpsOf(w) : numOf(w[key]); /* 070-C */
       if (v == null) return;
       if (bestVal == null || v > bestVal) { best = w.n; bestVal = v; tie = false; }
       else if (v === bestVal) tie = true;
@@ -1282,6 +1296,7 @@
         return d || ((numOf(b.dmg) || 0) - (numOf(a.dmg) || 0));
       });
     }
+    if (sort === 'DPS순') return arr.sort(function (a, b) { return (dpsOf(b) || 0) - (dpsOf(a) || 0); }); /* 070-C */
     var key = { '피해순':'dmg', '연사순':'rpm', '사거리순':'range', '탄창순':'mag' }[sort];
     if (!key) return arr;
     return arr.sort(function (a, b) {
@@ -1380,7 +1395,7 @@
       var cnt = r === '전체' ? W.length : W.filter(function (w) { return w.rar === r; }).length;
       return '<button type="button" class="chip" aria-pressed="' + (state.rar === r) + '" onclick="setRar(\'' + r + '\')">' + r + ' ' + cnt + '</button>';
     }).join('');
-    var sorts = ['기본', 'PvE티어순', 'PvP티어순', '피해순', '연사순', '사거리순', '탄창순'];
+    var sorts = ['기본', 'PvE티어순', 'PvP티어순', 'DPS순', '피해순', '연사순', '사거리순', '탄창순']; /* 070-C DPS순 */
     document.getElementById('f-sort').innerHTML = '<span class="lb">정렬</span>' + sorts.map(function (x) {
       return '<button type="button" class="chip" aria-pressed="' + (state.sort === x) + '" onclick="setSort(\'' + x + '\')">' + x + '</button>';
     }).join('');
@@ -1453,6 +1468,32 @@
     if (w1 && w2 && w1.value) { var v1 = w1.value, v2 = w2.value; w1.innerHTML = weaponOptions(); w2.innerHTML = weaponOptions(); w1.value = v1; w2.value = v2; }
     if (detailName === n && document.getElementById('modal').classList.contains('open')) openDetail(n);
     return state.owned.indexOf(n) >= 0;
+  }
+
+  /* 070-C: 최근 본 무기 — 상세 연 순서대로 최대 6정, 이 브라우저에만 저장 */
+  var RECENT_KEY = 'nexa:arc:recent:v1';
+  function loadRecent() {
+    try {
+      var raw = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]');
+      if (Array.isArray(raw)) state.recent = raw.filter(function (n) { return W.some(function (w) { return w.n === n; }); }).slice(0, 6);
+    } catch (e) { state.recent = []; }
+  }
+  function saveRecent() { try { localStorage.setItem(RECENT_KEY, JSON.stringify(state.recent)); } catch (e) {} }
+  function pushRecent(n) {
+    var i = state.recent.indexOf(n);
+    if (i >= 0) state.recent.splice(i, 1);
+    state.recent.unshift(n);
+    state.recent = state.recent.slice(0, 6);
+    saveRecent(); renderRecent();
+  }
+  function clearRecent() { state.recent = []; saveRecent(); renderRecent(); }
+  function renderRecent() {
+    var host = document.getElementById('w-recent'); if (!host) return;
+    var list = state.recent.map(function (n) { return W.filter(function (w) { return w.n === n; })[0]; }).filter(Boolean);
+    host.hidden = !list.length;
+    host.innerHTML = list.length ? '<span class="lb">최근 본 무기</span>' + list.map(function (w) {
+      return '<button type="button" data-n="' + esc(w.n) + '" aria-label="' + esc(w.n) + ' 상세 다시 보기" onclick="openDetail(this.getAttribute(\'data-n\'))">' + weaponIcon(w, 'weapon-icon--sm') + esc(w.n) + '</button>';
+    }).join('') + '<button type="button" class="w-recent-clear" onclick="clearRecent()">지우기</button>' : '';
   }
 
   function filtered() {
@@ -1558,6 +1599,7 @@
       ['탄약', function (w) { return AMMO[w.ammo].label + ' <small style="color:var(--text-3)">(' + AMMO[w.ammo].pen + ')</small>'; }],
       ['피해', function (w) { return '<b>' + esc(w.dmg) + '</b>' + statBar(numOf(w.dmg), 100); }, 'dmg'],
       ['연사', function (w) { return esc(w.rpm) + ' RPM' + statBar(numOf(w.rpm), 1000); }, 'rpm'],
+      ['이론 DPS', function (w) { var d = dpsOf(w); return '<b>' + (d == null ? '—' : d) + '</b>' + statBar(d, 120); }, 'dps'], /* 070-C */
       ['탄창', function (w) { return esc(w.mag) + '발' + statBar(numOf(w.mag), 60); }, 'mag'],
       ['사거리', function (w) { return rangeText(w) + statBar(w.range, 85); }, 'range'],
       ['장갑 효과성', function (w) { return armorBadge(w); }],
@@ -1650,6 +1692,7 @@
     var w = W.filter(function (x) { return x.n === n; })[0];
     if (!w) return;
     detailName = n;
+    pushRecent(n); /* 070-C */
     ensureHubImages(); // 추천 파츠 아이콘용 — 도착하면 모달을 다시 그립니다
     var parts = partsFor(w);
     var rg = rangeOf(w);
@@ -1661,6 +1704,7 @@
       + '<div class="m-stats">'
       + '<div><span>피해</span><b>' + esc(w.dmg) + '</b>' + statBar(numOf(w.dmg), 100) + '</div>'
       + '<div><span>연사</span><b>' + esc(w.rpm) + '</b>' + statBar(numOf(w.rpm), 1000) + '</div>'
+      + '<div><span>이론 DPS</span><b>' + (dpsOf(w) == null ? '—' : dpsOf(w)) + '</b>' + statBar(dpsOf(w), 120) + '<small style="display:block;font-size:11.5px;color:var(--text-3)">피해×연사/60 · 전탄 명중 가정</small></div>' /* 070-C */
       + '<div><span>탄창</span><b>' + esc(w.mag) + '</b>' + statBar(numOf(w.mag), 60) + '</div>'
       + '<div><span>사거리</span><b>' + (rg.text === '—' ? rg.band + ' 추정' : rg.text) + '</b>' + statBar(w.range, 85) + '</div>'
       + '<div><span>헤드 피해</span><b>' + esc(w.head) + '</b></div>'
@@ -2173,10 +2217,12 @@
     if (!window.ARC_WEAPON_ICONS) return;
     renderWeapons();
     renderCmp();
+    renderRecent(); /* 070-C 실제 아이콘 반영 */
     renderPlanSum();
   });
   loadCmp(); /* 065-C */
   loadOwned(); /* 069-C */
+  loadRecent(); renderRecent(); /* 070-C */
   buildFilters();
   renderWeapons();
   renderCmp();
@@ -2228,6 +2274,7 @@
   window.copyPlan = copyPlan; window.setMyRounds = setMyRounds; window.planMap = planMap; /* 066-C */
   window.setArcSort = setArcSort; window.setArcQ = setArcQ; window.resetArcFilter = resetArcFilter;
   window.setRar = setRar; window.toggleOwned = toggleOwned; window.clearFilter = clearFilter; /* 069-C */
+  window.clearRecent = clearRecent; window.dpsOf = dpsOf; /* 070-C */
 })();
 </script>
 <script src="{{BASE}}/assets/js/chrome.js?v={{BUILD_ID}}" defer></script>

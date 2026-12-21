@@ -757,7 +757,7 @@
       <button type="button" class="nx-tab" role="tab" data-tab="codes" id="tab-codes"
               aria-selected="false" aria-controls="panel-codes" onclick="switchTab('codes')">리딤 코드 <small id="tabcount-codes">1</small></button>
     </div>
-    <span class="nx-tabbar-meta is-text mono">KR · 2026-12-15 기준</span>
+    <span class="nx-tabbar-meta is-text mono" id="phase-meta">KR · 4.0 개막 전 · 티어 3.8 기준</span>
   </div>
 </div>
 
@@ -765,7 +765,7 @@
   <section class="wu-hero">
     <div class="nx-shell wu-hero-inner">
       <div>
-        <p class="wu-eyebrow">Ver 3.8 · Lilies in a Dying Dream</p>
+        <p class="wu-eyebrow" id="phase-eyebrow">Ver 3.8 · Lilies in a Dying Dream · 4.0 개막 전</p>
         <h1>명조 <em>공략 허브</em></h1>
         <p class="wu-lede">명조 공명자 61명 티어·추천 무기·에코, 역경의 탑 파티 빌더와 리딤 코드를 한 화면에서 확인하세요.</p>
         <details class="nx-intro-more">
@@ -774,7 +774,7 @@
           처음 시작한다면 초보 가이드 탭에서 시작 순서와 첫 주 할 일을 먼저 보고, 역경의 탑은 3인 파티 빌더로 짜며, 웨이브플레이트와 일일·주간 초기화는 오른쪽 패널에서 바로 봅니다.</p>
         </details>
         <div class="wu-kpis">
-          <div class="wu-kpi"><b>3.8</b><span>공략 기준</span></div>
+          <div class="wu-kpi"><b id="base-kpi-v">3.8</b><span id="base-kpi-l">티어 기준</span></div>
           <div class="wu-kpi"><b>61</b><span>공명자(인물 58)</span></div>
           <div class="wu-kpi"><b>240</b><span>웨이브플레이트 상한</span></div>
           <div class="wu-kpi"><b id="phase-kpi-v">12/22 12:00</b><span id="phase-kpi-l">4.0 개막 예정</span></div>
@@ -797,7 +797,7 @@
         </nav>
       </div>
       <div class="wu-hero-side">
-        <div class="wu-version-tag" data-069d="phase">
+        <div class="wu-version-tag" data-069d="phase" aria-live="polite">
           <span id="phase-tag-top">4.0 예정 · 12/22 05:00~12:00(KST) 점검</span>
           <b id="phase-tag-main">안나(전반) · 루시엘(후반 예정)</b>
           <small id="phase-tag-sub">3.8 픽업은 12/21 12:59(KST) 종료 · 개막 12/22 12:00 예정</small>
@@ -805,10 +805,10 @@
         <div class="nx-chip"><span id="hero-phase-label">4.0 개막까지</span>&nbsp;<span class="mono" id="hero-phase-timer">--:--:--</span></div>
         <div class="d69-check" data-069d="checklist">
           <div class="d69-check-head"><b id="check-title">4.0 개막 전 체크</b><span id="check-count">0/4</span></div>
-          <label><input type="checkbox" data-check="mail" onchange="toggleCheck069(this)" /><span>점검 전 캐릭터 생성·우편 해금<small>12/22 05:00 전 계정이 점검 보상(별의 소리 300·결정 용제 2) 대상</small></span></label>
-          <label><input type="checkbox" data-check="plate" onchange="toggleCheck069(this)" /><span>웨이브플레이트 비워 두기<small>상한 240에 닿으면 회복이 결정으로 느려집니다</small></span></label>
-          <label><input type="checkbox" data-check="code" onchange="toggleCheck069(this)" /><span>리딤 코드 확인<small>상시 코드 WUTHERINGGIFT · 새 코드는 개막 전후 공지 확인</small></span></label>
-          <label><input type="checkbox" data-check="party" onchange="toggleCheck069(this)" /><span>전반 안나 대비 파티·재료 점검<small>용융·증폭기 · 후반 루시엘(회절·권총) 예정</small></span></label>
+          <label><input type="checkbox" data-check="mail" onchange="toggleCheck069(this)" /><span><span id="check-mail-t">점검 전 캐릭터 생성·우편 해금</span><small id="check-mail-s">12/22 05:00 전 계정이 점검 보상(별의 소리 300·결정 용제 2) 대상</small></span></label>
+          <label><input type="checkbox" data-check="plate" onchange="toggleCheck069(this)" /><span><span id="check-plate-t">웨이브플레이트 비워 두기</span><small id="check-plate-s">상한 240에 닿으면 회복이 결정으로 느려집니다</small></span></label>
+          <label><input type="checkbox" data-check="code" onchange="toggleCheck069(this)" /><span><span id="check-code-t">리딤 코드 확인</span><small id="check-code-s">상시 코드 WUTHERINGGIFT · 새 코드는 개막 전후 공지 확인</small></span></label>
+          <label><input type="checkbox" data-check="party" onchange="toggleCheck069(this)" /><span><span id="check-party-t">전반 안나 대비 파티·재료 점검</span><small id="check-party-s">용융·증폭기 · 후반 루시엘(회절·권총) 예정</small></span></label>
         </div>
       </div>
     </div>
@@ -1153,8 +1153,8 @@
                 <thead><tr><th>항목</th><th>일시 (KST)</th><th>내용</th></tr></thead>
                 <tbody>
                   <tr><td><strong>3.8 2페이즈 종료</strong></td><td class="num">12-21 12:59</td><td>양양·현령 · 수수 · 히유키 픽업 종료 (완료)</td></tr>
-                  <tr><td><strong>4.0 업데이트 점검</strong></td><td class="num">12-22 05:00~12:00</td><td>점검 중 접속 불가 · 보상 별의 소리 300·결정 용제 2 (05:00 전 캐릭터 생성·우편 해금 계정)</td></tr>
-                  <tr><td><strong>4.0 개막 예정</strong></td><td class="num">12-22 12:00</td><td>점검 종료 후 개방 예정 · 전반 안나(용융·증폭기) 픽업, 후반 루시엘(회절·권총) 예정</td></tr>
+                  <tr><td><strong id="sched-maint-t">4.0 업데이트 점검</strong></td><td class="num">12-22 05:00~12:00</td><td id="sched-maint-note">점검 중 접속 불가 · 보상 별의 소리 300·결정 용제 2 (05:00 전 캐릭터 생성·우편 해금 계정)</td></tr>
+                  <tr><td><strong id="sched-open-t">4.0 개막 예정</strong></td><td class="num">12-22 12:00</td><td id="sched-open-note">점검 종료 후 개방 예정 · 전반 안나(용융·증폭기) 픽업, 후반 루시엘(회절·권총) 예정</td></tr>
                   <tr><td><strong>바닷속 폐허 주기</strong></td><td class="num">2027-01-18 05:00</td><td>재생 해역 다음 주기 (12-21 시작 · 4주 주기 환산)</td></tr>
                   <tr><td><strong>역경의 탑 심경</strong></td><td class="num">2027-01-04 05:00</td><td>4주 사이클 초기화</td></tr>
                 </tbody>
@@ -1198,7 +1198,7 @@
                 </tbody>
               </table>
             </div>
-            <p class="wu-note">
+            <p class="wu-note" id="codes-next-note">
               4.0 방송 코드 3종은 12-14 01:00(KST)에 만료됐습니다. 개막(12-22) 전후 새 코드가
               공지되면 이 탭에 바로 추가합니다. 점검 보상은 코드가 아니라 우편 지급입니다.
             </p>
@@ -1270,13 +1270,13 @@
         <div class="wu-rail-head">
           <svg class="icon icon--sm" aria-hidden="true"><use href="#i-layers"></use></svg>
           <h2>4.0 예정 픽업</h2>
-          <span class="wu-sp">12/22 개막</span>
+          <span class="wu-sp" id="rail-pickup-sp">12/22 개막</span>
         </div>
         <div class="wu-rail-body">
           <div class="wu-pickup">
             <div class="wu-pick-item" style="--el:#ff7a59">
               <span class="wu-pick-dot"></span>
-              <span class="wu-pick-body"><b>안나 · 전반</b><span>용융 · 증폭기 · 핏빛에 빠져든 밤</span></span>
+              <span class="wu-pick-body"><b id="pick-anna-t">안나 · 전반</b><span>용융 · 증폭기 · 핏빛에 빠져든 밤</span></span>
               <span class="wu-pick-w">악몽의 욕망</span>
             </div>
             <div class="wu-pick-item" style="--el:#f5d76e">
@@ -1285,7 +1285,7 @@
               <span class="wu-pick-w">미야오</span>
             </div>
           </div>
-          <p class="wu-note">
+          <p class="wu-note" id="rail-pickup-note">
             12-22 05:00~12:00(KST) 점검 후 개막 예정 · 엣지러너 콜라보 재출시 병행.
             후반 루시엘 시작일은 개막 후 공지로 확정합니다. 천장(80회)은 공유됩니다.
           </p>
@@ -2671,19 +2671,58 @@
       sub: "3.8 픽업은 12/21 12:59(KST) 종료 · 개막 12/22 12:00 예정",
       hero: "4.0 개막까지", kpiV: "12/22 12:00", kpiL: "4.0 개막 예정",
       quick: "4.0 예정 픽업", rail: "4.0 예정 픽업", check: "4.0 개막 전 체크",
-      cdPhase: "4.0 점검 시작", cd40: "4.0 개막 예정" };
+      cdPhase: "4.0 점검 시작", cd40: "4.0 개막 예정",
+      eyebrow: "Ver 3.8 · Lilies in a Dying Dream · 4.0 개막 전",
+      meta: "KR · 4.0 개막 전 · 티어 3.8 기준", baseV: "3.8", baseL: "티어 기준",
+      schedMaintT: "4.0 업데이트 점검",
+      schedMaint: "점검 중 접속 불가 · 보상 별의 소리 300·결정 용제 2 (05:00 전 캐릭터 생성·우편 해금 계정)",
+      schedOpenT: "4.0 개막 예정",
+      schedOpen: "점검 종료 후 개방 예정 · 전반 안나(용융·증폭기) 픽업, 후반 루시엘(회절·권총) 예정",
+      codesNote: "4.0 방송 코드 3종은 12-14 01:00(KST)에 만료됐습니다. 개막(12-22) 전후 새 코드가 공지되면 이 탭에 바로 추가합니다. 점검 보상은 코드가 아니라 우편 지급입니다.",
+      railSp: "12/22 개막", pickAnna: "안나 · 전반",
+      railNote: "12-22 05:00~12:00(KST) 점검 후 개막 예정 · 엣지러너 콜라보 재출시 병행. 후반 루시엘 시작일은 개막 후 공지로 확정합니다. 천장(80회)은 공유됩니다.",
+      checks: { mail: ["점검 전 캐릭터 생성·우편 해금", "12/22 05:00 전 계정이 점검 보상(별의 소리 300·결정 용제 2) 대상"],
+        plate: ["웨이브플레이트 비워 두기", "상한 240에 닿으면 회복이 결정으로 느려집니다"],
+        code: ["리딤 코드 확인", "상시 코드 WUTHERINGGIFT · 새 코드는 개막 전후 공지 확인"],
+        party: ["전반 안나 대비 파티·재료 점검", "용융·증폭기 · 후반 루시엘(회절·권총) 예정"] } };
     if (nowMs < V40) return { key: "maint",
       top: "4.0 점검 중 · 12:00 개막 예정", main: "안나(전반) · 루시엘(후반 예정)",
       sub: "점검 보상 별의 소리 300·결정 용제 2는 우편으로 확인하세요",
       hero: "점검 중 · 개막까지", kpiV: "오늘 12:00", kpiL: "4.0 개막 예정",
       quick: "4.0 픽업", rail: "4.0 픽업", check: "점검 중 체크",
-      cdPhase: "4.0 점검 중", cd40: "4.0 개막 예정" };
+      cdPhase: "4.0 점검 중", cd40: "4.0 개막 예정",
+      eyebrow: "Ver 4.0 점검 중 · 12:00 개막 예정 · 티어 3.8 기준",
+      meta: "KR · 4.0 점검 중 · 티어 3.8 기준", baseV: "3.8", baseL: "티어 기준",
+      schedMaintT: "4.0 업데이트 점검 중",
+      schedMaint: "점검 중 접속 불가 · 보상 별의 소리 300·결정 용제 2 (05:00 전 캐릭터 생성·우편 해금 계정)",
+      schedOpenT: "4.0 개막 예정",
+      schedOpen: "12:00 점검 종료 후 개방 예정 · 전반 안나(용융·증폭기) 픽업, 후반 루시엘(회절·권총) 예정",
+      codesNote: "4.0 방송 코드 3종은 12-14 01:00(KST)에 만료됐습니다. 개막 후 새 코드가 공지되면 이 탭에 바로 추가합니다. 점검 보상은 코드가 아니라 우편 지급입니다.",
+      railSp: "오늘 12:00 개막", pickAnna: "안나 · 전반 (12:00~)",
+      railNote: "점검 중 · 12:00 개막 예정 · 엣지러너 콜라보 재출시 병행. 후반 루시엘 시작일은 개막 후 공지로 확정합니다. 천장(80회)은 공유됩니다.",
+      checks: { mail: ["개막 후 우편함에서 점검 보상 받기", "별의 소리 300·결정 용제 2 · 05:00 전 캐릭터 생성·우편 해금 계정 대상"],
+        plate: ["개막 후 쓸 웨이브플레이트 확인", "상한 240에 닿으면 회복이 결정으로 느려집니다"],
+        code: ["리딤 코드 확인", "상시 코드 WUTHERINGGIFT · 새 코드는 개막 후 공지 확인"],
+        party: ["전반 안나 파티·재료 최종 확인", "용융·증폭기 · 후반 루시엘(회절·권총) 예정"] } };
     return { key: "open",
       top: "4.0 개막 · 전반 안나", main: "안나(전반) · 루시엘(후반 예정)",
       sub: "티어·육성은 3.8 기준 · 4.0 데이터 갱신 전",
       hero: "4.0 개막", kpiV: "4.0", kpiL: "개막 · 기준 3.8",
       quick: "4.0 픽업", rail: "4.0 픽업", check: "개막 후 체크",
-      cdPhase: "4.0 점검 종료", cd40: "4.0 개막" };
+      cdPhase: "4.0 점검 종료", cd40: "4.0 개막",
+      eyebrow: "Ver 4.0 개막 · 티어 3.8 기준",
+      meta: "KR · 4.0 개막 · 티어 3.8 기준", baseV: "3.8", baseL: "티어 기준",
+      schedMaintT: "4.0 업데이트 점검 종료",
+      schedMaint: "점검 종료 · 보상 별의 소리 300·결정 용제 2는 우편으로 확인하세요 (05:00 전 캐릭터 생성·우편 해금 계정)",
+      schedOpenT: "4.0 개막",
+      schedOpen: "전반 안나(용융·증폭기) 픽업 · 후반 루시엘(회절·권총) 예정 · 티어·육성은 3.8 기준",
+      codesNote: "4.0 방송 코드 3종은 12-14 01:00(KST)에 만료됐습니다. 새 코드가 공지되면 이 탭에 바로 추가합니다. 점검 보상은 코드가 아니라 우편 지급입니다.",
+      railSp: "4.0 개막", pickAnna: "안나 · 전반 진행 중",
+      railNote: "4.0 개막 · 전반 안나 픽업, 엣지러너 콜라보 재출시 병행. 후반 루시엘 시작일은 공지로 확정합니다. 천장(80회)은 공유됩니다.",
+      checks: { mail: ["우편함에서 점검 보상 받기", "별의 소리 300·결정 용제 2 · 05:00 전 캐릭터 생성·우편 해금 계정 대상"],
+        plate: ["웨이브플레이트부터 쓰기", "상한 240에 닿으면 회복이 결정으로 느려집니다"],
+        code: ["리딤 코드 확인", "상시 코드 WUTHERINGGIFT · 새 코드는 공지 확인"],
+        party: ["전반 안나 파티·재료 확인", "용융·증폭기 · 후반 루시엘(회절·권총) 예정"] } };
   }
   var phaseKey069 = "";
   function setText069(id, text) { var el = document.getElementById(id); if (el) el.textContent = text; }
@@ -2699,6 +2738,18 @@
       if (railTitle) railTitle.textContent = ph.rail;
       setText069("check-title", ph.check);
       setText069("cd-phase-label", ph.cdPhase); setText069("cd-40-label", ph.cd40);
+      /* 070-D: 히어로 밖 정적 문구(눈썹·메타·일정표·코드·레일·체크 항목)도 단계 전환 */
+      setText069("phase-eyebrow", ph.eyebrow); setText069("phase-meta", ph.meta);
+      setText069("base-kpi-v", ph.baseV); setText069("base-kpi-l", ph.baseL);
+      setText069("sched-maint-t", ph.schedMaintT); setText069("sched-maint-note", ph.schedMaint);
+      setText069("sched-open-t", ph.schedOpenT); setText069("sched-open-note", ph.schedOpen);
+      setText069("codes-next-note", ph.codesNote);
+      setText069("rail-pickup-sp", ph.railSp); setText069("rail-pickup-note", ph.railNote);
+      setText069("pick-anna-t", ph.pickAnna);
+      Object.keys(ph.checks).forEach(function (k) {
+        setText069("check-" + k + "-t", ph.checks[k][0]);
+        setText069("check-" + k + "-s", ph.checks[k][1]);
+      });
     }
     var hero = document.getElementById("hero-phase-timer");
     if (hero) hero.textContent = ph.key === "open" ? "개막됨" : fmtLeft(V40 - now.getTime());
