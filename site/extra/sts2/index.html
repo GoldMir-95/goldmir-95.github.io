@@ -430,6 +430,15 @@
   .e65-clear:hover { color: var(--text); border-color: var(--gold); }
   .e65-empty { padding: 22px 14px; text-align: center; color: var(--text-2); font-size: 13px; }
   .e65-empty .e65-clear { margin-top: 9px; }
+
+  /* 069-E 검색 하이라이트·빈 결과 단계 완화·탭 키보드 포커스 */
+  mark.e69-hl { background: var(--gold-soft, #f7e3ae); color: inherit; border-radius: 3px; padding: 0 1px; }
+  .e69-empty-actions { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; margin-top: 10px; }
+  .e69-empty-actions .e65-clear { margin-top: 0; }
+  .nx-tab:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .e69-sort { display: flex; align-items: center; gap: 7px; margin: 0 0 8px; font-size: 12px; font-weight: 700; color: var(--text-2); }
+  .e69-sort select { font: inherit; font-size: 12.5px; padding: 6px 9px; border-radius: 999px; border: 1px solid var(--line-2, var(--line)); background: transparent; color: var(--text); }
+  td .e69-empty-actions { justify-content: flex-start; }
   @media (max-width: 640px) { .e65-quick { grid-template-columns: 1fr; } .e65-q { padding: 10px 12px; } }
 
   .e65-search { padding: 0 0 10px; }
@@ -580,13 +589,13 @@
         <div class="nx-cb">
           <div class="e65-search" data-065e="card-search">
             <input id="card-search" type="search" autocomplete="off" oninput="onCardSearch(this.value)"
-                   placeholder="카드명·효과 검색 — 예: Corruption, Exhaust, 블록" aria-label="카드 검색">
+                   placeholder="카드명·효과 검색 — 예: Corruption, Exhaust, 블록" aria-label="카드 검색" aria-keyshortcuts="/" title="/ 키로 검색창 이동 · Esc로 검색어 지우기">
             <button type="button" class="e65-clear" id="card-search-clear" onclick="resetCardFilter()" hidden>초기화</button>
           </div>
           <div class="st-filters" id="tier-filters" role="group" aria-label="티어 필터"></div>
           <div class="e65-types" id="type-filters" role="group" aria-label="카드 유형 필터"></div>
           <div class="e66-costs" id="cost-filters" data-066e="cost-filter" role="group" aria-label="카드 코스트 필터"></div>
-          <p id="card-count" aria-live="polite"></p>
+          <div class="e69-sort"><label for="card-sort">정렬</label><select id="card-sort" onchange="onCardSort(this.value)"><option value="tier">티어순</option><option value="cost">코스트 낮은순</option><option value="name">카드명순</option></select><span id="card-count" aria-live="polite"></span></div>
           <div class="nx-table-wrap">
             <table class="nx-table st-table">
               <thead>
@@ -997,7 +1006,7 @@
     tab: 'cards',
     char: CHARS.length ? CHARS[0].id : 'ironclad',
     buildChar: CHARS.length ? CHARS[0].id : 'ironclad',
-    tier: 'all', arch: null, picks: {}, cardQuery: '', cardType: 'all', cardCost: 'all'
+    tier: 'all', arch: null, picks: {}, cardQuery: '', cardType: 'all', cardCost: 'all', cardSort: 'tier'
   };
 
   var COOP = [
@@ -1265,7 +1274,22 @@
     if (state.cardCost === '3+') return /^\d+$/.test(String(c)) && parseInt(c, 10) >= 3;
     return String(c) === state.cardCost;
   }
+
+  /* 069-E: 검색어 하이라이트(이스케이프 후 정확 부분문자열만) */
+  function hlMark(text, rawQuery) {
+    var q = String(rawQuery || '').trim();
+    var t = String(text == null ? '' : text);
+    if (!q) return esc(t);
+    var i = t.toLowerCase().indexOf(q.toLowerCase());
+    if (i < 0) return esc(t);
+    return esc(t.slice(0, i)) + '<mark class="e69-hl">' + esc(t.slice(i, i + q.length)) + '</mark>' + esc(t.slice(i + q.length));
+  }
   function onCardSearch(v) { state.cardQuery = v || ''; renderCards(); }
+  function onCardSort(v) { state.cardSort = v; renderCards(); }
+  function clearCardQueryOnly() { state.cardQuery=''; var i=byId('card-search'); if(i){i.value='';i.focus();} renderCards(); }
+  function clearCardTierOnly() { state.tier='all'; renderTierFilters(); renderCards(); }
+  function clearCardTypeOnly() { state.cardType='all'; renderTypeFilters(); renderCards(); }
+  function clearCardCostOnly() { state.cardCost='all'; renderCostFilters(); renderCards(); }
   function resetCardFilter() {
     state.cardQuery = ''; state.cardType = 'all'; state.tier = 'all'; state.cardCost = 'all';
     var inp = byId('card-search'); if (inp) inp.value = '';
@@ -1276,6 +1300,7 @@
     var body = byId('card-rows');
     if (!c || !body) return;
     var rows = '';
+    var picked = [];
     var n = 0;
     var q = (state.cardQuery || '').toLowerCase().replace(/\s+/g, '');
     for (var i = 0; i < c.cards.length; i++) {
@@ -1284,22 +1309,46 @@
       if (state.cardType !== 'all' && d.k !== state.cardType) continue;
       if (!costMatches(d.c)) continue;
       if (q && (d.n + ' ' + d.k + ' ' + d.r + ' ' + d.d).toLowerCase().replace(/\s+/g, '').indexOf(q) < 0) continue;
-      n++;
+      n++; picked.push(d);
+    }
+    var tierRank = { S: 0, A: 1, B: 2, '-': 3 };
+    picked.sort(function (a, b) {
+      if (state.cardSort === 'name') return a.n.localeCompare(b.n);
+      if (state.cardSort === 'cost') {
+        var ca = a.c === 'X' ? 99 : parseInt(a.c, 10), cb = b.c === 'X' ? 99 : parseInt(b.c, 10);
+        return ca - cb || (tierRank[a.t] - tierRank[b.t]) || a.n.localeCompare(b.n);
+      }
+      return (tierRank[a.t] - tierRank[b.t]) || a.n.localeCompare(b.n);
+    });
+    for (var j = 0; j < picked.length; j++) {
+      var d = picked[j];
       rows += '<tr>' +
         '<td><span class="st-tier t-' + esc(d.t === '-' ? 'X' : d.t) + '">' + esc(d.t === '-' ? '·' : d.t) + '</span></td>' +
-        '<td class="st-td-name"><span class="st-cardname">' + esc(d.n) + '</span></td>' +
+        '<td class="st-td-name"><span class="st-cardname">' + hlMark(d.n, state.cardQuery) + '</span></td>' +
         '<td class="mono nx-nowrap"><span class="st-cost">' + esc(d.c) + '</span></td>' +
         '<td class="nx-nowrap"><span class="st-k' + typeClass(d.k) + '">' + esc(d.k) + '</span></td>' +
         '<td class="nx-nowrap st-k">' + esc(d.r) + '</td>' +
-        '<td class="st-cardtext">' + esc(d.d) + '</td>' +
+        '<td class="st-cardtext">' + hlMark(d.d, state.cardQuery) + '</td>' +
       '</tr>';
     }
     var cc = byId('card-count');
-    if (cc) cc.textContent = c.ko + ' 핵심 카드 ' + c.cards.length + '장 중 ' + n + '장 표시';
+    if (cc) {
+      var f = [];
+      if (q) f.push('"' + state.cardQuery.trim() + '"');
+      if (state.tier !== 'all') f.push(state.tier + '티어');
+      if (state.cardType !== 'all') f.push(state.cardType);
+      if (state.cardCost !== 'all') f.push('코스트 ' + state.cardCost);
+      cc.textContent = c.ko + ' 핵심 카드 ' + c.cards.length + '장 중 ' + n + '장 표시' + (f.length ? ' · ' + f.join(' · ') : '');
+    }
     var cClear = byId('card-search-clear');
     if (cClear) cClear.hidden = !(q || state.cardType !== 'all' || state.tier !== 'all' || state.cardCost !== 'all');
-    body.innerHTML = rows || '<tr><td colspan="6" class="st-cardtext">조건에 맞는 카드가 없습니다. ' +
-      '<button type="button" class="e65-clear" onclick="resetCardFilter()">검색·필터 초기화</button></td></tr>';
+    body.innerHTML = rows || '<tr><td colspan="6" class="st-cardtext">조건에 맞는 카드가 없습니다. 한 조건씩 풀어 보세요.' +
+      '<div class="e69-empty-actions">' +
+      (q ? '<button type="button" class="e65-clear" onclick="clearCardQueryOnly()">검색어만 지우기</button>' : '') +
+      (state.tier !== 'all' ? '<button type="button" class="e65-clear" onclick="clearCardTierOnly()">티어 전체로</button>' : '') +
+      (state.cardType !== 'all' ? '<button type="button" class="e65-clear" onclick="clearCardTypeOnly()">유형 전체로</button>' : '') +
+      (state.cardCost !== 'all' ? '<button type="button" class="e65-clear" onclick="clearCardCostOnly()">코스트 전체로</button>' : '') +
+      '<button type="button" class="e65-clear" onclick="resetCardFilter()">전부 초기화</button></div></td></tr>';
     if (c.beta && rows) {
       body.innerHTML = '<tr><td colspan="6" class="st-cardtext" style="color:var(--text-3)">' +
         '더 플은 베타 캐릭터라 공식 패치 노트에 공개된 카드만 실었습니다. 티어 평가는 카드 풀이 정식에 들어온 뒤에 붙입니다.' +
@@ -1603,7 +1652,7 @@
       var panel = byId('view-' + t);
       var btn = byId('tab-' + t);
       if (panel) panel.hidden = t !== name;
-      if (btn) btn.setAttribute('aria-selected', String(t === name));
+      if (btn) { btn.setAttribute('aria-selected', String(t === name)); btn.tabIndex = (t === name ? 0 : -1); }
     }
     if (!skipHash && history.replaceState) history.replaceState(null, '', '#tab-' + name);
   }
@@ -1621,8 +1670,36 @@
   window.resetTier = resetTier;
   window.onCardSearch = onCardSearch;
   window.resetCardFilter = resetCardFilter;
+  window.onCardSort = onCardSort;
+  window.clearCardQueryOnly = clearCardQueryOnly;
+  window.clearCardTierOnly = clearCardTierOnly;
+  window.clearCardTypeOnly = clearCardTypeOnly;
+  window.clearCardCostOnly = clearCardCostOnly;
   window.clearPicks = clearPicks;
   window.pickCoreAll = pickCoreAll;
+
+  /* 069-E: 탭 ←/→/Home/End, / 카드 검색 포커스, 검색창 Esc 지우기 (IME 조합 중 무시) */
+  document.addEventListener('keydown', function (e) {
+    if (e.isComposing || e.keyCode === 229) return;
+    var ae = document.activeElement, tag = ae ? ae.tagName : '';
+    if (ae && ae.classList && ae.classList.contains('nx-tab') &&
+        (e.key === 'ArrowRight' || e.key === 'ArrowLeft' || e.key === 'Home' || e.key === 'End')) {
+      var cur = TABS.indexOf(state.tab);
+      var nxt = e.key === 'Home' ? 0 : e.key === 'End' ? TABS.length - 1
+        : (cur + (e.key === 'ArrowRight' ? 1 : -1) + TABS.length) % TABS.length;
+      e.preventDefault(); setTab(TABS[nxt]);
+      var nb = byId('tab-' + TABS[nxt]); if (nb) nb.focus();
+      return;
+    }
+    if (e.key === '/' && tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') {
+      e.preventDefault();
+      if (state.tab !== 'cards') setTab('cards');
+      var inp = byId('card-search');
+      if (inp) { inp.focus(); inp.select(); }
+      return;
+    }
+    if (e.key === 'Escape' && ae && ae.id === 'card-search' && state.cardQuery) clearCardQueryOnly();
+  });
 
   /* ---------------- 시작 ---------------- */
   try {

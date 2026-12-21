@@ -691,7 +691,7 @@
     background: var(--panel-2); color: var(--text-2); font: inherit; font-size: 11.5px; font-weight: 750; cursor: pointer; }
   .sr-qa:hover { border-color: var(--gold); color: var(--gold-2); }
   .sr-qa.is-on { border-color: var(--gold); background: var(--gold-soft); color: var(--gold-2); }
-  .sr-owned-toggle { display: inline-flex; align-items: center; gap: 5px; min-height: 32px; padding: 5px 11px;
+  .sr-owned-toggle { display: inline-flex; align-items: center; gap: 5px; min-height: 36px; padding: 5px 11px;
     border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--text-2);
     font: inherit; font-size: 11.5px; font-weight: 750; cursor: pointer; }
   .sr-owned-toggle.is-on { border-color: var(--gold); background: var(--gold-soft); color: var(--gold-2); }
@@ -728,6 +728,32 @@
   .d66-modal-nav { display: flex; align-items: center; gap: 8px; padding: 10px 16px 0; }
   .d66-modal-nav .d66-chip { min-height: 36px; }
   .d66-modal-nav .d66-pos { flex: 1; text-align: center; font-size: 11.5px; font-weight: 800; color: var(--text-3); }
+
+  /* 069-D 적용 조건·빈 결과 회복·개막 체크 (밝은 심플) */
+  .d69-applied { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px;
+    padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--radius-sm, 12px); background: var(--panel-2); }
+  .d69-applied[hidden] { display: none; }
+  .d69-applied:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .d69-applied-label { font-size: 11.5px; font-weight: 800; color: var(--text-3); }
+  .d69-cond { display: inline-flex; align-items: center; gap: 5px; min-height: 36px; padding: 5px 11px;
+    border-radius: 999px; border: 1px solid var(--gold); background: var(--gold-soft); color: var(--gold-2);
+    font: inherit; font-size: 11.5px; font-weight: 800; cursor: pointer; }
+  .d69-cond:focus-visible, .d69-reset:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .d69-reset { min-height: 36px; padding: 5px 10px; border: 0; background: none; color: var(--text-3);
+    font: inherit; font-size: 11.5px; font-weight: 800; cursor: pointer; text-decoration: underline; }
+  .d69-filter-note { margin: 6px 0 0; font-size: 11.5px; color: var(--text-3); }
+  .d69-empty-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 10px; }
+  .d69-empty-conds { margin: 4px 0 0; font-size: 11.5px; font-weight: 700; color: var(--text-3); }
+  .d69-check { margin-top: 10px; padding: 10px 12px; border: 1px solid var(--line);
+    border-radius: var(--radius-sm, 12px); background: var(--panel); text-align: left; }
+  .d69-check-head { display: flex; align-items: center; gap: 8px; }
+  .d69-check-head b { flex: 1; min-width: 0; font-size: 12.5px; color: var(--text); }
+  .d69-check-head span { font-size: 11.5px; font-weight: 800; color: var(--gold-2); }
+  .d69-check label { display: flex; align-items: flex-start; gap: 8px; min-height: 36px; padding: 6px 0;
+    font-size: 12px; line-height: 1.5; color: var(--text-2); cursor: pointer; }
+  .d69-check input { width: 18px; height: 18px; margin: 1px 0 0; flex: none; accent-color: var(--gold-2); }
+  .d69-check label.is-done { color: var(--text-3); text-decoration: line-through; }
+  .d69-check small { display: block; margin-top: 2px; font-size: 11.5px; color: var(--text-3); }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -830,7 +856,7 @@
           <div class="sr-kpi"><b>4.7</b><span>공략 기준</span></div>
           <div class="sr-kpi"><b>69</b><span>수록 캐릭터</span></div>
           <div class="sr-kpi"><b>300</b><span>개척력 상한</span></div>
-          <div class="sr-kpi"><b>12/23</b><span>4.8 업데이트</span></div>
+          <div class="sr-kpi"><b id="phase-kpi-v">12/23</b><span id="phase-kpi-l">4.8 업데이트</span></div>
         </div>
 
         <!-- 065-D 빠른 진입 -->
@@ -839,10 +865,10 @@
             <svg class="icon icon--sm" aria-hidden="true"><use href="#i-gift"></use></svg>리딤 코드<span class="sr-quick-n" id="quick-code-count">–</span>
           </button>
           <button type="button" class="sr-quick-btn" onclick="goPickup()">
-            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-star"></use></svg>4.7 픽업
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-star"></use></svg><span id="quick-pickup-label">4.7 픽업</span>
           </button>
           <button type="button" class="sr-quick-btn" onclick="switchTab('endgame')">
-            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-users"></use></svg>파티 빌더
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-users"></use></svg>파티 빌더<span class="sr-quick-n" id="quick-party-count">0/4</span>
           </button>
           <button type="button" class="sr-quick-btn" onclick="goCharSearch()">
             <svg class="icon icon--sm" aria-hidden="true"><use href="#i-search"></use></svg>캐릭터 검색
@@ -850,12 +876,12 @@
         </nav>
       </div>
       <div class="sr-hero-side">
-        <div class="sr-version-tag">
-          <span>4.7 픽업 · 12/22 15:00(서버)</span>
-          <b>에이언즈★아하</b>
-          <small>후반 복각 아케론 · 단항•음월 · 경원</small>
+        <div class="sr-version-tag" data-069d="phase">
+          <span id="phase-tag-top">4.7 픽업 · 12/22 15:00(서버)</span>
+          <b id="phase-tag-main">에이언즈★아하</b>
+          <small id="phase-tag-sub">후반 복각 아케론 · 단항•음월 · 경원</small>
         </div>
-        <div class="nx-chip"><span class="mono" id="hero-phase-timer">--:--:--</span>&nbsp;<span>남음</span></div>
+        <div class="nx-chip"><span id="hero-phase-label">4.8 예상까지</span>&nbsp;<span class="mono" id="hero-phase-timer">--:--:--</span></div>
         <div class="sr-hero-faces" id="hero-faces" aria-label="이번 픽업 캐릭터"></div>
       </div>
     </div>
@@ -877,7 +903,7 @@
             <div class="sr-bar">
               <div class="sr-search">
                 <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
-                <input type="search" id="roster-q" placeholder="이름·영문·초성 검색 (예: 아하, ㅇㅎ, aha)" autocomplete="off" oninput="onRosterSearch(this.value)" />
+                <input type="search" id="roster-q" aria-label="캐릭터 검색" placeholder="이름·영문·초성 검색 (예: 아하, ㅇㅎ, aha)" autocomplete="off" oninput="onRosterSearch(this.value)" />
                 <button type="button" id="roster-clear" aria-label="검색어 지우기" hidden onclick="clearRosterSearch()">✕</button>
               </div>
               <span class="sr-count" id="roster-shown" role="status" aria-live="polite">69 / 69</span>
@@ -904,6 +930,7 @@
 
             <p class="sr-filter-note">칩 숫자는 검색어와 다른 조건을 유지했을 때 그 조건을 골랐을 때의 결과 수입니다.</p>
 
+            <div class="d69-applied" id="applied-069" data-069d="applied" tabindex="-1" hidden></div>
             <div class="d66-tools" data-066d="tools"><div class="d66-sort" role="group" aria-label="캐릭터 정렬"><span>정렬</span><button type="button" class="d66-chip" data-sort="tier" aria-pressed="false" onclick="setRosterSort('tier')">티어순</button><button type="button" class="d66-chip" data-sort="name" aria-pressed="false" onclick="setRosterSort('name')">이름순</button><button type="button" class="d66-chip" data-sort="rarity" aria-pressed="false" onclick="setRosterSort('rarity')">등급순</button></div><div class="d66-recent" id="recent-strip" hidden></div><div class="d66-compare" id="compare-panel" hidden></div></div>
             <div class="sr-grid" id="roster-grid" style="margin-top:12px"></div>
             <div class="sr-empty" id="roster-empty" role="status" aria-live="polite" hidden>
@@ -2294,7 +2321,7 @@
 
   function renderFilterChips() {
     var pathBox = document.getElementById("filter-path");
-    var html = ['<button type="button" class="sr-chip active" data-path="all" data-label="운명 전체" aria-pressed="true" onclick="setFilter(\'path\',\'all\')">전체 <span class="n">' + ROSTER.length + "</span></button>"];
+    var html = ['<span class="sr-flabel">운명</span>', '<button type="button" class="sr-chip active" data-path="all" data-label="운명 전체" aria-pressed="true" onclick="setFilter(\'path\',\'all\')">전체 <span class="n">' + ROSTER.length + "</span></button>"];
     PATH_ORDER.forEach(function (k) {
       var n = countBy("path", k);
       if (!n) return;
@@ -2304,7 +2331,7 @@
     pathBox.innerHTML = html.join("");
 
     var elBox = document.getElementById("filter-el");
-    var ehtml = ['<button type="button" class="sr-chip active" data-el="all" data-label="속성 전체" aria-pressed="true" onclick="setFilter(\'el\',\'all\')">전체 <span class="n">' + ROSTER.length + "</span></button>"];
+    var ehtml = ['<span class="sr-flabel">속성</span>', '<button type="button" class="sr-chip active" data-el="all" data-label="속성 전체" aria-pressed="true" onclick="setFilter(\'el\',\'all\')">전체 <span class="n">' + ROSTER.length + "</span></button>"];
     EL_ORDER.forEach(function (k) {
       var n = countBy("el", k);
       ehtml.push('<button type="button" class="sr-chip" data-el="' + k + '" data-label="속성 ' + EL[k].ko + '" aria-pressed="false" style="--el:' + EL[k].color +
@@ -2313,7 +2340,7 @@
     elBox.innerHTML = ehtml.join("");
 
     var roleBox = document.getElementById("filter-role");
-    var rhtml = ['<button type="button" class="sr-chip active" data-role="all" data-label="역할 전체" aria-pressed="true" onclick="setFilter(\'role\',\'all\')">전체 <span class="n">' + ROSTER.length + "</span></button>"];
+    var rhtml = ['<span class="sr-flabel">역할</span>', '<button type="button" class="sr-chip active" data-role="all" data-label="역할 전체" aria-pressed="true" onclick="setFilter(\'role\',\'all\')">전체 <span class="n">' + ROSTER.length + "</span></button>"];
     ROLE_ORDER.forEach(function (k) {
       var n = countBy("role", k);
       rhtml.push('<button type="button" class="sr-chip" data-role="' + k + '" data-label="역할 ' + ROLE[k].ko + '" aria-pressed="false" onclick="setFilter(\'role\',\'' + k + '\')">' +
@@ -2322,7 +2349,7 @@
     roleBox.innerHTML = rhtml.join("");
 
     var tierBox = document.getElementById("filter-tier");
-    var thtml = ['<button type="button" class="sr-chip active" data-tier="all" data-label="티어 전체" aria-pressed="true" onclick="setFilter(\'tier\',\'all\')">전체 <span class="n">' + ROSTER.length + "</span></button>"];
+    var thtml = ['<span class="sr-flabel">티어</span>', '<button type="button" class="sr-chip active" data-tier="all" data-label="티어 전체" aria-pressed="true" onclick="setFilter(\'tier\',\'all\')">전체 <span class="n">' + ROSTER.length + "</span></button>"];
     TIER_ORDER.forEach(function (t) {
       var n = countBy("tier", t);
       if (!n) return;
@@ -2334,6 +2361,7 @@
 
     var rarBox = document.getElementById("filter-rarity");
     rarBox.innerHTML =
+      '<span class="sr-flabel">등급</span>' +
       '<button type="button" class="sr-chip active" data-rar="all" data-label="등급 전체" aria-pressed="true" onclick="setFilter(\'rar\',\'all\')">전체 <span class="n">' + ROSTER.length + "</span></button>" +
       '<button type="button" class="sr-chip" data-rar="5" data-label="등급 5성" aria-pressed="false" onclick="setFilter(\'rar\',\'5\')">5성 <span class="n">' +
       ROSTER.filter(function (c) { return c.r === 5; }).length + "</span></button>" +
@@ -2375,6 +2403,54 @@
     document.getElementById("roster-q").focus();
   };
 
+
+
+  /* ===== 069-D 적용 조건 요약·개별 해제·파티 진행 배지 ===== */
+
+  function condList069() {
+    var out = [];
+    if (state.q) out.push({ key: "q", label: '검색어 "' + state.q + '"' });
+    if (state.path !== "all") out.push({ key: "path", label: "운명 " + (PATH[state.path] ? PATH[state.path].ko : state.path) });
+    if (state.el !== "all") out.push({ key: "el", label: "속성 " + (EL[state.el] ? EL[state.el].ko : state.el) });
+    if (state.role !== "all") out.push({ key: "role", label: "역할 " + (ROLE[state.role] ? ROLE[state.role].ko : state.role) });
+    if (state.tier !== "all") out.push({ key: "tier", label: "티어 " + (state.tier === "NEW" ? "4.8 예정" : state.tier) });
+    if (state.rar !== "all") out.push({ key: "rar", label: "등급 " + state.rar + "성" });
+    if (state.ownedOnly) out.push({ key: "ownedOnly", label: "보유만" });
+    return out;
+  }
+  function renderApplied069(shown) {
+    var box = document.getElementById("applied-069");
+    if (!box) return;
+    var conds = condList069();
+    box.hidden = !conds.length;
+    if (!conds.length) { box.innerHTML = ""; return; }
+    box.innerHTML = '<span class="d69-applied-label">적용 중 ' + conds.length + '개 · 결과 ' + shown + '명</span>' +
+      conds.map(function (c) {
+        return '<button type="button" class="d69-cond" data-cond="' + c.key + '" onclick="clearCondition069(\'' + c.key + '\')" ' +
+          'aria-label="' + esc(c.label) + ' 조건 해제">' + esc(c.label) + ' <span aria-hidden="true">✕</span></button>';
+      }).join("") +
+      '<button type="button" class="d69-reset" onclick="resetRoster()">전체 초기화</button>';
+  }
+  window.clearCondition069 = function (key) {
+    if (key === "q") {
+      state.q = "";
+      document.getElementById("roster-q").value = "";
+      document.getElementById("roster-clear").hidden = true;
+    } else if (key === "ownedOnly") {
+      state.ownedOnly = false;
+    } else if (state[key] !== undefined) {
+      state[key] = "all";
+    } else return;
+    renderRoster();
+    var box = document.getElementById("applied-069");
+    if (box && !box.hidden) box.focus();
+    else { var r = document.getElementById("roster-reset"); if (r) r.focus(); }
+  };
+  function syncQuickParty069() {
+    var el = document.getElementById("quick-party-count");
+    if (!el || typeof party === "undefined") return;
+    el.textContent = party.filter(function (id) { return id && BY_ID[id]; }).length + "/4";
+  }
 
   /* ===== 066-D 정렬·비교·최근 본 캐릭터·모달 이전/다음 (065-D 퀵 진입·보유·파티 링크와 별개) ===== */
   var D66_KEY = "sr";
@@ -2573,6 +2649,7 @@
     document.getElementById("roster-count").textContent = list.length + "명";
     syncOwnedToggle();
     renderSortBar(); renderRecent(); renderCompare();
+    renderApplied069(list.length);
   }
 
   function renderPathSummary() {
@@ -2787,6 +2864,7 @@
   };
 
   function renderParty() {
+    syncQuickParty069();
     var box = document.getElementById("party-slots");
     var html = "";
     for (var i = 0; i < 4; i++) {
@@ -3134,9 +3212,43 @@
       var el = document.getElementById(p[0]);
       if (el) el.textContent = fmtLeft(p[1]);
     });
-    var hero = document.getElementById("hero-phase-timer");
-    if (hero) hero.textContent = fmtLeft(PATCH_END - now.getTime());
+    renderPhase069(now);
   }
+  /* ===== 069-D 스타레일 4.7→4.8 단계 전환 =====
+     4.8 점검 시각은 공식 미공지(12/23 07:00 예상)라, 예정 시각이 지나도
+     "개막"으로 단정하지 않고 공식 확인 전·공략 기준 4.7로 표기한다. */
+  function phase069(nowMs) {
+    if (nowMs < BANNER_END) return { key: "banner",
+      top: "4.7 픽업 · 12/22 15:00(서버)", main: "에이언즈★아하",
+      sub: "후반 복각 아케론 · 단항•음월 · 경원",
+      hero: "4.8 예상까지", kpiV: "12/23", kpiL: "4.8 업데이트", quick: "4.7 픽업" };
+    if (nowMs < PATCH_END) return { key: "wait",
+      top: "4.7 픽업 종료 · 4.8 업데이트 대기", main: "엘렌 · 아스트라 야오",
+      sub: "젠레스 존 제로 콜라보 예정 · 점검 시각 공식 미공지(12/23 07:00 예상)",
+      hero: "4.8 예상까지", kpiV: "12/23", kpiL: "4.8 업데이트 예상", quick: "4.8 예정" };
+    return { key: "after",
+      top: "4.8 예정 시각 지남 · 공식 확인 전", main: "엘렌 · 아스트라 야오",
+      sub: "공략 기준 4.7 · 4.8 데이터 갱신 전",
+      hero: "공식 공지 확인", kpiV: "4.8", kpiL: "갱신 전 · 기준 4.7", quick: "4.8 예정" };
+  }
+  var phaseKey069 = "";
+  function renderPhase069(now) {
+    var ph = phase069(now.getTime());
+    if (ph.key !== phaseKey069) {
+      phaseKey069 = ph.key;
+      [["phase-tag-top", ph.top], ["phase-tag-main", ph.main], ["phase-tag-sub", ph.sub],
+       ["hero-phase-label", ph.hero], ["phase-kpi-v", ph.kpiV], ["phase-kpi-l", ph.kpiL],
+       ["quick-pickup-label", ph.quick]].forEach(function (pair) {
+        var el = document.getElementById(pair[0]);
+        if (el) el.textContent = pair[1];
+      });
+    }
+    var hero = document.getElementById("hero-phase-timer");
+    if (hero) hero.textContent = ph.key === "after" ? "확인 전" : fmtLeft(PATCH_END - now.getTime());
+    return ph;
+  }
+  window.__069D__ = { phase069: phase069, condList069: condList069 };
+
 
   /* ----------------------------------------------------------- 개척력 계산 */
   var CAP = 300, MIN_PER = 6;

@@ -428,7 +428,8 @@
     personalEntries: personalEntries, slugSet: slugSet,
     parseActions: parseActions, matchActions: matchActions,
     entryCat: entryCat, catCounts: catCounts, filterByCat: filterByCat,
-    recent: { read: readRecent, save: saveRecent, remove: removeRecent, clear: clearRecent }
+    recent: { read: readRecent, save: saveRecent, remove: removeRecent, clear: clearRecent },
+    highlight: highlight
   };
 
   /* ---------------------------------------------------------------- 색인 로드 */
@@ -495,16 +496,33 @@
       .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   }
 
+  /* 069-A: 일치 구간 전부 강조 — 원문 구간을 모아 겹침을 합친 뒤 이스케이프해
+     <mark> 안쪽을 다시 매칭하거나 태그를 깨는 일이 없습니다. */
   function highlight(text, query) {
-    var safe = escapeHtml(text);
-    var q = squish(query);
-    if (!q) return safe;
-    var words = normalize(query).split(" ").filter(Boolean).sort(function (a, b) { return b.length - a.length; });
-    for (var i = 0; i < words.length; i += 1) {
-      var escaped = words[i].replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      safe = safe.replace(new RegExp("(" + escaped + ")", "i"), "<mark>$1</mark>");
-    }
-    return safe;
+    var raw = String(text === null || text === undefined ? "" : text);
+    var words = normalize(query).split(" ").filter(Boolean);
+    if (!raw || !words.length) return escapeHtml(raw);
+    var lower = raw.toLowerCase();
+    var ranges = [];
+    words.forEach(function (word) {
+      var at = lower.indexOf(word);
+      while (at !== -1) {
+        ranges.push([at, at + word.length]);
+        at = lower.indexOf(word, at + Math.max(1, word.length));
+      }
+    });
+    if (!ranges.length) return escapeHtml(raw);
+    ranges.sort(function (a, b) { return a[0] - b[0] || b[1] - a[1]; });
+    var out = "";
+    var pos = 0;
+    ranges.forEach(function (range) {
+      if (range[1] <= pos) return;
+      var start = Math.max(range[0], pos);
+      out += escapeHtml(raw.slice(pos, start)) +
+        "<mark>" + escapeHtml(raw.slice(start, range[1])) + "</mark>";
+      pos = range[1];
+    });
+    return out + escapeHtml(raw.slice(pos));
   }
 
   function thumbHtml(entry) {
@@ -525,7 +543,7 @@
       '<b>' + escapeHtml((entry.title || "?").trim().charAt(0)) + "</b></span>";
   }
 
-  function resultHtml(entry, query, labelMine, labelVisited) {
+  function resultHtml(entry, query, labelMine, labelVisited, labelUpdated) {
     var cat = entry.related ? "related" : (entry.cat || entry.kind || "game");
     var sub = entry.sub || "";
     if (entry.kind === "game" && entry.state) sub = sub ? sub + " · " + entry.state : entry.state;
@@ -533,6 +551,12 @@
       ? '<span class="quick-result-mine">★ ' + escapeHtml(labelMine) + "</span>" : "";
     var visited = entry.visitedMark && labelVisited
       ? '<span class="quick-result-visited">' + escapeHtml(labelVisited) + "</span>" : "";
+    /* 069-A 신선도 칩 — 실제 갱신일(YYYY-MM-DD)이 있을 때만 MM-DD 로 짧게. */
+    var updated = /^\d{4}-\d{2}-\d{2}$/.test(entry.updated || "") && labelUpdated
+      ? '<span class="quick-result-updated" title="' +
+        escapeHtml(labelUpdated.replace("{date}", entry.updated)) + '">' +
+        escapeHtml(labelUpdated.replace("{date}", entry.updated.slice(5))) + "</span>"
+      : "";
     return '<a class="quick-result quick-result--card' + (entry.kind === "action" ? " is-action" : "") +
       '" data-kind="' + escapeHtml(entry.kind || cat) + '"' +
       (entry.mine ? ' data-mine="1"' : "") +
@@ -543,7 +567,7 @@
         '<span class="quick-result-title">' + highlight(entry.title, query) + "</span>" +
         '<span class="quick-result-sub">' + highlight(sub, query) + "</span>" +
       "</span>" +
-      '<span class="quick-result-side">' + mine + visited +
+      '<span class="quick-result-side">' + mine + visited + updated +
         '<span class="quick-result-badge" data-cat="' + escapeHtml(cat) + '">' +
           escapeHtml(entry.badge || "") + "</span>" +
         '<span class="quick-result-arrow" aria-hidden="true">›</span>' +
@@ -579,6 +603,10 @@
     var labelCount = root.getAttribute("data-label-count") || "{n}";
     var labelFilterAll = root.getAttribute("data-label-filter-all") || "All";
     var labelRemoveRecent = root.getAttribute("data-label-remove-recent") || "×";
+    var labelUpdated = root.getAttribute("data-label-updated") || "";
+    var labelShare = root.getAttribute("data-label-share") || "";
+    var labelCopied = root.getAttribute("data-label-copied") || "";
+    var isInline = !!(root.className && root.className.indexOf("--inline") !== -1);
     var catLabels = {};
     (root.getAttribute("data-cat-labels") || "").split("|").forEach(function (pair) {
       var at = pair.indexOf(":");
@@ -653,7 +681,9 @@
       if (!filters) return;
       var counts = catCounts(allEntries);
       var cats = Object.keys(counts);
-      if (!lastQuery || cats.length < 2 || allEntries.length < 3) {
+      var showCats = cats.length >= 2 && allEntries.length >= 3;
+      var showShare = isInline && !!lastQuery && !!labelShare;
+      if (!lastQuery || (!showCats && !showShare)) {
         filters.hidden = true;
         filters.innerHTML = "";
         return;
@@ -667,14 +697,18 @@
           escapeHtml(label) + ' <small>' + n + "</small></button>";
       }
       filters.innerHTML =
-        '<span class="quick-filter-count">' +
+        '<span class="quick-filter-count" aria-live="polite">' +
         escapeHtml(labelCount.replace("{n}", String(current.length))) + "</span>" +
-        chip("all", labelFilterAll, allEntries.length) +
-        cats.map(function (cat) {
-          var badge = "";
-          allEntries.forEach(function (e) { if (!badge && entryCat(e) === cat) badge = e.badge || ""; });
-          return chip(cat, catLabels[cat] || badge || cat, counts[cat]);
-        }).join("");
+        (showCats ? chip("all", labelFilterAll, allEntries.length) +
+          cats.map(function (cat) {
+            var badge = "";
+            allEntries.forEach(function (e) { if (!badge && entryCat(e) === cat) badge = e.badge || ""; });
+            return chip(cat, catLabels[cat] || badge || cat, counts[cat]);
+          }).join("") : "") +
+        (showShare
+          ? '<button type="button" class="quick-filter-chip quick-share-chip" data-search-share>' +
+            escapeHtml(labelShare) + "</button>"
+          : "");
       filters.hidden = false;
     }
 
@@ -685,7 +719,7 @@
         li.id = (list.id || "q-results") + "-opt-" + idx;
         li.setAttribute("role", "option");
         li.setAttribute("aria-selected", "false");
-        li.innerHTML = resultHtml(entry, lastQuery, labelMy, labelVisited);
+        li.innerHTML = resultHtml(entry, lastQuery, labelMy, labelVisited, labelUpdated);
         list.appendChild(li);
       });
       setActive(current.length ? 0 : -1);
@@ -737,8 +771,44 @@
       return matched.concat(results.filter(function (e) { return !have[e.url]; }));
     }
 
+    /* 069-A Google식 검색 URL 동기화 — 홈 인라인 검색만 ?q= 를 주소에 남겨
+       새로고침·공유·뒤로가기에서 같은 결과를 복원합니다(오버레이는 주소 불변). */
+    function syncUrl(query) {
+      if (!isInline || typeof history === "undefined" || !history.replaceState) return;
+      try {
+        var url = new URL(window.location.href);
+        if (query) url.searchParams.set("q", query);
+        else url.searchParams.delete("q");
+        history.replaceState(null, "", url.pathname + url.search + url.hash);
+      } catch (error) {}
+    }
+    function copyShareLink(button) {
+      var done = function () {
+        if (!button || !labelCopied) return;
+        var before = button.textContent;
+        button.textContent = labelCopied;
+        setTimeout(function () { button.textContent = before; }, 1600);
+      };
+      var href = window.location.href;
+      if (typeof navigator !== "undefined" && navigator.clipboard &&
+          navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(href).then(done, function () {});
+        return;
+      }
+      try {
+        var area = document.createElement("textarea");
+        area.value = href;
+        document.body.appendChild(area);
+        area.select();
+        document.execCommand("copy");
+        document.body.removeChild(area);
+        done();
+      } catch (error) {}
+    }
+
     function runQuery(term) {
       var query = String(term || "").trim();
+      syncUrl(query);
       if (!query) {
         load().then(function (entries) {
           if (input.value.trim()) return;
@@ -762,7 +832,10 @@
       }
       if (status) status.hidden = false;
       if (empty) empty.hidden = true;
-      list.innerHTML = "";
+      /* 069-A 로딩 스켈레톤 — 결과 자리 높이를 미리 잡아 패널이 튀지 않습니다. */
+      list.innerHTML = '<li class="quick-skeleton" aria-hidden="true"></li>' +
+        '<li class="quick-skeleton" aria-hidden="true"></li>' +
+        '<li class="quick-skeleton" aria-hidden="true"></li>';
       setExpanded(true);
       load().then(function (entries) {
         if (input.value.trim() === query) {
@@ -875,6 +948,7 @@
         var node = event.target;
         while (node && node !== filters && node.tagName !== "BUTTON") node = node.parentNode;
         if (!node || node.tagName !== "BUTTON") return;
+        if (node.hasAttribute("data-search-share")) { copyShareLink(node); return; }
         activeCat = node.getAttribute("data-search-filter") || "all";
         current = filterByCat(allEntries, activeCat);
         renderList();
@@ -1074,4 +1148,21 @@
   }
 
   runQueryFromUrl();
+
+  /* 069-A 뒤로/앞으로 가기 — 주소의 ?q= 를 인라인 검색에 다시 맞춥니다. */
+  if (typeof window !== "undefined" && window.addEventListener) {
+    window.addEventListener("popstate", function () {
+      var query = "";
+      try {
+        query = new URLSearchParams(location.search).get("q") || "";
+      } catch (error) { return; }
+      boxes.forEach(function (b) {
+        if (b.root.className && b.root.className.indexOf("--inline") !== -1 &&
+            b.input.value.trim() !== query) {
+          b.input.value = query;
+          b.update(query);
+        }
+      });
+    });
+  }
 })();

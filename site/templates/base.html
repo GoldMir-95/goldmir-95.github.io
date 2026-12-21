@@ -16,11 +16,14 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="{{SITE_NAME}}">
+<meta property="og:image:type" content="image/png">
 <meta property="og:locale" content="{{OG_LOCALE}}">
+{{OG_LOCALE_ALT}}
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{{TITLE}}">
 <meta name="twitter:description" content="{{DESC}}">
 <meta name="twitter:image" content="{{OG_IMAGE}}">
+<meta name="twitter:image:alt" content="{{SITE_NAME}}">
 <meta name="theme-color" content="#f7f8fa">
 {{NOINDEX}}
 <link rel="icon" href="{{BASE}}/assets/img/favicon.svg" type="image/svg+xml">
@@ -105,7 +108,10 @@
           data-label-filter-all="{{SEARCH_FILTER_ALL}}"
           data-label-remove-recent="{{SEARCH_REMOVE_RECENT}}"
           data-cat-labels="{{SEARCH_CAT_LABELS}}"
-          data-actions="{{SEARCH_ACTIONS}}">
+          data-actions="{{SEARCH_ACTIONS}}"
+          data-label-updated="{{SEARCH_UPDATED_LABEL}}"
+          data-label-share="{{SEARCH_SHARE_LABEL}}"
+          data-label-copied="{{SEARCH_COPIED_LABEL}}">
       <label class="visually-hidden" for="q-overlay">{{SEARCH_LABEL}}</label>
       <div class="quick-search-field">
         <span class="quick-search-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
@@ -118,7 +124,7 @@
       <div class="quick-search-panel" data-search-panel>
         <div class="quick-search-chips" data-search-chips hidden></div>
         <div class="quick-search-filters" data-search-filters hidden></div>
-        <p class="quick-search-status" data-search-status hidden>{{SEARCH_LOADING}}</p>
+        <p class="quick-search-status" data-search-status role="status" aria-live="polite" hidden>{{SEARCH_LOADING}}</p>
         <ul class="quick-search-list" id="q-overlay-results" role="listbox" aria-label="{{SEARCH_RESULTS_LABEL}}" data-search-results></ul>
         <p class="quick-search-empty" data-search-empty hidden>{{SEARCH_EMPTY}}</p>
         <p class="quick-search-keys" aria-hidden="true">{{SEARCH_KEYS_HINT}}</p>
