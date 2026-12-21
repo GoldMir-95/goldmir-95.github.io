@@ -3444,12 +3444,12 @@ def run_lol_tft_item_names_024a() -> int:
         grid = ctx.eval("document.getElementById('champ-grid').innerHTML")
         # 1) 아이템 버튼은 챔피언 선택 버튼(.cp-btn) 안이 아니라 형제
         cp_btns = re.findall(r'<button type="button" class="cp-btn"[^>]*>.*?</button>', grid, re.S)
-        if len(cp_btns) != 12:
-            problems.append(f"lol: 챔피언 선택 버튼 12개 추출 실패({len(cp_btns)})")
+        if len(cp_btns) != 24:
+            problems.append(f"lol: 챔피언 선택 버튼 24개 추출 실패({len(cp_btns)})")
         if any("cp-item" in b or "cp-items" in b for b in cp_btns):
             problems.append("lol: 핵심 아이템 버튼이 챔피언 선택 버튼 안에 중첩됨")
-        if grid.count('class="cp-item"') != 36:
-            problems.append(f"lol: 핵심 아이템 버튼 36개(12명×3) 불일치({grid.count('class=\"cp-item\"')})")
+        if grid.count('class="cp-item"') != 72:
+            problems.append(f"lol: 핵심 아이템 버튼 72개(24명×3) 불일치({grid.count('class=\"cp-item\"')})")
         if '<div class="cp-items"' not in grid:
             problems.append("lol: 핵심 아이템 그룹이 형제 요소로 분리되지 않음")
         first_item = re.search(r'<button type="button" class="cp-item"[^>]*>', grid)
@@ -3823,8 +3823,8 @@ def run_lol_hub_052a() -> int:
         return 1
     data = json.loads(m_data.group(1))
     ids = {c["id"] for c in data["champs"]}
-    if len(data["champs"]) != 12:
-        problems.append("052-A 챔피언 12명 유지 실패")
+    if len(data["champs"]) != 24:
+        problems.append("052-A 챔피언 24명 유지 실패(067-A 확장)")
     for c in data["champs"]:
         if not c.get("positions") or not (c.get("runes") or {}).get("key") or not c.get("summoners"):
             problems.append(f"052-A {c['id']} 포지션/룬/소환사 주문 누락")
@@ -3888,18 +3888,18 @@ def run_lol_hub_052a() -> int:
     ctx = make_ctx()
     grid = ctx.eval("document.getElementById('champ-grid').innerHTML")
     rows = ctx.eval("document.getElementById('tier-rows').innerHTML")
-    if grid.count('class="cp-btn"') != 12 or rows.count('class="row"') != 12:
-        problems.append("052-A 기본 그리드/티어표 12명 표시 실패")
+    if grid.count('class="cp-btn"') != 24 or rows.count('class="row"') != 24:
+        problems.append("052-A 기본 그리드/티어표 24명 표시 실패(067-A 확장)")
     ctx.eval("setPos('미드');")
     grid = ctx.eval("document.getElementById('champ-grid').innerHTML")
     rows = ctx.eval("document.getElementById('tier-rows').innerHTML")
-    if grid.count('class="cp-btn"') != 5 or rows.count('class="row"') != 5:
+    if grid.count('class="cp-btn"') != 11 or rows.count('class="row"') != 11:
         problems.append(f"052-A 미드 필터 그리드/티어표 공유 실패({grid.count(chr(34)+'cp-btn')}/{rows.count(chr(34)+'row')})")
     if ctx.eval("location.hash") != "#tab-mayhem/pos-mid":
         problems.append(f"052-A 포지션 딥링크 해시 이상: {ctx.eval('location.hash')}")
     ctx.eval("resetFilters(); setTierF('S+');")
-    if ctx.eval("document.getElementById('tier-rows').innerHTML").count('class="row"') != 3:
-        problems.append("052-A S+ 티어 필터 3명 표시 실패")
+    if ctx.eval("document.getElementById('tier-rows').innerHTML").count('class="row"') != 5:
+        problems.append("052-A S+ 티어 필터 5명 표시 실패(067-A 확장)")
     ctx.eval("resetFilters(); setSort('name');")
     rows = ctx.eval("document.getElementById('tier-rows').innerHTML")
     if rows.find("럭스") > rows.find("카이사") or "럭스" not in rows:
@@ -3933,8 +3933,8 @@ def run_lol_hub_052a() -> int:
         problems.append(f"052-A 증강 분류 필터 실패: {aug_count}")
 
     deep = make_ctx("#tab-mayhem/pos-mid/tier-s")
-    if deep.eval("document.getElementById('tier-rows').innerHTML").count('class="row"') != 3:
-        problems.append("052-A 딥링크 진입(미드·S티어 3명) 실패")
+    if deep.eval("document.getElementById('tier-rows').innerHTML").count('class="row"') != 6:
+        problems.append("052-A 딥링크 진입(미드·S티어 6명) 실패(067-A 확장)")
     deep2 = make_ctx("#champ=ashe/build-jewel/sec-counter")
     if "보석 건틀릿 · 치명 W 포킹" not in deep2.eval("document.getElementById('modal-box').innerHTML"):
         problems.append("052-A 챔피언 빌드 딥링크 진입 실패")

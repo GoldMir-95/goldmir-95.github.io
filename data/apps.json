@@ -83,9 +83,9 @@
         },
         {
           "label": {
-            "ko": "탑 티어표 TOP 10",
-            "en": "Top lane tiers TOP 10",
-            "zh-Hant": "上路梯度 TOP 10"
+            "ko": "솔로 전 포지션 추천",
+            "en": "Solo all-role picks",
+            "zh-Hant": "單排全位置推薦"
           },
           "href": "#tab-solo",
           "cat": "stats",
@@ -93,6 +93,11 @@
             "티어표",
             "솔로랭크",
             "탑",
+            "정글",
+            "미드",
+            "원딜",
+            "서폿",
+            "포지션",
             "top",
             "tier",
             "챔피언 티어",
