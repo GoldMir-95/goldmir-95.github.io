@@ -50,6 +50,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SHARED = ROOT / "site" / "static" / "js" / "nexa-shared-data.js"
 I18N = ROOT / "data" / "i18n.json"
 SOURCES = ROOT / "data" / "auto-sources.json"
+APPS = ROOT / "data" / "apps.json"
 REPORT = ROOT / "reports" / "auto-refresh.md"
 KST = timezone(timedelta(hours=9))
 USER_AGENT = "nexa-auto-refresh/1.0 (+https://goldmir-95.github.io/)"
@@ -522,12 +523,54 @@ def freshness_warnings(text: str, labels: dict[str, str],
             for w in freshness_warnings_detailed(text, labels, now)]
 
 
+def hub_updated_warnings(now: datetime, apps_path: Path = APPS,
+                         max_age_days: int = 21) -> list[dict]:
+    """072-F: 허브 갱신일(data/apps.json updated) 방치 경고.
+
+    이 날짜가 sitemap lastmod·JSON-LD dateModified·화면 갱신일의
+    단일 재료라, 오래되면 신선도 신호 전체가 낡습니다. check_build
+    065-G 가 빌드 때만 21일 기준으로 경고하던 것을 매일 도는
+    auto_refresh 에서도 감지합니다(자동 수정은 하지 않음).
+    """
+    try:
+        data = json.loads(apps_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return [_warn("warn", "hub-updated", "hub-updated:unreadable",
+                      "data/apps.json 을 읽지 못해 허브 갱신일 판정 불가")]
+    apps = data.get("apps") if isinstance(data, dict) else None
+    if not isinstance(apps, dict):
+        return [_warn("warn", "hub-updated", "hub-updated:unreadable",
+                      "data/apps.json apps 구조가 달라 허브 갱신일 판정 불가")]
+    warns: list[dict] = []
+    for slug, meta in sorted(apps.items()):
+        updated = str((meta or {}).get("updated") or "")[:10]
+        try:
+            age = (now.date() - datetime.fromisoformat(updated).date()).days
+        except ValueError:
+            warns.append(_warn(
+                "warn", "hub-updated", f"hub-updated:{slug}:missing",
+                f"{slug}: 허브 갱신일(updated) 없음/형식 오류"
+                " — sitemap·dateModified 재료 복구 필요"))
+            continue
+        if age < 0:
+            warns.append(_warn(
+                "warn", "hub-updated", f"hub-updated:{slug}:future:{updated}",
+                f"{slug}: 허브 갱신일 {updated} 이 미래 — 오기 여부 확인 필요"))
+        elif age > max_age_days:
+            warns.append(_warn(
+                "warn", "hub-updated", f"hub-updated:{slug}:{updated}",
+                f"{slug}: 허브 갱신일 {updated} — {age}일 경과"
+                f" (기준 {max_age_days}일) 데이터 재확인 후 updated 갱신 필요"))
+    return warns
+
+
 def collect_warnings(text: str, labels: dict[str, str], now: datetime,
                      expiry_days: int = 7) -> list[dict]:
     """긴급 먼저, 그다음 만료 임박 순서를 유지한 전체 신선도 경고."""
     warns = upcoming_expiry_detailed(text, now, expiry_days) + \
         expired_mention_warnings(text, now) + \
-        freshness_warnings_detailed(text, labels, now)
+        freshness_warnings_detailed(text, labels, now) + \
+        hub_updated_warnings(now)
     return sorted(warns, key=lambda w: w["level"] != "urgent")
 
 
@@ -554,6 +597,7 @@ CATEGORY_LABELS = {
     "expiry": "쿠폰 만료 임박",
     "guide-expired": "가이드 본문 만료 코드 잔재",
     "hub-meta-expired": "허브 메타 만료 코드 잔재",
+    "hub-updated": "허브 갱신일 방치",
     "verified": "쿠폰 점검일",
     "calendar": "캘린더 일정 점검일",
     "label": "버전 라벨 불일치",

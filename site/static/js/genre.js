@@ -23,6 +23,23 @@
   var MINE_KEY = "nexa:hub-mine:v1";
   var mineOn = false;
   var currentGenre = "all";
+
+  /* 072-A 보이는 결과 개수 + 필터 초기화 — Steam 라이브러리식. 장르/내 게임
+     어느 쪽이든 걸려 있을 때만 초기화 버튼을 보이고, 한 번에 둘 다 풉니다. */
+  var countEl = document.querySelector("[data-game-count]");
+  var resetBtn = document.querySelector("[data-game-reset]");
+  function shouldShowReset(genre, mine) {
+    return genre !== "all" || !!mine;
+  }
+  function countLabel(tplText, n) {
+    return String(tplText || "{n}").replace("{n}", String(n));
+  }
+  function syncCountReset(shown) {
+    if (countEl) {
+      countEl.textContent = countLabel(countEl.getAttribute("data-count-tpl"), shown);
+    }
+    if (resetBtn) resetBtn.hidden = !shouldShowReset(currentGenre, mineOn);
+  }
   var favSlugs = function () {
     var set = {}, count = 0;
     try {
@@ -49,6 +66,7 @@
     }
     var mineEmpty = document.querySelector("[data-game-mine-empty]");
     if (mineEmpty) mineEmpty.hidden = !(mineOn && shown === 0);
+    syncCountReset(shown);
     for (i = 0; i < tabs.length; i++) {
       var on = tabs[i].getAttribute("data-genre-filter") === genre;
       tabs[i].setAttribute("aria-selected", on ? "true" : "false");
@@ -223,6 +241,15 @@
       select(currentGenre);
     });
   }
+  /* 072-A 필터 초기화 — 장르 전체 + 내 게임만 해제 + 주소의 ?genre= 제거. */
+  if (resetBtn && resetBtn.addEventListener) {
+    resetBtn.addEventListener("click", function () {
+      mineOn = false;
+      store(MINE_KEY, "0");
+      syncMine();
+      apply("all", true);
+    });
+  }
   /* 다른 곳에서 ★를 바꾸면 개수·필터를 바로 맞춥니다(hub.js 가 알림). */
   if (window.addEventListener) {
     window.addEventListener("nexa:favs", function () { syncMine(); select(currentGenre); });
@@ -259,7 +286,10 @@
       else if (foot.appendChild) foot.appendChild(badge);
     }
   })();
-  window.__NEXAGENRE__ = { compareCards: compareCards, daysSince: daysSince, isFresh: isFresh };
+  window.__NEXAGENRE__ = {
+    compareCards: compareCards, daysSince: daysSince, isFresh: isFresh,
+    shouldShowReset: shouldShowReset, countLabel: countLabel
+  };
 
   var initial = "all";
   try {

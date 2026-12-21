@@ -4106,3 +4106,41 @@ html[data-theme="light"] .quick-chip-pin { background: #ffffff; }
 @media (prefers-reduced-motion: reduce) {
   .games-mine { transition: none; }
 }
+
+/* ==========================================================================
+   072-A 홈/검색 보완 — 보이는 결과 개수·필터 초기화·Alt+숫자 키 칩.
+   밝고 깔끔 심플, 글 짧게, 글자 하한 11.5px.
+   ========================================================================== */
+.games-count {
+  font-size: 0.78rem; font-weight: 800; color: var(--muted); white-space: nowrap;
+  padding: 0.3rem 0.65rem; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--surface);
+  font-variant-numeric: tabular-nums;
+}
+html[data-theme="light"] .games-count { background: #ffffff; border-color: rgba(15, 23, 42, 0.12); }
+.games-reset {
+  font: inherit; font-size: 0.78rem; font-weight: 800; white-space: nowrap;
+  min-height: 40px; padding: 0.3rem 0.8rem; border-radius: 999px; cursor: pointer;
+  color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  background: var(--accent-soft);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.games-reset:hover { background: var(--accent); color: #ffffff; }
+.games-reset[hidden] { display: none; }
+
+/* Alt+1~9 키 칩 — 키보드가 있는 환경에서만, 모바일 행은 그대로 짧게 */
+.quick-result-key { display: none; }
+@media (hover: hover) and (pointer: fine) and (min-width: 621px) {
+  .quick-result-key {
+    display: inline-block; font: inherit; font-size: 0.72rem; font-weight: 800;
+    line-height: 1; color: var(--muted-2); white-space: nowrap;
+    padding: 0.28rem 0.42rem; border-radius: 6px;
+    border: 1px solid var(--border-strong); border-bottom-width: 2px;
+    background: var(--surface);
+  }
+  html[data-theme="light"] .quick-result-key { background: #ffffff; }
+  .quick-result.is-active .quick-result-key { color: var(--accent); border-color: var(--accent); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .games-reset { transition: none; }
+}

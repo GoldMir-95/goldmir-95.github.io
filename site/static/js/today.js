@@ -574,8 +574,40 @@
     }
   } catch (error) {}
 
+  /* 072-E: 홈을 열어 둔 채 코드 만료 경계를 넘으면 그 자리에서 다시 셉니다. */
+  var boundaryTimer = null;
+  function nextCodeBoundaryMs(nowDate) {
+    var data = payload();
+    if (!data || !Array.isArray(data.codes)) return null;
+    var now = (nowDate || new Date()).getTime();
+    var next = null;
+    data.codes.forEach(function (entry) {
+      var code = normalizeCodeEntry(entry);
+      if (!code) return;
+      var exact = parseExact(code.ends);
+      if (!exact) return;
+      var t = exact.getTime();
+      if (t > now && (next === null || t < next)) next = t;
+    });
+    return next;
+  }
+  function scheduleBoundary() {
+    if (typeof setTimeout !== "function") return null;
+    if (boundaryTimer && typeof clearTimeout === "function") clearTimeout(boundaryTimer);
+    var next = nextCodeBoundaryMs();
+    if (next === null) return null;
+    boundaryTimer = setTimeout(function () {
+      apply();
+      scheduleBoundary();
+    }, Math.min(next - Date.now() + 50, 2147483647));
+    return next;
+  }
+  scheduleBoundary();
+
   window.__NEXATODAY__ = {
     apply: apply,
+    nextCodeBoundaryMs: nextCodeBoundaryMs,
+    scheduleBoundary: scheduleBoundary,
     periodDay: periodDay,
     periodWeek: periodWeek,
     resetHourForGame: resetHourForGame,

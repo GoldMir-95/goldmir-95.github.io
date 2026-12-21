@@ -453,6 +453,8 @@
     font: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer; }
   .e70-copy:hover { border-color: var(--gold); color: var(--gold-2); }
   .e70-copy:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  /* 072-E 덱 플랜 자동 저장 표시 */
+  .e72-saved { font-size: 11.5px; font-weight: 700; color: var(--text-3); }
   /* 071-E 유물 검색 · 강한 유물만 — 밝은 알약줄 */
   .e71-relicbar { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-bottom: 10px; }
   .e71-relicbar input { flex: 1 1 180px; min-width: 0; padding: 9px 13px; border-radius: 999px;
@@ -767,6 +769,7 @@
         <div class="nx-ch">
           <h2>덱 플랜 빌더</h2>
           <small id="build-sub">코어는 점선, 보조는 실선</small>
+          <span class="e72-saved" data-072e="deck-saved">담은 카드는 자동 저장돼요</span>
           <button type="button" class="nx-reset" onclick="clearPicks()">비우기</button>
           <button type="button" class="nx-reset" data-070e="deck-copy" onclick="copyDeckPlan()">덱 플랜 복사</button>
         </div>
@@ -1524,6 +1527,38 @@
     };
   }
 
+  /* 072-E: 덱 플랜(캐릭터·아키타입·담은 카드) 저장·복원. 없는 캐릭터/카드명은 버립니다. */
+  var DECK_KEY = 'nexa:sts2:deck';
+  function saveDeck() {
+    try {
+      localStorage.setItem(DECK_KEY, JSON.stringify({
+        buildChar: state.buildChar, arch: state.arch, picks: state.picks
+      }));
+    } catch (e) {}
+  }
+  function loadDeck() {
+    var raw;
+    try { raw = JSON.parse(localStorage.getItem(DECK_KEY) || 'null'); } catch (e) { raw = null; }
+    if (!raw || typeof raw !== 'object') return;
+    if (findChar(raw.buildChar) && findChar(raw.buildChar).arche && findChar(raw.buildChar).arche.length) {
+      state.buildChar = raw.buildChar;
+      state.arch = findArch(raw.buildChar, raw.arch) ? raw.arch : findChar(raw.buildChar).arche[0].id;
+    }
+    var picks = {};
+    if (raw.picks && typeof raw.picks === 'object') {
+      Object.keys(raw.picks).forEach(function (key) {
+        var parts = key.split(':');
+        var a = parts.length === 2 ? findArch(parts[0], parts[1]) : null;
+        if (!a || !Array.isArray(raw.picks[key])) return;
+        var valid = a.core.concat(a.ext);
+        var kept = raw.picks[key].filter(function (n, i, arr) {
+          return valid.indexOf(n) >= 0 && arr.indexOf(n) === i;
+        });
+        if (kept.length) picks[key] = kept;
+      });
+    }
+    state.picks = picks;
+  }
   function pickList() {
     var key = state.buildChar + ':' + state.arch;
     if (!state.picks[key]) state.picks[key] = [];
@@ -1533,13 +1568,14 @@
     var arr = pickList();
     var i = arr.indexOf(name);
     if (i >= 0) arr.splice(i, 1); else arr.push(name);
+    saveDeck();
     renderBuilder();
   }
   function clearPicks() {
     var key = state.buildChar + ':' + state.arch;
     if (!(state.picks[key] || []).length) { resetToast('비울 덱 선택이 없습니다.'); return; }
     confirmReset('sts2-picks', '지금 캐릭터·아키타입 덱 선택만 비웁니다. 다른 덱 선택은 남습니다', function () {
-      state.picks[key] = []; renderBuilder();
+      state.picks[key] = []; saveDeck(); renderBuilder();
       resetToast('덱 선택을 비웠습니다.');
     });
   }
@@ -1552,6 +1588,7 @@
     for (var i = 0; i < a.core.length; i++) {
       if (arr.indexOf(a.core[i]) < 0) { arr.push(a.core[i]); added++; }
     }
+    if (added) saveDeck();
     renderBuilder();
     resetToast(added ? '코어 카드 ' + added + '장을 담았습니다.' : '코어 카드를 이미 다 담았습니다.');
   }
@@ -1678,6 +1715,7 @@
   }
   function selectArch(id) {
     state.arch = id;
+    saveDeck();
     renderArchList();
     renderBuilder();
   }
@@ -1686,6 +1724,7 @@
     if (!c || !c.arche || !c.arche.length) return;
     state.buildChar = id;
     state.arch = archId || c.arche[0].id;
+    saveDeck();
     renderChips(); renderArchList(); renderBuilder();
   }
   function selectChar(id) {
@@ -1815,6 +1854,7 @@
     if (saved) document.documentElement.setAttribute('data-theme', saved);
   } catch (e) {}
 
+  loadDeck();
   renderChips();
   renderSummary();
   renderTierFilters();
