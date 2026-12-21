@@ -118,7 +118,7 @@ out.previewCounts = D.components.map(c => D.components.filter(o =>
 console.log(JSON.stringify(out));
 """
     # CHO_T is referenced by choseongT; declaration order in JS: const after fn is fine (called later)
-    r = subprocess.run([node, "-e", js], capture_output=True, text=True)
+    r = subprocess.run([node], input=js, capture_output=True, text=True)
     check("node tft runs", r.returncode == 0)
     if r.returncode == 0:
         o = json.loads(r.stdout)
@@ -141,11 +141,11 @@ const out = {{ names: order.map(c=>c.name), tiers: order.map(c=>c.tier),
   maxPick: Math.max(...D.augments.map(a=>a.pick)) }};
 console.log(JSON.stringify(out));
 """
-    r = subprocess.run([node, "-e", js2], capture_output=True, text=True)
+    r = subprocess.run([node], input=js2, capture_output=True, text=True)
     check("node lol runs", r.returncode == 0)
     if r.returncode == 0:
         o = json.loads(r.stdout)
-        check("champOrder 12명", len(o["names"]) == 12)
+        check("champOrder 24명(067-A 확장)", len(o["names"]) == 24)
         check("champOrder S+ 먼저", o["tiers"][:3] == ["S+", "S+", "S+"] and o["tiers"][-1] == "A")
         check("solo top PS 56.17", abs(o["soloTop"] - 56.17) < 1e-9)
         check("lck win rates", o["wr"] == [100, 50, 50, 50, 33, 0])
