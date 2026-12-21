@@ -708,12 +708,12 @@
     <section class="nx-card fd-rail-card">
       <div class="nx-ch"><h2>이번 주 확인할 것</h2><span class="nx-sp">KST</span></div>
       <div class="fd-rail-body">
-        <ul class="fd-next">
-          <li><b>12-16</b><span>원신 7.3 점검 07:00~12:00 후 12:00 개막<small>POYMANSXF877 코드는 01:00에 마감 · 점검 보상 원석 300 + 문제 수정 300은 문제 수정분만 12-19 07:00까지 우편 수령</small></span></li>
-          <li><b>12-17</b><span>메이플 1.2.422 패치 완료(03:00~09:00)<small>아스트라 보조무기 직업별 분리 적용 · 2027-01-21 제네시스·데스티니 무기 분리 예정</small></span></li>
-          <li><b>12-18</b><span>포챔스 월간 챌린지 2026.12 시작 11:00<small>싱글 · 레귤레이션 M-D · 12-21 10:59 종료</small></span></li>
-          <li><b>12-20</b><span>명조 4.0 사전 다운로드 11:00<small>PC 56GB · 모바일 22GB 여유 공간 필요</small></span></li>
-          <li><b>12-22</b><span>실버 팰리스 SILVERPALACE1214 마감 00:59<small>명조 4.0 점검도 같은 날 05:00</small></span></li>
+        <ul class="fd-next" id="rail-week-static">
+          <li data-until="2026-12-17T00:00"><b>12-16</b><span>원신 7.3 점검 07:00~12:00 후 12:00 개막<small>POYMANSXF877 코드는 01:00에 마감 · 점검 보상 원석 300 + 문제 수정 300은 문제 수정분만 12-19 07:00까지 우편 수령</small></span></li>
+          <li data-until="2026-12-18T00:00"><b>12-17</b><span>메이플 1.2.422 패치 완료(03:00~09:00)<small>아스트라 보조무기 직업별 분리 적용 · 2027-01-21 제네시스·데스티니 무기 분리 예정</small></span></li>
+          <li data-until="2026-12-21T10:59"><b>12-18</b><span>포챔스 월간 챌린지 2026.12 시작 11:00<small>싱글 · 레귤레이션 M-D · 12-21 10:59 종료</small></span></li>
+          <li data-until="2026-12-21T00:00"><b>12-20</b><span>명조 4.0 사전 다운로드 11:00<small>PC 56GB · 모바일 22GB 여유 공간 필요</small></span></li>
+          <li data-until="2026-12-22T00:59"><b>12-22</b><span>실버 팰리스 SILVERPALACE1214 마감 00:59<small>명조 4.0 점검도 같은 날 05:00</small></span></li>
         </ul>
       </div>
     </section>
@@ -983,7 +983,7 @@
       ]
     },
     {
-      id: "w-maint", g: "wuwa", t: "patch", date: "2026-12-22T05:00", status: "soon", checked: "2026-12-17 09:20 KST",
+      id: "w-maint", g: "wuwa", t: "patch", date: "2026-12-22T05:00", end: "2026-12-22T12:00", status: "soon", checked: "2026-12-17 09:20 KST",
       title: "4.0 「저물어 가는 고향, 아물지 않은 상처」 — 12-22 점검",
       lines: [
         "점검은 12-22 05:00~12:00(한국 시간, 7시간). 영문 공식 공지(12-14)는 2026-12-22 04:00~11:00(UTC+8)로, UTC+9(한국) 환산 시 +1시간이 되어 05:00~12:00과 일치합니다. 한국어 공지(12-15)도 05:00~12:00으로 표기합니다(시간대 미표기). 보상은 별의 소리 300·결정 용제 2로, 12-22 05:00 전에 캐릭터를 만들고 우편을 해금한 계정이 대상입니다.",
@@ -996,7 +996,7 @@
       ]
     },
     {
-      id: "s-maint", g: "starrail", t: "patch", date: "2026-12-23T07:00", status: "soon",
+      id: "s-maint", g: "starrail", t: "patch", date: "2026-12-23T07:00", end: "2026-12-23T12:00", status: "soon",
       title: "4.8 「필름에서 온 여행객」 — 12-23 업데이트",
       lines: [
         "젠레스 존 제로 콜라보로 엘렌(얼음·파멸)과 아스트라 야오(양자·화합)가 플레이어블로 합류합니다. 두 캐릭터가 함께 나서면 뉴에리두 스타일 합동 콤보가 나옵니다.",
@@ -1138,8 +1138,10 @@
   }
   function mmdd(s) { return s.slice(5, 7) + "-" + s.slice(8, 10); }
   function isSoon(it) {
-    if (it.status === "soon") return true;
     if (it.status === "done") return false;
+    /* 062-A: status:"soon" 으로 박아 둔 항목도 종료 시각이 지나면 예정이 아닙니다.
+       (기존에는 날짜와 무관하게 영원히 '예정'으로 남아, 만료된 쿠폰·끝난 점검이
+       다음 업데이트 레일과 예정 목록에 계속 떴습니다.) */
     return new Date().getTime() < itemEnd(it).getTime();
   }
   function isImportant(it) {
@@ -1971,6 +1973,24 @@
     if (JSON.stringify(state.read) !== before) renderFeed();
   }
 
+  /* 062-A: 정적 '이번 주 확인할 것' 목록에서 기한이 지난 항목을 숨깁니다.
+     전부 지나면 카드째 숨겨, 낡은 목록이 신선한 것처럼 남지 않게 합니다. */
+  function pruneStaticWeekRail(nowMs) {
+    var box = $("rail-week-static");
+    if (!box || !box.querySelectorAll) return 0;
+    var now = typeof nowMs === "number" ? nowMs : new Date().getTime();
+    var items = box.querySelectorAll("li[data-until]"), visible = 0;
+    for (var i = 0; i < items.length; i++) {
+      var until = items[i].getAttribute("data-until");
+      var past = !!until && now >= toDate(until).getTime();
+      items[i].hidden = past;
+      if (!past) visible++;
+    }
+    var card = box.closest ? box.closest(".fd-rail-card") : null;
+    if (card) card.hidden = visible === 0;
+    return visible;
+  }
+
   function renderRailNext() {
     var box = $("rail-next");
     if (!box) return;
@@ -2105,6 +2125,8 @@
     formatSourceBreakdown: formatSourceBreakdown,
     filtered: filtered,
     isImportant: isImportant,
+    isSoon: isSoon,
+    pruneStaticWeekRail: pruneStaticWeekRail,
     isRead: isRead,
     toggleRead: toggleRead,
     markRead: markRead,
@@ -2188,6 +2210,7 @@
     renderChips();
     renderFavs();
     renderRailNext();
+    pruneStaticWeekRail();
     syncSearchUI();
     setTab(state.tab, { skipSave: true });
 

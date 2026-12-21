@@ -645,6 +645,8 @@
   .nx-intro-more summary { cursor: pointer; font-size: 12px; font-weight: 700; color: var(--text-3, #666); padding-block: 4px; }
   .nx-intro-more summary:hover { color: var(--text-2, #444); }
   .nx-intro-more > p { margin: 4px 0 0; font-size: 12.5px; line-height: 1.65; color: var(--text-2, #444); }
+  /* 062-C 밝은 테마 대비: 티어 t1 파스텔(1.42) → AA */
+  html[data-theme="light"] .gi-tier.t1 { color: #1d4f8c; border-color: rgba(29, 79, 140, .4); }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -835,7 +837,7 @@
       <!-- ======================================================== 초보 가이드 (052-B) -->
       <section class="nx-panel" id="panel-guide" role="tabpanel" aria-labelledby="tab-guide" hidden>
         <div class="nx-card">
-          <div class="nx-ch"><h2>초보 가이드 · 시작 순서</h2><small>시작 순서 · 첫 주 · 파티/빌드 · 루틴 동선</small><span class="nx-sp">마신 임무 먼저</span></div>
+          <div class="nx-ch"><h2>초보 가이드 · 시작 순서</h2><small>시작 순서 · 첫 주 · 파티/빌드 · 루틴 · 실수 점검</small><span class="nx-sp">마신 임무 먼저</span></div>
           <div class="nx-cb">
             <ol class="gi-steps">
               <li><strong>마신 임무(메인 스토리)를 따라갑니다.</strong> 모험 등급과 시스템 해금이 스토리에 묶여 있어, 초반에는 임무 진행이 가장 빠른 성장입니다.</li>
@@ -906,7 +908,25 @@
             <p class="gi-note">출처 — 공개 초보·루틴 가이드를 참고해 자체 문장으로 정리했습니다: <a href="https://www.mas4games.com/en/news/genshin-impact-daily-commissions-and-resin" target="_blank" rel="noopener">MAS4Games 일일 의뢰·레진 가이드</a> · <a href="https://gamewith.net/genshin-impact/article/show/22379" target="_blank" rel="noopener">GameWith Daily To Do's</a> · <a href="https://levelcrux.com/ko/genshin-impact/best-team/" target="_blank" rel="noopener">LevelCrux 파티 구성 가이드</a>. 수치·해금 조건은 게임 내 표기가 우선합니다.</p>
           </div>
         </div>
-      </section>
+              <!-- 062-D 자주 하는 실수 · 막혔을 때 -->
+        <div class="nx-card">
+          <div class="nx-ch"><h2>자주 하는 실수 · 막혔을 때</h2><span class="nx-sp">증상부터 점검</span></div>
+          <div class="nx-cb">
+            <div class="gi-table-wrap">
+              <table class="gi-table">
+                <thead><tr><th>증상</th><th>먼저 확인할 것</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>딜이 안 나와요</strong></td><td>성유물 부옵션보다 메인 딜러의 특성·무기 레벨, 보조 원소 먼저 묻히고 메인 폭발로 터뜨리는 순서, 원소 충전 효율이 부족해 폭발이 안 도는지부터 확인하세요.</td></tr>
+                  <tr><td><strong>자꾸 죽어요</strong></td><td>힐·보호막 자리가 비어 있거나 그 캐릭터 육성이 방치된 경우가 많습니다. 음식·부활 아이템 준비와 적의 큰 공격 패턴을 피하는 것도 함께 보세요.</td></tr>
+                  <tr><td><strong>레진이 늘 모자라요</strong></td><td>모험 등급 45 전 성유물 비경에 몰아 쓰거나 약한 레진을 일찍 써 버린 경우가 흔합니다. 특성·무기·돌파 재료가 먼저입니다.</td></tr>
+                  <tr><td><strong>원석이 새는 느낌이에요</strong></td><td>상시 기원과 기간 한정 기원을 구분하세요. 무기 기원은 초반에 피하고, 별자리보다 파티 4명의 역할 완성을 먼저 노리는 편이 체감이 큽니다.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="gi-note">막혔을 때 새 캐릭터를 뽑기 전에, <strong>특성 레벨·충전 효율·반응 순서</strong> 세 가지부터 점검하세요.</p>
+          </div>
+        </div>
+</section>
 
       <!-- ======================================================== 원소 반응 -->
       <section class="nx-panel" id="panel-reactions" role="tabpanel" aria-labelledby="tab-reactions" hidden>
@@ -918,12 +938,12 @@
           </div>
           <div class="nx-cb">
             <div class="gi-react" id="reaction-grid"></div>
-            <p class="gi-note">
+            <details class="nx-note-more"><summary>증폭(증발·융해)은 반응을 일으킨 타격의 최종… 자세히</summary><p class="gi-note">
               <strong>증폭</strong>(증발·융해)은 반응을 일으킨 타격의 최종 피해에 배율이 곱해지고, <strong>격변</strong>(과부하·감전·초전도·확산·연소·개화·만개·발화·쇄빙)은
               캐릭터 레벨 계수와 원소 마스터리로 정해지는 별도 피해가 터집니다(치명타 없음, 적 방어력 무시, 원소 내성은 적용).
               <strong>격화</strong>(촉진·발산)는 피해 계수에 고정 피해가 합연산됩니다. 격변 계수는 5.2 버전 조정 이후 값입니다.
               원소 마스터리 보너스는 증폭 2.78×EM/(EM+1400), 격변·확산 16×EM/(EM+2000), 격화 5×EM/(EM+1200) %입니다.
-            </p>
+            </p></details>
           </div>
         </div>
 
@@ -942,12 +962,12 @@
                 </tbody>
               </table>
             </div>
-            <p class="gi-note">
+            <details class="nx-note-more"><summary>두 계열 모두 전환 특성을 가진 캐릭터가 파티에… 자세히</summary><p class="gi-note">
               두 계열 모두 <strong>전환 특성을 가진 캐릭터가 파티에 있어야</strong> 발동합니다. 7.2 자료 기준 별빛 반응 전환은 산드로네·오데트·베스나·여행자(얼음)·미탸가 이끌고,
               별 초전도는 초전도 파티(미탸·산드로네·야에 미코)에서, 별 확산은 바람 파티(베스나·보댜니차)에서 주로 쓰입니다.
               별빛 반응 피해는 격변 피해로 판정되어 <strong>원소 피해 보너스·일반 피해 증가 옵션이 적용되지 않고</strong>, 별빛 반응 피해 증가 옵션만 받습니다.
               그래서 오데트처럼 별빛 피해로 딜하는 캐릭터는 성배에 얼음 피해 대신 공격력%를 넣습니다.
-            </p>
+            </p></details>
           </div>
         </div>
 
@@ -1028,12 +1048,12 @@
             <div id="code-soft"></div>
             <h3 style="margin:14px 0 7px;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3)">만료된 코드 (참고)</h3>
             <div id="code-expired"></div>
-            <p class="gi-note">
+            <details class="nx-note-more"><summary>교환은 공식 웹 교환소(genshin… 자세히</summary><p class="gi-note">
               교환은 공식 웹 교환소(<strong>genshin.hoyoverse.com/gift</strong>)에서 HoYoverse 통행증으로 로그인한 뒤 하거나,
               인게임 <strong>설정 → 계정 → 교환 코드</strong>에서 합니다. 상시 코드 GENSHINGIFT는 모험 등급 2 이상, 이벤트 원석 코드는 보통 모험 등급 10 이상이 조건입니다.
               보상은 우편으로 오고 30일 뒤 사라지며, 코드 하나는 캐릭터(계정)당 1회만 쓸 수 있습니다.
               <strong>특별 방송 코드는 공개 후 48시간 안에 닫히는 경우가 많습니다</strong> — 7.3 방송 코드 3종은 12월 7일 13시에 만료됐습니다.
-            </p>
+            </p></details>
           </div>
         </div>
 
@@ -1070,12 +1090,12 @@
                 </tbody>
               </table>
             </div>
-            <p class="gi-note">
+            <details class="nx-note-more"><summary>하루 자연 회복은 180이라 퓨어 레진 200을… 자세히</summary><p class="gi-note">
               하루 자연 회복은 <strong>180</strong>이라 퓨어 레진 200을 다 채우려면 26시간 40분이 걸립니다. 하루 한 번만 접속한다면
               잠들기 전 레진을 20 이하로 비워 두는 편이 손실이 없습니다. 주간 보스 재료는 캐릭터 특성 6레벨 이후에 쓰이므로,
               새 캐릭터를 키울 때는 주 3회 30레진 구간을 먼저 쓰는 것이 효율적입니다.
               7.1에서 <strong>로노바</strong>, 7.3에서 <strong>메타트론</strong>이 주간 보스로 추가됐습니다.
-            </p>
+            </p></details>
           </div>
         </div>
 
