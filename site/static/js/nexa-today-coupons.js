@@ -14,6 +14,10 @@
  * · 다른 탭/창에서 즐겨찾기·사용 기록이 바뀌거나 탭으로 돌아오면
  *   nexa-sync.js(storage·focus·pageshow·visibilitychange) 로 즉시 다시 그립니다.
  *   nexa-sync.js 가 없으면 storage 이벤트로 같은 동작을 합니다.
+ * · 다음 KST 자정(00:00:00)과 가장 가까운 정확한 만료 시각에 맞춰 setTimeout 을 예약합니다.
+ *   표시 중인 쿠폰이 있으면 최대 60초마다 깨어 남은 시간 문구를 갱신하고, 목록이 바뀌는 모든
+ *   경로(render·refresh·NexaSync·storage·pageshow·visibilitychange·focus)에서 기존 예약을
+ *   취소하고 다시 계산합니다. 한 번의 setTimeout 지연은 32비트 상한(2,147,483,647ms)을 넘지 않습니다.
  * · 이 파일은 저장소에 쓰지 않고 읽기만 합니다. 서버로 보내는 값도 없습니다.
  * · nexa-shared-data.js(NEXA_CODES) 보다 뒤에, nexa-sync.js 뒤에 로드합니다.
  */
@@ -23,6 +27,12 @@
   var FAV_KEY = "nexa:favs:v1";
   var USED_KEY = "nexa:codes:used";
   var KST_OFFSET_MS = 9 * 3600000;
+  var DAY_MS = 24 * 3600000;
+  /* setTimeout 은 32비트 부호 있는 정수(ms)까지만 지연을 받습니다. 넘으면 즉시 실행되거나 잘리므로
+     한 번에 이 상한까지만 기다렸다가 깨어나 다시 계산·예약합니다. */
+  var MAX_TIMEOUT_MS = 2147483647;
+  /* 표시 중인 쿠폰이 있으면 "49분 남음" 같은 문구가 분 단위로 바뀌므로 최대 60초마다 깨어 갱신합니다. */
+  var HEARTBEAT_MS = 60000;
 
   /* 쿠폰 데이터의 게임 태그(g) ↔ MY·홈 즐겨찾기 slug */
   var GAME_SLUG = {
@@ -67,6 +77,71 @@
     return String(s == null ? "" : s)
       .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
+  /* ---------- 타이머 예약 ---------- */
+
+  /* 다음 KST 자정(00:00:00.000)의 epoch ms — 항상 nowMs 보다 미래입니다. (KST 는 일광절약 변경이 없습니다.) */
+  function nextKstMidnightMs(nowMs) {
+    var shifted = nowMs + KST_OFFSET_MS;
+    var dayStart = Math.floor(shifted / DAY_MS) * DAY_MS;
+    return dayStart + DAY_MS - KST_OFFSET_MS;
+  }
+
+  /* 표시 중인 쿠폰 중 가장 가까운 정확한 만료 시각(epoch ms). 없으면 null.
+     날짜만 있는(시각 미공지) 쿠폰은 그날 23:59:59.999 KST 까지 유효하고 다음 KST 자정에 빠지므로 자정 예약이 맡습니다. */
+  function nearestExactExpiryMs(items, nowMs) {
+    var api = codesApi();
+    if (!api || typeof api.exactOf !== "function" || !items) return null;
+    var best = null;
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      var code = it && it.code ? it.code : it;
+      var exact = api.exactOf(code);
+      if (!exact) continue;
+      var ms = exact.getTime();
+      if (!(ms > nowMs)) continue;
+      if (best === null || ms < best) best = ms;
+    }
+    return best;
+  }
+
+  /* 다음에 깨어날 때까지의 지연(ms) = min(다음 KST 자정, 가장 가까운 정확한 만료 시각, 표시 중이면 now + 60초).
+     nowMs 이후로는 항상 양수이며 32비트 상한을 넘지 않게 자릅니다. */
+  function computeWakeDelay(nowMs, items) {
+    var next = nextKstMidnightMs(nowMs);
+    var expiry = nearestExactExpiryMs(items, nowMs);
+    if (expiry !== null && expiry < next) next = expiry;
+    if (items && items.length) {
+      var beat = nowMs + HEARTBEAT_MS;
+      if (beat < next) next = beat;
+    }
+    var delay = next - nowMs;
+    if (!(delay > 0)) delay = 1;
+    if (delay > MAX_TIMEOUT_MS) delay = MAX_TIMEOUT_MS;
+    return delay;
+  }
+
+  function clearWakeTimer(instance) {
+    if (instance._timer !== null && instance._timer !== undefined &&
+        root && typeof root.clearTimeout === "function") {
+      root.clearTimeout(instance._timer);
+    }
+    instance._timer = null;
+    instance._timerAt = null;
+  }
+
+  /* 항상 기존 예약을 취소한 뒤 한 번만 다시 예약합니다 — 중복 실행·중복 타이머가 남지 않습니다. */
+  function scheduleWake(instance, nowMs, items) {
+    clearWakeTimer(instance);
+    if (!root || typeof root.setTimeout !== "function") return;
+    var delay = computeWakeDelay(nowMs, items);
+    instance._timerAt = nowMs + delay;
+    instance._timer = root.setTimeout(function () {
+      instance._timer = null;
+      instance._timerAt = null;
+      try { instance.render(); } catch (e) {}
+    }, delay);
   }
 
   /* ---------- 저장값 읽기 (읽기 전용) ---------- */
@@ -261,8 +336,14 @@
     };
     var sync = root && root.NexaSync;
     if (sync && typeof sync.on === "function") {
-      /* nexa-sync.js 가 storage · focus · pageshow · visibilitychange 를 모두 받아 알려 줍니다. */
-      sync.on([FAV_KEY, USED_KEY], render);
+      /* nexa-sync.js 가 storage · focus · pageshow · visibilitychange 를 모두 받아 알려 줍니다.
+         복귀(focus·pageshow·visibilitychange)는 아래 직접 리스너가 같은 이벤트에서 한 번만 그리므로
+         NexaSync 의 같은 출처 알림은 건너뛰어 중복 실행하지 않습니다. */
+      sync.on([FAV_KEY, USED_KEY], function (change) {
+        if (change && (change.source === "focus" || change.source === "pageshow" ||
+            change.source === "visibilitychange")) return;
+        render();
+      });
     } else if (root && typeof root.addEventListener === "function") {
       root.addEventListener("storage", function (event) {
         if (!event || event.key === null || event.key === undefined ||
@@ -279,11 +360,7 @@
         render();
       });
     }
-    /* 만료 시각이 지나면 카드에서 빠져야 하므로 1분마다 확인합니다.
-       내용(종류·남은 시간)이 그대로면 DOM 을 다시 그리지 않아 포커스를 잃지 않습니다. */
-    if (root && typeof root.setInterval === "function" && !instance._timer) {
-      instance._timer = root.setInterval(render, 60000);
-    }
+    /* 타이머는 render() 가 매번 기존 예약을 취소하고 다시 계산합니다(별도 setInterval 없이 이 하나로 통합). */
   }
 
   function mount(el, options) {
@@ -306,12 +383,14 @@
       },
       render: function (nowDate) {
         var now = nowDate || nowFn();
+        var nowMs = now.getTime();
         var items = list(now, overrides);
         if (!items.length) {
           lastSig = "";
           el.hidden = true;
           el.innerHTML = "";
           if (el.setAttribute) el.setAttribute("data-count", "0");
+          scheduleWake(instance, nowMs, items);
           return items;
         }
         var sigParts = [];
@@ -329,13 +408,11 @@
         } else if (el.hidden) {
           el.hidden = false;
         }
+        scheduleWake(instance, nowMs, items);
         return items;
       },
       destroy: function () {
-        if (instance._timer && root && typeof root.clearInterval === "function") {
-          root.clearInterval(instance._timer);
-          instance._timer = null;
-        }
+        clearWakeTimer(instance);
       }
     };
     mounted.push(instance);
@@ -367,12 +444,16 @@
   }
 
   var API = {
-    version: "1.1.0",
+    version: "1.2.0",
     favKey: FAV_KEY,
     usedKey: USED_KEY,
     gameSlug: GAME_SLUG,
     gameLabel: GAME_LABEL,
     stateLabel: STATE_LABEL,
+    maxTimeoutMs: MAX_TIMEOUT_MS,
+    nextKstMidnightMs: nextKstMidnightMs,
+    nearestExactExpiryMs: nearestExactExpiryMs,
+    computeWakeDelay: computeWakeDelay,
     readFavSlugs: readFavSlugs,
     readUsed: readUsed,
     favGameSet: favGameSet,
