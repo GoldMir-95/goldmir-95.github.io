@@ -1,5 +1,15 @@
 # HANDOFF.md — 다음 AI가 30초 안에 이어받는 문서
 
+## 2026-12-21 · 061 ARC Raiders '같이 할 사람 찾기' 파일럿 카드
+
+기준 `integration/026-home-tools` `7507eadb`(+060). 브랜치 `feat/arc-party-finder-pilot` → Draft PR(`integration/026-home-tools` 대상). 병합·배포는 메인 몫.
+
+- **허브 상단 파일럿 카드** `#party-finder`(`site/extra/arc-raiders/index.html`, `nx-strip` 안·빠른 진입 앞): 맵 7종(허브 `MAPS`의 `ko` 이름 그대로)·목적 4·필요 인원 2·시작 3·음성 3을 큰 칩(44px 이상)으로 고르면 모집 문구가 즉시 갱신됩니다. 별도 인라인 스크립트 `#arc-party-script`(허브 IIFE와 분리).
+- **'지금 바로' 30분 만료**: 선택 시각 +30분, `(HH:MM 만료 · 30분)` 표시와 1초 카운트다운(`MM:SS 남음 · HH:MM 만료`), 만료 시 `지금 바로 (만료됨)`·칩 재선택으로 갱신. KST 고정 계산.
+- **복사·개인정보**: `복사하기` → Clipboard API(실패 시 `execCommand` 폴백), 버튼 `복사됨 ✓`(약 2.2초 후 환원)·`aria-live` 상태 문구. 닉네임·게임 ID·디스코드 ID 입력/노출 없음 — 문구 끝은 "관심 있으면 댓글이나 답글로 알려 주세요." 고정.
+- **검증**: `python3 scripts/build.py --clean`, `check_build.py` 오류 0·경고 0, `tests/run_js_tests.py` 전체 통과(신규 `run_arc_party_061` — 맵 7종 일치·조합 3종·30분 만료/갱신·복사·개인 ID 미노출). Playwright 390×844·1280×800 라이트/다크: 가로 넘침 0, 칩 19개 높이 44px 이상, 콘솔 오류 0, 클립보드 값=미리보기 확인. 스크린샷 `docs/screenshots/task-061-arc-party/`.
+- **남은 일**: 실기기(iOS Safari·인앱 브라우저) 클립보드 권한/폴백 미검증. 모집글 게시·매칭은 백엔드·계정 없이 외부 채팅에 복사해 붙여넣는 방식(이번 범위 밖). `dist/` 는 커밋하지 않음(최근 PR 관례대로 CI가 빌드).
+
 ## 2026-12-20 · 050 ARC Raiders 허브 전면 개선
 
 기준 HEAD `2f013a01`(047 병합). 참고 사이트(arcraidershub.com) 구조·정보설계만 참고, 콘텐츠·이미지 복사 없음.

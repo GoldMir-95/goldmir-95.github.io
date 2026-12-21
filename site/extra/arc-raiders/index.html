@@ -506,6 +506,83 @@
   .nx-intro-more summary { cursor: pointer; font-size: 12px; font-weight: 700; color: var(--text-3, #666); padding-block: 4px; }
   .nx-intro-more summary:hover { color: var(--text-2, #444); }
   .nx-intro-more > p { margin: 4px 0 0; font-size: 12.5px; line-height: 1.65; color: var(--text-2, #444); }
+
+  /* ===== 061 파일럿: 같이 할 사람 찾기 ===== */
+  .party-card {
+    margin: 10px 0 12px; border-color: var(--line-2);
+    background: linear-gradient(150deg, var(--gold-soft), transparent 48%), var(--panel);
+  }
+  .party-top { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; padding: 14px 16px 0; }
+  .party-title { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-width: 0; }
+  .party-title h2 { font-size: 19px; font-weight: 800; letter-spacing: -.02em; }
+  .party-pilot {
+    display: inline-flex; align-items: center; min-height: 24px; padding: 2px 9px; border-radius: 999px;
+    border: 1px solid var(--line-2); background: var(--gold-soft); color: var(--gold-2);
+    font-size: 11.5px; font-weight: 800; letter-spacing: .02em;
+  }
+  .party-timer {
+    margin-left: auto; display: inline-flex; align-items: center; min-height: 28px; padding: 3px 10px;
+    border-radius: 999px; border: 1px solid var(--line-2); background: var(--panel-2); color: var(--gold-2);
+    font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap;
+  }
+  .party-timer.is-expired { color: var(--red); border-color: var(--red); background: var(--red-soft); }
+  .party-sub { padding: 4px 16px 0; font-size: 12.5px; line-height: 1.5; color: var(--text-2); }
+  .party-body {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 360px);
+    gap: 14px 18px; padding: 12px 16px 16px; align-items: start;
+  }
+  @media (max-width: 860px) { .party-body { grid-template-columns: minmax(0, 1fr); } }
+  .party-opts { display: grid; gap: 10px; min-width: 0; }
+  .pg { display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 8px; align-items: start; }
+  .plabel {
+    display: block; padding-top: 13px; font-size: 12px; font-weight: 800;
+    letter-spacing: .03em; color: var(--text-3); white-space: nowrap;
+  }
+  .party-out .plabel { padding-top: 0; }
+  .pchips { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+  .pchip {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 44px; padding: 8px 13px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--panel-2); color: var(--text-2);
+    font-size: 13px; font-weight: 700; line-height: 1.2; white-space: nowrap;
+    transition: color .15s ease, border-color .15s ease, background-color .15s ease, box-shadow .15s ease;
+  }
+  .pchip:hover { color: var(--text); border-color: var(--line-2); }
+  .pchip:focus-visible { outline: 2px solid var(--line-2); outline-offset: 2px; }
+  .pchip[aria-pressed="true"] {
+    color: var(--gold-2); font-weight: 800;
+    background: linear-gradient(160deg, color-mix(in srgb, var(--gold) 30%, transparent), color-mix(in srgb, var(--gold) 12%, transparent)), var(--panel);
+    border-color: color-mix(in srgb, var(--gold) 58%, transparent);
+    box-shadow: inset 0 -2px 0 var(--gold);
+  }
+  .party-out {
+    display: flex; flex-direction: column; gap: 8px; min-width: 0;
+    padding: 11px 12px 12px; border: 1px solid var(--line);
+    border-radius: var(--nx-radius-sm); background: var(--panel-2);
+  }
+  .party-preview {
+    margin: 0; min-height: 78px; font-size: 13.5px; line-height: 1.6; font-weight: 600;
+    color: var(--text); white-space: pre-line; overflow-wrap: anywhere;
+  }
+  .party-copy {
+    width: 100%; min-height: 48px; padding: 11px 16px; border-radius: 999px;
+    font-size: 15px; font-weight: 800;
+  }
+  .party-copy.is-copied {
+    background: var(--teal-soft); border: 1px solid var(--teal); color: var(--teal); box-shadow: none;
+  }
+  .party-status { min-height: 19px; font-size: 12px; line-height: 1.45; color: var(--text-2); }
+  .party-status.is-ok { color: var(--teal); }
+  .party-status.is-err { color: var(--red); }
+  @media (max-width: 520px) {
+    .party-top { padding: 13px 14px 0; }
+    .party-sub { padding: 4px 14px 0; }
+    .party-body { padding: 11px 14px 14px; }
+    .pg { grid-template-columns: minmax(0, 1fr); gap: 5px; }
+    .plabel { padding-top: 0; }
+    .pchip { padding: 8px 12px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .pchip { transition: none !important; } }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -558,6 +635,49 @@
       <p>PC(Steam·Epic) · PS5 · Xbox X|S · 라운드 30분</p>
       <p>무기 수치는 ARC Raiders 위키, 티어는 커뮤니티 집계 기반입니다.</p>
     </details>
+
+    <!-- ============================ 같이 할 사람 찾기 (파일럿) ============================ -->
+    <section class="nx-card party-card" id="party-finder" aria-labelledby="party-title">
+      <div class="party-top">
+        <div class="party-title">
+          <h2 id="party-title">같이 할 사람 찾기</h2>
+          <span class="party-pilot">파일럿</span>
+        </div>
+        <span class="party-timer" id="party-timer"></span>
+      </div>
+      <p class="party-sub">맵·목적·인원·시작·음성을 고르면 모집 문구가 바로 완성됩니다. 개인 ID 없이.</p>
+      <div class="party-body">
+        <div class="party-opts">
+          <div class="pg" role="group" aria-labelledby="plabel-map">
+            <span class="plabel" id="plabel-map">맵</span>
+            <div class="pchips" id="pchips-map"></div>
+          </div>
+          <div class="pg" role="group" aria-labelledby="plabel-purpose">
+            <span class="plabel" id="plabel-purpose">목적</span>
+            <div class="pchips" id="pchips-purpose"></div>
+          </div>
+          <div class="pg" role="group" aria-labelledby="plabel-size">
+            <span class="plabel" id="plabel-size">필요 인원</span>
+            <div class="pchips" id="pchips-size"></div>
+          </div>
+          <div class="pg" role="group" aria-labelledby="plabel-start">
+            <span class="plabel" id="plabel-start">시작</span>
+            <div class="pchips" id="pchips-start"></div>
+          </div>
+          <div class="pg" role="group" aria-labelledby="plabel-voice">
+            <span class="plabel" id="plabel-voice">음성</span>
+            <div class="pchips" id="pchips-voice"></div>
+          </div>
+        </div>
+        <div class="party-out">
+          <span class="plabel">모집 문구</span>
+          <p class="party-preview" id="party-preview"></p>
+          <button type="button" class="btn btn-accent party-copy" id="party-copy" onclick="copyParty()">복사하기</button>
+          <p class="party-status" id="party-status" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+
     <nav class="quick-entry" aria-label="목적별 빠른 진입">
       <a class="qe-card" href="#weapons-table"><strong>무기 고르기</strong><span>무기 26종 티어·스펙 비교</span></a>
       <a class="qe-card" href="#planner-form"><strong>로드아웃 짜기</strong><span>증강·방패·출격 체크</span></a>
@@ -1845,6 +1965,191 @@
   window.onPlan = onPlan; window.resetPlan = resetPlan; window.applyBeginner = applyBeginner; window.applyPreset = applyPreset;
   window.toggleCheck = toggleCheck; window.resetChecks = resetChecks;
   window.setArcCat = setArcCat;
+})();
+</script>
+<script id="arc-party-script">
+(function () {
+  "use strict";
+  var D = JSON.parse(document.getElementById('arc-data').textContent);
+  var MAPS = D.maps || [];
+  var TTL_MS = 30 * 60 * 1000;
+  var OPTIONS = {
+    purpose: [
+      { id: 'farm', label: '파밍·루트런' },
+      { id: 'boss', label: '보스·ARC 처치' },
+      { id: 'quest', label: '퀘스트·임무' },
+      { id: 'chill', label: '가벼운 생존' }
+    ],
+    size: [
+      { id: '1', label: '+1명 (2인)' },
+      { id: '2', label: '+2명 (3인)' }
+    ],
+    start: [
+      { id: 'now', label: '지금 바로' },
+      { id: 'evening', label: '오늘 저녁' },
+      { id: 'flex', label: '시간 조율' }
+    ],
+    voice: [
+      { id: 'on', label: '음성 ON' },
+      { id: 'ping', label: '핑·채팅만' },
+      { id: 'any', label: '상관없음' }
+    ]
+  };
+  var GROUPS = ['map', 'purpose', 'size', 'start', 'voice'];
+  var state = { map: 0, purpose: 'farm', size: '1', start: 'now', voice: 'on', expiresAt: Date.now() + TTL_MS };
+  var chipEls = [];
+  var copyTimer = null;
+
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function kstHHMM(ms) {
+    var d = new Date(ms + 9 * 3600 * 1000);
+    return pad2(d.getUTCHours()) + ':' + pad2(d.getUTCMinutes());
+  }
+  function optionList(group) {
+    if (group === 'map') {
+      return MAPS.map(function (m, i) { return { id: String(i), label: m.ko || m.n }; });
+    }
+    return OPTIONS[group] || [];
+  }
+  function optionLabel(group, id) {
+    var list = optionList(group);
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === String(id)) return list[i].label;
+    }
+    return '';
+  }
+  function countdown(ms) {
+    var total = Math.ceil(Math.max(0, ms) / 1000);
+    return pad2(Math.floor(total / 60)) + ':' + pad2(total % 60);
+  }
+  function startPhrase(sel, expiresAt, nowMs) {
+    if (sel.start !== 'now') return optionLabel('start', sel.start);
+    if (expiresAt > nowMs) return '지금 바로 (' + kstHHMM(expiresAt) + ' 만료 · 30분)';
+    return '지금 바로 (만료됨)';
+  }
+  function partyText(sel, expiresAt, nowMs) {
+    return '[ARC Raiders] ' + optionLabel('map', sel.map)
+      + ' · ' + optionLabel('purpose', sel.purpose)
+      + ' · ' + optionLabel('size', sel.size)
+      + ' · ' + startPhrase(sel, expiresAt, nowMs)
+      + ' · ' + optionLabel('voice', sel.voice)
+      + '\n같이 하실 분 구해요. 관심 있으면 댓글이나 답글로 알려 주세요.';
+  }
+  function partyTimerText(sel, expiresAt, nowMs) {
+    if (sel.start !== 'now') return '';
+    if (expiresAt > nowMs) return countdown(expiresAt - nowMs) + ' 남음 · ' + kstHHMM(expiresAt) + ' 만료';
+    return '만료됨 · 지금 바로를 다시 누르면 갱신';
+  }
+  function renderParty(nowMs) {
+    var now = nowMs === undefined ? Date.now() : nowMs;
+    var preview = document.getElementById('party-preview');
+    if (preview) preview.textContent = partyText(state, state.expiresAt, now);
+    var timer = document.getElementById('party-timer');
+    if (timer) {
+      if (state.start === 'now') {
+        timer.hidden = false;
+        timer.textContent = partyTimerText(state, state.expiresAt, now);
+        timer.className = 'party-timer' + (state.expiresAt > now ? '' : ' is-expired');
+      } else {
+        timer.hidden = true;
+        timer.textContent = '';
+        timer.className = 'party-timer';
+      }
+    }
+  }
+  function updatePressed() {
+    chipEls.forEach(function (c) {
+      c.el.setAttribute('aria-pressed', String(String(state[c.group]) === String(c.id)));
+    });
+  }
+  function pickParty(group, id) {
+    if (GROUPS.indexOf(group) < 0) return;
+    if (group === 'map') state.map = Number(id);
+    else state[group] = String(id);
+    if (group === 'start' && String(id) === 'now') state.expiresAt = Date.now() + TTL_MS;
+    updatePressed();
+    renderParty();
+  }
+  function renderChips() {
+    GROUPS.forEach(function (group) {
+      var box = document.getElementById('pchips-' + group);
+      if (!box) return;
+      box.innerHTML = '';
+      optionList(group).forEach(function (opt) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'pchip';
+        b.setAttribute('data-group', group);
+        b.setAttribute('data-id', opt.id);
+        b.textContent = opt.label;
+        b.setAttribute('aria-pressed', String(String(state[group]) === String(opt.id)));
+        b.addEventListener('click', function () { pickParty(group, opt.id); });
+        box.appendChild(b);
+        chipEls.push({ group: group, id: opt.id, el: b });
+      });
+    });
+  }
+  function fallbackCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      ta.style.top = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      if (ta.setSelectionRange) ta.setSelectionRange(0, text.length);
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return !!ok;
+    } catch (e) { return false; }
+  }
+  function setCopyState(ok) {
+    var btn = document.getElementById('party-copy');
+    var st = document.getElementById('party-status');
+    if (btn) {
+      btn.textContent = ok ? '복사됨 ✓' : '복사하기';
+      btn.className = ok ? 'btn party-copy is-copied' : 'btn btn-accent party-copy';
+    }
+    if (st) {
+      st.textContent = ok ? '모집 문구를 복사했어요. 채팅·디스코드에 붙여넣으세요.' : '복사에 실패했어요. 문구를 길게 눌러 직접 복사해 주세요.';
+      st.className = 'party-status ' + (ok ? 'is-ok' : 'is-err');
+    }
+    if (ok && typeof setTimeout === 'function') {
+      if (copyTimer && typeof clearTimeout === 'function') clearTimeout(copyTimer);
+      copyTimer = setTimeout(function () {
+        var b = document.getElementById('party-copy');
+        if (b) { b.textContent = '복사하기'; b.className = 'btn btn-accent party-copy'; }
+      }, 2200);
+    }
+  }
+  function copyParty() {
+    var text = partyText(state, state.expiresAt, Date.now());
+    var ok = function () { setCopyState(true); };
+    var fail = function () { setCopyState(fallbackCopy(text)); };
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
+        var ret = navigator.clipboard.writeText(text);
+        if (ret && typeof ret.then === 'function') ret.then(ok, fail);
+        else ok();
+      } else {
+        fail();
+      }
+    } catch (e) { fail(); }
+  }
+  function tickParty(nowMs) { renderParty(nowMs); }
+
+  renderChips();
+  renderParty();
+  if (typeof setInterval === 'function') setInterval(function () { tickParty(); }, 1000);
+
+  window.pickParty = pickParty;
+  window.copyParty = copyParty;
+  window.tickParty = tickParty;
+  window.__partyText = partyText;
+  window.__partyTimerText = partyTimerText;
+  window.__partyState = state;
 })();
 </script>
 <script src="{{BASE}}/assets/js/chrome.js?v={{BUILD_ID}}" defer></script>
