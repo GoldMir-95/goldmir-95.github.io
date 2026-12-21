@@ -642,6 +642,68 @@
     .srow-head .cells, .srow-head .n { display: none; }
   }
 
+
+  /* ---------- 068-C: 빌드 경로 단계 · 룬 페이지 · 카운터 검색 · 상황 선택 ---------- */
+  .bpath { display: flex; flex-direction: column; }
+  .bstage { position: relative; display: grid; grid-template-columns: 34px minmax(0,1fr); gap: 10px; padding-bottom: 12px; }
+  .bstage:last-child { padding-bottom: 0; }
+  .bstage:not(:last-child)::before { content: ""; position: absolute; left: 16px; top: 36px; bottom: 0; width: 2px; border-radius: 2px; background: var(--line-2); }
+  .bstage-num { z-index: 1; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line-2); background: var(--panel); color: var(--gold-2); font-size: 13px; font-weight: 800; }
+  .bstage.is-core .bstage-num { background: var(--gold-soft); border-color: var(--gold); }
+  .bstage.is-flex .bstage-num { background: var(--blue-soft); color: var(--blue); border-color: var(--blue); }
+  .bstage-card { min-width: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel-2); }
+  .bstage.is-core .bstage-card { border-color: var(--line-2); background: linear-gradient(100deg, var(--gold-soft), transparent 70%), var(--panel-2); }
+  .bstage.is-flex .bstage-card { border-style: dashed; }
+  .bstage-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin-bottom: 8px; }
+  .bstage-head b { font-size: 12.5px; color: var(--gold-2); }
+  .bstage-head span { font-size: 11.5px; color: var(--text-3); line-height: 1.45; }
+  .bstage-items { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px 10px; }
+  .bstage-items .arrow { align-self: center; color: var(--text-3); font-weight: 800; }
+  .bstage .flex-grid { margin-top: 10px; }
+  .sit-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .sit-chip { min-height: 44px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--text-2); font-size: 12px; font-weight: 700; }
+  .sit-chip:hover { border-color: var(--line-2); color: var(--text); }
+  .sit-chip[aria-pressed="true"] { border-color: var(--gold); background: var(--gold-soft); color: var(--gold-2); }
+  .sit-row.is-on { border-color: var(--gold); background: var(--gold-soft); }
+  .sit-pick { margin-top: 8px; padding: 8px 10px; border-radius: 8px; background: var(--panel); border: 1px solid var(--line); font-size: 12px; line-height: 1.55; color: var(--text-2); }
+  .sit-pick b { color: var(--gold-2); }
+  .copy-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .rune-page { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 6px; }
+  .rune-path { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; padding: 10px 4px 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel-2); opacity: .55; text-align: center; }
+  .rune-path .rp-ico { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line-2); background: var(--panel); color: var(--text-2); font-size: 14px; font-weight: 800; }
+  .rune-path b { font-size: 12px; color: var(--text-2); }
+  .rune-path .rp-role { font-size: 11.5px; font-weight: 800; color: var(--text-3); }
+  .rune-path.is-pri { opacity: 1; border-color: var(--gold); background: linear-gradient(180deg, var(--gold-soft), transparent), var(--panel-2); }
+  .rune-path.is-pri .rp-ico { background: var(--gold-soft); border-color: var(--gold); color: var(--gold-2); }
+  .rune-path.is-pri b, .rune-path.is-pri .rp-role { color: var(--gold-2); }
+  .rune-path.is-sec { opacity: 1; border-color: var(--blue); background: linear-gradient(180deg, var(--blue-soft), transparent), var(--panel-2); }
+  .rune-path.is-sec .rp-ico { background: var(--blue-soft); border-color: var(--blue); color: var(--blue); }
+  .rune-path.is-sec b, .rune-path.is-sec .rp-role { color: var(--blue); }
+  .keystone-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 8px; padding: 10px 12px; border: 1px solid var(--line-2); border-radius: 12px; background: var(--panel-2); }
+  .keystone-row .ks-label { font-size: 11.5px; font-weight: 800; color: var(--text-3); }
+  .keystone-row .ks-name { font-size: 16px; font-weight: 800; color: var(--gold-2); }
+  .keystone-row .ks-note { flex: 1 1 180px; min-width: 0; font-size: 11.5px; line-height: 1.55; color: var(--text-2); }
+  .summoner-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .summoner-chip { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--panel); font-size: 12px; font-weight: 700; color: var(--text); }
+  .summoner-chip span { color: var(--text-3); font-weight: 700; margin-right: 4px; }
+  .counter-search { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+  .counter-search label { font-size: 12px; font-weight: 800; color: var(--gold-2); }
+  .counter-search input { width: 100%; min-height: 44px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line-2); background: var(--panel); color: var(--text); font-size: 13px; outline: none; }
+  .counter-search input:focus { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold-soft); }
+  .counter-result { display: flex; flex-direction: column; gap: 6px; }
+  .counter-result:empty { display: none; }
+  .rel-badge { flex: none; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 800; }
+  .rel-badge.is-hard { background: var(--red-soft); color: var(--red); }
+  .rel-badge.is-easy { background: var(--teal-soft); color: var(--teal); }
+  .rel-badge.is-none { background: var(--panel-3); color: var(--text-3); }
+  @media (max-width: 520px) {
+    .bstage { grid-template-columns: 28px minmax(0,1fr); gap: 8px; }
+    .bstage:not(:last-child)::before { left: 13px; top: 30px; }
+    .bstage-num { width: 28px; height: 28px; font-size: 12px; }
+    .rune-path { padding: 8px 2px 7px; }
+    .rune-path .rp-ico { width: 30px; height: 30px; font-size: 12.5px; }
+  }
+
   /* ===== 053-B 시각 개선: 카드·행·티어 배지·초상 크기·타이포 위계 ===== */
   :root { --radius: 16px; --radius-sm: 12px; }
   .strip {
@@ -964,6 +1026,234 @@
   .faq-item summary { min-height: 44px; display: flex; align-items: center; gap: 8px; padding: 8px 2px; font-size: 13px; font-weight: 800; color: var(--text); cursor: pointer; overflow-wrap: anywhere; }
   .faq-item summary::marker { color: var(--gold); }
   .faq-item p { margin: 0 0 12px; font-size: 12px; line-height: 1.65; color: var(--text-2); overflow-wrap: anywhere; }
+
+  /* 068-E LoL 도감 검색/탐색 UX: 자동완성·난이도 필터·카드 밀도·키보드 (밝은 심플, 11.5px 하한) */
+  .rd-search-wrap{position:relative}
+  .rd-search-wrap input{min-width:0}
+  .rd-q-clear{flex:none;width:44px;height:44px;margin:-8px -6px -8px 0;border:0;border-radius:999px;background:none;color:var(--text-3);font:inherit;font-size:16px;font-weight:800;cursor:pointer}
+  .rd-q-clear:hover{color:var(--text)}
+  .rd-q-clear[hidden]{display:none}
+  .rd-suggest{left:auto;right:0;width:min(340px,calc(100vw - 32px));max-height:342px}
+  .rd-suggest .combo-item button{min-height:44px}
+  .rd-suggest mark{background:var(--gold-soft);color:var(--gold-2);border-radius:3px;padding:0 1px}
+  .rd-suggest .rd-sg-tag{margin-left:auto;flex:none;font-size:11.5px;font-weight:800;color:var(--gold-2);white-space:nowrap}
+  .rd-suggest .rd-sg-more{padding:8px 9px;font-size:11.5px;font-weight:700;color:var(--text-3);border-top:1px dashed var(--line)}
+  .rd-filter2 .chip{min-height:44px}
+  .rd-filter2{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:10px 14px;border-bottom:1px solid var(--line)}
+  .rd-filter2 .rd-f2-label{font-size:11.5px;font-weight:800;color:var(--text-3)}
+  .rd-active{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .rd-active:empty{display:none}
+  .rd-active-chip{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:5px 6px 5px 11px;border-radius:999px;border:1px solid var(--gold);background:var(--gold-soft);color:var(--gold-2);font-size:11.5px;font-weight:800;max-width:100%}
+  .rd-active-chip button{width:32px;height:32px;border:0;border-radius:999px;background:none;color:inherit;font:inherit;font-size:14px;font-weight:900;cursor:pointer;flex:none}
+  .rd-kbd-hint{margin-left:auto;font-size:11.5px;color:var(--text-3)}
+  .rd-kbd-hint kbd{padding:1px 5px;border:1px solid var(--line-2);border-bottom-width:2px;border-radius:5px;background:var(--panel-2);font:inherit;font-size:11.5px;font-weight:800;color:var(--text-2)}
+  .roster-card:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-color:var(--gold)}
+  .roster-card .rd-en{font-size:11.5px;color:var(--text-3);overflow-wrap:anywhere}
+  .rd-diff{display:flex;align-items:center;gap:5px;width:100%;max-width:104px;font-size:11.5px;font-weight:700;color:var(--text-2);font-variant-numeric:tabular-nums}
+  .rd-diff .rd-bar{flex:1;height:5px;border-radius:999px;background:rgba(127,127,170,.18);overflow:hidden}
+  .rd-diff .rd-bar i{display:block;height:100%;border-radius:999px;background:var(--teal)}
+  .rd-diff.is-mid .rd-bar i{background:var(--gold)}
+  .rd-diff.is-hard .rd-bar i{background:var(--red)}
+  .rd-apt{display:flex;gap:7px;font-size:11.5px;font-weight:700;color:var(--text-3);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .rd-apt b{color:var(--text-2);font-weight:800}
+  .rd-empty{grid-column:1/-1;padding:22px 14px;text-align:center;color:var(--text-2);font-size:12.5px;line-height:1.65}
+  .rd-empty b{display:block;font-size:14px;color:var(--text);margin-bottom:4px}
+  .rd-empty .rd-empty-btns{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-top:12px}
+  .rd-empty .rd-empty-hint{font-size:11.5px;color:var(--text-3)}
+  @media(max-width:700px){.rd-suggest{left:0;right:0;width:auto}.rd-kbd-hint{display:none}.rd-filter2{padding:8px 12px}}
+
+  /* 068-D 증바람 첫 화면 핵심화: 흐름 스트립·선택 챔피언 패널·팀/리롤 카드 (밝은 심플, 11.5px 하한) */
+  .d068-steps{display:flex;flex-wrap:wrap;gap:8px;padding:12px 14px}
+  .d068-step{flex:1 1 180px;min-width:0;min-height:44px;display:flex;align-items:center;gap:9px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel-2);color:var(--text);font:inherit;text-align:left;cursor:pointer}
+  .d068-step:hover{border-color:var(--gold)}
+  .d068-step:focus-visible,.d068-btn:focus-visible,.d068-aug:focus-visible,.d068-clear:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  .d068-step em{flex:none;width:24px;height:24px;border-radius:50%;background:var(--gold-soft);color:var(--gold-2);font-style:normal;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center}
+  .d068-step.is-done em{background:var(--teal-soft);color:var(--teal)}
+  .d068-step b{display:block;font-size:12.5px;font-weight:800;overflow-wrap:anywhere}
+  .d068-step small{display:block;font-size:11.5px;color:var(--text-3);font-weight:700;overflow-wrap:anywhere}
+  .d068-flow{padding:12px 14px}
+  .d068-flow-empty{margin:0;font-size:12px;line-height:1.65;color:var(--text-2);overflow-wrap:anywhere}
+  .d068-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px;min-width:0}
+  .d068-head img{width:44px;height:44px;border-radius:10px;object-fit:cover;flex:none}
+  .d068-head b{font-size:15px;font-weight:900;overflow-wrap:anywhere}
+  .d068-head small{display:block;font-size:11.5px;color:var(--text-3);font-weight:700;overflow-wrap:anywhere}
+  .d068-dir{margin:8px 0 0;font-size:12px;line-height:1.65;color:var(--text-2);overflow-wrap:anywhere}
+  .d068-cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:10px;margin-top:10px}
+  .d068-box{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel-2);min-width:0}
+  .d068-box>b{display:block;font-size:12.5px;font-weight:800;margin-bottom:7px}
+  .d068-augs{display:flex;flex-wrap:wrap;gap:6px}
+  .d068-aug{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:5px 11px;border:1px solid var(--line-2);border-radius:999px;background:var(--panel);color:var(--text);font:inherit;font-size:12px;font-weight:700;cursor:pointer;max-width:100%;overflow-wrap:anywhere}
+  .d068-aug:hover{border-color:var(--gold)}
+  .d068-aug[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft)}
+  .d068-aug small{font-size:11.5px;color:var(--text-3);font-weight:800}
+  .d068-build{margin:0 0 7px;font-size:11.5px;line-height:1.6;color:var(--text-2);overflow-wrap:anywhere}
+  .d068-build:last-child{margin-bottom:0}
+  .d068-build b{color:var(--text)}
+  .d068-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px}
+  .d068-btn{border:1px solid var(--line-2);background:var(--panel-2);color:var(--text);border-radius:999px;padding:7px 13px;min-height:44px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;max-width:100%}
+  .d068-btn:hover{border-color:var(--gold);color:var(--gold-2)}
+  .d068-btn[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft)}
+  .d068-teamgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:0}
+  .d068-teamcol{padding:12px 14px;min-width:0}
+  .d068-teamcol+.d068-teamcol{border-left:1px solid var(--line)}
+  .d068-teamcol>b{display:block;font-size:13px;font-weight:900;margin-bottom:8px}
+  .d068-verdict{padding:10px 12px;border-radius:10px;border:1px solid var(--gold);background:var(--gold-soft);font-size:12px;line-height:1.65;color:var(--text-2);overflow-wrap:anywhere}
+  .d068-verdict b{color:var(--gold-2)}
+  .d068-rules{margin:9px 0 0;padding-left:17px;font-size:11.5px;line-height:1.7;color:var(--text-2);overflow-wrap:anywhere}
+  .d068-suggest{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;font-size:11.5px;font-weight:800;color:var(--text-3)}
+  .d068-clear{min-height:44px;min-width:44px;border:0;background:none;color:var(--text-3);font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+  .cp-search .d068-clear{position:absolute;right:0;top:50%;transform:translateY(-50%)}
+  .cp-search input{padding-right:44px}
+  @media(max-width:760px){.d068-teamcol+.d068-teamcol{border-left:0;border-top:1px solid var(--line)}}
+
+  /* ===== 068-B 티어/랭킹 UX: 티어 색상·그룹·정렬 칩·검색 연동·수치 바·한 손 ===== */
+  .tier.b{background:rgba(148,163,184,.16);color:#b6c2d4;border:1px solid rgba(148,163,184,.45);box-shadow:inset 0 -2px 0 #94a3b8}
+  html[data-theme="light"] .tier.s{background:#fbeecd;color:#6b4e0e;border-color:#d9b45c}
+  html[data-theme="light"] .tier.a{background:#e2eefb;color:#1c5fa8;border-color:#8fb8dd}
+  html[data-theme="light"] .tier.b{background:#edf0f3;color:#4b5563;border-color:#b6bfc9}
+  .cp-tier[data-tier="S+"]{background:#f2c94c;color:#17203a;border-color:#f2c94c}
+  .cp-tier[data-tier="S"]{background:#ffe9a8;color:#5f4512;border-color:#e3c878}
+  .cp-tier[data-tier="A"]{background:#bcd9f7;color:#12365e;border-color:#8fb8dd}
+  .cp-tier[data-tier="B"]{background:#d7dde6;color:#334155;border-color:#aeb9c6}
+  .chip[data-tier="S+"]::before,.chip[data-tier="S"]::before,.chip[data-tier="A"]::before,.chip[data-tier="B"]::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:1px}
+  .chip[data-tier="S+"]::before{background:#f2c94c}.chip[data-tier="S"]::before{background:#e3c878}
+  .chip[data-tier="A"]::before{background:#5b9dd9}.chip[data-tier="B"]::before{background:#94a3b8}
+  .tier-legend{display:flex;flex-wrap:wrap;align-items:center;gap:5px 8px;padding:8px 16px 0;font-size:11.5px;color:var(--text-3)}
+  .tier-group{display:flex;align-items:center;gap:8px;padding:9px 16px 5px;font-size:12px;font-weight:900;color:var(--text-2)}
+  .tier-group small{font-size:11.5px;font-weight:700;color:var(--text-3)}
+  .tier-group::after{content:"";flex:1;height:1px;background:var(--line)}
+  .row[data-rank="1"] .rk,.srow[data-rank="1"] .rk{color:#b8860b}
+  .row[data-rank="2"] .rk,.srow[data-rank="2"] .rk{color:#7d8aa0}
+  .row[data-rank="3"] .rk,.srow[data-rank="3"] .rk{color:#b0764a}
+  html[data-theme="dark"] .row[data-rank="1"] .rk,html[data-theme="dark"] .srow[data-rank="1"] .rk{color:#f2c94c}
+  .solo-tier.is-s{background:var(--gold-soft);color:var(--gold-2);border-color:color-mix(in srgb,var(--gold) 55%,transparent)}
+  .solo-tier.is-a{background:var(--blue-soft);color:var(--blue);border-color:color-mix(in srgb,var(--blue) 48%,transparent)}
+  .solo-tier.is-b{background:rgba(148,163,184,.14);color:#aeb9c6;border-color:rgba(148,163,184,.45)}
+  html[data-theme="light"] .solo-tier.is-s{background:#fbeecd;color:#6b4e0e}
+  html[data-theme="light"] .solo-tier.is-a{background:#e2eefb;color:#1c5fa8}
+  html[data-theme="light"] .solo-tier.is-b{background:#edf0f3;color:#4b5563}
+  .solo-tools{display:flex;flex-wrap:wrap;gap:6px 14px;padding:10px 16px 2px}
+  .solo-tools .chips{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;padding-bottom:2px;max-width:100%}
+  .solo-tools .chips::-webkit-scrollbar{display:none}
+  .solo-tools .chip{flex:none;scroll-snap-align:start}
+  .solo-cross{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 16px 0;font-size:11.5px;color:var(--text-3)}
+  .solo-cross:empty{display:none}
+  .solo-cross button{min-height:44px;padding:6px 12px;border-radius:999px;border:1px solid var(--line-2);background:var(--panel-2);color:var(--text);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+  .solo-cross button:hover{border-color:var(--gold)}
+  .solo-cross button:focus-visible,.row:focus-visible,.srow:focus-visible,.chip:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  .srow .cells>span[data-metric="win"] .cbar{background:linear-gradient(90deg,rgba(127,127,170,.16) 0 calc(50% - 1px),var(--text-3) calc(50% - 1px) calc(50% + 1px),rgba(127,127,170,.16) calc(50% + 1px))}
+  .srow .cells>span[data-metric="win"] .cbar i{background:var(--teal)}
+  .srow .cells>span[data-metric="pick"] .cbar i{background:var(--blue)}
+  .srow .cells>span[data-metric="ban"] .cbar i{background:var(--red)}
+  .srow .cells>span.is-up{color:var(--teal);font-weight:800}
+  .srow .cells>span.is-down{color:var(--red);font-weight:800}
+  @media (max-width:760px){
+    .solo-pos-bar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:10px 12px 2px}
+    .solo-pos-bar .chip{flex:none;padding-inline:2px;font-size:12px}
+    .solo-pos-bar .chip small{display:block;margin-left:0}
+    .solo-tools,.solo-cross{padding-inline:12px}
+    .tier-group{padding-inline:12px}
+    .tier-legend{padding-inline:12px}
+  }
+
+  /* ===== 068-A 챔피언 상세 대개선: KPI 한눈에·빌드 경로·룬/스펠 아이콘·스킬 표·상성 바 (밝은 심플, 11.5px 하한) ===== */
+  .modal-box { width: min(760px, 100%); }
+  .d68-kpi { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 6px; }
+  .d68-kpi > div { padding: 9px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel-2); min-width: 0; }
+  .d68-kpi .k-label { display: block; font-size: 11.5px; font-weight: 700; color: var(--text-3); }
+  .d68-kpi .k-val { display: flex; align-items: center; gap: 6px; margin-top: 3px; font-size: 15px; font-weight: 900; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .d68-kpi .k-sub { display: block; margin-top: 2px; font-size: 11.5px; line-height: 1.45; color: var(--text-3); overflow-wrap: anywhere; }
+  .d68-kpi .bar { margin-top: 6px; }
+  .d68-glance { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+  .d68-glance span { display: inline-flex; align-items: center; gap: 5px; min-height: 28px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel-2); font-size: 11.5px; font-weight: 700; color: var(--text-2); overflow-wrap: anywhere; }
+  .d68-glance b { color: var(--gold-2); font-weight: 900; }
+  .d68-glance .is-warn b { color: var(--red); }
+  /* 스킬 표 */
+  .d68-skill { margin-top: 10px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .d68-skill-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px 11px; background: var(--panel-2); border-bottom: 1px solid var(--line); font-size: 12px; }
+  .d68-skill-head b { color: var(--gold-2); }
+  .d68-order { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+  .d68-order .o-step { display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px 2px 2px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--gold-soft); font-size: 11.5px; font-weight: 900; color: var(--gold-2); }
+  .d68-order .o-step img, .d68-order .o-step .lol-img-fb { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; }
+  .d68-order .o-arrow { color: var(--text-3); font-weight: 900; }
+  .d68-skill table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .d68-skill td { padding: 6px 11px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  .d68-skill tr:last-child td { border-bottom: 0; }
+  .d68-skill .s-icon { width: 52px; }
+  .d68-skill .s-icon .spell img, .d68-skill .s-icon .spell .lol-img-fb { width: 34px; height: 34px; border-radius: 7px; }
+  .d68-skill .s-name { font-weight: 800; overflow-wrap: anywhere; }
+  .d68-skill .s-pri { width: 108px; text-align: right; }
+  .d68-pri { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 900; white-space: nowrap; border: 1px solid var(--line); color: var(--text-3); background: var(--panel-2); }
+  .d68-pri.p1 { background: var(--gold-soft); border-color: var(--line-2); color: var(--gold-2); }
+  .d68-pri.pr { background: var(--blue-soft); color: var(--blue); }
+  .d68-skill-note { padding: 7px 11px; font-size: 11.5px; line-height: 1.55; color: var(--text-3); background: var(--panel-2); }
+  /* 칼바람 보정 diverging 바 */
+  .d68-mod { margin-top: 10px; display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 6px 14px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel-2); }
+  .d68-mod-row { display: grid; grid-template-columns: 62px minmax(0,1fr) 44px; align-items: center; gap: 8px; font-size: 11.5px; min-width: 0; }
+  .d68-mod-row .m-label { font-weight: 700; color: var(--text-2); white-space: nowrap; }
+  .d68-mod-row .m-val { text-align: right; font-weight: 900; font-variant-numeric: tabular-nums; }
+  .d68-mod-row .m-val.is-good { color: var(--teal); }
+  .d68-mod-row .m-val.is-bad { color: var(--red); }
+  .d68-mod-row .m-val.is-none { color: var(--text-3); }
+  .d68-dbar { position: relative; height: 7px; border-radius: 999px; background: rgba(128,140,160,.18); }
+  .d68-dbar::after { content: ""; position: absolute; left: 50%; top: -2px; bottom: -2px; width: 1px; background: var(--text-3); opacity: .55; }
+  .d68-dbar i { position: absolute; top: 0; height: 100%; border-radius: 999px; }
+  .d68-dbar i.is-good { background: var(--teal); }
+  .d68-dbar i.is-bad { background: var(--red); }
+  .d68-dbar i.is-zero { background: var(--text-3); opacity: .5; }
+  /* 빌드 경로 타임라인 */
+  .d68-path { display: flex; align-items: flex-start; gap: 4px; padding: 12px 10px 10px; border: 1px solid var(--line-2); border-radius: 12px; background: linear-gradient(100deg, var(--gold-soft), transparent 75%); overflow-x: auto; }
+  .d68-step { flex: 1 1 0; min-width: 74px; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+  .d68-step .st-tag { padding: 1px 8px; border-radius: 999px; background: var(--panel-3); border: 1px solid var(--line-2); font-size: 11.5px; font-weight: 900; color: var(--gold-2); white-space: nowrap; }
+  .d68-step.is-flex .st-tag { background: var(--blue-soft); color: var(--blue); }
+  .d68-step .st-icons { display: flex; gap: 3px; justify-content: center; }
+  .d68-step .st-icons img, .d68-step .st-icons .lol-img-fb { width: 42px; height: 42px; border-radius: 8px; border: 1px solid var(--line-2); object-fit: cover; background: var(--panel-3); }
+  .d68-step.is-start .st-icons img, .d68-step.is-start .st-icons .lol-img-fb { width: 34px; height: 34px; }
+  .d68-step .st-name { font-size: 11.5px; font-weight: 700; line-height: 1.35; color: var(--text-2); overflow-wrap: anywhere; }
+  .d68-path .p-arrow { flex: none; align-self: center; color: var(--text-3); font-weight: 900; padding-bottom: 22px; }
+  .flex-card .fc-items { display: flex; gap: 3px; justify-content: center; }
+  .flex-card .fc-items img, .flex-card .fc-items .lol-img-fb { width: 28px; height: 28px; border-radius: 6px; border: 1px solid var(--line-2); object-fit: cover; }
+  /* 룬·소환사 주문 아이콘 */
+  .d68-rune { display: grid; grid-template-columns: minmax(0,1.35fr) minmax(0,1fr); gap: 6px; }
+  .d68-rune-main { display: flex; align-items: center; gap: 11px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line-2); background: linear-gradient(100deg, var(--gold-soft), transparent 80%); min-width: 0; }
+  .d68-rune-main .r-icon { flex: none; width: 54px; height: 54px; border-radius: 50%; border: 2px solid var(--line-2); background: var(--panel-3); display: grid; place-items: center; overflow: hidden; }
+  .d68-rune-main .r-icon img { width: 46px; height: 46px; object-fit: contain; }
+  .d68-rune-main .r-icon .lol-img-fb { border-radius: 50%; }
+  .d68-rune-main small { display: block; font-size: 11.5px; font-weight: 700; color: var(--text-3); }
+  .d68-rune-main b { display: block; font-size: 16px; font-weight: 900; color: var(--gold-2); overflow-wrap: anywhere; }
+  .d68-rune-main p { margin-top: 2px; font-size: 11.5px; line-height: 1.5; color: var(--text-2); overflow-wrap: anywhere; }
+  .d68-rune-side { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .d68-paths, .d68-summoners { display: flex; align-items: center; gap: 8px; flex: 1; padding: 7px 11px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel-2); min-width: 0; flex-wrap: wrap; }
+  .d68-paths .rp, .d68-summoners .sp { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 800; overflow-wrap: anywhere; }
+  .d68-paths .rp img, .d68-paths .rp .lol-img-fb { width: 26px; height: 26px; border-radius: 50%; object-fit: contain; background: var(--panel-3); }
+  .d68-paths .rp small, .d68-summoners small { font-size: 11.5px; font-weight: 700; color: var(--text-3); }
+  .d68-summoners .sp img, .d68-summoners .sp .lol-img-fb { width: 30px; height: 30px; border-radius: 7px; border: 1px solid var(--line-2); object-fit: cover; }
+  .d68-paths .rp-arrow { color: var(--text-3); font-weight: 900; }
+  /* 증강 행 등급·이유 */
+  .augrow .a-main { min-width: 0; }
+  .augrow .a-name { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-weight: 800; overflow-wrap: anywhere; }
+  .augrow .a-why { display: block; margin-top: 2px; font-size: 11.5px; line-height: 1.5; color: var(--text-3); overflow-wrap: anywhere; }
+  .d68-grade { padding: 0 6px; border-radius: 5px; font-size: 11.5px; font-weight: 900; background: var(--gold-soft); color: var(--gold-2); border: 1px solid var(--line-2); }
+  /* 카운터 상성 바 (편집 평가 점수 차이) */
+  .counter-row .ct-bar { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 8px; margin-top: 5px; }
+  .counter-row .ct-diff { font-size: 11.5px; font-weight: 900; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .counter-row .ct-diff.is-up { color: var(--teal); }
+  .counter-row .ct-diff.is-down { color: var(--red); }
+  .counter-row .ct-diff.is-even { color: var(--text-3); }
+  .d68-counter-sum { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+  .d68-counter-sum span { padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 800; border: 1px solid var(--line); background: var(--panel-2); color: var(--text-2); }
+  .d68-counter-sum .is-hard { color: var(--red); }
+  .d68-counter-sum .is-easy { color: var(--teal); }
+  @media (max-width: 700px) {
+    .d68-kpi { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    .d68-mod { grid-template-columns: minmax(0,1fr); }
+    .d68-rune { grid-template-columns: minmax(0,1fr); }
+    .d68-skill .s-pri { width: 84px; }
+    .d68-step { min-width: 66px; }
+    .d68-step .st-icons img, .d68-step .st-icons .lol-img-fb { width: 36px; height: 36px; }
+  }
+  .d68-rune { margin-bottom: 8px; }
+  .d68-path { margin-bottom: 10px; }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -1010,7 +1300,7 @@
     <div>
       <p class="eyebrow">리그 오브 레전드 · 증바람 ARAM MAYHEM · 26.24</p>
       <h1>챔피언 <em>티어 · 빌드 · 카운터</em></h1>
-      <p class="lede">챔피언 티어·점수·1순위 증강을 카드에서 바로 비교하고, 증강 3택은 비교기로 고르세요.</p>
+      <p class="lede">챔피언 고르고 → 추천 빌드·증강 확인 → 팀 조합·리롤 판단까지, 증바람 한 판 준비를 이 화면에서 끝내세요.</p>
       <details class="nx-intro-more">
         <summary>점수·티어는 NEXA 에디터 평가 · 공식 승률 아님 — 자세히</summary>
         <p>포지션·티어로 챔피언을 좁히고, 행을 눌러 빌드·추천 룬·카운터를 확인하세요. 게임에 뜬 증강 3개를 넣으면 추천 순위와 이유가 바로 나옵니다.</p>
@@ -1024,8 +1314,17 @@
   <main class="content" id="main">
     <section class="view" id="view-mayhem" role="tabpanel" aria-labelledby="tab-mayhem">
 
+      <!-- 068-D 첫 화면 핵심 흐름: 선택 → 빌드·증강 → 팀·리롤 -->
+      <div class="card" data-068d="flow">
+        <div class="d068-steps" role="group" aria-label="증바람 한 판 준비 순서">
+          <button type="button" class="d068-step" id="d068-step-pick" onclick="d068Jump('d068-anchor-pick')"><em>1</em><span><b>챔피언 선택</b><small id="d068-step-pick-sub">아래 카드에서 고르세요</small></span></button>
+          <button type="button" class="d068-step" id="d068-step-build" onclick="d068Jump('d068-anchor-build')"><em>2</em><span><b>추천 빌드 · 증강 3택</b><small id="d068-step-build-sub">챔피언을 고르면 열립니다</small></span></button>
+          <button type="button" class="d068-step" id="d068-step-team" onclick="d068Jump('d068-anchor-team')"><em>3</em><span><b>팀 조합 · 리롤 판단</b><small id="d068-step-team-sub">우리 팀 5명을 넣어 진단</small></span></button>
+        </div>
+      </div>
+
       <!-- 1) 챔피언 선택(초상화·이름·티어·핵심 아이템) → 2) 증강 3택 비교 -->
-      <div class="card champ-pick">
+      <div class="card champ-pick" id="d068-anchor-pick">
         <div class="card-head">
           <h2>증바람 챔피언 선택</h2>
           <span class="hint hide-sm">초상화=비교기 담기 · 상세=빌드·룬·카운터</span>
@@ -1037,11 +1336,13 @@
                    aria-autocomplete="list" aria-label="챔피언 검색" autocomplete="off"
                    placeholder="챔피언 검색 — mundo, ㅈㅋㅅ, 애쉬"
                    oninput="onChampInput(this.value)" onkeydown="onChampKey(event)" onblur="closeComboSoon('champ')">
+            <button type="button" class="d068-clear" id="champ-q-clear" onclick="clearChampSearch()" aria-label="챔피언 검색 지우기" hidden>✕</button>
             <ul class="combo-list" id="champ-list" role="listbox" aria-label="챔피언 검색 결과" hidden></ul>
           </div>
         </div>
-        <div class="filter-bar" role="group" aria-label="챔피언 포지션·티어 필터">
-          <div class="chips" id="pos-filters" role="group" aria-label="포지션 필터"></div>
+        <div class="filter-bar" role="group" aria-label="챔피언 역할군·포지션·티어 필터">
+          <div class="chips" id="role-filters" role="group" aria-label="역할군 필터 — 증바람 역할 기준"></div>
+          <div class="chips" id="pos-filters" role="group" aria-label="솔로 포지션 필터"></div>
           <div class="chips" id="tier-filters" role="group" aria-label="티어 필터"></div>
           <div class="chips sort-chips" id="sort-chips" role="group" aria-label="챔피언 정렬"></div>
           <span class="filter-count" id="filter-count" role="status" aria-live="polite"></span>
@@ -1050,6 +1351,15 @@
         <ul class="champ-grid" id="champ-grid" aria-label="증바람 챔피언 목록 — 초상화를 누르면 비교기에 담깁니다"></ul>
         <p class="item-live" id="cp-item-live" role="status" aria-live="polite"></p>
         <p class="cp-note">카드=비교기 담기 · 상세=빌드·룬·카운터 · 아이템=이름 확인. 검색·필터·정렬은 아래 티어표와 공유합니다.</p>
+      </div>
+
+      <!-- 068-D 챔피언 선택 → 추천 빌드·증강 흐름 패널 (기존 편집 데이터 재사용) -->
+      <div class="card" data-068d="champ-flow" id="d068-anchor-build">
+        <div class="card-head">
+          <h2>선택 챔피언 · 추천 빌드와 증강</h2>
+          <span class="hint hide-sm">편집 추천 · 실경기 표본 없음</span>
+        </div>
+        <div class="d068-flow" id="d068-flow" aria-live="polite"></div>
       </div>
 
       <div class="card cmp-card">
@@ -1121,33 +1431,81 @@
             <input id="champ-filter" type="search" placeholder="챔피언 · 초성 · 영문 (ㅇㅅ, ㅈㅋㅅ, mundo)" aria-label="티어표 챔피언 검색" autocomplete="off">
           </label>
         </div>
+        <p class="tier-legend" aria-label="티어 배지 범례"><span class="tier splus">S+</span><span class="tier s">S</span><span class="tier a">A</span><span>편집 추천 티어 · 행을 누르면 상세</span></p>
         <p class="table-note" id="table-note">챔피언 24명 기준 · 정렬: 에디터 추천순(티어 → 추천 점수) · NEXA 평가 점수 = 추천 증강 상위 3개 점수 평균(100점 만점) · 실경기 승률 아님</p>
         <div class="rows-head" aria-hidden="true"><span>#</span><span></span><span>챔피언 · 포지션</span><span>티어</span><span class="h-sc">NEXA 평가 점수</span><span class="h-mod">밸런스 보정</span><span class="h-aug">1순위 증강</span><span></span></div>
         <div class="rows" id="tier-rows"></div>
+      </div>
+
+      <!-- 068-D 팀 조합 진단 + 리롤 판단 카드 (가이드 탭 도구와 같은 선택 상태 공유) -->
+      <div class="card" data-068d="team" id="d068-anchor-team">
+        <div class="card-head">
+          <h2>팀 조합 진단 · 리롤 판단</h2>
+          <span class="hint">편집 진단 · 24챔피언 풀 기준 · 최대 5명</span>
+        </div>
+        <div class="d068-teamgrid">
+          <div class="d068-teamcol">
+            <b>우리 팀 넣기 <span class="b067-count" id="d068-team-count" role="status" aria-live="polite">0/5 선택</span></b>
+            <div class="b067-champs" id="d068-team-champs" role="group" aria-label="팀 챔피언 선택 — 최대 5명"></div>
+            <div class="b067-diag" id="d068-team-diag" aria-live="polite">챔피언을 골라 보세요. 앞줄·지속딜·광역/포킹·유틸 커버리지를 진단합니다.</div>
+            <div class="b067-actions">
+              <button type="button" class="b067-btn" onclick="d068AddPickToTeam()">선택 챔피언 넣기</button>
+              <button type="button" class="b067-btn" onclick="b067TeamExample()">예시 조합 넣기</button>
+              <button type="button" class="b067-btn" onclick="b067TeamClear()">선택 비우기</button>
+            </div>
+          </div>
+          <div class="d068-teamcol">
+            <b>리롤 판단 카드</b>
+            <div class="d068-verdict" id="d068-reroll" aria-live="polite">챔피언을 고르고 우리 팀을 넣으면 유지·벤치·리롤 중 어디부터 볼지 알려줍니다. (편집 판단)</div>
+            <div class="b067-actions" role="group" aria-label="내 챔피언 숙련도">
+              <button type="button" class="d068-btn" id="d068-fam-yes" aria-pressed="false" onclick="d068SetFamiliar(true)">손에 익은 챔피언</button>
+              <button type="button" class="d068-btn" id="d068-fam-no" aria-pressed="false" onclick="d068SetFamiliar(false)">처음 잡는 챔피언</button>
+            </div>
+            <ol class="d068-rules">
+              <li>팀에 없는 역할(앞줄·지속딜·유틸)부터 확인</li>
+              <li>벤치에 그 역할이 있으면 교체가 리롤보다 예측 가능</li>
+              <li>그래도 역할이 겹치면 그때 리롤 고려</li>
+            </ol>
+            <div class="b067-actions">
+              <button type="button" class="b067-btn" onclick="setTab('guide')">리롤·운영 가이드 자세히</button>
+            </div>
+          </div>
+        </div>
+        <p class="gd-src">역할 커버리지는 챔피언 역할군 기준 편집 진단입니다. 실경기 승률 예측이 아니며, 부족한 역할의 후보는 같은 24챔피언 풀에서 티어·편집 점수 순으로 제안합니다.</p>
       </div>
     </section>
 
 
     <section class="view" id="view-roster" role="tabpanel" aria-labelledby="tab-roster" hidden>
       <div class="card">
-        <div class="card-head"><h2>전체 챔피언 도감</h2><span class="hint" id="roster-count">Riot Data Dragon 불러오는 중…</span></div>
+        <div class="card-head"><h2>전체 챔피언 도감</h2><span class="hint" id="roster-count" role="status" aria-live="polite">Riot Data Dragon 불러오는 중…</span></div>
         <div class="filters">
           <div class="chips" id="roster-filters" role="group" aria-label="챔피언 역할 필터"></div>
           <label class="sortsel"><span>정렬</span>
             <select id="roster-sort" onchange="setRosterSort(this.value)" aria-label="도감 정렬 기준">
-              <option value="name">이름순</option><option value="diff">난이도 낮은순</option>
+              <option value="name">이름순</option><option value="personal">즐겨찾기·최근 먼저</option>
+              <option value="diff">난이도 낮은순</option>
               <option value="atk">공격 높은순</option><option value="def">방어 높은순</option>
               <option value="mag">마법 높은순</option>
             </select>
           </label>
-          <label class="search"><span aria-hidden="true">⌕</span>
-            <input id="roster-q" type="search" placeholder="챔피언 · 초성 · 영문 (아트록스, ㅇㅌㄹㅅ, aatrox)" aria-label="전체 챔피언 검색" autocomplete="off" oninput="onRosterQ(this.value)">
-          </label>
+          <div class="search rd-search-wrap"><span aria-hidden="true">⌕</span>
+            <input id="roster-q" type="search" role="combobox" aria-expanded="false" aria-controls="roster-suggest" aria-autocomplete="list" placeholder="챔피언 · 초성 · 영문 (아트록스, ㅇㅌㄹㅅ, aatrox)" aria-label="전체 챔피언 검색" autocomplete="off" oninput="onRosterQ(this.value)" onfocus="onRosterFocus()" onblur="onRosterBlur()" onkeydown="onRosterKey(event)">
+            <button type="button" class="rd-q-clear" id="roster-q-clear" hidden aria-label="검색어 지우기" onclick="clearRosterPart('q')">×</button>
+            <ul class="combo-list rd-suggest" id="roster-suggest" role="listbox" aria-label="챔피언 검색 자동완성" hidden></ul>
+          </div>
+        </div>
+        <div class="rd-filter2">
+          <span class="rd-f2-label">난이도</span>
+          <div class="chips" id="roster-diff-filters" role="group" aria-label="챔피언 난이도 필터"></div>
+          <div class="chips" id="roster-fav-filter" role="group" aria-label="즐겨찾기 필터"></div>
+          <div class="rd-active" id="roster-active" aria-label="적용 중인 필터"></div>
+          <span class="rd-kbd-hint"><kbd>/</kbd> 검색 · <kbd>↑</kbd><kbd>↓</kbd> 자동완성 · 카드에서 방향키 이동</span>
         </div>
         <div class="rd-personal" id="roster-personal"></div>
         <div id="roster-detail"></div>
         <div id="roster-compare"></div>
-        <div class="roster-grid" id="roster-grid" aria-label="전체 챔피언 목록"></div>
+        <div class="roster-grid" id="roster-grid" aria-label="전체 챔피언 목록" onkeydown="onRosterGridKey(event)"></div>
         <p class="cp-note">Riot Data Dragon(패치 <span id="roster-ver">26.24</span>) 기준 · 난이도/공/방/마는 0~10 공식 지표 · 스킬·스탯은 챔피언을 누르면 공식 챔피언별 상세 JSON을 불러옵니다 · 티어 배지는 빌드·룬·카운터 준비된 24챔피언 · 즐겨찾기·최근 본 챔피언은 이 기기에만 저장됩니다.</p>
       </div>
     </section>
@@ -1227,11 +1585,16 @@
           </label>
           <label class="search">
             <span aria-hidden="true">⌕</span>
-            <input id="solo-q" type="search" placeholder="챔피언 · 카운터 검색 (말파이트, ahri)" aria-label="솔로 랭크 챔피언 검색" autocomplete="off">
+            <input id="solo-q" type="search" placeholder="챔피언 · 카운터 · 초성 검색 (말파이트, ㅇㄹ, ahri)" aria-label="솔로 랭크 챔피언 검색" autocomplete="off">
           </label>
           <span class="hint" id="solo-count" role="status" aria-live="polite"></span>
           <button type="button" class="btn btn-mini" id="solo-reset" onclick="resetSoloFilters()" hidden>초기화</button>
         </div>
+        <div class="solo-tools" data-068b="solo-tools">
+          <div class="chips" id="solo-sort-chips" role="group" aria-label="솔로 랭크 정렬 칩"></div>
+          <div class="chips" id="solo-tier-filters" role="group" aria-label="편집 티어 필터"></div>
+        </div>
+        <div class="solo-cross" id="solo-cross" role="status" aria-live="polite"></div>
         <div class="srow srow-head" id="solo-head" style="background:var(--panel-2)">
           <span class="rk">#</span><span></span><span class="hint">챔피언</span><span class="hint">PS 점수</span>
           <span class="cells" style="font-size:11.5px">승률 · 픽률 · 밴율</span><span class="n">표본</span>
@@ -1239,7 +1602,7 @@
         <div id="solo-rows"></div>
         <p class="data-note" id="solo-data-note">
           열 정의: <b>PS 점수</b> LOL.PS 자체 지표(높을수록 상위) · <b>승률·픽률·밴율</b> LOL.PS 집계 · <b>표본</b> 집계 경기 수.
-          조건: 에메랄드+ · 한국 · 탑 · 26.24. 카운터·한줄 팁은 NEXA 편집입니다. 원본과 다른 값이 보이면 <button type="button" class="report-inline" onclick="openReport()">오류 제보</button>로 알려 주세요.
+          조건: 에메랄드+ · 한국 · 탑 · 26.24. 바는 승률만 % 그대로(50% 눈금), PS·픽률·밴율은 1위·최고값 대비입니다. 카운터·한줄 팁은 NEXA 편집입니다. 원본과 다른 값이 보이면 <button type="button" class="report-inline" onclick="openReport()">오류 제보</button>로 알려 주세요.
         </p>
       </div>
     </section>
@@ -1474,11 +1837,14 @@
   var POSITIONS = ['전체', '탑', '정글', '미드', '원딜', '서폿'];
   var POS_SLUG = { '탑': 'top', '정글': 'jungle', '미드': 'mid', '원딜': 'adc', '서폿': 'support' };
   var TIER_FILTERS = ['전체', 'S+', 'S', 'A'];
+  /* 068-D 증바람 역할군 필터 (솔로 포지션 필터와 별개) */
+  var ROLE_FILTERS = ['전체', '원딜', '메이지', '탱커', '전사', '서포터', '암살자'];
+  var ROLE_SLUG = { '원딜': 'marksman', '메이지': 'mage', '탱커': 'tank', '전사': 'fighter', '서포터': 'support', '암살자': 'assassin' };
   var AUG_CATS = ['전체', '피해량', '속도', '보조', '저항', '일반', '퀘스트'];
   var state = {
     tab: 'mayhem', pick: null, picks: [null, null, null], openSlot: null, champq: '',
     role: '전체', pos: '전체', tierF: '전체', q: '', grade: '전체', augq: '', sort: 'tier', build: 'base',
-    augSort: 'pick', augCat: '전체', soloQ: '', soloSort: 'ps', soloPos: 'top',
+    augSort: 'pick', augCat: '전체', soloQ: '', soloSort: 'ps', soloPos: 'top', soloTierF: '전체',
     modal: null, opener: null, reportChamp: null, peekItem: null, augHighlight: true
   };
 
@@ -1570,6 +1936,7 @@
     var tab = name || state.tab;
     var parts = [];
     if (tab === 'mayhem') {
+      if (state.role !== '전체' && ROLE_SLUG[state.role]) parts.push('role-' + ROLE_SLUG[state.role]);
       if (state.pos !== '전체' && POS_SLUG[state.pos]) parts.push('pos-' + POS_SLUG[state.pos]);
       var cmp = comparePart();
       if (cmp) parts.push(cmp);
@@ -1584,6 +1951,7 @@
     } else if (tab === 'solo') {
       if (state.soloPos !== 'top') parts.push('pos-' + state.soloPos);
       if (state.soloSort !== 'ps') parts.push('sort-' + state.soloSort);
+      if (state.soloTierF !== '전체') parts.push('tier-' + state.soloTierF.toLowerCase());
       if (norm(state.soloQ)) parts.push('q-' + encodeURIComponent(String(state.soloQ).trim()));
     }
     return tabHash(tab) + (parts.length ? '/' + parts.join('/') : '');
@@ -1647,7 +2015,8 @@
       var key = part.slice(0, dash), val = part.slice(dash + 1);
       try { val = decodeURIComponent(val); } catch (e) {}
       if (tab === 'mayhem') {
-        if (key === 'pos') { for (var p in POS_SLUG) if (POS_SLUG[p] === val) state.pos = p; }
+        if (key === 'role') { for (var r in ROLE_SLUG) if (ROLE_SLUG[r] === val) state.role = r; }
+        else if (key === 'pos') { for (var p in POS_SLUG) if (POS_SLUG[p] === val) state.pos = p; }
         else if (key === 'tier') state.tierF = val === 'splus' ? 'S+' : val.toUpperCase();
         else if (key === 'sort' && ['tier', 'score', 'name'].indexOf(val) !== -1) state.sort = val;
         else if (key === 'q') { state.q = val; state.champq = val; }
@@ -1660,6 +2029,7 @@
       } else if (tab === 'solo') {
         if (key === 'pos' && ['top', 'jungle', 'mid', 'adc', 'support'].indexOf(val) !== -1) state.soloPos = val;
         else if (key === 'sort' && ['ps', 'win', 'pick', 'ban', 'tier', 'name'].indexOf(val) !== -1) state.soloSort = val;
+        else if (key === 'tier' && ['S', 'A', 'B'].indexOf(val.toUpperCase()) !== -1) state.soloTierF = val.toUpperCase();
         else if (key === 'q') state.soloQ = val;
       }
     }
@@ -1671,6 +2041,8 @@
       var el = document.getElementById(pairs[i][0]);
       if (el && el.value !== pairs[i][1]) el.value = pairs[i][1];
     }
+    var clearBtn = document.getElementById('champ-q-clear');
+    if (clearBtn) clearBtn.hidden = !norm(state.q);
     var sels = [['sort-select', state.sort], ['aug-sort', state.augSort], ['solo-sort', state.soloSort]];
     for (var j = 0; j < sels.length; j++) {
       var sel = document.getElementById(sels[j][0]);
@@ -1881,6 +2253,13 @@
     syncHash();
     var first = document.getElementById('aug-q-0');
     if (first) first.focus();
+  }
+  function clearChampSearch() {
+    state.q = ''; state.champq = '';
+    syncFilterInputs();
+    renderChampGrid(); renderTiers(); renderFilters(); syncHash();
+    var input = document.getElementById('champ-q');
+    if (input) input.focus();
   }
   function focusChampSearch() {
     var input = document.getElementById('champ-q');
@@ -2210,7 +2589,8 @@
   /* 052-A: 검색·포지션·티어 필터는 챔피언 그리드와 티어표가 공유한다 */
   function filteredChamps() {
     return D.champs.filter(function (c) {
-      return (state.pos === '전체' || (c.positions || []).indexOf(state.pos) !== -1)
+      return (state.role === '전체' || c.role === state.role)
+        && (state.pos === '전체' || (c.positions || []).indexOf(state.pos) !== -1)
         && (state.tierF === '전체' || c.tier === state.tierF)
         && hits(state.q, champCandidates(c));
     });
@@ -2224,9 +2604,21 @@
     });
   }
   function filtersActive() {
-    return state.pos !== '전체' || state.tierF !== '전체' || !!norm(state.q);
+    return state.role !== '전체' || state.pos !== '전체' || state.tierF !== '전체' || !!norm(state.q);
   }
   function renderFilters() {
+    var roleBox = document.getElementById('role-filters');
+    if (roleBox) {
+      var rhtml = '';
+      for (var ri = 0; ri < ROLE_FILTERS.length; ri++) {
+        var rn = ROLE_FILTERS[ri] === '전체' ? D.champs.length
+          : D.champs.filter(function (c) { return c.role === ROLE_FILTERS[ri]; }).length;
+        rhtml += '<button type="button" class="chip" aria-pressed="' + (state.role === ROLE_FILTERS[ri])
+          + '" onclick="setRole(\'' + ROLE_FILTERS[ri] + '\')">'
+          + (ROLE_FILTERS[ri] === '전체' ? '역할 전체' : ROLE_FILTERS[ri]) + '<small>' + rn + '</small></button>';
+      }
+      roleBox.innerHTML = rhtml;
+    }
     var posBox = document.getElementById('pos-filters');
     if (posBox) {
       var html = '';
@@ -2244,7 +2636,7 @@
         var label = TIER_FILTERS[t] === '전체' ? '티어 전체' : TIER_FILTERS[t] + ' 티어';
         var tn = TIER_FILTERS[t] === '전체' ? D.champs.length
           : D.champs.filter(function (c) { return c.tier === TIER_FILTERS[t]; }).length;
-        thtml += '<button type="button" class="chip" aria-pressed="' + (state.tierF === TIER_FILTERS[t]) + '" onclick="setTierF(\'' + TIER_FILTERS[t] + '\')">' + label + '<small>' + tn + '</small></button>';
+        thtml += '<button type="button" class="chip" data-tier="' + TIER_FILTERS[t] + '" aria-pressed="' + (state.tierF === TIER_FILTERS[t]) + '" onclick="setTierF(\'' + TIER_FILTERS[t] + '\')">' + label + '<small>' + tn + '</small></button>';
       }
       tierBox.innerHTML = thtml;
     }
@@ -2272,7 +2664,7 @@
   function setPos(pos) { state.pos = pos; refreshChampViews(); }
   function setTierF(tier) { state.tierF = tier; refreshChampViews(); }
   function resetFilters() {
-    state.pos = '전체'; state.tierF = '전체'; state.q = ''; state.champq = '';
+    state.role = '전체'; state.pos = '전체'; state.tierF = '전체'; state.q = ''; state.champq = '';
     syncFilterInputs();
     refreshChampViews();
   }
@@ -2296,7 +2688,7 @@
         + (sc == null ? '' : ' · NEXA 평가 ' + sc + '점') + ' · 1순위 증강 ' + esc(c.bestAug) + ' · 비교기에 담기"'
         + ' onclick="pickChamp(\'' + c.id + '\')">'
         + '<span class="cp-img"><img src="' + esc(c.square) + '" alt="' + esc(c.name) + ' 초상화" data-fb="' + esc(c.name) + '"'
-        + ' width="72" height="72" loading="lazy" decoding="async"><b class="cp-rank">#' + (i + 1) + '</b><b class="cp-tier">' + esc(c.tier) + '</b></span>'
+        + ' width="72" height="72" loading="lazy" decoding="async"><b class="cp-rank">#' + (i + 1) + '</b><b class="cp-tier" data-tier="' + esc(c.tier) + '">' + esc(c.tier) + '</b></span>'
         + '<span class="cp-nm">' + esc(c.name) + '</span>'
         + '<span class="cp-role">' + esc(posLabel(c)) + ' · ' + esc(c.role) + '</span>'
         + '<span class="cp-meta">' + (sc == null ? '' : '<b>' + sc + '점</b> · ') + esc(c.bestAug) + '</span>'
@@ -2398,6 +2790,7 @@
   function renderTiers() {
     var list = sortChamps(filteredChamps());
     var filterBits = [];
+    if (state.role !== '전체') filterBits.push('역할 ' + state.role);
     if (state.pos !== '전체') filterBits.push('포지션 ' + state.pos);
     if (state.tierF !== '전체') filterBits.push(state.tierF + ' 티어');
     if (norm(state.q)) filterBits.push('검색 “' + String(state.q).trim() + '”');
@@ -2412,15 +2805,21 @@
       return;
     }
     var html = '';
+    var lastTier = null;
     for (var i = 0; i < list.length; i++) {
       var c = list[i];
       var sc = champScore(c);
-      html += '<button type="button" class="row" data-open-champ="' + esc(c.id) + '" onclick="openModal(\'' + c.id + '\', this)" aria-label="' + esc(c.name) + ' 상세 빌드 열기 · 에디터 추천 티어 ' + esc(c.tier) + ' · NEXA 평가 점수 ' + (sc == null ? '없음' : sc + '점') + '">'
+      if (state.sort === 'tier' && state.tierF === '전체' && c.tier !== lastTier) {
+        lastTier = c.tier;
+        var tierN = list.filter(function (x) { return x.tier === c.tier; }).length;
+        html += '<div class="tier-group"><span class="tier ' + (c.tier === 'S+' ? 'splus' : c.tier.toLowerCase()) + '">' + esc(c.tier) + '</span> 티어<small>' + tierN + '명 · 편집 추천</small></div>';
+      }
+      html += '<button type="button" class="row" data-rank="' + (i + 1) + '" data-open-champ="' + esc(c.id) + '" onclick="openModal(\'' + c.id + '\', this)" aria-label="' + esc(c.name) + ' 상세 빌드 열기 · 에디터 추천 티어 ' + esc(c.tier) + ' · NEXA 평가 점수 ' + (sc == null ? '없음' : sc + '점') + '">'
         + '<span class="rk">' + (i + 1) + '</span>'
         + '<img class="pf" src="' + esc(c.square) + '" alt="" data-fb="' + esc(c.name) + '" width="40" height="40" loading="lazy" decoding="async">'
         + '<span class="nm"><strong>' + esc(c.name) + '</strong><small><span class="pos-tag">' + esc(posLabel(c)) + '</span> ' + esc(c.role) + ' · 증강 ' + Object.keys(c.augScores || {}).length + '종 평가</small></span>'
-        + '<span class="tier ' + (c.tier === 'S+' ? 'splus' : c.tier === 'S' ? 's' : 'a') + '" title="에디터 추천 티어">' + esc(c.tier) + '</span>'
-        + '<span class="wr"><b>' + (sc == null ? '—' : sc + '점') + '</b><span class="bar is-teal"><i style="width:' + (sc == null ? 0 : Math.min(100, Math.max(0, (sc - 80) * 5))) + '%"></i></span></span>'
+        + '<span class="tier ' + (c.tier === 'S+' ? 'splus' : c.tier.toLowerCase()) + '" title="에디터 추천 티어">' + esc(c.tier) + '</span>'
+        + '<span class="wr"><b>' + (sc == null ? '—' : sc + '점') + '</b><span class="bar is-teal" title="100점 만점 기준"><i style="width:' + (sc == null ? 0 : Math.min(100, Math.max(0, sc))) + '%"></i></span></span>'
         + '<span class="mods">' + modChips(c.mod) + '</span>'
         + '<span class="augcell"><span class="aug-tag">' + esc(c.bestAug) + '</span>'
         + (scoreOf(c, c.bestAug) == null ? '' : '<span class="aug-score">' + scoreOf(c, c.bestAug) + '점</span>') + '</span>'
@@ -2661,7 +3060,7 @@
       : ['ps', 'tier', 'name'].indexOf(sort) !== -1;
   }
   function resetSoloFilters() {
-    state.soloQ = ''; state.soloSort = 'ps'; state.soloPos = 'top';
+    state.soloQ = ''; state.soloSort = 'ps'; state.soloPos = 'top'; state.soloTierF = '전체';
     var q = document.getElementById('solo-q'); if (q) q.value = '';
     var sel = document.getElementById('solo-sort'); if (sel) sel.value = 'ps';
     renderSolo(); syncHash();
@@ -2669,6 +3068,18 @@
   }
   function setSoloPos(pos) {
     state.soloPos = soloPosMeta(pos).key;
+    state.soloTierF = '전체';
+    if (!soloSortValid(state.soloPos, state.soloSort)) state.soloSort = 'ps';
+    renderSolo(); syncHash();
+  }
+  /* 068-B: 편집 티어 필터 + 검색 결과 다른 포지션으로 한 번에 이동(검색어 유지) */
+  function setSoloTierF(tier) {
+    state.soloTierF = ['S', 'A', 'B'].indexOf(tier) !== -1 ? tier : '전체';
+    renderSolo(); syncHash();
+  }
+  function gotoSoloPos(pos) {
+    state.soloPos = soloPosMeta(pos).key;
+    state.soloTierF = '전체';
     if (!soloSortValid(state.soloPos, state.soloSort)) state.soloSort = 'ps';
     renderSolo(); syncHash();
   }
@@ -2685,8 +3096,10 @@
     state.soloPos = meta.key;
     if (!soloSortValid(meta.key, state.soloSort)) state.soloSort = 'ps';
     var all = soloList(meta.key);
+    if (meta.measured) state.soloTierF = '전체';
     var list = soloSortRows(all.filter(function (r) {
-      return hits(state.soloQ, [r.name, r.id, meta.label, r.tier || '', r.counter, r.tip]);
+      return hits(state.soloQ, [r.name, r.id, meta.label, r.tier || '', r.counter, r.tip])
+        && (meta.measured || state.soloTierF === '전체' || r.tier === state.soloTierF);
     }), state.soloSort);
     var chips = document.querySelectorAll('[data-solo-pos]');
     for (var ci = 0; ci < chips.length; ci++) {
@@ -2731,23 +3144,68 @@
     }
     var dnote = document.getElementById('solo-data-note');
     if (dnote) dnote.innerHTML = meta.measured
-      ? '열 정의: <b>PS 점수</b> LOL.PS 자체 지표(높을수록 상위) · <b>승률·픽률·밴율</b> LOL.PS 집계 · <b>표본</b> 집계 경기 수. 조건: 에메랄드+ · 한국 · 탑 · 26.24. 카운터·한줄 팁은 NEXA 편집입니다. 원본과 다른 값이 보이면 <button type="button" class="report-inline" onclick="openReport()">오류 제보</button>로 알려 주세요.'
+      ? '열 정의: <b>PS 점수</b> LOL.PS 자체 지표(높을수록 상위) · <b>승률·픽률·밴율</b> LOL.PS 집계 · <b>표본</b> 집계 경기 수. 조건: 에메랄드+ · 한국 · 탑 · 26.24. 바는 승률만 % 그대로(50% 눈금), PS·픽률·밴율은 1위·최고값 대비입니다. 카운터·한줄 팁은 NEXA 편집입니다. 원본과 다른 값이 보이면 <button type="button" class="report-inline" onclick="openReport()">오류 제보</button>로 알려 주세요.'
       : '열 정의: <b>편집 티어</b> NEXA 편집 추천 등급(S·A·B) · <b>카운터</b> 상대하기 어려운 챔피언(편집) · <b>한줄 팁</b> 운영 요령(편집). 실측 승률·픽률은 수집 전이라 표시하지 않습니다. 다른 값이 보이면 <button type="button" class="report-inline" onclick="openReport()">오류 제보</button>로 알려 주세요.';
     var count = document.getElementById('solo-count');
     if (count) count.textContent = meta.label + ' ' + list.length + '/' + all.length + '명';
     var reset = document.getElementById('solo-reset');
-    if (reset) reset.hidden = !(norm(state.soloQ) || state.soloSort !== 'ps' || state.soloPos !== 'top');
+    if (reset) reset.hidden = !(norm(state.soloQ) || state.soloSort !== 'ps' || state.soloPos !== 'top' || state.soloTierF !== '전체');
+    /* 068-B 바 기준 고정: 필터로 줄어도 길이가 변하지 않게 전체(all) 기준.
+       승률 바만 % 그대로 + 50% 눈금, 픽률·밴율은 전체 최고값 대비. */
     function maxOf(key) {
-      return list.reduce(function (m, r) { return Math.max(m, pctNum(r[key] || 0)); }, 0);
+      return all.reduce(function (m, r) { return Math.max(m, pctNum(r[key] || 0)); }, 0);
     }
     var maxWin = maxOf('win'), maxPick = maxOf('pick'), maxBan = maxOf('ban');
     var topPs = all.reduce(function (m, r) { return Math.max(m, r.ps || 0); }, 0);
-    function cell(label, val, max) {
+    function cell(label, val, max, metric) {
       var v = pctNum(val);
-      var w = max ? Math.max(4, Math.round(v / max * 100)) : 0;
-      return '<span' + (v === max && max > 0 ? ' class="is-top"' : '') + '><span><i>' + label + '</i>' + esc(val) + '</span>'
+      var w = metric === 'win' ? Math.min(100, Math.max(0, v))
+        : (max ? Math.max(4, Math.round(v / max * 100)) : 0);
+      var cls = (v === max && max > 0 ? ' is-top' : '')
+        + (metric === 'win' ? (v >= 50 ? ' is-up' : ' is-down') : '');
+      return '<span data-metric="' + metric + '"' + (cls ? ' class="' + cls.trim() + '"' : '') + '><span><i>' + label + '</i>' + esc(val) + '</span>'
         + '<span class="cbar" aria-hidden="true"><i style="width:' + w + '%"></i></span></span>';
     }
+    /* 068-B 정렬 칩(셀렉트와 같은 state) + 편집 티어 필터 칩 — 모바일 한 손 */
+    var sortChips = document.getElementById('solo-sort-chips');
+    if (sortChips) {
+      var sortOpts = meta.measured
+        ? [['ps', 'PS순'], ['win', '승률순'], ['pick', '픽률순'], ['ban', '밴율순'], ['name', '이름순']]
+        : [['ps', '추천순'], ['tier', '티어순'], ['name', '이름순']];
+      sortChips.innerHTML = sortOpts.map(function (o) {
+        return '<button type="button" class="chip" aria-pressed="' + (state.soloSort === o[0])
+          + '" onclick="setSoloSort(\'' + o[0] + '\')">' + o[1] + '</button>';
+      }).join('');
+    }
+    var tierChips = document.getElementById('solo-tier-filters');
+    if (tierChips) {
+      tierChips.hidden = meta.measured;
+      tierChips.innerHTML = meta.measured ? '' : ['전체', 'S', 'A', 'B'].map(function (t) {
+        var n = t === '전체' ? all.length : all.filter(function (r) { return r.tier === t; }).length;
+        return '<button type="button" class="chip" data-tier="' + t + '" aria-pressed="' + (state.soloTierF === t)
+          + '" onclick="setSoloTierF(\'' + t + '\')">' + (t === '전체' ? '티어 전체' : t + ' 티어') + '<small>' + n + '</small></button>';
+      }).join('');
+    }
+    /* 068-B 검색 연동: 다른 포지션에 같은 챔피언이 있으면 이동 칩으로 안내 */
+    var cross = document.getElementById('solo-cross');
+    var crossHtml = '';
+    if (norm(state.soloQ)) {
+      var found = [];
+      SOLO_POSITIONS.forEach(function (m) {
+        if (m.key === meta.key) return;
+        soloList(m.key).forEach(function (r) {
+          if (hits(state.soloQ, [r.name, r.id])) found.push({ meta: m, r: r });
+        });
+      });
+      if (found.length) {
+        crossHtml = '<span>다른 포지션에도 있어요</span>' + found.slice(0, 6).map(function (f) {
+          return '<button type="button" onclick="gotoSoloPos(\'' + f.meta.key + '\')">'
+            + esc(f.meta.label) + ' · ' + esc(f.r.name)
+            + (f.r.measured ? ' · 실측 ' + f.r.rank + '위' : ' · ' + esc(f.r.tier) + ' 편집') + '</button>';
+        }).join('');
+      }
+    }
+    if (cross) cross.innerHTML = crossHtml;
     var html = '';
     for (var i = 0; i < list.length; i++) {
       var r = list[i];
@@ -2761,20 +3219,28 @@
       if (r.measured) {
         var gap = r.ps - topPs;
         var inner = '<span class="rk">' + r.rank + '</span>' + img + main
-          + '<span class="ps"><b>' + r.ps.toFixed(2) + '</b><span class="bar"><i style="width:' + Math.min(100, Math.max(0, (r.ps - 50) * 14)) + '%"></i></span></span>'
-          + '<span class="cells">' + cell('승', r.win, maxWin) + cell('픽', r.pick, maxPick) + cell('밴', r.ban, maxBan) + '</span>'
+          + '<span class="ps"><b>' + r.ps.toFixed(2) + '</b><span class="bar" title="PS 1위 대비"><i style="width:' + (topPs ? Math.round(r.ps / topPs * 100) : 0) + '%"></i></span></span>'
+          + '<span class="cells">' + cell('승', r.win, maxWin, 'win') + cell('픽', r.pick, maxPick, 'pick') + cell('밴', r.ban, maxBan, 'ban') + '</span>'
           + '<span class="n">' + esc(r.n) + '</span>';
-        html += '<button type="button" class="srow" data-open-champ="' + esc(r.id) + '" data-solo-pos-row="' + meta.key + '" onclick="openSoloDetail(\'' + r.id + '\', this)" aria-label="'
+        html += '<button type="button" class="srow" data-rank="' + r.rank + '" data-open-champ="' + esc(r.id) + '" data-solo-pos-row="' + meta.key + '" onclick="openSoloDetail(\'' + r.id + '\', this)" aria-label="'
           + esc(r.name) + ' 상세 열기 · 탑 ' + r.rank + '위 · PS ' + r.ps.toFixed(2) + ' · 승률 ' + esc(r.win) + ' · 픽률 ' + esc(r.pick) + ' · 밴율 ' + esc(r.ban)
           + ' · 카운터 ' + esc(r.counter) + ' · ' + esc(r.tip) + ' · ' + (gap === 0 ? 'PS 1위' : 'PS 1위와 ' + gap.toFixed(2)) + '">' + inner + '</button>';
       } else {
+        if ((state.soloSort === 'ps' || state.soloSort === 'tier') && state.soloTierF === '전체'
+            && !norm(state.soloQ) && (i === 0 || list[i - 1].tier !== r.tier)) {
+          var gN = list.filter(function (x) { return x.tier === r.tier; }).length;
+          html += '<div class="tier-group"><span class="tier ' + r.tier.toLowerCase() + '">' + esc(r.tier)
+            + '</span> 티어<small>' + gN + '명 · NEXA 편집 추천 · 실측 수치 없음</small></div>';
+        }
         var innerEdit = '<span class="rk">' + r.rank + '</span>' + img + main
-          + '<span class="solo-tier">' + esc(r.tier) + ' 티어<small>편집</small></span>';
-        html += '<button type="button" class="srow is-edit" data-open-champ="' + esc(r.id) + '" data-solo-pos-row="' + meta.key + '" onclick="openSoloDetail(\'' + r.id + '\', this)" aria-label="'
+          + '<span class="solo-tier is-' + r.tier.toLowerCase() + '">' + esc(r.tier) + ' 티어<small>편집</small></span>';
+        html += '<button type="button" class="srow is-edit" data-rank="' + r.rank + '" data-open-champ="' + esc(r.id) + '" data-solo-pos-row="' + meta.key + '" onclick="openSoloDetail(\'' + r.id + '\', this)" aria-label="'
           + esc(r.name) + ' 상세 열기 · ' + meta.label + ' NEXA 편집 추천 ' + esc(r.tier) + ' 티어 ' + r.rank + '번째 · 카운터 ' + esc(r.counter) + ' · ' + esc(r.tip) + '">' + innerEdit + '</button>';
       }
     }
-    if (!html) html = '<p class="empty">조건에 맞는 챔피언이 없습니다. '
+    if (!html) html = '<p class="empty">' + (crossHtml
+        ? '이 포지션엔 없어요. 위 다른 포지션 칩을 눌러 보세요. '
+        : '조건에 맞는 챔피언이 없습니다. ')
       + '<button type="button" class="btn btn-mini" onclick="resetSoloFilters()">필터 초기화</button></p>';
     document.getElementById('solo-rows').innerHTML = html;
   }
@@ -2908,6 +3374,9 @@
 
   function render() {
     renderPick();
+    d068RenderFlow();
+    d068RenderSteps();
+    d068RenderReroll();
     renderSlots();
     updateCompare();
     renderRail();
@@ -2916,6 +3385,229 @@
 
   /* ---------------- 모달 ---------------- */
 
+
+  /* 068-C: 룬 페이지 시각화 — 데이터에 있는 핵심 룬·주/보조 경로만 표시(세부 룬 날조 금지) */
+  var RUNE_PATHS = ['정밀', '지배', '마법', '결의', '영감'];
+  function runePageHtml(c) {
+    var runes = c.runes || {};
+    var html = '<div class="rune-page" role="img" aria-label="주 룬 ' + esc(runes.pri || '미확인')
+      + ', 보조 룬 ' + esc(runes.sec || '미확인') + ', 핵심 룬 ' + esc(runes.key || '미확인') + '">';
+    for (var i = 0; i < RUNE_PATHS.length; i++) {
+      var path = RUNE_PATHS[i];
+      var role = path === runes.pri ? '주 룬' : path === runes.sec ? '보조 룬' : '미사용';
+      var cls = path === runes.pri ? ' is-pri' : path === runes.sec ? ' is-sec' : '';
+      html += '<div class="rune-path' + cls + '" aria-hidden="true"><span class="rp-ico">' + esc(path.charAt(0)) + '</span>'
+        + '<b>' + esc(path) + '</b><span class="rp-role">' + role + '</span></div>';
+    }
+    html += '</div>'
+      + '<div class="keystone-row"><span class="ks-label">핵심 룬</span><span class="ks-name">' + esc(runes.key || '—') + '</span>'
+      + '<span class="ks-note">' + esc(runes.note || '') + '</span></div>'
+      + '<div class="summoner-chips" aria-label="소환사 주문">'
+      + (c.summoners || []).map(function (nm, idx) {
+          return '<span class="summoner-chip"><span>' + (idx === 0 ? 'D' : 'F') + '</span>' + esc(nm) + '</span>';
+        }).join('')
+      + '</div>';
+    return html;
+  }
+  /* 068-C: 카운터 상성 판정 — 편집 카운터 목록에 있을 때만 어려움/수월, 없으면 '목록에 없음' */
+  function counterRelation(c, otherId) {
+    var kinds = ['hard', 'easy'];
+    for (var k = 0; k < kinds.length; k++) {
+      var rows = (c.counters && c.counters[kinds[k]]) || [];
+      for (var i = 0; i < rows.length; i++) {
+        if (rows[i].id === otherId) return { kind: kinds[k], why: rows[i].why || '' };
+      }
+    }
+    return { kind: 'none', why: '' };
+  }
+  function counterSearchResultHtml(c, query) {
+    var q = String(query || '').trim();
+    if (!q) return '';
+    var matches = [];
+    for (var i = 0; i < D.champs.length && matches.length < 6; i++) {
+      var other = D.champs[i];
+      if (other.id === c.id) continue;
+      if (hits(q, [other.name, other.en].concat(other.aliases || []))) matches.push(other);
+    }
+    if (!matches.length) {
+      return '<p class="slot-ref">상세 24챔피언 풀에서 찾지 못했습니다. 이름·초성을 다시 확인해 주세요.</p>';
+    }
+    var html = '';
+    for (var m = 0; m < matches.length; m++) {
+      var o = matches[m];
+      var rel = counterRelation(c, o.id);
+      var badge = rel.kind === 'hard' ? '<span class="rel-badge is-hard">어려움</span>'
+        : rel.kind === 'easy' ? '<span class="rel-badge is-easy">수월</span>'
+        : '<span class="rel-badge is-none">목록에 없음</span>';
+      var desc = rel.kind === 'none'
+        ? esc(c.name) + '의 편집 카운터 목록(어려움/수월 각 3명)에 없는 상대입니다. 상성 우열을 단정하지 않습니다.'
+        : esc(rel.why);
+      html += '<button type="button" class="counter-row" data-open-champ="' + esc(o.id) + '" data-counter-champ="' + esc(o.id) + '"'
+        + ' aria-label="' + esc(o.name) + ' 상세 보기">'
+        + '<img src="' + esc(o.square) + '" alt="" data-fb="' + esc(o.name) + '" width="34" height="34" loading="lazy" decoding="async">'
+        + '<span class="ct-main"><b>' + esc(o.name) + '</b> ' + badge + '<small>' + desc + '</small></span>'
+        + '<span class="row-chev" aria-hidden="true">›</span></button>';
+    }
+    return html;
+  }
+  /* 068-C: 빌드/룬 요약 복사 텍스트 — 화면 데이터 그대로, 수치 추가 없음 */
+  function buildSummaryText(c, b) {
+    var lines = ['[NEXA] ' + c.name + ' 빌드 · ' + b.label + ' (패치 ' + PATCH + ' NEXA 편집 추천)'];
+    if (c.startItems && c.startItems.length) {
+      lines.push('시작: ' + c.startItems.map(function (x) { return x.name; }).join(' + '));
+    }
+    lines.push('코어: ' + b.items.map(function (x) { return x.name; }).join(' → '));
+    if (c.situational && c.situational.length) {
+      lines.push('상황별: ' + c.situational.map(function (x) { return x.when + ' → ' + x.item.name; }).join(' / '));
+    }
+    var runes = c.runes || {};
+    lines.push('룬: ' + (runes.key || '—') + ' (' + (runes.pri || '—') + ' + ' + (runes.sec || '—') + ')'
+      + ' · 소환사 주문: ' + ((c.summoners || []).join(' + ') || '—'));
+    lines.push(shareUrl(c.id, state.build));
+    return lines.join('\n');
+  }
+  function runeSummaryText(c) {
+    var runes = c.runes || {};
+    return '[NEXA] ' + c.name + ' 룬 (패치 ' + PATCH + ' NEXA 편집 추천)\n'
+      + '핵심 룬: ' + (runes.key || '—') + ' · 주 룬 ' + (runes.pri || '—') + ' + 보조 룬 ' + (runes.sec || '—') + '\n'
+      + (runes.note ? runes.note + '\n' : '')
+      + '소환사 주문: ' + ((c.summoners || []).join(' + ') || '—') + '\n'
+      + shareUrl(c.id, state.build);
+  }
+
+  /* ===== 068-A 챔피언 상세: 룬/스펠 실제 아이콘(Data Dragon)·KPI·스킬 표·빌드 경로·상성 바 =====
+     아이콘 경로는 Data Dragon runesReforged.json 의 icon 값(예: perk-images/Styles/7201_Precision.png,
+     Precision/LethalTempo/LethalTempoTemp.png)과 summoner.json 키(SummonerFlash 등) 규칙을 따른다.
+     로드 실패 시 기존 data-fb 대체 타일이 대신 표시된다. 새 수치는 만들지 않는다:
+     순위·점수 차이는 기존 편집 티어·평가 점수에서 계산하고, 보정 바는 기존 보정치 그대로 그린다. */
+  var RUNE_KEY_ICON = {
+    '치명적 속도': 'perk-images/Styles/Precision/LethalTempo/LethalTempoTemp.png',
+    '집중 공격': 'perk-images/Styles/Precision/PressTheAttack/PressTheAttack.png',
+    '정복자': 'perk-images/Styles/Precision/Conqueror/Conqueror.png',
+    '감전': 'perk-images/Styles/Domination/Electrocute/Electrocute.png',
+    '칼날비': 'perk-images/Styles/Domination/HailOfBlades/HailOfBlades.png',
+    '어둠의 수확': 'perk-images/Styles/Domination/DarkHarvest/DarkHarvest.png',
+    '신비로운 유성': 'perk-images/Styles/Sorcery/ArcaneComet/ArcaneComet.png',
+    '콩콩이 소환': 'perk-images/Styles/Sorcery/SummonAery/SummonAery.png',
+    '착취의 손아귀': 'perk-images/Styles/Resolve/GraspOfTheUndying/GraspOfTheUndying.png',
+    '여진': 'perk-images/Styles/Resolve/VeteranAftershock/VeteranAftershock.png'
+  };
+  var RUNE_PATH_ICON = {
+    '정밀': 'perk-images/Styles/7201_Precision.png',
+    '지배': 'perk-images/Styles/7200_Domination.png',
+    '마법': 'perk-images/Styles/7202_Sorcery.png',
+    '결의': 'perk-images/Styles/7204_Resolve.png',
+    '영감': 'perk-images/Styles/7203_Whimsy.png'
+  };
+  var SUMMONER_ICON = {
+    '점멸': 'SummonerFlash', '회복': 'SummonerHeal', '점화': 'SummonerDot',
+    '방어막': 'SummonerBarrier', '순간이동': 'SummonerTeleport', '탈진': 'SummonerExhaust'
+  };
+  function d68TierClass(tier) { return tier === 'S+' ? 'splus' : tier === 'S' ? 's' : 'a'; }
+  function d68Rank(c) {
+    var order = champOrder();
+    for (var i = 0; i < order.length; i++) if (order[i].id === c.id) return i + 1;
+    return null;
+  }
+  function d68Icon(src, name, size) {
+    return '<img src="' + esc(src) + '" alt="" data-fb="' + esc(name) + '" width="' + size + '" height="' + size + '" loading="lazy" decoding="async">';
+  }
+  /* 칼바람 보정 한 줄: 가운데 0 기준 양방향 바. invert=true 면 +가 나쁜 쪽(받는 피해). */
+  function d68ModRow(label, val, invert) {
+    if (val == null || val === '' || val === '미확인') {
+      return '<div class="d68-mod-row"><span class="m-label">' + esc(label) + '</span>'
+        + '<span class="d68-dbar" aria-hidden="true"></span><span class="m-val is-none">미확인</span></div>';
+    }
+    var num = parseFloat(String(val).replace('%', ''));
+    if (isNaN(num)) num = 0;
+    var good = num === 0 ? null : (invert ? num < 0 : num > 0);
+    var cls = num === 0 ? 'is-zero' : good ? 'is-good' : 'is-bad';
+    var pct = Math.min(50, Math.abs(num) / 20 * 50); /* 기존 보정치 범위 ±20 기준 스케일 */
+    var style = num === 0 ? 'left:49%;width:2%'
+      : num > 0 ? 'left:50%;width:' + pct + '%' : 'left:' + (50 - pct) + '%;width:' + pct + '%';
+    return '<div class="d68-mod-row"><span class="m-label">' + esc(label) + '</span>'
+      + '<span class="d68-dbar" aria-hidden="true"><i class="' + cls + '" style="' + style + '"></i></span>'
+      + '<span class="m-val ' + (num === 0 ? 'is-none' : cls) + '">' + esc(val) + '</span></div>';
+  }
+  /* 스킬 표: P/Q/W/E/R 실제 아이콘 + 선마 우선순위(기존 skillOrder 그대로, 레벨별 표는 만들지 않음) */
+  function d68SkillTable(c) {
+    var order = (c.skillOrder && c.skillOrder.order) || [];
+    var pri = {};
+    for (var i = 0; i < order.length; i++) pri[order[i]] = i + 1;
+    var priLabel = { 1: '선마', 2: '두 번째', 3: '세 번째' };
+    function row(key, name, img) {
+      var badge = key === 'P' ? '<span class="d68-pri">패시브</span>'
+        : key === 'R' ? '<span class="d68-pri pr">찍을 때마다</span>'
+        : '<span class="d68-pri' + (pri[key] === 1 ? ' p1' : '') + '">' + esc(priLabel[pri[key]] || '—') + '</span>';
+      return '<tr><td class="s-icon"><div class="spell">' + d68Icon(img, name, 34) + '<b>' + esc(key) + '</b></div></td>'
+        + '<td class="s-name">' + esc(key) + ' · ' + esc(name) + '</td><td class="s-pri">' + badge + '</td></tr>';
+    }
+    var rows = row('P', c.passive.name, c.passive.img);
+    for (var s = 0; s < c.spells.length; s++) rows += row(c.spells[s].key, c.spells[s].name, c.spells[s].img);
+    var steps = order.map(function (key) {
+      var sp = null;
+      for (var j = 0; j < c.spells.length; j++) if (c.spells[j].key === key) sp = c.spells[j];
+      return '<span class="o-step">' + (sp ? d68Icon(sp.img, sp.name, 20) : '') + esc(key) + '</span>';
+    }).join('<span class="o-arrow" aria-hidden="true">›</span>');
+    return '<div class="d68-skill"><div class="d68-skill-head"><b>스킬 순서</b>'
+      + '<span class="d68-order">' + steps + '</span><span class="hint">R은 찍을 수 있을 때마다 우선</span></div>'
+      + '<table aria-label="' + esc(c.name) + ' 스킬과 마스터 순서"><tbody>' + rows + '</tbody></table>'
+      + (c.skillOrder && c.skillOrder.note ? '<p class="d68-skill-note">' + esc(c.skillOrder.note) + '</p>' : '')
+      + '</div>';
+  }
+  /* 빌드 경로: 시작 → 1코어 → 2코어 → 3코어(가변) 한 줄 타임라인 */
+  function d68BuildPath(c, b) {
+    function step(tag, items, cls) {
+      var icons = items.map(function (it) { return d68Icon(it.img, it.name, 42); }).join('');
+      var names = items.map(function (it) { return esc(it.name); }).join(' + ');
+      return '<div class="d68-step' + (cls ? ' ' + cls : '') + '"><span class="st-tag">' + esc(tag) + '</span>'
+        + '<span class="st-icons">' + icons + '</span><span class="st-name">' + names + '</span></div>';
+    }
+    var parts = [];
+    if (c.startItems && c.startItems.length) parts.push(step('시작 아이템', c.startItems, 'is-start'));
+    if (b.items[0]) parts.push(step('1코어', [b.items[0]], ''));
+    if (b.items[1]) parts.push(step('2코어', [b.items[1]], ''));
+    if (b.items[2]) parts.push(step('3코어 · 가변', [b.items[2]], 'is-flex'));
+    return '<div class="d68-path" aria-label="추천 빌드 순서">' + parts.join('<span class="p-arrow" aria-hidden="true">›</span>') + '</div>';
+  }
+  /* 룬·소환사 주문: 핵심 룬 큰 아이콘 + 주/보조 경로 아이콘 + 주문 아이콘 */
+  function d68RuneHtml(c) {
+    var runes = c.runes || {};
+    var keyIcon = RUNE_KEY_ICON[runes.key];
+    var priIcon = RUNE_PATH_ICON[runes.pri];
+    var secIcon = RUNE_PATH_ICON[runes.sec];
+    var summoners = (c.summoners || []).map(function (name) {
+      var key = SUMMONER_ICON[name];
+      var img = key ? d68Icon(D.cdn + '/img/spell/' + key + '.png', name, 30) : '';
+      return '<span class="sp">' + img + esc(name) + '</span>';
+    }).join('');
+    return '<div class="d68-rune"><div class="d68-rune-main">'
+      + '<span class="r-icon">' + (keyIcon ? d68Icon('https://ddragon.leagueoflegends.com/cdn/img/' + keyIcon, runes.key || '핵심 룬', 46) : '') + '</span>'
+      + '<div><small>핵심 룬 · NEXA 편집 추천</small><b>' + esc(runes.key || '—') + '</b>'
+      + (runes.note ? '<p>' + esc(runes.note) + '</p>' : '') + '</div></div>'
+      + '<div class="d68-rune-side"><div class="d68-paths">'
+      + '<span class="rp">' + (priIcon ? d68Icon('https://ddragon.leagueoflegends.com/cdn/img/' + priIcon, runes.pri, 26) : '')
+      + '<span><small>주 룬</small> ' + esc(runes.pri || '—') + '</span></span>'
+      + '<span class="rp-arrow" aria-hidden="true">›</span>'
+      + '<span class="rp">' + (secIcon ? d68Icon('https://ddragon.leagueoflegends.com/cdn/img/' + secIcon, runes.sec, 26) : '')
+      + '<span><small>보조 룬</small> ' + esc(runes.sec || '—') + '</span></span></div>'
+      + '<div class="d68-summoners"><small>소환사 주문</small>' + summoners + '</div>'
+      + '</div></div>';
+  }
+  /* 카운터 상성 바: 실경기 승률이 아니라 기존 NEXA 평가 점수(상위 증강 3개 평균) 차이 */
+  function d68CounterBar(c, other) {
+    var mine = champScore(c);
+    var theirs = champScore(other);
+    if (mine == null || theirs == null) return '';
+    var diff = mine - theirs;
+    var pct = Math.min(50, Math.abs(diff) / 20 * 50);
+    var cls = diff === 0 ? 'is-zero' : diff > 0 ? 'is-good' : 'is-bad';
+    var style = diff === 0 ? 'left:49%;width:2%'
+      : diff > 0 ? 'left:50%;width:' + pct + '%' : 'left:' + (50 - pct) + '%;width:' + pct + '%';
+    var diffCls = diff === 0 ? 'is-even' : diff > 0 ? 'is-up' : 'is-down';
+    return '<span class="ct-bar"><span class="d68-dbar" aria-hidden="true"><i class="' + cls + '" style="' + style + '"></i></span>'
+      + '<span class="ct-diff ' + diffCls + '">평가 ' + mine + ' vs ' + theirs + ' (' + (diff > 0 ? '+' : '') + diff + ')</span></span>';
+  }
   function counterRowsHtml(c, kind) {
     var rows = (c.counters && c.counters[kind]) || [];
     var html = '';
@@ -2926,7 +3618,7 @@
         + ' aria-label="' + esc(other.name) + ' 상세 보기 · ' + (kind === 'hard' ? '상대하기 어려운 챔피언' : '상대하기 수월한 챔피언') + '">'
         + '<img src="' + esc(other.square) + '" alt="" data-fb="' + esc(other.name) + '" width="34" height="34" loading="lazy" decoding="async">'
         + '<span class="ct-main"><b>' + esc(other.name) + '</b> <span class="tier ' + (other.tier === 'S+' ? 'splus' : other.tier === 'S' ? 's' : 'a') + '">' + esc(other.tier) + '</span>'
-        + '<small>' + esc(rows[i].why) + '</small></span><span class="row-chev" aria-hidden="true">›</span></button>';
+        + '<small>' + esc(rows[i].why) + '</small>' + d68CounterBar(c, other) + '</span><span class="row-chev" aria-hidden="true">›</span></button>';
     }
     return html || '<p class="slot-ref">편집 근거를 확인하지 못했습니다.</p>';
   }
@@ -2966,16 +3658,14 @@
       var vb = c.builds[key];
       var vflex = vb.items[2] || null;
       builds += '<button type="button" class="flex-card' + (state.build === key ? ' is-on' : '') + '" aria-pressed="' + (state.build === key) + '"'
-        + ' data-build="' + esc(key) + '" data-build-champ="' + esc(c.id) + '">'
+        + ' data-build="' + esc(key) + '" data-build-champ="' + esc(c.id) + '"'
+        + ' aria-label="' + esc(vb.label) + ' 빌드로 보기">'
         + '<span class="fc-tag">' + esc(vb.label) + '</span>'
-        + (vflex && vflex.img ? '<img src="' + esc(vflex.img) + '" alt="" data-fb="' + esc(vflex.name) + '" width="30" height="30" loading="lazy" decoding="async">' : '')
+        + '<span class="fc-items">' + vb.items.map(function (it) { return d68Icon(it.img, it.name, 28); }).join('') + '</span>'
         + '<span>' + esc(vflex ? vflex.name : '—') + '</span>'
         + '<span class="fc-slot">3코어</span></button>';
     }
-    var spells = '';
-    for (var s = 0; s < c.spells.length; s++) {
-      spells += '<div class="spell"><img src="' + esc(c.spells[s].img) + '" alt="' + esc(c.spells[s].name) + '" width="38" height="38" loading="lazy" decoding="async"><b>' + esc(c.spells[s].key) + '</b></div>';
-    }
+    /* 068-A/C 통합: C 빌드 단계 UI가 쓰는 첫 2코어·3코어 HTML (A 타임라인과 병행) */
     var coreItems = '';
     for (var ci = 0; ci < Math.min(2, b.items.length); ci++) {
       var coreItem = b.items[ci];
@@ -2996,7 +3686,10 @@
       augRows += '<button type="button" class="augrow" data-aug-use="' + esc(augTop[a][0]) + '" data-aug-champ="' + esc(c.id) + '"'
         + ' aria-label="' + esc(augTop[a][0]) + ' — ' + esc(c.name) + '와 함께 3택 비교기에 넣기">'
         + '<span class="mono" style="color:var(--text-3)">' + (a + 1) + '</span>'
-        + '<span>' + esc(augTop[a][0]) + '</span>'
+        + '<span class="a-main"><span class="a-name">' + esc(augTop[a][0])
+        + '<span class="d68-grade">' + esc(gradeOf(augTop[a][1])) + '</span></span>'
+        + (c.augWhy && c.augWhy[augTop[a][0]] ? '<span class="a-why">' + esc(firstSentence(c.augWhy[augTop[a][0]])) + '</span>' : '')
+        + '</span>'
         + '<span class="bar"><i style="width:' + Math.max(10, Math.min(100, Math.round((augTop[a][1] - 70) / 30 * 100))) + '%"></i></span>'
         + '<em>' + augTop[a][1] + '</em></button>';
     }
@@ -3007,7 +3700,7 @@
       + '<img src="' + esc(c.splash) + '" alt="' + esc(c.name) + ' 스플래시" loading="lazy" decoding="async">'
       + '<button type="button" class="m-close" data-close="1" aria-label="닫기">✕</button>'
       + '<div class="m-title"><img src="' + esc(c.square) + '" alt="" width="46" height="46">'
-      + '<div><h3 id="m-title">' + esc(c.name) + '</h3><small>' + esc(c.title) + ' · ' + esc(posLabel(c)) + ' · ' + esc(c.role) + ' · ' + esc(c.tier) + ' · 에디터 추천 티어</small></div></div></div>'
+      + '<div><h3 id="m-title">' + esc(c.name) + ' <span class="tier ' + d68TierClass(c.tier) + '">' + esc(c.tier) + '</span></h3><small>' + esc(c.title) + ' · ' + esc(posLabel(c)) + ' · ' + esc(c.role) + ' · 에디터 추천 티어</small></div></div></div>'
       + '<div class="m-body">'
       + '<div class="m-actions"><button type="button" class="btn btn-mini" data-copy-link="' + esc(c.id) + '">🔗 링크 복사</button>'
       + '<span class="m-url" title="이 챔피언 상세로 바로 열리는 주소">' + esc(share) + '</span>'
@@ -3016,41 +3709,81 @@
       + '<button type="button" data-sec="overview">개요</button><button type="button" data-sec="build">빌드</button>'
       + '<button type="button" data-sec="rune">추천 룬</button><button type="button" data-sec="aug">증강 순위</button>'
       + '<button type="button" data-sec="counter">카운터</button></nav>'
-      + '<section class="m-sec" id="m-sec-overview"><h4>개요</h4>'
-      + '<div class="ov-grid"><div><b>' + esc(c.tier) + '</b><span>에디터 추천 티어</span></div>'
-      + '<div><b>' + (sc == null ? '—' : sc + '점') + '</b><span>NEXA 평가 점수</span></div>'
-      + '<div><b>' + esc(posLabel(c)) + '</b><span>포지션 · ' + esc(c.role) + '</span></div>'
-      + '<div><b style="font-size:12px">' + esc(c.bestAug) + '</b><span>1순위 증강(편집)</span></div></div>'
-      + '<div class="spells" style="margin-top:10px"><div class="spell"><img src="' + esc(c.passive.img) + '" alt="' + esc(c.passive.name) + '" width="38" height="38" loading="lazy" decoding="async"><b>P</b></div>'
-      + spells + '<span class="spell-names">' + c.spells.map(function (x) { return esc(x.name); }).join(' · ') + '</span></div>'
-      + (c.skillOrder ? '<div class="detail-box"><b>스킬 순서</b><span class="skill-order">' + esc((c.skillOrder.order || []).join(' → ')) + '</span><small>' + esc(c.skillOrder.note || '') + '</small></div>' : '')
+      + '<section class="m-sec" id="m-sec-overview"><h4>개요 · 핵심 지표</h4>'
+      + '<div class="d68-kpi">'
+      + '<div><span class="k-label">에디터 추천 티어</span><span class="k-val"><span class="tier ' + d68TierClass(c.tier) + '">' + esc(c.tier) + '</span></span>'
+      + '<span class="k-sub">상세 ' + D.champs.length + '명 중 ' + (d68Rank(c) || '—') + '위 · 티어·평가 순</span></div>'
+      + '<div><span class="k-label">NEXA 평가 점수</span><span class="k-val">' + (sc == null ? '—' : sc + '점') + '</span>'
+      + (sc == null ? '' : '<span class="bar" aria-hidden="true"><i style="width:' + Math.max(0, Math.min(100, sc)) + '%"></i></span>')
+      + '<span class="k-sub">상위 추천 증강 3개 평균 · 실경기 승률 아님</span></div>'
+      + '<div><span class="k-label">1순위 증강(편집)</span><span class="k-val" style="font-size:13.5px">' + esc(c.bestAug) + '</span>'
+      + '<span class="k-sub">' + (c.augScores[c.bestAug] != null ? '추천 점수 ' + c.augScores[c.bestAug] + ' · ' + esc(gradeOf(c.augScores[c.bestAug])) + '등급' : '편집 추천') + '</span></div>'
+      + '<div><span class="k-label">핵심 룬(편집)</span><span class="k-val" style="font-size:13.5px">' + esc(runes.key || '—') + '</span>'
+      + '<span class="k-sub">' + esc(runes.pri || '—') + ' › ' + esc(runes.sec || '—') + ' · ' + esc((c.summoners || []).join(' · ') || '—') + '</span></div>'
+      + '</div>'
+      + '<div class="d68-glance">'
+      + '<span><b>' + esc(posLabel(c)) + '</b>' + ((c.positions || []).indexOf(c.role) === -1 ? ' ' + esc(c.role) : '') + '</span>'
+      + (c.skillOrder && c.skillOrder.order && c.skillOrder.order[0] ? '<span>스킬 선마 <b>' + esc(c.skillOrder.order[0]) + '</b></span>' : '')
+      + '<span>칼바람 보정 <b>' + esc(c.nerf || '보정 미확인') + '</b></span>'
+      + (c.counters && c.counters.hard && c.counters.hard[0] && byId(c.counters.hard[0].id)
+          ? '<span class="is-warn">주의 카운터 <b>' + esc(byId(c.counters.hard[0].id).name) + '</b></span>' : '')
+      + '</div>'
+      + d68SkillTable(c)
       + (c.mayhemTip ? '<div class="detail-box"><b>증바람 팁 · NEXA 편집 추천</b><small>' + esc(c.mayhemTip) + '</small></div>' : '')
-      + '<div class="mod-grid" style="margin-top:10px"><div><span>가하는 피해</span><b>' + esc(c.mod.dealt || '미확인') + '</b></div><div><span>받는 피해</span><b>' + esc(c.mod.taken || '미확인') + '</b></div>'
-      + '<div><span>스킬 가속</span><b>' + esc(c.mod.haste || '미확인') + '</b></div><div><span>회복·보호막</span><b>' + esc(c.mod.heal || '미확인') + '</b></div></div>'
-      + '<p class="sec-note">칼바람 밸런스 보정치입니다(미확인은 아직 대조 전). 점수·티어·빌드·룬·스킬 순서·카운터·팁은 패치 26.24 기준 NEXA 편집 추천이며 실경기 승률이 아닙니다.</p></section>'
-      + '<section class="m-sec" id="m-sec-build"><h4>추천 빌드</h4><div class="build-wrap">'
-      + '<div><div class="bd-head"><b>첫 2코어</b><span>' + esc(b.label) + ' 기준 · 순서가 고정인 두 칸</span></div><div class="tree">' + coreItems + '</div></div>'
-      + '<div><div class="bd-head"><b>3코어 · 상황별 가변</b><span>상대 조합·고른 증강에 따라 바꾸는 칸</span></div><div class="tree is-flex">' + flexHtml + '</div>'
+      + '<div class="d68-mod" aria-label="칼바람 밸런스 보정치">'
+      + d68ModRow('가하는 피해', c.mod.dealt || '미확인', false)
+      + d68ModRow('받는 피해', c.mod.taken || '미확인', true)
+      + d68ModRow('스킬 가속', c.mod.haste || '미확인', false)
+      + d68ModRow('회복·보호막', c.mod.heal || '미확인', false)
+      + '</div>'
+      + '<p class="sec-note">칼바람 밸런스 보정치입니다(미확인은 아직 대조 전, 바는 ±20 기준). 점수·티어·빌드·룬·스킬 순서·카운터·팁은 패치 26.24 기준 NEXA 편집 추천이며 실경기 승률이 아닙니다.</p></section>'
+      + '<section class="m-sec" id="m-sec-build"><h4>추천 빌드 · 구매 순서</h4>'
+      + d68BuildPath(c, b)
+      + '<div class="bpath">'
+      + (c.startItems && c.startItems.length
+        ? '<div class="bstage"><span class="bstage-num" aria-hidden="true">1</span><div class="bstage-card">'
+          + '<div class="bstage-head"><b>시작 아이템</b><span>게임 시작에 먼저 사는 칸 · NEXA 편집 추천</span></div>'
+          + '<div class="bstage-items">'
+          + c.startItems.map(function (si) { return '<span class="tree-item"><img src="' + esc(si.img) + '" alt="' + esc(si.name) + '" width="40" height="40" loading="lazy" decoding="async"><span>' + esc(si.name) + '</span></span>'; }).join('<span class="arrow" aria-hidden="true">+</span>')
+          + '</div></div></div>' : '')
+      + '<div class="bstage is-core"><span class="bstage-num" aria-hidden="true">2</span><div class="bstage-card">'
+      + '<div class="bstage-head"><b>첫 2코어</b><span>' + esc(b.label) + ' 기준 · 순서대로 고정</span></div>'
+      + '<div class="bstage-items">' + coreItems + '</div></div></div>'
+      + '<div class="bstage is-flex"><span class="bstage-num" aria-hidden="true">3</span><div class="bstage-card">'
+      + '<div class="bstage-head"><b>3코어 · 가변</b><span>고른 증강·상대 조합에 따라 바꾸는 칸 — 아래 카드로 빌드 전환</span></div>'
+      + '<div class="bstage-items">' + flexHtml + '</div>'
       + '<div class="flex-grid">' + builds + '</div>'
-      + '<p class="slot-ref">카드를 누르면 그 증강 빌드의 첫 2코어·3코어로 바뀌고 주소(#champ=' + esc(c.id.toLowerCase()) + '/build-…)도 함께 바뀝니다.</p></div>'
-      + (c.startItems && c.startItems.length ? '<div><div class="bd-head"><b>시작 아이템</b><span>NEXA 편집 추천 · 패치 26.24</span></div><div class="tree">'
-        + c.startItems.map(function (si) { return '<span class="tree-item"><img src="' + esc(si.img) + '" alt="' + esc(si.name) + '" width="40" height="40" loading="lazy" decoding="async"><span>' + esc(si.name) + '</span></span>'; }).join('')
-        + '</div></div>' : '')
-      + (c.situational && c.situational.length ? '<div><div class="bd-head"><b>상황별 아이템</b><span>상대 조합에 따라 코어 뒤에 고르는 칸</span></div><div class="sit-list">'
-        + c.situational.map(function (sr) { return '<div class="sit-row"><img src="' + esc(sr.item.img) + '" alt="' + esc(sr.item.name) + '" width="32" height="32" loading="lazy" decoding="async"><b>' + esc(sr.item.name) + '</b><span>' + esc(sr.when) + '</span></div>'; }).join('')
-        + '</div></div>' : '')
-      + '</div></section>'
-      + '<section class="m-sec" id="m-sec-rune"><h4>추천 룬 · 소환사 주문</h4><div class="rune-grid">'
-      + '<div class="rune-cell"><span>핵심 룬</span><b>' + esc(runes.key || '—') + '</b><small>' + esc(runes.note || '') + '</small></div>'
-      + '<div class="rune-cell"><span>주 룬 / 보조 룬</span><b>' + esc(runes.pri || '—') + ' / ' + esc(runes.sec || '—') + '</b>'
-      + '<small>소환사 주문: ' + esc((c.summoners || []).join(' · ') || '—') + '</small></div></div>'
-      + '<p class="sec-note">솔로 랭크 기준 NEXA 편집 추천입니다(실경기 표본 아님). 증바람에서는 고른 증강과 역할이 겹치는지 확인하세요.</p></section>'
+      + '<p class="slot-ref">빌드 변형 카드를 누르면 위 순서가 그 빌드로 바뀌고 주소(#champ=' + esc(c.id.toLowerCase()) + '/build-…)도 함께 바뀝니다.</p></div></div>'
+      + (c.situational && c.situational.length
+        ? '<div class="bstage"><span class="bstage-num" aria-hidden="true">4</span><div class="bstage-card">'
+          + '<div class="bstage-head"><b>상황별 아이템</b><span>지금 상대가 어떤지 고르면 맞는 아이템을 짚어 드립니다</span></div>'
+          + '<div class="sit-chips" role="group" aria-label="상대 상황 고르기">'
+          + c.situational.map(function (sr, si2) { return '<button type="button" class="sit-chip" aria-pressed="false" data-sit="' + si2 + '">' + esc(sr.when) + '</button>'; }).join('')
+          + '</div><div class="sit-list">'
+          + c.situational.map(function (sr, si2) { return '<div class="sit-row" data-sit-row="' + si2 + '"><img src="' + esc(sr.item.img) + '" alt="' + esc(sr.item.name) + '" width="32" height="32" loading="lazy" decoding="async"><b>' + esc(sr.item.name) + '</b><span>' + esc(sr.when) + '</span></div>'; }).join('')
+          + '</div><p class="sit-pick" data-sit-pick="1" role="status" aria-live="polite">상황을 고르면 코어 뒤에 올릴 아이템 하나를 추천합니다. 여러 상황이 겹치면 더 급한 쪽(먼저 죽는 원인)부터 막으세요.</p>'
+          + '</div></div>' : '')
+      + '</div><div class="copy-row"><button type="button" class="btn btn-mini" data-copy-build="1">빌드 요약 복사</button>'
+      + '<span class="copy-note" data-copy-build-note="1" role="status" aria-live="polite"></span></div></section>'
+      + '<section class="m-sec" id="m-sec-rune"><h4>추천 룬 · 소환사 주문</h4>'
+      + d68RuneHtml(c)
+      + runePageHtml(c)
+      + '<div class="copy-row"><button type="button" class="btn btn-mini" data-copy-rune="1">룬 요약 복사</button>'
+      + '<span class="copy-note" data-copy-rune-note="1" role="status" aria-live="polite"></span></div>'
+      + '<p class="sec-note">솔로 랭크 기준 NEXA 편집 추천입니다(실경기 표본 아님). 세부 룬은 편집 데이터가 없어 핵심 룬과 주/보조 경로만 표시합니다. 증바람에서는 고른 증강과 역할이 겹치는지 확인하세요.</p></section>'
       + '<section class="m-sec" id="m-sec-aug"><h4>' + esc(c.name) + ' 증강 순위</h4>'
       + '<p class="hint" style="margin-bottom:6px">편집 추천 · 실경기 표본 없음 · 행을 누르면 이 챔피언과 함께 비교기에 들어갑니다</p><div class="auglist">' + augRows + '</div></section>'
-      + '<section class="m-sec" id="m-sec-counter"><h4>카운터 · 상성</h4><div class="counter-grid">'
+      + '<section class="m-sec" id="m-sec-counter"><h4>카운터 · 상성</h4>'
+      + '<div class="counter-search"><label for="counter-q">상대 챔피언으로 찾기</label>'
+      + '<input id="counter-q" type="search" autocomplete="off" placeholder="예: 말파이트 · ㅁㅍㅇㅌ · Malphite" aria-label="상대 챔피언 이름 검색">'
+      + '<div class="counter-result" id="counter-result" role="status" aria-live="polite"></div></div>'
+      + '<div class="d68-counter-sum"><span class="is-hard">어려움 ' + ((c.counters && c.counters.hard) || []).length + '</span>'
+      + '<span class="is-easy">수월 ' + ((c.counters && c.counters.easy) || []).length + '</span>'
+      + '<span>바 = NEXA 평가 점수 차이(편집)</span></div>'
+      + '<div class="counter-grid">'
       + '<div class="counter-col is-hard"><h5>상대하기 어려운 챔피언</h5>' + counterRowsHtml(c, 'hard') + '</div>'
       + '<div class="counter-col is-easy"><h5>상대하기 수월한 챔피언</h5>' + counterRowsHtml(c, 'easy') + '</div></div>'
-      + '<p class="sec-note">같은 24챔피언 풀 안에서 스킬 구성만 보고 매긴 NEXA 편집 판단입니다(실경기 승률·표본 아님). 챔피언을 누르면 그 상세로 이동합니다.</p></section>'
+      + '<p class="sec-note">같은 24챔피언 풀 안에서 스킬 구성만 보고 매긴 NEXA 편집 판단입니다(실경기 승률·표본 아님). 상성 바는 두 챔피언의 NEXA 평가 점수 차이(±20 기준)입니다. 챔피언을 누르면 그 상세로 이동합니다.</p></section>'
       + '<button type="button" class="btn btn-gold btn-wide" data-use="' + esc(c.id) + '">3택 비교기에 이 챔피언 넣기</button>'
       + '<button type="button" class="btn btn-mini" data-report-champ="' + esc(c.id) + '">이 빌드 정보가 틀렸나요? 오류 제보</button>'
       + (function () {
@@ -3099,6 +3832,57 @@
     var counterBtns = box.querySelectorAll('[data-counter-champ]');
     for (var cb = 0; cb < counterBtns.length; cb++) {
       counterBtns[cb].addEventListener('click', function () { openModal(this.getAttribute('data-counter-champ'), state.opener); });
+    }
+    /* 068-C: 상황 선택 · 빌드/룬 복사 · 카운터 검색 */
+    var sitChips = box.querySelectorAll('[data-sit]');
+    for (var st = 0; st < sitChips.length; st++) {
+      sitChips[st].addEventListener('click', function () {
+        var idx = Number(this.getAttribute('data-sit'));
+        var rows = box.querySelectorAll('[data-sit-row]');
+        var chips = box.querySelectorAll('[data-sit]');
+        for (var r2 = 0; r2 < rows.length; r2++) {
+          if (Number(rows[r2].getAttribute('data-sit-row')) === idx) rows[r2].classList.add('is-on');
+          else rows[r2].classList.remove('is-on');
+        }
+        for (var c2 = 0; c2 < chips.length; c2++) {
+          chips[c2].setAttribute('aria-pressed', String(Number(chips[c2].getAttribute('data-sit')) === idx));
+        }
+        var pick = box.querySelector('[data-sit-pick]');
+        var sr = (c.situational || [])[idx];
+        if (pick && sr) pick.innerHTML = '<b>' + esc(sr.when) + '</b>이면 코어 뒤에 <b>' + esc(sr.item.name) + '</b>부터 올리세요.';
+      });
+    }
+    var copyBuildBtns = box.querySelectorAll('[data-copy-build]');
+    for (var cpb = 0; cpb < copyBuildBtns.length; cpb++) {
+      copyBuildBtns[cpb].addEventListener('click', function () {
+        copyText(buildSummaryText(c, b), function () {
+          var note = box.querySelector('[data-copy-build-note]');
+          if (note) note.textContent = '복사됨';
+          showToast(c.name + ' 빌드 요약을 복사했습니다.');
+        });
+      });
+    }
+    var copyRuneBtns = box.querySelectorAll('[data-copy-rune]');
+    for (var cpr = 0; cpr < copyRuneBtns.length; cpr++) {
+      copyRuneBtns[cpr].addEventListener('click', function () {
+        copyText(runeSummaryText(c), function () {
+          var note = box.querySelector('[data-copy-rune-note]');
+          if (note) note.textContent = '복사됨';
+          showToast(c.name + ' 룬 요약을 복사했습니다.');
+        });
+      });
+    }
+    var counterQ = box.querySelector('#counter-q');
+    if (counterQ) {
+      counterQ.addEventListener('input', function () {
+        var out = box.querySelector('#counter-result');
+        if (!out) return;
+        out.innerHTML = counterSearchResultHtml(c, counterQ.value);
+        var btns = out.querySelectorAll('[data-counter-champ]');
+        for (var qb = 0; qb < btns.length; qb++) {
+          btns[qb].addEventListener('click', function () { openModal(this.getAttribute('data-counter-champ'), state.opener); });
+        }
+      });
     }
     var secBtns = box.querySelectorAll('[data-sec]');
     for (var sb = 0; sb < secBtns.length; sb++) {
@@ -3190,9 +3974,32 @@
   function rosterWriteIds(key, ids){
     try { localStorage.setItem(key, JSON.stringify(ids)); } catch (e) {}
   }
+  /* 068-E: 난이도 구간(Data Dragon info.difficulty 0~10 공식 지표) */
+  var ROSTER_DIFFS = [['전체','',0,10],['쉬움 0–3','easy',0,3],['보통 4–6','mid',4,6],['어려움 7–10','hard',7,10]];
   var roster = { all: null, tag: '', q: '', sort: 'name', loading: false,
+    diff: '', favOnly: false, suggestIdx: -1, suggestIds: [],
     detailId: null, level: 1, detailCache: {}, compare: [],
     fav: rosterReadIds(ROSTER_FAV_KEY), recent: rosterReadIds(ROSTER_RECENT_KEY) };
+  function rosterDiffBand(key){
+    for (var i=0;i<ROSTER_DIFFS.length;i++) if (ROSTER_DIFFS[i][1]===key) return ROSTER_DIFFS[i];
+    return ROSTER_DIFFS[0];
+  }
+  function rosterInDiff(c){
+    if (!roster.diff) return true;
+    var d = (c.info||{}).difficulty;
+    if (d == null) return false;
+    var b = rosterDiffBand(roster.diff);
+    return d >= b[2] && d <= b[3];
+  }
+  function rosterFiltered(){
+    if (!roster.all) return [];
+    return roster.all.filter(function(c){
+      if (roster.tag && (c.tags||[]).indexOf(roster.tag)===-1) return false;
+      if (!rosterInDiff(c)) return false;
+      if (roster.favOnly && roster.fav.indexOf(c.id)===-1) return false;
+      return hits(roster.q,[c.name,c.id,c.title].concat((c.tags||[]).map(rosterTagKo)));
+    });
+  }
   function rosterTagKo(t){ for(var i=0;i<ROSTER_TAGS.length;i++) if(ROSTER_TAGS[i][1]===t) return ROSTER_TAGS[i][0]; return t; }
   function rosterVer(){ return (D && D.version) || '16.24.1'; }
   function rosterById(id){
@@ -3224,12 +4031,190 @@
         : roster.all.length) + '</small>';
       return '<button type="button" class="chip" aria-pressed="'+(roster.tag===t[1])+'" onclick="setRosterTag(\''+t[1]+'\')">'+t[0]+n+'</button>';
     }).join('');
+    /* 068-E 난이도 칩: 개수는 현재 역할 안에서 센다(역할+난이도 조합 결과 예측) */
+    var del=document.getElementById('roster-diff-filters');
+    if (del) {
+      var base = !roster.all ? [] : roster.all.filter(function(c){
+        return !roster.tag || (c.tags||[]).indexOf(roster.tag)!==-1;
+      });
+      del.innerHTML = ROSTER_DIFFS.map(function(b){
+        var n = !roster.all ? '' : '<small>' + base.filter(function(c){
+          var d=(c.info||{}).difficulty; return d!=null && d>=b[2] && d<=b[3];
+        }).length + '</small>';
+        return '<button type="button" class="chip" aria-pressed="'+(roster.diff===b[1])+'" onclick="setRosterDiff(\''+b[1]+'\')">'+b[0]+n+'</button>';
+      }).join('');
+    }
+    var fel=document.getElementById('roster-fav-filter');
+    if (fel) {
+      var favN = roster.all ? roster.fav.filter(function(id){ return !!rosterById(id); }).length : roster.fav.length;
+      fel.innerHTML = '<button type="button" class="chip" aria-pressed="'+roster.favOnly+'" onclick="toggleRosterFavOnly()">★ 즐겨찾기만<small>'+favN+'</small></button>';
+    }
+    renderRosterActive();
+  }
+  /* 068-E 적용 중 필터 요약 칩 — 눌러서 하나씩 해제 */
+  function renderRosterActive(){
+    var el=document.getElementById('roster-active'); if(!el) return;
+    var chips=[];
+    function chip(label, part){
+      chips.push('<span class="rd-active-chip">'+esc(label)
+        +'<button type="button" aria-label="'+esc(label)+' 필터 해제" onclick="clearRosterPart(\''+part+'\')">×</button></span>');
+    }
+    if (norm(roster.q)) chip('검색 “'+String(roster.q).trim()+'”','q');
+    if (roster.tag) chip(rosterTagKo(roster.tag),'tag');
+    if (roster.diff) chip('난이도 '+rosterDiffBand(roster.diff)[0],'diff');
+    if (roster.favOnly) chip('★ 즐겨찾기만','fav');
+    el.innerHTML = chips.length
+      ? chips.join('') + '<button type="button" class="rd-clear" onclick="clearRoster()">전체 초기화</button>'
+      : '';
+    var clr=document.getElementById('roster-q-clear');
+    if (clr) clr.hidden = !norm(roster.q);
   }
   function setRosterTag(t){ roster.tag=t; renderRoster(); }
-  function onRosterQ(v){ roster.q=v; renderRoster(); }
+  function setRosterDiff(v){ roster.diff=v; renderRoster(); }
+  function toggleRosterFavOnly(){ roster.favOnly=!roster.favOnly; renderRoster(); }
+  function onRosterQ(v){ roster.q=v; roster.suggestIdx = norm(v) ? 0 : -1; renderRoster(); renderRosterSuggest(); }
   function setRosterSort(v){ roster.sort=v; renderRoster(); }
-  function clearRoster(){ roster.tag=''; roster.q='';
-    var q=document.getElementById('roster-q'); if(q) q.value=''; renderRoster(); }
+  function clearRoster(){ roster.tag=''; roster.q=''; roster.diff=''; roster.favOnly=false;
+    var q=document.getElementById('roster-q'); if(q) q.value=''; closeRosterSuggest(); renderRoster(); }
+  function clearRosterPart(part){
+    if (part==='q'){ roster.q=''; var q=document.getElementById('roster-q'); if(q){ q.value=''; q.focus(); } closeRosterSuggest(); }
+    else if (part==='tag') roster.tag='';
+    else if (part==='diff') roster.diff='';
+    else if (part==='fav') roster.favOnly=false;
+    renderRoster();
+  }
+
+  /* ----- 068-E 검색 자동완성: 빈 검색어=즐겨찾기·최근 상단, 입력 시 매칭 순위 ----- */
+  function rosterSuggestRows(){
+    if (!roster.all) return { rows: [], total: 0 };
+    if (!norm(roster.q)) {
+      var seen={}, rows=[];
+      roster.fav.concat(roster.recent).forEach(function(id){
+        if (seen[id]) return; seen[id]=1;
+        var c=rosterById(id); if (c) rows.push(c);
+      });
+      return { rows: rows.slice(0,8), total: rows.length };
+    }
+    var q=norm(roster.q);
+    function rank(c){
+      if (norm(c.name).indexOf(q)===0) return 0;
+      if (norm(c.name).indexOf(q)!==-1) return 1;
+      if (norm(c.id).indexOf(q)===0) return 2;
+      if (choseong(c.name).indexOf(q)===0) return 3;
+      if (choseong(c.name).indexOf(q)!==-1) return 4;
+      return 5;
+    }
+    var list=rosterFiltered().slice().sort(function(a,b){
+      var d=rank(a)-rank(b); if (d) return d;
+      var fa=roster.fav.indexOf(a.id), fb=roster.fav.indexOf(b.id);
+      if ((fa===-1)!==(fb===-1)) return fa===-1 ? 1 : -1;
+      var ra=roster.recent.indexOf(a.id), rb=roster.recent.indexOf(b.id);
+      if ((ra===-1)!==(rb===-1)) return ra===-1 ? 1 : -1;
+      return a.name.localeCompare(b.name,'ko');
+    });
+    return { rows: list.slice(0,8), total: list.length };
+  }
+  function rosterMark(name){
+    var q=String(roster.q||'').trim();
+    if (!q) return esc(name);
+    var i=name.toLowerCase().indexOf(q.toLowerCase());
+    if (i===-1) return esc(name);
+    return esc(name.slice(0,i))+'<mark>'+esc(name.slice(i,i+q.length))+'</mark>'+esc(name.slice(i+q.length));
+  }
+  function renderRosterSuggest(){
+    var ul=document.getElementById('roster-suggest');
+    var input=document.getElementById('roster-q');
+    if (!ul || !input) return;
+    var res=rosterSuggestRows();
+    roster.suggestIds=res.rows.map(function(c){ return c.id; });
+    if (roster.suggestIdx >= res.rows.length) roster.suggestIdx=res.rows.length-1;
+    if (!res.rows.length){ closeRosterSuggest(); return; }
+    var ver=rosterVer();
+    ul.innerHTML = res.rows.map(function(c,i){
+      var inf=c.info||{};
+      var tag = roster.fav.indexOf(c.id)!==-1 ? '★ 즐겨찾기'
+        : (roster.recent.indexOf(c.id)!==-1 ? '최근' : '');
+      return '<li class="combo-item'+(roster.suggestIdx===i?' is-active':'')+'" role="option" id="roster-opt-'+c.id+'" aria-selected="'+(roster.suggestIdx===i)+'">'
+        +'<button type="button" tabindex="-1" data-roster-opt="'+c.id+'">'
+        +'<img loading="lazy" decoding="async" width="48" height="48" alt="" src="https://ddragon.leagueoflegends.com/cdn/'+ver+'/img/champion/'+c.image.full+'">'
+        +'<span>'+rosterMark(c.name)+'<small>'+esc(c.id)+' · '+(c.tags||[]).map(rosterTagKo).join(' · ')
+        +' · 난이도 '+(inf.difficulty==null?'-':inf.difficulty)+'</small></span>'
+        +(tag?'<span class="rd-sg-tag">'+tag+'</span>':'')
+        +'</button></li>';
+    }).join('') + (res.total>res.rows.length
+      ? '<li class="rd-sg-more" role="presentation">+'+(res.total-res.rows.length)+'명 더 — 아래 그리드에서 모두 보기</li>' : '');
+    ul.hidden=false;
+    input.setAttribute('aria-expanded','true');
+    if (roster.suggestIdx>=0 && res.rows[roster.suggestIdx])
+      input.setAttribute('aria-activedescendant','roster-opt-'+res.rows[roster.suggestIdx].id);
+    else input.removeAttribute('aria-activedescendant');
+    var btns=ul.querySelectorAll('[data-roster-opt]');
+    for (var k=0;k<btns.length;k++){
+      btns[k].addEventListener('mousedown', function(e){ e.preventDefault(); });
+      btns[k].addEventListener('click', function(){ pickRosterSuggest(this.getAttribute('data-roster-opt')); });
+    }
+    var active=ul.querySelector('.combo-item.is-active');
+    if (active && active.scrollIntoView) active.scrollIntoView({block:'nearest'});
+  }
+  function closeRosterSuggest(){
+    var ul=document.getElementById('roster-suggest');
+    var input=document.getElementById('roster-q');
+    if (ul) ul.hidden=true;
+    if (input){ input.setAttribute('aria-expanded','false'); input.removeAttribute('aria-activedescendant'); }
+    roster.suggestIdx=-1; roster.suggestIds=[];
+  }
+  function pickRosterSuggest(id){
+    var c=rosterById(id); if(!c) return;
+    roster.q=c.name;
+    var q=document.getElementById('roster-q'); if(q) q.value=c.name;
+    closeRosterSuggest(); renderRoster(); openRosterDetail(id);
+  }
+  function onRosterFocus(){ renderRosterSuggest(); }
+  function onRosterBlur(){ setTimeout(closeRosterSuggest, 160); }
+  function onRosterKey(e){
+    if (isComposingEvent(e)) return; /* 한글 조합 중 방향키·Enter는 조합용 */
+    var ul=document.getElementById('roster-suggest');
+    var open = ul && !ul.hidden && roster.suggestIds.length;
+    if (e.key==='ArrowDown' || e.key==='ArrowUp'){
+      e.preventDefault();
+      if (!open){ roster.suggestIdx=0; renderRosterSuggest(); return; }
+      var step=e.key==='ArrowDown'?1:-1, n=roster.suggestIds.length;
+      roster.suggestIdx=((roster.suggestIdx+step)%n+n)%n;
+      renderRosterSuggest();
+    } else if (e.key==='Enter'){
+      if (!open) return;
+      e.preventDefault();
+      pickRosterSuggest(roster.suggestIds[Math.max(0,roster.suggestIdx)]);
+    } else if (e.key==='Escape'){
+      if (open){ e.preventDefault(); closeRosterSuggest(); }
+      else if (norm(roster.q)){ e.preventDefault(); clearRosterPart('q'); }
+    } else if (e.key==='Tab'){
+      closeRosterSuggest();
+    }
+  }
+  /* 068-E 그리드 키보드 이동: 방향키/Home/End로 카드 포커스 이동(열 수는 실제 배치로 계산) */
+  function onRosterGridKey(e){
+    var keys=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'];
+    if (keys.indexOf(e.key)===-1 || isComposingEvent(e)) return;
+    var grid=document.getElementById('roster-grid'); if(!grid) return;
+    var cards=grid.querySelectorAll('.roster-card');
+    if (!cards.length) return;
+    var idx=-1;
+    for (var i=0;i<cards.length;i++) if (cards[i]===document.activeElement) idx=i;
+    if (idx===-1) return;
+    var cols=1, top=cards[0].offsetTop;
+    while (cols<cards.length && cards[cols].offsetTop===top) cols++;
+    var next=idx;
+    if (e.key==='ArrowLeft') next=idx-1;
+    else if (e.key==='ArrowRight') next=idx+1;
+    else if (e.key==='ArrowUp') next=idx-cols;
+    else if (e.key==='ArrowDown') next=idx+cols;
+    else if (e.key==='Home') next=0;
+    else if (e.key==='End') next=cards.length-1;
+    if (next<0 || next>=cards.length) return;
+    e.preventDefault();
+    cards[next].focus();
+  }
   function renderRoster(){
     renderRosterFilters();
     renderRosterPersonal();
@@ -3239,16 +4224,22 @@
     var g=document.getElementById('roster-grid'); if(!g) return;
     if(!roster.all){ g.innerHTML='<p class="cp-empty">전체 챔피언 불러오는 중…</p>'; return; }
     var ver=rosterVer();
-    var list=roster.all.filter(function(c){
-      if(roster.tag && (c.tags||[]).indexOf(roster.tag)===-1) return false;
-      return hits(roster.q,[c.name,c.id,c.title].concat((c.tags||[]).map(rosterTagKo)));
-    });
+    var list=rosterFiltered();
     /* 065-B: 공식 지표(info 0~10) 정렬 — 이름순이 기본, 동률은 이름순. */
     var infoKey={diff:'difficulty',atk:'attack',def:'defense',mag:'magic'}[roster.sort];
     if(infoKey) list=list.slice().sort(function(a,b){
       var d=((a.info||{})[infoKey]||0)-((b.info||{})[infoKey]||0);
       if(roster.sort!=='diff') d=-d;
       return d || a.name.localeCompare(b.name,'ko');
+    });
+    /* 068-E 즐겨찾기·최근 먼저: 즐겨찾기 순서 → 최근 순서 → 이름순 */
+    if(roster.sort==='personal') list=list.slice().sort(function(a,b){
+      function key(c){
+        var f=roster.fav.indexOf(c.id); if(f!==-1) return f;
+        var r=roster.recent.indexOf(c.id); if(r!==-1) return 100+r;
+        return 1000;
+      }
+      return (key(a)-key(b)) || a.name.localeCompare(b.name,'ko');
     });
     var cnt=document.getElementById('roster-count');
     if(cnt) cnt.textContent='전체 '+roster.all.length+'명 중 '+list.length+'명 · Data Dragon '+ver;
@@ -3257,17 +4248,45 @@
       var has = byId(c.id);
       var inf = c.info||{};
       var fav = roster.fav.indexOf(c.id) !== -1;
-      return '<button type="button" class="roster-card" onclick="openRosterDetail(\''+c.id+'\')" aria-label="'+esc(c.name)+' 상세'
+      var diff = inf.difficulty;
+      var band = diff==null ? '' : (diff<=3 ? '' : (diff<=6 ? ' is-mid' : ' is-hard'));
+      function apt(label, v){ return label+' <b>'+(v==null?'-':v)+'</b>'; }
+      return '<button type="button" class="roster-card" data-roster-card="'+c.id+'" onclick="openRosterDetail(\''+c.id+'\')" aria-label="'+esc(c.name)+' 상세'
+        +' · '+(c.tags||[]).map(rosterTagKo).join(' ')
+        +' · 난이도 '+(diff==null?'미확인':diff)+' · 공격 '+(inf.attack==null?'-':inf.attack)
+        +' 방어 '+(inf.defense==null?'-':inf.defense)+' 마법 '+(inf.magic==null?'-':inf.magic)
         +(fav?' · 즐겨찾기':'')
         +(has?' · 에디터 추천 '+esc(has.tier)+' 티어 · 빌드·룬·카운터 있음':'')+'">'
         +'<img loading="lazy" decoding="async" width="120" height="120" alt="" src="https://ddragon.leagueoflegends.com/cdn/'+ver+'/img/champion/'+c.image.full+'">'
-        +'<b>'+esc(c.name)+'</b><span>'+(c.tags||[]).map(rosterTagKo).join(' · ')+'</span>'
-        +'<span class="roster-info">난이도 '+(inf.difficulty==null?'-':inf.difficulty)
-        +' · 공 '+(inf.attack==null?'-':inf.attack)+' 방 '+(inf.defense==null?'-':inf.defense)
-        +' 마 '+(inf.magic==null?'-':inf.magic)+'</span>'
-        +(fav?'<span class="roster-fav">★ 즐겨찾기</span>':'')
+        +'<b>'+esc(c.name)+(fav?' <span class="roster-fav" aria-hidden="true">★</span>':'')+'</b>'
+        +'<span>'+(c.tags||[]).map(rosterTagKo).join(' · ')+'</span>'
+        +'<span class="rd-en">'+esc(c.id)+'</span>'
+        +'<span class="rd-diff'+band+'" aria-hidden="true">난이도<span class="rd-bar"><i style="width:'+(diff==null?0:diff*10)+'%"></i></span>'+(diff==null?'-':diff)+'</span>'
+        +'<span class="rd-apt" aria-hidden="true"><span>'+apt('공',inf.attack)+'</span><span>'+apt('방',inf.defense)+'</span><span>'+apt('마',inf.magic)+'</span></span>'
         +(has?'<span class="roster-badge">'+esc(has.tier)+' 티어 · 상세</span>':'')+'</button>';
-    }).join('') : '<p class="cp-empty">검색 결과가 없어요. <button type="button" class="btn btn-mini" onclick="clearRoster()">필터 초기화</button></p>';
+    }).join('') : rosterEmptyHtml();
+  }
+
+  /* 068-E 빈 결과: 현재 조건을 보여주고 하나씩 완화할 수 있게 */
+  function rosterEmptyHtml(){
+    var conds=[];
+    if (norm(roster.q)) conds.push('검색 “'+esc(String(roster.q).trim())+'”');
+    if (roster.tag) conds.push(esc(rosterTagKo(roster.tag)));
+    if (roster.diff) conds.push('난이도 '+esc(rosterDiffBand(roster.diff)[0]));
+    if (roster.favOnly) conds.push('★ 즐겨찾기만');
+    var btns='';
+    if (norm(roster.q)) btns+='<button type="button" class="btn btn-mini" onclick="clearRosterPart(\'q\')">검색어 지우기</button>';
+    if (roster.diff) btns+='<button type="button" class="btn btn-mini" onclick="clearRosterPart(\'diff\')">난이도 전체로</button>';
+    if (roster.tag) btns+='<button type="button" class="btn btn-mini" onclick="clearRosterPart(\'tag\')">역할 전체로</button>';
+    if (roster.favOnly) btns+='<button type="button" class="btn btn-mini" onclick="clearRosterPart(\'fav\')">즐겨찾기만 해제</button>';
+    btns+='<button type="button" class="btn btn-mini" onclick="clearRoster()">필터 전체 초기화</button>';
+    var favHint = roster.favOnly && !roster.fav.length
+      ? '<p class="rd-empty-hint">아직 즐겨찾기한 챔피언이 없어요. 챔피언 상세에서 ☆ 즐겨찾기를 눌러 보세요.</p>' : '';
+    return '<div class="rd-empty"><b>조건에 맞는 챔피언이 없어요</b>'
+      +(conds.length ? '<span>'+conds.join(' · ')+' 조건이에요. 하나씩 넓혀 보세요.</span>' : '')
+      +favHint
+      +'<p class="rd-empty-hint">초성(ㅇㅌㄹㅅ)·영문명(aatrox)·역할 이름(메이지)으로도 찾을 수 있어요.</p>'
+      +'<div class="rd-empty-btns">'+btns+'</div></div>';
   }
 
   /* ----- 067-D 즐겨찾기 / 최근 본 챔피언 (이 기기 localStorage만) ----- */
@@ -3284,7 +4303,8 @@
     var recent = roster.recent.filter(function(id){ return !!rosterById(id); });
     if(!fav.length && !recent.length){ el.innerHTML=''; return; }
     var html='';
-    if(fav.length) html += '<div class="rd-prow"><b>★ 즐겨찾기</b>' + fav.map(rosterChipHtml).join('') + '</div>';
+    if(fav.length) html += '<div class="rd-prow"><b>★ 즐겨찾기 '+fav.length+'</b>' + fav.slice(0,10).map(rosterChipHtml).join('')
+      + (fav.length>10 ? '<span class="hint">+'+(fav.length-10)+'명 — ★ 즐겨찾기만 필터로 모두 보기</span>' : '') + '</div>';
     if(recent.length) html += '<div class="rd-prow"><b>최근 본 챔피언</b>' + recent.map(rosterChipHtml).join('')
       + '<button type="button" class="rd-clear" onclick="clearRosterRecent()">최근 기록 지우기</button></div>';
     el.innerHTML = html;
@@ -3588,6 +4608,7 @@
     var meta = soloPosOf(id);
     state.soloPos = meta ? meta.key : 'top';
     if (!soloSortValid(state.soloPos, state.soloSort)) state.soloSort = 'ps';
+    state.soloTierF = '전체';
     state.soloQ = (meta && c) ? c.name : '';
     var q = document.getElementById('solo-q'); if (q) q.value = state.soloQ;
     setTab('solo');
@@ -3646,6 +4667,10 @@
   }
   window.loadRoster=loadRoster; window.setRosterTag=setRosterTag; window.onRosterQ=onRosterQ; window.openRosterDetail=openRosterDetail;
   window.setRosterSort=setRosterSort; window.clearRoster=clearRoster;
+  window.setRosterDiff=setRosterDiff; window.toggleRosterFavOnly=toggleRosterFavOnly;
+  window.clearRosterPart=clearRosterPart; window.onRosterFocus=onRosterFocus;
+  window.onRosterBlur=onRosterBlur; window.onRosterKey=onRosterKey;
+  window.onRosterGridKey=onRosterGridKey; window.pickRosterSuggest=pickRosterSuggest;
   window.toggleRosterFav=toggleRosterFav; window.clearRosterRecent=clearRosterRecent;
   window.setRosterLevel=setRosterLevel; window.retryRosterSkills=retryRosterSkills;
   window.toggleRosterCompare=toggleRosterCompare; window.addRosterCompareFromSelect=addRosterCompareFromSelect;
@@ -3680,7 +4705,7 @@
       e.preventDefault(); setTab(TABS[TABS.length - 1], true);
     }
   }
-  function setRole(r) { state.role = r; renderTiers(); }
+  function setRole(r) { state.role = ROLE_FILTERS.indexOf(r) === -1 ? '전체' : r; refreshChampViews(); }
   function setGrade(g) { state.grade = g; renderAugments(); syncHash(); }
   function setAugCat(c) { state.augCat = c; renderAugments(); syncHash(); }
   function setAugSort(v) { state.augSort = v; renderAugments(); syncHash(); }
@@ -3716,6 +4741,7 @@
   window.pickChamp = pickChamp;
   window.toggleItemPeek = toggleItemPeek;
   window.focusChampSearch = focusChampSearch;
+  window.clearChampSearch = clearChampSearch;
   window.toggleTheme = toggleTheme;
   window.setRole = setRole;
   window.setGrade = setGrade;
@@ -3727,6 +4753,8 @@
   window.setAugSort = setAugSort;
   window.setSoloSort = setSoloSort;
   window.setSoloPos = setSoloPos;
+  window.setSoloTierF = setSoloTierF;
+  window.gotoSoloPos = gotoSoloPos;
   window.openSoloDetail = openSoloDetail;
   window.useAugInCompare = useAugInCompare;
   window.copyCompareLink = copyCompareLink;
@@ -3796,16 +4824,30 @@
       return b067ChampBtn(c, String(b067Team.indexOf(c.id) !== -1), "b067TeamToggle('" + c.id + "')");
     }).join('');
     if (count) count.textContent = b067Team.length + '/5 선택';
-    if (!b067Team.length) {
-      diag.innerHTML = '챔피언을 골라 보세요. 앞줄·지속딜·광역/포킹·유틸 커버리지를 진단합니다.';
-      return;
-    }
+    diag.innerHTML = d068DiagHtml();
+    d068RenderTeamSide();
+  }
+  /* 068-D 진단 본문: 축마다 담당 챔피언을 적고, 부족한 축은 풀에서 후보를 제안한다.
+     후보 순서는 기존 편집 티어 → NEXA 평가 점수(둘 다 편집 값)이며 새 수치를 만들지 않는다. */
+  function d068AxisCover(picked, ax) {
+    return picked.filter(function (c) { return ax.roles.indexOf(c.role) !== -1; });
+  }
+  function d068Candidates(ax) {
+    return D.champs.filter(function (c) {
+      return ax.roles.indexOf(c.role) !== -1 && b067Team.indexOf(c.id) === -1;
+    }).sort(function (a, b) {
+      return (tierRank(a.tier) - tierRank(b.tier)) || ((champScore(b) || 0) - (champScore(a) || 0));
+    }).slice(0, 2);
+  }
+  function d068DiagHtml() {
     var picked = D.champs.filter(function (c) { return b067Team.indexOf(c.id) !== -1; });
+    if (!picked.length) return '챔피언을 골라 보세요. 앞줄·지속딜·광역/포킹·유틸 커버리지를 진단합니다.';
     var missing = [];
     var axisHtml = B067_AXES.map(function (ax) {
-      var on = picked.some(function (c) { return ax.roles.indexOf(c.role) !== -1; });
-      if (!on) missing.push(ax);
-      return '<span class="' + (on ? 'is-on' : 'is-off') + '">' + esc(ax.label) + (on ? ' 있음' : ' 없음') + '</span>';
+      var cover = d068AxisCover(picked, ax);
+      if (!cover.length) missing.push(ax);
+      return '<span class="' + (cover.length ? 'is-on' : 'is-off') + '">' + esc(ax.label)
+        + (cover.length ? ' · ' + esc(cover.map(function (c) { return c.name; }).join(', ')) : ' 없음') + '</span>';
     }).join('');
     var roleCount = {};
     picked.forEach(function (c) { roleCount[c.role] = (roleCount[c.role] || 0) + 1; });
@@ -3815,13 +4857,194 @@
     if (missing.length) {
       msg += '부족한 쪽 — ' + esc(missing.map(function (ax) { return ax.fix; }).join(', '))
         + '을(를) 벤치·리롤에서 먼저 찾아보세요.';
+      if (picked.length < 5) {
+        missing.forEach(function (ax) {
+          var cand = d068Candidates(ax);
+          if (!cand.length) return;
+          msg += '<span class="d068-suggest">' + esc(ax.label) + ' 후보(편집 순)'
+            + cand.map(function (c) {
+                return '<button type="button" class="b067-champ" aria-pressed="false" onclick="b067TeamToggle(\'' + c.id + '\')">'
+                  + '<img src="' + esc(c.square) + '" alt="" width="30" height="30" loading="lazy" decoding="async">'
+                  + esc(c.name) + ' <small>' + esc(c.role) + ' · ' + esc(c.tier) + '</small></button>';
+              }).join('') + '</span>';
+        });
+      }
     } else {
       msg += '네 가지 커버리지가 모두 있습니다. 이제 손에 익은 챔피언인지와 증강 방향만 맞추면 됩니다.';
     }
     if (dup.length) msg += ' ' + esc(dup.join('·')) + ' 역할이 겹쳐 한타에서 할 일이 중복될 수 있습니다.';
     msg += ' (편집 진단 · 실경기 승률 예측 아님)';
-    diag.innerHTML = msg;
+    return msg;
   }
+
+  /* 068-D 첫 화면 팀 카드·리롤 판단: 가이드 도구와 같은 b067Team 상태를 공유한다 */
+  var d068Familiar = null;
+  function d068RenderTeamSide() {
+    var box = document.getElementById('d068-team-champs');
+    var diag = document.getElementById('d068-team-diag');
+    var count = document.getElementById('d068-team-count');
+    if (box) {
+      box.innerHTML = D.champs.map(function (c) {
+        return b067ChampBtn(c, String(b067Team.indexOf(c.id) !== -1), "b067TeamToggle('" + c.id + "')");
+      }).join('');
+    }
+    if (count) count.textContent = b067Team.length + '/5 선택';
+    if (diag) diag.innerHTML = d068DiagHtml();
+    d068RenderReroll();
+    d068RenderSteps();
+    var teamBtn = document.getElementById('d068-flow-team-btn');
+    if (teamBtn && state.pick) {
+      var inTeam = b067Team.indexOf(state.pick) !== -1;
+      teamBtn.textContent = inTeam ? '팀 조합에서 빼기' : '팀 조합에 넣기';
+      teamBtn.setAttribute('aria-pressed', String(inTeam));
+    }
+  }
+  function d068SetFamiliar(v) {
+    d068Familiar = d068Familiar === v ? null : v;
+    var yes = document.getElementById('d068-fam-yes');
+    var no = document.getElementById('d068-fam-no');
+    if (yes) yes.setAttribute('aria-pressed', String(d068Familiar === true));
+    if (no) no.setAttribute('aria-pressed', String(d068Familiar === false));
+    d068RenderReroll();
+  }
+  function d068AddPickToTeam() {
+    if (!state.pick) { showToast('먼저 위에서 내 챔피언을 고르세요.'); d068Jump('d068-anchor-pick'); return; }
+    if (b067Team.indexOf(state.pick) === -1) {
+      if (b067Team.length >= 5) { showToast('팀은 최대 5명입니다. 한 명을 먼저 빼세요.'); return; }
+      b067Team.push(state.pick);
+    }
+    b067RenderTeam();
+  }
+  /* 리롤 판단: 역할 커버리지·겹침·숙련도만으로 편집 판단을 낸다(승률·확률 수치 없음) */
+  function d068RenderReroll() {
+    var box = document.getElementById('d068-reroll');
+    if (!box) return;
+    var champ = byId(state.pick);
+    if (!champ) {
+      box.innerHTML = '<b>챔피언부터 고르세요.</b> 위 카드에서 내 챔피언을 고르고 우리 팀을 넣으면 유지·벤치·리롤 중 어디부터 볼지 알려줍니다. (편집 판단)';
+      return;
+    }
+    var picked = D.champs.filter(function (c) { return b067Team.indexOf(c.id) !== -1; });
+    var inTeam = b067Team.indexOf(champ.id) !== -1;
+    if (!picked.length || !inTeam) {
+      box.innerHTML = '<b>' + esc(champ.name) + ' 기준으로는 아직 팀 정보가 없습니다.</b> 아래 버튼으로 내 챔피언을 팀에 넣고 나머지 팀원을 채우면 역할 겹침을 보고 판단합니다. (편집 판단)';
+      return;
+    }
+    var missing = B067_AXES.filter(function (ax) { return !d068AxisCover(picked, ax).length; });
+    var sole = B067_AXES.filter(function (ax) {
+      var cover = d068AxisCover(picked, ax);
+      return cover.length === 1 && cover[0].id === champ.id;
+    });
+    var sameRole = picked.filter(function (c) { return c.role === champ.role; }).length;
+    var verdict, why;
+    if (sole.length) {
+      verdict = '유지 추천';
+      why = esc(champ.name) + '이(가) 팀에서 유일한 ' + esc(sole.map(function (ax) { return ax.label; }).join('·'))
+        + ' 담당입니다. 바꾸면 그 축이 비므로, 티어가 조금 낮아도 유지하는 편이 조합이 무너지지 않습니다.';
+    } else if (sameRole >= 3 && missing.length) {
+      verdict = '벤치 확인 → 그래도 겹치면 리롤';
+      why = esc(champ.role) + ' 역할이 ' + sameRole + '명으로 겹치고 ' + esc(missing.map(function (ax) { return ax.label; }).join('·'))
+        + '이(가) 비어 있습니다. 벤치에 부족한 역할이 있으면 교체부터, 없으면 리롤을 고려하세요.';
+    } else if (d068Familiar === false && missing.length
+        && !missing.some(function (ax) { return ax.roles.indexOf(champ.role) !== -1; })) {
+      verdict = '벤치부터 확인';
+      why = '처음 잡는 챔피언인데 팀에는 ' + esc(missing.map(function (ax) { return ax.label; }).join('·'))
+        + '이(가) 비어 있습니다. 벤치에서 그 역할을 채울 수 있으면 교체가 리롤보다 예측 가능합니다.';
+    } else if (d068Familiar === true) {
+      verdict = '유지 추천';
+      why = '손에 익은 챔피언은 편집 티어 한 단계보다 중요합니다.'
+        + (missing.length ? ' 다만 팀에 ' + esc(missing.map(function (ax) { return ax.label; }).join('·')) + '이(가) 비어 있으니 팀원 교체로 메우는 쪽을 먼저 보세요.' : ' 팀 커버리지도 갖춰져 있습니다.');
+    } else if (missing.length) {
+      verdict = '유지는 무난 · 부족한 역할부터';
+      why = esc(champ.name) + ' 자체는 겹치지 않지만 팀에 ' + esc(missing.map(function (ax) { return ax.label; }).join('·'))
+        + '이(가) 비어 있습니다. 내 리롤보다 벤치·팀원 교체로 그 축을 채우는 쪽이 먼저입니다.';
+    } else {
+      verdict = '유지 추천';
+      why = '역할 겹침 없이 네 가지 커버리지가 갖춰졌습니다. 이제 증강 방향만 챔피언에 맞추면 됩니다.';
+    }
+    box.innerHTML = '<b>' + esc(verdict) + '</b> — ' + why + ' (편집 판단 · 실경기 승률 예측 아님)';
+  }
+
+  /* 068-D 흐름 스트립 상태 + 이동 */
+  function d068Jump(id) {
+    var el = document.getElementById(id);
+    if (el && el.scrollIntoView) el.scrollIntoView({ block: 'start' });
+  }
+  function d068RenderSteps() {
+    var champ = byId(state.pick);
+    var filled = state.picks.filter(Boolean).length;
+    var s1 = document.getElementById('d068-step-pick');
+    var s2 = document.getElementById('d068-step-build');
+    var s3 = document.getElementById('d068-step-team');
+    if (!s1 || !s2 || !s3) return;
+    if (champ) s1.classList.add('is-done'); else s1.classList.remove('is-done');
+    if (filled === 3) s2.classList.add('is-done'); else s2.classList.remove('is-done');
+    if (b067Team.length === 5) s3.classList.add('is-done'); else s3.classList.remove('is-done');
+    document.getElementById('d068-step-pick-sub').textContent = champ
+      ? champ.name + ' · ' + champ.role + ' · ' + champ.tier + ' 티어(편집)' : '아래 카드에서 고르세요';
+    document.getElementById('d068-step-build-sub').textContent = champ
+      ? '추천 빌드·증강 확인 · 3택 ' + filled + '/3' : '챔피언을 고르면 열립니다';
+    document.getElementById('d068-step-team-sub').textContent = b067Team.length
+      ? '팀 ' + b067Team.length + '/5 · 진단·리롤 판단 보기' : '우리 팀 5명을 넣어 진단';
+  }
+
+  /* 068-D 선택 챔피언 패널: 역할 방향·추천 증강 TOP3·빌드 3방향·팁 (기존 편집 데이터만) */
+  function d068UseAug(name) {
+    if (state.picks.indexOf(name) !== -1) { showToast('이미 비교기에 들어 있는 증강입니다: ' + name); return; }
+    var slot = state.picks.indexOf(null);
+    if (slot === -1) { showToast('비교기 3칸이 모두 찼습니다. 칸을 비우고 다시 넣으세요.'); d068Jump('d068-anchor-build'); return; }
+    state.picks[slot] = name;
+    render();
+    syncHash();
+    showToast(name + '을(를) 선택지 ' + (slot + 1) + '에 넣었습니다.');
+  }
+  function d068RenderFlow() {
+    var box = document.getElementById('d068-flow');
+    if (!box) return;
+    var champ = byId(state.pick);
+    if (!champ) {
+      box.innerHTML = '<p class="d068-flow-empty">위 카드에서 챔피언을 고르면 여기에 <b>역할 방향 · 추천 증강 · 빌드 3방향</b>이 바로 열리고, 아래 3택 비교기와 이어집니다. 처음이면 <button type="button" class="btn btn-mini" onclick="loadSample()">예시로 체험</button>부터 보세요.</p>';
+      return;
+    }
+    var top = Object.keys(champ.augScores || {}).map(function (name) {
+      return { name: name, score: champ.augScores[name], aug: augByName(name) };
+    }).filter(function (r) { return typeof r.score === 'number'; })
+      .sort(function (a, b) { return b.score - a.score; }).slice(0, 3);
+    var augHtml = top.map(function (r) {
+      var inPicks = state.picks.indexOf(r.name) !== -1;
+      return '<button type="button" class="d068-aug" aria-pressed="' + inPicks + '" onclick="d068UseAug(\'' + esc(r.name) + '\')"'
+        + ' aria-label="' + esc(r.name) + ' 비교기에 넣기"><span class="opt-dot ' + gradeClass(r.aug ? r.aug.grade : '') + '" aria-hidden="true"></span>'
+        + esc(r.name) + ' <small>' + (r.aug ? esc(r.aug.grade) + ' · ' : '') + '편집 ' + r.score + '점' + (inPicks ? ' · 담김' : '') + '</small></button>';
+    }).join('');
+    var buildKeys = ['base', 'jewel', 'haste'].filter(function (k) { return champ.builds && champ.builds[k]; });
+    var buildHtml = buildKeys.map(function (k) {
+      var b = champ.builds[k];
+      var items = (b.items || []).map(function (it) { return it.name; }).join(' → ');
+      return '<p class="d068-build"><b>' + esc(b.label) + '</b>' + (items ? '<br>' + esc(items) : '') + '</p>';
+    }).join('');
+    var start = (champ.startItems || []).map(function (it) { return it.name || it; }).join(' · ');
+    var inTeam = b067Team.indexOf(champ.id) !== -1;
+    box.innerHTML = '<div class="d068-head"><img src="' + esc(champ.square) + '" alt="" data-fb="' + esc(champ.name) + '" width="44" height="44" loading="lazy" decoding="async">'
+      + '<span><b>' + esc(champ.name) + '</b> <span class="b067-tag">' + esc(champ.tier) + ' 티어 · 편집</span>'
+      + '<small>' + esc(champ.role) + ' · ' + esc(posLabel(champ)) + (champScore(champ) == null ? '' : ' · NEXA 평가 ' + champScore(champ) + '점') + ' · 1순위 증강 ' + esc(champ.bestAug) + '</small></span></div>'
+      + '<p class="d068-dir">' + esc(B067_ROLE_DIR[champ.role] || '') + (champ.mayhemTip ? ' ' + esc(champ.mayhemTip) : '') + '</p>'
+      + '<div class="d068-cols">'
+      + '<div class="d068-box"><b>추천 증강 TOP 3 · 눌러서 비교기에 담기</b><div class="d068-augs">' + augHtml + '</div>'
+      + '<p class="d068-build" style="margin-top:7px">점수는 NEXA 편집 추천이며 실경기 표본이 아닙니다. 게임에 뜬 3택은 아래 비교기에 그대로 넣으세요.</p></div>'
+      + '<div class="d068-box"><b>추천 빌드 방향</b>' + buildHtml
+      + (start ? '<p class="d068-build"><b>시작 아이템</b><br>' + esc(start) + '</p>' : '') + '</div>'
+      + '</div>'
+      + '<div class="d068-actions">'
+      + '<button type="button" class="d068-btn" onclick="openModal(\'' + champ.id + '\', this)">상세 빌드 · 룬 · 카운터</button>'
+      + '<button type="button" class="d068-btn" id="d068-flow-team-btn" aria-pressed="' + inTeam + '" onclick="b067TeamToggle(\'' + champ.id + '\')">' + (inTeam ? '팀 조합에서 빼기' : '팀 조합에 넣기') + '</button>'
+      + '<button type="button" class="d068-btn" onclick="gotoAugRec()">추천 증강 도감에서 보기</button>'
+      + '</div>';
+  }
+  window.d068Jump = d068Jump;
+  window.d068UseAug = d068UseAug;
+  window.d068SetFamiliar = d068SetFamiliar;
+  window.d068AddPickToTeam = d068AddPickToTeam;
+
   function b067TeamToggle(id) {
     var i = b067Team.indexOf(id);
     if (i !== -1) b067Team.splice(i, 1);
