@@ -53,11 +53,19 @@
   /* ---- 통합 검색 오버레이 ---- */
   var overlay = document.querySelector("[data-search-overlay]");
   var lastFocus = null;
+  /* 061-B modal-history: 오버레이가 열린 동안 히스토리 항목을 하나 쌓아
+     뒤로가기가 페이지를 나가지 않고 검색만 닫게 합니다(URL 무변경). */
+  var searchHistOpen = false;
+  var searchPopClosing = false;
 
   function openSearch() {
-    if (!overlay) return;
+    if (!overlay || !overlay.hidden) return;
     lastFocus = document.activeElement;
     overlay.hidden = false;
+    if (!searchHistOpen) {
+      searchHistOpen = true;
+      try { history.pushState({ nexaModal: "search" }, "", location.href); } catch (e) {}
+    }
     document.body.classList.add("is-search-open");
     var input = overlay.querySelector("[data-search-input]");
     if (input) {
@@ -71,7 +79,17 @@
     overlay.hidden = true;
     document.body.classList.remove("is-search-open");
     if (lastFocus && lastFocus.focus) lastFocus.focus();
+    if (searchHistOpen) {
+      searchHistOpen = false;
+      if (!searchPopClosing) { try { history.back(); } catch (e) {} }
+    }
   }
+  if (typeof window.addEventListener === "function") window.addEventListener("popstate", function () {
+    if (!searchHistOpen) return;
+    searchPopClosing = true;
+    closeSearch();
+    searchPopClosing = false;
+  });
 
   Array.prototype.forEach.call(document.querySelectorAll("[data-search-open]"), function (button) {
     button.addEventListener("click", openSearch);
@@ -81,6 +99,8 @@
   });
 
   document.addEventListener("keydown", function (event) {
+    /* 061-B IME: 조합 중 Escape는 조합 취소이므로 오버레이를 닫지 않습니다. */
+    if (event.isComposing || event.keyCode === 229 || event.which === 229) return;
     var tag = (event.target && event.target.tagName) || "";
     var typing = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (event.target && event.target.isContentEditable);
     if (event.key === "/" && !typing) {

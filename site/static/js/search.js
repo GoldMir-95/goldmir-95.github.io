@@ -625,6 +625,9 @@
       runQuery(input.value.trim());
     });
     input.addEventListener("keydown", function (event) {
+      /* 061-B IME: 한글 조합 중 Enter는 조합 확정이므로 결과로 이동하면 안 됩니다.
+         일부 브라우저·IME는 isComposing 대신 keyCode/which 229로만 알려줍니다. */
+      if (event.isComposing || event.keyCode === 229 || event.which === 229) return;
       if (event.key === "ArrowDown") {
         event.preventDefault();
         if (current.length) setActive((active + 1) % current.length);

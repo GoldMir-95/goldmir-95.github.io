@@ -1448,9 +1448,35 @@
     return { count: keys.length, knownCount: knownCount, otherCount: otherCount, games: games };
   }
 
+  /* modal-history:start — 061-B 모달이 열린 동안 히스토리 항목을 하나 쌓아
+     뒤로가기가 페이지를 나가지 않고 모달만 닫게 합니다. URL은 그대로 둬
+     기존 #tab-* 해시 라우팅과 충돌하지 않습니다(arc/silver 패턴 이식). */
+  var modalHistOpen = false;
+  var modalPopClosing = false;
+  function noteModalOpen() {
+    if (modalHistOpen) return;
+    modalHistOpen = true;
+    try { history.pushState({ nexaModal: "codes-reset" }, "", location.href); } catch (e) {}
+  }
+  function noteModalClosed(wasOpen) {
+    if (wasOpen && modalHistOpen) {
+      modalHistOpen = false;
+      if (!modalPopClosing) { try { history.back(); } catch (e) {} }
+    }
+  }
+  window.addEventListener("popstate", function () {
+    if (!modalHistOpen) return;
+    modalPopClosing = true;
+    closeResetDialog(true);
+    modalPopClosing = false;
+  });
+  /* modal-history:end */
+
   function closeResetDialog(restoreFocus) {
     var dlg = document.getElementById("reset-dialog");
+    var wasOpen = !!(dlg && !dlg.hidden);
     if (dlg) dlg.hidden = true;
+    noteModalClosed(wasOpen);
     if (restoreFocus) {
       var btn = document.getElementById("reset-used-btn");
       if (btn && btn.focus) btn.focus();
@@ -1506,6 +1532,7 @@
         filterNotice + " 즐겨찾기·게임 필터·테마 등 다른 개인 설정은 그대로 유지됩니다.";
     }
     dlg.hidden = false;
+    noteModalOpen();
     var cancelBtn = document.getElementById("reset-cancel-btn");
     if (cancelBtn && cancelBtn.focus) cancelBtn.focus();
   };
