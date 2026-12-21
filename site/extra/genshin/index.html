@@ -647,6 +647,36 @@
   .nx-intro-more > p { margin: 4px 0 0; font-size: 12.5px; line-height: 1.65; color: var(--text-2, #444); }
   /* 062-C 밝은 테마 대비: 티어 t1 파스텔(1.42) → AA */
   html[data-theme="light"] .gi-tier.t1 { color: #1d4f8c; border-color: rgba(29, 79, 140, .4); }
+
+  /* 065-D 퀵 진입·카드 퀵 액션 (밝은 심플) */
+  .gi-quick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+  .gi-quick-btn { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px;
+    padding: 9px 8px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel);
+    color: var(--text); font: inherit; font-size: 12.5px; font-weight: 750; cursor: pointer;
+    box-shadow: var(--nx-shadow-card); white-space: nowrap; }
+  .gi-quick-btn:hover { border-color: var(--gold); background: var(--gold-soft); transform: translateY(-1px); }
+  .gi-quick-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .gi-quick-btn .icon { color: var(--gold-2); flex: none; }
+  .gi-quick-n { padding: 1px 7px; border-radius: 999px; background: var(--gold-soft);
+    border: 1px solid var(--gold); color: var(--gold-2); font-size: 11.5px; font-weight: 800; }
+  @media (max-width: 640px) { .gi-quick { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .gi-card { cursor: default; }
+  .gi-card-main { display: flex; flex-direction: column; gap: 7px; width: 100%; padding: 0;
+    border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
+    position: relative; z-index: 1; }
+  .gi-card-main:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-radius: 8px; }
+  .gi-card-actions { display: flex; gap: 6px; position: relative; z-index: 1; }
+  .gi-qa { flex: 1; min-height: 32px; padding: 5px 6px; border-radius: 8px; border: 1px solid var(--line);
+    background: var(--panel-2); color: var(--text-2); font: inherit; font-size: 11.5px; font-weight: 750; cursor: pointer; }
+  .gi-qa:hover { border-color: var(--gold); color: var(--gold-2); }
+  .gi-qa.is-on { border-color: var(--gold); background: var(--gold-soft); color: var(--gold-2); }
+  .gi-owned-toggle { display: inline-flex; align-items: center; gap: 5px; min-height: 32px; padding: 5px 11px;
+    border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--text-2);
+    font: inherit; font-size: 11.5px; font-weight: 750; cursor: pointer; }
+  .gi-owned-toggle.is-on { border-color: var(--gold); background: var(--gold-soft); color: var(--gold-2); }
+  button.gi-pick-item { width: 100%; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+  button.gi-pick-item:hover { border-color: var(--gold); background: var(--gold-soft); }
+  .gi-flash { outline: 2px solid var(--gold); outline-offset: 3px; }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -748,6 +778,22 @@
           <div class="gi-kpi"><b>200</b><span>퓨어 레진 상한</span></div>
           <div class="gi-kpi"><b>7.2</b><span>티어 기준</span></div>
         </div>
+
+        <!-- 065-D 빠른 진입 -->
+        <nav class="gi-quick" aria-label="빠른 진입">
+          <button type="button" class="gi-quick-btn" onclick="switchTab('codes')">
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-gift"></use></svg>리딤 코드<span class="gi-quick-n" id="quick-code-count">–</span>
+          </button>
+          <button type="button" class="gi-quick-btn" onclick="goPickup()">
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-layers"></use></svg>7.3 기원
+          </button>
+          <button type="button" class="gi-quick-btn" onclick="switchTab('reactions')">
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-users"></use></svg>파티 빌더
+          </button>
+          <button type="button" class="gi-quick-btn" onclick="goCharSearch()">
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-search"></use></svg>캐릭터 검색
+          </button>
+        </nav>
       </div>
       <div class="gi-hero-side">
         <div class="gi-version-tag">
@@ -780,6 +826,7 @@
                 <button type="button" id="roster-clear" aria-label="검색어 지우기" hidden onclick="clearRosterSearch()">✕</button>
               </div>
               <span class="gi-count" id="roster-shown">50 / 50</span>
+              <button type="button" class="gi-owned-toggle" id="owned-toggle" aria-pressed="false" onclick="toggleOwnedOnly()">★ 보유만 0</button>
             </div>
 
             <div class="gi-filters" style="margin-top:10px">
@@ -1022,6 +1069,7 @@
               <button type="button" class="gi-btn sm" onclick="copyParty()">
                 <svg class="icon icon--sm" aria-hidden="true"><use href="#i-copy"></use></svg>파티 구성 복사
               </button>
+              <button type="button" class="gi-btn sm" onclick="copyPartyLink()">파티 링크 복사</button>
               <button type="button" class="gi-btn sm" onclick="switchTab('roster')">
                 <svg class="icon icon--sm" aria-hidden="true"><use href="#i-users"></use></svg>도감에서 고르기
               </button>
@@ -1060,6 +1108,7 @@
             <span class="nx-sp">누르면 복사</span>
           </div>
           <div class="nx-cb">
+            <div class="gi-bar" style="margin-bottom:8px"><button type="button" class="gi-btn sm" onclick="copyAllCodes()">활성 코드 전부 복사</button></div>
             <div id="code-active"></div>
             <h3 style="margin:14px 0 7px;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3)">제보만 된 코드 (동작 미확인)</h3>
             <div id="code-soft"></div>
@@ -1145,7 +1194,7 @@
     </div><!-- /.nx-main -->
     <!-- ============================================================= 레일 -->
     <aside class="nx-rail" aria-label="리딤 코드 · 퓨어 레진 · 원소 공명 · 픽업">
-      <section class="nx-card">
+      <section class="nx-card gi-rail-card">
         <div class="gi-rail-head">
           <svg class="icon icon--sm" aria-hidden="true"><use href="#i-gift"></use></svg>
           <h2>활성 리딤 코드</h2>
@@ -1217,7 +1266,7 @@
         </div>
       </section>
 
-      <section class="nx-card">
+      <section class="nx-card" id="rail-pickup">
         <div class="gi-rail-head">
           <svg class="icon icon--sm" aria-hidden="true"><use href="#i-book"></use></svg>
           <h2>7.3 기원</h2>
@@ -1235,16 +1284,16 @@
               <span class="gi-pick-body"><b>다니카</b><span>번개 · 양손검 · 5성 신규</span></span>
               <span class="gi-pick-w">봄의 파도</span>
             </div>
-            <div class="gi-pick-item" style="--el:var(--el-pyro)">
+            <button type="button" class="gi-pick-item" style="--el:var(--el-pyro)" onclick="openChar('nicole')" aria-label="픽업 캐릭터 상세 보기">
               <span class="gi-pick-dot"></span>
               <span class="gi-pick-body"><b>니콜 (복각)</b><span>불 · 법구 · 후반 1/5~</span></span>
               <span class="gi-pick-w">일곱빛 계시</span>
-            </div>
-            <div class="gi-pick-item" style="--el:var(--el-anemo)">
+            </button>
+            <button type="button" class="gi-pick-item" style="--el:var(--el-anemo)" onclick="openChar('varka')" aria-label="픽업 캐릭터 상세 보기">
               <span class="gi-pick-dot"></span>
               <span class="gi-pick-body"><b>바르카 (복각)</b><span>바람 · 양손검 · 후반 1/5~</span></span>
               <span class="gi-pick-w">늑대의 무용담</span>
-            </div>
+            </button>
           </div>
           <p class="gi-note">
             7.3 전반 4성 UP은 알료샤 · 레일라 · 설탕입니다. 두 신규 기원은 천장 횟수를 공유하고, 무기 기원은 따로 셉니다.
@@ -1839,7 +1888,7 @@
   };
 
   /* -------------------------------------------------------------- 도감 렌더 */
-  var state = { q: "", el: "all", role: "all", tier: "all", rar: "all" };
+  var state = { q: "", el: "all", role: "all", tier: "all", rar: "all", ownedOnly: false };
 
   function renderFilterChips() {
     var elBox = document.getElementById("filter-el");
@@ -1891,7 +1940,7 @@
   };
 
   window.resetRoster = function () {
-    state = { q: "", el: "all", role: "all", tier: "all", rar: "all" };
+    state = { q: "", el: "all", role: "all", tier: "all", rar: "all", ownedOnly: false };
     document.getElementById("roster-q").value = "";
     document.getElementById("roster-clear").hidden = true;
     renderFilterChips();
@@ -1918,6 +1967,7 @@
       if (state.role !== "all" && c.role !== state.role) return false;
       if (state.tier !== "all" && c.tier !== state.tier) return false;
       if (state.rar !== "all" && String(c.r) !== state.rar) return false;
+      if (state.ownedOnly && !ownedSet[c.id]) return false;
       return matches(c, state.q);
     });
     list.sort(function (a, b) {
@@ -1936,8 +1986,8 @@
     for (var i = 0; i < list.length; i++) {
       var c = list[i];
       var el = EL[c.el];
-      html += '<button type="button" class="gi-card" style="--el:' + el.color + '" data-id="' + c.id +
-        '" onclick="openChar(\'' + c.id + '\')" aria-label="' + esc(c.ko) + ' 상세 보기">' +
+      html += '<div class="gi-card" style="--el:' + el.color + '" data-id="' + c.id +
+        '"><button type="button" class="gi-card-main" onclick="openChar(\'' + c.id + '\')" aria-label="' + esc(c.ko) + ' 상세 보기">' +
         '<span class="gi-card-top">' +
           portHtml(c) +
           '<span class="gi-card-id"><span class="gi-name">' + esc(c.ko) + "</span>" +
@@ -1950,12 +2000,19 @@
           '<span class="gi-mini">' + c.r + "성</span>" +
           '<span class="gi-mini">' + WP[c.wp] + "</span>" +
         "</span>" +
-      "</button>";
+      "</button>" + cardActionsHtml(c) + "</div>";
     }
     grid.innerHTML = html;
     document.getElementById("roster-empty").hidden = list.length > 0;
     document.getElementById("roster-shown").textContent = list.length + " / " + ROSTER.length;
     document.getElementById("roster-count").textContent = list.length + "명";
+    syncOwnedToggle();
+    if (!list.length && state.ownedOnly && !ownedCount()) {
+      document.getElementById("roster-empty").textContent =
+        "아직 보유 표시가 없어요. 카드의 ★ 보유를 눌러 표시하세요.";
+    } else if (!list.length) {
+      document.getElementById("roster-empty").textContent = "조건에 맞는 캐릭터가 없습니다. 검색어나 필터를 바꿔 보세요.";
+    }
   }
 
   function renderElSummary() {
@@ -2623,6 +2680,98 @@
   };
 
   /* ----------------------------------------------------------- 초기 실행 */
+
+  /* ------------------------------------------------- 065-D 퀵 진입·카드 액션 */
+  var ownedSet = {};
+  (LS.get("gi_owned", []) || []).forEach(function (id) { if (BY_ID[id]) ownedSet[id] = true; });
+  function ownedCount() { return Object.keys(ownedSet).length; }
+  function syncOwnedToggle() {
+    var btn = document.getElementById("owned-toggle");
+    if (!btn) return;
+    btn.classList.toggle("is-on", !!state.ownedOnly);
+    btn.setAttribute("aria-pressed", state.ownedOnly ? "true" : "false");
+    btn.textContent = "★ 보유만 " + ownedCount();
+  }
+  function cardActionsHtml(c) {
+    var inParty = party.indexOf(c.id) >= 0;
+    var owned = !!ownedSet[c.id];
+    return '<span class="gi-card-actions">' +
+      '<button type="button" class="gi-qa' + (inParty ? " is-on" : "") + '" aria-pressed="' + inParty +
+        '" onclick="togglePartyChar(\'' + c.id + '\')" aria-label="' + esc(c.ko) + ' 파티에 넣기/빼기">' +
+        (inParty ? "✓ 파티" : "+ 파티") + "</button>" +
+      '<button type="button" class="gi-qa' + (owned ? " is-on" : "") + '" aria-pressed="' + owned +
+        '" onclick="toggleOwned(\'' + c.id + '\')" aria-label="' + esc(c.ko) + ' 보유 표시">★ 보유</button>' +
+      "</span>";
+  }
+  function partyFilled() { return party.filter(function (id) { return id && BY_ID[id]; }).length; }
+  window.togglePartyChar = function (id) {
+    if (!BY_ID[id]) return;
+    var at = party.indexOf(id);
+    if (at >= 0) {
+      if (4 === 3) party[at] = null; else party.splice(at, 1);
+      showToast(BY_ID[id].ko + " 파티에서 뺐어요 (" + partyFilled() + "/4)");
+    } else if (partyFilled() >= 4) {
+      showToast("파티가 가득 찼어요 · 빌더에서 교체하세요");
+      return;
+    } else {
+      var slot = -1;
+      for (var i = 0; i < 4; i++) { if (!party[i]) { slot = i; break; } }
+      if (slot >= 0) party[slot] = id; else party.push(id);
+      showToast(BY_ID[id].ko + " 파티에 넣었어요 (" + partyFilled() + "/4)");
+    }
+    saveParty(); renderParty(); renderRoster();
+  };
+  window.toggleOwned = function (id) {
+    if (!BY_ID[id]) return;
+    if (ownedSet[id]) delete ownedSet[id]; else ownedSet[id] = true;
+    LS.set("gi_owned", Object.keys(ownedSet));
+    renderRoster();
+  };
+  window.toggleOwnedOnly = function () {
+    state.ownedOnly = !state.ownedOnly;
+    renderRoster();
+    if (state.ownedOnly && !ownedCount()) showToast("카드의 ★ 보유를 눌러 먼저 표시하세요");
+  };
+  window.goPickup = function () {
+    var el = document.getElementById("rail-pickup");
+    if (!el) return;
+    el.scrollIntoView({ behavior: "smooth", block: "center" });
+    el.classList.add("gi-flash");
+    setTimeout(function () { el.classList.remove("gi-flash"); }, 1600);
+  };
+  window.goCharSearch = function () {
+    switchTab("roster");
+    var q = document.getElementById("roster-q");
+    if (q) setTimeout(function () { q.focus(); }, 60);
+  };
+  window.copyAllCodes = function () {
+    var list = CODES_OK.map(function (c) { return c.code; });
+    if (!list.length) { showToast("활성 코드가 없어요"); return; }
+    copyText(list.join("\n"), "활성 코드 " + list.length + "개를 복사했어요");
+  };
+  window.copyPartyLink = function () {
+    var ids = party.filter(function (id) { return id && BY_ID[id]; });
+    if (!ids.length) { showToast("파티가 비어 있어요"); return; }
+    var url = location.origin + location.pathname + "?party=" + ids.join(",") + "#tab-reactions";
+    copyText(url, "파티 링크를 복사했어요 · 열면 같은 편성이 떠요");
+  };
+  function initQuick065() {
+    var n = document.getElementById("quick-code-count");
+    if (n) n.textContent = String(CODES_OK.length);
+    syncOwnedToggle();
+    var m = /[?&]party=([^&#]+)/.exec(location.search || "");
+    if (!m) return;
+    var seen = {}, ids = [];
+    decodeURIComponent(m[1]).split(",").forEach(function (id) {
+      if (BY_ID[id] && !seen[id] && ids.length < 4) { seen[id] = true; ids.push(id); }
+    });
+    if (!ids.length) return;
+    party = 4 === 3 ? normalizeParty(ids) : ids;
+    saveParty(); renderParty(); renderRoster();
+    if (history.replaceState) history.replaceState(null, "", location.pathname + location.search + "#tab-reactions");
+    showToast("링크의 파티를 불러왔어요 (" + ids.length + "/4)");
+  }
+
   function boot() {
     applyTheme(LS.get("gi_theme", "light"));
 
@@ -2635,6 +2784,7 @@
     renderResonanceTable();
     renderRailResonance();
     renderCodes();
+    initQuick065();
 
     var memo = LS.get("gi_memo", "");
     if (memo) document.getElementById("party-memo").value = memo;

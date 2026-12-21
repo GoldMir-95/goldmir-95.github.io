@@ -782,6 +782,24 @@
   .rd-stats b{display:block;font-size:15px}
   @media(max-width:1000px){.roster-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
   @media(max-width:560px){.roster-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:10px}.roster-card img{width:48px;height:48px}}
+
+  /* ===== 065-B 챔피언 탐색: 칩 카운트·정렬 칩·카드 점수/1순위 증강·도감 정렬 (OP.GG식) ===== */
+  .chip small { margin-left: 4px; font-size: 11.5px; font-weight: 800; color: var(--text-3); font-variant-numeric: tabular-nums; }
+  .chip[aria-pressed="true"] small { color: var(--gold-2); }
+  .filter-bar .sort-chips { margin-left: auto; }
+  .filter-bar .filter-reset { margin-left: 0; }
+  .cp-rank { position: absolute; left: 2px; top: 2px; padding: 0 5px; border-radius: 5px;
+    background: rgba(9,20,40,.86); color: #fff; font-size: 11.5px; font-weight: 900; line-height: 1.5; }
+  .cp-meta { font-size: 11.5px; font-weight: 700; color: var(--text-2); line-height: 1.3; overflow-wrap: anywhere; }
+  .cp-meta b { color: var(--gold-2); font-variant-numeric: tabular-nums; }
+  .aug-score { display: block; margin-top: 1px; font-size: 11.5px; font-weight: 700; color: var(--text-3);
+    font-variant-numeric: tabular-nums; }
+  .roster-info { font-variant-numeric: tabular-nums; }
+  .roster-card .roster-badge { color: var(--gold-2); }
+  @media (max-width: 560px) {
+    .filter-bar .sort-chips { margin-left: 0; }
+    .cp-meta { font-size: 11.5px; }
+  }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -828,7 +846,7 @@
     <div>
       <p class="eyebrow">리그 오브 레전드 · 증바람 ARAM MAYHEM · 26.24</p>
       <h1>챔피언 <em>티어 · 빌드 · 카운터</em></h1>
-      <p class="lede">리그 오브 레전드 챔피언 티어·빌드·추천 룬·카운터와 증강 3택 비교기를 한 화면에서 확인하세요.</p>
+      <p class="lede">챔피언 티어·점수·1순위 증강을 카드에서 바로 비교하고, 증강 3택은 비교기로 고르세요.</p>
       <details class="nx-intro-more">
         <summary>점수·티어는 NEXA 에디터 평가 · 공식 승률 아님 — 자세히</summary>
         <p>포지션·티어로 챔피언을 좁히고, 행을 눌러 빌드·추천 룬·카운터를 확인하세요. 게임에 뜬 증강 3개를 넣으면 추천 순위와 이유가 바로 나옵니다.</p>
@@ -861,12 +879,13 @@
         <div class="filter-bar" role="group" aria-label="챔피언 포지션·티어 필터">
           <div class="chips" id="pos-filters" role="group" aria-label="포지션 필터"></div>
           <div class="chips" id="tier-filters" role="group" aria-label="티어 필터"></div>
+          <div class="chips sort-chips" id="sort-chips" role="group" aria-label="챔피언 정렬"></div>
           <span class="filter-count" id="filter-count" role="status" aria-live="polite"></span>
           <button type="button" class="btn btn-mini filter-reset" id="filter-reset" onclick="resetFilters()" hidden>필터 초기화</button>
         </div>
         <ul class="champ-grid" id="champ-grid" aria-label="증바람 챔피언 목록 — 초상화를 누르면 비교기에 담깁니다"></ul>
         <p class="item-live" id="cp-item-live" role="status" aria-live="polite"></p>
-        <p class="cp-note">위 검색·포지션·티어 필터는 아래 티어표와 함께 움직입니다. 아이템 아이콘을 누르면 이름이 보이고, 빌드·추천 룬·카운터는 ‘상세’에서 펼쳐집니다.</p>
+        <p class="cp-note">카드=비교기 담기 · 상세=빌드·룬·카운터 · 아이템=이름 확인. 검색·필터·정렬은 아래 티어표와 공유합니다.</p>
       </div>
 
       <div class="card cmp-card">
@@ -914,7 +933,7 @@
           <span class="hint">에디터 추천 티어 · NEXA 평가 점수</span>
         </div>
         <div class="filters">
-          <span class="hint">검색·포지션·티어 필터는 위 챔피언 선택과 공유 · 행을 누르면 빌드·룬·카운터</span>
+          <span class="hint">위 카드와 같은 순서 · 행=빌드·룬·카운터</span>
           <label class="sortsel">
             <span>정렬</span>
             <select id="sort-select" onchange="setSort(this.value)" aria-label="순위 기준">
@@ -940,13 +959,20 @@
         <div class="card-head"><h2>전체 챔피언 도감</h2><span class="hint" id="roster-count">Riot Data Dragon 불러오는 중…</span></div>
         <div class="filters">
           <div class="chips" id="roster-filters" role="group" aria-label="챔피언 역할 필터"></div>
+          <label class="sortsel"><span>정렬</span>
+            <select id="roster-sort" onchange="setRosterSort(this.value)" aria-label="도감 정렬 기준">
+              <option value="name">이름순</option><option value="diff">난이도 낮은순</option>
+              <option value="atk">공격 높은순</option><option value="def">방어 높은순</option>
+              <option value="mag">마법 높은순</option>
+            </select>
+          </label>
           <label class="search"><span aria-hidden="true">⌕</span>
             <input id="roster-q" type="search" placeholder="챔피언 · 초성 · 영문 (아트록스, ㅇㅌㄹㅅ, aatrox)" aria-label="전체 챔피언 검색" autocomplete="off" oninput="onRosterQ(this.value)">
           </label>
         </div>
         <div id="roster-detail"></div>
         <div class="roster-grid" id="roster-grid" aria-label="전체 챔피언 목록"></div>
-        <p class="cp-note">챔피언 목록·이름·칭호·역할·기본 능력치와 이미지는 Riot 공식 Data Dragon(패치 <span id="roster-ver">26.24</span>) 기준입니다. ‘상세 있음’ 표시는 빌드·룬·카운터가 준비된 12챔피언입니다.</p>
+        <p class="cp-note">Riot Data Dragon(패치 <span id="roster-ver">26.24</span>) 기준 · 난이도/공/방/마는 0~10 공식 지표 · 티어 배지는 빌드·룬·카운터 준비된 12챔피언.</p>
       </div>
     </section>
 
@@ -1878,7 +1904,9 @@
     if (posBox) {
       var html = '';
       for (var i = 0; i < POSITIONS.length; i++) {
-        html += '<button type="button" class="chip" aria-pressed="' + (state.pos === POSITIONS[i]) + '" onclick="setPos(\'' + POSITIONS[i] + '\')">' + POSITIONS[i] + '</button>';
+        var pn = POSITIONS[i] === '전체' ? D.champs.length
+          : D.champs.filter(function (c) { return (c.positions || []).indexOf(POSITIONS[i]) !== -1; }).length;
+        html += '<button type="button" class="chip" aria-pressed="' + (state.pos === POSITIONS[i]) + '" onclick="setPos(\'' + POSITIONS[i] + '\')">' + POSITIONS[i] + '<small>' + pn + '</small></button>';
       }
       posBox.innerHTML = html;
     }
@@ -1887,9 +1915,21 @@
       var thtml = '';
       for (var t = 0; t < TIER_FILTERS.length; t++) {
         var label = TIER_FILTERS[t] === '전체' ? '티어 전체' : TIER_FILTERS[t] + ' 티어';
-        thtml += '<button type="button" class="chip" aria-pressed="' + (state.tierF === TIER_FILTERS[t]) + '" onclick="setTierF(\'' + TIER_FILTERS[t] + '\')">' + label + '</button>';
+        var tn = TIER_FILTERS[t] === '전체' ? D.champs.length
+          : D.champs.filter(function (c) { return c.tier === TIER_FILTERS[t]; }).length;
+        thtml += '<button type="button" class="chip" aria-pressed="' + (state.tierF === TIER_FILTERS[t]) + '" onclick="setTierF(\'' + TIER_FILTERS[t] + '\')">' + label + '<small>' + tn + '</small></button>';
       }
       tierBox.innerHTML = thtml;
+    }
+    /* 065-B: 정렬 칩을 카드 바로 위에 — 티어표까지 스크롤하지 않고 순서 전환.
+       아래 티어표 셀렉트와 같은 state.sort를 공유한다. */
+    var sortBox = document.getElementById('sort-chips');
+    if (sortBox) {
+      var sorts = [['tier', '추천순'], ['score', '점수순'], ['name', '이름순']];
+      sortBox.innerHTML = sorts.map(function (o) {
+        return '<button type="button" class="chip" aria-pressed="' + (state.sort === o[0])
+          + '" onclick="setSort(\'' + o[0] + '\')">' + o[1] + '</button>';
+      }).join('');
     }
     var count = document.getElementById('filter-count');
     if (count) count.textContent = filteredChamps().length + '/' + D.champs.length + '명 표시';
@@ -1922,14 +1962,17 @@
       if (peek && peek.champ === c.id) {
         for (var pg = 0; pg < groups.length; pg++) if (groups[pg].name === peek.name) peekGroup = groups[pg];
       }
+      var sc = champScore(c);
       html += '<li class="cp">'
         + '<button type="button" class="cp-btn" data-pick-champ="' + esc(c.id) + '" aria-pressed="' + (state.pick === c.id) + '"'
-        + ' aria-label="' + esc(c.name) + ' · ' + esc(posLabel(c)) + ' · ' + esc(c.role) + ' · 에디터 추천 ' + esc(c.tier) + ' 티어 · 비교기에 담기"'
+        + ' aria-label="' + (i + 1) + '위 ' + esc(c.name) + ' · ' + esc(posLabel(c)) + ' · ' + esc(c.role) + ' · 에디터 추천 ' + esc(c.tier) + ' 티어'
+        + (sc == null ? '' : ' · NEXA 평가 ' + sc + '점') + ' · 1순위 증강 ' + esc(c.bestAug) + ' · 비교기에 담기"'
         + ' onclick="pickChamp(\'' + c.id + '\')">'
         + '<span class="cp-img"><img src="' + esc(c.square) + '" alt="' + esc(c.name) + ' 초상화" data-fb="' + esc(c.name) + '"'
-        + ' width="72" height="72" loading="lazy" decoding="async"><b class="cp-tier">' + esc(c.tier) + '</b></span>'
+        + ' width="72" height="72" loading="lazy" decoding="async"><b class="cp-rank">#' + (i + 1) + '</b><b class="cp-tier">' + esc(c.tier) + '</b></span>'
         + '<span class="cp-nm">' + esc(c.name) + '</span>'
         + '<span class="cp-role">' + esc(posLabel(c)) + ' · ' + esc(c.role) + '</span>'
+        + '<span class="cp-meta">' + (sc == null ? '' : '<b>' + sc + '점</b> · ') + esc(c.bestAug) + '</span>'
         + '</button>'
         + '<div class="cp-items" role="group" aria-label="' + esc(c.name) + ' 핵심 아이템">' + coreItemsHtml(c, groups) + '</div>'
         + (peekGroup ? '<span class="cp-item-name" role="status">' + esc(itemLabel(peekGroup)) + '</span>' : '')
@@ -2024,10 +2067,10 @@
     if (state.pos !== '전체') filterBits.push('포지션 ' + state.pos);
     if (state.tierF !== '전체') filterBits.push(state.tierF + ' 티어');
     if (norm(state.q)) filterBits.push('검색 “' + String(state.q).trim() + '”');
-    document.getElementById('table-note').textContent = '챔피언 ' + list.length + '/' + D.champs.length + '명 표시'
+    document.getElementById('table-note').textContent = list.length + '/' + D.champs.length + '명'
       + (filterBits.length ? ' · ' + filterBits.join(' · ') : '')
-      + ' · 정렬: ' + (state.sort === 'score' ? '추천 점수순' : state.sort === 'name' ? '이름순' : '에디터 추천순(티어 → 추천 점수)')
-      + ' · NEXA 평가 점수 = 추천 증강 상위 3개 점수 평균(100점 만점) · 실경기 승률 아님';
+      + ' · ' + (state.sort === 'score' ? '점수순' : state.sort === 'name' ? '이름순' : '추천순(티어→점수)')
+      + ' · 점수=추천 증강 상위 3개 평균 · 실경기 승률 아님';
 
     var box = document.getElementById('tier-rows');
     if (!list.length) {
@@ -2045,7 +2088,8 @@
         + '<span class="tier ' + (c.tier === 'S+' ? 'splus' : c.tier === 'S' ? 's' : 'a') + '" title="에디터 추천 티어">' + esc(c.tier) + '</span>'
         + '<span class="wr"><b>' + (sc == null ? '—' : sc + '점') + '</b><span class="bar is-teal"><i style="width:' + (sc == null ? 0 : Math.min(100, Math.max(0, (sc - 80) * 5))) + '%"></i></span></span>'
         + '<span class="mods">' + modChips(c.mod) + '</span>'
-        + '<span class="augcell"><span class="aug-tag">' + esc(c.bestAug) + '</span></span>'
+        + '<span class="augcell"><span class="aug-tag">' + esc(c.bestAug) + '</span>'
+        + (scoreOf(c, c.bestAug) == null ? '' : '<span class="aug-score">' + scoreOf(c, c.bestAug) + '점</span>') + '</span>'
         + '<span class="row-chev" aria-hidden="true">›</span>'
         + '</button>';
     }
@@ -2449,7 +2493,7 @@
 
   /* ---------------- 064 전체 챔피언 도감 (Riot Data Dragon) ---------------- */
   var ROSTER_TAGS = [['전체',''],['전사','Fighter'],['탱커','Tank'],['메이지','Mage'],['암살자','Assassin'],['원딜','Marksman'],['서폿','Support']];
-  var roster = { all: null, tag: '', q: '', loading: false };
+  var roster = { all: null, tag: '', q: '', sort: 'name', loading: false };
   function rosterTagKo(t){ for(var i=0;i<ROSTER_TAGS.length;i++) if(ROSTER_TAGS[i][1]===t) return ROSTER_TAGS[i][0]; return t; }
   function loadRoster(){
     if(roster.all || roster.loading) { renderRoster(); return; }
@@ -2470,11 +2514,17 @@
   function renderRosterFilters(){
     var el=document.getElementById('roster-filters'); if(!el) return;
     el.innerHTML = ROSTER_TAGS.map(function(t){
-      return '<button type="button" class="chip" aria-pressed="'+(roster.tag===t[1])+'" onclick="setRosterTag(\''+t[1]+'\')">'+t[0]+'</button>';
+      var n = !roster.all ? '' : '<small>' + (t[1]
+        ? roster.all.filter(function(c){ return (c.tags||[]).indexOf(t[1])!==-1; }).length
+        : roster.all.length) + '</small>';
+      return '<button type="button" class="chip" aria-pressed="'+(roster.tag===t[1])+'" onclick="setRosterTag(\''+t[1]+'\')">'+t[0]+n+'</button>';
     }).join('');
   }
   function setRosterTag(t){ roster.tag=t; renderRoster(); }
   function onRosterQ(v){ roster.q=v; renderRoster(); }
+  function setRosterSort(v){ roster.sort=v; renderRoster(); }
+  function clearRoster(){ roster.tag=''; roster.q='';
+    var q=document.getElementById('roster-q'); if(q) q.value=''; renderRoster(); }
   function renderRoster(){
     renderRosterFilters();
     var g=document.getElementById('roster-grid'); if(!g) return;
@@ -2484,16 +2534,28 @@
       if(roster.tag && (c.tags||[]).indexOf(roster.tag)===-1) return false;
       return hits(roster.q,[c.name,c.id,c.title].concat((c.tags||[]).map(rosterTagKo)));
     });
+    /* 065-B: 공식 지표(info 0~10) 정렬 — 이름순이 기본, 동률은 이름순. */
+    var infoKey={diff:'difficulty',atk:'attack',def:'defense',mag:'magic'}[roster.sort];
+    if(infoKey) list=list.slice().sort(function(a,b){
+      var d=((a.info||{})[infoKey]||0)-((b.info||{})[infoKey]||0);
+      if(roster.sort!=='diff') d=-d;
+      return d || a.name.localeCompare(b.name,'ko');
+    });
     var cnt=document.getElementById('roster-count');
     if(cnt) cnt.textContent='전체 '+roster.all.length+'명 중 '+list.length+'명 · Data Dragon '+ver;
     var tc=document.getElementById('tab-roster-count'); if(tc) tc.textContent=roster.all.length+'명';
     g.innerHTML = list.length ? list.map(function(c){
-      var has = !!byId(c.id);
-      return '<button type="button" class="roster-card" onclick="openRosterDetail(\''+c.id+'\')" aria-label="'+esc(c.name)+' 상세">'
+      var has = byId(c.id);
+      var inf = c.info||{};
+      return '<button type="button" class="roster-card" onclick="openRosterDetail(\''+c.id+'\')" aria-label="'+esc(c.name)+' 상세'
+        +(has?' · 에디터 추천 '+esc(has.tier)+' 티어 · 빌드·룬·카운터 있음':'')+'">'
         +'<img loading="lazy" decoding="async" width="120" height="120" alt="" src="https://ddragon.leagueoflegends.com/cdn/'+ver+'/img/champion/'+c.image.full+'">'
         +'<b>'+esc(c.name)+'</b><span>'+(c.tags||[]).map(rosterTagKo).join(' · ')+'</span>'
-        +(has?'<span class="roster-badge">상세 있음</span>':'')+'</button>';
-    }).join('') : '<p class="cp-empty">검색 결과가 없어요.</p>';
+        +'<span class="roster-info">난이도 '+(inf.difficulty==null?'-':inf.difficulty)
+        +' · 공 '+(inf.attack==null?'-':inf.attack)+' 방 '+(inf.defense==null?'-':inf.defense)
+        +' 마 '+(inf.magic==null?'-':inf.magic)+'</span>'
+        +(has?'<span class="roster-badge">'+esc(has.tier)+' 티어 · 상세</span>':'')+'</button>';
+    }).join('') : '<p class="cp-empty">검색 결과가 없어요. <button type="button" class="btn btn-mini" onclick="clearRoster()">필터 초기화</button></p>';
   }
   function openRosterDetail(id){
     if(!roster.all) return;
@@ -2519,6 +2581,7 @@
     el.scrollIntoView({behavior:'smooth',block:'start'});
   }
   window.loadRoster=loadRoster; window.setRosterTag=setRosterTag; window.onRosterQ=onRosterQ; window.openRosterDetail=openRosterDetail;
+  window.setRosterSort=setRosterSort; window.clearRoster=clearRoster;
 
   function setTab(name, focus, keepHash) {
     state.tab = name;
@@ -2553,7 +2616,11 @@
   function setAugCat(c) { state.augCat = c; renderAugments(); syncHash(); }
   function setAugSort(v) { state.augSort = v; renderAugments(); syncHash(); }
   function setSoloSort(v) { state.soloSort = v; renderSolo(); syncHash(); }
-  function setSort(v) { state.sort = v; renderChampGrid(); renderTiers(); syncHash(); }
+  function setSort(v) {
+    state.sort = v;
+    var sel = document.getElementById('sort-select'); if (sel) sel.value = v;
+    renderFilters(); renderChampGrid(); renderTiers(); syncHash();
+  }
   function loadSample() {
     state.pick = 'Brand';
     state.picks = ['지옥의 전도체', '보석 건틀릿', '마법 미사일'];

@@ -351,10 +351,30 @@
     }
   }
 
+  /* 065-A 카테고리 필터 — 결과 배지(cat) 기준으로 좁힙니다. 순수 함수로 테스트합니다. */
+  function entryCat(entry) {
+    if (!entry) return "game";
+    if (entry.related) return "related";
+    return entry.cat || entry.kind || "game";
+  }
+  function catCounts(entries) {
+    var counts = {};
+    (entries || []).forEach(function (entry) {
+      var cat = entryCat(entry);
+      counts[cat] = (counts[cat] || 0) + 1;
+    });
+    return counts;
+  }
+  function filterByCat(entries, cat) {
+    if (!cat || cat === "all") return (entries || []).slice();
+    return (entries || []).filter(function (entry) { return entryCat(entry) === cat; });
+  }
+
   window.__MIRSEARCH__ = {
     filter: filter, normalize: normalize, squish: squish, initials: initials,
     defaults: defaults, score: scoreEntry, suggest: suggest,
-    personalEntries: personalEntries
+    personalEntries: personalEntries,
+    entryCat: entryCat, catCounts: catCounts, filterByCat: filterByCat
   };
 
   /* ---------------------------------------------------------------- 색인 로드 */
@@ -396,6 +416,14 @@
     list.unshift(value);
     try {
       window.localStorage.setItem(RECENT_KEY, JSON.stringify(list.slice(0, MAX_RECENT)));
+    } catch (error) {}
+  }
+
+  function removeRecent(term) {
+    var list = readRecent().filter(function (x) { return x !== term; });
+    try {
+      if (list.length) window.localStorage.setItem(RECENT_KEY, JSON.stringify(list));
+      else window.localStorage.removeItem(RECENT_KEY);
     } catch (error) {}
   }
 
@@ -454,8 +482,9 @@
       "</span></a>";
   }
 
-  function chipHtml(label, extra) {
-    return '<button type="button" class="quick-chip"' + (extra || "") + ">" + escapeHtml(label) + "</button>";
+  function chipHtml(label, extra, rank) {
+    var rankHtml = rank ? '<b class="quick-chip-rank" aria-hidden="true">' + rank + "</b>" : "";
+    return '<button type="button" class="quick-chip"' + (extra || "") + ">" + rankHtml + escapeHtml(label) + "</button>";
   }
 
   function buildBox(root) {
@@ -463,6 +492,7 @@
     var panel = root.querySelector("[data-search-panel]");
     var list = root.querySelector("[data-search-results]");
     var chips = root.querySelector("[data-search-chips]");
+    var filters = root.querySelector("[data-search-filters]");
     var status = root.querySelector("[data-search-status]");
     var empty = root.querySelector("[data-search-empty]");
     var clear = root.querySelector("[data-search-clear]");
@@ -478,9 +508,20 @@
     var labelMy = root.getAttribute("data-label-my") || "";
     var labelVisited = root.getAttribute("data-label-visited") || "";
     var labelRetry = root.getAttribute("data-label-retry") || "";
+    var labelCount = root.getAttribute("data-label-count") || "{n}";
+    var labelFilterAll = root.getAttribute("data-label-filter-all") || "All";
+    var labelRemoveRecent = root.getAttribute("data-label-remove-recent") || "×";
+    var catLabels = {};
+    (root.getAttribute("data-cat-labels") || "").split("|").forEach(function (pair) {
+      var at = pair.indexOf(":");
+      if (at > 0) catLabels[pair.slice(0, at)] = pair.slice(at + 1);
+    });
     var lang = document.documentElement.getAttribute("lang") || "en";
     var active = -1;
     var current = [];
+    var allEntries = [];
+    var activeCat = "all";
+    var lastQuery = "";
 
     function setExpanded(expanded) {
       input.setAttribute("aria-expanded", expanded ? "true" : "false");
@@ -518,15 +559,19 @@
           escapeHtml(labelClear) + "</button></div>" +
           '<div class="quick-chips-row">' +
           recent.map(function (term) {
-            return chipHtml(term, ' data-search-chip="' + escapeHtml(term) + '" data-recent="1"');
+            return '<span class="quick-chip-wrap">' +
+              chipHtml(term, ' data-search-chip="' + escapeHtml(term) + '" data-recent="1"') +
+              '<button type="button" class="quick-chip-remove" data-search-remove-recent="' +
+              escapeHtml(term) + '" aria-label="' +
+              escapeHtml(labelRemoveRecent.replace("{term}", term)) + '">×</button></span>';
           }).join("") +
           "</div>";
       }
       if (popular.length) {
         html += '<div class="quick-chips-head"><span>' + escapeHtml(labelPopular) + "</span></div>" +
           '<div class="quick-chips-row">' +
-          popular.map(function (term) {
-            return chipHtml(term, ' data-search-chip="' + escapeHtml(term) + '"');
+          popular.map(function (term, i) {
+            return chipHtml(term, ' data-search-chip="' + escapeHtml(term) + '"', i + 1);
           }).join("") +
           "</div>";
       }
@@ -535,7 +580,52 @@
       chips.hidden = !html;
     }
 
+    function renderFilters() {
+      if (!filters) return;
+      var counts = catCounts(allEntries);
+      var cats = Object.keys(counts);
+      if (!lastQuery || cats.length < 2 || allEntries.length < 3) {
+        filters.hidden = true;
+        filters.innerHTML = "";
+        return;
+      }
+      var order = ["game", "tool", "stats", "guide", "character", "related", "personal"];
+      cats.sort(function (a, b) { return order.indexOf(a) - order.indexOf(b); });
+      function chip(cat, label, n) {
+        return '<button type="button" class="quick-filter-chip' +
+          (activeCat === cat ? " is-on" : "") + '" data-search-filter="' + escapeHtml(cat) +
+          '" aria-pressed="' + (activeCat === cat ? "true" : "false") + '">' +
+          escapeHtml(label) + ' <small>' + n + "</small></button>";
+      }
+      filters.innerHTML =
+        '<span class="quick-filter-count">' +
+        escapeHtml(labelCount.replace("{n}", String(current.length))) + "</span>" +
+        chip("all", labelFilterAll, allEntries.length) +
+        cats.map(function (cat) {
+          var badge = "";
+          allEntries.forEach(function (e) { if (!badge && entryCat(e) === cat) badge = e.badge || ""; });
+          return chip(cat, catLabels[cat] || badge || cat, counts[cat]);
+        }).join("");
+      filters.hidden = false;
+    }
+
+    function renderList() {
+      list.innerHTML = "";
+      current.forEach(function (entry, idx) {
+        var li = document.createElement("li");
+        li.id = (list.id || "q-results") + "-opt-" + idx;
+        li.setAttribute("role", "option");
+        li.setAttribute("aria-selected", "false");
+        li.innerHTML = resultHtml(entry, lastQuery);
+        list.appendChild(li);
+      });
+      setActive(current.length ? 0 : -1);
+    }
+
     function render(entries, query, isLoading) {
+      allEntries = entries;
+      activeCat = "all";
+      lastQuery = query || "";
       current = entries;
       list.innerHTML = "";
       if (status) status.hidden = !isLoading;
@@ -559,15 +649,8 @@
           renderChips(true, true); /* 인기 칩을 무결과일 때 크게 다시 보여준다 */
         }
       }
-      entries.forEach(function (entry, idx) {
-        var li = document.createElement("li");
-        li.id = (list.id || "q-results") + "-opt-" + idx;
-        li.setAttribute("role", "option");
-        li.setAttribute("aria-selected", "false");
-        li.innerHTML = resultHtml(entry, query);
-        list.appendChild(li);
-      });
-      setActive(entries.length ? 0 : -1);
+      renderList();
+      renderFilters();
       setExpanded(true);
     }
 
@@ -657,6 +740,11 @@
         var node = event.target;
         while (node && node !== chips && node.tagName !== "BUTTON") node = node.parentNode;
         if (!node || node.tagName !== "BUTTON") return;
+        if (node.hasAttribute("data-search-remove-recent")) {
+          removeRecent(node.getAttribute("data-search-remove-recent") || "");
+          renderChips(true, !!(empty && !empty.hidden));
+          return;
+        }
         if (node.hasAttribute("data-search-clear-recent")) {
           clearRecent();
           renderChips(true, !!(empty && !empty.hidden));
@@ -669,6 +757,18 @@
         saveRecent(term);
         input.focus();
         runQuery(term);
+      });
+    }
+    if (filters) {
+      filters.addEventListener("click", function (event) {
+        var node = event.target;
+        while (node && node !== filters && node.tagName !== "BUTTON") node = node.parentNode;
+        if (!node || node.tagName !== "BUTTON") return;
+        activeCat = node.getAttribute("data-search-filter") || "all";
+        current = filterByCat(allEntries, activeCat);
+        renderList();
+        renderFilters();
+        input.focus();
       });
     }
     panel.addEventListener("click", function (event) {
@@ -690,16 +790,34 @@
         input.value = "";
         clear.hidden = true;
         input.focus();
-        setExpanded(false);
+        runQuery("");
       });
     }
     document.addEventListener("click", function (event) {
       if (!root.contains(event.target)) setExpanded(false);
     });
-    return { root: root, update: runQuery };
+    return { root: root, update: runQuery, input: input };
   }
 
-  Array.prototype.forEach.call(document.querySelectorAll("[data-search-box]"), buildBox);
+  var boxes = Array.prototype.map.call(
+    document.querySelectorAll("[data-search-box]"), buildBox).filter(Boolean);
+
+  /* 065-A 홈 히어로 인기 검색 칩 — 인라인 검색에 바로 넣어 실행합니다. */
+  Array.prototype.forEach.call(document.querySelectorAll("[data-hot-term]"), function (btn) {
+    btn.addEventListener("click", function () {
+      var term = btn.getAttribute("data-hot-term") || "";
+      var box = null;
+      boxes.forEach(function (b) {
+        if (!box && b.root.className && b.root.className.indexOf("--inline") !== -1) box = b;
+      });
+      if (!box) box = boxes[0];
+      if (!term || !box) return;
+      box.input.value = term;
+      saveRecent(term);
+      box.input.focus();
+      box.update(term);
+    });
+  });
 
   /* ?q= 로 들어오면 검색 결과를 바로 펼칩니다 (허브 검색 폼 제출·외부 링크용). */
   function runQueryFromUrl() {

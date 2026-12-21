@@ -3053,6 +3053,21 @@
       "en": "Initials, English and short names all work (e.g. ㄹ, lol, mayhem)",
       "zh-Hant": "初聲、英文與簡稱都支援（例：ㄹ、lol、大亂鬥）"
     },
+    "search.filter.all": {
+      "ko": "전체",
+      "en": "All",
+      "zh-Hant": "全部"
+    },
+    "search.cat.character": {
+      "ko": "캐릭터",
+      "en": "Character",
+      "zh-Hant": "角色"
+    },
+    "search.recent.remove": {
+      "ko": "{term} 최근 검색어 지우기",
+      "en": "Remove {term} from recent searches",
+      "zh-Hant": "刪除最近搜尋 {term}"
+    },
     "hub.fav.title": {
       "ko": "내 게임",
       "en": "My games",
