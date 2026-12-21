@@ -428,6 +428,29 @@
   /* 062-C 밝은 테마 대비: 직업군 칩 파스텔(2.38/2.02) → AA */
   html[data-theme="light"] .jc--war { color: #b91c1c; }
   html[data-theme="light"] .jc--thi { color: #6d28d9; }
+  :root { --e65-card: var(--panel-2); }
+  /* 065-E 빠른 진입 카드 · 검색줄 (밝은 심플, 글 짧게) */
+  .e65-quick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 14px; max-width: 720px; }
+  .e65-q { display: flex; align-items: center; gap: 8px; text-align: left; cursor: pointer;
+    padding: 11px 13px; border-radius: 14px; border: 1px solid var(--line-2);
+    background: var(--e65-card); color: var(--text); font: inherit; }
+  .e65-q:hover { border-color: var(--gold); }
+  .e65-q b { display: block; font-size: 13.5px; letter-spacing: -.01em; }
+  .e65-q small { display: block; margin-top: 1px; font-size: 11.5px; color: var(--text-2); }
+  .e65-q .e65-arr { margin-left: auto; font-size: 15px; font-weight: 800; color: var(--gold); }
+  .e65-search { display: flex; align-items: center; gap: 7px; padding: 10px 14px 0; }
+  .e65-search input { flex: 1 1 auto; min-width: 0; padding: 9px 13px; border-radius: 999px;
+    border: 1px solid var(--line-2); background: var(--e65-card); color: var(--text);
+    font: inherit; font-size: 13px; }
+  .e65-search input:focus { outline: 2px solid var(--gold); outline-offset: 1px; }
+  .e65-clear { flex: none; padding: 7px 12px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--line-2); background: transparent; color: var(--text-2);
+    font: inherit; font-size: 12px; font-weight: 700; }
+  .e65-clear:hover { color: var(--text); border-color: var(--gold); }
+  .e65-empty { padding: 22px 14px; text-align: center; color: var(--text-2); font-size: 13px; }
+  .e65-empty .e65-clear { margin-top: 9px; }
+  @media (max-width: 640px) { .e65-quick { grid-template-columns: 1fr; } .e65-q { padding: 10px 12px; } }
+  .jhexa i b { margin-right: 4px; font-weight: 900; }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -493,6 +516,7 @@
         <summary>계산 방법 자세히</summary>
         <p>직업을 누르면 5차 코강 4줄과 6차 HEXA 1~8순위, 어빌리티 후보가 열립니다. 주간 보스는 잡을 보스를 체크하면 인원 분배와 12종 제한까지 반영해 이번 주 결정석 수익을 계산하고, 스타포스는 12~22성 구간 기대 메소와 파괴 횟수를 이벤트 옵션까지 넣어 뽑습니다.</p>
       </details>
+      <div class="e65-quick" data-065e="quick" aria-label="빠른 진입"><button type="button" class="e65-q" onclick="setTab('guide');document.getElementById('main').scrollIntoView({behavior:'smooth'})"><span><b>처음이면 초보 가이드</b><small>시작 순서 · 첫 주 · 10분 루틴</small></span><span class="e65-arr" aria-hidden="true">›</span></button><button type="button" class="e65-q" onclick="setTab('boss');document.getElementById('main').scrollIntoView({behavior:'smooth'})"><span><b>이번 주 보스 수익</b><small>결정석 상위 12종 자동 합산</small></span><span class="e65-arr" aria-hidden="true">›</span></button><button type="button" class="e65-q" onclick="setTab('starforce');document.getElementById('main').scrollIntoView({behavior:'smooth'})"><span><b>스타포스 기대비용</b><small>12~22성 메소 · 파괴 횟수</small></span><span class="e65-arr" aria-hidden="true">›</span></button></div>
       <div class="nx-kpis">
         <div><b id="job-count-kpi">–</b><span>모험가 직업 코강·HEXA</span></div>
         <div><b>54</b><span>주간 보스 결정석</span></div>
@@ -520,6 +544,11 @@
           <h2><svg class="ico-svg hd-ico" aria-hidden="true"><use href="#i-leaf"></use></svg>모험가 코강 · 6차 HEXA 우선순위</h2>
           <small>2026-11-19 패치 1.2.421 기준 · 고스펙 실사용 데이터</small>
           <span class="nx-sp">행을 누르면 상세</span>
+        </div>
+        <div class="e65-search" data-065e="job-search">
+          <input id="job-search" type="search" autocomplete="off" oninput="onJobSearch(this.value)"
+                 placeholder="직업·스킬·어빌리티 검색 — 예: 비숍, 야누스, 보공" aria-label="직업 검색">
+          <button type="button" class="e65-clear" id="job-search-clear" onclick="resetJobSearch()" hidden>초기화</button>
         </div>
         <div class="filters" id="job-filters" role="group" aria-label="계열 필터"></div>
         <p class="hint" id="job-count" aria-live="polite" style="margin:0 0 8px"></p>
@@ -1144,6 +1173,7 @@
   var state = {
     tab: 'jobs',
     jobClass: 'all',
+    jobQuery: '',
     party: 1,
     bossTier: '전체',
     picked: {},
@@ -1228,15 +1258,36 @@
     });
   }
 
+  function jobHay(j) {
+    return (j.n + ' ' + classNameOf(j) + ' ' + j.stat + ' ' + j.vcore.join(' ') + ' ' +
+      j.hexa.join(' ') + ' ' + j.abil.join(' ')).toLowerCase().replace(/\s+/g, '');
+  }
+  function onJobSearch(v) { state.jobQuery = v || ''; renderJobs(); }
+  function resetJobSearch() {
+    state.jobQuery = ''; state.jobClass = 'all';
+    var inp = $('job-search'); if (inp) inp.value = '';
+    renderJobFilters(); renderJobs();
+  }
   function renderJobs() {
     var box = $('job-rows');
-    var list = D.jobs.filter(function (j) { return state.jobClass === 'all' || j.clsId === state.jobClass; });
+    var q = (state.jobQuery || '').toLowerCase().replace(/\s+/g, '');
+    var list = D.jobs.filter(function (j) {
+      if (state.jobClass !== 'all' && j.clsId !== state.jobClass) return false;
+      return !q || jobHay(j).indexOf(q) >= 0;
+    });
+    var clearBtn = $('job-search-clear');
+    if (clearBtn) clearBtn.hidden = !(q || state.jobClass !== 'all');
     var countEl = $('job-count');
-    if (countEl) countEl.textContent = '전체 제공 ' + D.jobs.length + '개 중 ' + list.length + '개 표시';
-    if (!list.length) { box.innerHTML = '<p class="empty">이 계열의 정리된 직업이 없습니다.</p>'; return; }
+    if (countEl) countEl.textContent = '전체 제공 ' + D.jobs.length + '개 중 ' + list.length + '개 표시' +
+      (q ? ' · "' + state.jobQuery.trim() + '" 검색' : '');
+    if (!list.length) {
+      box.innerHTML = '<div class="e65-empty">조건에 맞는 직업이 없습니다. 검색어를 줄이거나 계열을 바꿔 보세요.<br>' +
+        '<button type="button" class="e65-clear" onclick="resetJobSearch()">검색·필터 초기화</button></div>';
+      return;
+    }
     box.innerHTML = list.map(function (j) {
       var core = j.vcore.map(function (v, i) { return '<span><b>' + (i + 1) + '</b>' + esc(v) + '</span>'; }).join('');
-      var hexa = j.hexa.slice(0, 3).map(function (v) { return '<i>' + esc(v) + '</i>'; }).join('');
+      var hexa = j.hexa.slice(0, 3).map(function (v, i) { return '<i><b>' + (i + 1) + '</b>' + esc(v) + '</i>'; }).join('');
       return '<button type="button" class="job" data-id="' + j.id + '">' +
         '<span class="jc jc--' + j.clsId + '"><svg class="ico-svg" aria-hidden="true"><use href="#i-' + j.clsId + '"></use></svg>' + esc(classNameOf(j)) + '</span>' +
         '<span class="jn">' + thumb('thumb-j', j.clsId, "", j.n, 'job', 'job:' + j.id) +
@@ -1734,6 +1785,8 @@
   window.closeModal = closeModal;
   window.openJob = openJob;
   window.resetBoss = resetBoss;
+  window.onJobSearch = onJobSearch;
+  window.resetJobSearch = resetJobSearch;
   window.resetSF = resetSF;
   window.calcSF = calcSF;
 

@@ -673,6 +673,24 @@
   html[data-theme] .nx-brand-sep { color: var(--text-3); }
   html[data-theme] .nx-eyebrow { color: var(--gold-2); }
   html[data-theme] .nx-tab[aria-selected="true"] small { color: var(--gold-2); }
+  /* 065-F: 바로 이동 런처 (Discord식 빠른 진입) */
+  .my-launch { display: grid; gap: 8px; }
+  .my-launch input {
+    width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 12px;
+    border: 1px solid var(--line-2); background: transparent; color: var(--text);
+    font-size: 14px; font-weight: 700;
+  }
+  .my-launch input:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .my-launch-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+  .my-launch-list a {
+    display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px;
+    border-radius: 999px; border: 1px solid var(--line); color: var(--text-2);
+    font-size: 12.5px; font-weight: 800; text-decoration: none;
+  }
+  .my-launch-list a:hover { color: var(--gold-2); border-color: var(--line-2); }
+  .my-launch-list a.is-sel { color: var(--gold-2); border-color: var(--line-2); background: var(--gold-soft); }
+  .my-launch-list .my-launch-star { color: var(--gold-2); font-size: 11.5px; }
+  .my-launch-empty { font-size: 12.5px; color: var(--text-3); }
   html[data-theme] .nx-comments-foot { color: var(--text-2); }
   html[data-theme] .nx-comments-foot a { color: var(--gold-2); }
   html[data-theme="light"] .nx-skip { color: #fff; }
@@ -762,6 +780,21 @@
     <!-- ============================================================ 개요 -->
     <div class="nx-panel" id="panel-overview" role="tabpanel" aria-label="개요">
 
+
+      <!-- 065-F: 바로 이동 런처 — 게임·도구 이름을 치면 바로 이동 (즐겨찾기 먼저) -->
+      <section class="nx-card">
+        <div class="nx-ch">
+          <h2>바로 이동</h2>
+          <small>게임 · 도구</small>
+          <span class="nx-sp">Enter로 첫 결과 이동 · ↑↓ 선택</span>
+        </div>
+        <div class="nx-cb my-launch">
+          <input id="my-launch-q" type="search" maxlength="40" autocomplete="off"
+                 placeholder="예: 명조, 캘린더, 코드" aria-label="게임·도구 바로 이동 검색">
+          <ul class="my-launch-list" id="my-launch-list"></ul>
+          <p class="my-launch-empty" id="my-launch-empty" hidden>맞는 게임·도구가 없습니다.</p>
+        </div>
+      </section>
 
       <!-- 개인화 게임 비서 요약 (P4 #20) -->
       <section class="nx-card">
@@ -3743,7 +3776,59 @@
     btn.setAttribute("aria-label", light ? "어두운 테마로 전환" : "밝은 테마로 전환");
   }
 
+  /* 065-F: 바로 이동 런처 — GAMES 전체(게임+도구)를 즐겨찾기 먼저, 검색어로 좁혀 보여 줍니다. */
+  var launchSel = 0;
+  function launchItems() {
+    var favSet = {};
+    state.favs.forEach(function (f) { favSet[f.slug] = true; });
+    var slugs = Object.keys(GAMES).sort(function (a, b) {
+      var fa = favSet[a] ? 0 : 1, fb = favSet[b] ? 0 : 1;
+      if (fa !== fb) return fa - fb;
+      return GAMES[a].name < GAMES[b].name ? -1 : 1;
+    });
+    var input = $("my-launch-q");
+    var q = input ? String(input.value || "").trim().toLowerCase() : "";
+    if (!q) return slugs.slice(0, 8).map(function (s) { return { slug: s, fav: !!favSet[s] }; });
+    return slugs.filter(function (s) {
+      var g = GAMES[s];
+      return (g.name + " " + g.short + " " + s).toLowerCase().indexOf(q) !== -1;
+    }).slice(0, 12).map(function (s) { return { slug: s, fav: !!favSet[s] }; });
+  }
+  function renderLaunch() {
+    var list = $("my-launch-list"), empty = $("my-launch-empty");
+    if (!list) return;
+    var items = launchItems();
+    if (launchSel >= items.length) launchSel = Math.max(0, items.length - 1);
+    list.innerHTML = items.map(function (it, i) {
+      var g = GAMES[it.slug];
+      return '<li><a href="' + esc(g.href) + '" data-launch="' + esc(it.slug) + '"' +
+        (i === launchSel ? ' class="is-sel" aria-current="true"' : "") + '>' +
+        (it.fav ? '<span class="my-launch-star" aria-label="즐겨찾기">★</span>' : "") +
+        esc(g.name) + "</a></li>";
+    }).join("");
+    if (empty) empty.hidden = items.length > 0;
+  }
+  function wireLaunch() {
+    var input = $("my-launch-q");
+    if (!input || input.__launchWired) return;
+    input.__launchWired = true;
+    input.addEventListener("input", function () { launchSel = 0; renderLaunch(); });
+    input.addEventListener("keydown", function (e) {
+      var items = launchItems();
+      if (!items.length) return;
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault();
+        launchSel = (launchSel + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
+        renderLaunch();
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        window.location.href = GAMES[items[launchSel].slug].href;
+      }
+    });
+  }
+
   function renderAll() {
+    renderLaunch();
     renderKpis();
     renderStrip();
     renderFavs();
@@ -5698,6 +5783,7 @@
   if (wipeConfirmInit) wipeConfirmInit.hidden = true;
 
   loadAll();
+  wireLaunch();
   renderAll();
   startTabFromHash();
 

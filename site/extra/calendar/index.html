@@ -401,6 +401,19 @@
   .cal-more .foot-note { margin-top: 0; }
   .cal-one { font-size: 12.5px; line-height: 1.6; color: var(--text-2); }
   html[data-theme="light"] .cal-more > summary { background: #fff; }
+  /* 065-F: 날짜 빠른 점프 칩 (Discord식 빠른 진입) */
+  .cal-jump { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+  .cal-jump-label { font-size: 12px; font-weight: 800; color: var(--text-2); }
+  .cal-jump button {
+    padding: 4px 11px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--line-2); background: transparent;
+    color: var(--gold-2); font-size: 12px; font-weight: 800;
+  }
+  .cal-jump button:hover { background: var(--gold-soft); }
+  .cal-jump button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .cal-jump .cal-jump-note { font-size: 11.5px; color: var(--text-3); }
+  .day-group.is-flash { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 12px; }
+  .day-group { scroll-margin-top: calc(var(--nx-header-h, 64px) + var(--nx-tabbar-h, 46px) + 14px); }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -477,6 +490,14 @@
           <span class="nx-sp">게임 이름을 눌러 필터</span>
         </div>
         <div class="cal-filter" id="filter-list" role="group" aria-label="게임 보기 필터"></div>
+        <div class="cal-jump" role="group" aria-label="날짜 빠른 점프">
+          <span class="cal-jump-label">바로 가기</span>
+          <button type="button" onclick="jumpToDay('today')">오늘</button>
+          <button type="button" onclick="jumpToDay('tomorrow')">내일</button>
+          <button type="button" onclick="jumpToDay('weekend')">이번 주말</button>
+          <button type="button" onclick="jumpToDay('next')">다음 일정</button>
+          <span class="cal-jump-note" id="cal-jump-note" role="status" aria-live="polite"></span>
+        </div>
         <div id="upcoming"></div>
         <noscript>
           <div class="nx-cb" style="padding-top:0">
@@ -1222,7 +1243,7 @@
       box.innerHTML = groups.map(function (grp) {
         var d = ddayOf(grp.key);
         var hidden = hiddenToday[grp.key] || 0;
-        return '<div class="day-group">' +
+        return '<div class="day-group" data-day="' + grp.key + '">' +
           '<div class="day-head"><h3>' + esc(monthDayLabel(grp.date)) + '</h3>' +
           '<span class="dow">' + esc(weekdayLabel(grp.date)) + '</span>' +
           (hidden ? '<span class="dow">이미 지난 ' + hidden + '건은 접힘</span>' : '') +
@@ -1686,6 +1707,46 @@
     renderKpi();
     if (state.tab === "month") renderCalendar();
   }
+
+  /* 065-F: 날짜 빠른 점프 — 목표 날짜 그룹이 없으면 그 뒤 첫 그룹으로, 그것도 없으면 안내만.
+     키보드: 1/2/3 탭 전환, 월간 탭에서 ←/→ 달 이동 (입력 중·수식키 조합은 제외). */
+  function kstKeyPlus(days) {
+    var t = Date.parse(kstKey(state.now) + "T00:00:00Z") + days * 86400000;
+    return new Date(t).toISOString().slice(0, 10);
+  }
+  window.jumpToDay = function (kind) {
+    var target = kstKey(state.now);
+    if (kind === "tomorrow") target = kstKeyPlus(1);
+    else if (kind === "weekend") {
+      var dow = new Date(Date.parse(target + "T00:00:00Z")).getUTCDay(); /* 0=일 … 6=토 */
+      target = kstKeyPlus(dow === 0 ? 0 : 6 - dow);
+    }
+    var groups = document.querySelectorAll("#upcoming .day-group[data-day]");
+    var picked = null;
+    for (var i = 0; i < groups.length; i++) {
+      if (kind === "next" || groups[i].getAttribute("data-day") >= target) { picked = groups[i]; break; }
+    }
+    var note = document.getElementById("cal-jump-note");
+    if (!picked) {
+      if (note) note.textContent = "그 날짜 이후 일정이 없어요.";
+      return;
+    }
+    if (note) note.textContent = picked.getAttribute("data-day") === target ? "" :
+      "그날 일정이 없어 가장 가까운 " + picked.getAttribute("data-day").slice(5).replace("-", "/") + " 일정으로 이동했어요.";
+    if (picked.scrollIntoView) picked.scrollIntoView({ behavior: "smooth", block: "start" });
+    picked.classList.add("is-flash");
+    window.setTimeout(function () { picked.classList.remove("is-flash"); }, 1600);
+  };
+  document.addEventListener("keydown", function (e) {
+    if (!e || e.metaKey || e.ctrlKey || e.altKey) return;
+    var t = e.target;
+    var tag = t && t.tagName ? String(t.tagName).toLowerCase() : "";
+    if (tag === "input" || tag === "textarea" || tag === "select" || (t && t.isContentEditable)) return;
+    if (e.key === "1" || e.key === "2" || e.key === "3") {
+      window.setTab(["list", "month", "info"][Number(e.key) - 1]);
+    } else if (state.tab === "month" && e.key === "ArrowLeft") { shiftMonth(-1); }
+    else if (state.tab === "month" && e.key === "ArrowRight") { shiftMonth(1); }
+  });
 
   window.__NEXACAL__ = {
     getViewState: function () {

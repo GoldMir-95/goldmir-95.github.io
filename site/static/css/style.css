@@ -3771,3 +3771,86 @@ html[data-theme="light"] .hero::after {
 html[data-theme="light"] .game-card--soon {
   background: var(--surface-2);
 }
+
+/* ==========================================================================
+   065-A 홈/검색 UX — 인기 검색 순위 스트립 · 결과 카테고리 필터 ·
+   최근 검색어 개별 삭제 · Ctrl+K 힌트. 밝은 심플 유지, 글자 하한 11.5px.
+   ========================================================================== */
+/* 헤더 검색 버튼 단축키 힌트 (모바일에서는 숨김) */
+.nx-kbd {
+  font-family: var(--mono); font-size: 0.72rem; font-weight: 700; line-height: 1;
+  padding: 0.18rem 0.36rem; border-radius: 5px; color: var(--muted);
+  border: 1px solid var(--border-strong); background: var(--surface-2);
+}
+@media (max-width: 760px) { .nx-kbd { display: none; } }
+
+/* 히어로 인기 검색 — 한 줄 가로 스크롤, 순위 숫자 + 탭 한 번 실행 */
+.hub-hot {
+  display: flex; align-items: center; gap: 0.55rem; margin-top: 0.55rem; min-width: 0;
+}
+.hub-hot-label {
+  display: inline-flex; align-items: center; gap: 0.3rem; flex: none;
+  font-size: 0.78rem; font-weight: 800; color: var(--accent); white-space: nowrap;
+}
+.hub-hot-list {
+  display: flex; gap: 0.35rem; margin: 0; padding: 2px; list-style: none;
+  overflow-x: auto; scrollbar-width: none; min-width: 0;
+}
+.hub-hot-list::-webkit-scrollbar { display: none; }
+.hub-hot-list li { flex: none; }
+.hub-hot-chip {
+  display: inline-flex; align-items: center; gap: 0.38rem; min-height: 34px;
+  font: inherit; font-size: 0.82rem; font-weight: 600; color: var(--text);
+  padding: 0.32rem 0.72rem; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--border); background: var(--surface);
+  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
+}
+.hub-hot-chip:hover { border-color: var(--accent); background: var(--accent-soft); }
+.hub-hot-chip:active { transform: scale(0.97); }
+.hub-hot-rank {
+  font-family: var(--mono); font-size: 0.78rem; font-weight: 800; color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+html[data-theme="light"] .hub-hot-chip { background: #ffffff; border-color: rgba(15, 23, 42, 0.12); }
+html[data-theme="light"] .hub-hot-chip:hover { background: var(--accent-soft); border-color: var(--accent); }
+
+/* 검색 패널 카테고리 필터 + 결과 개수 */
+.quick-search-filters {
+  display: flex; align-items: center; gap: 0.32rem; flex-wrap: wrap;
+  padding: 0.45rem 0.45rem 0.35rem;
+}
+.quick-search-filters[hidden] { display: none; }
+.quick-filter-count {
+  font-size: 0.74rem; font-weight: 700; color: var(--muted-2);
+  margin-right: 0.15rem; font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.quick-filter-chip {
+  font: inherit; font-size: 0.76rem; font-weight: 600; color: var(--muted);
+  padding: 0.26rem 0.62rem; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--border-strong); background: transparent;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+.quick-filter-chip small { font-size: 0.72rem; font-weight: 700; opacity: 0.85; }
+.quick-filter-chip:hover { color: var(--text); border-color: var(--accent); }
+.quick-filter-chip.is-on {
+  color: #ffffff; background: var(--accent); border-color: var(--accent);
+}
+html[data-theme="light"] .quick-filter-chip { background: #ffffff; }
+html[data-theme="light"] .quick-filter-chip.is-on { background: var(--accent); color: #ffffff; }
+
+/* 인기 칩 순위 + 최근 검색어 개별 삭제 */
+.quick-chip-rank {
+  font-family: var(--mono); font-size: 0.72rem; font-weight: 800;
+  color: var(--accent); margin-right: 0.34rem; font-variant-numeric: tabular-nums;
+}
+.quick-chip-wrap { display: inline-flex; align-items: stretch; }
+.quick-chip-wrap .quick-chip { border-radius: 999px 0 0 999px; border-right: 0; }
+.quick-chip-remove {
+  font: inherit; font-size: 0.8rem; line-height: 1; color: var(--muted-2);
+  padding: 0 0.5rem 0 0.28rem; border-radius: 0 999px 999px 0; cursor: pointer;
+  border: 1px solid var(--border-strong); border-left: 0;
+  background: rgba(255, 255, 255, 0.04);
+}
+.quick-chip-remove:hover { color: var(--text); background: var(--accent-soft); }
+html[data-theme="light"] .quick-chip-remove { background: #ffffff; }
+html[data-theme="light"] .quick-chip { background: #ffffff; }
