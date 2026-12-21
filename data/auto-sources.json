@@ -1,7 +1,8 @@
 {
-  "notice": "scripts/auto_refresh.py 패치 감지 소스. steam_games 의 slug 는 data/i18n.json hub.<slug>.release 라벨과 비교합니다.",
+  "notice": "scripts/auto_refresh.py 패치 감지 소스. steam_games/http_version_sources 의 slug 는 data/i18n.json hub.<slug>.release 라벨과 비교합니다. http_version_sources 항목: {slug, url, regex} — regex 첫 캡처 그룹이 버전 문자열이어야 합니다. 검증된 공개 소스만 등록하세요.",
   "steam_games": [
     {"slug": "arc-raiders", "appid": 1808500},
     {"slug": "sts2", "appid": 2868840}
-  ]
+  ],
+  "http_version_sources": []
 }

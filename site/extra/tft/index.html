@@ -430,6 +430,18 @@
   .nx-intro-more summary { cursor: pointer; font-size: 12px; font-weight: 700; color: var(--text-3, #666); padding-block: 4px; }
   .nx-intro-more summary:hover { color: var(--text-2, #444); }
   .nx-intro-more > p { margin: 4px 0 0; font-size: 12.5px; line-height: 1.65; color: var(--text-2, #444); }
+
+  /* ---------- 초보 가이드 (060-D) ---------- */
+  .gd-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(228px, 1fr)); gap: 8px; padding: 12px 14px; }
+  .gd-grid .gd-tip { margin: 0; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel-2); }
+  .gd-tip b { display: block; font-size: 12px; font-weight: 800; margin-bottom: 3px; }
+  .gd-tip b em { font-style: normal; color: var(--gold-2); }
+  .gd-tip p { margin: 0; font-size: 11.5px; line-height: 1.62; color: var(--text-2); }
+  .gd-actions { display: flex; flex-wrap: wrap; gap: 7px; padding: 0 14px 13px; }
+  .gd-btn { border: 1px solid var(--line-2); background: var(--panel-2); color: var(--text); border-radius: 999px;
+            padding: 7px 13px; min-height: 44px; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .gd-btn:hover { border-color: var(--gold); color: var(--gold-2); }
+  .gd-src { padding: 0 14px 13px; margin: 0; font-size: 11.5px; line-height: 1.65; color: var(--text-3); }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -462,6 +474,7 @@
       <button type="button" class="nx-tab" role="tab" id="tab-decks" aria-selected="true" aria-controls="view-decks" onclick="setTab('decks')">메타 덱 <small>19.2 티어표</small></button>
       <button type="button" class="nx-tab" role="tab" id="tab-items" aria-selected="false" aria-controls="view-items" onclick="setTab('items')">아이템 조합 <small>36종</small></button>
       <button type="button" class="nx-tab" role="tab" id="tab-aug" aria-selected="false" aria-controls="view-aug" onclick="setTab('aug')">증강 · 팁 <small>19.2</small></button>
+      <button type="button" class="nx-tab" role="tab" id="tab-guide" aria-selected="false" aria-controls="view-guide" onclick="setTab('guide')">초보 가이드 <small>시작 순서·팁</small></button>
     </div>
     <span class="nx-tabbar-meta is-text mono">KR · 패치 19.2 · OP.GG 집계 2026-12-20</span>
   </div>
@@ -603,6 +616,52 @@
       </div>
     </section>
 
+    <!-- 초보 가이드 (060-D) -->
+    <section class="nx-panel" id="view-guide" role="tabpanel" aria-labelledby="tab-guide" hidden>
+      <div class="nx-card">
+        <div class="nx-ch"><h2>초보 가이드 · 시작 순서</h2><small>요약 카드만 · 덱 상세는 메타 덱 탭에서</small></div>
+        <div class="gd-grid">
+          <div class="gd-tip"><b><em>1</em> 덱 하나만 정해 외우기</b><p>처음엔 메타 덱 탭에서 무난한 덱 하나를 골라 구성·아이템만 반복하세요. 매판 새 덱은 판단이 느려집니다.</p></div>
+          <div class="gd-tip"><b><em>2</em> 초반은 연승 아니면 연패</b><p>어중간하게 이겼다 졌다 하면 골드만 샙니다. 강하면 연승, 약하면 연패 보너스를 노리세요.</p></div>
+          <div class="gd-tip"><b><em>3</em> 이자는 50골드까지</b><p>보유 골드에 이자가 붙으므로, 급하지 않으면 50골드를 유지하며 이자로 굴리는 게 기본입니다.</p></div>
+          <div class="gd-tip"><b><em>4</em> 아이템은 바로 장착</b><p>완성 아이템을 벤치에 썩히지 마세요. 지금 보드가 이기는 게 다음 선택지를 넓힙니다.</p></div>
+        </div>
+        <p class="gd-src">한 줄 요약 — <strong>덱 고정 → 연승/연패 결정 → 이자 유지</strong>. 레벨업·리롤 타이밍은 덱 상세에서 확인하세요.</p>
+      </div>
+      <div class="nx-card">
+        <div class="nx-ch"><h2>첫 판 흐름</h2><small>스테이지별 체크</small></div>
+        <div class="gd-grid">
+          <div class="gd-tip"><b>초반 (2스테이지)</b><p>시너지가 맞는 기물로 보드를 채우고, 캐리 아이템 재료를 모아 두세요. 리롤은 아직 이릅니다.</p></div>
+          <div class="gd-tip"><b>중반 (3스테이지)</b><p>덱 방향을 확정합니다. 리롤 덱이면 여기서, 레벨업 덱이면 골드를 모으며 버팁니다.</p></div>
+          <div class="gd-tip"><b>후반 (4스테이지)</b><p>덱의 핵심 기물을 찾고 배치까지 맞춥니다. 체력이 낮으면 완성보다 생존이 먼저입니다.</p></div>
+          <div class="gd-tip"><b>마무리 (5스테이지 이후)</b><p>남은 골드는 전부 전투력으로. 이자를 아낄 단계가 아닙니다.</p></div>
+        </div>
+      </div>
+      <div class="nx-card">
+        <div class="nx-ch"><h2>추천 덱 방향</h2><small>운영 방식 고르기</small></div>
+        <div class="gd-grid">
+          <div class="gd-tip"><b>리롤 덱</b><p>낮은 코스트 기물을 3성으로 만드는 방식. 초반 기물이 잘 붙을 때 강하고, 안 붙으면 과감히 접으세요.</p></div>
+          <div class="gd-tip"><b>레벨업 덱</b><p>레벨을 올려 고코스트 기물로 승부합니다. 이자 관리와 체력 관리가 핵심입니다.</p></div>
+          <div class="gd-tip"><b>아이템 우선순위</b><p>캐리 몫 3개를 먼저 완성하고, 탱커 아이템은 그다음. 조합은 아이템 탭 계산기로 확인하세요.</p></div>
+          <div class="gd-tip"><b>증강 고르기</b><p>지금 덱이 쓰는 증강만 가치가 있습니다. 화려해도 보드가 못 쓰면 버리세요.</p></div>
+        </div>
+        <div class="gd-actions">
+          <button type="button" class="gd-btn" onclick="setTab('decks')">메타 덱 티어표 열기</button>
+          <button type="button" class="gd-btn" onclick="setTab('items')">아이템 조합 계산기</button>
+          <button type="button" class="gd-btn" onclick="setTab('aug')">증강 티어 · 팁</button>
+        </div>
+      </div>
+      <div class="nx-card">
+        <div class="nx-ch"><h2>실전 팁</h2><small>등수를 올리는 습관</small></div>
+        <div class="gd-grid">
+          <div class="gd-tip"><b>정찰하기</b><p>다른 보드를 자주 보세요. 같은 덱을 노리는 사람이 많으면 기물이 안 나옵니다.</p></div>
+          <div class="gd-tip"><b>배치 바꾸기</b><p>캐리는 적 암살자 반대쪽, 탱커는 앞줄 중앙이 기본. 진 상대 배치에 맞춰 옮기세요.</p></div>
+          <div class="gd-tip"><b>벤치 정리</b><p>안 쓰는 기물은 팔아 이자를 맞추세요. 벤치에 잠자는 골드가 제일 아깝습니다.</p></div>
+          <div class="gd-tip"><b>체력도 자원</b><p>체력이 넉넉하면 골드를 모아도 되고, 낮으면 지금 강해져야 합니다. 등수는 체력이 정합니다.</p></div>
+        </div>
+        <p class="gd-src">출처 — 공개 정보를 참고해 자체 문장으로 정리했습니다: <a href="https://op.gg/ko/tft/meta-trends/comps" target="_blank" rel="noopener">OP.GG TFT 메타 덱</a> · <a href="https://teamfighttactics.leagueoflegends.com/ko-kr/news/game-updates/" target="_blank" rel="noopener">TFT 공식 업데이트</a>. 덱 티어·집계 기준은 메타 덱 탭 표기를 따르고, 패치가 바뀌면 달라질 수 있습니다.</p>
+      </div>
+    </section>
     <!-- 정적 사전 렌더링(046-A 파일럿): 빌드가 요약+도구 목록으로 치환합니다. JS는 이 섹션을 건드리지 않습니다. -->
     <!--PRERENDER:SUMMARY-->
   </main>
@@ -3647,7 +3706,7 @@
   /* ---------------- 탭 · 테마 ---------------- */
   function setTab(name, skipHash) {
     state.tab = name;
-    ['decks', 'items', 'aug'].forEach(function (t) {
+    ['decks', 'items', 'aug', 'guide'].forEach(function (t) {
       document.getElementById('view-' + t).hidden = (t !== name);
       document.getElementById('tab-' + t).setAttribute('aria-selected', String(t === name));
     });
@@ -3690,12 +3749,14 @@
   if (hash.indexOf('deck-')===0) { setTab('decks', true); openDeck(hash.slice(5), {skipHash:true}); }
   else if (hash === 'tab-items') setTab('items', true);
   else if (hash === 'tab-aug') setTab('aug', true);
+  else if (hash === 'tab-guide') setTab('guide', true);
   else setTab('decks', true);
   window.addEventListener('hashchange', function () {
     var h = location.hash.replace('#', '');
     if (h.indexOf('deck-')===0) { setTab('decks', true); if(state.modal!==h.slice(5)) openDeck(h.slice(5), {skipHash:true}); }
     else { if(state.modal) closeModal(true); if (h === 'tab-items') setTab('items', true);
     else if (h === 'tab-aug') setTab('aug', true);
+    else if (h === 'tab-guide') setTab('guide', true);
     else if (h === 'tab-decks' || !h) setTab('decks', true); }
   });
 })();

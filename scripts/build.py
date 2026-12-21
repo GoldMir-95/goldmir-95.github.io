@@ -151,6 +151,7 @@ EXTRA_APPS = {
             ("hub.lol.mod.mayhem", "#tab-mayhem"),
             ("hub.lol.mod.augments", "#tab-augments"),
             ("hub.lol.mod.solo", "#tab-solo"),
+            ("hub.lol.mod.guide", "#tab-guide"),
         ],
     },
     "pokemon": {
@@ -163,6 +164,7 @@ EXTRA_APPS = {
             ("hub.pokemon.mod.rank", "#tab-rank"),
             ("hub.pokemon.mod.type", "#tab-type"),
             ("hub.pokemon.mod.team", "#tab-team"),
+            ("hub.pokemon.mod.guide", "#tab-guide"),
         ],
     },
     "tft": {
@@ -176,6 +178,7 @@ EXTRA_APPS = {
             ("hub.tft.mod.decks", "#tab-decks"),
             ("hub.tft.mod.items", "#tab-items"),
             ("hub.tft.mod.aug", "#tab-aug"),
+            ("hub.tft.mod.guide", "#tab-guide"),
         ],
     },
     "arc-raiders": {
