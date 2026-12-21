@@ -868,7 +868,7 @@ def check_today_stats(site: "builder.Site") -> None:
     source_blocks = [
         ("codes", "var ACTIVE = [", "[", builder.SITE / "static" / "js" / "nexa-shared-data.js"),
         ("calendar", "var EVENTS = [", "[", None),
-        ("feed", "var ITEMS = [", "[", None),
+        ("feed", "var ITEMS = [", "[", builder.SITE / "static" / "js" / "nexa-feed-data.js"),
         ("my", "var TASKS = {", "{", None),
     ]
     for slug, marker, opener, custom_path in source_blocks:

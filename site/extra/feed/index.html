@@ -23,6 +23,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#f3f7f5">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"NEXA 게임별 최신 업데이트 피드","url":"{{ORIGIN}}{{BASE}}/feed/","applicationCategory":"GameApplication","operatingSystem":"Web","inLanguage":"ko","description":"게임사 공식 공지로 확인된 최신 패치·점검·출시 소식을 게임별 타임라인으로 모아 보고, 게임·구분·키워드로 거르는 비공식 정보 도구입니다.","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"publisher":{"@type":"Organization","name":"NEXA","url":"{{ORIGIN}}{{BASE}}/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"NEXA","item":"{{ORIGIN}}{{BASE}}/"},{"@type":"ListItem","position":2,"name":"업데이트 피드","item":"{{ORIGIN}}{{BASE}}/feed/"}]}]}</script>
+<script src="{{BASE}}/assets/js/nexa-feed-data.js?v={{BUILD_ID}}"></script>
 <style>
   /* ==========================================================================
      게임별 최신 업데이트 피드 — NEXA 독립 앱 시트
@@ -802,217 +803,17 @@
   var TYPE_ORDER = ["patch", "release", "balance", "event"];
 
   /* ============================================================== 업데이트 데이터
-     전체 페이지 점검 시각 2026-12-17 09:20 KST. 각 항목은 게임사 공식 공지·패치 노트를 우선 출처로 두고,
-     매체 정리를 인용한 경우 출처 이름에 매체를 적었습니다.
-     checked: 이 항목을 마지막으로 확인한 시점. 이번(12-17)에 재확인하지 않은 항목은 비워 두어
-     2026-12-16 10:00 KST(직전 확인 시점)로 표시합니다.
-     status: "done"(이미 적용) / "soon"(날짜가 공지된 예정) — 비우면 날짜로 계산합니다. */
-  var ITEM_CHECKED_AT = "2026-12-16 10:00 KST";
+     업데이트 항목은 공용 단일 소스(static/js/nexa-feed-data.js)에서 읽습니다 — /feed/ 와 /my/ 가 같은 값을 씁니다.
+     전체 페이지 점검 시각 2026-12-17 09:20 KST. 각 항목의 확인 시점(checked)과 상태(status) 해석은 그 파일의 주석을 따릅니다. */
+  var FEED_DATA = (typeof window !== "undefined" && window.NEXA_FEED) ? window.NEXA_FEED : null;
+  if (!FEED_DATA || !Array.isArray(FEED_DATA.items)) {
+    throw new Error("nexa-feed-data.js 를 먼저 불러와 주세요.");
+  }
+  var ITEM_CHECKED_AT = FEED_DATA.checkedAt || "2026-12-16 10:00 KST";
   /* 037-E: 항목의 확인 시각(checked 또는 직전 확인 시각)에서 7일이 지나면 ‘확인 필요’로 표시합니다. */
-  var FEED_STALE_DAYS = 7;
-  var ITEMS = [
-    {
-      id: "arc-2100", g: "arc-raiders", t: "patch", date: "2026-12-15T19:00", status: "done",
-      title: "2.10.0 상점 업데이트 — 콘솔 온리 크로스플레이 시범",
-      lines: [
-        "EU 콘솔 이용자에게 ‘콘솔 온리 크로스플레이’ 옵션이 처음 열렸습니다. 오세아니아에서는 하루 중 일부 시간에 맵을 잠그는 로테이션 개선을 1주간 시험합니다.",
-        "무거운 착지 회복 구르기가 착지 지점에서 방향을 꺾을 수 있게 바뀌고, 분대 맵 핀은 지우는 대신 투표로 정리합니다.",
-        "인게임 퀘스트 목록이 현재 맵 우선으로 정렬되고, 황제 압착기 앞 치명 피해와 푸른 문 교회 비밀방 버그가 수정됐습니다."
-      ],
-      note: "상점 업데이트라 새 시즌 콘텐츠는 없습니다. 직전 라이브 2.9.0(12-08)은 휴전 맵 조건과 ARC 스턴 개편이 핵심이었습니다.",
-      sources: [{ n: "아크 레이더스 공식 — Store Update 2.10.0", u: "https://arcraiders.com/news/store-update-2-10-0" }]
-    },
-    {
-      id: "past-p-launch", g: "silver-palace", t: "release", date: "2026-12-14T12:00", status: "done",
-      title: "1.0 정식 출시 — 12-14 12:00 글로벌 동시 오픈",
-      lines: [
-        "PC·iOS·Android·PS5에 12-14 12:00(KST) 동시 출시했습니다. 빅토리아풍 도시 실버니아를 무대로 하는 추리 액션 RPG입니다.",
-        "출시 쿠폰 SILVERPALACE1214 — 리액터 결정 1,600(뽑기 10회분)·온스 30,000·성장 재료 7종, 12-22 00:59까지.",
-        "『의문의 사건 개막』 웹 이벤트 보상 수령은 12-29 11:00까지이고, 사전예약 보상은 게임 우편으로 들어옵니다."
-      ],
-      sources: [
-        { n: "실버 팰리스 공식 — 정식 출시 FAQ", u: "https://silverpalace.elementagames.com/ko-kr/newsDetail?id=246" },
-        { n: "쿠폰 보상·만료일 정리", u: "https://www.g-knowledge.com/2026/12/silver-palace-coupon-launch-rewards.html" }
-      ]
-    },
-    {
-      id: "t-patch", g: "tft", t: "patch", date: "2026-12-15", checked: "2026-12-17 09:20 KST",
-      title: "19.2 — 시즌 19 첫 밸런스 패치 (KR 12-15~16 적용)",
-      lines: [
-        "라이엇 공식 일정은 태평양 시간 12-15이고, 한국 서버에는 12-15~16에 걸쳐 적용됐습니다. 공식 패치 노트는 12-15에 게시됐습니다.",
-        "챔피언 29명·특성 7종 수치가 움직였습니다(상향 26·하향 9·조정 1). 특성 7종은 모두 상향 방향입니다.",
-        "연말까지 다음 패치는 없고 19.3은 1월에 적용됩니다. 19.1에서 빠졌던 결투장 도입부 미리보기도 19.2에서 복구됐습니다."
-      ],
-      note: "공식 패치 노트(12-15 게시) 기준입니다. 정확한 한국 서버 점검 시각은 사전 공지로 확정됩니다.",
-      sources: [
-        { n: "라이엇 공식 — TFT 19.2 패치 노트", u: "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/" },
-        { n: "라이엇 공식 TFT 패치 일정(19.2 · PT 12-15)", u: "https://tftanalytics.com/ko/patch-schedule" }
-      ]
-    },
-    {
-      id: "tft-191", g: "tft", t: "patch", date: "2026-12-02", status: "done",
-      title: "19.1 — 시즌 19 ‘프리즘 투어’ 개막",
-      lines: [
-        "세트 19 프리즘 투어가 시작됐습니다. 유닛 94명 중 32명은 인게임 퀘스트로 해금되고, 해금 시스템이 다시 들어왔습니다.",
-        "음악 테마 특성 K/DA·펜타킬·하트스틸·트루 데미지가 등장하고, 증강으로 여는 특성 전용 ‘프리즘 퀘스트’가 추가됐습니다.",
-        "개막 주말 대응 밸런스로 콜라보 3~5단계 보상 가치와 3성 세라핀·아리·소나가 내려가고 요네·케일이 올라갔습니다."
-      ],
-      sources: [{ n: "전략적 팀 전투 공식 19.1 패치 노트", u: "https://teamfighttactics.leagueoflegends.com/ko-kr/news/game-updates/teamfight-tactics-patch-19-1/" }]
-    },
-    {
-      id: "sts2-0115", g: "sts2", t: "patch", date: "2026-12-11", status: "done",
-      title: "베타 v0.115.0 — 연휴 전 마지막 정기 패치",
-      lines: [
-        "더 풀·네크로바인더 중심의 밸런스 웨이브와 함께 Aeonglass 보스 테마 음악이 추가됐습니다.",
-        "모드 보안 시스템과 Steam Workshop 제출 규칙이 새로 들어가고, UI·버그 수정이 다수 포함됐습니다.",
-        "정식 채널은 v0.111.1(11-17) 기준입니다. 이번이 연휴 전 마지막 정기 패치이고 이후는 핫픽스만 예정입니다."
-      ],
-      sources: [{ n: "슬레이 더 스파이어 2 공식 스팀 뉴스", u: "https://store.steampowered.com/news/app/2868840" }]
-    },
-    {
-      id: "lol-2624", g: "lol", t: "patch", date: "2026-12-09", status: "done",
-      title: "26.24 — 2026년 마지막 패치, 팀 음성 채팅 첫 도입",
-      lines: [
-        "한국·브라질·LAN·LAS 서버에 팀 음성 채팅이 들어왔습니다. 눌러서 말하기(기본 C), 클래식을 뺀 모든 대기열에서 쓸 수 있고 마이크 감도·잡음 제거 설정도 붙었습니다.",
-        "베인·아크샨·아이번·녹턴·케넨·라이즈·직스 등 9명 상향, 샤코·브라이어·카이사·에코·다리우스 등 8명 하향, 얼어붙은 건틀릿 스킬 가속 15→20.",
-        "아수라장 증강 조정(궁극의 히드라·전부 다 무너뜨려·거인의 결의·묵직한 한 방)과 클래식 마지막 업데이트가 함께 왔습니다."
-      ],
-      note: "클래식 대기열은 27.1 패치에서 비활성화되고, 2026 소환사의 협곡 랭크 시즌 3는 2027-01-06 23:59 종료됩니다.",
-      sources: [{ n: "리그 오브 레전드 공식 26.24 패치 노트", u: "https://www.leagueoflegends.com/ko-kr/news/game-updates/league-of-legends-patch-26-24-notes/" }]
-    },
-    {
-      id: "pokemon-md", g: "pokemon", t: "balance", date: "2026-12-02", end: "2027-03-03T10:59", status: "done",
-      title: "레귤레이션 M-D 개막 — 준전설 12종 입국",
-      lines: [
-        "기간은 12-02~2027-03-03 10:59입니다. 메가진화는 배틀당 1회, 테라스탈은 이번에도 허용되지 않고, 같은 도구를 두 마리에 지닐 수 없습니다.",
-        "히드런·라티아스·라티오스·레지에레키·레지드래고 등 준전설 12종과 메가히드런·메가싸리용·메가라티아스·메가라티오스가 추가됐습니다.",
-        "구애머리띠·구애안경·돌격조끼·맹독구슬이 해금되고, 스톤샤워는 명중 95%·풀죽음 20%로 조정됐습니다. 어써러셔는 하품·땅가르기 없이 입국했습니다."
-      ],
-      sources: [
-        { n: "포켓몬 챔피언스 공식 — 레귤레이션 M-D", u: "https://champions-news.pokemon-home.com/ko/page/878.html" },
-        { n: "M-D 변경점 정리(게임플)", u: "https://www.gameple.co.kr/news/articleView.html?idxno=217127" }
-      ]
-    },
-    {
-      id: "pokemon-m9", g: "pokemon", t: "event", date: "2026-12-02", end: "2027-01-06T10:59", status: "done",
-      title: "랭크배틀·배틀패스 시즌 M-9 시작",
-      lines: [
-        "랭크배틀은 12-02~2027-01-06 10:59, 룰은 레귤레이션 M-D입니다. 챔피언급과 마스터볼급 1~3은 12-09에 해금됐습니다.",
-        "배틀패스 M-9 기본 보상은 싸리용·패스트 쿠폰 48장·레귤러 티켓 4·트레이닝 티켓 4·10,000VP, 프리미엄은 라티아스·라티오스와 각 메가스톤입니다.",
-        "월간 챌린지 2026.12는 12-18 11:00~12-21 10:59(싱글), 글로벌 챌린지 2027 III는 12-25 11:00~12-28 10:59(더블)입니다."
-      ],
-      sources: [
-        { n: "포켓몬 챔피언스 공식 — 랭크배틀 시즌 M-9", u: "https://champions-news.pokemon-home.com/ko/page/884.html" },
-        { n: "배틀패스 시즌 M-9 공지 인용", u: "https://pokachamp.xyz/news/885" }
-      ]
-    },
-
-    /* ------------------------------------------------------------- 곧 적용 */
-    {
-      id: "g-quest", g: "genshin", t: "event", date: "2026-12-16T13:00", end: "2026-12-31T00:59", checked: "2026-12-17 09:20 KST",
-      title: "7.3 Discord Quest 시작 — PC에서 15분 플레이하면 원석 20",
-      lines: [
-        "공식 공지 기준 기간은 12-16 12:00~12-30 23:59(UTC+8), 한국 시간으로는 12-16 13:00~12-31 00:59입니다. 보상은 원석 20·모라 20,000·정제용 마법 광물 5·영웅의 경험 3입니다.",
-        "Discord PC 버전에서 〈원신〉 7.3 퀘스트를 수락하고, Discord를 켜 둔 채 원신을 15분 이상 플레이하면 됩니다. 보상은 90만 명 선착순이고, 받은 리딤 코드는 2027-01-27 00:59(한국 시간)까지 사용할 수 있습니다.",
-        "모바일·브라우저만으로는 퀘스트 수락과 플레이 시간 집계가 되지 않습니다. PC Discord가 필요합니다."
-      ],
-      note: "같은 날 배포된 7.3 기념 코드 3종(TSARITSASCALLTOARMS·AMONGSNEZHNAYA·ULBBS93Q1I7R)은 리딤 코드 센터에 넣었습니다.",
-      sources: [{ n: "원신 공식 — 7.3 버전 Discord Quest(2026-12-16)", u: "https://genshin.hoyoverse.com/ko/news/detail/168399" }]
-    },
-    {
-      id: "g-code1", g: "genshin", t: "event", date: "2026-12-16T01:00", status: "done", checked: "2026-12-17 09:20 KST",
-      title: "POYMANSXF877 만료 — 12-16 01:00에 닫혔습니다",
-      lines: [
-        "원석 20 + 구현의 수정 160, 계정당 1회였습니다. 12-17 09:20 KST 확인 기준 만료 처리돼 리딤 코드 센터의 만료 목록으로 옮겼습니다.",
-        "7.3 점검(12-16 07:00)보다 6시간 먼저 닫혔습니다. 지금 입력해도 보상은 들어오지 않습니다.",
-        "다음에 쓸 코드는 리딤 코드 센터의 활성 목록에서 확인하세요. 원신은 GENSHINGIFT가 상시 코드로 남아 있습니다."
-      ],
-      note: "만료 시각은 코드 추적 사이트(DIGWOW) 표기입니다. 코드는 예고 없이 닫힐 수 있습니다.",
-      sources: [
-        { n: "호요버스 공식 교환 페이지", u: "https://genshin.hoyoverse.com/ko/gift" },
-        { n: "코드 만료일 표기(DIGWOW)", u: "https://www.digwow.net/" }
-      ]
-    },
-    {
-      id: "g-open", g: "genshin", t: "patch", date: "2026-12-16T12:00", status: "done", checked: "2026-12-17 09:20 KST",
-      title: "7.3 「그녀가 사랑한 세상」 개막 — 점검(07:00~12:00) 종료, 12-16 12:00 오픈",
-      lines: [
-        "점검은 12-16 07:00~12:00(한국 시간, 약 5시간) 예고대로 진행됐고, 공식 채널이 7.3 오픈을 알렸습니다(12-17 Discord Quest 공지에 '7.3이 오픈되었습니다' 표기).",
-        "보상은 두 갈래입니다 — 점검 보상 원석 300(7.3 종료 전까지)에 문제 수정 보상 원석 300이 따로 붙었습니다. 문제 수정 보상은 12-19 07:00(KST, 원문 12-19 06:00 UTC+8)까지 접속해 우편으로 받아야 합니다.",
-        "사전 다운로드는 점검 전에 끝났습니다 — PC 약 10GB·모바일 약 4GB. 7.3부터 iOS 최소 사양이 14에서 15로 올라갑니다.",
-        "아나스타샤(얼음·활)·다니카(번개·양손검)가 등장하고, 전반 기원 「극야의 첫 여명」·「별을 섬기는 자」는 2027-01-05 18:59까지입니다. 신규 성유물 「창세의 유물」·「옥빛 하늘 노래」와 한정 무기 「은빛 백야」·「봄의 파도」도 함께 추가됩니다."
-      ],
-      sources: [
-        { n: "원신 공식 — 7.3 버전 업데이트 안내(2026-12-16)", u: "https://genshin.hoyoverse.com/ko/news/detail/168359" },
-        { n: "원신 공식 — 7.3 점검 예고(2026-12-14)", u: "https://genshin.hoyoverse.com/ko/news/detail/168312" },
-        { n: "픽업캘린더 — 7.3 점검 예고", u: "https://www.pickupcal.com/events/911003/" }
-      ]
-    },
-    {
-      id: "maple-1422", g: "maplestory", t: "patch", date: "2026-12-17T03:00", status: "done", checked: "2026-12-17 09:20 KST",
-      title: "1.2.422 클라이언트 패치 — 12-17 03:00~09:00 점검 완료",
-      lines: [
-        "전체 월드 6시간 점검으로 예고됐고, 공식 공지 제목이 [패치완료]로 바뀌어 12-17 오전 중 적용이 끝난 것을 확인했습니다. 메이플 옥션과 몬스터파크 핸즈는 점검 5분 전인 02:55부터 막혔습니다.",
-        "12-17 업데이트로 아스트라 보조무기가 직업별 전용 아이템으로 분리됩니다 — 아스트라 세이크리드 이지스·아케인 실드가 대상입니다.",
-        "제네시스·데스티니 무기의 직업 구분은 안정적인 적용을 위해 2027-01-21 업데이트로 미뤄졌습니다."
-      ],
-      sources: [
-        { n: "메이플스토리 공식 공지 — 12/17 ver1.2.422(제목에 [패치완료] 표기)", u: "https://maplestory.nexon.com/News/Notice/150629" },
-        { n: "1.2.422 사전 안내(인벤)", u: "https://www.inven.co.kr/board/maple/5974/7538460" }
-      ]
-    },
-    {
-      id: "p-code", g: "silver-palace", t: "event", date: "2026-12-22T00:59", status: "soon", checked: "2026-12-17 09:20 KST",
-      title: "SILVERPALACE1214 교환 마감 — 12-22 00:59",
-      lines: [
-        "리액터 결정 1,600은 160개당 탄환 1개로 바꿔 뽑기 10회분입니다. 온스 30,000과 성장 재료 7종도 함께 옵니다.",
-        "캐릭터당 1회이고 보상은 게임 우편으로 30일 보관됩니다. 교환만 하고 우편을 안 받으면 30일 뒤 사라집니다.",
-        "SP777·SP888·SP1214·SILVERGIFT 등 추가 코드 6종은 만료일이 공지되지 않았습니다."
-      ],
-      sources: [
-        { n: "실버 팰리스 공식 쿠폰 교환 페이지", u: "https://silverpalace.elementagames.com/special/gift/" },
-        { n: "쿠폰 보상·만료일 정리", u: "https://gametrends.co.kr/silver-palace-codes/" }
-      ]
-    },
-    {
-      id: "w-maint", g: "wuwa", t: "patch", date: "2026-12-22T05:00", end: "2026-12-22T12:00", status: "soon", checked: "2026-12-17 09:20 KST",
-      title: "4.0 「저물어 가는 고향, 아물지 않은 상처」 — 12-22 점검",
-      lines: [
-        "점검은 12-22 05:00~12:00(한국 시간, 7시간). 영문 공식 공지(12-14)는 2026-12-22 04:00~11:00(UTC+8)로, UTC+9(한국) 환산 시 +1시간이 되어 05:00~12:00과 일치합니다. 한국어 공지(12-15)도 05:00~12:00으로 표기합니다(시간대 미표기). 보상은 별의 소리 300·결정 용제 2로, 12-22 05:00 전에 캐릭터를 만들고 우편을 해금한 계정이 대상입니다.",
-        "사전 다운로드는 12-20 11:00(KST, 영문 공지 10:00 UTC+8)에 열립니다. HD 리소스 기준 여유 공간이 PC 56GB·모바일 22GB 필요합니다.",
-        "신규 지역 「신 연방·버팔로 산맥」, 신규 캐릭터 안나(용융·증폭기)·루시엘(회절·권총), 탑승 장비 스트라이더 메카슈트가 들어옵니다."
-      ],
-      sources: [
-        { n: "명조 공식 라운지 — 4.0 버전 업데이트 점검 사전 공지(12-15)", u: "https://game.naver.com/lounge/WutheringWaves/board/detail/8585476" },
-        { n: "명조 공식 영문 — Version 4.0 Update Maintenance Notice(12-14, UTC+8)", u: "https://wutheringwaves.kurogames.com/en/main/news/detail/5930" }
-      ]
-    },
-    {
-      id: "s-maint", g: "starrail", t: "patch", date: "2026-12-23T07:00", end: "2026-12-23T12:00", status: "soon",
-      title: "4.8 「필름에서 온 여행객」 — 12-23 업데이트",
-      lines: [
-        "젠레스 존 제로 콜라보로 엘렌(얼음·파멸)과 아스트라 야오(양자·화합)가 플레이어블로 합류합니다. 두 캐릭터가 함께 나서면 뉴에리두 스타일 합동 콤보가 나옵니다.",
-        "4.8 기간에 로그인만 하면 한정 5성 아스트라 야오와 육성 재료를 100% 지급합니다. 복각은 전반 로빈·서머레토, 후반 어벤츄린·웨이브 순입니다.",
-        "5.0 신규 목적지 ‘무명계’가 예고됐고, FF7 리메이크 시리즈 콜라보는 2027년 3분기로 잡혀 있습니다."
-      ],
-      note: "점검은 공지 기준 12-22 22:00~12-23 03:00 UTC이며 한국 시간으로는 12-23 07:00~12:00입니다.",
-      sources: [{ n: "호요버스 보도자료 — 4.8 업데이트(루리웹)", u: "https://m.ruliweb.com/news/read/233309" }]
-    },
-    {
-      id: "a-release", g: "ananta", t: "release", date: "2027-01-15", status: "soon",
-      title: "무한대(ANANTA) — 2027-01-15 전 세계 출시",
-      lines: [
-        "PC(스팀·자체 클라이언트)·PS5·iOS·Android 무료 출시입니다. 캐릭터 뽑기 없이 스킨 중심으로 과금하고 한국어 자막·음성을 지원합니다.",
-        "글로벌 사전예약은 2,700만 건을 넘었습니다(11-19 넷이즈 3분기 실적 기준). 다음 문턱 3,000만에서 만상권 100장이 열립니다.",
-        "PS5 예약 구매는 12-08 시작됐고, 8분 분량 게임플레이 트레일러가 함께 공개됐습니다. 출시 시각은 아직 공지되지 않았습니다."
-      ],
-      note: "NEXA 무한대 허브의 사전예약 카운터(26,450,491명 · 11-09 04:28 UTC)보다 뒤에 나온 수치입니다. 마일스톤 보상 지급 방식은 아직 공지되지 않았습니다.",
-      sources: [
-        { n: "PlayStation.Blog 한국어 — 2027-01-15 PS5 출시", u: "https://blog.ko.playstation.com/2026/12/08/20261208-ananta/" },
-        { n: "사전예약 수치·마일스톤 정리", u: "https://soon1.kr/557" }
-      ]
-    }
-  ];
+  var FEED_STALE_DAYS = FEED_DATA.staleDays || 7;
+  /* 이 페이지 안에서만 비워 볼 수 있도록 원본은 건드리지 않고 얕은 복사본을 씁니다. */
+  var ITEMS = FEED_DATA.items.slice(0);
 
   /* ================================================================ 상태·저장 키 */
   var LS = {

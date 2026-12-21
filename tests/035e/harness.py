@@ -25,6 +25,7 @@ PAGES = {
 }
 SHARED_JS = ROOT / "site" / "static" / "js" / "nexa-shared-data.js"
 SYNC_JS = ROOT / "site" / "static" / "js" / "nexa-sync.js"
+FEED_JS = ROOT / "site" / "static" / "js" / "nexa-feed-data.js"
 
 
 def inline_script(path: Path) -> str:
@@ -360,6 +361,7 @@ def codes_ctx(now_ms: int, storage: dict | None = None, with_sync: bool = False)
 
 def feed_ctx(now_ms: int, storage: dict | None = None, with_sync: bool = False):
     ctx = new_ctx(now_ms, storage, shared=False)
+    ctx.eval(FEED_JS.read_text(encoding="utf-8"))
     if with_sync:
         ctx.eval(SYNC_JS.read_text(encoding="utf-8"))
     ctx.eval(inline_script(PAGES["feed"]))

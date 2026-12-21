@@ -23,7 +23,52 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#f5f3fb">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"MY NEXA 개인 대시보드","url":"{{ORIGIN}}{{BASE}}/my/","applicationCategory":"GameApplication","operatingSystem":"Web","inLanguage":"ko","description":"NEXA에서 즐겨찾기한 게임과 최근 방문, 게임별 일일·주간 숙제 체크, 실버 팰리스 보유 캐릭터·내 파티, 아직 쓰지 않은 리딤 코드와 다가오는 패치·마감 일정을 한 화면에 모은 개인 대시보드입니다. 모든 기록은 브라우저 localStorage에만 저장되는 비공식 정보 도구입니다.","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"publisher":{"@type":"Organization","name":"NEXA","url":"{{ORIGIN}}{{BASE}}/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"NEXA","item":"{{ORIGIN}}{{BASE}}/"},{"@type":"ListItem","position":2,"name":"MY NEXA","item":"{{ORIGIN}}{{BASE}}/my/"}]}]}</script>
+<script src="{{BASE}}/assets/js/nexa-feed-data.js?v={{BUILD_ID}}"></script>
 <style>
+
+  /* ===== 064-E: 오늘 할 일 — 즐겨찾기 게임별 오늘 체크리스트 (밝은·어두운 테마 공통 토큰) ===== */
+  .my-todo-card:focus { outline: none; }
+  .my-todo-card:focus-visible { outline: 2px solid var(--gold-2); outline-offset: 2px; }
+  .my-todo-lede { margin: 0 0 11px; font-size: 12.5px; font-weight: 650; line-height: 1.55; color: var(--text-2); }
+  .my-todo-groups { display: grid; gap: 12px; }
+  .my-todo-group { padding: 11px 11px 9px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel-2); }
+  .my-todo-gh { display: flex; align-items: center; gap: 8px; margin: 0 2px 8px; }
+  .my-todo-gname { display: inline-flex; align-items: center; gap: 8px; min-width: 0; font-size: 14.5px; font-weight: 800; letter-spacing: -.02em; color: var(--text); }
+  .my-todo-gname::before { content: ""; flex: none; width: 4px; height: 16px; border-radius: 3px; background: linear-gradient(180deg, var(--gold-2), var(--gold)); }
+  .my-todo-gname:hover { color: var(--gold-2); }
+  .my-todo-gcount { margin-left: auto; flex: none; min-width: 26px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--gold-soft); color: var(--gold-2); font-family: var(--mono); font-size: 11.5px; font-weight: 800; text-align: center; }
+  .my-todo-list { display: grid; gap: 6px; }
+  .my-todo-item { display: flex; align-items: stretch; min-width: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); overflow: hidden; transition: border-color .15s ease, box-shadow .15s ease; }
+  .my-todo-item:hover { border-color: var(--line-2); box-shadow: inset 3px 0 0 var(--gold); }
+  .my-todo-main { position: relative; flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 10px; min-height: 54px; padding: 8px 6px 8px 10px; cursor: pointer; }
+  .my-todo-input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; }
+  .my-todo-box { flex: none; width: 28px; height: 28px; border-radius: 9px; border: 2px solid var(--line-2); background: var(--panel-2); display: inline-flex; align-items: center; justify-content: center; transition: background-color .12s ease, border-color .12s ease; }
+  .my-todo-main:hover .my-todo-box { border-color: var(--gold); }
+  .my-todo-input:checked + .my-todo-box { background: var(--gold); border-color: var(--gold); }
+  .my-todo-input:checked + .my-todo-box::after { content: ""; width: 12px; height: 6px; border-left: 2.5px solid var(--bg); border-bottom: 2.5px solid var(--bg); transform: rotate(-45deg) translate(1px, -1px); }
+  .my-todo-input:focus-visible + .my-todo-box { outline: 2px solid var(--gold-2); outline-offset: 2px; }
+  .my-todo-text { flex: 1 1 auto; min-width: 0; display: grid; gap: 2px; }
+  .my-todo-top { display: flex; align-items: flex-start; gap: 6px; min-width: 0; }
+  .my-todo-kind { flex: none; margin-top: 2px; padding: 1px 7px; border-radius: 6px; border: 1px solid var(--line); font-size: 11.5px; font-weight: 800; line-height: 1.5; white-space: nowrap; color: var(--text-2); background: var(--panel-2); }
+  .my-todo-kind[data-k="code"] { color: var(--rose); border-color: rgba(255, 143, 156, .36); background: rgba(255, 143, 156, .1); }
+  .my-todo-kind[data-k="event"] { color: var(--amber); border-color: rgba(244, 199, 106, .36); background: rgba(244, 199, 106, .1); }
+  .my-todo-kind[data-k="feed"] { color: var(--sky); border-color: rgba(124, 192, 255, .36); background: rgba(124, 192, 255, .1); }
+  .my-todo-title { flex: 1 1 auto; min-width: 0; font-size: 13.5px; font-weight: 800; line-height: 1.4; color: var(--text); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .my-todo-title.mono { font-size: 13px; letter-spacing: .01em; white-space: nowrap; display: block; text-overflow: ellipsis; }
+  .my-todo-sub { font-size: 11.5px; line-height: 1.5; font-weight: 600; color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .my-todo-go { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 56px; min-height: 44px; padding: 0 10px; border-left: 1px solid var(--line); color: var(--gold-2); font-size: 11.5px; font-weight: 800; white-space: nowrap; }
+  .my-todo-go:hover { color: var(--text); background: var(--gold-soft); }
+  .my-todo-go:focus-visible { outline: 2px solid var(--gold-2); outline-offset: -2px; }
+  .my-todo-empty { margin: 0; }
+  .my-todo-empty[data-tone="done"] { color: var(--mint); border-color: rgba(79, 224, 184, .4); }
+  .my-todo-card .my-more { margin-top: 10px; }
+  @media (max-width: 520px) {
+    .my-todo-group { padding: 9px 8px 8px; border-radius: 12px; }
+    .my-todo-main { gap: 8px; padding: 8px 4px 8px 8px; }
+    .my-todo-go { min-width: 50px; padding: 0 7px; }
+    .my-todo-gname { font-size: 13.5px; }
+  }
+
   /* ==========================================================================
      MY NEXA — 개인 대시보드 (NEXA 독립 앱 시트)
      보랏빛 밤 바탕 · 라일락 액센트 · 기록은 모두 이 브라우저(localStorage)에만
@@ -762,6 +807,24 @@
     <!-- ============================================================ 개요 -->
     <div class="nx-panel" id="panel-overview" role="tabpanel" aria-label="개요">
 
+      <!-- 064-E: 오늘 할 일 — 즐겨찾기 게임별 오늘 체크리스트 (쿠폰·일정·피드, 체크하면 오늘은 숨김) -->
+      <section class="nx-card my-todo-card" id="today-card" tabindex="-1" aria-labelledby="today-card-title">
+        <div class="nx-ch">
+          <h2 id="today-card-title">오늘 할 일</h2>
+          <b class="my-progress" id="todo-count">—</b>
+          <span class="nx-sp" id="todo-date">—</span>
+          <button type="button" class="nx-reset" data-adv-goto="tasks">일일 숙제 →</button>
+        </div>
+        <div class="nx-cb">
+          <p class="my-todo-lede">즐겨찾기 게임의 오늘 쿠폰·일정·새 소식. 체크하면 오늘은 숨겨요.</p>
+          <div class="my-todo-groups" id="todo-groups"></div>
+          <p class="my-empty my-todo-empty" id="todo-empty" data-tone="" hidden></p>
+          <details class="my-more">
+            <summary>기준</summary>
+            <p>쿠폰은 공식 확인·오늘 마감·미사용만, 일정은 오늘 진행·시작·종료만, 피드는 오늘 날짜의 안 읽은 소식만 담습니다. 체크하면 오늘 하루 숨고 날짜가 바뀌면 다시 채워지며, 쿠폰은 사용 완료·피드는 읽음으로도 기록됩니다.</p>
+          </details>
+        </div>
+      </section>
 
       <!-- 개인화 게임 비서 요약 (P4 #20) -->
       <section class="nx-card">
@@ -2908,6 +2971,7 @@
     setText("tab-n-tasks", totals.done + "/" + totals.total);
     setText("tab-n-roster", state.roster.length);
     setText("tab-n-codes", sum.eligible + "/" + sum.eligibleTotal);
+    renderTodayTodo();
   }
 
   /* ------------------------------------------------- 숙제 진행률 UI (P1 #02) */
@@ -4966,6 +5030,371 @@
     }
   }
 
+  /* ============================================== 064-E: 오늘 할 일 (즐겨찾기 게임별) */
+  /* ★즐겨찾기 게임의 오늘(KST) 챙길 것만 모아 게임별 체크리스트로 보여 줍니다.
+     · 쿠폰 — 공식 확인(official_active · isEligibleStatus) · 오늘(KST) 마감 · 미사용
+     · 일정 — 오늘(KST) 진행 중이거나 오늘 시작·종료 (캘린더에서 감춘 게임은 제외)
+     · 피드 — 오늘(KST) 날짜의 새 소식 중 안 읽음 (nexa-feed-data.js 공용 데이터)
+     체크하면 오늘 날짜(nexa:my:today-done:v1)로 저장해 오늘 동안 숨기고, 날짜가 바뀌면 다시 채워집니다.
+     쿠폰은 사용 완료(nexa:codes:used), 피드는 읽음(nexa:feed:read:v1)으로도 함께 기록합니다. */
+  var TODO_DONE_KEY = "nexa:my:today-done:v1";
+  var FEED_READ_KEY = "nexa:feed:read:v1";
+  var TODO_KIND_LABEL = { code: "쿠폰", event: "일정", feed: "피드" };
+  var TODO_KIND_RANK = { code: 0, event: 1, feed: 2 };
+  var TODO_FEED_TYPE = { patch: "패치", release: "출시", balance: "밸런스", event: "이벤트" };
+  var todoLastSig = null;
+
+  function todoFeedData() {
+    var data = window.NEXA_FEED;
+    if (!data || !data.items || typeof data.items.length !== "number") return [];
+    return data.items;
+  }
+  function readFeedReadMap() {
+    var st = readStored(FEED_READ_KEY);
+    if (st.status === "ok") {
+      if (st.value && typeof st.value === "object" && !Array.isArray(st.value)) return st.value;
+      if (st.value !== null && st.value !== undefined) backupCorrupt(FEED_READ_KEY, st.raw);
+    }
+    return {};
+  }
+  function readTodayDoneDoc(now) {
+    var today = kstDayString(now || new Date());
+    var st = readStored(TODO_DONE_KEY);
+    var doc = null;
+    if (st.status === "ok" && st.value && typeof st.value === "object" && !Array.isArray(st.value)) doc = st.value;
+    else if (st.status === "ok" && st.value !== null && st.value !== undefined) backupCorrupt(TODO_DONE_KEY, st.raw);
+    if (!doc || doc.date !== today || !doc.done || typeof doc.done !== "object" || Array.isArray(doc.done)) {
+      return { date: today, done: {} };
+    }
+    return { date: today, done: doc.done };
+  }
+  function markTodayDone(id) {
+    if (!id) return false;
+    var today = kstDayString(new Date());
+    var cur = readTodayDoneDoc();
+    var next = { v: 1, date: today, done: {} };
+    var keys = Object.keys(cur.done || {});
+    for (var i = 0; i < keys.length; i++) if (cur.done[keys[i]]) next.done[keys[i]] = true;
+    next.done[id] = true;
+    return writeJSON(TODO_DONE_KEY, next);
+  }
+  function todoHm(date) {
+    var p = kstParts(date);
+    return p.h + ":" + p.mi;
+  }
+  function todoShortReward(text) {
+    var s = String(text || "").trim();
+    if (!s) return "";
+    var parts = s.split(/\s*·\s*/);
+    var head = parts[0] || "";
+    if (parts.length > 1) head += " 외";
+    if (head.length > 26) head = head.slice(0, 25) + "…";
+    return head;
+  }
+  function todoEventFavSlug(g) { return g === "silver" ? "silver-palace" : String(g); }
+  /* 오늘(KST)에 걸치는 일정인지 — 종료 시각이 지난 일정은 뺍니다.
+     end 가 없는 일정은 기존 일정 목록과 같이 시작일 하루로 봅니다. */
+  function todoEventToday(ev, now) {
+    var today = kstDayString(now);
+    var first = eventFirstDay(ev), last = eventLastDay(ev);
+    if (today < first || today > last) return null;
+    if (ev.end) {
+      var endAt = eventEndAt(ev);
+      if (endAt && now.getTime() >= endAt.getTime()) return null;
+      return { startsToday: first === today, endsToday: last === today };
+    }
+    if (today !== first) return null;
+    return { startsToday: true, endsToday: true };
+  }
+  function todoEventSub(ev, st, now) {
+    var kind = TYPE_LABEL[ev.t] || ev.t || "일정";
+    var s = eventStartAt(ev);
+    var e = ev.end ? eventEndAt(ev) : null;
+    var when = "";
+    if (st.startsToday && st.endsToday && String(ev.start).indexOf("T") > -1) {
+      when = "오늘 " + todoHm(s);
+      if (ev.end && String(ev.end).indexOf("T") > -1) {
+        var ehm = todoHm(e);
+        if (ehm !== todoHm(s)) when += "~" + ehm;
+      }
+    } else if (st.startsToday) when = "오늘 시작";
+    else if (st.endsToday) when = e ? "오늘 " + todoHm(e) + " 종료" : "오늘 종료";
+    else when = "진행 중";
+    return kind + " · " + when;
+  }
+  function todoFeedSub(it) {
+    var kind = TODO_FEED_TYPE[it.t] || "소식";
+    var d = String(it.date || "");
+    var when = d.indexOf("T") > -1 ? "오늘 " + d.slice(11, 16) : "오늘";
+    return kind + " · " + when;
+  }
+  function todoCouponHref(c) {
+    return "{{BASE}}/codes/?game=" + encodeURIComponent(c.g) + "&code=" + encodeURIComponent(c.code);
+  }
+
+  function buildTodayTodo(now) {
+    var nowD = now || new Date();
+    var today = kstDayString(nowD);
+    var doneDoc = readTodayDoneDoc(nowD);
+    var feedRead = readFeedReadMap();
+    var feedItems = todoFeedData();
+    var used = state.codesUsed || {};
+    var groups = [];
+    var bySlug = {};
+    var order = [];
+    function groupFor(slug) {
+      if (bySlug[slug]) return bySlug[slug];
+      var gm = gameOf(slug);
+      var grp = { slug: slug, name: gm.name, short: gm.short || gm.name, href: gm.href, items: [], done: 0 };
+      bySlug[slug] = grp;
+      order.push(slug);
+      return grp;
+    }
+    for (var f = 0; f < state.favs.length; f++) {
+      var fs = String(state.favs[f].slug || "");
+      if (isKnownFavSlug(fs)) groupFor(fs);
+    }
+    function pushItem(slug, item) {
+      var grp = bySlug[slug];
+      if (!grp) return;
+      if (doneDoc.done[item.id]) { grp.done += 1; return; }
+      grp.items.push(item);
+    }
+    /* ① 쿠폰 — 즐겨찾기 게임 · 공식 확인(isEligibleStatus) · 오늘(KST) 마감 · 미사용 */
+    if (CODE_DATA && CODE_DATA.active && CODE_DATA.classifyCodeStatus && CODE_DATA.isEligibleStatus) {
+      for (var ci = 0; ci < CODE_DATA.active.length; ci++) {
+        var c = CODE_DATA.active[ci];
+        if (!c || !c.g || !c.code) continue;
+        var cslug = CODE_GAME_SLUG[c.g];
+        if (!cslug || !bySlug[cslug]) continue;
+        var cid = c.g + ":" + c.code;
+        var citemId = "code:" + cid;
+        var cst = CODE_DATA.classifyCodeStatus(c, nowD);
+        if (!CODE_DATA.isEligibleStatus(cst)) continue;
+        var info = CODE_DATA.expiryInfo(c, nowD);
+        if (!info || info.expired) continue;
+        if (info.dday === null || info.dday === undefined || Number(info.dday) !== 0) continue;
+        var exact = CODE_DATA.exactOf ? CODE_DATA.exactOf(c) : null;
+        if (exact && exact.getTime() <= nowD.getTime()) continue;
+        if (used[cid]) {
+          if (doneDoc.done[citemId]) bySlug[cslug].done += 1;
+          continue;
+        }
+        var csub = exact ? "오늘 " + todoHm(exact) + " 마감" : "오늘 마감 · 시각 미공지";
+        var rew = todoShortReward(c.reward);
+        if (rew) csub += " · " + rew;
+        pushItem(cslug, {
+          kind: "code", id: citemId, mono: true, title: c.code, sub: csub,
+          sort: CODE_DATA.sortTime ? CODE_DATA.sortTime(c, nowD) : Infinity,
+          href: todoCouponHref(c), view: c.code + " 코드 보기"
+        });
+      }
+    }
+    /* ② 일정 — 즐겨찾기 게임 · 오늘(KST) 해당 일정 (캘린더 숨김 따름) */
+    for (var ei = 0; ei < EVENTS.length; ei++) {
+      var ev = EVENTS[ei];
+      if (!ev || !ev.id) continue;
+      if (state.calGames[ev.g] === false) continue;
+      var eslug = todoEventFavSlug(ev.g);
+      if (!bySlug[eslug]) continue;
+      var est = todoEventToday(ev, nowD);
+      if (!est) continue;
+      var es = eventStartAt(ev);
+      pushItem(eslug, {
+        kind: "event", id: "event:" + ev.id, mono: false, title: ev.title, sub: todoEventSub(ev, est, nowD),
+        sort: es ? es.getTime() : 0, href: "{{BASE}}/calendar/", view: ev.title + " 캘린더에서 보기"
+      });
+    }
+    /* ③ 피드 — 즐겨찾기 게임 · 오늘(KST) 날짜 · 안 읽음 */
+    for (var fi = 0; fi < feedItems.length; fi++) {
+      var it = feedItems[fi];
+      if (!it || !it.id || !it.g) continue;
+      var fslug = String(it.g);
+      if (!bySlug[fslug]) continue;
+      if (String(it.date || "").slice(0, 10) !== today) continue;
+      var fitemId = "feed:" + it.id;
+      if (feedRead[it.id]) {
+        if (doneDoc.done[fitemId]) bySlug[fslug].done += 1;
+        continue;
+      }
+      var fsn = parseStart(it.date);
+      pushItem(fslug, {
+        kind: "feed", id: fitemId, mono: false, title: it.title, sub: todoFeedSub(it),
+        sort: fsn ? fsn.getTime() : 0, href: "{{BASE}}/feed/", view: it.title + " 피드에서 보기"
+      });
+    }
+    var list = [];
+    var openCount = 0, doneCount = 0;
+    for (var oi = 0; oi < order.length; oi++) {
+      var grp = bySlug[order[oi]];
+      if (!grp) continue;
+      doneCount += grp.done;
+      if (!grp.items.length) continue;
+      grp.items.sort(function (a, b) {
+        var ka = TODO_KIND_RANK[a.kind] || 0, kb = TODO_KIND_RANK[b.kind] || 0;
+        if (ka !== kb) return ka - kb;
+        if (a.sort !== b.sort) return a.sort - b.sort;
+        return String(a.id) < String(b.id) ? -1 : (String(a.id) > String(b.id) ? 1 : 0);
+      });
+      openCount += grp.items.length;
+      list.push(grp);
+    }
+    return { today: today, groups: list, openCount: openCount, doneCount: doneCount, favCount: state.favs.length };
+  }
+
+  function todoDateLabel(now) {
+    var p = kstParts(now || new Date());
+    var dow = ["일", "월", "화", "수", "목", "금", "토"];
+    var d = new Date(Date.UTC(Number(p.y), Number(p.m) - 1, Number(p.d)));
+    return Number(p.m) + "." + Number(p.d) + " (" + dow[d.getUTCDay()] + ") · KST";
+  }
+  function todoItemHtml(it) {
+    var label = TODO_KIND_LABEL[it.kind] || it.kind;
+    return '<li class="my-todo-item" data-todo-kind="' + esc(it.kind) + '" data-todo-id="' + esc(it.id) + '">' +
+      '<label class="my-todo-main">' +
+        '<input type="checkbox" class="my-todo-input" data-todo-check="' + esc(it.id) + '" data-todo-kind="' + esc(it.kind) + '">' +
+        '<span class="my-todo-box" aria-hidden="true"></span>' +
+        '<span class="my-todo-text">' +
+          '<span class="my-todo-top">' +
+            '<span class="my-todo-kind" data-k="' + esc(it.kind) + '">' + esc(label) + '</span>' +
+            '<b class="my-todo-title' + (it.mono ? " mono" : "") + '">' + esc(it.title) + '</b>' +
+          '</span>' +
+          '<span class="my-todo-sub">' + esc(it.sub) + '</span>' +
+        '</span>' +
+      '</label>' +
+      '<a class="my-todo-go" href="' + esc(it.href) + '" aria-label="' + esc(it.view || it.title) + '">열기 →</a>' +
+    '</li>';
+  }
+  function todoGroupsHtml(model) {
+    var html = "";
+    for (var i = 0; i < model.groups.length; i++) {
+      var grp = model.groups[i];
+      var items = "";
+      for (var j = 0; j < grp.items.length; j++) items += todoItemHtml(grp.items[j]);
+      html += '<section class="my-todo-group" data-todo-game="' + esc(grp.slug) + '" aria-label="' + esc(grp.name) + ' 오늘 할 일">' +
+        '<header class="my-todo-gh">' +
+          '<a class="my-todo-gname" href="' + esc(grp.href) + '">' + esc(grp.name) + '</a>' +
+          '<span class="my-todo-gcount">' + grp.items.length + '</span>' +
+        '</header>' +
+        '<ul class="my-todo-list">' + items + '</ul>' +
+      '</section>';
+    }
+    return html;
+  }
+
+  function renderTodayTodo(now) {
+    var box = $("todo-groups");
+    if (!box) return null;
+    var nowD = now || new Date();
+    var model = buildTodayTodo(nowD);
+    var countText = model.openCount ? ("남은 " + model.openCount + (model.doneCount ? " · 완료 " + model.doneCount : ""))
+      : (model.doneCount ? "오늘 완료 " + model.doneCount : "0");
+    setText("todo-count", countText);
+    setText("todo-date", todoDateLabel(nowD));
+    var sigParts = [model.today, model.openCount, model.doneCount, state.favs.length];
+    for (var i = 0; i < model.groups.length; i++) {
+      var g = model.groups[i];
+      sigParts.push(g.slug + ":" + g.items.length);
+      for (var j = 0; j < g.items.length; j++) sigParts.push(g.items[j].id + "|" + g.items[j].sub);
+    }
+    var sig = sigParts.join("\n");
+    if (sig !== todoLastSig) {
+      todoLastSig = sig;
+      box.innerHTML = model.groups.length ? todoGroupsHtml(model) : "";
+      var empty = $("todo-empty");
+      if (empty) {
+        empty.hidden = model.groups.length > 0;
+        if (!model.groups.length) {
+          var msg = "오늘 즐겨찾기 게임에 챙길 쿠폰·일정·새 소식이 없어요.";
+          var tone = "";
+          if (!state.favs.length) msg = "즐겨찾기 게임을 담으면 오늘 할 일이 여기 모여요.";
+          else if (model.doneCount > 0) { msg = "오늘 할 일을 모두 마쳤어요."; tone = "done"; }
+          empty.textContent = msg;
+          empty.setAttribute("data-tone", tone);
+        } else {
+          empty.textContent = "";
+          empty.setAttribute("data-tone", "");
+        }
+      }
+    }
+    return model;
+  }
+
+  function focusTodoAfter(groupSlug) {
+    if (!document.querySelector) return;
+    var el = null;
+    if (groupSlug) {
+      try { el = document.querySelector('#todo-groups [data-todo-game="' + cssAttrVal(groupSlug) + '"] input[data-todo-check]'); }
+      catch (e) { el = null; }
+    }
+    if (!el) { try { el = document.querySelector("#todo-groups input[data-todo-check]"); } catch (e2) { el = null; } }
+    if (!el) el = $("today-card");
+    if (el && el.focus) { try { el.focus({ preventScroll: true }); } catch (e3) { try { el.focus(); } catch (e4) {} } }
+  }
+
+  function completeTodayTodo(id) {
+    if (!id) return false;
+    var parts = String(id).split(":");
+    var kind = parts[0];
+    var slug = "";
+    var ok = false, msg = "";
+    if (kind === "code") {
+      var codeId = parts[1] + ":" + parts.slice(2).join(":");
+      slug = CODE_GAME_SLUG[parts[1]] || "";
+      var stUsed = readStored(LS.codesUsed);
+      if (stUsed.status === "read_error") { showToast(READ_FAIL_MSG); renderTodayTodo(); return false; }
+      var map = normalizeCodesUsed(stUsed.status === "ok" ? stUsed.value : {});
+      map[codeId] = true;
+      state.codesUsed = map;
+      var okCode = saveCodesUsed();
+      if (!okCode) loadCodesUsed();
+      var okDone = markTodayDone(id);
+      ok = okCode || okDone;
+      if (!ok) { showToast(SAVE_FAIL_MSG); renderTodayTodo(); return false; }
+      msg = "쿠폰 사용 완료로 기록했어요. 코드 센터에도 반영돼요.";
+    } else if (kind === "feed") {
+      var feedId = parts.slice(1).join(":");
+      var feedItems = todoFeedData();
+      for (var i = 0; i < feedItems.length; i++) if (feedItems[i] && feedItems[i].id === feedId) { slug = String(feedItems[i].g || ""); break; }
+      var stRead = readStored(FEED_READ_KEY);
+      if (stRead.status === "read_error") { showToast(READ_FAIL_MSG); renderTodayTodo(); return false; }
+      var rmap = (stRead.status === "ok" && stRead.value && typeof stRead.value === "object" && !Array.isArray(stRead.value)) ? cloneJsonValue(stRead.value) : {};
+      rmap[feedId] = Date.now();
+      var okRead = writeJSON(FEED_READ_KEY, rmap);
+      var okDone2 = markTodayDone(id);
+      ok = okRead || okDone2;
+      if (!ok) { showToast(SAVE_FAIL_MSG); renderTodayTodo(); return false; }
+      msg = "읽음으로 표시했어요. 피드에도 반영돼요.";
+    } else if (kind === "event") {
+      var evId = parts.slice(1).join(":");
+      for (var ei = 0; ei < EVENTS.length; ei++) if (EVENTS[ei].id === evId) { slug = todoEventFavSlug(EVENTS[ei].g); break; }
+      ok = markTodayDone(id);
+      if (!ok) { showToast(SAVE_FAIL_MSG); renderTodayTodo(); return false; }
+      msg = "오늘 할 일을 마쳤어요.";
+    } else {
+      return false;
+    }
+    renderCodes();
+    renderOverviewCodes();
+    renderKpis();
+    renderAdvisor();
+    showToast(msg);
+    focusTodoAfter(slug);
+    return true;
+  }
+
+  document.addEventListener("change", function (event) {
+    var target = event && event.target;
+    if (!target || !target.getAttribute) return;
+    var todoId = target.getAttribute("data-todo-check");
+    if (!todoId) return;
+    if (target.checked) completeTodayTodo(todoId);
+    else renderTodayTodo();
+  });
+
+  /* 만료 시각·날짜 변경(KST 자정)을 반영합니다. 내용이 같으면 다시 그리지 않습니다. */
+  window.setInterval(function () { renderTodayTodo(); }, 60000);
+
   /* ================================================================ 동작 */
   /* 다시 그린 뒤 키보드 포커스를 같은 컨트롤에 돌려줍니다(027-A). */
   function cssAttrVal(value) {
@@ -5576,6 +6005,7 @@
   /* 탭 간 실시간 동기화 (P1 #04) — nexa-sync.js 가 storage·visibilitychange 를 감지해 즉시 호출합니다. */
   var SYNC_KEYS = [
     LS.favs, LS.visited, LS.tasks, LS.roster, LS.party, LS.codesUsed, LS.calGames, LS.partyNote,
+    TODO_DONE_KEY, FEED_READ_KEY,
     "nexa:codes:used:v1", "nexa:tasks:done:v1", "nexa:sp:squad2:v1"
   ];
   function onSyncChange(change) {
@@ -5619,7 +6049,10 @@
   window.__NEXAMY__ = {
     setTaskDone: setTaskDone,
     getTasks: function () { return state.tasks; },
-    getCodesUsed: function () { return state.codesUsed; }
+    getCodesUsed: function () { return state.codesUsed; },
+    getTodayTodo: function (at) { return buildTodayTodo(at || new Date()); },
+    renderTodayTodo: renderTodayTodo,
+    completeTodayTodo: completeTodayTodo
   };
 
   window.setTab = function (name, skipHash) {

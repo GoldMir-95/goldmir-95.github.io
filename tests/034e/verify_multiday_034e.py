@@ -145,7 +145,8 @@ def main() -> int:
 
     # 피드 ID 통일 — 캘린더와 겹치는 일정은 같은 ID
     cal_ids = set(re.findall(r'id: "([a-z0-9-]+)"', src_cal.split("var EVENTS = [")[1].split("];")[0]))
-    feed_ids = re.findall(r'id: "([a-z0-9-]+)"', src_feed.split("var ITEMS = [")[1].split("];")[0])
+    feed_data_src = (H.ROOT / "site/static/js/nexa-feed-data.js").read_text(encoding="utf-8")
+    feed_ids = re.findall(r'id: "([a-z0-9-]+)"', feed_data_src.split("var ITEMS = [")[1].split("];")[0])
     my_ids = set(re.findall(r'id: "([a-z0-9-]+)"', src_my.split("var EVENTS = [")[1].split("];")[0]))
     for unified in ("g-quest", "g-open", "g-code1", "p-code", "w-maint", "s-maint", "a-release", "t-patch"):
         R.ok(unified in feed_ids, f"피드 ID 통일: {unified}")

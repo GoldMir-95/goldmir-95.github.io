@@ -896,8 +896,10 @@ def run_nexa_sync() -> int:
     problems = []
     if not ctx.eval('window.NexaSync && window.NexaSync.supported === true'):
         problems.append("NexaSync 초기화 또는 supported=true 실패")
-    if ctx.eval('window.NexaSync.keys.length') != 9:
-        problems.append(f"감시 키 수 불일치: {ctx.eval('window.NexaSync.keys.length')} (기대 9)")
+    if ctx.eval('window.NexaSync.keys.length') != 11:
+        problems.append(f"감시 키 수 불일치: {ctx.eval('window.NexaSync.keys.length')} (기대 11)")
+    if ctx.eval('window.NexaSync.isWatched("nexa:feed:read:v1")') is not True or ctx.eval('window.NexaSync.isWatched("nexa:my:today-done:v1")') is not True:
+        problems.append("064-E 감시 키(nexa:feed:read:v1 · nexa:my:today-done:v1) 누락")
     if ctx.eval('window.NexaSync.get("nexa:favs:v1")') != '[{"slug":"lol"}]':
         problems.append("초기 localStorage 상태 복원 실패(nexa:favs:v1)")
     if ctx.eval('window.NexaSync.get("nexa:codes:used:v1")') != '{"silver:SP1214":true}':
@@ -991,7 +993,7 @@ def run_nexa_sync() -> int:
     if ctx_locked.eval('window.NexaSync.refresh().length') != 0:
         problems.append("localStorage 예외 환경에서 refresh() 가 빈 배열이 아님")
 
-    print(f"[js] nexa-sync.js — 감시 9키 · storage/별칭/diff/예외격리/차단복구 {'OK' if not problems else '오류'}")
+    print(f"[js] nexa-sync.js — 감시 11키 · storage/별칭/diff/예외격리/차단복구 {'OK' if not problems else '오류'}")
     for problem in problems:
         print(f"[js] 실패: {problem}", file=sys.stderr)
     return 0 if not problems else 1
@@ -2991,6 +2993,7 @@ def run_feed_personalization() -> int:
     html = (ROOT / "site" / "extra" / "feed" / "index.html").read_text(encoding="utf-8")
     scripts = re.findall(r"<script>([\s\S]*?)</script>", html)
     feed_src = max(scripts, key=len).replace("{{BASE}}", "")
+    feed_data_src = (JS / "nexa-feed-data.js").read_text(encoding="utf-8")
 
     def make_ctx(initial_storage: dict[str, str], initial_hash: str = "") -> quickjs.Context:
         ctx = quickjs.Context()
@@ -3062,6 +3065,7 @@ def run_feed_personalization() -> int:
           addEventListener: function (t, fn) {{ __docHandlers[t] = fn; }}
         }};
         ''')
+        ctx.eval(feed_data_src)
         ctx.eval(feed_src)
         return ctx
 
@@ -3945,8 +3949,342 @@ def run_lol_hub_052a() -> int:
     return 0 if not problems else 1
 
 
+def run_my_today_todo_064e() -> int:
+    """064-E MY 오늘 할 일 — 즐겨찾기 게임별 그룹 · 오늘(KST)만 필터 · 공식 쿠폰 기준(isEligibleStatus) 일치 ·
+    체크 시 오늘 숨김·다음 날 초기화 · 실시간 동기화 · 피드 공용 데이터."""
+    shared = (JS / "nexa-shared-data.js").read_text(encoding="utf-8")
+    feedjs = (JS / "nexa-feed-data.js").read_text(encoding="utf-8")
+    syncjs = (JS / "nexa-sync.js").read_text(encoding="utf-8")
+    my_html = (ROOT / "site" / "extra" / "my" / "index.html").read_text(encoding="utf-8")
+    feed_html = (ROOT / "site" / "extra" / "feed" / "index.html").read_text(encoding="utf-8")
+    scripts = re.findall(r"<script>([\s\S]*?)</script>", my_html)
+    my_src = max(scripts, key=len)
+    my_src = my_src.replace("{{BASE}}", "").replace("{{ORIGIN}}", "https://example.com").replace("{{BUILD_ID}}", "test")
+
+    problems: list[str] = []
+
+    def check(label: str, ok: bool) -> None:
+        if not ok:
+            problems.append(label)
+
+    # ------------------------------------------------------------------ 정적 연결
+    check("MY: 오늘 할 일 카드(#today-card) 누락", 'id="today-card"' in my_html and 'id="todo-groups"' in my_html)
+    check("MY: 오늘 할 일 카드가 개요 첫 카드(비서 앞)가 아님",
+          my_html.find('id="panel-overview"') < my_html.find('id="today-card"') < my_html.find("<!-- 개인화 게임 비서 요약"))
+    check("MY: 피드 공용 데이터 스크립트 누락", 'assets/js/nexa-feed-data.js' in my_html)
+    check("MY: 공용 데이터보다 피드 데이터가 먼저 로드되지 않음",
+          0 <= my_html.find("assets/js/nexa-feed-data.js") < my_html.find("assets/js/nexa-shared-data.js") < my_html.find("(function () {"))
+    check("MY: 터치 영역 44px 이상 체크 행 아님", ".my-todo-main {" in my_html and "min-height: 54px" in my_html and "min-height: 44px" in my_html)
+    check("MY: 체크박스·열기 링크 스타일 누락", ".my-todo-input:checked + .my-todo-box" in my_html and ".my-todo-go {" in my_html)
+    check("피드: 공용 데이터 참조로 바뀌지 않음", "nexa-feed-data.js" in feed_html and "FEED_DATA.items.slice(0)" in feed_html)
+    check("피드: 페이지 안 인라인 업데이트 데이터가 남음", 'id: "arc-2100"' not in feed_html and 'id: "arc-2100"' in feedjs)
+    check("nexa-feed-data.js: 공용 API 누락", "root.NEXA_FEED = API" in feedjs and "checkedAt" in feedjs and "staleDays" in feedjs)
+    check("nexa-sync.js: 새 감시 키 누락", '"nexa:feed:read:v1"' in syncjs and '"nexa:my:today-done:v1"' in syncjs)
+
+    prelude = r'''
+    var __FIXED_NOW = __FIXED_NOW_ARG__;
+    var __RealDate = Date;
+    function __FakeDate(a, b, c, d, e, f, g) {
+      if (!(this instanceof __FakeDate)) return new __RealDate(__FIXED_NOW).toString();
+      if (arguments.length === 0) return new __RealDate(__FIXED_NOW);
+      if (arguments.length === 1) return new __RealDate(a);
+      var args = [a, b];
+      for (var i = 2; i < arguments.length; i++) args.push(arguments[i]);
+      return new (Function.prototype.bind.apply(__RealDate, [null].concat(args)))();
+    }
+    __FakeDate.prototype = __RealDate.prototype;
+    __FakeDate.now = function () { return __FIXED_NOW; };
+    __FakeDate.UTC = __RealDate.UTC;
+    __FakeDate.parse = __RealDate.parse;
+    Date = __FakeDate;
+
+    function __p2(n) { return (n < 10 ? "0" : "") + n; }
+    var Intl = {
+      DateTimeFormat: function (locale, opts) {
+        opts = opts || {};
+        function shifted(date) { return new __RealDate(date.getTime() + 9 * 3600000); }
+        this.format = function (date) {
+          var k = shifted(date);
+          if (opts.hour) return __p2(k.getUTCHours()) + ":" + __p2(k.getUTCMinutes());
+          return k.getUTCFullYear() + "-" + __p2(k.getUTCMonth() + 1) + "-" + __p2(k.getUTCDate());
+        };
+        this.formatToParts = function (date) {
+          var k = shifted(date);
+          return [
+            { type: "year", value: String(k.getUTCFullYear()) },
+            { type: "month", value: __p2(k.getUTCMonth() + 1) },
+            { type: "day", value: __p2(k.getUTCDate()) },
+            { type: "hour", value: __p2(k.getUTCHours()) },
+            { type: "minute", value: __p2(k.getUTCMinutes()) }
+          ];
+        };
+        this.resolvedOptions = function () { return { timeZone: "Asia/Seoul" }; };
+      },
+      NumberFormat: function () { this.format = function (n) { return String(n); }; }
+    };
+
+    var __els = {};
+    function __mkEl(id) {
+      var el = {
+        id: id, value: "", textContent: "", innerHTML: "", hidden: false, checked: false, disabled: false,
+        style: {}, dataset: {}, _a: {}, _h: {}, tagName: "DIV", className: "",
+        classList: {
+          _c: {},
+          add: function (c) { this._c[c] = true; },
+          remove: function (c) { delete this._c[c]; },
+          toggle: function (c, on) { if (on === undefined) on = !this._c[c]; if (on) this._c[c] = true; else delete this._c[c]; return !!this._c[c]; },
+          contains: function (c) { return !!this._c[c]; }
+        },
+        addEventListener: function (t, fn) { (this._h[t] = this._h[t] || []).push(fn); },
+        setAttribute: function (k, v) { this._a[k] = String(v); },
+        getAttribute: function (k) { return this._a[k] === undefined ? null : this._a[k]; },
+        hasAttribute: function (k) { return this._a[k] !== undefined; },
+        querySelector: function () { return null; },
+        querySelectorAll: function () { return []; },
+        appendChild: function (c) { return c; }, removeChild: function (c) { return c; },
+        insertBefore: function (c) { return c; },
+        closest: function () { return null; },
+        focus: function () {}, select: function () {}, scrollIntoView: function () {},
+        getContext: function () { return null; }, setProperty: function () {}, removeProperty: function () {}
+      };
+      __els[id] = el;
+      return el;
+    }
+    var __docHandlers = {};
+    var __winHandlers = {};
+    var __syncRegs = [];
+    var __intervals = [];
+    var document = {
+      documentElement: { dataset: { theme: "light" }, setAttribute: function () {} },
+      body: { appendChild: function () {}, removeChild: function () {} },
+      visibilityState: "visible", hidden: false,
+      getElementById: function (id) { return __els[id] || __mkEl(id); },
+      querySelector: function () { return null; },
+      querySelectorAll: function () { return []; },
+      createElement: function (tag) { var e = __mkEl("_el_" + Math.random()); e.tagName = tag; return e; },
+      addEventListener: function (type, fn) { (__docHandlers[type] = __docHandlers[type] || []).push(fn); }
+    };
+    var __storageData = __STORAGE_DATA__;
+    var __failSet = {};
+    var window = globalThis;
+    window.localStorage = {
+      _d: __storageData,
+      getItem: function (k) { return this._d[k] === undefined ? null : this._d[k]; },
+      setItem: function (k, v) { if (__failSet[k]) throw new Error("quota"); this._d[k] = String(v); },
+      removeItem: function (k) { if (__failSet[k]) throw new Error("quota"); delete this._d[k]; }
+    };
+    window.location = { hash: "" };
+    window.history = { replaceState: function () {}, pushState: function () {} };
+    window.addEventListener = function (type, fn) { (__winHandlers[type] = __winHandlers[type] || []).push(fn); };
+    window.setTimeout = function () { return 1; };
+    window.clearTimeout = function () {};
+    window.setInterval = function (fn, ms) { __intervals.push({ fn: fn, ms: ms }); return __intervals.length; };
+    window.clearInterval = function () {};
+    window.confirm = function () { return true; };
+    window.alert = function () {};
+    window.scrollTo = function () {};
+    window.navigator = { clipboard: null, language: "ko-KR" };
+    var navigator = window.navigator;
+    window.matchMedia = function () { return { matches: false, addEventListener: function () {}, addListener: function () {} }; };
+    window.dispatchEvent = function () { return true; };
+    window.NexaSync = {
+      on: function (keys, fn) { var reg = { keys: keys, fn: fn }; __syncRegs.push(reg); return function () {}; },
+      emit: function () { return true; }
+    };
+    function __fireDoc(type, ev) {
+      var hs = __docHandlers[type] || [];
+      for (var i = 0; i < hs.length; i++) hs[i](ev || {});
+    }
+    function __todoChange(id, kind, checked) {
+      var target = {
+        checked: checked,
+        getAttribute: function (k) { return k === "data-todo-check" ? id : (k === "data-todo-kind" ? kind : null); },
+        hasAttribute: function () { return false; }, closest: function () { return null; }
+      };
+      __fireDoc("change", { target: target });
+    }
+    '''
+
+    def make_ctx(now_ms: int, storage: dict | None = None):
+        ctx = quickjs.Context()
+        ctx.eval(prelude.replace("__FIXED_NOW_ARG__", str(int(now_ms))).replace("__STORAGE_DATA__", json.dumps(storage or {}, ensure_ascii=False)))
+        ctx.eval(shared)
+        ctx.eval(feedjs)
+        ctx.eval(my_src)
+        return ctx
+
+    def kst_ms(y: int, mo: int, d: int, h: int = 0, mi: int = 0) -> int:
+        from datetime import datetime, timedelta, timezone
+        return int(datetime(y, mo, d, h, mi, tzinfo=timezone(timedelta(hours=9))).timestamp() * 1000)
+
+    def favs_json(slugs):
+        return json.dumps([{"slug": s} for s in slugs], ensure_ascii=False)
+
+    def model(ctx):
+        return json.loads(ctx.eval("JSON.stringify(window.__NEXAMY__.getTodayTodo())"))
+
+    def ids_by_game(m):
+        return {g["slug"]: [it["id"] for it in g["items"]] for g in m["groups"]}
+
+    # ---- 1) 12-22 00:10 KST — 쿠폰·일정·피드 3종 모두 있는 날, 즐겨찾기 순서대로 그룹
+    c1 = make_ctx(kst_ms(2026, 12, 22, 0, 10), {
+        "nexa:favs:v1": favs_json(["silver-palace", "genshin", "wuwa", "codes", "calendar"])
+    })
+    m1 = model(c1)
+    by1 = ids_by_game(m1)
+    check(f"12-22 그룹/순서 오류: {by1}", list(by1.keys()) == ["silver-palace", "genshin", "wuwa"])
+    check(f"실버 팰리스 12-22 항목 오류: {by1.get('silver-palace')}",
+          by1.get("silver-palace") == ["code:silver:SILVERPALACE1214", "event:p-code", "feed:p-code"])
+    check(f"원신 12-22 항목 오류: {by1.get('genshin')}", by1.get("genshin") == ["event:g-quest"])
+    check(f"명조 12-22 항목 오류: {by1.get('wuwa')}", by1.get("wuwa") == ["event:w-maint", "feed:w-maint"])
+    check(f"12-22 개수 오류: open={m1['openCount']} done={m1['doneCount']}", m1["openCount"] == 6 and m1["doneCount"] == 0)
+    html1 = c1.eval('document.getElementById("todo-groups").innerHTML')
+    for needle in ('data-todo-game="silver-palace"', 'data-todo-check="code:silver:SILVERPALACE1214"',
+                   'data-todo-check="event:g-quest"', 'data-todo-check="feed:w-maint"',
+                   "SILVERPALACE1214", "오늘 00:59 마감", "리액터 결정 1,600 외",
+                   "이벤트 · 진행 중", "점검 · 오늘 05:00", "패치 · 오늘 05:00", "코드 만료 · 오늘 00:59",
+                   'href="/codes/?game=silver&amp;code=SILVERPALACE1214"'):
+        check(f"12-22 카드 HTML 누락: {needle}", needle in html1)
+    check("12-22 도구 즐겨찾기(codes·calendar)가 그룹으로 나옴", 'data-todo-game="codes"' not in html1)
+    check(f"헤더 오늘 날짜 표기 오류: {c1.eval('document.getElementById(\"todo-date\").textContent')}",
+          c1.eval('document.getElementById("todo-date").textContent') == "12.22 (화) · KST")
+    check(f"헤더 남은 개수 표기 오류: {c1.eval('document.getElementById(\"todo-count\").textContent')}",
+          c1.eval('document.getElementById("todo-count").textContent') == "남은 6")
+
+    # ---- 2) 실제 오늘(12-21 14:11 KST) — 쿠폰·피드 0건, 진행 중 이벤트만 (k-mc 는 10:59 종료)
+    c2 = make_ctx(kst_ms(2026, 12, 21, 14, 11), {"nexa:favs:v1": favs_json(["silver-palace", "genshin", "wuwa", "pokemon"])})
+    by2 = ids_by_game(model(c2))
+    check(f"12-21 14:11 오늘 항목 오류: {by2}", by2 == {"genshin": ["event:g-quest"]})
+    c2b = make_ctx(kst_ms(2026, 12, 21, 9, 0), {"nexa:favs:v1": favs_json(["pokemon"])})
+    by2b = ids_by_game(model(c2b))
+    check(f"12-21 09:00 포켓몬(월간 챌린지 진행 중) 누락: {by2b}", by2b.get("pokemon") == ["event:k-mc"])
+    c2c = make_ctx(kst_ms(2026, 12, 22, 13, 0), {"nexa:favs:v1": favs_json(["wuwa", "silver-palace"])})
+    by2c = ids_by_game(model(c2c))
+    check(f"12-22 13:00 종료된 일정(p-code 00:59 종료)이 남음: {by2c}",
+          by2c.get("silver-palace") == ["feed:p-code"] and by2c.get("wuwa") == ["event:w-maint", "feed:w-maint"])
+
+    # ---- 3) 공식 확인(isEligibleStatus) 기준 = NEXA_CODES.getEligibleCodes + 오늘 마감 과 일치
+    all5 = ["silver-palace", "genshin", "wuwa", "starrail", "pokemon"]
+    expected_js = r'''
+    (function () {
+      var capi = window.NEXA_CODES;
+      var now = new Date();
+      var favs = __FAV_TAGS__;
+      var out = [];
+      var elig = capi.getEligibleCodes({}, now);
+      for (var i = 0; i < elig.length; i++) {
+        var x = elig[i];
+        if (favs.indexOf(x.code.g) === -1) continue;
+        if (!capi.isEligibleStatus(x.status)) continue;
+        if (x.info.expired || x.info.dday !== 0) continue;
+        out.push("code:" + x.code.g + ":" + x.code.code);
+      }
+      return JSON.stringify(out);
+    })()
+    '''
+    for when, expect_ids in [
+        (kst_ms(2026, 12, 22, 0, 10), ["code:silver:SILVERPALACE1214"]),
+        (kst_ms(2026, 12, 30, 9, 0), ["code:genshin:PJ2KEBRAYSRM"]),
+        (kst_ms(2026, 12, 31, 10, 0), ["code:pokemon:10M1NTRNR"]),
+        (kst_ms(2026, 12, 21, 14, 0), []),
+    ]:
+        c3 = make_ctx(when, {"nexa:favs:v1": favs_json(all5)})
+        got_codes = [x for it in model(c3)["groups"] for x in [it["id"] for it in it["items"]] if x.startswith("code:")]
+        exp_codes = json.loads(c3.eval(expected_js.replace("__FAV_TAGS__", json.dumps(["silver", "genshin", "wuwa", "starrail", "pokemon"]))))
+        check(f"공식 쿠폰 기준 불일치({when}): {got_codes} vs {exp_codes}", got_codes == exp_codes and got_codes == expect_ids)
+
+    # ---- 4) 사용 완료·읽음·캘린더 숨김 필터
+    c4 = make_ctx(kst_ms(2026, 12, 22, 0, 10), {
+        "nexa:favs:v1": favs_json(["silver-palace", "wuwa"]),
+        "nexa:codes:used": json.dumps({"silver:SILVERPALACE1214": True}),
+        "nexa:feed:read:v1": json.dumps({"w-maint": 1766332800000}),
+        "nexa:cal:games": json.dumps({"wuwa": False}),
+    })
+    by4 = ids_by_game(model(c4))
+    check(f"사용 완료 쿠폰이 남음: {by4}", by4.get("silver-palace") == ["event:p-code", "feed:p-code"])
+    check(f"읽은 피드·캘린더 숨김 일정이 남음: {by4}", "wuwa" not in by4)
+
+    # ---- 5) 체크 → 오늘 숨김·저장, 다음 날 초기화
+    c5 = make_ctx(kst_ms(2026, 12, 22, 0, 10), {"nexa:favs:v1": favs_json(["genshin"])})
+    check("체크 전 이벤트 누락", ids_by_game(model(c5)).get("genshin") == ["event:g-quest"])
+    c5.eval('__todoChange("event:g-quest", "event", true);')
+    done_doc = json.loads(c5.eval('JSON.stringify(JSON.parse(window.localStorage.getItem("nexa:my:today-done:v1")))'))
+    check(f"오늘 완료 저장 오류: {done_doc}", done_doc.get("date") == "2026-12-22" and done_doc.get("done", {}).get("event:g-quest") is True)
+    m5 = model(c5)
+    check(f"체크 후 오늘 숨김 실패: open={m5['openCount']} done={m5['doneCount']}", m5["openCount"] == 0 and m5["doneCount"] == 1 and m5["groups"] == [])
+    check(f"체크 후 빈 상태 안내 오류: {c5.eval('document.getElementById(\"todo-empty\").textContent')}",
+          c5.eval('document.getElementById("todo-empty").hidden') is False
+          and "모두 마쳤" in c5.eval('document.getElementById("todo-empty").textContent')
+          and c5.eval('document.getElementById("todo-empty").getAttribute("data-tone")') == "done")
+    check(f"체크 후 헤더 표기 오류: {c5.eval('document.getElementById(\"todo-count\").textContent')}",
+          c5.eval('document.getElementById("todo-count").textContent') == "오늘 완료 1")
+    snap5 = json.loads(c5.eval("JSON.stringify(window.localStorage._d)"))
+    c5_next = make_ctx(kst_ms(2026, 12, 23, 9, 0), snap5)
+    by5n = ids_by_game(model(c5_next))
+    check(f"다음 날(12-23) 완료 상태가 초기화되지 않음: {by5n}", by5n.get("genshin") == ["event:g-quest"] and model(c5_next)["doneCount"] == 0)
+
+    # 쿠폰 체크 → nexa:codes:used 연동 + 오늘 숨김
+    c6 = make_ctx(kst_ms(2026, 12, 22, 0, 10), {"nexa:favs:v1": favs_json(["silver-palace"])})
+    c6.eval('__todoChange("code:silver:SILVERPALACE1214", "code", true);')
+    used6 = json.loads(c6.eval('JSON.stringify(window.__NEXAMY__.getCodesUsed())'))
+    used6_raw = json.loads(c6.eval('JSON.stringify(JSON.parse(window.localStorage.getItem("nexa:codes:used")))'))
+    check(f"쿠폰 체크가 nexas:codes:used 에 반영되지 않음: {used6} / {used6_raw}",
+          used6.get("silver:SILVERPALACE1214") is True and used6_raw.get("silver:SILVERPALACE1214") is True)
+    check("쿠폰 체크 후 오늘 카드에서 숨겨지지 않음",
+          "code:silver:SILVERPALACE1214" not in [it["id"] for g in model(c6)["groups"] for it in g["items"]])
+    done6 = json.loads(c6.eval('JSON.stringify(JSON.parse(window.localStorage.getItem("nexa:my:today-done:v1")))'))
+    check(f"쿠폰 체크 오늘 완료 기록 오류: {done6}", done6.get("date") == "2026-12-22" and done6.get("done", {}).get("code:silver:SILVERPALACE1214") is True)
+    check("쿠폰 사용 후 코드센터 미사용 목록에서 빠지지 않음",
+          "SILVERPALACE1214" not in c6.eval('document.getElementById("codes-list").innerHTML'))
+
+    # 피드 체크 → nexa:feed:read:v1 연동 + 오늘 숨김
+    c7 = make_ctx(kst_ms(2026, 12, 22, 0, 10), {"nexa:favs:v1": favs_json(["wuwa"])})
+    c7.eval('__todoChange("feed:w-maint", "feed", true);')
+    read7 = json.loads(c7.eval('JSON.stringify(JSON.parse(window.localStorage.getItem("nexa:feed:read:v1")))'))
+    check(f"피드 체크가 nexa:feed:read:v1 에 반영되지 않음: {read7}", bool(read7.get("w-maint")))
+    check(f"피드 체크 후 오늘 카드 항목 오류: {ids_by_game(model(c7))}", ids_by_game(model(c7)).get("wuwa") == ["event:w-maint"])
+    check("피드 체크 후 오늘 완료 기록 누락",
+          json.loads(c7.eval('JSON.stringify(JSON.parse(window.localStorage.getItem("nexa:my:today-done:v1")))')).get("done", {}).get("feed:w-maint") is True)
+
+    # 저장 실패 시 거짓 숨김 금지
+    c8 = make_ctx(kst_ms(2026, 12, 22, 0, 10), {"nexa:favs:v1": favs_json(["genshin"])})
+    c8.eval('__failSet["nexa:my:today-done:v1"] = true;')
+    c8.eval('__todoChange("event:g-quest", "event", true);')
+    check(f"저장 실패인데 오늘 숨겨짐: {ids_by_game(model(c8))}", ids_by_game(model(c8)).get("genshin") == ["event:g-quest"])
+
+    # ---- 6) 실시간 동기화 — 자체 체크 + 다른 탭 변경(NexaSync/storage) 즉시 반영
+    c9 = make_ctx(kst_ms(2026, 12, 22, 0, 10), {"nexa:favs:v1": favs_json(["silver-palace"])})
+    regs = c9.eval('__syncRegs.length')
+    check(f"NexaSync 구독 누락: {regs}", regs >= 1)
+    keys = json.loads(c9.eval('JSON.stringify(__syncRegs[0].keys)'))
+    for k in ("nexa:favs:v1", "nexa:codes:used", "nexa:feed:read:v1", "nexa:my:today-done:v1"):
+        check(f"MY 동기화 키 누락: {k}", k in keys)
+    c9.eval('window.localStorage._d["nexa:favs:v1"] = %s;' % json.dumps(favs_json(["genshin"])))
+    c9.eval('__syncRegs[0].fn({ key: "nexa:favs:v1", canonicalKey: "nexa:favs:v1" });')
+    check(f"다른 탭 즐겨찾기 변경 즉시 반영 실패: {ids_by_game(model(c9))}", ids_by_game(model(c9)).get("genshin") == ["event:g-quest"])
+    c9.eval('window.localStorage._d["nexa:my:today-done:v1"] = %s;' % json.dumps(json.dumps({"v": 1, "date": "2026-12-22", "done": {"event:g-quest": True}})))
+    c9.eval('__syncRegs[0].fn({ key: "nexa:my:today-done:v1", canonicalKey: "nexa:my:today-done:v1" });')
+    check(f"다른 탭 오늘 완료 변경 즉시 반영 실패: open={model(c9)['openCount']} done={model(c9)['doneCount']}",
+          model(c9)["openCount"] == 0 and model(c9)["doneCount"] == 1)
+    c9.eval('window.localStorage._d["nexa:my:today-done:v1"] = %s;' % json.dumps(json.dumps({"v": 1, "date": "2026-12-22", "done": {"event:g-quest": True, "feed:g-quest": True}})))
+    c9.eval('window.localStorage._d["nexa:favs:v1"] = %s;' % json.dumps(favs_json(["silver-palace"])))
+    c9.eval('window.localStorage._d["nexa:codes:used"] = %s;' % json.dumps(json.dumps({"silver:SILVERPALACE1214": True})))
+    c9.eval('window.localStorage._d["nexa:feed:read:v1"] = %s;' % json.dumps(json.dumps({"p-code": 1})))
+    c9.eval('__syncRegs[0].fn({ key: "nexa:codes:used", canonicalKey: "nexa:codes:used" });')
+    by9 = ids_by_game(model(c9))
+    check(f"다른 탭 사용·읽음 변경 즉시 반영 실패: {by9}", by9.get("silver-palace") == ["event:p-code"])
+
+    # ---- 7) 1분 주기 갱신 타이머 등록(날짜 변경·만료 시각 반영)
+    check(f"1분 주기 갱신 타이머 누락: {c9.eval('__intervals.length')}", c9.eval("__intervals.length") >= 1 and c9.eval("__intervals[__intervals.length - 1].ms") == 60000)
+
+    print(f"[js] 064-E MY 오늘 할 일 체크리스트 — {'OK' if not problems else '오류'}")
+    for problem in problems:
+        print(f"[js] 실패: {problem}", file=sys.stderr)
+    return 0 if not problems else 1
+
+
 def main() -> int:
-    codes = [
+    codes = [run_my_today_todo_064e()] + [
         run_calculator(), run_characters_filter(), run_map_filter(), run_search_filter(),
         run_genre_filter(), run_search_index(), run_hub_personal(), run_search_ui(),
         run_visit_recorder(), run_analytics(),
