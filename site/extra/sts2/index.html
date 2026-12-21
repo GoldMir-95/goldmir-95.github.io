@@ -395,10 +395,14 @@
   .nx-intro-more summary { cursor: pointer; font-size: 12px; font-weight: 700; color: var(--text-3, #666); padding-block: 4px; }
   .nx-intro-more summary:hover { color: var(--text-2, #444); }
   .nx-intro-more > p { margin: 4px 0 0; font-size: 12.5px; line-height: 1.65; color: var(--text-2, #444); }
+  .st-char-img { width: 88%; height: 88%; object-fit: contain; }
+  .st-char-img.is-broken { display: none; }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
 <script src="{{BASE}}/assets/js/nexa-image-system.js?v={{BUILD_ID}}" defer></script>
+<!-- 캐릭터 실제 아이콘(sts2-icons.js, base64 WebP·핫링크 없음)은 defer: 도착 전·실패 시 자체 SVG 문양 폴백 -->
+<script src="{{BASE}}/assets/js/sts2-icons.js?v={{BUILD_ID}}" defer></script>
 </head>
 <body>
 
@@ -871,7 +875,7 @@
       <p class="foot-note">
         카드 코스트·희귀도·효과 문구는 STS2.GG 카드 데이터(2026-12-15 확인)와 Slay the Spire 2 위키를 대조했고,
         캐릭터 체력·시작 유물·전용 유물은 위키 캐릭터 문서, 패치 내용은 스팀 뉴스의 공식 패치 노트(v0.113.0·v0.114.0·v0.115.0·v0.111.1)를 따랐습니다.
-        티어(S·A·B)는 NEXA의 편집 평가이며 공식 통계가 아닙니다. Slay the Spire 2는 Mega Crit Games의 상표이며, 이 사이트는 개발사와 무관한 비공식 팬 정보 사이트입니다.
+        티어(S·A·B)는 NEXA의 편집 평가이며 공식 통계가 아닙니다. 캐릭터 아이콘 6종은 Slay the Spire Wiki(slaythespire.wiki.gg)의 StS2_Icon 파일을 2026-12-21에 받아 축소해 내장했습니다(핫링크 없음). 이미지는 식별·정보 제공 목적으로만 표시하며 모든 권리는 Mega Crit Games에 있고, 권리자 삭제 요청 시 즉시 제거합니다(삭제 요청·문의: GitHub 이슈 또는 문의 페이지). Slay the Spire 2는 Mega Crit Games의 상표이며, 이 사이트는 개발사와 제휴하거나 승인을 받지 않은 비공식 팬 정보 사이트입니다.
       </p>
     </div>
     <ul class="foot-links">
@@ -993,8 +997,19 @@
   }
 
   /* ---------------- 캐릭터 칩 ---------------- */
-  // Original symbols for each class mechanic.
+  /* 캐릭터 아이콘 — sts2-icons.js 의 base64 WebP 실제 이미지(핫링크 없음, 출처·고지는 푸터).
+     아이콘이 없거나 로드에 실패하면 아래 자체 SVG 문양으로 폴백합니다. */
   function classMark(c) {
+    var uri = (window.STS2_ICONS || {})[c.id];
+    if (uri) {
+      return '<img class="st-char-img" src="' + uri + '" alt="" width="88" height="88" loading="lazy" decoding="async" ' +
+        'onerror="this.classList.add(\'is-broken\');this.nextElementSibling.hidden=false">' +
+        '<span class="st-mark-fb" hidden>' + classSymbol(c) + '</span>';
+    }
+    return classSymbol(c);
+  }
+  // Original symbols for each class mechanic (fallback).
+  function classSymbol(c) {
     var marks = {
       ironclad: ['#ff9977','M5 4L19 18M19 4L5 18M3 14L10 21M14 21L21 14'],
       silent: ['#83e6ac','M9 3H15M10 3V10L4 19Q4 21 7 21H17Q20 21 20 19L14 10V3M8 14H16'],
@@ -1452,6 +1467,13 @@
   renderArchList();
   renderBuilder();
   renderStatics();
+
+  /* defer 로 도착한 캐릭터 아이콘 반영 (실패 시 자체 SVG 문양 폴백 유지) */
+  document.addEventListener('DOMContentLoaded', function () {
+    if (!window.STS2_ICONS) return;
+    renderChips();
+    renderSummary();
+  });
 
   var hash = (location.hash || '').replace('#tab-', '');
   setTab(TABS.indexOf(hash) >= 0 ? hash : 'cards', true);

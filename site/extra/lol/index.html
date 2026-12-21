@@ -749,6 +749,18 @@
   .nx-intro-more summary { cursor: pointer; font-size: 12px; font-weight: 700; color: var(--text-3, #666); padding-block: 4px; }
   .nx-intro-more summary:hover { color: var(--text-2, #444); }
   .nx-intro-more > p { margin: 4px 0 0; font-size: 12.5px; line-height: 1.65; color: var(--text-2, #444); }
+
+  /* ---------- 초보 가이드 (060-D) ---------- */
+  .gd-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(228px, 1fr)); gap: 8px; padding: 12px 14px; }
+  .gd-grid .gd-tip { margin: 0; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel-2); }
+  .gd-tip b { display: block; font-size: 12px; font-weight: 800; margin-bottom: 3px; }
+  .gd-tip b em { font-style: normal; color: var(--gold-2); }
+  .gd-tip p { margin: 0; font-size: 11.5px; line-height: 1.62; color: var(--text-2); }
+  .gd-actions { display: flex; flex-wrap: wrap; gap: 7px; padding: 0 14px 13px; }
+  .gd-btn { border: 1px solid var(--line-2); background: var(--panel-2); color: var(--text); border-radius: 999px;
+            padding: 7px 13px; min-height: 44px; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .gd-btn:hover { border-color: var(--gold); color: var(--gold-2); }
+  .gd-src { padding: 0 14px 13px; margin: 0; font-size: 11.5px; line-height: 1.65; color: var(--text-3); }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -783,6 +795,7 @@
       <button type="button" class="nx-tab" role="tab" id="tab-augments" aria-selected="false" aria-controls="view-augments" tabindex="-1" onclick="setTab('augments')">증강 도감 <small id="tab-aug-count">83종</small></button>
       <button type="button" class="nx-tab" role="tab" id="tab-solo" aria-selected="false" aria-controls="view-solo" tabindex="-1" onclick="setTab('solo')">솔로 랭크 <small>탑 라인 TOP 10</small></button>
       <button type="button" class="nx-tab" role="tab" id="tab-lck" aria-selected="false" aria-controls="view-lck" tabindex="-1" onclick="setTab('lck')">LCK <small>2026 순위</small></button>
+      <button type="button" class="nx-tab" role="tab" id="tab-guide" aria-selected="false" aria-controls="view-guide" tabindex="-1" onclick="setTab('guide')">초보 가이드 <small>시작 순서·팁</small></button>
     </div>
     <span class="nx-tabbar-meta is-text mono">KR · 2026-12-15 확인</span>
   </div>
@@ -986,6 +999,52 @@
         <p class="data-note">승패는 시리즈 기준, 득실은 세트 득실차입니다. 공식 순위·일정은 위 LoL Esports 링크에서 확인하세요. 표기가 다르면 <button type="button" class="report-inline" onclick="openReport()">오류 제보</button>로 알려 주세요.</p>
       </div>
     </section>
+    <!-- 초보 가이드 (060-D) -->
+    <section class="view" id="view-guide" role="tabpanel" aria-labelledby="tab-guide" hidden>
+      <div class="card">
+        <div class="card-head"><h2>초보 가이드 · 시작 순서</h2><span class="hint">요약 카드만 · 자세한 수치는 각 탭에서</span></div>
+        <div class="gd-grid">
+          <div class="gd-tip"><b><em>1</em> 챔피언은 1~2개로 고정</b><p>처음엔 손에 익는 챔피언만 반복하세요. 챔피언이 바뀌면 증강·템 판단이 매판 처음부터입니다.</p></div>
+          <div class="gd-tip"><b><em>2</em> 증강은 챔피언 방향에 맞추기</b><p>3택 중 등급만 보지 말고, 내 챔피언이 포킹인지 지속딜인지에 맞는 쪽을 고릅니다. 비교는 증바람 탭에서.</p></div>
+          <div class="gd-tip"><b><em>3</em> 첫 아이템부터 방향 확정</b><p>공격·방어 중 한쪽으로 먼저 굳히세요. 반반으로 가면 어느 쪽도 제 몫을 못 합니다.</p></div>
+          <div class="gd-tip"><b><em>4</em> 죽는 타이밍도 설계</b><p>체력·마나가 바닥이면 무리해서 버티지 말고, 아이템을 살 골드가 모였을 때 정리되는 편이 낫습니다.</p></div>
+        </div>
+        <p class="gd-src">한 줄 요약 — <strong>챔피언 고정 → 증강 방향 맞추기 → 아이템 한쪽으로</strong>. 세부 추천은 증바람 탭 상세에서 확인하세요.</p>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>첫 주 할 일</h2><span class="hint">익숙해지는 순서</span></div>
+        <div class="gd-grid">
+          <div class="gd-tip"><b>매판 복기 1개만</b><p>진 판마다 이유를 하나만 적어 두세요. 증강 선택인지, 위치인지, 아이템인지 구분하는 게 실력입니다.</p></div>
+          <div class="gd-tip"><b>증강 도감 훑기</b><p>자주 뜨는 증강 이름과 효과를 미리 알아 두면 3택에서 고민하는 시간이 줄어듭니다.</p></div>
+          <div class="gd-tip"><b>솔로 랭크는 라인 하나부터</b><p>탑처럼 라인 하나를 정해 티어표 챔피언부터 익히세요. 라인전 기본기(막타·와드)가 먼저입니다.</p></div>
+          <div class="gd-tip"><b>카운터는 상세에서</b><p>상대 챔피언이 버거우면 챔피언 상세의 카운터·룬을 보고 다음 판에 적용하세요.</p></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>추천 빌드 방향</h2><span class="hint">역할부터 정하기</span></div>
+        <div class="gd-grid">
+          <div class="gd-tip"><b>포킹형</b><p>긴 사거리 스킬이 강하면 쿨감·마나 위주로, 맞히고 빠지는 운영이 기본입니다.</p></div>
+          <div class="gd-tip"><b>지속딜형</b><p>평타·짧은 쿨 스킬 중심이면 공속·흡혈로 오래 버티며 때리는 쪽이 맞습니다.</p></div>
+          <div class="gd-tip"><b>탱커·이니시형</b><p>먼저 들어가야 하는 챔피언은 방어 아이템과 생존 증강을 우선하세요. 딜 욕심이 제일 위험합니다.</p></div>
+          <div class="gd-tip"><b>룬·소환사 주문</b><p>챔피언 상세의 추천 룬·주문을 그대로 쓰는 것부터 시작하고, 익숙해지면 상대 보고 바꿉니다.</p></div>
+        </div>
+        <div class="gd-actions">
+          <button type="button" class="gd-btn" onclick="setTab('mayhem')">증바람 3택 비교기 열기</button>
+          <button type="button" class="gd-btn" onclick="setTab('augments')">증강 도감 보기</button>
+          <button type="button" class="gd-btn" onclick="setTab('solo')">탑 티어표 보기</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>실전 팁</h2><span class="hint">자주 하는 실수 줄이기</span></div>
+        <div class="gd-grid">
+          <div class="gd-tip"><b>체력팩은 팀 자원</b><p>내가 급하지 않으면 아군에게 양보하세요. 특히 탱커가 버텨야 팀이 앞으로 갑니다.</p></div>
+          <div class="gd-tip"><b>부쉬와 시야</b><p>칼바람 부쉬는 먼저 차지한 쪽이 유리합니다. 얼굴 체크 대신 스킬로 확인하세요.</p></div>
+          <div class="gd-tip"><b>미니언 웨이브와 함께</b><p>웨이브 없이 타워에 붙으면 포킹만 맞습니다. 웨이브가 올 때 같이 압박하세요.</p></div>
+          <div class="gd-tip"><b>한타는 후열부터 지키기</b><p>딜러는 앞줄 뒤에서, 탱커는 적 딜러에게 붙어 방해하는 역할 분담이 기본입니다.</p></div>
+        </div>
+        <p class="gd-src">출처 — 공개 정보를 참고해 자체 문장으로 정리했습니다: <a href="https://jeungba.gg/augments/" target="_blank" rel="noopener">증바GG 증강 도감</a> · <a href="https://arammayhem.com/ko-kr/augments/" target="_blank" rel="noopener">ARAM Mayhem 증강 목록</a> · <a href="https://wiki.leagueoflegends.com/en-us/ARAM:_Mayhem/Augments" target="_blank" rel="noopener">League of Legends Wiki</a>. 챔피언 승률·티어와 증강 추천 점수는 NEXA 편집 값이며 실경기 표본이 아닙니다.</p>
+      </div>
+    </section>
     <!-- 정적 사전 렌더링(047-A 확대): 빌드가 요약+도구 목록으로 치환합니다. JS는 이 섹션을 건드리지 않습니다. -->
     <!--PRERENDER:SUMMARY-->
   </main>
@@ -1064,7 +1123,7 @@
   var REPORT_MAIL = 'goldmir100@gmail.com';
   var REPORT_ISSUE = 'https://github.com/GoldMir-95/Partner/issues/new';
   var CHO = ["ㄱ","ㄲ","ㄴ","ㄷ","ㄸ","ㄹ","ㅁ","ㅂ","ㅃ","ㅅ","ㅆ","ㅇ","ㅈ","ㅉ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"];
-  var TABS = ['mayhem', 'augments', 'solo', 'lck'];
+  var TABS = ['mayhem', 'augments', 'solo', 'lck', 'guide'];
   var POSITIONS = ['전체', '탑', '정글', '미드', '원딜', '서폿'];
   var POS_SLUG = { '탑': 'top', '정글': 'jungle', '미드': 'mid', '원딜': 'adc', '서폿': 'support' };
   var TIER_FILTERS = ['전체', 'S+', 'S', 'A'];

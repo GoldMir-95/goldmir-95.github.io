@@ -2233,6 +2233,27 @@ def run_ux_regressions() -> int:
         if not all(entry.get(lang) for lang in ("ko", "en", "zh-Hant")):
             problems.append(f"047-B i18n {key} 3언어 누락")
 
+    # 8) 060-B 홈/허브 밝은 심플: 라이트 잔존 어두운 요소·글 벽·카드 단순화
+    for needle in ("060-B 홈 밝은 심플 후속",
+                   'html[data-theme="light"] .site-footer { background: var(--surface); }',
+                   'html[data-theme="light"] .notice {',
+                   "body[data-page=\"hub\"] .hub-hero-main .quick-search-hint { display: none; }",
+                   "-webkit-line-clamp: 1;", "-webkit-line-clamp: 2;",
+                   ".pop-features .pop-feat-chip:nth-child(n + 4) { display: none; }",
+                   "body[data-page=\"hub\"] .genre-head small { display: none; }"):
+        if needle not in style_css:
+            problems.append(f"060-B style.css 누락: {needle}")
+    for needle in ("060-B 주요 허브 밝은 심플 후속",
+                   'html[data-theme="light"] .nx-top {',
+                   ".prerender-summary-text {",
+                   ".nx-lede {",
+                   ".foot, .gi-foot, .sr-foot, .wu-foot, .sitefoot {"):
+        if needle not in chrome_css:
+            problems.append(f"060-B nexa-chrome.css 누락: {needle}")
+    # 라이트 notice 글자는 밝은 배경에서 읽혀야 합니다(다크용 연노랑 잔존 금지).
+    if _contrast("#713f12", "#ffffff") < 4.5 or _contrast("#0c4a6e", "#ffffff") < 4.5:
+        problems.append("060-B 라이트 notice 글자 대비 < 4.5")
+
     print(f"[js] UX 회귀(다국어즐겨찾기·모바일칩·Today줄바꿈·MY스크롤·LoL대체UI) — {'OK' if not problems else '오류'}")
     for problem in problems:
         print(f"[js] 실패: {problem}", file=sys.stderr)
@@ -2243,11 +2264,11 @@ def run_hub_scroll_restoration() -> int:
     """B-15 회귀 검증(#18): 6개 독립 허브의 setTab 실제 동작(초기 skipHash/탭전환 해시갱신) 및 scrollRestoration 보존."""
     problems: list[str] = []
     hub_specs = [
-        ("lol", ["mayhem", "augments", "solo", "lck"], "mayhem", "augments", "lol"),
-        ("pokemon", ["rank", "type", "stat", "team"], "rank", "type", "std"),
+        ("lol", ["mayhem", "augments", "solo", "lck", "guide"], "mayhem", "augments", "lol"),
+        ("pokemon", ["rank", "type", "stat", "team", "guide"], "rank", "type", "std"),
         ("maplestory", ["jobs", "boss", "starforce"], "jobs", "boss", "std"),
         ("arc-raiders", ["weapons", "planner", "maps", "guide"], "weapons", "planner", "std"),  # 050 가이드 탭
-        ("tft", ["decks", "items", "aug"], "decks", "items", "std"),
+        ("tft", ["decks", "items", "aug", "guide"], "decks", "items", "std"),
         ("sts2", ["cards", "builds", "patch"], "cards", "builds", "std"),
     ]
     for slug, tabs, default_tab, second_tab, mode in hub_specs:
@@ -3714,6 +3735,50 @@ def run_guide_hubs_052b() -> int:
 
 
 
+def run_guide_hubs_060d() -> int:
+    """060-D LoL·TFT·포켓몬 초보 가이드 탭 회귀.
+
+    가이드 없던 3허브에 시작 순서·첫 주/첫 판·추천 빌드/파티·팁 카드와
+    출처 링크가 있고, 가이드에서 기존 탭으로 이동할 수 있으며,
+    build.py mods·apps.json 도구·i18n 3언어 등록이 동기화됐는지 확인합니다.
+    """
+    problems = []
+    hubs = {
+        "lol": ("mayhem", "첫 주 할 일", "추천 빌드 방향"),
+        "tft": ("decks", "첫 판 흐름", "추천 덱 방향"),
+        "pokemon": ("rank", "첫 주 할 일", "추천 파티 구성"),
+    }
+    build = (ROOT / "scripts" / "build.py").read_text(encoding="utf-8")
+    apps = json.loads((ROOT / "data" / "apps.json").read_text(encoding="utf-8"))["apps"]
+    i18n = json.loads((ROOT / "data" / "i18n.json").read_text(encoding="utf-8"))["strings"]
+    for slug, (main_tab, week_title, build_title) in hubs.items():
+        html = (ROOT / "site" / "extra" / slug / "index.html").read_text(encoding="utf-8")
+        for needle in ('id="tab-guide"', 'id="view-guide"', "초보 가이드 · 시작 순서",
+                       week_title, build_title, "실전 팁",
+                       "출처 — 공개 정보를 참고해 자체 문장으로 정리했습니다",
+                       f"setTab('{main_tab}')", "'guide'"):
+            if needle not in html:
+                problems.append(f"060-D {slug} 허브 누락: {needle}")
+        if html.count('id="view-guide"') != 1 or html.count('id="tab-guide"') != 1:
+            problems.append(f"060-D {slug} 가이드 탭/패널 중복")
+        if html.count('class="gd-tip"') != 16:
+            problems.append(f"060-D {slug} 가이드 카드 16장 아님: {html.count(chr(34)+'gd-tip')}")
+        if f'("hub.{slug}.mod.guide", "#tab-guide")' not in build:
+            problems.append(f"060-D {slug} build.py 가이드 모듈 등록 누락")
+        tools = apps[slug]["tools"]
+        if not any(t.get("href") == "#tab-guide" and t.get("cat") == "guide"
+                   and t["label"].get("ko") and t["label"].get("en")
+                   and t["label"].get("zh-Hant") for t in tools):
+            problems.append(f"060-D {slug} apps.json 가이드 도구 등록 누락")
+        entry = i18n.get(f"hub.{slug}.mod.guide") or {}
+        if not all(entry.get(lang) for lang in ("ko", "en", "zh-Hant")):
+            problems.append(f"060-D {slug} i18n 가이드 3언어 누락")
+    print("[js] 060-D LoL·TFT·포켓몬 초보 가이드 탭 — 카드 16장·출처·등록 동기화 확인")
+    for problem in problems:
+        print(f"[js] 실패: {problem}", file=sys.stderr)
+    return 0 if not problems else 1
+
+
 def run_lol_hub_052a() -> int:
     """052-A LoL 허브: 포지션·티어 필터/정렬 공유, 상세 룬·카운터, 딥링크, 솔로·증강 연계."""
     problems: list[str] = []
@@ -3859,7 +3924,7 @@ def main() -> int:
         run_feed_personalization(), run_game_data_v1(), run_pokemon_arc_ux_023a(),
         run_lol_tft_item_names_024a(), run_personal_patterns_045a(), run_arc_hub_050(),
         run_lol_hub_052a(),
-        run_guide_hubs_052b(),
+        run_guide_hubs_052b(), run_guide_hubs_060d(),
     ]
     if any(codes):
         print("[js] 일부 테스트 실패", file=sys.stderr)
