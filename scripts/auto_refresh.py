@@ -397,6 +397,11 @@ def expired_mention_warnings(text: str, now: datetime, within_days: int = 14,
     within_days 창을 두는 이유: 오래된 코드의 역사적 언급까지 매일
     경고하면 경고 자체가 무시된다. 창 안에서는 본문 정리를 요구한다.
     만료일이 병기된 언급(_dated_mention)은 경고하지 않는다.
+
+    허브 본문은 런타임 강등 훅(data-coupon-card·data-until 등)이 있어
+    제외하지만, 검색·공유용 메타 설명(description·og:description)은
+    런타임이 고치지 못하는 정적 표면이라 기한 없는 코드 언급만 따로
+    경고한다 (064-B: 실버 허브 메타의 SILVERPALACE1214가 그 사례).
     """
     _, _, expired = parse_entries(text.split("\n"), "var EXPIRED = [")
     texts = mention_index if mention_index is not None else code_mentions()
@@ -417,7 +422,33 @@ def expired_mention_warnings(text: str, now: datetime, within_days: int = 14,
                 f"{e.get('label','')} `{code}` 만료 {expiry} 경과 — "
                 f"본문의 사용 안내 정리 필요 · 가이드 {len(stale)}곳"
                 " 동시 수정 필요"))
+        meta_stale = [path for path, body in texts.items()
+                      if path.startswith("site/extra/")
+                      and _bare_meta_mention(code, body, expiry)]
+        if meta_stale:
+            out.append(_warn(
+                "warn", "hub-meta-expired",
+                f"hub-meta-expired:{e.get('g','')}:{code}",
+                f"{e.get('label','')} `{code}` 만료 {expiry} 경과 — "
+                f"허브 메타 설명의 기한 없는 언급 정리 필요 · "
+                f"허브 {len(meta_stale)}곳 동시 수정 필요"))
     return out
+
+
+_META_DESC_RE = re.compile(
+    r'<meta[^>]+(?:name|property)="(?:description|og:description|'
+    r'twitter:description)"[^>]*>', re.I)
+_META_CONTENT_RE = re.compile(r'content="([^"]*)"', re.I)
+
+
+def _bare_meta_mention(code: str, body: str, expiry: str) -> bool:
+    """메타 설명에 코드가 기한 병기 없이 있으면 True (064-B)."""
+    for tag in _META_DESC_RE.findall(body):
+        m = _META_CONTENT_RE.search(tag)
+        if m and code in m.group(1) and \
+                not _dated_mention(code, m.group(1), expiry):
+            return True
+    return False
 
 
 def _ver_tuple(s: str) -> tuple[int, ...]:

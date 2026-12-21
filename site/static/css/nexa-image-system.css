@@ -186,3 +186,24 @@
 @media (prefers-reduced-motion: reduce) {
   .nxs, .nxs-media { scroll-behavior: auto; }
 }
+
+/* ===== 064-D 밝은 심플 후속: 커버 대체 타일 =====
+   이미지가 없을 때의 대체 타일이 다크 고정(#0b0d14+흰 글자)이라 밝은
+   카드들 사이에서 검은 판으로 튀었습니다. 밝은 테마에서는 커버 강조색
+   틴트+어두운 글자로 바꿉니다. 다크 테마는 기존 모습 유지. */
+html[data-theme="light"] .cover-fallback {
+  background:
+    radial-gradient(120% 105% at 86% 4%, color-mix(in srgb, var(--cover-accent, #8b93a7) 26%, transparent), transparent 58%),
+    radial-gradient(90% 80% at 8% 100%, color-mix(in srgb, var(--cover-accent, #8b93a7) 16%, transparent), transparent 62%),
+    linear-gradient(150deg, color-mix(in srgb, var(--cover-accent, #8b93a7) 14%, #ffffff), #f4f6f9 74%);
+}
+html[data-theme="light"] .cover-fallback::before {
+  background-image: repeating-linear-gradient(135deg, rgba(15, 23, 42, .05) 0 1px, transparent 1px 14px);
+}
+html[data-theme="light"] .cover-fallback-mark {
+  color: color-mix(in srgb, var(--cover-accent, #8b93a7) 62%, #0f172a);
+  text-shadow: none;
+}
+html[data-theme="light"] .cover-fallback-name {
+  color: rgba(15, 23, 42, .72);
+}

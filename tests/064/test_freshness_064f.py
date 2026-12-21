@@ -1,0 +1,36 @@
+#!/usr/bin/env python3
+"""064-F 데이터 신선도: 코드센터·허브·캘린더 정합성 (오프라인)."""
+import pathlib, re, sys
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+fails = []
+def ok(cond, msg):
+    print(("PASS " if cond else "FAIL ") + msg)
+    if not cond: fails.append(msg)
+shared = (ROOT/"site/static/js/nexa-shared-data.js").read_text()
+codes = (ROOT/"site/extra/codes/index.html").read_text()
+cal = (ROOT/"site/extra/calendar/index.html").read_text()
+gen = (ROOT/"site/extra/genshin/index.html").read_text()
+sr = (ROOT/"site/extra/starrail/index.html").read_text()
+
+ok('VERIFIED_AT = "2026-12-21 16:00 KST"' in shared, "점검 시각 16:00")
+ok("14:12" not in shared+codes+cal, "옛 점검 시각 14:12 잔존 없음")
+active = shared.split("var ACTIVE = [")[1].split("];")[0]
+expired = shared.split("var EXPIRED = [")[1].split("];")[0]
+ok(active.count('"code":') == 43, f"활성 43건 ({active.count(chr(34)+'code'+chr(34)+':')})")
+for c in ["GS73XANLRT","GS73XANALH","QIZSPTZEZGVG","IVYY6F3FI6ZM","2BJ64QRZ7RT8","DVME2MOHOQJT"]:
+    ok(c in active, f"신규 제보 코드 활성 등록 {c}")
+ok("AZHG3SKV31LU" in expired and "AZHG3SKV31LU" not in active, "AZHG3SKV31LU 만료 기록")
+for c in ["TSARITSASCALLTOARMS","AMONGSNEZHNAYA","GS73XDGELU","ULBBS93Q1I7R","QIZSPTZEZGVG"]:
+    ok(c in gen, f"원신 허브 코드 {c}")
+ok("7.3 특별 방송 · 한 추적기는 2027-02-12" not in gen, "ANASTASYA 오표기 제거")
+ok('code: "NS4DU8AAGXBP", reward: "성옥 50 · 신용 포인트 10,000", tag:' not in sr, "스타레일 허브 NS4 활성 제거")
+ok("NS4DU8AAGXBP·AEONAHA" not in sr, "스타레일 FAQ NS4 생존 표기 제거")
+ok("포푸니크·칭호" in cal and "오오뉴라" not in cal, "글로벌 챌린지 보상 포푸니크")
+ok('id: "t-next"' in cal and 'id: "l-next"' in cal, "TFT/LoL 다음 패치 일정")
+ok("게임 8종" in cal, "캘린더 게임 수 8종")
+# 버전 라벨 현행 유지 (패치 전 선반영 금지)
+i18n = (ROOT/"data/i18n.json").read_text()
+for v in ["버전 3.8 기준","버전 4.7 기준","버전 7.3 기준","패치 26.24 기준","패치 19.2 기준","패치 2.10.0 기준","1.2.422(2)"]:
+    ok(v in i18n, f"버전 라벨 {v}")
+print(f"\n{len(fails)} failed")
+sys.exit(1 if fails else 0)

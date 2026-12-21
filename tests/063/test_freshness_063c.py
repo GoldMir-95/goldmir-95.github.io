@@ -4,7 +4,7 @@
 - 만료일이 병기된 가이드 언급은 만료 후 정리 경고 대상이 아니다.
 - 기한 없는 언급이 한 곳이라도 있으면 경고한다.
 - 실제 데이터: SILVERPALACE1214 가이드 언급 전부 만료일 병기,
-  쿠폰 점검일 2026-12-21, 활성 37건(공식 20·확인 중 6).
+  쿠폰 점검일 2026-12-21, 활성 43건(공식 20·확인 중 7).
 """
 import sys
 from datetime import datetime, timedelta, timezone
@@ -56,11 +56,11 @@ check("bare mention warned once with stale guide count",
 text = ar.SHARED.read_text(encoding="utf-8")
 check("verified date 2026-12-21", 'VERIFIED_DATE = "2026-12-21"' in text)
 _, _, active = ar.parse_entries(text.split("\n"), "var ACTIVE = [")
-check("active 37 / official 20 / verifying 6",
-      len(active) == 37
+check("active 43 / official 20 / verifying 7",
+      len(active) == 43
       and sum(1 for e in active if e.get("s") == "official"
               and not e.get("verify")) == 20
-      and sum(1 for e in active if e.get("verify")) == 6)
+      and sum(1 for e in active if e.get("verify")) == 7)
 codes = {e["code"] for e in active}
 check("GS73XDGELU + SILVERPALACESPB active",
       {"GS73XDGELU", "SILVERPALACESPB"} <= codes)
