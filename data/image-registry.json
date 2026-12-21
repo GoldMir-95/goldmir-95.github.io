@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "updated_at": "2026-12-20",
+  "updated_at": "2026-12-21",
   "checked_at": "2026-12-17",
   "notice": "NEXA 게임 이미지의 출처·사용 조건·적용 상태를 기록하는 단일 출처(single source of truth). tests/verify_images.py 가 이 파일과 저장소를 대조한다. 여기에 없는 자산은 화면에 내보내지 않는다.",
   "module": {
@@ -213,9 +213,10 @@
           "slot": "pokemon_artwork",
           "kind": "monster",
           "count": 42,
-          "storage": "generated_svg",
-          "status": "not_permitted",
-          "source": { "type": "none", "page_url": null, "note": "PokeAPI sprites·official-artwork 핫링크는 허가 근거가 없어 제거" },
+          "storage": "local_base64_js",
+          "status": "fair_use_notice",
+          "file": "site/static/js/pokemon-icons.js",
+          "source": { "type": "community_db", "page_url": "https://github.com/PokeAPI/sprites", "note": "060-A: 공식 아트워크 42종을 128px webp base64로 자체 서빙, 핫링크 없음. 권리 Nintendo·Creatures·GAME FREAK·The Pokémon Company, 허브 푸터에 비공식·출처·삭제 요청 고지. 아이콘 없거나 실패 시 타입색 이니셜 SVG 초상 폴백." },
           "fallback": {
             "mode": "generated_svg",
             "shape": "creature",
@@ -401,12 +402,23 @@
       },
       "assets": [
         {
+          "slot": "job_artwork",
+          "kind": "character",
+          "count": 15,
+          "storage": "local_base64_js",
+          "status": "fair_use_notice",
+          "file": "site/static/js/maple-icons.js",
+          "source": { "type": "community_wiki", "page_url": "https://maplestorywiki.net/", "note": "060-A: 모험가 직업 ClassArtwork 15종을 128px webp base64로 자체 서빙, 핫링크 없음. 권리 NEXON Korea, 허브 푸터에 비공식·출처·삭제 요청 고지. 실패 시 자체 제작 SVG 초상 폴백." },
+          "fallback": { "mode": "generated_svg", "shape": "human", "identifiers": ["job_class"], "emblem_field": "clsId" }
+        },
+        {
           "slot": "boss_thumbnail",
           "kind": "monster",
-          "count": 56,
-          "storage": "generated_svg",
-          "status": "not_permitted",
-          "source": { "type": "none", "page_url": "https://maplestory.nexon.com/", "note": "Fandom 위키 썸네일 핫링크 제거" },
+          "count": 25,
+          "storage": "local_base64_js",
+          "status": "fair_use_notice",
+          "file": "site/static/js/maple-icons.js",
+          "source": { "type": "community_wiki", "page_url": "https://maplestorywiki.net/", "note": "060-A: 고유 보스 25종 Boss UI 이미지를 112px webp base64로 자체 서빙(난이도 56행 공유), 핫링크 없음. 권리 NEXON Korea, 허브 푸터 고지. 실패 시 자체 제작 SVG 초상 폴백." },
           "fallback": {
             "mode": "generated_svg",
             "shape": "creature",
@@ -415,7 +427,7 @@
           }
         }
       ],
-      "counts": { "targets": 56, "target_kind": "boss", "classes": 5 }
+      "counts": { "targets": 40, "target_kind": "job_and_boss", "jobs": 15, "bosses_unique": 25, "boss_rows": 56, "classes": 5 }
     },
 
     "sts2": {
@@ -436,16 +448,17 @@
       },
       "assets": [
         {
-          "slot": "card_tile",
-          "kind": "card",
+          "slot": "character_icon",
+          "kind": "character",
           "count": 6,
-          "storage": "generated_svg",
-          "status": "unknown",
-          "source": { "type": "none", "page_url": "https://www.megacrit.com/", "note": "Steam 상점 헤더 이미지 핫링크 제거" },
-          "fallback": { "mode": "generated_svg", "shape": "class_symbol", "identifiers": ["character", "card_type"], "emblem_field": "id" }
+          "storage": "local_base64_js",
+          "status": "fair_use_notice",
+          "file": "site/static/js/sts2-icons.js",
+          "source": { "type": "community_wiki", "page_url": "https://slaythespire.wiki.gg/wiki/Slay_the_Spire_2_Wiki", "note": "060-A: 캐릭터 아이콘 6종(더 풀 베타 포함) StS2_Icon 파일을 webp base64로 자체 서빙, 핫링크 없음. 권리 Mega Crit Games, 허브 푸터에 비공식·출처·삭제 요청 고지. 실패 시 자체 SVG 문양 폴백." },
+          "fallback": { "mode": "generated_svg", "shape": "class_symbol", "identifiers": ["character"], "emblem_field": "id" }
         }
       ],
-      "counts": { "targets": 6, "target_kind": "character", "cards": 20 }
+      "counts": { "targets": 6, "target_kind": "character", "cards": 71 }
     },
 
     "arc-raiders": {

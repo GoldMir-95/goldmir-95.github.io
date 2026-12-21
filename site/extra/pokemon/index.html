@@ -444,10 +444,29 @@
   @media (prefers-reduced-motion: reduce) {
     .rrow, .tt, .pick, .team, .build { transition: none !important; transform: none !important; }
   }
+  .pk-art { display: inline-grid; place-items: center; flex: none; width: var(--pk-sz); height: var(--pk-sz); }
+  .pk-img { width: 100%; height: 100%; object-fit: contain; }
+  .detail .art img.pk-img { width: 100%; height: 100%; }
+  .pk-img.is-broken { display: none; }
+  @media (max-width: 760px) { .rrow .art .pk-art { width: 40px; height: 40px; } }
+
+  /* ---------- 초보 가이드 (060-D) ---------- */
+  .gd-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(228px, 1fr)); gap: 8px; padding: 12px 14px; }
+  .gd-grid .gd-tip { margin: 0; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel-2); }
+  .gd-tip b { display: block; font-size: 12px; font-weight: 800; margin-bottom: 3px; }
+  .gd-tip b em { font-style: normal; color: var(--gold-2); }
+  .gd-tip p { margin: 0; font-size: 11.5px; line-height: 1.62; color: var(--text-2); }
+  .gd-actions { display: flex; flex-wrap: wrap; gap: 7px; padding: 0 14px 13px; }
+  .gd-btn { border: 1px solid var(--line-2); background: var(--panel-2); color: var(--text); border-radius: 999px;
+            padding: 7px 13px; min-height: 44px; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .gd-btn:hover { border-color: var(--gold); color: var(--gold-2); }
+  .gd-src { padding: 0 14px 13px; margin: 0; font-size: 11.5px; line-height: 1.65; color: var(--text-3); }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
 <script src="{{BASE}}/assets/js/nexa-image-system.js?v={{BUILD_ID}}"></script>
+<!-- 포켓몬 공식 아트워크(pokemon-icons.js, base64 WebP·핫링크 없음)는 defer: 도착 전·실패 시 타입색 이니셜 초상 폴백 -->
+<script src="{{BASE}}/assets/js/pokemon-icons.js?v={{BUILD_ID}}" defer></script>
 </head>
 <body>
 
@@ -477,6 +496,7 @@
       <button type="button" class="nx-tab" role="tab" id="tab-type" aria-selected="false" aria-controls="view-type" onclick="setTab('type')">타입 상성 <small>18타입</small></button>
       <button type="button" class="nx-tab" role="tab" id="tab-stat" aria-selected="false" aria-controls="view-stat" onclick="setTab('stat')">사용률 표 <small>도구·기술</small></button>
       <button type="button" class="nx-tab" role="tab" id="tab-team" aria-selected="false" aria-controls="view-team" onclick="setTab('team')">배틀팀 <small>4팀</small></button>
+      <button type="button" class="nx-tab" role="tab" id="tab-guide" aria-selected="false" aria-controls="view-guide" onclick="setTab('guide')">초보 가이드 <small>시작 순서·팁</small></button>
     </div>
     <div class="nx-tabbar-meta">
       <div class="mode" role="group" aria-label="배틀 형식">
@@ -661,6 +681,52 @@
         <p class="src">출처: Champions Helper 공식 더블 채용률(시즌 M-9). 같은 팀에 넣을 때 도구가 겹치지 않도록 조정이 필요합니다.</p>
       </div>
     </section>
+    <!-- 초보 가이드 (060-D) -->
+    <section class="view" id="view-guide" role="tabpanel" aria-labelledby="tab-guide" hidden>
+      <div class="card">
+        <div class="card-head"><h2>초보 가이드 · 시작 순서</h2><span class="hint">요약 카드만 · 자세한 수치는 각 탭에서</span></div>
+        <div class="gd-grid">
+          <div class="gd-tip"><b><em>1</em> 싱글·더블부터 정하기</b><p>형식에 따라 강한 포켓몬과 선출이 다릅니다. 랭킹 탭 상단에서 형식을 먼저 맞추세요.</p></div>
+          <div class="gd-tip"><b><em>2</em> 타입 상성 익히기</b><p>약점을 찌르는 게 배틀의 절반입니다. 헷갈리면 타입 상성 탭 계산기로 바로 확인하세요.</p></div>
+          <div class="gd-tip"><b><em>3</em> 샘플 팀 따라 하기</b><p>처음엔 배틀팀 탭의 실제 팀 구성을 그대로 써 보세요. 왜 강한지 몸으로 익히는 게 빠릅니다.</p></div>
+          <div class="gd-tip"><b><em>4</em> 선출 연습</b><p>상대 팀을 보고 내 선봉을 정하는 연습을 하세요. 첫 턴 상성이 경기 흐름을 정합니다.</p></div>
+        </div>
+        <p class="gd-src">한 줄 요약 — <strong>형식 확정 → 상성 확인 → 샘플 팀으로 선출 연습</strong>. 채용률 수치는 사용률 표 탭에서 확인하세요.</p>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>첫 주 할 일</h2><span class="hint">익숙해지는 순서</span></div>
+        <div class="gd-grid">
+          <div class="gd-tip"><b>랭킹 TOP부터 보기</b><p>자주 만나는 포켓몬을 알아야 대책이 섭니다. 랭킹 행을 눌러 상세·약점을 확인하세요.</p></div>
+          <div class="gd-tip"><b>도구·기술 1순위 외우기</b><p>사용률 표의 1순위 도구·기술이 상대의 기본형입니다. 예상이 되면 교체 판단이 쉬워집니다.</p></div>
+          <div class="gd-tip"><b>진 경기 복기</b><p>어느 턴에 상성이 뒤집혔는지 하나만 짚어 두세요. 선출인지 교체인지 구분하는 게 실력입니다.</p></div>
+          <div class="gd-tip"><b>내 파티 약점 체크</b><p>배틀팀 탭 약점 체크로 공통 약점이 겹치는지 확인하고 한 마리씩 바꿔 보세요.</p></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>추천 파티 구성</h2><span class="hint">역할 나눠 담기</span></div>
+        <div class="gd-grid">
+          <div class="gd-tip"><b>공격 코어</b><p>서로의 약점을 메워 주는 두 마리를 축으로 삼으세요. 한 마리가 막혀도 다른 쪽이 뚫습니다.</p></div>
+          <div class="gd-tip"><b>속도 조절</b><p>빠른 포켓몬이나 속도 관련 기술이 없으면 항상 후공입니다. 선공 수단을 하나는 넣으세요.</p></div>
+          <div class="gd-tip"><b>교체 받을 자리</b><p>약점을 찔렸을 때 받아 줄 포켓몬이 있어야 합니다. 전원이 같은 타입에 약하면 무너집니다.</p></div>
+          <div class="gd-tip"><b>도구 겹침 피하기</b><p>같은 도구를 여러 마리에 주면 조정이 필요합니다. 샘플 세팅의 1순위 도구를 기준으로 나누세요.</p></div>
+        </div>
+        <div class="gd-actions">
+          <button type="button" class="gd-btn" onclick="setTab('rank')">랭킹 TOP 10 열기</button>
+          <button type="button" class="gd-btn" onclick="setTab('type')">타입 상성 계산기</button>
+          <button type="button" class="gd-btn" onclick="setTab('team')">배틀팀 · 약점 체크</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>실전 팁</h2><span class="hint">자주 하는 실수 줄이기</span></div>
+        <div class="gd-grid">
+          <div class="gd-tip"><b>교체도 공격</b><p>불리한 상성에서 버티는 것보다, 받아 줄 포켓몬으로 바꾸는 쪽이 이득인 경우가 많습니다.</p></div>
+          <div class="gd-tip"><b>우선도 기술 주의</b><p>속도가 빨라도 우선도 기술에는 먼저 맞습니다. 체력이 낮을 때 특히 조심하세요.</p></div>
+          <div class="gd-tip"><b>상태이상 관리</b><p>화상·마비 같은 상태이상은 화력과 속도를 깎습니다. 치료 수단이나 교체 타이밍을 생각해 두세요.</p></div>
+          <div class="gd-tip"><b>마지막 한 마리 계산</b><p>남은 포켓몬끼리의 상성을 미리 세어 두면, 희생시킬 순서가 보입니다.</p></div>
+        </div>
+        <p class="gd-src">출처 — 공개 정보를 참고해 자체 문장으로 정리했습니다: <a href="https://champions-helper.com/battle-data/" target="_blank" rel="noopener">Champions Helper 배틀 데이터</a> · <a href="https://poch.ms/ko/stats" target="_blank" rel="noopener">poch.ms 통계</a> · <a href="https://pokeapi.co/" target="_blank" rel="noopener">PokeAPI</a>. 채용률·순위 기준 시즌과 표본은 각 탭 표기를 따릅니다.</p>
+      </div>
+    </section>
     <!-- 정적 사전 렌더링(047-A 확대): 빌드가 요약+도구 목록으로 치환합니다. JS는 이 섹션을 건드리지 않습니다. -->
     <!--PRERENDER:SUMMARY-->
   </main>
@@ -684,7 +750,7 @@
   <div class="nx-shell foot-inner">
     <div>
       <p class="foot-brand">NEXA</p>
-      <p class="foot-note">포켓몬 아트워크는 타입색 이니셜 SVG로 직접 그리고(외부 스프라이트 미사용), 종족값과 타입은 PokeAPI 데이터를 씁니다. 사용률·도구·기술 채용률은 포켓몬 챔피언스 공식 랭크배틀 순위 데이터(시즌 M-9, 2026-12-15 20:09 KST)와 poch.ms 주간 메타 리포트 #24(2026.12.7~12.13), victorpoke-champions 토너먼트 집계(2026-12-14)를 교차 확인한 값입니다. 레귤레이션 M-D 기준이며, NEXA는 Nintendo·The Pokémon Company와 무관한 비공식 정보 사이트입니다.</p>
+      <p class="foot-note">포켓몬 아트워크 42종은 PokeAPI sprites(github.com/PokeAPI/sprites)의 공식 아트워크를 2026-12-21에 받아 축소해 내장했고(핫링크 없음), 종족값과 타입은 PokeAPI 데이터를 씁니다. 이미지는 식별·정보 제공 목적으로만 표시하며 모든 권리는 Nintendo·Creatures·GAME FREAK·The Pokémon Company에 있고, 권리자 삭제 요청 시 즉시 제거합니다(삭제 요청·문의: GitHub 이슈 또는 문의 페이지). 사용률·도구·기술 채용률은 포켓몬 챔피언스 공식 랭크배틀 순위 데이터(시즌 M-9, 2026-12-15 20:09 KST)와 poch.ms 주간 메타 리포트 #24(2026.12.7~12.13), victorpoke-champions 토너먼트 집계(2026-12-14)를 교차 확인한 값입니다. 레귤레이션 M-D 기준이며, NEXA는 Nintendo·The Pokémon Company와 제휴하거나 승인을 받지 않은 비공식 정보 사이트입니다.</p>
     </div>
     <ul class="foot-links">
       <li><a href="{{BASE}}/">NEXA 홈</a></li>
@@ -753,16 +819,21 @@ const state = { tab: 'rank', mode: 'single', sel: 'primarina', t1: '물', t2: '�
 const modeList = mode => mode === 'double' ? D.doubles : D.singles;
 const validInMode = (key, mode) => modeList(mode).indexOf(key) >= 0;
 
-/* ---- 포켓몬 아트워크는 외부 스프라이트(PokeAPI)를 쓰지 않고, 타입색 이니셜 SVG로 직접 그립니다. ---- */
-/* 포켓몬 아트워크는 외부 스프라이트(PokeAPI 등)를 쓰지 않는다 — 허가 근거가 없기 때문.
-   대신 타입색 + 타입 문양 + 생물형 실루엣 + 이름 첫 글자로 자체 제작 초상(NXS)을 그린다. */
+/* ---- 포켓몬 아트워크 — pokemon-icons.js 의 base64 WebP 공식 아트워크(핫링크 없음, 출처·고지는 푸터).
+   아이콘이 없거나 로드에 실패하면 타입색 + 타입 문양 + 이름 첫 글자 자체 제작 초상(NXS)으로 폴백한다. ---- */
 function monPortrait(mon, size) {
-  return NXS.portrait({
+  const fallback = NXS.portrait({
     name: mon.ko, color: (COLOR[mon.t[0]] || '#888'), emblem: mon.t[0], shape: 'creature',
     role: mon.role || '', label: mon.ko + (mon.en ? ' · ' + mon.en : ''),
     size: size >= 46 ? 'lg' : size >= 30 ? 'sm' : 'xs',
     cls: 'pk-art'
   }).replace('class="nxs', `style="--nxs-sz:${size}px;--nxs-r:${Math.round(size * 0.28)}px" class="nxs`);
+  const uri = (window.POKEMON_ICONS || {})[mon.k];
+  if (!uri) return fallback;
+  return `<span class="pk-art" style="--pk-sz:${size}px" aria-hidden="true">` +
+    `<img class="pk-img" src="${uri}" alt="" width="${size}" height="${size}" loading="lazy" decoding="async" ` +
+    `onerror="this.classList.add('is-broken');this.nextElementSibling.hidden=false">` +
+    `<span class="pk-fb" hidden>${fallback}</span></span>`;
 }
 function img(mon, size) {
   return monPortrait(mon, size);
@@ -1173,7 +1244,7 @@ function renderSources() {
 /* ---------- events ---------- */
 function setTab(name, skipHash) {
   state.tab = name;
-  ['rank', 'type', 'stat', 'team'].forEach(t => {
+  ['rank', 'type', 'stat', 'team', 'guide'].forEach(t => {
     document.getElementById('view-' + t).hidden = t !== name;
     document.getElementById('tab-' + t).setAttribute('aria-selected', String(t === name));
   });
@@ -1214,16 +1285,25 @@ function toggleTheme() {
   const _h=location.hash.match(/^#mon-(.+)$/); if(_h&&MON[_h[1]]) state.sel=_h[1]; renderPicker(); document.getElementById('pk-type').innerHTML='<option value="">모든 타입</option>'+TYPES.map(t=>`<option>${t}</option>`).join(''); renderParty(); renderCalc(); renderDetail(); renderQuick();
   renderTables(); renderLandscape(); renderRating();
   renderTeams(); renderSources();
+  /* defer 로 도착한 공식 아트워크 반영 (실패 시 타입색 이니셜 초상 폴백 유지) */
+  document.addEventListener('DOMContentLoaded', () => {
+    if (!window.POKEMON_ICONS) return;
+    renderArena(); renderRank(); renderDetail(); renderCalc();
+    renderPicker(); renderTables(); renderTeams();
+  });
+
   const hash = location.hash.replace('#', '');
   if (hash === 'tab-type') setTab('type', true);
   else if (hash === 'tab-stat') setTab('stat', true);
   else if (hash === 'tab-team') setTab('team', true);
+  else if (hash === 'tab-guide') setTab('guide', true);
   else setTab('rank', true);
   window.addEventListener('hashchange', () => {
     const h = location.hash.replace('#', '');
     if (h === 'tab-type') setTab('type', true);
     else if (h === 'tab-stat') setTab('stat', true);
     else if (h === 'tab-team') setTab('team', true);
+    else if (h === 'tab-guide') setTab('guide', true);
     else if (h === 'tab-rank' || !h) setTab('rank', true);
   });
 })();

@@ -98,6 +98,24 @@
             "챔피언 티어",
             "랭크"
           ]
+        },
+        {
+          "label": {
+            "ko": "초보 가이드 (시작 순서·팁)",
+            "en": "Beginner guide (start order & tips)",
+            "zh-Hant": "新手指南（開始順序・技巧）"
+          },
+          "href": "#tab-guide",
+          "cat": "guide",
+          "aliases": [
+            "초보",
+            "초보 가이드",
+            "시작",
+            "뉴비",
+            "beginner",
+            "guide",
+            "팁"
+          ]
         }
       ]
     },
@@ -191,6 +209,25 @@
             "team",
             "파티 빌더"
           ]
+        },
+        {
+          "label": {
+            "ko": "초보 가이드 (시작 순서·파티)",
+            "en": "Beginner guide (start order & party)",
+            "zh-Hant": "新手指南（開始順序・隊伍）"
+          },
+          "href": "#tab-guide",
+          "cat": "guide",
+          "aliases": [
+            "초보",
+            "초보 가이드",
+            "시작",
+            "뉴비",
+            "beginner",
+            "guide",
+            "파티 구성",
+            "선출"
+          ]
         }
       ]
     },
@@ -268,6 +305,25 @@
             "증강 티어",
             "augment",
             "팁"
+          ]
+        },
+        {
+          "label": {
+            "ko": "초보 가이드 (시작 순서·팁)",
+            "en": "Beginner guide (start order & tips)",
+            "zh-Hant": "新手指南（開始順序・技巧）"
+          },
+          "href": "#tab-guide",
+          "cat": "guide",
+          "aliases": [
+            "초보",
+            "초보 가이드",
+            "시작",
+            "뉴비",
+            "beginner",
+            "guide",
+            "이자",
+            "운영"
           ]
         }
       ]

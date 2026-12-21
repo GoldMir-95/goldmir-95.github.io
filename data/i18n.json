@@ -2088,6 +2088,11 @@
       "en": "Top lane TOP 10",
       "zh-Hant": "上路 TOP 10"
     },
+    "hub.lol.mod.guide": {
+      "ko": "초보 가이드",
+      "en": "Beginner guide",
+      "zh-Hant": "新手指南"
+    },
     "hub.pokemon.card": {
       "ko": "18타입 상성 계산기 · 싱글 TOP 10 · 배틀팀 4팀",
       "en": "18-type calculator · singles TOP 10 · 4 battle teams",
@@ -2112,6 +2117,11 @@
       "ko": "배틀팀 4팀",
       "en": "4 battle teams",
       "zh-Hant": "對戰隊伍 4 組"
+    },
+    "hub.pokemon.mod.guide": {
+      "ko": "초보 가이드",
+      "en": "Beginner guide",
+      "zh-Hant": "新手指南"
     },
     "nav.tft": {
       "ko": "롤토체스",
@@ -2147,6 +2157,11 @@
       "ko": "증강 티어 · 팁",
       "en": "Augment tiers & tips",
       "zh-Hant": "強化梯度與技巧"
+    },
+    "hub.tft.mod.guide": {
+      "ko": "초보 가이드",
+      "en": "Beginner guide",
+      "zh-Hant": "新手指南"
     },
     "nav.arc-raiders": {
       "ko": "아크 레이더스",
@@ -2229,9 +2244,9 @@
       "zh-Hant": "原神"
     },
     "hub.genshin.release": {
-      "ko": "버전 7.2 기준",
-      "en": "Based on Version 7.2",
-      "zh-Hant": "資料依據 7.2 版本"
+      "ko": "버전 7.3 기준",
+      "en": "Based on Version 7.3",
+      "zh-Hant": "資料依據 7.3 版本"
     },
     "hub.genshin.card": {
       "ko": "캐릭터 50명 티어·원소 반응 배율 · 파티 빌더와 원소 공명 · 리딤 코드",
@@ -2299,9 +2314,9 @@
       "zh-Hant": "新楓之谷"
     },
     "hub.maplestory.release": {
-      "ko": "2026 겨울 업데이트 기준",
-      "en": "Based on 2026 winter update",
-      "zh-Hant": "資料依據 2026 冬季更新"
+      "ko": "1.2.422 · 2026 겨울 업데이트 기준",
+      "en": "Based on 1.2.422 · 2026 winter update",
+      "zh-Hant": "資料依據 1.2.422 · 2026 冬季更新"
     },
     "hub.maplestory.card": {
       "ko": "직업 15개 코강·6차 HEXA 우선순위 · 주간 보스 결정석 계산기 · 스타포스 기대비용 계산기",
