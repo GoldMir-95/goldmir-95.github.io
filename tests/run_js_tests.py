@@ -4225,6 +4225,188 @@ def run_oneflow_068e() -> int:
     return 0 if not problems else 1
 
 
+def run_homeflow_069e() -> int:
+    """069-E 홈 한 화면 흐름 — 내 게임 우선 랭킹 · 인기 검색·최근 검색 · 빠른 이동 칩 · 검색 개인화."""
+    problems = []
+
+    # 1) nexa-homeflow.js 순수 함수 — 내 게임 우선 랭킹
+    src = (JS / "nexa-homeflow.js").read_text(encoding="utf-8")
+    ctx = quickjs.Context()
+    ctx.eval(PRELUDE)
+    ctx.eval(src)
+    catalog = [
+        {"slug": "silver-palace", "name": "실버 팰리스", "url": "/silver-palace/", "color": "#d9b779", "img": "", "feat": "캐릭터 도감"},
+        {"slug": "lol", "name": "리그 오브 레전드", "url": "/lol/", "color": "#c8aa6e", "img": "", "feat": "증강 비교"},
+        {"slug": "ananta", "name": "무한대(ANANTA)", "url": "/ko/ananta/", "color": "#ff2e63", "img": "", "feat": "캐릭터 도감"},
+        {"slug": "genshin", "name": "원신", "url": "/genshin/", "color": "#4cc9f0", "img": "", "feat": "리딤 코드"},
+        {"slug": "starrail", "name": "붕괴: 스타레일", "url": "/starrail/", "color": "#a78bfa", "img": "", "feat": "리딤 코드"},
+        {"slug": "wuwa", "name": "명조", "url": "/wuwa/", "color": "#4fd3e0", "img": "", "feat": "공명자 도감"},
+        {"slug": "pokemon", "name": "포켓몬 챔피언스", "url": "/pokemon/", "color": "#f5c542", "img": "", "feat": "타입 상성"},
+        {"slug": "tft", "name": "전략적 팀 전투", "url": "/tft/", "color": "#eab308", "img": "", "feat": "아이템 조합"},
+    ]
+
+    def rank(favs, visited, max_n=None):
+        call = "window.NEXA_HOME.buildRanking(%s, %s, %s%s)" % (
+            json.dumps(catalog, ensure_ascii=False), json.dumps(favs, ensure_ascii=False),
+            json.dumps(visited, ensure_ascii=False), "" if max_n is None else f", {max_n}")
+        return json.loads(ctx.eval("JSON.stringify(%s)" % call))
+
+    plain = rank([], [])
+    if [r["slug"] for r in plain] != ["silver-palace", "lol", "ananta", "genshin", "starrail"]:
+        problems.append(f"069-E 즐겨찾기 0명 랭킹이 인기 게임 순이 아님: {[r['slug'] for r in plain]}")
+    if any(r["kind"] != "popular" for r in plain) or [r["rank"] for r in plain] != [1, 2, 3, 4, 5]:
+        problems.append(f"069-E 기본 랭킹 종류/순번 오류: {[(r['kind'], r['rank']) for r in plain]}")
+
+    favs = [{"slug": "wuwa"}, {"slug": "lol"}, {"slug": "codes"}, {"slug": "wuwa"}]
+    visited = [{"slug": "starrail", "t": 5000}, {"slug": "genshin", "t": 9000},
+               {"slug": "unknown", "t": 9999}, {"slug": "codes", "t": 8000}]
+    mine = rank(favs, visited)
+    order = [(r["slug"], r["kind"]) for r in mine]
+    expected = [("wuwa", "fav"), ("lol", "fav"), ("genshin", "visited"),
+                ("starrail", "visited"), ("silver-palace", "popular")]
+    if order != expected:
+        problems.append(f"069-E 내 게임 우선 랭킹 순서 오류: {order}")
+    if [r["rank"] for r in mine] != [1, 2, 3, 4, 5]:
+        problems.append(f"069-E 내 게임 우선 랭킹 순번 오류: {[r['rank'] for r in mine]}")
+    capped = rank(favs, visited, 3)
+    if len(capped) != 3 or capped[-1]["kind"] != "visited":
+        problems.append(f"069-E 랭킹 상한(max) 미적용: {[(r['slug'], r['kind']) for r in capped]}")
+    if [r["slug"] for r in rank(["wuwa"], [])][:2] != ["wuwa", "silver-palace"]:
+        problems.append("069-E 문자열 즐겨찾기 + 인기 게임 채움 오류")
+    vt = rank([], [{"slug": "wuwa"}, {"slug": "genshin"}])
+    if [r["slug"] for r in vt][:2] != ["wuwa", "genshin"] or vt[0]["kind"] != "visited":
+        problems.append(f"069-E 최근 방문만 있을 때 순서 오류: {[(r['slug'], r['kind']) for r in vt[:2]]}")
+
+    # 2) 빠른 이동 — 오늘 마감 쿠폰·일정·소식·숙제 칩
+    payload = {
+        "date": "2026-12-21",
+        "codes": [
+            ["silver", "silver-palace", "SILVERPALACE1214", "2026-12-22T00:59", "official"],
+            ["genshin", "genshin", "PJ2KEBRAYSRM", "2026-12-30", "official"],
+            ["wuwa", "wuwa", "WUTHERINGGIFT", "", "official"],
+            ["starrail", "starrail", "TODAYONLY", "2026-12-21", "official"],
+            ["lol", "lol", "FAKE", "2026-12-21", "unverified"],
+        ],
+        "events": [
+            ["genshin", "2026-12-16T13:00", "2026-12-31", "event"],
+            ["starrail", "2026-12-21T00:00", "2026-12-22", "maint"],
+            ["lol", "2026-12-10", "2026-12-11", "event"],
+        ],
+        "news": [["genshin", "2026-12-21"], ["lol", "2026-12-20"]],
+    }
+    labels = {"coupon": "오늘 마감 쿠폰 {n}", "events": "오늘 일정 {n}", "ongoing": "진행 중 이벤트 {n}",
+              "news": "오늘 소식 {n}", "tasks": "남은 숙제 {n}"}
+    href = {"codes": "/codes/", "calendar": "/calendar/", "feed": "/feed/", "my": "/my/"}
+
+    def chips(fav_slugs=None, used=None, tasks=0, now="2026-12-21T12:00:00+09:00"):
+        opts = {"favSlugs": fav_slugs or [], "used": used or {}, "tasks": {"count": tasks},
+                "now": now, "href": href, "labels": labels}
+        raw = ctx.eval("JSON.stringify(window.NEXA_HOME.buildChips(%s, %s))" % (
+            json.dumps(payload, ensure_ascii=False), json.dumps(opts, ensure_ascii=False)))
+        return json.loads(raw)
+
+    def chip_map(items):
+        return {c["key"]: c for c in items}
+
+    all_chips = chip_map(chips(tasks=4))
+    if all_chips.get("coupon", {}).get("label") != "오늘 마감 쿠폰 2" or all_chips.get("coupon", {}).get("href") != "/codes/#today-all":
+        problems.append(f"069-E 전체 기준 오늘 마감 쿠폰 칩 오류: {all_chips.get('coupon')}")
+    if all_chips.get("events", {}).get("label") != "오늘 일정 2" or all_chips.get("events", {}).get("href") != "/calendar/":
+        problems.append(f"069-E 오늘 일정 칩 오류: {all_chips.get('events')}")
+    if all_chips.get("news", {}).get("label") != "오늘 소식 1" or all_chips.get("news", {}).get("href") != "/feed/":
+        problems.append(f"069-E 오늘 소식 칩 오류: {all_chips.get('news')}")
+    if all_chips.get("tasks", {}).get("label") != "남은 숙제 4" or all_chips.get("tasks", {}).get("href") != "/my/#tab-tasks":
+        problems.append(f"069-E 남은 숙제 칩 오류: {all_chips.get('tasks')}")
+    if list(all_chips.keys()) != ["coupon", "events", "news", "tasks"]:
+        problems.append(f"069-E 빠른 칩 순서/구성 오류: {list(all_chips.keys())}")
+
+    fav_silver = chip_map(chips(fav_slugs=["silver-palace"], tasks=4))
+    if fav_silver.get("coupon", {}).get("label") != "오늘 마감 쿠폰 1" or fav_silver.get("coupon", {}).get("href") != "/codes/#today-favs":
+        problems.append(f"069-E 내 게임 기준 오늘 마감 쿠폰 칩 오류: {fav_silver.get('coupon')}")
+    if fav_silver.get("events", {}).get("label") != "오늘 일정 2":
+        problems.append(f"069-E 내 게임에 일정이 없을 때 전체 일정으로 채우지 않음: {fav_silver.get('events')}")
+    fav_genshin = chip_map(chips(fav_slugs=["genshin"]))
+    if fav_genshin.get("events", {}).get("label") != "오늘 일정 1":
+        problems.append(f"069-E 내 게임 기준 오늘 일정 칩 오류: {fav_genshin.get('events')}")
+    if fav_genshin.get("coupon", {}).get("label") != "오늘 마감 쿠폰 2" or fav_genshin.get("coupon", {}).get("href") != "/codes/#today-all":
+        problems.append(f"069-E 내 게임에 마감 쿠폰이 없을 때 전체로 채우는 처리 오류: {fav_genshin.get('coupon')}")
+    used = chip_map(chips(used={"silver:SILVERPALACE1214": True}))
+    if used.get("coupon", {}).get("label") != "오늘 마감 쿠폰 1":
+        problems.append(f"069-E 사용 완료 쿠폰이 오늘 마감 집계에서 빠지지 않음: {used.get('coupon')}")
+    used_all = chip_map(chips(used={"silver:SILVERPALACE1214": True, "starrail:TODAYONLY": True}))
+    if "coupon" in used_all:
+        problems.append(f"069-E 오늘 마감 쿠폰 0건인데 쿠폰 칩이 남음: {used_all.get('coupon')}")
+    after = chip_map(chips(now="2026-12-22T01:30:00+09:00"))
+    if "coupon" in after:
+        problems.append(f"069-E 만료된 쿠폰이 다음 날 오늘 마감 칩에 남음: {after.get('coupon')}")
+    if after.get("events", {}).get("label") != "오늘 일정 2":
+        problems.append(f"069-E 다음 날 오늘 일정 칩 오류: {after.get('events')}")
+
+    # 3) 검색 개인화 rank + 최근 검색어 저장/삭제/초기화
+    sctx = quickjs.Context()
+    sctx.eval(PRELUDE)
+    sctx.eval('window.localStorage.removeItem = function (k) { delete this._d[k]; };')
+    sctx.eval('document.documentElement.getAttribute = function () { return "ko"; };')
+    sctx.eval((JS / "search.js").read_text(encoding="utf-8"))
+    entries = [
+        {"kind": "guide", "cat": "guide", "lang": "ko", "title": "명조 가이드", "sub": "초보",
+         "url": "/wuwa/guide/", "badge": "가이드", "keys": "명조 가이드 공략", "slug": "wuwa"},
+        {"kind": "guide", "cat": "guide", "lang": "ko", "title": "원신 가이드", "sub": "초보",
+         "url": "/genshin/guide/", "badge": "가이드", "keys": "원신 가이드 공략", "slug": "genshin"},
+        {"kind": "guide", "cat": "guide", "lang": "ko", "title": "스타레일 가이드", "sub": "초보",
+         "url": "/starrail/guide/", "badge": "가이드", "keys": "스타레일 가이드 공략", "slug": "starrail"},
+    ]
+    sctx.eval("var entries = %s;" % json.dumps(entries, ensure_ascii=False))
+
+    def sfilter(query, personal=None):
+        raw = sctx.eval("JSON.stringify(__MIRSEARCH__.filter(entries, %s, \"ko\", %s))" % (
+            json.dumps(query, ensure_ascii=False), json.dumps(personal)))
+        return json.loads(raw)
+
+    base_res = sfilter("가이드")
+    if [r["slug"] for r in base_res] != ["wuwa", "genshin", "starrail"]:
+        problems.append(f"069-E 기본 검색 순서 오류: {[r['slug'] for r in base_res]}")
+    personal = json.loads(sctx.eval(
+        "JSON.stringify({fav: __MIRSEARCH__.slugSet([{slug:'starrail'}]), visited: __MIRSEARCH__.slugSet([{slug:'genshin'}])})"))
+    res = sfilter("가이드", personal)
+    if not res or res[0]["slug"] != "starrail" or not res[0].get("mine"):
+        problems.append(f"069-E 즐겨찾기 게임 검색 결과 우선 노출/내 게임 표시 오류: {[(r['slug'], r.get('mine'), r.get('visitedMark')) for r in res]}")
+    if len(res) < 2 or res[1]["slug"] != "genshin" or not res[1].get("visitedMark"):
+        problems.append(f"069-E 최근 본 게임 검색 결과 우선 노출 오류: {[(r['slug'], r.get('mine'), r.get('visitedMark')) for r in res]}")
+    if len(res) < 3 or res[2]["slug"] != "wuwa" or res[2].get("mine") or res[2].get("visitedMark"):
+        problems.append(f"069-E 내 게임이 아닌 결과에 배지가 붙음: {res[2] if len(res) > 2 else res}")
+
+    sctx.eval("__MIRSEARCH__.recent.save('명조 4.0'); __MIRSEARCH__.recent.save('원신'); __MIRSEARCH__.recent.save('명조 4.0');")
+    if json.loads(sctx.eval("JSON.stringify(__MIRSEARCH__.recent.read())")) != ["명조 4.0", "원신"]:
+        problems.append(f"069-E 최근 검색어 저장/중복 제거 오류: {sctx.eval('JSON.stringify(__MIRSEARCH__.recent.read())')}")
+    sctx.eval("__MIRSEARCH__.recent.remove('원신');")
+    if json.loads(sctx.eval("JSON.stringify(__MIRSEARCH__.recent.read())")) != ["명조 4.0"]:
+        problems.append(f"069-E 최근 검색어 개별 삭제 오류: {sctx.eval('JSON.stringify(__MIRSEARCH__.recent.read())')}")
+    sctx.eval("__MIRSEARCH__.recent.clear();")
+    if json.loads(sctx.eval("JSON.stringify(__MIRSEARCH__.recent.read())")) != [] or sctx.eval("window.localStorage.getItem('nexa:recent-search:v1')") is not None:
+        problems.append("069-E 최근 검색어 전체 지우기 오류")
+
+    # 4) 소스 계약 — 홈 한 화면 흐름·동기화·인기 검색 칩
+    hub_src = (ROOT / "scripts" / "build.py").read_text(encoding="utf-8")
+    for needle in ("home_flow", "home_recent", "nexa-homeflow.css", "nexa-homeflow.js", "data-home-recent", "data-hf-rank-list"):
+        if needle not in hub_src:
+            problems.append(f"069-E build.py 에 {needle} 누락")
+    search_src = (JS / "search.js").read_text(encoding="utf-8")
+    for needle in ("renderHomeRecent", "data-home-recent-chip", "data-home-recent-remove", "data-home-recent-clear",
+                   "nexasync:change", "pageshow", "visibilitychange", "focus"):
+        if needle not in search_src:
+            problems.append(f"069-E search.js 에 {needle} 누락")
+    home_src = (JS / "nexa-homeflow.js").read_text(encoding="utf-8")
+    for needle in ("pageshow", "visibilitychange", "focus", "nexasync:change", "storage", "nexa:favs"):
+        if needle not in home_src:
+            problems.append(f"069-E nexa-homeflow.js 에 {needle} 누락")
+
+    print(f"[js] 069-E 홈 한 화면 흐름 — {'OK' if not problems else '오류'} (랭킹 {len(mine)}행 · 칩 {len(all_chips)}개)")
+    for problem in problems:
+        print(f"[js] 실패: {problem}", file=sys.stderr)
+    return 0 if not problems else 1
+
+
 def main() -> int:
     codes = [
         run_calculator(), run_characters_filter(), run_map_filter(), run_search_filter(),
@@ -4237,7 +4419,7 @@ def main() -> int:
         run_lol_tft_item_names_024a(), run_personal_patterns_045a(), run_arc_hub_050(),
         run_lol_hub_052a(),
         run_guide_hubs_052b(), run_guide_hubs_060d(),
-        run_oneflow_068e(),
+        run_oneflow_068e(), run_homeflow_069e(),
     ]
     if any(codes):
         print("[js] 일부 테스트 실패", file=sys.stderr)
