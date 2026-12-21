@@ -2450,6 +2450,8 @@
     if (state.readCorrupt) {
       setReadNote(false, "이전 읽음 기록을 읽을 수 없어 " + LS.read + ":backup 에 보관했습니다. 새로 읽음 표시를 누르면 새 기록으로 저장됩니다.");
     }
+    /* 065-F: 지난 방문 기록(seen)과 비교한 NEW 표시를 첫 렌더 전에 준비합니다. */
+    loadNewIds();
     restoreFilters();
     restoreScope();
 

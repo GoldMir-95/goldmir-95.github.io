@@ -3229,6 +3229,7 @@ def run_feed_scope_toggle_066e() -> int:
           "feed-save-note", "feed-read-note", "feed-quiet", "feed-quiet-tag", "feed-quiet-msg",
           "feed-quiet-toggle", "feed-quiet-detail", "rail-week-static",
           "feed-scope", "scope-all", "scope-fav", "scope-fav-count", "scope-note",
+          "feed-newbar", "feed-newbar-msg",
           "kpi-total", "kpi-done", "kpi-soon", "kpi-games",
           "art-patch", "art-release", "art-balance", "art-event",
           "tab-all", "tab-week", "tab-game", "tab-n-all", "tab-n-week", "tab-n-game"
@@ -3237,6 +3238,7 @@ def run_feed_scope_toggle_066e() -> int:
         __els["feed-save-note"].hidden = true;
         __els["feed-read-note"].hidden = true;
         __els["feed-quiet"].hidden = true;
+        __els["feed-newbar"].hidden = true;
         var window = globalThis;
         window.location = {{ hash: "" }};
         window.history = {{ replaceState: function (_s, _t, u) {{ window.location.hash = u; }} }};
@@ -3271,6 +3273,7 @@ def run_feed_scope_toggle_066e() -> int:
         'id="feed-scope"', 'id="scope-all"', 'id="scope-fav"', 'id="scope-fav-count"',
         'onclick="setScope(\'all\')"', 'onclick="setScope(\'fav\')"',
         ".fd-scope-btn {", "min-height: 46px", "nexa:feed:scope:v1",
+        "nexa:feed:seen:v1", "getNewIds:", "loadNewIds:", "renderNewBar:",
     ):
         if needle not in html:
             problems.append(f"정적 HTML/CSS에 {needle!r} 누락")
@@ -3417,6 +3420,54 @@ def run_feed_scope_toggle_066e() -> int:
     if (c5.eval("window.__NEXAFEED__.getScope()") != "all"
             or c5.eval("window.localStorage.getItem('nexa:feed:scope:v1')") is not None):
         problems.append("필터 초기화 후 범위·저장값 초기화 실패")
+
+    # 10. 065-F NEW 표시(seen) + 066-E 범위 토글(scope) 공존·독립 — 병합 회귀
+    c6base = make_ctx({})
+    all_g6 = json.loads(c6base.eval("JSON.stringify(window.__NEXAFEED__.filtered().map(function(x){return {id:x.id,g:x.g};}))"))
+    new_fav6 = next(x for x in all_g6 if x["g"] == "silver-palace")
+    new_other6 = next(x for x in all_g6 if x["g"] not in ("lol", "silver-palace"))
+    seen6 = [x["id"] for x in all_g6 if x["id"] not in (new_fav6["id"], new_other6["id"])]
+    c6 = make_ctx({
+        "nexa:favs:v1": json.dumps([{"slug": "lol"}, {"slug": "silver-palace"}, {"slug": "codes"}]),
+        "nexa:feed:seen:v1": json.dumps(seen6),
+    })
+    expect_new6 = sorted([new_fav6["id"], new_other6["id"]])
+    if (json.loads(c6.eval("JSON.stringify(window.__NEXAFEED__.getNewIds())")) != expect_new6
+            or c6.eval('__els["feed-newbar"].hidden') is not False
+            or c6.eval('__els["feed-groups"].innerHTML').count('data-new="1"') != 2):
+        problems.append("seen 복원 기반 NEW 표시(재방문 초기 렌더) 오류")
+    seen_raw6 = c6.eval("window.localStorage.getItem('nexa:feed:seen:v1')")
+    read_raw6 = c6.eval("window.localStorage.getItem('nexa:feed:read:v1')")
+    c6.eval("window.__NEXAFEED__.setScope('fav');")
+    fav_games6 = {x for x in json.loads(c6.eval("JSON.stringify(window.__NEXAFEED__.filtered().map(function(x){return x.g;}))"))}
+    if (fav_games6 != {"lol", "silver-palace"}
+            or c6.eval("window.__NEXAFEED__.getScope()") != "fav"
+            or json.loads(c6.eval("JSON.stringify(window.__NEXAFEED__.getNewIds())")) != expect_new6
+            or c6.eval("window.localStorage.getItem('nexa:feed:seen:v1')") != seen_raw6
+            or c6.eval("window.localStorage.getItem('nexa:feed:read:v1')") != read_raw6
+            or 'data-new="1"' not in c6.eval('__els["feed-groups"].innerHTML')
+            or f'data-id="{new_other6["id"]}"' in c6.eval('__els["feed-groups"].innerHTML')):
+        problems.append("내 게임 전환 후 seen/NEW 독립성 오류")
+    c6.eval("window.__NEXAFEED__.setScope('all');")
+    if (c6.eval("window.__NEXAFEED__.filtered().length") != len(all_g6)
+            or json.loads(c6.eval("JSON.stringify(window.__NEXAFEED__.getNewIds())")) != expect_new6
+            or c6.eval("window.localStorage.getItem('nexa:feed:seen:v1')") != seen_raw6
+            or c6.eval("window.localStorage.getItem('nexa:feed:read:v1')") != read_raw6
+            or c6.eval('__els["feed-groups"].innerHTML').count('data-new="1"') != 2):
+        problems.append("전체 복귀 후 seen/NEW 독립성 오류")
+    c6.eval("window.__NEXAFEED__.setScope('fav'); window.localStorage.setItem('nexa:favs:v1', JSON.stringify([{slug:'arc-raiders'}])); __syncCallbacks.forEach(function(cb){cb.fn();});")
+    if (c6.eval("window.__NEXAFEED__.getScope()") != "fav"
+            or {x for x in json.loads(c6.eval("JSON.stringify(window.__NEXAFEED__.filtered().map(function(x){return x.g;}))"))} != {"arc-raiders"}
+            or json.loads(c6.eval("JSON.stringify(window.__NEXAFEED__.getNewIds())")) != expect_new6
+            or c6.eval("window.localStorage.getItem('nexa:feed:seen:v1')") != seen_raw6
+            or c6.eval("window.localStorage.getItem('nexa:feed:read:v1')") != read_raw6):
+        problems.append("타 탭 즐겨찾기 변경 후 scope/seen 독립성 오류")
+    c6.eval("window.dismissNewFeed();")
+    if (json.loads(c6.eval("JSON.stringify(window.__NEXAFEED__.getNewIds())")) != []
+            or c6.eval('__els["feed-newbar"].hidden') is not True
+            or c6.eval("window.__NEXAFEED__.getScope()") != "fav"
+            or any(i not in json.loads(c6.eval("window.localStorage.getItem('nexa:feed:seen:v1')")) for i in [new_fav6["id"], new_other6["id"]])):
+        problems.append("dismissNewFeed 후 seen 갱신·scope 유지 오류")
 
     print(f"[js] 066-E feed 전체/내 게임 범위 토글 — {'OK' if not problems else '오류'}")
     for problem in problems:
