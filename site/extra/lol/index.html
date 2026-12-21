@@ -764,6 +764,7 @@
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
+<link rel="stylesheet" href="{{BASE}}/assets/css/nexa-party-finder.css?v={{BUILD_ID}}">
 <script src="{{BASE}}/assets/js/nexa-image-system.js?v={{BUILD_ID}}" defer></script>
 </head>
 <body>
@@ -815,6 +816,30 @@
     </div>
   </div>
 </section>
+
+<div class="nx-shell pf-shell">
+  <!-- ============================ 같이 할 사람 찾기 (공통 카드 · LoL) ============================ -->
+  <section class="nx-card pf-card" id="party-finder" aria-labelledby="party-title">
+    <div class="pf-top">
+      <div class="pf-title">
+        <h2 id="party-title">같이 할 사람 찾기</h2>
+        <span class="pf-badge">파일럿</span>
+      </div>
+      <span class="pf-timer" id="party-timer"></span>
+    </div>
+    <p class="pf-sub">목적·인원·시작·음성을 고르면 모집 문구가 바로 완성됩니다. 개인 ID 없이.</p>
+    <div class="pf-body">
+      <div class="pf-opts" id="pf-opts"></div>
+      <div class="pf-out">
+        <span class="pf-label">모집 문구</span>
+        <p class="pf-preview" id="party-preview"></p>
+        <button type="button" class="pf-copy" id="party-copy">복사하기</button>
+        <p class="pf-status" id="party-status" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+  </section>
+</div>
+<script id="party-finder-config" type="application/json">{"prefix":"[LoL]","tail":"같이 하실 분 구해요. 관심 있으면 댓글이나 답글로 알려 주세요.","groups":[{"key":"purpose","label":"목적","options":[{"id":"solo","label":"솔랭·듀오"},{"id":"flexq","label":"자랭"},{"id":"mayhem","label":"칼바람·증바람"},{"id":"normal","label":"일반·신속대전"}]},{"key":"size","label":"필요 인원","options":[{"id":"duo","label":"+1명 (듀오)"},{"id":"trio","label":"+2명 (3인)"},{"id":"full","label":"+4명 (5인 풀파)"}]},{"key":"start","label":"시작","kind":"start","options":[{"id":"now","label":"지금 바로","now":true},{"id":"evening","label":"오늘 저녁"},{"id":"flex","label":"시간 조율"}]},{"key":"voice","label":"음성","options":[{"id":"on","label":"음성 ON"},{"id":"ping","label":"핑·채팅만"},{"id":"any","label":"상관없음"}]}],"defaults":{"purpose":"solo","size":"duo","start":"now","voice":"on"}}</script>
 
 <div class="nx-shell nx-layout">
   <main class="content" id="main">
@@ -2588,6 +2613,7 @@
   init();
 })();
 </script>
+<script src="{{BASE}}/assets/js/nexa-party-finder.js?v={{BUILD_ID}}" defer></script>
 <script src="{{BASE}}/assets/js/chrome.js?v={{BUILD_ID}}" defer></script>
 </body>
 </html>

@@ -3702,6 +3702,303 @@ def run_arc_hub_050() -> int:
     return 0 if not problems else 1
 
 
+def run_lol_tft_party_062() -> int:
+    """062 LoL·TFT '같이 할 사람 찾기' 공통 카드 확장.
+
+    · 공통 엔진(nexa-party-finder.js + nexa-party-finder.css)을 두 허브가 공유
+    · 게임별 선택지(목적·필요 인원)만 교체, 시작·음성·문구 조립·30분 만료·복사 흐름은 공통
+    · 개인 ID 입력·노출 없음 · 44px 이상 칩 · 48px 복사 버튼 · 테마 변수 · 글자 하한 11.5px
+    · ARC Raiders(PR #99) 파일은 건드리지 않음
+    """
+    from datetime import datetime, timezone
+
+    problems: list[str] = []
+    js_path = ROOT / "site" / "static" / "js" / "nexa-party-finder.js"
+    css_path = ROOT / "site" / "static" / "css" / "nexa-party-finder.css"
+    if not js_path.is_file():
+        problems.append("062 공통 엔진 site/static/js/nexa-party-finder.js 없음")
+    if not css_path.is_file():
+        problems.append("062 공통 스타일 site/static/css/nexa-party-finder.css 없음")
+    if problems:
+        for problem in problems:
+            print(f"[js] 실패: {problem}", file=sys.stderr)
+        return 1
+    js_src = js_path.read_text(encoding="utf-8")
+    css_src = css_path.read_text(encoding="utf-8")
+
+    # ---------------- 공통 CSS 계약 ----------------
+    chip_css = re.search(r"\.pf-chip\s*\{([^}]*)\}", css_src)
+    if not chip_css or "min-height: 44px" not in chip_css.group(1):
+        problems.append("062 파티 칩 터치 최소 44px 누락")
+    copy_css = re.search(r"\.pf-copy\s*\{([^}]*)\}", css_src)
+    if not copy_css or "min-height: 48px" not in copy_css.group(1):
+        problems.append("062 복사 버튼 높이 48px 누락")
+    for size in re.findall(r"font-size\s*:\s*([0-9.]+)px", css_src):
+        if float(size) < 11.5:
+            problems.append(f"062 파티 카드 글자 하한 미달: {size}px")
+    for v in ("var(--panel)", "var(--panel-2)", "var(--text)", "var(--text-2)", "var(--text-3)",
+              "var(--gold-2)", "var(--line-2)", "var(--red)", "var(--teal, var(--cyan))"):
+        if v not in css_src:
+            problems.append(f"062 파티 카드 테마 변수 누락: {v}")
+    if 'html[data-theme="light"]' not in css_src:
+        problems.append("062 라이트 테마 대응 규칙 누락")
+    if "prefers-reduced-motion" not in css_src:
+        problems.append("062 모션 최소화 규칙 누락")
+
+    # ---------------- 정적 계약 (LoL·TFT 공통 카드) ----------------
+    hubs = {
+        "lol": {
+            "file": ROOT / "site" / "extra" / "lol" / "index.html",
+            "prefix": "[LoL]",
+            "purpose": ["솔랭·듀오", "자랭", "칼바람·증바람", "일반·신속대전"],
+            "size": ["+1명 (듀오)", "+2명 (3인)", "+4명 (5인 풀파)"],
+            "default": ("solo", "duo"),
+        },
+        "tft": {
+            "file": ROOT / "site" / "extra" / "tft" / "index.html",
+            "prefix": "[TFT]",
+            "purpose": ["더블 업", "일반 파티", "랭크·수다", "증강·덱 연습"],
+            "size": ["+1명 (더블업)", "+2~3명", "+4명+"],
+            "default": ("doubleup", "duo"),
+        },
+    }
+    shared = ["지금 바로", "오늘 저녁", "시간 조율", "음성 ON", "핑·채팅만", "상관없음"]
+    configs = {}
+    for slug, info in hubs.items():
+        html = info["file"].read_text(encoding="utf-8")
+        for needle in ('id="party-finder"', 'class="nx-card pf-card"', 'id="pf-opts"',
+                       'id="party-preview"', 'id="party-copy"', 'id="party-status"', 'id="party-timer"',
+                       'aria-live="polite"', '개인 ID 없이', 'aria-pressed', 'id="party-finder-config"',
+                       'assets/js/nexa-party-finder.js?v={{BUILD_ID}}',
+                       'assets/css/nexa-party-finder.css?v={{BUILD_ID}}'):
+            if needle not in html:
+                problems.append(f"062 {slug} 파티 카드 누락: {needle}")
+        if 'onclick="copyParty()"' in html:
+            problems.append(f"062 {slug} 복사 버튼이 공통 엔진 리스너 대신 인라인 onclick 사용")
+        if 'id="party-finder"' in html and 'nx-layout' in html:
+            if html.index('id="party-finder"') > html.index('<div class="nx-shell nx-layout">'):
+                problems.append(f"062 {slug} 파티 카드가 본문 레이아웃 뒤에 있음(허브 상단 아님)")
+        card_html = ""
+        if 'id="party-finder"' in html:
+            card_html = html.split('id="party-finder"', 1)[1].split("</section>", 1)[0]
+            if re.search(r"<(?:input|textarea)\b", card_html, re.I):
+                problems.append(f"062 {slug} 파티 카드에 개인 ID 입력 필드가 있음")
+            if re.search(r"(?:discord\.gg|discord\.com|@)", card_html, re.I):
+                problems.append(f"062 {slug} 파티 카드에 외부 계정·식별자 요소가 있음")
+        m_cfg = re.search(r'<script id="party-finder-config" type="application/json">(.*?)</script>', html, re.S)
+        if not m_cfg:
+            problems.append(f"062 {slug} 파티 설정 JSON 없음")
+            continue
+        try:
+            cfg = json.loads(m_cfg.group(1))
+        except json.JSONDecodeError as exc:
+            problems.append(f"062 {slug} 파티 설정 JSON 오류: {exc}")
+            continue
+        configs[slug] = cfg
+        if re.search(r"riot\s*id|소환사명|닉네임|discord|#[a-z0-9]{2,5}\b", m_cfg.group(1), re.I):
+            problems.append(f"062 {slug} 파티 설정에 개인 식별자 문구가 있음")
+        if cfg.get("prefix") != info["prefix"]:
+            problems.append(f"062 {slug} 문구 접두어 불일치: {cfg.get('prefix')!r}")
+        gmap = {g["key"]: g for g in cfg.get("groups", [])}
+        if list(gmap.keys()) != ["purpose", "size", "start", "voice"]:
+            problems.append(f"062 {slug} 선택 그룹 구성이 공통(목적·인원·시작·음성)과 다름: {list(gmap.keys())}")
+            continue
+        if [o["label"] for o in gmap["purpose"]["options"]] != info["purpose"]:
+            problems.append(f"062 {slug} 목적 선택지 불일치: {[o['label'] for o in gmap['purpose']['options']]}")
+        if [o["label"] for o in gmap["size"]["options"]] != info["size"]:
+            problems.append(f"062 {slug} 인원 선택지 불일치: {[o['label'] for o in gmap['size']['options']]}")
+        if [o["label"] for o in gmap["start"]["options"]] != shared[:3]:
+            problems.append(f"062 {slug} 시작 선택지 불일치: {[o['label'] for o in gmap['start']['options']]}")
+        if gmap["start"].get("kind") != "start" or not any(o.get("now") for o in gmap["start"]["options"]):
+            problems.append(f"062 {slug} '지금 바로' 시작 그룹 표시 누락")
+        if [o["label"] for o in gmap["voice"]["options"]] != shared[3:]:
+            problems.append(f"062 {slug} 음성 선택지 불일치: {[o['label'] for o in gmap['voice']['options']]}")
+        if cfg.get("defaults", {}).get("purpose") != info["default"][0] or cfg.get("defaults", {}).get("size") != info["default"][1]:
+            problems.append(f"062 {slug} 기본 선택값 불일치: {cfg.get('defaults')}")
+    if configs.get("lol", {}).get("groups") == configs.get("tft", {}).get("groups"):
+        problems.append("062 LoL·TFT 게임별 선택지가 같음(게임 특성 반영 안 됨)")
+
+    # ---------------- 런타임(quickjs) — 허브별 공통 엔진 실행 ----------------
+    fixed = int(datetime(2026, 12, 21, 2, 0, 0, tzinfo=timezone.utc).timestamp() * 1000)  # 11:00 KST
+    tail = "\n같이 하실 분 구해요. 관심 있으면 댓글이나 답글로 알려 주세요."
+    for slug, info in hubs.items():
+        cfg = configs.get(slug)
+        if not cfg:
+            continue
+        cfg_json = json.dumps(cfg, ensure_ascii=False)
+        setup = f"""
+        {PRELUDE}
+        window.__now = {fixed};
+        Date.now = function () {{ return window.__now; }};
+        var __cfg = __mkEl("party-finder-config", "");
+        __cfg.textContent = {json.dumps(cfg_json)};
+        [ "party-finder", "pf-opts", "party-preview", "party-copy", "party-status", "party-timer" ].forEach(function (id) {{ __mkEl(id, ""); }});
+        document.body = {{ appendChild: function () {{}}, removeChild: function () {{}} }};
+        var navigator = {{ clipboard: {{ writeText: function (t) {{
+          window.__copied = t;
+          return {{ then: function (ok) {{ ok(); }} }};
+        }} }} }};
+        function __grp(key) {{
+          var gs = document.getElementById("pf-opts").children;
+          for (var i = 0; i < gs.length; i++) {{ if (gs[i].getAttribute("data-group") === key) return gs[i]; }}
+          return null;
+        }}
+        function __chips(group) {{ var g = __grp(group); return g ? g.children[1].children : []; }}
+        function __click(group, id) {{
+          var list = __chips(group);
+          for (var i = 0; i < list.length; i++) {{
+            if (list[i].getAttribute("data-id") === String(id)) {{ list[i]._h.click(); return true; }}
+          }}
+          return false;
+        }}
+        function __pressed(group, id) {{
+          var list = __chips(group);
+          for (var i = 0; i < list.length; i++) {{
+            if (list[i].getAttribute("data-id") === String(id))
+              return list[i].getAttribute("aria-pressed") === "true";
+          }}
+          return null;
+        }}
+        """
+        ctx = quickjs.Context()
+        ctx.eval(setup)
+        ctx.eval(js_src)
+
+        def ev(js):
+            return ctx.eval(js)
+
+        def preview():
+            return ev("document.getElementById('party-preview').textContent")
+
+        # 그룹 라벨·칩 렌더링
+        labels = json.loads(ev("JSON.stringify(['purpose','size','start','voice'].map(function(k){var g=__grp(k);return g?g.children[0].textContent:null;}))"))
+        if labels != ["목적", "필요 인원", "시작", "음성"]:
+            problems.append(f"062 {slug} 그룹 라벨 불일치: {labels}")
+        for grp, exp in (("purpose", info["purpose"]), ("size", info["size"]),
+                         ("start", shared[:3]), ("voice", shared[3:])):
+            got = json.loads(ev(f"JSON.stringify(__chips('{grp}').map(function(b){{return b.textContent;}}))"))
+            if got != exp:
+                problems.append(f"062 {slug} {grp} 칩 불일치: {got} vs {exp}")
+            for g_attr in json.loads(ev(f"JSON.stringify(__chips('{grp}').map(function(b){{return b.getAttribute('data-group');}}))")):
+                if g_attr != grp:
+                    problems.append(f"062 {slug} {grp} 칩 data-group 불일치: {g_attr}")
+        if ev("document.getElementById('party-timer').hidden") is not False:
+            problems.append(f"062 {slug} '지금 바로' 기본 선택 시 타이머가 보이지 않음")
+
+        def phrase(purpose_label, size_label, start_label, voice_label="음성 ON"):
+            return f"{info['prefix']} {purpose_label} · {size_label} · {start_label} · {voice_label}" + tail
+
+        default_text = phrase(info["purpose"][0], info["size"][0], "지금 바로 (11:30 만료 · 30분)")
+        if preview() != default_text:
+            problems.append(f"062 {slug} 기본 모집 문구 불일치: {preview()!r}")
+        if ev("document.getElementById('party-timer').textContent") != "30:00 남음 · 11:30 만료":
+            problems.append(f"062 {slug} 기본 만료 표시 불일치: {ev('document.getElementById(\"party-timer\").textContent')!r}")
+        if not (ev(f"__pressed('purpose', '{info['default'][0]}')") is True and ev("__pressed('start', 'now')") is True):
+            problems.append(f"062 {slug} 기본 선택 칩 aria-pressed 아님")
+
+        # 조합 1: 목적 2번째 · 인원 2번째 · 오늘 저녁 · 핑·채팅만
+        p2_id = json.loads(ev("JSON.stringify(__partyConfig.groups[0].options[1].id)"))
+        s2_id = json.loads(ev("JSON.stringify(__partyConfig.groups[1].options[1].id)"))
+        for g, i in (("purpose", p2_id), ("size", s2_id), ("start", "evening"), ("voice", "ping")):
+            if ev(f"__click('{g}', '{i}')") is not True:
+                problems.append(f"062 {slug} 칩 클릭 실패: {g}={i}")
+        combo1 = phrase(info["purpose"][1], info["size"][1], "오늘 저녁", "핑·채팅만")
+        if preview() != combo1:
+            problems.append(f"062 {slug} 조합1 문구 불일치: {preview()!r}")
+        if ev("document.getElementById('party-timer').hidden") is not True:
+            problems.append(f"062 {slug} '지금 바로' 외 선택 시 타이머가 숨겨지지 않음")
+        if ev(f"__pressed('purpose', '{p2_id}')") is not True or ev(f"__pressed('purpose', '{info['default'][0]}')") is not False:
+            problems.append(f"062 {slug} 선택 변경 aria-pressed 불일치")
+
+        # 조합 2: 마지막 목적 · 마지막 인원 · 시간 조율 · 상관없음
+        p_last = json.loads(ev("JSON.stringify(__partyConfig.groups[0].options.slice(-1)[0].id)"))
+        s_last = json.loads(ev("JSON.stringify(__partyConfig.groups[1].options.slice(-1)[0].id)"))
+        for g, i in (("purpose", p_last), ("size", s_last), ("start", "flex"), ("voice", "any")):
+            ev(f"__click('{g}', '{i}')")
+        combo2 = phrase(info["purpose"][-1], info["size"][-1], "시간 조율", "상관없음")
+        if preview() != combo2:
+            problems.append(f"062 {slug} 조합2 문구 불일치: {preview()!r}")
+
+        # 조합 3: '지금 바로' → 30분 만료·1초 카운트다운·만료·재선택 갱신
+        ev("__click('start', 'now')")
+        now_phrase = f"{info['prefix']} {info['purpose'][-1]} · {info['size'][-1]} · 지금 바로 (11:30 만료 · 30분) · 상관없음"
+        if not preview().startswith(now_phrase):
+            problems.append(f"062 {slug} '지금 바로' 문구 불일치: {preview()!r}")
+        ev(f"window.__now = {fixed} + 10 * 60 * 1000 + 1000; tickParty();")
+        timer1 = ev("document.getElementById('party-timer').textContent")
+        if timer1 != "19:59 남음 · 11:30 만료":
+            problems.append(f"062 {slug} 카운트다운 불일치: {timer1!r}")
+        if "(11:30 만료 · 30분)" not in preview():
+            problems.append(f"062 {slug} 만료 전 문구가 바뀜")
+        ev(f"window.__now = {fixed} + 31 * 60 * 1000; tickParty();")
+        if "지금 바로 (만료됨)" not in preview():
+            problems.append(f"062 {slug} 30분 뒤 만료 문구 불일치: {preview()!r}")
+        timer2 = ev("document.getElementById('party-timer').textContent")
+        if "만료됨" not in timer2 or "is-expired" not in ev("document.getElementById('party-timer').className"):
+            problems.append(f"062 {slug} 만료 타이머 표시 불일치: {timer2!r}")
+        ev("__click('start', 'now')")
+        if "(12:01 만료 · 30분)" not in preview() or ev("document.getElementById('party-timer').textContent") != "30:00 남음 · 12:01 만료":
+            problems.append(f"062 {slug} '지금 바로' 재선택 30분 갱신 실패: {preview()!r} / {ev('document.getElementById(\"party-timer\").textContent')!r}")
+
+        # 알 수 없는 그룹·값은 무시
+        before = preview()
+        ev("pickParty('unknown', 'x'); pickParty('size', 'nope');")
+        if preview() != before:
+            problems.append(f"062 {slug} 알 수 없는 선택값이 상태를 바꿈")
+
+        # 개인 ID 미노출
+        for text in (default_text, combo1, combo2, preview()):
+            if re.search(r"@|\bID\b|닉네임|소환사명|Riot\s*ID|discord|https?://", text, re.I):
+                problems.append(f"062 {slug} 모집 문구에 개인 식별자·링크 노출: {text!r}")
+
+        # 복사 동작 + 피드백 (Clipboard API)
+        ev("window.__copied = ''; copyParty();")
+        if ev("window.__copied") != preview():
+            problems.append(f"062 {slug} 복사된 문구가 미리보기와 다름: {ev('window.__copied')!r}")
+        if ev("document.getElementById('party-copy').textContent") != "복사됨 ✓":
+            problems.append(f"062 {slug} 복사 버튼 피드백 불일치: {ev('document.getElementById(\"party-copy\").textContent')!r}")
+        if "복사했어요" not in ev("document.getElementById('party-status').textContent"):
+            problems.append(f"062 {slug} 복사 완료 상태 메시지 누락")
+        if "is-copied" not in ev("document.getElementById('party-copy').className"):
+            problems.append(f"062 {slug} 복사 완료 버튼 스타일 클래스 누락")
+
+        # execCommand 폴백 (클립보드 API 없음)
+        fb_setup = f"""
+        {PRELUDE}
+        window.__now = {fixed};
+        Date.now = function () {{ return window.__now; }};
+        var __cfg = __mkEl("party-finder-config", "");
+        __cfg.textContent = {json.dumps(cfg_json)};
+        [ "party-finder", "pf-opts", "party-preview", "party-copy", "party-status", "party-timer" ].forEach(function (id) {{ __mkEl(id, ""); }});
+        document.body = {{ appendChild: function (el) {{ window.__ta = el; }}, removeChild: function () {{}} }};
+        var __origCreate = document.createElement;
+        document.createElement = function (tag) {{
+          var e = __origCreate(tag);
+          e.select = function () {{}};
+          e.setSelectionRange = function () {{}};
+          return e;
+        }};
+        document.execCommand = function (cmd) {{ window.__execCmd = cmd; return true; }};
+        """
+        ctx2 = quickjs.Context()
+        ctx2.eval(fb_setup)
+        ctx2.eval(js_src)
+        ctx2.eval("window.__ta = null; copyParty();")
+        if ctx2.eval("window.__execCmd") != "copy":
+            problems.append(f"062 {slug} execCommand 폴백이 호출되지 않음")
+        if ctx2.eval("window.__ta && window.__ta.value") != ctx2.eval("document.getElementById('party-preview').textContent"):
+            problems.append(f"062 {slug} execCommand 폴백이 미리보기 문구를 복사하지 않음")
+        if ctx2.eval("document.getElementById('party-copy').textContent") != "복사됨 ✓":
+            problems.append(f"062 {slug} 폴백 복사 피드백 불일치")
+
+        print(f"[js] 062 {slug} 같이 할 사람 찾기 — 선택지 {len(info['purpose'])}·{len(info['size'])}·3·3 · 30분 만료 · 복사(API/폴백) 확인")
+
+    print("[js] 062 LoL·TFT 공통 파티 카드 — 공통 엔진 공유·게임별 선택지·개인 ID 미노출 확인")
+    for problem in problems:
+        print(f"[js] 실패: {problem}", file=sys.stderr)
+    return 0 if not problems else 1
+
+
 def run_guide_hubs_052b() -> int:
     """052-B 명조·원신·스타레일 초보 가이드 탭 회귀.
 
@@ -3923,7 +4220,7 @@ def main() -> int:
         run_home_v2_regressions(), run_home_v3_final_regressions(),
         run_feed_personalization(), run_game_data_v1(), run_pokemon_arc_ux_023a(),
         run_lol_tft_item_names_024a(), run_personal_patterns_045a(), run_arc_hub_050(),
-        run_lol_hub_052a(),
+        run_lol_hub_052a(), run_lol_tft_party_062(),
         run_guide_hubs_052b(), run_guide_hubs_060d(),
     ]
     if any(codes):
