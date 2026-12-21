@@ -286,6 +286,24 @@ html:not([data-theme="light"]) .of-tag[data-g="pokemon"] { color: #ffdd8f; }
   body { padding-bottom: calc(62px + env(safe-area-inset-bottom, 0px)); }
 }
 
+@media (max-width: 760px) {
+  /* 070-E 보완: 영문(en)·번체(zh-Hant) 390px 상단 퀵 타일에서 라벨과 KR 배지가
+     옆 타일로 넘치거나 잘리지 않도록 배지를 라벨 아래 줄로 접습니다. */
+  .hub-hero-shortcuts .hero-sc { min-width: 0; }
+  .hub-hero-shortcuts .hero-sc-body { min-width: 0; max-width: 100%; }
+  .hub-hero-shortcuts .hero-sc-title {
+    min-width: 0; max-width: 100%; flex-wrap: wrap; row-gap: 2px;
+    white-space: normal; overflow: visible; text-overflow: clip;
+  }
+  .hub-hero-shortcuts .hero-sc-title .nx-lang-badge {
+    flex: none; margin-left: 0; max-width: 100%;
+  }
+  /* 빠른 도구 카드(2열)의 제목+KR 배지도 ellipsis 로 잘리지 않고 줄바꿈해 카드 안에 들어오게 합니다. */
+  .quick-tool-card .t b:has(.nx-lang-badge) {
+    white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.3;
+  }
+}
+
 /* ---------------------------------------------------------------- 모바일 한 손 재배치 (390 우선) */
 @media (max-width: 640px) {
   /* 탭바는 가로 스크롤 없이 한 줄 세그먼트: 작은 숫자를 접어 5개 탭도 390px 안에 들어갑니다. */

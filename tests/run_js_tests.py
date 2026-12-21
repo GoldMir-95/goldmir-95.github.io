@@ -4330,11 +4330,15 @@ def run_global_oneflow_070e() -> int:
         if needle not in html_zh:
             problems.append(f"070-E 오늘 핵심 마운트(zh-Hant)에 {needle!r} 누락")
 
-    # 즐겨찾기 없음: 쿠폰 숨김 · 전체 기준 패치 표시
+    # 즐겨찾기 없음: 쿠폰은 전체 기준 폴백(#115 빠른 칩과 같은 규칙) · 전체 기준 패치 표시
     c0 = make_ctx({})
     html0 = str(c0.eval('NEXA_ONEFLOW.universalMountHtml({now: new Date("2026-12-21T16:50:00+09:00"), lang: "ko", base: "", favSlugs: []})'))
-    if 'id="of-coupons" hidden' not in html0:
-        problems.append("070-E 즐겨찾기 0명인데 쿠폰 카드가 보임")
+    if 'id="of-coupons" hidden' in html0 or "SILVERPALACE1214" not in html0:
+        problems.append("070-E 즐겨찾기 0명인데 전체 기준 마감 쿠폰이 보이지 않음")
+    if "1개 전체 기준" not in html0 or 'href="/codes/#today-all"' not in html0:
+        problems.append("070-E 즐겨찾기 0명 쿠폰에 전체 기준 범위/링크(#today-all) 누락")
+    if "오늘 마감 쿠폰 <b>1</b>개 (전체 기준)" not in html0:
+        problems.append("070-E 즐겨찾기 0명 오늘 요약에 쿠폰 전체 기준 표시 누락")
     if 'id="of-patches" hidden' in html0 or "명조 4.0" not in html0:
         problems.append("070-E 즐겨찾기 0명인데 전체 기준 임박 패치가 아님")
     if "of-bigbtn" not in html0:
@@ -4343,6 +4347,40 @@ def run_global_oneflow_070e() -> int:
     html_silver = str(c2.eval('NEXA_ONEFLOW.universalMountHtml({now: new Date("2026-12-21T16:50:00+09:00"), lang: "ko", base: "", favSlugs: ["silver-palace"]})'))
     if "전체 기준" not in html_silver or "스타레일 4.8" not in html_silver:
         problems.append("070-E 즐겨찾기 게임에 임박 패치가 없을 때 전체 기준 표시/패치 누락")
+    if "1개 전체 기준" in html_silver or 'href="/codes/#today-favs"' not in html_silver:
+        problems.append("070-E 실버 포함 즐겨찾기에서 쿠폰이 내 게임(#today-favs) 범위로 집계되지 않음")
+
+    # 쿠폰 집계 범위 — #115 buildChips 와 같은 규칙(내 게임에 있으면 내 게임 · 없으면 전체 기준 폴백)
+    CS_JS = '''JSON.stringify({
+      list: NEXA_ONEFLOW.todayCoupons(new Date("2026-12-21T19:22:00+09:00"), {favSlugs: %s, lang: "ko", fallbackAll: true}).map(function(x){return {code:x.code.code, scopeAll:x.scopeAll};}),
+      html: NEXA_ONEFLOW.universalMountHtml({now: new Date("2026-12-21T19:22:00+09:00"), lang: "ko", base: "", favSlugs: %s})
+    })'''
+    for label, favs_list, expect_all in (("없음", [], True), ("LoL만", ["lol"], True), ("실버 포함", ["silver-palace", "wuwa"], False)):
+        cs = json.loads(c0.eval(CS_JS % (json.dumps(favs_list), json.dumps(favs_list))))
+        if [x["code"] for x in cs["list"]] != ["SILVERPALACE1214"] or any(x["scopeAll"] != expect_all for x in cs["list"]):
+            problems.append(f"070-E 쿠폰 범위({label}) 오류: {cs['list']}")
+        if expect_all and ("1개 전체 기준" not in cs["html"] or 'href="/codes/#today-all"' not in cs["html"]):
+            problems.append(f"070-E 쿠폰 범위({label}) 전체 기준 표기/링크 누락")
+        if not expect_all and ("1개 전체 기준" in cs["html"] or 'href="/codes/#today-favs"' not in cs["html"]):
+            problems.append(f"070-E 쿠폰 범위({label}) 내 게임 표기/링크 오류")
+    # 사용 완료(nexa:codes:used) · 만료 후에는 전체 기준 폴백에서도 빠짐
+    c_fb_used = make_ctx({"nexa:codes:used": json.dumps({"silver:SILVERPALACE1214": True})})
+    if c_fb_used.eval('NEXA_ONEFLOW.todayCoupons(new Date("2026-12-21T19:22:00+09:00"), {favSlugs:["lol"], lang:"ko", fallbackAll:true}).length') != 0:
+        problems.append("070-E 사용 완료 쿠폰이 전체 기준 폴백에 남음")
+    if 'id="of-coupons" hidden' not in str(c_fb_used.eval('NEXA_ONEFLOW.universalMountHtml({now: new Date("2026-12-21T19:22:00+09:00"), lang: "ko", base: "", favSlugs: ["lol"]})')):
+        problems.append("070-E 사용 완료 후 즐겨찾기 LoL만일 때 쿠폰 카드가 숨지 않음")
+    if c0.eval('NEXA_ONEFLOW.todayCoupons(new Date("2026-12-22T00:59:00+09:00"), {favSlugs:["lol"], lang:"ko", fallbackAll:true}).length') != 0:
+        problems.append("070-E 만료 정각 이후 전체 기준 폴백 쿠폰이 남음")
+    # 068-E 도구 화면 기본값(내 게임만)은 그대로 — 옵션 없이는 전체 기준으로 폴백하지 않음
+    if c0.eval('NEXA_ONEFLOW.todayCoupons(new Date("2026-12-21T19:22:00+09:00"), {favSlugs:["lol"], lang:"ko"}).length') != 0:
+        problems.append("070-E 068-E 기본 쿠폰 집계가 전체 기준으로 폴백함")
+    # 다국어 전체 기준 표기
+    claim_en = str(c0.eval('NEXA_ONEFLOW.universalMountHtml({now: new Date("2026-12-21T19:22:00+09:00"), lang: "en", base: "", favSlugs: ["lol"]})'))
+    if "1 All games" not in claim_en or 'href="/codes/#today-all"' not in claim_en or "(All games)" not in claim_en:
+        problems.append("070-E 쿠폰 전체 기준 표기(en) 누락")
+    claim_zh = str(c0.eval('NEXA_ONEFLOW.universalMountHtml({now: new Date("2026-12-21T19:22:00+09:00"), lang: "zh-Hant", base: "", favSlugs: ["lol"]})'))
+    if "1個 全部遊戲" not in claim_zh or 'href="/codes/#today-all"' not in claim_zh or "（全部遊戲）" not in claim_zh:
+        problems.append("070-E 쿠폰 전체 기준 표기(zh-Hant) 누락")
 
     # 다국어 쿠폰 문구
     cp_en = json.loads(c2.eval('JSON.stringify(NEXA_ONEFLOW.todayCoupons(new Date("2026-12-21T16:50:00+09:00"), {favSlugs:["silver-palace"], lang:"en"}).map(function(x){return {left:x.left, when:x.when};}))'))
@@ -4388,6 +4426,8 @@ def run_global_oneflow_070e() -> int:
         css = (dist / "assets" / "css" / "nexa-oneflow.css").read_text(encoding="utf-8")
         if 'html[data-nxs-game="calendar"]' not in css or ".of-universal" not in css:
             problems.append("070-E nexa-oneflow.css 범위 지정/공통 마운트 스타일 누락")
+        if ".hub-hero-shortcuts .hero-sc-title" not in css or "flex-wrap: wrap" not in css:
+            problems.append("070-E nexa-oneflow.css 390px 퀵 타일 KR 배지 줄바꿈 스타일 누락")
 
     print(f"[js] 070-E 전 화면 공통 한 화면 흐름 — {'OK' if not problems else '오류'}")
     for problem in problems:

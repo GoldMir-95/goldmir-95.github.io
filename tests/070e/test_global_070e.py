@@ -254,13 +254,20 @@ def main() -> int:
                     ok(by_hub["ananta"]["href"] == "/ko/ananta/", f"[2] {route} ananta 링크 오류: {by_hub['ananta']}")
                 ctx.close()
 
-            # ==================================================== 3. 즐겨찾기 0명
+            # ==================================================== 3. 즐겨찾기 0명 — 쿠폰은 전체 기준 폴백(#115 빠른 칩과 같은 범위)
             for route in ("ko/", "codes/", "wuwa/"):
                 ctx, pg, errors = new_page(browser, route, "light", 390, 844, favs=None)
                 inf = info(pg, [])
                 ok(not errors, f"[3] {route} 오류: {errors[:2]}")
                 ok(inf["favCount"] == "0 / 12", f"[3] {route} 내 게임 수 오류: {inf['favCount']}")
-                ok(inf["couponsHidden"] is True, f"[3] {route} 즐겨찾기 0명인데 쿠폰이 보임")
+                ok(inf["couponsHidden"] is False and "SILVERPALACE1214" in inf["couponText"],
+                   f"[3] {route} 즐겨찾기 0명인데 전체 기준 마감 쿠폰이 보이지 않음: {inf['couponText'][:80]}")
+                ok("1개 전체 기준" in inf["couponText"] and "오늘 마감 쿠폰 1개 (전체 기준)" in inf["line"],
+                   f"[3] {route} 즐겨찾기 0명 쿠폰 범위(전체 기준) 표시 누락: {inf['couponText'][:60]}")
+                sub_href = pg.evaluate("() => { const a = document.querySelector('#of-coupons .of-sub-link'); return a ? a.getAttribute('href') : ''; }")
+                ok(sub_href == "/codes/#today-all", f"[3] {route} 전체 기준 쿠폰 센터 링크 오류: {sub_href}")
+                ok("/codes/?game=silver&code=SILVERPALACE1214" in inf["couponHref"],
+                   f"[3] {route} 전체 기준 쿠폰 이동 대상 오류: {inf['couponHref']}")
                 ok(inf["patchesHidden"] is False and "명조 4.0" in inf["patchText"],
                    f"[3] {route} 전체 기준 임박 패치 누락")
                 bigbtn = pg.evaluate("""() => { const b = document.querySelector('#of-fav-row .of-bigbtn'); return b ? {href: b.getAttribute('href'), text: b.innerText.trim(), h: Math.round(b.getBoundingClientRect().height)} : null; }""")
@@ -323,8 +330,12 @@ def main() -> int:
             ok("실팰" in s0["row"] and "명조" in s0["row"] and s0["count"] == "2 / 12",
                f"[5] 초기 내 게임 바 오류: {s0}")
             ok(not s0["couponsHidden"] and "SILVERPALACE1214" in s0["couponText"], "[5] 초기 쿠폰 누락")
+            ok("전체 기준" not in s0["couponText"] and "1개" in s0["couponText"],
+               f"[5] 실버 포함 즐겨찾기에서 쿠폰이 내 게임 범위로 표시되지 않음: {s0['couponText'][:80]}")
+            ok(pa.evaluate("() => document.querySelector('#of-coupons .of-sub-link').getAttribute('href')") == "/codes/#today-favs",
+               "[5] 실버 포함 즐겨찾기 쿠폰 센터 링크가 #today-favs 가 아님")
 
-            # 다른 탭(calendar)에서 사용 완료 체크 → 홈 쿠폰 카드가 즉시 숨김
+            # 다른 탭(calendar)에서 사용 완료 체크 → 홈 쿠폰 카드가 즉시 숨김 (내 게임 범위)
             pb.evaluate("""() => localStorage.setItem('nexa:codes:used', JSON.stringify({'silver:SILVERPALACE1214': true}))""")
             pa.wait_for_timeout(450)
             s1 = snap(pa)
@@ -337,12 +348,26 @@ def main() -> int:
             ok(not snap(pa)["couponsHidden"], "[5] 사용 기록 되돌림 반영 실패")
 
             # 다른 탭에서 즐겨찾기 교체 → 홈 내 게임 바·쿠폰·패치가 즉시 갱신
+            # (wuwa·starrail 만으로는 마감 쿠폰이 없으므로 전체 기준 폴백으로 1개 표시)
             pb.evaluate("""() => localStorage.setItem('nexa:favs:v1', JSON.stringify([{slug:'wuwa'},{slug:'starrail'}]))""")
             pa.wait_for_timeout(450)
             s2 = snap(pa)
             ok("실팰" not in s2["row"] and "명조" in s2["row"] and "스타레일" in s2["row"] and s2["count"] == "2 / 12",
                f"[5] 즐겨찾기 변경 실시간 반영 오류: row={s2['row'][:60]} count={s2['count']}")
-            ok(s2["couponsHidden"] is True, "[5] 즐겨찾기에서 실버 제거 후 쿠폰이 남음")
+            ok(s2["couponsHidden"] is False and "SILVERPALACE1214" in s2["couponText"] and "1개 전체 기준" in s2["couponText"],
+               f"[5] 즐겨찾기에서 실버 제거 후 전체 기준 쿠폰 폴백 오류: {s2['couponText'][:80]}")
+            ok("오늘 마감 쿠폰 1개 (전체 기준)" in s2["line"],
+               f"[5] 즐겨찾기에서 실버 제거 후 오늘 요약 범위 표시 오류: {s2['line'][:80]}")
+            ok(pa.evaluate("() => document.querySelector('#of-coupons .of-sub-link').getAttribute('href')") == "/codes/#today-all",
+               "[5] 전체 기준 폴백 쿠폰 센터 링크가 #today-all 이 아님")
+            # 전체 기준 폴백 상태에서 사용 완료 → 두 영역(요약·쿠폰 카드)에서 함께 빠짐
+            pb.evaluate("""() => localStorage.setItem('nexa:codes:used', JSON.stringify({'silver:SILVERPALACE1214': true}))""")
+            pa.wait_for_timeout(450)
+            s3 = snap(pa)
+            ok(s3["couponsHidden"] is True and "오늘 마감 쿠폰 0개" in s3["line"],
+               f"[5] 전체 기준 폴백 사용 처리 후 두 영역 반영 실패: {s3}")
+            pb.evaluate("() => localStorage.setItem('nexa:codes:used', '{}')")
+            pa.wait_for_timeout(450)
             ok("명조 4.0" in s2["patchText"] and "스타레일 4.8" in s2["patchText"],
                f"[5] 즐겨찾기 변경 후 임박 패치 오류: {s2['patchText'][:80]}")
             ctx.close()
@@ -385,6 +410,131 @@ def main() -> int:
             ok(d1["when"].startswith("오늘 00:59 마감"), f"[6b] 자정 후 쿠폰 문구 갱신 실패: {d1['when']}")
             ok("남음" in d1["left"], f"[6b] 자정 후 남은 시간 갱신 실패: {d1['left']}")
             ctx.close()
+
+            # 6c. 전체 기준 폴백(LoL만 즐겨찾기) 상태에서도 만료 정각에 요약·쿠폰이 함께 빠짐
+            ctx = browser.new_context(viewport={"width": 390, "height": 844})
+            ctx.add_init_script("localStorage.setItem('nexa:favs:v1', %s);" % json.dumps(json.dumps([{"slug": "lol"}])))
+            pg = ctx.new_page()
+            pg.clock.install(time=datetime(2026, 12, 22, 0, 58, 30, tzinfo=KST))
+            pg.goto(f"{base}/ko/", wait_until="domcontentloaded"); pg.wait_for_timeout(300)
+            before_fb = snap(pg)
+            ok(not before_fb["couponsHidden"] and "SILVERPALACE1214" in before_fb["couponText"]
+               and "1개 전체 기준" in before_fb["couponText"] and "오늘 마감 쿠폰 1개 (전체 기준)" in before_fb["line"],
+               f"[6c] LoL만 즐겨찾기 30초 전 전체 기준 폴백 쿠폰/요약 오류: {before_fb}")
+            merged_before = pg.evaluate("""() => { const c = document.querySelector('[data-hf-chip=\"coupon\"]'); return c ? {text: c.innerText.trim(), href: c.getAttribute('href')} : null; }""")
+            if merged_before is not None:
+                ok("1" in merged_before["text"] and merged_before["href"] == "/codes/#today-all",
+                   f"[6c] #115 빠른 칩(home-flow)과 쿠폰 범위 불일치: {merged_before}")
+            pg.clock.fast_forward(35000)
+            pg.wait_for_timeout(300)
+            after_fb = snap(pg)
+            ok(after_fb["couponsHidden"] is True and "오늘 마감 쿠폰 0개" in after_fb["line"],
+               f"[6c] 만료 정각 후 전체 기준 폴백 쿠폰/요약이 빠지지 않음: {after_fb}")
+            merged_after = pg.evaluate("() => document.querySelector('[data-hf-chip=\"coupon\"]') ? true : false")
+            if merged_before is not None:
+                ok(merged_after is False, "[6c] 만료 정각 후 #115 빠른 칩(home-flow)이 남음")
+            ctx.close()
+
+            # ==================================================== 8. 홈 마감 쿠폰 범위 일치 (#115 빠른 칩과 같은 규칙)
+            SCOPE_JS = r"""() => {
+              const q = (s) => document.querySelector(s);
+              const cp = q('#of-coupons'), sub = q('#of-coupons .of-sub-link'), row = q('#of-coupons a.of-coupon');
+              const chip = q('[data-hf-chip="coupon"]');
+              return {
+                hidden: cp ? cp.hidden : true,
+                count: cp ? ((cp.querySelector('.of-count') || {}).innerText || '') : '',
+                subHref: sub ? sub.getAttribute('href') : '',
+                rowHref: row ? row.getAttribute('href') : '',
+                text: cp ? (cp.innerText || '').replace(/\\n/g, ' | ') : '',
+                line: (q('#of-today-line') || {}).innerText || '',
+                chip: chip ? { text: chip.innerText.trim(), href: chip.getAttribute('href') } : null,
+              };
+            }"""
+            scope_cases = [
+                (None, True, {"ko": "전체 기준", "en": "All games", "zh-Hant": "全部遊戲"},
+                 {"ko": "1개 전체 기준", "en": "1 All games", "zh-Hant": "1個 全部遊戲"},
+                 {"ko": "오늘 마감 쿠폰 1개 (전체 기준)", "en": "Codes ending today 1 (All games)", "zh-Hant": "今日到期兌換碼 1個（全部遊戲）"}),
+                (json.dumps([{"slug": "lol"}]), True, {"ko": "전체 기준", "en": "All games", "zh-Hant": "全部遊戲"},
+                 {"ko": "1개 전체 기준", "en": "1 All games", "zh-Hant": "1個 全部遊戲"},
+                 {"ko": "오늘 마감 쿠폰 1개 (전체 기준)", "en": "Codes ending today 1 (All games)", "zh-Hant": "今日到期兌換碼 1個（全部遊戲）"}),
+                (FAVS, False, {"ko": "전체 기준", "en": "All games", "zh-Hant": "全部遊戲"},
+                 {"ko": "1개", "en": "1", "zh-Hant": "1個"},
+                 {"ko": "오늘 마감 쿠폰 1개 ·", "en": "Codes ending today 1 ·", "zh-Hant": "今日到期兌換碼 1個 ·"}),
+            ]
+            for case_i, (seed, expect_all, scope_label, count_text, line_text) in enumerate(scope_cases):
+                for route, lang in (("ko/", "ko"), ("en/", "en"), ("zh-hant/", "zh-Hant")):
+                    ctx, pg, errors = new_page(browser, route, "light", 390, 844, favs=seed)
+                    sc = pg.evaluate(SCOPE_JS)
+                    tag = f"[8] {route} 케이스{case_i}"
+                    ok(not errors, f"{tag} 오류: {errors[:2]}")
+                    ok(sc["hidden"] is False and "SILVERPALACE1214" in sc["text"], f"{tag} 마감 쿠폰 누락: {sc['text'][:80]}")
+                    ok(sc["count"] == count_text[lang], f"{tag} 쿠폰 건수/범위 표시 오류: {sc['count']!r} (기대 {count_text[lang]!r})")
+                    ok(sc["subHref"] == ("/codes/#today-all" if expect_all else "/codes/#today-favs"),
+                       f"{tag} 쿠폰 센터 링크 오류: {sc['subHref']}")
+                    ok("/codes/?game=silver&code=SILVERPALACE1214" in sc["rowHref"],
+                       f"{tag} 쿠폰 행 이동 대상 오류: {sc['rowHref']}")
+                    ok(line_text[lang] in sc["line"], f"{tag} 오늘 요약 범위 표시 오류: {sc['line']!r}")
+                    if expect_all:
+                        ok(scope_label[lang] in sc["count"], f"{tag} 전체 기준 범위 표시 누락: {sc['count']!r}")
+                    else:
+                        ok(scope_label[lang] not in sc["count"], f"{tag} 내 게임 범위인데 전체 기준 표시: {sc['count']!r}")
+                    # PR #115(069-E home-flow)와 함께 적용된 통합 트리에서는 빠른 칩과 건수·이동 대상이 같아야 합니다.
+                    if sc["chip"] is not None:
+                        tag_chip = f"{tag} #115 빠른 칩"
+                        ok(sc["chip"]["href"] == sc["subHref"],
+                           f"{tag_chip} href 불일치: chip={sc['chip']['href']} today={sc['subHref']}")
+                        num = "1" if lang != "zh-Hant" else "1"
+                        ok(sc["chip"]["text"].endswith(num) and num in sc["chip"]["text"],
+                           f"{tag_chip} 건수 불일치: {sc['chip']['text']!r}")
+                    ctx.close()
+
+            # 이동 대상 확인: 전체 기준 링크 → /codes/#today-all · 내 게임 링크 → /codes/#today-favs 에서 같은 쿠폰이 보입니다.
+            for seed, expect_hash in ((json.dumps([{"slug": "lol"}]), "#today-all"), (FAVS, "#today-favs")):
+                ctx, pg, errors = new_page(browser, "ko/", "light", 390, 844, favs=seed)
+                pg.click("#of-coupons .of-sub-link")
+                pg.wait_for_url(f"**/codes/{expect_hash}", wait_until="domcontentloaded", timeout=15000)
+                pg.wait_for_timeout(400)
+                list_text = pg.evaluate("() => { const c = document.getElementById('co-list'); return c ? (c.innerText || '') : ''; }")
+                ok("SILVERPALACE1214" in list_text, f"[8] {expect_hash} 쿠폰 센터 이동 후 쿠폰 누락: {list_text[:80]}")
+                ok(pg.evaluate("() => location.hash") == expect_hash, f"[8] {expect_hash} 이동 후 해시 불일치")
+                ok(not errors, f"[8] {expect_hash} 쿠폰 센터 오류: {errors[:2]}")
+                ctx.close()
+
+            # ==================================================== 9. 영문·번체 390px KR 배지/라벨 타일 넘침·잘림 0
+            BADGE_FIT_JS = r"""() => {
+              const out = [];
+              const tileSel = '.hero-sc, .today-tile, .game-card, .pop-card, .today-my-link, .personal-card, .tool-card, .quick-tool-card';
+              const near = (r, tr) => r.left < tr.left - 1 || r.right > tr.right + 1 || r.top < tr.top - 1 || r.bottom > tr.bottom + 1;
+              for (const badge of document.querySelectorAll('.nx-lang-badge, .nx-kr-badge, .pop-kr-badge, .nx-tag--kr')) {
+                const cs = getComputedStyle(badge);
+                if (cs.display === 'none' || cs.visibility === 'hidden' || badge.closest('[hidden]')) continue;
+                const r = badge.getBoundingClientRect(); if (!r.width || !r.height) continue;
+                const tile = badge.closest(tileSel);
+                if (!tile) continue;
+                const tr = tile.getBoundingClientRect();
+                if (near(r, tr)) out.push({badge: badge.textContent.trim(), tile: String(tile.className).slice(0, 44), d: [Math.round(r.left - tr.left), Math.round(r.right - tr.right), Math.round(r.top - tr.top), Math.round(r.bottom - tr.bottom)]});
+                if (tile.scrollWidth - tile.clientWidth > 1) out.push({tileClip: String(tile.className).slice(0, 44), sw: tile.scrollWidth - tile.clientWidth});
+              }
+              for (const t of document.querySelectorAll('.hub-hero-shortcuts .hero-sc')) {
+                if (getComputedStyle(t).display === 'none') continue;
+                const tr = t.getBoundingClientRect();
+                if (t.scrollWidth - t.clientWidth > 1) out.push({tileClip: String(t.className).slice(0, 44), sw: t.scrollWidth - t.clientWidth});
+                for (const el of t.querySelectorAll('.hero-sc-title, .hero-sc-title *')) {
+                  if (getComputedStyle(el).display === 'none') continue;
+                  if (el.scrollWidth - el.clientWidth > 1) out.push({titleClip: String(el.className).slice(0, 30), sw: el.scrollWidth - el.clientWidth, text: (el.textContent || '').trim()});
+                  const r = el.getBoundingClientRect(); if (!r.width || !r.height) continue;
+                  if (near(r, tr)) out.push({titleOut: String(el.className).slice(0, 30), text: (el.textContent || '').trim(), d: [Math.round(r.left - tr.left), Math.round(r.right - tr.right), Math.round(r.top - tr.top), Math.round(r.bottom - tr.bottom)]});
+                }
+              }
+              return out.slice(0, 12);
+            }"""
+            for theme in ("light", "dark"):
+                for route in ("en/", "zh-hant/"):
+                    ctx, pg, errors = new_page(browser, route, theme, 390, 844)
+                    bad_fit = pg.evaluate(BADGE_FIT_JS)
+                    ok(not errors, f"[9] {route} {theme} 오류: {errors[:2]}")
+                    ok(not bad_fit, f"[9] {route} {theme} 390px 타일 KR 배지/라벨 넘침·잘림: {bad_fit}")
+                    ctx.close()
 
             # ==================================================== 7. 정책 페이지는 하단 이동 바만
             for label, w, h in (("390x844", 390, 844), ("1280x800", 1280, 800)):

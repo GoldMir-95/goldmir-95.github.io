@@ -13,6 +13,9 @@
  * · 저장소는 읽기만 합니다(즐겨찾기 nexa:favs:v1 · 사용 기록 nexa:codes:used).
  * · 쿠폰 판정은 NEXA_CODES.classifyCodeStatus + isEligibleStatus(공식 확인·기한 내) 하나로,
  *   /codes/ · MY 의 기본 미사용 집계와 같은 기준입니다. 사용 완료(nexa:codes:used)는 뺍니다.
+ * · 홈 · codes · 허브 공통 마운트의 마감 쿠폰 범위는 #115 빠른 이동 칩(buildChips)과 같은 규칙입니다:
+ *   내 게임에 해당 쿠폰이 있으면 내 게임만(#today-favs), 없거나 즐겨찾기가 비면 전체 기준
+ *   (#today-all)으로 전환하고 '전체 기준'(scopeAll)을 표시합니다. 068-E 도구 화면 기본값은 내 게임만.
  * · 날짜·시각은 모두 KST(UTC+9) 고정. '오늘 마감'은 KST 오늘 안 또는 24시간 안에
  *   끝나는 쿠폰(예: 자정 직후 00:59 마감)을 포함합니다.
  * · 즐겨찾기·사용 기록이 다른 탭에서 바뀌면(nexa-sync 의 nexasync:change, 또는 storage)
@@ -95,7 +98,8 @@
       weekdays: ["일", "월", "화", "수", "목", "금", "토"], dateSuffix: "KST",
       dateLabel: function (p) { return Number(p.m) + "월 " + Number(p.d) + "일 (" + this.weekdays[p.dow] + ") " + this.dateSuffix; },
       todayLine: function (o) {
-        return "오늘 마감 쿠폰 <b>" + o.coupons + "</b>개 · 임박 패치·점검 <b>" + o.patches + "</b>개" +
+        return "오늘 마감 쿠폰 <b>" + o.coupons + "</b>개" + (o.couponScope ? " (" + esc(o.couponScope) + ")" : "") +
+          " · 임박 패치·점검 <b>" + o.patches + "</b>개" +
           (o.next ? " · 다음 <b>" + esc(o.next.title) + "</b> " + esc(o.next.ddayText) : "");
       }
     },
@@ -113,7 +117,8 @@
       weekdays: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], dateSuffix: "KST",
       dateLabel: function (p) { return Number(p.m) + "/" + Number(p.d) + " (" + this.weekdays[p.dow] + ") " + this.dateSuffix; },
       todayLine: function (o) {
-        return "Codes ending today <b>" + o.coupons + "</b> · Patch / maintenance <b>" + o.patches + "</b>" +
+        return "Codes ending today <b>" + o.coupons + "</b>" + (o.couponScope ? " (" + esc(o.couponScope) + ")" : "") +
+          " · Patch / maintenance <b>" + o.patches + "</b>" +
           (o.next ? " · Next <b>" + esc(o.next.title) + "</b> " + esc(o.next.ddayText) : "");
       }
     },
@@ -131,7 +136,8 @@
       weekdays: ["週日", "週一", "週二", "週三", "週四", "週五", "週六"], dateSuffix: "KST",
       dateLabel: function (p) { return Number(p.m) + "月" + Number(p.d) + "日（" + this.weekdays[p.dow] + "）" + this.dateSuffix; },
       todayLine: function (o) {
-        return "今日到期兌換碼 <b>" + o.coupons + "</b>個 · 近期更新・維護 <b>" + o.patches + "</b>個" +
+        return "今日到期兌換碼 <b>" + o.coupons + "</b>個" + (o.couponScope ? "（" + esc(o.couponScope) + "）" : "") +
+          " · 近期更新・維護 <b>" + o.patches + "</b>個" +
           (o.next ? " · 下一個 <b>" + esc(o.next.title) + "</b> " + esc(o.next.ddayText) : "");
       }
     }
@@ -282,48 +288,62 @@
     var nowMs = now.getTime();
     var today = kstParts(nowMs);
     var todayKey = today.y + "-" + today.m + "-" + today.d;
-    var out = [];
-    for (var i = 0; i < api.active.length; i++) {
-      var c = api.active[i];
-      if (!c || !c.g || !c.code) continue;
-      if (!favSet[c.g]) continue;
-      if (used[c.g + ":" + c.code]) continue;
-      var status = typeof api.classifyCodeStatus === "function" ? api.classifyCodeStatus(c, now) : "unverified";
-      var eligible = typeof api.isEligibleStatus === "function" ? api.isEligibleStatus(status) : status === "official_active";
-      if (!eligible) continue;
-      var info = typeof api.expiryInfo === "function" ? api.expiryInfo(c, now) : null;
-      if (!info || info.expired) continue;
-      var exact = typeof api.exactOf === "function" ? api.exactOf(c) : null;
-      var hours = exact ? (exact.getTime() - nowMs) / 3600000 : null;
-      var isToday = (info.dday === 0) || (hours !== null && hours <= 24);
-      if (!isToday) continue;
-      var left, when;
-      if (exact) {
-        var p = kstParts(exact.getTime());
-        var hm = p.h + ":" + p.mi;
-        var sameDay = (p.y + "-" + p.m + "-" + p.d) === todayKey;
-        if (lang === "en") {
-          left = hours <= 0 ? L.endingNow : durationEn(exact.getTime() - nowMs);
-          when = (sameDay ? "Ends today " : "Ends " + p.m + "-" + p.d + " ") + hm;
-        } else if (lang === "zh-Hant") {
-          left = hours <= 0 ? L.endingNow : durationZh(exact.getTime() - nowMs);
-          when = (sameDay ? "今日 " : p.m + "-" + p.d + " ") + hm + " 截止";
+    /* scoped=true: 즐겨찾기 게임만 · scoped=false: 전체 게임 */
+    function collect(scoped) {
+      var out = [];
+      for (var i = 0; i < api.active.length; i++) {
+        var c = api.active[i];
+        if (!c || !c.g || !c.code) continue;
+        if (scoped && !favSet[c.g]) continue;
+        if (used[c.g + ":" + c.code]) continue;
+        var status = typeof api.classifyCodeStatus === "function" ? api.classifyCodeStatus(c, now) : "unverified";
+        var eligible = typeof api.isEligibleStatus === "function" ? api.isEligibleStatus(status) : status === "official_active";
+        if (!eligible) continue;
+        var info = typeof api.expiryInfo === "function" ? api.expiryInfo(c, now) : null;
+        if (!info || info.expired) continue;
+        var exact = typeof api.exactOf === "function" ? api.exactOf(c) : null;
+        var hours = exact ? (exact.getTime() - nowMs) / 3600000 : null;
+        var isToday = (info.dday === 0) || (hours !== null && hours <= 24);
+        if (!isToday) continue;
+        var left, when;
+        if (exact) {
+          var p = kstParts(exact.getTime());
+          var hm = p.h + ":" + p.mi;
+          var sameDay = (p.y + "-" + p.m + "-" + p.d) === todayKey;
+          if (lang === "en") {
+            left = hours <= 0 ? L.endingNow : durationEn(exact.getTime() - nowMs);
+            when = (sameDay ? "Ends today " : "Ends " + p.m + "-" + p.d + " ") + hm;
+          } else if (lang === "zh-Hant") {
+            left = hours <= 0 ? L.endingNow : durationZh(exact.getTime() - nowMs);
+            when = (sameDay ? "今日 " : p.m + "-" + p.d + " ") + hm + " 截止";
+          } else {
+            left = hours <= 0 ? "곧 마감" : (typeof api.durationKo === "function" ? api.durationKo(exact.getTime() - nowMs) + " 남음" : "오늘 마감");
+            when = (sameDay ? "오늘 " : (p.m + "-" + p.d + " ")) + hm + " 마감";
+          }
         } else {
-          left = hours <= 0 ? "곧 마감" : (typeof api.durationKo === "function" ? api.durationKo(exact.getTime() - nowMs) + " 남음" : "오늘 마감");
-          when = (sameDay ? "오늘 " : (p.m + "-" + p.d + " ")) + hm + " 마감";
+          left = lang === "ko" ? "오늘 마감" : L.endsToday;
+          when = lang === "ko" ? "시각 미공지" : L.timeTba;
         }
-      } else {
-        left = lang === "ko" ? "오늘 마감" : L.endsToday;
-        when = lang === "ko" ? "시각 미공지" : L.timeTba;
+        var sortAt = typeof api.sortTime === "function" ? api.sortTime(c, now) : Infinity;
+        out.push({
+          code: c, info: info, status: status, id: c.g + ":" + c.code,
+          slug: CODE_TO_SLUG[c.g] || "", sortAt: sortAt,
+          left: left, when: when, exact: exact ? exact.getTime() : null,
+          rewardShort: shortReward(c.reward)
+        });
       }
-      var sortAt = typeof api.sortTime === "function" ? api.sortTime(c, now) : Infinity;
-      out.push({
-        code: c, info: info, status: status, id: c.g + ":" + c.code,
-        slug: CODE_TO_SLUG[c.g] || "", sortAt: sortAt,
-        left: left, when: when, exact: exact ? exact.getTime() : null,
-        rewardShort: shortReward(c.reward)
-      });
+      return out;
     }
+    var out, scopeAll = false;
+    if (options.fallbackAll) {
+      /* 홈(#115 빠른 칩)과 같은 범위 규칙: 내 게임에 해당 쿠폰이 있으면 내 게임만,
+         없으면(또는 즐겨찾기가 비었으면) 전체 기준으로 전환하고 scopeAll 로 알립니다. */
+      out = favs.length ? collect(true) : [];
+      if (!out.length) { out = collect(false); scopeAll = true; }
+    } else {
+      out = collect(true);
+    }
+    for (var k = 0; k < out.length; k++) out[k].scopeAll = scopeAll;
     out.sort(function (a, b) {
       if (a.sortAt !== b.sortAt) return a.sortAt - b.sortAt;
       var oa = CODE_ORDER.indexOf(a.code.g), ob = CODE_ORDER.indexOf(b.code.g);
@@ -359,8 +379,10 @@
         '<span class="of-when">' + esc(it.when) + (it.rewardShort ? ' · ' + esc(it.rewardShort) : '') + '</span>' +
       '</a></li>';
     }
-    return '<div class="of-sub-head"><h3>' + esc(title) + '</h3><span class="of-count">' + items.length + esc(unit) + '</span>' +
-      '<a class="of-sub-link" href="' + esc(base + "/codes/") + '">' + esc(link) + '</a></div>' +
+    var scopeNote = options.scopeLabel ? ' ' + esc(options.scopeLabel) : '';
+    var linkHref = base + "/codes/" + (options.linkHash || "");
+    return '<div class="of-sub-head"><h3>' + esc(title) + '</h3><span class="of-count">' + items.length + esc(unit) + scopeNote + '</span>' +
+      '<a class="of-sub-link" href="' + esc(linkHref) + '">' + esc(link) + '</a></div>' +
       '<ul class="of-list">' + rows + '</ul>';
   }
 
@@ -579,12 +601,17 @@
     var now = options.now || new Date();
     var active = options.active || "";
     var favs = options.favSlugs || readFavSlugs();
-    var coupons = todayCoupons(now, { favSlugs: favs, lang: lang });
+    var coupons = todayCoupons(now, { favSlugs: favs, lang: lang, fallbackAll: true });
     var patches = urgentPatches(now, { favSlugs: favs, lang: lang });
     var nextPatch = patches.length ? patches[0] : null;
     var dateText = L.dateLabel(kstParts(now.getTime()));
-    var lineHtml = L.todayLine({ coupons: coupons.length, patches: patches.length, next: nextPatch });
-    var cpHtml = couponsHtml(coupons, { base: base, lang: lang });
+    var couponScopeAll = !!(coupons.length && coupons[0].scopeAll);
+    var couponScope = couponScopeAll ? L.scopeAll : "";
+    var lineHtml = L.todayLine({ coupons: coupons.length, patches: patches.length, next: nextPatch, couponScope: couponScope });
+    var cpHtml = couponsHtml(coupons, {
+      base: base, lang: lang, scopeLabel: couponScope,
+      linkHash: coupons.length ? (couponScopeAll ? "#today-all" : "#today-favs") : ""
+    });
     var scopeLabel = (patches.length && patches[0].scopeAll && favs.length) ? L.scopeAll : "";
     var ptHtml = patchesHtml(patches, { base: base, lang: lang, scopeLabel: scopeLabel });
     return '<section class="of-card of-mygames" aria-labelledby="of-mygames-title">' +
