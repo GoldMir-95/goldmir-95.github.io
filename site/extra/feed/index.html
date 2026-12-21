@@ -152,6 +152,21 @@
   .fd-fav[aria-pressed="true"] .dot { background: var(--gold); border-color: var(--gold); }
   .fd-fav[disabled] { opacity: .55; cursor: not-allowed; }
   .fd-fav-note { font-size: 11.5px; color: var(--text-2); line-height: 1.5; }
+  /* 066-F: 안읽음만 보기 · 일괄 읽음 */
+  .fd-unread-n { font-family: var(--mono); font-size: 11.5px; font-weight: 800; }
+  .fd-bulk {
+    display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+    padding: 5px 11px; border-radius: 999px; border: 1px dashed var(--line-2);
+    background: transparent; color: var(--text-2); font-size: 11.5px; font-weight: 700; white-space: nowrap;
+  }
+  .fd-bulk:hover { color: var(--gold-2); border-color: var(--gold); }
+  .fd-bulk[disabled] { opacity: .55; cursor: not-allowed; }
+  .fd-bulk:focus-visible, .fd-fav:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .fd-undo-btn {
+    margin-left: 8px; padding: 2px 9px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--line-2); background: var(--panel-2);
+    color: var(--gold-2); font-size: 11.5px; font-weight: 800;
+  }
   .fd-fav-setup { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-left: 6px; }
   .fd-fav-setup a {
     display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px;
@@ -635,6 +650,10 @@
               <span class="dot" aria-hidden="true"></span>내 관심 게임만 보기
             </button>
             <span class="fd-fav-note" id="favs-note">관심 게임 확인 중…</span>
+            <button type="button" class="fd-fav" id="unread-toggle" aria-pressed="false" onclick="toggleUnread()">
+              <span class="dot" aria-hidden="true"></span>안 읽은 것만 보기 <span class="fd-unread-n" id="unread-n"></span>
+            </button>
+            <button type="button" class="fd-bulk" id="feed-bulk-read" onclick="markVisibleRead()">보이는 항목 모두 읽음</button>
           </div>
           <div class="fd-active" id="feed-active" hidden aria-live="polite"></div>
           <p class="nx-note" id="feed-save-note" role="status" aria-live="polite" hidden></p>
@@ -1061,6 +1080,9 @@
     type: "all",
     q: "",
     favOnly: false,
+    unreadOnly: false,
+    displayedIds: [],
+    bulkUndo: null,
     interest: {},
     summary: { map: {}, list: [], favList: [], calList: [], total: 0, favCount: 0, calCount: 0, bothCount: 0, configured: false, unset: true },
     read: {},
@@ -1380,7 +1402,7 @@
   /* ================================================================ 필터 저장·복원 */
   function saveFilters() {
     var isDefault = state.tab === "all" && state.game === "all" &&
-      state.type === "all" && !state.q && !state.favOnly;
+      state.type === "all" && !state.q && !state.favOnly && !state.unreadOnly;
     if (isDefault) {
       var removed = removeRaw(LS.filters);
       setFeedSaveNote(removed);
@@ -1393,7 +1415,8 @@
         game: state.game,
         type: state.type,
         q: state.q,
-        favOnly: !!state.favOnly
+        favOnly: !!state.favOnly,
+        unreadOnly: !!state.unreadOnly
       }));
     } catch (e) { ok = false; }
     setFeedSaveNote(ok);
@@ -1419,6 +1442,7 @@
       state.q = saved.q.trim().slice(0, 80);
     }
     state.favOnly = saved.favOnly === true && interestCount() > 0;
+    state.unreadOnly = saved.unreadOnly === true;
   }
 
   function syncSearchUI(fromInput) {
@@ -1443,6 +1467,7 @@
     return ITEMS.filter(function (it) {
       /* 관심 게임 미설정(unset)은 ‘전체 게임’으로 보아 전체 일정을 보여 줍니다. */
       if (state.favOnly && !interestUnset && !state.interest[it.g]) return false;
+      if (state.unreadOnly && isRead(it.id)) return false;
       if (state.game !== "all" && it.g !== state.game) return false;
       if (state.type !== "all" && it.t !== state.type) return false;
       if (tokens.length && !matchQuery(it, tokens)) return false;
@@ -1539,6 +1564,9 @@
     if (state.q) {
       tags.push('<span class="fd-active-tag">검색: “' + esc(state.q) + '”</span>');
     }
+    if (state.unreadOnly) {
+      tags.push('<span class="fd-active-tag">안 읽은 것만</span>');
+    }
     if (!tags.length) {
       bar.hidden = true;
       bar.innerHTML = "";
@@ -1554,7 +1582,11 @@
     var sub = "필터나 검색어를 바꿔 보세요.";
     var actions = [];
 
-    if (state.favOnly && state.game !== "all" && !state.interest[state.game] && GAMES[state.game]) {
+    if (state.unreadOnly) {
+      msg = "안 읽은 업데이트가 없습니다.";
+      sub = "지금 조건에서는 모두 읽은 상태예요. 전체를 다시 보려면 끄세요.";
+      actions.push('<button type="button" onclick="toggleUnread()">안 읽은 것만 보기 끄기</button>');
+    } else if (state.favOnly && state.game !== "all" && !state.interest[state.game] && GAMES[state.game]) {
       msg = "관심 게임에 없는 게임입니다.";
       sub = "관심 게임 필터를 끄거나 ‘전체’로 바꾸세요.";
       actions.push('<button type="button" onclick="toggleFavs()">관심 게임만 보기 끄기</button>');
@@ -1617,7 +1649,7 @@
     return c;
   }
   function filterActive() {
-    return state.tab !== "all" || state.game !== "all" || state.type !== "all" || !!state.q || !!state.favOnly;
+    return state.tab !== "all" || state.game !== "all" || state.type !== "all" || !!state.q || !!state.favOnly || !!state.unreadOnly;
   }
   function quietFilterList() {
     var fa = [];
@@ -1626,6 +1658,7 @@
     if (state.type !== "all") fa.push("구분: " + (TYPES[state.type] || state.type));
     if (state.q) fa.push("검색: “" + state.q + "”");
     if (state.favOnly) fa.push("내 관심 게임만 보기");
+    if (state.unreadOnly) fa.push("안 읽은 것만 보기");
     return fa.join(" · ");
   }
   /* shownList: 지금 화면에 그릴 목록. dataOverride 를 주면 그 값을 데이터 존재 여부 판단에 씁니다(테스트용). */
@@ -1732,6 +1765,7 @@
       displayed = soon.concat(done);
     }
 
+    state.displayedIds = displayed.map(function (it) { return it.id; });
     box.innerHTML = html;
     // 표시 건수는 실제로 그린 카드 수 — 이번 주·게임별 탭에서는 필터 결과보다 적다.
     var shown = box.querySelectorAll("article.fd").length;
@@ -1743,6 +1777,7 @@
       if (showEmpty) renderEmptyState(empty);
     }
     renderActiveFilters();
+    renderUnread();
     var cnt = $("feed-count");
     if (cnt) cnt.textContent = shown + "건 표시 · 전체 " + ITEMS.length + "건";
     var mode = $("feed-mode");
@@ -1949,6 +1984,7 @@
     if (!persistRead(next)) return false;
     state.read = next;
     updateReadDom(id);
+    renderUnread();
     try { if (window.NexaSync && window.NexaSync.emit) window.NexaSync.emit(LS.read); } catch (e) {}
     return true;
   }
@@ -2095,11 +2131,63 @@
     renderFeed();
     saveFilters();
   }
+  /* 066-F: 안읽음만 보기 — 읽음 기록(nexa:feed:read:v1) 기준, 관심 게임 필터와 독립 */
+  function unreadCount() {
+    var n = 0;
+    ITEMS.forEach(function (it) { if (!isRead(it.id)) n += 1; });
+    return n;
+  }
+  function renderUnread() {
+    var btn = $("unread-toggle"), nEl = $("unread-n"), bulk = $("feed-bulk-read");
+    if (btn) btn.setAttribute("aria-pressed", state.unreadOnly ? "true" : "false");
+    if (nEl) nEl.textContent = unreadCount() + "개";
+    if (bulk) {
+      var left = (state.displayedIds || []).filter(function (id) { return !isRead(id); }).length;
+      bulk.disabled = left === 0;
+      bulk.textContent = left ? "보이는 항목 모두 읽음 (" + left + ")" : "보이는 항목 모두 읽음";
+    }
+  }
+  function toggleUnread() {
+    state.unreadOnly = !state.unreadOnly;
+    renderFeed();
+    saveFilters();
+  }
+  function markVisibleRead() {
+    var ids = (state.displayedIds || []).filter(function (id) { return !isRead(id); });
+    if (!ids.length) return 0;
+    var prev = copyReadState();
+    var next = copyReadState();
+    var now = new Date().getTime();
+    ids.forEach(function (id) { next[id] = now; });
+    if (!persistRead(next)) return 0;   /* 실패: 기존 상태·화면 유지 */
+    state.read = next;
+    state.bulkUndo = prev;
+    renderFeed();
+    var note = $("feed-read-note");
+    if (note) {
+      note.hidden = false;
+      note.innerHTML = esc(ids.length + "개를 읽음으로 표시했어요.") +
+        '<button type="button" class="fd-undo-btn" onclick="undoBulkRead()">되돌리기</button>';
+    }
+    try { if (window.NexaSync && window.NexaSync.emit) window.NexaSync.emit(LS.read); } catch (e) {}
+    return ids.length;
+  }
+  function undoBulkRead() {
+    if (!state.bulkUndo) return false;
+    if (!persistRead(state.bulkUndo)) return false;
+    state.read = state.bulkUndo;
+    state.bulkUndo = null;
+    renderFeed();
+    setReadNote(true);
+    try { if (window.NexaSync && window.NexaSync.emit) window.NexaSync.emit(LS.read); } catch (e) {}
+    return true;
+  }
   function resetFilters(includeTab) {
     state.game = "all";
     state.type = "all";
     state.q = "";
     state.favOnly = false;
+    state.unreadOnly = false;
     if (includeTab) state.tab = "all";
     syncSearchUI();
     syncTabs();
@@ -2142,6 +2230,9 @@
   window.setQuery = setQuery;
   window.clearSearch = clearSearch;
   window.toggleFavs = toggleFavs;
+  window.toggleUnread = toggleUnread;
+  window.markVisibleRead = markVisibleRead;
+  window.undoBulkRead = undoBulkRead;
   window.resetFilters = resetFilters;
 
   window.__NEXAFEED__ = {
@@ -2198,6 +2289,7 @@
         type: state.type,
         q: state.q,
         favOnly: state.favOnly,
+        unreadOnly: state.unreadOnly,
         summary: state.summary
       };
     },
@@ -2207,6 +2299,10 @@
     setQuery: setQuery,
     clearSearch: clearSearch,
     toggleFavs: toggleFavs,
+    toggleUnread: toggleUnread,
+    markVisibleRead: markVisibleRead,
+    undoBulkRead: undoBulkRead,
+    unreadCount: unreadCount,
     resetFilters: resetFilters,
     refreshInterestFromStorage: refreshInterestFromStorage,
     getNewIds: function () { return Object.keys(state.newIds); },

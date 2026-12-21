@@ -21,6 +21,7 @@ import os
 import re
 import sys
 from datetime import date
+from email.utils import parsedate_to_datetime
 from html.parser import HTMLParser
 from pathlib import Path
 from xml.etree import ElementTree
@@ -214,6 +215,9 @@ def check_extra_apps(site: "builder.Site") -> None:
             errors.append(f"{rel}: og:image 가 사이트 주소를 가리키지 않음")
         if not re.search(r'<meta name="twitter:image" content="' + re.escape(ORIGIN) + r'/[^"]+"', raw):
             errors.append(f"{rel}: twitter:image 없음 (058-B)")
+        for name in ("twitter:title", "twitter:description"):
+            if f'<meta name="{name}" content="' not in raw:
+                errors.append(f"{rel}: {name} 없음 (066-G)")
         desc = re.search(r'<meta name="description" content="([^"]+)"', raw)
         if desc and len(desc.group(1)) > 200:
             errors.append(f"{rel}: meta description {len(desc.group(1))}자 — 200자 이하로 줄일 것 (058-B)")
@@ -606,6 +610,79 @@ def check_freshness(site: "builder.Site") -> None:
                             f"(updated_at {str(game.meta.get('updated_at'))[:10]})")
 
 
+def check_seo_uniqueness(site: "builder.Site") -> None:
+    """066-G: sitemap 등재 페이지의 title/description 중복·고아·날짜 정합 가드.
+
+    065-G가 관련글 분산과 방치 경고를 맡았고, 여기는 그 다음 구멍입니다:
+    중복 메타(검색 결과에서 서로 경쟁), canonical≠og:url, 내부 링크를
+    하나도 못 받는 등재 페이지, 미래 lastmod, Article dateModified와
+    sitemap lastmod 불일치. 전부 현재 데이터는 통과하는 회귀 방지용입니다.
+    """
+    sitemap = DIST / "sitemap.xml"
+    if not sitemap.exists():
+        return  # check_sitemap이 이미 오류를 냅니다.
+    try:
+        tree = ElementTree.parse(sitemap)
+    except ElementTree.ParseError:
+        return
+    ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+    lastmod: dict[str, str] = {}
+    for url in tree.getroot().findall("s:url", ns):
+        loc = (url.findtext("s:loc", "", ns) or "").strip()
+        mod = (url.findtext("s:lastmod", "", ns) or "").strip()
+        if loc:
+            lastmod[loc] = mod
+        try:
+            mod_date = date.fromisoformat(mod[:10])
+        except ValueError:
+            errors.append(f"sitemap.xml: {loc} lastmod 형식 오류 → {mod!r} (066-G)")
+            continue
+        try:
+            build_day = date.fromisoformat(str(site.build_date)[:10])
+        except ValueError:
+            build_day = None
+        if build_day and mod_date > build_day:
+            errors.append(f"sitemap.xml: {loc} lastmod가 미래({mod}) (066-G)")
+
+    titles: dict[str, str] = {}
+    descs: dict[str, str] = {}
+    inbound: dict[str, int] = {loc: 0 for loc in lastmod}
+    for path in sorted(DIST.rglob("*.html")):
+        raw = read(path)
+        rel = path.relative_to(DIST).as_posix()
+        canonical_m = re.search(r'<link rel="canonical" href="([^"]+)"', raw)
+        canonical = canonical_m.group(1) if canonical_m else ""
+        # 내부 링크 수신 수 (자기 페이지 링크 제외)
+        for href in re.findall(r'href="(/[^"]*)"', raw):
+            target = ORIGIN + href.split("#")[0].split("?")[0]
+            if target in inbound and target != canonical:
+                inbound[target] += 1
+        if canonical not in lastmod or 'name="robots" content="noindex' in raw:
+            continue
+        title_m = re.search(r"<title>([^<]+)</title>", raw)
+        desc_m = re.search(r'<meta name="description" content="([^"]+)"', raw)
+        og_url_m = re.search(r'<meta property="og:url" content="([^"]+)"', raw)
+        if og_url_m and og_url_m.group(1) != canonical:
+            errors.append(f"{rel}: og:url이 canonical과 다름 (066-G)")
+        for label, match, seen in (("title", title_m, titles),
+                                   ("description", desc_m, descs)):
+            if not match:
+                continue
+            value = html_lib.unescape(match.group(1)).strip()
+            if value in seen:
+                errors.append(f"{rel}: {label} 중복 — {seen[value]}와 같음 (066-G)")
+            else:
+                seen[value] = rel
+        modified_m = re.search(r'"dateModified":\s*"([^"]+)"', raw)
+        if modified_m and lastmod.get(canonical) != modified_m.group(1)[:10]:
+            errors.append(
+                f"{rel}: Article dateModified({modified_m.group(1)[:10]})와 "
+                f"sitemap lastmod({lastmod.get(canonical)}) 불일치 (066-G)")
+    for loc, count in sorted(inbound.items()):
+        if count == 0:
+            errors.append(f"SEO: sitemap 등재 페이지가 내부 링크 0개(고아) → {loc} (066-G)")
+
+
 def check_feed() -> None:
     path = DIST / "feed.xml"
     if not path.exists():
@@ -621,10 +698,44 @@ def check_feed() -> None:
     items = tree.getroot().findall("./channel/item")
     if not items:
         errors.append("feed.xml 에 item 이 없음")
+    # 066-G: RSS 날짜는 RFC 822, 최신순, guid 유일 — 리더 신선도 정렬의 전제.
+    atom = {"atom": "http://www.w3.org/2005/Atom"}
+    self_link = tree.getroot().find("./channel/atom:link[@rel='self']", atom)
+    if self_link is None or not (self_link.get("href") or "").endswith("/feed.xml"):
+        errors.append("feed.xml: atom:link rel=self 없음/불일치 (066-G)")
+
+    def rfc822(value: str, label: str):
+        try:
+            parsed = parsedate_to_datetime(value)
+        except (TypeError, ValueError):
+            errors.append(f"feed.xml: {label}가 RFC 822 날짜가 아님 → {value!r} (066-G)")
+            return None
+        if parsed is None or parsed.tzinfo is None:
+            errors.append(f"feed.xml: {label}에 시간대가 없음 → {value!r} (066-G)")
+            return None
+        return parsed
+
+    rfc822((tree.getroot().findtext("./channel/lastBuildDate") or "").strip(),
+           "lastBuildDate")
+    guids: list[str] = []
+    pub_dates = []
     for item in items:
         link = (item.findtext("link") or "").strip()
         if not link.startswith(("http://", "https://")):
             errors.append(f"feed.xml: item link 가 절대 주소가 아님 → {link!r}")
+        guid = (item.findtext("guid") or "").strip()
+        if not guid:
+            errors.append(f"feed.xml: guid 없는 item → {link!r} (066-G)")
+        guids.append(guid)
+        pub = (item.findtext("pubDate") or "").strip()
+        if pub:
+            parsed = rfc822(pub, "pubDate")
+            if parsed:
+                pub_dates.append(parsed)
+    if len(guids) != len(set(guids)):
+        errors.append("feed.xml: guid 중복 (066-G)")
+    if pub_dates != sorted(pub_dates, reverse=True):
+        errors.append("feed.xml: item이 최신순이 아님 (066-G)")
 
 
 def check_robots_headers() -> None:
@@ -1104,6 +1215,7 @@ def main() -> int:
     check_sitemap(site, pages)
     check_faq_visible()
     check_freshness(site)
+    check_seo_uniqueness(site)
     check_feed()
     check_robots_headers()
     check_verification_files()

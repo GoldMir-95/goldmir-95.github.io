@@ -103,7 +103,8 @@
           data-label-count="{{SEARCH_COUNT}}"
           data-label-filter-all="{{SEARCH_FILTER_ALL}}"
           data-label-remove-recent="{{SEARCH_REMOVE_RECENT}}"
-          data-cat-labels="{{SEARCH_CAT_LABELS}}">
+          data-cat-labels="{{SEARCH_CAT_LABELS}}"
+          data-actions="{{SEARCH_ACTIONS}}">
       <label class="visually-hidden" for="q-overlay">{{SEARCH_LABEL}}</label>
       <div class="quick-search-field">
         <span class="quick-search-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
@@ -119,6 +120,7 @@
         <p class="quick-search-status" data-search-status hidden>{{SEARCH_LOADING}}</p>
         <ul class="quick-search-list" id="q-overlay-results" role="listbox" aria-label="{{SEARCH_RESULTS_LABEL}}" data-search-results></ul>
         <p class="quick-search-empty" data-search-empty hidden>{{SEARCH_EMPTY}}</p>
+        <p class="quick-search-keys" aria-hidden="true">{{SEARCH_KEYS_HINT}}</p>
       </div>
     </form>
   </div>

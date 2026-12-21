@@ -412,6 +412,19 @@
   .cal-jump button:hover { background: var(--gold-soft); }
   .cal-jump button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
   .cal-jump .cal-jump-note { font-size: 11.5px; color: var(--text-3); }
+  /* 066-F: .ics 내보내기 줄 */
+  .cal-export { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin: 0 0 10px; }
+  .cal-export-label { font-size: 12px; font-weight: 800; color: var(--text-2); }
+  .cal-export button {
+    padding: 4px 11px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--line-2); background: var(--gold-soft);
+    color: var(--gold-2); font-size: 12px; font-weight: 800;
+  }
+  .cal-export button:hover { border-color: var(--gold); }
+  .cal-export button[disabled] { opacity: .55; cursor: not-allowed; }
+  .cal-export button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .cal-export-alarm { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--text-2); cursor: pointer; }
+  .cal-export .cal-export-note { font-size: 11.5px; color: var(--text-3); }
   .day-group.is-flash { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 12px; }
   .day-group { scroll-margin-top: calc(var(--nx-header-h, 64px) + var(--nx-tabbar-h, 46px) + 14px); }
 </style>
@@ -497,6 +510,12 @@
           <button type="button" onclick="jumpToDay('weekend')">이번 주말</button>
           <button type="button" onclick="jumpToDay('next')">다음 일정</button>
           <span class="cal-jump-note" id="cal-jump-note" role="status" aria-live="polite"></span>
+        </div>
+        <div class="cal-export" role="group" aria-label="내 캘린더로 가져가기">
+          <span class="cal-export-label">내 캘린더로</span>
+          <button type="button" id="cal-ics-btn" onclick="downloadIcs()">보이는 다가오는 일정 .ics 받기</button>
+          <label class="cal-export-alarm"><input type="checkbox" id="cal-ics-alarm" checked> 하루 전 알림 포함</label>
+          <span class="cal-export-note" id="cal-ics-note" role="status" aria-live="polite">구글·애플·아웃룩 캘린더에 한 번에 넣을 수 있어요. 게임 필터가 그대로 적용돼요.</span>
         </div>
         <div id="upcoming"></div>
         <noscript>
@@ -1122,6 +1141,100 @@
     return "https://calendar.google.com/calendar/render?" + params.join("&");
   }
 
+  /* 066-F: 보이는 다가오는 일정을 .ics 한 파일로 내보내기 (서버 전송 없음, 브라우저에서 생성).
+     시각 있는 일정은 Asia/Seoul, 날짜만 있는 일정은 종일(DATE)로 넣고,
+     하루 전 알림(VALARM)은 체크박스로 켜고 끌 수 있습니다. */
+  function icsEscape(s) {
+    return String(s == null ? "" : s)
+      .replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,")
+      .replace(/\r\n|\n|\r/g, "\\n");
+  }
+  function icsUtf8Len(ch) {
+    var c = ch.charCodeAt(0);
+    return c < 128 ? 1 : c < 2048 ? 2 : 3;
+  }
+  /* RFC 5545: 한 줄 75옥텟 이하, 넘치면 CRLF+공백으로 접기 (한글 3옥텟 계산) */
+  function icsFold(line) {
+    var out = "", bytes = 0;
+    for (var i = 0; i < line.length; i++) {
+      var b = icsUtf8Len(line[i]);
+      if (bytes + b > 73) { out += "\r\n "; bytes = 1; }
+      out += line[i]; bytes += b;
+    }
+    return out;
+  }
+  function icsStamp(d) {
+    function p(n) { return (n < 10 ? "0" : "") + n; }
+    return d.getUTCFullYear() + p(d.getUTCMonth() + 1) + p(d.getUTCDate()) + "T" +
+      p(d.getUTCHours()) + p(d.getUTCMinutes()) + p(d.getUTCSeconds()) + "Z";
+  }
+  function buildIcs(events, withAlarm, now) {
+    var stamp = icsStamp(now || new Date());
+    var lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//NEXA//Game Calendar//KO",
+      "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "X-WR-CALNAME:NEXA 게임 일정"];
+    (events || []).forEach(function (ev) {
+      var startD = toDate(ev.start);
+      lines.push("BEGIN:VEVENT");
+      lines.push("UID:" + ev.id + "@nexa-calendar");
+      lines.push("DTSTAMP:" + stamp);
+      if (hasTime(ev.start)) {
+        var endD = ev.end ? toDate(ev.end) : new Date(startD.getTime() + 3600000);
+        if (endD.getTime() <= startD.getTime()) endD = new Date(startD.getTime() + 3600000);
+        lines.push("DTSTART;TZID=Asia/Seoul:" + compactDT(startD));
+        lines.push("DTEND;TZID=Asia/Seoul:" + compactDT(endD));
+      } else {
+        var endDay = ev.end ? new Date(toDate(ev.end).getTime() + 86400000)
+                            : new Date(startD.getTime() + 86400000);
+        lines.push("DTSTART;VALUE=DATE:" + compactDate(startD));
+        lines.push("DTEND;VALUE=DATE:" + compactDate(endDay));
+      }
+      lines.push("SUMMARY:" + icsEscape("[게임] " + ev.title));
+      lines.push("DESCRIPTION:" + icsEscape((ev.note || "") + "\n\nNEXA 게임 캘린더" + (ev.src ? " · " + ev.src : "")));
+      lines.push("LOCATION:" + icsEscape(GAMES[ev.g] ? GAMES[ev.g].label : ev.g));
+      if (ev.src) lines.push("URL:" + ev.src);
+      if (withAlarm) {
+        lines.push("BEGIN:VALARM", "ACTION:DISPLAY",
+          "DESCRIPTION:" + icsEscape("[게임] " + ev.title), "TRIGGER:-P1D", "END:VALARM");
+      }
+      lines.push("END:VEVENT");
+    });
+    lines.push("END:VCALENDAR");
+    return lines.map(icsFold).join("\r\n") + "\r\n";
+  }
+  function renderIcsBtn() {
+    var btn = document.getElementById("cal-ics-btn");
+    if (!btn) return;
+    var n = upcomingEvents().length;
+    btn.disabled = n === 0;
+    btn.textContent = n ? "보이는 다가오는 일정 " + n + "건 .ics 받기" : "내보낼 다가오는 일정 없음";
+  }
+  window.downloadIcs = function () {
+    var events = upcomingEvents();
+    var note = document.getElementById("cal-ics-note");
+    if (!events.length) {
+      if (note) note.textContent = "내보낼 다가오는 일정이 없어요. 게임 필터를 확인해 주세요.";
+      return 0;
+    }
+    var alarmEl = document.getElementById("cal-ics-alarm");
+    var text = buildIcs(events, !alarmEl || alarmEl.checked !== false, new Date());
+    try {
+      var blob = new Blob([text], { type: "text/calendar;charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "nexa-game-calendar.ics";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    } catch (e) {
+      if (note) note.textContent = "파일을 만들지 못했어요. 브라우저 다운로드 설정을 확인해 주세요.";
+      return 0;
+    }
+    if (note) note.textContent = events.length + "건을 .ics 파일로 받았어요. 캘린더 앱에서 가져오기로 열어 주세요.";
+    return events.length;
+  };
+
   /* ------------------------------------------------------------ 출력 도우미 */
   function esc(s) {
     return String(s == null ? "" : s)
@@ -1261,6 +1374,7 @@
     document.getElementById("past-list").innerHTML = past.length
       ? '<ul class="ev-list">' + past.map(function (ev) { return eventRow(ev, true); }).join("") + '</ul>'
       : '<p class="empty-line">지난 일정이 없습니다.</p>';
+    renderIcsBtn();
   }
 
   /* ------------------------------------------------------------ 이번 주에 먼저 할 것
@@ -1764,7 +1878,9 @@
         };
       });
     },
-    staleRule: { codeDays: CAL_STALE_DAYS_CODE, otherDays: CAL_STALE_DAYS_OTHER }
+    staleRule: { codeDays: CAL_STALE_DAYS_CODE, otherDays: CAL_STALE_DAYS_OTHER },
+    buildIcs: buildIcs,
+    upcomingCount: function () { return upcomingEvents().length; }
   };
 
   /* ------------------------------------------------------------ 시작 */

@@ -691,6 +691,10 @@
   .my-launch-list a.is-sel { color: var(--gold-2); border-color: var(--line-2); background: var(--gold-soft); }
   .my-launch-list .my-launch-star { color: var(--gold-2); font-size: 11.5px; }
   .my-launch-empty { font-size: 12.5px; color: var(--text-3); }
+  /* 066-F: 오늘 요약 한 줄 + 복사 */
+  .my-today { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
+  .my-today-line { flex: 1 1 240px; font-size: 12.5px; line-height: 1.6; color: var(--text-2); }
+  .my-today-line b { color: var(--gold-2); }
 
   /* 067-E: 최근 본 게임 · 최근 검색 큰 카드 — 누르면 이동, ×로 개별 삭제(터치 44px) */
   .my-recent-card .nx-cb { display: grid; gap: 16px; }
@@ -884,6 +888,19 @@
                  placeholder="예: 명조, 캘린더, 코드" aria-label="게임·도구 바로 이동 검색">
           <ul class="my-launch-list" id="my-launch-list"></ul>
           <p class="my-launch-empty" id="my-launch-empty" hidden>맞는 게임·도구가 없습니다.</p>
+        </div>
+      </section>
+
+      <!-- 066-F: 오늘 요약 — 숙제·코드·일정을 한 줄로 보고 그대로 복사해 공유 -->
+      <section class="nx-card">
+        <div class="nx-ch">
+          <h2>오늘 요약</h2>
+          <small id="my-today-date">—</small>
+          <span class="nx-sp">복사해서 메모·채팅에 붙여넣기</span>
+        </div>
+        <div class="nx-cb my-today">
+          <p class="my-today-line" id="my-today-line">불러오는 중…</p>
+          <button type="button" class="my-btn" id="my-today-copy" onclick="copyTodaySummary()">오늘 요약 복사</button>
         </div>
       </section>
 
@@ -4005,8 +4022,76 @@
     });
   }
 
+  /* 066-F: 오늘 요약 — 기존 숙제·코드·일정 계산을 재사용해 공유용 텍스트로 만듭니다.
+     최근 방문 기록은 읽지도 바꾸지도 않습니다. */
+  function remainingTaskLabels(limit) {
+    var out = [], total = 0;
+    enabledTaskGames().forEach(function (slug) {
+      var def = TASKS[slug];
+      [["d", def.daily || [], "일일"], ["w", def.weekly || [], "주간"]].forEach(function (grp) {
+        grp[1].forEach(function (item) {
+          if (isTaskDone(grp[0], slug + ":" + item.k)) return;
+          total += 1;
+          if (out.length < limit) out.push(def.label + " " + grp[2] + " · " + item.t);
+        });
+      });
+    });
+    return { list: out, total: total };
+  }
+  function todaySummaryText() {
+    var totals = taskTotals();
+    var left = remainingTaskLabels(5);
+    var codes = unusedCodes("all").slice().sort(function (a, b) {
+      var da = a.dd === null || a.dd === undefined ? 9999 : a.dd;
+      var db = b.dd === null || b.dd === undefined ? 9999 : b.dd;
+      return da - db;
+    });
+    var events = upcomingEvents(7).slice(0, 3);
+    var lines = ["[NEXA 오늘 요약 " + kstDayString(new Date()) + " KST]"];
+    lines.push("숙제: " + totals.text + " (" + totals.detailText + ")");
+    if (left.total) {
+      lines.push("남은 숙제: " + left.list.join(" / ") +
+        (left.total > left.list.length ? " 외 " + (left.total - left.list.length) + "개" : ""));
+    } else if (totals.total) {
+      lines.push("남은 숙제: 없음 — 모두 완료");
+    }
+    lines.push("안 쓴 공식 확인 코드: " + codes.length + "개" +
+      (codes.length ? " (임박순 " + codes.slice(0, 3).map(function (x) {
+        return x.c.code + " " + codeDdayText(x.info);
+      }).join(", ") + ")" : ""));
+    lines.push("7일 안 일정: " + (events.length ? events.map(function (x) {
+      return String(x.ev.start).slice(5, 10).replace("-", "/") + " " + (x.ev.short || x.ev.title);
+    }).join(" / ") : "없음"));
+    lines.push("즐겨찾기 게임: " + state.favs.length + "개");
+    return lines.join("\n");
+  }
+  function renderTodaySummary() {
+    var line = $("my-today-line"), date = $("my-today-date");
+    if (date) date.textContent = kstDayString(new Date()) + " KST";
+    if (!line) return;
+    var totals = taskTotals();
+    var codes = unusedCodes("all").length;
+    var events = upcomingEvents(7).length;
+    line.innerHTML = "숙제 <b>" + totals.done + "/" + totals.total + "</b> 완료 · 남은 <b>" + totals.left +
+      "개</b> · 안 쓴 코드 <b>" + codes + "개</b> · 7일 안 일정 <b>" + events + "건</b>";
+  }
+  window.copyTodaySummary = function () {
+    var text = todaySummaryText();
+    var done = function () { showToast("오늘 요약을 복사했습니다."); };
+    var fail = function () { showToast("복사하지 못했습니다. 브라우저 복사 권한을 확인해 주세요."); };
+    try {
+      if (navigator && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function () { legacyCopy(text, done, fail); });
+        return text;
+      }
+    } catch (e) {}
+    legacyCopy(text, done, fail);
+    return text;
+  };
+
   function renderAll() {
     renderLaunch();
+    renderTodaySummary();
     renderKpis();
     renderStrip();
     renderFavs();
@@ -5926,6 +6011,7 @@
 
   /* 테스트·검증용 최소 API (값을 바꾸지 않고 읽기/단일 저장 함수 호출만 노출) */
   window.__NEXAMY__ = {
+    todaySummaryText: todaySummaryText,
     setTaskDone: setTaskDone,
     getTasks: function () { return state.tasks; },
     getCodesUsed: function () { return state.codesUsed; }
