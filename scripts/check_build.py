@@ -15,10 +15,12 @@
 """
 from __future__ import annotations
 
+import html as html_lib
 import json
 import os
 import re
 import sys
+from datetime import date
 from html.parser import HTMLParser
 from pathlib import Path
 from xml.etree import ElementTree
@@ -525,6 +527,85 @@ def check_sitemap(site: "builder.Site", pages: list[dict]) -> None:
             errors.append(f"sitemap.xml: {loc} lastmod 없음")
 
 
+def check_faq_visible() -> None:
+    """065-G: FAQPage JSON-LD 질문은 화면에도 같은 문장으로 있어야 합니다.
+
+    062-B에서 화면에 없던 FAQ를 렌더링해 맞췄는데, 검사 없이는 다시
+    어긋나도 모릅니다(구조화 데이터가 화면에 없는 내용을 주장하면
+    검색엔진 신뢰·리치 결과 자격을 잃습니다). 페이지당 FAQPage는 1개만.
+    """
+    for path in sorted(DIST.rglob("*.html")):
+        raw = read(path)
+        if "FAQPage" not in raw:
+            continue
+        rel = path.relative_to(DIST).as_posix()
+        questions: list[str] = []
+        faq_nodes = 0
+        for block in re.findall(r'<script type="application/ld\+json">(.*?)</script>',
+                                raw, re.S):
+            try:
+                payload = json.loads(block)
+            except ValueError:
+                continue  # JSON-LD 파싱 오류는 check_html_shell 쪽에서 잡습니다.
+            nodes = payload.get("@graph") if isinstance(payload, dict) else None
+            for node in nodes if isinstance(nodes, list) else [payload]:
+                if isinstance(node, dict) and node.get("@type") == "FAQPage":
+                    faq_nodes += 1
+                    questions += [str(e.get("name") or "")
+                                  for e in node.get("mainEntity") or []
+                                  if isinstance(e, dict)]
+        if faq_nodes > 1:
+            errors.append(f"{rel}: FAQPage JSON-LD가 {faq_nodes}개 — 1개로 합칠 것")
+        visible = html_lib.unescape(re.sub(
+            r'<script type="application/ld\+json">.*?</script>', "", raw, flags=re.S))
+        for question in questions:
+            if question and question not in visible:
+                errors.append(f"{rel}: FAQPage 질문이 화면에 없음 → {question[:60]}")
+
+
+def check_freshness(site: "builder.Site") -> None:
+    """065-G: 데이터 신선도 가드 — 오래 방치된 허브·가이드를 경고로 표면화.
+
+    날짜를 오늘로 속이지 않습니다(sitemap lastmod 정직성, 062-B). 대신
+    기준일을 넘기면 검사가 실패해 갱신 여부를 결정하게 합니다.
+    독립 허브(패치·쿠폰 중심)는 21일, 가이드·출시 전 게임은 45일.
+    """
+    try:
+        today = date.fromisoformat(str(site.build_date)[:10])
+    except ValueError:
+        return
+
+    def age_days(value: object) -> int | None:
+        try:
+            return (today - date.fromisoformat(str(value or "")[:10])).days
+        except ValueError:
+            return None
+
+    for slug, meta in sorted(site.apps_meta.items()):
+        age = age_days(meta.get("updated"))
+        if age is None:
+            warnings.append(f"신선도: data/apps.json {slug} updated 날짜 없음/형식 오류")
+        elif age < 0:
+            errors.append(f"신선도: data/apps.json {slug} updated가 미래({meta.get('updated')})")
+        elif age > 21:
+            warnings.append(f"신선도: {slug} 허브가 {age}일째 미갱신"
+                            f"(updated {meta.get('updated')}) — 갱신하거나 날짜 근거를 남길 것")
+    for guide in site.guides:
+        age = age_days(guide.updated_at)
+        if age is not None and age > 45:
+            warnings.append(f"신선도: 가이드 {guide.slug}가 {age}일째 미갱신"
+                            f"(updated {guide.updated_at}) — 출처 재확인 필요")
+        verified = [str(s.get("verified_at") or "") for s in guide.sources]
+        if verified and max(verified) > str(guide.updated_at)[:10]:
+            errors.append(f"신선도: 가이드 {guide.slug} 출처 확인일({max(verified)})이 "
+                          f"글 갱신일({guide.updated_at})보다 늦음 — updated_at을 맞출 것")
+    for game in site.games:
+        age = age_days(game.meta.get("updated_at"))
+        if age is not None and age > 45:
+            warnings.append(f"신선도: 게임 {game.slug} 메타가 {age}일째 미갱신"
+                            f"(updated_at {str(game.meta.get('updated_at'))[:10]})")
+
+
 def check_feed() -> None:
     path = DIST / "feed.xml"
     if not path.exists():
@@ -1021,6 +1102,8 @@ def main() -> int:
     check_genres(site)
     check_game_pages(site)
     check_sitemap(site, pages)
+    check_faq_visible()
+    check_freshness(site)
     check_feed()
     check_robots_headers()
     check_verification_files()

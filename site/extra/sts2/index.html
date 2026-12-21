@@ -409,6 +409,35 @@
       linear-gradient(160deg, #ffffff, var(--panel-2) 84%);
   }
   html[data-theme="light"] .st-titleplate-mark { color: var(--gold-2); }
+  :root { --e65-card: var(--panel-2); }
+  /* 065-E 빠른 진입 카드 · 검색줄 (밝은 심플, 글 짧게) */
+  .e65-quick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 14px; max-width: 720px; }
+  .e65-q { display: flex; align-items: center; gap: 8px; text-align: left; cursor: pointer;
+    padding: 11px 13px; border-radius: 14px; border: 1px solid var(--line-2);
+    background: var(--e65-card); color: var(--text); font: inherit; }
+  .e65-q:hover { border-color: var(--gold); }
+  .e65-q b { display: block; font-size: 13.5px; letter-spacing: -.01em; }
+  .e65-q small { display: block; margin-top: 1px; font-size: 11.5px; color: var(--text-2); }
+  .e65-q .e65-arr { margin-left: auto; font-size: 15px; font-weight: 800; color: var(--gold); }
+  .e65-search { display: flex; align-items: center; gap: 7px; padding: 10px 14px 0; }
+  .e65-search input { flex: 1 1 auto; min-width: 0; padding: 9px 13px; border-radius: 999px;
+    border: 1px solid var(--line-2); background: var(--e65-card); color: var(--text);
+    font: inherit; font-size: 13px; }
+  .e65-search input:focus { outline: 2px solid var(--gold); outline-offset: 1px; }
+  .e65-clear { flex: none; padding: 7px 12px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--line-2); background: transparent; color: var(--text-2);
+    font: inherit; font-size: 12px; font-weight: 700; }
+  .e65-clear:hover { color: var(--text); border-color: var(--gold); }
+  .e65-empty { padding: 22px 14px; text-align: center; color: var(--text-2); font-size: 13px; }
+  .e65-empty .e65-clear { margin-top: 9px; }
+  @media (max-width: 640px) { .e65-quick { grid-template-columns: 1fr; } .e65-q { padding: 10px 12px; } }
+
+  .e65-search { padding: 0 0 10px; }
+  .e65-types { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; padding-bottom: 10px; }
+  .e65-types .e65-tlabel { font-size: 11.5px; font-weight: 800; color: var(--text-3); margin-right: 2px; }
+  .e65-kw summary { cursor: pointer; font-size: 13px; font-weight: 800; color: var(--text); padding: 2px 0 8px; }
+  .e65-kw summary small { display: block; margin-top: 2px; font-size: 11.5px; font-weight: 600; color: var(--text-2); }
+  #card-count { margin: 0 0 8px; font-size: 12px; color: var(--text-2); }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -460,6 +489,7 @@
         <p>2026년 3월 5일 얼리액세스로 돌아온 첨탑. 정식 v0.111.1 기준 캐릭터 5명에 베타 전용 <b>더 풀</b>까지 6명의
         핵심 카드·전용 유물 정리, 아키타입 덱 빌더, 3막 보스와 승천 10단계, 패치 타임라인을 한 페이지에 모았습니다.</p>
       </details>
+      <div class="e65-quick" data-065e="quick" aria-label="빠른 진입"><button type="button" class="e65-q" onclick="setTab('guide');document.getElementById('main').scrollIntoView({behavior:'smooth'})"><span><b>처음이면 초보 가이드</b><small>첫 판 · 덱 방향 · 10분 루틴</small></span><span class="e65-arr" aria-hidden="true">›</span></button><button type="button" class="e65-q" onclick="setTab('builds');document.getElementById('main').scrollIntoView({behavior:'smooth'})"><span><b>덱 빌드</b><small>아키타입 · 핵심 카드 조합</small></span><span class="e65-arr" aria-hidden="true">›</span></button><button type="button" class="e65-q" onclick="setTab('patch');document.getElementById('main').scrollIntoView({behavior:'smooth'})"><span><b>패치 · 팁</b><small>v0.115.0 베타 · 막·보스</small></span><span class="e65-arr" aria-hidden="true">›</span></button></div>
       <div class="nx-kpis">
         <div><b>6</b><span>캐릭터</span></div>
         <div><b>3</b><span>막</span></div>
@@ -511,6 +541,8 @@
           <small>카드에 적히는 말의 뜻</small>
         </div>
         <div class="nx-cb">
+          <details class="e65-kw" data-065e="kw">
+            <summary>키워드 9개 펼쳐 보기<small>Block · 취약 · 소진 · 독 · 별 — 카드 문구 읽는 법</small></summary>
           <div class="st-tip-grid">
             <div class="st-tip"><b>Block · 취약 · 약화</b><p>Block은 다음 턴까지 피해를 막습니다. 취약(Vulnerable)은 받는 피해를 50% 늘리고(Paper Phrog 보유 시 75%), 약화(Weak)는 주는 피해를 25% 줄입니다.</p></div>
             <div class="st-tip"><b>힘 · 민첩</b><p>힘(Strength)은 공격마다 피해를, 민첩(Dexterity)은 블록 카드의 블록량을 올립니다. 둘 다 턴이 지나도 유지됩니다.</p></div>
@@ -522,6 +554,7 @@
             <div class="st-tip"><b>Channel · Evoke · Focus</b><p>오브를 채널하면 슬롯에 들어가고, 슬롯이 가득 차면 오른쪽 오브가 에보크되며 더 강한 효과를 냅니다. 집중(Focus)은 오브 수치를 올립니다(플라즈마 제외).</p></div>
             <div class="st-tip"><b>Aim · Impaled <span class="nx-tag nx-tag--wait">베타</span></b><p>더 플의 화살은 적에게 박히면(Impaled) 회수 전까지 다른 사격 카드를 쓸 수 없습니다. 조준(Aim)은 다음 사격의 피해를 올립니다.</p></div>
           </div>
+          </details>
         </div>
       </div>
 
@@ -532,7 +565,14 @@
           <button type="button" class="nx-reset" onclick="resetTier()">전체 보기</button>
         </div>
         <div class="nx-cb">
+          <div class="e65-search" data-065e="card-search">
+            <input id="card-search" type="search" autocomplete="off" oninput="onCardSearch(this.value)"
+                   placeholder="카드명·효과 검색 — 예: Corruption, Exhaust, 블록" aria-label="카드 검색">
+            <button type="button" class="e65-clear" id="card-search-clear" onclick="resetCardFilter()" hidden>초기화</button>
+          </div>
           <div class="st-filters" id="tier-filters" role="group" aria-label="티어 필터"></div>
+          <div class="e65-types" id="type-filters" role="group" aria-label="카드 유형 필터"></div>
+          <p id="card-count" aria-live="polite"></p>
           <div class="nx-table-wrap">
             <table class="nx-table st-table">
               <thead>
@@ -943,7 +983,7 @@
     tab: 'cards',
     char: CHARS.length ? CHARS[0].id : 'ironclad',
     buildChar: CHARS.length ? CHARS[0].id : 'ironclad',
-    tier: 'all', arch: null, picks: {}
+    tier: 'all', arch: null, picks: {}, cardQuery: '', cardType: 'all'
   };
 
   var COOP = [
@@ -1065,7 +1105,7 @@
     return '<button type="button" class="st-chip' + on + '" data-' + hook + '="' + esc(c.id) + '">' +
       '<span class="st-chip-mark" aria-hidden="true" style="padding:0;overflow:hidden">' + classMark(c) + '</span>' +
       '<span class="st-chip-name">' + esc(c.ko) + beta + '</span>' +
-      '<span class="st-chip-hp">' + esc(c.hp) + '</span></button>';
+      '<span class="st-chip-hp">체력 ' + esc(c.hp) + '</span></button>';
   }
   function renderChips() {
     var box = byId('char-chips');
@@ -1168,8 +1208,31 @@
       var b = e.target.closest ? e.target.closest('[data-tier]') : null;
       if (!b) return;
       state.tier = b.getAttribute('data-tier');
-      renderTierFilters(); renderCards();
+      renderTierFilters(); renderTypeFilters(); renderCards();
     };
+  }
+  function renderTypeFilters() {
+    var box = byId('type-filters');
+    if (!box) return;
+    var opts = [['all', '전체 유형'], ['Attack', '공격 Attack'], ['Skill', '스킬 Skill'], ['Power', '파워 Power']];
+    var h = '<span class="e65-tlabel">유형</span>';
+    for (var i = 0; i < opts.length; i++) {
+      h += '<button type="button" class="st-fbtn' + (state.cardType === opts[i][0] ? ' is-on' : '') +
+        '" data-ctype="' + opts[i][0] + '" aria-pressed="' + (state.cardType === opts[i][0]) + '">' + opts[i][1] + '</button>';
+    }
+    box.innerHTML = h;
+    box.onclick = function (e) {
+      var b = e.target.closest ? e.target.closest('[data-ctype]') : null;
+      if (!b) return;
+      state.cardType = b.getAttribute('data-ctype');
+      renderTypeFilters(); renderCards();
+    };
+  }
+  function onCardSearch(v) { state.cardQuery = v || ''; renderCards(); }
+  function resetCardFilter() {
+    state.cardQuery = ''; state.cardType = 'all'; state.tier = 'all';
+    var inp = byId('card-search'); if (inp) inp.value = '';
+    renderTierFilters(); renderTypeFilters(); renderCards();
   }
   function renderCards() {
     var c = findChar(state.char);
@@ -1177,9 +1240,12 @@
     if (!c || !body) return;
     var rows = '';
     var n = 0;
+    var q = (state.cardQuery || '').toLowerCase().replace(/\s+/g, '');
     for (var i = 0; i < c.cards.length; i++) {
       var d = c.cards[i];
       if (state.tier !== 'all' && d.t !== state.tier) continue;
+      if (state.cardType !== 'all' && d.k !== state.cardType) continue;
+      if (q && (d.n + ' ' + d.k + ' ' + d.r + ' ' + d.d).toLowerCase().replace(/\s+/g, '').indexOf(q) < 0) continue;
       n++;
       rows += '<tr>' +
         '<td><span class="st-tier t-' + esc(d.t === '-' ? 'X' : d.t) + '">' + esc(d.t === '-' ? '·' : d.t) + '</span></td>' +
@@ -1190,7 +1256,12 @@
         '<td class="st-cardtext">' + esc(d.d) + '</td>' +
       '</tr>';
     }
-    body.innerHTML = rows || '<tr><td colspan="6" class="st-cardtext">해당 티어의 카드가 없습니다.</td></tr>';
+    var cc = byId('card-count');
+    if (cc) cc.textContent = c.ko + ' 핵심 카드 ' + c.cards.length + '장 중 ' + n + '장 표시';
+    var cClear = byId('card-search-clear');
+    if (cClear) cClear.hidden = !(q || state.cardType !== 'all' || state.tier !== 'all');
+    body.innerHTML = rows || '<tr><td colspan="6" class="st-cardtext">조건에 맞는 카드가 없습니다. ' +
+      '<button type="button" class="e65-clear" onclick="resetCardFilter()">검색·필터 초기화</button></td></tr>';
     if (c.beta && rows) {
       body.innerHTML = '<tr><td colspan="6" class="st-cardtext" style="color:var(--text-3)">' +
         '더 플은 베타 캐릭터라 공식 패치 노트에 공개된 카드만 실었습니다. 티어 평가는 카드 풀이 정식에 들어온 뒤에 붙입니다.' +
@@ -1227,9 +1298,9 @@
     return false;
   }
   function resetTier() {
-    if (state.tier === 'all') { resetToast('이미 전체 보기입니다.'); return; }
-    confirmReset('sts2-tier', '티어 필터만 전체 보기로 바꿉니다. 덱 빌더 선택은 남습니다', function () {
-      state.tier = 'all'; renderTierFilters(); renderCards();
+    if (state.tier === 'all' && state.cardType === 'all' && !state.cardQuery) { resetToast('이미 전체 보기입니다.'); return; }
+    confirmReset('sts2-tier', '티어·유형·검색을 전체 보기로 바꿉니다. 덱 빌더 선택은 남습니다', function () {
+      resetCardFilter();
     });
   }
 
@@ -1488,6 +1559,8 @@
   window.setTab = setTab;
   window.toggleTheme = toggleTheme;
   window.resetTier = resetTier;
+  window.onCardSearch = onCardSearch;
+  window.resetCardFilter = resetCardFilter;
   window.clearPicks = clearPicks;
 
   /* ---------------- 시작 ---------------- */
@@ -1499,6 +1572,7 @@
   renderChips();
   renderSummary();
   renderTierFilters();
+  renderTypeFilters();
   renderCards();
   renderRelics();
   renderArchList();

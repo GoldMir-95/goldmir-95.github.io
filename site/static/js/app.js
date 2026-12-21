@@ -103,6 +103,13 @@
     if (event.isComposing || event.keyCode === 229 || event.which === 229) return;
     var tag = (event.target && event.target.tagName) || "";
     var typing = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (event.target && event.target.isContentEditable);
+    /* 065-A Discord/OP.GG식 빠른 진입 — Ctrl/⌘+K 는 입력 중에도 검색을 엽니다. */
+    if ((event.ctrlKey || event.metaKey) && !event.altKey &&
+        String(event.key || "").toLowerCase() === "k") {
+      event.preventDefault();
+      openSearch();
+      return;
+    }
     if (event.key === "/" && !typing) {
       event.preventDefault();
       openSearch();

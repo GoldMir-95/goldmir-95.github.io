@@ -1263,6 +1263,42 @@
   .nx-intro-more summary { cursor: pointer; font-size: 12px; font-weight: 700; color: var(--text-3, #666); padding-block: 4px; }
   .nx-intro-more summary:hover { color: var(--text-2, #444); }
   .nx-intro-more > p { margin: 4px 0 0; font-size: 12.5px; line-height: 1.65; color: var(--text-2, #444); }
+  :root { --e65-card: var(--surface-2); }
+  /* 065-E 빠른 진입 카드 · 검색줄 (밝은 심플, 글 짧게) */
+  .e65-quick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 14px; max-width: 720px; }
+  .e65-q { display: flex; align-items: center; gap: 8px; text-align: left; cursor: pointer;
+    padding: 11px 13px; border-radius: 14px; border: 1px solid var(--line-2);
+    background: var(--e65-card); color: var(--text); font: inherit; }
+  .e65-q:hover { border-color: var(--gold); }
+  .e65-q b { display: block; font-size: 13.5px; letter-spacing: -.01em; }
+  .e65-q small { display: block; margin-top: 1px; font-size: 11.5px; color: var(--text-2); }
+  .e65-q .e65-arr { margin-left: auto; font-size: 15px; font-weight: 800; color: var(--gold); }
+  .e65-search { display: flex; align-items: center; gap: 7px; padding: 10px 14px 0; }
+  .e65-search input { flex: 1 1 auto; min-width: 0; padding: 9px 13px; border-radius: 999px;
+    border: 1px solid var(--line-2); background: var(--e65-card); color: var(--text);
+    font: inherit; font-size: 13px; }
+  .e65-search input:focus { outline: 2px solid var(--gold); outline-offset: 1px; }
+  .e65-clear { flex: none; padding: 7px 12px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--line-2); background: transparent; color: var(--text-2);
+    font: inherit; font-size: 12px; font-weight: 700; }
+  .e65-clear:hover { color: var(--text); border-color: var(--gold); }
+  .e65-empty { padding: 22px 14px; text-align: center; color: var(--text-2); font-size: 13px; }
+  .e65-empty .e65-clear { margin-top: 9px; }
+  @media (max-width: 640px) { .e65-quick { grid-template-columns: 1fr; } .e65-q { padding: 10px 12px; } }
+
+  .e65-quick { margin-top: 14px; }
+  .e65-sort { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--text-2); }
+  .e65-sort select { padding: 7px 10px; border-radius: 999px; border: 1px solid var(--line-2);
+    background: var(--e65-card); color: var(--text); font: inherit; font-size: 12.5px; font-weight: 700; }
+  .e65-jump { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 4px; }
+  .e65-jump button { padding: 8px 14px; border-radius: 999px; cursor: pointer; font: inherit;
+    font-size: 12.5px; font-weight: 800; border: 1px solid var(--line-2);
+    background: var(--e65-card); color: var(--text); }
+  .e65-jump button:hover { border-color: var(--gold); }
+  .lineup-item { display: inline-flex; flex-direction: column; align-items: center; gap: 3px; width: 58px; border-radius: 14px; }
+  .e65-lname { max-width: 58px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font-size: 11.5px; font-weight: 700; color: var(--text-2); }
+  .lineup-item:hover .e65-lname { color: var(--text); }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -1352,6 +1388,7 @@
           보스 12종의 40% 내성·테너시티와 게이트 8종 임플리먼트 세트는 표 하나로 확인하고,
           막힌 임무는 이름·화면 문구·초성으로 찾으세요. 활력·천장·쿠폰은 계산기에서 바로 나옵니다.</p>
         </details>
+        <div class="e65-quick" data-065e="quick" aria-label="빠른 진입"><button type="button" class="e65-q" onclick="goTab('guides')"><span><b>처음이면 초보 가이드</b><small>시작 순서 · 가이드 9편</small></span><span class="e65-arr" aria-hidden="true">›</span></button><button type="button" class="e65-q" onclick="goTab('search')"><span><b>막힌 임무 검색</b><small>이름 · 화면 문구 · 초성</small></span><span class="e65-arr" aria-hidden="true">›</span></button><button type="button" class="e65-q" onclick="goTab('routine')"><span><b>쿠폰 · 활력 · 천장</b><small>활력 240 · 천장 100·80·50</small></span><span class="e65-arr" aria-hidden="true">›</span></button></div>
         <div class="nx-kpis">
           <div><b>2026.12.14</b><span>글로벌 출시</span></div>
           <div><b>20</b><span>캐릭터</span></div>
@@ -1379,45 +1416,45 @@
       <p class="lineup-label">Roster 1.0<b>캐릭터 20명</b></p>
       <div class="lineup-track">
         <button type="button" class="lineup-item r5" style="--attr-color:#a78bfa"
-                title="탐정 · 중력" aria-label="탐정 상세 보기" onclick="openCharModal('탐정')"><span class="sp-seal" style="--attr-color:#a78bfa" data-mono="탐" aria-hidden="true"></span></button>
+                title="탐정 · 중력" aria-label="탐정 상세 보기" onclick="openCharModal('탐정')"><span class="sp-seal" style="--attr-color:#a78bfa" data-mono="탐" aria-hidden="true"></span><span class="e65-lname">탐정</span></button>
         <button type="button" class="lineup-item r5" style="--attr-color:#ff7a4d"
-                title="신데렐라 · 연소" aria-label="신데렐라 상세 보기" onclick="openCharModal('신데렐라')"><span class="sp-seal" style="--attr-color:#ff7a4d" data-mono="신" aria-hidden="true"></span></button>
+                title="신데렐라 · 연소" aria-label="신데렐라 상세 보기" onclick="openCharModal('신데렐라')"><span class="sp-seal" style="--attr-color:#ff7a4d" data-mono="신" aria-hidden="true"></span><span class="e65-lname">신데렐라</span></button>
         <button type="button" class="lineup-item r5" style="--attr-color:#cbb075"
-                title="신시아 2세 · 정화" aria-label="신시아 2세 상세 보기" onclick="openCharModal('신시아 2세')"><span class="sp-seal" style="--attr-color:#cbb075" data-mono="신" aria-hidden="true"></span></button>
+                title="신시아 2세 · 정화" aria-label="신시아 2세 상세 보기" onclick="openCharModal('신시아 2세')"><span class="sp-seal" style="--attr-color:#cbb075" data-mono="신" aria-hidden="true"></span><span class="e65-lname">신시아 2세</span></button>
         <button type="button" class="lineup-item r5" style="--attr-color:#6cc8f2"
-                title="그라티아 · 응결" aria-label="그라티아 상세 보기" onclick="openCharModal('그라티아')"><span class="sp-seal" style="--attr-color:#6cc8f2" data-mono="그" aria-hidden="true"></span></button>
+                title="그라티아 · 응결" aria-label="그라티아 상세 보기" onclick="openCharModal('그라티아')"><span class="sp-seal" style="--attr-color:#6cc8f2" data-mono="그" aria-hidden="true"></span><span class="e65-lname">그라티아</span></button>
         <button type="button" class="lineup-item r5" style="--attr-color:#f2cf4a"
-                title="렉스 · 전격" aria-label="렉스 상세 보기" onclick="openCharModal('렉스')"><span class="sp-seal" style="--attr-color:#f2cf4a" data-mono="렉" aria-hidden="true"></span></button>
+                title="렉스 · 전격" aria-label="렉스 상세 보기" onclick="openCharModal('렉스')"><span class="sp-seal" style="--attr-color:#f2cf4a" data-mono="렉" aria-hidden="true"></span><span class="e65-lname">렉스</span></button>
         <button type="button" class="lineup-item r5" style="--attr-color:#cbb075"
-                title="틴슬리 · 정화" aria-label="틴슬리 상세 보기" onclick="openCharModal('틴슬리')"><span class="sp-seal" style="--attr-color:#cbb075" data-mono="틴" aria-hidden="true"></span></button>
+                title="틴슬리 · 정화" aria-label="틴슬리 상세 보기" onclick="openCharModal('틴슬리')"><span class="sp-seal" style="--attr-color:#cbb075" data-mono="틴" aria-hidden="true"></span><span class="e65-lname">틴슬리</span></button>
         <button type="button" class="lineup-item r5" style="--attr-color:#d98a5b"
-                title="모르가네 · 부식" aria-label="모르가네 상세 보기" onclick="openCharModal('모르가네')"><span class="sp-seal" style="--attr-color:#d98a5b" data-mono="모" aria-hidden="true"></span></button>
+                title="모르가네 · 부식" aria-label="모르가네 상세 보기" onclick="openCharModal('모르가네')"><span class="sp-seal" style="--attr-color:#d98a5b" data-mono="모" aria-hidden="true"></span><span class="e65-lname">모르가네</span></button>
         <button type="button" class="lineup-item r5" style="--attr-color:#ff7a4d"
-                title="붉은 장미 · 연소" aria-label="붉은 장미 상세 보기" onclick="openCharModal('붉은 장미')"><span class="sp-seal" style="--attr-color:#ff7a4d" data-mono="붉" aria-hidden="true"></span></button>
+                title="붉은 장미 · 연소" aria-label="붉은 장미 상세 보기" onclick="openCharModal('붉은 장미')"><span class="sp-seal" style="--attr-color:#ff7a4d" data-mono="붉" aria-hidden="true"></span><span class="e65-lname">붉은 장미</span></button>
         <button type="button" class="lineup-item r4" style="--attr-color:#ff7a4d"
-                title="알프 · 연소" aria-label="알프 상세 보기" onclick="openCharModal('알프')"><span class="sp-seal" style="--attr-color:#ff7a4d" data-mono="알" aria-hidden="true"></span></button>
+                title="알프 · 연소" aria-label="알프 상세 보기" onclick="openCharModal('알프')"><span class="sp-seal" style="--attr-color:#ff7a4d" data-mono="알" aria-hidden="true"></span><span class="e65-lname">알프</span></button>
         <button type="button" class="lineup-item r4" style="--attr-color:#6cc8f2"
-                title="아르고스 · 응결" aria-label="아르고스 상세 보기" onclick="openCharModal('아르고스')"><span class="sp-seal" style="--attr-color:#6cc8f2" data-mono="아" aria-hidden="true"></span></button>
+                title="아르고스 · 응결" aria-label="아르고스 상세 보기" onclick="openCharModal('아르고스')"><span class="sp-seal" style="--attr-color:#6cc8f2" data-mono="아" aria-hidden="true"></span><span class="e65-lname">아르고스</span></button>
         <button type="button" class="lineup-item r4" style="--attr-color:#6cc8f2"
-                title="벤담 · 응결" aria-label="벤담 상세 보기" onclick="openCharModal('벤담')"><span class="sp-seal" style="--attr-color:#6cc8f2" data-mono="벤" aria-hidden="true"></span></button>
+                title="벤담 · 응결" aria-label="벤담 상세 보기" onclick="openCharModal('벤담')"><span class="sp-seal" style="--attr-color:#6cc8f2" data-mono="벤" aria-hidden="true"></span><span class="e65-lname">벤담</span></button>
         <button type="button" class="lineup-item r4" style="--attr-color:#4ade80"
-                title="퍼소 · 방사" aria-label="퍼소 상세 보기" onclick="openCharModal('퍼소')"><span class="sp-seal" style="--attr-color:#4ade80" data-mono="퍼" aria-hidden="true"></span></button>
+                title="퍼소 · 방사" aria-label="퍼소 상세 보기" onclick="openCharModal('퍼소')"><span class="sp-seal" style="--attr-color:#4ade80" data-mono="퍼" aria-hidden="true"></span><span class="e65-lname">퍼소</span></button>
         <button type="button" class="lineup-item r4" style="--attr-color:#f2cf4a"
-                title="로른 · 전격" aria-label="로른 상세 보기" onclick="openCharModal('로른')"><span class="sp-seal" style="--attr-color:#f2cf4a" data-mono="로" aria-hidden="true"></span></button>
+                title="로른 · 전격" aria-label="로른 상세 보기" onclick="openCharModal('로른')"><span class="sp-seal" style="--attr-color:#f2cf4a" data-mono="로" aria-hidden="true"></span><span class="e65-lname">로른</span></button>
         <button type="button" class="lineup-item r4" style="--attr-color:#f2cf4a"
-                title="그림 · 전격" aria-label="그림 상세 보기" onclick="openCharModal('그림')"><span class="sp-seal" style="--attr-color:#f2cf4a" data-mono="그" aria-hidden="true"></span></button>
+                title="그림 · 전격" aria-label="그림 상세 보기" onclick="openCharModal('그림')"><span class="sp-seal" style="--attr-color:#f2cf4a" data-mono="그" aria-hidden="true"></span><span class="e65-lname">그림</span></button>
         <button type="button" class="lineup-item r4" style="--attr-color:#4ade80"
-                title="덜커덩 팀장 · 방사" aria-label="덜커덩 팀장 상세 보기" onclick="openCharModal('덜커덩 팀장')"><span class="sp-seal" style="--attr-color:#4ade80" data-mono="덜" aria-hidden="true"></span></button>
+                title="덜커덩 팀장 · 방사" aria-label="덜커덩 팀장 상세 보기" onclick="openCharModal('덜커덩 팀장')"><span class="sp-seal" style="--attr-color:#4ade80" data-mono="덜" aria-hidden="true"></span><span class="e65-lname">덜커덩 팀장</span></button>
         <button type="button" class="lineup-item r4" style="--attr-color:#4ade80"
-                title="블루텅 · 방사" aria-label="블루텅 상세 보기" onclick="openCharModal('블루텅')"><span class="sp-seal" style="--attr-color:#4ade80" data-mono="블" aria-hidden="true"></span></button>
+                title="블루텅 · 방사" aria-label="블루텅 상세 보기" onclick="openCharModal('블루텅')"><span class="sp-seal" style="--attr-color:#4ade80" data-mono="블" aria-hidden="true"></span><span class="e65-lname">블루텅</span></button>
         <button type="button" class="lineup-item r4" style="--attr-color:#cbb075"
-                title="구시아 · 정화" aria-label="구시아 상세 보기" onclick="openCharModal('구시아')"><span class="sp-seal" style="--attr-color:#cbb075" data-mono="구" aria-hidden="true"></span></button>
+                title="구시아 · 정화" aria-label="구시아 상세 보기" onclick="openCharModal('구시아')"><span class="sp-seal" style="--attr-color:#cbb075" data-mono="구" aria-hidden="true"></span><span class="e65-lname">구시아</span></button>
         <button type="button" class="lineup-item r4" style="--attr-color:#ff7a4d"
-                title="코델리아 · 연소" aria-label="코델리아 상세 보기" onclick="openCharModal('코델리아')"><span class="sp-seal" style="--attr-color:#ff7a4d" data-mono="코" aria-hidden="true"></span></button>
+                title="코델리아 · 연소" aria-label="코델리아 상세 보기" onclick="openCharModal('코델리아')"><span class="sp-seal" style="--attr-color:#ff7a4d" data-mono="코" aria-hidden="true"></span><span class="e65-lname">코델리아</span></button>
         <button type="button" class="lineup-item r4" style="--attr-color:#a78bfa"
-                title="페시 · 중력" aria-label="페시 상세 보기" onclick="openCharModal('페시')"><span class="sp-seal" style="--attr-color:#a78bfa" data-mono="페" aria-hidden="true"></span></button>
+                title="페시 · 중력" aria-label="페시 상세 보기" onclick="openCharModal('페시')"><span class="sp-seal" style="--attr-color:#a78bfa" data-mono="페" aria-hidden="true"></span><span class="e65-lname">페시</span></button>
         <button type="button" class="lineup-item r4" style="--attr-color:#a78bfa"
-                title="수잔 · 중력" aria-label="수잔 상세 보기" onclick="openCharModal('수잔')"><span class="sp-seal" style="--attr-color:#a78bfa" data-mono="수" aria-hidden="true"></span></button>
+                title="수잔 · 중력" aria-label="수잔 상세 보기" onclick="openCharModal('수잔')"><span class="sp-seal" style="--attr-color:#a78bfa" data-mono="수" aria-hidden="true"></span><span class="e65-lname">수잔</span></button>
       </div>
       <button type="button" class="btn btn--quiet btn--sm lineup-more" onclick="goTab('roster')">도감 전체</button>
     </div>
@@ -1437,6 +1474,13 @@
                 <button type="button" id="db-search-clear" onclick="clearDbSearch()" aria-label="검색어 지우기" hidden>×</button>
               </div>
               <span class="db-count" id="db-count">20명 중 20명</span>
+              <label class="e65-sort" data-065e="sort">정렬
+                <select id="db-sort" onchange="setDbSort(this.value)" aria-label="캐릭터 정렬">
+                  <option value="rarity">등급순</option>
+                  <option value="name">이름순</option>
+                </select>
+              </label>
+              <button type="button" class="e65-clear" id="db-filter-reset" onclick="clearDbFilters()" hidden>필터 초기화</button>
             </div>
 
             <div class="db-filters">
@@ -1958,6 +2002,11 @@
         <a class="more" href="{{BASE}}/ko/guides/">가이드 전체 보기</a>
       </div>
 
+      <div class="e65-jump" data-065e="guide-jump" aria-label="가이드 바로가기">
+        <button type="button" onclick="document.getElementById('sp-guide-grid').scrollIntoView({behavior:'smooth'})">가이드 9편 바로 보기 ↓</button>
+        <button type="button" onclick="document.querySelector('[data-064e=ten-min]').scrollIntoView({behavior:'smooth'})">10분 루틴 ↓</button>
+        <button type="button" onclick="goTab('roster')">캐릭터 도감</button>
+      </div>
       <h3 class="sp-ghead">초보 가이드 · 시작 순서<small>요약 카드만 · 실수 점검 · 10분 루틴 포함 · 자세한 내용은 아래 가이드 9편에서</small></h3>
       <div class="sp-ggrid">
         <div class="sp-gtip"><b><em>1</em> 메인 케이스 먼저</b><p>스토리(메이저 케이스)를 밀면 시스템과 무료 캐릭터가 차례로 열립니다. 곁가지보다 케이스 진행이 먼저입니다.</p></div>
@@ -2005,7 +2054,7 @@
       </div>
       <p class="sp-gsrc">바쁜 날은 <strong>보상 수령과 활력 비우기</strong>만 해도 손해가 없습니다.</p>
 
-      <div class="guide-grid">
+      <div class="guide-grid" id="sp-guide-grid">
         <a class="gcard" href="{{BASE}}/ko/guides/silver-palace-world-detective-combat/">
           <div class="gcard-top"><span class="gcard-tag is-gold">세계관 · 추리 · 전투</span><span class="gcard-side"><span class="gcard-faces" aria-hidden="true"><span class="sp-seal sp-seal--sm" style="--attr-color:#a78bfa" data-mono="탐" aria-hidden="true"></span><span class="sp-seal sp-seal--sm" style="--attr-color:#f2cf4a" data-mono="로" aria-hidden="true"></span><span class="sp-seal sp-seal--sm" style="--attr-color:#4ade80" data-mono="퍼" aria-hidden="true"></span></span><span class="gcard-min">약 7분</span></span></div>
           <h3>세계관·탐정 추리·전투 시스템 총정리</h3>
@@ -2698,6 +2747,7 @@ function saveClue(i, val) {
 /* ------------------------------------------------ 캐릭터 도감 · 파티 ------------------------------------ */
 let dbFilter = { attr: "all", role: "all", rarity: "all", free: false, owned: false };
 let dbQuery = "";
+let dbSort = "rarity";
 
 function attrOf(c) { return ATTR_INFO[c.attr] || { ko: c.attr, lat: c.attr, color: "#d9b779" }; }
 function escAttr(v) {
@@ -2829,6 +2879,27 @@ function setDbFilter(group, value) {
   renderRoster();
 }
 
+function setDbSort(v) { dbSort = v === "name" ? "name" : "rarity"; renderRoster(); }
+function dbFilterActive() {
+  return !!(dbQuery.trim() || dbFilter.attr !== "all" || dbFilter.role !== "all" ||
+    dbFilter.rarity !== "all" || dbFilter.free || dbFilter.owned);
+}
+function clearDbFilters() {
+  dbFilter = { attr: "all", role: "all", rarity: "all", free: false, owned: false };
+  dbQuery = "";
+  const input = document.getElementById("db-search");
+  if (input) input.value = "";
+  const clearBtn = document.getElementById("db-search-clear");
+  if (clearBtn) clearBtn.hidden = true;
+  document.querySelectorAll("[data-filter-group]").forEach(btn => {
+    const g = btn.dataset.filterGroup;
+    const v = btn.dataset.filterValue;
+    const on = (g === "free" || g === "owned") ? false : dbFilter[g] === v;
+    btn.classList.toggle("active", on);
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  renderRoster();
+}
 function clearDbSearch() {
   dbQuery = "";
   const input = document.getElementById("db-search");
@@ -2965,6 +3036,9 @@ function renderRoster() {
   if (clearBtn) clearBtn.hidden = !dbQuery.trim();
 
   const rows = ROSTER.filter(matchesDb);
+  if (dbSort === "name") rows.sort((a, b) => a.name.localeCompare(b.name, "ko"));
+  const resetBtn = document.getElementById("db-filter-reset");
+  if (resetBtn) resetBtn.hidden = !dbFilterActive();
   document.getElementById("db-count").textContent = ROSTER.length + "명 중 " + rows.length + "명";
   const ownedCnt = document.getElementById("db-owned-count");
   if (ownedCnt) ownedCnt.textContent = ownedIds.length + "명";
@@ -2972,7 +3046,8 @@ function renderRoster() {
   if (!rows.length) {
     grid.innerHTML = '<div class="db-empty" style="grid-column:1/-1">' + (dbFilter.owned
       ? '보유로 체크한 캐릭터가 없거나 다른 필터에 걸렸습니다. 카드 오른쪽 아래 <b>보유</b>를 눌러 가진 캐릭터를 표시해 주세요.'
-      : '조건에 맞는 캐릭터가 없습니다. 필터를 줄이거나 이름을 다시 확인해 주세요.') + '</div>';
+      : '조건에 맞는 캐릭터가 없습니다. 필터를 줄이거나 이름을 다시 확인해 주세요.') +
+      '<br><button type="button" class="e65-clear" style="margin-top:9px" onclick="clearDbFilters()">검색·필터 초기화</button></div>';
     return;
   }
   grid.innerHTML = rows.map(c => {
