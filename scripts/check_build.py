@@ -686,7 +686,12 @@ def check_seo_uniqueness(site: "builder.Site") -> None:
             else:
                 seen[value] = rel
         modified_m = re.search(r'"dateModified":\s*"([^"]+)"', raw)
-        if modified_m and lastmod.get(canonical) != modified_m.group(1)[:10]:
+        # 072-F: dateModified 가 아예 없는 등재 페이지도 오류 — 예전에는
+        # 허브·게임·정책 페이지가 sitemap lastmod 만 있고 페이지 자체
+        # 신선도 신호가 없어도 통과했습니다.
+        if not modified_m:
+            errors.append(f"{rel}: JSON-LD dateModified 없음 (072-F)")
+        elif lastmod.get(canonical) != modified_m.group(1)[:10]:
             errors.append(
                 f"{rel}: Article dateModified({modified_m.group(1)[:10]})와 "
                 f"sitemap lastmod({lastmod.get(canonical)}) 불일치 (066-G)")

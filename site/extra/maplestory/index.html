@@ -474,6 +474,8 @@
     font: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer; }
   .e70-copy:hover { border-color: var(--gold); color: var(--gold-2); }
   .e70-copy:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  /* 072-E 스타포스 입력 자동 저장 표시 — 밝게, 글 짧게 */
+  .e72-saved { font-size: 11.5px; font-weight: 700; color: var(--text-3); }
   /* 071-E 내 직업 고정 — 밝은 칩 한 줄, 글 짧게 */
   .e71-myjob { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 10px; max-width: 720px; }
   .e71-myjob[hidden] { display: none; }
@@ -838,6 +840,7 @@
           </div>
           <div class="sf-stat" id="sf-stat"></div>
           <button type="button" class="e70-copy" data-070e="sf-copy" onclick="copySfSummary()">스타포스 결과 한 줄 복사</button>
+          <span class="e72-saved" data-072e="sf-saved">입력은 이 브라우저에 자동 저장돼요</span>
         </div>
       </div>
 
@@ -1742,6 +1745,26 @@
   }
 
   /* ================= 스타포스 ================= */
+  /* 072-E: 스타포스 입력 저장·복원(새로고침해도 유지). 손상·범위 밖 값은 기본값으로. */
+  var SF_KEY = 'nexa:maple:sf';
+  function saveSf() {
+    try { localStorage.setItem(SF_KEY, JSON.stringify(state.sf)); } catch (e) {}
+  }
+  function loadSf() {
+    var raw;
+    try { raw = JSON.parse(localStorage.getItem(SF_KEY) || 'null'); } catch (e) { raw = null; }
+    if (!raw || typeof raw !== 'object') return;
+    if ([140,150,160,200,250].indexOf(raw.lv) >= 0) state.sf.lv = raw.lv;
+    if (raw.from >= 10 && raw.from <= 22) state.sf.from = Math.floor(raw.from);
+    if (raw.to >= 11 && raw.to <= 25) state.sf.to = Math.floor(raw.to);
+    if ([0,0.03,0.05,0.1].indexOf(raw.disc) >= 0) state.sf.disc = raw.disc;
+    ['starCatch','shining','destroy30','free','safeguard'].forEach(function (k) {
+      if (typeof raw[k] === 'boolean') state.sf[k] = raw[k];
+    });
+    if (state.sf.to <= state.sf.from) state.sf.to = Math.min(25, state.sf.from + 1);
+    if ($('sf-lv')) $('sf-lv').value = String(state.sf.lv);
+    if ($('sf-disc')) $('sf-disc').value = String(state.sf.disc);
+  }
   function sfStars() {
     var from = $('sf-from'), to = $('sf-to');
     var i, h = '';
@@ -1889,12 +1912,14 @@
         (rr[2] > 0 ? rr[2].toFixed(3) + '%' : '—') + '</td><td class="num">' + meso(cc) + '</td></tr>';
     }
     $('sf-prob').querySelector('tbody').innerHTML = prob;
+    saveSf();
   }
   function resetSF() {
     confirmReset('maple-sf', '스타포스 계산 입력값만 기본값으로 되돌립니다. 보스 선택과 루틴 체크는 남습니다', function () {
       state.sf = { lv: 160, from: 17, to: 22, disc: 0, starCatch: true, shining: false, destroy30: false, free: false, safeguard: false };
       $('sf-lv').value = '160'; $('sf-disc').value = '0';
       sfStars(); renderSfOpts(); calcSF();
+      try { localStorage.removeItem(SF_KEY); } catch (e) {}
       resetToast('스타포스 입력을 초기화했습니다.');
     });
   }
@@ -1927,15 +1952,27 @@
   }
 
   /* ================= 일정 ================= */
-  function nextDaily() {
-    var d = new Date(); d.setHours(24, 0, 0, 0); return d;
+  /* 072-E: 초기화는 한국 시간(KST) 자정·목요일 자정 기준 — 기기 시간대와 무관하게 계산 */
+  function kstMidnightMs(nowMs) {
+    var k = new Date(nowMs + 9 * 3600000);
+    return Date.UTC(k.getUTCFullYear(), k.getUTCMonth(), k.getUTCDate()) - 9 * 3600000;
   }
-  function nextWeekly() {
-    var d = new Date(); d.setHours(0, 0, 0, 0);
-    var add = (4 - d.getDay() + 7) % 7;
+  function nextDaily(nowMs) {
+    var now = typeof nowMs === 'number' ? nowMs : Date.now();
+    return new Date(kstMidnightMs(now) + 86400000);
+  }
+  function nextWeekly(nowMs) {
+    var now = typeof nowMs === 'number' ? nowMs : Date.now();
+    var base = kstMidnightMs(now);
+    var dow = new Date(base + 9 * 3600000).getUTCDay();
+    var add = (4 - dow + 7) % 7;
     if (add === 0) add = 7;
-    d.setDate(d.getDate() + add);
-    return d;
+    return new Date(base + add * 86400000);
+  }
+  function kstLabel(d) {
+    var k = new Date(d.getTime() + 9 * 3600000);
+    var hh = k.getUTCHours();
+    return (k.getUTCMonth() + 1) + '/' + k.getUTCDate() + ' ' + (hh < 10 ? '0' : '') + hh + ':00 KST';
   }
   function fmtLeft(ms) {
     if (ms <= 0) return '지남';
@@ -1952,7 +1989,7 @@
     ];
     $('dday-list').innerHTML = rows.map(function (r) {
       var left = r.t.getTime() - now.getTime();
-      var when = (r.t.getMonth() + 1) + '/' + r.t.getDate() + ' ' + (r.t.getHours() < 10 ? '0' : '') + r.t.getHours() + ':' + (r.t.getMinutes() < 10 ? '0' : '') + r.t.getMinutes();
+      var when = kstLabel(r.t);
       return '<div class="dday' + (r.hot && left < 86400000 * 3 ? ' is-hot' : '') + '">' +
         '<b>' + esc(r.k) + '</b><span>' + when + '</span><em>' + fmtLeft(left) + ' 남음</em></div>';
     }).join('');
@@ -2041,6 +2078,7 @@
   renderBossRows();
   computeBoss();
   renderRailBosses();
+  loadSf();
   sfStars();
   renderSfOpts();
   calcSF();

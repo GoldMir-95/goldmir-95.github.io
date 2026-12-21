@@ -585,6 +585,21 @@
   .b071-rec p{font-size:12px;color:var(--muted);margin:6px 0 0;overflow-wrap:anywhere}
   .b071-rec .good{color:var(--teal,#0a7)}
   .b071-note{font-size:12px;color:var(--muted);margin:8px 0 0;overflow-wrap:anywhere}
+  /* 072-B: 덱 피벗(전환) · 증강 역찾기 (밝고 심플) */
+  .b072-box{margin:10px 0 2px;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--panel-2);min-width:0}
+  .b072-box h3{font-size:13px;margin:0 0 4px}
+  .b072-box h3 small{font-size:11.5px;color:var(--muted);font-weight:600;margin-left:6px}
+  .b072-chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+  .b072-chip{min-height:44px;padding:7px 12px;border:1px solid var(--line-2);border-radius:999px;background:var(--panel);color:var(--text);font-size:12.5px;font-weight:700;cursor:pointer;max-width:100%;overflow-wrap:anywhere}
+  .b072-chip em{font-style:normal;color:var(--gold-2);font-weight:800}
+  .b072-chip[aria-pressed="true"]{border-color:var(--teal,#0a7);color:var(--teal,#0a7)}
+  .b072-recs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:8px}
+  .b072-rec{text-align:left;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--panel);color:var(--text);cursor:pointer;min-height:44px;min-width:0}
+  .b072-rec b{font-size:14px}
+  .b072-rec .sc{float:right;font-size:12px;font-weight:800;color:var(--gold-2)}
+  .b072-rec p{font-size:12px;color:var(--muted);margin:6px 0 0;overflow-wrap:anywhere}
+  .b072-rec .good{color:var(--teal,#0a7)}
+  .b072-note{font-size:12px;color:var(--muted);margin:8px 0 0;overflow-wrap:anywhere}
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -665,6 +680,7 @@
         <div class="b069-shelf" id="b069-deck-shelf" data-069b="deck-shelf" aria-label="즐겨찾기·최근 본 덱"></div>
         <div class="b070-contest" id="b070-contest" data-070b="contest"></div>
         <div class="b071-box" id="b071-units" data-071b="unit-match"></div>
+        <div class="b072-box" id="b072-pivot" data-072b="pivot"></div>
         <div class="deck-compare" id="deck-compare" hidden></div>
         <div class="deck-head" aria-hidden="true">
           <span class="h-tier">등급</span><span class="h-name">덱 · 운영 · 캐리</span><span class="h-units">핵심 유닛</span>
@@ -764,6 +780,14 @@
         </div>
         <div class="deck-filters" id="aug-filters" role="group" aria-label="증강 등급 필터"></div>
         <div id="aug-rows"></div>
+      </div>
+
+      <div class="nx-card" data-072b="aug-reverse">
+        <div class="nx-ch">
+          <h2>이 증강이 떴다면 · 어울리는 덱 역찾기</h2>
+          <small>덱별 추천 증강 기준 · OP.GG 19.2 집계 덱</small>
+        </div>
+        <div id="b072-aug" aria-live="polite"></div>
       </div>
 
       <div class="nx-card">
@@ -4502,6 +4526,126 @@
     });
   }
 
+
+  /* 072-B: 덱 피벗(전환) + 증강 역찾기.
+     수치는 기존 tft-data(OP.GG 19.2 집계·덱 구성·덱별 추천 증강)만 재사용, 새 수치 없음. */
+  function b072PivotRank(fromId, decks){
+    var from=null;
+    decks.forEach(function(d){ if(d.id===fromId) from=d; });
+    if(!from) return [];
+    var fromCore=b070CoreUnits(from);
+    var fromUnits=from.units.map(function(u){ return u.n; });
+    var fromItems=[];
+    from.units.forEach(function(u){ (u.items||[]).forEach(function(n){
+      if(fromItems.indexOf(n)===-1) fromItems.push(n); }); });
+    var tierOrd={'S':0,'A':1};
+    return decks.filter(function(d){ return d.id!==fromId; })
+      .map(function(d){
+        var core=b070CoreUnits(d);
+        var sharedCore=core.filter(function(n){ return fromCore.indexOf(n)!==-1; });
+        var sharedUnits=d.units.map(function(u){ return u.n; })
+          .filter(function(n){ return fromUnits.indexOf(n)!==-1&&sharedCore.indexOf(n)===-1; });
+        var items=[];
+        d.units.forEach(function(u){ (u.items||[]).forEach(function(n){
+          if(fromItems.indexOf(n)!==-1&&items.indexOf(n)===-1) items.push(n); }); });
+        var traits=(d.traits||[]).filter(function(t){ return (from.traits||[]).indexOf(t)!==-1; });
+        return {id:d.id,score:sharedCore.length*3+sharedUnits.length+items.length,
+          sharedCore:sharedCore,sharedUnits:sharedUnits,sharedItems:items,sharedTraits:traits,
+          tier:d.tier,avg:parseFloat(d.stats.avg)||9};
+      })
+      .filter(function(r){ return r.score>0; })
+      .sort(function(a,b){ return b.score-a.score
+        || (tierOrd[a.tier]==null?2:tierOrd[a.tier])-(tierOrd[b.tier]==null?2:tierOrd[b.tier])
+        || a.avg-b.avg || a.id.localeCompare(b.id); });
+  }
+  var b072From=null;
+  function b072RenderPivot(){
+    var box=document.getElementById('b072-pivot'); if(!box) return;
+    var html='<h3>지금 덱에서 갈아타기 · 피벗<small>안 붙을 때, 이미 모은 유닛·아이템을 가장 많이 재활용하는 덱부터</small></h3>'
+      +'<div class="b072-chips" role="group" aria-label="지금 가고 있는 덱 선택">'
+      +D.decks.map(function(d){
+          var on=b072From===d.id;
+          return '<button type="button" class="b072-chip" data-b072-from="'+esc(d.id)+'" aria-pressed="'+on+'">'
+            +esc(d.name)+' <em>'+esc(d.tier)+'</em></button>';
+        }).join('')+'</div>';
+    if(!b072From){
+      html+='<p class="b072-note">예: 전쟁기계 애쉬 리롤을 눌러 보세요. 핵심 유닛·아이템이 겹쳐 전환 비용이 낮은 덱이 위로 올라옵니다.</p>';
+    } else {
+      var from=deckById(b072From);
+      var top=b072PivotRank(b072From,D.decks).slice(0,3);
+      html+=top.length?'<div class="b072-recs">'+top.map(function(r,i){ var d=deckById(r.id);
+          return '<button type="button" class="b072-rec" data-b072-pdeck="'+esc(d.id)+'" aria-label="'+esc(d.name)+' 상세 열기">'
+            +'<span class="sc">'+(i+1)+'순위 · '+r.score+'점</span><b>'+esc(d.name)+'</b> <small>'+esc(d.tier)+' 티어 · 평균 등수 '+esc(d.stats.avg)+'</small>'
+            +(r.sharedCore.length?'<p class="good">핵심 유닛 그대로: '+esc(r.sharedCore.join(' · '))+'</p>':'')
+            +(r.sharedUnits.length?'<p>그 외 구성원 겹침: '+esc(r.sharedUnits.join(' · '))+'</p>':'')
+            +(r.sharedItems.length?'<p>아이템 재활용: '+esc(r.sharedItems.join(' · '))+'</p>':'')
+            +(r.sharedTraits.length?'<p>겹치는 특성: '+esc(r.sharedTraits.join(' · '))+'</p>':'')
+            +'<p>'+esc(from.name)+' → '+esc(d.name)+' · 캐리 '+esc(d.carry)+' · '+esc(d.tempo)+'</p></button>';
+        }).join('')+'</div>'
+        :'<p class="b072-note">겹치는 핵심 유닛·아이템이 있는 다른 메타 덱이 없어요. 보유 유닛으로 덱 찾기를 써 보세요.</p>';
+      html+='<p class="b072-note">점수 = 겹치는 핵심 유닛 1명당 +3 · 그 외 구성원 +1 · 재활용 가능한 완성 아이템 1종당 +1 (편집 기준). 동점이면 티어 → 평균 등수(OP.GG 19.2 집계) 순입니다.</p>';
+    }
+    box.innerHTML=html;
+    Array.prototype.forEach.call(box.querySelectorAll('[data-b072-from]'),function(b){
+      b.addEventListener('click',function(){
+        var id=b.getAttribute('data-b072-from');
+        b072From=(b072From===id)?null:id;
+        b072RenderPivot();
+      });
+    });
+    Array.prototype.forEach.call(box.querySelectorAll('[data-b072-pdeck]'),function(b){
+      b.addEventListener('click',function(){ openDeck(b.getAttribute('data-b072-pdeck')); });
+    });
+  }
+  function b072AugDecks(augName, decks){
+    var tierOrd={'S':0,'A':1};
+    return decks.map(function(d){
+        var hit=null;
+        (d.augs||[]).forEach(function(a){ if(a.n===augName) hit=a; });
+        return hit?{id:d.id,why:hit.w||'',tier:d.tier,avg:parseFloat(d.stats.avg)||9}:null;
+      })
+      .filter(function(r){ return !!r; })
+      .sort(function(a,b){
+        return (tierOrd[a.tier]==null?2:tierOrd[a.tier])-(tierOrd[b.tier]==null?2:tierOrd[b.tier])
+          || a.avg-b.avg || a.id.localeCompare(b.id); });
+  }
+  function b072AugList(decks){
+    var counts={};
+    decks.forEach(function(d){ (d.augs||[]).forEach(function(a){
+      counts[a.n]=(counts[a.n]||0)+1; }); });
+    return Object.keys(counts).map(function(n){ return {name:n,count:counts[n]}; })
+      .sort(function(a,b){ return b.count-a.count || a.name.localeCompare(b.name,'ko'); });
+  }
+  var b072Aug='길을 내라';
+  function b072RenderAug(){
+    var box=document.getElementById('b072-aug'); if(!box) return;
+    var list=b072AugList(D.decks);
+    if(!list.some(function(a){ return a.name===b072Aug; })) b072Aug=list.length?list[0].name:null;
+    var html='<div class="b072-chips" role="group" aria-label="뜬 증강 선택">'
+      +list.map(function(a){
+          var on=b072Aug===a.name;
+          return '<button type="button" class="b072-chip" data-b072-aug="'+esc(a.name)+'" aria-pressed="'+on+'">'
+            +esc(a.name)+' <em>'+a.count+'덱</em></button>';
+        }).join('')+'</div>';
+    if(b072Aug){
+      var rows=b072AugDecks(b072Aug,D.decks);
+      html+='<div class="b072-recs">'+rows.map(function(r,i){ var d=deckById(r.id);
+        return '<button type="button" class="b072-rec" data-b072-adeck="'+esc(d.id)+'" aria-label="'+esc(d.name)+' 상세 열기">'
+          +'<span class="sc">'+(i+1)+'순위</span><b>'+esc(d.name)+'</b> <small>'+esc(d.tier)+' 티어 · 평균 등수 '+esc(d.stats.avg)+' · 순방 '+esc(d.stats.top4)+'</small>'
+          +(r.why?'<p class="good">왜 이 덱 · '+esc(r.why)+'</p>':'')
+          +'<p>캐리 '+esc(d.carry)+' · '+esc(d.tempo)+'</p></button>';
+      }).join('')+'</div>'
+      +'<p class="b072-note">덱별 추천 증강 목록에 이 증강이 들어간 덱만 보여줍니다. 순서는 티어 → 평균 등수(OP.GG 19.2 집계) 순이며, 증강 자체의 강함 순위가 아닙니다.</p>';
+    }
+    box.innerHTML=html;
+    Array.prototype.forEach.call(box.querySelectorAll('[data-b072-aug]'),function(b){
+      b.addEventListener('click',function(){ b072Aug=b.getAttribute('data-b072-aug'); b072RenderAug(); });
+    });
+    Array.prototype.forEach.call(box.querySelectorAll('[data-b072-adeck]'),function(b){
+      b.addEventListener('click',function(){ openDeck(b.getAttribute('data-b072-adeck')); });
+    });
+  }
+
   /* ---------------- 탭 · 테마 ---------------- */
   function setTab(name, skipHash) {
     state.tab = name;
@@ -4567,6 +4711,7 @@
   renderAugments();
   b070RenderContest(); /* 070-B */
   b071RenderUnits(); b071RenderComp(); /* 071-B */
+  b072RenderPivot(); b072RenderAug(); /* 072-B */
 
   var hash = location.hash.replace('#', '');
   if (hash.indexOf('deck-')===0) { setTab('decks', true); openDeck(hash.slice(5), {skipHash:true}); }

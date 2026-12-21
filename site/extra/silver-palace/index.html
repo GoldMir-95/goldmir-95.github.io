@@ -4357,6 +4357,16 @@ function applyCouponExpiry(nowMs) {
       const next = c.replace("쿠폰 SILVERPALACE1214(12-22 00:59까지)", "쿠폰 SILVERPALACE1214(12-22 00:59 만료)");
       if (next !== c && m.setAttribute) m.setAttribute("content", next);
     });
+    /* 072-E: 구조화 데이터(JSON-LD) FAQ도 만료 후 강등(멱등) */
+    document.querySelectorAll('script[type="application/ld+json"]').forEach(el => {
+      const c = el.textContent || "";
+      if (c.indexOf("SILVERPALACE1214") === -1 || c.indexOf("이미 만료됐습니다") !== -1) return;
+      el.textContent = c
+        .replace("실버 팰리스 쿠폰 SILVERPALACE1214는 언제까지 쓸 수 있나요?",
+                 "실버 팰리스 쿠폰 SILVERPALACE1214는 언제까지 쓸 수 있었나요? (만료)")
+        .replace("한국 시간으로 12월 22일 00:59까지입니다.",
+                 "한국 시간으로 12월 22일 00:59까지였고, 이미 만료됐습니다.");
+    });
   }
   return nextMs;
 }

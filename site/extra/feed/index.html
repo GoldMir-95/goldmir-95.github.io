@@ -2294,6 +2294,41 @@
     return visible;
   }
 
+  /* 072-E: 페이지를 열어 둔 채 마감 경계(쿠폰 만료 등)를 넘으면 그 자리에서 다시 그립니다.
+     다음 경계 = 항목 종료 시각·정적 레일 data-until 중 가장 가까운 미래 시각. */
+  var boundaryTimer = null;
+  function nextBoundaryMs(nowMs) {
+    var now = typeof nowMs === "number" ? nowMs : new Date().getTime();
+    var next = null;
+    ITEMS.forEach(function (it) {
+      var t = itemEnd(it).getTime();
+      if (t > now && (next === null || t < next)) next = t;
+    });
+    var box = $("rail-week-static");
+    if (box && box.querySelectorAll) {
+      var items = box.querySelectorAll("li[data-until]");
+      for (var i = 0; i < items.length; i++) {
+        var t2 = toDate(items[i].getAttribute("data-until")).getTime();
+        if (t2 > now && (next === null || t2 < next)) next = t2;
+      }
+    }
+    return next;
+  }
+  function scheduleBoundary() {
+    if (typeof window.setTimeout !== "function") return null;
+    if (boundaryTimer && typeof window.clearTimeout === "function") { window.clearTimeout(boundaryTimer); boundaryTimer = null; }
+    var next = nextBoundaryMs();
+    if (next === null) return null;
+    boundaryTimer = window.setTimeout(function () {
+      pruneStaticWeekRail();
+      renderKpis();
+      renderRailNext();
+      renderFeed();
+      scheduleBoundary();
+    }, Math.min(next - new Date().getTime() + 50, 2147483647));
+    return next;
+  }
+
   function renderRailNext() {
     var box = $("rail-next");
     if (!box) return;
@@ -2501,6 +2536,8 @@
     isImportant: isImportant,
     isSoon: isSoon,
     pruneStaticWeekRail: pruneStaticWeekRail,
+    nextBoundaryMs: nextBoundaryMs,
+    scheduleBoundary: scheduleBoundary,
     isRead: isRead,
     toggleRead: toggleRead,
     markRead: markRead,
@@ -2650,6 +2687,7 @@
     renderFavs();
     renderRailNext();
     pruneStaticWeekRail();
+    scheduleBoundary();
     syncSearchUI();
     setTab(state.tab, { skipSave: true });
     renderNewBar();
