@@ -4,8 +4,8 @@
  *      즐겨찾기가 없으면 인기 게임이 그대로 랭킹을 채웁니다.
  *   ② 빠른 이동 — 핵심 허브 타일(쿠폰·일정·피드·MY) 아래 오늘 마감 쿠폰·오늘 일정·진행 중 이벤트·
  *      오늘 소식·남은 숙제 칩. 값은 data-today-data(오늘의 NEXA)와 localStorage 에서만 셉니다.
- *   ③ 게임 목록(#games) — 내 게임(즐겨찾기·최근 방문) 카드를 장르 묶음 맨 앞으로 끌어올리고
- *      '내 게임'·'최근 방문' 배지를 붙입니다.
+ *   ③ 게임 목록(#games) — 기본 정렬에서만 내 게임(즐겨찾기·최근 방문) 카드를 장르 묶음 맨 앞으로 끌어올리고,
+ *      모든 정렬에서 '내 게임'·'최근 방문' 배지를 붙입니다. 이름순·최신순은 genre.js 정렬을 유지합니다.
  *   ④ nexa:favs:v1 · nexa:visited:v1 · nexa:recent-search:v1 · nexa:codes:used 변경
  *      (storage · NexaSync nexasync:change · pageshow · visibilitychange · focus)을 즉시 반영합니다.
  *
@@ -20,6 +20,7 @@
   var USED_KEY = "nexa:codes:used";
   var SEARCH_KEY = "nexa:recent-search:v1";
   var TASKS_KEY = "nexa:my:tasks:v1";
+  var SORT_KEY = "nexa:hub-sort:v1";
   var TOOL_SLUGS = { codes: true, calendar: true, feed: true, my: true };
   var MAX_RANK = 5;
   var KST_OFFSET_MS = 9 * 3600000;
@@ -382,7 +383,23 @@
     list.innerHTML = ranking.map(rankRowHtml).join("");
   }
 
-  /* 전체 게임 목록(#games): 내 게임을 장르 묶음 맨 앞으로 + 배지 */
+  /* 현재 정렬 모드 — genre.js 가 저장(nexa:hub-sort:v1)하고 버튼(aria-pressed)에 남깁니다.
+     개인화 순서(내 게임 우선)는 기본 정렬에서만 적용하고, 이름순·최신순에서는 genre.js 가
+     정렬한 순서를 그대로 둡니다(PR #118 리뷰: focus·pageshow 뒤 개인화 순서가 덮어쓴 버그). */
+  function currentSortMode() {
+    var stored = readRaw(SORT_KEY);
+    if (stored === "default" || stored === "fresh" || stored === "name") return stored;
+    try {
+      var pressed = document.querySelector ? document.querySelector('[data-game-sort][aria-pressed="true"]') : null;
+      if (pressed && pressed.getAttribute) {
+        var mode = pressed.getAttribute("data-game-sort");
+        if (mode === "default" || mode === "fresh" || mode === "name") return mode;
+      }
+    } catch (error) {}
+    return "default";
+  }
+
+  /* 전체 게임 목록(#games): 기본 정렬에서만 내 게임을 장르 묶음 맨 앞으로 + 모든 모드에서 배지 */
   function syncGamesFirst() {
     var favs = favSlugs();
     var vis = visitedList();
@@ -390,20 +407,22 @@
     favs.forEach(function (slug, i) { favIdx[slug] = i; });
     vis.forEach(function (item, i) { if (!(item.slug in favIdx) && !(item.slug in visIdx)) visIdx[item.slug] = i; });
 
-    Array.prototype.forEach.call(document.querySelectorAll("#games .game-grid"), function (grid) {
-      var cards = Array.prototype.slice.call(grid.children);
-      cards.forEach(function (card, i) {
-        if (card.hasAttribute && !card.hasAttribute("data-hf-orig")) card.setAttribute("data-hf-orig", String(i));
+    if (currentSortMode() === "default") {
+      Array.prototype.forEach.call(document.querySelectorAll("#games .game-grid"), function (grid) {
+        var cards = Array.prototype.slice.call(grid.children);
+        cards.forEach(function (card, i) {
+          if (card.hasAttribute && !card.hasAttribute("data-hf-orig")) card.setAttribute("data-hf-orig", String(i));
+        });
+        function rankOf(card) {
+          var slug = card.getAttribute ? (card.getAttribute("data-slug") || "") : "";
+          if (slug in favIdx) return favIdx[slug];
+          if (slug in visIdx) return 100 + visIdx[slug];
+          return 1000 + Number(card.getAttribute("data-hf-orig") || 0);
+        }
+        cards.sort(function (a, b) { return rankOf(a) - rankOf(b); });
+        cards.forEach(function (card) { grid.appendChild(card); });
       });
-      function rankOf(card) {
-        var slug = card.getAttribute ? (card.getAttribute("data-slug") || "") : "";
-        if (slug in favIdx) return favIdx[slug];
-        if (slug in visIdx) return 100 + visIdx[slug];
-        return 1000 + Number(card.getAttribute("data-hf-orig") || 0);
-      }
-      cards.sort(function (a, b) { return rankOf(a) - rankOf(b); });
-      cards.forEach(function (card) { grid.appendChild(card); });
-    });
+    }
 
     Array.prototype.forEach.call(document.querySelectorAll("#games .game-card[data-slug]"), function (card) {
       var slug = card.getAttribute("data-slug") || "";
@@ -580,6 +599,15 @@
       document.addEventListener("nexa:today", function () {
         renderQuickChips();
         scheduleRefreshTimer(Date.now());
+      });
+      /* 정렬 버튼 클릭 — genre.js 핸들러(같은 클릭)가 정렬·저장을 마친 뒤 버블 단계에서 실행됩니다.
+         기본 정렬로 돌아오면 개인화 순서를 다시 적용하고, 이름순·최신순이면 그 순서를 유지합니다. */
+      document.addEventListener("click", function (event) {
+        var el = event && event.target;
+        while (el && el !== document) {
+          if (el.getAttribute && el.getAttribute("data-game-sort")) { syncGamesFirst(); return; }
+          el = el.parentNode;
+        }
       });
     }
   } catch (error) {}

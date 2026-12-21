@@ -4453,7 +4453,7 @@ def main() -> int:
         run_lol_tft_item_names_024a(), run_personal_patterns_045a(), run_arc_hub_050(),
         run_lol_hub_052a(),
         run_guide_hubs_052b(), run_guide_hubs_060d(),
-        run_oneflow_068e(), run_homeflow_069e(), run_mobile_onehand_071e(),
+        run_oneflow_068e(), run_homeflow_069e(), run_mobile_onehand_071e(), run_sort_modes_071e(),
     ]
     if any(codes):
         print("[js] 일부 테스트 실패", file=sys.stderr)
@@ -4715,6 +4715,149 @@ def run_mobile_onehand_071e() -> int:
             problems.append("071-E dist nexa-homeflow.css 에 빠른 이동 우선 규칙 누락")
 
     print(f"[js] 071-E 모바일 한 손 조작 — {'OK' if not problems else '오류'}")
+    for problem in problems:
+        print(f"[js] 실패: {problem}", file=sys.stderr)
+    return 0 if not problems else 1
+
+
+def run_sort_modes_071e() -> int:
+    """071-E PR #118 리뷰 — 홈 정렬 모드 보존: 기본에서만 개인화 순서, 이름순·최신순은 장르 정렬 유지."""
+    problems: list[str] = []
+    home_src = (JS / "nexa-homeflow.js").read_text(encoding="utf-8")
+    for needle, label in (
+        ("currentSortMode", "정렬 모드 판별"),
+        ("nexa:hub-sort:v1", "정렬 저장 키"),
+        ("data-game-sort", "정렬 버튼 클릭 처리"),
+    ):
+        if needle not in home_src:
+            problems.append(f"071-E nexa-homeflow.js 에 {label} 누락: {needle}")
+
+    fixture = r"""
+    var window = globalThis;
+    var __store = {};
+    window.localStorage = {
+      getItem: function (k) { return __store[k] === undefined ? null : __store[k]; },
+      setItem: function (k, v) { __store[k] = String(v); },
+      removeItem: function (k) { delete __store[k]; }
+    };
+    function mkCard(slug, name, updated, idx) {
+      var card = {
+        _attrs: { "data-slug": slug, "data-name": name, "data-updated": updated, "data-sort-idx": String(idx) },
+        classList: { _c: {}, toggle: function (c, on) { if (on) this._c[c] = true; else delete this._c[c]; },
+                     contains: function (c) { return !!this._c[c]; } },
+        getAttribute: function (k) { return this._attrs[k] === undefined ? null : this._attrs[k]; },
+        setAttribute: function (k, v) { this._attrs[k] = String(v); },
+        hasAttribute: function (k) { return this._attrs[k] !== undefined; },
+        querySelector: function (sel) {
+          if (sel === ".game-card-cover-tags") return card._tags || (card._tags = mkTags());
+          return null;
+        }
+      };
+      return card;
+    }
+    function mkTags() {
+      var tags = {
+        badge: null,
+        querySelector: function (sel) { return sel === ".hf-card-badge" ? tags.badge : null; },
+        appendChild: function (b) { tags.badge = b; b.parentNode = tags; return b; },
+        insertBefore: function (b) { tags.badge = b; b.parentNode = tags; return b; },
+        removeChild: function (b) { if (tags.badge === b) tags.badge = null; }
+      };
+      return tags;
+    }
+    function mkBadge() {
+      return { className: "", textContent: "", parentNode: null,
+        setAttribute: function (k, v) { this["attr_" + k] = v; },
+        getAttribute: function (k) { return this["attr_" + k]; } };
+    }
+    var grid = { children: [],
+      appendChild: function (c) { var i = grid.children.indexOf(c); if (i >= 0) grid.children.splice(i, 1); grid.children.push(c); return c; } };
+    var cards = [mkCard("a", "A Game", "2026-12-01", 0), mkCard("b", "B Game", "2026-12-10", 1)];
+    cards.forEach(function (c) { grid.children.push(c); });
+    var rootEl = { getAttribute: function (k) {
+      return k === "data-label-card-mine" ? "내 게임" : (k === "data-label-card-visited" ? "최근 방문" : ""); },
+      querySelector: function () { return null; } };
+    var sortButtons = [];
+    document = {
+      hidden: false,
+      addEventListener: function () {},
+      querySelector: function (sel) {
+        if (sel === "[data-hf]") return rootEl;
+        if (sel === '[data-game-sort][aria-pressed="true"]') {
+          for (var i = 0; i < sortButtons.length; i++) if (sortButtons[i].pressed === "true") return sortButtons[i];
+          return null;
+        }
+        return null;
+      },
+      querySelectorAll: function (sel) {
+        if (sel === "#games .game-grid") return [grid];
+        if (sel === "#games .game-card[data-slug]") return cards;
+        return [];
+      },
+      createElement: function () { return mkBadge(); }
+    };
+    function setMode(mode) {
+      __store["nexa:hub-sort:v1"] = mode;
+      sortButtons = [{ mode: mode, pressed: "true", getAttribute: function (k) {
+        return k === "data-game-sort" ? this.mode : (k === "aria-pressed" ? this.pressed : null); } }];
+    }
+    """
+
+    def make_ctx(mode, favs):
+        ctx = quickjs.Context()
+        ctx.eval(fixture)
+        ctx.eval("__store['nexa:favs:v1'] = %s;" % json.dumps(json.dumps(favs)))
+        ctx.eval("setMode(%s);" % json.dumps(mode))
+        # genre.js 가 먼저 적용했을 정렬 상태를 재현합니다(기본=a,b · 이름순=a,b · 최신순=b,a).
+        if mode == "fresh":
+            ctx.eval("grid.children = [cards[1], cards[0]];")
+        ctx.eval(home_src)
+        return ctx
+
+    def order(ctx):
+        return json.loads(ctx.eval(
+            "JSON.stringify(grid.children.map(function (c) { return c.getAttribute('data-slug'); }))"))
+
+    def badges(ctx):
+        return json.loads(ctx.eval(
+            "JSON.stringify(cards.map(function (c) { var b = c._tags && c._tags.badge;"
+            " return b ? [c.getAttribute('data-slug'), b.getAttribute('data-hf-card-badge')] : null; }))"))
+
+    # (초기 순서 — 즐겨찾기 b, 즐겨찾기 변경 뒤 — 즐겨찾기 a)
+    expected = {
+        "default": (["b", "a"], ["a", "b"]),
+        "name": (["a", "b"], ["a", "b"]),
+        "fresh": (["b", "a"], ["b", "a"]),
+    }
+    for mode in ("default", "name", "fresh"):
+        ctx = make_ctx(mode, [{"slug": "b"}])
+        first, switched = expected[mode]
+        got = order(ctx)
+        if got != first:
+            problems.append(f"071-E {mode} 정렬 초기 카드 순서 오류: {got} (기대 {first})")
+        if ["b", "fav"] not in badges(ctx):
+            problems.append(f"071-E {mode} 정렬 즐겨찾기 카드 배지 누락: {badges(ctx)}")
+        ctx.eval("window.NEXA_HOME.refresh();")  # focus·pageshow 때 호출 경로
+        if order(ctx) != first:
+            problems.append(f"071-E {mode} 정렬 refresh 뒤 카드 순서 바뀜: {order(ctx)} (기대 {first})")
+        ctx.eval("__store['nexa:favs:v1'] = JSON.stringify([{slug:'a'}]); window.NEXA_HOME.refresh();")
+        if order(ctx) != switched:
+            problems.append(f"071-E {mode} 정렬 즐겨찾기 변경 뒤 카드 순서 오류: {order(ctx)} (기대 {switched})")
+        now_badges = badges(ctx)
+        if ["a", "fav"] not in now_badges or any(x and x[0] == "b" for x in now_badges):
+            problems.append(f"071-E {mode} 정렬 즐겨찾기 변경 뒤 배지 오류: {now_badges}")
+
+    # 저장값이 없을 때는 버튼 상태(aria-pressed)로 모드를 판별합니다.
+    ctx = quickjs.Context()
+    ctx.eval(fixture)
+    ctx.eval("__store['nexa:favs:v1'] = JSON.stringify([{slug:'b'}]);")
+    ctx.eval("sortButtons = [{ mode: 'name', pressed: 'true', getAttribute: function (k) {"
+             " return k === 'data-game-sort' ? this.mode : (k === 'aria-pressed' ? this.pressed : null); } }];")
+    ctx.eval(home_src)
+    if order(ctx) != ["a", "b"]:
+        problems.append(f"071-E 버튼 상태만 있을 때 이름순 유지 실패: {order(ctx)}")
+
+    print(f"[js] 071-E 정렬 모드 보존(기본·이름순·최신순) — {'OK' if not problems else '오류'}")
     for problem in problems:
         print(f"[js] 실패: {problem}", file=sys.stderr)
     return 0 if not problems else 1
