@@ -6097,8 +6097,26 @@
   window.addEventListener("hashchange", applyHashTab);
   window.addEventListener("popstate", applyHashTab);
 
+  /* 072-E: 코드 만료 경계를 넘긴 tick에서는 전체를 한 번 다시 그려
+     쿠폰 개수·임박 목록·어드바이저가 만료 전 상태로 남지 않게 합니다. */
+  var lastTickMs = Date.now();
+  function crossedCodeBoundary(fromMs, toMs) {
+    for (var i = 0; i < CODES.length; i++) {
+      var c = CODES[i];
+      var raw = c.expireAt || (c.ends && String(c.ends).indexOf("T") > -1 ? c.ends : "");
+      if (!raw) continue;
+      var t = Date.parse(String(raw).length === 16 ? raw + ":00+09:00" : raw);
+      if (!isNaN(t) && fromMs < t && toMs >= t) return true;
+    }
+    return false;
+  }
+
   /* 1분마다 초기화 남은 시간·진행률만 갱신합니다(목록을 다시 그려 체크 중인 포커스를 잃지 않도록). */
   function tickClock() {
+    var nowMs = Date.now();
+    var crossed = crossedCodeBoundary(lastTickMs, nowMs);
+    lastTickMs = nowMs;
+    if (crossed) { renderAll(); return; }
     var rolled = rollPeriods(true);
     if (rolled) {
       renderTasks();

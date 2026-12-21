@@ -4094,9 +4094,25 @@ def run_oneflow_068e() -> int:
     # ---------- C. feed 전체/내 게임 범위 필터 (실제 인라인 스크립트) ----------
     feed_src = max(re.findall(r"<script>([\s\S]*?)</script>", feed_html), key=len).replace("{{BASE}}", "")
 
-    def make_feed_ctx(initial_storage: dict) -> quickjs.Context:
+    def make_feed_ctx(initial_storage: dict, now_iso: str = "2026-12-21T16:50:00+09:00") -> quickjs.Context:
         ctx = quickjs.Context()
         ctx.eval(rf'''
+        /* #123 리뷰 반영(068-E): 실행 날짜와 무관하게 돌도록 테스트 시계를 피드 초기화 전에 고정합니다.
+           실제 쿠폰 만료일·노출 규칙은 그대로이고 검사에 쓰는 현재 시각만 고정합니다. */
+        (function () {{
+          var __R = Date;
+          var __FIXED = __R.parse({json.dumps(now_iso)});
+          function __FD(y, m, d, h, mi, s, ms) {{
+            if (arguments.length === 0) return new __R(__FIXED);
+            if (arguments.length === 1) return new __R(y);
+            return new __R(y, m || 0, d === undefined ? 1 : d, h || 0, mi || 0, s || 0, ms || 0);
+          }}
+          __FD.prototype = __R.prototype;
+          __FD.now = function () {{ return __FIXED; }};
+          __FD.parse = __R.parse;
+          __FD.UTC = __R.UTC;
+          Date = __FD;
+        }})();
         var __els = {{}};
         var __winHandlers = {{}};
         var __docHandlers = {{}};
@@ -4212,13 +4228,26 @@ def run_oneflow_068e() -> int:
     if json.loads(f3.eval("JSON.stringify(window.__NEXAFEED__.getState())")).get("unreadOnly") is not True:
         problems.append("068-E feed 안 읽은 것만 보기 토글이 깨짐")
     # 오늘 핵심 쿠폰/패치가 feed 화면에 그려짐 (즐겨찾기 silver-palace 포함)
-    f4 = make_feed_ctx({"nexa:favs:v1": json.dumps([{"slug": "silver-palace"}, {"slug": "wuwa"}]), "nexa:feed:scope:v1": "all"})
+    # #123 리뷰 반영: 테스트 시계를 고정해 만료 직전 노출과 정각 이후 제거를 각각 검증합니다.
+    favs_feed = {"nexa:favs:v1": json.dumps([{"slug": "silver-palace"}, {"slug": "wuwa"}]), "nexa:feed:scope:v1": "all"}
+    # 만료 1초 전(2026-12-22 00:58:59 KST) — 실버 쿠폰 노출 + 명조 4.0 임박 패치 노출
+    f4 = make_feed_ctx(favs_feed, "2026-12-22T00:58:59+09:00")
     if "SILVERPALACE1214" not in str(f4.eval('__els["of-coupons"].innerHTML')):
-        problems.append("068-E feed 오늘 마감 쿠폰 카드 누락")
+        problems.append("068-E feed 만료 직전 오늘 마감 쿠폰 카드 누락")
     if "명조 4.0" not in str(f4.eval('__els["of-patches"].innerHTML')):
         problems.append("068-E feed 임박 패치 카드 누락")
     if str(f4.eval('__els["of-fav-row"].innerHTML')).count("data-of-game=") != 3:
         problems.append(f"068-E feed 내 게임 바 칩 수 오류: {f4.eval('__els[\"of-fav-row\"].innerHTML')}")
+    # 유효한 고정 시점(2026-12-21 16:50 KST, D-1)에서도 명조 4.0 패치 카드 확인
+    f4b = make_feed_ctx(favs_feed, "2026-12-21T16:50:00+09:00")
+    if "명조 4.0" not in str(f4b.eval('__els["of-patches"].innerHTML')):
+        problems.append("068-E feed 고정 시점(12-21 16:50) 임박 패치 카드 누락")
+    if "SILVERPALACE1214" not in str(f4b.eval('__els["of-coupons"].innerHTML')):
+        problems.append("068-E feed 고정 시점(12-21 16:50) 오늘 마감 쿠폰 카드 누락")
+    # 만료 정각(2026-12-22 00:59:00 KST) — 실버 쿠폰은 오늘 마감 목록에서 제거
+    f5 = make_feed_ctx(favs_feed, "2026-12-22T00:59:00+09:00")
+    if "SILVERPALACE1214" in str(f5.eval('__els["of-coupons"].innerHTML')):
+        problems.append("068-E feed 만료 정각 이후 쿠폰 카드 잔존")
 
     print(f"[js] 068-E 한 화면 흐름 — {'OK' if not problems else '오류'}")
     for problem in problems:

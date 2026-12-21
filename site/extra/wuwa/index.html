@@ -700,6 +700,14 @@
   .d71-reset { min-height: 32px; padding: 3px 9px; border-color: var(--line); background: none; color: var(--text-3); }
   .d71-next button:focus-visible, .d71-reset:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
   @media (prefers-reduced-motion: reduce) { .d71-progress i { transition: none; } }
+  /* 072-D 패치 단계 스테퍼 (밝은 심플, 짧은 라벨) */
+  .d72-steps { display: flex; gap: 4px; margin: 8px 0 0; padding: 0; list-style: none; }
+  .d72-steps li { flex: 1; min-width: 0; padding: 5px 2px; border: 1px solid var(--line);
+    border-radius: 999px; background: var(--panel); color: var(--text-3);
+    font-size: 11.5px; font-weight: 800; text-align: center; white-space: nowrap; }
+  .d72-steps li.is-done { color: var(--text-2); background: var(--panel-2); }
+  .d72-steps li.is-now { border-color: var(--gold); background: var(--gold-soft); color: var(--gold-2); }
+
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -818,6 +826,7 @@
         </div>
         <div class="nx-chip"><span id="hero-phase-label">4.0 개막까지</span>&nbsp;<span class="mono" id="hero-phase-timer">--:--:--</span></div>
         <p class="d71-dday" id="phase-dday" data-071d="dday" aria-live="polite"></p>
+        <ol class="d72-steps" data-072d="steps" aria-label="4.0 단계"><li data-step="before">개막 전</li><li data-step="maint">점검 중</li><li data-step="open">개막</li></ol>
         <div class="d69-check" data-069d="checklist">
           <div class="d69-check-head"><b id="check-title">4.0 개막 전 체크</b><span id="check-count">0/4</span><button type="button" class="d71-reset" id="check-reset" onclick="resetCheck071()" hidden>초기화</button></div>
           <div class="d71-progress" id="check-progress" role="progressbar" aria-label="체크 진행" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0"><i id="check-progress-fill"></i></div>
@@ -1396,8 +1405,8 @@
     sub: { ko: "서브 딜러", glyph: "#role-sub", short: "서브" },
     sup: { ko: "서포터", glyph: "#role-sup", short: "서포" }
   };
-  var TIER_ORDER = ["T0", "T0.5", "T1", "T2", "T3", "T4"];
-  var TIER_VAL = { "T0": 6, "T0.5": 5.5, "T1": 5, "T2": 4, "T3": 3, "T4": 2 };
+  var TIER_ORDER = ["T0", "T0.5", "T1", "T1.5", "T2", "T3", "T4"];
+  var TIER_VAL = { "T0": 6, "T0.5": 5.5, "T1": 5, "T1.5": 4.5, "T2": 4, "T3": 3, "T4": 2 };
 
   /* -------------------------------------------------------------- 공명자 DB
      r: 등급(4/5) · el: 속성 · wp: 무기 · role: dps/sub/sup · tier · ver: 추가 버전
@@ -1847,7 +1856,7 @@
     if (state.q) out.push({ key: "q", label: '검색어 "' + state.q + '"' });
     if (state.el !== "all") out.push({ key: "el", label: "속성 " + (EL[state.el] ? EL[state.el].ko : state.el) });
     if (state.role !== "all") out.push({ key: "role", label: "역할 " + (ROLE[state.role] ? ROLE[state.role].ko : state.role) });
-    if (state.tier !== "all") out.push({ key: "tier", label: "티어 " + (state.tier === "NEW" ? "4.8 예정" : state.tier) });
+    if (state.tier !== "all") out.push({ key: "tier", label: "티어 " + (state.tier === "NEW" ? "4.0 예정" : state.tier) });
     if (state.rar !== "all") out.push({ key: "rar", label: "등급 " + state.rar + "성" });
     if (state.ownedOnly) out.push({ key: "ownedOnly", label: "보유만" });
     return out;
@@ -2003,7 +2012,7 @@
     box.innerHTML = '<span class="d66-recent-label">최근 본 캐릭터</span>' + recentList.map(function (id) {
       var c = BY_ID[id];
       return '<button type="button" class="d66-chip" onclick="openChar(\'' + id + '\')">' + esc(c.ko) +
-        " <small>" + esc(c.tier === "NEW" ? "4.8" : c.tier) + "</small></button>";
+        " <small>" + esc(c.tier === "NEW" ? "4.0" : c.tier) + "</small></button>";
     }).join("") + '<button type="button" class="d66-clear" onclick="clearRecent()">지우기</button>';
   }
   function navList66() {
@@ -2747,6 +2756,7 @@
     var ph = phase069(now.getTime());
     if (ph.key !== phaseKey069) {
       phaseKey069 = ph.key;
+      paintSteps072(ph.key);
       setText069("phase-tag-top", ph.top); setText069("phase-tag-main", ph.main);
       setText069("phase-tag-sub", ph.sub); setText069("hero-phase-label", ph.hero);
       setText069("phase-kpi-v", ph.kpiV); setText069("phase-kpi-l", ph.kpiL);
@@ -2871,6 +2881,23 @@
   }
   window.__069D__ = { phase069: phase069, condList069: condList069 };
   window.__071D__ = { checkKey071: checkKey071, rel071: rel071, dayLabel071: dayLabel071 };
+  /* ===== 072-D 패치 단계 스테퍼 =====
+     현재 단계만 강조하고 지난 단계는 옅게. 단계 판정은 phase069 그대로 쓴다. */
+  function stepIndex072(keys, key) { return keys.indexOf(key); }
+  function paintSteps072(key) {
+    var items = document.querySelectorAll(".d72-steps li[data-step]");
+    var keys = [];
+    for (var i = 0; i < items.length; i++) keys.push(items[i].getAttribute("data-step"));
+    var now = stepIndex072(keys, key);
+    for (var j = 0; j < items.length; j++) {
+      items[j].classList.toggle("is-now", j === now);
+      items[j].classList.toggle("is-done", now >= 0 && j < now);
+      if (j === now) items[j].setAttribute("aria-current", "step");
+      else items[j].removeAttribute("aria-current");
+    }
+  }
+  window.__072D__ = { stepIndex072: stepIndex072, paintSteps072: paintSteps072 };
+
 
 
   /* ------------------------------------------------------- 웨이브플레이트 */

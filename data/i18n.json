@@ -3188,6 +3188,16 @@
       "en": "No saved games here — tap ★ on a card to add",
       "zh-Hant": "這裡還沒有我的遊戲 — 點卡片的 ★ 加入"
     },
+    "hub.games.count": {
+      "ko": "{n}개",
+      "en": "{n} games",
+      "zh-Hant": "{n} 款"
+    },
+    "hub.games.reset": {
+      "ko": "필터 초기화",
+      "en": "Reset filters",
+      "zh-Hant": "重設篩選"
+    },
     "hub.fresh.prev": {
       "ko": "이전 업데이트 보기",
       "en": "Previous updates",

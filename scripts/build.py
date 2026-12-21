@@ -3105,6 +3105,8 @@ class Site:
     <div class="games-controls">
       {genre_filter}
       <div class="games-controls-side">
+        <span class="games-count" data-game-count data-count-tpl="{esc(self.P.get('hub.games.count', lang))}" aria-hidden="true">{esc(tpl(self.P.get('hub.games.count', lang), n=len(self.genre_items())))}</span>
+        <button type="button" class="games-reset" data-game-reset hidden>{esc(self.P.get('hub.games.reset', lang))}</button>
         <button type="button" class="games-mine" data-game-mine aria-pressed="false" hidden>{esc(self.P.get('hub.games.mine_only', lang))}<small data-game-mine-count></small></button>
         <div class="games-sort" role="group" aria-label="{esc(self.P.get('hub.games.sort.label', lang))}">
           <button type="button" data-game-sort="default" aria-pressed="true">{esc(self.P.get('hub.games.sort.default', lang))}</button>
@@ -4691,7 +4693,18 @@ class Site:
                  "name": self.P.get("guides.title", lang),
                  "description": self.P.get("meta.guides.desc", lang),
                  "url": f"{self.origin}{self.static_url(lang, 'guides')}",
-                 "inLanguage": HTML_LANGS.get(lang, lang)},
+                 "inLanguage": HTML_LANGS.get(lang, lang),
+                 # 072-F: sitemap lastmod(가이드 최신 갱신일)와 같은 재료.
+                 "dateModified": self._lastmod(*[g.updated_at for g in self.guides])},
+                # 072-F: 가이드 글에는 있던 BreadcrumbList 를 목록에도.
+                {"@type": "BreadcrumbList", "itemListElement": [
+                    {"@type": "ListItem", "position": 1,
+                     "name": self.P.get("game.breadcrumb.hub", lang),
+                     "item": f"{self.origin}{self.url(lang, None, 'hub')}"},
+                    {"@type": "ListItem", "position": 2,
+                     "name": self.P.get("guides.title", lang),
+                     "item": f"{self.origin}{self.static_url(lang, 'guides')}"},
+                ]},
                 {"@type": "ItemList",
                  "numberOfItems": len(self.guides),
                  "itemListElement": [
@@ -4714,15 +4727,28 @@ class Site:
         entry = pages[page_id]
         label = f"data/pages.json pages.{page_id}"
         url = f"{self.origin}{self.static_url(lang, page_id)}"
+        name = multi(entry.get("title"), lang, label)
+        # 072-F: 정책 페이지도 dateModified(sitemap lastmod 와 같은 재료)와
+        # BreadcrumbList 를 갖춥니다 — sitemap 등재 페이지 중 이 둘만 비어 있었습니다.
         return {
             "@context": "https://schema.org",
-            "@type": "WebPage",
-            "name": multi(entry.get("title"), lang, label),
-            "description": multi(entry.get("description"), lang, label),
-            "url": url,
-            "inLanguage": HTML_LANGS.get(lang, lang),
-            "isPartOf": {"@type": "WebSite", "name": self.site_name,
-                         "url": f"{self.origin}{self.url(lang, None, 'hub')}"},
+            "@graph": [
+                {"@type": "WebPage",
+                 "name": name,
+                 "description": multi(entry.get("description"), lang, label),
+                 "url": url,
+                 "inLanguage": HTML_LANGS.get(lang, lang),
+                 "dateModified": self._lastmod(str(entry.get("updated_at") or "")),
+                 "isPartOf": {"@type": "WebSite", "name": self.site_name,
+                              "url": f"{self.origin}{self.url(lang, None, 'hub')}"}},
+                {"@type": "BreadcrumbList", "itemListElement": [
+                    {"@type": "ListItem", "position": 1,
+                     "name": self.P.get("game.breadcrumb.hub", lang),
+                     "item": f"{self.origin}{self.url(lang, None, 'hub')}"},
+                    {"@type": "ListItem", "position": 2, "name": name,
+                     "item": url},
+                ]},
+            ],
         }
 
     # ---------------- JSON-LD ---------------- #
@@ -4793,6 +4819,8 @@ class Site:
             "image": self.og_image_url(),
             "description": self.page_description(game, page, lang),
             "applicationCategory": "Game",
+            # 072-F: sitemap lastmod(게임 메타 updated_at)와 같은 재료.
+            "dateModified": self._lastmod(str(meta.get("updated_at") or "")),
             "inLanguage": self.languages,
             "publisher": {"@type": "Organization", "name": meta.get("publisher", "")},
             "author": {"@type": "Organization", "name": meta.get("developer", "")},
@@ -5679,6 +5707,12 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
             items.rstrip("\n"),
             '    </ul>',
         ]
+        # 072-F: 허브 데이터 갱신일을 화면에도 — JSON-LD dateModified·
+        # sitemap lastmod 와 같은 재료(data/apps.json updated)입니다.
+        updated = self._lastmod(str(self.app_meta(slug).get("updated") or ""))
+        lines.append(
+            f'    <p class="prerender-summary-text">데이터 갱신일 '
+            f'<time datetime="{updated}">{updated}</time></p>')
         faq = visible_faq or ([] if has_faq
                               else (self.seo_related.get("faq") or {}).get(slug) or [])
         if faq:
@@ -5808,6 +5842,37 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
             return text  # alt 교체·설명 절단만 반영된 경우
         return text.replace("</head>", "\n".join(additions) + "\n</head>", 1)
 
+    def extra_date_modified(self, text: str, slug: str) -> str:
+        """072-F: 독립 허브 WebApplication JSON-LD 에 dateModified 를 채웁니다.
+
+        재료는 sitemap lastmod 와 같은 data/apps.json updated 입니다.
+        허브 14종 모두 이 값이 없어, 검색엔진이 보는 신선도 신호가
+        sitemap 에만 있고 페이지 자체에는 없었습니다. 이미 있으면
+        원본 값을 존중하고, 원본 파일은 건드리지 않습니다.
+        """
+        updated = self._lastmod(str(self.app_meta(slug).get("updated") or ""))
+
+        def fill(match: re.Match) -> str:
+            try:
+                payload = json.loads(match.group(1))
+            except ValueError:
+                return match.group(0)
+            nodes = payload.get("@graph") if isinstance(payload, dict) else None
+            changed = False
+            for node in nodes if isinstance(nodes, list) else [payload]:
+                if (isinstance(node, dict)
+                        and node.get("@type") == "WebApplication"
+                        and "dateModified" not in node):
+                    node["dateModified"] = updated
+                    changed = True
+            if not changed:
+                return match.group(0)
+            data = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
+            return f'<script type="application/ld+json">{data}</script>'
+
+        return re.sub(r'<script type="application/ld\+json">(.*?)</script>',
+                      fill, text, flags=re.S)
+
     def extra_comments(self, text: str, lang: str) -> str:
         """독립 허브 HTML 의 최상위 <footer> 직전에 giscus 댓글 카드를 넣습니다.
 
@@ -5888,6 +5953,7 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
             if rel == f"{top}/index.html":
                 lang = EXTRA_APPS.get(top, {}).get("lang", lang)
                 text = self.extra_social_meta(text)
+                text = self.extra_date_modified(text, top)
                 text = self.extra_seo_inject(text, top, lang)
             if rel.endswith(".html"):
                 lang = EXTRA_APPS.get(rel.split("/")[0], {}).get("lang", lang)

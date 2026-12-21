@@ -464,7 +464,7 @@
     parseActions: parseActions, matchActions: matchActions,
     entryCat: entryCat, catCounts: catCounts, filterByCat: filterByCat,
     recent: { read: readRecent, save: saveRecent, remove: removeRecent, clear: clearRecent },
-    highlight: highlight, completionFor: completionFor,
+    highlight: highlight, completionFor: completionFor, resultHtml: resultHtml,
     togglePinnedList: togglePinnedList, mergeRecent: mergeRecent, capRecent: capRecent,
     MAX_RESULTS: MAX_RESULTS, MAX_EXPANDED: MAX_EXPANDED
   };
@@ -547,7 +547,27 @@
   }
 
   /* 069-A: 일치 구간 전부 강조 — 원문 구간을 모아 겹침을 합친 뒤 이스케이프해
-     <mark> 안쪽을 다시 매칭하거나 태그를 깨는 일이 없습니다. */
+     <mark> 안쪽을 다시 매칭하거나 태그를 깨는 일이 없습니다.
+     072-A: 초성(ㅇㅅ→원신)·붙여쓰기(실버팰리스→실버 팰리스) 매칭도 왜 걸렸는지
+     보이게 원문 구간으로 되돌려 강조합니다. */
+  function mappedRange(raw, query) {
+    var q = squish(query);
+    if (!q) return null;
+    var jamo = JAMO_ONLY.test(q);
+    var hay = "";
+    var map = [];
+    for (var i = 0; i < raw.length; i += 1) {
+      var ch = raw.charAt(i);
+      if (/\s/.test(ch)) continue;
+      var folded = jamo ? charInitial(ch) : normalize(ch);
+      if (!folded || folded === " ") continue;
+      hay += folded;
+      for (var k = 0; k < folded.length; k += 1) map.push(i);
+    }
+    var at = hay.indexOf(q);
+    if (at === -1) return null;
+    return [map[at], map[at + q.length - 1] + 1];
+  }
   function highlight(text, query) {
     var raw = String(text === null || text === undefined ? "" : text);
     var words = normalize(query).split(" ").filter(Boolean);
@@ -561,6 +581,10 @@
         at = lower.indexOf(word, at + Math.max(1, word.length));
       }
     });
+    if (!ranges.length) {
+      var mapped = mappedRange(raw, query);
+      if (mapped) ranges.push(mapped);
+    }
     if (!ranges.length) return escapeHtml(raw);
     ranges.sort(function (a, b) { return a[0] - b[0] || b[1] - a[1]; });
     var out = "";
@@ -593,7 +617,13 @@
       '<b>' + escapeHtml((entry.title || "?").trim().charAt(0)) + "</b></span>";
   }
 
-  function resultHtml(entry, query, labelMine, labelVisited, labelUpdated) {
+  /* 073-E 리뷰: 072-A 의 (…, labelUpdated, index) 시그니처를 그대로 두고 최근 방문 라벨을
+     뒤에 붙여 두 기능을 한 행에서 한 번에 그립니다. */
+  function resultHtml(entry, query, labelMine, labelUpdated, index, labelVisited) {
+    /* 072-A Alt+1~9 바로 열기(066-A)를 결과 행에 그대로 보여 줍니다(데스크톱만 CSS). */
+    var keyHint = query && typeof index === "number" && index >= 0 && index < 9
+      ? '<kbd class="quick-result-key" aria-hidden="true">Alt+' + (index + 1) + "</kbd>"
+      : "";
     var cat = entry.related ? "related" : (entry.cat || entry.kind || "game");
     var sub = entry.sub || "";
     if (entry.kind === "game" && entry.state) sub = sub ? sub + " · " + entry.state : entry.state;
@@ -617,7 +647,7 @@
         '<span class="quick-result-title">' + highlight(entry.title, query) + "</span>" +
         '<span class="quick-result-sub">' + highlight(sub, query) + "</span>" +
       "</span>" +
-      '<span class="quick-result-side">' + mine + visited + updated +
+      '<span class="quick-result-side">' + mine + visited + updated + keyHint +
         '<span class="quick-result-badge" data-cat="' + escapeHtml(cat) + '">' +
           escapeHtml(entry.badge || "") + "</span>" +
         '<span class="quick-result-arrow" aria-hidden="true">›</span>' +
@@ -820,7 +850,7 @@
         li.id = (list.id || "q-results") + "-opt-" + idx;
         li.setAttribute("role", "option");
         li.setAttribute("aria-selected", "false");
-        li.innerHTML = resultHtml(entry, lastQuery, labelMy, labelVisited, labelUpdated);
+        li.innerHTML = resultHtml(entry, lastQuery, labelMy, labelUpdated, idx, labelVisited);
         list.appendChild(li);
       });
       setActive(current.length ? 0 : -1);
@@ -1029,9 +1059,16 @@
           }
         }
       } else if (event.key === "Escape") {
-        /* ESC는 패널만 닫고 검색어 유지 (지우기는 × 버튼) — type=search 의 기본 지우기 동작도 막습니다. */
+        /* 072-A Esc 2단계 — 패널이 열려 있으면 닫기만, 이미 닫혔으면 검색어 지우기.
+           패널을 닫을 때는 type=search 의 기본 지우기 동작(검색어 삭제)도 막습니다. */
         event.preventDefault();
-        setExpanded(false);
+        if (panel && !panel.hidden) {
+          setExpanded(false);
+        } else if (input.value) {
+          input.value = "";
+          if (clear) clear.hidden = true;
+          syncUrl("");
+        }
       }
     });
     /* 결과를 눌러 들어가면 그 검색어를 최근 검색어에 남깁니다. */
