@@ -711,6 +711,77 @@ def check_seo_uniqueness(site: "builder.Site") -> None:
             errors.append(f"SEO: sitemap 등재 페이지가 내부 링크 0개(고아) → {loc} (066-G)")
 
 
+def check_seo_071f() -> None:
+    """071-F: 공유 alt·설명 상한·가이드 날짜 정합·OG 이미지 실재 가드.
+
+    070-F 가 공통 메타의 '존재'를 봤다면 여기는 '값'을 봅니다: 전 페이지
+    og:image:alt 가 "NEXA" 로 같던 것, 설명이 160자 상한(058-B)을 넘던
+    10쪽, 가이드 화면 날짜가 <time> 이 아니던 것, 선언한 OG 크기
+    (1200x630)와 실제 PNG 가 어긋나도 모르던 것을 회귀 방지합니다.
+    """
+    import struct
+    png_dims: dict[str, tuple[int, int] | None] = {}
+
+    def dims_of(url: str) -> tuple[int, int] | None:
+        rel = strip_base(url[len(ORIGIN):]) if url.startswith(ORIGIN) else ""
+        if rel not in png_dims:
+            path = DIST / rel.lstrip("/")
+            data = path.read_bytes()[:24] if path.exists() else b""
+            png_dims[rel] = (struct.unpack(">II", data[16:24])
+                             if data[:8] == b"\x89PNG\r\n\x1a\n" else None)
+        return png_dims[rel]
+
+    for path in sorted(DIST.rglob("*.html")):
+        if path.name.startswith("google"):
+            continue
+        raw = read(path)
+        rel = path.relative_to(DIST).as_posix()
+        # alt 기준은 og:title(독립 허브는 <title>보다 짧은 공유 제목).
+        title_m = (re.search(r'<meta property="og:title" content="([^"]*)"', raw)
+                   or re.search(r"<title>([^<]+)</title>", raw))
+        title = html_lib.unescape(title_m.group(1)).strip() if title_m else ""
+        for label, pattern in (
+                ("og:image:alt", r'<meta property="og:image:alt" content="([^"]*)"'),
+                ("twitter:image:alt", r'<meta name="twitter:image:alt" content="([^"]*)"')):
+            m = re.search(pattern, raw)
+            if not m:
+                errors.append(f"{rel}: {label} 없음 (071-F)")
+            elif title and html_lib.unescape(m.group(1)).strip() != title:
+                errors.append(f"{rel}: {label}가 페이지 제목과 다름 → "
+                              f"{html_lib.unescape(m.group(1))[:40]!r} (071-F)")
+        desc_m = re.search(r'<meta name="description" content="([^"]+)"', raw)
+        if desc_m and len(html_lib.unescape(desc_m.group(1))) > 160:
+            errors.append(f"{rel}: meta description "
+                          f"{len(html_lib.unescape(desc_m.group(1)))}자 — "
+                          f"160자 상한 초과 (071-F)")
+        og_m = re.search(r'<meta property="og:image" content="([^"]+)"', raw)
+        if og_m:
+            dims = dims_of(og_m.group(1))
+            if dims is None:
+                errors.append(f"{rel}: og:image 파일 없음/PNG 아님 → "
+                              f"{og_m.group(1)} (071-F)")
+            else:
+                for label, actual in (("og:image:width", dims[0]),
+                                      ("og:image:height", dims[1])):
+                    m = re.search(rf'<meta property="{label}" content="(\d+)"', raw)
+                    if m and int(m.group(1)) != actual:
+                        errors.append(f"{rel}: {label} 선언 {m.group(1)} ≠ "
+                                      f"실제 PNG {actual} (071-F)")
+        canonical_m = re.search(r'<link rel="canonical" href="([^"]+)"', raw)
+        canonical = canonical_m.group(1) if canonical_m else ""
+        if "/guides/" in canonical and not canonical.rstrip("/").endswith("/guides"):
+            if 'property="article:section"' not in raw:
+                errors.append(f"{rel}: article:section 없음 (071-F)")
+            if 'property="article:tag"' not in raw:
+                errors.append(f"{rel}: article:tag 없음 (071-F)")
+            for meta_name in ("article:published_time", "article:modified_time"):
+                m = re.search(rf'<meta property="{meta_name}" content="([^"]+)"', raw)
+                if m and f'<time class="mono" datetime="{m.group(1)[:10]}">' not in raw:
+                    errors.append(f"{rel}: 화면 날짜 <time datetime="
+                                  f"{m.group(1)[:10]}> 없음 — {meta_name}와 "
+                                  f"어긋남 (071-F)")
+
+
 def check_feed() -> None:
     path = DIST / "feed.xml"
     if not path.exists():
@@ -1270,6 +1341,7 @@ def main() -> int:
     check_faq_visible()
     check_freshness(site)
     check_seo_uniqueness(site)
+    check_seo_071f()
     check_feed()
     check_manifest()
     check_robots_headers()
