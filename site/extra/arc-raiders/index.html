@@ -506,6 +506,41 @@
   .nx-intro-more summary { cursor: pointer; font-size: 12px; font-weight: 700; color: var(--text-3, #666); padding-block: 4px; }
   .nx-intro-more summary:hover { color: var(--text-2, #444); }
   .nx-intro-more > p { margin: 4px 0 0; font-size: 12.5px; line-height: 1.65; color: var(--text-2, #444); }
+
+  /* 063-B 밝은 심플 후속: 무기·파츠·방패 아이콘 타일과 맵 판이 다크 고정이라
+     밝은 테마에서 검은 타일 줄이 남았습니다. 아이콘 원본은 투명 배경 중간톤이라
+     밝은 회청 타일에서도 실루엣이 유지됩니다. */
+  html[data-theme="light"] .weapon-icon,
+  html[data-theme="light"] .part-icon,
+  html[data-theme="light"] .shield-icon {
+    background: linear-gradient(160deg, #f4f7fa, #e6ecf1);
+    border-color: rgba(15, 23, 42, 0.16);
+    box-shadow: none;
+  }
+  html[data-theme="light"] .weapon-mark {
+    background: #e6ecf1;
+    border-color: rgba(15, 23, 42, 0.16);
+    color: #155a94;
+  }
+  html[data-theme="light"] .map-plate {
+    background:
+      radial-gradient(120% 90% at 20% -10%, color-mix(in srgb, var(--gold) 16%, transparent), transparent 62%),
+      linear-gradient(160deg, #f7f5f0, #ece8df 82%);
+  }
+  html[data-theme="light"] .map-plate::after {
+    color: color-mix(in srgb, var(--gold) 72%, #1a2233 28%);
+    text-shadow: none;
+  }
+  html[data-theme="light"] .map-plate-note,
+  html[data-theme="light"] .map-thumb .badge {
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid rgba(15, 23, 42, 0.12);
+    color: #334155;
+  }
+  html[data-theme="light"] .arc-seal {
+    color: #5f4512;
+    background: radial-gradient(circle at 32% 20%, color-mix(in srgb, var(--gold) 26%, #ffffff), #f1ead9 78%);
+  }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -735,13 +770,14 @@
       <div class="nx-card">
         <div class="nx-ch">
           <h2>가이드</h2>
-          <small>이 허브의 무기·맵·ARC 데이터로만 정리했습니다</small>
+          <small>이 허브의 무기·맵·ARC 데이터로만 정리했습니다 · 실수 점검 포함</small>
         </div>
         <nav class="guide-nav" aria-label="가이드 목차">
           <a href="#guide-beginner">초보 가이드</a>
           <a href="#guide-loadouts">상황별 추천 로드아웃</a>
           <a href="#guide-farming">파밍 팁</a>
           <a href="#guide-extract">탈출 팁</a>
+          <a href="#guide-mistakes">자주 하는 실수</a>
         </nav>
         <div class="nx-cb">
           <details class="nx-note-more"><summary>수치 근거·티어 기준 자세히</summary><p class="note">근거: 무기·탄약·증강 수치는 ARC Raiders 위키 표, 버전·컨디션은 공식 패치 노트(2.9.0 · 2.10.0), PvE/PvP 티어는 커뮤니티 집계(RATWATCH.GG·gamer-guides 등) 종합입니다. 추천 조합은 이 데이터에서 고른 편집 판단이라 정답이 아니며, 잃어도 되는 장비부터 익히는 쪽을 권합니다.</p></details>
@@ -852,6 +888,19 @@
             <a class="btn" href="#maps-list">맵별 해금·탈출 보기</a>
             <a class="btn" href="#arc-list">ARC 약점 보기</a>
           </div>
+        </div>
+      </div>
+      <!-- 063-D 자주 하는 실수 · 막혔을 때 -->
+      <div class="nx-card guide-sec" id="guide-mistakes">
+        <div class="nx-ch"><h2>자주 하는 실수 · 막혔을 때</h2><small>증상부터 점검</small></div>
+        <div class="nx-cb">
+          <ul class="g-list">
+            <li><strong>장갑 ARC가 안 죽어요.</strong> 경량탄으로 장갑판을 긁는 경우입니다. 약점부터 쏘고, 장갑은 중형탄 이상 무기로 상대하세요.</li>
+            <li><strong>자꾸 들켜요.</strong> 스캐너 노랑(수색)에서 엄폐하지 않거나 Snitch·Spotter를 방치한 경우입니다. 둘 다 발견 즉시 처리하세요.</li>
+            <li><strong>가방이 금방 차요.</strong> 무게 한도를 장비·탄약으로 다 쓴 경우입니다. 60~70%만 쓰고, 칸수가 필요하면 Looting 계열을 고르세요.</li>
+            <li><strong>탈출을 놓쳐요.</strong> 추출 지점은 시간이 지나면 닫힙니다. 400m 안에서 위치·마감 시간을 같이 확인하세요.</li>
+          </ul>
+          <p class="note">출처 — 이 허브 가이드와 같은 근거를 참고해 자체 문장으로 정리했습니다: <a href="https://arcraiders.wiki/" target="_blank" rel="noopener">ARC Raiders 위키</a> · <a href="https://arcraiders.com/news" target="_blank" rel="noopener">공식 패치 노트</a>. 수치는 2.10.0 기준이며 게임 내 표기가 우선합니다.</p>
         </div>
       </div>
     </section>

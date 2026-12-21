@@ -368,29 +368,55 @@ def upcoming_expiry(text: str, now: datetime, days: int = 7) -> list[str]:
     return [w["message"] for w in upcoming_expiry_detailed(text, now, days)]
 
 
+def _dated_mention(code: str, body: str, expiry: str) -> bool:
+    """코드 언급 전부에 만료일이 함께 적혀 있으면 True (063-C).
+
+    "SILVERPALACE1214(2026-12-22 00:59 KST까지)"처럼 기한이 병기된
+    언급은 만료 후에도 스스로 낡음을 드러내므로 정리 경고 대상이 아니다.
+    한 곳이라도 기한 없이 '사용하세요'로 남아 있으면 False.
+    """
+    m = re.match(r"(\d{4})-(\d{2})-(\d{2})", expiry or "")
+    if not m or code not in body:
+        return False
+    y, mo, d = m.group(1), int(m.group(2)), int(m.group(3))
+    date_re = re.compile(
+        rf"{y}-{mo:02d}-{d:02d}|{mo:02d}-{d:02d}|{mo}월 {d}일|"
+        rf"{d} Dec|December {d}|{mo} 月 {d} 日")
+    for hit in re.finditer(re.escape(code), body):
+        window = body[max(0, hit.start() - 160):hit.end() + 160]
+        if not date_re.search(window):
+            return False
+    return True
+
+
 def expired_mention_warnings(text: str, now: datetime, within_days: int = 14,
                              mention_index: dict[str, str] | None = None
                              ) -> list[dict]:
-    """최근 만료된 코드가 가이드·허브 본문에 아직 '사용 가능'처럼 남은 경우.
+    """최근 만료된 코드가 가이드 본문에 기한 없이 '사용 가능'처럼 남은 경우.
 
     within_days 창을 두는 이유: 오래된 코드의 역사적 언급까지 매일
     경고하면 경고 자체가 무시된다. 창 안에서는 본문 정리를 요구한다.
+    만료일이 병기된 언급(_dated_mention)은 경고하지 않는다.
     """
     _, _, expired = parse_entries(text.split("\n"), "var EXPIRED = [")
+    texts = mention_index if mention_index is not None else code_mentions()
     out = []
     for e in expired:
         dt = _expiry_dt(e)
         if not dt or not (now - timedelta(days=within_days) < dt <= now):
             continue
-        note = _mention_note(e.get("code", ""), mention_index,
-                             guides_only=True)
-        if note:
+        code = e.get("code", "")
+        expiry = e.get("expireAt") or e.get("expireDate") or ""
+        stale = [path for path, body in texts.items()
+                 if path.startswith("data/guides/") and code in body
+                 and not _dated_mention(code, body, expiry)]
+        if stale:
             out.append(_warn(
                 "warn", "guide-expired",
-                f"guide-expired:{e.get('g','')}:{e.get('code','')}",
-                f"{e.get('label','')} `{e.get('code','')}` 만료 "
-                f"{e.get('expireAt') or e.get('expireDate')} 경과 — "
-                "본문의 사용 안내 정리 필요" + note))
+                f"guide-expired:{e.get('g','')}:{code}",
+                f"{e.get('label','')} `{code}` 만료 {expiry} 경과 — "
+                f"본문의 사용 안내 정리 필요 · 가이드 {len(stale)}곳"
+                " 동시 수정 필요"))
     return out
 
 
