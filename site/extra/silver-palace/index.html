@@ -1299,6 +1299,21 @@
   .e65-lname { max-width: 58px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     font-size: 11.5px; font-weight: 700; color: var(--text-2); }
   .lineup-item:hover .e65-lname { color: var(--text); }
+  /* 066-E 보스·가이드 검색 · 활력 프리셋 */
+  .e66-search { display: flex; align-items: center; gap: 7px; margin: 12px 0 4px; }
+  .e66-search input { flex: 1 1 auto; min-width: 0; padding: 9px 13px; border-radius: 999px;
+    border: 1px solid var(--line-2); background: var(--e65-card); color: var(--text);
+    font: inherit; font-size: 13px; }
+  .e66-search input:focus { outline: 2px solid var(--gold); outline-offset: 1px; }
+  .e66-count { margin: 6px 0 0; font-size: 12px; font-weight: 700; color: var(--text-2); }
+  .e66-empty { padding: 20px 14px; text-align: center; color: var(--text-2); font-size: 13px; }
+  .e66-empty .e65-clear { margin-top: 9px; }
+  .e66-presets { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; }
+  .e66-presets .e66-plabel { font-size: 11.5px; font-weight: 800; color: var(--text-3); }
+  .e66-preset { padding: 7px 13px; border-radius: 999px; cursor: pointer; font: inherit;
+    font-size: 12.5px; font-weight: 700; border: 1px solid var(--line-2);
+    background: var(--e65-card); color: var(--text); }
+  .e66-preset:hover { border-color: var(--gold); }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -1715,6 +1730,14 @@
             <div><b>150%</b><span>처형 취약 배율 상한</span></div>
             <div><b>8,000 / 14</b><span>보스 스턴 · 경직 횟수</span></div>
           </div>
+          <div class="e66-search" data-066e="boss-search">
+            <input id="sp-boss-search" type="search" autocomplete="off" oninput="onSpBossSearch(this.value)"
+                   placeholder="보스 검색 — 이름 · 내성 속성 · 만나는 곳 · 대응" aria-label="보스 검색">
+            <button type="button" class="e65-clear" id="sp-boss-search-clear" onclick="resetSpBossSearch()" hidden>초기화</button>
+          </div>
+          <p class="e66-count" id="sp-boss-count" aria-live="polite">보스 12종 모두 표시</p>
+          <div class="e66-empty" id="sp-boss-empty" hidden>조건에 맞는 보스가 없습니다. 검색어를 줄여 보세요.<br>
+            <button type="button" class="e65-clear" onclick="resetSpBossSearch()">검색 초기화</button></div>
           <div class="table-wrap table-wrap--stack"><table class="data data--matrix"><thead><tr><th>보스</th><th>40% 내성</th><th>테너시티</th><th>만나는 곳</th><th>한 줄 대응</th></tr></thead><tbody>
 <tr id="boss-vita" class="boss-row"><td data-label="보스">삶과 죽음 <span class="attr">Vita et Mors</span></td><td data-label="40% 내성"><span class="attr-cell" style="--attr-color:#cbb075"><span class="attr-badge"><svg class="glyph" aria-hidden="true"><use href="#el-alba"></use></svg></span><strong>정화</strong> <span class="attr">Alba</span></span></td><td data-label="테너시티"><span class="pill pill--rose">높음 · 끊기 불가</span></td><td data-label="만나는 곳">스토리 서막 · 사건 회고 「영원과 찰나」</td><td data-label="한 줄 대응">두 형체가 HP 하나를 공유. 패링·회피만 깔끔하게, 브레이커는 넣지 않습니다.</td></tr>
 <tr id="boss-cinderella" class="boss-row"><td data-label="보스">「신데렐라」 <span class="attr">(애슐리)</span></td><td data-label="40% 내성"><span class="attr-cell" style="--attr-color:#ff7a4d"><span class="attr-badge"><svg class="glyph" aria-hidden="true"><use href="#el-ignis"></use></svg></span><strong>연소</strong> <span class="attr">Ignis</span></span></td><td data-label="테너시티"><span class="pill pill--gold">보통</span></td><td data-label="만나는 곳">스토리 · 사건 회고 「이별과 재」</td><td data-label="한 줄 대응">1페이즈 마차는 옆으로 피하고, 2페이즈 검 구간에 붙어 다단 패링.</td></tr>
@@ -1784,6 +1807,14 @@
             <div class="field">
               <label for="stamina-input">현재 활력 (0 ~ 240)</label>
               <input type="number" id="stamina-input" min="0" max="240" step="1" value="85" class="mono-input" oninput="calcStamina()" />
+            </div>
+            <div class="e66-presets" data-066e="stamina-presets" role="group" aria-label="현재 활력 빠른 입력">
+              <span class="e66-plabel">빠른 입력</span>
+              <button type="button" class="e66-preset" onclick="setStaminaPreset(0)">0</button>
+              <button type="button" class="e66-preset" onclick="setStaminaPreset(60)">60</button>
+              <button type="button" class="e66-preset" onclick="setStaminaPreset(120)">120</button>
+              <button type="button" class="e66-preset" onclick="setStaminaPreset(180)">180</button>
+              <button type="button" class="e66-preset" onclick="setStaminaPreset(240)">240 가득</button>
             </div>
             <p class="out" id="stamina-result"></p>
             <p class="card-note">6분당 1씩 회복해 0에서 가득까지 24시간이 걸립니다. 가득 차면 회복이 멈춥니다.</p>
@@ -2054,6 +2085,14 @@
       </div>
       <p class="sp-gsrc">바쁜 날은 <strong>보상 수령과 활력 비우기</strong>만 해도 손해가 없습니다.</p>
 
+      <div class="e66-search" data-066e="guide-search">
+        <input id="sp-guide-search" type="search" autocomplete="off" oninput="onSpGuideSearch(this.value)"
+               placeholder="가이드 검색 — 예: 리세마라, 천장, 보스, 사고 실험" aria-label="가이드 검색">
+        <button type="button" class="e65-clear" id="sp-guide-search-clear" onclick="resetSpGuideSearch()" hidden>초기화</button>
+      </div>
+      <p class="e66-count" id="sp-guide-count" aria-live="polite">가이드 9편 모두 표시</p>
+      <div class="e66-empty" id="sp-guide-empty" hidden>조건에 맞는 가이드가 없습니다. 검색어를 줄여 보세요.<br>
+        <button type="button" class="e65-clear" onclick="resetSpGuideSearch()">검색 초기화</button></div>
       <div class="guide-grid" id="sp-guide-grid">
         <a class="gcard" href="{{BASE}}/ko/guides/silver-palace-world-detective-combat/">
           <div class="gcard-top"><span class="gcard-tag is-gold">세계관 · 추리 · 전투</span><span class="gcard-side"><span class="gcard-faces" aria-hidden="true"><span class="sp-seal sp-seal--sm" style="--attr-color:#a78bfa" data-mono="탐" aria-hidden="true"></span><span class="sp-seal sp-seal--sm" style="--attr-color:#f2cf4a" data-mono="로" aria-hidden="true"></span><span class="sp-seal sp-seal--sm" style="--attr-color:#4ade80" data-mono="퍼" aria-hidden="true"></span></span><span class="gcard-min">약 7분</span></span></div>
@@ -3800,6 +3839,50 @@ function savedAtLabel(iso) {
 }
 
 /* ------------------------------------------------ 계산기 ------------------------------------------------ */
+/* 066-E 보스·가이드 검색 (정적 행·카드 숨김만, 데이터 변경 없음) */
+function e66Compact(s) { return String(s || "").toLowerCase().replace(/\s+/g, ""); }
+function onSpBossSearch(v) {
+  const q = e66Compact(v);
+  const rows = document.querySelectorAll("#tab-combat .boss-row");
+  let n = 0;
+  rows.forEach(r => {
+    const hit = !q || e66Compact(r.textContent).indexOf(q) >= 0;
+    r.hidden = !hit;
+    if (hit) n++;
+  });
+  const c = document.getElementById("sp-boss-count");
+  if (c) c.textContent = "보스 " + rows.length + "종 중 " + n + "종 표시" + (q ? ' · "' + v + '"' : "");
+  const e = document.getElementById("sp-boss-empty"); if (e) e.hidden = n > 0;
+  const cl = document.getElementById("sp-boss-search-clear"); if (cl) cl.hidden = !q;
+}
+function resetSpBossSearch() {
+  const inp = document.getElementById("sp-boss-search"); if (inp) inp.value = "";
+  onSpBossSearch("");
+}
+function onSpGuideSearch(v) {
+  const q = e66Compact(v);
+  const cards = document.querySelectorAll("#sp-guide-grid .gcard");
+  let n = 0;
+  cards.forEach(card => {
+    const hit = !q || e66Compact(card.textContent).indexOf(q) >= 0;
+    card.hidden = !hit;
+    if (hit) n++;
+  });
+  const c = document.getElementById("sp-guide-count");
+  if (c) c.textContent = "가이드 " + cards.length + "편 중 " + n + "편 표시" + (q ? ' · "' + v + '"' : "");
+  const e = document.getElementById("sp-guide-empty"); if (e) e.hidden = n > 0;
+  const cl = document.getElementById("sp-guide-search-clear"); if (cl) cl.hidden = !q;
+}
+function resetSpGuideSearch() {
+  const inp = document.getElementById("sp-guide-search"); if (inp) inp.value = "";
+  onSpGuideSearch("");
+}
+function setStaminaPreset(v) {
+  const inp = document.getElementById("stamina-input");
+  if (inp) inp.value = String(v);
+  calcStamina();
+}
+
 function calcStamina() {
   const out = document.getElementById("stamina-result");
   const raw = String(document.getElementById("stamina-input").value).trim();

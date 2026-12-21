@@ -508,6 +508,21 @@
     .rrow-wrap .rrow { grid-template-columns: 24px 28px 48px minmax(0, 1fr) minmax(0, .9fr); }
     .rrow-wrap { grid-template-columns: minmax(0, 1fr) 44px; }
   }
+  /* ===== 066-C 포켓몬 UX: 공격 상성·파티 보완·팀 불러오기·이름 클릭 ===== */
+  .offense-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .offense-line .lab { font-size: 11.5px; font-weight: 800; color: var(--text-3); }
+  .party-extra { margin-top: 8px; display: grid; gap: 6px; font-size: 12px; }
+  .party-extra .speed-order b { font-variant-numeric: tabular-nums; }
+  .party-suggest { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .party-suggest button, .team-load, .build-copy { min-height: 36px; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--panel-2); color: var(--gold-2); font-size: 12px; font-weight: 800; cursor: pointer; }
+  .team-load { margin-top: 8px; }
+  .mem-btn { border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; text-align: left; padding: 0; display: flex; align-items: center; gap: 8px; width: 100%; }
+  .mem-btn:hover b { color: var(--gold-2); text-decoration: underline; }
+  .detail-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .detail-actions button { min-height: 44px; border-radius: 8px; border: 1px solid var(--line-2); background: var(--panel-2); color: var(--text); font-size: 12px; font-weight: 800; cursor: pointer; }
+  .detail-actions button[aria-pressed="true"] { background: var(--gold-soft); color: var(--gold-2); }
+  .name-btn { border: 0; background: transparent; color: inherit; font: inherit; font-weight: 800; cursor: pointer; padding: 2px 0; text-align: left; }
+  .name-btn:hover { color: var(--gold-2); text-decoration: underline; }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -630,7 +645,8 @@
           <span class="who">약점만 모아 보기</span>
           <span id="weak-line" style="display:flex;gap:6px;flex-wrap:wrap"></span>
         </div>
-        <p class="src">18타입 상성표는 PokeAPI 타입 상성 데이터와 전수 대조해 검증했습니다(불일치 0건). 계산은 방어 타입 1~2개 기준입니다.</p>
+        <div class="quick offense-line" id="offense-line" aria-live="polite"></div> <!-- 066-C 공격 상성 -->
+        <p class="src">18타입 상성표는 PokeAPI 타입 상성 데이터와 전수 대조해 검증했습니다(불일치 0건). 계산은 방어 타입 1~2개 기준입니다. 공격 상성은 같은 표를 뒤집어 자속 타입으로 때릴 때 기준입니다.</p>
       </div>
 
       <div class="card">
@@ -929,6 +945,29 @@ function renderArena() {
 const tierOf = r => !r ? '—' : r<=3?'S':r<=10?'A':r<=20?'B':'C';
 function weakTypes(m){return TYPES.filter(t=>m.t.reduce((a,d)=>a*(D.chart[d][t]??1),1)>1);}
 function countersFor(p){const w=weakTypes(p);return D.mons.filter(m=>m.k!==p.k&&m.t.some(t=>w.includes(t))).sort((a,b)=>((a.sr||99)-(b.sr||99))).slice(0,4);}
+/* 066-C: 이름(한글)으로 상세 열기 — 데이터에 있는 포켓몬만 버튼화 */
+const MON_BY_KO=Object.fromEntries(D.mons.map(m=>[m.ko,m]));
+function nameBtn(name){const m=MON_BY_KO[name];return m?`<button type="button" class="name-btn" onclick="selectMon('${m.k}', true)">${name}</button>`:name;}
+function copyText066(text,btnId){if(typeof navigator!=='undefined'&&navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(()=>{const b=document.getElementById(btnId);if(b)b.textContent='복사됨';},()=>{const b=document.getElementById(btnId);if(b)b.textContent='복사 실패';});}return text;}
+/* 066-C: 파티에 추가 — 빈 슬롯에 넣고, 중복·가득 참이면 false */
+function addToParty(k){
+  if(!MON[k])return false;
+  renderParty();
+  const vals=Array.from({length:6},(_,i)=>(document.getElementById('party-'+i)||{}).value||'');
+  if(vals.includes(k))return false;
+  const slot=vals.indexOf(''); if(slot<0)return false;
+  document.getElementById('party-'+slot).value=k; renderParty(); return true;
+}
+/* 066-C: 상세에서 파티 추가 — 실패 이유를 버튼에 바로 표시 */
+function partyAddDetail(k,btn){
+  if(addToParty(k)){setTab('team');return true;}
+  if(btn)btn.textContent='이미 파티에 있거나 가득 참';
+  return false;
+}
+function copyParty(){
+  const sel=Array.from({length:6},(_,i)=>(document.getElementById('party-'+i)||{}).value||'').filter(Boolean).map(k=>MON[k]);
+  return copyText066('내 파티: '+sel.map(m=>m.ko+'('+m.t.join('·')+')').join(' / '),'party-copy');
+}
 function clearParty(){for(let i=0;i<6;i++){const el=document.getElementById('party-'+i);if(el)el.value='';}try{localStorage.removeItem('nexa:pkm:party:v1');}catch(e){}renderParty();}
 function renderParty(){
   const grid=document.getElementById('party-grid'); if(!grid) return;
@@ -948,7 +987,18 @@ function renderParty(){
   const weak={}; sel.forEach(m=>weakTypes(m).forEach(t=>weak[t]=(weak[t]||0)+1));
   const danger=Object.entries(weak).filter(([,n])=>n>=2).sort((a,b)=>b[1]-a[1]);
   const types=[...new Set(sel.flatMap(m=>m.t))];
-  box.innerHTML=`<b>${sel.map(m=>m.ko).join(' · ')}</b> <button type="button" class="pk-reset" onclick="clearParty()">파티 비우기</button><br>타입 구성: ${types.map(typeChip).join(' ')}<br>`+(danger.length?`⚠ 공통 약점: ${danger.map(([t,n])=>`${t} ${n}마리`).join(' · ')} — 이 타입을 받아낼 포켓몬을 고려하세요.`:'✅ 2마리 이상 겹치는 공통 약점이 없습니다.');
+  /* 066-C: 저항·무효 커버, 스피드 순서, 공통 약점 보완 후보, 파티 복사 */
+  const defMul=(m,atk)=>m.t.reduce((a,d)=>a*(D.chart[d][atk]??1),1);
+  const resist=TYPES.filter(t=>sel.some(m=>defMul(m,t)<1&&defMul(m,t)>0));
+  const immune=TYPES.filter(t=>sel.some(m=>defMul(m,t)===0));
+  const speedOrder=sel.slice().sort((a,b)=>b.s[5]-a.s[5]);
+  const dangerTypes=danger.map(([t])=>t);
+  const suggest=dangerTypes.length?D.mons.filter(m=>!sel.includes(m)&&dangerTypes.some(t=>defMul(m,t)<1)).sort((a,b)=>((a.sr||99)-(b.sr||99))).slice(0,3):[];
+  box.innerHTML=`<b>${sel.map(m=>m.ko).join(' · ')}</b> <button type="button" class="pk-reset" id="party-copy" onclick="copyParty()">파티 복사</button> <button type="button" class="pk-reset" onclick="clearParty()">파티 비우기</button><br>타입 구성: ${types.map(typeChip).join(' ')}<br>`+(danger.length?`⚠ 공통 약점: ${danger.map(([t,n])=>`${t} ${n}마리`).join(' · ')} — 이 타입을 받아낼 포켓몬을 고려하세요.`:'✅ 2마리 이상 겹치는 공통 약점이 없습니다.')
+    +`<div class="party-extra"><span>받아낼 수 있는 타입 — 반감 ${resist.length}종${immune.length?' · 무효 '+immune.map(typeChip).join(' '):''}</span>`
+    +`<span class="speed-order">스피드 순서: ${speedOrder.map(m=>`${m.ko} <b>${m.s[5]}</b>`).join(' → ')}</span>`
+    +(suggest.length&&sel.length<6?`<span class="party-suggest">보완 후보(공통 약점을 반감·무효로 받음): ${suggest.map(m=>`<button type="button" onclick="addToParty('${m.k}')">＋ ${m.ko}</button>`).join('')}</span>`:'')
+    +'</div>';
 }
 function statTotal(m){return m.s.reduce((a,v)=>a+v,0);}
 function resetRank(){
@@ -1047,7 +1097,7 @@ function renderComm() {
     bars.innerHTML = D.comm.map(([name, v], i) => `
     <div class="brow">
       <span class="rank">${i + 1}</span>
-      <span class="nm2">${name}</span>
+      <span class="nm2">${nameBtn(name)}</span>
       <span class="ubar"><i style="width:${Math.min(100, v * 2)}%"></i></span>
       <b>${v}%</b>
     </div>`).join('');
@@ -1062,7 +1112,7 @@ function renderComm() {
   bars.innerHTML = rows.map(r => `
     <div class="brow">
       <span class="rank">${r.rank ?? '—'}</span>
-      <span class="nm2">${r.name}</span>
+      <span class="nm2">${nameBtn(r.name)}</span>
       <span class="ubar"><i style="width:${Math.min(100, r.v * 2)}%"></i></span>
       <b>${r.v}%</b>
     </div>`).join('');
@@ -1074,7 +1124,7 @@ function renderRisers() {
     const up = dir === 'up';
     const color = up ? 'var(--green)' : 'var(--coral)';
     return `<div class="drow">
-      <span class="n">${n}</span>
+      <span class="n">${nameBtn(n)}</span>
       <span class="d">${a}% → ${b}%</span>
       <b style="color:${color}">${up ? '+' : ''}${b - a}</b>
     </div>`;
@@ -1175,6 +1225,17 @@ function renderCalc() {
     ? weak.map(t => `<span class="tt ${m[t] === 4 ? 'hit4' : 'hit2'}" style="padding:5px 9px"><span class="lbl" style="display:inline;font-size:12px">${t}</span> <b class="mul" style="display:inline;font-size:12px">${multiLabel(m[t])}</b></span>`).join('')
     : '<span class="hint">약점이 없습니다.</span>';
 
+  /* 066-C: 공격 상성 — 자속 타입으로 때릴 때 잘 박히는/막히는 방어 타입 */
+  const offEl=document.getElementById('offense-line');
+  if(offEl){
+    const atks=[state.t1,state.t2].filter(t=>t&&t!=='없음');
+    const best=def=>Math.max(...atks.map(a=>D.chart[def][a]??1));
+    const strong=TYPES.filter(t=>best(t)>=2), blocked=TYPES.filter(t=>best(t)<=0.5);
+    offEl.innerHTML='<span class="who">공격 상성 (자속)</span><span class="lab">잘 박힘</span>'
+      +(strong.length?strong.map(t=>`<span class="tp" style="background:${COLOR[t]};color:#14161f">${t} ×${best(t)}</span>`).join(''):'<span class="hint">없음</span>')
+      +'<span class="lab">막힘</span>'
+      +(blocked.length?blocked.map(t=>`<span class="tp" style="background:${COLOR[t]};color:#14161f">${t} ×${best(t)}</span>`).join(''):'<span class="hint">없음</span>');
+  }
   document.querySelectorAll('#picker .pick').forEach(el => {
     el.setAttribute('aria-pressed', String(hasMon && el.getAttribute('data-k') === mon.k));
   });
@@ -1246,6 +1307,10 @@ function renderDetail() {
     <div class="kv"><div><span class="k">도구 (${fmt})</span><span class="v" style="flex:1">${items}</span></div></div>    <div class="kv"><div><span class="k">기술 (${fmt})</span><span class="v" style="flex:1">${moves}</span></div></div>
     <div class="kv"><div><span class="k">약점 타입</span><span class="v">${weakTypes(p).map(typeChip).join(' ')||'없음'}</span></div></div>
     <div class="kv"><div><span class="k">카운터 후보</span><span class="v" style="flex:1"><span class="counter">${countersFor(p).map(m=>`<button type="button" onclick="selectMon('${m.k}')">${m.ko} ${m.t.map(typeChip).join('')}</button>`).join('')||'데이터 없음'}</span><small>약점 타입을 찌를 수 있는 상위권 포켓몬 (타입 상성 기준)</small></span></div></div>
+    <div class="detail-actions"><!-- 066-C -->
+      <button type="button" aria-pressed="${state.cmp.includes(p.k)}" onclick="togglePkCmp('${p.k}');renderDetail()">${state.cmp.includes(p.k)?'✓ 비교 담김':'＋비교에 담기'}</button>
+      <button type="button" onclick="partyAddDetail('${p.k}', this)">파티에 추가</button>
+    </div>
     <button type="button" class="tab" style="width:100%;margin-top:10px;justify-content:center;background:var(--panel-2);border-color:var(--line-2);border-radius:8px;color:var(--text)" onclick="openCalc('${p.k}')" aria-label="${p.ko} 타입 상성 계산기에서 보기">타입 상성 계산기에서 보기 →</button>`;
 }
 function selectMon(key, scrollDetail) {
@@ -1302,7 +1367,7 @@ function renderTables() {
 
   document.getElementById('tbl-mega').innerHTML = D.mega.map(([k, stone, sg, db]) => {
     const m = MON[k];
-    return `<tr><td><span class="nmc">${img(m, 26)}<b>${m.ko}</b></span></td><td class="mv">${stone}</td>
+    return `<tr><td><span class="nmc">${img(m, 26)}<button type="button" class="tbl-mon" onclick="selectMon('${m.k}', true)">${m.ko}</button></span></td><td class="mv">${stone}</td>
       <td class="sc">${sg}%</td><td class="sc">${db}%</td></tr>`;
   }).join('');
 
@@ -1310,13 +1375,13 @@ function renderTables() {
     const m = MON[k];
     const item = (m.dit && m.dit[0]) ? `${m.dit[0][0]} ${m.dit[0][1]}%` : '미제공';
     const mv = (m.dmv || []).slice(0, 4).map(x => `${x[0]} ${x[1]}%`).join(' · ');
-    return `<tr><td><span class="nmc">${img(m, 26)}<b>${m.ko}</b></span></td><td class="mv">${item}</td><td class="mv">${m.dab || m.ab}</td><td class="mv">${mv}</td></tr>`;
+    return `<tr><td><span class="nmc">${img(m, 26)}<button type="button" class="tbl-mon" onclick="selectMon('${m.k}', true)">${m.ko}</button></span></td><td class="mv">${item}</td><td class="mv">${m.dab || m.ab}</td><td class="mv">${mv}</td></tr>`;
   }).join('');
 
   document.getElementById('items').innerHTML = D.items.map(([k, a, b, c]) => {
     const m = MON[k];
     return `<div class="itrow">
-      <div class="nmc">${img(m, 24)}${m.ko}</div>
+      <div class="nmc">${img(m, 24)}<button type="button" class="tbl-mon" onclick="selectMon('${m.k}', true)">${m.ko}</button></div>
       <span class="i1">${a}</span><span class="i2">${b}</span><span class="i3">${c}</span>
     </div>`;
   }).join('');
@@ -1337,7 +1402,7 @@ function renderRating() {
   const col = (title, sub, arr) => `
     <div><p class="hint" style="margin-bottom:4px;font-weight:800">${title} <span style="font-weight:600">${sub}</span></p>
       ${arr.map(([n, v]) => `<div class="srow">
-        <span class="n">${n}</span><b>${v}%</b></div>`).join('')}
+        <span class="n">${nameBtn(n)}</span><b>${v}%</b></div>`).join('')}
     </div>`;
   document.getElementById('rating-split').innerHTML = `
     <div class="cols2">
@@ -1348,21 +1413,23 @@ function renderRating() {
 
 /* ---------- teams ---------- */
 function renderTeams() {
-  document.getElementById('teams').innerHTML = D.teams.map(t => `
+  /* 066-C: 팀원 클릭 상세 + 파티 체커로 불러오기, 세팅 클릭·복사 */
+  document.getElementById('teams').innerHTML = D.teams.map((t, ti) => `
     <article class="team">
       <div class="team-head"><strong>${t.rating}</strong><span class="fmt">${t.style}</span><small>${t.name}</small></div>
       <div class="members">${t.members.map(([k, mv]) => {
         const m = MON[k];
         if (!m) return '';
-        return `<div class="mem">${img(m, 30)}<span class="txt"><b>${m.ko}</b><small>${mv || (m.t.join('·'))}</small></span></div>`;
+        return `<div class="mem"><button type="button" class="mem-btn" onclick="selectMon('${m.k}', true)" aria-label="${m.ko} 상세 보기">${img(m, 30)}<span class="txt"><b>${m.ko}</b><small>${mv || (m.t.join('·'))}</small></span></button></div>`;
       }).join('')}</div>
       <p class="team-note">${t.note}</p>
+      <button type="button" class="team-load" onclick="loadTeam(${ti})">파티 체커에 넣기</button>
     </article>`).join('');
 
-  document.getElementById('builds').innerHTML = D.builds.map(b => {
+  document.getElementById('builds').innerHTML = D.builds.map((b, bi) => {
     const m = MON[b.k];
     return `<div class="build">${img(m, 46)}
-      <div><b>${m.ko}</b><span>${b.it} · ${b.ab} · ${b.nat}</span><span>${b.mv}</span><em>노력치 ${b.ev}</em></div></div>`;
+      <div><button type="button" class="name-btn" onclick="selectMon('${m.k}', true)">${m.ko}</button><span>${b.it} · ${b.ab} · ${b.nat}</span><span>${b.mv}</span><em>노력치 ${b.ev}</em> <button type="button" class="build-copy" id="build-copy-${bi}" onclick="copyBuild(${bi})">세팅 복사</button></div></div>`;
   }).join('');
 
   document.getElementById('top-teams').innerHTML = D.teams.map(t => `
@@ -1371,6 +1438,21 @@ function renderTeams() {
       <span class="st">${t.style}</span></div>`).join('');
 }
 
+/* 066-C: 배틀팀 → 파티 체커, 샘플 세팅 복사 */
+function loadTeam(ti){
+  const t=D.teams[ti]; if(!t)return false;
+  renderParty();
+  const keys=t.members.map(([k])=>k).filter(k=>MON[k]).slice(0,6);
+  for(let i=0;i<6;i++){const el=document.getElementById('party-'+i);if(el)el.value=keys[i]||'';}
+  renderParty();
+  const box=document.getElementById('party-result'); if(box&&box.scrollIntoView)box.scrollIntoView({behavior:'smooth',block:'center'});
+  return true;
+}
+function copyBuild(bi){
+  const b=D.builds[bi]; if(!b)return '';
+  const m=MON[b.k];
+  return copyText066(`${m.ko} · ${b.it} · ${b.ab} · ${b.nat}\n${b.mv}\n노력치 ${b.ev}`,'build-copy-'+bi);
+}
 /* ---------- sources ---------- */
 function renderSources() {
   document.getElementById('sources').innerHTML = D.sources.map(([name, desc, url]) => `

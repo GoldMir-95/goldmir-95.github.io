@@ -3068,6 +3068,21 @@
       "en": "Remove {term} from recent searches",
       "zh-Hant": "刪除最近搜尋 {term}"
     },
+    "search.cat.action": {
+      "ko": "빠른 이동",
+      "en": "Quick jump",
+      "zh-Hant": "快速前往"
+    },
+    "search.keys_hint": {
+      "ko": "↑↓ 이동 · Enter 열기 · Alt+1~9 바로 열기 · Esc 닫기",
+      "en": "↑↓ move · Enter open · Alt+1–9 jump · Esc close",
+      "zh-Hant": "↑↓ 移動 · Enter 開啟 · Alt+1–9 直達 · Esc 關閉"
+    },
+    "hub.sticky_search": {
+      "ko": "게임·도구 검색",
+      "en": "Search games & tools",
+      "zh-Hant": "搜尋遊戲與工具"
+    },
     "hub.fav.title": {
       "ko": "내 게임",
       "en": "My games",

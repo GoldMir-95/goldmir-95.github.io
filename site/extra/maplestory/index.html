@@ -451,6 +451,17 @@
   .e65-empty .e65-clear { margin-top: 9px; }
   @media (max-width: 640px) { .e65-quick { grid-template-columns: 1fr; } .e65-q { padding: 10px 12px; } }
   .jhexa i b { margin-right: 4px; font-weight: 900; }
+  /* 066-E 보스 검색·선택만 보기 · 스타포스 구간 프리셋 */
+  .e66-count { margin: 0; padding: 8px 16px 0; font-size: 12px; font-weight: 700; color: var(--text-2); }
+  .e66-toggle { flex: none; }
+  .e66-presets { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 0 16px 12px; }
+  .e66-presets .e66-plabel { font-size: 11.5px; font-weight: 800; color: var(--text-3); margin-right: 2px; }
+  .e66-preset { padding: 7px 13px; border-radius: 999px; cursor: pointer; font: inherit;
+    font-size: 12.5px; font-weight: 700; border: 1px solid var(--line-2);
+    background: var(--e65-card); color: var(--text); }
+  .e66-preset:hover { border-color: var(--gold); }
+  .e66-preset.is-on { border-color: var(--gold); background: var(--gold-soft); color: var(--gold-2); }
+  @media (max-width: 640px) { .e66-count { padding-inline: 14px; } .e66-presets { padding-inline: 14px; } }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -686,6 +697,13 @@
           <p class="bc-note" id="boss-msg">잡을 보스를 체크하면 결정석 단가가 높은 순서로 상위 12종만 합산합니다.</p>
         </div>
         <div class="filters" id="boss-filters" role="group" aria-label="결정석 구간 필터"></div>
+        <div class="e65-search" data-066e="boss-search">
+          <input id="boss-search" type="search" autocomplete="off" oninput="onBossSearch(this.value)"
+                 placeholder="보스 검색 — 예: 카링, 익스트림, 월간" aria-label="보스 검색">
+          <button type="button" class="chip e66-toggle" id="boss-picked-toggle" aria-pressed="false" onclick="toggleBossPickedOnly()">선택만 보기</button>
+          <button type="button" class="e65-clear" id="boss-search-clear" onclick="resetBossFilter()" hidden>초기화</button>
+        </div>
+        <p class="e66-count" id="boss-count" aria-live="polite"></p>
         <div class="boss-head" aria-hidden="true">
           <span></span><span>보스 · 난이도</span><span class="h-lv">입장</span><span>결정석</span><span>1인 몫</span><span class="h-cut">상위 12</span>
         </div>
@@ -772,6 +790,13 @@
               <option value="0.1">MVP 다이아 10%</option>
             </select>
           </div>
+        </div>
+        <div class="e66-presets" data-066e="sf-presets" role="group" aria-label="자주 보는 스타포스 구간">
+          <span class="e66-plabel">자주 보는 구간</span>
+          <button type="button" class="e66-preset" data-from="15" data-to="17" aria-pressed="false" onclick="setSfPreset(15,17)">15 → 17성</button>
+          <button type="button" class="e66-preset" data-from="17" data-to="22" aria-pressed="false" onclick="setSfPreset(17,22)">17 → 22성</button>
+          <button type="button" class="e66-preset" data-from="18" data-to="22" aria-pressed="false" onclick="setSfPreset(18,22)">18 → 22성</button>
+          <button type="button" class="e66-preset" data-from="22" data-to="25" aria-pressed="false" onclick="setSfPreset(22,25)">22 → 25성</button>
         </div>
         <div class="sf-opts" id="sf-opts" role="group" aria-label="이벤트·보호 옵션"></div>
         <div class="sf-track" id="sf-track"></div>
@@ -1176,6 +1201,8 @@
     jobQuery: '',
     party: 1,
     bossTier: '전체',
+    bossQuery: '',
+    bossPickedOnly: false,
     picked: {},
     sf: { lv: 160, from: 17, to: 22, disc: 0, starCatch: true, shining: false, destroy30: false, free: false, safeguard: false },
     modal: null
@@ -1400,10 +1427,41 @@
     var p = state.party;
     return b.max ? Math.min(p, b.max) : p;
   }
+  function onBossSearch(v) { state.bossQuery = v || ''; renderBossRows(); computeBoss(); }
+  function toggleBossPickedOnly() {
+    state.bossPickedOnly = !state.bossPickedOnly;
+    renderBossRows(); computeBoss();
+  }
+  function resetBossFilter() {
+    state.bossQuery = ''; state.bossPickedOnly = false; state.bossTier = '전체';
+    var inp = $('boss-search'); if (inp) inp.value = '';
+    renderBossFilters(); renderBossRows(); computeBoss();
+  }
   function renderBossRows() {
     var box = $('boss-rows');
-    var list = D.bosses.filter(function (b) { return state.bossTier === '전체' || tierOf(b.v) === state.bossTier; });
-    if (!list.length) { box.innerHTML = '<p class="empty">조건에 맞는 보스가 없습니다.</p>'; return; }
+    var q = (state.bossQuery || '').toLowerCase().replace(/\s+/g, '');
+    var list = D.bosses.filter(function (b, idx) {
+      if (state.bossTier !== '전체' && tierOf(b.v) !== state.bossTier) return false;
+      if (state.bossPickedOnly && !state.picked[idx]) return false;
+      if (q && (b.n + ' ' + b.d + ' Lv.' + b.lv + ' ' + (b.cyc === 'month' ? '월간' : '주간'))
+          .toLowerCase().replace(/\s+/g, '').indexOf(q) < 0) return false;
+      return true;
+    });
+    var bc = $('boss-count');
+    if (bc) bc.textContent = '보스 ' + D.bosses.length + '종 중 ' + list.length + '종 표시' +
+      (state.bossPickedOnly ? ' · 선택한 보스만' : '') + (q ? ' · "' + state.bossQuery + '"' : '');
+    var bClear = $('boss-search-clear');
+    if (bClear) bClear.hidden = !(q || state.bossPickedOnly || state.bossTier !== '전체');
+    var bTog = $('boss-picked-toggle');
+    if (bTog) bTog.setAttribute('aria-pressed', String(state.bossPickedOnly));
+    if (!list.length) {
+      box.innerHTML = '<div class="e65-empty">' +
+        (state.bossPickedOnly && !Object.keys(state.picked).length
+          ? '아직 선택한 보스가 없습니다. 전체 목록에서 이번 주 보스를 체크해 보세요.'
+          : '조건에 맞는 보스가 없습니다. 검색어를 줄이거나 구간을 바꿔 보세요.') + '<br>' +
+        '<button type="button" class="e65-clear" onclick="resetBossFilter()">검색·필터 초기화</button></div>';
+      return;
+    }
     box.innerHTML = list.map(function (b) {
       var idx = D.bosses.indexOf(b);
       var on = !!state.picked[idx];
@@ -1627,6 +1685,11 @@
     return Math.round(total / 10) * 10;
   }
 
+  function setSfPreset(from, to) {
+    if ($('sf-from')) $('sf-from').value = String(from);
+    if ($('sf-to')) $('sf-to').value = String(to);
+    calcSF();
+  }
   function calcSF() {
     var L = parseInt($('sf-lv').value, 10);
     if (isNaN(L)) L = state.sf.lv;
@@ -1662,6 +1725,12 @@
       '<td class="num">—</td><td class="num">' + meso(cost) + '</td><td class="num">' + dest.toFixed(2) + '</td></tr>';
     $('sf-tbody').innerHTML = rows;
     $('sf-sub').textContent = L + '제 · ' + state.sf.from + '성 → ' + state.sf.to + '성';
+    each('.e66-preset', function (b) {
+      var on = parseInt(b.getAttribute('data-from'), 10) === state.sf.from &&
+               parseInt(b.getAttribute('data-to'), 10) === state.sf.to;
+      b.className = 'e66-preset' + (on ? ' is-on' : '');
+      b.setAttribute('aria-pressed', String(on));
+    });
 
     $('sf-cost').textContent = meso(cost) + ' 메소';
     $('sf-dest').textContent = dest.toFixed(2) + '회';
@@ -1789,6 +1858,10 @@
   window.resetJobSearch = resetJobSearch;
   window.resetSF = resetSF;
   window.calcSF = calcSF;
+  window.onBossSearch = onBossSearch;
+  window.toggleBossPickedOnly = toggleBossPickedOnly;
+  window.resetBossFilter = resetBossFilter;
+  window.setSfPreset = setSfPreset;
 
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && state.modal) closeModal();

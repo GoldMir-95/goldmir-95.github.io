@@ -154,6 +154,9 @@
       var y = window.scrollY || 0;
       if (topHeader && isHub && topHeader.classList) topHeader.classList.toggle("is-scrolled", y > 190);
       if (backTop) backTop.hidden = y < 560;
+      /* 066-A 모바일 홈: 히어로를 지나면 하단 검색 필로 빠른 진입 유지 */
+      var sticky = document.querySelector("[data-sticky-search]");
+      if (sticky) sticky.hidden = !(isHub && y > 520 && window.innerWidth <= 760);
     };
     syncScrollUi();
     if (window && typeof window.addEventListener === "function") {
