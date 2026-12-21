@@ -533,6 +533,26 @@
   .aug-fit-deck { padding: 0; border: 0; background: transparent; font: inherit; font-size: 12.5px; font-weight: 800;
     color: var(--text); cursor: pointer; text-align: left; min-height: 44px; }
   .aug-fit-deck:hover { color: var(--gold-2); text-decoration: underline; }
+
+  /* 069-B: 보유 재료 인벤토리 · 덱 즐겨찾기/최근 · 맨 위로 (lolchess식 한 손 탐색) */
+  .b069-shelf{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 2px;min-width:0}
+  .b069-shelf b{font-size:12px;color:var(--muted)}
+  .b069-chip{min-height:44px;padding:7px 12px;border:1px solid var(--line-2);border-radius:999px;background:var(--panel-2);color:var(--text);font-size:12.5px;font-weight:700;cursor:pointer;max-width:100%;overflow-wrap:anywhere}
+  .b069-chip em{font-style:normal;color:var(--gold-2);font-weight:800}
+  .b069-inv{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,100%),1fr));gap:8px}
+  .b069-comp{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:12px;padding:6px 8px;min-width:0;background:var(--panel-2)}
+  .b069-comp .nm{flex:1 1 auto;min-width:0;font-size:12.5px;font-weight:700;overflow-wrap:anywhere}
+  .b069-comp button{width:44px;height:44px;flex:none;border:1px solid var(--line-2);border-radius:10px;background:var(--panel);color:var(--text);font-size:16px;font-weight:800;cursor:pointer}
+  .b069-comp button:disabled{opacity:.35;cursor:default}
+  .b069-comp .ct{min-width:20px;text-align:center;font-size:14px;font-weight:800}
+  .b069-out{margin-top:10px;display:grid;gap:8px}
+  .b069-out h3{font-size:13px;margin:4px 0 0}
+  .b069-items{display:flex;flex-wrap:wrap;gap:6px}
+  .b069-item{min-height:44px;display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid var(--line-2);border-radius:999px;background:var(--panel-2);color:var(--text);font-size:12.5px;font-weight:700;cursor:pointer;max-width:100%;overflow-wrap:anywhere}
+  .b069-item small{font-size:11.5px;color:var(--muted);font-weight:600}
+  .b069-note{font-size:12px;color:var(--muted);margin:0;overflow-wrap:anywhere}
+  .b069-top{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:60;width:48px;height:48px;border-radius:50%;border:1px solid var(--line-2);background:var(--panel);color:var(--text);font-size:18px;font-weight:800;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+  .b069-top[hidden]{display:none}
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -610,6 +630,7 @@
           <button type="button" class="deck-reset" id="deck-reset" onclick="resetDeckFilters()" hidden>초기화</button>
         </div>
         <div class="deck-filters" id="trait-filters" role="group" aria-label="특성 필터"></div>
+        <div class="b069-shelf" id="b069-deck-shelf" data-069b="deck-shelf" aria-label="즐겨찾기·최근 본 덱"></div>
         <div class="deck-compare" id="deck-compare" hidden></div>
         <div class="deck-head" aria-hidden="true">
           <span class="h-tier">등급</span><span class="h-name">덱 · 운영 · 캐리</span><span class="h-units">핵심 유닛</span>
@@ -654,6 +675,16 @@
           </div>
           <div class="calc-out" id="calc-out" aria-live="polite"></div>
         </div>
+      </div>
+
+      <div class="nx-card" data-069b="inventory">
+        <div class="nx-ch">
+          <h2>보유 재료로 지금 만들 수 있는 완성템</h2>
+          <small>재료 개수를 넣으면 조합 가능한 완성템과 그 템을 쓰는 메타 덱을 바로 보여줍니다</small>
+          <button type="button" class="nx-reset" onclick="b069ClearInv()" aria-label="보유 재료 초기화">초기화</button>
+        </div>
+        <div class="b069-inv" id="b069-inv" role="group" aria-label="보유 재료 개수"></div>
+        <div class="b069-out" id="b069-inv-out" aria-live="polite"></div>
       </div>
 
       <div class="nx-card">
@@ -860,6 +891,7 @@
   <div class="modal-box" id="modal-box"></div>
 </div>
 
+<button type="button" class="b069-top" id="b069-top" data-069b="back-top" aria-label="맨 위로" hidden>↑</button>
 <script id="tft-data" type="application/json">{
   "patch": {
     "currentVersion": "19.2",
@@ -3980,6 +4012,8 @@
     var q = document.getElementById('aug-q'); if (q) q.value = '';
     var sel = document.getElementById('aug-sort'); if (sel) sel.value = 'tier';
     renderAugments();
+  b069RenderShelf();
+  b069RenderInv();
     if (q && q.focus) q.focus({ preventScroll: true });
   }
   function renderAugments() {
@@ -4062,6 +4096,7 @@
     var d = deckById(id);
     if (!d) return;
     state.modal = id;
+    b069TouchDeck(id);
     if(!opts.skipHash && history.pushState) history.pushState({deck:id},'', '#deck-'+id);
     var units = d.units.map(function (u) {
       var star = u.star ? ' <em>' + u.star + '★</em>' : '';
@@ -4084,7 +4119,7 @@
         '<small>' + esc(d.tempo) + ' · ' + esc(d.lv) + ' · 캐리 ' + esc(d.carry) + '</small></div>' +
         '<button type="button" class="m-close" onclick="closeModal()" aria-label="닫기">✕</button>' +
       '</div>' +
-      '<nav class="dg-nav" aria-label="가이드 목차">'+['개요','구성원','배치','레벨업','증강'].map(function(s,i){return '<button type="button" data-dg-sec="'+i+'">'+s+'</button>';}).join('')+'<button type="button" id="dg-copy">링크 복사</button></nav>'+
+      '<nav class="dg-nav" aria-label="가이드 목차">'+['개요','구성원','배치','레벨업','증강'].map(function(s,i){return '<button type="button" data-dg-sec="'+i+'">'+s+'</button>';}).join('')+'<button type="button" id="b069-fav" aria-pressed="'+b069IsFav(d.id)+'">'+(b069IsFav(d.id)?'★ 즐겨찾기 해제':'☆ 즐겨찾기')+'</button><button type="button" id="dg-copy">링크 복사</button></nav>'+
       '<div class="m-body">' +
         '<div class="m-stats">' +
           '<div><b>' + d.stats.avg + '</b><span>평균 등수</span></div>' +
@@ -4129,6 +4164,8 @@
     var pv=document.getElementById('dg-prev'), nx=document.getElementById('dg-next'), cp=document.getElementById('dg-copy');
     if(pv)pv.onclick=function(){openDeck(D.decks[(idx-1+D.decks.length)%D.decks.length].id);};
     if(nx)nx.onclick=function(){openDeck(D.decks[(idx+1)%D.decks.length].id);};
+    var fv=document.getElementById('b069-fav');
+    if(fv)fv.onclick=function(){ var on=b069ToggleFav(d.id); fv.setAttribute('aria-pressed',String(on)); fv.textContent=on?'★ 즐겨찾기 해제':'☆ 즐겨찾기'; };
     if(cp)cp.onclick=function(){var url=location.href.split('#')[0]+'#deck-'+d.id; if(navigator.clipboard)navigator.clipboard.writeText(url); cp.textContent='복사됨';};
     document.body.style.overflow = 'hidden';
   }
@@ -4138,6 +4175,87 @@
     document.getElementById('modal').classList.remove('open');
     document.body.style.overflow = '';
   }
+
+
+  /* 069-B: 보유 재료 인벤토리 + 덱 즐겨찾기/최근 + 맨 위로.
+     수치는 기존 tft-data(완성템 조합·덱 유닛 아이템)만 재사용, 새 수치 없음. */
+  var B069_INV_KEY='nexa:tft:inv:v1', B069_FAV_KEY='nexa:tft:deck-fav:v1', B069_REC_KEY='nexa:tft:deck-recent:v1';
+  function b069Read(key){ try{ var v=JSON.parse(localStorage.getItem(key)||'null'); return v; }catch(e){ return null; } }
+  function b069Write(key,v){ try{ localStorage.setItem(key,JSON.stringify(v)); }catch(e){} }
+  var b069Inv={};
+  (function(){ var saved=b069Read(B069_INV_KEY)||{};
+    D.components.forEach(function(c){ var n=parseInt(saved[c.k],10); b069Inv[c.k]=(n>0&&n<=6)?n:0; }); })();
+  function b069Need(it){ var need={}; need[it.a]=(need[it.a]||0)+1; need[it.b]=(need[it.b]||0)+1; return need; }
+  function b069Missing(it,inv){ var need=b069Need(it),miss=[];
+    Object.keys(need).forEach(function(k){ var d=need[k]-((inv||{})[k]||0);
+      for(var i=0;i<d;i++) miss.push(k); }); return miss; }
+  function b069Craftable(inv){ return D.items.filter(function(it){ return b069Missing(it,inv).length===0; })
+    .sort(function(x,y){ return useCount(y.n)-useCount(x.n)||x.n.localeCompare(y.n,'ko'); }); }
+  function b069Near(inv){ return D.items.filter(function(it){ return b069Missing(it,inv).length===1; })
+    .sort(function(x,y){ return useCount(y.n)-useCount(x.n)||x.n.localeCompare(y.n,'ko'); }); }
+  function b069Total(){ return D.components.reduce(function(s,c){ return s+(b069Inv[c.k]||0); },0); }
+  function b069RenderInv(){
+    var box=document.getElementById('b069-inv'), out=document.getElementById('b069-inv-out');
+    if(!box||!out) return;
+    box.innerHTML=D.components.map(function(c){ var n=b069Inv[c.k]||0;
+      return '<div class="b069-comp">'+itemIco(c.s,c.n,'ico--sm')+'<span class="nm">'+esc(c.n)+'</span>'
+        +'<button type="button" data-b069-dec="'+c.k+'" aria-label="'+esc(c.n)+' 하나 빼기"'+(n?'':' disabled')+'>−</button>'
+        +'<span class="ct" aria-label="보유 '+n+'개">'+n+'</span>'
+        +'<button type="button" data-b069-inc="'+c.k+'" aria-label="'+esc(c.n)+' 하나 더하기"'+(n>=6?' disabled':'')+'>+</button></div>';
+    }).join('');
+    Array.prototype.forEach.call(box.querySelectorAll('[data-b069-inc],[data-b069-dec]'),function(b){
+      b.addEventListener('click',function(){
+        var inc=b.getAttribute('data-b069-inc'), k=inc||b.getAttribute('data-b069-dec');
+        b069Inv[k]=Math.max(0,Math.min(6,(b069Inv[k]||0)+(inc?1:-1)));
+        b069Write(B069_INV_KEY,b069Inv); b069RenderInv();
+      }); });
+    if(!b069Total()){ out.innerHTML='<p class="b069-note">재료를 + 로 넣어 보세요. 예: 곡궁 1 · 연습용 장갑 1이면 최후의 속삭임이 바로 뜹니다. 개수는 이 기기에만 저장됩니다.</p>'; return; }
+    function itemBtn(it,extra){ var users=usersOf(it.n);
+      return '<button type="button" class="b069-item" data-b069-item="'+esc(it.n)+'">'+itemIco(it.i,it.n,'ico--sm')+esc(it.n)
+        +(extra?'<small>'+esc(extra)+'</small>':'')
+        +(users.length?'<small>'+esc(users.slice(0,2).join(' · '))+(users.length>2?' 외 '+(users.length-2)+'덱':'')+'</small>':'<small>메타 덱 사용 없음</small>')
+        +'</button>'; }
+    var can=b069Craftable(b069Inv), near=b069Near(b069Inv);
+    var html='<h3>지금 만들 수 있어요 · '+can.length+'종</h3>';
+    html+=can.length?'<div class="b069-items">'+can.map(function(it){return itemBtn(it,'');}).join('')+'</div>'
+      :'<p class="b069-note">아직 완성 조합이 없어요. 아래 “하나만 더”를 보세요.</p>';
+    if(near.length) html+='<h3>재료 하나만 더 있으면 · '+near.length+'종</h3><div class="b069-items">'
+      +near.slice(0,12).map(function(it){ var m=b069Missing(it,b069Inv)[0];
+        return itemBtn(it,(compByKey(m)?compByKey(m).n:m)+' 필요'); }).join('')+'</div>';
+    html+='<p class="b069-note">완성템을 누르면 위 계산기에 재료가 담깁니다. 덱 이름은 현재 19.2 메타 덱 11종에서 그 아이템을 쓰는 덱입니다.</p>';
+    out.innerHTML=html;
+    Array.prototype.forEach.call(out.querySelectorAll('[data-b069-item]'),function(b){
+      b.addEventListener('click',function(){ var it=itemByName(b.getAttribute('data-b069-item'));
+        if(it) pickRecipe(it.a,it.b); }); });
+  }
+  function b069ClearInv(){ D.components.forEach(function(c){ b069Inv[c.k]=0; });
+    b069Write(B069_INV_KEY,b069Inv); b069RenderInv(); }
+  window.b069ClearInv=b069ClearInv;
+  function b069Ids(key){ var v=b069Read(key); if(!Array.isArray(v)) return [];
+    return v.filter(function(id){ return typeof id==='string'&&!!deckById(id); }); }
+  function b069TouchDeck(id){ var rec=b069Ids(B069_REC_KEY).filter(function(x){return x!==id;});
+    rec.unshift(id); b069Write(B069_REC_KEY,rec.slice(0,6)); b069RenderShelf(); }
+  function b069IsFav(id){ return b069Ids(B069_FAV_KEY).indexOf(id)!==-1; }
+  function b069ToggleFav(id){ var fav=b069Ids(B069_FAV_KEY);
+    fav=b069IsFav(id)?fav.filter(function(x){return x!==id;}):[id].concat(fav).slice(0,11);
+    b069Write(B069_FAV_KEY,fav); b069RenderShelf(); return b069IsFav(id); }
+  function b069RenderShelf(){ var box=document.getElementById('b069-deck-shelf'); if(!box) return;
+    var fav=b069Ids(B069_FAV_KEY), rec=b069Ids(B069_REC_KEY).filter(function(id){return fav.indexOf(id)===-1;});
+    if(!fav.length&&!rec.length){ box.innerHTML='<b>★ 즐겨찾기·최근 본 덱</b><span class="b069-note">덱 상세를 열면 여기에 바로가기가 쌓입니다. 상세에서 ★를 누르면 고정돼요.</span>'; return; }
+    function chip(id,star){ var d=deckById(id);
+      return '<button type="button" class="b069-chip" data-b069-deck="'+esc(id)+'">'+(star?'<em>★</em> ':'')+esc(d.name)+' <em>'+esc(d.tier)+'</em></button>'; }
+    box.innerHTML=(fav.length?'<b>★ 즐겨찾기</b>'+fav.map(function(id){return chip(id,true);}).join(''):'')
+      +(rec.length?'<b>최근 본 덱</b>'+rec.map(function(id){return chip(id,false);}).join('')
+        +'<button type="button" class="b069-chip" id="b069-rec-clear">최근 지우기</button>':'');
+    Array.prototype.forEach.call(box.querySelectorAll('[data-b069-deck]'),function(b){
+      b.addEventListener('click',function(){ openDeck(b.getAttribute('data-b069-deck')); }); });
+    var clr=document.getElementById('b069-rec-clear');
+    if(clr) clr.addEventListener('click',function(){ b069Write(B069_REC_KEY,[]); b069RenderShelf(); });
+  }
+  (function(){ var top=document.getElementById('b069-top'); if(!top) return;
+    function onScroll(){ top.hidden=window.scrollY<600; }
+    window.addEventListener('scroll',onScroll,{passive:true}); onScroll();
+    top.addEventListener('click',function(){ window.scrollTo({top:0,behavior:'smooth'}); }); })();
 
   /* ---------------- 탭 · 테마 ---------------- */
   function setTab(name, skipHash) {

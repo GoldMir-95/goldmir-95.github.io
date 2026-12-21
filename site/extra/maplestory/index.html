@@ -462,6 +462,12 @@
   .e66-preset:hover { border-color: var(--gold); }
   .e66-preset.is-on { border-color: var(--gold); background: var(--gold-soft); color: var(--gold-2); }
   @media (max-width: 640px) { .e66-count { padding-inline: 14px; } .e66-presets { padding-inline: 14px; } }
+
+  /* 069-E 검색 하이라이트·빈 결과 단계 완화·탭 키보드 포커스 */
+  mark.e69-hl { background: var(--gold-soft, #f7e3ae); color: inherit; border-radius: 3px; padding: 0 1px; }
+  .e69-empty-actions { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; margin-top: 10px; }
+  .e69-empty-actions .e65-clear { margin-top: 0; }
+  .nx-tab:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -558,7 +564,7 @@
         </div>
         <div class="e65-search" data-065e="job-search">
           <input id="job-search" type="search" autocomplete="off" oninput="onJobSearch(this.value)"
-                 placeholder="직업·스킬·어빌리티 검색 — 예: 비숍, 야누스, 보공" aria-label="직업 검색">
+                 placeholder="직업·스킬·어빌리티 검색 — 예: 비숍, 야누스, 보공" aria-label="직업 검색" aria-keyshortcuts="/" title="/ 키로 검색창 이동 · Esc로 검색어 지우기">
           <button type="button" class="e65-clear" id="job-search-clear" onclick="resetJobSearch()" hidden>초기화</button>
         </div>
         <div class="filters" id="job-filters" role="group" aria-label="계열 필터"></div>
@@ -699,7 +705,7 @@
         <div class="filters" id="boss-filters" role="group" aria-label="결정석 구간 필터"></div>
         <div class="e65-search" data-066e="boss-search">
           <input id="boss-search" type="search" autocomplete="off" oninput="onBossSearch(this.value)"
-                 placeholder="보스 검색 — 예: 카링, 익스트림, 월간" aria-label="보스 검색">
+                 placeholder="보스 검색 — 예: 카링, 익스트림, 월간" aria-label="보스 검색" aria-keyshortcuts="/" title="/ 키로 검색창 이동 · Esc로 검색어 지우기">
           <button type="button" class="chip e66-toggle" id="boss-picked-toggle" aria-pressed="false" onclick="toggleBossPickedOnly()">선택만 보기</button>
           <button type="button" class="e65-clear" id="boss-search-clear" onclick="resetBossFilter()" hidden>초기화</button>
         </div>
@@ -1289,7 +1295,22 @@
     return (j.n + ' ' + classNameOf(j) + ' ' + j.stat + ' ' + j.vcore.join(' ') + ' ' +
       j.hexa.join(' ') + ' ' + j.abil.join(' ')).toLowerCase().replace(/\s+/g, '');
   }
+
+  /* 069-E: 검색어 하이라이트(이스케이프 후 정확 부분문자열만) */
+  function hlMark(text, rawQuery) {
+    var q = String(rawQuery || '').trim();
+    var t = String(text == null ? '' : text);
+    if (!q) return esc(t);
+    var i = t.toLowerCase().indexOf(q.toLowerCase());
+    if (i < 0) return esc(t);
+    return esc(t.slice(0, i)) + '<mark class="e69-hl">' + esc(t.slice(i, i + q.length)) + '</mark>' + esc(t.slice(i + q.length));
+  }
   function onJobSearch(v) { state.jobQuery = v || ''; renderJobs(); }
+  function clearJobQueryOnly() { state.jobQuery=''; var i=$('job-search'); if(i){i.value='';i.focus();} renderJobs(); }
+  function clearJobClassOnly() { state.jobClass='all'; renderJobFilters(); renderJobs(); }
+  function clearBossQueryOnly() { state.bossQuery=''; var i=$('boss-search'); if(i){i.value='';i.focus();} renderBossRows(); computeBoss(); }
+  function clearBossTierOnly() { state.bossTier='전체'; renderBossFilters(); renderBossRows(); computeBoss(); }
+  function clearBossPickedOnly() { state.bossPickedOnly=false; renderBossRows(); computeBoss(); }
   function resetJobSearch() {
     state.jobQuery = ''; state.jobClass = 'all';
     var inp = $('job-search'); if (inp) inp.value = '';
@@ -1308,8 +1329,15 @@
     if (countEl) countEl.textContent = '전체 제공 ' + D.jobs.length + '개 중 ' + list.length + '개 표시' +
       (q ? ' · "' + state.jobQuery.trim() + '" 검색' : '');
     if (!list.length) {
-      box.innerHTML = '<div class="e65-empty">조건에 맞는 직업이 없습니다. 검색어를 줄이거나 계열을 바꿔 보세요.<br>' +
-        '<button type="button" class="e65-clear" onclick="resetJobSearch()">검색·필터 초기화</button></div>';
+      var cond = [];
+      if (q) cond.push('검색어 "' + esc(state.jobQuery.trim()) + '"');
+      if (state.jobClass !== 'all') cond.push('계열 필터');
+      box.innerHTML = '<div class="e65-empty">조건에 맞는 직업이 없습니다' +
+        (cond.length ? ' (' + cond.join(' · ') + ')' : '') + '.<br>한 조건씩 풀어 보세요.' +
+        '<div class="e69-empty-actions">' +
+        (q ? '<button type="button" class="e65-clear" onclick="clearJobQueryOnly()">검색어만 지우기</button>' : '') +
+        (state.jobClass !== 'all' ? '<button type="button" class="e65-clear" onclick="clearJobClassOnly()">계열 전체로</button>' : '') +
+        '<button type="button" class="e65-clear" onclick="resetJobSearch()">전부 초기화</button></div></div>';
       return;
     }
     box.innerHTML = list.map(function (j) {
@@ -1318,7 +1346,7 @@
       return '<button type="button" class="job" data-id="' + j.id + '">' +
         '<span class="jc jc--' + j.clsId + '"><svg class="ico-svg" aria-hidden="true"><use href="#i-' + j.clsId + '"></use></svg>' + esc(classNameOf(j)) + '</span>' +
         '<span class="jn">' + thumb('thumb-j', j.clsId, "", j.n, 'job', 'job:' + j.id) +
-          '<span class="jn-t"><strong>' + esc(j.n) + '</strong><small>' + esc(j.stat) + '</small></span></span>' +
+          '<span class="jn-t"><strong>' + hlMark(j.n, state.jobQuery) + '</strong><small>' + hlMark(j.stat, state.jobQuery) + '</small></span></span>' +
         '<span class="jcore">' + core + '</span>' +
         '<span class="jhexa">' + hexa + '</span>' +
         '</button>';
@@ -1455,11 +1483,19 @@
     var bTog = $('boss-picked-toggle');
     if (bTog) bTog.setAttribute('aria-pressed', String(state.bossPickedOnly));
     if (!list.length) {
+      var bcond = [];
+      if (q) bcond.push('검색어 "' + esc(state.bossQuery.trim()) + '"');
+      if (state.bossTier !== '전체') bcond.push(state.bossTier + ' 구간');
+      if (state.bossPickedOnly) bcond.push('선택한 보스만');
       box.innerHTML = '<div class="e65-empty">' +
         (state.bossPickedOnly && !Object.keys(state.picked).length
           ? '아직 선택한 보스가 없습니다. 전체 목록에서 이번 주 보스를 체크해 보세요.'
-          : '조건에 맞는 보스가 없습니다. 검색어를 줄이거나 구간을 바꿔 보세요.') + '<br>' +
-        '<button type="button" class="e65-clear" onclick="resetBossFilter()">검색·필터 초기화</button></div>';
+          : '조건에 맞는 보스가 없습니다' + (bcond.length ? ' (' + bcond.join(' · ') + ')' : '') + '. 한 조건씩 풀어 보세요.') +
+        '<div class="e69-empty-actions">' +
+        (q ? '<button type="button" class="e65-clear" onclick="clearBossQueryOnly()">검색어만 지우기</button>' : '') +
+        (state.bossTier !== '전체' ? '<button type="button" class="e65-clear" onclick="clearBossTierOnly()">구간 전체로</button>' : '') +
+        (state.bossPickedOnly ? '<button type="button" class="e65-clear" onclick="clearBossPickedOnly()">선택만 보기 해제</button>' : '') +
+        '<button type="button" class="e65-clear" onclick="resetBossFilter()">전부 초기화</button></div></div>';
       return;
     }
     box.innerHTML = list.map(function (b) {
@@ -1469,7 +1505,7 @@
       return '<button type="button" class="boss-row' + (on ? ' is-on' : '') + '" data-i="' + idx + '" aria-pressed="' + on + '">' +
         '<span class="bx">✓</span>' +
         '<span class="bn">' + thumb('thumb-b', 'skull', b.n.charAt(0), b.n, 'boss', BOSS_ICON[b.n] ? 'boss:' + BOSS_ICON[b.n] : null) +
-          '<span class="bn-t">' + esc(b.n) +
+          '<span class="bn-t">' + hlMark(b.n, state.bossQuery) +
             '<span class="badge badge--' + difClass(b.d) + '"><svg class="ico-svg" aria-hidden="true"><use href="#i-' + (b.d === '익스트림' ? 'skull' : 'crystal') + '"></use></svg>' + esc(b.d) + '</span>' +
             '<small>' + (b.cyc === 'month' ? '월간 · ' : '') + (b.max ? '최대 ' + b.max + '인' : '최대 인원 확인') + '</small></span></span>' +
         '<span class="blv mono" style="font-size:11.5px;color:var(--text-3);text-align:right">Lv.' + b.lv + '</span>' +
@@ -1837,7 +1873,7 @@
     ['jobs', 'guide', 'boss', 'starforce'].forEach(function (t) {
       var v = $('view-' + t), b = $('tab-' + t);
       if (v) v.hidden = (t !== name);
-      if (b) b.setAttribute('aria-selected', String(t === name));
+      if (b) { b.setAttribute('aria-selected', String(t === name)); b.tabIndex = (t === name ? 0 : -1); }
     });
     if (!skipHash && history.replaceState) history.replaceState(null, '', '#tab-' + name);
   }
@@ -1861,9 +1897,37 @@
   window.onBossSearch = onBossSearch;
   window.toggleBossPickedOnly = toggleBossPickedOnly;
   window.resetBossFilter = resetBossFilter;
+  window.clearJobQueryOnly = clearJobQueryOnly;
+  window.clearJobClassOnly = clearJobClassOnly;
+  window.clearBossQueryOnly = clearBossQueryOnly;
+  window.clearBossTierOnly = clearBossTierOnly;
+  window.clearBossPickedOnly = clearBossPickedOnly;
   window.setSfPreset = setSfPreset;
 
   document.addEventListener('keydown', function (e) {
+    if (e.isComposing || e.keyCode === 229) return;
+    var ae = document.activeElement;
+    var tag = ae ? ae.tagName : '';
+    /* 069-E: 탭 ←/→/Home/End 이동(WAI-ARIA tabs), / 검색 포커스, 검색창 Esc 지우기 */
+    if (ae && ae.classList && ae.classList.contains('nx-tab') &&
+        (e.key === 'ArrowRight' || e.key === 'ArrowLeft' || e.key === 'Home' || e.key === 'End')) {
+      var tabs = ['jobs', 'guide', 'boss', 'starforce'];
+      var cur = tabs.indexOf(state.tab);
+      var nxt = e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1
+        : (cur + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+      e.preventDefault(); setTab(tabs[nxt]);
+      var nb = $('tab-' + tabs[nxt]); if (nb) nb.focus();
+      return;
+    }
+    if (e.key === '/' && tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT' && !state.modal) {
+      e.preventDefault();
+      if (state.tab !== 'jobs' && state.tab !== 'boss') setTab('jobs');
+      var inp = $(state.tab === 'boss' ? 'boss-search' : 'job-search');
+      if (inp) { inp.focus(); inp.select(); }
+      return;
+    }
+    if (e.key === 'Escape' && ae && ae.id === 'job-search' && state.jobQuery) { clearJobQueryOnly(); return; }
+    if (e.key === 'Escape' && ae && ae.id === 'boss-search' && state.bossQuery) { clearBossQueryOnly(); return; }
     if (e.key === 'Escape' && state.modal) closeModal();
   });
 

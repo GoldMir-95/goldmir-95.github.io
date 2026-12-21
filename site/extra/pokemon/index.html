@@ -523,6 +523,22 @@
   .detail-actions button[aria-pressed="true"] { background: var(--gold-soft); color: var(--gold-2); }
   .name-btn { border: 0; background: transparent; color: inherit; font: inherit; font-weight: 800; cursor: pointer; padding: 2px 0; text-align: left; }
   .name-btn:hover { color: var(--gold-2); text-decoration: underline; }
+
+  /* ===== 069-C 포켓몬 UX: 사용률 바·즐겨찾기(★)·초성 검색·스피드 순위·카운터 배율 (op.gg 장점) ===== */
+  .rrow-wrap { grid-template-columns: minmax(0, 1fr) 48px 44px; }
+  .pk-fav { border: 0; border-left: 1px solid var(--line); background: var(--panel-2); color: var(--text-3); font-size: 16px; line-height: 1; cursor: pointer; }
+  .pk-fav:hover { color: var(--gold-2); }
+  .pk-fav[aria-pressed="true"] { background: var(--gold-soft); color: var(--gold-2); box-shadow: inset 0 -3px 0 var(--gold); }
+  .use-bar { display: block; height: 5px; margin-top: 4px; border-radius: 3px; background: var(--panel-3, rgba(140,150,170,.18)); overflow: hidden; min-width: 56px; }
+  .use-bar i { display: block; height: 100%; border-radius: 3px; background: var(--gold); }
+  .pk-tools .pk-favonly { min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--panel-2); color: var(--text-2); font-size: 12.5px; font-weight: 800; cursor: pointer; }
+  .pk-tools .pk-favonly[aria-pressed="true"] { background: var(--gold-soft); color: var(--gold-2); border-color: var(--gold); }
+  .detail-actions { grid-template-columns: 1fr 1fr 1fr; }
+  .counter button small { display: block; font-size: 11.5px; color: var(--text-3); font-weight: 700; margin-top: 2px; }
+  @media (max-width: 760px) {
+    .rrow-wrap { grid-template-columns: minmax(0, 1fr) 44px 40px; }
+    .detail-actions { grid-template-columns: 1fr; }
+  }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -596,7 +612,8 @@
           <span class="hint spacer mono" id="rank-stamp">공식 랭크배틀 · 2026-12-15 20:09 KST</span>
         </div>
         <div class="pk-tools">
-          <input id="pk-q" type="search" placeholder="포켓몬 이름 검색 (한글·영문)" aria-label="포켓몬 이름 검색" oninput="renderRank()">
+          <input id="pk-q" type="search" placeholder="포켓몬 이름 검색 (한글·초성·영문)" aria-label="포켓몬 이름 검색" oninput="renderRank()">
+          <button type="button" class="pk-favonly" id="pk-favonly" aria-pressed="false" onclick="setFavOnly()">★ 즐겨찾기만</button> <!-- 069-C -->
           <select id="pk-type" aria-label="타입 필터" onchange="renderRank()"><option value="">모든 타입</option></select>
           <select id="pk-sort" aria-label="정렬" onchange="renderRank()"><option value="rank">순위순</option><option value="use">사용률순</option><option value="speed">스피드순</option><option value="total">종족값합순</option></select>
           <button type="button" class="pk-reset" id="pk-reset" onclick="resetRank()" hidden>초기화</button>
@@ -901,7 +918,7 @@ const TYPES = D.types.map(t => t.ko);
 const COLOR = Object.fromEntries(D.types.map(t => [t.ko, t.color]));
 const STAT_LABEL = ['HP','공격','방어','특공','특방','스피드'];
 const MON = Object.fromEntries(D.mons.map(m => [m.k, m]));
-const state = { tab: 'rank', mode: 'single', sel: 'primarina', t1: '물', t2: '페어리', custom: false, cmp: [] }; /* 065-C */
+const state = { tab: 'rank', mode: 'single', sel: 'primarina', t1: '물', t2: '페어리', custom: false, cmp: [], favs: [], favOnly: false }; /* 065-C · 069-C favs */
 /* 형식별 유효 선택 목록. 전환 시 이 목록에 없는 이전 선택·상세는 잔존시키지 않는다. */
 const modeList = mode => mode === 'double' ? D.doubles : D.singles;
 const validInMode = (key, mode) => modeList(mode).indexOf(key) >= 0;
@@ -945,6 +962,20 @@ function renderArena() {
 const tierOf = r => !r ? '—' : r<=3?'S':r<=10?'A':r<=20?'B':'C';
 function weakTypes(m){return TYPES.filter(t=>m.t.reduce((a,d)=>a*(D.chart[d][t]??1),1)>1);}
 function countersFor(p){const w=weakTypes(p);return D.mons.filter(m=>m.k!==p.k&&m.t.some(t=>w.includes(t))).sort((a,b)=>((a.sr||99)-(b.sr||99))).slice(0,4);}
+/* 069-C: 카운터 배율 — 카운터의 자속 타입 중 가장 잘 박히는 배율 (상성표 계산) */
+function counterMul(p,m){return Math.max(...m.t.map(atk=>p.t.reduce((a,d)=>a*(D.chart[d][atk]??1),1)));}
+/* 069-C: 스피드 순위 — 데이터 42종 안에서의 순위 (동률은 같은 순위) */
+function speedRank(m){return 1+D.mons.filter(x=>x.s[5]>m.s[5]).length;}
+/* 069-C: 한글 초성 검색 */
+const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+function chosung(s){return [...s].map(c=>{const code=c.charCodeAt(0)-0xAC00;return code>=0&&code<11172?CHO[Math.floor(code/588)]:c;}).join('');}
+function nameMatch(m,q){return m.ko.includes(q)||m.en.toLowerCase().includes(q)||(/^[ㄱ-ㅎ]+$/.test(q)&&chosung(m.ko).includes(q));}
+/* 069-C: 즐겨찾기(★) — 이 브라우저에만 저장 */
+const PK_FAV_KEY='nexa:pkm:favs:v1';
+function loadFavs(){try{const r=JSON.parse(localStorage.getItem(PK_FAV_KEY)||'[]');if(Array.isArray(r))state.favs=r.filter(k=>MON[k]);}catch(e){state.favs=[];}}
+function saveFavs(){try{localStorage.setItem(PK_FAV_KEY,JSON.stringify(state.favs));}catch(e){}}
+function toggleFav(k){const i=state.favs.indexOf(k);if(i>=0)state.favs.splice(i,1);else state.favs.push(k);saveFavs();renderRank();renderDetail();return state.favs.includes(k);}
+function setFavOnly(){state.favOnly=!state.favOnly;const b=document.getElementById('pk-favonly');if(b)b.setAttribute('aria-pressed',String(state.favOnly));renderRank();}
 /* 066-C: 이름(한글)으로 상세 열기 — 데이터에 있는 포켓몬만 버튼화 */
 const MON_BY_KO=Object.fromEntries(D.mons.map(m=>[m.ko,m]));
 function nameBtn(name){const m=MON_BY_KO[name];return m?`<button type="button" class="name-btn" onclick="selectMon('${m.k}', true)">${name}</button>`:name;}
@@ -1002,6 +1033,7 @@ function renderParty(){
 }
 function statTotal(m){return m.s.reduce((a,v)=>a+v,0);}
 function resetRank(){
+  state.favOnly=false; const fb=document.getElementById('pk-favonly'); if(fb)fb.setAttribute('aria-pressed','false'); /* 069-C */
   const q=document.getElementById('pk-q'); if(q)q.value='';
   const t=document.getElementById('pk-type'); if(t)t.value='';
   const s=document.getElementById('pk-sort'); if(s)s.value='rank';
@@ -1046,14 +1078,17 @@ function renderRank() {
   const q=(document.getElementById('pk-q')?.value||'').trim().toLowerCase();
   const tf=document.getElementById('pk-type')?.value||'';
   const sort=document.getElementById('pk-sort')?.value||'rank';
-  const filtering=!!q||!!tf||sort!=='rank';
+  const filtering=!!q||!!tf||sort!=='rank'||state.favOnly; /* 069-C */
   /* 065-C: 검색·필터 시에는 형식 목록 밖(전체 42종)까지 찾는다 */
   const pool=filtering?D.mons.map(m=>m.k):(single?D.singles:D.doubles);
-  let list=pool.filter(k=>{const m=MON[k];return (!q||m.ko.includes(q)||m.en.toLowerCase().includes(q))&&(!tf||m.t.includes(tf));});
+  let list=pool.filter(k=>{const m=MON[k];return (!q||nameMatch(m,q))&&(!tf||m.t.includes(tf))&&(!state.favOnly||state.favs.includes(k));}); /* 069-C 초성·즐겨찾기 */
   if(sort==='use')list.sort((a,b)=>((single?MON[b].sp:MON[b].dp)||0)-((single?MON[a].sp:MON[a].dp)||0));
   if(sort==='speed')list.sort((a,b)=>MON[b].s[5]-MON[a].s[5]);
   if(sort==='total')list.sort((a,b)=>statTotal(MON[b])-statTotal(MON[a]));
   const total=list.length;
+  /* 069-C: 사용률 바 기준 — 현재 목록 1위 대비 상대 길이 */
+  const useOf=k=>(single?MON[k].sp:MON[k].dp)||0;
+  const maxUse=Math.max(0,...list.map(useOf));
   list=list.slice(0,filtering?20:10);
   document.getElementById('rank-title').textContent = filtering ? ((single?'싱글':'더블')+' 검색·필터 결과') : (single ? '싱글 사용률 TOP 10' : '더블 사용률 TOP 10');
   const cnt=document.getElementById('pk-count');
@@ -1070,10 +1105,10 @@ function renderRank() {
       <span class="art">${img(m, 50)}</span>
       <span class="nm"><strong>${m.ko}${m.mega ? ' <span class="badge-mega">메가</span>' : ''}</strong><small>${m.en}</small></span>
       <span class="types">${m.t.map(typeChip).join('')}</span>
-      <span class="item"><b>${item}</b><small>${single ? '커뮤니티 ' + pct(m.sp) : '커뮤니티 ' + pct(m.dp) + (m.tp !== null && m.tp !== undefined ? ' · 토너먼트 ' + m.tp + '%' : '')}</small></span>
+      <span class="item"><b>${item}</b><small>${single ? '커뮤니티 ' + pct(m.sp) : '커뮤니티 ' + pct(m.dp) + (m.tp !== null && m.tp !== undefined ? ' · 토너먼트 ' + m.tp + '%' : '')}</small>${maxUse&&useOf(m.k)?`<span class="use-bar" aria-hidden="true"><i style="width:${Math.max(3,Math.round(useOf(m.k)/maxUse*100))}%"></i></span>`:''}</span>
       <span class="go" aria-hidden="true">›</span>
-    </button><button type="button" class="pk-cmp" aria-pressed="${inCmp}" aria-label="${m.ko} ${inCmp?'비교에서 빼기':'비교에 담기'}" onclick="togglePkCmp('${m.k}')">${inCmp?'✓ 비교':'＋비교'}</button></div>`;
-  }).join('') : '<p class="note" style="padding:14px">검색 결과가 없습니다. <button type="button" class="pk-reset" onclick="resetRank()">초기화</button></p>';
+    </button><button type="button" class="pk-cmp" aria-pressed="${inCmp}" aria-label="${m.ko} ${inCmp?'비교에서 빼기':'비교에 담기'}" onclick="togglePkCmp('${m.k}')">${inCmp?'✓ 비교':'＋비교'}</button><button type="button" class="pk-fav" aria-pressed="${state.favs.includes(m.k)}" aria-label="${m.ko} ${state.favs.includes(m.k)?'즐겨찾기 해제':'즐겨찾기'}" title="즐겨찾기" onclick="toggleFav('${m.k}')">${state.favs.includes(m.k)?'★':'☆'}</button></div>`;
+  }).join('') : '<p class="note" style="padding:14px">'+(state.favOnly&&!state.favs.length?'아직 ★ 즐겨찾기한 포켓몬이 없습니다. 행 오른쪽 ☆를 눌러 표시하세요.':'검색 결과가 없습니다.')+' <button type="button" class="pk-reset" onclick="resetRank()">초기화</button></p>'; /* 069-C */
   document.getElementById('kpi-mode').textContent = single ? '싱글' : '더블';
   document.getElementById('kpi-sample').textContent = single ? D.meta.commTeams : D.meta.commDoubles;
   document.getElementById('kpi-sample-label').textContent = single ? '싱글 표본 팀' : '더블 표본 팀';
@@ -1296,7 +1331,7 @@ function renderDetail() {
     <div class="art">${img(p, 112, 'style="height:112px;width:auto"')}</div>
     <h3>${p.ko}${p.mega ? ' <span class="badge-mega">메가</span>' : ''}</h3>
     <div class="types">${p.t.map(typeChip).join('')}<span class="hint" style="margin-left:auto">${p.en}</span></div>
-    <div class="detail-sum"><span>종족값 합 <b>${statTotal(p)}</b></span><span>스피드 <b>${p.s[5]}</b></span>${p.role?`<span>${p.role}</span>`:''}</div>
+    <div class="detail-sum"><span>종족값 합 <b>${statTotal(p)}</b></span><span>스피드 <b>${p.s[5]}</b> · ${D.mons.length}종 중 ${speedRank(p)}위</span>${p.role?`<span>${p.role}</span>`:''}</div> <!-- 069-C 스피드 순위 -->
     <div class="stats">${p.s.map((v, i) => `
       <div class="stat"><span>${STAT_LABEL[i]}</span><b>${v}</b><span class="bar"><i style="width:${Math.min(100, v / 1.5)}%"></i></span></div>`).join('')}</div>
     <div class="kv">
@@ -1306,10 +1341,11 @@ function renderDetail() {
     </div>
     <div class="kv"><div><span class="k">도구 (${fmt})</span><span class="v" style="flex:1">${items}</span></div></div>    <div class="kv"><div><span class="k">기술 (${fmt})</span><span class="v" style="flex:1">${moves}</span></div></div>
     <div class="kv"><div><span class="k">약점 타입</span><span class="v">${weakTypes(p).map(typeChip).join(' ')||'없음'}</span></div></div>
-    <div class="kv"><div><span class="k">카운터 후보</span><span class="v" style="flex:1"><span class="counter">${countersFor(p).map(m=>`<button type="button" onclick="selectMon('${m.k}')">${m.ko} ${m.t.map(typeChip).join('')}</button>`).join('')||'데이터 없음'}</span><small>약점 타입을 찌를 수 있는 상위권 포켓몬 (타입 상성 기준)</small></span></div></div>
+    <div class="kv"><div><span class="k">카운터 후보</span><span class="v" style="flex:1"><span class="counter">${countersFor(p).map(m=>`<button type="button" onclick="selectMon('${m.k}')">${m.ko} ${m.t.map(typeChip).join('')}<small>자속 ×${counterMul(p,m)}${(dbl?m.dp:m.sp)!=null?' · '+(dbl?'더블':'싱글')+' 커뮤니티 '+(dbl?m.dp:m.sp)+'%':''}</small></button>`).join('')||'데이터 없음'}</span><small>약점 타입을 찌를 수 있는 상위권 포켓몬 (타입 상성 기준)</small></span></div></div>
     <div class="detail-actions"><!-- 066-C -->
       <button type="button" aria-pressed="${state.cmp.includes(p.k)}" onclick="togglePkCmp('${p.k}');renderDetail()">${state.cmp.includes(p.k)?'✓ 비교 담김':'＋비교에 담기'}</button>
       <button type="button" onclick="partyAddDetail('${p.k}', this)">파티에 추가</button>
+      <button type="button" aria-pressed="${state.favs.includes(p.k)}" onclick="toggleFav('${p.k}')">${state.favs.includes(p.k)?'★ 즐겨찾기 중':'☆ 즐겨찾기'}</button>
     </div>
     <button type="button" class="tab" style="width:100%;margin-top:10px;justify-content:center;background:var(--panel-2);border-color:var(--line-2);border-radius:8px;color:var(--text)" onclick="openCalc('${p.k}')" aria-label="${p.ko} 타입 상성 계산기에서 보기">타입 상성 계산기에서 보기 →</button>`;
 }
@@ -1500,6 +1536,7 @@ function toggleTheme() {
   const first = MON[D.singles[0]];
   state.sel = first.k; state.t1 = first.t[0]; state.t2 = first.t[1] || '없음';
   loadPkCmp(); /* 065-C */
+  loadFavs(); /* 069-C */
   renderArena(); renderRank(); renderPkCmp(); renderComm(); renderRisers();
   const _h=location.hash.match(/^#mon-(.+)$/); if(_h&&MON[_h[1]]) state.sel=_h[1]; renderPicker(); document.getElementById('pk-type').innerHTML='<option value="">모든 타입</option>'+TYPES.map(t=>`<option>${t}</option>`).join(''); renderParty(); renderCalc(); renderDetail(); renderQuick();
   renderTables(); renderLandscape(); renderRating();

@@ -623,7 +623,7 @@
     background: var(--panel-2); color: var(--text-2); font: inherit; font-size: 11.5px; font-weight: 750; cursor: pointer; }
   .wu-qa:hover { border-color: var(--gold); color: var(--gold-2); }
   .wu-qa.is-on { border-color: var(--gold); background: var(--gold-soft); color: var(--gold-2); }
-  .wu-owned-toggle { display: inline-flex; align-items: center; gap: 5px; min-height: 32px; padding: 5px 11px;
+  .wu-owned-toggle { display: inline-flex; align-items: center; gap: 5px; min-height: 36px; padding: 5px 11px;
     border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--text-2);
     font: inherit; font-size: 11.5px; font-weight: 750; cursor: pointer; }
   .wu-owned-toggle.is-on { border-color: var(--gold); background: var(--gold-soft); color: var(--gold-2); }
@@ -660,6 +660,32 @@
   .d66-modal-nav { display: flex; align-items: center; gap: 8px; padding: 10px 16px 0; }
   .d66-modal-nav .d66-chip { min-height: 36px; }
   .d66-modal-nav .d66-pos { flex: 1; text-align: center; font-size: 11.5px; font-weight: 800; color: var(--text-3); }
+
+  /* 069-D 적용 조건·빈 결과 회복·개막 체크 (밝은 심플) */
+  .d69-applied { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px;
+    padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--radius-sm, 12px); background: var(--panel-2); }
+  .d69-applied[hidden] { display: none; }
+  .d69-applied:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .d69-applied-label { font-size: 11.5px; font-weight: 800; color: var(--text-3); }
+  .d69-cond { display: inline-flex; align-items: center; gap: 5px; min-height: 36px; padding: 5px 11px;
+    border-radius: 999px; border: 1px solid var(--gold); background: var(--gold-soft); color: var(--gold-2);
+    font: inherit; font-size: 11.5px; font-weight: 800; cursor: pointer; }
+  .d69-cond:focus-visible, .d69-reset:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .d69-reset { min-height: 36px; padding: 5px 10px; border: 0; background: none; color: var(--text-3);
+    font: inherit; font-size: 11.5px; font-weight: 800; cursor: pointer; text-decoration: underline; }
+  .d69-filter-note { margin: 6px 0 0; font-size: 11.5px; color: var(--text-3); }
+  .d69-empty-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 10px; }
+  .d69-empty-conds { margin: 4px 0 0; font-size: 11.5px; font-weight: 700; color: var(--text-3); }
+  .d69-check { margin-top: 10px; padding: 10px 12px; border: 1px solid var(--line);
+    border-radius: var(--radius-sm, 12px); background: var(--panel); text-align: left; }
+  .d69-check-head { display: flex; align-items: center; gap: 8px; }
+  .d69-check-head b { flex: 1; min-width: 0; font-size: 12.5px; color: var(--text); }
+  .d69-check-head span { font-size: 11.5px; font-weight: 800; color: var(--gold-2); }
+  .d69-check label { display: flex; align-items: flex-start; gap: 8px; min-height: 36px; padding: 6px 0;
+    font-size: 12px; line-height: 1.5; color: var(--text-2); cursor: pointer; }
+  .d69-check input { width: 18px; height: 18px; margin: 1px 0 0; flex: none; accent-color: var(--gold-2); }
+  .d69-check label.is-done { color: var(--text-3); text-decoration: line-through; }
+  .d69-check small { display: block; margin-top: 2px; font-size: 11.5px; color: var(--text-3); }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -751,7 +777,7 @@
           <div class="wu-kpi"><b>3.8</b><span>공략 기준</span></div>
           <div class="wu-kpi"><b>61</b><span>공명자(인물 58)</span></div>
           <div class="wu-kpi"><b>240</b><span>웨이브플레이트 상한</span></div>
-          <div class="wu-kpi"><b>12/22 12:00</b><span>4.0 개막 예정</span></div>
+          <div class="wu-kpi"><b id="phase-kpi-v">12/22 12:00</b><span id="phase-kpi-l">4.0 개막 예정</span></div>
         </div>
 
         <!-- 065-D 빠른 진입 -->
@@ -760,10 +786,10 @@
             <svg class="icon icon--sm" aria-hidden="true"><use href="#i-gift"></use></svg>리딤 코드<span class="wu-quick-n" id="quick-code-count">–</span>
           </button>
           <button type="button" class="wu-quick-btn" onclick="goPickup()">
-            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-layers"></use></svg>4.0 예정 픽업
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-layers"></use></svg><span id="quick-pickup-label">4.0 예정 픽업</span>
           </button>
           <button type="button" class="wu-quick-btn" onclick="switchTab('tower')">
-            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-users"></use></svg>파티 빌더
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-users"></use></svg>파티 빌더<span class="wu-quick-n" id="quick-party-count">0/3</span>
           </button>
           <button type="button" class="wu-quick-btn" onclick="goCharSearch()">
             <svg class="icon icon--sm" aria-hidden="true"><use href="#i-search"></use></svg>공명자 검색
@@ -771,12 +797,19 @@
         </nav>
       </div>
       <div class="wu-hero-side">
-        <div class="wu-version-tag">
-          <span>4.0 예정 · 12/22 05:00~12:00(KST) 점검</span>
-          <b>안나(전반) · 루시엘(후반 예정)</b>
-          <small>3.8 픽업은 12/21 12:59(KST) 종료 · 개막 12/22 12:00 예정</small>
+        <div class="wu-version-tag" data-069d="phase">
+          <span id="phase-tag-top">4.0 예정 · 12/22 05:00~12:00(KST) 점검</span>
+          <b id="phase-tag-main">안나(전반) · 루시엘(후반 예정)</b>
+          <small id="phase-tag-sub">3.8 픽업은 12/21 12:59(KST) 종료 · 개막 12/22 12:00 예정</small>
         </div>
-        <div class="nx-chip"><span>4.0 개막까지</span>&nbsp;<span class="mono" id="hero-phase-timer">--:--:--</span></div>
+        <div class="nx-chip"><span id="hero-phase-label">4.0 개막까지</span>&nbsp;<span class="mono" id="hero-phase-timer">--:--:--</span></div>
+        <div class="d69-check" data-069d="checklist">
+          <div class="d69-check-head"><b id="check-title">4.0 개막 전 체크</b><span id="check-count">0/4</span></div>
+          <label><input type="checkbox" data-check="mail" onchange="toggleCheck069(this)" /><span>점검 전 캐릭터 생성·우편 해금<small>12/22 05:00 전 계정이 점검 보상(별의 소리 300·결정 용제 2) 대상</small></span></label>
+          <label><input type="checkbox" data-check="plate" onchange="toggleCheck069(this)" /><span>웨이브플레이트 비워 두기<small>상한 240에 닿으면 회복이 결정으로 느려집니다</small></span></label>
+          <label><input type="checkbox" data-check="code" onchange="toggleCheck069(this)" /><span>리딤 코드 확인<small>상시 코드 WUTHERINGGIFT · 새 코드는 개막 전후 공지 확인</small></span></label>
+          <label><input type="checkbox" data-check="party" onchange="toggleCheck069(this)" /><span>전반 안나 대비 파티·재료 점검<small>용융·증폭기 · 후반 루시엘(회절·권총) 예정</small></span></label>
+        </div>
       </div>
     </div>
   </section>
@@ -791,16 +824,16 @@
             <h2>공명자 티어 &amp; 도감</h2>
             <small id="roster-sub">3.8 · 역경의 탑 기준</small>
             <span class="nx-sp" id="roster-count">61명</span>
-            <button type="button" class="nx-reset" onclick="resetRoster()">필터 초기화</button>
+            <button type="button" class="nx-reset" id="roster-reset" onclick="resetRoster()">필터 전체 초기화</button>
           </div>
           <div class="nx-cb">
             <div class="wu-bar">
               <div class="wu-search">
                 <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
-                <input type="search" id="roster-q" placeholder="이름·영문·초성 검색 (예: 히유키, ㅎㅇㅋ, hiyuki)" autocomplete="off" oninput="onRosterSearch(this.value)" />
+                <input type="search" id="roster-q" aria-label="공명자 검색" placeholder="이름·영문·초성 검색 (예: 히유키, ㅎㅇㅋ, hiyuki)" autocomplete="off" oninput="onRosterSearch(this.value)" />
                 <button type="button" id="roster-clear" aria-label="검색어 지우기" hidden onclick="clearRosterSearch()">✕</button>
               </div>
-              <span class="wu-count" id="roster-shown">61 / 61</span>
+              <span class="wu-count" id="roster-shown" role="status" aria-live="polite">61 / 61</span>
               <button type="button" class="wu-owned-toggle" id="owned-toggle" aria-pressed="false" onclick="toggleOwnedOnly()">★ 보유만 0</button>
             </div>
 
@@ -819,9 +852,19 @@
               </div>
             </div>
 
+            <div class="d69-applied" id="applied-069" data-069d="applied" tabindex="-1" hidden></div>
+            <p class="d69-filter-note">칩 숫자는 검색어와 다른 조건을 유지했을 때 그 조건을 골랐을 때의 결과 수입니다.</p>
             <div class="d66-tools" data-066d="tools"><div class="d66-sort" role="group" aria-label="캐릭터 정렬"><span>정렬</span><button type="button" class="d66-chip" data-sort="tier" aria-pressed="false" onclick="setRosterSort('tier')">티어순</button><button type="button" class="d66-chip" data-sort="name" aria-pressed="false" onclick="setRosterSort('name')">이름순</button><button type="button" class="d66-chip" data-sort="ver" aria-pressed="false" onclick="setRosterSort('ver')">최신순</button><button type="button" class="d66-chip" data-sort="rarity" aria-pressed="false" onclick="setRosterSort('rarity')">등급순</button></div><div class="d66-recent" id="recent-strip" hidden></div><div class="d66-compare" id="compare-panel" hidden></div></div>
             <div class="wu-grid" id="roster-grid" style="margin-top:12px"></div>
-            <p class="wu-empty" id="roster-empty" hidden>조건에 맞는 공명자가 없습니다. 검색어나 필터를 바꿔 보세요.</p>
+            <div class="wu-empty" id="roster-empty" data-069d="empty" role="status" aria-live="polite" hidden>
+              <p id="roster-empty-msg">조건에 맞는 공명자가 없습니다.</p>
+              <p class="d69-empty-conds" id="roster-empty-conds"></p>
+              <p>조건을 하나씩 풀어 보세요.</p>
+              <div class="d69-empty-actions">
+                <button type="button" class="wu-chip" id="roster-empty-clear" onclick="clearRosterSearch()">검색어만 지우기</button>
+                <button type="button" class="wu-chip" id="roster-empty-reset" onclick="resetRoster()">필터 전체 초기화</button>
+              </div>
+            </div>
 
             <details class="nx-intro-more">
               <summary>티어 기준 · 3.8 역경의 탑 등급 자세히</summary>
@@ -1215,8 +1258,8 @@
         </div>
         <div class="wu-rail-body">
           <div class="wu-cd">
-            <div class="wu-cd-row"><span>4.0 점검 시작<small>12-22 05:00 KST</small></span><b id="cd-phase">--:--:--</b></div>
-            <div class="wu-cd-row"><span>4.0 개막 예정<small>12-22 12:00 KST</small></span><b id="cd-40">--:--:--</b></div>
+            <div class="wu-cd-row"><span><span id="cd-phase-label">4.0 점검 시작</span><small>12-22 05:00 KST</small></span><b id="cd-phase">--:--:--</b></div>
+            <div class="wu-cd-row"><span><span id="cd-40-label">4.0 개막 예정</span><small>12-22 12:00 KST</small></span><b id="cd-40">--:--:--</b></div>
             <div class="wu-cd-row"><span>역경의 탑 심경<small>2027-01-04 05:00 KST</small></span><b id="cd-tower">--:--:--</b></div>
             <div class="wu-cd-row"><span>바닷속 폐허<small>2027-01-18 05:00 KST</small></span><b id="cd-waste">--:--:--</b></div>
           </div>
@@ -1673,6 +1716,7 @@
   function renderFilterChips() {
     var elBox = document.getElementById("filter-el");
     var html = [
+      '<span class="wu-flabel">속성</span>',
       '<button type="button" class="wu-chip active" data-el="all" onclick="setFilter(\'el\',\'all\')">전체 <span class="n">' + ROSTER.length + '</span></button>'
     ];
     EL_ORDER.forEach(function (k) {
@@ -1683,7 +1727,7 @@
     elBox.innerHTML = html.join("");
 
     var roleBox = document.getElementById("filter-role");
-    var rhtml = ['<button type="button" class="wu-chip active" data-role="all" onclick="setFilter(\'role\',\'all\')">전체</button>'];
+    var rhtml = ['<span class="wu-flabel">역할</span>', '<button type="button" class="wu-chip active" data-role="all" onclick="setFilter(\'role\',\'all\')">전체 <span class="n">' + ROSTER.length + '</span></button>'];
     Object.keys(ROLE).forEach(function (k) {
       var n = ROSTER.filter(function (c) { return c.role === k; }).length;
       rhtml.push('<button type="button" class="wu-chip" data-role="' + k + '" onclick="setFilter(\'role\',\'' + k + '\')">' +
@@ -1692,7 +1736,7 @@
     roleBox.innerHTML = rhtml.join("");
 
     var tierBox = document.getElementById("filter-tier");
-    var thtml = ['<button type="button" class="wu-chip active" data-tier="all" onclick="setFilter(\'tier\',\'all\')">전체</button>'];
+    var thtml = ['<span class="wu-flabel">티어</span>', '<button type="button" class="wu-chip active" data-tier="all" onclick="setFilter(\'tier\',\'all\')">전체 <span class="n">' + ROSTER.length + '</span></button>'];
     TIER_ORDER.forEach(function (t) {
       var n = ROSTER.filter(function (c) { return c.tier === t; }).length;
       thtml.push('<button type="button" class="wu-chip" data-tier="' + t + '" onclick="setFilter(\'tier\',\'' + t + '\')">' +
@@ -1702,7 +1746,8 @@
 
     var rarBox = document.getElementById("filter-rarity");
     rarBox.innerHTML =
-      '<button type="button" class="wu-chip active" data-rar="all" onclick="setFilter(\'rar\',\'all\')">전체</button>' +
+      '<span class="wu-flabel">등급</span>' +
+      '<button type="button" class="wu-chip active" data-rar="all" onclick="setFilter(\'rar\',\'all\')">전체 <span class="n">' + ROSTER.length + '</span></button>' +
       '<button type="button" class="wu-chip" data-rar="5" onclick="setFilter(\'rar\',\'5\')">5성 <span class="n">' +
       ROSTER.filter(function (c) { return c.r === 5; }).length + '</span></button>' +
       '<button type="button" class="wu-chip" data-rar="4" onclick="setFilter(\'rar\',\'4\')">4성 <span class="n">' +
@@ -1742,6 +1787,87 @@
     document.getElementById("roster-q").focus();
   };
 
+
+
+  /* ===== 069-D 적용 조건 요약·개별 해제·파티 진행 배지 ===== */
+
+  /* 칩 건수: 다른 조건을 유지한 채 이 축을 바꿨을 때의 실제 결과 수 (스타레일 방식 통일) */
+  function matchesState069(c, exceptKey) {
+    if (exceptKey !== "el" && state.el !== "all" && c.el !== state.el) return false;
+    if (exceptKey !== "role" && state.role !== "all" && c.role !== state.role) return false;
+    if (exceptKey !== "tier" && state.tier !== "all" && c.tier !== state.tier) return false;
+    if (exceptKey !== "rar" && state.rar !== "all" && String(c.r) !== state.rar) return false;
+    if (state.ownedOnly && !ownedSet[c.id]) return false;
+    return matches(c, state.q);
+  }
+  function facetCount069(key, val) {
+    return ROSTER.filter(function (c) {
+      if (!matchesState069(c, key)) return false;
+      if (val === "all") return true;
+      if (key === "rar") return String(c.r) === val;
+      return c[key] === val;
+    }).length;
+  }
+  function updateFilterCounts069() {
+    var boxes = { el: "filter-el", role: "filter-role", tier: "filter-tier", rar: "filter-rarity" };
+    Object.keys(boxes).forEach(function (key) {
+      var box = document.getElementById(boxes[key]);
+      if (!box) return;
+      var chips = box.querySelectorAll(".wu-chip");
+      for (var i = 0; i < chips.length; i++) {
+        var val = chips[i].getAttribute("data-" + key);
+        if (val === null) continue;
+        var nEl = chips[i].querySelector(".n");
+        if (nEl) nEl.textContent = String(facetCount069(key, val));
+        chips[i].setAttribute("aria-pressed", state[key] === val ? "true" : "false");
+        chips[i].classList.toggle("active", state[key] === val);
+      }
+    });
+  }
+
+  function condList069() {
+    var out = [];
+    if (state.q) out.push({ key: "q", label: '검색어 "' + state.q + '"' });
+    if (state.el !== "all") out.push({ key: "el", label: "속성 " + (EL[state.el] ? EL[state.el].ko : state.el) });
+    if (state.role !== "all") out.push({ key: "role", label: "역할 " + (ROLE[state.role] ? ROLE[state.role].ko : state.role) });
+    if (state.tier !== "all") out.push({ key: "tier", label: "티어 " + (state.tier === "NEW" ? "4.8 예정" : state.tier) });
+    if (state.rar !== "all") out.push({ key: "rar", label: "등급 " + state.rar + "성" });
+    if (state.ownedOnly) out.push({ key: "ownedOnly", label: "보유만" });
+    return out;
+  }
+  function renderApplied069(shown) {
+    var box = document.getElementById("applied-069");
+    if (!box) return;
+    var conds = condList069();
+    box.hidden = !conds.length;
+    if (!conds.length) { box.innerHTML = ""; return; }
+    box.innerHTML = '<span class="d69-applied-label">적용 중 ' + conds.length + '개 · 결과 ' + shown + '명</span>' +
+      conds.map(function (c) {
+        return '<button type="button" class="d69-cond" data-cond="' + c.key + '" onclick="clearCondition069(\'' + c.key + '\')" ' +
+          'aria-label="' + esc(c.label) + ' 조건 해제">' + esc(c.label) + ' <span aria-hidden="true">✕</span></button>';
+      }).join("") +
+      '<button type="button" class="d69-reset" onclick="resetRoster()">전체 초기화</button>';
+  }
+  window.clearCondition069 = function (key) {
+    if (key === "q") {
+      state.q = "";
+      document.getElementById("roster-q").value = "";
+      document.getElementById("roster-clear").hidden = true;
+    } else if (key === "ownedOnly") {
+      state.ownedOnly = false;
+    } else if (state[key] !== undefined) {
+      state[key] = "all";
+    } else return;
+    renderRoster();
+    var box = document.getElementById("applied-069");
+    if (box && !box.hidden) box.focus();
+    else { var r = document.getElementById("roster-reset"); if (r) r.focus(); }
+  };
+  function syncQuickParty069() {
+    var el = document.getElementById("quick-party-count");
+    if (!el || typeof party === "undefined") return;
+    el.textContent = party.filter(function (id) { return id && BY_ID[id]; }).length + "/3";
+  }
 
   /* ===== 066-D 정렬·비교·최근 본 캐릭터·모달 이전/다음 (065-D 퀵 진입·보유·파티 링크와 별개) ===== */
   var D66_KEY = "wu";
@@ -1959,11 +2085,17 @@
     document.getElementById("roster-count").textContent = list.length + "명";
     syncOwnedToggle();
     renderSortBar(); renderRecent(); renderCompare();
-    if (!list.length && state.ownedOnly && !ownedCount()) {
-      document.getElementById("roster-empty").textContent =
-        "아직 보유 표시가 없어요. 카드의 ★ 보유를 눌러 표시하세요.";
-    } else if (!list.length) {
-      document.getElementById("roster-empty").textContent = "조건에 맞는 공명자가 없습니다. 검색어나 필터를 바꿔 보세요.";
+    renderApplied069(list.length);
+    updateFilterCounts069();
+    if (!list.length) {
+      document.getElementById("roster-empty-msg").textContent =
+        (state.ownedOnly && !ownedCount())
+          ? "아직 보유 표시가 없어요. 카드의 ★ 보유를 눌러 표시하세요."
+          : "조건에 맞는 공명자가 없습니다.";
+      document.getElementById("roster-empty-conds").textContent =
+        condList069().length ? "적용 중: " + condList069().map(function (c) { return c.label; }).join(" · ") : "";
+      document.getElementById("roster-empty-clear").hidden = !state.q;
+      document.getElementById("roster-empty-reset").hidden = !condList069().length;
     }
   }
 
@@ -2151,6 +2283,7 @@
   window.closePicker = closePicker;
 
   function renderParty() {
+    syncQuickParty069();
     var box = document.getElementById("party-slots");
     var html = "";
     for (var i = 0; i < 3; i++) {
@@ -2522,11 +2655,80 @@
     ];
     pairs.forEach(function (p) {
       var el = document.getElementById(p[0]);
-      if (el) el.textContent = fmtLeft(p[1]);
+      if (!el) return;
+      if (p[0] === "cd-phase" && p[1] <= 0) el.textContent = now.getTime() < V40 ? "점검 중" : "종료";
+      else if (p[0] === "cd-40" && p[1] <= 0) el.textContent = "개막됨";
+      else el.textContent = fmtLeft(p[1]);
     });
-    var hero = document.getElementById("hero-phase-timer");
-    if (hero) hero.textContent = fmtLeft(V40 - now.getTime());
+    renderPhase069(now);
   }
+  /* ===== 069-D 명조 4.0 단계 전환 (점검 전/점검 중/개막 후) =====
+     시각은 기존 공지 값만 사용: 점검 12-22 05:00~12:00 KST, 개막 12:00 예정.
+     개막 후에도 티어·육성은 3.8 기준임을 그대로 표기해 낡은 데이터를 최신으로 오인시키지 않는다. */
+  function phase069(nowMs) {
+    if (nowMs < PHASE_END) return { key: "before",
+      top: "4.0 예정 · 12/22 05:00~12:00(KST) 점검", main: "안나(전반) · 루시엘(후반 예정)",
+      sub: "3.8 픽업은 12/21 12:59(KST) 종료 · 개막 12/22 12:00 예정",
+      hero: "4.0 개막까지", kpiV: "12/22 12:00", kpiL: "4.0 개막 예정",
+      quick: "4.0 예정 픽업", rail: "4.0 예정 픽업", check: "4.0 개막 전 체크",
+      cdPhase: "4.0 점검 시작", cd40: "4.0 개막 예정" };
+    if (nowMs < V40) return { key: "maint",
+      top: "4.0 점검 중 · 12:00 개막 예정", main: "안나(전반) · 루시엘(후반 예정)",
+      sub: "점검 보상 별의 소리 300·결정 용제 2는 우편으로 확인하세요",
+      hero: "점검 중 · 개막까지", kpiV: "오늘 12:00", kpiL: "4.0 개막 예정",
+      quick: "4.0 픽업", rail: "4.0 픽업", check: "점검 중 체크",
+      cdPhase: "4.0 점검 중", cd40: "4.0 개막 예정" };
+    return { key: "open",
+      top: "4.0 개막 · 전반 안나", main: "안나(전반) · 루시엘(후반 예정)",
+      sub: "티어·육성은 3.8 기준 · 4.0 데이터 갱신 전",
+      hero: "4.0 개막", kpiV: "4.0", kpiL: "개막 · 기준 3.8",
+      quick: "4.0 픽업", rail: "4.0 픽업", check: "개막 후 체크",
+      cdPhase: "4.0 점검 종료", cd40: "4.0 개막" };
+  }
+  var phaseKey069 = "";
+  function setText069(id, text) { var el = document.getElementById(id); if (el) el.textContent = text; }
+  function renderPhase069(now) {
+    var ph = phase069(now.getTime());
+    if (ph.key !== phaseKey069) {
+      phaseKey069 = ph.key;
+      setText069("phase-tag-top", ph.top); setText069("phase-tag-main", ph.main);
+      setText069("phase-tag-sub", ph.sub); setText069("hero-phase-label", ph.hero);
+      setText069("phase-kpi-v", ph.kpiV); setText069("phase-kpi-l", ph.kpiL);
+      setText069("quick-pickup-label", ph.quick);
+      var railTitle = document.querySelector("#rail-pickup h2");
+      if (railTitle) railTitle.textContent = ph.rail;
+      setText069("check-title", ph.check);
+      setText069("cd-phase-label", ph.cdPhase); setText069("cd-40-label", ph.cd40);
+    }
+    var hero = document.getElementById("hero-phase-timer");
+    if (hero) hero.textContent = ph.key === "open" ? "개막됨" : fmtLeft(V40 - now.getTime());
+    return ph;
+  }
+  /* 개막 체크리스트: 이 기기에만 저장 */
+  function syncCheck069() {
+    var done = LS.get("wu_40check_v1", []) || [];
+    var boxes = document.querySelectorAll("[data-check]");
+    var n = 0;
+    for (var i = 0; i < boxes.length; i++) {
+      var on = done.indexOf(boxes[i].getAttribute("data-check")) >= 0;
+      boxes[i].checked = on;
+      if (boxes[i].parentNode && boxes[i].parentNode.classList) boxes[i].parentNode.classList.toggle("is-done", on);
+      if (on) n++;
+    }
+    setText069("check-count", n + "/" + boxes.length + (boxes.length && n === boxes.length ? " · 완료" : ""));
+    return n;
+  }
+  window.toggleCheck069 = function (box) {
+    var done = LS.get("wu_40check_v1", []) || [];
+    var id = box.getAttribute("data-check");
+    var at = done.indexOf(id);
+    if (box.checked && at < 0) done.push(id);
+    if (!box.checked && at >= 0) done.splice(at, 1);
+    LS.set("wu_40check_v1", done);
+    syncCheck069();
+  };
+  window.__069D__ = { phase069: phase069, condList069: condList069 };
+
 
   /* ------------------------------------------------------- 웨이브플레이트 */
   window.calcPlate = function () {
@@ -2665,6 +2867,7 @@
       LS.set("wu_plate", parseInt(this.value, 10) || 0);
     });
 
+    syncCheck069();
     tickClocks();
     setInterval(tickClocks, 1000);
 

@@ -523,6 +523,31 @@
       "en": "None",
       "zh-Hant": "無"
     },
+    "hub.fresh.title": {
+      "ko": "최근 업데이트",
+      "en": "Recently updated",
+      "zh-Hant": "最近更新"
+    },
+    "hub.fresh.sub": {
+      "ko": "최신순",
+      "en": "Newest first",
+      "zh-Hant": "最新優先"
+    },
+    "hub.fresh.today": {
+      "ko": "오늘",
+      "en": "Today",
+      "zh-Hant": "今天"
+    },
+    "hub.fresh.yesterday": {
+      "ko": "어제",
+      "en": "Yesterday",
+      "zh-Hant": "昨天"
+    },
+    "hub.fresh.days": {
+      "ko": "{n}일 전",
+      "en": "{n}d ago",
+      "zh-Hant": "{n} 天前"
+    },
     "hub.my.title": {
       "ko": "내 게임",
       "en": "My games",
@@ -3077,6 +3102,21 @@
       "ko": "↑↓ 이동 · Enter 열기 · Alt+1~9 바로 열기 · Esc 닫기",
       "en": "↑↓ move · Enter open · Alt+1–9 jump · Esc close",
       "zh-Hant": "↑↓ 移動 · Enter 開啟 · Alt+1–9 直達 · Esc 關閉"
+    },
+    "search.updated": {
+      "ko": "{date} 업데이트",
+      "en": "Updated {date}",
+      "zh-Hant": "{date} 更新"
+    },
+    "search.share": {
+      "ko": "검색 링크 복사",
+      "en": "Copy search link",
+      "zh-Hant": "複製搜尋連結"
+    },
+    "search.copied": {
+      "ko": "복사됨",
+      "en": "Copied",
+      "zh-Hant": "已複製"
     },
     "hub.sticky_search": {
       "ko": "게임·도구 검색",
