@@ -1,0 +1,304 @@
+/* ==========================================================================
+   NEXA — 068-E 한 화면 흐름 (calendar · feed · MY 공용)
+   · 상단 '내 게임' 빠른 바 → '오늘 핵심'(오늘 요약 · 내 게임 필터 · 마감 쿠폰 ·
+     임박 패치·점검) → 본문 순서로 세 화면의 시선·엄지 동선을 통일합니다.
+   · 모바일(390px 우선) 한 손 조작: 모든 주요 버튼·행 44px 이상, 가로 스크롤 없음.
+   · 밝은 테마 기본: 페이지 토큰(--panel·--text·--gold 등)만 사용해 4.5:1 이상.
+   · 이 파일은 calendar/feed/MY 에서 nexa-chrome.css 뒤에 로드합니다.
+   ========================================================================== */
+
+.of-stack { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+
+/* 068-E: 상단 배너는 제목·한 줄 소개만 남깁니다 (KPI·게임 수 배지는 오늘 핵심·내 게임 바로 대체). */
+.nx-strip { border-bottom: 0; }
+.nx-strip-inner { padding: 10px 0 8px; align-items: center; }
+.nx-strip h1 { margin-top: 3px; font-size: clamp(21px, 2.4vw, 26px); }
+.nx-strip .nx-kpis, .nx-strip .nx-strip-art, .nx-strip details { display: none; }
+.nx-lede { margin-top: 3px; }
+.nx-layout { padding-top: 12px; }
+.nx-main { gap: 12px; }
+
+/* ---------------------------------------------------------------- 카드 */
+.of-card {
+  min-width: 0;
+  border: 1px solid var(--line, rgba(24, 40, 80, .12));
+  border-radius: var(--nx-radius, 14px);
+  background: var(--panel, #fff);
+  box-shadow: var(--nx-shadow-card, 0 1px 2px rgba(15, 23, 42, .04));
+  padding: 10px 13px 12px;
+}
+.of-head { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; margin-bottom: 6px; }
+.of-head h2 {
+  display: inline-flex; align-items: center; gap: 8px; margin: 0;
+  font-size: 15px; font-weight: 800; letter-spacing: -.02em; line-height: 1.3; color: var(--text);
+}
+.of-head h2::before {
+  content: ""; flex: none; width: 4px; height: 16px; border-radius: 3px;
+  background: linear-gradient(180deg, var(--gold-2, var(--gold)), var(--gold));
+}
+.of-count {
+  font-family: var(--mono); font-size: 11.5px; font-weight: 800; line-height: 1.4;
+  padding: 1px 8px; border-radius: 999px;
+  border: 1px solid var(--line-2, rgba(24, 40, 80, .26));
+  color: var(--text-2); background: var(--panel-2);
+}
+.of-date { margin-left: auto; font-size: 11.5px; font-weight: 700; color: var(--text-3); }
+.of-link {
+  margin-left: auto; display: inline-flex; align-items: center;
+  min-height: 44px; padding: 0 4px 0 10px;
+  font-size: 12px; font-weight: 800; color: var(--gold-2); white-space: nowrap;
+}
+.of-link:hover { text-decoration: underline; text-underline-offset: 2px; }
+
+/* ---------------------------------------------------------------- 내 게임 빠른 바 */
+.of-games {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(64px, 1fr));
+  gap: 6px; min-width: 0;
+}
+.of-gbtn {
+  min-width: 0; min-height: 44px; padding: 4px 4px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid var(--line); border-radius: 12px;
+  background: var(--panel-2); color: var(--text-2);
+  font-size: 12.5px; font-weight: 800; letter-spacing: -.01em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  transition: border-color .15s ease, background-color .15s ease, color .15s ease;
+}
+.of-gbtn:hover { color: var(--text); border-color: var(--line-2); }
+.of-gbtn[aria-pressed="true"] {
+  color: var(--gold-2); border-color: var(--gold);
+  background: var(--gold-soft);
+  box-shadow: inset 0 -2px 0 var(--gold);
+}
+.of-gbtn:focus-visible, .of-scope-btn:focus-visible, .of-btn:focus-visible,
+.of-coupon:focus-visible, .of-patch:focus-visible, .of-bigbtn:focus-visible,
+.of-dock a:focus-visible, .of-link:focus-visible, .of-sub-link:focus-visible {
+  outline: 2px solid var(--gold); outline-offset: 2px;
+}
+.of-empty { margin: 0 0 8px; font-size: 12.5px; line-height: 1.55; color: var(--text-2); }
+.of-bigbtn {
+  display: flex; align-items: center; justify-content: center;
+  width: 100%; min-height: 48px; padding: 8px 14px;
+  border: 1px solid var(--gold); border-radius: 12px;
+  background: var(--gold-soft); color: var(--gold-2);
+  font-size: 13.5px; font-weight: 800; text-align: center;
+}
+
+/* ---------------------------------------------------------------- 오늘 핵심 */
+.of-today-line { margin: 0 0 6px; font-size: 13px; line-height: 1.55; color: var(--text-2); }
+.of-today-line b { color: var(--gold-2); font-size: 15px; font-weight: 800; }
+.of-today-line #my-today-line { display: inline; }
+
+.of-scope {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 5px;
+  padding: 4px; border-radius: 14px;
+  border: 1px solid var(--line); background: var(--panel-3);
+}
+.of-scope-btn {
+  min-height: 44px; min-width: 0; padding: 4px 8px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  border: 1px solid transparent; border-radius: 10px;
+  background: transparent; color: var(--text-2);
+  font-size: 14px; font-weight: 800; letter-spacing: -.01em; white-space: nowrap;
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+.of-scope-btn small {
+  font-family: var(--mono); font-size: 12px; font-weight: 800;
+  padding: 1px 7px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--panel); color: var(--text-2);
+}
+.of-scope-btn:hover { color: var(--text); border-color: var(--line-2); }
+.of-scope-btn[aria-pressed="true"] {
+  color: var(--gold-2); border-color: var(--gold);
+  background: var(--panel);
+  box-shadow: inset 0 -2px 0 var(--gold), 0 1px 2px rgba(15, 23, 42, .06);
+}
+.of-scope-btn[aria-pressed="true"] small { color: var(--gold-2); border-color: var(--gold); background: var(--gold-soft); }
+.of-scope-btn[disabled] { cursor: not-allowed; opacity: 1; color: var(--text-3); border-style: dashed; }
+.of-scope-btn[disabled] small { color: var(--text-3); }
+
+.of-scope-note { margin: 4px 0 0; font-size: 11.5px; line-height: 1.5; color: var(--text-3); }
+
+/* 전체/내 게임 토글과 페이지 액션을 한 묶음으로 — 넓은 화면에서는 나란히 놓습니다. */
+.of-controls { display: grid; grid-template-columns: 1fr; gap: 7px; margin-top: 8px; }
+.of-controls-left { min-width: 0; display: grid; gap: 4px; }
+.of-controls-left .of-scope-note { margin: 0; }
+@media (min-width: 760px) {
+  .of-controls { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+}
+
+.of-actions {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 6px; margin-top: 0;
+}
+.of-controls > .of-actions { margin-top: 0; }
+.of-btn {
+  min-width: 0; min-height: 44px; padding: 6px 10px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  border: 1px solid var(--line-2); border-radius: 12px;
+  background: var(--panel-2); color: var(--text);
+  font-size: 12.5px; font-weight: 800; line-height: 1.3; text-align: center;
+  white-space: normal;
+  transition: border-color .15s ease, background-color .15s ease, color .15s ease;
+}
+.of-btn:hover { border-color: var(--gold); color: var(--gold-2); }
+.of-btn[aria-pressed="true"] {
+  color: var(--gold-2); border-color: var(--gold);
+  background: var(--gold-soft); box-shadow: inset 0 -2px 0 var(--gold);
+}
+.of-btn--primary { color: var(--gold-2); border-color: var(--gold); background: var(--gold-soft); }
+.of-btn .dot {
+  width: 8px; height: 8px; border-radius: 50%; flex: none;
+  border: 1px solid var(--line-2); background: transparent;
+}
+.of-btn[aria-pressed="true"] .dot { background: var(--gold); border-color: var(--gold); }
+.of-btn[disabled] { cursor: not-allowed; color: var(--text-3); border-style: dashed; }
+.of-unread-n { font-family: var(--mono); font-size: 11.5px; font-weight: 800; }
+
+/* ---------------------------------------------------------------- 오늘 마감 쿠폰 · 임박 패치 */
+.of-sub { margin-top: 8px; padding-top: 7px; border-top: 1px dashed var(--line-2); min-width: 0; }
+.of-sub-head { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
+.of-sub-head h3 { margin: 0; font-size: 13.5px; font-weight: 800; letter-spacing: -.01em; color: var(--text); }
+.of-sub-head .of-count { font-size: 11.5px; }
+.of-sub-link {
+  margin-left: auto; display: inline-flex; align-items: center;
+  min-height: 44px; padding: 0 2px 0 8px;
+  font-size: 12px; font-weight: 800; color: var(--gold-2); white-space: nowrap;
+}
+.of-sub-link:hover { text-decoration: underline; text-underline-offset: 2px; }
+.of-list { display: grid; gap: 5px; margin: 0; padding: 0; list-style: none; }
+
+.of-coupon {
+  display: grid; gap: 2px; min-height: 52px; padding: 6px 10px;
+  border: 1px solid var(--line-2); border-radius: 12px;
+  background: var(--panel-2); color: var(--text);
+  transition: border-color .15s ease, background-color .15s ease;
+}
+.of-coupon:hover { border-color: var(--gold); background: var(--gold-soft); }
+.of-coupon-top { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.of-tag {
+  flex: none; padding: 1px 8px; border-radius: 999px;
+  font-size: 11.5px; font-weight: 800; line-height: 1.5;
+  border: 1px solid var(--line-2); background: var(--panel); color: var(--text-2);
+}
+.of-tag[data-g="silver"] { color: #6b5327; border-color: rgba(217, 183, 121, .55); background: rgba(217, 183, 121, .16); }
+.of-tag[data-g="genshin"] { color: #1d4f8c; border-color: rgba(99, 185, 240, .5); background: rgba(99, 185, 240, .14); }
+.of-tag[data-g="wuwa"] { color: #0d6673; border-color: rgba(79, 211, 224, .5); background: rgba(79, 211, 224, .14); }
+.of-tag[data-g="starrail"] { color: #5b3fa8; border-color: rgba(199, 155, 255, .5); background: rgba(199, 155, 255, .14); }
+.of-tag[data-g="pokemon"] { color: #7a5c06; border-color: rgba(245, 197, 66, .55); background: rgba(245, 197, 66, .16); }
+html:not([data-theme="light"]) .of-tag[data-g="silver"] { color: #efd9ab; }
+html:not([data-theme="light"]) .of-tag[data-g="genshin"] { color: #a4d9ff; }
+html:not([data-theme="light"]) .of-tag[data-g="wuwa"] { color: #b5c1ff; }
+html:not([data-theme="light"]) .of-tag[data-g="starrail"] { color: #d5c0ff; }
+html:not([data-theme="light"]) .of-tag[data-g="pokemon"] { color: #ffdd8f; }
+.of-left {
+  font-size: 11.5px; font-weight: 800; color: var(--rose);
+  padding: 1px 7px; border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--rose) 45%, transparent);
+  background: color-mix(in srgb, var(--rose) 10%, transparent);
+  white-space: nowrap;
+}
+.of-arrow { margin-left: auto; flex: none; font-size: 13px; font-weight: 800; color: var(--gold-2); }
+.of-code { font-size: 14px; font-weight: 800; letter-spacing: .02em; color: var(--text); word-break: break-all; }
+.of-when { font-size: 11.5px; line-height: 1.45; color: var(--text-3); }
+
+.of-patch {
+  display: grid; grid-template-columns: 50px minmax(0, 1fr) auto; gap: 8px;
+  align-items: center; min-height: 48px; padding: 6px 10px;
+  border: 1px solid var(--line); border-radius: 12px;
+  background: var(--panel-2); color: var(--text);
+  transition: border-color .15s ease, background-color .15s ease;
+}
+.of-patch:hover { border-color: var(--gold); background: var(--gold-soft); }
+.of-dday {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 28px; padding: 2px 4px; border-radius: 8px;
+  font-family: var(--mono); font-size: 12px; font-weight: 800; line-height: 1.2;
+  border: 1px solid var(--line); background: var(--panel); color: var(--text-2);
+  white-space: nowrap;
+}
+.of-dday[data-u="urgent"] {
+  color: var(--rose); border-color: color-mix(in srgb, var(--rose) 45%, transparent);
+  background: color-mix(in srgb, var(--rose) 10%, transparent);
+}
+.of-dday[data-u="soon"] {
+  color: var(--amber); border-color: color-mix(in srgb, var(--amber) 45%, transparent);
+  background: color-mix(in srgb, var(--amber) 10%, transparent);
+}
+.of-dday[data-u="today"], .of-dday[data-u="live"] {
+  color: var(--gold-2); border-color: var(--gold); background: var(--gold-soft);
+}
+.of-patch-main { min-width: 0; display: grid; gap: 2px; }
+.of-patch-top { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; min-width: 0; }
+.of-ptag {
+  flex: none; padding: 1px 7px; border-radius: 6px;
+  font-size: 11.5px; font-weight: 800; line-height: 1.5;
+  border: 1px solid var(--line-2); color: var(--text-2); background: var(--panel);
+}
+.of-ptag[data-t="maint"] { color: var(--amber); border-color: color-mix(in srgb, var(--amber) 45%, transparent); }
+.of-patch-title { font-size: 13px; font-weight: 800; letter-spacing: -.01em; color: var(--text); }
+.of-patch-when { font-size: 11.5px; line-height: 1.45; color: var(--text-3); }
+
+/* ---------------------------------------------------------------- 하단 한 손 이동 바 */
+.of-dock {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 70;
+  display: none; grid-template-columns: repeat(5, minmax(0, 1fr));
+  border-top: 1px solid var(--line-2);
+  background: color-mix(in srgb, var(--panel) 94%, transparent);
+  backdrop-filter: blur(12px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  box-shadow: 0 -8px 24px -18px rgba(15, 23, 42, .35);
+}
+.of-dock a {
+  min-width: 0; min-height: 54px; padding: 5px 2px 4px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  font-size: 11.5px; font-weight: 800; line-height: 1.25; color: var(--text-2);
+  border-top: 2px solid transparent;
+}
+.of-dock a svg { width: 20px; height: 20px; display: block; }
+.of-dock a[aria-current="page"] { color: var(--gold-2); border-top-color: var(--gold); background: var(--gold-soft); }
+@media (max-width: 899px) {
+  .of-dock { display: grid; }
+  body { padding-bottom: calc(62px + env(safe-area-inset-bottom, 0px)); }
+}
+
+/* ---------------------------------------------------------------- 모바일 한 손 재배치 (390 우선) */
+@media (max-width: 640px) {
+  /* 탭바는 가로 스크롤 없이 한 줄 세그먼트: 작은 숫자를 접어 5개 탭도 390px 안에 들어갑니다. */
+  .nx-tabs { flex: 1 1 auto; flex-wrap: nowrap; overflow-x: visible; }
+  .nx-tabbar-inner { min-height: 0; }
+  .nx-tab { flex: 1 1 auto; justify-content: center; padding: 8px 5px; font-size: 12.5px; }
+  .nx-tab small { display: none; }
+}
+@media (max-width: 720px) {
+  /* 상단 설명·KPI·게임 수 배지·접기 안내·제목 배너는 접어 핵심을 첫 화면으로 올립니다. */
+  .nx-strip { display: none !important; }
+  .nx-layout { padding: 8px 0 24px !important; }
+  .nx-main { gap: 9px !important; }
+  .of-stack { gap: 9px !important; }
+  .of-card { padding: 9px 11px 10px; }
+  .of-head { margin-bottom: 6px; gap: 4px 6px; }
+  .of-head h2 { font-size: 14.5px; }
+  .of-games { grid-template-columns: repeat(auto-fit, minmax(50px, 1fr)); gap: 4px; }
+  .of-gbtn { min-height: 44px; padding: 4px 2px; font-size: 12px; border-radius: 10px; }
+  .of-today-line { margin-bottom: 7px; font-size: 12.5px; }
+  .of-today-line b { font-size: 14px; }
+  .of-scope { padding: 3px; }
+  .of-scope-btn { min-height: 44px; font-size: 14px; }
+  .of-controls { gap: 6px; margin-top: 6px; }
+  .of-actions { gap: 5px; margin-top: 0; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); }
+  .of-btn { min-height: 44px; padding: 6px 6px; font-size: 12px; border-radius: 11px; }
+  .of-sub { margin-top: 8px; padding-top: 7px; }
+  .of-sub-head { margin-bottom: 5px; }
+  .of-sub-head h3 { font-size: 13px; }
+  .of-coupon { min-height: 52px; padding: 6px 9px; gap: 1px; }
+  .of-code { font-size: 13.5px; }
+  .of-patch { min-height: 50px; padding: 6px 8px; gap: 6px; grid-template-columns: 46px minmax(0, 1fr) auto; }
+  .of-patch-title { font-size: 12.5px; }
+  .of-ptag { padding: 0 6px; }
+  .of-list { gap: 5px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .of-gbtn, .of-scope-btn, .of-btn, .of-coupon, .of-patch { transition: none !important; }
+}
