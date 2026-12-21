@@ -1035,6 +1035,9 @@
   [data-coupon-summary].is-expired strong { text-decoration: line-through; }
   /* 070-E: 가이드 팁·FAQ까지 만료 강등(활성 쿠폰으로 읽히지 않게) */
   [data-coupon-guide].is-expired, [data-coupon-faq].is-expired .faq-body { opacity: .65; }
+  /* 071-E: 빠른 진입·히어로 문구·가이드 제목·FAQ 질문까지 만료 강등 */
+  [data-coupon-guide-head].is-expired, [data-coupon-faq-q].is-expired { opacity: .65; }
+  [data-coupon-faq-q].is-expired { text-decoration: line-through; }
   .nx-tab:focus-visible { outline: 2px solid var(--gold, #b8860b); outline-offset: 2px; }
 
   /* ------------------------------------------------------------------- faq */
@@ -1408,9 +1411,9 @@
           <summary>보스·임무·계산기 안내 자세히</summary>
           <p>1.0 캐릭터 20명의 등급·속성·역할·획득처를 한 표에서 보고, 카드를 눌러 4인 파티를 짭니다.
           보스 12종의 40% 내성·테너시티와 게이트 8종 임플리먼트 세트는 표 하나로 확인하고,
-          막힌 임무는 이름·화면 문구·초성으로 찾으세요. 활력·천장·쿠폰은 계산기에서 바로 나옵니다.</p>
+          막힌 임무는 이름·화면 문구·초성으로 찾으세요. <span data-coupon-intro>활력·천장·쿠폰은 계산기에서 바로 나옵니다.</span></p>
         </details>
-        <div class="e65-quick" data-065e="quick" aria-label="빠른 진입"><button type="button" class="e65-q" onclick="goTab('guides')"><span><b>처음이면 초보 가이드</b><small>시작 순서 · 가이드 9편</small></span><span class="e65-arr" aria-hidden="true">›</span></button><button type="button" class="e65-q" onclick="goTab('search')"><span><b>막힌 임무 검색</b><small>이름 · 화면 문구 · 초성</small></span><span class="e65-arr" aria-hidden="true">›</span></button><button type="button" class="e65-q" onclick="goTab('routine')"><span><b>쿠폰 · 활력 · 천장</b><small>활력 240 · 천장 100·80·50</small></span><span class="e65-arr" aria-hidden="true">›</span></button></div>
+        <div class="e65-quick" data-065e="quick" aria-label="빠른 진입"><button type="button" class="e65-q" onclick="goTab('guides')"><span><b>처음이면 초보 가이드</b><small>시작 순서 · 가이드 9편</small></span><span class="e65-arr" aria-hidden="true">›</span></button><button type="button" class="e65-q" onclick="goTab('search')"><span><b>막힌 임무 검색</b><small>이름 · 화면 문구 · 초성</small></span><span class="e65-arr" aria-hidden="true">›</span></button><button type="button" class="e65-q" data-coupon-quick onclick="goTab('routine')"><span><b data-coupon-quick-title>쿠폰 · 활력 · 천장</b><small>활력 240 · 천장 100·80·50</small></span><span class="e65-arr" aria-hidden="true">›</span></button></div>
         <div class="nx-kpis">
           <div><b>2026.12.14</b><span>글로벌 출시</span></div>
           <div><b>20</b><span>캐릭터</span></div>
@@ -2049,7 +2052,7 @@
       <div class="sp-ggrid">
         <div class="sp-gtip"><b><em>1</em> 메인 케이스 먼저</b><p>스토리(메이저 케이스)를 밀면 시스템과 무료 캐릭터가 차례로 열립니다. 곁가지보다 케이스 진행이 먼저입니다.</p></div>
         <div class="sp-gtip"><b><em>2</em> 무료 캐릭터 챙기기</b><p>출석·스토리·우편으로 들어오는 무료 캐릭터부터 확인하세요. 초반 파티는 무료만으로 충분히 짭니다.</p></div>
-        <div class="sp-gtip"><b><em>3</em> 쿠폰·우편 수령</b><p data-coupon-guide="start">활성 쿠폰과 우편 보상을 먼저 받고 시작하면 초반 재화가 넉넉해집니다. 쿠폰은 오른쪽 패널에서 복사하세요.</p></div>
+        <div class="sp-gtip"><b data-coupon-guide-head="start"><em>3</em> 쿠폰·우편 수령</b><p data-coupon-guide="start">활성 쿠폰과 우편 보상을 먼저 받고 시작하면 초반 재화가 넉넉해집니다. 쿠폰은 오른쪽 패널에서 복사하세요.</p></div>
         <div class="sp-gtip"><b><em>4</em> 활력은 비워 두기</b><p>활력 상한 240이 가득 차면 회복이 멈춥니다. 접속할 때마다 소모처를 정해 비우는 습관이 핵심입니다.</p></div>
       </div>
       <h3 class="sp-ghead">첫 주 할 일</h3>
@@ -2086,7 +2089,7 @@
       <!-- 064-E 시간 없을 때 · 10분 루틴 -->
       <h3 class="sp-ghead" data-064e="ten-min">시간 없을 때 · 10분 루틴<small>이것만 하고 끄기</small></h3>
       <div class="sp-ggrid">
-        <div class="sp-gtip"><b>1분 · 보상부터</b><p data-coupon-guide="tenmin">우편·출석·이벤트 보상과 마감 임박한 쿠폰부터 확인하세요.</p></div>
+        <div class="sp-gtip"><b data-coupon-guide-head="tenmin">1분 · 보상부터</b><p data-coupon-guide="tenmin">우편·출석·이벤트 보상과 마감 임박한 쿠폰부터 확인하세요.</p></div>
         <div class="sp-gtip"><b>5분 · 활력 비우기</b><p>상한이 차면 회복이 멈춥니다. 부족한 재료가 나오는 소모처를 정해 비우세요.</p></div>
         <div class="sp-gtip"><b>남은 시간 · 한 가지만</b><p>메이저 케이스 한 구간이나 게이트 한 번처럼 끝이 보이는 목표 하나만 정하세요.</p></div>
       </div>
@@ -2239,7 +2242,7 @@
 
       <div class="faq-list">
         <details class="faq-item" data-coupon-faq>
-          <summary>쿠폰 SILVERPALACE1214는 언제까지 쓸 수 있나요?
+          <summary><span data-coupon-faq-q>쿠폰 SILVERPALACE1214는 언제까지 쓸 수 있나요?</span>
             <svg class="icon icon--sm" aria-hidden="true"><use href="#i-plus"></use></svg></summary>
           <div class="faq-body" data-coupon-faq-body>2026년 12월 21일 23:59(UTC+8), 한국 시간으로 12월 22일 00:59까지입니다. 캐릭터당 1회만 입력할 수 있고 보상은 우편함에서 30일 안에 받아야 합니다.</div>
         </details>
@@ -4327,6 +4330,32 @@ function applyCouponExpiry(nowMs) {
       if (body && body.textContent.indexOf("이미 만료됐습니다") === -1) {
         body.textContent += " 이 기한이 지나 이미 만료됐습니다.";
       }
+    });
+    /* 071-E: 남은 표면 — 빠른 진입 카드·히어로 문구·가이드 제목·FAQ 질문·메타(멱등) */
+    document.querySelectorAll("[data-coupon-quick]").forEach(btn => {
+      const t = btn.querySelector("[data-coupon-quick-title]");
+      if (t && t.textContent.indexOf("쿠폰") !== -1) t.textContent = "활력 · 천장";
+      if (btn.setAttribute) btn.setAttribute("aria-label", "활력 · 천장 계산으로 이동 (쿠폰 SILVERPALACE1214 만료)");
+    });
+    document.querySelectorAll("[data-coupon-intro]").forEach(el => {
+      el.textContent = el.textContent.replace("활력·천장·쿠폰은", "활력·천장은");
+    });
+    document.querySelectorAll("[data-coupon-guide-head]").forEach(h => {
+      if (h.classList.contains("is-expired")) return;
+      h.classList.add("is-expired");
+      if (h.getAttribute("data-coupon-guide-head") === "start") {
+        h.textContent = h.textContent.replace("쿠폰·우편 수령", "우편 수령 (쿠폰 만료)");
+      }
+    });
+    document.querySelectorAll("[data-coupon-faq-q]").forEach(q => {
+      if (q.classList.contains("is-expired")) return;
+      q.classList.add("is-expired");
+      if (q.textContent.indexOf("(만료)") === -1) q.textContent += " (만료)";
+    });
+    document.querySelectorAll('meta[name="description"], meta[property="og:description"]').forEach(m => {
+      const c = m.getAttribute("content") || "";
+      const next = c.replace("쿠폰 SILVERPALACE1214(12-22 00:59까지)", "쿠폰 SILVERPALACE1214(12-22 00:59 만료)");
+      if (next !== c && m.setAttribute) m.setAttribute("content", next);
     });
   }
   return nextMs;

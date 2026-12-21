@@ -70,7 +70,7 @@ for token in ("max-image-preview:large", "og:locale:alternate", "sitemap-image/1
 check("sitemap image hub", site.sitemap_image("/ko/").endswith("og-default.png"))
 check("sitemap image game", site.sitemap_image("/lol/").endswith("/lol.webp"))
 check("sitemap image guide none", site.sitemap_image("/ko/guides/x/") == "")
-extra = builder.Site.extra_social_meta(
+extra = site.extra_social_meta(
     '<head><meta property="og:image" content="x.png">'
     '<meta property="og:title" content="T"></head>')
 check("extra meta robots", "max-image-preview:large" in extra)

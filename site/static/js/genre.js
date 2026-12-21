@@ -18,15 +18,37 @@
     if (tabs[0].parentNode) tabs[0].parentNode.appendChild(live);
   } catch (error) { live = null; }
 
+  /* 071-A '★ 내 게임만' — Steam 라이브러리 필터식. 즐겨찾기(nexa:favs:v1)와
+     장르 탭을 AND 로 결합합니다. 즐겨찾기가 없으면 버튼 자체를 숨깁니다. */
+  var MINE_KEY = "nexa:hub-mine:v1";
+  var mineOn = false;
+  var currentGenre = "all";
+  var favSlugs = function () {
+    var set = {}, count = 0;
+    try {
+      var list = JSON.parse(window.localStorage.getItem("nexa:favs:v1") || "[]");
+      (Array.isArray(list) ? list : []).forEach(function (item) {
+        var slug = typeof item === "string" ? item : (item && item.slug);
+        if (slug && !set[slug]) { set[slug] = true; count++; }
+      });
+    } catch (error) {}
+    return { set: set, count: count };
+  };
+
   var select = function (genre) {
+    currentGenre = genre;
+    var favs = mineOn ? favSlugs().set : null;
     var shown = 0;
     var i;
     for (i = 0; i < cards.length; i++) {
       var card = cards[i];
       var match = genre === "all" || card.getAttribute("data-genre") === genre;
+      if (match && favs) match = !!favs[card.getAttribute("data-slug") || ""];
       card.hidden = !match;
       if (match) shown++;
     }
+    var mineEmpty = document.querySelector("[data-game-mine-empty]");
+    if (mineEmpty) mineEmpty.hidden = !(mineOn && shown === 0);
     for (i = 0; i < tabs.length; i++) {
       var on = tabs[i].getAttribute("data-genre-filter") === genre;
       tabs[i].setAttribute("aria-selected", on ? "true" : "false");
@@ -39,15 +61,16 @@
       block.hidden = left === 0;
     }
     var blocksWrap = document.querySelector("[data-genre-blocks]");
+    var filtered = genre !== "all" || mineOn;
     if (blocksWrap && blocksWrap.setAttribute) {
-      if (genre === "all") {
+      if (!filtered) {
         if (blocksWrap.removeAttribute) blocksWrap.removeAttribute("data-fold-filtered");
       } else {
         blocksWrap.setAttribute("data-fold-filtered", "true");
       }
     }
     var foldBar = document.querySelector('[data-fold-bar="games"]');
-    if (foldBar) foldBar.hidden = (genre !== "all");
+    if (foldBar) foldBar.hidden = filtered;
     if (live) {
       var label = genre;
       for (var k = 0; k < tabs.length; k++) {
@@ -178,7 +201,65 @@
   }
   applySort(stored(SORT_KEY, "default"));
   applyView(stored(VIEW_KEY, "grid"));
-  window.__NEXAGENRE__ = { compareCards: compareCards };
+
+  var mineBtn = document.querySelector("[data-game-mine]");
+  var syncMine = function () {
+    var favs = favSlugs();
+    if (!favs.count) mineOn = false;
+    if (mineBtn) {
+      mineBtn.hidden = !favs.count;
+      mineBtn.setAttribute("aria-pressed", mineOn ? "true" : "false");
+      var countEl = mineBtn.querySelector ? mineBtn.querySelector("[data-game-mine-count]") : null;
+      if (countEl) countEl.textContent = favs.count ? String(favs.count) : "";
+    }
+  };
+  mineOn = stored(MINE_KEY, "0") === "1";
+  syncMine();
+  if (mineBtn && mineBtn.addEventListener) {
+    mineBtn.addEventListener("click", function () {
+      mineOn = !mineOn;
+      store(MINE_KEY, mineOn ? "1" : "0");
+      syncMine();
+      select(currentGenre);
+    });
+  }
+  /* 다른 곳에서 ★를 바꾸면 개수·필터를 바로 맞춥니다(hub.js 가 알림). */
+  if (window.addEventListener) {
+    window.addEventListener("nexa:favs", function () { syncMine(); select(currentGenre); });
+    window.addEventListener("storage", function (event) {
+      if (!event || event.key === "nexa:favs:v1") { syncMine(); select(currentGenre); }
+    });
+  }
+
+  /* 071-A 카드 '최근 업데이트' 배지 — 방문일 기준 7일 이내 갱신만(빌드일 아님). */
+  function daysSince(dateStr, now) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateStr || ""));
+    if (!m) return null;
+    var then = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    return Math.round((today - then) / 86400000);
+  }
+  function isFresh(dateStr, now) {
+    var d = daysSince(dateStr, now || new Date());
+    return d !== null && d >= 0 && d <= 7;
+  }
+  (function markFresh() {
+    var wrap = document.querySelector("[data-genre-blocks]");
+    var label = wrap && wrap.getAttribute ? wrap.getAttribute("data-label-fresh") : "";
+    if (!label || !document.createElement) return;
+    var now = new Date();
+    for (var fi = 0; fi < cards.length; fi++) {
+      if (!isFresh(cards[fi].getAttribute("data-updated"), now)) continue;
+      var foot = cards[fi].querySelector ? cards[fi].querySelector(".game-card-foot") : null;
+      if (!foot || (foot.querySelector && foot.querySelector(".game-card-fresh"))) continue;
+      var badge = document.createElement("span");
+      badge.className = "game-card-fresh";
+      badge.textContent = label;
+      if (foot.insertBefore) foot.insertBefore(badge, foot.firstChild);
+      else if (foot.appendChild) foot.appendChild(badge);
+    }
+  })();
+  window.__NEXAGENRE__ = { compareCards: compareCards, daysSince: daysSince, isFresh: isFresh };
 
   var initial = "all";
   try {

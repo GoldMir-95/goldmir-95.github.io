@@ -453,6 +453,18 @@
     font: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer; }
   .e70-copy:hover { border-color: var(--gold); color: var(--gold-2); }
   .e70-copy:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  /* 071-E 유물 검색 · 강한 유물만 — 밝은 알약줄 */
+  .e71-relicbar { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-bottom: 10px; }
+  .e71-relicbar input { flex: 1 1 180px; min-width: 0; padding: 9px 13px; border-radius: 999px;
+    border: 1px solid var(--line-2); background: var(--e65-card); color: var(--text);
+    font: inherit; font-size: 13px; }
+  .e71-relicbar input:focus { outline: 2px solid var(--gold); outline-offset: 1px; }
+  .e71-strong { flex: none; padding: 8px 13px; border-radius: 999px; cursor: pointer; font: inherit;
+    font-size: 12.5px; font-weight: 800; border: 1px solid var(--line-2);
+    background: transparent; color: var(--text-2); }
+  .e71-strong[aria-pressed="true"] { border-color: var(--gold); background: var(--gold-soft); color: var(--gold-2); }
+  .e71-strong:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .e71-count { font-size: 12px; font-weight: 700; color: var(--text-2); }
   @media (max-width: 640px) { .e65-quick { grid-template-columns: 1fr; } .e65-q { padding: 10px 12px; } }
 
   .e65-search { padding: 0 0 10px; }
@@ -634,6 +646,14 @@
           <span class="nx-sp"><span class="st-star">★</span> 이 캐릭터에서 특히 강한 유물(편집 평가)</span>
         </div>
         <div class="nx-cb">
+          <div class="e71-relicbar" data-071e="relic-search">
+            <input id="relic-search" type="search" autocomplete="off" oninput="onRelicSearch(this.value)"
+                   placeholder="유물명·효과 검색 — 예: Paper Phrog, Vulnerable" aria-label="유물 검색">
+            <button type="button" class="e71-strong" id="relic-strong" data-071e="relic-strong"
+                    aria-pressed="false" onclick="toggleRelicStrong()">★ 강한 유물만</button>
+            <button type="button" class="e65-clear" id="relic-search-clear" onclick="resetRelicFilter()" hidden>초기화</button>
+            <span class="e71-count" id="relic-count" aria-live="polite"></span>
+          </div>
           <div class="nx-table-wrap">
             <table class="nx-table st-table">
               <thead><tr><th>희귀도</th><th>유물</th><th>효과</th></tr></thead>
@@ -1018,7 +1038,8 @@
     tab: 'cards',
     char: CHARS.length ? CHARS[0].id : 'ironclad',
     buildChar: CHARS.length ? CHARS[0].id : 'ironclad',
-    tier: 'all', arch: null, picks: {}, cardQuery: '', cardType: 'all', cardCost: 'all', cardSort: 'tier'
+    tier: 'all', arch: null, picks: {}, cardQuery: '', cardType: 'all', cardCost: 'all', cardSort: 'tier',
+    relicQuery: '', relicStrongOnly: false
   };
 
   var COOP = [
@@ -1428,19 +1449,42 @@
   }
 
   /* ---------------- 유물 · 포션 ---------------- */
+  /* 071-E: 유물 검색(유물명·효과·희귀도) + ★ 강한 유물만. 캐릭터 바꾸면 검색 유지 */
+  function onRelicSearch(v) { state.relicQuery = v || ''; renderRelics(); }
+  function toggleRelicStrong() { state.relicStrongOnly = !state.relicStrongOnly; renderRelics(); }
+  function resetRelicFilter() {
+    state.relicQuery = ''; state.relicStrongOnly = false;
+    var inp = byId('relic-search'); if (inp) inp.value = '';
+    renderRelics();
+  }
   function renderRelics() {
     var c = findChar(state.char);
     var body = byId('relic-rows');
     if (!c || !body) return;
+    var q = (state.relicQuery || '').toLowerCase().replace(/\s+/g, '');
+    var shown = 0;
     var rows = '';
     for (var i = 0; i < c.relics.length; i++) {
       var r = c.relics[i];
+      if (state.relicStrongOnly && !r.s) continue;
+      if (q && (r.n + ' ' + (r.d || '') + ' ' + r.r).toLowerCase().replace(/\s+/g, '').indexOf(q) < 0) continue;
+      shown++;
       rows += '<tr><td class="nx-nowrap st-k">' + esc(r.r) + '</td>' +
-        '<td class="st-td-name"><span class="st-cardname">' + esc(r.n) + '</span>' +
+        '<td class="st-td-name"><span class="st-cardname">' + hlMark(r.n, state.relicQuery) + '</span>' +
         (r.s ? ' <span class="st-star" title="이 캐릭터에서 특히 강한 유물(편집 평가)">★</span>' : '') + '</td>' +
-        '<td class="st-cardtext">' + (r.d ? esc(r.d) : '<span class="st-k">효과 문구 미공개</span>') + '</td></tr>';
+        '<td class="st-cardtext">' + (r.d ? hlMark(r.d, state.relicQuery) : '<span class="st-k">효과 문구 미공개</span>') + '</td></tr>';
+    }
+    if (!shown) {
+      rows = '<tr><td colspan="3" class="st-cardtext">조건에 맞는 유물이 없습니다. 검색어를 줄이거나 ★ 필터를 풀어 보세요.' +
+        '<div class="e69-empty-actions"><button type="button" class="e65-clear" onclick="resetRelicFilter()">검색·필터 초기화</button></div></td></tr>';
     }
     body.innerHTML = rows;
+    var cnt = byId('relic-count');
+    if (cnt) cnt.textContent = '유물 ' + c.relics.length + '개 중 ' + shown + '개';
+    var clr = byId('relic-search-clear');
+    if (clr) clr.hidden = !(q || state.relicStrongOnly);
+    var tog = byId('relic-strong');
+    if (tog) tog.setAttribute('aria-pressed', String(!!state.relicStrongOnly));
     if (c.beta) {
       body.innerHTML += '<tr><td colspan="3" class="st-cardtext" style="color:var(--text-3)">' +
         '더 플은 공개 베타 캐릭터라 전용 유물 효과 문구가 공식 자료에 아직 없습니다. 이름과 희귀도만 정리했으니 효과는 v0.115.0 게임 내 툴팁을 확인하세요.' +
@@ -1738,6 +1782,9 @@
   window.clearPicks = clearPicks;
   window.pickCoreAll = pickCoreAll;
   window.copyDeckPlan = copyDeckPlan;
+  window.onRelicSearch = onRelicSearch;
+  window.toggleRelicStrong = toggleRelicStrong;
+  window.resetRelicFilter = resetRelicFilter;
 
   /* 069-E: 탭 ←/→/Home/End, / 카드 검색 포커스, 검색창 Esc 지우기 (IME 조합 중 무시) */
   document.addEventListener('keydown', function (e) {

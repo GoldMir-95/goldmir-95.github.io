@@ -754,6 +754,20 @@
   .d69-check input { width: 18px; height: 18px; margin: 1px 0 0; flex: none; accent-color: var(--gold-2); }
   .d69-check label.is-done { color: var(--text-3); text-decoration: line-through; }
   .d69-check small { display: block; margin-top: 2px; font-size: 11.5px; color: var(--text-3); }
+
+  /* 071-D 단계별 체크 진행·다음 할 일·D-day (밝은 심플) */
+  .d71-dday { margin: 6px 0 0; font-size: 11.5px; font-weight: 800; color: var(--gold-2); }
+  .d71-progress { height: 6px; margin: 8px 0 4px; border-radius: 999px; background: var(--panel-2); overflow: hidden; }
+  .d71-progress i { display: block; height: 100%; width: 0; border-radius: 999px; background: var(--gold-2); transition: width .25s ease; }
+  .d71-next { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px;
+    padding-top: 8px; border-top: 1px solid var(--line); font-size: 12px; color: var(--text-2); }
+  .d71-next b { flex: 1; min-width: 0; font-weight: 750; }
+  .d71-next button, .d71-reset { min-height: 36px; padding: 5px 12px; border-radius: 999px;
+    border: 1px solid var(--gold); background: var(--gold-soft); color: var(--gold-2);
+    font: inherit; font-size: 11.5px; font-weight: 800; cursor: pointer; }
+  .d71-reset { min-height: 32px; padding: 3px 9px; border-color: var(--line); background: none; color: var(--text-3); }
+  .d71-next button:focus-visible, .d71-reset:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { .d71-progress i { transition: none; } }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -882,12 +896,15 @@
           <small id="phase-tag-sub">후반 복각 아케론 · 단항•음월 · 경원</small>
         </div>
         <div class="nx-chip"><span id="hero-phase-label">4.8 예상까지</span>&nbsp;<span class="mono" id="hero-phase-timer">--:--:--</span></div>
+        <p class="d71-dday" id="phase-dday" data-071d="dday" aria-live="polite"></p>
         <div class="d69-check" data-070d="checklist">
-          <div class="d69-check-head"><b id="check-title">4.8 업데이트 전 체크</b><span id="check-count">0/4</span></div>
+          <div class="d69-check-head"><b id="check-title">4.8 업데이트 전 체크</b><span id="check-count">0/4</span><button type="button" class="d71-reset" id="check-reset" onclick="resetCheck071()" hidden>초기화</button></div>
+          <div class="d71-progress" id="check-progress" role="progressbar" aria-label="체크 진행" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0"><i id="check-progress-fill"></i></div>
           <label><input type="checkbox" data-check="power" onchange="toggleCheck070(this)" /><span><span id="check-power-t">개척력 비워 두기</span><small id="check-power-s">상한 300 · 가득이면 회복이 예비 개척력으로 느려집니다</small></span></label>
           <label><input type="checkbox" data-check="mail" onchange="toggleCheck070(this)" /><span><span id="check-mail-t">우편함 확인</span><small id="check-mail-s">코드·보상은 우편함에서 받고, 오래 두면 사라집니다</small></span></label>
           <label><input type="checkbox" data-check="code" onchange="toggleCheck070(this)" /><span><span id="check-code-t">리딤 코드 확인</span><small id="check-code-s">활성 코드는 코드 탭에서 복사 · 4.8 방송 코드는 만료됐습니다</small></span></label>
           <label><input type="checkbox" data-check="party" onchange="toggleCheck070(this)" /><span><span id="check-party-t">엘렌·아스트라 야오 대비</span><small id="check-party-s">아스트라 야오는 로그인 무료 지급 예정 · 육성은 출시 후 확정</small></span></label>
+          <div class="d71-next" data-071d="next"><b id="check-next-t">다음 할 일</b><button type="button" id="check-next-btn" onclick="nextCheck071()">바로 가기</button></div>
         </div>
         <div class="sr-hero-faces" id="hero-faces" aria-label="이번 픽업 캐릭터"></div>
       </div>
@@ -3287,15 +3304,83 @@
         if (t) t.textContent = ph.checks[k][0];
         if (sub) sub.textContent = ph.checks[k][1];
       });
+      /* 071-D: 단계가 바뀌면 그 단계 체크를 불러온다(이전 단계 체크 보존) */
+      var firstPhase071 = !window.__phaseSeen071;
+      window.__phaseSeen071 = true;
+      syncCheck070();
+      if (!firstPhase071) showToast(ph.check + "로 바꿨어요 · 새 체크리스트예요");
     }
+    setDday071(ph.key === "after" ? "예정 시각 지남 · 공식 공지 확인 전"
+      : dayLabel071(now.getTime(), PATCH_END) + " 07:00 예상 · " + rel071(PATCH_END - now.getTime()) + " (공식 미공지)");
     var hero = document.getElementById("hero-phase-timer");
     if (hero) hero.textContent = ph.key === "after" ? "확인 전" : fmtLeft(PATCH_END - now.getTime());
     return ph;
   }
+
+  /* ===== 071-D 단계별 체크 분리·진행 바·다음 할 일·D-day =====
+     069/070은 단계가 바뀌면 체크 문구만 바꿔, 개막 전 체크가 개막 후 항목에도
+     체크된 채 남았다. 071-D는 단계마다 체크를 따로 저장해 전환 순간 새
+     체크리스트로 시작하고, 이전 단계 체크는 그대로 보존한다. */
+  function checkKey071(phaseKey) { return "sr_48check_v1:" + phaseKey; }
+  function rel071(msLeft) {
+    if (msLeft <= 0) return "지남";
+    var mins = Math.ceil(msLeft / 60000);
+    if (mins < 60) return "약 " + mins + "분 뒤";
+    var hours = Math.round(mins / 60);
+    if (hours < 48) return "약 " + hours + "시간 뒤";
+    return "약 " + Math.round(hours / 24) + "일 뒤";
+  }
+  function dayLabel071(nowMs, targetMs) {
+    var day = 86400000, kst = 9 * 3600000;
+    var diff = Math.floor((targetMs + kst) / day) - Math.floor((nowMs + kst) / day);
+    if (diff === 0) return "오늘";
+    if (diff === 1) return "내일";
+    var t = new Date(targetMs + kst);
+    return (t.getUTCMonth() + 1) + "/" + t.getUTCDate();
+  }
+  function readCheck071(phaseKey) {
+    var done = LS.get(checkKey071(phaseKey), null);
+    if (done === null && phaseKey === "banner") done = LS.get("sr_48check_v1", []); /* 069/070 저장분 승계 */
+    return done || [];
+  }
+  function paintCheck071(n, total, nextTitle) {
+    var bar = document.getElementById("check-progress");
+    if (bar) {
+      bar.setAttribute("aria-valuenow", String(n));
+      bar.setAttribute("aria-valuemax", String(total));
+      var fill = document.getElementById("check-progress-fill");
+      if (fill) fill.style.width = (total ? Math.round(n * 100 / total) : 0) + "%";
+    }
+    var next = document.getElementById("check-next-t");
+    var btn = document.getElementById("check-next-btn");
+    if (next) next.textContent = total && n === total ? "준비 완료" : "다음 할 일 · " + (nextTitle || "");
+    if (btn) btn.textContent = total && n === total ? "코드 탭 열기" : "바로 가기";
+    var reset = document.getElementById("check-reset");
+    if (reset) reset.hidden = !n;
+  }
+  window.nextCheck071 = function () {
+    var boxes = document.querySelectorAll("[data-check]");
+    for (var i = 0; i < boxes.length; i++) {
+      if (!boxes[i].checked) { boxes[i].focus(); boxes[i].scrollIntoView({ block: "center" }); return; }
+    }
+    switchTab("codes");
+  };
+  window.resetCheck071 = function () {
+    LS.set(checkKey071(phase069(Date.now()).key), []);
+    syncCheck070();
+  };
+  var ddayText071 = "";
+  function setDday071(text) {
+    if (text === ddayText071) return;
+    ddayText071 = text;
+    var el = document.getElementById("phase-dday");
+    if (el) el.textContent = text;
+  }
   window.__069D__ = { phase069: phase069, condList069: condList069 };
+  window.__071D__ = { checkKey071: checkKey071, rel071: rel071, dayLabel071: dayLabel071 };
   /* 070-D: 4.8 준비 체크리스트 (이 기기에만 저장) */
   function syncCheck070() {
-    var done = LS.get("sr_48check_v1", []) || [];
+    var done = readCheck071(phase069(Date.now()).key);
     var boxes = document.querySelectorAll("[data-check]");
     var n = 0;
     for (var i = 0; i < boxes.length; i++) {
@@ -3306,15 +3391,22 @@
     }
     var el = document.getElementById("check-count");
     if (el) el.textContent = n + "/" + boxes.length + (boxes.length && n === boxes.length ? " · 완료" : "");
+    var nextTitle = "";
+    for (var j = 0; j < boxes.length; j++) if (!boxes[j].checked) {
+      var t = document.getElementById("check-" + boxes[j].getAttribute("data-check") + "-t");
+      nextTitle = t ? t.textContent : ""; break;
+    }
+    paintCheck071(n, boxes.length, nextTitle);
     return n;
   }
   window.toggleCheck070 = function (box) {
-    var done = LS.get("sr_48check_v1", []) || [];
+    var key = checkKey071(phase069(Date.now()).key);
+    var done = readCheck071(phase069(Date.now()).key).slice();
     var id = box.getAttribute("data-check");
     var at = done.indexOf(id);
     if (box.checked && at < 0) done.push(id);
     if (!box.checked && at >= 0) done.splice(at, 1);
-    LS.set("sr_48check_v1", done);
+    LS.set(key, done);
     syncCheck070();
   };
 

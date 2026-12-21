@@ -4062,3 +4062,47 @@ html[data-theme="light"] .fresh-nav-btn { background: #ffffff; border-color: rgb
 @media (prefers-reduced-motion: reduce) {
   .fresh-nav-btn, .fresh-progress i, .games-sort button, .games-view button { transition: none; }
 }
+
+/* ==========================================================================
+   071-A 홈/검색 보완 — 내 게임만 필터·카드 신선도 배지·검색어 고정.
+   밝고 깔끔 심플, 글 짧게, 글자 하한 11.5px.
+   ========================================================================== */
+.games-mine {
+  font: inherit; font-size: 0.78rem; font-weight: 800; color: var(--muted);
+  min-height: 40px; padding: 0.3rem 0.8rem; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--border); background: var(--surface); white-space: nowrap;
+  display: inline-flex; align-items: center; gap: 0.35rem;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.games-mine small { font-size: 0.72rem; font-weight: 800; opacity: 0.75; }
+.games-mine:hover { color: var(--text); border-color: var(--accent); }
+.games-mine[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+html[data-theme="light"] .games-mine { background: #ffffff; border-color: rgba(15, 23, 42, 0.12); }
+html[data-theme="light"] .games-mine[aria-pressed="true"] { background: var(--accent); color: #ffffff; }
+.games-mine-empty {
+  margin: 0.4rem 0 1rem; padding: 1rem; text-align: center;
+  font-size: 0.85rem; font-weight: 700; color: var(--muted);
+  border: 1px dashed var(--border); border-radius: 14px; background: var(--surface);
+}
+html[data-theme="light"] .games-mine-empty { background: #ffffff; }
+
+.game-card-fresh {
+  font-size: 0.72rem; font-weight: 800; line-height: 1; white-space: nowrap;
+  color: var(--accent); background: var(--accent-soft);
+  padding: 0.32rem 0.55rem; border-radius: 999px;
+}
+
+/* 검색어 고정 핀 — 최근 칩 가운데 버튼(고정 시 채워짐) */
+.quick-chip-pin {
+  font: inherit; line-height: 1; color: var(--muted-2); cursor: pointer;
+  display: inline-flex; align-items: center;
+  padding: 0 0.32rem; border: 1px solid var(--border-strong); border-left: 0; border-right: 0;
+  background: rgba(255, 255, 255, 0.04);
+}
+.quick-chip-pin:hover { color: var(--accent); background: var(--accent-soft); }
+.quick-chip-wrap.is-pinned .quick-chip { border-color: var(--accent); color: var(--text); font-weight: 800; }
+.quick-chip-wrap.is-pinned .quick-chip-pin { color: var(--accent); border-color: var(--accent); }
+html[data-theme="light"] .quick-chip-pin { background: #ffffff; }
+@media (prefers-reduced-motion: reduce) {
+  .games-mine { transition: none; }
+}
