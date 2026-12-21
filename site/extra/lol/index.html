@@ -1306,6 +1306,23 @@
   .b071-pick .good{color:var(--teal)}
   .b071-note{font-size:12px;color:var(--muted);margin:8px 0 0;overflow-wrap:anywhere}
   .b071-flex{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:8px}
+  /* 072-B: 상황별 아이템 역찾기 · 증강 역찾기 (밝고 심플, 편집 추천 표기) */
+  .b072-chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+  .b072-chip{min-height:44px;display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border:1px solid var(--line-2,var(--line));border-radius:999px;background:var(--panel-2,var(--panel));color:var(--text);font-size:12.5px;font-weight:700;cursor:pointer;max-width:100%;overflow-wrap:anywhere}
+  .b072-chip em{font-style:normal;color:var(--gold-2);font-weight:800}
+  .b072-chip[aria-pressed="true"]{border-color:var(--gold-2);background:var(--gold-soft,transparent);color:var(--gold-2)}
+  .b072-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:8px}
+  .b072-group{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--panel-2,var(--panel));min-width:0}
+  .b072-group h3{display:flex;align-items:center;gap:8px;font-size:13.5px;margin:0 0 8px}
+  .b072-group h3 img{width:32px;height:32px;border-radius:8px}
+  .b072-group h3 small{font-size:11.5px;color:var(--muted);font-weight:600}
+  .b072-picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(210px,100%),1fr));gap:8px}
+  .b072-pick{text-align:left;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--panel-2,var(--panel));color:var(--text);cursor:pointer;min-height:44px;min-width:0}
+  .b072-pick b{font-size:14px}
+  .b072-pick .sc{float:right;font-size:12px;font-weight:800;color:var(--gold-2)}
+  .b072-pick p{font-size:12px;color:var(--muted);margin:6px 0 0;overflow-wrap:anywhere}
+  .b072-pick .good{color:var(--teal)}
+  .b072-note{font-size:12px;color:var(--muted);margin:8px 0 0;overflow-wrap:anywhere}
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -1564,6 +1581,17 @@
         <div id="b071-flex-out" aria-live="polite"></div>
         <p class="b071-note">점수 = 갈 수 있는 포지션 수 ×2 + 편집 티어 점수(S+ 3 · S 2 · A 1). 실경기 승률이 아니며, 카운터 상성은 위 카운터 픽에서 따로 확인하세요.</p>
       </div>
+
+      <!-- 072-B 상황별 아이템 역찾기 (기존 상황 아이템 편집 데이터 재사용) -->
+      <div class="card" data-072b="situational">
+        <div class="card-head">
+          <h2>상대가 이럴 때 · 상황별 아이템 역찾기</h2>
+          <span class="hint">편집 추천 · 24챔피언 상황 아이템 기준</span>
+        </div>
+        <p class="b072-note" style="margin:0 0 8px">상황을 누르면, 그 상황에서 챙기라고 편집된 아이템과 해당 챔피언을 한 번에 보여줍니다. 챔피언을 누르면 위 비교기에 담깁니다.</p>
+        <div id="b072-sit" aria-live="polite"></div>
+        <p class="b072-note">아이템·상황 문구는 챔피언 상세의 상황 아이템(NEXA 편집 추천, 패치 26.24)을 그대로 뒤집어 모은 것입니다. 실경기 구매율이 아니며, 내 챔피언이 목록에 없으면 상세에서 확인하세요.</p>
+      </div>
     </section>
 
 
@@ -1602,6 +1630,16 @@
     </section>
 
     <section class="view" id="view-augments" role="tabpanel" aria-labelledby="tab-augments" hidden>
+      <!-- 072-B 증강 역찾기: 뜬 증강이 누구에게 좋은지 (기존 편집 점수 재사용) -->
+      <div class="card" data-072b="aug-reverse">
+        <div class="card-head">
+          <h2>이 증강이 떴다면 · 잘 맞는 챔피언 역찾기</h2>
+          <span class="hint">편집 추천 점수 · 실경기 표본 없음</span>
+        </div>
+        <p class="b072-note" style="margin:0 0 8px">점수가 매겨진 증강 7종만 역찾기가 됩니다. 챔피언을 누르면 증바람 탭 비교기에 담깁니다.</p>
+        <div id="b072-aug" aria-live="polite"></div>
+        <p class="b072-note">점수는 챔피언별 NEXA 편집 추천 점수(100점 만점)이며, 나머지 증강은 챔피언별 점수가 없어 순위를 만들지 않았습니다. 3택 비교는 증바람 탭에서 하세요.</p>
+      </div>
       <div class="card" data-067e="synergy-combos">
         <div class="card-head">
           <h2>증강 시너지 조합</h2>
@@ -5410,6 +5448,104 @@
     });
   }
 
+  /* 072-B: 상황별 아이템 역찾기 · 증강 역찾기.
+     수치는 기존 lol-data(상황 아이템·증강 편집 점수)만 재사용, 새 수치 없음. */
+  function b072Situations(champs){
+    var counts={};
+    champs.forEach(function(c){ (c.situational||[]).forEach(function(s){
+      counts[s.when]=(counts[s.when]||0)+1; }); });
+    return Object.keys(counts).map(function(w){ return {when:w,count:counts[w]}; })
+      .sort(function(a,b){ return b.count-a.count || a.when.localeCompare(b.when,'ko'); });
+  }
+  function b072Situational(when, champs){
+    var groups={}, order=[];
+    champs.forEach(function(c){ (c.situational||[]).forEach(function(s){
+      if(s.when!==when) return;
+      if(!groups[s.item.name]){ groups[s.item.name]={item:s.item.name,img:s.item.img,champs:[]}; order.push(s.item.name); }
+      groups[s.item.name].champs.push(c.id);
+    }); });
+    return order.map(function(k){ return groups[k]; })
+      .sort(function(a,b){ return b.champs.length-a.champs.length || a.item.localeCompare(b.item,'ko'); });
+  }
+  var b072Sit='암살자가 붙을 때';
+  function b072RenderSit(){
+    var box=document.getElementById('b072-sit'); if(!box) return;
+    var sits=b072Situations(D.champs);
+    if(!sits.some(function(s){ return s.when===b072Sit; })) b072Sit=sits.length?sits[0].when:null;
+    var html='<div class="b072-chips" role="group" aria-label="상황 선택">'
+      +sits.map(function(s){
+          var on=b072Sit===s.when;
+          return '<button type="button" class="b072-chip" data-b072-sit="'+esc(s.when)+'" aria-pressed="'+on+'">'
+            +esc(s.when)+' <em>'+s.count+'명</em></button>';
+        }).join('')+'</div>';
+    if(b072Sit){
+      var groups=b072Situational(b072Sit,D.champs);
+      html+='<div class="b072-groups">'+groups.map(function(g){
+        return '<div class="b072-group"><h3><img src="'+esc(g.img)+'" alt="" data-fb="'+esc(g.item)+'" width="32" height="32" loading="lazy" decoding="async">'
+          +esc(g.item)+' <small>'+g.champs.length+'명에게 추천</small></h3>'
+          +'<div class="b072-chips" style="margin:0">'+g.champs.map(function(id){ var c=byId(id);
+              return '<button type="button" class="b072-chip" data-b072-champ="'+esc(id)+'" aria-label="'+esc(c.name)+' 비교기에 담기">'
+                +'<img src="'+esc(c.square)+'" alt="" data-fb="'+esc(c.name)+'" width="22" height="22" loading="lazy" decoding="async" style="border-radius:6px">'
+                +esc(c.name)+' <em>'+esc(c.tier)+'</em></button>';
+            }).join('')+'</div></div>';
+      }).join('')+'</div>';
+    }
+    box.innerHTML=html;
+    Array.prototype.forEach.call(box.querySelectorAll('[data-b072-sit]'),function(b){
+      b.addEventListener('click',function(){ b072Sit=b.getAttribute('data-b072-sit'); b072RenderSit(); });
+    });
+    Array.prototype.forEach.call(box.querySelectorAll('[data-b072-champ]'),function(b){
+      b.addEventListener('click',function(){
+        pickChamp(b.getAttribute('data-b072-champ'));
+        var a=document.getElementById('d068-anchor-build');
+        if(a) a.scrollIntoView({behavior:'smooth',block:'start'});
+      });
+    });
+  }
+  function b072AugChamps(augName, champs){
+    var tierOrd={'S+':0,'S':1,'A':2};
+    return champs.filter(function(c){ return c.augScores && typeof c.augScores[augName]==='number'; })
+      .map(function(c){ return {id:c.id,score:c.augScores[augName],tier:c.tier,isBest:c.bestAug===augName}; })
+      .sort(function(a,b){ return b.score-a.score
+        || (tierOrd[a.tier]==null?3:tierOrd[a.tier])-(tierOrd[b.tier]==null?3:tierOrd[b.tier])
+        || a.id.localeCompare(b.id); });
+  }
+  var b072Aug='보석 건틀릿';
+  function b072RenderAug(){
+    var box=document.getElementById('b072-aug'); if(!box) return;
+    var names=[];
+    D.champs.forEach(function(c){ Object.keys(c.augScores||{}).forEach(function(n){
+      if(names.indexOf(n)===-1) names.push(n); }); });
+    names.sort(function(a,b){ return a.localeCompare(b,'ko'); });
+    if(names.indexOf(b072Aug)===-1) b072Aug=names[0]||null;
+    var html='<div class="b072-chips" role="group" aria-label="증강 선택">'
+      +names.map(function(n){
+          var on=b072Aug===n;
+          return '<button type="button" class="b072-chip" data-b072-aug="'+esc(n)+'" aria-pressed="'+on+'">'+esc(n)+'</button>';
+        }).join('')+'</div>';
+    if(b072Aug){
+      var top=b072AugChamps(b072Aug,D.champs).slice(0,6);
+      html+='<div class="b072-picks">'+top.map(function(r,i){ var c=byId(r.id);
+        return '<button type="button" class="b072-pick" data-b072-achamp="'+esc(r.id)+'" aria-label="'+esc(c.name)+' 비교기에 담기">'
+          +'<span class="sc">'+(i+1)+'순위 · '+r.score+'점</span><b>'+esc(c.name)+'</b> <small>'+esc(c.tier)+' 티어 · '+esc(c.role)+'</small>'
+          +(r.isBest?'<p class="good">이 챔피언의 1순위 증강이에요</p>':'<p>1순위 증강은 '+esc(c.bestAug)+'</p>')
+          +'</button>';
+      }).join('')+'</div>';
+    }
+    box.innerHTML=html;
+    Array.prototype.forEach.call(box.querySelectorAll('[data-b072-aug]'),function(b){
+      b.addEventListener('click',function(){ b072Aug=b.getAttribute('data-b072-aug'); b072RenderAug(); });
+    });
+    Array.prototype.forEach.call(box.querySelectorAll('[data-b072-achamp]'),function(b){
+      b.addEventListener('click',function(){
+        setTab('mayhem');
+        pickChamp(b.getAttribute('data-b072-achamp'));
+        var a=document.getElementById('d068-anchor-build');
+        if(a) a.scrollIntoView({behavior:'smooth',block:'start'});
+      });
+    });
+  }
+
   function init() {
     try {
       var t = localStorage.getItem('nexa:lol:theme');
@@ -5492,6 +5628,7 @@
     b069RenderFavStrip();
     b070RenderMatrix(); b070RenderCounter(); /* 070-B */
     b071RenderAlly(); b071RenderFlex(); /* 071-B */
+    b072RenderSit(); b072RenderAug(); /* 072-B */
 
     function parseChampHash(raw) {
       var m = /^champ=([^/]+)(?:\/(.*))?$/i.exec(raw);

@@ -768,6 +768,14 @@
   .d71-reset { min-height: 32px; padding: 3px 9px; border-color: var(--line); background: none; color: var(--text-3); }
   .d71-next button:focus-visible, .d71-reset:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
   @media (prefers-reduced-motion: reduce) { .d71-progress i { transition: none; } }
+  /* 072-D 패치 단계 스테퍼 (밝은 심플, 짧은 라벨) */
+  .d72-steps { display: flex; gap: 4px; margin: 8px 0 0; padding: 0; list-style: none; }
+  .d72-steps li { flex: 1; min-width: 0; padding: 5px 2px; border: 1px solid var(--line);
+    border-radius: 999px; background: var(--panel); color: var(--text-3);
+    font-size: 11.5px; font-weight: 800; text-align: center; white-space: nowrap; }
+  .d72-steps li.is-done { color: var(--text-2); background: var(--panel-2); }
+  .d72-steps li.is-now { border-color: var(--gold); background: var(--gold-soft); color: var(--gold-2); }
+
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -897,6 +905,7 @@
         </div>
         <div class="nx-chip"><span id="hero-phase-label">4.8 예상까지</span>&nbsp;<span class="mono" id="hero-phase-timer">--:--:--</span></div>
         <p class="d71-dday" id="phase-dday" data-071d="dday" aria-live="polite"></p>
+        <ol class="d72-steps" data-072d="steps" aria-label="4.8 단계"><li data-step="banner">4.7 픽업</li><li data-step="wait">대기</li><li data-step="after">확인 전</li></ol>
         <div class="d69-check" data-070d="checklist">
           <div class="d69-check-head"><b id="check-title">4.8 업데이트 전 체크</b><span id="check-count">0/4</span><button type="button" class="d71-reset" id="check-reset" onclick="resetCheck071()" hidden>초기화</button></div>
           <div class="d71-progress" id="check-progress" role="progressbar" aria-label="체크 진행" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0"><i id="check-progress-fill"></i></div>
@@ -1348,7 +1357,7 @@
         </div>
         <div class="sr-rail-body">
           <div class="sr-cd">
-            <div class="sr-cd-row"><span><span id="cd-patch-label">4.7 종료(예상)</span><small>2026-12-23 07:00 예상 · 점검 시각 공식 미공지</small></span><b id="cd-patch">--:--:--</b></div>
+            <div class="sr-cd-row"><span><span id="cd-patch-label">4.8 점검 예상</span><small>2026-12-23 07:00 예상 · 점검 시각 공식 미공지</small></span><b id="cd-patch">--:--:--</b></div>
             <div class="sr-cd-row"><span>종말의 환영 종료<small>2026-12-28 04:59</small></span><b id="cd-as">--:--:--</b></div>
             <div class="sr-cd-row"><span>허구 이야기 종료<small>2027-01-11 04:59</small></span><b id="cd-pf">--:--:--</b></div>
             <div class="sr-cd-row"><span>혼돈의 기억 종료<small>2027-01-25 04:59</small></span><b id="cd-moc">--:--:--</b></div>
@@ -3249,7 +3258,7 @@
       sub: "후반 복각 아케론 · 단항•음월 · 경원",
       hero: "4.8 예상까지", kpiV: "12/23", kpiL: "4.8 업데이트", quick: "4.7 픽업",
       eyebrow: "Ver 4.7 · 지금, 뭇별을 웃음으로", meta: "KR · 4.7 기준 · 4.8 예정",
-      rail: "4.7 픽업", railSp: "4.7", faces: "이번 픽업 캐릭터", cdPatch: "4.7 종료(예상)",
+      rail: "4.7 픽업", railSp: "4.7", faces: "이번 픽업 캐릭터", cdPatch: "4.8 점검 예상",
       railNote: "아하 픽업은 4.7 전체(11-11 ~ 12-22 15:00 서버), 후반 복각 3인은 12-02 12:00 ~ 같은 시각입니다. 12-23 4.8은 젠레스 존 제로 콜라보로 엘렌(얼음·파멸)과 아스트라 야오(양자·화합)가 합류하고, 로그인하면 아스트라 야오와 육성 재료를 100% 지급합니다.",
       check: "4.8 업데이트 전 체크",
       checks: { power: ["개척력 비워 두기", "상한 300 · 가득이면 회복이 예비 개척력으로 느려집니다"],
@@ -3261,7 +3270,7 @@
       sub: "젠레스 존 제로 콜라보 예정 · 점검 시각 공식 미공지(12/23 07:00 예상)",
       hero: "4.8 예상까지", kpiV: "12/23", kpiL: "4.8 업데이트 예상", quick: "4.8 예정",
       eyebrow: "Ver 4.7 픽업 종료 · 4.8 업데이트 대기", meta: "KR · 4.8 대기 · 기준 4.7",
-      rail: "4.7 픽업 종료", railSp: "4.8 예정", faces: "종료된 4.7 픽업 캐릭터", cdPatch: "4.7 종료(예상)",
+      rail: "4.7 픽업 종료", railSp: "4.8 예정", faces: "종료된 4.7 픽업 캐릭터", cdPatch: "4.8 점검 예상",
       railNote: "아하·후반 복각 픽업은 종료됐습니다. 12-23 4.8은 젠레스 존 제로 콜라보로 엘렌(얼음·파멸)과 아스트라 야오(양자·화합)가 합류 예정이고, 점검 시각은 공식 미공지(12/23 07:00 예상)입니다.",
       check: "4.8 대기 체크",
       checks: { power: ["개척력 비워 두기", "상한 300 · 가득이면 회복이 예비 개척력으로 느려집니다"],
@@ -3286,6 +3295,7 @@
     var ph = phase069(now.getTime());
     if (ph.key !== phaseKey069) {
       phaseKey069 = ph.key;
+      paintSteps072(ph.key);
       /* 070-D: 레일·눈썹·메타·체크 항목까지 단계 전환 */
       [["phase-tag-top", ph.top], ["phase-tag-main", ph.main], ["phase-tag-sub", ph.sub],
        ["hero-phase-label", ph.hero], ["phase-kpi-v", ph.kpiV], ["phase-kpi-l", ph.kpiL],
@@ -3378,6 +3388,23 @@
   }
   window.__069D__ = { phase069: phase069, condList069: condList069 };
   window.__071D__ = { checkKey071: checkKey071, rel071: rel071, dayLabel071: dayLabel071 };
+  /* ===== 072-D 패치 단계 스테퍼 =====
+     현재 단계만 강조하고 지난 단계는 옅게. 단계 판정은 phase069 그대로 쓴다. */
+  function stepIndex072(keys, key) { return keys.indexOf(key); }
+  function paintSteps072(key) {
+    var items = document.querySelectorAll(".d72-steps li[data-step]");
+    var keys = [];
+    for (var i = 0; i < items.length; i++) keys.push(items[i].getAttribute("data-step"));
+    var now = stepIndex072(keys, key);
+    for (var j = 0; j < items.length; j++) {
+      items[j].classList.toggle("is-now", j === now);
+      items[j].classList.toggle("is-done", now >= 0 && j < now);
+      if (j === now) items[j].setAttribute("aria-current", "step");
+      else items[j].removeAttribute("aria-current");
+    }
+  }
+  window.__072D__ = { stepIndex072: stepIndex072, paintSteps072: paintSteps072 };
+
   /* 070-D: 4.8 준비 체크리스트 (이 기기에만 저장) */
   function syncCheck070() {
     var done = readCheck071(phase069(Date.now()).key);
