@@ -3809,6 +3809,222 @@ def run_guide_hubs_060d() -> int:
     return 0 if not problems else 1
 
 
+def run_today_coupons_063e() -> int:
+    """063-E 즐겨찾기 게임 오늘 마감 쿠폰 카드 — 필터·KST 당일 판정·임박 순·숨김·동기화·딥링크."""
+    shared = (JS / "nexa-shared-data.js").read_text(encoding="utf-8")
+    src = (JS / "nexa-today-coupons.js").read_text(encoding="utf-8")
+    problems: list[str] = []
+
+    def check(label: str, ok: bool) -> None:
+        if not ok:
+            problems.append(label)
+
+    # 정적 연결 — calendar·feed·MY 3개 페이지 모두 같은 공용 모듈·CSS·빈 카드 컨테이너를 씁니다.
+    for slug in ("calendar", "feed", "my"):
+        html = (ROOT / "site" / "extra" / slug / "index.html").read_text(encoding="utf-8")
+        check(f"{slug}: 공용 쿠폰 카드 컨테이너 누락", 'id="today-coupons"' in html and "data-nxtc-root" in html)
+        check(f"{slug}: 공용 쿠폰 모듈 스크립트 누락", "assets/js/nexa-today-coupons.js" in html)
+        check(f"{slug}: 공용 쿠폰 CSS 누락", "assets/css/nexa-today-coupons.css" in html)
+        check(f"{slug}: 공용 코드 데이터 스크립트 누락", "assets/js/nexa-shared-data.js" in html)
+        check(f"{slug}: 쿠폰 센터 주소 속성 누락", 'data-codes-href="{{BASE}}/codes/"' in html)
+    codes_html = (ROOT / "site" / "extra" / "codes" / "index.html").read_text(encoding="utf-8")
+    check("codes: ?game=·?code= 딥링크 처리 누락", "fromCouponCard" in codes_html and 'get("game")' in codes_html and 'get("code")' in codes_html)
+    check("codes: 대상 코드 강조 스타일 누락", ".co.is-target" in codes_html)
+
+    prelude_head = r'''
+    var window = globalThis;
+    window.localStorage = {
+      _d: {},
+      getItem: function (k) { return this._d[k] === undefined ? null : this._d[k]; },
+      setItem: function (k, v) { this._d[k] = String(v); },
+      removeItem: function (k) { delete this._d[k]; }
+    };
+    var __listeners = {};
+    var __docListeners = {};
+    window.addEventListener = function (type, fn) { (__listeners[type] = __listeners[type] || []).push(fn); };
+    var document = {
+      readyState: "complete",
+      hidden: false,
+      visibilityState: "visible",
+      querySelectorAll: function () { return []; },
+      getElementById: function () { return null; },
+      querySelector: function () { return null; },
+      addEventListener: function (type, fn) { (__docListeners[type] = __docListeners[type] || []).push(fn); }
+    };
+    var __syncKeys = null, __syncCb = null;
+    '''
+    sync_stub = r'''
+    window.NexaSync = { on: function (keys, fn) { __syncKeys = keys; __syncCb = fn; return function () {}; } };
+    '''
+
+    # --- 1) 목록 판정·정렬·링크 + NexaSync 동기화(마운트)
+    ctx = quickjs.Context()
+    ctx.eval(prelude_head + sync_stub)
+    ctx.eval(shared)
+    ctx.eval(src)
+    out = json.loads(ctx.eval(r'''
+    (function () {
+      var api = window.NEXA_TODAY_COUPONS;
+      function setFavs(slugs) {
+        window.localStorage.setItem("nexa:favs:v1", JSON.stringify(slugs.map(function (s) { return { slug: s }; })));
+      }
+      function setUsed(obj) { window.localStorage.setItem("nexa:codes:used", JSON.stringify(obj)); }
+      function codesAt(iso) {
+        return api.list(new Date(iso)).map(function (x) { return x.code.code; });
+      }
+      var out = {};
+      setFavs(["silver-palace", "genshin"]); setUsed({});
+      out.realToday = codesAt("2026-12-21T12:53:23+09:00");
+      out.beforeMidnight = codesAt("2026-12-21T23:50:00+09:00");
+      out.expiryDay = codesAt("2026-12-22T00:10:00+09:00");
+      out.afterExpiry = codesAt("2026-12-22T01:00:00+09:00");
+      out.dateOnlyDay = codesAt("2026-12-30T09:00:00+09:00");
+      out.dateOnlyLastMinute = codesAt("2026-12-30T23:59:59+09:00");
+      out.dateOnlyNextDay = codesAt("2026-12-31T00:00:00+09:00");
+      setFavs(["pokemon"]);
+      out.pokemonDay = codesAt("2026-12-31T10:00:00+09:00");
+      setFavs(["silver-palace"]);
+      out.notFav = codesAt("2026-12-30T09:00:00+09:00");
+      setFavs(["lol", "tft", "codes", "calendar", "feed", "my", "arc-raiders"]);
+      out.toolsOnly = codesAt("2026-12-22T00:10:00+09:00");
+      setFavs(["silver-palace"]);
+      setUsed({ "silver:SILVERPALACE1214": true });
+      out.usedExcluded = codesAt("2026-12-22T00:10:00+09:00");
+      setUsed({});
+      var at = new Date("2026-12-22T00:10:00+09:00");
+      out.detail = api.list(at).map(function (x) {
+        var dl = api.deadlineParts(x.code, x.info, at);
+        return { code: x.code.code, left: dl.left, when: dl.when, kind: dl.kind, href: api.hrefFor(x.code, "/codes/") };
+      });
+      var atDate = new Date("2026-12-30T09:00:00+09:00");
+      setFavs(["genshin"]);
+      out.dateDetail = api.list(atDate).map(function (x) {
+        var dl = api.deadlineParts(x.code, x.info, atDate);
+        return { code: x.code.code, left: dl.left, when: dl.when, kind: dl.kind };
+      });
+      /* 마감 임박 순 — 정확 시각 먼저, 같은 날짜만 있는 코드는 23:59:59 KST 로 뒤에 */
+      var custom = [
+        { g: "wuwa", code: "W1", reward: "보상", s: "official", expireAt: "2026-12-22T12:00" },
+        { g: "genshin", code: "G1", reward: "보상", s: "official", expireAt: "2026-12-22T09:00" },
+        { g: "silver", code: "S1", reward: "보상", s: "official", expireDate: "2026-12-22" },
+        { g: "pokemon", code: "P1", reward: "보상", s: "official", expireAt: "2026-12-22T08:30" },
+        { g: "genshin", code: "G0", reward: "보상", s: "official", expireAt: "2026-12-22T07:00" },
+        { g: "genshin", code: "G2", reward: "보상", s: "official", expireAt: "2026-12-23T09:00" },
+        { g: "genshin", code: "GX", reward: "보상", s: "dead", expireAt: "2026-12-22T22:00" }
+      ];
+      out.sorted = api.list(new Date("2026-12-22T08:00:00+09:00"), {
+        codes: custom, favSlugs: ["silver-palace", "genshin", "wuwa"], used: {}
+      }).map(function (x) { return x.code.code; });
+      /* 0건은 숨김 → 즐겨찾기 변경 동기화로 즉시 표시 → 사용 체크로 즉시 숨김 */
+      setFavs(["wuwa"]); setUsed({});
+      var el = {
+        hidden: true, innerHTML: "", attrs: {},
+        getAttribute: function (k) { return this.attrs[k] === undefined ? null : this.attrs[k]; },
+        setAttribute: function (k, v) { this.attrs[k] = String(v); }
+      };
+      var fixedNow = new Date("2026-12-22T00:10:00+09:00");
+      var inst = api.mount(el, { baseHref: "/codes/", now: function () { return fixedNow; }, codes: window.NEXA_CODES.active });
+      out.mountHidden = { hidden: el.hidden, html: el.innerHTML, count: el.getAttribute("data-count") };
+      out.syncKeys = __syncKeys;
+      setFavs(["silver-palace"]);
+      __syncCb({ key: "nexa:favs:v1" });
+      out.mountShown = {
+        hidden: el.hidden, count: el.getAttribute("data-count"),
+        hasHref: el.innerHTML.indexOf('href="/codes/?game=silver&amp;code=SILVERPALACE1214"') > -1,
+        html: el.innerHTML
+      };
+      setUsed({ "silver:SILVERPALACE1214": true });
+      __syncCb({ key: "nexa:codes:used" });
+      out.mountUsedHidden = { hidden: el.hidden, html: el.innerHTML };
+      setUsed({});
+      __syncCb({ key: "nexa:codes:used" });
+      out.mountBack = { hidden: el.hidden, count: el.getAttribute("data-count") };
+      return JSON.stringify(out);
+    })()
+    '''))
+
+    check(f"오늘(12-21) 마감 쿠폰이 없는데 노출됨: {out['realToday']}", out["realToday"] == [])
+    check(f"12-21 23:50(12-22 00:59 마감은 내일)인데 노출됨: {out['beforeMidnight']}", out["beforeMidnight"] == [])
+    check(f"12-22 00:10 오늘 마감 쿠폰 누락: {out['expiryDay']}", out["expiryDay"] == ["SILVERPALACE1214"])
+    check(f"만료 시각(00:59)이 지난 코드가 남음: {out['afterExpiry']}", out["afterExpiry"] == [])
+    check(f"날짜만 있는 코드가 당일(12-30) 누락: {out['dateOnlyDay']}", out["dateOnlyDay"] == ["PJ2KEBRAYSRM"])
+    check(f"날짜만 있는 코드가 당일 마지막 분에 누락: {out['dateOnlyLastMinute']}", out["dateOnlyLastMinute"] == ["PJ2KEBRAYSRM"])
+    check(f"날짜만 있는 코드가 다음 날에도 남음: {out['dateOnlyNextDay']}", out["dateOnlyNextDay"] == [])
+    check(f"포켓몬 12-31 당일 쿠폰 누락: {out['pokemonDay']}", out["pokemonDay"] == ["10M1NTRNR"])
+    check(f"즐겨찾기 아닌 게임 쿠폰이 노출됨: {out['notFav']}", out["notFav"] == [])
+    check(f"쿠폰 없는 도구 즐겨찾기에서 노출됨: {out['toolsOnly']}", out["toolsOnly"] == [])
+    check(f"사용 완료로 체크한 쿠폰이 남음: {out['usedExcluded']}", out["usedExcluded"] == [])
+    detail = out["detail"][0] if out["detail"] else {}
+    check(f"정확 시각 마감 표기·카운트다운 오류: {detail}", detail.get("code") == "SILVERPALACE1214" and detail.get("kind") == "exact" and detail.get("when") == "오늘 00:59 마감" and detail.get("left") == "49분 남음")
+    check(f"쿠폰 센터 딥링크 오류: {detail.get('href')}", detail.get("href") == "/codes/?game=silver&code=SILVERPALACE1214")
+    ddate = out["dateDetail"][0] if out["dateDetail"] else {}
+    check(f"날짜만 있는 쿠폰 표기 오류: {ddate}", ddate.get("code") == "PJ2KEBRAYSRM" and ddate.get("kind") == "date" and ddate.get("when") == "시각 미공지" and ddate.get("left") == "오늘 마감")
+    check(f"마감 임박 순 정렬 오류: {out['sorted']}", out["sorted"] == ["G1", "W1", "S1"])
+    check(f"0건인데 카드가 보임: {out['mountHidden']}", out["mountHidden"]["hidden"] is True and out["mountHidden"]["html"] == "" and out["mountHidden"]["count"] == "0")
+    check(f"NexaSync 감시 키 오류: {out['syncKeys']}", isinstance(out["syncKeys"], list) and "nexa:favs:v1" in out["syncKeys"] and "nexa:codes:used" in out["syncKeys"])
+    shown = out["mountShown"]
+    check("즐겨찾기 변경 후 카드가 즉시 나타나지 않음", shown["hidden"] is False and shown["count"] == "1" and shown["hasHref"] is True)
+    for needle in ("오늘 마감 쿠폰", "SILVERPALACE1214", "실버 팰리스", "오늘 00:59 마감", "49분 남음", "코드 보기 →", 'class="nxtc-all" href="/codes/"', "쿠폰 센터 →"):
+        check(f"카드 HTML 누락: {needle}", needle in shown["html"])
+    check("사용 체크 후 카드가 즉시 숨지 않음", out["mountUsedHidden"]["hidden"] is True and out["mountUsedHidden"]["html"] == "")
+    check("사용 체크 해제 후 카드가 다시 나타나지 않음", out["mountBack"]["hidden"] is False and out["mountBack"]["count"] == "1")
+
+    # --- 2) NexaSync 가 없을 때: storage · pageshow · visibilitychange 로 같은 동기화
+    ctx2 = quickjs.Context()
+    ctx2.eval(prelude_head)
+    ctx2.eval(shared)
+    ctx2.eval(src)
+    out2 = json.loads(ctx2.eval(r'''
+    (function () {
+      var api = window.NEXA_TODAY_COUPONS;
+      function setFavs(slugs) {
+        window.localStorage.setItem("nexa:favs:v1", JSON.stringify(slugs.map(function (s) { return { slug: s }; })));
+      }
+      function setUsed(obj) { window.localStorage.setItem("nexa:codes:used", JSON.stringify(obj)); }
+      setFavs([]); setUsed({});
+      var el = {
+        hidden: true, innerHTML: "", attrs: {},
+        getAttribute: function (k) { return this.attrs[k] === undefined ? null : this.attrs[k]; },
+        setAttribute: function (k, v) { this.attrs[k] = String(v); }
+      };
+      var fixedNow = new Date("2026-12-22T00:10:00+09:00");
+      api.mount(el, { baseHref: "/codes/", now: function () { return fixedNow; }, codes: window.NEXA_CODES.active });
+      var out = {};
+      out.start = { hidden: el.hidden };
+      setFavs(["silver-palace"]);
+      __listeners.storage[0]({ key: "nexa:favs:v1" });
+      out.afterStorage = { hidden: el.hidden, count: el.getAttribute("data-count") };
+      setFavs([]);
+      __listeners.storage[0]({ key: "nexa:other-key" });
+      out.afterOtherKey = { hidden: el.hidden };
+      __listeners.storage[0]({ key: "nexa:favs:v1" });
+      out.afterStorageHide = { hidden: el.hidden };
+      setFavs(["silver-palace"]);
+      __listeners.pageshow[0]({});
+      out.afterPageshow = { hidden: el.hidden };
+      setUsed({ "silver:SILVERPALACE1214": true });
+      __docListeners.visibilitychange[0]();
+      out.afterVisible = { hidden: el.hidden };
+      setUsed({});
+      __listeners.focus[0]({});
+      out.afterFocus = { hidden: el.hidden, count: el.getAttribute("data-count") };
+      return JSON.stringify(out);
+    })()
+    '''))
+    check(f"fallback 시작 상태 오류: {out2['start']}", out2["start"]["hidden"] is True)
+    check(f"storage 이벤트로 카드가 나타나지 않음: {out2['afterStorage']}", out2["afterStorage"]["hidden"] is False and out2["afterStorage"]["count"] == "1")
+    check(f"관계없는 storage 키에 카드가 반응함: {out2['afterOtherKey']}", out2["afterOtherKey"]["hidden"] is False)
+    check(f"storage 이벤트로 카드가 숨지 않음: {out2['afterStorageHide']}", out2["afterStorageHide"]["hidden"] is True)
+    check(f"pageshow 로 카드가 나타나지 않음: {out2['afterPageshow']}", out2["afterPageshow"]["hidden"] is False)
+    check(f"visibilitychange 로 카드가 숨지 않음: {out2['afterVisible']}", out2["afterVisible"]["hidden"] is True)
+    check(f"focus 로 카드가 다시 나타나지 않음: {out2['afterFocus']}", out2["afterFocus"]["hidden"] is False and out2["afterFocus"]["count"] == "1")
+
+    print(f"[js] 063-E 즐겨찾기 오늘 마감 쿠폰 카드 — {'OK' if not problems else '오류'}")
+    for problem in problems:
+        print(f"[js] 실패: {problem}", file=sys.stderr)
+    return 0 if not problems else 1
+
+
 def run_lol_hub_052a() -> int:
     """052-A LoL 허브: 포지션·티어 필터/정렬 공유, 상세 룬·카운터, 딥링크, 솔로·증강 연계."""
     problems: list[str] = []
@@ -3955,6 +4171,7 @@ def main() -> int:
         run_lol_tft_item_names_024a(), run_personal_patterns_045a(), run_arc_hub_050(),
         run_lol_hub_052a(),
         run_guide_hubs_052b(), run_guide_hubs_060d(),
+        run_today_coupons_063e(),
     ]
     if any(codes):
         print("[js] 일부 테스트 실패", file=sys.stderr)
