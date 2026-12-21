@@ -430,6 +430,7 @@
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
+<link rel="stylesheet" href="{{BASE}}/assets/css/nexa-oneflow.css?v={{BUILD_ID}}">
 <script src="{{BASE}}/assets/js/nexa-image-system.js?v={{BUILD_ID}}" defer></script>
 </head>
 <body>
@@ -493,6 +494,37 @@
 
 <div class="nx-shell nx-layout">
   <main class="nx-main" id="main">
+
+    <!-- 068-E: 한 화면 흐름 — 내 게임 빠른 바 → 오늘 핵심(요약 · 내 게임 필터 · 마감 쿠폰 · 임박 패치·점검) -->
+    <div class="of-stack" id="of-top" data-of-root data-page="calendar">
+      <section class="of-card of-mygames" aria-labelledby="of-mygames-title">
+        <div class="of-head">
+          <h2 id="of-mygames-title">내 게임</h2>
+          <span class="of-count" id="of-fav-count">0</span>
+          <a class="of-link" href="{{BASE}}/my/">편집 →</a>
+        </div>
+        <div class="of-games" id="of-fav-row" role="group" aria-label="내 게임 빠른 전환"></div>
+      </section>
+      <section class="of-card of-today" aria-labelledby="of-today-title">
+        <div class="of-head">
+          <h2 id="of-today-title">오늘 핵심</h2>
+          <span class="of-date" id="of-today-date">—</span>
+        </div>
+        <p class="of-today-line" id="of-today-line">불러오는 중…</p>
+        <div class="of-controls">
+          <div class="of-controls-left">
+            <div class="of-scope" id="of-scope" role="group" aria-label="내 게임 필터"></div>
+            <p class="of-scope-note" id="of-scope-note" hidden></p>
+          </div>
+          <div class="of-actions" id="of-actions">
+            <button type="button" class="of-btn" onclick="setTab('list'); jumpToToday()">오늘 일정</button>
+            <button type="button" class="of-btn" onclick="setTab('month')">월간 달력</button>
+          </div>
+        </div>
+        <div class="of-sub" id="of-coupons" hidden></div>
+        <div class="of-sub" id="of-patches" hidden></div>
+      </section>
+    </div>
 
     <!-- ===================== 일정 목록 ===================== -->
     <section class="nx-panel" id="panel-list" role="tabpanel" aria-labelledby="tab-list">
@@ -695,6 +727,9 @@
   </aside>
 </div>
 
+<!-- 068-E: 모바일 한 손 이동 바 (홈 · 일정 · 피드 · MY · 코드) -->
+<nav class="of-dock" id="of-dock" aria-label="빠른 이동"></nav>
+
 <footer class="foot">
   <div class="nx-shell foot-inner">
     <div>
@@ -718,9 +753,14 @@
 </footer>
 
 <script src="{{BASE}}/assets/js/nexa-sync.js?v={{BUILD_ID}}"></script>
+<script src="{{BASE}}/assets/js/nexa-shared-data.js?v={{BUILD_ID}}"></script>
+<script src="{{BASE}}/assets/js/nexa-oneflow.js?v={{BUILD_ID}}"></script>
 <script>
 (function () {
   "use strict";
+
+  var OF = window.NEXA_ONEFLOW || null;
+  var BASE = "{{BASE}}";
 
   /* ------------------------------------------------------------ 게임 정의 */
   var GAMES = {
@@ -747,6 +787,9 @@
     ananta:   { slug: "ananta",         name: "무한대(ANANTA)", href: "{{BASE}}/ko/ananta/",     color: "#ff2e63" }
   };
   function favCover(slug) { return "{{BASE}}/assets/img/games/" + slug + ".webp"; }
+  /* 068-E: 즐겨찾기 slug(nexa:favs:v1) ↔ 캘린더 게임 키. */
+  var CAL_BY_SLUG = {};
+  Object.keys(FAV_META).forEach(function (k) { CAL_BY_SLUG[FAV_META[k].slug] = k; });
   /* 036-E: 현재 사이트의 즐겨찾기 대상(게임 14개 + 도구 4개).
      삭제된 옛 게임 slug는 표시·상한 계산에서 제외하되 저장값(nexa:favs:v1)은 파괴하지 않습니다. */
   var KNOWN_FAV_SLUGS = {
@@ -954,7 +997,7 @@
   var MAX_FAVS = 12;
   var LS_MONTH = "nexa:cal:month";
   /* viewMode: unset(관심 게임 미설정 → 전체 일정) · all(명시적 전체) · subset(일부) · none(명시적으로 모두 해제) */
-  var state = { tab: "list", games: {}, month: 0, picked: null, now: new Date(), viewSource: "unset", viewHasKeys: false, viewMode: "unset" };
+  var state = { tab: "list", games: {}, month: 0, picked: null, now: new Date(), viewSource: "unset", viewHasKeys: false, viewMode: "unset", favOnly: false };
 
   function readLS(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
   function writeLS(k, v) { try { window.localStorage.setItem(k, v); return true; } catch (e) { return false; } }
@@ -1244,6 +1287,168 @@
   function visibleGames() {
     return ORDER.filter(function (g) { return state.games[g] !== false; });
   }
+
+  /* ------------------------------------------------------------ 068-E 한 화면 흐름
+     상단 내 게임 빠른 바 · 전체/내 게임 필터 · 오늘 요약 · 오늘 마감 쿠폰 · 임박 패치·점검.
+     즐겨찾기(nexa:favs:v1)와 사용 기록(nexa:codes:used)은 읽기만 하고, 보기 필터는 기존처럼
+     nexa:cal:view:v1 에만 저장합니다. */
+  function favCalKeys() {
+    var favs = OF ? OF.readFavSlugs() : [];
+    var out = [], seen = {};
+    favs.forEach(function (slug) {
+      var k = CAL_BY_SLUG[slug];
+      if (k && !seen[k]) { seen[k] = true; out.push(k); }
+    });
+    return out;
+  }
+  function isFavOnlyView() {
+    var fav = favCalKeys();
+    if (!fav.length) return false;
+    var set = {};
+    fav.forEach(function (k) { set[k] = true; });
+    for (var i = 0; i < ORDER.length; i++) {
+      var g = ORDER[i];
+      if ((state.games[g] !== false) !== !!set[g]) return false;
+    }
+    return true;
+  }
+  function renderOneFlow() {
+    if (!OF) return;
+    var row = document.getElementById("of-fav-row");
+    if (!row) return;
+    var favs = OF.readFavSlugs();
+    var favCal = favCalKeys();
+    var onKeys = ORDER.filter(function (g) { return state.games[g] !== false; });
+    var single = onKeys.length === 1 ? (FAV_META[onKeys[0]] && FAV_META[onKeys[0]].slug) : "";
+    var active = (single && favs.indexOf(single) !== -1) ? single : "all";
+    row.innerHTML = OF.gameBarHtml({ favSlugs: favs, active: active, base: BASE });
+    var cnt = document.getElementById("of-fav-count");
+    if (cnt) cnt.textContent = favs.length + " / " + MAX_FAVS;
+    var dateEl = document.getElementById("of-today-date");
+    if (dateEl) dateEl.textContent = monthDayLabel(state.now) + " (" + weekdayLabel(state.now) + ") KST";
+    var scope = document.getElementById("of-scope");
+    var note = document.getElementById("of-scope-note");
+    if (scope) scope.innerHTML = OF.scopeHtml({ value: state.favOnly ? "fav" : "all", favCount: favCal.length, allCount: ORDER.length });
+    if (note) {
+      if (!favCal.length) {
+        note.hidden = false;
+        note.textContent = favs.length ? "즐겨찾기 게임 중 캘린더가 다루는 게임이 없습니다." : "MY에서 내 게임을 고르면 내 게임 일정만 모아요.";
+      } else { note.hidden = true; note.textContent = ""; }
+    }
+    var line = document.getElementById("of-today-line");
+    if (line) {
+      var vis = visibleEvents();
+      var todayN = vis.filter(function (ev) { return !isPast(ev) && (isRunning(ev) || ddayOf(ev.start) === 0); }).length;
+      var weekN = vis.filter(function (ev) {
+        if (isPast(ev)) return false;
+        if (isRunning(ev)) return true;
+        var d = ddayOf(ev.start);
+        return d >= 0 && d <= 7;
+      }).length;
+      var nextPatch = OF.urgentPatches(state.now, { favSlugs: favs, limit: 1 })[0];
+      line.innerHTML = "오늘 일정 <b>" + todayN + "</b>건 · 7일 안 <b>" + weekN + "</b>건" +
+        (nextPatch ? " · 다음 <b>" + esc(nextPatch.title) + "</b> " + esc(nextPatch.ddayText) : "");
+    }
+    var cp = document.getElementById("of-coupons");
+    if (cp) {
+      var cpHtml = OF.couponsHtml(OF.todayCoupons(state.now), { base: BASE });
+      cp.innerHTML = cpHtml;
+      cp.hidden = !cpHtml;
+    }
+    var pt = document.getElementById("of-patches");
+    if (pt) {
+      var patches = OF.urgentPatches(state.now, { favSlugs: favs });
+      var label = (patches.length && patches[0].scopeAll && favs.length) ? "전체 기준" : "";
+      var ptHtml = OF.patchesHtml(patches, { base: BASE, scopeLabel: label });
+      pt.innerHTML = ptHtml;
+      pt.hidden = !ptHtml;
+    }
+  }
+  function pickOneFlowGame(slug) {
+    if (slug === "all") {
+      ORDER.forEach(function (g) { state.games[g] = true; });
+      state.favOnly = false;
+      persistGames();
+      renderAll();
+      return;
+    }
+    var k = CAL_BY_SLUG[slug];
+    if (!k) {
+      var note = document.getElementById("of-scope-note");
+      if (note) {
+        var gname = (OF && OF.games && OF.games[slug] && OF.games[slug].name) || "이 게임";
+        note.hidden = false;
+        note.textContent = gname + "은 캘린더에 일정이 없어요.";
+      }
+      return;
+    }
+    var only = ORDER.every(function (g) { return (g === k) === (state.games[g] !== false); });
+    if (only) ORDER.forEach(function (g) { state.games[g] = true; });
+    else ORDER.forEach(function (g) { state.games[g] = (g === k); });
+    persistGames();
+    renderAll();
+  }
+  window.setMyScope = function (scope) {
+    var note = document.getElementById("of-scope-note");
+    if (scope === "fav") {
+      var fav = favCalKeys();
+      if (!fav.length) {
+        if (note) {
+          note.hidden = false;
+          note.textContent = "MY에서 내 게임을 먼저 고르면 내 게임 일정만 모아요.";
+        }
+        return;
+      }
+      var set = {};
+      fav.forEach(function (k) { set[k] = true; });
+      ORDER.forEach(function (g) { state.games[g] = !!set[g]; });
+      state.favOnly = true;
+    } else {
+      ORDER.forEach(function (g) { state.games[g] = true; });
+      state.favOnly = false;
+    }
+    persistGames();
+    renderAll();
+    if (note) { note.hidden = true; note.textContent = ""; }
+  };
+  function refreshOneFlowFromStorage() {
+    if (state.favOnly) {
+      var fav = favCalKeys();
+      if (fav.length) {
+        var set = {};
+        fav.forEach(function (k) { set[k] = true; });
+        ORDER.forEach(function (g) { state.games[g] = !!set[g]; });
+        state.favOnly = true;
+      } else {
+        ORDER.forEach(function (g) { state.games[g] = true; });
+        state.favOnly = false;
+      }
+      persistGames();
+      renderAll();
+    } else {
+      renderOneFlow();
+    }
+  }
+  function initOneFlow() {
+    if (!OF) return;
+    var top = document.getElementById("of-top");
+    if (top && top.addEventListener) {
+      top.addEventListener("click", function (e) {
+        var t = e.target;
+        if (!t || !t.closest) return;
+        var gb = t.closest("[data-of-game]");
+        if (gb && gb.getAttribute("data-of-game")) { pickOneFlowGame(gb.getAttribute("data-of-game")); return; }
+        var sb = t.closest("[data-of-scope]");
+        if (sb && sb.getAttribute("data-of-scope")) { window.setMyScope(sb.getAttribute("data-of-scope")); return; }
+      });
+    }
+    var dock = document.getElementById("of-dock");
+    if (dock) dock.innerHTML = OF.dockHtml({ base: BASE, page: "calendar" });
+    OF.subscribe(refreshOneFlowFromStorage);
+    renderOneFlow();
+  }
+  window.jumpToToday = function () { if (window.jumpToDay) window.jumpToDay("today"); };
+
   function isVisible(ev) { return state.games[ev.g] !== false; }
   function visibleEvents() {
     return EVENTS.filter(isVisible).slice().sort(function (a, b) {
@@ -1533,6 +1738,7 @@
     setSaveNote(ok);
     state.viewSource = "view";
     state.viewHasKeys = true;
+    state.favOnly = isFavOnlyView();
     return ok;
   }
 
@@ -1591,6 +1797,7 @@
         return;
       }
       if (window.NexaSync && typeof window.NexaSync.emit === "function") window.NexaSync.emit(LS_FAVS);
+      renderOneFlow();
     }
     if (added === 0 && skipped === 0) say("이미 내 게임에 있습니다.");
     else if (skipped > 0) say("내 게임에 " + added + "개를 추가했습니다. 즐겨찾기 상한(" + MAX_FAVS + "개)으로 " + skipped + "개는 추가하지 못했습니다.");
@@ -1820,6 +2027,7 @@
     renderNext();
     renderKpi();
     if (state.tab === "month") renderCalendar();
+    renderOneFlow();
   }
 
   /* 065-F: 날짜 빠른 점프 — 목표 날짜 그룹이 없으면 그 뒤 첫 그룹으로, 그것도 없으면 안내만.
@@ -1922,6 +2130,7 @@
       }
     }
     state.viewMode = computeViewMode();
+    state.favOnly = isFavOnlyView();
   }
   loadGamesFromStorage();
 
@@ -1951,6 +2160,7 @@
   renderSources();
   renderCalendar();
   tick();
+  initOneFlow();
   window.setInterval(tick, 30000);
 
   var hash = (window.location.hash || "").replace("#", "");
