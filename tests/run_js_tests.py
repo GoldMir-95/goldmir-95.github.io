@@ -3791,8 +3791,10 @@ def run_guide_hubs_060d() -> int:
                 problems.append(f"060-D {slug} 허브 누락: {needle}")
         if html.count('id="view-guide"') != 1 or html.count('id="tab-guide"') != 1:
             problems.append(f"060-D {slug} 가이드 탭/패널 중복")
-        if html.count('class="gd-tip"') != 16:
-            problems.append(f"060-D {slug} 가이드 카드 16장 아님: {html.count(chr(34)+'gd-tip')}")
+        # 062-D: tft는 '자주 하는 실수' 카드 4장 추가 → 20장
+        expected_cards = 20 if slug == "tft" else 16
+        if html.count('class="gd-tip"') != expected_cards:
+            problems.append(f"060-D {slug} 가이드 카드 {expected_cards}장 아님: {html.count(chr(34)+'gd-tip')}")
         if f'("hub.{slug}.mod.guide", "#tab-guide")' not in build:
             problems.append(f"060-D {slug} build.py 가이드 모듈 등록 누락")
         tools = apps[slug]["tools"]

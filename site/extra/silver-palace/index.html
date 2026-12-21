@@ -1025,6 +1025,10 @@
   }
   .coupon-code { font-family: var(--mono); font-size: 14px; font-weight: 700; letter-spacing: .06em; color: var(--gold-2); }
   .coupon-meta { font-size: 11.5px; line-height: 1.6; color: var(--text-2); margin-top: 3px; }
+  /* 062-A: 만료 강등된 쿠폰 카드 */
+  [data-coupon-card].is-expired { opacity: .72; }
+  [data-coupon-card].is-expired .coupon-code { text-decoration: line-through; }
+  [data-coupon-card].is-expired button[disabled] { cursor: not-allowed; opacity: .6; }
 
   /* ------------------------------------------------------------------- faq */
   .faq-list { border-top: 1px solid var(--line); }
@@ -1507,7 +1511,7 @@
           <div class="chip-row">
             <span class="chip-label">바로가기</span>
             <button type="button" class="chip" onclick="goTab('roster')">캐릭터 도감 20명</button>
-            <button type="button" class="chip" onclick="goTab('routine')">쿠폰 SILVERPALACE1214</button>
+            <button type="button" class="chip" data-coupon-chip onclick="goTab('routine')">쿠폰 SILVERPALACE1214</button>
             <button type="button" class="chip" onclick="goTab('routine')">활력 240 계산기</button>
             <button type="button" class="chip" onclick="goTab('routine')">공연별 천장</button>
             <button type="button" class="chip" onclick="goTab('board')">초반 루틴</button>
@@ -1681,11 +1685,11 @@
 <tr id="boss-glutton" class="boss-row"><td data-label="보스">탐식자 「글러튼」 <span class="attr">Glutton</span></td><td data-label="40% 내성"><span class="attr-cell" style="--attr-color:#f2cf4a"><span class="attr-badge"><svg class="glyph" aria-hidden="true"><use href="#el-fulmen"></use></svg></span><strong>전격</strong> <span class="attr">Fulmen</span></span></td><td data-label="테너시티"><span class="pill pill--rose">보스급 8,000</span></td><td data-label="만나는 곳">정신 돌파 I · 게이트 「늑대왕의 사냥」</td><td data-label="한 줄 대응">임플리먼트 해금 관문. 14회 경직이라 브레이커를 붙여야 짧아집니다.</td></tr>
 <tr id="boss-savage" class="boss-row"><td data-label="보스">야성의 집행자 <span class="attr">Savage Enforcer</span></td><td data-label="40% 내성"><span class="attr-cell" style="--attr-color:#ff7a4d"><span class="attr-badge"><svg class="glyph" aria-hidden="true"><use href="#el-ignis"></use></svg></span><strong>연소</strong> <span class="attr">Ignis</span></span> <span class="attr">30%</span></td><td data-label="테너시티"><span class="pill pill--emerald">아주 낮음</span></td><td data-label="만나는 곳">골목·부둣가 · 사고 실험 4번</td><td data-label="한 줄 대응">첫 패링에 게이지가 한 번에 깨집니다. 준비 동작을 보고 미리 떠서 받으세요.</td></tr>
 </tbody></table></div>
-          <p class="card-note">
+          <details class="nx-note-more"><summary>40% 내성 속성은 원시 피해의 60%만, 10… 자세히</summary><p class="card-note">
             40% 내성 속성은 원시 피해의 60%만, 10% 바닥 속성은 90%가 들어갑니다. 주력 딜러의 속성 하나만 피하면
             딜이 1.5배 차이 납니다. 내성·테너시티는 CBT2 관측값이라, 1.0에서 바뀐 값은 인게임 적 정보 화면이 우선입니다.
             노랑·빨강·파랑 신호와 스턴·취약·처형 정의는 엘리멘타 「탐정 실전 매뉴얼 I·II」(2026-12-11·12) 기준입니다.
-          </p>
+          </p></details>
         </div>
 
         <div class="panel-grid" style="margin-top:14px">
@@ -1773,19 +1777,19 @@
             <p class="card-note">한정 캐릭터의 누적 횟수는 다음 한정 캐릭터 공연으로 이월됩니다.</p>
           </div>
 
-          <div class="card">
+          <div class="card" data-coupon-card data-coupon-expiry="2026-12-22T00:59+09:00">
             <div class="card-head">
-              <h3><svg class="icon" aria-hidden="true"><use href="#i-copy"></use></svg>쿠폰</h3>
-              <span class="pill pill--gold">12/22 00:59까지</span>
+              <h3><svg class="icon" aria-hidden="true"><use href="#i-copy"></use></svg><span data-coupon-title>쿠폰</span></h3>
+              <span class="pill pill--gold" data-coupon-pill>12/22 00:59까지</span>
             </div>
             <div class="coupon">
               <div>
                 <div class="coupon-code">SILVERPALACE1214</div>
                 <div class="coupon-meta">리액터 결정 1,600 · 온스 30,000 · 육성 아이템 7종<br />캐릭터당 1회 · 보상은 우편함에서 30일 안에 수령</div>
               </div>
-              <button type="button" class="btn btn--gold btn--sm" onclick="copyText('SILVERPALACE1214', 'SILVERPALACE1214를 복사했습니다.')">복사</button>
+              <button type="button" class="btn btn--gold btn--sm" data-coupon-copy onclick="copyText('SILVERPALACE1214', 'SILVERPALACE1214를 복사했습니다.')">복사</button>
             </div>
-            <p class="card-note">
+            <p class="card-note" data-coupon-note>
               입력은 <a href="https://silverpalace.elementagames.com/special/gift/" target="_blank" rel="noopener noreferrer">공식 교환 코드 페이지</a> 또는
               인게임 설정 → 계정 → 쿠폰에서 합니다.
             </p>
@@ -1878,7 +1882,7 @@
 <tr><td data-label="게이트">가는 등불</td><td data-label="보스 · 내성">고속도로 약탈자 「아비우스」 · <span class="attr-cell" style="--attr-color:#ff7a4d"><span class="attr-badge"><svg class="glyph" aria-hidden="true"><use href="#el-ignis"></use></svg></span><strong>연소</strong> <span class="attr">Ignis</span> <span class="attr" title="출처별 표기가 갈립니다">†</span></span></td><td data-label="드롭 세트 2종">센추리스 오브 위즈덤 · 세앙스 위스퍼스</td></tr>
 <tr><td data-label="게이트">도망자의 계략</td><td data-label="보스 · 내성">외국인 중범 「테일브레이크」 · <span class="attr-cell" style="--attr-color:#d98a5b"><span class="attr-badge"><svg class="glyph" aria-hidden="true"><use href="#el-ferrugo"></use></svg></span><strong>부식</strong> <span class="attr">Ferrugo</span> <span class="attr" title="출처별 표기가 갈립니다">†</span></span></td><td data-label="드롭 세트 2종">플로라 앤 페이트 · 본 위드 어 실버 스푼</td></tr>
 </tbody></table></div>
-          <p class="card-note">
+          <details class="nx-note-more"><summary>게이트는 어젠다의 「임플리먼트 정비」에 모여 있… 자세히</summary><p class="card-note">
             게이트는 어젠다의 「임플리먼트 정비」에 모여 있고, 한 판에 세트 두 종이 섞여 나옵니다. 원하는 세트가 나오는
             게이트만 골라야 반쪽이 헛나오지 않습니다. <strong>가능한 가장 높은 위기 등급에서 파밍하세요.</strong> 드롭 레벨을
             위기 등급이 정하므로, 낮은 등급에서 맞춘 세트는 40·60·70에서 통째로 다시 맞춰야 합니다. 입장 화면의 활력
@@ -1887,7 +1891,7 @@
             게이트 목록 사이트(tooltip.gg)가 부식·연소를 적고, 적 정보 DB(silverpalacemeta, 2026-12-14 확인)는
             <em>상승 내성 없음 — 전 속성 10%</em>로 적습니다. 어느 쪽이 맞는지는 게이트 입장 화면의 적 정보가
             우선이므로, 주력 딜러 속성을 정하기 전에 그 화면을 한 번 확인하세요.
-          </p>
+          </p></details>
         </div>
 
         <div class="card" style="margin-top:14px">
@@ -1901,12 +1905,12 @@
 <tr><td data-label="보스">고속도로 약탈자 「아비우스」 <span class="attr">Avius</span></td><td data-label="확인된 사실">UMI제 오토바이 프로토타입을 훔쳐 갱의 상징이 된 인물. 브리지헤드 부시가를 자기 경마장처럼 씁니다. 힐베르트 호텔 「Tiers of Glory」 I~VI(적 레벨 20·30·40·50·60·75)에도 나오고, 관련 퀘스트는 「Safer Streets」입니다.</td><td data-label="패턴 · 신호">인게임 설명이 배기가스를 <strong>전장 연막</strong>으로 쓰고, 조명은 끄지 않는다고 적습니다. 탈것 기반 기동이라는 것까지 확인.</td><td data-label="대응">회피용 스태미나를 남겨 두고, 시야가 가려질 때는 무리한 패링보다 각을 만드는 쪽. 판당 활력 30·온스 500·명성 150.</td><td data-label="아직 모르는 것">돌진 판정·연막 지속·페이즈, 40% 내성 속성(출처 갈림).</td></tr>
 <tr><td data-label="보스">외국인 중범 「테일브레이크」 <span class="attr">Tailbreak</span></td><td data-label="확인된 사실">인게임 설명이 ‘No Intel’입니다. 도망자의 계략 I~VI(적 레벨 32~80), 사고 실험 「Ongoing Project」 9번 방(2팀·Lv 75), 업적 「Bounty Without Borders」가 50회 처치입니다. 드롭은 플로라 앤 페이트·본 위드 어 실버 스푼.</td><td data-label="패턴 · 신호">공개 자료에 개별 모션이 없습니다. 공통 루프 밖의 특징은 아직 확인되지 않았습니다.</td><td data-label="대응">서포터 세트(본 위드 어 실버 스푼)를 노리는 게이트라, 속도보다 안정입니다. 파티에 생존 1을 넣고 오래 끌지 않게 정리하세요.</td><td data-label="아직 모르는 것">패턴·테너시티·페이즈 전반, 40% 내성 속성(출처 갈림).</td></tr>
 </tbody></table></div>
-          <p class="card-note">
+          <details class="nx-note-more"><summary>네 보스는 모두 게이트(임플리먼트 정비) 전용이… 자세히</summary><p class="card-note">
             네 보스는 모두 게이트(임플리먼트 정비) 전용이라 스토리 보스처럼 페이즈·패턴 정리가 된 자료가 아직 없습니다.
             위 ‘패턴 · 신호’ 칸은 인게임 설명과 공개 데이터에서 확인된 사실만 적었고, 모르는 칸은 비워 두었습니다.
             확인되는 대로 표와 가이드를 함께 갱신합니다. 보스 공통 규칙은 위 ‘스턴 → 처형 4단계’와 엘리멘타
             「탐정 실전 매뉴얼 I·II」가 기준입니다.
-          </p>
+          </p></details>
         </div>
 
         <div class="panel-grid" style="margin-top:14px">
@@ -1919,11 +1923,11 @@
 <tr><td data-label="사건 회고">영원과 찰나</td><td data-label="보스 · 내성">삶과 죽음 · <span class="attr-cell" style="--attr-color:#cbb075"><span class="attr-badge"><svg class="glyph" aria-hidden="true"><use href="#el-alba"></use></svg></span><strong>정화</strong> <span class="attr">Alba</span></span></td><td data-label="드롭 재료">병 속의 배아</td><td data-label="이 재료를 쓰는 캐릭터">아르고스 · 신시아 2세 · 붉은 장미 · 구시아 · 덜커덩 팀장 · 그림 · 모르가네 · 코델리아</td></tr>
 <tr><td data-label="사건 회고">이별과 재</td><td data-label="보스 · 내성">「신데렐라」 · <span class="attr-cell" style="--attr-color:#ff7a4d"><span class="attr-badge"><svg class="glyph" aria-hidden="true"><use href="#el-ignis"></use></svg></span><strong>연소</strong> <span class="attr">Ignis</span></span></td><td data-label="드롭 재료">영원히 타오르는 체인소드</td><td data-label="이 재료를 쓰는 캐릭터">탐정(휴긴·무닌) · 신데렐라 · 알프 · 로른 · 퍼소 · 렉스 · 벤담 · 그라티아 · 틴슬리 · 수잔 · 페시 · 블루텅(스킹크)</td></tr>
 </tbody></table></div>
-            <p class="card-note">
+            <details class="nx-note-more"><summary>보상은 판당 오운스 8,750(최고 난이도 20… 자세히</summary><p class="card-note">
               보상은 판당 오운스 8,750(최고 난이도 20,000)과 명성 300, 그리고 그 보스만 주는 메서드 재료입니다. 주 3회
               제한이라 두 보스에 나눠 쓰면 한쪽이 모자랍니다. 메서드 9→10레벨에 보스 재료가 들어가므로, <strong>주력 4인의
               재료 소비처를 먼저 확인하고 그 사건 회고에 3회를 몰아주세요.</strong> 난이도 I~VI의 적 레벨은 32~80입니다.
-            </p>
+            </p></details>
           </div>
           <div class="card">
             <div class="card-head">
@@ -2085,16 +2089,16 @@
         <p class="card-note" id="squad-note">위 진단은 역할 4칸과 속성 공명을 자동으로 세어 보여 줍니다. 보유를 체크하면 미보유 5성의 대체 캐릭터도 함께 골라 주고, 링크 공유로 만든 주소(#party=…)는 다시 열었을 때 같은 편성으로 복원됩니다. <b>사고 실험 2팀</b>으로 바꾸면 1팀·2팀 8칸을 따로 편성하고, 같은 캐릭터가 두 팀에 들어가지 않도록 막습니다. 편성·보유 체크·저장한 파티는 이 브라우저(localStorage)에 남습니다. 예시 버튼은 공식 추천이 아니라 역할 4칸을 채운 참고용입니다.</p>
       </section>
 
-      <section class="card">
+      <section class="card" data-coupon-card data-coupon-expiry="2026-12-22T00:59+09:00">
         <div class="card-head">
-          <h3><svg class="icon" aria-hidden="true"><use href="#i-copy"></use></svg>활성 쿠폰</h3>
-          <span class="pill pill--gold">12/22 마감</span>
+          <h3><svg class="icon" aria-hidden="true"><use href="#i-copy"></use></svg><span data-coupon-title>활성 쿠폰</span></h3>
+          <span class="pill pill--gold" data-coupon-pill>12/22 마감</span>
         </div>
-        <button type="button" class="coupon-code" onclick="copyText('SILVERPALACE1214', '쿠폰 코드 SILVERPALACE1214를 복사했습니다.')">
+        <button type="button" class="coupon-code" data-coupon-copy onclick="copyText('SILVERPALACE1214', '쿠폰 코드 SILVERPALACE1214를 복사했습니다.')">
           <span class="mono">SILVERPALACE1214</span>
           <span class="coupon-copy">복사</span>
         </button>
-        <p class="card-note">2026년 12월 22일 00:59(KST)까지 · 캐릭터당 1회 · 보상은 우편함에서 30일 안에 받아야 합니다.</p>
+        <p class="card-note" data-coupon-note>2026년 12월 22일 00:59(KST)까지 · 캐릭터당 1회 · 보상은 우편함에서 30일 안에 받아야 합니다.</p>
       </section>
 
       <section class="card">
@@ -4047,6 +4051,48 @@ openTabFromLocation();
 window.addEventListener("hashchange", () => { openTabFromLocation(); applySquadFromHash(); });
 updateKstResetClock();
 setInterval(updateKstResetClock, 1000);
+
+/* 062-A: 쿠폰 만료 강등 — 정적 카드가 만료 뒤에도 '활성 쿠폰'으로 남지 않게 합니다.
+   판정 경계는 공유 데이터(classifyCodeStatus)·auto_refresh 와 같은 만료 시각 정각입니다.
+   페이지를 열어 둔 채 경계를 넘어도 타이머로 그 자리에서 강등합니다. */
+function applyCouponExpiry(nowMs) {
+  const now = typeof nowMs === "number" ? nowMs : Date.now();
+  let nextMs = null;
+  document.querySelectorAll("[data-coupon-card]").forEach(card => {
+    const expiryMs = Date.parse(card.getAttribute("data-coupon-expiry") || "");
+    if (!isFinite(expiryMs)) return;
+    if (now < expiryMs) { nextMs = nextMs === null ? expiryMs : Math.min(nextMs, expiryMs); return; }
+    if (card.classList.contains("is-expired")) return;
+    card.classList.add("is-expired");
+    const title = card.querySelector("[data-coupon-title]");
+    if (title) title.textContent = title.textContent.replace("활성 쿠폰", "만료 쿠폰").replace(/^쿠폰$/, "쿠폰 (만료)");
+    const pill = card.querySelector("[data-coupon-pill]");
+    if (pill) pill.textContent = "만료됨";
+    card.querySelectorAll("[data-coupon-copy]").forEach(btn => {
+      btn.disabled = true;
+      btn.removeAttribute("onclick");
+      const label = btn.querySelector(".coupon-copy");
+      if (label) label.textContent = "만료";
+      else btn.textContent = "만료";
+    });
+    const note = card.querySelector("[data-coupon-note]");
+    if (note && note.textContent.indexOf("더 이상 입력할 수 없습니다") === -1) {
+      note.textContent += " 기한이 지나 더 이상 입력할 수 없습니다.";
+    }
+  });
+  if (nextMs === null) {
+    document.querySelectorAll("[data-coupon-chip]").forEach(chip => {
+      chip.textContent = chip.textContent.replace("쿠폰 SILVERPALACE1214", "쿠폰 SILVERPALACE1214 (만료)");
+    });
+  }
+  return nextMs;
+}
+(function scheduleCouponExpiry() {
+  const nextMs = applyCouponExpiry();
+  if (nextMs !== null) {
+    setTimeout(scheduleCouponExpiry, Math.min(nextMs - Date.now() + 50, 2147483647));
+  }
+})();
 
 /* defer 로 도착한 캐릭터 아이콘 반영 (실패 시 자체 제작 초상 폴백 유지) */
 document.addEventListener("DOMContentLoaded", function () {

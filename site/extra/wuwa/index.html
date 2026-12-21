@@ -598,6 +598,8 @@
   .nx-intro-more summary { cursor: pointer; font-size: 12px; font-weight: 700; color: var(--text-3, #666); padding-block: 4px; }
   .nx-intro-more summary:hover { color: var(--text-2, #444); }
   .nx-intro-more > p { margin: 4px 0 0; font-size: 12.5px; line-height: 1.65; color: var(--text-2, #444); }
+  /* 062-C 밝은 테마 대비: 티어 t1 파스텔(1.27) → AA */
+  html[data-theme="light"] .wu-tier.t1 { color: #0e7490; border-color: rgba(14, 116, 144, .4); }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -777,7 +779,7 @@
       <!-- ======================================================== 초보 가이드 (052-B) -->
       <section class="nx-panel" id="panel-guide" role="tabpanel" aria-labelledby="tab-guide" hidden>
         <div class="nx-card">
-          <div class="nx-ch"><h2>초보 가이드 · 시작 순서</h2><small>시작 순서 · 첫 주 · 파티/빌드 · 루틴 동선</small><span class="nx-sp">스토리 먼저</span></div>
+          <div class="nx-ch"><h2>초보 가이드 · 시작 순서</h2><small>시작 순서 · 첫 주 · 파티/빌드 · 루틴 · 실수 점검</small><span class="nx-sp">스토리 먼저</span></div>
           <div class="nx-cb">
             <ol class="wu-steps">
               <li><strong>메인 스토리를 먼저 밉니다.</strong> 연동 레벨이 오를수록 일일 활동·테이싯 필드·역경의 탑 같은 시스템이 차례로 열리므로, 곁가지 탐색보다 스토리 진행이 초반 성장 속도를 결정합니다.</li>
@@ -847,7 +849,25 @@
             <p class="wu-note">출처 — 공개 초보·루틴 가이드를 참고해 자체 문장으로 정리했습니다: <a href="https://wutheringwaves.party/ko/guides/beginner-guide/" target="_blank" rel="noopener">명조 필드 가이드 초보자 가이드</a> · <a href="https://wutheringwaves.party/ko/guides/daily-weekly-routine/" target="_blank" rel="noopener">일일·주간 루틴</a> · <a href="https://ntgame.com/en/wutheringwaves/beginner/" target="_blank" rel="noopener">NTGame Beginner's Guide</a>. 수치·해금 조건은 게임 내 가이드북 표기가 우선합니다.</p>
           </div>
         </div>
-      </section>
+              <!-- 062-D 자주 하는 실수 · 막혔을 때 -->
+        <div class="nx-card">
+          <div class="nx-ch"><h2>자주 하는 실수 · 막혔을 때</h2><span class="nx-sp">증상부터 점검</span></div>
+          <div class="nx-cb">
+            <div class="nx-table-wrap">
+              <table class="wu-table">
+                <thead><tr><th>증상</th><th>먼저 확인할 것</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>보스가 안 죽어요</strong></td><td>에코 부옵션보다 메인 딜러의 레벨·무기·포르테가 먼저입니다. 서브 딜러 반주 스킬을 메인 딜러가 변주 스킬로 받는 교체 순서인지, 에코 세트 효과와 주옵션이 맞는지 확인하세요.</td></tr>
+                  <tr><td><strong>파티가 자꾸 죽어요</strong></td><td>회피와 교체 타이밍, 서포터의 공명 효율이 부족해 회복·버프가 늦게 도는 경우가 많습니다. 서포터 육성을 방치하지 않았는지 보세요.</td></tr>
+                  <tr><td><strong>웨이브플레이트가 늘 모자라요</strong></td><td>상한까지 방치해 회복을 버리고 있지 않은지, 에코 필드에 몰아 쓰느라 돌파·스킬 재료를 굶기고 있지 않은지 점검하세요. 부족한 재료 순서가 우선입니다.</td></tr>
+                  <tr><td><strong>뽑기 재화가 새는 느낌이에요</strong></td><td>초보자 튜닝·상시와 기간 한정 튜닝을 구분하세요. 무기 튜닝은 주력 공명자가 확정된 뒤에, 천장·이월 조건은 게임 내 튜닝 화면 표기를 확인하고 결정합니다.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="wu-note">막혔을 때 새 캐릭터를 뽑기 전에, <strong>지금 파티의 육성 순서와 교체 순서</strong>부터 점검하는 편이 대부분 빠릅니다.</p>
+          </div>
+        </div>
+</section>
 
       <!-- ======================================================== 역경의 탑 -->
       <section class="nx-panel" id="panel-tower" role="tabpanel" aria-labelledby="tab-tower" hidden>
@@ -915,12 +935,12 @@
                 </tbody>
               </table>
             </div>
-            <p class="wu-note">
+            <details class="nx-note-more"><summary>심경(하자드) 구역은 층마다 최대 3개의 문장(… 자세히</summary><p class="wu-note">
               심경(하자드) 구역은 <strong>층마다 최대 3개의 문장(크레스트)</strong>을 주고, 클리어 1개 + 남은 시간 조건 2개로 나뉩니다.
               한 사이클에 36개까지 모을 수 있고, 문장은 <strong>역경 상점</strong>에서 프리미엄 튜너·환상 잔향 등으로 교환합니다.
               2.6에서 3·4층이 추가되면서 만점 조건이 100 별의 소리 + 셸 코인 100,000 + 하자드 기록 240으로 늘었습니다.
               이번 사이클 다음 초기화는 <strong>2027-01-04 05:00(KST)</strong>입니다.
-            </p>
+            </p></details>
           </div>
         </div>
 
