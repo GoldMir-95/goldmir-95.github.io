@@ -1257,3 +1257,49 @@ html[data-theme="light"] .nx-meter-bar { background: rgba(15, 23, 42, 0.1); }
 /* 상태 태그 파스텔 글자(흰 배경 1.52/1.67) → 밝은 테마에서만 AA */
 html[data-theme="light"] .nx-tag--ok { color: #047857; }
 html[data-theme="light"] .nx-tag--wait { color: #92400e; }
+
+/* ===== 063-B 허브 공통 밝은 심플 후속 =====
+   060 공통 레이어 뒤에도 호버 면(rgba(255,255,255,.04~.06))은 밝은 배경에서
+   보이지 않고, 메가메뉴·드로어 그림자는 다크용 검은 그림자 그대로였습니다.
+   첫 화면 배너도 여백이 커서 핵심 카드가 아래로 밀렸습니다. */
+html[data-theme="light"] .nx-games a:hover,
+html[data-theme="light"] .nx-mega-btn:hover,
+html[data-theme="light"] .nx-mega-list a:hover,
+html[data-theme="light"] .nx-lang-menu a:hover,
+html[data-theme="light"] .nx-tab:hover,
+html[data-theme="light"] .nx-seg button:hover,
+html[data-theme="light"] .nx-linklist a:hover,
+html[data-theme="light"] .nx-mega-mine-item:hover,
+html[data-theme="light"] .nx-table tbody tr:hover {
+  background: color-mix(in srgb, var(--text, #0f172a) 5%, transparent);
+}
+html[data-theme="light"] .nx-mega-mine-item { background: #ffffff; }
+html[data-theme="light"] .nx-seg { background: #ffffff; }
+html[data-theme="light"] .nx-tag { background: var(--panel-2, #f4f6f9); }
+html[data-theme="light"] .nx-mega-panel,
+html[data-theme="light"] .nx-lang-menu {
+  background: #ffffff;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06), 0 24px 48px -24px rgba(15, 23, 42, 0.28);
+}
+@media (max-width: 1100px) {
+  html[data-theme="light"] .nx-games {
+    background: #ffffff;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05), 0 20px 40px -20px rgba(15, 23, 42, 0.25);
+  }
+}
+/* 첫 화면 압축: 배너 여백·KPI 간격을 줄여 본문 카드가 위로 올라오게 */
+.nx-strip-inner { padding: 20px 0 16px; }
+.nx-kpis { margin-top: 12px; }
+.nx-layout { padding: 16px 0 36px; }
+/* 체크리스트 설명은 두 줄까지만 (제목·체크 상태는 그대로) */
+.nx-check span {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+@media (max-width: 640px) {
+  .nx-strip-inner { padding: 16px 0 12px; }
+  .nx-layout { padding: 12px 0 32px; }
+  .nx-comments { margin-top: 20px; padding: 20px 0 28px; }
+}

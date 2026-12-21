@@ -53,7 +53,7 @@
     --bg: #f5f6fc; --bg-2: #eceefa; --panel: #ffffff; --panel-2: #f7f8ff; --panel-3: #eceffb;
     --line: rgba(20, 30, 70, 0.1); --line-2: rgba(20, 30, 70, 0.2);
     --text: #101733; --text-2: #4b557a; --text-3: #646c86;
-    --gold: #9a6b00; --gold-2: #6d4c00; --gold-soft: rgba(154, 107, 0, 0.12);
+    --gold: #8a5f00; /* 063-B: bg 대비 4.35 → 5.24 */ --gold-2: #6d4c00; --gold-soft: rgba(154, 107, 0, 0.12);
     --coral: #d32b52; --coral-soft: rgba(211, 43, 82, 0.1);
     --cyan: #087b8c; --cyan-soft: rgba(8, 123, 140, 0.1);
     --green: #11774f;
@@ -697,7 +697,7 @@
     <!-- 초보 가이드 (060-D) -->
     <section class="view" id="view-guide" role="tabpanel" aria-labelledby="tab-guide" hidden>
       <div class="card">
-        <div class="card-head"><h2>초보 가이드 · 시작 순서</h2><span class="hint">요약 카드만 · 자세한 수치는 각 탭에서</span></div>
+        <div class="card-head"><h2>초보 가이드 · 시작 순서</h2><span class="hint">요약 카드만 · 자세한 수치는 각 탭에서 · 실수 점검 포함</span></div>
         <div class="gd-grid">
           <div class="gd-tip"><b><em>1</em> 싱글·더블부터 정하기</b><p>형식에 따라 강한 포켓몬과 선출이 다릅니다. 랭킹 탭 상단에서 형식을 먼저 맞추세요.</p></div>
           <div class="gd-tip"><b><em>2</em> 타입 상성 익히기</b><p>약점을 찌르는 게 배틀의 절반입니다. 헷갈리면 타입 상성 탭 계산기로 바로 확인하세요.</p></div>
@@ -738,6 +738,17 @@
           <div class="gd-tip"><b>마지막 한 마리 계산</b><p>남은 포켓몬끼리의 상성을 미리 세어 두면, 희생시킬 순서가 보입니다.</p></div>
         </div>
         <p class="gd-src">출처 — 공개 정보를 참고해 자체 문장으로 정리했습니다: <a href="https://champions-helper.com/battle-data/" target="_blank" rel="noopener">Champions Helper 배틀 데이터</a> · <a href="https://poch.ms/ko/stats" target="_blank" rel="noopener">poch.ms 통계</a> · <a href="https://pokeapi.co/" target="_blank" rel="noopener">PokeAPI</a>. 채용률·순위 기준 시즌과 표본은 각 탭 표기를 따릅니다.</p>
+      </div>
+      <!-- 063-D 자주 하는 실수 · 막혔을 때 -->
+      <div class="card">
+        <div class="card-head"><h2>자주 하는 실수 · 막혔을 때</h2><span class="hint">증상부터 점검</span></div>
+        <div class="gd-grid">
+          <div class="gd-tip"><b>선봉부터 밀려요</b><p>형식(싱글·더블)이 랭킹 탭과 맞는지, 상대 팀을 보고 선출했는지 확인하세요. 첫 턴 상성이 흐름을 정합니다.</p></div>
+          <div class="gd-tip"><b>약점을 계속 찔려요</b><p>파티 전원이 같은 타입에 약하거나 교체 받을 자리가 없는 경우입니다. 배틀팀 탭 약점 체크로 겹침부터 보세요.</p></div>
+          <div class="gd-tip"><b>항상 후공이에요</b><p>빠른 포켓몬·속도 조절 수단이 없거나 우선도 기술을 놓친 경우입니다. 선공 수단을 하나는 넣으세요.</p></div>
+          <div class="gd-tip"><b>상대 세팅을 못 읽어요</b><p>사용률 1순위 도구·기술이 기본형입니다. 예상이 되면 교체 판단이 쉬워집니다.</p></div>
+        </div>
+        <p class="gd-src">출처 — 위 실전 팁과 같은 공개 정보를 참고해 자체 문장으로 정리했습니다: <a href="https://champions-helper.com/battle-data/" target="_blank" rel="noopener">Champions Helper 배틀 데이터</a> · <a href="https://pokeapi.co/" target="_blank" rel="noopener">PokeAPI</a>. 채용률·순위 기준은 각 탭 표기를 따릅니다.</p>
       </div>
     </section>
     <!-- 정적 사전 렌더링(047-A 확대): 빌드가 요약+도구 목록으로 치환합니다. JS는 이 섹션을 건드리지 않습니다. -->

@@ -244,7 +244,7 @@ def run() -> tuple[list[str], int, dict]:
        f"[D] JSON-LD 가 이미 만료된 REDVELVETFR1 을 확인된 활성 코드처럼 나열합니다: {active_sentence[:220]}")
     ok("SILVERPALACE1214" in active_sentence and "GENSHINGIFT" in active_sentence,
        "[D] JSON-LD 활성 나열에 아직 유효한 코드가 빠졌습니다")
-    ok("기한이 지난 코드" in faq_text and "만료 코드 탭" in faq_text and "2026-12-17 09:20" in faq_text,
+    ok("기한이 지난 코드" in faq_text and "만료 코드 탭" in faq_text and "2026-12-21 14:12" in faq_text,
        "[D] JSON-LD 에 점검 시점·기한 경과 코드의 만료 코드 탭 이동 안내가 없습니다")
     ok(("기한이 지나는 순간" in faq_text) or ("기한이 지나는" in faq_text),
        "[D] JSON-LD 가 기한이 지나는 순간의 자동 재판정을 안내하지 않습니다")
@@ -259,7 +259,7 @@ def run() -> tuple[list[str], int, dict]:
     for expired_code in ("REDVELVETFR1", "2026HYFXOXO", "POYMANSXF877"):
         ok(expired_code not in head_part,
            f"[D] noscript 주요 코드 목록에 이미 만료된 {expired_code} 가 남아 있습니다: {head_part[:200]}")
-    ok("2026-12-17 09:20" in nos_text, "[D] noscript 에 점검 시점 기준 표기가 없습니다")
+    ok("2026-12-21 14:12" in nos_text, "[D] noscript 에 점검 시점 기준 표기가 없습니다")
     ok("만료" in nos_text and "만료 코드 탭" in nos_text,
        "[D] noscript 에 기한 경과 코드의 만료 코드 탭 이동 안내가 없습니다")
 
@@ -268,7 +268,7 @@ def run() -> tuple[list[str], int, dict]:
     screen_text = re.sub(r"<[^>]+>", "", html)
     ok("기한이 지나는 순간" in screen_text and "타이머" in screen_text,
        "[D] 화면 안내에 기한이 지나는 순간의 타이머 재판정 문구가 없습니다")
-    ok("2026-12-17 09:20" in screen_text, "[D] 화면에 점검 시각 표기가 없습니다")
+    ok("2026-12-21 14:12" in screen_text, "[D] 화면에 점검 시각 표기가 없습니다")
 
     return problems, checks, facts
 

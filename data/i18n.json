@@ -1674,9 +1674,44 @@
       "zh-Hant": "查看全部指南"
     },
     "meta.guides.desc": {
-      "ko": "실버 팰리스·아난타·팰월드 모바일·PUBG: DED.NET·GTA 6 가이드 모음. 출시일, 캐릭터, 전투·피해 계산, 지도 이용법을 출처와 함께 정리했습니다.",
-      "en": "Guides for Silver Palace, ANANTA, Palworld Mobile, PUBG: DED.NET and GTA 6 — release dates, characters, combat maths and maps, each with sources.",
-      "zh-Hant": "《白銀之城》、《無限大》、《幻獸帕魯 Mobile》、《PUBG: DED.NET》與《GTA 6》指南整理：上市日、角色、戰鬥計算與地圖，皆附來源。"
+      "ko": "실버 팰리스·아난타·GTA 6 공략 가이드 모음. 초보 육성·리세마라·파티 조합·보스 공략·출시일 정보를 출처와 확인일과 함께 짧게 정리했습니다.",
+      "en": "Silver Palace, ANANTA and GTA 6 guides: beginner progression, reroll, party builds, boss guides and release dates, each with sources and verification dates.",
+      "zh-Hant": "《白銀之城》、《無限大》與《GTA 6》攻略指南：新手養成、首抽、隊伍搭配、首領攻略與上市日，皆附來源與查核日期。"
+    },
+    "meta.guides.title": {
+      "ko": "게임 공략 가이드 | 실버 팰리스·아난타·GTA 6",
+      "en": "Game guides | Silver Palace, ANANTA & GTA 6",
+      "zh-Hant": "遊戲攻略指南 | 白銀之城・無限大・GTA 6"
+    },
+    "guides.index_faq.1.q": {
+      "ko": "어떤 게임 가이드가 있나요?",
+      "en": "Which games have guides?",
+      "zh-Hant": "有哪些遊戲的指南？"
+    },
+    "guides.index_faq.1.a": {
+      "ko": "실버 팰리스 공략이 가장 많고, 아난타와 GTA 6, 2027년 신작 비교 글도 있습니다. 위 게임 이름을 누르면 해당 허브로 이동합니다.",
+      "en": "Most guides cover Silver Palace, with ANANTA, GTA 6 and a 2027 new-release comparison as well. Tap a game name above to open its hub.",
+      "zh-Hant": "以《白銀之城》攻略最多，也有《無限大》、《GTA 6》與 2027 新作比較。點上方遊戲名稱可前往該遊戲中心。"
+    },
+    "guides.index_faq.2.q": {
+      "ko": "가이드 내용은 믿을 수 있나요?",
+      "en": "Can I trust these guides?",
+      "zh-Hant": "指南內容可信嗎？"
+    },
+    "guides.index_faq.2.a": {
+      "ko": "모든 글에 출처와 확인일을 붙이고, 확인되지 않은 내용은 미확인으로 구분합니다. 패치가 바뀌면 수정일을 갱신합니다.",
+      "en": "Every guide lists its sources and verification date, and unconfirmed details are marked as such. Updated dates change when patches do.",
+      "zh-Hant": "每篇皆附來源與查核日期，未確認內容會明確標示。版本更新時也會更新修改日期。"
+    },
+    "guides.index_faq.3.q": {
+      "ko": "리딤 코드와 패치 일정은 어디서 보나요?",
+      "en": "Where are redeem codes and patch schedules?",
+      "zh-Hant": "兌換碼與更新行程在哪裡看？"
+    },
+    "guides.index_faq.3.a": {
+      "ko": "리딤 코드 센터에서 게임별 쿠폰을, 게임 캘린더에서 패치·점검·만료 일정을, 업데이트 피드에서 최신 패치 소식을 확인할 수 있습니다.",
+      "en": "Use the Redeem Code Center for coupons, the Game Calendar for patch and expiry dates, and the Update Feed for the latest patch news.",
+      "zh-Hant": "兌換碼中心可查各遊戲優惠碼，遊戲行事曆可查更新與到期日，更新動態可看最新版本消息。"
     },
     "search.kind.guide": {
       "ko": "가이드",
@@ -2314,9 +2349,9 @@
       "zh-Hant": "新楓之谷"
     },
     "hub.maplestory.release": {
-      "ko": "1.2.422 · 2026 겨울 업데이트 기준",
-      "en": "Based on 1.2.422 · 2026 winter update",
-      "zh-Hant": "資料依據 1.2.422 · 2026 冬季更新"
+      "ko": "현재 1.2.422(2) · 수치 1.2.421 기준",
+      "en": "Current 1.2.422(2) · data based on 1.2.421",
+      "zh-Hant": "目前 1.2.422(2) · 資料依據 1.2.421"
     },
     "hub.maplestory.card": {
       "ko": "직업 15개 코강·6차 HEXA 우선순위 · 주간 보스 결정석 계산기 · 스타포스 기대비용 계산기",

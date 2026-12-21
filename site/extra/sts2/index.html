@@ -66,7 +66,7 @@
     --text: #1d1410;
     --text-2: #56463d;
     --text-3: #76655c;
-    --gold: #a8641a;
+    --gold: #97590f; /* 063-B: bg 대비 4.25 → 5.10 */
     --gold-2: #8a4b0d;
     --gold-soft: rgba(168, 100, 26, 0.1);
     --rose: #b23a2c;
@@ -397,6 +397,18 @@
   .nx-intro-more > p { margin: 4px 0 0; font-size: 12.5px; line-height: 1.65; color: var(--text-2, #444); }
   .st-char-img { width: 88%; height: 88%; object-fit: contain; }
   .st-char-img.is-broken { display: none; }
+
+  /* 063-B 밝은 심플 후속: 스토어 링크·타이틀판이 다크 그라데이션 고정이라
+     밝은 테마에서 어두운 판 위에 어두운 글자가 얹혔습니다. 밝은 면으로 교체. */
+  html[data-theme="light"] .st-store-link {
+    background: radial-gradient(120% 90% at 20% -10%, color-mix(in srgb, var(--gold) 14%, transparent), transparent 62%),
+      linear-gradient(160deg, #ffffff, var(--panel-2) 82%);
+  }
+  html[data-theme="light"] .st-titleplate {
+    background: radial-gradient(120% 90% at 24% -10%, color-mix(in srgb, var(--gold) 18%, transparent), transparent 64%),
+      linear-gradient(160deg, #ffffff, var(--panel-2) 84%);
+  }
+  html[data-theme="light"] .st-titleplate-mark { color: var(--gold-2); }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
