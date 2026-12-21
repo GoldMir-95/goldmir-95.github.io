@@ -6,6 +6,7 @@ quickjs와 esprima는 이 저장소의 의존성이 아닙니다. 검증할 때�
 """
 from __future__ import annotations
 
+import datetime
 import json
 import pathlib
 import re
@@ -4342,6 +4343,38 @@ def run_homeflow_069e() -> int:
     if after.get("events", {}).get("label") != "오늘 일정 2":
         problems.append(f"069-E 다음 날 오늘 일정 칩 오류: {after.get('events')}")
 
+    # 2.5) 다음 시간 경계 — 마감 · 24시간 진입 · KST 자정 · 숙제 초기화
+    def next_at(now_iso, pl=None, used=None, reset_hours=None):
+        opts = {"now": now_iso, "used": used or {}, "resetHours": reset_hours or []}
+        raw = ctx.eval("JSON.stringify(window.NEXA_HOME.nextRefreshTime(%s, %s))" % (
+            json.dumps(payload if pl is None else pl, ensure_ascii=False),
+            json.dumps(opts, ensure_ascii=False)))
+        return json.loads(raw)
+
+    def epoch_ms(iso):
+        return int(datetime.datetime.fromisoformat(iso).timestamp() * 1000)
+
+    empty_pl = {"codes": [], "events": [], "news": [], "tasks": {}, "taskDefault": []}
+    boundary_cases = [
+        ("24시간 진입 경계", next_at("2026-12-21T00:58:59+09:00"), epoch_ms("2026-12-21T00:59:00+09:00")),
+        ("KST 자정", next_at("2026-12-21T12:00:00+09:00"), epoch_ms("2026-12-22T00:00:00+09:00")),
+        ("정확 만료", next_at("2026-12-22T00:00:00+09:00"), epoch_ms("2026-12-22T00:59:00+09:00")),
+        ("만료 뒤 다음 자정", next_at("2026-12-22T00:59:00+09:00"), epoch_ms("2026-12-23T00:00:00+09:00")),
+        ("사용 완료 쿠폰 제외", next_at("2026-12-22T00:00:00+09:00", used={"silver:SILVERPALACE1214": True}),
+         epoch_ms("2026-12-23T00:00:00+09:00")),
+        ("숙제 5시 초기화", next_at("2026-12-22T00:00:01+09:00", pl=empty_pl, reset_hours=[5]),
+         epoch_ms("2026-12-22T05:00:00+09:00")),
+        ("지난 경계는 건너뜀", next_at("2026-12-22T05:00:00+09:00", pl=empty_pl, reset_hours=[5]),
+         epoch_ms("2026-12-23T00:00:00+09:00")),
+        ("날짜만 쿠폰 자정 만료", next_at("2026-12-21T22:00:00+09:00", pl={"codes": [["genshin", "genshin", "X", "2026-12-21", "official"]]}),
+         epoch_ms("2026-12-22T00:00:00+09:00")),
+        ("만료 1초 전", next_at("2026-12-22T00:58:59+09:00", pl={"codes": [["silver", "silver-palace", "SILVERPALACE1214", "2026-12-22T00:59", "official"]]}),
+         epoch_ms("2026-12-22T00:59:00+09:00")),
+    ]
+    for label, got, exp in boundary_cases:
+        if got != exp:
+            problems.append(f"069-E 다음 경계({label}) 오류: got={got} expected={exp}")
+
     # 3) 검색 개인화 rank + 최근 검색어 저장/삭제/초기화
     sctx = quickjs.Context()
     sctx.eval(PRELUDE)
@@ -4397,7 +4430,8 @@ def run_homeflow_069e() -> int:
         if needle not in search_src:
             problems.append(f"069-E search.js 에 {needle} 누락")
     home_src = (JS / "nexa-homeflow.js").read_text(encoding="utf-8")
-    for needle in ("pageshow", "visibilitychange", "focus", "nexasync:change", "storage", "nexa:favs"):
+    for needle in ("pageshow", "visibilitychange", "focus", "nexasync:change", "storage", "nexa:favs",
+                   "nextRefreshTime", "__NEXATODAY__", "2147483647", "setTimeout", "clearTimeout"):
         if needle not in home_src:
             problems.append(f"069-E nexa-homeflow.js 에 {needle} 누락")
 

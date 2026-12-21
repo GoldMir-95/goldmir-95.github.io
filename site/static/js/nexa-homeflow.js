@@ -24,6 +24,7 @@
   var MAX_RANK = 5;
   var KST_OFFSET_MS = 9 * 3600000;
   var DAY_MS = 86400000;
+  var MAX_TIMER_DELAY = 2147483647; /* setTimeout 상한(브라우저 32비트) */
 
   function esc(value) {
     return String(value === null || value === undefined ? "" : value)
@@ -129,6 +130,62 @@
   }
   function fill(tpl, n) { return String(tpl === null || tpl === undefined ? "" : tpl).replace("{n}", String(n)); }
 
+  /* ---------- 순수 함수 ③ 다음 시간 경계 ----------
+     홈을 열어 둔 채 시각이 지나도 타일·빠른 칩이 따라오도록 가장 가까운 경계를 계산합니다.
+     · 정확 만료 시각(end)          — 그 순간부터 만료
+     · 24시간 진입 경계(end - 24h)   — 남은 시간이 24시간 이하가 되어 칩 집계에 들어오는 시각
+     · KST 자정                      — 날짜만 있는 쿠폰 만료 · 오늘 날짜 변경
+     · 숙제 일일 초기화 시각(opts.resetHours) — 남은 숙제 숫자가 바뀌는 시각 */
+  function kstDayStartMs(ms) {
+    return Math.floor((ms + KST_OFFSET_MS) / DAY_MS) * DAY_MS - KST_OFFSET_MS;
+  }
+  function nextKstMidnight(ms) {
+    return kstDayStartMs(ms) + DAY_MS;
+  }
+  function nextKstHour(ms, hour) {
+    var h = Number(hour);
+    if (!isFinite(h) || h < 0 || h >= 24) return null;
+    var d = new Date(ms + KST_OFFSET_MS);
+    var candidate = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), Math.floor(h), 0, 0, 0) - KST_OFFSET_MS;
+    while (candidate <= ms) candidate += DAY_MS;
+    return candidate;
+  }
+  function nextRefreshTime(payload, opts) {
+    var o = opts || {};
+    var nowMs = o.now !== undefined ? new Date(o.now).getTime() : Date.now();
+    if (!isFinite(nowMs)) return null;
+    var data = payload || {};
+    var used = o.used || {};
+    var next = null;
+    function consider(ms) {
+      if (ms === null || ms === undefined || !isFinite(ms)) return;
+      if (ms > nowMs && (next === null || ms < next)) next = ms;
+    }
+    if (Array.isArray(data.codes)) {
+      data.codes.forEach(function (row) {
+        if (!Array.isArray(row)) return;
+        var g = String(row[0] || ""), code = String(row[2] || "");
+        var status = String(row[4] || "");
+        if (status !== "official" || !code) return;
+        if (used[g + ":" + code]) return;
+        var end = parseEnd(row[3]);
+        if (!end) return;
+        if (end.exact !== null) {
+          consider(end.exact);
+          consider(end.exact - DAY_MS);
+        } else if (end.date) {
+          /* 날짜만 있는 쿠폰은 그날이 끝나는 다음 KST 00:00 에 만료됩니다. */
+          var parts = end.date.split("-");
+          var endOfDay = Date.UTC(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2])) + DAY_MS - KST_OFFSET_MS;
+          consider(endOfDay);
+        }
+      });
+    }
+    consider(nextKstMidnight(nowMs));
+    (o.resetHours || []).forEach(function (hour) { consider(nextKstHour(nowMs, hour)); });
+    return next;
+  }
+
   function buildChips(payload, opts) {
     var o = opts || {};
     var nowMs = o.now !== undefined ? new Date(o.now).getTime() : Date.now();
@@ -224,6 +281,7 @@
     buildRanking: buildRanking,
     buildChips: buildChips,
     parseEnd: parseEnd,
+    nextRefreshTime: nextRefreshTime,
     favSlugs: favSlugs,
     visitedList: visitedList,
     refresh: null
@@ -380,18 +438,21 @@
     return { count: /^\d+$/.test(text) ? parseInt(text, 10) : 0 };
   }
 
-  function renderQuickChips() {
+  function currentPayload() {
+    var dataEl = document.querySelector("[data-today-data]");
+    if (!dataEl) return null;
+    try { return JSON.parse(dataEl.textContent || dataEl.innerHTML || "null"); }
+    catch (error) { return null; }
+  }
+
+  function renderQuickChips(nowDate) {
     var box = rootEl.querySelector("[data-hf-chips]");
     if (!box) return;
-    var payload = null;
-    var dataEl = document.querySelector("[data-today-data]");
-    if (dataEl) {
-      try { payload = JSON.parse(dataEl.textContent || dataEl.innerHTML || "null"); }
-      catch (error) { payload = null; }
-    }
+    var payload = currentPayload();
     if (!payload) { box.hidden = true; return; }
+    var now = nowDate instanceof Date ? nowDate : new Date();
     var chips = buildChips(payload, {
-      favSlugs: favSlugs(), used: readMap(USED_KEY), tasks: tasksInfo(), now: new Date(),
+      favSlugs: favSlugs(), used: readMap(USED_KEY), tasks: tasksInfo(), now: now,
       href: hrefs,
       labels: { coupon: labels.coupon, events: labels.events, ongoing: labels.ongoing,
                 news: labels.news, tasks: labels.tasks }
@@ -402,10 +463,98 @@
     box.hidden = chips.length === 0;
   }
 
+  /* 오늘 타일(today.js)을 먼저 다시 계산합니다 — tasksInfo()가 타일의 숫자를 읽으므로
+     칩(renderQuickChips)보다 반드시 앞서야 합니다. */
+  function refreshTodayTiles(nowDate) {
+    var api = global.__NEXATODAY__;
+    if (api && typeof api.apply === "function") {
+      try { api.apply(nowDate instanceof Date ? nowDate : new Date()); return true; }
+      catch (error) {}
+    }
+    try {
+      if (document.dispatchEvent) {
+        var event;
+        try { event = new CustomEvent("nexa:today"); }
+        catch (error) { event = document.createEvent("Event"); event.initEvent("nexa:today", false, false); }
+        document.dispatchEvent(event);
+      }
+    } catch (error) {}
+    return false;
+  }
+
+  /* 숙제 일일 초기화 시각 — today.js 와 같은 게임별 초기화 시각을 씁니다. */
+  function taskResetHours(payload) {
+    var out = [], seen = {};
+    var tasks = payload && payload.tasks;
+    if (!tasks || typeof tasks !== "object") return out;
+    var store = readMap(TASKS_KEY);
+    var api = global.__NEXATODAY__;
+    Object.keys(tasks).forEach(function (slug) {
+      var hour = 5;
+      if (api && typeof api.resetHourForGame === "function") {
+        try { hour = Number(api.resetHourForGame(slug, store)); } catch (error) { hour = 5; }
+      } else if (slug === "lol" || slug === "tft") {
+        hour = 0;
+      }
+      if (isFinite(hour) && hour >= 0 && hour < 24 && !seen[hour]) { seen[hour] = true; out.push(hour); }
+    });
+    return out;
+  }
+
+  /* ---------- 시간 경계 타이머 ----------
+     홈을 열어 둔 채 다음 마감·24시간 진입·KST 자정(·숙제 초기화)을 지나면
+     단일 setTimeout 로 오늘 타일 → 빠른 칩 순서로 다시 계산합니다.
+     32비트 상한(2147483647ms)을 넘는 간격은 상한만큼 끊어 재예약합니다. */
+  var refreshTimer = null;
+  var refreshTarget = null;
+
+  function armRefreshTimer(target, nowMs) {
+    if (refreshTimer !== null && typeof global.clearTimeout === "function") global.clearTimeout(refreshTimer);
+    refreshTimer = null;
+    refreshTarget = null;
+    if (target === null || target === undefined || !isFinite(target) || typeof global.setTimeout !== "function") return null;
+    var remaining = target - nowMs;
+    if (!isFinite(remaining) || remaining < 0) remaining = 0;
+    if (remaining > MAX_TIMER_DELAY) remaining = MAX_TIMER_DELAY;
+    refreshTarget = target;
+    refreshTimer = global.setTimeout(onRefreshTimer, remaining);
+    return remaining;
+  }
+
+  function scheduleRefreshTimer(nowMs) {
+    var now = isFinite(nowMs) ? Number(nowMs) : Date.now();
+    var payload = currentPayload();
+    if (!payload) return armRefreshTimer(null, now);
+    var next = nextRefreshTime(payload, {
+      now: now,
+      used: readMap(USED_KEY),
+      resetHours: taskResetHours(payload)
+    });
+    return armRefreshTimer(next, now);
+  }
+
+  function onRefreshTimer() {
+    refreshTimer = null;
+    var nowMs = Date.now();
+    if (refreshTarget !== null && nowMs < refreshTarget) {
+      /* 상한 분할 등으로 경계 전에 깨어났으면 남은 시간만큼 다시 겁니다. */
+      var target = refreshTarget;
+      refreshTarget = null;
+      armRefreshTimer(target, nowMs);
+      return;
+    }
+    refreshTarget = null;
+    var nowDate = new Date(nowMs);
+    refreshTodayTiles(nowDate); /* ① 오늘 타일 먼저 */
+    renderQuickChips(nowDate);  /* ② 타일 숫자를 읽어 칩 재계산 */
+    scheduleRefreshTimer(nowMs);
+  }
+
   function refresh() {
     renderRanking();
     syncGamesFirst();
     renderQuickChips();
+    scheduleRefreshTimer(Date.now());
   }
   global.NEXA_HOME.refresh = refresh;
 
@@ -428,7 +577,10 @@
     }
     if (document.addEventListener) {
       document.addEventListener("visibilitychange", onVisible);
-      document.addEventListener("nexa:today", renderQuickChips);
+      document.addEventListener("nexa:today", function () {
+        renderQuickChips();
+        scheduleRefreshTimer(Date.now());
+      });
     }
   } catch (error) {}
 

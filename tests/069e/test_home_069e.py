@@ -12,6 +12,8 @@ dist/ 를 로컬 HTTP 서버로 열어 홈(/ko/, /en/, /zh-hant/)을 검증합�
   4) 인기 검색 칩 클릭 바로 검색 · 최근 검색(홈 칩) 개별 삭제/초기화 · 검색 결과 내 게임 배지 · ?q= 진입
   5) 즐겨찾기 토글 즉시 반영 · storage/nexasync/pageshow 동기화 · 장르 탭 보존
   6) en·zh-hant 번역 라벨 · 넓은 화면 2열 배치 · 페이지 첫 로드 스크롤 0
+  7) 가짜 시계(Playwright clock) 시간 경과 자동 갱신 — 페이지를 한 번만 열고 사용자 입력 없이
+     마감(마지막 쿠폰 칩 소멸) · 24시간 진입(칩 반영) · KST 자정(타일→칩 순서, 새로 연 화면과 일치)
 """
 from __future__ import annotations
 
@@ -19,6 +21,7 @@ import functools
 import http.server
 import json
 import pathlib
+import re
 import socketserver
 import sys
 import threading
@@ -91,6 +94,80 @@ def serve() -> tuple[socketserver.TCPServer, str]:
 
 def seed_js(items: dict) -> str:
     return "(() => { const s=%s; for (const k in s) localStorage.setItem(k, s[k]); })()" % json.dumps(items)
+
+
+CLOCK_INIT_JS = r"""(() => {
+  window.__evtLog = [];
+  ['focus', 'pageshow', 'storage', 'nexa:favs', 'nexasync:change'].forEach((t) => {
+    window.addEventListener(t, () => window.__evtLog.push(t));
+  });
+  document.addEventListener('visibilitychange', () => window.__evtLog.push('visibilitychange'));
+  const origSet = window.setTimeout, origClear = window.clearTimeout;
+  window.__timerLog = { scheduled: [], cleared: 0 };
+  window.setTimeout = function (fn, delay) {
+    const d = Number(delay) || 0;
+    const st = new Error().stack || '';
+    const entry = { delay: d, fired: false, cleared: false, id: 0, home: st.indexOf('nexa-homeflow.js') >= 0 };
+    const id = origSet.call(window, function () { entry.fired = true; return fn.apply(this, arguments); }, delay);
+    entry.id = id;
+    window.__timerLog.scheduled.push(entry);
+    return id;
+  };
+  window.clearTimeout = function (id) {
+    window.__timerLog.cleared += 1;
+    window.__timerLog.scheduled.forEach(function (e) { if (e.id === id) e.cleared = true; });
+    return origClear.call(window, id);
+  };
+})();"""
+
+CLOCK_STATE_JS = r"""() => {
+  const q = (s) => document.querySelector(s);
+  const val = (k) => { const el = q('[data-today-value="' + k + '"]'); return el ? el.textContent.trim() : null; };
+  const tileState = (k) => { const el = q('[data-today-value="' + k + '"]'); const t = el && el.closest ? el.closest('[data-today-tile]') : null; return t ? t.getAttribute('data-today-state') : null; };
+  const box = q('[data-hf-chips]');
+  return {
+    chips: Array.from(document.querySelectorAll('.hf-chip')).map(a => ({key: a.getAttribute('data-hf-chip'), label: a.textContent.trim(), href: a.getAttribute('href')})),
+    chipsHidden: !!(box && box.hidden),
+    codes: val('codes'), events: val('events'), tasks: val('tasks'), news: val('news'),
+    codesState: tileState('codes'), tasksState: tileState('tasks'),
+    timerScheduled: (window.__timerLog ? window.__timerLog.scheduled.map(e => ({delay: e.delay, fired: e.fired, cleared: e.cleared, home: !!e.home})) : []),
+    timerCleared: window.__timerLog ? window.__timerLog.cleared : 0,
+    events: (window.__evtLog || []).slice(),
+    now: Date.now()
+  };
+}"""
+
+
+def clock_page(browser, base: str, *, at: datetime, payload: dict | None = None, store_items: dict | None = None):
+    """가짜 시계를 설치한 홈(/ko/) — payload 를 주면 data-today-data JSON 만 바꿔서 내려줍니다."""
+    ctx = browser.new_context(viewport={"width": 390, "height": 844}, timezone_id="Asia/Seoul", locale="ko-KR")
+    items: dict[str, str] = {"nexa:theme:v1": "light", "nexa:onboarded:v1": json.dumps({"v": 1})}
+    if store_items:
+        items.update(store_items)
+    ctx.add_init_script(seed_js(items))
+    if payload is not None:
+        body = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+        pat = re.compile(r'(<script type="application/json" data-today-data>).*?(</script>)', re.S)
+
+        def handler(route):  # noqa: ANN001
+            resp = route.fetch()
+            html = pat.sub(lambda m: m.group(1) + body + m.group(2), resp.text(), count=1)
+            route.fulfill(response=resp, body=html)
+
+        ctx.route("**/ko/", handler)
+    pg = ctx.new_page()
+    errors: list[str] = []
+    pg.on("pageerror", lambda e: errors.append("pageerror:" + str(e)))
+    pg.on("console", lambda m: errors.append("console:" + m.text)
+          if m.type == "error" and "Failed to load resource" not in m.text else None)
+    pg.on("response", lambda r: errors.append(f"http {r.status} {r.url}")
+          if r.status >= 400 and "giscus.app" not in r.url else None)
+    pg.clock.install(time=at)
+    pg.clock.pause_at(at)
+    pg.add_init_script(CLOCK_INIT_JS)
+    pg.goto(f"{base}/ko/", wait_until="networkidle")
+    pg.wait_for_timeout(200)
+    return ctx, pg, errors
 
 
 def main() -> int:
@@ -453,6 +530,116 @@ def main() -> int:
                     bad_touch = pg.evaluate(TOUCH_JS)
                     ok(not bad_touch, f"[5] {tag} 44px 미만 조작: {bad_touch[:4]}")
                     ctx.close()
+
+            # ============================================================ 6. 가짜 시계 — 시간 경과 자동 갱신
+            def kst_dt(y, mo, d, h=0, mi=0, s=0) -> datetime:
+                return datetime(y, mo, d, h, mi, s, tzinfo=KST)
+
+            ONE_COUPON = {
+                "date": "2026-12-21",
+                "codes": [["silver", "silver-palace", "SILVERPALACE1214", "2026-12-22T00:59", "official"]],
+                "events": [], "news": [], "tasks": None, "taskDefault": [],
+            }
+
+            # 6a) 만료 — KST 2026-12-22 00:58:59 에 연 홈, 입력 없이 00:59:00 을 넘기면 마지막 쿠폰 칩 소멸
+            ctx, pg, errors = clock_page(browser, base, at=kst_dt(2026, 12, 22, 0, 58, 59),
+                                        payload=dict(ONE_COUPON, date="2026-12-22"))
+            ok(not errors, f"[6a] 콘솔/리소스 오류: {errors[:3]}")
+            s0 = pg.evaluate(CLOCK_STATE_JS)
+            ok([c["key"] for c in s0["chips"]] == ["coupon"] and s0["chips"][0]["label"] == "오늘 마감 쿠폰 1",
+               f"[6a] 만료 직전 쿠폰 칩 오류: {s0['chips']}")
+            ok(not s0["chipsHidden"] and s0["codes"] == "1",
+               f"[6a] 만료 직전 타일/칩 상태 오류: codes={s0['codes']} hidden={s0['chipsHidden']}")
+            near = [t for t in s0["timerScheduled"] if t["home"] and 900 <= t["delay"] <= 1100 and not t["cleared"] and not t["fired"]]
+            ok(len(near) == 1, f"[6a] 다음 마감(1초 뒤)에 단일 setTimeout 타이머가 예약되지 않음: {s0['timerScheduled']}")
+            # 중복 타이머 정리 — focus 가 여러 번 와도 경계 타이머는 하나만 남는다.
+            cleared_before = sum(1 for t in s0["timerScheduled"] if t["home"] and t["cleared"])
+            pg.evaluate("() => { window.dispatchEvent(new Event('focus')); window.dispatchEvent(new Event('focus')); }")
+            pg.wait_for_timeout(80)
+            dedup = pg.evaluate(CLOCK_STATE_JS)
+            pending = [t for t in dedup["timerScheduled"] if t["home"] and 900 <= t["delay"] <= 1100 and not t["cleared"] and not t["fired"]]
+            cleared_after = sum(1 for t in dedup["timerScheduled"] if t["home"] and t["cleared"])
+            ok(len(pending) == 1 and cleared_after >= cleared_before + 2,
+               f"[6a] 중복 타이머가 정리되지 않음: pending={len(pending)} cleared={cleared_before}->{cleared_after}")
+            # 사용자 입력·탭 복귀 이벤트 없이 시계만 2초 전진
+            pg.evaluate("() => { window.__evtLog = []; }")
+            pg.clock.fast_forward(2000)
+            pg.wait_for_timeout(150)
+            after = pg.evaluate(CLOCK_STATE_JS)
+            ok(after["chips"] == [] and after["chipsHidden"],
+               f"[6a] 만료 후 마지막 쿠폰 칩이 남음: {after['chips']} hidden={after['chipsHidden']}")
+            ok(after["codes"] == "0", f"[6a] 만료 후 쿠폰 타일 숫자 오류: {after['codes']}")
+            ok(after["events"] == [], f"[6a] 탭 복귀 이벤트 없이 갱신되지 않음(이벤트 발생): {after['events']}")
+            ok(any(t["fired"] for t in after["timerScheduled"]), f"[6a] 예약한 타이머가 발화하지 않음: {after['timerScheduled']}")
+            ctx.close()
+
+            # 6b) 24시간 진입 — 2026-12-21 00:58:59 에는 없던 쿠폰 칩이 00:59:00(24h 전 경계)에 반영
+            ctx, pg, errors = clock_page(browser, base, at=kst_dt(2026, 12, 21, 0, 58, 59),
+                                        payload=dict(ONE_COUPON, date="2026-12-21"))
+            ok(not errors, f"[6b] 콘솔/리소스 오류: {errors[:3]}")
+            s0 = pg.evaluate(CLOCK_STATE_JS)
+            ok(s0["chips"] == [] and s0["chipsHidden"], f"[6b] 24시간 전인데 쿠폰 칩이 미리 표시됨: {s0['chips']}")
+            ok(s0["codes"] == "1", f"[6b] 만료 전 타일 쿠폰 수 오류: {s0['codes']}")
+            near = [t for t in s0["timerScheduled"] if t["home"] and 900 <= t["delay"] <= 1100 and not t["cleared"] and not t["fired"]]
+            ok(len(near) == 1, f"[6b] 24시간 진입 경계(1초 뒤)에 단일 타이머가 예약되지 않음: {s0['timerScheduled']}")
+            pg.clock.fast_forward(2000)
+            pg.wait_for_timeout(150)
+            after = pg.evaluate(CLOCK_STATE_JS)
+            ok([c["key"] for c in after["chips"]] == ["coupon"] and after["chips"][0]["label"] == "오늘 마감 쿠폰 1",
+               f"[6b] 24시간 진입 후 쿠폰 칩이 반영되지 않음: {after['chips']}")
+            ok(not after["chipsHidden"], f"[6b] 24시간 진입 후 칩 영역이 숨김 상태: {after['chipsHidden']}")
+            ctx.close()
+
+            # 6c) KST 자정 — 타일(tasksInfo)을 먼저 갱신한 뒤 칩을 다시 계산, 같은 시각 새로 연 화면과 일치
+            payload_c = {
+                "date": "2026-12-21",
+                "codes": [
+                    ["silver", "silver-palace", "SILVERPALACE1214", "2026-12-22T00:59", "official"],
+                    ["starrail", "starrail", "TODAYONLY", "2026-12-21", "official"],
+                ],
+                "events": [], "news": [],
+                "tasks": {"lol": {"d": ["d1", "d2"], "w": ["w1"]}},
+                "taskDefault": ["lol"],
+            }
+            store_c = {"nexa:my:tasks:v1": json.dumps({
+                "region": "asia", "userConfigured": True, "games": {"lol": True},
+                "dayKeys": {"lol": "2026-12-21"}, "weekKeys": {"lol": "2026-12-21"},
+                "dailyDone": {"lol:d1": True}, "weeklyDone": {},
+            }, ensure_ascii=False)}
+            ctx, pg, errors = clock_page(browser, base, at=kst_dt(2026, 12, 21, 23, 59, 30),
+                                        payload=payload_c, store_items=store_c)
+            ok(not errors, f"[6c] 콘솔/리소스 오류: {errors[:3]}")
+            s0 = pg.evaluate(CLOCK_STATE_JS)
+            ok(s0["codes"] == "2" and s0["tasks"] == "2",
+               f"[6c] 자정 전 타일 숫자 오류: codes={s0['codes']} tasks={s0['tasks']}")
+            bchips = {c["key"]: c["label"] for c in s0["chips"]}
+            ok(bchips.get("coupon") == "오늘 마감 쿠폰 2" and bchips.get("tasks") == "남은 숙제 2",
+               f"[6c] 자정 전 빠른 칩 오류: {bchips}")
+            near = [t for t in s0["timerScheduled"] if t["home"] and 29000 <= t["delay"] <= 31000 and not t["cleared"] and not t["fired"]]
+            ok(len(near) == 1, f"[6c] 다음 KST 자정(30초 뒤)에 단일 타이머가 예약되지 않음: {s0['timerScheduled']}")
+            pg.evaluate("() => { window.__evtLog = []; }")
+            pg.clock.fast_forward(35000)
+            pg.wait_for_timeout(150)
+            after = pg.evaluate(CLOCK_STATE_JS)
+            achips = {c["key"]: c["label"] for c in after["chips"]}
+            ok(after["codes"] == "1" and after["tasks"] == "3",
+               f"[6c] 자정 후 타일 숫자 오류: codes={after['codes']} tasks={after['tasks']}")
+            ok(achips.get("coupon") == "오늘 마감 쿠폰 1" and achips.get("tasks") == "남은 숙제 3",
+               f"[6c] 자정 후 칩이 타일 갱신을 반영하지 않음(타일→칩 순서): {achips}")
+            ok(after["events"] == [], f"[6c] 탭 복귀 이벤트 없이 갱신되지 않음: {after['events']}")
+            ctx.close()
+
+            # 같은 시각(2026-12-22 00:00:05)에 새로 연 화면과 비교
+            ctx2, pg2, errors2 = clock_page(browser, base, at=kst_dt(2026, 12, 22, 0, 0, 5),
+                                            payload=payload_c, store_items=store_c)
+            ok(not errors2, f"[6c] 새로 연 화면 콘솔 오류: {errors2[:3]}")
+            fresh = pg2.evaluate(CLOCK_STATE_JS)
+            fchips = {c["key"]: c["label"] for c in fresh["chips"]}
+            ok(fresh["codes"] == after["codes"] and fresh["tasks"] == after["tasks"],
+               f"[6c] 열어 둔 화면과 새로 연 화면의 타일 숫자가 다름: open={after['codes']},{after['tasks']} fresh={fresh['codes']},{fresh['tasks']}")
+            ok(fchips == achips,
+               f"[6c] 열어 둔 화면과 새로 연 화면의 칩이 다름: open={achips} fresh={fchips}")
+            ctx2.close()
 
             browser.close()
     finally:
