@@ -721,6 +721,7 @@
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
+<link rel="stylesheet" href="{{BASE}}/assets/css/nexa-oneflow.css?v={{BUILD_ID}}">
 <script src="{{BASE}}/assets/js/nexa-image-system.js?v={{BUILD_ID}}" defer></script>
 </head>
 <body>
@@ -781,35 +782,64 @@
 <div class="nx-shell nx-layout">
   <main class="nx-main" id="main">
 
+    <!-- 068-E: 한 화면 흐름 — 내 게임 빠른 바 → 오늘 핵심(요약 · 내 게임 필터 · 마감 쿠폰 · 임박 패치·점검) -->
+    <div class="of-stack" id="of-top" data-of-root data-page="my">
+      <section class="of-card of-mygames" aria-labelledby="of-mygames-title">
+        <div class="of-head">
+          <h2 id="of-mygames-title">내 게임</h2>
+          <span class="of-count" id="of-fav-count">0</span>
+          <a class="of-link" href="{{BASE}}/my/">편집 →</a>
+        </div>
+        <div class="of-games" id="of-fav-row" role="group" aria-label="내 게임 빠른 전환"></div>
+      </section>
+      <section class="of-card of-today" aria-labelledby="of-today-title">
+        <div class="of-head">
+          <h2 id="of-today-title">오늘 핵심</h2>
+          <span class="of-date" id="my-today-date">—</span>
+        </div>
+        <p class="of-today-line" id="of-today-line"><span id="my-today-line">불러오는 중…</span></p>
+        <div class="of-controls">
+          <div class="of-controls-left">
+            <div class="of-scope" id="of-scope" role="group" aria-label="내 게임 필터"></div>
+            <p class="of-scope-note" id="of-scope-note" hidden></p>
+          </div>
+          <div class="of-actions" id="of-actions">
+            <button type="button" class="of-btn of-btn--primary" id="my-today-copy" onclick="copyTodaySummary()">오늘 요약 복사</button>
+            <button type="button" class="of-btn" onclick="setTab('tasks')">오늘의 숙제</button>
+            <button type="button" class="of-btn" onclick="setTab('codes')">쿠폰·일정</button>
+          </div>
+        </div>
+        <div class="of-sub" id="of-coupons" hidden></div>
+        <div class="of-sub" id="of-patches" hidden></div>
+      </section>
+    </div>
+
     <!-- ============================================================ 개요 -->
     <div class="nx-panel" id="panel-overview" role="tabpanel" aria-label="개요">
 
-
-      <!-- 065-F: 바로 이동 런처 — 게임·도구 이름을 치면 바로 이동 (즐겨찾기 먼저) -->
+      <!-- 068-E: 한 화면 흐름 — 오늘의 숙제(오늘 할 일) → 비서 → 내 게임 → 최근 방문 → 쿠폰·일정 → 바로 이동 -->
       <section class="nx-card">
         <div class="nx-ch">
-          <h2>바로 이동</h2>
-          <small>게임 · 도구</small>
-          <span class="nx-sp">Enter로 첫 결과 이동 · ↑↓ 선택</span>
+          <h2>오늘의 숙제</h2>
+          <b class="my-progress" id="ov-count">0 / 0</b>
+          <span class="nx-sp" id="ov-period">—</span>
+          <button type="button" class="nx-reset" onclick="setTab('tasks')">숙제 전체 보기 →</button>
         </div>
-        <div class="nx-cb my-launch">
-          <input id="my-launch-q" type="search" maxlength="40" autocomplete="off"
-                 placeholder="예: 명조, 캘린더, 코드" aria-label="게임·도구 바로 이동 검색">
-          <ul class="my-launch-list" id="my-launch-list"></ul>
-          <p class="my-launch-empty" id="my-launch-empty" hidden>맞는 게임·도구가 없습니다.</p>
-        </div>
-      </section>
-
-      <!-- 066-F: 오늘 요약 — 숙제·코드·일정을 한 줄로 보고 그대로 복사해 공유 -->
-      <section class="nx-card">
-        <div class="nx-ch">
-          <h2>오늘 요약</h2>
-          <small id="my-today-date">—</small>
-          <span class="nx-sp">복사해서 메모·채팅에 붙여넣기</span>
-        </div>
-        <div class="nx-cb my-today">
-          <p class="my-today-line" id="my-today-line">불러오는 중…</p>
-          <button type="button" class="my-btn" id="my-today-copy" onclick="copyTodaySummary()">오늘 요약 복사</button>
+        <div class="nx-cb">
+          <p class="my-task-summary" id="ov-task-summary">오늘의 숙제 0/0 완료 · 남은 숙제 0개 · 진행률 0%</p>
+          <div class="my-taskbars">
+            <div class="my-taskbar">
+              <div class="my-taskbar-head"><span>일일 숙제</span><b id="ov-daily-txt">0/0 완료</b></div>
+              <div class="nx-meter" aria-hidden="true"><div class="nx-meter-bar"><span id="ov-daily-meter"></span></div><b id="ov-daily-pct">0%</b></div>
+            </div>
+            <div class="my-taskbar">
+              <div class="my-taskbar-head"><span>주간 숙제</span><b id="ov-weekly-txt">0/0 완료</b></div>
+              <div class="nx-meter" aria-hidden="true"><div class="nx-meter-bar"><span id="ov-weekly-meter"></span></div><b id="ov-weekly-pct">0%</b></div>
+            </div>
+          </div>
+          <p class="my-done-note" id="ov-done" hidden>지금 숙제를 모두 마쳤습니다.</p>
+          <div class="nx-checklist" id="ov-next"></div>
+          <p class="my-empty" id="ov-empty" hidden>켠 게임이 없습니다. 숙제 탭에서 켜세요.</p>
         </div>
       </section>
 
@@ -867,31 +897,6 @@
 
       <section class="nx-card">
         <div class="nx-ch">
-          <h2>오늘의 숙제</h2>
-          <b class="my-progress" id="ov-count">0 / 0</b>
-          <span class="nx-sp" id="ov-period">—</span>
-          <button type="button" class="nx-reset" onclick="setTab('tasks')">숙제 전체 보기 →</button>
-        </div>
-        <div class="nx-cb">
-          <p class="my-task-summary" id="ov-task-summary">오늘의 숙제 0/0 완료 · 남은 숙제 0개 · 진행률 0%</p>
-          <div class="my-taskbars">
-            <div class="my-taskbar">
-              <div class="my-taskbar-head"><span>일일 숙제</span><b id="ov-daily-txt">0/0 완료</b></div>
-              <div class="nx-meter" aria-hidden="true"><div class="nx-meter-bar"><span id="ov-daily-meter"></span></div><b id="ov-daily-pct">0%</b></div>
-            </div>
-            <div class="my-taskbar">
-              <div class="my-taskbar-head"><span>주간 숙제</span><b id="ov-weekly-txt">0/0 완료</b></div>
-              <div class="nx-meter" aria-hidden="true"><div class="nx-meter-bar"><span id="ov-weekly-meter"></span></div><b id="ov-weekly-pct">0%</b></div>
-            </div>
-          </div>
-          <p class="my-done-note" id="ov-done" hidden>지금 숙제를 모두 마쳤습니다.</p>
-          <div class="nx-checklist" id="ov-next"></div>
-          <p class="my-empty" id="ov-empty" hidden>켠 게임이 없습니다. 숙제 탭에서 켜세요.</p>
-        </div>
-      </section>
-
-      <section class="nx-card">
-        <div class="nx-ch">
           <h2>쿠폰 · 일정</h2>
           <span class="nx-sp" id="ov-codes-note">—</span>
           <a class="nx-reset" href="{{BASE}}/codes/">코드 센터 →</a>
@@ -910,6 +915,21 @@
               <p class="my-empty" id="ov-events-empty" hidden>표시할 일정이 없습니다.</p>
             </div>
           </div>
+        </div>
+      </section>
+
+      <!-- 065-F: 바로 이동 런처 — 게임·도구 이름을 치면 바로 이동 (즐겨찾기 먼저) -->
+      <section class="nx-card">
+        <div class="nx-ch">
+          <h2>바로 이동</h2>
+          <small>게임 · 도구</small>
+          <span class="nx-sp">Enter로 첫 결과 이동 · ↑↓ 선택</span>
+        </div>
+        <div class="nx-cb my-launch">
+          <input id="my-launch-q" type="search" maxlength="40" autocomplete="off"
+                 placeholder="예: 명조, 캘린더, 코드" aria-label="게임·도구 바로 이동 검색">
+          <ul class="my-launch-list" id="my-launch-list"></ul>
+          <p class="my-launch-empty" id="my-launch-empty" hidden>맞는 게임·도구가 없습니다.</p>
         </div>
       </section>
 
@@ -1291,6 +1311,9 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<!-- 068-E: 모바일 한 손 이동 바 (홈 · 일정 · 피드 · MY · 코드) -->
+<nav class="of-dock" id="of-dock" aria-label="빠른 이동"></nav>
+
 <footer class="foot">
   <div class="nx-shell foot-inner">
     <div>
@@ -1321,9 +1344,12 @@
 
 <script src="{{BASE}}/assets/js/nexa-shared-data.js?v={{BUILD_ID}}"></script>
 <script src="{{BASE}}/assets/js/nexa-sync.js?v={{BUILD_ID}}"></script>
+<script src="{{BASE}}/assets/js/nexa-oneflow.js?v={{BUILD_ID}}"></script>
 <script>
 (function () {
   "use strict";
+  var OF = window.NEXA_ONEFLOW || null;
+  var BASE = "{{BASE}}";
 
   /* ================================================================ 저장 키 */
   var LS = {
@@ -1335,8 +1361,11 @@
     codesUsed: "nexa:codes:used",
     calGames: "nexa:cal:games",
     theme: "nexa:my:theme",
-    partyNote: "nexa:my:party:note:v1"
+    partyNote: "nexa:my:party:note:v1",
+    scope: "nexa:my:scope:v1"
   };
+  var OF = window.NEXA_ONEFLOW || null;
+  var BASE = "{{BASE}}";
   var MAX_FAVS = 12;
   var MAX_RECENT = 6;
   var MAX_CODES_OV = 4;
@@ -1576,6 +1605,8 @@
     calGames: {},
     codeFilter: "all",
     favsOnly: false,
+    myScope: "all",
+    focusGame: "all",
     partyNote: "",
     advChip: "",
     favUndo: []
@@ -2789,6 +2820,116 @@
     loadPartyNote();
   }
 
+  /* ================================================================ 068-E 한 화면 흐름
+     상단 내 게임 빠른 바 · 전체/내 게임 필터 · 오늘 마감 쿠폰 · 임박 패치·점검.
+     즐겨찾기(nexa:favs:v1)와 사용 기록(nexa:codes:used)은 읽기만 합니다. */
+  var MY_EVENT_SLUG = { genshin: "genshin", starrail: "starrail", wuwa: "wuwa", silver: "silver-palace", pokemon: "pokemon", tft: "tft", ananta: "ananta", lol: "lol" };
+  function myFavSlugs() { return OF ? OF.readFavSlugs() : []; }
+  function myScopeFav() { return state.myScope === "fav" && myFavSlugs().length > 0; }
+  function myFocus() {
+    var f = state.focusGame;
+    if (!f || f === "all") return "all";
+    return myFavSlugs().indexOf(f) !== -1 ? f : "all";
+  }
+  function myScopeApplies() { return myScopeFav() || myFocus() !== "all"; }
+  function myGameAllowed(slug) {
+    var focus = myFocus();
+    if (focus !== "all") return slug === focus;
+    if (myScopeFav()) return myFavSlugs().indexOf(slug) !== -1;
+    return true;
+  }
+  function eventSlugOf(g) { return MY_EVENT_SLUG[g] || g; }
+  function loadMyScope() {
+    var raw = readRaw(LS.scope);
+    state.myScope = raw === "fav" ? "fav" : "all";
+    if (state.myScope === "fav" && myFavSlugs().length === 0) state.myScope = "all";
+  }
+  function saveMyScope() {
+    try { window.localStorage.setItem(LS.scope, state.myScope === "fav" ? "fav" : "all"); return true; }
+    catch (e) { return false; }
+  }
+  function overviewEvents(spanDays) {
+    var items = upcomingEvents(spanDays);
+    if (!myScopeApplies()) return items;
+    return items.filter(function (item) { return myGameAllowed(eventSlugOf(item.ev.g)); });
+  }
+  function overviewCodes() {
+    var items = unusedCodes("all");
+    if (!myScopeApplies()) return items;
+    return items.filter(function (item) { return myGameAllowed(CODE_GAME_SLUG[item.c.g] || item.c.g); });
+  }
+  function overviewTaskGames() {
+    var games = enabledTaskGames();
+    if (!myScopeApplies()) return games;
+    return games.filter(function (slug) { return myGameAllowed(slug); });
+  }
+  function renderOneFlowMy() {
+    if (!OF) return;
+    var row = $("of-fav-row");
+    if (!row) return;
+    var favs = OF.readFavSlugs();
+    row.innerHTML = OF.gameBarHtml({ favSlugs: favs, active: myFocus(), base: BASE });
+    setText("of-fav-count", favs.length + " / " + MAX_FAVS);
+    var scope = $("of-scope");
+    if (scope) scope.innerHTML = OF.scopeHtml({ value: myScopeFav() ? "fav" : "all", favCount: favs.length, allLabel: "전체" });
+    var note = $("of-scope-note");
+    if (note) {
+      if (!favs.length) { note.hidden = false; note.textContent = "MY에서 내 게임을 고르면 내 게임만 모아요."; }
+      else { note.hidden = true; note.textContent = ""; }
+    }
+    var cp = $("of-coupons");
+    if (cp) {
+      var cpHtml = OF.couponsHtml(OF.todayCoupons(new Date()), { base: BASE });
+      cp.innerHTML = cpHtml;
+      cp.hidden = !cpHtml;
+    }
+    var pt = $("of-patches");
+    if (pt) {
+      var focusSlug = myFocus();
+      var patches = OF.urgentPatches(new Date(), { favSlugs: focusSlug !== "all" ? [focusSlug] : favs });
+      var label = (patches.length && patches[0].scopeAll && favs.length) ? "전체 기준" : "";
+      var ptHtml = OF.patchesHtml(patches, { base: BASE, scopeLabel: label });
+      pt.innerHTML = ptHtml;
+      pt.hidden = !ptHtml;
+    }
+  }
+  function pickOneFlowGame(slug) {
+    if (slug === "all") state.focusGame = "all";
+    else if (myFavSlugs().indexOf(slug) !== -1) state.focusGame = (state.focusGame === slug ? "all" : slug);
+    renderAll();
+  }
+  window.setMyScope = function (scope) {
+    if (scope === "fav") {
+      if (myFavSlugs().length === 0) {
+        var note = $("of-scope-note");
+        if (note) { note.hidden = false; note.textContent = "MY에서 내 게임을 먼저 고르면 내 게임만 모아요."; }
+        return;
+      }
+      state.myScope = "fav";
+    } else {
+      state.myScope = "all";
+    }
+    saveMyScope();
+    renderAll();
+  };
+  function initMyOneFlow() {
+    if (!OF) return;
+    var top = $("of-top");
+    if (top && top.addEventListener) {
+      top.addEventListener("click", function (e) {
+        var t = e.target;
+        if (!t || !t.closest) return;
+        var gb = t.closest("[data-of-game]");
+        if (gb && gb.getAttribute("data-of-game")) { pickOneFlowGame(gb.getAttribute("data-of-game")); return; }
+        var sb = t.closest("[data-of-scope]");
+        if (sb && sb.getAttribute("data-of-scope")) { window.setMyScope(sb.getAttribute("data-of-scope")); return; }
+      });
+    }
+    var dock = $("of-dock");
+    if (dock) dock.innerHTML = OF.dockHtml({ base: BASE, page: "my" });
+    renderOneFlowMy();
+  }
+
   /* ================================================================ 필터 계산 */
   /* 코드는 켠 게임과 상관없이 다섯 게임을 기본으로 보여 주고, 칩으로 좁혀 봅니다. */
   function codeGameList() {
@@ -3292,6 +3433,8 @@
     var note = $("ov-done");
     if (note) note.hidden = !(totals.total > 0 && totals.done === totals.total);
     var kind = taskSetupKind();
+    var ovGames = overviewTaskGames();
+    if (kind === "active" && !ovGames.length) kind = "scoped";
     var empty = $("ov-empty");
     if (empty) {
       empty.hidden = kind === "active";
@@ -3303,6 +3446,9 @@
         empty.innerHTML = '관심 게임 ' + esc(taskUnsupportedNames()) + '에는 아직 숙제 데이터가 없습니다. ' +
           '<button type="button" class="my-link-btn" data-adv-goto="tasks">게임 선택</button> · ' +
           '<a href="{{BASE}}/ko/">관심 게임 설정</a>';
+      } else if (kind === "scoped") {
+        empty.innerHTML = (myFocus() !== "all" ? esc(gameOf(myFocus()).name) : "내 게임") + '에 켜진 숙제가 없습니다. ' +
+          '<button type="button" class="my-link-btn" data-adv-goto="tasks">게임 선택</button>';
       } else if (kind === "off") {
         empty.innerHTML = '켠 게임이 없습니다. 숙제 탭에서 켜세요.';
       }
@@ -3311,7 +3457,7 @@
     var box = $("ov-next");
     if (!box) return;
     if (kind !== "active") { box.innerHTML = ""; return; }
-    var games = enabledTaskGames();
+    var games = ovGames;
     var html = "";
     var shown = 0;
     for (var i = 0; i < games.length && shown < 4; i++) {
@@ -3719,7 +3865,8 @@
   function renderEvents() {
     var list = $("events-list");
     var ovList = $("ov-events");
-    var items = upcomingEvents(EVENT_SPAN_DAYS);
+    var allItems = upcomingEvents(EVENT_SPAN_DAYS);
+    var items = myScopeApplies() ? allItems.filter(function (item) { return myGameAllowed(eventSlugOf(item.ev.g)); }) : allItems;
     setText("events-count", items.length);
     setText("events-span", EVENT_SPAN_DAYS + "일 안 · KST");
 
@@ -3760,7 +3907,7 @@
   function renderOverviewCodes() {
     var box = $("ov-codes");
     if (!box) return;
-    var items = unusedCodes("all");
+    var items = overviewCodes();
     var html = "";
     for (var i = 0; i < items.length && i < MAX_CODES_OV; i++) {
       var c = items[i].c, info = items[i].info;
@@ -3889,13 +4036,16 @@
   }
   function renderTodaySummary() {
     var line = $("my-today-line"), date = $("my-today-date");
-    if (date) date.textContent = kstDayString(new Date()) + " KST";
+    if (date) {
+      var ds = kstDayString(new Date());
+      date.textContent = Number(ds.slice(5, 7)) + "월 " + Number(ds.slice(8, 10)) + "일 KST";
+    }
     if (!line) return;
     var totals = taskTotals();
     var codes = unusedCodes("all").length;
     var events = upcomingEvents(7).length;
-    line.innerHTML = "숙제 <b>" + totals.done + "/" + totals.total + "</b> 완료 · 남은 <b>" + totals.left +
-      "개</b> · 안 쓴 코드 <b>" + codes + "개</b> · 7일 안 일정 <b>" + events + "건</b>";
+    line.innerHTML = "숙제 <b>" + totals.done + "/" + totals.total + "</b> · 남은 <b>" + totals.left +
+      "</b> · 안 쓴 코드 <b>" + codes + "</b> · 7일 안 일정 <b>" + events + "</b>";
   }
   window.copyTodaySummary = function () {
     var text = todaySummaryText();
@@ -3931,6 +4081,7 @@
     renderPartyNote();
     renderTheme();
     renderAdvisor();
+    renderOneFlowMy();
   }
 
 
@@ -5790,7 +5941,16 @@
     todaySummaryText: todaySummaryText,
     setTaskDone: setTaskDone,
     getTasks: function () { return state.tasks; },
-    getCodesUsed: function () { return state.codesUsed; }
+    getCodesUsed: function () { return state.codesUsed; },
+    getMyScope: function () { return state.myScope; },
+    setMyScope: window.setMyScope,
+    pickOneFlowGame: pickOneFlowGame,
+    renderOneFlow: renderOneFlowMy,
+    myScopeApplies: myScopeApplies,
+    myFocus: myFocus,
+    overviewCodes: overviewCodes,
+    overviewEvents: overviewEvents,
+    overviewTaskGames: overviewTaskGames
   };
 
   window.setTab = function (name, skipHash) {
@@ -5869,7 +6029,9 @@
   if (wipeConfirmInit) wipeConfirmInit.hidden = true;
 
   loadAll();
+  loadMyScope();
   wireLaunch();
+  initMyOneFlow();
   renderAll();
   startTabFromHash();
 
@@ -5885,6 +6047,7 @@
       renderRail();
       renderKpis();
       renderAdvisor();
+      renderOneFlowMy();
       return;
     }
     if (!state.tasks) return;
@@ -5893,6 +6056,7 @@
     setText("task-period", serverSummaryText());
     setText("ov-period", serverSummaryText());
     setText("adv-stamp", "KST " + advClock() + " 기준 · 이 브라우저에서 계산");
+    renderOneFlowMy();
   }
 
   window.setInterval(tickClock, 60000);
