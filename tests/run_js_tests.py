@@ -3184,6 +3184,246 @@ def run_feed_personalization() -> int:
     return 0 if not problems else 1
 
 
+def run_feed_scope_toggle_066e() -> int:
+    """066-E feed ‘전체 / 내 게임’ 큰 범위 토글 — 즐겨찾기 게임 소식만 필터(도구 제외) · 선택 localStorage 저장/복원 ·
+    즐겨찾기 변경 실시간 반영 · 빈 상태 안내(전체로 보기·MY 추가)."""
+    html = (ROOT / "site" / "extra" / "feed" / "index.html").read_text(encoding="utf-8")
+    scripts = re.findall(r"<script>([\s\S]*?)</script>", html)
+    feed_src = max(scripts, key=len).replace("{{BASE}}", "")
+
+    def make_ctx(initial_storage: dict[str, str]) -> quickjs.Context:
+        ctx = quickjs.Context()
+        ctx.eval(rf'''
+        var __els = {{}};
+        var __winHandlers = {{}};
+        var __docHandlers = {{}};
+        var __syncCallbacks = [];
+        function __mkEl(id) {{
+          var el = {{
+            id: id, value: "", textContent: "", innerHTML: "", hidden: false, disabled: false,
+            _a: {{}}, _c: {{}}, _h: {{}},
+            classList: {{
+              add: function (c) {{ el._c[c] = true; }},
+              remove: function (c) {{ delete el._c[c]; }},
+              contains: function (c) {{ return !!el._c[c]; }}
+            }},
+            getAttribute: function (k) {{ return el._a[k] === undefined ? null : el._a[k]; }},
+            setAttribute: function (k, v) {{ el._a[k] = String(v); }},
+            addEventListener: function (t, fn) {{ el._h[t] = fn; }},
+            focus: function () {{ el.focused = true; }},
+            querySelectorAll: function (sel) {{
+              if (sel === "article.fd") {{
+                var m = String(el.innerHTML || "").match(/<article class="fd/g);
+                return m ? new Array(m.length) : [];
+              }}
+              return [];
+            }}
+          }};
+          __els[id] = el;
+          return el;
+        }}
+        [
+          "theme-btn", "feed-panel", "feed-groups", "feed-empty", "feed-empty-msg", "feed-count", "feed-mode",
+          "feed-q", "feed-q-clear", "feed-active", "chips-game", "chips-type",
+          "favs-toggle", "favs-note", "rail-fav", "rail-fav-note", "rail-fav-count", "rail-next",
+          "feed-save-note", "feed-read-note", "feed-quiet", "feed-quiet-tag", "feed-quiet-msg",
+          "feed-quiet-toggle", "feed-quiet-detail", "rail-week-static",
+          "feed-scope", "scope-all", "scope-fav", "scope-fav-count", "scope-note",
+          "kpi-total", "kpi-done", "kpi-soon", "kpi-games",
+          "art-patch", "art-release", "art-balance", "art-event",
+          "tab-all", "tab-week", "tab-game", "tab-n-all", "tab-n-week", "tab-n-game"
+        ].forEach(__mkEl);
+        __els["feed-empty"].hidden = true;
+        __els["feed-save-note"].hidden = true;
+        __els["feed-read-note"].hidden = true;
+        __els["feed-quiet"].hidden = true;
+        var window = globalThis;
+        window.location = {{ hash: "" }};
+        window.history = {{ replaceState: function (_s, _t, u) {{ window.location.hash = u; }} }};
+        window.addEventListener = function (t, fn) {{
+          if (!__winHandlers[t]) __winHandlers[t] = [];
+          __winHandlers[t].push(fn);
+        }};
+        window.localStorage = {{
+          _d: {json.dumps(initial_storage)},
+          _failSet: false,
+          getItem: function (k) {{ return this._d[k] === undefined ? null : this._d[k]; }},
+          setItem: function (k, v) {{ if (this._failSet) throw new Error("quota"); this._d[k] = String(v); }},
+          removeItem: function (k) {{ delete this._d[k]; }}
+        }};
+        window.NexaSync = {{
+          on: function (keys, fn) {{ __syncCallbacks.push({{ keys: keys, fn: fn }}); }}
+        }};
+        var document = {{
+          visibilityState: "visible",
+          documentElement: {{ dataset: {{ theme: "light" }} }},
+          getElementById: function (id) {{ return __els[id] || null; }},
+          addEventListener: function (t, fn) {{ __docHandlers[t] = fn; }}
+        }};
+        ''')
+        ctx.eval(feed_src)
+        return ctx
+
+    problems = []
+
+    # 0. 정적 HTML/CSS — 큰 토글(전체/내 게임)·터치 높이·저장 키
+    for needle in (
+        'id="feed-scope"', 'id="scope-all"', 'id="scope-fav"', 'id="scope-fav-count"',
+        'onclick="setScope(\'all\')"', 'onclick="setScope(\'fav\')"',
+        ".fd-scope-btn {", "min-height: 46px", "nexa:feed:scope:v1",
+    ):
+        if needle not in html:
+            problems.append(f"정적 HTML/CSS에 {needle!r} 누락")
+
+    # 1. 기본(저장 없음): 전체 · 전체 카드 표시
+    c0 = make_ctx({})
+    st0 = json.loads(c0.eval("JSON.stringify(window.__NEXAFEED__.getState())"))
+    all_ids = json.loads(c0.eval("JSON.stringify(window.__NEXAFEED__.filtered().map(function(x){return x.id;}))"))
+    if st0["scope"] != "all" or c0.eval("window.__NEXAFEED__.favGameCount()") != 0:
+        problems.append(f"기본 범위 상태 오류: scope={st0['scope']} favGameCount={c0.eval('window.__NEXAFEED__.favGameCount()')}")
+    if (c0.eval('__els["scope-all"].getAttribute("aria-pressed")') != "true"
+            or c0.eval('__els["scope-fav"].getAttribute("aria-pressed")') != "false"):
+        problems.append("기본 상태에서 전체/내 게임 aria-pressed 오류")
+    if len(all_ids) < 10 or "arc-2100" not in all_ids:
+        problems.append(f"기본(전체) 범위에서 전체 목록이 표시되지 않음: {len(all_ids)}건")
+
+    # 2. 즐겨찾기(게임 2·도구 2·미등록 1) + 캘린더 전용 게임 1 → 내 게임: 즐겨찾기 게임만(도구·캘린더 전용 제외)
+    favs = json.dumps([
+        {"slug": "lol"}, {"slug": "silver-palace"},
+        {"slug": "codes"}, {"slug": "calendar"}, {"slug": "unknown-old-game"},
+    ])
+    cal = json.dumps({"genshin": True})
+    c1 = make_ctx({"nexa:favs:v1": favs, "nexa:cal:games": cal})
+    if c1.eval("window.__NEXAFEED__.favGameCount()") != 2 or c1.eval('__els["scope-fav-count"].textContent') != "2":
+        problems.append(f"도구·미등록 제외 favGameCount/배지 오류: {c1.eval('window.__NEXAFEED__.favGameCount()')} / {c1.eval('__els[\"scope-fav-count\"].textContent')}")
+    c1.eval("window.__NEXAFEED__.setScope('fav');")
+    fav_items = json.loads(c1.eval("JSON.stringify(window.__NEXAFEED__.filtered().map(function(x){return {id:x.id,g:x.g};}))"))
+    fav_games = {x["g"] for x in fav_items}
+    if fav_games != {"lol", "silver-palace"}:
+        problems.append(f"내 게임 필터 결과 게임 집합 오류: {fav_games}")
+    if c1.eval('window.localStorage.getItem("nexa:feed:scope:v1")') != "fav":
+        problems.append("내 게임 선택이 nexa:feed:scope:v1 에 저장되지 않음")
+    if (c1.eval('__els["scope-fav"].getAttribute("aria-pressed")') != "true"
+            or c1.eval('__els["scope-all"].getAttribute("aria-pressed")') != "false"):
+        problems.append("내 게임 선택 후 토글 aria-pressed 오류")
+    cards1 = c1.eval('__els["feed-groups"].innerHTML')
+    if 'data-id="lol-2624"' not in cards1 or 'data-id="g-open"' in cards1 or 'data-id="arc-2100"' in cards1:
+        problems.append("내 게임 선택 시 피드 카드 렌더 오류(캘린더 전용·다른 게임 혼입)")
+    if "내 게임 (2개)" not in c1.eval('__els["feed-active"].innerHTML'):
+        problems.append(f"적용 중인 필터에 내 게임 태그 누락: {c1.eval('__els[\"feed-active\"].innerHTML')}")
+
+    # 3. 새로고침/재방문 복원(내 게임 · 전체 모두)
+    c1r = make_ctx({"nexa:favs:v1": favs, "nexa:cal:games": cal, "nexa:feed:scope:v1": "fav"})
+    if c1r.eval("window.__NEXAFEED__.getScope()") != "fav" or c1r.eval('__els["scope-fav"].getAttribute("aria-pressed")') != "true":
+        problems.append("새로고침 후 ‘내 게임’ 선택 복원 실패")
+    r_games = json.loads(c1r.eval("JSON.stringify(window.__NEXAFEED__.filtered().map(function(x){return x.g;}))"))
+    if not r_games or any(g not in ("lol", "silver-palace") for g in r_games):
+        problems.append(f"복원 후 내 게임 필터 결과 오류: {set(r_games)}")
+    c1r.eval("window.__NEXAFEED__.setScope('all');")
+    if c1r.eval('window.localStorage.getItem("nexa:feed:scope:v1")') != "all":
+        problems.append("전체 선택이 nexa:feed:scope:v1 에 저장되지 않음")
+    c1ar = make_ctx({"nexa:favs:v1": favs, "nexa:feed:scope:v1": "all"})
+    if c1ar.eval("window.__NEXAFEED__.getScope()") != "all" or c1ar.eval("window.__NEXAFEED__.filtered().length") != len(all_ids):
+        problems.append("‘전체’ 선택 복원 실패")
+
+    # 4. 기존 게임 칩·구분·검색·읽음 처리와 조합(내 게임 유지)
+    c1r.eval("window.__NEXAFEED__.setScope('fav'); window.__NEXAFEED__.setGame('genshin');")
+    empty_html = c1r.eval('__els["feed-empty"].innerHTML')
+    if (c1r.eval("window.__NEXAFEED__.filtered().length") != 0
+            or c1r.eval('__els["feed-empty"].hidden') is not False
+            or "내 게임에 없는 게임입니다." not in empty_html or "전체로 보기" not in empty_html):
+        problems.append(f"내 게임+즐겨찾기 밖 게임 빈 상태 안내 오류: {empty_html[:120]}")
+    c1r.eval("window.__NEXAFEED__.setGame('lol'); window.__NEXAFEED__.setType('patch'); window.__NEXAFEED__.setQuery('26.24');")
+    comp = json.loads(c1r.eval("JSON.stringify(window.__NEXAFEED__.filtered().map(function(x){return x.id;}))"))
+    if comp != ["lol-2624"]:
+        problems.append(f"내 게임+게임 칩+구분+검색 조합 필터 오류: {comp}")
+    c1r.eval("window.__NEXAFEED__.toggleRead('lol-2624');")
+    if c1r.eval("window.__NEXAFEED__.isRead('lol-2624')") is not True or c1r.eval('window.localStorage.getItem("nexa:feed:read:v1")') is None:
+        problems.append("내 게임 상태에서 읽음 처리 연동 실패")
+    c1r.eval("window.__NEXAFEED__.setGame('all'); window.__NEXAFEED__.setType('all'); window.__NEXAFEED__.setQuery('');")
+
+    # 5. nexa:favs:v1 변경 실시간 반영(범위 유지) · 도구만/0개/재추가
+    c1r.eval("window.localStorage.setItem('nexa:favs:v1', JSON.stringify([{slug:'genshin'}])); __syncCallbacks.forEach(function(cb){cb.fn();});")
+    sync_games = json.loads(c1r.eval("JSON.stringify(window.__NEXAFEED__.filtered().map(function(x){return x.g;}))"))
+    if (c1r.eval("window.__NEXAFEED__.getScope()") != "fav" or not sync_games
+            or any(g != "genshin" for g in sync_games)
+            or c1r.eval('__els["scope-fav-count"].textContent') != "1"):
+        problems.append(f"즐겨찾기 변경 실시간 반영 실패: scope={c1r.eval('window.__NEXAFEED__.getScope()')} games={set(sync_games)} count={c1r.eval('__els[\"scope-fav-count\"].textContent')}")
+    c1r.eval("window.localStorage.setItem('nexa:favs:v1', JSON.stringify([{slug:'codes'},{slug:'calendar'}])); __syncCallbacks.forEach(function(cb){cb.fn();});")
+    tool_empty = c1r.eval('__els["feed-empty"].innerHTML')
+    if (c1r.eval("window.__NEXAFEED__.favGameCount()") != 0
+            or c1r.eval("window.__NEXAFEED__.filtered().length") != 0
+            or c1r.eval('__els["feed-empty"].hidden') is not False
+            or "즐겨찾기 게임이 없습니다." not in tool_empty
+            or "전체로 보기" not in tool_empty or "/my/" not in tool_empty):
+        problems.append(f"도구만 즐겨찾기 빈 상태 안내 오류: {tool_empty[:160]}")
+    c1r.eval("window.localStorage.setItem('nexa:favs:v1', '[]'); __syncCallbacks.forEach(function(cb){cb.fn();});")
+    zero_html = c1r.eval('__els["feed-empty"].innerHTML')
+    if (c1r.eval("window.__NEXAFEED__.getScope()") != "fav"
+            or "즐겨찾기 게임이 없습니다." not in zero_html or "/my/" not in zero_html):
+        problems.append(f"즐겨찾기 0개 빈 상태 안내 오류: {zero_html[:160]}")
+    c1r.eval("window.localStorage.setItem('nexa:favs:v1', JSON.stringify([{slug:'lol'}])); __syncCallbacks.forEach(function(cb){cb.fn();});")
+    back_ids = json.loads(c1r.eval("JSON.stringify(window.__NEXAFEED__.filtered().map(function(x){return x.id;}))"))
+    if back_ids != ["lol-2624"] or c1r.eval('__els["feed-empty"].hidden') is not True:
+        problems.append("즐겨찾기 재추가 후 내 게임 목록 즉시 복귀 실패")
+
+    # 6. 피드 없는 즐겨찾기 게임(새 소식 없음) 빈 상태 + ‘전체로 보기’ 복귀
+    c2 = make_ctx({"nexa:favs:v1": json.dumps([{"slug": "gta-6"}]), "nexa:feed:scope:v1": "fav"})
+    if c2.eval("window.__NEXAFEED__.favGameCount()") != 1 or c2.eval("window.__NEXAFEED__.filtered().length") != 0:
+        problems.append(f"피드 없는 즐겨찾기 게임 처리 오류: count={c2.eval('window.__NEXAFEED__.favGameCount()')}")
+    no_news = c2.eval('__els["feed-empty"].innerHTML')
+    if "내 게임 새 소식이 없습니다." not in no_news or "전체로 보기" not in no_news or "/my/" not in no_news:
+        problems.append(f"새 소식 없음 빈 상태 안내 오류: {no_news[:160]}")
+    c2.eval("window.__NEXAFEED__.setScope('all');")
+    if c2.eval("window.__NEXAFEED__.getScope()") != "all" or c2.eval('__els["feed-empty"].hidden') is not True:
+        problems.append("빈 상태 ‘전체로 보기’ 복귀 실패")
+
+    # 7. 다른 탭 변경: storage · focus · pageshow · visibilitychange 동기화
+    c3 = make_ctx({"nexa:favs:v1": json.dumps([{"slug": "lol"}])})
+    c3.eval("window.localStorage.setItem('nexa:feed:scope:v1', 'fav');")
+    c3.eval("__winHandlers.storage.forEach(function(fn){fn({key:'nexa:feed:scope:v1'});});")
+    if c3.eval("window.__NEXAFEED__.getScope()") != "fav" or c3.eval('__els["scope-fav"].getAttribute("aria-pressed")') != "true":
+        problems.append("storage 이벤트로 범위 토글 동기화 실패")
+    c3.eval("window.localStorage.setItem('nexa:feed:scope:v1', 'all');")
+    c3.eval("__winHandlers.focus.forEach(function(fn){fn();});")
+    if c3.eval("window.__NEXAFEED__.getScope()") != "all":
+        problems.append("focus 복귀 시 범위 동기화 실패")
+    c3.eval("window.localStorage.setItem('nexa:feed:scope:v1', 'fav');")
+    c3.eval("__winHandlers.pageshow.forEach(function(fn){fn();});")
+    if c3.eval("window.__NEXAFEED__.getScope()") != "fav":
+        problems.append("pageshow 복귀 시 범위 동기화 실패")
+    c3.eval("window.localStorage.setItem('nexa:feed:scope:v1', 'all');")
+    c3.eval("document.visibilityState = 'visible'; __docHandlers.visibilitychange();")
+    if c3.eval("window.__NEXAFEED__.getScope()") != "all":
+        problems.append("visibilitychange 복귀 시 범위 동기화 실패")
+
+    # 8. 손상된 저장값 백업·안전 복구
+    c4 = make_ctx({"nexa:feed:scope:v1": "bogus"})
+    if (c4.eval("window.__NEXAFEED__.getScope()") != "all"
+            or c4.eval("window.localStorage.getItem('nexa:feed:scope:v1')") != "bogus"
+            or c4.eval("window.localStorage.getItem('nexa:feed:scope:v1:backup')") != "bogus"):
+        problems.append("손상된 범위 저장값 안전 복구·백업 실패")
+
+    # 9. 저장 실패 안내 · 필터 초기화
+    c5 = make_ctx({"nexa:favs:v1": json.dumps([{"slug": "lol"}])})
+    c5.eval("window.localStorage._failSet = true; window.__NEXAFEED__.setScope('fav');")
+    if (c5.eval('__els["feed-save-note"].hidden') is not False
+            or "저장하지 못했습니다" not in c5.eval('__els["feed-save-note"].textContent')):
+        problems.append("범위 저장 실패 시 안내 누락")
+    c5.eval("window.localStorage._failSet = false; window.__NEXAFEED__.setScope('all'); window.__NEXAFEED__.setScope('fav');")
+    if c5.eval("window.localStorage.getItem('nexa:feed:scope:v1')") != "fav":
+        problems.append("저장 실패 복구 후 범위 저장 실패")
+    c5.eval("window.__NEXAFEED__.resetFilters(true);")
+    if (c5.eval("window.__NEXAFEED__.getScope()") != "all"
+            or c5.eval("window.localStorage.getItem('nexa:feed:scope:v1')") is not None):
+        problems.append("필터 초기화 후 범위·저장값 초기화 실패")
+
+    print(f"[js] 066-E feed 전체/내 게임 범위 토글 — {'OK' if not problems else '오류'}")
+    for problem in problems:
+        print(f"[js] 실패: {problem}", file=sys.stderr)
+    return 0 if not problems else 1
+
+
 def run_pokemon_arc_ux_023a() -> int:
     """업무 023-A (이슈 #29): 포챔스 형식별 안내·ARC 비교 키보드 동선 회귀 검증.
 
@@ -3949,7 +4189,7 @@ def main() -> int:
     codes = [
         run_calculator(), run_characters_filter(), run_map_filter(), run_search_filter(),
         run_genre_filter(), run_search_index(), run_hub_personal(), run_search_ui(),
-        run_visit_recorder(), run_analytics(),
+        run_visit_recorder(), run_analytics(), run_feed_scope_toggle_066e(),
         run_nexa_sync(), run_shared_data(), run_today(), run_onboarding(),
         run_hub_tools(), run_app(), run_ux_regressions(), run_hub_scroll_restoration(),
         run_home_v2_regressions(), run_home_v3_final_regressions(),
