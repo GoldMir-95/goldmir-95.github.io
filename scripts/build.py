@@ -1743,6 +1743,12 @@ class Site:
         if html_tag and "data-of-base=" not in html_tag.group(0):
             tag = html_tag.group(0)
             out = tag[:-1] + f' data-of-base="{esc(self.base_path)}">' + out[html_tag.end():]
+        # 073-E: registry 게임 허브(게임 홈)도 코드 센터·독립 허브와 같은 첫 화면 압축 규칙을 받게 합니다.
+        if page == "home" and game is not None:
+            hub_tag = re.search(r"<html\b[^>]*>", out)
+            if hub_tag and "data-of-hub=" not in hub_tag.group(0):
+                tag = hub_tag.group(0)
+                out = tag[:-1] + ' data-of-hub="1">' + out[hub_tag.end():]
         if page in self.ONEFLOW_FULL_PAGES and '<main id="main">' in out:
             mount = (
                 '<div class="of-stack of-universal nx-shell" id="of-top" data-of-universal '
@@ -1769,6 +1775,11 @@ class Site:
         """
         if "nexa-oneflow.js" in text or "</body>" not in text:
             return text
+        # 073-E: codes · 독립 게임 허브는 같은 '첫 화면 압축' 규칙을 쓰도록 html 에 표시를 붙입니다.
+        html_tag = re.search(r"<html\b[^>]*>", text)
+        if html_tag and "data-of-hub=" not in html_tag.group(0):
+            tag = html_tag.group(0)
+            text = tag[:-1] + ' data-of-hub="1">' + text[html_tag.end():]
         if "nexa-oneflow.css" not in text and "</head>" in text:
             text = text.replace(
                 "</head>",

@@ -558,7 +558,9 @@
     for (var i = 0; i < items.length; i++) {
       var it = items[i];
       var cur = it.id === "home" ? (page === "home" || page === "hub") : (page === it.id);
-      html += '<a href="' + esc(it.href) + '"' + (cur ? ' aria-current="page"' : "") + '>' +
+      /* 073-E: 활성 탭은 aria-current 와 is-active 클래스를 함께 씁니다(전 화면 동일 규격). */
+      html += '<a href="' + esc(it.href) + '"' + (cur ? ' aria-current="page" class="is-active"' : '') +
+        ' data-of-dock="' + esc(it.id) + '">' +
         DOCK_ICONS[it.id] + '<span>' + esc(it.label) + '</span></a>';
     }
     return html;

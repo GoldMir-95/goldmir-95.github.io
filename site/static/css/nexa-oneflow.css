@@ -590,3 +590,125 @@ html[data-nxs-game="calendar"] #panel-list .cal-export-wrap .cal-export { margin
 
   html[data-nxs-game="calendar"] #panel-list .cal-export-wrap { margin: 0 0 4px; }
 }
+
+/* ================================================================
+   073-E 전 화면 하단 이동 바 규격 통일 + codes · 게임 허브 첫 화면 압축
+   · 하단 이동 바(#of-dock): 5개 항목(홈 · 일정 · 피드 · MY · 코드)의 링크/아이콘/라벨/순서는
+     dockHtml 한 곳에서 만들고, 활성 항목은 aria-current="page" + .is-active 를 함께 씁니다.
+     링크 높이는 정확히 52px(전체 바 53px = 52 + 위 1px 선) 로 전 화면 같고 터치 타깃은 44px 이상입니다.
+   · codes · 독립 게임 허브 · registry 게임 홈(html[data-of-hub="1"])은 히어로를 제목 띠로 접어,
+     390×844 와 1280×800 첫 화면에 '내 게임 바 → 오늘 핵심(요약 · 마감 쿠폰 · 임박 패치) → 본문 첫 블록'이
+     스크롤 없이 보이게 합니다. (홈 · calendar · feed · MY 의 068-E/071-E/072-E 규격은 건드리지 않습니다.)
+   ================================================================ */
+nav.of-dock a.is-active {
+  color: var(--gold-2); border-top-color: var(--gold); background: var(--gold-soft);
+  box-shadow: inset 0 -2px 0 var(--gold);
+}
+nav.of-dock a {
+  box-sizing: border-box; height: 52px; min-height: 44px; padding: 4px 2px;
+}
+
+/* ── 허브 히어로: 부가 정보(통계·상세·옆 카드·장식)는 접고 제목·한 줄 요약·빠른 진입만 ── */
+html[data-of-hub="1"] .lineup,
+html[data-of-hub="1"] .sr-hero-mark,
+html[data-of-hub="1"] .sp-banner-art,
+html[data-of-hub="1"] #arena,
+html[data-of-hub="1"] .nx-strip > svg { display: none !important; }
+html[data-of-hub="1"] :is(.nx-strip, .strip, .wu-hero, .gi-hero, .sr-hero, .hero.hero--upcoming) :is(
+  .nx-eyebrow, .eyebrow, .wu-eyebrow, .gi-eyebrow, .sr-eyebrow, .hero-sub,
+  details, .nx-strip-art, .nx-kpis, .wu-kpis, .gi-kpis, .sr-kpis, .kpis,
+  .nx-strip-side, .wu-hero-side, .gi-hero-side, .sr-hero-side,
+  .st-hero-shot, .hero-cta, .notice, .meta-row, .state-pair, .nx-crumb, .breadcrumb, #tft-sum,
+  .hero-grid > :nth-child(2), .hero .card, .h1-line
+) { display: none !important; }
+
+@media (min-width: 900px) {
+  html[data-of-hub="1"] :is(.nx-strip, .strip, .wu-hero, .gi-hero, .sr-hero, .hero.hero--upcoming) { min-height: 0 !important; }
+  html[data-of-hub="1"] :is(.nx-strip > .nx-strip-inner, .strip-inner, .arc-intro, .wu-hero-inner,
+    .gi-hero-inner, .sr-hero-inner, .hero-grid) {
+    display: block !important; padding: 8px 0 8px !important; gap: 0 !important; min-height: 0 !important;
+  }
+  html[data-of-hub="1"] :is(.nx-strip, .strip, .wu-hero, .gi-hero, .sr-hero, .hero.hero--upcoming) h1,
+  html[data-of-hub="1"] .sp-banner-copy h1 {
+    margin: 0 !important; font-size: clamp(21px, 2vw, 25px) !important; line-height: 1.25 !important; letter-spacing: -.02em;
+  }
+  /* 한 줄 소개는 한 줄만 남기고 자릅니다. */
+  html[data-of-hub="1"] :is(.nx-strip, .strip, .wu-hero, .gi-hero, .sr-hero, .hero.hero--upcoming) :is(.nx-lede, .lede, .wu-lede, .gi-lede, .sr-lede, .sp-banner-lead) {
+    display: -webkit-box !important; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow: hidden;
+    margin: 3px 0 0 !important; max-width: none !important; font-size: 12.5px !important; line-height: 1.4 !important;
+  }
+  /* 빠른 진입은 한 줄 가로 칩으로 (기능은 그대로). */
+  html[data-of-hub="1"] :is(.wu-quick, .gi-quick, .sr-quick, .e65-quick, .quick-entry) {
+    display: flex !important; flex-wrap: nowrap; overflow-x: auto; gap: 6px; margin-top: 6px;
+    padding-bottom: 2px; min-width: 0; scrollbar-width: thin;
+  }
+  html[data-of-hub="1"] :is(.wu-quick, .gi-quick, .sr-quick, .e65-quick, .quick-entry) > * {
+    flex: none; min-height: 44px; height: 44px; padding: 4px 12px; white-space: nowrap; width: auto;
+  }
+  html[data-of-hub="1"] :is(.e65-quick) .e65-q small,
+  html[data-of-hub="1"] :is(.e65-quick) .e65-arr,
+  html[data-of-hub="1"] .quick-entry .qe-card span { display: none !important; }
+  html[data-of-hub="1"] .quick-entry .qe-card { display: inline-flex; align-items: center; }
+
+  html[data-of-hub="1"] .of-universal { margin: 4px auto 8px !important; }
+  html[data-of-hub="1"] .nx-layout { padding-top: 8px !important; }
+  html[data-of-hub="1"] .nx-panel > .nx-card > .nx-ch { padding: 6px 12px; }
+  html[data-of-hub="1"] .nx-panel > .nx-card > .nx-cb { padding: 10px 12px 12px; }
+  html[data-of-hub="1"] .co-toolbar { padding: 6px 12px; gap: 6px; }
+  html[data-of-hub="1"] .co-search input { height: 44px; }
+  html[data-of-hub="1"] .co-list { gap: 8px; }
+  html[data-of-hub="1"] .deck-toolbar { padding: 4px 0; gap: 6px; }
+}
+
+@media (max-width: 899px) {
+  html[data-of-hub="1"] :is(.nx-strip, .strip, .wu-hero, .gi-hero, .sr-hero, .hero.hero--upcoming) {
+    min-height: 0 !important; padding-block: 0 !important;
+  }
+  html[data-of-hub="1"] :is(.nx-strip > .nx-strip-inner, .strip-inner, .arc-intro, .wu-hero-inner,
+    .gi-hero-inner, .sr-hero-inner, .hero-grid) {
+    display: block !important; padding: 4px 0 5px !important; gap: 0 !important; min-height: 0 !important;
+  }
+  html[data-of-hub="1"] :is(.nx-strip, .strip, .wu-hero, .gi-hero, .sr-hero, .hero.hero--upcoming) h1,
+  html[data-of-hub="1"] .sp-banner-copy h1 {
+    margin: 0 !important; font-size: 19px !important; line-height: 1.25 !important; letter-spacing: -.02em;
+  }
+  /* 모바일 허브는 제목 한 줄만 — 소개·빠른 진입은 본문 탭·하단 바로 대신합니다. */
+  html[data-of-hub="1"] :is(.nx-strip, .strip, .wu-hero, .gi-hero, .sr-hero, .hero.hero--upcoming) :is(
+    .nx-lede, .lede, .wu-lede, .gi-lede, .sr-lede, .sp-banner-lead, .wu-quick, .gi-quick, .sr-quick, .e65-quick, .quick-entry
+  ) { display: none !important; }
+
+  /* 허브 첫 화면: 내 게임 바 → 오늘 핵심을 더 조이고, 쿠폰 센터·캘린더 링크 줄은 하단 바·행 링크가 대신 */
+  html[data-of-hub="1"] .of-universal { margin: 3px auto !important; }
+  html[data-of-hub="1"] #of-top > .of-mygames { padding: 2px 8px 3px; }
+  html[data-of-hub="1"] #of-top > .of-today { padding: 4px 10px 5px; }
+  /* 오늘 핵심의 '쿠폰 센터 → · 캘린더 →' 링크를 포함해 홈·도구 화면과 같은 블록 구조를 유지합니다. */
+  html[data-of-hub="1"] #of-top .of-sub-head { margin-bottom: 0; }
+
+  /* 허브 본문 첫 카드가 바로 들어오도록 여백·헤더를 압축 */
+  html[data-of-hub="1"] .nx-layout { padding-top: 6px !important; }
+  html[data-of-hub="1"] .nx-panel > .nx-card > .nx-ch { padding: 5px 10px; gap: 4px 6px; }
+  html[data-of-hub="1"] .nx-panel > .nx-card > .nx-cb { padding: 8px 10px 10px; }
+
+  /* codes: 활성 코드 머리 + 필터를 한 줄 레일로 접어 첫 쿠폰 카드를 위로 */
+  html[data-of-hub="1"] #panel-active > .nx-card > .nx-ch { flex-wrap: nowrap; align-items: baseline; }
+  html[data-of-hub="1"] #panel-active > .nx-card > .nx-ch .nx-sp { display: none; }
+  html[data-of-hub="1"] #panel-active > .nx-card > .nx-ch small {
+    min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px;
+  }
+  html[data-of-hub="1"] .co-toolbar { display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; padding: 4px 10px; }
+  html[data-of-hub="1"] #chips-active {
+    flex: 1 1 auto; min-width: 0; flex-wrap: nowrap; overflow-x: auto; gap: 4px; padding-bottom: 2px;
+    scrollbar-width: thin;
+  }
+  html[data-of-hub="1"] #chips-active > * { flex: none; }
+  html[data-of-hub="1"] .co-search { flex: 0 0 106px; max-width: 106px; margin-left: 0; }
+  html[data-of-hub="1"] .co-search input { height: 44px; min-height: 44px; padding-inline: 8px; font-size: 12px; }
+  html[data-of-hub="1"] #panel-active .co-meter { margin: 0 10px; padding: 2px 0; }
+  html[data-of-hub="1"] #panel-active > .nx-card > .nx-cb { padding: 6px 10px 10px; }
+  html[data-of-hub="1"] .co-list { gap: 8px; }
+
+  /* tft: 덱 필터 칩을 한 줄 가로 레일로 */
+  html[data-of-hub="1"] .deck-toolbar { padding: 4px 0; gap: 4px; }
+  html[data-of-hub="1"] .deck-toolbar .chips { flex-wrap: nowrap; overflow-x: auto; gap: 4px; }
+  html[data-of-hub="1"] .deck-toolbar .chips > * { flex: none; }
+}
