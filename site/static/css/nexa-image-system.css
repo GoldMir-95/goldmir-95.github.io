@@ -77,14 +77,14 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 10.5px;
+  font-size: 11.5px;
   line-height: 1.3;
   color: var(--text-3, #8b93a7);
   letter-spacing: .01em;
 }
 .nxs-note {
   display: block;
-  font-size: 11px;
+  font-size: 11.5px;
   line-height: 1.5;
   color: var(--text-3, #8b93a7);
 }
@@ -95,12 +95,12 @@
   position: absolute;
   right: 2px;
   bottom: 2px;
-  width: 14px;
-  height: 14px;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
   display: grid;
   place-items: center;
-  font-size: 8px;
+  font-size: 11.5px;
   font-weight: 800;
   color: #fff;
   background: rgba(8, 10, 16, .55);
@@ -157,7 +157,7 @@
 .cover-fallback-name {
   position: relative;
   max-width: 100%;
-  font-size: 11px;
+  font-size: 11.5px;
   font-weight: 700;
   line-height: 1.25;
   letter-spacing: .01em;
@@ -180,7 +180,7 @@
   .nxs--lg { --nxs-sz: 46px; --nxs-r: 13px; }
   .nxs--xl { --nxs-sz: 60px; --nxs-r: 16px; }
   .nxs-media { --nxs-ratio: 4 / 3; }
-  .nxs-credit { font-size: 10px; }
+  .nxs-credit { font-size: 11.5px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

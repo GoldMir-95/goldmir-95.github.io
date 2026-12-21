@@ -25,6 +25,7 @@
       setNav(false);
     });
     document.addEventListener("keydown", function (event) {
+      if (event.isComposing || event.keyCode === 229) return; /* 061-B IME 조합 취소와 구분 */
       if (event.key !== "Escape") return;
       if (!games.classList.contains("is-open")) return;
       setNav(false);
@@ -52,6 +53,7 @@
         setLang(false);
       });
       document.addEventListener("keydown", function (event) {
+        if (event.isComposing || event.keyCode === 229) return;
         if (event.key !== "Escape" || !langOpen()) return;
         setLang(false);
         langBtn.focus();
@@ -80,6 +82,7 @@
     setMega(false);
   });
   document.addEventListener("keydown", function (event) {
+    if (event.isComposing || event.keyCode === 229) return;
     if (event.key !== "Escape" || !megaOpen()) return;
     setMega(false);
     megaBtn.focus();

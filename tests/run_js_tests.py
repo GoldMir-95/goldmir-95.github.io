@@ -2254,6 +2254,36 @@ def run_ux_regressions() -> int:
     if _contrast("#713f12", "#ffffff") < 4.5 or _contrast("#0c4a6e", "#ffffff") < 4.5:
         problems.append("060-B 라이트 notice 글자 대비 < 4.5")
 
+    # 9) 061-B 실기기 후속: 글자 하한 11.5px·모달 뒤로가기·IME·라이트 본문 대비
+    for css_path in sorted((ROOT / "site").rglob("*.css")) + sorted((ROOT / "site" / "extra").rglob("index.html")):
+        css_text = css_path.read_text(encoding="utf-8")
+        for size, unit in re.findall(r"font-size\s*:\s*([0-9.]+)(px|rem)", css_text):
+            px = float(size) * (16 if unit == "rem" else 1)
+            if px < 11.5:
+                problems.append(f"061-B {css_path.relative_to(ROOT)} 글자 하한 위반: {size}{unit}")
+                break
+    for slug in ("genshin", "starrail", "wuwa", "maplestory", "codes"):
+        hub_html = (ROOT / "site" / "extra" / slug / "index.html").read_text(encoding="utf-8")
+        if "modal-history:start" not in hub_html or "noteModalOpen()" not in hub_html:
+            problems.append(f"061-B {slug} 모달 뒤로가기(modal-history) 누락")
+    app_src = (JS / "app.js").read_text(encoding="utf-8")
+    if 'nexaModal: "search"' not in app_src or "isComposing" not in app_src:
+        problems.append("061-B app.js 검색 오버레이 뒤로가기/IME 가드 누락")
+    if "isComposing" not in search_src or "229" not in search_src:
+        problems.append("061-B search.js IME 조합 중 Enter 가드 누락")
+    for needle in ("061-B 홈/가이드 밝은 심플 후속",
+                   'html[data-theme="light"] .prose p,',
+                   'html[data-theme="light"] .note-block { color: var(--text); }',
+                   "overflow-x: clip"):
+        if needle not in style_css:
+            problems.append(f"061-B style.css 누락: {needle}")
+    for needle in ("061-B 허브 실기기 후속", ".gi-modal-x, .sr-modal-x, .wu-modal-x, .m-close",
+                   "select { font-size: 16px !important; }"):
+        if needle not in chrome_css:
+            problems.append(f"061-B nexa-chrome.css 누락: {needle}")
+    if _contrast("#55606e", "#ffffff") < 4.5:
+        problems.append("061-B 라이트 prose 글자(--muted) 대비 < 4.5")
+
     print(f"[js] UX 회귀(다국어즐겨찾기·모바일칩·Today줄바꿈·MY스크롤·LoL대체UI) — {'OK' if not problems else '오류'}")
     for problem in problems:
         print(f"[js] 실패: {problem}", file=sys.stderr)

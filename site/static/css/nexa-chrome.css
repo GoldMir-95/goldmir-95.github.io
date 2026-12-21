@@ -70,7 +70,7 @@
 .nx-brand-mark img { width: 100%; height: 100%; display: block; border-radius: inherit; }
 .nx-brand:hover .nx-brand-mark { transform: translateY(-1px) scale(1.04); filter: drop-shadow(0 4px 12px rgba(255, 61, 110, 0.3)); }
 .nx-brand-site {
-  font-size: 10px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase;
+  font-size: 11.5px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase;
   color: var(--text-3, var(--muted-2));
 }
 .nx-brand-sep { color: var(--line-2, var(--border-strong)); font-size: 12px; }
@@ -124,12 +124,12 @@
 .nx-mega-btn[aria-expanded="true"] { background: rgba(255, 255, 255, .05); color: var(--text, #e9edf7); }
 .nx-mega-btn.is-current { color: var(--gold-2, var(--accent)); }
 .nx-mega-count {
-  font-family: var(--mono); font-size: 10px; font-weight: 800; line-height: 1.6;
+  font-family: var(--mono); font-size: 11.5px; font-weight: 800; line-height: 1.6;
   padding: 0 5px; border-radius: 999px;
   border: 1px solid var(--line-2, var(--border-strong));
   background: var(--gold-soft, var(--accent-soft)); color: var(--gold-2, var(--accent));
 }
-.nx-mega-caret { font-size: 9px; color: var(--text-3, var(--muted-2)); transition: transform .15s ease; }
+.nx-mega-caret { font-size: 11.5px; color: var(--text-3, var(--muted-2)); transition: transform .15s ease; }
 .nx-mega-btn[aria-expanded="true"] .nx-mega-caret { transform: rotate(180deg); }
 .nx-mega-panel {
   position: absolute; top: calc(100% + 10px); left: 0; z-index: 80;
@@ -149,7 +149,7 @@
 }
 .nx-mega-head::-webkit-details-marker { display: none; }
 .nx-mega-head span { display: block; font-size: 12px; font-weight: 800; letter-spacing: -.01em; }
-.nx-mega-head small { display: block; margin-top: 1px; font-size: 10px; line-height: 1.45; color: var(--text-3, var(--muted-2)); }
+.nx-mega-head small { display: block; margin-top: 1px; font-size: 11.5px; line-height: 1.45; color: var(--text-3, var(--muted-2)); }
 .nx-mega-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; }
 .nx-mega-list a,
 .nx-mega-soon {
@@ -163,7 +163,7 @@
 .nx-mega-soon { color: var(--text-3, var(--muted-2)); cursor: default; white-space: normal; line-height: 1.35; }
 .nx-mega-soon small {
   display: block; width: fit-content; margin: 2px 0 0;
-  font-size: 9.5px; font-weight: 700;
+  font-size: 11.5px; font-weight: 700;
   padding: 1px 5px; border-radius: 999px; border: 1px dashed var(--line-2, var(--border-strong));
 }
 .nx-mega-list a.nx-mega-all { color: var(--text-3, var(--muted-2)); font-size: 11.5px; font-weight: 700; }
@@ -219,7 +219,7 @@ button.nx-chip:active { transform: scale(0.97); }
 .nx-lang-btn:hover { color: var(--text); border-color: var(--line-2, var(--border-strong)); }
 .nx-lang-btn[aria-expanded="true"] { color: var(--text); border-color: var(--gold, var(--accent)); }
 .nx-lang-short { display: none; }
-.nx-lang-caret { font-size: 10px; opacity: 0.7; transition: transform 0.15s ease; }
+.nx-lang-caret { font-size: 11.5px; opacity: 0.7; transition: transform 0.15s ease; }
 .nx-lang-btn[aria-expanded="true"] .nx-lang-caret { transform: rotate(180deg); }
 .nx-lang-menu {
   position: absolute; top: calc(100% + 6px); right: 0; z-index: 60;
@@ -339,7 +339,7 @@ body[data-page="hub"] .nx-top:not(.is-scrolled) .nx-search-btn { display: none; 
   transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
 }
 .nx-tab:active { transform: translateY(1px); }
-.nx-tab small { font-size: 10.5px; font-weight: 600; color: var(--text-3, var(--muted-2)); }
+.nx-tab small { font-size: 11.5px; font-weight: 600; color: var(--text-3, var(--muted-2)); }
 .nx-tab:hover { color: var(--text); background: rgba(255, 255, 255, .04); }
 .nx-tab[aria-current="page"],
 .nx-tab[aria-selected="true"],
@@ -352,7 +352,7 @@ body[data-page="hub"] .nx-top:not(.is-scrolled) .nx-search-btn { display: none; 
 .nx-tab[aria-selected="true"] small,
 .nx-tab.is-active small { color: var(--gold, var(--accent)); }
 .nx-tab em {
-  font-style: normal; font-size: 10px; font-weight: 700;
+  font-style: normal; font-size: 11.5px; font-weight: 700;
   color: var(--text-3, var(--muted-2)); opacity: .9;
 }
 .nx-tab.is-planned { color: var(--text-3, var(--muted-2)); cursor: default; }
@@ -453,7 +453,7 @@ body[data-page="hub"] .nx-top:not(.is-scrolled) .nx-search-btn { display: none; 
   transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
 }
 .nx-seg button:active { transform: scale(0.97); }
-.nx-seg button small { font-size: 10px; font-weight: 600; color: var(--text-3, var(--muted-2)); }
+.nx-seg button small { font-size: 11.5px; font-weight: 600; color: var(--text-3, var(--muted-2)); }
 .nx-seg button:hover { color: var(--text, #e9edf7); background: rgba(255, 255, 255, .05); }
 .nx-seg button[aria-selected="true"] {
   color: var(--gold-2, var(--accent));
@@ -497,7 +497,7 @@ body[data-page="hub"] .nx-top:not(.is-scrolled) .nx-search-btn { display: none; 
   display: inline-flex; align-items: center; gap: 4px;
   padding: 1px 7px; border-radius: 999px; border: 1px solid var(--line, var(--border));
   background: rgba(255, 255, 255, .04); color: var(--text-2, var(--muted));
-  font-size: 10.5px; font-weight: 700; line-height: 1.7; white-space: nowrap;
+  font-size: 11.5px; font-weight: 700; line-height: 1.7; white-space: nowrap;
 }
 .nx-tag--accent { color: var(--gold-2, var(--accent)); border-color: var(--line-2, var(--border-strong)); background: var(--gold-soft, var(--accent-soft)); }
 .nx-tag--ok { color: #6ee7b7; border-color: rgba(110, 231, 183, .3); background: rgba(110, 231, 183, .1); }
@@ -540,7 +540,7 @@ body[data-page="hub"] .nx-top:not(.is-scrolled) .nx-search-btn { display: none; 
 .nx-table-wrap { overflow-x: auto; }
 .nx-table { width: 100%; border-collapse: collapse; font-size: 12px; }
 .nx-table th, .nx-table td { padding: 7px 8px; text-align: left; border-top: 1px solid var(--line, var(--border)); vertical-align: top; }
-.nx-table thead th { border-top: 0; font-size: 10.5px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--text-3, var(--muted-2)); white-space: nowrap; }
+.nx-table thead th { border-top: 0; font-size: 11.5px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--text-3, var(--muted-2)); white-space: nowrap; }
 .nx-table tbody tr:hover { background: rgba(255, 255, 255, .025); }
 .nx-table td a { color: var(--gold-2, var(--accent)); }
 .nx-table .nx-nowrap, .nx-nowrap { white-space: nowrap; }
@@ -578,7 +578,7 @@ body[data-page="hub"] .nx-top:not(.is-scrolled) .nx-search-btn { display: none; 
   font-size: 12px; font-weight: 600; color: var(--text-2, var(--muted));
 }
 .nx-linklist a:hover { background: rgba(255, 255, 255, .05); color: var(--text, #e9edf7); }
-.nx-linklist a .nx-sp { margin-left: auto; color: var(--text-3, var(--muted-2)); font-size: 10.5px; font-weight: 700; }
+.nx-linklist a .nx-sp { margin-left: auto; color: var(--text-3, var(--muted-2)); font-size: 11.5px; font-weight: 700; }
 
 /* 정적 사전 렌더링 요약(046-A) — 빌드가 초기 HTML 에 넣는 허브 요약+도구 목록.
    JS 렌더링 영역과 겹치지 않게 본문 하단에 두고, 링크 터치 영역은 44px 이상. */
@@ -600,7 +600,7 @@ body[data-page="hub"] .nx-top:not(.is-scrolled) .nx-search-btn { display: none; 
   min-width: 62px; padding: 7px 9px; border-radius: 10px;
   border: 1px solid var(--line, var(--border));
   background: color-mix(in srgb, var(--panel, #12141d) 76%, transparent);
-  font-size: 10.5px; font-weight: 700; color: var(--text-2, var(--muted));
+  font-size: 11.5px; font-weight: 700; color: var(--text-2, var(--muted));
   text-align: center;
 }
 .nx-strip-art li b { display: block; font-size: 13px; font-weight: 800; color: var(--gold-2, var(--accent)); }
@@ -614,14 +614,14 @@ body[data-page="hub"] .nx-top:not(.is-scrolled) .nx-search-btn { display: none; 
   font-size: 12.5px; line-height: 1.65; color: var(--text-2, var(--muted));
 }
 .nx-check-head {
-  margin: 12px 0 7px; font-size: 10.5px; font-weight: 800;
+  margin: 12px 0 7px; font-size: 11.5px; font-weight: 800;
   letter-spacing: .08em; text-transform: uppercase; color: var(--text-3, var(--muted-2));
 }
 .nx-check-head:first-of-type { margin-top: 0; }
 .nx-reset {
   flex: none; padding: 2px 9px; border-radius: 999px;
   border: 1px solid var(--line, var(--border)); background: transparent;
-  color: var(--text-3, var(--muted-2)); font-family: inherit; font-size: 10.5px; font-weight: 700; cursor: pointer;
+  color: var(--text-3, var(--muted-2)); font-family: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer;
 }
 .nx-reset:hover { color: var(--text, #e9edf7); border-color: var(--line-2, var(--border-strong)); }
 .nx-dotlist { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; }
@@ -765,7 +765,7 @@ body[data-page="hub"] .nx-top:not(.is-scrolled) .nx-search-btn { display: none; 
 }
 .nx-mega-mine-item:hover { background: rgba(255, 255, 255, .09); }
 .nx-mega-mine-dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
-.nx-mega-mine-star { font-size: 10px; color: var(--gold-2, var(--accent)); }
+.nx-mega-mine-star { font-size: 11.5px; color: var(--gold-2, var(--accent)); }
 @media (max-width: 1100px) {
   .nx-mega-mine { padding: 8px 12px 10px; }
 }
@@ -792,7 +792,7 @@ body[data-page="hub"] .nx-top:not(.is-scrolled) .nx-search-btn { display: none; 
 .nx-crumb a, .nx-mega-foot a { display: inline-flex; align-items: center; min-height: 36px; font-size: 12px; }
 .nx-brand-site { font-size: 11.5px; }
 .nx-mega-head small { font-size: 11.5px; }
-.nx-mega-soon small { font-size: 10.5px; }
+.nx-mega-soon small { font-size: 11.5px; }
 .nx-tab small, .nx-seg button small { font-size: 11.5px; }
 .nx-tile p { font-size: 12.5px; line-height: 1.6; }
 .nx-kv > div, .nx-table { font-size: 12.5px; }
@@ -1223,4 +1223,26 @@ html[data-theme="light"] .nx-meter-bar { background: rgba(15, 23, 42, 0.1); }
 }
 @media (prefers-reduced-motion: reduce) {
   a.nx-tile:hover, .nx-tile--accent:hover, .nx-linklist a:hover { transform: none !important; }
+}
+
+/* ==========================================================================
+   061-B 허브 실기기 후속 — 모달 닫기 터치·입력 확대·넘침
+   046-B 터치 하한은 button min-height만 보장해, 닫기 버튼 중 클래스에
+   close가 없는 .gi/.sr/.wu-modal-x는 28px 너비로 남아 있었습니다.
+   ========================================================================== */
+@media (pointer: coarse), (max-width: 640px) {
+  .gi-modal-x, .sr-modal-x, .wu-modal-x, .m-close {
+    min-width: 44px !important; min-height: 44px !important;
+  }
+  /* select도 16px 미만이면 iOS가 포커스 때 화면을 확대합니다.
+     046-B는 좁은 슬롯 잘림을 우려해 제외했지만, 확대 후 레이아웃이
+     어긋나는 실기기 문제가 더 커서 함께 맞춥니다. */
+  select { font-size: 16px !important; }
+}
+@media (max-width: 640px) {
+  /* 모달 카드가 390px에서 좌우 여백 없이 붙거나 넘치지 않게 */
+  .modal, .gi-modal, .sr-modal, .wu-modal, .co-modal { padding-inline: 12px; }
+  .modal-box, .gi-modal-card, .sr-modal-card, .wu-modal-card, .co-modal-card {
+    max-width: 100%; overflow-wrap: anywhere;
+  }
 }
