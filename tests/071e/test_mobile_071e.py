@@ -16,6 +16,10 @@ dist/ 를 로컬 HTTP 서버로 열어 4개 화면(홈 ko/en/zh-hant · calendar
   4) 홈 1280×800: 빠른 이동(.hf-quick) 하단이 화면 하단(800px) 이내 · 랭킹과 2열(랭킹 왼쪽).
   5) PR #117 리뷰(PRR_kwDOWTwN6s8AAAABf8-ulA) 기준: 라이트/다크 × 즐겨찾기 유무 4조합에서
      스크롤 없이 빠른 이동 타일을 실제 클릭해 이동합니다(스크롤 이동 없음 · 하단 바에 안 가림).
+  6) PR #118 리뷰(PRR_kwDOWTwN6s8AAAABf9sxXQ) 기준: KST 2026-12-21 20:40(실버 쿠폰 1 + 패치 2건)에
+     즐겨찾기 6·7·12개 × 라이트/다크 390×844 한국어 홈에서 내 게임 바 칩 전부가 44px 이상,
+     한 줄을 넘어도 .hf-quick 하단이 #of-dock 상단을 넘지 않고, 마지막 칩까지 스크롤 없이
+     실제 클릭해 이동합니다.
 """
 from __future__ import annotations
 
@@ -26,6 +30,7 @@ import pathlib
 import socketserver
 import sys
 import threading
+from datetime import datetime, timedelta, timezone
 
 from playwright.sync_api import sync_playwright
 
@@ -36,6 +41,18 @@ FAVS = json.dumps([
     {"slug": "silver-palace"}, {"slug": "genshin"}, {"slug": "wuwa"},
     {"slug": "starrail"}, {"slug": "lol"}, {"slug": "ananta"},
 ])
+# PR #118 리뷰: 기존 6개에 tft 를 더한 7개, 최대 12개(MAX_FAVS) 상태.
+FAVS_SEVEN = json.dumps([
+    {"slug": "silver-palace"}, {"slug": "genshin"}, {"slug": "wuwa"},
+    {"slug": "starrail"}, {"slug": "lol"}, {"slug": "ananta"}, {"slug": "tft"},
+])
+FAVS_TWELVE = json.dumps([
+    {"slug": "silver-palace"}, {"slug": "genshin"}, {"slug": "wuwa"},
+    {"slug": "starrail"}, {"slug": "lol"}, {"slug": "ananta"}, {"slug": "tft"},
+    {"slug": "palworld-mobile"}, {"slug": "gta-6"}, {"slug": "arc-raiders"},
+    {"slug": "dednet"}, {"slug": "maplestory"},
+])
+KST = timezone(timedelta(hours=9))
 RECENT = json.dumps(["명조 4.0", "원신"])
 TOOL_THEME_KEY = {"calendar": "nexa:cal:theme", "feed": "nexa:feed:theme", "my": "nexa:my:theme"}
 
@@ -129,6 +146,41 @@ INFO_JS = r"""(page) => {
 class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *args):
         pass
+
+
+# PR #118 리뷰 — 내 게임 바(전체 + 즐겨찾기) 칩과 .hf-quick/#of-dock 경계 측정.
+FAVBAR_JS = r"""() => {
+  const q = (s) => document.querySelector(s);
+  const qa = (s) => Array.from(document.querySelectorAll(s));
+  const R = (el) => { const b = el.getBoundingClientRect(); return {top: +(b.top + scrollY).toFixed(1), bottom: +(b.bottom + scrollY).toFixed(1), left: +b.left.toFixed(1), right: +b.right.toFixed(1), h: +b.height.toFixed(1), w: +b.width.toFixed(1)}; };
+  const dock = q('#of-dock');
+  const dockVis = !!dock && getComputedStyle(dock).display !== 'none';
+  const dr = dockVis ? dock.getBoundingClientRect() : null;
+  const chips = qa('#of-fav-row .of-gbtn');
+  const last = chips[chips.length - 1] || null;
+  const lr = last ? last.getBoundingClientRect() : null;
+  const hit = lr ? document.elementFromPoint(lr.left + lr.width / 2, lr.top + lr.height / 2) : null;
+  const tiles = qa('.hf-quick .hero-sc');
+  return {
+    scrollY: Math.round(scrollY),
+    overflowX: document.documentElement.scrollWidth - window.innerWidth,
+    dockTop: dr ? +(dr.top + scrollY).toFixed(1) : null,
+    quick: R(q('.hf-quick')),
+    oftop: R(q('#of-top')),
+    chipCount: chips.length,
+    chipRows: new Set(chips.map(c => Math.round(c.getBoundingClientRect().top))).size,
+    chips: chips.map(c => ({text: (c.innerText || '').trim(), href: c.getAttribute('href'), ...R(c)})),
+    last: last ? {
+      text: (last.innerText || '').trim(), href: last.getAttribute('href'), ...R(last),
+      center: {x: lr.left + lr.width / 2, y: lr.top + lr.height / 2},
+      aboveDock: dr ? lr.bottom <= dr.top + 0.5 : false,
+      inViewport: lr.top >= 0 && lr.bottom <= window.innerHeight + 0.5,
+      hit: !!(hit && (hit === last || last.contains(hit))),
+    } : null,
+    tiles: tiles.map(a => ({...R(a), hit: (() => { const b = a.getBoundingClientRect(); const el = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return !!(el && (el === a || a.contains(el))); })()})),
+    tileOverDock: tiles.filter(a => { const b = a.getBoundingClientRect(); const d = dockVis ? dock.getBoundingClientRect() : null; return d ? b.bottom > d.top + 0.5 : b.bottom > window.innerHeight + 0.5; }).length,
+  };
+}"""
 
 
 def serve() -> tuple[socketserver.TCPServer, str]:
@@ -316,6 +368,61 @@ def main() -> int:
                         pass
                     ok("/codes/" in pg.url, f"{tag} 타일 클릭으로 /codes/ 이동 실패: {pg.url}")
                     ok(not errors, f"{tag} 오류: {errors[:3]}")
+                    ctx.close()
+
+            # ==================================================== 6. PR #118 리뷰 기준 — 즐겨찾기 6·7·12개 (KST 2026-12-21 20:40)
+            # 실버 쿠폰 1 + 패치 2건이 함께 보이는 시각으로 고정하고, 라이트/다크 390×844 한국어 홈을 검증합니다.
+            AT_118 = datetime(2026, 12, 21, 20, 40, 0, tzinfo=KST)
+            for fav_label, fav_json in (("6", FAVS), ("7", FAVS_SEVEN), ("12", FAVS_TWELVE)):
+                for theme in ("light", "dark"):
+                    ctx = browser.new_context(viewport={"width": 390, "height": 844}, timezone_id="Asia/Seoul", locale="ko-KR")
+                    ctx.add_init_script(seed_js("ko/", theme, fav_json, RECENT))
+                    pg = ctx.new_page()
+                    errors = []
+                    pg.on("pageerror", lambda e: errors.append("pageerror:" + str(e)))
+                    pg.on("console", lambda m: errors.append("console:" + m.text)
+                          if m.type == "error" and "Failed to load resource" not in m.text else None)
+                    pg.on("response", lambda r: errors.append(f"http {r.status} {r.url}")
+                          if r.status >= 400 and "giscus.app" not in r.url else None)
+                    pg.clock.install(time=AT_118)
+                    pg.clock.pause_at(AT_118)
+                    pg.goto(f"{base}/ko/", wait_until="networkidle")
+                    pg.wait_for_timeout(250)
+                    if theme == "dark":
+                        pg.evaluate("document.documentElement.setAttribute('data-theme', 'dark')")
+                        pg.wait_for_timeout(200)
+                    tag = f"[6] ko {theme} fav{fav_label}"
+                    inf = pg.evaluate(FAVBAR_JS)
+                    ok(not errors, f"{tag} 콘솔/리소스 오류: {errors[:3]}")
+                    ok(inf["scrollY"] == 0, f"{tag} 초기 스크롤이 0이 아님: {inf['scrollY']}")
+                    ok(inf["overflowX"] == 0, f"{tag} 가로 넘침 {inf['overflowX']}px")
+                    ok(inf["chipCount"] == int(fav_label) + 1, f"{tag} 내 게임 바 칩 수 {inf['chipCount']} (기대 {int(fav_label) + 1})")
+                    ok(all(c["h"] >= 44 and c["w"] >= 44 for c in inf["chips"]),
+                       f"{tag} 내 게임 바 칩 44px 미만: {[(c['text'], c['w'], c['h']) for c in inf['chips'] if c['h'] < 44 or c['w'] < 44]}")
+                    ok(inf["dockTop"] is not None, f"{tag} 하단 바 측정 불가")
+                    ok(inf["quick"]["bottom"] <= inf["dockTop"] + 0.5,
+                       f"{tag} 빠른 이동(.hf-quick) 하단 {inf['quick']['bottom']} > 하단 바 상단 {inf['dockTop']}")
+                    ok(inf["quick"]["bottom"] <= 844, f"{tag} 빠른 이동이 844px 밖: {inf['quick']['bottom']}")
+                    ok(inf["last"] is not None and inf["last"]["h"] >= 44 and inf["last"]["w"] >= 44,
+                       f"{tag} 마지막 칩 44px 미만: {inf['last']}")
+                    ok(inf["last"] is not None and inf["last"]["aboveDock"],
+                       f"{tag} 마지막 칩이 하단 바에 가림: {inf['last']}")
+                    ok(inf["last"] is not None and inf["last"]["inViewport"],
+                       f"{tag} 마지막 칩이 첫 화면 밖: {inf['last']}")
+                    ok(inf["last"] is not None and inf["last"]["hit"],
+                       f"{tag} 마지막 칩이 다른 요소에 가려짐: {inf['last']}")
+                    ok(len(inf["tiles"]) == 4 and all(t["h"] >= 44 and t["hit"] for t in inf["tiles"]),
+                       f"{tag} 빠른 이동 타일 44px/가림 오류: {inf['tiles']}")
+                    ok(inf["tileOverDock"] == 0, f"{tag} 빠른 이동 타일이 하단 바와 겹침")
+                    # 스크롤하지 않은 상태에서 마지막 칩 중심을 실제 클릭 → 해당 게임 허브로 이동.
+                    last_rect = inf["last"]
+                    pg.mouse.click(last_rect["center"]["x"], last_rect["center"]["y"])
+                    try:
+                        pg.wait_for_url("**" + last_rect["href"], wait_until="domcontentloaded", timeout=8000)
+                    except Exception:
+                        pass
+                    ok(last_rect["href"] in pg.url, f"{tag} 마지막 칩 '{last_rect['text']}' 클릭으로 이동 실패: {pg.url}")
+                    ok(not errors, f"{tag} 이동 후 오류: {errors[:3]}")
                     ctx.close()
 
             browser.close()
