@@ -52,6 +52,7 @@ import re
 import shutil
 import sys
 from datetime import datetime, timedelta, timezone
+from email.utils import format_datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -1657,7 +1658,9 @@ class Site:
             "SEARCH_REMOVE_RECENT": esc(self.P.get("search.recent.remove", lang)),
             "SEARCH_CAT_LABELS": "|".join(
                 f"{cat}:{esc(self.P.get(f'search.cat.{cat}', lang))}"
-                for cat in ("game", "tool", "stats", "guide", "character", "related")),
+                for cat in ("action", "game", "tool", "stats", "guide", "character", "related")),
+            "SEARCH_ACTIONS": self.search_actions(lang),
+            "SEARCH_KEYS_HINT": esc(self.P.get("search.keys_hint", lang)),
             "SKIP": esc(self.P.get("a11y.skip", lang)),
             "SUBNAV": self.subnav(lang, game, page) if game else "",
             "BREADCRUMB": self.breadcrumb(lang, game, page),
@@ -1731,6 +1734,38 @@ class Site:
         return "\n".join(bits)
 
     # ---------------- 검색 ---------------- #
+    def search_actions(self, lang: str) -> str:
+        """066-A 커맨드 팔레트식 빠른 이동 — 빈 검색/의도 검색어(쿠폰·일정 등)에서
+        결과 맨 위에 뜨는 고정 액션. 형식: 이름~설명~주소~키워드 를 | 로 연결."""
+        # 키워드는 페이지 언어만 — 타 언어 문자가 번역 검사를 깨지 않게 합니다.
+        keys_by_lang = {
+            "ko": ["쿠폰 코드 리딤 codes redeem", "일정 패치 이벤트 calendar",
+                   "업데이트 소식 피드 feed news", "마이 내게임 즐겨찾기 숙제 my",
+                   "가이드 공략 초보 guide"],
+            "en": ["codes redeem coupon gift", "calendar schedule patch event",
+                   "feed news update", "my favorites tasks saved",
+                   "guides howto beginner"],
+            "zh-Hant": ["兌換碼 禮包碼 codes", "行事曆 活動 改版 calendar",
+                        "更新 動態 feed", "我的 收藏 任務 my",
+                        "指南 攻略 guide"],
+        }
+        keys = keys_by_lang.get(lang, keys_by_lang["en"])
+        rows = [
+            ("hub.hero.shortcut.codes", "hub.hero.shortcut.codes_sub",
+             self.extra_app_href("codes"), keys[0]),
+            ("hub.hero.shortcut.calendar", "hub.hero.shortcut.calendar_sub",
+             self.extra_app_href("calendar"), keys[1]),
+            ("hub.hero.shortcut.feed", "hub.hero.shortcut.feed_sub",
+             self.extra_app_href("feed"), keys[2]),
+            ("hub.hero.shortcut.my", "hub.hero.shortcut.my_new",
+             self.extra_app_href("my"), keys[3]),
+            ("guides.title", "hub.guides.sub",
+             self.static_url(lang, "guides"), keys[4]),
+        ]
+        return "|".join(
+            "~".join([esc(self.P.get(t, lang)), esc(self.P.get(s, lang)), esc(href), esc(keys)])
+            for t, s, href, keys in rows)
+
     def search_box(self, lang: str, *, variant: str) -> str:
         placeholder = esc(self.P.get("hub.search.placeholder" if variant == "inline" else "search.placeholder", lang))
         label = esc(self.P.get("hub.search.label" if variant == "inline" else "search.open", lang))
@@ -1753,7 +1788,8 @@ class Site:
             data-label-count="{esc(self.P.get('search.count', lang))}"
             data-label-filter-all="{esc(self.P.get('search.filter.all', lang))}"
             data-label-remove-recent="{esc(self.P.get('search.recent.remove', lang))}"
-            data-cat-labels="{'|'.join(f"{cat}:{esc(self.P.get(f'search.cat.{cat}', lang))}" for cat in ('game', 'tool', 'stats', 'guide', 'character', 'related'))}">
+            data-cat-labels="{'|'.join(f"{cat}:{esc(self.P.get(f'search.cat.{cat}', lang))}" for cat in ('action', 'game', 'tool', 'stats', 'guide', 'character', 'related'))}"
+            data-actions="{self.search_actions(lang)}">
         <label class="visually-hidden" for="q-{variant}">{label}</label>
         <div class="quick-search-field">
           <span class="quick-search-icon" aria-hidden="true"><svg class="nx-svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
@@ -1768,6 +1804,7 @@ class Site:
           <p class="quick-search-status" data-search-status hidden>{esc(self.P.get("search.loading", lang))}</p>
           <ul class="quick-search-list" id="q-{variant}-results" role="listbox" aria-label="{esc(self.P.get('search.results', lang))}" data-search-results></ul>
           <div class="quick-search-empty" data-search-empty hidden>{empty}</div>
+          <p class="quick-search-keys" aria-hidden="true">{esc(self.P.get('search.keys_hint', lang))}</p>
         </div>
       </form>"""
 
@@ -2722,6 +2759,11 @@ class Site:
     </div>
   </div>
 </section>
+<button class="hub-sticky-search" type="button" data-search-open data-sticky-search hidden
+        aria-label="{esc(self.P.get('hub.sticky_search', lang))}">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+  <span>{esc(self.P.get('hub.sticky_search', lang))}</span>
+</button>
 
 <div class="hub-flow" data-hub-flow="new">
 <section class="section section--mine" id="my-games" data-my-section data-has-personal="false">
@@ -4822,27 +4864,49 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
                              if guide.game else self.P.get("guides.title", self.default_lang)),
                 "desc": guide.summary(self.default_lang),
             })
-        items.sort(key=lambda entry: entry["published"], reverse=True)
+        # 066-G: RSS 2.0 날짜는 RFC 822 형식이어야 합니다. ISO 문자열을 그대로
+        # 내보내면 검증기가 실패하고 일부 리더가 신선도 정렬을 못 합니다.
+        def parse_dt(value: str) -> datetime | None:
+            text = str(value or "").strip()
+            if not text:
+                return None
+            try:
+                parsed = datetime.fromisoformat(text.replace("Z", "+00:00"))
+            except ValueError:
+                return None
+            if parsed.tzinfo is None:
+                parsed = parsed.replace(tzinfo=timezone.utc)
+            return parsed.astimezone(timezone.utc)
+
+        for entry in items:
+            entry["_dt"] = parse_dt(entry["published"])
+        items.sort(key=lambda entry: entry["_dt"] or datetime.min.replace(
+            tzinfo=timezone.utc), reverse=True)
         entries = []
         for entry in items[:20]:
+            pub = (f"      <pubDate>{format_datetime(entry['_dt'], usegmt=True)}</pubDate>\n"
+                   if entry["_dt"] else "")
             entries.append(
                 "    <item>\n"
                 f"      <title>{esc(entry['title'])}</title>\n"
                 f"      <link>{esc(entry['link'])}</link>\n"
-                f"      <guid isPermaLink=\"false\">{esc(entry['guid'])}</guid>\n"
-                f"      <pubDate>{esc(entry['published'])}</pubDate>\n"
+                f"      <guid isPermaLink=\"false\">{esc(entry['guid'] or entry['link'])}</guid>\n"
+                + pub +
                 f"      <category>{esc(entry['category'])}</category>\n"
                 f"      <description>{esc(entry['desc'])}</description>\n"
                 "    </item>"
             )
+        build_dt = parse_dt(self.build_date) or datetime.now(timezone.utc)
         xml = (
             '<?xml version="1.0" encoding="UTF-8"?>\n'
-            '<rss version="2.0"><channel>\n'
+            '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>\n'
             f"    <title>{esc(self.site_name)}</title>\n"
             f"    <link>{self.origin}{self.url(self.default_lang, None, 'hub')}</link>\n"
+            f'    <atom:link href="{self.origin}{self.base_path}/feed.xml"'
+            ' rel="self" type="application/rss+xml"/>\n'
             f"    <description>{esc(self.P.get('meta.hub.desc', self.default_lang))}</description>\n"
             f"    <language>{self.default_lang}</language>\n"
-            f"    <lastBuildDate>{self.build_date}</lastBuildDate>\n"
+            f"    <lastBuildDate>{format_datetime(build_dt, usegmt=True)}</lastBuildDate>\n"
             + "\n".join(entries) + "\n</channel></rss>"
         )
         self.write("feed.xml", xml)
@@ -4900,7 +4964,7 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
         summary = self.P.get(card_key, lang) if self.P.has(card_key) else ""
         state_text = self.app_state_text(slug, lang)
         entries = [{
-            "kind": "game", "cat": "game", "title": name,
+            "kind": "game", "cat": "game", "slug": slug, "title": name,
             "sub": summary or state_text,
             "url": url,
             "badge": self.P.get("search.cat.game", lang),
@@ -4918,7 +4982,7 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
                 continue
             cat = str(tool.get("cat") or "tool")
             entries.append({
-                "kind": "tool", "cat": cat, "title": title,
+                "kind": "tool", "cat": cat, "slug": slug, "title": title,
                 "sub": name,
                 "url": url + href,
                 "badge": self.P.get(f"search.cat.{cat}", lang),
@@ -4947,6 +5011,7 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
                 genre = self.genre_of.get(game.slug, "")
                 game_state, data_state = self.game_states(game)
                 for entry in game.search_entries(lang, self.url, self.t):
+                    entry["slug"] = game.slug
                     entry["lang"] = lang
                     entry["img"] = cover
                     entry["color"] = accent
@@ -4992,7 +5057,7 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
             for guide in self.guides:
                 game_name = self.by_slug[guide.game].title(lang) if guide.game else self.site_name
                 entries.append({
-                    "kind": "guide", "cat": "guide", "lang": lang, "title": guide.title(lang),
+                    "kind": "guide", "cat": "guide", "slug": guide.game or "", "lang": lang, "title": guide.title(lang),
                     "sub": guide.summary(lang), "url": self.guide_url(lang, guide),
                     "badge": self.P.get("search.cat.guide", lang),
                     "img": self.cover_url(guide.game) if guide.game else "",
@@ -5233,6 +5298,28 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
                 text = text.replace("</head>", tag + "\n</head>", 1)
         return text
 
+    @staticmethod
+    def extra_social_meta(text: str) -> str:
+        """066-G: 독립 허브에 twitter:title/description 이 없으면 og 값으로 채웁니다.
+
+        본체 템플릿(base.html)은 둘 다 내보내지만 site/extra/ 허브 14종은
+        twitter:card/image만 있어 공유 카드 제목·설명이 비어 보일 수 있습니다.
+        원본은 건드리지 않고 빌드 결과에만 넣으며, 이미 있으면 그대로 둡니다.
+        """
+        additions = []
+        for twitter_name, og_name in (("twitter:title", "og:title"),
+                                      ("twitter:description", "og:description")):
+            if f'name="{twitter_name}"' in text:
+                continue
+            match = re.search(
+                rf'<meta property="{og_name}" content="([^"]*)"', text)
+            if match:
+                additions.append(
+                    f'<meta name="{twitter_name}" content="{match.group(1)}">')
+        if not additions or "</head>" not in text:
+            return text
+        return text.replace("</head>", "\n".join(additions) + "\n</head>", 1)
+
     def extra_comments(self, text: str, lang: str) -> str:
         """독립 허브 HTML 의 최상위 <footer> 직전에 giscus 댓글 카드를 넣습니다.
 
@@ -5312,6 +5399,7 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
                 prerender_skipped.append(top)
             if rel == f"{top}/index.html":
                 lang = EXTRA_APPS.get(top, {}).get("lang", lang)
+                text = self.extra_social_meta(text)
                 text = self.extra_seo_inject(text, top, lang)
             if rel.endswith(".html"):
                 lang = EXTRA_APPS.get(rel.split("/")[0], {}).get("lang", lang)

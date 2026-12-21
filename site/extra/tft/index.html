@@ -514,6 +514,25 @@
     .deck-compare { margin: 10px 12px 0; padding: 10px 12px; }
     .dk-cmp { min-width: 50px; }
   }
+  /* 066-B 아이템·증강 도구 */
+  .tool-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 14px 0; }
+  .chip small { margin-left: 5px; font-size: 11.5px; font-weight: 800; opacity: .72; font-variant-numeric: tabular-nums; }
+  .combo .iu { display: inline-block; margin-top: 5px; padding: 1px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 800;
+    color: var(--gold-2); background: var(--gold-soft); }
+  .combo .iu.is-none { color: var(--text-3); background: transparent; border: 1px dashed var(--line-2); }
+  .co-nexts { display: flex; flex-direction: column; gap: 5px; }
+  .co-nexts > p { font-size: 11.5px; font-weight: 800; color: var(--text-3); }
+  .co-next { display: flex; justify-content: space-between; gap: 8px; min-height: 44px; align-items: center; text-align: left;
+    padding: 6px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel-2);
+    font-size: 12px; color: var(--text-2); cursor: pointer; }
+  .co-next:hover { border-color: var(--line-2); color: var(--text); }
+  .co-next b { color: var(--text); }
+  .co-next small { font-size: 11.5px; color: var(--gold-2); font-weight: 800; white-space: nowrap; }
+  .co-next:focus-visible, .aug-fit-deck:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .calc-out p.co-use-n { font-size: 11.5px; font-weight: 800; color: var(--text-3); }
+  .aug-fit-deck { padding: 0; border: 0; background: transparent; font: inherit; font-size: 12.5px; font-weight: 800;
+    color: var(--text); cursor: pointer; text-align: left; min-height: 44px; }
+  .aug-fit-deck:hover { color: var(--gold-2); text-decoration: underline; }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -640,7 +659,15 @@
       <div class="nx-card">
         <div class="nx-ch">
           <h2>완성 아이템 36종</h2>
-          <small>세트 19 크래프트 가능 아이템</small>
+          <small>세트 19 크래프트 가능 아이템 · 카드를 누르면 계산기에 담깁니다</small>
+        </div>
+        <div class="tool-row">
+          <label class="deck-search"><span aria-hidden="true">⌕</span><input id="item-q" type="search" placeholder="아이템 · 효과 · 재료 (격노검, ㄱㄴㄱ)" aria-label="완성 아이템 검색" autocomplete="off" oninput="setItemQ(this.value)"></label>
+          <label class="deck-sort"><span>정렬</span><select id="item-sort" onchange="setItemSort(this.value)" aria-label="아이템 정렬 기준">
+            <option value="use">메타 덱에서 많이 쓰는 순</option><option value="name">이름순</option>
+          </select></label>
+          <span class="deck-count" id="item-count" role="status" aria-live="polite"></span>
+          <button type="button" class="deck-reset" id="item-reset" onclick="resetItemFilters()" hidden>초기화</button>
         </div>
         <div class="deck-filters" id="item-filters" role="group" aria-label="재료 필터"></div>
         <div class="combo-grid" id="combo-grid"></div>
@@ -653,6 +680,14 @@
         <div class="nx-ch">
           <h2>증강 티어</h2>
           <small>덱 19.2 집계 · 증강 19.1 기준</small>
+        </div>
+        <div class="tool-row">
+          <label class="deck-search"><span aria-hidden="true">⌕</span><input id="aug-q" type="search" placeholder="증강 · 효과 · 어울리는 덱" aria-label="증강 검색" autocomplete="off" oninput="setAugQ(this.value)"></label>
+          <label class="deck-sort"><span>정렬</span><select id="aug-sort" onchange="setAugSort(this.value)" aria-label="증강 정렬 기준">
+            <option value="tier">티어순 (S 먼저)</option><option value="name">이름순</option>
+          </select></label>
+          <span class="deck-count" id="aug-count" role="status" aria-live="polite"></span>
+          <button type="button" class="deck-reset" id="aug-reset" onclick="resetAugFilters()" hidden>초기화</button>
         </div>
         <div class="deck-filters" id="aug-filters" role="group" aria-label="증강 등급 필터"></div>
         <div id="aug-rows"></div>
@@ -3237,7 +3272,11 @@
     sort: 'tier',
     compare: [],
     itemComp: '전체',
+    itemQ: '',
+    itemSort: 'use',
     augGrade: '전체',
+    augQ: '',
+    augSort: 'tier',
     a: null,
     b: null,
     modal: null,
@@ -3678,6 +3717,37 @@
     return out;
   }
 
+  /* 066-B: 아이템 사용처 수(메타 덱 유닛 기준) + 초성 검색 */
+  var _useMap = null;
+  function useCount(itemName) {
+    if (!_useMap) {
+      _useMap = {};
+      D.decks.forEach(function (d) {
+        d.units.forEach(function (u) {
+          u.items.forEach(function (n) { _useMap[n] = (_useMap[n] || 0) + 1; });
+        });
+      });
+    }
+    return _useMap[itemName] || 0;
+  }
+  var CHO_T = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+  function qNorm(v) { return String(v == null ? '' : v).toLowerCase().replace(/[\s·,.\/|()\[\]'"+\-]+/g, ''); }
+  function choseongT(str) {
+    var out = '';
+    for (var i = 0; i < str.length; i++) {
+      var code = str.charCodeAt(i);
+      out += (code >= 0xAC00 && code <= 0xD7A3) ? CHO_T[Math.floor((code - 0xAC00) / 588)] : str.charAt(i);
+    }
+    return out;
+  }
+  function hitsT(query, candidates) {
+    var q = qNorm(query);
+    if (!q) return true;
+    return candidates.some(function (c) {
+      return c && (qNorm(c).indexOf(q) >= 0 || choseongT(String(c)).indexOf(q) >= 0);
+    });
+  }
+
   function renderCompPickers() {
     var html = D.components.map(function (c) {
       return '<button type="button" class="comp-btn" data-k="' + c.k + '" aria-pressed="false">' +
@@ -3738,19 +3808,44 @@
     var cb = state.b ? compByKey(state.b) : null;
     if (!ca || !cb) {
       var guide = '재료 두 개를 고르면 완성 아이템과 효과가 나옵니다.';
-      if (ca && !cb) guide = '재료 1은 <b>' + esc(ca.n) + '</b>입니다. 재료 2를 골라 주세요.';
-      else if (!ca && cb) guide = '재료 2는 <b>' + esc(cb.n) + '</b>입니다. 재료 1을 골라 주세요.';
-      out.innerHTML = '<p class="co-empty">' + guide + '</p>';
+      var one = ca || cb;
+      if (ca && !cb) guide = '재료 1은 <b>' + esc(ca.n) + '</b>입니다. 아래에서 두 번째 재료를 바로 고르세요.';
+      else if (!ca && cb) guide = '재료 2는 <b>' + esc(cb.n) + '</b>입니다. 아래에서 첫 번째 재료를 바로 고르세요.';
+      var nexts = '';
+      if (one) {
+        nexts = '<div class="co-nexts"><p>' + esc(one.n) + '으로 만들 수 있는 완성 아이템 ' + D.components.length + '종</p>'
+          + D.components.map(function (c) {
+            var r = comboOf(one.k, c.k);
+            if (!r) return '';
+            var n = useCount(r.n);
+            return '<button type="button" class="co-next" data-next-k="' + c.k + '"'
+              + ' aria-label="' + esc(c.n) + '를 더해 ' + esc(r.n) + ' 만들기">'
+              + '<span>+ ' + esc(c.n) + ' → <b>' + esc(r.n) + '</b></span>'
+              + '<small>' + (n ? '메타 덱 ' + n + '곳' : '메타 덱 없음') + '</small></button>';
+          }).join('') + '</div>';
+      }
+      out.innerHTML = '<p class="co-empty">' + guide + '</p>' + nexts;
+      Array.prototype.forEach.call(out.querySelectorAll('.co-next'), function (b) {
+        b.addEventListener('click', function () {
+          if (state.a && !state.b) state.b = b.getAttribute('data-next-k');
+          else if (!state.a && state.b) state.a = b.getAttribute('data-next-k');
+          syncComp('a'); syncComp('b'); syncComboHit(); renderCalc();
+        });
+      });
       return;
     }
     var it = comboOf(state.a, state.b);
     if (!it) { out.innerHTML = '<p class="co-empty">조합을 찾지 못했습니다.</p>'; return; }
-    var uses = usersOf(it.n).slice(0, 4);
+    var allUses = usersOf(it.n);
+    var uses = allUses.slice(0, 4);
     out.innerHTML =
       '<div class="co-top">' + itemIco(it.i, it.n, '') +
       '<span><strong>' + esc(it.n) + '</strong><small>' + esc(ca.n) + ' + ' + esc(cb.n) + '</small></span></div>' +
       '<p class="co-eff">' + esc(it.e) + '</p>' +
       (it.why ? '<p class="co-why"><b>왜 이 템</b> · ' + esc(it.why) + '</p>' : '') +
+      '<p class="co-use-n">' + (allUses.length
+        ? '메타 덱 ' + D.decks.length + '종 중 유닛 ' + allUses.length + '곳에서 사용' + (allUses.length > 4 ? ' · 대표 4곳' : '')
+        : '현재 메타 덱 ' + D.decks.length + '종에서는 쓰지 않는 아이템입니다') + '</p>' +
       (uses.length ? '<div class="co-uses">' + uses.map(function (u) {
         return '<a href="#" data-id="' + u.id + '">' + esc(u.unit) + ' · ' + esc(u.deck) + '</a>';
       }).join('') + '</div>' : '');
@@ -3796,33 +3891,62 @@
     });
   }
 
+  function setItemQ(v) { state.itemQ = v; renderItems(); }
+  function setItemSort(v) { state.itemSort = v; renderItems(); }
+  function resetItemFilters() {
+    state.itemComp = '전체'; state.itemQ = ''; state.itemSort = 'use';
+    var q = document.getElementById('item-q'); if (q) q.value = '';
+    var sel = document.getElementById('item-sort'); if (sel) sel.value = 'use';
+    renderItems();
+    if (q && q.focus) q.focus({ preventScroll: true });
+  }
   function renderItems() {
     var chips = ['전체'].concat(D.components.map(function (c) { return c.n; }));
     document.getElementById('item-filters').innerHTML = chips.map(function (c) {
-      return '<button type="button" class="chip" aria-pressed="' + (state.itemComp === c) + '" data-c="' + esc(c) + '">' + esc(c) + '</button>';
+      var k = null;
+      D.components.forEach(function (x) { if (x.n === c) k = x.k; });
+      var n = c === '전체' ? D.items.length
+        : D.items.filter(function (it) { return it.a === k || it.b === k; }).length;
+      return chipHtml(c, n, state.itemComp === c, 'data-c', c);
     }).join('');
     Array.prototype.forEach.call(document.querySelectorAll('#item-filters .chip'), function (b) {
       b.addEventListener('click', function () {
         state.itemComp = b.getAttribute('data-c');
         renderItems();
+        focusChip('#item-filters .chip[data-c="' + state.itemComp + '"]');
       });
     });
 
     var list = D.items.filter(function (it) {
-      if (state.itemComp === '전체') return true;
-      var k = null;
-      D.components.forEach(function (c) { if (c.n === state.itemComp) k = c.k; });
-      return it.a === k || it.b === k;
-    });
-    document.getElementById('combo-grid').innerHTML = list.map(function (it) {
       var ca = compByKey(it.a), cb = compByKey(it.b);
-      return '<button type="button" class="combo" data-n="' + esc(it.n) + '" data-a="' + it.a + '" data-b="' + it.b + '">' +
+      if (state.itemComp !== '전체' && ca.n !== state.itemComp && cb.n !== state.itemComp) return false;
+      return hitsT(state.itemQ, [it.n, it.e, it.why, ca.n, cb.n]);
+    });
+    list.sort(function (x, y) {
+      if (state.itemSort === 'name') return x.n < y.n ? -1 : x.n > y.n ? 1 : 0;
+      return useCount(y.n) - useCount(x.n) || (x.n < y.n ? -1 : 1);
+    });
+    var count = document.getElementById('item-count');
+    if (count) count.textContent = list.length + '/' + D.items.length + '종';
+    var reset = document.getElementById('item-reset');
+    if (reset) reset.hidden = !(state.itemComp !== '전체' || qNorm(state.itemQ) || state.itemSort !== 'use');
+
+    document.getElementById('combo-grid').innerHTML = list.length ? list.map(function (it) {
+      var ca = compByKey(it.a), cb = compByKey(it.b);
+      var n = useCount(it.n);
+      return '<button type="button" class="combo" data-n="' + esc(it.n) + '" data-a="' + it.a + '" data-b="' + it.b + '"'
+        + ' aria-label="' + esc(it.n) + ' · ' + esc(ca.n) + ' + ' + esc(cb.n)
+        + ' · ' + (n ? '메타 덱 유닛 ' + n + '곳에서 사용' : '메타 덱에서 쓰지 않음') + ' · 계산기에 담기">' +
         itemIco(it.i, it.n, '') +
         '<span><strong>' + esc(it.n) + '</strong>' +
         '<span class="recipe">' + esc(ca.n) + ' + ' + esc(cb.n) + '</span>' +
         '<span class="ce">' + esc(it.e) + '</span>' +
-        (it.why ? '<span class="iw"><b>왜</b> ' + esc(it.why) + '</span>' : '') + '</span></button>';
-    }).join('');
+        (it.why ? '<span class="iw"><b>왜</b> ' + esc(it.why) + '</span>' : '') +
+        '<span class="iu' + (n ? '' : ' is-none') + '">' + (n ? '메타 덱 ' + n + '곳' : '메타 덱 없음') + '</span>' +
+        '</span></button>';
+    }).join('')
+      : '<p class="empty">조건에 맞는 아이템이 없습니다. '
+        + '<button type="button" class="deck-reset" onclick="resetItemFilters()">필터 초기화</button></p>';
     syncComboHit();
     Array.prototype.forEach.call(document.querySelectorAll('#combo-grid .combo'), function (el) {
       el.addEventListener('click', function () {
@@ -3849,30 +3973,70 @@
   }
 
   /* ---------------- 증강 ---------------- */
+  function setAugQ(v) { state.augQ = v; renderAugments(); }
+  function setAugSort(v) { state.augSort = v; renderAugments(); }
+  function resetAugFilters() {
+    state.augGrade = '전체'; state.augQ = ''; state.augSort = 'tier';
+    var q = document.getElementById('aug-q'); if (q) q.value = '';
+    var sel = document.getElementById('aug-sort'); if (sel) sel.value = 'tier';
+    renderAugments();
+    if (q && q.focus) q.focus({ preventScroll: true });
+  }
   function renderAugments() {
     var grades = ['전체', '프리즘', '골드'];
     document.getElementById('aug-filters').innerHTML = grades.map(function (g) {
-      return '<button type="button" class="chip" aria-pressed="' + (state.augGrade === g) + '" data-g="' + esc(g) + '">' + esc(g) + '</button>';
+      var n = g === '전체' ? D.augments.length
+        : D.augments.filter(function (a) { return a.g === g; }).length;
+      return chipHtml(g, n, state.augGrade === g, 'data-g', g);
     }).join('');
     Array.prototype.forEach.call(document.querySelectorAll('#aug-filters .chip'), function (b) {
-      b.addEventListener('click', function () { state.augGrade = b.getAttribute('data-g'); renderAugments(); });
+      b.addEventListener('click', function () {
+        state.augGrade = b.getAttribute('data-g');
+        renderAugments();
+        focusChip('#aug-filters .chip[data-g="' + state.augGrade + '"]');
+      });
     });
 
-    var list = D.augments.filter(function (a) { return state.augGrade === '전체' || a.g === state.augGrade; });
-    document.getElementById('aug-rows').innerHTML = list.map(function (a) {
+    var list = D.augments.filter(function (a) {
+      return (state.augGrade === '전체' || a.g === state.augGrade)
+        && hitsT(state.augQ, [a.n, a.e, a.fit, a.why, a.g, a.t + '티어']);
+    });
+    list.sort(function (x, y) {
+      if (state.augSort === 'name') return x.n < y.n ? -1 : x.n > y.n ? 1 : 0;
+      var r = { S: 0, A: 1 };
+      return ((r[x.t] == null ? 9 : r[x.t]) - (r[y.t] == null ? 9 : r[y.t]))
+        || (x.n < y.n ? -1 : 1);
+    });
+    var count = document.getElementById('aug-count');
+    if (count) count.textContent = list.length + '/' + D.augments.length + '종';
+    var reset = document.getElementById('aug-reset');
+    if (reset) reset.hidden = !(state.augGrade !== '전체' || qNorm(state.augQ) || state.augSort !== 'tier');
+
+    document.getElementById('aug-rows').innerHTML = list.length ? list.map(function (a) {
       return '<div class="aug-row">' +
         '<span class="tier t-' + (a.t === 'S' ? 's' : 'a') + '">' + a.t + '</span>' +
         '<div><strong>' + esc(a.n) + '</strong><span class="g">' + esc(a.g) + '</span><p>' + esc(a.e) + '</p>' +
         (a.why ? '<p class="awhy">왜 이 증강 · ' + esc(a.why) + '</p>' : '') + '</div>' +
         '<span class="fit">' + esc(a.fit) + '</span></div>';
-    }).join('');
+    }).join('')
+      : '<p class="empty">조건에 맞는 증강이 없습니다. '
+        + '<button type="button" class="deck-reset" onclick="resetAugFilters()">필터 초기화</button></p>';
 
     document.getElementById('aug-fit').innerHTML = D.augFit.map(function (f) {
+      var deck = null;
+      D.decks.forEach(function (d) { if (d.name === f.deck) deck = d; });
+      var title = deck
+        ? '<button type="button" class="aug-fit-deck" data-fit-deck="' + deck.id + '"'
+          + ' aria-label="' + esc(f.deck) + ' 덱 상세 보기">' + esc(f.deck) + ' ›</button>'
+        : '<strong>' + esc(f.deck) + '</strong>';
       return '<div class="aug-row" style="grid-template-columns:minmax(0,1fr) auto">' +
-        '<div><strong>' + esc(f.deck) + '</strong><p>' + f.augs.map(function (x) { return esc(x); }).join(' · ') + '</p>' +
+        '<div>' + title + '<p>' + f.augs.map(function (x) { return esc(x); }).join(' · ') + '</p>' +
         (f.w ? '<p class="awhy">왜 · ' + esc(f.w) + '</p>' : '') + '</div>' +
         '<span class="fit">S 티어</span></div>';
     }).join('');
+    Array.prototype.forEach.call(document.querySelectorAll('#aug-fit [data-fit-deck]'), function (b) {
+      b.addEventListener('click', function () { openDeck(b.getAttribute('data-fit-deck')); });
+    });
   }
 
   /* ---------------- 모달 ---------------- */
@@ -4002,9 +4166,24 @@
   window.toggleCompare = toggleCompare;
   window.clearCompare = clearCompare;
   window.resetCalc = resetCalc;
+  window.setItemQ = setItemQ;
+  window.setItemSort = setItemSort;
+  window.resetItemFilters = resetItemFilters;
+  window.setAugQ = setAugQ;
+  window.setAugSort = setAugSort;
+  window.resetAugFilters = resetAugFilters;
 
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && state.modal) closeModal();
+    /* 066-B: '/' 로 현재 탭 검색에 바로 포커스 (입력 중·모달 열림 제외) */
+    if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !state.modal) {
+      var t = e.target;
+      var tag = t && t.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
+      var id = { decks: 'deck-q', items: 'item-q', aug: 'aug-q' }[state.tab];
+      var input = id && document.getElementById(id);
+      if (input) { e.preventDefault(); input.focus(); if (input.select) input.select(); }
+    }
   });
 
   /* ---------------- 시작 ---------------- */

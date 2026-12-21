@@ -800,6 +800,30 @@
     .filter-bar .sort-chips { margin-left: 0; }
     .cp-meta { font-size: 11.5px; }
   }
+  /* 066-B 증강·솔로·LCK·모달 도구 */
+  .chip small { margin-left: 5px; font-size: 11.5px; font-weight: 800; opacity: .72; font-variant-numeric: tabular-nums; }
+  .aug .pick-bar { display: block; height: 5px; margin: 5px 0 2px; border-radius: 999px; overflow: hidden;
+    background: rgba(127,127,170,.16); }
+  .aug .pick-bar i { display: block; height: 100%; border-radius: 999px;
+    background: linear-gradient(90deg, var(--gold), var(--gold-2)); }
+  .aug-use.is-in { border-color: var(--teal); color: var(--teal); font-weight: 800; }
+  .srow .cells > span { display: flex; flex-direction: column; gap: 3px; min-width: 54px; }
+  .srow .cells .cbar { display: block; height: 4px; border-radius: 999px; overflow: hidden; background: rgba(127,127,170,.16); }
+  .srow .cells .cbar i { display: block; height: 100%; border-radius: 999px; background: var(--blue); }
+  .srow .cells > span.is-top { color: var(--text); font-weight: 800; }
+  .srow .cells > span.is-top .cbar i { background: var(--gold-2); }
+  .lck .wl small { font-size: 11.5px; font-weight: 800; color: var(--text-3); font-variant-numeric: tabular-nums; }
+  .lck .wr-bar { display: block; width: 64px; max-width: 100%; height: 4px; margin-top: 3px; border-radius: 999px;
+    overflow: hidden; background: rgba(127,127,170,.16); }
+  .lck .wr-bar i { display: block; height: 100%; border-radius: 999px; background: var(--teal); }
+  .m-pager { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px;
+    padding-top: 12px; border-top: 1px solid var(--line); }
+  .m-pager button { min-height: 44px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line-2);
+    background: var(--panel-2); color: var(--text-2); font-size: 12px; font-weight: 700; cursor: pointer;
+    max-width: 42%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .m-pager button:hover { color: var(--text); border-color: var(--gold); }
+  .m-pager button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .m-pager span { font-size: 11.5px; font-weight: 800; color: var(--text-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -1032,6 +1056,8 @@
             <span aria-hidden="true">⌕</span>
             <input id="solo-q" type="search" placeholder="챔피언 검색 (말파이트, jax)" aria-label="솔로 랭크 챔피언 검색" autocomplete="off">
           </label>
+          <span class="hint" id="solo-count" role="status" aria-live="polite"></span>
+          <button type="button" class="btn btn-mini" id="solo-reset" onclick="resetSoloFilters()" hidden>초기화</button>
         </div>
         <div class="srow srow-head" style="background:var(--panel-2)">
           <span class="rk">#</span><span></span><span class="hint">챔피언</span><span class="hint">PS 점수</span>
@@ -2123,14 +2149,18 @@
     var grades = ['전체', '프리즘', '골드', '실버'];
     var chips = '';
     for (var g = 0; g < grades.length; g++) {
-      chips += '<button type="button" class="chip" aria-pressed="' + (state.grade === grades[g]) + '" onclick="setGrade(\'' + grades[g] + '\')">' + grades[g] + '</button>';
+      var gn = grades[g] === '전체' ? D.augments.length
+        : D.augments.filter(function (a) { return a.grade === grades[g]; }).length;
+      chips += '<button type="button" class="chip" aria-pressed="' + (state.grade === grades[g]) + '" onclick="setGrade(\'' + grades[g] + '\')">' + grades[g] + '<small>' + gn + '</small></button>';
     }
     document.getElementById('aug-filters').innerHTML = chips;
     var catBox = document.getElementById('aug-cat-filters');
     if (catBox) {
       var cchips = '';
       for (var ci = 0; ci < AUG_CATS.length; ci++) {
-        cchips += '<button type="button" class="chip" aria-pressed="' + (state.augCat === AUG_CATS[ci]) + '" onclick="setAugCat(\'' + AUG_CATS[ci] + '\')">' + AUG_CATS[ci] + '</button>';
+        var cn = AUG_CATS[ci] === '전체' ? D.augments.length
+          : D.augments.filter(function (a) { return augCatOf(a) === AUG_CATS[ci]; }).length;
+        cchips += '<button type="button" class="chip" aria-pressed="' + (state.augCat === AUG_CATS[ci]) + '" onclick="setAugCat(\'' + AUG_CATS[ci] + '\')">' + AUG_CATS[ci] + '<small>' + cn + '</small></button>';
       }
       catBox.innerHTML = cchips;
     }
@@ -2155,6 +2185,7 @@
     document.getElementById('aug-count').textContent = list.length + '종 표시 · 전체 ' + D.augments.length + '종 · 패치 ' + PATCH
       + ' · ' + filterBits.join(' · ');
 
+    var maxPick = list.reduce(function (m, a) { return Math.max(m, a.pick || 0); }, 0);
     var html = '';
     for (var i = 0; i < list.length; i++) {
       var a = list[i];
@@ -2171,19 +2202,38 @@
       html += '<article class="aug ' + gradeClass(a.grade) + '" data-aug-card="' + esc(a.name) + '">'
         + '<div class="aug-top"><strong>' + esc(a.name) + '</strong><span class="grade ' + gradeClass(a.grade) + '">' + esc(a.grade) + '</span></div>'
         + '<p class="aug-meta">증바GG ' + esc(a.tier) + '티어 · 픽률 ' + a.pick + '% · ' + esc(a.cat) + ' · 패치 ' + esc(a.patch) + ' 확인</p>'
+        + '<span class="pick-bar" aria-hidden="true" title="표시 목록 내 픽률 최고값 대비"><i style="width:'
+        + (maxPick ? Math.max(4, Math.round((a.pick || 0) / maxPick * 100)) : 0) + '%"></i></span>'
         + '<p><span class="fx-label">공식 효과</span>' + esc(a.effect) + '</p>'
         + (a.aliases && a.aliases.length ? '<p class="aug-alias">검색어: ' + esc(a.aliases.slice(0, 3).join(', ')) + '</p>' : '')
         + '<div class="syn"><span class="syn-label">최강 시너지' + (mates.length ? ' ' + mates.length : '') + '</span>' + (portraits || '<span class="syn-none">확인된 챔피언 없음</span>') + '</div>'
         + '<p class="syn-why"><b>근거</b> ' + esc(syn.text) + '</p>'
-        + '<button type="button" class="btn btn-mini aug-use" data-aug-use="' + esc(a.name) + '" onclick="useAugInCompare(this.getAttribute(\'data-aug-use\'))">3택 비교기에 넣기</button>'
+        + (state.picks.indexOf(a.name) >= 0
+          ? '<button type="button" class="btn btn-mini aug-use is-in" aria-pressed="true" data-aug-use="' + esc(a.name) + '" onclick="useAugInCompare(this.getAttribute(\'data-aug-use\'))">비교기에 있음 · 보기</button>'
+          : '<button type="button" class="btn btn-mini aug-use" aria-pressed="false" data-aug-use="' + esc(a.name) + '" onclick="useAugInCompare(this.getAttribute(\'data-aug-use\'))">3택 비교기에 넣기</button>')
         + '</article>';
     }
     if (!html) {
-      html = '<p class="empty">조건에 맞는 증강이 없습니다. 등급·분류를 넓히거나 줄임말(보건·거학)·초성(ㄱㅇㅎㅅㅈ)으로 찾아보세요.</p>';
+      html = '<p class="empty">조건에 맞는 증강이 없습니다. 등급·분류를 넓히거나 줄임말(보건·거학)·초성(ㄱㅇㅎㅅㅈ)으로 찾아보세요. '
+        + '<button type="button" class="btn btn-mini" onclick="resetAugFilters()">필터 초기화</button></p>';
     }
     document.getElementById('aug-grid').innerHTML = html;
   }
   function pctNum(v) { var n = parseFloat(String(v).replace('%', '')); return isNaN(n) ? 0 : n; }
+  function resetAugFilters() {
+    state.grade = '전체'; state.augCat = '전체'; state.augq = ''; state.augSort = 'pick';
+    var q = document.getElementById('aug-q'); if (q) q.value = '';
+    var sel = document.getElementById('aug-sort'); if (sel) sel.value = 'pick';
+    renderAugments(); syncHash();
+    if (q && q.focus) q.focus({ preventScroll: true });
+  }
+  function resetSoloFilters() {
+    state.soloQ = ''; state.soloSort = 'ps';
+    var q = document.getElementById('solo-q'); if (q) q.value = '';
+    var sel = document.getElementById('solo-sort'); if (sel) sel.value = 'ps';
+    renderSolo(); syncHash();
+    if (q && q.focus) q.focus({ preventScroll: true });
+  }
   function renderSolo() {
     var list = D.solo.filter(function (r) {
       return hits(state.soloQ, [r.name, r.id]);
@@ -2194,22 +2244,41 @@
       if (state.soloSort === 'ban') return pctNum(b.ban) - pctNum(a.ban);
       return b.ps - a.ps;
     });
+    var count = document.getElementById('solo-count');
+    if (count) count.textContent = list.length + '/' + D.solo.length + '명';
+    var reset = document.getElementById('solo-reset');
+    if (reset) reset.hidden = !(norm(state.soloQ) || state.soloSort !== 'ps');
+    /* 표시 목록 내 최고값 기준 바·강조 (정렬·검색을 바꿔도 기준이 따라간다) */
+    function maxOf(key) {
+      return list.reduce(function (m, r) { return Math.max(m, pctNum(r[key])); }, 0);
+    }
+    var maxWin = maxOf('win'), maxPick = maxOf('pick'), maxBan = maxOf('ban');
+    var topPs = D.solo.reduce(function (m, r) { return Math.max(m, r.ps); }, 0);
+    function cell(label, val, max) {
+      var v = pctNum(val);
+      var w = max ? Math.max(4, Math.round(v / max * 100)) : 0;
+      return '<span' + (v === max && max > 0 ? ' class="is-top"' : '') + '><span><i>' + label + '</i>' + esc(val) + '</span>'
+        + '<span class="cbar" aria-hidden="true"><i style="width:' + w + '%"></i></span></span>';
+    }
     var html = '';
     for (var i = 0; i < list.length; i++) {
       var r = list[i];
       var inPool = !!byId(r.id);
+      var gap = r.ps - topPs;
       var inner = '<span class="rk">' + r.rank + '</span>'
         + '<img class="pf" src="' + esc(r.square) + '" alt="" data-fb="' + esc(r.name) + '" width="34" height="34" loading="lazy" decoding="async">'
         + '<span><strong style="font-size:13px">' + esc(r.name) + '</strong>'
-        + (inPool ? '<span class="solo-note">눌러서 빌드·룬·카운터 보기 ›</span>' : '<span class="solo-note">증바람 12챔피언 풀 밖</span>') + '</span>'
+        + '<span class="solo-note">' + (inPool ? '눌러서 빌드·룬·카운터 보기 ›' : '증바람 12챔피언 풀 밖')
+        + ' · ' + (gap === 0 ? 'PS 1위' : 'PS 1위와 ' + gap.toFixed(2)) + '</span></span>'
         + '<span class="ps"><b>' + r.ps.toFixed(2) + '</b><span class="bar"><i style="width:' + Math.min(100, Math.max(0, (r.ps - 50) * 14)) + '%"></i></span></span>'
-        + '<span class="cells"><span><i>승</i>' + esc(r.win) + '</span><span><i>픽</i>' + esc(r.pick) + '</span><span><i>밴</i>' + esc(r.ban) + '</span></span>'
+        + '<span class="cells">' + cell('승', r.win, maxWin) + cell('픽', r.pick, maxPick) + cell('밴', r.ban, maxBan) + '</span>'
         + '<span class="n">' + esc(r.n) + '</span>';
       html += inPool
-        ? '<button type="button" class="srow" data-open-champ="' + esc(r.id) + '" onclick="openModal(\'' + r.id + '\', this)" aria-label="' + esc(r.name) + ' 상세 빌드·룬·카운터 열기 · 탑 ' + r.rank + '위">' + inner + '</button>'
+        ? '<button type="button" class="srow" data-open-champ="' + esc(r.id) + '" onclick="openModal(\'' + r.id + '\', this)" aria-label="' + esc(r.name) + ' 상세 빌드·룬·카운터 열기 · 탑 ' + r.rank + '위 · PS ' + r.ps.toFixed(2) + ' · 승률 ' + esc(r.win) + ' · 픽률 ' + esc(r.pick) + ' · 밴율 ' + esc(r.ban) + '">' + inner + '</button>'
         : '<div class="srow">' + inner + '</div>';
     }
-    if (!html) html = '<p class="empty">조건에 맞는 챔피언이 없습니다. 검색어를 지우고 다시 찾아 보세요.</p>';
+    if (!html) html = '<p class="empty">조건에 맞는 챔피언이 없습니다. '
+      + '<button type="button" class="btn btn-mini" onclick="resetSoloFilters()">필터 초기화</button></p>';
     document.getElementById('solo-rows').innerHTML = html;
   }
   function useAugInCompare(name) {
@@ -2217,6 +2286,7 @@
     var slot = state.picks.indexOf(null);
     if (slot === -1) slot = 0;
     state.picks[slot] = name;
+    renderAugments();
     setTab('mayhem');
     render();
     showToast(name + '을(를) 선택지 ' + (slot + 1) + '에 넣었습니다.' + (state.pick ? '' : ' 챔피언을 먼저 고르세요.'));
@@ -2255,9 +2325,11 @@
     var html = '';
     for (var t = 0; t < D.lck.length; t++) {
       var team = D.lck[t];
+      var wr = (team.w + team.l) ? Math.round(team.w / (team.w + team.l) * 100) : 0;
       html += '<tr><td class="mono">' + team.rank + '</td>'
         + '<td><span class="code">' + esc(team.code) + '</span> <span style="color:var(--text-3);font-size:11.5px">' + esc(team.team) + '</span></td>'
-        + '<td class="wl">' + team.w + 'W ' + team.l + 'L</td>'
+        + '<td class="wl">' + team.w + 'W ' + team.l + 'L <small>승률 ' + wr + '%</small>'
+        + '<span class="wr-bar" aria-hidden="true"><i style="width:' + wr + '%"></i></span></td>'
         + '<td class="mono diff ' + (team.diff.charAt(0) === '-' ? 'neg' : team.diff === '0' ? '' : 'pos') + '">' + esc(team.diff) + '</td></tr>';
     }
     var rail = document.getElementById('lck-body');
@@ -2289,6 +2361,23 @@
         + '<small>' + esc(rows[i].why) + '</small></span><span class="row-chev" aria-hidden="true">›</span></button>';
     }
     return html || '<p class="slot-ref">편집 근거를 확인하지 못했습니다.</p>';
+  }
+  /* 066-B: 티어 → 점수 순 챔피언 순서 (모달 이전/다음) */
+  function champOrder() {
+    var rank = { 'S+': 0, 'S': 1, 'A': 2 };
+    return D.champs.slice().sort(function (x, y) {
+      return ((rank[x.tier] == null ? 9 : rank[x.tier]) - (rank[y.tier] == null ? 9 : rank[y.tier]))
+        || ((champScore(y) || 0) - (champScore(x) || 0));
+    });
+  }
+  function pagerChamp(dir) {
+    if (!state.modal) return;
+    var order = champOrder();
+    var idx = -1;
+    for (var i = 0; i < order.length; i++) if (order[i].id === state.modal) idx = i;
+    if (idx < 0) return;
+    var next = order[(idx + dir + order.length) % order.length];
+    openModal(next.id, state.opener);
   }
   function openModal(id, opener, opts) {
     var c = byId(id);
@@ -2388,6 +2477,17 @@
       + '<p class="sec-note">같은 12챔피언 풀 안에서 스킬 구성만 보고 매긴 NEXA 편집 판단입니다(실경기 승률·표본 아님). 챔피언을 누르면 그 상세로 이동합니다.</p></section>'
       + '<button type="button" class="btn btn-gold btn-wide" data-use="' + esc(c.id) + '">3택 비교기에 이 챔피언 넣기</button>'
       + '<button type="button" class="btn btn-mini" data-report-champ="' + esc(c.id) + '">이 빌드 정보가 틀렸나요? 오류 제보</button>'
+      + (function () {
+          var order = champOrder();
+          var idx = 0;
+          for (var oi = 0; oi < order.length; oi++) if (order[oi].id === c.id) idx = oi;
+          var prev = order[(idx - 1 + order.length) % order.length];
+          var next = order[(idx + 1) % order.length];
+          return '<nav class="m-pager" aria-label="챔피언 이전 다음 (티어·점수 순)">'
+            + '<button type="button" data-pager="-1" aria-label="이전 챔피언 ' + esc(prev.name) + ' 상세">← ' + esc(prev.name) + '</button>'
+            + '<span>' + (idx + 1) + ' / ' + order.length + '</span>'
+            + '<button type="button" data-pager="1" aria-label="다음 챔피언 ' + esc(next.name) + ' 상세">' + esc(next.name) + ' →</button></nav>';
+        })()
       + '</div>';
 
     var modal = document.getElementById('modal');
@@ -2444,6 +2544,10 @@
     if (opts && opts.sec) {
       var targetSec = document.getElementById('m-sec-' + opts.sec);
       if (targetSec && targetSec.scrollIntoView) targetSec.scrollIntoView({ block: 'start' });
+    }
+    var pagerBtns = box.querySelectorAll('[data-pager]');
+    for (var pg = 0; pg < pagerBtns.length; pg++) {
+      pagerBtns[pg].addEventListener('click', function () { pagerChamp(Number(this.getAttribute('data-pager'))); });
     }
     var reportBtns = box.querySelectorAll('[data-report-champ]');
     for (var rb = 0; rb < reportBtns.length; rb++) {
@@ -2655,6 +2759,8 @@
   window.setAugSort = setAugSort;
   window.setSoloSort = setSoloSort;
   window.useAugInCompare = useAugInCompare;
+  window.resetAugFilters = resetAugFilters;
+  window.resetSoloFilters = resetSoloFilters;
   window.openReport = openReport;
   window.closeReport = closeReport;
   window.copyReport = copyReport;
@@ -2688,10 +2794,26 @@
     document.getElementById('aug-q').addEventListener('input', function (e) { state.augq = e.target.value; renderAugments(); syncHash(); });
     document.getElementById('solo-q').addEventListener('input', function (e) { state.soloQ = e.target.value; renderSolo(); syncHash(); });
     document.addEventListener('keydown', function (e) {
-      if (e.key !== 'Escape') return;
-      var rep = document.getElementById('report-modal');
-      if (rep && rep.classList.contains('open')) { closeReport(); return; }
-      if (state.modal) closeModal();
+      var t = e.target;
+      var tag = t && t.tagName;
+      var typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable);
+      if (e.key === 'Escape') {
+        var rep = document.getElementById('report-modal');
+        if (rep && rep.classList.contains('open')) { closeReport(); return; }
+        if (state.modal) closeModal();
+        return;
+      }
+      /* 066-B: 모달에서 ←/→ 챔피언 이동, '/' 현재 탭 검색 포커스 */
+      if (state.modal && !typing && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+        e.preventDefault();
+        pagerChamp(e.key === 'ArrowLeft' ? -1 : 1);
+        return;
+      }
+      if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !state.modal && !typing) {
+        var id = { mayhem: 'champ-q', roster: 'roster-q', augments: 'aug-q', solo: 'solo-q' }[state.tab];
+        var input = id && document.getElementById(id);
+        if (input) { e.preventDefault(); input.focus(); if (input.select) input.select(); }
+      }
     });
     document.getElementById('report-body').addEventListener('input', syncReportMail);
 
