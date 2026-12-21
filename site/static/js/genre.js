@@ -18,7 +18,7 @@
     if (tabs[0].parentNode) tabs[0].parentNode.appendChild(live);
   } catch (error) { live = null; }
 
-  var select = function (genre) {
+  var select = function (genre, scroll) {
     var shown = 0;
     var i;
     for (i = 0; i < cards.length; i++) {
@@ -53,7 +53,7 @@
       for (var k = 0; k < tabs.length; k++) {
         if (tabs[k].getAttribute("data-genre-filter") === genre) {
           label = (tabs[k].textContent || genre).replace(/\s*\d+\s*$/, "").trim();
-          if (tabs[k].scrollIntoView) {
+          if (scroll && tabs[k].scrollIntoView) {
             try { tabs[k].scrollIntoView({ block: "nearest", inline: "nearest" }); } catch (e) {}
           }
         }
@@ -64,7 +64,7 @@
   };
 
   var apply = function (genre, remember) {
-    select(genre);
+    select(genre, !!remember);
     if (!remember) return;
     try {
       var url = new URL(window.location.href);

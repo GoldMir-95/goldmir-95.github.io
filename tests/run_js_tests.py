@@ -6,6 +6,7 @@ quickjs와 esprima는 이 저장소의 의존성이 아닙니다. 검증할 때�
 """
 from __future__ import annotations
 
+import datetime
 import json
 import pathlib
 import re
@@ -4225,11 +4226,226 @@ def run_oneflow_068e() -> int:
     return 0 if not problems else 1
 
 
+def run_homeflow_069e() -> int:
+    """069-E 홈 한 화면 흐름 — 내 게임 우선 랭킹 · 인기 검색·최근 검색 · 빠른 이동 칩 · 검색 개인화."""
+    problems = []
+
+    # 1) nexa-homeflow.js 순수 함수 — 내 게임 우선 랭킹
+    src = (JS / "nexa-homeflow.js").read_text(encoding="utf-8")
+    ctx = quickjs.Context()
+    ctx.eval(PRELUDE)
+    ctx.eval(src)
+    catalog = [
+        {"slug": "silver-palace", "name": "실버 팰리스", "url": "/silver-palace/", "color": "#d9b779", "img": "", "feat": "캐릭터 도감"},
+        {"slug": "lol", "name": "리그 오브 레전드", "url": "/lol/", "color": "#c8aa6e", "img": "", "feat": "증강 비교"},
+        {"slug": "ananta", "name": "무한대(ANANTA)", "url": "/ko/ananta/", "color": "#ff2e63", "img": "", "feat": "캐릭터 도감"},
+        {"slug": "genshin", "name": "원신", "url": "/genshin/", "color": "#4cc9f0", "img": "", "feat": "리딤 코드"},
+        {"slug": "starrail", "name": "붕괴: 스타레일", "url": "/starrail/", "color": "#a78bfa", "img": "", "feat": "리딤 코드"},
+        {"slug": "wuwa", "name": "명조", "url": "/wuwa/", "color": "#4fd3e0", "img": "", "feat": "공명자 도감"},
+        {"slug": "pokemon", "name": "포켓몬 챔피언스", "url": "/pokemon/", "color": "#f5c542", "img": "", "feat": "타입 상성"},
+        {"slug": "tft", "name": "전략적 팀 전투", "url": "/tft/", "color": "#eab308", "img": "", "feat": "아이템 조합"},
+    ]
+
+    def rank(favs, visited, max_n=None):
+        call = "window.NEXA_HOME.buildRanking(%s, %s, %s%s)" % (
+            json.dumps(catalog, ensure_ascii=False), json.dumps(favs, ensure_ascii=False),
+            json.dumps(visited, ensure_ascii=False), "" if max_n is None else f", {max_n}")
+        return json.loads(ctx.eval("JSON.stringify(%s)" % call))
+
+    plain = rank([], [])
+    if [r["slug"] for r in plain] != ["silver-palace", "lol", "ananta", "genshin", "starrail"]:
+        problems.append(f"069-E 즐겨찾기 0명 랭킹이 인기 게임 순이 아님: {[r['slug'] for r in plain]}")
+    if any(r["kind"] != "popular" for r in plain) or [r["rank"] for r in plain] != [1, 2, 3, 4, 5]:
+        problems.append(f"069-E 기본 랭킹 종류/순번 오류: {[(r['kind'], r['rank']) for r in plain]}")
+
+    favs = [{"slug": "wuwa"}, {"slug": "lol"}, {"slug": "codes"}, {"slug": "wuwa"}]
+    visited = [{"slug": "starrail", "t": 5000}, {"slug": "genshin", "t": 9000},
+               {"slug": "unknown", "t": 9999}, {"slug": "codes", "t": 8000}]
+    mine = rank(favs, visited)
+    order = [(r["slug"], r["kind"]) for r in mine]
+    expected = [("wuwa", "fav"), ("lol", "fav"), ("genshin", "visited"),
+                ("starrail", "visited"), ("silver-palace", "popular")]
+    if order != expected:
+        problems.append(f"069-E 내 게임 우선 랭킹 순서 오류: {order}")
+    if [r["rank"] for r in mine] != [1, 2, 3, 4, 5]:
+        problems.append(f"069-E 내 게임 우선 랭킹 순번 오류: {[r['rank'] for r in mine]}")
+    capped = rank(favs, visited, 3)
+    if len(capped) != 3 or capped[-1]["kind"] != "visited":
+        problems.append(f"069-E 랭킹 상한(max) 미적용: {[(r['slug'], r['kind']) for r in capped]}")
+    if [r["slug"] for r in rank(["wuwa"], [])][:2] != ["wuwa", "silver-palace"]:
+        problems.append("069-E 문자열 즐겨찾기 + 인기 게임 채움 오류")
+    vt = rank([], [{"slug": "wuwa"}, {"slug": "genshin"}])
+    if [r["slug"] for r in vt][:2] != ["wuwa", "genshin"] or vt[0]["kind"] != "visited":
+        problems.append(f"069-E 최근 방문만 있을 때 순서 오류: {[(r['slug'], r['kind']) for r in vt[:2]]}")
+
+    # 2) 빠른 이동 — 오늘 마감 쿠폰·일정·소식·숙제 칩
+    payload = {
+        "date": "2026-12-21",
+        "codes": [
+            ["silver", "silver-palace", "SILVERPALACE1214", "2026-12-22T00:59", "official"],
+            ["genshin", "genshin", "PJ2KEBRAYSRM", "2026-12-30", "official"],
+            ["wuwa", "wuwa", "WUTHERINGGIFT", "", "official"],
+            ["starrail", "starrail", "TODAYONLY", "2026-12-21", "official"],
+            ["lol", "lol", "FAKE", "2026-12-21", "unverified"],
+        ],
+        "events": [
+            ["genshin", "2026-12-16T13:00", "2026-12-31", "event"],
+            ["starrail", "2026-12-21T00:00", "2026-12-22", "maint"],
+            ["lol", "2026-12-10", "2026-12-11", "event"],
+        ],
+        "news": [["genshin", "2026-12-21"], ["lol", "2026-12-20"]],
+    }
+    labels = {"coupon": "오늘 마감 쿠폰 {n}", "events": "오늘 일정 {n}", "ongoing": "진행 중 이벤트 {n}",
+              "news": "오늘 소식 {n}", "tasks": "남은 숙제 {n}"}
+    href = {"codes": "/codes/", "calendar": "/calendar/", "feed": "/feed/", "my": "/my/"}
+
+    def chips(fav_slugs=None, used=None, tasks=0, now="2026-12-21T12:00:00+09:00"):
+        opts = {"favSlugs": fav_slugs or [], "used": used or {}, "tasks": {"count": tasks},
+                "now": now, "href": href, "labels": labels}
+        raw = ctx.eval("JSON.stringify(window.NEXA_HOME.buildChips(%s, %s))" % (
+            json.dumps(payload, ensure_ascii=False), json.dumps(opts, ensure_ascii=False)))
+        return json.loads(raw)
+
+    def chip_map(items):
+        return {c["key"]: c for c in items}
+
+    all_chips = chip_map(chips(tasks=4))
+    if all_chips.get("coupon", {}).get("label") != "오늘 마감 쿠폰 2" or all_chips.get("coupon", {}).get("href") != "/codes/#today-all":
+        problems.append(f"069-E 전체 기준 오늘 마감 쿠폰 칩 오류: {all_chips.get('coupon')}")
+    if all_chips.get("events", {}).get("label") != "오늘 일정 2" or all_chips.get("events", {}).get("href") != "/calendar/":
+        problems.append(f"069-E 오늘 일정 칩 오류: {all_chips.get('events')}")
+    if all_chips.get("news", {}).get("label") != "오늘 소식 1" or all_chips.get("news", {}).get("href") != "/feed/":
+        problems.append(f"069-E 오늘 소식 칩 오류: {all_chips.get('news')}")
+    if all_chips.get("tasks", {}).get("label") != "남은 숙제 4" or all_chips.get("tasks", {}).get("href") != "/my/#tab-tasks":
+        problems.append(f"069-E 남은 숙제 칩 오류: {all_chips.get('tasks')}")
+    if list(all_chips.keys()) != ["coupon", "events", "news", "tasks"]:
+        problems.append(f"069-E 빠른 칩 순서/구성 오류: {list(all_chips.keys())}")
+
+    fav_silver = chip_map(chips(fav_slugs=["silver-palace"], tasks=4))
+    if fav_silver.get("coupon", {}).get("label") != "오늘 마감 쿠폰 1" or fav_silver.get("coupon", {}).get("href") != "/codes/#today-favs":
+        problems.append(f"069-E 내 게임 기준 오늘 마감 쿠폰 칩 오류: {fav_silver.get('coupon')}")
+    if fav_silver.get("events", {}).get("label") != "오늘 일정 2":
+        problems.append(f"069-E 내 게임에 일정이 없을 때 전체 일정으로 채우지 않음: {fav_silver.get('events')}")
+    fav_genshin = chip_map(chips(fav_slugs=["genshin"]))
+    if fav_genshin.get("events", {}).get("label") != "오늘 일정 1":
+        problems.append(f"069-E 내 게임 기준 오늘 일정 칩 오류: {fav_genshin.get('events')}")
+    if fav_genshin.get("coupon", {}).get("label") != "오늘 마감 쿠폰 2" or fav_genshin.get("coupon", {}).get("href") != "/codes/#today-all":
+        problems.append(f"069-E 내 게임에 마감 쿠폰이 없을 때 전체로 채우는 처리 오류: {fav_genshin.get('coupon')}")
+    used = chip_map(chips(used={"silver:SILVERPALACE1214": True}))
+    if used.get("coupon", {}).get("label") != "오늘 마감 쿠폰 1":
+        problems.append(f"069-E 사용 완료 쿠폰이 오늘 마감 집계에서 빠지지 않음: {used.get('coupon')}")
+    used_all = chip_map(chips(used={"silver:SILVERPALACE1214": True, "starrail:TODAYONLY": True}))
+    if "coupon" in used_all:
+        problems.append(f"069-E 오늘 마감 쿠폰 0건인데 쿠폰 칩이 남음: {used_all.get('coupon')}")
+    after = chip_map(chips(now="2026-12-22T01:30:00+09:00"))
+    if "coupon" in after:
+        problems.append(f"069-E 만료된 쿠폰이 다음 날 오늘 마감 칩에 남음: {after.get('coupon')}")
+    if after.get("events", {}).get("label") != "오늘 일정 2":
+        problems.append(f"069-E 다음 날 오늘 일정 칩 오류: {after.get('events')}")
+
+    # 2.5) 다음 시간 경계 — 마감 · 24시간 진입 · KST 자정 · 숙제 초기화
+    def next_at(now_iso, pl=None, used=None, reset_hours=None):
+        opts = {"now": now_iso, "used": used or {}, "resetHours": reset_hours or []}
+        raw = ctx.eval("JSON.stringify(window.NEXA_HOME.nextRefreshTime(%s, %s))" % (
+            json.dumps(payload if pl is None else pl, ensure_ascii=False),
+            json.dumps(opts, ensure_ascii=False)))
+        return json.loads(raw)
+
+    def epoch_ms(iso):
+        return int(datetime.datetime.fromisoformat(iso).timestamp() * 1000)
+
+    empty_pl = {"codes": [], "events": [], "news": [], "tasks": {}, "taskDefault": []}
+    boundary_cases = [
+        ("24시간 진입 경계", next_at("2026-12-21T00:58:59+09:00"), epoch_ms("2026-12-21T00:59:00+09:00")),
+        ("KST 자정", next_at("2026-12-21T12:00:00+09:00"), epoch_ms("2026-12-22T00:00:00+09:00")),
+        ("정확 만료", next_at("2026-12-22T00:00:00+09:00"), epoch_ms("2026-12-22T00:59:00+09:00")),
+        ("만료 뒤 다음 자정", next_at("2026-12-22T00:59:00+09:00"), epoch_ms("2026-12-23T00:00:00+09:00")),
+        ("사용 완료 쿠폰 제외", next_at("2026-12-22T00:00:00+09:00", used={"silver:SILVERPALACE1214": True}),
+         epoch_ms("2026-12-23T00:00:00+09:00")),
+        ("숙제 5시 초기화", next_at("2026-12-22T00:00:01+09:00", pl=empty_pl, reset_hours=[5]),
+         epoch_ms("2026-12-22T05:00:00+09:00")),
+        ("지난 경계는 건너뜀", next_at("2026-12-22T05:00:00+09:00", pl=empty_pl, reset_hours=[5]),
+         epoch_ms("2026-12-23T00:00:00+09:00")),
+        ("날짜만 쿠폰 자정 만료", next_at("2026-12-21T22:00:00+09:00", pl={"codes": [["genshin", "genshin", "X", "2026-12-21", "official"]]}),
+         epoch_ms("2026-12-22T00:00:00+09:00")),
+        ("만료 1초 전", next_at("2026-12-22T00:58:59+09:00", pl={"codes": [["silver", "silver-palace", "SILVERPALACE1214", "2026-12-22T00:59", "official"]]}),
+         epoch_ms("2026-12-22T00:59:00+09:00")),
+    ]
+    for label, got, exp in boundary_cases:
+        if got != exp:
+            problems.append(f"069-E 다음 경계({label}) 오류: got={got} expected={exp}")
+
+    # 3) 검색 개인화 rank + 최근 검색어 저장/삭제/초기화
+    sctx = quickjs.Context()
+    sctx.eval(PRELUDE)
+    sctx.eval('window.localStorage.removeItem = function (k) { delete this._d[k]; };')
+    sctx.eval('document.documentElement.getAttribute = function () { return "ko"; };')
+    sctx.eval((JS / "search.js").read_text(encoding="utf-8"))
+    entries = [
+        {"kind": "guide", "cat": "guide", "lang": "ko", "title": "명조 가이드", "sub": "초보",
+         "url": "/wuwa/guide/", "badge": "가이드", "keys": "명조 가이드 공략", "slug": "wuwa"},
+        {"kind": "guide", "cat": "guide", "lang": "ko", "title": "원신 가이드", "sub": "초보",
+         "url": "/genshin/guide/", "badge": "가이드", "keys": "원신 가이드 공략", "slug": "genshin"},
+        {"kind": "guide", "cat": "guide", "lang": "ko", "title": "스타레일 가이드", "sub": "초보",
+         "url": "/starrail/guide/", "badge": "가이드", "keys": "스타레일 가이드 공략", "slug": "starrail"},
+    ]
+    sctx.eval("var entries = %s;" % json.dumps(entries, ensure_ascii=False))
+
+    def sfilter(query, personal=None):
+        raw = sctx.eval("JSON.stringify(__MIRSEARCH__.filter(entries, %s, \"ko\", %s))" % (
+            json.dumps(query, ensure_ascii=False), json.dumps(personal)))
+        return json.loads(raw)
+
+    base_res = sfilter("가이드")
+    if [r["slug"] for r in base_res] != ["wuwa", "genshin", "starrail"]:
+        problems.append(f"069-E 기본 검색 순서 오류: {[r['slug'] for r in base_res]}")
+    personal = json.loads(sctx.eval(
+        "JSON.stringify({fav: __MIRSEARCH__.slugSet([{slug:'starrail'}]), visited: __MIRSEARCH__.slugSet([{slug:'genshin'}])})"))
+    res = sfilter("가이드", personal)
+    if not res or res[0]["slug"] != "starrail" or not res[0].get("mine"):
+        problems.append(f"069-E 즐겨찾기 게임 검색 결과 우선 노출/내 게임 표시 오류: {[(r['slug'], r.get('mine'), r.get('visitedMark')) for r in res]}")
+    if len(res) < 2 or res[1]["slug"] != "genshin" or not res[1].get("visitedMark"):
+        problems.append(f"069-E 최근 본 게임 검색 결과 우선 노출 오류: {[(r['slug'], r.get('mine'), r.get('visitedMark')) for r in res]}")
+    if len(res) < 3 or res[2]["slug"] != "wuwa" or res[2].get("mine") or res[2].get("visitedMark"):
+        problems.append(f"069-E 내 게임이 아닌 결과에 배지가 붙음: {res[2] if len(res) > 2 else res}")
+
+    sctx.eval("__MIRSEARCH__.recent.save('명조 4.0'); __MIRSEARCH__.recent.save('원신'); __MIRSEARCH__.recent.save('명조 4.0');")
+    if json.loads(sctx.eval("JSON.stringify(__MIRSEARCH__.recent.read())")) != ["명조 4.0", "원신"]:
+        problems.append(f"069-E 최근 검색어 저장/중복 제거 오류: {sctx.eval('JSON.stringify(__MIRSEARCH__.recent.read())')}")
+    sctx.eval("__MIRSEARCH__.recent.remove('원신');")
+    if json.loads(sctx.eval("JSON.stringify(__MIRSEARCH__.recent.read())")) != ["명조 4.0"]:
+        problems.append(f"069-E 최근 검색어 개별 삭제 오류: {sctx.eval('JSON.stringify(__MIRSEARCH__.recent.read())')}")
+    sctx.eval("__MIRSEARCH__.recent.clear();")
+    if json.loads(sctx.eval("JSON.stringify(__MIRSEARCH__.recent.read())")) != [] or sctx.eval("window.localStorage.getItem('nexa:recent-search:v1')") is not None:
+        problems.append("069-E 최근 검색어 전체 지우기 오류")
+
+    # 4) 소스 계약 — 홈 한 화면 흐름·동기화·인기 검색 칩
+    hub_src = (ROOT / "scripts" / "build.py").read_text(encoding="utf-8")
+    for needle in ("home_flow", "home_recent", "nexa-homeflow.css", "nexa-homeflow.js", "data-home-recent", "data-hf-rank-list"):
+        if needle not in hub_src:
+            problems.append(f"069-E build.py 에 {needle} 누락")
+    search_src = (JS / "search.js").read_text(encoding="utf-8")
+    for needle in ("renderHomeRecent", "data-home-recent-chip", "data-home-recent-remove", "data-home-recent-clear",
+                   "nexasync:change", "pageshow", "visibilitychange", "focus"):
+        if needle not in search_src:
+            problems.append(f"069-E search.js 에 {needle} 누락")
+    home_src = (JS / "nexa-homeflow.js").read_text(encoding="utf-8")
+    for needle in ("pageshow", "visibilitychange", "focus", "nexasync:change", "storage", "nexa:favs",
+                   "nextRefreshTime", "__NEXATODAY__", "2147483647", "setTimeout", "clearTimeout"):
+        if needle not in home_src:
+            problems.append(f"069-E nexa-homeflow.js 에 {needle} 누락")
+
+    print(f"[js] 069-E 홈 한 화면 흐름 — {'OK' if not problems else '오류'} (랭킹 {len(mine)}행 · 칩 {len(all_chips)}개)")
+    for problem in problems:
+        print(f"[js] 실패: {problem}", file=sys.stderr)
+    return 0 if not problems else 1
+
+
 def main() -> int:
     codes = [
         run_calculator(), run_characters_filter(), run_map_filter(), run_search_filter(),
         run_genre_filter(), run_search_index(), run_hub_personal(), run_search_ui(),
-        run_visit_recorder(), run_analytics(),
+        run_visit_recorder(), run_analytics(), run_global_oneflow_070e(),
         run_nexa_sync(), run_shared_data(), run_today(), run_onboarding(),
         run_hub_tools(), run_app(), run_ux_regressions(), run_hub_scroll_restoration(),
         run_home_v2_regressions(), run_home_v3_final_regressions(),
@@ -4237,13 +4453,414 @@ def main() -> int:
         run_lol_tft_item_names_024a(), run_personal_patterns_045a(), run_arc_hub_050(),
         run_lol_hub_052a(),
         run_guide_hubs_052b(), run_guide_hubs_060d(),
-        run_oneflow_068e(),
+        run_oneflow_068e(), run_homeflow_069e(), run_mobile_onehand_071e(), run_sort_modes_071e(),
     ]
     if any(codes):
         print("[js] 일부 테스트 실패", file=sys.stderr)
         return 1
     print("[js] 모든 스크립트 동작 확인")
     return 0
+
+
+def run_global_oneflow_070e() -> int:
+    """070-E 전 화면 공통(하단 이동 바 · 내 게임 바 · 오늘 핵심) — 공용 모듈의 다국어 라벨·
+    언어 prefix·허브 링크·마운트 HTML 을 확인하고, 빌드 결과(dist/)에 홈 · codes · 게임 허브 ·
+    도구 · 정책 페이지까지 같은 레이어로 붙었는지 확인합니다."""
+    shared_src = (JS / "nexa-shared-data.js").read_text(encoding="utf-8")
+    of_src = (JS / "nexa-oneflow.js").read_text(encoding="utf-8")
+    problems: list[str] = []
+
+    def make_ctx(storage: dict) -> quickjs.Context:
+        ctx = quickjs.Context()
+        ctx.eval(rf'''
+        var window = globalThis;
+        window.localStorage = {{
+          _d: {json.dumps(storage)},
+          getItem: function (k) {{ return this._d[k] === undefined ? null : this._d[k]; }},
+          setItem: function (k, v) {{ this._d[k] = String(v); }},
+          removeItem: function (k) {{ delete this._d[k]; }}
+        }};
+        ''')
+        ctx.eval(shared_src)
+        ctx.eval(of_src)
+        return ctx
+
+    c = make_ctx({})
+    labels = json.loads(c.eval("JSON.stringify({ko:NEXA_ONEFLOW.labels.ko.today, en:NEXA_ONEFLOW.labels.en.today, zh:NEXA_ONEFLOW.labels['zh-Hant'].today, enDock:NEXA_ONEFLOW.labels.en.dock.codes, zhDock:NEXA_ONEFLOW.labels['zh-Hant'].dock.home})"))
+    if labels != {"ko": "오늘 핵심", "en": "Today at a glance", "zh": "今日重點", "enDock": "Codes", "zhDock": "首頁"}:
+        problems.append(f"070-E 다국어 라벨 오류: {labels}")
+
+    # 하단 이동 바 — 언어 prefix / 현재 화면 / 기준 경로
+    d_en = str(c.eval('NEXA_ONEFLOW.dockHtml({base: "", page: "codes", lang: "en"})'))
+    for needle in ('href="/en/"', 'href="/codes/" aria-current="page"', 'href="/calendar/"', 'href="/feed/"', 'href="/my/"', ">Home<", ">Codes<"):
+        if needle not in d_en:
+            problems.append(f"070-E 하단 바(en, codes)에 {needle!r} 누락")
+    d_zh = str(c.eval('NEXA_ONEFLOW.dockHtml({base: "", page: "hub", lang: "zh-Hant"})'))
+    for needle in ('href="/zh-hant/" aria-current="page"', ">首頁<", ">兌換碼<", ">行程<", ">動態<"):
+        if needle not in d_zh:
+            problems.append(f"070-E 하단 바(zh-Hant, 홈)에 {needle!r} 누락")
+    d_ko = str(c.eval('NEXA_ONEFLOW.dockHtml({base: "", page: "hub"})'))
+    if 'href="/ko/" aria-current="page"' not in d_ko or d_ko.count('aria-current="page"') != 1:
+        problems.append(f"070-E 하단 바(홈 기본) 현재 표시 오류: {d_ko[:120]}")
+    d_base = str(c.eval('NEXA_ONEFLOW.dockHtml({base: "/gmeta-hub", page: "my"})'))
+    for needle in ('href="/gmeta-hub/ko/"', 'href="/gmeta-hub/my/" aria-current="page"', 'href="/gmeta-hub/codes/"'):
+        if needle not in d_base:
+            problems.append(f"070-E 하단 바(기준 경로)에 {needle!r} 누락")
+    if 'aria-current="page"' in str(c.eval('NEXA_ONEFLOW.dockHtml({base: "", page: "wuwa"})')):
+        problems.append("070-E 게임 허브에서 하단 바 현재 표시가 붙음")
+
+    # 내 게임 바로가기 바 — 허브 링크 / 활성 칩 / 언어 prefix / 0명
+    hb = str(c.eval('NEXA_ONEFLOW.hubBarHtml({favSlugs: ["wuwa", "ananta", "silver-palace"], active: "wuwa", base: "", lang: "ko"})'))
+    for needle in ('href="/ko/#games" data-of-hub="all"', 'href="/wuwa/" data-of-hub="wuwa" aria-current="page"', 'href="/ko/ananta/" data-of-hub="ananta"', 'href="/silver-palace/" data-of-hub="silver-palace"'):
+        if needle not in hb:
+            problems.append(f"070-E 내 게임 바(ko)에 {needle!r} 누락")
+    if hb.count('aria-current="page"') != 1:
+        problems.append(f"070-E 내 게임 바 활성 칩 오류: {hb}")
+    hb_en = str(c.eval('NEXA_ONEFLOW.hubBarHtml({favSlugs: ["wuwa", "ananta", "silver-palace"], active: "", base: "", lang: "en"})'))
+    for needle in ('href="/en/#games"', 'href="/en/ananta/"', ">WuWa<", ">ANANTA<", ">Silver<"):
+        if needle not in hb_en:
+            problems.append(f"070-E 내 게임 바(en)에 {needle!r} 누락")
+    hb_zh = str(c.eval('NEXA_ONEFLOW.hubBarHtml({favSlugs: ["wuwa", "ananta"], active: "", base: "", lang: "zh-Hant"})'))
+    for needle in ('href="/zh-hant/ananta/"', ">鳴潮<", ">無限大<"):
+        if needle not in hb_zh:
+            problems.append(f"070-E 내 게임 바(zh-Hant)에 {needle!r} 누락")
+    hb0 = str(c.eval('NEXA_ONEFLOW.hubBarHtml({favSlugs: [], base: ""})'))
+    if "of-bigbtn" not in hb0 or 'href="/my/"' not in hb0:
+        problems.append(f"070-E 내 게임 바 0개 안내/링크 누락: {hb0}")
+
+    # 오늘 핵심 마운트 — 2026-12-21 16:50 KST, 즐겨찾기에 silver-palace 포함
+    c2 = make_ctx({"nexa:favs:v1": json.dumps([{"slug": "silver-palace"}, {"slug": "wuwa"}, {"slug": "ananta"}])})
+    html = str(c2.eval('NEXA_ONEFLOW.universalMountHtml({now: new Date("2026-12-21T16:50:00+09:00"), lang: "ko", base: "", active: "wuwa", favSlugs: ["silver-palace", "wuwa", "ananta"]})'))
+    for needle in ('class="of-card of-mygames"', 'class="of-card of-today"', 'id="of-fav-row"', 'id="of-coupons"', 'id="of-patches"',
+                   "SILVERPALACE1214", "명조 4.0", 'href="/calendar/"', 'href="/my/#tab-tasks"', 'href="/feed/"', "12월 21일 (월) KST"):
+        if needle not in html:
+            problems.append(f"070-E 오늘 핵심 마운트(ko)에 {needle!r} 누락")
+    if 'id="of-coupons" hidden' in html or 'id="of-patches" hidden' in html:
+        problems.append("070-E 오늘 핵심 마운트(ko)에서 쿠폰/패치가 숨겨짐")
+    html_en = str(c2.eval('NEXA_ONEFLOW.universalMountHtml({now: new Date("2026-12-21T16:50:00+09:00"), lang: "en", base: "", active: "", favSlugs: ["silver-palace"]})'))
+    for needle in ("My games", "Today at a glance", "Ending today", "Ends 12-22 00:59", "Patch &amp; maintenance", "WuWa 4.0", 'href="/en/#games"', 'href="/my/#tab-tasks"'):
+        if needle not in html_en:
+            problems.append(f"070-E 오늘 핵심 마운트(en)에 {needle!r} 누락")
+    html_zh = str(c2.eval('NEXA_ONEFLOW.universalMountHtml({now: new Date("2026-12-21T16:50:00+09:00"), lang: "zh-Hant", base: "", active: "", favSlugs: ["silver-palace"]})'))
+    for needle in ("我的遊戲", "今日重點", "今日到期兌換碼", "鳴潮 4.0", "星穹鐵道 4.8", 'href="/zh-hant/#games"'):
+        if needle not in html_zh:
+            problems.append(f"070-E 오늘 핵심 마운트(zh-Hant)에 {needle!r} 누락")
+
+    # 즐겨찾기 없음: 쿠폰은 전체 기준 폴백(#115 빠른 칩과 같은 규칙) · 전체 기준 패치 표시
+    c0 = make_ctx({})
+    html0 = str(c0.eval('NEXA_ONEFLOW.universalMountHtml({now: new Date("2026-12-21T16:50:00+09:00"), lang: "ko", base: "", favSlugs: []})'))
+    if 'id="of-coupons" hidden' in html0 or "SILVERPALACE1214" not in html0:
+        problems.append("070-E 즐겨찾기 0명인데 전체 기준 마감 쿠폰이 보이지 않음")
+    if "1개 전체 기준" not in html0 or 'href="/codes/#today-all"' not in html0:
+        problems.append("070-E 즐겨찾기 0명 쿠폰에 전체 기준 범위/링크(#today-all) 누락")
+    if "오늘 마감 쿠폰 <b>1</b>개 (전체 기준)" not in html0:
+        problems.append("070-E 즐겨찾기 0명 오늘 요약에 쿠폰 전체 기준 표시 누락")
+    if 'id="of-patches" hidden' in html0 or "명조 4.0" not in html0:
+        problems.append("070-E 즐겨찾기 0명인데 전체 기준 임박 패치가 아님")
+    if "of-bigbtn" not in html0:
+        problems.append("070-E 즐겨찾기 0명 내 게임 고르기 링크 누락")
+    # 즐겨찾기는 있는데 그 게임에 임박 패치가 없으면 전체 기준으로 보여 주고 '전체 기준'을 표시
+    html_silver = str(c2.eval('NEXA_ONEFLOW.universalMountHtml({now: new Date("2026-12-21T16:50:00+09:00"), lang: "ko", base: "", favSlugs: ["silver-palace"]})'))
+    if "전체 기준" not in html_silver or "스타레일 4.8" not in html_silver:
+        problems.append("070-E 즐겨찾기 게임에 임박 패치가 없을 때 전체 기준 표시/패치 누락")
+    if "1개 전체 기준" in html_silver or 'href="/codes/#today-favs"' not in html_silver:
+        problems.append("070-E 실버 포함 즐겨찾기에서 쿠폰이 내 게임(#today-favs) 범위로 집계되지 않음")
+
+    # 쿠폰 집계 범위 — #115 buildChips 와 같은 규칙(내 게임에 있으면 내 게임 · 없으면 전체 기준 폴백)
+    CS_JS = '''JSON.stringify({
+      list: NEXA_ONEFLOW.todayCoupons(new Date("2026-12-21T19:22:00+09:00"), {favSlugs: %s, lang: "ko", fallbackAll: true}).map(function(x){return {code:x.code.code, scopeAll:x.scopeAll};}),
+      html: NEXA_ONEFLOW.universalMountHtml({now: new Date("2026-12-21T19:22:00+09:00"), lang: "ko", base: "", favSlugs: %s})
+    })'''
+    for label, favs_list, expect_all in (("없음", [], True), ("LoL만", ["lol"], True), ("실버 포함", ["silver-palace", "wuwa"], False)):
+        cs = json.loads(c0.eval(CS_JS % (json.dumps(favs_list), json.dumps(favs_list))))
+        if [x["code"] for x in cs["list"]] != ["SILVERPALACE1214"] or any(x["scopeAll"] != expect_all for x in cs["list"]):
+            problems.append(f"070-E 쿠폰 범위({label}) 오류: {cs['list']}")
+        if expect_all and ("1개 전체 기준" not in cs["html"] or 'href="/codes/#today-all"' not in cs["html"]):
+            problems.append(f"070-E 쿠폰 범위({label}) 전체 기준 표기/링크 누락")
+        if not expect_all and ("1개 전체 기준" in cs["html"] or 'href="/codes/#today-favs"' not in cs["html"]):
+            problems.append(f"070-E 쿠폰 범위({label}) 내 게임 표기/링크 오류")
+    # 사용 완료(nexa:codes:used) · 만료 후에는 전체 기준 폴백에서도 빠짐
+    c_fb_used = make_ctx({"nexa:codes:used": json.dumps({"silver:SILVERPALACE1214": True})})
+    if c_fb_used.eval('NEXA_ONEFLOW.todayCoupons(new Date("2026-12-21T19:22:00+09:00"), {favSlugs:["lol"], lang:"ko", fallbackAll:true}).length') != 0:
+        problems.append("070-E 사용 완료 쿠폰이 전체 기준 폴백에 남음")
+    if 'id="of-coupons" hidden' not in str(c_fb_used.eval('NEXA_ONEFLOW.universalMountHtml({now: new Date("2026-12-21T19:22:00+09:00"), lang: "ko", base: "", favSlugs: ["lol"]})')):
+        problems.append("070-E 사용 완료 후 즐겨찾기 LoL만일 때 쿠폰 카드가 숨지 않음")
+    if c0.eval('NEXA_ONEFLOW.todayCoupons(new Date("2026-12-22T00:59:00+09:00"), {favSlugs:["lol"], lang:"ko", fallbackAll:true}).length') != 0:
+        problems.append("070-E 만료 정각 이후 전체 기준 폴백 쿠폰이 남음")
+    # 068-E 도구 화면 기본값(내 게임만)은 그대로 — 옵션 없이는 전체 기준으로 폴백하지 않음
+    if c0.eval('NEXA_ONEFLOW.todayCoupons(new Date("2026-12-21T19:22:00+09:00"), {favSlugs:["lol"], lang:"ko"}).length') != 0:
+        problems.append("070-E 068-E 기본 쿠폰 집계가 전체 기준으로 폴백함")
+    # 다국어 전체 기준 표기
+    claim_en = str(c0.eval('NEXA_ONEFLOW.universalMountHtml({now: new Date("2026-12-21T19:22:00+09:00"), lang: "en", base: "", favSlugs: ["lol"]})'))
+    if "1 All games" not in claim_en or 'href="/codes/#today-all"' not in claim_en or "(All games)" not in claim_en:
+        problems.append("070-E 쿠폰 전체 기준 표기(en) 누락")
+    claim_zh = str(c0.eval('NEXA_ONEFLOW.universalMountHtml({now: new Date("2026-12-21T19:22:00+09:00"), lang: "zh-Hant", base: "", favSlugs: ["lol"]})'))
+    if "1個 全部遊戲" not in claim_zh or 'href="/codes/#today-all"' not in claim_zh or "（全部遊戲）" not in claim_zh:
+        problems.append("070-E 쿠폰 전체 기준 표기(zh-Hant) 누락")
+
+    # 다국어 쿠폰 문구
+    cp_en = json.loads(c2.eval('JSON.stringify(NEXA_ONEFLOW.todayCoupons(new Date("2026-12-21T16:50:00+09:00"), {favSlugs:["silver-palace"], lang:"en"}).map(function(x){return {left:x.left, when:x.when};}))'))
+    if len(cp_en) != 1 or "left" not in cp_en[0]["left"] or cp_en[0]["when"] != "Ends 12-22 00:59":
+        problems.append(f"070-E 쿠폰 문구(en) 오류: {cp_en}")
+    cp_zh = json.loads(c2.eval('JSON.stringify(NEXA_ONEFLOW.todayCoupons(new Date("2026-12-22T00:30:00+09:00"), {favSlugs:["silver-palace"], lang:"zh-Hant"}).map(function(x){return {left:x.left, when:x.when};}))'))
+    if len(cp_zh) != 1 or "剩餘" not in cp_zh[0]["left"] or cp_zh[0]["when"] != "今日 00:59 截止":
+        problems.append(f"070-E 쿠폰 문구(zh-Hant) 오류: {cp_zh}")
+
+    # ---------- 빌드 결과(dist/) 전 화면 적용 ----------
+    dist = ROOT / "dist"
+    if not dist.exists():
+        problems.append("070-E dist/ 가 없습니다 — build.py 를 먼저 실행하세요")
+    else:
+        full_pages = ["ko/index.html", "en/index.html", "zh-hant/index.html", "codes/index.html", "wuwa/index.html", "lol/index.html",
+                      "ko/ananta/index.html", "en/ananta/index.html", "ko/ananta/characters/index.html"]
+        for rel in full_pages:
+            f = dist / rel
+            if not f.exists():
+                problems.append(f"070-E dist/{rel} 없음")
+                continue
+            raw = f.read_text(encoding="utf-8")
+            for needle in ("nexa-oneflow.css", "nexa-shared-data.js", "nexa-oneflow.js", 'id="of-top"', "data-of-universal", 'class="of-stack of-universal nx-shell"'):
+                if needle not in raw:
+                    problems.append(f"070-E dist/{rel} 에 {needle!r} 누락")
+            if raw.find('id="of-top"') > raw.find("</main>"):
+                problems.append(f"070-E dist/{rel} 의 of-top 이 main 밖/뒤")
+        for rel, page in (("ko/index.html", 'data-page="hub"'), ("codes/index.html", 'data-page="codes"'),
+                          ("wuwa/index.html", 'data-page="wuwa"'), ("ko/ananta/index.html", 'data-page="home"')):
+            if page not in (dist / rel).read_text(encoding="utf-8"):
+                problems.append(f"070-E dist/{rel} 에 {page} 누락")
+        if 'data-lang="en"' not in (dist / "en/index.html").read_text(encoding="utf-8"):
+            problems.append("070-E dist/en/index.html 에 data-lang=en 누락")
+        about = (dist / "ko/about/index.html").read_text(encoding="utf-8")
+        if "nexa-oneflow.js" not in about or "data-of-universal" in about:
+            problems.append("070-E 정책 페이지는 하단 이동 바만 붙어야 함")
+        for tool in ("calendar", "feed", "my"):
+            raw = (dist / tool / "index.html").read_text(encoding="utf-8")
+            if "of-universal" in raw or "data-of-universal" in raw:
+                problems.append(f"070-E {tool} 에 공통 마운트가 중복 삽입됨")
+            if 'id="of-dock"' not in raw or 'id="of-top"' not in raw:
+                problems.append(f"070-E {tool} 기존 068-E 마크업 누락")
+        css = (dist / "assets" / "css" / "nexa-oneflow.css").read_text(encoding="utf-8")
+        if 'html[data-nxs-game="calendar"]' not in css or ".of-universal" not in css:
+            problems.append("070-E nexa-oneflow.css 범위 지정/공통 마운트 스타일 누락")
+        if ".hub-hero-shortcuts .hero-sc-title" not in css or "flex-wrap: wrap" not in css:
+            problems.append("070-E nexa-oneflow.css 390px 퀵 타일 KR 배지 줄바꿈 스타일 누락")
+
+    print(f"[js] 070-E 전 화면 공통 한 화면 흐름 — {'OK' if not problems else '오류'}")
+    for problem in problems:
+        print(f"[js] 실패: {problem}", file=sys.stderr)
+    return 0 if not problems else 1
+
+
+def run_mobile_onehand_071e() -> int:
+    """071-E 홈·calendar·feed·MY 모바일 한 손 조작 대개선 — 공용 모듈 라벨·CSS 계약·빌드 반영 확인."""
+    shared_src = (JS / "nexa-shared-data.js").read_text(encoding="utf-8")
+    of_src = (JS / "nexa-oneflow.js").read_text(encoding="utf-8")
+    of_css = (JS.parent / "css" / "nexa-oneflow.css").read_text(encoding="utf-8")
+    home_css = (JS.parent / "css" / "nexa-homeflow.css").read_text(encoding="utf-8")
+    problems: list[str] = []
+
+    # 내 게임 바 '전체' 라벨 — 4화면 같은 짧은 라벨(ko/en/zh-Hant)로 통일
+    ctx = quickjs.Context()
+    ctx.eval(rf'''
+    var window = globalThis;
+    window.localStorage = {{ _d: {{}}, getItem: function(k) {{ return null; }}, setItem: function(k,v) {{}}, removeItem: function(k) {{}} }};
+    ''')
+    ctx.eval(shared_src)
+    ctx.eval(of_src)
+    labels = json.loads(ctx.eval("JSON.stringify({ko:NEXA_ONEFLOW.labels.ko.allGames, en:NEXA_ONEFLOW.labels.en.allGames, zh:NEXA_ONEFLOW.labels['zh-Hant'].allGames})"))
+    if labels != {"ko": "전체", "en": "All", "zh": "全部"}:
+        problems.append(f"071-E 내 게임 바 '전체' 라벨 오류: {labels}")
+    hb = str(ctx.eval('NEXA_ONEFLOW.hubBarHtml({favSlugs: ["wuwa", "silver-palace"], base: "", lang: "ko"})'))
+    if ">전체<" not in hb or ">명조<" not in hb or ">실팰<" not in hb:
+        problems.append(f"071-E 홈 내 게임 바 라벨/링크 오류: {hb[:180]}")
+    # 범위 표기('전체 기준')는 그대로 유지
+    if ctx.eval("NEXA_ONEFLOW.labels.ko.scopeAll") != "전체 기준" or ctx.eval("NEXA_ONEFLOW.labels.en.scopeAll") != "All games":
+        problems.append("071-E 쿠폰 전체 기준 표기 회귀")
+
+    # CSS 계약 — 4화면 공통 간격 8px·카드 압축·하단 바 52px + safe-area + 본문 64px·패치 2열·홈 빠른 이동 우선
+    for needle, label in (
+        ("071-E 모바일 한 손 통일", "071-E 주석"),
+        (".of-stack { gap: 8px !important; }", "카드 간격 8px"),
+        (".of-universal { margin: 8px auto; }", "홈 여백 8px"),
+        ("nav.of-dock a", "하단 바 링크"),
+        ("min-height: 52px", "하단 바 52px"),
+        ("padding-bottom: env(safe-area-inset-bottom, 0px)", "safe-area"),
+        ("padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px))", "본문 하단 여백 64px"),
+        ("box-shadow: inset 0 -2px 0 var(--gold)", "활성 탭 강조"),
+        ("#of-patches .of-list { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }", "패치 2열"),
+        ("html[data-nxs-game=\"calendar\"] .of-controls", "캘린더 한 줄 컨트롤"),
+        (".of-mygames .of-link { display: none; }", "모바일 편집 링크 접기"),
+    ):
+        if needle not in of_css:
+            problems.append(f"071-E nexa-oneflow.css 에 {label} 누락: {needle!r}")
+    for needle, label in (
+        ("@media (max-width: 959px)", "모바일 빠른 이동 우선"),
+        (".hf-wrap .hf-quick { order: 1; }", "빠른 이동 order 1"),
+        (".hf-wrap .hf-rank { order: 2; }", "랭킹 order 2"),
+        ("body[data-page=\"hub\"] .hf-quick .hero-sc", "홈 빠른 타일 압축"),
+        ("clip-path: inset(50%)", "첫 화면 히어로 제목 접기"),
+    ):
+        if needle not in home_css:
+            problems.append(f"071-E nexa-homeflow.css 에 {label} 누락: {needle!r}")
+
+    dist = ROOT / "dist"
+    if not dist.exists():
+        problems.append("071-E dist/ 가 없습니다 — build.py 를 먼저 실행하세요")
+    else:
+        d_css = (dist / "assets" / "css" / "nexa-oneflow.css").read_text(encoding="utf-8")
+        d_home = (dist / "assets" / "css" / "nexa-homeflow.css").read_text(encoding="utf-8")
+        if "nav.of-dock a" not in d_css or "071-E 모바일 한 손 통일" not in d_css:
+            problems.append("071-E dist nexa-oneflow.css 에 모바일 압축 규칙 누락")
+        if ".hf-wrap .hf-quick { order: 1; }" not in d_home:
+            problems.append("071-E dist nexa-homeflow.css 에 빠른 이동 우선 규칙 누락")
+
+    print(f"[js] 071-E 모바일 한 손 조작 — {'OK' if not problems else '오류'}")
+    for problem in problems:
+        print(f"[js] 실패: {problem}", file=sys.stderr)
+    return 0 if not problems else 1
+
+
+def run_sort_modes_071e() -> int:
+    """071-E PR #118 리뷰 — 홈 정렬 모드 보존: 기본에서만 개인화 순서, 이름순·최신순은 장르 정렬 유지."""
+    problems: list[str] = []
+    home_src = (JS / "nexa-homeflow.js").read_text(encoding="utf-8")
+    for needle, label in (
+        ("currentSortMode", "정렬 모드 판별"),
+        ("nexa:hub-sort:v1", "정렬 저장 키"),
+        ("data-game-sort", "정렬 버튼 클릭 처리"),
+    ):
+        if needle not in home_src:
+            problems.append(f"071-E nexa-homeflow.js 에 {label} 누락: {needle}")
+
+    fixture = r"""
+    var window = globalThis;
+    var __store = {};
+    window.localStorage = {
+      getItem: function (k) { return __store[k] === undefined ? null : __store[k]; },
+      setItem: function (k, v) { __store[k] = String(v); },
+      removeItem: function (k) { delete __store[k]; }
+    };
+    function mkCard(slug, name, updated, idx) {
+      var card = {
+        _attrs: { "data-slug": slug, "data-name": name, "data-updated": updated, "data-sort-idx": String(idx) },
+        classList: { _c: {}, toggle: function (c, on) { if (on) this._c[c] = true; else delete this._c[c]; },
+                     contains: function (c) { return !!this._c[c]; } },
+        getAttribute: function (k) { return this._attrs[k] === undefined ? null : this._attrs[k]; },
+        setAttribute: function (k, v) { this._attrs[k] = String(v); },
+        hasAttribute: function (k) { return this._attrs[k] !== undefined; },
+        querySelector: function (sel) {
+          if (sel === ".game-card-cover-tags") return card._tags || (card._tags = mkTags());
+          return null;
+        }
+      };
+      return card;
+    }
+    function mkTags() {
+      var tags = {
+        badge: null,
+        querySelector: function (sel) { return sel === ".hf-card-badge" ? tags.badge : null; },
+        appendChild: function (b) { tags.badge = b; b.parentNode = tags; return b; },
+        insertBefore: function (b) { tags.badge = b; b.parentNode = tags; return b; },
+        removeChild: function (b) { if (tags.badge === b) tags.badge = null; }
+      };
+      return tags;
+    }
+    function mkBadge() {
+      return { className: "", textContent: "", parentNode: null,
+        setAttribute: function (k, v) { this["attr_" + k] = v; },
+        getAttribute: function (k) { return this["attr_" + k]; } };
+    }
+    var grid = { children: [],
+      appendChild: function (c) { var i = grid.children.indexOf(c); if (i >= 0) grid.children.splice(i, 1); grid.children.push(c); return c; } };
+    var cards = [mkCard("a", "A Game", "2026-12-01", 0), mkCard("b", "B Game", "2026-12-10", 1)];
+    cards.forEach(function (c) { grid.children.push(c); });
+    var rootEl = { getAttribute: function (k) {
+      return k === "data-label-card-mine" ? "내 게임" : (k === "data-label-card-visited" ? "최근 방문" : ""); },
+      querySelector: function () { return null; } };
+    var sortButtons = [];
+    document = {
+      hidden: false,
+      addEventListener: function () {},
+      querySelector: function (sel) {
+        if (sel === "[data-hf]") return rootEl;
+        if (sel === '[data-game-sort][aria-pressed="true"]') {
+          for (var i = 0; i < sortButtons.length; i++) if (sortButtons[i].pressed === "true") return sortButtons[i];
+          return null;
+        }
+        return null;
+      },
+      querySelectorAll: function (sel) {
+        if (sel === "#games .game-grid") return [grid];
+        if (sel === "#games .game-card[data-slug]") return cards;
+        return [];
+      },
+      createElement: function () { return mkBadge(); }
+    };
+    function setMode(mode) {
+      __store["nexa:hub-sort:v1"] = mode;
+      sortButtons = [{ mode: mode, pressed: "true", getAttribute: function (k) {
+        return k === "data-game-sort" ? this.mode : (k === "aria-pressed" ? this.pressed : null); } }];
+    }
+    """
+
+    def make_ctx(mode, favs):
+        ctx = quickjs.Context()
+        ctx.eval(fixture)
+        ctx.eval("__store['nexa:favs:v1'] = %s;" % json.dumps(json.dumps(favs)))
+        ctx.eval("setMode(%s);" % json.dumps(mode))
+        # genre.js 가 먼저 적용했을 정렬 상태를 재현합니다(기본=a,b · 이름순=a,b · 최신순=b,a).
+        if mode == "fresh":
+            ctx.eval("grid.children = [cards[1], cards[0]];")
+        ctx.eval(home_src)
+        return ctx
+
+    def order(ctx):
+        return json.loads(ctx.eval(
+            "JSON.stringify(grid.children.map(function (c) { return c.getAttribute('data-slug'); }))"))
+
+    def badges(ctx):
+        return json.loads(ctx.eval(
+            "JSON.stringify(cards.map(function (c) { var b = c._tags && c._tags.badge;"
+            " return b ? [c.getAttribute('data-slug'), b.getAttribute('data-hf-card-badge')] : null; }))"))
+
+    # (초기 순서 — 즐겨찾기 b, 즐겨찾기 변경 뒤 — 즐겨찾기 a)
+    expected = {
+        "default": (["b", "a"], ["a", "b"]),
+        "name": (["a", "b"], ["a", "b"]),
+        "fresh": (["b", "a"], ["b", "a"]),
+    }
+    for mode in ("default", "name", "fresh"):
+        ctx = make_ctx(mode, [{"slug": "b"}])
+        first, switched = expected[mode]
+        got = order(ctx)
+        if got != first:
+            problems.append(f"071-E {mode} 정렬 초기 카드 순서 오류: {got} (기대 {first})")
+        if ["b", "fav"] not in badges(ctx):
+            problems.append(f"071-E {mode} 정렬 즐겨찾기 카드 배지 누락: {badges(ctx)}")
+        ctx.eval("window.NEXA_HOME.refresh();")  # focus·pageshow 때 호출 경로
+        if order(ctx) != first:
+            problems.append(f"071-E {mode} 정렬 refresh 뒤 카드 순서 바뀜: {order(ctx)} (기대 {first})")
+        ctx.eval("__store['nexa:favs:v1'] = JSON.stringify([{slug:'a'}]); window.NEXA_HOME.refresh();")
+        if order(ctx) != switched:
+            problems.append(f"071-E {mode} 정렬 즐겨찾기 변경 뒤 카드 순서 오류: {order(ctx)} (기대 {switched})")
+        now_badges = badges(ctx)
+        if ["a", "fav"] not in now_badges or any(x and x[0] == "b" for x in now_badges):
+            problems.append(f"071-E {mode} 정렬 즐겨찾기 변경 뒤 배지 오류: {now_badges}")
+
+    # 저장값이 없을 때는 버튼 상태(aria-pressed)로 모드를 판별합니다.
+    ctx = quickjs.Context()
+    ctx.eval(fixture)
+    ctx.eval("__store['nexa:favs:v1'] = JSON.stringify([{slug:'b'}]);")
+    ctx.eval("sortButtons = [{ mode: 'name', pressed: 'true', getAttribute: function (k) {"
+             " return k === 'data-game-sort' ? this.mode : (k === 'aria-pressed' ? this.pressed : null); } }];")
+    ctx.eval(home_src)
+    if order(ctx) != ["a", "b"]:
+        problems.append(f"071-E 버튼 상태만 있을 때 이름순 유지 실패: {order(ctx)}")
+
+    print(f"[js] 071-E 정렬 모드 보존(기본·이름순·최신순) — {'OK' if not problems else '오류'}")
+    for problem in problems:
+        print(f"[js] 실패: {problem}", file=sys.stderr)
+    return 0 if not problems else 1
 
 
 if __name__ == "__main__":

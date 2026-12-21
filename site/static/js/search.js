@@ -439,6 +439,7 @@
     personalEntries: personalEntries, slugSet: slugSet,
     parseActions: parseActions, matchActions: matchActions,
     entryCat: entryCat, catCounts: catCounts, filterByCat: filterByCat,
+    recent: { read: readRecent, save: saveRecent, remove: removeRecent, clear: clearRecent },
     highlight: highlight, completionFor: completionFor,
     MAX_RESULTS: MAX_RESULTS, MAX_EXPANDED: MAX_EXPANDED
   };
@@ -483,6 +484,7 @@
     try {
       window.localStorage.setItem(RECENT_KEY, JSON.stringify(list.slice(0, MAX_RECENT)));
     } catch (error) {}
+    renderHomeRecent();
   }
 
   function removeRecent(term) {
@@ -491,10 +493,12 @@
       if (list.length) window.localStorage.setItem(RECENT_KEY, JSON.stringify(list));
       else window.localStorage.removeItem(RECENT_KEY);
     } catch (error) {}
+    renderHomeRecent();
   }
 
   function clearRecent() {
     try { window.localStorage.removeItem(RECENT_KEY); } catch (error) {}
+    renderHomeRecent();
   }
 
   /* ---------------------------------------------------------------- 그리기 */
@@ -551,12 +555,14 @@
       '<b>' + escapeHtml((entry.title || "?").trim().charAt(0)) + "</b></span>";
   }
 
-  function resultHtml(entry, query, labelMine, labelUpdated) {
+  function resultHtml(entry, query, labelMine, labelVisited, labelUpdated) {
     var cat = entry.related ? "related" : (entry.cat || entry.kind || "game");
     var sub = entry.sub || "";
     if (entry.kind === "game" && entry.state) sub = sub ? sub + " · " + entry.state : entry.state;
     var mine = entry.mine && labelMine
       ? '<span class="quick-result-mine">★ ' + escapeHtml(labelMine) + "</span>" : "";
+    var visited = entry.visitedMark && labelVisited
+      ? '<span class="quick-result-visited">' + escapeHtml(labelVisited) + "</span>" : "";
     /* 069-A 신선도 칩 — 실제 갱신일(YYYY-MM-DD)이 있을 때만 MM-DD 로 짧게. */
     var updated = /^\d{4}-\d{2}-\d{2}$/.test(entry.updated || "") && labelUpdated
       ? '<span class="quick-result-updated" title="' +
@@ -566,13 +572,14 @@
     return '<a class="quick-result quick-result--card' + (entry.kind === "action" ? " is-action" : "") +
       '" data-kind="' + escapeHtml(entry.kind || cat) + '"' +
       (entry.mine ? ' data-mine="1"' : "") +
+      (entry.visitedMark ? ' data-visited="1"' : "") +
       ' href="' + escapeHtml(entry.url) + '">' +
       thumbHtml(entry) +
       '<span class="quick-result-main">' +
         '<span class="quick-result-title">' + highlight(entry.title, query) + "</span>" +
         '<span class="quick-result-sub">' + highlight(sub, query) + "</span>" +
       "</span>" +
-      '<span class="quick-result-side">' + mine + updated +
+      '<span class="quick-result-side">' + mine + visited + updated +
         '<span class="quick-result-badge" data-cat="' + escapeHtml(cat) + '">' +
           escapeHtml(entry.badge || "") + "</span>" +
         '<span class="quick-result-arrow" aria-hidden="true">›</span>' +
@@ -762,7 +769,7 @@
         li.id = (list.id || "q-results") + "-opt-" + idx;
         li.setAttribute("role", "option");
         li.setAttribute("aria-selected", "false");
-        li.innerHTML = resultHtml(entry, lastQuery, labelMy, labelUpdated);
+        li.innerHTML = resultHtml(entry, lastQuery, labelMy, labelVisited, labelUpdated);
         list.appendChild(li);
       });
       setActive(current.length ? 0 : -1);
@@ -966,7 +973,8 @@
           window.location.href = current[active].url;
         }
       } else if (event.key === "Escape") {
-        /* ESC는 패널만 닫고 검색어 유지 (지우기는 × 버튼) */
+        /* ESC는 패널만 닫고 검색어 유지 (지우기는 × 버튼) — type=search 의 기본 지우기 동작도 막습니다. */
+        event.preventDefault();
         setExpanded(false);
       }
     });
@@ -1043,9 +1051,35 @@
       });
     }
     document.addEventListener("click", function (event) {
-      if (!root.contains(event.target)) setExpanded(false);
+      if (root.contains(event.target)) return;
+      /* 069-E: 홈 인기 검색 칩·최근 검색 칩은 누르자마자 검색을 여는 컨트롤이라 패널을 닫지 않습니다. */
+      var target = event.target;
+      if (target && target.closest && target.closest("[data-hot-term], [data-home-recent]")) return;
+      setExpanded(false);
     });
-    return { root: root, update: runQuery, input: input };
+    /* 069-E: 즐겨찾기·최근 방문·최근 검색이 바뀌면 — 열려 있는 패널만 즉시 다시 그립니다.
+       닫힌 패널은 다시 열거나 입력할 때 최신 상태를 읽습니다. */
+    function refresh() {
+      if (panel.hidden) return;
+      var query = input.value.trim();
+      if (!query) {
+        renderChips(true);
+        if (cache) {
+          var personal = personalEntries(
+            readStoredList("nexa:favs:v1"), readStoredList("nexa:visited:v1"),
+            defaults(cache, lang), labelMy, labelVisited
+          );
+          render(withActions(personal, "").slice(0, 10), "", false);
+        } else {
+          runQuery("");
+        }
+        return;
+      }
+      if (cache) render(withActions(filter(cache, query, lang, personalNow()), query), query, false);
+      else runQuery(query);
+    }
+
+    return { root: root, update: runQuery, input: input, refresh: refresh };
   }
 
   var boxes = Array.prototype.map.call(
@@ -1074,6 +1108,98 @@
       box.update(term);
     });
   });
+
+  /* 069-E 홈 히어로 '최근 검색' 칩 — 개별 삭제(×) · 전체 지우기 · 누르면 그 검색어로 바로 검색 */
+  function homeRecentChipHtml(term, labelRemove) {
+    return '<span class="hub-recent-item">' +
+      '<button type="button" class="hub-recent-chip" data-home-recent-chip="' + escapeHtml(term) + '">' +
+      escapeHtml(term) + "</button>" +
+      '<button type="button" class="hub-recent-x" data-home-recent-remove="' + escapeHtml(term) +
+      '" aria-label="' + escapeHtml(String(labelRemove || "").replace("{term}", term)) + '">×</button></span>';
+  }
+
+  function renderHomeRecent() {
+    if (typeof document.querySelectorAll !== "function") return;
+    var wraps = document.querySelectorAll("[data-home-recent]");
+    Array.prototype.forEach.call(wraps, function (wrap) {
+      var listEl = wrap.querySelector("[data-home-recent-list]");
+      var recent = readRecent();
+      if (!recent.length) {
+        wrap.hidden = true;
+        if (listEl) listEl.innerHTML = "";
+        return;
+      }
+      wrap.hidden = false;
+      if (!listEl) return;
+      var labelRemove = wrap.getAttribute("data-label-remove") || "";
+      var labelClear = wrap.getAttribute("data-label-clear") || "";
+      listEl.innerHTML = recent.map(function (term) { return homeRecentChipHtml(term, labelRemove); }).join("") +
+        '<button type="button" class="hub-recent-clear" data-home-recent-clear>' + escapeHtml(labelClear) + "</button>";
+    });
+  }
+
+  function inlineBox() {
+    var box = null;
+    boxes.forEach(function (b) {
+      if (!box && b.root.className && b.root.className.indexOf("--inline") !== -1) box = b;
+    });
+    return box || boxes[0] || null;
+  }
+
+  function refreshOpenBoxes() {
+    boxes.forEach(function (b) { if (b && typeof b.refresh === "function") b.refresh(); });
+  }
+
+  document.addEventListener("click", function (event) {
+    var node = event.target;
+    while (node && node !== document.body && node.tagName !== "BUTTON") node = node.parentNode;
+    if (!node || node.tagName !== "BUTTON") return;
+    if (node.hasAttribute("data-home-recent-chip")) {
+      var term = node.getAttribute("data-home-recent-chip") || "";
+      var box = inlineBox();
+      if (!term || !box) return;
+      saveRecent(term);
+      box.input.value = term;
+      if (box.input.focus) box.input.focus();
+      box.update(term);
+      return;
+    }
+    if (node.hasAttribute("data-home-recent-remove")) {
+      removeRecent(node.getAttribute("data-home-recent-remove") || "");
+      refreshOpenBoxes();
+      return;
+    }
+    if (node.hasAttribute("data-home-recent-clear")) {
+      clearRecent();
+      refreshOpenBoxes();
+    }
+  });
+
+  /* 069-E 실시간 동기화 — 다른 탭에서 즐겨찾기·최근 방문·최근 검색이 바뀌면 즉시 반영 */
+  function syncFromStorage(event) {
+    var key = event && event.key;
+    if (key && key !== "nexa:favs:v1" && key !== "nexa:visited:v1" && key !== RECENT_KEY) return;
+    renderHomeRecent();
+    refreshOpenBoxes();
+  }
+  function syncFromNexaSync(event) {
+    var key = event && event.detail && event.detail.key;
+    if (key && key !== "nexa:favs:v1" && key !== "nexa:visited:v1") return;
+    renderHomeRecent();
+    refreshOpenBoxes();
+  }
+  try {
+    window.addEventListener("storage", syncFromStorage);
+    window.addEventListener("nexasync:change", syncFromNexaSync);
+    window.addEventListener("nexa:favs", function () { renderHomeRecent(); refreshOpenBoxes(); });
+    window.addEventListener("pageshow", refreshOpenBoxes);
+    window.addEventListener("focus", refreshOpenBoxes);
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden) { renderHomeRecent(); refreshOpenBoxes(); }
+    });
+  } catch (error) {}
+
+  renderHomeRecent();
 
   /* ?q= 로 들어오면 검색 결과를 바로 펼칩니다 (허브 검색 폼 제출·외부 링크용). */
   function runQueryFromUrl() {
