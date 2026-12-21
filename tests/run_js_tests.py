@@ -3812,7 +3812,7 @@ def run_guide_hubs_060d() -> int:
 
 
 def run_today_coupons_063e() -> int:
-    """063-E 즐겨찾기 게임 오늘 마감 쿠폰 카드 — 필터·KST 당일 판정·임박 순·숨김·동기화·딥링크."""
+    """063-E 즐겨찾기 게임 오늘 마감 쿠폰 카드 — 공식 확인 집계 일치·KST 당일 판정·경계·임박 순·숨김·동기화·딥링크."""
     shared = (JS / "nexa-shared-data.js").read_text(encoding="utf-8")
     src = (JS / "nexa-today-coupons.js").read_text(encoding="utf-8")
     problems: list[str] = []
@@ -3829,6 +3829,10 @@ def run_today_coupons_063e() -> int:
         check(f"{slug}: 공용 쿠폰 CSS 누락", "assets/css/nexa-today-coupons.css" in html)
         check(f"{slug}: 공용 코드 데이터 스크립트 누락", "assets/js/nexa-shared-data.js" in html)
         check(f"{slug}: 쿠폰 센터 주소 속성 누락", 'data-codes-href="{{BASE}}/codes/"' in html)
+        # 상태 판정(공식 확인만 집계)에 쓰는 공용 데이터가 카드 모듈보다 먼저 로드돼야 합니다.
+        shared_at = html.find("assets/js/nexa-shared-data.js")
+        card_at = html.find("assets/js/nexa-today-coupons.js")
+        check(f"{slug}: 공용 코드 데이터가 오늘 마감 카드 모듈보다 먼저 로드되지 않음", 0 <= shared_at < card_at)
     codes_html = (ROOT / "site" / "extra" / "codes" / "index.html").read_text(encoding="utf-8")
     check("codes: ?game=·?code= 딥링크 처리 누락", "fromCouponCard" in codes_html and 'get("game")' in codes_html and 'get("code")' in codes_html)
     check("codes: 대상 코드 강조 스타일 누락", ".co.is-target" in codes_html)
@@ -4020,6 +4024,160 @@ def run_today_coupons_063e() -> int:
     check(f"pageshow 로 카드가 나타나지 않음: {out2['afterPageshow']}", out2["afterPageshow"]["hidden"] is False)
     check(f"visibilitychange 로 카드가 숨지 않음: {out2['afterVisible']}", out2["afterVisible"]["hidden"] is True)
     check(f"focus 로 카드가 다시 나타나지 않음: {out2['afterFocus']}", out2["afterFocus"]["hidden"] is False and out2["afterFocus"]["count"] == "1")
+
+    # --- 3) 공식 확인(official_active)만 집계 — 리뷰 #9 재현·상태 혼합·경계·공식 집계 일치
+    ctx3 = quickjs.Context()
+    ctx3.eval(prelude_head + sync_stub)
+    ctx3.eval(shared)
+    ctx3.eval(src)
+    out3 = json.loads(ctx3.eval(r'''
+    (function () {
+      var api = window.NEXA_TODAY_COUPONS;
+      var C = window.NEXA_CODES;
+      function setFavs(slugs) {
+        window.localStorage.setItem("nexa:favs:v1", JSON.stringify(slugs.map(function (s) { return { slug: s }; })));
+      }
+      function setUsed(obj) { window.localStorage.setItem("nexa:codes:used", JSON.stringify(obj)); }
+      function codesAt(iso, favs) {
+        if (favs) setFavs(favs);
+        return api.list(new Date(iso)).map(function (x) { return x.code.code; });
+      }
+      /* 공식 집계(getEligibleCodes)에서 오늘(KST) 마감인 미사용 코드만 — 카드 목록의 기대값 */
+      function eligibleToday(iso, favs) {
+        var now = new Date(iso);
+        var favGames = api.favGameSet(favs);
+        var all = C.getEligibleCodes({}, now);
+        var out = [];
+        for (var i = 0; i < all.length; i++) {
+          if (!favGames[all[i].code.g]) continue;
+          var info = C.expiryInfo(all[i].code, now);
+          if (info.expired || info.dday !== 0) continue;
+          var ex = C.exactOf(all[i].code);
+          if (ex && ex.getTime() <= now.getTime()) continue;
+          out.push(all[i].code.code);
+        }
+        return out;
+      }
+      var out = {};
+      /* 리뷰 재현: 2027-02-12 12:00 KST · 원신만 즐겨찾기 · 사용 기록 없음 → YSUQJBOHAYII(unverified)만 카드에 나오던 케이스 */
+      var reviewNow = "2027-02-12T12:00:00+09:00";
+      setFavs(["genshin"]); setUsed({});
+      var ysuq = C.active.filter(function (x) { return x.code === "YSUQJBOHAYII"; })[0];
+      var ysuqAt = new Date(reviewNow);
+      out.review = {
+        list: codesAt(reviewNow),
+        eligibleYsuq: C.getEligibleCodes({}, ysuqAt).filter(function (x) { return x.code.code === "YSUQJBOHAYII"; }).length,
+        urgent: C.summarize({}, ysuqAt, "genshin").urgent,
+        ysuqCode: ysuq ? ysuq.code : "",
+        ysuqStatus: ysuq ? C.classifyCodeStatus(ysuq, ysuqAt) : "",
+        ysuqDday: ysuq ? C.expiryInfo(ysuq, ysuqAt).dday : null,
+        ysuqExpired: ysuq ? C.expiryInfo(ysuq, ysuqAt).expired : null
+      };
+      /* 상태 혼합: 미검증·확인 중·사용자 제보·공식(사용 체크)·만료 확정·시각 경과를 한 목록에 섞음 */
+      var mixed = [
+        { g: "genshin", code: "G-UNV", reward: "보상", s: "reported", expireAt: "2026-12-22T09:30" },
+        { g: "genshin", code: "G-CHK", reward: "보상", s: "reported", verify: true, expireDate: "2026-12-22" },
+        { g: "genshin", code: "G-REP", reward: "보상", s: "reported", report: "success", expireDate: "2026-12-22" },
+        { g: "genshin", code: "G-OFF", reward: "보상", s: "official", expireAt: "2026-12-22T09:00" },
+        { g: "wuwa", code: "W-USE", reward: "보상", s: "official", expireAt: "2026-12-22T09:30" },
+        { g: "wuwa", code: "W-OFF2", reward: "보상", s: "official", expireAt: "2026-12-22T10:00" },
+        { g: "silver", code: "S-DEAD", reward: "보상", s: "dead", expireAt: "2026-12-22T09:45" },
+        { g: "silver", code: "S-EXP", reward: "보상", s: "official", expireAt: "2026-12-22T07:00" }
+      ];
+      var mixedAt = new Date("2026-12-22T08:00:00+09:00");
+      out.mixed = api.list(mixedAt, {
+        codes: mixed, favSlugs: ["genshin", "wuwa", "silver-palace"], used: { "wuwa:W-USE": true }
+      }).map(function (x) { return { code: x.code.code, status: x.status }; });
+      out.mixedClass = {};
+      for (var mi = 0; mi < mixed.length; mi++) out.mixedClass[mixed[mi].code] = C.classifyCodeStatus(mixed[mi], mixedAt);
+      /* 비공식 코드만 있는 날에는 카드도 0건으로 숨김 */
+      out.unofficialOnly = api.list(mixedAt, {
+        codes: mixed.filter(function (c) { return c.code !== "G-OFF" && c.code !== "W-OFF2"; }),
+        favSlugs: ["genshin", "wuwa", "silver-palace"], used: { "wuwa:W-USE": true }
+      }).length;
+      /* 공식 집계(getEligibleCodes · summarize.urgent)와 카드 목록 일치 */
+      var cases = [
+        { iso: "2026-12-22T00:00:00+09:00", game: "silver", favs: ["silver-palace"] },
+        { iso: "2026-12-22T00:10:00+09:00", game: "silver", favs: ["silver-palace"] },
+        { iso: "2026-12-30T09:00:00+09:00", game: "genshin", favs: ["genshin"] },
+        { iso: "2026-12-31T10:00:00+09:00", game: "pokemon", favs: ["pokemon"] },
+        { iso: "2027-02-12T12:00:00+09:00", game: "genshin", favs: ["genshin"] }
+      ];
+      out.consistency = [];
+      for (var ci = 0; ci < cases.length; ci++) {
+        var ch = cases[ci];
+        var now = new Date(ch.iso);
+        setFavs(ch.favs); setUsed({});
+        out.consistency.push({
+          iso: ch.iso, game: ch.game,
+          list: api.list(now).map(function (x) { return x.code.code; }),
+          eligible: eligibleToday(ch.iso, ch.favs),
+          urgent: C.summarize({}, now, ch.game).urgent
+        });
+      }
+      /* SILVERPALACE1214(2026-12-22 00:59 KST) 직전·정각 경계 */
+      setFavs(["silver-palace"]); setUsed({});
+      function boundaryAt(iso) {
+        var now = new Date(iso);
+        return api.list(now).map(function (x) {
+          var dl = api.deadlineParts(x.code, x.info, now);
+          return { code: x.code.code, left: dl.left, when: dl.when };
+        });
+      }
+      var atExpiry = new Date("2026-12-22T00:59:00+09:00");
+      var sil = C.active.filter(function (x) { return x.code === "SILVERPALACE1214"; })[0];
+      out.boundary = {
+        prevDayLastSecond: boundaryAt("2026-12-21T23:59:59+09:00"),
+        midnight: boundaryAt("2026-12-22T00:00:00+09:00"),
+        oneMinBefore: boundaryAt("2026-12-22T00:58:00+09:00"),
+        justBefore: boundaryAt("2026-12-22T00:58:59+09:00"),
+        atExpiry: boundaryAt("2026-12-22T00:59:00+09:00"),
+        afterExpiry: boundaryAt("2026-12-22T00:59:01+09:00"),
+        atExpiryStatus: sil ? C.classifyCodeStatus(sil, atExpiry) : "",
+        atExpiryEligible: C.getEligibleCodes({}, atExpiry).filter(function (x) { return x.code.g === "silver"; }).length,
+        atExpiryUrgent: C.summarize({}, atExpiry, "silver").urgent
+      };
+      return JSON.stringify(out);
+    })()
+    '''))
+
+    review = out3["review"]
+    check(f"리뷰 재현: 미검증 YSUQJBOHAYII만 있는데 카드가 1건 표시됨: {review}",
+          review["list"] == [] and review["eligibleYsuq"] == 0 and review["urgent"] == 0)
+    check(f"리뷰 재현 데이터가 미검증·오늘 마감 케이스가 아님: {review}",
+          review["ysuqCode"] == "YSUQJBOHAYII" and review["ysuqStatus"] == "unverified"
+          and review["ysuqDday"] == 0 and review["ysuqExpired"] is False)
+    check(f"상태 혼합 목록이 공식 미사용분만 집계하지 않음: {out3['mixed']}",
+          out3["mixed"] == [{"code": "G-OFF", "status": "official_active"},
+                           {"code": "W-OFF2", "status": "official_active"}])
+    cls = out3["mixedClass"]
+    check(f"혼합 테스트 상태 분류가 기대와 다름: {cls}",
+          cls.get("G-UNV") == "unverified" and cls.get("G-CHK") == "verifying_expiry"
+          and cls.get("G-REP") == "user_reported_success" and cls.get("G-OFF") == "official_active"
+          and cls.get("W-USE") == "official_active" and cls.get("S-DEAD") == "expired"
+          and cls.get("S-EXP") == "expired")
+    check(f"비공식 코드만 있을 때 카드가 숨지 않음: {out3['unofficialOnly']}", out3["unofficialOnly"] == 0)
+    for row in out3["consistency"]:
+        check(f"카드 목록과 getEligibleCodes 오늘 마감이 불일치: {row}", row["list"] == row["eligible"])
+        check(f"카드 건수와 summarize.urgent 불일치: {row}", row["urgent"] == len(row["list"]))
+    cons = {r["iso"]: r["list"] for r in out3["consistency"]}
+    check(f"12-22 00:10 실버 오늘 마감 목록 오류: {cons}",
+          cons.get("2026-12-22T00:10:00+09:00") == ["SILVERPALACE1214"])
+    check(f"12-30 09:00 원신 오늘 마감 목록 오류: {cons}",
+          cons.get("2026-12-30T09:00:00+09:00") == ["PJ2KEBRAYSRM"])
+    check(f"12-31 10:00 포켓몬 오늘 마감 목록 오류: {cons}",
+          cons.get("2026-12-31T10:00:00+09:00") == ["10M1NTRNR"])
+    b = out3["boundary"]
+    check(f"12-21 23:59:59(12-22 00:59 마감은 내일)에 노출됨: {b['prevDayLastSecond']}", b["prevDayLastSecond"] == [])
+    check(f"12-22 00:00 경계에서 누락: {b['midnight']}", b["midnight"] == [{"code": "SILVERPALACE1214", "left": "59분 남음", "when": "오늘 00:59 마감"}])
+    check(f"00:58(1분 전) 표기·노출 오류: {b['oneMinBefore']}",
+          b["oneMinBefore"] == [{"code": "SILVERPALACE1214", "left": "1분 남음", "when": "오늘 00:59 마감"}])
+    check(f"00:58:59(직전) 표기·노출 오류: {b['justBefore']}",
+          b["justBefore"] == [{"code": "SILVERPALACE1214", "left": "1분 미만 남음", "when": "오늘 00:59 마감"}])
+    check(f"00:59 정각(만료)에 코드가 남음: {b['atExpiry']}", b["atExpiry"] == [])
+    check(f"00:59:01(만료 후)에 코드가 남음: {b['afterExpiry']}", b["afterExpiry"] == [])
+    check(f"00:59 정각 상태·공식 집계 오류: {b}",
+          b["atExpiryStatus"] == "expired" and b["atExpiryEligible"] == 0 and b["atExpiryUrgent"] == 0)
 
     print(f"[js] 063-E 즐겨찾기 오늘 마감 쿠폰 카드 — {'OK' if not problems else '오류'}")
     for problem in problems:

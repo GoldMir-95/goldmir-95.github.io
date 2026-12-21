@@ -1,6 +1,11 @@
 /* NEXA — 오늘 마감 쿠폰 카드 (063-E) — calendar · feed · MY 공용 모듈
  *
- * · 즐겨찾기 게임(nexa:favs:v1) 중 오늘(KST 당일) 마감되는 활성(미만료) 쿠폰만 모읍니다.
+ * · 즐겨찾기 게임(nexa:favs:v1) 중 오늘(KST 당일) 마감되는 공식 확인(official_active)·
+ *   미사용 쿠폰만 모읍니다. 상태 판정은 NEXA_CODES.classifyCodeStatus ·
+ *   NEXA_CODES.isEligibleStatus 하나로, /codes/·MY·홈의 기본 미사용 집계
+ *   (getEligibleCodes · summarize.urgent)와 같은 기준입니다.
+ *   미검증(unverified)·확인 중(verifying_expiry)·사용 성공 제보(user_reported_success)
+ *   뿐이면 카드를 숨기고, 공식 코드와 섞여 있으면 공식 미사용분만 셉니다.
  * · 이미 사용 완료로 체크한 쿠폰(nexa:codes:used)은 뺍니다.
  * · 마감 시각이 빠른 순(남은 시간이 적은 순)으로 정렬합니다.
  *     정확 시각(expireAt/ends) → 그 시각, 날짜만(expireDate/ends 날짜) → 그날 23:59:59 KST.
@@ -38,7 +43,8 @@
   for (var _g in GAME_SLUG) {
     if (Object.prototype.hasOwnProperty.call(GAME_SLUG, _g)) SLUG_GAME[GAME_SLUG[_g]] = _g;
   }
-  /* 공식 확인(official_active) 외 상태는 카드에 짧게 표시합니다. */
+  /* 카드에는 공식 확인(official_active)만 들어가므로 일반적으로 상태 배지는 표시되지 않습니다.
+     (다른 상태가 들어올 때를 위한 짧은 라벨 — NEXA_CODES.states 와 같은 이름) */
   var STATE_LABEL = {
     user_reported_success: "제보",
     unverified: "미검증",
@@ -155,7 +161,8 @@
 
   /* ---------- 목록 ---------- */
 
-  /* 즐겨찾기 게임 · 오늘(KST) 마감 · 미사용 · 미만료 쿠폰을 마감 임박 순으로 돌려줍니다.
+  /* 즐겨찾기 게임 · 오늘(KST) 마감 · 공식 확인(official_active) · 미사용 쿠폰을 마감 임박 순으로 돌려줍니다.
+     공식 확인 전 상태(미검증·확인 중·사용 성공 제보)만 있으면 빈 목록 → 카드를 숨깁니다.
      opts.codes / opts.used / opts.favSlugs 는 테스트·검증용 덮어쓰기입니다. */
   function list(nowDate, opts) {
     var api = codesApi();
@@ -176,7 +183,11 @@
       if (used[id]) continue;
       var status = typeof api.classifyCodeStatus === "function"
         ? api.classifyCodeStatus(c, now) : "unverified";
-      if (status === "expired") continue;
+      /* 공식 확인(official_active)만 — /codes/·MY·홈의 getEligibleCodes·summarize.urgent 와 같은 기준.
+         만료(expired)·미검증(unverified)·확인 중(verifying_expiry)·사용 성공 제보(user_reported_success)는 제외. */
+      var eligible = typeof api.isEligibleStatus === "function"
+        ? api.isEligibleStatus(status) : status === "official_active";
+      if (!eligible) continue;
       var info = typeof api.expiryInfo === "function" ? api.expiryInfo(c, now) : null;
       if (!info || !isExpiringToday(c, info, now)) continue;
       var at = typeof api.sortTime === "function" ? api.sortTime(c, now) : Infinity;
@@ -356,7 +367,7 @@
   }
 
   var API = {
-    version: "1.0.0",
+    version: "1.1.0",
     favKey: FAV_KEY,
     usedKey: USED_KEY,
     gameSlug: GAME_SLUG,
