@@ -1033,6 +1033,8 @@
   [data-coupon-pill].is-urgent { background: #b3261e; color: #fff; }
   [data-coupon-summary].is-expired { opacity: .65; }
   [data-coupon-summary].is-expired strong { text-decoration: line-through; }
+  /* 070-E: 가이드 팁·FAQ까지 만료 강등(활성 쿠폰으로 읽히지 않게) */
+  [data-coupon-guide].is-expired, [data-coupon-faq].is-expired .faq-body { opacity: .65; }
   .nx-tab:focus-visible { outline: 2px solid var(--gold, #b8860b); outline-offset: 2px; }
 
   /* ------------------------------------------------------------------- faq */
@@ -2047,7 +2049,7 @@
       <div class="sp-ggrid">
         <div class="sp-gtip"><b><em>1</em> 메인 케이스 먼저</b><p>스토리(메이저 케이스)를 밀면 시스템과 무료 캐릭터가 차례로 열립니다. 곁가지보다 케이스 진행이 먼저입니다.</p></div>
         <div class="sp-gtip"><b><em>2</em> 무료 캐릭터 챙기기</b><p>출석·스토리·우편으로 들어오는 무료 캐릭터부터 확인하세요. 초반 파티는 무료만으로 충분히 짭니다.</p></div>
-        <div class="sp-gtip"><b><em>3</em> 쿠폰·우편 수령</b><p>활성 쿠폰과 우편 보상을 먼저 받고 시작하면 초반 재화가 넉넉해집니다. 쿠폰은 오른쪽 패널에서 복사하세요.</p></div>
+        <div class="sp-gtip"><b><em>3</em> 쿠폰·우편 수령</b><p data-coupon-guide="start">활성 쿠폰과 우편 보상을 먼저 받고 시작하면 초반 재화가 넉넉해집니다. 쿠폰은 오른쪽 패널에서 복사하세요.</p></div>
         <div class="sp-gtip"><b><em>4</em> 활력은 비워 두기</b><p>활력 상한 240이 가득 차면 회복이 멈춥니다. 접속할 때마다 소모처를 정해 비우는 습관이 핵심입니다.</p></div>
       </div>
       <h3 class="sp-ghead">첫 주 할 일</h3>
@@ -2084,7 +2086,7 @@
       <!-- 064-E 시간 없을 때 · 10분 루틴 -->
       <h3 class="sp-ghead" data-064e="ten-min">시간 없을 때 · 10분 루틴<small>이것만 하고 끄기</small></h3>
       <div class="sp-ggrid">
-        <div class="sp-gtip"><b>1분 · 보상부터</b><p>우편·출석·이벤트 보상과 마감 임박한 쿠폰부터 확인하세요.</p></div>
+        <div class="sp-gtip"><b>1분 · 보상부터</b><p data-coupon-guide="tenmin">우편·출석·이벤트 보상과 마감 임박한 쿠폰부터 확인하세요.</p></div>
         <div class="sp-gtip"><b>5분 · 활력 비우기</b><p>상한이 차면 회복이 멈춥니다. 부족한 재료가 나오는 소모처를 정해 비우세요.</p></div>
         <div class="sp-gtip"><b>남은 시간 · 한 가지만</b><p>메이저 케이스 한 구간이나 게이트 한 번처럼 끝이 보이는 목표 하나만 정하세요.</p></div>
       </div>
@@ -2164,7 +2166,7 @@
       </section>
     </div>
 
-    <aside class="nx-rail" aria-label="4인 파티 · 활성 쿠폰 · 일일 초기화">
+    <aside class="nx-rail" data-coupon-rail aria-label="4인 파티 · 활성 쿠폰 · 일일 초기화">
       <section class="card squad-panel">
         <div class="card-head">
           <h3><svg class="icon" aria-hidden="true"><use href="#i-users"></use></svg>4인 파티</h3>
@@ -2236,10 +2238,10 @@
       </div>
 
       <div class="faq-list">
-        <details class="faq-item">
+        <details class="faq-item" data-coupon-faq>
           <summary>쿠폰 SILVERPALACE1214는 언제까지 쓸 수 있나요?
             <svg class="icon icon--sm" aria-hidden="true"><use href="#i-plus"></use></svg></summary>
-          <div class="faq-body">2026년 12월 21일 23:59(UTC+8), 한국 시간으로 12월 22일 00:59까지입니다. 캐릭터당 1회만 입력할 수 있고 보상은 우편함에서 30일 안에 받아야 합니다.</div>
+          <div class="faq-body" data-coupon-faq-body>2026년 12월 21일 23:59(UTC+8), 한국 시간으로 12월 22일 00:59까지입니다. 캐릭터당 1회만 입력할 수 있고 보상은 우편함에서 30일 안에 받아야 합니다.</div>
         </details>
         <details class="faq-item">
           <summary>활력은 최대 얼마이고 얼마나 걸려 차나요?
@@ -4256,7 +4258,7 @@ function applyCouponExpiry(nowMs) {
   function couponLeftText(leftMs) {
     const min = Math.ceil(leftMs / 60000);
     if (min >= 1440) return "마감까지 " + Math.floor(min / 1440) + "일 " + Math.floor((min % 1440) / 60) + "시간";
-    if (min >= 60) return "오늘 마감 · " + Math.floor(min / 60) + "시간 " + (min % 60) + "분 남음";
+    if (min >= 60) return "마감까지 " + Math.floor(min / 60) + "시간 " + (min % 60) + "분 남음";
     return "마감 임박 · " + min + "분 남음";
   }
   const now = typeof nowMs === "number" ? nowMs : Date.now();
@@ -4306,6 +4308,25 @@ function applyCouponExpiry(nowMs) {
       li.classList.add("is-expired");
       const note = li.querySelector("[data-coupon-summary-note]");
       if (note) note.textContent = "12/22 00:59(KST) 마감 — 만료되어 더 이상 입력할 수 없습니다.";
+    });
+    /* 070-E: 가이드 팁·레일 라벨·FAQ도 함께 강등(멱등) */
+    document.querySelectorAll("[data-coupon-guide]").forEach(p => {
+      if (p.classList.contains("is-expired")) return;
+      p.classList.add("is-expired");
+      p.textContent = p.getAttribute("data-coupon-guide") === "tenmin"
+        ? "우편·출석·이벤트 보상부터 확인하세요. 쿠폰 SILVERPALACE1214는 12/22 00:59에 만료됐습니다."
+        : "우편 보상을 먼저 받고 시작하면 초반 재화가 넉넉해집니다. 쿠폰 SILVERPALACE1214는 12/22 00:59에 만료되어 더 이상 입력할 수 없습니다.";
+    });
+    document.querySelectorAll("[data-coupon-rail]").forEach(rail => {
+      if (rail.setAttribute) rail.setAttribute("aria-label", "4인 파티 · 만료 쿠폰 · 일일 초기화");
+    });
+    document.querySelectorAll("[data-coupon-faq]").forEach(item => {
+      if (item.classList.contains("is-expired")) return;
+      item.classList.add("is-expired");
+      const body = item.querySelector("[data-coupon-faq-body]");
+      if (body && body.textContent.indexOf("이미 만료됐습니다") === -1) {
+        body.textContent += " 이 기한이 지나 이미 만료됐습니다.";
+      }
     });
   }
   return nextMs;

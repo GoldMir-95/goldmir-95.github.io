@@ -1,0 +1,71 @@
+#!/usr/bin/env python3
+"""070-F SEO/신선도 공통 보완 회귀 테스트 (dist/ 기준, 빌드 후 실행).
+
+- 가이드 75쪽: og:type=article + article:published/modified_time == JSON-LD 날짜
+- 전 HTML(소유확인 제외): manifest·RSS·og:image:alt·twitter:card·theme-color
+- manifest.webmanifest: 유효 JSON, start_url·아이콘 실재, 밝은 테마
+- 허브 sitemap lastmod == hub JSON-LD dateModified (게임 메타 포함 재료)
+- 피클 영역(site/extra/calendar·feed·my 원본) 미수정: 공통 메타는 빌드 주입만
+"""
+from __future__ import annotations
+import json, pathlib, re, sys
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+DIST = ROOT / "dist"
+fails = []
+def check(name, cond):
+    print(("PASS " if cond else "FAIL ") + name)
+    if not cond: fails.append(name)
+
+htmls = [p for p in DIST.rglob("*.html") if not p.name.startswith("google")]
+check("html exists", len(htmls) >= 130)
+for marker in ('rel="manifest"', "application/rss+xml", 'property="og:image:alt"',
+               'name="twitter:card"', 'name="theme-color"'):
+    missing = [str(p.relative_to(DIST)) for p in htmls if marker not in p.read_text(encoding="utf-8")]
+    check(f"all html {marker}", not missing)
+    if missing: print("  missing:", missing[:5])
+
+guides = sorted(DIST.glob("*/guides/*/index.html"))
+check("guides 75", len(guides) == 75)
+bad = []
+for p in guides:
+    raw = p.read_text(encoding="utf-8")
+    if 'property="og:type" content="article"' not in raw: bad.append((p.name, "og:type")); continue
+    for meta, key in (("article:published_time", "datePublished"),
+                      ("article:modified_time", "dateModified")):
+        m = re.search(rf'<meta property="{meta}" content="([^"]+)"', raw)
+        j = re.search(rf'"{key}":\s*"([^"]+)"', raw)
+        if not m or not j or m.group(1)[:10] != j.group(1)[:10]:
+            bad.append((str(p.relative_to(DIST)), meta))
+check("guide article meta == JSON-LD", not bad)
+if bad: print("  bad:", bad[:5])
+
+man = json.loads((DIST / "manifest.webmanifest").read_text(encoding="utf-8"))
+check("manifest name/short", bool(man.get("name")) and man.get("short_name") == "NEXA")
+check("manifest bright theme", man.get("theme_color") == "#f7f8fa" == man.get("background_color"))
+check("manifest start_url file", (DIST / man["start_url"].lstrip("/") / "index.html").exists())
+check("manifest icons exist", bool(man.get("icons")) and all(
+    (DIST / i["src"].lstrip("/")).exists() and i.get("sizes") and i.get("type")
+    for i in man["icons"]))
+check("manifest no unverified maskable", all(
+    "maskable" not in (i.get("purpose") or "") for i in man["icons"]))
+
+# 허브 lastmod == dateModified (3개 언어)
+sitemap = (DIST / "sitemap.xml").read_text(encoding="utf-8")
+for lang in ("ko", "en", "zh-hant"):
+    raw = (DIST / lang / "index.html").read_text(encoding="utf-8")
+    dm = re.search(r'"dateModified":\s*"([^"]+)"', raw)
+    loc = re.search(rf"<loc>https://[^<]+/{lang}/</loc>\s*<lastmod>([^<]+)</lastmod>", sitemap)
+    check(f"hub {lang} lastmod==dateModified", bool(dm and loc) and dm.group(1)[:10] == loc.group(1)[:10])
+
+# 피클 원본 미수정 마커: 공통 메타 주입은 build.py 에만 있고 extra 원본엔 없음
+build = (ROOT / "scripts/build.py").read_text(encoding="utf-8")
+check("070-F markers in build", build.count("070-F") >= 4)
+for slug in ("calendar", "feed", "my"):
+    src = (ROOT / f"site/extra/{slug}/index.html").read_text(encoding="utf-8")
+    check(f"extra/{slug} source untouched by 070-F", "070-F" not in src)
+    out = (DIST / slug / "index.html").read_text(encoding="utf-8")
+    check(f"dist/{slug} got common meta", 'rel="manifest"' in out and 'property="og:image:alt"' in out)
+
+print(f"\n{len(fails)} failures" if fails else "\nall pass")
+sys.exit(1 if fails else 0)

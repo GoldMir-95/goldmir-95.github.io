@@ -124,6 +124,9 @@ def check_html_shell(path: Path, *, require_meta: bool) -> str:
             "og:image": r'<meta property="og:image" content="' + re.escape(ORIGIN) + r"/[^\"]+\"",
             "twitter:image": r'<meta name="twitter:image" content="' + re.escape(ORIGIN) + r"/[^\"]+\"",
             "jsonld": r'<script type="application/ld\+json">',
+            "og:image:alt": r'<meta property="og:image:alt" content="[^"]+"',
+            "manifest": r'<link rel="manifest" href="' + re.escape(BASE) + r'/manifest\.webmanifest">',
+            "rss alternate": r'<link rel="alternate" type="application/rss\+xml"',
         }
         for name, pattern in checks.items():
             if not re.search(pattern, raw):
@@ -218,6 +221,15 @@ def check_extra_apps(site: "builder.Site") -> None:
         for name in ("twitter:title", "twitter:description"):
             if f'<meta name="{name}" content="' not in raw:
                 errors.append(f"{rel}: {name} 없음 (066-G)")
+        # 070-F: 본체와 같은 공통 메타(OG 이미지 크기·대체텍스트·RSS·manifest)
+        for marker, label in (
+                ('property="og:image:alt"', "og:image:alt"),
+                ('property="og:image:width"', "og:image:width"),
+                ('property="og:image:height"', "og:image:height"),
+                ('application/rss+xml', "RSS alternate"),
+                (f'href="{BASE}/manifest.webmanifest"', "manifest 링크")):
+            if marker not in raw:
+                errors.append(f"{rel}: {label} 없음 (070-F)")
         desc = re.search(r'<meta name="description" content="([^"]+)"', raw)
         if desc and len(desc.group(1)) > 200:
             errors.append(f"{rel}: meta description {len(desc.group(1))}자 — 200자 이하로 줄일 것 (058-B)")
@@ -678,6 +690,22 @@ def check_seo_uniqueness(site: "builder.Site") -> None:
             errors.append(
                 f"{rel}: Article dateModified({modified_m.group(1)[:10]})와 "
                 f"sitemap lastmod({lastmod.get(canonical)}) 불일치 (066-G)")
+        # 070-F: 가이드 글은 og:type=article + article:*_time 이 JSON-LD
+        # datePublished/dateModified 와 같아야 합니다(신선도 신호 정합).
+        if "/guides/" in canonical and not canonical.rstrip("/").endswith("/guides"):
+            if 'property="og:type" content="article"' not in raw:
+                errors.append(f"{rel}: 가이드 og:type이 article이 아님 (070-F)")
+            for meta_name, json_key in (("article:published_time", "datePublished"),
+                                        ("article:modified_time", "dateModified")):
+                meta_m = re.search(
+                    rf'<meta property="{meta_name}" content="([^"]+)"', raw)
+                json_m = re.search(rf'"{json_key}":\s*"([^"]+)"', raw)
+                if not meta_m:
+                    errors.append(f"{rel}: {meta_name} 없음 (070-F)")
+                elif json_m and meta_m.group(1)[:10] != json_m.group(1)[:10]:
+                    errors.append(
+                        f"{rel}: {meta_name}({meta_m.group(1)[:10]})와 "
+                        f"JSON-LD {json_key}({json_m.group(1)[:10]}) 불일치 (070-F)")
     for loc, count in sorted(inbound.items()):
         if count == 0:
             errors.append(f"SEO: sitemap 등재 페이지가 내부 링크 0개(고아) → {loc} (066-G)")
@@ -736,6 +764,32 @@ def check_feed() -> None:
         errors.append("feed.xml: guid 중복 (066-G)")
     if pub_dates != sorted(pub_dates, reverse=True):
         errors.append("feed.xml: item이 최신순이 아님 (066-G)")
+
+
+def check_manifest() -> None:
+    """070-F: manifest.webmanifest — 유효 JSON, 시작 주소·아이콘이 실재."""
+    path = DIST / "manifest.webmanifest"
+    if not path.exists():
+        errors.append("manifest.webmanifest 없음 (070-F)")
+        return
+    try:
+        data = json.loads(read(path))
+    except json.JSONDecodeError as exc:
+        errors.append(f"manifest.webmanifest 파싱 오류: {exc} (070-F)")
+        return
+    for key in ("name", "short_name", "start_url", "scope", "display",
+                "theme_color", "background_color", "icons"):
+        if not data.get(key):
+            errors.append(f"manifest.webmanifest: {key} 없음 (070-F)")
+    start = strip_base(str(data.get("start_url") or ""))
+    if start and not (DIST / start.lstrip("/") / "index.html").exists():
+        errors.append(f"manifest.webmanifest: start_url 파일 없음 → {start} (070-F)")
+    for icon in data.get("icons") or []:
+        src = strip_base(str(icon.get("src") or ""))
+        if not src or not (DIST / src.lstrip("/")).exists():
+            errors.append(f"manifest.webmanifest: 아이콘 파일 없음 → {src} (070-F)")
+        if not icon.get("sizes") or not icon.get("type"):
+            errors.append(f"manifest.webmanifest: 아이콘 sizes/type 없음 → {src} (070-F)")
 
 
 def check_robots_headers() -> None:
@@ -1217,6 +1271,7 @@ def main() -> int:
     check_freshness(site)
     check_seo_uniqueness(site)
     check_feed()
+    check_manifest()
     check_robots_headers()
     check_verification_files()
     check_search_index(site)
