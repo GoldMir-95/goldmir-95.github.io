@@ -456,6 +456,40 @@
   }
   initSectionFolds();
 
+  /* ---- 069-A 최근 업데이트 상대시간 — 빌드 날짜가 아니라 방문 날짜 기준 ---- */
+  function freshRelLabel(days, labels) {
+    if (days <= 0) return labels.today;
+    if (days === 1) return labels.yesterday;
+    return String(labels.days || "{n}").replace("{n}", String(days));
+  }
+  function syncFresh() {
+    var section = document.querySelector("[data-fresh]");
+    if (!section) return;
+    var labels = {
+      today: section.getAttribute("data-label-today") || "",
+      yesterday: section.getAttribute("data-label-yesterday") || "",
+      days: section.getAttribute("data-label-days") || "{n}"
+    };
+    var now = new Date();
+    var todayUtc = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+    Array.prototype.forEach.call(section.querySelectorAll("[data-fresh-date]"), function (node) {
+      var parts = String(node.getAttribute("data-fresh-date") || "").split("-");
+      if (parts.length !== 3) return;
+      var thenUtc = Date.UTC(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      if (!isFinite(thenUtc)) return;
+      var days = Math.round((todayUtc - thenUtc) / 86400000);
+      node.textContent = freshRelLabel(days, labels);
+      var dot = node.parentNode && node.parentNode.querySelector
+        ? node.parentNode.querySelector(".fresh-dot") : null;
+      if (dot && dot.classList) {
+        dot.classList.toggle("is-today", days <= 0);
+        dot.classList.toggle("is-week", days >= 1 && days <= 7);
+        dot.classList.toggle("is-old", days > 7);
+      }
+    });
+  }
+  syncFresh();
+
   syncButtons();
   renderFavorites();
   renderRecent();
@@ -473,5 +507,5 @@
     }
   } catch (error) {}
 
-  window.__NEXAHUB__ = { syncPopularSection: syncPopularSection, restoreUndo: restoreUndo };
+  window.__NEXAHUB__ = { syncPopularSection: syncPopularSection, restoreUndo: restoreUndo, freshRelLabel: freshRelLabel };
 })();

@@ -1626,6 +1626,10 @@ class Site:
             "SITE_NAME": esc(self.site_name),
             "OG_IMAGE": f"{self.origin}{self.asset_url(og_image)}",
             "OG_LOCALE": OG_LOCALES.get(lang, "en_US"),
+            # 069-A: 다른 언어판 locale 을 alternate 로 알려 공유·검색 미리보기 언어 선택을 돕습니다.
+            "OG_LOCALE_ALT": "\n".join(
+                f'<meta property="og:locale:alternate" content="{OG_LOCALES.get(other, "en_US")}">'
+                for other in self.languages if other != lang),
             "NAV": self.nav(lang, page, game),
             "BRAND_TITLE": esc(self.brand_title(lang, game, page)),
             "HOME_URL": urls and self.lang_home_url(lang),            "NAV_MENU": esc(self.P.get("nav.menu", lang)),
@@ -1661,6 +1665,9 @@ class Site:
                 for cat in ("action", "game", "tool", "stats", "guide", "character", "related")),
             "SEARCH_ACTIONS": self.search_actions(lang),
             "SEARCH_KEYS_HINT": esc(self.P.get("search.keys_hint", lang)),
+            "SEARCH_UPDATED_LABEL": esc(self.P.get("search.updated", lang)),
+            "SEARCH_SHARE_LABEL": esc(self.P.get("search.share", lang)),
+            "SEARCH_COPIED_LABEL": esc(self.P.get("search.copied", lang)),
             "SKIP": esc(self.P.get("a11y.skip", lang)),
             "SUBNAV": self.subnav(lang, game, page) if game else "",
             "BREADCRUMB": self.breadcrumb(lang, game, page),
@@ -1682,7 +1689,10 @@ class Site:
             "BUILD_DATE": self.build_date,
             "JSONLD": self.jsonld_tag(jsonld) if jsonld else "",
             "VERIFY": self.verify_tags(),
-            "NOINDEX": '<meta name="robots" content="noindex,follow">' if noindex else "",
+            # 069-A: 색인 페이지는 큰 이미지·긴 스니펫 미리보기를 허용합니다.
+            "NOINDEX": ('<meta name="robots" content="noindex,follow">' if noindex else
+                        '<meta name="robots" content="index,follow,max-image-preview:large,'
+                        'max-snippet:-1,max-video-preview:-1">'),
         }
         out = self.template
         for key, value in values.items():
@@ -1789,7 +1799,10 @@ class Site:
             data-label-filter-all="{esc(self.P.get('search.filter.all', lang))}"
             data-label-remove-recent="{esc(self.P.get('search.recent.remove', lang))}"
             data-cat-labels="{'|'.join(f"{cat}:{esc(self.P.get(f'search.cat.{cat}', lang))}" for cat in ('action', 'game', 'tool', 'stats', 'guide', 'character', 'related'))}"
-            data-actions="{self.search_actions(lang)}">
+            data-actions="{self.search_actions(lang)}"
+            data-label-updated="{esc(self.P.get('search.updated', lang))}"
+            data-label-share="{esc(self.P.get('search.share', lang))}"
+            data-label-copied="{esc(self.P.get('search.copied', lang))}">
         <label class="visually-hidden" for="q-{variant}">{label}</label>
         <div class="quick-search-field">
           <span class="quick-search-icon" aria-hidden="true"><svg class="nx-svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
@@ -1801,7 +1814,7 @@ class Site:
         <div class="quick-search-panel" data-search-panel hidden>
           <div class="quick-search-chips" data-search-chips hidden></div>
           <div class="quick-search-filters" data-search-filters hidden></div>
-          <p class="quick-search-status" data-search-status hidden>{esc(self.P.get("search.loading", lang))}</p>
+          <p class="quick-search-status" data-search-status role="status" aria-live="polite" hidden>{esc(self.P.get("search.loading", lang))}</p>
           <ul class="quick-search-list" id="q-{variant}-results" role="listbox" aria-label="{esc(self.P.get('search.results', lang))}" data-search-results></ul>
           <div class="quick-search-empty" data-search-empty hidden>{empty}</div>
           <p class="quick-search-keys" aria-hidden="true">{esc(self.P.get('search.keys_hint', lang))}</p>
@@ -2433,6 +2446,88 @@ class Site:
                 f'<span class="hub-hot-label">{flame}{label}</span>'
                 f'<ol class="hub-hot-list">{items}</ol></nav>')
 
+
+    def fresh_items(self, lang: str, limit: int = 8) -> list[dict]:
+        """069-A 최근 업데이트 — 기존 updated/updated_at 만으로 최신순 정렬합니다.
+
+        새 수치를 만들지 않습니다. 날짜가 없거나 미래인 항목은 빼고,
+        같은 날짜는 이름순으로 고정해 빌드가 결정적입니다."""
+        rows = []
+        for slug in EXTRA_APPS:
+            updated = str(self.app_meta(slug).get("updated") or "")[:10]
+            days = self._days_since(updated)
+            if days is None or days < 0:
+                continue
+            rows.append({"slug": slug, "name": self.app_label(slug, lang),
+                         "url": self.extra_app_href(slug), "updated": updated,
+                         "days": days, "accent": self.app_accent(slug),
+                         "mark": EXTRA_APPS[slug].get("mark", slug[:1].upper()),
+                         "extra": True})
+        for game in self.games:
+            updated = str(game.meta.get("updated_at") or "")[:10]
+            days = self._days_since(updated)
+            if days is None or days < 0:
+                continue
+            rows.append({"slug": game.slug, "name": game.title(lang),
+                         "url": self.url(lang, game, "home"), "updated": updated,
+                         "days": days,
+                         "accent": game.theme_value("accent", "#ff2e63"),
+                         "mark": game.theme_value("mark", game.slug[:1].upper()),
+                         "extra": False})
+        # 같은 날짜는 이름 오름차순, 날짜는 내림차순(안정 정렬 두 번).
+        rows.sort(key=lambda r: r["name"])
+        rows.sort(key=lambda r: r["updated"], reverse=True)
+        return rows[:limit]
+
+    def fresh_section(self, lang: str) -> str:
+        """069-A Steam식 '최근 업데이트' 레일 — 한 줄 가로 스크롤, 날짜+상대시간.
+
+        상대시간은 빌드 날짜 기준 서버 렌더 후 hub.js가 방문 날짜로 다시 계산해
+        배포 뒤 며칠 지나도 '오늘'로 남지 않습니다."""
+        items = self.fresh_items(lang)
+        if not items:
+            return ""
+        cards = []
+        for row in items:
+            days = row["days"]
+            if days == 0:
+                rel = self.P.get("hub.fresh.today", lang)
+                tone = "is-today"
+            elif days == 1:
+                rel = self.P.get("hub.fresh.yesterday", lang)
+                tone = "is-week"
+            else:
+                rel = tpl(self.P.get("hub.fresh.days", lang), n=days)
+                tone = "is-week" if days <= 7 else "is-old"
+            cover = self.cover_url(row["slug"])
+            kr = self.kr_badge(lang, row["extra"], cls="fresh-kr")
+            cards.append(
+                f'<li><a class="fresh-card" href="{esc(row["url"])}" '
+                f'data-fresh-slug="{esc(row["slug"])}" style="--fresh-accent:{esc(row["accent"])}">'
+                f'<span class="fresh-cover" data-cover-slot="{esc(row["slug"])}" '
+                f'data-cover-name="{esc(row["name"])}" style="--cover-accent:{esc(row["accent"])}">'
+                f'{self.cover_fallback(row["name"], row["mark"], compact=True)}'
+                f'{self.cover_img(cover)}</span>'
+                f'<span class="fresh-body"><b class="fresh-name">{esc(row["name"])}{kr}</b>'
+                f'<span class="fresh-meta"><i class="fresh-dot {tone}" aria-hidden="true"></i>'
+                f'<time datetime="{esc(row["updated"])}" data-fresh-date="{esc(row["updated"])}" '
+                f'data-fresh-rel>{esc(rel)}</time>'
+                f'<span class="fresh-date mono">{esc(row["updated"][5:])}</span></span>'
+                f'</span></a></li>')
+        return f"""
+<section class="section section--fresh" id="fresh" data-fresh
+         data-label-today="{esc(self.P.get('hub.fresh.today', lang))}"
+         data-label-yesterday="{esc(self.P.get('hub.fresh.yesterday', lang))}"
+         data-label-days="{esc(self.P.get('hub.fresh.days', lang))}">
+  <div class="wrap">
+    <div class="section-head section-head--compact fresh-head">
+      <h2>{esc(self.P.get('hub.fresh.title', lang))}</h2>
+      <p class="section-sub">{esc(self.P.get('hub.fresh.sub', lang))}</p>
+    </div>
+    <ul class="fresh-rail">{''.join(cards)}</ul>
+  </div>
+</section>"""
+
     def popular_section(self, lang: str) -> str:
         """추천 게임 허브 — 첫 화면에서 큰 대표 이미지·게임명·장르/상태·핵심 기능 칩·즐겨찾기 버튼으로 바로 탐색합니다."""
         cards = []
@@ -2715,6 +2810,7 @@ class Site:
         personal = self.personal_bar(lang)
         today = self.today_section(lang)
         popular = self.popular_section(lang)
+        fresh = self.fresh_section(lang)
         onboard = self.onboarding_dialog(lang)
         # 순차 오픈 게임이 하나도 없으면(전 타이틀 허브 가동) 안내 문단도 넣지 않습니다.
         genre_note = (f'<p class="genre-note" data-genre-note>{esc(self.P.get("hub.soon.note", lang))}</p>'
@@ -2772,6 +2868,7 @@ class Site:
     {onboard}
   </div>
 </section>
+{fresh}
 {popular}
 {today}
 {quick}
@@ -4415,10 +4512,20 @@ class Site:
                     "@type": "WebSite",
                     "@id": self.abs_url(lang, None, "hub") + "#website",
                     "name": self.site_name,
+                    # 069-A: 언어별 표기(넥사/NEXA)를 alternateName 으로 함께 알립니다.
+                    # en/zh 페이지에 한국어 잔재가 남지 않게 ko에서만 한글 표기를 넣습니다.
+                    "alternateName": (sorted({self.P.get("site.name", other)
+                                              for other in self.languages} - {self.site_name})
+                                      if lang == "ko" else []),
                     "publisher": {"@id": self.abs_url(lang, None, "hub") + "#org"},
                     "url": self.abs_url(lang, None, "hub"),
                     "inLanguage": HTML_LANGS.get(lang, lang),
                     "description": self.P.get("meta.hub.desc", lang),
+                    # 069-A: 실제 데이터 갱신일 중 최신값만 dateModified 로(빌드일 아님).
+                    "dateModified": self._lastmod(
+                        *[str(m.get("updated") or "") for m in self.apps_meta.values()],
+                        *[str(g.meta.get("updated_at") or "") for g in self.games],
+                        *[g.updated_at for g in self.guides]),
                     "potentialAction": {
                         "@type": "SearchAction",
                         "target": self.abs_url(lang, None, "hub") + "?q={search_term_string}",
@@ -4651,7 +4758,7 @@ class Site:
 <link rel="apple-touch-icon" href="{self.asset_url(APPLE_TOUCH_ICON_PATH)}">
 <noscript><meta http-equiv="refresh" content="0; url={self.url(self.default_lang, None, "hub")}"></noscript>
 {self.hreflang_links(root_urls)}
-<style>body{{margin:0;background:#08090f;color:#e9edf7;font:16px/1.6 -apple-system,"Noto Sans KR",sans-serif;display:grid;place-items:center;min-height:100vh}}
+<style>body{{margin:0;background:#f7f8fa;color:#17202e;font:16px/1.6 -apple-system,"Noto Sans KR",sans-serif;display:grid;place-items:center;min-height:100vh}}
 ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:#ff2e63;text-decoration:none;font-weight:700}}</style>
 </head>
 <body>
@@ -4694,7 +4801,7 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:#ff2e63;text-deco
 <noscript><meta http-equiv="refresh" content="0; url={self.url(self.default_lang, game, "home")}"></noscript>
 <link rel="canonical" href="{self.abs_url(self.default_lang, game, "home")}">
 {self.hreflang_links(game_urls)}
-<style>body{{margin:0;background:#08090f;color:#e9edf7;font:16px/1.6 -apple-system,"Noto Sans KR",sans-serif;display:grid;place-items:center;min-height:100vh}}
+<style>body{{margin:0;background:#f7f8fa;color:#17202e;font:16px/1.6 -apple-system,"Noto Sans KR",sans-serif;display:grid;place-items:center;min-height:100vh}}
 ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_value('accent', '#ff2e63'))};text-decoration:none;font-weight:700}}</style>
 </head>
 <body>
@@ -4747,14 +4854,32 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
                 self._lastmod(guide.updated_at)))
         return groups
 
+    def sitemap_image(self, path: str) -> str:
+        """069-A sitemap 이미지 확장 — 페이지 대표 이미지가 확실할 때만 넣습니다.
+
+        허브는 공용 OG, 게임/독립 허브는 표지 webp. 가이드·정책 페이지는
+        특정 이미지가 없어 넣지 않습니다(중복 이미지 신호 방지)."""
+        parts = [p for p in path.split("/") if p]
+        if len(parts) == 1 and parts[0] in {self.slug(l) for l in self.languages}:
+            return self.og_image_url()
+        for part in parts:
+            if part in EXTRA_APPS or part in self.by_slug:
+                cover = self.cover_url(part)
+                return f"{self.origin}{cover}" if cover else ""
+        return ""
+
     def build_sitemap(self) -> None:
         entries = []
         for app in self.extra_app_urls():
             if not app["sitemap"]:
                 continue
+            image = self.sitemap_image(app["url"])
+            image_xml = (f"    <image:image><image:loc>{image}</image:loc></image:image>\n"
+                         if image else "")
             entries.append(
                 f"  <url>\n    <loc>{self.origin}{app['url']}</loc>\n"
                 f"    <lastmod>{self._lastmod(str(self.app_meta(app['slug']).get('updated') or ''))}</lastmod>\n"
+                f"{image_xml}"
                 f'      <xhtml:link rel="alternate" hreflang="{app["lang"]}" '
                 f'href="{self.origin}{app["url"]}"/>\n'
                 f'      <xhtml:link rel="alternate" hreflang="x-default" '
@@ -4768,15 +4893,19 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
             alternates += (f'\n      <xhtml:link rel="alternate" hreflang="x-default" '
                            f'href="{self.origin}{group[self.default_lang]}"/>')
             for lang in self.languages:
+                image = self.sitemap_image(group[lang])
+                image_xml = (f"\n    <image:image><image:loc>{image}</image:loc></image:image>"
+                             if image else "")
                 entries.append(
                     f"  <url>\n    <loc>{self.origin}{group[lang]}</loc>\n"
-                    f"    <lastmod>{lastmod}</lastmod>"
+                    f"    <lastmod>{lastmod}</lastmod>{image_xml}"
                     f"{alternates}\n  </url>"
                 )
         xml = (
             '<?xml version="1.0" encoding="UTF-8"?>\n'
             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
-            'xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
+            'xmlns:xhtml="http://www.w3.org/1999/xhtml" '
+            'xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n'
             + "\n".join(entries) + "\n</urlset>"
         )
         self.write("sitemap.xml", xml)
@@ -4971,6 +5100,8 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
             "img": cover, "color": color, "genre": genre, "ui": "ko",
             "related_badge": self.P.get("search.cat.related", lang),
             "state": state_text,
+            # 069-A: 검색 결과 신선도 칩 재료(실제 갱신일만).
+            "updated": str(meta.get("updated") or "")[:10],
             "keys": dedupe_keys(" ".join(filter(None, [name, name_en, nav_label, slug, "hub", "허브"] + aliases))),
         }]
         for tool in meta.get("tools") or []:
@@ -4986,6 +5117,7 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
                 "sub": name,
                 "url": url + href,
                 "badge": self.P.get(f"search.cat.{cat}", lang),
+                "updated": str(meta.get("updated") or "")[:10],
                 "img": cover, "color": color, "genre": genre, "ui": "ko",
                 "keys": dedupe_keys(" ".join(filter(None, [title, name, name_en, slug]
                                                    + aliases
@@ -5016,6 +5148,7 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
                     entry["img"] = cover
                     entry["color"] = accent
                     entry["genre"] = genre
+                    entry["updated"] = str(game.meta.get("updated_at") or "")[:10]
                     entry.setdefault("cat", "game")
                     if entry["kind"] == "game":
                         # 카드·출시 일정과 같은 상태 두 값을 검색 결과 부제로도 보여 줍니다.
@@ -5058,6 +5191,7 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
                 game_name = self.by_slug[guide.game].title(lang) if guide.game else self.site_name
                 entries.append({
                     "kind": "guide", "cat": "guide", "slug": guide.game or "", "lang": lang, "title": guide.title(lang),
+                    "updated": guide.updated_at,
                     "sub": guide.summary(lang), "url": self.guide_url(lang, guide),
                     "badge": self.P.get("search.cat.guide", lang),
                     "img": self.cover_url(guide.game) if guide.game else "",
@@ -5306,7 +5440,21 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
         twitter:card/image만 있어 공유 카드 제목·설명이 비어 보일 수 있습니다.
         원본은 건드리지 않고 빌드 결과에만 넣으며, 이미 있으면 그대로 둡니다.
         """
+        if 'property="og:' not in text:
+            return text
         additions = []
+        # 069-A: 본체(base.html)와 같은 미리보기 허용·이미지 메타를 독립 허브에도.
+        if 'name="robots"' not in text:
+            additions.append(
+                '<meta name="robots" content="index,follow,max-image-preview:large,'
+                'max-snippet:-1,max-video-preview:-1">')
+        if 'property="og:image"' in text and 'property="og:image:type"' not in text:
+            additions.append('<meta property="og:image:type" content="image/png">')
+        if 'name="twitter:image:alt"' not in text:
+            additions.append('<meta name="twitter:image:alt" content="NEXA">')
+        if 'property="og:locale:alternate"' not in text:
+            additions.append('<meta property="og:locale:alternate" content="en_US">')
+            additions.append('<meta property="og:locale:alternate" content="zh_TW">')
         for twitter_name, og_name in (("twitter:title", "og:title"),
                                       ("twitter:description", "og:description")):
             if f'name="{twitter_name}"' in text:

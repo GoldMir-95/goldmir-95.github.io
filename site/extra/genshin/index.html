@@ -670,7 +670,7 @@
     background: var(--panel-2); color: var(--text-2); font: inherit; font-size: 11.5px; font-weight: 750; cursor: pointer; }
   .gi-qa:hover { border-color: var(--gold); color: var(--gold-2); }
   .gi-qa.is-on { border-color: var(--gold); background: var(--gold-soft); color: var(--gold-2); }
-  .gi-owned-toggle { display: inline-flex; align-items: center; gap: 5px; min-height: 32px; padding: 5px 11px;
+  .gi-owned-toggle { display: inline-flex; align-items: center; gap: 5px; min-height: 36px; padding: 5px 11px;
     border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--text-2);
     font: inherit; font-size: 11.5px; font-weight: 750; cursor: pointer; }
   .gi-owned-toggle.is-on { border-color: var(--gold); background: var(--gold-soft); color: var(--gold-2); }
@@ -707,6 +707,32 @@
   .d66-modal-nav { display: flex; align-items: center; gap: 8px; padding: 10px 16px 0; }
   .d66-modal-nav .d66-chip { min-height: 36px; }
   .d66-modal-nav .d66-pos { flex: 1; text-align: center; font-size: 11.5px; font-weight: 800; color: var(--text-3); }
+
+  /* 069-D 적용 조건·빈 결과 회복·개막 체크 (밝은 심플) */
+  .d69-applied { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px;
+    padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--radius-sm, 12px); background: var(--panel-2); }
+  .d69-applied[hidden] { display: none; }
+  .d69-applied:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .d69-applied-label { font-size: 11.5px; font-weight: 800; color: var(--text-3); }
+  .d69-cond { display: inline-flex; align-items: center; gap: 5px; min-height: 36px; padding: 5px 11px;
+    border-radius: 999px; border: 1px solid var(--gold); background: var(--gold-soft); color: var(--gold-2);
+    font: inherit; font-size: 11.5px; font-weight: 800; cursor: pointer; }
+  .d69-cond:focus-visible, .d69-reset:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .d69-reset { min-height: 36px; padding: 5px 10px; border: 0; background: none; color: var(--text-3);
+    font: inherit; font-size: 11.5px; font-weight: 800; cursor: pointer; text-decoration: underline; }
+  .d69-filter-note { margin: 6px 0 0; font-size: 11.5px; color: var(--text-3); }
+  .d69-empty-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 10px; }
+  .d69-empty-conds { margin: 4px 0 0; font-size: 11.5px; font-weight: 700; color: var(--text-3); }
+  .d69-check { margin-top: 10px; padding: 10px 12px; border: 1px solid var(--line);
+    border-radius: var(--radius-sm, 12px); background: var(--panel); text-align: left; }
+  .d69-check-head { display: flex; align-items: center; gap: 8px; }
+  .d69-check-head b { flex: 1; min-width: 0; font-size: 12.5px; color: var(--text); }
+  .d69-check-head span { font-size: 11.5px; font-weight: 800; color: var(--gold-2); }
+  .d69-check label { display: flex; align-items: flex-start; gap: 8px; min-height: 36px; padding: 6px 0;
+    font-size: 12px; line-height: 1.5; color: var(--text-2); cursor: pointer; }
+  .d69-check input { width: 18px; height: 18px; margin: 1px 0 0; flex: none; accent-color: var(--gold-2); }
+  .d69-check label.is-done { color: var(--text-3); text-decoration: line-through; }
+  .d69-check small { display: block; margin-top: 2px; font-size: 11.5px; color: var(--text-3); }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -815,10 +841,10 @@
             <svg class="icon icon--sm" aria-hidden="true"><use href="#i-gift"></use></svg>리딤 코드<span class="gi-quick-n" id="quick-code-count">–</span>
           </button>
           <button type="button" class="gi-quick-btn" onclick="goPickup()">
-            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-layers"></use></svg>7.3 기원
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-layers"></use></svg><span id="quick-pickup-label">7.3 기원</span>
           </button>
           <button type="button" class="gi-quick-btn" onclick="switchTab('reactions')">
-            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-users"></use></svg>파티 빌더
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-users"></use></svg>파티 빌더<span class="gi-quick-n" id="quick-party-count">0/4</span>
           </button>
           <button type="button" class="gi-quick-btn" onclick="goCharSearch()">
             <svg class="icon icon--sm" aria-hidden="true"><use href="#i-search"></use></svg>캐릭터 검색
@@ -826,10 +852,10 @@
         </nav>
       </div>
       <div class="gi-hero-side">
-        <div class="gi-version-tag">
-          <span>7.3 전반 기원 · 12/16~1/5</span>
-          <b>아나스타샤 · 다니카</b>
-          <small>후반 1/5~ 니콜 · 바르카 복각</small>
+        <div class="gi-version-tag" data-069d="phase">
+          <span id="phase-tag-top">7.3 전반 기원 · 12/16~1/5</span>
+          <b id="phase-tag-main">아나스타샤 · 다니카</b>
+          <small id="phase-tag-sub">후반 1/5~ 니콜 · 바르카 복각</small>
         </div>
         <a class="nx-chip" href="https://genshin.hoyoverse.com/ko/news" target="_blank" rel="noopener">공식 소식 ↗</a>
       </div>
@@ -846,16 +872,16 @@
             <h2>캐릭터 티어 &amp; 도감</h2>
             <small id="roster-sub">티어 7.2 기준 · Prydwen 종합 등급</small>
             <span class="nx-sp" id="roster-count">50명</span>
-            <button type="button" class="nx-reset" onclick="resetRoster()">필터 초기화</button>
+            <button type="button" class="nx-reset" id="roster-reset" onclick="resetRoster()">필터 전체 초기화</button>
           </div>
           <div class="nx-cb">
             <div class="gi-bar">
               <div class="gi-search">
                 <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
-                <input type="search" id="roster-q" placeholder="이름·영문·초성 검색 (예: 미탸, ㅁㅌ, mitya)" autocomplete="off" oninput="onRosterSearch(this.value)" />
+                <input type="search" id="roster-q" aria-label="캐릭터 검색" placeholder="이름·영문·초성 검색 (예: 미탸, ㅁㅌ, mitya)" autocomplete="off" oninput="onRosterSearch(this.value)" />
                 <button type="button" id="roster-clear" aria-label="검색어 지우기" hidden onclick="clearRosterSearch()">✕</button>
               </div>
-              <span class="gi-count" id="roster-shown">50 / 50</span>
+              <span class="gi-count" id="roster-shown" role="status" aria-live="polite">50 / 50</span>
               <button type="button" class="gi-owned-toggle" id="owned-toggle" aria-pressed="false" onclick="toggleOwnedOnly()">★ 보유만 0</button>
             </div>
 
@@ -874,9 +900,19 @@
               </div>
             </div>
 
+            <div class="d69-applied" id="applied-069" data-069d="applied" tabindex="-1" hidden></div>
+            <p class="d69-filter-note">칩 숫자는 검색어와 다른 조건을 유지했을 때 그 조건을 골랐을 때의 결과 수입니다.</p>
             <div class="d66-tools" data-066d="tools"><div class="d66-sort" role="group" aria-label="캐릭터 정렬"><span>정렬</span><button type="button" class="d66-chip" data-sort="tier" aria-pressed="false" onclick="setRosterSort('tier')">티어순</button><button type="button" class="d66-chip" data-sort="name" aria-pressed="false" onclick="setRosterSort('name')">이름순</button><button type="button" class="d66-chip" data-sort="ver" aria-pressed="false" onclick="setRosterSort('ver')">최신순</button><button type="button" class="d66-chip" data-sort="rarity" aria-pressed="false" onclick="setRosterSort('rarity')">등급순</button></div><div class="d66-recent" id="recent-strip" hidden></div><div class="d66-compare" id="compare-panel" hidden></div></div>
             <div class="gi-grid" id="roster-grid" style="margin-top:12px"></div>
-            <p class="gi-empty" id="roster-empty" hidden>조건에 맞는 캐릭터가 없습니다. 검색어나 필터를 바꿔 보세요.</p>
+            <div class="gi-empty" id="roster-empty" data-069d="empty" role="status" aria-live="polite" hidden>
+              <p id="roster-empty-msg">조건에 맞는 캐릭터가 없습니다.</p>
+              <p class="d69-empty-conds" id="roster-empty-conds"></p>
+              <p>조건을 하나씩 풀어 보세요.</p>
+              <div class="d69-empty-actions">
+                <button type="button" class="gi-chip" id="roster-empty-clear" onclick="clearRosterSearch()">검색어만 지우기</button>
+                <button type="button" class="gi-chip" id="roster-empty-reset" onclick="resetRoster()">필터 전체 초기화</button>
+              </div>
+            </div>
 
             <details class="nx-intro-more">
               <summary>티어 기준 · Prydwen 7.2 종합 등급 자세히</summary>
@@ -1925,6 +1961,7 @@
   function renderFilterChips() {
     var elBox = document.getElementById("filter-el");
     var html = [
+      '<span class="gi-flabel">원소</span>',
       '<button type="button" class="gi-chip active" data-el="all" onclick="setFilter(\'el\',\'all\')">전체 <span class="n">' + ROSTER.length + "</span></button>"
     ];
     EL_ORDER.forEach(function (k) {
@@ -1935,7 +1972,7 @@
     elBox.innerHTML = html.join("");
 
     var roleBox = document.getElementById("filter-role");
-    var rhtml = ['<button type="button" class="gi-chip active" data-role="all" onclick="setFilter(\'role\',\'all\')">전체</button>'];
+    var rhtml = ['<span class="gi-flabel">역할</span>', '<button type="button" class="gi-chip active" data-role="all" onclick="setFilter(\'role\',\'all\')">전체 <span class="n">' + ROSTER.length + '</span></button>'];
     Object.keys(ROLE).forEach(function (k) {
       var n = ROSTER.filter(function (c) { return c.role === k; }).length;
       rhtml.push('<button type="button" class="gi-chip" data-role="' + k + '" onclick="setFilter(\'role\',\'' + k + '\')">' +
@@ -1944,7 +1981,7 @@
     roleBox.innerHTML = rhtml.join("");
 
     var tierBox = document.getElementById("filter-tier");
-    var thtml = ['<button type="button" class="gi-chip active" data-tier="all" onclick="setFilter(\'tier\',\'all\')">전체</button>'];
+    var thtml = ['<span class="gi-flabel">티어</span>', '<button type="button" class="gi-chip active" data-tier="all" onclick="setFilter(\'tier\',\'all\')">전체 <span class="n">' + ROSTER.length + '</span></button>'];
     TIER_ORDER.forEach(function (t) {
       var n = ROSTER.filter(function (c) { return c.tier === t; }).length;
       thtml.push('<button type="button" class="gi-chip" data-tier="' + t + '" onclick="setFilter(\'tier\',\'' + t + '\')">' +
@@ -1954,7 +1991,8 @@
 
     var rarBox = document.getElementById("filter-rarity");
     rarBox.innerHTML =
-      '<button type="button" class="gi-chip active" data-rar="all" onclick="setFilter(\'rar\',\'all\')">전체</button>' +
+      '<span class="gi-flabel">등급</span>' +
+      '<button type="button" class="gi-chip active" data-rar="all" onclick="setFilter(\'rar\',\'all\')">전체 <span class="n">' + ROSTER.length + '</span></button>' +
       '<button type="button" class="gi-chip" data-rar="5" onclick="setFilter(\'rar\',\'5\')">5성 <span class="n">' +
       ROSTER.filter(function (c) { return c.r === 5; }).length + "</span></button>" +
       '<button type="button" class="gi-chip" data-rar="4" onclick="setFilter(\'rar\',\'4\')">4성 <span class="n">' +
@@ -1993,6 +2031,87 @@
     document.getElementById("roster-q").focus();
   };
 
+
+
+  /* ===== 069-D 적용 조건 요약·개별 해제·파티 진행 배지 ===== */
+
+  /* 칩 건수: 다른 조건을 유지한 채 이 축을 바꿨을 때의 실제 결과 수 (스타레일 방식 통일) */
+  function matchesState069(c, exceptKey) {
+    if (exceptKey !== "el" && state.el !== "all" && c.el !== state.el) return false;
+    if (exceptKey !== "role" && state.role !== "all" && c.role !== state.role) return false;
+    if (exceptKey !== "tier" && state.tier !== "all" && c.tier !== state.tier) return false;
+    if (exceptKey !== "rar" && state.rar !== "all" && String(c.r) !== state.rar) return false;
+    if (state.ownedOnly && !ownedSet[c.id]) return false;
+    return matches(c, state.q);
+  }
+  function facetCount069(key, val) {
+    return ROSTER.filter(function (c) {
+      if (!matchesState069(c, key)) return false;
+      if (val === "all") return true;
+      if (key === "rar") return String(c.r) === val;
+      return c[key] === val;
+    }).length;
+  }
+  function updateFilterCounts069() {
+    var boxes = { el: "filter-el", role: "filter-role", tier: "filter-tier", rar: "filter-rarity" };
+    Object.keys(boxes).forEach(function (key) {
+      var box = document.getElementById(boxes[key]);
+      if (!box) return;
+      var chips = box.querySelectorAll(".gi-chip");
+      for (var i = 0; i < chips.length; i++) {
+        var val = chips[i].getAttribute("data-" + key);
+        if (val === null) continue;
+        var nEl = chips[i].querySelector(".n");
+        if (nEl) nEl.textContent = String(facetCount069(key, val));
+        chips[i].setAttribute("aria-pressed", state[key] === val ? "true" : "false");
+        chips[i].classList.toggle("active", state[key] === val);
+      }
+    });
+  }
+
+  function condList069() {
+    var out = [];
+    if (state.q) out.push({ key: "q", label: '검색어 "' + state.q + '"' });
+    if (state.el !== "all") out.push({ key: "el", label: "원소 " + (EL[state.el] ? EL[state.el].ko : state.el) });
+    if (state.role !== "all") out.push({ key: "role", label: "역할 " + (ROLE[state.role] ? ROLE[state.role].ko : state.role) });
+    if (state.tier !== "all") out.push({ key: "tier", label: "티어 " + (state.tier === "NEW" ? "4.8 예정" : state.tier) });
+    if (state.rar !== "all") out.push({ key: "rar", label: "등급 " + state.rar + "성" });
+    if (state.ownedOnly) out.push({ key: "ownedOnly", label: "보유만" });
+    return out;
+  }
+  function renderApplied069(shown) {
+    var box = document.getElementById("applied-069");
+    if (!box) return;
+    var conds = condList069();
+    box.hidden = !conds.length;
+    if (!conds.length) { box.innerHTML = ""; return; }
+    box.innerHTML = '<span class="d69-applied-label">적용 중 ' + conds.length + '개 · 결과 ' + shown + '명</span>' +
+      conds.map(function (c) {
+        return '<button type="button" class="d69-cond" data-cond="' + c.key + '" onclick="clearCondition069(\'' + c.key + '\')" ' +
+          'aria-label="' + esc(c.label) + ' 조건 해제">' + esc(c.label) + ' <span aria-hidden="true">✕</span></button>';
+      }).join("") +
+      '<button type="button" class="d69-reset" onclick="resetRoster()">전체 초기화</button>';
+  }
+  window.clearCondition069 = function (key) {
+    if (key === "q") {
+      state.q = "";
+      document.getElementById("roster-q").value = "";
+      document.getElementById("roster-clear").hidden = true;
+    } else if (key === "ownedOnly") {
+      state.ownedOnly = false;
+    } else if (state[key] !== undefined) {
+      state[key] = "all";
+    } else return;
+    renderRoster();
+    var box = document.getElementById("applied-069");
+    if (box && !box.hidden) box.focus();
+    else { var r = document.getElementById("roster-reset"); if (r) r.focus(); }
+  };
+  function syncQuickParty069() {
+    var el = document.getElementById("quick-party-count");
+    if (!el || typeof party === "undefined") return;
+    el.textContent = party.filter(function (id) { return id && BY_ID[id]; }).length + "/4";
+  }
 
   /* ===== 066-D 정렬·비교·최근 본 캐릭터·모달 이전/다음 (065-D 퀵 진입·보유·파티 링크와 별개) ===== */
   var D66_KEY = "gi";
@@ -2190,11 +2309,17 @@
     document.getElementById("roster-count").textContent = list.length + "명";
     syncOwnedToggle();
     renderSortBar(); renderRecent(); renderCompare();
-    if (!list.length && state.ownedOnly && !ownedCount()) {
-      document.getElementById("roster-empty").textContent =
-        "아직 보유 표시가 없어요. 카드의 ★ 보유를 눌러 표시하세요.";
-    } else if (!list.length) {
-      document.getElementById("roster-empty").textContent = "조건에 맞는 캐릭터가 없습니다. 검색어나 필터를 바꿔 보세요.";
+    renderApplied069(list.length);
+    updateFilterCounts069();
+    if (!list.length) {
+      document.getElementById("roster-empty-msg").textContent =
+        (state.ownedOnly && !ownedCount())
+          ? "아직 보유 표시가 없어요. 카드의 ★ 보유를 눌러 표시하세요."
+          : "조건에 맞는 캐릭터가 없습니다.";
+      document.getElementById("roster-empty-conds").textContent =
+        condList069().length ? "적용 중: " + condList069().map(function (c) { return c.label; }).join(" · ") : "";
+      document.getElementById("roster-empty-clear").hidden = !state.q;
+      document.getElementById("roster-empty-reset").hidden = !condList069().length;
     }
   }
 
@@ -2329,6 +2454,7 @@
   function saveParty() { return LS.set("gi_party", party); }
 
   function renderParty() {
+    syncQuickParty069();
     var box = document.getElementById("party-slots");
     var html = "";
     for (var i = 0; i < 4; i++) {
@@ -2832,8 +2958,35 @@
       var el = document.getElementById(p[0]);
       if (el) el.textContent = fmtLeft(p[1]);
     });
-
+    renderPhase069(now);
   }
+  /* ===== 069-D 원신 7.3 기원 단계 전환 (전반/전환/후반/종료) =====
+     시각은 기존 일정 값만 사용: 전반 종료 1/5 18:59, 후반 1/5 19:00~1/26 15:59 KST. */
+  var P2_START = new Date("2027-01-05T19:00:00+09:00").getTime();
+  function phase069(nowMs) {
+    if (nowMs < P1_END) return { key: "p1", top: "7.3 전반 기원 · 12/16~1/5",
+      main: "아나스타샤 · 다니카", sub: "후반 1/5~ 니콜 · 바르카 복각", quick: "7.3 기원" };
+    if (nowMs < P2_START) return { key: "gap", top: "7.3 전반 종료 · 후반 19:00 시작",
+      main: "니콜 · 바르카 복각", sub: "전반 아나스타샤 · 다니카 기원은 종료됐습니다", quick: "7.3 기원" };
+    if (nowMs < P2_END) return { key: "p2", top: "7.3 후반 기원 · 1/5~1/26",
+      main: "니콜 · 바르카 복각", sub: "티어·육성은 7.2 기준", quick: "7.3 기원" };
+    return { key: "after", top: "7.3 기원 종료", main: "다음 버전 공지 확인",
+      sub: "티어·육성은 7.2 기준 · 갱신 전", quick: "기원 일정" };
+  }
+  var phaseKey069 = "";
+  function renderPhase069(now) {
+    var ph = phase069(now.getTime());
+    if (ph.key === phaseKey069) return ph;
+    phaseKey069 = ph.key;
+    [["phase-tag-top", ph.top], ["phase-tag-main", ph.main],
+     ["phase-tag-sub", ph.sub], ["quick-pickup-label", ph.quick]].forEach(function (pair) {
+      var el = document.getElementById(pair[0]);
+      if (el) el.textContent = pair[1];
+    });
+    return ph;
+  }
+  window.__069D__ = { phase069: phase069, condList069: condList069 };
+
 
   /* ----------------------------------------------------------- 퓨어 레진 */
   window.calcResin = function () {

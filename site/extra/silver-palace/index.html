@@ -1029,6 +1029,11 @@
   [data-coupon-card].is-expired { opacity: .72; }
   [data-coupon-card].is-expired .coupon-code { text-decoration: line-through; }
   [data-coupon-card].is-expired button[disabled] { cursor: not-allowed; opacity: .6; }
+  /* 069-E: 만료 임박 pill·요약 줄 강등·탭 포커스 */
+  [data-coupon-pill].is-urgent { background: #b3261e; color: #fff; }
+  [data-coupon-summary].is-expired { opacity: .65; }
+  [data-coupon-summary].is-expired strong { text-decoration: line-through; }
+  .nx-tab:focus-visible { outline: 2px solid var(--gold, #b8860b); outline-offset: 2px; }
 
   /* ------------------------------------------------------------------- faq */
   .faq-list { border-top: 1px solid var(--line); }
@@ -2307,7 +2312,7 @@
       <li><strong>다음 버전</strong> — 2027-01-25 시작. 세부 콘텐츠는 추가 공지 예정.</li>
       <li><strong>한정 공연 「개미의 복수」</strong> — 신데렐라, 2027-01-04 11:59(서버 시간)까지. 100회 안에 픽업 5성 확정.</li>
       <li><strong>출시 기념 우편</strong> — 12/15~17 사흘간 30회분 뽑기 재화. 2027-01-25 05:59(UTC+8) 전 캐릭터 생성 시 수령.</li>
-      <li><strong>쿠폰 SILVERPALACE1214</strong> — 12/22 00:59(KST)까지, 캐릭터당 1회.</li>
+      <li data-coupon-summary data-coupon-expiry="2026-12-22T00:59+09:00"><strong>쿠폰 SILVERPALACE1214</strong> — <span data-coupon-summary-note>12/22 00:59(KST)까지, 캐릭터당 1회.</span></li>
     </ul>
     <p class="modal-foot">
       출처: <a href="https://silverpalace.elementagames.com/ko-kr/news" target="_blank" rel="noopener noreferrer">공식 공지·뉴스</a> ·
@@ -2693,6 +2698,7 @@ function switchTab(tab, fromHash) {
     const on = btn.dataset.tab === tab;
     btn.classList.toggle("active", on);
     btn.setAttribute("aria-selected", on ? "true" : "false");
+    btn.tabIndex = on ? 0 : -1;
   });
   document.querySelectorAll(".panel").forEach(panel => {
     const on = panel.id === "tab-" + tab;
@@ -4196,7 +4202,22 @@ function updateKstResetClock() {
 }
 
 document.addEventListener("keydown", e => {
+  if (e.isComposing || e.keyCode === 229) return;
   const tag = (document.activeElement && document.activeElement.tagName) || "";
+  /* 069-E: 탭 ←/→/Home/End 이동(WAI-ARIA tabs) */
+  const ae = document.activeElement;
+  if (ae && ae.classList && ae.classList.contains("nx-tab") &&
+      ["ArrowRight", "ArrowLeft", "Home", "End"].includes(e.key)) {
+    const tabs = [...document.querySelectorAll(".nx-tab")];
+    const cur = tabs.indexOf(ae);
+    const nxt = e.key === "Home" ? 0 : e.key === "End" ? tabs.length - 1
+      : (cur + (e.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length;
+    e.preventDefault();
+    switchTab(tabs[nxt].dataset.tab);
+    tabs[nxt].focus();
+    return;
+  }
+  if (e.key === "Escape" && ae && ae.id === "search-input" && ae.value) { resetSearch(); ae.focus(); return; }
   if (e.key === "/" && tag !== "INPUT" && tag !== "TEXTAREA" && tag !== "SELECT") {
     e.preventDefault();
     goTab("search");
@@ -4231,18 +4252,35 @@ setInterval(updateKstResetClock, 1000);
    판정 경계는 공유 데이터(classifyCodeStatus)·auto_refresh 와 같은 만료 시각 정각입니다.
    페이지를 열어 둔 채 경계를 넘어도 타이머로 그 자리에서 강등합니다. */
 function applyCouponExpiry(nowMs) {
+  /* 069-E: 남은 시간 문구(함수 안에 둬 기존 강등 테스트의 단독 추출도 그대로 동작) */
+  function couponLeftText(leftMs) {
+    const min = Math.ceil(leftMs / 60000);
+    if (min >= 1440) return "마감까지 " + Math.floor(min / 1440) + "일 " + Math.floor((min % 1440) / 60) + "시간";
+    if (min >= 60) return "오늘 마감 · " + Math.floor(min / 60) + "시간 " + (min % 60) + "분 남음";
+    return "마감 임박 · " + min + "분 남음";
+  }
   const now = typeof nowMs === "number" ? nowMs : Date.now();
   let nextMs = null;
   document.querySelectorAll("[data-coupon-card]").forEach(card => {
     const expiryMs = Date.parse(card.getAttribute("data-coupon-expiry") || "");
     if (!isFinite(expiryMs)) return;
-    if (now < expiryMs) { nextMs = nextMs === null ? expiryMs : Math.min(nextMs, expiryMs); return; }
+    if (now < expiryMs) {
+      nextMs = nextMs === null ? expiryMs : Math.min(nextMs, expiryMs);
+      /* 069-E: 정적 마감 표기 대신 남은 시간을 1분 단위로 갱신, 6시간 미만이면 임박 색 */
+      const pill = card.querySelector("[data-coupon-pill]");
+      if (pill) {
+        pill.textContent = couponLeftText(expiryMs - now) + " (12/22 00:59)";
+        if (pill.classList && pill.classList.toggle) pill.classList.toggle("is-urgent", expiryMs - now < 6 * 3600000);
+      }
+      return;
+    }
     if (card.classList.contains("is-expired")) return;
     card.classList.add("is-expired");
+    if (card.setAttribute) card.setAttribute("aria-label", "만료된 쿠폰 SILVERPALACE1214");
     const title = card.querySelector("[data-coupon-title]");
     if (title) title.textContent = title.textContent.replace("활성 쿠폰", "만료 쿠폰").replace(/^쿠폰$/, "쿠폰 (만료)");
     const pill = card.querySelector("[data-coupon-pill]");
-    if (pill) pill.textContent = "만료됨";
+    if (pill) { pill.textContent = "만료됨"; if (pill.classList && pill.classList.remove) pill.classList.remove("is-urgent"); }
     card.querySelectorAll("[data-coupon-copy]").forEach(btn => {
       btn.disabled = true;
       btn.removeAttribute("onclick");
@@ -4257,7 +4295,17 @@ function applyCouponExpiry(nowMs) {
   });
   if (nextMs === null) {
     document.querySelectorAll("[data-coupon-chip]").forEach(chip => {
-      chip.textContent = chip.textContent.replace("쿠폰 SILVERPALACE1214", "쿠폰 SILVERPALACE1214 (만료)");
+      /* 069-E: 멱등 — 재호출해도 "(만료) (만료)"로 쌓이지 않게 */
+      if (chip.textContent.indexOf("(만료)") === -1) {
+        chip.textContent = chip.textContent.replace("쿠폰 SILVERPALACE1214", "쿠폰 SILVERPALACE1214 (만료)");
+      }
+      if (chip.setAttribute) chip.setAttribute("aria-label", "쿠폰 SILVERPALACE1214 만료됨 — 활력·천장 화면으로 이동");
+    });
+    document.querySelectorAll("[data-coupon-summary]").forEach(li => {
+      if (li.classList.contains("is-expired")) return;
+      li.classList.add("is-expired");
+      const note = li.querySelector("[data-coupon-summary-note]");
+      if (note) note.textContent = "12/22 00:59(KST) 마감 — 만료되어 더 이상 입력할 수 없습니다.";
     });
   }
   return nextMs;
@@ -4265,7 +4313,8 @@ function applyCouponExpiry(nowMs) {
 (function scheduleCouponExpiry() {
   const nextMs = applyCouponExpiry();
   if (nextMs !== null) {
-    setTimeout(scheduleCouponExpiry, Math.min(nextMs - Date.now() + 50, 2147483647));
+    /* 남은 시간 표기는 1분마다, 만료 경계에서는 정확히 그 시각에 강등 */
+    setTimeout(scheduleCouponExpiry, Math.min(nextMs - Date.now() + 50, 60000, 2147483647));
   }
 })();
 
