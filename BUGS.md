@@ -1,5 +1,13 @@
 # BUGS.md — 알려진 이슈 · 함정 · 손대면 안 되는 것
 
+## 2026-12-22 · 080 프리즘 토큰·MY 만료 제보·피드 390px 함정
+
+- `/my/`의 코드 집계는 반드시 `state.codesReported`(=`nexa:codes:reportedExpired`, `NEXA_CODES.loadReportedExpired()`)를 `getEligibleCodes/getCodesByStatus/unusedList/summarize`에 넘겨야 `/codes/`의 `만료됨` 제보와 수치가 같아진다. `summarize(used, now, gameFilter, reportedMap)`·`getEligibleCodes(used, now, reportedMap)`의 인자를 빠뜨리면 MY만 숫자가 크게 남는다. `NexaSync` `WATCHED` 9키는 테스트 고정이므로 reported 키는 `window.addEventListener("storage")`로 직접 받는다.
+- `/codes/` 빈 상태 버튼처럼 빈 문자열 속성(`data-x`)을 `getAttribute` 불리언으로 판정하지 말 것 — `data-co-reset-filter="1"`처럼 값을 둔다.
+- `/feed/` 054 블록의 `@media (max-width:640px) { .fd { grid-template-columns:54px ... } }`가 앞선 `@media (max-width:520px)` 1열 규칙을 덮어써 390px에서 날짜 기둥(54px)이 배지·제목 위로 넘쳤다. 080에서 `@media (max-width:520px)` 1열 규칙을 파일 끝에 다시 두어 해결 — 같은 순서를 되돌리지 말 것.
+- 프리즘 라이트 토큰(`--nx-prism-cyan: #0C4A6E`)은 프리즘 틴트 배경(약 #bdcdf0) 위 AA 4.5:1(5.9)을 지키는 값이다. `#0369A1`로 되돌리면 틴트 위 소형 글자가 3.7:1로 떨어진다. `#38BDF8`은 다크 전용.
+- 076 A안 로고·파비콘 파일, 074-E 다크 홈 4섹션, 077 `?code=` 딥링크, 078/079 기능은 그대로 보존한다.
+
 ## 2026-12-22 · 079 만료 제보·단축키·탭 함정
 
 - `nexa:codes:reportedExpired`(만료됨 제보, 로컬)는 `nexa:codes:used`(사용 완료)와 반드시 분리한다. 합치면 사용 기록·사용률·MY 집계가 오염된다. 만료 제보 코드는 `splitCodes/summarize/getEligibleCodes(..., reportedMap)` 로 활성 목록·미사용 집계에서 빼고 만료 목록으로 보낸다(초기 데이터의 ACTIVE 코드를 직접 지우지 않는다).

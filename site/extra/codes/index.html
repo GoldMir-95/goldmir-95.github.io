@@ -539,6 +539,115 @@
     .co-return-btn { min-height: 44px; }
   }
   @media (prefers-reduced-motion: reduce) { .co-return { transition: none !important; transform: translate(-50%, 0); } }
+
+  /* ===== 080 프리즘 브랜드 마감 — 다음 미사용 바 · 카드 위계 · 빈 상태 ===== */
+  /* 상단 ‘다음 미사용’ 바: 프리즘 그라데이션 엣지 + 코드 가독성 + 44px 터치 영역 */
+  .co-next {
+    position: relative;
+    background:
+      linear-gradient(90deg, color-mix(in srgb, var(--nx-prism-blue, #3B82F6) 13%, transparent), transparent 70%),
+      var(--panel);
+    box-shadow: inset 0 -1px 0 var(--line);
+    padding-block: 11px;
+  }
+  .co-next::before {
+    content: "";
+    position: absolute; left: 0; right: 0; top: 0; height: 2px;
+    background: var(--nx-prism-grad, linear-gradient(90deg, #38BDF8 0%, #3B82F6 52%, #818CF8 100%));
+    pointer-events: none;
+  }
+  .co-next-label { color: var(--text-2); }
+  .co-next-code {
+    font-family: var(--mono); font-variant-numeric: tabular-nums;
+    font-size: 16px; letter-spacing: .07em;
+  }
+  .co-next-go {
+    min-height: 44px; padding: 0 16px;
+    border-color: color-mix(in srgb, var(--nx-prism-blue, #3B82F6) 58%, var(--line-2));
+    background: linear-gradient(180deg,
+      color-mix(in srgb, var(--nx-prism-blue, #3B82F6) 24%, var(--panel)) 0%,
+      color-mix(in srgb, var(--nx-prism-violet, #818CF8) 18%, var(--panel)) 100%);
+    color: var(--text);
+    box-shadow: inset 0 -2px 0 var(--nx-prism-cyan, #38BDF8);
+  }
+  .co-next-go:hover { color: var(--text); border-color: var(--nx-prism-cyan, #38BDF8); filter: brightness(1.06); }
+
+  /* 활성 필터 — 프리즘 블루→바이올렛 + 시안 하단 라인 */
+  .co-chip[aria-pressed="true"],
+  .co-chip--toggle[aria-pressed="true"] {
+    color: var(--text);
+    border-color: color-mix(in srgb, var(--nx-prism-blue, #3B82F6) 58%, var(--line-2));
+    background: linear-gradient(160deg,
+      color-mix(in srgb, var(--nx-prism-blue, #3B82F6) 26%, transparent) 0%,
+      color-mix(in srgb, var(--nx-prism-violet, #818CF8) 15%, transparent) 100%);
+    box-shadow: inset 0 -2px 0 var(--nx-prism-cyan, #38BDF8);
+  }
+  .co-chip[aria-pressed="true"] small { color: var(--nx-prism-ink, #7DD3FC); }
+  .co-chip[aria-pressed="true"] .co-chip-unused { color: var(--nx-prism-ink, #7DD3FC); }
+  .co-search input:focus {
+    outline: none;
+    border-color: var(--nx-prism-cyan, #38BDF8);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--nx-prism-cyan, #38BDF8) 22%, transparent);
+  }
+
+  /* 카드 위계: ① 게임·상태·D-day 한 줄 ② 코드·보상 ③ 하단 액션 */
+  .co-top { flex-wrap: nowrap; gap: 6px; }
+  .co-top .co-badge { margin-left: 0; }
+  .co-top .dday { margin-left: auto; }
+  .co:hover, .co:focus-within {
+    border-color: color-mix(in srgb, var(--nx-prism-blue, #3B82F6) 52%, var(--line-2));
+  }
+  .co:focus-within {
+    box-shadow: var(--nx-shadow-lift), 0 0 0 1px color-mix(in srgb, var(--nx-prism-cyan, #38BDF8) 22%, transparent);
+  }
+  .code-btn { line-height: 1.15; font-variant-numeric: tabular-nums; }
+  .code-btn .mono { letter-spacing: .08em; font-variant-numeric: tabular-nums; }
+  .co-data { font-weight: 700; letter-spacing: -.01em; }
+  .co-fresh { margin-top: 8px; }
+  .co-fresh .src-tag { line-height: 1.4; }
+
+  /* 하단 액션: 사용 완료 · 만료됨 · 바로 교환 — 핵심 CTA는 프리즘 엣지 */
+  .redeem-link,
+  .redeem-link[data-redeem-auto="1"] {
+    border-color: color-mix(in srgb, var(--nx-prism-blue, #3B82F6) 58%, var(--line-2));
+    background: linear-gradient(180deg,
+      color-mix(in srgb, var(--nx-prism-blue, #3B82F6) 22%, var(--panel-2)) 0%,
+      color-mix(in srgb, var(--nx-prism-violet, #818CF8) 16%, var(--panel-2)) 100%);
+    color: var(--text);
+    box-shadow: inset 0 -2px 0 var(--nx-prism-cyan, #38BDF8);
+  }
+  .redeem-link:hover { color: var(--text); border-color: var(--nx-prism-cyan, #38BDF8); filter: brightness(1.06); }
+  .co-foot .used-toggle, .co-foot .co-expired-btn, .co-foot .redeem-link { white-space: nowrap; }
+  @media (max-width: 640px) {
+    .co-next-code { font-size: 17px; }
+    .co-top { gap: 5px; }
+    .code-btn { min-height: 48px; }
+    .co-foot { gap: 6px 8px; }
+    .co-foot .used-toggle { margin-left: 0; }
+    .co-foot .redeem-link { margin-left: auto; }
+    .co-foot .co-dead-tag, .co-foot .co-restore-btn, .co-foot .co-report-link { white-space: nowrap; }
+  }
+
+  /* 빈 상태: ‘조건에 맞는 코드가 없어요’ + 1클릭 ‘필터 초기화’ */
+  .co-empty {
+    display: grid; justify-items: center; gap: 10px;
+    padding: 26px 12px; text-align: center;
+  }
+  .co-empty-msg { max-width: 34em; font-size: 13px; font-weight: 700; line-height: 1.55; color: var(--text-2); }
+  .co-reset-filter {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 40px; padding: 0 18px; border-radius: 999px; cursor: pointer;
+    border: 1px solid color-mix(in srgb, var(--nx-prism-blue, #3B82F6) 58%, var(--line-2));
+    background: linear-gradient(180deg,
+      color-mix(in srgb, var(--nx-prism-blue, #3B82F6) 20%, transparent) 0%,
+      color-mix(in srgb, var(--nx-prism-violet, #818CF8) 14%, transparent) 100%);
+    color: var(--text); font: inherit; font-size: 12.5px; font-weight: 800;
+    box-shadow: inset 0 -2px 0 var(--nx-prism-cyan, #38BDF8);
+  }
+  .co-reset-filter:hover { border-color: var(--nx-prism-cyan, #38BDF8); }
+  .co-reset-filter:focus-visible { outline: 2px solid var(--nx-prism-ring, #38BDF8); outline-offset: 2px; }
+  @media (max-width: 640px) { .co-reset-filter { min-height: 44px; } }
+  @media (prefers-reduced-motion: reduce) { .co-next-go, .redeem-link { transition: none !important; } }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -627,7 +736,7 @@
         <div class="nx-meter co-meter"><div class="nx-meter-bar"><span id="meter"></span></div><b id="meter-txt">0 / 0</b></div>
         <div class="nx-cb">
           <ul class="co-list" id="co-list"></ul>
-          <p class="co-empty" id="co-empty" hidden>조건에 맞는 코드가 없습니다. 필터를 ‘전체’로 돌리거나 검색어를 지워 보세요.</p>
+          <p class="co-empty" id="co-empty" hidden>조건에 맞는 코드가 없어요.</p>
           <noscript>
             <div class="nx-note" style="margin-top:10px">
               <b>자바스크립트 없이 보는 주요 코드(2026-12-21 16:00 점검 시점 기준)</b> — 실버 팰리스 <span class="mono">SILVERPALACE1214</span>(공지 마감 12-22 00:59) ·
@@ -1361,7 +1470,6 @@
         '<div class="co-top">' +
           '<span class="gtag" data-g="' + c.g + '">' + esc(GAMES[c.g].label) + '</span>' +
           '<span class="co-badge" data-s="' + c.s + '" data-state="' + esc(st) + '" title="' + esc(stateTitle(st)) + '">' + esc(stateLabel(st)) + '</span>' +
-          '<span class="src-tag"' + (info.tier === "check" ? ' data-verify="true" title="일부 사용자 오류 제보가 있어 확인 중입니다"' : '') + '>' + esc(srcText) + '</span>' +
           (expired ? '' : '<span class="dday" data-u="' + urgency + '">' + esc(ddText) + '</span>') +
         '</div>' +
         '<button type="button" class="code-btn" data-copy="' + esc(c.code) + '" aria-label="' + esc(c.code) + (expired ? ' 복사 (만료된 코드)' : ' 복사') + '">' +
@@ -1371,7 +1479,9 @@
         '<p class="co-note">' + esc(c.note || "") +
           (c.src ? ' <a href="' + esc(c.src) + '" target="_blank" rel="noopener nofollow">출처</a>' : '') +
         '</p>' +
-        '<p class="co-fresh" data-stale="' + (stale ? "1" : "0") + '">' + freshHtml + '</p>' +
+        '<p class="co-fresh" data-stale="' + (stale ? "1" : "0") + '">' +
+          '<span class="src-tag"' + (info.tier === "check" ? ' data-verify="true" title="일부 사용자 오류 제보가 있어 확인 중입니다"' : '') + '>' + esc(srcText) + '</span>' +
+          freshHtml + '</p>' +
         '<div class="co-foot">' +
           (expired
             ? (reported
@@ -1472,7 +1582,33 @@
   }
 
   var emptyCodes = document.getElementById("co-empty");
-  var defaultEmptyMessage = emptyCodes.textContent;
+  var defaultEmptyMessage = "조건에 맞는 코드가 없어요. 검색어나 필터를 바꿔 보세요.";
+
+  /* 080: 빈 상태 ‘필터 초기화’ — 게임 칩·검색어·미사용만·★ 내 즐겨찾기를 한 번에 되돌립니다. */
+  function resetCodeFilters() {
+    state.game = "all";
+    state.q = "";
+    state.unusedOnly = false;
+    state.favsOnly = false;
+    var q = document.getElementById("co-q");
+    if (q) q.value = "";
+    writeLS(LS_GAME, "all");
+    writeLS(LS_FAV_ON, "0");
+    writeLS(LS_UNUSED_ONLY, "0");
+    var toggle = document.getElementById("co-unused-toggle");
+    if (toggle) toggle.setAttribute("aria-pressed", "false");
+    syncCodeUrl();
+    renderAllScoped(new Date());
+    toast("필터를 초기화했습니다");
+    return true;
+  }
+  if (emptyCodes && emptyCodes.addEventListener) {
+    emptyCodes.addEventListener("click", function (e) {
+      var node = e.target;
+      while (node && node !== emptyCodes && !(node.getAttribute && node.getAttribute("data-co-reset-filter"))) node = node.parentNode;
+      if (node && node !== emptyCodes && node.getAttribute && node.getAttribute("data-co-reset-filter")) resetCodeFilters();
+    });
+  }
 
   function renderActive(now) {
     var t = now || new Date();
@@ -1483,11 +1619,18 @@
     var box = document.getElementById("co-list");
     box.innerHTML = list.map(function (c) { return codeRow(c, false, t); }).join("");
     emptyCodes.hidden = list.length > 0;
-    emptyCodes.textContent = state.favsOnly && !favGameCount()
-      ? "내 즐겨찾기에 쿠폰 정보를 제공하는 게임이 없어요. ★ 내 즐겨찾기를 끄면 다른 게임도 볼 수 있어요."
-      : (state.unusedOnly && scoped.length > 0
-        ? "미사용 코드가 없습니다. ‘미사용만’을 끄면 사용 완료한 코드도 볼 수 있습니다."
-        : defaultEmptyMessage);
+    if (list.length === 0) {
+      var emptyMsg = state.favsOnly && !favGameCount()
+        ? "내 즐겨찾기에 쿠폰 정보를 제공하는 게임이 없어요. ★ 내 즐겨찾기를 끄면 다른 게임도 볼 수 있어요."
+        : (state.unusedOnly && scoped.length > 0
+          ? "미사용 코드가 없습니다. ‘미사용만’을 끄면 사용 완료한 코드도 볼 수 있습니다."
+          : defaultEmptyMessage);
+      /* 080: 0건일 때 ‘필터 초기화’ 1클릭 버튼을 함께 제공합니다. */
+      emptyCodes.innerHTML = '<span class="co-empty-msg">' + esc(emptyMsg) + '</span>' +
+        '<button type="button" class="co-reset-filter" id="co-reset-filter" data-co-reset-filter="1">필터 초기화</button>';
+    } else {
+      emptyCodes.innerHTML = "";
+    }
 
     updateActiveCount(t);
     /* 칩 숫자 = 그 칩을 눌렀을 때 보이는 카드 수 — 검색어와 ★범위를 먼저 적용한 목록에서 셀니다. */
@@ -2212,7 +2355,8 @@
     reportedKey: LS_REPORTED_EXPIRED,
     isReportedExpired: isReportedExpired,
     setReportedExpired: setReportedExpired,
-    expiryIssueUrl: expiryIssueUrl
+    expiryIssueUrl: expiryIssueUrl,
+    resetFilters: resetCodeFilters
   };
 
   /* ---------------------------------------------------------- 시작 */

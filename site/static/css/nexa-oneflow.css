@@ -340,3 +340,35 @@ html:not([data-theme="light"]) .of-tag[data-g="pokemon"] { color: #ffdd8f; }
 @media (prefers-reduced-motion: reduce) {
   .of-gbtn, .of-scope-btn, .of-btn, .of-coupon, .of-patch, .of-seg button { transition: none !important; }
 }
+
+/* ==========================================================================
+   080 — 프리즘 브랜드 포인트 (calendar · feed · MY 공용 한 화면 흐름)
+   활성 필터·보기 전환·포커스 링을 076 A안 로고 팔레트(시안·블루·바이올렛)로 통일합니다.
+   페이지 --gold 색은 나머지 강조에 그대로 남습니다. 밝은 테마는 짙은 프리즘 토큰을 씁니다.
+   ========================================================================== */
+.of-gbtn[aria-pressed="true"],
+.of-scope-btn[aria-pressed="true"],
+.of-btn[aria-pressed="true"],
+.of-seg button[aria-pressed="true"] {
+  color: var(--text);
+  border-color: color-mix(in srgb, var(--nx-prism-blue, #3B82F6) 58%, var(--line-2, rgba(24, 40, 80, .26)));
+  background: linear-gradient(160deg,
+    color-mix(in srgb, var(--nx-prism-blue, #3B82F6) 24%, var(--panel, #fff)) 0%,
+    color-mix(in srgb, var(--nx-prism-violet, #818CF8) 15%, var(--panel, #fff)) 100%);
+  box-shadow: inset 0 -2px 0 var(--nx-prism-cyan, #38BDF8), 0 1px 2px rgba(15, 23, 42, .06);
+}
+.of-gbtn[aria-pressed="true"] small,
+.of-scope-btn[aria-pressed="true"] small,
+.of-seg button[aria-pressed="true"] small {
+  color: var(--nx-prism-ink, #7DD3FC);
+  border-color: color-mix(in srgb, var(--nx-prism-blue, #3B82F6) 55%, var(--line-2, rgba(24, 40, 80, .26)));
+  background: color-mix(in srgb, var(--nx-prism-blue, #3B82F6) 14%, transparent);
+}
+.of-btn[aria-pressed="true"] .dot { background: var(--nx-prism-cyan, #38BDF8); border-color: var(--nx-prism-cyan, #38BDF8); }
+.of-gbtn:focus-visible, .of-scope-btn:focus-visible, .of-btn:focus-visible,
+.of-coupon:focus-visible, .of-patch:focus-visible, .of-bigbtn:focus-visible,
+.of-dock a:focus-visible, .of-link:focus-visible, .of-sub-link:focus-visible,
+.of-seg button:focus-visible {
+  outline: 2px solid var(--nx-prism-ring, #38BDF8);
+  outline-offset: 2px;
+}

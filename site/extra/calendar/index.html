@@ -443,6 +443,55 @@
     .cal-jump, .cal-export { padding-inline: 12px; }
   }
   .day-group { scroll-margin-top: calc(var(--nx-header-h, 64px) + var(--nx-tabbar-h, 46px) + 14px); }
+
+  /* ===== 080 프리즘 브랜드 마감 — 캘린더 추가 CTA · 활성 필터 · 카드 피드백 ===== */
+  .ev-gcal,
+  .ev-gcal:hover {
+    border-color: color-mix(in srgb, var(--nx-prism-blue, #3B82F6) 56%, var(--line-2));
+    background: linear-gradient(180deg,
+      color-mix(in srgb, var(--nx-prism-blue, #3B82F6) 20%, transparent) 0%,
+      color-mix(in srgb, var(--nx-prism-violet, #818CF8) 14%, transparent) 100%);
+    color: var(--text);
+    box-shadow: inset 0 -2px 0 var(--nx-prism-cyan, #38BDF8);
+  }
+  .ev-gcal:hover { border-color: var(--nx-prism-cyan, #38BDF8); filter: brightness(1.06); }
+  .next-list li .next-gcal {
+    display: inline-flex; align-items: center; min-height: 32px; padding: 0 10px;
+    border-color: color-mix(in srgb, var(--nx-prism-blue, #3B82F6) 56%, var(--line-2));
+    color: var(--nx-prism-cyan, #38BDF8);
+    background: color-mix(in srgb, var(--nx-prism-blue, #3B82F6) 10%, transparent);
+  }
+  .next-list li .next-gcal:hover {
+    color: var(--text); border-color: var(--nx-prism-cyan, #38BDF8);
+    background: color-mix(in srgb, var(--nx-prism-blue, #3B82F6) 18%, transparent);
+  }
+  .gbtn[aria-pressed="true"] {
+    color: var(--text);
+    border-color: color-mix(in srgb, var(--nx-prism-blue, #3B82F6) 58%, var(--line-2));
+    background: linear-gradient(160deg,
+      color-mix(in srgb, var(--nx-prism-blue, #3B82F6) 26%, transparent) 0%,
+      color-mix(in srgb, var(--nx-prism-violet, #818CF8) 15%, transparent) 100%);
+    box-shadow: inset 0 -2px 0 var(--nx-prism-cyan, #38BDF8);
+  }
+  /* 공통 chrome.css 의 라이트 보정(html[data-theme="light"] .gbtn[aria-pressed="true"] 배경)을 특이도로 이깁니다. */
+  html[data-theme] .cal-filter .gbtn[aria-pressed="true"] {
+    color: var(--text);
+    border-color: color-mix(in srgb, var(--nx-prism-blue, #3B82F6) 58%, var(--line-2));
+    background: linear-gradient(160deg,
+      color-mix(in srgb, var(--nx-prism-blue, #3B82F6) 26%, transparent) 0%,
+      color-mix(in srgb, var(--nx-prism-violet, #818CF8) 15%, transparent) 100%);
+    box-shadow: inset 0 -2px 0 var(--nx-prism-cyan, #38BDF8);
+  }
+  .gbtn[aria-pressed="true"] small { color: var(--nx-prism-ink, #7DD3FC); }
+  .ev:hover, .ev:focus-within { border-color: color-mix(in srgb, var(--nx-prism-blue, #3B82F6) 48%, var(--line-2)); }
+  .ev:focus-within { box-shadow: var(--nx-shadow-lift), 0 0 0 1px color-mix(in srgb, var(--nx-prism-cyan, #38BDF8) 20%, transparent); }
+  .cal-jump button:focus-visible, .cal-export button:focus-visible {
+    outline: 2px solid var(--nx-prism-ring, #38BDF8); outline-offset: 2px;
+  }
+  @media (max-width: 640px), (pointer: coarse) {
+    .next-list li .next-gcal { min-height: 44px; padding: 0 12px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .ev-gcal { transition: none !important; } }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">

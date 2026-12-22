@@ -175,6 +175,11 @@
       /* 즐겨찾기에 도구만 있으면 쿠폰 대상 게임이 없습니다. */
     }
     var used = options.used || readUsed();
+    /* 080: 코드 센터의 ‘만료됨’ 제보(nexa:codes:reportedExpired) 코드는 오늘 마감 쿠폰에서도 뺍니다. */
+    var reported = options.reported;
+    if (reported === undefined) {
+      try { reported = (api && typeof api.loadReportedExpired === "function") ? api.loadReportedExpired() : {}; } catch (e) { reported = {}; }
+    }
     var nowMs = now.getTime();
     var today = kstParts(nowMs);
     var todayKey = today.y + "-" + today.m + "-" + today.d;
@@ -184,6 +189,7 @@
       if (!c || !c.g || !c.code) continue;
       if (!favSet[c.g]) continue;
       if (used[c.g + ":" + c.code]) continue;
+      if (reported && reported[c.g + ":" + c.code]) continue;
       var status = typeof api.classifyCodeStatus === "function" ? api.classifyCodeStatus(c, now) : "unverified";
       var eligible = typeof api.isEligibleStatus === "function" ? api.isEligibleStatus(status) : status === "official_active";
       if (!eligible) continue;
