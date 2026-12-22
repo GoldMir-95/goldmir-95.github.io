@@ -774,7 +774,7 @@
       <p class="nx-lede">즐겨찾기·숙제·코드·일정을 한 화면에.</p>
       <details class="my-more">
         <summary>범위 · 점검 시각</summary>
-        <p>홈에서 ★로 담은 게임과 최근 방문, 게임별 일일·주간 숙제, 실버 팰리스 보유 캐릭터와 내 파티, 아직 쓰지 않은 리딤 코드와 다가오는 패치·마감 일정을 함께 보여 줍니다. 즐겨찾기·보유 캐릭터·남은 숙제·임박 쿠폰을 다시 계산해 지금 할 일을 정리하는 <b>개인화 게임 비서</b>도 있습니다. 리딤 코드·일정·전체 페이지 점검 시각은 <b>2026-12-17 09:20(KST)</b>이며, 개별 항목의 확인 시점은 각 메모·카드 표기를 따릅니다.</p>
+        <p>홈에서 ★로 담은 게임과 최근 방문, 게임별 일일·주간 숙제, 실버 팰리스 보유 캐릭터와 내 파티, 아직 쓰지 않은 리딤 코드와 다가오는 패치·마감 일정을 함께 보여 줍니다. 즐겨찾기·보유 캐릭터·남은 숙제·임박 쿠폰을 다시 계산해 지금 할 일을 정리하는 <b>개인화 게임 비서</b>도 있습니다. 리딤 코드 전체 점검 시각은 <b id="my-verified-at">2026-12-21 16:00(KST)</b>이고, 일정·개별 항목은 각 메모·카드의 확인 시점을 따릅니다.</p>
       </details>
       <div class="nx-kpis">
         <div><b id="kpi-favs">0</b><span>즐겨찾기</span></div>
@@ -1096,6 +1096,7 @@
         </div>
         <div class="nx-cb">
           <p class="my-count-note" id="codes-summary">—</p>
+          <p class="my-hint my-codes-helper" id="codes-helper">집계 기준: 공식 공지에서 확인했고 기한 내인 ‘공식 확인’ 코드 중, 아직 사용 완료로 체크하지 않은 것만 셉니다. 사용 완료·만료·미검증·사용 성공 제보·만료 확인 중 코드는 뺍니다.</p>
           <p class="my-hint" id="codes-state-counts"></p>
           <div class="my-chips" id="codes-games"></div>
           <ul class="my-list my-list--box" id="codes-list"></ul>
@@ -1104,7 +1105,7 @@
             <summary>제보·미검증·만료 확인 중 코드 <small id="codes-others-n"></small></summary>
             <ul class="my-list my-list--box" id="codes-others-list"></ul>
           </details>
-          <p class="my-one">코드 센터와 같은 데이터(2026-12-17 09:20 KST).</p>
+          <p class="my-one" id="codes-verified-at">코드 센터와 같은 데이터(2026-12-21 16:00 KST).</p>
           <details class="my-more my-more--box">
             <summary>코드 상태 · 집계 기준</summary>
             <p class="nx-note" id="codes-note">
@@ -1339,7 +1340,7 @@
         <summary>안내</summary>
       <p class="foot-note">
         MY NEXA는 NEXA가 직접 굴리는 개인 대시보드입니다. 즐겨찾기·최근 방문·숙제 체크·보유 캐릭터·내 파티·코드 사용 기록은
-        모두 이용자 브라우저의 localStorage에만 저장되며 서버로 전송되지 않습니다. 숙제·코드·일정 정보는 전체 페이지 점검 시각 2026-12-17 09:20(KST) 기준으로(개별 항목은 각 메모·카드의 확인 시점 유지)
+        모두 이용자 브라우저의 localStorage에만 저장되며 서버로 전송되지 않습니다. 코드 정보는 리딤 코드 전체 점검 시각 <span id="foot-verified-at">2026-12-21 16:00 KST</span> 기준으로(개별 항목은 각 메모·카드의 확인 시점 유지), 일정·숙제는 각 항목의 기준을 따릅니다.
         실버 팰리스·원신·명조·스타레일·포켓몬 챔피언스 허브와 리딤 코드 센터·게임 캘린더를 대조해 정리한 비공식 자료이고,
         게임 이름과 상표는 각 권리자에게 있습니다.
       </p>
@@ -1561,7 +1562,7 @@
   var CODES = CODE_DATA ? CODE_DATA.active.slice(0) : [];
   var EXPIRED_CODES = CODE_DATA ? CODE_DATA.expired.slice(0) : [];
   var CODE_ORDER = CODE_DATA ? CODE_DATA.order.slice(0) : ["silver", "genshin", "wuwa", "starrail", "pokemon"];
-  var CODES_VERIFIED_AT = CODE_DATA ? CODE_DATA.verifiedAt : "2026-12-17 09:20 KST";
+  var CODES_VERIFIED_AT = CODE_DATA ? CODE_DATA.verifiedAt : "2026-12-21 16:00 KST";
   var CODE_STATES = (CODE_DATA && CODE_DATA.states) ? CODE_DATA.states : {
     official_active: { label: "공식 확인" }, user_reported_success: { label: "사용 성공 제보" },
     unverified: { label: "미검증" }, verifying_expiry: { label: "만료 확인 중" }, expired: { label: "만료" }
@@ -4117,7 +4118,18 @@
     return text;
   };
 
+  /* 078: 리딤 코드 점검 시각은 공용 데이터(NEXA_CODES.verifiedAt)에서 렌더해 /codes/ 와 같은 값을 보여 줍니다. */
+  function renderVerifiedAt() {
+    var hero = $("my-verified-at");
+    if (hero) hero.textContent = String(CODES_VERIFIED_AT || "").replace(/\s*KST\s*$/, "") + "(KST)";
+    var card = $("codes-verified-at");
+    if (card) card.textContent = "코드 센터와 같은 데이터(" + CODES_VERIFIED_AT + ").";
+    var foot = $("foot-verified-at");
+    if (foot) foot.textContent = CODES_VERIFIED_AT;
+  }
+
   function renderAll() {
+    renderVerifiedAt();
     renderLaunch();
     renderTodaySummary();
     renderKpis();

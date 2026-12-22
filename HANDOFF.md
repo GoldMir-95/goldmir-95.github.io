@@ -1,5 +1,14 @@
 # HANDOFF.md — 다음 AI가 30초 안에 이어받는 문서
 
+## 2026-12-22 · 078 UX 종합 개선 (리딤 코드 동선 · 허브 딥링크 · 신뢰·가독성)
+
+기준 `45e7ea01` (integration/026-home-tools, 077 병합). 브랜치 `feat/078-ux-polish-bundle`.
+- `/codes/`: 상단 `#co-next`(다음 미사용 1탭 바로 교환 + 클릭 즉시 복사 + 다음 코드로 이동, 0개면 `모두 사용 완료!`), `#co-unused-toggle`(`미사용만`, `nexa:codes:unusedonly`), 사용 완료 카드 하단 정렬, `#co-return` 복귀 배너(`방금 연 {CODE}, 사용 완료할까요?` / `사용 완료` · `닫기`, `sessionStorage` `nexa:codes:pending`), 모바일 390px 필터 칩 가로 스크롤 + 44px 터치 타깃.
+- 게임 허브: 원신 `.gi-redeem` · 스타레일 `.sr-redeem` = `바로 교환 ↗`(`?code=`), 명조 `.wu-redeem` = `복사 후 열기`(쿼리 없음), 실버 팰리스 쿠폰 카드 `[data-coupon-redeem]` = `바로 교환 ↗`(만료 시 숨김). 네 허브 모두 `assets/js/nexa-shared-data.js` 로드 + `NEXA_CODES.redeemUrl(game, code)` 재사용.
+- `/calendar/`: `nextActionMs` 정렬(진행 중=종료, 시작 전=시작), `eventCountdownText` 유형별 카운트다운(만료/마감/종료/시작, 진행 중은 기존 `종료 D-n` 유지), `앞으로`/`남은 일정`, `전체 게임`+`지난 일정 포함`, 메타 8종.
+- `/my/`: `#codes-helper` 항상 표시 + `renderVerifiedAt()`(`NEXA_CODES.verifiedAt`). `/about/`: 3언어 14개 타이틀 기준 최신화(`data/pages.json`).
+- 검증: build --clean · check_build 오류 0·경고 0 · run_js_tests 전체 · 077 정적 35 · 077 e2e 42 · 076 100 · 074-E 164 · 034-E e2e 통과 · tests/078 정적 55 · e2e 77(1280·390, 오버플로 0·깨진 이미지 0·JS 오류 0). 로컬 Playwright 는 `LD_LIBRARY_PATH=/workspace/.cache/debs/root/usr/lib/x86_64-linux-gnu PLAYWRIGHT_BROWSERS_PATH=/workspace/.cache/ms-playwright` 필요.
+
 ## 2026-12-22 · 077 리딤코드 원클릭 자동입력 딥링크
 
 기준 `dae3747f` (integration/026-home-tools, 076 병합). 브랜치 `feat/077-redeem-oneclick-deeplink`.

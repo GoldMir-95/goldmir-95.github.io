@@ -10,16 +10,16 @@
         "zh-Hant": "關於 NEXA"
       },
       "description": {
-        "ko": "NEXA는 신작 게임의 출시 정보·캐릭터 DB·피해 계산기·지도를 한 주소에 모으는 비공식 정보 사이트입니다. 편집 원칙과 운영 방식을 소개합니다.",
-        "en": "NEXA is an unofficial info site that puts release facts, character databases, damage calculators and maps for new games in one place. Here is how it is run and edited.",
-        "zh-Hant": "NEXA 是將新作遊戲的上市資訊、角色資料庫、傷害計算器與地圖集中於一個網址的非官方資訊站。以下說明編輯原則與營運方式。"
+        "ko": "NEXA는 14개 게임 타이틀의 티어표·캐릭터 도감·계산기·지도·가이드와 리딤 코드·게임 캘린더·업데이트 피드·MY NEXA를 한 곳에 모은 비공식 정보 사이트입니다. 다루는 게임과 편집·검증 원칙을 소개합니다.",
+        "en": "NEXA is an unofficial info site that gathers tier lists, character databases, calculators, maps and guides for 14 game titles, plus redeem codes, a game calendar, an update feed and MY NEXA, in one place. Here is what it covers and how it is edited.",
+        "zh-Hant": "NEXA 是將 14 款遊戲的梯度表、角色圖鑑、計算器、地圖與指南，以及兌換碼、遊戲行事曆、更新動態與 MY NEXA 集中於一處的非官方資訊站。以下說明收錄的遊戲與編輯、查核原則。"
       },
       "summary": {
-        "ko": "게임 하나를 고르면 숫자와 지도가 따라오는 정보 사이트. 광고로 운영되는 개인 프로젝트입니다.",
-        "en": "An info site where picking a game brings the numbers and maps with it. A personal project, funded by advertising.",
-        "zh-Hant": "選一款遊戲，數值與地圖隨之而來的資訊站；由廣告支持的個人專案。"
+        "ko": "게임 14개 타이틀을 게임별 허브와 공통 도구(리딤 코드·게임 캘린더·업데이트 피드·MY NEXA)로 정리한 비공식 정보 사이트. 광고로 운영되는 개인 프로젝트입니다.",
+        "en": "An unofficial info site covering 14 game titles through per-game hubs and shared tools — redeem codes, a game calendar, an update feed and MY NEXA. A personal project funded by advertising.",
+        "zh-Hant": "以各遊戲專屬站與共用工具（兌換碼、遊戲行事曆、更新動態、MY NEXA）整理 14 款遊戲的非官方資訊站；由廣告支持的個人專案。"
       },
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "sections": [
         {
           "id": "what-nexa-is",
@@ -32,17 +32,17 @@
             {
               "type": "p",
               "text": {
-                "ko": "NEXA는 신작 게임의 정보를 한 주소에 모으는 비공식 정보 사이트입니다. 게임을 하나 고르면 출시일과 플랫폼, 캐릭터 데이터베이스, 무기 피해 계산기, 지도 페이지가 같은 자리에 열립니다. 게임이 늘어도 주소 규칙과 도구의 위치가 그대로 유지되도록 처음부터 게임 단위로 구조를 나눴습니다.",
-                "en": "NEXA is an unofficial info site that gathers what is known about new games in one address. Pick a game and its release facts, platforms, character database, weapon damage calculator and map open in the same place. The structure was split per game from the start so that URLs and tool locations stay put as titles are added.",
-                "zh-Hant": "NEXA 是將新作遊戲資訊集中於一個網址的非官方資訊站。選擇一款遊戲，上市資訊、平台、角色資料庫、武器傷害計算器與地圖便在同一位置開啟。架構自始以遊戲為單位切分，新增作品時網址規則與工具位置維持不變。"
+                "ko": "NEXA는 게임 14개 타이틀의 정보를 한 곳에 모으는 비공식 정보 사이트입니다. 게임마다 전용 허브가 있고, 그 안에 티어표·캐릭터 도감·계산기·파티 빌더·지도·패치 타임라인 같은 도구가 같은 위치에 놓입니다. 게임을 바꿔도 메뉴와 도구의 자리가 그대로이도록 처음부터 게임 단위로 구조를 나눴습니다. 게임 허브와 별도로 리딤 코드 센터, 게임 캘린더, 업데이트 피드, MY NEXA 네 가지 공통 도구가 있습니다.",
+                "en": "NEXA is an unofficial info site that gathers information on 14 game titles in one place. Every game has its own hub, where tools such as tier lists, character databases, calculators, party builders, maps and patch timelines sit in the same position. The structure was split per game from the start so menus and tools stay where they are when you switch games. Besides the hubs, four shared tools tie the site together: the Redeem Code Center, the Game Calendar, the Update Feed and MY NEXA.",
+                "zh-Hant": "NEXA 是將 14 款遊戲資訊集中於一處的非官方資訊站。每款遊戲都有專屬站，梯度表、角色圖鑑、計算器、隊伍配置、地圖與版本時間軸等工具都位於相同位置；架構自始以遊戲為單位切分，切換遊戲時選單與工具位置維持不變。除各遊戲專屬站外，另有四個共用工具：兌換碼中心、遊戲行事曆、更新動態與 MY NEXA。"
               }
             },
             {
               "type": "p",
               "text": {
-                "ko": "지금은 아난타(ANANTA)의 데이터가 채워져 있고, 팰월드 모바일과 PUBG: DED.NET은 출시 전 확인된 정보만 모으고 있습니다. 데이터가 공개되는 대로 캐릭터 DB·계산기·지도가 차례로 열립니다.",
-                "en": "ANANTA currently has live data; Palworld Mobile and PUBG: DED.NET collect only confirmed pre-launch facts. As data is published, their character databases, calculators and maps open in turn.",
-                "zh-Hant": "目前《無限大》已填入資料，《幻獸帕魯 Mobile》與《PUBG: DED.NET》僅收集上市前已確認資訊。資料公開後，角色資料庫、計算器與地圖將陸續開放。"
+                "ko": "지금 다루는 타이틀은 정식 출시 11개(리그 오브 레전드, 포켓몬 챔피언스, 전략적 팀 전투(롤토체스), 실버 팰리스, 명조, 원신, 붕괴: 스타레일, GTA 6, 아크 레이더스, 메이플스토리, 슬레이 더 스파이어 2)와 출시 예정 3개(무한대(ANANTA), 팰월드 모바일, PUBG: DED.NET)입니다. 출시 예정 게임은 공식적으로 확인된 사실과 출처만 모으고, 데이터가 공개되는 대로 캐릭터 DB·계산기·지도가 차례로 열립니다.",
+                "en": "Currently NEXA covers 11 released games (League of Legends, Pokémon Champions, Teamfight Tactics, Silver Palace, Wuthering Waves, Genshin Impact, Honkai: Star Rail, GTA 6, ARC Raiders, MapleStory and Slay the Spire 2) and 3 upcoming titles (ANANTA, Palworld Mobile and PUBG: DED.NET). For upcoming titles we collect only officially confirmed facts with sources; character databases, calculators and maps open as data becomes public.",
+                "zh-Hant": "目前收錄 11 款正式上市的遊戲（英雄聯盟、寶可夢冠軍、聯盟戰棋、白銀之城、鳴潮、原神、崩壞：星穹鐵道、GTA 6、ARC Raiders、新楓之谷、殺戮尖塔 2）與 3 款預定上市的作品（無限大、幻獸帕魯 Mobile、PUBG: DED.NET）。預定上市作品僅整理官方確認的事實與來源；資料公開後，角色資料庫、計算器與地圖將陸續開放。"
               }
             }
           ]
@@ -77,6 +77,14 @@
                 "ko": "오류를 발견하면 문의 페이지로 알려 주세요. 근거 자료를 함께 보내 주시면 확인 후 우선적으로 고칩니다.",
                 "en": "If you find a mistake, tell us through the contact page. Send the evidence with it and we will check and fix it first.",
                 "zh-Hant": "若發現錯誤，請透過聯絡頁面告知。附上佐證資料者，我們會優先查證並修正。"
+              }
+            },
+            {
+              "type": "p",
+              "text": {
+                "ko": "리딤 코드처럼 게임사가 공식 목록을 내지 않는 항목은 공식 확인·사용 성공 제보·미검증·만료 확인 중·만료 다섯 상태로 나눠 표시합니다. 확인한 지 일정 기간이 지나 다시 봐야 하는 항목에는 ‘확인 필요’를 붙입니다.",
+                "en": "Where a publisher does not issue an official list, as with redeem codes, items are shown in five states: Official, User-reported success, Unverified, Checking expiry and Expired. Items that need another look after a set period are marked “Needs recheck”.",
+                "zh-Hant": "像兌換碼這類遊戲商不提供官方清單的項目，會分為官方確認、使用者回報成功、待查證、到期確認中與已過期五種狀態；查核後超過一定期間需再次確認的項目則標示「需重新確認」。"
               }
             }
           ]
@@ -130,6 +138,14 @@
                 "en": "Some Korean spellings are provisional transliterations rather than official localisations; they are corrected once an official spelling is confirmed.",
                 "zh-Hant": "部分韓文拼寫為暫定音譯，並非官方譯名；官方譯名確認後將據以修正。"
               }
+            },
+            {
+              "type": "p",
+              "text": {
+                "ko": "게임 허브(티어표·도감·계산기 등)와 공통 도구(리딤 코드·게임 캘린더·업데이트 피드·MY NEXA)는 한국어로 먼저 제공하고, 번역 범위를 순차적으로 넓힙니다.",
+                "en": "The game hubs (tier lists, databases, calculators and more) and the shared tools (Redeem Code Center, Game Calendar, Update Feed and MY NEXA) are published in Korean first, with translation being extended in stages.",
+                "zh-Hant": "各遊戲專屬站（梯度表、圖鑑、計算器等）與共用工具（兌換碼中心、遊戲行事曆、更新動態、MY NEXA）先提供韓文，翻譯範圍將逐步擴大。"
+              }
             }
           ]
         },
@@ -145,29 +161,34 @@
               "type": "list",
               "items": [
                 {
-                  "ko": "게임별 페이지에서 출시일·플랫폼·가격 모델·확인된 사실을 출처와 함께 확인",
-                  "en": "Check release dates, platforms, pricing model and confirmed facts per game, each with its source",
-                  "zh-Hant": "在遊戲頁面查看上市日、平台、收費模式與已確認事實，並附來源"
+                  "ko": "게임별 허브에서 출시일·티어표·캐릭터 도감·계산기·파티 빌더·지도·패치 타임라인을 출처와 함께 확인",
+                  "en": "Check release dates, tier lists, character databases, calculators, party builders, maps and patch timelines in each game hub, each with its sources",
+                  "zh-Hant": "在各遊戲專屬站查看上市日、梯度表、角色圖鑑、計算器、隊伍配置、地圖與版本時間軸，並附來源"
                 },
                 {
-                  "ko": "캐릭터 DB에서 공식 공개와 미확인 정보를 구분해 보고, 역할·무기로 필터링",
-                  "en": "Read the character database with official and unconfirmed entries kept apart, filtered by role and weapon",
-                  "zh-Hant": "在角色資料庫中分辨官方公開與未確認資訊，並依定位、武器篩選"
+                  "ko": "리딤 코드 센터에서 게임별 리딤 코드를 상태(공식 확인·사용 성공 제보·미검증·만료 확인 중·만료)와 만료일로 구분해 보고, 복사·바로 교환·사용 완료 기록",
+                  "en": "View each game's redeem codes in the Redeem Code Center by state (Official, User-reported success, Unverified, Checking expiry, Expired) and expiry date, with one-tap copy, redeem links and used marks",
+                  "zh-Hant": "在兌換碼中心依狀態（官方確認、使用者回報成功、待查證、到期確認中、已過期）與到期日查看各遊戲兌換碼，並可複製、一鍵兌換、記錄已使用"
                 },
                 {
-                  "ko": "피해 계산기에서 기본 피해·연사력·치명타·방어력·저항을 넣어 DPS와 TTK 비교",
-                  "en": "Compare DPS and time-to-kill in the damage calculator from base damage, fire rate, crit, defense and resistance",
-                  "zh-Hant": "在傷害計算器輸入基礎傷害、射速、暴擊、防禦與抗性，比較 DPS 與 TTK"
+                  "ko": "게임 캘린더에서 패치·점검·픽업 종료·리딤 코드 만료 일정을 한국 시간(KST)과 내 시간대로 확인하고 .ics·구글 캘린더로 내보내기",
+                  "en": "See patches, maintenance, banner ends and redeem-code expiry in KST and your own timezone in the Game Calendar, and export them to .ics or Google Calendar",
+                  "zh-Hant": "在遊戲行事曆以韓國時間（KST）與本地時間查看改版、維護、卡池結束與兌換碼到期行程，並匯出為 .ics／Google 行事曆"
                 },
                 {
-                  "ko": "지도 허브에서 구역·레이어로 마커를 걸러 보고 방문 표시를 브라우저에 저장",
-                  "en": "Filter markers by district and layer in the map hub, and keep visit marks in your browser",
-                  "zh-Hant": "在地圖中心依區域與層級篩選標記，並將造訪紀錄存於瀏覽器"
+                  "ko": "업데이트 피드에서 공식 공지에 기반한 패치·업데이트 타임라인을 게임별로 읽기",
+                  "en": "Read patch and update timelines based on official notices, per game, in the Update Feed",
+                  "zh-Hant": "在更新動態依遊戲閱讀以官方公告為基礎的改版與更新時間軸"
                 },
                 {
-                  "ko": "가이드에서 출시 전 준비물과 시스템을 순서대로 읽기",
-                  "en": "Read guides that walk through pre-launch preparation and game systems in order",
-                  "zh-Hant": "閱讀指南，依序了解上市前準備與遊戲系統"
+                  "ko": "MY NEXA에서 내 게임(★), 일일·주간 숙제, 보유 캐릭터·파티, 안 쓴 리딤 코드, 다가오는 일정을 이 브라우저에만 저장해 관리",
+                  "en": "Keep your games (★), daily and weekly quests, owned characters and parties, unused redeem codes and upcoming events in MY NEXA — saved in this browser only",
+                  "zh-Hant": "在 MY NEXA 管理我的遊戲（★）、每日／每週任務、持有角色與隊伍、未用兌換碼與即將到來的行程，紀錄僅儲存在本瀏覽器"
+                },
+                {
+                  "ko": "가이드에서 초보 육성·파티 조합·보스 공략·출시 전 체크리스트를 출처와 확인일과 함께 읽기",
+                  "en": "Read beginner progression, party building, boss strategies and pre-launch checklists in the guides, each with sources and verification dates",
+                  "zh-Hant": "在指南中閱讀新手養成、隊伍組合、首領攻略與上市前檢查清單，並附來源與查核日期"
                 }
               ]
             }

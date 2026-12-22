@@ -443,6 +443,76 @@
   html[data-theme="light"] .gtag[data-g="wuwa"] { color: #35449a; }
   html[data-theme="light"] .gtag[data-g="starrail"] { color: #5b3fa8; }
   html[data-theme="light"] .gtag[data-g="pokemon"] { color: #7a5c06; }
+
+  /* ===== 078 UX: 다음 미사용 1탭 액션 바 · 미사용만 토글 · 복귀 배너 · 모바일 칩 가로 스크롤 ===== */
+  .co-next {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px;
+    padding: 10px 18px; border-bottom: 1px solid var(--line);
+    background: linear-gradient(90deg, color-mix(in srgb, var(--gold) 12%, transparent), transparent 72%);
+  }
+  .co-next-label { font-size: 11.5px; font-weight: 800; letter-spacing: .02em; color: var(--text-3); white-space: nowrap; }
+  .co-next-code { font-family: var(--mono); font-size: 15px; font-weight: 800; letter-spacing: .04em; color: var(--gold-2); }
+  .co-next-code.co-next-done { color: var(--text); font-family: var(--font); letter-spacing: -.01em; }
+  .co-next-meta { min-width: 0; font-size: 12px; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .co-next-go {
+    margin-left: auto; display: inline-flex; align-items: center; justify-content: center; flex: none;
+    min-height: 36px; padding: 0 14px; border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--gold) 62%, transparent);
+    background: var(--gold-soft); color: var(--gold-2);
+    font-size: 12.5px; font-weight: 800; white-space: nowrap;
+    box-shadow: inset 0 -2px 0 var(--gold);
+  }
+  .co-next-go:hover { color: var(--text); }
+  .co-chip--toggle { flex: none; background: var(--panel-2); }
+  .co-chip--toggle[aria-pressed="true"] {
+    font-weight: 800; color: var(--gold-2);
+    background: linear-gradient(160deg, color-mix(in srgb, var(--gold) 30%, transparent), color-mix(in srgb, var(--gold) 13%, transparent));
+    border-color: color-mix(in srgb, var(--gold) 55%, transparent);
+    box-shadow: inset 0 -2px 0 var(--gold);
+  }
+  .co-return {
+    position: fixed; left: 50%; bottom: 78px; z-index: 121;
+    display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px;
+    width: max-content; max-width: min(94vw, 560px);
+    padding: 10px 14px; border-radius: 14px;
+    border: 1px solid var(--line-2); background: color-mix(in srgb, var(--panel) 96%, transparent);
+    color: var(--text); box-shadow: 0 18px 40px -18px rgba(0, 0, 0, .9);
+    backdrop-filter: blur(10px);
+    transform: translate(-50%, 14px); opacity: 0; pointer-events: none;
+    transition: opacity .18s ease, transform .18s ease;
+  }
+  .co-return.is-on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+  .co-return-text { min-width: 0; font-size: 12.5px; font-weight: 700; line-height: 1.5; }
+  .co-return-text b { font-family: var(--mono); color: var(--gold-2); }
+  .co-return-btn {
+    flex: none; display: inline-flex; align-items: center; justify-content: center;
+    min-height: 34px; padding: 0 12px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--panel-2); color: var(--text-2);
+    font-size: 12px; font-weight: 800; white-space: nowrap;
+  }
+  .co-return-btn.is-primary {
+    border-color: color-mix(in srgb, var(--gold) 62%, transparent);
+    background: var(--gold-soft); color: var(--gold-2);
+  }
+  .co-return-btn:hover { color: var(--text); }
+  @media (max-width: 640px) {
+    .co-toolbar { padding: 10px 12px; gap: 8px; }
+    .co-next { padding: 10px 12px; gap: 6px 8px; }
+    .co-next-meta { flex: 1 1 100%; order: 3; white-space: normal; }
+    .co-next-go { min-height: 44px; }
+    .co-chips {
+      flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch;
+      scrollbar-width: none; overscroll-behavior-x: contain;
+      gap: 5px; padding: 2px 2px 4px;
+    }
+    .co-chips::-webkit-scrollbar { display: none; }
+    .co-chip { flex: none; min-height: 44px; align-items: center; padding: 0 12px; font-size: 12px; }
+    .co-chip small { font-size: 11.5px; }
+    .co-chip--toggle { min-height: 44px; padding: 0 12px; }
+    .co-return { bottom: 70px; padding: 10px 12px; }
+    .co-return-btn { min-height: 44px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .co-return { transition: none !important; transform: translate(-50%, 0); } }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -520,8 +590,10 @@
           <small id="active-count">불러오는 중…</small>
           <span class="nx-sp">코드를 누르면 복사</span>
         </div>
+        <div class="co-next" id="co-next" aria-live="polite"></div>
         <div class="co-toolbar">
           <div class="co-chips" id="chips-active" role="group" aria-label="게임 필터"></div>
+          <button type="button" class="co-chip co-chip--toggle" id="co-unused-toggle" aria-pressed="false" title="사용 완료로 체크한 코드를 숨깁니다">미사용만</button>
           <div class="co-search">
             <input id="co-q" type="search" placeholder="코드·보상 검색" aria-label="코드 검색" autocomplete="off">
           </div>
@@ -737,6 +809,12 @@
   </div>
 </div>
 
+<div class="co-return" id="co-return" role="status" aria-live="polite" aria-hidden="true">
+  <span class="co-return-text" id="co-return-text"></span>
+  <button type="button" class="co-return-btn is-primary" id="co-return-used">사용 완료</button>
+  <button type="button" class="co-return-btn" id="co-return-close">닫기</button>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <footer class="foot">
@@ -888,11 +966,13 @@
   }
 
   /* ------------------------------------------------------------ 상태 */
-  var state = { tab: "active", game: "all", q: "", used: {}, favsOnly: false, usedRev: 0 };
+  var state = { tab: "active", game: "all", q: "", used: {}, favsOnly: false, usedRev: 0, unusedOnly: false, lastOpenedId: "", pendingRedeem: null };
   var LS_USED = CODE_DATA ? CODE_DATA.usedKey : "nexa:codes:used";
   var LS_THEME = "nexa:codes:theme";
   var LS_GAME = "nexa:codes:game";
   var LS_FAV_ON = "nexa:codes:fav";
+  var LS_UNUSED_ONLY = "nexa:codes:unusedonly";
+  var LS_PENDING = "nexa:codes:pending";
   /* MY NEXA 즐겨찾기 저장 키 — 홈의 ‘내 게임’ 필터와 같은 값을 읽습니다. */
   var LS_FAVS = "nexa:favs:v1";
   var GAME_SLUG = { silver: "silver-palace", genshin: "genshin", wuwa: "wuwa", starrail: "starrail", pokemon: "pokemon" };
@@ -1096,6 +1176,9 @@
   }
 
   /* ---------------------------------------------------------- 렌더 */
+  function isUsedId(c) { return !!state.used[c.g + ":" + c.code]; }
+  /* 078: ‘미사용만’ 토글 — 사용 완료로 체크한 카드를 목록에서 숨깁니다(기본 꺼짐). */
+  function matchesUnused(c) { return !state.unusedOnly || !isUsedId(c); }
   function matchesGame(c) { return inScope(c); }
   function matchesQuery(c) {
     if (!state.q) return true;
@@ -1108,6 +1191,9 @@
 
   function sortActive(a, b, now) {
     var t = now || new Date();
+    /* 078: 사용 완료(is-used) 코드는 같은 정렬에서도 목록 하단으로 정리합니다. */
+    var ua = isUsedId(a) ? 1 : 0, ub = isUsedId(b) ? 1 : 0;
+    if (ua !== ub) return ua - ub;
     var ra = STATE_RANK[codeState(a, t)], rb = STATE_RANK[codeState(b, t)];
     if (ra === undefined) ra = 9;
     if (rb === undefined) rb = 9;
@@ -1132,6 +1218,46 @@
   }
   function redeemAuto(g) { return !!(GAMES[g] && GAMES[g].redeemCodeParam); }
   function redeemLabelFor(g) { return redeemAuto(g) ? UI_TEXT.autoLabel : (UI_TEXT.manualLabel || (GAMES[g] && GAMES[g].redeemText) || ""); }
+
+  /* 078: 상단 1탭 액션 바 — 현재 게임/필터 범위에서 기한이 가장 임박한 미사용 공식 확인 코드를
+     맨 위에서 바로 열고(?code= 자동입력), 클릭 즉시 클립보드 복사 + 다음 미사용 코드로 넘어갑니다. */
+  function nextBarCandidates(now) {
+    if (!CODE_DATA || !CODE_DATA.getEligibleCodes) return [];
+    return CODE_DATA.getEligibleCodes(state.used, now || new Date()).filter(matchesGame);
+  }
+  function renderNextBar(now) {
+    var box = document.getElementById("co-next");
+    if (!box) return;
+    var t = now || new Date();
+    var items = nextBarCandidates(t);
+    var scopeTag = scopeOn() ? " · " + scopeLabel() : "";
+    if (!items.length) {
+      box.innerHTML = '<span class="co-next-label">다음 미사용' + esc(scopeTag) + '</span>' +
+        '<span class="co-next-code co-next-done">모두 사용 완료!</span>' +
+        '<span class="co-next-meta">' + (scopeOn() ? esc(scopeLabel()) + ' 범위에 ' : '') + '공식 확인 미사용 코드가 없습니다</span>';
+      return;
+    }
+    var pick = null;
+    for (var i = 0; i < items.length; i++) {
+      if ((items[i].code.g + ":" + items[i].code.code) !== state.lastOpenedId) { pick = items[i]; break; }
+    }
+    if (!pick) pick = items[0];
+    var c = pick.code, info = pick.info, id = c.g + ":" + c.code;
+    var auto = redeemAuto(c.g);
+    var reward = String(c.reward || "");
+    if (reward.length > 40) reward = reward.slice(0, 38) + "…";
+    var whenText = fmtEnds(c, info);
+    var noteText = (items.length === 1 && id === state.lastOpenedId ? "방금 연 코드 · " : "") + whenText;
+    box.innerHTML = '<span class="co-next-label">다음 미사용' + esc(scopeTag) + '</span>' +
+      '<span class="co-next-code mono" data-next-code="' + esc(c.code) + '">' + esc(c.code) + '</span>' +
+      '<span class="co-next-meta">' + esc(GAMES[c.g].label) + (reward ? " · " + esc(reward) : "") + " · " + esc(noteText) + '</span>' +
+      '<a class="co-next-go" href="' + esc(redeemHrefFor(c.g, c.code)) + '" target="_blank" rel="noopener nofollow"' +
+        ' data-redeem-game="' + esc(c.g) + '" data-redeem-code="' + esc(c.code) + '" data-redeem-id="' + esc(id) + '"' +
+        ' data-redeem-auto="' + (auto ? "1" : "0") + '" data-next-bar="1"' +
+        ' title="' + esc(auto ? UI_TEXT.autoTitle : UI_TEXT.manualTitle) + '"' +
+        ' aria-label="' + esc(redeemLabelFor(c.g) + " · 다음 미사용 · " + GAMES[c.g].label + " " + c.code) + '">' +
+        esc(redeemLabelFor(c.g)) + '</a>';
+  }
 
   function codeRow(c, expired, now) {
     var t = now || new Date();
@@ -1189,6 +1315,7 @@
     var countExpired = mode === "expired";
     function count(c) {
       if (countExpired) return true;
+      if (state.unusedOnly && isUsedId(c)) return false;
       return codeState(c) !== "expired";
     }
     var kept = list.filter(count);
@@ -1209,7 +1336,7 @@
      세야 합니다(예전에는 범위 적용 전 searched.length 를 넘겨 카드 0장에 ‘검색 결과 1개’가 떴습니다).
      게임 칩·★·사용 체크·탭 복귀 어느 경로로 다시 그려도 같은 값이 나오도록 인자 없이 매번 셉니다. */
   function activeCardCount(t) {
-    return liveLists(t).active.filter(matchesQuery).filter(matchesGame).length;
+    return liveLists(t).active.filter(matchesQuery).filter(matchesGame).filter(matchesUnused).length;
   }
   function updateActiveCount(now) {
     var t = now || new Date();
@@ -1233,13 +1360,16 @@
     var t = now || new Date();
     var live = liveLists(t).active;
     var searched = live.filter(matchesQuery);
-    var list = searched.filter(matchesGame).slice().sort(function (a, b) { return sortActive(a, b, t); });
+    var scoped = searched.filter(matchesGame);
+    var list = scoped.filter(matchesUnused).slice().sort(function (a, b) { return sortActive(a, b, t); });
     var box = document.getElementById("co-list");
     box.innerHTML = list.map(function (c) { return codeRow(c, false, t); }).join("");
     emptyCodes.hidden = list.length > 0;
     emptyCodes.textContent = state.favsOnly && !favGameCount()
       ? "내 즐겨찾기에 쿠폰 정보를 제공하는 게임이 없어요. ★ 내 즐겨찾기를 끄면 다른 게임도 볼 수 있어요."
-      : defaultEmptyMessage;
+      : (state.unusedOnly && scoped.length > 0
+        ? "미사용 코드가 없습니다. ‘미사용만’을 끄면 사용 완료한 코드도 볼 수 있습니다."
+        : defaultEmptyMessage);
 
     updateActiveCount(t);
     /* 칩 숫자 = 그 칩을 눌렀을 때 보이는 카드 수 — 검색어와 ★범위를 먼저 적용한 목록에서 셀니다. */
@@ -1414,6 +1544,7 @@
 
   function renderAllScoped(now) {
     var t = now || new Date();
+    renderNextBar(t);  /* 078: 다음 미사용 1탭 액션 바 */
     renderActive(t);   /* updateActiveCount·renderMeter 포함 */
     renderExpired(t);
     renderKpi(t);
@@ -1444,6 +1575,60 @@
       toastEl.textContent = "";
       toastActTimer = null;
     }, ms || 9000);
+  }
+
+  /* 078: 공식 교환 탭에 다녀오면(visibilitychange·focus·pageshow) 팝업 없이 슬림 배너로
+     ‘방금 연 {CODE}, 사용 완료할까요?’를 띄워 1탭 사용 완료 / 닫기를 고르게 합니다. */
+  var returnEl = document.getElementById("co-return");
+  var returnTextEl = document.getElementById("co-return-text");
+  var returnUsedBtn = document.getElementById("co-return-used");
+  var returnCloseBtn = document.getElementById("co-return-close");
+  function savePending(p) {
+    state.pendingRedeem = p || null;
+    try {
+      if (p) window.sessionStorage.setItem(LS_PENDING, JSON.stringify(p));
+      else window.sessionStorage.removeItem(LS_PENDING);
+    } catch (e) { /* sessionStorage 차단 시에도 이 탭 안에서는 state 로 유지 */ }
+  }
+  function loadPending() {
+    try {
+      var raw = window.sessionStorage.getItem(LS_PENDING);
+      if (!raw) return null;
+      var p = JSON.parse(raw);
+      if (p && p.id && p.code && (Date.now() - (p.at || 0)) < 30 * 60 * 1000) return p;
+    } catch (e) {}
+    return null;
+  }
+  function showReturnBanner() {
+    var p = state.pendingRedeem;
+    if (!p || !returnEl) return;
+    if (state.used[p.id]) { savePending(null); hideReturnBanner(); return; }
+    if (returnTextEl) {
+      returnTextEl.innerHTML = '방금 연 <b class="mono">' + esc(p.code) + '</b>, 사용 완료할까요?';
+    }
+    if (returnEl.classList && returnEl.classList.add) returnEl.classList.add("is-on");
+    if (returnEl.setAttribute) returnEl.setAttribute("aria-hidden", "false");
+  }
+  function hideReturnBanner() {
+    if (!returnEl) return;
+    if (returnEl.classList && returnEl.classList.remove) returnEl.classList.remove("is-on");
+    if (returnEl.setAttribute) returnEl.setAttribute("aria-hidden", "true");
+  }
+  if (returnUsedBtn && returnUsedBtn.addEventListener) {
+    returnUsedBtn.addEventListener("click", function () {
+      var p = state.pendingRedeem;
+      if (!p) return;
+      setUsedState(p.id, true);
+      savePending(null);
+      hideReturnBanner();
+      toast("사용 완료로 표시했어요 · " + p.code);
+    });
+  }
+  if (returnCloseBtn && returnCloseBtn.addEventListener) {
+    returnCloseBtn.addEventListener("click", function () {
+      savePending(null);
+      hideReturnBanner();
+    });
   }
 
   function copyFallback(text) {
@@ -1513,10 +1698,15 @@
       }
     }
     var now = new Date();
+    renderNextBar(now);
     updateActiveCount(now);
     renderKpi(now);
     renderMeter(now);
     renderSoon(now);
+    if (checked && state.pendingRedeem && state.pendingRedeem.id === id) {
+      savePending(null);
+      hideReturnBanner();
+    }
     if (typeof window.NexaSync !== "undefined" && window.NexaSync.emit) window.NexaSync.emit(LS_USED);
   }
 
@@ -1557,6 +1747,10 @@
     var label = (game && GAMES[game]) ? GAMES[game].label : "";
     writeClipboardSilent(code);
     showRedeemToast(game, code, id, autoFill, label);
+    /* 078: 새 탭으로 나간 뒤 돌아오면 복귀 배너를 띄우고, 상단 액션 바는 다음 미사용 코드로 넘어갑니다. */
+    savePending({ game: game, code: code, id: id, auto: autoFill, label: label, at: Date.now() });
+    state.lastOpenedId = id;
+    renderNextBar(new Date());
   });
 
   if (toastEl && toastEl.addEventListener) {
@@ -1660,6 +1854,7 @@
     state.used = {};
     state.usedRev++;
     var now = new Date();
+    renderNextBar(now);
     renderActive(now);
     renderExpired(now);
     renderKpi(now);
@@ -1770,6 +1965,21 @@
   var savedGame = readLS(LS_GAME);
   if (savedGame && (savedGame === "all" || GAMES[savedGame])) state.game = savedGame;
   state.favsOnly = readLS(LS_FAV_ON) === "1";
+  state.unusedOnly = readLS(LS_UNUSED_ONLY) === "1";
+  state.pendingRedeem = loadPending();
+
+  var unusedToggle = document.getElementById("co-unused-toggle");
+  if (unusedToggle) {
+    unusedToggle.setAttribute("aria-pressed", state.unusedOnly ? "true" : "false");
+    if (unusedToggle.addEventListener) {
+      unusedToggle.addEventListener("click", function () {
+        state.unusedOnly = !state.unusedOnly;
+        writeLS(LS_UNUSED_ONLY, state.unusedOnly ? "1" : "0");
+        unusedToggle.setAttribute("aria-pressed", state.unusedOnly ? "true" : "false");
+        renderActive(new Date());
+      });
+    }
+  }
 
   /* Home scope applies to this visit only. Preserve saved filters on direct entry. */
   var fromToday = /^#today-(favs|all)$/.test(window.location.hash);
@@ -1788,11 +1998,13 @@
 
   var startNow = new Date();
   renderKpi(startNow);
+  renderNextBar(startNow);
   renderActive(startNow);
   renderExpired(startNow);
   renderSoon(startNow);
   renderMeter(startNow);
   scheduleExpiryTimer(startNow);
+  if (state.pendingRedeem && !state.used[state.pendingRedeem.id]) showReturnBanner();
 
   var hash = (window.location.hash || "").replace("#", "");
   if (hash === "tab-expired") window.setTab("expired", true);
@@ -1832,6 +2044,11 @@
     var now = new Date();
     renderAllScoped(now);
     scheduleExpiryTimer(now);
+    var pending = state.pendingRedeem;
+    if (pending && !state.used[pending.id] && document.visibilityState !== "hidden" &&
+        document.hidden !== true) {
+      showReturnBanner();
+    }
   }
   document.addEventListener("visibilitychange", function () {
     if (document.visibilityState === "hidden" || document.hidden === true) return;
