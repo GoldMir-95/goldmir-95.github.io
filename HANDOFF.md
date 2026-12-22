@@ -1,5 +1,12 @@
 # HANDOFF.md — 다음 AI가 30초 안에 이어받는 문서
 
+## 2026-12-22 · 077 리딤코드 원클릭 자동입력 딥링크
+
+기준 `dae3747f` (integration/026-home-tools, 076 병합). 브랜치 `feat/077-redeem-oneclick-deeplink`.
+- `/codes/` 카드의 공식 교환 버튼을 ‘바로 교환 ↗’로 바꾸고 링크 `href` 에 `?code=` 를 넣었습니다(원신·스타레일·실버 팰리스 — 실제 공식 페이지에서 입력칸 자동 채움 확인). 클릭 시 클립보드에도 복사하고 하단 토스트에 1클릭 `사용 완료 / 되돌리기` 버튼을 띄웁니다. 명조·포켓몬 챔피언스는 웹 교환 페이지가 없어 `게임 내 입력` 그대로 + 클릭 복사만 합니다.
+- 공용 데이터 `site/static/js/nexa-shared-data.js`: `GAMES[*].redeemCodeParam` · `NEXA_CODES.redeemUrl(game, code)` 추가. 스타레일 공식 URL 은 **`https://hsr.hoyoverse.com/gift`** — `/ko/gift` 나 `/ko-kr/gift` 는 404 이므로 언어 경로를 붙이지 마세요(원신은 `/ko/gift`·`/en/gift`·`/zh-tw/gift` 지원). `/codes/` 는 한국어 단일 허브(`/ko/codes/`·`/en/codes/`·`/zh-hant/codes/` 없음).
+- 검증: build --clean · check_build 오류 0·경고 0 · run_js_tests 전체(077 포함) · tests/077 정적 35 · Playwright 42(1280·390, 오버플로 0·깨진 이미지 0·페이지 오류 0). dist/ 는 커밋하지 않음(CI 빌드).
+
 ## 2026-12-22 · 076 NEXA A안 「프리즘 넥서스」 로고 적용
 
 기준 075 병합 `553fb039` (integration/026-home-tools). 브랜치 `feat/076e-nexa-brand-logo`.
