@@ -1,5 +1,11 @@
 # BUGS.md — 알려진 이슈 · 함정 · 손대면 안 되는 것
 
+## 2026-12-22 · 077 리딤코드 공식 교환 URL 함정
+
+- 스타레일 공식 교환 페이지는 **언어 경로 없는 `https://hsr.hoyoverse.com/gift`** 만 살아 있다(2026-12-22 확인). `https://hsr.hoyoverse.com/ko/gift` 는 `/ko-kr/gift` 로 리다이렉트 후 404, `/en-us/gift` 도 404. 되돌리면 공식 교환 버튼이 깨진다.
+- 원신은 `genshin.hoyoverse.com/ko/gift`·`/en/gift`·`/zh-tw/gift` 에서 `?code=` 자동입력이 동작한다. `/zh-hant/gift` 는 존재하지 않는 경로(영문 홈으로 이동).
+- 실버 팰리스는 `silverpalace.elementagames.com/special/gift/?code=` 로 입력칸이 채워지고(대문자 자동 변환), 명조·포켓몬 챔피언스는 웹 교환 페이지가 없어 `?code=` 를 붙이면 안 된다.
+
 ## 2026-12-20 · 050 ARC 허브에서 확인한 남은 항목
 
 - 무기 자체 무게는 현재 위키 표 데이터에 없어 표시하지 않는다(Rascal 4.0·Hullcracker 7.0만 note에 있어 일관성 위해 제외). 전 무기 무게 출처를 확인하면 핵심 스펙에 추가할 것.
