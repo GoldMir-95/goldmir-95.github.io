@@ -1752,7 +1752,78 @@ class Site:
         leftover = re.findall(r"\{\{[A-Za-z_]+\}\}", out)
         if leftover:
             die(f"base.html에 채우지 못한 자리표시자가 있습니다: {sorted(set(leftover))}")
+        return self.oneflow_inject(out, lang, page, game)
+
+    # 070-E 전 화면 공통 한 화면 흐름을 붙이는 base.html 페이지(홈·게임 홈·게임 도구)
+    ONEFLOW_FULL_PAGES = {"hub", "home", "characters", "calculator", "map"}
+
+    def oneflow_inject(self, out: str, lang: str, page: str, game: "Game | None") -> str:
+        """070-E 전 화면 공통(하단 이동 바 · 내 게임 바 · 오늘 핵심)을 base.html 페이지에 이어 붙입니다.
+
+        템플릿 자리표시자를 늘리지 않고 완성된 HTML에만 끼워 넣어, 같은 시기에 열린
+        홈 개선(069-E, base.html)과 겹치지 않게 합니다.
+        홈 · 게임 홈 · 게임 도구 페이지는 3종 세트 전체, 가이드·정책 페이지는 하단 이동 바만 붙입니다.
+        """
+        css = f'<link rel="stylesheet" href="{self.asset_url("/assets/css/nexa-oneflow.css")}?v={self.build_id}">'
+        if css not in out and "</head>" in out:
+            out = out.replace("</head>", css + "\n</head>", 1)
+        # 하단 이동 바의 홈 링크가 언어 prefix(/ko/ · /en/ · /zh-hant/)를 지키도록 기준 경로만 전달합니다.
+        html_tag = re.search(r"<html\b[^>]*>", out)
+        if html_tag and "data-of-base=" not in html_tag.group(0):
+            tag = html_tag.group(0)
+            out = tag[:-1] + f' data-of-base="{esc(self.base_path)}">' + out[html_tag.end():]
+        if page in self.ONEFLOW_FULL_PAGES and '<main id="main">' in out:
+            mount = (
+                '<div class="of-stack of-universal nx-shell" id="of-top" data-of-universal '
+                f'data-page="{esc(page)}" data-lang="{esc(lang)}" data-game="{esc(game.slug if game else "")}">'
+                '</div>'
+            )
+            out = out.replace('<main id="main">', '<main id="main">\n' + mount, 1)
+            scripts = (
+                f'<script src="{self.asset_url("/assets/js/nexa-sync.js")}?v={self.build_id}"></script>\n'
+                f'<script src="{self.asset_url("/assets/js/nexa-shared-data.js")}?v={self.build_id}"></script>\n'
+                f'<script src="{self.asset_url("/assets/js/nexa-oneflow.js")}?v={self.build_id}"></script>\n'
+            )
+        else:
+            scripts = f'<script src="{self.asset_url("/assets/js/nexa-oneflow.js")}?v={self.build_id}"></script>\n'
+        if "</body>" in out:
+            out = out.replace("</body>", scripts + "</body>", 1)
         return out
+
+    def extra_oneflow(self, text: str, slug: str, lang: str) -> str:
+        """070-E 전 화면 공통 한 화면 흐름을 site/extra/ 독립 허브(codes · 게임 허브)에도 같은 모듈로 붙입니다.
+
+        calendar · feed · MY 는 068-E 때 자체 마크업(#of-top · #of-dock)과 nexa-oneflow 를 이미 쓰므로
+        그대로 둡니다. 원본 site/extra/ 파일은 건드리지 않고 빌드 결과(dist/)에만 넣습니다.
+        """
+        if "nexa-oneflow.js" in text or "</body>" not in text:
+            return text
+        if "nexa-oneflow.css" not in text and "</head>" in text:
+            text = text.replace(
+                "</head>",
+                '<link rel="stylesheet" href="{{BASE}}/assets/css/nexa-oneflow.css?v={{BUILD_ID}}">\n</head>', 1)
+        game = "" if slug == "codes" else slug
+        mount = (
+            '\n<div class="of-stack of-universal nx-shell" id="of-top" data-of-universal '
+            f'data-page="{esc(slug)}" data-lang="{esc(lang)}" data-game="{esc(game)}" data-base="{{{{BASE}}}}"></div>\n'
+        )
+        anchor = re.search(r'^([ \t]*)<div class="nx-shell nx-layout"', text, re.M)
+        if anchor:
+            text = text[:anchor.start()] + mount + text[anchor.start():]
+        else:
+            foot = re.search(r'^([ \t]*)<footer\b', text, re.M)
+            if foot:
+                text = text[:foot.start()] + mount + text[foot.start():]
+            else:
+                text = text.replace("</body>", mount + "</body>", 1)
+        add = ""
+        if "nexa-sync.js" not in text:
+            add += '<script src="{{BASE}}/assets/js/nexa-sync.js?v={{BUILD_ID}}"></script>\n'
+        if "nexa-shared-data.js" not in text:
+            add += '<script src="{{BASE}}/assets/js/nexa-shared-data.js?v={{BUILD_ID}}"></script>\n'
+        add += '<script src="{{BASE}}/assets/js/nexa-oneflow.js?v={{BUILD_ID}}"></script>\n'
+        text = text.replace("</body>", add + "</body>", 1)
+        return text
 
     def verify_tags(self) -> str:
         verification = self.config.get("verification", {}) or {}
@@ -5934,6 +6005,7 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
             if rel.endswith(".html"):
                 lang = EXTRA_APPS.get(rel.split("/")[0], {}).get("lang", lang)
                 text = self.extra_comments(text, lang)
+                text = self.extra_oneflow(text, rel.split("/")[0], lang)
             text = (text.replace("{{ORIGIN}}", self.origin)
                         .replace("{{BASE}}", self.base_path)
                         .replace("{{SITE_NAME}}", self.site_name)
