@@ -1,5 +1,15 @@
 # HANDOFF.md — 다음 AI가 30초 안에 이어받는 문서
 
+## 2026-12-22 · 080 UX/UI 브랜드 일관성 · /my/↔/codes/ 만료 제보 동기화
+
+기준 `8f654b5c` (integration/026-home-tools, 079 병합). 브랜치 `feat/080-uxui-brand-polish`.
+- **프리즘 토큰**: `nexa-chrome.css` `:root` `--nx-prism-cyan/blue/violet/ring/grad`(다크 `#38BDF8/#3B82F6/#818CF8`, `html[data-theme="light"]`는 `#0C4A6E/#1D4ED8/#4F46E5`, ring `#0369A1`), 공용 `:where(...):focus-visible`와 헤더 포커스 링이 `var(--nx-prism-ring)`.
+- **다크 홈**: `nexa-home-dark.css` 080 블록 — `.nx-top.nh-top::after` 1px 프리즘 보더, `.nh-tabs [role=tab][aria-selected=true]`·`.nh-cta`·검색 포커스·`:focus-visible` 프리즘. `#0B0D12`·4섹션·076 로고 유지.
+- **`/codes/`**: `codeRow`에서 `src-tag`를 `.co-fresh` 줄로 옮겨 `.co-top`을 게임·상태·D-day 한 줄로(`.dday { margin-left:auto }`). `.co-next::before` 프리즘 엣지, `.co-next-go`·`.redeem-link` 프리즘 CTA(44px), `.co-chip[aria-pressed=true]` 프리즘. 빈 상태 `renderActive`가 `#co-empty` 안에 `.co-empty-msg`+`#co-reset-filter[data-co-reset-filter="1"]`를 그리고 `resetCodeFilters()`(게임 all·q ""·미사용만 off·★ off·`?game=` 제거)를 실행, `__NEXACODES__.resetFilters` 노출.
+- **`/my/`**: `state.codesReported`+`loadCodesReported()`(`NEXA_CODES.loadReportedExpired` 재사용) — `getEligibleCodes/getCodesByStatus/unusedList/summarize` 호출부 전부에 `reportedMap` 전달, `recomputeForNow()`에서 재로드, `window.addEventListener("storage")`로 `nexa:codes:reportedExpired` 직접 수신(NexaSync WATCHED 9키는 그대로). 노출 `__NEXAMY__.getCodesReported/unusedCodesCount/codeSummary`. `nexa-oneflow.js` `todayCoupons`도 `NEXA_CODES.loadReportedExpired()`로 만료 제보 코드를 제외.
+- **oneflow/calendar/feed**: `nexa-oneflow.css` 활성 세그먼트·포커스 프리즘, calendar `.ev-gcal`/`.next-gcal`/`.gbtn[aria-pressed=true]`, feed `.fd-chip`/`.fd-fav`/`.fd-read-btn`·`@media (max-width:520px)` 1열 카드(날짜·배지 겹침 수정)·`.fd-g`/`.fd-foot` 링크 44px.
+- 검증: build --clean · check_build 오류 0·경고 0 · run_js_tests 전체 · 079 정적 62/e2e 106 · 078 정적 55/e2e 77 · 077 정적 35/e2e 42 · 076 100 · 074e 164 · 034e e2e · 064f 0 failed · tests/080 신규. 로컬 Playwright는 `LD_LIBRARY_PATH=/workspace/.deblibs/root/usr/lib/x86_64-linux-gnu FONTCONFIG_PATH=/workspace/.deblibs/root/etc/fonts` 필요.
+
 ## 2026-12-22 · 079 UX 2차 개선 + ‘만료됨’ 제보·원신 만료 확정
 
 기준 `2296b841` (integration/026-home-tools, 078 병합). 브랜치 `feat/079-ux-polish-round2`.

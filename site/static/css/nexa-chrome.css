@@ -741,7 +741,7 @@ body[data-page="hub"] .nx-top:not(.is-scrolled) .nx-search-btn { display: none; 
 .nx-mega-btn:focus-visible,
 .nx-lang a:focus-visible,
 .nx-games a:focus-visible {
-  outline: 2px solid var(--gold, var(--accent));
+  outline: 2px solid var(--nx-prism-ring, #38BDF8);
   outline-offset: 2px;
 }
 
@@ -794,7 +794,7 @@ body[data-page="hub"] .nx-top:not(.is-scrolled) .nx-search-btn { display: none; 
 
 /* 045-B 공통 UX: 터치 영역·가독성·대비·포커스 (감사 notes-b 적용) */
 :where(a, button, input, select, textarea, [tabindex]):focus-visible {
-  outline: 2px solid var(--gold, var(--accent));
+  outline: 2px solid var(--nx-prism-ring, #38BDF8);
   outline-offset: 2px;
 }
 .nx-skip:focus { min-height: 44px; display: inline-flex; align-items: center; }
@@ -921,11 +921,26 @@ pre { max-width: 100%; overflow-x: auto; }
   --nx-radius-sm: 12px;
   --nx-shadow-card: 0 1px 0 rgba(255, 255, 255, .04) inset, 0 14px 34px -22px rgba(0, 0, 0, .65);
   --nx-shadow-lift: 0 1px 0 rgba(255, 255, 255, .05) inset, 0 18px 38px -20px rgba(0, 0, 0, .7);
+  /* 080: 076 A안 「프리즘 넥서스」 로고 팔레트 — 시안 · 블루 · 바이올렛을
+     공용 브랜드 포인트(포커스 링·활성 필터·주요 CTA)로만 절제해 씁니다. */
+  --nx-prism-cyan: #38BDF8;      /* 다크 배경 대비 9.6:1 */
+  --nx-prism-blue: #3B82F6;
+  --nx-prism-violet: #818CF8;
+  --nx-prism-ring: #38BDF8;
+  --nx-prism-ink: #7DD3FC;       /* 프리즘 틴트 위 소형 글자 — 5.3:1 이상 */
+  --nx-prism-grad: linear-gradient(90deg, #38BDF8 0%, #3B82F6 52%, #818CF8 100%);
 }
 html[data-theme="light"] {
   color-scheme: light;
   --nx-shadow-card: 0 1px 2px rgba(15, 23, 42, .04), 0 12px 28px -20px rgba(15, 23, 42, .16);
   --nx-shadow-lift: 0 2px 4px rgba(15, 23, 42, .05), 0 18px 36px -20px rgba(15, 23, 42, .2);
+  /* 080: 라이트 배경(흰색·#f5faf8)과 프리즘 틴트 위에서도 WCAG AA 대비를 지키는 짙은 프리즘 값 */
+  --nx-prism-cyan: #0C4A6E;      /* 흰 배경 9.5:1 · 프리즘 틴트 위 5.9:1 */
+  --nx-prism-blue: #1D4ED8;      /* 흰 배경 6.7:1 */
+  --nx-prism-violet: #4F46E5;    /* 흰 배경 6.3:1 */
+  --nx-prism-ring: #0369A1;      /* 포커스 링(비텍스트) 흰 배경 5.9:1 */
+  --nx-prism-ink: #0C4A6E;       /* 프리즘 틴트 위 소형 글자 — 5.9:1 */
+  --nx-prism-grad: linear-gradient(90deg, #0284C7 0%, #2563EB 52%, #6366F1 100%);
 }
 ::selection { background: color-mix(in srgb, var(--gold, var(--accent, #888)) 38%, transparent); }
 
