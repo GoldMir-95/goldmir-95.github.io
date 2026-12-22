@@ -2334,9 +2334,9 @@
       "zh-Hant": "鳴潮"
     },
     "hub.wuwa.release": {
-      "ko": "버전 3.8 기준",
-      "en": "Based on Version 3.8",
-      "zh-Hant": "資料依據 3.8 版本"
+      "ko": "4.0 개막 · 티어 3.8 기준",
+      "en": "Version 4.0 live · tiers based on 3.8",
+      "zh-Hant": "4.0 已開服 · 梯度依據 3.8"
     },
     "hub.wuwa.card": {
       "ko": "공명자 61명 도감·티어 · 역경의 탑 파티 빌더 · 리딤 코드",

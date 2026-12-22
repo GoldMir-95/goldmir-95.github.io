@@ -41,7 +41,6 @@
      상태는 아래 classifyCodeStatus 로 파생하므로 별도 상태 필드를 중복 저장하지 않습니다.
      (2026-12-21 재확인 기준 참고: 활성 43건 = 공식 확인 20 · 성공 제보 1 · 미검증 15 · 만료 확인 중 7 · 만료 0. 064-F: GS73XANLRT·GS73XANALH·QIZSPTZEZGVG·IVYY6F3FI6ZM·2BJ64QRZ7RT8(원신)·DVME2MOHOQJT(명조, 판정 갈림) 미검증/확인 중으로 등록) */
   var ACTIVE = [
-    {"g": "silver", "label": "실버 팰리스", "code": "SILVERPALACE1214", "reward": "리액터 결정 1,600 · 온스 30,000 · 〈만물 연구〉 입문편 40 · 음모의 종이 책갈피 40 · 본능의 비밀 상자 10 · 표준 중합 원액 4 · 런칭 장비 3종", "s": "official", "expireAt": "2026-12-22T00:59", "ends": "2026-12-22T00:59", "note": "엘리멘타 정식 출시 프리뷰(12-05) 발표 · 12-14 출시 후부터 · 캐릭터당 1회 · 원문 표기 12-21 23:59(UTC+8) · 12-21 확인(추적기 목록 대조)", "src": "https://silverpalace.elementagames.com/ko-kr/news"},
     {"g": "silver", "label": "실버 팰리스", "code": "JPOOH", "reward": "온스 20,000 · 〈만물 연구〉 확장편 2 · 재연의 도금 책갈피 2", "s": "reported", "report": "success", "ends": "", "note": "GamesRadar+(12-15)·게임트렌드가 ‘동작 확인’으로 소개 · 아시아 서버 교환 사례 · 엘리멘타 공식 발표는 없음 · 12-21 확인(추적기 목록 대조)", "src": "https://www.gamesradar.com/games/action-rpg/silver-palace-codes/"},
     {"g": "silver", "label": "실버 팰리스", "code": "SP1214", "reward": "온스 20,000 · 〈만물 연구〉 확장편 2 · 재연의 도금 책갈피 2", "s": "reported", "ends": "", "note": "매체 보도만 된 코드 · 공식 발표·직접 사용 확인 없음 · 서버에 따라 막힐 수 있음 · 12-21 확인(추적기 목록 대조)", "src": "https://gametrends.co.kr/silver-palace-codes/"},
     {"g": "silver", "label": "실버 팰리스", "code": "SP777", "reward": "온스 20,000 · 〈만물 연구〉 확장편 2 · 재연의 도금 책갈피 2", "s": "reported", "ends": "", "note": "매체 보도만 된 코드 · 공식 발표 없음 · 12-21 확인(추적기 목록 대조)", "src": "https://gametrends.co.kr/silver-palace-codes/"},
@@ -88,6 +87,7 @@
 
   /* 만료 확정 기록(참고용). 상태 판정은 classifyCodeStatus 가 s:"dead"·기한 경과로 계산합니다. */
   var EXPIRED = [
+    {"g": "silver", "label": "실버 팰리스", "code": "SILVERPALACE1214", "reward": "리액터 결정 1,600 · 온스 30,000 · 〈만물 연구〉 입문편 40 · 음모의 종이 책갈피 40 · 본능의 비밀 상자 10 · 표준 중합 원액 4 · 런칭 장비 3종", "s": "dead", "expireAt": "2026-12-22T00:59", "ends": "2026-12-22T00:59", "note": "엘리멘타 정식 출시 프리뷰(12-05) 발표 · 12-14 출시 후부터 · 캐릭터당 1회 · 원문 표기 12-21 23:59(UTC+8) · 12-21 확인(추적기 목록 대조) · 2026-12-22 자동 강등(만료일 경과)", "src": "https://silverpalace.elementagames.com/ko-kr/news"},
     {"g": "genshin", "label": "원신", "code": "AZHG3SKV31LU", "reward": "모라·요리 계열(보상 표기 갈림)", "s": "dead", "expireDate": "2026-12-16", "ends": "2026-12-16", "note": "12-15~12-16에만 목록에서 확인되고 이후 사라짐 · 064-F에서 만료 기록으로 이동", "src": "https://dogdrip.com/coupon/genshin"},
     {"g": "starrail", "label": "스타레일", "code": "2026HYFXOXO", "reward": "성옥 60", "s": "dead", "expireAt": "2026-12-18T00:59", "ends": "2026-12-18T00:59", "note": "12-11 공개 · 공식 표기 \"Valid until December 17, 2026, at 23:59 (UTC+8)\" → 한국 시간 12-18 00:59 · 일부 계정 오류 제보가 있었음 · 2026-12-20 재확인 기준 만료 확정", "src": "https://www.hoyolab.com/article/47760658"},
     {"g": "starrail", "label": "스타레일", "code": "REDVELVETFR1", "reward": "성옥 60", "s": "dead", "expireAt": "2026-12-18T00:59", "ends": "2026-12-18T00:59", "note": "12-11 공개 · 공식 표기 12-17 23:59(UTC+8) → 한국 시간 12-18 00:59 · 2026HYFXOXO와 같은 묶음 · 2026-12-20 재확인 기준 만료 확정", "src": "https://www.hoyolab.com/article/47760658"},

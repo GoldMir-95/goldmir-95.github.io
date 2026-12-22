@@ -67,8 +67,9 @@ check("증강 등급 칩+이유 첫 문장", all(s in lol for s in (
 check("카운터 상성 바(평가 점수 차이·편집 명시)", all(s in lol for s in (
     "function d68CounterBar", "ct-bar", "바 = NEXA 평가 점수 차이(편집)",
     "상성 바는 두 챔피언의 NEXA 평가 점수 차이")))
-check("보정 양방향 바(미확인 유지·±20 스케일)", all(s in lol for s in (
-    "function d68ModRow", "d68-dbar", "c.mod.dealt || '미확인'", "바는 ±20 기준")))
+check("보정 양방향 바(데이터 없으면 숨김·±20 스케일, 074-B)", all(s in lol for s in (
+    "function d68ModRow", "d68-dbar", "d68ModRow('가하는 피해', c.mod.dealt, false)", "바는 ±20 기준"))
+    and ">보정 미확인<" not in lol)
 check("편집 추천·실경기 아님 명시 유지", all(s in lol for s in (
     "패치 26.24 기준 NEXA 편집 추천이며 실경기 승률이 아닙니다",
     "실경기 승률·표본 아님")))
