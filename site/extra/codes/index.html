@@ -663,6 +663,124 @@
     /* 복귀 배너(#co-return)가 뜨면 배너 위로 (토스트가 함께 떠도 겹치지 않는 높이) */
     body:has(#co-return.is-on) .codes-top.nx-back-top { bottom: calc(230px + env(safe-area-inset-bottom, 0px)); }
   }
+
+  /* ===== 085-A /codes/ 알약·중복 대수술 — 카운트 1곳(요약 바) · 카드 알약 2개 · 타입 하한 12px ===== */
+  /* 1) 히어로 압축: 제목 + 두 줄 소개(클램프 해제) + 접힌 기준 1개 */
+  section.nx-strip.codes-hero > .nx-strip-inner { padding-block: 10px 8px; gap: 0; }
+  section.nx-strip.codes-hero h1 { margin-top: 0; font-size: 22px; }
+  section.nx-strip.codes-hero .nx-lede {
+    display: block; -webkit-line-clamp: unset; overflow: visible; max-width: none;
+    margin-top: 4px; font-size: 13.5px; line-height: 1.5;
+  }
+  section.nx-strip.codes-hero .co-more { margin-top: 8px; }
+  body .co-more > summary { padding: 6px 12px; border-radius: 10px; font-size: 12.5px; }
+  body .co-more > p { font-size: 13px; }
+  body .co-more > p.nx-note { font-size: 12.5px; }
+  @media (max-width: 640px) {
+    section.nx-strip.codes-hero > .nx-strip-inner { padding-block: 8px 6px; }
+    section.nx-strip.codes-hero h1 { font-size: 20px; }
+  }
+
+  /* 2) 카운트 요약 바 — 활성·미사용·7일 내 만료·점검 시각을 이 한 곳에만 */
+  body .co-summary {
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px;
+    padding: 8px 16px; border-bottom: 1px solid var(--line);
+    background: color-mix(in srgb, var(--gold-soft) 55%, transparent);
+    font-size: 13px; color: var(--text-2);
+  }
+  body .co-summary .co-sum-item { display: inline-flex; align-items: baseline; gap: 4px; }
+  body .co-summary b {
+    font-family: var(--mono); font-variant-numeric: tabular-nums;
+    font-size: 15px; font-weight: 800; color: var(--gold-2); margin-right: 2px;
+  }
+  body .co-summary span[id$="-label"] { font-size: 12.5px; color: var(--text-2); }
+  body .co-summary .co-sum-sep { color: var(--text-3); }
+  body .co-summary .co-sum-time { font-size: 12.5px; color: var(--text-3); }
+  body .co-summary .co-sum-note { flex: 1 1 100%; margin: 4px 0 0; font-size: 12.5px; color: var(--text-3); }
+  body .nx-ch small#active-count { font-size: 12.5px; }
+
+  /* 3) 도구 막대: 칩 한 줄(390px 가로 스크롤) + 미사용만·검색 한 줄 */
+  body .co-toolbar { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 8px 12px; }
+  body .co-toolbar .co-toolbar-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  body .co-toolbar .co-search { margin-left: 0; flex: 1 1 auto; max-width: none; min-width: 0; }
+  body .co-toolbar .co-chip { font-size: 12.5px; }
+  body .co-toolbar .co-chip small { font-size: 12px; }
+  body .co-toolbar .co-chip--toggle { flex: none; }
+
+  /* 4) 카드: 위계 3층 — ① 게임·상태 … D-day ② 코드·보상 ③ 하단 액션(주 1개·보조 2개) */
+  body .co-list { gap: 10px; }
+  body .co { padding: 13px 14px 10px; border-radius: 14px; }
+  body .co .co-top { gap: 6px; }
+  body .co .co-top .gtag { padding: 1px 8px; font-size: 12.5px; }
+  body .co .co-top .co-badge { padding: 1px 8px; font-size: 12.5px; }
+  body .co .co-top .dday {
+    border: 0; background: none; padding: 0; border-radius: 0;
+    font-size: 12.5px; font-weight: 800; letter-spacing: 0; color: var(--text-2);
+  }
+  body .co .co-top .dday[data-u="soon"] { color: var(--amber); }
+  body .co .co-top .dday[data-u="urgent"] { color: var(--rose); }
+  body .co .code-btn { margin-top: 9px; padding: 11px 13px; border-radius: 11px; font-size: 16.5px; }
+  body .co .code-btn .cp { font-size: 13px; }
+  body .co .co-data { margin-top: 10px; font-size: 13.5px; line-height: 1.55; }
+  body .co .co-note { margin-top: 3px; font-size: 12.5px; line-height: 1.6; color: var(--text-3); }
+  body .co .co-fresh {
+    margin-top: 8px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px;
+    font-size: 12.5px;
+  }
+  body .co .co-fresh .src-tag { font-size: 12.5px; font-weight: 700; color: var(--text-2); }
+  body .co .co-fresh .src-tag .co-src-a { color: var(--text-2); font-weight: 700; }
+  body .co .co-fresh .src-tag .co-src-b { color: var(--text-3); font-weight: 600; }
+  body .co .co-fresh .fresh {
+    border: 0; background: none; padding: 0; border-radius: 0;
+    font-size: 12.5px; font-weight: 600; color: var(--text-3);
+  }
+  body .co .co-fresh .fresh[data-state="stale"] { color: var(--amber); }
+  body .co .co-fresh .fresh-link, body .co .co-fresh .fresh-missing {
+    border-radius: 8px; padding: 1px 7px; font-size: 12px;
+  }
+  body .co .co-foot { margin-top: 6px; gap: 4px 10px; font-size: 12.5px; }
+  body .co .co-foot .used-toggle { font-size: 12.5px; color: var(--text-2); }
+  body .co .co-foot .co-expired-btn {
+    border: 0; background: transparent; padding: 0 6px; border-radius: 8px;
+    color: var(--text-3); font-size: 12.5px; font-weight: 700;
+    text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 3px;
+  }
+  body .co .co-foot .co-expired-btn:hover { border: 0; background: transparent; color: var(--rose); }
+  body .co .co-foot .redeem-link {
+    display: inline-flex; align-items: center; min-height: 44px;
+    border-radius: 10px; padding: 0 14px; font-size: 13px;
+  }
+  body .co .co-dead-tag, body .co .co-restore-btn, body .co .co-report-link { font-size: 12.5px; }
+
+  /* 5) 다음 미사용 바 · 탭 · 나머지 메타 타입 하한 12px */
+  body .nx-ch { padding: 8px 16px; }
+  body .co-next { padding: 8px 16px; }
+  body .co-next .co-next-cap { font-size: 12.5px; font-weight: 800; letter-spacing: .01em; color: var(--text-2); white-space: nowrap; }
+  body .co-next .co-next-what { min-width: 0; font-size: 12.5px; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  @media (max-width: 640px) {
+    body .co-next .co-next-what { flex: 1 1 100%; order: 3; white-space: normal; }
+  }
+  body .co-next .co-next-go { border-radius: 12px; }
+  body .nx-tabs .nx-tab small { font-size: 12px; }
+  body .nx-tabbar .nx-tabbar-meta { font-size: 12px; }
+  body .nx-ch .nx-sp { font-size: 12.5px; }
+  body .co-expired-note, body .dead-group summary small, body .how .how-foot,
+  body .how ol, body .rail-num span, body .rail-list li, body .rail-list li b,
+  body .rail-list li.rail-all, body .rail-src, body .foot-brand, body .foot-note,
+  body .foot-links, body .co-empty, body .toast, body .toast-act,
+  body .co-return-text, body .co-return-btn, body .co-mbtn,
+  body .co-reset-filter { font-size: 13px; }
+  body .nx-reset { font-size: 12.5px; border-radius: 10px; }
+  body .nx-meter b { font-size: 12.5px; }
+  body .nx-linklist a .nx-sp { font-size: 12px; }
+  body .prerender-summary .nx-ch small { font-size: 12.5px; }
+  body .co-return .co-return-btn { border-radius: 10px; }
+  body .co-summary .co-sum-h { display: inline-block; margin: 0 2px 0 0; font-size: 15px; font-weight: 800; letter-spacing: -.01em; color: var(--text); }
+  body .dead-group summary { font-size: 13.5px; }
+  body .co-modal-card h3 { font-size: 16px; }
+  body .co-modal-card p { font-size: 13px; }
+  body .nx-ch h2 { font-size: 15px; }
+  body .co-empty-msg { font-size: 13.5px; }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -681,7 +799,7 @@
     </a>
     {{NAV}}
     <div class="nx-utils">
-      <span class="nx-chip nx-chip--data" id="live-chip">활성 0</span>
+      <span class="nx-chip nx-chip--data" id="live-chip" hidden></span>
       <button type="button" class="nx-icon-btn nx-nav-toggle" data-nx-nav-toggle
               aria-expanded="false" aria-controls="nx-games" aria-label="메뉴"><span aria-hidden="true"></span></button>
       <button type="button" class="nx-icon-btn" id="theme-btn" onclick="toggleTheme()" aria-label="어두운 테마로 전환">◐</button>
@@ -696,36 +814,43 @@
       <button type="button" class="nx-tab" role="tab" id="tab-expired" aria-selected="false" aria-controls="panel-expired" onclick="setTab('expired')">만료 코드 <small id="tab-n-expired">0</small></button>
       <button type="button" class="nx-tab" role="tab" id="tab-howto" aria-selected="false" aria-controls="panel-howto" onclick="setTab('howto')">입력 방법 <small>5종</small></button>
     </div>
-    <span class="nx-tabbar-meta is-text mono">KST · 2026-12-21 16:00 확인</span>
   </div>
 </div>
 
-<section class="nx-strip">
+<section class="nx-strip codes-hero">
   <div class="nx-shell nx-strip-inner">
     <div>
-      <p class="nx-eyebrow">NEXA TOOL · REDEEM CODE CENTER</p>
       <h1>통합 <em>리딤 코드 센터</em></h1>
-      <p class="nx-lede">게임 5종 리딤 코드 한곳에 — <b>코드를 누르면 복사</b>되고, 원신·스타레일·실버 팰리스는 <b>‘바로 교환 ↗’</b>을 누르면 코드가 미리 채워진 공식 교환 페이지가 열려 <b>리딤 확인만</b> 누르면 됩니다.</p>
+      <p class="nx-lede">게임 5종 리딤 코드 한곳에 — <b>코드를 누르면 복사</b>되고, <b>‘바로 교환 ↗’</b>은 코드가 채워진 공식 교환 페이지를 열어요.</p>
       <details class="co-more">
-        <summary>자세히 · 표시 기준과 집계</summary>
+        <summary>표시 기준 · 집계 · 상태 규칙 자세히</summary>
         <p>사용 완료를 체크하면 이 브라우저에 기록이 남습니다. 공식 채널로 확인된 코드와 제보만 된 코드를 구분해 표시합니다. 전체 페이지 점검 시각은 2026년 12월 21일 16:00(한국 시간)이고, 개별 코드의 ‘기준일’은 각 코드 메모에 적힌 마지막 확인·공개 날짜(메모에 날짜가 없으면 전체 점검 시각)를 따릅니다. 기준일에서 7일이 지나면 ‘확인 필요’로 표시하고, 데이터에 있는 공식 URL만 공식 링크로 연결합니다(공식 URL이 없으면 ‘공식 링크 없음(확인 필요)’이라고 적습니다).</p>
-        <div class="nx-kpis">
-          <div><b id="kpi-active">0</b><span id="kpi-active-label">활성 코드</span></div>
-          <div><b id="kpi-unused">0/0</b><span id="kpi-unused-label">미사용 코드 (공식 확인 기준)</span></div>
-          <div><b>5</b><span>게임</span></div>
-          <div><b id="kpi-soon">0</b><span id="kpi-soon-label">7일 내 만료</span></div>
-          <div><b>2026-12-21 16:00</b><span>전체 점검 시각 (KST)</span></div>
-        </div>
-        <p class="nx-note" id="kpi-scope-note" hidden></p>
+        <p class="nx-note" style="margin-top:8px">
+          리딤 코드는 <b>공식 확인 · 사용 성공 제보 · 미검증 · 만료 확인 중 · 만료</b> 다섯 상태로 나눠 표시합니다.
+          <b>미사용 코드 개수(기본 집계)에는 공식 공지에서 확인했고 기한 내인 ‘공식 확인’ 코드 중 아직 사용 완료로 체크하지 않은 것만</b> 셉니다.
+          사용 성공 제보는 별도 분류로 보여 주고, 미검증·만료 확인 중 코드는 기본 집계에서 제외하되 참고용으로 목록에 함께 표시합니다.
+          <span id="state-counts">상태별 개수를 계산하는 중…</span>
+          공식 확인 코드라도 서버·계정·선착순·기간 등 사용 조건에 따라 실제 교환이 불가능할 수 있으므로, 입력 결과는 게임 안에서 확인해 주세요.
+          코드는 계정(캐릭터)당 1회만 쓸 수 있고, 만료일이 적히지 않은 코드도 예고 없이 닫힐 수 있습니다.
+        </p>
+        <p class="nx-note" style="margin-top:8px">
+          <b>만료 표기 규칙</b> — 정확한 시각이 공지된 코드만 <b>“12시간 36분 남음”</b>처럼 시간을 셉니다.
+          날짜만 공지된 코드는 <b>“YYYY-MM-DD 만료 예정 · 시각 미공지”</b>(당일·전날은 “오늘·내일 만료 예정 · 시각 미공지”),
+          만료일이 확인되지 않은 코드는 <b>“만료일 미정”</b>, 일부 사용자 오류 제보가 있는 코드는 <b>“사용 가능 여부 확인 중”</b>으로 표시합니다.
+          <b>‘사용 완료’와 ‘만료됨’의 차이</b> — <b>사용 완료</b>는 내 계정에서 이미 썼다는 개인 기록(이 브라우저에만 저장)이고,
+          <b>만료됨</b>은 코드 자체가 죽어 아무도 교환할 수 없다는 표시입니다. 카드·토스트·복귀 배너의 <b>만료됨</b>을 누르면
+          이 브라우저의 <code>nexa:codes:reportedExpired</code>에 저장되어 활성 목록·다음 미사용 바·미사용 수치에서 즉시 빠지고
+          만료 코드 탭 하단에 <b>만료됨 · 내가 제보</b>로 남으며 <b>되돌리기</b>로 되돌릴 수 있습니다.
+          같은 토스트의 <b>GitHub 제보</b> 링크는 코드명이 채워진 이슈 작성 화면을 열어 운영 데이터에도 반영을 요청할 수 있습니다.
+          이 페이지의 미사용 수치는 <a href="{{BASE}}/my/" style="text-decoration:underline">MY NEXA</a> 대시보드와 같은 데이터·같은 저장 키를 쓰므로 항상 같습니다.
+          <b>활성 코드</b> 수는 만료가 확정된 코드를 빼고 센 수이며, 사용 완료 체크로는 줄지 않습니다.
+          화면을 열 때·탭으로 돌아올 때·페이지를 열어둔 채 기한이 지나는 순간(타이머)마다 <b>지금 시각으로 다시 판정</b>하므로, 기한이 지난 코드는 활성 목록·개수·탭에서 자동으로 빠져 <b>만료 코드 탭에 한 번만</b> 남습니다(목록에서 지우지 않고 참고용으로 보관).
+          확인 중·만료일 미정 코드는 임의로 만료 처리하지 않고 그대로 둡니다.
+          <b>★ 내 즐겨찾기</b>를 누르면 <a href="{{BASE}}/my/" style="text-decoration:underline">MY NEXA</a>에서 담은 게임만 골라 홈 화면의 ‘내 게임’ 수치와 같은 범위로 볼 수 있습니다.
+          범위를 고르면 아래에 전체 5게임 기준 수치를 함께 적어, 어느 쪽이 전체인지 항상 구분됩니다.
+        </p>
       </details>
     </div>
-    <ul class="nx-strip-art" aria-label="게임별 활성 코드 수">
-      <li><b id="art-silver">0</b>실버 팰리스</li>
-      <li><b id="art-genshin">0</b>원신</li>
-      <li><b id="art-wuwa">0</b>명조</li>
-      <li><b id="art-starrail">0</b>스타레일</li>
-      <li><b id="art-pokemon">0</b>포켓몬</li>
-    </ul>
   </div>
 </section>
 
@@ -735,20 +860,28 @@
     <!-- ===================== 활성 코드 ===================== -->
     <section class="nx-panel" id="panel-active" role="tabpanel" aria-labelledby="tab-active">
       <div class="nx-card">
-        <div class="nx-ch">
-          <h2>리딤 코드 목록</h2>
-          <small id="active-count">불러오는 중…</small>
-          <span class="nx-sp">코드를 누르면 복사</span>
+        <div class="co-summary" id="co-summary" aria-label="활성 코드 요약">
+          <h2 class="co-sum-h">리딤 코드</h2>
+          <small id="active-count" hidden></small>
+          <span class="co-sum-item"><b id="kpi-active">0</b><span id="kpi-active-label">활성 코드</span></span>
+          <span class="co-sum-sep" aria-hidden="true">·</span>
+          <span class="co-sum-item"><b id="kpi-unused">0/0</b><span id="kpi-unused-label">공식 확인 미사용</span></span>
+          <span class="co-sum-sep" aria-hidden="true">·</span>
+          <span class="co-sum-item"><b id="kpi-soon">0</b><span id="kpi-soon-label">7일 내 만료</span></span>
+          <span class="co-sum-sep" aria-hidden="true">·</span>
+          <span class="co-sum-time">점검 12-21 16:00 KST</span>
+          <p class="co-sum-note" id="kpi-scope-note" hidden></p>
         </div>
         <div class="co-next" id="co-next" aria-live="polite"></div>
         <div class="co-toolbar">
           <div class="co-chips" id="chips-active" role="group" aria-label="게임 필터"></div>
-          <button type="button" class="co-chip co-chip--toggle" id="co-unused-toggle" aria-pressed="false" title="사용 완료로 체크한 코드를 숨깁니다">미사용만</button>
-          <div class="co-search">
-            <input id="co-q" type="search" placeholder="코드·보상 검색" aria-label="코드 검색" autocomplete="off">
+          <div class="co-toolbar-row">
+            <button type="button" class="co-chip co-chip--toggle" id="co-unused-toggle" aria-pressed="false" title="사용 완료로 체크한 코드를 숨깁니다">미사용만</button>
+            <div class="co-search">
+              <input id="co-q" type="search" placeholder="코드·보상 검색" aria-label="코드 검색" autocomplete="off">
+            </div>
           </div>
         </div>
-        <div class="nx-meter co-meter"><div class="nx-meter-bar"><span id="meter"></span></div><b id="meter-txt">0 / 0</b></div>
         <div class="nx-cb">
           <ul class="co-list" id="co-list"></ul>
           <p class="co-empty" id="co-empty" hidden>조건에 맞는 코드가 없어요.</p>
@@ -763,33 +896,6 @@
               전체 목록·복사·사용 완료 체크는 자바스크립트가 필요합니다.
             </div>
           </noscript>
-          <details class="co-more co-more--box">
-            <summary>자세히 · 상태·만료·집계 기준</summary>
-          <p class="nx-note" style="margin-top:10px">
-            리딤 코드는 <b>공식 확인 · 사용 성공 제보 · 미검증 · 만료 확인 중 · 만료</b> 다섯 상태로 나눠 표시합니다.
-            <b>미사용 코드 개수(기본 집계)에는 공식 공지에서 확인했고 기한 내인 ‘공식 확인’ 코드 중 아직 사용 완료로 체크하지 않은 것만</b> 셉니다.
-            사용 성공 제보는 별도 분류로 보여 주고, 미검증·만료 확인 중 코드는 기본 집계에서 제외하되 참고용으로 목록에 함께 표시합니다.
-            <span id="state-counts">상태별 개수를 계산하는 중…</span>
-            공식 확인 코드라도 서버·계정·선착순·기간 등 사용 조건에 따라 실제 교환이 불가능할 수 있으므로, 입력 결과는 게임 안에서 확인해 주세요.
-            코드는 계정(캐릭터)당 1회만 쓸 수 있고, 만료일이 적히지 않은 코드도 예고 없이 닫힐 수 있습니다.
-          </p>
-          <p class="nx-note" style="margin-top:8px">
-            <b>만료 표기 규칙</b> — 정확한 시각이 공지된 코드만 <b>“12시간 36분 남음”</b>처럼 시간을 셉니다.
-            날짜만 공지된 코드는 <b>“YYYY-MM-DD 만료 예정 · 시각 미공지”</b>(당일·전날은 “오늘·내일 만료 예정 · 시각 미공지”),
-            만료일이 확인되지 않은 코드는 <b>“만료일 미정”</b>, 일부 사용자 오류 제보가 있는 코드는 <b>“사용 가능 여부 확인 중”</b>으로 표시합니다.
-            <b>‘사용 완료’와 ‘만료됨’의 차이</b> — <b>사용 완료</b>는 내 계정에서 이미 썼다는 개인 기록(이 브라우저에만 저장)이고,
-            <b>만료됨</b>은 코드 자체가 죽어 아무도 교환할 수 없다는 표시입니다. 카드·토스트·복귀 배너의 <b>만료됨</b>을 누르면
-            이 브라우저의 <code>nexa:codes:reportedExpired</code>에 저장되어 활성 목록·다음 미사용 바·미사용 수치에서 즉시 빠지고
-            만료 코드 탭 하단에 <b>만료됨 · 내가 제보</b>로 남으며 <b>되돌리기</b>로 되돌릴 수 있습니다.
-            같은 토스트의 <b>GitHub 제보</b> 링크는 코드명이 채워진 이슈 작성 화면을 열어 운영 데이터에도 반영을 요청할 수 있습니다.
-            이 페이지의 미사용 수치는 <a href="{{BASE}}/my/" style="text-decoration:underline">MY NEXA</a> 대시보드와 같은 데이터·같은 저장 키를 쓰므로 항상 같습니다.
-            <b>활성 코드</b> 수는 만료가 확정된 코드를 빼고 센 수이며, 사용 완료 체크로는 줄지 않습니다.
-            화면을 열 때·탭으로 돌아올 때·페이지를 열어둔 채 기한이 지나는 순간(타이머)마다 <b>지금 시각으로 다시 판정</b>하므로, 기한이 지난 코드는 활성 목록·개수·탭에서 자동으로 빠져 <b>만료 코드 탭에 한 번만</b> 남습니다(목록에서 지우지 않고 참고용으로 보관).
-            확인 중·만료일 미정 코드는 임의로 만료 처리하지 않고 그대로 둡니다.
-            <b>★ 내 즐겨찾기</b>를 누르면 <a href="{{BASE}}/my/" style="text-decoration:underline">MY NEXA</a>에서 담은 게임만 골라 홈 화면의 ‘내 게임’ 수치와 같은 범위로 볼 수 있습니다.
-            범위를 고르면 아래에 전체 5게임 기준 수치를 함께 적어, 어느 쪽이 전체인지 항상 구분됩니다.
-          </p>
-          </details>
         </div>
       </div>
     </section>
@@ -1438,9 +1544,9 @@
     var items = nextBarCandidates(t);
     var scopeTag = scopeOn() ? " · " + scopeLabel() : "";
     if (!items.length) {
-      box.innerHTML = '<span class="co-next-label">다음 미사용' + esc(scopeTag) + '</span>' +
+      box.innerHTML = '<span class="co-next-cap">다음 미사용' + esc(scopeTag) + '</span>' +
         '<span class="co-next-code co-next-done">모두 사용 완료!</span>' +
-        '<span class="co-next-meta">' + (scopeOn() ? esc(scopeLabel()) + ' 범위에 ' : '') + '공식 확인 미사용 코드가 없습니다</span>';
+        '<span class="co-next-what">' + (scopeOn() ? esc(scopeLabel()) + ' 범위에 ' : '') + '공식 확인 미사용 코드가 없습니다</span>';
       return;
     }
     var pick = null;
@@ -1451,12 +1557,12 @@
     var c = pick.code, info = pick.info, id = c.g + ":" + c.code;
     var auto = redeemAuto(c.g);
     var reward = String(c.reward || "");
-    if (reward.length > 40) reward = reward.slice(0, 38) + "…";
-    var whenText = fmtEnds(c, info);
+    if (reward.length > 22) reward = reward.slice(0, 20) + "…";
+    var whenText = whenShort(c, info);
     var noteText = (items.length === 1 && id === state.lastOpenedId ? "방금 연 코드 · " : "") + whenText;
-    box.innerHTML = '<span class="co-next-label">다음 미사용' + esc(scopeTag) + '</span>' +
+    box.innerHTML = '<span class="co-next-cap">다음 미사용' + esc(scopeTag) + '</span>' +
       '<span class="co-next-code mono" data-next-code="' + esc(c.code) + '">' + esc(c.code) + '</span>' +
-      '<span class="co-next-meta">' + esc(GAMES[c.g].label) + (reward ? " · " + esc(reward) : "") + " · " + esc(noteText) + '</span>' +
+      '<span class="co-next-what">' + esc(GAMES[c.g].label) + (reward ? " · " + esc(reward) : "") + " · " + esc(noteText) + '</span>' +
       '<a class="co-next-go" href="' + esc(redeemHrefFor(c.g, c.code)) + '" target="_blank" rel="noopener nofollow"' +
         ' data-redeem-game="' + esc(c.g) + '" data-redeem-code="' + esc(c.code) + '" data-redeem-id="' + esc(id) + '"' +
         ' data-redeem-auto="' + (auto ? "1" : "0") + '" data-next-bar="1"' +
@@ -1475,7 +1581,9 @@
     var dd = info.dday;
     var urgency = (!expired && !info.expired) ? (info.urgency || "") : "";
     var ddText = ddTextFor(info, expired);
-    var srcText = reported ? "만료됨 · 2026-12-22 내가 제보" : (expired ? expiredEndsText(c, t) : fmtEnds(c, info));
+    var srcText = reported ? "만료됨 · 2026-12-22 내가 제보"
+      : (expired ? expiredEndsText(c, t)
+      : (info.tier === "unknown" ? "만료일 미공지" : fmtEnds(c, info)));
     var basis = codeBasis(c);
     var stale = !expired && isCodeStale(c, t, basis);
     var freshHtml = '<span class="fresh" data-state="' + (stale ? "stale" : "fresh") + '" data-basis="' + esc(basis.date) + '" data-basis-kind="' + esc(basis.kind) + '" data-checked="' + esc(VERIFIED_AT) + '" title="' + esc(basis.title) + '">' +
@@ -1500,7 +1608,7 @@
           (c.src ? ' <a href="' + esc(c.src) + '" target="_blank" rel="noopener nofollow">출처</a>' : '') +
         '</p>' +
         '<p class="co-fresh" data-stale="' + (stale ? "1" : "0") + '">' +
-          '<span class="src-tag"' + (info.tier === "check" ? ' data-verify="true" title="일부 사용자 오류 제보가 있어 확인 중입니다"' : '') + '>' + esc(srcText) + '</span>' +
+          '<span class="src-tag"' + (info.tier === "check" ? ' data-verify="true" title="일부 사용자 오류 제보가 있어 확인 중입니다"' : '') + '>' + srcTagInner(srcText) + '</span>' +
           freshHtml + '</p>' +
         '<div class="co-foot">' +
           (expired
@@ -1515,6 +1623,23 @@
         '</div>' +
       '</li>';
     return html;
+  }
+
+  /* 085-A: 만료 표기를 날짜(앞)와 나머지(뒤) 두 조각으로 나눠 메타 줄에 끼워 넣습니다. */
+  function srcTagInner(text) {
+    var s = String(text || "");
+    var m = /^(\d{4}-\d{2}-\d{2}) (.*)$/.exec(s);
+    if (!m) return '<span class="co-src-a">' + esc(s) + '</span><span class="co-src-b"></span>';
+    return '<span class="co-src-a">' + esc(m[1]) + '</span> <span class="co-src-b">' + esc(m[2]) + '</span>';
+  }
+
+  /* 085-A: 다음 미사용 바 보조 문구 — 한 줄에 들어가게 날짜까지만 짧게 적습니다. */
+  function whenShort(c, info) {
+    var x = info || expiryOf(c);
+    if (x.expired) return "만료";
+    if (x.tier === "check") return "확인 중";
+    if ((x.tier === "exact" || x.tier === "date") && x.dateLabel) return x.dateLabel + "까지";
+    return "만료일 미정";
   }
 
   function esc(s) {
@@ -1589,15 +1714,14 @@
   function updateActiveCount(now) {
     var t = now || new Date();
     var sum = summarizeNow(t);
-    var full = summarizeNow(t, "all");
     var el = document.getElementById("active-count");
-    var prefix = scopeOn() ? scopeLabel() + " " : "";
-    /* 검색어가 있을 때만 카드 수를 병기합니다. 활성·공식 확인 미사용 집계는 범위 기준 그대로입니다. */
-    var searched = state.q ? " · 검색 결과 " + activeCardCount(t) + "개" : "";
-    if (el) el.textContent = prefix + "활성 " + sum.active + "개" + searched +
-      " · 공식 확인 미사용 " + sum.eligible + " / " + sum.eligibleTotal +
-      (sum.scoped ? " (전체 활성 " + full.active + "개 · 공식 확인 미사용 " + full.eligible + " / " + full.eligibleTotal + ")" : "") +
-      " · " + VERIFIED_AT + " 확인";
+    if (!el) return sum;
+    /* 085-A: 카운트는 위 요약 바 한 곳에만 보입니다. 목록 헤더에는 범위·검색 결과만 적습니다. */
+    var parts = [];
+    if (scopeOn()) parts.push(scopeLabel());
+    if (state.q) parts.push("검색 결과 " + activeCardCount(t) + "개");
+    el.textContent = parts.join(" · ");
+    el.hidden = parts.length === 0;
     return sum;
   }
 
@@ -1699,30 +1823,22 @@
 
   function renderMeter(now) {
     var t = now || new Date();
-    var sum = summarizeNow(t);
     var full = summarizeNow(t, "all");
-    var officialUsed = Math.max(0, sum.eligibleTotal - sum.eligible);
-    var pct = sum.eligibleTotal ? Math.round(officialUsed / sum.eligibleTotal * 100) : 0;
-    document.getElementById("meter").style.width = pct + "%";
-    document.getElementById("meter-txt").textContent = "공식 확인 미사용 " + sum.eligible + " / " + sum.eligibleTotal + " · 사용 " + officialUsed +
-      (sum.scoped ? " (전체 " + full.eligible + " / " + full.eligibleTotal + ")" : "");
-    /* 레일의 ‘사용 완료’ 기록은 게임과 상관없는 전체 저장값이라 전체 기준을 그대로 씁니다.
-       사용률 분자는 만료된 코드의 사용 기록을 뺀 활성 사용 완료(full.activeUsed)만 쓰고,
-       분모는 만료 코드를 뺀 활성 수(full.active)입니다. 기록 자체(used/usedTotal)는 지우지 않고
-       만료된 기록이 있으면 아래 문구로 함께 알립니다. */
+    /* 085-A: 목록 상단 미터·중복 문구를 요약 바로 합쳤습니다. 여기서는 오른쪽 레일의 사용 기록만 갱신합니다. */
     var activeUsed = typeof full.activeUsed === "number" ? full.activeUsed : full.used;
     var expiredUsed = typeof full.expiredUsed === "number" ? full.expiredUsed : Math.max(0, full.used - activeUsed);
-    document.getElementById("rail-used").textContent = activeUsed;
+    var railUsed = document.getElementById("rail-used");
+    if (railUsed) railUsed.textContent = activeUsed;
     var usedLabel = document.getElementById("rail-used-label");
     if (usedLabel) {
       usedLabel.textContent = "개 사용 완료 · 이 브라우저에만 저장" +
         (expiredUsed ? " (만료된 기록 " + expiredUsed + "건은 누적에 보관)" : "");
     }
     var railPct = full.active ? Math.round(activeUsed / full.active * 100) : 0;
-    document.getElementById("rail-meter").style.width = railPct + "%";
-    document.getElementById("rail-meter-txt").textContent = railPct + "%";
-    var kpiUnused = document.getElementById("kpi-unused");
-    if (kpiUnused) kpiUnused.textContent = sum.eligible + "/" + sum.eligibleTotal;
+    var railMeter = document.getElementById("rail-meter");
+    if (railMeter) railMeter.style.width = railPct + "%";
+    var railMeterTxt = document.getElementById("rail-meter-txt");
+    if (railMeterTxt) railMeterTxt.textContent = railPct + "%";
   }
 
   /* 만료 임박(urgent·soon)은 공식 확인(official_active)·미사용·기한 내 코드만 — summarize() 와 같은 기준. */
@@ -1771,7 +1887,7 @@
     var lAct = document.getElementById("kpi-active-label");
     if (lAct) lAct.textContent = "활성 코드" + suffix;
     var lUnused = document.getElementById("kpi-unused-label");
-    if (lUnused) lUnused.textContent = "미사용 코드 (공식 확인 기준)" + suffix;
+    if (lUnused) lUnused.textContent = "공식 확인 미사용" + suffix;
     var lSoon = document.getElementById("kpi-soon-label");
     if (lSoon) lSoon.textContent = "7일 내 만료" + suffix;
     var note = document.getElementById("kpi-scope-note");
@@ -1779,12 +1895,16 @@
       note.hidden = !sum.scoped;
       note.textContent = sum.scoped
         ? scopeLabel() + " 선택 — 활성 " + sum.active + "개 · 7일 내 만료 " + (sum.urgent + sum.soon) + "개 · 공식 확인 미사용 " + sum.eligible + "/" + sum.eligibleTotal +
-          " (전체 5게임 기준: 활성 " + full.active + "개 · 7일 내 만료 " + (full.urgent + full.soon) + "개 · 공식 확인 미사용 " + full.eligible + "/" + full.eligibleTotal + ")"
+          " (전체 5게임: 활성 " + full.active + "개 · 공식 확인 미사용 " + full.eligible + "/" + full.eligibleTotal + ")"
         : "";
     }
-    document.getElementById("live-chip").textContent = scopeOn()
-      ? scopeLabel() + " · 활성 " + sum.active + " · 공식 확인 미사용 " + sum.eligible + " (전체 " + full.eligible + ")"
-      : "활성 " + sum.active + " · 공식 확인 미사용 " + sum.eligible;
+    /* 085-A: 헤더 칩은 범위 필터가 켜졌을 때만 범위 이름을 보여 줍니다(카운트 중복 제거). */
+    var liveChip = document.getElementById("live-chip");
+    if (liveChip) {
+      var scopedNow = scopeOn();
+      liveChip.hidden = !scopedNow;
+      liveChip.textContent = scopedNow ? scopeLabel() : "";
+    }
     var stateCounts = document.getElementById("state-counts");
     if (stateCounts) {
       stateCounts.textContent = (sum.scoped ? scopeLabel() + " 기준 · " : "") +
@@ -1798,7 +1918,8 @@
     document.getElementById("tab-n-expired").textContent = dead.length;
     ORDER.forEach(function (g) {
       var n = ACTIVE.filter(function (c) { return c.g === g && codeState(c, t) !== "expired" && !isReportedExpired(c); }).length;
-      document.getElementById("art-" + g).textContent = n;
+      var artEl = document.getElementById("art-" + g);
+      if (artEl) artEl.textContent = n;
     });
   }
 
