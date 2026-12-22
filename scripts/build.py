@@ -1556,6 +1556,10 @@ class Site:
 
     def subnav(self, lang: str, game: Game, page: str) -> str:
         """게임 안 서브탭 — 독립 허브의 탭 바와 같은 높이·같은 모양(nx-tabbar)."""
+        if game is not None and game.slug == "gta-6":
+            # 084-A: GTA 6 허브는 단일 페이지 허브 — 아직 없는 기능의 '준비 중' 탭을
+            # 상단에 늘어놓지 않고, 섹션 탭(nx-seg) 하나만 남깁니다.
+            return ""
         tabs = []
         for module in game.modules_active():
             href = self.url(lang, game, module)
@@ -1716,8 +1720,10 @@ class Site:
                               else self.header_search_button(lang)),
             "THEME_BTN": "" if page == "hub" else self.theme_toggle_button(lang),
             "NAV_TOGGLE": "" if page == "hub" else self.nav_toggle_button(lang),
-            "PAGE_CSS": (f'<link rel="stylesheet" href="{self.asset_url("/assets/css/nexa-home-dark.css")}?v={self.build_id}">\n'
-                         if page == "hub" else ""),
+            "PAGE_CSS": ((f'<link rel="stylesheet" href="{self.asset_url("/assets/css/nexa-home-dark.css")}?v={self.build_id}">\n'
+                          if page == "hub" else "")
+                         + (f'<link rel="stylesheet" href="{self.asset_url("/assets/css/gta6-hub.css")}?v={self.build_id}">\n'
+                            if game is not None and game.slug == "gta-6" and page == "home" else "")),
             "BRAND_TITLE": esc(self.brand_title(lang, game, page)),
             "HOME_URL": urls and self.lang_home_url(lang),            "NAV_MENU": esc(self.P.get("nav.menu", lang)),
             "NAV_LABEL": esc(self.P.get("nav.label", lang)),
@@ -2907,6 +2913,9 @@ class Site:
         return f'<aside class="nx-rail" aria-label="{label}">{"".join(cards)}</aside>'
 
     def game_home_body(self, game: Game, lang: str) -> str:
+        if game.slug == "gta-6":
+            # 084-A: GTA 6 허브는 중복 정보를 걷어낸 전용 레이아웃으로 렌더링합니다.
+            return self.gta6_home_body(game, lang)
         meta = game.meta
         home = game.home or {}
         name = game.title(lang)
@@ -2981,6 +2990,157 @@ class Site:
 """
         # 064-C: 게임 홈 끝 관련 내부링크(FAQ 는 패널 화면+JSON-LD).
         return strip + layout + self.game_related_section(game, lang, "home")
+
+    # ---------------- 페이지: GTA 6 허브 (084-A 전면 정리) ---------------- #
+    def _gta6_panel_overview(self, game: Game, lang: str, panel: dict) -> str:
+        """GTA 6 첫 탭 — 핵심 카드 4장과 에디션 비교."""
+        blocks = []
+        cards = ""
+        for card in panel.get("cards", []):
+            badge = ""
+            if card.get("tag"):
+                badge = (f'<span class="g6-badge g6-badge--{esc(card.get("tag_kind", "mute"))}">'
+                         f'{esc(tr(card.get("tag"), lang))}</span>')
+            cards += ('<article class="g6-card">'
+                      f'<div class="g6-card-head"><h3>{esc(tr(card.get("title"), lang))}</h3>{badge}</div>'
+                      f'<p>{esc(tr(card.get("text"), lang))}</p></article>')
+        if cards:
+            title = tr(panel.get("title"), lang)
+            blocks.append('<section class="g6-block">'
+                          + (f'<h2 class="g6-block-title">{esc(title)}</h2>' if title else "")
+                          + f'<div class="g6-cards">{cards}</div></section>')
+        for section in panel.get("sections", []):
+            if section.get("kind") != "editions":
+                continue
+            editions = ""
+            for item in section.get("items", []):
+                rows = "".join(f"<li>{esc(tr(entry, lang))}</li>" for entry in item.get("items", []))
+                editions += ('<article class="g6-edition">'
+                             f'<div class="g6-edition-head"><h3>{esc(item.get("name", ""))}</h3>'
+                             f'<b>{esc(item.get("price", ""))}</b></div>'
+                             f'<ul class="g6-list">{rows}</ul></article>')
+            note = tr(section.get("note"), lang)
+            note_html = ""
+            if note:
+                link = ""
+                if section.get("source_url"):
+                    link = (f' · <a href="{esc(section["source_url"])}" rel="noopener nofollow" target="_blank">'
+                            f'{esc(section.get("source_label", "source"))}</a>')
+                note_html = f'<p class="g6-note">{esc(note)}{link}</p>'
+            blocks.append('<section class="g6-block">'
+                          f'<h2 class="g6-block-title">{esc(tr(section.get("title"), lang))}</h2>'
+                          f'<div class="g6-editions">{editions}</div>{note_html}</section>')
+        return "".join(blocks)
+
+    def _gta6_rail(self, game: Game, lang: str, home: dict) -> str:
+        """GTA 6 오른쪽 패널 — 히어로 스펙과 겹치는 상태·핵심 정보 카드는 두지 않고
+        바로가기·공식 링크·데이터 출처 주석만 남깁니다."""
+        cards = []
+        guides = self.guides_for(game.slug)[:3]
+        if guides:
+            items = "".join(
+                f'<li><a href="{self.guide_url(lang, guide)}"><span>{esc(guide.title(lang))}</span>'
+                f'<span class="g6-link-meta">{esc(guide.published_at)}</span></a></li>'
+                for guide in guides)
+            cards.append(
+                '<section class="g6-side-card">'
+                f'<h2 class="g6-side-title">{esc(self.P.get("home.rail.jump", lang))}</h2>'
+                f'<ul class="g6-linklist">{items}</ul></section>')
+        rail_links = (home.get("rail") or {}).get("links", [])
+        if rail_links:
+            items = ""
+            for link in rail_links:
+                href, external = self._rail_href(lang, game, link.get("url", ""))
+                target = ' rel="noopener nofollow" target="_blank"' if external else ""
+                items += (f'<li><a href="{href}"{target}><span>{esc(tr(link.get("label"), lang))}</span>'
+                          f'<span class="g6-link-go" aria-hidden="true">↗</span></a></li>')
+            cards.append(
+                '<section class="g6-side-card">'
+                f'<h2 class="g6-side-title">{esc(self.P.get("home.rail.official", lang))}</h2>'
+                f'<ul class="g6-linklist">{items}</ul></section>')
+        notice = tr(home.get("notice"), lang)
+        note = tr((home.get("rail") or {}).get("note"), lang)
+        notes = "".join(f'<p>{esc(part)}</p>' for part in (note, notice) if part)
+        if notes:
+            cards.append(f'<section class="g6-side-note">{notes}</section>')
+        label = esc(self.P.get("home.rail.label", lang))
+        return f'<aside class="nx-rail g6-rail" aria-label="{label}">{"".join(cards)}</aside>'
+
+    def gta6_home_body(self, game: Game, lang: str) -> str:
+        """084-A: GTA 6 허브 — 한눈에 들어오는 제목·부제·설명과 4칸 스펙 그리드.
+
+        · 정보는 한 번만: 출시일·플랫폼·가격·플레이 형태를 스펙 4칸으로 통합하고
+          상태 배지·KPI 칩·오른쪽 '현재 상태/핵심 정보' 중복 카드는 없앱니다.
+        · 데이터 기준일은 작은 주석 한 줄로 내립니다.
+        """
+        meta = game.meta
+        home = game.home or {}
+        name = game.title(lang)
+        hero = home.get("hero") or {}
+        subtitle = tr(hero.get("subtitle"), lang)
+        lede = tr(hero.get("lede"), lang)
+        updated = str(home.get("updated_at") or meta.get("updated_at") or "")[:10]
+        footnote = tr(hero.get("footnote"), lang)
+        if footnote:
+            footnote = footnote.replace("{date}", updated) if updated else footnote.replace(" {date}", "").replace("{date}", "")
+
+        specs_html = ""
+        for spec in hero.get("specs", []):
+            label = tr(spec.get("label"), lang)
+            value = tr(spec.get("value"), lang)
+            note = tr(spec.get("note"), lang)
+            if not (label and value):
+                continue
+            specs_html += ('<div class="g6-spec">'
+                           f'<dt>{esc(label)}</dt>'
+                           f'<dd><b>{esc(value)}</b>' + (f'<span>{esc(note)}</span>' if note else '') + '</dd>'
+                           '</div>')
+
+        crumb = (f'<nav class="nx-crumb g6-crumb" aria-label="Breadcrumb">'
+                 f'<a href="{self.url(lang, None, "hub")}">{esc(self.t("game.breadcrumb.hub", lang, game))}</a>'
+                 f'<span aria-hidden="true">/</span><span aria-current="page">{esc(name)}</span></nav>')
+
+        hero_html = f"""
+<section class="g6-hero">
+  <div class="nx-shell">
+    {crumb}
+    <h1 class="g6-title">{esc(name)}</h1>
+    {f'<p class="g6-subtitle">{esc(subtitle)}</p>' if subtitle else ''}
+    {f'<p class="g6-lede">{esc(lede)}</p>' if lede else ''}
+    {f'<dl class="g6-specs">{specs_html}</dl>' if specs_html else ''}
+    {f'<p class="g6-footnote">{esc(footnote)}</p>' if footnote else ''}
+  </div>
+</section>
+"""
+
+        renderers = {
+            "overview": self._gta6_panel_overview,
+            "checklist": self._panel_checklist,
+            "regions": self._panel_regions,
+            "facts": self._panel_facts,
+            "guides": self._panel_guides,
+        }
+        panels = [panel for panel in home.get("panels", []) if panel.get("type") in renderers]
+        tabs = "".join(
+            f'<button type="button" role="tab" data-nx-tab="{esc(panel.get("id", ""))}" '
+            f'aria-selected="{"true" if index == 0 else "false"}">{esc(tr(panel.get("label"), lang))}</button>'
+            for index, panel in enumerate(panels))
+        bodies = []
+        for index, panel in enumerate(panels):
+            hidden = " hidden" if index else ""
+            bodies.append(f'<div class="nx-panel" data-nx-panel="{esc(panel.get("id", ""))}"{hidden}>'
+                          + renderers[panel["type"]](game, lang, panel) + "</div>")
+
+        layout = f"""
+<div class="nx-shell nx-layout g6-layout">
+  <div class="nx-main g6-main">
+    <div class="nx-seg g6-tabs" data-nx-tabs role="tablist" aria-label="{esc(name)}">{tabs}</div>
+    {''.join(bodies)}
+  </div>
+  {self._gta6_rail(game, lang, home)}
+</div>
+"""
+        return hero_html + layout + self.game_related_section(game, lang, "home")
 
     def news_item(self, item: dict, lang: str, game: Game) -> str:
         date = (item.get("published_at") or "")[:10]

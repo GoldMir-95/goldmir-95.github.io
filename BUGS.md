@@ -1,5 +1,13 @@
 # BUGS.md — 알려진 이슈 · 함정 · 손대면 안 되는 것
 
+## 2026-12-23 · GTA 6 허브 정리 함정
+
+- `body[data-game="gta-6"][data-page="home"]` 스코프 없이 `.g6-*`나 공통 클래스(`.nx-strip`, `.nx-kpis` 등)를 고치면 아난타 허브·테스트가 깨진다. `gta6-hub.css`는 gta-6 홈에서만 로드(`PAGE_CSS`)되고 모든 규칙이 body 스코프다.
+- 라이트 테마에서 `html[data-theme="light"]`의 `:root`(--accent)와 `theme_css()`의 `:root{--accent:#a855f7}`가 충돌해 gta-6만 빨간 강조색이 됐다. 해결은 `body[...]`에 `--accent/--gold`를 직접 선언(상속값을 body 선언으로 덮음). `:root`만 만지면 `html[data-theme=light]`가 이기니 주의.
+- 모바일(≤640px·coarse)에서는 `nexa-chrome.css`의 `nav a { min-height: 44px !important }`가 걸려 브레드크럼 링크 높이가 44px다(터치 타깃 정책). 한 줄 검증은 높이가 아니라 자식 top 정렬로 할 것.
+- `home.json`의 `kpis`·i18n의 `home.title/home.sub/home.kicker`(긴 슬로건)는 gta-6 커스텀 경로에서 쓰지 않는다. 다시 공용 `game_home_body`로 돌리면 슬로건·중복 KPI가 되살아난다.
+- 보존: 076 A안 로고·파비콘, 074-E 다크 홈, `.github/workflows/*`, 아난타 허브(`nx-strip`·`nx-seg`), gta-6 FAQ JSON-LD.
+
 ## 2026-12-23 · 083 404 언어 크롬·검색 오버레이·/codes/ 맨 위로·코드 복사 함정
 
 - 404 언어 치환 스크립트는 반드시 `render_page(..., scripts=lang_script)`(문서 끝, defer 스크립트 **앞**)에서 실행해야 한다. `body` 안 `<main>`에서 바로 실행하면 아직 파싱되지 않은 footer·overlay를 못 찾고, DOMContentLoaded로 미루면 `search.js`가 영문 data-label을 먼저 읽는다. 082 static test가 `path.indexOf("/ko/") === 0 ? "ko"` 문자열을 검사하므로 이 식은 그대로 둔다.

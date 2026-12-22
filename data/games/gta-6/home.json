@@ -1,17 +1,102 @@
 {
   "schema_version": "1.0.0",
   "updated_at": "2026-12-15",
+  "hero": {
+    "subtitle": {
+      "ko": "바이스시티 · 제이슨 & 루시아 · 오픈월드 액션",
+      "en": "Vice City · Jason & Lucia · open-world action",
+      "zh-Hant": "罪惡城 · 傑森 & 露西亞 · 開放世界動作"
+    },
+    "lede": {
+      "ko": "레오니다 주와 바이스시티를 무대로 제이슨과 루시아를 번갈아 조작하는 오픈월드 액션 어드벤처입니다. 출시일·플랫폼·가격·지도·인물은 공식 발표로 확인된 범위만 정리했습니다.",
+      "en": "An open-world action-adventure set in the state of Leonida and Vice City, where you switch between Jason and Lucia. Release date, platforms, price, map and cast are kept to what official announcements confirm.",
+      "zh-Hant": "以雷歐尼達州與罪惡城為舞台、交替操作傑森與露西亞的開放世界動作冒險遊戲。發售日、平台、價格、地圖與角色僅收錄官方公告確認的內容。"
+    },
+    "specs": [
+      {
+        "id": "release",
+        "label": {
+          "ko": "출시일",
+          "en": "Release date",
+          "zh-Hant": "發售日"
+        },
+        "value": {
+          "ko": "2026-11-19",
+          "en": "2026-11-19",
+          "zh-Hant": "2026-11-19"
+        },
+        "note": {
+          "ko": "정식 출시",
+          "en": "Out now",
+          "zh-Hant": "正式發售"
+        }
+      },
+      {
+        "id": "platforms",
+        "label": {
+          "ko": "플랫폼",
+          "en": "Platforms",
+          "zh-Hant": "平台"
+        },
+        "value": {
+          "ko": "PS5 · Xbox Series X|S",
+          "en": "PS5 · Xbox Series X|S",
+          "zh-Hant": "PS5 · Xbox Series X|S"
+        },
+        "note": {
+          "ko": "콘솔 2종",
+          "en": "Two consoles",
+          "zh-Hant": "兩款主機"
+        }
+      },
+      {
+        "id": "price",
+        "label": {
+          "ko": "스탠다드 가격",
+          "en": "Standard price",
+          "zh-Hant": "標準版價格"
+        },
+        "value": {
+          "ko": "$79.99",
+          "en": "$79.99",
+          "zh-Hant": "$79.99"
+        },
+        "note": {
+          "ko": "미국 기준",
+          "en": "US price",
+          "zh-Hant": "美國價格"
+        }
+      },
+      {
+        "id": "play",
+        "label": {
+          "ko": "플레이 형태",
+          "en": "Play mode",
+          "zh-Hant": "遊玩形式"
+        },
+        "value": {
+          "ko": "싱글 플레이",
+          "en": "Single-player",
+          "zh-Hant": "單人遊玩"
+        },
+        "note": {
+          "ko": "캠페인 + 자유 로밍",
+          "en": "Campaign + free roam",
+          "zh-Hant": "劇情＋自由漫遊"
+        }
+      }
+    ],
+    "footnote": {
+      "ko": "공식 발표로 확인된 내용만 담았습니다 · 기준일 {date}",
+      "en": "Only what official announcements confirm · Checked {date}",
+      "zh-Hant": "僅收錄官方公告確認的內容 · 基準日 {date}"
+    }
+  },
   "notice": {
     "ko": "지역·장소 이름과 설명은 록스타 공식 'Only in Leonida' 페이지와 공식 지도(Media > Leonida Map & Cover Art Poster)에서 확인한 범위만 담았습니다. 맵 크기·지역 경계·수집품 목록은 공식 발표가 없어 넣지 않았습니다.",
     "en": "Region and place names follow Rockstar's official 'Only in Leonida' page and the official map poster. Map size, region borders and collectible lists are left out because no official source states them.",
     "zh-Hant": "地區與地點名稱僅採用 Rockstar 官方「Only in Leonida」頁面與官方地圖（Media > Leonida Map & Cover Art Poster）確認的內容。地圖面積、地區邊界與收集品清單因無官方公布而留空。"
   },
-  "kpis": [
-    { "label": { "ko": "플랫폼", "en": "Platforms", "zh-Hant": "平台" }, "value": { "ko": "2", "en": "2", "zh-Hant": "2" }, "note": { "ko": "PS5 · Xbox Series X|S", "en": "PS5 · Xbox Series X|S", "zh-Hant": "PS5 · Xbox Series X|S" } },
-    { "label": { "ko": "스탠더드", "en": "Standard", "zh-Hant": "標準版" }, "value": { "ko": "$79.99", "en": "$79.99", "zh-Hant": "79.99 美元" }, "note": { "ko": "미국 기준", "en": "US price", "zh-Hant": "美國價格" } },
-    { "label": { "ko": "지역", "en": "Regions", "zh-Hant": "地區" }, "value": { "ko": "6", "en": "6", "zh-Hant": "6" }, "note": { "ko": "공식 명칭 기준", "en": "Officially named", "zh-Hant": "官方命名" } },
-    { "label": { "ko": "수집품", "en": "Collectibles", "zh-Hant": "收集品" }, "value": { "ko": "미확인", "en": "Unconfirmed", "zh-Hant": "未確認" }, "note": { "ko": "공식 목록 없음", "en": "No official list", "zh-Hant": "無官方清單" } }
-  ],
   "panels": [
     {
       "id": "overview",
