@@ -492,6 +492,131 @@
     .next-list li .next-gcal { min-height: 44px; padding: 0 12px; }
   }
   @media (prefers-reduced-motion: reduce) { .ev-gcal { transition: none !important; } }
+
+  /* ==========================================================================
+     085-B 캘린더 대수술 — 필터벽 압축 · 첫 일정 한 화면 · 카드 알약 2개 이하 · 12px 하한
+     · 078/079/080/082 규칙은 건드리지 않고 위에 덧씌웁니다(특이도로 oneflow·chrome를 이깁니다).
+     ========================================================================== */
+
+  /* 1) 도구바 — 기간·바로가기·내보내기를 한 묶음으로 */
+  .cal-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 8px 16px 0; }
+  .cal-tools .cal-range,
+  .cal-tools .cal-jump,
+  .cal-tools .cal-export { padding: 0; margin: 0; }
+  .cal-tools .cal-export { margin-left: auto; }
+  .cal-tools .cal-export-note { flex-basis: 100%; }
+  .cal-tools .cal-export-note:empty { display: none; }
+
+  /* 2) 이벤트 카드 위계 — 상단 배지 2개(게임·구분) + 상태 텍스트, 확인·출처는 메타 텍스트 */
+  .ev { padding: 10px 12px; gap: 10px; }
+  .ev-top { gap: 5px 6px; }
+  .ev-live {
+    display: inline-flex; align-items: center; gap: 4px; flex: none;
+    font-size: 12px; font-weight: 800; color: var(--gold-2); white-space: nowrap;
+  }
+  .ev-live::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .ev-state {
+    margin-left: auto; flex: none; white-space: nowrap;
+    font-family: var(--mono); font-size: 12px; font-weight: 800; color: var(--text-2);
+  }
+  .ev-state[data-u="urgent"] { color: var(--rose); }
+  .ev-state[data-u="soon"] { color: var(--amber); }
+  .ev-state[data-u="today"] { color: var(--gold-2); }
+  .ev.is-past .ev-state { color: var(--text-3); }
+  .ev .fresh {
+    border: 0; background: none; padding: 0; border-radius: 0;
+    font-size: 12px; font-weight: 600; color: var(--text-3);
+  }
+  .ev .fresh[data-state="stale"] { color: var(--amber); font-weight: 800; }
+  .ev-info { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 8px; margin-top: 4px; }
+  .ev-info > * { flex: none; }
+  .ev-info .mini-btn { min-height: 0; padding: 1px 8px; border-radius: 8px; font-size: 12px; }
+  .ev-src {
+    font-size: 12px; font-weight: 700; color: var(--text-3);
+    text-decoration: underline; text-underline-offset: 2px;
+  }
+  .ev-src:hover { color: var(--gold-2); }
+  .ev-title { margin-top: 4px; }
+  .ev-note { margin-top: 2px; line-height: 1.5; }
+  .ev-act { padding-top: 2px; }
+  .ev .ev-gcal { border-radius: 10px; }
+
+  /* 3) 12px 미만 메타 금지 — 최소 12px */
+  html[data-nxs-game="calendar"] :is(.gtag, .ttag, .fresh, .gbtn small,
+    .day-head .dow, .day-head .dday, .day-head .day-n, .cal-day-title span,
+    .ev-when span, .cal-chip, .cal-dow, .cal-bar .sp, .cal-more, .cal-fav-btn,
+    .nx-reset, .nx-ch small, .nx-ch .nx-sp, .nx-sp, .nx-tab small,
+    .cal-jump-note, .cal-export-note, .cal-export-alarm, .tz-card p, .foot-note,
+    .next-list li b, .next-list li small, .next-list li .next-gcal, .rail-num span,
+    .of-count, .of-date, .of-scope-note, .of-tag, .of-left, .of-when, .of-ptag,
+    .of-patch-when, .of-seg-note, .of-seg button small, .of-dock a,
+    .nx-eyebrow, .nx-mega-count, .nx-tabbar-meta) { font-size: 12px; }
+
+  /* 4) 빈 ‘내 게임’ 카드는 접기 (내용·id는 그대로) */
+  html[data-nxs-game="calendar"] #of-top .of-mygames:has(.of-empty) { display: none; }
+
+  /* 5) 데스크톱 필터는 한 줄로 */
+  @media (min-width: 721px) {
+    html[data-nxs-game="calendar"] #filter-list.cal-filter { padding: 8px 10px; gap: 3px; }
+    html[data-nxs-game="calendar"] #filter-list .gbtn { padding: 5px 8px; gap: 4px; }
+  }
+
+  /* 6) 모바일 — 390×844 첫 일정을 한 화면 안으로 */
+  @media (max-width: 720px) {
+    html[data-nxs-game="calendar"] #of-top { gap: 6px !important; }
+    html[data-nxs-game="calendar"] #of-top .of-mygames {
+      display: flex; align-items: center; gap: 4px 6px; padding: 3px 10px;
+    }
+    html[data-nxs-game="calendar"] #of-top .of-mygames .of-head { flex: 0 0 auto; margin: 0; flex-wrap: nowrap; }
+    html[data-nxs-game="calendar"] #of-top .of-mygames .of-games {
+      flex: 1 1 auto; min-width: 0; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none;
+    }
+    html[data-nxs-game="calendar"] #of-top .of-mygames .of-games::-webkit-scrollbar { display: none; }
+    html[data-nxs-game="calendar"] #of-top .of-mygames .of-empty { display: none; }
+    html[data-nxs-game="calendar"] #of-top .of-mygames .of-bigbtn { width: 100%; min-height: 44px; padding: 4px 8px; white-space: nowrap; }
+    html[data-nxs-game="calendar"] #of-top .of-today { padding: 4px 10px 6px; }
+    html[data-nxs-game="calendar"] #of-top .of-today .of-head { margin-bottom: 2px; }
+    html[data-nxs-game="calendar"] #of-top .of-today-line { margin-bottom: 3px; }
+    html[data-nxs-game="calendar"] #of-top .of-controls { margin-top: 2px; gap: 4px; }
+    html[data-nxs-game="calendar"] #of-top .of-controls-left { gap: 2px; }
+    html[data-nxs-game="calendar"] #of-top .of-scope { padding: 2px; }
+    html[data-nxs-game="calendar"] #of-top .of-scope-note { margin: 0; line-height: 1.4; }
+    html[data-nxs-game="calendar"] #of-top .of-sub { margin-top: 4px; padding-top: 4px; }
+    html[data-nxs-game="calendar"] #of-top .of-sub-head { margin-bottom: 0; }
+    html[data-nxs-game="calendar"] #of-top .of-sub-link { display: none; }
+    html[data-nxs-game="calendar"] #of-top .of-list { gap: 3px; }
+    html[data-nxs-game="calendar"] #of-top .of-patch { min-height: 44px; padding: 3px 8px; }
+    html[data-nxs-game="calendar"] #of-top .of-coupon { min-height: 44px; padding: 5px 9px; }
+
+    /* 목록 카드 헤더 — 제목 + 건수 한 줄, 보조 문구는 접기 */
+    html[data-nxs-game="calendar"] #panel-list .nx-ch { padding: 8px 12px; gap: 2px 8px; }
+    html[data-nxs-game="calendar"] #panel-list .nx-ch .nx-sp { display: none; }
+    html[data-nxs-game="calendar"] #panel-list .nx-ch h2 { font-size: 14.5px; }
+    html[data-nxs-game="calendar"] #panel-list .nx-ch small { font-size: 12px; }
+
+    /* 게임 필터 — 9칩을 1줄 가로 스크롤로 */
+    html[data-nxs-game="calendar"] #filter-list.cal-filter {
+      flex-wrap: nowrap; overflow-x: auto; gap: 6px; padding: 6px 12px;
+      scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    }
+    html[data-nxs-game="calendar"] #filter-list.cal-filter::-webkit-scrollbar { display: none; }
+    html[data-nxs-game="calendar"] #filter-list .gbtn { flex: 0 0 auto; }
+
+    /* 도구바 — 라벨 접고 한 줄씩 */
+    .cal-tools { flex-direction: column; align-items: stretch; gap: 2px; padding: 4px 12px 0; }
+    .cal-tools #cal-range-label,
+    .cal-tools .cal-jump-label,
+    .cal-tools .cal-export-label { display: none; }
+    .cal-tools .of-seg { width: 100%; }
+    .cal-tools .cal-export { margin-left: 0; }
+
+    /* 일정 카드 — 여백 축소 */
+    .day-group { padding: 8px 12px 2px; }
+    .day-head { padding-bottom: 3px; margin-bottom: 5px; }
+    .ev { padding: 9px 11px; gap: 8px; }
+    .ev-title { font-size: 13.5px; }
+    .ev .ev-gcal { flex: 0 1 auto; }
+  }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -600,6 +725,8 @@
           <span class="nx-sp">게임 이름을 눌러 필터</span>
         </div>
         <div class="cal-filter" id="filter-list" role="group" aria-label="게임 보기 필터"></div>
+        <!-- 085-B: 기간·날짜 이동·내보내기를 한 도구바로 묶어 첫 일정을 위로 올립니다 (기능·id 그대로). -->
+        <div class="cal-tools" role="group" aria-label="기간 · 날짜 이동 · 내보내기">
         <!-- 069-F: 기간 보기 — 목록 표시 범위만 좁힙니다(.ics·월간 달력·오늘 핵심은 게임 필터 기준 그대로) -->
         <div class="of-seg-row cal-range">
           <span class="of-seg-label" id="cal-range-label">앞으로</span>
@@ -620,9 +747,10 @@
         </div>
         <div class="cal-export" role="group" aria-label="내 캘린더로 가져가기">
           <span class="cal-export-label">내 캘린더로</span>
-          <button type="button" id="cal-ics-btn" onclick="downloadIcs()">보이는 다가오는 일정 .ics 받기</button>
+          <button type="button" id="cal-ics-btn" onclick="downloadIcs()" title="구글·애플·아웃룩 캘린더에 한 번에 넣을 수 있어요. 게임 필터가 그대로 적용돼요.">보이는 다가오는 일정 .ics 받기</button>
           <label class="cal-export-alarm"><input type="checkbox" id="cal-ics-alarm" checked> 하루 전 알림 포함</label>
-          <span class="cal-export-note" id="cal-ics-note" role="status" aria-live="polite">구글·애플·아웃룩 캘린더에 한 번에 넣을 수 있어요. 게임 필터가 그대로 적용돼요.</span>
+          <span class="cal-export-note" id="cal-ics-note" role="status" aria-live="polite"></span>
+        </div>
         </div>
         <div id="upcoming"></div>
         <noscript>
@@ -1348,7 +1476,7 @@
     if (!btn) return;
     var n = upcomingEvents().length;
     btn.disabled = n === 0;
-    btn.textContent = n ? "보이는 다가오는 일정 " + n + "건 .ics 받기" : "내보낼 다가오는 일정 없음";
+    btn.textContent = n ? "보이는 " + n + "건 .ics 받기" : "내보낼 다가오는 일정 없음";
   }
   window.downloadIcs = function () {
     var events = upcomingEvents();
@@ -1574,17 +1702,19 @@
   }
 
   function eventRow(ev, past) {
-    var note = ev.note + (ev.src ? ' <a href="' + esc(ev.src) + '" target="_blank" rel="noopener nofollow">출처</a>' : "");
-    var chip = "";
+    /* 085-B: 카드 위계 정리 — 게임·구분 2배지 + 상태/카운트다운 텍스트 + 제목 + 메타(확인·출처) + 캘린더 추가 + */
+    var live = !past && isRunning(ev);
+    var stateText = "";
+    var stateU = "";
     if (!past) {
-      chip = '<span class="mini-btn" aria-hidden="true">' + esc(eventCountdownText(ev)) + '</span>';
+      stateText = eventCountdownText(ev);
+      stateU = urgencyOf(isRunning(ev) ? ddayOf(eventLastDay(ev)) : ddayOf(ev.start));
     } else if (hasTime(ev.start) || (ev.end && hasTime(ev.end))) {
       var endD = eventEnd(ev);
       var endLabel = ev.end && isMultiDay(ev) ? endDateLabel(ev)
         : (endD && hasTime(ev.start) ? kstParts(endD).hour + ":" + kstParts(endD).minute : hmStr(ev.start));
-      chip = '<span class="mini-btn" aria-hidden="true">' + esc(endLabel) + ' 지남</span>';
+      stateText = endLabel + " 지남";
     }
-    var live = !past && isRunning(ev);
     /* 037-E: 기준일(마지막 확인 시각) 배지 — 지난 일정은 ‘확인 필요’로 올리지 않습니다. */
     var stale = !past && isStaleEvent(ev);
     var freshTip = "마지막 확인 시각 " + checkedShort(ev) + " KST · " + (stale
@@ -1599,6 +1729,7 @@
         ? '<a class="mini-btn" data-stale="1" href="' + esc(ev.src) + '" target="_blank" rel="noopener nofollow">공식 링크</a>'
         : '<span class="mini-btn" data-stale="1" data-official="missing" title="데이터에 공식 URL이 없어 링크를 새로 만들지 않았습니다">공식 링크 없음(확인 필요)</span>';
     }
+    var srcLink = ev.src ? '<a class="ev-src" href="' + esc(ev.src) + '" target="_blank" rel="noopener nofollow">출처</a>' : "";
     return '' +
       '<li class="ev' + (past ? " is-past" : "") + (live ? " is-live" : "") + (stale ? " is-stale" : "") + '">' +
         whenCell(ev) +
@@ -1606,16 +1737,15 @@
           '<div class="ev-top">' +
             '<span class="gtag" data-g="' + ev.g + '">' + esc(GAMES[ev.g].label) + '</span>' +
             '<span class="ttag" data-t="' + ev.t + '">' + esc(TYPES[ev.t]) + '</span>' +
-            (live ? '<span class="ttag ttag--live">진행 중</span>' : '') +
-            freshBadge +
+            (live ? '<span class="ev-live">진행 중</span>' : '') +
+            (stateText ? '<span class="ev-state" data-u="' + stateU + '">' + esc(stateText) + '</span>' : '') +
           '</div>' +
           '<p class="ev-title">' + esc(ev.title) + '</p>' +
-          '<p class="ev-note">' + note + '</p>' +
+          '<p class="ev-note">' + esc(ev.note) + '</p>' +
+          '<div class="ev-info">' + freshBadge + freshAct + srcLink + '</div>' +
         '</div>' +
         '<div class="ev-act">' +
           (past ? '' : '<a class="mini-btn ev-gcal" data-gcal="1" href="' + esc(googleLink(ev)) + '" target="_blank" rel="noopener nofollow" aria-label="구글 캘린더에 추가 + · ' + esc(ev.title) + '">캘린더 추가 +</a>') +
-          freshAct +
-          chip +
         '</div>' +
       '</li>';
   }
