@@ -432,7 +432,8 @@ body[data-page="hub"] .nx-top:not(.is-scrolled) .nx-search-btn { display: none; 
 .nx-kpis b { font-size: 20px; font-weight: 800; color: var(--gold-2, var(--accent)); font-variant-numeric: tabular-nums; }
 .nx-kpis span { font-size: 11.5px; color: var(--text-3, var(--muted-2)); }
 @media (max-width: 900px) {
-  .nx-strip-inner { grid-template-columns: 1fr; gap: 14px; }
+  /* 086-A: 1fr 의 최소값 auto(min-content) 로 빵부스러기 한 줄 고정이 컬럼을 넓히지 않도록 minmax(0, 1fr). */
+  .nx-strip-inner { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   .nx-strip h1 { font-size: 22px; }
 }
 
@@ -612,9 +613,13 @@ body[data-page="hub"] .nx-top:not(.is-scrolled) .nx-search-btn { display: none; 
 /* 047-A 확대: main.content 허브(LoL·포켓몬)는 flex gap 이 없어 위 간격을 직접 줍니다.
    nx-main 허브는 gap 이 이미 있어 적용하지 않습니다. */
 .content > .prerender-summary { margin-top: var(--nx-gap, 16px); }
-.nx-crumb { display: flex; flex-wrap: wrap; gap: 6px; font-size: 11.5px; color: var(--text-3, var(--muted-2)); margin-bottom: 8px; }
+/* 086-A 빵부스러기: 12px 하한 + 구분자(/)·텍스트 수직 중앙 정렬.
+   045-B 터치 하한으로 링크(a)만 44px 이 되면 flex 기본 stretch 탓에 링크 글자만
+   12px 아래로 떠 두 줄처럼 보이던 문제(084-B P0-3)를 align-items:center 로 고칩니다. */
+.nx-crumb { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; line-height: 1.4; color: var(--text-3, var(--muted-2)); margin-bottom: 8px; }
 .nx-crumb a { color: inherit; }
 .nx-crumb a:hover { color: var(--text, #e9edf7); }
+.nx-crumb span[aria-hidden="true"] { flex: none; }
 .nx-crumb span[aria-current] { color: var(--text-2, var(--muted)); }
 .nx-strip-art { display: flex; gap: 6px; }
 .nx-strip-art li {
@@ -1218,10 +1223,12 @@ html[data-theme="light"] .nx-mega-mine-item:hover {
 html[data-theme="light"] .nx-tag { background: var(--panel-2, #f4f6f9); }
 html[data-theme="light"] .nx-meter-bar { background: rgba(15, 23, 42, 0.1); }
 
-/* --- 2) 글 벽 줄이기: 소개·사전렌더 요약은 두 줄까지만 (DOM 그대로) --- */
+/* --- 2) 글 벽 줄이기: 소개·사전렌더 요약은 세 줄까지만 (DOM 그대로) ---
+   086-A: 모바일 1줄 강제 말줄임으로 첫 문장이 잘리던 것(084-B P0-3/C1)을
+   최대 3줄 자연 노출로 완화 — 2줄이면 끝나는 문장은 그대로 온전히 보입니다. */
 .nx-lede {
   display: -webkit-box;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
   max-width: 52ch;
@@ -1258,8 +1265,15 @@ html[data-theme="light"] .nx-meter-bar { background: rgba(15, 23, 42, 0.1); }
   .nx-ch { padding: 13px 15px; }
   .nx-cb { padding: 14px 15px; }
   .nx-tile { padding: 13px 14px; }
-  .nx-lede { -webkit-line-clamp: 1; }
+  .nx-lede { -webkit-line-clamp: 3; }
   .nx-comments-desc { display: none; }
+  /* 086-A 모바일 빵부스러기: 한 줄 고정, 넘치면 현재 페이지만 말줄임.
+     g6-crumb(GTA 6)는 자체 규칙(gta6-hub.css)을 유지하도록 제외합니다. */
+  .nx-crumb:not(.g6-crumb) { flex-wrap: nowrap; min-width: 0; }
+  .nx-crumb:not(.g6-crumb) > a { flex: none; white-space: nowrap; }
+  .nx-crumb:not(.g6-crumb) > span[aria-current] {
+    min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
   .foot, .gi-foot, .sr-foot, .wu-foot, .sitefoot { padding-top: 24px; padding-bottom: 32px; }
 }
 @media (prefers-reduced-motion: reduce) {
