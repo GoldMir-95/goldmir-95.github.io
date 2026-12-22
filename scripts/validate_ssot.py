@@ -16,6 +16,7 @@ from __future__ import annotations
 import json
 import re
 import sys
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -35,6 +36,75 @@ VALID_CODE_STATUS = {
 
 def load_json(path: Path) -> Any:
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+KST = timezone(timedelta(hours=9))
+LEGACY_ALIASES = {"silver": "silver-palace"}
+
+
+def parse_ts_ms(value: Any, end_of_day: bool = False) -> int | None:
+    """nexa-metrics.js parseKstTimestamp와 같은 규칙으로 KST 시각을 밀리초로 바꿉니다.
+
+    날짜만 있는 값은 KST 그날의 마지막 밀리초(23:59:59.999, end_of_day=True) 또는
+    그날 00:00:00으로 해석합니다.
+    """
+    if not isinstance(value, str):
+        return None
+    s = value.strip()
+    if not s:
+        return None
+    if re.fullmatch(r"\d{4}-\d{2}-\d{2}", s):
+        s = s + ("T23:59:59.999+09:00" if end_of_day else "T00:00:00+09:00")
+    elif "T" in s and not re.search(r"(Z|[+-]\d{2}:?\d{2})$", s):
+        s = s + (":00+09:00" if len(s) == 16 else "+09:00")
+    try:
+        return int(round(datetime.fromisoformat(s.replace("Z", "+00:00")).timestamp() * 1000))
+    except ValueError:
+        return None
+
+
+def expected_code_summary(
+    items: list[dict], used_map: dict, now_ms: int, scope_ids: set[str] | None = None
+) -> dict:
+    """nexa-metrics.js summarizeCodes의 기대값을 독립적으로 계산합니다.
+
+    - 정확한 시각(expiry_precision=exact): 만료 시각부터 제외(exp_ms <= now_ms)
+    - 날짜만(date_only): KST 그날 23:59:59.999까지 유지, 다음 날 00:00:00부터 제외
+    """
+    active_all = official_total = official_unused = expiring_7d = expired = 0
+    horizon_ms = now_ms + 7 * 86400000
+    for c in items:
+        gid = c.get("game_id")
+        if scope_ids is not None and gid not in scope_ids:
+            continue
+        exp_raw = str(c.get("expires_at") or "").strip()
+        date_only = c.get("expiry_precision") == "date_only" or bool(re.fullmatch(r"\d{4}-\d{2}-\d{2}", exp_raw))
+        exp_ms = parse_ts_ms(exp_raw, date_only) if exp_raw else None
+        is_past = exp_ms is not None and (exp_ms < now_ms if date_only else exp_ms <= now_ms)
+        if c.get("status") == "expired" or is_past:
+            expired += 1
+            continue
+        active_all += 1
+        if c.get("status") == "official_active":
+            official_total += 1
+            code_key = c.get("code_key") or LEGACY_ALIASES.get(gid, gid)
+            canon = LEGACY_ALIASES.get(gid, gid)
+            used = (
+                used_map.get(c.get("id")) is True
+                or used_map.get(f"{code_key}:{c.get('code')}") is True
+                or used_map.get(f"{canon}:{c.get('code')}") is True
+            )
+            if not used:
+                official_unused += 1
+                if exp_ms is not None and exp_ms <= horizon_ms:
+                    expiring_7d += 1
+    return {
+        "active_all": active_all,
+        "official_total": official_total,
+        "official_unused": official_unused,
+        "expiring_7d": expiring_7d,
+        "expired": expired,
+    }
 
 
 def check_sources(sources: Any, where: str, errors: list[str]) -> None:
@@ -215,9 +285,63 @@ def validate_ssot() -> list[str]:
                       var codeKey = M.toCodeKey("silver-palace", games);
                       var spLoc = M.resolveCanonicalLocale(games.find(function(x){{return x.id==="silver-palace";}}), "en");
                       var anantaLoc = M.resolveCanonicalLocale(games.find(function(x){{return x.id==="ananta";}}), "en");
-                      var cSumAll = M.summarizeCodes(codes, {{}}, "2026-12-22T09:00:00+09:00", {{ games: games }});
-                      var cSumUsed = M.summarizeCodes(codes, {{ "silver-palace:JPOOH": true }}, "2026-12-22T09:00:00+09:00", {{ games: games, scope: ["silver"] }});
-                      var ev7 = M.countUpcomingEvents(events, "2026-12-22T09:00:00+09:00", {{ days: 7, games: games }});
+                      var NOW = "2026-12-22T09:00:00+09:00";
+                      var cSumAll = M.summarizeCodes(codes, {{}}, NOW, {{ games: games }});
+                      var cSumUsed = M.summarizeCodes(codes, {{ "silver-palace:JPOOH": true }}, NOW, {{ games: games, scope: ["silver"] }});
+                      var cSumSilverEmpty = M.summarizeCodes(codes, {{}}, NOW, {{ games: games, scope: ["silver"] }});
+                      var ev7 = M.countUpcomingEvents(events, NOW, {{ days: 7, games: games }});
+
+                      /* 경계·별칭 검증용 테스트 쿠폰 — 운영 데이터(redeem_codes.json)는 바꾸지 않습니다. */
+                      var exactCode = {{ id: "test:EXACTBOUNDARY", game_id: "genshin", code_key: "genshin", code: "EXACTBOUNDARY", status: "official_active", expires_at: "2027-01-16T00:59:00+09:00", expiry_precision: "exact" }};
+                      var dateOnlyCode = {{ id: "test:DATEBOUNDARY", game_id: "genshin", code_key: "genshin", code: "DATEBOUNDARY", status: "official_active", expires_at: "2027-01-16", expiry_precision: "date_only" }};
+                      var aliasCode = {{ id: "silver:ALIASTEST", game_id: "silver-palace", code_key: "silver", code: "ALIASTEST", status: "official_active", expires_at: null, expiry_precision: "unknown" }};
+                      function unused(code, used, at, scope) {{
+                        return M.summarizeCodes([code], used || {{}}, at, {{ games: games, scope: scope }}).official_unused;
+                      }}
+                      var boundaryExact = [
+                        unused(exactCode, {{}}, "2027-01-16T00:58:59.999+09:00"),
+                        unused(exactCode, {{}}, "2027-01-16T00:59:00+09:00"),
+                        unused(exactCode, {{}}, "2027-01-16T00:59:00.001+09:00")
+                      ];
+                      var boundaryDateOnly = [
+                        unused(dateOnlyCode, {{}}, "2027-01-16T00:00:00+09:00"),
+                        unused(dateOnlyCode, {{}}, "2027-01-16T23:59:59.000+09:00"),
+                        unused(dateOnlyCode, {{}}, "2027-01-16T23:59:59.999+09:00"),
+                        unused(dateOnlyCode, {{}}, "2027-01-17T00:00:00+09:00")
+                      ];
+                      var aliasUsed = [
+                        unused(aliasCode, {{}}, NOW),
+                        unused(aliasCode, {{ "silver:ALIASTEST": true }}, NOW),
+                        unused(aliasCode, {{ "silver-palace:ALIASTEST": true }}, NOW),
+                        unused(aliasCode, {{}}, NOW, ["silver"]),
+                        unused(aliasCode, {{}}, NOW, ["silver-palace"]),
+                        unused(aliasCode, {{ "silver:ALIASTEST": true }}, NOW, ["silver-palace"]),
+                        unused(aliasCode, {{ "silver-palace:ALIASTEST": true }}, NOW, ["silver"])
+                      ];
+
+                      /* 운영 데이터에 실제 경계 쿠폰이 있으면 그 값으로도 확인 */
+                      var tsar = codes.filter(function(c){{ return c.id === "genshin:TSARITSASCALLTOARMS"; }})[0];
+                      var realTsar = null;
+                      if (tsar && tsar.status === "official_active" && tsar.expiry_precision === "exact" && tsar.expires_at) {{
+                        var tm = M.parseKstTimestamp(tsar.expires_at, false);
+                        realTsar = [
+                          M.summarizeCodes([tsar], {{}}, new Date(tm - 1), {{ games: games }}).official_unused,
+                          M.summarizeCodes([tsar], {{}}, new Date(tm), {{ games: games }}).official_unused,
+                          M.summarizeCodes([tsar], {{}}, new Date(tm + 1), {{ games: games }}).official_unused
+                        ];
+                      }}
+                      var pj = codes.filter(function(c){{ return c.id === "genshin:PJ2KEBRAYSRM"; }})[0];
+                      var realDateOnly = null;
+                      if (pj && pj.status === "official_active" && pj.expiry_precision === "date_only" && pj.expires_at) {{
+                        var d = String(pj.expires_at);
+                        var dayStart = Date.parse(d + "T00:00:00+09:00");
+                        realDateOnly = [
+                          M.summarizeCodes([pj], {{}}, new Date(dayStart), {{ games: games }}).official_unused,
+                          M.summarizeCodes([pj], {{}}, new Date(dayStart + 86399999), {{ games: games }}).official_unused,
+                          M.summarizeCodes([pj], {{}}, new Date(dayStart + 86400000), {{ games: games }}).official_unused
+                        ];
+                      }}
+
                       return JSON.stringify({{
                         counts: counts,
                         resolved: resolved,
@@ -226,7 +350,13 @@ def validate_ssot() -> list[str]:
                         anantaLoc: anantaLoc,
                         cSumAll: cSumAll,
                         cSumUsed: cSumUsed,
-                        ev7Count: ev7.count
+                        cSumSilverEmpty: cSumSilverEmpty,
+                        ev7Count: ev7.count,
+                        boundaryExact: boundaryExact,
+                        boundaryDateOnly: boundaryDateOnly,
+                        aliasUsed: aliasUsed,
+                        realTsar: realTsar,
+                        realDateOnly: realDateOnly
                       }});
                     }})()"""
                 )
@@ -237,6 +367,54 @@ def validate_ssot() -> list[str]:
                 errors.append(f"nexa-metrics silver 별칭 매핑 오류: {res}")
             if res["spLoc"] != "ko" or res["anantaLoc"] != "en":
                 errors.append(f"nexa-metrics 비순환 로케일 오류: spLoc={res['spLoc']}, anantaLoc={res['anantaLoc']}")
+
+            # 8-1. 실제 데이터 기대값 검사 (cSumAll·cSumUsed)
+            now_ms = parse_ts_ms("2026-12-22T09:00:00+09:00")
+            assert now_ms is not None
+            exp_all = expected_code_summary(codes_doc["items"], {}, now_ms)
+            exp_used = expected_code_summary(
+                codes_doc["items"], {"silver-palace:JPOOH": True}, now_ms, {"silver-palace"}
+            )
+            for label, actual, expected in (
+                ("cSumAll", res["cSumAll"], exp_all),
+                ("cSumUsed", res["cSumUsed"], exp_used),
+            ):
+                for field in ("active_all", "official_total", "official_unused", "expiring_7d", "expired"):
+                    if actual.get(field) != expected[field]:
+                        errors.append(
+                            f"nexa-metrics {label}.{field} 기대값 불일치: actual={actual.get(field)}, expected={expected[field]}"
+                        )
+            # JPOOH는 user_reported_success라 사용 체크해도 공식 미사용 수가 줄지 않아야 합니다.
+            if res["cSumUsed"]["official_unused"] != res["cSumSilverEmpty"]["official_unused"]:
+                errors.append(
+                    "nexa-metrics cSumUsed: JPOOH 사용 체크가 공식 미사용 수를 바꿈 "
+                    f"(used={res['cSumUsed']['official_unused']}, empty={res['cSumSilverEmpty']['official_unused']})"
+                )
+
+            # 8-2. 만료 정각/날짜 경계·별칭 사용 처리 (리뷰 #9)
+            if res["boundaryExact"] != [1, 0, 0]:
+                errors.append(
+                    "nexa-metrics 정확한 시각 만료 경계 오류(직전 1ms/정각/직후 1ms): "
+                    f"{res['boundaryExact']} (기대 [1, 0, 0])"
+                )
+            if res["boundaryDateOnly"] != [1, 1, 1, 0]:
+                errors.append(
+                    "nexa-metrics 날짜만 있는 만료 경계 오류(00:00/23:59:59.000/23:59:59.999/다음 날 00:00): "
+                    f"{res['boundaryDateOnly']} (기대 [1, 1, 1, 0])"
+                )
+            if res["aliasUsed"] != [1, 0, 0, 1, 1, 0, 0]:
+                errors.append(
+                    "nexa-metrics silver/silver-palace 사용 처리 오류: "
+                    f"{res['aliasUsed']} (기대 [1, 0, 0, 1, 1, 0, 0])"
+                )
+            if res["realTsar"] is not None and res["realTsar"] != [1, 0, 0]:
+                errors.append(
+                    f"nexa-metrics TSARITSASCALLTOARMS 경계 오류: {res['realTsar']} (기대 [1, 0, 0])"
+                )
+            if res["realDateOnly"] is not None and res["realDateOnly"] != [1, 1, 0]:
+                errors.append(
+                    f"nexa-metrics PJ2KEBRAYSRM 날짜 경계 오류: {res['realDateOnly']} (기대 [1, 1, 0])"
+                )
         except ImportError:
             pass
         except Exception as exc:

@@ -88,7 +88,8 @@
     var s = isoOrDate.trim();
     if (!s) return null;
     if (/^\d{4}-\d{2}-\d{2}$/.test(s)) {
-      return Date.parse(s + (endOfDay ? "T23:59:59+09:00" : "T00:00:00+09:00"));
+      /* 날짜만 있는 값은 KST 그날의 마지막 밀리초까지 유효합니다. */
+      return Date.parse(s + (endOfDay ? "T23:59:59.999+09:00" : "T00:00:00+09:00"));
     }
     if (s.indexOf("T") !== -1 && !/[Z+-]\d{2}:?\d{2}$/.test(s)) {
       s = s + (s.length === 16 ? ":00+09:00" : "+09:00");
@@ -181,10 +182,12 @@
       if (!c) continue;
       var canon = resolveGameSlug(c.game_id, o.games);
       if (scopeSet && !scopeSet[canon]) continue;
-      var expMs = c.expires_at
-        ? parseKstTimestamp(c.expires_at, c.expiry_precision === "date_only")
-        : null;
-      var isPast = expMs !== null && expMs < nowMs;
+      var expiresRaw = c.expires_at ? String(c.expires_at).trim() : "";
+      var isDateOnly = c.expiry_precision === "date_only" || /^\d{4}-\d{2}-\d{2}$/.test(expiresRaw);
+      var expMs = expiresRaw ? parseKstTimestamp(expiresRaw, isDateOnly) : null;
+      /* 정확한 시각이 있는 쿠폰은 그 시각부터 만료(<=, 기존 nexa-shared-data.js isExpired의 diffMs <= 0과 동일).
+         날짜만 있는 쿠폰은 KST 그날의 마지막 밀리초(23:59:59.999)까지 유효하고 다음 날 00:00부터 만료입니다. */
+      var isPast = expMs !== null && (isDateOnly ? expMs < nowMs : expMs <= nowMs);
       if (c.status === "expired" || isPast) {
         expired++;
         continue;
