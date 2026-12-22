@@ -47,8 +47,10 @@ check("manifest start_url file", (DIST / man["start_url"].lstrip("/") / "index.h
 check("manifest icons exist", bool(man.get("icons")) and all(
     (DIST / i["src"].lstrip("/")).exists() and i.get("sizes") and i.get("type")
     for i in man["icons"]))
-check("manifest no unverified maskable", all(
-    "maskable" not in (i.get("purpose") or "") for i in man["icons"]))
+# 073-F: maskable 은 안전 영역(중앙 62%)을 지킨 전용 아이콘으로 검증해 선언함.
+check("manifest maskable verified icon", any(
+    i.get("purpose") == "maskable" and i.get("sizes") == "512x512"
+    for i in man["icons"]))
 
 # 허브 lastmod == dateModified (3개 언어)
 sitemap = (DIST / "sitemap.xml").read_text(encoding="utf-8")

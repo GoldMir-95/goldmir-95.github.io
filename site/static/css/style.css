@@ -807,6 +807,7 @@ body.is-search-open { overflow: hidden; }
 .notfound-games { list-style: none; display: flex; flex-wrap: wrap; gap: 1rem; justify-content: center; margin: 1.5rem 0 0; padding: 0; }
 .notfound-games a { font-size: 0.85rem; color: var(--muted); }
 .notfound-games a:hover { color: var(--accent); }
+.notfound-label { margin: 1.75rem 0 0; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; color: var(--muted-2); }
 
 /* ==========================================================================
    NEXA — 가이드 · 정책 페이지 (애드센스 대응)
@@ -4143,4 +4144,70 @@ html[data-theme="light"] .games-count { background: #ffffff; border-color: rgba(
 }
 @media (prefers-reduced-motion: reduce) {
   .games-reset { transition: none; }
+}
+
+/* ==========================================================================
+   073-A 홈/검색 보완 — 섹션 점프 내비·상태 필터·오타 교정 칩·검색 결과 ★.
+   참고: Steam 스토어 서브내비/상태 필터/위시리스트, YouTube 칩, Google 교정 안내.
+   밝고 깔끔 심플, 글 짧게, 글자 하한 11.5px.
+   ========================================================================== */
+/* 점프 내비 — 헤더 아래 고정, 모바일 가로 스크롤 */
+.hub-jump {
+  position: sticky; top: var(--nx-header-h, 64px); z-index: 29;
+  background: color-mix(in srgb, var(--bg, #08090f) 92%, transparent);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+html[data-theme="light"] .hub-jump { background: rgba(255, 255, 255, 0.92); }
+.hub-jump-row {
+  display: flex; gap: 0.4rem; padding-top: 0.55rem; padding-bottom: 0.55rem;
+  overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+}
+.hub-jump-row::-webkit-scrollbar { display: none; }
+.hub-jump-chip {
+  flex: none; white-space: nowrap; font-size: 0.82rem; font-weight: 750;
+  color: var(--muted); padding: 0.42rem 0.85rem; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--surface);
+  transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+.hub-jump-chip:hover { color: var(--text); border-color: var(--accent); }
+.hub-jump-chip.is-current { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+html[data-theme="light"] .hub-jump-chip { background: #ffffff; border-color: rgba(15, 23, 42, 0.12); }
+html[data-theme="light"] .hub-jump-chip.is-current { background: var(--accent); color: #ffffff; }
+/* 점프 착지 위치 — 헤더+점프 바 높이만큼 비켜 섭니다 */
+#fresh, #popular, #quick-tools, #tools, #guides, #games {
+  scroll-margin-top: calc(var(--nx-header-h, 64px) + 58px);
+}
+/* 상태 필터 — 정렬/보기와 같은 세그먼트 모양 */
+.games-state {
+  display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--surface);
+}
+html[data-theme="light"] .games-state { background: #ffffff; border-color: rgba(15, 23, 42, 0.12); }
+.games-state button {
+  font: inherit; font-size: 0.78rem; font-weight: 800; color: var(--muted);
+  min-height: 34px; padding: 0.3rem 0.65rem; border: 0; border-radius: 999px;
+  background: transparent; cursor: pointer; white-space: nowrap;
+  display: inline-flex; align-items: center; gap: 0.3rem;
+}
+.games-state button small { font-size: 0.72rem; font-weight: 800; opacity: 0.75; }
+.games-state button:hover { color: var(--text); }
+.games-state button[aria-pressed="true"] { background: var(--accent); color: #ffffff; }
+/* 오타 교정 칩 — 필터 줄 맨 앞, 눌러서 교정어로 다시 검색 */
+.quick-correct-chip { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, transparent); background: var(--accent-soft); font-weight: 800; }
+/* 검색 결과 ★ — 행 오른쪽, 본문과 겹치지 않게 행에 여백 확보 */
+.quick-search-list li.has-fav { position: relative; }
+.quick-search-list li.has-fav .quick-result { padding-right: 2.7rem; }
+.quick-result-fav {
+  position: absolute; right: 0.35rem; top: 50%; transform: translateY(-50%);
+  width: 36px; height: 36px; padding: 0; border-radius: 50%; cursor: pointer;
+  display: grid; place-items: center; color: var(--muted-2);
+  border: 1px solid transparent; background: transparent;
+  transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+.quick-result-fav:hover { color: var(--accent); border-color: var(--border-strong); background: var(--surface); }
+.quick-result-fav.is-on { color: var(--accent); }
+html[data-theme="light"] .quick-result-fav:hover { background: #ffffff; }
+@media (prefers-reduced-motion: reduce) {
+  .hub-jump-chip, .quick-result-fav { transition: none; }
 }
