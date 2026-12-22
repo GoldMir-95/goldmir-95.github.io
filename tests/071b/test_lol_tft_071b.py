@@ -25,7 +25,7 @@ for name, s, marks in [
 ck("lol 아군 공식·편집 표기", "내 힘든 상대를 쉬운 상대로 둔 아군 1명당 +3" in lol and "편집 추천 · 실경기 표본 아님" in lol)
 ck("lol 선픽 안전 제거·역할 유연 패널 유지(074 통합)", "선픽 안전" not in lol and 'data-c074-panel="flex"' in lol)
 ck("lol 역할 유연 공식 표기(074-C)", "담당 역할 축 수 ×3 + 편집 티어 점수(S+ 3 · S 2 · A 1)" in lol)
-ck("tft 유닛 공식·출처 표기", "핵심 유닛(아이템 보유·3성 목표·캐리) 1명당 +3" in tft and "OP.GG 19.2 집계" in tft)
+ck("tft 유닛 공식·출처 표기", "핵심 유닛(아이템 보유·3성 목표·캐리) 1명당 +3" in tft and "19.2 메타 집계" in tft)
 ck("tft 재료 개수 기준 표기", "같은 아이템에 2개면 2로 셈" in tft)
 
 loldata = json.loads(re.search(r'id="lol-data"[^>]*>(.*?)</script>', lol, re.S).group(1))

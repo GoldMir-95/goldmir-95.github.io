@@ -935,7 +935,7 @@
         <div class="nx-card">
           <div class="nx-ch">
             <h2>캐릭터 티어 &amp; 도감</h2>
-            <small id="roster-sub">티어 7.2 기준 · Prydwen 종합 등급</small>
+            <small id="roster-sub">티어 7.2 기준 · 종합 등급</small>
             <span class="nx-sp" id="roster-count">50명</span>
             <button type="button" class="nx-reset" id="roster-reset" onclick="resetRoster()">필터 전체 초기화</button>
           </div>
@@ -983,11 +983,11 @@
             </div>
 
             <details class="nx-intro-more">
-              <summary>티어 기준 · Prydwen 7.2 종합 등급 자세히</summary>
+              <summary>티어 기준 · 7.2 종합 등급 자세히</summary>
             <p class="gi-note">
-              <strong>티어 기준</strong> — Prydwen의 7.2 종합 등급(2026-11-24 갱신, 나선비경·현실 속 환상극·Stygian Onslaught 기준)을
+              <strong>티어 기준</strong> — 커뮤니티 7.2 종합 등급(2026-11-24 갱신, 나선비경·현실 속 환상극·Stygian Onslaught 기준)을
               옮기고, 게임스킴(나선비경 사용률 2026-11-15~12-15 집계)과 크게 갈리는 캐릭터는 표기를 유지한 채 상세 창에 함께 적었습니다.
-              T0 최상위 / T0.5 상위 / T1 준수 / T1.5 조건부 / T2 무난. Prydwen이 함께 적어 둔 운명의 자리 수를 기준으로 했고
+              T0 최상위 / T0.5 상위 / T1 준수 / T1.5 조건부 / T2 무난. 등급표에 함께 적힌 운명의 자리 수를 기준으로 했고
               (예: 라이오슬리 C1, 미즈키 C2, 설탕·피슬 C6), 4성은 대개 6돌 기준입니다.
               <strong>역할</strong>은 온필드 딜러=메인, 피해 서포터=서브, 회복·보호막·버프=서포로 묶었습니다.
               <strong>육성 수치</strong>는 7.2 준종결표(ejk.gg)의 무기·성유물 조합별 목표 스탯을 그대로 옮겼습니다.
@@ -1505,7 +1505,7 @@
 <script>
 /* ==========================================================================
    원신 허브 스크립트 — 현재 버전 7.3(2026-12-16 적용), 티어/육성 데이터 기준 2026-12-15 (7.2)
-   - 등급: Prydwen 7.2 종합 등급(2026-11-24 갱신) + 게임스킴 사용률 집계 대조
+   - 등급: 커뮤니티 7.2 종합 등급(2026-11-24 갱신) + 사용률 집계 대조
    - 육성: 7.2 준종결표(ejk.gg) 무기·성유물·목표 스탯, 공식 업데이트 안내(7.1~7.3)
    - 반응 계수: 나무위키 원소 문서·데미지 계산식(5.2 조정 이후), 달빛·별빛 반응 7.x
    ========================================================================== */
@@ -2340,7 +2340,7 @@
 
 
   /* ===== 073-D 티어표 뷰·보유 요약·상세 대안 이동 =====
-     Prydwen 티어 행 뷰 + 같은 역할 대안, HoYoLAB 보유 현황, 위키식 상호링크를
+     티어 행 뷰 + 같은 역할 대안, 보유 현황, 위키식 상호링크를
      기존 도감 데이터 재배열로만 구현 (새 수치·티어 없음). */
   var view073 = (function () { var v = d66Load("view", "card"); return v === "tier" ? "tier" : "card"; })();
   function tierRows073(list, order) {
@@ -2438,7 +2438,7 @@
   function render073(list) { renderWp073(); renderOwned073(); renderTierBoard073(list); }
   window.__073D__ = { tierRows: tierRows073, ownedSummary: ownedSummary073, altChars: altChars073 };
 
-  /* 073-D 무기종 facet (Game8/Prydwen 도감 필터) — wp 데이터는 있었으나 필터가 없었다.
+  /* 073-D 무기종 facet (도감 필터) — wp 데이터는 있었으나 필터가 없었다.
      칩은 한 번만 만들고 건수·선택 상태만 갱신해 포커스를 보존한다. */
   function renderWp073() {
     var box = document.getElementById("filter-wp");
@@ -2623,7 +2623,7 @@
 
     html += altBlock073(c);
     html += '<p class="gi-modal-foot">' +
-      "무기·성유물·목표 스탯은 7.2 준종결표(ejk.gg, ver.7.2)를, 등급은 Prydwen 7.2 종합(2026-11-24 갱신)을 옮겼습니다. " +
+      "무기·성유물·목표 스탯은 7.2 준종결표(ejk.gg, ver.7.2)를, 등급은 7.2 종합 등급(2026-11-24 갱신)을 옮겼습니다. " +
       "성유물 세트 이름은 그 표의 표기를 따랐고, 주옵·부옵은 역할 기준으로 정리했습니다. " +
       "신규 캐릭터의 세부 수치는 업데이트 후 인게임 정보와 대조하세요." +
       "</p>";

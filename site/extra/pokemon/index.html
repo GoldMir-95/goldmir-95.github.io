@@ -524,7 +524,7 @@
   .name-btn { border: 0; background: transparent; color: inherit; font: inherit; font-weight: 800; cursor: pointer; padding: 2px 0; text-align: left; }
   .name-btn:hover { color: var(--gold-2); text-decoration: underline; }
 
-  /* ===== 069-C 포켓몬 UX: 사용률 바·즐겨찾기(★)·초성 검색·스피드 순위·카운터 배율 (op.gg 장점) ===== */
+  /* ===== 069-C 포켓몬 UX: 사용률 바·즐겨찾기(★)·초성 검색·스피드 순위·카운터 배율  ===== */
   .rrow-wrap { grid-template-columns: minmax(0, 1fr) 48px 44px; }
   .pk-fav { border: 0; border-left: 1px solid var(--line); background: var(--panel-2); color: var(--text-3); font-size: 16px; line-height: 1; cursor: pointer; }
   .pk-fav:hover { color: var(--gold-2); }
@@ -539,7 +539,7 @@
     .rrow-wrap { grid-template-columns: minmax(0, 1fr) 44px 40px; }
     .detail-actions { grid-template-columns: 1fr; }
   }
-  /* ===== 070-C 포켓몬 UX: TOP 펼치기·최근 본 포켓몬·타입 개수 (op.gg 장점) ===== */
+  /* ===== 070-C 포켓몬 UX: TOP 펼치기·최근 본 포켓몬·타입 개수  ===== */
   .pk-recent { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 14px 0; font-size: 11.5px; color: var(--text-3); }
   .pk-recent[hidden] { display: none; }
   .pk-recent .lb { font-weight: 800; letter-spacing: .06em; }
@@ -549,7 +549,7 @@
   .rank-expand { display: block; width: calc(100% - 28px); min-height: 44px; margin: 10px 14px 4px; border-radius: 10px; border: 1px solid var(--line-2); background: var(--panel-2); color: var(--text); font-size: 12.5px; font-weight: 800; cursor: pointer; }
   .rank-expand:hover { border-color: var(--gold); color: var(--gold-2); }
   .rank-expand[hidden] { display: none; }
-  /* ===== 071-C 포켓몬 UX: 타입 칩 그리드·상세 앞뒤 이동·스피드 구간·빈 결과 완화 (op.gg 장점) ===== */
+  /* ===== 071-C 포켓몬 UX: 타입 칩 그리드·상세 앞뒤 이동·스피드 구간·빈 결과 완화  ===== */
   .type-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 14px 2px; }
   .type-chips .lb { font-size: 11.5px; font-weight: 800; letter-spacing: .06em; color: var(--text-3); align-self: center; }
   .type-chips button { min-height: 36px; padding: 4px 11px; border-radius: 999px; border: 2px solid transparent; color: #14161f; font-size: 12px; font-weight: 800; cursor: pointer; opacity: .82; }
@@ -563,7 +563,7 @@
   .detail-nav button:hover:not(:disabled) { border-color: var(--gold); color: var(--gold-2); }
   .detail-nav button:disabled { opacity: .45; cursor: default; }
   .empty-relax { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-  /* ===== 072-C 포켓몬 UX: 상세 링크·타입 지형 클릭·팀 약점 요약·피커 동기화 (op.gg 장점) ===== */
+  /* ===== 072-C 포켓몬 UX: 상세 링크·타입 지형 클릭·팀 약점 요약·피커 동기화  ===== */
   .detail-actions { grid-template-columns: 1fr 1fr; }
   .lrow-btn { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; width: 100%; min-height: 44px; padding: 6px 8px; border: 0; border-radius: 9px; background: transparent; color: var(--text); font: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer; text-align: left; align-items: center; }
   .lrow-btn:hover { background: var(--panel-2); color: var(--gold-2); }
@@ -573,7 +573,7 @@
   .team-weak .lb { font-weight: 800; color: var(--text-3); }
   .pick[aria-pressed="true"] { border-color: var(--gold); background: var(--gold-soft); color: var(--gold-2); }
   @media (max-width: 760px) { .detail-actions { grid-template-columns: 1fr; } }
-  /* ===== 073-C 포켓몬 UX: 파티 공유 링크·공격 커버리지·스피드 대결 (op.gg 장점) ===== */
+  /* ===== 073-C 포켓몬 UX: 파티 공유 링크·공격 커버리지·스피드 대결  ===== */
   .party-cover { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
   .party-cover .lb { font-size: 11.5px; font-weight: 800; color: var(--text-3); }
   .speed-duel { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 9px; font-size: 11.5px; color: var(--text-2); }
@@ -1087,7 +1087,7 @@ function teamWeakHtml(t){
     +(danger.length?`<span>공통 약점 ${danger.map(([x,n])=>x+' '+n+'마리').join(' · ')}</span>`:'<span>겹치는 공통 약점 없음</span>')+'</p>';
 }
 /* 066-C: 이름(한글)으로 상세 열기 — 데이터에 있는 포켓몬만 버튼화 */
-/* 073-C: 파티 공유 링크 (op.gg 팀 공유 방식) — 파티 구성을 해시에 담아 복원 */
+/* 073-C: 파티 공유 링크  — 파티 구성을 해시에 담아 복원 */
 function partyLink(keys){
   const base=(typeof location!=='undefined'&&location.href)?location.href.split('#')[0]:'';
   return base+'#party='+keys.filter(k=>MON[k]).join(',');

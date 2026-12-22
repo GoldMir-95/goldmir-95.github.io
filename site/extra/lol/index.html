@@ -857,7 +857,7 @@
   @media(max-width:1000px){.roster-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
   @media(max-width:560px){.roster-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:10px}.roster-card img{width:48px;height:48px}}
 
-  /* ===== 065-B 챔피언 탐색: 칩 카운트·정렬 칩·카드 점수/1순위 증강·도감 정렬 (OP.GG식) ===== */
+  /* ===== 065-B 챔피언 탐색: 칩 카운트·정렬 칩·카드 점수/1순위 증강·도감 정렬 (통계 사이트식) ===== */
   .chip small { margin-left: 4px; font-size: 11.5px; font-weight: 800; color: var(--text-3); font-variant-numeric: tabular-nums; }
   .chip[aria-pressed="true"] small { color: var(--gold-2); }
   .filter-bar .sort-chips { margin-left: auto; }
@@ -1310,7 +1310,7 @@
   .b072-pick p{font-size:12px;color:var(--muted);margin:6px 0 0;overflow-wrap:anywhere}
   .b072-pick .good{color:var(--teal)}
   .b072-note{font-size:12px;color:var(--muted);margin:8px 0 0;overflow-wrap:anywhere}
-  /* 073-B: 섹션 빠른 이동 · 핵심 아이템 역찾기 (OP.GG 서브내비/아이템 페이지 방식 정제, 밝고 심플) */
+  /* 073-B: 섹션 빠른 이동 · 핵심 아이템 역찾기 (통계 사이트 서브내비/아이템 페이지 방식 정제, 밝고 심플) */
   .b073-nav{display:flex;align-items:center;gap:6px;overflow-x:auto;padding:8px 2px;margin:0 0 10px;scrollbar-width:none}
   .b073-nav::-webkit-scrollbar{display:none}
   .b073-nav>span{flex:none;font-size:12px;font-weight:800;color:var(--muted)}
@@ -1327,7 +1327,7 @@
   .b073-group h3{font-size:13.5px;margin:0 0 8px}
   .b073-group h3 small{font-size:11.5px;color:var(--muted);font-weight:600;margin-left:6px}
   .b073-note{font-size:12px;color:var(--muted);margin:8px 0 0;overflow-wrap:anywhere}
-  /* 074-A 탭/헤더 분리 + 도감 카드 단순화 (lol.ps식: 아이콘+이름+역할, 스탯은 상세에서만) */
+  /* 074-A 탭/헤더 분리 + 도감 카드 단순화 (아이콘+이름+역할, 스탯은 상세에서만) */
   .roster-grid{grid-template-columns:repeat(10,minmax(0,1fr));gap:6px}
   .roster-card{gap:2px;padding:10px 4px 8px;border-radius:12px}
   .roster-card img{width:60px;height:60px;border-radius:10px}
@@ -1411,7 +1411,7 @@
   .c074-note{margin:0;font-size:11.5px;line-height:1.6;color:var(--text-3);overflow-wrap:anywhere}
   .c074-panel .b067-diag{margin-top:0}
   @media(max-width:560px){.c074-body{padding:11px 10px}.c074-row{grid-template-columns:52px minmax(0,1fr)}.c074-slot-main small{display:none}.c074-slots.is-mine .c074-slot-main small{display:block}.c074-seg button{font-size:12.5px}}
-  /* 074-D 협곡(솔로 랭크) 전용 정리: 증바람과 구획 분리 · lol.ps/OP.GG식 표 밀도 (밝고 심플) */
+  /* 074-D 협곡(솔로 랭크) 전용 정리: 증바람과 구획 분리 · 통계 사이트식 표 밀도 (밝고 심플) */
   #view-solo .d074-rift-note{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:0;padding:10px 16px 0;font-size:12px;color:var(--text-2)}
   #view-solo .d074-rift-note b{padding:2px 9px;border-radius:999px;background:var(--teal-soft);color:var(--teal);font-size:11.5px;font-weight:800}
   #view-solo .d074-pos-label{padding:10px 16px 0;font-size:11.5px;font-weight:800;color:var(--text-3)}
@@ -1832,15 +1832,15 @@
           <button type="button" class="chip" data-solo-pos="support" aria-pressed="false" onclick="setSoloPos('support')">서폿<small>9 · 편집</small></button>
         </div>
         <div class="ps-note" id="solo-source-note">
-          <span class="solo-source is-measured">실측</span> <b>LOL.PS</b> 26.24 · 에메랄드+ · KR의 PS 점수·승률·픽률·밴율·표본입니다. 카운터·팁은 NEXA 편집.
-          <a href="https://lol.ps/statistics" target="_blank" rel="noopener">원본 ↗</a>
+          <span class="solo-source is-measured">실측</span> 26.24 · 에메랄드+ · KR 실측 집계의 종합 점수·승률·픽률·밴율·표본입니다. 카운터·팁은 NEXA 편집.
+          <a href="https://lol.ps/statistics" target="_blank" rel="noopener">출처 ↗</a>
         </div>
         <div class="filters">
           <span class="hint" id="solo-filter-hint">탑 실측 표</span>
           <label class="sortsel">
             <span>정렬</span>
             <select id="solo-sort" onchange="setSoloSort(this.value)" aria-label="솔로 랭크 정렬 기준">
-              <option value="ps">PS 점수순</option>
+              <option value="ps">추천순</option>
               <option value="win">승률순</option>
               <option value="pick">픽률순</option>
               <option value="ban">밴율순</option>
@@ -1860,13 +1860,13 @@
         </div>
         <div class="solo-cross" id="solo-cross" role="status" aria-live="polite"></div>
         <div class="srow srow-head" id="solo-head" style="background:var(--panel-2)">
-          <span class="rk">#</span><span></span><span class="hint">챔피언</span><span class="hint">PS 점수</span>
+          <span class="rk">#</span><span></span><span class="hint">챔피언</span><span class="hint">종합 점수</span>
           <span class="cells" style="font-size:11.5px">승률 · 픽률 · 밴율</span><span class="n">표본</span>
         </div>
         <div id="solo-rows"></div>
         <div class="b070-solo" id="b070-solo-picks" data-070b="solo-picks"></div>
         <p class="data-note" id="solo-data-note">
-          <b>PS·승률·픽률·밴율·표본</b> LOL.PS(에메랄드+ · KR · 탑 · 26.24) · <b>카운터·팁</b> NEXA 편집 · <button type="button" class="report-inline" onclick="openReport()">오류 제보</button>
+          <b>종합 점수·승률·픽률·밴율·표본</b> 실측 집계(에메랄드+ · KR · 탑 · 26.24) · <b>카운터·팁</b> NEXA 편집 · <button type="button" class="report-inline" onclick="openReport()">오류 제보</button>
         </p>
       </div>
     </section>
@@ -3242,7 +3242,7 @@
     renderAugments(); syncHash();
     if (q && q.focus) q.focus({ preventScroll: true });
   }
-  /* 067-C 솔로 전 포지션 — 탑만 LOL.PS 실측(D.solo), 정글·미드·원딜·서폿은
+  /* 067-C 솔로 전 포지션 — 탑만 실측 집계(D.solo), 정글·미드·원딜·서폿은
      실측 승률·픽률이 없어 수치를 만들지 않고 NEXA 편집 추천 티어만 표기한다.
      카운터·한줄 팁은 전 포지션 공통 NEXA 편집이다. */
   /*067-C SOLO_EDIT_START*/
@@ -3404,8 +3404,8 @@
       : 'NEXA 편집 추천 티어';
     var note = document.getElementById('solo-source-note');
     if (note) note.innerHTML = meta.measured
-      ? '<span class="solo-source is-measured">실측</span> <b>LOL.PS</b> 26.24 · 에메랄드+ · KR의 PS 점수·승률·픽률·밴율·표본입니다. 카운터·팁은 NEXA 편집. '
-        + '<a href="https://lol.ps/statistics" target="_blank" rel="noopener">원본 ↗</a>'
+      ? '<span class="solo-source is-measured">실측</span> 26.24 · 에메랄드+ · KR 실측 집계의 종합 점수·승률·픽률·밴율·표본입니다. 카운터·팁은 NEXA 편집. '
+        + '<a href="https://lol.ps/statistics" target="_blank" rel="noopener">출처 ↗</a>'
       : '<span class="solo-source is-edit">NEXA 편집 추천 티어</span> ' + meta.label + '는 실측 승률·픽률을 수집하지 않아 <b>수치를 표시하지 않습니다</b>. 순서·티어·카운터·팁은 NEXA 편집 추천입니다.';
     var fhint = document.getElementById('solo-filter-hint');
     if (fhint) fhint.textContent = meta.measured
@@ -3417,7 +3417,7 @@
       if (sel.getAttribute('data-solo-sig') !== sig) {
         sel.setAttribute('data-solo-sig', sig);
         sel.innerHTML = meta.measured
-          ? '<option value="ps">PS 점수순</option><option value="win">승률순</option><option value="pick">픽률순</option><option value="ban">밴율순</option><option value="name">이름순</option>'
+          ? '<option value="ps">추천순</option><option value="win">승률순</option><option value="pick">픽률순</option><option value="ban">밴율순</option><option value="name">이름순</option>'
           : '<option value="ps">편집 추천순</option><option value="tier">티어순</option><option value="name">이름순</option>';
       }
       sel.value = state.soloSort;
@@ -3426,14 +3426,14 @@
     if (head) {
       head.className = 'srow srow-head' + (meta.measured ? '' : ' is-edit');
       head.innerHTML = meta.measured
-        ? '<span class="rk">#</span><span></span><span class="hint">챔피언</span><span class="hint">PS 점수</span>'
+        ? '<span class="rk">#</span><span></span><span class="hint">챔피언</span><span class="hint">종합 점수</span>'
           + '<span class="cells" style="font-size:11.5px">승률 · 픽률 · 밴율</span><span class="n">표본</span>'
         : '<span class="rk">#</span><span></span><span class="hint">챔피언</span>'
           + '<span class="hint" style="text-align:right">편집 티어</span>';
     }
     var dnote = document.getElementById('solo-data-note');
     if (dnote) dnote.innerHTML = meta.measured
-      ? '<b>PS·승률·픽률·밴율·표본</b> LOL.PS(에메랄드+ · KR · 탑 · 26.24) · <b>카운터·팁</b> NEXA 편집 · <button type="button" class="report-inline" onclick="openReport()">오류 제보</button>'
+      ? '<b>종합 점수·승률·픽률·밴율·표본</b> 실측 집계(에메랄드+ · KR · 탑 · 26.24) · <b>카운터·팁</b> NEXA 편집 · <button type="button" class="report-inline" onclick="openReport()">오류 제보</button>'
       : '<b>편집 티어</b> S·A·B · <b>카운터·팁</b> NEXA 편집 · <button type="button" class="report-inline" onclick="openReport()">오류 제보</button>';
     var count = document.getElementById('solo-count');
     if (count) count.textContent = meta.label + ' ' + list.length + '/' + all.length + '명';
@@ -3459,7 +3459,7 @@
     var sortChips = document.getElementById('solo-sort-chips');
     if (sortChips) {
       var sortOpts = meta.measured
-        ? [['ps', 'PS순'], ['win', '승률순'], ['pick', '픽률순'], ['ban', '밴율순'], ['name', '이름순']]
+        ? [['ps', '추천순'], ['win', '승률순'], ['pick', '픽률순'], ['ban', '밴율순'], ['name', '이름순']]
         : [['ps', '추천순'], ['tier', '티어순'], ['name', '이름순']];
       sortChips.innerHTML = sortOpts.map(function (o) {
         return '<button type="button" class="chip" aria-pressed="' + (state.soloSort === o[0])
@@ -3507,7 +3507,7 @@
       if (r.measured) {
         var gap = r.ps - topPs;
         var inner = '<span class="rk">' + r.rank + '</span>' + img + main
-          + '<span class="ps"><b>' + r.ps.toFixed(2) + '</b><span class="bar" title="PS 1위 대비"><i style="width:' + (topPs ? Math.round(r.ps / topPs * 100) : 0) + '%"></i></span></span>'
+          + '<span class="ps"><b>' + r.ps.toFixed(2) + '</b><span class="bar" title="종합 점수 1위 대비"><i style="width:' + (topPs ? Math.round(r.ps / topPs * 100) : 0) + '%"></i></span></span>'
           + '<span class="cells">' + cell('승', r.win, maxWin, 'win') + cell('픽', r.pick, maxPick, 'pick') + cell('밴', r.ban, maxBan, 'ban') + '</span>'
           + '<span class="n">' + esc(r.n) + '</span>';
         html += '<button type="button" class="srow" data-rank="' + r.rank + '" data-open-champ="' + esc(r.id) + '" data-solo-pos-row="' + meta.key + '" onclick="openSoloDetail(\'' + r.id + '\', this)" aria-label="'
@@ -5053,7 +5053,7 @@
       title: '협곡 <em>솔로 랭크 추천</em>',
       lede: '탑·정글·미드·원딜·서폿, 포지션별 추천 챔피언을 한눈에 보세요. 탑은 실측 표, 그 외 포지션은 NEXA 편집 추천 티어로 구분해 보여줍니다.',
       noteSummary: '탑 실측 · 그 외 포지션은 편집 추천 — 자세히',
-      noteBody: '탑 표의 PS 점수·승률·픽률·밴율은 LOL.PS 실측 기준이고, 다른 포지션 티어는 NEXA 편집 추천입니다. 카운터·한줄 팁도 NEXA 편집입니다.',
+      noteBody: '탑 표의 종합 점수·승률·픽률·밴율은 실측 집계 기준이고, 다른 포지션 티어는 NEXA 편집 추천입니다. 카운터·한줄 팁도 NEXA 편집입니다.',
       docTitle: '협곡 솔로 랭크 포지션별 추천 | 리그 오브 레전드 ' + PATCH + ' | NEXA' },
     roster: { chip: '전체 챔피언 · 패치 ' + PATCH, eyebrow: '리그 오브 레전드 · 전체 챔피언 도감 · ' + PATCH,
       title: '전체 챔피언 <em>도감</em>',
@@ -5722,7 +5722,7 @@
     function row(id,sub){ var r=all.filter(function(x){return x.id===id;})[0]; if(!r) return '';
       return '<button type="button" class="b070-solo-row" onclick="openSoloDetail(\''+esc(r.id)+'\',this)"><img src="'+esc(r.square)+'" alt="" data-fb="'+esc(r.name)+'" width="30" height="30" loading="lazy" decoding="async">'+esc(r.name)+'<span>'+esc(sub(r))+'</span></button>'; }
     box.innerHTML=
-      '<div class="b070-solo-card"><h3>지금 밴할 3<small>밴율 높은 순 · LOL.PS 실측</small></h3>'
+      '<div class="b070-solo-card"><h3>지금 밴할 3<small>밴율 높은 순 · 실측 집계</small></h3>'
       +picks.ban.map(function(id){return row(id,function(r){return '밴율 '+r.ban+' · 승률 '+r.win;});}).join('')+'</div>'
       +'<div class="b070-solo-card"><h3>저밴 꿀픽 3<small>밴율 중앙값 이하 중 승률 높은 순 · 편집 판단</small></h3>'
       +picks.honey.map(function(id){return row(id,function(r){return '승률 '+r.win+' · 밴율 '+r.ban;});}).join('')+'</div>';

@@ -2759,9 +2759,9 @@
       "zh-Hant": "19.2 11 套陣容"
     },
     "hub.tool.tft-decks.desc": {
-      "ko": "패치 19.2 OP.GG 집계입니다(2026-12-20 확인). 덱을 누르면 핵심 유닛·추천 아이템·레벨업 타이밍이 열립니다.",
-      "en": "Patch 19.2 OP.GG data (checked 2026-12-20). Tap a deck for core units, recommended items and level-up timing.",
-      "zh-Hant": "19.2 OP.GG 資料（2026-12-20 確認）。點選陣容即可查看核心棋子、推薦裝備與升級時機。"
+      "ko": "패치 19.2 메타 집계입니다(2026-12-20 확인). 덱을 누르면 핵심 유닛·추천 아이템·레벨업 타이밍이 열립니다.",
+      "en": "Patch 19.2 meta data (checked 2026-12-20). Tap a deck for core units, recommended items and level-up timing.",
+      "zh-Hant": "19.2 環境資料（2026-12-20 確認）。點選陣容即可查看核心棋子、推薦裝備與升級時機。"
     },
     "hub.tool.tft-decks.short": {
       "ko": "19.2 메타 덱 티어",
