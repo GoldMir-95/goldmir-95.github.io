@@ -690,3 +690,117 @@
     }
   });
 })();
+
+/* ==========================================================================
+   081 — 허브 공용 UX
+   1) 리딤코드 복사/교환 버튼 클릭 시 ‘✓ 복사됨’ 1.5초 시각 피드백
+      (079 /codes/ 의 is-copied 패턴을 원신·스타레일·명조·실버 팰리스 허브에도 적용)
+   2) 슬림 ‘맨 위로 ↑’ 버튼 — 480px 이상 내려갔을 때만 등장.
+      base.html 페이지에는 이미 [data-back-top] 이 있으니 중복 주입하지 않습니다.
+   3) 하단 한 손 이동 바(#of-dock)가 있는 페이지는 body.has-of-dock 로 표시해
+      맨 위로 버튼이 독과 겹치지 않게 CSS 안전 오프셋을 둡니다.
+   ========================================================================== */
+(function nx081HubUx() {
+  "use strict";
+  if (typeof document === "undefined" || !document.body) return;
+
+  /* 3) 하단 독 존재 표시 */
+  try {
+    if (document.getElementById("of-dock")) document.body.classList.add("has-of-dock");
+  } catch (error) {}
+
+  /* 1) 복사/교환 시각 피드백 */
+  try {
+    {
+      var COPY_SELECTOR = ".gi-code, .sr-code, .wu-code, .sr-rail-code, button.coupon-code, [data-coupon-copy], .gi-redeem, .sr-redeem, .wu-redeem, .coupon-redeem, .sp-redeem, [data-coupon-redeem]";
+      var copyTimers = (typeof WeakMap !== "undefined") ? new WeakMap() : null;
+      var copyLabelOf = function (el) {
+        if (!el || !el.querySelector) return null;
+        var label = el.querySelector(".gi-code-badge, .sr-code-badge, .wu-code-badge, .coupon-copy");
+        if (label) return label;
+        if (el.classList && el.classList.contains("sr-rail-code")) {
+          return el.querySelector("span") || null;
+        }
+        return null;
+      };
+      var flashCopied = function (el, label) {
+        if (!el || !el.classList) return;
+        if (label && label._nxCopyOrig === undefined) label._nxCopyOrig = label.textContent;
+        el.classList.add("is-copied");
+        if (label) label.textContent = "✓ 복사됨";
+        var prev = copyTimers ? copyTimers.get(el) : null;
+        if (prev) window.clearTimeout(prev);
+        var timer = window.setTimeout(function () {
+          el.classList.remove("is-copied");
+          if (label && label._nxCopyOrig !== undefined) label.textContent = label._nxCopyOrig;
+          if (copyTimers) copyTimers.delete(el);
+        }, 1500);
+        if (copyTimers) copyTimers.set(el, timer);
+      };
+      /* documentElement 에 붙여 다른 document 클릭 리스너(행동 집계 등)를 덮지 않습니다. */
+      var copyRoot = document.documentElement;
+      var onCopyClick = function (event) {
+        var node = event.target;
+        if (node && node.nodeType === 3) node = node.parentNode;
+        while (node && node !== document.body && !(node.matches && node.matches(COPY_SELECTOR))) {
+          node = node.parentNode;
+        }
+        if (!node || node === document.body) return;
+        if (node.disabled) return;
+        if (node.classList && node.classList.contains("is-dead")) return;
+        if (node.getAttribute && node.getAttribute("aria-disabled") === "true") return;
+        var label = copyLabelOf(node);
+        /* 배지가 없는 복사 버튼(실버 팰리스 데스크톱 ‘복사’)·바로 교환 링크는 버튼 글자 자체를 바꿉니다. */
+        if (!label) label = node;
+        flashCopied(node, label);
+      };
+      if (copyRoot && typeof copyRoot.addEventListener === "function") {
+        copyRoot.addEventListener("click", onCopyClick);
+      }
+    }
+  } catch (error) {}
+
+  /* 2) 슬림 맨 위로 버튼 주입 (기존 버튼이 있는 페이지는 건너뜀) */
+  try {
+    var hasExisting = document.querySelector("[data-back-top], .nx-back-top, .b069-top, [data-069b='back-top']");
+    if (!hasExisting && document.body.nodeType === 1) {
+      var backBtn = document.createElement("button");
+      backBtn.type = "button";
+      backBtn.className = "nx-back-top";
+      backBtn.setAttribute("data-back-top", "");
+      backBtn.setAttribute("aria-label", "맨 위로");
+      backBtn.setAttribute("title", "맨 위로");
+      backBtn.hidden = true;
+      backBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>';
+      document.body.appendChild(backBtn);
+      var backRaf = 0;
+      var syncBack = function () {
+        backRaf = 0;
+        var y = window.scrollY || (document.documentElement && document.documentElement.scrollTop) || 0;
+        backBtn.hidden = y < 480;
+      };
+      var queueBack = function () {
+        if (backRaf) return;
+        if (typeof window.requestAnimationFrame === "function") {
+          backRaf = window.requestAnimationFrame(syncBack);
+        } else {
+          syncBack();
+        }
+      };
+      syncBack();
+      window.addEventListener("scroll", queueBack, { passive: true });
+      window.addEventListener("resize", queueBack, { passive: true });
+      backBtn.addEventListener("click", function () {
+        var reduce = false;
+        try {
+          reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+        } catch (error) {}
+        try {
+          window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+        } catch (error) {
+          window.scrollTo(0, 0);
+        }
+      });
+    }
+  } catch (error) {}
+})();

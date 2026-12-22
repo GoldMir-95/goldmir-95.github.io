@@ -1474,3 +1474,249 @@ html[data-theme="light"] .sr-face {
   box-shadow: 0 4px 10px -6px rgba(15, 23, 42, 0.25),
     inset 0 0 0 1px rgba(15, 23, 42, 0.08);
 }
+
+/* ==========================================================================
+   081 — 게임 허브 프리즘 UI 통일 + 공략·가이드 상세 읽기 UX
+   076 A안 「프리즘 넥서스」 팔레트(--nx-prism-cyan/blue/violet/ring/grad)를
+   허브 공통 헤더·활성 탭·주요 CTA(바로 교환 ↗)·포커스 링에만 절제해 반영합니다.
+   게임별 고유 강조색(--gold)과 레이아웃은 그대로 둡니다.
+   ========================================================================== */
+
+/* ---------------------------------------------------------------- 허브 프리즘 */
+/* 상단 헤더 1px 프리즘 액센트 라인 (076 A안 팔레트) */
+html[data-nxs-game] .nx-top { position: sticky; }
+html[data-nxs-game] .nx-top::after {
+  content: "";
+  position: absolute; left: 0; right: 0; bottom: -1px; height: 1px;
+  background: linear-gradient(90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--nx-prism-cyan, #38BDF8) 52%, transparent) 18%,
+    color-mix(in srgb, var(--nx-prism-blue, #3B82F6) 36%, transparent) 52%,
+    color-mix(in srgb, var(--nx-prism-violet, #818CF8) 52%, transparent) 82%,
+    transparent 100%);
+  pointer-events: none;
+}
+
+/* 활성 탭 — 게임 색 채움은 유지하고 프리즘 시안 하단 라인·블루 보더만 얹음 */
+html[data-nxs-game] .nx-tab[aria-current="page"],
+html[data-nxs-game] .nx-tab[aria-selected="true"],
+html[data-nxs-game] .nx-tab.is-active {
+  border-color: color-mix(in srgb, var(--nx-prism-blue, #3B82F6) 55%, var(--line-2, transparent));
+  box-shadow: inset 0 -2px 0 var(--nx-prism-cyan, #38BDF8);
+}
+
+/* 주요 CTA — ‘바로 교환 ↗’ · ‘복사 후 열기’ 딥링크에 프리즘 엣지 */
+html[data-nxs-game] :is(.gi-redeem, .sr-redeem, .wu-redeem, .coupon-redeem, .sp-redeem, [data-coupon-redeem]) {
+  border-color: color-mix(in srgb, var(--nx-prism-blue, #3B82F6) 58%, var(--line-2, transparent));
+  background: linear-gradient(160deg,
+    color-mix(in srgb, var(--nx-prism-blue, #3B82F6) 20%, var(--panel, #fff)) 0%,
+    color-mix(in srgb, var(--nx-prism-violet, #818CF8) 13%, var(--panel, #fff)) 100%);
+  box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--nx-prism-cyan, #38BDF8) 82%, transparent);
+  transition: border-color .15s ease, color .15s ease, filter .15s ease;
+}
+html[data-nxs-game] :is(.gi-redeem, .sr-redeem, .wu-redeem, .coupon-redeem, .sp-redeem, [data-coupon-redeem]):hover {
+  border-color: var(--nx-prism-cyan, #38BDF8);
+  filter: brightness(1.04);
+}
+
+/* 키보드 포커스 링 — 게임 페이지 고유 포커스 스타일보다 프리즘 링을 우선 */
+html[data-nxs-game] :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--nx-prism-ring, #38BDF8);
+  outline-offset: 2px;
+}
+
+/* 리딤코드 복사·교환 직후 ‘✓ 복사됨’ 1.5초 시각 피드백 (chrome.js 공용) */
+html[data-nxs-game] :is(.gi-code, .sr-code, .wu-code, .sr-rail-code, button.coupon-code, [data-coupon-copy]).is-copied {
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--nx-prism-blue, #3B82F6) 72%, var(--line-2, transparent));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--nx-prism-cyan, #38BDF8) 42%, transparent),
+    0 10px 20px -14px color-mix(in srgb, var(--nx-prism-blue, #3B82F6) 55%, transparent);
+}
+html[data-nxs-game] :is(.gi-code, .sr-code, .wu-code).is-copied :is(.gi-code-badge, .sr-code-badge, .wu-code-badge),
+html[data-nxs-game] .sr-rail-code.is-copied span,
+html[data-nxs-game] button.coupon-code.is-copied .coupon-copy {
+  color: var(--nx-prism-ink, #7DD3FC);
+  border-color: var(--nx-prism-cyan, #38BDF8);
+  background: color-mix(in srgb, var(--nx-prism-blue, #3B82F6) 16%, transparent);
+}
+html[data-nxs-game] :is(.gi-redeem, .sr-redeem, .wu-redeem, .coupon-redeem, .sp-redeem, [data-coupon-redeem]).is-copied {
+  border-color: var(--nx-prism-cyan, #38BDF8);
+  color: var(--nx-prism-ink, #7DD3FC);
+}
+
+/* 390px 모바일 — 허브 탭이 잘리지 않고 한 줄에 들어오도록 압축 (라벨 유지, 작은 보조숫자만 접음) */
+@media (max-width: 640px) {
+  html[data-nxs-game] .nx-tabs { flex: 1 1 auto; gap: 3px; }
+  html[data-nxs-game] .nx-tab {
+    flex: 1 1 auto; justify-content: center;
+    padding: 7px 5px; font-size: 12px; gap: 2px;
+  }
+  html[data-nxs-game] .nx-tab small,
+  html[data-nxs-game] .nx-tab em { display: none; }
+
+  /* 리딤코드는 끝이 잘리지 않게 줄바꿈 허용 (복사할 코드가 화면에서 잘리면 안 됨) */
+  html[data-nxs-game] :is(.gi-code-main b, .sr-code-main b, .wu-code-main b) {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    overflow-wrap: anywhere;
+    word-break: break-all;
+    font-size: 13.5px;
+    letter-spacing: .02em;
+  }
+
+  /* 44px 미만 주요 컨트롤 최소 보정 */
+  html[data-nxs-game] :is(.gi-qa, .sr-qa, .wu-qa) { min-width: 44px; }
+  html[data-nxs-game] .sr-hero-face { min-width: 44px; }
+}
+
+/* 실버 팰리스는 탭이 7개라 좁은 폰에서 두 줄 탭으로 한 줄에 모두 담습니다 (잘리는 탭 0). */
+@media (max-width: 640px) {
+  html[data-nxs-game="silver-palace"] .nx-tab {
+    white-space: normal; text-align: center;
+    font-size: 11.5px; line-height: 1.25; padding: 5px 3px;
+  }
+}
+
+/* 실버 팰리스 로스터 카드의 작은 아이콘 버튼(파티 + · 보유) — 보이는 알약은 작게,
+   44×44px 터치 영역은 넓게 확보합니다. */
+@media (max-width: 520px) {
+  html[data-nxs-game] .db-add,
+  html[data-nxs-game] .db-own {
+    width: 44px; min-width: 44px; height: 44px; padding: 0;
+    justify-content: center;
+    border-color: transparent; background: transparent;
+  }
+  html[data-nxs-game] .db-add::before,
+  html[data-nxs-game] .db-own::before {
+    content: "";
+    position: absolute; left: 50%; top: 50%;
+    width: 26px; height: 26px; transform: translate(-50%, -50%);
+    border-radius: 999px;
+    border: 1px solid var(--line-2);
+    background: color-mix(in srgb, var(--surface-2, var(--panel-2)) 92%, transparent);
+    pointer-events: none;
+  }
+  html[data-nxs-game] .db-add > *,
+  html[data-nxs-game] .db-own > * { position: relative; z-index: 1; }
+  html[data-nxs-game] .db-add { top: 1px; right: 2px; }
+  html[data-nxs-game] .db-own { bottom: 1px; right: 2px; }
+  html[data-nxs-game] .db-add.is-in::before { border-color: var(--gold-line); background: var(--gold-soft); }
+  html[data-nxs-game] .db-own.is-owned::before { border-color: rgba(67, 214, 163, .45); background: var(--emerald-soft); }
+  html[data-nxs-game] .db-card-top { padding-right: 24px; }
+  html[data-nxs-game] .db-card { padding-bottom: 38px; }
+}
+
+/* ---------------------------------------------------------------- 공략·가이드 읽기 UX */
+/* 상단 2px 미세 프리즘 읽기 진행률 바 (app.js 가 guide 페이지에만 삽입) */
+.nx-read-progress {
+  position: fixed; top: 0; left: 0; right: 0;
+  height: 2px; z-index: 130;
+  pointer-events: none;
+  background: transparent;
+}
+.nx-read-progress > i {
+  display: block; width: 100%; height: 100%;
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  background: var(--nx-prism-grad, linear-gradient(90deg, #38BDF8 0%, #3B82F6 52%, #818CF8 100%));
+  box-shadow: 0 0 8px color-mix(in srgb, var(--nx-prism-cyan, #38BDF8) 55%, transparent);
+  transition: transform .08s linear;
+  will-change: transform;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nx-read-progress > i { transition: none; }
+}
+
+/* 슬림 ‘맨 위로 ↑’ — 44×44px 터치 타깃, 480px 이상 내려갔을 때만 등장 */
+.nx-back-top {
+  position: fixed;
+  right: calc(14px + env(safe-area-inset-right, 0px));
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  z-index: 70;
+  width: 44px; height: 44px;
+  display: grid; place-items: center;
+  border-radius: 14px;
+  border: 1px solid var(--line-2, var(--border-strong, rgba(148, 163, 184, .4)));
+  background: color-mix(in srgb, var(--panel, #131722) 90%, transparent);
+  color: var(--text, #f1f5f9);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 22px -16px rgba(0, 0, 0, .45);
+  cursor: pointer;
+  transition: transform .16s ease, border-color .16s ease, color .16s ease, box-shadow .16s ease;
+}
+.nx-back-top[hidden] { display: none; }
+.nx-back-top svg { width: 16px; height: 16px; display: block; }
+.nx-back-top:hover {
+  border-color: var(--nx-prism-cyan, #38BDF8);
+  color: var(--nx-prism-ink, #7DD3FC);
+  transform: translateY(-2px);
+}
+.nx-back-top:focus-visible {
+  outline: 2px solid var(--nx-prism-ring, #38BDF8);
+  outline-offset: 2px;
+}
+html[data-theme="light"] .nx-back-top {
+  border-color: color-mix(in srgb, var(--nx-prism-blue, #1D4ED8) 24%, var(--border-strong, rgba(15, 23, 42, .16)));
+  background: color-mix(in srgb, #ffffff 92%, transparent);
+  color: #0f172a;
+  box-shadow: 0 8px 22px -14px rgba(15, 23, 42, .28);
+}
+/* 하단 한 손 이동 바(#of-dock)가 있는 모바일 화면에서는 독 위로 안전 오프셋 */
+@media (max-width: 899px) {
+  body.has-of-dock .nx-back-top,
+  body:has(#of-dock) .nx-back-top {
+    bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nx-back-top { transition: none; }
+  .nx-back-top:hover { transform: none; }
+}
+
+/* 본문 안 넓은 표·코드블록은 페이지를 밀지 않고 자체 가로 스크롤 */
+.prose .table-wrap,
+.guide-body .table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+.prose pre,
+.guide-body pre {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+.prose code,
+.guide-body code { overflow-wrap: anywhere; }
+
+/* 가이드 본문 타이포그래피·제목 여백 미세 정돈 (과한 변경 없음) */
+.guide-body.prose p,
+.guide-body.prose ul,
+.guide-body.prose ol { line-height: 1.78; }
+.guide-body.prose h3 { margin: 1.35rem 0 .45rem; line-height: 1.4; }
+.guide-section h2 { line-height: 1.32; }
+
+@media (max-width: 620px) {
+  /* 좁은 화면에서 표를 73px씩 찌그러뜨리지 않고 자체 가로 스크롤로 읽게 합니다. */
+  .prose .table-wrap { overflow-x: auto; }
+  .prose table.data {
+    min-width: 0; width: 100%;
+    table-layout: auto;
+    font-size: .82rem;
+  }
+  .prose table.data th,
+  .prose table.data td { padding: .55rem .55rem; word-break: keep-all; overflow-wrap: anywhere; }
+  .prose table.data th { white-space: nowrap; }
+  /* 열이 4개 이상인 넓은 표는 열마다 최소 폭을 확보해 자체 가로 스크롤로 읽게 합니다. */
+  .prose table.data:has(thead th:nth-child(4)) { min-width: 480px; }
+  .prose table.data:has(thead th:nth-child(5)) { min-width: 560px; }
+  .prose table.data:has(thead th:nth-child(6)) { min-width: 620px; }
+  .guide-head { margin-bottom: 1.35rem; }
+  .guide-head h1 { line-height: 1.28; }
+  .guide-layout { gap: 1.1rem; }
+  .guide-section + .guide-section { margin-top: 1.6rem; padding-top: 1.6rem; }
+  .guide-section h2 { margin-bottom: .75rem; scroll-margin-top: 118px; }
+}

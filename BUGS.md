@@ -1,5 +1,13 @@
 # BUGS.md — 알려진 이슈 · 함정 · 손대면 안 되는 것
 
+## 2026-12-22 · 081 허브 복사 피드백·진행률 바·모바일 표 함정
+
+- `chrome.js` 081 복사 피드백 리스너는 **`document.documentElement`**에 붙인다. `document.addEventListener("click", ...)`로 바꾸면 `tests/run_js_tests.py`의 분석 스텁(`document.addEventListener`가 타입별 단일 핸들러 덮어쓰기)에서 즐겨찾기 집계가 깨진다. 허브 코드 목록은 DOMContentLoaded 이후에 그려지므로 로드 시점 `querySelector` 가드로 리스너 설치를 건너뛰지 말 것.
+- 허브 390px에서 리딤코드는 `.gi-code-main b` 등이 `text-overflow: ellipsis`라 `TSARITSASCALLTOARMS` 같은 긴 코드가 잘렸다. 081의 `@media(max-width:640px)` 줄바꿈 규칙(`text-overflow: clip; word-break: break-all`)을 되돌리지 말 것.
+- 실버 팰리스는 탭이 7개 — 390px에서 `.nx-tab small` 숨김만으로는 54px 넘쳤다. `html[data-nxs-game="silver-palace"] .nx-tab { white-space: normal }` 두 줄 규칙이 있어야 탭 잘림이 0이 된다. `.db-add/.db-own`의 44px 터치 영역을 되돌리면 24px/21px가 된다(보이는 알약은 ::before 26px).
+- 가이드 `.prose table.data`는 062 모바일 규칙(`table-layout:fixed; .table-wrap{overflow-x:hidden}`)을 081의 `@media(max-width:620px)` 규칙이 뒤에서 덮는다(nexa-chrome.css가 style.css 뒤 로드). 순서를 되돌리면 5~6열 표가 61~73px로 찌그러진다.
+- 진행률 바는 `body[data-page="guide"]`에만 — 홈/도구 페이지에 생기면 080·079 레이아웃 검사에 오탐이 난다. 076 로고, 074-E 다크 홈, 077 `?code=`, 078/079 기능, 만료 확정 코드 2종(`AZHGG7H2ZQZS`, `2BJ64QRZ7RT8`)은 보존.
+
 ## 2026-12-22 · 080 프리즘 토큰·MY 만료 제보·피드 390px 함정
 
 - `/my/`의 코드 집계는 반드시 `state.codesReported`(=`nexa:codes:reportedExpired`, `NEXA_CODES.loadReportedExpired()`)를 `getEligibleCodes/getCodesByStatus/unusedList/summarize`에 넘겨야 `/codes/`의 `만료됨` 제보와 수치가 같아진다. `summarize(used, now, gameFilter, reportedMap)`·`getEligibleCodes(used, now, reportedMap)`의 인자를 빠뜨리면 MY만 숫자가 크게 남는다. `NexaSync` `WATCHED` 9키는 테스트 고정이므로 reported 키는 `window.addEventListener("storage")`로 직접 받는다.

@@ -1,5 +1,15 @@
 # HANDOFF.md — 다음 AI가 30초 안에 이어받는 문서
 
+## 2026-12-22 · 081 게임 허브 프리즘 UI · 공략·가이드 읽기 UX
+
+기준 `345c3af8` (integration/026-home-tools, 080 병합). 브랜치 `feat/081-hub-article-uxui-polish`.
+- **허브 프리즘(`nexa-chrome.css` 081 블록, `html[data-nxs-game]` 범위)**: `.nx-top::after` 1px 프리즘 라인, 활성 `.nx-tab[aria-selected=true]` 프리즘 보더+시안 하단 라인, `:is(.gi-redeem,.sr-redeem,.wu-redeem,.coupon-redeem,.sp-redeem)` 프리즘 엣지, `:where(...):focus-visible` 프리즘 링. 게임별 `--gold` 채움은 유지.
+- **허브 복사 피드백(`chrome.js` `nx081HubUx`)**: `documentElement` 위임 click — `:is(.gi-code,.sr-code,.wu-code,.sr-rail-code,button.coupon-code,[data-coupon-copy])`의 배지/label 또는 `*redeem` 링크 글자를 `✓ 복사됨`으로 1.5초 변경(`is-copied`). `disabled`·`.is-dead` 제외. (document에 붙이면 `run_js_tests.py` 분석 스텁의 단일 click 핸들러를 덮어 실패하므로 **반드시 documentElement**에 붙일 것.)
+- **맨 위로**: `base.html` 가이드의 기존 `.nx-back-top` 임계값 `app.js` 560→480px. `chrome.js`는 `[data-back-top], .nx-back-top, .b069-top` 이 없는 허브에 슬림 `.nx-back-top`(44×44, 14px 라운드)을 주입하고, `#of-dock` 이 있으면 `body.has-of-dock`을 붙여 `@media (max-width:899px)`에서 `bottom: calc(68px + env(safe-area-inset-bottom))`.
+- **읽기 진행률 바**: `app.js`가 `body[data-page="guide"]`에만 `.nx-read-progress`(2px·fixed·z130·pointer-events none) + `<i>`(scaleX, 시안→블루→바이올렛 그라데이션, rAF 스로틀, `data-progress` 0~100, reduced-motion에서 transition none)를 삽입.
+- **가이드 표**: `nexa-chrome.css` 081 블록 — `.prose .table-wrap`/`pre` `overflow-x:auto`, `@media(max-width:620px)`에서 `table-layout:auto` + `:has(thead th:nth-child(4/5/6))` min-width 480/560/620px(좁은 화면에서 페이지 넘침 0, 표만 가로 스크롤). 허브 390px 탭 압축(`.nx-tab small` 숨김, 실버 7탭만 두 줄), 코드 `b` 줄바꿈 허용, `.db-add/.db-own` 44px 히트 영역(::before 26px 알약).
+- 검증: build --clean · check_build 오류 0·경고 0 · run_js_tests 전체 · 080 정적 57/e2e 98 · 079 정적 62/e2e 106 · 078 정적 55/e2e 77 · 077 정적 35/e2e 42 · 076 100 · 074e 164 · 034e e2e 통과 · tests/081 정적 41/e2e 136. 로컬 Playwright는 `LD_LIBRARY_PATH=/workspace/.deblibs/root/usr/lib/x86_64-linux-gnu`.
+
 ## 2026-12-22 · 080 UX/UI 브랜드 일관성 · /my/↔/codes/ 만료 제보 동기화
 
 기준 `8f654b5c` (integration/026-home-tools, 079 병합). 브랜치 `feat/080-uxui-brand-polish`.
