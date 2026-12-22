@@ -1,0 +1,90 @@
+{
+  "schema_version": "1.0.0",
+  "updated_at": "2026-12-03",
+  "hero": {
+    "subtitle": {
+      "ko": "크래프톤이 만드는 모바일 전용 팰 수집·생존 게임",
+      "en": "Krafton's mobile-only creature collecting and survival game",
+      "zh-Hant": "Krafton 打造的移動端幻獸收集與生存遊戲"
+    },
+    "specs": [
+      {
+        "id": "release",
+        "label": {
+          "ko": "출시일",
+          "en": "Release date",
+          "zh-Hant": "發售日"
+        },
+        "value": {
+          "ko": "2027년 예정",
+          "en": "Expected 2027",
+          "zh-Hant": "預計 2027 年"
+        },
+        "note": {
+          "ko": "날짜·지역 미정",
+          "en": "Date, regions TBD",
+          "zh-Hant": "日期、地區未定"
+        }
+      },
+      {
+        "id": "platforms",
+        "label": {
+          "ko": "플랫폼",
+          "en": "Platforms",
+          "zh-Hant": "平台"
+        },
+        "value": {
+          "ko": "모바일",
+          "en": "Mobile",
+          "zh-Hant": "手機"
+        },
+        "note": {
+          "ko": "iOS·Android 미확정",
+          "en": "iOS / Android TBD",
+          "zh-Hant": "iOS／Android 未定"
+        }
+      },
+      {
+        "id": "developer",
+        "label": {
+          "ko": "개발사",
+          "en": "Developer",
+          "zh-Hant": "開發"
+        },
+        "value": {
+          "ko": "Krafton",
+          "en": "Krafton",
+          "zh-Hant": "Krafton"
+        },
+        "note": {
+          "ko": "PUBG Studios 개발",
+          "en": "Developed by PUBG Studios",
+          "zh-Hant": "PUBG Studios 開發"
+        }
+      },
+      {
+        "id": "genre",
+        "label": {
+          "ko": "장르",
+          "en": "Genre",
+          "zh-Hant": "類型"
+        },
+        "value": {
+          "ko": "팰 수집 · 오픈월드 생존",
+          "en": "Creature collecting · survival",
+          "zh-Hant": "幻獸收集 · 開放世界生存"
+        },
+        "note": {
+          "ko": "모바일 전용",
+          "en": "Mobile only",
+          "zh-Hant": "手機專用"
+        }
+      }
+    ],
+    "footnote": {
+      "ko": "공식 확인 사실과 출처만 담았습니다 · 기준일 {date}",
+      "en": "Confirmed facts and sources only · Checked {date}",
+      "zh-Hant": "僅收錄官方確認事實與來源 · 基準日 {date}"
+    }
+  }
+}
