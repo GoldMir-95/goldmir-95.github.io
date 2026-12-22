@@ -1,5 +1,13 @@
 # CHANGELOG — NEXA 릴리스 이력
 
+## 2026-12-22 · 076 NEXA A안 「프리즘 넥서스」 로고 적용 (헤더·파비콘·앱 아이콘)
+
+- 사용자 승인("응 적용 후 배포")에 따라 확정된 A안 프리즘 넥서스 N 로고 세트를 사이트 전 페이지 헤더·파비콘·앱 아이콘에 적용.
+- **헤더**: `base.html`·`build_extra` 의 글자 N/옛 심볼 → 가로 로고 `assets/img/brand/nexa-logo-light.png`(라이트) · `nexa-logo-dark.png`(다크), 28px(좁은 화면 26px). `html[data-theme]` 로 테마에 맞게 자동 전환. 데스크톱 브랜드 영역 208→244px(롱타이틀 말줄임 해소), 좁은 폰(≤480px)에서는 왼쪽 심볼(프리즘 N)만 잘라 보여 통합 검색창·헤더 버튼 자리 유지 → 360~1440px 전 페이지 가로 오버플로 0.
+- **파비콘·앱 아이콘**: `brand/favicon-32.png` · `favicon-64.png`(둥근 모서리), `apple-touch-icon.png`(180), PWA `icon-192/512/maskable-512`(A안 아이콘 원본에서 재생성, base64 번들 갱신), `manifest.webmanifest` 에 PNG 32/64 등록(SVG 항목 제거). JSON-LD 조직 로고 경로(`apple-touch-icon.png`) 유지. lol 허브의 빈 초상화 자리표시도 새 아이콘.
+- **생성기**: `scripts/make_brand_assets.py` — 원본 3종(가로 다크/라이트·정사각 아이콘)에서 타이트 크롭·투명 변환·리사이즈해 `site/static/img/brand/` 와 번들 3종을 갱신. 옛 심볼(`nexa-mark.svg`·`favicon.svg`)은 기존 링크·내부 용도로만 남김. `make_share_assets.py` 는 OG 카드 전용으로 정리.
+- **검증**: `build.py --clean`, `check_build.py` 오류 0·경고 0(HTML 135), `run_js_tests.py` 전체 통과, `tests/076/test_brand_logo_076.py` 100 통과. Playwright 로컬 스윕 162조합(360·390·430·600·768·820·1024·1280·1440 × 18페이지) 가로 오버플로 0 · 깨진 이미지 0 · 제목 잘림 0.
+
 ## 2026-12-22 · 075 경쟁 브랜드 전면 표기 정리
 
 - LoL 협곡: 'PS 점수'→'종합 점수', 정렬 'PS순/PS 점수순'→'추천순', 실측 배너·표 하단·밴 카드·노트에서 LOL.PS 브랜드 제거(실측 집계로 표기, 출처 링크는 작은 '출처 ↗'로 유지).

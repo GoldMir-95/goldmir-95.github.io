@@ -325,14 +325,15 @@ gmeta-hub/
 │     └─ dednet/               game_meta (출시 전)
 ├─ site/
 │  ├─ templates/base.html      페이지 껍데기(헤더·게임 탭·검색 오버레이·푸터·SEO 자리표시자)
-│  ├─ static/                  css / js / img(nexa-mark.svg · favicon.svg · og-default.png)
+│  ├─ static/                  css / js / img(brand/ A안 로고·파비콘 · apple-touch-icon.png · og-default.png)
 │  └─ extra/silver-palace/     ★ 독립 허브 앱 — 공통 크롬(nexa-chrome.css)만 공유하고 dist/ 루트로 복사
 ├─ scripts/
 │  ├─ build.py                 정적 생성기 — registry·pages·guides 를 읽어 페이지 생성
 │  ├─ check_build.py           결과물 검사 (링크·앵커·hreflang·sitemap·검색 인덱스·데이터)
 │  ├─ fetch_updates.py         게임별 소식 수집 + diff 파이프라인 (adapter 구조)
 │  ├─ make_og.py               공유 미리보기 이미지(og-default.png) 재생성 (Pillow, 선택)
-│  ├─ nexa_mark.py             NEXA 심볼 좌표 — nexa-mark.svg · favicon.svg · apple-touch-icon.png 생성 (Pillow)
+│  ├─ make_brand_assets.py     076 A안 로고 세트 — brand/ 로고·파비콘·apple-touch-icon·PWA 아이콘 생성 (Pillow)
+│  ├─ nexa_mark.py             옛 NEXA 심볼 좌표 — nexa-mark.svg · favicon.svg (OG 마크용으로 유지)
 ├─ tests/run_js_tests.py       계산기·필터·지도·검색 스크립트 실행 검증
 ├─ .github/workflows/
 │  ├─ deploy-pages.yml         main push → 빌드·검사 → GitHub Pages 배포
@@ -436,7 +437,7 @@ python3 tests/run_js_tests.py        # 계산기 수치·필터·지도 저장·
 - **캐릭터 번체 이름**: 넷이즈가 중문 캐릭터 명을 공개하지 않아 영어 표기로 나옵니다(의도된 처리). 한국어 표기는 임시 음차입니다.
 - **지도**: 배경과 마커는 자리표시자입니다. 실제 지형·좌표는 출시 후 공급됩니다.
 - **자동 수집 뉴스**: 원문 언어 그대로 들어옵니다. `display_title` 에 번역을 넣으면 그 언어 페이지에서 번역문이 보입니다.
-- **이미지**: 공식 스크린샷은 아직 넣지 않았습니다. 공용 OG 이미지 한 장(`assets/img/og-default.png`, 1200×630)과 NEXA 심볼(`assets/img/nexa-mark.svg` · `favicon.svg` · `apple-touch-icon.png`)만 있습니다. OG 이미지는 `python3 scripts/make_og.py`, 심볼은 `python3 scripts/nexa_mark.py` 로 다시 그립니다.
+- **이미지**: 공용 OG 이미지 한 장(`assets/img/og-default.png`, 1200×630), A안 「프리즘 넥서스」 로고 세트(`brand/nexa-logo-dark.png` · `nexa-logo-light.png` · `nexa-mark.png` · `favicon-32.png` · `favicon-64.png`, `apple-touch-icon.png`, PWA 아이콘 192/512/maskable)가 있습니다. OG 이미지는 `python3 scripts/make_og.py`, 로고 세트는 `python3 scripts/make_brand_assets.py --dark … --light … --icon …` 로 다시 만듭니다.
 - **검색**: 클라이언트 즉시 검색이라 페이지 수가 수천 개로 늘면 별도 검색 인덱스가 필요합니다. 지금 규모(54페이지)에서는 정적 JSON으로 충분합니다.
 - **법적 고지**: 비공식 팬 사이트이며 각 게임 개발사·퍼블리셔와 무관하다는 문구가 모든 페이지 하단에 있습니다.
 - **문의 메일**: `config.json` 의 `contact_email`(현재 `goldmir100@gmail.com`)이 사이트에 공개됩니다. 전용 주소를 쓰려면 이 값만 바꾸면 됩니다.

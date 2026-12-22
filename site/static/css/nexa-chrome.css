@@ -56,9 +56,9 @@
 }
 
 /* 브랜드 — 모든 페이지에서 왼쪽 같은 자리, 같은 크기.
-   마크는 글자가 아니라 NEXA 독자 심볼(/assets/img/nexa-mark.svg)입니다.
+   076: A안 「프리즘 넥서스」 가로 로고(/assets/img/brand/nexa-logo-light.png · nexa-logo-dark.png)를 씁니다.
    site/extra/ 독립 허브에도 build.py 가 같은 <img> 마크업을 넣습니다. */
-.nx-brand { display: inline-flex; align-items: center; gap: 8px; flex: none; width: 208px; min-width: 0; }
+.nx-brand { display: inline-flex; align-items: center; gap: 8px; flex: none; width: 244px; min-width: 0; }
 .nx-brand-mark {
   display: grid; place-items: center;
   width: 28px; height: 28px; border-radius: 8px;
@@ -68,6 +68,28 @@
   transition: transform 0.24s cubic-bezier(0.2, 0.7, 0.2, 1), filter 0.24s ease;
 }
 .nx-brand-mark img { width: 100%; height: 100%; display: block; border-radius: inherit; }
+/* 076: A안 「프리즘 넥서스」 가로 로고 — data-theme 에 따라 어두운/밝은 배경용 이미지를 고릅니다.
+   기본(속성 없음)은 다크 테마, html[data-theme="light"] 가 라이트 테마입니다. */
+.nx-brand-logo { display: none; height: 28px; width: auto; max-width: none; flex: none; object-fit: contain; }
+.nx-brand-logo--dark { display: block; }
+html[data-theme="light"] .nx-brand-logo--dark { display: none; }
+html[data-theme="light"] .nx-brand-logo--light { display: block; }
+html[data-theme="dark"] .nx-brand-logo--dark { display: block; }
+html[data-theme="dark"] .nx-brand-logo--light { display: none; }
+/* 가로 로고에 이미 워드마크(NEXA)가 들어 있어 글자 <span> 은 겹쳐 쓰지 않습니다. */
+.nx-brand-logo + .nx-brand-site { display: none; }
+@media (max-width: 560px) {
+  /* 좁은 화면 — 로고를 26px 로 줄여 헤더 가로 넘침을 막습니다. */
+  .nx-brand-logo { height: 26px; }
+}
+@media (max-width: 480px) {
+  /* 좁은 폰 — 가로 로고의 왼쪽 심볼(프리즘 N)만 잘라 보여 줘 검색창·헤더 버튼 자리를 지킵니다. */
+  .nx-brand-logo { width: 27px; object-fit: cover; object-position: left center; }
+}
+@media (max-width: 380px) {
+  /* 360px 급 초소형 — 1px 도 넘치지 않도록 심볼 칸을 한 칸 더 좁힙니다. */
+  .nx-brand-logo { width: 26px; }
+}
 .nx-brand:hover .nx-brand-mark { transform: translateY(-1px) scale(1.04); filter: drop-shadow(0 4px 12px rgba(255, 61, 110, 0.3)); }
 .nx-brand-site {
   font-size: 11.5px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase;
