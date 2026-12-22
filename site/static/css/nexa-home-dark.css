@@ -759,3 +759,136 @@ body[data-page="hub"] :where(a, button, input, select, textarea, summary, [tabin
 @media (prefers-reduced-motion: reduce) {
   body[data-page="hub"] .nh-cta { transition: none; }
 }
+
+/* ==========================================================================
+   082 — 홈 카드 프리즘 호버·포커스 + '리딤 코드' 실시간 미사용 뱃지 + 404 리디자인
+   #0B0D12 4섹션 구조(Header + 게임 허브 · 인기 도구 · 최신 가이드)는 그대로입니다.
+   ========================================================================== */
+
+/* ---------------------------------------------------- 카드 호버·포커스 프리즘 보더
+   게임 카드 · 도구 타일 · 가이드 행이 같은 톤으로 반응하도록 은은한 시안/블루 보더만 얹습니다.
+   (게임별 --nh-accent 는 썸네일·칩·태그에 그대로 남습니다.) */
+body[data-page="hub"] .nh-card:hover,
+body[data-page="hub"] .nh-card:focus-within,
+body[data-page="hub"] .nh-tool:hover,
+body[data-page="hub"] .nh-tool:focus-visible,
+body[data-page="hub"] .nh-guide:hover,
+body[data-page="hub"] .nh-guide:focus-visible {
+  border-color: color-mix(in srgb, var(--nx-prism-blue, #3B82F6) 52%, #22283A);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--nx-prism-cyan, #38BDF8) 26%, transparent),
+    0 12px 26px -22px color-mix(in srgb, var(--nx-prism-blue, #3B82F6) 70%, transparent);
+}
+body[data-page="hub"] .nh-tool:hover,
+body[data-page="hub"] .nh-tool:focus-visible { background: #161B29; }
+
+/* ---------------------------------------------------- 홈 '리딤 코드' 타일 (전체 폭 1칸)
+   인기 도구 6개 그리드 아래에 붙는 7번째 타일. 미사용 뱃지는 hub.js 가 채웁니다. */
+body[data-page="hub"] .nh-tool-top {
+  display: flex; align-items: center; gap: 6px; min-width: 0;
+}
+body[data-page="hub"] .nh-tool-top .nh-tool-tag { flex: 0 1 auto; min-width: 0; }
+body[data-page="hub"] .nh-tool--codes {
+  grid-column: 1 / -1;
+  border-color: color-mix(in srgb, var(--nx-prism-blue, #3B82F6) 34%, #22283A);
+  background: linear-gradient(110deg,
+    color-mix(in srgb, var(--nx-prism-blue, #3B82F6) 10%, #131722) 0%,
+    color-mix(in srgb, var(--nx-prism-violet, #818CF8) 8%, #131722) 100%);
+}
+body[data-page="hub"] .nh-tool--codes .nh-tool-desc { -webkit-line-clamp: 2; }
+body[data-page="hub"] .nh-tool--codes:hover,
+body[data-page="hub"] .nh-tool--codes:focus-visible {
+  background: linear-gradient(110deg,
+    color-mix(in srgb, var(--nx-prism-blue, #3B82F6) 16%, #131722) 0%,
+    color-mix(in srgb, var(--nx-prism-violet, #818CF8) 12%, #131722) 100%);
+}
+
+/* 실시간 '미사용 N' 작은 프리즘 뱃지 */
+body[data-page="hub"] .nh-tool-badge {
+  margin-left: auto; flex: none;
+  display: inline-flex; align-items: center; gap: 5px;
+  min-height: 24px; padding: 2px 9px; border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--nx-prism-blue, #3B82F6) 58%, #22283A);
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--nx-prism-cyan, #38BDF8) 20%, #131722) 0%,
+    color-mix(in srgb, var(--nx-prism-violet, #818CF8) 15%, #131722) 100%);
+  color: var(--nx-prism-ink, #7DD3FC);
+  font-size: 12px; font-weight: 800; line-height: 1.3;
+  white-space: nowrap; font-variant-numeric: tabular-nums;
+  box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--nx-prism-cyan, #38BDF8) 72%, transparent);
+}
+body[data-page="hub"] .nh-tool-badge::before {
+  content: ""; width: 6px; height: 6px; border-radius: 50%; flex: none;
+  background: var(--nx-prism-cyan, #38BDF8);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--nx-prism-cyan, #38BDF8) 22%, transparent);
+}
+body[data-page="hub"] .nh-tool-badge[hidden] { display: none; }
+body[data-page="hub"] .nh-tool-badge[data-state="zero"] {
+  color: #94A3B8; border-color: #2C3450; background: #171C29; box-shadow: none;
+}
+body[data-page="hub"] .nh-tool-badge[data-state="zero"]::before { background: #64748B; box-shadow: none; }
+
+/* 홈 통합 검색 플레이스홀더 — 다크 오버레이에서도 4.5:1 이상 */
+body[data-page="hub"] .quick-search input[type="search"]::placeholder { color: #94A3B8; opacity: 1; }
+
+/* ==========================================================================
+   082 — 404 페이지 (A안 NEXA 로고 + 원클릭 복귀 · 다크 프리즘)
+   404.html 은 page="hub" 로 렌더링되어 이 파일을 함께 씁니다.
+   ========================================================================== */
+.nf-page { display: flex; justify-content: center; padding: 34px 0 56px; }
+.nf-inner { width: min(760px, calc(100% - 24px)); text-align: center; }
+.nf-logo { display: block; height: 38px; width: auto; margin: 6px auto 14px; }
+.nf-code {
+  margin: 0; font-family: var(--mono, monospace);
+  font-size: 12px; font-weight: 800; letter-spacing: .22em;
+  color: var(--nx-prism-cyan, #38BDF8);
+}
+.nf-page h1 {
+  margin: 6px 0 0;
+  font-size: clamp(22px, 3.4vw, 30px); font-weight: 850; letter-spacing: -.02em;
+  line-height: 1.25; color: #F1F5F9;
+}
+.nf-sub { margin: 8px 0 0; font-size: 13.5px; line-height: 1.6; color: #94A3B8; }
+.nf-quick {
+  list-style: none; margin: 18px 0 0; padding: 0;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px;
+}
+.nf-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 100%; min-height: 44px; padding: 8px 10px;
+  border-radius: 11px; border: 1px solid #2C3450;
+  background: #131722; color: #F1F5F9;
+  font-size: 13px; font-weight: 750; text-decoration: none; white-space: nowrap;
+  transition: border-color .15s ease, background-color .15s ease, color .15s ease;
+}
+.nf-btn:hover, .nf-btn:focus-visible { border-color: var(--nx-prism-cyan, #38BDF8); background: #1D2334; }
+.nf-btn--primary {
+  border-color: color-mix(in srgb, var(--nx-prism-blue, #3B82F6) 58%, #22283A);
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--nx-prism-blue, #3B82F6) 24%, #131722) 0%,
+    color-mix(in srgb, var(--nx-prism-violet, #818CF8) 16%, #131722) 100%);
+  box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--nx-prism-cyan, #38BDF8) 82%, transparent);
+}
+.nf-btn--primary:hover, .nf-btn--primary:focus-visible {
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--nx-prism-blue, #3B82F6) 34%, #131722) 0%,
+    color-mix(in srgb, var(--nx-prism-violet, #818CF8) 24%, #131722) 100%);
+}
+.nf-more { margin-top: 22px; padding-top: 16px; border-top: 1px solid #22283A; }
+.nf-label { margin: 12px 0 6px; font-size: 12px; font-weight: 700; letter-spacing: .04em; color: #94A3B8; }
+.nf-chips { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 0; padding: 0; }
+.nf-chip {
+  display: inline-flex; align-items: center; min-height: 36px; padding: 0 11px;
+  border-radius: 999px; border: 1px solid #22283A; background: #131722; color: #94A3B8;
+  font-size: 12.5px; font-weight: 650; text-decoration: none; white-space: nowrap;
+  transition: color .15s ease, border-color .15s ease;
+}
+.nf-chip:hover, .nf-chip:focus-visible { color: #F1F5F9; border-color: #2C3450; }
+@media (max-width: 560px) {
+  .nf-page { padding: 26px 0 40px; }
+  .nf-quick { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .nf-chip { min-height: 44px; }
+  .nf-logo { height: 34px; margin-top: 2px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nf-btn, .nf-chip { transition: none; }
+}

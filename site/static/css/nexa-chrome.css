@@ -1720,3 +1720,47 @@ html[data-theme="light"] .nx-back-top {
   .guide-section + .guide-section { margin-top: 1.6rem; padding-top: 1.6rem; }
   .guide-section h2 { margin-bottom: .75rem; scroll-margin-top: 118px; }
 }
+
+/* ==========================================================================
+   082 — 접근성 마감 · 가이드 목록 390px · 도구 보조 텍스트 대비
+   ========================================================================== */
+
+/* 본문 바로가기(skip link) — 밝은 테마는 짙은 시안 배경 + 흰 글자(9.5:1),
+   다크 테마·홈은 시안 배경 + 짙은 글자(9.6:1). 포커스 전에도 44px 높이. */
+.nx-skip {
+  display: inline-flex; align-items: center; min-height: 44px;
+  background: var(--nx-prism-cyan, #38BDF8); color: #0B0D12;
+}
+html[data-theme="light"] .nx-skip { color: #ffffff; }
+
+/* 댓글 안내 링크('GitHub에서 토론 열기') — 밝은 테마 대비 3.34:1 → 9:1 이상으로 */
+.nx-comments-foot a { font-weight: 700; }
+html[data-theme="light"] .nx-comments-foot a { color: var(--nx-prism-ink, #0C4A6E); }
+html:not([data-theme="light"]) .nx-comments-foot a { color: var(--nx-prism-ink, #7DD3FC); }
+
+/* 검색 입력 플레이스홀더 — 브라우저 기본 회색(#757575) 대신 페이지 보조 텍스트 토큰으로
+   (다크 오버레이 3.69:1 · 다크 MY 4.13:1 → 4.5:1 이상) */
+.quick-search input[type="search"]::placeholder { color: var(--text-3, #5f6b7a); opacity: 1; }
+.my-launch input::placeholder { color: var(--text-3, #5f6b7a); opacity: 1; }
+
+@media (pointer: coarse), (max-width: 640px) {
+  /* 가이드 목록 상단 게임·도구 링크(guide-stats) 44px 터치 타깃 */
+  .guide-stats a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; }
+  .guide-stats li { align-items: center; }
+  /* 댓글 안내 링크도 44px 터치 타깃 */
+  .nx-comments-foot a { display: inline-flex; align-items: center; min-height: 44px; }
+  /* 푸터 게임 링크 가로 스크롤이 페이지 폭을 밀지 않게(가이드·404 등 390px 오버플로 0) */
+  .footer-games-wrap { min-width: 0; }
+  .footer-games { min-width: 0; flex: 1 1 100%; }
+}
+/* 가이드 목록 카드 390px — 뱃지·분량 정렬과 긴 제목 줄바꿈 마감 */
+.guide-card { min-width: 0; }
+.guide-card-top { min-width: 0; }
+.guide-card-top .guide-game { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.guide-card-top .guide-min { flex: none; }
+.guide-card-title { overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+  .guide-grid { gap: 0.8rem; }
+  .guide-card { padding: 0.95rem 1rem; }
+  .guide-card-top { gap: 0.5rem; }
+}
