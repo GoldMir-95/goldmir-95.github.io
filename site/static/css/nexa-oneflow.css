@@ -13,6 +13,7 @@
 .nx-strip { border-bottom: 0; }
 .nx-strip-inner { padding: 10px 0 8px; align-items: center; }
 .nx-strip h1 { margin-top: 3px; font-size: clamp(21px, 2.4vw, 26px); }
+.nx-strip .nx-eyebrow { font-size: 12px; }
 .nx-strip .nx-kpis, .nx-strip .nx-strip-art, .nx-strip details { display: none; }
 .nx-lede { margin-top: 3px; }
 .nx-layout { padding-top: 12px; }
@@ -37,12 +38,12 @@
   background: linear-gradient(180deg, var(--gold-2, var(--gold)), var(--gold));
 }
 .of-count {
-  font-family: var(--mono); font-size: 11.5px; font-weight: 800; line-height: 1.4;
+  font-family: var(--mono); font-size: 12px; font-weight: 800; line-height: 1.4;
   padding: 1px 8px; border-radius: 999px;
   border: 1px solid var(--line-2, rgba(24, 40, 80, .26));
   color: var(--text-2); background: var(--panel-2);
 }
-.of-date { margin-left: auto; font-size: 11.5px; font-weight: 700; color: var(--text-3); }
+.of-date { margin-left: auto; font-size: 12px; font-weight: 700; color: var(--text-3); }
 .of-link {
   margin-left: auto; display: inline-flex; align-items: center;
   min-height: 44px; padding: 0 4px 0 10px;
@@ -76,6 +77,8 @@
   outline: 2px solid var(--gold); outline-offset: 2px;
 }
 .of-empty { margin: 0 0 8px; font-size: 12.5px; line-height: 1.55; color: var(--text-2); }
+/* 086-B: 내 게임이 하나도 없을 때(빈 상태)는 ‘내 게임’ 카드 자체를 접습니다 — calendar·feed·MY 공통. */
+.of-mygames:has(.of-empty) { display: none; }
 .of-bigbtn {
   display: flex; align-items: center; justify-content: center;
   width: 100%; min-height: 48px; padding: 8px 14px;
@@ -117,7 +120,7 @@
 .of-scope-btn[disabled] { cursor: not-allowed; opacity: 1; color: var(--text-3); border-style: dashed; }
 .of-scope-btn[disabled] small { color: var(--text-3); }
 
-.of-scope-note { margin: 4px 0 0; font-size: 11.5px; line-height: 1.5; color: var(--text-3); }
+.of-scope-note { margin: 4px 0 0; font-size: 12px; line-height: 1.5; color: var(--text-3); }
 
 /* 전체/내 게임 토글과 페이지 액션을 한 묶음으로 — 넓은 화면에서는 나란히 놓습니다. */
 .of-controls { display: grid; grid-template-columns: 1fr; gap: 7px; margin-top: 8px; }
@@ -127,18 +130,19 @@
   .of-controls { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
 }
 
+/* 086-B: 상단 액션 버튼 줄 — 버튼이 2~3개여도 언제나 한 줄에 균등 분할해 세로로 부풀지 않습니다. */
 .of-actions {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
-  gap: 6px; margin-top: 0;
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
+  align-items: stretch; gap: 6px; margin-top: 0; min-width: 0;
 }
 .of-controls > .of-actions { margin-top: 0; }
 .of-btn {
-  min-width: 0; min-height: 44px; padding: 6px 10px;
+  min-width: 0; min-height: 44px; padding: 4px 8px;
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   border: 1px solid var(--line-2); border-radius: 12px;
   background: var(--panel-2); color: var(--text);
-  font-size: 12.5px; font-weight: 800; line-height: 1.3; text-align: center;
-  white-space: normal;
+  font-size: 12.5px; font-weight: 800; line-height: 1.2; text-align: center;
+  white-space: normal; word-break: keep-all;
   transition: border-color .15s ease, background-color .15s ease, color .15s ease;
 }
 .of-btn:hover { border-color: var(--gold); color: var(--gold-2); }
@@ -153,13 +157,13 @@
 }
 .of-btn[aria-pressed="true"] .dot { background: var(--gold); border-color: var(--gold); }
 .of-btn[disabled] { cursor: not-allowed; color: var(--text-3); border-style: dashed; }
-.of-unread-n { font-family: var(--mono); font-size: 11.5px; font-weight: 800; }
+.of-unread-n { font-family: var(--mono); font-size: 12px; font-weight: 800; }
 
 /* ---------------------------------------------------------------- 오늘 마감 쿠폰 · 임박 패치 */
 .of-sub { margin-top: 8px; padding-top: 7px; border-top: 1px dashed var(--line-2); min-width: 0; }
 .of-sub-head { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
 .of-sub-head h3 { margin: 0; font-size: 13.5px; font-weight: 800; letter-spacing: -.01em; color: var(--text); }
-.of-sub-head .of-count { font-size: 11.5px; }
+.of-sub-head .of-count { font-size: 12px; }
 .of-sub-link {
   margin-left: auto; display: inline-flex; align-items: center;
   min-height: 44px; padding: 0 2px 0 8px;
@@ -178,7 +182,7 @@
 .of-coupon-top { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .of-tag {
   flex: none; padding: 1px 8px; border-radius: 999px;
-  font-size: 11.5px; font-weight: 800; line-height: 1.5;
+  font-size: 12px; font-weight: 800; line-height: 1.5;
   border: 1px solid var(--line-2); background: var(--panel); color: var(--text-2);
 }
 .of-tag[data-g="silver"] { color: #6b5327; border-color: rgba(217, 183, 121, .55); background: rgba(217, 183, 121, .16); }
@@ -192,7 +196,7 @@ html:not([data-theme="light"]) .of-tag[data-g="wuwa"] { color: #b5c1ff; }
 html:not([data-theme="light"]) .of-tag[data-g="starrail"] { color: #d5c0ff; }
 html:not([data-theme="light"]) .of-tag[data-g="pokemon"] { color: #ffdd8f; }
 .of-left {
-  font-size: 11.5px; font-weight: 800; color: var(--rose);
+  font-size: 12px; font-weight: 800; color: var(--rose);
   padding: 1px 7px; border-radius: 999px;
   border: 1px solid color-mix(in srgb, var(--rose) 45%, transparent);
   background: color-mix(in srgb, var(--rose) 10%, transparent);
@@ -200,7 +204,7 @@ html:not([data-theme="light"]) .of-tag[data-g="pokemon"] { color: #ffdd8f; }
 }
 .of-arrow { margin-left: auto; flex: none; font-size: 13px; font-weight: 800; color: var(--gold-2); }
 .of-code { font-size: 14px; font-weight: 800; letter-spacing: .02em; color: var(--text); word-break: break-all; }
-.of-when { font-size: 11.5px; line-height: 1.45; color: var(--text-3); }
+.of-when { font-size: 12px; line-height: 1.45; color: var(--text-3); }
 
 .of-patch {
   display: grid; grid-template-columns: 50px minmax(0, 1fr) auto; gap: 8px;
@@ -232,12 +236,12 @@ html:not([data-theme="light"]) .of-tag[data-g="pokemon"] { color: #ffdd8f; }
 .of-patch-top { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; min-width: 0; }
 .of-ptag {
   flex: none; padding: 1px 7px; border-radius: 6px;
-  font-size: 11.5px; font-weight: 800; line-height: 1.5;
+  font-size: 12px; font-weight: 800; line-height: 1.5;
   border: 1px solid var(--line-2); color: var(--text-2); background: var(--panel);
 }
 .of-ptag[data-t="maint"] { color: var(--amber); border-color: color-mix(in srgb, var(--amber) 45%, transparent); }
 .of-patch-title { font-size: 13px; font-weight: 800; letter-spacing: -.01em; color: var(--text); }
-.of-patch-when { font-size: 11.5px; line-height: 1.45; color: var(--text-3); }
+.of-patch-when { font-size: 12px; line-height: 1.45; color: var(--text-3); }
 
 /* ---------------------------------------------------------------- 하단 한 손 이동 바 */
 .of-dock {
@@ -252,7 +256,7 @@ html:not([data-theme="light"]) .of-tag[data-g="pokemon"] { color: #ffdd8f; }
 .of-dock a {
   min-width: 0; min-height: 54px; padding: 5px 2px 4px;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-  font-size: 11.5px; font-weight: 800; line-height: 1.25; color: var(--text-2);
+  font-size: 12px; font-weight: 800; line-height: 1.25; color: var(--text-2);
   border-top: 2px solid transparent;
 }
 .of-dock a svg { width: 20px; height: 20px; display: block; }
@@ -271,12 +275,19 @@ html:not([data-theme="light"]) .of-tag[data-g="pokemon"] { color: #ffdd8f; }
   .nx-tab small { display: none; }
 }
 @media (max-width: 720px) {
-  /* 상단 설명·KPI·게임 수 배지·접기 안내·제목 배너는 접어 핵심을 첫 화면으로 올립니다. */
-  .nx-strip { display: none !important; }
-  .nx-layout { padding: 8px 0 24px !important; }
+  /* 086-B: 모바일에서도 페이지 제목(H1)은 남깁니다 — 1줄 헤딩만 두고 부제·소개·KPI·게임 수 배지는 접습니다. */
+  .nx-strip { display: block !important; border-bottom: 1px solid var(--line); }
+  .nx-strip-inner { display: block; padding: 8px 0 7px; }
+  .nx-strip .nx-eyebrow, .nx-strip .nx-lede,
+  .nx-strip .nx-kpis, .nx-strip .nx-strip-art, .nx-strip details { display: none !important; }
+  .nx-strip h1 {
+    margin: 0; font-size: 19px; line-height: 1.3; letter-spacing: -.02em;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .nx-layout { padding: 6px 0 24px !important; }
   .nx-main { gap: 9px !important; }
   .of-stack { gap: 9px !important; }
-  .of-card { padding: 9px 11px 10px; }
+  .of-card { padding: 8px 11px 9px; }
   .of-head { margin-bottom: 6px; gap: 4px 6px; }
   .of-head h2 { font-size: 14.5px; }
   .of-games { grid-template-columns: repeat(auto-fit, minmax(50px, 1fr)); gap: 4px; }
@@ -286,17 +297,27 @@ html:not([data-theme="light"]) .of-tag[data-g="pokemon"] { color: #ffdd8f; }
   .of-scope { padding: 3px; }
   .of-scope-btn { min-height: 44px; font-size: 14px; }
   .of-controls { gap: 6px; margin-top: 6px; }
-  .of-actions { gap: 5px; margin-top: 0; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); }
-  .of-btn { min-height: 44px; padding: 6px 6px; font-size: 12px; border-radius: 11px; }
-  .of-sub { margin-top: 8px; padding-top: 7px; }
+  .of-actions { gap: 5px; margin-top: 0; }
+  .of-btn { min-height: 44px; padding: 4px 6px; font-size: 12px; border-radius: 11px; }
+  .of-sub { margin-top: 4px; padding-top: 4px; }
   .of-sub-head { margin-bottom: 5px; }
   .of-sub-head h3 { font-size: 13px; }
-  .of-coupon { min-height: 52px; padding: 6px 9px; gap: 1px; }
+  .of-coupon { min-height: 44px; padding: 5px 9px; gap: 1px; }
   .of-code { font-size: 13.5px; }
-  .of-patch { min-height: 50px; padding: 6px 8px; gap: 6px; grid-template-columns: 46px minmax(0, 1fr) auto; }
+  .of-patch { min-height: 44px; padding: 3px 8px; gap: 6px; grid-template-columns: 46px minmax(0, 1fr) auto; }
   .of-patch-title { font-size: 12.5px; }
   .of-ptag { padding: 0 6px; }
-  .of-list { gap: 5px; }
+  .of-list { gap: 3px; }
+  /* 086-B: 오늘 핵심 카드 여백 압축 — 빈 ‘내 게임’ 카드가 접힌 자리만큼 첫 내용이 올라옵니다(calendar·feed 기존 값과 동일). */
+  .of-today { padding: 4px 10px 6px; }
+  .of-today > .of-head { margin-bottom: 2px; }
+  .of-today > .of-today-line { margin-bottom: 3px; }
+  .of-today .of-controls { margin-top: 2px; gap: 4px; }
+  .of-today .of-controls-left { gap: 2px; }
+  .of-today .of-scope { padding: 2px; }
+  .of-today .of-scope-note { margin: 0; line-height: 1.4; }
+  .of-today .of-sub-head { margin-bottom: 0; }
+  .of-today .of-sub-link { display: none; }
 }
 
 /* ---------------------------------------------------------------- 069-F 보기 전환 세그먼트
@@ -304,7 +325,7 @@ html:not([data-theme="light"]) .of-tag[data-g="pokemon"] { color: #ffdd8f; }
    이동 바·검색·홈 개인화와 무관한 화면 안 보기 설정입니다. */
 .of-seg-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; min-width: 0; }
 .of-seg-label { font-size: 12px; font-weight: 800; color: var(--text-2); white-space: nowrap; }
-.of-seg-note { font-size: 11.5px; line-height: 1.5; color: var(--text-3); }
+.of-seg-note { font-size: 12px; line-height: 1.5; color: var(--text-3); }
 .of-seg {
   display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr;
   gap: 3px; padding: 3px; border-radius: 13px; min-width: 0;
@@ -320,7 +341,7 @@ html:not([data-theme="light"]) .of-tag[data-g="pokemon"] { color: #ffdd8f; }
   transition: background-color .15s ease, border-color .15s ease, color .15s ease;
 }
 .of-seg button small {
-  font-family: var(--mono); font-size: 11.5px; font-weight: 800;
+  font-family: var(--mono); font-size: 12px; font-weight: 800;
   padding: 1px 7px; border-radius: 999px;
   border: 1px solid var(--line); background: var(--panel); color: var(--text-2);
 }

@@ -6,70 +6,12 @@
     "en": "Release date, platforms and pre-registration figures come from official pages and the official counter. Anything still unpublished — combat stats, map coordinates — is left marked as not announced, with no estimates.",
     "zh-Hant": "上市日、平台與事前預約數取自官方頁面與官方計數器；戰鬥數值、地圖座標等尚未公開項目標為「未公布」，不放推測值。"
   },
-  "kpis": [
-    {
-      "label": {
-        "ko": "사전예약",
-        "en": "Pre-registered",
-        "zh-Hant": "事前預約"
-      },
-      "value": "26,450,491",
-      "note": {
-        "ko": "2026-11-09 공식 카운터",
-        "en": "Official counter, 2026-11-09",
-        "zh-Hant": "官方計數器 2026-11-09"
-      }
-    },
-    {
-      "label": {
-        "ko": "플랫폼",
-        "en": "Platforms",
-        "zh-Hant": "平台"
-      },
-      "value": "5",
-      "note": {
-        "ko": "PC·Steam·PS5·iOS·Android",
-        "en": "PC · Steam · PS5 · iOS · Android",
-        "zh-Hant": "PC · Steam · PS5 · iOS · Android"
-      }
-    },
-    {
-      "label": {
-        "ko": "가격",
-        "en": "Price",
-        "zh-Hant": "價格"
-      },
-      "value": {
-        "ko": "무료",
-        "en": "Free",
-        "zh-Hant": "免費"
-      },
-      "note": {
-        "ko": "F2P · 꾸미기 과금",
-        "en": "F2P, cosmetic sales",
-        "zh-Hant": "F2P，外觀販售"
-      }
-    },
-    {
-      "label": {
-        "ko": "캐릭터",
-        "en": "Characters",
-        "zh-Hant": "角色"
-      },
-      "value": "16",
-      "note": {
-        "ko": "공식 6 · 보도 8 · NPC 2",
-        "en": "6 official · 8 press · 2 NPC",
-        "zh-Hant": "官方 6 · 媒體 8 · NPC 2"
-      }
-    }
-  ],
   "panels": [
     {
       "id": "overview",
       "label": {
         "ko": "한눈에",
-        "en": "At a glance",
+        "en": "Overview",
         "zh-Hant": "總覽"
       },
       "type": "overview",
@@ -117,68 +59,50 @@
         },
         {
           "title": {
-            "ko": "전세계 동시 출시",
-            "en": "Worldwide same day",
-            "zh-Hant": "全球同步上市"
+            "ko": "노바시티와 총샤오",
+            "en": "Nova City and Chongxiao",
+            "zh-Hant": "Nova City 與重霄"
           },
           "text": {
-            "ko": "2027년 1월 15일, 중국 본토를 포함해 같은 날 시작합니다. 중국 판호는 2024년 12월에 취득한 것으로 보도됐습니다.",
-            "en": "January 15, 2027, China included on the same day. The Chinese licence was reported as granted in December 2024.",
-            "zh-Hant": "2027 年 1 月 15 日，含中國大陸同日上市。中國版號據報於 2024 年 12 月取得。"
+            "ko": "본편 무대는 노바시티, 2026-08-26 스토리 트레일러에서 처음 공개된 두 번째 도시가 총샤오(重霄)입니다. 확인된 구역은 도시 탭에 모았습니다.",
+            "en": "Nova City is the main setting; Chongxiao (重霄), first shown in the 2026-08-26 story trailer, is the second major city. Confirmed districts are under the Cities tab.",
+            "zh-Hant": "主舞台為 Nova City；2026-08-26 故事預告首次公開的第二座主要城市為重霄。已確認的區域整理在「城市」分頁。"
           },
           "tag": {
-            "ko": "확정",
-            "en": "Confirmed",
-            "zh-Hant": "已確認"
+            "ko": "공식",
+            "en": "Official",
+            "zh-Hant": "官方"
           },
           "tag_kind": "ok"
         },
         {
           "title": {
-            "ko": "출시 시각은 아직",
-            "en": "Launch hour still open",
-            "zh-Hant": "上市時刻未定"
+            "ko": "Naked Rain 개발, 넷이즈 배급",
+            "en": "Naked Rain develops, NetEase publishes",
+            "zh-Hant": "Naked Rain 開發、網易發行"
           },
           "text": {
-            "ko": "날짜만 확정됐고 시각·시간대와 사전 다운로드 일정은 발표되지 않았습니다. 카운트다운은 한국 날짜 기준 자정(00:00 한국 시간)입니다.",
-            "en": "Only the date is fixed; the hour, time zone and pre-load schedule are not announced, so the countdown runs on midnight KST (Korean date).",
-            "zh-Hant": "僅確定日期，時刻、時區與預先下載時程尚未公布，倒數以韓國日期午夜（00:00 韓國時間）計算。"
+            "ko": "Naked Rain이 개발하고 NetEase Games가 퍼블리싱합니다. 구 'Project Mugen'으로 공개된 프로젝트입니다.",
+            "en": "Developed by Naked Rain and published by NetEase Games. First revealed as 'Project Mugen'.",
+            "zh-Hant": "由 Naked Rain 開發、NetEase Games 發行。最初以《Project Mugen》名義公開。"
           },
           "tag": {
-            "ko": "미발표",
-            "en": "Not announced",
-            "zh-Hant": "未公布"
+            "ko": "공식",
+            "en": "Official",
+            "zh-Hant": "官方"
           },
-          "tag_kind": "wait"
+          "tag_kind": "ok"
         }
       ],
       "sections": [
         {
           "kind": "status",
           "title": {
-            "ko": "항목별 확인 상태",
-            "en": "What is confirmed, item by item",
-            "zh-Hant": "各項目確認狀態"
+            "ko": "아직 확인되지 않은 항목",
+            "en": "Not confirmed yet",
+            "zh-Hant": "尚未確認的項目"
           },
           "rows": [
-            {
-              "item": {
-                "ko": "출시일",
-                "en": "Release date",
-                "zh-Hant": "上市日"
-              },
-              "value": {
-                "ko": "2027-01-15 (금), 전세계 동시",
-                "en": "Jan 15, 2027 (Fri), worldwide",
-                "zh-Hant": "2027-01-15（五），全球同步"
-              },
-              "status": {
-                "ko": "확정",
-                "en": "Confirmed",
-                "zh-Hant": "已確認"
-              },
-              "kind": "ok"
-            },
             {
               "item": {
                 "ko": "출시 시각·사전 다운로드",
@@ -196,42 +120,6 @@
                 "zh-Hant": "未公布"
               },
               "kind": "wait"
-            },
-            {
-              "item": {
-                "ko": "플랫폼",
-                "en": "Platforms",
-                "zh-Hant": "平台"
-              },
-              "value": {
-                "ko": "PC(공식 클라이언트)·Steam·PS5·iOS·Android",
-                "en": "PC client, Steam, PS5, iOS, Android",
-                "zh-Hant": "PC 客戶端、Steam、PS5、iOS、Android"
-              },
-              "status": {
-                "ko": "확정",
-                "en": "Confirmed",
-                "zh-Hant": "已確認"
-              },
-              "kind": "ok"
-            },
-            {
-              "item": {
-                "ko": "가격",
-                "en": "Price",
-                "zh-Hant": "價格"
-              },
-              "value": {
-                "ko": "무료 플레이",
-                "en": "Free to play",
-                "zh-Hant": "免費遊玩"
-              },
-              "status": {
-                "ko": "확정",
-                "en": "Confirmed",
-                "zh-Hant": "已確認"
-              },
-              "kind": "ok"
             },
             {
               "item": {
@@ -268,6 +156,78 @@
                 "zh-Hant": "範例"
               },
               "kind": "mute"
+            },
+            {
+              "item": {
+                "ko": "크로스플레이·크로스세이브",
+                "en": "Crossplay · cross-save",
+                "zh-Hant": "跨平台連線／存檔"
+              },
+              "value": {
+                "ko": "발표되지 않음",
+                "en": "Not announced",
+                "zh-Hant": "尚未公布"
+              },
+              "status": {
+                "ko": "미확인",
+                "en": "Unconfirmed",
+                "zh-Hant": "未確認"
+              },
+              "kind": "wait"
+            },
+            {
+              "item": {
+                "ko": "설치 용량",
+                "en": "Install size",
+                "zh-Hant": "安裝容量"
+              },
+              "value": {
+                "ko": "발표되지 않음",
+                "en": "Not announced",
+                "zh-Hant": "尚未公布"
+              },
+              "status": {
+                "ko": "미확인",
+                "en": "Unconfirmed",
+                "zh-Hant": "未確認"
+              },
+              "kind": "wait"
+            },
+            {
+              "item": {
+                "ko": "음성·자막 지원 언어",
+                "en": "Voice and text languages",
+                "zh-Hant": "語音與字幕語言"
+              },
+              "value": {
+                "ko": "발표되지 않음",
+                "en": "Not announced",
+                "zh-Hant": "尚未公布"
+              },
+              "status": {
+                "ko": "미확인",
+                "en": "Unconfirmed",
+                "zh-Hant": "未確認"
+              },
+              "kind": "wait"
+            },
+            {
+              "item": {
+                "ko": "출시 플레이어블 로스터",
+                "en": "Launch playable roster",
+                "zh-Hant": "上市可操作名單"
+              },
+              "value": {
+                "ko": "공식 프로필 6명만 공개",
+                "en": "Only six official profiles shown",
+                "zh-Hant": "僅公開 6 份官方簡介"
+              },
+              "status": {
+                "ko": "미확인",
+                "en": "Unconfirmed",
+                "zh-Hant": "未確認"
+              },
+              "kind": "wait"
             }
           ]
         }
@@ -277,7 +237,7 @@
       "id": "prep",
       "label": {
         "ko": "출시 준비",
-        "en": "Launch prep",
+        "en": "Prep",
         "zh-Hant": "上市準備"
       },
       "type": "checklist",
@@ -433,7 +393,7 @@
       "id": "facts",
       "label": {
         "ko": "출시 정보",
-        "en": "Release facts",
+        "en": "Facts",
         "zh-Hant": "上市資訊"
       },
       "type": "facts",
@@ -519,11 +479,6 @@
     }
   ],
   "rail": {
-    "note": {
-      "ko": "사전예약 수치는 2026-11-09 공식 카운터 기준입니다. 출시 시각·요구 사양은 아직 발표되지 않았습니다.",
-      "en": "The pre-registration figure is the official counter on 2026-11-09. Launch hour and system requirements are not announced.",
-      "zh-Hant": "事前預約數為 2026-11-09 官方計數器。上市時刻與配備需求尚未公布。"
-    },
     "links": [
       {
         "label": {
@@ -543,20 +498,142 @@
       },
       {
         "label": {
-          "ko": "캐릭터·세력 DB",
-          "en": "Characters and factions",
-          "zh-Hant": "角色與勢力 DB"
+          "ko": "Steam 스토어 (app 4814120)",
+          "en": "Steam store (app 4814120)",
+          "zh-Hant": "Steam 商店（app 4814120）"
         },
-        "url": "/characters/"
+        "url": "https://store.steampowered.com/app/4814120/"
       },
       {
         "label": {
-          "ko": "노바시티 지도 허브",
-          "en": "Nova City map hub",
-          "zh-Hant": "Nova City 地圖中心"
+          "ko": "PR TIMES — 출시일 발표문 (2026-08-26)",
+          "en": "PR TIMES — release date announcement (2026-08-26)",
+          "zh-Hant": "PR TIMES — 上市日公告（2026-08-26）"
         },
-        "url": "/map/"
+        "url": "https://prtimes.jp/main/html/rd/p/000000668.000071247.html"
       }
     ]
-  }
+  },
+  "hero": {
+    "specs": [
+      {
+        "id": "release",
+        "label": {
+          "ko": "출시일",
+          "en": "Release date",
+          "zh-Hant": "發售日"
+        },
+        "value": {
+          "ko": "2027-01-15 (금)",
+          "en": "Jan 15, 2027 (Fri)",
+          "zh-Hant": "2027-01-15（五）"
+        },
+        "note": {
+          "ko": "전 세계 동시 출시",
+          "en": "Worldwide, same day",
+          "zh-Hant": "全球同步上市"
+        }
+      },
+      {
+        "id": "platforms",
+        "label": {
+          "ko": "플랫폼",
+          "en": "Platforms",
+          "zh-Hant": "平台"
+        },
+        "value": {
+          "ko": "PC · PS5 · 모바일",
+          "en": "PC · PS5 · Mobile",
+          "zh-Hant": "PC · PS5 · 手機"
+        },
+        "note": {
+          "ko": "Steam·iOS·Android 포함 5종",
+          "en": "Five incl. Steam, iOS, Android",
+          "zh-Hant": "含 Steam、iOS、Android 共 5 種"
+        }
+      },
+      {
+        "id": "price",
+        "label": {
+          "ko": "가격",
+          "en": "Price",
+          "zh-Hant": "價格"
+        },
+        "value": {
+          "ko": "무료 플레이",
+          "en": "Free to play",
+          "zh-Hant": "免費遊玩"
+        },
+        "note": {
+          "ko": "꾸미기 과금 (보도)",
+          "en": "Cosmetic sales (reported)",
+          "zh-Hant": "外觀付費（媒體報導）"
+        }
+      },
+      {
+        "id": "prereg",
+        "label": {
+          "ko": "사전예약",
+          "en": "Pre-registered",
+          "zh-Hant": "事前預約"
+        },
+        "value": {
+          "ko": "26,450,491",
+          "en": "26,450,491",
+          "zh-Hant": "26,450,491"
+        },
+        "note": {
+          "ko": "2026-11-09 공식 카운터",
+          "en": "Official counter, 2026-11-09",
+          "zh-Hant": "官方計數器 2026-11-09"
+        }
+      }
+    ],
+    "footnote": {
+      "ko": "공식 페이지·공식 카운터로 확인한 내용만 담았습니다 · 기준일 {date}",
+      "en": "Only what official pages and the official counter confirm · Checked {date}",
+      "zh-Hant": "僅收錄官方頁面與官方計數器確認的內容 · 基準日 {date}"
+    }
+  },
+  "tools": [
+    {
+      "module": "characters",
+      "label": {
+        "ko": "캐릭터 DB",
+        "en": "Character DB",
+        "zh-Hant": "角色資料庫"
+      },
+      "note": {
+        "ko": "16명 · 공식 6",
+        "en": "16 · 6 official",
+        "zh-Hant": "16 名 · 官方 6"
+      }
+    },
+    {
+      "module": "calculator",
+      "label": {
+        "ko": "피해 계산기",
+        "en": "Damage calculator",
+        "zh-Hant": "傷害計算器"
+      },
+      "note": {
+        "ko": "샘플 수치로 동작",
+        "en": "Sample values",
+        "zh-Hant": "範例數值"
+      }
+    },
+    {
+      "module": "map",
+      "label": {
+        "ko": "지도 허브",
+        "en": "Map hub",
+        "zh-Hant": "地圖中心"
+      },
+      "note": {
+        "ko": "노바시티·총샤오",
+        "en": "Nova City · Chongxiao",
+        "zh-Hant": "Nova City · 重霄"
+      }
+    }
+  ]
 }
