@@ -270,6 +270,13 @@
   }
   .next-list li span { line-height: 1.5; }
   .next-list li small { display: block; font-size: 11.5px; color: var(--text-3); }
+  /* 079: 다음 일정 레일의 구글 캘린더 보조 링크 — 카드형이 아니라 작은 인라인 링크로 둡니다. */
+  .next-list li .next-gcal {
+    display: inline-block; margin-left: 4px; padding: 0 6px; border-radius: 999px;
+    border: 1px solid var(--line); color: var(--gold-2); white-space: nowrap;
+    font-size: 11.5px; font-weight: 800; text-decoration: none;
+  }
+  .next-list li .next-gcal:hover { color: var(--text); border-color: var(--line-2); background: var(--gold-soft); }
   .tz-card b { font-family: var(--mono); font-size: 13px; font-weight: 800; color: var(--text); }
   .tz-card p { font-size: 11.5px; line-height: 1.6; color: var(--text-3); }
   .tz-card p + p { margin-top: 5px; }
@@ -1203,23 +1210,29 @@
     var p = kstParts(d);
     return p.year + p.month + p.day + "T" + p.hour + p.minute + "00";
   }
+  /* 079: 구글 캘린더 1클릭 추가 URL — action=TEMPLATE&text=…&dates=…&details=… 형식.
+     시각이 있는 일정은 KST 벽시계 + ctz=Asia/Seoul, 날짜만 있는 일정(종일)은 YYYYMMDD/YYYYMMDD(종료일 다음 날). */
   function googleLink(ev) {
     var startD = toDate(ev.start);
+    var timed = hasTime(ev.start);
     var params = [];
     params.push("action=TEMPLATE");
     params.push("text=" + encodeURIComponent("[게임] " + ev.title));
-    if (hasTime(ev.start)) {
+    if (timed) {
       var endD = ev.end ? toDate(ev.end) : new Date(startD.getTime() + 3600000);
+      if (endD.getTime() <= startD.getTime()) endD = new Date(startD.getTime() + 3600000);
       params.push("dates=" + compactDT(startD) + "/" + compactDT(endD));
-      params.push("ctz=" + encodeURIComponent(TZ));
     } else {
-      var nextDay = new Date(startD.getTime() + 86400000);
+      var endBase = ev.end ? toDate(ev.end) : startD;
+      var nextDay = new Date(endBase.getTime() + 86400000);
       params.push("dates=" + compactDate(startD) + "/" + compactDate(nextDay));
     }
-    params.push("details=" + encodeURIComponent(ev.note + "\n\nNEXA 게임 캘린더 · " + ev.src));
+    params.push("details=" + encodeURIComponent((ev.note || "") + "\n\nNEXA 게임 캘린더 · " + (ev.src || "")));
     params.push("location=" + encodeURIComponent(GAMES[ev.g].label));
+    if (timed) params.push("ctz=" + encodeURIComponent(TZ));
     return "https://calendar.google.com/calendar/render?" + params.join("&");
   }
+  window.__nexaGoogleLink = googleLink;
 
   /* 066-F: 보이는 다가오는 일정을 .ics 한 파일로 내보내기 (서버 전송 없음, 브라우저에서 생성).
      시각 있는 일정은 Asia/Seoul, 날짜만 있는 일정은 종일(DATE)로 넣고,
@@ -1551,7 +1564,7 @@
           '<p class="ev-note">' + note + '</p>' +
         '</div>' +
         '<div class="ev-act">' +
-          '<a class="mini-btn" href="' + esc(googleLink(ev)) + '" target="_blank" rel="noopener nofollow">캘린더 추가</a>' +
+          (past ? '' : '<a class="mini-btn ev-gcal" data-gcal="1" href="' + esc(googleLink(ev)) + '" target="_blank" rel="noopener nofollow" aria-label="구글 캘린더에 추가 + · ' + esc(ev.title) + '">캘린더 추가 +</a>') +
           freshAct +
           chip +
         '</div>' +
@@ -1903,8 +1916,10 @@
       var when = hasTime(ev.start) ? hmStr(ev.start) + " KST" : "종일";
       var range = isMultiDay(ev) ? monthDayLabel(toDate(ev.start)) + "~" + endDateLabel(ev) : monthDayLabel(toDate(ev.start));
       var kind = isRunning(ev) ? "진행 중" : "시작 전";
+      /* 079: 다음 일정에서도 1클릭으로 구글 캘린더에 담도록 보조 링크를 붙입니다. */
       return '<li><b>' + esc(d) + '</b><span>' + esc(ev.short) +
-        '<small>' + esc(range) + ' · ' + esc(when) + ' · ' + esc(kind) + '</small></span></li>';
+        '<small>' + esc(range) + ' · ' + esc(when) + ' · ' + esc(kind) +
+        ' <a class="next-gcal" data-gcal="1" href="' + esc(googleLink(ev)) + '" target="_blank" rel="noopener nofollow" title="구글 캘린더에 추가 +" aria-label="구글 캘린더에 추가 + · ' + esc(ev.title) + '">캘린더 +</a></small></span></li>';
     }).join("");
   }
 

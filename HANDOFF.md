@@ -1,5 +1,17 @@
 # HANDOFF.md — 다음 AI가 30초 안에 이어받는 문서
 
+## 2026-12-22 · 079 UX 2차 개선 + ‘만료됨’ 제보·원신 만료 확정
+
+기준 `2296b841` (integration/026-home-tools, 078 병합). 브랜치 `feat/079-ux-polish-round2`.
+- **원신 만료 확정**: `AZHGG7H2ZQZS`·`2BJ64QRZ7RT8` → `nexa-shared-data.js` EXPIRED(`s:"dead"`, 2026-12-22 사용자 실측 만료 확인), 원신 허브 `CODES_DEAD`·FAQ 갱신. 활성 40(원신 21). 사용자 “이미 사용됨” 13개 코드는 만료 처리 금지(활성 유지).
+- **`/codes/` ‘만료됨’ 제보**: `nexa:codes:reportedExpired`(별도 키) — 카드 `.co-expired-btn[data-mark-expired]`·복귀 배너 `#co-return-expired`·토스트 `[data-toast-expired]` → 활성 목록·다음 미사용 바·미사용 집계·칩에서 즉시 제외, 만료 탭 그룹(자동 open) 하단 `만료됨 · 내가 제보` + `[data-restore-expired]` 되돌리기, 토스트 `[data-toast-undo-expired]` + GitHub 이슈 링크(`issues/new?title=…&body=…`). 공용 API `reportedKey/loadReportedExpired/saveReportedExpired`, `splitCodes/summarize/getEligibleCodes(..., reportedMap)`.
+- **`/codes/?game=<id>`**: `GAME_PARAM_ALIAS`·`readGameParam`·`syncCodeUrl` — 칩 클릭 시 `replaceState` 로 `?game=` 동기화(전체는 제거), `setTab` 은 쿼리 유지. `nextBarCandidates` 는 `getEligibleCodes` 래퍼의 `x.code` 로 게임 필터(079 수정).
+- **칩 ‘미사용’ 뱃지** `.co-chip-unused[data-unused]`(사용이 생기면 표시) + `updateChipsLive` (setUsedState에서 호출). **복사 피드백** `flashCopied`(✓ 복사됨 1.5초)·카드 본문 클릭 복사.
+- **`/calendar/`** `googleLink` = `action=TEMPLATE&text&dates&details&location`(+`ctz=Asia/Seoul` 마지막), 남은 카드 `캘린더 추가 +`(`.ev-gcal`, 지난 카드 숨김), `#next-list` `.next-gcal` `캘린더 +`. `window.__nexaGoogleLink` 노출.
+- **단축키**: `chrome.js` 도구 페이지 `/` 포커스·`Esc` 검색어 지우기/블러(`body[data-page]` 는 app.js 담당), `search.js` Esc 2단계 `preventDefault` + 문서 레벨 `closePanel`.
+- **390px**: `nexa-home-dark.css @media(max-width:420px)` `.nh-tabs` 패딩 5px·gap 2px(`/en/` 탭 넘침 0), `nexa-chrome.css` `a.nx-brand, a.nx-reset` 44px, `my` `.my-launch-list a` 44px.
+- 검증: build --clean · check_build 오류 0·경고 0 · run_js_tests 전체 · 078 정적 55/e2e 77 · 077 정적 35/e2e 42 · 076 100 · 074e 164 · 034e e2e 통과 · 064f 0 failed · tests/079 신규. 로컬 Playwright 는 `LD_LIBRARY_PATH=/workspace/.cache/debs/root/usr/lib/x86_64-linux-gnu PLAYWRIGHT_BROWSERS_PATH=/workspace/.cache/ms-playwright` 필요.
+
 ## 2026-12-22 · 078 UX 종합 개선 (리딤 코드 동선 · 허브 딥링크 · 신뢰·가독성)
 
 기준 `45e7ea01` (integration/026-home-tools, 077 병합). 브랜치 `feat/078-ux-polish-bundle`.

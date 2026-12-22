@@ -1225,10 +1225,14 @@
           }
         }
       } else if (event.key === "Escape") {
-        /* 072-A Esc 2단계 — 패널이 열려 있으면 닫기만, 이미 닫혔으면 검색어 지우기. */
+        /* 072-A Esc 2단계 — 패널이 열려 있으면 닫기만, 이미 닫혔으면 검색어 지우기.
+           079: 브라우저 기본 동작(<input type="search"> 값 지우기)이 input 이벤트를 다시 일으켜
+           방금 닫은 패널을 곧바로 다시 여는 문제를 막기 위해, 패널을 닫을 때는 기본 동작을 막습니다. */
         if (panel && !panel.hidden) {
+          event.preventDefault();
           setExpanded(false);
         } else if (input.value) {
+          event.preventDefault();
           input.value = "";
           if (clear) clear.hidden = true;
           syncUrl("");
@@ -1378,11 +1382,21 @@
         }, 3200);
       }
     }
-    return { root: root, update: runQuery, input: input };
+    return { root: root, update: runQuery, input: input,
+      closePanel: function () { setExpanded(false); } };
   }
 
   var boxes = Array.prototype.map.call(
     document.querySelectorAll("[data-search-box]"), buildBox).filter(Boolean);
+
+  /* 079: 검색 결과 패널이 열려 있을 때 Esc 를 누르면 포커스가 결과·다른 곳에 있어도 패널을 닫습니다. */
+  if (typeof document !== "undefined" && document.addEventListener) {
+    document.addEventListener("keydown", function (event) {
+      if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || event.which === 229) return;
+      if (event.key !== "Escape") return;
+      boxes.forEach(function (b) { if (b && b.closePanel) b.closePanel(); });
+    });
+  }
 
   /* 066-A 검색 버튼에 닿기만 해도 색인을 미리 받아 첫 입력 지연을 없앱니다. */
   Array.prototype.forEach.call(document.querySelectorAll("[data-search-open]"), function (btn) {

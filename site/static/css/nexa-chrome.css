@@ -897,6 +897,10 @@ pre { max-width: 100%; overflow-x: auto; }
     font-size: 16px !important;
   }
 }
+/* 079: 모바일 390px 터치 타깃 마감 — 헤더 브랜드 링크·링크형 nx-reset(a) 도 44px 이상으로. */
+@media (pointer: coarse), (max-width: 640px) {
+  a.nx-brand, a.nx-reset { display: inline-flex; align-items: center; min-height: 44px; }
+}
 @media (max-width: 640px) {
   /* 390px 가로 넘침 최종 가드. clip 은 스크롤 컨테이너를 만들지 않아 sticky 헤더를 깨지 않습니다.
      표 내부 가로 스크롤(.nx-table-wrap 등)은 그대로 동작합니다. */
