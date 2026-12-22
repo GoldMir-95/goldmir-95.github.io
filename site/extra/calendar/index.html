@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>통합 게임 캘린더 | 패치·점검·픽업 종료·리딤 코드 만료일 한눈에</title>
-<meta name="description" content="원신·명조·스타레일·실버 팰리스·포켓몬 챔피언스·롤토체스·무한대(ANANTA)의 패치·점검·픽업 종료·리딤 코드 만료일을 한국 시간(KST)과 내 시간대로 함께 보여 줍니다. 관심 게임만 골라 보고, 일정은 구글 캘린더에 바로 담을 수 있습니다." />
+<meta name="description" content="원신·명조·스타레일·실버 팰리스·포켓몬 챔피언스·롤토체스·리그 오브 레전드·무한대(ANANTA) 게임 8종의 패치·점검·픽업 종료·리딤 코드 만료일을 한국 시간(KST)과 내 시간대로 함께 보여 줍니다. 관심 게임만 골라 보고, 일정은 구글 캘린더에 바로 담을 수 있습니다." />
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5619557886268899" crossorigin="anonymous"></script>
 <link rel="canonical" href="{{ORIGIN}}{{BASE}}/calendar/">
 <link rel="alternate" hreflang="ko" href="{{ORIGIN}}{{BASE}}/calendar/">
@@ -13,7 +13,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="NEXA">
 <meta property="og:title" content="통합 게임 캘린더 | 패치·점검·픽업·코드 만료일">
-<meta property="og:description" content="게임 7종의 패치·점검·픽업 종료·리딤 코드 만료일을 한 화면에. 관심 게임 필터, 내 시간대 자동 표시, 구글 캘린더 바로 추가.">
+<meta property="og:description" content="게임 8종의 패치·점검·픽업 종료·리딤 코드 만료일을 한 화면에. 관심 게임 필터, 내 시간대 자동 표시, 구글 캘린더 바로 추가.">
 <meta property="og:url" content="{{ORIGIN}}{{BASE}}/calendar/">
 <meta property="og:image" content="{{ORIGIN}}{{BASE}}/assets/img/og.png">
 <meta property="og:image:width" content="1200">
@@ -262,11 +262,11 @@
   .rail-num b { font-size: 24px; font-weight: 800; color: var(--gold-2); font-variant-numeric: tabular-nums; line-height: 1; }
   .rail-num span { font-size: 11.5px; color: var(--text-3); }
   .next-list { display: grid; gap: 7px; }
-  .next-list li { display: grid; grid-template-columns: 38px minmax(0, 1fr); gap: 8px; align-items: baseline; font-size: 11.5px; color: var(--text-2); }
+  .next-list li { display: grid; grid-template-columns: minmax(44px, max-content) minmax(0, 1fr); gap: 8px; align-items: baseline; font-size: 11.5px; color: var(--text-2); }
   .next-list li b {
     font-family: var(--mono); font-size: 11.5px; font-weight: 800; color: var(--gold-2);
-    padding: 1px 0; border-radius: 5px; text-align: center; background: var(--gold-soft);
-    border: 1px solid var(--line);
+    padding: 1px 2px; border-radius: 5px; text-align: center; background: var(--gold-soft);
+    border: 1px solid var(--line); white-space: nowrap;
   }
   .next-list li span { line-height: 1.5; }
   .next-list li small { display: block; font-size: 11.5px; color: var(--text-3); }
@@ -486,7 +486,7 @@
       </details>
       <div class="nx-kpis">
         <div><b id="kpi-week">0</b><span>7일 안 일정</span></div>
-        <div><b id="kpi-month">0</b><span>12월 일정</span></div>
+        <div><b id="kpi-month">0</b><span title="지난 일정 포함 · 시작일이 12월인 일정">12월 시작 일정</span></div>
         <div><b id="kpi-games">0</b><span>보고 있는 게임</span></div>
         <div><b id="kpi-tz">KST</b><span>내 시간대</span></div>
       </div>
@@ -546,9 +546,9 @@
         <div class="cal-filter" id="filter-list" role="group" aria-label="게임 보기 필터"></div>
         <!-- 069-F: 기간 보기 — 목록 표시 범위만 좁힙니다(.ics·월간 달력·오늘 핵심은 게임 필터 기준 그대로) -->
         <div class="of-seg-row cal-range">
-          <span class="of-seg-label" id="cal-range-label">기간</span>
+          <span class="of-seg-label" id="cal-range-label">앞으로</span>
           <div class="of-seg" id="cal-range" role="group" aria-labelledby="cal-range-label">
-            <button type="button" data-cal-range="all" aria-pressed="true" onclick="setCalRange('all')">전체 <small id="cal-range-n-all">0</small></button>
+            <button type="button" data-cal-range="all" aria-pressed="true" onclick="setCalRange('all')">남은 일정 <small id="cal-range-n-all">0</small></button>
             <button type="button" data-cal-range="7" aria-pressed="false" onclick="setCalRange('7')">7일 안 <small id="cal-range-n-7">0</small></button>
             <button type="button" data-cal-range="30" aria-pressed="false" onclick="setCalRange('30')">30일 안 <small id="cal-range-n-30">0</small></button>
           </div>
@@ -700,6 +700,7 @@
       <div class="nx-cb">
         <div class="rail-num"><b id="rail-next">—</b><span id="rail-next-sub">D-day</span></div>
         <ul class="next-list" id="next-list"></ul>
+        <p class="nx-note" style="margin-top:8px">진행 중 일정은 종료까지, 시작 전 일정은 유형별 기준(만료·마감·종료·시작)까지 남은 날을 보여 줍니다.</p>
       </div>
     </div>
 
@@ -1168,8 +1169,24 @@
     }
     return ddayText(ddayOf(ev.start));
   }
+  /* 078: 단일 시점 일정은 유형 명사를 붙여 기준 시점을 분명히 합니다(예: 코드 만료 → ‘만료 D-1’).
+     진행 중 일정은 기존 ‘종료 D-n’ / ‘오늘 종료’를 그대로 유지해 기존 회귀와 호환됩니다. */
+  function eventCountdownText(ev) {
+    if (isRunning(ev)) return eventDdayText(ev);
+    var n = ddayOf(ev.start), t = ev.t || "";
+    var verb = t === "code" ? "만료" : (t === "banner" ? "종료" : ((t === "event" || t === "cup") ? "마감" : "시작"));
+    if (n === 0) return "오늘 " + verb;
+    if (n > 0) return verb + " D-" + n;
+    return verb + " D+" + Math.abs(n);
+  }
+  /* 078: ‘다음 일정’ 정렬 기준 — 진행 중이면 종료 시각, 시작 전이면 시작 시각.
+     이미 시작한 다일 일정의 종료 카운트다운이 임박한 시작 일정보다 앞에 오지 않게 합니다. */
+  function nextActionMs(ev) {
+    return isRunning(ev) ? eventEndMs(ev) : eventStartMs(ev);
+  }
   function upcomingEvents() {
-    return visibleEvents().filter(function (ev) { return !isPast(ev); });
+    return visibleEvents().filter(function (ev) { return !isPast(ev); })
+      .sort(function (a, b) { return nextActionMs(a) - nextActionMs(b); });
   }
   function pastEvents() {
     return visibleEvents().filter(isPast).sort(function (a, b) {
@@ -1498,7 +1515,7 @@
     var note = ev.note + (ev.src ? ' <a href="' + esc(ev.src) + '" target="_blank" rel="noopener nofollow">출처</a>' : "");
     var chip = "";
     if (!past) {
-      chip = '<span class="mini-btn" aria-hidden="true">' + esc(eventDdayText(ev)) + '</span>';
+      chip = '<span class="mini-btn" aria-hidden="true">' + esc(eventCountdownText(ev)) + '</span>';
     } else if (hasTime(ev.start) || (ev.end && hasTime(ev.end))) {
       var endD = eventEnd(ev);
       var endLabel = ev.end && isMultiDay(ev) ? endDateLabel(ev)
@@ -1581,7 +1598,9 @@
     if (note) {
       var shown = list.filter(function (ev) { return inCalRange(ev, state.range); }).length;
       note.textContent = state.range === "all" ? "" :
-        state.range + "일 안 " + shown + "개만 표시 중 · 전체 " + list.length + "개";
+        (shown === list.length
+          ? state.range + "일 안에 남은 일정이 모두 있습니다 (" + shown + "건)"
+          : state.range + "일 안 " + shown + "건 표시 · 남은 일정 " + list.length + "건 중");
     }
   }
   window.setCalRange = function (range) {
@@ -1624,11 +1643,14 @@
       }).join("");
     }
     var upN = allUpcoming.length;
-    document.getElementById("list-count").textContent = (state.range === "all"
-      ? "일정 " + upN + "개"
-      : state.range + "일 안 " + list.length + "개 · 전체 " + upN + "개") +
+    var countText = state.range === "all"
+      ? "남은 일정 " + upN + "건"
+      : (list.length === upN
+        ? state.range + "일 안 " + list.length + "건 (남은 일정 전부)"
+        : state.range + "일 안 " + list.length + "건 (남은 일정 " + upN + "건 중)");
+    document.getElementById("list-count").textContent = countText +
       " · " + visibleGames().length + "개 게임" +
-      (past.length ? " · 지난 일정 " + past.length + "개" : "");
+      (past.length ? " · 지난 일정 " + past.length + "건" : "");
     document.getElementById("tab-n-list").textContent = upN;
     renderCalRange(allUpcoming);
     document.getElementById("past-count").textContent = past.length ? "(" + past.length + ")" : "";
@@ -1687,8 +1709,8 @@
       if (isMultiDay(ev)) tail = " ~ " + endDateLabel(ev);
       else if (hasTime(ev.start) && hasTime(ev.end)) tail = "~" + hmStr(ev.end);
     }
-    if (!hasTime(ev.start)) return label + " 종일" + tail + " · " + eventDdayText(ev);
-    return label + " " + hmStr(ev.start) + tail + " · " + eventDdayText(ev);
+    if (!hasTime(ev.start)) return label + " 종일" + tail + " · " + eventCountdownText(ev);
+    return label + " " + hmStr(ev.start) + tail + " · " + eventCountdownText(ev);
   }
 
   function firstFact(note) {
@@ -1741,7 +1763,7 @@
 
   function renderFilters() {
     var allOn = ORDER.every(function (g) { return state.games[g] !== false; });
-    var html = '<button type="button" class="gbtn gbtn-all" data-g="all" aria-pressed="' + allOn + '">전체 <small>' + EVENTS.length + '</small></button>';
+    var html = '<button type="button" class="gbtn gbtn-all" data-g="all" aria-pressed="' + allOn + '" title="지난 일정 포함 ' + EVENTS.length + '건">전체 게임 <small>' + EVENTS.length + '</small></button>';
     ORDER.forEach(function (g) {
       var n = EVENTS.filter(function (ev) { return ev.g === g; }).length;
       var on = state.games[g] !== false;
@@ -1772,7 +1794,7 @@
       return '<label class="nx-check' + (on ? " is-done" : "") + '">' +
         '<input type="checkbox" data-game="' + g + '"' + (on ? " checked" : "") + '>' +
         '<span class="nx-check-body"><strong>' + esc(GAMES[g].label) + '</strong>' +
-        '<span>일정 ' + n + '개</span></span></label>';
+        '<span>지난 일정 포함 ' + n + '개</span></span></label>';
     }).join("");
     Array.prototype.forEach.call(box.querySelectorAll("input"), function (inp) {
       inp.addEventListener("change", function () {
@@ -1865,22 +1887,24 @@
     var list = upcomingEvents().slice(0, 4);
     var box = document.getElementById("next-list");
     if (!list.length) {
-      box.innerHTML = '<li><b>—</b><span>다가오는 일정이 없습니다.</span></li>';
+      box.innerHTML = '<li><b>—</b><span>예정된 일정이 없습니다.</span></li>';
       document.getElementById("rail-next").textContent = "—";
       document.getElementById("rail-next-sub").textContent = "D-day";
       return;
     }
     var first = list[0];
-    document.getElementById("rail-next").textContent = eventDdayText(first);
+    var firstKind = isRunning(first) ? "진행 중" : (first.t === "code" ? "만료" : (first.t === "banner" ? "종료" : ((first.t === "event" || first.t === "cup") ? "마감" : "시작")));
+    document.getElementById("rail-next").textContent = eventCountdownText(first);
     document.getElementById("rail-next-sub").textContent = GAMES[first.g].label + " · " +
-      (isMultiDay(first) ? monthDayLabel(toDate(first.start)) + "~" + endDateLabel(first) : monthDayLabel(toDate(first.start)));
-    document.getElementById("next-chip").textContent = eventDdayText(first);
+      (isMultiDay(first) ? monthDayLabel(toDate(first.start)) + "~" + endDateLabel(first) : monthDayLabel(toDate(first.start))) + " · " + firstKind;
+    document.getElementById("next-chip").textContent = eventCountdownText(first);
     box.innerHTML = list.map(function (ev) {
-      var d = eventDdayText(ev);
+      var d = eventCountdownText(ev);
       var when = hasTime(ev.start) ? hmStr(ev.start) + " KST" : "종일";
       var range = isMultiDay(ev) ? monthDayLabel(toDate(ev.start)) + "~" + endDateLabel(ev) : monthDayLabel(toDate(ev.start));
+      var kind = isRunning(ev) ? "진행 중" : "시작 전";
       return '<li><b>' + esc(d) + '</b><span>' + esc(ev.short) +
-        '<small>' + esc(range) + ' · ' + esc(when) + '</small></span></li>';
+        '<small>' + esc(range) + ' · ' + esc(when) + ' · ' + esc(kind) + '</small></span></li>';
     }).join("");
   }
 
@@ -2164,6 +2188,12 @@
     staleRule: { codeDays: CAL_STALE_DAYS_CODE, otherDays: CAL_STALE_DAYS_OTHER },
     buildIcs: buildIcs,
     upcomingCount: function () { return upcomingEvents().length; },
+    /* 078: 다음 일정 정렬·카운트다운 조회(테스트·검증용) */
+    upcoming: function () {
+      return upcomingEvents().map(function (ev) {
+        return { id: ev.id, title: ev.title, countdown: eventCountdownText(ev), nextActionMs: nextActionMs(ev), running: isRunning(ev) };
+      });
+    },
     /* 069-F: 기간 보기 조회(테스트·검증용) */
     calRange: function () { return state.range; },
     inCalRange: inCalRange

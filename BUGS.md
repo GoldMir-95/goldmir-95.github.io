@@ -1,5 +1,12 @@
 # BUGS.md — 알려진 이슈 · 함정 · 손대면 안 되는 것
 
+## 2026-12-22 · 078 캘린더 카운트다운·실버 쿠폰 만료 함정
+
+- `/calendar/`의 `upcomingEvents()`는 반드시 `nextActionMs`(진행 중=종료, 시작 전=시작)로 정렬해야 한다. 시작 시각 정렬로 되돌리면 이미 진행 중인 다일 일정의 `종료 D-9`가 진짜 `D-1` 일정보다 `다음 일정` 앞에 올라간다.
+- 캘린더 회귀 테스트는 `종료 D-n`·`오늘 종료` 문자열을 기대한다. 진행 중 일정의 `eventDdayText`를 바꾸지 말고, 단일 시점 일정만 `eventCountdownText`의 유형 명사(만료/마감/종료/시작)를 입힌다.
+- 실버 팰리스 쿠폰 `SILVERPALACE1214`(만료 2026-12-22 00:59)은 만료 시 `applyCouponExpiry`가 `[data-coupon-redeem]` 링크를 숨겨야 한다(href 제거 + display none). 정적 링크만 남기면 만료 쿠폰에 교환 버튼이 노출된다.
+- 073-E 테스트는 `applyCouponExpiry` 함수 소스만 잘라 node 로 실행한다. 이 함수와 `(function scheduleCouponExpiry` 사이에 새 top-level 코드를 넣지 말 것.
+
 ## 2026-12-22 · 077 리딤코드 공식 교환 URL 함정
 
 - 스타레일 공식 교환 페이지는 **언어 경로 없는 `https://hsr.hoyoverse.com/gift`** 만 살아 있다(2026-12-22 확인). `https://hsr.hoyoverse.com/ko/gift` 는 `/ko-kr/gift` 로 리다이렉트 후 404, `/en-us/gift` 도 404. 되돌리면 공식 교환 버튼이 깨진다.
