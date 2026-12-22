@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "NEXA Redeem Codes SSOT",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "verified_at",
+    "metric_definitions",
+    "items"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "game_id",
+          "code_key",
+          "code",
+          "reward",
+          "status",
+          "expiry_precision",
+          "sources"
+        ]
+      }
+    }
+  }
+}

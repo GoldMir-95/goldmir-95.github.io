@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "NEXA Events SSOT",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "updated_at",
+    "timezone",
+    "items"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "timezone": {
+      "const": "Asia/Seoul"
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "game_id",
+          "category",
+          "title",
+          "starts_at",
+          "time_precision",
+          "status",
+          "sources"
+        ]
+      }
+    }
+  }
+}

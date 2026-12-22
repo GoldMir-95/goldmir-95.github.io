@@ -1,0 +1,597 @@
+{
+  "schema_version": "1.0.0",
+  "updated_at": "2026-12-22",
+  "items": [
+    {
+      "id": "ananta",
+      "kind": "game",
+      "legacy_aliases": {
+        "cal_key": "ananta",
+        "code_key": null
+      },
+      "status": "live",
+      "release_date": null,
+      "genre_ids": [],
+      "name": {
+        "ko": "무한대(ANANTA)",
+        "en": "ANANTA",
+        "zh-Hant": "無限大"
+      },
+      "short_name": {
+        "ko": "무한대(ANANTA)",
+        "en": "ANANTA",
+        "zh-Hant": "無限大"
+      },
+      "route_mode": "localized",
+      "available_locales": [
+        "ko",
+        "en",
+        "zh-Hant"
+      ],
+      "canonical_locale": "en",
+      "legacy_root_path": null,
+      "game_data_dir": "data/games/ananta",
+      "capabilities": {
+        "has_hub": true,
+        "has_codes": false,
+        "has_events": true,
+        "has_tasks": false,
+        "has_guides": true
+      },
+      "cover_image_path": "img/games/ananta.webp",
+      "verified_at": "2026-12-22"
+    },
+    {
+      "id": "palworld-mobile",
+      "kind": "game",
+      "legacy_aliases": {
+        "cal_key": null,
+        "code_key": null
+      },
+      "status": "upcoming",
+      "release_date": null,
+      "genre_ids": [],
+      "name": {
+        "ko": "팰월드 모바일",
+        "en": "Palworld Mobile",
+        "zh-Hant": "幻獸帕魯 Mobile"
+      },
+      "short_name": {
+        "ko": "팰월드 모바일",
+        "en": "Palworld Mobile",
+        "zh-Hant": "幻獸帕魯 Mobile"
+      },
+      "route_mode": "localized",
+      "available_locales": [
+        "ko",
+        "en",
+        "zh-Hant"
+      ],
+      "canonical_locale": "en",
+      "legacy_root_path": null,
+      "game_data_dir": "data/games/palworld-mobile",
+      "capabilities": {
+        "has_hub": true,
+        "has_codes": false,
+        "has_events": false,
+        "has_tasks": false,
+        "has_guides": false
+      },
+      "cover_image_path": "img/games/palworld-mobile.webp",
+      "verified_at": "2026-12-22"
+    },
+    {
+      "id": "dednet",
+      "kind": "game",
+      "legacy_aliases": {
+        "cal_key": null,
+        "code_key": null
+      },
+      "status": "upcoming",
+      "release_date": null,
+      "genre_ids": [],
+      "name": {
+        "ko": "PUBG: DED.NET",
+        "en": "PUBG: DED.NET",
+        "zh-Hant": "PUBG: DED.NET"
+      },
+      "short_name": {
+        "ko": "PUBG: DED.NET",
+        "en": "PUBG: DED.NET",
+        "zh-Hant": "PUBG: DED.NET"
+      },
+      "route_mode": "localized",
+      "available_locales": [
+        "ko",
+        "en",
+        "zh-Hant"
+      ],
+      "canonical_locale": "en",
+      "legacy_root_path": null,
+      "game_data_dir": "data/games/dednet",
+      "capabilities": {
+        "has_hub": true,
+        "has_codes": false,
+        "has_events": false,
+        "has_tasks": false,
+        "has_guides": false
+      },
+      "cover_image_path": "img/games/dednet.webp",
+      "verified_at": "2026-12-22"
+    },
+    {
+      "id": "gta-6",
+      "kind": "game",
+      "legacy_aliases": {
+        "cal_key": null,
+        "code_key": null
+      },
+      "status": "live",
+      "release_date": null,
+      "genre_ids": [],
+      "name": {
+        "ko": "GTA 6",
+        "en": "Grand Theft Auto VI",
+        "zh-Hant": "俠盜獵車手 VI"
+      },
+      "short_name": {
+        "ko": "GTA 6",
+        "en": "Grand Theft Auto VI",
+        "zh-Hant": "俠盜獵車手 VI"
+      },
+      "route_mode": "localized",
+      "available_locales": [
+        "ko",
+        "en",
+        "zh-Hant"
+      ],
+      "canonical_locale": "en",
+      "legacy_root_path": null,
+      "game_data_dir": "data/games/gta-6",
+      "capabilities": {
+        "has_hub": true,
+        "has_codes": false,
+        "has_events": false,
+        "has_tasks": false,
+        "has_guides": true
+      },
+      "cover_image_path": "img/games/gta-6.webp",
+      "verified_at": "2026-12-22"
+    },
+    {
+      "id": "lol",
+      "kind": "game",
+      "legacy_aliases": {
+        "cal_key": "lol",
+        "code_key": null
+      },
+      "status": "live",
+      "release_date": "2026-01-01",
+      "genre_ids": [],
+      "name": {
+        "ko": "리그 오브 레전드",
+        "en": "League of Legends",
+        "zh-Hant": "英雄聯盟"
+      },
+      "short_name": {
+        "ko": "리그 오브 레전드",
+        "en": "League of Legends",
+        "zh-Hant": "英雄聯盟"
+      },
+      "route_mode": "legacy_root_migrating",
+      "available_locales": [
+        "ko"
+      ],
+      "canonical_locale": "ko",
+      "legacy_root_path": "/lol/",
+      "game_data_dir": null,
+      "capabilities": {
+        "has_hub": true,
+        "has_codes": false,
+        "has_events": true,
+        "has_tasks": false,
+        "has_guides": false
+      },
+      "cover_image_path": "img/games/lol.webp",
+      "verified_at": "2026-12-20",
+      "external_refs": {
+        "riot": {
+          "game_key": "lol",
+          "patch_channel": "live",
+          "ddragon_locale": "ko_KR"
+        }
+      }
+    },
+    {
+      "id": "pokemon",
+      "kind": "game",
+      "legacy_aliases": {
+        "cal_key": "pokemon",
+        "code_key": "pokemon"
+      },
+      "status": "live",
+      "release_date": "2026-01-01",
+      "genre_ids": [],
+      "name": {
+        "ko": "포켓몬 챔피언스",
+        "en": "Pokémon Champions",
+        "zh-Hant": "寶可夢冠軍"
+      },
+      "short_name": {
+        "ko": "포켓몬 챔피언스",
+        "en": "Pokémon Champions",
+        "zh-Hant": "寶可夢冠軍"
+      },
+      "route_mode": "legacy_root_migrating",
+      "available_locales": [
+        "ko"
+      ],
+      "canonical_locale": "ko",
+      "legacy_root_path": "/pokemon/",
+      "game_data_dir": null,
+      "capabilities": {
+        "has_hub": true,
+        "has_codes": true,
+        "has_events": true,
+        "has_tasks": false,
+        "has_guides": false
+      },
+      "cover_image_path": "img/games/pokemon.webp",
+      "verified_at": "2026-12-15"
+    },
+    {
+      "id": "tft",
+      "kind": "game",
+      "legacy_aliases": {
+        "cal_key": "tft",
+        "code_key": null
+      },
+      "status": "live",
+      "release_date": "2026-01-01",
+      "genre_ids": [],
+      "name": {
+        "ko": "전략적 팀 전투",
+        "en": "Teamfight Tactics",
+        "zh-Hant": "聯盟戰棋"
+      },
+      "short_name": {
+        "ko": "전략적 팀 전투",
+        "en": "Teamfight Tactics",
+        "zh-Hant": "聯盟戰棋"
+      },
+      "route_mode": "legacy_root_migrating",
+      "available_locales": [
+        "ko"
+      ],
+      "canonical_locale": "ko",
+      "legacy_root_path": "/tft/",
+      "game_data_dir": null,
+      "capabilities": {
+        "has_hub": true,
+        "has_codes": false,
+        "has_events": true,
+        "has_tasks": false,
+        "has_guides": false
+      },
+      "cover_image_path": "img/games/tft.webp",
+      "verified_at": "2026-12-20",
+      "external_refs": {
+        "riot": {
+          "game_key": "tft",
+          "patch_channel": "live",
+          "ddragon_locale": "ko_KR"
+        }
+      }
+    },
+    {
+      "id": "silver-palace",
+      "kind": "game",
+      "legacy_aliases": {
+        "cal_key": "silver",
+        "code_key": "silver"
+      },
+      "status": "live",
+      "release_date": "2026-12-14",
+      "genre_ids": [],
+      "name": {
+        "ko": "실버 팰리스",
+        "en": "Silver Palace",
+        "zh-Hant": "白銀之城"
+      },
+      "short_name": {
+        "ko": "실버 팰리스",
+        "en": "Silver Palace",
+        "zh-Hant": "白銀之城"
+      },
+      "route_mode": "legacy_root_migrating",
+      "available_locales": [
+        "ko"
+      ],
+      "canonical_locale": "ko",
+      "legacy_root_path": "/silver-palace/",
+      "game_data_dir": "data/game-data/silver-palace",
+      "capabilities": {
+        "has_hub": true,
+        "has_codes": true,
+        "has_events": true,
+        "has_tasks": true,
+        "has_guides": false
+      },
+      "cover_image_path": "img/games/silver-palace.webp",
+      "verified_at": "2026-12-16",
+      "reset_policy": {
+        "timezone": "Asia/Seoul",
+        "daily_reset_hour_kst": 5,
+        "weekly_reset_day": 1
+      }
+    },
+    {
+      "id": "arc-raiders",
+      "kind": "game",
+      "legacy_aliases": {
+        "cal_key": null,
+        "code_key": null
+      },
+      "status": "live",
+      "release_date": "2026-01-01",
+      "genre_ids": [],
+      "name": {
+        "ko": "아크 레이더스",
+        "en": "ARC Raiders",
+        "zh-Hant": "ARC Raiders"
+      },
+      "short_name": {
+        "ko": "아크 레이더스",
+        "en": "ARC Raiders",
+        "zh-Hant": "ARC Raiders"
+      },
+      "route_mode": "legacy_root_migrating",
+      "available_locales": [
+        "ko"
+      ],
+      "canonical_locale": "ko",
+      "legacy_root_path": "/arc-raiders/",
+      "game_data_dir": null,
+      "capabilities": {
+        "has_hub": true,
+        "has_codes": false,
+        "has_events": false,
+        "has_tasks": false,
+        "has_guides": false
+      },
+      "cover_image_path": "img/games/arc-raiders.webp",
+      "verified_at": "2026-12-20",
+      "external_refs": {
+        "steam": {
+          "app_id": 1808500
+        }
+      }
+    },
+    {
+      "id": "wuwa",
+      "kind": "game",
+      "legacy_aliases": {
+        "cal_key": "wuwa",
+        "code_key": "wuwa"
+      },
+      "status": "live",
+      "release_date": "2026-01-01",
+      "genre_ids": [],
+      "name": {
+        "ko": "명조",
+        "en": "Wuthering Waves",
+        "zh-Hant": "鳴潮"
+      },
+      "short_name": {
+        "ko": "명조",
+        "en": "Wuthering Waves",
+        "zh-Hant": "鳴潮"
+      },
+      "route_mode": "legacy_root_migrating",
+      "available_locales": [
+        "ko"
+      ],
+      "canonical_locale": "ko",
+      "legacy_root_path": "/wuwa/",
+      "game_data_dir": null,
+      "capabilities": {
+        "has_hub": true,
+        "has_codes": true,
+        "has_events": true,
+        "has_tasks": true,
+        "has_guides": false
+      },
+      "cover_image_path": "img/games/wuwa.webp",
+      "verified_at": "2026-12-20",
+      "reset_policy": {
+        "timezone": "Asia/Seoul",
+        "daily_reset_hour_kst": 5,
+        "weekly_reset_day": 1
+      }
+    },
+    {
+      "id": "genshin",
+      "kind": "game",
+      "legacy_aliases": {
+        "cal_key": "genshin",
+        "code_key": "genshin"
+      },
+      "status": "live",
+      "release_date": "2026-01-01",
+      "genre_ids": [],
+      "name": {
+        "ko": "원신",
+        "en": "Genshin Impact",
+        "zh-Hant": "原神"
+      },
+      "short_name": {
+        "ko": "원신",
+        "en": "Genshin Impact",
+        "zh-Hant": "原神"
+      },
+      "route_mode": "legacy_root_migrating",
+      "available_locales": [
+        "ko"
+      ],
+      "canonical_locale": "ko",
+      "legacy_root_path": "/genshin/",
+      "game_data_dir": null,
+      "capabilities": {
+        "has_hub": true,
+        "has_codes": true,
+        "has_events": true,
+        "has_tasks": true,
+        "has_guides": false
+      },
+      "cover_image_path": "img/games/genshin.webp",
+      "verified_at": "2026-12-20",
+      "reset_policy": {
+        "timezone": "Asia/Seoul",
+        "daily_reset_hour_kst": 5,
+        "weekly_reset_day": 1,
+        "regions": {
+          "asia": {
+            "daily_reset_hour_utc": 20
+          },
+          "europe": {
+            "daily_reset_hour_utc": 3
+          },
+          "america": {
+            "daily_reset_hour_utc": 9
+          }
+        }
+      },
+      "external_refs": {
+        "hoyo": {
+          "game_biz": "hk4e_global"
+        }
+      }
+    },
+    {
+      "id": "starrail",
+      "kind": "game",
+      "legacy_aliases": {
+        "cal_key": "starrail",
+        "code_key": "starrail"
+      },
+      "status": "live",
+      "release_date": "2026-01-01",
+      "genre_ids": [],
+      "name": {
+        "ko": "붕괴: 스타레일",
+        "en": "Honkai: Star Rail",
+        "zh-Hant": "崩壞：星穹鐵道"
+      },
+      "short_name": {
+        "ko": "붕괴: 스타레일",
+        "en": "Honkai: Star Rail",
+        "zh-Hant": "崩壞：星穹鐵道"
+      },
+      "route_mode": "legacy_root_migrating",
+      "available_locales": [
+        "ko"
+      ],
+      "canonical_locale": "ko",
+      "legacy_root_path": "/starrail/",
+      "game_data_dir": null,
+      "capabilities": {
+        "has_hub": true,
+        "has_codes": true,
+        "has_events": true,
+        "has_tasks": true,
+        "has_guides": false
+      },
+      "cover_image_path": "img/games/starrail.webp",
+      "verified_at": "2026-12-20",
+      "reset_policy": {
+        "timezone": "Asia/Seoul",
+        "daily_reset_hour_kst": 5,
+        "weekly_reset_day": 1
+      },
+      "external_refs": {
+        "hoyo": {
+          "game_biz": "hkrpg_global"
+        }
+      }
+    },
+    {
+      "id": "maplestory",
+      "kind": "game",
+      "legacy_aliases": {
+        "cal_key": null,
+        "code_key": null
+      },
+      "status": "live",
+      "release_date": "2026-01-01",
+      "genre_ids": [],
+      "name": {
+        "ko": "메이플스토리",
+        "en": "MapleStory",
+        "zh-Hant": "新楓之谷"
+      },
+      "short_name": {
+        "ko": "메이플스토리",
+        "en": "MapleStory",
+        "zh-Hant": "新楓之谷"
+      },
+      "route_mode": "legacy_root_migrating",
+      "available_locales": [
+        "ko"
+      ],
+      "canonical_locale": "ko",
+      "legacy_root_path": "/maplestory/",
+      "game_data_dir": null,
+      "capabilities": {
+        "has_hub": true,
+        "has_codes": false,
+        "has_events": false,
+        "has_tasks": false,
+        "has_guides": false
+      },
+      "cover_image_path": "img/games/maplestory.webp",
+      "verified_at": "2026-12-21"
+    },
+    {
+      "id": "sts2",
+      "kind": "game",
+      "legacy_aliases": {
+        "cal_key": null,
+        "code_key": null
+      },
+      "status": "live",
+      "release_date": "2026-01-01",
+      "genre_ids": [],
+      "name": {
+        "ko": "슬레이 더 스파이어 2",
+        "en": "Slay the Spire 2",
+        "zh-Hant": "殺戮尖塔 2"
+      },
+      "short_name": {
+        "ko": "슬레이 더 스파이어 2",
+        "en": "Slay the Spire 2",
+        "zh-Hant": "殺戮尖塔 2"
+      },
+      "route_mode": "legacy_root_migrating",
+      "available_locales": [
+        "ko"
+      ],
+      "canonical_locale": "ko",
+      "legacy_root_path": "/sts2/",
+      "game_data_dir": null,
+      "capabilities": {
+        "has_hub": true,
+        "has_codes": false,
+        "has_events": false,
+        "has_tasks": false,
+        "has_guides": false
+      },
+      "cover_image_path": "img/games/sts2.webp",
+      "verified_at": "2026-12-11",
+      "external_refs": {
+        "steam": {
+          "app_id": 2868840
+        }
+      }
+    }
+  ]
+}

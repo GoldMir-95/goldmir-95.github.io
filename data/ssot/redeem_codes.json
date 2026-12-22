@@ -1,0 +1,1342 @@
+{
+  "schema_version": "1.0.0",
+  "verified_at": "2026-12-21T16:00:00+09:00",
+  "metric_definitions": {
+    "active_all": "status !== 'expired' && !isPast(expires_at)",
+    "official_unused": "status === 'official_active' && !isPast(expires_at) && !used[id]"
+  },
+  "items": [
+    {
+      "id": "silver:JPOOH",
+      "game_id": "silver-palace",
+      "code_key": "silver",
+      "code": "JPOOH",
+      "reward": "온스 20,000 · 〈만물 연구〉 확장편 2 · 재연의 도금 책갈피 2",
+      "status": "user_reported_success",
+      "expires_at": null,
+      "expiry_precision": "unknown",
+      "note": "GamesRadar+(12-15)·게임트렌드가 ‘동작 확인’으로 소개 · 아시아 서버 교환 사례 · 엘리멘타 공식 발표는 없음 · 12-21 확인(추적기 목록 대조)",
+      "sources": [
+        {
+          "label": "공식/교차 확인 출처",
+          "url": "https://www.gamesradar.com/games/action-rpg/silver-palace-codes/",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "silver:SP1214",
+      "game_id": "silver-palace",
+      "code_key": "silver",
+      "code": "SP1214",
+      "reward": "온스 20,000 · 〈만물 연구〉 확장편 2 · 재연의 도금 책갈피 2",
+      "status": "unverified",
+      "expires_at": null,
+      "expiry_precision": "unknown",
+      "note": "매체 보도만 된 코드 · 공식 발표·직접 사용 확인 없음 · 서버에 따라 막힐 수 있음 · 12-21 확인(추적기 목록 대조)",
+      "sources": [
+        {
+          "label": "공식/교차 확인 출처",
+          "url": "https://gametrends.co.kr/silver-palace-codes/",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "silver:SP777",
+      "game_id": "silver-palace",
+      "code_key": "silver",
+      "code": "SP777",
+      "reward": "온스 20,000 · 〈만물 연구〉 확장편 2 · 재연의 도금 책갈피 2",
+      "status": "unverified",
+      "expires_at": null,
+      "expiry_precision": "unknown",
+      "note": "매체 보도만 된 코드 · 공식 발표 없음 · 12-21 확인(추적기 목록 대조)",
+      "sources": [
+        {
+          "label": "공식/교차 확인 출처",
+          "url": "https://gametrends.co.kr/silver-palace-codes/",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "silver:SP888",
+      "game_id": "silver-palace",
+      "code_key": "silver",
+      "code": "SP888",
+      "reward": "온스 20,000 · 〈만물 연구〉 확장편 2 · 재연의 도금 책갈피 2",
+      "status": "unverified",
+      "expires_at": null,
+      "expiry_precision": "unknown",
+      "note": "매체 보도만 된 코드 · 공식 발표 없음 · 12-21 확인(추적기 목록 대조)",
+      "sources": [
+        {
+          "label": "공식/교차 확인 출처",
+          "url": "https://gametrends.co.kr/silver-palace-codes/",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "silver:SILVERGIFT",
+      "game_id": "silver-palace",
+      "code_key": "silver",
+      "code": "SILVERGIFT",
+      "reward": "온스 20,000 · 〈만물 연구〉 확장편 2 · 재연의 도금 책갈피 2",
+      "status": "unverified",
+      "expires_at": null,
+      "expiry_precision": "unknown",
+      "note": "매체 보도만 된 코드 · 공식 발표 없음 · 12-21 확인(추적기 목록 대조)",
+      "sources": [
+        {
+          "label": "공식/교차 확인 출처",
+          "url": "https://gametrends.co.kr/silver-palace-codes/",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "silver:SILVERPALACESPB",
+      "game_id": "silver-palace",
+      "code_key": "silver",
+      "code": "SILVERPALACESPB",
+      "reward": "〈만물 연구〉 확장편 3 · 재연의 도금 책갈피 3 · 온스 20,000",
+      "status": "verifying_expiry",
+      "expires_at": null,
+      "expiry_precision": "unknown",
+      "note": "일부 서버에서 교환되지 않는다는 제보와 12-20 확인 추적기 다수의 사용 가능 표기가 갈림 · 엘리멘타 공식 발표 없음 · 12-21 확인(판정 갈림 유지)",
+      "sources": [
+        {
+          "label": "공식/교차 확인 출처",
+          "url": "https://gamecodestoday.com/silver-palace-codes",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "genshin:PJ2KEBRAYSRM",
+      "game_id": "genshin",
+      "code_key": "genshin",
+      "code": "PJ2KEBRAYSRM",
+      "reward": "원석 60 · 모험가의 경험 5",
+      "status": "official_active",
+      "expires_at": "2026-12-30",
+      "expiry_precision": "date_only",
+      "note": "만료 12-29~30일로 추적기마다 하루 차이(일부 목록은 만료일 미표기) · 10월 배포 코드 · 12-21 확인(추적기 목록 대조)",
+      "sources": [
+        {
+          "label": "공식/교차 확인 출처",
+          "url": "https://www.digwow.net/",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "genshin:TSARITSASCALLTOARMS",
+      "game_id": "genshin",
+      "code_key": "genshin",
+      "code": "TSARITSASCALLTOARMS",
+      "reward": "원석 40 · 모라 20,000 · 영웅의 경험 3",
+      "status": "official_active",
+      "expires_at": "2027-01-16T00:59:00+09:00",
+      "expiry_precision": "exact",
+      "note": "7.3 웹이벤트 〈여왕의 소집령〉(12-16~12-21) 참가 보상 코드 · 공식 공지 원문 \"valid until January 15, 2027, 23:59 (UTC+8)\" → 한국 시간 2027-01-16 00:59 · 12-21 확인(추적기 목록 대조)",
+      "sources": [
+        {
+          "label": "공식/교차 확인 출처",
+          "url": "https://genshin.hoyoverse.com/ko/news/detail/167688",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "genshin:AMONGSNEZHNAYA",
+      "game_id": "genshin",
+      "code_key": "genshin",
+      "code": "AMONGSNEZHNAYA",
+      "reward": "모라 20,000 · 영웅의 경험 3 · 음식 2종(원문 표기 Rimecurrant Ice Cream·Mint Jelly)",
+      "status": "official_active",
+      "expires_at": null,
+      "expiry_precision": "unknown",
+      "note": "12-16 공식 X 게시 · 7.3 배포 코드 · 만료일 미표기 · 12-21 확인(추적기 목록 대조)",
+      "sources": [
+        {
+          "label": "공식/교차 확인 출처",
+          "url": "https://gachafeed.moe/ko/genshin/codes/",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "genshin:ULBBS93Q1I7R",
+      "game_id": "genshin",
+      "code_key": "genshin",
+      "code": "ULBBS93Q1I7R",
+      "reward": "모라 10,000 · 모험가의 경험 10 · 정제용 마법 광물 5 · 회복 음식 2종",
+      "status": "unverified",
+      "expires_at": null,
+      "expiry_precision": "unknown",
+      "note": "12-16 공식 게시 직후 추적기·팬 계정에서 확인된 코드 · 공식 목록에는 아직 없음 · 만료일 미표기 · 보상은 HoYoLAB 코드 목록 표기 · 12-21 확인(추적기 목록 대조)",
+      "sources": [
+        {
+          "label": "공식/교차 확인 출처",
+          "url": "https://www.hoyolab.com/article/47822476",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "genshin:GENSHINGIFT",
+      "game_id": "genshin",
+      "code_key": "genshin",
+      "code": "GENSHINGIFT",
+      "reward": "원석 50 · 영웅의 경험 3",
+      "status": "official_active",
+      "expires_at": null,
+      "expiry_precision": "unknown",
+      "note": "상시 코드 · 모험 등급 2 이상 · 계정당 1회 · 12-21 확인(추적기 목록 대조)",
+      "sources": [
+        {
+          "label": "공식/교차 확인 출처",
+          "url": "https://genshin.hoyoverse.com/ko/gift",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "genshin:BDDXLL2RKD9S",
+      "game_id": "genshin",
+      "code_key": "genshin",
+      "code": "BDDXLL2RKD9S",
+      "reward": "원석 60 · 모험가의 경험 5",
+      "status": "official_active",
+      "expires_at": null,
+      "expiry_precision": "unknown",
+      "note": "7.3 기간 신규 코드 · 12-04 공식 게시 · 만료일 미표기 · 12-21 확인(추적기 목록 대조)",
+      "sources": [
+        {
+          "label": "공식/교차 확인 출처",
+          "url": "https://game8.co/games/Genshin-Impact/archives/642585",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "genshin:GS73XOQOTQ",
+      "game_id": "genshin",
+      "code_key": "genshin",
+      "code": "GS73XOQOTQ",
+      "reward": "모라 30,000 · 영웅의 경험 3 · 정제용 마법 광물 5",
+      "status": "official_active",
+      "expires_at": null,
+      "expiry_precision": "unknown",
+      "note": "12-09 공식 게시 · 만료일 미표기 · GS73X 묶음은 계정당 1개만 적용 · 12-21 확인(추적기 목록 대조)",
+      "sources": [
+        {
+          "label": "공식/교차 확인 출처",
+          "url": "https://genshin.hoyoverse.com/ko/news",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "genshin:GS73XIABBB",
+      "game_id": "genshin",
+      "code_key": "genshin",
+      "code": "GS73XIABBB",
+      "reward": "모라 30,000 · 영웅의 경험 3 · 정제용 마법 광물 5",
+      "status": "official_active",
+      "expires_at": null,
+      "expiry_precision": "unknown",
+      "note": "12-10 발견 · 같은 묶음 코드 · 만료일 미표기 · GS73X 묶음은 계정당 1개만 적용 · 12-21 확인(추적기 목록 대조)",
+      "sources": [
+        {
+          "label": "공식/교차 확인 출처",
+          "url": "https://raoncommu.com/board/genshin-impact/985",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "genshin:GS73XDGELU",
+      "game_id": "genshin",
+      "code_key": "genshin",
+      "code": "GS73XDGELU",
+      "reward": "모라 30,000 · 영웅의 경험 3 · 정제용 마법 광물 5",
+      "status": "official_active",
+      "expires_at": null,
+      "expiry_precision": "unknown",
+      "note": "12-16 공식 X 게시 · GS73X 묶음은 계정당 1개만 적용 · 만료일 미표기 · 12-21 확인(추적기 목록 대조)",
+      "sources": [
+        {
+          "label": "공식/교차 확인 출처",
+          "url": "https://timesaver.gg/blog/genshin-impact-codes-october-2026",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "genshin:ANASTASYA",
+      "game_id": "genshin",
+      "code_key": "genshin",
+      "code": "ANASTASYA",
+      "reward": "모라 20,000 · 영웅의 경험 2 · 정제용 마법 광물 2",
+      "status": "official_active",
+      "expires_at": null,
+      "expiry_precision": "unknown",
+      "note": "7.3 신규 캐릭터 공개에 맞춰 배포 · 원석 대신 육성 재료 · 12-21 확인(추적기 목록 대조)",
+      "sources": [
+        {
+          "label": "공식/교차 확인 출처",
+          "url": "https://genshin.hoyoverse.com/ko/news",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "genshin:QYJWFB784MFL",
+      "game_id": "genshin",
+      "code_key": "genshin",
+      "code": "QYJWFB784MFL",
+      "reward": "원석 60 · 모험가의 경험 5",
+      "status": "official_active",
+      "expires_at": null,
+      "expiry_precision": "unknown",
+      "note": "11-08 배포 · 만료일 미표기 · 12-21 확인(추적기 목록 대조)",
+      "sources": [
+        {
+          "label": "공식/교차 확인 출처",
+          "url": "https://raoncommu.com/board/genshin-impact/985",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "genshin:AZHGG7H2ZQZS",
+      "game_id": "genshin",
+      "code_key": "genshin",
+      "code": "AZHGG7H2ZQZS",
+      "reward": "모라 10,000 · 모험가의 경험 10 · 정제용 광물 5 · 회복 음식 2종",
+      "status": "verifying_expiry",
+      "expires_at": null,
+      "expiry_precision": "unknown",
+      "note": "11-25 확인 · CDOF4X83H7X2와 보상 구성 동일 · 12-16 추적기 목록에서 제외돼 만료 분류와 활성 표기가 갈림 · 공식 만료 공지 없음 · 12-21 확인(판정 갈림 유지)",
+      "sources": [
+        {
+          "label": "공식/교차 확인 출처",
+          "url": "https://gachafeed.moe/ko/genshin/codes/",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "genshin:CDOF4X83H7X2",
+      "game_id": "genshin",
+      "code_key": "genshin",
+      "code": "CDOF4X83H7X2",
+      "reward": "모라 10,000 · 모험가의 경험 10 · 정제용 광물 5 · 회복 음식 2종",
+      "status": "verifying_expiry",
+      "expires_at": null,
+      "expiry_precision": "unknown",
+      "note": "11-04 확인 · 만료일 미표기 · 12-16 추적기 목록에서 제외돼 만료 분류와 활성 표기가 갈림 · 공식 만료 공지 없음 · 12-21 확인(판정 갈림 유지)",
+      "sources": [
+        {
+          "label": "공식/교차 확인 출처",
+          "url": "https://gachafeed.moe/ko/genshin/codes/",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "genshin:YSUQJBOHAYII",
+      "game_id": "genshin",
+      "code_key": "genshin",
+      "code": "YSUQJBOHAYII",
+      "reward": "원석 60 · 모험가의 경험 5",
+      "status": "unverified",
+      "expires_at": "2027-02-12",
+      "expiry_precision": "date_only",
+      "note": "한 추적기만 2027-02-12 만료로 표기 · 다른 곳은 미표기",
+      "sources": [
+        {
+          "label": "공식/교차 확인 출처",
+          "url": "https://www.digwow.net/",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "genshin:QYJW92K1DS3X",
+      "game_id": "genshin",
+      "code_key": "genshin",
+      "code": "QYJW92K1DS3X",
+      "reward": "원석 60 · 모험가의 경험 5",
+      "status": "unverified",
+      "expires_at": null,
+      "expiry_precision": "unknown",
+      "note": "QYJW 묶음 제보 코드 · 한 곳에서만 확인",
+      "sources": [
+        {
+          "label": "공식/교차 확인 출처",
+          "url": "https://www.digwow.net/",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "genshin:QYJW21ZVV5Z8",
+      "game_id": "genshin",
+      "code_key": "genshin",
+      "code": "QYJW21ZVV5Z8",
+      "reward": "원석 60 · 모험가의 경험 5",
+      "status": "unverified",
+      "expires_at": null,
+      "expiry_precision": "unknown",
+      "note": "QYJW 묶음 제보 코드 · 만료일 미표기",
+      "sources": [
+        {
+          "label": "공식/교차 확인 출처",
+          "url": "https://www.digwow.net/",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "genshin:QYJWQVRI39BE",
+      "game_id": "genshin",
+      "code_key": "genshin",
+      "code": "QYJWQVRI39BE",
+      "reward": "원석 60 · 모험가의 경험 5",
+      "status": "unverified",
+      "expires_at": null,
+      "expiry_precision": "unknown",
+      "note": "QYJW 묶음 제보 코드 · 만료일 미표기",
+      "sources": [
+        {
+          "label": "공식/교차 확인 출처",
+          "url": "https://www.digwow.net/",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "genshin:KHTQ9H12ZRJO",
+      "game_id": "genshin",
+      "code_key": "genshin",
+      "code": "KHTQ9H12ZRJO",
+      "reward": "원석 60 · 모험가의 경험 5",
+      "status": "unverified",
+      "expires_at": null,
+      "expiry_precision": "unknown",
+      "note": "제보만 · 원석 60 계열",
+      "sources": [
+        {
+          "label": "공식/교차 확인 출처",
+          "url": "https://www.digwow.net/",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "genshin:GS73XANLRT",
+      "game_id": "genshin",
+      "code_key": "genshin",
+      "code": "GS73XANLRT",
+      "reward": "모라 30,000 · 영웅의 경험 3 · 정제용 마법 광물 5",
+      "status": "unverified",
+      "expires_at": null,
+      "expiry_precision": "unknown",
+      "note": "12-09 발견 · GS73X 묶음은 계정당 1개만 적용 · 공식 게시 미확인 · 일부 추적기는 12-24 만료로 표기, 다른 목록은 만료일 미표기 · 12-21 확인(추적기 목록 대조)",
+      "sources": [
+        {
+          "label": "공식/교차 확인 출처",
+          "url": "https://timesaver.gg/blog/genshin-impact-codes-october-2026",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "genshin:GS73XANALH",
+      "game_id": "genshin",
+      "code_key": "genshin",
+      "code": "GS73XANALH",
+      "reward": "모라 30,000 · 영웅의 경험 3 · 정제용 마법 광물 5",
+      "status": "unverified",
+      "expires_at": null,
+      "expiry_precision": "unknown",
+      "note": "12-09 발견 · GS73X 묶음은 계정당 1개만 적용 · 공식 게시 미확인 · 만료일 미표기 · 12-21 확인(추적기 목록 대조)",
+      "sources": [
+        {
+          "label": "공식/교차 확인 출처",
+          "url": "https://codes.andxo.com/genshin-impact/codes",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "genshin:QIZSPTZEZGVG",
+      "game_id": "genshin",
+      "code_key": "genshin",
+      "code": "QIZSPTZEZGVG",
+      "reward": "원석 60 · 모험가의 경험 5",
+      "status": "unverified",
+      "expires_at": null,
+      "expiry_precision": "unknown",
+      "note": "12-19 단일 피드에서 처음 확인 · 공식 게시·사용 성공 확인 없음 · 만료일 미표기 · 12-21 확인(추적기 목록 대조)",
+      "sources": [
+        {
+          "label": "공식/교차 확인 출처",
+          "url": "https://gamertagmythras.com/blog/genshin-impact/genshin-impact-codes",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "genshin:IVYY6F3FI6ZM",
+      "game_id": "genshin",
+      "code_key": "genshin",
+      "code": "IVYY6F3FI6ZM",
+      "reward": "원석 60 · 모험가의 경험 5",
+      "status": "unverified",
+      "expires_at": null,
+      "expiry_precision": "unknown",
+      "note": "12-19 단일 피드에서 처음 확인 · 공식 게시·사용 성공 확인 없음 · 만료일 미표기 · 12-21 확인(추적기 목록 대조)",
+      "sources": [
+        {
+          "label": "공식/교차 확인 출처",
+          "url": "https://gamertagmythras.com/blog/genshin-impact/genshin-impact-codes",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "genshin:2BJ64QRZ7RT8",
+      "game_id": "genshin",
+      "code_key": "genshin",
+      "code": "2BJ64QRZ7RT8",
+      "reward": "원석 60 · 모험가의 경험 5",
+      "status": "unverified",
+      "expires_at": null,
+      "expiry_precision": "unknown",
+      "note": "7월 발견 · 위키 목록에는 활성으로 남아 있으나 공식 게시 미확인 · 만료일 미표기 · 12-21 확인(추적기 목록 대조)",
+      "sources": [
+        {
+          "label": "공식/교차 확인 출처",
+          "url": "https://genshin-impact.fandom.com/wiki/Promotional_Code",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "wuwa:WUTHERINGGIFT",
+      "game_id": "wuwa",
+      "code_key": "wuwa",
+      "code": "WUTHERINGGIFT",
+      "reward": "별의 소리 50 · 특급 공명 촉진제 2 · 중급 소생 스프레이 2 · 중급 에너지팩 2 · 클램 코인 10,000",
+      "status": "official_active",
+      "expires_at": null,
+      "expiry_precision": "unknown",
+      "note": "상시 코드 · 만료일 미공지 · 12-17 추적기 3곳(GachaFeed·Lawod·Wiki.gg) 모두 사용 가능 표기 · 일부 계정 제보 있음 · 연각 레벨 2 이상 · 게임 안에서만 입력 · 12-21 확인(추적기 목록 대조)",
+      "sources": [
+        {
+          "label": "공식/교차 확인 출처",
+          "url": "https://gachafeed.moe/ko/wuwa/codes/",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "wuwa:DVME2MOHOQJT",
+      "game_id": "wuwa",
+      "code_key": "wuwa",
+      "code": "DVME2MOHOQJT",
+      "reward": "별의 소리 20 · 클램 코인 20,000",
+      "status": "verifying_expiry",
+      "expires_at": null,
+      "expiry_precision": "unknown",
+      "note": "추적기 1곳만 활성 표기(12-16 확인), 다른 추적기는 만료로 분류해 판정 갈림 · 공식 게시 없음 · 12-21 확인(판정 갈림 유지)",
+      "sources": [
+        {
+          "label": "공식/교차 확인 출처",
+          "url": "https://levelrig.com/guides/wuthering-waves-codes",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "starrail:7B4VU9SSYEVT",
+      "game_id": "starrail",
+      "code_key": "starrail",
+      "code": "7B4VU9SSYEVT",
+      "reward": "성옥 50 · 신용 포인트 10,000",
+      "status": "official_active",
+      "expires_at": null,
+      "expiry_precision": "unknown",
+      "note": "12-02 공식 게시 · 만료일 미표기 · 12-21 확인(추적기 목록 대조)",
+      "sources": [
+        {
+          "label": "공식/교차 확인 출처",
+          "url": "https://gachafeed.moe/ko/hsr/codes/",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "starrail:STARRAILGIFT",
+      "game_id": "starrail",
+      "code_key": "starrail",
+      "code": "STARRAILGIFT",
+      "reward": "성옥 50 · 여행 가이드 2 · 병 음료 5 · 신용 포인트 10,000",
+      "status": "official_active",
+      "expires_at": null,
+      "expiry_precision": "unknown",
+      "note": "출시부터 이어진 상시 코드 · 계정당 1회 · 12-21 확인(추적기 목록 대조)",
+      "sources": [
+        {
+          "label": "공식/교차 확인 출처",
+          "url": "https://hsr.hoyoverse.com/ko/gift",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "starrail:OMEGA",
+      "game_id": "starrail",
+      "code_key": "starrail",
+      "code": "OMEGA",
+      "reward": "성옥 60 · 연료 1",
+      "status": "official_active",
+      "expires_at": null,
+      "expiry_precision": "unknown",
+      "note": "장기 유지 코드 · 우편에 짧은 메시지가 함께 옴 · 12-21 확인(추적기 목록 대조)",
+      "sources": [
+        {
+          "label": "공식/교차 확인 출처",
+          "url": "https://gachafeed.moe/ko/hsr/codes/",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "starrail:CREATIONNYMPH",
+      "game_id": "starrail",
+      "code_key": "starrail",
+      "code": "CREATIONNYMPH",
+      "reward": "성옥 60 · 연료 1 · 영웅적 변수 1",
+      "status": "official_active",
+      "expires_at": null,
+      "expiry_precision": "unknown",
+      "note": "장기 유지 코드 · 퀘스트 아이템 1개가 더 붙음 · 12-21 확인(추적기 목록 대조)",
+      "sources": [
+        {
+          "label": "공식/교차 확인 출처",
+          "url": "https://gachafeed.moe/ko/hsr/codes/",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "starrail:FAREWELL",
+      "game_id": "starrail",
+      "code_key": "starrail",
+      "code": "FAREWELL",
+      "reward": "성옥 60 · 연료 1",
+      "status": "official_active",
+      "expires_at": null,
+      "expiry_precision": "unknown",
+      "note": "장기 유지 코드 · 만료일 미표기 · 12-21 확인(추적기 목록 대조)",
+      "sources": [
+        {
+          "label": "공식/교차 확인 출처",
+          "url": "https://gachafeed.moe/ko/hsr/codes/",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "starrail:IFYOUAREREADINGTHIS",
+      "game_id": "starrail",
+      "code_key": "starrail",
+      "code": "IFYOUAREREADINGTHIS",
+      "reward": "성옥 60 · 연료 1",
+      "status": "official_active",
+      "expires_at": null,
+      "expiry_precision": "unknown",
+      "note": "장기 유지 코드 · 만료일 미표기 · 12-21 확인(추적기 목록 대조)",
+      "sources": [
+        {
+          "label": "공식/교차 확인 출처",
+          "url": "https://gachafeed.moe/ko/hsr/codes/",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "starrail:AEONAHA",
+      "game_id": "starrail",
+      "code_key": "starrail",
+      "code": "AEONAHA",
+      "reward": "여행 가이드 3 · 에이언즈 풍선 2",
+      "status": "official_active",
+      "expires_at": null,
+      "expiry_precision": "unknown",
+      "note": "11-11 공식 게시 · 성옥은 없음 · 12-21 확인(추적기 목록 대조)",
+      "sources": [
+        {
+          "label": "공식/교차 확인 출처",
+          "url": "https://gachafeed.moe/ko/hsr/codes/",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "starrail:5S6ZHRWTDNJB",
+      "game_id": "starrail",
+      "code_key": "starrail",
+      "code": "5S6ZHRWTDNJB",
+      "reward": "성옥 60",
+      "status": "verifying_expiry",
+      "expires_at": null,
+      "expiry_precision": "unknown",
+      "note": "사이트마다 사용 가능·만료 판정이 갈림 · 9월부터 목록에 남아 있음 · 12-18 확인 추적기 2곳은 활성, 다른 목록은 만료 · 12-21 확인(판정 갈림 유지)",
+      "sources": [
+        {
+          "label": "공식/교차 확인 출처",
+          "url": "https://gachafeed.moe/ko/hsr/codes/",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "starrail:4TKSX77Y58QK",
+      "game_id": "starrail",
+      "code_key": "starrail",
+      "code": "4TKSX77Y58QK",
+      "reward": "성옥 30 · 여행 가이드 3 · 응축한 에테르 5 · 유실된 황금 파편 4 · 신용 포인트 20,000",
+      "status": "verifying_expiry",
+      "expires_at": null,
+      "expiry_precision": "unknown",
+      "note": "판정 갈림 · 재료 비중이 큰 코드 · 12-18 확인 추적기 2곳은 활성, 다른 목록은 만료·누락 · 12-21 확인(판정 갈림 유지)",
+      "sources": [
+        {
+          "label": "공식/교차 확인 출처",
+          "url": "https://gachafeed.moe/ko/hsr/codes/",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "starrail:CTK5DRQVT48F",
+      "game_id": "starrail",
+      "code_key": "starrail",
+      "code": "CTK5DRQVT48F",
+      "reward": "보상 표기 없음",
+      "status": "verifying_expiry",
+      "expires_at": null,
+      "expiry_precision": "unknown",
+      "note": "판정 갈림 · 출처에 보상이 적히지 않음 · 12-20 확인 목록 1곳에만 활성 표기 · 12-21 확인(판정 갈림 유지)",
+      "sources": [
+        {
+          "label": "공식/교차 확인 출처",
+          "url": "https://gachafeed.moe/ko/hsr/codes/",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "pokemon:10M1NTRNR",
+      "game_id": "pokemon",
+      "code_key": "pokemon",
+      "code": "10M1NTRNR",
+      "reward": "퀵 쿠폰 100장",
+      "status": "official_active",
+      "expires_at": "2026-12-31",
+      "expiry_precision": "date_only",
+      "note": "Serebii·PokéBase·Critical Hits 3곳 확인(일부 표기는 12-30) · 전 세계 공용 · 계정당 1회 · 보상은 메일 박스로 · 12-21 확인(추적기 목록 대조)",
+      "sources": [
+        {
+          "label": "공식/교차 확인 출처",
+          "url": "https://pokebase.app/pokemon-champions/mystery-codes",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "silver:SILVERPALACE1214",
+      "game_id": "silver-palace",
+      "code_key": "silver",
+      "code": "SILVERPALACE1214",
+      "reward": "리액터 결정 1,600 · 온스 30,000 · 〈만물 연구〉 입문편 40 · 음모의 종이 책갈피 40 · 본능의 비밀 상자 10 · 표준 중합 원액 4 · 런칭 장비 3종",
+      "status": "expired",
+      "expires_at": "2026-12-22T00:59:00+09:00",
+      "expiry_precision": "exact",
+      "note": "엘리멘타 정식 출시 프리뷰(12-05) 발표 · 12-14 출시 후부터 · 캐릭터당 1회 · 원문 표기 12-21 23:59(UTC+8) · 12-21 확인(추적기 목록 대조) · 2026-12-22 자동 강등(만료일 경과)",
+      "sources": [
+        {
+          "label": "공식/교차 확인 출처",
+          "url": "https://silverpalace.elementagames.com/ko-kr/news",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "genshin:AZHG3SKV31LU",
+      "game_id": "genshin",
+      "code_key": "genshin",
+      "code": "AZHG3SKV31LU",
+      "reward": "모라·요리 계열(보상 표기 갈림)",
+      "status": "expired",
+      "expires_at": "2026-12-16",
+      "expiry_precision": "date_only",
+      "note": "12-15~12-16에만 목록에서 확인되고 이후 사라짐 · 064-F에서 만료 기록으로 이동",
+      "sources": [
+        {
+          "label": "공식/교차 확인 출처",
+          "url": "https://dogdrip.com/coupon/genshin",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "starrail:2026HYFXOXO",
+      "game_id": "starrail",
+      "code_key": "starrail",
+      "code": "2026HYFXOXO",
+      "reward": "성옥 60",
+      "status": "expired",
+      "expires_at": "2026-12-18T00:59:00+09:00",
+      "expiry_precision": "exact",
+      "note": "12-11 공개 · 공식 표기 \"Valid until December 17, 2026, at 23:59 (UTC+8)\" → 한국 시간 12-18 00:59 · 일부 계정 오류 제보가 있었음 · 2026-12-20 재확인 기준 만료 확정",
+      "sources": [
+        {
+          "label": "공식/교차 확인 출처",
+          "url": "https://www.hoyolab.com/article/47760658",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "starrail:REDVELVETFR1",
+      "game_id": "starrail",
+      "code_key": "starrail",
+      "code": "REDVELVETFR1",
+      "reward": "성옥 60",
+      "status": "expired",
+      "expires_at": "2026-12-18T00:59:00+09:00",
+      "expiry_precision": "exact",
+      "note": "12-11 공개 · 공식 표기 12-17 23:59(UTC+8) → 한국 시간 12-18 00:59 · 2026HYFXOXO와 같은 묶음 · 2026-12-20 재확인 기준 만료 확정",
+      "sources": [
+        {
+          "label": "공식/교차 확인 출처",
+          "url": "https://www.hoyolab.com/article/47760658",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "genshin:POYMANSXF877",
+      "game_id": "genshin",
+      "code_key": "genshin",
+      "code": "POYMANSXF877",
+      "reward": "원석 20 · 구현의 수정 160",
+      "status": "expired",
+      "expires_at": "2026-12-16T01:00:00+09:00",
+      "expiry_precision": "exact",
+      "note": "추적기 DIGWOW 표기 한국 시간 12-16 01:00 마감 · 12-16 01:00에 종료 · 10:00 확인 기준 만료 목록 · 다른 추적기는 기한 미정이었음",
+      "sources": [
+        {
+          "label": "공식/교차 확인 출처",
+          "url": "https://www.digwow.net/",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "genshin:THEHEADMAID",
+      "game_id": "genshin",
+      "code_key": "genshin",
+      "code": "THEHEADMAID",
+      "reward": "원석 100 · 모라 50,000",
+      "status": "expired",
+      "expires_at": "2026-12-07",
+      "expiry_precision": "date_only",
+      "note": "7.3 특별 방송 · 12-07 13:00 만료",
+      "sources": [
+        {
+          "label": "공식/교차 확인 출처",
+          "url": "https://game8.co/games/Genshin-Impact/archives/642585",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "genshin:CRYOARCHONAFS",
+      "game_id": "genshin",
+      "code_key": "genshin",
+      "code": "CRYOARCHONAFS",
+      "reward": "원석 100 · 영웅의 경험 5",
+      "status": "expired",
+      "expires_at": "2026-12-07",
+      "expiry_precision": "date_only",
+      "note": "7.3 특별 방송 · 12-07 13:00 만료",
+      "sources": [
+        {
+          "label": "공식/교차 확인 출처",
+          "url": "https://game8.co/games/Genshin-Impact/archives/642585",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "genshin:THEWORLDSHELOVES",
+      "game_id": "genshin",
+      "code_key": "genshin",
+      "code": "THEWORLDSHELOVES",
+      "reward": "원석 100 · 정제용 마법 광물 10",
+      "status": "expired",
+      "expires_at": "2026-12-07",
+      "expiry_precision": "date_only",
+      "note": "7.3 특별 방송 · 12-07 13:00 만료",
+      "sources": [
+        {
+          "label": "공식/교차 확인 출처",
+          "url": "https://game8.co/games/Genshin-Impact/archives/642585",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "genshin:ARCHONSANSWERS",
+      "game_id": "genshin",
+      "code_key": "genshin",
+      "code": "ARCHONSANSWERS",
+      "reward": "원석 40 · 영웅의 경험 3 · 모라 30,000",
+      "status": "expired",
+      "expires_at": "2026-11-29",
+      "expiry_precision": "date_only",
+      "note": "웹 이벤트 코드 · 이벤트 종료와 함께 마감",
+      "sources": [
+        {
+          "label": "공식/교차 확인 출처",
+          "url": "https://www.digwow.net/",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "genshin:KEEPUPWITHMITYA",
+      "game_id": "genshin",
+      "code_key": "genshin",
+      "code": "KEEPUPWITHMITYA",
+      "reward": "미탸 재료 묶음",
+      "status": "expired",
+      "expires_at": "2026-11-16",
+      "expiry_precision": "date_only",
+      "note": "공지된 유효 기간(11-16 00:00 UTC+8) 경과",
+      "sources": [
+        {
+          "label": "공식/교차 확인 출처",
+          "url": "https://www.digwow.net/",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "genshin:PHOTOTIME",
+      "game_id": "genshin",
+      "code_key": "genshin",
+      "code": "PHOTOTIME",
+      "reward": "원석 100 · 모라 50,000",
+      "status": "expired",
+      "expires_at": "2026-10-26",
+      "expiry_precision": "date_only",
+      "note": "7.2 특별 방송 코드",
+      "sources": [
+        {
+          "label": "공식/교차 확인 출처",
+          "url": "https://www.digwow.net/",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "genshin:EXPERTMITYA",
+      "game_id": "genshin",
+      "code_key": "genshin",
+      "code": "EXPERTMITYA",
+      "reward": "원석 100 · 영웅의 경험 5",
+      "status": "expired",
+      "expires_at": "2026-10-26",
+      "expiry_precision": "date_only",
+      "note": "7.2 특별 방송 코드",
+      "sources": [
+        {
+          "label": "공식/교차 확인 출처",
+          "url": "https://www.digwow.net/",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "genshin:HOUROFRUIN",
+      "game_id": "genshin",
+      "code_key": "genshin",
+      "code": "HOUROFRUIN",
+      "reward": "원석 100 · 정제용 마법 광물 10",
+      "status": "expired",
+      "expires_at": "2026-10-26",
+      "expiry_precision": "date_only",
+      "note": "7.2 특별 방송 코드",
+      "sources": [
+        {
+          "label": "공식/교차 확인 출처",
+          "url": "https://www.digwow.net/",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "genshin:MIJIQ23V2437",
+      "game_id": "genshin",
+      "code_key": "genshin",
+      "code": "MIJIQ23V2437",
+      "reward": "모라 10,000 · 모험가의 경험 10 외",
+      "status": "expired",
+      "expires_at": null,
+      "expiry_precision": "unknown",
+      "note": "코드 목록에서 사라짐 · 7.2 배포",
+      "sources": [
+        {
+          "label": "공식/교차 확인 출처",
+          "url": "https://www.digwow.net/",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "wuwa:NEWFEDERATION",
+      "game_id": "wuwa",
+      "code_key": "wuwa",
+      "code": "NEWFEDERATION",
+      "reward": "별의 소리 100 · 특급 공명 촉진제 3 · 고급 소생 스프레이 2",
+      "status": "expired",
+      "expires_at": "2026-12-14",
+      "expiry_precision": "date_only",
+      "note": "4.0 프리뷰 방송(12-11) · 12-14 01:00(KST) 만료 · 원문 12-13 08:00 PT",
+      "sources": [
+        {
+          "label": "공식/교차 확인 출처",
+          "url": "https://wuwawiki.com/ko/codes/",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "wuwa:CHAPTEROFTHEYEAR",
+      "game_id": "wuwa",
+      "code_key": "wuwa",
+      "code": "CHAPTEROFTHEYEAR",
+      "reward": "별의 소리 100 · 특급 습유물 밀봉 상자 III 2 · 클램 코인 40,000",
+      "status": "expired",
+      "expires_at": "2026-12-14",
+      "expiry_precision": "date_only",
+      "note": "4.0 프리뷰 방송 · 12-14 01:00(KST) 만료",
+      "sources": [
+        {
+          "label": "공식/교차 확인 출처",
+          "url": "https://wuwawiki.com/ko/codes/",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "wuwa:MECHREADY",
+      "game_id": "wuwa",
+      "code_key": "wuwa",
+      "code": "MECHREADY",
+      "reward": "별의 소리 100 · 특급 튜너 20 · 고급 밀봉 통 5",
+      "status": "expired",
+      "expires_at": "2026-12-14",
+      "expiry_precision": "date_only",
+      "note": "4.0 프리뷰 방송 · 12-14 01:00(KST) 만료",
+      "sources": [
+        {
+          "label": "공식/교차 확인 출처",
+          "url": "https://wuwawiki.com/ko/codes/",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "wuwa:TRAINOFSOULS",
+      "game_id": "wuwa",
+      "code_key": "wuwa",
+      "code": "TRAINOFSOULS",
+      "reward": "별의 소리 100",
+      "status": "expired",
+      "expires_at": "2026-11-09",
+      "expiry_precision": "date_only",
+      "note": "3.8 특별 방송 · 11-09 00:59(KST) 만료",
+      "sources": [
+        {
+          "label": "공식/교차 확인 출처",
+          "url": "https://wuwawiki.com/ko/codes/",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "wuwa:BLOOMINGFLOWERS",
+      "game_id": "wuwa",
+      "code_key": "wuwa",
+      "code": "BLOOMINGFLOWERS",
+      "reward": "별의 소리 100 외",
+      "status": "expired",
+      "expires_at": "2026-11-09",
+      "expiry_precision": "date_only",
+      "note": "3.8 특별 방송 · 11-09 00:59(KST) 만료",
+      "sources": [
+        {
+          "label": "공식/교차 확인 출처",
+          "url": "https://wuwawiki.com/ko/codes/",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "wuwa:SCHOOLLIFE",
+      "game_id": "wuwa",
+      "code_key": "wuwa",
+      "code": "SCHOOLLIFE",
+      "reward": "별의 소리 100 외",
+      "status": "expired",
+      "expires_at": "2026-11-09",
+      "expiry_precision": "date_only",
+      "note": "3.8 특별 방송 · 11-09 00:59(KST) 만료",
+      "sources": [
+        {
+          "label": "공식/교차 확인 출처",
+          "url": "https://wuwawiki.com/ko/codes/",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "starrail:HT4DV8SBYFTB",
+      "game_id": "starrail",
+      "code_key": "starrail",
+      "code": "HT4DV8SBYFTB",
+      "reward": "성옥 100 · 신용 포인트 50,000",
+      "status": "expired",
+      "expires_at": "2026-12-14",
+      "expiry_precision": "date_only",
+      "note": "4.8 특별 방송 · 12-14 01:00(KST) 만료",
+      "sources": [
+        {
+          "label": "공식/교차 확인 출처",
+          "url": "https://www.polygon.com/honkai-star-rail-version-4-8-livestream-codes-redeem/",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "starrail:7SLDDQTSZESF",
+      "game_id": "starrail",
+      "code_key": "starrail",
+      "code": "7SLDDQTSZESF",
+      "reward": "성옥 100 · 여행 가이드 5",
+      "status": "expired",
+      "expires_at": "2026-12-14",
+      "expiry_precision": "date_only",
+      "note": "4.8 특별 방송 · 12-14 01:00(KST) 만료",
+      "sources": [
+        {
+          "label": "공식/교차 확인 출처",
+          "url": "https://www.polygon.com/honkai-star-rail-version-4-8-livestream-codes-redeem/",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "starrail:4A5DU8BBHXT3",
+      "game_id": "starrail",
+      "code_key": "starrail",
+      "code": "4A5DU8BBHXT3",
+      "reward": "성옥 100 · 정제한 에테르 4",
+      "status": "expired",
+      "expires_at": "2026-12-14",
+      "expiry_precision": "date_only",
+      "note": "4.8 특별 방송 · 12-14 01:00(KST) 만료",
+      "sources": [
+        {
+          "label": "공식/교차 확인 출처",
+          "url": "https://www.polygon.com/honkai-star-rail-version-4-8-livestream-codes-redeem/",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "starrail:NEVERGONNAGIVE",
+      "game_id": "starrail",
+      "code_key": "starrail",
+      "code": "NEVERGONNAGIVE",
+      "reward": "성옥 100 · 신용 포인트 50,000",
+      "status": "expired",
+      "expires_at": "2026-11-01",
+      "expiry_precision": "date_only",
+      "note": "4.7 특별 방송 · 11-01 00:59(KST) 만료",
+      "sources": [
+        {
+          "label": "공식/교차 확인 출처",
+          "url": "https://gachafeed.moe/ko/hsr/codes/",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "starrail:NEVERGONNAMAKE",
+      "game_id": "starrail",
+      "code_key": "starrail",
+      "code": "NEVERGONNAMAKE",
+      "reward": "성옥 100 · 여행 가이드 5",
+      "status": "expired",
+      "expires_at": "2026-11-01",
+      "expiry_precision": "date_only",
+      "note": "4.7 특별 방송 · 11-01 00:59(KST) 만료",
+      "sources": [
+        {
+          "label": "공식/교차 확인 출처",
+          "url": "https://gachafeed.moe/ko/hsr/codes/",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "starrail:AHABLESSYOU",
+      "game_id": "starrail",
+      "code_key": "starrail",
+      "code": "AHABLESSYOU",
+      "reward": "성옥 100 · 정제한 에테르 4",
+      "status": "expired",
+      "expires_at": "2026-11-01",
+      "expiry_precision": "date_only",
+      "note": "4.7 특별 방송 · 11-01 00:59(KST) 만료",
+      "sources": [
+        {
+          "label": "공식/교차 확인 출처",
+          "url": "https://gachafeed.moe/ko/hsr/codes/",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "starrail:NS4DU8AAGXBP",
+      "game_id": "starrail",
+      "code_key": "starrail",
+      "code": "NS4DU8AAGXBP",
+      "reward": "성옥 50 · 신용 포인트 10,000",
+      "status": "expired",
+      "expires_at": null,
+      "expiry_precision": "unknown",
+      "note": "12월 초 코드 목록에서 사라짐",
+      "sources": [
+        {
+          "label": "공식/교차 확인 출처",
+          "url": "https://gachafeed.moe/ko/hsr/codes/",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "pokemon:LA1CTRA1N1NG27",
+      "game_id": "pokemon",
+      "code_key": "pokemon",
+      "code": "LA1CTRA1N1NG27",
+      "reward": "트레이닝 티켓 2장",
+      "status": "expired",
+      "expires_at": "2026-11-22",
+      "expiry_precision": "date_only",
+      "note": "라틴아메리카 인터내셔널 기념 · 11-22 마감(매체별 12-11 표기 있음)",
+      "sources": [
+        {
+          "label": "공식/교차 확인 출처",
+          "url": "https://pokebase.app/pokemon-champions/mystery-codes",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "pokemon:CHAMP10N",
+      "game_id": "pokemon",
+      "code_key": "pokemon",
+      "code": "CHAMP10N",
+      "reward": "괴력몬",
+      "status": "expired",
+      "expires_at": "2026-08-31",
+      "expiry_precision": "date_only",
+      "note": "출시 기념 배포",
+      "sources": [
+        {
+          "label": "공식/교차 확인 출처",
+          "url": "https://game8.jp/pokemon-champions/778139",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "pokemon:HAJ1MAR1G1FT",
+      "game_id": "pokemon",
+      "code_key": "pokemon",
+      "code": "HAJ1MAR1G1FT",
+      "reward": "퀵 쿠폰 100장",
+      "status": "expired",
+      "expires_at": "2026-08-31",
+      "expiry_precision": "date_only",
+      "note": "8월 배포",
+      "sources": [
+        {
+          "label": "공식/교차 확인 출처",
+          "url": "https://game8.jp/pokemon-champions/778139",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "pokemon:W0R1DCHAMP10NS26",
+      "game_id": "pokemon",
+      "code_key": "pokemon",
+      "code": "W0R1DCHAMP10NS26",
+      "reward": "5,000 VP",
+      "status": "expired",
+      "expires_at": "2026-08-31",
+      "expiry_precision": "date_only",
+      "note": "WCS 기념 배포",
+      "sources": [
+        {
+          "label": "공식/교차 확인 출처",
+          "url": "https://game8.jp/pokemon-champions/778139",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "pokemon:ENJ0YW0RLDS26",
+      "game_id": "pokemon",
+      "code_key": "pokemon",
+      "code": "ENJ0YW0RLDS26",
+      "reward": "WCS2026 기념 의상",
+      "status": "expired",
+      "expires_at": "2026-09-04",
+      "expiry_precision": "date_only",
+      "note": "WCS2026 기념 · 09-04 08:59 마감",
+      "sources": [
+        {
+          "label": "공식/교차 확인 출처",
+          "url": "https://game8.jp/pokemon-champions/778139",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "schema_version": "1.0.0",
+  "updated_at": "2026-12-22",
+  "items": [
+    {
+      "id": "codes",
+      "kind": "tool",
+      "name": {
+        "ko": "리딤 코드 센터",
+        "en": "Redeem Code Center",
+        "zh-Hant": "兌換碼中心"
+      },
+      "available_locales": [
+        "ko"
+      ],
+      "canonical_locale": "ko",
+      "legacy_root_path": "/codes/",
+      "storage_keys": [
+        "nexa:codes:used",
+        "nexa:favs:v1"
+      ],
+      "verified_at": "2026-12-21"
+    },
+    {
+      "id": "calendar",
+      "kind": "tool",
+      "name": {
+        "ko": "게임 캘린더",
+        "en": "Game Calendar",
+        "zh-Hant": "遊戲行事曆"
+      },
+      "available_locales": [
+        "ko"
+      ],
+      "canonical_locale": "ko",
+      "legacy_root_path": "/calendar/",
+      "storage_keys": [
+        "nexa:cal:games",
+        "nexa:favs:v1",
+        "nexa:codes:used"
+      ],
+      "verified_at": "2026-12-21"
+    },
+    {
+      "id": "my",
+      "kind": "tool",
+      "name": {
+        "ko": "MY NEXA",
+        "en": "MY NEXA",
+        "zh-Hant": "MY NEXA"
+      },
+      "available_locales": [
+        "ko"
+      ],
+      "canonical_locale": "ko",
+      "legacy_root_path": "/my/",
+      "storage_keys": [
+        "nexa:favs:v1",
+        "nexa:codes:used",
+        "nexa:my:tasks:v1",
+        "nexa:cal:games"
+      ],
+      "verified_at": "2026-12-17"
+    },
+    {
+      "id": "feed",
+      "kind": "tool",
+      "name": {
+        "ko": "업데이트 피드",
+        "en": "Update Feed",
+        "zh-Hant": "更新動態"
+      },
+      "available_locales": [
+        "ko"
+      ],
+      "canonical_locale": "ko",
+      "legacy_root_path": "/feed/",
+      "storage_keys": [
+        "nexa:favs:v1",
+        "nexa:cal:games"
+      ],
+      "verified_at": "2026-12-17"
+    }
+  ]
+}

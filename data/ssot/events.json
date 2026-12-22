@@ -1,0 +1,475 @@
+{
+  "schema_version": "1.0.0",
+  "updated_at": "2026-12-21T16:00:00+09:00",
+  "timezone": "Asia/Seoul",
+  "items": [
+    {
+      "id": "g-maint",
+      "game_id": "genshin",
+      "category": "maint",
+      "title": "원신 7.3 「그녀가 사랑한 세상」 업데이트 점검",
+      "short_title": "원신 7.3 점검",
+      "starts_at": "2026-12-16T07:00:00+09:00",
+      "ends_at": "2026-12-16T12:00:00+09:00",
+      "time_precision": "exact",
+      "status": "scheduled",
+      "sources": [
+        {
+          "label": "공식 공지",
+          "url": "https://gamepatchkr.com/board/genshin/7-3-12-16-07-300-2hpeu",
+          "verified_at": "2026-12-16T10:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "g-open",
+      "game_id": "genshin",
+      "category": "patch",
+      "title": "원신 7.3 「그녀가 사랑한 세상」 개막 · 전반 기원 「극야의 첫 여명」",
+      "short_title": "원신 7.3 개막",
+      "starts_at": "2026-12-16T12:00:00+09:00",
+      "ends_at": null,
+      "time_precision": "exact",
+      "status": "scheduled",
+      "sources": [
+        {
+          "label": "공식 공지",
+          "url": "https://www.pickupcal.com/games/genshin/",
+          "verified_at": "2026-12-16T10:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "g-code1",
+      "game_id": "genshin",
+      "category": "code",
+      "title": "원신 POYMANSXF877 코드 만료",
+      "short_title": "POYMANSXF877 만료",
+      "starts_at": "2026-12-16T01:00:00+09:00",
+      "ends_at": null,
+      "time_precision": "exact",
+      "status": "scheduled",
+      "sources": [
+        {
+          "label": "공식 공지",
+          "url": "https://www.digwow.net/",
+          "verified_at": "2026-12-16T10:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "g-code2",
+      "game_id": "genshin",
+      "category": "code",
+      "title": "원신 PJ2KEBRAYSRM 코드 만료",
+      "short_title": "PJ2KEBRAYSRM 만료",
+      "starts_at": "2026-12-30",
+      "ends_at": null,
+      "time_precision": "date_only",
+      "status": "scheduled",
+      "sources": [
+        {
+          "label": "공식 공지",
+          "url": "https://www.digwow.net/",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "s-code",
+      "game_id": "starrail",
+      "category": "code",
+      "title": "스타레일 2026HYFXOXO · REDVELVETFR1 코드 만료",
+      "short_title": "HYFXOXO 만료",
+      "starts_at": "2026-12-18T00:59:00+09:00",
+      "ends_at": null,
+      "time_precision": "exact",
+      "status": "scheduled",
+      "sources": [
+        {
+          "label": "공식 공지",
+          "url": "https://www.hoyolab.com/article/47760658",
+          "verified_at": "2026-12-20T14:04:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "s-maint",
+      "game_id": "starrail",
+      "category": "maint",
+      "title": "스타레일 4.8 「필름에서 온 여행객」 업데이트 점검",
+      "short_title": "스타레일 4.8 점검",
+      "starts_at": "2026-12-23T07:00:00+09:00",
+      "ends_at": "2026-12-23T12:00:00+09:00",
+      "time_precision": "exact",
+      "status": "scheduled",
+      "sources": [
+        {
+          "label": "공식 공지",
+          "url": "https://gachafans.com/hsr/community/yhpyrnq-honkai-star-rail-4-8-release-date-and-time-december-23-by-re",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "s-open",
+      "game_id": "starrail",
+      "category": "patch",
+      "title": "스타레일 4.8 버전 개막",
+      "short_title": "스타레일 4.8 개막",
+      "starts_at": "2026-12-23T12:00:00+09:00",
+      "ends_at": null,
+      "time_precision": "exact",
+      "status": "scheduled",
+      "sources": [
+        {
+          "label": "공식 공지",
+          "url": "https://www.gematsu.com/2026/12/honkai-star-rail-version-4-8-update-traveler-from-the-film-reel-launches-december-23",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "s-gift",
+      "game_id": "starrail",
+      "category": "event",
+      "title": "스타레일 오프닝 기프트 수령 마감 — 아케론·단항·음월·경원 중 1명",
+      "short_title": "오프닝 기프트 마감",
+      "starts_at": "2026-12-23T06:59:00+09:00",
+      "ends_at": null,
+      "time_precision": "exact",
+      "status": "scheduled",
+      "sources": [
+        {
+          "label": "공식 공지",
+          "url": "https://www.inven.co.kr/webzine/news/?news=324821",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "w-maint",
+      "game_id": "wuwa",
+      "category": "maint",
+      "title": "명조 4.0 「저물어 가는 고향, 아물지 않은 상처」 업데이트 점검",
+      "short_title": "명조 4.0 점검",
+      "starts_at": "2026-12-22T05:00:00+09:00",
+      "ends_at": "2026-12-22T12:00:00+09:00",
+      "time_precision": "exact",
+      "status": "scheduled",
+      "sources": [
+        {
+          "label": "공식 공지",
+          "url": "https://game.naver.com/lounge/WutheringWaves/board/detail/8585476",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "w-open",
+      "game_id": "wuwa",
+      "category": "patch",
+      "title": "명조 4.0 개막 · 연간 대형 스토리 「영원을 밝힐 불씨」",
+      "short_title": "명조 4.0 개막",
+      "starts_at": "2026-12-22T12:00:00+09:00",
+      "ends_at": null,
+      "time_precision": "exact",
+      "status": "scheduled",
+      "sources": [
+        {
+          "label": "공식 공지",
+          "url": "https://wuwabase.com/updates/news/4-0-preview-recap/",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "p-code",
+      "game_id": "silver-palace",
+      "category": "code",
+      "title": "실버 팰리스 SILVERPALACE1214 쿠폰 만료",
+      "short_title": "SILVERPALACE1214 만료",
+      "starts_at": "2026-12-22T00:59:00+09:00",
+      "ends_at": null,
+      "time_precision": "exact",
+      "status": "scheduled",
+      "sources": [
+        {
+          "label": "공식 공지",
+          "url": "https://silverpalace.elementagames.com/ko-kr/news",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "p-banner",
+      "game_id": "silver-palace",
+      "category": "banner",
+      "title": "실버 팰리스 한정 공연 「개미의 복수」 종료 — 신데렐라",
+      "short_title": "신데렐라 픽업 종료",
+      "starts_at": "2027-01-04T11:59:00+09:00",
+      "ends_at": null,
+      "time_precision": "exact",
+      "status": "scheduled",
+      "sources": [
+        {
+          "label": "공식 공지",
+          "url": "https://silverpalace.elementagames.com/ko-kr/news",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "k-mc",
+      "game_id": "pokemon",
+      "category": "cup",
+      "title": "포켓몬 챔피언스 Monthly Challenge Series 2026.12 개최",
+      "short_title": "월간 챌린지 개최",
+      "starts_at": "2026-12-18T11:00:00+09:00",
+      "ends_at": "2026-12-21T10:59:00+09:00",
+      "time_precision": "exact",
+      "status": "scheduled",
+      "sources": [
+        {
+          "label": "공식 공지",
+          "url": "https://news.pokemon-home.com/ko/page/886.html",
+          "verified_at": "2026-12-16T10:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "k-gc",
+      "game_id": "pokemon",
+      "category": "cup",
+      "title": "포켓몬 챔피언스 Global Challenge 2027 III 개최",
+      "short_title": "글로벌 챌린지 개최",
+      "starts_at": "2026-12-25T11:00:00+09:00",
+      "ends_at": "2026-12-28T10:59:00+09:00",
+      "time_precision": "exact",
+      "status": "scheduled",
+      "sources": [
+        {
+          "label": "공식 공지",
+          "url": "https://pokachamp.xyz/news/887",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "k-code",
+      "game_id": "pokemon",
+      "category": "code",
+      "title": "포켓몬 챔피언스 10M1NTRNR 시리얼 코드 만료",
+      "short_title": "10M1NTRNR 만료",
+      "starts_at": "2026-12-31",
+      "ends_at": null,
+      "time_precision": "date_only",
+      "status": "scheduled",
+      "sources": [
+        {
+          "label": "공식 공지",
+          "url": "https://pokebase.app/pokemon-champions/mystery-codes",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "k-go",
+      "game_id": "pokemon",
+      "category": "event",
+      "title": "포켓몬 챔피언스 · Pokémon GO 연동 캠페인 종료",
+      "short_title": "GO 연동 캠페인 종료",
+      "starts_at": "2026-12-18T23:59:00+09:00",
+      "ends_at": null,
+      "time_precision": "exact",
+      "status": "scheduled",
+      "sources": [
+        {
+          "label": "공식 공지",
+          "url": "https://op.gg/ko/pokemon-champions/gift",
+          "verified_at": "2026-12-16T10:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "k-bp",
+      "game_id": "pokemon",
+      "category": "event",
+      "title": "포켓몬 챔피언스 배틀패스 시즌 M-9 종료",
+      "short_title": "배틀패스 M-9 종료",
+      "starts_at": "2027-01-06T10:59:00+09:00",
+      "ends_at": null,
+      "time_precision": "exact",
+      "status": "scheduled",
+      "sources": [
+        {
+          "label": "공식 공지",
+          "url": "https://www.pokeginer.com/ko/codes/mystery-gift/",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "t-patch",
+      "game_id": "tft",
+      "category": "patch",
+      "title": "롤토체스 19.2 패치 적용 (한국 서버)",
+      "short_title": "TFT 19.2 패치",
+      "starts_at": "2026-12-16",
+      "ends_at": null,
+      "time_precision": "date_only",
+      "status": "scheduled",
+      "sources": [
+        {
+          "label": "공식 공지",
+          "url": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/",
+          "verified_at": "2026-12-17T09:20:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "t-next",
+      "game_id": "tft",
+      "category": "patch",
+      "title": "롤토체스 다음 패치 예정 (19.2 이후)",
+      "short_title": "TFT 다음 패치",
+      "starts_at": "2027-01-06",
+      "ends_at": null,
+      "time_precision": "date_only",
+      "status": "scheduled",
+      "sources": [
+        {
+          "label": "공식 공지",
+          "url": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "l-next",
+      "game_id": "lol",
+      "category": "patch",
+      "title": "리그 오브 레전드 27.1 패치 예정 · 2026 랭크 시즌 3 종료",
+      "short_title": "LoL 27.1 패치",
+      "starts_at": "2027-01-07",
+      "ends_at": null,
+      "time_precision": "date_only",
+      "status": "scheduled",
+      "sources": [
+        {
+          "label": "공식 공지",
+          "url": "https://www.etoday.co.kr/news/view/2663353",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "g-quest",
+      "game_id": "genshin",
+      "category": "event",
+      "title": "원신 7.3 Discord Quest — PC에서 15분 플레이하고 원석 받기",
+      "short_title": "7.3 Discord Quest",
+      "starts_at": "2026-12-16T13:00:00+09:00",
+      "ends_at": "2026-12-31T00:59:00+09:00",
+      "time_precision": "exact",
+      "status": "scheduled",
+      "sources": [
+        {
+          "label": "공식 공지",
+          "url": "https://genshin.hoyoverse.com/ko/news/detail/168399",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "a-release",
+      "game_id": "ananta",
+      "category": "release",
+      "title": "무한대(ANANTA) 전 세계 동시 출시",
+      "short_title": "무한대 출시",
+      "starts_at": "2027-01-15",
+      "ends_at": null,
+      "time_precision": "date_only",
+      "status": "scheduled",
+      "sources": [
+        {
+          "label": "공식 공지",
+          "url": "https://prtimes.jp/main/html/rd/p/000000668.000071247.html",
+          "verified_at": "2026-12-21T16:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "past-p-launch",
+      "game_id": "silver-palace",
+      "category": "release",
+      "title": "실버 팰리스 1.0 정식 출시",
+      "short_title": "실버 팰리스 출시",
+      "starts_at": "2026-12-14",
+      "ends_at": null,
+      "time_precision": "date_only",
+      "status": "ended",
+      "sources": [
+        {
+          "label": "공식 공지",
+          "url": "https://silverpalace.elementagames.com/ko-kr/",
+          "verified_at": "2026-12-16T10:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "past-g-code",
+      "game_id": "genshin",
+      "category": "code",
+      "title": "원신 7.3 방송 코드 3종 만료",
+      "short_title": "7.3 방송 코드 만료",
+      "starts_at": "2026-12-07T13:00:00+09:00",
+      "ends_at": null,
+      "time_precision": "exact",
+      "status": "ended",
+      "sources": [
+        {
+          "label": "공식 공지",
+          "url": "https://game8.co/games/Genshin-Impact/archives/642585",
+          "verified_at": "2026-12-16T10:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "past-w-code",
+      "game_id": "wuwa",
+      "category": "code",
+      "title": "명조 4.0 프리뷰 코드 3종 만료",
+      "short_title": "4.0 방송 코드 만료",
+      "starts_at": "2026-12-14T01:00:00+09:00",
+      "ends_at": null,
+      "time_precision": "exact",
+      "status": "ended",
+      "sources": [
+        {
+          "label": "공식 공지",
+          "url": "https://wuwawiki.com/ko/codes/",
+          "verified_at": "2026-12-16T10:00:00+09:00"
+        }
+      ]
+    },
+    {
+      "id": "past-s-code",
+      "game_id": "starrail",
+      "category": "code",
+      "title": "스타레일 4.8 방송 코드 3종 만료",
+      "short_title": "4.8 방송 코드 만료",
+      "starts_at": "2026-12-14T01:00:00+09:00",
+      "ends_at": null,
+      "time_precision": "exact",
+      "status": "ended",
+      "sources": [
+        {
+          "label": "공식 공지",
+          "url": "https://www.polygon.com/honkai-star-rail-version-4-8-livestream-codes-redeem/",
+          "verified_at": "2026-12-16T10:00:00+09:00"
+        }
+      ]
+    }
+  ]
+}
