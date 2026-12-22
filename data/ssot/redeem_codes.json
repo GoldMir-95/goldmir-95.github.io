@@ -2,8 +2,8 @@
   "schema_version": "1.0.0",
   "verified_at": "2026-12-21T16:00:00+09:00",
   "metric_definitions": {
-    "active_all": "status !== 'expired' && !isPast(expires_at)",
-    "official_unused": "status === 'official_active' && !isPast(expires_at) && !used[id]"
+    "active_all": "status !== 'expired' && !isPast(expires_at) && !reported[id]",
+    "official_unused": "status === 'official_active' && !isPast(expires_at) && !used[id] && !reported[id]"
   },
   "items": [
     {

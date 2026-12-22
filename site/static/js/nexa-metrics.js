@@ -169,9 +169,23 @@
     return false;
   }
 
+  /* opts.reported — 브라우저 로컬 ‘만료됨’ 제보 맵(nexa:codes:reportedExpired와 같은 <game>:<CODE> 키 형식).
+     원본 레코드와 used 기록은 바꾸지 않고, 제보된 코드를 로컬 만료처럼 취급합니다.
+     키는 legacy code_key("silver:CODE")와 canonical slug("silver-palace:CODE") 모두 인식합니다. */
+  function isCodeReported(codeObj, reportedMap, gamesList) {
+    if (!reportedMap || typeof reportedMap !== "object") return false;
+    if (reportedMap[codeObj.id] === true) return true;
+    var canon = resolveGameSlug(codeObj.game_id, gamesList);
+    var codeKey = codeObj.code_key || toCodeKey(canon, gamesList);
+    if (reportedMap[codeKey + ":" + codeObj.code] === true) return true;
+    if (reportedMap[canon + ":" + codeObj.code] === true) return true;
+    return false;
+  }
+
   function summarizeCodes(codes, usedMap, nowDate, opts) {
     var list = Array.isArray(codes) ? codes : [];
     var o = opts || {};
+    var reportedMap = o.reported || null;
     var nowMs = (nowDate instanceof Date ? nowDate : new Date(nowDate || Date.now())).getTime();
     var sevenDaysMs = nowMs + 7 * 86400000;
     var scopeSet = normalizeScope(o.scope, o.games);
@@ -188,7 +202,10 @@
       /* 정확한 시각이 있는 쿠폰은 그 시각부터 만료(<=, 기존 nexa-shared-data.js isExpired의 diffMs <= 0과 동일).
          날짜만 있는 쿠폰은 KST 그날의 마지막 밀리초(23:59:59.999)까지 유효하고 다음 날 00:00부터 만료입니다. */
       var isPast = expMs !== null && (isDateOnly ? expMs < nowMs : expMs <= nowMs);
-      if (c.status === "expired" || isPast) {
+      /* 로컬 만료 제보는 사용 기록과 별개입니다. used와 reported가 동시에 true여도 이 루프에서 한 번만 처리해
+         active_all·official_unused 모두 1건만 빠집니다. reported를 지워도 used는 그대로 남습니다. */
+      var isReported = isCodeReported(c, reportedMap, o.games);
+      if (c.status === "expired" || isPast || isReported) {
         expired++;
         continue;
       }

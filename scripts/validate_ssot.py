@@ -66,12 +66,17 @@ def parse_ts_ms(value: Any, end_of_day: bool = False) -> int | None:
 
 
 def expected_code_summary(
-    items: list[dict], used_map: dict, now_ms: int, scope_ids: set[str] | None = None
+    items: list[dict],
+    used_map: dict,
+    now_ms: int,
+    scope_ids: set[str] | None = None,
+    reported_map: dict | None = None,
 ) -> dict:
     """nexa-metrics.js summarizeCodes의 기대값을 독립적으로 계산합니다.
 
     - 정확한 시각(expiry_precision=exact): 만료 시각부터 제외(exp_ms <= now_ms)
     - 날짜만(date_only): KST 그날 23:59:59.999까지 유지, 다음 날 00:00:00부터 제외
+    - reported_map: 로컬 만료 제보(<code_key>:<CODE> 또는 canonical slug:<CODE>)도 만료와 같이 제외
     """
     active_all = official_total = official_unused = expiring_7d = expired = 0
     horizon_ms = now_ms + 7 * 86400000
@@ -83,14 +88,19 @@ def expected_code_summary(
         date_only = c.get("expiry_precision") == "date_only" or bool(re.fullmatch(r"\d{4}-\d{2}-\d{2}", exp_raw))
         exp_ms = parse_ts_ms(exp_raw, date_only) if exp_raw else None
         is_past = exp_ms is not None and (exp_ms < now_ms if date_only else exp_ms <= now_ms)
-        if c.get("status") == "expired" or is_past:
+        code_key = c.get("code_key") or LEGACY_ALIASES.get(gid, gid)
+        canon = LEGACY_ALIASES.get(gid, gid)
+        reported = bool(reported_map) and (
+            reported_map.get(c.get("id")) is True
+            or reported_map.get(f"{code_key}:{c.get('code')}") is True
+            or reported_map.get(f"{canon}:{c.get('code')}") is True
+        )
+        if c.get("status") == "expired" or is_past or reported:
             expired += 1
             continue
         active_all += 1
         if c.get("status") == "official_active":
             official_total += 1
-            code_key = c.get("code_key") or LEGACY_ALIASES.get(gid, gid)
-            canon = LEGACY_ALIASES.get(gid, gid)
             used = (
                 used_map.get(c.get("id")) is True
                 or used_map.get(f"{code_key}:{c.get('code')}") is True
@@ -371,6 +381,62 @@ def validate_ssot() -> list[str]:
                         ];
                       }}
 
+                      /* 8-4. 로컬 만료 제보(opts.reported) 회귀 검사 — NEXA_CODES.summarize/getEligibleCodes와 동일 범위 비교 */
+                      var nowDate = new Date(NOW);
+                      function metricsSnap(used, reported) {{
+                        var r = M.summarizeCodes(codes, used || {{}}, NOW, {{ games: games, reported: reported || {{}} }});
+                        return {{ active_all: r.active_all, official_total: r.official_total, official_unused: r.official_unused, expiring_7d: r.expiring_7d, expired: r.expired }};
+                      }}
+                      var sharedSnap = null;
+                      if (NC) {{
+                        sharedSnap = function (used, reported) {{
+                          var sum = NC.summarize(used || {{}}, nowDate, "all", reported || {{}});
+                          return {{ active: sum.active, eligible: sum.eligible, getEligible: NC.getEligibleCodes(used || {{}}, nowDate, reported || {{}}).length }};
+                        }};
+                      }}
+                      var targetActiveOfficial = !!(tsar && tsar.status === "official_active");
+                      var repLive = {{ "genshin:TSARITSASCALLTOARMS": true }};
+                      var metricsBase = metricsSnap({{}}, {{}});
+                      var sharedBase = sharedSnap ? sharedSnap({{}}, {{}}) : null;
+                      var metricsOn = metricsSnap({{}}, repLive);
+                      var sharedOn = sharedSnap ? sharedSnap({{}}, repLive) : null;
+                      delete repLive["genshin:TSARITSASCALLTOARMS"];
+                      var metricsRevert = metricsSnap({{}}, repLive);
+                      var sharedRevert = sharedSnap ? sharedSnap({{}}, repLive) : null;
+                      var metricsFalse = metricsSnap({{}}, {{ "genshin:TSARITSASCALLTOARMS": false }});
+                      var sharedFalse = sharedSnap ? sharedSnap({{}}, {{ "genshin:TSARITSASCALLTOARMS": false }}) : null;
+
+                      /* 겹침 시나리오: used=true + reported=true → 중복 차감 없음, 제보만 해제 → used 유지 */
+                      var usedOverlap = {{ "genshin:TSARITSASCALLTOARMS": true }};
+                      var repOverlap = {{ "genshin:TSARITSASCALLTOARMS": true }};
+                      var codesBefore = JSON.stringify(codes), usedBefore = JSON.stringify(usedOverlap), repBefore = JSON.stringify(repOverlap);
+                      var metricsUsedOnly = metricsSnap(usedOverlap, {{}});
+                      var sharedUsedOnly = sharedSnap ? sharedSnap(usedOverlap, {{}}) : null;
+                      var metricsUsedReported = metricsSnap(usedOverlap, repOverlap);
+                      var sharedUsedReported = sharedSnap ? sharedSnap(usedOverlap, repOverlap) : null;
+                      var repUnchangedAfterUse = JSON.stringify(repOverlap) === repBefore;
+                      delete repOverlap["genshin:TSARITSASCALLTOARMS"];
+                      var repDeleted = JSON.stringify(repOverlap) === "{{}}";
+                      var metricsUsedAfterUnreport = metricsSnap(usedOverlap, repOverlap);
+                      var sharedUsedAfterUnreport = sharedSnap ? sharedSnap(usedOverlap, repOverlap) : null;
+                      var noMutation = JSON.stringify(codes) === codesBefore && JSON.stringify(usedOverlap) === usedBefore && JSON.stringify(repOverlap) === "{{}}" && repUnchangedAfterUse && repDeleted;
+
+                      /* silver/silver-palace 별칭 reported 키 정규화 */
+                      var aliasReported = [
+                        M.summarizeCodes([aliasCode], {{}}, NOW, {{ games: games, reported: {{}} }}).official_unused,
+                        M.summarizeCodes([aliasCode], {{}}, NOW, {{ games: games, reported: {{ "silver:ALIASTEST": true }} }}).official_unused,
+                        M.summarizeCodes([aliasCode], {{}}, NOW, {{ games: games, reported: {{ "silver-palace:ALIASTEST": true }} }}).official_unused,
+                        M.summarizeCodes([aliasCode], {{}}, NOW, {{ games: games, reported: {{ "genshin:ALIASTEST": true }} }}).official_unused,
+                        M.summarizeCodes([aliasCode], {{}}, NOW, {{ games: games, reported: {{ "silver:ALIASTEST": false }} }}).official_unused
+                      ];
+                      var aliasReportedActive = [
+                        M.summarizeCodes([aliasCode], {{}}, NOW, {{ games: games, reported: {{}} }}).active_all,
+                        M.summarizeCodes([aliasCode], {{}}, NOW, {{ games: games, reported: {{ "silver:ALIASTEST": true }} }}).active_all,
+                        M.summarizeCodes([aliasCode], {{}}, NOW, {{ games: games, reported: {{ "silver-palace:ALIASTEST": true }} }}).active_all,
+                        M.summarizeCodes([aliasCode], {{}}, NOW, {{ games: games, reported: {{ "genshin:ALIASTEST": true }} }}).active_all,
+                        M.summarizeCodes([aliasCode], {{}}, NOW, {{ games: games, reported: {{ "silver:ALIASTEST": false }} }}).active_all
+                      ];
+
                       return JSON.stringify({{
                         counts: counts,
                         resolved: resolved,
@@ -389,7 +455,27 @@ def validate_ssot() -> list[str]:
                         sharedActiveIds: sharedActiveIds,
                         sharedExpiredIds: sharedExpiredIds,
                         ssotActiveIds: ssotActiveIds,
-                        ssotExpiredIds: ssotExpiredIds
+                        ssotExpiredIds: ssotExpiredIds,
+                        reported: {{
+                          targetActiveOfficial: targetActiveOfficial,
+                          metricsBase: metricsBase,
+                          metricsOn: metricsOn,
+                          metricsRevert: metricsRevert,
+                          metricsFalse: metricsFalse,
+                          sharedBase: sharedBase,
+                          sharedOn: sharedOn,
+                          sharedRevert: sharedRevert,
+                          sharedFalse: sharedFalse,
+                          metricsUsedOnly: metricsUsedOnly,
+                          metricsUsedReported: metricsUsedReported,
+                          metricsUsedAfterUnreport: metricsUsedAfterUnreport,
+                          sharedUsedOnly: sharedUsedOnly,
+                          sharedUsedReported: sharedUsedReported,
+                          sharedUsedAfterUnreport: sharedUsedAfterUnreport,
+                          noMutation: noMutation,
+                          aliasReported: aliasReported,
+                          aliasReportedActive: aliasReportedActive
+                        }}
                       }});
                     }})()"""
                 )
@@ -477,6 +563,153 @@ def validate_ssot() -> list[str]:
                         errors.append(
                             f"redeem_codes.json[{cid}].status 가 expired 가 아님 ({ssot_status_by_id.get(cid)!r})"
                         )
+
+            # 8-4. 로컬 만료 제보(opts.reported) 회귀 검사 — 전/후 delta + NEXA_CODES 동일 범위 대조
+            rep = res.get("reported") or {}
+            if not rep.get("targetActiveOfficial"):
+                errors.append(
+                    "제보 회귀 검사 대상 genshin:TSARITSASCALLTOARMS 가 NOW 시점에 SSOT active official_active 가 아닙니다."
+                )
+            else:
+                m_base = rep.get("metricsBase") or {}
+                m_on = rep.get("metricsOn") or {}
+                m_rev = rep.get("metricsRevert") or {}
+                m_false = rep.get("metricsFalse") or {}
+                s_base = rep.get("sharedBase") or {}
+                s_on = rep.get("sharedOn") or {}
+                s_rev = rep.get("sharedRevert") or {}
+                s_false = rep.get("sharedFalse") or {}
+
+                # 독립 구현(expected_code_summary)과도 같은 규칙인지 확인 (고정 숫자 없이 계산)
+                exp_reported = expected_code_summary(
+                    codes_doc["items"], {}, now_ms, reported_map={"genshin:TSARITSASCALLTOARMS": True}
+                )
+                for field in ("active_all", "official_total", "official_unused", "expiring_7d", "expired"):
+                    if m_on.get(field) != exp_reported[field]:
+                        errors.append(
+                            f"nexa-metrics 제보(true) {field} 독립 기대값 불일치: actual={m_on.get(field)}, expected={exp_reported[field]}"
+                        )
+
+                # 19 → 18 → 19: delta = -1 (제보), 0 (되돌리기)
+                for mfield, sfield in (("active_all", "active"), ("official_unused", "eligible")):
+                    dm = m_on.get(mfield, 0) - m_base.get(mfield, 0)
+                    ds = s_on.get(sfield, 0) - s_base.get(sfield, 0)
+                    if dm != -1:
+                        errors.append(
+                            f"nexa-metrics 제보 delta 오류({mfield}): {m_base.get(mfield)} → {m_on.get(mfield)} (delta={dm}, 기대 -1)"
+                        )
+                    if ds != -1:
+                        errors.append(
+                            f"NEXA_CODES 제보 delta 오류({sfield}): {s_base.get(sfield)} → {s_on.get(sfield)} (delta={ds}, 기대 -1)"
+                        )
+                    if dm != ds:
+                        errors.append(
+                            f"제보 delta 불일치({mfield} vs {sfield}): nexa-metrics={dm}, NEXA_CODES={ds}"
+                        )
+                if s_on.get("getEligible", 0) - s_base.get("getEligible", 0) != -1:
+                    errors.append(
+                        "NEXA_CODES.getEligibleCodes 제보 delta 오류: "
+                        f"{s_base.get('getEligible')} → {s_on.get('getEligible')} (기대 delta -1)"
+                    )
+
+                # 상태별 교차 일치 (base / true / 삭제 되돌리기 / false 되돌리기)
+                for label, m, s in (
+                    ("base", m_base, s_base),
+                    ("reported", m_on, s_on),
+                    ("revert", m_rev, s_rev),
+                    ("false", m_false, s_false),
+                ):
+                    if m.get("active_all") != s.get("active"):
+                        errors.append(
+                            f"제보 {label}: active_all 불일치 metrics={m.get('active_all')} vs shared.active={s.get('active')}"
+                        )
+                    if m.get("official_unused") != s.get("eligible") or s.get("eligible") != s.get("getEligible"):
+                        errors.append(
+                            f"제보 {label}: official_unused/eligible/getEligible 불일치 "
+                            f"metrics={m.get('official_unused')} shared.eligible={s.get('eligible')} getEligible={s.get('getEligible')}"
+                        )
+                    if label in ("revert", "false"):
+                        for f in ("active_all", "official_unused"):
+                            if m.get(f) != m_base.get(f):
+                                errors.append(f"제보 {label}(되돌리기) {f} 복귀 오류: {m.get(f)} != base {m_base.get(f)}")
+                        for sf in ("active", "eligible", "getEligible"):
+                            if s.get(sf) != s_base.get(sf):
+                                errors.append(
+                                    f"제보 {label}(되돌리기) {sf} 복귀 오류: {s.get(sf)} != base {s_base.get(sf)}"
+                                )
+
+                # 겹침 시나리오: used=true, reported=true
+                mu_only = rep.get("metricsUsedOnly") or {}
+                mu_rep = rep.get("metricsUsedReported") or {}
+                mu_un = rep.get("metricsUsedAfterUnreport") or {}
+                su_only = rep.get("sharedUsedOnly") or {}
+                su_rep = rep.get("sharedUsedReported") or {}
+                su_un = rep.get("sharedUsedAfterUnreport") or {}
+
+                if mu_only.get("official_unused") != m_base.get("official_unused", 0) - 1:
+                    errors.append(
+                        "제보 겹침(used만): official_unused 1건 차감 오류 "
+                        f"used={mu_only.get('official_unused')} base={m_base.get('official_unused')}"
+                    )
+                if mu_only.get("active_all") != m_base.get("active_all"):
+                    errors.append(
+                        "제보 겹침(used만): active_all은 변하지 않아야 함 "
+                        f"used={mu_only.get('active_all')} base={m_base.get('active_all')}"
+                    )
+                if mu_rep.get("official_unused") != m_base.get("official_unused", 0) - 1:
+                    errors.append(
+                        "제보 겹침(used+reported): official_unused 중복 차감 오류 "
+                        f"actual={mu_rep.get('official_unused')} base={m_base.get('official_unused')}"
+                    )
+                if mu_rep.get("active_all") != m_base.get("active_all", 0) - 1:
+                    errors.append(
+                        "제보 겹침(used+reported): active_all 오류(제보 1건만 제외) "
+                        f"actual={mu_rep.get('active_all')} base={m_base.get('active_all')}"
+                    )
+                if mu_rep.get("active_all") != m_on.get("active_all") or mu_rep.get("official_unused") != mu_only.get("official_unused"):
+                    errors.append(
+                        "제보 겹침 불일치: used+reported 결과가 각 단독 결과와 다름 "
+                        f"(active={mu_rep.get('active_all')} vs reported-only {m_on.get('active_all')}, "
+                        f"official_unused={mu_rep.get('official_unused')} vs used-only {mu_only.get('official_unused')})"
+                    )
+                # 제보만 취소하고 used=true 유지 → 미사용으로 되살아나지 않고 active_all만 복귀
+                if mu_un.get("active_all") != m_base.get("active_all"):
+                    errors.append(
+                        f"제보 취소 후 active_all 복귀 오류: {mu_un.get('active_all')} != base {m_base.get('active_all')}"
+                    )
+                if mu_un.get("official_unused") != mu_only.get("official_unused"):
+                    errors.append(
+                        "제보 취소 후 사용 상태 유지 오류: "
+                        f"official_unused={mu_un.get('official_unused')} != used-only {mu_only.get('official_unused')}"
+                    )
+                for label, m, s in (
+                    ("usedOnly", mu_only, su_only),
+                    ("usedReported", mu_rep, su_rep),
+                    ("usedAfterUnreport", mu_un, su_un),
+                ):
+                    if m.get("active_all") != s.get("active"):
+                        errors.append(
+                            f"제보 겹침 {label}: active_all 불일치 metrics={m.get('active_all')} vs shared.active={s.get('active')}"
+                        )
+                    if m.get("official_unused") != s.get("eligible") or s.get("eligible") != s.get("getEligible"):
+                        errors.append(
+                            f"제보 겹침 {label}: official_unused/eligible/getEligible 불일치 "
+                            f"metrics={m.get('official_unused')} shared.eligible={s.get('eligible')} getEligible={s.get('getEligible')}"
+                        )
+                if not rep.get("noMutation"):
+                    errors.append("nexa-metrics summarizeCodes가 입력 codes/usedMap/reported 맵을 변경했습니다(순수 함수 위반)")
+
+                # silver/silver-palace 별칭 reported 키 정규화
+                if rep.get("aliasReported") != [1, 0, 0, 1, 1]:
+                    errors.append(
+                        "nexa-metrics silver/silver-palace reported 별칭 처리 오류(official_unused): "
+                        f"{rep.get('aliasReported')} (기대 [1, 0, 0, 1, 1])"
+                    )
+                if rep.get("aliasReportedActive") != [1, 0, 0, 1, 1]:
+                    errors.append(
+                        "nexa-metrics silver/silver-palace reported 별칭 처리 오류(active_all): "
+                        f"{rep.get('aliasReportedActive')} (기대 [1, 0, 0, 1, 1])"
+                    )
         except ImportError:
             pass
         except Exception as exc:

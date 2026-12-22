@@ -73,6 +73,7 @@
 - **스키마**: `data/ssot/schema/nexa.types.ts` 및 JSON Schema 6종(`locales`, `games`, `tools`, `events`, `redeem_codes`, `guides`)
 - **SSOT 데이터**: `data/ssot/{locales,games,tools,events,redeem_codes,guides.index}.json` (현재 `source` 라이브 데이터 기준 추출, 추정치·가짜 통계 0건, Riot→Steam→HoYo `external_refs` 선반영)
 - **공용 집계 모듈**: `site/static/js/nexa-metrics.js` (`resolveGameSlug`, `toCodeKey`, `toCalKey`, `countGames`, `countUpcomingEvents`, `summarizeCodes`, `resolveCanonicalLocale`)
+  - `summarizeCodes(codes, usedMap, nowDate, { games, scope, reported })`: `reported`는 브라우저 로컬 만료 제보 맵(`nexa:codes:reportedExpired`, `<code_key>:<CODE>` 키, `silver`/`silver-palace` 별칭 허용)입니다. 원본 레코드·`used`를 바꾸지 않고 제보된 코드를 로컬 만료로 취급해 `active_all`·`official_unused`에서 제외합니다(사용과 제보가 겹쳐도 1건만 차감). 저장소 읽기·화면 연결은 후속 PR 범위입니다.
 - **CI 검증 게이트**: `scripts/validate_ssot.py` (스키마·외래키·출처/확인일·슬러그 별칭·라이브 카탈로그 대조·비순환 로케일 규칙 검사)
 
 ---
