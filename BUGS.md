@@ -1,5 +1,15 @@
 # BUGS.md — 알려진 이슈 · 함정 · 손대면 안 되는 것
 
+## 2026-12-23 · 083 404 언어 크롬·검색 오버레이·/codes/ 맨 위로·코드 복사 함정
+
+- 404 언어 치환 스크립트는 반드시 `render_page(..., scripts=lang_script)`(문서 끝, defer 스크립트 **앞**)에서 실행해야 한다. `body` 안 `<main>`에서 바로 실행하면 아직 파싱되지 않은 footer·overlay를 못 찾고, DOMContentLoaded로 미루면 `search.js`가 영문 data-label을 먼저 읽는다. 082 static test가 `path.indexOf("/ko/") === 0 ? "ko"` 문자열을 검사하므로 이 식은 그대로 둔다.
+- 404 `<template data-nf-variant>` 안에는 헤더·skip·푸터·오버레이·맨 위로 버튼만 넣는다(본문 nf-*·h1은 하나만 유지해야 082/073-F 테스트의 단일 `<h1>` 검사가 통과).
+- 검색 오버레이 활성 행 규칙은 `body[data-page] .search-overlay .quick-result.is-active`로 둔다. `.search-overlay .quick-result.is-active`만 쓰면 허브(404 포함) `nexa-home-dark.css`의 `body[data-page="hub"] .quick-result.is-active { background:#1D2334 }`가 뒤에서 이겨 프리즘 배경이 사라진다.
+- 390px 오버레이 칩 `.quick-chip-wrap`에 `max-width:100%`와 `.quick-chip { min-width:0; white-space:normal }`이 없으면 44px 핀·삭제 버튼을 붙인 순간 패널을 가로로 넘친다.
+- `/codes/` 전용 맨 위로 버튼은 `class="nx-back-top codes-top"`을 둔다. `.nx-back-top` 존재로 `chrome.js`가 중복 주입하지 않고, 081 프리즘 스타일을 그대로 상속한다. 인라인 `<style>`이 `nexa-chrome.css`보다 먼저 로드되므로 위치 오버라이드는 `.codes-top.nx-back-top`(특이도 0,2,0)로 써야 이긴다. 토스트/복귀 배너와 겹침 방지 오프셋(116/230px)을 빼면 390px에서 겹친다.
+- 코드 복사 버튼은 `document.addEventListener("click")`가 아니라 각 버튼에만 리스너를 붙인다(081과 같은 이유: `run_js_tests.py` 스텁의 document click 덮어쓰기 방지). `pre`에 `padding-top` 여백이 없으면 390px에서 버튼이 첫 줄 코드를 가린다.
+- 보존: 076 A안 로고·파비콘, 074-E 다크 홈 4섹션, 077~082 기능, 만료 확정 코드 2종(`AZHGG7H2ZQZS`, `2BJ64QRZ7RT8`), `.github/workflows/*`.
+
 ## 2026-12-22 · 082 홈 리딤 뱃지·독 활성·404·접근성 함정
 
 - 074-E `tests/run_js_tests.py` 회귀는 홈 HTML의 `class="nh-tool"`(정확히 이 문자열) 개수 = 6을 기대한다. 082의 `'리딤 코드'` 타일은 `class="nh-tool nh-tool--codes"`(전체 폭, `grid-column: 1/-1`)로 두어 6개 게임 도구 카운트를 깨지 않는다 — 클래스를 `class="nh-tool"`로 바꾸면 074-E 테스트가 실패한다.

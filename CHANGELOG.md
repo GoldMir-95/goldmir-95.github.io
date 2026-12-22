@@ -1,5 +1,16 @@
 # CHANGELOG — NEXA 릴리스 이력
 
+## 2026-12-23 · 083 404 헤더 언어 전환 · 검색 오버레이 키보드 · /codes/ 맨 위로 · 공략 코드 복사
+
+- 사용자 요청("이어서 ux, ui 개선할 부분들 더 개선해줘")에 따라 UX/UI 마감(083)을 반영.
+- **404 상단 헤더·검색창 언어 자동 전환(`build.py` `build_404` + `_notfound_localized_chrome`)**: `404.html` 한 파일에 ko·zh-Hant의 헤더(주요 메뉴·통합 검색창 placeholder·힌트·aria-label)·`본문으로 건너뛰기`·푸터·검색 오버레이·맨 위로 버튼을 `<template data-nf-variant="ko|zh-Hant">`로 미리 렌더해 심고, 문서 끝 인라인 스크립트가 `location.pathname`의 `/ko/`·`/zh-hant/`를 보고 defer 스크립트보다 먼저 즉시 바꿔 끼웁니다. `/en/`·`/404.html` 등 나머지 경로는 기존 영문 그대로. 082 404 리디자인(`nf-*`)·3언어 블록·073-F 링크·단일 h1·noindex 보존.
+- **검색 오버레이 키보드 하이라이트(`nexa-chrome.css` 083 블록)**: 오버레이에서 `ArrowUp`/`ArrowDown`으로 고른 결과 행(`.quick-result.is-active`)에 시안 프리즘 엣지(`--nx-prism-ring` 좌측 3px inset + 2px 링 + 14% 프리즘 틴트)를 적용. 라이트·다크·허브 다크 오버라이드 모두 같은 강조.
+- **390px 검색 오버레이 마감**: 최근 검색 개별 삭제 `×`·고정 핀 버튼을 44×44px 터치 영역으로, 최근·추천 칩 44px·긴 검색어 줄바꿈·패널 가로 넘침 0. 빈 결과 추천 칩도 44px 유지.
+- **`/codes/` 슬림 `맨 위로 ↑`(083, `#co-top.codes-top`)**: 480px 이상 스크롤 시 등장하는 44×44 프리즘 버튼을 정적 마크업으로 추가하고 자체 스크롤 스크립트로 동작(chrome.js 중복 주입 방지). 클릭 시 최상단(게임 필터·`다음 미사용`)으로 부드럽게 복귀하고 `#main`으로 포커스. 760px 이하에서 `#toast.is-on`이면 116px, `#co-return.is-on`이면 230px 위로 올라가 토스트·복귀 배너와 겹치지 않음.
+- **공략·가이드 상세 코드 블록 1클릭 복사(`chrome.js` `nx083GuideCodeCopy` + CSS)**: `body[data-page="guide"]`의 `.prose pre`/`.guide-body pre`를 `.code-copy-wrap`로 감싸 우상단에 `복사` 버튼(`aria-label="코드 복사"`, en `Copy`, zh-Hant `複製`) 주입. 클릭 시 `navigator.clipboard.writeText` → 실패 시 textarea+`execCommand` fallback, 버튼이 `✓ 복사됨`으로 1.5초 표시 후 복원. 코드를 가리지 않게 pre 상단 여백(모바일 3.9rem·버튼 44px). MutationObserver로 나중에 추가된 코드 블록도 처리.
+- **가이드 상세 하단 44px 터치·정렬**: `.guide-stats a`·`.guide-toc a`·`.guide-sources .src-link` 44px, `.guide-card` min-height 44px, `guide-stats` 줄바꿈 정리.
+- 테스트: 신규 `tests/083/`(정적·Playwright e2e). 기존 082~074e·034e·`run_js_tests.py` 회귀 통과.
+
 ## 2026-12-22 · 082 홈 리딤 뱃지 · 하단 독 프리즘 활성 · 404 리디자인 · 접근성 마감
 
 - 사용자 요청("이어서 ux, ui 개선할 부분들 더 개선해줘")에 따라 UX/UI 마감(082)을 반영.

@@ -4842,15 +4842,40 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
         self.write("manifest.webmanifest",
                    json.dumps(manifest, ensure_ascii=False, indent=2) + "\n")
 
+    def _notfound_localized_chrome(self, block_lang: str) -> str:
+        """083: 404 단일 파일에 심을 언어별 헤더·건너뛰기·푸터·검색 오버레이를 뽑습니다.
+
+        render_page(page="hub")로 그 언어의 404 페이지를 한 번 더 그린 뒤,
+        문서 틀(헤더·skip link·푸터·검색 오버레이)만 잘라냅니다. 404 본문(nf-*)과
+        h1 은 기존 언어 블록을 그대로 쓰고, 여기서는 브라우저 틀만 바꿔 끼웁니다.
+        """
+        page = self.render_page(
+            lang=block_lang, game=None, page="hub",
+            title=f"404 · {self.site_name}",
+            description=self.P.get("notfound.sub", block_lang),
+            body="", noindex=True)
+        a = page.find('<a class="nx-skip"')
+        b = page.find("</header>", a)
+        c = page.find('<footer class="site-footer">')
+        d = page.find("</footer>", c)
+        e = page.find('<div class="search-overlay"')
+        f = page.find('<button class="nx-back-top"', e)
+        g = page.find("</button>", f)
+        if min(a, c, e) < 0 or b < 0 or d < 0 or f < 0 or g < 0:
+            die(f"404 {block_lang}: 언어별 헤더·푸터·검색 오버레이를 추출하지 못했습니다.")
+        return (page[a:b + len("</header>")] + "\n"
+                + page[c:d + len("</footer>")] + "\n" + page[e:g + len("</button>")])
+
     def build_404(self) -> None:
-        """404 복구 동선(073-F → 082 리디자인) — 막다른 길 대신 원클릭 복귀·인기 허브·가이드로 보냅니다.
+        """404 복구 동선(073-F → 082 리디자인 → 083 언어별 헤더) — 막다른 길 대신 원클릭 복귀·인기 허브·가이드로 보냅니다.
 
         082: A안 NEXA 로고(다크용 가로 로고) + 짧은 안내 + 원클릭 복귀 버튼 4개
         (홈 · 리딤 코드 · 캘린더 · MY NEXA)를 다크 프리즘 톤으로 정돈하고, 아래에
         인기 게임 허브와 가이드·게임 목록 링크를 칩으로 둡니다.
-        GitHub Pages 는 404를 한 파일로만 주므로 3개 언어 블록을 모두 넣고 주소 앞부분
-        (/ko/·/zh-hant/)으로 골라 보여 줍니다. 기본값은 기본 언어이며,
-        스크립트가 없어도 링크는 그대로 동작합니다.
+        083: GitHub Pages 는 404를 한 파일로만 주므로 3개 언어 블록을 모두 넣고 주소 앞부분
+        (/ko/·/zh-hant/)으로 골라 보여 줍니다. 본문뿐 아니라 상단 헤더(주요 메뉴·검색창
+        placeholder)·건너뛰기 링크·푸터·검색 오버레이도 같은 언어로 즉시 바꿔 끼웁니다.
+        기본값은 기본 언어(en)이며, 스크립트가 없어도 링크는 그대로 동작합니다.
         """
         lang = self.default_lang
         popular = [slug for slug in POPULAR_GAMES if slug in EXTRA_APPS] + ["codes"]
@@ -4887,6 +4912,12 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
       </div>
     </div>""")
         logo_src = self.asset_url("/assets/img/brand/nexa-logo-dark.png")
+        # 083: ko·zh-Hant 문서 틀(헤더·검색창·건너뛰기·푸터·검색 오버레이)을 <template>에
+        # 미리 렌더해 두고, 본문 끝 스크립트가 주소의 언어 접두사에 맞춰 즉시 갈아끼웁니다.
+        variants = "".join(
+            f'<template data-nf-variant="{esc(block_lang)}">'
+            f'{self._notfound_localized_chrome(block_lang)}</template>'
+            for block_lang in self.languages if block_lang != lang)
         body = f"""
 <div class="nf-page">
   <div class="nf-inner">
@@ -4894,8 +4925,9 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
     <p class="nf-code" aria-hidden="true">404</p>
     <h1 data-notfound-heading>{esc(self.P.get("notfound.title", lang))}</h1>{''.join(blocks)}
   </div>
-</div>
-<script>
+</div>{variants}"""
+        # 본문 뒤(문서 끝, defer 스크립트보다 먼저 실행)에서 언어를 고르고 틀을 바꿔 끼웁니다.
+        lang_script = f"""<script>
 (function () {{
   var path = location.pathname;
   var lang = path.indexOf("{self.base_path}/ko/") === 0 ? "ko"
@@ -4909,6 +4941,22 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
       if (heading) heading.textContent = blocks[i].getAttribute("data-notfound-title");
     }}
   }}
+  if (lang !== "{lang}") {{
+    var tpl = document.querySelector('template[data-nf-variant="' + lang + '"]');
+    if (tpl && tpl.content) {{
+      var swap = function (selector) {{
+        var old = document.querySelector(selector);
+        var fresh = tpl.content.querySelector(selector);
+        if (old && fresh && old.parentNode) old.parentNode.replaceChild(fresh, old);
+      }};
+      swap("a.nx-skip");
+      swap("header.nx-top");
+      swap("footer.site-footer");
+      swap(".search-overlay");
+      swap("button.nx-back-top");
+      if (document.body) document.body.setAttribute("data-lang", lang);
+    }}
+  }}
   document.documentElement.lang = lang === "zh-Hant" ? "zh-Hant" : lang;
 }})();
 </script>"""
@@ -4920,7 +4968,8 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
         }
         self.write("404.html", self.render_page(
             lang=lang, game=None, page="hub", title=f"404 · {self.site_name}",
-            description=self.P.get("notfound.sub", lang), body=body, jsonld=jsonld, noindex=True))
+            description=self.P.get("notfound.sub", lang), body=body, jsonld=jsonld,
+            noindex=True, scripts=lang_script))
 
     def build_headers(self) -> None:
         self.write("_headers", (
