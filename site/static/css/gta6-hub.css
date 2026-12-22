@@ -1,0 +1,490 @@
+/* ==========================================================================
+   NEXA — GTA 6 허브 (084-A 전면 정리)
+   · GTA 6 홈(body[data-game="gta-6"][data-page="home"])에서만 로드됩니다.
+   · 다른 게임 허브·공통 스타일에 영향이 없도록 모든 규칙을 이 범위로 한정합니다.
+   · 색은 게임 대표 포인트 바이올렛 1색만 절제해 쓰고, 나머지는 중성 대비로
+     처리합니다(라이트/다크 모두 같은 위계).
+   ========================================================================== */
+
+body[data-game="gta-6"][data-page="home"] {
+  --g6-accent: #6d28d9;
+  --g6-accent-soft: rgba(109, 40, 217, .07);
+  --g6-accent-line: rgba(109, 40, 217, .26);
+  --g6-ok: #047857;
+  --g6-ok-bg: rgba(4, 120, 87, .08);
+  --g6-ok-line: rgba(4, 120, 87, .22);
+  --g6-wait: #92400e;
+  --g6-wait-bg: rgba(180, 83, 9, .08);
+  --g6-wait-line: rgba(180, 83, 9, .22);
+  /* 공통 컴포넌트(체크리스트·링크·진행률 등)도 같은 포인트 색을 쓰도록 위임 */
+  --accent: var(--g6-accent);
+  --accent-soft: var(--g6-accent-soft);
+  --accent-line: var(--g6-accent-line);
+  --gold: var(--g6-accent);
+  --gold-2: var(--g6-accent);
+  --gold-soft: var(--g6-accent-soft);
+  --gold-line: var(--g6-accent-line);
+  /* 084-A: 상단 서브탭 바(nx-tabbar)를 없앴으므로 고정 오프셋을 0으로 맞춥니다. */
+  --nx-tabbar-h: 0px;
+}
+html:not([data-theme="light"]) body[data-game="gta-6"][data-page="home"] {
+  --g6-accent: #a78bfa;
+  --g6-accent-soft: rgba(167, 139, 250, .12);
+  --g6-accent-line: rgba(167, 139, 250, .34);
+  --g6-ok: #6ee7b7;
+  --g6-ok-bg: rgba(110, 231, 183, .10);
+  --g6-ok-line: rgba(110, 231, 183, .28);
+  --g6-wait: #fbbf24;
+  --g6-wait-bg: rgba(251, 191, 36, .10);
+  --g6-wait-line: rgba(251, 191, 36, .26);
+}
+
+/* ---------------------------------------------------------------- 히어로 */
+body[data-game="gta-6"][data-page="home"] .g6-hero {
+  padding: 20px 0 22px;
+  border-bottom: 1px solid var(--line, var(--border));
+}
+body[data-game="gta-6"][data-page="home"] .g6-crumb {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 10px;
+  font-size: 12.5px;
+  line-height: 1.4;
+  white-space: nowrap;
+  color: var(--text-3, var(--muted-2));
+}
+body[data-game="gta-6"][data-page="home"] .g6-crumb a {
+  min-height: 0;
+  font-size: inherit;
+  color: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+}
+body[data-game="gta-6"][data-page="home"] .g6-crumb a:hover { color: var(--text); }
+body[data-game="gta-6"][data-page="home"] .g6-crumb span[aria-current] {
+  color: var(--text-2, var(--muted));
+  font-weight: 600;
+  white-space: nowrap;
+}
+body[data-game="gta-6"][data-page="home"] .g6-title {
+  margin: 0;
+  font-size: clamp(32px, 4.2vw, 44px);
+  line-height: 1.05;
+  font-weight: 850;
+  letter-spacing: -.04em;
+  color: var(--text);
+}
+body[data-game="gta-6"][data-page="home"] .g6-subtitle {
+  margin: 10px 0 0;
+  font-size: clamp(15px, 1.4vw, 17px);
+  font-weight: 700;
+  letter-spacing: -.01em;
+  line-height: 1.45;
+  color: var(--text-2, var(--muted));
+  word-break: keep-all;
+}
+body[data-game="gta-6"][data-page="home"] .g6-lede {
+  display: block; /* 공통 .nx-lede 의 1~2줄 말줄임 해제 */
+  -webkit-line-clamp: unset;
+  overflow: visible;
+  margin: 12px 0 0;
+  max-width: 74ch;
+  font-size: 14px;
+  line-height: 1.68;
+  color: var(--text-2, var(--muted));
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+/* 4칸 스펙 그리드 — 데스크톱 4×1, 모바일 2×2 */
+body[data-game="gta-6"][data-page="home"] .g6-specs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 18px 0 0;
+  padding: 0;
+}
+body[data-game="gta-6"][data-page="home"] .g6-spec {
+  min-width: 0;
+  padding: 12px 14px 13px;
+  border: 1px solid var(--line, var(--border));
+  border-radius: 12px;
+  background: var(--panel, var(--surface));
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .03);
+}
+body[data-game="gta-6"][data-page="home"] .g6-spec dt {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  line-height: 1.4;
+  color: var(--text-3, var(--muted-2));
+}
+body[data-game="gta-6"][data-page="home"] .g6-spec dd {
+  margin: 5px 0 0;
+  min-width: 0;
+}
+body[data-game="gta-6"][data-page="home"] .g6-spec dd b {
+  display: block;
+  font-size: clamp(16px, 1.5vw, 19px);
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -.02em;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+body[data-game="gta-6"][data-page="home"] .g6-spec dd span {
+  display: block;
+  margin-top: 3px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text-3, var(--muted-2));
+}
+body[data-game="gta-6"][data-page="home"] .g6-footnote {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 12px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-3, var(--muted-2));
+}
+body[data-game="gta-6"][data-page="home"] .g6-footnote::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--g6-accent);
+  opacity: .8;
+}
+
+/* -------------------------------------------------------------- 레이아웃 */
+body[data-game="gta-6"][data-page="home"] .g6-layout {
+  gap: 20px;
+  padding: 18px 0 40px;
+  align-items: start;
+}
+body[data-game="gta-6"][data-page="home"] .g6-main {
+  gap: 14px;
+  min-width: 0;
+}
+body[data-game="gta-6"][data-page="home"] .g6-rail {
+  gap: 12px;
+}
+
+/* 섹션 탭 — 하나만 남은 탭 바. 알약 하나에 포인트 색만 절제 */
+body[data-game="gta-6"][data-page="home"] .g6-tabs {
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid var(--line, var(--border));
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--panel, var(--surface)) 55%, transparent);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+body[data-game="gta-6"][data-page="home"] .g6-tabs::-webkit-scrollbar { display: none; }
+body[data-game="gta-6"][data-page="home"] .g6-tabs button {
+  flex: 1 0 auto;
+  justify-content: center;
+  min-height: 40px;
+  padding: 8px 14px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-2, var(--muted));
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color .16s ease, background-color .16s ease, border-color .16s ease;
+}
+body[data-game="gta-6"][data-page="home"] .g6-tabs button:hover {
+  color: var(--text);
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+}
+body[data-game="gta-6"][data-page="home"] .g6-tabs button[aria-selected="true"] {
+  color: var(--g6-accent);
+  background: var(--panel, var(--surface));
+  border-color: var(--line-2, var(--border-strong));
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .06);
+  font-weight: 800;
+}
+
+/* ------------------------------------------------------ 첫 탭: 카드·에디션 */
+body[data-game="gta-6"][data-page="home"] .g6-block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+body[data-game="gta-6"][data-page="home"] .g6-block-title {
+  margin: 2px 0 0;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -.015em;
+  line-height: 1.4;
+  color: var(--text);
+}
+body[data-game="gta-6"][data-page="home"] .g6-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+body[data-game="gta-6"][data-page="home"] .g6-card,
+body[data-game="gta-6"][data-page="home"] .g6-edition {
+  min-width: 0;
+  padding: 14px 16px 15px;
+  border: 1px solid var(--line, var(--border));
+  border-radius: 12px;
+  background: var(--panel, var(--surface));
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .03);
+}
+body[data-game="gta-6"][data-page="home"] .g6-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+body[data-game="gta-6"][data-page="home"] .g6-card h3 {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 800;
+  letter-spacing: -.01em;
+  line-height: 1.35;
+  color: var(--text);
+}
+body[data-game="gta-6"][data-page="home"] .g6-card p {
+  margin: 6px 0 0;
+  font-size: 13.5px;
+  line-height: 1.68;
+  color: var(--text-2, var(--muted));
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+body[data-game="gta-6"][data-page="home"] .g6-badge {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  margin-top: 1px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--line-2, var(--border-strong));
+  background: transparent;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.6;
+  white-space: nowrap;
+  color: var(--text-3, var(--muted-2));
+}
+body[data-game="gta-6"][data-page="home"] .g6-badge--ok {
+  color: var(--g6-ok);
+  border-color: var(--g6-ok-line);
+  background: var(--g6-ok-bg);
+}
+body[data-game="gta-6"][data-page="home"] .g6-badge--wait {
+  color: var(--g6-wait);
+  border-color: var(--g6-wait-line);
+  background: var(--g6-wait-bg);
+}
+body[data-game="gta-6"][data-page="home"] .g6-badge--accent {
+  color: var(--g6-accent);
+  border-color: var(--g6-accent-line);
+  background: var(--g6-accent-soft);
+}
+body[data-game="gta-6"][data-page="home"] .g6-editions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+body[data-game="gta-6"][data-page="home"] .g6-edition:last-child {
+  border-color: var(--g6-accent-line);
+}
+body[data-game="gta-6"][data-page="home"] .g6-edition-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line, var(--border));
+}
+body[data-game="gta-6"][data-page="home"] .g6-edition-head h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -.01em;
+  color: var(--text);
+}
+body[data-game="gta-6"][data-page="home"] .g6-edition-head b {
+  font-size: 19px;
+  font-weight: 850;
+  letter-spacing: -.02em;
+  color: var(--g6-accent);
+  font-variant-numeric: tabular-nums;
+}
+body[data-game="gta-6"][data-page="home"] .g6-list {
+  list-style: none;
+  margin: 9px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 5px;
+}
+body[data-game="gta-6"][data-page="home"] .g6-list li {
+  position: relative;
+  padding-left: 13px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text-2, var(--muted));
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+body[data-game="gta-6"][data-page="home"] .g6-list li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: .62em;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--g6-accent);
+  opacity: .7;
+}
+body[data-game="gta-6"][data-page="home"] .g6-note {
+  margin: 2px 0 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--text-3, var(--muted-2));
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+body[data-game="gta-6"][data-page="home"] .g6-note a {
+  color: var(--g6-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* -------------------------------------------------------------- 오른쪽 패널 */
+body[data-game="gta-6"][data-page="home"] .g6-side-card {
+  padding: 14px 15px;
+  border: 1px solid var(--line, var(--border));
+  border-radius: 14px;
+  background: var(--panel, var(--surface));
+}
+body[data-game="gta-6"][data-page="home"] .g6-side-title {
+  margin: 0 0 4px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--text-3, var(--muted-2));
+}
+body[data-game="gta-6"][data-page="home"] .g6-linklist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+body[data-game="gta-6"][data-page="home"] .g6-linklist li + li {
+  border-top: 1px solid var(--line, var(--border));
+}
+body[data-game="gta-6"][data-page="home"] .g6-linklist a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 2px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--text);
+  text-decoration: none;
+}
+body[data-game="gta-6"][data-page="home"] .g6-linklist a > span:first-child {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+body[data-game="gta-6"][data-page="home"] .g6-linklist a:hover { color: var(--g6-accent); }
+body[data-game="gta-6"][data-page="home"] .g6-link-meta {
+  flex: none;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-3, var(--muted-2));
+  font-variant-numeric: tabular-nums;
+}
+body[data-game="gta-6"][data-page="home"] .g6-link-go {
+  flex: none;
+  font-size: 12px;
+  color: var(--text-3, var(--muted-2));
+}
+body[data-game="gta-6"][data-page="home"] .g6-side-note {
+  padding: 12px 14px;
+  border: 1px solid var(--line, var(--border));
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--text) 3%, transparent);
+  font-size: 11.5px;
+  line-height: 1.62;
+  color: var(--text-3, var(--muted-2));
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+body[data-game="gta-6"][data-page="home"] .g6-side-note p { margin: 0; }
+body[data-game="gta-6"][data-page="home"] .g6-side-note p + p { margin-top: 8px; }
+
+/* ------------------------------------------------ 다른 탭(공통 패널) 다듬기 */
+body[data-game="gta-6"][data-page="home"] .nx-card { border-radius: 14px; }
+body[data-game="gta-6"][data-page="home"] .nx-ch h2 { font-size: 15px; letter-spacing: -.015em; }
+body[data-game="gta-6"][data-page="home"] .nx-ch .nx-sp { font-size: 12px; line-height: 1.5; }
+body[data-game="gta-6"][data-page="home"] .nx-cb { padding: 15px 16px; }
+body[data-game="gta-6"][data-page="home"] .nx-tile { padding: 13px 14px; border-radius: 10px; }
+body[data-game="gta-6"][data-page="home"] .nx-tile h3 { font-size: 14px; }
+body[data-game="gta-6"][data-page="home"] .nx-tile p {
+  display: block; /* 공통 .nx-tile p 의 3줄 말줄임 해제 */
+  -webkit-line-clamp: unset;
+  overflow: visible;
+  font-size: 13px;
+  line-height: 1.62;
+}
+
+/* ------------------------------------------------------------- 모바일 */
+@media (max-width: 760px) {
+  body[data-game="gta-6"][data-page="home"] .g6-specs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 14px;
+  }
+  body[data-game="gta-6"][data-page="home"] .g6-spec { padding: 11px 12px 12px; }
+  body[data-game="gta-6"][data-page="home"] .g6-spec dd b { font-size: 15.5px; }
+}
+@media (max-width: 640px) {
+  body[data-game="gta-6"][data-page="home"] .g6-hero { padding: 14px 0 16px; }
+  body[data-game="gta-6"][data-page="home"] .g6-title { font-size: 30px; }
+  body[data-game="gta-6"][data-page="home"] .g6-subtitle { margin-top: 7px; font-size: 14px; }
+  body[data-game="gta-6"][data-page="home"] .g6-lede { margin-top: 9px; font-size: 13.5px; line-height: 1.62; }
+  body[data-game="gta-6"][data-page="home"] .g6-spec dd b { font-size: 15px; }
+  body[data-game="gta-6"][data-page="home"] .g6-layout { gap: 14px; padding: 14px 0 36px; }
+  body[data-game="gta-6"][data-page="home"] .g6-tabs { border-radius: 11px; }
+  body[data-game="gta-6"][data-page="home"] .g6-tabs button { padding: 8px 10px; font-size: 13px; }
+  /* 모바일 1열 풀폭 카드 — 문장이 잘리지 않고 시원하게 읽힙니다. */
+  body[data-game="gta-6"][data-page="home"] .g6-cards,
+  body[data-game="gta-6"][data-page="home"] .g6-editions,
+  body[data-game="gta-6"][data-page="home"] .nx-grid--2,
+  body[data-game="gta-6"][data-page="home"] .nx-grid--3 { grid-template-columns: 1fr; }
+  body[data-game="gta-6"][data-page="home"] .g6-card { padding: 13px 14px 14px; }
+  body[data-game="gta-6"][data-page="home"] .g6-card h3 { font-size: 14px; }
+  body[data-game="gta-6"][data-page="home"] .g6-card p { font-size: 13px; line-height: 1.62; }
+  body[data-game="gta-6"][data-page="home"] .g6-edition { padding: 13px 14px 14px; }
+  body[data-game="gta-6"][data-page="home"] .nx-cb { padding: 13px 14px; }
+}
+@media (max-width: 400px) {
+  body[data-game="gta-6"][data-page="home"] .g6-tabs { gap: 0; }
+  body[data-game="gta-6"][data-page="home"] .g6-tabs button { padding: 8px 6px; font-size: 12.5px; }
+}
+@media (max-width: 360px) {
+  body[data-game="gta-6"][data-page="home"] .g6-spec dd b { font-size: 14px; }
+  body[data-game="gta-6"][data-page="home"] .g6-tabs button { padding: 8px 5px; font-size: 12px; }
+}
