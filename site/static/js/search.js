@@ -12,10 +12,31 @@
 (function () {
   "use strict";
 
-  var INDEX_URL = (function () {
-    var meta = document.querySelector('meta[name="search-index"]');
-    return (meta && meta.getAttribute("content")) || "/assets/data/search.json";
-  })();
+  function indexCandidates() {
+    var list = [];
+    try {
+      var meta = document.querySelector('meta[name="search-index"]');
+      if (meta && meta.getAttribute("content")) list.push(meta.getAttribute("content"));
+    } catch (error) {}
+    /* 074-E: GitHub Pages 의 /ko/ · /codes/ 같은 하위 경로에서도 색인을 찾도록
+       이 스크립트(search.js) 자신의 실제 주소에서 배포 루트를 되짚어 후보를 만듭니다.
+       (예: /assets/js/search.js → /assets/data/search.json, /repo/assets/js/… → /repo/assets/data/… ) */
+    try {
+      var scripts = document.querySelectorAll('script[src*="assets/js/search.js"]');
+      for (var i = 0; i < scripts.length; i += 1) {
+        var src = String(scripts[i].getAttribute("src") || "").split("?")[0].split("#")[0];
+        var at = src.indexOf("assets/js/search.js");
+        if (at !== -1) list.push(src.slice(0, at) + "assets/data/search.json");
+      }
+    } catch (error) {}
+    list.push("assets/data/search.json");
+    list.push("/assets/data/search.json");
+    var out = [];
+    for (var j = 0; j < list.length; j += 1) {
+      if (list[j] && out.indexOf(list[j]) === -1) out.push(list[j]);
+    }
+    return out;
+  }
   var MAX_RESULTS = 10;
   var MAX_EXPANDED = 24; /* 070-A '더 보기' 상한 */
   var RECENT_KEY = "nexa:recent-search:v1";
@@ -516,27 +537,57 @@
     highlight: highlight, completionFor: completionFor, resultHtml: resultHtml,
     togglePinnedList: togglePinnedList, mergeRecent: mergeRecent, capRecent: capRecent,
     correctionFor: correctionFor, toggleFavList: toggleFavList, favHtml: favHtml,
+    viewState: viewState, panelVisibility: panelVisibility,
+    indexCandidates: indexCandidates, load: load,
     MAX_RESULTS: MAX_RESULTS, MAX_EXPANDED: MAX_EXPANDED
   };
+
+  /* 074-E 검색 패널 상태 — 로딩(loading)과 무결과(empty)는 같은 순간에 켜지지 않습니다. */
+  function viewState(flags) {
+    var loading = !!(flags && flags.loading);
+    var query = !!(flags && flags.query);
+    var count = Number((flags && flags.count) || 0);
+    var error = !!(flags && flags.error);
+    if (error) return "error";
+    if (loading) return "loading";
+    if (query && !count) return "empty";
+    if (query) return "results";
+    return "suggest";
+  }
+
+  function panelVisibility(state) {
+    return {
+      status: state === "loading" || state === "error",
+      empty: state === "empty",
+      list: state === "results" || state === "suggest"
+    };
+  }
 
   /* ---------------------------------------------------------------- 색인 로드 */
   function load() {
     if (cache) return Promise.resolve(cache);
     if (pending) return pending;
-    pending = fetch(INDEX_URL, { credentials: "same-origin" })
-      .then(function (response) {
-        if (!response.ok) throw new Error("HTTP " + response.status);
-        return response.json();
-      })
-      .then(function (payload) {
-        cache = payload.entries || [];
-        pending = null;
-        return cache;
-      })
-      .catch(function (error) {
-        pending = null;
-        throw error;
-      });
+    var urls = indexCandidates();
+    function attempt(i) {
+      if (i >= urls.length) return Promise.reject(new Error("search index unavailable"));
+      return fetch(urls[i], { credentials: "same-origin" })
+        .then(function (response) {
+          if (!response.ok) throw new Error("HTTP " + response.status);
+          return response.json();
+        })
+        .then(function (payload) {
+          cache = payload.entries || [];
+          return cache;
+        })
+        .catch(function () { return attempt(i + 1); });
+    }
+    pending = attempt(0).then(function (entries) {
+      pending = null;
+      return entries;
+    }, function (error) {
+      pending = null;
+      throw error;
+    });
     return pending;
   }
 
@@ -712,12 +763,17 @@
     if (!input || !panel || !list) return null;
 
     var popular = (root.getAttribute("data-popular") || "").split("|").filter(Boolean);
+    var popularGames = (root.getAttribute("data-popular-games") || "").split("|").filter(Boolean);
+    var popularTools = (root.getAttribute("data-popular-tools") || "").split("|").filter(Boolean);
+    var labelPopularGames = root.getAttribute("data-label-popular-games") || "";
+    var labelPopularTools = root.getAttribute("data-label-popular-tools") || "";
     var labelRecent = root.getAttribute("data-label-recent") || "";
     var labelPopular = root.getAttribute("data-label-popular") || "";
     var labelClear = root.getAttribute("data-label-clear") || "";
     var labelTip = root.getAttribute("data-label-tip") || "";
     var labelEmptySuggest = root.getAttribute("data-label-empty-suggest") || "";
     var labelLoadFailed = root.getAttribute("data-label-load-failed") || "";
+    var labelLoading = (status && status.textContent) ? String(status.textContent) : "";
     var labelMy = root.getAttribute("data-label-my") || "";
     var labelVisited = root.getAttribute("data-label-visited") || "";
     var labelRetry = root.getAttribute("data-label-retry") || "";
@@ -877,9 +933,61 @@
     }
 
     function groupLabel(entry) {
+      if (entry && entry.__group) return entry.__group;
       if (entry.kind === "action") return catLabels.action || "";
       if (entry.cat === "personal") return labelGroupMine;
       return labelGroupFeatured;
+    }
+
+    /* 074-E 검색어 입력 전 — '인기 게임 / 자주 쓰는 도구' 목록을 색인에서 만듭니다.
+       두 목록 데이터(data-popular-games|data-popular-tools)가 없으면 빈 배열을 돌려
+       부르는 쪽이 기존 기본 목록으로 물러납니다. */
+    function copyWithGroup(entry, group) {
+      var copy = {};
+      for (var key in entry) {
+        if (Object.prototype.hasOwnProperty.call(entry, key)) copy[key] = entry[key];
+      }
+      delete copy.__nx;
+      copy.__group = group;
+      return copy;
+    }
+    function suggestEntries(entries) {
+      var bySlug = {};
+      var byUrl = {};
+      (entries || []).forEach(function (entry) {
+        if (!entry) return;
+        if (entry.kind === "game" && entry.slug && !bySlug[entry.slug]) bySlug[entry.slug] = entry;
+        if (entry.url && !byUrl[entry.url]) byUrl[entry.url] = entry;
+      });
+      var out = [];
+      var seen = {};
+      popularGames.forEach(function (slug) {
+        var entry = bySlug[slug];
+        if (entry && !seen[entry.url]) {
+          seen[entry.url] = true;
+          out.push(copyWithGroup(entry, labelPopularGames));
+        }
+      });
+      popularTools.forEach(function (href) {
+        var entry = byUrl[href];
+        if (entry && !seen[entry.url]) {
+          seen[entry.url] = true;
+          out.push(copyWithGroup(entry, labelPopularTools));
+        }
+      });
+      return out;
+    }
+    function renderSuggest(entries) {
+      var list = suggestEntries(entries);
+      if (!list.length) {
+        /* 인기 목록을 만들 자료가 없으면 예전처럼 내 게임·빠른 이동으로 물러납니다. */
+        var personal = personalEntries(
+          readStoredList("nexa:favs:v1"), readStoredList("nexa:visited:v1"),
+          defaults(entries, lang), labelMy, labelVisited
+        );
+        list = withActions(personal, "").slice(0, 10);
+      }
+      render(list, "", false);
     }
     function renderList() {
       list.innerHTML = "";
@@ -916,6 +1024,7 @@
       lastQuery = query || "";
       current = entries;
       list.innerHTML = "";
+      /* 074-E: 로딩(status)과 무결과(empty)는 절대 같이 보이지 않습니다. */
       if (status) status.hidden = !isLoading;
       if (empty) {
         var showEmpty = !isLoading && entries.length === 0 && !!query;
@@ -998,14 +1107,11 @@
       syncUrl(query);
       if (!query) {
         correction = "";
+        /* 074-E: 입력 전에는 '인기 게임 / 자주 쓰는 도구'를 보여 줍니다. */
         load().then(function (entries) {
           if (input.value.trim()) return;
           renderChips(true);
-          var personal = personalEntries(
-            readStoredList("nexa:favs:v1"), readStoredList("nexa:visited:v1"),
-            defaults(entries, lang), labelMy, labelVisited
-          );
-          render(withActions(personal, "").slice(0, 10), "", false);
+          renderSuggest(entries);
         }).catch(function () {
           /* 색인 실패해도 빠른 이동은 바로 쓸 수 있게 */
           renderChips(true);
@@ -1018,8 +1124,12 @@
         renderResults(cache, query);
         return;
       }
-      if (status) status.hidden = false;
       if (empty) empty.hidden = true;
+      if (status) {
+        status.hidden = false;
+        status.setAttribute("role", "status");
+        status.textContent = labelLoading;
+      }
       /* 069-A 로딩 스켈레톤 — 결과 자리 높이를 미리 잡아 패널이 튀지 않습니다. */
       list.innerHTML = '<li class="quick-skeleton" aria-hidden="true"></li>' +
         '<li class="quick-skeleton" aria-hidden="true"></li>' +

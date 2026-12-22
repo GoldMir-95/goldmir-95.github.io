@@ -2220,8 +2220,9 @@ def run_ux_regressions() -> int:
         if needle not in style_css:
             problems.append(f"047-B style.css 누락: {needle}")
     build_src = (ROOT / "scripts" / "build.py").read_text(encoding="utf-8")
-    for needle in ("data-today-my-link", "hub.today.my_link", "hub.quick.sub",
-                   "hub.popular.sub", "hub.games.sub", "hub.tools.sub", "hub.today.sub"):
+    # 074-E: 홈 4섹션 압축으로 '오늘의 NEXA·추천 도구' 섹션이 빠져, 홈 쪽 지표를 새 구조로 바꿉니다.
+    for needle in ("HUB_POPULAR_TOOLS", "HUB_CATEGORY_TABS", "hub.home.tools_title",
+                   "hub.home.guides_title", "hub.card.release_info"):
         if needle not in build_src:
             problems.append(f"047-B build.py 누락: {needle}")
     today_src = (JS / "today.js").read_text(encoding="utf-8")
@@ -2516,18 +2517,17 @@ def run_home_v2_regressions() -> int:
     for code, html in (("ko", ko_html), ("en", en_html), ("zh-hant", zh_html)):
         if 'data-nx-lang-btn' not in html or 'data-nx-lang-menu' not in html:
             problems.append(f"/{code}/ 홈 언어 선택 드롭다운 마크업 누락")
-        if 'data-hub-flow="new"' not in html or 'data-onboard-prompt' not in html:
-            problems.append(f"/{code}/ 홈 V3 신규/재방문 흐름 또는 한 줄 온보딩 안내 누락")
+        # 074-E: 홈은 Header + 3섹션 — 슬림 헤더 · 다크 고정 · 카테고리 탭이 새 기준입니다.
+        if 'class="nx-top nh-top"' not in html or 'data-theme-fixed="dark"' not in html:
+            problems.append(f"/{code}/ 홈 56px 다크 슬림 헤더/고정 테마 누락")
+        if 'data-genre-filter="upcoming"' not in html:
+            problems.append(f"/{code}/ 홈 카테고리 필터 탭 누락")
         for emoji in ("⭐", "🎁", "📅", "✅", "🔥"):
             if emoji in html:
                 problems.append(f"/{code}/ 홈에 미교체 시스템 이모지({emoji}) 잔존")
         if code != "ko":
             if html.count('class="nx-lang-badge"') < 10:
                 problems.append(f"/{code}/ 홈 한국어 전용 도구 KR 배지 개수 부족")
-            if 'role="region"' not in html or 'role="dialog" aria-modal="true" aria-labelledby="onboard-title"' in html:
-                problems.append(f"/{code}/ 홈 온보딩이 비차단 region 이 아님")
-            if 'class="today-kr-note"' not in html:
-                problems.append(f"/{code}/ 홈 Today 영역 한국어 안내 문구 누락")
 
     # 4) 미확인(reported/verify) 리딤 코드가 오늘의 NEXA 공식 확인 코드 집계에 포함되지 않는지 확인
     m_today = re.search(r'<script type="application/json" data-today-data>(.*?)</script>', ko_html, re.S)
@@ -2728,18 +2728,22 @@ def run_home_v3_final_regressions() -> int:
 
     # 5) 빌드 산출물(3언어) 마크업 확인: 실제 기능 표기 · Undo · Back-to-top · Fold
     for code, expected_feat in (
-        # TFT 19.2 메타 갱신(040-041)에서 홈 TFT 카드 문구가 현재 덱 표기로 바뀐 데 맞춘 기대값 (044)
-        ("ko", ("증강 비교 · 챔피언 티어", "리딤 코드 · 캐릭터 도감", "캐릭터 도감 · 공략 가이드", "아이템 조합 · 19.2 메타 덱")),
-        ("en", ("Augment picker · Tier list", "Redeem codes · Characters", "Character codex · Guides", "Item recipes · Meta comps (19.2)")),
-        ("zh-hant", ("強化比較 · 英雄梯度", "兌換碼 · 角色圖鑑", "角色圖鑑 · 攻略指南", "裝備合成 · 19.2 陣容")),
+        # 074-E: 게임 카드에는 핵심 바로가기 칩(최대 3개)만 — 각 게임 mods 문구가 그대로 실립니다.
+        ("ko", ("증바람 3택 비교기", "캐릭터 도감 20명", "캐릭터 도감 50명", "아이템 조합 계산기")),
+        ("en", ("Mayhem picker", "20 characters", "50-character codex", "Item combine calculator")),
+        ("zh-hant", ("大亂鬥三選一", "角色 20 名", "50 名角色圖鑑", "裝備合成計算器")),
     ):
         html = (ROOT / "dist" / code / "index.html").read_text(encoding="utf-8")
         for feat in expected_feat:
             if feat not in html:
                 problems.append(f"/{code}/ 홈 카드 실제 기능 표기 누락: {feat}")
-        for marker in ('data-fav-undo-toast', 'data-back-top', 'data-fold-wrap="tools"', 'data-fold-wrap="roadmap"', 'data-fold-wrap="games"', 'hub-hero-shortcuts', 'data-cover-slot="silver-palace"', 'pop-meta-badges', 'pop-feat-chip', 'data-today-state="setup"', 'data-hero-my-unset="true"'):
+        # 074-E: Header + 3섹션 압축 마크업
+        for marker in ('data-theme-fixed="dark"', 'class="nh-card"', 'data-cover-slot="silver-palace"',
+                       'data-fav-toggle="lol"', 'data-genre-filter="upcoming"', 'class="nh-tool"',
+                       'class="nh-guide"', 'data-search-box', 'nh-slash', 'data-popular-games=',
+                       'data-popular-tools='):
             if marker not in html:
-                problems.append(f"/{code}/ 홈 V4(016-B/C) UX 마크업 누락: {marker}")
+                problems.append(f"/{code}/ 074-E 홈 마크업 누락: {marker}")
 
     # 6) 업무 016-B/016-C: 신규 방문자 및 단순 /my/ 방문(autoInit:true) 시 '남은 숙제 33' 대신 설정 유도 유지 →
     #    실제 MY 숙제 체크 또는 관심 게임 등록 시 즉시 개인화 + 히어로 MY 바로가기 unset 상태 전환
@@ -3074,7 +3078,7 @@ def run_feed_personalization() -> int:
         problems.append(f"신규 사용자 집계 오류: {s1}")
     if c1.eval('__els["favs-toggle"].disabled') is not True:
         problems.append("신규 사용자 favs-toggle 비활성화 누락")
-    if "/ko/#my-games" not in c1.eval('__els["favs-note"].innerHTML') or "/my/" not in c1.eval('__els["rail-fav"].innerHTML'):
+    if "/ko/#games" not in c1.eval('__els["favs-note"].innerHTML') or "/my/" not in c1.eval('__els["rail-fav"].innerHTML'):
         problems.append("신규 사용자 관심 게임 설정 유도 링크 누락")
     c1.eval('window.__NEXAFEED__.toggleFavs();')
     if c1.eval('window.__NEXAFEED__.getState().favOnly') is not False:
@@ -4241,6 +4245,272 @@ def run_oneflow_068e() -> int:
     return 0 if not problems else 1
 
 
+def run_home_dark_074e() -> int:
+    """074-E 홈 전면 리디자인 회귀 검증.
+
+    1) 검색 패널 로딩/무결과 상태 상호 배타 (검색 모달 버그 수정)
+    2) 검색어 입력 전 '인기 게임 / 자주 쓰는 도구' 노출 (헤더 검색창 + 모달)
+    3) 검색 색인 URL — 하위 경로에서 스크립트 주소 기준 상대 후보로도 로드
+    4) 카테고리 탭 '출시 예정' + 즐겨찾기(★) 우선 정렬
+    5) 빌드된 홈: Header + 3섹션 · 게임 14 · 도구 6 · 가이드 4 · 금지 문구 0 · 도구 4종 제외
+    """
+    problems: list[str] = []
+    search_src = (JS / "search.js").read_text(encoding="utf-8")
+
+    # --- 1) viewState / panelVisibility 순수 함수: 로딩과 무결과는 절대 같이 켜지지 않는다 ---
+    ctx = quickjs.Context()
+    ctx.eval(PRELUDE)
+    ctx.eval('document.querySelector = function () { return null; };')
+    ctx.eval(search_src)
+    for loading in (False, True):
+        for query in (False, True):
+            for count in (0, 3):
+                for error in (False, True):
+                    flags = {"loading": loading, "query": query, "count": count, "error": error}
+                    state = ctx.eval(f"__MIRSEARCH__.viewState({json.dumps(flags)})")
+                    vis = json.loads(ctx.eval(
+                        f"JSON.stringify(__MIRSEARCH__.panelVisibility({json.dumps(state)}))"))
+                    if vis["status"] and vis["empty"]:
+                        problems.append(f"viewState({flags}) = {state}: status·empty 동시 노출")
+                    if state == "loading" and (not vis["status"] or vis["empty"]):
+                        problems.append(f"로딩 상태 표시 오류: {vis}")
+                    if state == "empty" and (not vis["empty"] or vis["status"]):
+                        problems.append(f"무결과 상태 표시 오류: {vis}")
+
+    # --- 2) 입력 전 인기 게임/자주 쓰는 도구 + 로딩 중 무결과 숨김 ---
+    entries = [
+        {"kind": "game", "lang": "ko", "slug": "lol", "cat": "game", "title": "리그 오브 레전드",
+         "sub": "증강 비교", "url": "/lol/", "badge": "게임", "keys": "롤 lol"},
+        {"kind": "game", "lang": "ko", "slug": "silver-palace", "cat": "game", "title": "실버 팰리스",
+         "sub": "캐릭터 도감", "url": "/silver-palace/", "badge": "게임", "keys": "실팰"},
+        {"kind": "tool", "lang": "ko", "slug": "lol", "cat": "tool", "title": "증바람 3택 비교기",
+         "sub": "리그 오브 레전드", "url": "/lol/#tab-mayhem", "badge": "도구", "keys": "증바람 롤"},
+    ]
+    setup = f"""
+    {PRELUDE}
+    document.documentElement.getAttribute = function () {{ return "ko"; }};
+    setTimeout = function (fn) {{ fn(); return 1; }};
+    clearTimeout = function () {{}};
+    window.fetch = function () {{
+      return Promise.resolve({{ ok: true, json: function () {{ return Promise.resolve({{ entries: ENTRY_DATA }}); }} }});
+    }};
+    var ENTRY_DATA = {json.dumps(entries, ensure_ascii=False)};
+    var input = __mkEl("q", ""); input.tagName = "INPUT";
+    var panel = __mkEl("panel", ""); panel.hidden = true;
+    var list = __mkEl("list", "");
+    var chips = __mkEl("chips", ""); chips.hidden = true;
+    var status = __mkEl("status", ""); status.hidden = true; status.textContent = "검색 목록을 불러오는 중…";
+    var empty = __mkEl("empty", ""); empty.hidden = true; empty.textContent = "일치하는 게임·페이지가 없습니다.";
+    var clearBtn = __mkEl("clear", ""); clearBtn.hidden = true;
+    var filters = __mkEl("filters", ""); filters.hidden = true;
+    var root = __mkEl("root", "");
+    root.getAttribute = function (k) {{
+      if (k === "data-popular") return "롤 증바람";
+      if (k === "data-popular-games") return "silver-palace|lol";
+      if (k === "data-popular-tools") return "/lol/#tab-mayhem";
+      if (k === "data-label-popular-games") return "인기 게임";
+      if (k === "data-label-popular-tools") return "자주 쓰는 도구";
+      if (k === "data-label-recent") return "최근 검색어";
+      if (k === "data-label-popular") return "인기 검색어";
+      if (k === "data-label-clear") return "전체 지우기";
+      if (k === "data-label-tip") return "초성도 됩니다";
+      return null;
+    }};
+    root.contains = function () {{ return true; }};
+    root.querySelector = function (sel) {{
+      return {{"[data-search-input]": input, "[data-search-panel]": panel, "[data-search-results]": list,
+        "[data-search-chips]": chips, "[data-search-status]": status, "[data-search-empty]": empty,
+        "[data-search-clear]": clearBtn, "[data-search-filters]": filters}}[sel] || null;
+    }};
+    document.querySelectorAll = function (sel) {{ return sel === "[data-search-box]" ? [root] : []; }};
+    """
+    ctx2 = quickjs.Context()
+    ctx2.eval(setup)
+    ctx2.eval(search_src)
+    for _ in range(30):
+        if not ctx2.execute_pending_job():
+            break
+    ctx2.eval("input.value = ''; input._h.focus();")
+    for _ in range(30):
+        if not ctx2.execute_pending_job():
+            break
+    heads = json.loads(ctx2.eval("JSON.stringify(list.children.filter(function(c){return c.className==='quick-group-head'}).map(function(c){return c.textContent}))"))
+    if heads != ["인기 게임", "자주 쓰는 도구"]:
+        problems.append(f"빈 검색어 그룹 제목 오류: {heads}")
+    titles = ctx2.eval("JSON.stringify(list.children.map(function(c){return c.innerHTML || ''}).join('·'))")
+    for needle in ("실버 팰리스", "리그 오브 레전드", "증바람 3택 비교기"):
+        if needle not in (titles or ""):
+            problems.append(f"빈 검색어 인기 목록에 '{needle}' 없음")
+    if ctx2.eval("status.hidden") is not True or ctx2.eval("empty.hidden") is not True:
+        problems.append(f"빈 검색어 결과에서 로딩/무결과가 켜짐: status={ctx2.eval('status.hidden')} empty={ctx2.eval('empty.hidden')}")
+    # 인기 게임은 data-popular-games 순서(실버 팰리스 → 리그 오브 레전드)를 지킨다
+    idx_silver = (titles or "").find("실버 팰리스")
+    idx_lol = (titles or "").find("리그 오브 레전드")
+    if not (0 <= idx_silver <= idx_lol):
+        problems.append("인기 게임 정렬 순서가 data-popular-games 와 다름")
+
+    # 로딩 중(색인이 아직 안 옴) — 로딩만 보이고 무결과는 숨김
+    ctx3 = quickjs.Context()
+    ctx3.eval(setup.replace(
+        "window.fetch = function () {\n      return Promise.resolve({ ok: true, json: function () { return Promise.resolve({ entries: ENTRY_DATA }); } });\n    };",
+        "window.fetch = function () { return new Promise(function () {}); };"))
+    ctx3.eval(search_src)
+    ctx3.eval("input.value = '원신'; input._h.input();")
+    if ctx3.eval("status.hidden") is not False or ctx3.eval("empty.hidden") is not True:
+        problems.append(f"로딩 중 상태 오류: status.hidden={ctx3.eval('status.hidden')} empty.hidden={ctx3.eval('empty.hidden')}")
+
+    # --- 3) 검색 색인 URL — 메타가 없고 하위 경로에서도 스크립트 주소 기준 후보로 로드 ---
+    ctx4 = quickjs.Context()
+    ctx4.eval(r"""
+    var window = globalThis;
+    window.localStorage = { getItem: function () { return null; }, setItem: function () {} };
+    var __fetchUrls = [];
+    window.fetch = function (url) {
+      __fetchUrls.push(url);
+      if (__fetchUrls.length === 1) {
+        return Promise.resolve({ ok: false, status: 404, json: function () { return Promise.resolve({}); } });
+      }
+      return Promise.resolve({ ok: true, json: function () { return Promise.resolve({ entries: [] }); } });
+    };
+    var document = {
+      documentElement: { getAttribute: function () { return "ko"; } },
+      querySelector: function () { return null; },
+      querySelectorAll: function (sel) {
+        if (sel.indexOf("script") === 0) return [{ getAttribute: function () { return "/goldmir-95.github.io/assets/js/search.js?v=1"; } }];
+        return [];
+      },
+      addEventListener: function () {}
+    };
+    """)
+    ctx4.eval(search_src)
+    cands = json.loads(ctx4.eval("JSON.stringify(__MIRSEARCH__.indexCandidates())"))
+    if not any(c.endswith("/goldmir-95.github.io/assets/data/search.json") for c in cands):
+        problems.append(f"하위 경로 색인 후보 없음: {cands}")
+    if "/assets/data/search.json" not in cands:
+        problems.append(f"루트 기준 색인 후보 없음: {cands}")
+    ctx4.eval("__MIRSEARCH__.load().then(function(){}).catch(function(){});")
+    for _ in range(30):
+        if not ctx4.execute_pending_job():
+            break
+    urls = json.loads(ctx4.eval("JSON.stringify(__fetchUrls)"))
+    if len(urls) < 2 or not urls[0].startswith("/goldmir-95.github.io/assets/data/") \
+            or urls[1] not in cands:
+        problems.append(f"색인 후보 순차 재시도 실패: {urls}")
+
+    # --- 4) genre.js: '출시 예정' 탭 + 즐겨찾기 우선 정렬 ---
+    genre_src = (JS / "genre.js").read_text(encoding="utf-8")
+    ctx5 = quickjs.Context()
+    ctx5.eval(r"""
+    var window = globalThis;
+    var __store = { "nexa:favs:v1": JSON.stringify([{ slug: "zzz-fav", name: "즐겨찾기", url: "/zzz/" }]) };
+    window.localStorage = {
+      getItem: function (k) { return __store[k] === undefined ? null : __store[k]; },
+      setItem: function (k, v) { __store[k] = String(v); }
+    };
+    window.addEventListener = function () {};
+    function __card(slug, genre, state, idx) {
+      return {
+        hidden: false, _a: { "data-slug": slug, "data-genre": genre, "data-state": state, "data-sort-idx": String(idx) },
+        getAttribute: function (k) { return this._a[k] === undefined ? null : this._a[k]; },
+        setAttribute: function (k, v) { this._a[k] = String(v); }
+      };
+    }
+    var __cards = [__card("a-game", "rpg", "live", 0), __card("b-game", "roguelike", "live", 1),
+                   __card("c-upcoming", "roguelike", "upcoming", 2), __card("zzz-fav", "shooter", "live", 3)];
+    function __tab(g) { return { _a: { "data-genre-filter": g, "aria-selected": "false" }, _h: {},
+      getAttribute: function (k) { return this._a[k]; }, setAttribute: function (k, v) { this._a[k] = String(v); },
+      addEventListener: function (t, fn) { this._h[t] = fn; }, click: function () { if (this._h.click) this._h.click(); },
+      scrollIntoView: function () {} }; }
+    var __tabs = [__tab("all"), __tab("rpg"), __tab("upcoming")];
+    __tabs[0]._a["aria-selected"] = "true";
+    var __order = [];
+    var __wrap = { appendChild: function (c) { __order.push(c.getAttribute("data-slug")); } };
+    var document = {
+      documentElement: { getAttribute: function () { return "ko"; } },
+      createElement: function () { return { setAttribute: function(){}, parentNode: null }; },
+      querySelector: function (sel) { if (sel === "[data-genre-blocks]") return __wrap; return null; },
+      querySelectorAll: function (sel) {
+        if (sel === "[data-genre-filter]") return __tabs;
+        if (sel === "[data-genre-card]") return __cards;
+        return [];
+      },
+      addEventListener: function () {}
+    };
+    """)
+    ctx5.eval(genre_src)
+    order = json.loads(ctx5.eval("JSON.stringify(__order.length ? __order : __cards.map(function(c){return c.getAttribute('data-slug')}) )"))
+    if not order or order[0] != "zzz-fav":
+        problems.append(f"즐겨찾기 우선 정렬 실패: {order}")
+    ctx5.eval("__tabs[2].click()")
+    shown = json.loads(ctx5.eval("JSON.stringify(__cards.filter(function(c){return !c.hidden}).map(function(c){return c.getAttribute('data-slug')}))"))
+    if shown != ["c-upcoming"]:
+        problems.append(f"'출시 예정' 탭 결과 오류: {shown}")
+
+    # --- 5) 빌드된 홈 HTML — 3언어 ---
+    for code, gone_cta in (("ko", "출시 정보 보기"), ("en", "Release info"), ("zh-hant", "上市資訊")):
+        html_path = ROOT / "dist" / code / "index.html"
+        if not html_path.exists():
+            problems.append(f"/{code}/ dist/index.html 없음 — build.py 먼저 실행")
+            continue
+        html = html_path.read_text(encoding="utf-8")
+        if 'class="nx-top nh-top"' not in html or 'data-theme-fixed="dark"' not in html:
+            problems.append(f"/{code}/ 56px 슬림 다크 헤더 누락")
+        nav_n = html.count('class="nh-nav-link')
+        if nav_n != 3:
+            problems.append(f"/{code}/ 핵심 메뉴 3개(nh-nav-link) 개수 오류: {nav_n}")
+        if 'class="nh-slash"' not in html:
+            problems.append(f"/{code}/ 검색 단축키 '/' 표시 누락")
+        sec_n = html.count('class="nh-sec nh-')
+        if sec_n != 3:
+            problems.append(f"/{code}/ 홈 섹션 {sec_n}개 (기대 3)")
+        for anchor in ('id="games"', 'id="tools"', 'id="guides"'):
+            if anchor not in html:
+                problems.append(f"/{code}/ 섹션 {anchor} 없음")
+        for gone in ('id="platform"', 'id="roadmap"', 'id="today"', 'id="popular"', 'id="fresh"', 'id="quick-tools"', 'id="my-games"'):
+            if gone in html:
+                problems.append(f"/{code}/ 지운 섹션 {gone} 잔존")
+        card_n = html.count('class="nh-card"')
+        tool_n = html.count('class="nh-tool"')
+        guide_n = html.count('class="nh-guide"')
+        if card_n != 14:
+            problems.append(f"/{code}/ 게임 카드 {card_n}개 (기대 14)")
+        if tool_n != 6:
+            problems.append(f"/{code}/ 인기 도구 {tool_n}개 (기대 6)")
+        if guide_n != 4:
+            problems.append(f"/{code}/ 최신 가이드 {guide_n}개 (기대 4)")
+        for slug in ("codes", "calendar", "my", "feed"):
+            if f'data-slug="{slug}"' in html:
+                problems.append(f"/{code}/ 플랫폼 도구 {slug} 가 게임 목록에 남음")
+        for banned in ("게임을 바꿔도 같은 자리", "데이터 연동 완료", "게임 상태", "state-chip"):
+            if banned in html:
+                problems.append(f"/{code}/ 금지 문구/마크업 '{banned}' 잔존")
+        soon_n = html.count('class="nh-soon"')
+        if soon_n != 3:
+            problems.append(f"/{code}/ '예정' 뱃지 {soon_n}개 (기대 3)")
+        for slug in ("palworld-mobile", "dednet"):
+            m = re.search(r'<article class="nh-card"[^>]*data-slug="' + slug + r'".*?</article>', html, re.S)
+            if not m:
+                problems.append(f"/{code}/ {slug} 카드 없음")
+                continue
+            body = m.group(0)
+            if 'class="nh-chip"' in body or body.count('class="nh-cta"') != 1 or gone_cta not in body:
+                problems.append(f"/{code}/ {slug} 출시 예정 카드가 버튼 1개만 남기는 규칙과 다름")
+        if 'data-popular-games=' not in html or 'data-popular-tools=' not in html:
+            problems.append(f"/{code}/ 검색창 인기 게임/자주 쓰는 도구 데이터 속성 누락")
+        if html.count('data-popular-games=') < 2:
+            problems.append(f"/{code}/ 헤더 검색창·검색 모달 모두에 인기 목록 속성이 있어야 함")
+        # 게임 카드 내부 텍스트 제한 — 카드 안에 상태/요약 본문이 없다
+        card0 = re.search(r'<article class="nh-card".*?</article>', html, re.S)
+        if card0 and ("nh-card-summary" in card0.group(0) or "nh-release" in card0.group(0)):
+            problems.append(f"/{code}/ 게임 카드에 요약/출시 문장이 남음")
+
+    print(f"[js] 074-E 홈 다크 리디자인 — 검색 상태 배타·인기 목록·색인 경로·즐겨찾기 우선·4섹션 마크업 "
+          f"{'OK' if not problems else '오류'}")
+    for problem in problems:
+        print(f"[js] 실패: {problem}", file=sys.stderr)
+    return 0 if not problems else 1
+
+
 def main() -> int:
     codes = [
         run_calculator(), run_characters_filter(), run_map_filter(), run_search_filter(),
@@ -4253,7 +4523,7 @@ def main() -> int:
         run_lol_tft_item_names_024a(), run_personal_patterns_045a(), run_arc_hub_050(),
         run_lol_hub_052a(),
         run_guide_hubs_052b(), run_guide_hubs_060d(),
-        run_oneflow_068e(),
+        run_oneflow_068e(), run_home_dark_074e(),
     ]
     if any(codes):
         print("[js] 일부 테스트 실패", file=sys.stderr)

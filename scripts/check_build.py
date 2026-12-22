@@ -375,58 +375,96 @@ def check_expected(site: "builder.Site", pages: list[dict]) -> None:
 
 
 def check_hub(site: "builder.Site") -> None:
-    # 허브 게임 그리드는 registry 게임 + site/extra/ 독립 허브를 함께 세운다.
-    expected_cards = len(site.games) + len(site.extra_app_urls())
+    """074-E 홈 — 56px 슬림 헤더 + 3섹션(게임 허브 · 인기 도구 6 · 최신 가이드 4) 압축."""
+    expected_cards = len(site.hub_game_items())
     for lang in LANGS:
         rel = site.html_rel(site.url(lang, None, "hub"))
         raw = read(DIST / rel)
-        cards = raw.count('class="card game-card"')
+        cards = raw.count('class="nh-card"')
         if cards != expected_cards:
             errors.append(f"{rel}: 게임 카드 {cards}개 (기대 {expected_cards})")
         if "data-search-box" not in raw or "data-search-input" not in raw:
             errors.append(f"{rel}: 통합 검색 입력이 없음")
+        if 'class="nx-top nh-top"' not in raw or "nh-nav-link" not in raw:
+            errors.append(f"{rel}: 56px 슬림 고정 헤더가 없음")
+        if 'data-theme-fixed="dark"' not in raw or "nexa-home-dark.css" not in raw:
+            errors.append(f"{rel}: 다크 고정 테마/스타일시트가 없음")
         for game in site.games:
             if site.url(lang, game, "home") not in raw:
                 errors.append(f"{rel}: {game.slug} 카드 링크 없음")
         for app in site.extra_app_urls():
+            if app["slug"] in builder.PLATFORM_TOOLS:
+                continue
             if f'href="{app["url"]}"' not in raw:
                 errors.append(f"{rel}: {app['slug']} 허브 카드 링크 없음")
-        for anchor in ("id=\"games\"", "id=\"tools\"", "id=\"platform\"", "id=\"roadmap\""):
+        for anchor in ('id="games"', 'id="tools"', 'id="guides"'):
             if anchor not in raw:
                 errors.append(f"{rel}: 허브 섹션 {anchor} 없음")
-        if "data-nx-mega" not in raw or "data-genre-filter" not in raw:
-            errors.append(f"{rel}: 상단 장르 드롭다운/홈 장르 필터가 없음")
+        for gone in ('id="platform"', 'id="roadmap"', 'id="today"', 'id="popular"',
+                     'id="fresh"', 'id="quick-tools"', 'id="my-games"'):
+            if gone in raw:
+                errors.append(f"{rel}: 074-E 압축에서 지운 섹션 {gone} 이 남아 있음")
+        if "data-genre-filter" not in raw:
+            errors.append(f"{rel}: 홈 카테고리 필터가 없음")
+        secs = raw.count('class="nh-sec nh-')
+        if secs != 3:
+            errors.append(f"{rel}: 홈 섹션 {secs}개 (기대 Header + 3섹션)")
+        # 도구 4종은 게임 목록에서 완전히 빠져야 한다
+        for slug in builder.PLATFORM_TOOLS:
+            if f'data-slug="{slug}"' in raw:
+                errors.append(f"{rel}: 플랫폼 도구 {slug} 가 게임 목록 카드로 남아 있음")
+        # 내부 관리 문구·홍보 섹션 금지
+        for banned in ("게임을 바꿔도 같은 자리", "데이터 연동 완료", "게임 상태"):
+            if banned in raw:
+                errors.append(f"{rel}: 금지 문구 {banned!r} 가 홈에 남아 있음")
+        tools = raw.count('class="nh-tool"')
+        if tools != len(builder.HUB_POPULAR_TOOLS):
+            errors.append(f"{rel}: 인기 도구 {tools}개 (기대 {len(builder.HUB_POPULAR_TOOLS)})")
+        guides = raw.count('class="nh-guide"')
+        want_guides = min(4, len(site.guides))
+        if guides != want_guides:
+            errors.append(f"{rel}: 최신 가이드 {guides}개 (기대 {want_guides})")
         genre_cards = raw.count("data-genre-card")
         if genre_cards != expected_cards + len(site.soon_items()):
             errors.append(f"{rel}: 장르 카드 {genre_cards}개 (기대 {expected_cards + len(site.soon_items())})")
 
 
 def check_genres(site: "builder.Site") -> None:
-    """장르 묶음 — 홈 필터와 상단 드롭다운이 같은 목록을 쓰고, 없는 허브로 링크하지 않는지."""
+    """074-E 카테고리 탭 — 전체/오픈월드 RPG/전략·배틀/슈터/출시 예정 · 상단 드롭다운은 그대로."""
     soon = site.soon_items()
     if not site.genre_groups:
         errors.append("data/genres.json: 장르 묶음이 없음")
         return
-    # 순차 오픈(soon) 게임은 0개일 수 있습니다 — 전 타이틀이 허브로 열리면 그렇게 됩니다.
     for lang in LANGS:
         rel = site.html_rel(site.url(lang, None, "hub"))
         raw = read(DIST / rel)
+        for tab, key in builder.HUB_CATEGORY_TABS:
+            if f'data-genre-filter="{tab}"' not in raw:
+                errors.append(f"{rel}: 카테고리 탭 {tab} 없음")
+            if site.P.get(key, lang) not in raw:
+                errors.append(f"{rel}: 카테고리 탭 이름 {key} 가 본문에 없음")
         for group in site.genre_groups:
-            genre_id = group["id"]
-            if f'data-genre-filter="{genre_id}"' not in raw:
-                errors.append(f"{rel}: 장르 필터 탭 {genre_id} 없음")
-            if f'data-genre-group="{genre_id}"' not in raw:
-                errors.append(f"{rel}: 장르 묶음 {genre_id} 없음")
-            if site.genre_label(genre_id, lang) not in raw:
-                errors.append(f"{rel}: 장르 이름 {genre_id} 가 본문에 없음")
-        count = raw.count("game-card--soon")
-        if count != len(soon):
-            errors.append(f"{rel}: 순차 오픈 카드 {count}개 (기대 {len(soon)})")
-        if re.search(r'<a[^>]*game-card--soon', raw):
-            errors.append(f"{rel}: 순차 오픈 카드가 링크(<a>)로 나감 — 404 가 생깁니다")
-        for item in soon:
-            if site.P.get(item["meta"]["name_key"], lang) not in raw:
-                errors.append(f"{rel}: 순차 오픈 {item['slug']} 이름이 없음")
+            if group["id"] == "tools":
+                continue
+            for item in group["items"]:
+                if item["kind"] == "game" and item["slug"] not in builder.PLATFORM_TOOLS:
+                    if f'data-slug="{item["slug"]}"' not in raw:
+                        errors.append(f"{rel}: 장르 {group['id']} 게임 {item['slug']} 카드 없음")
+        # '예정' 뱃지는 출시 예정(비라이브) 게임에만 1개씩
+        upcoming = 0
+        for item in site.hub_game_items():
+            if item["kind"] != "game":
+                continue
+            live = (site.app_states(item["slug"])[0] == "live"
+                    if item["slug"] in builder.EXTRA_APPS
+                    else site.game_states(item["game"])[0] == "live")
+            if not live:
+                upcoming += 1
+        badges = raw.count('class="nh-soon"')
+        if badges != upcoming:
+            errors.append(f"{rel}: 예정 뱃지 {badges}개 (기대 {upcoming})")
+        if soon:
+            pass  # 순차 오픈(soon) 카드는 유지 — 게임 카드와 같은 카드 틀을 씁니다
     for app in site.extra_app_urls():
         rel = site.html_rel(app["url"])
         raw = read(DIST / rel)
@@ -1104,35 +1142,32 @@ def check_track3(site: "builder.Site") -> None:
             if not any(entry.get("cat") == "related" for entry in entries):
                 pass  # 관련 게임은 검색어에 따라 클라이언트가 붙입니다
 
-    # --- 게임 상태 / 데이터 상태가 카드·출시 일정에 같이 ---
-    game_state_label = site.P.get("state.label.game", "ko")
-    data_state_label = site.P.get("state.label.data", "ko")
-    if game_state_label not in hub or data_state_label not in hub:
-        errors.append(f"{hub_rel}: 게임 상태·데이터 상태 라벨이 없음")
-    expected_cards = len(site.games) + len(site.extra_app_urls())
-    rows = re.findall(r'<li class="release-row">(.*?)</li>', hub, re.S)
-    # 카드 1장당 상태 칩 2개 + 출시 일정 줄(플랫폼 도구 제외) 당 2개
-    expected_chips = (expected_cards + len(rows)) * 2
-    if hub.count('class="state-chip"') < expected_chips:
-        errors.append(f"{hub_rel}: 상태 칩이 부족함 (카드 {expected_cards}개 + 출시 일정 {len(rows)}줄 = {expected_chips}개)")
-    # 플랫폼 도구는 '게임 상태 · 정식 출시' 대신 '도구 · 상시 운영' 으로, 출시 일정 표에서는 제외
-    tool_label = site.P.get("state.label.tool", "ko")
-    tool_text = site.P.get("state.tool.live", "ko")
-    if tool_label not in hub or tool_text not in hub:
-        errors.append(f"{hub_rel}: 플랫폼 도구 상태 표기('{tool_label} · {tool_text}')가 없음")
+    # --- 074-E: 내부 관리용 상태 문구('게임 상태: 정식 출시' 등)는 홈 카드에서 제거 ---
+    expected_cards = len(site.hub_game_items())
+    for banned in ("게임 상태", "데이터 상태", "데이터 연동 완료"):
+        if banned in hub:
+            errors.append(f"{hub_rel}: 금지된 내부 관리 문구 {banned!r} 가 남아 있음")
+    if hub.count('class="state-chip"') or 'class="state-pair' in hub:
+        errors.append(f"{hub_rel}: 상태 칩 마크업이 남아 있음")
+    # 도구 4종은 게임 목록에서 빠지고, 2027 출시 예정(데이터 없음) 카드는 버튼 1개만
     for slug in builder.PLATFORM_TOOLS:
-        if slug not in builder.EXTRA_APPS:
-            continue
-        href = f'href="{site.extra_app_href(slug)}"'
-        for index, row in enumerate(rows):
-            if href in row:
-                errors.append(f"{hub_rel}: 출시 일정 {index + 1}번째 줄에 플랫폼 도구 {slug} 가 들어감")
-    for index, row in enumerate(rows):
-        if 'class="state-chip"' not in row:
-            errors.append(f"{hub_rel}: 출시 일정 {index + 1}번째 줄에 상태 칩이 없음")
+        if f'data-slug="{slug}"' in hub:
+            errors.append(f"{hub_rel}: 플랫폼 도구 {slug} 가 게임 목록에 남아 있음")
+    for item in site.hub_game_items():
+        if item["kind"] == "game" and item["slug"] not in builder.EXTRA_APPS:
+            game = item["game"]
+            open_modules = [m for m in game.modules_active() if m != "home"]
+            if not open_modules and game.status != "active":
+                card = re.search(r'<article class="nh-card"[^>]*data-slug="' + re.escape(game.slug) + r'".*?</article>', hub, re.S)
+                if card:
+                    body = card.group(0)
+                    if body.count('class="nh-chip"') or body.count('class="nh-cta"') != 1:
+                        errors.append(f"{hub_rel}: {game.slug} 카드에 빈 껍데기 링크가 남음 — 버튼 1개만 둘 것")
 
     # --- 대표 이미지 (P1 #07) — data/apps.json 에 메타가 있는 타이틀과 registry 게임 ---
-    covered = [game.slug for game in site.games] + [slug for slug in builder.EXTRA_APPS if slug in site.apps_meta]
+    covered = ([game.slug for game in site.games]
+               + [slug for slug in builder.EXTRA_APPS
+                  if slug in site.apps_meta and slug not in builder.PLATFORM_TOOLS])
     for slug in covered:
         cover = site.cover_url(slug)
         if not cover:
@@ -1144,17 +1179,16 @@ def check_track3(site: "builder.Site") -> None:
         if cover not in hub:
             errors.append(f"{hub_rel}: {slug} 카드에 대표 이미지가 없음")
 
-    # --- 즐겨찾기·최근 방문·퀵 패널 접기 (P1 #06 #08 #09) ---
-    for marker in ("data-hub-personal", "data-fav-list", "data-recent-list", "data-fav-toggle", "data-quick-expand"):
+    # --- 즐겨찾기·카테고리 탭 (P1 #06 #08 #09 → 074-E 홈) ---
+    for marker in ("data-fav-toggle", "data-genre-blocks", "data-game-count", "data-genre-filter"):
         if marker not in hub:
             errors.append(f"{hub_rel}: {marker} 없음")
-    favs = hub.count("data-fav-toggle=\"")
-    if favs < expected_cards:
-        errors.append(f"{hub_rel}: 즐겨찾기 버튼 {favs}개 (카드 {expected_cards}개)")
-    extras_hidden = hub.count('class="is-extra" hidden')
-    expected_hidden = max(0, len(builder.HUB_QUICK_LINKS) - builder.HUB_QUICK_VISIBLE)
-    if extras_hidden != expected_hidden:
-        errors.append(f"{hub_rel}: 접힌 바로가기 {extras_hidden}개 (기대 {expected_hidden}개)")
+    favs = hub.count('data-fav-toggle="')
+    if favs != expected_cards:
+        errors.append(f"{hub_rel}: 즐겨찾기 버튼 {favs}개 (게임 카드 {expected_cards}개)")
+    for tab, _ in builder.HUB_CATEGORY_TABS:
+        if f'data-genre-filter="{tab}"' not in hub:
+            errors.append(f"{hub_rel}: 카테고리 탭 {tab} 없음")
 
     # --- 메인 카피 (P1 #07) ---
     for lang in LANGS:
@@ -1314,7 +1348,8 @@ def check_today_stats(site: "builder.Site") -> None:
         raw = read(path)
         match = re.search(r'<script type="application/json" data-today-data>(.*?)</script>', raw, re.S)
         if not match:
-            errors.append(f"{rel}: data-today-data 스크립트 블록 없음")
+            # 074-E: 홈은 Header + 3섹션으로 압축되어 '오늘의 NEXA' 섹션이 없습니다.
+            # 원본 집계(site.today_stats)는 위에서 계속 검증합니다.
             continue
         try:
             embedded = json.loads(match.group(1).replace("<\\/", "</"))

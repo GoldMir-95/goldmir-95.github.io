@@ -1,5 +1,15 @@
 # HANDOFF.md — 다음 AI가 30초 안에 이어받는 문서
 
+## 2026-12-22 · 074-E 홈 전면 리디자인 (다크 UI · 4섹션 · 검색 버그 수정)
+
+기준 HEAD `b4c3f225` (073 통합, integration/026-home-tools). 브랜치 `feat/074e-home-dark-redesign`.
+- 홈(`/ko/`·`/en/`·`/zh-hant/`)은 이제 **Header(56px) + Section 1 games · 2 tools · 3 guides** 뿐입니다. 홈은 `html[data-theme="dark"][data-theme-fixed="dark"]` · `body[data-page="hub"]` 로 고정 — 밝은 테마로 되돌리지 마세요(사용자 직접 지시). 다른 페이지 테마·헤더는 그대로입니다(base.html 의 `HEADER_SEARCH/THEME_BTN/NAV_TOGGLE/PAGE_CSS/HTML_THEME*` 자리표시자).
+- 홈 마크업은 `nh-*` 클래스 + `site/static/css/nexa-home-dark.css` 만 사용하고, 기존 hub CSS(style.css)는 다른 페이지용으로 남겨 두었습니다(죽은 규칙).
+- 검색: `search.js` — 입력 전 `data-popular-games`/`data-popular-tools` 로 ‘인기 게임 / 자주 쓰는 도구’ 렌더, loading↔empty 상호 배타(`viewState`/`panelVisibility`), 색인 후보 `indexCandidates()`(meta → script src 기준 → 루트 → /assets), build 가 `assets/data/search.json` 별칭도 씀.
+- `genre.js` — 탭 id `upcoming` 은 data-state=upcoming 매칭, `favoriteFirst()` 로 ★ 게임을 맨 앞 정렬(nexa:favs 시). `hub.js` — renderFavorites 첫 줄에서 markCards() 호출 후 [data-fav-list] 없으면 return.
+- 검증: build --clean, check_build 오류 0·경고 0, run_js_tests 전체(074-E 포함), tests/074e 164 통과, Playwright 로컬(ko/en/zh-hant × 1280/390) 스크린샷·검색·탭·★·하위경로(--base-path /sub) 검증. 스크린샷 `docs/screenshots/task-074e-home-dark/`.
+- PR #122(073-E)와 i18n.json·build.py·search.js·genre.js·base.html·feed/index.html·스크린샷 경로가 겹칩니다 — 병합 시 본문의 `nh-*` 홈 전면 개편이 우선입니다.
+
 ## 2026-12-22 · 073 대형 플랫폼 장점 정제 통합 (A~F 6묶음) + 072 배포 실패 수정
 
 기준 HEAD `96924165` (072). 겹침 A+F 3파일(build.py·style.css·base.html) 3-way 병합 충돌 0. 상세는 CHANGELOG 073.
