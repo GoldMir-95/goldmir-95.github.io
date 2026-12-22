@@ -1,5 +1,15 @@
 # CHANGELOG — NEXA 릴리스 이력
 
+## 2026-12-22 · 077 리딤코드 원클릭 자동입력 딥링크 (공식 교환 편의성)
+
+- 사용자 요청("복사 누르는 게 아니라 리딤 확인만 누르면 되도록")에 따라 `/codes/` 리딤 카드의 ‘공식 교환’을 **원클릭 자동입력**으로 개편.
+- **자동입력 지원(실제 페이지로 확인)**: 원신 `genshin.hoyoverse.com/ko/gift?code=…` · 스타레일 `hsr.hoyoverse.com/gift?code=…` · 실버 팰리스 `silverpalace.elementagames.com/special/gift/?code=…` — 카드 링크 `href` 자체에 `?code=<encodeURIComponent(code)>` 를 넣어 새 탭이 코드가 채워진 교환 페이지로 바로 열림. 라벨은 `바로 교환 ↗`(툴팁에 자동 입력 안내).
+- **미지원(게임 내 입력)**: 명조·포켓몬 챔피언스는 웹 교환 페이지가 없어 가짜 쿼리를 붙이지 않고, 기존 `게임 내 입력` 링크를 유지하면서 클릭 시 클립보드에 코드를 복사.
+- **클릭 동시 복사 + 1클릭 완료 토스트**: 공식 교환 클릭 순간 `navigator.clipboard.writeText` 로 코드를 조용히 복사(실패해도 링크 이동은 막지 않음)하고, 하단 토스트에 `✓ 사용 완료` / `되돌리기` 버튼을 띄워 체크박스를 찾지 않아도 1클릭으로 기록. 토스트는 기존 체크박스와 같은 저장 키(`nexa:codes:used`)·집계·`NexaSync` 경로를 그대로 사용.
+- **스타레일 링크 버그 수정**: 기존 `https://hsr.hoyoverse.com/ko/gift` 는 `/ko-kr/gift` → 404. 언어 경로 없는 `https://hsr.hoyoverse.com/gift` 로 교정(입력 방법·교환처 레일·FAQ·공용 데이터). 원신은 `/ko|/en|/zh-tw/gift` 모두 `?code=` 자동입력 확인, `/zh-hant/gift` 는 존재하지 않음.
+- 공용 데이터: `nexa-shared-data.js` `GAMES[*].redeemCodeParam`(지원 여부) + `NEXA_CODES.redeemUrl(game, code)` 추가. `/codes/` 문구는 페이지 `html[lang]` 기준 ko/en/zh-hant 표(현재 코드 센터는 ko 단일 허브).
+- 테스트: `tests/run_js_tests.py` 에 `run_redeem_deeplink_077` 추가, `tests/077/test_redeem_oneclick_077.py`(35) · `tests/077/e2e_redeem_077.py` Playwright 42(1280×800·390×844 오버플로 0·깨진 이미지 0·페이지 오류 0). 스크린샷 `work/deploy-077-shots/codes-ko-1280x800.jpg`·`codes-ko-390x844.jpg`.
+
 ## 2026-12-22 · 076 NEXA A안 「프리즘 넥서스」 로고 적용 (헤더·파비콘·앱 아이콘)
 
 - 사용자 승인("응 적용 후 배포")에 따라 확정된 A안 프리즘 넥서스 N 로고 세트를 사이트 전 페이지 헤더·파비콘·앱 아이콘에 적용.

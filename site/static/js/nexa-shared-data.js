@@ -18,13 +18,29 @@
   var VERIFIED_AT = "2026-12-21 16:00 KST";
   var USED_KEY = "nexa:codes:used";
 
+  /* redeemCodeParam: 공식 교환 페이지가 ?code= 쿼리로 코드 입력칸을 미리 채워 주는지(2026-12-22 실제 페이지로 확인).
+     · 원신 genshin.hoyoverse.com/ko/gift?code=… — 입력칸 자동 채움(리딤 확인 버튼만 누르면 됨)
+     · 스타레일 hsr.hoyoverse.com/gift?code=… — 언어 경로(/ko/gift)는 404, 언어 없는 /gift 로 열림
+     · 실버 팰리스 silverpalace.elementagames.com/special/gift/?code=… — 입력칸 자동 채움(대문자 변환)
+     · 명조·포켓몬 챔피언스는 웹 교환 페이지가 없어 게임 안에서만 입력 — 가짜 ?code= 를 붙이지 않습니다. */
   var GAMES = {
-    silver: {"label": "실버 팰리스", "short": "실팰", "redeem": "https://silverpalace.elementagames.com/special/gift/", "redeemText": "공식 교환"},
-    genshin: {"label": "원신", "short": "원신", "redeem": "https://genshin.hoyoverse.com/ko/gift", "redeemText": "공식 교환"},
-    wuwa: {"label": "명조", "short": "명조", "redeem": "https://wutheringwaves.kurogames.com/", "redeemText": "게임 내 입력"},
-    starrail: {"label": "스타레일", "short": "스타레일", "redeem": "https://hsr.hoyoverse.com/ko/gift", "redeemText": "공식 교환"},
-    pokemon: {"label": "포켓몬 챔피언스", "short": "포켓몬", "redeem": "https://pokemonkorea.co.kr/pokemon_champions", "redeemText": "게임 내 입력"}
+    silver: {"label": "실버 팰리스", "short": "실팰", "redeem": "https://silverpalace.elementagames.com/special/gift/", "redeemText": "공식 교환", "redeemCodeParam": true},
+    genshin: {"label": "원신", "short": "원신", "redeem": "https://genshin.hoyoverse.com/ko/gift", "redeemText": "공식 교환", "redeemCodeParam": true},
+    wuwa: {"label": "명조", "short": "명조", "redeem": "https://wutheringwaves.kurogames.com/", "redeemText": "게임 내 입력", "redeemCodeParam": false},
+    starrail: {"label": "스타레일", "short": "스타레일", "redeem": "https://hsr.hoyoverse.com/gift", "redeemText": "공식 교환", "redeemCodeParam": true},
+    pokemon: {"label": "포켓몬 챔피언스", "short": "포켓몬", "redeem": "https://pokemonkorea.co.kr/pokemon_champions", "redeemText": "게임 내 입력", "redeemCodeParam": false}
   };
+
+  /* 게임·코드에 맞는 공식 교환 URL — 자동 입력을 지원하는 게임만 ?code= 를 붙입니다. */
+  function redeemUrl(game, code) {
+    var info = GAMES[game];
+    if (!info || !info.redeem) return "";
+    var clean = String(code == null ? "" : code).replace(/\s+/g, "");
+    if (info.redeemCodeParam && clean) {
+      return info.redeem + (info.redeem.indexOf("?") > -1 ? "&" : "?") + "code=" + encodeURIComponent(clean);
+    }
+    return info.redeem;
+  }
   var STATUS = { official: { label: "공식 확인" }, reported: { label: "제보만" }, dead: { label: "만료" } };
   var STATE_ORDER = ["official_active", "user_reported_success", "unverified", "verifying_expiry", "expired"];
   var STATES = {
@@ -517,6 +533,7 @@
     verifiedAt: VERIFIED_AT,
     usedKey: USED_KEY,
     games: GAMES,
+    redeemUrl: redeemUrl,
     status: STATUS,
     states: STATES,
     stateOrder: STATE_ORDER,
