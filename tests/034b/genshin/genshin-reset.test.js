@@ -75,7 +75,7 @@ check('chip/eyebrow/KPI가 현재 7.3, 티어 수치는 7.2 기준으로 분리 
   assert.match(html, /gi-eyebrow">Ver 7\.3 · 그녀가 사랑한 세상/);
   assert.match(html, /<div class="gi-kpi"><b>7\.3<\/b><span>현재 버전<\/span>/);
   assert.match(html, /id="roster-sub">티어 7\.2 기준/);
-  assert.match(html, /티어 기준<\/strong> — Prydwen의 7\.2/);
+  assert.match(html, /티어 기준<\/strong> — 커뮤니티 7\.2/);
   assert.doesNotMatch(html, /VER 7\.2 기준/);
   assert.doesNotMatch(html, /Ver 7\.2 · 종말의 서막/);
 });

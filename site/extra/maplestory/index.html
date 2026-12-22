@@ -1383,7 +1383,7 @@
     renderMyJob(); renderJobs();
     if (state.modal) openJob(state.modal);
   }
-  /* 073-E: 최근 본 직업(Steam 최근 본 항목 패턴) + 상세 딥링크(#job=<id>, OP.GG·Game8 상세 공유 패턴).
+  /* 073-E: 최근 본 직업 + 상세 딥링크(#job=<id> 상세 공유).
      딥링크는 열 때 URL을 바꾸지 않아 모달 뒤로가기(061-B)와 충돌하지 않고, 복사 버튼과 진입 시에만 씁니다. */
   function loadRecentJobs() {
     var raw = [];

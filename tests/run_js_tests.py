@@ -4538,6 +4538,82 @@ def run_home_dark_074e() -> int:
     return 0 if not problems else 1
 
 
+def run_redeem_deeplink_077() -> int:
+    """077 리딤코드 원클릭 자동입력 딥링크 회귀 검증.
+
+    1) 게임별 redeemCodeParam — 원신·스타레일·실버 true, 명조·포켓몬 false
+    2) 스타레일 공식 교환 URL 은 언어 경로 없는 https://hsr.hoyoverse.com/gift
+    3) NEXA_CODES.redeemUrl() — 지원 게임만 ?code= 를 encodeURIComponent 로 붙임 (미지원·빈 코드는 기본 주소)
+    4) 빌드된 /codes/: data-redeem-* 속성 · 1클릭 사용 완료 토스트 · 만료 카드 교환 버튼 없음 · hsr /ko/gift 0
+    """
+    problems: list[str] = []
+    src = (JS / "nexa-shared-data.js").read_text(encoding="utf-8")
+    ctx = quickjs.Context()
+    ctx.eval(PRELUDE)
+    ctx.eval(src)
+    got = json.loads(ctx.eval(r'''JSON.stringify({
+      games: window.NEXA_CODES.games,
+      urls: [
+        window.NEXA_CODES.redeemUrl("genshin", "GENSHINGIFT"),
+        window.NEXA_CODES.redeemUrl("starrail", "STARRAILGIFT"),
+        window.NEXA_CODES.redeemUrl("silver", "SILVERPALACE1214"),
+        window.NEXA_CODES.redeemUrl("wuwa", "WUTHERINGGIFT"),
+        window.NEXA_CODES.redeemUrl("pokemon", "10M1NTRNR"),
+        window.NEXA_CODES.redeemUrl("genshin", " AB CD&"),
+        window.NEXA_CODES.redeemUrl("genshin", ""),
+        window.NEXA_CODES.redeemUrl("nope", "X")
+      ]
+    })'''))
+    games = got["games"]
+    for idx, g in enumerate(("genshin", "starrail", "silver")):
+        if games.get(g, {}).get("redeemCodeParam") is not True:
+            problems.append(f"{g}.redeemCodeParam 이 true 가 아님")
+        if "?code=" not in got["urls"][idx]:
+            problems.append(f"{g} redeemUrl 에 ?code= 누락")
+    for g, idx in (("wuwa", 3), ("pokemon", 4)):
+        if games.get(g, {}).get("redeemCodeParam") is not False:
+            problems.append(f"{g}.redeemCodeParam 이 false 가 아님")
+        if "?" in got["urls"][idx]:
+            problems.append(f"{g} redeemUrl 에 가짜 쿼리 포함: {got['urls'][idx]}")
+    if games["starrail"]["redeem"] != "https://hsr.hoyoverse.com/gift":
+        problems.append(f"starrail redeem URL 오류: {games['starrail']['redeem']}")
+    expected = [
+        "https://genshin.hoyoverse.com/ko/gift?code=GENSHINGIFT",
+        "https://hsr.hoyoverse.com/gift?code=STARRAILGIFT",
+        "https://silverpalace.elementagames.com/special/gift/?code=SILVERPALACE1214",
+        "https://wutheringwaves.kurogames.com/",
+        "https://pokemonkorea.co.kr/pokemon_champions",
+        "https://genshin.hoyoverse.com/ko/gift?code=ABCD%26",
+        "https://genshin.hoyoverse.com/ko/gift",
+        "",
+    ]
+    for i, (a, b) in enumerate(zip(got["urls"], expected)):
+        if a != b:
+            problems.append(f"redeemUrl[{i}] 불일치: {a!r} != {b!r}")
+
+    dist_html = ROOT / "dist" / "codes" / "index.html"
+    if not dist_html.is_file():
+        problems.append("dist/codes/index.html 이 없습니다 — build.py 를 먼저 실행하세요")
+    else:
+        html = dist_html.read_text(encoding="utf-8")
+        for needle in ("data-redeem-code", "data-redeem-game", "data-redeem-auto",
+                       'autoLabel: "바로 교환 ↗"', 'autoLabel: "Redeem ↗"', 'autoLabel: "立即兌換 ↗"',
+                       "data-toast-used", "data-toast-undo", ".toast.has-act",
+                       "코드를 채워 열었어요", "코드 복사됨"):
+            if needle not in html:
+                problems.append(f"/codes/ 빌드 결과에 {needle!r} 누락")
+        if html.count('class="redeem-link"') != 1:
+            problems.append("만료 카드까지 교환 버튼 템플릿이 중복됨")
+        if "hsr.hoyoverse.com/ko/gift" in html:
+            problems.append("/codes/ 에 404 인 hsr.hoyoverse.com/ko/gift 링크가 남음")
+
+    print(f"[js] 077 리딤코드 원클릭 자동입력 딥링크 — 게임별 ?code= 지원·미지원 분리·원클릭 토스트 "
+          f"{'OK' if not problems else '오류'}")
+    for problem in problems:
+        print(f"[js] 실패: {problem}", file=sys.stderr)
+    return 0 if not problems else 1
+
+
 def main() -> int:
     codes = [
         run_calculator(), run_characters_filter(), run_map_filter(), run_search_filter(),
@@ -4550,7 +4626,7 @@ def main() -> int:
         run_lol_tft_item_names_024a(), run_personal_patterns_045a(), run_arc_hub_050(),
         run_lol_hub_052a(),
         run_guide_hubs_052b(), run_guide_hubs_060d(),
-        run_oneflow_068e(), run_home_dark_074e(),
+        run_oneflow_068e(), run_home_dark_074e(), run_redeem_deeplink_077(),
     ]
     if any(codes):
         print("[js] 일부 테스트 실패", file=sys.stderr)

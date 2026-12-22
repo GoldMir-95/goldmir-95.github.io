@@ -10,21 +10,42 @@
      verifying_expiry       만료 확인 중 코드 (verify:true — 일부 사용자 오류 제보)
      expired                만료 확정 코드 (s:"dead" 또는 만료일 경과)
    기본 미사용 수(eligibleCount / eligible)에는 official_active 이고 사용 완료로 체크하지 않은 코드만 셉니다.
-   공식 확인 코드라도 서버·계정·선착순·기간 등 사용 조건에 따라 실제 교환이 불가할 수 있습니다. */
+   공식 확인 코드라도 서버·계정·선착순·기간 등 사용 조건에 따라 실제 교환이 불가할 수 있습니다.
+
+   079: 브라우저 로컬 ‘만료됨’ 제보(nexa:codes:reportedExpired) — 사용자가 교환해 보니 코드 자체가
+   만료됐다고 확인한 코드는 사용 완료(내가 씀)와 구분해 활성 목록·미사용 집계·다음 미사용 바에서 뺍니다.
+   이 기능을 쓰는 호출부는 splitCodes/summarize/getEligibleCodes… 에 reportedMap 을 함께 넘깁니다. */
 (function (root) {
   "use strict";
 
   var VERIFIED_DATE = "2026-12-21";
   var VERIFIED_AT = "2026-12-21 16:00 KST";
   var USED_KEY = "nexa:codes:used";
+  var REPORTED_KEY = "nexa:codes:reportedExpired";
 
+  /* redeemCodeParam: 공식 교환 페이지가 ?code= 쿼리로 코드 입력칸을 미리 채워 주는지(2026-12-22 실제 페이지로 확인).
+     · 원신 genshin.hoyoverse.com/ko/gift?code=… — 입력칸 자동 채움(리딤 확인 버튼만 누르면 됨)
+     · 스타레일 hsr.hoyoverse.com/gift?code=… — 언어 경로(/ko/gift)는 404, 언어 없는 /gift 로 열림
+     · 실버 팰리스 silverpalace.elementagames.com/special/gift/?code=… — 입력칸 자동 채움(대문자 변환)
+     · 명조·포켓몬 챔피언스는 웹 교환 페이지가 없어 게임 안에서만 입력 — 가짜 ?code= 를 붙이지 않습니다. */
   var GAMES = {
-    silver: {"label": "실버 팰리스", "short": "실팰", "redeem": "https://silverpalace.elementagames.com/special/gift/", "redeemText": "공식 교환"},
-    genshin: {"label": "원신", "short": "원신", "redeem": "https://genshin.hoyoverse.com/ko/gift", "redeemText": "공식 교환"},
-    wuwa: {"label": "명조", "short": "명조", "redeem": "https://wutheringwaves.kurogames.com/", "redeemText": "게임 내 입력"},
-    starrail: {"label": "스타레일", "short": "스타레일", "redeem": "https://hsr.hoyoverse.com/ko/gift", "redeemText": "공식 교환"},
-    pokemon: {"label": "포켓몬 챔피언스", "short": "포켓몬", "redeem": "https://pokemonkorea.co.kr/pokemon_champions", "redeemText": "게임 내 입력"}
+    silver: {"label": "실버 팰리스", "short": "실팰", "redeem": "https://silverpalace.elementagames.com/special/gift/", "redeemText": "공식 교환", "redeemCodeParam": true},
+    genshin: {"label": "원신", "short": "원신", "redeem": "https://genshin.hoyoverse.com/ko/gift", "redeemText": "공식 교환", "redeemCodeParam": true},
+    wuwa: {"label": "명조", "short": "명조", "redeem": "https://wutheringwaves.kurogames.com/", "redeemText": "게임 내 입력", "redeemCodeParam": false},
+    starrail: {"label": "스타레일", "short": "스타레일", "redeem": "https://hsr.hoyoverse.com/gift", "redeemText": "공식 교환", "redeemCodeParam": true},
+    pokemon: {"label": "포켓몬 챔피언스", "short": "포켓몬", "redeem": "https://pokemonkorea.co.kr/pokemon_champions", "redeemText": "게임 내 입력", "redeemCodeParam": false}
   };
+
+  /* 게임·코드에 맞는 공식 교환 URL — 자동 입력을 지원하는 게임만 ?code= 를 붙입니다. */
+  function redeemUrl(game, code) {
+    var info = GAMES[game];
+    if (!info || !info.redeem) return "";
+    var clean = String(code == null ? "" : code).replace(/\s+/g, "");
+    if (info.redeemCodeParam && clean) {
+      return info.redeem + (info.redeem.indexOf("?") > -1 ? "&" : "?") + "code=" + encodeURIComponent(clean);
+    }
+    return info.redeem;
+  }
   var STATUS = { official: { label: "공식 확인" }, reported: { label: "제보만" }, dead: { label: "만료" } };
   var STATE_ORDER = ["official_active", "user_reported_success", "unverified", "verifying_expiry", "expired"];
   var STATES = {
@@ -128,7 +149,7 @@
        - 기한 경과(s:"dead" 또는 만료 시각·날짜 경과) → 만료 목록
        - 확인 중(verify) · 기한 미정(만료일 없음) → 활성 목록 유지 (임의로 만료 처리하지 않음)
      같은 게임·코드가 양쪽 배열에 있어도 한 번만 남깁니다(만료 기록 우선). */
-  function splitCodes(nowDate) {
+  function splitCodes(nowDate, reportedMap) {
     var now = nowDate || new Date();
     var active = [], expired = [], seen = {};
     function keep(list, c) {
@@ -141,15 +162,17 @@
     for (var i = 0; i < EXPIRED.length; i++) keep(expired, EXPIRED[i]);
     for (var j = 0; j < ACTIVE.length; j++) {
       var c = ACTIVE[j];
-      if (classifyCodeStatus(c, now) === "expired") keep(expired, c);
+      /* 079: 사용자가 ‘만료됨’으로 제보한 코드도 만료 목록으로 보냅니다. */
+      if (reportedMap && reportedMap[c.g + ":" + c.code]) keep(expired, c);
+      else if (classifyCodeStatus(c, now) === "expired") keep(expired, c);
       else keep(active, c);
     }
     return { now: now, active: active, expired: expired };
   }
 
   /* 화면이 필요로 하는 한쪽 목록만 — splitCodes 와 같은 판정·같은 시각 기준입니다. */
-  function activeCodes(nowDate) { return splitCodes(nowDate).active; }
-  function expiredCodes(nowDate) { return splitCodes(nowDate).expired; }
+  function activeCodes(nowDate, reportedMap) { return splitCodes(nowDate, reportedMap).active; }
+  function expiredCodes(nowDate, reportedMap) { return splitCodes(nowDate, reportedMap).expired; }
 
   var KST_OFFSET_MS = 9 * 3600000;
 
@@ -297,13 +320,14 @@
   function isEligibleStatus(status) { return status === "official_active"; }
 
   /* 기본 '미사용' 집계 대상 — official_active 이면서 아직 사용 완료로 체크하지 않은 코드만. */
-  function getEligibleCodes(usedMap, nowDate) {
+  function getEligibleCodes(usedMap, nowDate, reportedMap) {
     var used = usedMap || {};
     var now = nowDate || new Date();
     var out = [];
     for (var i = 0; i < ACTIVE.length; i++) {
       var c = ACTIVE[i];
       if (used[c.g + ":" + c.code]) continue;
+      if (reportedMap && reportedMap[c.g + ":" + c.code]) continue;
       var st = classifyCodeStatus(c, now);
       if (st !== "official_active") continue;
       out.push({ code: c, info: expiryInfo(c, now), status: st });
@@ -319,7 +343,7 @@
   /* 상태별 목록 — 사용 완료로 체크한 코드를 뺀 ACTIVE 코드를 5단계로 나눕니다(각 배열은 만료 임박 순).
      반환: { official_active: [{code, info, status}], user_reported_success: [...], unverified: [...],
              verifying_expiry: [...], expired: [...] } */
-  function getCodesByStatus(usedMap, nowDate) {
+  function getCodesByStatus(usedMap, nowDate, reportedMap) {
     var used = usedMap || {};
     var now = nowDate || new Date();
     var out = {};
@@ -328,6 +352,7 @@
       var c = ACTIVE[j];
       if (used[c.g + ":" + c.code]) continue;
       var st = classifyCodeStatus(c, now);
+      if (reportedMap && reportedMap[c.g + ":" + c.code] && st !== "expired") st = "expired";
       out[st].push({ code: c, info: expiryInfo(c, now), status: st });
     }
     for (var k = 0; k < STATE_ORDER.length; k++) {
@@ -389,15 +414,39 @@
     } catch (e) {}
     return false;
   }
+  /* 079: 브라우저 로컬 ‘만료됨’ 제보 저장 — 사용 완료(nexa:codes:used)와 분리된 키. */
+  function loadReportedExpired() {
+    try {
+      if (typeof window !== "undefined" && window.localStorage) {
+        return normalizeUsed(window.localStorage.getItem(REPORTED_KEY));
+      }
+    } catch (e) {}
+    return {};
+  }
+  function saveReportedExpired(map) {
+    var clean = {};
+    if (map && typeof map === "object") {
+      var keys = Object.keys(map);
+      for (var i = 0; i < keys.length; i++) if (map[keys[i]]) clean[keys[i]] = true;
+    }
+    try {
+      if (typeof window !== "undefined" && window.localStorage) {
+        window.localStorage.setItem(REPORTED_KEY, JSON.stringify(clean));
+        return true;
+      }
+    } catch (e) {}
+    return false;
+  }
 
   /* 사용 완료를 뺀 활성 코드 — 만료된 항목은 제외하되 choice 로 포함할 수 있습니다. */
-  function unusedList(usedMap, nowDate, includeExpired) {
+  function unusedList(usedMap, nowDate, includeExpired, reportedMap) {
     var used = usedMap || {};
     var now = nowDate || new Date();
     var out = [];
     for (var i = 0; i < ACTIVE.length; i++) {
       var c = ACTIVE[i];
       if (used[c.g + ":" + c.code]) continue;
+      if (reportedMap && reportedMap[c.g + ":" + c.code]) continue;
       var info = expiryInfo(c, now);
       if (info.expired && !includeExpired) continue;
       out.push({ code: c, info: info });
@@ -452,7 +501,7 @@
        excluded        : 미검증 + 만료 확인 중 (기본 집계에서 제외되는 코드 수)
        notCounted      : 사용 성공 제보 + 미검증 + 만료 확인 중 (기본 집계에 들지 않는 미사용 코드 전체)
        byStatus        : 범위 안 ACTIVE 를 5단계로 센 수(사용 체크 포함) */
-  function summarize(usedMap, nowDate, gameFilter) {
+  function summarize(usedMap, nowDate, gameFilter, reportedMap) {
     var used = usedMap || {};
     var now = nowDate || new Date();
     var scope = gameFilterSet(gameFilter);
@@ -471,6 +520,8 @@
       if (!inGameSet(c, scope)) continue;
       out.total += 1;
       var st = classifyCodeStatus(c, now);
+      /* 079: ‘만료됨’ 제보 코드는 활성 집계에서 빼고 만료로 셉니다(사용 기록은 expiredUsed 로 보존). */
+      if (reportedMap && reportedMap[c.g + ":" + c.code] && st !== "expired") st = "expired";
       out.byStatus[st] += 1;
       if (st === "official_active") out.eligibleTotal += 1;
       if (used[c.g + ":" + c.code]) {
@@ -484,7 +535,7 @@
         continue;
       }
       var info = expiryInfo(c, now);
-      if (info.expired) { out.expiredActive += 1; continue; }
+      if (info.expired || st === "expired") { out.expiredActive += 1; continue; }
       out.unused += 1;
       if (c.s === "official") out.official += 1; else out.reported += 1;
       if (st === "official_active") out.eligible += 1;
@@ -517,7 +568,11 @@
     verifiedDate: VERIFIED_DATE,
     verifiedAt: VERIFIED_AT,
     usedKey: USED_KEY,
+    reportedKey: REPORTED_KEY,
+    loadReportedExpired: loadReportedExpired,
+    saveReportedExpired: saveReportedExpired,
     games: GAMES,
+    redeemUrl: redeemUrl,
     status: STATUS,
     states: STATES,
     stateOrder: STATE_ORDER,

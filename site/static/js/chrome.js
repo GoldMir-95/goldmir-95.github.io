@@ -637,3 +637,56 @@
     /* 분석은 조용히 포기합니다 — 페이지 동작에 영향을 주지 않습니다. */
   }
 })();
+
+/* --- 079: PC 키보드 단축키 — '/' 검색창 포커스, Esc 검색어 지우기/포커스 해제 -----------------
+   base.html 페이지(홈·허브 포함)는 app.js·search.js 가 같은 역할을 합니다(body[data-page]).
+   독립 도구 페이지(/codes/ · /feed/ · /my/ · 게임 허브)에서 입력 중이 아닐 때만 동작하고,
+   검색창 안에서 Esc 를 누르면 검색어를 지워 필터를 원래대로 돌립니다. */
+(function () {
+  "use strict";
+  if (document.body && document.body.hasAttribute("data-page")) return;
+  function isTyping(el) {
+    if (!el) return false;
+    var tag = el.tagName || "";
+    return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || el.isContentEditable === true;
+  }
+  function isVisible(el) {
+    if (!el || el.disabled) return false;
+    if (el.closest && el.closest("[hidden]")) return false;
+    var r = el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+    return !r || (r.width > 0 && r.height > 0);
+  }
+  function quickSearchInput() {
+    var list = document.querySelectorAll('input[type="search"], [data-quick-search]');
+    for (var i = 0; i < list.length; i += 1) {
+      if (list[i].readOnly) continue;
+      if (isVisible(list[i])) return list[i];
+    }
+    return null;
+  }
+  document.addEventListener("keydown", function (event) {
+    if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || event.which === 229) return;
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.key === "/" && !isTyping(event.target)) {
+      var input = quickSearchInput();
+      if (!input) return;
+      event.preventDefault();
+      if (input.focus) input.focus();
+      if (input.value && input.select) { try { input.select(); } catch (error) {} }
+      return;
+    }
+    if (event.key === "Escape") {
+      var el = document.activeElement;
+      if (!el || !isTyping(el)) return;
+      if (el.type !== "search" && !(el.hasAttribute && el.hasAttribute("data-quick-search"))) return;
+      if (el.value) {
+        el.value = "";
+        if (el.dispatchEvent) el.dispatchEvent(new Event("input", { bubbles: true }));
+        event.preventDefault();
+      } else if (el.blur) {
+        el.blur();
+        event.preventDefault();
+      }
+    }
+  });
+})();

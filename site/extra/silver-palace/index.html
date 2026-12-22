@@ -1025,6 +1025,12 @@
   }
   .coupon-code { font-family: var(--mono); font-size: 14px; font-weight: 700; letter-spacing: .06em; color: var(--gold-2); }
   .coupon-meta { font-size: 11.5px; line-height: 1.6; color: var(--text-2); margin-top: 3px; }
+  /* 078: 쿠폰 복사 버튼 옆 ‘바로 교환 ↗’ 딥링크(공식 교환 페이지 ?code= 자동입력) */
+  .sp-redeem { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+  .coupon-redeem { display: flex; align-items: center; justify-content: center; margin-top: 8px; padding: 10px 12px;
+    border-radius: var(--radius-sm); border: 1px solid var(--gold-line); background: var(--gold-soft);
+    color: var(--gold-2); font-size: 12.5px; font-weight: 800; text-decoration: none; }
+  .coupon-redeem:hover { border-style: solid; color: var(--text); }
   /* 062-A: 만료 강등된 쿠폰 카드 */
   [data-coupon-card].is-expired { opacity: .72; }
   [data-coupon-card].is-expired .coupon-code { text-decoration: line-through; }
@@ -1559,7 +1565,7 @@
             <details class="nx-intro-more">
               <summary>캐릭터 표기 출처·카드 사용법 자세히</summary>
             <p class="db-note">
-              등급·속성·역할은 1.0 공개 정보와 커뮤니티 DB(Prydwen·silpal.gg)의 표기를 대조해 적었습니다.
+              등급·속성·역할은 1.0 공개 정보와 커뮤니티 DB 표기를 대조해 적었습니다.
               캐릭터 아이콘은 커뮤니티 DB(silverpalace.gg) 카드 이미지를 식별·정보 제공 목적으로 표시하며, 권리는 Elementa Games에 있습니다(푸터 고지 참조).
               원화는 <a href="https://silverpalace.elementagames.com/ko-kr/roles" target="_blank" rel="noopener noreferrer">실버 팰리스 공식 캐릭터 소개</a>에서 볼 수 있습니다.
               카드를 누르면 획득처·역할 팁이 담긴 상세 보기가 열립니다. 카드 오른쪽 위 <b>+</b> 를 누르면 파티에 들어가고, 다시 누르면 빠집니다.
@@ -1884,6 +1890,7 @@
                 <div class="coupon-meta" data-coupon-meta>리액터 결정 1,600 · 온스 30,000 · 육성 아이템 7종<br />캐릭터당 1회 · 보상은 우편함에서 30일 안에 수령</div>
               </div>
               <button type="button" class="btn btn--gold btn--sm" data-coupon-copy onclick="copyText('SILVERPALACE1214', 'SILVERPALACE1214를 복사했습니다.')">복사</button>
+              <a class="btn btn--gold btn--sm sp-redeem" data-coupon-redeem href="https://silverpalace.elementagames.com/special/gift/?code=SILVERPALACE1214" target="_blank" rel="noopener nofollow" title="공식 교환 페이지에 코드가 자동 입력되어 열려요 · 리딤 확인만 누르세요">바로 교환 ↗</a>
             </div>
             <p class="card-note" data-coupon-note>
               입력은 <a href="https://silverpalace.elementagames.com/special/gift/" target="_blank" rel="noopener noreferrer">공식 교환 코드 페이지</a> 또는
@@ -2224,6 +2231,7 @@
           <span class="mono">SILVERPALACE1214</span>
           <span class="coupon-copy">복사</span>
         </button>
+        <a class="coupon-redeem" data-coupon-redeem href="https://silverpalace.elementagames.com/special/gift/?code=SILVERPALACE1214" target="_blank" rel="noopener nofollow" title="공식 교환 페이지에 코드가 자동 입력되어 열려요 · 리딤 확인만 누르세요">바로 교환 ↗</a>
         <p class="card-note" data-coupon-note>2026년 12월 22일 00:59(KST)까지 · 캐릭터당 1회 · 보상은 우편함에서 30일 안에 받아야 합니다.</p>
       </section>
 
@@ -2378,6 +2386,7 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="{{BASE}}/assets/data/game-data/silver-palace.js?v={{BUILD_ID}}"></script>
+<script src="{{BASE}}/assets/js/nexa-shared-data.js?v={{BUILD_ID}}"></script>
 <script>
 /* --------------------------------------------------------------- 게임 자료 (B-2)
    캐릭터·보스·임무 자료는 이 파일 안이 아니라 data/game-data/silver-palace/*.json 한 곳에서
@@ -2440,7 +2449,7 @@ const ROLE_ORDER = SP_SECTION("attributes", "roleOrder") || [];
 /* 정식 표기와 커뮤니티 표기가 갈리는 캐릭터 메모 (1.0 기준). */
 const ROSTER_AKA = SP_SECTION("characters", "aka") || {};
 
-// 1.0 기준 20명. 등급·속성·전투 역할은 공개 정보와 커뮤니티 DB(Prydwen·silpal.gg) 표기를 대조했습니다.
+// 1.0 기준 20명. 등급·속성·전투 역할은 공개 정보와 커뮤니티 DB 표기를 대조했습니다.
 // obtain: free(무료·기본 지급) / banner(공연 뽑기) / soon(예정)
 const ROSTER = SP_SECTION("characters", "roster") || [];
 
@@ -4295,6 +4304,14 @@ window.addEventListener("hashchange", () => { openTabFromLocation(); applySquadF
 updateKstResetClock();
 setInterval(updateKstResetClock, 1000);
 
+/* 078: 공용 데이터(nexa-shared-data.js)의 redeemUrl(game, code)로 공식 교환 딥링크 URL을 맞춥니다. */
+if (window.NEXA_CODES && window.NEXA_CODES.redeemUrl) {
+  var spRedeemUrl = window.NEXA_CODES.redeemUrl("silver", "SILVERPALACE1214");
+  if (spRedeemUrl) {
+    document.querySelectorAll("[data-coupon-redeem]").forEach(function (a) { a.setAttribute("href", spRedeemUrl); });
+  }
+}
+
 /* 062-A: 쿠폰 만료 강등 — 정적 카드가 만료 뒤에도 '활성 쿠폰'으로 남지 않게 합니다.
    판정 경계는 공유 데이터(classifyCodeStatus)·auto_refresh 와 같은 만료 시각 정각입니다.
    페이지를 열어 둔 채 경계를 넘어도 타이머로 그 자리에서 강등합니다. */
@@ -4334,6 +4351,12 @@ function applyCouponExpiry(nowMs) {
       const label = btn.querySelector(".coupon-copy");
       if (label) label.textContent = "만료";
       else btn.textContent = "만료";
+    });
+    /* 078: 만료된 쿠폰 카드에서는 ‘바로 교환 ↗’ 딥링크도 숨깁니다. */
+    card.querySelectorAll("[data-coupon-redeem]").forEach(a => {
+      a.style.display = "none";
+      a.setAttribute("aria-hidden", "true");
+      a.removeAttribute("href");
     });
     const note = card.querySelector("[data-coupon-note]");
     if (note && note.textContent.indexOf("더 이상 입력할 수 없습니다") === -1) {

@@ -347,6 +347,14 @@
   .wu-code.is-dead .wu-code-badge { color: var(--text-3); border-color: var(--line-2);
     background: transparent; }
   .wu-code + .wu-code { margin-top: 6px; }
+  /* 078: 복사 버튼 옆 ‘복사 후 열기’ 딥링크(명조는 웹 교환 페이지 없음 — 가짜 ?code= 금지) */
+  .wu-code-row { display: flex; align-items: stretch; gap: 6px; }
+  .wu-code-row + .wu-code-row, .wu-code-row + .wu-code, .wu-code + .wu-code-row { margin-top: 6px; }
+  .wu-code-row .wu-code { flex: 1; min-width: 0; width: auto; }
+  .wu-redeem { flex: none; display: inline-flex; align-items: center; justify-content: center; padding: 0 11px;
+    border-radius: var(--radius-sm); border: 1px solid rgba(79, 211, 224, .45); background: var(--gold-soft);
+    color: var(--gold-2); font-size: 11.5px; font-weight: 800; white-space: nowrap; text-decoration: none; }
+  .wu-redeem:hover { border-style: solid; color: var(--text); }
 
   /* ------------------------------------------------------------------- 표 */
   .wu-table-wrap { overflow-x: auto; border-radius: var(--radius-sm); border: 1px solid var(--line); }
@@ -928,7 +936,7 @@
             <details class="nx-intro-more">
               <summary>티어 기준 · 3.8 역경의 탑 등급 자세히</summary>
             <p class="wu-note">
-              <strong>티어 기준</strong> — Prydwen·Game8·WuWa Wiki의 3.8 역경의 탑 등급을 종합한 커뮤니티 표기를
+              <strong>티어 기준</strong> — 커뮤니티 등급표의 3.8 역경의 탑 등급을 종합한 표기를
               5성 전용 무기 1재련, 4성 공명 체인 6단계 기준으로 옮겼습니다. T0 최상위 / T0.5 상위 / T1 준수 /
               T2 무난 / T3 조건부 / T4 하위. 육성도와 파티에 따라 실제 체감은 달라집니다.
               사이트별로 등급이 갈리는 <strong>쇄명 · 린네 · 에이메스 · 유노 · 루실라</strong>는 T0/T0.5 사이로 두었습니다.
@@ -1411,11 +1419,12 @@
 <!-- 공명자 실제 아이콘(wuwa-icons.js, 약 437KB)은 초기 로드에서 빼고 defer 로 받습니다. 도착 전·실패 시 자체 제작 초상 폴백. -->
 <script src="{{BASE}}/assets/js/wuwa-icons.js?v={{BUILD_ID}}" defer></script>
 <script src="{{BASE}}/assets/js/chrome.js?v={{BUILD_ID}}" defer></script>
+<script src="{{BASE}}/assets/js/nexa-shared-data.js?v={{BUILD_ID}}"></script>
 <script>
 /* ==========================================================================
    명조 허브 스크립트
    데이터 출처: 3.8 기준 (2026-12-15 확인)
-   - 등급·역할: Prydwen / Game8 / WuWa Wiki 3.8 역경의 탑 표기 종합 (WuWaBuild·WuWa Wiki 한국어판)
+   - 등급·역할: 커뮤니티 등급표 3.8 역경의 탑 표기 종합
    - 육성: 캐릭터별 빌드 정리(WuWaBuild, 2026-11-12 갱신)의 추천 무기·에코·목표 스탯
    - 운영 규칙: 공식 패치노트 요약 및 SenseOS 정리(일일 04:00 서버 초기화, 웨이브플레이트 240/6분)
    ========================================================================== */
@@ -2087,7 +2096,7 @@
 
 
   /* ===== 073-D 티어표 뷰·보유 요약·상세 대안 이동 =====
-     Prydwen 티어 행 뷰 + 같은 역할 대안, HoYoLAB 보유 현황, 위키식 상호링크를
+     티어 행 뷰 + 같은 역할 대안, 보유 현황, 위키식 상호링크를
      기존 도감 데이터 재배열로만 구현 (새 수치·티어 없음). */
   var view073 = (function () { var v = d66Load("view", "card"); return v === "tier" ? "tier" : "card"; })();
   function tierRows073(list, order) {
@@ -2185,7 +2194,7 @@
   function render073(list) { renderWp073(); renderOwned073(); renderTierBoard073(list); }
   window.__073D__ = { tierRows: tierRows073, ownedSummary: ownedSummary073, altChars: altChars073 };
 
-  /* 073-D 무기종 facet (Game8/Prydwen 도감 필터) — wp 데이터는 있었으나 필터가 없었다.
+  /* 073-D 무기종 facet (도감 필터) — wp 데이터는 있었으나 필터가 없었다.
      칩은 한 번만 만들고 건수·선택 상태만 갱신해 포커스를 보존한다. */
   function renderWp073() {
     var box = document.getElementById("filter-wp");
@@ -2779,11 +2788,31 @@
   };
 
   /* ------------------------------------------------------------- 리딤 코드 */
+  /* 078: 공용 데이터(nexa-shared-data.js)의 redeemUrl(game, code)를 그대로 씁니다.
+     명조는 웹 교환 페이지가 없어(미지원) 가짜 ?code= 없이 공식 사이트만 열고, 클릭 시 코드를 복사합니다. */
+  function hubRedeemUrl(code) {
+    var C = window.NEXA_CODES;
+    if (C && C.redeemUrl) return C.redeemUrl("wuwa", code);
+    return "https://wutheringwaves.kurogames.com/";
+  }
+  function hubRedeemAuto() {
+    var C = window.NEXA_CODES;
+    return !!(C && C.games && C.games.wuwa && C.games.wuwa.redeemCodeParam);
+  }
+  function hubRedeemLink(code) {
+    var auto = hubRedeemAuto();
+    var label = auto ? "바로 교환 ↗" : "복사 후 열기";
+    var title = auto ? "공식 교환 페이지에 코드가 자동 입력되어 열려요 · 리딤 확인만 누르세요" : "코드를 복사하고 공식 사이트를 열어요 · 게임 안에서 붙여넣기만 하세요";
+    return '<a class="wu-redeem" href="' + esc(hubRedeemUrl(code)) + '" target="_blank" rel="noopener nofollow"' +
+      ' data-hub-redeem="1" data-redeem-game="wuwa" data-redeem-code="' + esc(code) + '" data-redeem-auto="' + (auto ? "1" : "0") + '"' +
+      ' title="' + esc(title) + '" onclick="copyCode(\'' + code + '\')">' + esc(label) + '</a>';
+  }
   function renderCodes() {
     var act = CODES_ACTIVE.map(function (c) {
-      return '<button type="button" class="wu-code" onclick="copyCode(\'' + c.code + '\')">' +
+      return '<div class="wu-code-row">' +
+        '<button type="button" class="wu-code" onclick="copyCode(\'' + c.code + '\')">' +
         '<span class="wu-code-main"><b>' + esc(c.code) + "</b><span>" + esc(c.reward) + "</span></span>" +
-        '<span class="wu-code-badge">활성</span></button>';
+        '<span class="wu-code-badge">활성</span></button>' + hubRedeemLink(c.code) + '</div>';
     }).join("");
     document.getElementById("code-active").innerHTML = act ||
       '<p class="wu-note">지금 활성 상태인 코드가 없습니다.</p>';

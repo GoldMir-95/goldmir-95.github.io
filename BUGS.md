@@ -1,5 +1,34 @@
 # BUGS.md — 알려진 이슈 · 함정 · 손대면 안 되는 것
 
+## 2026-12-22 · 080 프리즘 토큰·MY 만료 제보·피드 390px 함정
+
+- `/my/`의 코드 집계는 반드시 `state.codesReported`(=`nexa:codes:reportedExpired`, `NEXA_CODES.loadReportedExpired()`)를 `getEligibleCodes/getCodesByStatus/unusedList/summarize`에 넘겨야 `/codes/`의 `만료됨` 제보와 수치가 같아진다. `summarize(used, now, gameFilter, reportedMap)`·`getEligibleCodes(used, now, reportedMap)`의 인자를 빠뜨리면 MY만 숫자가 크게 남는다. `NexaSync` `WATCHED` 9키는 테스트 고정이므로 reported 키는 `window.addEventListener("storage")`로 직접 받는다.
+- `/codes/` 빈 상태 버튼처럼 빈 문자열 속성(`data-x`)을 `getAttribute` 불리언으로 판정하지 말 것 — `data-co-reset-filter="1"`처럼 값을 둔다.
+- `/feed/` 054 블록의 `@media (max-width:640px) { .fd { grid-template-columns:54px ... } }`가 앞선 `@media (max-width:520px)` 1열 규칙을 덮어써 390px에서 날짜 기둥(54px)이 배지·제목 위로 넘쳤다. 080에서 `@media (max-width:520px)` 1열 규칙을 파일 끝에 다시 두어 해결 — 같은 순서를 되돌리지 말 것.
+- 프리즘 라이트 토큰(`--nx-prism-cyan: #0C4A6E`)은 프리즘 틴트 배경(약 #bdcdf0) 위 AA 4.5:1(5.9)을 지키는 값이다. `#0369A1`로 되돌리면 틴트 위 소형 글자가 3.7:1로 떨어진다. `#38BDF8`은 다크 전용.
+- 076 A안 로고·파비콘 파일, 074-E 다크 홈 4섹션, 077 `?code=` 딥링크, 078/079 기능은 그대로 보존한다.
+
+## 2026-12-22 · 079 만료 제보·단축키·탭 함정
+
+- `nexa:codes:reportedExpired`(만료됨 제보, 로컬)는 `nexa:codes:used`(사용 완료)와 반드시 분리한다. 합치면 사용 기록·사용률·MY 집계가 오염된다. 만료 제보 코드는 `splitCodes/summarize/getEligibleCodes(..., reportedMap)` 로 활성 목록·미사용 집계에서 빼고 만료 목록으로 보낸다(초기 데이터의 ACTIVE 코드를 직접 지우지 않는다).
+- 원신 `AZHGG7H2ZQZS`·`2BJ64QRZ7RT8` 은 2026-12-22 사용자 실측으로 만료 확정(`EXPIRED`, `s:"dead"`)이다. 다시 ACTIVE 로 올리지 말 것. 반대로 사용자가 “이미 사용됨”을 본 13개 코드(계정당 1회 제한)는 만료로 내리지 않는다.
+- `CODE_DATA.getEligibleCodes()` 는 `{code, info, status}` 래퍼 배열을 돌려준다. `.filter(matchesGame)` 처럼 래퍼를 직접 넘기면 게임 스코프에서 항상 빈 배열이 된다 — `x.code` 로 필터해야 한다(079에서 수정).
+- `search.js` 의 `<input type="search">` Esc 는 브라우저 기본 ‘값 지우기’가 input 이벤트를 일으켜 방금 닫은 패널을 다시 연다. 패널을 닫을 때는 `event.preventDefault()` 를 반드시 둔다.
+- 061-B 글자 하한 검사(`run_js_tests.py`)가 `font-size < 11.5px` 를 실패로 본다. 새 CSS 는 11.5px 이상만 쓴다(079의 10.5px·11px 표기는 제거됨). NexaSync `WATCHED` 키 수(9키)도 테스트가 고정하므로 새 키는 브라우저 `storage` 이벤트로 직접 받는다.
+
+## 2026-12-22 · 078 캘린더 카운트다운·실버 쿠폰 만료 함정
+
+- `/calendar/`의 `upcomingEvents()`는 반드시 `nextActionMs`(진행 중=종료, 시작 전=시작)로 정렬해야 한다. 시작 시각 정렬로 되돌리면 이미 진행 중인 다일 일정의 `종료 D-9`가 진짜 `D-1` 일정보다 `다음 일정` 앞에 올라간다.
+- 캘린더 회귀 테스트는 `종료 D-n`·`오늘 종료` 문자열을 기대한다. 진행 중 일정의 `eventDdayText`를 바꾸지 말고, 단일 시점 일정만 `eventCountdownText`의 유형 명사(만료/마감/종료/시작)를 입힌다.
+- 실버 팰리스 쿠폰 `SILVERPALACE1214`(만료 2026-12-22 00:59)은 만료 시 `applyCouponExpiry`가 `[data-coupon-redeem]` 링크를 숨겨야 한다(href 제거 + display none). 정적 링크만 남기면 만료 쿠폰에 교환 버튼이 노출된다.
+- 073-E 테스트는 `applyCouponExpiry` 함수 소스만 잘라 node 로 실행한다. 이 함수와 `(function scheduleCouponExpiry` 사이에 새 top-level 코드를 넣지 말 것.
+
+## 2026-12-22 · 077 리딤코드 공식 교환 URL 함정
+
+- 스타레일 공식 교환 페이지는 **언어 경로 없는 `https://hsr.hoyoverse.com/gift`** 만 살아 있다(2026-12-22 확인). `https://hsr.hoyoverse.com/ko/gift` 는 `/ko-kr/gift` 로 리다이렉트 후 404, `/en-us/gift` 도 404. 되돌리면 공식 교환 버튼이 깨진다.
+- 원신은 `genshin.hoyoverse.com/ko/gift`·`/en/gift`·`/zh-tw/gift` 에서 `?code=` 자동입력이 동작한다. `/zh-hant/gift` 는 존재하지 않는 경로(영문 홈으로 이동).
+- 실버 팰리스는 `silverpalace.elementagames.com/special/gift/?code=` 로 입력칸이 채워지고(대문자 자동 변환), 명조·포켓몬 챔피언스는 웹 교환 페이지가 없어 `?code=` 를 붙이면 안 된다.
+
 ## 2026-12-20 · 050 ARC 허브에서 확인한 남은 항목
 
 - 무기 자체 무게는 현재 위키 표 데이터에 없어 표시하지 않는다(Rascal 4.0·Hullcracker 7.0만 note에 있어 일관성 위해 제외). 전 무기 무게 출처를 확인하면 핵심 스펙에 추가할 것.

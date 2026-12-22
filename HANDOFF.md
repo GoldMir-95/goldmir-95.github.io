@@ -1,5 +1,51 @@
 # HANDOFF.md — 다음 AI가 30초 안에 이어받는 문서
 
+## 2026-12-22 · 080 UX/UI 브랜드 일관성 · /my/↔/codes/ 만료 제보 동기화
+
+기준 `8f654b5c` (integration/026-home-tools, 079 병합). 브랜치 `feat/080-uxui-brand-polish`.
+- **프리즘 토큰**: `nexa-chrome.css` `:root` `--nx-prism-cyan/blue/violet/ring/grad`(다크 `#38BDF8/#3B82F6/#818CF8`, `html[data-theme="light"]`는 `#0C4A6E/#1D4ED8/#4F46E5`, ring `#0369A1`), 공용 `:where(...):focus-visible`와 헤더 포커스 링이 `var(--nx-prism-ring)`.
+- **다크 홈**: `nexa-home-dark.css` 080 블록 — `.nx-top.nh-top::after` 1px 프리즘 보더, `.nh-tabs [role=tab][aria-selected=true]`·`.nh-cta`·검색 포커스·`:focus-visible` 프리즘. `#0B0D12`·4섹션·076 로고 유지.
+- **`/codes/`**: `codeRow`에서 `src-tag`를 `.co-fresh` 줄로 옮겨 `.co-top`을 게임·상태·D-day 한 줄로(`.dday { margin-left:auto }`). `.co-next::before` 프리즘 엣지, `.co-next-go`·`.redeem-link` 프리즘 CTA(44px), `.co-chip[aria-pressed=true]` 프리즘. 빈 상태 `renderActive`가 `#co-empty` 안에 `.co-empty-msg`+`#co-reset-filter[data-co-reset-filter="1"]`를 그리고 `resetCodeFilters()`(게임 all·q ""·미사용만 off·★ off·`?game=` 제거)를 실행, `__NEXACODES__.resetFilters` 노출.
+- **`/my/`**: `state.codesReported`+`loadCodesReported()`(`NEXA_CODES.loadReportedExpired` 재사용) — `getEligibleCodes/getCodesByStatus/unusedList/summarize` 호출부 전부에 `reportedMap` 전달, `recomputeForNow()`에서 재로드, `window.addEventListener("storage")`로 `nexa:codes:reportedExpired` 직접 수신(NexaSync WATCHED 9키는 그대로). 노출 `__NEXAMY__.getCodesReported/unusedCodesCount/codeSummary`. `nexa-oneflow.js` `todayCoupons`도 `NEXA_CODES.loadReportedExpired()`로 만료 제보 코드를 제외.
+- **oneflow/calendar/feed**: `nexa-oneflow.css` 활성 세그먼트·포커스 프리즘, calendar `.ev-gcal`/`.next-gcal`/`.gbtn[aria-pressed=true]`, feed `.fd-chip`/`.fd-fav`/`.fd-read-btn`·`@media (max-width:520px)` 1열 카드(날짜·배지 겹침 수정)·`.fd-g`/`.fd-foot` 링크 44px.
+- 검증: build --clean · check_build 오류 0·경고 0 · run_js_tests 전체 · 079 정적 62/e2e 106 · 078 정적 55/e2e 77 · 077 정적 35/e2e 42 · 076 100 · 074e 164 · 034e e2e · 064f 0 failed · tests/080 신규. 로컬 Playwright는 `LD_LIBRARY_PATH=/workspace/.deblibs/root/usr/lib/x86_64-linux-gnu FONTCONFIG_PATH=/workspace/.deblibs/root/etc/fonts` 필요.
+
+## 2026-12-22 · 079 UX 2차 개선 + ‘만료됨’ 제보·원신 만료 확정
+
+기준 `2296b841` (integration/026-home-tools, 078 병합). 브랜치 `feat/079-ux-polish-round2`.
+- **원신 만료 확정**: `AZHGG7H2ZQZS`·`2BJ64QRZ7RT8` → `nexa-shared-data.js` EXPIRED(`s:"dead"`, 2026-12-22 사용자 실측 만료 확인), 원신 허브 `CODES_DEAD`·FAQ 갱신. 활성 40(원신 21). 사용자 “이미 사용됨” 13개 코드는 만료 처리 금지(활성 유지).
+- **`/codes/` ‘만료됨’ 제보**: `nexa:codes:reportedExpired`(별도 키) — 카드 `.co-expired-btn[data-mark-expired]`·복귀 배너 `#co-return-expired`·토스트 `[data-toast-expired]` → 활성 목록·다음 미사용 바·미사용 집계·칩에서 즉시 제외, 만료 탭 그룹(자동 open) 하단 `만료됨 · 내가 제보` + `[data-restore-expired]` 되돌리기, 토스트 `[data-toast-undo-expired]` + GitHub 이슈 링크(`issues/new?title=…&body=…`). 공용 API `reportedKey/loadReportedExpired/saveReportedExpired`, `splitCodes/summarize/getEligibleCodes(..., reportedMap)`.
+- **`/codes/?game=<id>`**: `GAME_PARAM_ALIAS`·`readGameParam`·`syncCodeUrl` — 칩 클릭 시 `replaceState` 로 `?game=` 동기화(전체는 제거), `setTab` 은 쿼리 유지. `nextBarCandidates` 는 `getEligibleCodes` 래퍼의 `x.code` 로 게임 필터(079 수정).
+- **칩 ‘미사용’ 뱃지** `.co-chip-unused[data-unused]`(사용이 생기면 표시) + `updateChipsLive` (setUsedState에서 호출). **복사 피드백** `flashCopied`(✓ 복사됨 1.5초)·카드 본문 클릭 복사.
+- **`/calendar/`** `googleLink` = `action=TEMPLATE&text&dates&details&location`(+`ctz=Asia/Seoul` 마지막), 남은 카드 `캘린더 추가 +`(`.ev-gcal`, 지난 카드 숨김), `#next-list` `.next-gcal` `캘린더 +`. `window.__nexaGoogleLink` 노출.
+- **단축키**: `chrome.js` 도구 페이지 `/` 포커스·`Esc` 검색어 지우기/블러(`body[data-page]` 는 app.js 담당), `search.js` Esc 2단계 `preventDefault` + 문서 레벨 `closePanel`.
+- **390px**: `nexa-home-dark.css @media(max-width:420px)` `.nh-tabs` 패딩 5px·gap 2px(`/en/` 탭 넘침 0), `nexa-chrome.css` `a.nx-brand, a.nx-reset` 44px, `my` `.my-launch-list a` 44px.
+- 검증: build --clean · check_build 오류 0·경고 0 · run_js_tests 전체 · 078 정적 55/e2e 77 · 077 정적 35/e2e 42 · 076 100 · 074e 164 · 034e e2e 통과 · 064f 0 failed · tests/079 신규. 로컬 Playwright 는 `LD_LIBRARY_PATH=/workspace/.cache/debs/root/usr/lib/x86_64-linux-gnu PLAYWRIGHT_BROWSERS_PATH=/workspace/.cache/ms-playwright` 필요.
+
+## 2026-12-22 · 078 UX 종합 개선 (리딤 코드 동선 · 허브 딥링크 · 신뢰·가독성)
+
+기준 `45e7ea01` (integration/026-home-tools, 077 병합). 브랜치 `feat/078-ux-polish-bundle`.
+- `/codes/`: 상단 `#co-next`(다음 미사용 1탭 바로 교환 + 클릭 즉시 복사 + 다음 코드로 이동, 0개면 `모두 사용 완료!`), `#co-unused-toggle`(`미사용만`, `nexa:codes:unusedonly`), 사용 완료 카드 하단 정렬, `#co-return` 복귀 배너(`방금 연 {CODE}, 사용 완료할까요?` / `사용 완료` · `닫기`, `sessionStorage` `nexa:codes:pending`), 모바일 390px 필터 칩 가로 스크롤 + 44px 터치 타깃.
+- 게임 허브: 원신 `.gi-redeem` · 스타레일 `.sr-redeem` = `바로 교환 ↗`(`?code=`), 명조 `.wu-redeem` = `복사 후 열기`(쿼리 없음), 실버 팰리스 쿠폰 카드 `[data-coupon-redeem]` = `바로 교환 ↗`(만료 시 숨김). 네 허브 모두 `assets/js/nexa-shared-data.js` 로드 + `NEXA_CODES.redeemUrl(game, code)` 재사용.
+- `/calendar/`: `nextActionMs` 정렬(진행 중=종료, 시작 전=시작), `eventCountdownText` 유형별 카운트다운(만료/마감/종료/시작, 진행 중은 기존 `종료 D-n` 유지), `앞으로`/`남은 일정`, `전체 게임`+`지난 일정 포함`, 메타 8종.
+- `/my/`: `#codes-helper` 항상 표시 + `renderVerifiedAt()`(`NEXA_CODES.verifiedAt`). `/about/`: 3언어 14개 타이틀 기준 최신화(`data/pages.json`).
+- 검증: build --clean · check_build 오류 0·경고 0 · run_js_tests 전체 · 077 정적 35 · 077 e2e 42 · 076 100 · 074-E 164 · 034-E e2e 통과 · tests/078 정적 55 · e2e 77(1280·390, 오버플로 0·깨진 이미지 0·JS 오류 0). 로컬 Playwright 는 `LD_LIBRARY_PATH=/workspace/.cache/debs/root/usr/lib/x86_64-linux-gnu PLAYWRIGHT_BROWSERS_PATH=/workspace/.cache/ms-playwright` 필요.
+
+## 2026-12-22 · 077 리딤코드 원클릭 자동입력 딥링크
+
+기준 `dae3747f` (integration/026-home-tools, 076 병합). 브랜치 `feat/077-redeem-oneclick-deeplink`.
+- `/codes/` 카드의 공식 교환 버튼을 ‘바로 교환 ↗’로 바꾸고 링크 `href` 에 `?code=` 를 넣었습니다(원신·스타레일·실버 팰리스 — 실제 공식 페이지에서 입력칸 자동 채움 확인). 클릭 시 클립보드에도 복사하고 하단 토스트에 1클릭 `사용 완료 / 되돌리기` 버튼을 띄웁니다. 명조·포켓몬 챔피언스는 웹 교환 페이지가 없어 `게임 내 입력` 그대로 + 클릭 복사만 합니다.
+- 공용 데이터 `site/static/js/nexa-shared-data.js`: `GAMES[*].redeemCodeParam` · `NEXA_CODES.redeemUrl(game, code)` 추가. 스타레일 공식 URL 은 **`https://hsr.hoyoverse.com/gift`** — `/ko/gift` 나 `/ko-kr/gift` 는 404 이므로 언어 경로를 붙이지 마세요(원신은 `/ko/gift`·`/en/gift`·`/zh-tw/gift` 지원). `/codes/` 는 한국어 단일 허브(`/ko/codes/`·`/en/codes/`·`/zh-hant/codes/` 없음).
+- 검증: build --clean · check_build 오류 0·경고 0 · run_js_tests 전체(077 포함) · tests/077 정적 35 · Playwright 42(1280·390, 오버플로 0·깨진 이미지 0·페이지 오류 0). dist/ 는 커밋하지 않음(CI 빌드).
+
+## 2026-12-22 · 076 NEXA A안 「프리즘 넥서스」 로고 적용
+
+기준 075 병합 `553fb039` (integration/026-home-tools). 브랜치 `feat/076e-nexa-brand-logo`.
+- 원본 로고 3종(가로 다크/라이트·정사각 아이콘) → `scripts/make_brand_assets.py` → `site/static/img/brand/`: `nexa-logo-dark/light.png|webp`(293×96 투명), `nexa-mark.png|webp`(256), `favicon-32/64.png`(둥근 모서리). `apple-touch-icon.png`(180) 교체, PWA `icon-192/512/maskable-512` 는 `scripts/share_assets_data.py` 번들 갱신.
+- `base.html` · `build.py`(BRAND_LOGO_*_PATH·BRAND_MARK_NEW·ICON_LINK_NEW·manifest·favicon 링크) · `check_build.py`(로고 검증) · `nexa-chrome.css` · `nexa-home-dark.css` 수정. extras 허브는 빌드 치환으로 자동 적용.
+- 테마 전환은 `html[data-theme="light"]` 유무(속성 없음/`dark` = 다크 로고). 좁은 폰(≤480px)은 `.nx-brand-logo` 를 `object-fit:cover; object-position:left center` 로 심볼만 표시. 데스크톱 `.nx-brand` 폭 244px(제목 잘림 해소).
+- 검증: build --clean · check_build 오류 0·경고 0 · run_js_tests 전체 · tests/076(100) · Playwright 162조합 오버플로 0. dist/ 는 커밋하지 않음(CI 빌드).
+
 ## 2026-12-22 · 075 경쟁 브랜드 전면 표기 정리
 
 기준 074 병합 `f7d7a0b3`. 화면 전면에 경쟁 사이트 브랜드(PS/LOL.PS/OP.GG/Prydwen/Game8 등)를 내세우지 않고 NEXA 자체 용어(종합 점수·추천순·메타 집계·커뮤니티 등급)로 교체. 데이터 출처는 푸터/작은 출처 표기와 원본 링크로만 정직하게 유지, 수치 날조·변경 없음. 가이드 본문의 출처 라벨(자료 출처 목록)은 작은 출처 표기로 유지. 상세는 CHANGELOG 075.
