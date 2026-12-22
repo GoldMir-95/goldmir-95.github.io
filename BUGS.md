@@ -1,5 +1,16 @@
 # BUGS.md — 알려진 이슈 · 함정 · 손대면 안 되는 것
 
+## 2026-12-22 · 082 홈 리딤 뱃지·독 활성·404·접근성 함정
+
+- 074-E `tests/run_js_tests.py` 회귀는 홈 HTML의 `class="nh-tool"`(정확히 이 문자열) 개수 = 6을 기대한다. 082의 `'리딤 코드'` 타일은 `class="nh-tool nh-tool--codes"`(전체 폭, `grid-column: 1/-1`)로 두어 6개 게임 도구 카운트를 깨지 않는다 — 클래스를 `class="nh-tool"`로 바꾸면 074-E 테스트가 실패한다.
+- 홈 미사용 뱃지 수는 `NEXA_CODES.summarize(used, now, "all", reported).eligible`(공식 확인 기준 미사용, `/codes/` KPI·`/my/` 와 같은 값)을 쓴다. `unused`(제보·미검증 포함)로 바꾸면 `/codes/` 수치와 달라진다. 홈은 `nexa-shared-data.js`를 `hub.js`보다 먼저 로드해야 한다.
+- `nexa-sync.js` `WATCHED` 9키는 테스트 고정 — `nexa:codes:reportedExpired`는 홈·`/my/`처럼 `window.addEventListener("storage")`로 직접 받는다.
+- `.nh-tool-badge`는 `display:inline-flex`라 `[hidden]`이면 UA `display:none`을 덮는다. `body[data-page="hub"] .nh-tool-badge[hidden] { display: none; }` 규칙을 빼면 초기 숨김이 깨진다.
+- `#of-dock` 활성 스타일은 `nexa-oneflow.css` 082 블록이 080 블록 뒤에서 `border-top-color: var(--nx-prism-ring)`·`color: var(--nx-prism-ink)`로 덮는다. `min-height: 54px`·2px `border-top`·5열 그리드는 건드리지 않는다(모바일 실제 높이는 nexa-chrome `nav a { min-height: 44px !important }`로 48px대). `.is-active`와 `aria-current="page"` 둘 다 같은 표시여야 한다.
+- 404는 `render_page(page="hub")`라 `nexa-home-dark.css`(082 `.nf-*` 포함)를 함께 쓴다. 073-F 테스트가 `href="/lol/"` 등 인기 허브 링크·`href="/ko/guides/"`·`href="/en/ananta/"`·`data-notfound-lang` 3개·`<h1>` 1개·`noindex,follow`를 검사하므로 링크·단일 h1을 깨지 않는다.
+- 푸터 게임 링크는 모바일에서 한 줄 가로 스크롤(`overflow-x:auto`)이다. `.footer-games-wrap/.footer-games`의 `min-width: 0`을 빼면 UL이 내용 폭(1000px+)으로 커져 390px에서 페이지 밖으로 잘린다.
+- 보존: 076 A안 로고/파비콘, 074-E 다크 홈 4섹션, 077~081 기능, 만료 확정 코드 2종(`AZHGG7H2ZQZS`, `2BJ64QRZ7RT8`), `.github/workflows/*`.
+
 ## 2026-12-22 · 081 허브 복사 피드백·진행률 바·모바일 표 함정
 
 - `chrome.js` 081 복사 피드백 리스너는 **`document.documentElement`**에 붙인다. `document.addEventListener("click", ...)`로 바꾸면 `tests/run_js_tests.py`의 분석 스텁(`document.addEventListener`가 타입별 단일 핸들러 덮어쓰기)에서 즐겨찾기 집계가 깨진다. 허브 코드 목록은 DOMContentLoaded 이후에 그려지므로 로드 시점 `querySelector` 가드로 리스너 설치를 건너뛰지 말 것.

@@ -1,5 +1,15 @@
 # CHANGELOG — NEXA 릴리스 이력
 
+## 2026-12-22 · 082 홈 리딤 뱃지 · 하단 독 프리즘 활성 · 404 리디자인 · 접근성 마감
+
+- 사용자 요청("이어서 ux, ui 개선할 부분들 더 개선해줘")에 따라 UX/UI 마감(082)을 반영.
+- **홈 '리딤 코드' 실시간 뱃지(ko·en·zh-Hant)**: 인기 도구 6개 아래에 전체 폭 `'리딤 코드'` 타일(`nh-tool nh-tool--codes`, `/codes/`)을 추가하고, `NEXA_CODES.summarize(used, now, "all", reported).eligible` 기준 `미사용 N` 작은 프리즘 뱃지(`.nh-tool-badge`)를 표시합니다. 0개면 `모두 사용 완료`(`data-state="zero"`). 홈에서 `nexa-shared-data.js`를 먼저 불러오고 `hub.js` `syncCodesBadge()`가 `storage`(`nexa:codes:used`·`nexa:codes:reportedExpired`)·`pageshow`·`focus`·`visibilitychange` 때 즉시 다시 그립니다.
+- **다크 홈 카드 피드백**: 게임 카드(`.nh-card`)·도구(`.nh-tool`)·가이드(`.nh-guide`)의 hover/focus-visible 보더를 은은한 프리즘(시안/블루)으로 정돈. `#0B0D12` 4섹션 구조와 076 로고·074-E 레이아웃은 그대로.
+- **모바일 하단 이동 바(`#of-dock`)**: 활성 탭(`.is-active` / `aria-current="page"`)에 시안 2px 상단 인디케이터(`--nx-prism-ring`) + 프리즘 잉크 글자(`--nx-prism-ink`)를 적용(높이·배치·5열 그리드 무변경). `/codes/`·`/calendar/`·`/my/`·`/feed/` 보조 텍스트·플레이스홀더 대비를 점검해 낮은 곳(검색 오버레이·MY 런처 플레이스홀더·댓글 안내 링크·skip link)을 4.5:1 이상으로 보정.
+- **404 리디자인**: `404.html`을 A안 NEXA 로고 + `404` + 안내 문구 + 원클릭 복귀 버튼 4개(홈 `/ko/`·리딤 코드 `/codes/`·캘린더 `/calendar/`·MY `/my/`)로 다크 프리즘 톤 정돈. 3개 언어 블록·인기 허브·가이드 링크·`noindex` 유지.
+- **공략·가이드 목록·접근성 마감**: 390px에서 `guide-stats` 게임·도구 링크와 댓글 안내 링크를 44px 터치 타깃으로, 가이드 카드 뱃지/분량 정렬·긴 제목 줄바꿈 가드, 푸터 게임 링크 가로 스크롤이 페이지 폭을 밀지 않게 `min-width: 0` 보정(오버플로 0). `base.html`의 `본문으로 건너뛰기` 링크는 밝은/다크 대비와 44px를 보장하고 주요 버튼 `aria-label` 누락 0 확인.
+- 테스트: 신규 `tests/082/test_home_dock_404_082.py`(정적) · `tests/082/e2e_home_dock_404_082.py` Playwright. 기존 081·080·079·078·077·076·074e·034e·`run_js_tests.py` 회귀 통과.
+
 ## 2026-12-22 · 081 게임 허브 프리즘 UI 통일 · 공략·가이드 읽기 UX
 
 - 사용자 요청("이어서 ux, ui 개선할 부분들 더 개선해줘")에 따라 게임 허브와 공략·가이드 상세의 UX/UI를 다듬은 081을 반영.

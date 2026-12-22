@@ -531,6 +531,65 @@
   }
   initFreshRail();
 
+  /* ---- 082: 홈 '리딤 코드' 타일 실시간 미사용 뱃지 ----
+     /codes/ · /my/ 와 같은 공용 데이터(NEXA_CODES)와 같은 저장 키를 읽습니다.
+     미사용 수 = NEXA_CODES.summarize(used, now, "all", reported).eligible
+     (공식 확인 코드 중 사용 완료로 체크하지 않았고 만료되지 않은 수 · /codes/ KPI 와 같은 기준).
+     다른 탭에서 사용 체크(nexa:codes:used) · 만료 제보(nexa:codes:reportedExpired)가 바뀌면
+     storage 이벤트 · 탭 복귀(pageshow/focus/visibilitychange) 때 즉시 다시 그립니다. */
+  var CODES_USED_KEY = "nexa:codes:used";
+  var CODES_REPORTED_KEY = "nexa:codes:reportedExpired";
+
+  function syncCodesBadge() {
+    var badges = document.querySelectorAll("[data-home-codes-badge]");
+    if (!badges.length) return;
+    var api = window.NEXA_CODES;
+    var count = null;
+    if (api && typeof api.summarize === "function") {
+      var used = {}, reported = {};
+      try {
+        used = (typeof api.loadUsed === "function") ? api.loadUsed() : (api.normalizeUsed ? api.normalizeUsed(window.localStorage.getItem(CODES_USED_KEY)) : {});
+      } catch (error) { used = {}; }
+      try {
+        reported = (typeof api.loadReportedExpired === "function") ? api.loadReportedExpired() : {};
+      } catch (error) { reported = {}; }
+      try {
+        var sum = api.summarize(used, new Date(), "all", reported);
+        if (sum && typeof sum.eligible === "number") count = sum.eligible;
+      } catch (error) { count = null; }
+    }
+    Array.prototype.forEach.call(badges, function (badge) {
+      if (count === null || !isFinite(count)) {
+        badge.hidden = true;
+        if (badge.removeAttribute) badge.removeAttribute("data-state");
+        return;
+      }
+      var n = Math.max(0, Math.floor(count));
+      var zero = n === 0;
+      var tpl = badge.getAttribute(zero ? "data-badge-zero" : "data-badge-unused") || "{n}";
+      badge.textContent = tpl.replace("{n}", String(n));
+      badge.setAttribute("data-unused", String(n));
+      badge.setAttribute("data-state", zero ? "zero" : "unused");
+      var title = (badge.getAttribute("data-badge-title") || "").replace("{n}", String(n));
+      if (title) badge.setAttribute("title", title);
+      badge.hidden = false;
+    });
+  }
+  syncCodesBadge();
+  try {
+    if (window && typeof window.addEventListener === "function") {
+      window.addEventListener("storage", function (event) {
+        if (event && event.key && event.key !== CODES_USED_KEY && event.key !== CODES_REPORTED_KEY) return;
+        syncCodesBadge();
+      });
+      window.addEventListener("pageshow", syncCodesBadge);
+      window.addEventListener("focus", syncCodesBadge);
+    }
+    document.addEventListener("visibilitychange", function () {
+      if (typeof document.hidden !== "undefined" && !document.hidden) syncCodesBadge();
+    });
+  } catch (error) {}
+
   syncButtons();
   renderFavorites();
   renderRecent();
@@ -585,5 +644,5 @@
   }
   initJumpNav();
 
-  window.__NEXAHUB__ = { syncPopularSection: syncPopularSection, restoreUndo: restoreUndo, freshRelLabel: freshRelLabel };
+  window.__NEXAHUB__ = { syncPopularSection: syncPopularSection, restoreUndo: restoreUndo, freshRelLabel: freshRelLabel, syncCodesBadge: syncCodesBadge };
 })();

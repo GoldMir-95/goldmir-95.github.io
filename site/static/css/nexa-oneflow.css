@@ -372,3 +372,26 @@ html:not([data-theme="light"]) .of-tag[data-g="pokemon"] { color: #ffdd8f; }
   outline: 2px solid var(--nx-prism-ring, #38BDF8);
   outline-offset: 2px;
 }
+
+/* ==========================================================================
+   082 — 하단 한 손 이동 바(#of-dock) 활성 탭 프리즘 인디케이터
+   높이·배치·그리드(min-height 44px · 5열 · padding)는 그대로 두고
+   활성 탭의 상단 2px 라인과 글자 대비만 프리즘 토큰으로 정돈합니다.
+   · aria-current="page" / .is-active 모두 같은 표시
+   · 밝은 테마 --nx-prism-ink(#0C4A6E) · 다크 테마(#7DD3FC) — 4.5:1 이상
+   ========================================================================== */
+.of-dock a.is-active,
+.of-dock a[aria-current="page"] {
+  color: var(--nx-prism-ink, #0C4A6E);
+  border-top-color: var(--nx-prism-ring, #38BDF8);
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--nx-prism-cyan, #38BDF8) 16%, var(--panel)) 0%,
+    color-mix(in srgb, var(--nx-prism-blue, #3B82F6) 7%, var(--panel)) 100%);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--nx-prism-ring, #38BDF8) 45%, transparent);
+  font-weight: 800;
+}
+.of-dock a.is-active svg,
+.of-dock a[aria-current="page"] svg { color: var(--nx-prism-ring, #38BDF8); }
+@media (prefers-reduced-motion: reduce) {
+  .of-dock a.is-active, .of-dock a[aria-current="page"] { transition: none; }
+}
