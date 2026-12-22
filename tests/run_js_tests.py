@@ -3685,6 +3685,361 @@ def run_personal_patterns_045a() -> int:
 
 
 
+def run_my_recent_card_067e() -> int:
+    """067-E MY ‘최근 본 게임 · 최근 검색’ 큰 카드 — 렌더링·이동 링크·개별 삭제(새로고침 유지)·실시간 동기화·빈 상태."""
+    html = (ROOT / "site" / "extra" / "my" / "index.html").read_text(encoding="utf-8")
+    scripts = re.findall(r"<script(?![^>]*\bsrc=)[^>]*>(.*?)</script>", html, re.S)
+    picked = [s for s in scripts if "(function ()" in s]
+    if len(picked) != 1:
+        print("[js] 067-E MY 최근 카드 — 인라인 스크립트 추출 실패", file=sys.stderr)
+        return 1
+    my_src = (picked[0].replace("{{BASE}}", "").replace("{{ORIGIN}}", "https://example.com")
+              .replace("{{BUILD_ID}}", "test"))
+    shared_src = (JS / "nexa-shared-data.js").read_text(encoding="utf-8")
+    problems: list[str] = []
+
+    def chk(cond: bool, msg: str) -> None:
+        if not cond:
+            problems.append(msg)
+
+    # 0. 정적 HTML/CSS — 큰 카드 1개(기존 ‘최근 방문’ 카드 대체) · 44px 터치 · 밝은 테마 기본
+    chk('<html lang="ko" data-theme="light"' in html, "기본 테마가 밝은 테마(light)가 아님")
+    for needle in (
+        'id="recent-card"', 'id="recent-card-title">최근 본 게임 · 최근 검색<',
+        'id="recent-games-block"', 'id="recent-search-block"',
+        'id="recent-count"', 'id="recent-list"', 'id="recent-empty"', 'id="recent-clear"', 'data-recent-clear',
+        'id="recent-search-count"', 'id="recent-search-list"', 'id="recent-search-empty"',
+        'id="recent-search-clear"', 'data-search-recent-clear',
+        'nexa:recent-search:v1', '아직 본 게임이 없습니다.', '아직 검색한 기록이 없습니다.',
+        'href="{{BASE}}/ko/">홈에서 게임 보기 →</a>', 'href="{{BASE}}/ko/">홈에서 검색하기 →</a>',
+    ):
+        chk(needle in html, f"정적 HTML에 {needle!r} 누락")
+    chk(html.count("<h2>최근 방문</h2>") == 0, "기존 ‘최근 방문’ 카드가 남아 중복됨")
+    chk(html.count('id="recent-list"') == 1 and html.count('id="recent-search-list"') == 1,
+        "최근 목록 id 중복")
+    css_tail = html[html.index("/* 067-E: 최근 본 게임"):html.index("html[data-theme] .nx-comments-foot")]
+    for needle in (".my-rg-x {", ".my-rs-x {", "width: 44px; height: 44px;",
+                   ".my-rs-link {", "min-height: 44px;", ".my-recent-clear {",
+                   ".my-rg-link {", ".my-rs {", ".my-recent-empty .my-btn { min-height: 44px;"):
+        chk(needle in css_tail, f"067-E CSS에 {needle!r} 누락")
+    games_block = re.search(r"var GAMES = \{(.*?)\n  \};", html, re.S)
+    chk(bool(games_block) and games_block.group(1).count('cat: "game"') == 14,
+        f"GAMES 게임 수 변경(새 게임 추가 금지): {games_block.group(1).count('cat: \"game\"') if games_block else '?'} (기대 14)")
+
+    NOW_MS = 1797838200000  # 2026-12-21 16:30 KST
+    mock = r'''
+var __FIXED_NOW = __NOW__;
+var __RealDate = Date;
+function __FakeDate(a, b, c, d, e, f, g) {
+  if (!(this instanceof __FakeDate)) return new __RealDate(__FIXED_NOW).toString();
+  if (arguments.length === 0) return new __RealDate(__FIXED_NOW);
+  if (arguments.length === 1) return new __RealDate(a);
+  var args = [a, b];
+  for (var i = 2; i < arguments.length; i++) args.push(arguments[i]);
+  return new (Function.prototype.bind.apply(__RealDate, [null].concat(args)))();
+}
+__FakeDate.prototype = __RealDate.prototype;
+__FakeDate.now = function () { return __FIXED_NOW; };
+__FakeDate.UTC = __RealDate.UTC;
+__FakeDate.parse = __RealDate.parse;
+Date = __FakeDate;
+var Intl = {
+  DateTimeFormat: function (locale, opts) {
+    opts = opts || {};
+    function shifted(date) { return new __RealDate(date.getTime() + 9 * 3600000); }
+    function p2(n) { return (n < 10 ? "0" : "") + n; }
+    this.format = function () { return ""; };
+    this.formatToParts = function (date) {
+      var k = shifted(date);
+      return [
+        { type: "year", value: String(k.getUTCFullYear()) },
+        { type: "month", value: p2(k.getUTCMonth() + 1) },
+        { type: "day", value: p2(k.getUTCDate()) },
+        { type: "hour", value: p2(k.getUTCHours()) },
+        { type: "minute", value: p2(k.getUTCMinutes()) }
+      ];
+    };
+    this.resolvedOptions = function () { return { timeZone: "Asia/Seoul" }; };
+  },
+  NumberFormat: function () { this.format = function (n) { return String(n); }; }
+};
+var __els = {};
+function __mkEl(id) {
+  var el = {
+    id: id, value: "", textContent: "", innerHTML: "", hidden: false, checked: false, disabled: false,
+    style: {}, dataset: {}, _a: {}, _h: {}, tagName: "DIV", className: "",
+    classList: {
+      add: function () {}, remove: function () {}, toggle: function () { return false; },
+      contains: function () { return false; }
+    },
+    addEventListener: function (t, fn) { (el._h[t] = el._h[t] || []).push(fn); },
+    setAttribute: function (k, v) { el._a[k] = String(v); },
+    getAttribute: function (k) { return el._a[k] === undefined ? null : el._a[k]; },
+    hasAttribute: function (k) { return el._a[k] !== undefined; },
+    querySelector: function () { return null; },
+    querySelectorAll: function () { return []; },
+    appendChild: function (c) { return c; },
+    removeChild: function (c) { return c; },
+    closest: function () { return null; },
+    focus: function () {}, select: function () {}, scrollIntoView: function () {}
+  };
+  __els[id] = el;
+  return el;
+}
+var __docHandlers = {};
+var __winHandlers = {};
+var document = {
+  documentElement: { dataset: { theme: "light" }, setAttribute: function () {} },
+  body: { appendChild: function () {}, removeChild: function () {} },
+  visibilityState: "visible",
+  hidden: false,
+  activeElement: null,
+  getElementById: function (id) { return __els[id] || __mkEl(id); },
+  querySelector: function () { return null; },
+  querySelectorAll: function () { return []; },
+  createElement: function (tag) { var e = __mkEl("_el_" + tag + "_" + Math.random()); e.tagName = tag; return e; },
+  addEventListener: function (type, fn) { (__docHandlers[type] = __docHandlers[type] || []).push(fn); }
+};
+var __storageData = __STORAGE__;
+var __failSet = {};
+var window = globalThis;
+window.localStorage = {
+  _d: __storageData,
+  getItem: function (k) { return this._d[k] === undefined ? null : this._d[k]; },
+  setItem: function (k, v) { if (__failSet[k]) throw new Error("quota"); this._d[k] = String(v); },
+  removeItem: function (k) { if (__failSet[k]) throw new Error("quota"); delete this._d[k]; }
+};
+window.location = { hash: "", pathname: "/my/" };
+window.history = { replaceState: function () {}, pushState: function () {} };
+window.addEventListener = function (type, fn) { (__winHandlers[type] = __winHandlers[type] || []).push(fn); };
+window.setTimeout = function () { return 1; };
+window.clearTimeout = function () {};
+window.setInterval = function () { return 1; };
+window.clearInterval = function () {};
+window.requestAnimationFrame = function () { return 1; };
+window.confirm = function () { return false; };
+window.alert = function () {};
+window.navigator = { clipboard: null, language: "ko-KR" };
+window.matchMedia = function () { return { matches: false, addEventListener: function () {}, addListener: function () {} }; };
+var navigator = window.navigator;
+window.__syncCallbacks = [];
+window.dispatchEvent = function () { return true; };
+window.NexaSync = {
+  on: function (keys, fn) { window.__syncCallbacks.push({ keys: keys, fn: fn }); return function () {}; },
+  emit: function (key) {
+    window.__syncCallbacks.forEach(function (cb) {
+      if (!cb.keys || cb.keys.indexOf(key) > -1) cb.fn({ key: key, canonicalKey: key });
+    });
+    return true;
+  }
+};
+'''
+
+    def make_ctx(storage: dict[str, str] | None = None) -> quickjs.Context:
+        ctx = quickjs.Context()
+        prelude = mock.replace("__NOW__", str(NOW_MS)).replace(
+            "__STORAGE__", json.dumps(storage or {}, ensure_ascii=False))
+        ctx.eval(prelude)
+        ctx.eval(shared_src)
+        ctx.eval(my_src)
+        return ctx
+
+    def h(ctx, el_id: str) -> str:
+        return str(ctx.eval("String((__els[%s] && __els[%s].innerHTML) || '')"
+                            % (json.dumps(el_id), json.dumps(el_id))))
+
+    def txt(ctx, el_id: str) -> str:
+        return str(ctx.eval("String((__els[%s] && __els[%s].textContent) || '')"
+                            % (json.dumps(el_id), json.dumps(el_id))))
+
+    def hidden(ctx, el_id: str) -> bool:
+        return bool(ctx.eval("(__els[%s] ? !!__els[%s].hidden : null)"
+                             % (json.dumps(el_id), json.dumps(el_id))))
+
+    def click(ctx, attrs: dict) -> None:
+        ctx.eval(
+            "(function(){var t={tagName:'BUTTON',_a:%s,parentNode:null,"
+            "getAttribute:function(k){return this._a[k]===undefined?null:this._a[k];},"
+            "hasAttribute:function(k){return this._a[k]!==undefined;}};"
+            "(__docHandlers['click']||[]).forEach(function(fn){fn({target:t,preventDefault:function(){}});});})()"
+            % json.dumps(attrs, ensure_ascii=False)
+        )
+
+    def fire_win(ctx, type_: str, ev: dict | None = None) -> None:
+        ctx.eval("(__winHandlers[%s]||[]).forEach(function(fn){fn(%s);});"
+                 % (json.dumps(type_), json.dumps(ev or {}, ensure_ascii=False)))
+
+    def fire_doc(ctx, type_: str, ev: dict | None = None) -> None:
+        ctx.eval("(__docHandlers[%s]||[]).forEach(function(fn){fn(%s);});"
+                 % (json.dumps(type_), json.dumps(ev or {}, ensure_ascii=False)))
+
+    def raw(ctx, key: str):
+        return ctx.eval("window.localStorage.getItem(%s)" % json.dumps(key))
+
+    def storage_snapshot(ctx) -> dict[str, str]:
+        return json.loads(ctx.eval("JSON.stringify(window.localStorage._d)"))
+
+    visited_items = [
+        {"slug": "wuwa", "title": "명조", "url": "/wuwa/#tab-roster", "t": NOW_MS - 2 * 3600 * 1000},
+        {"slug": "starrail", "title": "붕괴: 스타레일", "url": "/starrail/", "t": NOW_MS - 26 * 3600 * 1000},
+        {"slug": "feed", "title": "업데이트 피드", "url": "/feed/", "t": NOW_MS - 5 * 60 * 1000},
+        {"slug": "legacy-game", "title": "옛 게임", "url": "/legacy/", "t": NOW_MS - 3000},
+    ]
+    visited_raw = json.dumps(visited_items, ensure_ascii=False)
+    search_raw = json.dumps(["명조 4.0", "실버 팰리스", 123, "", "명조 4.0"], ensure_ascii=False)
+
+    # 1. 렌더링 — 최근 본 게임 타일(커버·이름·메타·링크·삭제) / 최근 검색 칩(링크·삭제)
+    c = make_ctx({"nexa:visited:v1": visited_raw, "nexa:recent-search:v1": search_raw})
+    chk(txt(c, "recent-count").strip() == "3", f"최근 본 게임 개수 오류(옛 slug 제외 3): {txt(c, 'recent-count')!r}")
+    gh = h(c, "recent-list")
+    for needle in ('href="/wuwa/#tab-roster"', "명조", "/assets/img/games/wuwa.webp", "2시간 전",
+                   'data-visit-remove="wuwa"', 'aria-label="명조 기록 삭제"', "업데이트 피드",
+                   'href="/feed/"', "5분 전", "1일 전"):
+        chk(needle in gh, f"최근 본 게임 타일 누락: {needle!r}")
+    chk("legacy-game" not in gh and "옛 게임" not in gh, "최근 본 게임 타일에 옛 slug 노출")
+    chk(gh.count('class="my-rg"') == 3, f"최근 본 게임 타일 수 오류: {gh.count('class=\"my-rg\"')}")
+    for m in re.finditer(r'<a class="my-rg-link".*?</a>', gh, re.S):
+        chk("data-visit-remove" not in m.group(0), "삭제 버튼이 이동 링크(<a>) 안에 중첩됨")
+    chk(re.search(r'<a class="my-rg-link" href="/wuwa/#tab-roster"[^>]*>.*?</a>'
+                  r'<button type="button" class="my-rg-x" data-visit-remove="wuwa"[^>]*>.*?</button></li>', gh, re.S) is not None,
+        "최근 본 게임 링크·삭제 버튼이 형제로 분리되지 않음")
+    chk(hidden(c, "recent-empty") is True and hidden(c, "recent-clear") is False,
+        "최근 본 게임이 있을 때 빈 상태/지우기 버튼 표시 오류")
+
+    chk(txt(c, "recent-search-count").strip() == "2",
+        f"최근 검색 개수 오류(숫자·빈 값·중복 제외 2): {txt(c, 'recent-search-count')!r}")
+    sh = h(c, "recent-search-list")
+    for needle in ('href="/ko/?q=%EB%AA%85%EC%A1%B0%204.0"', 'href="/ko/?q=%EC%8B%A4%EB%B2%84%20%ED%8C%B0%EB%A6%AC%EC%8A%A4"',
+                   'data-search-recent-remove="명조 4.0"', 'data-search-recent-remove="실버 팰리스"',
+                   'aria-label="명조 4.0 검색 기록 삭제"', "class=\"my-rs-link\""):
+        chk(needle in sh, f"최근 검색 칩 누락: {needle!r}")
+    chk(sh.count('class="my-rs"') == 2, f"최근 검색 칩 수 오류: {sh.count('class=\"my-rs\"')}")
+    chk("123" not in sh, "최근 검색에 숫자(비문자열) 항목 노출")
+    for m in re.finditer(r'<a class="my-rs-link".*?</a>', sh, re.S):
+        chk("data-search-recent-remove" not in m.group(0), "검색 삭제 버튼이 이동 링크 안에 중첩됨")
+    chk(hidden(c, "recent-search-empty") is True and hidden(c, "recent-search-clear") is False,
+        "최근 검색이 있을 때 빈 상태/지우기 버튼 표시 오류")
+
+    # 2. 개별 삭제 — 해당 항목만 제거, 다른 항목·옛 slug 원본은 유지, 새로고침(새 컨텍스트) 후에도 유지
+    click(c, {"data-visit-remove": "wuwa"})
+    after_vis = json.loads(raw(c, "nexa:visited:v1"))
+    chk([x["slug"] for x in after_vis] == ["starrail", "feed", "legacy-game"],
+        f"최근 본 게임 개별 삭제 결과 오류: {[x['slug'] for x in after_vis]}")
+    chk(txt(c, "recent-count").strip() == "2" and "wuwa" not in h(c, "recent-list")
+        and "스타레일" in h(c, "recent-list"), "개별 삭제 직후 화면 갱신 오류")
+    c_r1 = make_ctx(storage_snapshot(c))
+    chk("wuwa" not in h(c_r1, "recent-list") and "starrail" in h(c_r1, "recent-list")
+        and txt(c_r1, "recent-count").strip() == "2", "새로고침 후 최근 본 게임 삭제 유지 실패")
+
+    click(c, {"data-search-recent-remove": "실버 팰리스"})
+    after_s = json.loads(raw(c, "nexa:recent-search:v1"))
+    chk(after_s == ["명조 4.0"], f"최근 검색 개별 삭제 결과 오류: {after_s}")
+    chk(txt(c, "recent-search-count").strip() == "1" and "실버 팰리스" not in h(c, "recent-search-list")
+        and "명조 4.0" in h(c, "recent-search-list"), "검색 개별 삭제 직후 화면 갱신 오류")
+    c_r2 = make_ctx(storage_snapshot(c))
+    chk(h(c_r2, "recent-search-list").count('class="my-rs"') == 1
+        and "실버 팰리스" not in h(c_r2, "recent-search-list"), "새로고침 후 최근 검색 삭제 유지 실패")
+
+    click(c, {"data-search-recent-remove": "명조 4.0"})
+    chk(raw(c, "nexa:recent-search:v1") is None, "마지막 검색어 삭제 후 저장 키가 남음")
+    chk(txt(c, "recent-search-count").strip() == "0" and hidden(c, "recent-search-list") is True
+        and hidden(c, "recent-search-empty") is False, "마지막 검색어 삭제 후 빈 상태 오류")
+
+    # 링크(<a>) 클릭은 삭제·preventDefault 없이 그대로 이동 가능해야 함
+    before_click = raw(c, "nexa:visited:v1")
+    c.eval("(function(){var t={tagName:'A',parentNode:null,getAttribute:function(){return null;},"
+           "hasAttribute:function(){return false;}};var prevented=false;"
+           "(__docHandlers['click']||[]).forEach(function(fn){fn({target:t,preventDefault:function(){prevented=true;}});});"
+           "window.__linkPrevented=prevented;})()")
+    chk(c.eval("window.__linkPrevented") is False and raw(c, "nexa:visited:v1") == before_click,
+        "이동 링크 클릭이 삭제·preventDefault 를 유발함")
+
+    # 3. 빈 상태 — 둘 다 비었을 때와 한쪽만 비었을 때
+    ce = make_ctx({})
+    chk(txt(ce, "recent-count").strip() == "0" and txt(ce, "recent-search-count").strip() == "0",
+        "빈 상태 개수 표시 오류")
+    chk(hidden(ce, "recent-empty") is False and hidden(ce, "recent-search-empty") is False,
+        "둘 다 비었을 때 빈 상태 안내 미표시")
+    chk(hidden(ce, "recent-list") is True and hidden(ce, "recent-search-list") is True,
+        "둘 다 비었을 때 목록이 숨겨지지 않음")
+    chk(hidden(ce, "recent-clear") is True and hidden(ce, "recent-search-clear") is True,
+        "빈 상태에서 지우기 버튼이 보임")
+    cg = make_ctx({"nexa:visited:v1": visited_raw})
+    chk(hidden(cg, "recent-empty") is True and hidden(cg, "recent-search-empty") is False,
+        "게임만 있을 때 빈 상태 표시 오류")
+    cs = make_ctx({"nexa:recent-search:v1": search_raw})
+    chk(hidden(cs, "recent-empty") is False and hidden(cs, "recent-search-empty") is True,
+        "검색만 있을 때 빈 상태 표시 오류")
+    cbad = make_ctx({"nexa:recent-search:v1": "{broken"})
+    chk(raw(cbad, "nexa:recent-search:v1") == "{broken"
+        and raw(cbad, "nexa:recent-search:v1:backup") == "{broken",
+        "손상된 최근 검색 저장값 원본 보존·백업 실패")
+    chk(hidden(cbad, "recent-search-empty") is False, "손상된 최근 검색일 때 빈 상태 미표시")
+
+    # 전체 지우기 버튼 — 최근 검색 기록 / 최근 본 게임 기록
+    cw = make_ctx({"nexa:visited:v1": visited_raw, "nexa:recent-search:v1": search_raw})
+    click(cw, {"data-search-recent-clear": ""})
+    chk(raw(cw, "nexa:recent-search:v1") is None and txt(cw, "recent-search-count").strip() == "0"
+        and hidden(cw, "recent-search-empty") is False and "지웠습니다" in txt(cw, "toast"),
+        "검색 기록 지우기 실패")
+    click(cw, {"data-recent-clear": ""})
+    chk(raw(cw, "nexa:visited:v1") == "[]" and txt(cw, "recent-count").strip() == "0"
+        and hidden(cw, "recent-empty") is False and "지웠습니다" in txt(cw, "toast"),
+        "최근 본 게임 기록 지우기 실패")
+
+    # 4. 실시간 동기화 — storage(최근 검색) · NexaSync(최근 본 게임) · visibilitychange · focus · pageshow
+    sync = make_ctx({"nexa:visited:v1": visited_raw, "nexa:recent-search:v1": json.dumps(["원신"], ensure_ascii=False)})
+    sync.eval("window.localStorage._d['nexa:recent-search:v1'] = "
+              + json.dumps(json.dumps(["원신", "명조"], ensure_ascii=False), ensure_ascii=False) + ";")
+    fire_win(sync, "storage", {"key": "nexa:recent-search:v1"})
+    chk(txt(sync, "recent-search-count").strip() == "2" and "명조" in h(sync, "recent-search-list"),
+        "다른 탭의 최근 검색 추가가 storage 이벤트로 반영되지 않음")
+    sync.eval("window.localStorage._d['nexa:recent-search:v1'] = "
+              + json.dumps(json.dumps(["원신"], ensure_ascii=False), ensure_ascii=False) + ";")
+    fire_win(sync, "storage", {"key": "nexa:recent-search:v1"})
+    chk(txt(sync, "recent-search-count").strip() == "1" and "명조" not in h(sync, "recent-search-list"),
+        "다른 탭의 최근 검색 삭제가 storage 이벤트로 반영되지 않음")
+
+    lol_only = json.dumps([{"slug": "lol", "title": "리그 오브 레전드", "url": "/lol/", "t": NOW_MS}], ensure_ascii=False)
+    sync.eval("window.localStorage._d['nexa:visited:v1'] = " + json.dumps(lol_only, ensure_ascii=False)
+              + "; window.NexaSync.emit('nexa:visited:v1');")
+    chk(txt(sync, "recent-count").strip() == "1" and "리그 오브 레전드" in h(sync, "recent-list")
+        and "wuwa" not in h(sync, "recent-list"), "NexaSync(nexa:visited:v1) 실시간 반영 실패")
+
+    genshin_only = json.dumps([{"slug": "genshin", "title": "원신", "url": "/genshin/", "t": NOW_MS}], ensure_ascii=False)
+    sync.eval("window.localStorage._d['nexa:visited:v1'] = " + json.dumps(genshin_only, ensure_ascii=False) + ";")
+    fire_win(sync, "focus", {})
+    chk("원신" in h(sync, "recent-list") and "lol" not in h(sync, "recent-list"),
+        "focus 시 최근 본 게임 재읽기 실패")
+
+    sync.eval("window.localStorage._d['nexa:recent-search:v1'] = "
+              + json.dumps(json.dumps(["스타레일"], ensure_ascii=False), ensure_ascii=False) + ";")
+    sync.eval("document.visibilityState = 'visible'; document.hidden = false;")
+    fire_doc(sync, "visibilitychange", {})
+    chk("스타레일" in h(sync, "recent-search-list"), "visibilitychange 시 최근 검색 재읽기 실패")
+
+    sync.eval("window.localStorage._d['nexa:visited:v1'] = " + json.dumps(visited_raw, ensure_ascii=False) + ";")
+    fire_win(sync, "pageshow", {})
+    chk(txt(sync, "recent-count").strip() == "3" and "명조" in h(sync, "recent-list"),
+        "pageshow 시 최근 본 게임 재읽기 실패")
+
+    # 5. 저장 실패 보호 — 최근 검색 삭제 실패 시 원본 유지 + 저장 실패 안내
+    cf = make_ctx({"nexa:recent-search:v1": json.dumps(["원신", "명조"], ensure_ascii=False)})
+    cf.eval("__failSet['nexa:recent-search:v1'] = true;")
+    click(cf, {"data-search-recent-remove": "명조"})
+    chk(json.loads(raw(cf, "nexa:recent-search:v1")) == ["원신", "명조"],
+        "최근 검색 삭제 저장 실패 시 원본이 바뀜")
+    chk("저장하지 못했습니다" in txt(cf, "toast"),
+        f"최근 검색 삭제 저장 실패 안내 누락: {txt(cf, 'toast')!r}")
+
+    print("[js] 067-E MY 최근 본 게임·최근 검색 큰 카드 — "
+          f"{'OK' if not problems else '오류'} (정적·렌더링·이동링크·개별삭제 유지·빈 상태·실시간 동기화)")
+    for problem in problems:
+        print(f"[js] 실패: {problem}", file=sys.stderr)
+    return 0 if not problems else 1
+
+
+
 def run_arc_hub_050() -> int:
     """050 ARC 허브: 한줄 설명·장갑 효과성·핵심 스펙·가이드 탭·빠른 진입 회귀.
 
@@ -4277,7 +4632,7 @@ def main() -> int:
         run_hub_tools(), run_app(), run_ux_regressions(), run_hub_scroll_restoration(),
         run_home_v2_regressions(), run_home_v3_final_regressions(),
         run_feed_personalization(), run_game_data_v1(), run_pokemon_arc_ux_023a(),
-        run_lol_tft_item_names_024a(), run_personal_patterns_045a(), run_arc_hub_050(),
+        run_lol_tft_item_names_024a(), run_personal_patterns_045a(), run_arc_hub_050(), run_my_recent_card_067e(),
         run_lol_hub_052a(),
         run_guide_hubs_052b(), run_guide_hubs_060d(),
         run_oneflow_068e(),

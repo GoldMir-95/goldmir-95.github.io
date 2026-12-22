@@ -703,6 +703,97 @@
   .my-today { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
   .my-today-line { flex: 1 1 240px; font-size: 12.5px; line-height: 1.6; color: var(--text-2); }
   .my-today-line b { color: var(--gold-2); }
+
+  /* 067-E: 최근 본 게임 · 최근 검색 큰 카드 — 누르면 이동, ×로 개별 삭제(터치 44px) */
+  .my-recent-card .nx-cb { display: grid; gap: 16px; }
+  .my-recent-block { min-width: 0; }
+  .my-recent-block + .my-recent-block { padding-top: 14px; border-top: 1px solid var(--line); }
+  .my-recent-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-bottom: 10px; }
+  .my-recent-head h3 { margin: 0; font-size: 13.5px; font-weight: 800; letter-spacing: -.01em; color: var(--text); }
+  .my-recent-count {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 22px; height: 22px; padding: 0 7px; border-radius: 999px;
+    border: 1px solid var(--line-2); background: var(--gold-soft);
+    font-family: var(--mono); font-size: 11.5px; font-weight: 800; color: var(--gold-2);
+  }
+  .my-recent-sub { font-size: 11.5px; font-weight: 600; color: var(--text-3); }
+  .my-recent-clear { margin-left: auto; min-height: 44px; padding: 0 12px; cursor: pointer; }
+  .my-recent-empty {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 10px;
+    padding: 13px 14px; border: 1px dashed var(--line-2); border-radius: 12px;
+    background: var(--panel-2);
+  }
+  .my-recent-empty p { margin: 0; font-size: 12.5px; line-height: 1.55; color: var(--text-2); }
+  .my-recent-empty .my-btn { min-height: 44px; padding: 0 14px; border-radius: 10px; font-size: 12px; }
+
+  /* 최근 본 게임 — 커버 큰 타일 */
+  .my-recent-games {
+    display: grid; gap: 10px;
+    grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+  }
+  .my-rg { position: relative; min-width: 0; }
+  .my-rg-link {
+    display: flex; flex-direction: column; height: 100%; overflow: hidden;
+    border: 1px solid var(--line); border-radius: 12px; background: var(--panel-2);
+  }
+  .my-rg-link:hover, .my-rg-link:focus-visible { border-color: var(--gold); color: var(--text); }
+  .my-rg-link:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .my-rg-cover {
+    position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden;
+    background: var(--rg-color, #8b93a7);
+  }
+  .my-rg-mark {
+    position: absolute; inset: 0; display: grid; place-items: center;
+    background: linear-gradient(160deg, rgba(10, 8, 18, .55), rgba(10, 8, 18, .35));
+    color: #fff; font-size: 26px; font-weight: 800;
+  }
+  .my-rg-cover img { position: relative; display: block; width: 100%; height: 100%; object-fit: cover; }
+  .my-rg-body { display: grid; gap: 2px; min-width: 0; padding: 8px 46px 8px 10px; }
+  .my-rg-name { font-size: 13px; font-weight: 800; line-height: 1.35; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .my-rg-meta { font-size: 11.5px; font-weight: 600; color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .my-rg-x {
+    position: absolute; right: 2px; bottom: 2px;
+    display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
+    border: 0; border-radius: 10px; background: transparent; color: var(--text-2);
+  }
+  .my-rg-x span {
+    display: grid; place-items: center; width: 28px; height: 28px; border-radius: 999px;
+    border: 1px solid var(--line-2); background: var(--panel);
+    font-size: 15px; line-height: 1; font-weight: 700; color: var(--text-2);
+  }
+  .my-rg-x:hover span { color: var(--rose); border-color: var(--rose); background: rgba(168, 45, 63, .08); }
+  .my-rg-x:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+  /* 최근 검색 — 큰 칩 */
+  .my-recent-search { display: flex; flex-wrap: wrap; gap: 8px; }
+  .my-rs {
+    display: inline-flex; align-items: center; min-width: 0; max-width: 100%;
+    border: 1px solid var(--line-2); border-radius: 999px; background: var(--panel-2);
+  }
+  .my-rs:hover { border-color: var(--gold); }
+  .my-rs-link {
+    display: inline-flex; align-items: center; gap: 6px; min-width: 0;
+    min-height: 44px; padding: 0 4px 0 13px;
+    font-size: 12.5px; font-weight: 700; color: var(--text);
+  }
+  .my-rs-link:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-radius: 999px; }
+  .my-rs-icon { flex: none; display: inline-flex; color: var(--gold-2); }
+  .my-rs-term { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .my-rs-x {
+    flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
+    border: 0; border-radius: 999px; background: transparent; color: var(--text-2);
+  }
+  .my-rs-x span {
+    display: grid; place-items: center; width: 26px; height: 26px; border-radius: 999px;
+    font-size: 15px; line-height: 1; font-weight: 700;
+  }
+  .my-rs-x:hover span { color: var(--rose); background: rgba(168, 45, 63, .1); }
+  .my-rs-x:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  @media (max-width: 460px) {
+    .my-recent-games { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .my-recent-sub { display: none; }
+    .my-recent-clear { padding: 0 10px; }
+  }
   html[data-theme] .nx-comments-foot { color: var(--text-2); }
   html[data-theme] .nx-comments-foot a { color: var(--gold-2); }
   html[data-theme="light"] .nx-skip { color: #fff; }
@@ -890,16 +981,39 @@
         </div>
       </section>
 
-      <section class="nx-card">
+      <!-- 067-E: 최근 본 게임 · 최근 검색 큰 카드 — 누르면 이동, ×로 개별 삭제, 이 브라우저에만 저장 -->
+      <section class="nx-card my-recent-card" id="recent-card" aria-labelledby="recent-card-title">
         <div class="nx-ch">
-          <h2>최근 방문</h2>
-          <small id="recent-count">0</small>
-          <span class="nx-sp">자동 기록</span>
-          <button type="button" class="nx-reset" id="recent-clear" data-recent-clear>기록 지우기</button>
+          <h2 id="recent-card-title">최근 본 게임 · 최근 검색</h2>
+          <span class="nx-sp">누르면 이동 · ×로 삭제</span>
         </div>
         <div class="nx-cb">
-          <ul class="my-list" id="recent-list"></ul>
-          <p class="my-empty" id="recent-empty">방문 기록이 없습니다.</p>
+          <div class="my-recent-block" id="recent-games-block">
+            <div class="my-recent-head">
+              <h3>최근 본 게임</h3>
+              <span class="my-recent-count" id="recent-count">0</span>
+              <span class="my-recent-sub">게임 · 도구</span>
+              <button type="button" class="my-btn my-btn--quiet my-recent-clear" id="recent-clear" data-recent-clear>기록 지우기</button>
+            </div>
+            <ul class="my-recent-games" id="recent-list"></ul>
+            <div class="my-recent-empty" id="recent-empty" hidden>
+              <p>아직 본 게임이 없습니다.</p>
+              <a class="my-btn" href="{{BASE}}/ko/">홈에서 게임 보기 →</a>
+            </div>
+          </div>
+          <div class="my-recent-block my-recent-block--search" id="recent-search-block">
+            <div class="my-recent-head">
+              <h3>최근 검색</h3>
+              <span class="my-recent-count" id="recent-search-count">0</span>
+              <span class="my-recent-sub">누르면 검색 결과</span>
+              <button type="button" class="my-btn my-btn--quiet my-recent-clear" id="recent-search-clear" data-search-recent-clear>검색 기록 지우기</button>
+            </div>
+            <ul class="my-recent-search" id="recent-search-list"></ul>
+            <div class="my-recent-empty" id="recent-search-empty" hidden>
+              <p>아직 검색한 기록이 없습니다.</p>
+              <a class="my-btn" href="{{BASE}}/ko/">홈에서 검색하기 →</a>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -1372,6 +1486,7 @@
   var LS = {
     favs: "nexa:favs:v1",
     visited: "nexa:visited:v1",
+    recentSearch: "nexa:recent-search:v1",
     tasks: "nexa:my:tasks:v1",
     roster: "nexa:sp:roster:v1",
     party: "nexa:sp:party:v1",
@@ -1386,6 +1501,7 @@
   var BASE = "{{BASE}}";
   var MAX_FAVS = 12;
   var MAX_RECENT = 6;
+  var MAX_RECENT_SEARCH = 6;
   var MAX_CODES_OV = 4;
   var MAX_EVENTS_OV = 4;
   var EVENT_SPAN_DAYS = 14;
@@ -1614,6 +1730,7 @@
   var state = {
     favs: [],
     visited: [],
+    recentSearch: [],
     tasks: null,
     tasksSourceBroken: false, /* 숙제 저장값이 손상·읽기 불가여서 방문만으로는 다시 쓰지 않는 상태 */
     roster: [],
@@ -1963,6 +2080,26 @@
       }
     }
     state.visited = list.slice(0, 24);
+  }
+
+  /* 067-E: 최근 검색어 — search.js 와 같은 키(nexa:recent-search:v1)의 문자열 배열(최대 6개). */
+  function normalizeRecentSearch(raw) {
+    var out = [], seen = {};
+    if (!Array.isArray(raw)) return out;
+    for (var i = 0; i < raw.length; i++) {
+      var term = raw[i];
+      if (typeof term !== "string" || !term.trim()) continue;
+      if (seen[term]) continue;
+      seen[term] = true;
+      out.push(term);
+      if (out.length >= MAX_RECENT_SEARCH) break;
+    }
+    return out;
+  }
+  function loadRecentSearch() {
+    var st = readStored(LS.recentSearch);
+    if (st.status === "ok" && !Array.isArray(st.value)) backupCorrupt(LS.recentSearch, st.raw);
+    state.recentSearch = normalizeRecentSearch(st.status === "ok" ? st.value : []);
   }
 
   /* ---------------------------------------------- 숙제 자동값 재평가 (027-A) */
@@ -2837,6 +2974,7 @@
     loadTasksLeftOnly();
     loadFavs();
     loadVisited();
+    loadRecentSearch();
     loadTasks();
     loadRoster();
     loadParty(state.partyLoaded === true);
@@ -3296,23 +3434,33 @@
     }
   }
 
+  /* 067-E: 최근 본 게임 — 커버 큰 타일. 링크(이동)와 삭제 버튼을 형제로 분리해 오작동을 막습니다. */
   function renderRecent() {
     var list = $("recent-list");
     var empty = $("recent-empty");
     var clear = $("recent-clear");
-    setText("recent-count", state.visited.length);
+    setText("recent-count", Math.min(state.visited.length, MAX_RECENT));
     if (list) {
       var html = "";
       var items = state.visited.slice(0, MAX_RECENT);
       for (var i = 0; i < items.length; i++) {
         var v = items[i];
         var g = gameOf(v.slug);
-        html += '<li class="my-item">' +
-          '<a class="my-link" href="' + esc(v.url || g.href) + '">' + esc(v.title || g.name) +
-            '<small>' + esc(g.name) + '</small></a>' +
-          '<span class="my-meta">' + esc(relativeTime(v.t)) + '</span>' +
-          '<button type="button" class="my-x" data-visit-remove="' + esc(v.slug) + '" ' +
-            'aria-label="' + esc(v.title || g.name) + ' 기록 지우기">×</button>' +
+        var name = v.title || g.name;
+        var meta = relativeTime(v.t) || "최근 방문";
+        html += '<li class="my-rg">' +
+          '<a class="my-rg-link" href="' + esc(v.url || g.href) + '" aria-label="' + esc(name) + ' 바로 가기">' +
+            '<span class="my-rg-cover" style="--rg-color:' + esc(g.color || "#8b93a7") + '">' +
+              '<span class="my-rg-mark" aria-hidden="true">' + esc(String(name).trim().charAt(0)) + '</span>' +
+              '<img src="' + esc(coverOf(v.slug)) + '" alt="" width="720" height="405" loading="lazy" decoding="async" onerror="this.style.display=&quot;none&quot;">' +
+            '</span>' +
+            '<span class="my-rg-body">' +
+              '<span class="my-rg-name">' + esc(name) + '</span>' +
+              '<span class="my-rg-meta">' + esc(meta) + '</span>' +
+            '</span>' +
+          '</a>' +
+          '<button type="button" class="my-rg-x" data-visit-remove="' + esc(v.slug) + '" ' +
+            'aria-label="' + esc(name) + ' 기록 삭제" title="기록 삭제"><span aria-hidden="true">×</span></button>' +
         '</li>';
       }
       list.innerHTML = html;
@@ -3320,6 +3468,36 @@
     }
     if (empty) empty.hidden = state.visited.length > 0;
     if (clear) clear.hidden = state.visited.length === 0;
+  }
+
+  /* 067-E: 최근 검색 — 칩. 누르면 홈 검색(?q=)으로 이동, ×는 그 검색어만 삭제합니다. */
+  function searchHref(term) {
+    return "{{BASE}}/ko/?q=" + encodeURIComponent(String(term));
+  }
+  function renderRecentSearch() {
+    var list = $("recent-search-list");
+    var empty = $("recent-search-empty");
+    var clear = $("recent-search-clear");
+    setText("recent-search-count", state.recentSearch.length);
+    if (list) {
+      var html = "";
+      var items = state.recentSearch.slice(0, MAX_RECENT_SEARCH);
+      for (var i = 0; i < items.length; i++) {
+        var term = items[i];
+        html += '<li class="my-rs">' +
+          '<a class="my-rs-link" href="' + esc(searchHref(term)) + '" aria-label="' + esc(term) + ' 검색 결과 보기">' +
+            '<span class="my-rs-icon" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>' +
+            '<span class="my-rs-term">' + esc(term) + '</span>' +
+          '</a>' +
+          '<button type="button" class="my-rs-x" data-search-recent-remove="' + esc(term) + '" ' +
+            'aria-label="' + esc(term) + ' 검색 기록 삭제" title="검색 기록 삭제"><span aria-hidden="true">×</span></button>' +
+        '</li>';
+      }
+      list.innerHTML = html;
+      list.hidden = items.length === 0;
+    }
+    if (empty) empty.hidden = state.recentSearch.length > 0;
+    if (clear) clear.hidden = state.recentSearch.length === 0;
   }
 
   /* 숙제 게임이 비어 있을 때의 이유 — 직접 전부 끔 / 관심 게임 미설정 / 숙제 미지원 게임 */
@@ -4124,6 +4302,7 @@
     renderStrip();
     renderFavs();
     renderRecent();
+    renderRecentSearch();
     renderTaskGames();
     renderTasks();
     renderOverviewTasks();
@@ -5558,7 +5737,34 @@
     var ok = writeJSON(LS.visited, []);
     state.visited = [];
     renderRecent();
-    showToast(ok ? "최근 방문 기록을 지웠습니다." : SAVE_FAIL_MSG);
+    showToast(ok ? "최근 본 게임 기록을 지웠습니다." : SAVE_FAIL_MSG);
+  }
+
+  /* 067-E: 최근 검색어 한 개만 삭제(다른 탭이 남긴 나머지 검색어는 그대로 유지). */
+  function removeSearchRecent(term) {
+    var st = readStored(LS.recentSearch);
+    if (st.status === "read_error") { showToast(READ_FAIL_MSG); return; }
+    var out = [];
+    if (st.status === "ok" && Array.isArray(st.value)) {
+      for (var j = 0; j < st.value.length; j++) {
+        var item = st.value[j];
+        if (typeof item !== "string" || item === term) continue;
+        out.push(item);
+      }
+    } else if (st.status === "ok") backupCorrupt(LS.recentSearch, st.raw);
+    out = normalizeRecentSearch(out);
+    var ok = out.length ? writeJSON(LS.recentSearch, out) : removeKey(LS.recentSearch);
+    if (!ok) { showToast(SAVE_FAIL_MSG); renderRecentSearch(); return; }
+    state.recentSearch = out;
+    renderRecentSearch();
+    showToast("‘" + term + "’ 검색 기록을 지웠습니다.");
+  }
+
+  function clearSearchRecent() {
+    var ok = removeKey(LS.recentSearch);
+    state.recentSearch = [];
+    renderRecentSearch();
+    showToast(ok ? "최근 검색 기록을 지웠습니다." : SAVE_FAIL_MSG);
   }
 
   function toggleTask(kind, key, checked) {
@@ -5877,6 +6083,11 @@
     if (node.hasAttribute("data-recent-clear")) {
       event.preventDefault(); clearRecent(); return;
     }
+    attr = node.getAttribute("data-search-recent-remove");
+    if (attr) { event.preventDefault(); removeSearchRecent(attr); return; }
+    if (node.hasAttribute("data-search-recent-clear")) {
+      event.preventDefault(); clearSearchRecent(); return;
+    }
     attr = node.getAttribute("data-task-game");
     if (attr) { event.preventDefault(); toggleTaskGame(attr); return; }
     attr = node.getAttribute("data-server-region");
@@ -5971,6 +6182,14 @@
     });
   }
 
+  /* 067-E: 최근 검색(nexa:recent-search:v1)은 NexaSync 감시 키가 아니므로 MY가 직접 받습니다.
+     다른 탭의 홈·검색에서 검색어를 남기거나 지우면 storage 이벤트로 즉시 다시 그립니다. */
+  window.addEventListener("storage", function (event) {
+    if (!event || event.key !== LS.recentSearch) return;
+    loadRecentSearch();
+    renderRecentSearch();
+  });
+
   /* 저장값이 그대로여도 만료 시각을 넘기면 임박 수·배지가 달라집니다.
      NexaSync 는 저장값이 바뀔 때만 알리므로, 탭 복귀(visibilitychange·focus·pageshow)에는
      현재 시각으로 코드·일정·비서를 다시 계산합니다. */
@@ -5981,6 +6200,11 @@
       renderKpis();
       renderEvents();
       renderAdvisor();
+      /* 067-E: 탭 복귀·포커스·뒤로 가기에서 최근 본 게임·최근 검색을 저장소에서 다시 읽어 맞춥니다. */
+      loadVisited();
+      renderRecent();
+      loadRecentSearch();
+      renderRecentSearch();
     } else {
       refreshFromStorage();
     }
