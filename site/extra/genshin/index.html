@@ -359,6 +359,14 @@
   .gi-code.is-dead .gi-code-badge { color: var(--text-3); border-color: var(--line-2);
     background: transparent; }
   .gi-code + .gi-code { margin-top: 6px; }
+  /* 078: 복사 버튼 옆 ‘바로 교환 ↗’ 딥링크(공식 교환 페이지 ?code= 자동입력) */
+  .gi-code-row { display: flex; align-items: stretch; gap: 6px; }
+  .gi-code-row + .gi-code-row, .gi-code-row + .gi-code, .gi-code + .gi-code-row { margin-top: 6px; }
+  .gi-code-row .gi-code { flex: 1; min-width: 0; width: auto; }
+  .gi-redeem { flex: none; display: inline-flex; align-items: center; justify-content: center; padding: 0 11px;
+    border-radius: var(--radius-sm); border: 1px solid rgba(95, 214, 176, .45); background: var(--gold-soft);
+    color: var(--gold-2); font-size: 11.5px; font-weight: 800; white-space: nowrap; text-decoration: none; }
+  .gi-redeem:hover { border-style: solid; color: var(--text); }
 
   /* ------------------------------------------------------------------- 표 */
   .gi-table-wrap { overflow-x: auto; border-radius: var(--radius-sm); border: 1px solid var(--line); }
@@ -1502,6 +1510,7 @@
 <div class="gi-toast" id="gi-toast" role="status" aria-live="polite"></div>
 
 <script src="{{BASE}}/assets/js/chrome.js?v={{BUILD_ID}}" defer></script>
+<script src="{{BASE}}/assets/js/nexa-shared-data.js?v={{BUILD_ID}}"></script>
 <script>
 /* ==========================================================================
    원신 허브 스크립트 — 현재 버전 7.3(2026-12-16 적용), 티어/육성 데이터 기준 2026-12-15 (7.2)
@@ -2883,18 +2892,38 @@
   }
 
   /* ------------------------------------------------------------- 리딤 코드 */
+  /* 078: 공용 데이터(nexa-shared-data.js)의 redeemUrl(game, code)로 자동입력 딥링크를 만듭니다. */
+  function hubRedeemUrl(code) {
+    var C = window.NEXA_CODES;
+    if (C && C.redeemUrl) return C.redeemUrl("genshin", code);
+    return "https://genshin.hoyoverse.com/ko/gift?code=" + encodeURIComponent(String(code || "").replace(/\s+/g, ""));
+  }
+  function hubRedeemAuto() {
+    var C = window.NEXA_CODES;
+    return !!(C && C.games && C.games.genshin && C.games.genshin.redeemCodeParam);
+  }
+  function hubRedeemLink(code) {
+    var auto = hubRedeemAuto();
+    var label = auto ? "바로 교환 ↗" : "복사 후 열기";
+    var title = auto ? "공식 교환 페이지에 코드가 자동 입력되어 열려요 · 리딤 확인만 누르세요" : "코드를 복사하고 공식 사이트를 열어요 · 게임 안에서 붙여넣기만 하세요";
+    return '<a class="gi-redeem" href="' + esc(hubRedeemUrl(code)) + '" target="_blank" rel="noopener nofollow"' +
+      ' data-hub-redeem="1" data-redeem-game="genshin" data-redeem-code="' + esc(code) + '" data-redeem-auto="' + (auto ? "1" : "0") + '"' +
+      ' title="' + esc(title) + '" onclick="copyCode(\'' + code + '\')">' + esc(label) + '</a>';
+  }
   function renderCodes() {
     var act = CODES_OK.map(function (c) {
-      return '<button type="button" class="gi-code" onclick="copyCode(\'' + c.code + '\')">' +
+      return '<div class="gi-code-row">' +
+        '<button type="button" class="gi-code" onclick="copyCode(\'' + c.code + '\')">' +
         '<span class="gi-code-main"><b>' + esc(c.code) + "</b><span>" + esc(c.reward) + " · " + esc(c.note) + "</span></span>" +
-        '<span class="gi-code-badge">확인</span></button>';
+        '<span class="gi-code-badge">확인</span></button>' + hubRedeemLink(c.code) + '</div>';
     }).join("");
     document.getElementById("code-active").innerHTML = act;
 
     document.getElementById("code-soft").innerHTML = CODES_SOFT.map(function (c) {
-      return '<button type="button" class="gi-code is-soft" onclick="copyCode(\'' + c.code + '\')">' +
+      return '<div class="gi-code-row">' +
+        '<button type="button" class="gi-code is-soft" onclick="copyCode(\'' + c.code + '\')">' +
         '<span class="gi-code-main"><b>' + esc(c.code) + "</b><span>" + esc(c.note) + "</span></span>" +
-        '<span class="gi-code-badge">미확인</span></button>';
+        '<span class="gi-code-badge">미확인</span></button>' + hubRedeemLink(c.code) + '</div>';
     }).join("");
 
     document.getElementById("code-expired").innerHTML = CODES_DEAD.map(function (c) {
