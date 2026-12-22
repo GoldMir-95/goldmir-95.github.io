@@ -2057,7 +2057,7 @@ class Site:
         return self.site_url(lang)
 
     def tools_section(self, lang: str) -> str:
-        """OP.GG식 퀵 툴 진입 — 허브 첫 화면에서 계산기·도감으로 바로."""
+        """퀵 툴 진입 — 허브 첫 화면에서 계산기·도감으로 바로."""
         cards = []
         # Keep distinct tabs, but show each destination only once across both lists.
         seen = {self.hub_tool_href(lang, game, path) for _, game, path in HUB_QUICK_LINKS}

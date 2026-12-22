@@ -583,7 +583,7 @@
   .chk-prog { margin-left: 8px; font-size: 11.5px; font-weight: 800; color: var(--gold-2); }
   @media (max-width: 560px) { .arc-search { margin-left: 0; width: 100%; } .arc-search input { flex: 1; min-width: 0; } }
 
-  /* ===== 069-C ARC UX: 희귀도 필터·보유(★) 추적·활성 필터 요약·티어 라벨 (arcraidershub 장점) ===== */
+  /* ===== 069-C ARC UX: 희귀도 필터·보유(★) 추적·활성 필터 요약·티어 라벨  ===== */
   .wthead, .wrow { grid-template-columns: 24px minmax(0, 1fr) 66px 44px; }
   .wthead .own-h { grid-column: 4; text-align: center; }
   .wrow .ownbtn { grid-column: 4; }
@@ -615,7 +615,7 @@
     .wrow .ownbtn { grid-column: 4; min-width: 36px; }
     .m-actions { grid-template-columns: 1fr; }
   }
-  /* ===== 070-C ARC UX: 최근 본 무기·이론 DPS (arcraidershub 장점) ===== */
+  /* ===== 070-C ARC UX: 최근 본 무기·이론 DPS  ===== */
   .w-recent { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 14px; border-bottom: 1px solid var(--line); font-size: 11.5px; color: var(--text-3); }
   .w-recent[hidden] { display: none; }
   .w-recent .lb { font-weight: 800; letter-spacing: .06em; }
@@ -623,7 +623,7 @@
   .w-recent button:hover { border-color: var(--gold); }
   .w-recent .w-recent-clear { color: var(--text-3); font-weight: 700; }
   .w-recent .weapon-icon, .w-recent .weapon-mark { width: 36px; height: 18px; object-fit: contain; }
-  /* ===== 071-C ARC UX: PvE 티어 분포 스트립·카드 보기·상세 링크 (arcraidershub 장점) ===== */
+  /* ===== 071-C ARC UX: PvE 티어 분포 스트립·카드 보기·상세 링크  ===== */
   .w-tools071 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 14px 2px; }
   .tier-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
   .tier-strip .lb { font-size: 11.5px; font-weight: 800; letter-spacing: .06em; color: var(--text-3); }
@@ -649,7 +649,7 @@
   .wcard .wc-foot .tierpair { margin-right: auto; }
   .wcard .cmpbtn, .wcard .ownbtn { min-height: 36px; }
   @media (max-width: 560px) { .wgrid { grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); padding: 10px; } .view-toggle { margin-left: 0; } }
-  /* ===== 072-C ARC UX: 보유 진행·맵 해금 요약/필터·상세 앞뒤 (arcraidershub 장점) ===== */
+  /* ===== 072-C ARC UX: 보유 진행·맵 해금 요약/필터·상세 앞뒤  ===== */
   .owned-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; padding: 9px 14px; border-bottom: 1px solid var(--line); font-size: 12px; color: var(--text-2); }
   .owned-strip .lb { font-size: 11.5px; font-weight: 800; letter-spacing: .06em; color: var(--text-3); }
   .owned-strip b { color: var(--gold-2); font-variant-numeric: tabular-nums; }
@@ -666,7 +666,7 @@
   .m-nav button:hover:not(:disabled) { border-color: var(--gold); color: var(--gold-2); }
   .m-nav button:disabled { opacity: .45; cursor: default; }
   .m-nav .pos { font-size: 11.5px; font-weight: 800; color: var(--text-3); font-variant-numeric: tabular-nums; }
-  /* ===== 073-C ARC UX: 플래너 슬롯·공유 링크·ARC 상대 무기·탄창 총피해 (arcraidershub·Discord 장점) ===== */
+  /* ===== 073-C ARC UX: 플래너 슬롯·공유 링크·ARC 상대 무기·탄창 총피해  ===== */
   .plan-slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
   .plan-slot { border: 1px solid var(--line); border-radius: 12px; background: var(--panel-2); padding: 10px 12px; display: grid; gap: 6px; align-content: start; }
   .plan-slot .lb { font-size: 11.5px; font-weight: 800; letter-spacing: .06em; color: var(--text-3); }
@@ -1462,7 +1462,7 @@
       var label = a === '전체' ? '전체' : ARMOR_LABEL[a].replace('장갑에 ', '');
       return '<button type="button" class="chip" aria-pressed="' + (state.armor === a) + '" onclick="setArmor(\'' + a + '\')">' + label + '</button>';
     }).join('');
-    /* 069-C: 희귀도 필터 (arcraidershub식 아이템 DB 필터, 개수 병기) */
+    /* 069-C: 희귀도 필터 (아이템 DB 필터, 개수 병기) */
     var rars = ['전체', 'Common', 'Uncommon', 'Rare', 'Epic', 'Legendary'];
     document.getElementById('f-rar').innerHTML = '<span class="lb">희귀도</span>' + rars.map(function (r) {
       var cnt = r === '전체' ? W.length : W.filter(function (w) { return w.rar === r; }).length;
@@ -2087,7 +2087,7 @@
     return text;
   }
 
-  /* 073-C: 로드아웃 프리셋 슬롯 3개 + 공유 링크 (Discord·OP.GG 빌드 공유 방식).
+  /* 073-C: 로드아웃 프리셋 슬롯 3개 + 공유 링크 (빌드 공유 방식).
      슬롯은 이 브라우저에만 저장하고, 공유 링크는 현재 세팅을 해시에 담아
      받는 쪽에서 그대로 복원한다. 값은 전부 기존 선택지 안에서만 받는다. */
   var PLAN_SLOTS_KEY = 'nexa:arc:plan-slots:v1';
@@ -2424,7 +2424,7 @@
     if (!uri) return arcSeal(a, ic);
     return '<img class="arc-icon" src="' + uri + '" alt="' + esc(a.n) + ' 이미지" loading="lazy" width="76" height="57" data-n="' + esc(a.n) + '" onerror="this.outerHTML=window.__arcSealFallback(this.getAttribute(\'data-n\'))">';
   }
-  /* 073-C: ARC 상대 무기 역찾기 (arcraidershub 역링크 방식, 편집 추천).
+  /* 073-C: ARC 상대 무기 역찾기 (역링크 방식, 편집 추천).
      공략 문구에 무기 이름이 있으면 먼저, 나머지는 분류별 기준으로 채운다:
      대형·거대는 장갑 관통(매우 효과적)+PvE S·A, 대형 비행은 사거리 45m 이상,
      소형은 연사·DPS. 새 수치는 없고 기존 티어·스펙에서만 고른다. */
