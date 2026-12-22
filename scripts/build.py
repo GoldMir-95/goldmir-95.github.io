@@ -1560,18 +1560,19 @@ class Site:
             # 084-A: GTA 6 허브는 단일 페이지 허브 — 아직 없는 기능의 '준비 중' 탭을
             # 상단에 늘어놓지 않고, 섹션 탭(nx-seg) 하나만 남깁니다.
             return ""
+        if game is not None and game.status == "upcoming":
+            # 086-C: 미출시 게임은 활성 모듈이 홈뿐 — 없는 모듈의 '준비 중' 탭을
+            # 늘어놓지 않고, 한 줄뿐인 탭 바 자체를 두지 않습니다.
+            return ""
+        if game is not None and game.slug == "ananta" and page == "home":
+            # 086-C: ananta 허브도 GTA 6처럼 섹션 탭(nx-seg) 하나만 둡니다.
+            # 캐릭터 DB·계산기·지도 모듈 페이지에서는 기존 탭 바를 그대로 씁니다.
+            return ""
         tabs = []
         for module in game.modules_active():
             href = self.url(lang, game, module)
             current = ' aria-current="page"' if module == page else ""
             tabs.append(f'<a class="nx-tab" href="{href}"{current}>{esc(self.t(NAV_KEY[module], lang, game))}</a>')
-        for module in MODULES:
-            if module in game.modules:
-                continue
-            tabs.append(
-                f'<span class="nx-tab is-planned">{esc(self.t(NAV_KEY[module], lang, game))}'
-                f'<em>{esc(self.t("badge.planned", lang, game))}</em></span>'
-            )
         back = f'<a class="nx-tab nx-tab--back" href="{self.url(lang, None, "hub")}">← {esc(self.t("game.back", lang, game))}</a>'
         return (f'<div class="nx-tabbar"><div class="nx-shell nx-tabbar-inner" role="navigation" '
                 f'aria-label="{esc(self.t("game.switch", lang, game))}">'
@@ -1586,15 +1587,22 @@ class Site:
             parts.append(f'<span aria-current="page">{esc(self.t(NAV_KEY[page], lang, game))}</span>')
         return f'<nav class="breadcrumb" aria-label="Breadcrumb">{"<span>/</span>".join(parts)}</nav>'
 
-    def theme_css(self, game: Game | None) -> str:
+    def theme_css(self, game: Game | None, page: str = "") -> str:
         if game is None:
             return ""
         accent = game.theme_value("accent", "#ff2e63")
         soft = game.theme_value("accent_soft", "rgba(255,46,99,.14)")
         line = game.theme_value("accent_line", "rgba(255,46,99,.32)")
         gradient = game.theme_value("gradient", "linear-gradient(140deg,#ff2e63,#7a1030)")
-        return (f"<style>:root{{--accent:{accent};--accent-soft:{soft};"
-                f"--accent-line:{line};--accent-gradient:{gradient};}}</style>")
+        css = (f"<style>:root{{--accent:{accent};--accent-soft:{soft};"
+               f"--accent-line:{line};--accent-gradient:{gradient};}}</style>")
+        # 086-C: ananta 허브·미출시 허브는 이 페이지에서만 쓰는 스타일을 따로 붙입니다
+        # (공용 CSS 파일을 건드리지 않고 build.py 출력 안에만 둡니다).
+        if page == "home" and game.slug == "ananta":
+            css += self._ananta_hub_css()
+        if page == "home" and game.status == "upcoming":
+            css += self._upcoming_hub_css(game)
+        return css
 
     def comments_section(self, lang: str, *, heading_id: str = "nx-comments-title") -> str:
         """게임 허브·가이드 하단의 giscus 댓글 카드 (커뮤니티 · 공략 제보 & 팁 공유).
@@ -1772,7 +1780,7 @@ class Site:
             "SKIP": esc(self.P.get("a11y.skip", lang)),
             "SUBNAV": self.subnav(lang, game, page) if game else "",
             "BREADCRUMB": self.breadcrumb(lang, game, page),
-            "THEME_CSS": self.theme_css(game),
+            "THEME_CSS": self.theme_css(game, page),
             # NXS 스크립트는 커버 슬롯이 있는 홈(허브)에서만 로드 — 나머지 페이지는 CSS만(검색 썸네일 대체 타일) (018-B)
             "NXS_JS": (f'<script src="{self.asset_url("/assets/js/nexa-image-system.js")}?v={self.build_id}" defer></script>\n'
                        if page == "hub" else ""),
@@ -2916,6 +2924,9 @@ class Site:
         if game.slug == "gta-6":
             # 084-A: GTA 6 허브는 중복 정보를 걷어낸 전용 레이아웃으로 렌더링합니다.
             return self.gta6_home_body(game, lang)
+        if game.slug == "ananta":
+            # 086-C: ananta 허브도 GTA 6와 같은 단일 스펙 그리드·단일 섹션 탭으로 정리합니다.
+            return self.ananta_home_body(game, lang)
         meta = game.meta
         home = game.home or {}
         name = game.title(lang)
@@ -3142,6 +3153,194 @@ class Site:
 """
         return hero_html + layout + self.game_related_section(game, lang, "home")
 
+    # ---------------- 페이지: ANANTA 허브 (086-C 전면 정리) ---------------- #
+    # 084-B 감사(12/40)에서 나온 문제를 GTA 6(084-A)와 같은 모양으로 정리합니다.
+    #  · 같은 사실 4중 반복(eyebrow·KPI·strip-art·현재 상태·핵심 정보·확인 상태 표) → 스펙 4칸 + 단일 확인 그리드
+    #  · 상태 알약(state_pair)·KPI·strip-art 제거, 2중 탭 바(nx-tabbar) 제거, 파스텔 핑크/크림슨 → 절제된 파랑 1색
+    #  · 70px 표 열 세로 붕괴 → 2열(모바일 1열) 카드 그리드
+    def _ananta_hub_css(self) -> str:
+        return "<style>" + ANANTA_HUB_CSS + "</style>"
+
+    def _upcoming_hub_css(self, game: Game) -> str:
+        """086-C: 미출시 허브(dednet·palworld-mobile) 히어로·섹션 다듬기 — 이 페이지에서만."""
+        palette = UPCOMING_ACCENTS.get(game.slug) or {
+            "light": ("#1d4ed8", "rgba(29,78,216,.07)", "rgba(29,78,216,.26)"),
+            "dark": ("#93c5fd", "rgba(147,197,253,.12)", "rgba(147,197,253,.34)"),
+        }
+        css = (UPCOMING_HUB_CSS.replace("__SLUG__", game.slug)
+               .replace("__LS__", palette["light"][1]).replace("__LL__", palette["light"][2])
+               .replace("__L__", palette["light"][0])
+               .replace("__DS__", palette["dark"][1]).replace("__DL__", palette["dark"][2])
+               .replace("__D__", palette["dark"][0]))
+        return "<style>" + css + "</style>"
+
+    def _ananta_hero(self, game: Game, lang: str, home: dict) -> str:
+        hero = home.get("hero") or {}
+        name = game.title(lang)
+        subtitle = tr(hero.get("subtitle"), lang) or self.t("home.title", lang, game)
+        lede = tr(hero.get("lede"), lang) or self.t("home.sub", lang, game)
+        updated = str(home.get("updated_at") or game.meta.get("updated_at") or "")[:10]
+        footnote = tr(hero.get("footnote"), lang)
+        footnote_html = ""
+        if footnote:
+            if "{date}" in footnote:
+                before, after = footnote.split("{date}", 1)
+                footnote_html = (esc(before) + (f'<span class="an-date">{esc(updated)}</span>' if updated else "")
+                                 + esc(after))
+            else:
+                footnote_html = esc(footnote)
+        specs_html = ""
+        for spec in hero.get("specs", []):
+            label = tr(spec.get("label"), lang)
+            value = tr(spec.get("value"), lang)
+            note = tr(spec.get("note"), lang)
+            if not (label and value):
+                continue
+            specs_html += ('<div class="an-spec">'
+                           f'<dt>{esc(label)}</dt>'
+                           f'<dd><b>{esc(value)}</b>' + (f'<span>{esc(note)}</span>' if note else '') + '</dd>'
+                           '</div>')
+        crumb = (f'<nav class="nx-crumb an-crumb" aria-label="Breadcrumb">'
+                 f'<a href="{self.url(lang, None, "hub")}">{esc(self.t("game.breadcrumb.hub", lang, game))}</a>'
+                 f'<span aria-hidden="true">/</span><span aria-current="page">{esc(name)}</span></nav>')
+        return f"""
+<section class="nx-strip">
+  <div class="nx-shell an-hero">
+    {crumb}
+    <h1 class="an-title">{esc(name)}</h1>
+    {f'<p class="an-subtitle">{esc(subtitle)}</p>' if subtitle else ''}
+    {f'<p class="an-lede">{esc(lede)}</p>' if lede else ''}
+    {f'<dl class="an-specs">{specs_html}</dl>' if specs_html else ''}
+    {f'<p class="an-footnote"><span>{footnote_html}</span></p>' if footnote_html else ''}
+  </div>
+</section>
+"""
+
+    def _ananta_tools(self, game: Game, lang: str, home: dict) -> str:
+        items = ""
+        for tool in home.get("tools") or []:
+            module = tool.get("module", "")
+            if module not in game.modules:
+                continue
+            label = tr(tool.get("label"), lang) or self.t(NAV_KEY.get(module, module), lang, game)
+            note = tr(tool.get("note"), lang)
+            items += (f'<a class="an-tool" href="{self.url(lang, game, module)}">'
+                      f'<b>{esc(label)}</b>' + (f'<span>{esc(note)}</span>' if note else '') + '</a>')
+        return f'<div class="an-tools">{items}</div>' if items else ""
+
+    def _ananta_panel_overview(self, game: Game, lang: str, panel: dict) -> str:
+        """ananta 첫 탭 — 핵심 카드 4장과 '아직 확인되지 않은 항목' 단일 사실 그리드."""
+        blocks = []
+        cards = ""
+        for card in panel.get("cards", []):
+            badge = ""
+            if card.get("tag"):
+                badge = (f'<span class="an-badge an-badge--{esc(card.get("tag_kind", "mute"))}">'
+                         f'{esc(tr(card.get("tag"), lang))}</span>')
+            cards += ('<article class="an-card">'
+                      f'<div class="an-card-head"><h3>{esc(tr(card.get("title"), lang))}</h3>{badge}</div>'
+                      f'<p>{esc(tr(card.get("text"), lang))}</p></article>')
+        if cards:
+            title = tr(panel.get("title"), lang)
+            blocks.append('<section class="an-block">'
+                          + (f'<h2 class="an-block-title">{esc(title)}</h2>' if title else "")
+                          + f'<div class="an-cards">{cards}</div></section>')
+        for section in panel.get("sections", []):
+            if section.get("kind") != "status":
+                continue
+            rows = ""
+            for row in section.get("rows", []):
+                rows += ('<div class="an-fact">'
+                         f'<dt><span>{esc(tr(row.get("item"), lang))}</span>'
+                         f'<span class="an-badge an-badge--{esc(row.get("kind", "mute"))}">'
+                         f'{esc(tr(row.get("status"), lang))}</span></dt>'
+                         f'<dd>{esc(tr(row.get("value"), lang))}</dd></div>')
+            title = tr(section.get("title"), lang)
+            blocks.append('<section class="an-block">'
+                          + (f'<h2 class="an-block-title">{esc(title)}</h2>' if title else "")
+                          + (f'<dl class="an-facts">{rows}</dl>' if rows else "") + '</section>')
+        return "".join(blocks)
+
+    def _ananta_rail(self, game: Game, lang: str, home: dict) -> str:
+        """ananta 오른쪽 패널 — 히어로·확인 그리드와 겹치는 상태·핵심 정보 카드는 두지 않고
+        도구·가이드 바로가기, 공식 링크, 출처 주석만 남깁니다."""
+        cards = []
+        links = []
+        for module, nav_key in (("characters", "nav.characters"), ("calculator", "nav.calculator"), ("map", "nav.map")):
+            if module in game.modules:
+                links.append((self.t(nav_key, lang, game), self.url(lang, game, module), "→"))
+        for guide in self.guides_for(game.slug)[:3]:
+            links.append((guide.title(lang), self.guide_url(lang, guide), guide.published_at))
+        if links:
+            items = ""
+            for label, href, tag in links:
+                cls = "an-link-go" if tag == "→" else "an-link-meta"
+                items += (f'<li><a href="{href}"><span>{esc(label)}</span>'
+                          f'<span class="{cls}">{esc(tag)}</span></a></li>')
+            cards.append('<section class="an-side-card">'
+                         f'<h2 class="an-side-title">{esc(self.P.get("home.rail.jump", lang))}</h2>'
+                         f'<ul class="an-linklist">{items}</ul></section>')
+        rail_links = (home.get("rail") or {}).get("links", [])
+        if rail_links:
+            items = ""
+            for link in rail_links:
+                href, external = self._rail_href(lang, game, link.get("url", ""))
+                target = ' rel="noopener nofollow" target="_blank"' if external else ""
+                items += (f'<li><a href="{href}"{target}><span>{esc(tr(link.get("label"), lang))}</span>'
+                          f'<span class="an-link-go" aria-hidden="true">↗</span></a></li>')
+            cards.append('<section class="an-side-card">'
+                         f'<h2 class="an-side-title">{esc(self.P.get("home.rail.official", lang))}</h2>'
+                         f'<ul class="an-linklist">{items}</ul></section>')
+        notice = tr(home.get("notice"), lang)
+        note = tr((home.get("rail") or {}).get("note"), lang)
+        notes = "".join(f'<p>{esc(part)}</p>' for part in (note, notice) if part)
+        if notes:
+            cards.append(f'<section class="an-side-note">{notes}</section>')
+        label = esc(self.P.get("home.rail.label", lang))
+        return f'<aside class="nx-rail an-rail" aria-label="{label}">{"".join(cards)}</aside>'
+
+    def ananta_home_body(self, game: Game, lang: str) -> str:
+        """086-C: ANANTA 허브 — 084-A GTA 6 수준으로 중복·알약·2중 탭을 걷어냅니다.
+
+        · 히어로: 제목·부제·설명과 4칸 스펙(출시일·플랫폼·가격·사전예약) 한 번만.
+        · 탭: 섹션 탭(nx-seg) 하나만, 그 아래 모듈 도구 3개 바로가기.
+        · 본문: 카드 4장 + 70px 표 대신 '아직 확인되지 않은 항목' 카드 그리드(모바일 1열).
+        · 오른쪽 패널: 바로가기·공식 링크·출처 주석만.
+        """
+        home = game.home or {}
+        name = game.title(lang)
+        hero_html = self._ananta_hero(game, lang, home)
+        renderers = {
+            "overview": self._ananta_panel_overview,
+            "checklist": self._panel_checklist,
+            "regions": self._panel_regions,
+            "facts": self._panel_facts,
+            "guides": self._panel_guides,
+            "roster": self._panel_roster,
+            "cities": self._panel_cities,
+        }
+        panels = [panel for panel in home.get("panels", []) if panel.get("type") in renderers]
+        tabs = "".join(
+            f'<button type="button" role="tab" data-nx-tab="{esc(panel.get("id", ""))}" '
+            f'aria-selected="{"true" if index == 0 else "false"}">{esc(tr(panel.get("label"), lang))}</button>'
+            for index, panel in enumerate(panels))
+        bodies = []
+        for index, panel in enumerate(panels):
+            hidden = " hidden" if index else ""
+            bodies.append(f'<div class="nx-panel" data-nx-panel="{esc(panel.get("id", ""))}"{hidden}>'
+                          + renderers[panel["type"]](game, lang, panel) + "</div>")
+        layout = f"""
+<div class="nx-shell nx-layout an-layout">
+  <div class="nx-main an-main">
+    <div class="nx-seg" data-nx-tabs role="tablist" aria-label="{esc(name)}">{tabs}</div>
+    {self._ananta_tools(game, lang, home)}
+    {''.join(bodies)}
+  </div>
+  {self._ananta_rail(game, lang, home)}
+</div>
+"""
+        return hero_html + layout + self.game_related_section(game, lang, "home")
+
     def news_item(self, item: dict, lang: str, game: Game) -> str:
         date = (item.get("published_at") or "")[:10]
         title = tr(item.get("display_title") or item.get("title"), lang) or item.get("title", "")
@@ -3172,13 +3371,44 @@ class Site:
 
     # ---------------- 페이지: 출시 전 게임 ---------------- #
     def upcoming_body(self, game: Game, lang: str) -> str:
+        """086-C: 출시 전 허브 — 죽은 '준비 중' 탭·상태 알약·중복 알약을 걷어내고
+        GTA 6·ananta와 같은 '제목 → 부제 → 설명 → 4칸 스펙 → 주석' 히어로로 정리합니다."""
         meta = game.meta
+        home = game.home or {}
+        hero = home.get("hero") or {}
         name = game.title(lang)
         window = meta.get("release_window") or {}
-        release = tpl(self.t("upcoming.release_tbd", lang, game), year=window.get("year_start", "")) if window else meta.get("release_note", "")
-        platform_badges = "".join(
-            f'<span class="badge">{esc(p["label"])}</span>' for p in meta.get("platforms", [])
-        )
+        release = (tpl(self.t("upcoming.release_tbd", lang, game), year=window.get("year_start", ""))
+                   if window else tr(meta.get("release_date_display"), lang) or "")
+        subtitle = tr(hero.get("subtitle"), lang) or tr(meta.get("tagline"), lang)
+        lede = tr(hero.get("lede"), lang) or tr(meta.get("release_note"), lang)
+        updated = str(home.get("updated_at") or meta.get("updated_at") or "")[:10]
+        footnote = tr(hero.get("footnote"), lang)
+        footnote_html = ""
+        if footnote:
+            if "{date}" in footnote:
+                before, after = footnote.split("{date}", 1)
+                footnote_html = (esc(before) + (f'<span class="up-date">{esc(updated)}</span>' if updated else "")
+                                 + esc(after))
+            else:
+                footnote_html = esc(footnote)
+        spec_rows = [(tr(spec.get("label"), lang), tr(spec.get("value"), lang), tr(spec.get("note"), lang))
+                     for spec in hero.get("specs", [])]
+        if not spec_rows:
+            spec_rows = [
+                (self.t("home.meta.release", lang, game), release, ""),
+                (self.t("home.meta.platforms", lang, game),
+                 " · ".join(p.get("label", "") for p in meta.get("platforms", [])), ""),
+                (self.t("game.developer", lang, game), meta.get("developer", ""), meta.get("publisher", "")),
+                (self.t("game.genre", lang, game), game.genres(lang), ""),
+            ]
+        specs_html = ""
+        for label, value, note in spec_rows:
+            if not (label and value):
+                continue
+            specs_html += ('<div class="up-spec">'
+                           f'<dt>{esc(label)}</dt>'
+                           f'<dd><b>{esc(value)}</b>' + (f'<span>{esc(note)}</span>' if note else "") + '</dd></div>')
         official = (meta.get("official_links") or [{}])[0].get("url", "")
 
         what = "".join(
@@ -3198,9 +3428,9 @@ class Site:
         facts_rows = "".join(
             f"""
           <tr>
-            <td>{esc(tr(fact.get("label"), lang))}</td>
-            <td><a class="src-link" href="{esc(fact.get("source_url"))}" rel="noopener nofollow" target="_blank">{esc(fact.get("source_label", "source"))}</a></td>
-            <td class="nowrap mono">{esc(fact.get("verified_at", ""))}</td>
+            <td data-label="{esc(self.t("home.facts.col", lang, game))}">{esc(tr(fact.get("label"), lang))}</td>
+            <td data-label="{esc(self.t("label.source", lang, game))}"><a class="src-link" href="{esc(fact.get("source_url"))}" rel="noopener nofollow" target="_blank">{esc(fact.get("source_label", "source"))}</a></td>
+            <td data-label="{esc(self.t("label.verified_at", lang, game))}" class="nowrap mono">{esc(fact.get("verified_at", ""))}</td>
           </tr>"""
             for fact in meta.get("facts", [])
         )
@@ -3238,34 +3468,19 @@ class Site:
 
         return f"""
 <section class="hero hero--upcoming">
-  <div class="wrap hero-grid">
-    <div>
-      {self.breadcrumb(lang, game, "home")}
-      <p class="eyebrow">{esc(self.t("upcoming.badge", lang, game))}</p>
-      <h1><span class="h1-name">{esc(name)}</span><span class="h1-line">{esc(tr(meta.get('tagline'), lang))}</span></h1>
-      <p class="hero-sub">{esc(tr(meta.get('status_label'), lang))} · {esc(meta.get('developer', ''))}</p>
-      <div class="meta-row">{platform_badges}</div>
-      {self.state_pair(*self.game_states(game), lang, cls="state-pair--hero")}
-      <div class="notice" style="margin-top:1.4rem">
-        <div><strong>{esc(self.t("upcoming.notice.title", lang, game))}</strong> — {esc(self.t("upcoming.notice.body", lang, game))}</div>
-      </div>
-      <div class="hero-cta">
-        {f'<a class="btn btn--primary" href="{esc(official)}" rel="noopener nofollow" target="_blank">{esc(self.t("upcoming.cta", lang, game))} ↗</a>' if official else ''}
-        <a class="btn" href="{self.url(lang, None, "hub")}">{esc(self.t("upcoming.back", lang, game))}</a>
-      </div>
+  <div class="wrap">
+    {self.breadcrumb(lang, game, "home")}
+    <p class="eyebrow up-eyebrow">{esc(self.t("upcoming.badge", lang, game))}</p>
+    <h1 class="up-title"><span class="h1-name">{esc(name)}</span>{f'<span class="h1-line up-subtitle">{esc(subtitle)}</span>' if subtitle else ''}</h1>
+    {f'<p class="up-lede">{esc(lede)}</p>' if lede else ''}
+    {f'<dl class="up-specs">{specs_html}</dl>' if specs_html else ''}
+    {f'<p class="up-footnote"><span>{footnote_html}</span></p>' if footnote_html else ''}
+    <div class="up-notice">
+      <strong>{esc(self.t("upcoming.notice.title", lang, game))}</strong> — {esc(self.t("upcoming.notice.body", lang, game))}
     </div>
-    <div>
-      <div class="card card-pad">
-        <p class="countdown-label">{esc(self.t("game.release", lang, game))}</p>
-        <p class="upcoming-release">{esc(release)}</p>
-        <p class="small muted" style="margin:.4rem 0 1rem">{esc(tr(meta.get('release_note'), lang))}</p>
-        <ul class="meta-list">
-          <li><span class="k">{esc(self.t('game.developer', lang, game))}</span><span class="v">{esc(meta.get('developer', '—'))}</span></li>
-          <li><span class="k">{esc(self.t('game.publisher', lang, game))}</span><span class="v">{esc(meta.get('publisher', '—'))}</span></li>
-          <li><span class="k">{esc(self.t('game.genre', lang, game))}</span><span class="v">{esc(game.genres(lang) or '—')}</span></li>
-          <li><span class="k">{esc(self.t('game.platforms', lang, game))}</span><span class="v">{esc(', '.join(p['label'] for p in meta.get('platforms', [])) or '—')}</span></li>
-        </ul>
-      </div>
+    <div class="hero-cta up-cta">
+      {f'<a class="btn btn--primary" href="{esc(official)}" rel="noopener nofollow" target="_blank">{esc(self.t("upcoming.cta", lang, game))} ↗</a>' if official else ''}
+      <a class="btn" href="{self.url(lang, None, "hub")}">{esc(self.t("upcoming.back", lang, game))}</a>
     </div>
   </div>
 </section>
@@ -3299,7 +3514,7 @@ class Site:
       <p>{esc(self.t("upcoming.facts.sub", lang, game))}</p>
     </div>
     <div class="table-wrap">
-      <table class="data">
+      <table class="data up-facts">
         <thead>
           <tr>
             <th>{esc(self.t("home.facts.col", lang, game))}</th>
@@ -5784,6 +5999,186 @@ def compute_stats(*, base: float, pellets: int = 1, rpm: float, crit_rate: float
     shots = math.ceil(hp / eff_per_shot) if eff_per_shot > 0 else None
     return {"mitigation": mitigation, "non_crit_dps": non_crit_dps, "expected_dps": expected_dps,
             "eff_dps": eff_dps, "ttk": ttk, "shots": shots}
+
+
+# --------------------------------------------------------------------------- #
+# 086-C: ANANTA 허브 + 미출시 허브 — 이 페이지에서만 쓰는 스코프 스타일
+#   공용 CSS(nexa-chrome.css·style.css)를 건드리지 않도록 body[data-game][data-page] 로
+#   한정하고, build.py가 <style> 로 페이지 head 에 붙입니다.
+# --------------------------------------------------------------------------- #
+ANANTA_HUB_CSS = r"""
+body[data-game="ananta"][data-page="home"]{--an-accent:#1d4ed8;--an-accent-soft:rgba(29,78,216,.07);--an-accent-line:rgba(29,78,216,.26);--an-ok:#047857;--an-ok-bg:rgba(4,120,87,.08);--an-ok-line:rgba(4,120,87,.22);--an-wait:#92400e;--an-wait-bg:rgba(180,83,9,.08);--an-wait-line:rgba(180,83,9,.22);--accent:var(--an-accent);--accent-soft:var(--an-accent-soft);--accent-line:var(--an-accent-line);--gold:var(--an-accent);--gold-2:var(--an-accent);--gold-soft:var(--an-accent-soft);--gold-line:var(--an-accent-line);--nx-tabbar-h:0px}
+html:not([data-theme="light"]) body[data-game="ananta"][data-page="home"]{--an-accent:#93c5fd;--an-accent-soft:rgba(147,197,253,.12);--an-accent-line:rgba(147,197,253,.34);--an-ok:#6ee7b7;--an-ok-bg:rgba(110,231,183,.10);--an-ok-line:rgba(110,231,183,.28);--an-wait:#fbbf24;--an-wait-bg:rgba(251,191,36,.10);--an-wait-line:rgba(251,191,36,.26)}
+body[data-game="ananta"][data-page="home"] .nx-strip{background:none;padding:0}
+body[data-game="ananta"][data-page="home"] .an-hero{padding:20px 0 22px}
+body[data-game="ananta"][data-page="home"] .an-crumb{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px;font-size:12px;line-height:1.4;color:var(--text-3,var(--muted-2))}
+body[data-game="ananta"][data-page="home"] .an-crumb a{display:inline-flex;align-items:center;min-height:0;font-size:inherit;color:inherit;text-decoration:none}
+body[data-game="ananta"][data-page="home"] .an-crumb a:hover{color:var(--text)}
+body[data-game="ananta"][data-page="home"] .an-crumb span[aria-current]{color:var(--text-2,var(--muted));font-weight:600}
+body[data-game="ananta"][data-page="home"] .an-title{margin:0;font-size:clamp(32px,4.2vw,44px);line-height:1.05;font-weight:850;letter-spacing:-.04em;color:var(--text)}
+body[data-game="ananta"][data-page="home"] .an-subtitle{margin:10px 0 0;font-size:clamp(15px,1.4vw,17px);font-weight:700;letter-spacing:-.01em;line-height:1.45;color:var(--text-2,var(--muted));word-break:keep-all}
+body[data-game="ananta"][data-page="home"] .an-lede{display:block;-webkit-line-clamp:unset;overflow:visible;margin:12px 0 0;max-width:74ch;font-size:14px;line-height:1.68;color:var(--text-2,var(--muted));word-break:keep-all;overflow-wrap:break-word}
+body[data-game="ananta"][data-page="home"] .an-specs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0 0;padding:0}
+body[data-game="ananta"][data-page="home"] .an-spec{min-width:0;padding:12px 14px 13px;border:1px solid var(--line,var(--border));border-radius:12px;background:var(--panel,var(--surface));box-shadow:0 1px 2px rgba(15,23,42,.03)}
+body[data-game="ananta"][data-page="home"] .an-spec dt{font-size:11.5px;font-weight:700;letter-spacing:.04em;line-height:1.4;color:var(--text-3,var(--muted-2))}
+body[data-game="ananta"][data-page="home"] .an-spec dd{margin:5px 0 0;min-width:0}
+body[data-game="ananta"][data-page="home"] .an-spec dd b{display:block;font-size:clamp(16px,1.5vw,19px);font-weight:800;line-height:1.25;letter-spacing:-.02em;color:var(--text);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+body[data-game="ananta"][data-page="home"] .an-spec dd span{display:block;margin-top:3px;font-size:12px;line-height:1.4;color:var(--text-3,var(--muted-2))}
+body[data-game="ananta"][data-page="home"] .an-footnote{display:flex;align-items:center;gap:7px;margin:12px 0 0;font-size:12px;line-height:1.5;color:var(--text-3,var(--muted-2))}
+body[data-game="ananta"][data-page="home"] .an-footnote::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:var(--an-accent);opacity:.8}
+body[data-game="ananta"][data-page="home"] .an-date{white-space:nowrap}
+body[data-game="ananta"][data-page="home"] .an-layout{gap:20px;padding:18px 0 40px;align-items:start}
+body[data-game="ananta"][data-page="home"] .an-main{gap:14px;min-width:0}
+body[data-game="ananta"][data-page="home"] .an-rail{gap:12px}
+body[data-game="ananta"][data-page="home"] .nx-seg{display:flex;gap:2px;padding:4px;border:1px solid var(--line,var(--border));border-radius:12px;background:color-mix(in srgb,var(--panel,var(--surface)) 55%,transparent);overflow-x:auto;scrollbar-width:none}
+body[data-game="ananta"][data-page="home"] .nx-seg::-webkit-scrollbar{display:none}
+body[data-game="ananta"][data-page="home"] .nx-seg button{flex:1 0 auto;justify-content:center;min-height:40px;padding:8px 14px;border-radius:9px;border:1px solid transparent;background:transparent;color:var(--text-2,var(--muted));font-family:inherit;font-size:13.5px;font-weight:700;line-height:1.3;white-space:nowrap;cursor:pointer}
+body[data-game="ananta"][data-page="home"] .nx-seg button:hover{color:var(--text);background:color-mix(in srgb,var(--text) 6%,transparent)}
+body[data-game="ananta"][data-page="home"] .nx-seg button[aria-selected="true"]{color:var(--an-accent);background:var(--panel,var(--surface));border-color:var(--line-2,var(--border-strong));box-shadow:0 1px 2px rgba(15,23,42,.06);font-weight:800}
+body[data-game="ananta"][data-page="home"] .an-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+body[data-game="ananta"][data-page="home"] .an-tool{display:flex;flex-direction:column;gap:2px;min-width:0;padding:10px 12px;border:1px solid var(--line,var(--border));border-radius:11px;background:var(--panel,var(--surface));text-decoration:none}
+body[data-game="ananta"][data-page="home"] .an-tool b{font-size:13px;font-weight:800;line-height:1.35;color:var(--text)}
+body[data-game="ananta"][data-page="home"] .an-tool span{font-size:11.5px;line-height:1.4;color:var(--text-3,var(--muted-2))}
+body[data-game="ananta"][data-page="home"] .an-tool:hover{border-color:var(--an-accent-line)}
+body[data-game="ananta"][data-page="home"] .an-tool:hover b{color:var(--an-accent)}
+body[data-game="ananta"][data-page="home"] .an-block{display:flex;flex-direction:column;gap:10px}
+body[data-game="ananta"][data-page="home"] .an-block-title{margin:2px 0 0;font-size:15px;font-weight:800;letter-spacing:-.015em;line-height:1.4;color:var(--text)}
+body[data-game="ananta"][data-page="home"] .an-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+body[data-game="ananta"][data-page="home"] .an-card{min-width:0;padding:14px 16px 15px;border:1px solid var(--line,var(--border));border-radius:12px;background:var(--panel,var(--surface));box-shadow:0 1px 2px rgba(15,23,42,.03)}
+body[data-game="ananta"][data-page="home"] .an-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+body[data-game="ananta"][data-page="home"] .an-card h3{margin:0;font-size:14.5px;font-weight:800;letter-spacing:-.01em;line-height:1.35;color:var(--text)}
+body[data-game="ananta"][data-page="home"] .an-card p{margin:6px 0 0;font-size:13.5px;line-height:1.68;color:var(--text-2,var(--muted));word-break:keep-all;overflow-wrap:break-word}
+body[data-game="ananta"][data-page="home"] .an-badge{flex:none;display:inline-flex;align-items:center;margin-top:1px;padding:2px 8px;border-radius:999px;border:1px solid var(--line-2,var(--border-strong));background:transparent;font-size:11.5px;font-weight:700;line-height:1.6;white-space:nowrap;color:var(--text-3,var(--muted-2))}
+body[data-game="ananta"][data-page="home"] .an-badge--ok{color:var(--an-ok);border-color:var(--an-ok-line);background:var(--an-ok-bg)}
+body[data-game="ananta"][data-page="home"] .an-badge--wait{color:var(--an-wait);border-color:var(--an-wait-line);background:var(--an-wait-bg)}
+body[data-game="ananta"][data-page="home"] .an-badge--mute{color:var(--text-3,var(--muted-2));border-color:var(--line-2,var(--border-strong))}
+body[data-game="ananta"][data-page="home"] .an-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0;padding:0}
+body[data-game="ananta"][data-page="home"] .an-fact{min-width:0;padding:12px 14px 13px;border:1px solid var(--line,var(--border));border-radius:12px;background:var(--panel,var(--surface));box-shadow:0 1px 2px rgba(15,23,42,.03)}
+body[data-game="ananta"][data-page="home"] .an-fact dt{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;font-weight:700;line-height:1.4;color:var(--text-3,var(--muted-2))}
+body[data-game="ananta"][data-page="home"] .an-fact dd{margin:5px 0 0;font-size:13.5px;font-weight:600;line-height:1.5;color:var(--text);word-break:keep-all;overflow-wrap:break-word}
+body[data-game="ananta"][data-page="home"] .an-side-card{padding:14px 15px;border:1px solid var(--line,var(--border));border-radius:14px;background:var(--panel,var(--surface))}
+body[data-game="ananta"][data-page="home"] .an-side-title{margin:0 0 4px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--text-3,var(--muted-2))}
+body[data-game="ananta"][data-page="home"] .an-linklist{list-style:none;margin:0;padding:0;display:grid}
+body[data-game="ananta"][data-page="home"] .an-linklist li+li{border-top:1px solid var(--line,var(--border))}
+body[data-game="ananta"][data-page="home"] .an-linklist a{display:flex;align-items:center;gap:8px;min-height:40px;padding:8px 2px;font-size:13px;font-weight:600;line-height:1.45;color:var(--text);text-decoration:none}
+body[data-game="ananta"][data-page="home"] .an-linklist a>span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
+body[data-game="ananta"][data-page="home"] .an-linklist a:hover{color:var(--an-accent)}
+body[data-game="ananta"][data-page="home"] .an-link-meta{flex:none;font-size:11.5px;font-weight:600;color:var(--text-3,var(--muted-2));font-variant-numeric:tabular-nums}
+body[data-game="ananta"][data-page="home"] .an-link-go{flex:none;font-size:12px;color:var(--text-3,var(--muted-2))}
+body[data-game="ananta"][data-page="home"] .an-side-note{padding:12px 14px;border:1px solid var(--line,var(--border));border-radius:12px;background:color-mix(in srgb,var(--text) 3%,transparent);font-size:11.5px;line-height:1.62;color:var(--text-3,var(--muted-2));word-break:keep-all;overflow-wrap:break-word}
+body[data-game="ananta"][data-page="home"] .an-side-note p{margin:0}
+body[data-game="ananta"][data-page="home"] .an-side-note p+p{margin-top:8px}
+body[data-game="ananta"][data-page="home"] .nx-card{border-radius:14px}
+body[data-game="ananta"][data-page="home"] .nx-ch h2{font-size:15px;letter-spacing:-.015em}
+body[data-game="ananta"][data-page="home"] .nx-ch .nx-sp{font-size:12px;line-height:1.5}
+body[data-game="ananta"][data-page="home"] .nx-cb{padding:15px 16px}
+body[data-game="ananta"][data-page="home"] .nx-tile{padding:13px 14px;border-radius:10px}
+body[data-game="ananta"][data-page="home"] .nx-tile h3{font-size:14px}
+body[data-game="ananta"][data-page="home"] .nx-tile p{display:block;-webkit-line-clamp:unset;overflow:visible;font-size:13px;line-height:1.62}
+@media (max-width:760px){
+body[data-game="ananta"][data-page="home"] .an-specs{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+body[data-game="ananta"][data-page="home"] .an-spec{padding:11px 12px 12px}
+body[data-game="ananta"][data-page="home"] .an-spec dd b{font-size:15.5px}
+}
+@media (max-width:640px){
+body[data-game="ananta"][data-page="home"] .an-hero{padding:14px 0 16px}
+body[data-game="ananta"][data-page="home"] .an-title{font-size:30px}
+body[data-game="ananta"][data-page="home"] .an-subtitle{margin-top:7px;font-size:14px}
+body[data-game="ananta"][data-page="home"] .an-lede{margin-top:9px;font-size:13.5px;line-height:1.62}
+body[data-game="ananta"][data-page="home"] .an-spec dd b{font-size:15px}
+body[data-game="ananta"][data-page="home"] .an-layout{gap:14px;padding:14px 0 36px}
+body[data-game="ananta"][data-page="home"] .nx-seg{border-radius:11px}
+body[data-game="ananta"][data-page="home"] .nx-seg button{padding:8px 10px;font-size:13px}
+body[data-game="ananta"][data-page="home"] .an-cards,body[data-game="ananta"][data-page="home"] .an-facts,body[data-game="ananta"][data-page="home"] .nx-grid--2,body[data-game="ananta"][data-page="home"] .nx-grid--3{grid-template-columns:1fr}
+body[data-game="ananta"][data-page="home"] .an-card{padding:13px 14px 14px}
+body[data-game="ananta"][data-page="home"] .an-card h3{font-size:14px}
+body[data-game="ananta"][data-page="home"] .an-card p{font-size:13px;line-height:1.62}
+body[data-game="ananta"][data-page="home"] .nx-cb{padding:13px 14px}
+}
+@media (max-width:400px){
+body[data-game="ananta"][data-page="home"] .nx-seg{gap:0}
+body[data-game="ananta"][data-page="home"] .nx-seg button{padding:8px 6px;font-size:12.5px}
+}
+@media (max-width:360px){
+body[data-game="ananta"][data-page="home"] .an-spec dd b{font-size:14px}
+body[data-game="ananta"][data-page="home"] .nx-seg button{padding:8px 5px;font-size:12px}
+}
+"""
+
+# 미출시 허브(086-C) — 게임별 포인트 색은 registry 색을 라이트/다크 대비에 맞게 조정
+UPCOMING_ACCENTS = {
+    "dednet": {"light": ("#0e7490", "rgba(14,116,144,.07)", "rgba(14,116,144,.26)"),
+               "dark": ("#67e8f9", "rgba(103,232,249,.12)", "rgba(103,232,249,.34)")},
+    "palworld-mobile": {"light": ("#047857", "rgba(4,120,87,.07)", "rgba(4,120,87,.26)"),
+                        "dark": ("#6ee7b7", "rgba(110,231,183,.12)", "rgba(110,231,183,.34)")},
+}
+
+UPCOMING_HUB_CSS = r"""
+body[data-game="__SLUG__"][data-page="home"]{--up-accent:__L__;--up-accent-soft:__LS__;--up-accent-line:__LL__;--up-ok:#047857;--up-wait:#92400e;--accent:var(--up-accent);--accent-soft:var(--up-accent-soft);--accent-line:var(--up-accent-line);--gold:var(--up-accent);--gold-2:var(--up-accent);--gold-soft:var(--up-accent-soft);--gold-line:var(--up-accent-line);--nx-tabbar-h:0px}
+html:not([data-theme="light"]) body[data-game="__SLUG__"][data-page="home"]{--up-accent:__D__;--up-accent-soft:__DS__;--up-accent-line:__DL__;--up-ok:#6ee7b7;--up-wait:#fbbf24}
+body[data-game="__SLUG__"][data-page="home"] .hero--upcoming{padding:22px 0 20px}
+body[data-game="__SLUG__"][data-page="home"] .hero--upcoming::after{display:none}
+body[data-game="__SLUG__"][data-page="home"] .up-eyebrow{display:block;margin:0 0 8px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--up-accent)}
+body[data-game="__SLUG__"][data-page="home"] .up-eyebrow::before{display:none}
+body[data-game="__SLUG__"][data-page="home"] .up-title{margin:0;font-size:clamp(24px,3.4vw,38px);line-height:1.1;font-weight:850;letter-spacing:-.04em;color:var(--text)}
+body[data-game="__SLUG__"][data-page="home"] .up-subtitle{display:block;margin-top:8px;font-size:clamp(15px,1.5vw,18px);font-weight:650;line-height:1.45;letter-spacing:-.01em;color:var(--text-2,var(--muted));word-break:keep-all;text-wrap:balance}
+body[data-game="__SLUG__"][data-page="home"] .up-lede{margin:10px 0 0;max-width:74ch;font-size:14px;line-height:1.68;color:var(--text-2,var(--muted));word-break:keep-all;overflow-wrap:break-word}
+body[data-game="__SLUG__"][data-page="home"] .up-specs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0 0;padding:0}
+body[data-game="__SLUG__"][data-page="home"] .up-spec{min-width:0;padding:12px 14px 13px;border:1px solid var(--line,var(--border));border-radius:12px;background:var(--panel,var(--surface));box-shadow:0 1px 2px rgba(15,23,42,.03)}
+body[data-game="__SLUG__"][data-page="home"] .up-spec dt{font-size:11.5px;font-weight:700;letter-spacing:.04em;line-height:1.4;color:var(--text-3,var(--muted-2))}
+body[data-game="__SLUG__"][data-page="home"] .up-spec dd{margin:5px 0 0;min-width:0}
+body[data-game="__SLUG__"][data-page="home"] .up-spec dd b{display:block;font-size:clamp(15px,1.4vw,18px);font-weight:800;line-height:1.28;letter-spacing:-.02em;color:var(--text);overflow-wrap:anywhere}
+body[data-game="__SLUG__"][data-page="home"] .up-spec dd span{display:block;margin-top:3px;font-size:12px;line-height:1.4;color:var(--text-3,var(--muted-2))}
+body[data-game="__SLUG__"][data-page="home"] .up-footnote{display:flex;align-items:center;gap:7px;margin:12px 0 0;font-size:12px;line-height:1.5;color:var(--text-3,var(--muted-2))}
+body[data-game="__SLUG__"][data-page="home"] .up-footnote::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:var(--up-accent);opacity:.8}
+body[data-game="__SLUG__"][data-page="home"] .up-date{white-space:nowrap}
+body[data-game="__SLUG__"][data-page="home"] .up-notice{margin:14px 0 0;padding:11px 13px;border:1px solid var(--line,var(--border));border-radius:11px;background:color-mix(in srgb,var(--text) 3%,transparent);font-size:12.5px;line-height:1.6;color:var(--text-2,var(--muted));word-break:keep-all;overflow-wrap:break-word}
+body[data-game="__SLUG__"][data-page="home"] .up-notice strong{color:var(--text);font-weight:800}
+body[data-game="__SLUG__"][data-page="home"] .up-cta{margin-top:14px;gap:8px}
+body[data-game="__SLUG__"][data-page="home"] .up-cta .btn{min-height:44px;padding:9px 16px;font-size:13.5px;border-radius:10px}
+body[data-game="__SLUG__"][data-page="home"] .up-cta .btn--primary{background:var(--up-accent);border-color:transparent;color:#fff;box-shadow:none}
+html:not([data-theme="light"]) body[data-game="__SLUG__"][data-page="home"] .up-cta .btn--primary{color:#0b1220}
+body[data-game="__SLUG__"][data-page="home"] .section{padding:28px 0}
+body[data-game="__SLUG__"][data-page="home"] .section-head{margin-bottom:14px;gap:4px}
+body[data-game="__SLUG__"][data-page="home"] .section-head h2{font-size:19px;letter-spacing:-.02em}
+body[data-game="__SLUG__"][data-page="home"] .section-head p{font-size:13px}
+body[data-game="__SLUG__"][data-page="home"] .badge{display:inline-flex;align-items:center;gap:6px;padding:0;border:0;border-radius:0;background:none!important;font-size:12px;font-weight:700;letter-spacing:0;color:var(--text-2,var(--muted))}
+body[data-game="__SLUG__"][data-page="home"] .badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.85;flex:none}
+body[data-game="__SLUG__"][data-page="home"] .badge.official{color:var(--up-ok)}
+body[data-game="__SLUG__"][data-page="home"] .badge.reported{color:var(--up-accent)}
+body[data-game="__SLUG__"][data-page="home"] .know-list{gap:8px}
+body[data-game="__SLUG__"][data-page="home"] .know-item{padding:12px 14px;border-radius:11px;background:var(--panel,var(--surface));border:1px solid var(--line,var(--border));gap:10px}
+body[data-game="__SLUG__"][data-page="home"] .know-item>.badge{min-width:0;margin-top:2px}
+body[data-game="__SLUG__"][data-page="home"] .know-label{margin:0;font-size:13.5px;line-height:1.55;word-break:keep-all;overflow-wrap:break-word}
+body[data-game="__SLUG__"][data-page="home"] .question-list li{background:var(--panel,var(--surface));border:1px solid var(--line,var(--border));border-radius:10px;padding:10px 12px;font-size:13px;color:var(--text-2,var(--muted))}
+body[data-game="__SLUG__"][data-page="home"] .tool-card.is-planned{opacity:1;border-style:solid;background:var(--panel,var(--surface))}
+body[data-game="__SLUG__"][data-page="home"] .tool-card .tool-tag{font-size:11.5px;font-weight:700;letter-spacing:.02em;color:var(--text-3,var(--muted-2))}
+body[data-game="__SLUG__"][data-page="home"] .official-links li{flex-wrap:wrap}
+@media (max-width:760px){
+body[data-game="__SLUG__"][data-page="home"] .up-specs{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+body[data-game="__SLUG__"][data-page="home"] .up-spec{padding:11px 12px 12px}
+body[data-game="__SLUG__"][data-page="home"] .up-spec dd b{font-size:15px}
+}
+@media (max-width:640px){
+body[data-game="__SLUG__"][data-page="home"] .hero--upcoming{padding:14px 0 14px}
+body[data-game="__SLUG__"][data-page="home"] .up-title{font-size:24px}
+body[data-game="__SLUG__"][data-page="home"] .up-subtitle{margin-top:6px;font-size:14px}
+body[data-game="__SLUG__"][data-page="home"] .up-lede{margin-top:8px;font-size:13.5px;line-height:1.62}
+body[data-game="__SLUG__"][data-page="home"] .section{padding:20px 0}
+body[data-game="__SLUG__"][data-page="home"] .timeline-item{grid-template-columns:86px minmax(0,1fr);gap:4px 10px}
+body[data-game="__SLUG__"][data-page="home"] .timeline-item .src-link{grid-column:2}
+body[data-game="__SLUG__"][data-page="home"] .tool-grid{grid-template-columns:1fr}
+body[data-game="__SLUG__"][data-page="home"] .up-facts{min-width:0}
+body[data-game="__SLUG__"][data-page="home"] .up-facts thead{display:none}
+body[data-game="__SLUG__"][data-page="home"] .up-facts,body[data-game="__SLUG__"][data-page="home"] .up-facts tbody,body[data-game="__SLUG__"][data-page="home"] .up-facts tr,body[data-game="__SLUG__"][data-page="home"] .up-facts td{display:block;width:100%}
+body[data-game="__SLUG__"][data-page="home"] .table-wrap:has(.up-facts){overflow-x:visible;border:0;border-radius:0;display:grid;gap:8px}
+body[data-game="__SLUG__"][data-page="home"] .up-facts tr{border:1px solid var(--line,var(--border));border-radius:11px;background:var(--panel,var(--surface));padding:10px 12px}
+body[data-game="__SLUG__"][data-page="home"] .up-facts td{border:0;padding:2px 0;font-size:13px;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}
+body[data-game="__SLUG__"][data-page="home"] .up-facts td:first-child{font-weight:700;color:var(--text)}
+body[data-game="__SLUG__"][data-page="home"] .up-facts td::before{content:attr(data-label) " · ";font-size:11.5px;font-weight:700;color:var(--text-3,var(--muted-2))}
+body[data-game="__SLUG__"][data-page="home"] .up-facts td:first-child::before{display:block}
+}
+"""
 
 
 # --------------------------------------------------------------------------- #
