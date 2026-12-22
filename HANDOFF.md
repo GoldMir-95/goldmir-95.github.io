@@ -1,5 +1,14 @@
 # HANDOFF.md — 다음 AI가 30초 안에 이어받는 문서
 
+## 2026-12-23 · 083 404 헤더 언어 · 검색 오버레이 키보드 · /codes/ 맨 위로 · 공략 코드 복사
+
+기준 `4270b3cb` (integration/026-home-tools, 082 병합). 브랜치 `feat/083-404-search-codes-copy-polish`.
+- **404 언어별 크롬(`build.py`)**: `_notfound_localized_chrome(block_lang)`가 `render_page(lang=..., page="hub", body="")`에서 `a.nx-skip`~`</header>`·`footer.site-footer`~`</footer>`·`.search-overlay`~`button.nx-back-top`을 잘라 `<template data-nf-variant="ko|zh-Hant">`로 본문에 심음. `lang_script`는 `render_page(..., scripts=lang_script)`로 문서 끝(defer 스크립트 앞)에서 실행되어 `<html lang>`·`body[data-lang]` 설정 + 블록 선택 + 스왑 5종(헤더·skip·푸터·오버레이·맨 위로). `/en/`·`/404.html`은 default `en` 그대로.
+- **검색 오버레이(`nexa-chrome.css` 083 블록)**: `body[data-page] .search-overlay .quick-result.is-active` — border `--nx-prism-ring`, inset 3px left + 2px ring, prism 14% tint. 모바일 640 이하 오버레이 `.quick-chip`/`.quick-chip-pin`/`.quick-chip-remove` 44px, wrap max-width 100%, chip white-space normal.
+- **/codes/ 맨 위로**: `site/extra/codes/index.html`에 정적 `<button class="nx-back-top codes-top" id="co-top" data-codes-top hidden>` + 자체 스크립트(480px 임계, scrollTo smooth, #main focus). CSS는 `body:has(#toast.is-on)` 116px / `body:has(#co-return.is-on)` 230px(≤760px). `chrome.js`는 `.nx-back-top` 존재로 주입 생략.
+- **가이드 코드 복사**: `chrome.js` `nx083GuideCodeCopy()` — `body[data-page="guide"]`에서 `.prose pre`/`.guide-body pre` decorate, `.code-copy-wrap` + `.code-copy-btn`, clipboard→execCommand fallback, `✓ 복사됨` 1.5초, MutationObserver. CSS `.code-copy-wrap > pre { padding-top: 2.9rem / 3.9rem }`, 버튼 36/44px. 색은 `--nx-prism-ink`/`--nx-prism-ring`.
+- 검증: build --clean · check_build 오류 0·경고 0 · run_js_tests 전체 · tests/083 · 082~074e·034e 회귀. 로컬 Playwright는 `LD_LIBRARY_PATH=/workspace/.deblibs/root/usr/lib/x86_64-linux-gnu`.
+
 ## 2026-12-22 · 082 홈 리딤 뱃지 · 하단 독 프리즘 활성 · 404 리디자인 · 접근성
 
 기준 `0d12a04b` (integration/026-home-tools, 081 병합). 브랜치 `feat/082-home-dock-404-a11y-polish`.

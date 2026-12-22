@@ -648,6 +648,21 @@
   .co-reset-filter:focus-visible { outline: 2px solid var(--nx-prism-ring, #38BDF8); outline-offset: 2px; }
   @media (max-width: 640px) { .co-reset-filter { min-height: 44px; } }
   @media (prefers-reduced-motion: reduce) { .co-next-go, .redeem-link { transition: none !important; } }
+
+  /* ===== 083 — 슬림 ‘맨 위로 ↑’ (480px 이상 스크롤 시 등장 · 토스트·복귀 배너 비겹침) ===== */
+  .codes-top.nx-back-top {
+    right: calc(12px + env(safe-area-inset-right, 0px));
+    bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+    z-index: 119;
+  }
+  .codes-top.nx-back-top:hover { border-color: var(--nx-prism-cyan, #38BDF8); color: var(--nx-prism-ink, #7DD3FC); }
+  @media (max-width: 760px) {
+    .codes-top.nx-back-top { bottom: calc(20px + env(safe-area-inset-bottom, 0px)); }
+    /* 하단 토스트(#toast)가 뜨면 그 위로 */
+    body:has(#toast.is-on) .codes-top.nx-back-top { bottom: calc(116px + env(safe-area-inset-bottom, 0px)); }
+    /* 복귀 배너(#co-return)가 뜨면 배너 위로 (토스트가 함께 떠도 겹치지 않는 높이) */
+    body:has(#co-return.is-on) .codes-top.nx-back-top { bottom: calc(230px + env(safe-area-inset-bottom, 0px)); }
+  }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -957,6 +972,11 @@
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- 083: 여러 게임 리딤 코드를 내려 보다 한 손으로 최상단(게임 필터·다음 미사용)으로 -->
+<button type="button" class="nx-back-top codes-top" id="co-top" data-codes-top aria-label="맨 위로" title="맨 위로" hidden>
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
+</button>
 
 <footer class="foot">
   <div class="nx-shell foot-inner">
@@ -2480,6 +2500,40 @@
   });
   window.addEventListener("focus", refreshForNow);
   window.addEventListener("pageshow", refreshForNow);
+})();
+</script>
+<script>
+/* 083: /codes/ 슬림 맨 위로 — 480px 이상 스크롤 시 등장, 클릭 시 최상단(게임 필터·다음 미사용)으로 */
+(function () {
+  "use strict";
+  var btn = document.getElementById("co-top");
+  if (!btn) return;
+  var raf = 0;
+  function sync() {
+    raf = 0;
+    var y = window.scrollY || (document.documentElement && document.documentElement.scrollTop) || 0;
+    btn.hidden = y < 480;
+  }
+  function queue() {
+    if (raf) return;
+    if (typeof window.requestAnimationFrame === "function") raf = window.requestAnimationFrame(sync);
+    else sync();
+  }
+  sync();
+  window.addEventListener("scroll", queue, { passive: true });
+  window.addEventListener("resize", queue, { passive: true });
+  btn.addEventListener("click", function () {
+    var reduce = false;
+    try { reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (e) {}
+    try { window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" }); } catch (e) { window.scrollTo(0, 0); }
+    try {
+      var main = document.getElementById("main");
+      if (main) {
+        if (main.getAttribute && main.getAttribute("tabindex") === null) main.setAttribute("tabindex", "-1");
+        if (main.focus) main.focus({ preventScroll: true });
+      }
+    } catch (e) {}
+  });
 })();
 </script>
 <script src="{{BASE}}/assets/js/chrome.js?v={{BUILD_ID}}" defer></script>

@@ -1764,3 +1764,90 @@ html:not([data-theme="light"]) .nx-comments-foot a { color: var(--nx-prism-ink, 
   .guide-card { padding: 0.95rem 1rem; }
   .guide-card-top { gap: 0.5rem; }
 }
+
+/* ==========================================================================
+   083 — 검색 오버레이 키보드 하이라이트 · 390px 터치 마감 · 가이드 상세 코드 복사 ·
+        하단 관련 링크 44px
+   ========================================================================== */
+
+/* 검색 오버레이에서 ArrowUp/ArrowDown 으로 고른 행 — 시안 프리즘 엣지로 또렷하게.
+   body[data-page] 로 허브 다크 오버라이드(body[data-page="hub"] .quick-result.is-active)
+   보다 특이도를 높여 두 테마 모두에서 같은 프리즘 강조를 유지합니다. */
+body[data-page] .search-overlay .quick-result.is-active {
+  background: color-mix(in srgb, var(--nx-prism-ring, #38BDF8) 14%, var(--surface-2, #f4f6f9));
+  border-color: var(--nx-prism-ring, #38BDF8);
+  box-shadow: inset 3px 0 0 var(--nx-prism-ring, #38BDF8),
+    0 0 0 2px color-mix(in srgb, var(--nx-prism-ring, #38BDF8) 30%, transparent);
+}
+body[data-page] .search-overlay .quick-result.is-active .quick-result-arrow {
+  color: var(--nx-prism-ring, #38BDF8);
+}
+
+/* 390px 검색 오버레이 — 최근 검색 개별 삭제(×)·고정 핀·추천/최근 칩 44px 터치 영역.
+   칩 글자가 길어도 페이지/패널 밖으로 넘치지 않게 줄바꿈을 허용합니다. */
+@media (max-width: 640px) {
+  .search-overlay .quick-search-panel { max-width: 100%; overflow-x: hidden; }
+  .search-overlay .quick-chips-row { max-width: 100%; }
+  .search-overlay .quick-chips-clear { min-height: 44px; }
+  .search-overlay .quick-chip { min-height: 44px; }
+  .search-overlay .quick-chip-wrap { max-width: 100%; min-width: 0; }
+  .search-overlay .quick-chip-wrap .quick-chip {
+    min-width: 0; flex: 0 1 auto; white-space: normal; overflow-wrap: anywhere; text-align: left;
+  }
+  .search-overlay .quick-chip-pin,
+  .search-overlay .quick-chip-remove {
+    flex: none; min-width: 44px; min-height: 44px; padding: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+}
+
+/* 가이드·공략 상세(.prose) 코드 블록 — 1클릭 복사 버튼(083 chrome.js 주입).
+   버튼이 코드 첫 줄을 가리지 않도록 pre 위쪽에 버튼 높이만큼 여백을 둡니다. */
+.prose pre,
+.guide-body pre {
+  margin: 1rem 0;
+  padding: 0.95rem 1rem;
+  border-radius: 12px;
+  border: 1px solid var(--border, rgba(148, 163, 184, .28));
+  background: var(--surface-2, #f4f6f9);
+  color: var(--text, #1a2233);
+  font-family: var(--mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.82rem;
+  line-height: 1.65;
+  tab-size: 2;
+}
+.code-copy-wrap { position: relative; max-width: 100%; min-width: 0; }
+.code-copy-wrap > pre { padding-top: 2.9rem; }
+.code-copy-btn {
+  position: absolute; top: 8px; right: 8px; z-index: 2;
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 36px; padding: 0 0.8rem; border-radius: 999px;
+  font: inherit; font-size: 0.76rem; font-weight: 800; line-height: 1;
+  color: var(--nx-prism-ink, #0C4A6E);
+  background: color-mix(in srgb, var(--nx-prism-ring, #38BDF8) 12%, var(--surface, #ffffff));
+  border: 1px solid color-mix(in srgb, var(--nx-prism-ring, #38BDF8) 55%, var(--border-strong, rgba(148, 163, 184, .4)));
+  cursor: pointer;
+  transition: border-color .15s ease, background-color .15s ease, color .15s ease;
+}
+.code-copy-btn:hover { border-color: var(--nx-prism-ring, #38BDF8); }
+.code-copy-btn:focus-visible { outline: 2px solid var(--nx-prism-ring, #38BDF8); outline-offset: 2px; }
+.code-copy-btn.is-copied {
+  color: var(--nx-prism-ink, #0C4A6E);
+  background: color-mix(in srgb, var(--nx-prism-ring, #38BDF8) 20%, var(--surface, #ffffff));
+  border-color: var(--nx-prism-ring, #38BDF8);
+}
+@media (max-width: 640px), (pointer: coarse) {
+  .code-copy-wrap > pre { padding-top: 3.9rem; }
+  .code-copy-btn { min-height: 44px; padding: 0 0.95rem; }
+}
+
+/* 가이드 상세 하단 — 이어 읽을 가이드 목록·관련 허브 링크·출처·목차 44px 터치 영역 */
+@media (pointer: coarse), (max-width: 640px) {
+  .guide-page .guide-stats { flex-wrap: wrap; row-gap: 0.35rem; }
+  .guide-page .guide-stats li { min-width: 0; }
+  .guide-page .guide-stats a,
+  .guide-page .guide-toc a,
+  .guide-page .guide-sources .src-link { display: inline-flex; align-items: center; min-height: 44px; }
+  .guide-page .guide-toc a { width: 100%; }
+  .guide-page .guide-card { min-height: 44px; }
+}
