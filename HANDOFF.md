@@ -1,5 +1,15 @@
 # HANDOFF.md — 다음 AI가 30초 안에 이어받는 문서
 
+## 2026-12-22 · 073 대형 플랫폼 장점 정제 통합 (A~F 6묶음) + 072 배포 실패 수정
+
+기준 HEAD `96924165` (072). 겹침 A+F 3파일(build.py·style.css·base.html) 3-way 병합 충돌 0. 상세는 CHANGELOG 073.
+방향: 취향 개선 금지, 대형 플랫폼(Steam·OP.GG·Discord·Reddit·Prydwen·Game8·HoYoLAB·Google) 장점만 정제.
+
+- 072 배포 실패 원인: 실버 쿠폰 만료(12-22 00:59 KST) 후에도 JS 테스트가 오늘 마감 카드 존재를 단언. `tests/run_js_tests.py`를 날짜 경계 기준으로 수정(명조 4.0 점검 12:00 종료도 동일 처리)해 073에 포함.
+- F OG 카드 18장·PWA 아이콘 3장은 바이너리 push 불가라 `scripts/share_assets_data.py` base64 번들(약 3.4MB)로 보관, build copy_static이 dist에 풂. 재생성 시 번들 갱신 필요.
+- 검증: build --clean, check_build 오류 0·경고 0(HTML 135), JS 전체 통과(068-E 포함), 073 신규 A84·B25·C46·D84·E·F27 전부 통과, verify_images 오류 0(경고 4 기존 arc). 실브라우저 390/1280 검수 미실시.
+- 남은 일: 명조 4.0(12-22 12:00 개막)·스타레일 4.8(12-23) 데이터/티어 갱신, auto_refresh 첫 예약 실행 확인, 실버 가이드 8편 명령형 쿠폰 문구 정리(E summary 참조), 카카오·디스코드 OG unfurl 확인.
+
 ## 2026-12-21 · 072 게임별 UI/UX 최적화 통합 (A~F 6묶음)
 
 기준 HEAD `40d287d3` (071). 겹침은 `scripts/build.py`(A+F) 1곳, 3-way 병합 충돌 0. 상세는 CHANGELOG 072.

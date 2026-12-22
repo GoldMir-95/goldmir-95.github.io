@@ -1323,6 +1323,23 @@
   .b072-pick p{font-size:12px;color:var(--muted);margin:6px 0 0;overflow-wrap:anywhere}
   .b072-pick .good{color:var(--teal)}
   .b072-note{font-size:12px;color:var(--muted);margin:8px 0 0;overflow-wrap:anywhere}
+  /* 073-B: 섹션 빠른 이동 · 핵심 아이템 역찾기 (OP.GG 서브내비/아이템 페이지 방식 정제, 밝고 심플) */
+  .b073-nav{display:flex;align-items:center;gap:6px;overflow-x:auto;padding:8px 2px;margin:0 0 10px;scrollbar-width:none}
+  .b073-nav::-webkit-scrollbar{display:none}
+  .b073-nav>span{flex:none;font-size:12px;font-weight:800;color:var(--muted)}
+  .b073-nav button,.b073-nav a{flex:none;min-height:44px;display:inline-flex;align-items:center;padding:6px 12px;border:1px solid var(--line-2,var(--line));border-radius:999px;background:var(--panel);color:var(--text);font-size:12.5px;font-weight:700;white-space:nowrap}
+  .b073-nav a{color:var(--gold-2);border-color:var(--gold-2)}
+  .b073-anchor{scroll-margin-top:118px}
+  .b073-chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+  .b073-chip{min-height:44px;display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border:1px solid var(--line-2,var(--line));border-radius:999px;background:var(--panel-2,var(--panel));color:var(--text);font-size:12.5px;font-weight:700;cursor:pointer;max-width:100%;overflow-wrap:anywhere}
+  .b073-chip img{width:24px;height:24px;border-radius:6px}
+  .b073-chip em{font-style:normal;color:var(--gold-2);font-weight:800}
+  .b073-chip[aria-pressed="true"]{border-color:var(--gold-2);background:var(--gold-soft,transparent);color:var(--gold-2)}
+  .b073-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:8px}
+  .b073-group{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--panel-2,var(--panel));min-width:0}
+  .b073-group h3{font-size:13.5px;margin:0 0 8px}
+  .b073-group h3 small{font-size:11.5px;color:var(--muted);font-weight:600;margin-left:6px}
+  .b073-note{font-size:12px;color:var(--muted);margin:8px 0 0;overflow-wrap:anywhere}
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -1382,6 +1399,21 @@
 <div class="nx-shell nx-layout">
   <main class="content" id="main">
     <section class="view" id="view-mayhem" role="tabpanel" aria-labelledby="tab-mayhem">
+
+      <!-- 073-B 섹션 빠른 이동: 긴 증바람 탭을 채널처럼 바로 점프 (기존 앵커 재사용) -->
+      <nav class="b073-nav" data-073b="quick-nav" aria-label="증바람 섹션 빠른 이동">
+        <span>빠른 이동</span>
+        <button type="button" onclick="d068Jump('d068-anchor-pick')">챔피언 선택</button>
+        <button type="button" onclick="d068Jump('d068-anchor-build')">빌드 · 증강</button>
+        <button type="button" onclick="d068Jump('b073-anchor-tier')">티어표</button>
+        <button type="button" onclick="d068Jump('d068-anchor-team')">팀 · 리롤</button>
+        <button type="button" onclick="d068Jump('b073-anchor-counter')">카운터 픽</button>
+        <button type="button" onclick="d068Jump('b073-anchor-ally')">아군 시너지</button>
+        <button type="button" onclick="d068Jump('b073-anchor-flex')">선픽 안전</button>
+        <button type="button" onclick="d068Jump('b073-anchor-situational')">상황템</button>
+        <button type="button" onclick="d068Jump('b073-anchor-core')">핵심템 역찾기</button>
+        <a href="{{BASE}}/tft/">롤토체스 덱 보기 →</a>
+      </nav>
 
       <!-- 068-D 첫 화면 핵심 흐름: 선택 → 빌드·증강 → 팀·리롤 -->
       <div class="card" data-068d="flow">
@@ -1482,7 +1514,7 @@
         </p>
       </div>
 
-      <div class="card">
+      <div class="card b073-anchor" id="b073-anchor-tier">
         <div class="card-head">
           <h2>증바람 티어표</h2>
           <span class="hint">에디터 추천 티어 · NEXA 평가 점수</span>
@@ -1546,7 +1578,7 @@
       </div>
 
       <!-- 070-B 상대 팀 카운터 픽 추천 (기존 카운터 편집 데이터 재사용) -->
-      <div class="card" data-070b="counter-pick">
+      <div class="card b073-anchor" id="b073-anchor-counter" data-070b="counter-pick">
         <div class="card-head">
           <h2>상대 팀 보고 카운터 픽 고르기</h2>
           <span class="hint">편집 추천 · 실경기 표본 아님 · 최대 5명</span>
@@ -1559,7 +1591,7 @@
       </div>
 
       <!-- 071-B 내 챔피언 기준 아군 시너지 (기존 카운터·역할 편집 데이터 재사용) -->
-      <div class="card" data-071b="ally-synergy">
+      <div class="card b073-anchor" id="b073-anchor-ally" data-071b="ally-synergy">
         <div class="card-head">
           <h2>내 챔피언과 같이 가면 좋은 아군</h2>
           <span class="hint">편집 추천 · 실경기 표본 아님</span>
@@ -1572,7 +1604,7 @@
       </div>
 
       <!-- 071-B 선픽 안전 픽 (포지션 유연성·편집 티어 재사용) -->
-      <div class="card" data-071b="flex-pick">
+      <div class="card b073-anchor" id="b073-anchor-flex" data-071b="flex-pick">
         <div class="card-head">
           <h2>먼저 뽑아도 되는 픽 · 선픽 안전</h2>
           <span class="hint">편집 추천 · 포지션 유연성 기준</span>
@@ -1583,7 +1615,7 @@
       </div>
 
       <!-- 072-B 상황별 아이템 역찾기 (기존 상황 아이템 편집 데이터 재사용) -->
-      <div class="card" data-072b="situational">
+      <div class="card b073-anchor" id="b073-anchor-situational" data-072b="situational">
         <div class="card-head">
           <h2>상대가 이럴 때 · 상황별 아이템 역찾기</h2>
           <span class="hint">편집 추천 · 24챔피언 상황 아이템 기준</span>
@@ -1591,6 +1623,17 @@
         <p class="b072-note" style="margin:0 0 8px">상황을 누르면, 그 상황에서 챙기라고 편집된 아이템과 해당 챔피언을 한 번에 보여줍니다. 챔피언을 누르면 위 비교기에 담깁니다.</p>
         <div id="b072-sit" aria-live="polite"></div>
         <p class="b072-note">아이템·상황 문구는 챔피언 상세의 상황 아이템(NEXA 편집 추천, 패치 26.24)을 그대로 뒤집어 모은 것입니다. 실경기 구매율이 아니며, 내 챔피언이 목록에 없으면 상세에서 확인하세요.</p>
+      </div>
+
+      <!-- 073-B 핵심 아이템 역찾기: 아이템에서 챔피언으로 (기존 기본 빌드 편집 데이터 재사용) -->
+      <div class="card b073-anchor" id="b073-anchor-core" data-073b="core-reverse">
+        <div class="card-head">
+          <h2>이 핵심템, 누가 가나요 · 핵심 아이템 역찾기</h2>
+          <span class="hint">편집 추천 · 24챔피언 기본 빌드 기준</span>
+        </div>
+        <p class="b073-note" style="margin:0 0 8px">아이템을 누르면 기본 빌드 코어 3종에 그 아이템이 있는 챔피언을 코어 순서별로 보여줍니다. 챔피언을 누르면 위 비교기에 담깁니다.</p>
+        <div id="b073-core" aria-live="polite"></div>
+        <p class="b073-note">개수는 24챔피언 기본 빌드(NEXA 편집 추천, 패치 26.24)에 등장한 횟수입니다. 실경기 구매율·승률이 아니며, 변형 빌드(보석·가속)는 상세에서 확인하세요.</p>
       </div>
     </section>
 
@@ -5546,6 +5589,71 @@
     });
   }
 
+  /* 073-B: 핵심 아이템 역찾기. 수치는 기존 lol-data 기본 빌드만 재사용, 새 수치 없음. */
+  function b073CoreItems(champs){
+    var map={};
+    champs.forEach(function(c){
+      var items=(c.builds&&c.builds.base&&c.builds.base.items)||[];
+      items.forEach(function(it,i){
+        if(!map[it.name]) map[it.name]={item:it.name,img:it.img,count:0,slots:[0,0,0]};
+        map[it.name].count++;
+        if(i<3) map[it.name].slots[i]++;
+      });
+    });
+    return Object.keys(map).map(function(k){ return map[k]; })
+      .sort(function(a,b){ return b.count-a.count || a.item.localeCompare(b.item,'ko'); });
+  }
+  function b073CoreChamps(itemName, champs){
+    var tierOrd={'S+':0,'S':1,'A':2};
+    var out=[];
+    champs.forEach(function(c){
+      var items=(c.builds&&c.builds.base&&c.builds.base.items)||[];
+      items.forEach(function(it,i){
+        if(it.name===itemName) out.push({id:c.id,slot:i+1,tier:c.tier});
+      });
+    });
+    return out.sort(function(a,b){ return a.slot-b.slot
+      || (tierOrd[a.tier]==null?3:tierOrd[a.tier])-(tierOrd[b.tier]==null?3:tierOrd[b.tier])
+      || a.id.localeCompare(b.id); });
+  }
+  var b073Core='라바돈의 죽음모자';
+  function b073RenderCore(){
+    var box=document.getElementById('b073-core'); if(!box) return;
+    var items=b073CoreItems(D.champs);
+    if(!items.some(function(x){ return x.item===b073Core; })) b073Core=items.length?items[0].item:null;
+    var html='<div class="b073-chips" role="group" aria-label="핵심 아이템 선택">'
+      +items.map(function(x){
+          var on=b073Core===x.item;
+          return '<button type="button" class="b073-chip" data-b073-item="'+esc(x.item)+'" aria-pressed="'+on+'">'
+            +'<img src="'+esc(x.img)+'" alt="" data-fb="'+esc(x.item)+'" width="24" height="24" loading="lazy" decoding="async">'
+            +esc(x.item)+' <em>'+x.count+'명</em></button>';
+        }).join('')+'</div>';
+    if(b073Core){
+      var rows=b073CoreChamps(b073Core,D.champs);
+      html+='<div class="b073-groups">'+[1,2,3].map(function(slot){
+        var inSlot=rows.filter(function(r){ return r.slot===slot; });
+        if(!inSlot.length) return '';
+        return '<div class="b073-group"><h3>'+slot+'코어로 가는 챔피언<small>'+inSlot.length+'명</small></h3>'
+          +'<div class="b073-chips" style="margin:0">'+inSlot.map(function(r){ var c=byId(r.id);
+              return '<button type="button" class="b073-chip" data-b073-champ="'+esc(r.id)+'" aria-label="'+esc(c.name)+' 비교기에 담기">'
+                +'<img src="'+esc(c.square)+'" alt="" data-fb="'+esc(c.name)+'" width="24" height="24" loading="lazy" decoding="async">'
+                +esc(c.name)+' <em>'+esc(c.tier)+'</em></button>';
+            }).join('')+'</div></div>';
+      }).join('')+'</div>';
+    }
+    box.innerHTML=html;
+    Array.prototype.forEach.call(box.querySelectorAll('[data-b073-item]'),function(b){
+      b.addEventListener('click',function(){ b073Core=b.getAttribute('data-b073-item'); b073RenderCore(); });
+    });
+    Array.prototype.forEach.call(box.querySelectorAll('[data-b073-champ]'),function(b){
+      b.addEventListener('click',function(){
+        pickChamp(b.getAttribute('data-b073-champ'));
+        var a=document.getElementById('d068-anchor-build');
+        if(a) a.scrollIntoView({behavior:'smooth',block:'start'});
+      });
+    });
+  }
+
   function init() {
     try {
       var t = localStorage.getItem('nexa:lol:theme');
@@ -5629,6 +5737,7 @@
     b070RenderMatrix(); b070RenderCounter(); /* 070-B */
     b071RenderAlly(); b071RenderFlex(); /* 071-B */
     b072RenderSit(); b072RenderAug(); /* 072-B */
+    b073RenderCore(); /* 073-B */
 
     function parseChampHash(raw) {
       var m = /^champ=([^/]+)(?:\/(.*))?$/i.exec(raw);

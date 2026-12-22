@@ -547,5 +547,42 @@
     }
   } catch (error) {}
 
+  /* 073-A 섹션 점프 내비 스크롤스파이(Steam 서브내비/YouTube 칩식) —
+     지금 보고 있는 섹션 칩만 켜고, 칩 줄 안에서도 보이게 맞춥니다. */
+  function initJumpNav() {
+    var nav = document.querySelector("[data-hub-jump]");
+    if (!nav || !nav.querySelectorAll) return;
+    var links = Array.prototype.slice.call(nav.querySelectorAll("[data-jump-link]"));
+    if (!links.length) return;
+    function setCurrent(id) {
+      links.forEach(function (link) {
+        var on = link.getAttribute("data-jump-link") === id;
+        link.classList.toggle("is-current", on);
+        if (on) {
+          link.setAttribute("aria-current", "true");
+          if (link.scrollIntoView) {
+            try { link.scrollIntoView({ block: "nearest", inline: "nearest" }); } catch (e) {}
+          }
+        } else if (link.removeAttribute) link.removeAttribute("aria-current");
+      });
+    }
+    if (typeof IntersectionObserver !== "function") return;
+    var seen = {};
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.target && entry.target.id) seen[entry.target.id] = entry.isIntersecting;
+      });
+      for (var i = 0; i < links.length; i++) {
+        var id = links[i].getAttribute("data-jump-link");
+        if (seen[id]) { setCurrent(id); return; }
+      }
+    }, { rootMargin: "-30% 0px -60% 0px" });
+    links.forEach(function (link) {
+      var target = document.getElementById(link.getAttribute("data-jump-link"));
+      if (target) observer.observe(target);
+    });
+  }
+  initJumpNav();
+
   window.__NEXAHUB__ = { syncPopularSection: syncPopularSection, restoreUndo: restoreUndo, freshRelLabel: freshRelLabel };
 })();

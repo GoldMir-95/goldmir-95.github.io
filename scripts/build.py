@@ -56,6 +56,7 @@ from email.utils import format_datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import base64  # noqa: E402  (073-F 공유 카드 번들 디코드)
 import game_data  # noqa: E402  (게임 자료 SSOT 로더 — data/game-data/ → assets/data/game-data/)
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -80,8 +81,10 @@ GAME_SEARCH_ALIASES = {
 # 게임별 대표 이미지 — site/static/img/games/<slug>.webp 한 장씩. 없으면 카드가 글자 타일로 물러납니다.
 COVER_DIR = "img/games"
 
-# NEXA 독자 심볼·공용 OG 이미지 — 모든 페이지(독립 허브 포함)가 같은 파일을 씁니다.
-# nexa-mark.svg·favicon.svg 는 scripts/nexa_mark.py, og-default.png 는 scripts/make_og.py 가 만듭니다.
+# NEXA 독자 심볼·공용 OG 이미지 — 허브·정책 페이지는 공용 한 장, 게임·가이드·
+# 독립 허브는 타이틀별 카드(img/og/<slug>.jpg)를 씁니다(073-F).
+# nexa-mark.svg·favicon.svg 는 scripts/nexa_mark.py, og-default.png 는
+# scripts/make_og.py, 게임별 카드·PWA 아이콘은 scripts/make_share_assets.py 가 만듭니다.
 BRAND_MARK_PATH = "/assets/img/nexa-mark.svg"
 FAVICON_PATH = "/assets/img/favicon.svg"
 APPLE_TOUCH_ICON_PATH = "/assets/img/apple-touch-icon.png"
@@ -89,6 +92,7 @@ OG_IMAGE_DEFAULT = "/assets/img/og-default.png"
 # config.json 의 og_image_path 가 예전 기본값(og.png)이거나 비어 있으면 새 기본값을 씁니다.
 OG_IMAGE_LEGACY = ("", "/assets/img/og.png", "assets/img/og.png")
 OG_IMAGE_LEGACY_ALIAS = "/assets/img/og.png"
+OG_CARD_DIR = "/assets/img/og"  # 073-F 타이틀별 공유 카드(<slug>.jpg, 1200×630)
 
 # site/extra/ 독립 허브는 공통 템플릿을 쓰지 않으므로, build_extra() 가 아래 마크업을 같은 모양으로 바꿔 넣습니다.
 BRAND_MARK_OLD = '<span class="nx-brand-mark" aria-hidden="true">N</span>'
@@ -1055,15 +1059,37 @@ class Site:
     def asset_url(self, path: str) -> str:
         return f"{self.base_path}/{path.lstrip('/')}"
 
-    def og_image_path(self) -> str:
-        """공용 OG 대표 이미지 경로 — config.json 이 예전 기본값이면 새 기본값(og-default.png)."""
+    def og_image_path(self, slug: str = "") -> str:
+        """OG 대표 이미지 경로 — 타이틀 카드가 있으면 그 카드, 없으면 공용 이미지.
+
+        073-F: 전 페이지가 공용 한 장이면 카카오·디스코드·검색 미리보기에서
+        게임 구분이 안 됩니다. 카드 파일이 실제로 있을 때만 쓰고, 없으면
+        공용 이미지로 물러나 깨진 미리보기를 만들지 않습니다.
+        config.json 이 예전 기본값이면 새 기본값(og-default.png)을 씁니다.
+        """
+        # 카드 원본은 바이너리 push 불가로 base64 번들에 보관(copy_static이 풂).
+        try:
+            import share_assets_data as _share
+            _has_card = f"img/og/{slug}.jpg" in _share.ASSETS
+        except Exception:
+            _has_card = False
+        if slug and (_has_card or (SITE / "static" / "img" / "og" / f"{slug}.jpg").exists()):
+            return f"{OG_CARD_DIR}/{slug}.jpg"
         configured = str(self.config.get("og_image_path") or "").strip()
         if configured in OG_IMAGE_LEGACY:
             return OG_IMAGE_DEFAULT
         return configured if configured.startswith("/") else "/" + configured
 
-    def og_image_url(self) -> str:
-        return f"{self.origin}{self.asset_url(self.og_image_path())}"
+    def og_image_url(self, slug: str = "") -> str:
+        return f"{self.origin}{self.asset_url(self.og_image_path(slug))}"
+
+    def rss_url(self, lang: str) -> str:
+        """073-F: 언어별 RSS 주소. 루트 /feed.xml 은 기본 언어판 호환용으로 유지."""
+        return f"{self.base_path}/{self.slug(lang)}/feed.xml"
+
+    def logo_url(self) -> str:
+        """조직 로고(정사각) — OG 카드(1200×630)를 로고로 쓰면 검색 결과에서 잘립니다."""
+        return f"{self.origin}{self.asset_url(APPLE_TOUCH_ICON_PATH)}"
 
     def url_by_lang(self, build) -> dict[str, str]:
         return {lang: build(lang) for lang in self.languages}
@@ -1572,7 +1598,7 @@ class Site:
         links = []
         if game is None:
             return (f'<li><a href="{self.asset_url("sitemap.xml")}">sitemap.xml</a></li>\n      '
-                    f'<li><a href="{self.asset_url("feed.xml")}">feed.xml</a></li>\n      '
+                    f'<li><a href="{self.rss_url(lang)}">feed.xml</a></li>\n      '
                     f'<li><a href="{self.asset_url("robots.txt")}">robots.txt</a></li>')
         meta = game.meta
         for link in meta.get("official_links", [])[:4]:
@@ -1608,7 +1634,7 @@ class Site:
                     noindex: bool = False, urls: dict[str, str] | None = None,
                     og_type: str = "website", article_published: str = "",
                     article_modified: str = "", article_section: str = "",
-                    article_tags: tuple[str, ...] = ()) -> str:
+                    article_tags: tuple[str, ...] = (), og_slug: str = "") -> str:
         if not title or not description:
             die(f"{page}: title/description 이 비었습니다.")
         # 071-F: 설명 상한(160자, 058-B)을 호출부마다가 아니라 여기서 강제합니다.
@@ -1617,7 +1643,7 @@ class Site:
         description = self.meta_description(description)
         urls = urls or self.url_by_lang(lambda other: self.url(other, game, page))
         canonical = f"{self.origin}{urls[lang]}"
-        og_image = self.og_image_path()
+        og_image = self.og_image_path(og_slug or (game.slug if game else ""))
         values = {
             "HTML_LANG": HTML_LANGS.get(lang, lang),
             "LANG": lang,
@@ -1632,6 +1658,8 @@ class Site:
             "HREFLANG": self.hreflang_links(urls),
             "SITE_NAME": esc(self.site_name),
             "OG_IMAGE": f"{self.origin}{self.asset_url(og_image)}",
+            "OG_IMAGE_TYPE": "image/jpeg" if og_image.endswith(".jpg") else "image/png",
+            "RSS_URL": self.rss_url(lang),
             "OG_LOCALE": OG_LOCALES.get(lang, "en_US"),
             # 069-A: 다른 언어판 locale 을 alternate 로 알려 공유·검색 미리보기 언어 선택을 돕습니다.
             "OG_LOCALE_ALT": "\n".join(
@@ -1675,6 +1703,9 @@ class Site:
             "SEARCH_UPDATED_LABEL": esc(self.P.get("search.updated", lang)),
             "SEARCH_SHARE_LABEL": esc(self.P.get("search.share", lang)),
             "SEARCH_COPIED_LABEL": esc(self.P.get("search.copied", lang)),
+            "SEARCH_CORRECTED_LABEL": esc(self.P.get("search.corrected", lang)),
+            "SEARCH_FAV_LABEL": esc(self.P.get("hub.card.fav", lang)),
+            "SEARCH_FAV_ON_LABEL": esc(self.P.get("hub.card.fav_on", lang)),
             "SKIP": esc(self.P.get("a11y.skip", lang)),
             "SUBNAV": self.subnav(lang, game, page) if game else "",
             "BREADCRUMB": self.breadcrumb(lang, game, page),
@@ -1828,7 +1859,10 @@ class Site:
             data-label-group-mine="{esc(self.P.get('search.group.mine', lang))}"
             data-label-group-featured="{esc(self.P.get('search.group.featured', lang))}"
             data-label-pin="{esc(self.P.get('search.pin', lang))}"
-            data-label-unpin="{esc(self.P.get('search.unpin', lang))}"{f' data-placeholder-examples="{popular}"' if variant == "inline" else ""}>
+            data-label-unpin="{esc(self.P.get('search.unpin', lang))}"
+            data-label-corrected="{esc(self.P.get('search.corrected', lang))}"
+            data-label-fav="{esc(self.P.get('hub.card.fav', lang))}"
+            data-label-fav-on="{esc(self.P.get('hub.card.fav_on', lang))}"{f' data-placeholder-examples="{popular}"' if variant == "inline" else ""}>
         <label class="visually-hidden" for="q-{variant}">{label}</label>
         <div class="quick-search-field">
           <span class="quick-search-icon" aria-hidden="true"><svg class="nx-svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
@@ -1876,12 +1910,17 @@ class Site:
         return (f'<span class="cover-fallback" aria-hidden="true">'
                 f'<span class="cover-fallback-mark">{esc(mark)}</span>{name_html}</span>')
 
-    def cover_img(self, cover: str, loading: str = "lazy") -> str:
-        """허용된 로컬 대표 이미지 <img> — 크기·지연·비동기·onerror 대체(coverFail) 속성을 항상 붙인다."""
+    def cover_img(self, cover: str, loading: str = "lazy", priority: bool = False) -> str:
+        """허용된 로컬 대표 이미지 <img> — 크기·지연·비동기·onerror 대체(coverFail) 속성을 항상 붙인다.
+
+        073-F: 첫 화면 대표 표지 한 장에만 fetchpriority=high 를 붙여
+        LCP 후보가 CSS·JS 뒤로 밀리지 않게 합니다(전부 high 면 무의미).
+        """
         if not cover:
             return ""
+        fetch = ' fetchpriority="high"' if priority else ""
         return (f'<img src="{esc(cover)}" alt="" width="720" height="405" '
-                f'loading="{loading}" decoding="async" onerror="window.NXS&amp;&amp;NXS.coverFail(this)">')
+                f'loading="{loading}" decoding="async"{fetch} onerror="window.NXS&amp;&amp;NXS.coverFail(this)">')
 
     def card_cover(self, cover: str, mark: str, color: str, tags: str, slug: str = "", name: str = "") -> str:
         """게임별 대표 이미지 — 없거나 실패하면 같은 박스의 자체 제작 대체 타일(.cover-fallback)로 물러납니다(P1 #07, 018-B)."""
@@ -1919,7 +1958,7 @@ class Site:
         url = self.url(lang, game, "home")
         tags = genre_chip + self.badge_tag(self.game_badge(game), lang)
         return f"""
-      <article class="card game-card" data-genre-card data-genre="{esc(genre_id)}" data-slug="{esc(game.slug)}" data-name="{esc(name)}" data-updated="{esc(str(game.meta.get('updated_at') or '')[:10])}" style="--card-accent:{esc(accent)}">
+      <article class="card game-card" data-genre-card data-genre="{esc(genre_id)}" data-slug="{esc(game.slug)}" data-name="{esc(name)}" data-state="{'live' if game_state == 'live' else 'upcoming'}" data-updated="{esc(str(game.meta.get('updated_at') or '')[:10])}" style="--card-accent:{esc(accent)}">
         {self.fav_button(game.slug, name, url, accent, self.cover_url(game.slug), lang)}
         <a class="game-card-main" href="{url}">
           {self.card_cover(self.cover_url(game.slug), mark, accent, tags, game.slug, name)}
@@ -1969,7 +2008,7 @@ class Site:
         lang_note = (f'<span class="game-card-langnote">{esc(self.P.get("hub.card.offline_note", lang))}</span>'
                      if lang != "ko" else "")
         return f"""
-      <article class="card game-card" data-genre-card data-genre="{esc(genre_id)}" data-slug="{esc(slug)}" data-name="{esc(name)}" data-updated="{esc(str(self.app_meta(slug).get('updated') or '')[:10])}" style="--card-accent:{esc(accent)}">
+      <article class="card game-card" data-genre-card data-genre="{esc(genre_id)}" data-slug="{esc(slug)}" data-name="{esc(name)}" data-state="{'live' if game_state == 'live' else 'upcoming'}" data-updated="{esc(str(self.app_meta(slug).get('updated') or '')[:10])}" style="--card-accent:{esc(accent)}">
         {self.fav_button(slug, name, url, accent, self.cover_url(slug), lang)}
         <a class="game-card-main" href="{url}">
           {self.card_cover(self.cover_url(slug), mark, accent, tags, slug, name)}
@@ -1996,7 +2035,7 @@ class Site:
         sub = "" if (lang == "en" or name == name_en) else f"<small>{esc(name_en)}</small>"
         color = meta.get('accent', '#8b93a7')
         return f"""
-      <div class="card game-card game-card--soon" data-genre-card data-genre="{esc(genre_id)}" data-name="{esc(name)}" data-updated="" style="--card-accent:{esc(color)}">
+      <div class="card game-card game-card--soon" data-genre-card data-genre="{esc(genre_id)}" data-slug="{esc(item['slug'])}" data-name="{esc(name)}" data-state="upcoming" data-updated="" style="--card-accent:{esc(color)}">
         <div class="game-card-main">
           {self.card_cover("", meta.get('mark') or name[:1], color, f'<span class="nx-tag nx-tag--genre">{esc(self.genre_label(genre_id, lang))}</span>', "", name)}
           <div class="game-card-text">
@@ -2587,7 +2626,7 @@ class Site:
             cover = self.cover_url(slug)
             loading = "eager" if len(cards) < 4 else "lazy"
             fb = self.cover_fallback(name, mark)
-            art = self.cover_img(cover, loading)
+            art = self.cover_img(cover, loading, priority=len(cards) == 0)
             kr = self.kr_badge(lang, is_extra, cls="pop-kr-badge")
             status_key = "hub.card.status.live" if g_state == "live" else "hub.card.status.upcoming"
             status_cls = "is-live" if g_state == "live" else "is-upcoming"
@@ -2873,6 +2912,30 @@ class Site:
         )
         hero_sc = self.hero_shortcuts(lang)
         hot = self.hot_strip(lang)
+        # 073-A 섹션 점프 내비 — Steam 스토어 서브내비/YouTube 칩처럼 긴 홈을 한 번에 이동.
+        jump_items = [("fresh", "hub.fresh.title"), ("popular", "hub.popular.title"),
+                      ("quick-tools", "hub.quick.title"), ("games", "hub.games.title"),
+                      ("tools", "hub.tools.title"), ("guides", "hub.guides.title")]
+        jump = ('<nav class="hub-jump" data-hub-jump aria-label="'
+                + esc(self.P.get("hub.jump.label", lang)) + '"><div class="wrap hub-jump-row">'
+                + "".join(f'<a class="hub-jump-chip" href="#{sid}" data-jump-link="{sid}">'
+                          f'{esc(self.P.get(key, lang))}</a>' for sid, key in jump_items)
+                + "</div></nav>")
+        # 073-A 상태 필터 개수 — 카드 data-state 와 같은 버킷(live/그 외=upcoming)으로 셉니다.
+        state_counts = {"live": 0, "upcoming": 0}
+        for item in self.genre_items():
+            if item["kind"] == "soon":
+                state_counts["upcoming"] += 1
+            elif item["slug"] in EXTRA_APPS:
+                state_counts["live" if self.app_states(item["slug"])[0] == "live" else "upcoming"] += 1
+            else:
+                state_counts["live" if self.game_states(item["game"])[0] == "live" else "upcoming"] += 1
+        state_seg = (
+            f'<div class="games-state" role="group" aria-label="{esc(self.P.get("hub.games.state.label", lang))}">'
+            f'<button type="button" data-game-state="all" aria-pressed="true">{esc(self.P.get("genre.all", lang))}</button>'
+            f'<button type="button" data-game-state="live" aria-pressed="false">{esc(self.P.get("hub.card.status.live", lang))}<small>{state_counts["live"]}</small></button>'
+            f'<button type="button" data-game-state="upcoming" aria-pressed="false">{esc(self.P.get("hub.card.status.upcoming", lang))}<small>{state_counts["upcoming"]}</small></button>'
+            "</div>")
         return f"""
 <section class="hero hero--hub">
   <div class="wrap">
@@ -2886,6 +2949,7 @@ class Site:
     </div>
   </div>
 </section>
+{jump}
 <button class="hub-sticky-search" type="button" data-search-open data-sticky-search hidden
         aria-label="{esc(self.P.get('hub.sticky_search', lang))}">
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
@@ -2920,6 +2984,7 @@ class Site:
       <div class="games-controls-side">
         <span class="games-count" data-game-count data-count-tpl="{esc(self.P.get('hub.games.count', lang))}" aria-hidden="true">{esc(tpl(self.P.get('hub.games.count', lang), n=len(self.genre_items())))}</span>
         <button type="button" class="games-reset" data-game-reset hidden>{esc(self.P.get('hub.games.reset', lang))}</button>
+        {state_seg}
         <button type="button" class="games-mine" data-game-mine aria-pressed="false" hidden>{esc(self.P.get('hub.games.mine_only', lang))}<small data-game-mine-count></small></button>
         <div class="games-sort" role="group" aria-label="{esc(self.P.get('hub.games.sort.label', lang))}">
           <button type="button" data-game-sort="default" aria-pressed="true">{esc(self.P.get('hub.games.sort.default', lang))}</button>
@@ -2934,7 +2999,8 @@ class Site:
     </div>
     <div class="genre-blocks" data-genre-blocks data-fold-wrap="games" data-fold-limit="2" data-fold-mobile-only="true" data-label-fresh="{esc(self.P.get('hub.fresh.title', lang))}">{cards}
     </div>
-    <p class="games-mine-empty" data-game-mine-empty hidden>{esc(self.P.get('hub.games.mine_empty', lang))}</p>{games_fold}
+    <p class="games-mine-empty" data-game-mine-empty hidden>{esc(self.P.get('hub.games.mine_empty', lang))}</p>
+    <p class="games-mine-empty" data-game-empty hidden>{esc(self.P.get('hub.games.empty', lang))}</p>{games_fold}
     {genre_note}
   </div>
 </section>
@@ -4467,8 +4533,8 @@ class Site:
                        "url": f"{self.origin}{self.url(lang, None, 'hub')}"},
             "publisher": {"@type": "Organization", "name": self.site_name,
                           "url": f"{self.origin}{self.url(lang, None, 'hub')}",
-                          "logo": {"@type": "ImageObject", "url": self.og_image_url()}},
-            "image": self.og_image_url(),
+                          "logo": {"@type": "ImageObject", "url": self.logo_url()}},
+            "image": self.og_image_url(self.guide_game_slug(guide) or ""),
             "isAccessibleForFree": True,
         }
         if game is not None:
@@ -4581,7 +4647,7 @@ class Site:
                     "@id": self.abs_url(lang, None, "hub") + "#org",
                     "name": self.site_name,
                     "url": self.abs_url(lang, None, "hub"),
-                    "logo": {"@type": "ImageObject", "url": self.og_image_url()},
+                    "logo": {"@type": "ImageObject", "url": self.logo_url()},
                 },
                 {
                     "@type": "WebSite",
@@ -4629,7 +4695,7 @@ class Site:
             "@type": "VideoGame",
             "name": game.title(lang),
             "url": self.abs_url(lang, game, page),
-            "image": self.og_image_url(),
+            "image": self.og_image_url(game.slug),
             "description": self.page_description(game, page, lang),
             "applicationCategory": "Game",
             # 072-F: sitemap lastmod(게임 메타 updated_at)와 같은 재료.
@@ -4815,7 +4881,8 @@ class Site:
                                                 else self.P.get("guides.title", lang)),
                                             article_tags=tuple(
                                                 self.guide_tag_label(tag, lang)
-                                                for tag in guide.tags[:4]))
+                                                for tag in guide.tags[:4]),
+                                            og_slug=self.guide_game_slug(guide) or "")
                 self.write(self.html_rel(urls[lang]), html_out)
                 count += 1
         return count
@@ -4897,14 +4964,15 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:#ff2e63;text-deco
 <meta property="og:title" content="{esc(game.title(self.default_lang))} · {esc(self.site_name)}">
 <meta property="og:description" content="{esc(self.meta_description(self.page_description(game, "home", self.default_lang)))}">
 <meta property="og:url" content="{self.abs_url(self.default_lang, game, "home")}">
-<meta property="og:image" content="{self.og_image_url()}">
+<meta property="og:image" content="{self.og_image_url(game.slug)}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:alt" content="{esc(game.title(self.default_lang))} · {esc(self.site_name)}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{esc(game.title(self.default_lang))} · {esc(self.site_name)}">
 <meta name="twitter:description" content="{esc(self.meta_description(self.page_description(game, "home", self.default_lang)))}">
-<meta name="twitter:image" content="{self.og_image_url()}">
+<meta name="twitter:image" content="{self.og_image_url(game.slug)}">
 <meta name="twitter:image:alt" content="{esc(game.title(self.default_lang))} · {esc(self.site_name)}">
 <meta name="theme-color" content="#f7f8fa">
 <link rel="manifest" href="{self.base_path}/manifest.webmanifest">
@@ -4971,13 +5039,17 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
     def sitemap_image(self, path: str) -> str:
         """069-A sitemap 이미지 확장 — 페이지 대표 이미지가 확실할 때만 넣습니다.
 
-        허브는 공용 OG, 게임/독립 허브는 표지 webp. 가이드·정책 페이지는
-        특정 이미지가 없어 넣지 않습니다(중복 이미지 신호 방지)."""
+        허브는 공용 OG, 게임/독립 허브는 타이틀별 OG 카드(073-F — 페이지
+        og:image 와 같은 1200×630 이미지라 이미지 검색 신호가 갈라지지
+        않습니다). 가이드·정책 페이지는 넣지 않습니다(중복 신호 방지)."""
         parts = [p for p in path.split("/") if p]
         if len(parts) == 1 and parts[0] in {self.slug(l) for l in self.languages}:
             return self.og_image_url()
         for part in parts:
             if part in EXTRA_APPS or part in self.by_slug:
+                card = self.og_image_path(part)
+                if card != self.og_image_path():
+                    return f"{self.origin}{self.asset_url(card)}"
                 cover = self.cover_url(part)
                 return f"{self.origin}{cover}" if cover else ""
         return ""
@@ -5081,31 +5153,51 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
         return rel
 
     def build_feed(self) -> None:
+        """073-F: 언어별 RSS(/ko/feed.xml 등) + 루트 /feed.xml(기본 언어 호환).
+
+        예전에는 영어판 하나뿐이라 한국어 페이지의 RSS 발견 링크까지
+        영어 피드를 가리켰습니다. 가이드 제목·요약은 이미 3개 언어로
+        있어 같은 재료로 언어판만 나눕니다. 기본 언어 guid 는 그대로
+        둬 기존 구독자가 같은 글을 새 글로 다시 받지 않게 합니다.
+        """
+        for lang in self.languages:
+            self.write(f"{self.slug(lang)}/feed.xml", self.feed_xml(lang))
+        self.write("feed.xml", self.feed_xml(self.default_lang, root=True))
+
+    def feed_xml(self, lang: str, *, root: bool = False) -> str:
         items = []
         for game in self.games:
             for item in game.updates.get("items", []):
-                title = f"[{game.title(self.default_lang)}] " + (
-                    item.get("display_title", {}).get(self.default_lang) or item.get("title", ""))
-                desc = ((item.get("summary") or {}).get(self.default_lang)
-                        or (item.get("summary") or {}).get("en") or "")
+                display = item.get("display_title") or {}
+                summary = item.get("summary") or {}
+                title = f"[{game.title(lang)}] " + (
+                    display.get(lang) or display.get(self.default_lang)
+                    or item.get("title", ""))
+                desc = summary.get(lang) or summary.get("en") or ""
+                guid = item.get("id") or ""
+                if guid and lang != self.default_lang:
+                    guid = f"{guid}-{self.slug(lang)}"
                 items.append({
                     "published": item.get("published_at", ""),
                     "title": title,
                     "link": item.get("url", self.origin),
-                    "guid": item.get("id"),
-                    "category": game.title(self.default_lang),
+                    "guid": guid,
+                    "category": game.title(lang),
                     "desc": desc,
                 })
         for guide in self.guides:
             published = guide.published_at
+            guid = f"guide-{guide.slug}"
+            if lang != self.default_lang:
+                guid = f"{guid}-{self.slug(lang)}"
             items.append({
                 "published": f"{published}T09:00:00Z",
-                "title": f"[{self.P.get('guides.badge', self.default_lang)}] {guide.title(self.default_lang)}",
-                "link": f"{self.origin}{self.guide_url(self.default_lang, guide)}",
-                "guid": f"guide-{guide.slug}",
-                "category": (self.by_slug[guide.game].title(self.default_lang)
-                             if guide.game else self.P.get("guides.title", self.default_lang)),
-                "desc": guide.summary(self.default_lang),
+                "title": f"[{self.P.get('guides.badge', lang)}] {guide.title(lang)}",
+                "link": f"{self.origin}{self.guide_url(lang, guide)}",
+                "guid": guid,
+                "category": (self.by_slug[guide.game].title(lang)
+                             if guide.game else self.P.get("guides.title", lang)),
+                "desc": guide.summary(lang),
             })
         # 066-G: RSS 2.0 날짜는 RFC 822 형식이어야 합니다. ISO 문자열을 그대로
         # 내보내면 검증기가 실패하고 일부 리더가 신선도 정렬을 못 합니다.
@@ -5140,25 +5232,32 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
                 "    </item>"
             )
         build_dt = parse_dt(self.build_date) or datetime.now(timezone.utc)
-        xml = (
+        self_href = (f"{self.origin}{self.base_path}/feed.xml" if root
+                     else f"{self.origin}{self.rss_url(lang)}")
+        hub_href = f"{self.origin}{self.url(lang, None, 'hub')}"
+        return (
             '<?xml version="1.0" encoding="UTF-8"?>\n'
             '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>\n'
             f"    <title>{esc(self.site_name)}</title>\n"
-            f"    <link>{self.origin}{self.url(self.default_lang, None, 'hub')}</link>\n"
-            f'    <atom:link href="{self.origin}{self.base_path}/feed.xml"'
+            f"    <link>{hub_href}</link>\n"
+            f'    <atom:link href="{self_href}"'
             ' rel="self" type="application/rss+xml"/>\n'
-            f"    <description>{esc(self.P.get('meta.hub.desc', self.default_lang))}</description>\n"
-            f"    <language>{self.default_lang}</language>\n"
+            f"    <description>{esc(self.P.get('meta.hub.desc', lang))}</description>\n"
+            f"    <language>{HTML_LANGS.get(lang, lang)}</language>\n"
             f"    <lastBuildDate>{format_datetime(build_dt, usegmt=True)}</lastBuildDate>\n"
+            "    <image>\n"
+            f"      <url>{self.logo_url()}</url>\n"
+            f"      <title>{esc(self.site_name)}</title>\n"
+            f"      <link>{hub_href}</link>\n"
+            "    </image>\n"
             + "\n".join(entries) + "\n</channel></rss>"
         )
-        self.write("feed.xml", xml)
 
     def build_manifest(self) -> None:
         """070-F: 웹 앱 매니페스트 — 홈 화면 추가·설치 시 이름·아이콘·테마를
         밝은 기본 테마(#f7f8fa)로 맞춥니다. 시작 주소는 주 사용 언어(ko)
-        허브이며, 아이콘은 기존 브랜드 자산만 씁니다(maskable 은 여백이
-        검증되지 않아 선언하지 않습니다)."""
+        허브입니다. 073-F: 설치 프롬프트 기준인 192/512 아이콘과 안전
+        영역을 지킨 maskable 아이콘을 추가했습니다(make_share_assets.py)."""
         start_lang = "ko" if "ko" in self.languages else self.default_lang
         manifest = {
             "name": self.P.get("meta.hub.title", start_lang),
@@ -5172,6 +5271,12 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
             "theme_color": "#f7f8fa",
             "categories": ["games", "entertainment"],
             "icons": [
+                {"src": self.asset_url("/assets/img/icon-192.png"),
+                 "sizes": "192x192", "type": "image/png", "purpose": "any"},
+                {"src": self.asset_url("/assets/img/icon-512.png"),
+                 "sizes": "512x512", "type": "image/png", "purpose": "any"},
+                {"src": self.asset_url("/assets/img/icon-maskable-512.png"),
+                 "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
                 {"src": self.asset_url(APPLE_TOUCH_ICON_PATH),
                  "sizes": "180x180", "type": "image/png", "purpose": "any"},
                 {"src": self.asset_url(FAVICON_PATH),
@@ -5182,20 +5287,60 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
                    json.dumps(manifest, ensure_ascii=False, indent=2) + "\n")
 
     def build_404(self) -> None:
+        """404 복구 동선(073-F) — 막다른 길 대신 인기 허브·가이드로 보냅니다.
+
+        예전에는 registry 게임 4종 링크만 있어, 실제 콘텐츠 대부분인
+        독립 허브(한국어)로 가는 길이 없었습니다. GitHub Pages 는 404를
+        한 파일로만 주므로 3개 언어 블록을 모두 넣고 주소 앞부분
+        (/ko/·/zh-hant/)으로 골라 보여 줍니다. 기본값은 기본 언어이며,
+        스크립트가 없어도 링크는 그대로 동작합니다.
+        """
         lang = self.default_lang
-        game_links = "".join(
-            f'<li><a href="{self.url(lang, game, "home")}">{esc(game.title(lang))}</a></li>' for game in self.games
-        )
+        popular = [slug for slug in POPULAR_GAMES if slug in EXTRA_APPS] + ["codes"]
+        blocks = []
+        for block_lang in self.languages:
+            chips = "".join(
+                f'<li><a href="{self.extra_app_href(slug)}">'
+                f'{esc(self.app_label(slug, block_lang))}'
+                f'{" (KO)" if block_lang != "ko" else ""}</a></li>'
+                for slug in popular)
+            game_links = "".join(
+                f'<li><a href="{self.url(block_lang, game, "home")}">'
+                f'{esc(game.title(block_lang))}</a></li>' for game in self.games)
+            hidden = "" if block_lang == lang else " hidden"
+            blocks.append(f"""
+    <div data-notfound-lang="{esc(block_lang)}" data-notfound-title="{esc(self.P.get("notfound.title", block_lang))}"{hidden}>
+      <p>{esc(self.P.get("notfound.sub", block_lang))}</p>
+      <p style="margin-top:1.5rem"><a class="btn btn--primary" href="{self.url(block_lang, None, "hub")}">{esc(self.P.get("notfound.cta", block_lang))}</a></p>
+      <p class="notfound-label">{esc(self.P.get("hub.popular.title", block_lang))}</p>
+      <ul class="notfound-games">{chips}</ul>
+      <p class="notfound-label">{esc(self.P.get("guides.title", block_lang))} · {esc(self.P.get("notfound.games", block_lang))}</p>
+      <ul class="notfound-games"><li><a href="{self.static_url(block_lang, "guides")}">{esc(self.P.get("guides.title", block_lang))}</a></li>{game_links}</ul>
+    </div>""")
         body = f"""
 <div class="center-page">
   <div class="wrap">
     <p class="eyebrow">404</p>
-    <h1>{esc(self.P.get("notfound.title", lang))}</h1>
-    <p>{esc(self.P.get("notfound.sub", lang))}</p>
-    <p style="margin-top:1.5rem"><a class="btn btn--primary" href="{self.url(lang, None, "hub")}">{esc(self.P.get("notfound.cta", lang))}</a></p>
-    <ul class="notfound-games">{game_links}</ul>
+    <h1 data-notfound-heading>{esc(self.P.get("notfound.title", lang))}</h1>{''.join(blocks)}
   </div>
-</div>"""
+</div>
+<script>
+(function () {{
+  var path = location.pathname;
+  var lang = path.indexOf("{self.base_path}/ko/") === 0 ? "ko"
+    : path.indexOf("{self.base_path}/zh-hant/") === 0 ? "zh-Hant" : "{lang}";
+  var blocks = document.querySelectorAll("[data-notfound-lang]");
+  for (var i = 0; i < blocks.length; i++) {{
+    var show = blocks[i].getAttribute("data-notfound-lang") === lang;
+    blocks[i].hidden = !show;
+    if (show) {{
+      var heading = document.querySelector("[data-notfound-heading]");
+      if (heading) heading.textContent = blocks[i].getAttribute("data-notfound-title");
+    }}
+  }}
+  document.documentElement.lang = lang === "zh-Hant" ? "zh-Hant" : lang;
+}})();
+</script>"""
         jsonld = {
             "@context": "https://schema.org",
             "@type": "WebPage",
@@ -5579,7 +5724,7 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
                 text = text.replace("</head>", tag + "\n</head>", 1)
         return text
 
-    def extra_social_meta(self, text: str) -> str:
+    def extra_social_meta(self, text: str, slug: str = "") -> str:
         """066-G: 독립 허브에 twitter:title/description 이 없으면 og 값으로 채웁니다.
 
         본체 템플릿(base.html)은 둘 다 내보내지만 site/extra/ 허브 14종은
@@ -5588,6 +5733,19 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
         """
         if 'property="og:' not in text:
             return text
+        # 073-F: 독립 허브 공유 이미지를 공용 한 장에서 타이틀별 카드로
+        # 바꿉니다(원본 무수정, 빌드 결과만). 자리표시자 형태를 유지해
+        # 뒤의 {{ORIGIN}}/{{BASE}} 치환이 그대로 동작합니다.
+        card = self.og_image_path(slug) if slug else ""
+        has_card = bool(card) and card != self.og_image_path()
+        if has_card:
+            card_ref = "{{ORIGIN}}{{BASE}}" + card
+            text = re.sub(
+                r'(<meta (?:property="og:image"|name="twitter:image") content=")[^"]*(")',
+                lambda m: m.group(1) + card_ref + m.group(2), text)
+            text = text.replace(
+                '<meta property="og:image:type" content="image/png">',
+                '<meta property="og:image:type" content="image/jpeg">')
         additions = []
         # 069-A: 본체(base.html)와 같은 미리보기 허용·이미지 메타를 독립 허브에도.
         if 'name="robots"' not in text:
@@ -5595,7 +5753,8 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
                 '<meta name="robots" content="index,follow,max-image-preview:large,'
                 'max-snippet:-1,max-video-preview:-1">')
         if 'property="og:image"' in text and 'property="og:image:type"' not in text:
-            additions.append('<meta property="og:image:type" content="image/png">')
+            additions.append('<meta property="og:image:type" content="'
+                             + ("image/jpeg" if has_card else "image/png") + '">')
         # 070-F: 본체(base.html)와 같은 OG 이미지 크기·대체텍스트, RSS·manifest
         # 발견 링크를 독립 허브에도 채웁니다(원본 site/extra/ 는 건드리지 않음).
         if 'property="og:image"' in text and 'property="og:image:width"' not in text:
@@ -5613,10 +5772,16 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
             text = text.replace(
                 '<meta property="og:image:alt" content="NEXA">',
                 f'<meta property="og:image:alt" content="{share_alt}">')
+        # 073-F: 허브 언어판 RSS 를 가리킵니다(한국어 허브 → /ko/feed.xml).
+        hub_lang = EXTRA_APPS.get(slug, {}).get("lang", "ko") if slug else "ko"
         if 'application/rss+xml' not in text:
             additions.append(
                 f'<link rel="alternate" type="application/rss+xml" title="NEXA" '
-                f'href="{self.base_path}/feed.xml">')
+                f'href="{self.rss_url(hub_lang)}">')
+        else:
+            text = re.sub(
+                r'(<link rel="alternate" type="application/rss\+xml"[^>]*href=")[^"]*(")',
+                lambda m: m.group(1) + self.rss_url(hub_lang) + m.group(2), text)
         if 'rel="manifest"' not in text:
             additions.append(
                 f'<link rel="manifest" href="{self.base_path}/manifest.webmanifest">')
@@ -5763,7 +5928,7 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
                 prerender_skipped.append(top)
             if rel == f"{top}/index.html":
                 lang = EXTRA_APPS.get(top, {}).get("lang", lang)
-                text = self.extra_social_meta(text)
+                text = self.extra_social_meta(text, top)
                 text = self.extra_date_modified(text, top)
                 text = self.extra_seo_inject(text, top, lang)
             if rel.endswith(".html"):
@@ -5798,6 +5963,15 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
         if dst.exists():
             shutil.rmtree(dst)
         shutil.copytree(src, dst)
+        # 073-F: 공유 카드·PWA 아이콘은 base64 번들(scripts/share_assets_data.py)에서 풉니다.
+        try:
+            import share_assets_data as _share
+            for _rel, _b64 in _share.ASSETS.items():
+                _out = dst / _rel
+                _out.parent.mkdir(parents=True, exist_ok=True)
+                _out.write_bytes(base64.b64decode(_b64))
+        except Exception:
+            pass
         self.write_og_alias(dst)
         # 게임 자료 SSOT(data/game-data/)를 assets/ 아래 번들로 만듭니다(B-2).
         # copy_static 이 assets/ 를 통째로 지우므로 반드시 그 뒤에 씁니다.
