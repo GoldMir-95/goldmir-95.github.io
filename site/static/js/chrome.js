@@ -804,3 +804,135 @@
     }
   } catch (error) {}
 })();
+
+/* ==========================================================================
+   083 — 가이드·공략 상세(.prose) 코드 블록 1클릭 복사 버튼
+   · body[data-page="guide"] 의 .prose pre / .guide-body pre 우상단에 '복사' 버튼 주입
+   · navigator.clipboard.writeText → 실패 시 textarea + execCommand fallback
+   · 클릭 시 '✓ 복사됨' 1.5초 표시 후 원래 라벨 복원, aria-label 포함
+   · 나중에 동적으로 추가된 코드 블록도 MutationObserver 로 처리
+   ========================================================================== */
+(function nx083GuideCodeCopy() {
+  "use strict";
+  try {
+    if (typeof document === "undefined" || !document.body) return;
+    if (document.body.getAttribute && document.body.getAttribute("data-page") !== "guide") return;
+    if (typeof document.querySelectorAll !== "function" || typeof document.createElement !== "function") return;
+
+    var lang = "";
+    try { lang = String(document.documentElement.getAttribute("lang") || "ko").toLowerCase(); } catch (error) {}
+    var labels = lang.indexOf("zh") === 0
+      ? { copy: "複製", done: "✓ 已複製", fail: "複製失敗", aria: "複製代碼" }
+      : lang.indexOf("en") === 0
+        ? { copy: "Copy", done: "✓ Copied", fail: "Copy failed", aria: "Copy code" }
+        : { copy: "복사", done: "✓ 복사됨", fail: "복사 실패", aria: "코드 복사" };
+
+    var copyText = function (text, done) {
+      var settled = false;
+      var finish = function (ok) {
+        if (settled) return;
+        settled = true;
+        done(!!ok);
+      };
+      var fallback = function () {
+        try {
+          var area = document.createElement("textarea");
+          area.value = text;
+          area.setAttribute("readonly", "readonly");
+          area.style.position = "fixed";
+          area.style.top = "-1000px";
+          area.style.left = "-1000px";
+          area.style.opacity = "0";
+          document.body.appendChild(area);
+          if (area.select) area.select();
+          if (area.setSelectionRange) { try { area.setSelectionRange(0, text.length); } catch (error) {} }
+          var copied = false;
+          try { copied = !!(document.execCommand && document.execCommand("copy")); } catch (error) { copied = false; }
+          if (area.parentNode) area.parentNode.removeChild(area);
+          finish(copied);
+        } catch (error) { finish(false); }
+      };
+      try {
+        if (typeof navigator !== "undefined" && navigator.clipboard &&
+            typeof navigator.clipboard.writeText === "function") {
+          navigator.clipboard.writeText(text).then(function () { finish(true); }, function () { fallback(); });
+          return;
+        }
+      } catch (error) {}
+      fallback();
+    };
+
+    var decorate = function (pre) {
+      if (!pre || pre.nodeType !== 1) return;
+      if (pre.getAttribute && pre.getAttribute("data-code-copy-ready") === "1") return;
+      var parent = pre.parentNode;
+      if (!parent) return;
+      if (parent.className && String(parent.className).indexOf("code-copy-wrap") !== -1) return;
+
+      var wrap = document.createElement("div");
+      wrap.className = "code-copy-wrap";
+      parent.insertBefore(wrap, pre);
+      wrap.appendChild(pre);
+      if (pre.setAttribute) pre.setAttribute("data-code-copy-ready", "1");
+
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "code-copy-btn";
+      if (btn.setAttribute) {
+        btn.setAttribute("data-code-copy", "");
+        btn.setAttribute("aria-label", labels.aria);
+      }
+      btn.textContent = labels.copy;
+
+      var timer = null;
+      var onCopy = function () {
+        var codeEl = (pre.querySelector && (pre.querySelector("code") || pre)) || pre;
+        var text = String((codeEl && (codeEl.innerText || codeEl.textContent)) ||
+          (pre.innerText || pre.textContent) || "");
+        text = text.replace(/\n+$/, "");
+        copyText(text, function (ok) {
+          btn.textContent = ok ? labels.done : labels.fail;
+          if (btn.classList) {
+            btn.classList.add(ok ? "is-copied" : "is-copy-failed");
+            btn.classList.remove(ok ? "is-copy-failed" : "is-copied");
+          }
+          if (timer) window.clearTimeout(timer);
+          timer = window.setTimeout(function () {
+            btn.textContent = labels.copy;
+            if (btn.classList) btn.classList.remove("is-copied", "is-copy-failed");
+            timer = null;
+          }, 1500);
+        });
+      };
+      if (btn.addEventListener) btn.addEventListener("click", onCopy);
+      wrap.appendChild(btn);
+    };
+
+    var decorateAll = function (root) {
+      if (root && root.nodeType === 1 && root.matches && root.matches(".prose pre, .guide-body pre")) {
+        decorate(root);
+      }
+      var scope = (root && typeof root.querySelectorAll === "function") ? root : document;
+      if (typeof scope.querySelectorAll !== "function") return;
+      Array.prototype.forEach.call(scope.querySelectorAll(".prose pre, .guide-body pre"), decorate);
+    };
+
+    decorateAll(document);
+
+    try {
+      var MO = (typeof window !== "undefined" && window.MutationObserver) ||
+        (typeof MutationObserver !== "undefined" ? MutationObserver : null);
+      if (MO && document.body) {
+        new MO(function (records) {
+          for (var i = 0; i < records.length; i++) {
+            var added = (records[i] && records[i].addedNodes) || [];
+            for (var j = 0; j < added.length; j++) {
+              var node = added[j];
+              if (node && node.nodeType === 1) decorateAll(node);
+            }
+          }
+        }).observe(document.body, { childList: true, subtree: true });
+      }
+    } catch (error) {}
+  } catch (error) {}
+})();
