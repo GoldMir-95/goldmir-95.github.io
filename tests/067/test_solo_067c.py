@@ -2,7 +2,7 @@
 """067-C 솔로 전 포지션 확장 회귀 테스트 (오프라인).
 
 - 탑/정글/미드/원딜/서폿 5포지션 필터, 포지션별 추천 8~10명.
-- 탑만 LOL.PS 실측(PS·승률·픽률·밴율·표본), 그 외는 수치 없이
+- 탑만 실측 집계(종합 점수·승률·픽률·밴율·표본), 그 외는 수치 없이
   'NEXA 편집 추천 티어'로 구분 표기 (승률·픽률 날조 금지).
 - 전 행 카운터·한줄 팁·상세 연결(12챔피언 풀=모달, 그 외=도감 상세),
   검색·정렬·카운트·해시 딥링크 유지.
@@ -70,7 +70,7 @@ check("edit badge label", "NEXA 편집 추천 티어" in lol and "solo-source is
 check("edit no-numbers notice", "실측 승률·픽률을 수집하지 않아" in lol
       and "수치를 표시하지 않습니다" in lol and "실측 수치 없음" in lol)
 check("edit sort options", "편집 추천순" in lol and "티어순" in lol)
-check("measured sort options kept", all(x in lol for x in ("PS 점수순", "승률순", "픽률순", "밴율순", "이름순")))
+check("measured sort options kept", all(x in lol for x in ("추천순", "승률순", "픽률순", "밴율순", "이름순")))
 
 # ---------- 검색·정렬·카운트 유지 ----------
 check("search listener", "document.getElementById('solo-q').addEventListener" in lol)
