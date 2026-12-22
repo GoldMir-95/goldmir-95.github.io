@@ -83,7 +83,7 @@ for marker in ('id="sort-chips"', 'id="roster-sort"', 'value="diff"', 'value="at
                'value="def"', 'value="mag"', "cp-rank", "cp-meta", "aug-score",
                "roster-info", "window.setRosterSort", "window.clearRoster"):
     check(f"lol marker {marker}", marker in lol)
-check("lol 포지션·티어 칩 카운트", "<small>' + pn + '</small>" in lol and "<small>' + tn + '</small>" in lol)
+check("lol 역할·티어 칩 카운트(074-B 포지션 제거)", "<small>' + rn + '</small>" in lol and "<small>' + tn + '</small>" in lol and 'id="pos-filters"' not in lol)
 check("lol 정렬 칩-셀렉트 동기화", "sel.value = v" in lol and "renderFilters(); renderChampGrid()" in lol)
 check("lol 도감 지표 정렬 매핑",
       "{diff:'difficulty',atk:'attack',def:'defense',mag:'magic'}" in lol)

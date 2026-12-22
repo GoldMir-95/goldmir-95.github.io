@@ -31,6 +31,14 @@ def check(name, cond, extra=""):
 
 
 shared = ar.SHARED.read_text(encoding="utf-8")
+# 074-E: 실데이터에는 강등이 이미 반영됨 — 경계 로직 검증은 강등 전 상태를 합성해 수행
+check("실데이터 강등 반영(074-E)", shared.index(CODE) > shared.index("var EXPIRED = ["))
+_lines = shared.split("\n")
+_entry = next(l for l in _lines if CODE in l)
+_lines.remove(_entry)
+_entry = _entry.replace('"s": "dead"', '"s": "official"')
+_lines.insert(_lines.index("  var ACTIVE = [") + 1, _entry)
+shared = "\n".join(_lines)
 before = datetime(2026, 12, 22, 0, 58, tzinfo=KST)
 at = datetime(2026, 12, 22, 0, 59, tzinfo=KST)
 run = datetime(2026, 12, 22, 6, 0, tzinfo=KST)

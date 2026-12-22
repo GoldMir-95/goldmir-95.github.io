@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""071-B LoL/TFT 보완: 아군 시너지·선픽 안전 픽, 보유 유닛 덱 찾기·첫 재료 방향.
+"""071-B LoL/TFT 보완: 아군 시너지, 보유 유닛 덱 찾기·첫 재료 방향. (074: 선픽 안전→역할 유연 픽 전환, 아군 +1 제거)
 기존 데이터만 재사용(새 수치 없음), 점수 공식은 화면에 표기."""
 import json, re, subprocess, sys
 from pathlib import Path
@@ -12,7 +12,7 @@ def ck(name, cond):
     if not cond: fails.append(name)
 
 for name, s, marks in [
-    ("lol", lol, ['data-071b="ally-synergy"', 'data-071b="flex-pick"']),
+    ("lol", lol, ['data-071b="ally-synergy"']),
     ("tft", tft, ['data-071b="unit-match"', 'data-071b="first-component"']),
 ]:
     ck(f"{name} 071-B 마커", "071-B" in s and all(m in s for m in marks))
@@ -23,7 +23,8 @@ for name, s, marks in [
     ck(f"{name} 390px 오버플로 방지 minmax(0/100%)", "minmax(min(" in css)
 
 ck("lol 아군 공식·편집 표기", "내 힘든 상대를 쉬운 상대로 둔 아군 1명당 +3" in lol and "편집 추천 · 실경기 표본 아님" in lol)
-ck("lol 선픽 공식 표기", "포지션 수 ×2 + 편집 티어 점수(S+ 3 · S 2 · A 1)" in lol)
+ck("lol 선픽 안전 제거·역할 유연 패널 유지(074 통합)", "선픽 안전" not in lol and 'data-c074-panel="flex"' in lol)
+ck("lol 역할 유연 공식 표기(074-C)", "담당 역할 축 수 ×3 + 편집 티어 점수(S+ 3 · S 2 · A 1)" in lol)
 ck("tft 유닛 공식·출처 표기", "핵심 유닛(아이템 보유·3성 목표·캐리) 1명당 +3" in tft and "OP.GG 19.2 집계" in tft)
 ck("tft 재료 개수 기준 표기", "같은 아이템에 2개면 2로 셈" in tft)
 
@@ -34,7 +35,7 @@ def extract(s, start, end):
     return s[s.index(start):s.index(end, s.index(start))]
 
 # LoL 순수 로직 실제 실행 (score=0 고정해 티어·id 순으로 결정적 검증)
-slim = [{k: c[k] for k in ("id", "tier", "role", "positions", "counters")} for c in loldata["champs"]]
+slim = [{k: c[k] for k in ("id", "tier", "role", "counters")} for c in loldata["champs"]]
 js = (
     extract(lol, "function b071AllyRank", "var b071Mine")
     + extract(lol, "function b071FlexRank", "function b071RenderFlex")
@@ -44,7 +45,7 @@ const ally = b071AllyRank('Ashe', champs);
 const flex = b071FlexRank(champs);
 console.log(JSON.stringify({top5:ally.slice(0,5).map(r=>({id:r.id,score:r.score,cover:r.cover.map(x=>x.id)})),
   mineIn:ally.some(r=>r.id==='Ashe'), n:ally.length,
-  flexTop:flex.slice(0,3).map(r=>({id:r.id,score:r.score})), flexAll2:flex.every(r=>r.posCount>=2),
+  flexTop:flex.slice(0,3).map(r=>({id:r.id,score:r.score})), flexAll2:flex.slice(0,2).every(r=>r.axisCount===2),
   unknown:b071AllyRank('Nope', champs)}));
 """
 ).replace("LOL", json.dumps(slim), 1)
@@ -53,10 +54,10 @@ ck("lol node 실행", out.returncode == 0)
 if out.returncode == 0:
     r = json.loads(out.stdout.strip().splitlines()[-1])
     ck("아군 후보 23명·본인 제외", r["n"] == 23 and r["mineIn"] is False)
-    ck("아군 1순위 아리 +6 (브랜드 커버·역할·포지션)", r["top5"][0] == {"id": "Ahri", "score": 6, "cover": ["Brand"]})
+    ck("아군 1순위 이즈리얼 +6 (브랜드·말파이트 커버)", r["top5"][0] == {"id": "Ezreal", "score": 6, "cover": ["Brand", "Malphite"]})
     ck("아군 점수 내림차순", all(r["top5"][i]["score"] >= r["top5"][i+1]["score"] for i in range(4)))
-    ck("선픽 1순위 애쉬 7점 (2포지션·S+)", r["flexTop"][0] == {"id": "Ashe", "score": 7})
-    ck("선픽 후보 전부 2포지션 이상", r["flexAll2"] is True)
+    ck("역할 유연 1순위 제이스 7점 (2축·A, 074-C)", r["flexTop"][0] == {"id": "Jayce", "score": 7})
+    ck("역할 유연 상위 2명 전부 2축 담당", r["flexAll2"] is True)
     ck("없는 챔피언은 빈 결과", r["unknown"] == [])
 
 # TFT 순수 로직 실제 실행

@@ -16,7 +16,7 @@ ok('VERIFIED_AT = "2026-12-21 16:00 KST"' in shared, "점검 시각 16:00")
 ok("14:12" not in shared+codes+cal, "옛 점검 시각 14:12 잔존 없음")
 active = shared.split("var ACTIVE = [")[1].split("];")[0]
 expired = shared.split("var EXPIRED = [")[1].split("];")[0]
-ok(active.count('"code":') == 43, f"활성 43건 ({active.count(chr(34)+'code'+chr(34)+':')})")
+ok(active.count('"code":') == 42, f"활성 42건 (074-E 실버 강등 반영) ({active.count(chr(34)+'code'+chr(34)+':')})")
 for c in ["GS73XANLRT","GS73XANALH","QIZSPTZEZGVG","IVYY6F3FI6ZM","2BJ64QRZ7RT8","DVME2MOHOQJT"]:
     ok(c in active, f"신규 제보 코드 활성 등록 {c}")
 ok("AZHG3SKV31LU" in expired and "AZHG3SKV31LU" not in active, "AZHG3SKV31LU 만료 기록")
@@ -30,7 +30,7 @@ ok('id: "t-next"' in cal and 'id: "l-next"' in cal, "TFT/LoL 다음 패치 일�
 ok("게임 8종" in cal, "캘린더 게임 수 8종")
 # 버전 라벨 현행 유지 (패치 전 선반영 금지)
 i18n = (ROOT/"data/i18n.json").read_text()
-for v in ["버전 3.8 기준","버전 4.7 기준","버전 7.3 기준","패치 26.24 기준","패치 19.2 기준","패치 2.10.0 기준","1.2.422(2)"]:
+for v in ["4.0 개막 · 티어 3.8 기준","버전 4.7 기준","버전 7.3 기준","패치 26.24 기준","패치 19.2 기준","패치 2.10.0 기준","1.2.422(2)"]:
     ok(v in i18n, f"버전 라벨 {v}")
 print(f"\n{len(fails)} failed")
 sys.exit(1 if fails else 0)

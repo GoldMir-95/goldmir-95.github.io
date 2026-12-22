@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""070-B LoL/TFT 보완: 포지션×티어 한눈표, 상대 카운터 픽, 솔로 밴/꿀픽,
+"""070-B LoL/TFT 보완: 상대 카운터 픽, 솔로 밴/꿀픽, (074-B 포지션×티어 한눈표 제거)
 TFT 겹치는 덱 피하기, 덱 한 판 메모 복사. 기존 데이터만 재사용(새 수치 없음)."""
 import json, re, subprocess, sys
 from pathlib import Path
@@ -12,7 +12,7 @@ def ck(name, cond):
     if not cond: fails.append(name)
 
 for name, s, marks in [
-    ("lol", lol, ['data-070b="pos-tier-matrix"', 'data-070b="counter-pick"', 'data-070b="solo-picks"']),
+    ("lol", lol, ['data-070b="counter-pick"', 'data-070b="solo-picks"']),
     ("tft", tft, ['data-070b="contest"', 'data-070b="deck-memo"']),
 ]:
     ck(f"{name} 070-B 마커", "070-B" in s and all(m in s for m in marks))
@@ -33,18 +33,16 @@ def extract(s, start, end):
     return s[s.index(start):s.index(end, s.index(start))]
 
 # LoL 순수 로직 실제 실행
-slim = {"champs": [{k: c[k] for k in ("id", "tier", "positions", "counters")} for c in loldata["champs"]],
+slim = {"champs": [{k: c[k] for k in ("id", "tier", "counters")} for c in loldata["champs"]],
         "solo": loldata["solo"]}
 js = (
-    extract(lol, "function b070Matrix", "function b070RenderMatrix")
-    + extract(lol, "function b070CounterRank", "function b070RenderCounter")
+    extract(lol, "function b070CounterRank", "function b070RenderCounter")
     + extract(lol, "function b070SoloPicks", "function b070RenderSoloPicks")
     + """
-const champs = LOL.champs.map(c => ({id:c.id, tier:c.tier, positions:c.positions, counters:c.counters, score:90}));
-const matrix = b070Matrix(champs, ['탑','정글','미드','원딜','서폿']);
+const champs = LOL.champs.map(c => ({id:c.id, tier:c.tier, counters:c.counters, score:90}));
 const counter = b070CounterRank(['Malphite','Brand'], champs);
 const solo = b070SoloPicks(LOL.solo);
-console.log(JSON.stringify({matrix, top3:counter.slice(0,3).map(r=>({id:r.id,score:r.score})),
+console.log(JSON.stringify({top3:counter.slice(0,3).map(r=>({id:r.id,score:r.score})),
   ashe:counter.find(r=>r.id==='Ashe').score, enemyIn:counter.some(r=>r.id==='Brand'), solo}));
 """
 ).replace("LOL", json.dumps(slim), 1)
@@ -53,9 +51,7 @@ out = subprocess.run(["node"], input=js, capture_output=True, text=True)
 ck("lol node 실행", out.returncode == 0)
 if out.returncode == 0:
     r = json.loads(out.stdout.strip().splitlines()[-1])
-    m = {x["pos"]: x for x in r["matrix"]}
-    ck("한눈표 원딜 9명(S+3·S4·A2)", m["원딜"]["total"] == 9 and m["원딜"]["tiers"] == {"S+": 3, "S": 4, "A": 2})
-    ck("한눈표 정글 3명", m["정글"]["total"] == 3)
+    ck("포지션×티어 한눈표 제거(074-B)", 'data-070b="pos-tier-matrix"' not in lol and "b070Matrix" not in lol)
     ck("카운터 1순위 이즈리얼 +4 (말파·브랜드 둘 다 쉬움)", r["top3"][0] == {"id": "Ezreal", "score": 4})
     ck("카운터 애쉬 -6 (둘 다 힘듦)", r["ashe"] == -6)
     ck("상대 본인은 후보 제외", r["enemyIn"] is False)
