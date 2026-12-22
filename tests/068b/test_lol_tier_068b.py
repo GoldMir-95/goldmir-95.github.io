@@ -142,7 +142,7 @@ if node and m_data and m_script:
         check("solo top rows 10", o["soloRows"] == 10)
         check("win bar absolute %", o["winBarRaw"] is True)
         check("ps bar top=100", o["psBarTop"] is True)
-        check("sort chips measured", all(x in o["sortChips"] for x in ("PS순", "승률순", "밴율순"))
+        check("sort chips measured", all(x in o["sortChips"] for x in ("추천순", "승률순", "밴율순"))
               and 'aria-pressed="true"' in o["sortChips"])
         check("tier chips hidden on measured", o["tierChipsHiddenTop"] is True)
         check("pick bar basis fixed under filter", o["filteredPickBar"] is True)

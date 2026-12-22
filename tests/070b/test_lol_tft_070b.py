@@ -22,8 +22,8 @@ for name, s, marks in [
     ck(f"{name} 터치 타깃 44px", "min-height:44px" in css)
 
 ck("lol 카운터 편집 추천 표기", "편집 추천 · 실경기 표본 아님" in lol and "쉬운 상대 1명당 +2" in lol)
-ck("lol 솔로 실측/편집 구분 표기", "밴율 높은 순 · LOL.PS 실측" in lol and "편집 판단" in lol)
-ck("tft 겹침 기준·출처 표기", "핵심 유닛 = 아이템을 드는 유닛" in tft and "OP.GG 19.2 집계" in tft)
+ck("lol 솔로 실측/편집 구분 표기", "밴율 높은 순 · 실측 집계" in lol and "편집 판단" in lol)
+ck("tft 겹침 기준·출처 표기", "핵심 유닛 = 아이템을 드는 유닛" in tft and "19.2 메타 집계" in tft)
 ck("tft 메모 버튼 연결", "b070DeckMemo(d)" in tft and "메모 복사됨" in tft)
 
 loldata = json.loads(re.search(r'id="lol-data"[^>]*>(.*?)</script>', lol, re.S).group(1))
@@ -78,7 +78,7 @@ if out2.returncode == 0:
     ck("1순위 핵심 유닛 겹침 0", r["top3"][0]["overlap"] == [])
     memo = r["memo"]
     d0 = tftdata["decks"][0]
-    ck("메모에 덱명·캐리·구성원·출처", all(x in memo for x in [d0["name"], d0["carry"], "구성원", "OP.GG 19.2 집계", "코어 순서"]))
+    ck("메모에 덱명·캐리·구성원·출처", all(x in memo for x in [d0["name"], d0["carry"], "구성원", "19.2 메타 집계", "코어 순서"]))
     ck("메모에 캐리 아이템", all(it in memo for it in d0["units"][0]["items"]))
 
 print(f"\n{len(fails)} failed" if fails else "\nall passed")
