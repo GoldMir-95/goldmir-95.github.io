@@ -112,14 +112,27 @@
     }
     if (event.key === "/" && !typing) {
       event.preventDefault();
-      openSearch();
+      /* 074-E: 홈은 헤더의 통합 검색창으로 바로 포커스, 다른 페이지는 검색 모달. */
+      var headInput = document.querySelector(".nh-top [data-search-input]");
+      if (headInput && typeof headInput.focus === "function") {
+        headInput.focus();
+      } else {
+        openSearch();
+      }
       return;
     }
     if (event.key === "Escape") closeSearch();
   });
 
-  /* ---- 라이트(기본) / 다크 테마 전환: 저장값이 없으면 밝은 테마가 기본 ---- */
+  /* ---- 라이트(기본) / 다크 테마 전환: 저장값이 없으면 밝은 테마가 기본 ----
+     074-E: 홈처럼 html[data-theme-fixed] 로 테마를 고정한 페이지는 전환하지 않습니다. */
   var THEME_KEY = "nexa:theme:v1";
+  var THEME_FIXED = null;
+  try {
+    THEME_FIXED = document.documentElement && document.documentElement.getAttribute
+      ? document.documentElement.getAttribute("data-theme-fixed") : null;
+  } catch (e) { THEME_FIXED = null; }
+  if (THEME_FIXED !== "dark" && THEME_FIXED !== "light") THEME_FIXED = null;
   function applyTheme(next) {
     var mode = next === "light" ? "light" : "dark";
     try {
@@ -134,10 +147,12 @@
   }
   try {
     var savedTheme = window.localStorage && window.localStorage.getItem(THEME_KEY);
-    applyTheme(savedTheme === "dark" ? "dark" : "light");
+    if (THEME_FIXED) applyTheme(THEME_FIXED);
+    else applyTheme(savedTheme === "dark" ? "dark" : "light");
   } catch (e) {}
   Array.prototype.forEach.call(document.querySelectorAll("[data-theme-toggle]"), function (btn) {
     btn.addEventListener("click", function () {
+      if (THEME_FIXED) return;
       var cur = document.documentElement && document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
       var next = cur === "light" ? "dark" : "light";
       applyTheme(next);
