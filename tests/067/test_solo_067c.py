@@ -60,7 +60,7 @@ for marker in ('id="solo-title"', 'id="solo-hint"', 'id="solo-source-note"',
                'id="solo-q"', 'id="solo-sort"', 'id="solo-count"', 'id="solo-reset"',
                "window.setSoloPos", "window.openSoloDetail", "window.resetSoloFilters"):
     check(f"marker {marker}", marker in lol)
-check("tab label 전 포지션", "솔로 랭크 <small>전 포지션 추천</small>" in lol)
+check("tab label 협곡 솔로 랭크 (074-A)", "협곡 <small>솔로 랭크</small>" in lol)
 check("hash pos deep link", "parts.push('pos-' + state.soloPos)" in lol
       and "'top', 'jungle', 'mid', 'adc', 'support'" in lol)
 
