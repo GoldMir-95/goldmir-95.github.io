@@ -490,6 +490,21 @@
     background: var(--gold-soft); color: var(--text); }
   .e71-pin:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
   .e71-star { color: var(--gold-2); font-weight: 900; }
+  /* 073-E 최근 본 직업 칩 + 상세 링크 복사 — 밝은 알약 한 줄, 글 짧게 */
+  .e73-recent { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; max-width: 720px; }
+  .e73-recent[hidden] { display: none; }
+  .e73-recent .e73-rlabel { font-size: 11.5px; font-weight: 800; color: var(--text-3); }
+  .e73-recent button { padding: 6px 12px; border-radius: 999px; cursor: pointer; font: inherit;
+    font-size: 12.5px; font-weight: 700; border: 1px solid var(--line-2);
+    background: var(--e65-card, transparent); color: var(--text); }
+  .e73-recent button:hover { border-color: var(--gold); color: var(--gold-2); }
+  .e73-recent button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .e73-recent .e73-rclear { border-color: transparent; background: transparent; color: var(--text-3); font-weight: 600; }
+  .e73-linkcopy { margin: 10px 0 0 7px; padding: 8px 14px; border-radius: 999px; cursor: pointer; font: inherit;
+    font-size: 12.5px; font-weight: 800; border: 1px solid var(--line-2);
+    background: transparent; color: var(--text-2); }
+  .e73-linkcopy:hover { border-color: var(--gold); color: var(--gold-2); }
+  .e73-linkcopy:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -557,6 +572,7 @@
       </details>
       <div class="e65-quick" data-065e="quick" aria-label="빠른 진입"><button type="button" class="e65-q" onclick="setTab('guide');document.getElementById('main').scrollIntoView({behavior:'smooth'})"><span><b>처음이면 초보 가이드</b><small>시작 순서 · 첫 주 · 10분 루틴</small></span><span class="e65-arr" aria-hidden="true">›</span></button><button type="button" class="e65-q" onclick="setTab('boss');document.getElementById('main').scrollIntoView({behavior:'smooth'})"><span><b>이번 주 보스 수익</b><small>결정석 상위 12종 자동 합산</small></span><span class="e65-arr" aria-hidden="true">›</span></button><button type="button" class="e65-q" onclick="setTab('starforce');document.getElementById('main').scrollIntoView({behavior:'smooth'})"><span><b>스타포스 기대비용</b><small>12~22성 메소 · 파괴 횟수</small></span><span class="e65-arr" aria-hidden="true">›</span></button></div>
       <div class="e71-myjob" id="my-job" data-071e="my-job" hidden></div>
+      <div class="e73-recent" id="recent-jobs" data-073e="recent-jobs" hidden></div>
       <div class="nx-kpis">
         <div><b id="job-count-kpi">–</b><span>모험가 직업 코강·HEXA</span></div>
         <div><b>54</b><span>주간 보스 결정석</span></div>
@@ -1238,7 +1254,8 @@
     picked: {},
     sf: { lv: 160, from: 17, to: 22, disc: 0, starCatch: true, shining: false, destroy30: false, free: false, safeguard: false },
     modal: null,
-    myJob: null
+    myJob: null,
+    recentJobs: []
   };
 
   var BASE = [
@@ -1366,6 +1383,47 @@
     renderMyJob(); renderJobs();
     if (state.modal) openJob(state.modal);
   }
+  /* 073-E: 최근 본 직업(Steam 최근 본 항목 패턴) + 상세 딥링크(#job=<id>, OP.GG·Game8 상세 공유 패턴).
+     딥링크는 열 때 URL을 바꾸지 않아 모달 뒤로가기(061-B)와 충돌하지 않고, 복사 버튼과 진입 시에만 씁니다. */
+  function loadRecentJobs() {
+    var raw = [];
+    try { raw = JSON.parse(localStorage.getItem('nexa:maple:recent-jobs') || '[]'); } catch (e) { raw = []; }
+    state.recentJobs = (Array.isArray(raw) ? raw : []).filter(function (id, i, arr) {
+      return typeof id === 'string' && jobById(id) && arr.indexOf(id) === i;
+    }).slice(0, 5);
+  }
+  function renderRecentJobs() {
+    var box = $('recent-jobs'); if (!box) return;
+    var list = state.recentJobs.map(jobById).filter(Boolean);
+    if (!list.length) { box.hidden = true; box.innerHTML = ''; return; }
+    box.hidden = false;
+    box.innerHTML = '<span class="e73-rlabel">최근 본 직업</span>' + list.map(function (j) {
+      return '<button type="button" data-073e="recent-job" onclick="openJob(\'' + esc(j.id) + '\')">' + esc(j.n) + '</button>';
+    }).join('') + '<button type="button" class="e73-rclear" data-073e="recent-clear" onclick="clearRecentJobs()">지우기</button>';
+  }
+  function recordRecentJob(id) {
+    state.recentJobs = [id].concat(state.recentJobs.filter(function (x) { return x !== id; })).slice(0, 5);
+    try { localStorage.setItem('nexa:maple:recent-jobs', JSON.stringify(state.recentJobs)); } catch (e) {}
+    renderRecentJobs();
+  }
+  function clearRecentJobs() {
+    state.recentJobs = [];
+    try { localStorage.removeItem('nexa:maple:recent-jobs'); } catch (e) {}
+    renderRecentJobs();
+  }
+  function jobLinkUrl(id) {
+    return location.origin + location.pathname + '#job=' + encodeURIComponent(id);
+  }
+  function copyJobLink(id) {
+    copyLine(jobLinkUrl(id), '직업 상세 링크를 복사했습니다.');
+  }
+  function jobIdFromHash(hash) {
+    var m = String(hash || '').match(/^#job=([^&]+)/);
+    if (!m) return null;
+    var id = m[1];
+    try { id = decodeURIComponent(id); } catch (e) {}
+    return jobById(id) ? id : null;
+  }
   function renderJobs() {
     var box = $('job-rows');
     var q = (state.jobQuery || '').toLowerCase().replace(/\s+/g, '');
@@ -1439,6 +1497,7 @@
     var j = jobById(id);
     if (!j) return;
     state.modal = id;
+    recordRecentJob(id);
     var core = j.vcore.map(function (v, i) {
       return '<li><b>' + (i + 1) + '</b><span class="nm">' + esc(v) + '</span><span class="note"></span></li>';
     }).join('');
@@ -1457,6 +1516,7 @@
       '<div class="m-body">' +
         '<button type="button" class="e71-pin" data-071e="pin" aria-pressed="' + (state.myJob === j.id) + '" onclick="toggleMyJob(\'' + esc(j.id) + '\')">' +
           (state.myJob === j.id ? '★ 내 직업 고정됨 · 눌러서 해제' : '☆ 내 직업으로 고정') + '</button>' +
+        '<button type="button" class="e73-linkcopy" data-073e="job-link" onclick="copyJobLink(\'' + esc(j.id) + '\')">상세 링크 복사</button>' +
         '<div class="m-sec"><p class="lbl">5차 코강 — 강화 코어 1~4순위</p><ul class="ordlist">' + core + '</ul></div>' +
         '<div class="m-sec"><p class="lbl">6차 HEXA — 우선순위 1~8 <span style="text-transform:none;font-weight:600">(‘강화’는 5차 강화 코어, VI는 마스터리)</span></p><ul class="ordlist">' + hexa + '</ul></div>' +
         '<div class="m-sec"><p class="lbl">어빌리티 후보 (고급 3줄)</p><div class="abilchips">' +
@@ -2034,6 +2094,8 @@
   window.copyBossSummary = copyBossSummary;
   window.copySfSummary = copySfSummary;
   window.toggleMyJob = toggleMyJob;
+  window.clearRecentJobs = clearRecentJobs;
+  window.copyJobLink = copyJobLink;
 
   document.addEventListener('keydown', function (e) {
     if (e.isComposing || e.keyCode === 229) return;
@@ -2057,6 +2119,11 @@
       if (inp) { inp.focus(); inp.select(); }
       return;
     }
+    if (e.key === 'Enter' && ae && ae.id === 'job-search' && state.jobQuery) {
+      var first = document.querySelector('#job-rows .job');
+      if (first) { e.preventDefault(); openJob(first.getAttribute('data-id')); }
+      return;
+    }
     if (e.key === 'Escape' && ae && ae.id === 'job-search' && state.jobQuery) { clearJobQueryOnly(); return; }
     if (e.key === 'Escape' && ae && ae.id === 'boss-search' && state.bossQuery) { clearBossQueryOnly(); return; }
     if (e.key === 'Escape' && state.modal) closeModal();
@@ -2071,6 +2138,8 @@
   loadBoss();
   loadMyJob();
   renderMyJob();
+  loadRecentJobs();
+  renderRecentJobs();
   renderJobFilters();
   renderJobs();
   renderParty();
@@ -2099,7 +2168,12 @@
   else if (hash.indexOf('tab-boss') === 0) setTab('boss', true);
   else if (hash.indexOf('tab-starforce') === 0) setTab('starforce', true);
   else setTab('jobs', true);
+  /* 073-E: #job=<id> 딥링크로 들어오면 그 직업 상세를 바로 엽니다(없는 id는 무시) */
+  var deepJob = jobIdFromHash(location.hash);
+  if (deepJob) openJob(deepJob);
   window.addEventListener('hashchange', function () {
+    var dj = jobIdFromHash(location.hash);
+    if (dj) { setTab('jobs', true); if (state.modal !== dj) openJob(dj); return; }
     var h = location.hash.replace('#', '');
     if (h.indexOf('tab-guide') === 0) setTab('guide', true);
     else if (h.indexOf('tab-boss') === 0) setTab('boss', true);

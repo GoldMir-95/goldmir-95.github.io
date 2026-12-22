@@ -666,6 +666,20 @@
   .m-nav button:hover:not(:disabled) { border-color: var(--gold); color: var(--gold-2); }
   .m-nav button:disabled { opacity: .45; cursor: default; }
   .m-nav .pos { font-size: 11.5px; font-weight: 800; color: var(--text-3); font-variant-numeric: tabular-nums; }
+  /* ===== 073-C ARC UX: 플래너 슬롯·공유 링크·ARC 상대 무기·탄창 총피해 (arcraidershub·Discord 장점) ===== */
+  .plan-slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+  .plan-slot { border: 1px solid var(--line); border-radius: 12px; background: var(--panel-2); padding: 10px 12px; display: grid; gap: 6px; align-content: start; }
+  .plan-slot .lb { font-size: 11.5px; font-weight: 800; letter-spacing: .06em; color: var(--text-3); }
+  .plan-slot b { font-size: 13px; color: var(--text); overflow-wrap: anywhere; }
+  .plan-slot small { font-size: 11.5px; color: var(--text-3); overflow-wrap: anywhere; }
+  .plan-slot .row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .plan-slot button { min-height: 36px; padding: 4px 11px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--panel); color: var(--gold-2); font-size: 12px; font-weight: 800; cursor: pointer; }
+  .plan-slot button:hover { border-color: var(--gold); }
+  .arc-counter { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; font-size: 11.5px; color: var(--text-3); }
+  .arc-counter .lb { font-weight: 800; letter-spacing: .04em; }
+  .arc-counter button { min-height: 36px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--panel-2); color: var(--text); font-size: 12px; font-weight: 800; cursor: pointer; }
+  .arc-counter button:hover { border-color: var(--gold); color: var(--gold-2); }
+  @media (max-width: 760px) { .plan-slots { grid-template-columns: 1fr; } }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -852,9 +866,11 @@
           </div>
           <p class="warn" id="pl-warn" hidden></p>
           <div class="plan-diag" id="plan-diag" aria-live="polite"></div> <!-- 066-C -->
+          <div class="plan-slots" id="plan-slots" aria-label="로드아웃 프리셋 슬롯"></div> <!-- 073-C 슬롯 3개 -->
           <div class="pl-actions">
             <button type="button" class="btn btn-accent" onclick="applyBeginner()">초보 추천 세팅 불러오기</button>
             <button type="button" class="btn" onclick="copyPlan()">로드아웃 복사</button> <!-- 066-C -->
+            <button type="button" class="btn" id="plan-share" onclick="copyPlanLink()">공유 링크 복사</button> <!-- 073-C -->
             <button type="button" class="btn" onclick="resetPlan()">플래너 초기화</button>
           </div>
           <details class="nx-note-more"><summary>탄약 무게는 위키 표의 1발 무게(경량 0… 자세히</summary><p class="note" style="margin-top:10px">탄약 무게는 위키 표의 <b>1발 무게</b>(경량 0.017 · 중형 0.025 · 중량 0.05 · 산탄 0.085 · 에너지 0.3 · 런처 0.1)로 계산한 참고값입니다. 실제 무게 한도에는 무기·방패·도구·루팅품이 모두 포함되니, 한도의 60~70%만 탄약·장비로 쓰는 편이 안전합니다. 탄약 스택은 경량 100 · 중형 80 · 중량 60 · 산탄 20 · 에너지 5클립 · 런처 24발입니다.</p></details>
@@ -1325,10 +1341,15 @@
     var d = numOf(w.dmg), r = numOf(w.rpm);
     return (d == null || r == null) ? null : Math.round(d * r / 60 * 10) / 10;
   }
+  /* 073-C: 한 탄창 총피해 = 피해 × 탄창 (전탄 명중 가정, 기존 수치에서 계산) */
+  function magDmgOf(w) {
+    var d = numOf(w.dmg), m = numOf(w.mag);
+    return (d == null || m == null) ? null : Math.round(d * m * 10) / 10;
+  }
   function cmpWinner(picked, key) {
     var best = null, bestVal = null, tie = false;
     picked.forEach(function (w) {
-      var v = key === 'range' ? w.range : key === 'dps' ? dpsOf(w) : numOf(w[key]); /* 070-C */
+      var v = key === 'range' ? w.range : key === 'dps' ? dpsOf(w) : key === 'magdmg' ? magDmgOf(w) : numOf(w[key]); /* 070-C · 073-C */
       if (v == null) return;
       if (bestVal == null || v > bestVal) { best = w.n; bestVal = v; tie = false; }
       else if (v === bestVal) tie = true;
@@ -1348,6 +1369,7 @@
       });
     }
     if (sort === 'DPS순') return arr.sort(function (a, b) { return (dpsOf(b) || 0) - (dpsOf(a) || 0); }); /* 070-C */
+    if (sort === '탄창피해순') return arr.sort(function (a, b) { return (magDmgOf(b) || 0) - (magDmgOf(a) || 0); }); /* 073-C */
     var key = { '피해순':'dmg', '연사순':'rpm', '사거리순':'range', '탄창순':'mag' }[sort];
     if (!key) return arr;
     return arr.sort(function (a, b) {
@@ -1446,7 +1468,7 @@
       var cnt = r === '전체' ? W.length : W.filter(function (w) { return w.rar === r; }).length;
       return '<button type="button" class="chip" aria-pressed="' + (state.rar === r) + '" onclick="setRar(\'' + r + '\')">' + r + ' ' + cnt + '</button>';
     }).join('');
-    var sorts = ['기본', 'PvE티어순', 'PvP티어순', 'DPS순', '피해순', '연사순', '사거리순', '탄창순']; /* 070-C DPS순 */
+    var sorts = ['기본', 'PvE티어순', 'PvP티어순', 'DPS순', '탄창피해순', '피해순', '연사순', '사거리순', '탄창순']; /* 070-C DPS순 · 073-C 탄창피해순 */
     document.getElementById('f-sort').innerHTML = '<span class="lb">정렬</span>' + sorts.map(function (x) {
       return '<button type="button" class="chip" aria-pressed="' + (state.sort === x) + '" onclick="setSort(\'' + x + '\')">' + x + '</button>';
     }).join('');
@@ -1721,6 +1743,7 @@
       ['연사', function (w) { return esc(w.rpm) + ' RPM' + statBar(numOf(w.rpm), 1000); }, 'rpm'],
       ['이론 DPS', function (w) { var d = dpsOf(w); return '<b>' + (d == null ? '—' : d) + '</b>' + statBar(d, 120); }, 'dps'], /* 070-C */
       ['탄창', function (w) { return esc(w.mag) + '발' + statBar(numOf(w.mag), 60); }, 'mag'],
+      ['한 탄창 총피해', function (w) { var v = magDmgOf(w); return '<b>' + (v == null ? '—' : v) + '</b>' + statBar(v, 500); }, 'magdmg'], /* 073-C 전탄 명중 가정 */
       ['사거리', function (w) { return rangeText(w) + statBar(w.range, 85); }, 'range'],
       ['장갑 효과성', function (w) { return armorBadge(w); }],
       ['개조 슬롯', function (w) { return w.slots.length ? w.slots.length + '개' : '없음'; }],
@@ -1827,6 +1850,7 @@
       + '<div><span>연사</span><b>' + esc(w.rpm) + '</b>' + statBar(numOf(w.rpm), 1000) + '</div>'
       + '<div><span>이론 DPS</span><b>' + (dpsOf(w) == null ? '—' : dpsOf(w)) + '</b>' + statBar(dpsOf(w), 120) + '<small style="display:block;font-size:11.5px;color:var(--text-3)">피해×연사/60 · 전탄 명중 가정</small></div>' /* 070-C */
       + '<div><span>탄창</span><b>' + esc(w.mag) + '</b>' + statBar(numOf(w.mag), 60) + '</div>'
+      + '<div><span>한 탄창 총피해</span><b>' + (magDmgOf(w) == null ? '—' : magDmgOf(w)) + '</b>' + statBar(magDmgOf(w), 500) + '<small style="display:block;font-size:11.5px;color:var(--text-3)">피해×탄창 · 전탄 명중 가정</small></div>' /* 073-C */
       + '<div><span>사거리</span><b>' + (rg.text === '—' ? rg.band + ' 추정' : rg.text) + '</b>' + statBar(w.range, 85) + '</div>'
       + '<div><span>헤드 피해</span><b>' + esc(w.head) + '</b></div>'
       + '<div><span>관통</span><b style="font-size:11.5px">' + AMMO[w.ammo].pen + '</b></div>'
@@ -2061,6 +2085,95 @@
       navigator.clipboard.writeText(text).then(function () { showPlanStatus('로드아웃 복사됨'); }, function () { showPlanStatus('복사에 실패했어요', true); });
     } else showPlanStatus('이 브라우저에서는 복사를 지원하지 않아요', true);
     return text;
+  }
+
+  /* 073-C: 로드아웃 프리셋 슬롯 3개 + 공유 링크 (Discord·OP.GG 빌드 공유 방식).
+     슬롯은 이 브라우저에만 저장하고, 공유 링크는 현재 세팅을 해시에 담아
+     받는 쪽에서 그대로 복원한다. 값은 전부 기존 선택지 안에서만 받는다. */
+  var PLAN_SLOTS_KEY = 'nexa:arc:plan-slots:v1';
+  function sanitizePlan(p) {
+    if (!p || typeof p !== 'object') return null;
+    var has = function (list, v, key) { return list.some(function (x) { return (key ? x[key] : x) === v; }); };
+    if (!has(AUGS, p.aug, 'id') || !has(SHIELDS, p.shield, 'id')) return null;
+    if (!has(W, p.w1, 'n') || !has(W, p.w2, 'n') || !has(MAPS, p.map, 'n')) return null;
+    var ammo = parseInt(p.ammo, 10);
+    return {
+      aug: p.aug, shield: p.shield, w1: p.w1, w2: p.w2,
+      ammo: isNaN(ammo) ? 0 : Math.max(0, Math.min(600, ammo)),
+      q: (Array.isArray(p.q) ? p.q : []).slice(0, 4).map(function (q) { return QUICK.indexOf(q) >= 0 ? q : ''; }),
+      map: p.map
+    };
+  }
+  function loadSlots() {
+    try {
+      var raw = JSON.parse(localStorage.getItem(PLAN_SLOTS_KEY) || '[]');
+      if (Array.isArray(raw)) return [0, 1, 2].map(function (i) { return sanitizePlan(raw[i]); });
+    } catch (e) {}
+    return [null, null, null];
+  }
+  function saveSlots(slots) {
+    try { localStorage.setItem(PLAN_SLOTS_KEY, JSON.stringify(slots)); return true; } catch (e) { return false; }
+  }
+  function renderPlanSlots() {
+    var host = document.getElementById('plan-slots'); if (!host) return;
+    var slots = loadSlots();
+    host.innerHTML = slots.map(function (sl, i) {
+      if (!sl) return '<div class="plan-slot"><span class="lb">슬롯 ' + (i + 1) + '</span><small>비어 있음</small>'
+        + '<div class="row"><button type="button" onclick="saveSlot(' + i + ')">현재 세팅 저장</button></div></div>';
+      return '<div class="plan-slot"><span class="lb">슬롯 ' + (i + 1) + '</span>'
+        + '<b>' + esc(sl.w1) + ' + ' + esc(sl.w2) + '</b>'
+        + '<small>' + esc(sl.map) + ' · 탄약 ' + sl.ammo + '발</small>'
+        + '<div class="row"><button type="button" onclick="loadSlot(' + i + ')">불러오기</button>'
+        + '<button type="button" onclick="saveSlot(' + i + ')">덮어쓰기</button>'
+        + '<button type="button" onclick="clearSlot(' + i + ')">삭제</button></div></div>';
+    }).join('');
+  }
+  function applyPlan(p) {
+    var clean = sanitizePlan(p); if (!clean) return false;
+    plan = clean; applyPlanToForm(); renderPlanSum(); savePlan();
+    return true;
+  }
+  function saveSlot(i) {
+    readForm();
+    var slots = loadSlots(); slots[i] = sanitizePlan(plan);
+    if (saveSlots(slots)) showPlanStatus('슬롯 ' + (i + 1) + '에 저장됨');
+    else showPlanStatus('슬롯을 저장하지 못했어요', true);
+    renderPlanSlots();
+    return slots[i];
+  }
+  function loadSlot(i) {
+    var sl = loadSlots()[i]; if (!sl) return false;
+    var ok = applyPlan(sl);
+    if (ok) showPlanStatus('슬롯 ' + (i + 1) + ' 불러옴');
+    return ok;
+  }
+  function clearSlot(i) {
+    var slots = loadSlots(); slots[i] = null; saveSlots(slots); renderPlanSlots();
+    showPlanStatus('슬롯 ' + (i + 1) + ' 삭제됨');
+  }
+  function planLink() {
+    readForm();
+    var base = (typeof location !== 'undefined' && location.href) ? location.href.split('#')[0] : '';
+    var clean = sanitizePlan(plan);
+    return clean ? base + '#plan=' + encodeURIComponent(JSON.stringify(clean)) : base + '#tab-planner';
+  }
+  function copyPlanLink() {
+    var text = planLink();
+    if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { showPlanStatus('공유 링크 복사됨'); },
+        function () { showPlanStatus('복사에 실패했어요', true); });
+    } else showPlanStatus('이 브라우저에서는 복사를 지원하지 않아요', true);
+    return text;
+  }
+  function applySharedPlan(h) {
+    if (!h || h.indexOf('plan=') !== 0) return false;
+    try {
+      var p = JSON.parse(decodeURIComponent(h.slice(5)));
+      if (!applyPlan(p)) return false;
+      setTab('planner', true);
+      showPlanStatus('공유 로드아웃 불러옴', true);
+      return true;
+    } catch (e) { return false; }
   }
 
   /* 초기화 확인 통일: 첫 클릭은 범위 안내만, 5초 안에 한 번 더 누르면 실행 */
@@ -2311,6 +2424,27 @@
     if (!uri) return arcSeal(a, ic);
     return '<img class="arc-icon" src="' + uri + '" alt="' + esc(a.n) + ' 이미지" loading="lazy" width="76" height="57" data-n="' + esc(a.n) + '" onerror="this.outerHTML=window.__arcSealFallback(this.getAttribute(\'data-n\'))">';
   }
+  /* 073-C: ARC 상대 무기 역찾기 (arcraidershub 역링크 방식, 편집 추천).
+     공략 문구에 무기 이름이 있으면 먼저, 나머지는 분류별 기준으로 채운다:
+     대형·거대는 장갑 관통(매우 효과적)+PvE S·A, 대형 비행은 사거리 45m 이상,
+     소형은 연사·DPS. 새 수치는 없고 기존 티어·스펙에서만 고른다. */
+  function counterWeapons(a) {
+    var named = W.filter(function (w) { return a.tip.indexOf(w.n) >= 0; });
+    var pool;
+    if (a.cat === 'gg' || a.cat === 'gl') {
+      pool = W.filter(function (w) { return AMMO[w.ammo].armor === 'hi' && (w.pve === 'S' || w.pve === 'A'); })
+        .sort(function (x, y) { return ('SABCD'.indexOf(x.pve) - 'SABCD'.indexOf(y.pve)) || ((dpsOf(y) || 0) - (dpsOf(x) || 0)); });
+    } else if (a.cat === 'fl') {
+      pool = W.filter(function (w) { return AMMO[w.ammo].armor !== 'lo' && (w.range || 0) >= 45 && 'SAB'.indexOf(w.pve) >= 0; })
+        .sort(function (x, y) { return ('SABCD'.indexOf(x.pve) - 'SABCD'.indexOf(y.pve)) || ((dpsOf(y) || 0) - (dpsOf(x) || 0)); });
+    } else {
+      pool = W.filter(function (w) { return w.ammo !== 'launcher' && (numOf(w.rpm) || 0) >= 450; })
+        .sort(function (x, y) { return (dpsOf(y) || 0) - (dpsOf(x) || 0); });
+    }
+    var out = [];
+    named.concat(pool).forEach(function (w) { if (out.indexOf(w) < 0 && out.length < 3) out.push(w); });
+    return out;
+  }
   function renderArc() {
     var q = state.arcQ.trim().toLowerCase(); /* 066-C */
     var list = ARCS.filter(function (a) {
@@ -2333,7 +2467,11 @@
         + '<dl><dt>약점</dt><dd>' + esc(a.weak) + '</dd>'
         + '<dt>공략</dt><dd>' + esc(a.tip) + '</dd>'
         + '<dt>드랍</dt><dd>' + esc(a.drop) + '</dd>'
-        + '<dt>경험치</dt><dd>' + esc(a.xp) + '</dd></dl></div>'
+        + '<dt>경험치</dt><dd>' + esc(a.xp) + '</dd></dl>'
+        + '<div class="arc-counter"><span class="lb">상대 무기 · 편집 추천</span>' /* 073-C */
+        + counterWeapons(a).map(function (w) {
+            return '<button type="button" onclick="openDetail(\'' + esc(w.n) + '\')" aria-label="' + esc(a.n) + ' 상대 무기 ' + esc(w.n) + ' 상세">' + esc(w.n) + ' · PvE ' + w.pve + '</button>';
+          }).join('') + '</div></div>'
         + '</article>';
     }).join('');
   }
@@ -2393,6 +2531,7 @@
   loadPlan();
   applyPlanToForm();
   renderPlanSum();
+  renderPlanSlots(); /* 073-C */
   loadChecks();
   renderChecks();
   loadMyRounds(); /* 066-C */
@@ -2411,7 +2550,9 @@
   };
   function routeHash(scroll) {
     var h = (location.hash || '').replace('#', '');
-    if (h === 'tab-planner' || h === 'tab-maps' || h === 'tab-weapons' || h === 'tab-guide') {
+    if (h.indexOf('plan=') === 0) { /* 073-C 공유 로드아웃 */
+      if (!applySharedPlan(h)) setTab('planner', true);
+    } else if (h === 'tab-planner' || h === 'tab-maps' || h === 'tab-weapons' || h === 'tab-guide') {
       setTab(h.replace('tab-', ''), true);
     } else if (h.indexOf('weapon-') === 0) { /* 071-C 상세 딥링크 */
       var slug = h.slice(7);
@@ -2445,6 +2586,8 @@
   window.clearRecent = clearRecent; window.dpsOf = dpsOf; /* 070-C */
   window.toggleMapOpenOnly = toggleMapOpenOnly; window.renderOwnedStrip = renderOwnedStrip; /* 072-C */
   window.setTier = setTier; window.setViewMode = setViewMode; window.copyWeaponLink = copyWeaponLink; window.weaponLink = weaponLink; /* 071-C */
+  window.saveSlot = saveSlot; window.loadSlot = loadSlot; window.clearSlot = clearSlot; /* 073-C */
+  window.planLink = planLink; window.copyPlanLink = copyPlanLink; window.magDmgOf = magDmgOf; window.counterWeapons = counterWeapons; /* 073-C */
 })();
 </script>
 <script src="{{BASE}}/assets/js/chrome.js?v={{BUILD_ID}}" defer></script>
