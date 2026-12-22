@@ -34,7 +34,7 @@ ck("tft 증바람 교차 링크", 'href="{{BASE}}/lol/"' in tft)
 ck("lol 핵심템 편집 표기", "실경기 구매율·승률이 아니며" in lol
    and "24챔피언 기본 빌드(NEXA 편집 추천, 패치 26.24)" in lol)
 ck("tft 성향 편집 해석·출처 표기", "성향 이름은 중앙값 기준 NEXA 편집 해석" in tft
-   and "OP.GG 19.2 집계(2026-12-20 확인)" in tft)
+   and "19.2 메타 집계(2026-12-20 확인)" in tft)
 
 loldata = json.loads(re.search(r'id="lol-data"[^>]*>(.*?)</script>', lol, re.S).group(1))
 tftdata = json.loads(re.search(r'id="tft-data"[^>]*>(.*?)</script>', tft, re.S).group(1))
