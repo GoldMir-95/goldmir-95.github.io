@@ -13,7 +13,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="NEXA">
 <meta property="og:title" content="롤토체스 시즌 19 19.2 메타 덱 티어표 · 아이템 조합표 ">
-<meta property="og:description" content="패치 19.2 · 덱 11종 메타 티어표(OP.GG 2026-12-20 확인). 완성 아이템 36종 조합 계산기, 증강 티어와 스테이지별 실전 팁.">
+<meta property="og:description" content="패치 19.2 · 덱 11종 메타 티어표(19.2 집계, 2026-12-20 확인). 완성 아이템 36종 조합 계산기, 증강 티어와 스테이지별 실전 팁.">
 <meta property="og:url" content="{{ORIGIN}}{{BASE}}/tft/">
 <meta property="og:image" content="{{ORIGIN}}{{BASE}}/assets/img/og.png">
 <meta property="og:image:width" content="1200">
@@ -443,7 +443,7 @@
   .gd-btn:hover { border-color: var(--gold); color: var(--gold-2); }
   .gd-src { padding: 0 14px 13px; margin: 0; font-size: 11.5px; line-height: 1.65; color: var(--text-3); }
 
-  /* ===== 065-B 덱 탐색: 검색·티어/운영 필터 칩·정렬·비교 (lolchess/OP.GG식) ===== */
+  /* ===== 065-B 덱 탐색: 검색·티어/운영 필터 칩·정렬·비교 (덱 가이드/통계 사이트식) ===== */
   .deck-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 12px 16px 0; }
   .deck-toolbar .chips { display: flex; flex-wrap: wrap; gap: 5px; }
   .chip small { margin-left: 4px; font-size: 11.5px; font-weight: 800; color: var(--text-3); font-variant-numeric: tabular-nums; }
@@ -534,7 +534,7 @@
     color: var(--text); cursor: pointer; text-align: left; min-height: 44px; }
   .aug-fit-deck:hover { color: var(--gold-2); text-decoration: underline; }
 
-  /* 069-B: 보유 재료 인벤토리 · 덱 즐겨찾기/최근 · 맨 위로 (lolchess식 한 손 탐색) */
+  /* 069-B: 보유 재료 인벤토리 · 덱 즐겨찾기/최근 · 맨 위로 (한 손 탐색) */
   .b069-shelf{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 2px;min-width:0}
   .b069-shelf b{font-size:12px;color:var(--muted)}
   .b069-chip{min-height:44px;padding:7px 12px;border:1px solid var(--line-2);border-radius:999px;background:var(--panel-2);color:var(--text);font-size:12.5px;font-weight:700;cursor:pointer;max-width:100%;overflow-wrap:anywhere}
@@ -600,7 +600,7 @@
   .b072-rec p{font-size:12px;color:var(--muted);margin:6px 0 0;overflow-wrap:anywhere}
   .b072-rec .good{color:var(--teal,#0a7)}
   .b072-note{font-size:12px;color:var(--muted);margin:8px 0 0;overflow-wrap:anywhere}
-  /* 073-B: 섹션 빠른 이동 · 덱 성향 그래프 (OP.GG 통계 그래프/lolchess 목차 방식 정제, 밝고 심플) */
+  /* 073-B: 섹션 빠른 이동 · 덱 성향 그래프 (통계 그래프/목차 방식 정제, 밝고 심플) */
   .b073-nav{display:flex;align-items:center;gap:6px;overflow-x:auto;padding:8px 2px;margin:0 0 10px;scrollbar-width:none}
   .b073-nav::-webkit-scrollbar{display:none}
   .b073-nav>span{flex:none;font-size:12px;font-weight:800;color:var(--muted)}
@@ -656,7 +656,7 @@
       <button type="button" class="nx-tab" role="tab" id="tab-aug" aria-selected="false" aria-controls="view-aug" onclick="setTab('aug')">증강 · 팁 <small>19.2</small></button>
       <button type="button" class="nx-tab" role="tab" id="tab-guide" aria-selected="false" aria-controls="view-guide" onclick="setTab('guide')">초보 가이드 <small>시작 순서·팁</small></button>
     </div>
-    <span class="nx-tabbar-meta is-text mono">KR · 패치 19.2 · OP.GG 집계 2026-12-20</span>
+    <span class="nx-tabbar-meta is-text mono">KR · 패치 19.2 · 메타 집계 2026-12-20</span>
   </div>
 </div>
 
@@ -667,8 +667,8 @@
       <h1>롤토체스 <em>19.2 메타 덱 티어표 · 아이템 조합</em></h1>
       <p class="nx-lede">19.2 메타 덱 11종 · 완성 아이템 36종. 티어·운영·특성으로 좁히고 최대 3덱까지 나란히 비교하세요.</p>
       <details class="nx-intro-more">
-        <summary>덱 집계 기준 · OP.GG 19.2 · 2026-12-20 확인 — 자세히</summary>
-        <p><b>패치 19.2 메타 덱</b> · 덱 티어표는 OP.GG 19.2 집계(2026년 12월 20일 확인, 분석 보드 3,449,663개) 기준입니다. 증강 티어는 19.1 기준 판단을 유지합니다. <a href="https://teamfighttactics.leagueoflegends.com/ko-kr/news/game-updates/teamfight-tactics-patch-19-2/" target="_blank" rel="noopener" style="color:var(--gold-2)">19.2 공식 패치 노트 ↗</a></p>
+        <summary>덱 집계 기준 · 19.2 · 2026-12-20 확인 — 자세히</summary>
+        <p><b>패치 19.2 메타 덱</b> · 덱 티어표는 19.2 메타 집계(2026년 12월 20일 확인, 분석 보드 3,449,663개) 기준입니다. 증강 티어는 19.1 기준 판단을 유지합니다. <a href="https://teamfighttactics.leagueoflegends.com/ko-kr/news/game-updates/teamfight-tactics-patch-19-2/" target="_blank" rel="noopener" style="color:var(--gold-2)">19.2 공식 패치 노트 ↗</a></p>
       </details>
       <p class="nx-sum" id="tft-sum">19.2 메타 덱 <b>9</b>종 · 완성 아이템 <b>36</b>종 · 집계 <b>19.1</b> · 현재 패치 <b>19.2</b></p>
     </div>
@@ -695,7 +695,7 @@
       <div class="nx-card b073-anchor" id="b073-anchor-decks">
         <div class="nx-ch">
           <h2>19.2 메타 덱 티어표</h2>
-          <small>패치 19.2 · OP.GG 집계 · 2026-12-20 확인</small>
+          <small>패치 19.2 · 메타 집계 · 2026-12-20 확인</small>
           <span class="nx-sp">행=배치·레벨업 상세 · 비교=최대 3덱 나란히 · 아이템=이름 확인</span>
         </div>
         <div class="deck-toolbar">
@@ -723,14 +723,14 @@
         <p class="item-live" id="deck-item-live" role="status" aria-live="polite"></p>
       </div>
 
-      <!-- 073-B 덱 성향 그래프: 평균 등수 × 순방률 (OP.GG 19.2 집계 재사용) -->
+      <!-- 073-B 덱 성향 그래프: 평균 등수 × 순방률 (19.2 메타 집계 재사용) -->
       <div class="nx-card b073-anchor" id="b073-anchor-style" data-073b="deck-style">
         <div class="nx-ch">
           <h2>덱 성향 한눈에 · 안정 순방 vs 1등 지향</h2>
-          <small>평균 등수 × 순방률 · OP.GG 19.2 집계</small>
+          <small>평균 등수 × 순방률 · 19.2 메타 집계</small>
         </div>
         <div id="b073-style" aria-live="polite"></div>
-        <p class="b073-note">점은 덱 11종, 점선은 11종 중앙값입니다. 성향 이름은 중앙값 기준 NEXA 편집 해석이며, 수치는 OP.GG 19.2 집계(2026-12-20 확인) 그대로입니다. 덱 칩을 누르면 상세가 열립니다.</p>
+        <p class="b073-note">점은 덱 11종, 점선은 11종 중앙값입니다. 성향 이름은 중앙값 기준 NEXA 편집 해석이며, 수치는 19.2 메타 집계(2026-12-20 확인) 그대로입니다. 덱 칩을 누르면 상세가 열립니다.</p>
       </div>
 
       <div class="nx-card b073-anchor" id="b073-anchor-order">
@@ -828,7 +828,7 @@
       <div class="nx-card" data-072b="aug-reverse">
         <div class="nx-ch">
           <h2>이 증강이 떴다면 · 어울리는 덱 역찾기</h2>
-          <small>덱별 추천 증강 기준 · OP.GG 19.2 집계 덱</small>
+          <small>덱별 추천 증강 기준 · 19.2 메타 집계 덱</small>
         </div>
         <div id="b072-aug" aria-live="polite"></div>
       </div>
@@ -964,7 +964,7 @@
 
     <div class="nx-card">
       <div class="nx-cb">
-        <p class="nx-note">덱 티어·평균 등수·순방률은 OP.GG 패치 19.2 집계(2026-12-20 확인)입니다. 증강 티어는 19.1 기준 판단을 유지합니다.</p>
+        <p class="nx-note">덱 티어·평균 등수·순방률은 패치 19.2 메타 집계(2026-12-20 확인)입니다. 증강 티어는 19.1 기준 판단을 유지합니다.</p>
       </div>
     </div>
   </aside>
@@ -1369,7 +1369,7 @@
         "avg": "4.14",
         "top4": "58.4%",
         "pick": "0.30%",
-        "games": "OP.GG 19.2"
+        "games": "19.2 메타 집계"
       },
       "units": [
         {
@@ -1387,7 +1387,7 @@
           "itemAlt": [
             "죽음의 검"
           ],
-          "note": "OP.GG 최종보드는 크라켄 대신 죽음의 검. 두 빌드 모두 확인됨"
+          "note": "집계 최종보드는 크라켄 대신 죽음의 검. 두 빌드 모두 확인됨"
         },
         {
           "n": "애니",
@@ -1404,7 +1404,7 @@
           "itemAlt": [
             "정령의 형상"
           ],
-          "note": "OP.GG는 가고일+크라운가드+정령의 형상"
+          "note": "집계 표본은 가고일+크라운가드+정령의 형상"
         },
         {
           "n": "룰루",
@@ -1518,7 +1518,7 @@
           "t": "3성 셋이 완성된 뒤에야 레벨을 올려 요릭·자크를 넣습니다. 4-2에도 애쉬가 2성이면 6레벨 리롤을 계속합니다."
         }
       ],
-      "note": "OP.GG 19.2 평균 순위 1위 덱입니다.",
+      "note": "19.2 메타 집계 평균 순위 1위 덱입니다.",
       "src": "https://op.gg/ko/tft/meta-trends/comps",
       "early": "2단계 애쉬·룰루·직스·애니. 애니 앞줄 가고일, 룰루 쇼진 홀더로 시작합니다.",
       "boardTip": "애쉬 3-0, 룰루는 바로 옆 3-1에 붙입니다. 애니는 0-3 앞줄 중앙 단독 탱커, 요릭 1-0·자크 1-1은 2열 왼쪽에서 후방을 지킵니다.",
@@ -1551,7 +1551,7 @@
         "avg": "4.25",
         "top4": "54.4%",
         "pick": "0.53%",
-        "games": "OP.GG 19.2"
+        "games": "19.2 메타 집계"
       },
       "units": [
         {
@@ -1707,7 +1707,7 @@
         "avg": "4.25",
         "top4": "56.0%",
         "pick": "0.38%",
-        "games": "OP.GG 19.2"
+        "games": "19.2 메타 집계"
       },
       "units": [
         {
@@ -1875,7 +1875,7 @@
         "avg": "4.27",
         "top4": "55.0%",
         "pick": "0.41%",
-        "games": "OP.GG 19.2"
+        "games": "19.2 메타 집계"
       },
       "units": [
         {
@@ -2033,7 +2033,7 @@
         "avg": "4.28",
         "top4": "53.3%",
         "pick": "0.31%",
-        "games": "OP.GG 19.2"
+        "games": "19.2 메타 집계"
       },
       "units": [
         {
@@ -2206,7 +2206,7 @@
         "avg": "4.30",
         "top4": "52.7%",
         "pick": "0.43%",
-        "games": "OP.GG 19.2"
+        "games": "19.2 메타 집계"
       },
       "units": [
         {
@@ -2351,7 +2351,7 @@
           "t": "3성 셋이 끝나면 8레벨로 올려 베인·트위스티드 페이트를 넣습니다. 9레벨 유미는 유연 카드입니다."
         }
       ],
-      "note": "OP.GG 19.2 상위 리롤 덱입니다.",
+      "note": "19.2 메타 집계 상위 리롤 덱입니다.",
       "src": "https://op.gg/ko/tft/meta-trends/comps",
       "early": "나르·엘리스·일라오이·드레이븐 4인 축. 대검·곡궁 재료를 우선 모읍니다.",
       "boardTip": "브라움 0-4 앞줄 중앙, 드레이븐 3-5·카이사 3-6 후방 오른쪽. 반대쪽 코너에는 미끼 유닛을 둬 광역·암살 시선을 분산합니다.",
@@ -2393,7 +2393,7 @@
         "avg": "4.35",
         "top4": "52.3%",
         "pick": "0.55%",
-        "games": "OP.GG 19.2"
+        "games": "19.2 메타 집계"
       },
       "units": [
         {
@@ -2553,7 +2553,7 @@
         "avg": "4.35",
         "top4": "52.7%",
         "pick": "0.13%",
-        "games": "OP.GG 19.2"
+        "games": "19.2 메타 집계"
       },
       "units": [
         {
@@ -2714,7 +2714,7 @@
         "avg": "4.37",
         "top4": "51.9%",
         "pick": "0.17%",
-        "games": "OP.GG 19.2"
+        "games": "19.2 메타 집계"
       },
       "units": [
         {
@@ -2848,7 +2848,7 @@
           "t": "말자하가 완성되면 8레벨로 올려 알룬을 찾고 내셔 남작으로 마무리합니다. 4-2에도 말자하 2성이면 레벨보다 7레벨 리롤을 계속합니다."
         }
       ],
-      "note": "OP.GG 19.2 상위 덱입니다.",
+      "note": "19.2 메타 집계 상위 덱입니다.",
       "src": "https://op.gg/ko/tft/meta-trends/comps",
       "early": "케넨·니코·릴리아·말자하. 지팡이를 먼저 모으고 가고일은 임시 홀더가 듭니다.",
       "boardTip": "에코 0-3 단독 탱커, 말자하 3-3 후방에서 아이템 없는 상대 탱커를 먼저 노리도록 좌우를 맞춥니다. 알룬 3-0 반대 코너.",
@@ -2893,7 +2893,7 @@
         "avg": "4.40",
         "top4": "51.3%",
         "pick": "0.48%",
-        "games": "OP.GG 19.2"
+        "games": "19.2 메타 집계"
       },
       "units": [
         {
@@ -3050,7 +3050,7 @@
         "avg": "4.41",
         "top4": "53.1%",
         "pick": "0.56%",
-        "games": "OP.GG 19.2"
+        "games": "19.2 메타 집계"
       },
       "units": [
         {
@@ -3396,7 +3396,7 @@
     }
   ],
   "portraitsNote": "TFT 전용 유닛은 Data Dragon에 초상화가 없어 글자 배지로 표시합니다. 아이템은 공식 Data Dragon 아이콘을 사용합니다.",
-  "guideNote": "덱 가이드: OP.GG 19.2 집계와 공개 가이드 사실 데이터 기준, 설명은 자체 작성. 배치 중 추정 칸은 표기."
+  "guideNote": "덱 가이드: 19.2 메타 집계와 공개 가이드 사실 데이터 기준, 설명은 자체 작성. 배치 중 추정 칸은 표기."
 }</script>
 <script>
 (function () {
@@ -4371,7 +4371,7 @@
     top.addEventListener('click',function(){ window.scrollTo({top:0,behavior:'smooth'}); }); })();
 
   /* 070-B: 겹치는 덱 피하기 + 덱 한 판 메모 복사.
-     수치는 기존 tft-data(OP.GG 19.2 집계·덱 구성)만 재사용, 새 수치 없음. */
+     수치는 기존 tft-data(19.2 메타 집계·덱 구성)만 재사용, 새 수치 없음. */
   function b070CoreUnits(d){
     return d.units.filter(function(u){ return (u.items&&u.items.length)||u.star>=3||u.n===d.carry; })
       .map(function(u){ return u.n; });
@@ -4410,7 +4410,7 @@
             : '<p class="free">핵심 유닛 겹침 없음 — 편하게 굴릴 수 있어요</p>')
           +'<p>캐리 '+esc(d.carry)+' · '+esc(d.tempo)+'</p></button>';
       }).join('')+'</div>'
-      +'<p class="b070-note">핵심 유닛 = 아이템을 드는 유닛·3성 목표·캐리. 순위는 겹침 적은 순 → 티어 → 평균 등수(OP.GG 19.2 집계)이며, 겹침 판단은 편집 기준입니다.</p>';
+      +'<p class="b070-note">핵심 유닛 = 아이템을 드는 유닛·3성 목표·캐리. 순위는 겹침 적은 순 → 티어 → 평균 등수(19.2 메타 집계)이며, 겹침 판단은 편집 기준입니다.</p>';
     }
     box.innerHTML=html;
     Array.prototype.forEach.call(box.querySelectorAll('[data-b070-taken]'),function(b){
@@ -4428,7 +4428,7 @@
   }
   function b070DeckMemo(d){
     var lines=['[NEXA TFT] '+d.name+' ('+d.tier+' 티어 · '+d.tempo+')',
-      '평균 등수 '+d.stats.avg+' · 순방률 '+d.stats.top4+' · 픽률 '+d.stats.pick+' (OP.GG 19.2 집계)',
+      '평균 등수 '+d.stats.avg+' · 순방률 '+d.stats.top4+' · 픽률 '+d.stats.pick+' (19.2 메타 집계)',
       '캐리: '+d.carry+' / 운영: '+d.lv, '', '구성원'];
     d.units.forEach(function(u){
       lines.push('- '+u.n+(u.star?' '+u.star+'성':'')+(u.items.length?' — '+u.items.join(' · '):''));
@@ -4441,7 +4441,7 @@
   }
 
   /* 071-B: 보유 유닛으로 덱 찾기 + 첫 재료로 방향 잡기.
-     수치는 기존 tft-data(OP.GG 19.2 집계·덱 구성·아이템 조합)만 재사용, 새 수치 없음. */
+     수치는 기존 tft-data(19.2 메타 집계·덱 구성·아이템 조합)만 재사용, 새 수치 없음. */
   function b071UnitRank(ownedNames, decks){
     var tierOrd={'S':0,'A':1};
     return decks.map(function(d){
@@ -4491,7 +4491,7 @@
                                  :'<p class="good">핵심 유닛 전부 보유 — 이 덱으로 굳혀도 좋아요</p>')
           +'</button>';
       }).join('')+'</div>'
-      +'<p class="b071-note">점수 = 핵심 유닛(아이템 보유·3성 목표·캐리) 1명당 +3 · 그 외 구성원 +1. 동점이면 티어 → 평균 등수(OP.GG 19.2 집계) 순이며, 핵심 판단은 편집 기준입니다.</p>';
+      +'<p class="b071-note">점수 = 핵심 유닛(아이템 보유·3성 목표·캐리) 1명당 +3 · 그 외 구성원 +1. 동점이면 티어 → 평균 등수(19.2 메타 집계) 순이며, 핵심 판단은 편집 기준입니다.</p>';
     }
     box.innerHTML=html;
     var input=document.getElementById('b071-unit-q');
@@ -4554,7 +4554,7 @@
           +'<p class="good">'+esc(comp?comp.n:b071Comp)+' 쓰는 핵심 아이템: '+esc(r.hits.join(' · '))+'</p>'
           +'<p>캐리 '+esc(d.carry)+' · '+esc(d.tempo)+'</p></button>';
       }).join('')+'</div>'
-      +'<p class="b071-note">개수 = 덱 구성원의 추천 아이템 조합에 이 재료가 들어가는 총 개수(같은 아이템에 2개면 2로 셈). 동점이면 티어 → 평균 등수(OP.GG 19.2 집계) 순입니다.</p>';
+      +'<p class="b071-note">개수 = 덱 구성원의 추천 아이템 조합에 이 재료가 들어가는 총 개수(같은 아이템에 2개면 2로 셈). 동점이면 티어 → 평균 등수(19.2 메타 집계) 순입니다.</p>';
     }
     box.innerHTML=html;
     Array.prototype.forEach.call(box.querySelectorAll('[data-b071-comp]'),function(b){
@@ -4571,7 +4571,7 @@
 
 
   /* 072-B: 덱 피벗(전환) + 증강 역찾기.
-     수치는 기존 tft-data(OP.GG 19.2 집계·덱 구성·덱별 추천 증강)만 재사용, 새 수치 없음. */
+     수치는 기존 tft-data(19.2 메타 집계·덱 구성·덱별 추천 증강)만 재사용, 새 수치 없음. */
   function b072PivotRank(fromId, decks){
     var from=null;
     decks.forEach(function(d){ if(d.id===fromId) from=d; });
@@ -4626,7 +4626,7 @@
             +'<p>'+esc(from.name)+' → '+esc(d.name)+' · 캐리 '+esc(d.carry)+' · '+esc(d.tempo)+'</p></button>';
         }).join('')+'</div>'
         :'<p class="b072-note">겹치는 핵심 유닛·아이템이 있는 다른 메타 덱이 없어요. 보유 유닛으로 덱 찾기를 써 보세요.</p>';
-      html+='<p class="b072-note">점수 = 겹치는 핵심 유닛 1명당 +3 · 그 외 구성원 +1 · 재활용 가능한 완성 아이템 1종당 +1 (편집 기준). 동점이면 티어 → 평균 등수(OP.GG 19.2 집계) 순입니다.</p>';
+      html+='<p class="b072-note">점수 = 겹치는 핵심 유닛 1명당 +3 · 그 외 구성원 +1 · 재활용 가능한 완성 아이템 1종당 +1 (편집 기준). 동점이면 티어 → 평균 등수(19.2 메타 집계) 순입니다.</p>';
     }
     box.innerHTML=html;
     Array.prototype.forEach.call(box.querySelectorAll('[data-b072-from]'),function(b){
@@ -4678,7 +4678,7 @@
           +(r.why?'<p class="good">왜 이 덱 · '+esc(r.why)+'</p>':'')
           +'<p>캐리 '+esc(d.carry)+' · '+esc(d.tempo)+'</p></button>';
       }).join('')+'</div>'
-      +'<p class="b072-note">덱별 추천 증강 목록에 이 증강이 들어간 덱만 보여줍니다. 순서는 티어 → 평균 등수(OP.GG 19.2 집계) 순이며, 증강 자체의 강함 순위가 아닙니다.</p>';
+      +'<p class="b072-note">덱별 추천 증강 목록에 이 증강이 들어간 덱만 보여줍니다. 순서는 티어 → 평균 등수(19.2 메타 집계) 순이며, 증강 자체의 강함 순위가 아닙니다.</p>';
     }
     box.innerHTML=html;
     Array.prototype.forEach.call(box.querySelectorAll('[data-b072-aug]'),function(b){
@@ -4690,7 +4690,7 @@
   }
 
   /* 073-B: 섹션 빠른 이동 + 덱 성향 그래프.
-     수치는 기존 tft-data(OP.GG 19.2 집계)만 재사용, 성향 이름은 중앙값 기준 편집 해석. */
+     수치는 기존 tft-data(19.2 메타 집계)만 재사용, 성향 이름은 중앙값 기준 편집 해석. */
   function b073Jump(id){
     var el=document.getElementById(id);
     if(el&&el.scrollIntoView) el.scrollIntoView({block:'start'});
