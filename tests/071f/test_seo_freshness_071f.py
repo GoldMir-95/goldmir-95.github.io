@@ -4,7 +4,7 @@
 - 전 HTML: og/twitter image alt == og:title (전부 "NEXA"였던 것 해소)
 - 전 HTML: meta description 160자 이하 (163~192자 10쪽 해소)
 - 가이드 75쪽: article:section/tag + 화면 <time datetime> == article:*_time
-- OG 이미지: 선언 크기 == 실제 PNG 크기, 파일 실재
+- OG 이미지: 선언 크기 == 실제 이미지(PNG/JPEG) 크기, 파일 실재 (073-F 카드 JPEG)
 - auto_refresh: 보고서 한눈에 보기 요약·종류별 묶음·JSON summary,
   fingerprint 재료(message/key)는 무변화
 """
@@ -47,8 +47,18 @@ for p in htmls:
     og = re.search(r'<meta property="og:image" content="https://[^/]+(/[^"]+)"', raw)
     if og:
         img = DIST / og.group(1).lstrip("/")
-        data = img.read_bytes()[:24] if img.exists() else b""
-        dims = struct.unpack(">II", data[16:24]) if data[:8] == b"\x89PNG\r\n\x1a\n" else None
+        data = img.read_bytes() if img.exists() else b""
+        dims = None
+        if data[:8] == b"\x89PNG\r\n\x1a\n" and len(data) >= 24:
+            dims = struct.unpack(">II", data[16:24])
+        elif data[:2] == b"\xff\xd8":  # 073-F 타이틀 카드 JPEG SOF0/SOF2
+            pos = 2
+            while pos + 9 < len(data) and data[pos] == 0xFF:
+                if data[pos + 1] in (0xC0, 0xC2):
+                    height, width = struct.unpack(">HH", data[pos + 5:pos + 9])
+                    dims = (width, height)
+                    break
+                pos += 2 + struct.unpack(">H", data[pos + 2:pos + 4])[0]
         w = re.search(r'<meta property="og:image:width" content="(\d+)"', raw)
         h = re.search(r'<meta property="og:image:height" content="(\d+)"', raw)
         if not dims or (w and int(w.group(1)) != dims[0]) or (h and int(h.group(1)) != dims[1]):
@@ -59,7 +69,7 @@ if bad_alt:
 check("description <= 160 (all html)", not bad_desc)
 if bad_desc:
     print("  bad:", bad_desc[:5])
-check("og:image file + declared size == PNG", not bad_og)
+check("og:image file + declared size == image", not bad_og)
 if bad_og:
     print("  bad:", bad_og[:5])
 # alt 가 페이지마다 실제로 달라졌는지 (전부 같은 값이면 실패)

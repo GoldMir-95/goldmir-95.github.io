@@ -4211,11 +4211,27 @@ def run_oneflow_068e() -> int:
     if json.loads(f3.eval("JSON.stringify(window.__NEXAFEED__.getState())")).get("unreadOnly") is not True:
         problems.append("068-E feed 안 읽은 것만 보기 토글이 깨짐")
     # 오늘 핵심 쿠폰/패치가 feed 화면에 그려짐 (즐겨찾기 silver-palace 포함)
+    # 실버 쿠폰은 2026-12-22 00:59 KST 만료 — 만료 전에는 오늘 마감 카드에,
+    # 만료 후에는 강등돼 카드에서 빠져야 한다 (실제 현재 시각 기준).
+    import datetime as _dt
+    _now_kst = _dt.datetime.now(_dt.timezone(_dt.timedelta(hours=9)))
+    _silver_expiry = _dt.datetime(2026, 12, 22, 0, 59, tzinfo=_dt.timezone(_dt.timedelta(hours=9)))
     f4 = make_feed_ctx({"nexa:favs:v1": json.dumps([{"slug": "silver-palace"}, {"slug": "wuwa"}]), "nexa:feed:scope:v1": "all"})
-    if "SILVERPALACE1214" not in str(f4.eval('__els["of-coupons"].innerHTML')):
-        problems.append("068-E feed 오늘 마감 쿠폰 카드 누락")
-    if "명조 4.0" not in str(f4.eval('__els["of-patches"].innerHTML')):
-        problems.append("068-E feed 임박 패치 카드 누락")
+    _coupon_html = str(f4.eval('__els["of-coupons"].innerHTML'))
+    if _now_kst < _silver_expiry:
+        if "SILVERPALACE1214" not in _coupon_html:
+            problems.append("068-E feed 오늘 마감 쿠폰 카드 누락")
+    elif "SILVERPALACE1214" in _coupon_html:
+        problems.append("068-E feed 만료된 실버 쿠폰이 오늘 마감 카드에 남음")
+    # 명조 4.0 점검은 2026-12-22 12:00 KST 종료 — 종료 전에는 임박 패치 카드에,
+    # 종료 후에는 카드에서 빠져야 한다.
+    _wuwa_maint_end = _dt.datetime(2026, 12, 22, 12, 0, tzinfo=_dt.timezone(_dt.timedelta(hours=9)))
+    _patch_html = str(f4.eval('__els["of-patches"].innerHTML'))
+    if _now_kst < _wuwa_maint_end:
+        if "명조 4.0" not in _patch_html:
+            problems.append("068-E feed 임박 패치 카드 누락")
+    elif "명조 4.0" in _patch_html:
+        problems.append("068-E feed 종료된 명조 4.0 점검이 임박 패치 카드에 남음")
     if str(f4.eval('__els["of-fav-row"].innerHTML')).count("data-of-game=") != 3:
         problems.append(f"068-E feed 내 게임 바 칩 수 오류: {f4.eval('__els[\"of-fav-row\"].innerHTML')}")
 

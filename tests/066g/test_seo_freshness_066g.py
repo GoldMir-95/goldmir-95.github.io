@@ -28,20 +28,21 @@ def check(name, cond):
 sample = ('<head><meta property="og:title" content="제목">'
           '<meta property="og:description" content="설명">'
           '<meta name="twitter:card" content="summary_large_image"></head>')
-out = builder.Site.extra_social_meta(sample)
+site = builder.Site("https://goldmir-95.github.io", "")
+out = site.extra_social_meta(sample)
 check("twitter:title 주입", '<meta name="twitter:title" content="제목">' in out)
 check("twitter:description 주입",
       '<meta name="twitter:description" content="설명">' in out)
-check("주입 멱등", builder.Site.extra_social_meta(out) == out)
+check("주입 멱등", site.extra_social_meta(out) == out)
 check("og 없으면 무변경",
-      builder.Site.extra_social_meta("<head></head>") == "<head></head>")
+      site.extra_social_meta("<head></head>") == "<head></head>")
 
 # 실제 허브 원본 14종 전부 주입 대상이거나 이미 보유
 extra = ROOT / "site" / "extra"
 hubs = sorted(extra.glob("*/index.html"))
 check(f"독립 허브 {len(hubs)}종 존재", len(hubs) >= 14)
 for hub in hubs:
-    filled = builder.Site.extra_social_meta(hub.read_text(encoding="utf-8"))
+    filled = site.extra_social_meta(hub.read_text(encoding="utf-8"))
     check(f"{hub.parent.name}: twitter 메타 완성",
           'name="twitter:title"' in filled
           and 'name="twitter:description"' in filled)
@@ -49,7 +50,7 @@ for hub in hubs:
 build_src = (ROOT / "scripts" / "build.py").read_text(encoding="utf-8")
 check("feed RFC 822 포맷", "format_datetime" in build_src and "usegmt=True" in build_src)
 check("feed atom self link", 'rel="self"' in build_src and "atom:link" in build_src)
-check("extra_social_meta 연결", "self.extra_social_meta(text)" in build_src)
+check("extra_social_meta 연결", "self.extra_social_meta(text, top)" in build_src)
 
 check_src = (ROOT / "scripts" / "check_build.py").read_text(encoding="utf-8")
 check("중복/고아 가드 연결", "check_seo_uniqueness(site)" in check_src)

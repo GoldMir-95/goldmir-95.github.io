@@ -457,6 +457,56 @@
     return mergeRecent(rest.slice(0, Math.max(0, MAX_RECENT - (pinned || []).length)), pinned);
   }
 
+  /* 073-A 오타 교정 안내(Google "Showing results for"식) — 결과가 오타 보정으로만
+     걸렸을 때(제목/별칭/설명 어디에도 검색어가 그대로 없음) 가장 가까운 제목 단어를
+     돌려줍니다. 초성·약칭·정확 일치는 교정이 아니므로 빈 문자열. */
+  function correctionFor(results, query) {
+    var q = normalize(query);
+    var tokens = q.split(" ").filter(Boolean);
+    if (tokens.length !== 1 || q.length < 3 || JAMO_ONLY.test(q)) return "";
+    var list = (results || []).filter(function (e) { return e && !e.related; });
+    if (!list.length) return "";
+    for (var i = 0; i < list.length; i += 1) {
+      if (tokenPlace(prepare(list[i]), q)) return "";
+    }
+    var limit = typoLimit(q);
+    if (!limit) return "";
+    var best = "", bestD = limit + 1;
+    list.forEach(function (entry) {
+      String(entry.title || "").split(/\s+/).forEach(function (word) {
+        var w = normalize(word);
+        if (!w || w === q) return;
+        var d = levenshtein(w, q, limit);
+        if (d <= limit && d < bestD) { bestD = d; best = word; }
+      });
+    });
+    return best;
+  }
+
+  /* 073-A 검색 결과에서 바로 ★(Steam 위시리스트식) — hub.js 와 같은 저장 형식/상한. */
+  var MAX_FAVS = 12;
+  function toggleFavList(list, entry) {
+    var rows = (Array.isArray(list) ? list : []).filter(function (x) { return x && x.slug; });
+    if (!entry || !entry.slug) return rows;
+    if (rows.some(function (x) { return x.slug === entry.slug; })) {
+      return rows.filter(function (x) { return x.slug !== entry.slug; });
+    }
+    rows.push({ slug: entry.slug, name: entry.title || "", url: entry.url || "",
+                color: entry.color || "", img: entry.img || "" });
+    return rows.slice(-MAX_FAVS);
+  }
+  function favHtml(entry, labelFav, labelFavOn, isOn) {
+    if (!entry || entry.kind !== "game" || !entry.slug) return "";
+    var label = (entry.title || "") + " — " + (isOn ? (labelFavOn || labelFav || "") : (labelFav || ""));
+    return '<button type="button" class="quick-result-fav' + (isOn ? " is-on" : "") +
+      '" data-search-fav="' + escapeHtml(entry.slug) + '"' +
+      ' aria-pressed="' + (isOn ? "true" : "false") + '"' +
+      ' aria-label="' + escapeHtml(label) + '" title="' + escapeHtml(label) + '">' +
+      '<svg width="15" height="15" viewBox="0 0 24 24" fill="' + (isOn ? "currentColor" : "none") +
+      '" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>';
+  }
+
   window.__MIRSEARCH__ = {
     filter: filter, normalize: normalize, squish: squish, initials: initials,
     defaults: defaults, score: scoreEntry, suggest: suggest,
@@ -465,6 +515,7 @@
     entryCat: entryCat, catCounts: catCounts, filterByCat: filterByCat,
     highlight: highlight, completionFor: completionFor, resultHtml: resultHtml,
     togglePinnedList: togglePinnedList, mergeRecent: mergeRecent, capRecent: capRecent,
+    correctionFor: correctionFor, toggleFavList: toggleFavList, favHtml: favHtml,
     MAX_RESULTS: MAX_RESULTS, MAX_EXPANDED: MAX_EXPANDED
   };
 
@@ -680,6 +731,9 @@
     var labelGroupMine = root.getAttribute("data-label-group-mine") || "";
     var labelGroupFeatured = root.getAttribute("data-label-group-featured") || "";
     var labelPin = root.getAttribute("data-label-pin") || "";
+    var labelCorrected = root.getAttribute("data-label-corrected") || "";
+    var labelFav = root.getAttribute("data-label-fav") || "";
+    var labelFavOn = root.getAttribute("data-label-fav-on") || "";
     var labelUnpin = root.getAttribute("data-label-unpin") || "";
     var isInline = !!(root.className && root.className.indexOf("--inline") !== -1);
     var catLabels = {};
@@ -696,6 +750,7 @@
     var lastQuery = "";
     var resultLimit = MAX_RESULTS;
     var truncated = false;
+    var correction = ""; /* 073-A 오타 교정 단어(있을 때만 필터 줄에 안내 칩) */
 
     function setExpanded(expanded) {
       input.setAttribute("aria-expanded", expanded ? "true" : "false");
@@ -782,7 +837,8 @@
       var showCats = cats.length >= 2 && allEntries.length >= 3;
       var showShare = isInline && !!lastQuery && !!labelShare;
       var showMore = !!lastQuery && truncated && resultLimit < MAX_EXPANDED && !!labelMore;
-      if (!lastQuery || (!showCats && !showShare && !showMore)) {
+      var showCorrection = !!lastQuery && !!correction && !!labelCorrected;
+      if (!lastQuery || (!showCats && !showShare && !showMore && !showCorrection)) {
         filters.hidden = true;
         filters.innerHTML = "";
         return;
@@ -796,6 +852,11 @@
           escapeHtml(label) + ' <small>' + n + "</small></button>";
       }
       filters.innerHTML =
+        (showCorrection
+          ? '<button type="button" class="quick-filter-chip quick-correct-chip" data-search-correct="' +
+            escapeHtml(correction) + '">' +
+            escapeHtml(labelCorrected.replace("{term}", correction)) + "</button>"
+          : "") +
         '<span class="quick-filter-count" aria-live="polite">' +
         escapeHtml(labelCount.replace("{n}", String(current.length) + (truncated ? "+" : ""))) + "</span>" +
         (showCats ? chip("all", labelFilterAll, allEntries.length) +
@@ -822,6 +883,7 @@
     }
     function renderList() {
       list.innerHTML = "";
+      var favSet = slugSet(readStoredList("nexa:favs:v1"));
       var lastGroup = null;
       current.forEach(function (entry, idx) {
         if (!lastQuery) {
@@ -840,7 +902,9 @@
         li.id = (list.id || "q-results") + "-opt-" + idx;
         li.setAttribute("role", "option");
         li.setAttribute("aria-selected", "false");
-        li.innerHTML = resultHtml(entry, lastQuery, labelMy, labelUpdated, idx);
+        var star = favHtml(entry, labelFav, labelFavOn, !!(entry.slug && favSet[entry.slug]));
+        if (star) li.className = "has-fav";
+        li.innerHTML = resultHtml(entry, lastQuery, labelMy, labelUpdated, idx) + star;
         list.appendChild(li);
       });
       setActive(current.length ? 0 : -1);
@@ -933,6 +997,7 @@
       truncated = false;
       syncUrl(query);
       if (!query) {
+        correction = "";
         load().then(function (entries) {
           if (input.value.trim()) return;
           renderChips(true);
@@ -980,6 +1045,7 @@
       var results = filter(entries, query, lang, personalNow(), resultLimit);
       var plain = results.filter(function (e) { return !e.related; }).length;
       truncated = plain >= resultLimit;
+      correction = correctionFor(results, query);
       render(withActions(results, query), query, false);
     }
 
@@ -1061,6 +1127,38 @@
     });
     /* 결과를 눌러 들어가면 그 검색어를 최근 검색어에 남깁니다. */
     list.addEventListener("click", function (event) {
+      /* 073-A ★ 토글 — 이동/최근검색 저장 없이 즐겨찾기만 바꾸고 홈에 알립니다. */
+      var favBtn = event.target;
+      while (favBtn && favBtn !== list &&
+             !(favBtn.hasAttribute && favBtn.hasAttribute("data-search-fav"))) {
+        favBtn = favBtn.parentNode;
+      }
+      if (favBtn && favBtn !== list && favBtn.hasAttribute("data-search-fav")) {
+        event.preventDefault();
+        var slug = favBtn.getAttribute("data-search-fav");
+        var entry = null;
+        current.forEach(function (e) { if (!entry && e.slug === slug && e.kind === "game") entry = e; });
+        if (!entry) return;
+        var next = toggleFavList(readStoredList("nexa:favs:v1"), entry);
+        writeList("nexa:favs:v1", next);
+        var on = next.some(function (x) { return x.slug === slug; });
+        favBtn.classList.toggle("is-on", on);
+        favBtn.setAttribute("aria-pressed", on ? "true" : "false");
+        var label = (entry.title || "") + " — " + (on ? labelFavOn : labelFav);
+        favBtn.setAttribute("aria-label", label);
+        favBtn.setAttribute("title", label);
+        var svg = favBtn.querySelector ? favBtn.querySelector("svg") : null;
+        if (svg) svg.setAttribute("fill", on ? "currentColor" : "none");
+        try {
+          var raw = window.localStorage.getItem("nexa:favs:v1");
+          var sev;
+          try { sev = new StorageEvent("storage", { key: "nexa:favs:v1", newValue: raw }); }
+          catch (e1) { sev = new Event("storage"); sev.key = "nexa:favs:v1"; }
+          window.dispatchEvent(sev);
+          window.dispatchEvent(new Event("nexa:favs"));
+        } catch (e2) {}
+        return;
+      }
       var node = event.target;
       while (node && node !== list && node.tagName !== "A") node = node.parentNode;
       if (!node || node.tagName !== "A") return;
@@ -1100,6 +1198,15 @@
         var node = event.target;
         while (node && node !== filters && node.tagName !== "BUTTON") node = node.parentNode;
         if (!node || node.tagName !== "BUTTON") return;
+        if (node.hasAttribute("data-search-correct")) {
+          var fixed = node.getAttribute("data-search-correct") || "";
+          if (!fixed) return;
+          input.value = fixed;
+          if (clear) clear.hidden = false;
+          input.focus();
+          runQuery(fixed);
+          return;
+        }
         if (node.hasAttribute("data-search-share")) { copyShareLink(node); return; }
         if (node.hasAttribute("data-search-more")) {
           resultLimit = MAX_EXPANDED;
