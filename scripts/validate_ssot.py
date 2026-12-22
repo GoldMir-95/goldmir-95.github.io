@@ -9,6 +9,8 @@ Validates data/ssot/*.json and site/static/js/nexa-metrics.js:
   5. Live parity against data/registry.json, data/apps.json, data/game-data/
   6. Non-looping canonical_locale rule under config.json default_language ("en")
   7. QuickJS contract test of site/static/js/nexa-metrics.js against real data/ssot/*.json
+  8. Active code ID set parity: site/static/js/nexa-shared-data.js NEXA_CODES.activeCodes(now)
+     vs data/ssot/redeem_codes.json NEXA_METRICS.summarizeCodes(..., now, ...) at the same instant
 """
 
 from __future__ import annotations
@@ -272,6 +274,16 @@ def validate_ssot() -> list[str]:
 
             qctx = quickjs.Context()
             qctx.eval(metrics_path.read_text(encoding="utf-8"))
+            shared_data_path = ROOT / "site/static/js/nexa-shared-data.js"
+            if shared_data_path.is_file():
+                qctx.eval(
+                    "var window = globalThis;"
+                    "window.localStorage = { _d: {}, getItem: function (k) { return this._d[k] === undefined ? null : this._d[k]; },"
+                    " setItem: function (k, v) { this._d[k] = String(v); } };"
+                )
+                qctx.eval(shared_data_path.read_text(encoding="utf-8"))
+            else:
+                errors.append("site/static/js/nexa-shared-data.js 누락")
             res = json.loads(
                 qctx.eval(
                     f"""(function() {{
@@ -290,6 +302,23 @@ def validate_ssot() -> list[str]:
                       var cSumUsed = M.summarizeCodes(codes, {{ "silver-palace:JPOOH": true }}, NOW, {{ games: games, scope: ["silver"] }});
                       var cSumSilverEmpty = M.summarizeCodes(codes, {{}}, NOW, {{ games: games, scope: ["silver"] }});
                       var ev7 = M.countUpcomingEvents(events, NOW, {{ days: 7, games: games }});
+
+                      /* 같은 시각(NOW) 기준 활성 ID 집합 — 공용 데이터(NEXA_CODES) vs SSOT(NEXA_METRICS).
+                         SSOT 쪽 활성 여부는 summarizeCodes 단건 결과(active_all === 1)로 판정합니다. */
+                      var sharedActiveIds = null, sharedExpiredIds = null;
+                      var NC = globalThis.NEXA_CODES || null;
+                      if (NC) {{
+                        var sharedNow = new Date(NOW);
+                        sharedActiveIds = NC.activeCodes(sharedNow).map(function(c){{ return M.resolveGameSlug(c.g, games) + ":" + c.code; }});
+                        sharedExpiredIds = NC.expiredCodes(sharedNow).map(function(c){{ return M.resolveGameSlug(c.g, games) + ":" + c.code; }});
+                      }}
+                      var ssotActiveIds = [], ssotExpiredIds = [];
+                      for (var ci = 0; ci < codes.length; ci++) {{
+                        var cc = codes[ci];
+                        var cid = M.resolveGameSlug(cc.game_id, games) + ":" + cc.code;
+                        if (M.summarizeCodes([cc], {{}}, new Date(NOW), {{ games: games }}).active_all === 1) ssotActiveIds.push(cid);
+                        else ssotExpiredIds.push(cid);
+                      }}
 
                       /* 경계·별칭 검증용 테스트 쿠폰 — 운영 데이터(redeem_codes.json)는 바꾸지 않습니다. */
                       var exactCode = {{ id: "test:EXACTBOUNDARY", game_id: "genshin", code_key: "genshin", code: "EXACTBOUNDARY", status: "official_active", expires_at: "2027-01-16T00:59:00+09:00", expiry_precision: "exact" }};
@@ -356,7 +385,11 @@ def validate_ssot() -> list[str]:
                         boundaryDateOnly: boundaryDateOnly,
                         aliasUsed: aliasUsed,
                         realTsar: realTsar,
-                        realDateOnly: realDateOnly
+                        realDateOnly: realDateOnly,
+                        sharedActiveIds: sharedActiveIds,
+                        sharedExpiredIds: sharedExpiredIds,
+                        ssotActiveIds: ssotActiveIds,
+                        ssotExpiredIds: ssotExpiredIds
                       }});
                     }})()"""
                 )
@@ -415,6 +448,35 @@ def validate_ssot() -> list[str]:
                 errors.append(
                     f"nexa-metrics PJ2KEBRAYSRM 날짜 경계 오류: {res['realDateOnly']} (기대 [1, 1, 0])"
                 )
+
+            # 8-3. 공용 데이터(NEXA_CODES.activeCodes) vs SSOT(summarizeCodes) 활성 ID 집합 대조 (같은 시각 NOW)
+            if res.get("sharedActiveIds") is not None:
+                shared_active = set(res["sharedActiveIds"])
+                shared_expired = set(res["sharedExpiredIds"])
+                ssot_active = set(res["ssotActiveIds"])
+                ssot_expired = set(res["ssotExpiredIds"])
+                only_shared = sorted(shared_active - ssot_active)
+                only_ssot = sorted(ssot_active - shared_active)
+                if only_shared or only_ssot:
+                    errors.append(
+                        "공용 데이터(nexa-shared-data.js) vs SSOT 활성 ID 차집합이 비어 있지 않음: "
+                        f"only_shared={only_shared}, only_ssot={only_ssot}"
+                    )
+                # 리뷰 요구 2건 — 두 코드가 양쪽 모두에서 만료로 분류되어야 합니다(고정 활성 수치에 의존하지 않음).
+                ssot_status_by_id = {c.get("id"): c.get("status") for c in codes_doc.get("items", [])}
+                for cid in ("genshin:AZHGG7H2ZQZS", "genshin:2BJ64QRZ7RT8"):
+                    if cid in shared_active:
+                        errors.append(f"공용 데이터에서 {cid} 가 아직 활성으로 분류됨")
+                    if cid not in shared_expired:
+                        errors.append(f"공용 데이터에서 {cid} 가 만료로 분류되지 않음")
+                    if cid in ssot_active:
+                        errors.append(f"SSOT(summarizeCodes)에서 {cid} 가 아직 활성으로 분류됨")
+                    if cid not in ssot_expired:
+                        errors.append(f"SSOT(summarizeCodes)에서 {cid} 가 만료로 분류되지 않음")
+                    if ssot_status_by_id.get(cid) != "expired":
+                        errors.append(
+                            f"redeem_codes.json[{cid}].status 가 expired 가 아님 ({ssot_status_by_id.get(cid)!r})"
+                        )
         except ImportError:
             pass
         except Exception as exc:
