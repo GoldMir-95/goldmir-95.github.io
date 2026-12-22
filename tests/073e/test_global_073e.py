@@ -151,6 +151,28 @@ def serve() -> tuple[socketserver.TCPServer, str]:
     return srv, f"http://127.0.0.1:{srv.server_address[1]}"
 
 
+def silver_pre_expiry_route(ctx) -> None:
+    """074-E(#125)로 운영 데이터의 SILVERPALACE1214 가 EXPIRED 로 강등된 뒤에도,
+    쿠폰 노출을 전제하는 이 브라우저 검사에서만 만료 전 테스트 데이터를 주입합니다.
+    운영 데이터 파일과 만료 기준은 그대로 두고, 테스트 브라우저가 받는 응답만 바꿉니다."""
+    def handler(route):
+        resp = route.fetch()
+        lines = resp.text().split("\n")
+        entry = None
+        for i, line in enumerate(lines):
+            if '"code": "SILVERPALACE1214"' in line and '"s": "dead"' in line:
+                entry = lines.pop(i)
+                break
+        if entry is not None:
+            entry = entry.replace('"s": "dead"', '"s": "official"', 1)
+            for i, line in enumerate(lines):
+                if line.strip().startswith("var ACTIVE = ["):
+                    lines.insert(i + 1, entry)
+                    break
+        route.fulfill(response=resp, body="\n".join(lines))
+    ctx.route("**/assets/js/nexa-shared-data.js*", handler)
+
+
 def seed_js(theme: str, favs: str | None, is_home: bool) -> str:
     items: dict[str, str] = {"nexa:onboarded:v1": json.dumps({"v": 1}), "nexa:theme:v1": theme}
     if favs is not None:
@@ -329,6 +351,7 @@ def main() -> int:
     def new_page(browser, route: str, *, theme: str, w: int, h: int, favs: str | None,
                  is_home: bool = False, wait: str = "domcontentloaded"):
         ctx = browser.new_context(viewport={"width": w, "height": h}, timezone_id="Asia/Seoul", locale="ko-KR")
+        silver_pre_expiry_route(ctx)
         ctx.add_init_script(seed_js(theme, favs, is_home))
         pg = ctx.new_page()
         errors: list[str] = []

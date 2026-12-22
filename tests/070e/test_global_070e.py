@@ -21,6 +21,7 @@ import functools
 import http.server
 import json
 import pathlib
+import re
 import socketserver
 import sys
 import threading
@@ -144,6 +145,47 @@ def serve() -> tuple[socketserver.TCPServer, str]:
     return srv, f"http://127.0.0.1:{srv.server_address[1]}"
 
 
+def silver_pre_expiry_route(ctx) -> None:
+    """074-E(#125)로 운영 데이터의 SILVERPALACE1214 가 EXPIRED 로 강등된 뒤에도,
+    쿠폰 노출을 전제하는 이 브라우저 검사에서만 만료 전 테스트 데이터를 주입합니다.
+    운영 데이터 파일과 만료 기준은 그대로 두고, 테스트 브라우저가 받는 응답만 바꿉니다."""
+    def handler(route):
+        resp = route.fetch()
+        lines = resp.text().split("\n")
+        entry = None
+        for i, line in enumerate(lines):
+            if '"code": "SILVERPALACE1214"' in line and '"s": "dead"' in line:
+                entry = lines.pop(i)
+                break
+        if entry is not None:
+            entry = entry.replace('"s": "dead"', '"s": "official"', 1)
+            for i, line in enumerate(lines):
+                if line.strip().startswith("var ACTIVE = ["):
+                    lines.insert(i + 1, entry)
+                    break
+        route.fulfill(response=resp, body="\n".join(lines))
+
+    def home_handler(route):
+        resp = route.fetch()
+        html = resp.text()
+        m = re.search(r'(<script type="application/json" data-today-data>)(.*?)(</script>)', html, re.S)
+        if m:
+            try:
+                data = json.loads(m.group(2))
+                codes = data.get("codes")
+                if isinstance(codes, list) and not any(
+                        isinstance(row, list) and len(row) > 2 and row[2] == "SILVERPALACE1214" for row in codes):
+                    codes.append(["silver", "silver-palace", "SILVERPALACE1214", "2026-12-22T00:59", "official"])
+                    payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+                    html = html[:m.start(2)] + payload + html[m.end(2):]
+            except ValueError:
+                pass
+        route.fulfill(response=resp, body=html)
+
+    ctx.route("**/assets/js/nexa-shared-data.js*", handler)
+    ctx.route(re.compile(r".*/(ko|en|zh-hant)/$"), home_handler)
+
+
 def main() -> int:
     if not DIST.exists():
         print("dist/ 가 없습니다. 먼저 python3 scripts/build.py --clean 을 실행하세요.", file=sys.stderr)
@@ -161,6 +203,7 @@ def main() -> int:
     def new_page(browser, route: str, theme: str, w: int, h: int, favs: str | None = FAVS,
                  wait: str = "domcontentloaded", freeze_at=None):
         ctx = browser.new_context(viewport={"width": w, "height": h})
+        silver_pre_expiry_route(ctx)
         if favs is not None:
             ctx.add_init_script(
                 "(() => { localStorage.setItem('nexa:favs:v1', %s); })()" % json.dumps(favs))
@@ -313,6 +356,7 @@ def main() -> int:
 
             # ==================================================== 5. 탭 간 실시간 동기화
             ctx = browser.new_context(viewport={"width": 390, "height": 844})
+            silver_pre_expiry_route(ctx)
             ctx.add_init_script("localStorage.setItem('nexa:favs:v1', %s);" % json.dumps(json.dumps(
                 [{"slug": "silver-palace"}, {"slug": "wuwa"}])))
             pa = ctx.new_page()
@@ -390,6 +434,7 @@ def main() -> int:
             # ==================================================== 6. 정각 타이머 선갱신 (가짜 시계)
             # 6a. 쿠폰 만료 정각(00:59)에 사용자 입력 없이 칩이 사라짐
             ctx = browser.new_context(viewport={"width": 390, "height": 844})
+            silver_pre_expiry_route(ctx)
             ctx.add_init_script("localStorage.setItem('nexa:favs:v1', %s);" % json.dumps(json.dumps(
                 [{"slug": "silver-palace"}, {"slug": "wuwa"}])))
             pg = ctx.new_page()
@@ -407,6 +452,7 @@ def main() -> int:
 
             # 6b. KST 자정에 날짜와 쿠폰 문구가 자동으로 다음 날로 갱신
             ctx = browser.new_context(viewport={"width": 390, "height": 844})
+            silver_pre_expiry_route(ctx)
             ctx.add_init_script("localStorage.setItem('nexa:favs:v1', %s);" % json.dumps(json.dumps(
                 [{"slug": "silver-palace"}, {"slug": "wuwa"}])))
             pg = ctx.new_page()
@@ -428,6 +474,7 @@ def main() -> int:
 
             # 6c. 전체 기준 폴백(LoL만 즐겨찾기) 상태에서도 만료 정각에 요약·쿠폰이 함께 빠짐
             ctx = browser.new_context(viewport={"width": 390, "height": 844})
+            silver_pre_expiry_route(ctx)
             ctx.add_init_script("localStorage.setItem('nexa:favs:v1', %s);" % json.dumps(json.dumps([{"slug": "lol"}])))
             pg = ctx.new_page()
             pg.clock.install(time=datetime(2026, 12, 22, 0, 58, 30, tzinfo=KST))

@@ -69,9 +69,10 @@ check("편집 추천·패치 26.24 명시(dataChecked)", "NEXA 편집 추천" in
       and "미확인" in data["dataChecked"]["note"])
 check("12챔피언 하드코딩 잔존 없음", "12챔피언" not in lol and "챔피언 12명" not in lol)
 check("24챔피언 문구 동기화", lol.count("24챔피언") >= 5 and 'id="kpi-champs">24<' in lol)
-check("모달 렌더: 스킬 순서·증바람 팁·시작/상황·미확인", all(s in lol for s in (
+check("모달 렌더: 스킬 순서·증바람 팁·시작/상황·보정 숨김(074-B)", all(s in lol for s in (
     "스킬 순서", "증바람 팁 · NEXA 편집 추천", "시작 아이템", "상황별 아이템",
-    "보정 미확인", "c.mod.dealt || '미확인'", "패치 26.24 기준 NEXA 편집 추천")))
+    "d68ModRow('가하는 피해', c.mod.dealt, false)", "패치 26.24 기준 NEXA 편집 추천"))
+    and ">보정 미확인<" not in lol)
 
 i18n = (ROOT / "data/i18n.json").read_text(encoding="utf-8")
 check("i18n 24챔피언 동기화", "증바람 24챔피언 빌드" in i18n and "12챔피언" not in i18n

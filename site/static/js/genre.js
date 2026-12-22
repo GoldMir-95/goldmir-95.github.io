@@ -23,13 +23,17 @@
   var MINE_KEY = "nexa:hub-mine:v1";
   var mineOn = false;
   var currentGenre = "all";
+  var currentState = "all"; /* 073-A 상태 필터(Steam 스토어식): all|live|upcoming */
 
   /* 072-A 보이는 결과 개수 + 필터 초기화 — Steam 라이브러리식. 장르/내 게임
      어느 쪽이든 걸려 있을 때만 초기화 버튼을 보이고, 한 번에 둘 다 풉니다. */
   var countEl = document.querySelector("[data-game-count]");
   var resetBtn = document.querySelector("[data-game-reset]");
-  function shouldShowReset(genre, mine) {
-    return genre !== "all" || !!mine;
+  function shouldShowReset(genre, mine, state) {
+    return genre !== "all" || !!mine || (!!state && state !== "all");
+  }
+  function stateMatch(cardState, wanted) {
+    return !wanted || wanted === "all" || cardState === wanted;
   }
   function countLabel(tplText, n) {
     return String(tplText || "{n}").replace("{n}", String(n));
@@ -38,7 +42,7 @@
     if (countEl) {
       countEl.textContent = countLabel(countEl.getAttribute("data-count-tpl"), shown);
     }
-    if (resetBtn) resetBtn.hidden = !shouldShowReset(currentGenre, mineOn);
+    if (resetBtn) resetBtn.hidden = !shouldShowReset(currentGenre, mineOn, currentState);
   }
   var favSlugs = function () {
     var set = {}, count = 0;
@@ -62,12 +66,15 @@
     for (i = 0; i < cards.length; i++) {
       var card = cards[i];
       var match = genre === "all" || card.getAttribute("data-genre") === genre;
+      if (match) match = stateMatch(card.getAttribute("data-state") || "", currentState);
       if (match && favs) match = !!favs[card.getAttribute("data-slug") || ""];
       card.hidden = !match;
       if (match) shown++;
     }
     var mineEmpty = document.querySelector("[data-game-mine-empty]");
     if (mineEmpty) mineEmpty.hidden = !(mineOn && shown === 0);
+    var gameEmpty = document.querySelector("[data-game-empty]");
+    if (gameEmpty) gameEmpty.hidden = !(shown === 0 && !mineOn);
     syncCountReset(shown);
     for (i = 0; i < tabs.length; i++) {
       var on = tabs[i].getAttribute("data-genre-filter") === genre;
@@ -81,7 +88,7 @@
       block.hidden = left === 0;
     }
     var blocksWrap = document.querySelector("[data-genre-blocks]");
-    var filtered = genre !== "all" || mineOn;
+    var filtered = genre !== "all" || mineOn || currentState !== "all";
     if (blocksWrap && blocksWrap.setAttribute) {
       if (!filtered) {
         if (blocksWrap.removeAttribute) blocksWrap.removeAttribute("data-fold-filtered");
@@ -113,6 +120,8 @@
       var url = new URL(window.location.href);
       if (genre === "all") url.searchParams.delete("genre");
       else url.searchParams.set("genre", genre);
+      if (currentState === "all") url.searchParams.delete("state");
+      else url.searchParams.set("state", currentState);
       window.history.replaceState(null, "", url.pathname + url.search + url.hash);
     } catch (error) {
       /* 주소를 못 바꿔도 필터는 그대로 동작합니다. */
@@ -222,6 +231,24 @@
   applySort(stored(SORT_KEY, "default"));
   applyView(stored(VIEW_KEY, "grid"));
 
+  /* 073-A 상태 필터 버튼 — 장르·내 게임과 AND, 주소 ?state= 로 공유 가능. */
+  var stateBtns = document.querySelectorAll("[data-game-state]");
+  function syncStateBtns() {
+    for (var i = 0; i < stateBtns.length; i++) {
+      stateBtns[i].setAttribute("aria-pressed",
+        stateBtns[i].getAttribute("data-game-state") === currentState ? "true" : "false");
+    }
+  }
+  for (var sbi = 0; sbi < stateBtns.length; sbi++) {
+    (function (btn) {
+      btn.addEventListener("click", function () {
+        var v = btn.getAttribute("data-game-state") || "all";
+        currentState = (v === "live" || v === "upcoming") ? v : "all";
+        syncStateBtns();
+        apply(currentGenre, true);
+      });
+    })(stateBtns[sbi]);
+  }
   var mineBtn = document.querySelector("[data-game-mine]");
   var syncMine = function () {
     var favs = favSlugs();
@@ -247,6 +274,8 @@
   if (resetBtn && resetBtn.addEventListener) {
     resetBtn.addEventListener("click", function () {
       mineOn = false;
+      currentState = "all";
+      syncStateBtns();
       store(MINE_KEY, "0");
       syncMine();
       apply("all", true);
@@ -290,13 +319,17 @@
   })();
   window.__NEXAGENRE__ = {
     compareCards: compareCards, daysSince: daysSince, isFresh: isFresh,
-    shouldShowReset: shouldShowReset, countLabel: countLabel
+    shouldShowReset: shouldShowReset, countLabel: countLabel, stateMatch: stateMatch
   };
 
   var initial = "all";
   try {
-    var asked = new URLSearchParams(window.location.search).get("genre");
+    var params = new URLSearchParams(window.location.search);
+    var asked = params.get("genre");
     if (asked && valid(asked)) initial = asked;
+    var askedState = params.get("state");
+    if (askedState === "live" || askedState === "upcoming") currentState = askedState;
+    syncStateBtns();
   } catch (error) {
     /* URLSearchParams 가 없는 환경이면 전체로 시작합니다. */
   }

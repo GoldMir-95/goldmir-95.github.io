@@ -455,6 +455,18 @@
   .e70-copy:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
   /* 072-E 덱 플랜 자동 저장 표시 */
   .e72-saved { font-size: 11.5px; font-weight: 700; color: var(--text-3); }
+  /* 073-E 카드 북마크 — 이름 옆 ★ 토글 + 북마크만 보기, 밝게·짧게 */
+  .e73-mark { margin-right: 5px; padding: 2px 6px; border-radius: 999px; cursor: pointer; font: inherit;
+    font-size: 12.5px; line-height: 1.4; border: 1px solid var(--line-2, var(--line));
+    background: transparent; color: var(--text-3); vertical-align: middle; }
+  .e73-mark[aria-pressed="true"] { border-color: var(--gold); background: var(--gold-soft); color: var(--gold-2); }
+  .e73-mark:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+  .e73-markonly { padding: 6px 12px; border-radius: 999px; cursor: pointer; font: inherit;
+    font-size: 12.5px; font-weight: 800; border: 1px solid var(--line-2, var(--line));
+    background: transparent; color: var(--text-2); }
+  .e73-markonly[aria-pressed="true"] { border-color: var(--gold); background: var(--gold-soft); color: var(--gold-2); }
+  .e73-markonly:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .e73-markhint { font-size: 11.5px; font-weight: 600; color: var(--text-3); }
   /* 071-E 유물 검색 · 강한 유물만 — 밝은 알약줄 */
   .e71-relicbar { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-bottom: 10px; }
   .e71-relicbar input { flex: 1 1 180px; min-width: 0; padding: 9px 13px; border-radius: 999px;
@@ -620,7 +632,7 @@
           <div class="st-filters" id="tier-filters" role="group" aria-label="티어 필터"></div>
           <div class="e65-types" id="type-filters" role="group" aria-label="카드 유형 필터"></div>
           <div class="e66-costs" id="cost-filters" data-066e="cost-filter" role="group" aria-label="카드 코스트 필터"></div>
-          <div class="e69-sort"><label for="card-sort">정렬</label><select id="card-sort" onchange="onCardSort(this.value)"><option value="tier">티어순</option><option value="cost">코스트 낮은순</option><option value="name">카드명순</option></select><span id="card-count" aria-live="polite"></span></div>
+          <div class="e69-sort"><label for="card-sort">정렬</label><select id="card-sort" onchange="onCardSort(this.value)"><option value="tier">티어순</option><option value="cost">코스트 낮은순</option><option value="name">카드명순</option></select><button type="button" class="e73-markonly" id="card-mark-only" data-073e="mark-only" aria-pressed="false" onclick="toggleCardMarkOnly()">★ 북마크만 <span id="card-mark-count">0</span></button><span class="e73-markhint">카드명 옆 ★로 저장</span><span id="card-count" aria-live="polite"></span></div>
           <div class="nx-table-wrap">
             <table class="nx-table st-table">
               <thead>
@@ -1042,7 +1054,7 @@
     char: CHARS.length ? CHARS[0].id : 'ironclad',
     buildChar: CHARS.length ? CHARS[0].id : 'ironclad',
     tier: 'all', arch: null, picks: {}, cardQuery: '', cardType: 'all', cardCost: 'all', cardSort: 'tier',
-    relicQuery: '', relicStrongOnly: false
+    relicQuery: '', relicStrongOnly: false, cardMarks: [], cardMarkOnly: false
   };
 
   var COOP = [
@@ -1350,8 +1362,29 @@
   function clearCardTierOnly() { state.tier='all'; renderTierFilters(); renderCards(); }
   function clearCardTypeOnly() { state.cardType='all'; renderTypeFilters(); renderCards(); }
   function clearCardCostOnly() { state.cardCost='all'; renderCostFilters(); renderCards(); }
+  /* 073-E: 카드 북마크(Steam 찜·Reddit 저장 패턴). 캐릭터별로 저장해 다시 와도 남습니다. */
+  function markKey(charId, name) { return charId + ':' + name; }
+  function loadCardMarks() {
+    var raw = [];
+    try { raw = JSON.parse(localStorage.getItem('nexa:sts2:card-marks') || '[]'); } catch (e) { raw = []; }
+    var valid = {};
+    ALL.forEach(function (c) { (c.cards || []).forEach(function (d) { valid[markKey(c.id, d.n)] = true; }); });
+    state.cardMarks = (Array.isArray(raw) ? raw : []).filter(function (k, i, arr) {
+      return typeof k === 'string' && valid[k] && arr.indexOf(k) === i;
+    });
+  }
+  function isCardMarked(charId, name) { return state.cardMarks.indexOf(markKey(charId, name)) >= 0; }
+  function toggleCardMark(name) {
+    var k = markKey(state.char, name);
+    var i = state.cardMarks.indexOf(k);
+    if (i >= 0) state.cardMarks.splice(i, 1); else state.cardMarks.push(k);
+    try { localStorage.setItem('nexa:sts2:card-marks', JSON.stringify(state.cardMarks)); } catch (e) {}
+    renderCards();
+  }
+  function toggleCardMarkOnly() { state.cardMarkOnly = !state.cardMarkOnly; renderCards(); }
+  function clearCardMarkOnly() { state.cardMarkOnly = false; renderCards(); }
   function resetCardFilter() {
-    state.cardQuery = ''; state.cardType = 'all'; state.tier = 'all'; state.cardCost = 'all';
+    state.cardQuery = ''; state.cardType = 'all'; state.tier = 'all'; state.cardCost = 'all'; state.cardMarkOnly = false;
     var inp = byId('card-search'); if (inp) inp.value = '';
     renderTierFilters(); renderTypeFilters(); renderCostFilters(); renderCards();
   }
@@ -1368,6 +1401,7 @@
       if (state.tier !== 'all' && d.t !== state.tier) continue;
       if (state.cardType !== 'all' && d.k !== state.cardType) continue;
       if (!costMatches(d.c)) continue;
+      if (state.cardMarkOnly && !isCardMarked(c.id, d.n)) continue;
       if (q && (d.n + ' ' + d.k + ' ' + d.r + ' ' + d.d).toLowerCase().replace(/\s+/g, '').indexOf(q) < 0) continue;
       n++; picked.push(d);
     }
@@ -1384,7 +1418,10 @@
       var d = picked[j];
       rows += '<tr>' +
         '<td><span class="st-tier t-' + esc(d.t === '-' ? 'X' : d.t) + '">' + esc(d.t === '-' ? '·' : d.t) + '</span></td>' +
-        '<td class="st-td-name"><span class="st-cardname">' + hlMark(d.n, state.cardQuery) + '</span></td>' +
+        '<td class="st-td-name"><button type="button" class="e73-mark" data-073e="card-mark" data-mark="' + esc(d.n) + '"' +
+        ' aria-pressed="' + isCardMarked(c.id, d.n) + '" aria-label="' + esc(d.n) + (isCardMarked(c.id, d.n) ? ' 북마크 해제' : ' 북마크') + '"' +
+        ' title="' + (isCardMarked(c.id, d.n) ? '북마크 해제' : '북마크') + '">' + (isCardMarked(c.id, d.n) ? '★' : '☆') + '</button>' +
+        '<span class="st-cardname">' + hlMark(d.n, state.cardQuery) + '</span></td>' +
         '<td class="mono nx-nowrap"><span class="st-cost">' + esc(d.c) + '</span></td>' +
         '<td class="nx-nowrap"><span class="st-k' + typeClass(d.k) + '">' + esc(d.k) + '</span></td>' +
         '<td class="nx-nowrap st-k">' + esc(d.r) + '</td>' +
@@ -1398,16 +1435,26 @@
       if (state.tier !== 'all') f.push(state.tier + '티어');
       if (state.cardType !== 'all') f.push(state.cardType);
       if (state.cardCost !== 'all') f.push('코스트 ' + state.cardCost);
+      if (state.cardMarkOnly) f.push('북마크만');
       cc.textContent = c.ko + ' 핵심 카드 ' + c.cards.length + '장 중 ' + n + '장 표시' + (f.length ? ' · ' + f.join(' · ') : '');
     }
     var cClear = byId('card-search-clear');
-    if (cClear) cClear.hidden = !(q || state.cardType !== 'all' || state.tier !== 'all' || state.cardCost !== 'all');
+    if (cClear) cClear.hidden = !(q || state.cardType !== 'all' || state.tier !== 'all' || state.cardCost !== 'all' || state.cardMarkOnly);
+    var markBtn = byId('card-mark-only');
+    if (markBtn) markBtn.setAttribute('aria-pressed', String(state.cardMarkOnly));
+    var markCnt = byId('card-mark-count');
+    if (markCnt) markCnt.textContent = String(c.cards.filter(function (d) { return isCardMarked(c.id, d.n); }).length);
+    body.onclick = function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('[data-mark]') : null;
+      if (b) toggleCardMark(b.getAttribute('data-mark'));
+    };
     body.innerHTML = rows || '<tr><td colspan="6" class="st-cardtext">조건에 맞는 카드가 없습니다. 한 조건씩 풀어 보세요.' +
       '<div class="e69-empty-actions">' +
       (q ? '<button type="button" class="e65-clear" onclick="clearCardQueryOnly()">검색어만 지우기</button>' : '') +
       (state.tier !== 'all' ? '<button type="button" class="e65-clear" onclick="clearCardTierOnly()">티어 전체로</button>' : '') +
       (state.cardType !== 'all' ? '<button type="button" class="e65-clear" onclick="clearCardTypeOnly()">유형 전체로</button>' : '') +
       (state.cardCost !== 'all' ? '<button type="button" class="e65-clear" onclick="clearCardCostOnly()">코스트 전체로</button>' : '') +
+      (state.cardMarkOnly ? '<button type="button" class="e65-clear" onclick="clearCardMarkOnly()">북마크만 끄기</button>' : '') +
       '<button type="button" class="e65-clear" onclick="resetCardFilter()">전부 초기화</button></div></td></tr>';
     if (c.beta && rows) {
       body.innerHTML = '<tr><td colspan="6" class="st-cardtext" style="color:var(--text-3)">' +
@@ -1445,7 +1492,7 @@
     return false;
   }
   function resetTier() {
-    if (state.tier === 'all' && state.cardType === 'all' && state.cardCost === 'all' && !state.cardQuery) { resetToast('이미 전체 보기입니다.'); return; }
+    if (state.tier === 'all' && state.cardType === 'all' && state.cardCost === 'all' && !state.cardQuery && !state.cardMarkOnly) { resetToast('이미 전체 보기입니다.'); return; }
     confirmReset('sts2-tier', '티어·유형·검색을 전체 보기로 바꿉니다. 덱 빌더 선택은 남습니다', function () {
       resetCardFilter();
     });
@@ -1824,6 +1871,8 @@
   window.onRelicSearch = onRelicSearch;
   window.toggleRelicStrong = toggleRelicStrong;
   window.resetRelicFilter = resetRelicFilter;
+  window.toggleCardMarkOnly = toggleCardMarkOnly;
+  window.clearCardMarkOnly = clearCardMarkOnly;
 
   /* 069-E: 탭 ←/→/Home/End, / 카드 검색 포커스, 검색창 Esc 지우기 (IME 조합 중 무시) */
   document.addEventListener('keydown', function (e) {
@@ -1855,6 +1904,7 @@
   } catch (e) {}
 
   loadDeck();
+  loadCardMarks();
   renderChips();
   renderSummary();
   renderTierFilters();

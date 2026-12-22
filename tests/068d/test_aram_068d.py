@@ -109,7 +109,7 @@ check("역할 필터 = 실제 역할군", re.findall(r"'([^']+)'", role_filters)
       role_filters)
 check("setRole이 그리드·티어표 동시 갱신", "function setRole(r) { state.role" in HTML
       and "refreshChampViews(); }" in HTML)
-check("필터 초기화 역할 포함", "state.role = '전체'; state.pos = '전체'" in HTML)
+check("필터 초기화 역할 포함 (074-B 포지션 필터 제거)", "state.role = '전체'; state.tierF = '전체'" in HTML and "state.pos" not in HTML)
 
 # --- 수치 날조 방지: 신규 정적 구간에 %·승률 주장 없음 ---
 new_cards = HTML[pos[0]:HTML.find('id="d068-anchor-pick"')] + HTML[pos[1]:HTML.find('class="card cmp-card"')] + HTML[pos[2]:roster]

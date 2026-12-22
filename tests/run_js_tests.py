@@ -22,6 +22,18 @@ JS = ROOT / "site" / "static" / "js"
 ANANTA = ROOT / "data" / "games" / "ananta"
 WEAPONS = json.loads((ANANTA / "weapons_sample.json").read_text(encoding="utf-8"))
 
+# 074-E(#125)로 운영 데이터의 SILVERPALACE1214 가 EXPIRED 로 강등된 뒤에도, 쿠폰 노출을
+# 전제하는 검사에서만 만료 전 상태의 테스트 픽스처를 주입합니다(운영 데이터·만료 기준 불변).
+# 실제 데이터에 코드가 있으면 아무것도 하지 않습니다.
+SILVER_FIXTURE_JS = (
+    ';(function () { var api = window.NEXA_CODES;'
+    ' if (!api || !Array.isArray(api.active)) return;'
+    ' if (!api.active.some(function (c) { return c.code === "SILVERPALACE1214"; }))'
+    ' api.active.push({g: "silver", label: "실버 팰리스", code: "SILVERPALACE1214",'
+    ' reward: "리액터 결정 1,600 · 온스 30,000", s: "official",'
+    ' expireAt: "2026-12-22T00:59", ends: "2026-12-22T00:59"}); })();'
+)
+
 PRELUDE = r"""
 var __registry = {};
 var __handlers = {};
@@ -2356,6 +2368,8 @@ def run_hub_scroll_restoration() -> int:
         function closeModal() {{ state.modal = null; }}
         function renderPlanSum() {{}}
         function ensureHubImages() {{}} // 047-C: ARC 허브 이미지 지연 로드 스텁
+        function applyHero() {{}} // 074-A: LoL 탭별 헤더 교체 스텁(헤더 DOM은 이 검증 범위 밖)
+        function loadRoster() {{}} // 074-B: LoL 전체 챔피언 로드 스텁
         ''')
         ctx.eval(fn_src)
         if mode == "lol":
@@ -3813,7 +3827,7 @@ def run_guide_hubs_060d() -> int:
 
 
 def run_lol_hub_052a() -> int:
-    """052-A LoL 허브: 포지션·티어 필터/정렬 공유, 상세 룬·카운터, 딥링크, 솔로·증강 연계."""
+    """052-A LoL 허브: 역할·티어 필터/정렬 공유, 상세 룬·카운터, 딥링크, 솔로·증강 연계. (074-B 증바람 포지션 제거·전체 챔피언 목록)"""
     problems: list[str] = []
     lol_html = (ROOT / "site" / "extra" / "lol" / "index.html").read_text(encoding="utf-8")
     m_data = re.search(r'<script id="lol-data" type="application/json">(.*?)</script>', lol_html, re.S)
@@ -3827,19 +3841,27 @@ def run_lol_hub_052a() -> int:
     if len(data["champs"]) != 24:
         problems.append("052-A 챔피언 24명 유지 실패(067-A 확장)")
     for c in data["champs"]:
-        if not c.get("positions") or not (c.get("runes") or {}).get("key") or not c.get("summoners"):
-            problems.append(f"052-A {c['id']} 포지션/룬/소환사 주문 누락")
+        if not (c.get("runes") or {}).get("key") or not c.get("summoners"):
+            problems.append(f"052-A {c['id']} 룬/소환사 주문 누락")
         for kind in ("hard", "easy"):
             rows = (c.get("counters") or {}).get(kind) or []
             if len(rows) != 3 or any(r["id"] not in ids or r["id"] == c["id"] or not r.get("why") for r in rows):
                 problems.append(f"052-A {c['id']} 카운터 {kind} 3종·근거 이상")
-    for needle in ('id="pos-filters"', 'id="tier-filters"', 'id="filter-reset"',
+    for needle in ('id="role-filters"', 'id="tier-filters"', 'id="filter-reset"',
+                   'id="b074-all-grid"', 'data-074b="all-champs"',
                    'id="aug-cat-filters"', 'id="aug-sort"', 'id="solo-q"', 'id="solo-sort"',
                    "function filteredChamps", "function counterRowsHtml", "function useAugInCompare",
                    "function currentHash", "min-height: 44px", ".cp-item { width: 44px; height: 44px; }",
                    "실경기 승률·표본 아님"):
         if needle not in lol_html:
             problems.append(f"052-A LoL 허브 누락: {needle}")
+    # 074-B: 증바람 포지션 표/필터·선픽 카드·'보정 미확인' 화면 표기 제거 (솔로 포지션은 유지)
+    for gone in ('id="pos-filters"', 'id="b070-matrix"', "포지션 × 티어", "선픽 안전",
+                 ">보정 미확인<", "챔피언 · 포지션"):
+        if gone in lol_html:
+            problems.append(f"074-B 증바람 잔존 표기: {gone}")
+    if 'data-solo-pos="top"' not in lol_html:
+        problems.append("074-B 솔로 포지션 필터가 사라짐")
 
     mock = r"""
     function __mkEl(id) {
@@ -3891,13 +3913,13 @@ def run_lol_hub_052a() -> int:
     rows = ctx.eval("document.getElementById('tier-rows').innerHTML")
     if grid.count('class="cp-btn"') != 24 or rows.count('class="row"') != 24:
         problems.append("052-A 기본 그리드/티어표 24명 표시 실패(067-A 확장)")
-    ctx.eval("setPos('미드');")
+    ctx.eval("setRole('메이지');")
     grid = ctx.eval("document.getElementById('champ-grid').innerHTML")
     rows = ctx.eval("document.getElementById('tier-rows').innerHTML")
-    if grid.count('class="cp-btn"') != 11 or rows.count('class="row"') != 11:
-        problems.append(f"052-A 미드 필터 그리드/티어표 공유 실패({grid.count(chr(34)+'cp-btn')}/{rows.count(chr(34)+'row')})")
-    if ctx.eval("location.hash") != "#tab-mayhem/pos-mid":
-        problems.append(f"052-A 포지션 딥링크 해시 이상: {ctx.eval('location.hash')}")
+    if grid.count('class="cp-btn"') != 7 or rows.count('class="row"') != 7:
+        problems.append(f"052-A 메이지 역할 필터 그리드/티어표 공유 실패({grid.count(chr(34)+'cp-btn')}/{rows.count(chr(34)+'row')})")
+    if ctx.eval("location.hash") != "#tab-mayhem/role-mage":
+        problems.append(f"052-A 역할 딥링크 해시 이상: {ctx.eval('location.hash')}")
     ctx.eval("resetFilters(); setTierF('S+');")
     if ctx.eval("document.getElementById('tier-rows').innerHTML").count('class="row"') != 5:
         problems.append("052-A S+ 티어 필터 5명 표시 실패(067-A 확장)")
@@ -3910,7 +3932,7 @@ def run_lol_hub_052a() -> int:
     ctx.eval("resetFilters(); openModal('Ashe', null);")
     modal = ctx.eval("document.getElementById('modal-box').innerHTML")
     for needle in ("추천 룬", "치명적 속도", "카운터", "상대하기 어려운 챔피언",
-                   'data-counter-champ="Malphite"', 'data-sec="counter"', "원딜 · 서폿"):
+                   'data-counter-champ="Malphite"', 'data-sec="counter"', "서리 궁수 · 원딜"):
         if needle not in modal:
             problems.append(f"052-A 애쉬 상세 누락: {needle}")
     if ctx.eval("location.hash") != "#champ=ashe":
@@ -3933,9 +3955,12 @@ def run_lol_hub_052a() -> int:
     if "분류 피해량" not in aug_count or aug_count.startswith("83종"):
         problems.append(f"052-A 증강 분류 필터 실패: {aug_count}")
 
-    deep = make_ctx("#tab-mayhem/pos-mid/tier-s")
+    deep = make_ctx("#tab-mayhem/role-mage/tier-s")
     if deep.eval("document.getElementById('tier-rows').innerHTML").count('class="row"') != 6:
-        problems.append("052-A 딥링크 진입(미드·S티어 6명) 실패(067-A 확장)")
+        problems.append("052-A 딥링크 진입(메이지·S티어 6명) 실패(067-A 확장)")
+    legacy = make_ctx("#tab-mayhem/pos-mid")
+    if legacy.eval("document.getElementById('tier-rows').innerHTML").count('class="row"') != 24:
+        problems.append("074-B 옛 pos- 딥링크가 무시되지 않음")
     deep2 = make_ctx("#champ=ashe/build-jewel/sec-counter")
     if "보석 건틀릿 · 치명 W 포킹" not in deep2.eval("document.getElementById('modal-box').innerHTML"):
         problems.append("052-A 챔피언 빌드 딥링크 진입 실패")
@@ -3981,7 +4006,19 @@ def run_oneflow_068e() -> int:
         problems.append(f"068-E favCountAll 오류: {c.eval('NEXA_ONEFLOW.favCountAll()')}")
 
     # 오늘 마감 쿠폰: 2026-12-21 16:50 KST 기준 실버 SILVERPALACE1214 (12-22 00:59, 24시간 안)
+    # 074-E: auto_refresh 가 만료 후 이 코드를 EXPIRED 로 강등하면 실제 데이터에서
+    # 사라져 고정 시각 단언이 깨진다(2026-12-22 첫 예약 실행 Validate 실패 원인).
+    # 실제 데이터에 없을 때만 같은 만료 시각의 픽스처를 주입해 경계 검증을 유지한다.
+    def ensure_silver_fixture(ctx) -> None:
+        ctx.eval(
+            'if (!NEXA_CODES.active.some(function (c) { return c.code === "SILVERPALACE1214"; })) '
+            'NEXA_CODES.active.push({g:"silver",label:"실버 팰리스",code:"SILVERPALACE1214",'
+            'reward:"리액터 결정 1,600",s:"official",expireAt:"2026-12-22T00:59",'
+            'ends:"2026-12-22T00:59"});'
+        )
+
     c2 = make_of_ctx({"nexa:favs:v1": json.dumps([{"slug": "silver-palace"}, {"slug": "genshin"}, {"slug": "wuwa"}])})
+    ensure_silver_fixture(c2)
     c2.eval('var NOW = new Date("2026-12-21T16:50:00+09:00"); var CP = NEXA_ONEFLOW.todayCoupons(NOW);')
     coupons = json.loads(c2.eval("JSON.stringify(CP.map(function(x){return {code:x.code.code,g:x.code.g,slug:x.slug,left:x.left,when:x.when,status:x.status};}))"))
     if len(coupons) != 1 or coupons[0]["code"] != "SILVERPALACE1214" or coupons[0]["slug"] != "silver-palace":
@@ -3992,6 +4029,7 @@ def run_oneflow_068e() -> int:
         problems.append("068-E 즐겨찾기 게임이 아닌 쿠폰이 포함됨")
     used_silver = json.dumps({"silver:SILVERPALACE1214": True})
     c_used = make_of_ctx({"nexa:favs:v1": json.dumps([{"slug": "silver-palace"}]), "nexa:codes:used": used_silver})
+    ensure_silver_fixture(c_used)
     if c_used.eval('NEXA_ONEFLOW.todayCoupons(new Date("2026-12-21T16:50:00+09:00")).length') != 0:
         problems.append("068-E 사용 완료(nexa:codes:used) 쿠폰이 목록에 남음")
     # 경계: 23:59 에는 여전히 오늘(24시간 안) / 만료 정각(00:59)과 그 뒤에는 빠짐 / 전날은 아직 아님
@@ -4003,6 +4041,7 @@ def run_oneflow_068e() -> int:
         problems.append("068-E 24시간 밖 쿠폰이 포함됨")
     # 공식 확인(official_active)만 — verify/미검증 코드는 제외
     c_verify = make_of_ctx({"nexa:favs:v1": json.dumps([{"slug": "silver-palace"}])})
+    ensure_silver_fixture(c_verify)
     c_verify.eval('''
       NEXA_CODES.active.push({g:"silver",label:"실버",code:"VERIFYTEST1",reward:"x",s:"official",verify:true,expireAt:"2026-12-21T23:00"});
       NEXA_CODES.active.push({g:"silver",label:"실버",code:"REPORTEDTEST2",reward:"x",s:"reported",expireAt:"2026-12-21T23:00"});
@@ -4175,6 +4214,7 @@ def run_oneflow_068e() -> int:
         }};
         ''')
         ctx.eval(shared_src)
+        ctx.eval(SILVER_FIXTURE_JS)
         ctx.eval(of_src)
         ctx.eval(feed_src)
         return ctx
@@ -4229,6 +4269,8 @@ def run_oneflow_068e() -> int:
         problems.append("068-E feed 안 읽은 것만 보기 토글이 깨짐")
     # 오늘 핵심 쿠폰/패치가 feed 화면에 그려짐 (즐겨찾기 silver-palace 포함)
     # #123 리뷰 반영: 테스트 시계를 고정해 만료 직전 노출과 정각 이후 제거를 각각 검증합니다.
+    # 074-E: 운영 데이터의 실버 코드 만료(EXPIRED)와 무관하게 검사하려면 make_feed_ctx 의
+    # SILVER_FIXTURE_JS 가 만료 전 픽스처를 주입합니다.
     favs_feed = {"nexa:favs:v1": json.dumps([{"slug": "silver-palace"}, {"slug": "wuwa"}]), "nexa:feed:scope:v1": "all"}
     # 만료 1초 전(2026-12-22 00:58:59 KST) — 실버 쿠폰 노출 + 명조 4.0 임박 패치 노출
     f4 = make_feed_ctx(favs_feed, "2026-12-22T00:58:59+09:00")
@@ -4511,6 +4553,7 @@ def run_global_oneflow_070e() -> int:
         }};
         ''')
         ctx.eval(shared_src)
+        ctx.eval(SILVER_FIXTURE_JS)
         ctx.eval(of_src)
         return ctx
 

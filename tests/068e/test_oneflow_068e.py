@@ -44,6 +44,28 @@ def freeze_clock(pg) -> None:
     pg.clock.install(time=AT)
     pg.clock.pause_at(AT)
 
+
+def silver_pre_expiry_route(ctx) -> None:
+    """074-E(#125)로 운영 데이터의 SILVERPALACE1214 가 EXPIRED 로 강등된 뒤에도,
+    쿠폰 노출을 전제하는 이 브라우저 검사에서만 만료 전 테스트 데이터를 주입합니다.
+    운영 데이터 파일과 만료 기준은 그대로 두고, 테스트 브라우저가 받는 응답만 바꿉니다."""
+    def handler(route):
+        resp = route.fetch()
+        lines = resp.text().split("\n")
+        entry = None
+        for i, line in enumerate(lines):
+            if '"code": "SILVERPALACE1214"' in line and '"s": "dead"' in line:
+                entry = lines.pop(i)
+                break
+        if entry is not None:
+            entry = entry.replace('"s": "dead"', '"s": "official"', 1)
+            for i, line in enumerate(lines):
+                if line.strip().startswith("var ACTIVE = ["):
+                    lines.insert(i + 1, entry)
+                    break
+        route.fulfill(response=resp, body="\n".join(lines))
+    ctx.route("**/assets/js/nexa-shared-data.js*", handler)
+
 CONTRAST_JS = r"""() => {
   function parseRGB(s){ const m=s.match(/rgba?\(([^)]+)\)/); if(!m) return null; const p=m[1].split(',').map(x=>parseFloat(x)); return {r:p[0],g:p[1],b:p[2],a:p.length>3?p[3]:1}; }
   function lum(c){ const f=(v)=>{v/=255; return v<=0.03928? v/12.92 : Math.pow((v+0.055)/1.055,2.4);}; return 0.2126*f(c.r)+0.7152*f(c.g)+0.0722*f(c.b); }
@@ -112,6 +134,7 @@ def main() -> int:
 
     def new_page(browser, page: str, theme: str, w: int, h: int, favs: str | None = FAVS, extra: dict | None = None):
         ctx = browser.new_context(viewport={"width": w, "height": h})
+        silver_pre_expiry_route(ctx)
         items = {"nexa:favs:v1": favs} if favs is not None else {}
         items[THEME_KEYS[page]] = theme
         if extra:
@@ -331,6 +354,7 @@ def main() -> int:
 
             # ============================================================ 5. 탭 간 실시간 동기화
             ctx = browser.new_context(viewport={"width": 390, "height": 844})
+            silver_pre_expiry_route(ctx)
             ctx.add_init_script("(() => { localStorage.setItem('nexa:favs:v1', %s); localStorage.setItem('nexa:codes:used','{}'); localStorage.setItem('nexa:cal:theme','light'); localStorage.setItem('nexa:feed:theme','light'); localStorage.setItem('nexa:my:theme','light'); })()" % json.dumps(FAVS_SMALL))
             pa = ctx.new_page(); freeze_clock(pa); pa.goto(f"{base}/calendar/", wait_until="networkidle")
             pb = ctx.new_page(); freeze_clock(pb); pb.goto(f"{base}/feed/", wait_until="networkidle")

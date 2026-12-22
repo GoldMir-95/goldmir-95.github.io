@@ -728,12 +728,26 @@ def check_seo_071f() -> None:
     png_dims: dict[str, tuple[int, int] | None] = {}
 
     def dims_of(url: str) -> tuple[int, int] | None:
+        # 073-F: 타이틀별 카드는 JPEG(사진 PNG 는 3배 무거움)라 둘 다 읽습니다.
         rel = strip_base(url[len(ORIGIN):]) if url.startswith(ORIGIN) else ""
         if rel not in png_dims:
             path = DIST / rel.lstrip("/")
-            data = path.read_bytes()[:24] if path.exists() else b""
-            png_dims[rel] = (struct.unpack(">II", data[16:24])
-                             if data[:8] == b"\x89PNG\r\n\x1a\n" else None)
+            data = path.read_bytes() if path.exists() else b""
+            dims = None
+            if data[:8] == b"\x89PNG\r\n\x1a\n" and len(data) >= 24:
+                dims = struct.unpack(">II", data[16:24])
+            elif data[:2] == b"\xff\xd8":  # JPEG SOF0/SOF2
+                pos = 2
+                while pos + 9 < len(data):
+                    if data[pos] != 0xFF:
+                        break
+                    marker = data[pos + 1]
+                    if marker in (0xC0, 0xC2):
+                        height, width = struct.unpack(">HH", data[pos + 5:pos + 9])
+                        dims = (width, height)
+                        break
+                    pos += 2 + struct.unpack(">H", data[pos + 2:pos + 4])[0]
+            png_dims[rel] = dims
         return png_dims[rel]
 
     for path in sorted(DIST.rglob("*.html")):
@@ -763,7 +777,7 @@ def check_seo_071f() -> None:
         if og_m:
             dims = dims_of(og_m.group(1))
             if dims is None:
-                errors.append(f"{rel}: og:image 파일 없음/PNG 아님 → "
+                errors.append(f"{rel}: og:image 파일 없음/이미지 아님 → "
                               f"{og_m.group(1)} (071-F)")
             else:
                 for label, actual in (("og:image:width", dims[0]),
@@ -771,7 +785,7 @@ def check_seo_071f() -> None:
                     m = re.search(rf'<meta property="{label}" content="(\d+)"', raw)
                     if m and int(m.group(1)) != actual:
                         errors.append(f"{rel}: {label} 선언 {m.group(1)} ≠ "
-                                      f"실제 PNG {actual} (071-F)")
+                                      f"실제 이미지 {actual} (071-F)")
         canonical_m = re.search(r'<link rel="canonical" href="([^"]+)"', raw)
         canonical = canonical_m.group(1) if canonical_m else ""
         if "/guides/" in canonical and not canonical.rstrip("/").endswith("/guides"):
@@ -841,6 +855,82 @@ def check_feed() -> None:
     if pub_dates != sorted(pub_dates, reverse=True):
         errors.append("feed.xml: item이 최신순이 아님 (066-G)")
 
+    # 073-F: 언어별 피드 — 파일·언어·self 주소·가이드 링크 언어가 맞아야 합니다.
+    html_langs = {"ko": "ko", "en": "en", "zh-Hant": "zh-Hant"}
+    for lang in LANGS:
+        rel = f"{SLUGS[lang]}/feed.xml"
+        lang_path = DIST / rel
+        if not lang_path.exists():
+            errors.append(f"{rel} 없음 (073-F)")
+            continue
+        try:
+            lang_tree = ElementTree.parse(lang_path)
+        except ElementTree.ParseError as exc:
+            errors.append(f"{rel} 파싱 오류: {exc} (073-F)")
+            continue
+        channel = lang_tree.getroot().find("./channel")
+        if channel is None:
+            errors.append(f"{rel}: channel 없음 (073-F)")
+            continue
+        if (channel.findtext("language") or "").strip() != html_langs.get(lang, lang):
+            errors.append(f"{rel}: language 가 {lang} 이 아님 (073-F)")
+        self_link = channel.find("./atom:link[@rel='self']", atom)
+        expected_self = f"{ORIGIN}{BASE}/{rel}"
+        if self_link is None or self_link.get("href") != expected_self:
+            errors.append(f"{rel}: atom:link self 가 {expected_self} 가 아님 (073-F)")
+        lang_items = channel.findall("./item")
+        if not lang_items:
+            errors.append(f"{rel}: item 이 없음 (073-F)")
+        for item in lang_items:
+            link = (item.findtext("link") or "").strip()
+            if "/guides/" in link and f"/{SLUGS[lang]}/guides/" not in link:
+                errors.append(f"{rel}: 가이드 링크 언어가 다름 → {link} (073-F)")
+                break
+
+
+def check_seo_073f(site: "builder.Site") -> None:
+    """073-F: 타이틀별 OG 카드·언어별 RSS 발견 링크·404 복구 동선 가드."""
+    def og_of(rel: str) -> str:
+        path = DIST / rel
+        if not path.exists():
+            return ""
+        match = re.search(r'<meta property="og:image" content="([^"]+)"', read(path))
+        return match.group(1) if match else ""
+
+    for slug in builder.EXTRA_APPS:
+        expected = site.og_image_url(slug)
+        if og_of(f"{slug}/index.html") != expected:
+            errors.append(f"{slug}/index.html: og:image 가 타이틀 카드가 아님 (073-F)")
+    for game in site.games:
+        for lang in LANGS:
+            rel = site.html_rel(site.url(lang, game, "home"))
+            if og_of(rel) != site.og_image_url(game.slug):
+                errors.append(f"{rel}: og:image 가 타이틀 카드가 아님 (073-F)")
+    for guide in site.guides:
+        slug = site.guide_game_slug(guide) or ""
+        expected = site.og_image_url(slug)
+        for lang in LANGS:
+            rel = site.html_rel(site.guide_url(lang, guide))
+            if og_of(rel) != expected:
+                errors.append(f"{rel}: og:image 가 가이드 게임 카드가 아님 (073-F)")
+                break
+    for lang in LANGS:
+        rel = site.html_rel(site.url(lang, None, "hub"))
+        raw = read(DIST / rel)
+        if og_of(rel) != site.og_image_url():
+            errors.append(f"{rel}: 허브 og:image 는 공용 이미지여야 함 (073-F)")
+        if f'href="{site.rss_url(lang)}"' not in raw:
+            errors.append(f"{rel}: RSS 발견 링크가 언어판이 아님 (073-F)")
+        if raw.count('fetchpriority="high"') != 1:
+            errors.append(f"{rel}: fetchpriority=high 가 1개가 아님 (073-F)")
+    notfound = read(DIST / "404.html") if (DIST / "404.html").exists() else ""
+    for slug in ("lol", "tft", "pokemon", "codes"):
+        if f'href="{site.extra_app_href(slug)}"' not in notfound:
+            errors.append(f"404.html: 인기 허브 링크 없음 → {slug} (073-F)")
+    for lang in LANGS:
+        if f'data-notfound-lang="{lang}"' not in notfound:
+            errors.append(f"404.html: {lang} 블록 없음 (073-F)")
+
 
 def check_manifest() -> None:
     """070-F: manifest.webmanifest — 유효 JSON, 시작 주소·아이콘이 실재."""
@@ -866,6 +956,12 @@ def check_manifest() -> None:
             errors.append(f"manifest.webmanifest: 아이콘 파일 없음 → {src} (070-F)")
         if not icon.get("sizes") or not icon.get("type"):
             errors.append(f"manifest.webmanifest: 아이콘 sizes/type 없음 → {src} (070-F)")
+    # 073-F: 설치 기준 아이콘(192/512 any + maskable)이 빠지면 회귀입니다.
+    icon_kinds = {(str(i.get("sizes")), str(i.get("purpose") or "any"))
+                  for i in data.get("icons") or []}
+    for kind in (("192x192", "any"), ("512x512", "any"), ("512x512", "maskable")):
+        if kind not in icon_kinds:
+            errors.append(f"manifest.webmanifest: {kind[0]} {kind[1]} 아이콘 없음 (073-F)")
 
 
 def check_robots_headers() -> None:
@@ -1076,8 +1172,17 @@ def check_brand_and_locale(site: "builder.Site") -> None:
     for path in DIST.rglob("*.html"):
         rel = path.relative_to(DIST).as_posix()
         raw = read(path)
-        if 'property="og:image"' in raw and og_url not in raw:
-            errors.append(f"{rel}: og:image 가 공용 이미지({og_url})가 아님")
+        og_m = re.search(r'<meta property="og:image" content="([^"]+)"', raw)
+        if og_m:
+            # 073-F: 공용 이미지 또는 등록된 타이틀의 카드만 허용합니다.
+            card_slugs = set(builder.EXTRA_APPS) | set(site.by_slug)
+            card_m = re.fullmatch(
+                re.escape(ORIGIN + BASE) + r"/assets/img/og/([a-z0-9-]+)\.jpg",
+                og_m.group(1))
+            if og_m.group(1) != og_url and not (
+                    card_m and card_m.group(1) in card_slugs):
+                errors.append(f"{rel}: og:image 가 공용 이미지/타이틀 카드가 아님"
+                              f" → {og_m.group(1)} (073-F)")
         if 'class="nx-brand"' in raw:
             if mark_url not in raw:
                 errors.append(f"{rel}: 상단 로고가 NEXA 심볼({mark_url})이 아님")
@@ -1349,6 +1454,7 @@ def main() -> int:
     check_seo_071f()
     check_feed()
     check_manifest()
+    check_seo_073f(site)
     check_robots_headers()
     check_verification_files()
     check_search_index(site)

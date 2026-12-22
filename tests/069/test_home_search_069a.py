@@ -68,7 +68,7 @@ for token in ("max-image-preview:large", "og:locale:alternate", "sitemap-image/1
               "def sitemap_image", "def fresh_section"):
     check(f"build {token}", token in build_py)
 check("sitemap image hub", site.sitemap_image("/ko/").endswith("og-default.png"))
-check("sitemap image game", site.sitemap_image("/lol/").endswith("/lol.webp"))
+check("sitemap image game", site.sitemap_image("/lol/").endswith("/og/lol.jpg"))  # 073-F 카드
 check("sitemap image guide none", site.sitemap_image("/ko/guides/x/") == "")
 extra = site.extra_social_meta(
     '<head><meta property="og:image" content="x.png">'

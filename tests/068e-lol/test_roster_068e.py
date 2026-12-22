@@ -3,7 +3,7 @@
 
 - 검색 자동완성(빈 검색어=즐겨찾기·최근 상단, 매칭 순위, 하이라이트, 키보드/IME 가드)
 - 역할+난이도+즐겨찾기만 필터 조합, 적용 중 필터 칩, 빈 결과 단계 완화
-- 카드 정보 밀도(영문명·난이도 바·공/방/마), 그리드 방향키 이동
+- 카드 정보 밀도(074-A: 아이콘+이름+역할·영문명, 지표 바는 상세에서만), 그리드 방향키 이동
 - 순수 로직은 node로 실제 실행해 검증, 068-E CSS 글자 하한 11.5px
 """
 import json
@@ -60,10 +60,11 @@ check("diff counts within role", "현재 역할 안에서 센다" in block)
 check("clearRoster resets all", "roster.diff=''; roster.favOnly=false" in block)
 
 # ---------- (3) 카드 밀도 + 그리드 키보드 ----------
-for marker in ("data-roster-card", "rd-diff", "rd-bar", "rd-apt", "rd-en",
+for marker in ("data-roster-card", "rd-diff", "rd-bar", "rd-info", "rd-role", "rd-en",
                "onRosterGridKey", 'onkeydown="onRosterGridKey(event)"',
                "window.onRosterGridKey"):
     check(f"card/grid marker {marker}", marker in lol)
+check("074-A card has no apt stats", "rd-apt" not in lol)
 check("grid cols from layout", "cards[cols].offsetTop===top" in block)
 check("personal row capped", "fav.slice(0,10)" in block)
 

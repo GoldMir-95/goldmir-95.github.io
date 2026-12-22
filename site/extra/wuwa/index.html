@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>명조 공략 | 공명자 61명 티어·도감·파티 빌더·역경의 탑·리딤 코드</title>
-<meta name="description" content="명조(워더링 웨이브) 3.8 공략 허브. 공명자 61명(방랑자 4속성 포함)의 속성·역할·등급과 티어, 추천 무기·에코 세트·주옵/부옵, 역경의 탑 3인 파티 빌더, 일일·주간 루틴 체크, 활성 리딤 코드와 웨이브플레이트 240 계산을 한 페이지에." />
+<meta name="description" content="명조(워더링 웨이브) 4.0 개막 공략 허브(티어 3.8 기준). 공명자 61명(방랑자 4속성 포함)의 속성·역할·등급과 티어, 추천 무기·에코 세트·주옵/부옵, 역경의 탑 3인 파티 빌더, 일일·주간 루틴 체크, 활성 리딤 코드와 웨이브플레이트 240 계산을 한 페이지에." />
 <!-- NEXA 애드센스 -->
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5619557886268899" crossorigin="anonymous"></script>
 <link rel="canonical" href="{{ORIGIN}}{{BASE}}/wuwa/">
@@ -14,7 +14,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="NEXA">
 <meta property="og:title" content="명조 공략 | 공명자 61명 티어·도감·파티 빌더·역경의 탑·리딤 코드">
-<meta property="og:description" content="3.8 기준 공명자 61명의 티어·속성·역할 도감, 추천 무기·에코·주옵/부옵, 역경의 탑 3인 파티 빌더, 일일·주간 루틴, 리딤 코드 WUTHERINGGIFT와 웨이브플레이트 240 계산.">
+<meta property="og:description" content="4.0 개막 · 티어 3.8 기준 공명자 61명의 티어·속성·역할 도감, 추천 무기·에코·주옵/부옵, 역경의 탑 3인 파티 빌더, 일일·주간 루틴, 리딤 코드 WUTHERINGGIFT와 웨이브플레이트 240 계산.">
 <meta property="og:url" content="{{ORIGIN}}{{BASE}}/wuwa/">
 <meta property="og:image" content="{{ORIGIN}}{{BASE}}/assets/img/og.png">
 <meta property="og:image:width" content="1200">
@@ -708,11 +708,41 @@
   .d72-steps li.is-done { color: var(--text-2); background: var(--panel-2); }
   .d72-steps li.is-now { border-color: var(--gold); background: var(--gold-soft); color: var(--gold-2); }
 
+
+  /* ===== 073-D 티어표 뷰·보유 요약·상세 대안 (밝은 심플, 기존 토큰만) ===== */
+  .d73-view { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; font-size: 11.5px; color: var(--text-3); }
+  .d73-view > span { font-weight: 800; letter-spacing: .08em; }
+  .d73-owned { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px; margin-top: 12px;
+    padding: 8px 11px; border: 1px solid var(--line-2); border-radius: var(--radius-sm);
+    background: var(--panel-2); font-size: 11.5px; color: var(--text-2); min-width: 0; }
+  .d73-owned b { color: var(--text); }
+  .d73-owned .d73-miss { color: var(--gold-2); font-weight: 700; }
+  .d73-chip { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 3px 9px;
+    border-radius: 999px; border: 1px solid var(--line-2); background: var(--panel);
+    font-size: 11.5px; font-weight: 650; color: var(--text-2); cursor: pointer; }
+  .d73-chip:hover { color: var(--text); border-color: var(--gold); }
+  .d73-board { display: grid; gap: 6px; margin-top: 12px; min-width: 0; }
+  .d73-row { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 8px; align-items: start;
+    padding: 8px 10px; border: 1px solid var(--line-2); border-radius: var(--radius-sm); background: var(--panel-2); }
+  .d73-tier { font-family: var(--mono); font-size: 12px; font-weight: 800; color: var(--gold-2);
+    padding-top: 6px; text-align: center; }
+  .d73-faces { display: flex; flex-wrap: wrap; gap: 5px; min-width: 0; }
+  .d73-face { display: inline-flex; align-items: center; gap: 5px; min-height: 36px; padding: 2px 9px 2px 3px;
+    border-radius: 999px; border: 1px solid var(--line-2); background: var(--panel);
+    font-size: 11.5px; font-weight: 650; color: var(--text); cursor: pointer; max-width: 100%; }
+  .d73-face:hover { border-color: var(--gold); }
+  .d73-face .d73-star { color: var(--gold-2); font-weight: 800; }
+  .d73-note { margin: 0; font-size: 11.5px; color: var(--text-3); }
+  .d73-alt { display: flex; flex-wrap: wrap; gap: 5px; }
+  button.d73-team { padding: 2px 9px; border-radius: 999px; border: 1px solid var(--line-2);
+    background: var(--panel); font-size: 11.5px; font-weight: 700; color: var(--text-2); cursor: pointer; }
+  button.d73-team.first { color: var(--gold-2); border-color: var(--gold); background: var(--gold-soft); }
+  button.d73-team:hover { border-color: var(--gold); color: var(--text); }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
 <script src="{{BASE}}/assets/js/nexa-image-system.js?v={{BUILD_ID}}"></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"명조 공략 허브","url":"{{ORIGIN}}{{BASE}}/wuwa/","applicationCategory":"GameApplication","operatingSystem":"Web","inLanguage":"ko","description":"명조(워더링 웨이브) 3.8 공명자 61명(방랑자 4속성 포함) 티어·속성·역할 도감, 추천 무기·에코·주옵/부옵, 역경의 탑 3인 파티 빌더, 일일·주간 루틴 체크, 리딤 코드와 웨이브플레이트 계산을 한 페이지에 모은 공략 허브","isPartOf":{"@type":"WebSite","name":"NEXA","url":"{{ORIGIN}}{{BASE}}/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"NEXA","item":"{{ORIGIN}}{{BASE}}/"},{"@type":"ListItem","position":2,"name":"명조 공략","item":"{{ORIGIN}}{{BASE}}/wuwa/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"명조 4.0 업데이트 점검과 개막은 언제인가요?","acceptedAnswer":{"@type":"Answer","text":"3.8 2페이즈 픽업(양양·현령, 수수, 히유키)은 2026년 12월 21일 12:59(KST)에 종료됐습니다. 4.0 「저물어 가는 고향, 아물지 않은 상처」 업데이트 점검은 12월 22일 05:00~12:00(KST)이고, 점검 종료 후 개막합니다. 전반 픽업은 안나(용융·증폭기), 후반은 루시엘(회절·권총) 예정입니다. 점검 보상은 별의 소리 300·결정 용제 2로, 12월 22일 05:00 전에 캐릭터를 만들고 우편을 해금한 계정이 대상입니다."}},{"@type":"Question","name":"명조 웨이브플레이트 상한과 회복 속도는?","acceptedAnswer":{"@type":"Answer","text":"상한은 240이고 6분에 1씩 회복해 0에서 가득까지 24시간이 걸립니다. 상한에 도달하면 웨이브플레이트 결정이 12분에 1개씩 최대 480까지 쌓이고, 결정은 웨이브플레이트와 1:1로 교환합니다."}},{"@type":"Question","name":"명조 리딤 코드는 무엇이 살아 있나요?","acceptedAnswer":{"@type":"Answer","text":"2026년 12월 21일 확인 기준 상시 코드 WUTHERINGGIFT만 유효합니다. 4.0 특별 방송 코드 NEWFEDERATION·CHAPTEROFTHEYEAR·MECHREADY는 2026년 12월 13일(PT)에 만료됐습니다."}},{"@type":"Question","name":"역경의 탑은 언제 초기화되나요?","acceptedAnswer":{"@type":"Answer","text":"심경 구역(잔향·울림·심연의 탑)은 4주마다 초기화되고, 다음 초기화는 2027년 1월 4일입니다. 스테이블·실험·오버드라이브 구역 보상은 1회성입니다."}}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"명조 공략 허브","url":"{{ORIGIN}}{{BASE}}/wuwa/","applicationCategory":"GameApplication","operatingSystem":"Web","inLanguage":"ko","description":"명조(워더링 웨이브) 4.0 개막 · 티어 3.8 기준 공명자 61명(방랑자 4속성 포함) 티어·속성·역할 도감, 추천 무기·에코·주옵/부옵, 역경의 탑 3인 파티 빌더, 일일·주간 루틴 체크, 리딤 코드와 웨이브플레이트 계산을 한 페이지에 모은 공략 허브","isPartOf":{"@type":"WebSite","name":"NEXA","url":"{{ORIGIN}}{{BASE}}/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"NEXA","item":"{{ORIGIN}}{{BASE}}/"},{"@type":"ListItem","position":2,"name":"명조 공략","item":"{{ORIGIN}}{{BASE}}/wuwa/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"명조 4.0 업데이트 점검과 개막은 언제인가요?","acceptedAnswer":{"@type":"Answer","text":"3.8 2페이즈 픽업(양양·현령, 수수, 히유키)은 2026년 12월 21일 12:59(KST)에 종료됐습니다. 4.0 「저물어 가는 고향, 아물지 않은 상처」 업데이트 점검은 12월 22일 05:00~12:00(KST)이고, 점검 종료 후 개막합니다. 전반 픽업은 안나(용융·증폭기), 후반은 루시엘(회절·권총) 예정입니다. 점검 보상은 별의 소리 300·결정 용제 2로, 12월 22일 05:00 전에 캐릭터를 만들고 우편을 해금한 계정이 대상입니다."}},{"@type":"Question","name":"명조 웨이브플레이트 상한과 회복 속도는?","acceptedAnswer":{"@type":"Answer","text":"상한은 240이고 6분에 1씩 회복해 0에서 가득까지 24시간이 걸립니다. 상한에 도달하면 웨이브플레이트 결정이 12분에 1개씩 최대 480까지 쌓이고, 결정은 웨이브플레이트와 1:1로 교환합니다."}},{"@type":"Question","name":"명조 리딤 코드는 무엇이 살아 있나요?","acceptedAnswer":{"@type":"Answer","text":"2026년 12월 21일 확인 기준 상시 코드 WUTHERINGGIFT만 유효합니다. 4.0 특별 방송 코드 NEWFEDERATION·CHAPTEROFTHEYEAR·MECHREADY는 2026년 12월 13일(PT)에 만료됐습니다."}},{"@type":"Question","name":"역경의 탑은 언제 초기화되나요?","acceptedAnswer":{"@type":"Answer","text":"심경 구역(잔향·울림·심연의 탑)은 4주마다 초기화되고, 다음 초기화는 2027년 1월 4일입니다. 스테이블·실험·오버드라이브 구역 보상은 1회성입니다."}}]}]}</script>
 </head>
 <body>
 
@@ -755,7 +785,7 @@
     </a>
     {{NAV}}
     <div class="nx-utils">
-      <span class="nx-chip nx-chip--data">VER 3.8 기준</span>
+      <span class="nx-chip nx-chip--data">VER 4.0 개막 · 티어 3.8 기준</span>
       <button type="button" class="nx-icon-btn nx-nav-toggle" data-nx-nav-toggle
               aria-expanded="false" aria-controls="nx-games" aria-label="메뉴"><span aria-hidden="true"></span></button>
       <button type="button" class="nx-icon-btn" id="btn-theme-toggle" onclick="toggleTheme()" aria-label="어두운 테마로 전환">
@@ -876,12 +906,15 @@
               <div class="wu-frow" id="filter-rarity">
                 <span class="wu-flabel">등급</span>
               </div>
+              <div class="wu-frow" id="filter-wp" data-073d="wp">
+                <span class="wu-flabel">무기</span>
+              </div>
             </div>
 
             <div class="d69-applied" id="applied-069" data-069d="applied" tabindex="-1" hidden></div>
             <p class="d69-filter-note">칩 숫자는 검색어와 다른 조건을 유지했을 때 그 조건을 골랐을 때의 결과 수입니다.</p>
-            <div class="d66-tools" data-066d="tools"><div class="d66-sort" role="group" aria-label="캐릭터 정렬"><span>정렬</span><button type="button" class="d66-chip" data-sort="tier" aria-pressed="false" onclick="setRosterSort('tier')">티어순</button><button type="button" class="d66-chip" data-sort="name" aria-pressed="false" onclick="setRosterSort('name')">이름순</button><button type="button" class="d66-chip" data-sort="ver" aria-pressed="false" onclick="setRosterSort('ver')">최신순</button><button type="button" class="d66-chip" data-sort="rarity" aria-pressed="false" onclick="setRosterSort('rarity')">등급순</button></div><div class="d66-recent" id="recent-strip" hidden></div><div class="d66-compare" id="compare-panel" hidden></div></div>
-            <div class="wu-grid" id="roster-grid" style="margin-top:12px"></div>
+            <div class="d66-tools" data-066d="tools"><div class="d66-sort" role="group" aria-label="캐릭터 정렬"><span>정렬</span><button type="button" class="d66-chip" data-sort="tier" aria-pressed="false" onclick="setRosterSort('tier')">티어순</button><button type="button" class="d66-chip" data-sort="name" aria-pressed="false" onclick="setRosterSort('name')">이름순</button><button type="button" class="d66-chip" data-sort="ver" aria-pressed="false" onclick="setRosterSort('ver')">최신순</button><button type="button" class="d66-chip" data-sort="rarity" aria-pressed="false" onclick="setRosterSort('rarity')">등급순</button></div><div class="d73-view" role="group" aria-label="보기 방식"><span>보기</span><button type="button" class="d66-chip" data-view="card" aria-pressed="true" onclick="setRosterView073('card')">카드</button><button type="button" class="d66-chip" data-view="tier" aria-pressed="false" onclick="setRosterView073('tier')">티어표</button></div><div class="d66-recent" id="recent-strip" hidden></div><div class="d66-compare" id="compare-panel" hidden></div></div>
+            <div class="d73-owned" id="owned-summary-073" data-073d="owned"></div><div class="d73-board" id="tier-board-073" data-073d="tierboard" hidden></div><div class="wu-grid" id="roster-grid" style="margin-top:12px"></div>
             <div class="wu-empty" id="roster-empty" data-069d="empty" role="status" aria-live="polite" hidden>
               <p id="roster-empty-msg">조건에 맞는 공명자가 없습니다.</p>
               <p class="d69-empty-conds" id="roster-empty-conds"></p>
@@ -1737,7 +1770,7 @@
   };
 
   /* -------------------------------------------------------------- 도감 렌더 */
-  var state = { q: "", el: "all", role: "all", tier: "all", rar: "all", ownedOnly: false, sort: "tier" };
+  var state = { q: "", el: "all", role: "all", tier: "all", rar: "all", wp: "all", ownedOnly: false, sort: "tier" };
 
   function renderFilterChips() {
     var elBox = document.getElementById("filter-el");
@@ -1783,7 +1816,7 @@
   window.setFilter = function (key, val) {
     state[key] = val;
     var attr = key === "rar" ? "rar" : key;
-    var box = document.getElementById(key === "el" ? "filter-el" : key === "role" ? "filter-role" : key === "tier" ? "filter-tier" : "filter-rarity");
+    var box = document.getElementById(key === "el" ? "filter-el" : key === "role" ? "filter-role" : key === "tier" ? "filter-tier" : key === "wp" ? "filter-wp" : "filter-rarity");
     var chips = box.querySelectorAll(".wu-chip");
     for (var i = 0; i < chips.length; i++) {
       chips[i].classList.toggle("active", chips[i].getAttribute("data-" + attr) === val);
@@ -1792,7 +1825,7 @@
   };
 
   window.resetRoster = function () {
-    state = { q: "", el: "all", role: "all", tier: "all", rar: "all", ownedOnly: false, sort: "tier" };
+    state = { q: "", el: "all", role: "all", tier: "all", rar: "all", wp: "all", ownedOnly: false, sort: "tier" };
     document.getElementById("roster-q").value = "";
     document.getElementById("roster-clear").hidden = true;
     renderFilterChips();
@@ -1823,6 +1856,7 @@
     if (exceptKey !== "role" && state.role !== "all" && c.role !== state.role) return false;
     if (exceptKey !== "tier" && state.tier !== "all" && c.tier !== state.tier) return false;
     if (exceptKey !== "rar" && state.rar !== "all" && String(c.r) !== state.rar) return false;
+    if (exceptKey !== "wp" && state.wp && state.wp !== "all" && c.wp !== state.wp) return false;
     if (state.ownedOnly && !ownedSet[c.id]) return false;
     return matches(c, state.q);
   }
@@ -1835,7 +1869,7 @@
     }).length;
   }
   function updateFilterCounts069() {
-    var boxes = { el: "filter-el", role: "filter-role", tier: "filter-tier", rar: "filter-rarity" };
+    var boxes = { el: "filter-el", role: "filter-role", tier: "filter-tier", rar: "filter-rarity", wp: "filter-wp" };
     Object.keys(boxes).forEach(function (key) {
       var box = document.getElementById(boxes[key]);
       if (!box) return;
@@ -1858,6 +1892,7 @@
     if (state.role !== "all") out.push({ key: "role", label: "역할 " + (ROLE[state.role] ? ROLE[state.role].ko : state.role) });
     if (state.tier !== "all") out.push({ key: "tier", label: "티어 " + (state.tier === "NEW" ? "4.0 예정" : state.tier) });
     if (state.rar !== "all") out.push({ key: "rar", label: "등급 " + state.rar + "성" });
+    if (state.wp && state.wp !== "all") out.push({ key: "wp", label: "무기 " + ((typeof WP !== "undefined" && WP[state.wp]) || state.wp) });
     if (state.ownedOnly) out.push({ key: "ownedOnly", label: "보유만" });
     return out;
   }
@@ -2050,12 +2085,139 @@
   });
   /* ===== /066-D ===== */
 
+
+  /* ===== 073-D 티어표 뷰·보유 요약·상세 대안 이동 =====
+     Prydwen 티어 행 뷰 + 같은 역할 대안, HoYoLAB 보유 현황, 위키식 상호링크를
+     기존 도감 데이터 재배열로만 구현 (새 수치·티어 없음). */
+  var view073 = (function () { var v = d66Load("view", "card"); return v === "tier" ? "tier" : "card"; })();
+  function tierRows073(list, order) {
+    return order.map(function (t) {
+      return { tier: t, chars: list.filter(function (c) { return c.tier === t; }) };
+    }).filter(function (r) { return r.chars.length > 0; });
+  }
+  function ownedSummary073(roster, owned, roleKeys) {
+    var mine = roster.filter(function (c) { return owned[c.id]; });
+    var byRole = {};
+    roleKeys.forEach(function (k) {
+      byRole[k] = mine.filter(function (c) { return c.role === k; }).length;
+    });
+    var missingTop = roster.filter(function (c) {
+      return !owned[c.id] && (c.tier === "T0" || c.tier === "T0.5");
+    });
+    return { total: roster.length, owned: mine.length, byRole: byRole, missingTop: missingTop };
+  }
+  function altChars073(roster, c, tierVal, limit) {
+    return roster.filter(function (x) { return x.id !== c.id && x.role === c.role; })
+      .sort(function (a, b) {
+        var d = (tierVal[b.tier] || 0) - (tierVal[a.tier] || 0);
+        return d !== 0 ? d : a.ko.localeCompare(b.ko, "ko");
+      }).slice(0, limit || 4);
+  }
+  function chip073(c, extra) {
+    return '<button type="button" class="d73-chip" onclick="openChar(\'' + c.id + '\')" ' +
+      'aria-label="' + esc(c.ko) + ' 상세 보기">' + esc(c.ko) + " " + c.tier + (extra || "") + "</button>";
+  }
+  function renderOwned073() {
+    var box = document.getElementById("owned-summary-073");
+    if (!box) return;
+    var s = ownedSummary073(ROSTER, ownedSet, Object.keys(ROLE));
+    if (!s.owned) {
+      box.innerHTML = "<b>내 보유</b><span>카드의 ★ 보유를 눌러 표시하면 역할 커버리지와 미보유 최상위를 여기서 봅니다.</span>";
+      return;
+    }
+    var roles = Object.keys(ROLE).map(function (k) {
+      var n = s.byRole[k] || 0;
+      return n ? ROLE[k].short + " " + n
+        : '<span class="d73-miss">' + ROLE[k].short + " 없음</span>";
+    }).join(" · ");
+    var top = s.missingTop.slice(0, 6).map(function (c) { return chip073(c); }).join("");
+    box.innerHTML = "<b>내 보유 " + s.owned + "/" + s.total + "</b><span>" + roles + "</span>" +
+      (s.missingTop.length
+        ? "<span>미보유 최상위(T0·T0.5) " + s.missingTop.length + "명</span>" + top +
+          (s.missingTop.length > 6 ? "<span>외 " + (s.missingTop.length - 6) + "명</span>" : "")
+        : "<span>미보유 최상위 없음</span>");
+  }
+  function renderTierBoard073(list) {
+    var board = document.getElementById("tier-board-073");
+    var grid = document.getElementById("roster-grid");
+    if (!board || !grid) return;
+    var on = view073 === "tier";
+    grid.hidden = on;
+    board.hidden = !(on && list.length);
+    var btns = document.querySelectorAll("[data-view]");
+    for (var i = 0; i < btns.length; i++) {
+      var sel = btns[i].getAttribute("data-view") === view073;
+      btns[i].classList.toggle("is-on", sel);
+      btns[i].setAttribute("aria-pressed", String(sel));
+    }
+    if (!on || !list.length) { board.innerHTML = ""; return; }
+    board.innerHTML = tierRows073(list, TIER_ORDER).map(function (r) {
+      return '<div class="d73-row"><span class="d73-tier">' + r.tier + "</span>" +
+        '<span class="d73-faces">' + r.chars.map(function (c) {
+          return '<button type="button" class="d73-face" onclick="openChar(\'' + c.id + '\')" ' +
+            'aria-label="' + esc(c.ko) + " " + r.tier + ' 상세 보기">' + charIcon(c, 'sm') +
+            "<span>" + esc(c.ko) + "</span>" +
+            (ownedSet[c.id] ? '<span class="d73-star" aria-label="보유">★</span>' : "") + "</button>";
+        }).join("") + "</span></div>";
+    }).join("") +
+      '<p class="d73-note">현재 필터 결과 ' + list.length + '명 · 티어 기준은 위 도감 표기와 같습니다. ★는 보유 표시입니다.</p>';
+  }
+  window.setRosterView073 = function (v) {
+    view073 = v === "tier" ? "tier" : "card";
+    d66Save("view", view073);
+    renderRoster();
+  };
+  function teamChip073(n, i) {
+    var hit = null;
+    for (var j = 0; j < ROSTER.length; j++) { if (ROSTER[j].ko === n) { hit = ROSTER[j]; break; } }
+    if (!hit) return '<span class="' + (i === 0 ? "first" : "") + '">' + esc(n) + "</span>";
+    return '<button type="button" class="d73-team' + (i === 0 ? " first" : "") +
+      '" onclick="openChar(\'' + hit.id + '\')" aria-label="' + esc(n) + ' 상세 보기">' + esc(n) + "</button>";
+  }
+  function altBlock073(c) {
+    var alts = altChars073(ROSTER, c, TIER_VAL, 4);
+    if (!alts.length) return "";
+    return '<div class="wu-block" data-073d="alt"><h3>같은 역할 대안</h3><div class="d73-alt">' +
+      alts.map(function (x) { return chip073(x, ownedSet[x.id] ? " ★" : ""); }).join("") +
+      '</div><p style="margin-top:6px"><span class="wu-k">' + ROLE[c.role].ko +
+      " 중 티어 상위 순입니다. 눌러서 바로 비교하세요.</span></p></div>";
+  }
+  function render073(list) { renderWp073(); renderOwned073(); renderTierBoard073(list); }
+  window.__073D__ = { tierRows: tierRows073, ownedSummary: ownedSummary073, altChars: altChars073 };
+
+  /* 073-D 무기종 facet (Game8/Prydwen 도감 필터) — wp 데이터는 있었으나 필터가 없었다.
+     칩은 한 번만 만들고 건수·선택 상태만 갱신해 포커스를 보존한다. */
+  function renderWp073() {
+    var box = document.getElementById("filter-wp");
+    if (!box) return;
+    if (!box.getAttribute("data-built")) {
+      var html = ['<span class="wu-flabel">무기</span>',
+        '<button type="button" class="wu-chip" data-wp="all" onclick="setFilter(\'wp\',\'all\')">전체 <span class="n">' + ROSTER.length + "</span></button>"];
+      Object.keys(WP).forEach(function (k) {
+        html.push('<button type="button" class="wu-chip" data-wp="' + k +
+          '" onclick="setFilter(\'wp\',\'' + k + '\')">' + WP[k] + ' <span class="n">0</span></button>');
+      });
+      box.innerHTML = html.join("");
+      box.setAttribute("data-built", "1");
+    }
+    var chips = box.querySelectorAll(".wu-chip");
+    for (var i = 0; i < chips.length; i++) {
+      var val = chips[i].getAttribute("data-wp");
+      var nEl = chips[i].querySelector(".n");
+      if (nEl) nEl.textContent = String(facetCount069("wp", val));
+      chips[i].setAttribute("aria-pressed", state.wp === val ? "true" : "false");
+      chips[i].classList.toggle("active", state.wp === val);
+    }
+  }
+  /* ===== /073-D ===== */
+
   function visibleRoster() {
     var list = ROSTER.filter(function (c) {
       if (state.el !== "all" && c.el !== state.el) return false;
       if (state.role !== "all" && c.role !== state.role) return false;
       if (state.tier !== "all" && c.tier !== state.tier) return false;
       if (state.rar !== "all" && String(c.r) !== state.rar) return false;
+      if (state.wp && state.wp !== "all" && c.wp !== state.wp) return false;
       if (state.ownedOnly && !ownedSet[c.id]) return false;
       return matches(c, state.q);
     });
@@ -2110,7 +2272,7 @@
     document.getElementById("roster-shown").textContent = list.length + " / " + ROSTER.length;
     document.getElementById("roster-count").textContent = list.length + "명";
     syncOwnedToggle();
-    renderSortBar(); renderRecent(); renderCompare();
+    renderSortBar(); renderRecent(); renderCompare(); render073(list);
     renderApplied069(list.length);
     updateFilterCounts069();
     if (!list.length) {
@@ -2242,13 +2404,14 @@
 
     if (b.team && b.team.length) {
       html += '<div class="wu-block"><h3>추천 파티</h3><div class="wu-team">' +
-        b.team.map(function (n, i) { return '<span class="' + (i === 0 ? "first" : "") + '">' + esc(n) + "</span>"; }).join("") +
+        b.team.map(function (n, i) { return teamChip073(n, i); }).join("") +
         "</div><p style=\"margin-top:6px\"><span class=\"wu-k\">메인 딜러를 맨 앞에 두고, 2번에 서브 딜러·버퍼, 3번에 회복 서포터를 넣는 구성입니다.</span></p></div>";
     } else {
       html += '<div class="wu-block"><h3>추천 파티</h3><p>같은 속성 메인 딜러 + 버프 서브 딜러 + 회복 서포터 조합이 기본입니다. ' +
         "파티 빌더 탭에서 3인을 직접 짜고 시너지를 확인하세요.</p></div>";
     }
 
+    html += altBlock073(c);
     html += '<p class="wu-modal-foot">' + (c.b
       ? "출처: WuWaBuild의 " + esc(c.en) + " 빌드 정리(2026-11-12 갱신)와 공식 공명자 소개를 대조했습니다. 무기·에코 이름은 글로벌 표기입니다."
       : "이 공명자는 개별 빌드 문서를 확인하지 않아 " + esc(ROLE[c.role].ko) + " 역할 기준 범용 가이드를 보여 줍니다. 세부 수치는 커뮤니티 빌드 문서를 확인하세요.") +

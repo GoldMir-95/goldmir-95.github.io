@@ -17,7 +17,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="{{TITLE}}">
-<meta property="og:image:type" content="image/png">
+<meta property="og:image:type" content="{{OG_IMAGE_TYPE}}">
 <meta property="og:locale" content="{{OG_LOCALE}}">
 {{OG_LOCALE_ALT}}
 <meta name="twitter:card" content="summary_large_image">
@@ -34,7 +34,7 @@
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
 <link rel="manifest" href="{{BASE}}/manifest.webmanifest">
 {{HOME_CSS}}
-<link rel="alternate" type="application/rss+xml" title="{{SITE_NAME}}" href="{{BASE}}/feed.xml">
+<link rel="alternate" type="application/rss+xml" title="{{SITE_NAME}}" href="{{RSS_URL}}">
 <meta name="search-index" content="{{SEARCH_INDEX_URL}}">
 {{THEME_CSS}}
 {{JSONLD}}
@@ -113,7 +113,10 @@
           data-actions="{{SEARCH_ACTIONS}}"
           data-label-updated="{{SEARCH_UPDATED_LABEL}}"
           data-label-share="{{SEARCH_SHARE_LABEL}}"
-          data-label-copied="{{SEARCH_COPIED_LABEL}}">
+          data-label-copied="{{SEARCH_COPIED_LABEL}}"
+          data-label-corrected="{{SEARCH_CORRECTED_LABEL}}"
+          data-label-fav="{{SEARCH_FAV_LABEL}}"
+          data-label-fav-on="{{SEARCH_FAV_ON_LABEL}}">
       <label class="visually-hidden" for="q-overlay">{{SEARCH_LABEL}}</label>
       <div class="quick-search-field">
         <span class="quick-search-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>

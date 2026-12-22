@@ -99,6 +99,47 @@ def seed_js(items: dict) -> str:
     return "(() => { const s=%s; for (const k in s) localStorage.setItem(k, s[k]); })()" % json.dumps(items)
 
 
+def silver_pre_expiry_route(ctx) -> None:
+    """074-E(#125)로 운영 데이터의 SILVERPALACE1214 가 EXPIRED 로 강등된 뒤에도,
+    쿠폰 노출을 전제하는 이 브라우저 검사에서만 만료 전 테스트 데이터를 주입합니다.
+    운영 데이터 파일과 만료 기준은 그대로 두고, 테스트 브라우저가 받는 응답만 바꿉니다."""
+    def shared_handler(route):
+        resp = route.fetch()
+        lines = resp.text().split("\n")
+        entry = None
+        for i, line in enumerate(lines):
+            if '"code": "SILVERPALACE1214"' in line and '"s": "dead"' in line:
+                entry = lines.pop(i)
+                break
+        if entry is not None:
+            entry = entry.replace('"s": "dead"', '"s": "official"', 1)
+            for i, line in enumerate(lines):
+                if line.strip().startswith("var ACTIVE = ["):
+                    lines.insert(i + 1, entry)
+                    break
+        route.fulfill(response=resp, body="\n".join(lines))
+
+    def home_handler(route):
+        resp = route.fetch()
+        html = resp.text()
+        m = re.search(r'(<script type="application/json" data-today-data>)(.*?)(</script>)', html, re.S)
+        if m:
+            try:
+                data = json.loads(m.group(2))
+                codes = data.get("codes")
+                if isinstance(codes, list) and not any(
+                        isinstance(row, list) and len(row) > 2 and row[2] == "SILVERPALACE1214" for row in codes):
+                    codes.append(["silver", "silver-palace", "SILVERPALACE1214", "2026-12-22T00:59", "official"])
+                    payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+                    html = html[:m.start(2)] + payload + html[m.end(2):]
+            except ValueError:
+                pass
+        route.fulfill(response=resp, body=html)
+
+    ctx.route("**/assets/js/nexa-shared-data.js*", shared_handler)
+    ctx.route(re.compile(r".*/(ko|en|zh-hant)/$"), home_handler)
+
+
 CLOCK_INIT_JS = r"""(() => {
   window.__evtLog = [];
   ['focus', 'pageshow', 'storage', 'nexa:favs', 'nexasync:change'].forEach((t) => {
@@ -190,6 +231,7 @@ def main() -> int:
     def new_page(browser, path: str, *, w=390, h=844, theme="light", favs=None, visited=None,
                  recent=None, onboarded=True, extra=None, freeze_at=None):
         ctx = browser.new_context(viewport={"width": w, "height": h})
+        silver_pre_expiry_route(ctx)
         items: dict[str, str] = {"nexa:theme:v1": theme}
         if favs is not None:
             items["nexa:favs:v1"] = json.dumps(favs, ensure_ascii=False)
