@@ -600,6 +600,28 @@
   .b072-rec p{font-size:12px;color:var(--muted);margin:6px 0 0;overflow-wrap:anywhere}
   .b072-rec .good{color:var(--teal,#0a7)}
   .b072-note{font-size:12px;color:var(--muted);margin:8px 0 0;overflow-wrap:anywhere}
+  /* 073-B: 섹션 빠른 이동 · 덱 성향 그래프 (OP.GG 통계 그래프/lolchess 목차 방식 정제, 밝고 심플) */
+  .b073-nav{display:flex;align-items:center;gap:6px;overflow-x:auto;padding:8px 2px;margin:0 0 10px;scrollbar-width:none}
+  .b073-nav::-webkit-scrollbar{display:none}
+  .b073-nav>span{flex:none;font-size:12px;font-weight:800;color:var(--muted)}
+  .b073-nav button,.b073-nav a{flex:none;min-height:44px;display:inline-flex;align-items:center;padding:6px 12px;border:1px solid var(--line-2);border-radius:999px;background:var(--panel);color:var(--text);font-size:12.5px;font-weight:700;white-space:nowrap;cursor:pointer}
+  .b073-nav a{color:var(--gold-2);border-color:var(--gold-2)}
+  .b073-anchor{scroll-margin-top:118px}
+  .b073-chart{width:100%;height:auto;display:block}
+  .b073-chart text{font-size:12px;fill:var(--muted);font-weight:700}
+  .b073-chart .b073-pt{fill:var(--teal,#0a7);stroke:var(--panel);stroke-width:2}
+  .b073-chart .b073-pt-a{fill:var(--gold-2)}
+  .b073-chart .b073-grid{stroke:var(--line);stroke-width:1}
+  .b073-chart .b073-mid{stroke:var(--gold-2);stroke-width:1;stroke-dasharray:5 4}
+  .b073-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:8px;margin-top:10px}
+  .b073-group{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--panel-2);min-width:0}
+  .b073-group h3{font-size:13.5px;margin:0 0 4px}
+  .b073-group h3 small{font-size:11.5px;color:var(--muted);font-weight:600;margin-left:6px}
+  .b073-group p{font-size:12px;color:var(--muted);margin:0 0 8px;overflow-wrap:anywhere}
+  .b073-chips{display:flex;flex-wrap:wrap;gap:6px}
+  .b073-chip{min-height:44px;padding:7px 12px;border:1px solid var(--line-2);border-radius:999px;background:var(--panel);color:var(--text);font-size:12.5px;font-weight:700;cursor:pointer;max-width:100%;overflow-wrap:anywhere}
+  .b073-chip em{font-style:normal;color:var(--gold-2);font-weight:800}
+  .b073-note{font-size:12px;color:var(--muted);margin:8px 0 0;overflow-wrap:anywhere}
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -659,7 +681,18 @@
 
     <!-- ================= 메타 덱 ================= -->
     <section class="nx-panel" id="view-decks" role="tabpanel" aria-labelledby="tab-decks">
-      <div class="nx-card">
+      <!-- 073-B 섹션 빠른 이동: 긴 메타 덱 탭을 채널처럼 바로 점프 -->
+      <nav class="b073-nav" data-073b="quick-nav" aria-label="메타 덱 섹션 빠른 이동">
+        <span>빠른 이동</span>
+        <button type="button" onclick="b073Jump('b073-anchor-decks')">덱 티어표</button>
+        <button type="button" onclick="b073Jump('b070-contest')">겹침 피하기</button>
+        <button type="button" onclick="b073Jump('b071-units')">보유 유닛 덱 찾기</button>
+        <button type="button" onclick="b073Jump('b072-pivot')">덱 갈아타기</button>
+        <button type="button" onclick="b073Jump('b073-anchor-style')">덱 성향 그래프</button>
+        <button type="button" onclick="b073Jump('b073-anchor-order')">덱 고르는 순서</button>
+        <a href="{{BASE}}/lol/">증바람 챔피언 보기 →</a>
+      </nav>
+      <div class="nx-card b073-anchor" id="b073-anchor-decks">
         <div class="nx-ch">
           <h2>19.2 메타 덱 티어표</h2>
           <small>패치 19.2 · OP.GG 집계 · 2026-12-20 확인</small>
@@ -678,9 +711,9 @@
         </div>
         <div class="deck-filters" id="trait-filters" role="group" aria-label="특성 필터"></div>
         <div class="b069-shelf" id="b069-deck-shelf" data-069b="deck-shelf" aria-label="즐겨찾기·최근 본 덱"></div>
-        <div class="b070-contest" id="b070-contest" data-070b="contest"></div>
-        <div class="b071-box" id="b071-units" data-071b="unit-match"></div>
-        <div class="b072-box" id="b072-pivot" data-072b="pivot"></div>
+        <div class="b070-contest b073-anchor" id="b070-contest" data-070b="contest"></div>
+        <div class="b071-box b073-anchor" id="b071-units" data-071b="unit-match"></div>
+        <div class="b072-box b073-anchor" id="b072-pivot" data-072b="pivot"></div>
         <div class="deck-compare" id="deck-compare" hidden></div>
         <div class="deck-head" aria-hidden="true">
           <span class="h-tier">등급</span><span class="h-name">덱 · 운영 · 캐리</span><span class="h-units">핵심 유닛</span>
@@ -690,7 +723,17 @@
         <p class="item-live" id="deck-item-live" role="status" aria-live="polite"></p>
       </div>
 
-      <div class="nx-card">
+      <!-- 073-B 덱 성향 그래프: 평균 등수 × 순방률 (OP.GG 19.2 집계 재사용) -->
+      <div class="nx-card b073-anchor" id="b073-anchor-style" data-073b="deck-style">
+        <div class="nx-ch">
+          <h2>덱 성향 한눈에 · 안정 순방 vs 1등 지향</h2>
+          <small>평균 등수 × 순방률 · OP.GG 19.2 집계</small>
+        </div>
+        <div id="b073-style" aria-live="polite"></div>
+        <p class="b073-note">점은 덱 11종, 점선은 11종 중앙값입니다. 성향 이름은 중앙값 기준 NEXA 편집 해석이며, 수치는 OP.GG 19.2 집계(2026-12-20 확인) 그대로입니다. 덱 칩을 누르면 상세가 열립니다.</p>
+      </div>
+
+      <div class="nx-card b073-anchor" id="b073-anchor-order">
         <div class="nx-ch">
           <h2>덱 고르는 순서</h2>
           <small>증강은 19.1 기준 판단, 덱은 19.2 집계</small>
@@ -4646,6 +4689,88 @@
     });
   }
 
+  /* 073-B: 섹션 빠른 이동 + 덱 성향 그래프.
+     수치는 기존 tft-data(OP.GG 19.2 집계)만 재사용, 성향 이름은 중앙값 기준 편집 해석. */
+  function b073Jump(id){
+    var el=document.getElementById(id);
+    if(el&&el.scrollIntoView) el.scrollIntoView({block:'start'});
+  }
+  if(typeof window!=='undefined') window.b073Jump=b073Jump;
+  function b073DeckPoints(decks){
+    return decks.map(function(d){
+      return {id:d.id,name:d.name,carry:d.carry,tier:d.tier,tempo:d.tempo,
+        avg:parseFloat(d.stats&&d.stats.avg),top4:parseFloat(d.stats&&d.stats.top4),
+        pick:parseFloat(d.stats&&d.stats.pick)};
+    }).filter(function(p){ return isFinite(p.avg)&&isFinite(p.top4); });
+  }
+  function b073Median(values){
+    var v=values.slice().sort(function(a,b){ return a-b; });
+    if(!v.length) return NaN;
+    var m=Math.floor(v.length/2);
+    return v.length%2?v[m]:(v[m-1]+v[m])/2;
+  }
+  function b073Quadrant(p, medAvg, medTop4){
+    var goodAvg=p.avg<=medAvg, goodTop4=p.top4>=medTop4;
+    if(goodAvg&&goodTop4) return 'stable-top';
+    if(goodAvg&&!goodTop4) return 'first-place';
+    if(!goodAvg&&goodTop4) return 'safe-top4';
+    return 'risky';
+  }
+  var B073_GROUPS=[
+    {key:'stable-top',label:'안정 상위권',desc:'평균 등수도, 순방률도 중앙값보다 좋아요.'},
+    {key:'first-place',label:'1등 지향',desc:'평균 등수는 좋지만 순방률은 중앙값 아래예요.'},
+    {key:'safe-top4',label:'순방 안정',desc:'순방률은 높지만 평균 등수는 중앙값 아래예요.'},
+    {key:'risky',label:'리스크 감수',desc:'둘 다 중앙값 아래라 손에 익었을 때만요.'}
+  ];
+  function b073RenderStyle(){
+    var box=document.getElementById('b073-style'); if(!box) return;
+    var pts=b073DeckPoints(D.decks);
+    if(!pts.length){ box.innerHTML='<p class="b073-note">표시할 덱 집계가 없어요.</p>'; return; }
+    var medAvg=b073Median(pts.map(function(p){ return p.avg; }));
+    var medTop4=b073Median(pts.map(function(p){ return p.top4; }));
+    var minAvg=Math.min.apply(null,pts.map(function(p){ return p.avg; }));
+    var maxAvg=Math.max.apply(null,pts.map(function(p){ return p.avg; }));
+    var minTop4=Math.min.apply(null,pts.map(function(p){ return p.top4; }));
+    var maxTop4=Math.max.apply(null,pts.map(function(p){ return p.top4; }));
+    var padAvg=Math.max((maxAvg-minAvg)*0.18,0.03), padTop4=Math.max((maxTop4-minTop4)*0.18,0.6);
+    minAvg-=padAvg; maxAvg+=padAvg; minTop4-=padTop4; maxTop4+=padTop4;
+    var W=640,H=340,L=52,R=18,T=18,B=44;
+    function X(avg){ return L+(avg-minAvg)/(maxAvg-minAvg)*(W-L-R); }
+    function Y(top4){ return T+(maxTop4-top4)/(maxTop4-minTop4)*(H-T-B); }
+    var svg='<svg class="b073-chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="덱 11종 평균 등수와 순방률 산점도. 왼쪽 위일수록 평균 등수가 낮고 순방률이 높습니다.">'
+      +'<line class="b073-grid" x1="'+L+'" y1="'+(H-B)+'" x2="'+(W-R)+'" y2="'+(H-B)+'"/>'
+      +'<line class="b073-grid" x1="'+L+'" y1="'+T+'" x2="'+L+'" y2="'+(H-B)+'"/>'
+      +'<line class="b073-mid" x1="'+X(medAvg).toFixed(1)+'" y1="'+T+'" x2="'+X(medAvg).toFixed(1)+'" y2="'+(H-B)+'"/>'
+      +'<line class="b073-mid" x1="'+L+'" y1="'+Y(medTop4).toFixed(1)+'" x2="'+(W-R)+'" y2="'+Y(medTop4).toFixed(1)+'"/>'
+      +'<text x="'+L+'" y="'+(H-14)+'">평균 등수 낮을수록 좋음 ←</text>'
+      +'<text x="'+(W-R)+'" y="'+(H-14)+'" text-anchor="end">→ 높음</text>'
+      +'<text x="6" y="'+(T+4)+'">순방률 ↑</text>'
+      +'<text x="'+(X(medAvg)+6).toFixed(1)+'" y="'+(T+12)+'">중앙값 '+medAvg.toFixed(2)+'</text>'
+      +'<text x="'+(W-R-6)+'" y="'+(Y(medTop4)-6).toFixed(1)+'" text-anchor="end">중앙값 '+medTop4.toFixed(1)+'%</text>';
+    pts.forEach(function(p){
+      var label=String(p.carry||p.name).split(' · ')[0];
+      var anchor=X(p.avg)>W-120?'end':'start';
+      var dx=anchor==='end'?-10:10;
+      svg+='<circle class="b073-pt'+(p.tier==='A'?' b073-pt-a':'')+'" cx="'+X(p.avg).toFixed(1)+'" cy="'+Y(p.top4).toFixed(1)+'" r="7"/>'
+        +'<text x="'+(X(p.avg)+dx).toFixed(1)+'" y="'+(Y(p.top4)+4).toFixed(1)+'" text-anchor="'+anchor+'">'+esc(label)+'</text>';
+    });
+    svg+='</svg>';
+    var groups=B073_GROUPS.map(function(g){
+      var inGroup=pts.filter(function(p){ return b073Quadrant(p,medAvg,medTop4)===g.key; })
+        .sort(function(a,b){ return a.avg-b.avg||b.top4-a.top4; });
+      if(!inGroup.length) return '';
+      return '<div class="b073-group"><h3>'+esc(g.label)+'<small>'+inGroup.length+'덱</small></h3><p>'+esc(g.desc)+'</p>'
+        +'<div class="b073-chips">'+inGroup.map(function(p){
+            return '<button type="button" class="b073-chip" data-b073-deck="'+esc(p.id)+'" aria-label="'+esc(p.name)+' 상세 열기">'
+              +esc(p.name)+' <em>'+p.avg.toFixed(2)+' · '+p.top4.toFixed(1)+'%</em></button>';
+          }).join('')+'</div></div>';
+    }).join('');
+    box.innerHTML=svg+'<div class="b073-groups">'+groups+'</div>';
+    Array.prototype.forEach.call(box.querySelectorAll('[data-b073-deck]'),function(b){
+      b.addEventListener('click',function(){ openDeck(b.getAttribute('data-b073-deck')); });
+    });
+  }
+
   /* ---------------- 탭 · 테마 ---------------- */
   function setTab(name, skipHash) {
     state.tab = name;
@@ -4712,6 +4837,7 @@
   b070RenderContest(); /* 070-B */
   b071RenderUnits(); b071RenderComp(); /* 071-B */
   b072RenderPivot(); b072RenderAug(); /* 072-B */
+  b073RenderStyle(); /* 073-B */
 
   var hash = location.hash.replace('#', '');
   if (hash.indexOf('deck-')===0) { setTab('decks', true); openDeck(hash.slice(5), {skipHash:true}); }

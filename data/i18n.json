@@ -3128,6 +3128,11 @@
       "en": "Copied",
       "zh-Hant": "已複製"
     },
+    "search.corrected": {
+      "ko": "'{term}' 검색 결과",
+      "en": "Showing results for '{term}'",
+      "zh-Hant": "顯示「{term}」的結果"
+    },
     "search.more": {
       "ko": "결과 더 보기",
       "en": "Show more results",
@@ -3197,6 +3202,21 @@
       "ko": "필터 초기화",
       "en": "Reset filters",
       "zh-Hant": "重設篩選"
+    },
+    "hub.games.state.label": {
+      "ko": "출시 상태",
+      "en": "Release status",
+      "zh-Hant": "上市狀態"
+    },
+    "hub.games.empty": {
+      "ko": "조건에 맞는 게임이 없어요 — 필터를 풀어 보세요",
+      "en": "No games match — try clearing filters",
+      "zh-Hant": "沒有符合條件的遊戲 — 試著清除篩選"
+    },
+    "hub.jump.label": {
+      "ko": "홈 섹션 바로가기",
+      "en": "Jump to a section",
+      "zh-Hant": "跳至區塊"
     },
     "hub.fresh.prev": {
       "ko": "이전 업데이트 보기",

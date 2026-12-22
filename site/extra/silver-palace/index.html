@@ -1038,6 +1038,16 @@
   /* 071-E: 빠른 진입·히어로 문구·가이드 제목·FAQ 질문까지 만료 강등 */
   [data-coupon-guide-head].is-expired, [data-coupon-faq-q].is-expired { opacity: .65; }
   [data-coupon-faq-q].is-expired { text-decoration: line-through; }
+  /* 073-E 최근 본 캐릭터 칩 — 밝은 알약 한 줄, 글 짧게 */
+  .e73-recent { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 10px; }
+  .e73-recent[hidden] { display: none; }
+  .e73-recent .e73-rlabel { font-size: 11.5px; font-weight: 800; color: var(--text-3); }
+  .e73-recent button { padding: 6px 12px; border-radius: 999px; cursor: pointer; font: inherit;
+    font-size: 12.5px; font-weight: 700; border: 1px solid var(--line-2);
+    background: var(--surface); color: var(--text); }
+  .e73-recent button:hover { border-color: var(--gold); color: var(--gold-2); }
+  .e73-recent button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .e73-recent .e73-rclear { border-color: transparent; background: transparent; color: var(--text-3); font-weight: 600; }
   .nx-tab:focus-visible { outline: 2px solid var(--gold, #b8860b); outline-offset: 2px; }
 
   /* ------------------------------------------------------------------- faq */
@@ -1544,6 +1554,7 @@
               </div>
             </div>
 
+            <div class="e73-recent" id="recent-chars" data-073e="recent-chars" hidden></div>
             <div id="roster-grid" class="db-grid"></div>
             <details class="nx-intro-more">
               <summary>캐릭터 표기 출처·카드 사용법 자세히</summary>
@@ -1870,7 +1881,7 @@
             <div class="coupon">
               <div>
                 <div class="coupon-code">SILVERPALACE1214</div>
-                <div class="coupon-meta">리액터 결정 1,600 · 온스 30,000 · 육성 아이템 7종<br />캐릭터당 1회 · 보상은 우편함에서 30일 안에 수령</div>
+                <div class="coupon-meta" data-coupon-meta>리액터 결정 1,600 · 온스 30,000 · 육성 아이템 7종<br />캐릭터당 1회 · 보상은 우편함에서 30일 안에 수령</div>
               </div>
               <button type="button" class="btn btn--gold btn--sm" data-coupon-copy onclick="copyText('SILVERPALACE1214', 'SILVERPALACE1214를 복사했습니다.')">복사</button>
             </div>
@@ -1943,7 +1954,7 @@
             </div>
             <div class="step-item">
               <input type="checkbox" data-routine="mail" onchange="toggleRoutine(this)" />
-              <span><strong>우편함 확인</strong> — 출시 기념 우편과 쿠폰 보상은 30일 안에 받아야 합니다.</span>
+              <span data-coupon-mail><strong>우편함 확인</strong> — 출시 기념 우편과 쿠폰 보상은 30일 안에 받아야 합니다.</span>
             </div>
             <div class="step-item">
               <input type="checkbox" data-routine="weekly" onchange="toggleRoutine(this)" />
@@ -4012,10 +4023,39 @@ function openReportModal() {
 /* --------------------------------------------- 캐릭터 상세 모달 ------------------------------------------ */
 let charModalName = "";
 
+/* 073-E: 최근 본 캐릭터(Steam 최근 본 항목 패턴). 상세 연 순서대로 최대 5명, 이 브라우저에만 저장. */
+let recentChars = [];
+function loadRecentChars() {
+  const raw = readStoredJson("nexa:sp:recent-chars:v1", []);
+  const list = Array.isArray(raw) ? raw : [];
+  recentChars = list.filter((n, i) => typeof n === "string" && rosterByName(n) && list.indexOf(n) === i).slice(0, 5);
+}
+function renderRecentChars() {
+  const box = document.getElementById("recent-chars");
+  if (!box) return;
+  const list = recentChars.filter(n => rosterByName(n));
+  if (!list.length) { box.hidden = true; box.innerHTML = ""; return; }
+  box.hidden = false;
+  box.innerHTML = '<span class="e73-rlabel">최근 본 캐릭터</span>' + list.map(n =>
+    '<button type="button" data-073e="recent-char" onclick="openCharModal(\'' + escAttr(n) + '\')">' + escAttr(n) + '</button>'
+  ).join("") + '<button type="button" class="e73-rclear" data-073e="recent-clear" onclick="clearRecentChars()">지우기</button>';
+}
+function recordRecentChar(name) {
+  recentChars = [name].concat(recentChars.filter(n => n !== name)).slice(0, 5);
+  writeStoredJson("nexa:sp:recent-chars:v1", recentChars);
+  renderRecentChars();
+}
+function clearRecentChars() {
+  recentChars = [];
+  try { localStorage.removeItem("nexa:sp:recent-chars:v1"); } catch (e) {}
+  renderRecentChars();
+}
+
 function openCharModal(name) {
   const c = ROSTER.find(r => r.name === name);
   if (!c) return;
   charModalName = name;
+  recordRecentChar(name);
   renderCharModal();
   document.getElementById("char-modal").classList.add("open");
   noteModalOpen("char-modal");
@@ -4239,6 +4279,8 @@ renderTumbler();
 calcWatch();
 renderClueBoard();
 loadOwnedIds();
+loadRecentChars();
+renderRecentChars();
 loadSquadState();
 loadSavedParties();
 applySquadFromHash();
@@ -4295,7 +4337,20 @@ function applyCouponExpiry(nowMs) {
     });
     const note = card.querySelector("[data-coupon-note]");
     if (note && note.textContent.indexOf("더 이상 입력할 수 없습니다") === -1) {
-      note.textContent += " 기한이 지나 더 이상 입력할 수 없습니다.";
+      /* 073-E: 입력 안내·교환 링크가 만료 뒤에도 남지 않게 통째로 교체(링크 제거 포함) */
+      if (note.textContent.indexOf("공식 교환") !== -1) {
+        note.textContent = "12/22 00:59(KST)에 만료되어 더 이상 입력할 수 없습니다. 이미 입력한 보상은 우편함에서 30일 안에 받으세요.";
+      } else if (note.textContent.indexOf("00:59(KST)까지") !== -1) {
+        note.textContent = note.textContent.replace("2026년 12월 22일 00:59(KST)까지 · 캐릭터당 1회 · 보상은 우편함에서 30일 안에 받아야 합니다.",
+          "2026년 12월 22일 00:59(KST) 마감 · 만료되어 더 이상 입력할 수 없습니다 · 이미 입력한 보상은 우편함에서 30일 안에 수령");
+      } else {
+        note.textContent += " 기한이 지나 더 이상 입력할 수 없습니다.";
+      }
+    }
+    /* 073-E: 보상 메타 줄도 만료 표기 */
+    const meta = card.querySelector("[data-coupon-meta]");
+    if (meta && meta.textContent.indexOf("만료됨") === -1) {
+      meta.innerHTML = meta.innerHTML.replace("캐릭터당 1회", "캐릭터당 1회 · 만료됨");
     }
   });
   if (nextMs === null) {
@@ -4365,7 +4420,16 @@ function applyCouponExpiry(nowMs) {
         .replace("실버 팰리스 쿠폰 SILVERPALACE1214는 언제까지 쓸 수 있나요?",
                  "실버 팰리스 쿠폰 SILVERPALACE1214는 언제까지 쓸 수 있었나요? (만료)")
         .replace("한국 시간으로 12월 22일 00:59까지입니다.",
-                 "한국 시간으로 12월 22일 00:59까지였고, 이미 만료됐습니다.");
+                 "한국 시간으로 12월 22일 00:59까지였고, 이미 만료됐습니다.")
+        /* 073-E: WebApplication 설명의 쿠폰 언급도 함께 강등 */
+        .replace("쿠폰·활력·천장 계산을", "활력·천장 계산을");
+    });
+    /* 073-E: 초반 루틴 우편 체크 — 만료 뒤엔 이미 입력한 보상만 남게(멱등) */
+    document.querySelectorAll("[data-coupon-mail]").forEach(el => {
+      if (el.classList.contains("is-expired")) return;
+      el.classList.add("is-expired");
+      el.innerHTML = el.innerHTML.replace("출시 기념 우편과 쿠폰 보상은",
+        "출시 기념 우편과 이미 입력한 쿠폰 보상은");
     });
   }
   return nextMs;
