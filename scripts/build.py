@@ -83,10 +83,15 @@ COVER_DIR = "img/games"
 
 # NEXA 독자 심볼·공용 OG 이미지 — 허브·정책 페이지는 공용 한 장, 게임·가이드·
 # 독립 허브는 타이틀별 카드(img/og/<slug>.jpg)를 씁니다(073-F).
-# nexa-mark.svg·favicon.svg 는 scripts/nexa_mark.py, og-default.png 는
-# scripts/make_og.py, 게임별 카드·PWA 아이콘은 scripts/make_share_assets.py 가 만듭니다.
-BRAND_MARK_PATH = "/assets/img/nexa-mark.svg"
-FAVICON_PATH = "/assets/img/favicon.svg"
+# og-default.png 는 scripts/make_og.py, 게임별 카드는 scripts/make_share_assets.py 가 만듭니다.
+# 076: 브랜드 로고는 A안 「프리즘 넥서스」 세트 — scripts/make_brand_assets.py 가
+# 원본에서 site/static/img/brand/ 로 뽑습니다(헤더 가로 로고 light/dark · 심볼 · 파비콘).
+# 옛 nexa-mark.svg·favicon.svg 는 기존 링크·허브 내부 아이콘용으로 남겨 둡니다.
+BRAND_LOGO_LIGHT_PATH = "/assets/img/brand/nexa-logo-light.png"
+BRAND_LOGO_DARK_PATH = "/assets/img/brand/nexa-logo-dark.png"
+BRAND_MARK_PATH = "/assets/img/brand/nexa-mark.png"
+FAVICON_PATH = "/assets/img/brand/favicon-32.png"
+FAVICON_64_PATH = "/assets/img/brand/favicon-64.png"
 APPLE_TOUCH_ICON_PATH = "/assets/img/apple-touch-icon.png"
 OG_IMAGE_DEFAULT = "/assets/img/og-default.png"
 # config.json 의 og_image_path 가 예전 기본값(og.png)이거나 비어 있으면 새 기본값을 씁니다.
@@ -95,13 +100,20 @@ OG_IMAGE_LEGACY_ALIAS = "/assets/img/og.png"
 OG_CARD_DIR = "/assets/img/og"  # 073-F 타이틀별 공유 카드(<slug>.jpg, 1200×630)
 
 # site/extra/ 독립 허브는 공통 템플릿을 쓰지 않으므로, build_extra() 가 아래 마크업을 같은 모양으로 바꿔 넣습니다.
+# 076: 글자 N 마크 → A안 가로 로고(light/dark 두 장, data-theme 로 전환) · 파비콘 PNG 세트.
+BRAND_LOGO_WIDTH = 85
+BRAND_LOGO_HEIGHT = 28
 BRAND_MARK_OLD = '<span class="nx-brand-mark" aria-hidden="true">N</span>'
-BRAND_MARK_NEW = ('<span class="nx-brand-mark" aria-hidden="true">'
-                  f'<img src="{{{{BASE}}}}{BRAND_MARK_PATH}" alt="" width="28" height="28" decoding="async">'
-                  '</span>')
-ICON_LINK_OLD = f'<link rel="icon" href="{{{{BASE}}}}{FAVICON_PATH}" type="image/svg+xml">'
-ICON_LINK_NEW = (ICON_LINK_OLD +
-                 f'\n<link rel="apple-touch-icon" href="{{{{BASE}}}}{APPLE_TOUCH_ICON_PATH}">')
+BRAND_MARK_NEW = (
+    f'<img class="nx-brand-logo nx-brand-logo--light" src="{{{{BASE}}}}{BRAND_LOGO_LIGHT_PATH}"'
+    f' alt="NEXA" width="{BRAND_LOGO_WIDTH}" height="{BRAND_LOGO_HEIGHT}" decoding="async">'
+    f'<img class="nx-brand-logo nx-brand-logo--dark" src="{{{{BASE}}}}{BRAND_LOGO_DARK_PATH}"'
+    f' alt="NEXA" width="{BRAND_LOGO_WIDTH}" height="{BRAND_LOGO_HEIGHT}" decoding="async">')
+ICON_LINK_OLD = '<link rel="icon" href="{{BASE}}/assets/img/favicon.svg" type="image/svg+xml">'
+ICON_LINK_NEW = (
+    f'<link rel="icon" href="{{{{BASE}}}}{FAVICON_PATH}" sizes="32x32" type="image/png">'
+    f'\n<link rel="icon" href="{{{{BASE}}}}{FAVICON_64_PATH}" sizes="64x64" type="image/png">'
+    f'\n<link rel="apple-touch-icon" href="{{{{BASE}}}}{APPLE_TOUCH_ICON_PATH}">')
 
 # 정적 사전 렌더링(046-A 파일럿) — 독립 허브 원본에 이 자리표시자를 둔 허브만
 # build_extra() 가 요약 문단+도구 링크 목록으로 바꿔 넣습니다. 없는 허브는 건너뛰고
@@ -4438,7 +4450,8 @@ class Site:
 <link rel="manifest" href="{self.base_path}/manifest.webmanifest">
 <link rel="alternate" type="application/rss+xml" title="{esc(self.site_name)}" href="{self.base_path}/feed.xml">
 <link rel="canonical" href="{self.abs_url(self.default_lang, None, "hub")}">
-<link rel="icon" href="{self.asset_url(FAVICON_PATH)}" type="image/svg+xml">
+<link rel="icon" href="{self.asset_url(FAVICON_PATH)}" sizes="32x32" type="image/png">
+<link rel="icon" href="{self.asset_url(FAVICON_64_PATH)}" sizes="64x64" type="image/png">
 <link rel="apple-touch-icon" href="{self.asset_url(APPLE_TOUCH_ICON_PATH)}">
 <noscript><meta http-equiv="refresh" content="0; url={self.url(self.default_lang, None, "hub")}"></noscript>
 {self.hreflang_links(root_urls)}
@@ -4475,7 +4488,9 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:#ff2e63;text-deco
 <title>{esc(game.title(self.default_lang))} · {esc(self.site_name)}</title>
 <meta name="description" content="{esc(self.meta_description(self.page_description(game, "home", self.default_lang)))}">
 <meta name="robots" content="noindex,follow">
-<link rel="icon" href="{self.asset_url(FAVICON_PATH)}" type="image/svg+xml">
+<link rel="icon" href="{self.asset_url(FAVICON_PATH)}" sizes="32x32" type="image/png">
+<link rel="icon" href="{self.asset_url(FAVICON_64_PATH)}" sizes="64x64" type="image/png">
+<link rel="apple-touch-icon" href="{self.asset_url(APPLE_TOUCH_ICON_PATH)}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="{esc(self.site_name)}">
 <meta property="og:title" content="{esc(game.title(self.default_lang))} · {esc(self.site_name)}">
@@ -4796,8 +4811,11 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
                  "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
                 {"src": self.asset_url(APPLE_TOUCH_ICON_PATH),
                  "sizes": "180x180", "type": "image/png", "purpose": "any"},
+                # 076: A안 프리즘 넥서스 파비콘 — manifest 에도 PNG 32/64 를 등록합니다.
                 {"src": self.asset_url(FAVICON_PATH),
-                 "sizes": "any", "type": "image/svg+xml", "purpose": "any"},
+                 "sizes": "32x32", "type": "image/png", "purpose": "any"},
+                {"src": self.asset_url(FAVICON_64_PATH),
+                 "sizes": "64x64", "type": "image/png", "purpose": "any"},
             ],
         }
         self.write("manifest.webmanifest",

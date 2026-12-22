@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""073-F: 게임별 공유 카드(OG)와 PWA 아이콘 생성.
+"""073-F: 게임별 공유 카드(OG) 생성.
 
     python3 scripts/make_share_assets.py
 
@@ -10,9 +10,10 @@
   · site/static/img/og/<slug>.jpg   — 타이틀별 1200×630 공유 카드
     (기존 표지 webp + 흰 이름 바. 전 페이지가 공용 og-default 한 장을
     쓰면 카카오·디스코드·검색 미리보기에서 게임 구분이 안 됩니다.)
-  · site/static/img/icon-192.png · icon-512.png · icon-maskable-512.png
-    — manifest 설치 아이콘(070-F에서 남긴 192/512·maskable 빈틈).
-    마크는 scripts/nexa_mark.py 좌표를 그대로 써 헤더·파비콘과 맞춥니다.
+
+076: manifest 설치 아이콘(icon-192·icon-512·icon-maskable-512)은 A안
+「프리즘 넥서스」 원본에서 scripts/make_brand_assets.py 가 만듭니다.
+이 스크립트로 다시 덮어쓰지 마세요.
 """
 from __future__ import annotations
 
@@ -124,10 +125,7 @@ def main() -> int:
     written = []
     for slug, title_en, title_ko, accent in titles():
         written.append(make_card(slug, title_en, title_ko, accent))
-    written.append(make_icon(192, 0.86, "icon-192.png"))
-    written.append(make_icon(512, 0.86, "icon-512.png"))
-    # maskable: 잘림 안전 영역을 지키도록 마크를 더 작게(중앙 62%).
-    written.append(make_icon(512, 0.62, "icon-maskable-512.png"))
+    # 076: PWA 아이콘 3종은 scripts/make_brand_assets.py 에서 생성합니다.
     for path in written:
         print(f"{path.relative_to(ROOT)}  {path.stat().st_size // 1024}KB")
     return 0

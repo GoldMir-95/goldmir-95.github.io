@@ -1201,7 +1201,9 @@ def check_track3(site: "builder.Site") -> None:
 def check_brand_and_locale(site: "builder.Site") -> None:
     """브랜드 자산 통일(P3 #18)과 en·zh-hant 페이지의 한국어 잔재 0건(P2 #15)."""
     og_url = site.og_image_url()
-    mark_url = site.asset_url(builder.BRAND_MARK_PATH)
+    # 076: A안 프리즘 넥서스 로고 — 헤더는 테마별 가로 로고(light/dark) 두 장을 모두 담습니다.
+    logo_urls = (site.asset_url(builder.BRAND_LOGO_LIGHT_PATH),
+                 site.asset_url(builder.BRAND_LOGO_DARK_PATH))
     letter_mark = '<span class="nx-brand-mark" aria-hidden="true">N</span>'
     for path in DIST.rglob("*.html"):
         rel = path.relative_to(DIST).as_posix()
@@ -1218,8 +1220,10 @@ def check_brand_and_locale(site: "builder.Site") -> None:
                 errors.append(f"{rel}: og:image 가 공용 이미지/타이틀 카드가 아님"
                               f" → {og_m.group(1)} (073-F)")
         if 'class="nx-brand"' in raw:
-            if mark_url not in raw:
-                errors.append(f"{rel}: 상단 로고가 NEXA 심볼({mark_url})이 아님")
+            if not all(url in raw for url in logo_urls):
+                errors.append(f"{rel}: 상단 로고가 NEXA A안 로고(light/dark)가 아님")
+            if 'nexa-mark.svg' in raw:
+                errors.append(f"{rel}: 옛 심볼(nexa-mark.svg)이 상단 로고로 남아 있음")
             if letter_mark in raw:
                 errors.append(f"{rel}: 글자 로고(N)가 남아 있음")
         icons = re.findall(r'<link rel="icon"[^>]*>', raw)
