@@ -685,3 +685,10 @@ body[data-page="hub"] .nx-back-top {
   .nh-tabs [role="tab"] small { display: none; }
   .nh-sec-head h2 { font-size: 15px; }
 }
+
+/* 079: 390px — 영문 카테고리 탭(Open-world RPG·Strategy · Battle …)이 한 줄에 다 들어오도록 미세 조정.
+   기존 @media(max-width:760px) 값(패딩 8px·11.5px)에서 좁은 폰만 패딩·간격을 더 줄입니다. */
+@media (max-width: 420px) {
+  .nh-tabs { gap: 2px; }
+  .nh-tabs [role="tab"] { padding: 0 5px; gap: 3px; letter-spacing: -0.03em; }
+}
