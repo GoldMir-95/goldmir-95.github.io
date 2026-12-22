@@ -692,3 +692,70 @@ body[data-page="hub"] .nx-back-top {
   .nh-tabs { gap: 2px; }
   .nh-tabs [role="tab"] { padding: 0 5px; gap: 3px; letter-spacing: -0.03em; }
 }
+
+/* ==========================================================================
+   080 — 프리즘 브랜드 포인트
+   076 A안 「프리즘 넥서스」 로고 팔레트(시안 #38BDF8 · 블루 #3B82F6 · 바이올렛 #818CF8)를
+   상단 1px 보더 · 활성 카테고리 탭 · 주요 CTA · 포커스 링에만 은은히 반영합니다.
+   #0B0D12 고밀도 다크 톤과 4섹션 구조는 그대로입니다.
+   ========================================================================== */
+/* 상단 1px 미세 프리즘 액센트 보더 */
+.nx-top.nh-top::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(90deg,
+    rgba(56, 189, 248, 0) 0%,
+    rgba(56, 189, 248, .46) 16%,
+    rgba(59, 130, 246, .30) 50%,
+    rgba(129, 140, 248, .46) 84%,
+    rgba(129, 140, 248, 0) 100%);
+  pointer-events: none;
+}
+
+/* 활성 카테고리 탭 — 블루→바이올렛의 은은한 채움 + 시안 하단 라인 */
+body[data-page="hub"] .nh-tabs [role="tab"][aria-selected="true"] {
+  color: #F1F5F9;
+  border-color: color-mix(in srgb, var(--nx-prism-blue, #3B82F6) 58%, #22283A);
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--nx-prism-blue, #3B82F6) 20%, #131722) 0%,
+    color-mix(in srgb, var(--nx-prism-violet, #818CF8) 13%, #131722) 100%);
+  box-shadow: inset 0 -2px 0 var(--nx-prism-cyan, #38BDF8);
+}
+body[data-page="hub"] .nh-tabs [role="tab"][aria-selected="true"] small { color: var(--nx-prism-cyan, #38BDF8); }
+
+/* 주요 CTA — 프리즘 엣지 */
+body[data-page="hub"] .nh-cta {
+  border-color: color-mix(in srgb, var(--nx-prism-blue, #3B82F6) 58%, #22283A);
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--nx-prism-blue, #3B82F6) 22%, #131722) 0%,
+    color-mix(in srgb, var(--nx-prism-violet, #818CF8) 16%, #131722) 100%);
+  color: #F1F5F9;
+  box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--nx-prism-cyan, #38BDF8) 82%, transparent);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
+}
+body[data-page="hub"] .nh-cta:hover {
+  border-color: var(--nx-prism-cyan, #38BDF8);
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--nx-prism-blue, #3B82F6) 34%, #131722) 0%,
+    color-mix(in srgb, var(--nx-prism-violet, #818CF8) 24%, #131722) 100%);
+  color: #FFFFFF;
+}
+
+/* 검색창 포커스 — 프리즘 링 */
+body[data-page="hub"] .nh-top .quick-search input[type="search"]:focus {
+  border-color: var(--nx-prism-cyan, #38BDF8);
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, .22);
+}
+
+/* 키보드 포커스 링 — 헤더·탭·카드·도구·가이드 */
+body[data-page="hub"] :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--nx-prism-cyan, #38BDF8);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  body[data-page="hub"] .nh-cta { transition: none; }
+}
