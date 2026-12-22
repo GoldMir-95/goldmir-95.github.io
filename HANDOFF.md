@@ -1,5 +1,14 @@
 # HANDOFF.md — 다음 AI가 30초 안에 이어받는 문서
 
+## 2026-12-23 · 084-A GTA 6 허브 전면 정리 (중복 제거 · 4칸 스펙 · 모바일 1열)
+
+기준 `194d40d9` (integration/026-home-tools, 083 병합). 브랜치 `feat/084a-gta6-clean-redesign`.
+- **분기(`build.py`)**: `subnav()` — `game.slug == "gta-6"`이면 `""`(상단 서브탭 바 없음) · `game_home_body()` — gta-6이면 `gta6_home_body()` · `PAGE_CSS` — gta-6 홈에만 `/assets/css/gta6-hub.css`.
+- **`gta6_home_body`**: `.g6-hero`(브레드크럼 `.g6-crumb`·`h1.g6-title`·`.g6-subtitle`·`.g6-lede`·`dl.g6-specs` 4칸·`.g6-footnote`) + `.nx-layout.g6-layout` 안 `.nx-seg.g6-tabs`(한눈에/진행 보드/지도·지역/출시 정보/가이드) + 패널 5종(`_gta6_panel_overview` + 기존 checklist/regions/facts/guides 렌더러 재사용) + `_gta6_rail`(바로가기·공식 링크·출처 주석만; 상태/핵심정보 카드 없음). 끝에 `game_related_section` 유지(FAQ JSON-LD·관련 링크 보존).
+- **`data/games/gta-6/home.json`**: `hero.{subtitle,lede,specs[4],footnote}` 추가(3개 언어, `{date}` ← `updated_at`), `kpis` 삭제.
+- **`site/static/css/gta6-hub.css`**: `body[data-game="gta-6"][data-page="home"]` 한정. `--nx-tabbar-h: 0px`, `--accent/--gold`를 게임 포인트 바이올렛(라이트 `#6d28d9` / 다크 `#a78bfa`)으로 위임. `.g6-tabs`·`.g6-cards`·`.g6-editions`·`.g6-spec`(데스크톱 4열, ≤760 2열)·`.g6-badge`·`.g6-side-*`, `.nx-lede`/`.nx-tile p` 말줄임 해제.
+- 검증: build --clean · check_build 오류 0·경고 0 · run_js_tests · tests/084 정적 50·e2e 88(오버플로 0·깨진 이미지 0·JS 오류 0) · tests/065e 49·063 49·아난타 무변. 로컬 Playwright는 `LD_LIBRARY_PATH=/workspace/.deblibs/root/usr/lib/x86_64-linux-gnu`.
+
 ## 2026-12-23 · 083 404 헤더 언어 · 검색 오버레이 키보드 · /codes/ 맨 위로 · 공략 코드 복사
 
 기준 `4270b3cb` (integration/026-home-tools, 082 병합). 브랜치 `feat/083-404-search-codes-copy-polish`.
