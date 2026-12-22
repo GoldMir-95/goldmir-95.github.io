@@ -1,5 +1,13 @@
 # HANDOFF.md — 다음 AI가 30초 안에 이어받는 문서
 
+## 2026-12-22 · 076 NEXA A안 「프리즘 넥서스」 로고 적용
+
+기준 075 병합 `553fb039` (integration/026-home-tools). 브랜치 `feat/076e-nexa-brand-logo`.
+- 원본 로고 3종(가로 다크/라이트·정사각 아이콘) → `scripts/make_brand_assets.py` → `site/static/img/brand/`: `nexa-logo-dark/light.png|webp`(293×96 투명), `nexa-mark.png|webp`(256), `favicon-32/64.png`(둥근 모서리). `apple-touch-icon.png`(180) 교체, PWA `icon-192/512/maskable-512` 는 `scripts/share_assets_data.py` 번들 갱신.
+- `base.html` · `build.py`(BRAND_LOGO_*_PATH·BRAND_MARK_NEW·ICON_LINK_NEW·manifest·favicon 링크) · `check_build.py`(로고 검증) · `nexa-chrome.css` · `nexa-home-dark.css` 수정. extras 허브는 빌드 치환으로 자동 적용.
+- 테마 전환은 `html[data-theme="light"]` 유무(속성 없음/`dark` = 다크 로고). 좁은 폰(≤480px)은 `.nx-brand-logo` 를 `object-fit:cover; object-position:left center` 로 심볼만 표시. 데스크톱 `.nx-brand` 폭 244px(제목 잘림 해소).
+- 검증: build --clean · check_build 오류 0·경고 0 · run_js_tests 전체 · tests/076(100) · Playwright 162조합 오버플로 0. dist/ 는 커밋하지 않음(CI 빌드).
+
 ## 2026-12-22 · 075 경쟁 브랜드 전면 표기 정리
 
 기준 074 병합 `f7d7a0b3`. 화면 전면에 경쟁 사이트 브랜드(PS/LOL.PS/OP.GG/Prydwen/Game8 등)를 내세우지 않고 NEXA 자체 용어(종합 점수·추천순·메타 집계·커뮤니티 등급)로 교체. 데이터 출처는 푸터/작은 출처 표기와 원본 링크로만 정직하게 유지, 수치 날조·변경 없음. 가이드 본문의 출처 라벨(자료 출처 목록)은 작은 출처 표기로 유지. 상세는 CHANGELOG 075.

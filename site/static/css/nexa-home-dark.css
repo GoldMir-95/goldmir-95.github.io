@@ -92,6 +92,9 @@ body[data-page="hub"] ::selection { background: rgba(255, 46, 99, 0.35); color: 
   letter-spacing: 0.14em;
 }
 .nh-top .nx-brand-mark { width: 26px; height: 26px; }
+/* 076: 홈 56px 슬림 헤더의 A안 가로 로고 — 다크 배경(#0B0D12)용 28px. */
+.nh-top .nx-brand-logo { height: 28px; }
+.nh-top .nx-brand-logo + .nx-brand-site { display: none; }
 
 /* 헤더 순서 — [로고] [통합 검색창] [핵심 메뉴 3] [언어] */
 .nh-top .nx-top-inner { display: flex; }
@@ -253,6 +256,7 @@ body[data-page="hub"] ::selection { background: rgba(255, 46, 99, 0.35); color: 
   .nh-top .nx-shell,
   .nh-top .nx-top-inner { gap: 6px; }
   .nh-top .nx-brand-site { display: none; }
+  .nh-top .nx-brand-logo { height: 26px; }
   .nh-top .quick-search { margin-left: 0; max-width: none; }
   .nh-top .quick-search input[type="search"] { padding: 0 34px 0 30px; font-size: 16px; }
   .nh-top .quick-search-icon { left: 9px; }
