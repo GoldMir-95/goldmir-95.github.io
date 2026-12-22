@@ -1,5 +1,15 @@
 # HANDOFF.md — 다음 AI가 30초 안에 이어받는 문서
 
+## 2026-12-22 · 082 홈 리딤 뱃지 · 하단 독 프리즘 활성 · 404 리디자인 · 접근성
+
+기준 `0d12a04b` (integration/026-home-tools, 081 병합). 브랜치 `feat/082-home-dock-404-a11y-polish`.
+- **홈 리딤 뱃지**: `build.py` `hub_tools_teaser`가 인기 도구 6개 뒤에 `<a class="nh-tool nh-tool--codes" href="/codes/" data-home-codes-tile>` + `.nh-tool-top` 안 `span.nh-tool-badge[data-home-codes-badge][data-badge-unused][data-badge-zero][data-badge-title]`(초기 hidden)를 출력. 홈 `scripts`에 `nexa-shared-data.js` → `genre.js` → `hub.js` 순으로 추가. `hub.js` `syncCodesBadge()` = `NEXA_CODES.summarize(used, new Date(), "all", reported).eligible` → 뱃지 `미사용 {n}`/0이면 `모두 사용 완료`(`data-state="zero"`), `storage`(nexa:codes:used·nexa:codes:reportedExpired)·`pageshow`·`focus`·`visibilitychange`에서 즉시 갱신. `window.__NEXAHUB__.syncCodesBadge` 노출.
+- **홈 CSS(`nexa-home-dark.css` 082 블록)**: `.nh-card/.nh-tool/.nh-guide` hover·focus-visible 프리즘 보더, `.nh-tool--codes`(grid-column 1/-1)·`.nh-tool-badge`·`[data-state="zero"]`, hub 검색 플레이스홀더 `#94A3B8 opacity 1`.
+- **하단 독(`nexa-oneflow.css` 082 블록)**: `.of-dock a.is-active, .of-dock a[aria-current="page"]` — `border-top-color: var(--nx-prism-ring)`(2px border-top 그대로), `color: var(--nx-prism-ink)`, 시안→블루 그라데이션 배경. 높이·그리드는 무변경. `/codes/`에는 원래 `#of-dock`이 없는 설계라 넣지 않았고 대비만 점검.
+- **404(`build.py` `build_404`)**: `.nf-page` 안에 `.nf-logo`(nexa-logo-dark.png) · `.nf-code` 404 · `h1[data-notfound-heading]` · 3개 언어 블록(`data-notfound-lang`) 각각 `.nf-sub` + `.nf-quick`(홈·리딤 코드·캘린더·MY `nf-btn`, 홈은 `nf-btn--primary`) + `.nf-more`(인기 허브·가이드/게임 칩 `nf-chip`). `page="hub"` 다크 테마 재사용, `noindex=True` 유지, 073-F 링크 보존.
+- **접근성·가이드(`nexa-chrome.css` 082 블록)**: `.nx-skip`(라이트 `#0C4A6E`+흰 글자 / 다크 `#38BDF8`+`#0B0D12`, 44px), `.nx-comments-foot a` 대비(`--nx-prism-ink`)+44px, `.quick-search input::placeholder`·`.my-launch input::placeholder`=`--text-3` opacity 1, `.guide-stats a` 44×44, `.guide-card` 줄바꿈·뱃지 정렬 가드, 모바일 `.footer-games-wrap/.footer-games { min-width: 0 }`(가로 스크롤이 페이지를 밀지 않게).
+- 검증: build --clean · check_build 오류 0·경고 0 · run_js_tests 전체 · tests/082 정적·e2e · 081·080·079·078·077·076·074e·034e 회귀 통과. 로컬 Playwright는 `LD_LIBRARY_PATH=/workspace/.deblibs/root/usr/lib/x86_64-linux-gnu`.
+
 ## 2026-12-22 · 081 게임 허브 프리즘 UI · 공략·가이드 읽기 UX
 
 기준 `345c3af8` (integration/026-home-tools, 080 병합). 브랜치 `feat/081-hub-article-uxui-polish`.

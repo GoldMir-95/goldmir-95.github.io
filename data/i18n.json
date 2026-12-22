@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0.0",
-  "updated_at": "2026-12-22T00:00:00Z",
+  "updated_at": "2026-12-22T23:45:00Z",
   "languages": [
     "ko",
     "en",
@@ -1567,6 +1567,11 @@
       "ko": "게임 목록 보기",
       "en": "Browse games",
       "zh-Hant": "瀏覽遊戲列表"
+    },
+    "notfound.quick": {
+      "ko": "빠른 이동",
+      "en": "Quick links",
+      "zh-Hant": "快速前往"
     },
     "site.title_line": {
       "ko": "게임별 캐릭터·계산기·지도·티어표를 한 화면에",
@@ -3587,6 +3592,36 @@
       "ko": "바로 쓰는 인기 도구",
       "en": "Popular tools",
       "zh-Hant": "熱門實用工具"
+    },
+    "hub.tool.codes.tag": {
+      "ko": "리딤 코드",
+      "en": "Redeem codes",
+      "zh-Hant": "兌換碼"
+    },
+    "hub.tool.codes.title": {
+      "ko": "게임 5종 리딤 코드 센터",
+      "en": "Redeem code center for 5 games",
+      "zh-Hant": "5 款遊戲兌換碼中心"
+    },
+    "hub.tool.codes.desc": {
+      "ko": "실버 팰리스·원신·명조·스타레일·포켓몬의 미사용 코드를 확인하고 바로 복사합니다.",
+      "en": "Check and copy unused codes for Silver Palace, Genshin, Wuthering Waves, Star Rail and Pokémon.",
+      "zh-Hant": "查看並複製白銀之城、原神、鳴潮、星穹鐵道與寶可夢的未使用兌換碼。"
+    },
+    "hub.tool.codes.badge": {
+      "ko": "미사용 {n}",
+      "en": "{n} unused",
+      "zh-Hant": "未使用 {n}"
+    },
+    "hub.tool.codes.badge_zero": {
+      "ko": "모두 사용 완료",
+      "en": "All used",
+      "zh-Hant": "全部已使用"
+    },
+    "hub.tool.codes.badge_title": {
+      "ko": "공식 확인 기준 미사용 코드 {n}개",
+      "en": "{n} unused codes (officially confirmed)",
+      "zh-Hant": "官方確認未使用兌換碼 {n} 個"
     },
     "hub.home.guides_title": {
       "ko": "최신 공략 가이드",

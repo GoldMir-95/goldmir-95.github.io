@@ -2436,7 +2436,12 @@ class Site:
       </article>"""
 
     def hub_tools_teaser(self, lang: str) -> str:
-        """Section 2 — 바로 쓰는 인기 도구 최대 6개(3열 그리드)."""
+        """Section 2 — 바로 쓰는 인기 도구 6개(3열 그리드) + 082 '리딤 코드' 실시간 타일.
+
+        082: 6개 게임 도구 카드(클래스 class="nh-tool") 아래에 같은 그리드 전체 폭으로
+        '리딤 코드'(/codes/) 타일을 붙입니다. 미사용 개수 뱃지는 hub.js 가
+        NEXA_CODES.summarize(used, now, "all", reported) 기준으로 채웁니다(초기 hidden).
+        """
         cards = []
         for key, game_slug, href in HUB_POPULAR_TOOLS:
             if game_slug in EXTRA_APPS:
@@ -2451,13 +2456,26 @@ class Site:
                 f'<strong class="nh-tool-title">{esc(self.P.get(f"hub.tool.{key}.title", lang))}</strong>'
                 f'<span class="nh-tool-desc">{esc(self.P.get(f"hub.tool.{key}.desc", lang))}</span>'
                 f'</a>')
+        codes_tile = (
+            f'<a class="nh-tool nh-tool--codes" href="{esc(self.extra_app_href("codes"))}" '
+            f'data-home-codes-tile style="--nh-accent:{esc(self.app_accent("codes"))}">'
+            f'<span class="nh-tool-top">'
+            f'<span class="nh-tool-tag">{esc(self.P.get("hub.tool.codes.tag", lang))}</span>'
+            f'<span class="nh-tool-badge" data-home-codes-badge '
+            f'data-badge-unused="{esc(self.P.get("hub.tool.codes.badge", lang))}" '
+            f'data-badge-zero="{esc(self.P.get("hub.tool.codes.badge_zero", lang))}" '
+            f'data-badge-title="{esc(self.P.get("hub.tool.codes.badge_title", lang))}" hidden></span>'
+            f'</span>'
+            f'<strong class="nh-tool-title">{esc(self.P.get("hub.tool.codes.title", lang))}</strong>'
+            f'<span class="nh-tool-desc">{esc(self.P.get("hub.tool.codes.desc", lang))}</span>'
+            f'</a>')
         return f"""
 <section class="nh-sec nh-tools" id="tools">
   <div class="nh-wrap">
     <div class="nh-sec-head">
       <h2>{esc(self.P.get('hub.home.tools_title', lang))}</h2>
     </div>
-    <div class="nh-tool-grid">{''.join(cards)}</div>
+    <div class="nh-tool-grid">{''.join(cards)}{codes_tile}</div>
   </div>
 </section>"""
 
@@ -4340,7 +4358,10 @@ class Site:
                 scripts = ""
                 if page == "hub":
                     # 074-E: 홈은 genre.js(카테고리 탭·즐겨찾기 우선 정렬) + hub.js(★ 토글)만 씁니다.
-                    scripts = (f'<script src="{self.asset_url("/assets/js/genre.js")}?v={self.build_id}" defer></script>'
+                    # 082: 홈 '리딤 코드' 타일의 실시간 미사용 뱃지가 NEXA_CODES.summarize 를
+                    #      읽도록 공용 데이터(nexa-shared-data.js)를 먼저 불러옵니다.
+                    scripts = (f'<script src="{self.asset_url("/assets/js/nexa-shared-data.js")}?v={self.build_id}" defer></script>'
+                               f'\n<script src="{self.asset_url("/assets/js/genre.js")}?v={self.build_id}" defer></script>'
                                f'\n<script src="{self.asset_url("/assets/js/hub.js")}?v={self.build_id}" defer></script>')
                 elif page == "home" and game.status == "active":
                     scripts = (f'<script>window.__RELEASE__ = {json.dumps({"iso": game.release_iso(), "liveLabel": self.t("home.countdown.live", lang, game)}, ensure_ascii=False)};</script>'
@@ -4822,40 +4843,55 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
                    json.dumps(manifest, ensure_ascii=False, indent=2) + "\n")
 
     def build_404(self) -> None:
-        """404 복구 동선(073-F) — 막다른 길 대신 인기 허브·가이드로 보냅니다.
+        """404 복구 동선(073-F → 082 리디자인) — 막다른 길 대신 원클릭 복귀·인기 허브·가이드로 보냅니다.
 
-        예전에는 registry 게임 4종 링크만 있어, 실제 콘텐츠 대부분인
-        독립 허브(한국어)로 가는 길이 없었습니다. GitHub Pages 는 404를
-        한 파일로만 주므로 3개 언어 블록을 모두 넣고 주소 앞부분
+        082: A안 NEXA 로고(다크용 가로 로고) + 짧은 안내 + 원클릭 복귀 버튼 4개
+        (홈 · 리딤 코드 · 캘린더 · MY NEXA)를 다크 프리즘 톤으로 정돈하고, 아래에
+        인기 게임 허브와 가이드·게임 목록 링크를 칩으로 둡니다.
+        GitHub Pages 는 404를 한 파일로만 주므로 3개 언어 블록을 모두 넣고 주소 앞부분
         (/ko/·/zh-hant/)으로 골라 보여 줍니다. 기본값은 기본 언어이며,
         스크립트가 없어도 링크는 그대로 동작합니다.
         """
         lang = self.default_lang
         popular = [slug for slug in POPULAR_GAMES if slug in EXTRA_APPS] + ["codes"]
+        quick_tools = (
+            ("hub.nav.codes", self.extra_app_href("codes")),
+            ("hub.nav.calendar", self.extra_app_href("calendar")),
+            ("hub.nav.my", self.extra_app_href("my")),
+        )
         blocks = []
         for block_lang in self.languages:
+            quick = "".join(
+                f'<li><a class="nf-btn" href="{esc(href)}">{esc(self.P.get(label_key, block_lang))}</a></li>'
+                for label_key, href in quick_tools)
             chips = "".join(
-                f'<li><a href="{self.extra_app_href(slug)}">'
+                f'<li><a class="nf-chip" href="{self.extra_app_href(slug)}">'
                 f'{esc(self.app_label(slug, block_lang))}'
                 f'{" (KO)" if block_lang != "ko" else ""}</a></li>'
                 for slug in popular)
             game_links = "".join(
-                f'<li><a href="{self.url(block_lang, game, "home")}">'
+                f'<li><a class="nf-chip" href="{self.url(block_lang, game, "home")}">'
                 f'{esc(game.title(block_lang))}</a></li>' for game in self.games)
             hidden = "" if block_lang == lang else " hidden"
             blocks.append(f"""
-    <div data-notfound-lang="{esc(block_lang)}" data-notfound-title="{esc(self.P.get("notfound.title", block_lang))}"{hidden}>
-      <p>{esc(self.P.get("notfound.sub", block_lang))}</p>
-      <p style="margin-top:1.5rem"><a class="btn btn--primary" href="{self.url(block_lang, None, "hub")}">{esc(self.P.get("notfound.cta", block_lang))}</a></p>
-      <p class="notfound-label">{esc(self.P.get("hub.popular.title", block_lang))}</p>
-      <ul class="notfound-games">{chips}</ul>
-      <p class="notfound-label">{esc(self.P.get("guides.title", block_lang))} · {esc(self.P.get("notfound.games", block_lang))}</p>
-      <ul class="notfound-games"><li><a href="{self.static_url(block_lang, "guides")}">{esc(self.P.get("guides.title", block_lang))}</a></li>{game_links}</ul>
+    <div class="nf-lang" data-notfound-lang="{esc(block_lang)}" data-notfound-title="{esc(self.P.get("notfound.title", block_lang))}"{hidden}>
+      <p class="nf-sub">{esc(self.P.get("notfound.sub", block_lang))}</p>
+      <ul class="nf-quick" aria-label="{esc(self.P.get("notfound.quick", block_lang))}">
+        <li><a class="nf-btn nf-btn--primary" href="{self.url(block_lang, None, "hub")}">{esc(self.P.get("notfound.cta", block_lang))}</a></li>{quick}
+      </ul>
+      <div class="nf-more">
+        <p class="nf-label">{esc(self.P.get("hub.popular.title", block_lang))}</p>
+        <ul class="nf-chips">{chips}</ul>
+        <p class="nf-label">{esc(self.P.get("guides.title", block_lang))} · {esc(self.P.get("notfound.games", block_lang))}</p>
+        <ul class="nf-chips"><li><a class="nf-chip" href="{self.static_url(block_lang, "guides")}">{esc(self.P.get("guides.title", block_lang))}</a></li>{game_links}</ul>
+      </div>
     </div>""")
+        logo_src = self.asset_url("/assets/img/brand/nexa-logo-dark.png")
         body = f"""
-<div class="center-page">
-  <div class="wrap">
-    <p class="eyebrow">404</p>
+<div class="nf-page">
+  <div class="nf-inner">
+    <img class="nf-logo" src="{logo_src}" alt="{esc(self.site_name)}" width="117" height="38" decoding="async">
+    <p class="nf-code" aria-hidden="true">404</p>
     <h1 data-notfound-heading>{esc(self.P.get("notfound.title", lang))}</h1>{''.join(blocks)}
   </div>
 </div>
