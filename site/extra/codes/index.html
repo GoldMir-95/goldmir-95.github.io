@@ -104,6 +104,13 @@
     color: var(--gold-2); border-color: var(--line-2); background: var(--gold-soft);
   }
   .co-chip[aria-pressed="true"] small { color: var(--gold); }
+  /* 079: 게임 칩 실시간 ‘미사용’ 보조 뱃지 — 사용 완료 체크/되돌리기 때 숫자가 바로 줄어듭니다. */
+  .co-chip-unused {
+    font-size: 11.5px; font-weight: 700; color: var(--text-3); white-space: nowrap;
+    padding-left: 5px; border-left: 1px solid var(--line);
+  }
+  .co-chip[aria-pressed="true"] .co-chip-unused { color: var(--gold); border-left-color: color-mix(in srgb, var(--gold) 45%, transparent); }
+  .co-chip-unused[hidden] { display: none; }
   .co-search { margin-left: auto; flex: 1 1 190px; max-width: 260px; }
   .co-search input {
     width: 100%; height: 30px; padding: 0 11px;
@@ -179,6 +186,9 @@
     font-size: 15px; font-weight: 800; letter-spacing: .07em;
   }
   .code-btn:hover { background: var(--gold-soft); color: var(--text); }
+  /* 079: 복사 직후 1.5초 ‘✓ 복사됨’ 시각 피드백 */
+  .code-btn.is-copied { border-style: solid; border-color: color-mix(in srgb, var(--gold) 60%, transparent); background: var(--gold-soft); color: var(--gold-2); }
+  .code-btn.is-copied .cp { color: var(--gold-2); }
   .code-btn .cp {
     margin-left: auto; flex: none; font-family: var(--font);
     font-size: 11.5px; font-weight: 800; letter-spacing: 0; color: var(--text-3);
@@ -229,6 +239,22 @@
     padding: 2px 9px; border-radius: 999px; border: 1px dashed var(--line-2);
     font-size: 11.5px; font-weight: 800; color: var(--rose); background: rgba(255, 143, 156, .07);
   }
+  /* 079: ‘사용 완료(내가 씀)’와 구분되는 ‘만료됨(코드 자체가 죽음)’ 버튼·뱃지·되돌리기 */
+  .co-expired-btn {
+    padding: 2px 9px; border-radius: 999px; cursor: pointer;
+    border: 1px solid rgba(255, 143, 156, .32); background: rgba(255, 143, 156, .08);
+    color: var(--rose); font: inherit; font-size: 11.5px; font-weight: 800;
+  }
+  .co-expired-btn:hover { border-color: var(--rose); color: var(--text); }
+  .co-dead-tag--reported { border-style: solid; color: var(--amber); border-color: rgba(244, 199, 106, .4); background: rgba(244, 199, 106, .1); }
+  .co-restore-btn {
+    padding: 2px 10px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--line-2); background: var(--panel); color: var(--text-2);
+    font: inherit; font-size: 11.5px; font-weight: 800;
+  }
+  .co-restore-btn:hover { color: var(--text); border-color: var(--gold); }
+  .co-report-link { font-size: 11.5px; font-weight: 800; color: var(--gold-2); text-decoration: underline; text-underline-offset: 2px; }
+  .toast-act--link { text-decoration: none; display: inline-flex; align-items: center; }
 
   .co-empty { padding: 26px 12px; text-align: center; font-size: 12.5px; color: var(--text-3); }
   .co-expired-note { margin-top: 12px; font-size: 11.5px; line-height: 1.6; color: var(--text-3); }
@@ -627,6 +653,11 @@
             <b>만료 표기 규칙</b> — 정확한 시각이 공지된 코드만 <b>“12시간 36분 남음”</b>처럼 시간을 셉니다.
             날짜만 공지된 코드는 <b>“YYYY-MM-DD 만료 예정 · 시각 미공지”</b>(당일·전날은 “오늘·내일 만료 예정 · 시각 미공지”),
             만료일이 확인되지 않은 코드는 <b>“만료일 미정”</b>, 일부 사용자 오류 제보가 있는 코드는 <b>“사용 가능 여부 확인 중”</b>으로 표시합니다.
+            <b>‘사용 완료’와 ‘만료됨’의 차이</b> — <b>사용 완료</b>는 내 계정에서 이미 썼다는 개인 기록(이 브라우저에만 저장)이고,
+            <b>만료됨</b>은 코드 자체가 죽어 아무도 교환할 수 없다는 표시입니다. 카드·토스트·복귀 배너의 <b>만료됨</b>을 누르면
+            이 브라우저의 <code>nexa:codes:reportedExpired</code>에 저장되어 활성 목록·다음 미사용 바·미사용 수치에서 즉시 빠지고
+            만료 코드 탭 하단에 <b>만료됨 · 내가 제보</b>로 남으며 <b>되돌리기</b>로 되돌릴 수 있습니다.
+            같은 토스트의 <b>GitHub 제보</b> 링크는 코드명이 채워진 이슈 작성 화면을 열어 운영 데이터에도 반영을 요청할 수 있습니다.
             이 페이지의 미사용 수치는 <a href="{{BASE}}/my/" style="text-decoration:underline">MY NEXA</a> 대시보드와 같은 데이터·같은 저장 키를 쓰므로 항상 같습니다.
             <b>활성 코드</b> 수는 만료가 확정된 코드를 빼고 센 수이며, 사용 완료 체크로는 줄지 않습니다.
             화면을 열 때·탭으로 돌아올 때·페이지를 열어둔 채 기한이 지나는 순간(타이머)마다 <b>지금 시각으로 다시 판정</b>하므로, 기한이 지난 코드는 활성 목록·개수·탭에서 자동으로 빠져 <b>만료 코드 탭에 한 번만</b> 남습니다(목록에서 지우지 않고 참고용으로 보관).
@@ -811,7 +842,8 @@
 
 <div class="co-return" id="co-return" role="status" aria-live="polite" aria-hidden="true">
   <span class="co-return-text" id="co-return-text"></span>
-  <button type="button" class="co-return-btn is-primary" id="co-return-used">사용 완료</button>
+  <button type="button" class="co-return-btn is-primary" id="co-return-used" title="내 계정에서 이미 썼어요(이 브라우저에만 저장)">사용 완료</button>
+  <button type="button" class="co-return-btn co-return-btn--expired" id="co-return-expired" title="코드 자체가 만료돼 아무도 교환할 수 없어요 — 활성 목록에서 숨깁니다">만료됨</button>
   <button type="button" class="co-return-btn" id="co-return-close">닫기</button>
 </div>
 
@@ -966,24 +998,66 @@
   }
 
   /* ------------------------------------------------------------ 상태 */
-  var state = { tab: "active", game: "all", q: "", used: {}, favsOnly: false, usedRev: 0, unusedOnly: false, lastOpenedId: "", pendingRedeem: null };
+  var state = { tab: "active", game: "all", q: "", used: {}, favsOnly: false, usedRev: 0, unusedOnly: false, lastOpenedId: "", pendingRedeem: null, reportedExpired: {}, reportedRev: 0 };
   var LS_USED = CODE_DATA ? CODE_DATA.usedKey : "nexa:codes:used";
   var LS_THEME = "nexa:codes:theme";
   var LS_GAME = "nexa:codes:game";
   var LS_FAV_ON = "nexa:codes:fav";
   var LS_UNUSED_ONLY = "nexa:codes:unusedonly";
   var LS_PENDING = "nexa:codes:pending";
+  var LS_REPORTED_EXPIRED = "nexa:codes:reportedExpired";
   /* MY NEXA 즐겨찾기 저장 키 — 홈의 ‘내 게임’ 필터와 같은 값을 읽습니다. */
   var LS_FAVS = "nexa:favs:v1";
   var GAME_SLUG = { silver: "silver-palace", genshin: "genshin", wuwa: "wuwa", starrail: "starrail", pokemon: "pokemon" };
   var SLUG_GAME = {};
   ORDER.forEach(function (g) { if (GAME_SLUG[g]) SLUG_GAME[GAME_SLUG[g]] = g; });
 
+  /* 079: ?game=<id> 딥링크 — 공유·북마크한 게임 탭으로 바로 열고, 칩을 바꾸면 주소도 맞춥니다.
+     game 파라미터가 없으면 기존처럼 저장된 게임 필터를 씁니다. */
+  var GAME_PARAM_ALIAS = {
+    genshin: "genshin", starrail: "starrail", hsr: "starrail", wuwa: "wuwa", wuthering: "wuwa",
+    "wuthering-waves": "wuwa", silver: "silver", "silver-palace": "silver", silverpalace: "silver",
+    pokemon: "pokemon", "pokemon-champions": "pokemon", all: "all"
+  };
+  function normalizeGameParam(value) {
+    var key = String(value == null ? "" : value).trim().toLowerCase();
+    if (!key) return "";
+    if (GAME_PARAM_ALIAS[key]) return GAME_PARAM_ALIAS[key];
+    return GAMES[key] ? key : "";
+  }
+  function readGameParam() {
+    try {
+      if (!window.URLSearchParams) return "";
+      return normalizeGameParam(new URLSearchParams(window.location.search).get("game"));
+    } catch (e) { return ""; }
+  }
+  function syncCodeUrl() {
+    if (!window.history || !window.history.replaceState || !window.URL) return;
+    try {
+      var url = new URL(window.location.href);
+      if (state.game === "all") url.searchParams.delete("game");
+      else url.searchParams.set("game", state.game);
+      window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+    } catch (e) {}
+  }
+
   function readLS(key) {
     try { return window.localStorage.getItem(key); } catch (e) { return null; }
   }
   function writeLS(key, val) {
     try { window.localStorage.setItem(key, val); } catch (e) { /* 사생활 보호 모드 */ }
+  }
+  /* 079: ‘만료됨’ 제보 — 사용 완료와 분리된 로컬 저장(nexa:codes:reportedExpired). */
+  function isReportedExpired(c) { return !!(c && state.reportedExpired && state.reportedExpired[c.g + ":" + c.code]); }
+  function expiryIssueUrl(c) {
+    var g = c && c.g ? c.g : "";
+    var code = c && c.code ? c.code : "";
+    var label = (GAMES[g] && GAMES[g].label) || g;
+    var title = "[만료 제보] " + label + " " + code + " 만료됨";
+    var body = "코드: " + code + "\n게임: " + label + "\n보상: " + ((c && c.reward) || "") +
+      "\n확인일: 2026-12-22 (사용자 실측 — 교환 시 만료됨 표시)\n\nNEXA 리딤코드 센터에서 만료 제보했습니다.";
+    return "https://github.com/GoldMir-95/goldmir-95.github.io/issues/new?title=" +
+      encodeURIComponent(title) + "&body=" + encodeURIComponent(body);
   }
 
   /* ---------------------------------------------------------- 즐겨찾기 범위 */
@@ -1081,7 +1155,7 @@
      만료 목록에만 남습니다(중복 0). 공용 splitCodes 를 쓰지 못하는 경우를 대비해 같은 규칙을 폴백으로 둡니다. */
   function liveLists(now) {
     var t = now || new Date();
-    if (CODE_DATA && CODE_DATA.splitCodes) return CODE_DATA.splitCodes(t);
+    if (CODE_DATA && CODE_DATA.splitCodes) return CODE_DATA.splitCodes(t, state.reportedExpired);
     var seen = {}, active = [], dead = [];
     function keep(list, c) {
       if (!c || !c.g || !c.code) return;
@@ -1091,7 +1165,7 @@
       list.push(c);
     }
     EXPIRED.forEach(function (c) { keep(dead, c); });
-    ACTIVE.forEach(function (c) { if (codeState(c, t) === "expired") keep(dead, c); else keep(active, c); });
+    ACTIVE.forEach(function (c) { if (codeState(c, t) === "expired" || isReportedExpired(c)) keep(dead, c); else keep(active, c); });
     return { now: t, active: active, expired: dead };
   }
 
@@ -1153,9 +1227,9 @@
   var sumCache = { key: "", value: null };
   function summarizeCached(games, now) {
     var g = games === null ? "all" : games;
-    var key = (g === "all" ? "all" : g.join(",")) + "|" + Math.floor(now.getTime() / 1000) + "|" + state.usedRev;
+    var key = (g === "all" ? "all" : g.join(",")) + "|" + Math.floor(now.getTime() / 1000) + "|" + state.usedRev + "|" + state.reportedRev;
     if (sumCache.key === key) return sumCache.value;
-    var value = CODE_DATA.summarize(state.used, now, g);
+    var value = CODE_DATA.summarize(state.used, now, g, state.reportedExpired);
     sumCache.key = key;
     sumCache.value = value;
     return value;
@@ -1223,7 +1297,10 @@
      맨 위에서 바로 열고(?code= 자동입력), 클릭 즉시 클립보드 복사 + 다음 미사용 코드로 넘어갑니다. */
   function nextBarCandidates(now) {
     if (!CODE_DATA || !CODE_DATA.getEligibleCodes) return [];
-    return CODE_DATA.getEligibleCodes(state.used, now || new Date()).filter(matchesGame);
+    /* getEligibleCodes 는 {code, info, status} 래퍼를 돌려주므로 게임 범위 필터는 x.code 로 겁니다.
+       (079: ?game=genshin 등 게임 탭을 고른 상태에서도 다음 미사용 바가 비지 않게 수정) */
+    return CODE_DATA.getEligibleCodes(state.used, now || new Date(), state.reportedExpired)
+      .filter(function (x) { return matchesGame(x.code); });
   }
   function renderNextBar(now) {
     var box = document.getElementById("co-next");
@@ -1263,12 +1340,13 @@
     var t = now || new Date();
     var id = c.g + ":" + c.code;
     var used = !!state.used[id];
+    var reported = expired && isReportedExpired(c);
     var info = expiryOf(c, t);
     var st = codeState(c, t);
     var dd = info.dday;
     var urgency = (!expired && !info.expired) ? (info.urgency || "") : "";
     var ddText = ddTextFor(info, expired);
-    var srcText = expired ? expiredEndsText(c, t) : fmtEnds(c, info);
+    var srcText = reported ? "만료됨 · 2026-12-22 내가 제보" : (expired ? expiredEndsText(c, t) : fmtEnds(c, info));
     var basis = codeBasis(c);
     var stale = !expired && isCodeStale(c, t, basis);
     var freshHtml = '<span class="fresh" data-state="' + (stale ? "stale" : "fresh") + '" data-basis="' + esc(basis.date) + '" data-basis-kind="' + esc(basis.kind) + '" data-checked="' + esc(VERIFIED_AT) + '" title="' + esc(basis.title) + '">' +
@@ -1279,7 +1357,7 @@
         : ' <span class="fresh-missing" data-official="missing" title="데이터에 공식 URL이 없어 링크를 새로 만들지 않았습니다">공식 링크 없음(확인 필요)</span>';
     }
     var html = "" +
-      '<li class="co' + (used ? " is-used" : "") + (expired ? " is-dead" : "") + '" data-id="' + esc(id) + '">' +
+      '<li class="co' + (used ? " is-used" : "") + (expired ? " is-dead" : "") + (reported ? " is-reported-expired" : "") + '" data-id="' + esc(id) + '">' +
         '<div class="co-top">' +
           '<span class="gtag" data-g="' + c.g + '">' + esc(GAMES[c.g].label) + '</span>' +
           '<span class="co-badge" data-s="' + c.s + '" data-state="' + esc(st) + '" title="' + esc(stateTitle(st)) + '">' + esc(stateLabel(st)) + '</span>' +
@@ -1296,8 +1374,13 @@
         '<p class="co-fresh" data-stale="' + (stale ? "1" : "0") + '">' + freshHtml + '</p>' +
         '<div class="co-foot">' +
           (expired
-            ? '<span class="co-dead-tag" title="기한이 지나 서버가 거부하는 코드입니다">만료 · 교환 불가</span>'
-            : '<label class="used-toggle"><input type="checkbox" data-used="' + esc(id) + '"' + (used ? " checked" : "") + '> 사용 완료</label>' +
+            ? (reported
+              ? '<span class="co-dead-tag co-dead-tag--reported" data-reported-expired="1" title="이 브라우저에서 만료됨으로 제보한 코드입니다">만료됨 · 내가 제보</span>' +
+                '<button type="button" class="co-restore-btn" data-restore-expired="' + esc(id) + '" title="활성 목록으로 되돌립니다">되돌리기</button>' +
+                '<a class="co-report-link" href="' + esc(expiryIssueUrl(c)) + '" target="_blank" rel="noopener">GitHub 제보</a>'
+              : '<span class="co-dead-tag" title="기한이 지나 서버가 거부하는 코드입니다">만료 · 교환 불가</span>')
+            : '<label class="used-toggle" title="내 계정에서 이미 썼다는 개인 기록(이 브라우저에만 저장)"><input type="checkbox" data-used="' + esc(id) + '"' + (used ? " checked" : "") + '> 사용 완료</label>' +
+              '<button type="button" class="co-expired-btn" data-mark-expired="' + esc(id) + '" data-mark-expired-code="' + esc(c.code) + '" data-mark-expired-game="' + esc(c.g) + '" title="코드 자체가 만료돼 아무도 교환할 수 없어요 — 활성 목록에서 숨깁니다(내 사용 기록과 다름)" aria-label="' + esc(GAMES[c.g].label + " " + c.code + " 만료됨으로 표시") + '">만료됨</button>' +
               '<a class="redeem-link" data-redeem-game="' + esc(c.g) + '" data-redeem-code="' + esc(c.code) + '" data-redeem-id="' + esc(id) + '" data-redeem-auto="' + (redeemAuto(c.g) ? "1" : "0") + '" href="' + esc(redeemHrefFor(c.g, c.code)) + '" target="_blank" rel="noopener nofollow" title="' + esc(redeemAuto(c.g) ? UI_TEXT.autoTitle : UI_TEXT.manualTitle) + '" aria-label="' + esc(redeemLabelFor(c.g) + " · " + GAMES[c.g].label + " " + c.code) + '">' + esc(redeemLabelFor(c.g)) + '</a>') +
         '</div>' +
       '</li>';
@@ -1319,16 +1402,51 @@
       return codeState(c) !== "expired";
     }
     var kept = list.filter(count);
+    /* 079: ‘미사용’ 보조 뱃지 = 활성(만료 제외) 코드 중 아직 사용 완료로 체크하지 않은 수.
+       메인 숫자(<small>)는 기존처럼 활성 수라 기존 테스트·표기를 유지합니다. */
+    var alive = countExpired ? [] : list.filter(function (c) { return codeState(c) !== "expired"; });
+    function unusedBadge(g) {
+      if (countExpired) return "";
+      var rows = alive.filter(function (c) { return g === "all" || c.g === g; });
+      var unused = rows.filter(function (c) { return !isUsedId(c); }).length;
+      var hasUsed = unused < rows.length;
+      return '<span class="co-chip-unused" data-unused="' + unused + '"' + (hasUsed ? '' : ' hidden') +
+        ' title="활성 코드 중 아직 사용 완료로 체크하지 않은 코드 ' + unused + '개">미사용 ' + unused + '</span>';
+    }
     var favN = favGameCount();
     var out = '<button type="button" class="co-chip co-chip--fav" data-fav-filter="1" aria-pressed="' + (state.favsOnly ? "true" : "false") +
       '" title="MY NEXA에서 ★한 게임만 봅니다">★ 내 즐겨찾기 <small>' + favN + '</small></button>';
-    out += '<button type="button" class="co-chip" data-game="all" aria-pressed="' + (state.game === "all") + '">전체 <small>' + kept.length + '</small></button>';
+    out += '<button type="button" class="co-chip" data-game="all" aria-pressed="' + (state.game === "all") + '">전체 <small>' + kept.length + '</small>' + unusedBadge("all") + '</button>';
     ORDER.forEach(function (g) {
       var n = kept.filter(function (c) { return c.g === g; }).length;
       out += '<button type="button" class="co-chip" data-game="' + g + '" aria-pressed="' + (state.game === g) + '">' +
-        esc(GAMES[g].label) + ' <small>' + n + '</small></button>';
+        esc(GAMES[g].label) + ' <small>' + n + '</small>' + unusedBadge(g) + '</button>';
     });
     return out;
+  }
+
+  /* 079: 목록을 다시 그리지 않고 게임 칩의 활성 수·미사용 뱃지를 즉시 갱신합니다.
+     사용 완료 체크·되돌리기(setUsedState)에서 호출되어 숫자가 바로 줄어드는 손맛을 줍니다. */
+  function updateChipsLive(now) {
+    var t = now || new Date();
+    var box = document.getElementById("chips-active");
+    if (!box || !box.querySelectorAll) return;
+    var alive = liveLists(t).active.filter(matchesQuery).filter(inFavScope);
+    Array.prototype.forEach.call(box.querySelectorAll(".co-chip[data-game]"), function (btn) {
+      var g = btn.getAttribute("data-game");
+      var rows = alive.filter(function (c) { return g === "all" || c.g === g; });
+      var kept = rows.filter(function (c) { return !(state.unusedOnly && isUsedId(c)); });
+      var unused = rows.filter(function (c) { return !isUsedId(c); }).length;
+      var small = btn.querySelector ? btn.querySelector("small") : null;
+      if (small && small.textContent !== String(kept.length)) small.textContent = String(kept.length);
+      var badge = btn.querySelector ? btn.querySelector(".co-chip-unused") : null;
+      if (badge) {
+        badge.setAttribute("data-unused", String(unused));
+        if (unused < rows.length) badge.removeAttribute("hidden"); else badge.setAttribute("hidden", "");
+        badge.textContent = "미사용 " + unused;
+        badge.setAttribute("title", "활성 코드 중 아직 사용 완료로 체크하지 않은 코드 " + unused + "개");
+      }
+    });
   }
 
   /* 검색 건수 = 지금 #co-list 에 실제로 그린 카드 수.
@@ -1384,6 +1502,9 @@
     var dead = liveLists(t).expired;
     var searched = dead.filter(matchesQuery);
     var list = searched.filter(matchesGame).slice().sort(function (a, b) {
+      /* 079: 내가 ‘만료됨’으로 제보한 코드는 같은 게임 그룹 하단으로 정리합니다. */
+      var ra = isReportedExpired(a) ? 1 : 0, rb = isReportedExpired(b) ? 1 : 0;
+      if (ra !== rb) return ra - rb;
       var ea = a.ends && CODE_DATA ? CODE_DATA.parseExact(a.ends) : null, eb = b.ends && CODE_DATA ? CODE_DATA.parseExact(b.ends) : null;
       if (ea && eb) return eb - ea;
       if (ea) return -1;
@@ -1393,7 +1514,9 @@
     var groups = ORDER.map(function (g) {
       var rows = list.filter(function (c) { return c.g === g; });
       if (!rows.length) return "";
-      return '<details class="dead-group">' +
+      /* 079: 내가 ‘만료됨’으로 제보한 코드가 있는 게임 그룹은 펼쳐 두어 되돌리기가 바로 보이게 합니다. */
+      var hasReported = rows.some(function (c) { return isReportedExpired(c); });
+      return '<details class="dead-group"' + (hasReported ? ' open' : '') + '>' +
         '<summary>' + esc(GAMES[g].label) + ' <small>' + rows.length + '개</small></summary>' +
         '<ul class="co-list">' + rows.map(function (c) { return codeRow(c, true, t); }).join("") + '</ul>' +
         '</details>';
@@ -1446,7 +1569,7 @@
 
   function renderSoon(nowDate) {
     var now = nowDate || new Date();
-    var base = (CODE_DATA && CODE_DATA.getEligibleCodes) ? CODE_DATA.getEligibleCodes(state.used, now) : [];
+    var base = (CODE_DATA && CODE_DATA.getEligibleCodes) ? CODE_DATA.getEligibleCodes(state.used, now, state.reportedExpired) : [];
     var allRows = base.filter(function (x) { return isImminentInfo(x.info); });
     var rows = allRows.filter(function (x) { return matchesGame(x.code); })
       .sort(function (a, b) { return CODE_DATA.sortTime(a.code, now) - CODE_DATA.sortTime(b.code, now); });
@@ -1511,7 +1634,7 @@
     /* 만료 탭 숫자 = 만료 목록에 실제로 그리는 기록 수(공용 splitCodes 와 같은 판정). */
     document.getElementById("tab-n-expired").textContent = dead.length;
     ORDER.forEach(function (g) {
-      var n = ACTIVE.filter(function (c) { return c.g === g && codeState(c, t) !== "expired"; }).length;
+      var n = ACTIVE.filter(function (c) { return c.g === g && codeState(c, t) !== "expired" && !isReportedExpired(c); }).length;
       document.getElementById("art-" + g).textContent = n;
     });
   }
@@ -1521,21 +1644,28 @@
     var box = document.getElementById(boxId);
     Array.prototype.forEach.call(box.querySelectorAll(".co-chip"), function (btn) {
       btn.addEventListener("click", function () {
-        if (fromToday && window.history.replaceState) {
-          window.history.replaceState(null, "", "#tab-" + state.tab);
-          fromToday = false;
-        }
         var fav = btn.getAttribute("data-fav-filter");
+        var g = btn.getAttribute("data-game");
+        if (!fav && (!g || (g !== "all" && !GAMES[g]))) return;
+        var wasToday = fromToday;
+        fromToday = false;
         if (fav) {
           state.favsOnly = !state.favsOnly;
         } else {
-          var g = btn.getAttribute("data-game");
-          if (!g || (g !== "all" && !GAMES[g])) return;
           state.game = g;
         }
         /* An explicit chip choice saves the visible pair, including the Today override. */
         writeLS(LS_GAME, state.game);
         writeLS(LS_FAV_ON, state.favsOnly ? "1" : "0");
+        if (wasToday && window.history && window.history.replaceState) {
+          try {
+            var u = new URL(window.location.href);
+            u.hash = "#tab-" + state.tab;
+            window.history.replaceState(null, "", u.pathname + u.search + u.hash);
+          } catch (e) {}
+        }
+        /* 079: 주소에도 고른 게임을 맞춥니다(?game=genshin, 전체면 파라미터 제거). */
+        syncCodeUrl();
         /* 범위를 바꾸면 목록·KPI·요약·마감 임박을 모두 같은 범위로 다시 그립니다. */
         renderAllScoped();
       });
@@ -1583,6 +1713,7 @@
   var returnTextEl = document.getElementById("co-return-text");
   var returnUsedBtn = document.getElementById("co-return-used");
   var returnCloseBtn = document.getElementById("co-return-close");
+  var returnExpiredBtn = document.getElementById("co-return-expired");
   function savePending(p) {
     state.pendingRedeem = p || null;
     try {
@@ -1628,6 +1759,16 @@
     returnCloseBtn.addEventListener("click", function () {
       savePending(null);
       hideReturnBanner();
+    });
+  }
+  if (returnExpiredBtn && returnExpiredBtn.addEventListener) {
+    returnExpiredBtn.addEventListener("click", function () {
+      var p = state.pendingRedeem;
+      if (!p) return;
+      savePending(null);
+      hideReturnBanner();
+      setReportedExpired(p.id, true);
+      showExpiredToast(p.id, p.game, p.code, true);
     });
   }
 
@@ -1680,6 +1821,36 @@
     } catch (e) { /* 클립보드 차단 시에도 링크는 그대로 열립니다 */ }
   }
 
+  /* 079: ‘만료됨’ 제보 저장 — 로컬(nexa:codes:reportedExpired)에 저장하고 활성 목록에서 즉시 뺍니다.
+     사용 완료(nexa:codes:used)와 완전히 다른 키·집계 경로입니다. */
+  function setReportedExpired(id, reported) {
+    if (!id) return;
+    if (reported) state.reportedExpired[id] = true;
+    else delete state.reportedExpired[id];
+    if (CODE_DATA && CODE_DATA.saveReportedExpired) CODE_DATA.saveReportedExpired(state.reportedExpired);
+    else writeLS(LS_REPORTED_EXPIRED, JSON.stringify(state.reportedExpired));
+    state.reportedRev++;
+    if (reported && state.pendingRedeem && state.pendingRedeem.id === id) {
+      savePending(null);
+      hideReturnBanner();
+    }
+    renderAllScoped(new Date());
+    if (typeof window.NexaSync !== "undefined" && window.NexaSync.emit) window.NexaSync.emit(LS_REPORTED_EXPIRED);
+  }
+  function showExpiredToast(id, game, code, reported) {
+    if (!reported) {
+      toast("활성 목록으로 되돌렸어요 · " + code);
+      return;
+    }
+    var found = null;
+    (ACTIVE || []).forEach(function (x) { if (!found && x.g === game && x.code === code) found = x; });
+    var c = found || { g: game, code: code };
+    var url = expiryIssueUrl(c);
+    toastAction('<span><b class="mono">' + esc(code) + '</b> · 만료됨으로 표시했어요 (활성 목록에서 숨김)</span>' +
+      '<button type="button" class="toast-act" data-toast-undo-expired="' + esc(id) + '">되돌리기</button>' +
+      '<a class="toast-act toast-act--link" data-toast-issue="1" href="' + esc(url) + '" target="_blank" rel="noopener">GitHub 제보</a>', 12000);
+  }
+
   /* 077: 토스트의 1클릭 사용 완료/되돌리기 — 체크박스와 같은 저장·집계 경로를 씁니다. */
   function setUsedState(id, checked) {
     if (!id) return;
@@ -1699,6 +1870,7 @@
     }
     var now = new Date();
     renderNextBar(now);
+    updateChipsLive(now);
     updateActiveCount(now);
     renderKpi(now);
     renderMeter(now);
@@ -1719,16 +1891,73 @@
     var msg = (label ? esc(label) + " · " : "") + '<b class="mono">' + esc(code) + '</b> · ' +
       esc(autoFill ? UI_TEXT.autoToast : UI_TEXT.manualToast);
     toastAction('<span>' + msg + '</span>' +
-      (state.used[id] ? toastUsedButton(id, "data-toast-undo") : toastUsedButton(id, "data-toast-used")), 9000);
+      (state.used[id] ? toastUsedButton(id, "data-toast-undo") : toastUsedButton(id, "data-toast-used")) +
+      '<button type="button" class="toast-act toast-act--expired" data-toast-expired="' + esc(id) + '" title="코드 자체가 만료돼 아무도 교환할 수 없어요">만료됨</button>', 9000);
   }
 
+  /* 079: 복사 버튼/카드 클릭에 깔끔한 시각 피드백 — ‘✓ 복사됨’ 표시 후 1.5초 뒤 ‘복사’로 복귀. */
+  var copyFlashMap = (typeof WeakMap !== "undefined") ? new WeakMap() : null;
+  function flashCopied(btn) {
+    if (!btn || !btn.querySelector) return;
+    var cp = btn.querySelector(".cp");
+    if (!cp) return;
+    if (btn.classList) btn.classList.add("is-copied");
+    cp.textContent = "✓ 복사됨";
+    var prev = copyFlashMap ? copyFlashMap.get(btn) : null;
+    if (prev) window.clearTimeout(prev);
+    var timer = window.setTimeout(function () {
+      if (btn.classList) btn.classList.remove("is-copied");
+      cp.textContent = "복사";
+      if (copyFlashMap) copyFlashMap.delete(btn);
+    }, 1500);
+    if (copyFlashMap) copyFlashMap.set(btn, timer);
+  }
+  function isInteractiveClick(el) {
+    var n = el;
+    while (n && n !== document.body) {
+      if (n.tagName && /^(A|BUTTON|INPUT|LABEL|SELECT|TEXTAREA|SUMMARY|DETAILS)$/.test(n.tagName)) return true;
+      n = n.parentNode;
+    }
+    return false;
+  }
   document.addEventListener("click", function (e) {
     var node = e.target;
     while (node && node !== document.body && !(node.getAttribute && node.getAttribute("data-copy"))) {
       node = node.parentNode;
     }
+    var btn = null;
     if (node && node.getAttribute && node.getAttribute("data-copy")) {
-      copyText(node.getAttribute("data-copy"));
+      btn = node;
+    } else if (e.target && !isInteractiveClick(e.target)) {
+      /* 079: 카드 본문을 눌러도 코드를 복사합니다(링크·버튼·체크박스 제외). */
+      var card = e.target.closest ? e.target.closest("li.co") : null;
+      if (card) btn = card.querySelector(".code-btn[data-copy]");
+    }
+    if (btn) {
+      copyText(btn.getAttribute("data-copy"));
+      flashCopied(btn);
+    }
+  });
+
+  /* 079: 카드의 ‘만료됨’ 제보 / 만료 탭의 ‘되돌리기’ 클릭 */
+  document.addEventListener("click", function (e) {
+    var node = e.target;
+    while (node && node !== document.body && !(node.getAttribute && (node.getAttribute("data-mark-expired") || node.getAttribute("data-restore-expired")))) {
+      node = node.parentNode;
+    }
+    if (!node || !node.getAttribute) return;
+    var markId = node.getAttribute("data-mark-expired");
+    if (markId) {
+      var game = node.getAttribute("data-mark-expired-game") || markId.split(":")[0];
+      var code = node.getAttribute("data-mark-expired-code") || markId.split(":")[1];
+      setReportedExpired(markId, true);
+      showExpiredToast(markId, game, code, true);
+      return;
+    }
+    var restoreId = node.getAttribute("data-restore-expired");
+    if (restoreId) {
+      setReportedExpired(restoreId, false);
+      toast("활성 목록으로 되돌렸어요 · " + restoreId.split(":")[1]);
     }
   });
 
@@ -1756,11 +1985,23 @@
   if (toastEl && toastEl.addEventListener) {
     toastEl.addEventListener("click", function (e) {
       var btn = e.target;
-      while (btn && btn !== toastEl && !(btn.getAttribute && (btn.getAttribute("data-toast-used") || btn.getAttribute("data-toast-undo")))) {
+      while (btn && btn !== toastEl && !(btn.getAttribute && (btn.getAttribute("data-toast-used") || btn.getAttribute("data-toast-undo") || btn.getAttribute("data-toast-expired") || btn.getAttribute("data-toast-undo-expired")))) {
         btn = btn.parentNode;
       }
       if (!btn || btn === toastEl || !btn.getAttribute) return;
       var last = state.lastRedeemToast || {};
+      var undoExpiredId = btn.getAttribute("data-toast-undo-expired");
+      if (undoExpiredId) {
+        setReportedExpired(undoExpiredId, false);
+        toast("활성 목록으로 되돌렸어요 · " + (last.code || undoExpiredId.split(":")[1] || ""));
+        return;
+      }
+      var expiredId = btn.getAttribute("data-toast-expired");
+      if (expiredId) {
+        setReportedExpired(expiredId, true);
+        showExpiredToast(expiredId, last.game || expiredId.split(":")[0], last.code || expiredId.split(":")[1], true);
+        return;
+      }
       var markId = btn.getAttribute("data-toast-used");
       if (markId) {
         setUsedState(markId, true);
@@ -1931,7 +2172,18 @@
       document.getElementById("panel-" + t).hidden = (t !== name);
       document.getElementById("tab-" + t).setAttribute("aria-selected", String(t === name));
     });
-    if (!skipHash && window.history && window.history.replaceState) window.history.replaceState(null, "", "#tab-" + name);
+    if (!skipHash && window.history && window.history.replaceState) {
+      /* 079: ?game= 쿼리를 유지한 채 탭 해시만 바꿉니다. */
+      try {
+        if (window.URL) {
+          var url = new URL(window.location.href);
+          url.hash = "#tab-" + name;
+          window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+          return;
+        }
+      } catch (e) {}
+      window.history.replaceState(null, "", "#tab-" + name);
+    }
   };
 
   window.toggleTheme = function () {
@@ -1953,13 +2205,23 @@
       var t = now || new Date();
       var live = liveLists(t);
       return { active: live.active, expired: live.expired };
-    }
+    },
+    readGameParam: readGameParam,
+    syncUrl: syncCodeUrl,
+    updateChipsLive: updateChipsLive,
+    reportedKey: LS_REPORTED_EXPIRED,
+    isReportedExpired: isReportedExpired,
+    setReportedExpired: setReportedExpired,
+    expiryIssueUrl: expiryIssueUrl
   };
 
   /* ---------------------------------------------------------- 시작 */
   try {
     state.used = CODE_DATA ? CODE_DATA.loadUsed() : {};
   } catch (e) { state.used = {}; }
+  try {
+    state.reportedExpired = (CODE_DATA && CODE_DATA.loadReportedExpired) ? CODE_DATA.loadReportedExpired() : {};
+  } catch (e) { state.reportedExpired = {}; }
   var savedTheme = readLS(LS_THEME);
   if (savedTheme) document.documentElement.dataset.theme = savedTheme;
   var savedGame = readLS(LS_GAME);
@@ -1986,6 +2248,14 @@
   if (fromToday) {
     state.game = "all";
     state.favsOnly = window.location.hash === "#today-favs";
+  }
+
+  /* 079: ?game=<id> 딥링크 — 저장된 필터·오늘 바로가기보다 주소의 게임이 우선하며 이 방문에만 적용합니다. */
+  var urlGame = readGameParam();
+  if (urlGame) {
+    state.game = urlGame;
+    if (urlGame !== "all" && state.favsOnly && favGameTags().indexOf(urlGame) === -1) state.favsOnly = false;
+    if (urlGame === "all") syncCodeUrl();
   }
 
   var qEl = document.getElementById("co-q");
@@ -2030,6 +2300,16 @@
     window.NexaSync.on([LS_USED, LS_USED + ":v1"], reloadUsedFromStorage);
     /* MY에서 ★를 담거나 빼면 즐겨찾기 범위·숫자를 바로 다시 그립니다. */
     window.NexaSync.on([LS_FAVS], function () { renderAllScoped(); });
+    /* 079: 다른 탭에서 ‘만료됨’ 제보가 바뀌면 활성 목록·미사용 수치를 바로 다시 그립니다.
+       (NexaSync 감시 목록은 그대로 두고 브라우저 storage 이벤트로 직접 받습니다.) */
+    window.addEventListener("storage", function (e) {
+      if (!e || e.key !== LS_REPORTED_EXPIRED) return;
+      try {
+        state.reportedExpired = (CODE_DATA && CODE_DATA.loadReportedExpired) ? CODE_DATA.loadReportedExpired() : {};
+        state.reportedRev++;
+        renderAllScoped();
+      } catch (err) {}
+    });
   } else {
     window.addEventListener("storage", function (e) {
       if (!e || !e.key) return;

@@ -16,9 +16,11 @@ ok('VERIFIED_AT = "2026-12-21 16:00 KST"' in shared, "점검 시각 16:00")
 ok("14:12" not in shared+codes+cal, "옛 점검 시각 14:12 잔존 없음")
 active = shared.split("var ACTIVE = [")[1].split("];")[0]
 expired = shared.split("var EXPIRED = [")[1].split("];")[0]
-ok(active.count('"code":') == 42, f"활성 42건 (074-E 실버 강등 반영) ({active.count(chr(34)+'code'+chr(34)+':')})")
-for c in ["GS73XANLRT","GS73XANALH","QIZSPTZEZGVG","IVYY6F3FI6ZM","2BJ64QRZ7RT8","DVME2MOHOQJT"]:
+ok(active.count('"code":') == 40, f"활성 40건 (2026-12-22 원신 2종 만료 확정 반영) ({active.count(chr(34)+'code'+chr(34)+':')})")
+for c in ["GS73XANLRT","GS73XANALH","QIZSPTZEZGVG","IVYY6F3FI6ZM","DVME2MOHOQJT"]:
     ok(c in active, f"신규 제보 코드 활성 등록 {c}")
+for c in ["AZHGG7H2ZQZS","2BJ64QRZ7RT8"]:
+    ok(c in expired and c not in active, f"2026-12-22 사용자 실측 만료 확정 {c}")
 ok("AZHG3SKV31LU" in expired and "AZHG3SKV31LU" not in active, "AZHG3SKV31LU 만료 기록")
 for c in ["TSARITSASCALLTOARMS","AMONGSNEZHNAYA","GS73XDGELU","ULBBS93Q1I7R","QIZSPTZEZGVG"]:
     ok(c in gen, f"원신 허브 코드 {c}")

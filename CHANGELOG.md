@@ -1,5 +1,18 @@
 # CHANGELOG — NEXA 릴리스 이력
 
+## 2026-12-22 · 079 UX 2차 개선 + ‘만료됨’ 제보·원신 만료 확정
+
+- 사용자 요청("이어서 ux개선할 부분들 더 개선해줘")과 실측 피드백("사용못하는것들 할수있는것들 구분해서 바로바로 반영")을 반영.
+- **원신 만료 확정(2026-12-22 사용자 실측)**: `AZHGG7H2ZQZS`·`2BJ64QRZ7RT8` 을 `site/static/js/nexa-shared-data.js` ACTIVE→EXPIRED(`s:"dead"`, “2026-12-22 사용자 실측 만료 확인”)로 이동하고, 원신 허브 `CODES_OK/CODES_SOFT→CODES_DEAD`·FAQ JSON-LD도 최신화. 활성 42→40(원신 23→21), `/codes/` 활성 목록·다음 미사용 바·미사용 집계·원신 허브 교환 링크에서 빠짐. 사용자가 “이미 사용됨”을 본 13개 코드(`GENSHINGIFT`·`GS73XIABBB`·`GS73XDGELU`·`QYJWFB784MFL`·`YSUQJBOHAYII`·`QYJW92K1DS3X`·`QYJW21ZVV5Z8`·`QYJWQVRI39BE`·`KHTQ9H12ZRJO`·`GS73XANLRT`·`GS73XANALH`·`QIZSPTZEZGVG`·`IVYY6F3FI6ZM`)는 계정당 1회 제한이라 만료 처리하지 않고 활성 유지.
+- **`/codes/` ‘사용 완료(내가 씀)’ vs ‘만료됨(코드 자체가 죽음)’ 분리**: 카드·복귀 배너·교환 토스트에 `만료됨` 버튼 추가. 누르면 브라우저 로컬 `nexa:codes:reportedExpired`(사용 완료 `nexa:codes:used`와 분리)에 저장되어 활성 목록·다음 미사용 바·미사용 수치·칩 카운트에서 즉시 제외되고, 만료 코드 탭의 해당 게임 그룹(자동 펼침) 하단에 `만료됨 · 내가 제보` + `되돌리기` 로 남음. 토스트에는 `되돌리기` 와 함께 코드명이 제목·본문에 자동 입력된 GitHub 이슈 제보 링크(`.../issues/new?title=...&body=...`)를 작게 제공. 공용 데이터에 `reportedKey`·`loadReportedExpired`·`saveReportedExpired` 와 `reportedMap` 을 받는 `splitCodes/summarize/getEligibleCodes/getCodesByStatus/unusedList` 추가.
+- **`/codes/?game=<id>` 딥링크**: `genshin`·`starrail`·`wuwa`·`silver`(별칭 `silver-palace`·`hsr`·`wuthering`)로 접속하면 해당 게임 탭이 선택된 채 열리고(저장된 필터는 덮어쓰지 않음), 게임 칩을 바꾸면 `history.replaceState` 로 `?game=` 을 동기화(전체 선택 시 파라미터 제거, 탭 해시·`#today-*` 흐름 보존). 게임 탭을 고른 상태에서 `다음 미사용` 바가 비던 078 필터 버그도 `x.code` 기준으로 수정.
+- **게임 칩 실시간 ‘미사용’ 뱃지**: 기존 활성 수 `<small>` 은 그대로 두고 별도 `data-unused` 뱃지(`미사용 N`, 사용이 생기면 표시)를 추가. `사용 완료` 체크·교환 토스트 `사용 완료`/`되돌리기` 때 목록을 다시 그리지 않고 즉시 증감.
+- **복사 시각 피드백**: 코드 `복사` 버튼/카드 본문 클릭 시 `✓ 복사됨` + `is-copied` 표시 후 1.5초 뒤 `복사`로 복귀(링크·버튼·체크박스 클릭은 제외).
+- **`/calendar/` 구글 캘린더 1클릭 추가 보강**: `googleLink` 를 `action=TEMPLATE&text=…&dates=…&details=…&location=…`(+ 시각 일정은 `ctz=Asia/Seoul` 마지막) 순서로 정리하고 종일 다일 일정 종료일을 반영. 남은 일정 카드 버튼을 `캘린더 추가 +`(`data-gcal="1"`, 지난 일정 카드는 숨김)로 바꾸고, `다음 일정` 레일 4건에도 `캘린더 +` 링크 추가.
+- **PC 키보드 단축키**: 도구 페이지(`/codes/`·`/my/`·`/feed/`·게임 허브, `chrome.js`)에서 입력 중이 아닐 때 `/` → 보이는 검색창 포커스(값 있으면 선택), 검색창에서 `Esc` → 검색어 지우고 필터 복귀(빈 값이면 포커스 해제). 홈(`/ko/`·`/en/`·`/zh-hant/`)의 `/` 포커스와 `Esc` 2단계는 `search.js` 에서 브라우저 기본 지우기(input 이벤트 재발생)를 `preventDefault` 로 막아 패널이 바로 닫히도록 수정.
+- **모바일 390px 마감**: `/en/` 카테고리 탭의 27px 가로 넘침을 `@media (max-width:420px)` 패딩·간격 미세 조정으로 해결(3언어 탭 넘침 0). `/my/` 바로 이동 런처 칩·링크형 `a.nx-reset`·헤더 `.nx-brand` 를 44px 터치 타깃으로 보강.
+- 테스트: 신규 `tests/079/test_ux_polish_079.py`(정적) · `tests/079/e2e_ux_polish_079.py` Playwright(1280×800·390×844, 오버플로 0·깨진 이미지 0·JS 오류 0). 기존 077·078·076·074e·034e·064f 및 `run_js_tests.py` 회귀 통과.
+
 ## 2026-12-22 · 078 UX 종합 개선 (리딤 코드 동선 · 허브 딥링크 · 신뢰·가독성)
 
 - 사용자 요청("이어서 더 ux개선할 부분들 개선해줘")에 따라 체감 효과 큰 UX 개선을 묶어 078 릴리스로 반영.
