@@ -19,11 +19,26 @@
   } catch (error) { live = null; }
 
   /* 071-A '★ 내 게임만' — Steam 라이브러리 필터식. 즐겨찾기(nexa:favs:v1)와
-     장르 탭을 AND 로 결합합니다. 즐겨찾기가 없으면 버튼 자체를 숨깁니다. */
+      장르 탭을 AND 로 결합합니다. 즐겨찾기가 없으면 버튼 자체를 숨깁니다. */
   var MINE_KEY = "nexa:hub-mine:v1";
   var mineOn = false;
   var currentGenre = "all";
   var currentState = "all"; /* 073-A 상태 필터(Steam 스토어식): all|live|upcoming */
+
+  /* 074-E: 즐겨찾기(★)한 게임을 항상 그리드 맨 앞으로 — 나머지는 원래 순서(data-sort-idx). */
+  function favoriteFirst() {
+    var wrap = document.querySelector("[data-genre-blocks]");
+    if (!wrap || !wrap.appendChild) return;
+    var favs = favSlugs().set;
+    var ordered = Array.prototype.slice.call(cards);
+    ordered.sort(function (a, b) {
+      var fa = favs[a.getAttribute("data-slug") || ""] ? 0 : 1;
+      var fb = favs[b.getAttribute("data-slug") || ""] ? 0 : 1;
+      if (fa !== fb) return fa - fb;
+      return Number(a.getAttribute("data-sort-idx") || 0) - Number(b.getAttribute("data-sort-idx") || 0);
+    });
+    ordered.forEach(function (card) { wrap.appendChild(card); });
+  }
 
   /* 072-A 보이는 결과 개수 + 필터 초기화 — Steam 라이브러리식. 장르/내 게임
      어느 쪽이든 걸려 있을 때만 초기화 버튼을 보이고, 한 번에 둘 다 풉니다. */
@@ -63,7 +78,8 @@
     var i;
     for (i = 0; i < cards.length; i++) {
       var card = cards[i];
-      var match = genre === "all" || card.getAttribute("data-genre") === genre;
+      var match = genre === "all" || card.getAttribute("data-genre") === genre ||
+        (genre === "upcoming" && card.getAttribute("data-state") === "upcoming");
       if (match) match = stateMatch(card.getAttribute("data-state") || "", currentState);
       if (match && favs) match = !!favs[card.getAttribute("data-slug") || ""];
       card.hidden = !match;
@@ -228,6 +244,7 @@
   }
   applySort(stored(SORT_KEY, "default"));
   applyView(stored(VIEW_KEY, "grid"));
+  favoriteFirst();
 
   /* 073-A 상태 필터 버튼 — 장르·내 게임과 AND, 주소 ?state= 로 공유 가능. */
   var stateBtns = document.querySelectorAll("[data-game-state]");
@@ -281,9 +298,9 @@
   }
   /* 다른 곳에서 ★를 바꾸면 개수·필터를 바로 맞춥니다(hub.js 가 알림). */
   if (window.addEventListener) {
-    window.addEventListener("nexa:favs", function () { syncMine(); select(currentGenre); });
+    window.addEventListener("nexa:favs", function () { syncMine(); favoriteFirst(); select(currentGenre); });
     window.addEventListener("storage", function (event) {
-      if (!event || event.key === "nexa:favs:v1") { syncMine(); select(currentGenre); }
+      if (!event || event.key === "nexa:favs:v1") { syncMine(); favoriteFirst(); select(currentGenre); }
     });
   }
 

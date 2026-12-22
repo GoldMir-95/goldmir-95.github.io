@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{HTML_LANG}}" data-theme="light" data-game="{{GAME_SLUG}}">
+<html lang="{{HTML_LANG}}" data-theme="{{HTML_THEME}}"{{HTML_THEME_ATTR}} data-game="{{GAME_SLUG}}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -32,6 +32,7 @@
 <link rel="stylesheet" href="{{BASE}}/assets/css/style.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
+{{PAGE_CSS}}
 <link rel="manifest" href="{{BASE}}/manifest.webmanifest">
 <link rel="alternate" type="application/rss+xml" title="{{SITE_NAME}}" href="{{RSS_URL}}">
 <meta name="search-index" content="{{SEARCH_INDEX_URL}}">
@@ -41,7 +42,7 @@
 </head>
 <body data-lang="{{LANG}}" data-page="{{PAGE_ID}}" data-game="{{GAME_SLUG}}">
 <a class="nx-skip" href="#main">{{SKIP}}</a>
-<header class="nx-top">
+<header class="{{HEADER_CLASS}}">
   <div class="nx-shell nx-top-inner">
     <a class="nx-brand" href="{{HOME_URL}}">
       <span class="nx-brand-mark" aria-hidden="true"><img src="{{BASE}}/assets/img/nexa-mark.svg" alt="" width="28" height="28" decoding="async"></span>
@@ -51,21 +52,12 @@
     </a>
     {{NAV}}
     <div class="nx-utils">
-      <button class="nx-chip nx-search-btn" type="button" data-search-open aria-label="{{SEARCH_LABEL}}">
-        <svg class="nx-ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-        <span class="nx-search-label">{{SEARCH_LABEL}}</span><kbd class="nx-kbd" aria-hidden="true">Ctrl K</kbd>
-      </button>
-      <button class="nx-icon-btn nx-theme-btn" type="button" data-theme-toggle aria-label="{{THEME_LABEL}}" title="{{THEME_LABEL}}" aria-pressed="true">
-        <svg class="nx-theme-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-        <svg class="nx-theme-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
-      </button>
+      {{HEADER_SEARCH}}
+      {{THEME_BTN}}
       <div class="nx-lang" data-nx-lang role="group" aria-label="{{LANG_LABEL}}">
         {{LANG_SWITCH}}
       </div>
-      <button class="nx-icon-btn nx-nav-toggle" type="button" data-nx-nav-toggle
-              aria-expanded="false" aria-controls="nx-games" aria-label="{{NAV_MENU}}">
-        <span aria-hidden="true"></span>
-      </button>
+      {{NAV_TOGGLE}}
     </div>
   </div>
 </header>
@@ -96,6 +88,10 @@
     <button class="search-overlay-close" type="button" data-search-close aria-label="{{SEARCH_CLOSE}}">×</button>
     <form class="quick-search quick-search--overlay" role="search" data-search-box autocomplete="off"
           data-popular="{{SEARCH_POPULAR}}"
+          data-popular-games="{{SEARCH_POPULAR_GAMES}}"
+          data-popular-tools="{{SEARCH_POPULAR_TOOLS}}"
+          data-label-popular-games="{{SEARCH_LABEL_POPULAR_GAMES}}"
+          data-label-popular-tools="{{SEARCH_LABEL_POPULAR_TOOLS}}"
           data-label-recent="{{SEARCH_RECENT_LABEL}}"
           data-label-popular="{{SEARCH_POPULAR_LABEL}}"
           data-label-clear="{{SEARCH_CLEAR_ALL}}"

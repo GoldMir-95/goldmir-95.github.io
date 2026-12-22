@@ -312,6 +312,7 @@
     var favBlock = document.querySelector("[data-fav-block]");
     var personal = document.querySelector("[data-hub-personal]");
     var removeAriaTpl = (personal && personal.getAttribute && personal.getAttribute("data-label-remove-aria")) || "";
+    /* 074-E: 별도 '내 게임' 목록이 없는 홈에서도 카드 강조(is-mine)와 정렬 알림은 계속 돕니다. */
     if (!list) return;
     var items = favorites();
     var asCards = !!(list.className && String(list.className).indexOf("personal-list--cards") >= 0);

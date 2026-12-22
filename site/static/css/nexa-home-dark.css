@@ -1,0 +1,683 @@
+/* ==========================================================================
+   NEXA 074-E — 홈(허브) 고밀도 다크 게이밍 UI
+   배경 #0B0D12 · 카드 #131722 · 1px 보더 #22283A · 본문 #F1F5F9 · 보조 #94A3B8
+   홈 페이지(page == "hub")에만 로드됩니다. 다른 페이지의 밝은 테마는 그대로입니다.
+   구조: 56px 슬림 고정 헤더 + Section 1(게임 허브) · 2(인기 도구 6) · 3(최신 가이드 4)
+   ========================================================================== */
+
+html:has(body[data-page="hub"]) {
+  background: #0B0D12 !important;
+  background-image: none !important;
+}
+
+body[data-page="hub"] {
+  --nh-bg: #0B0D12;
+  --nh-surface: #131722;
+  --nh-surface-2: #171C29;
+  --nh-surface-3: #1D2334;
+  --nh-border: #22283A;
+  --nh-border-strong: #2C3450;
+  --nh-text: #F1F5F9;
+  --nh-muted: #94A3B8;
+
+  /* 공통 토큰을 다크 게이밍 팔레트로 고정 — 검색 패널·모달·푸터도 같은 색을 씁니다. */
+  --bg: #0B0D12;
+  --bg-soft: #0B0D12;
+  --bg-2: #0B0D12;
+  --surface: #131722;
+  --surface-2: #171C29;
+  --surface-3: #1D2334;
+  --panel: #131722;
+  --panel-2: #171C29;
+  --panel-3: #1D2334;
+  --border: #22283A;
+  --border-strong: #2C3450;
+  --line: #22283A;
+  --line-2: #2C3450;
+  --text: #F1F5F9;
+  --text-2: #94A3B8;
+  --text-3: #94A3B8;
+  --muted: #94A3B8;
+  --muted-2: #94A3B8;
+  --accent: #ff2e63;
+  --accent-soft: rgba(255, 46, 99, 0.14);
+  --gold: #ff2e63;
+  --gold-2: #ff5c84;
+  --gold-soft: rgba(255, 46, 99, 0.14);
+  --gold-line: rgba(255, 46, 99, 0.34);
+
+  margin: 0;
+  background: #0B0D12;
+  color: #F1F5F9;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+body[data-page="hub"] ::selection { background: rgba(255, 46, 99, 0.35); color: #F1F5F9; }
+
+/* ---------------------------------------------------------- 56px 슬림 헤더 */
+.nx-top.nh-top {
+  --nx-header-h: 56px;
+  position: sticky;
+  top: 0;
+  z-index: 70;
+  height: 56px;
+  min-height: 56px;
+  background: rgba(11, 13, 18, 0.92);
+  border-bottom: 1px solid #22283A;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+.nh-top .nx-shell,
+.nh-top .nx-top-inner {
+  width: min(1240px, calc(100% - 24px));
+  height: 56px;
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.nh-top .nx-brand {
+  width: auto;
+  flex: none;
+  gap: 7px;
+  text-decoration: none;
+}
+.nh-top .nx-brand-sep,
+.nh-top .nx-brand-title { display: none; }
+.nh-top .nx-brand-site {
+  color: #F1F5F9;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+}
+.nh-top .nx-brand-mark { width: 26px; height: 26px; }
+
+/* 헤더 순서 — [로고] [통합 검색창] [핵심 메뉴 3] [언어] */
+.nh-top .nx-top-inner { display: flex; }
+.nh-top .nx-brand { order: 1; }
+.nh-top .nx-utils { display: contents; }
+.nh-top .quick-search { order: 2; }
+.nh-top .nh-nav { order: 3; }
+.nh-top .nx-lang { order: 4; }
+
+/* 헤더 통합 검색창 — 단축키 / */
+.nh-top .quick-search {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 520px;
+  margin: 0 0 0 6px;
+}
+.nh-top .quick-search-field { position: relative; }
+.nh-top .quick-search-icon {
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  color: #94A3B8;
+  pointer-events: none;
+  font-size: 1rem;
+}
+.nh-top .quick-search input[type="search"] {
+  width: 100%;
+  height: 36px;
+  padding: 0 62px 0 34px;
+  background: #131722;
+  color: #F1F5F9;
+  border: 1px solid #22283A;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 13px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+.nh-top .quick-search input[type="search"]::placeholder { color: #94A3B8; opacity: 0.85; }
+.nh-top .quick-search input[type="search"]:focus {
+  outline: none;
+  border-color: #ff2e63;
+  background: #0F131D;
+  box-shadow: 0 0 0 3px rgba(255, 46, 99, 0.16);
+}
+.nh-top .nh-slash {
+  position: absolute;
+  right: 9px;
+  top: 50%;
+  transform: translateY(-50%);
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 5px;
+  border: 1px solid #2C3450;
+  background: #1D2334;
+  color: #94A3B8;
+  font: 600 12px/1 var(--mono, monospace);
+  pointer-events: none;
+}
+.nh-top .quick-search:focus-within .nh-slash,
+.nh-top .quick-search input[type="search"]:not(:placeholder-shown) ~ .nh-slash { display: none; }
+.nh-top .quick-search input[type="search"]:not(:placeholder-shown) { padding-right: 38px; }
+.nh-top .quick-search-clear {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  border: 1px solid #2C3450;
+  background: #1D2334;
+  color: #94A3B8;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+}
+.nh-top .quick-search-hint,
+.nh-top .quick-search-keys { display: none; }
+
+/* 헤더 검색 패널 — PC 는 입력창 아래 드롭다운, 좁은 화면은 헤더 아래 전체 폭 */
+.nh-top .quick-search-panel {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 8px);
+  width: min(560px, calc(100vw - 24px));
+  right: auto;
+  margin-top: 0;
+  max-height: min(70vh, 560px);
+  padding: 8px;
+  background: #131722;
+  border: 1px solid #22283A;
+  border-radius: 12px;
+  box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.8);
+  z-index: 80;
+}
+@media (max-width: 760px) {
+  .nh-top .quick-search-panel {
+    position: fixed;
+    left: 8px;
+    right: 8px;
+    top: 60px;
+    width: auto;
+    max-height: calc(100vh - 76px);
+  }
+}
+
+/* 헤더 핵심 메뉴 3개 — 리딤 코드 · 캘린더 · MY NEXA */
+.nh-nav {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+  flex: none;
+}.nh-nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  color: #94A3B8;
+  font-size: 12.5px;
+  font-weight: 650;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+.nh-nav-link:hover,
+.nh-nav-link:focus-visible {
+  color: #F1F5F9;
+  background: #131722;
+  border-color: #22283A;
+}
+.nh-nav-ic { display: inline-flex; align-items: center; }
+
+.nh-top .nx-utils { gap: 6px; }
+.nh-top .nx-lang { position: relative; flex: none; }
+.nh-top .nx-lang-btn {
+  height: 34px;
+  border-color: #22283A;
+  background: #131722;
+  color: #94A3B8;
+  font-size: 12.5px;
+}
+.nh-top .nx-lang-btn:hover { color: #F1F5F9; border-color: #2C3450; }
+.nh-top .nx-lang-menu { background: #131722; border: 1px solid #22283A; }
+
+@media (max-width: 900px) {
+  .nh-nav-link { padding: 0 8px; }
+}
+@media (max-width: 760px) {
+  .nh-top .nx-shell,
+  .nh-top .nx-top-inner { gap: 6px; }
+  .nh-top .nx-brand-site { display: none; }
+  .nh-top .quick-search { margin-left: 0; max-width: none; }
+  .nh-top .quick-search input[type="search"] { padding: 0 34px 0 30px; font-size: 16px; }
+  .nh-top .quick-search-icon { left: 9px; }
+  .nh-top .nh-slash { display: none; }
+  .nh-nav { gap: 0; }
+  .nh-nav-link { width: 30px; height: 34px; padding: 0; justify-content: center; }
+  .nh-nav-t { display: none; }
+}
+
+/* nexa-chrome.css 의 터치 하한·링크 표시 규칙(a[class*="-link"] 등)을 홈 카드에서는 풀어 줍니다 */
+@media (max-width: 640px), (pointer: coarse) {
+  body[data-page="hub"] .nh-card-link { display: block !important; min-height: 0 !important; }
+  body[data-page="hub"] .nh-chip { display: inline-flex; min-height: 0 !important; }
+  body[data-page="hub"] .nh-nav-link { min-height: 34px !important; }
+  body[data-page="hub"] .nh-tabs [role="tab"] { min-height: 32px !important; }
+}
+
+/* ------------------------------------------------------------- 본문 셸 */
+body[data-page="hub"] main { display: block; }
+.nh-home { padding-bottom: 28px; }
+.nh-wrap {
+  width: min(1240px, calc(100% - 24px));
+  margin-inline: auto;
+}
+.nh-sec { padding-top: 14px; }
+.nh-sec + .nh-sec { margin-top: 12px; }
+
+.nh-sec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 30px;
+  margin-bottom: 8px;
+}
+.nh-sec-head h2,
+.nh-sec-head h1 {
+  margin: 0;
+  color: #F1F5F9;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.nh-h1 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+.nh-h1-a { font-size: 17px; font-weight: 850; color: #F1F5F9; letter-spacing: -0.02em; }
+.nh-h1-b { font-size: 12.5px; font-weight: 600; color: #94A3B8; }
+.nh-count { flex: none; font-size: 12px; font-weight: 650; color: #94A3B8; }
+.nh-more {
+  font-size: 12.5px;
+  font-weight: 650;
+  color: #94A3B8;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.nh-more:hover { color: #F1F5F9; }
+
+/* ------------------------------------------------- Section 1: 게임 허브 */
+.nh-tabs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px 0 8px;
+  margin: 0;
+}
+.nh-tabs::-webkit-scrollbar { display: none; }
+.nh-tabs [role="tab"] {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid #22283A;
+  background: #131722;
+  color: #94A3B8;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 650;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+.nh-tabs [role="tab"] small { font-size: 12px; font-weight: 700; color: #94A3B8; }
+.nh-tabs [role="tab"]:hover { color: #F1F5F9; border-color: #2C3450; }
+.nh-tabs [role="tab"][aria-selected="true"] {
+  color: #F1F5F9;
+  border-color: #ff2e63;
+  background: #2A1521;
+}
+.nh-tabs [role="tab"][aria-selected="true"] small { color: #ff8aa6; }
+
+.nh-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+@media (max-width: 1080px) { .nh-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 760px) { .nh-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } }
+
+.nh-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+  padding: 0 0 9px;
+  background: #131722;
+  border: 1px solid #22283A;
+  border-radius: 11px;
+  overflow: hidden;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.nh-card:hover,
+.nh-card:focus-within {
+  border-color: var(--nh-border-strong);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--nh-accent, #ff2e63) 32%, transparent);
+}
+.nh-card.is-mine { border-color: color-mix(in srgb, var(--nh-accent, #ff2e63) 55%, #22283A); }
+.nh-card[hidden] { display: none; }
+
+.nh-card-link { display: block; text-decoration: none; color: inherit; min-width: 0; }
+.nh-thumb {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--nh-accent, #ff2e63) 34%, #0B0D12), #0B0D12 72%);
+}
+.nh-thumb img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.25s ease;
+}
+.nh-card:hover .nh-thumb img { transform: scale(1.045); }
+.nh-thumb img.is-failed { display: none; }
+.nh-cover-fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  padding: 10px;
+  background:
+    radial-gradient(120% 110% at 12% 0%, color-mix(in srgb, var(--nh-accent, #ff2e63) 46%, transparent), transparent 62%),
+    linear-gradient(158deg, #1A2234 0%, #0B0D12 100%);
+}
+.nh-cover-fallback-name {
+  max-width: 100%;
+  color: #F1F5F9;
+  font-size: 17px;
+  font-weight: 850;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+/* ★ 즐겨찾기 — 카드 좌상단 */
+.nh-card .game-fav {
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  right: auto;
+  z-index: 4;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid rgba(34, 40, 58, 0.9);
+  background: rgba(11, 13, 18, 0.68);
+  color: #94A3B8;
+  backdrop-filter: blur(6px);
+}
+.nh-card .game-fav::before { display: none; }
+.nh-card .game-fav:hover { color: #F1F5F9; background: rgba(11, 13, 18, 0.9); }
+.nh-card .game-fav.is-on { color: #ffd166; border-color: rgba(255, 209, 102, 0.5); }
+
+/* '예정' 뱃지 — 출시 예정 게임만 우측 상단 1개 */
+.nh-soon {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  z-index: 4;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #ffd166;
+  color: #0B0D12;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+}
+
+.nh-card-name {
+  display: block;
+  padding: 8px 10px 0;
+  color: #F1F5F9;
+  font-size: 13.5px;
+  font-weight: 750;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nh-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 0 10px;
+  min-width: 0;
+}
+.nh-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  padding: 3px 7px;
+  border-radius: 6px;
+  border: 1px solid #22283A;
+  background: #171C29;
+  color: #94A3B8;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+.nh-chip:hover,
+.nh-chip:focus-visible {
+  color: #F1F5F9;
+  border-color: color-mix(in srgb, var(--nh-accent, #ff2e63) 55%, #22283A);
+}
+.nh-chip .nx-lang-badge {
+  flex: none;
+  padding: 0 3px;
+  border-radius: 3px;
+  font-size: 11.5px;
+  line-height: 1.4;
+  font-weight: 750;
+  border: 1px solid #2C3450;
+  color: #94A3B8;
+}
+.nh-chips--cta { padding-top: 1px; }
+.nh-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 28px;
+  padding: 0 12px;
+  border-radius: 7px;
+  border: 1px solid color-mix(in srgb, var(--nh-accent, #ff2e63) 52%, #22283A);
+  background: color-mix(in srgb, var(--nh-accent, #ff2e63) 16%, #131722);
+  color: #F1F5F9;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.nh-cta:hover { background: color-mix(in srgb, var(--nh-accent, #ff2e63) 28%, #131722); }
+
+.nh-empty[hidden] { display: none; }
+.nh-empty { margin: 12px 0 0; font-size: 13px; color: #94A3B8; }
+
+/* ------------------------------------------------- Section 2: 인기 도구 6 */
+.nh-tool-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+@media (max-width: 760px) { .nh-tool-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } }
+.nh-tool {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  padding: 10px 12px;
+  background: #131722;
+  border: 1px solid #22283A;
+  border-radius: 10px;
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.nh-tool:hover,
+.nh-tool:focus-visible {
+  border-color: color-mix(in srgb, var(--nh-accent, #ff2e63) 55%, #22283A);
+  background: #161B29;
+}
+.nh-tool-tag {
+  font-size: 12px;
+  font-weight: 700;
+  color: color-mix(in srgb, var(--nh-accent, #ff2e63) 62%, #F1F5F9);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.nh-tool-title {
+  font-size: 13.5px;
+  font-weight: 750;
+  color: #F1F5F9;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.nh-tool-desc {
+  font-size: 12px;
+  color: #94A3B8;
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ------------------------------------------------- Section 3: 최신 가이드 4 */
+.nh-guide-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+@media (max-width: 760px) { .nh-guide-list { grid-template-columns: 1fr; } }
+.nh-guide {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 10px;
+  padding: 10px 12px;
+  background: #131722;
+  border: 1px solid #22283A;
+  border-radius: 10px;
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.15s ease;
+}
+.nh-guide:hover,
+.nh-guide:focus-visible { border-color: #2C3450; }
+.nh-guide-tag {
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid #22283A;
+  background: #1D2334;
+  color: #F1F5F9;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.nh-guide-title {
+  min-width: 0;
+  color: #F1F5F9;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.nh-guide-date {
+  color: #94A3B8;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------- 검색 패널(공용) */body[data-page="hub"] .quick-search-panel,
+body[data-page="hub"] .search-overlay-panel {
+  background: #131722;
+  border-color: #22283A;
+  color: #F1F5F9;
+}
+body[data-page="hub"] .quick-search-status,
+body[data-page="hub"] .quick-search-empty { color: #94A3B8; }
+body[data-page="hub"] .quick-group-head { color: #94A3B8; }
+body[data-page="hub"] .quick-result:hover,
+body[data-page="hub"] .quick-result.is-active { background: #1D2334; }
+body[data-page="hub"] .quick-result-badge { border-color: #22283A; color: #94A3B8; }
+body[data-page="hub"] .quick-chip {
+  border-color: #22283A;
+  background: #171C29;
+  color: #94A3B8;
+}
+body[data-page="hub"] .quick-chip:hover { color: #F1F5F9; border-color: #2C3450; }
+
+/* ------------------------------------------------------------ 푸터 */
+body[data-page="hub"] .site-footer {
+  background: #0B0D12;
+  border-top: 1px solid #22283A;
+  color: #94A3B8;
+}
+body[data-page="hub"] .site-footer a { color: #94A3B8; }
+body[data-page="hub"] .site-footer a:hover { color: #F1F5F9; }
+body[data-page="hub"] .nx-back-top {
+  background: #131722;
+  border-color: #22283A;
+  color: #F1F5F9;
+}
+
+/* 모션 줄이기 */
+@media (prefers-reduced-motion: reduce) {
+  body[data-page="hub"] * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+
+/* 좁은 화면 — 카테고리 탭 5개가 한 줄에 다 들어오도록 (기본 규칙 뒤에 둠) */
+@media (max-width: 760px) {
+  .nh-tabs { gap: 3px; }
+  .nh-tabs [role="tab"] { height: 30px; padding: 0 8px; gap: 4px; font-size: 11.5px; letter-spacing: -0.02em; }
+  .nh-tabs [role="tab"] small { display: none; }
+  .nh-sec-head h2 { font-size: 15px; }
+}

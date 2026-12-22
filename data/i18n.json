@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0.0",
-  "updated_at": "2026-12-15T00:00:00Z",
+  "updated_at": "2026-12-22T00:00:00Z",
   "languages": [
     "ko",
     "en",
@@ -3537,6 +3537,71 @@
       "ko": "맨 위로 이동",
       "en": "Back to top",
       "zh-Hant": "回到頂部"
+    },
+    "hub.nav.codes": {
+      "ko": "리딤 코드",
+      "en": "Redeem codes",
+      "zh-Hant": "兌換碼"
+    },
+    "hub.nav.calendar": {
+      "ko": "캘린더",
+      "en": "Calendar",
+      "zh-Hant": "行事曆"
+    },
+    "hub.nav.my": {
+      "ko": "MY NEXA",
+      "en": "MY NEXA",
+      "zh-Hant": "MY NEXA"
+    },
+    "hub.tab.rpg": {
+      "ko": "오픈월드 RPG",
+      "en": "Open-world RPG",
+      "zh-Hant": "開放世界 RPG"
+    },
+    "hub.tab.battle": {
+      "ko": "전략·배틀",
+      "en": "Strategy · Battle",
+      "zh-Hant": "策略·對戰"
+    },
+    "hub.tab.shooter": {
+      "ko": "슈터",
+      "en": "Shooter",
+      "zh-Hant": "射擊"
+    },
+    "hub.tab.upcoming": {
+      "ko": "출시 예정",
+      "en": "Upcoming",
+      "zh-Hant": "即將推出"
+    },
+    "hub.home.popular_games": {
+      "ko": "인기 게임",
+      "en": "Popular games",
+      "zh-Hant": "熱門遊戲"
+    },
+    "hub.home.popular_tools": {
+      "ko": "자주 쓰는 도구",
+      "en": "Frequently used tools",
+      "zh-Hant": "常用工具"
+    },
+    "hub.home.tools_title": {
+      "ko": "바로 쓰는 인기 도구",
+      "en": "Popular tools",
+      "zh-Hant": "熱門實用工具"
+    },
+    "hub.home.guides_title": {
+      "ko": "최신 공략 가이드",
+      "en": "Latest guides",
+      "zh-Hant": "最新攻略"
+    },
+    "hub.card.release_info": {
+      "ko": "출시 정보 보기",
+      "en": "Release info",
+      "zh-Hant": "上市資訊"
+    },
+    "hub.card.soon": {
+      "ko": "예정",
+      "en": "Soon",
+      "zh-Hant": "即將"
     }
   }
 }
