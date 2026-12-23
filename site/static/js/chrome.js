@@ -31,6 +31,19 @@
       setNav(false);
       toggle.focus();
     });
+    /* 088-C 드로어: 안쪽 링크를 누르면 닫고(같은 페이지 해시 이동 포함),
+       1100px을 넘으면 열린 상태를 남기지 않습니다. */
+    games.addEventListener("click", function (event) {
+      var node = event.target;
+      while (node && node !== games && node.tagName !== "A") node = node.parentNode;
+      if (node && node.tagName === "A") setNav(false);
+    });
+    if (typeof window !== "undefined" && typeof window.matchMedia === "function") {
+      var drawerMq = window.matchMedia("(max-width: 1100px)");
+      var onDrawerMq = function (event) { if (!event.matches) setNav(false); };
+      if (typeof drawerMq.addEventListener === "function") drawerMq.addEventListener("change", onDrawerMq);
+      else if (typeof drawerMq.addListener === "function") drawerMq.addListener(onDrawerMq);
+    }
   }
 
   /* --- 언어 선택 드롭다운 --- */
@@ -46,6 +59,39 @@
       };
       langBtn.addEventListener("click", function () {
         setLang(langMenu.hidden === true);
+      });
+      /* 088-C: 방향키로 열고 이동합니다(메뉴 패턴 최소 계약). */
+      var langItems = function () {
+        return langMenu.querySelectorAll ? langMenu.querySelectorAll("a") : [];
+      };
+      langBtn.addEventListener("keydown", function (event) {
+        if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+        event.preventDefault();
+        setLang(true);
+        var items = langItems();
+        var target = event.key === "ArrowDown" ? items[0] : items[items.length - 1];
+        if (target && target.focus) target.focus();
+      });
+      langMenu.addEventListener("keydown", function (event) {
+        var items = langItems();
+        if (!items.length) return;
+        var index = -1;
+        for (var i = 0; i < items.length; i += 1) {
+          if (items[i] === document.activeElement) index = i;
+        }
+        if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+          event.preventDefault();
+          var next = event.key === "ArrowDown"
+            ? items[(index + 1) % items.length]
+            : items[(index - 1 + items.length) % items.length];
+          if (next && next.focus) next.focus();
+        } else if (event.key === "Home" || event.key === "End") {
+          event.preventDefault();
+          var edge = event.key === "Home" ? items[0] : items[items.length - 1];
+          if (edge && edge.focus) edge.focus();
+        } else if (event.key === "Tab") {
+          setLang(false);
+        }
       });
       document.addEventListener("click", function (event) {
         if (!langOpen()) return;

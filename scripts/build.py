@@ -1550,6 +1550,22 @@ class Site:
             f'<div class="nx-lang-menu" data-nx-lang-menu role="menu" hidden>{"".join(items)}</div>'
         )
 
+    def lang_switch_wrap(self, url_by_lang: dict[str, str], lang: str) -> str:
+        """공통 언어 전환기 전체 마크업 — base.html 과 site/extra/ 독립 허브가 같은 것을 씁니다."""
+        label = esc(self.P.get("label.language", lang))
+        return (f'<div class="nx-lang" data-nx-lang role="group" aria-label="{label}">'
+                f'{self.lang_switch(url_by_lang, lang)}</div>')
+
+    def extra_lang_urls(self, slug: str, lang: str) -> dict[str, str]:
+        """독립 허브(site/extra/, 언어 접두사 없는 루트 주소)의 언어 전환 주소.
+
+        허브 자체는 등록 언어(ko)판만 있으므로 현재 언어는 허브 주소(/<slug>/)를
+        유지하고, 다른 언어는 그 언어의 홈(/{lang}/)으로 보냅니다.
+        """
+        return {other: (self.extra_app_href(slug) if other == lang
+                        else self.lang_home_url(other))
+                for other in self.languages}
+
     def hreflang_links(self, url_by_lang: dict[str, str]) -> str:
         lines = [f'<link rel="alternate" hreflang="{lang}" href="{self.origin}{url_by_lang[lang]}">'
                  for lang in self.languages]
@@ -1721,7 +1737,10 @@ class Site:
             "OG_LOCALE_ALT": "\n".join(
                 f'<meta property="og:locale:alternate" content="{OG_LOCALES.get(other, "en_US")}">'
                 for other in self.languages if other != lang),
-            "NAV": self.hub_nav(lang) if page == "hub" else self.nav(lang, page, game),
+            # 088-C: 홈도 다른 페이지처럼 모바일 드로어(.nx-games)를 갖습니다.
+            # 데스크톱에서는 HOME_DRAWER_CSS 가 드로어 몸통을 숨기고 핵심 메뉴 3개(.nh-nav)만 보입니다.
+            "NAV": (self.hub_nav(lang) + self.nav(lang, page, game)) if page == "hub"
+                   else self.nav(lang, page, game),
             # 074-E: 홈은 56px 슬림 고정 헤더(로고 + 통합 검색창 + 핵심 메뉴 3 + 언어).
             # 다른 페이지는 기존 헤더(검색 버튼·테마 토글·게임 메가 메뉴)를 그대로 씁니다.
             "HEADER_CLASS": "nx-top nh-top" if page == "hub" else "nx-top",
@@ -1730,8 +1749,9 @@ class Site:
             "HEADER_SEARCH": (self.search_box(lang, variant="inline") if page == "hub"
                               else self.header_search_button(lang)),
             "THEME_BTN": "" if page == "hub" else self.theme_toggle_button(lang),
-            "NAV_TOGGLE": "" if page == "hub" else self.nav_toggle_button(lang),
+            "NAV_TOGGLE": self.nav_toggle_button(lang),
             "PAGE_CSS": ((f'<link rel="stylesheet" href="{self.asset_url("/assets/css/nexa-home-dark.css")}?v={self.build_id}">\n'
+                          + HOME_DRAWER_CSS + "\n"
                           if page == "hub" else "")
                          + (f'<link rel="stylesheet" href="{self.asset_url("/assets/css/gta6-hub.css")}?v={self.build_id}">\n'
                             if game is not None and game.slug == "gta-6" and page == "home" else "")),
@@ -1739,7 +1759,7 @@ class Site:
             "HOME_URL": urls and self.lang_home_url(lang),            "NAV_MENU": esc(self.P.get("nav.menu", lang)),
             "NAV_LABEL": esc(self.P.get("nav.label", lang)),
             "LANG_LABEL": esc(self.P.get("label.language", lang)),
-            "LANG_SWITCH": self.lang_switch(urls, lang),
+            "LANG_SWITCH": self.lang_switch_wrap(urls, lang),
             "SEARCH_LABEL": esc(self.P.get("search.open", lang)),
             "THEME_LABEL": esc(self.P.get("label.theme", lang)),
             "BACK_TOP_LABEL": esc(self.P.get("label.back_top", lang)),
@@ -2658,7 +2678,7 @@ class Site:
 
     def _strip_chips(self, game: Game, lang: str, released: bool, days: int) -> str:
         chips = []
-        for platform in game.meta.get("platforms", [])[:4]:
+        for platform in game.meta.get("platforms", []):
             label = platform.get("label", "")
             code = {"PlayStation 5": "PS5", "Xbox Series X|S": "XBOX", "PC": "PC",
                     "Steam": "STEAM", "iOS": "iOS", "Android": "ANDROID",
@@ -3204,6 +3224,12 @@ class Site:
             label = tr(spec.get("label"), lang)
             value = tr(spec.get("value"), lang)
             note = tr(spec.get("note"), lang)
+            if spec.get("id") == "platforms" and game.meta.get("platforms"):
+                # 088-C: 086-C 스펙 그리드의 플랫폼이 'PC · PS5 · 모바일'로 줄어 Android가
+                # 빠지던 문제 — game_meta.platforms(SSOT)의 전체 플랫폼을 그대로 나열합니다.
+                value = " · ".join(p.get("label", "") for p in game.meta["platforms"]
+                                   if p.get("label"))
+                note = ""
             if not (label and value):
                 continue
             specs_html += ('<div class="an-spec">'
@@ -5270,8 +5296,8 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
             "start_url": self.url(start_lang, None, "hub"),
             "scope": f"{self.base_path}/",
             "display": "standalone",
-            "background_color": "#f7f8fa",
-            "theme_color": "#f7f8fa",
+            "background_color": "#0b0d12",
+            "theme_color": "#0b0d12",
             "categories": ["games", "entertainment"],
             "icons": [
                 {"src": self.asset_url("/assets/img/icon-192.png"),
@@ -5952,6 +5978,70 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
             text = text.replace(old, old.replace(OG_IMAGE_LEGACY_ALIAS, OG_IMAGE_DEFAULT))
         return text
 
+    def unify_extra_chrome(self, text: str, slug: str, lang: str) -> str:
+        """독립 허브 14종의 헤더·푸터에 공통 크롬 요소를 빌드 시 주입합니다 (088-C).
+
+        site/extra/ 원본은 다른 작업과 공유하므로 직접 고치지 않고 빌드 결과만 바꿉니다.
+        1) 헤더에 data-nx-header 표시.
+        2) 언어 전환기·검색(?q= 딥링크) 이 없으면 모바일 메뉴 토글(data-nx-nav-toggle)
+           바로 앞에 넣습니다. 언어 전환기는 본체와 같은 lang_switch_wrap() 단일 소스.
+        3) 푸터에 nx-footer 클래스·data-nx-footer 표시를 더하고, 정책 링크 5종
+           (가이드·소개·문의·개인정보·약관) 중 푸터에 없는 것만 공통 정책 내비로 보충합니다.
+        이미 적용된 마크업은 다시 넣지 않습니다(멱등).
+        """
+        header = re.search(r'<header\b[^>]*class="[^"]*\bnx-top\b[^"]*"[^>]*>', text)
+        if header and "data-nx-header" not in header.group(0):
+            tag = header.group(0)[:-1] + " data-nx-header>"
+            text = text[:header.start()] + tag + text[header.end():]
+        if EXTRA_CHROME_CSS not in text and "</head>" in text:
+            text = text.replace("</head>", EXTRA_CHROME_CSS + "\n</head>", 1)
+        if "data-nx-lang" not in text:
+            toggle = re.search(r'<button\b[^>]*data-nx-nav-toggle[^>]*>', text)
+            if not toggle:
+                die(f"site/extra/{slug}/index.html: 공통 크롬 계약 위반 — "
+                    "모바일 메뉴 토글(data-nx-nav-toggle)이 없어 언어 전환기를 넣을 자리가 없습니다.")
+            wrap = self.lang_switch_wrap(self.extra_lang_urls(slug, lang), lang)
+            # 검색 진입: 허브는 search.js 를 싣지 않으므로 홈 인라인 검색(?q= 딥링크)으로 연결합니다.
+            label = esc(self.P.get("search.open", lang))
+            search_link = (
+                f'<a class="nx-search-btn" href="{self.lang_home_url(lang)}?q=" '
+                f'aria-label="{label}" title="{label}">'
+                '<svg class="nx-ic" width="14" height="14" viewBox="0 0 24 24" fill="none" '
+                'stroke="currentColor" stroke-width="2" stroke-linecap="round" '
+                'stroke-linejoin="round" aria-hidden="true">'
+                '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>'
+                f'<span class="nx-search-label">{label}</span></a>')
+            text = text[:toggle.start()] + search_link + wrap + text[toggle.start():]
+        footer = re.search(r'<footer\b[^>]*>', text)
+        if footer:
+            tag = footer.group(0)
+            if "data-nx-footer" not in tag:
+                if 'class="' in tag:
+                    tag = re.sub(r'class="([^"]*)"',
+                                 lambda m: 'class="' + m.group(1) + ' nx-footer"'
+                                 if "nx-footer" not in m.group(1).split() else m.group(0),
+                                 tag, count=1)
+                else:
+                    tag = tag[:-1] + ' class="nx-footer">'
+                tag = tag[:-1] + " data-nx-footer>"
+                text = text[:footer.start()] + tag + text[footer.end():]
+            footer = re.search(r'<footer\b[^>]*>', text)
+            close = text.rfind("</footer>")
+            if footer and close != -1 and 'class="nx-footer-policy"' not in text:
+                foot_html = text[footer.start():close]
+                missing = []
+                for key, page_id in (("footer.guides", "guides"), ("footer.about", "about"),
+                                     ("footer.contact", "contact"),
+                                     ("footer.privacy", "privacy"), ("footer.terms", "terms")):
+                    href = self.static_url(lang, page_id)
+                    if f"/{self.slug(lang)}/{STATIC_PAGES[page_id]}" not in foot_html:
+                        missing.append(f'<li><a href="{href}">{esc(self.P.get(key, lang))}</a></li>')
+                if missing:
+                    nav = ('<nav class="nx-footer-policy" aria-label="사이트 정책">'
+                           f'<ul>{"".join(missing)}</ul></nav>')
+                    text = text[:close] + nav + text[close:]
+        return text
+
     def build_extra(self) -> int:
         """site/extra/ 아래 파일을 dist/ 루트로 복사하고 자리표시자를 치환합니다.
 
@@ -5985,6 +6075,9 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
             # 독립 허브의 상단 로고·파비콘·OG 이미지를 본체와 같은 NEXA 심볼로 맞춥니다.
             # (site/extra/ 원본은 건드리지 않고, 빌드 결과만 바꿉니다.)
             text = self.unify_brand_assets(text)
+            if rel == f"{top}/index.html":
+                # 088-C: 독립 허브 14종에 공통 언어 전환기·검색 ?q= 링크·정책 링크 5종을 주입합니다.
+                text = self.unify_extra_chrome(text, top, EXTRA_APPS[top].get("lang", self.default_lang))
             # 정적 사전 렌더링(046-A): 자리표시자를 둔 허브만 요약 섹션으로 치환하고,
             # 없는 허브 index 는 건너뛴 목록으로 로그에 남깁니다(점진 적용).
             if PRERENDER_PLACEHOLDER in text:
@@ -6076,11 +6169,56 @@ def compute_stats(*, base: float, pellets: int = 1, rpm: float, crit_rate: float
             "eff_dps": eff_dps, "ttk": ttk, "shots": shots}
 
 
+# 088-C: 홈(허브) 56px 슬림 헤더의 모바일 드로어.
+# 공용 CSS(nexa-chrome.css·nexa-home-dark.css)는 건드리지 않고 홈 페이지에만 <style>로 붙입니다.
+HOME_DRAWER_CSS = """<style>
+.nh-top .nx-games { display: none; }
+.nh-top .nx-nav-toggle { order: 5; }
+.nh-top .nx-games.is-open { overscroll-behavior: contain; }
+@media (max-width: 1100px) {
+  .nh-top .nx-games.is-open {
+    display: flex;
+    top: var(--nx-header-h);
+    background: var(--bg, #0B0D12);
+  }
+}
+@media (max-width: 760px) {
+  .nh-top .nh-nav { display: none; }
+}
+</style>"""
+
+# 088-C: 독립 허브에 주입하는 공통 크롬 보조 스타일 — 공용 CSS 는 건드리지 않고 빌드 결과에만 붙입니다.
+# · 푸터 정책 링크 내비(.nx-footer-policy): 44px 터치 타깃
+# · 좁은 화면(≤1250px)에서 헤더 데이터 칩을 숨기고, 검색 44px 아이콘·언어 짧은 코드·
+#   브랜드 폭 자동으로 주입한 요소들이 한 줄에 들어가게 합니다
+#   (nexa-chrome.css 의 .nx-chip--data 숨김 규칙이 뒤에 선언된 .nx-chip display:inline-flex 에 밀려 있던 것).
+EXTRA_CHROME_CSS = (
+    "<style>.nx-footer-policy{margin-top:12px}"
+    ".nx-footer-policy ul{list-style:none;display:flex;flex-wrap:wrap;gap:4px 18px;margin:0;padding:0}"
+    ".nx-footer-policy a{display:inline-flex;align-items:center;min-height:44px;font-size:12.5px;"
+    "font-weight:650;color:var(--text-2,var(--muted));text-decoration:none}"
+    ".nx-footer-policy a:hover{color:var(--gold-2,var(--accent))}"
+    ".nx-top .nx-search-label{display:none}"
+    ".nx-top .nx-search-btn{display:inline-flex;align-items:center;justify-content:center;"
+    "width:44px;height:44px;min-height:44px;padding:0;border-radius:8px;"
+    "border:1px solid var(--line,var(--border));background:var(--panel,var(--surface));"
+    "color:var(--text-2,var(--muted));text-decoration:none}"
+    ".nx-top .nx-search-btn:hover{color:var(--gold-2,var(--accent));border-color:var(--line-2,var(--border-strong))}"
+    ".nx-top .nx-lang-full{display:none}"
+    ".nx-top .nx-lang-short{display:inline}"
+    ".nx-top .nx-lang-btn{padding:0 8px;gap:4px}"
+    ".nx-top .nx-brand{width:auto}"
+    ".nx-top .nx-brand-title{max-width:170px}"
+    "@media (max-width:1250px){.nx-top .nx-chip--data{display:none}}"
+    "@media (max-width:1200px){.nx-top .nx-utils{gap:6px}.nx-top .nx-top-inner{gap:10px}}"
+    "</style>")
+
 # --------------------------------------------------------------------------- #
 # 086-C: ANANTA 허브 + 미출시 허브 — 이 페이지에서만 쓰는 스코프 스타일
 #   공용 CSS(nexa-chrome.css·style.css)를 건드리지 않도록 body[data-game][data-page] 로
 #   한정하고, build.py가 <style> 로 페이지 head 에 붙입니다.
 # --------------------------------------------------------------------------- #
+
 ANANTA_HUB_CSS = r"""
 body[data-game="ananta"][data-page="home"]{--an-accent:#1d4ed8;--an-accent-soft:rgba(29,78,216,.07);--an-accent-line:rgba(29,78,216,.26);--an-ok:#047857;--an-ok-bg:rgba(4,120,87,.08);--an-ok-line:rgba(4,120,87,.22);--an-wait:#92400e;--an-wait-bg:rgba(180,83,9,.08);--an-wait-line:rgba(180,83,9,.22);--accent:var(--an-accent);--accent-soft:var(--an-accent-soft);--accent-line:var(--an-accent-line);--gold:var(--an-accent);--gold-2:var(--an-accent);--gold-soft:var(--an-accent-soft);--gold-line:var(--an-accent-line);--nx-tabbar-h:0px}
 html:not([data-theme="light"]) body[data-game="ananta"][data-page="home"]{--an-accent:#93c5fd;--an-accent-soft:rgba(147,197,253,.12);--an-accent-line:rgba(147,197,253,.34);--an-ok:#6ee7b7;--an-ok-bg:rgba(110,231,183,.10);--an-ok-line:rgba(110,231,183,.28);--an-wait:#fbbf24;--an-wait-bg:rgba(251,191,36,.10);--an-wait-line:rgba(251,191,36,.26)}
