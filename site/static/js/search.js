@@ -176,12 +176,13 @@
       2: 설명문·키워드 부분 일치, 오타 보정 */
   var TIER = { exact: 10, comboItem: 8, comboGame: 7, title: 6, alias: 4, desc: 2 };
 
-  /* 한 단어가 이 항목의 어디에 걸리는지 — 'title' | 'alias' | 'desc' | '' */
+  /* 한 단어가 이 항목의 어디에 걸리는지 — 'title' | 'alias' | 'partial' | 'desc' | ''
+     제목 부분 일치(예: '롤' ⊂ '롤토체스…')는 정확 별칭('롤' = LoL)보다 아래 등급입니다(094-B). */
   function tokenPlace(idx, token) {
     var squished = token.replace(/ /g, "");
     if (idx.titleWords[squished] || idx.titleSquish === squished) return "title";
-    if (idx.titleSquish.indexOf(squished) !== -1) return "title";
     if (idx.keyWords[token] || idx.keyWords[squished]) return "alias";
+    if (idx.titleSquish.indexOf(squished) !== -1) return "partial";
     if (idx.keysSquish.indexOf(squished) !== -1) return "desc";
     if (idx.subSquish.indexOf(squished) !== -1) return "desc";
     return "";
@@ -210,6 +211,7 @@
     var exactTitle = 0;
     var titleHit = 0;
     var aliasHit = 0;
+    var partialHit = 0;
     var fuzzy = false;
     for (var i = 0; i < tokens.length; i += 1) {
       var token = tokens[i];
@@ -225,6 +227,8 @@
         if (idx.titleWords[token.replace(/ /g, "")]) exactTitle += 1;
       } else if (place === "alias") {
         aliasHit += 1;
+      } else if (place === "partial") {
+        partialHit += 1;
       }
     }
 
@@ -241,6 +245,7 @@
     else if (!fuzzy && tokens.length > 1 && places[0] === "title" && laterAlias) tier = TIER.comboGame;
     else if (!fuzzy && titleHit > 0) tier = TIER.title;
     else if (!fuzzy && aliasHit > 0) tier = TIER.alias;
+    else if (!fuzzy && partialHit > 0) tier = 3;
     else tier = TIER.desc;
 
     /* 같은 등급 안에서는 제목이 짧고 정확할수록 위로 — '캡틴'이 '무한대 · 캐릭터 DB'보다 먼저. */

@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light" data-nxs-game="codes">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>{{CP:TITLE}}</title>
+<meta name="description" content="{{CP:DESC}}" />
+{{CP:ADSENSE_META}}
+{{CP:ADSENSE_SCRIPT}}
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
+<link rel="canonical" href="{{CP:CANONICAL}}" />
+<link rel="alternate" hreflang="ko" href="{{CP:CANONICAL}}" />
+<link rel="alternate" hreflang="x-default" href="{{CP:CANONICAL}}" />
+<link rel="alternate" type="application/rss+xml" title="{{CP:SITE_NAME}}" href="{{CP:RSS}}" />
+<link rel="manifest" href="{{CP:BASE}}/manifest.webmanifest" />
+<link rel="icon" href="{{CP:BASE}}/assets/img/brand/favicon-32.png" sizes="32x32" type="image/png" />
+<link rel="icon" href="{{CP:BASE}}/assets/img/brand/favicon-64.png" sizes="64x64" type="image/png" />
+<link rel="apple-touch-icon" href="{{CP:BASE}}/assets/img/apple-touch-icon.png" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="{{CP:SITE_NAME}}" />
+<meta property="og:title" content="{{CP:OG_TITLE}}" />
+<meta property="og:description" content="{{CP:OG_DESC}}" />
+<meta property="og:url" content="{{CP:CANONICAL}}" />
+<meta property="og:image" content="{{CP:OG_IMAGE}}" />
+<meta property="og:image:type" content="image/jpeg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="{{CP:OG_ALT}}" />
+<meta property="og:locale" content="ko_KR" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="{{CP:OG_TITLE}}" />
+<meta name="twitter:description" content="{{CP:OG_DESC}}" />
+<meta name="twitter:image" content="{{CP:OG_IMAGE}}" />
+<meta name="twitter:image:alt" content="{{CP:OG_ALT}}" />
+<meta name="theme-color" content="#f3f7f5" />
+<script type="application/ld+json">{{CP:JSONLD}}</script>
+<style>
+  /* ==========================================================================
+     094-A 쿠폰 전용 리딤 코드 페이지 — /codes/genshin/ · /codes/wuwa/ · /codes/starrail/
+     공용 데이터(nexa-shared-data.js)를 원본으로 빌드가 정적 HTML을 만들고,
+     화면에서는 같은 공용 규칙으로 지금 시각 기준 재판정·복사·사용 완료를 처리합니다.
+     ========================================================================== */
+  :root {
+    --bg: #16222b;
+    --bg-2: #1a2933;
+    --panel: #1f303c;
+    --panel-2: #243845;
+    --panel-3: #2d4657;
+    --line: rgba(150, 235, 205, .18);
+    --line-2: rgba(150, 235, 205, .38);
+    --text: #f4faf7;
+    --text-2: #c9dbd3;
+    --text-3: #a5bcb2;
+    --gold: #3ddc97;
+    --gold-2: #8bf5c6;
+    --gold-soft: rgba(61, 220, 151, .12);
+    --amber: #f4c76a;
+    --rose: #ff8f9c;
+    --sky: #7cc0ff;
+    --violet: #b39cff;
+    --font: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", Roboto, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  }
+  html[data-theme="light"] {
+    --bg: #f3f7f5;
+    --bg-2: #e9f1ee;
+    --panel: #ffffff;
+    --panel-2: #f5faf8;
+    --panel-3: #e8f1ee;
+    --line: rgba(12, 60, 44, .12);
+    --line-2: rgba(12, 60, 44, .26);
+    --text: #0f1a16;
+    --text-2: #42554e;
+    --text-3: #60706a;
+    --gold: #0b7a55;
+    --gold-2: #075d41;
+    --gold-soft: rgba(11, 122, 85, .1);
+    --amber: #9a6a08;
+    --rose: #bf3a4c;
+    --sky: #1a6ba8;
+    --violet: #5b46b8;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; color: var(--text); font-family: var(--font); font-size: 14.5px; line-height: 1.55;
+    background:
+      radial-gradient(900px 420px at 88% -14%, rgba(61, 220, 151, .14), transparent 62%),
+      radial-gradient(760px 360px at 0% -6%, rgba(124, 192, 255, .1), transparent 58%),
+      var(--bg);
+    -webkit-font-smoothing: antialiased; word-break: keep-all; overflow-wrap: break-word;
+  }
+  a { color: inherit; text-decoration: none; }
+  a:hover { color: var(--gold-2); }
+  h1, h2, h3, h4 { margin: 0; line-height: 1.28; letter-spacing: -.02em; }
+  p { margin: 0; }
+  ul, ol { margin: 0; padding: 0; }
+  ul { list-style: none; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  [hidden] { display: none !important; }
+  .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+  .cp-hero { padding: 18px 0 8px; }
+  .cp-crumb { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: var(--text-3); margin-bottom: 8px; }
+  .cp-crumb a { text-decoration: underline; text-underline-offset: 2px; }
+  .cp-crumb span[aria-hidden] { opacity: .6; }
+  .cp-hero h1 { font-size: clamp(26px, 5vw, 34px); font-weight: 800; }
+  .cp-hero h1 em { font-style: normal; color: var(--gold-2); }
+  .cp-lede { margin-top: 8px; color: var(--text-2); font-size: 14.5px; line-height: 1.6; max-width: 74ch; }
+  .cp-summary { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .cp-sum {
+    display: inline-flex; align-items: baseline; gap: 6px; padding: 6px 12px;
+    border: 1px solid var(--line); border-radius: 999px; background: var(--panel); font-size: 12.5px; color: var(--text-2);
+  }
+  .cp-sum b { font-family: var(--mono); font-size: 14px; color: var(--text); }
+  .cp-sum[data-cp-kpi="valid"] { border-color: var(--line-2); background: var(--gold-soft); color: var(--gold-2); }
+  .cp-sum[data-cp-kpi="valid"] b { color: var(--gold-2); }
+  .cp-hero-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .cp-pill {
+    display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 6px 12px;
+    border: 1px solid var(--line-2); border-radius: 999px; font-size: 12.5px; font-weight: 700; color: var(--text-2);
+    background: transparent;
+  }
+  .cp-pill:hover { color: var(--gold-2); }
+
+  .cp-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; padding: 8px 0 28px; align-items: start; }
+  .cp-main { min-width: 0; display: grid; gap: 12px; }
+  .cp-rail { min-width: 0; display: grid; gap: 12px; }
+  @media (max-width: 960px) {
+    .cp-layout { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  .cp-card { border: 1px solid var(--line); border-radius: 14px; background: var(--panel); padding: 14px; min-width: 0; }
+  .cp-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; margin-bottom: 10px; }
+  .cp-head h2 { font-size: 17px; }
+  .cp-head h3 { font-size: 14.5px; }
+  .cp-count {
+    display: inline-flex; align-items: center; padding: 1px 8px; border-radius: 999px;
+    border: 1px solid var(--line-2); background: var(--gold-soft); color: var(--gold-2);
+    font-family: var(--mono); font-size: 12px; font-weight: 800;
+  }
+  .cp-sub { font-size: 12px; color: var(--text-3); }
+  .cp-muted { font-size: 12.5px; color: var(--text-3); }
+  .cp-warn {
+    font-size: 12.5px; color: var(--amber); border: 1px dashed rgba(244, 199, 106, .4);
+    border-radius: 10px; padding: 8px 10px; margin-bottom: 10px; background: rgba(244, 199, 106, .06);
+  }
+
+  .cp-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+  .cp-search { flex: 1 1 180px; min-width: 0; }
+  .cp-search input {
+    width: 100%; height: 38px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px;
+    background: var(--panel-2); color: var(--text); font-family: inherit; font-size: 13px;
+  }
+  .cp-search input::placeholder { color: var(--text-3); }
+  .cp-search input:focus { outline: none; border-color: var(--gold); }
+  .cp-toggle {
+    min-height: 38px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line);
+    background: transparent; color: var(--text-2); font-size: 12.5px; font-weight: 700;
+  }
+  .cp-toggle[aria-pressed="true"] { color: var(--gold-2); border-color: var(--line-2); background: var(--gold-soft); }
+
+  .cp-list { display: grid; gap: 8px; }
+  .cp-code {
+    padding: 10px 12px 11px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel-2); min-width: 0;
+  }
+  .cp-code:hover { border-color: var(--line-2); }
+  .cp-code.is-used { opacity: .58; }
+  .cp-code.is-dead { border-style: dashed; }
+  .cp-code.is-target { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold-soft); }
+  .cp-top { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+  .cp-badge {
+    padding: 1px 8px; border-radius: 6px; font-size: 11.5px; font-weight: 800; letter-spacing: .01em;
+    border: 1px solid var(--line); color: var(--text-3);
+  }
+  .cp-badge[data-state="official_active"] { color: var(--gold-2); border-color: var(--line-2); background: var(--gold-soft); }
+  .cp-badge[data-state="user_reported_success"] { color: var(--sky); border-color: rgba(124, 192, 255, .32); background: rgba(124, 192, 255, .1); }
+  .cp-badge[data-state="unverified"] { color: var(--amber); border-color: rgba(244, 199, 106, .32); background: rgba(244, 199, 106, .1); }
+  .cp-badge[data-state="verifying_expiry"] { color: var(--violet); border-color: rgba(179, 156, 255, .32); background: rgba(179, 156, 255, .1); }
+  .cp-badge[data-state="expired"] { color: var(--rose); border-color: rgba(255, 143, 156, .3); background: rgba(255, 143, 156, .08); }
+  .cp-dday { margin-left: auto; font-family: var(--mono); font-size: 12px; font-weight: 800; color: var(--text-3); white-space: nowrap; }
+  .cp-dday[data-u="urgent"] { color: var(--rose); }
+  .cp-dday[data-u="soon"] { color: var(--amber); }
+
+  .cp-code-btn {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%;
+    min-height: 46px; margin-top: 8px; padding: 8px 12px; text-align: left;
+    border: 1px dashed var(--line-2); border-radius: 10px; background: transparent; color: var(--text);
+  }
+  .cp-code-btn:hover { border-style: solid; background: var(--gold-soft); }
+  .cp-code-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .cp-code-btn .mono { font-size: 17px; font-weight: 800; letter-spacing: .04em; word-break: break-all; }
+  .cp-code-btn .cp-cp { flex: none; font-size: 12px; font-weight: 800; color: var(--gold-2); }
+  .cp-code-btn.is-copied { border-style: solid; border-color: var(--gold); background: var(--gold-soft); }
+  .cp-code.is-dead .cp-code-btn .mono { color: var(--text-3); text-decoration: line-through; }
+  .cp-code.is-dead .cp-code-btn .cp-cp { color: var(--text-3); }
+
+  .cp-reward { margin-top: 7px; font-size: 13.5px; font-weight: 700; color: var(--text); }
+  .cp-note { margin-top: 3px; font-size: 12.5px; color: var(--text-2); }
+  .cp-note a { text-decoration: underline; text-underline-offset: 2px; color: var(--text-2); }
+  .cp-note a:hover { color: var(--gold-2); }
+  .cp-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 6px; font-size: 12px; color: var(--text-3); }
+  .cp-expiry { font-weight: 700; color: var(--text-2); }
+  .cp-region, .cp-basis { color: var(--text-3); }
+  .cp-basis[data-stale="1"] { color: var(--amber); font-weight: 700; }
+  .cp-fresh-link { padding: 1px 8px; border-radius: 999px; border: 1px solid rgba(244, 199, 106, .4); font-size: 11.5px; font-weight: 800; color: var(--amber); background: rgba(244, 199, 106, .1); }
+  .cp-fresh-missing { padding: 1px 8px; border-radius: 999px; border: 1px dashed rgba(244, 199, 106, .4); font-size: 11.5px; font-weight: 800; color: var(--amber); background: rgba(244, 199, 106, .06); }
+
+  .cp-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+  .cp-used { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 6px; font-size: 12.5px; color: var(--text-2); cursor: pointer; }
+  .cp-used input { width: 18px; height: 18px; accent-color: var(--gold); }
+  .cp-redeem {
+    display: inline-flex; align-items: center; justify-content: center; min-height: 40px; margin-left: auto; padding: 0 14px;
+    border: 1px solid var(--line-2); border-radius: 10px; font-size: 12.5px; font-weight: 800; color: var(--gold-2); background: var(--gold-soft);
+  }
+  .cp-redeem:hover { border-style: solid; color: var(--gold-2); }
+  .cp-redeem:focus-visible, .cp-used input:focus-visible, .cp-pill:focus-visible, .cp-official:focus-visible, .cp-toggle:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .cp-dead-tag { display: inline-flex; align-items: center; min-height: 32px; padding: 0 10px; border-radius: 8px; border: 1px dashed var(--line-2); font-size: 12px; font-weight: 700; color: var(--text-3); }
+
+  .cp-empty {
+    border: 1px dashed var(--line-2); border-radius: 12px; padding: 16px; text-align: center; color: var(--text-2);
+    background: var(--panel-2); font-size: 13px;
+  }
+  .cp-empty p { margin-bottom: 8px; }
+  .cp-empty a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line-2); background: var(--gold-soft); color: var(--gold-2); font-weight: 800; font-size: 12.5px; }
+  .cp-filter-empty { margin-top: 10px; font-size: 12.5px; color: var(--text-2); }
+  .cp-filter-empty button { margin-left: 6px; min-height: 34px; padding: 0 10px; border: 1px solid var(--line-2); border-radius: 999px; background: transparent; color: var(--text); font-size: 12px; font-weight: 700; }
+
+  .cp-guide ol { display: grid; gap: 8px; padding-left: 20px; list-style: decimal; font-size: 13.5px; color: var(--text-2); }
+  .cp-guide ol b { color: var(--text); }
+  .cp-guide-foot { margin-top: 10px; font-size: 12.5px; color: var(--text-3); }
+  .cp-guide-foot a { text-decoration: underline; text-underline-offset: 2px; }
+  .cp-official {
+    display: inline-flex; align-items: center; justify-content: center; width: 100%; min-height: 42px; padding: 0 12px;
+    border: 1px solid var(--line-2); border-radius: 10px; font-size: 13px; font-weight: 800; color: var(--gold-2); background: var(--gold-soft);
+  }
+
+  .cp-notes dl { display: grid; gap: 10px; margin: 0; }
+  .cp-notes dt { font-size: 13px; font-weight: 800; color: var(--text); }
+  .cp-notes dd { margin: 2px 0 0; font-size: 12.5px; color: var(--text-2); }
+
+  .cp-faq details { border-top: 1px solid var(--line); padding: 8px 0; }
+  .cp-faq details:first-of-type { border-top: 0; padding-top: 0; }
+  .cp-faq summary { min-height: 36px; display: flex; align-items: center; font-size: 13.5px; font-weight: 700; cursor: pointer; color: var(--text); }
+  .cp-faq details p { font-size: 12.5px; color: var(--text-2); padding: 2px 0 4px; }
+
+  .cp-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  @media (max-width: 560px) { .cp-links { grid-template-columns: minmax(0, 1fr); } }
+  .cp-link {
+    display: flex; flex-direction: column; gap: 2px; min-height: 52px; padding: 10px 12px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--panel-2); font-size: 13.5px; font-weight: 700;
+  }
+  .cp-link small { font-size: 12px; font-weight: 400; color: var(--text-3); }
+  .cp-link:hover { border-color: var(--line-2); color: var(--gold-2); }
+  .cp-link--wide { grid-column: 1 / -1; }
+  .cp-textlinks { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 10px; font-size: 12.5px; color: var(--text-2); }
+  .cp-textlinks a { text-decoration: underline; text-underline-offset: 2px; min-height: 36px; display: inline-flex; align-items: center; }
+
+  .cp-rail-body { display: grid; gap: 8px; font-size: 12.5px; color: var(--text-2); }
+  .cp-rail-num { font-size: 13px; color: var(--text-2); }
+  .cp-rail-num b { font-family: var(--mono); font-size: 18px; color: var(--text); }
+  .cp-meter { height: 8px; border-radius: 999px; background: var(--panel-3); overflow: hidden; }
+  .cp-meter span { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, var(--gold), var(--sky)); border-radius: 999px; }
+  .cp-rail-links { display: grid; gap: 4px; }
+  .cp-rail-links a { display: flex; align-items: center; min-height: 40px; padding: 0 2px; border-bottom: 1px solid var(--line); font-size: 12.5px; font-weight: 700; color: var(--text-2); }
+  .cp-rail-links a:last-child { border-bottom: 0; }
+  .cp-rail-links a:hover { color: var(--gold-2); }
+
+  .cp-toast {
+    position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%) translateY(12px);
+    max-width: calc(100vw - 24px); padding: 10px 16px; border-radius: 999px;
+    background: var(--text); color: var(--bg); font-size: 12.5px; font-weight: 700;
+    opacity: 0; pointer-events: none; transition: opacity .18s ease, transform .18s ease; z-index: 90;
+  }
+  .cp-toast.is-on { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .cp-fallback {
+    position: fixed; inset: 0; z-index: 95; display: flex; align-items: center; justify-content: center; padding: 16px;
+    background: rgba(4, 10, 14, .58);
+  }
+  .cp-fallback-card {
+    width: min(420px, 100%); padding: 16px; border-radius: 14px; border: 1px solid var(--line-2);
+    background: var(--panel); color: var(--text); display: grid; gap: 10px; font-size: 13px;
+  }
+  .cp-fallback-card input {
+    width: 100%; height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--gold);
+    background: var(--panel-2); color: var(--text); font-family: var(--mono); font-size: 18px; font-weight: 800; letter-spacing: .04em;
+  }
+  .cp-fallback-card button { min-height: 40px; border-radius: 10px; border: 1px solid var(--line-2); background: transparent; color: var(--text); font-weight: 700; font-size: 12.5px; }
+
+  .cp-footer { margin-top: 8px; border-top: 1px solid var(--line); padding: 16px 0 28px; font-size: 12px; color: var(--text-3); }
+  .cp-footer-inner { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: flex-start; }
+  .cp-footer-note { max-width: 78ch; }
+  .cp-footer-links { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+  .cp-footer-links a { display: inline-flex; align-items: center; min-height: 36px; text-decoration: underline; text-underline-offset: 2px; }
+  .cp-footer-brand { font-size: 13px; font-weight: 800; color: var(--text-2); margin-bottom: 4px; }
+  @media (prefers-reduced-motion: reduce) {
+    .cp-toast { transition: none; }
+  }
+  /* 096-B 모바일 장문 스크롤 압축 */
+  @media (max-width: 640px) {
+    .cp-hero { padding: 12px 0 4px; }
+    .cp-lede { margin-top: 6px; line-height: 1.5; }
+    .cp-summary, .cp-hero-links { margin-top: 8px; gap: 6px; }
+    .cp-layout { gap: 10px; padding: 4px 0 18px; }
+    .cp-main, .cp-rail { gap: 8px; }
+  }
+</style>
+<link rel="stylesheet" href="{{CP:BASE}}/assets/css/nexa-chrome.css?v={{CP:BUILD_ID}}">
+<link rel="stylesheet" href="{{CP:BASE}}/assets/css/nexa-image-system.css?v={{CP:BUILD_ID}}">
+<script src="{{CP:BASE}}/assets/js/nexa-image-system.js?v={{CP:BUILD_ID}}" defer></script>
+</head>
+<body data-cp-game="{{CP:GAME_ID}}">
+
+<a class="nx-skip" href="#main">본문으로 건너뛰기</a>
+<header class="nx-top">
+  <div class="nx-shell nx-top-inner">
+    <a class="nx-brand" href="{{CP:BASE}}/ko/" aria-label="{{CP:SITE_NAME}} 홈">
+      <img class="nx-brand-logo nx-brand-logo--light" src="{{CP:BASE}}/assets/img/brand/nexa-logo-light.png" alt="{{CP:SITE_NAME}}" width="85" height="28" decoding="async">
+      <img class="nx-brand-logo nx-brand-logo--dark" src="{{CP:BASE}}/assets/img/brand/nexa-logo-dark.png" alt="{{CP:SITE_NAME}}" width="85" height="28" decoding="async">
+      <span class="nx-brand-sep" aria-hidden="true">/</span>
+      <span class="nx-brand-title">{{CP:GAME_LABEL}} 리딤 코드</span>
+    </a>
+    {{CP:NAV}}
+    <div class="nx-utils">
+      <button type="button" class="nx-icon-btn nx-nav-toggle" data-nx-nav-toggle
+              aria-expanded="false" aria-controls="nx-games" aria-label="메뉴"><span aria-hidden="true"></span></button>
+      <button type="button" class="nx-icon-btn" id="theme-btn" onclick="toggleTheme()" aria-label="어두운 테마로 전환">◐</button>
+    </div>
+  </div>
+</header>
+
+<section class="cp-hero">
+  <div class="nx-shell">
+    <nav class="cp-crumb" aria-label="위치">
+      <a href="{{CP:BASE}}/ko/">NEXA</a><span aria-hidden="true">›</span>
+      <a href="{{CP:BASE}}/codes/">통합 리딤 코드 센터</a><span aria-hidden="true">›</span>
+      <span aria-current="page">{{CP:H1}}</span>
+    </nav>
+    <h1><em>{{CP:GAME_LABEL}}</em> 리딤 코드</h1>
+    <p class="cp-lede">{{CP:LEDE}}</p>
+    <div class="cp-summary" id="cp-summary" aria-label="코드 요약">
+      <span class="cp-sum" data-cp-kpi="valid"><b id="cp-kpi-valid">{{CP:VALID_COUNT}}</b>유효 코드(공식 확인)</span>
+      <span class="cp-sum"><b id="cp-kpi-unused">{{CP:ELIGIBLE_COUNT}}/{{CP:VALID_COUNT}}</b>공식 확인 미사용</span>
+      <span class="cp-sum"><b id="cp-kpi-soon">{{CP:SOON_COUNT}}</b>7일 내 만료</span>
+      <span class="cp-sum"><b id="cp-kpi-unconf">{{CP:UNCONF_COUNT}}</b>미확인</span>
+      <span class="cp-sum"><b id="cp-kpi-expired">{{CP:EXPIRED_COUNT}}</b>만료</span>
+    </div>
+    <p class="cp-hero-links">
+      <a class="cp-pill" href="{{CP:BASE}}/codes/?game={{CP:GAME_ID}}">통합 센터에서 {{CP:GAME_LABEL}}만 보기</a>
+      <a class="cp-pill" href="{{CP:BASE}}/{{CP:HUB}}/">{{CP:GAME_LABEL}} 허브</a>
+    </p>
+  </div>
+</section>
+
+<div class="nx-shell cp-layout">
+  <main class="cp-main" id="main">
+
+    <section class="cp-card" aria-labelledby="cp-valid-title">
+      <div class="cp-head">
+        <h2 id="cp-valid-title">유효 코드</h2>
+        <span class="cp-count" id="cp-valid-count">{{CP:VALID_COUNT}}개</span>
+        <span class="cp-sub">공식 공지에서 확인했고 기한 내인 코드 · 점검 {{CP:VERIFIED_AT}}</span>
+      </div>
+      <div class="cp-toolbar">
+        <div class="cp-search">
+          <input id="cp-q" type="search" placeholder="코드·보상 검색" aria-label="{{CP:GAME_LABEL}} 리딤 코드 검색" autocomplete="off">
+        </div>
+        <button type="button" class="cp-toggle" id="cp-unused-toggle" aria-pressed="false" title="사용 완료로 체크한 코드를 숨깁니다">미사용만</button>
+      </div>
+      <div class="cp-empty" id="cp-empty-valid"{{CP:VALID_EMPTY_HIDDEN}}>
+        <p>{{CP:VALID_EMPTY_TEXT}}</p>
+        <a href="{{CP:OFFICIAL_LINK}}" target="_blank" rel="noopener nofollow">{{CP:OFFICIAL_LABEL}} 열기 ↗</a>
+      </div>
+      <ul class="cp-list" id="cp-list-valid">{{CP:VALID_HTML}}</ul>
+      <p class="cp-filter-empty" id="cp-filter-empty" hidden>검색·‘미사용만’ 조건에 맞는 유효 코드가 없어요.
+        <button type="button" id="cp-reset-filter">필터 초기화</button></p>
+      <noscript>
+        <p class="cp-muted" style="margin-top:8px">자바스크립트가 꺼져 있으면 위 목록은 점검 시각({{CP:VERIFIED_AT}}) 기준으로만 표시됩니다. 복사·사용 완료·지금 시각 재판정은 자바스크립트가 필요합니다.</p>
+      </noscript>
+    </section>
+
+    <section class="cp-card" aria-labelledby="cp-unconf-title">
+      <div class="cp-head">
+        <h2 id="cp-unconf-title">미확인 코드</h2>
+        <span class="cp-count" id="cp-unconf-count">{{CP:UNCONF_COUNT}}개</span>
+        <span class="cp-sub">미검증 · 만료 확인 중 — 유효 코드 수에 넣지 않습니다</span>
+      </div>
+      <p class="cp-warn">공식 공지나 사용 성공 확인이 없거나 사용자 오류 제보가 있어 만료 여부가 갈리는 코드입니다. 참고용으로만 확인하고, 입력해도 보상이 없을 수 있습니다.</p>
+      <ul class="cp-list" id="cp-list-unconfirmed">{{CP:UNCONF_HTML}}</ul>
+      <p class="cp-filter-empty" id="cp-unconf-empty" hidden>표시할 미확인 코드가 없습니다.</p>
+    </section>
+
+    <section class="cp-card" aria-labelledby="cp-expired-title">
+      <div class="cp-head">
+        <h2 id="cp-expired-title">만료 코드</h2>
+        <span class="cp-count" id="cp-expired-count">{{CP:EXPIRED_COUNT}}개</span>
+        <span class="cp-sub">참고용 — 입력해도 보상 없음</span>
+      </div>
+      <p class="cp-muted">기한이 지난 코드는 유효 목록에서 빠져 이곳에 남습니다. 만료일이 공지되지 않은 코드는 임의로 만료 처리하지 않습니다.</p>
+      <ul class="cp-list cp-list--dead" id="cp-list-expired" style="margin-top:10px">{{CP:EXPIRED_HTML}}</ul>
+      <p class="cp-filter-empty" id="cp-expired-empty" hidden>만료된 코드가 없습니다.</p>
+    </section>
+
+    <section class="cp-card cp-guide" id="howto" aria-labelledby="cp-guide-title">
+      <div class="cp-head">
+        <h2 id="cp-guide-title">{{CP:GAME_LABEL}} 리딤 코드 입력 방법</h2>
+        <span class="cp-sub">공식 교환 경로</span>
+      </div>
+      {{CP:GUIDE_HTML}}
+    </section>
+
+    <section class="cp-card cp-notes" id="basis" aria-labelledby="cp-notes-title">
+      <div class="cp-head">
+        <h2 id="cp-notes-title">확인 기준 — 확인일 · 지역 · 만료 시간대</h2>
+        <span class="cp-sub">전체 점검 {{CP:VERIFIED_AT}}</span>
+      </div>
+      {{CP:NOTES_HTML}}
+    </section>
+
+    <section class="cp-card cp-faq" id="faq" aria-labelledby="cp-faq-title">
+      <div class="cp-head">
+        <h2 id="cp-faq-title">{{CP:GAME_LABEL}} 리딤 코드 자주 묻는 질문</h2>
+      </div>
+      {{CP:FAQ_HTML}}
+    </section>
+
+    <section class="cp-card" aria-labelledby="cp-related-title">
+      <div class="cp-head">
+        <h2 id="cp-related-title">다른 게임 리딤 코드 · 관련 페이지</h2>
+      </div>
+      {{CP:RELATED_HTML}}
+    </section>
+  </main>
+
+  <aside class="cp-rail" aria-label="사용 기록 · 공식 교환처 · 다른 게임">
+    <div class="cp-card">
+      <div class="cp-head"><h3>내 사용 기록</h3></div>
+      <div class="cp-rail-body">
+        <p class="cp-rail-num"><b id="cp-used-count">0</b> / <span id="cp-valid-total">{{CP:VALID_COUNT}}</span> 사용 완료 · 남은 유효 코드 <b id="cp-unused-left">{{CP:ELIGIBLE_COUNT}}</b>개</p>
+        <div class="cp-meter"><span id="cp-meter-bar"></span></div>
+        <p class="cp-muted">사용 완료 체크는 이 브라우저에만 저장되며 NEXA 통합 리딤 코드 센터·MY NEXA와 같은 값(<code>nexa:codes:used</code>)을 씁니다. 서버로 보내지 않습니다.</p>
+        <a class="cp-pill" href="{{CP:BASE}}/codes/?game={{CP:GAME_ID}}">통합 센터에서 사용 기록 관리</a>
+      </div>
+    </div>
+    <div class="cp-card">
+      <div class="cp-head"><h3>공식 교환처</h3></div>
+      <div class="cp-rail-body">
+        <a class="cp-official" href="{{CP:OFFICIAL_LINK}}" target="_blank" rel="noopener nofollow">{{CP:OFFICIAL_LABEL}} ↗</a>
+        <p class="cp-muted">{{CP:OFFICIAL_NOTE}}</p>
+      </div>
+    </div>
+    <div class="cp-card">
+      <div class="cp-head"><h3>다른 게임 리딤 코드</h3></div>
+      <div class="cp-rail-body">{{CP:OTHER_LINKS}}</div>
+    </div>
+    <div class="cp-card">
+      <div class="cp-head"><h3>데이터 출처</h3></div>
+      <div class="cp-rail-body">
+        <p class="cp-muted">코드 원본: NEXA 공용 리딤 코드 데이터(<code>nexa-shared-data.js</code>) · 전체 점검 {{CP:VERIFIED_AT}} · 기한 경과 판정은 화면에서 지금 시각(KST)으로 다시 계산합니다.</p>
+        <p class="cp-muted">NEXA는 게임사와 무관한 비공식 정보 사이트입니다. 코드는 대신 입력해 확인할 수 없으므로 실제 지급 여부는 게임 안에서 확인해 주세요.</p>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<div class="cp-toast" id="cp-toast" role="status" aria-live="polite"></div>
+<div class="cp-fallback" id="cp-copy-fallback" role="dialog" aria-modal="true" aria-label="직접 복사 안내" hidden>
+  <div class="cp-fallback-card">
+    <p><b>자동 복사가 막혀 있어요.</b> 아래 코드를 길게 눌러 직접 복사하세요.</p>
+    <input type="text" id="cp-fallback-input" readonly aria-label="복사할 코드">
+    <button type="button" id="cp-fallback-close">닫기</button>
+  </div>
+</div>
+
+<footer class="cp-footer">
+  <div class="nx-shell cp-footer-inner">
+    <div class="cp-footer-note">
+      <p class="cp-footer-brand">{{CP:SITE_NAME}}</p>
+      <p>{{CP:FOOT_NOTE}}</p>
+    </div>
+    <ul class="cp-footer-links">
+      <li><a href="{{CP:BASE}}/">NEXA 홈</a></li>
+      <li><a href="{{CP:BASE}}/codes/">통합 리딤 코드 센터</a></li>
+      <li><a href="{{CP:BASE}}/{{CP:HUB}}/">{{CP:GAME_LABEL}} 허브</a></li>
+      <li><a href="{{CP:BASE}}/my/">MY NEXA</a></li>
+      <li><a href="{{CP:BASE}}/calendar/">게임 캘린더</a></li>
+      <li><a href="{{CP:BASE}}/ko/privacy/">개인정보처리방침</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script src="{{CP:BASE}}/assets/js/nexa-shared-data.js?v={{CP:BUILD_ID}}"></script>
+<script src="{{CP:BASE}}/assets/js/nexa-sync.js?v={{CP:BUILD_ID}}"></script>
+<script>
+(function () {
+  "use strict";
+
+  /* 094-A 쿠폰 전용 페이지 — 원본 데이터·판정 규칙은 site/static/js/nexa-shared-data.js 한 곳만 씁니다.
+     초기 HTML은 빌드(파이썬)가 같은 규칙으로 정적으로 그려 두고, 화면에서 지금 시각으로 다시 판정합니다. */
+  var C = window.NEXA_CODES || null;
+  var GAME = (document.body && document.body.getAttribute("data-cp-game")) || "";
+  var GAMES = (C && C.games) || {};
+  var STATES = (C && C.states) || {};
+  var STATE_ORDER = (C && C.stateOrder) || ["official_active", "user_reported_success", "unverified", "verifying_expiry", "expired"];
+  var ACTIVE = (C && C.active) || [];
+  var EXPIRED = (C && C.expired) || [];
+  var VERIFIED_AT = (C && C.verifiedAt) || "";
+  var STALE_DAYS = 7;
+  var LS_USED = (C && C.usedKey) || "nexa:codes:used";
+  var LS_REPORTED = (C && C.reportedKey) || "nexa:codes:reportedExpired";
+  var LS_UNUSED_ONLY = "nexa:codes:unusedonly";
+  var LS_THEME = "nexa:codes:theme";
+  var MAX_TIMER_DELAY = 2147483647;
+  var STATE_RANK = { official_active: 0, user_reported_success: 1, verifying_expiry: 2, unverified: 3, expired: 4 };
+  var UI = {
+    autoLabel: "바로 교환 ↗", manualLabel: "게임 내 입력",
+    autoTitle: "공식 교환 페이지에 코드가 자동 입력되어 열려요 · 리딤 확인만 누르세요",
+    manualTitle: "코드를 복사하고 공식 사이트를 열어요 · 게임 안에서 붙여넣기만 하세요"
+  };
+
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+  function readLS(key) { try { return window.localStorage.getItem(key); } catch (e) { return null; } }
+  function writeLS(key, val) { try { window.localStorage.setItem(key, val); } catch (e) {} }
+
+  var state = { q: "", unusedOnly: false, used: {}, reported: {}, usedRev: 0 };
+  var clockOverride = null;
+  function nowDate() { return clockOverride === null ? new Date() : new Date(clockOverride); }
+
+  /* ------------------------------------------------ 기준일(신선도)·공식 URL 규칙 (037-E 와 동일) */
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+  function verifiedMs() {
+    var m = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})/.exec(String(VERIFIED_AT));
+    if (!m) return Date.parse("2026-12-21T16:00:00+09:00");
+    return Date.parse(m[1] + "-" + m[2] + "-" + m[3] + "T" + m[4] + ":" + m[5] + ":00+09:00");
+  }
+  function noteDateMs(c) {
+    var note = String((c && c.note) || "");
+    var best = null;
+    function consider(m, d) {
+      m = Number(m); d = Number(d);
+      if (!(m >= 1 && m <= 12 && d >= 1 && d <= 31)) return;
+      var ms = Date.parse("2026-" + pad2(m) + "-" + pad2(d) + "T00:00:00+09:00");
+      if (!isNaN(ms) && (best === null || ms > best)) best = ms;
+    }
+    var re = /(\d{1,2})-(\d{1,2})/g, mm;
+    while ((mm = re.exec(note))) {
+      var idx = mm.index;
+      var prev = idx > 0 ? note.charAt(idx - 1) : "";
+      if (/[\d\-~]/.test(prev)) continue;
+      var after = note.slice(idx + mm[0].length);
+      if (after.charAt(0) === "~") continue;
+      var tail = after.replace(/^\)/, "");
+      var verb = /^\s*(?:공식\s*X?\s*게시|확인|발견|배포|공개|발표|GachaFeed|출시\s*후부터|추적기)/.test(tail);
+      var paren = prev === "(" && after.charAt(0) === ")";
+      if (verb || paren) consider(mm[1], mm[2]);
+    }
+    var monthRe = /(\d{1,2})월부터/g, mo;
+    while ((mo = monthRe.exec(note))) consider(mo[1], 1);
+    return best;
+  }
+  function codeBasis(c) {
+    var nd = noteDateMs(c);
+    if (nd !== null) {
+      var d = new Date(nd + 9 * 3600000);
+      var date = d.getUTCFullYear() + "-" + pad2(d.getUTCMonth() + 1) + "-" + pad2(d.getUTCDate());
+      return { ms: nd, date: date, kind: "note", text: "기준일 " + date.slice(5),
+        title: "코드 메모에 적힌 마지막 확인·공개 날짜(" + date + ")를 기준일로 씁니다" };
+    }
+    var vms = verifiedMs();
+    var k = new Date(vms + 9 * 3600000);
+    var vdate = k.getUTCFullYear() + "-" + pad2(k.getUTCMonth() + 1) + "-" + pad2(k.getUTCDate());
+    return { ms: vms, date: vdate, kind: "dataset", text: "기준일 " + vdate.slice(5) + " " + pad2(k.getUTCHours()) + ":" + pad2(k.getUTCMinutes()),
+      title: "코드 메모에 날짜가 없어 전체 페이지 점검 시각(" + VERIFIED_AT + ")을 기준일로 씁니다" };
+  }
+  function isCodeStale(c, now, basis) {
+    var b = basis || codeBasis(c);
+    return (now || new Date()).getTime() - b.ms > STALE_DAYS * 86400000;
+  }
+  function isOfficialCodeUrl(url) {
+    if (!url) return false;
+    var m = /^https?:\/\/([^\/?#]+)/i.exec(String(url));
+    if (!m) return false;
+    var host = m[1].toLowerCase().replace(/:\d+$/, "");
+    if (host === "game.naver.com" && /\/lounge\/WutheringWaves(\/|$)/i.test(String(url))) return true;
+    return /(^|\.)(elementagames\.com|hoyoverse\.com|hoyolab\.com|kurogames\.com|pokemon-home\.com|pokemonkorea\.co\.kr|leagueoflegends\.com)$/i.test(host);
+  }
+
+  /* ------------------------------------------------ 공용 데이터 위임 */
+  function classify(c, now) {
+    if (C && C.classifyCodeStatus) return C.classifyCodeStatus(c, now || nowDate());
+    if (c.s === "dead") return "expired";
+    if (c.verify) return "verifying_expiry";
+    if (c.s === "official") return "official_active";
+    if (c.s === "reported" && (c.report === "success" || c.success === true)) return "user_reported_success";
+    return "unverified";
+  }
+  function expiryOf(c, now) {
+    if (C && C.expiryInfo) return C.expiryInfo(c, now || nowDate());
+    return { tier: "unknown", label: "만료일 미정", detail: "", dday: null, urgency: "", expired: false, verify: !!c.verify, dateLabel: "" };
+  }
+  function sortTimeOf(c, now) { return (C && C.sortTime) ? C.sortTime(c, now || nowDate()) : Infinity; }
+  function ddayText(dd) {
+    if (C && C.ddayText) return C.ddayText(dd);
+    if (dd === null || dd === undefined) return "만료일 미정";
+    if (dd < 0) return "D+" + Math.abs(dd);
+    if (dd === 0) return "오늘";
+    if (dd === 1) return "내일";
+    return "D-" + dd;
+  }
+  function redeemHref(c) {
+    if (C && C.redeemUrl) return C.redeemUrl(c.g, c.code);
+    var info = GAMES[c.g] || {};
+    var clean = String(c.code == null ? "" : c.code).replace(/\s+/g, "");
+    if (info.redeemCodeParam && clean) {
+      return info.redeem + (info.redeem.indexOf("?") > -1 ? "&" : "?") + "code=" + encodeURIComponent(clean);
+    }
+    return info.redeem || "";
+  }
+  function redeemAuto(g) { return !!(GAMES[g] && GAMES[g].redeemCodeParam); }
+  function redeemLabel(g) { return redeemAuto(g) ? UI.autoLabel : UI.manualLabel; }
+  function stateLabel(st) { return (STATES[st] && STATES[st].label) || st; }
+  function stateTitle(st) { return (STATES[st] && STATES[st].description) || ""; }
+  function isUsedId(c) { return !!state.used[c.g + ":" + c.code]; }
+
+  function ddTextFor(info, expired) {
+    if (expired || info.expired) return "만료";
+    if (info.tier === "unknown" || info.dday === null || info.dday === undefined) return "만료일 미정";
+    return ddayText(info.dday);
+  }
+  function fmtEnds(c, info) {
+    var x = info || expiryOf(c);
+    if (x.tier === "check" && x.detail) return x.label + " · " + x.detail;
+    if (x.tier === "exact" && !x.expired && x.dateLabel) return x.dateLabel + " KST까지";
+    return x.label;
+  }
+  function expiredEndsText(c, now) {
+    if (C && C.parseExact && C.expiryInfo) {
+      var exact = C.parseExact(c.expireAt || (c.ends && String(c.ends).indexOf("T") > -1 ? c.ends : ""));
+      if (exact) {
+        var info = C.expiryInfo(c, now || nowDate());
+        if (info.dateLabel) return info.dateLabel + " KST 만료";
+      }
+    }
+    if (c.expireAt) return String(c.expireAt).replace("T", " ") + " KST 만료";
+    if (c.expireDate) return c.expireDate + " 만료 · 시각 미공지";
+    return "만료일 미상";
+  }
+  function regionLabel(c) {
+    var note = String((c && c.note) || "");
+    if (/전\s*세계/.test(note)) return { text: "전 세계 공용", noted: true };
+    if (/아시아/.test(note)) return { text: "아시아 서버 표기", noted: true };
+    return { text: "지역 제한 표기 없음", noted: false };
+  }
+  function dataIndexMap() {
+    var map = {}, i = 0;
+    EXPIRED.forEach(function (c) { map[c.g + ":" + c.code] = i++; });
+    ACTIVE.forEach(function (c) { map[c.g + ":" + c.code] = i++; });
+    return map;
+  }
+  var IDX = dataIndexMap();
+
+  /* ------------------------------------------------ 카드 한 장 (빌드 파이썬 렌더와 같은 마크업) */
+  function cardHtml(c, group, now) {
+    var t = now || nowDate();
+    var id = c.g + ":" + c.code;
+    var expired = group === "expired";
+    var used = !expired && isUsedId(c);
+    var info = expiryOf(c, t);
+    var st = expired ? "expired" : classify(c, t);
+    var ddText = ddTextFor(info, !!expired);
+    var urgency = (!expired && !info.expired) ? (info.urgency || "") : "";
+    var expText = expired ? expiredEndsText(c, t) : fmtEnds(c, info);
+    var basis = codeBasis(c);
+    var stale = !expired && isCodeStale(c, t, basis);
+    var region = regionLabel(c);
+    var freshHtml = '<span class="cp-basis" data-basis="' + esc(basis.date) + '" data-kind="' + esc(basis.kind) + '" data-stale="' + (stale ? "1" : "0") + '" title="' + esc(basis.title) + '">' + (stale ? "확인 필요 · " : "") + esc(basis.text) + '</span>';
+    if (stale) {
+      freshHtml += isOfficialCodeUrl(c.src)
+        ? ' <a class="cp-fresh-link" href="' + esc(c.src) + '" target="_blank" rel="noopener nofollow">공식 링크</a>'
+        : ' <span class="cp-fresh-missing" data-official="missing" title="데이터에 공식 URL이 없어 링크를 새로 만들지 않았습니다">공식 링크 없음(확인 필요)</span>';
+    }
+    var foot;
+    if (expired) {
+      foot = '<span class="cp-dead-tag" title="기한이 지나 서버가 거부하는 코드입니다">만료 · 교환 불가</span>';
+    } else {
+      var auto = redeemAuto(c.g);
+      foot = '<label class="cp-used" title="내 계정에서 이미 썼다는 개인 기록(이 브라우저에만 저장)">' +
+          '<input type="checkbox" data-used="' + esc(id) + '"' + (used ? " checked" : "") + '> 사용 완료</label>' +
+        '<a class="cp-redeem" data-redeem-game="' + esc(c.g) + '" data-redeem-code="' + esc(c.code) + '" data-redeem-id="' + esc(id) + '" data-redeem-auto="' + (auto ? "1" : "0") + '" href="' + esc(redeemHref(c)) + '" target="_blank" rel="noopener nofollow" title="' + esc(auto ? UI.autoTitle : UI.manualTitle) + '" aria-label="' + esc(redeemLabel(c.g) + " · " + ((GAMES[c.g] && GAMES[c.g].label) || c.g) + " " + c.code) + '">' + esc(redeemLabel(c.g)) + '</a>';
+    }
+    return '<li class="cp-code' + (used ? " is-used" : "") + (expired ? " is-dead" : "") + '" data-id="' + esc(id) + '" data-code="' + esc(c.code) + '" data-state="' + esc(st) + '" id="code-' + esc(c.code) + '">' +
+      '<div class="cp-top">' +
+        '<span class="cp-badge" data-state="' + esc(st) + '" title="' + esc(stateTitle(st)) + '">' + esc(stateLabel(st)) + '</span>' +
+        '<span class="cp-dday" data-u="' + esc(urgency) + '">' + esc(ddText) + '</span>' +
+      '</div>' +
+      '<button type="button" class="cp-code-btn" data-copy="' + esc(c.code) + '" aria-label="' + esc(c.code) + (expired ? " 복사 (만료된 코드)" : " 복사") + '">' +
+        '<span class="mono">' + esc(c.code) + '</span><span class="cp-cp" aria-hidden="true">복사</span>' +
+      '</button>' +
+      '<p class="cp-reward">' + esc(c.reward || "") + '</p>' +
+      '<p class="cp-note">' + esc(c.note || "") + (c.src ? ' <a href="' + esc(c.src) + '" target="_blank" rel="noopener nofollow">출처</a>' : '') + '</p>' +
+      '<p class="cp-meta">' +
+        '<span class="cp-expiry">' + esc(expText) + '</span>' +
+        '<span class="cp-region" data-region="' + (region.noted ? "noted" : "none") + '">지역: ' + esc(region.text) + '</span>' +
+        freshHtml +
+      '</p>' +
+      '<div class="cp-foot">' + foot + '</div>' +
+    '</li>';
+  }
+
+  /* ------------------------------------------------ 지금 시각 기준 그룹 나누기 */
+  function isGame(c) { return !!c && c.g === GAME; }
+  function liveLists(now) {
+    var t = now || nowDate();
+    if (C && C.splitCodes) {
+      var live = C.splitCodes(t, state.reported);
+      return { active: live.active.filter(isGame), expired: live.expired.filter(isGame) };
+    }
+    var seen = {}, active = [], expired = [];
+    function keep(list, c) {
+      if (!c || !c.g || !c.code) return;
+      var id = c.g + ":" + c.code;
+      if (seen[id]) return;
+      seen[id] = true;
+      list.push(c);
+    }
+    EXPIRED.forEach(function (c) { if (isGame(c)) keep(expired, c); });
+    ACTIVE.forEach(function (c) {
+      if (!isGame(c)) return;
+      if (state.reported[c.g + ":" + c.code] || classify(c, t) === "expired") keep(expired, c);
+      else keep(active, c);
+    });
+    return { active: active, expired: expired };
+  }
+  function computeGroups(now) {
+    var t = now || nowDate();
+    var live = liveLists(t);
+    var valid = [], unconf = [], expired = live.expired.slice();
+    live.active.forEach(function (c) {
+      if (classify(c, t) === "official_active") valid.push(c);
+      else unconf.push(c);
+    });
+    valid.sort(function (a, b) {
+      var ua = isUsedId(a) ? 1 : 0, ub = isUsedId(b) ? 1 : 0;
+      if (ua !== ub) return ua - ub;
+      var ta = sortTimeOf(a, t), tb = sortTimeOf(b, t);
+      if (ta !== tb) return ta < tb ? -1 : 1;
+      return (IDX[a.g + ":" + a.code] || 0) - (IDX[b.g + ":" + b.code] || 0);
+    });
+    unconf.sort(function (a, b) {
+      var ra = STATE_RANK[classify(a, t)], rb = STATE_RANK[classify(b, t)];
+      if (ra === undefined) ra = 9;
+      if (rb === undefined) rb = 9;
+      if (ra !== rb) return ra - rb;
+      var ta = sortTimeOf(a, t), tb = sortTimeOf(b, t);
+      if (ta !== tb) return ta < tb ? -1 : 1;
+      return (IDX[a.g + ":" + a.code] || 0) - (IDX[b.g + ":" + b.code] || 0);
+    });
+    return { valid: valid, unconf: unconf, expired: expired };
+  }
+
+  /* ------------------------------------------------ 만료 경계 타이머 */
+  var expiryTimer = null;
+  function nextExpiryTime(now) {
+    var t = now || nowDate();
+    var nowMs = t.getTime(), next = null;
+    function consider(ms) { if (ms !== null && isFinite(ms) && ms > nowMs && (next === null || ms < next)) next = ms; }
+    var active = liveLists(t).active;
+    for (var i = 0; i < active.length; i++) {
+      var c = active[i];
+      var exact = (C && C.exactOf) ? C.exactOf(c) : null;
+      if (exact) { consider(exact.getTime()); continue; }
+      var dstr = (C && C.dateOnlyOf) ? C.dateOnlyOf(c) : (c.expireDate ? String(c.expireDate).slice(0, 10) : (c.ends && String(c.ends).indexOf("T") === -1 ? String(c.ends).slice(0, 10) : ""));
+      if (/^\d{4}-\d{2}-\d{2}$/.test(dstr)) consider(new Date(dstr + "T00:00:00+09:00").getTime() + 86400000);
+    }
+    return next;
+  }
+  function clearExpiryTimer() { if (expiryTimer !== null && window.clearTimeout) window.clearTimeout(expiryTimer); expiryTimer = null; }
+  function scheduleExpiryTimer(now) {
+    clearExpiryTimer();
+    var t = now || nowDate();
+    var next = nextExpiryTime(t);
+    if (next === null) return null;
+    var delay = Math.min(Math.max(0, next - t.getTime()), MAX_TIMER_DELAY);
+    expiryTimer = window.setTimeout(function () {
+      expiryTimer = null;
+      var fired = nowDate();
+      renderAll(fired);
+      scheduleExpiryTimer(fired);
+    }, delay);
+    return delay;
+  }
+
+  /* ------------------------------------------------ 렌더 */
+  var toastEl = document.getElementById("cp-toast");
+  var toastTimer = null;
+  function toast(msg) {
+    if (!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.classList.add("is-on");
+    if (toastTimer) window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(function () { toastEl.classList.remove("is-on"); }, 2200);
+  }
+  function matchesQuery(c, q) {
+    if (!q) return true;
+    return String(c.code || "").toUpperCase().indexOf(q) > -1 ||
+      String(c.reward || "").toUpperCase().indexOf(q) > -1 ||
+      String(c.note || "").toUpperCase().indexOf(q) > -1;
+  }
+  function renderAll(now) {
+    var t = now || nowDate();
+    var g = computeGroups(t);
+    var q = String(state.q || "").toUpperCase();
+    function vis(c) { return matchesQuery(c, q) && (!state.unusedOnly || !isUsedId(c)); }
+    var validShown = g.valid.filter(vis);
+    var unconfShown = g.unconf.filter(vis);
+    var expiredShown = g.expired.filter(vis);
+
+    var validBox = document.getElementById("cp-list-valid");
+    if (validBox) validBox.innerHTML = validShown.map(function (c) { return cardHtml(c, "valid", t); }).join("");
+    var unconfBox = document.getElementById("cp-list-unconfirmed");
+    if (unconfBox) unconfBox.innerHTML = unconfShown.map(function (c) { return cardHtml(c, "unconf", t); }).join("");
+    var expBox = document.getElementById("cp-list-expired");
+    if (expBox) expBox.innerHTML = expiredShown.map(function (c) { return cardHtml(c, "expired", t); }).join("");
+
+    var usedValid = 0, soon = 0;
+    g.valid.forEach(function (c) {
+      if (isUsedId(c)) { usedValid += 1; return; }
+      var info = expiryOf(c, t);
+      if (info.urgency === "urgent" || info.urgency === "soon") soon += 1;
+    });
+    var eligible = g.valid.length - usedValid;
+
+    function setText(id, value) { var el = document.getElementById(id); if (el) el.textContent = String(value); }
+    setText("cp-kpi-valid", g.valid.length);
+    setText("cp-kpi-unused", eligible + "/" + g.valid.length);
+    setText("cp-kpi-soon", soon);
+    setText("cp-kpi-unconf", g.unconf.length);
+    setText("cp-kpi-expired", g.expired.length);
+    setText("cp-valid-count", g.valid.length + "개");
+    setText("cp-unconf-count", g.unconf.length + "개");
+    setText("cp-expired-count", g.expired.length + "개");
+    setText("cp-used-count", usedValid);
+    setText("cp-valid-total", g.valid.length);
+    setText("cp-unused-left", eligible);
+    var bar = document.getElementById("cp-meter-bar");
+    if (bar) bar.style.width = (g.valid.length ? Math.round(usedValid / g.valid.length * 100) : 0) + "%";
+
+    var emptyValid = document.getElementById("cp-empty-valid");
+    if (emptyValid) emptyValid.hidden = g.valid.length !== 0;
+    var filterEmpty = document.getElementById("cp-filter-empty");
+    if (filterEmpty) filterEmpty.hidden = !(g.valid.length > 0 && validShown.length === 0);
+    var emptyUnconf = document.getElementById("cp-unconf-empty");
+    if (emptyUnconf) emptyUnconf.hidden = unconfShown.length !== 0;
+    var emptyExpired = document.getElementById("cp-expired-empty");
+    if (emptyExpired) emptyExpired.hidden = expiredShown.length !== 0;
+
+    /* 딥링크로 지목한 코드 표시 유지 */
+    if (targetCode) highlightTarget(targetCode);
+  }
+
+  /* ------------------------------------------------ 복사 · 실패 대안 */
+  var fallbackBox = document.getElementById("cp-copy-fallback");
+  var fallbackInput = document.getElementById("cp-fallback-input");
+  function legacyCopy(text) {
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed"; ta.style.top = "-1000px"; ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand && document.execCommand("copy"); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      return !!ok;
+    } catch (e) { return false; }
+  }
+  function showCopyFallback(text) {
+    if (fallbackInput) fallbackInput.value = text;
+    if (fallbackBox) fallbackBox.hidden = false;
+    if (fallbackInput) { try { fallbackInput.focus(); fallbackInput.select(); } catch (e) {} }
+    toast("자동 복사가 막혀 있어요 — 코드를 길게 눌러 직접 복사하세요");
+  }
+  function flashCopied(btn) {
+    if (!btn) return;
+    var lab = btn.querySelector ? btn.querySelector(".cp-cp") : null;
+    if (!lab) return;
+    btn.classList.add("is-copied");
+    if (!btn.getAttribute("data-cp-label")) btn.setAttribute("data-cp-label", lab.textContent);
+    lab.textContent = "✓ 복사됨";
+    if (btn._cpTimer) window.clearTimeout(btn._cpTimer);
+    btn._cpTimer = window.setTimeout(function () {
+      btn.classList.remove("is-copied");
+      lab.textContent = btn.getAttribute("data-cp-label") || "복사";
+    }, 1500);
+  }
+  function copyText(text, btn) {
+    function ok() { toast(text + " 복사했습니다"); flashCopied(btn); }
+    function fail() { showCopyFallback(text); }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        var p = navigator.clipboard.writeText(text);
+        if (p && p.then) { p.then(ok, function () { if (legacyCopy(text)) ok(); else fail(); }); return; }
+        if (legacyCopy(text)) ok(); else fail();
+        return;
+      }
+    } catch (e) {}
+    if (legacyCopy(text)) ok(); else fail();
+  }
+  function writeClipboardSilent(text) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        var p = navigator.clipboard.writeText(text);
+        if (p && p.then) p.then(function () {}, function () { legacyCopy(text); });
+        return;
+      }
+    } catch (e) {}
+    legacyCopy(text);
+  }
+  if (fallbackBox && fallbackBox.addEventListener) {
+    fallbackBox.addEventListener("click", function (e) {
+      if (e.target === fallbackBox) fallbackBox.hidden = true;
+    });
+  }
+  var fallbackClose = document.getElementById("cp-fallback-close");
+  if (fallbackClose) fallbackClose.addEventListener("click", function () { if (fallbackBox) fallbackBox.hidden = true; });
+
+  /* ------------------------------------------------ 이벤트: 복사 */
+  document.addEventListener("click", function (e) {
+    var node = e.target;
+    while (node && node !== document.body && !(node.getAttribute && node.getAttribute("data-copy"))) node = node.parentNode;
+    if (!node || !node.getAttribute || !node.getAttribute("data-copy")) return;
+    var code = node.getAttribute("data-copy");
+    copyText(code, node);
+  });
+
+  /* 공식 교환 링크 클릭 — 링크는 그대로 열고 클립보드에도 조용히 복사합니다. */
+  document.addEventListener("click", function (e) {
+    var node = e.target;
+    while (node && node !== document.body && !(node.getAttribute && node.getAttribute("data-redeem-code"))) node = node.parentNode;
+    if (!node || !node.getAttribute || !node.getAttribute("data-redeem-code")) return;
+    var code = node.getAttribute("data-redeem-code");
+    var auto = node.getAttribute("data-redeem-auto") === "1";
+    writeClipboardSilent(code);
+    toast(auto ? "코드를 채워 열었어요 · 리딤 확인만 누르세요" : "코드 복사됨 · 게임에서 붙여넣기만 하세요");
+  });
+
+  /* ------------------------------------------------ 이벤트: 사용 완료 */
+  document.addEventListener("change", function (e) {
+    var el = e.target;
+    if (!el || !el.getAttribute || !el.getAttribute("data-used")) return;
+    var id = el.getAttribute("data-used");
+    state.used = (C && C.loadUsed) ? C.loadUsed() : state.used;
+    if (el.checked) state.used[id] = true; else delete state.used[id];
+    if (C && C.saveUsed) C.saveUsed(state.used); else writeLS(LS_USED, JSON.stringify(state.used));
+    state.usedRev += 1;
+    renderAll(nowDate());
+    if (window.NexaSync && window.NexaSync.emit) window.NexaSync.emit(LS_USED);
+    var code = id.split(":")[1] || id;
+    toast(el.checked ? code + " 사용 완료로 표시했어요" : code + " 미사용으로 되돌렸어요");
+    /* 다시 그린 뒤 같은 체크박스로 키보드 포커스 복원 */
+    var again = document.querySelector ? document.querySelector('input[data-used="' + id.replace(/"/g, '\\"') + '"]') : null;
+    if (again && again.focus) again.focus();
+  });
+
+  /* ------------------------------------------------ 필터·검색·테마 */
+  var unusedToggle = document.getElementById("cp-unused-toggle");
+  if (unusedToggle) {
+    unusedToggle.setAttribute("aria-pressed", state.unusedOnly ? "true" : "false");
+    unusedToggle.addEventListener("click", function () {
+      state.unusedOnly = !state.unusedOnly;
+      writeLS(LS_UNUSED_ONLY, state.unusedOnly ? "1" : "0");
+      unusedToggle.setAttribute("aria-pressed", state.unusedOnly ? "true" : "false");
+      renderAll(nowDate());
+    });
+  }
+  var qEl = document.getElementById("cp-q");
+  if (qEl) qEl.addEventListener("input", function () {
+    state.q = String(qEl.value || "").trim();
+    renderAll(nowDate());
+  });
+  function resetFilters() {
+    state.q = "";
+    state.unusedOnly = false;
+    if (qEl) qEl.value = "";
+    if (unusedToggle) unusedToggle.setAttribute("aria-pressed", "false");
+    writeLS(LS_UNUSED_ONLY, "0");
+    renderAll(nowDate());
+    toast("필터를 초기화했습니다");
+  }
+  var resetBtn = document.getElementById("cp-reset-filter");
+  if (resetBtn) resetBtn.addEventListener("click", resetFilters);
+  window.toggleTheme = function () {
+    var root = document.documentElement;
+    var next = root.dataset.theme === "light" ? "dark" : "light";
+    root.dataset.theme = next;
+    writeLS(LS_THEME, next);
+    var b = document.getElementById("theme-btn");
+    if (b) b.setAttribute("aria-label", next === "light" ? "어두운 테마로 전환" : "밝은 테마로 전환");
+  };
+
+  /* ------------------------------------------------ 딥링크 (?code=CODE · #code-CODE) */
+  var targetCode = "";
+  function readTargetCode() {
+    try {
+      if (window.URLSearchParams) {
+        var q = new URLSearchParams(window.location.search).get("code");
+        if (q) return String(q).trim().toUpperCase();
+      }
+    } catch (e) {}
+    var h = String(window.location.hash || "");
+    var m = /^#code-([A-Za-z0-9_-]+)$/.exec(h);
+    return m ? String(m[1]).toUpperCase() : "";
+  }
+  function highlightTarget(code) {
+    if (!code) return false;
+    var cards = document.querySelectorAll ? document.querySelectorAll("#cp-list-valid li.cp-code, #cp-list-unconfirmed li.cp-code") : [];
+    var hit = null;
+    for (var i = 0; i < cards.length; i++) {
+      if (String(cards[i].getAttribute("data-code") || "").toUpperCase() === code) { hit = cards[i]; break; }
+    }
+    if (!hit) return false;
+    hit.classList.add("is-target");
+    if (hit.scrollIntoView) { try { hit.scrollIntoView({ block: "center" }); } catch (e) {} }
+    var btn = hit.querySelector ? hit.querySelector(".cp-code-btn") : null;
+    if (btn && btn.focus) btn.focus();
+    return true;
+  }
+
+  /* ------------------------------------------------ 시작 */
+  state.used = (C && C.loadUsed) ? C.loadUsed() : {};
+  state.reported = (C && C.loadReportedExpired) ? C.loadReportedExpired() : {};
+  state.unusedOnly = readLS(LS_UNUSED_ONLY) === "1";
+  var savedTheme = readLS(LS_THEME);
+  if (savedTheme === "light" || savedTheme === "dark") document.documentElement.dataset.theme = savedTheme;
+  if (unusedToggle) unusedToggle.setAttribute("aria-pressed", state.unusedOnly ? "true" : "false");
+
+  function refreshForNow() {
+    var now = nowDate();
+    renderAll(now);
+    scheduleExpiryTimer(now);
+  }
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "hidden" || document.hidden === true) return;
+    refreshForNow();
+  });
+  window.addEventListener("focus", refreshForNow);
+  window.addEventListener("pageshow", refreshForNow);
+  window.addEventListener("storage", function (e) {
+    if (!e || !e.key) return;
+    if (e.key === LS_USED) { state.used = (C && C.loadUsed) ? C.loadUsed() : state.used; state.usedRev += 1; renderAll(nowDate()); }
+    else if (e.key === LS_REPORTED) { state.reported = (C && C.loadReportedExpired) ? C.loadReportedExpired() : state.reported; renderAll(nowDate()); }
+  });
+
+  var startNow = nowDate();
+  renderAll(startNow);
+  scheduleExpiryTimer(startNow);
+  targetCode = readTargetCode();
+  if (targetCode && !highlightTarget(targetCode)) {
+    toast(targetCode + " 코드를 이 페이지 목록에서 찾지 못했어요");
+  }
+
+  /* 테스트·검증용 공개 핸들 (읽기·재판정만) */
+  window.__NEXACOUPON__ = {
+    game: GAME, staleDays: STALE_DAYS, verifiedAt: VERIFIED_AT, verifiedMs: verifiedMs,
+    codeBasis: codeBasis, isCodeStale: isCodeStale, isOfficialCodeUrl: isOfficialCodeUrl, regionLabel: regionLabel,
+    setNow: function (ms) { clockOverride = (ms === null || ms === undefined) ? null : Number(ms); renderAll(nowDate()); scheduleExpiryTimer(nowDate()); },
+    getNow: function () { return nowDate().getTime(); },
+    render: function () { renderAll(nowDate()); },
+    groups: function () { var g = computeGroups(nowDate()); return { valid: g.valid.map(function (c) { return c.code; }), unconf: g.unconf.map(function (c) { return c.code; }), expired: g.expired.map(function (c) { return c.code; }) }; },
+    state: state, copyText: copyText
+  };
+})();
+</script>
+<script src="{{CP:BASE}}/assets/js/chrome.js?v={{CP:BUILD_ID}}" defer></script>
+</body>
+</html>
