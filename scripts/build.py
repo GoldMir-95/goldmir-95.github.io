@@ -611,7 +611,8 @@ def esc(value) -> str:
 
 # 094-B: content.renderer 허용 목록. redeem-codes 는 쿠폰 모듈(scripts/coupon_pages.py)이
 # register_coupon_pages(site) 로 렌더러를 등록하는 예약 이름입니다.
-TOOL_CONTENT_RENDERERS = ("tft-item-combiner", "genshin-reactions", "pokemon-type-chart")
+TOOL_CONTENT_RENDERERS = ("tft-item-combiner", "genshin-reactions", "pokemon-type-chart",
+                         "genshin-resin-calculator", "starrail-trailblaze-power-calculator")
 TOOL_CONTENT_RESERVED = ("redeem-codes",)
 
 
@@ -5992,7 +5993,39 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
                 {"@type": "ListItem", "position": 3, "name": tool["title"], "item": canonical},
             ],
         }
-        return {"@context": "https://schema.org", "@graph": [webapp, breadcrumb]}
+        graph = [webapp, breadcrumb]
+        faq = self.tool_faq(tool)
+        if faq:
+            # 097-B: 화면 FAQ 와 같은 문장을 FAQPage 로도 싣습니다(단일 원본).
+            graph.append({"@type": "FAQPage", "mainEntity": [
+                {"@type": "Question", "name": item["q"],
+                 "acceptedAnswer": {"@type": "Answer", "text": item["a"]}}
+                for item in faq]})
+        return {"@context": "https://schema.org", "@graph": graph}
+
+    def _stamina_source(self, tool: dict) -> tuple[dict, list]:
+        """097-B: 레진·개척력 원본은 docs/096a-next-seo-data.md 마커 블록입니다."""
+        cache = getattr(self, "_tool_content_cache", None)
+        if cache is None:
+            cache = self._tool_content_cache = {}
+        key = ("096a-doc", tool["id"])
+        if key not in cache:
+            doc = ROOT / "docs" / "096a-next-seo-data.md"
+            label = f"독립 도구 {tool['id']} (docs/096a-next-seo-data.md)"
+            if not doc.exists():
+                die(f"{label}: 원본 문서가 없습니다.")
+            try:
+                cache[key] = tool_content.extract_doc_blocks(
+                    doc.read_text(encoding="utf-8"), tool["id"], label)
+            except tool_content.ToolContentError as exc:
+                die(str(exc))
+        return cache[key]
+
+    def tool_faq(self, tool: dict) -> list:
+        content = tool.get("content") or {}
+        if content.get("renderer") in tool_content.STAMINA_RENDERERS:
+            return self._stamina_source(tool)[1]
+        return []
 
     def tool_content_html(self, tool: dict) -> str:
         """094-B: content.renderer 로 초기 HTML 본문(표·예시·계산기)을 생성합니다.
@@ -6012,6 +6045,15 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
             die(f"독립 도구 {tool['id']}: content.renderer({renderer!r}) 렌더러가 등록되지 않았습니다. "
                 "쿠폰 페이지는 coupon_pages.register_coupon_pages(site) 에서 "
                 "site.tool_content_renderers 에 렌더러를 등록해야 합니다.")
+        if renderer in tool_content.STAMINA_RENDERERS:
+            data, faq = self._stamina_source(tool)
+            label = f"독립 도구 {tool['id']} (docs/096a-next-seo-data.md)"
+            try:
+                render = (tool_content.render_resin if renderer == "genshin-resin-calculator"
+                          else tool_content.render_trailblaze)
+                return render(data, faq, hub_href=self.extra_app_href(tool["hub"]), label=label)
+            except tool_content.ToolContentError as exc:
+                die(str(exc))
         source = content.get("source") or {}
         source_hub = source.get("hub") or tool["hub"]
         block = source.get("block") or ""

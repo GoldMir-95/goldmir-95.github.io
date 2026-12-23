@@ -125,11 +125,35 @@
     return { strong: strong, blocked: blocked };
   }
 
+  /* ------------------------------------------------- 097-B 레진·개척력 */
+  function staminaCalc(now, cap, minutesPer) {
+    var v = parseInt(now, 10);
+    if (isNaN(v) || v < 0) v = 0;
+    if (v > cap) v = cap;
+    var need = cap - v;
+    var minutes = need * minutesPer;
+    return { now: v, cap: cap, need: need, minutes: minutes,
+             hours: Math.floor(minutes / 60), mins: minutes % 60, full: need === 0 };
+  }
+  function durationLabel(minutes) {
+    if (!minutes) return "가득";
+    var h = Math.floor(minutes / 60), m = minutes % 60;
+    return (h > 0 ? h + "시간 " : "") + m + "분";
+  }
+  function kstLabel(ts) {
+    try {
+      return new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul",
+        month: "numeric", day: "numeric", weekday: "short",
+        hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(ts)) + " KST";
+    } catch (e) { return ""; }
+  }
+
   var api = {
     tftCombo: tftCombo, tftCraftable: tftCraftable, tftNear: tftNear, parseInv: parseInv,
     genshinMatch: genshinMatch, genshinPossible: genshinPossible,
     genshinResonance: genshinResonance, emBonus: emBonus,
-    pokemonBuckets: pokemonBuckets, pokemonOffense: pokemonOffense
+    pokemonBuckets: pokemonBuckets, pokemonOffense: pokemonOffense,
+    staminaCalc: staminaCalc, durationLabel: durationLabel
   };
   if (typeof window !== "undefined") window.NEXA_TOOL_PAGES = api;
   if (typeof document === "undefined" || !document.querySelector) return;
@@ -395,12 +419,95 @@
     render();
   }
 
+  /* ------------------------------------------------- 097-B 레진·개척력 화면 */
+  function lsGet(key, fallback) {
+    try {
+      var raw = localStorage.getItem(key);
+      if (raw === null) return fallback;
+      var v = JSON.parse(raw);
+      return typeof v === "number" && isFinite(v) ? v : fallback;
+    } catch (e) { return fallback; }
+  }
+  function lsSet(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* 저장만 실패 */ }
+  }
+  function initStamina(root, kind) {
+    var data = readJson(kind === "resin" ? "genshin-resin-data" : "starrail-trailblaze-data");
+    if (!data) return;
+    var nowInput = qs("[data-tc-stamina-now]", root);
+    var capSelect = qs("[data-tc-stamina-cap]", root);
+    var reserveInput = qs("[data-tc-reserve-now]", root);
+    var result = qs("[data-tc-stamina-result]", root);
+    if (!nowInput || !result) return;
+    /* 허브와 같은 저장 키(gi_resin/gi_cap · sr_plate) 호환. 분석 이벤트는 보내지 않습니다. */
+    if (data.storage && data.storage.cap && capSelect) {
+      var savedCap = lsGet(data.storage.cap, data.cap);
+      capSelect.value = String(savedCap === data.capLegacy ? data.capLegacy : data.cap);
+    }
+    if (data.storage && data.storage.now) {
+      var savedNow = lsGet(data.storage.now, null);
+      if (savedNow !== null) nowInput.value = String(savedNow);
+    }
+    function render(save) {
+      var cap = capSelect ? (parseInt(capSelect.value, 10) || data.cap) : data.cap;
+      var c = staminaCalc(nowInput.value, cap, data.minutesPer);
+      nowInput.max = String(cap);
+      if (save && data.storage) {
+        if (data.storage.now) lsSet(data.storage.now, c.now);
+        if (data.storage.cap) lsSet(data.storage.cap, cap);
+      }
+      var head, body;
+      if (c.full) {
+        head = "지금 가득입니다 (" + cap + ")";
+        body = kind === "resin"
+          ? "이 상태로 두면 회복이 멈춥니다. 비경 1회(" + data.costs.domain + ")라도 써서 자리를 비우세요."
+          : "남는 회복분은 예비 개척력(" + data.reservePer + "분에 1, 최대 " +
+            data.reserveCap.toLocaleString("ko-KR") + ")으로만 쌓입니다.";
+      } else {
+        head = "보유 " + c.now + " → " + c.need + " 남음, " + durationLabel(c.minutes) + " 뒤 가득";
+        body = "완충 시각 <strong>" + esc(kstLabel(Date.now() + c.minutes * 60000)) + "</strong>";
+      }
+      if (kind === "resin") {
+        var refills = Math.ceil(c.need / data.refill);
+        var primo = data.primogemCosts.slice(0, Math.min(refills, data.primogemCosts.length))
+          .reduce(function (sum, x) { return sum + x; }, 0);
+        body += "<br>지금 보유로 비경 " + Math.floor(c.now / data.costs.domain) +
+          "회 · 필드 보스 " + Math.floor(c.now / data.costs.field_boss) +
+          "회 · 주간 보스 " + Math.floor(c.now / data.costs.weekly_boss_first3) +
+          "회(주 3회까지 " + data.costs.weekly_boss_first3 + ")를 할 수 있습니다." +
+          (c.full ? "" : "<br>약한 레진 " + refills + "개(" + data.refill + " 회복) 또는 원석 보충 " +
+            Math.min(refills, data.primogemCosts.length) + "회(원석 " + primo + ")면 가득 찹니다.");
+      } else {
+        body += "<br>지금 보유로 유물 동굴 " + Math.floor(c.now / data.costs.cavern_relic) +
+          "회 · 차원 장신구 " + Math.floor(c.now / data.costs.planar_ornament) +
+          "회 · 전쟁의 여운 " + Math.floor(c.now / data.costs.echo_of_war_weekly) + "회분을 할 수 있습니다.";
+        var reserve = reserveInput ? staminaCalc(reserveInput.value, data.reserveCap, data.reservePer) : null;
+        if (reserve) {
+          body += reserve.full
+            ? "<br>예비 개척력이 최대(" + data.reserveCap.toLocaleString("ko-KR") + ")라 더 쌓이지 않습니다. 한 번에 " + data.withdrawMax + "까지 꺼낼 수 있습니다."
+            : "<br>예비 개척력 " + reserve.now.toLocaleString("ko-KR") + " 보유 · 가득 찬 뒤부터 " +
+              durationLabel(reserve.minutes) + "이면 예비도 최대가 됩니다(하루 " +
+              Math.floor(1440 / data.reservePer) + " 적립).";
+        }
+      }
+      result.innerHTML = '<p class="tc-answer"><strong>' + esc(head) + "</strong></p><p>" + body + "</p>";
+    }
+    [nowInput, capSelect, reserveInput].forEach(function (el) {
+      if (!el) return;
+      el.addEventListener("input", function () { render(true); });
+      el.addEventListener("change", function () { render(true); });
+    });
+    render(false);
+  }
+
   function init() {
     qsa("[data-tool-content]").forEach(function (root) {
       var kind = root.getAttribute("data-tool-content");
       if (kind === "tft-item-combiner") initTft(root);
       else if (kind === "genshin-reactions") initGenshin(root);
       else if (kind === "pokemon-type-chart") initPokemon(root);
+      else if (kind === "genshin-resin-calculator") initStamina(root, "resin");
+      else if (kind === "starrail-trailblaze-power-calculator") initStamina(root, "trailblaze");
     });
   }
   if (document.readyState === "loading") {

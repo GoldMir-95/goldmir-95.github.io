@@ -6,7 +6,7 @@
 
 포함 항목
   1) 공용 쿠폰 데이터(nexa-shared-data.js): 17건 판정(유지/수정/만료/보류), 중복 없음,
-     공식 확인 코드의 공식 도메인 출처·메모, 만료 경계(PJ2KEBRAYSRM 2026-12-29), 집계(eligible 15).
+     공식 확인 코드의 공식 도메인 출처·메모, 만료 경계(PJ2KEBRAYSRM 2026-12-29), 집계(eligible 14 — 097-B에서 10M1NTRNR reported 강등).
   2) 허브 쿠폰 목록 동기화: genshin CODES_OK/SOFT/DEAD · starrail CODES_ACTIVE/EXPIRED ·
      wuwa CODES_ACTIVE, /codes/ FAQ·noscript 문구.
   3) 쿠폰 검증 테스트 헬퍼 회귀: verify_codes_b19.inline_script 가 /codes/ 인라인 스크립트 2개(083 보조
@@ -129,8 +129,8 @@ check("PJ2KEBRAYSRM 12-29~30 추적기 차이 메모", "12-30" in pj.get("note",
 keys = [(r["g"], r["code"]) for r in ACTIVE + EXPIRED]
 check("활성·만료 코드 중복 없음", len(keys) == len(set(keys)))
 check("활성 37건 · 만료 37건", len(ACTIVE) == 37 and len(EXPIRED) == 37, f"{len(ACTIVE)}/{len(EXPIRED)}")
-check("활성 official 15건(원신 8 · 명조 1 · 스타레일 5 · 포켓몬 1)",
-      sum(1 for r in ACTIVE if r.get("s") == "official") == 15,
+check("활성 official 14건(원신 8 · 명조 1 · 스타레일 5 · 포켓몬 0 — 097-B 10M1NTRNR reported 강등)",
+      sum(1 for r in ACTIVE if r.get("s") == "official") == 14,
       str([(r["g"], r["code"]) for r in ACTIVE if r.get("s") == "official"]))
 
 # ---------------------------------------------------------------- 2) JS 동작(quickjs)
@@ -153,7 +153,7 @@ summary = json.loads(ctx.eval("""(function () {
   return JSON.stringify({ active: s.active, eligible: s.eligible, soon: s.soon, urgent: s.urgent });
 })()"""))
 check("12-23 20:30 KST 집계 active 37", summary["active"] == 37, str(summary))
-check("12-23 20:30 KST 공식 확인 미사용 eligible 15", summary["eligible"] == 15, str(summary))
+check("12-23 20:30 KST 공식 확인 미사용 eligible 14", summary["eligible"] == 14, str(summary))
 check("12-23 20:30 KST soon 1(PJ2KEBRAYSRM)", summary["soon"] == 1, str(summary))
 
 states = json.loads(ctx.eval("""(function () {
