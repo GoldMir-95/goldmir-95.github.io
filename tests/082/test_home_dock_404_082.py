@@ -136,10 +136,8 @@ check("chrome css: 082 블록 존재", "082 — 접근성 마감 · 가이드 �
 check("chrome css: skip link 대비(라이트 흰 글자·다크 짙은 글자) + 44px",
       ".nx-skip {\n  display: inline-flex; align-items: center; min-height: 44px;\n  background: var(--nx-prism-cyan, #38BDF8); color: #0B0D12;\n}" in chrome_css
       and 'html[data-theme="light"] .nx-skip { color: #ffffff; }' in chrome_css)
-check("chrome css: 댓글 링크 대비(라이트/다크) + 44px 터치 타깃",
-      'html[data-theme="light"] .nx-comments-foot a { color: var(--nx-prism-ink, #0C4A6E); }' in chrome_css
-      and 'html:not([data-theme="light"]) .nx-comments-foot a { color: var(--nx-prism-ink, #7DD3FC); }' in chrome_css
-      and ".nx-comments-foot a { display: inline-flex; align-items: center; min-height: 44px; }" in chrome_css)
+check("chrome css: P1-1 giscus 댓글 전용 스타일 제거(.nx-comments 없음)",
+      ".nx-comments" not in chrome_css and "giscus" not in chrome_css.lower())
 check("chrome css: 검색·MY 플레이스홀더 대비 토큰(opacity 1)",
       '.quick-search input[type="search"]::placeholder { color: var(--text-3, #5f6b7a); opacity: 1; }' in chrome_css
       and ".my-launch input::placeholder { color: var(--text-3, #5f6b7a); opacity: 1; }" in chrome_css)

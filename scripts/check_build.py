@@ -186,8 +186,8 @@ EXTRA_REQUIRED_META = {
     "og:title": r'<meta property="og:title"',
 }
 
-# 089: 애드센스 운영 호스트 가드
-ADSENSE_GUARD_TOKEN = "location.hostname==='goldmir-95.github.io'"
+# 089: 애드센스 운영 호스트 가드 — 호스트는 config.json site_origin 에서 파생(P1-5).
+ADSENSE_GUARD_TOKEN = f"location.hostname==='{builder.ADSENSE_PROD_HOST}'"
 ADSENSE_META_RE = re.compile(r'<meta name="google-adsense-account" content="([^"]+)"\s*/?>')
 
 
@@ -403,6 +403,8 @@ def check_expected(site: "builder.Site", pages: list[dict]) -> None:
         expected.add(f"{game.slug}/index.html")
     for app in site.extra_app_urls():
         expected.add(site.html_rel(app["url"]))
+    for tool in site.tool_pages_published():
+        expected.add(site.html_rel(tool["url"]))
     verification = CONFIG.get("verification") or {}
     if (verification.get("google_html_file") or "").strip():
         expected.add(f"{(verification.get('google_html_file') or '').strip()}.html")
@@ -586,12 +588,25 @@ def check_sitemap(site: "builder.Site", pages: list[dict]) -> None:
           "x": "http://www.w3.org/1999/xhtml"}
     urls = tree.getroot().findall("s:url", ns)
     extra_apps = [a for a in site.extra_app_urls() if a["sitemap"]]
-    if len(urls) != len(pages) + len(extra_apps):
-        errors.append(f"sitemap.xml: url {len(urls)}개 (기대 {len(pages) + len(extra_apps)}개)")
+    tool_pages = site.tool_pages_published()
+    if len(urls) != len(pages) + len(extra_apps) + len(tool_pages):
+        errors.append(f"sitemap.xml: url {len(urls)}개 (기대 {len(pages) + len(extra_apps) + len(tool_pages)}개)")
     expected = {ORIGIN + p["url"] for p in pages}
     extra_expected = {ORIGIN + a["url"] for a in extra_apps}
+    tool_expected = {ORIGIN + t["url"]: t for t in tool_pages}
     for url in urls:
         loc = (url.findtext("s:loc", "", ns) or "").strip()
+        if loc in tool_expected:
+            tool = tool_expected[loc]
+            rel = strip_base(loc[len(ORIGIN):]).strip("/")
+            if not (DIST / rel / "index.html").exists():
+                errors.append(f"sitemap.xml: 파일 없음 → {loc}")
+            langs = {a.get("hreflang") for a in url.findall("x:link", ns)}
+            if langs != {tool["lang"], "x-default"}:
+                errors.append(f"sitemap.xml: {loc} 의 hreflang 링크 {sorted(langs)}")
+            if (url.findtext("s:lastmod", "", ns) or "") != tool["updated"]:
+                errors.append(f"sitemap.xml: {loc} lastmod≠updated (P1-4)")
+            continue
         if loc in extra_expected:
             rel = strip_base(loc[len(ORIGIN):]).strip("/")
             if not (DIST / rel / "index.html").exists():
@@ -1491,6 +1506,184 @@ def check_hub_snapshots() -> None:
             errors.append(f"{name}: 활성 코드 개수를 번역문에 고정하지 마세요")
 
 
+def check_comments_removed(site: "builder.Site") -> None:
+    """P1-1: giscus 댓글·GitHub 로그인 유도·GitHub Discussions 안내가 산출물과 공통 소스에서 제거됐는지 확인."""
+    needles = ("giscus", "nx-comments", "GitHub Discussions", "GitHub 계정으로 바로", "GitHub에서 토론 열기")
+    for path in sorted(DIST.rglob("*.html")):
+        raw = read(path)
+        rel = path.relative_to(DIST).as_posix()
+        hit = next((n for n in needles if n in raw), "")
+        if hit:
+            errors.append(f"{rel}: 제거 대상 댓글/토론 안내가 남아 있음 → {hit!r} (P1-1)")
+    for path in sorted((DIST / "assets").rglob("*.css")) + sorted((DIST / "assets").rglob("*.js")):
+        text = read(path)
+        hit = next((n for n in ("giscus", ".nx-comments") if n in text), "")
+        if hit:
+            errors.append(f"{path.relative_to(DIST).as_posix()}: 댓글 전용 스타일/스크립트가 남아 있음 → {hit!r} (P1-1)")
+    build_py = (ROOT / "scripts" / "build.py").read_text(encoding="utf-8")
+    for token in ("GISCUS", "COMMENTS_THEME_SCRIPT", "comments_section", "extra_comments", "{{COMMENTS}}"):
+        if token in build_py:
+            errors.append(f"scripts/build.py: 제거 대상 {token} 가 남아 있음 (P1-1)")
+    base = (ROOT / "site" / "templates" / "base.html").read_text(encoding="utf-8")
+    if "{{COMMENTS}}" in base or "giscus" in base.lower():
+        errors.append("site/templates/base.html: 댓글 자리표시자가 남아 있음 (P1-1)")
+    i18n = json.loads((ROOT / "data" / "i18n.json").read_text(encoding="utf-8")).get("strings") or {}
+    leftover = [k for k in i18n if k.startswith("comments.")]
+    if leftover:
+        errors.append(f"data/i18n.json: 제거 대상 댓글 문구가 남아 있음 → {leftover} (P1-1)")
+    css = (ROOT / "site" / "static" / "css" / "nexa-chrome.css").read_text(encoding="utf-8")
+    if ".nx-comments" in css or "giscus" in css.lower():
+        errors.append("site/static/css/nexa-chrome.css: 댓글 전용 스타일이 남아 있음 (P1-1)")
+
+
+def check_tool_pages(site: "builder.Site") -> None:
+    """P1-2/P1-4: 독립 도구 URL 선언형 빌더 + 고유 메타·canonical·OG·sitemap·JSON-LD 검증.
+
+    · data/tool-pages.json 스키마와 published 항목의 산출물(메타·구조화 데이터·sitemap·색인·내부링크).
+    · 더미 선언을 메모리에서 빌더에 통과시켜(디스크 쓰기 없음) 구조가 실제로 동작하는지도 매 CI 마다 확인.
+    """
+    manifest = (ROOT / "data" / "tool-pages.json")
+    if not manifest.exists():
+        errors.append("data/tool-pages.json 이 없습니다 (P1-2)")
+        return
+    try:
+        payload = json.loads(manifest.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        errors.append(f"data/tool-pages.json 파싱 오류: {exc}")
+        return
+    if payload.get("schema_version") != 1 or not isinstance(payload.get("tools"), list):
+        errors.append("data/tool-pages.json: schema_version=1 · tools[] 형식이 아닙니다 (P1-2)")
+
+    sitemap = DIST / "sitemap.xml"
+    locs = set(re.findall(r"<loc>([^<]+)</loc>", read(sitemap))) if sitemap.exists() else set()
+    hub_page = read(DIST / site.html_rel(site.url("ko", None, "hub")))
+    m = re.search(r'<meta name="search-index" content="([^"]+)">', hub_page)
+    index_urls: set[str] = set()
+    if m:
+        ipath = DIST / strip_base(m.group(1)).lstrip("/")
+        if ipath.exists():
+            try:
+                index_urls = {e.get("url", "") for e in json.loads(read(ipath)).get("entries") or []}
+            except json.JSONDecodeError:
+                pass
+
+    for tool in site.tool_pages_published():
+        rel = site.html_rel(tool["url"])
+        path = DIST / rel
+        if not path.exists():
+            errors.append(f"독립 도구 페이지 누락: {tool['url']} → dist/{rel} (P1-2)")
+            continue
+        raw = read(path)
+        canonical = f"{ORIGIN}{tool['url']}"
+        title = site.tool_page_title(tool)
+        checks = {
+            "title": f"<title>{html_lib.escape(title, quote=False)}</title>",
+            "canonical": f'<link rel="canonical" href="{canonical}">',
+            "og:url": f'<meta property="og:url" content="{canonical}">',
+            "description": '<meta name="description" content="',
+            "og:title": f'<meta property="og:title" content="{html_lib.escape(title)}">',
+            "og:image": '<meta property="og:image" content="' + ORIGIN + "/",
+            "og:image:alt": '<meta property="og:image:alt" content="',
+            "twitter:image": '<meta name="twitter:image" content="' + ORIGIN + "/",
+            "robots index": 'name="robots" content="index,follow',
+        }
+        for label, needle in checks.items():
+            if needle not in raw:
+                errors.append(f"{rel}: {label} 없음/불일치 (P1-4)")
+        if len(re.findall(r"<h1[ >]", raw)) != 1:
+            errors.append(f"{rel}: h1 개수 {len(re.findall(r'<h1[ >]', raw))} (P1-4)")
+        if f'<link rel="alternate" hreflang="{tool["lang"]}" href="{canonical}">' not in raw:
+            errors.append(f"{rel}: hreflang {tool['lang']} 없음 (P1-4)")
+        if f'<link rel="alternate" hreflang="x-default" href="{canonical}">' not in raw:
+            errors.append(f"{rel}: hreflang x-default 없음 (P1-4)")
+        if tool["anchor"] and f'href="{site.extra_app_href(tool["hub"])}{tool["anchor"]}"' not in raw:
+            errors.append(f"{rel}: 허브 도구 해시 링크 {tool['anchor']} 없음 (P1-3)")
+        app_node = None
+        for block in re.findall(r'<script type="application/ld\+json">(.*?)</script>', raw, re.S):
+            try:
+                data = json.loads(block)
+            except json.JSONDecodeError:
+                continue
+            for node in (data.get("@graph") if isinstance(data, dict) else []) or []:
+                if isinstance(node, dict) and node.get("@type") == "WebApplication":
+                    app_node = node
+        if not app_node:
+            errors.append(f"{rel}: WebApplication JSON-LD 없음 (P1-4)")
+        elif app_node.get("dateModified") != tool["updated"] or app_node.get("url") != canonical:
+            errors.append(f"{rel}: WebApplication dateModified/url 불일치 (P1-4)")
+        if canonical not in locs:
+            errors.append(f"{rel}: sitemap.xml 에 독립 도구 URL 없음 (P1-4)")
+        if tool["url"] not in index_urls:
+            errors.append(f"{rel}: 검색 색인에 독립 도구 URL 없음 (P1-2)")
+        hub_rel = site.html_rel(site.extra_app_href(tool["hub"]))
+        if f'href="{tool["url"]}"' not in read(DIST / hub_rel):
+            errors.append(f"{rel}: 허브({hub_rel})에서 독립 도구 URL 로 가는 내부 링크 없음 (P1-4)")
+
+    # 더미(구조) 테스트 — 실제 도구 콘텐츠는 허브 담당이지만, 빌더 구조는 매 빌드에서 검증합니다.
+    hub_slug = next(iter(builder.EXTRA_APPS))
+    hub_tools = site.app_meta(hub_slug).get("tools") or []
+    anchor = next((str(x.get("href")) for x in hub_tools if str(x.get("href") or "").startswith("#")), "")
+    if anchor:
+        dummy_raw = {
+            "id": "p1-structure-check-dummy", "hub": hub_slug, "slug": "p1-structure-check-dummy",
+            "anchor": anchor, "status": "published", "lang": builder.EXTRA_APPS[hub_slug].get("lang", "ko"),
+            "title": {"ko": "P1 구조 검사 더미 도구", "en": "P1 structure check dummy tool"},
+            "description": {"ko": "독립 도구 URL 빌더 구조 검사용 더미입니다.", "en": "Dummy for standalone tool URL builder check."},
+            "keywords": ["dummy"], "updated": str(site.build_date)[:10], "cat": "tool",
+        }
+        resolved = site.resolve_tool_pages({"schema_version": 1, "tools": [dummy_raw]}, source="check_build-dummy")
+        tool = resolved[0]
+        html_out = site.render_tool_page(tool)
+        canon = f"{ORIGIN}{tool['url']}"
+        if (f'<link rel="canonical" href="{canon}">' not in html_out
+                or '<meta property="og:url" content="' + canon + '">' not in html_out
+                or '<meta property="og:title" content="' not in html_out
+                or '"@type":"WebApplication"' not in html_out
+                or f'"dateModified":"{tool["updated"]}"' not in html_out
+                or '<meta name="description" content="' not in html_out):
+            errors.append("독립 도구 빌더 더미 테스트 실패 — 고유 메타/canonical/OG/JSON-LD 생성 확인 (P1-2/P1-4)")
+        xml = site.tool_sitemap_entry(tool)
+        if (f"<loc>{canon}</loc>" not in xml or f"<lastmod>{tool['updated']}</lastmod>" not in xml
+                or f'hreflang="{tool["lang"]}"' not in xml or 'hreflang="x-default"' not in xml):
+            errors.append("독립 도구 sitemap 항목 더미 테스트 실패 (P1-4)")
+        draft = dict(dummy_raw, status="draft")
+        draft_resolved = site.resolve_tool_pages({"schema_version": 1, "tools": [draft]}, source="check_build-draft")
+        if draft_resolved[0]["status"] != "draft" or draft_resolved[0]["id"] in {
+                t["id"] for t in site.tool_pages_published()}:
+            errors.append("draft 독립 도구가 published 로 새는 문제 (P1-2)")
+
+
+def check_hash_and_favorites_compat(site: "builder.Site") -> None:
+    """P1-3: 기존 #해시 도선과 localStorage 즐겨찾기 키 호환이 유지되는지 확인."""
+    for slug, meta in site.apps_meta.items():
+        source = ROOT / "site" / "extra" / slug / "index.html"
+        built = DIST / slug / "index.html"
+        if not source.exists() or not built.exists():
+            continue
+        src_ids = set(re.findall(r'id="(tab-[A-Za-z0-9_-]+)"', source.read_text(encoding="utf-8")))
+        dist_ids = set(re.findall(r'id="(tab-[A-Za-z0-9_-]+)"', read(built)))
+        missing = sorted(src_ids - dist_ids)
+        if missing:
+            errors.append(f"dist/{slug}/index.html: 기존 #탭 해시 대상 누락 → {missing[:5]} (P1-3)")
+        for tool in meta.get("tools") or []:
+            href = str(tool.get("href") or "")
+            if href.startswith("#") and href[1:] not in dist_ids:
+                errors.append(f"data/apps.json {slug} 도구 링크 {href} 의 앵커 대상이 dist/{slug}/index.html 에 없음 (P1-3)")
+
+    fav_key = "nexa:favs:v1"
+    for name in ("hub.js", "genre.js", "onboarding.js", "search.js", "today.js",
+                 "nexa-oneflow.js", "nexa-sync.js"):
+        js = read(DIST / "assets" / "js" / name)
+        if fav_key not in js:
+            errors.append(f"dist/assets/js/{name}: 즐겨찾기 저장 키 {fav_key} 호환이 깨짐 (P1-3)")
+    for slug in ("codes", "calendar", "feed", "my"):
+        if f'href' in read(DIST / slug / "index.html") and fav_key not in read(DIST / slug / "index.html"):
+            errors.append(f"dist/{slug}/index.html: 즐겨찾기 저장 키 {fav_key} 를 읽지 않음 (P1-3)")
+    hub_js = read(DIST / "assets" / "js" / "hub.js")
+    if "function favorites()" not in hub_js or "item.slug" not in hub_js:
+        errors.append("dist/assets/js/hub.js: 즐겨찾기 항목 모양({slug}) 호환이 깨짐 (P1-3)")
+
+
 def main() -> int:
     if not DIST.exists():
         print("dist/가 없습니다. 먼저 python3 scripts/build.py 를 실행하세요.", file=sys.stderr)
@@ -1518,6 +1711,9 @@ def main() -> int:
     check_expected(site, pages)
     check_extra_apps(site)
     check_adsense_host_guard()
+    check_comments_removed(site)
+    check_tool_pages(site)
+    check_hash_and_favorites_compat(site)
     check_prerender(site)
     check_hub_snapshots()
     check_hub(site)

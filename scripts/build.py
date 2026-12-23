@@ -45,6 +45,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import html
+import ipaddress
 import json
 import math
 import os
@@ -54,6 +55,7 @@ import sys
 from datetime import datetime, timedelta, timezone
 from email.utils import format_datetime
 from pathlib import Path
+from urllib.parse import urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import base64  # noqa: E402  (073-F 공유 카드 번들 디코드)
@@ -71,19 +73,145 @@ EXTRA_DIR = SITE / "extra"
 # 로컬 미리보기(127.0.0.1 · localhost · ::1 · file:)에서 adsbygoogle.js 가 로드되면
 # AdSense 보고서에 로컬 페이지뷰가 섞입니다(2026-12 127.0.0.1 페이지뷰 14,288회).
 # 소유권 확인용 <meta name="google-adsense-account"> 와 ads.txt 는 호스트와 무관하게 정적으로 둡니다.
-ADSENSE_PROD_HOST = "goldmir-95.github.io"
+# P1-5: 호스트는 config.json 의 site_origin 에서 뽑습니다(도메인을 config 한 곳에서 바꾸면
+#   canonical·sitemap·이 가드·독립 허브 인라인 로더가 함께 따라갑니다). site_origin 이 없을 때만
+#   운영 기본 호스트를 씁니다.
+DEFAULT_ORIGIN = "https://goldmir-95.github.io"
 ADSENSE_SCRIPT_URL = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"
 
 
-def adsense_loader_snippet(client: str) -> str:
-    """운영 호스트(goldmir-95.github.io)일 때만 adsbygoogle.js 를 <head>에 넣는 인라인 로더(089)."""
+def origin_hostname(origin: str) -> str:
+    """site_origin 에서 호스트만 뽑습니다(스킴·경로·끝 슬래시 무시)."""
+    try:
+        return urlsplit(str(origin or "").strip()).hostname or ""
+    except ValueError:
+        return ""
+
+
+def _boot_config() -> dict:
+    try:
+        return json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+ADSENSE_PROD_HOST = origin_hostname(str(_boot_config().get("site_origin") or DEFAULT_ORIGIN))
+
+
+def adsense_loader_snippet(client: str, host: str | None = None) -> str:
+    """운영 호스트(config site_origin 의 호스트)일 때만 adsbygoogle.js 를 <head>에 넣는 인라인 로더(089)."""
+    prod_host = host if host is not None else ADSENSE_PROD_HOST
     src = f"{ADSENSE_SCRIPT_URL}?client={esc(client)}"
     return (
-        f"<script>(function(){{if(location.hostname==='{ADSENSE_PROD_HOST}'){{"
+        f"<script>(function(){{if(location.hostname==='{prod_host}'){{"
         "var s=document.createElement('script');s.async=true;"
         f"s.src='{src}';s.crossOrigin='anonymous';document.head.appendChild(s);"
         "}})();</script>"
     )
+
+
+# 091-A: GA4 도 '운영 호스트(config site_origin 의 호스트)'에서만 로드합니다(089 AdSense 가드와 같은 원칙).
+# 로컬·미리보기·테스트 주소(127.0.0.1 · localhost · [::1] · 사설 IP · file: · *.local/*.test 등)에서는
+# GA4 ID 가 설정되어 있어도 로더 스크립트도 수집 요청도 0건이어야 합니다.
+GA4_SCRIPT_URL = "https://www.googletagmanager.com/gtag/js"
+GA4_ID_RE = re.compile(r"G-[A-Z0-9]{4,}")
+ANALYTICS_PROD_HOST = origin_hostname(str(_boot_config().get("site_origin") or DEFAULT_ORIGIN))
+# 로컬·테스트로 보는 호스트 이름 접미사 — 운영 호스트가 될 수 없습니다.
+NON_PROD_HOST_SUFFIXES = (".localhost", ".local", ".test", ".example", ".invalid", ".internal")
+
+
+def is_production_hostname(host: str) -> bool:
+    """운영 호스트로 쓸 수 있는 이름인지 판별합니다 — 로컬·테스트·IP 리터럴은 제외합니다."""
+    name = str(host or "").strip().lower().strip("[]").rstrip(".")
+    if not name or name in {"localhost", "0.0.0.0", "::", "::1"}:
+        return False
+    if name.endswith(NON_PROD_HOST_SUFFIXES):
+        return False
+    try:
+        ipaddress.ip_address(name)
+        return False  # 127.0.0.1·::1·사설 IP 등 IP 리터럴은 운영 호스트가 아닙니다.
+    except ValueError:
+        pass
+    # 점이 없는 단일 이름(localhost·devbox 등)도 운영 호스트로 보지 않습니다.
+    return "." in name
+
+
+# 092-A: 분석 동의(선택) 키 — gtag.js 는 사용자가 명시적으로 허용("granted")한 경우에만 로드합니다.
+#  · nexa:analytics:consent = "granted" | "denied" (미설정 = 아직 선택 전 → 로더 0건 + 선택 배너)
+#  · nexa:analytics:optout  = "1" (철회·거부 — 091-A 부터 쓰던 키 그대로, 로더 0건)
+GA4_CONSENT_KEY = "nexa:analytics:consent"
+GA4_OPTOUT_KEY = "nexa:analytics:optout"
+
+# 인라인 로더 본문 (092-A) — __HOST__ · __GID__ 를 치환해 씁니다.
+# 기본 빌드(analytics.enabled=false)에서는 이 스니펫 자체가 출력되지 않으므로 배너·버튼도 0개입니다.
+_GA4_LOADER_TEMPLATE = r"""<script>(function(){try{
+window.__NEXA_ANALYTICS_HOST__='__HOST__';window.__NEXA_ANALYTICS_CONFIGURED__=true;
+if(location.protocol==='file:'||location.hostname!=='__HOST__')return;
+var n=navigator||{};if(n.doNotTrack==='1'||window.doNotTrack==='1'||n.globalPrivacyControl===true)return;
+var ls=null;try{ls=window.localStorage||null;}catch(e){ls=null;}if(!ls)return;
+var CK='nexa:analytics:consent',OK='nexa:analytics:optout';
+var LANG='';try{LANG=String((document.documentElement&&document.documentElement.getAttribute('lang'))||(document.body&&document.body.getAttribute('data-lang'))||'').toLowerCase();}catch(e){}
+var TX=LANG.indexOf('ko')===0?{title:'방문 통계 설정',msg:'이 사이트는 페이지 조회·도구 사용 같은 익명 집계를 위해 Google Analytics를 사용할 수 있습니다. 허용하면 페이지 조회 1건과 도구 사용 같은 집계 이벤트만 전송하며, 검색어·이메일·페이지 주소의 쿼리·해시·참조 URL은 보내지 않습니다.',allow:'허용',deny:'거부',open:'통계 설정',on:'현재: 허용됨',off:'현재: 거부됨',close:'닫기'}:(LANG.indexOf('zh')===0?{title:'流量統計設定',msg:'本網站可使用 Google Analytics 進行頁面瀏覽與工具使用等匿名彙總統計。允許後僅傳送頁面瀏覽與工具使用等彙總事件，不會傳送搜尋字詞、電子郵件或網址的查詢字串、片段與參照網址。',allow:'允許',deny:'拒絕',open:'統計設定',on:'目前：已允許',off:'目前：已拒絕',close:'關閉'}:{title:'Analytics settings',msg:'This site may use Google Analytics for anonymous aggregate statistics such as page views and tool use. If allowed, only aggregate events are sent; search text, emails, URL query strings, fragments and referrer URLs are not sent.',allow:'Allow',deny:'Decline',open:'Analytics settings',on:'Current: allowed',off:'Current: declined',close:'Close'});
+var PS='position:fixed;left:12px;right:12px;bottom:12px;z-index:2147483000;max-width:440px;margin:0 auto;background:#17202e;color:#fff;font:13px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:12px 14px;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.32);display:flex;flex-direction:column;gap:8px';
+var BS='padding:7px 12px;border:0;border-radius:8px;color:#fff;cursor:pointer;font-weight:600';
+function get(k){try{return ls.getItem(k);}catch(e){return null;}}
+function set(k,v){try{ls.setItem(k,v);}catch(e){}}
+function del(k){try{ls.removeItem(k);}catch(e){}}
+function state(){if(get(OK)==='1')return 'denied';var c=get(CK);if(c==='granted')return 'granted';if(c==='denied')return 'denied';return 'undecided';}
+function load(){if(window.__NEXA_GA4_LOADED__)return;window.__NEXA_GA4_LOADED__=true;window.dataLayer=window.dataLayer||[];window.gtag=window.gtag||function(){window.dataLayer.push(arguments);};window.gtag('js',new Date());var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=__GID__';document.head.appendChild(s);window.gtag('config','__GID__',{send_page_view:false});}
+function sendPv(){if(window.__NEXA_PV_FORWARDED__)return;try{if(window.NEXA_ANALYTICS&&typeof window.NEXA_ANALYTICS.onConsentGranted==='function'){window.NEXA_ANALYTICS.onConsentGranted();return;}}catch(e){}window.__NEXA_PV_FORWARDED__=true;if(typeof window.gtag==='function'){var loc='';try{loc=(location.origin||'')+(location.pathname||'/');}catch(e){}var p={page_location:loc,page_referrer:''};if(LANG)p.lang=LANG;window.gtag('event','page_view',p);}}
+function revoke(){window.__NEXA_ANALYTICS_REVOKED__=true;try{if(typeof window.gtag==='function')window.gtag('consent','update',{analytics_storage:'denied'});}catch(e){}}
+function grant(){set(CK,'granted');del(OK);window.__NEXA_ANALYTICS_REVOKED__=false;try{if(window.NEXA_ANALYTICS&&typeof window.NEXA_ANALYTICS.setEnabled==='function'&&!window.NEXA_ANALYTICS.enabled())window.NEXA_ANALYTICS.setEnabled(true);}catch(e){}load();sendPv();render();}
+function deny(){set(CK,'denied');set(OK,'1');revoke();try{if(window.NEXA_ANALYTICS&&typeof window.NEXA_ANALYTICS.setEnabled==='function')window.NEXA_ANALYTICS.setEnabled(false);}catch(e){}render();}
+function el(tag,style,text){var e=document.createElement(tag);if(style)e.setAttribute('style',style);if(text)e.textContent=text;return e;}
+function on(e,fn){try{e.addEventListener('click',fn,false);}catch(x){}}
+var root=null;
+function clear(){if(root&&root.parentNode){try{root.parentNode.removeChild(root);}catch(e){}}root=null;}
+function panel(st){var box=el('div',PS,'');box.setAttribute('id','nx-consent');box.setAttribute('role','region');box.setAttribute('aria-label',TX.title);var p=el('p','margin:0',TX.msg);var row=el('div','display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap','');var a=el('button',BS+';background:#ff2e63',TX.allow);a.setAttribute('id','nx-consent-allow');a.setAttribute('type','button');on(a,grant);var d=el('button',BS+';background:#3a4658',TX.deny);d.setAttribute('id','nx-consent-deny');d.setAttribute('type','button');on(d,deny);var c=el('button',BS+';background:transparent;border:1px solid rgba(255,255,255,.35)',TX.close);c.setAttribute('id','nx-consent-close');c.setAttribute('type','button');on(c,render);row.appendChild(a);row.appendChild(d);row.appendChild(c);box.appendChild(p);if(st!=='undecided'){box.appendChild(el('p','margin:0;opacity:.8',st==='granted'?TX.on:TX.off));}box.appendChild(row);return box;}
+function render(){try{clear();var b=document.body;if(!b||typeof document.createElement!=='function')return;var st=state();if(st==='undecided'){root=panel('undecided');b.appendChild(root);return;}var btn=el('button','position:fixed;left:12px;bottom:12px;z-index:2147483000;background:rgba(23,32,46,.78);color:#fff;border:0;border-radius:999px;padding:6px 10px;font:12px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;cursor:pointer;opacity:.75',TX.open);btn.setAttribute('id','nx-consent-open');btn.setAttribute('type','button');on(btn,function(){clear();root=panel(state());try{document.body.appendChild(root);}catch(e){}});root=btn;b.appendChild(btn);}catch(e){}}
+window.__NEXA_ANALYTICS_CONSENT__={grant:grant,deny:deny,state:state};
+if(state()==='granted')load();
+render();
+if(window.__NEXA_GA4_LOADED__&&typeof window.addEventListener==='function'){window.addEventListener('load',function(){try{if(!window.__NEXA_PV_FORWARDED__)sendPv();}catch(e){}});}
+}catch(e){}})();</script>"""
+
+
+def ga4_loader_snippet(ga4_id: str, host: str | None = None) -> str:
+    """운영 호스트에서만, 사용자가 명시적으로 허용한 경우에만 gtag.js 를 주입하는 인라인 로더 (091-A·092-A).
+
+    - 로컬·미리보기·테스트 주소(file: 포함)에서는 로더 스크립트·dataLayer·gtag·동의 배너를 만들지 않습니다(요청 0건).
+    - DNT·GPC 가 켜져 있으면 배너도 띄우지 않고 gtag.js 도 받지 않습니다.
+    - 분석 동의 전(키 없음)·거부(consent=denied)·철회(optout=1)에는 gtag.js 요청 0건.
+       · 미선택 상태에서만 하단 선택 배너(허용/거부)를 띄우고, 선택이 저장되면 작은 '통계 설정' 버튼으로 접힙니다.
+       · 기본 빌드(analytics.enabled=false)에서는 스니펫이 아예 없어 배너·버튼 0개입니다.
+    - 허용(consent=granted)일 때만 gtag.js 1회 로드 + send_page_view:false.
+      page_view 는 chrome.js 가 문서당 1회, 쿼리·해시를 뺀 page_location 으로 보냅니다. 동의 직후 1회 보정.
+    """
+    prod_host = host if host is not None else ANALYTICS_PROD_HOST
+    gid = esc(ga4_id)
+    h = esc(prod_host)
+    return (_GA4_LOADER_TEMPLATE
+            .replace("__HOST__", h)
+            .replace("__GID__", gid))
+
+# P1-5: 브랜드명 일괄 변경 — 데이터 문구(i18n·가이드·정책·FAQ·앱 메타)의 독립 단어 NEXA 를
+# config.json site_name 으로 바꿔 넣습니다. NEXA_CODES · nexa-* 같은 식별자는 앞뒤 단어 경계
+# 규칙으로 건드리지 않습니다. site_name 이 "NEXA" 면 아무것도 바뀌지 않습니다(결정적 빌드 유지).
+BRAND_WORD_RE = re.compile(r"(?<![A-Za-z0-9_])NEXA(?![A-Za-z0-9_])")
+
+
+def brandify(value, site_name: str):
+    """중첩된 데이터(문자열·목록·사전)의 독립 단어 NEXA 를 site_name 으로 치환합니다."""
+    if not site_name or site_name == "NEXA":
+        return value
+    if isinstance(value, str):
+        return BRAND_WORD_RE.sub(site_name, value)
+    if isinstance(value, list):
+        return [brandify(v, site_name) for v in value]
+    if isinstance(value, dict):
+        return {k: brandify(v, site_name) for k, v in value.items()}
+    return value
+
 
 # 검색 별칭 — 게임 제목과 따로, 사람들이 실제로 입력하는 이름을 검색 인덱스에 더합니다.
 # (예: 넷이즈 한국 공식 표기는 '무한대'라서 '무한대'로도 허브·계산기·지도가 잡혀야 합니다.)
@@ -122,11 +250,19 @@ OG_CARD_DIR = "/assets/img/og"  # 073-F 타이틀별 공유 카드(<slug>.jpg, 1
 BRAND_LOGO_WIDTH = 85
 BRAND_LOGO_HEIGHT = 28
 BRAND_MARK_OLD = '<span class="nx-brand-mark" aria-hidden="true">N</span>'
-BRAND_MARK_NEW = (
-    f'<img class="nx-brand-logo nx-brand-logo--light" src="{{{{BASE}}}}{BRAND_LOGO_LIGHT_PATH}"'
-    f' alt="NEXA" width="{BRAND_LOGO_WIDTH}" height="{BRAND_LOGO_HEIGHT}" decoding="async">'
-    f'<img class="nx-brand-logo nx-brand-logo--dark" src="{{{{BASE}}}}{BRAND_LOGO_DARK_PATH}"'
-    f' alt="NEXA" width="{BRAND_LOGO_WIDTH}" height="{BRAND_LOGO_HEIGHT}" decoding="async">')
+
+
+def brand_mark_new(site_name: str = "NEXA") -> str:
+    """글자 N 마크 자리에 넣는 A안 가로 로고 — alt 는 config.json site_name 을 따릅니다."""
+    alt = html.escape(str(site_name), quote=True)
+    return (
+        f'<img class="nx-brand-logo nx-brand-logo--light" src="{{{{BASE}}}}{BRAND_LOGO_LIGHT_PATH}"'
+        f' alt="{alt}" width="{BRAND_LOGO_WIDTH}" height="{BRAND_LOGO_HEIGHT}" decoding="async">'
+        f'<img class="nx-brand-logo nx-brand-logo--dark" src="{{{{BASE}}}}{BRAND_LOGO_DARK_PATH}"'
+        f' alt="{alt}" width="{BRAND_LOGO_WIDTH}" height="{BRAND_LOGO_HEIGHT}" decoding="async">')
+
+
+BRAND_MARK_NEW = brand_mark_new()
 ICON_LINK_OLD = '<link rel="icon" href="{{BASE}}/assets/img/favicon.svg" type="image/svg+xml">'
 ICON_LINK_NEW = (
     f'<link rel="icon" href="{{{{BASE}}}}{FAVICON_PATH}" sizes="32x32" type="image/png">'
@@ -413,61 +549,6 @@ STATIC_PAGES = {
     "privacy": "privacy/",
     "terms": "terms/",
 }
-# ---------------------------------------------------------------- giscus 댓글
-# 게임 허브·가이드 글 하단의 커뮤니티(댓글·팁·빌드 공유) 섹션.
-# 스레드는 GitHub Discussions 의 "General" 카테고리에 페이지 주소(pathname)로 묶입니다.
-GISCUS = {
-    "repo": "GoldMir-95/goldmir-95.github.io",
-    "repo_id": "R_kgDOWTwN6g",
-    "category": "General",
-    "category_id": "DIC_kwDOWTwN6s4DNiDc",
-    "mapping": "pathname",
-    "theme": "light",  # NEXA 기본 테마는 라이트 — 다크 선택 시 아래 스크립트가 위젯을 따라 바꿉니다.
-}
-# giscus 가 받는 언어 코드 (사이트 언어 → giscus data-lang)
-GISCUS_LANGS = {"ko": "ko", "en": "en", "zh-Hant": "zh-TW"}
-# 댓글을 붙이는 페이지 id. 정책·안내(about·contact·privacy·terms)·404 에는 붙이지 않습니다.
-COMMENT_PAGES = {"home", "guides", "guide"}
-# 독립 허브·본체 모두 라이트가 기본 테마이고, 밝은/어두운 전환 버튼이 있습니다.
-# 위젯이 페이지 테마를 따라가도록 giscus 에 setConfig 를 postMessage 합니다(토글·OS 설정 모두 감시).
-COMMENTS_THEME_SCRIPT = """<script>
-(function () {
-  var ORIGIN = "https://giscus.app";
-  function currentTheme() {
-    var t = document.documentElement.dataset.theme;
-    if (t === "light" || t === "dark") return t;
-    return window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
-  }
-  function sync() {
-    var box = document.querySelector(".nx-comments-body");
-    var frame = box && box.querySelector("iframe.giscus-frame");
-    if (!frame || !frame.contentWindow) return;
-    try { frame.contentWindow.postMessage({ giscus: { setConfig: { theme: currentTheme() } } }, ORIGIN); } catch (e) {}
-  }
-  var queued = false;
-  function schedule() {
-    if (queued) return;
-    queued = true;
-    setTimeout(function () { queued = false; sync(); }, 60);
-  }
-  try {
-    new MutationObserver(function (records) {
-      for (var i = 0; i < records.length; i++) {
-        if (records[i].attributeName === "data-theme") { schedule(); return; }
-      }
-    }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-    var box = document.querySelector(".nx-comments-body");
-    if (box) new MutationObserver(schedule).observe(box, { childList: true });
-    if (window.matchMedia) {
-      var mq = window.matchMedia("(prefers-color-scheme: light)");
-      if (mq.addEventListener) mq.addEventListener("change", schedule);
-    }
-  } catch (e) {}
-  window.addEventListener("load", schedule);
-  schedule();
-  setTimeout(schedule, 1500);
-})();
-</script>"""
 GOOGLE_ADS_TXT_AUTHORITY = "f08c47fec0942fa0"
 
 # page id -> 하위 경로 (게임 루트 기준)
@@ -1020,6 +1101,18 @@ class Guide:
 class Site:
     def __init__(self, origin: str, base_path: str | None = None):
         self.config = load_json(ROOT / "config.json")
+        # 093-B: 운영 측정값은 커밋하지 않고 배포 빌드 env로만 주입(빈 값=명시적 끔).
+        _an = self.config.setdefault("analytics", {})
+        if "NEXA_GA4_ID" in os.environ:
+            _an["ga4_id"] = os.environ["NEXA_GA4_ID"].strip()
+        if "NEXA_ANALYTICS_ENABLED" in os.environ:
+            _an["enabled"] = os.environ["NEXA_ANALYTICS_ENABLED"].strip().lower() in {"1","true","yes"}
+        _vf = self.config.setdefault("verification", {})
+        if "NEXA_NAVER_SITE_VERIFICATION" in os.environ:
+            _vf["naver"] = os.environ["NEXA_NAVER_SITE_VERIFICATION"].strip()
+        if _an.get("enabled") is True and "NEXA_ANALYTICS_ENABLED" in os.environ:
+            if not GA4_ID_RE.fullmatch(str(_an.get("ga4_id") or "").strip().upper()):
+                die("NEXA_ANALYTICS_ENABLED=true 인데 GA4 측정 ID가 없거나 형식이 아닙니다.")
         self.registry = load_json(ROOT / self.config.get("registry_path", "data/registry.json"))
         self.languages: list[str] = self.config.get("languages", ["ko", "en", "zh-Hant"])
         self.default_lang: str = self.config.get("default_language", "en")
@@ -1032,9 +1125,13 @@ class Site:
              else self.config.get("base_path"))
         )
         self.contact_email = (self.config.get("contact_email") or "").strip()
+        # P1-5: AdSense 운영 호스트 가드도 config.json site_origin 의 호스트를 따릅니다(089 가드 유지).
+        self.adsense_prod_host = origin_hostname(str(self.config.get("site_origin") or self.origin))
+        # 091-A: GA4 도 같은 운영 호스트에서만 — 로컬·미리보기·테스트 주소에서는 로더·수집 0건.
+        self.analytics_prod_host = origin_hostname(str(self.config.get("site_origin") or self.origin))
         self.build_date = os.environ.get("BUILD_DATE") or datetime.now(timezone.utc).strftime("%Y-%m-%d")
 
-        self.platform_payload = load_json(DATA / "i18n.json")
+        self.platform_payload = brandify(load_json(DATA / "i18n.json"), self.site_name)
         self.P = Strings([self.platform_payload], self.languages)
 
         entries = self.registry.get("games", [])
@@ -1060,12 +1157,12 @@ class Site:
                          if item["kind"] == "game"}
         self.nav_quick = self.resolve_nav_quick()
 
-        self.pages_data = load_json(DATA / "pages.json", label="data/pages.json")
+        self.pages_data = brandify(load_json(DATA / "pages.json", label="data/pages.json"), self.site_name)
         # site/extra/ 독립 허브의 검색·표시 메타 (없으면 EXTRA_APPS 값으로 최소 정보만 만듭니다)
-        self.apps_meta: dict = load_json(DATA / "apps.json", optional=True).get("apps") or {}
+        self.apps_meta: dict = brandify(load_json(DATA / "apps.json", optional=True).get("apps") or {}, self.site_name)
         self.source_labels = load_json(DATA / "source-labels.json", optional=True).get("labels") or {}
         # 061-A 검색 유입: 독립 허브 관련 링크·FAQ 단일 소스(data/seo-related.json).
-        self.seo_related = load_json(DATA / "seo-related.json", label="data/seo-related.json")
+        self.seo_related = brandify(load_json(DATA / "seo-related.json", label="data/seo-related.json"), self.site_name)
         for slug in self.seo_related.get("codes_for") or []:
             if slug not in EXTRA_APPS:
                 die(f"data/seo-related.json codes_for: {slug} 는 EXTRA_APPS 에 없는 허브입니다.")
@@ -1075,16 +1172,43 @@ class Site:
             if not faq or any(not str(i.get("q") or "").strip() or not str(i.get("a") or "").strip()
                               for i in faq):
                 die(f"data/seo-related.json faq.{slug}: q/a 가 빈 항목이 있습니다.")
+        # P1-5: 데이터 문구의 브랜드 단어를 site_name 으로 맞춥니다(기본 NEXA 면 무변경).
+        if self.site_name != "NEXA":
+            for game in self.games:
+                game.meta = brandify(game.meta, self.site_name)
+                game.home = brandify(game.home, self.site_name)
+                game.characters = brandify(game.characters, self.site_name)
+                game.weapons = brandify(game.weapons, self.site_name)
+                game.locations = brandify(game.locations, self.site_name)
+                game.updates = brandify(game.updates, self.site_name)
+                game.i18n_payload = brandify(game.i18n_payload, self.site_name)
+                game.S = Strings([game.i18n_payload], self.languages)
         self.guides: list[Guide] = []
         if GUIDES_DIR.exists():
             for path in sorted(GUIDES_DIR.glob("*.json")):
-                self.guides.append(Guide(path, self.languages, set(self.by_slug)))
+                guide = Guide(path, self.languages, set(self.by_slug))
+                if self.site_name != "NEXA":
+                    guide.data = brandify(guide.data, self.site_name)
+                    guide.sections = guide.data.get("sections") or []
+                    guide.faq = guide.data.get("faq") or []
+                    guide.sources = guide.data.get("sources") or []
+                    guide.tags = [str(t) for t in (guide.data.get("tags") or [])]
+                self.guides.append(guide)
         guide_slugs: set[str] = set()
         for guide in self.guides:
             if guide.slug in guide_slugs:
                 die(f"data/guides: slug 중복 — {guide.slug}")
             guide_slugs.add(guide.slug)
         self.guides.sort(key=lambda g: (g.published_at, g.slug), reverse=True)
+
+        # P1-2/P1-4: 게임별 도구의 독립 URL 선언(data/tool-pages.json). published 항목만 페이지·sitemap·색인에 반영합니다.
+        # NEXA_TOOL_PAGES_FILE 은 구조 테스트가 더미 선언을 넣어 볼 때만 쓰는 선택 덮어쓰기입니다.
+        tp_override = os.environ.get("NEXA_TOOL_PAGES_FILE")
+        if tp_override:
+            self.tool_pages_raw = load_json(Path(tp_override), label=tp_override)
+        else:
+            self.tool_pages_raw = load_json(DATA / "tool-pages.json", optional=True) or {}
+        self.tool_pages: list[dict] = self.resolve_tool_pages(self.tool_pages_raw)
 
         assets = list((SITE / "static").rglob("*")) + list(DATA.rglob("*.json")) + [ROOT / "config.json"]
         self.build_id = build_id([p for p in assets if p.is_file()])
@@ -1244,7 +1368,7 @@ class Site:
         name = self.app_meta(slug).get("name")
         if isinstance(name, dict) and name.get("en"):
             return str(name["en"])
-        return EXTRA_APPS[slug].get("title_en", "")
+        return brandify(EXTRA_APPS[slug].get("title_en", ""), self.site_name)
 
     def app_accent(self, slug: str) -> str:
         return EXTRA_APPS[slug].get("accent", "#d9b779")
@@ -1641,49 +1765,6 @@ class Site:
             css += self._upcoming_hub_css(game)
         return css
 
-    def comments_section(self, lang: str, *, heading_id: str = "nx-comments-title") -> str:
-        """게임 허브·가이드 하단의 giscus 댓글 카드 (커뮤니티 · 공략 제보 & 팁 공유).
-
-        build_extra() 도 같은 마크업을 site/extra/ 독립 허브에 붙입니다.
-        """
-        data_lang = GISCUS_LANGS.get(lang, "en")
-        threads = f"https://github.com/{GISCUS['repo']}/discussions"
-        attrs = "\n              ".join(
-            f'data-{k}="{esc(v)}"'
-            for k, v in (
-                ("repo", GISCUS["repo"]),
-                ("repo-id", GISCUS["repo_id"]),
-                ("category", GISCUS["category"]),
-                ("category-id", GISCUS["category_id"]),
-                ("mapping", GISCUS["mapping"]),
-                ("strict", "0"),
-                ("reactions-enabled", "1"),
-                ("emit-metadata", "0"),
-                ("input-position", "top"),
-                ("theme", GISCUS["theme"]),
-                ("lang", data_lang),
-                ("loading", "lazy"),
-            )
-        )
-        return f"""
-<section class="nx-comments" aria-labelledby="{heading_id}">
-  <div class="nx-comments-inner">
-    <div class="nx-comments-head">
-      <h2 class="nx-comments-title" id="{heading_id}"><span class="nx-comments-dot" aria-hidden="true"></span>{esc(self.P.get('comments.title', lang))}</h2>
-      <p class="nx-comments-desc">{esc(self.P.get('comments.desc', lang))}</p>
-    </div>
-    <div class="nx-comments-body">
-      <script src="https://giscus.app/client.js"
-              {attrs}
-              crossorigin="anonymous"
-              async></script>
-    </div>
-    <p class="nx-comments-foot">{esc(self.P.get('comments.note', lang))} <a href="{threads}" rel="noopener nofollow" target="_blank">{esc(self.P.get('comments.open', lang))}</a></p>
-  </div>
-</section>
-{COMMENTS_THEME_SCRIPT}
-"""
-
     def footer_links(self, game: Game | None, lang: str) -> str:
         links = []
         if game is None:
@@ -1724,7 +1805,8 @@ class Site:
                     noindex: bool = False, urls: dict[str, str] | None = None,
                     og_type: str = "website", article_published: str = "",
                     article_modified: str = "", article_section: str = "",
-                    article_tags: tuple[str, ...] = (), og_slug: str = "") -> str:
+                    article_tags: tuple[str, ...] = (), og_slug: str = "",
+                    hreflang: str | None = None) -> str:
         if not title or not description:
             die(f"{page}: title/description 이 비었습니다.")
         # 071-F: 설명 상한(160자, 058-B)을 호출부마다가 아니라 여기서 강제합니다.
@@ -1745,7 +1827,7 @@ class Site:
             "TITLE": esc(title),
             "DESC": esc(description),
             "CANONICAL": canonical,
-            "HREFLANG": self.hreflang_links(urls),
+            "HREFLANG": hreflang if hreflang is not None else self.hreflang_links(urls),
             "SITE_NAME": esc(self.site_name),
             "OG_IMAGE": f"{self.origin}{self.asset_url(og_image)}",
             "OG_IMAGE_TYPE": "image/jpeg" if og_image.endswith(".jpg") else "image/png",
@@ -1826,7 +1908,6 @@ class Site:
             "NXS_JS": (f'<script src="{self.asset_url("/assets/js/nexa-image-system.js")}?v={self.build_id}" defer></script>\n'
                        if page == "hub" else ""),
             "BODY": body,
-            "COMMENTS": self.comments_section(lang) if page in COMMENT_PAGES else "",
             "SCRIPTS": scripts,
             "FOOTER_DISCLAIMER": esc(self.P.get("footer.disclaimer", lang)),
             "FOOTER_POLICY": esc(self.P.get("footer.data_policy", lang)),
@@ -1867,32 +1948,76 @@ class Site:
             die(f"base.html에 채우지 못한 자리표시자가 있습니다: {sorted(set(leftover))}")
         return out
 
-    def verify_tags(self) -> str:
+    # 091-A: 검색엔진 소유확인 메타 — 값이 있을 때만 출력하고 빈값(공백 포함)은 절대 내보내지 않습니다.
+    VERIFY_META_NAMES = (
+        ("google", "google-site-verification"),
+        ("naver", "naver-site-verification"),
+        ("bing", "msvalidate.01"),
+    )
+
+    def verify_meta_items(self) -> list[tuple[str, str]]:
+        """(meta name, content) 목록 — config.verification 의 비어 있지 않은 값만."""
         verification = self.config.get("verification", {}) or {}
-        tags = []
-        if verification.get("google"):
-            tags.append(f'<meta name="google-site-verification" content="{esc(verification["google"])}">')
-        if verification.get("naver"):
-            tags.append(f'<meta name="naver-site-verification" content="{esc(verification["naver"])}">')
-        if verification.get("bing"):
-            tags.append(f'<meta name="msvalidate.01" content="{esc(verification["bing"])}">')
-        return "\n".join(tags)
+        items: list[tuple[str, str]] = []
+        for key, meta_name in self.VERIFY_META_NAMES:
+            value = str(verification.get(key) or "").strip()
+            if value:
+                items.append((meta_name, value))
+        return items
+
+    def verify_tags(self) -> str:
+        return "\n".join(f'<meta name="{name}" content="{esc(value)}">'
+                         for name, value in self.verify_meta_items())
+
+    def inject_verify_tags(self, text: str) -> str:
+        """base.html 을 쓰지 않는 루트 index·독립 허브 HTML 의 <head>에도 소유확인 메타를 넣습니다(091-A).
+
+        원본에 같은 이름의 메타가 이미 있으면 그대로 두고(기존 방식 보존), 빈값은 넣지 않습니다.
+        """
+        items = [(name, value) for name, value in self.verify_meta_items()
+                 if f'name="{name}"' not in text]
+        if not items or "</head>" not in text:
+            return text
+        block = "\n".join(f'<meta name="{name}" content="{esc(value)}">' for name, value in items)
+        return text.replace("</head>", block + "\n</head>", 1)
 
     def jsonld_tag(self, payload: dict) -> str:
         data = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
         return f'<script type="application/ld+json">{data}</script>'
 
+    def ga4_snippet(self) -> str:
+        """091-A: 선택적 GA4 로더 — 기본 비활성, 운영 호스트(config site_origin)에서만.
+
+        analytics.enabled 가 true 이고 ga4_id 가 GA4 측정 ID 형식(G-XXXXXXXXXX)이며
+        사이트의 운영 호스트가 로컬·테스트 주소가 아닐 때만 호스트 가드 인라인 로더를 돌려줍니다.
+        """
+        analytics = self.config.get("analytics", {}) or {}
+        ga4 = str(analytics.get("ga4_id") or "").strip().upper()
+        ga4_enabled = analytics.get("enabled") is True
+        if ga4 and not GA4_ID_RE.fullmatch(ga4):
+            warn(f"analytics.ga4_id 형식이 GA4 측정 ID(G-XXXXXXXXXX)와 다릅니다: {ga4!r} — 스니펫을 넣지 않습니다.")
+            ga4 = ""
+        if not (ga4_enabled and ga4):
+            return ""
+        host = self.analytics_prod_host
+        if not is_production_hostname(host):
+            warn(f"analytics.ga4_id 가 설정됐지만 site_origin 호스트({host!r})가 운영 호스트가 아니라 "
+                 "GA4 로더를 넣지 않습니다 — 로컬·미리보기·테스트 주소에서는 수집하지 않습니다.")
+            return ""
+        return ga4_loader_snippet(ga4, host)
+
     def analytics_snippet(self) -> str:
+        """P1-6: 선택적 분석 도구 연결 — 기본은 비활성.
+
+        config.json analytics.enabled 가 true 이고 ga4_id 가 GA4 측정 ID 형식(G-XXXXXXXXXX)일 때만
+        운영 호스트 전용 GA4 로더를 넣습니다. 스니펫은 send_page_view:false 로 자동 페이지뷰를 끄고,
+        페이지뷰·이벤트는 chrome.js 가 sanitize 를 거쳐 문서당 1회만 보냅니다(036·P1-6·091-A).
+        """
         bits = []
-        analytics = self.config.get("analytics", {})
-        ga4 = (analytics.get("ga4_id") or "").strip()
+        analytics = self.config.get("analytics", {}) or {}
+        ga4 = self.ga4_snippet()
         if ga4:
-            bits.append(
-                '<script async src="https://www.googletagmanager.com/gtag/js?id=' + esc(ga4) + '"></script>\n'
-                "<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}"
-                # send_page_view:false — page_view 는 chrome.js 가 1회만 보냅니다(이중 집계 방지, 036)
-                "gtag('js',new Date());gtag('config','" + esc(ga4) + "',{send_page_view:false});</script>"
-            )
+            bits.append(ga4)
         cf = (analytics.get("cloudflare_token") or "").strip()
         if cf:
             bits.append(
@@ -1903,7 +2028,7 @@ class Site:
         client = (ads.get("client") or "").strip()
         if ads.get("enabled") and client:
             # 089: 정적 <script src> 대신 호스트 가드 인라인 로더 — 로컬 미리보기에서는 요청 0건.
-            bits.append(adsense_loader_snippet(client))
+            bits.append(adsense_loader_snippet(client, self.adsense_prod_host))
         return "\n".join(bits)
 
     def adsense_account_meta(self) -> str:
@@ -4989,6 +5114,7 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:#ff2e63;text-deco
 </body>
 </html>
 """
+        root = self.inject_verify_tags(root)
         self.write("index.html", root)
 
     def build_game_shortcuts(self) -> int:
@@ -5125,6 +5251,8 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
                 f'      <xhtml:link rel="alternate" hreflang="x-default" '
                 f'href="{self.origin}{app["url"]}"/>\n  </url>'
             )
+        for tool in self.tool_pages_published():
+            entries.append(self.tool_sitemap_entry(tool))
         for group, lastmod in self.url_groups():
             alternates = "".join(
                 f'\n      <xhtml:link rel="alternate" hreflang="{other}" href="{self.origin}{group[other]}"/>'
@@ -5173,7 +5301,7 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
                 return
             warn(f"adsense.client 형식이 이상합니다: {client!r} — ads.txt 는 주석 상태로 둡니다.")
         self.write("ads.txt", (
-            "# NEXA — ads.txt\n"
+            f"# {self.site_name} — ads.txt\n"
             "# config.json 의 adsense.client(예: ca-pub-0000000000000000)를 넣고\n"
             "# adsense.enabled 를 true 로 바꾸면 이 파일이\n"
             f"#   google.com, pub-<16 digits>, DIRECT, {GOOGLE_ADS_TXT_AUTHORITY}\n"
@@ -5575,6 +5703,20 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
                 for entry in self.app_search_entries(slug, lang):
                     entry["lang"] = lang
                     entries.append(entry)
+            for tool in self.tool_pages_published():
+                if tool["lang"] != lang:
+                    continue
+                hub_slug = tool["hub"]
+                entries.append({
+                    "kind": "tool", "cat": tool["cat"], "slug": hub_slug, "lang": lang,
+                    "title": tool["title"], "sub": self.app_label(hub_slug, lang),
+                    "url": tool["url"], "badge": self.P.get(f"search.cat.{tool['cat']}", lang),
+                    "updated": tool["updated"], "img": self.cover_url(hub_slug),
+                    "color": self.app_accent(hub_slug), "genre": self.genre_of.get(hub_slug, ""),
+                    "ui": "ko",
+                    "keys": dedupe_keys(" ".join(filter(None, [tool["title"]] + tool["keywords"]
+                                                               + tool["aliases"] + [hub_slug]))),
+                })
             for page_id in STATIC_PAGES:
                 if page_id == "guides":
                     title = self.P.get("guides.title", lang)
@@ -5626,6 +5768,239 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
 
     def extra_app_href(self, slug: str) -> str:
         return f"{self.base_path}/{slug}/"
+
+    # ---------------- P1-2/P1-4: 독립 도구 URL (선언형) ---------------- #
+    def resolve_tool_pages(self, payload: dict, *, source: str = "data/tool-pages.json") -> list[dict]:
+        """data/tool-pages.json 의 tools[] 를 검증·해석합니다.
+
+        공통 정적 빌드 구조: 게임별 세부 콘텐츠는 각 허브 담당이지만, 독립 주소·메타·sitemap·
+        JSON-LD·허브 내부링크는 이 선언 하나로 builder 가 같은 규칙으로 만듭니다.
+        """
+        if not payload:
+            return []
+        if not isinstance(payload, dict) or payload.get("schema_version") != 1:
+            die(f"{source}: schema_version 은 1 이어야 합니다.")
+        tools = payload.get("tools")
+        if tools is None:
+            return []
+        if not isinstance(tools, list):
+            die(f"{source}: tools 는 배열이어야 합니다.")
+        resolved: list[dict] = []
+        seen_ids: set[str] = set()
+        seen_urls: set[str] = set()
+        reserved = (set(EXTRA_APPS) | set(self.by_slug) | set(STATIC_PAGES)
+                    | {self.slug(lang) for lang in self.languages})
+        for raw in tools:
+            if not isinstance(raw, dict):
+                die(f"{source}: tools 항목은 객체여야 합니다.")
+            label = f"{source} tools[{raw.get('id') or '?'}]"
+            tid = str(raw.get("id") or "").strip()
+            if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", tid):
+                die(f"{label}: id 는 소문자·숫자·하이픈만 씁니다 (지금: {tid!r})")
+            if tid in seen_ids:
+                die(f"{label}: id 중복 — {tid}")
+            seen_ids.add(tid)
+            hub = str(raw.get("hub") or "").strip()
+            if hub not in EXTRA_APPS:
+                die(f"{label}: hub({hub!r}) 가 EXTRA_APPS 에 없습니다.")
+            status = str(raw.get("status") or "draft").strip()
+            if status not in ("draft", "published"):
+                die(f"{label}: status 는 draft 또는 published 여야 합니다 (지금: {status!r})")
+            lang = str(raw.get("lang") or EXTRA_APPS[hub].get("lang", self.default_lang)).strip()
+            if lang not in self.languages:
+                die(f"{label}: lang({lang!r}) 이 config languages 에 없습니다.")
+            slug = str(raw.get("slug") or tid).strip()
+            if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", slug):
+                die(f"{label}: slug 는 소문자·숫자·하이픈만 씁니다 (지금: {slug!r})")
+            if slug in reserved:
+                die(f"{label}: slug({slug!r}) 가 기존 주소와 겹칩니다.")
+            url = f"{self.base_path}/{hub}/{slug}/"
+            if url in seen_urls:
+                die(f"{label}: 주소 중복 — {url}")
+            seen_urls.add(url)
+            anchor = str(raw.get("anchor") or "").strip()
+            if anchor and not anchor.startswith("#"):
+                anchor = "#" + anchor
+            if status == "published" and not anchor:
+                die(f"{label}: published 도구는 허브 안 도구를 가리키는 anchor(예: #tab-type)가 필요합니다.")
+
+            def _localized(field: str) -> str:
+                value = raw.get(field)
+                if isinstance(value, dict):
+                    for key in (lang, "ko", "en"):
+                        text = value.get(key)
+                        if text:
+                            return str(text).strip()
+                    return ""
+                return str(value or "").strip()
+
+            title = _localized("title")
+            desc = _localized("description")
+            lede = _localized("lede") or desc
+            updated = str(raw.get("updated") or "").strip()[:10]
+            if status == "published":
+                if not title or not desc:
+                    die(f"{label}: published 도구는 title·description 이 필요합니다.")
+                if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", updated):
+                    die(f"{label}: published 도구는 updated(YYYY-MM-DD) 가 필요합니다.")
+            updated = updated if re.fullmatch(r"\d{4}-\d{2}-\d{2}", updated) else self.build_date
+            cat = str(raw.get("cat") or "tool").strip()
+            if cat not in ("tool", "stats", "guide"):
+                die(f"{label}: cat 은 tool·stats·guide 중 하나여야 합니다 (지금: {cat!r})")
+            keywords = [str(k).strip() for k in (raw.get("keywords") or []) if str(k).strip()]
+            aliases = [str(k).strip() for k in (raw.get("aliases") or []) if str(k).strip()]
+            resolved.append({
+                "id": tid, "hub": hub, "slug": slug, "lang": lang, "status": status,
+                "url": url, "anchor": anchor, "title": title, "description": desc,
+                "lede": lede, "updated": updated, "cat": cat,
+                "keywords": keywords, "aliases": aliases,
+            })
+
+        # 앵커 호환(P1-3): 기존 #해시 동선이 실제로 있는 id 를 가리키는지 확인합니다.
+        for tool in resolved:
+            if not tool["anchor"]:
+                continue
+            src = SITE / "extra" / tool["hub"] / "index.html"
+            if not src.exists():
+                die(f"{source} {tool['id']}: site/extra/{tool['hub']}/index.html 이 없습니다.")
+            hub_html = src.read_text(encoding="utf-8")
+            target_id = tool["anchor"][1:]
+            if f'id="{target_id}"' not in hub_html and f"id='{target_id}'" not in hub_html:
+                die(f"{source} {tool['id']}: anchor {tool['anchor']} 가 site/extra/{tool['hub']}/index.html 에 없습니다.")
+        return resolved
+
+    def tool_pages_published(self) -> list[dict]:
+        return [tool for tool in getattr(self, "tool_pages", []) if tool.get("status") == "published"]
+
+    def tool_page_title(self, tool: dict) -> str:
+        return f"{tool['title']} · {self.app_label(tool['hub'], tool['lang'])} · {self.site_name}"
+
+    def tool_page_jsonld(self, tool: dict) -> dict:
+        """독립 도구 URL 의 구조화 데이터 — WebApplication + BreadcrumbList.
+
+        dateModified 는 sitemap lastmod·화면 갱신일과 같은 값(tool.updated)입니다.
+        """
+        lang = tool["lang"]
+        canonical = f"{self.origin}{tool['url']}"
+        home_url = f"{self.origin}{self.url(lang, None, 'hub')}"
+        hub_url = f"{self.origin}{self.extra_app_href(tool['hub'])}"
+        hub_label = self.app_label(tool["hub"], lang)
+        webapp = {
+            "@type": "WebApplication",
+            "@id": canonical + "#app",
+            "name": tool["title"],
+            "description": tool["description"],
+            "url": canonical,
+            "applicationCategory": "GameApplication",
+            "operatingSystem": "Web",
+            "isAccessibleForFree": True,
+            "inLanguage": HTML_LANGS.get(lang, lang),
+            "dateModified": tool["updated"],
+            "isPartOf": {"@type": "WebSite", "name": self.site_name,
+                         "url": f"{self.origin}{self.base_path}/"},
+            "publisher": {"@type": "Organization", "name": self.site_name,
+                          "logo": {"@type": "ImageObject", "url": self.logo_url()}},
+            "mainEntityOfPage": {"@type": "WebPage", "@id": canonical},
+        }
+        if tool["keywords"]:
+            webapp["keywords"] = ", ".join(tool["keywords"])
+        breadcrumb = {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": self.site_name, "item": home_url},
+                {"@type": "ListItem", "position": 2, "name": hub_label, "item": hub_url},
+                {"@type": "ListItem", "position": 3, "name": tool["title"], "item": canonical},
+            ],
+        }
+        return {"@context": "https://schema.org", "@graph": [webapp, breadcrumb]}
+
+    def tool_page_body(self, tool: dict) -> str:
+        lang = tool["lang"]
+        hub = tool["hub"]
+        hub_href = self.extra_app_href(hub)
+        hub_label = self.app_label(hub, lang)
+        home_href = self.url(lang, None, "hub")
+        anchor_href = hub_href + tool["anchor"]
+        related = [t for t in self.tool_pages_published()
+                   if t["hub"] == hub and t["id"] != tool["id"]]
+        related_html = ""
+        if related:
+            items = "".join(f'<li><a href="{esc(t["url"])}">{esc(t["title"])}</a></li>' for t in related)
+            related_html = (
+                f'<section class="nx-card" data-tool-related="1">'
+                f'<div class="nx-ch"><h2>{esc(self.P.get("toolpage.related", lang))}</h2></div>'
+                f'<div class="nx-cb"><ul class="nx-linklist">{items}</ul></div></section>')
+        links = "".join(
+            f'<li><a href="{esc(href)}">{esc(label)}</a></li>'
+            for href, label in self.extra_seo_links(hub, lang))
+        note = tpl(self.P.get("toolpage.standalone_note", lang), hub=hub_label)
+        return f"""
+<div class="nx-shell">
+  <nav class="nx-crumb" aria-label="Breadcrumb">
+    <a href="{esc(home_href)}">{esc(self.site_name)}</a>
+    <span aria-hidden="true">/</span>
+    <a href="{esc(hub_href)}">{esc(hub_label)}</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">{esc(tool["title"])}</span>
+  </nav>
+  <section class="nx-card" data-tool-page="{esc(tool["id"])}">
+    <div class="nx-cb">
+      <p class="nx-eyebrow">{esc(hub_label)}</p>
+      <h1>{esc(tool["title"])}</h1>
+      <p class="nx-lede">{esc(tool["lede"])}</p>
+      <p class="nx-note">{esc(note)}</p>
+      <p><a class="nx-chip" href="{esc(anchor_href)}">{esc(self.P.get("toolpage.open", lang))} →</a></p>
+      <p><a href="{esc(hub_href)}">{esc(self.P.get("toolpage.back", lang))}</a></p>
+      <p class="nx-note">{esc(self.P.get("toolpage.updated", lang))} <time datetime="{esc(tool["updated"])}">{esc(tool["updated"])}</time></p>
+    </div>
+  </section>
+  {related_html}
+  <section class="nx-card" data-seo-related="{esc(hub)}">
+    <div class="nx-ch"><h2>{esc(self.seo_related.get("related_title") or "함께 보면 좋아요")}</h2></div>
+    <div class="nx-cb"><ul class="nx-linklist">{links}</ul></div>
+  </section>
+</div>
+"""
+
+    def render_tool_page(self, tool: dict) -> str:
+        """독립 도구 URL 한 장 — 고유 title·description·canonical·OG·JSON-LD 를 공통 템플릿으로 생성."""
+        lang = tool["lang"]
+        canonical = f"{self.origin}{tool['url']}"
+        urls = {other: (tool["url"] if other == lang else self.lang_home_url(other))
+                for other in self.languages}
+        hreflang = (f'<link rel="alternate" hreflang="{lang}" href="{canonical}">\n'
+                    f'<link rel="alternate" hreflang="x-default" href="{canonical}">')
+        scripts = self.analytics_snippet() or ""
+        return self.render_page(
+            lang=lang, game=None, page="tool",
+            title=self.tool_page_title(tool),
+            description=tool["description"],
+            body=self.tool_page_body(tool), scripts=scripts,
+            jsonld=self.tool_page_jsonld(tool), urls=urls,
+            og_slug=tool["hub"], hreflang=hreflang,
+        )
+
+    def tool_sitemap_entry(self, tool: dict) -> str:
+        """독립 도구 URL 의 sitemap 항목 — url_groups() 와 같은 규칙(단일 언어 + x-default)."""
+        loc = f"{self.origin}{tool['url']}"
+        image = self.sitemap_image(self.extra_app_href(tool["hub"]))
+        image_xml = (f"\n    <image:image><image:loc>{image}</image:loc></image:image>"
+                     if image else "")
+        return (
+            f"  <url>\n    <loc>{loc}</loc>\n"
+            f"    <lastmod>{tool['updated']}</lastmod>{image_xml}\n"
+            f'      <xhtml:link rel="alternate" hreflang="{tool["lang"]}" href="{loc}"/>\n'
+            f'      <xhtml:link rel="alternate" hreflang="x-default" href="{loc}"/>\n'
+            f"  </url>"
+        )
+
+    def build_tool_pages(self) -> int:
+        """published 독립 도구 URL 페이지를 dist/ 에 생성합니다(0개면 아무 것도 하지 않음)."""
+        count = 0
+        for tool in self.tool_pages_published():
+            self.write(self.html_rel(tool["url"]), self.render_tool_page(tool))
+            count += 1
+        return count
 
     def prerender_summary(self, slug: str, lang: str) -> str:
         """독립 허브 초기 HTML 에 넣을 정적 요약+도구 링크 목록(046-A 파일럿).
@@ -5730,6 +6105,10 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
         """
         links: list[tuple[str, str]] = []
         seen = {slug}
+        # P1-2: 이 허브에 공개된 독립 도구 URL 이 있으면 관련 링크 맨 앞에 둡니다(내부 링크 유입).
+        for tool in self.tool_pages_published():
+            if tool["hub"] == slug:
+                links.append((tool["url"], tool["title"]))
         if slug == "codes":
             # 쿠폰 센터에서 각 게임 허브로 — 검색 유입이 게임 페이지로 이어지게.
             for other in self.seo_related.get("codes_for") or []:
@@ -5770,7 +6149,7 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
             f'        <li><a href="{esc(href)}">{esc(label)}</a></li>\n'
             for href, label in self.extra_seo_links(slug, lang))
         lines = [
-            # 푸터 앞(셸 밖)에 붙으므로 댓글 섹션과 같은 폭으로 맞춥니다(CSS 파일 무수정).
+            # 푸터 앞(셸 밖)에 붙으므로 본문과 같은 폭으로 맞춥니다(CSS 파일 무수정).
             f'<section class="prerender-summary nx-card" data-seo-related="{esc(slug)}" '
             f'aria-labelledby="seo-related-{esc(slug)}-title" '
             f'style="width:min(var(--nx-shell,1180px),calc(100% - var(--nx-gutter,36px)));'
@@ -5819,7 +6198,7 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
         """독립 허브 index 에 관련 링크·FAQ 를 푸터 앞, FAQPage 를 </head> 앞에 넣습니다.
 
         이미 FAQPage 가 있는 허브는 FAQ 를 중복으로 넣지 않고 링크만 붙입니다.
-        원본(site/extra/)은 건드리지 않고 빌드 결과에만 넣습니다(extra_comments 와 같은 방식).
+        원본(site/extra/)은 건드리지 않고 빌드 결과에만 넣습니다(extra_seo_inject 와 같은 방식).
         """
         if 'data-seo-related="' in text:
             return text
@@ -5886,18 +6265,20 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
         og_title_m = re.search(r'<meta property="og:title" content="([^"]*)"', text)
         title_m = re.search(r"<title>([^<]+)</title>", text)
         share_alt = (og_title_m.group(1) if og_title_m
-                     else esc(title_m.group(1).strip()) if title_m else "NEXA")
+                     else esc(title_m.group(1).strip()) if title_m else esc(self.site_name))
         if 'property="og:image"' in text and 'property="og:image:alt"' not in text:
             additions.append(f'<meta property="og:image:alt" content="{share_alt}">')
         else:
             text = text.replace(
                 '<meta property="og:image:alt" content="NEXA">',
+                f'<meta property="og:image:alt" content="{share_alt}">').replace(
+                f'<meta property="og:image:alt" content="{esc(self.site_name)}">',
                 f'<meta property="og:image:alt" content="{share_alt}">')
         # 073-F: 허브 언어판 RSS 를 가리킵니다(한국어 허브 → /ko/feed.xml).
         hub_lang = EXTRA_APPS.get(slug, {}).get("lang", "ko") if slug else "ko"
         if 'application/rss+xml' not in text:
             additions.append(
-                f'<link rel="alternate" type="application/rss+xml" title="NEXA" '
+                f'<link rel="alternate" type="application/rss+xml" title="{esc(self.site_name)}" '
                 f'href="{self.rss_url(hub_lang)}">')
         else:
             text = re.sub(
@@ -5970,34 +6351,18 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
         return re.sub(r'<script type="application/ld\+json">(.*?)</script>',
                       fill, text, flags=re.S)
 
-    def extra_comments(self, text: str, lang: str) -> str:
-        """독립 허브 HTML 의 최상위 <footer> 직전에 giscus 댓글 카드를 넣습니다.
-
-        site/extra/ 허버는 공통 템플릿을 쓰지 않으므로 바디 끝(푸터 앞)에 한 번만 붙입니다.
-        이미 들어 있으면(다시 빌드해도) 건드리지 않습니다.
-        """
-        if 'class="nx-comments"' in text or "giscus.app/client.js" in text:
-            return text
-        match = re.search(r"^([ \t]*)<footer\b[^>]*>", text, re.M)
-        if match:
-            indent = match.group(1)
-            block = self.comments_section(lang, heading_id="nx-comments-title")
-            if indent:
-                block = "\n".join(indent + line if line.strip() else line for line in block.split("\n"))
-            return text[:match.start()] + block + text[match.start():]
-        close = text.rfind("</body>")
-        if close == -1:
-            return text
-        return text[:close] + self.comments_section(lang, heading_id="nx-comments-title") + text[close:]
-
     def unify_brand_assets(self, text: str) -> str:
-        """독립 허브 HTML 의 글자 로고·OG 주소를 NEXA 독자 심볼로 바꿉니다.
+        """독립 허브 HTML 의 글자 로고·OG 주소를 브랜드 심볼로 바꿉니다.
 
         site/extra/ 파일은 다른 작업이 함께 쓰므로 직접 고치지 않습니다.
         여기서 바꾸는 것은 빌드 결과(dist/)뿐입니다.
+        P1-5: 로고 alt 브랜드명과 AdSense 호스트 가드는 config.json 값을 따릅니다.
         """
-        text = text.replace(BRAND_MARK_OLD, BRAND_MARK_NEW)
+        text = text.replace(BRAND_MARK_OLD, brand_mark_new(self.site_name))
         text = text.replace(ICON_LINK_OLD, ICON_LINK_NEW)
+        # 089 가드 호스트를 config site_origin 의 호스트로 맞춥니다(도메인 일괄 변경 대비).
+        text = re.sub(r"location\.hostname==='[^']*'",
+                      f"location.hostname==='{self.adsense_prod_host}'", text)
         # OG 대표 이미지 — 옛 주소(og.png)를 쓰는 허브도 새 공용 이미지를 가리키게 합니다.
         for old in (f"{{{{BASE}}}}{OG_IMAGE_LEGACY_ALIAS}", f"{{{{ORIGIN}}}}{{{{BASE}}}}{OG_IMAGE_LEGACY_ALIAS}"):
             text = text.replace(old, old.replace(OG_IMAGE_LEGACY_ALIAS, OG_IMAGE_DEFAULT))
@@ -6067,12 +6432,40 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
                     text = text[:close] + nav + text[close:]
         return text
 
+    @staticmethod
+    def strip_dead_comments_css(text: str) -> str:
+        """P1-1: site/extra/ 플랫폼 허브(codes·calendar·feed·my)에 남은 giscus 댓글 전용 CSS 규칙을
+        빌드 결과에서만 걷어냅니다. 원본(site/extra/)은 건드리지 않습니다.
+        제거 대상은 .nx-comments-* 셀렉터만 가리키는 규칙이므로 다른 화면에는 영향이 없습니다."""
+        if ".nx-comments" not in text:
+            return text
+        # 쉼표로 묶인 셀렉터 목록에서 댓글 전용 항목만 뺍니다(예: ".a, .nx-comments-foot, .nx-comments-foot a, .b").
+        text = re.sub(r",\s*\.nx-comments-foot a(?=[,\s{])", "", text)
+        text = re.sub(r",\s*\.nx-comments-foot(?=[,\s{])", "", text)
+        text = re.sub(r"\.nx-comments-foot a\s*,\s*", "", text)
+        text = re.sub(r"\.nx-comments-foot\s*,\s*", "", text)
+        # 댓글 셀렉터만으로 된 한 줄 규칙을 지웁니다.
+        out = []
+        for line in text.splitlines(keepends=True):
+            stripped = line.strip()
+            if (".nx-comments" in stripped and "{" in stripped and "}" in stripped
+                    and re.fullmatch(r"(?:html\[[^\]]*\]\s*)?\.nx-comments[\w-]*(?:\s+a)?\s*\{[^{}]*\}",
+                                     stripped)):
+                continue
+            if ".nx-comments" in stripped and "{" in stripped and "}" in stripped and stripped.endswith("}"):
+                # 셀렉터가 .nx-comments* 로만 이뤄진 경우만 제거(다른 셀렉터가 섞이면 보존).
+                sel = stripped.split("{", 1)[0]
+                parts = [s.strip() for s in sel.split(",")]
+                if parts and all(".nx-comments" in s for s in parts):
+                    continue
+            out.append(line)
+        return "".join(out)
+
     def build_extra(self) -> int:
         """site/extra/ 아래 파일을 dist/ 루트로 복사하고 자리표시자를 치환합니다.
 
         {{NAV}} 는 이 사이트의 nav() 결과로 바뀝니다 — 독립 허브도 본체와 같은
         게임 드롭다운·현재 페이지 표시를 쓰도록 마크업을 한 곳에서 내려 줍니다.
-        index.html 에는 같은 이유로 giscus 댓글 카드도 빌드가 직접 붙입니다.
         """
         if not EXTRA_DIR.exists():
             return 0
@@ -6120,8 +6513,14 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
                 text = self.extra_date_modified(text, top)
                 text = self.extra_seo_inject(text, top, lang)
             if rel.endswith(".html"):
-                lang = EXTRA_APPS.get(rel.split("/")[0], {}).get("lang", lang)
-                text = self.extra_comments(text, lang)
+                text = self.strip_dead_comments_css(text)
+                # 091-A: 소유확인 메타·GA4 로더도 base.html 페이지와 같은 규칙으로 넣습니다.
+                # (기본 분석 비활성이면 GA4 로더는 빈 문자열이라 산출물 변화 0)
+                text = self.inject_verify_tags(text)
+                ga4 = self.ga4_snippet()
+                if ga4 and "</body>" in text and "googletagmanager.com/gtag" not in text:
+                    text = text.replace("</body>", ga4 + "\n</body>", 1)
+            text = brandify(text, self.site_name)
             text = (text.replace("{{ORIGIN}}", self.origin)
                         .replace("{{BASE}}", self.base_path)
                         .replace("{{SITE_NAME}}", self.site_name)
@@ -6151,6 +6550,17 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
         if dst.exists():
             shutil.rmtree(dst)
         shutil.copytree(src, dst)
+        # P1-5: 정적 JS/CSS 안의 표시용 브랜드 단어도 config site_name 을 따릅니다(기본 NEXA 면 무변경).
+        if self.site_name != "NEXA":
+            for asset in dst.rglob("*"):
+                if asset.is_file() and asset.suffix.lower() in (".js", ".css"):
+                    try:
+                        original = asset.read_text(encoding="utf-8")
+                    except UnicodeDecodeError:
+                        continue
+                    changed = brandify(original, self.site_name)
+                    if changed != original:
+                        asset.write_text(changed, encoding="utf-8")
         # 073-F: 공유 카드·PWA 아이콘은 base64 번들(scripts/share_assets_data.py)에서 풉니다.
         try:
             import share_assets_data as _share
@@ -6459,17 +6869,20 @@ def main() -> int:
     verification_file = site.build_google_verification_file()
     assets = site.copy_static()
     extra = site.build_extra()
+    tool_pages = site.build_tool_pages()
     site.build_search_index()
 
     files = sum(1 for p in DIST.rglob("*") if p.is_file())
     print(f"[build] 완료 — 콘텐츠 페이지 {pages}개 (게임 {len(site.games)} × 언어 {len(site.languages)}), "
           f"가이드·정책 페이지 {static_pages}개 (가이드 {len(site.guides)}편 × 언어 {len(site.languages)} + 정책 5종), "
-          f"바로가기 {shortcuts}개, 독립 허브 {extra}개 파일, 파일 {files}개, 에셋 {assets}개 → dist/")
+          f"바로가기 {shortcuts}개, 독립 허브 {extra}개 파일, 독립 도구 페이지 {tool_pages}개, 파일 {files}개, 에셋 {assets}개 → dist/")
     print(f"[build] 기준 주소 {site.origin}{site.base_path or '/'} · build id {site.build_id} · {site.build_date}")
     if verification_file:
         print(f"[build]   · /{verification_file} — 검색엔진 소유확인 파일 (Google Search Console)")
     for app in site.extra_app_urls():
         print(f"[build]   · {app['url']} — site/extra/{app['slug']}/ ({app['lang']})")
+    for tool in site.tool_pages_published():
+        print(f"[build]   · {tool['url']} — 독립 도구 URL ({tool['hub']} {tool['anchor']})")
     for game in site.games:
         print(f"[build]   · /{{lang}}/{game.slug}/ — {game.status}, 모듈 {', '.join(game.modules_active())}")
     for guide in site.guides:

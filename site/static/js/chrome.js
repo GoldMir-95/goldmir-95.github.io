@@ -247,23 +247,32 @@
    이용자 행동 분석 (P2 #17) — nexa:analytics:v1
    --------------------------------------------------------------------------
    · 세는 것: 페이지 조회 · 검색어(결과 0건 포함) · 게임 카드/도구 클릭 · 즐겨찾기 토글
-   · 남기는 곳: 이 브라우저의 localStorage 한 곳뿐입니다. 서버로 보내는 코드는 없습니다.
-   · 나중에 GA4/Plausible 을 붙일 때는 아래 한 줄이면 됩니다:
+   · 남기는 곳: 기본은 이 브라우저의 localStorage 한 곳뿐입니다.
+   · 운영 호스트에서 config.analytics.enabled=true 로 GA4 를 켠 경우에만, build.py 가 넣은
+     호스트 가드 로더가 만든 gtag 로 같은 페이지에 있으면 외부로도 보냅니다(091-A).
+     로컬·미리보기·테스트 주소·file: 에서는 gtag 로더가 동작하지 않고, gtag 가 있어도
+     window.__NEXA_ANALYTICS_HOST__(운영 호스트)와 location.hostname 이 다르면 전달하지 않습니다.
+     직접 넘길 때는 아래 한 줄이면 됩니다:
        window.NEXA_ANALYTICS.sink = function (name, params) { gtag('event', name, params); };
-     sink 를 넣지 않아도 페이지에 gtag()/plausible() 이 있으면 그쪽으로도 보냅니다.
-     단, 외부로 나가는 params 는 sanitizeForForward 를 거칩니다(036):
+     외부로 나가는 params 는 sanitizeForForward 를 거칩니다(036):
      원본 검색어 q·title·label 은 길이/존재 버킷으로만, href 는 경로만 보냅니다.
+     gtag 에는 추가로 page_location(쿼리·해시를 뺀 주소)과 page_referrer("")를 넘겨
+     자동 수집되는 전체 URL·검색 파라미터·referrer 원문을 덮어씁니다(091-A).
    · 최소 이벤트 스펙(036): page_view · search/search_no_result · search_select ·
      select_game/select_item · favorite_toggle · tool_complete(완료 행동)
    · 직접 남길 때: window.NEXA_TRACK('custom_event', { key: 'value' })
    · 지우기/끄기: window.NEXA_ANALYTICS.clear() · window.NEXA_ANALYTICS.setEnabled(false)
    · Do Not Track / Global Privacy Control 이 켜져 있으면 자동 수집을 하지 않습니다.
+   · 092-A 명시적 동의: build.py 로더가 있는 운영 페이지(__NEXA_ANALYTICS_CONFIGURED__)에서는
+     localStorage `nexa:analytics:consent` === "granted" 이고 `nexa:analytics:optout` !== "1" 일 때만
+     gtag 으로 보냅니다(동의 전·거부·철회 0건). 동의는 로더가 띄우는 배너에서 고릅니다.
    ========================================================================== */
 (function nexaAnalytics() {
   "use strict";
   try {
     var KEY = "nexa:analytics:v1";
     var OPT_OUT_KEY = "nexa:analytics:optout";
+    var CONSENT_KEY = "nexa:analytics:consent";
     var MAX_EVENTS = 120;      /* 최근 원본 이벤트 보관 수 (전송 대기 큐로 그대로 쓸 수 있음) */
     var MAX_TERMS = 40;        /* 기억하는 검색어 종류 */
     var MAX_TARGETS = 60;      /* 기억하는 클릭 대상 종류 */
@@ -376,6 +385,14 @@
       text = text.replace(/^https?:\/\/[^/]+/i, "");
       return text.split(/[?#]/)[0].slice(0, 120);
     }
+    /* P1-6: 이메일·전화번호처럼 개인을 알아볼 수 있는 형태는 허용 필드에 우연히 들어와도 버립니다. */
+    function scrubPII(value) {
+      var text = String(value === undefined || value === null ? "" : value);
+      if (!text) return "";
+      if (/[^\s@]+@[^\s@]+\.[^\s@]+/.test(text)) return "";
+      if (/\+?\d[\d\s-]{7,}\d/.test(text)) return "";
+      return text;
+    }
     function sanitizeForForward(params) {
       var out = {};
       params = params || {};
@@ -386,22 +403,74 @@
           out["has_" + key] = !!clean(value, 160);
           out[key + "_len"] = lenBucket(value);
         } else if (key === "href" || key === "path") {
-          var p = pathOnly(value);
+          var p = scrubPII(pathOnly(value));
           if (p) out.path = p;
         } else if (SAFE_KEYS[key]) {
-          out[key] = typeof value === "string" ? clean(value, 40) : value;
+          out[key] = typeof value === "string" ? scrubPII(clean(value, 40)) : value;
         }
-        /* 허용 목록 밖 키(ref·memo 등)는 외부로 보내지 않습니다. */
+        /* 허용 목록 밖 키(ref·memo·email 등)는 외부로 보내지 않습니다. */
       }
       return out;
+    }
+    /* 091-A: GA4 호스트 게이트 — build.py ga4_loader_snippet 이 남긴 운영 호스트와
+       현재 location.hostname 이 같을 때만 gtag 로 전달합니다. 로컬·미리보기·테스트·file: 은 0건.
+       마커가 없는 기존 테스트·임베드 환경은 예전처럼 gtag 존재 여부만 봅니다. */
+    function ga4HostAllowed() {
+      try {
+        var expected = window.__NEXA_ANALYTICS_HOST__;
+        if (!expected) return true;
+        var host = "";
+        if (typeof location !== "undefined" && location) host = location.hostname || location.host || "";
+        return String(host).toLowerCase() === String(expected).toLowerCase();
+      } catch (error) { return false; }
+    }
+    /* 092-A: 명시적 분석 동의 — 로더가 있는 페이지에서만 요구합니다.
+       (마커가 없는 단독 테스트·임베드 환경은 기존처럼 gtag 존재 여부만 봅니다.) */
+    function analyticsConsentGranted() {
+      try {
+        if (!window.__NEXA_ANALYTICS_CONFIGURED__) return true;
+        if (window.__NEXA_ANALYTICS_REVOKED__) return false;
+        var ls = window.localStorage;
+        if (!ls) return false;
+        if (ls.getItem(OPT_OUT_KEY) === "1") return false;
+        return ls.getItem(CONSENT_KEY) === "granted";
+      } catch (error) { return false; }
+    }
+    function cleanPageLocation() {
+      /* 전체 URL(page_location) 자동 전송을 막기 위해 쿼리·해시를 뺀 값만 넘깁니다. */
+      try {
+        var path = currentPath();
+        var loc = typeof location !== "undefined" && location ? location : null;
+        var origin = "";
+        if (loc && loc.origin && loc.origin !== "null") origin = loc.origin;
+        else if (loc && loc.protocol && loc.host) origin = loc.protocol + "//" + loc.host;
+        return origin ? origin + path : path;
+      } catch (error) { return ""; }
     }
     function forward(name, params) {
       var api = window.NEXA_ANALYTICS;
       var safe = sanitizeForForward(params);
       try {
         if (api && typeof api.sink === "function") { api.sink(name, safe); return; }
-        if (typeof window.gtag === "function") { window.gtag("event", name, safe); return; }
-        if (typeof window.plausible === "function") { window.plausible(name, { props: safe }); }
+        /* 092-A: 문서당 외부 page_view 는 1회만 — 동의 직후 보정 전송이 먼저 나가도 중복 0. */
+        if (name === "page_view" && window.__NEXA_PV_FORWARDED__) return;
+        if (typeof window.gtag === "function" && ga4HostAllowed()
+            && analyticsConsentGranted() && !window.__NEXA_ANALYTICS_REVOKED__) {
+          var payload = {};
+          for (var key in safe) {
+            if (Object.prototype.hasOwnProperty.call(safe, key)) payload[key] = safe[key];
+          }
+          var loc = cleanPageLocation();
+          if (loc) payload.page_location = loc;
+          /* referrer 원문은 쿼리·개인정보가 섞일 수 있어 보내지 않습니다(자동 page_referrer 덮어쓰기). */
+          payload.page_referrer = "";
+          window.gtag("event", name, payload);
+          if (name === "page_view") window.__NEXA_PV_FORWARDED__ = true;
+          return;
+        }
+        if (typeof window.plausible === "function" && !window.__NEXA_ANALYTICS_REVOKED__) {
+          window.plausible(name, { props: safe });
+        }
       } catch (error) {}
     }
 
@@ -460,6 +529,11 @@
     }
 
     function trackPageView() {
+      /* P1-6: 중복 페이지뷰 방지 — 같은 문서에서 스크립트가 두 번 초기화돼도 page_view 는 1회만. */
+      try {
+        if (window.__NEXA_PV_SENT__) return;
+        window.__NEXA_PV_SENT__ = true;
+      } catch (error) {}
       var path = currentPath();
       store.pageviews.total = (store.pageviews.total || 0) + 1;
       store.pageviews.paths[path] = (store.pageviews.paths[path] || 0) + 1;
@@ -555,6 +629,8 @@
       key: KEY,
       version: 1,
       sink: null,
+      /* 외부(GA4 등)로 넘기는 payload 안전화 규칙 — JS 유닛 테스트·점검용 공개. */
+      sanitize: sanitizeForForward,
       read: function () { return load(); },
       summary: function () {
         var data = load();
@@ -588,6 +664,22 @@
         return store.enabled;
       },
       enabled: function () { return store.enabled !== false; },
+      /* 092-A: 이미 문서를 연 뒤 배너에서 허용을 누른 경우, 같은 문서의 page_view 를 딱 1회 보냅니다.
+         (페이지를 열 때 이미 동의돼 있었다면 trackPageView 의 forward 가 먼저 보내므로 여기서는 0건) */
+      onConsentGranted: function () {
+        try {
+          if (window.__NEXA_PV_FORWARDED__) return false;
+          if (!analyticsConsentGranted()) return false;
+          forward("page_view", {
+            path: currentPath(),
+            lang: langOf(),
+            page: clean(bodyAttr("data-page") || "hub", 40),
+            game: clean(bodyAttr("data-game") || "", 40),
+            ref: referrerHost()
+          });
+          return !!window.__NEXA_PV_FORWARDED__;
+        } catch (error) { return false; }
+      },
       /* 완료 행동(036 최소 스펙): 도구에서 목적을 이룬 순간만 셉니다.
          tool/action 은 slug 형태만 허용하고 원본 입력값은 받지 않습니다. */
       trackComplete: function (tool, action) {
