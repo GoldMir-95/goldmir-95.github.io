@@ -581,6 +581,15 @@
   .speed-duel .lb { font-weight: 800; color: var(--text-3); }
   .speed-duel button { min-height: 36px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--panel-2); color: var(--text); font-size: 12px; font-weight: 800; cursor: pointer; }
   .speed-duel button:hover { border-color: var(--gold); color: var(--gold-2); }
+  /* ===== M1-D 포켓몬: 배율 그룹 목록·팀 매트릭스·공유 문구 ===== */
+  .calc-buckets { display: grid; gap: 4px; margin-top: 10px; font-size: 12px; }
+  .calc-buckets .bk { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+  .calc-buckets .bk b { min-width: 44px; font-variant-numeric: tabular-nums; }
+  .calc-buckets .bk .none { color: var(--text-3); font-size: 11.5px; }
+  .party-matrix { display: grid; gap: 4px; font-size: 12px; }
+  .party-matrix .pm { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+  .party-matrix .pm .bad { color: var(--gold-2); font-weight: 800; font-size: 11.5px; }
+  .party-share-note { font-size: 11.5px; color: var(--text-3); }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -703,6 +712,7 @@
           <div class="x0"><span>무효</span><b id="c0">0</b></div>
         </div>
         <div class="type-grid" id="type-grid"></div>
+        <div class="calc-buckets" id="calc-buckets" aria-label="배율별 타입 목록"></div> <!-- M1-D -->
         <div class="quick" id="weak-line-wrap">
           <span class="who">약점만 모아 보기</span>
           <span id="weak-line" style="display:flex;gap:6px;flex-wrap:wrap"></span>
@@ -917,12 +927,12 @@
 {"k":"primarina","id":730,"en":"Primarina","ko":"누리레느","t":["물","페어리"],"s":[80,74,74,126,116,60],"ab":"급류 95.1%","it":[["돌격조끼","62.1"],["자뭉열매","18.8"],["먹다남은음식","6.8"]],"mv":[["문포스","99.1"],["물거품아리아","92.1"],["아쿠아제트","73.6"],["퀵턴","54.8"]],"nat":"냉정 64.9%","role":"특수 탱커","sr":1,"sp":36.0,"dr":5,"dp":24,"tp":24.0,"dit":[["먹다남은음식","50.2"],["생명의구슬","14.1"],["자뭉열매","12.2"]],"dab":"촉촉보이스 98.4%","dmv":[["하이퍼보이스","98.0"],["문포스","95.6"],["방어","84.8"],["명상","42.7"]],"ev":"H32 B20 C14 14.8%"},
 {"k":"garchomp","id":445,"en":"Garchomp","ko":"한카리아스","t":["드래곤","땅"],"s":[108,130,95,80,85,102],"ab":"까칠한피부 99.2%","it":[["한카리아스나이트Z","32.7"],["기합의띠","18.7"],["구애스카프","13.2"]],"mv":[["지진","73.3"],["스텔스록","38.6"],["화염방사","28.4"],["역린","27.8"]],"nat":"명랑 27.7%","role":"물리 스위퍼","sr":2,"sp":44.0,"dr":8,"dp":16,"tp":17.7,"dit":[["생명의구슬","29.8"],["한카리아스나이트Z","28.3"],["구애스카프","20.0"]],"dab":"까칠한피부 97.9%","dmv":[["방어","65.3"],["드래곤클로","63.9"],["스톤샤워","62.2"],["분함의발구르기","54.3"]],"mega":true},
 {"k":"golisopod","id":768,"en":"Golisopod","ko":"갑주무사","t":["벌레","물"],"s":[75,125,140,60,90,40],"ab":"위기회피 100%","it":[["갑주무사나이트","98.7"],["생명의구슬","0.2"],["은빛가루","0.2"]],"mv":[["기습","69.1"],["아이언헤드","56.2"],["만나자마자","55.5"],["흡혈","53.0"]],"nat":"고집 79.0%","role":"선공 브루저","sr":3,"sp":29.1,"tp":3.8,"mega":true},
-{"k":"heatran","id":485,"en":"Heatran","ko":"히드런","t":["불꽃","강철"],"s":[91,90,106,130,106,77],"ab":"타오르는불꽃 89.1%","it":[["풍선","62.4"],["먹다남은음식","16.7"],["돌격조끼","8.4"]],"mv":[["대지의힘","88.2"],["러스터캐논","72.7"],["스텔스록","46.4"],["마그마스톰","44.6"]],"nat":"조심 65.6%","role":"특수 탱커","sr":4,"sp":23.4,"dr":3,"dp":27,"tp":39.7,"dit":[["슈캐열매","52.3"],["히드런나이트","21.2"],["생명의구슬","10.1"]],"dab":"타오르는불꽃 98.7%","dmv":[["대지의힘","96.8"],["방어","92.5"],["열풍","89.2"],["러스터캐논","72.0"]]},
+{"k":"heatran","id":485,"en":"Heatran","ko":"히드런","t":["불꽃","강철"],"s":[91,90,106,130,106,77],"ab":"타오르는불꽃 89.1%","it":[["풍선","62.4"],["먹다남은음식","16.7"],["돌격조끼","8.4"]],"mv":[["대지의힘","88.2"],["러스터캐논","72.7"],["스텔스록","46.4"],["마그마스톰","44.6"]],"nat":"조심 65.6%","role":"특수 탱커","sr":4,"sp":23.4,"dr":3,"dp":27,"tp":39.7,"dit":[["슈캐열매","52.3"],["히드런나이트","21.2"],["생명의구슬","10.1"]],"dab":"타오르는불꽃 98.7%","dmv":[["대지의힘","96.8"],["방어","92.5"],["열풍","89.2"],["러스터캐논","72.0"]],"mega":true},
 {"k":"salamence","id":373,"en":"Salamence","ko":"보만다","t":["드래곤","비행"],"s":[95,135,80,110,80,100],"ab":"위협 99.3%","it":[["보만다나이트","96.9"],["구애안경","0.9"],["구애스카프","0.7"]],"mv":[["지진","80.9"],["이판사판태클","80.4"],["용의춤","75.1"],["날개쉬기","41.8"]],"nat":"고집 33.0%","role":"위협 스위퍼","sr":5,"sp":9.7,"tp":10.1,"mega":true},
-{"k":"latios","id":381,"en":"Latios","ko":"라티오스","t":["드래곤","에스퍼"],"s":[80,90,80,130,110,110],"ab":"부유 100%","it":[["구애안경","58.0"],["구애스카프","26.8"],["라티오스나이트","6.2"]],"mv":[["러스터퍼지","95.7"],["용성군","92.5"],["매지컬플레임","48.3"],["10만볼트","46.7"]],"nat":"겁쟁이 81.1%","role":"특수 스위퍼","sr":6,"sp":18.9,"tp":4.6},
+{"k":"latios","id":381,"en":"Latios","ko":"라티오스","t":["드래곤","에스퍼"],"s":[80,90,80,130,110,110],"ab":"부유 100%","it":[["구애안경","58.0"],["구애스카프","26.8"],["라티오스나이트","6.2"]],"mv":[["러스터퍼지","95.7"],["용성군","92.5"],["매지컬플레임","48.3"],["10만볼트","46.7"]],"nat":"겁쟁이 81.1%","role":"특수 스위퍼","sr":6,"sp":18.9,"tp":4.6,"mega":true},
 {"k":"meowscarada","id":908,"en":"Meowscarada","ko":"마스카나","t":["풀","악"],"s":[76,110,70,81,70,123],"ab":"변환자재 93.6%","it":[["구애스카프","33.7"],["구애머리띠","29.3"],["기합의띠","16.6"]],"mv":[["트리플악셀","90.2"],["트릭플라워","89.2"],["유턴","59.4"],["탁쳐서떨구기","53.4"]],"nat":"명랑 68.3%","role":"고속 물리","sr":7,"sp":14.9,"tp":0.7},
 {"k":"rillaboom","id":812,"en":"Rillaboom","ko":"고릴타","t":["풀"],"s":[100,125,90,60,70,85],"ab":"그래스메이커 99.8%","it":[["구애머리띠","45.6"],["돌격조끼","27.4"],["생명의구슬","13.8"]],"mv":[["그래스슬라이더","98.3"],["유턴","84.5"],["10만마력","76.2"],["드럼어택","61.4"]],"nat":"고집 92.4%","role":"풀 선공","sr":8,"sp":12.0,"dr":1,"dp":36,"tp":60.5,"dit":[["돌격조끼","79.8"],["기적의씨","8.3"],["생명의구슬","5.7"]],"dab":"그래스메이커 99.9%","dmv":[["그래스슬라이더","98.0"],["속이기","97.4"],["우드해머","89.6"],["10만마력","70.1"]]},
-{"k":"dragonite","id":149,"en":"Dragonite","ko":"망나뇽","t":["드래곤","비행"],"s":[91,134,95,100,100,80],"ab":"멀티스케일 99.2%","it":[["약점보험","45.2"],["망나뇽나이트","27.1"],["구애머리띠","13.0"]],"mv":[["신속","75.1"],["지진","64.9"],["불꽃펀치","34.0"],["화염방사","26.9"]],"nat":"고집 59.4%","role":"우선권 어태커","sr":9,"sp":11.4,"tp":1.9},
+{"k":"dragonite","id":149,"en":"Dragonite","ko":"망나뇽","t":["드래곤","비행"],"s":[91,134,95,100,100,80],"ab":"멀티스케일 99.2%","it":[["약점보험","45.2"],["망나뇽나이트","27.1"],["구애머리띠","13.0"]],"mv":[["신속","75.1"],["지진","64.9"],["불꽃펀치","34.0"],["화염방사","26.9"]],"nat":"고집 59.4%","role":"우선권 어태커","sr":9,"sp":11.4,"tp":1.9,"mega":true},
 {"k":"hippowdon","id":450,"en":"Hippowdon","ko":"하마돈","t":["땅"],"s":[108,112,118,68,72,47],"ab":"모래날림 99.8%","it":[["자뭉열매","57.2"],["먹다남은음식","22.7"],["울퉁불퉁멧","18.4"]],"mv":[["지진","97.4"],["하품","95.1"],["스텔스록","82.8"],["게으름피우기","50.6"]],"nat":"장난꾸러기 70.0%","role":"물리 탱커","sr":10,"sp":8.0,"tp":1.7},
 {"k":"archaludon","id":1018,"en":"Archaludon","ko":"브리두라스","t":["강철","드래곤"],"s":[90,105,130,125,65,85],"ab":"지구력 61.6%","it":[["구애안경","20.0"],["자뭉열매","18.7"],["돌격조끼","15.6"]],"mv":[["용성군","74.2"],["러스터캐논","64.6"],["10만볼트","64.3"],["스텔스록","42.2"]],"role":"특수 브루저","sr":11,"tp":6.3},
 {"k":"mimikyu","id":778,"en":"Mimikyu","ko":"따라큐","t":["고스트","페어리"],"s":[55,90,80,50,105,96],"ab":"탈 100%","it":[],"mv":[["치근거리기","96.1"],["야습","93.5"],["칼춤","73.0"]],"role":"셋업 스위퍼","sr":12,"sp":12.6,"tp":0.2},
@@ -1089,9 +1099,20 @@ function teamWeakHtml(t){
 }
 /* 066-C: 이름(한글)으로 상세 열기 — 데이터에 있는 포켓몬만 버튼화 */
 /* 073-C: 파티 공유 링크  — 파티 구성을 해시에 담아 복원 */
+function partyKeys(keys){return [...new Set((keys||[]).filter(k=>MON[k]))].slice(0,6);} /* M1-D */
 function partyLink(keys){
-  const base=(typeof location!=='undefined'&&location.href)?location.href.split('#')[0]:'';
-  return base+'#party='+keys.filter(k=>MON[k]).join(',');
+  /* M1-D: 쿼리·해시는 버리고 포켓몬 키만 담는다(개인정보·추적 파라미터 전파 방지) */
+  const base=(typeof location!=='undefined'&&location.href)?location.href.split(/[?#]/)[0]:'';
+  return base+'#party='+partyKeys(keys).join(',');
+}
+function partyShareText(keys){
+  const sel=partyKeys(keys).map(k=>MON[k]);
+  if(!sel.length)return '';
+  return '포켓몬 챔피언스 파티: '+sel.map(m=>m.ko+'('+m.t.join('·')+')').join(' / ')+'\n'+partyLink(keys);
+}
+function copyPartyShare(){
+  const keys=Array.from({length:6},(_,i)=>(document.getElementById('party-'+i)||{}).value||'').filter(Boolean);
+  return copyText066(partyShareText(keys),'party-share-text');
 }
 function copyPartyLink(){
   const keys=Array.from({length:6},(_,i)=>(document.getElementById('party-'+i)||{}).value||'').filter(Boolean);
@@ -1114,6 +1135,15 @@ function partyCoverage(sel){
   const covered=TYPES.filter(def=>atk.some(a=>(D.chart[def][a]??1)>=2));
   const uncovered=TYPES.filter(t=>!covered.includes(t));
   return {covered,uncovered};
+}
+/* M1-D: 팀 전체 매트릭스 — 공격 타입별 약점(×4 분리)·반감·무효 인원, 받을 곳 없는 공통 약점 */
+function partyMatrix(sel){
+  const mul=(m,atk)=>m.t.reduce((a,d)=>a*(D.chart[d][atk]??1),1);
+  return TYPES.map(atk=>{
+    const ms=sel.map(m=>mul(m,atk));
+    return {atk,weak:ms.filter(v=>v>1).length,x4:ms.filter(v=>v>=4).length,
+      resist:ms.filter(v=>v<1&&v>0).length,immune:ms.filter(v=>v===0).length};
+  }).filter(r=>r.weak>0).sort((a,b)=>b.weak-a.weak||b.x4-a.x4);
 }
 /* 073-C: 스피드 대결 — 현재 형식 목록 안에서 먼저 움직이는 상대 (종족값 스피드 기준) */
 function speedDuel(p){
@@ -1171,11 +1201,13 @@ function renderParty(){
   const dangerTypes=danger.map(([t])=>t);
   const suggest=dangerTypes.length?D.mons.filter(m=>!sel.includes(m)&&dangerTypes.some(t=>defMul(m,t)<1)).sort((a,b)=>((a.sr||99)-(b.sr||99))).slice(0,3):[];
   const cov=partyCoverage(sel); /* 073-C */
-  box.innerHTML=`<b>${sel.map(m=>m.ko).join(' · ')}</b> <button type="button" class="pk-reset" id="party-copy" onclick="copyParty()">파티 복사</button> <button type="button" class="pk-reset" id="party-share" onclick="copyPartyLink()">공유 링크 복사</button> <button type="button" class="pk-reset" onclick="clearParty()">파티 비우기</button><br>타입 구성: ${types.map(typeChip).join(' ')}<br>`+(danger.length?`⚠ 공통 약점: ${danger.map(([t,n])=>`${t} ${n}마리`).join(' · ')} — 이 타입을 받아낼 포켓몬을 고려하세요.`:'✅ 2마리 이상 겹치는 공통 약점이 없습니다.')
+  box.innerHTML=`<b>${sel.map(m=>m.ko).join(' · ')}</b> <button type="button" class="pk-reset" id="party-copy" onclick="copyParty()">파티 복사</button> <button type="button" class="pk-reset" id="party-share" onclick="copyPartyLink()">공유 링크 복사</button> <button type="button" class="pk-reset" id="party-share-text" onclick="copyPartyShare()">공유 문구 복사</button> <button type="button" class="pk-reset" onclick="clearParty()">파티 비우기</button><br>타입 구성: ${types.map(typeChip).join(' ')}<br>`+(danger.length?`⚠ 공통 약점: ${danger.map(([t,n])=>`${t} ${n}마리`).join(' · ')} — 이 타입을 받아낼 포켓몬을 고려하세요.`:'✅ 2마리 이상 겹치는 공통 약점이 없습니다.')
     +`<div class="party-extra"><span>받아낼 수 있는 타입 — 반감 ${resist.length}종${immune.length?' · 무효 '+immune.map(typeChip).join(' '):''}</span>`
     +`<span class="party-cover"><span class="lb">공격 커버리지(자속 기준)</span> ×2로 찌르는 타입 <b>${cov.covered.length} / ${TYPES.length}</b>${cov.uncovered.length?' · 못 찌르는 타입 '+cov.uncovered.map(typeChip).join(' '):' · 전 타입 커버'}</span>` /* 073-C */
     +`<span class="speed-order">스피드 순서: ${speedOrder.map(m=>`${m.ko} <b>${m.s[5]}</b>`).join(' → ')}</span>`
     +(suggest.length&&sel.length<6?`<span class="party-suggest">보완 후보(공통 약점을 반감·무효로 받음): ${suggest.map(m=>`<button type="button" onclick="addToParty('${m.k}')">＋ ${m.ko}</button>`).join('')}</span>`:'')
+    +`<span class="party-matrix" aria-label="공격 타입별 팀 약점">${partyMatrix(sel).map(r=>`<span class="pm">${typeChip(r.atk)} 약점 ${r.weak}마리${r.x4?' (×4 '+r.x4+')':''} · 반감 ${r.resist} · 무효 ${r.immune}${r.weak>=2&&!r.resist&&!r.immune?' <span class="bad">받을 곳 없음</span>':''}</span>`).join('')||'<span>약점 타입이 없습니다.</span>'}</span>`
+    +'<span class="party-share-note">공유 링크·문구에는 포켓몬 이름과 타입만 담깁니다.</span>'
     +'</div>';
 }
 function statTotal(m){return m.s.reduce((a,v)=>a+v,0);}
@@ -1412,6 +1444,10 @@ function renderCalc() {
     return `<div class="tt ${cls}"><span class="lbl">${t}</span><span class="mul">${multiLabel(v)}</span></div>`;
   }).join('');
 
+  /* M1-D: 독립 페이지에서도 그대로 쓸 배율 그룹 목록(새 URL 없음) */
+  const bkEl=document.getElementById('calc-buckets');
+  if(bkEl)bkEl.innerHTML=[[4,'×4 약점'],[2,'×2 약점'],[1,'×1 보통'],[0.5,'×½ 반감'],[0.25,'×¼ 반감'],[0,'×0 무효']]
+    .map(([v,lb])=>`<div class="bk"><b>${lb}</b>${buckets[v].length?buckets[v].map(typeChip).join(' '):'<span class="none">없음</span>'}</div>`).join('');
   const weak = [...buckets[4], ...buckets[2]];
   document.getElementById('weak-line').innerHTML = weak.length
     ? weak.map(t => `<span class="tt ${m[t] === 4 ? 'hit4' : 'hit2'}" style="padding:5px 9px"><span class="lbl" style="display:inline;font-size:12px">${t}</span> <b class="mul" style="display:inline;font-size:12px">${multiLabel(m[t])}</b></span>`).join('')
