@@ -6,91 +6,19 @@
    전부 이 파일에서 한 번만 정합니다.
    ========================================================================== */
 
-/* 076-A 통합 디자인 토큰 — 단일 출처. 이 파일은 base.html 페이지와 독립 허브가
-   모두 로드하므로 토큰은 여기에만 정의합니다(style.css·허브 인라인은 소비/별칭만).
-   다크가 :root 기본값이고 라이트는 html[data-theme="light"]에서 색 토큰만 뒤집습니다.
-   기본 테마 선택은 페이지가 정합니다: 홈=다크 고정, 서브/허브=라이트 기본+토글.
-   theme-color 메타도 같은 값(--nx-bg)을 씁니다: 다크 #0b0d12 · 라이트 #f7f8fa. */
 :root {
-  color-scheme: dark;
-  /* 레이아웃 */
-  --nx-shell: 1200px;      /* 본문·헤더 공통 최대 폭 */
+  --nx-shell: 1180px;      /* 본문·헤더 공통 최대 폭 */
   --nx-gutter: 36px;       /* 좌우 여백 */
-  --nx-header-h: 64px;     /* 상단 바 높이(홈 슬림 헤더만 56px) */
+  --nx-header-h: 64px;     /* 상단 바 높이 */
   --nx-tabbar-h: 46px;     /* 서브탭 바 높이 */
   --nx-rail: 340px;        /* 오른쪽 고정 패널 폭 */
-  --nx-gap: 20px;          /* 컬럼·카드 사이 간격 */
-  --nx-touch: 44px;        /* 최소 터치 영역 */
-  /* 반경 */
-  --nx-radius-xs: 6px;
-  --nx-radius-sm: 12px;
-  --nx-radius: 16px;
-  --nx-radius-lg: 20px;
-  --nx-radius-pill: 999px;
-  /* 여백(4px 배수) */
-  --nx-space-1: 4px;  --nx-space-2: 8px;  --nx-space-3: 12px; --nx-space-4: 16px;
-  --nx-space-5: 20px; --nx-space-6: 24px; --nx-space-8: 32px; --nx-space-10: 40px;
-  /* 타이포 */
-  --nx-font: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo",
-    "Noto Sans KR", "Noto Sans TC", "Hiragino Sans", "Microsoft YaHei", Roboto, sans-serif;
-  --nx-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
-  --nx-text-xs: 11.5px; --nx-text-sm: 12.5px; --nx-text-md: 13.5px;
-  --nx-text-base: 16px; --nx-text-lg: 18px; --nx-text-xl: 22px;
-  --nx-leading-tight: 1.24; --nx-leading: 1.6; --nx-leading-loose: 1.7;
-  --nx-weight-normal: 400; --nx-weight-semibold: 600;
-  --nx-weight-bold: 700; --nx-weight-extrabold: 800;
-  /* 색 — 다크(홈 팔레트와 동일) */
-  --nx-bg: #0b0d12;
-  --nx-bg-soft: #0e1119;
-  --nx-surface: #131722;
-  --nx-surface-2: #171c29;
-  --nx-surface-3: #1d2334;
-  --nx-border: rgba(255, 255, 255, 0.08);
-  --nx-border-strong: rgba(255, 255, 255, 0.16);
-  --nx-border-solid: #22283a;
-  --nx-border-strong-solid: #2c3450;
-  --nx-text: #f1f5f9;
-  --nx-muted: #94a3b8;
-  --nx-muted-2: #8a95ad;
-  --nx-accent: #ff2e63;
-  --nx-accent-soft: color-mix(in srgb, var(--nx-accent) 14%, transparent);
-  /* 의미색(배지·상태) — 공식/확정=ok · 보도=info · 미발표/미확인=mute(점선) · 예정/샘플=warn */
-  --nx-ok: #34d399;    --nx-ok-soft: rgba(52, 211, 153, 0.12);
-  --nx-info: #4cc9f0;  --nx-info-soft: rgba(76, 201, 240, 0.12);
-  --nx-warn: #ffd166;  --nx-warn-soft: rgba(255, 209, 102, 0.12);
-  --nx-violet: #a78bfa; --nx-violet-soft: rgba(167, 139, 250, 0.12);
-  --nx-danger: #ff6b8a; --nx-danger-soft: rgba(255, 46, 99, 0.14);
-  /* 배지 공통 치수 */
-  --nx-badge-font: var(--nx-text-xs);
-  --nx-badge-pad: 2px 9px;
-  --nx-badge-radius: var(--nx-radius-pill);
-  --nx-focus-ring: 2px solid var(--nx-accent);
+  --nx-gap: 16px;          /* 컬럼·카드 사이 간격 */
+  --nx-radius: 14px;
+  --nx-radius-sm: 10px;
 
   /* 페이지 쪽 토큰 이름이 달라도 같은 값을 쓰도록 맞춥니다. */
   --radius: var(--nx-radius);
   --radius-sm: var(--nx-radius-sm);
-}
-html[data-theme="light"] {
-  color-scheme: light;
-  --nx-bg: #f7f8fa;
-  --nx-bg-soft: #eef0f4;
-  --nx-surface: #ffffff;
-  --nx-surface-2: #f4f6f9;
-  --nx-surface-3: #e8ecf2;
-  --nx-border: rgba(15, 23, 42, 0.08);
-  --nx-border-strong: rgba(15, 23, 42, 0.16);
-  --nx-border-solid: #dde3ec;
-  --nx-border-strong-solid: #c3ccd9;
-  --nx-text: #1a2233;
-  --nx-muted: #55606e;
-  --nx-muted-2: #5f6b7a;
-  --nx-accent: #c9184a;
-  --nx-accent-soft: color-mix(in srgb, var(--nx-accent) 10%, transparent);
-  --nx-ok: #047857;    --nx-ok-soft: rgba(4, 120, 87, 0.10);
-  --nx-info: #0369a1;  --nx-info-soft: rgba(3, 105, 161, 0.10);
-  --nx-warn: #92400e;  --nx-warn-soft: rgba(146, 64, 14, 0.10);
-  --nx-violet: #7c3aed; --nx-violet-soft: rgba(124, 58, 237, 0.10);
-  --nx-danger: #be123c; --nx-danger-soft: rgba(190, 18, 60, 0.10);
 }
 
 /* ---------------------------------------------------------------- 공통 셸 */
@@ -128,9 +56,9 @@ html[data-theme="light"] {
 }
 
 /* 브랜드 — 모든 페이지에서 왼쪽 같은 자리, 같은 크기.
-   마크는 글자가 아니라 NEXA 독자 심볼(/assets/img/nexa-mark.svg)입니다.
+   076: A안 「프리즘 넥서스」 가로 로고(/assets/img/brand/nexa-logo-light.png · nexa-logo-dark.png)를 씁니다.
    site/extra/ 독립 허브에도 build.py 가 같은 <img> 마크업을 넣습니다. */
-.nx-brand { display: inline-flex; align-items: center; gap: 8px; flex: none; width: 208px; min-width: 0; }
+.nx-brand { display: inline-flex; align-items: center; gap: 8px; flex: none; width: 244px; min-width: 0; }
 .nx-brand-mark {
   display: grid; place-items: center;
   width: 28px; height: 28px; border-radius: 8px;
@@ -140,6 +68,28 @@ html[data-theme="light"] {
   transition: transform 0.24s cubic-bezier(0.2, 0.7, 0.2, 1), filter 0.24s ease;
 }
 .nx-brand-mark img { width: 100%; height: 100%; display: block; border-radius: inherit; }
+/* 076: A안 「프리즘 넥서스」 가로 로고 — data-theme 에 따라 어두운/밝은 배경용 이미지를 고릅니다.
+   기본(속성 없음)은 다크 테마, html[data-theme="light"] 가 라이트 테마입니다. */
+.nx-brand-logo { display: none; height: 28px; width: auto; max-width: none; flex: none; object-fit: contain; }
+.nx-brand-logo--dark { display: block; }
+html[data-theme="light"] .nx-brand-logo--dark { display: none; }
+html[data-theme="light"] .nx-brand-logo--light { display: block; }
+html[data-theme="dark"] .nx-brand-logo--dark { display: block; }
+html[data-theme="dark"] .nx-brand-logo--light { display: none; }
+/* 가로 로고에 이미 워드마크(NEXA)가 들어 있어 글자 <span> 은 겹쳐 쓰지 않습니다. */
+.nx-brand-logo + .nx-brand-site { display: none; }
+@media (max-width: 560px) {
+  /* 좁은 화면 — 로고를 26px 로 줄여 헤더 가로 넘침을 막습니다. */
+  .nx-brand-logo { height: 26px; }
+}
+@media (max-width: 480px) {
+  /* 좁은 폰 — 가로 로고의 왼쪽 심볼(프리즘 N)만 잘라 보여 줘 검색창·헤더 버튼 자리를 지킵니다. */
+  .nx-brand-logo { width: 27px; object-fit: cover; object-position: left center; }
+}
+@media (max-width: 380px) {
+  /* 360px 급 초소형 — 1px 도 넘치지 않도록 심볼 칸을 한 칸 더 좁힙니다. */
+  .nx-brand-logo { width: 26px; }
+}
 .nx-brand:hover .nx-brand-mark { transform: translateY(-1px) scale(1.04); filter: drop-shadow(0 4px 12px rgba(255, 61, 110, 0.3)); }
 .nx-brand-site {
   font-size: 11.5px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase;
@@ -482,7 +432,8 @@ body[data-page="hub"] .nx-top:not(.is-scrolled) .nx-search-btn { display: none; 
 .nx-kpis b { font-size: 20px; font-weight: 800; color: var(--gold-2, var(--accent)); font-variant-numeric: tabular-nums; }
 .nx-kpis span { font-size: 11.5px; color: var(--text-3, var(--muted-2)); }
 @media (max-width: 900px) {
-  .nx-strip-inner { grid-template-columns: 1fr; gap: 14px; }
+  /* 086-A: 1fr 의 최소값 auto(min-content) 로 빵부스러기 한 줄 고정이 컬럼을 넓히지 않도록 minmax(0, 1fr). */
+  .nx-strip-inner { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   .nx-strip h1 { font-size: 22px; }
 }
 
@@ -567,23 +518,14 @@ body[data-page="hub"] .nx-top:not(.is-scrolled) .nx-search-btn { display: none; 
 /* 태그·배지 */
 .nx-tag {
   display: inline-flex; align-items: center; gap: 4px;
-  padding: var(--nx-badge-pad); border-radius: var(--nx-badge-radius);
-  border: 1px solid var(--line, var(--border));
+  padding: 1px 7px; border-radius: 999px; border: 1px solid var(--line, var(--border));
   background: rgba(255, 255, 255, .04); color: var(--text-2, var(--muted));
-  font-size: var(--nx-badge-font); font-weight: var(--nx-weight-bold);
-  line-height: 1.7; white-space: nowrap;
+  font-size: 11.5px; font-weight: 700; line-height: 1.7; white-space: nowrap;
 }
 .nx-tag--accent { color: var(--gold-2, var(--accent)); border-color: var(--line-2, var(--border-strong)); background: var(--gold-soft, var(--accent-soft)); }
-/* 076-A 의미 배지: 공식/확정=ok · 보도=info · 미발표/미확인=mute 점선 · 예정/대기=warn.
-   .badge(style.css)와 같은 토큰을 쓰므로 두 클래스 계열이 같은 색으로 보입니다. */
-.nx-tag--ok, .nx-tag--official, .nx-tag--confirmed {
-  color: var(--nx-ok); border-color: color-mix(in srgb, var(--nx-ok) 42%, transparent); background: var(--nx-ok-soft); }
-.nx-tag--reported, .nx-tag--info {
-  color: var(--nx-info); border-color: color-mix(in srgb, var(--nx-info) 42%, transparent); background: var(--nx-info-soft); }
-.nx-tag--wait, .nx-tag--upcoming, .nx-tag--sample {
-  color: var(--nx-warn); border-color: color-mix(in srgb, var(--nx-warn) 42%, transparent); background: var(--nx-warn-soft); }
-.nx-tag--mute, .nx-tag--unannounced, .nx-tag--unconfirmed {
-  color: var(--nx-muted-2); border-style: dashed; background: transparent; }
+.nx-tag--ok { color: #6ee7b7; border-color: rgba(110, 231, 183, .3); background: rgba(110, 231, 183, .1); }
+.nx-tag--wait { color: #fbbf24; border-color: rgba(251, 191, 36, .28); background: rgba(251, 191, 36, .1); }
+.nx-tag--mute { color: var(--text-3, var(--muted-2)); }
 .nx-tag-row { display: flex; flex-wrap: wrap; gap: 4px; }
 
 /* 키-값 목록 */
@@ -671,9 +613,13 @@ body[data-page="hub"] .nx-top:not(.is-scrolled) .nx-search-btn { display: none; 
 /* 047-A 확대: main.content 허브(LoL·포켓몬)는 flex gap 이 없어 위 간격을 직접 줍니다.
    nx-main 허브는 gap 이 이미 있어 적용하지 않습니다. */
 .content > .prerender-summary { margin-top: var(--nx-gap, 16px); }
-.nx-crumb { display: flex; flex-wrap: wrap; gap: 6px; font-size: 11.5px; color: var(--text-3, var(--muted-2)); margin-bottom: 8px; }
+/* 086-A 빵부스러기: 12px 하한 + 구분자(/)·텍스트 수직 중앙 정렬.
+   045-B 터치 하한으로 링크(a)만 44px 이 되면 flex 기본 stretch 탓에 링크 글자만
+   12px 아래로 떠 두 줄처럼 보이던 문제(084-B P0-3)를 align-items:center 로 고칩니다. */
+.nx-crumb { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; line-height: 1.4; color: var(--text-3, var(--muted-2)); margin-bottom: 8px; }
 .nx-crumb a { color: inherit; }
 .nx-crumb a:hover { color: var(--text, #e9edf7); }
+.nx-crumb span[aria-hidden="true"] { flex: none; }
 .nx-crumb span[aria-current] { color: var(--text-2, var(--muted)); }
 .nx-strip-art { display: flex; gap: 6px; }
 .nx-strip-art li {
@@ -800,7 +746,7 @@ body[data-page="hub"] .nx-top:not(.is-scrolled) .nx-search-btn { display: none; 
 .nx-mega-btn:focus-visible,
 .nx-lang a:focus-visible,
 .nx-games a:focus-visible {
-  outline: 2px solid var(--gold, var(--accent));
+  outline: 2px solid var(--nx-prism-ring, #38BDF8);
   outline-offset: 2px;
 }
 
@@ -853,7 +799,7 @@ body[data-page="hub"] .nx-top:not(.is-scrolled) .nx-search-btn { display: none; 
 
 /* 045-B 공통 UX: 터치 영역·가독성·대비·포커스 (감사 notes-b 적용) */
 :where(a, button, input, select, textarea, [tabindex]):focus-visible {
-  outline: 2px solid var(--gold, var(--accent));
+  outline: 2px solid var(--nx-prism-ring, #38BDF8);
   outline-offset: 2px;
 }
 .nx-skip:focus { min-height: 44px; display: inline-flex; align-items: center; }
@@ -891,11 +837,11 @@ body[data-page="hub"] .nx-top:not(.is-scrolled) .nx-search-btn { display: none; 
 .nx-tab[aria-selected="true"] small, .nx-seg button[aria-selected="true"] small { color: inherit; }
 .nx-genretabs { max-width: 100%; overflow-x: auto; scrollbar-width: none;
   mask-image: linear-gradient(90deg, #000 92%, transparent); }
-html[data-theme="light"] .nx-tag--wait { color: var(--nx-warn); }
+html[data-theme="light"] .nx-tag--wait { color: #b45309; }
 /* 056-C 밝은 테마 대비: ok 태그는 다크용 #6ee7b7(흰 배경 1.52) → #047857(5.48, 틴트 위 5.25).
    태그·표 경계는 alpha .08~.14(대비 1.18~1.35)라 밝은 배경에서 안 보여 .28(1.86)로 상향
    (장식 구분선이라 비텍스트 3:1 대상은 아님 — 강제 시 alpha .47 필요). */
-html[data-theme="light"] .nx-tag--ok { color: var(--nx-ok); }
+html[data-theme="light"] .nx-tag--ok { color: #047857; }
 html[data-theme="light"] .nx-tag { border-color: color-mix(in srgb, var(--text, #0f172a) 28%, transparent); }
 html[data-theme="light"] .nx-table th,
 html[data-theme="light"] .nx-table td { border-top-color: color-mix(in srgb, var(--text, #0f172a) 28%, transparent); }
@@ -956,6 +902,10 @@ pre { max-width: 100%; overflow-x: auto; }
     font-size: 16px !important;
   }
 }
+/* 079: 모바일 390px 터치 타깃 마감 — 헤더 브랜드 링크·링크형 nx-reset(a) 도 44px 이상으로. */
+@media (pointer: coarse), (max-width: 640px) {
+  a.nx-brand, a.nx-reset { display: inline-flex; align-items: center; min-height: 44px; }
+}
 @media (max-width: 640px) {
   /* 390px 가로 넘침 최종 가드. clip 은 스크롤 컨테이너를 만들지 않아 sticky 헤더를 깨지 않습니다.
      표 내부 가로 스크롤(.nx-table-wrap 등)은 그대로 동작합니다. */
@@ -969,14 +919,33 @@ pre { max-width: 100%; overflow-x: auto; }
    다크·라이트·게임별 테마에서 모두 같은 구조로 보입니다.
    ========================================================================== */
 :root {
-  /* 076-A: 셸·간격·반경은 파일 맨 위 토큰 블록이 단일 출처(여기 중복 정의 제거) */
+  color-scheme: dark;
+  --nx-shell: 1200px;
+  --nx-gap: 20px;
+  --nx-radius: 16px;
+  --nx-radius-sm: 12px;
   --nx-shadow-card: 0 1px 0 rgba(255, 255, 255, .04) inset, 0 14px 34px -22px rgba(0, 0, 0, .65);
   --nx-shadow-lift: 0 1px 0 rgba(255, 255, 255, .05) inset, 0 18px 38px -20px rgba(0, 0, 0, .7);
+  /* 080: 076 A안 「프리즘 넥서스」 로고 팔레트 — 시안 · 블루 · 바이올렛을
+     공용 브랜드 포인트(포커스 링·활성 필터·주요 CTA)로만 절제해 씁니다. */
+  --nx-prism-cyan: #38BDF8;      /* 다크 배경 대비 9.6:1 */
+  --nx-prism-blue: #3B82F6;
+  --nx-prism-violet: #818CF8;
+  --nx-prism-ring: #38BDF8;
+  --nx-prism-ink: #7DD3FC;       /* 프리즘 틴트 위 소형 글자 — 5.3:1 이상 */
+  --nx-prism-grad: linear-gradient(90deg, #38BDF8 0%, #3B82F6 52%, #818CF8 100%);
 }
 html[data-theme="light"] {
   color-scheme: light;
   --nx-shadow-card: 0 1px 2px rgba(15, 23, 42, .04), 0 12px 28px -20px rgba(15, 23, 42, .16);
   --nx-shadow-lift: 0 2px 4px rgba(15, 23, 42, .05), 0 18px 36px -20px rgba(15, 23, 42, .2);
+  /* 080: 라이트 배경(흰색·#f5faf8)과 프리즘 틴트 위에서도 WCAG AA 대비를 지키는 짙은 프리즘 값 */
+  --nx-prism-cyan: #0C4A6E;      /* 흰 배경 9.5:1 · 프리즘 틴트 위 5.9:1 */
+  --nx-prism-blue: #1D4ED8;      /* 흰 배경 6.7:1 */
+  --nx-prism-violet: #4F46E5;    /* 흰 배경 6.3:1 */
+  --nx-prism-ring: #0369A1;      /* 포커스 링(비텍스트) 흰 배경 5.9:1 */
+  --nx-prism-ink: #0C4A6E;       /* 프리즘 틴트 위 소형 글자 — 5.9:1 */
+  --nx-prism-grad: linear-gradient(90deg, #0284C7 0%, #2563EB 52%, #6366F1 100%);
 }
 ::selection { background: color-mix(in srgb, var(--gold, var(--accent, #888)) 38%, transparent); }
 
@@ -1254,10 +1223,12 @@ html[data-theme="light"] .nx-mega-mine-item:hover {
 html[data-theme="light"] .nx-tag { background: var(--panel-2, #f4f6f9); }
 html[data-theme="light"] .nx-meter-bar { background: rgba(15, 23, 42, 0.1); }
 
-/* --- 2) 글 벽 줄이기: 소개·사전렌더 요약은 두 줄까지만 (DOM 그대로) --- */
+/* --- 2) 글 벽 줄이기: 소개·사전렌더 요약은 세 줄까지만 (DOM 그대로) ---
+   086-A: 모바일 1줄 강제 말줄임으로 첫 문장이 잘리던 것(084-B P0-3/C1)을
+   최대 3줄 자연 노출로 완화 — 2줄이면 끝나는 문장은 그대로 온전히 보입니다. */
 .nx-lede {
   display: -webkit-box;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
   max-width: 52ch;
@@ -1294,8 +1265,15 @@ html[data-theme="light"] .nx-meter-bar { background: rgba(15, 23, 42, 0.1); }
   .nx-ch { padding: 13px 15px; }
   .nx-cb { padding: 14px 15px; }
   .nx-tile { padding: 13px 14px; }
-  .nx-lede { -webkit-line-clamp: 1; }
+  .nx-lede { -webkit-line-clamp: 3; }
   .nx-comments-desc { display: none; }
+  /* 086-A 모바일 빵부스러기: 한 줄 고정, 넘치면 현재 페이지만 말줄임.
+     g6-crumb(GTA 6)는 자체 규칙(gta6-hub.css)을 유지하도록 제외합니다. */
+  .nx-crumb:not(.g6-crumb) { flex-wrap: nowrap; min-width: 0; }
+  .nx-crumb:not(.g6-crumb) > a { flex: none; white-space: nowrap; }
+  .nx-crumb:not(.g6-crumb) > span[aria-current] {
+    min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
   .foot, .gi-foot, .sr-foot, .wu-foot, .sitefoot { padding-top: 24px; padding-bottom: 32px; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1332,8 +1310,8 @@ html[data-theme="light"] .nx-meter-bar { background: rgba(15, 23, 42, 0.1); }
 .nx-note-more summary:hover { color: var(--text-2, var(--muted)); }
 .nx-note-more > p { margin-top: 2px; }
 /* 상태 태그 파스텔 글자(흰 배경 1.52/1.67) → 밝은 테마에서만 AA */
-html[data-theme="light"] .nx-tag--ok { color: var(--nx-ok); }
-html[data-theme="light"] .nx-tag--wait { color: var(--nx-warn); }
+html[data-theme="light"] .nx-tag--ok { color: #047857; }
+html[data-theme="light"] .nx-tag--wait { color: #92400e; }
 
 /* ===== 063-B 허브 공통 밝은 심플 후속 =====
    060 공통 레이어 뒤에도 호버 면(rgba(255,255,255,.04~.06))은 밝은 배경에서
@@ -1512,73 +1490,378 @@ html[data-theme="light"] .sr-face {
 }
 
 /* ==========================================================================
-   Sprint1 B — 공통 Header / 모바일 Drawer / 언어전환 / Footer 계약
-   토큰 값은 재정의하지 않습니다(A 담당). 기존 CSS 변수만 사용합니다.
-   계약:
-   - 헤더: header.nx-top[data-nx-header] > .nx-top-inner > 브랜드 + nav + .nx-utils
-     (.nx-utils 순서 기준: 검색/데이터 칩 · 테마 · 언어 전환 · 메뉴 토글)
-   - 언어 전환: .nx-lang[data-nx-lang] 하나, 버튼·메뉴 항목 터치 44px
-   - 드로어: 1100px 이하에서 .nx-games 가 토글(data-nx-nav-toggle)로 열리고
-     항목 터치 44px. 홈(nh-top)도 같은 드로어를 쓰되 데스크톱에선 숨깁니다.
-   - 푸터: footer.nx-footer[data-nx-footer], 정책 링크 5종 보장
-     (본체는 .footer-policy-links, 독립 허브 누락분은 .nx-footer-policy 로 보충)
+   081 — 게임 허브 프리즘 UI 통일 + 공략·가이드 상세 읽기 UX
+   076 A안 「프리즘 넥서스」 팔레트(--nx-prism-cyan/blue/violet/ring/grad)를
+   허브 공통 헤더·활성 탭·주요 CTA(바로 교환 ↗)·포커스 링에만 절제해 반영합니다.
+   게임별 고유 강조색(--gold)과 레이아웃은 그대로 둡니다.
    ========================================================================== */
-.nx-lang-btn { min-width: 44px; justify-content: center; }
-.nx-search-btn { min-height: 44px; }
-.nx-games.is-open { overscroll-behavior: contain; }
 
-/* 홈 슬림 헤더: 드로어 본체는 데스크톱에서 숨기고 토글 순서만 맞춥니다 */
-.nh-top .nx-games { display: none; }
-.nh-top .nx-nav-toggle { order: 5; }
-@media (max-width: 1100px) {
-  .nh-top .nx-games.is-open {
-    display: flex;
-    top: var(--nx-header-h);
-    background: var(--bg, #08090f);
+/* ---------------------------------------------------------------- 허브 프리즘 */
+/* 상단 헤더 1px 프리즘 액센트 라인 (076 A안 팔레트) */
+html[data-nxs-game] .nx-top { position: sticky; }
+html[data-nxs-game] .nx-top::after {
+  content: "";
+  position: absolute; left: 0; right: 0; bottom: -1px; height: 1px;
+  background: linear-gradient(90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--nx-prism-cyan, #38BDF8) 52%, transparent) 18%,
+    color-mix(in srgb, var(--nx-prism-blue, #3B82F6) 36%, transparent) 52%,
+    color-mix(in srgb, var(--nx-prism-violet, #818CF8) 52%, transparent) 82%,
+    transparent 100%);
+  pointer-events: none;
+}
+
+/* 활성 탭 — 게임 색 채움은 유지하고 프리즘 시안 하단 라인·블루 보더만 얹음 */
+html[data-nxs-game] .nx-tab[aria-current="page"],
+html[data-nxs-game] .nx-tab[aria-selected="true"],
+html[data-nxs-game] .nx-tab.is-active {
+  border-color: color-mix(in srgb, var(--nx-prism-blue, #3B82F6) 55%, var(--line-2, transparent));
+  box-shadow: inset 0 -2px 0 var(--nx-prism-cyan, #38BDF8);
+}
+
+/* 주요 CTA — ‘바로 교환 ↗’ · ‘복사 후 열기’ 딥링크에 프리즘 엣지 */
+html[data-nxs-game] :is(.gi-redeem, .sr-redeem, .wu-redeem, .coupon-redeem, .sp-redeem, [data-coupon-redeem]) {
+  border-color: color-mix(in srgb, var(--nx-prism-blue, #3B82F6) 58%, var(--line-2, transparent));
+  background: linear-gradient(160deg,
+    color-mix(in srgb, var(--nx-prism-blue, #3B82F6) 20%, var(--panel, #fff)) 0%,
+    color-mix(in srgb, var(--nx-prism-violet, #818CF8) 13%, var(--panel, #fff)) 100%);
+  box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--nx-prism-cyan, #38BDF8) 82%, transparent);
+  transition: border-color .15s ease, color .15s ease, filter .15s ease;
+}
+html[data-nxs-game] :is(.gi-redeem, .sr-redeem, .wu-redeem, .coupon-redeem, .sp-redeem, [data-coupon-redeem]):hover {
+  border-color: var(--nx-prism-cyan, #38BDF8);
+  filter: brightness(1.04);
+}
+
+/* 키보드 포커스 링 — 게임 페이지 고유 포커스 스타일보다 프리즘 링을 우선 */
+html[data-nxs-game] :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--nx-prism-ring, #38BDF8);
+  outline-offset: 2px;
+}
+
+/* 리딤코드 복사·교환 직후 ‘✓ 복사됨’ 1.5초 시각 피드백 (chrome.js 공용) */
+html[data-nxs-game] :is(.gi-code, .sr-code, .wu-code, .sr-rail-code, button.coupon-code, [data-coupon-copy]).is-copied {
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--nx-prism-blue, #3B82F6) 72%, var(--line-2, transparent));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--nx-prism-cyan, #38BDF8) 42%, transparent),
+    0 10px 20px -14px color-mix(in srgb, var(--nx-prism-blue, #3B82F6) 55%, transparent);
+}
+html[data-nxs-game] :is(.gi-code, .sr-code, .wu-code).is-copied :is(.gi-code-badge, .sr-code-badge, .wu-code-badge),
+html[data-nxs-game] .sr-rail-code.is-copied span,
+html[data-nxs-game] button.coupon-code.is-copied .coupon-copy {
+  color: var(--nx-prism-ink, #7DD3FC);
+  border-color: var(--nx-prism-cyan, #38BDF8);
+  background: color-mix(in srgb, var(--nx-prism-blue, #3B82F6) 16%, transparent);
+}
+html[data-nxs-game] :is(.gi-redeem, .sr-redeem, .wu-redeem, .coupon-redeem, .sp-redeem, [data-coupon-redeem]).is-copied {
+  border-color: var(--nx-prism-cyan, #38BDF8);
+  color: var(--nx-prism-ink, #7DD3FC);
+}
+
+/* 390px 모바일 — 허브 탭이 잘리지 않고 한 줄에 들어오도록 압축 (라벨 유지, 작은 보조숫자만 접음) */
+@media (max-width: 640px) {
+  html[data-nxs-game] .nx-tabs { flex: 1 1 auto; gap: 3px; }
+  html[data-nxs-game] .nx-tab {
+    flex: 1 1 auto; justify-content: center;
+    padding: 7px 5px; font-size: 12px; gap: 2px;
+  }
+  html[data-nxs-game] .nx-tab small,
+  html[data-nxs-game] .nx-tab em { display: none; }
+
+  /* 리딤코드는 끝이 잘리지 않게 줄바꿈 허용 (복사할 코드가 화면에서 잘리면 안 됨) */
+  html[data-nxs-game] :is(.gi-code-main b, .sr-code-main b, .wu-code-main b) {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    overflow-wrap: anywhere;
+    word-break: break-all;
+    font-size: 13.5px;
+    letter-spacing: .02em;
+  }
+
+  /* 44px 미만 주요 컨트롤 최소 보정 */
+  html[data-nxs-game] :is(.gi-qa, .sr-qa, .wu-qa) { min-width: 44px; }
+  html[data-nxs-game] .sr-hero-face { min-width: 44px; }
+}
+
+/* 실버 팰리스는 탭이 7개라 좁은 폰에서 두 줄 탭으로 한 줄에 모두 담습니다 (잘리는 탭 0). */
+@media (max-width: 640px) {
+  html[data-nxs-game="silver-palace"] .nx-tab {
+    white-space: normal; text-align: center;
+    font-size: 11.5px; line-height: 1.25; padding: 5px 3px;
   }
 }
-@media (max-width: 760px) {
-  /* 좁은 홈 헤더는 [로고][검색][언어][토글]만 남깁니다.
-     핵심 메뉴 3개는 드로어 안 바로가기(.nx-quick)로 같은 목적지에 닿습니다. */
-  .nh-top .nh-nav { display: none; }
+
+/* 실버 팰리스 로스터 카드의 작은 아이콘 버튼(파티 + · 보유) — 보이는 알약은 작게,
+   44×44px 터치 영역은 넓게 확보합니다. */
+@media (max-width: 520px) {
+  html[data-nxs-game] .db-add,
+  html[data-nxs-game] .db-own {
+    width: 44px; min-width: 44px; height: 44px; padding: 0;
+    justify-content: center;
+    border-color: transparent; background: transparent;
+  }
+  html[data-nxs-game] .db-add::before,
+  html[data-nxs-game] .db-own::before {
+    content: "";
+    position: absolute; left: 50%; top: 50%;
+    width: 26px; height: 26px; transform: translate(-50%, -50%);
+    border-radius: 999px;
+    border: 1px solid var(--line-2);
+    background: color-mix(in srgb, var(--surface-2, var(--panel-2)) 92%, transparent);
+    pointer-events: none;
+  }
+  html[data-nxs-game] .db-add > *,
+  html[data-nxs-game] .db-own > * { position: relative; z-index: 1; }
+  html[data-nxs-game] .db-add { top: 1px; right: 2px; }
+  html[data-nxs-game] .db-own { bottom: 1px; right: 2px; }
+  html[data-nxs-game] .db-add.is-in::before { border-color: var(--gold-line); background: var(--gold-soft); }
+  html[data-nxs-game] .db-own.is-owned::before { border-color: rgba(67, 214, 163, .45); background: var(--emerald-soft); }
+  html[data-nxs-game] .db-card-top { padding-right: 24px; }
+  html[data-nxs-game] .db-card { padding-bottom: 38px; }
 }
 
-/* 공통 푸터 정책 링크 — 터치 44px, 기존 토큰 색만 사용 */
-.nx-footer-policy ul {
-  list-style: none; display: flex; flex-wrap: wrap; gap: 4px 18px;
-  margin: 14px 0 0; padding: 0;
+/* ---------------------------------------------------------------- 공략·가이드 읽기 UX */
+/* 상단 2px 미세 프리즘 읽기 진행률 바 (app.js 가 guide 페이지에만 삽입) */
+.nx-read-progress {
+  position: fixed; top: 0; left: 0; right: 0;
+  height: 2px; z-index: 130;
+  pointer-events: none;
+  background: transparent;
 }
-.nx-footer-policy a,
-.footer-policy-links a {
+.nx-read-progress > i {
+  display: block; width: 100%; height: 100%;
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  background: var(--nx-prism-grad, linear-gradient(90deg, #38BDF8 0%, #3B82F6 52%, #818CF8 100%));
+  box-shadow: 0 0 8px color-mix(in srgb, var(--nx-prism-cyan, #38BDF8) 55%, transparent);
+  transition: transform .08s linear;
+  will-change: transform;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nx-read-progress > i { transition: none; }
+}
+
+/* 슬림 ‘맨 위로 ↑’ — 44×44px 터치 타깃, 480px 이상 내려갔을 때만 등장 */
+.nx-back-top {
+  position: fixed;
+  right: calc(14px + env(safe-area-inset-right, 0px));
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  z-index: 70;
+  width: 44px; height: 44px;
+  display: grid; place-items: center;
+  border-radius: 14px;
+  border: 1px solid var(--line-2, var(--border-strong, rgba(148, 163, 184, .4)));
+  background: color-mix(in srgb, var(--panel, #131722) 90%, transparent);
+  color: var(--text, #f1f5f9);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 22px -16px rgba(0, 0, 0, .45);
+  cursor: pointer;
+  transition: transform .16s ease, border-color .16s ease, color .16s ease, box-shadow .16s ease;
+}
+.nx-back-top[hidden] { display: none; }
+.nx-back-top svg { width: 16px; height: 16px; display: block; }
+.nx-back-top:hover {
+  border-color: var(--nx-prism-cyan, #38BDF8);
+  color: var(--nx-prism-ink, #7DD3FC);
+  transform: translateY(-2px);
+}
+.nx-back-top:focus-visible {
+  outline: 2px solid var(--nx-prism-ring, #38BDF8);
+  outline-offset: 2px;
+}
+html[data-theme="light"] .nx-back-top {
+  border-color: color-mix(in srgb, var(--nx-prism-blue, #1D4ED8) 24%, var(--border-strong, rgba(15, 23, 42, .16)));
+  background: color-mix(in srgb, #ffffff 92%, transparent);
+  color: #0f172a;
+  box-shadow: 0 8px 22px -14px rgba(15, 23, 42, .28);
+}
+/* 하단 한 손 이동 바(#of-dock)가 있는 모바일 화면에서는 독 위로 안전 오프셋 */
+@media (max-width: 899px) {
+  body.has-of-dock .nx-back-top,
+  body:has(#of-dock) .nx-back-top {
+    bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nx-back-top { transition: none; }
+  .nx-back-top:hover { transform: none; }
+}
+
+/* 본문 안 넓은 표·코드블록은 페이지를 밀지 않고 자체 가로 스크롤 */
+.prose .table-wrap,
+.guide-body .table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+.prose pre,
+.guide-body pre {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+.prose code,
+.guide-body code { overflow-wrap: anywhere; }
+
+/* 가이드 본문 타이포그래피·제목 여백 미세 정돈 (과한 변경 없음) */
+.guide-body.prose p,
+.guide-body.prose ul,
+.guide-body.prose ol { line-height: 1.78; }
+.guide-body.prose h3 { margin: 1.35rem 0 .45rem; line-height: 1.4; }
+.guide-section h2 { line-height: 1.32; }
+
+@media (max-width: 620px) {
+  /* 좁은 화면에서 표를 73px씩 찌그러뜨리지 않고 자체 가로 스크롤로 읽게 합니다. */
+  .prose .table-wrap { overflow-x: auto; }
+  .prose table.data {
+    min-width: 0; width: 100%;
+    table-layout: auto;
+    font-size: .82rem;
+  }
+  .prose table.data th,
+  .prose table.data td { padding: .55rem .55rem; word-break: keep-all; overflow-wrap: anywhere; }
+  .prose table.data th { white-space: nowrap; }
+  /* 열이 4개 이상인 넓은 표는 열마다 최소 폭을 확보해 자체 가로 스크롤로 읽게 합니다. */
+  .prose table.data:has(thead th:nth-child(4)) { min-width: 480px; }
+  .prose table.data:has(thead th:nth-child(5)) { min-width: 560px; }
+  .prose table.data:has(thead th:nth-child(6)) { min-width: 620px; }
+  .guide-head { margin-bottom: 1.35rem; }
+  .guide-head h1 { line-height: 1.28; }
+  .guide-layout { gap: 1.1rem; }
+  .guide-section + .guide-section { margin-top: 1.6rem; padding-top: 1.6rem; }
+  .guide-section h2 { margin-bottom: .75rem; scroll-margin-top: 118px; }
+}
+
+/* ==========================================================================
+   082 — 접근성 마감 · 가이드 목록 390px · 도구 보조 텍스트 대비
+   ========================================================================== */
+
+/* 본문 바로가기(skip link) — 밝은 테마는 짙은 시안 배경 + 흰 글자(9.5:1),
+   다크 테마·홈은 시안 배경 + 짙은 글자(9.6:1). 포커스 전에도 44px 높이. */
+.nx-skip {
   display: inline-flex; align-items: center; min-height: 44px;
+  background: var(--nx-prism-cyan, #38BDF8); color: #0B0D12;
 }
-.nx-footer-policy a {
-  font-size: 12.5px; font-weight: 650;
-  color: var(--text-2, var(--muted));
-  text-decoration: none;
-}
-.nx-footer-policy a:hover { color: var(--gold-2, var(--accent)); }
+html[data-theme="light"] .nx-skip { color: #ffffff; }
 
-/* ===== 076-D 게임 허브 배너 제목 잘림·플랫폼 칩 =====
-   900px 이하에서 .nx-strip-inner 가 grid-template-columns:1fr 이라
-   컬럼 최소폭이 min-content(칩 줄·긴 eyebrow)로 잡혀 뷰포트보다 넓어지고,
-   body overflow-x:clip 에 오른쪽이 잘려 제목까지 잘려 보였습니다.
-   minmax(0,1fr) 로 0에서 출발시키고, 칩 줄은 어느 폭에서든 줄바꿈해
-   제목 컬럼을 밀어내지 않게 합니다. (360~1440 전 폭) */
-.nx-strip-inner > div { min-width: 0; }
-.nx-strip h1 {
-  word-break: keep-all;
-  overflow-wrap: break-word;
-  text-wrap: balance;
+/* 댓글 안내 링크('GitHub에서 토론 열기') — 밝은 테마 대비 3.34:1 → 9:1 이상으로 */
+.nx-comments-foot a { font-weight: 700; }
+html[data-theme="light"] .nx-comments-foot a { color: var(--nx-prism-ink, #0C4A6E); }
+html:not([data-theme="light"]) .nx-comments-foot a { color: var(--nx-prism-ink, #7DD3FC); }
+
+/* 검색 입력 플레이스홀더 — 브라우저 기본 회색(#757575) 대신 페이지 보조 텍스트 토큰으로
+   (다크 오버레이 3.69:1 · 다크 MY 4.13:1 → 4.5:1 이상) */
+.quick-search input[type="search"]::placeholder { color: var(--text-3, #5f6b7a); opacity: 1; }
+.my-launch input::placeholder { color: var(--text-3, #5f6b7a); opacity: 1; }
+
+@media (pointer: coarse), (max-width: 640px) {
+  /* 가이드 목록 상단 게임·도구 링크(guide-stats) 44px 터치 타깃 */
+  .guide-stats a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; }
+  .guide-stats li { align-items: center; }
+  /* 댓글 안내 링크도 44px 터치 타깃 */
+  .nx-comments-foot a { display: inline-flex; align-items: center; min-height: 44px; }
+  /* 푸터 게임 링크 가로 스크롤이 페이지 폭을 밀지 않게(가이드·404 등 390px 오버플로 0) */
+  .footer-games-wrap { min-width: 0; }
+  .footer-games { min-width: 0; flex: 1 1 100%; }
 }
-.nx-eyebrow { max-width: 100%; overflow-wrap: break-word; }
-/* 칩이 6개(카운트다운+플랫폼 5)면 한 줄 폭이 제목 컬럼을 눌러 제목이
-   좁게 접힙니다. 420px에서 줄바꿈해 제목 폭을 지킵니다(칩 4개 이하는 한 줄 유지). */
-.nx-strip-art { flex-wrap: wrap; justify-content: flex-end; max-width: 420px; }
-@media (max-width: 900px) {
-  .nx-strip-inner { grid-template-columns: minmax(0, 1fr); }
-  .nx-strip-art { justify-content: flex-start; }
+/* 가이드 목록 카드 390px — 뱃지·분량 정렬과 긴 제목 줄바꿈 마감 */
+.guide-card { min-width: 0; }
+.guide-card-top { min-width: 0; }
+.guide-card-top .guide-game { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.guide-card-top .guide-min { flex: none; }
+.guide-card-title { overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+  .guide-grid { gap: 0.8rem; }
+  .guide-card { padding: 0.95rem 1rem; }
+  .guide-card-top { gap: 0.5rem; }
 }
 
-/* 076 통합: 탭 터치 타깃 44px */
-.nx-tab { min-height: 44px; align-items: center; }
+/* ==========================================================================
+   083 — 검색 오버레이 키보드 하이라이트 · 390px 터치 마감 · 가이드 상세 코드 복사 ·
+        하단 관련 링크 44px
+   ========================================================================== */
+
+/* 검색 오버레이에서 ArrowUp/ArrowDown 으로 고른 행 — 시안 프리즘 엣지로 또렷하게.
+   body[data-page] 로 허브 다크 오버라이드(body[data-page="hub"] .quick-result.is-active)
+   보다 특이도를 높여 두 테마 모두에서 같은 프리즘 강조를 유지합니다. */
+body[data-page] .search-overlay .quick-result.is-active {
+  background: color-mix(in srgb, var(--nx-prism-ring, #38BDF8) 14%, var(--surface-2, #f4f6f9));
+  border-color: var(--nx-prism-ring, #38BDF8);
+  box-shadow: inset 3px 0 0 var(--nx-prism-ring, #38BDF8),
+    0 0 0 2px color-mix(in srgb, var(--nx-prism-ring, #38BDF8) 30%, transparent);
+}
+body[data-page] .search-overlay .quick-result.is-active .quick-result-arrow {
+  color: var(--nx-prism-ring, #38BDF8);
+}
+
+/* 390px 검색 오버레이 — 최근 검색 개별 삭제(×)·고정 핀·추천/최근 칩 44px 터치 영역.
+   칩 글자가 길어도 페이지/패널 밖으로 넘치지 않게 줄바꿈을 허용합니다. */
+@media (max-width: 640px) {
+  .search-overlay .quick-search-panel { max-width: 100%; overflow-x: hidden; }
+  .search-overlay .quick-chips-row { max-width: 100%; }
+  .search-overlay .quick-chips-clear { min-height: 44px; }
+  .search-overlay .quick-chip { min-height: 44px; }
+  .search-overlay .quick-chip-wrap { max-width: 100%; min-width: 0; }
+  .search-overlay .quick-chip-wrap .quick-chip {
+    min-width: 0; flex: 0 1 auto; white-space: normal; overflow-wrap: anywhere; text-align: left;
+  }
+  .search-overlay .quick-chip-pin,
+  .search-overlay .quick-chip-remove {
+    flex: none; min-width: 44px; min-height: 44px; padding: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+}
+
+/* 가이드·공략 상세(.prose) 코드 블록 — 1클릭 복사 버튼(083 chrome.js 주입).
+   버튼이 코드 첫 줄을 가리지 않도록 pre 위쪽에 버튼 높이만큼 여백을 둡니다. */
+.prose pre,
+.guide-body pre {
+  margin: 1rem 0;
+  padding: 0.95rem 1rem;
+  border-radius: 12px;
+  border: 1px solid var(--border, rgba(148, 163, 184, .28));
+  background: var(--surface-2, #f4f6f9);
+  color: var(--text, #1a2233);
+  font-family: var(--mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.82rem;
+  line-height: 1.65;
+  tab-size: 2;
+}
+.code-copy-wrap { position: relative; max-width: 100%; min-width: 0; }
+.code-copy-wrap > pre { padding-top: 2.9rem; }
+.code-copy-btn {
+  position: absolute; top: 8px; right: 8px; z-index: 2;
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 36px; padding: 0 0.8rem; border-radius: 999px;
+  font: inherit; font-size: 0.76rem; font-weight: 800; line-height: 1;
+  color: var(--nx-prism-ink, #0C4A6E);
+  background: color-mix(in srgb, var(--nx-prism-ring, #38BDF8) 12%, var(--surface, #ffffff));
+  border: 1px solid color-mix(in srgb, var(--nx-prism-ring, #38BDF8) 55%, var(--border-strong, rgba(148, 163, 184, .4)));
+  cursor: pointer;
+  transition: border-color .15s ease, background-color .15s ease, color .15s ease;
+}
+.code-copy-btn:hover { border-color: var(--nx-prism-ring, #38BDF8); }
+.code-copy-btn:focus-visible { outline: 2px solid var(--nx-prism-ring, #38BDF8); outline-offset: 2px; }
+.code-copy-btn.is-copied {
+  color: var(--nx-prism-ink, #0C4A6E);
+  background: color-mix(in srgb, var(--nx-prism-ring, #38BDF8) 20%, var(--surface, #ffffff));
+  border-color: var(--nx-prism-ring, #38BDF8);
+}
+@media (max-width: 640px), (pointer: coarse) {
+  .code-copy-wrap > pre { padding-top: 3.9rem; }
+  .code-copy-btn { min-height: 44px; padding: 0 0.95rem; }
+}
+
+/* 가이드 상세 하단 — 이어 읽을 가이드 목록·관련 허브 링크·출처·목차 44px 터치 영역 */
+@media (pointer: coarse), (max-width: 640px) {
+  .guide-page .guide-stats { flex-wrap: wrap; row-gap: 0.35rem; }
+  .guide-page .guide-stats li { min-width: 0; }
+  .guide-page .guide-stats a,
+  .guide-page .guide-toc a,
+  .guide-page .guide-sources .src-link { display: inline-flex; align-items: center; min-height: 44px; }
+  .guide-page .guide-toc a { width: 100%; }
+  .guide-page .guide-card { min-height: 44px; }
+}

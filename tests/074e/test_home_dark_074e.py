@@ -92,10 +92,8 @@ app_js = (ROOT / "site" / "static" / "js" / "app.js").read_text(encoding="utf-8"
 check("app.js theme fixed + slash focus", "data-theme-fixed" in app_js and ".nh-top [data-search-input]" in app_js)
 
 css = (ROOT / "site" / "static" / "css" / "nexa-home-dark.css").read_text(encoding="utf-8")
-# 076-A: 홈 다크 색은 nexa-chrome.css --nx-* 토큰 참조로 통일됨
-for token in ("var(--nx-bg)", "var(--nx-surface)", "var(--nx-border-solid)",
-              "var(--nx-text)", "var(--nx-muted)"):
-    check(f"home-dark css token {token}", token in css)
+for color in ("#0B0D12", "#131722", "#22283A", "#F1F5F9", "#94A3B8"):
+    check(f"home-dark css token {color}", color in css)
 for size, unit in re.findall(r"font-size\s*:\s*([0-9.]+)(px|rem)", css):
     px = float(size) * (16 if unit == "rem" else 1)
     check(f"home-dark css font floor {size}{unit}", px >= 11.5)

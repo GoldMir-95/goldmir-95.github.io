@@ -1,13 +1,100 @@
 # CHANGELOG — NEXA 릴리스 이력
 
-## 2026-12-22 · 076 Sprint1 디자인 시스템·공통 크롬 통일 (A~E 통합)
+## 2026-12-23 · 084-A GTA 6 허브 전면 정리 — 중복 정보 제거 · 4칸 스펙 · 모바일 1열
 
-- A 토큰: nexa-chrome.css --nx-* 단일 출처, 다크 팔레트 홈 #0b0d12 통일, theme-color 동기화(홈 다크/서브 라이트, 토글 시 메타 갱신, manifest 다크), 의미 배지 통일(공식/확정·보도·미발표 점선·예정), DESIGN.md 갱신.
-- B 공통 크롬: 언어 전환 단일 소스(lang_switch_wrap, 독립 허브 14종 빌드 주입으로 /lol/ 포함), 홈 모바일 드로어, 푸터 정책 링크 5종 전 페이지 보장, 터치 44px. 통합 시 허브 검색 진입 링크(홈 ?q= 딥링크)도 주입.
-- C 홈 버그: 맨 위로 버튼 가이드 날짜 가림 수정, 14카드 flex-wrap 그리드로 빈칸 제거, 즐겨찾기 ★ 터치 44×44(my/feed/codes/calendar 연동 유지).
-- D ananta 제목 잘림 수정 + Android 플랫폼 칩 누락 수정, /lol/ 빠른 이동 칩 스크롤 힌트(페이드+›).
-- E 전수 감사 회귀 테스트 tests/076(88) + 076b/076c/076d. 통합 중 터치 미달(quick-result-fav·nh-chip/cta/nav-link/tabs·nx-tab) 44px로, style.css 중복 --gold 제거.
-- URL 라우팅·미검증 수치 변경 없음.
+- 사용자 캡처 피드백("이런화면봐봐 이런거 너무 밤티같잖아 … 핵심정보가 있는지 깔끔하게 정리")에 따라 `/gta-6/` 허브를 고밀도 클린 게이밍 허브로 전면 정리.
+- **중복 정보 제거(`build.py` `gta6_home_body`)**: 상단 KPI 칩(2 플랫폼·$79.99 스탠더드·6 지역·미확인 수집품)·`D+34 출시 후` 스트립·`게임 상태/데이터 상태` 상태 칩·오른쪽 `현재 상태/핵심 정보` 중복 카드를 없애고, 출시일·플랫폼·스탠다드 가격·플레이 형태를 **단일 4칸 스펙 그리드**(데스크톱 4×1 · 모바일 2×2)로 통합. 데이터 기준일은 `공식 발표로 확인된 내용만 담았습니다 · 기준일 2026-12-15` 작은 주석 한 줄로 내림.
+- **상단 '준비 중' 탭 제거**: `subnav()`가 gta-6에서 빈 문자열을 돌려 `게임 홈 · 캐릭터 DB 준비 중 · 피해 계산기 준비 중 · 지도 허브 준비 중` 탭 바를 없앰 → 섹션 탭(`한눈에 | 진행 보드 | 지도·지역 | 출시 정보 | 가이드`) 하나만 남아 시선이 명확.
+- **히어로 정리**: `GTA 6` 타이틀 + 한 줄 부제(`바이스시티 · 제이슨 & 루시아 · 오픈월드 액션`) + 완성된 2문장 설명(말줄임 해제). 어색하게 끊기던 긴 슬로건(`바이스시티, USA. 태양이 가장 밝은 곳의 가장 어두운 면.`) 제거, 브레드크럼 `게임 목록 / GTA 6` 한 줄 고정.
+- **`site/static/css/gta6-hub.css`(신규, GTA 6 홈 전용)**: `body[data-game="gta-6"][data-page="home"]` 범위 한정 — 게임 대표 포인트 바이올렛 1색만 절제(라이트 `#6d28d9` · 다크 `#a78bfa`, 공통 `--accent/--gold` 위임), 연핑크 배경·빨간 글씨·알약 남발 제거. 모바일 ≤640px 카드·에디션 1열 풀폭, ≤760px 스펙 2×2, 문장 말줄임(`-webkit-line-clamp`) 해제, 카드당 상태 배지 1개.
+- **데이터(`data/games/gta-6/home.json`)**: `hero`(subtitle·lede·specs 4칸·footnote `{date}`) 추가, `kpis` 제거. 다른 게임 허브(아난타)·공통 CSS/JS는 그대로.
+- 테스트: 신규 `tests/084/`(정적 50 · Playwright e2e 88, 390×844·1280×800 라이트/다크). build --clean·check_build 오류 0·경고 0·run_js_tests 통과.
+
+## 2026-12-23 · 083 404 헤더 언어 전환 · 검색 오버레이 키보드 · /codes/ 맨 위로 · 공략 코드 복사
+
+- 사용자 요청("이어서 ux, ui 개선할 부분들 더 개선해줘")에 따라 UX/UI 마감(083)을 반영.
+- **404 상단 헤더·검색창 언어 자동 전환(`build.py` `build_404` + `_notfound_localized_chrome`)**: `404.html` 한 파일에 ko·zh-Hant의 헤더(주요 메뉴·통합 검색창 placeholder·힌트·aria-label)·`본문으로 건너뛰기`·푸터·검색 오버레이·맨 위로 버튼을 `<template data-nf-variant="ko|zh-Hant">`로 미리 렌더해 심고, 문서 끝 인라인 스크립트가 `location.pathname`의 `/ko/`·`/zh-hant/`를 보고 defer 스크립트보다 먼저 즉시 바꿔 끼웁니다. `/en/`·`/404.html` 등 나머지 경로는 기존 영문 그대로. 082 404 리디자인(`nf-*`)·3언어 블록·073-F 링크·단일 h1·noindex 보존.
+- **검색 오버레이 키보드 하이라이트(`nexa-chrome.css` 083 블록)**: 오버레이에서 `ArrowUp`/`ArrowDown`으로 고른 결과 행(`.quick-result.is-active`)에 시안 프리즘 엣지(`--nx-prism-ring` 좌측 3px inset + 2px 링 + 14% 프리즘 틴트)를 적용. 라이트·다크·허브 다크 오버라이드 모두 같은 강조.
+- **390px 검색 오버레이 마감**: 최근 검색 개별 삭제 `×`·고정 핀 버튼을 44×44px 터치 영역으로, 최근·추천 칩 44px·긴 검색어 줄바꿈·패널 가로 넘침 0. 빈 결과 추천 칩도 44px 유지.
+- **`/codes/` 슬림 `맨 위로 ↑`(083, `#co-top.codes-top`)**: 480px 이상 스크롤 시 등장하는 44×44 프리즘 버튼을 정적 마크업으로 추가하고 자체 스크롤 스크립트로 동작(chrome.js 중복 주입 방지). 클릭 시 최상단(게임 필터·`다음 미사용`)으로 부드럽게 복귀하고 `#main`으로 포커스. 760px 이하에서 `#toast.is-on`이면 116px, `#co-return.is-on`이면 230px 위로 올라가 토스트·복귀 배너와 겹치지 않음.
+- **공략·가이드 상세 코드 블록 1클릭 복사(`chrome.js` `nx083GuideCodeCopy` + CSS)**: `body[data-page="guide"]`의 `.prose pre`/`.guide-body pre`를 `.code-copy-wrap`로 감싸 우상단에 `복사` 버튼(`aria-label="코드 복사"`, en `Copy`, zh-Hant `複製`) 주입. 클릭 시 `navigator.clipboard.writeText` → 실패 시 textarea+`execCommand` fallback, 버튼이 `✓ 복사됨`으로 1.5초 표시 후 복원. 코드를 가리지 않게 pre 상단 여백(모바일 3.9rem·버튼 44px). MutationObserver로 나중에 추가된 코드 블록도 처리.
+- **가이드 상세 하단 44px 터치·정렬**: `.guide-stats a`·`.guide-toc a`·`.guide-sources .src-link` 44px, `.guide-card` min-height 44px, `guide-stats` 줄바꿈 정리.
+- 테스트: 신규 `tests/083/`(정적·Playwright e2e). 기존 082~074e·034e·`run_js_tests.py` 회귀 통과.
+
+## 2026-12-22 · 082 홈 리딤 뱃지 · 하단 독 프리즘 활성 · 404 리디자인 · 접근성 마감
+
+- 사용자 요청("이어서 ux, ui 개선할 부분들 더 개선해줘")에 따라 UX/UI 마감(082)을 반영.
+- **홈 '리딤 코드' 실시간 뱃지(ko·en·zh-Hant)**: 인기 도구 6개 아래에 전체 폭 `'리딤 코드'` 타일(`nh-tool nh-tool--codes`, `/codes/`)을 추가하고, `NEXA_CODES.summarize(used, now, "all", reported).eligible` 기준 `미사용 N` 작은 프리즘 뱃지(`.nh-tool-badge`)를 표시합니다. 0개면 `모두 사용 완료`(`data-state="zero"`). 홈에서 `nexa-shared-data.js`를 먼저 불러오고 `hub.js` `syncCodesBadge()`가 `storage`(`nexa:codes:used`·`nexa:codes:reportedExpired`)·`pageshow`·`focus`·`visibilitychange` 때 즉시 다시 그립니다.
+- **다크 홈 카드 피드백**: 게임 카드(`.nh-card`)·도구(`.nh-tool`)·가이드(`.nh-guide`)의 hover/focus-visible 보더를 은은한 프리즘(시안/블루)으로 정돈. `#0B0D12` 4섹션 구조와 076 로고·074-E 레이아웃은 그대로.
+- **모바일 하단 이동 바(`#of-dock`)**: 활성 탭(`.is-active` / `aria-current="page"`)에 시안 2px 상단 인디케이터(`--nx-prism-ring`) + 프리즘 잉크 글자(`--nx-prism-ink`)를 적용(높이·배치·5열 그리드 무변경). `/codes/`·`/calendar/`·`/my/`·`/feed/` 보조 텍스트·플레이스홀더 대비를 점검해 낮은 곳(검색 오버레이·MY 런처 플레이스홀더·댓글 안내 링크·skip link)을 4.5:1 이상으로 보정.
+- **404 리디자인**: `404.html`을 A안 NEXA 로고 + `404` + 안내 문구 + 원클릭 복귀 버튼 4개(홈 `/ko/`·리딤 코드 `/codes/`·캘린더 `/calendar/`·MY `/my/`)로 다크 프리즘 톤 정돈. 3개 언어 블록·인기 허브·가이드 링크·`noindex` 유지.
+- **공략·가이드 목록·접근성 마감**: 390px에서 `guide-stats` 게임·도구 링크와 댓글 안내 링크를 44px 터치 타깃으로, 가이드 카드 뱃지/분량 정렬·긴 제목 줄바꿈 가드, 푸터 게임 링크 가로 스크롤이 페이지 폭을 밀지 않게 `min-width: 0` 보정(오버플로 0). `base.html`의 `본문으로 건너뛰기` 링크는 밝은/다크 대비와 44px를 보장하고 주요 버튼 `aria-label` 누락 0 확인.
+- 테스트: 신규 `tests/082/test_home_dock_404_082.py`(정적) · `tests/082/e2e_home_dock_404_082.py` Playwright. 기존 081·080·079·078·077·076·074e·034e·`run_js_tests.py` 회귀 통과.
+
+## 2026-12-22 · 081 게임 허브 프리즘 UI 통일 · 공략·가이드 읽기 UX
+
+- 사용자 요청("이어서 ux, ui 개선할 부분들 더 개선해줘")에 따라 게임 허브와 공략·가이드 상세의 UX/UI를 다듬은 081을 반영.
+- **게임 허브 프리즘 UI 통일(원신·스타레일·명조·실버 팰리스·LoL 등)**: 공용 `nexa-chrome.css`에 081 블록을 추가해 076 A안 프리즘 토큰(`--nx-prism-*`)을 절제해 적용 — 헤더 하단 1px 프리즘 라인, 활성 탭 블루 보더 + 시안 2px 하단 라인(게임 고유 강조색 유지), `바로 교환 ↗` 딥링크에 프리즘 엣지, 키보드 포커스 링을 프리즘 시안으로 통일.
+- **허브 리딤코드 복사·교환 피드백**: 079 `/codes/`의 `is-copied` 패턴을 허브에도 적용 — 코드 버튼(원신·스타레일·명조·실버 팰리스)이나 `바로 교환 ↗` 링크를 누르면 배지/링크가 `✓ 복사됨`으로 바뀌고 1.5초 뒤 원래대로 돌아옵니다(`chrome.js` 위임 처리).
+- **390px 모바일 마감**: 허브 탭이 잘리지 않게 한 줄 압축(작은 보조 숫자는 접고, 7탭 실버 팰리스는 두 줄 탭), 리딤코드가 `…`로 잘리지 않게 줄바꿈 허용, 44px 미만 주요 컨트롤(파티 `+ 파티`, 스타레일 얼굴 버튼, 실버 로스터 `+`/`보유` 아이콘)을 44×44px 터치 영역으로 보정.
+- **공략·가이드 상세 읽기 UX**: 상단 2px 프리즘 읽기 진행률 바(`.nx-read-progress`, fixed·pointer-events none·rAF 스로틀·`scaleX`·reduced-motion 존중), 슬림 `맨 위로 ↑` 버튼(480px 이상 스크롤 시 등장, 44×44px, 모바일 하단 독 `#of-dock` 페이지에서는 `bottom: calc(68px + env(safe-area-inset-bottom))` 안전 오프셋으로 겹침 0). `base.html` 페이지의 기존 맨 위로 임계값을 560→480px로 조정하고 `chrome.js`가 허브에도 같은 슬림 버튼을 주입합니다(기존 `.b069-top` 페이지는 중복 주입 안 함).
+- **모바일 표·코드블록**: `.prose .table-wrap`을 390px에서도 `overflow-x: auto`로 두고, 4열 이상 넓은 표에 열 최소 폭(480/560/620px)을 주어 페이지를 밀지 않고 표 자체가 가로 스크롤되게 함. `pre`/`code`도 자체 가로 스크롤·줄바꿈 안전 규칙 추가, 본문 줄간격·제목 여백 미세 정돈.
+- 테스트: 신규 `tests/081/test_hub_article_081.py`(정적 41) · `tests/081/e2e_hub_article_081.py` Playwright 136(1280×800·390×844). 기존 080·079·078·077·076·074e·034e·`run_js_tests.py` 회귀 통과.
+
+## 2026-12-22 · 080 UX/UI 브랜드 일관성 · 코드센터 위계 · 모바일 마감
+
+- 사용자 요청("이어서 ux, ui 개선할 부분들 더 개선해줘")에 따라 UX/UI 완성도 업그레이드(080)를 반영.
+- **`/my/` ↔ `/codes/` ‘만료됨’ 제보 동기화**: `/my/`가 `NEXA_CODES.loadReportedExpired()`로 `nexa:codes:reportedExpired`를 함께 읽어 미사용 집계·요약·상태별 개수·게임 칩·‘오늘 요약’·‘지금 챙길 우선순위’(임박 코드)·‘오늘 마감 쿠폰’(`nexa-oneflow.js` `todayCoupons`)까지 같은 값으로 계산합니다. `/codes/`에서 `만료됨`을 누르면 다른 탭의 `/my/`에도 `storage` 이벤트로 즉시 반영되고(새로고침 유지), 미사용 수치·목록·칩 숫자가 `/codes/`와 똑같이 줄어듭니다.
+- **프리즘 넥서스 브랜드 토큰(076 A안 로고 팔레트)**: `nexa-chrome.css`에 `--nx-prism-cyan/blue/violet/ring/grad` 공용 토큰을 추가(다크 `#38BDF8·#3B82F6·#818CF8`, 라이트는 AA 대비를 지키는 짙은 값 `#0C4A6E·#1D4ED8·#4F46E5`). 공용 키보드 포커스 링을 프리즘 색으로 통일.
+- **다크 홈(`/ko/·/en/·/zh-hant/`)**: 헤더 하단 1px 프리즘 그라데이션 보더, 활성 카테고리 탭(블루→바이올렛 채움 + 시안 하단 라인), 주요 CTA(`nh-cta`), 검색창 포커스 링, `:focus-visible` 링에 은은히 반영. `#0B0D12` 고밀도 다크 톤·4섹션 구조는 그대로.
+- **`/codes/`**: 상단 `다음 미사용` 바에 2px 프리즘 그라데이션 엣지·모노/`font-variant-numeric` 코드 가독성·44px `바로 교환 ↗` 터치 영역 강화. 카드 위계를 ① 게임·상태·D-day 한 줄(우측 D-day) ② 큰 코드 박스·보상 ③ 만료일·기준일 메타 ④ 하단 `사용 완료`·`만료됨`·`바로 교환 ↗` 액션 줄로 정돈(390px에서 겹침·어색한 줄바꿈 0). 검색/필터 0건이면 `조건에 맞는 코드가 없어요` + `필터 초기화` 1클릭 버튼(게임 칩·검색어·미사용만·★ 즐겨찾기 모두 초기화).
+- **`/calendar/`·`/my/`·`/feed/`**: 핵심 액션(`캘린더 추가 +`·`캘린더 +`, `/my/` 주요 버튼)과 활성 필터 칩/보기 전환(`nexa-oneflow.css` 포함), 카드 hover/focus 피드백을 프리즘 포인트로 통일.
+- **`/feed/` 390px 마감**: 054 블록의 2열 규칙이 069-F 1열 규칙을 덮어 날짜 기둥이 배지·제목과 겹치던 문제를 `@media (max-width:520px)`에서 한 열 카드로 재정렬하고 날짜를 카드 상단 메타 줄로 올렸습니다. 배지 줄 여백·제목/본문 줄간격을 정리하고 게임 배지(`.fd-g`)·허브 링크·출처 링크를 44px 터치 타깃으로 보강.
+- 테스트: 신규 `tests/080/test_uxui_brand_080.py`(정적) · `tests/080/e2e_uxui_brand_080.py` Playwright(1280×800·390×844). 기존 079·078·077·076·074e·034e·064f·`run_js_tests.py` 회귀 통과.
+
+## 2026-12-22 · 079 UX 2차 개선 + ‘만료됨’ 제보·원신 만료 확정
+
+- 사용자 요청("이어서 ux개선할 부분들 더 개선해줘")과 실측 피드백("사용못하는것들 할수있는것들 구분해서 바로바로 반영")을 반영.
+- **원신 만료 확정(2026-12-22 사용자 실측)**: `AZHGG7H2ZQZS`·`2BJ64QRZ7RT8` 을 `site/static/js/nexa-shared-data.js` ACTIVE→EXPIRED(`s:"dead"`, “2026-12-22 사용자 실측 만료 확인”)로 이동하고, 원신 허브 `CODES_OK/CODES_SOFT→CODES_DEAD`·FAQ JSON-LD도 최신화. 활성 42→40(원신 23→21), `/codes/` 활성 목록·다음 미사용 바·미사용 집계·원신 허브 교환 링크에서 빠짐. 사용자가 “이미 사용됨”을 본 13개 코드(`GENSHINGIFT`·`GS73XIABBB`·`GS73XDGELU`·`QYJWFB784MFL`·`YSUQJBOHAYII`·`QYJW92K1DS3X`·`QYJW21ZVV5Z8`·`QYJWQVRI39BE`·`KHTQ9H12ZRJO`·`GS73XANLRT`·`GS73XANALH`·`QIZSPTZEZGVG`·`IVYY6F3FI6ZM`)는 계정당 1회 제한이라 만료 처리하지 않고 활성 유지.
+- **`/codes/` ‘사용 완료(내가 씀)’ vs ‘만료됨(코드 자체가 죽음)’ 분리**: 카드·복귀 배너·교환 토스트에 `만료됨` 버튼 추가. 누르면 브라우저 로컬 `nexa:codes:reportedExpired`(사용 완료 `nexa:codes:used`와 분리)에 저장되어 활성 목록·다음 미사용 바·미사용 수치·칩 카운트에서 즉시 제외되고, 만료 코드 탭의 해당 게임 그룹(자동 펼침) 하단에 `만료됨 · 내가 제보` + `되돌리기` 로 남음. 토스트에는 `되돌리기` 와 함께 코드명이 제목·본문에 자동 입력된 GitHub 이슈 제보 링크(`.../issues/new?title=...&body=...`)를 작게 제공. 공용 데이터에 `reportedKey`·`loadReportedExpired`·`saveReportedExpired` 와 `reportedMap` 을 받는 `splitCodes/summarize/getEligibleCodes/getCodesByStatus/unusedList` 추가.
+- **`/codes/?game=<id>` 딥링크**: `genshin`·`starrail`·`wuwa`·`silver`(별칭 `silver-palace`·`hsr`·`wuthering`)로 접속하면 해당 게임 탭이 선택된 채 열리고(저장된 필터는 덮어쓰지 않음), 게임 칩을 바꾸면 `history.replaceState` 로 `?game=` 을 동기화(전체 선택 시 파라미터 제거, 탭 해시·`#today-*` 흐름 보존). 게임 탭을 고른 상태에서 `다음 미사용` 바가 비던 078 필터 버그도 `x.code` 기준으로 수정.
+- **게임 칩 실시간 ‘미사용’ 뱃지**: 기존 활성 수 `<small>` 은 그대로 두고 별도 `data-unused` 뱃지(`미사용 N`, 사용이 생기면 표시)를 추가. `사용 완료` 체크·교환 토스트 `사용 완료`/`되돌리기` 때 목록을 다시 그리지 않고 즉시 증감.
+- **복사 시각 피드백**: 코드 `복사` 버튼/카드 본문 클릭 시 `✓ 복사됨` + `is-copied` 표시 후 1.5초 뒤 `복사`로 복귀(링크·버튼·체크박스 클릭은 제외).
+- **`/calendar/` 구글 캘린더 1클릭 추가 보강**: `googleLink` 를 `action=TEMPLATE&text=…&dates=…&details=…&location=…`(+ 시각 일정은 `ctz=Asia/Seoul` 마지막) 순서로 정리하고 종일 다일 일정 종료일을 반영. 남은 일정 카드 버튼을 `캘린더 추가 +`(`data-gcal="1"`, 지난 일정 카드는 숨김)로 바꾸고, `다음 일정` 레일 4건에도 `캘린더 +` 링크 추가.
+- **PC 키보드 단축키**: 도구 페이지(`/codes/`·`/my/`·`/feed/`·게임 허브, `chrome.js`)에서 입력 중이 아닐 때 `/` → 보이는 검색창 포커스(값 있으면 선택), 검색창에서 `Esc` → 검색어 지우고 필터 복귀(빈 값이면 포커스 해제). 홈(`/ko/`·`/en/`·`/zh-hant/`)의 `/` 포커스와 `Esc` 2단계는 `search.js` 에서 브라우저 기본 지우기(input 이벤트 재발생)를 `preventDefault` 로 막아 패널이 바로 닫히도록 수정.
+- **모바일 390px 마감**: `/en/` 카테고리 탭의 27px 가로 넘침을 `@media (max-width:420px)` 패딩·간격 미세 조정으로 해결(3언어 탭 넘침 0). `/my/` 바로 이동 런처 칩·링크형 `a.nx-reset`·헤더 `.nx-brand` 를 44px 터치 타깃으로 보강.
+- 테스트: 신규 `tests/079/test_ux_polish_079.py`(정적) · `tests/079/e2e_ux_polish_079.py` Playwright(1280×800·390×844, 오버플로 0·깨진 이미지 0·JS 오류 0). 기존 077·078·076·074e·034e·064f 및 `run_js_tests.py` 회귀 통과.
+
+## 2026-12-22 · 078 UX 종합 개선 (리딤 코드 동선 · 허브 딥링크 · 신뢰·가독성)
+
+- 사용자 요청("이어서 더 ux개선할 부분들 개선해줘")에 따라 체감 효과 큰 UX 개선을 묶어 078 릴리스로 반영.
+- **`/codes/` 다음 미사용 1탭 액션 바**: 상단 `#co-next`가 현재 게임/필터 범위에서 기한이 가장 임박한 미사용 공식 확인 코드를 보여 주고, 클릭 즉시 클립보드 복사 + `?code=` 자동입력 새 탭 + 다음 미사용 코드로 자연스럽게 이동. 미사용이 0개면 `모두 사용 완료!` 표시.
+- **`/codes/` ‘미사용만’ 토글 + 사용 완료 하단 정리**: 기본은 기존처럼 전체 표시, 한 번 누르면 사용 완료(`is-used`) 카드를 숨김(`nexa:codes:unusedonly` 저장). 사용 완료 카드는 정렬에서도 목록 하단으로 내려가고 기존 흐림 스타일 유지.
+- **`/codes/` 공식 교환 복귀 배너**: `바로 교환 ↗` 등으로 새 탭에 다녀와 `visibilitychange`/`focus`/`pageshow`로 돌아오면 `방금 연 {CODE}, 사용 완료할까요?` 슬림 배너(1탭 `사용 완료` / `닫기`)를 띄움(팝업 없음, `sessionStorage`로 새로고침에도 유지).
+- **`/codes/` 모바일 390px**: 필터 칩을 한 줄 가로 스크롤로 바꾸고 칩·토글 터치 타깃을 44px 이상으로 키움. 가로 오버플로 0 확인.
+- **게임 허브 리딤 딥링크**: 원신·스타레일 허브 코드 목록에 `바로 교환 ↗`(`NEXA_CODES.redeemUrl`의 `?code=` 자동입력), 명조 허브에 `복사 후 열기`(웹 교환 페이지 없음 — 가짜 쿼리 없음), 실버 팰리스 쿠폰 카드에 `바로 교환 ↗` 추가(만료 시 `applyCouponExpiry`가 숨김). 네 허브가 공용 `nexa-shared-data.js`를 읽어 같은 URL 규칙을 재사용.
+- **`/calendar/` 신뢰·가독성**: `다음 일정`을 `nextActionMs`(진행 중이면 종료, 시작 전이면 시작) 오름차순으로 정렬해 진행 중 다일 일정의 `종료 D-9`가 임박한 `D-1` 일정보다 앞서지 않게 수정. 단일 시점 일정은 유형 명사(`만료/마감/종료/시작 D-n`, `오늘 …`)로 표기(기존 `종료 D-n` 호환 유지). 기간 필터 `기간→앞으로`, `전체→남은 일정`, 중복 `전체` 안내 제거, `전체 게임`·`지난 일정 포함` 명시, 메타 설명 게임 8종 최신화.
+- **`/my/` 집계 기준·점검 시각**: 접힌 상세 안에만 있던 `#codes-helper` 집계 기준 1줄을 항상 노출하고, 하드코딩된 `2026-12-17 09:20`을 `NEXA_CODES.verifiedAt`(2026-12-21 16:00 KST) 동적 렌더로 교체.
+- **`/about/` 3언어 최신화**: 게임 14개 타이틀(정식 출시 11 · 출시 예정 3), 게임별 허브와 공통 도구 4종(리딤 코드·게임 캘린더·업데이트 피드·MY NEXA), 리딤 코드 5상태 같은 현재 운영 기준으로 `ko/en/zh-hant` 소개 글 갱신.
+- 신규 테스트: `tests/078/test_ux_polish_078.py`(정적 55) · `tests/078/e2e_ux_polish_078.py` Playwright 77(1280×800·390×844, 오버플로 0·깨진 이미지 0·JS 오류 0). 기존 077·076·074-E 회귀와 run_js_tests 전체 통과.
+
+## 2026-12-22 · 077 리딤코드 원클릭 자동입력 딥링크 (공식 교환 편의성)
+
+- 사용자 요청("복사 누르는 게 아니라 리딤 확인만 누르면 되도록")에 따라 `/codes/` 리딤 카드의 ‘공식 교환’을 **원클릭 자동입력**으로 개편.
+- **자동입력 지원(실제 페이지로 확인)**: 원신 `genshin.hoyoverse.com/ko/gift?code=…` · 스타레일 `hsr.hoyoverse.com/gift?code=…` · 실버 팰리스 `silverpalace.elementagames.com/special/gift/?code=…` — 카드 링크 `href` 자체에 `?code=<encodeURIComponent(code)>` 를 넣어 새 탭이 코드가 채워진 교환 페이지로 바로 열림. 라벨은 `바로 교환 ↗`(툴팁에 자동 입력 안내).
+- **미지원(게임 내 입력)**: 명조·포켓몬 챔피언스는 웹 교환 페이지가 없어 가짜 쿼리를 붙이지 않고, 기존 `게임 내 입력` 링크를 유지하면서 클릭 시 클립보드에 코드를 복사.
+- **클릭 동시 복사 + 1클릭 완료 토스트**: 공식 교환 클릭 순간 `navigator.clipboard.writeText` 로 코드를 조용히 복사(실패해도 링크 이동은 막지 않음)하고, 하단 토스트에 `✓ 사용 완료` / `되돌리기` 버튼을 띄워 체크박스를 찾지 않아도 1클릭으로 기록. 토스트는 기존 체크박스와 같은 저장 키(`nexa:codes:used`)·집계·`NexaSync` 경로를 그대로 사용.
+- **스타레일 링크 버그 수정**: 기존 `https://hsr.hoyoverse.com/ko/gift` 는 `/ko-kr/gift` → 404. 언어 경로 없는 `https://hsr.hoyoverse.com/gift` 로 교정(입력 방법·교환처 레일·FAQ·공용 데이터). 원신은 `/ko|/en|/zh-tw/gift` 모두 `?code=` 자동입력 확인, `/zh-hant/gift` 는 존재하지 않음.
+- 공용 데이터: `nexa-shared-data.js` `GAMES[*].redeemCodeParam`(지원 여부) + `NEXA_CODES.redeemUrl(game, code)` 추가. `/codes/` 문구는 페이지 `html[lang]` 기준 ko/en/zh-hant 표(현재 코드 센터는 ko 단일 허브).
+- 테스트: `tests/run_js_tests.py` 에 `run_redeem_deeplink_077` 추가, `tests/077/test_redeem_oneclick_077.py`(35) · `tests/077/e2e_redeem_077.py` Playwright 42(1280×800·390×844 오버플로 0·깨진 이미지 0·페이지 오류 0). 스크린샷 `work/deploy-077-shots/codes-ko-1280x800.jpg`·`codes-ko-390x844.jpg`.
+
+## 2026-12-22 · 076 NEXA A안 「프리즘 넥서스」 로고 적용 (헤더·파비콘·앱 아이콘)
+
+- 사용자 승인("응 적용 후 배포")에 따라 확정된 A안 프리즘 넥서스 N 로고 세트를 사이트 전 페이지 헤더·파비콘·앱 아이콘에 적용.
+- **헤더**: `base.html`·`build_extra` 의 글자 N/옛 심볼 → 가로 로고 `assets/img/brand/nexa-logo-light.png`(라이트) · `nexa-logo-dark.png`(다크), 28px(좁은 화면 26px). `html[data-theme]` 로 테마에 맞게 자동 전환. 데스크톱 브랜드 영역 208→244px(롱타이틀 말줄임 해소), 좁은 폰(≤480px)에서는 왼쪽 심볼(프리즘 N)만 잘라 보여 통합 검색창·헤더 버튼 자리 유지 → 360~1440px 전 페이지 가로 오버플로 0.
+- **파비콘·앱 아이콘**: `brand/favicon-32.png` · `favicon-64.png`(둥근 모서리), `apple-touch-icon.png`(180), PWA `icon-192/512/maskable-512`(A안 아이콘 원본에서 재생성, base64 번들 갱신), `manifest.webmanifest` 에 PNG 32/64 등록(SVG 항목 제거). JSON-LD 조직 로고 경로(`apple-touch-icon.png`) 유지. lol 허브의 빈 초상화 자리표시도 새 아이콘.
+- **생성기**: `scripts/make_brand_assets.py` — 원본 3종(가로 다크/라이트·정사각 아이콘)에서 타이트 크롭·투명 변환·리사이즈해 `site/static/img/brand/` 와 번들 3종을 갱신. 옛 심볼(`nexa-mark.svg`·`favicon.svg`)은 기존 링크·내부 용도로만 남김. `make_share_assets.py` 는 OG 카드 전용으로 정리.
+- **검증**: `build.py --clean`, `check_build.py` 오류 0·경고 0(HTML 135), `run_js_tests.py` 전체 통과, `tests/076/test_brand_logo_076.py` 100 통과. Playwright 로컬 스윕 162조합(360·390·430·600·768·820·1024·1280·1440 × 18페이지) 가로 오버플로 0 · 깨진 이미지 0 · 제목 잘림 0.
 
 ## 2026-12-22 · 075 경쟁 브랜드 전면 표기 정리
 

@@ -1315,13 +1315,6 @@
   .b073-nav::-webkit-scrollbar{display:none}
   .b073-nav>span{flex:none;font-size:12px;font-weight:800;color:var(--muted)}
   .b073-nav button,.b073-nav a{flex:none;min-height:44px;display:inline-flex;align-items:center;padding:6px 12px;border:1px solid var(--line-2,var(--line));border-radius:999px;background:var(--panel);color:var(--text);font-size:12.5px;font-weight:700;white-space:nowrap}
-  /* 076-D: 빠른 이동 가로 스크롤 힌트 — 스크롤바가 숨겨져 있어 오른쪽 칩이
-     잘린 것처럼 보이던 문제. 오른쪽 페이드+화살표로 더 있음을 알리고,
-     끝까지 밀면 마지막 칩이 페이드에 가리지 않게 오른쪽 여백을 둡니다. */
-  .b076-quick-wrap{position:relative}
-  .b076-quick-wrap .b073-nav{padding-right:44px;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
-  .b076-quick-wrap::after{content:"›";position:absolute;top:50%;right:0;transform:translateY(-50%);display:flex;align-items:center;justify-content:flex-end;width:56px;height:44px;padding-right:4px;box-sizing:border-box;font-size:20px;font-weight:800;color:var(--muted);background:linear-gradient(90deg,transparent,var(--bg) 62%);pointer-events:none}
-  .b073-nav button,.b073-nav a{min-width:44px;justify-content:center}
   .b073-nav a{color:var(--gold-2);border-color:var(--gold-2)}
   .b073-anchor{scroll-margin-top:118px}
   .b073-chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
@@ -1510,7 +1503,6 @@
     <section class="view" id="view-mayhem" role="tabpanel" aria-labelledby="tab-mayhem">
 
       <!-- 073-B 섹션 빠른 이동: 긴 증바람 탭을 채널처럼 바로 점프 (기존 앵커 재사용) -->
-      <div class="b076-quick-wrap">
       <nav class="b073-nav" data-073b="quick-nav" aria-label="증바람 섹션 빠른 이동">
         <span>빠른 이동</span>
         <button type="button" onclick="d068Jump('d068-anchor-pick')">챔피언 선택</button>
@@ -1525,7 +1517,6 @@
         <button type="button" onclick="d068Jump('b073-anchor-core')">핵심템 역찾기</button>
         <a href="{{BASE}}/tft/">롤토체스 덱 보기 →</a>
       </nav>
-      </div>
 
       <!-- 068-D 첫 화면 핵심 흐름: 선택 → 빌드·증강 → 팀·리롤 -->
       <div class="card" data-068d="flow">
@@ -1591,7 +1582,7 @@
         </div>
         <div class="cmp-top">
           <div class="picker">
-            <img id="pick-img" alt="" width="42" height="42" src="{{BASE}}/assets/img/favicon.svg">
+            <img id="pick-img" alt="" width="42" height="42" src="{{BASE}}/assets/img/brand/favicon-64.png">
             <div class="pm">
               <strong id="pick-name">챔피언을 먼저 고르세요</strong>
               <span class="pick-sub" id="pick-sub">위 목록에서 초상화를 누르면 담깁니다</span>
@@ -3050,7 +3041,7 @@
     img.alt = '';
     img.setAttribute('width', '42');
     img.setAttribute('height', '42');
-    img.src = '{{BASE}}/assets/img/favicon.svg';
+    img.src = '{{BASE}}/assets/img/brand/favicon-64.png';
     picker.insertBefore(img, picker.firstChild);
     return img;
   }
@@ -3077,7 +3068,7 @@
     }
     if (!champ) {
       img.removeAttribute('data-fb');
-      img.src = '{{BASE}}/assets/img/favicon.svg';
+      img.src = '{{BASE}}/assets/img/brand/favicon-64.png';
       img.alt = '';
       label.textContent = '챔피언을 먼저 고르세요';
       if (sub) sub.textContent = '위 목록에서 초상화를 누르면 담깁니다';

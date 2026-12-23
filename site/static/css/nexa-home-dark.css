@@ -1,59 +1,59 @@
 /* ==========================================================================
    NEXA 074-E — 홈(허브) 고밀도 다크 게이밍 UI
-   배경 var(--nx-bg) · 카드 var(--nx-surface) · 1px 보더 var(--nx-border-solid) · 본문 var(--nx-text) · 보조 var(--nx-muted)
+   배경 #0B0D12 · 카드 #131722 · 1px 보더 #22283A · 본문 #F1F5F9 · 보조 #94A3B8
    홈 페이지(page == "hub")에만 로드됩니다. 다른 페이지의 밝은 테마는 그대로입니다.
    구조: 56px 슬림 고정 헤더 + Section 1(게임 허브) · 2(인기 도구 6) · 3(최신 가이드 4)
    ========================================================================== */
 
 html:has(body[data-page="hub"]) {
-  background: var(--nx-bg) !important;
+  background: #0B0D12 !important;
   background-image: none !important;
 }
 
 body[data-page="hub"] {
-  --nh-bg: var(--nx-bg);
-  --nh-surface: var(--nx-surface);
-  --nh-surface-2: var(--nx-surface-2);
-  --nh-surface-3: var(--nx-surface-3);
-  --nh-border: var(--nx-border-solid);
-  --nh-border-strong: var(--nx-border-strong-solid);
-  --nh-text: var(--nx-text);
-  --nh-muted: var(--nx-muted);
+  --nh-bg: #0B0D12;
+  --nh-surface: #131722;
+  --nh-surface-2: #171C29;
+  --nh-surface-3: #1D2334;
+  --nh-border: #22283A;
+  --nh-border-strong: #2C3450;
+  --nh-text: #F1F5F9;
+  --nh-muted: #94A3B8;
 
   /* 공통 토큰을 다크 게이밍 팔레트로 고정 — 검색 패널·모달·푸터도 같은 색을 씁니다. */
-  --bg: var(--nx-bg);
-  --bg-soft: var(--nx-bg);
-  --bg-2: var(--nx-bg);
-  --surface: var(--nx-surface);
-  --surface-2: var(--nx-surface-2);
-  --surface-3: var(--nx-surface-3);
-  --panel: var(--nx-surface);
-  --panel-2: var(--nx-surface-2);
-  --panel-3: var(--nx-surface-3);
-  --border: var(--nx-border-solid);
-  --border-strong: var(--nx-border-strong-solid);
-  --line: var(--nx-border-solid);
-  --line-2: var(--nx-border-strong-solid);
-  --text: var(--nx-text);
-  --text-2: var(--nx-muted);
-  --text-3: var(--nx-muted);
-  --muted: var(--nx-muted);
-  --muted-2: var(--nx-muted);
-  --accent: var(--nx-accent);
+  --bg: #0B0D12;
+  --bg-soft: #0B0D12;
+  --bg-2: #0B0D12;
+  --surface: #131722;
+  --surface-2: #171C29;
+  --surface-3: #1D2334;
+  --panel: #131722;
+  --panel-2: #171C29;
+  --panel-3: #1D2334;
+  --border: #22283A;
+  --border-strong: #2C3450;
+  --line: #22283A;
+  --line-2: #2C3450;
+  --text: #F1F5F9;
+  --text-2: #94A3B8;
+  --text-3: #94A3B8;
+  --muted: #94A3B8;
+  --muted-2: #94A3B8;
+  --accent: #ff2e63;
   --accent-soft: rgba(255, 46, 99, 0.14);
-  --gold: var(--nx-accent);
+  --gold: #ff2e63;
   --gold-2: #ff5c84;
   --gold-soft: rgba(255, 46, 99, 0.14);
   --gold-line: rgba(255, 46, 99, 0.34);
 
   margin: 0;
-  background: var(--nx-bg);
-  color: var(--nx-text);
+  background: #0B0D12;
+  color: #F1F5F9;
   font-size: 14px;
   line-height: 1.5;
 }
 
-body[data-page="hub"] ::selection { background: rgba(255, 46, 99, 0.35); color: var(--nx-text); }
+body[data-page="hub"] ::selection { background: rgba(255, 46, 99, 0.35); color: #F1F5F9; }
 
 /* ---------------------------------------------------------- 56px 슬림 헤더 */
 .nx-top.nh-top {
@@ -63,8 +63,8 @@ body[data-page="hub"] ::selection { background: rgba(255, 46, 99, 0.35); color: 
   z-index: 70;
   height: 56px;
   min-height: 56px;
-  background: color-mix(in srgb, var(--nx-bg) 92%, transparent);
-  border-bottom: 1px solid var(--nx-border-solid);
+  background: rgba(11, 13, 18, 0.92);
+  border-bottom: 1px solid #22283A;
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
 }
@@ -86,12 +86,15 @@ body[data-page="hub"] ::selection { background: rgba(255, 46, 99, 0.35); color: 
 .nh-top .nx-brand-sep,
 .nh-top .nx-brand-title { display: none; }
 .nh-top .nx-brand-site {
-  color: var(--nx-text);
+  color: #F1F5F9;
   font-size: 13px;
   font-weight: 800;
   letter-spacing: 0.14em;
 }
 .nh-top .nx-brand-mark { width: 26px; height: 26px; }
+/* 076: 홈 56px 슬림 헤더의 A안 가로 로고 — 다크 배경(#0B0D12)용 28px. */
+.nh-top .nx-brand-logo { height: 28px; }
+.nh-top .nx-brand-logo + .nx-brand-site { display: none; }
 
 /* 헤더 순서 — [로고] [통합 검색창] [핵심 메뉴 3] [언어] */
 .nh-top .nx-top-inner { display: flex; }
@@ -116,7 +119,7 @@ body[data-page="hub"] ::selection { background: rgba(255, 46, 99, 0.35); color: 
   top: 50%;
   transform: translateY(-50%);
   display: inline-flex;
-  color: var(--nx-muted);
+  color: #94A3B8;
   pointer-events: none;
   font-size: 1rem;
 }
@@ -124,18 +127,18 @@ body[data-page="hub"] ::selection { background: rgba(255, 46, 99, 0.35); color: 
   width: 100%;
   height: 36px;
   padding: 0 62px 0 34px;
-  background: var(--nx-surface);
-  color: var(--nx-text);
-  border: 1px solid var(--nx-border-solid);
+  background: #131722;
+  color: #F1F5F9;
+  border: 1px solid #22283A;
   border-radius: 10px;
   font: inherit;
   font-size: 13px;
   transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
 }
-.nh-top .quick-search input[type="search"]::placeholder { color: var(--nx-muted); opacity: 0.85; }
+.nh-top .quick-search input[type="search"]::placeholder { color: #94A3B8; opacity: 0.85; }
 .nh-top .quick-search input[type="search"]:focus {
   outline: none;
-  border-color: var(--nx-accent);
+  border-color: #ff2e63;
   background: #0F131D;
   box-shadow: 0 0 0 3px rgba(255, 46, 99, 0.16);
 }
@@ -150,9 +153,9 @@ body[data-page="hub"] ::selection { background: rgba(255, 46, 99, 0.35); color: 
   display: inline-grid;
   place-items: center;
   border-radius: 5px;
-  border: 1px solid var(--nx-border-strong-solid);
-  background: var(--nx-surface-3);
-  color: var(--nx-muted);
+  border: 1px solid #2C3450;
+  background: #1D2334;
+  color: #94A3B8;
   font: 600 12px/1 var(--mono, monospace);
   pointer-events: none;
 }
@@ -167,9 +170,9 @@ body[data-page="hub"] ::selection { background: rgba(255, 46, 99, 0.35); color: 
   width: 24px;
   height: 24px;
   border-radius: 6px;
-  border: 1px solid var(--nx-border-strong-solid);
-  background: var(--nx-surface-3);
-  color: var(--nx-muted);
+  border: 1px solid #2C3450;
+  background: #1D2334;
+  color: #94A3B8;
   font-size: 14px;
   line-height: 1;
   cursor: pointer;
@@ -187,8 +190,8 @@ body[data-page="hub"] ::selection { background: rgba(255, 46, 99, 0.35); color: 
   margin-top: 0;
   max-height: min(70vh, 560px);
   padding: 8px;
-  background: var(--nx-surface);
-  border: 1px solid var(--nx-border-solid);
+  background: #131722;
+  border: 1px solid #22283A;
   border-radius: 12px;
   box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.8);
   z-index: 80;
@@ -215,11 +218,11 @@ body[data-page="hub"] ::selection { background: rgba(255, 46, 99, 0.35); color: 
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 44px;
+  height: 36px;
   padding: 0 10px;
   border-radius: 9px;
   border: 1px solid transparent;
-  color: var(--nx-muted);
+  color: #94A3B8;
   font-size: 12.5px;
   font-weight: 650;
   text-decoration: none;
@@ -228,23 +231,23 @@ body[data-page="hub"] ::selection { background: rgba(255, 46, 99, 0.35); color: 
 }
 .nh-nav-link:hover,
 .nh-nav-link:focus-visible {
-  color: var(--nx-text);
-  background: var(--nx-surface);
-  border-color: var(--nx-border-solid);
+  color: #F1F5F9;
+  background: #131722;
+  border-color: #22283A;
 }
 .nh-nav-ic { display: inline-flex; align-items: center; }
 
 .nh-top .nx-utils { gap: 6px; }
 .nh-top .nx-lang { position: relative; flex: none; }
 .nh-top .nx-lang-btn {
-  height: 44px;
-  border-color: var(--nx-border-solid);
-  background: var(--nx-surface);
-  color: var(--nx-muted);
+  height: 34px;
+  border-color: #22283A;
+  background: #131722;
+  color: #94A3B8;
   font-size: 12.5px;
 }
-.nh-top .nx-lang-btn:hover { color: var(--nx-text); border-color: var(--nx-border-strong-solid); }
-.nh-top .nx-lang-menu { background: var(--nx-surface); border: 1px solid var(--nx-border-solid); }
+.nh-top .nx-lang-btn:hover { color: #F1F5F9; border-color: #2C3450; }
+.nh-top .nx-lang-menu { background: #131722; border: 1px solid #22283A; }
 
 @media (max-width: 900px) {
   .nh-nav-link { padding: 0 8px; }
@@ -253,6 +256,7 @@ body[data-page="hub"] ::selection { background: rgba(255, 46, 99, 0.35); color: 
   .nh-top .nx-shell,
   .nh-top .nx-top-inner { gap: 6px; }
   .nh-top .nx-brand-site { display: none; }
+  .nh-top .nx-brand-logo { height: 26px; }
   .nh-top .quick-search { margin-left: 0; max-width: none; }
   .nh-top .quick-search input[type="search"] { padding: 0 34px 0 30px; font-size: 16px; }
   .nh-top .quick-search-icon { left: 9px; }
@@ -266,7 +270,7 @@ body[data-page="hub"] ::selection { background: rgba(255, 46, 99, 0.35); color: 
 @media (max-width: 640px), (pointer: coarse) {
   body[data-page="hub"] .nh-card-link { display: block !important; min-height: 0 !important; }
   body[data-page="hub"] .nh-chip { display: inline-flex; min-height: 0 !important; }
-  body[data-page="hub"] .nh-nav-link { min-height: 44px !important; }
+  body[data-page="hub"] .nh-nav-link { min-height: 34px !important; }
   body[data-page="hub"] .nh-tabs [role="tab"] { min-height: 32px !important; }
 }
 
@@ -291,23 +295,23 @@ body[data-page="hub"] main { display: block; }
 .nh-sec-head h2,
 .nh-sec-head h1 {
   margin: 0;
-  color: var(--nx-text);
+  color: #F1F5F9;
   font-size: 15px;
   font-weight: 800;
   letter-spacing: -0.01em;
 }
 .nh-h1 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
-.nh-h1-a { font-size: 17px; font-weight: 850; color: var(--nx-text); letter-spacing: -0.02em; }
-.nh-h1-b { font-size: 12.5px; font-weight: 600; color: var(--nx-muted); }
-.nh-count { flex: none; font-size: 12px; font-weight: 650; color: var(--nx-muted); }
+.nh-h1-a { font-size: 17px; font-weight: 850; color: #F1F5F9; letter-spacing: -0.02em; }
+.nh-h1-b { font-size: 12.5px; font-weight: 600; color: #94A3B8; }
+.nh-count { flex: none; font-size: 12px; font-weight: 650; color: #94A3B8; }
 .nh-more {
   font-size: 12.5px;
   font-weight: 650;
-  color: var(--nx-muted);
+  color: #94A3B8;
   text-decoration: none;
   white-space: nowrap;
 }
-.nh-more:hover { color: var(--nx-text); }
+.nh-more:hover { color: #F1F5F9; }
 
 /* ------------------------------------------------- Section 1: 게임 허브 */
 .nh-tabs {
@@ -327,9 +331,9 @@ body[data-page="hub"] main { display: block; }
   height: 32px;
   padding: 0 12px;
   border-radius: 999px;
-  border: 1px solid var(--nx-border-solid);
-  background: var(--nx-surface);
-  color: var(--nx-muted);
+  border: 1px solid #22283A;
+  background: #131722;
+  color: #94A3B8;
   font: inherit;
   font-size: 12.5px;
   font-weight: 650;
@@ -338,32 +342,22 @@ body[data-page="hub"] main { display: block; }
   cursor: pointer;
   transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
 }
-.nh-tabs [role="tab"] small { font-size: 12px; font-weight: 700; color: var(--nx-muted); }
-.nh-tabs [role="tab"]:hover { color: var(--nx-text); border-color: var(--nx-border-strong-solid); }
+.nh-tabs [role="tab"] small { font-size: 12px; font-weight: 700; color: #94A3B8; }
+.nh-tabs [role="tab"]:hover { color: #F1F5F9; border-color: #2C3450; }
 .nh-tabs [role="tab"][aria-selected="true"] {
-  color: var(--nx-text);
-  border-color: var(--nx-accent);
+  color: #F1F5F9;
+  border-color: #ff2e63;
   background: #2A1521;
 }
 .nh-tabs [role="tab"][aria-selected="true"] small { color: #ff8aa6; }
 
-/* 076-C: 14개가 4열(4·4·4·2)·3열(3·3·3·3·2) 모두 마지막 줄에 빈칸을 남기던 문제.
-   고정 열 그리드 대신 flex-wrap + flex-grow 로 마지막 줄 카드가 남은 폭을 나눠
-   채웁니다. 장르 필터(6·3·2·3개)나 즐겨찾기 우선 정렬로 보이는 개수가 바뀌어도
-   빈 슬롯이 생기지 않습니다. 기준 폭은 기존 열 수 그대로입니다. */
 .nh-grid {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
 }
-.nh-grid > .nh-card { flex: 1 1 calc(25% - 9px); }
-@media (max-width: 1080px) {
-  .nh-grid > .nh-card { flex-basis: calc(33.333% - 8px); }
-}
-@media (max-width: 760px) {
-  .nh-grid { gap: 10px; }
-  .nh-grid > .nh-card { flex-basis: calc(50% - 5px); }
-}
+@media (max-width: 1080px) { .nh-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 760px) { .nh-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } }
 
 .nh-card {
   position: relative;
@@ -372,8 +366,8 @@ body[data-page="hub"] main { display: block; }
   gap: 7px;
   min-width: 0;
   padding: 0 0 9px;
-  background: var(--nx-surface);
-  border: 1px solid var(--nx-border-solid);
+  background: #131722;
+  border: 1px solid #22283A;
   border-radius: 11px;
   overflow: hidden;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
@@ -381,9 +375,9 @@ body[data-page="hub"] main { display: block; }
 .nh-card:hover,
 .nh-card:focus-within {
   border-color: var(--nh-border-strong);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--nh-accent, var(--nx-accent)) 32%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--nh-accent, #ff2e63) 32%, transparent);
 }
-.nh-card.is-mine { border-color: color-mix(in srgb, var(--nh-accent, var(--nx-accent)) 55%, var(--nx-border-solid)); }
+.nh-card.is-mine { border-color: color-mix(in srgb, var(--nh-accent, #ff2e63) 55%, #22283A); }
 .nh-card[hidden] { display: none; }
 
 .nh-card-link { display: block; text-decoration: none; color: inherit; min-width: 0; }
@@ -392,11 +386,8 @@ body[data-page="hub"] main { display: block; }
   display: block;
   width: 100%;
   aspect-ratio: 16 / 9;
-  /* 076-C: 마지막 줄에서 넓어진 카드의 썸네일이 폭을 따라 과하게 커지지 않게
-     높이를 묶습니다(일반 카드 16:9 높이는 그대로, 넓은 카드만 cover 크롭). */
-  max-height: 190px;
   overflow: hidden;
-  background: linear-gradient(135deg, color-mix(in srgb, var(--nh-accent, var(--nx-accent)) 34%, var(--nx-bg)), var(--nx-bg) 72%);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--nh-accent, #ff2e63) 34%, #0B0D12), #0B0D12 72%);
 }
 .nh-thumb img {
   position: absolute;
@@ -416,12 +407,12 @@ body[data-page="hub"] main { display: block; }
   align-items: flex-end;
   padding: 10px;
   background:
-    radial-gradient(120% 110% at 12% 0%, color-mix(in srgb, var(--nh-accent, var(--nx-accent)) 46%, transparent), transparent 62%),
-    linear-gradient(158deg, #1A2234 0%, var(--nx-bg) 100%);
+    radial-gradient(120% 110% at 12% 0%, color-mix(in srgb, var(--nh-accent, #ff2e63) 46%, transparent), transparent 62%),
+    linear-gradient(158deg, #1A2234 0%, #0B0D12 100%);
 }
 .nh-cover-fallback-name {
   max-width: 100%;
-  color: var(--nx-text);
+  color: #F1F5F9;
   font-size: 17px;
   font-weight: 850;
   letter-spacing: -0.02em;
@@ -434,47 +425,23 @@ body[data-page="hub"] main { display: block; }
   -webkit-box-orient: vertical;
 }
 
-/* ★ 즐겨찾기 — 카드 좌상단. 076-C: 누르는 영역은 44×44px(터치 기준),
-   보이는 원은 ::before 30px 로 기존 위치(좌상단 7px)에 그대로 둡니다.
-   저장 키·토글 동작은 hub.js 의 nexa:favs:v1 그대로이며(my/feed/codes/calendar
-   공용), 여기서는 크기와 상태 가시성만 고칩니다. */
+/* ★ 즐겨찾기 — 카드 좌상단 */
 .nh-card .game-fav {
   position: absolute;
-  top: 0;
-  left: 0;
+  top: 7px;
+  left: 7px;
   right: auto;
   z-index: 4;
-  width: 44px;
-  height: 44px;
-  min-width: 44px;
-  min-height: 44px;
-  border: 0;
-  border-radius: 11px;
-  background: transparent;
-  color: #F1F5F9;
-}
-.nh-card .game-fav::before {
-  content: "";
-  position: absolute;
-  inset: 7px;
+  width: 30px;
+  height: 30px;
   border-radius: 8px;
   border: 1px solid rgba(34, 40, 58, 0.9);
-  background: rgba(11, 13, 18, 0.78);
-  color: var(--nx-muted);
+  background: rgba(11, 13, 18, 0.68);
+  color: #94A3B8;
   backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
 }
-.nh-card .game-fav:hover::before { background: rgba(11, 13, 18, 0.92); }
-.nh-card .game-fav.is-on { color: #ffd166; }
-.nh-card .game-fav.is-on::before {
-  border-color: rgba(255, 209, 102, 0.55);
-  background: rgba(11, 13, 18, 0.88);
-}
-.nh-card .game-fav:focus-visible {
-  outline: 2px solid #ff2e63;
-  outline-offset: -2px;
-}
-.nh-card .game-fav:hover { color: var(--nx-text); background: rgba(11, 13, 18, 0.9); }
+.nh-card .game-fav::before { display: none; }
+.nh-card .game-fav:hover { color: #F1F5F9; background: rgba(11, 13, 18, 0.9); }
 .nh-card .game-fav.is-on { color: #ffd166; border-color: rgba(255, 209, 102, 0.5); }
 
 /* '예정' 뱃지 — 출시 예정 게임만 우측 상단 1개 */
@@ -486,7 +453,7 @@ body[data-page="hub"] main { display: block; }
   padding: 3px 8px;
   border-radius: 999px;
   background: #ffd166;
-  color: var(--nx-bg);
+  color: #0B0D12;
   font-size: 12px;
   font-weight: 800;
   line-height: 1.1;
@@ -496,7 +463,7 @@ body[data-page="hub"] main { display: block; }
 .nh-card-name {
   display: block;
   padding: 8px 10px 0;
-  color: var(--nx-text);
+  color: #F1F5F9;
   font-size: 13.5px;
   font-weight: 750;
   line-height: 1.25;
@@ -520,9 +487,9 @@ body[data-page="hub"] main { display: block; }
   max-width: 100%;
   padding: 3px 7px;
   border-radius: 6px;
-  border: 1px solid var(--nx-border-solid);
-  background: var(--nx-surface-2);
-  color: var(--nx-muted);
+  border: 1px solid #22283A;
+  background: #171C29;
+  color: #94A3B8;
   font-size: 12px;
   font-weight: 600;
   line-height: 1.3;
@@ -534,8 +501,8 @@ body[data-page="hub"] main { display: block; }
 }
 .nh-chip:hover,
 .nh-chip:focus-visible {
-  color: var(--nx-text);
-  border-color: color-mix(in srgb, var(--nh-accent, var(--nx-accent)) 55%, var(--nx-border-solid));
+  color: #F1F5F9;
+  border-color: color-mix(in srgb, var(--nh-accent, #ff2e63) 55%, #22283A);
 }
 .nh-chip .nx-lang-badge {
   flex: none;
@@ -544,8 +511,8 @@ body[data-page="hub"] main { display: block; }
   font-size: 11.5px;
   line-height: 1.4;
   font-weight: 750;
-  border: 1px solid var(--nx-border-strong-solid);
-  color: var(--nx-muted);
+  border: 1px solid #2C3450;
+  color: #94A3B8;
 }
 .nh-chips--cta { padding-top: 1px; }
 .nh-cta {
@@ -555,18 +522,18 @@ body[data-page="hub"] main { display: block; }
   min-height: 28px;
   padding: 0 12px;
   border-radius: 7px;
-  border: 1px solid color-mix(in srgb, var(--nh-accent, var(--nx-accent)) 52%, var(--nx-border-solid));
-  background: color-mix(in srgb, var(--nh-accent, var(--nx-accent)) 16%, var(--nx-surface));
-  color: var(--nx-text);
+  border: 1px solid color-mix(in srgb, var(--nh-accent, #ff2e63) 52%, #22283A);
+  background: color-mix(in srgb, var(--nh-accent, #ff2e63) 16%, #131722);
+  color: #F1F5F9;
   font-size: 12px;
   font-weight: 700;
   text-decoration: none;
   white-space: nowrap;
 }
-.nh-cta:hover { background: color-mix(in srgb, var(--nh-accent, var(--nx-accent)) 28%, var(--nx-surface)); }
+.nh-cta:hover { background: color-mix(in srgb, var(--nh-accent, #ff2e63) 28%, #131722); }
 
 .nh-empty[hidden] { display: none; }
-.nh-empty { margin: 12px 0 0; font-size: 13px; color: var(--nx-muted); }
+.nh-empty { margin: 12px 0 0; font-size: 13px; color: #94A3B8; }
 
 /* ------------------------------------------------- Section 2: 인기 도구 6 */
 .nh-tool-grid {
@@ -581,8 +548,8 @@ body[data-page="hub"] main { display: block; }
   gap: 3px;
   min-width: 0;
   padding: 10px 12px;
-  background: var(--nx-surface);
-  border: 1px solid var(--nx-border-solid);
+  background: #131722;
+  border: 1px solid #22283A;
   border-radius: 10px;
   text-decoration: none;
   color: inherit;
@@ -590,13 +557,13 @@ body[data-page="hub"] main { display: block; }
 }
 .nh-tool:hover,
 .nh-tool:focus-visible {
-  border-color: color-mix(in srgb, var(--nh-accent, var(--nx-accent)) 55%, var(--nx-border-solid));
+  border-color: color-mix(in srgb, var(--nh-accent, #ff2e63) 55%, #22283A);
   background: #161B29;
 }
 .nh-tool-tag {
   font-size: 12px;
   font-weight: 700;
-  color: color-mix(in srgb, var(--nh-accent, var(--nx-accent)) 62%, var(--nx-text));
+  color: color-mix(in srgb, var(--nh-accent, #ff2e63) 62%, #F1F5F9);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -604,7 +571,7 @@ body[data-page="hub"] main { display: block; }
 .nh-tool-title {
   font-size: 13.5px;
   font-weight: 750;
-  color: var(--nx-text);
+  color: #F1F5F9;
   line-height: 1.3;
   white-space: nowrap;
   overflow: hidden;
@@ -612,7 +579,7 @@ body[data-page="hub"] main { display: block; }
 }
 .nh-tool-desc {
   font-size: 12px;
-  color: var(--nx-muted);
+  color: #94A3B8;
   line-height: 1.45;
   display: -webkit-box;
   -webkit-line-clamp: 1;
@@ -636,28 +603,28 @@ body[data-page="hub"] main { display: block; }
   align-items: center;
   gap: 4px 10px;
   padding: 10px 12px;
-  background: var(--nx-surface);
-  border: 1px solid var(--nx-border-solid);
+  background: #131722;
+  border: 1px solid #22283A;
   border-radius: 10px;
   text-decoration: none;
   color: inherit;
   transition: border-color 0.15s ease;
 }
 .nh-guide:hover,
-.nh-guide:focus-visible { border-color: var(--nx-border-strong-solid); }
+.nh-guide:focus-visible { border-color: #2C3450; }
 .nh-guide-tag {
   padding: 2px 8px;
   border-radius: 999px;
-  border: 1px solid var(--nx-border-solid);
-  background: var(--nx-surface-3);
-  color: var(--nx-text);
+  border: 1px solid #22283A;
+  background: #1D2334;
+  color: #F1F5F9;
   font-size: 12px;
   font-weight: 700;
   white-space: nowrap;
 }
 .nh-guide-title {
   min-width: 0;
-  color: var(--nx-text);
+  color: #F1F5F9;
   font-size: 13px;
   font-weight: 650;
   line-height: 1.35;
@@ -667,57 +634,43 @@ body[data-page="hub"] main { display: block; }
   overflow: hidden;
 }
 .nh-guide-date {
-  color: var(--nx-muted);
+  color: #94A3B8;
   font-size: 12px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-/* 076-C: 고정 '맨 위로' 버튼(우하단 16px + 44px)이 마지막(4번째) 가이드
-   날짜를 가리던 문제. 버튼이 본문 폭과 겹치는 너비에서는 마지막 가이드
-   카드만 오른쪽 여백을 버튼 폭만큼 확보해 날짜가 버튼 왼쪽에 오게 합니다.
-   1376px 이상에서는 버튼이 본문(1240px) 밖에 있어 여백이 필요 없습니다. */
-@media (max-width: 1375px) {
-  .nh-guide-list > li:last-child .nh-guide {
-    padding-right: calc(72px + env(safe-area-inset-right, 0px));
-  }
-}
 
 /* ------------------------------------------------------- 검색 패널(공용) */body[data-page="hub"] .quick-search-panel,
 body[data-page="hub"] .search-overlay-panel {
-  background: var(--nx-surface);
-  border-color: var(--nx-border-solid);
-  color: var(--nx-text);
+  background: #131722;
+  border-color: #22283A;
+  color: #F1F5F9;
 }
 body[data-page="hub"] .quick-search-status,
-body[data-page="hub"] .quick-search-empty { color: var(--nx-muted); }
-body[data-page="hub"] .quick-group-head { color: var(--nx-muted); }
+body[data-page="hub"] .quick-search-empty { color: #94A3B8; }
+body[data-page="hub"] .quick-group-head { color: #94A3B8; }
 body[data-page="hub"] .quick-result:hover,
-body[data-page="hub"] .quick-result.is-active { background: var(--nx-surface-3); }
-body[data-page="hub"] .quick-result-badge { border-color: var(--nx-border-solid); color: var(--nx-muted); }
+body[data-page="hub"] .quick-result.is-active { background: #1D2334; }
+body[data-page="hub"] .quick-result-badge { border-color: #22283A; color: #94A3B8; }
 body[data-page="hub"] .quick-chip {
-  border-color: var(--nx-border-solid);
-  background: var(--nx-surface-2);
-  color: var(--nx-muted);
+  border-color: #22283A;
+  background: #171C29;
+  color: #94A3B8;
 }
-body[data-page="hub"] .quick-chip:hover { color: var(--nx-text); border-color: var(--nx-border-strong-solid); }
+body[data-page="hub"] .quick-chip:hover { color: #F1F5F9; border-color: #2C3450; }
 
 /* ------------------------------------------------------------ 푸터 */
 body[data-page="hub"] .site-footer {
-  background: var(--nx-bg);
-  border-top: 1px solid var(--nx-border-solid);
-  color: var(--nx-muted);
+  background: #0B0D12;
+  border-top: 1px solid #22283A;
+  color: #94A3B8;
 }
-body[data-page="hub"] .site-footer a { color: var(--nx-muted); }
-body[data-page="hub"] .site-footer a:hover { color: var(--nx-text); }
+body[data-page="hub"] .site-footer a { color: #94A3B8; }
+body[data-page="hub"] .site-footer a:hover { color: #F1F5F9; }
 body[data-page="hub"] .nx-back-top {
-  /* 076-C: 터치 영역 44×44px 고정 + 노치 기기 안전 영역만큼만 안쪽으로 */
-  width: 44px;
-  height: 44px;
-  right: max(16px, env(safe-area-inset-right));
-  bottom: max(20px, env(safe-area-inset-bottom));
-  background: var(--nx-surface);
-  border-color: var(--nx-border-solid);
-  color: var(--nx-text);
+  background: #131722;
+  border-color: #22283A;
+  color: #F1F5F9;
 }
 
 /* 모션 줄이기 */
@@ -733,6 +686,209 @@ body[data-page="hub"] .nx-back-top {
   .nh-sec-head h2 { font-size: 15px; }
 }
 
-/* 076 통합: 터치 타깃 44px (Sprint1 규칙) */
-.nh-chip, .nh-cta, .nh-nav-link, .nh-tabs [role="tab"] { min-height: 44px; }
-.nh-nav-link { display: inline-flex; align-items: center; }
+/* 079: 390px — 영문 카테고리 탭(Open-world RPG·Strategy · Battle …)이 한 줄에 다 들어오도록 미세 조정.
+   기존 @media(max-width:760px) 값(패딩 8px·11.5px)에서 좁은 폰만 패딩·간격을 더 줄입니다. */
+@media (max-width: 420px) {
+  .nh-tabs { gap: 2px; }
+  .nh-tabs [role="tab"] { padding: 0 5px; gap: 3px; letter-spacing: -0.03em; }
+}
+
+/* ==========================================================================
+   080 — 프리즘 브랜드 포인트
+   076 A안 「프리즘 넥서스」 로고 팔레트(시안 #38BDF8 · 블루 #3B82F6 · 바이올렛 #818CF8)를
+   상단 1px 보더 · 활성 카테고리 탭 · 주요 CTA · 포커스 링에만 은은히 반영합니다.
+   #0B0D12 고밀도 다크 톤과 4섹션 구조는 그대로입니다.
+   ========================================================================== */
+/* 상단 1px 미세 프리즘 액센트 보더 */
+.nx-top.nh-top::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(90deg,
+    rgba(56, 189, 248, 0) 0%,
+    rgba(56, 189, 248, .46) 16%,
+    rgba(59, 130, 246, .30) 50%,
+    rgba(129, 140, 248, .46) 84%,
+    rgba(129, 140, 248, 0) 100%);
+  pointer-events: none;
+}
+
+/* 활성 카테고리 탭 — 블루→바이올렛의 은은한 채움 + 시안 하단 라인 */
+body[data-page="hub"] .nh-tabs [role="tab"][aria-selected="true"] {
+  color: #F1F5F9;
+  border-color: color-mix(in srgb, var(--nx-prism-blue, #3B82F6) 58%, #22283A);
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--nx-prism-blue, #3B82F6) 20%, #131722) 0%,
+    color-mix(in srgb, var(--nx-prism-violet, #818CF8) 13%, #131722) 100%);
+  box-shadow: inset 0 -2px 0 var(--nx-prism-cyan, #38BDF8);
+}
+body[data-page="hub"] .nh-tabs [role="tab"][aria-selected="true"] small { color: var(--nx-prism-cyan, #38BDF8); }
+
+/* 주요 CTA — 프리즘 엣지 */
+body[data-page="hub"] .nh-cta {
+  border-color: color-mix(in srgb, var(--nx-prism-blue, #3B82F6) 58%, #22283A);
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--nx-prism-blue, #3B82F6) 22%, #131722) 0%,
+    color-mix(in srgb, var(--nx-prism-violet, #818CF8) 16%, #131722) 100%);
+  color: #F1F5F9;
+  box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--nx-prism-cyan, #38BDF8) 82%, transparent);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
+}
+body[data-page="hub"] .nh-cta:hover {
+  border-color: var(--nx-prism-cyan, #38BDF8);
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--nx-prism-blue, #3B82F6) 34%, #131722) 0%,
+    color-mix(in srgb, var(--nx-prism-violet, #818CF8) 24%, #131722) 100%);
+  color: #FFFFFF;
+}
+
+/* 검색창 포커스 — 프리즘 링 */
+body[data-page="hub"] .nh-top .quick-search input[type="search"]:focus {
+  border-color: var(--nx-prism-cyan, #38BDF8);
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, .22);
+}
+
+/* 키보드 포커스 링 — 헤더·탭·카드·도구·가이드 */
+body[data-page="hub"] :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--nx-prism-cyan, #38BDF8);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  body[data-page="hub"] .nh-cta { transition: none; }
+}
+
+/* ==========================================================================
+   082 — 홈 카드 프리즘 호버·포커스 + '리딤 코드' 실시간 미사용 뱃지 + 404 리디자인
+   #0B0D12 4섹션 구조(Header + 게임 허브 · 인기 도구 · 최신 가이드)는 그대로입니다.
+   ========================================================================== */
+
+/* ---------------------------------------------------- 카드 호버·포커스 프리즘 보더
+   게임 카드 · 도구 타일 · 가이드 행이 같은 톤으로 반응하도록 은은한 시안/블루 보더만 얹습니다.
+   (게임별 --nh-accent 는 썸네일·칩·태그에 그대로 남습니다.) */
+body[data-page="hub"] .nh-card:hover,
+body[data-page="hub"] .nh-card:focus-within,
+body[data-page="hub"] .nh-tool:hover,
+body[data-page="hub"] .nh-tool:focus-visible,
+body[data-page="hub"] .nh-guide:hover,
+body[data-page="hub"] .nh-guide:focus-visible {
+  border-color: color-mix(in srgb, var(--nx-prism-blue, #3B82F6) 52%, #22283A);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--nx-prism-cyan, #38BDF8) 26%, transparent),
+    0 12px 26px -22px color-mix(in srgb, var(--nx-prism-blue, #3B82F6) 70%, transparent);
+}
+body[data-page="hub"] .nh-tool:hover,
+body[data-page="hub"] .nh-tool:focus-visible { background: #161B29; }
+
+/* ---------------------------------------------------- 홈 '리딤 코드' 타일 (전체 폭 1칸)
+   인기 도구 6개 그리드 아래에 붙는 7번째 타일. 미사용 뱃지는 hub.js 가 채웁니다. */
+body[data-page="hub"] .nh-tool-top {
+  display: flex; align-items: center; gap: 6px; min-width: 0;
+}
+body[data-page="hub"] .nh-tool-top .nh-tool-tag { flex: 0 1 auto; min-width: 0; }
+body[data-page="hub"] .nh-tool--codes {
+  grid-column: 1 / -1;
+  border-color: color-mix(in srgb, var(--nx-prism-blue, #3B82F6) 34%, #22283A);
+  background: linear-gradient(110deg,
+    color-mix(in srgb, var(--nx-prism-blue, #3B82F6) 10%, #131722) 0%,
+    color-mix(in srgb, var(--nx-prism-violet, #818CF8) 8%, #131722) 100%);
+}
+body[data-page="hub"] .nh-tool--codes .nh-tool-desc { -webkit-line-clamp: 2; }
+body[data-page="hub"] .nh-tool--codes:hover,
+body[data-page="hub"] .nh-tool--codes:focus-visible {
+  background: linear-gradient(110deg,
+    color-mix(in srgb, var(--nx-prism-blue, #3B82F6) 16%, #131722) 0%,
+    color-mix(in srgb, var(--nx-prism-violet, #818CF8) 12%, #131722) 100%);
+}
+
+/* 실시간 '미사용 N' 작은 프리즘 뱃지 */
+body[data-page="hub"] .nh-tool-badge {
+  margin-left: auto; flex: none;
+  display: inline-flex; align-items: center; gap: 5px;
+  min-height: 24px; padding: 2px 9px; border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--nx-prism-blue, #3B82F6) 58%, #22283A);
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--nx-prism-cyan, #38BDF8) 20%, #131722) 0%,
+    color-mix(in srgb, var(--nx-prism-violet, #818CF8) 15%, #131722) 100%);
+  color: var(--nx-prism-ink, #7DD3FC);
+  font-size: 12px; font-weight: 800; line-height: 1.3;
+  white-space: nowrap; font-variant-numeric: tabular-nums;
+  box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--nx-prism-cyan, #38BDF8) 72%, transparent);
+}
+body[data-page="hub"] .nh-tool-badge::before {
+  content: ""; width: 6px; height: 6px; border-radius: 50%; flex: none;
+  background: var(--nx-prism-cyan, #38BDF8);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--nx-prism-cyan, #38BDF8) 22%, transparent);
+}
+body[data-page="hub"] .nh-tool-badge[hidden] { display: none; }
+body[data-page="hub"] .nh-tool-badge[data-state="zero"] {
+  color: #94A3B8; border-color: #2C3450; background: #171C29; box-shadow: none;
+}
+body[data-page="hub"] .nh-tool-badge[data-state="zero"]::before { background: #64748B; box-shadow: none; }
+
+/* 홈 통합 검색 플레이스홀더 — 다크 오버레이에서도 4.5:1 이상 */
+body[data-page="hub"] .quick-search input[type="search"]::placeholder { color: #94A3B8; opacity: 1; }
+
+/* ==========================================================================
+   082 — 404 페이지 (A안 NEXA 로고 + 원클릭 복귀 · 다크 프리즘)
+   404.html 은 page="hub" 로 렌더링되어 이 파일을 함께 씁니다.
+   ========================================================================== */
+.nf-page { display: flex; justify-content: center; padding: 34px 0 56px; }
+.nf-inner { width: min(760px, calc(100% - 24px)); text-align: center; }
+.nf-logo { display: block; height: 38px; width: auto; margin: 6px auto 14px; }
+.nf-code {
+  margin: 0; font-family: var(--mono, monospace);
+  font-size: 12px; font-weight: 800; letter-spacing: .22em;
+  color: var(--nx-prism-cyan, #38BDF8);
+}
+.nf-page h1 {
+  margin: 6px 0 0;
+  font-size: clamp(22px, 3.4vw, 30px); font-weight: 850; letter-spacing: -.02em;
+  line-height: 1.25; color: #F1F5F9;
+}
+.nf-sub { margin: 8px 0 0; font-size: 13.5px; line-height: 1.6; color: #94A3B8; }
+.nf-quick {
+  list-style: none; margin: 18px 0 0; padding: 0;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px;
+}
+.nf-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 100%; min-height: 44px; padding: 8px 10px;
+  border-radius: 11px; border: 1px solid #2C3450;
+  background: #131722; color: #F1F5F9;
+  font-size: 13px; font-weight: 750; text-decoration: none; white-space: nowrap;
+  transition: border-color .15s ease, background-color .15s ease, color .15s ease;
+}
+.nf-btn:hover, .nf-btn:focus-visible { border-color: var(--nx-prism-cyan, #38BDF8); background: #1D2334; }
+.nf-btn--primary {
+  border-color: color-mix(in srgb, var(--nx-prism-blue, #3B82F6) 58%, #22283A);
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--nx-prism-blue, #3B82F6) 24%, #131722) 0%,
+    color-mix(in srgb, var(--nx-prism-violet, #818CF8) 16%, #131722) 100%);
+  box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--nx-prism-cyan, #38BDF8) 82%, transparent);
+}
+.nf-btn--primary:hover, .nf-btn--primary:focus-visible {
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--nx-prism-blue, #3B82F6) 34%, #131722) 0%,
+    color-mix(in srgb, var(--nx-prism-violet, #818CF8) 24%, #131722) 100%);
+}
+.nf-more { margin-top: 22px; padding-top: 16px; border-top: 1px solid #22283A; }
+.nf-label { margin: 12px 0 6px; font-size: 12px; font-weight: 700; letter-spacing: .04em; color: #94A3B8; }
+.nf-chips { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 0; padding: 0; }
+.nf-chip {
+  display: inline-flex; align-items: center; min-height: 36px; padding: 0 11px;
+  border-radius: 999px; border: 1px solid #22283A; background: #131722; color: #94A3B8;
+  font-size: 12.5px; font-weight: 650; text-decoration: none; white-space: nowrap;
+  transition: color .15s ease, border-color .15s ease;
+}
+.nf-chip:hover, .nf-chip:focus-visible { color: #F1F5F9; border-color: #2C3450; }
+@media (max-width: 560px) {
+  .nf-page { padding: 26px 0 40px; }
+  .nf-quick { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .nf-chip { min-height: 44px; }
+  .nf-logo { height: 34px; margin-top: 2px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nf-btn, .nf-chip { transition: none; }
+}

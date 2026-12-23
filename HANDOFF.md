@@ -1,13 +1,88 @@
 # HANDOFF.md — 다음 AI가 30초 안에 이어받는 문서
 
-## 2026-12-22 · 076 Sprint1 디자인 시스템·공통 크롬 통일 (A~E 통합)
+## 2026-12-23 · 084-A GTA 6 허브 전면 정리 (중복 제거 · 4칸 스펙 · 모바일 1열)
 
-- A 토큰: nexa-chrome.css --nx-* 단일 출처, 다크 팔레트 홈 #0b0d12 통일, theme-color 동기화(홈 다크/서브 라이트, 토글 시 메타 갱신, manifest 다크), 의미 배지 통일(공식/확정·보도·미발표 점선·예정), DESIGN.md 갱신.
-- B 공통 크롬: 언어 전환 단일 소스(lang_switch_wrap, 독립 허브 14종 빌드 주입으로 /lol/ 포함), 홈 모바일 드로어, 푸터 정책 링크 5종 전 페이지 보장, 터치 44px. 통합 시 허브 검색 진입 링크(홈 ?q= 딥링크)도 주입.
-- C 홈 버그: 맨 위로 버튼 가이드 날짜 가림 수정, 14카드 flex-wrap 그리드로 빈칸 제거, 즐겨찾기 ★ 터치 44×44(my/feed/codes/calendar 연동 유지).
-- D ananta 제목 잘림 수정 + Android 플랫폼 칩 누락 수정, /lol/ 빠른 이동 칩 스크롤 힌트(페이드+›).
-- E 전수 감사 회귀 테스트 tests/076(88) + 076b/076c/076d. 통합 중 터치 미달(quick-result-fav·nh-chip/cta/nav-link/tabs·nx-tab) 44px로, style.css 중복 --gold 제거.
-- URL 라우팅·미검증 수치 변경 없음.
+기준 `194d40d9` (integration/026-home-tools, 083 병합). 브랜치 `feat/084a-gta6-clean-redesign`.
+- **분기(`build.py`)**: `subnav()` — `game.slug == "gta-6"`이면 `""`(상단 서브탭 바 없음) · `game_home_body()` — gta-6이면 `gta6_home_body()` · `PAGE_CSS` — gta-6 홈에만 `/assets/css/gta6-hub.css`.
+- **`gta6_home_body`**: `.g6-hero`(브레드크럼 `.g6-crumb`·`h1.g6-title`·`.g6-subtitle`·`.g6-lede`·`dl.g6-specs` 4칸·`.g6-footnote`) + `.nx-layout.g6-layout` 안 `.nx-seg.g6-tabs`(한눈에/진행 보드/지도·지역/출시 정보/가이드) + 패널 5종(`_gta6_panel_overview` + 기존 checklist/regions/facts/guides 렌더러 재사용) + `_gta6_rail`(바로가기·공식 링크·출처 주석만; 상태/핵심정보 카드 없음). 끝에 `game_related_section` 유지(FAQ JSON-LD·관련 링크 보존).
+- **`data/games/gta-6/home.json`**: `hero.{subtitle,lede,specs[4],footnote}` 추가(3개 언어, `{date}` ← `updated_at`), `kpis` 삭제.
+- **`site/static/css/gta6-hub.css`**: `body[data-game="gta-6"][data-page="home"]` 한정. `--nx-tabbar-h: 0px`, `--accent/--gold`를 게임 포인트 바이올렛(라이트 `#6d28d9` / 다크 `#a78bfa`)으로 위임. `.g6-tabs`·`.g6-cards`·`.g6-editions`·`.g6-spec`(데스크톱 4열, ≤760 2열)·`.g6-badge`·`.g6-side-*`, `.nx-lede`/`.nx-tile p` 말줄임 해제.
+- 검증: build --clean · check_build 오류 0·경고 0 · run_js_tests · tests/084 정적 50·e2e 88(오버플로 0·깨진 이미지 0·JS 오류 0) · tests/065e 49·063 49·아난타 무변. 로컬 Playwright는 `LD_LIBRARY_PATH=/workspace/.deblibs/root/usr/lib/x86_64-linux-gnu`.
+
+## 2026-12-23 · 083 404 헤더 언어 · 검색 오버레이 키보드 · /codes/ 맨 위로 · 공략 코드 복사
+
+기준 `4270b3cb` (integration/026-home-tools, 082 병합). 브랜치 `feat/083-404-search-codes-copy-polish`.
+- **404 언어별 크롬(`build.py`)**: `_notfound_localized_chrome(block_lang)`가 `render_page(lang=..., page="hub", body="")`에서 `a.nx-skip`~`</header>`·`footer.site-footer`~`</footer>`·`.search-overlay`~`button.nx-back-top`을 잘라 `<template data-nf-variant="ko|zh-Hant">`로 본문에 심음. `lang_script`는 `render_page(..., scripts=lang_script)`로 문서 끝(defer 스크립트 앞)에서 실행되어 `<html lang>`·`body[data-lang]` 설정 + 블록 선택 + 스왑 5종(헤더·skip·푸터·오버레이·맨 위로). `/en/`·`/404.html`은 default `en` 그대로.
+- **검색 오버레이(`nexa-chrome.css` 083 블록)**: `body[data-page] .search-overlay .quick-result.is-active` — border `--nx-prism-ring`, inset 3px left + 2px ring, prism 14% tint. 모바일 640 이하 오버레이 `.quick-chip`/`.quick-chip-pin`/`.quick-chip-remove` 44px, wrap max-width 100%, chip white-space normal.
+- **/codes/ 맨 위로**: `site/extra/codes/index.html`에 정적 `<button class="nx-back-top codes-top" id="co-top" data-codes-top hidden>` + 자체 스크립트(480px 임계, scrollTo smooth, #main focus). CSS는 `body:has(#toast.is-on)` 116px / `body:has(#co-return.is-on)` 230px(≤760px). `chrome.js`는 `.nx-back-top` 존재로 주입 생략.
+- **가이드 코드 복사**: `chrome.js` `nx083GuideCodeCopy()` — `body[data-page="guide"]`에서 `.prose pre`/`.guide-body pre` decorate, `.code-copy-wrap` + `.code-copy-btn`, clipboard→execCommand fallback, `✓ 복사됨` 1.5초, MutationObserver. CSS `.code-copy-wrap > pre { padding-top: 2.9rem / 3.9rem }`, 버튼 36/44px. 색은 `--nx-prism-ink`/`--nx-prism-ring`.
+- 검증: build --clean · check_build 오류 0·경고 0 · run_js_tests 전체 · tests/083 · 082~074e·034e 회귀. 로컬 Playwright는 `LD_LIBRARY_PATH=/workspace/.deblibs/root/usr/lib/x86_64-linux-gnu`.
+
+## 2026-12-22 · 082 홈 리딤 뱃지 · 하단 독 프리즘 활성 · 404 리디자인 · 접근성
+
+기준 `0d12a04b` (integration/026-home-tools, 081 병합). 브랜치 `feat/082-home-dock-404-a11y-polish`.
+- **홈 리딤 뱃지**: `build.py` `hub_tools_teaser`가 인기 도구 6개 뒤에 `<a class="nh-tool nh-tool--codes" href="/codes/" data-home-codes-tile>` + `.nh-tool-top` 안 `span.nh-tool-badge[data-home-codes-badge][data-badge-unused][data-badge-zero][data-badge-title]`(초기 hidden)를 출력. 홈 `scripts`에 `nexa-shared-data.js` → `genre.js` → `hub.js` 순으로 추가. `hub.js` `syncCodesBadge()` = `NEXA_CODES.summarize(used, new Date(), "all", reported).eligible` → 뱃지 `미사용 {n}`/0이면 `모두 사용 완료`(`data-state="zero"`), `storage`(nexa:codes:used·nexa:codes:reportedExpired)·`pageshow`·`focus`·`visibilitychange`에서 즉시 갱신. `window.__NEXAHUB__.syncCodesBadge` 노출.
+- **홈 CSS(`nexa-home-dark.css` 082 블록)**: `.nh-card/.nh-tool/.nh-guide` hover·focus-visible 프리즘 보더, `.nh-tool--codes`(grid-column 1/-1)·`.nh-tool-badge`·`[data-state="zero"]`, hub 검색 플레이스홀더 `#94A3B8 opacity 1`.
+- **하단 독(`nexa-oneflow.css` 082 블록)**: `.of-dock a.is-active, .of-dock a[aria-current="page"]` — `border-top-color: var(--nx-prism-ring)`(2px border-top 그대로), `color: var(--nx-prism-ink)`, 시안→블루 그라데이션 배경. 높이·그리드는 무변경. `/codes/`에는 원래 `#of-dock`이 없는 설계라 넣지 않았고 대비만 점검.
+- **404(`build.py` `build_404`)**: `.nf-page` 안에 `.nf-logo`(nexa-logo-dark.png) · `.nf-code` 404 · `h1[data-notfound-heading]` · 3개 언어 블록(`data-notfound-lang`) 각각 `.nf-sub` + `.nf-quick`(홈·리딤 코드·캘린더·MY `nf-btn`, 홈은 `nf-btn--primary`) + `.nf-more`(인기 허브·가이드/게임 칩 `nf-chip`). `page="hub"` 다크 테마 재사용, `noindex=True` 유지, 073-F 링크 보존.
+- **접근성·가이드(`nexa-chrome.css` 082 블록)**: `.nx-skip`(라이트 `#0C4A6E`+흰 글자 / 다크 `#38BDF8`+`#0B0D12`, 44px), `.nx-comments-foot a` 대비(`--nx-prism-ink`)+44px, `.quick-search input::placeholder`·`.my-launch input::placeholder`=`--text-3` opacity 1, `.guide-stats a` 44×44, `.guide-card` 줄바꿈·뱃지 정렬 가드, 모바일 `.footer-games-wrap/.footer-games { min-width: 0 }`(가로 스크롤이 페이지를 밀지 않게).
+- 검증: build --clean · check_build 오류 0·경고 0 · run_js_tests 전체 · tests/082 정적·e2e · 081·080·079·078·077·076·074e·034e 회귀 통과. 로컬 Playwright는 `LD_LIBRARY_PATH=/workspace/.deblibs/root/usr/lib/x86_64-linux-gnu`.
+
+## 2026-12-22 · 081 게임 허브 프리즘 UI · 공략·가이드 읽기 UX
+
+기준 `345c3af8` (integration/026-home-tools, 080 병합). 브랜치 `feat/081-hub-article-uxui-polish`.
+- **허브 프리즘(`nexa-chrome.css` 081 블록, `html[data-nxs-game]` 범위)**: `.nx-top::after` 1px 프리즘 라인, 활성 `.nx-tab[aria-selected=true]` 프리즘 보더+시안 하단 라인, `:is(.gi-redeem,.sr-redeem,.wu-redeem,.coupon-redeem,.sp-redeem)` 프리즘 엣지, `:where(...):focus-visible` 프리즘 링. 게임별 `--gold` 채움은 유지.
+- **허브 복사 피드백(`chrome.js` `nx081HubUx`)**: `documentElement` 위임 click — `:is(.gi-code,.sr-code,.wu-code,.sr-rail-code,button.coupon-code,[data-coupon-copy])`의 배지/label 또는 `*redeem` 링크 글자를 `✓ 복사됨`으로 1.5초 변경(`is-copied`). `disabled`·`.is-dead` 제외. (document에 붙이면 `run_js_tests.py` 분석 스텁의 단일 click 핸들러를 덮어 실패하므로 **반드시 documentElement**에 붙일 것.)
+- **맨 위로**: `base.html` 가이드의 기존 `.nx-back-top` 임계값 `app.js` 560→480px. `chrome.js`는 `[data-back-top], .nx-back-top, .b069-top` 이 없는 허브에 슬림 `.nx-back-top`(44×44, 14px 라운드)을 주입하고, `#of-dock` 이 있으면 `body.has-of-dock`을 붙여 `@media (max-width:899px)`에서 `bottom: calc(68px + env(safe-area-inset-bottom))`.
+- **읽기 진행률 바**: `app.js`가 `body[data-page="guide"]`에만 `.nx-read-progress`(2px·fixed·z130·pointer-events none) + `<i>`(scaleX, 시안→블루→바이올렛 그라데이션, rAF 스로틀, `data-progress` 0~100, reduced-motion에서 transition none)를 삽입.
+- **가이드 표**: `nexa-chrome.css` 081 블록 — `.prose .table-wrap`/`pre` `overflow-x:auto`, `@media(max-width:620px)`에서 `table-layout:auto` + `:has(thead th:nth-child(4/5/6))` min-width 480/560/620px(좁은 화면에서 페이지 넘침 0, 표만 가로 스크롤). 허브 390px 탭 압축(`.nx-tab small` 숨김, 실버 7탭만 두 줄), 코드 `b` 줄바꿈 허용, `.db-add/.db-own` 44px 히트 영역(::before 26px 알약).
+- 검증: build --clean · check_build 오류 0·경고 0 · run_js_tests 전체 · 080 정적 57/e2e 98 · 079 정적 62/e2e 106 · 078 정적 55/e2e 77 · 077 정적 35/e2e 42 · 076 100 · 074e 164 · 034e e2e 통과 · tests/081 정적 41/e2e 136. 로컬 Playwright는 `LD_LIBRARY_PATH=/workspace/.deblibs/root/usr/lib/x86_64-linux-gnu`.
+
+## 2026-12-22 · 080 UX/UI 브랜드 일관성 · /my/↔/codes/ 만료 제보 동기화
+
+기준 `8f654b5c` (integration/026-home-tools, 079 병합). 브랜치 `feat/080-uxui-brand-polish`.
+- **프리즘 토큰**: `nexa-chrome.css` `:root` `--nx-prism-cyan/blue/violet/ring/grad`(다크 `#38BDF8/#3B82F6/#818CF8`, `html[data-theme="light"]`는 `#0C4A6E/#1D4ED8/#4F46E5`, ring `#0369A1`), 공용 `:where(...):focus-visible`와 헤더 포커스 링이 `var(--nx-prism-ring)`.
+- **다크 홈**: `nexa-home-dark.css` 080 블록 — `.nx-top.nh-top::after` 1px 프리즘 보더, `.nh-tabs [role=tab][aria-selected=true]`·`.nh-cta`·검색 포커스·`:focus-visible` 프리즘. `#0B0D12`·4섹션·076 로고 유지.
+- **`/codes/`**: `codeRow`에서 `src-tag`를 `.co-fresh` 줄로 옮겨 `.co-top`을 게임·상태·D-day 한 줄로(`.dday { margin-left:auto }`). `.co-next::before` 프리즘 엣지, `.co-next-go`·`.redeem-link` 프리즘 CTA(44px), `.co-chip[aria-pressed=true]` 프리즘. 빈 상태 `renderActive`가 `#co-empty` 안에 `.co-empty-msg`+`#co-reset-filter[data-co-reset-filter="1"]`를 그리고 `resetCodeFilters()`(게임 all·q ""·미사용만 off·★ off·`?game=` 제거)를 실행, `__NEXACODES__.resetFilters` 노출.
+- **`/my/`**: `state.codesReported`+`loadCodesReported()`(`NEXA_CODES.loadReportedExpired` 재사용) — `getEligibleCodes/getCodesByStatus/unusedList/summarize` 호출부 전부에 `reportedMap` 전달, `recomputeForNow()`에서 재로드, `window.addEventListener("storage")`로 `nexa:codes:reportedExpired` 직접 수신(NexaSync WATCHED 9키는 그대로). 노출 `__NEXAMY__.getCodesReported/unusedCodesCount/codeSummary`. `nexa-oneflow.js` `todayCoupons`도 `NEXA_CODES.loadReportedExpired()`로 만료 제보 코드를 제외.
+- **oneflow/calendar/feed**: `nexa-oneflow.css` 활성 세그먼트·포커스 프리즘, calendar `.ev-gcal`/`.next-gcal`/`.gbtn[aria-pressed=true]`, feed `.fd-chip`/`.fd-fav`/`.fd-read-btn`·`@media (max-width:520px)` 1열 카드(날짜·배지 겹침 수정)·`.fd-g`/`.fd-foot` 링크 44px.
+- 검증: build --clean · check_build 오류 0·경고 0 · run_js_tests 전체 · 079 정적 62/e2e 106 · 078 정적 55/e2e 77 · 077 정적 35/e2e 42 · 076 100 · 074e 164 · 034e e2e · 064f 0 failed · tests/080 신규. 로컬 Playwright는 `LD_LIBRARY_PATH=/workspace/.deblibs/root/usr/lib/x86_64-linux-gnu FONTCONFIG_PATH=/workspace/.deblibs/root/etc/fonts` 필요.
+
+## 2026-12-22 · 079 UX 2차 개선 + ‘만료됨’ 제보·원신 만료 확정
+
+기준 `2296b841` (integration/026-home-tools, 078 병합). 브랜치 `feat/079-ux-polish-round2`.
+- **원신 만료 확정**: `AZHGG7H2ZQZS`·`2BJ64QRZ7RT8` → `nexa-shared-data.js` EXPIRED(`s:"dead"`, 2026-12-22 사용자 실측 만료 확인), 원신 허브 `CODES_DEAD`·FAQ 갱신. 활성 40(원신 21). 사용자 “이미 사용됨” 13개 코드는 만료 처리 금지(활성 유지).
+- **`/codes/` ‘만료됨’ 제보**: `nexa:codes:reportedExpired`(별도 키) — 카드 `.co-expired-btn[data-mark-expired]`·복귀 배너 `#co-return-expired`·토스트 `[data-toast-expired]` → 활성 목록·다음 미사용 바·미사용 집계·칩에서 즉시 제외, 만료 탭 그룹(자동 open) 하단 `만료됨 · 내가 제보` + `[data-restore-expired]` 되돌리기, 토스트 `[data-toast-undo-expired]` + GitHub 이슈 링크(`issues/new?title=…&body=…`). 공용 API `reportedKey/loadReportedExpired/saveReportedExpired`, `splitCodes/summarize/getEligibleCodes(..., reportedMap)`.
+- **`/codes/?game=<id>`**: `GAME_PARAM_ALIAS`·`readGameParam`·`syncCodeUrl` — 칩 클릭 시 `replaceState` 로 `?game=` 동기화(전체는 제거), `setTab` 은 쿼리 유지. `nextBarCandidates` 는 `getEligibleCodes` 래퍼의 `x.code` 로 게임 필터(079 수정).
+- **칩 ‘미사용’ 뱃지** `.co-chip-unused[data-unused]`(사용이 생기면 표시) + `updateChipsLive` (setUsedState에서 호출). **복사 피드백** `flashCopied`(✓ 복사됨 1.5초)·카드 본문 클릭 복사.
+- **`/calendar/`** `googleLink` = `action=TEMPLATE&text&dates&details&location`(+`ctz=Asia/Seoul` 마지막), 남은 카드 `캘린더 추가 +`(`.ev-gcal`, 지난 카드 숨김), `#next-list` `.next-gcal` `캘린더 +`. `window.__nexaGoogleLink` 노출.
+- **단축키**: `chrome.js` 도구 페이지 `/` 포커스·`Esc` 검색어 지우기/블러(`body[data-page]` 는 app.js 담당), `search.js` Esc 2단계 `preventDefault` + 문서 레벨 `closePanel`.
+- **390px**: `nexa-home-dark.css @media(max-width:420px)` `.nh-tabs` 패딩 5px·gap 2px(`/en/` 탭 넘침 0), `nexa-chrome.css` `a.nx-brand, a.nx-reset` 44px, `my` `.my-launch-list a` 44px.
+- 검증: build --clean · check_build 오류 0·경고 0 · run_js_tests 전체 · 078 정적 55/e2e 77 · 077 정적 35/e2e 42 · 076 100 · 074e 164 · 034e e2e 통과 · 064f 0 failed · tests/079 신규. 로컬 Playwright 는 `LD_LIBRARY_PATH=/workspace/.cache/debs/root/usr/lib/x86_64-linux-gnu PLAYWRIGHT_BROWSERS_PATH=/workspace/.cache/ms-playwright` 필요.
+
+## 2026-12-22 · 078 UX 종합 개선 (리딤 코드 동선 · 허브 딥링크 · 신뢰·가독성)
+
+기준 `45e7ea01` (integration/026-home-tools, 077 병합). 브랜치 `feat/078-ux-polish-bundle`.
+- `/codes/`: 상단 `#co-next`(다음 미사용 1탭 바로 교환 + 클릭 즉시 복사 + 다음 코드로 이동, 0개면 `모두 사용 완료!`), `#co-unused-toggle`(`미사용만`, `nexa:codes:unusedonly`), 사용 완료 카드 하단 정렬, `#co-return` 복귀 배너(`방금 연 {CODE}, 사용 완료할까요?` / `사용 완료` · `닫기`, `sessionStorage` `nexa:codes:pending`), 모바일 390px 필터 칩 가로 스크롤 + 44px 터치 타깃.
+- 게임 허브: 원신 `.gi-redeem` · 스타레일 `.sr-redeem` = `바로 교환 ↗`(`?code=`), 명조 `.wu-redeem` = `복사 후 열기`(쿼리 없음), 실버 팰리스 쿠폰 카드 `[data-coupon-redeem]` = `바로 교환 ↗`(만료 시 숨김). 네 허브 모두 `assets/js/nexa-shared-data.js` 로드 + `NEXA_CODES.redeemUrl(game, code)` 재사용.
+- `/calendar/`: `nextActionMs` 정렬(진행 중=종료, 시작 전=시작), `eventCountdownText` 유형별 카운트다운(만료/마감/종료/시작, 진행 중은 기존 `종료 D-n` 유지), `앞으로`/`남은 일정`, `전체 게임`+`지난 일정 포함`, 메타 8종.
+- `/my/`: `#codes-helper` 항상 표시 + `renderVerifiedAt()`(`NEXA_CODES.verifiedAt`). `/about/`: 3언어 14개 타이틀 기준 최신화(`data/pages.json`).
+- 검증: build --clean · check_build 오류 0·경고 0 · run_js_tests 전체 · 077 정적 35 · 077 e2e 42 · 076 100 · 074-E 164 · 034-E e2e 통과 · tests/078 정적 55 · e2e 77(1280·390, 오버플로 0·깨진 이미지 0·JS 오류 0). 로컬 Playwright 는 `LD_LIBRARY_PATH=/workspace/.cache/debs/root/usr/lib/x86_64-linux-gnu PLAYWRIGHT_BROWSERS_PATH=/workspace/.cache/ms-playwright` 필요.
+
+## 2026-12-22 · 077 리딤코드 원클릭 자동입력 딥링크
+
+기준 `dae3747f` (integration/026-home-tools, 076 병합). 브랜치 `feat/077-redeem-oneclick-deeplink`.
+- `/codes/` 카드의 공식 교환 버튼을 ‘바로 교환 ↗’로 바꾸고 링크 `href` 에 `?code=` 를 넣었습니다(원신·스타레일·실버 팰리스 — 실제 공식 페이지에서 입력칸 자동 채움 확인). 클릭 시 클립보드에도 복사하고 하단 토스트에 1클릭 `사용 완료 / 되돌리기` 버튼을 띄웁니다. 명조·포켓몬 챔피언스는 웹 교환 페이지가 없어 `게임 내 입력` 그대로 + 클릭 복사만 합니다.
+- 공용 데이터 `site/static/js/nexa-shared-data.js`: `GAMES[*].redeemCodeParam` · `NEXA_CODES.redeemUrl(game, code)` 추가. 스타레일 공식 URL 은 **`https://hsr.hoyoverse.com/gift`** — `/ko/gift` 나 `/ko-kr/gift` 는 404 이므로 언어 경로를 붙이지 마세요(원신은 `/ko/gift`·`/en/gift`·`/zh-tw/gift` 지원). `/codes/` 는 한국어 단일 허브(`/ko/codes/`·`/en/codes/`·`/zh-hant/codes/` 없음).
+- 검증: build --clean · check_build 오류 0·경고 0 · run_js_tests 전체(077 포함) · tests/077 정적 35 · Playwright 42(1280·390, 오버플로 0·깨진 이미지 0·페이지 오류 0). dist/ 는 커밋하지 않음(CI 빌드).
+
+## 2026-12-22 · 076 NEXA A안 「프리즘 넥서스」 로고 적용
+
+기준 075 병합 `553fb039` (integration/026-home-tools). 브랜치 `feat/076e-nexa-brand-logo`.
+- 원본 로고 3종(가로 다크/라이트·정사각 아이콘) → `scripts/make_brand_assets.py` → `site/static/img/brand/`: `nexa-logo-dark/light.png|webp`(293×96 투명), `nexa-mark.png|webp`(256), `favicon-32/64.png`(둥근 모서리). `apple-touch-icon.png`(180) 교체, PWA `icon-192/512/maskable-512` 는 `scripts/share_assets_data.py` 번들 갱신.
+- `base.html` · `build.py`(BRAND_LOGO_*_PATH·BRAND_MARK_NEW·ICON_LINK_NEW·manifest·favicon 링크) · `check_build.py`(로고 검증) · `nexa-chrome.css` · `nexa-home-dark.css` 수정. extras 허브는 빌드 치환으로 자동 적용.
+- 테마 전환은 `html[data-theme="light"]` 유무(속성 없음/`dark` = 다크 로고). 좁은 폰(≤480px)은 `.nx-brand-logo` 를 `object-fit:cover; object-position:left center` 로 심볼만 표시. 데스크톱 `.nx-brand` 폭 244px(제목 잘림 해소).
+- 검증: build --clean · check_build 오류 0·경고 0 · run_js_tests 전체 · tests/076(100) · Playwright 162조합 오버플로 0. dist/ 는 커밋하지 않음(CI 빌드).
 
 ## 2026-12-22 · 075 경쟁 브랜드 전면 표기 정리
 

@@ -6,30 +6,28 @@
 
 :root {
   color-scheme: dark;
-  /* 076-A: 다크 팔레트를 홈(nexa-home-dark)과 같은 값으로 통일 — 토큰 원본은
-     nexa-chrome.css의 --nx-* 이고, 여기 값은 그 다크 값과 동일하게 유지합니다. */
-  --bg: #0b0d12;
-  --bg-soft: #0e1119;
-  --surface: #131722;
-  --surface-2: #171c29;
-  --surface-3: #1d2334;
+  --bg: #090b12;
+  --bg-soft: #0e111b;
+  --surface: #131724;
+  --surface-2: #191e2e;
+  --surface-3: #21273b;
   --border: rgba(255, 255, 255, 0.08);
   --border-strong: rgba(255, 255, 255, 0.16);
-  --text: #f1f5f9;
-  --muted: #94a3b8;
+  --text: #f3f6fc;
+  --muted: #b0b9cc;
   --muted-2: #8a95ad;
   --accent: #ff2e63;
   --accent-soft: color-mix(in srgb, var(--accent) 14%, transparent);
   --cyan: #4cc9f0;
+  --gold: #ffd166;
   --green: #34d399;
   --violet: #a78bfa;
-  --radius: var(--nx-radius, 16px);
-  --radius-sm: var(--nx-radius-sm, 12px);
+  --radius: 16px;
+  --radius-sm: 10px;
   --shadow: 0 14px 32px -20px rgba(0, 0, 0, 0.72);
-  --font: var(--nx-font, "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI",
-    "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans TC", "Hiragino Sans",
-    "Microsoft YaHei", Roboto, sans-serif);
-  --mono: var(--nx-mono, ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace);
+  --font: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo",
+    "Noto Sans KR", "Noto Sans TC", "Hiragino Sans", "Microsoft YaHei", Roboto, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
 
   /* NEXA 공통 크롬(nexa-chrome.css)이 쓰는 이름 — 독립 허브와 같은 값을 공유합니다. */
   --bg-2: var(--bg-soft);
@@ -94,7 +92,7 @@ html {
   background-image:
     radial-gradient(1000px 540px at 14% -12%, color-mix(in srgb, var(--accent) 11%, transparent), transparent 58%),
     radial-gradient(860px 480px at 88% 0%, rgba(76, 201, 240, 0.07), transparent 58%),
-    linear-gradient(180deg, var(--bg) 0%, var(--bg) 55%, var(--bg) 100%);
+    linear-gradient(180deg, #090b12 0%, #080a10 55%, #07090f 100%);
   background-repeat: no-repeat;
 }
 
@@ -103,8 +101,8 @@ body {
   background: transparent;
   color: var(--text);
   font-family: var(--font);
-  font-size: var(--nx-text-base, 16px);
-  line-height: var(--nx-leading-loose, 1.7);
+  font-size: 16px;
+  line-height: 1.65;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -215,26 +213,17 @@ code, kbd { font-family: var(--mono); font-size: 0.9em; }
 }
 .card-pad { padding: 1.35rem 1.4rem; }
 
-/* 076-A 의미 배지 — .nx-tag(nexa-chrome.css)와 같은 토큰·치수.
-   공식/확정=ok(초록) · 보도=info(파랑) · 미발표/미확인=mute 점선 · 예정/샘플=warn(노랑) */
 .badge {
   display: inline-flex; align-items: center; gap: 0.35rem;
-  padding: var(--nx-badge-pad, 2px 9px); border-radius: var(--nx-badge-radius, 999px);
-  font-size: var(--nx-badge-font, 11.5px); font-weight: var(--nx-weight-bold, 700);
-  letter-spacing: 0.02em; line-height: 1.7;
+  padding: 0.2rem 0.55rem; border-radius: 999px;
+  font-size: 0.72rem; font-weight: 700; letter-spacing: 0.02em;
   border: 1px solid var(--border-strong); color: var(--muted); background: rgba(255, 255, 255, 0.04);
   white-space: nowrap;
 }
-.badge.sample, .badge.upcoming { color: var(--nx-warn, var(--gold));
-  border-color: color-mix(in srgb, var(--nx-warn, #ffd166) 42%, transparent); background: var(--nx-warn-soft, rgba(255, 209, 102, 0.12)); }
-.badge.official, .badge.confirmed, .badge.active { color: var(--nx-ok, var(--green));
-  border-color: color-mix(in srgb, var(--nx-ok, #34d399) 42%, transparent); background: var(--nx-ok-soft, rgba(52, 211, 153, 0.12)); }
-.badge.reported, .badge.info { color: var(--nx-info, var(--cyan));
-  border-color: color-mix(in srgb, var(--nx-info, #4cc9f0) 42%, transparent); background: var(--nx-info-soft, rgba(76, 201, 240, 0.12)); }
-.badge.unannounced, .badge.unconfirmed { color: var(--nx-muted-2, var(--muted-2));
-  border-style: dashed; background: transparent; }
-.badge.npc { color: var(--nx-violet, var(--violet));
-  border-color: color-mix(in srgb, var(--nx-violet, #a78bfa) 42%, transparent); background: var(--nx-violet-soft, rgba(167, 139, 250, 0.12)); }
+.badge.sample { color: var(--gold); border-color: rgba(255, 209, 102, 0.4); background: rgba(255, 209, 102, 0.1); }
+.badge.official { color: var(--green); border-color: rgba(52, 211, 153, 0.4); background: rgba(52, 211, 153, 0.1); }
+.badge.reported { color: var(--cyan); border-color: rgba(76, 201, 240, 0.4); background: rgba(76, 201, 240, 0.1); }
+.badge.npc { color: var(--violet); border-color: rgba(167, 139, 250, 0.4); background: rgba(167, 139, 250, 0.1); }
 .badge.live { color: #fff; border-color: transparent; background: color-mix(in srgb, var(--accent) 82%, #000); }
 
 .notice {
@@ -250,8 +239,7 @@ code, kbd { font-family: var(--mono); font-size: 0.9em; }
 
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;
-  min-height: var(--nx-touch, 44px);
-  padding: 0.7rem 1.15rem; border-radius: var(--nx-radius-sm, 12px); border: 1px solid var(--border-strong);
+  padding: 0.7rem 1.15rem; border-radius: 10px; border: 1px solid var(--border-strong);
   background: rgba(255, 255, 255, 0.04); color: var(--text);
   font: inherit; font-weight: 700; font-size: 0.9rem; cursor: pointer;
   transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
@@ -726,7 +714,8 @@ body.is-search-open { overflow: hidden; }
 .status-dot::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--muted-2); }
 .status-dot.is-on { color: var(--green); }
 .status-dot.is-on::before { background: var(--green); box-shadow: 0 0 8px var(--green); }
-/* 076-A: .badge.active/.upcoming 은 위 의미 배지 블록으로 통합 */
+.badge.active { color: var(--green); border-color: rgba(52, 211, 153, 0.4); background: rgba(52, 211, 153, 0.1); }
+.badge.upcoming { color: var(--gold); border-color: rgba(255, 209, 102, 0.35); background: rgba(255, 209, 102, 0.08); }
 
 /* ---------- 홈 장르 묶음 · 필터 ---------- */
 .nx-genretabs { width: fit-content; max-width: 100%; margin: 0 0 1.15rem; }
@@ -2726,7 +2715,7 @@ html[data-theme="light"] .pop-card:focus-within {
 /* 045-B 공통 UX: 터치 영역·가독성·대비 (감사 notes-b 적용) */
 .btn, .section-fold-btn { min-height: 44px; }
 .btn--sm { min-height: 40px; }
-.chip { min-height: var(--nx-touch, 44px); font-size: .86rem; }
+.chip { min-height: 44px; font-size: .86rem; }
 .search-input { min-height: 44px; font-size: 1rem; }
 .search-input:focus, .field input:focus, .field select:focus { outline-offset: 2px; }
 .search-trigger { min-height: 44px; }
@@ -2752,8 +2741,8 @@ html[data-theme="light"] .pop-card:focus-within {
 html[data-theme="light"] .state-chip[data-state="prereg"] b,
 html[data-theme="light"] .state-chip[data-state="upcoming"] b,
 html[data-theme="light"] .badge.sample,
-html[data-theme="light"] .badge.upcoming { color: var(--nx-warn); }
-html[data-theme="light"] .nx-tag--wait { color: var(--nx-warn); }
+html[data-theme="light"] .badge.upcoming { color: #b45309; }
+html[data-theme="light"] .nx-tag--wait { color: #b45309; }
 @media (pointer: coarse) {
   .btn--sm, .quick-chip, .personal-clear, .personal-edit, .section-more-link,
   .section-text-btn, .hub-quick-more, .hub-quick-expand, .nx-undo-btn,
@@ -4211,7 +4200,7 @@ html[data-theme="light"] .games-state { background: #ffffff; border-color: rgba(
 .quick-search-list li.has-fav .quick-result { padding-right: 2.7rem; }
 .quick-result-fav {
   position: absolute; right: 0.35rem; top: 50%; transform: translateY(-50%);
-  width: 44px; height: 44px; padding: 0; border-radius: 50%; cursor: pointer;
+  width: 36px; height: 36px; padding: 0; border-radius: 50%; cursor: pointer;
   display: grid; place-items: center; color: var(--muted-2);
   border: 1px solid transparent; background: transparent;
   transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;

@@ -83,10 +83,15 @@ COVER_DIR = "img/games"
 
 # NEXA 독자 심볼·공용 OG 이미지 — 허브·정책 페이지는 공용 한 장, 게임·가이드·
 # 독립 허브는 타이틀별 카드(img/og/<slug>.jpg)를 씁니다(073-F).
-# nexa-mark.svg·favicon.svg 는 scripts/nexa_mark.py, og-default.png 는
-# scripts/make_og.py, 게임별 카드·PWA 아이콘은 scripts/make_share_assets.py 가 만듭니다.
-BRAND_MARK_PATH = "/assets/img/nexa-mark.svg"
-FAVICON_PATH = "/assets/img/favicon.svg"
+# og-default.png 는 scripts/make_og.py, 게임별 카드는 scripts/make_share_assets.py 가 만듭니다.
+# 076: 브랜드 로고는 A안 「프리즘 넥서스」 세트 — scripts/make_brand_assets.py 가
+# 원본에서 site/static/img/brand/ 로 뽑습니다(헤더 가로 로고 light/dark · 심볼 · 파비콘).
+# 옛 nexa-mark.svg·favicon.svg 는 기존 링크·허브 내부 아이콘용으로 남겨 둡니다.
+BRAND_LOGO_LIGHT_PATH = "/assets/img/brand/nexa-logo-light.png"
+BRAND_LOGO_DARK_PATH = "/assets/img/brand/nexa-logo-dark.png"
+BRAND_MARK_PATH = "/assets/img/brand/nexa-mark.png"
+FAVICON_PATH = "/assets/img/brand/favicon-32.png"
+FAVICON_64_PATH = "/assets/img/brand/favicon-64.png"
 APPLE_TOUCH_ICON_PATH = "/assets/img/apple-touch-icon.png"
 OG_IMAGE_DEFAULT = "/assets/img/og-default.png"
 # config.json 의 og_image_path 가 예전 기본값(og.png)이거나 비어 있으면 새 기본값을 씁니다.
@@ -95,13 +100,20 @@ OG_IMAGE_LEGACY_ALIAS = "/assets/img/og.png"
 OG_CARD_DIR = "/assets/img/og"  # 073-F 타이틀별 공유 카드(<slug>.jpg, 1200×630)
 
 # site/extra/ 독립 허브는 공통 템플릿을 쓰지 않으므로, build_extra() 가 아래 마크업을 같은 모양으로 바꿔 넣습니다.
+# 076: 글자 N 마크 → A안 가로 로고(light/dark 두 장, data-theme 로 전환) · 파비콘 PNG 세트.
+BRAND_LOGO_WIDTH = 85
+BRAND_LOGO_HEIGHT = 28
 BRAND_MARK_OLD = '<span class="nx-brand-mark" aria-hidden="true">N</span>'
-BRAND_MARK_NEW = ('<span class="nx-brand-mark" aria-hidden="true">'
-                  f'<img src="{{{{BASE}}}}{BRAND_MARK_PATH}" alt="" width="28" height="28" decoding="async">'
-                  '</span>')
-ICON_LINK_OLD = f'<link rel="icon" href="{{{{BASE}}}}{FAVICON_PATH}" type="image/svg+xml">'
-ICON_LINK_NEW = (ICON_LINK_OLD +
-                 f'\n<link rel="apple-touch-icon" href="{{{{BASE}}}}{APPLE_TOUCH_ICON_PATH}">')
+BRAND_MARK_NEW = (
+    f'<img class="nx-brand-logo nx-brand-logo--light" src="{{{{BASE}}}}{BRAND_LOGO_LIGHT_PATH}"'
+    f' alt="NEXA" width="{BRAND_LOGO_WIDTH}" height="{BRAND_LOGO_HEIGHT}" decoding="async">'
+    f'<img class="nx-brand-logo nx-brand-logo--dark" src="{{{{BASE}}}}{BRAND_LOGO_DARK_PATH}"'
+    f' alt="NEXA" width="{BRAND_LOGO_WIDTH}" height="{BRAND_LOGO_HEIGHT}" decoding="async">')
+ICON_LINK_OLD = '<link rel="icon" href="{{BASE}}/assets/img/favicon.svg" type="image/svg+xml">'
+ICON_LINK_NEW = (
+    f'<link rel="icon" href="{{{{BASE}}}}{FAVICON_PATH}" sizes="32x32" type="image/png">'
+    f'\n<link rel="icon" href="{{{{BASE}}}}{FAVICON_64_PATH}" sizes="64x64" type="image/png">'
+    f'\n<link rel="apple-touch-icon" href="{{{{BASE}}}}{APPLE_TOUCH_ICON_PATH}">')
 
 # 정적 사전 렌더링(046-A 파일럿) — 독립 허브 원본에 이 자리표시자를 둔 허브만
 # build_extra() 가 요약 문단+도구 링크 목록으로 바꿔 넣습니다. 없는 허브는 건너뛰고
@@ -1535,28 +1547,6 @@ class Site:
             f'<div class="nx-lang-menu" data-nx-lang-menu role="menu" hidden>{"".join(items)}</div>'
         )
 
-    def lang_switch_wrap(self, url_by_lang: dict[str, str], lang: str) -> str:
-        """공통 언어 전환기 전체 마크업 — base.html 과 site/extra/ 독립 허브가 같은 것을 씁니다.
-
-        Sprint1 B 명세: 헤더 오른쪽 보조 영역(.nx-utils) 안에서
-        [검색/데이터 칩] [테마] [언어 전환] [모바일 메뉴 토글] 순서를 기준으로 하고,
-        언어 전환은 이 래퍼(data-nx-lang) 하나로만 렌더링합니다(chrome.js 가 여닫음 담당).
-        """
-        label = esc(self.P.get("label.language", lang))
-        return (f'<div class="nx-lang" data-nx-lang role="group" aria-label="{label}">'
-                f'{self.lang_switch(url_by_lang, lang)}</div>')
-
-    def extra_lang_urls(self, slug: str, lang: str) -> dict[str, str]:
-        """독립 허브(site/extra/, 언어 접두사 없는 루트 주소)의 언어 전환 주소.
-
-        기존 라우팅 규칙을 그대로 따릅니다: 허브 자체는 등록 언어(ko)판만 있으므로
-        현재 언어는 허브 주소(/<slug>/)를 유지하고, 다른 언어는 그 언어의 홈
-        (/<lang-slug>/)으로 보냅니다. 새 URL 을 만들지 않습니다.
-        """
-        return {other: (self.extra_app_href(slug) if other == lang
-                        else self.lang_home_url(other))
-                for other in self.languages}
-
     def hreflang_links(self, url_by_lang: dict[str, str]) -> str:
         lines = [f'<link rel="alternate" hreflang="{lang}" href="{self.origin}{url_by_lang[lang]}">'
                  for lang in self.languages]
@@ -1566,18 +1556,23 @@ class Site:
 
     def subnav(self, lang: str, game: Game, page: str) -> str:
         """게임 안 서브탭 — 독립 허브의 탭 바와 같은 높이·같은 모양(nx-tabbar)."""
+        if game is not None and game.slug == "gta-6":
+            # 084-A: GTA 6 허브는 단일 페이지 허브 — 아직 없는 기능의 '준비 중' 탭을
+            # 상단에 늘어놓지 않고, 섹션 탭(nx-seg) 하나만 남깁니다.
+            return ""
+        if game is not None and game.status == "upcoming":
+            # 086-C: 미출시 게임은 활성 모듈이 홈뿐 — 없는 모듈의 '준비 중' 탭을
+            # 늘어놓지 않고, 한 줄뿐인 탭 바 자체를 두지 않습니다.
+            return ""
+        if game is not None and game.slug == "ananta" and page == "home":
+            # 086-C: ananta 허브도 GTA 6처럼 섹션 탭(nx-seg) 하나만 둡니다.
+            # 캐릭터 DB·계산기·지도 모듈 페이지에서는 기존 탭 바를 그대로 씁니다.
+            return ""
         tabs = []
         for module in game.modules_active():
             href = self.url(lang, game, module)
             current = ' aria-current="page"' if module == page else ""
             tabs.append(f'<a class="nx-tab" href="{href}"{current}>{esc(self.t(NAV_KEY[module], lang, game))}</a>')
-        for module in MODULES:
-            if module in game.modules:
-                continue
-            tabs.append(
-                f'<span class="nx-tab is-planned">{esc(self.t(NAV_KEY[module], lang, game))}'
-                f'<em>{esc(self.t("badge.planned", lang, game))}</em></span>'
-            )
         back = f'<a class="nx-tab nx-tab--back" href="{self.url(lang, None, "hub")}">← {esc(self.t("game.back", lang, game))}</a>'
         return (f'<div class="nx-tabbar"><div class="nx-shell nx-tabbar-inner" role="navigation" '
                 f'aria-label="{esc(self.t("game.switch", lang, game))}">'
@@ -1592,15 +1587,22 @@ class Site:
             parts.append(f'<span aria-current="page">{esc(self.t(NAV_KEY[page], lang, game))}</span>')
         return f'<nav class="breadcrumb" aria-label="Breadcrumb">{"<span>/</span>".join(parts)}</nav>'
 
-    def theme_css(self, game: Game | None) -> str:
+    def theme_css(self, game: Game | None, page: str = "") -> str:
         if game is None:
             return ""
         accent = game.theme_value("accent", "#ff2e63")
         soft = game.theme_value("accent_soft", "rgba(255,46,99,.14)")
         line = game.theme_value("accent_line", "rgba(255,46,99,.32)")
         gradient = game.theme_value("gradient", "linear-gradient(140deg,#ff2e63,#7a1030)")
-        return (f"<style>:root{{--accent:{accent};--accent-soft:{soft};"
-                f"--accent-line:{line};--accent-gradient:{gradient};}}</style>")
+        css = (f"<style>:root{{--accent:{accent};--accent-soft:{soft};"
+               f"--accent-line:{line};--accent-gradient:{gradient};}}</style>")
+        # 086-C: ananta 허브·미출시 허브는 이 페이지에서만 쓰는 스타일을 따로 붙입니다
+        # (공용 CSS 파일을 건드리지 않고 build.py 출력 안에만 둡니다).
+        if page == "home" and game.slug == "ananta":
+            css += self._ananta_hub_css()
+        if page == "home" and game.status == "upcoming":
+            css += self._upcoming_hub_css(game)
+        return css
 
     def comments_section(self, lang: str, *, heading_id: str = "nx-comments-title") -> str:
         """게임 허브·가이드 하단의 giscus 댓글 카드 (커뮤니티 · 공략 제보 & 팁 공유).
@@ -1716,29 +1718,25 @@ class Site:
             "OG_LOCALE_ALT": "\n".join(
                 f'<meta property="og:locale:alternate" content="{OG_LOCALES.get(other, "en_US")}">'
                 for other in self.languages if other != lang),
-            # Sprint1 B: 홈도 다른 페이지와 같은 모바일 드로어(.nx-games)를 갖습니다.
-            # 데스크톱에서는 CSS 가 드로어 본체를 숨기고 핵심 메뉴 3개(nh-nav)만 보입니다.
-            "NAV": (self.hub_nav(lang) + self.nav(lang, page, game)) if page == "hub"
-                   else self.nav(lang, page, game),
+            "NAV": self.hub_nav(lang) if page == "hub" else self.nav(lang, page, game),
             # 074-E: 홈은 56px 슬림 고정 헤더(로고 + 통합 검색창 + 핵심 메뉴 3 + 언어).
             # 다른 페이지는 기존 헤더(검색 버튼·테마 토글·게임 메가 메뉴)를 그대로 씁니다.
             "HEADER_CLASS": "nx-top nh-top" if page == "hub" else "nx-top",
             "HTML_THEME": "dark" if page == "hub" else "light",
-            # 076-A: theme-color는 기본 테마의 --nx-bg와 동기화(홈 다크/서브 라이트).
-            # 토글 후에는 app.js가 같은 두 값으로 메타를 갱신합니다.
-            "THEME_COLOR": "#0b0d12" if page == "hub" else "#f7f8fa",
             "HTML_THEME_ATTR": ' data-theme-fixed="dark"' if page == "hub" else "",
             "HEADER_SEARCH": (self.search_box(lang, variant="inline") if page == "hub"
                               else self.header_search_button(lang)),
             "THEME_BTN": "" if page == "hub" else self.theme_toggle_button(lang),
-            "NAV_TOGGLE": self.nav_toggle_button(lang),
-            "PAGE_CSS": (f'<link rel="stylesheet" href="{self.asset_url("/assets/css/nexa-home-dark.css")}?v={self.build_id}">\n'
-                         if page == "hub" else ""),
+            "NAV_TOGGLE": "" if page == "hub" else self.nav_toggle_button(lang),
+            "PAGE_CSS": ((f'<link rel="stylesheet" href="{self.asset_url("/assets/css/nexa-home-dark.css")}?v={self.build_id}">\n'
+                          if page == "hub" else "")
+                         + (f'<link rel="stylesheet" href="{self.asset_url("/assets/css/gta6-hub.css")}?v={self.build_id}">\n'
+                            if game is not None and game.slug == "gta-6" and page == "home" else "")),
             "BRAND_TITLE": esc(self.brand_title(lang, game, page)),
             "HOME_URL": urls and self.lang_home_url(lang),            "NAV_MENU": esc(self.P.get("nav.menu", lang)),
             "NAV_LABEL": esc(self.P.get("nav.label", lang)),
             "LANG_LABEL": esc(self.P.get("label.language", lang)),
-            "LANG_SWITCH": self.lang_switch_wrap(urls, lang),
+            "LANG_SWITCH": self.lang_switch(urls, lang),
             "SEARCH_LABEL": esc(self.P.get("search.open", lang)),
             "THEME_LABEL": esc(self.P.get("label.theme", lang)),
             "BACK_TOP_LABEL": esc(self.P.get("label.back_top", lang)),
@@ -1782,7 +1780,7 @@ class Site:
             "SKIP": esc(self.P.get("a11y.skip", lang)),
             "SUBNAV": self.subnav(lang, game, page) if game else "",
             "BREADCRUMB": self.breadcrumb(lang, game, page),
-            "THEME_CSS": self.theme_css(game),
+            "THEME_CSS": self.theme_css(game, page),
             # NXS 스크립트는 커버 슬롯이 있는 홈(허브)에서만 로드 — 나머지 페이지는 CSS만(검색 썸네일 대체 타일) (018-B)
             "NXS_JS": (f'<script src="{self.asset_url("/assets/js/nexa-image-system.js")}?v={self.build_id}" defer></script>\n'
                        if page == "hub" else ""),
@@ -2452,7 +2450,12 @@ class Site:
       </article>"""
 
     def hub_tools_teaser(self, lang: str) -> str:
-        """Section 2 — 바로 쓰는 인기 도구 최대 6개(3열 그리드)."""
+        """Section 2 — 바로 쓰는 인기 도구 6개(3열 그리드) + 082 '리딤 코드' 실시간 타일.
+
+        082: 6개 게임 도구 카드(클래스 class="nh-tool") 아래에 같은 그리드 전체 폭으로
+        '리딤 코드'(/codes/) 타일을 붙입니다. 미사용 개수 뱃지는 hub.js 가
+        NEXA_CODES.summarize(used, now, "all", reported) 기준으로 채웁니다(초기 hidden).
+        """
         cards = []
         for key, game_slug, href in HUB_POPULAR_TOOLS:
             if game_slug in EXTRA_APPS:
@@ -2467,13 +2470,26 @@ class Site:
                 f'<strong class="nh-tool-title">{esc(self.P.get(f"hub.tool.{key}.title", lang))}</strong>'
                 f'<span class="nh-tool-desc">{esc(self.P.get(f"hub.tool.{key}.desc", lang))}</span>'
                 f'</a>')
+        codes_tile = (
+            f'<a class="nh-tool nh-tool--codes" href="{esc(self.extra_app_href("codes"))}" '
+            f'data-home-codes-tile style="--nh-accent:{esc(self.app_accent("codes"))}">'
+            f'<span class="nh-tool-top">'
+            f'<span class="nh-tool-tag">{esc(self.P.get("hub.tool.codes.tag", lang))}</span>'
+            f'<span class="nh-tool-badge" data-home-codes-badge '
+            f'data-badge-unused="{esc(self.P.get("hub.tool.codes.badge", lang))}" '
+            f'data-badge-zero="{esc(self.P.get("hub.tool.codes.badge_zero", lang))}" '
+            f'data-badge-title="{esc(self.P.get("hub.tool.codes.badge_title", lang))}" hidden></span>'
+            f'</span>'
+            f'<strong class="nh-tool-title">{esc(self.P.get("hub.tool.codes.title", lang))}</strong>'
+            f'<span class="nh-tool-desc">{esc(self.P.get("hub.tool.codes.desc", lang))}</span>'
+            f'</a>')
         return f"""
 <section class="nh-sec nh-tools" id="tools">
   <div class="nh-wrap">
     <div class="nh-sec-head">
       <h2>{esc(self.P.get('hub.home.tools_title', lang))}</h2>
     </div>
-    <div class="nh-tool-grid">{''.join(cards)}</div>
+    <div class="nh-tool-grid">{''.join(cards)}{codes_tile}</div>
   </div>
 </section>"""
 
@@ -2632,9 +2648,7 @@ class Site:
 
     def _strip_chips(self, game: Game, lang: str, released: bool, days: int) -> str:
         chips = []
-        # 076-D: 플랫폼을 4개로 자르면 5번째(Android 등)가 칩에서 누락됩니다.
-        # 데이터에 있는 플랫폼은 전부 칩으로 보여주고, 폭은 CSS 줄바꿈으로 흡수합니다.
-        for platform in game.meta.get("platforms", []):
+        for platform in game.meta.get("platforms", [])[:4]:
             label = platform.get("label", "")
             code = {"PlayStation 5": "PS5", "Xbox Series X|S": "XBOX", "PC": "PC",
                     "Steam": "STEAM", "iOS": "iOS", "Android": "ANDROID",
@@ -2907,6 +2921,12 @@ class Site:
         return f'<aside class="nx-rail" aria-label="{label}">{"".join(cards)}</aside>'
 
     def game_home_body(self, game: Game, lang: str) -> str:
+        if game.slug == "gta-6":
+            # 084-A: GTA 6 허브는 중복 정보를 걷어낸 전용 레이아웃으로 렌더링합니다.
+            return self.gta6_home_body(game, lang)
+        if game.slug == "ananta":
+            # 086-C: ananta 허브도 GTA 6와 같은 단일 스펙 그리드·단일 섹션 탭으로 정리합니다.
+            return self.ananta_home_body(game, lang)
         meta = game.meta
         home = game.home or {}
         name = game.title(lang)
@@ -2982,6 +3002,345 @@ class Site:
         # 064-C: 게임 홈 끝 관련 내부링크(FAQ 는 패널 화면+JSON-LD).
         return strip + layout + self.game_related_section(game, lang, "home")
 
+    # ---------------- 페이지: GTA 6 허브 (084-A 전면 정리) ---------------- #
+    def _gta6_panel_overview(self, game: Game, lang: str, panel: dict) -> str:
+        """GTA 6 첫 탭 — 핵심 카드 4장과 에디션 비교."""
+        blocks = []
+        cards = ""
+        for card in panel.get("cards", []):
+            badge = ""
+            if card.get("tag"):
+                badge = (f'<span class="g6-badge g6-badge--{esc(card.get("tag_kind", "mute"))}">'
+                         f'{esc(tr(card.get("tag"), lang))}</span>')
+            cards += ('<article class="g6-card">'
+                      f'<div class="g6-card-head"><h3>{esc(tr(card.get("title"), lang))}</h3>{badge}</div>'
+                      f'<p>{esc(tr(card.get("text"), lang))}</p></article>')
+        if cards:
+            title = tr(panel.get("title"), lang)
+            blocks.append('<section class="g6-block">'
+                          + (f'<h2 class="g6-block-title">{esc(title)}</h2>' if title else "")
+                          + f'<div class="g6-cards">{cards}</div></section>')
+        for section in panel.get("sections", []):
+            if section.get("kind") != "editions":
+                continue
+            editions = ""
+            for item in section.get("items", []):
+                rows = "".join(f"<li>{esc(tr(entry, lang))}</li>" for entry in item.get("items", []))
+                editions += ('<article class="g6-edition">'
+                             f'<div class="g6-edition-head"><h3>{esc(item.get("name", ""))}</h3>'
+                             f'<b>{esc(item.get("price", ""))}</b></div>'
+                             f'<ul class="g6-list">{rows}</ul></article>')
+            note = tr(section.get("note"), lang)
+            note_html = ""
+            if note:
+                link = ""
+                if section.get("source_url"):
+                    link = (f' · <a href="{esc(section["source_url"])}" rel="noopener nofollow" target="_blank">'
+                            f'{esc(section.get("source_label", "source"))}</a>')
+                note_html = f'<p class="g6-note">{esc(note)}{link}</p>'
+            blocks.append('<section class="g6-block">'
+                          f'<h2 class="g6-block-title">{esc(tr(section.get("title"), lang))}</h2>'
+                          f'<div class="g6-editions">{editions}</div>{note_html}</section>')
+        return "".join(blocks)
+
+    def _gta6_rail(self, game: Game, lang: str, home: dict) -> str:
+        """GTA 6 오른쪽 패널 — 히어로 스펙과 겹치는 상태·핵심 정보 카드는 두지 않고
+        바로가기·공식 링크·데이터 출처 주석만 남깁니다."""
+        cards = []
+        guides = self.guides_for(game.slug)[:3]
+        if guides:
+            items = "".join(
+                f'<li><a href="{self.guide_url(lang, guide)}"><span>{esc(guide.title(lang))}</span>'
+                f'<span class="g6-link-meta">{esc(guide.published_at)}</span></a></li>'
+                for guide in guides)
+            cards.append(
+                '<section class="g6-side-card">'
+                f'<h2 class="g6-side-title">{esc(self.P.get("home.rail.jump", lang))}</h2>'
+                f'<ul class="g6-linklist">{items}</ul></section>')
+        rail_links = (home.get("rail") or {}).get("links", [])
+        if rail_links:
+            items = ""
+            for link in rail_links:
+                href, external = self._rail_href(lang, game, link.get("url", ""))
+                target = ' rel="noopener nofollow" target="_blank"' if external else ""
+                items += (f'<li><a href="{href}"{target}><span>{esc(tr(link.get("label"), lang))}</span>'
+                          f'<span class="g6-link-go" aria-hidden="true">↗</span></a></li>')
+            cards.append(
+                '<section class="g6-side-card">'
+                f'<h2 class="g6-side-title">{esc(self.P.get("home.rail.official", lang))}</h2>'
+                f'<ul class="g6-linklist">{items}</ul></section>')
+        notice = tr(home.get("notice"), lang)
+        note = tr((home.get("rail") or {}).get("note"), lang)
+        notes = "".join(f'<p>{esc(part)}</p>' for part in (note, notice) if part)
+        if notes:
+            cards.append(f'<section class="g6-side-note">{notes}</section>')
+        label = esc(self.P.get("home.rail.label", lang))
+        return f'<aside class="nx-rail g6-rail" aria-label="{label}">{"".join(cards)}</aside>'
+
+    def gta6_home_body(self, game: Game, lang: str) -> str:
+        """084-A: GTA 6 허브 — 한눈에 들어오는 제목·부제·설명과 4칸 스펙 그리드.
+
+        · 정보는 한 번만: 출시일·플랫폼·가격·플레이 형태를 스펙 4칸으로 통합하고
+          상태 배지·KPI 칩·오른쪽 '현재 상태/핵심 정보' 중복 카드는 없앱니다.
+        · 데이터 기준일은 작은 주석 한 줄로 내립니다.
+        """
+        meta = game.meta
+        home = game.home or {}
+        name = game.title(lang)
+        hero = home.get("hero") or {}
+        subtitle = tr(hero.get("subtitle"), lang)
+        lede = tr(hero.get("lede"), lang)
+        updated = str(home.get("updated_at") or meta.get("updated_at") or "")[:10]
+        footnote = tr(hero.get("footnote"), lang)
+        if footnote:
+            footnote = footnote.replace("{date}", updated) if updated else footnote.replace(" {date}", "").replace("{date}", "")
+
+        specs_html = ""
+        for spec in hero.get("specs", []):
+            label = tr(spec.get("label"), lang)
+            value = tr(spec.get("value"), lang)
+            note = tr(spec.get("note"), lang)
+            if not (label and value):
+                continue
+            specs_html += ('<div class="g6-spec">'
+                           f'<dt>{esc(label)}</dt>'
+                           f'<dd><b>{esc(value)}</b>' + (f'<span>{esc(note)}</span>' if note else '') + '</dd>'
+                           '</div>')
+
+        crumb = (f'<nav class="nx-crumb g6-crumb" aria-label="Breadcrumb">'
+                 f'<a href="{self.url(lang, None, "hub")}">{esc(self.t("game.breadcrumb.hub", lang, game))}</a>'
+                 f'<span aria-hidden="true">/</span><span aria-current="page">{esc(name)}</span></nav>')
+
+        hero_html = f"""
+<section class="g6-hero">
+  <div class="nx-shell">
+    {crumb}
+    <h1 class="g6-title">{esc(name)}</h1>
+    {f'<p class="g6-subtitle">{esc(subtitle)}</p>' if subtitle else ''}
+    {f'<p class="g6-lede">{esc(lede)}</p>' if lede else ''}
+    {f'<dl class="g6-specs">{specs_html}</dl>' if specs_html else ''}
+    {f'<p class="g6-footnote">{esc(footnote)}</p>' if footnote else ''}
+  </div>
+</section>
+"""
+
+        renderers = {
+            "overview": self._gta6_panel_overview,
+            "checklist": self._panel_checklist,
+            "regions": self._panel_regions,
+            "facts": self._panel_facts,
+            "guides": self._panel_guides,
+        }
+        panels = [panel for panel in home.get("panels", []) if panel.get("type") in renderers]
+        tabs = "".join(
+            f'<button type="button" role="tab" data-nx-tab="{esc(panel.get("id", ""))}" '
+            f'aria-selected="{"true" if index == 0 else "false"}">{esc(tr(panel.get("label"), lang))}</button>'
+            for index, panel in enumerate(panels))
+        bodies = []
+        for index, panel in enumerate(panels):
+            hidden = " hidden" if index else ""
+            bodies.append(f'<div class="nx-panel" data-nx-panel="{esc(panel.get("id", ""))}"{hidden}>'
+                          + renderers[panel["type"]](game, lang, panel) + "</div>")
+
+        layout = f"""
+<div class="nx-shell nx-layout g6-layout">
+  <div class="nx-main g6-main">
+    <div class="nx-seg g6-tabs" data-nx-tabs role="tablist" aria-label="{esc(name)}">{tabs}</div>
+    {''.join(bodies)}
+  </div>
+  {self._gta6_rail(game, lang, home)}
+</div>
+"""
+        return hero_html + layout + self.game_related_section(game, lang, "home")
+
+    # ---------------- 페이지: ANANTA 허브 (086-C 전면 정리) ---------------- #
+    # 084-B 감사(12/40)에서 나온 문제를 GTA 6(084-A)와 같은 모양으로 정리합니다.
+    #  · 같은 사실 4중 반복(eyebrow·KPI·strip-art·현재 상태·핵심 정보·확인 상태 표) → 스펙 4칸 + 단일 확인 그리드
+    #  · 상태 알약(state_pair)·KPI·strip-art 제거, 2중 탭 바(nx-tabbar) 제거, 파스텔 핑크/크림슨 → 절제된 파랑 1색
+    #  · 70px 표 열 세로 붕괴 → 2열(모바일 1열) 카드 그리드
+    def _ananta_hub_css(self) -> str:
+        return "<style>" + ANANTA_HUB_CSS + "</style>"
+
+    def _upcoming_hub_css(self, game: Game) -> str:
+        """086-C: 미출시 허브(dednet·palworld-mobile) 히어로·섹션 다듬기 — 이 페이지에서만."""
+        palette = UPCOMING_ACCENTS.get(game.slug) or {
+            "light": ("#1d4ed8", "rgba(29,78,216,.07)", "rgba(29,78,216,.26)"),
+            "dark": ("#93c5fd", "rgba(147,197,253,.12)", "rgba(147,197,253,.34)"),
+        }
+        css = (UPCOMING_HUB_CSS.replace("__SLUG__", game.slug)
+               .replace("__LS__", palette["light"][1]).replace("__LL__", palette["light"][2])
+               .replace("__L__", palette["light"][0])
+               .replace("__DS__", palette["dark"][1]).replace("__DL__", palette["dark"][2])
+               .replace("__D__", palette["dark"][0]))
+        return "<style>" + css + "</style>"
+
+    def _ananta_hero(self, game: Game, lang: str, home: dict) -> str:
+        hero = home.get("hero") or {}
+        name = game.title(lang)
+        subtitle = tr(hero.get("subtitle"), lang) or self.t("home.title", lang, game)
+        lede = tr(hero.get("lede"), lang) or self.t("home.sub", lang, game)
+        updated = str(home.get("updated_at") or game.meta.get("updated_at") or "")[:10]
+        footnote = tr(hero.get("footnote"), lang)
+        footnote_html = ""
+        if footnote:
+            if "{date}" in footnote:
+                before, after = footnote.split("{date}", 1)
+                footnote_html = (esc(before) + (f'<span class="an-date">{esc(updated)}</span>' if updated else "")
+                                 + esc(after))
+            else:
+                footnote_html = esc(footnote)
+        specs_html = ""
+        for spec in hero.get("specs", []):
+            label = tr(spec.get("label"), lang)
+            value = tr(spec.get("value"), lang)
+            note = tr(spec.get("note"), lang)
+            if not (label and value):
+                continue
+            specs_html += ('<div class="an-spec">'
+                           f'<dt>{esc(label)}</dt>'
+                           f'<dd><b>{esc(value)}</b>' + (f'<span>{esc(note)}</span>' if note else '') + '</dd>'
+                           '</div>')
+        crumb = (f'<nav class="nx-crumb an-crumb" aria-label="Breadcrumb">'
+                 f'<a href="{self.url(lang, None, "hub")}">{esc(self.t("game.breadcrumb.hub", lang, game))}</a>'
+                 f'<span aria-hidden="true">/</span><span aria-current="page">{esc(name)}</span></nav>')
+        return f"""
+<section class="nx-strip">
+  <div class="nx-shell an-hero">
+    {crumb}
+    <h1 class="an-title">{esc(name)}</h1>
+    {f'<p class="an-subtitle">{esc(subtitle)}</p>' if subtitle else ''}
+    {f'<p class="an-lede">{esc(lede)}</p>' if lede else ''}
+    {f'<dl class="an-specs">{specs_html}</dl>' if specs_html else ''}
+    {f'<p class="an-footnote"><span>{footnote_html}</span></p>' if footnote_html else ''}
+  </div>
+</section>
+"""
+
+    def _ananta_tools(self, game: Game, lang: str, home: dict) -> str:
+        items = ""
+        for tool in home.get("tools") or []:
+            module = tool.get("module", "")
+            if module not in game.modules:
+                continue
+            label = tr(tool.get("label"), lang) or self.t(NAV_KEY.get(module, module), lang, game)
+            note = tr(tool.get("note"), lang)
+            items += (f'<a class="an-tool" href="{self.url(lang, game, module)}">'
+                      f'<b>{esc(label)}</b>' + (f'<span>{esc(note)}</span>' if note else '') + '</a>')
+        return f'<div class="an-tools">{items}</div>' if items else ""
+
+    def _ananta_panel_overview(self, game: Game, lang: str, panel: dict) -> str:
+        """ananta 첫 탭 — 핵심 카드 4장과 '아직 확인되지 않은 항목' 단일 사실 그리드."""
+        blocks = []
+        cards = ""
+        for card in panel.get("cards", []):
+            badge = ""
+            if card.get("tag"):
+                badge = (f'<span class="an-badge an-badge--{esc(card.get("tag_kind", "mute"))}">'
+                         f'{esc(tr(card.get("tag"), lang))}</span>')
+            cards += ('<article class="an-card">'
+                      f'<div class="an-card-head"><h3>{esc(tr(card.get("title"), lang))}</h3>{badge}</div>'
+                      f'<p>{esc(tr(card.get("text"), lang))}</p></article>')
+        if cards:
+            title = tr(panel.get("title"), lang)
+            blocks.append('<section class="an-block">'
+                          + (f'<h2 class="an-block-title">{esc(title)}</h2>' if title else "")
+                          + f'<div class="an-cards">{cards}</div></section>')
+        for section in panel.get("sections", []):
+            if section.get("kind") != "status":
+                continue
+            rows = ""
+            for row in section.get("rows", []):
+                rows += ('<div class="an-fact">'
+                         f'<dt><span>{esc(tr(row.get("item"), lang))}</span>'
+                         f'<span class="an-badge an-badge--{esc(row.get("kind", "mute"))}">'
+                         f'{esc(tr(row.get("status"), lang))}</span></dt>'
+                         f'<dd>{esc(tr(row.get("value"), lang))}</dd></div>')
+            title = tr(section.get("title"), lang)
+            blocks.append('<section class="an-block">'
+                          + (f'<h2 class="an-block-title">{esc(title)}</h2>' if title else "")
+                          + (f'<dl class="an-facts">{rows}</dl>' if rows else "") + '</section>')
+        return "".join(blocks)
+
+    def _ananta_rail(self, game: Game, lang: str, home: dict) -> str:
+        """ananta 오른쪽 패널 — 히어로·확인 그리드와 겹치는 상태·핵심 정보 카드는 두지 않고
+        도구·가이드 바로가기, 공식 링크, 출처 주석만 남깁니다."""
+        cards = []
+        links = []
+        for module, nav_key in (("characters", "nav.characters"), ("calculator", "nav.calculator"), ("map", "nav.map")):
+            if module in game.modules:
+                links.append((self.t(nav_key, lang, game), self.url(lang, game, module), "→"))
+        for guide in self.guides_for(game.slug)[:3]:
+            links.append((guide.title(lang), self.guide_url(lang, guide), guide.published_at))
+        if links:
+            items = ""
+            for label, href, tag in links:
+                cls = "an-link-go" if tag == "→" else "an-link-meta"
+                items += (f'<li><a href="{href}"><span>{esc(label)}</span>'
+                          f'<span class="{cls}">{esc(tag)}</span></a></li>')
+            cards.append('<section class="an-side-card">'
+                         f'<h2 class="an-side-title">{esc(self.P.get("home.rail.jump", lang))}</h2>'
+                         f'<ul class="an-linklist">{items}</ul></section>')
+        rail_links = (home.get("rail") or {}).get("links", [])
+        if rail_links:
+            items = ""
+            for link in rail_links:
+                href, external = self._rail_href(lang, game, link.get("url", ""))
+                target = ' rel="noopener nofollow" target="_blank"' if external else ""
+                items += (f'<li><a href="{href}"{target}><span>{esc(tr(link.get("label"), lang))}</span>'
+                          f'<span class="an-link-go" aria-hidden="true">↗</span></a></li>')
+            cards.append('<section class="an-side-card">'
+                         f'<h2 class="an-side-title">{esc(self.P.get("home.rail.official", lang))}</h2>'
+                         f'<ul class="an-linklist">{items}</ul></section>')
+        notice = tr(home.get("notice"), lang)
+        note = tr((home.get("rail") or {}).get("note"), lang)
+        notes = "".join(f'<p>{esc(part)}</p>' for part in (note, notice) if part)
+        if notes:
+            cards.append(f'<section class="an-side-note">{notes}</section>')
+        label = esc(self.P.get("home.rail.label", lang))
+        return f'<aside class="nx-rail an-rail" aria-label="{label}">{"".join(cards)}</aside>'
+
+    def ananta_home_body(self, game: Game, lang: str) -> str:
+        """086-C: ANANTA 허브 — 084-A GTA 6 수준으로 중복·알약·2중 탭을 걷어냅니다.
+
+        · 히어로: 제목·부제·설명과 4칸 스펙(출시일·플랫폼·가격·사전예약) 한 번만.
+        · 탭: 섹션 탭(nx-seg) 하나만, 그 아래 모듈 도구 3개 바로가기.
+        · 본문: 카드 4장 + 70px 표 대신 '아직 확인되지 않은 항목' 카드 그리드(모바일 1열).
+        · 오른쪽 패널: 바로가기·공식 링크·출처 주석만.
+        """
+        home = game.home or {}
+        name = game.title(lang)
+        hero_html = self._ananta_hero(game, lang, home)
+        renderers = {
+            "overview": self._ananta_panel_overview,
+            "checklist": self._panel_checklist,
+            "regions": self._panel_regions,
+            "facts": self._panel_facts,
+            "guides": self._panel_guides,
+            "roster": self._panel_roster,
+            "cities": self._panel_cities,
+        }
+        panels = [panel for panel in home.get("panels", []) if panel.get("type") in renderers]
+        tabs = "".join(
+            f'<button type="button" role="tab" data-nx-tab="{esc(panel.get("id", ""))}" '
+            f'aria-selected="{"true" if index == 0 else "false"}">{esc(tr(panel.get("label"), lang))}</button>'
+            for index, panel in enumerate(panels))
+        bodies = []
+        for index, panel in enumerate(panels):
+            hidden = " hidden" if index else ""
+            bodies.append(f'<div class="nx-panel" data-nx-panel="{esc(panel.get("id", ""))}"{hidden}>'
+                          + renderers[panel["type"]](game, lang, panel) + "</div>")
+        layout = f"""
+<div class="nx-shell nx-layout an-layout">
+  <div class="nx-main an-main">
+    <div class="nx-seg" data-nx-tabs role="tablist" aria-label="{esc(name)}">{tabs}</div>
+    {self._ananta_tools(game, lang, home)}
+    {''.join(bodies)}
+  </div>
+  {self._ananta_rail(game, lang, home)}
+</div>
+"""
+        return hero_html + layout + self.game_related_section(game, lang, "home")
+
     def news_item(self, item: dict, lang: str, game: Game) -> str:
         date = (item.get("published_at") or "")[:10]
         title = tr(item.get("display_title") or item.get("title"), lang) or item.get("title", "")
@@ -3012,13 +3371,44 @@ class Site:
 
     # ---------------- 페이지: 출시 전 게임 ---------------- #
     def upcoming_body(self, game: Game, lang: str) -> str:
+        """086-C: 출시 전 허브 — 죽은 '준비 중' 탭·상태 알약·중복 알약을 걷어내고
+        GTA 6·ananta와 같은 '제목 → 부제 → 설명 → 4칸 스펙 → 주석' 히어로로 정리합니다."""
         meta = game.meta
+        home = game.home or {}
+        hero = home.get("hero") or {}
         name = game.title(lang)
         window = meta.get("release_window") or {}
-        release = tpl(self.t("upcoming.release_tbd", lang, game), year=window.get("year_start", "")) if window else meta.get("release_note", "")
-        platform_badges = "".join(
-            f'<span class="badge">{esc(p["label"])}</span>' for p in meta.get("platforms", [])
-        )
+        release = (tpl(self.t("upcoming.release_tbd", lang, game), year=window.get("year_start", ""))
+                   if window else tr(meta.get("release_date_display"), lang) or "")
+        subtitle = tr(hero.get("subtitle"), lang) or tr(meta.get("tagline"), lang)
+        lede = tr(hero.get("lede"), lang) or tr(meta.get("release_note"), lang)
+        updated = str(home.get("updated_at") or meta.get("updated_at") or "")[:10]
+        footnote = tr(hero.get("footnote"), lang)
+        footnote_html = ""
+        if footnote:
+            if "{date}" in footnote:
+                before, after = footnote.split("{date}", 1)
+                footnote_html = (esc(before) + (f'<span class="up-date">{esc(updated)}</span>' if updated else "")
+                                 + esc(after))
+            else:
+                footnote_html = esc(footnote)
+        spec_rows = [(tr(spec.get("label"), lang), tr(spec.get("value"), lang), tr(spec.get("note"), lang))
+                     for spec in hero.get("specs", [])]
+        if not spec_rows:
+            spec_rows = [
+                (self.t("home.meta.release", lang, game), release, ""),
+                (self.t("home.meta.platforms", lang, game),
+                 " · ".join(p.get("label", "") for p in meta.get("platforms", [])), ""),
+                (self.t("game.developer", lang, game), meta.get("developer", ""), meta.get("publisher", "")),
+                (self.t("game.genre", lang, game), game.genres(lang), ""),
+            ]
+        specs_html = ""
+        for label, value, note in spec_rows:
+            if not (label and value):
+                continue
+            specs_html += ('<div class="up-spec">'
+                           f'<dt>{esc(label)}</dt>'
+                           f'<dd><b>{esc(value)}</b>' + (f'<span>{esc(note)}</span>' if note else "") + '</dd></div>')
         official = (meta.get("official_links") or [{}])[0].get("url", "")
 
         what = "".join(
@@ -3038,9 +3428,9 @@ class Site:
         facts_rows = "".join(
             f"""
           <tr>
-            <td>{esc(tr(fact.get("label"), lang))}</td>
-            <td><a class="src-link" href="{esc(fact.get("source_url"))}" rel="noopener nofollow" target="_blank">{esc(fact.get("source_label", "source"))}</a></td>
-            <td class="nowrap mono">{esc(fact.get("verified_at", ""))}</td>
+            <td data-label="{esc(self.t("home.facts.col", lang, game))}">{esc(tr(fact.get("label"), lang))}</td>
+            <td data-label="{esc(self.t("label.source", lang, game))}"><a class="src-link" href="{esc(fact.get("source_url"))}" rel="noopener nofollow" target="_blank">{esc(fact.get("source_label", "source"))}</a></td>
+            <td data-label="{esc(self.t("label.verified_at", lang, game))}" class="nowrap mono">{esc(fact.get("verified_at", ""))}</td>
           </tr>"""
             for fact in meta.get("facts", [])
         )
@@ -3078,34 +3468,19 @@ class Site:
 
         return f"""
 <section class="hero hero--upcoming">
-  <div class="wrap hero-grid">
-    <div>
-      {self.breadcrumb(lang, game, "home")}
-      <p class="eyebrow">{esc(self.t("upcoming.badge", lang, game))}</p>
-      <h1><span class="h1-name">{esc(name)}</span><span class="h1-line">{esc(tr(meta.get('tagline'), lang))}</span></h1>
-      <p class="hero-sub">{esc(tr(meta.get('status_label'), lang))} · {esc(meta.get('developer', ''))}</p>
-      <div class="meta-row">{platform_badges}</div>
-      {self.state_pair(*self.game_states(game), lang, cls="state-pair--hero")}
-      <div class="notice" style="margin-top:1.4rem">
-        <div><strong>{esc(self.t("upcoming.notice.title", lang, game))}</strong> — {esc(self.t("upcoming.notice.body", lang, game))}</div>
-      </div>
-      <div class="hero-cta">
-        {f'<a class="btn btn--primary" href="{esc(official)}" rel="noopener nofollow" target="_blank">{esc(self.t("upcoming.cta", lang, game))} ↗</a>' if official else ''}
-        <a class="btn" href="{self.url(lang, None, "hub")}">{esc(self.t("upcoming.back", lang, game))}</a>
-      </div>
+  <div class="wrap">
+    {self.breadcrumb(lang, game, "home")}
+    <p class="eyebrow up-eyebrow">{esc(self.t("upcoming.badge", lang, game))}</p>
+    <h1 class="up-title"><span class="h1-name">{esc(name)}</span>{f'<span class="h1-line up-subtitle">{esc(subtitle)}</span>' if subtitle else ''}</h1>
+    {f'<p class="up-lede">{esc(lede)}</p>' if lede else ''}
+    {f'<dl class="up-specs">{specs_html}</dl>' if specs_html else ''}
+    {f'<p class="up-footnote"><span>{footnote_html}</span></p>' if footnote_html else ''}
+    <div class="up-notice">
+      <strong>{esc(self.t("upcoming.notice.title", lang, game))}</strong> — {esc(self.t("upcoming.notice.body", lang, game))}
     </div>
-    <div>
-      <div class="card card-pad">
-        <p class="countdown-label">{esc(self.t("game.release", lang, game))}</p>
-        <p class="upcoming-release">{esc(release)}</p>
-        <p class="small muted" style="margin:.4rem 0 1rem">{esc(tr(meta.get('release_note'), lang))}</p>
-        <ul class="meta-list">
-          <li><span class="k">{esc(self.t('game.developer', lang, game))}</span><span class="v">{esc(meta.get('developer', '—'))}</span></li>
-          <li><span class="k">{esc(self.t('game.publisher', lang, game))}</span><span class="v">{esc(meta.get('publisher', '—'))}</span></li>
-          <li><span class="k">{esc(self.t('game.genre', lang, game))}</span><span class="v">{esc(game.genres(lang) or '—')}</span></li>
-          <li><span class="k">{esc(self.t('game.platforms', lang, game))}</span><span class="v">{esc(', '.join(p['label'] for p in meta.get('platforms', [])) or '—')}</span></li>
-        </ul>
-      </div>
+    <div class="hero-cta up-cta">
+      {f'<a class="btn btn--primary" href="{esc(official)}" rel="noopener nofollow" target="_blank">{esc(self.t("upcoming.cta", lang, game))} ↗</a>' if official else ''}
+      <a class="btn" href="{self.url(lang, None, "hub")}">{esc(self.t("upcoming.back", lang, game))}</a>
     </div>
   </div>
 </section>
@@ -3139,7 +3514,7 @@ class Site:
       <p>{esc(self.t("upcoming.facts.sub", lang, game))}</p>
     </div>
     <div class="table-wrap">
-      <table class="data">
+      <table class="data up-facts">
         <thead>
           <tr>
             <th>{esc(self.t("home.facts.col", lang, game))}</th>
@@ -4358,7 +4733,10 @@ class Site:
                 scripts = ""
                 if page == "hub":
                     # 074-E: 홈은 genre.js(카테고리 탭·즐겨찾기 우선 정렬) + hub.js(★ 토글)만 씁니다.
-                    scripts = (f'<script src="{self.asset_url("/assets/js/genre.js")}?v={self.build_id}" defer></script>'
+                    # 082: 홈 '리딤 코드' 타일의 실시간 미사용 뱃지가 NEXA_CODES.summarize 를
+                    #      읽도록 공용 데이터(nexa-shared-data.js)를 먼저 불러옵니다.
+                    scripts = (f'<script src="{self.asset_url("/assets/js/nexa-shared-data.js")}?v={self.build_id}" defer></script>'
+                               f'\n<script src="{self.asset_url("/assets/js/genre.js")}?v={self.build_id}" defer></script>'
                                f'\n<script src="{self.asset_url("/assets/js/hub.js")}?v={self.build_id}" defer></script>')
                 elif page == "home" and game.status == "active":
                     scripts = (f'<script>window.__RELEASE__ = {json.dumps({"iso": game.release_iso(), "liveLabel": self.t("home.countdown.live", lang, game)}, ensure_ascii=False)};</script>'
@@ -4468,7 +4846,8 @@ class Site:
 <link rel="manifest" href="{self.base_path}/manifest.webmanifest">
 <link rel="alternate" type="application/rss+xml" title="{esc(self.site_name)}" href="{self.base_path}/feed.xml">
 <link rel="canonical" href="{self.abs_url(self.default_lang, None, "hub")}">
-<link rel="icon" href="{self.asset_url(FAVICON_PATH)}" type="image/svg+xml">
+<link rel="icon" href="{self.asset_url(FAVICON_PATH)}" sizes="32x32" type="image/png">
+<link rel="icon" href="{self.asset_url(FAVICON_64_PATH)}" sizes="64x64" type="image/png">
 <link rel="apple-touch-icon" href="{self.asset_url(APPLE_TOUCH_ICON_PATH)}">
 <noscript><meta http-equiv="refresh" content="0; url={self.url(self.default_lang, None, "hub")}"></noscript>
 {self.hreflang_links(root_urls)}
@@ -4505,7 +4884,9 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:#ff2e63;text-deco
 <title>{esc(game.title(self.default_lang))} · {esc(self.site_name)}</title>
 <meta name="description" content="{esc(self.meta_description(self.page_description(game, "home", self.default_lang)))}">
 <meta name="robots" content="noindex,follow">
-<link rel="icon" href="{self.asset_url(FAVICON_PATH)}" type="image/svg+xml">
+<link rel="icon" href="{self.asset_url(FAVICON_PATH)}" sizes="32x32" type="image/png">
+<link rel="icon" href="{self.asset_url(FAVICON_64_PATH)}" sizes="64x64" type="image/png">
+<link rel="apple-touch-icon" href="{self.asset_url(APPLE_TOUCH_ICON_PATH)}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="{esc(self.site_name)}">
 <meta property="og:title" content="{esc(game.title(self.default_lang))} · {esc(self.site_name)}">
@@ -4802,7 +5183,7 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
 
     def build_manifest(self) -> None:
         """070-F: 웹 앱 매니페스트 — 홈 화면 추가·설치 시 이름·아이콘·테마를
-        시작 화면인 홈의 다크 테마(#0b0d12, --nx-bg)에 맞춥니다. 시작 주소는 주 사용 언어(ko)
+        밝은 기본 테마(#f7f8fa)로 맞춥니다. 시작 주소는 주 사용 언어(ko)
         허브입니다. 073-F: 설치 프롬프트 기준인 192/512 아이콘과 안전
         영역을 지킨 maskable 아이콘을 추가했습니다(make_share_assets.py)."""
         start_lang = "ko" if "ko" in self.languages else self.default_lang
@@ -4814,8 +5195,8 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
             "start_url": self.url(start_lang, None, "hub"),
             "scope": f"{self.base_path}/",
             "display": "standalone",
-            "background_color": "#0b0d12",
-            "theme_color": "#0b0d12",
+            "background_color": "#f7f8fa",
+            "theme_color": "#f7f8fa",
             "categories": ["games", "entertainment"],
             "icons": [
                 {"src": self.asset_url("/assets/img/icon-192.png"),
@@ -4826,52 +5207,102 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
                  "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
                 {"src": self.asset_url(APPLE_TOUCH_ICON_PATH),
                  "sizes": "180x180", "type": "image/png", "purpose": "any"},
+                # 076: A안 프리즘 넥서스 파비콘 — manifest 에도 PNG 32/64 를 등록합니다.
                 {"src": self.asset_url(FAVICON_PATH),
-                 "sizes": "any", "type": "image/svg+xml", "purpose": "any"},
+                 "sizes": "32x32", "type": "image/png", "purpose": "any"},
+                {"src": self.asset_url(FAVICON_64_PATH),
+                 "sizes": "64x64", "type": "image/png", "purpose": "any"},
             ],
         }
         self.write("manifest.webmanifest",
                    json.dumps(manifest, ensure_ascii=False, indent=2) + "\n")
 
-    def build_404(self) -> None:
-        """404 복구 동선(073-F) — 막다른 길 대신 인기 허브·가이드로 보냅니다.
+    def _notfound_localized_chrome(self, block_lang: str) -> str:
+        """083: 404 단일 파일에 심을 언어별 헤더·건너뛰기·푸터·검색 오버레이를 뽑습니다.
 
-        예전에는 registry 게임 4종 링크만 있어, 실제 콘텐츠 대부분인
-        독립 허브(한국어)로 가는 길이 없었습니다. GitHub Pages 는 404를
-        한 파일로만 주므로 3개 언어 블록을 모두 넣고 주소 앞부분
-        (/ko/·/zh-hant/)으로 골라 보여 줍니다. 기본값은 기본 언어이며,
-        스크립트가 없어도 링크는 그대로 동작합니다.
+        render_page(page="hub")로 그 언어의 404 페이지를 한 번 더 그린 뒤,
+        문서 틀(헤더·skip link·푸터·검색 오버레이)만 잘라냅니다. 404 본문(nf-*)과
+        h1 은 기존 언어 블록을 그대로 쓰고, 여기서는 브라우저 틀만 바꿔 끼웁니다.
+        """
+        page = self.render_page(
+            lang=block_lang, game=None, page="hub",
+            title=f"404 · {self.site_name}",
+            description=self.P.get("notfound.sub", block_lang),
+            body="", noindex=True)
+        a = page.find('<a class="nx-skip"')
+        b = page.find("</header>", a)
+        c = page.find('<footer class="site-footer">')
+        d = page.find("</footer>", c)
+        e = page.find('<div class="search-overlay"')
+        f = page.find('<button class="nx-back-top"', e)
+        g = page.find("</button>", f)
+        if min(a, c, e) < 0 or b < 0 or d < 0 or f < 0 or g < 0:
+            die(f"404 {block_lang}: 언어별 헤더·푸터·검색 오버레이를 추출하지 못했습니다.")
+        return (page[a:b + len("</header>")] + "\n"
+                + page[c:d + len("</footer>")] + "\n" + page[e:g + len("</button>")])
+
+    def build_404(self) -> None:
+        """404 복구 동선(073-F → 082 리디자인 → 083 언어별 헤더) — 막다른 길 대신 원클릭 복귀·인기 허브·가이드로 보냅니다.
+
+        082: A안 NEXA 로고(다크용 가로 로고) + 짧은 안내 + 원클릭 복귀 버튼 4개
+        (홈 · 리딤 코드 · 캘린더 · MY NEXA)를 다크 프리즘 톤으로 정돈하고, 아래에
+        인기 게임 허브와 가이드·게임 목록 링크를 칩으로 둡니다.
+        083: GitHub Pages 는 404를 한 파일로만 주므로 3개 언어 블록을 모두 넣고 주소 앞부분
+        (/ko/·/zh-hant/)으로 골라 보여 줍니다. 본문뿐 아니라 상단 헤더(주요 메뉴·검색창
+        placeholder)·건너뛰기 링크·푸터·검색 오버레이도 같은 언어로 즉시 바꿔 끼웁니다.
+        기본값은 기본 언어(en)이며, 스크립트가 없어도 링크는 그대로 동작합니다.
         """
         lang = self.default_lang
         popular = [slug for slug in POPULAR_GAMES if slug in EXTRA_APPS] + ["codes"]
+        quick_tools = (
+            ("hub.nav.codes", self.extra_app_href("codes")),
+            ("hub.nav.calendar", self.extra_app_href("calendar")),
+            ("hub.nav.my", self.extra_app_href("my")),
+        )
         blocks = []
         for block_lang in self.languages:
+            quick = "".join(
+                f'<li><a class="nf-btn" href="{esc(href)}">{esc(self.P.get(label_key, block_lang))}</a></li>'
+                for label_key, href in quick_tools)
             chips = "".join(
-                f'<li><a href="{self.extra_app_href(slug)}">'
+                f'<li><a class="nf-chip" href="{self.extra_app_href(slug)}">'
                 f'{esc(self.app_label(slug, block_lang))}'
                 f'{" (KO)" if block_lang != "ko" else ""}</a></li>'
                 for slug in popular)
             game_links = "".join(
-                f'<li><a href="{self.url(block_lang, game, "home")}">'
+                f'<li><a class="nf-chip" href="{self.url(block_lang, game, "home")}">'
                 f'{esc(game.title(block_lang))}</a></li>' for game in self.games)
             hidden = "" if block_lang == lang else " hidden"
             blocks.append(f"""
-    <div data-notfound-lang="{esc(block_lang)}" data-notfound-title="{esc(self.P.get("notfound.title", block_lang))}"{hidden}>
-      <p>{esc(self.P.get("notfound.sub", block_lang))}</p>
-      <p style="margin-top:1.5rem"><a class="btn btn--primary" href="{self.url(block_lang, None, "hub")}">{esc(self.P.get("notfound.cta", block_lang))}</a></p>
-      <p class="notfound-label">{esc(self.P.get("hub.popular.title", block_lang))}</p>
-      <ul class="notfound-games">{chips}</ul>
-      <p class="notfound-label">{esc(self.P.get("guides.title", block_lang))} · {esc(self.P.get("notfound.games", block_lang))}</p>
-      <ul class="notfound-games"><li><a href="{self.static_url(block_lang, "guides")}">{esc(self.P.get("guides.title", block_lang))}</a></li>{game_links}</ul>
+    <div class="nf-lang" data-notfound-lang="{esc(block_lang)}" data-notfound-title="{esc(self.P.get("notfound.title", block_lang))}"{hidden}>
+      <p class="nf-sub">{esc(self.P.get("notfound.sub", block_lang))}</p>
+      <ul class="nf-quick" aria-label="{esc(self.P.get("notfound.quick", block_lang))}">
+        <li><a class="nf-btn nf-btn--primary" href="{self.url(block_lang, None, "hub")}">{esc(self.P.get("notfound.cta", block_lang))}</a></li>{quick}
+      </ul>
+      <div class="nf-more">
+        <p class="nf-label">{esc(self.P.get("hub.popular.title", block_lang))}</p>
+        <ul class="nf-chips">{chips}</ul>
+        <p class="nf-label">{esc(self.P.get("guides.title", block_lang))} · {esc(self.P.get("notfound.games", block_lang))}</p>
+        <ul class="nf-chips"><li><a class="nf-chip" href="{self.static_url(block_lang, "guides")}">{esc(self.P.get("guides.title", block_lang))}</a></li>{game_links}</ul>
+      </div>
     </div>""")
+        logo_src = self.asset_url("/assets/img/brand/nexa-logo-dark.png")
+        # 083: ko·zh-Hant 문서 틀(헤더·검색창·건너뛰기·푸터·검색 오버레이)을 <template>에
+        # 미리 렌더해 두고, 본문 끝 스크립트가 주소의 언어 접두사에 맞춰 즉시 갈아끼웁니다.
+        variants = "".join(
+            f'<template data-nf-variant="{esc(block_lang)}">'
+            f'{self._notfound_localized_chrome(block_lang)}</template>'
+            for block_lang in self.languages if block_lang != lang)
         body = f"""
-<div class="center-page">
-  <div class="wrap">
-    <p class="eyebrow">404</p>
+<div class="nf-page">
+  <div class="nf-inner">
+    <img class="nf-logo" src="{logo_src}" alt="{esc(self.site_name)}" width="117" height="38" decoding="async">
+    <p class="nf-code" aria-hidden="true">404</p>
     <h1 data-notfound-heading>{esc(self.P.get("notfound.title", lang))}</h1>{''.join(blocks)}
   </div>
-</div>
-<script>
+</div>{variants}"""
+        # 본문 뒤(문서 끝, defer 스크립트보다 먼저 실행)에서 언어를 고르고 틀을 바꿔 끼웁니다.
+        lang_script = f"""<script>
 (function () {{
   var path = location.pathname;
   var lang = path.indexOf("{self.base_path}/ko/") === 0 ? "ko"
@@ -4885,6 +5316,22 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
       if (heading) heading.textContent = blocks[i].getAttribute("data-notfound-title");
     }}
   }}
+  if (lang !== "{lang}") {{
+    var tpl = document.querySelector('template[data-nf-variant="' + lang + '"]');
+    if (tpl && tpl.content) {{
+      var swap = function (selector) {{
+        var old = document.querySelector(selector);
+        var fresh = tpl.content.querySelector(selector);
+        if (old && fresh && old.parentNode) old.parentNode.replaceChild(fresh, old);
+      }};
+      swap("a.nx-skip");
+      swap("header.nx-top");
+      swap("footer.site-footer");
+      swap(".search-overlay");
+      swap("button.nx-back-top");
+      if (document.body) document.body.setAttribute("data-lang", lang);
+    }}
+  }}
   document.documentElement.lang = lang === "zh-Hant" ? "zh-Hant" : lang;
 }})();
 </script>"""
@@ -4896,7 +5343,8 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
         }
         self.write("404.html", self.render_page(
             lang=lang, game=None, page="hub", title=f"404 · {self.site_name}",
-            description=self.P.get("notfound.sub", lang), body=body, jsonld=jsonld, noindex=True))
+            description=self.P.get("notfound.sub", lang), body=body, jsonld=jsonld,
+            noindex=True, scripts=lang_script))
 
     def build_headers(self) -> None:
         self.write("_headers", (
@@ -5429,70 +5877,6 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
             text = text.replace(old, old.replace(OG_IMAGE_LEGACY_ALIAS, OG_IMAGE_DEFAULT))
         return text
 
-    def unify_extra_chrome(self, text: str, slug: str, lang: str) -> str:
-        """독립 허브 헤더·푸터를 본체(base.html)와 같은 공통 크롬 계약으로 맞춥니다 (Sprint1 B).
-
-        site/extra/ 원본은 다른 작업과 공유하므로 직접 고치지 않고 빌드 결과만 바꿉니다
-        (unify_brand_assets 와 같은 방식). 적용 규칙:
-        1) <header class="nx-top"> 에 data-nx-header 표시.
-        2) 언어 전환기가 없으면 모바일 메뉴 토글(data-nx-nav-toggle) 바로 앞에
-           본체와 같은 lang_switch_wrap() 을 넣습니다. 주소는 extra_lang_urls() 규칙.
-           토글이 없는 허브는 조용히 넘기지 않고 빌드를 멈춥니다(드로어 계약 위반).
-        3) <footer> 에 nx-footer 클래스·data-nx-footer 표시를 더하고(기존 클래스·
-           게임별 출처/고지 문구는 그대로 유지), 정책 링크 5종(가이드·소개·문의·
-           개인정보·약관) 중 푸터에 없는 것만 공통 정책 내비로 보충합니다.
-        이미 적용된 마크업이 있으면 다시 넣지 않습니다(멱등).
-        """
-        header = re.search(r'<header\b[^>]*class="[^"]*\bnx-top\b[^"]*"[^>]*>', text)
-        if header and "data-nx-header" not in header.group(0):
-            tag = header.group(0)[:-1] + " data-nx-header>"
-            text = text[:header.start()] + tag + text[header.end():]
-        if "data-nx-lang" not in text:
-            toggle = re.search(r'<button\b[^>]*data-nx-nav-toggle[^>]*>', text)
-            if not toggle:
-                die(f"site/extra/{slug}/index.html: 공통 크롬 계약 위반 — "
-                    "모바일 메뉴 토글(data-nx-nav-toggle)이 없어 언어 전환기를 넣을 자리가 없습니다.")
-            wrap = self.lang_switch_wrap(self.extra_lang_urls(slug, lang), lang)
-            # 검색 진입(076 통합): 허브는 search.js 를 싣지 않으므로 홈 인라인
-            # 검색(?q= 딥링크)으로 연결하는 링크 버튼을 언어 전환 앞에 둡니다.
-            label = esc(self.P.get("search.open", lang))
-            search_link = (
-                f'<a class="nx-chip nx-search-btn" href="{self.lang_home_url(lang)}?q=" '
-                f'aria-label="{label}"><svg class="nx-ic" width="14" height="14" '
-                'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
-                'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
-                '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>'
-                f'<span class="nx-search-label">{label}</span></a>')
-            text = text[:toggle.start()] + search_link + wrap + text[toggle.start():]
-        footer = re.search(r'<footer\b[^>]*>', text)
-        if footer:
-            tag = footer.group(0)
-            if "data-nx-footer" not in tag:
-                if 'class="' in tag:
-                    tag = re.sub(r'class="([^"]*)"',
-                                 lambda m: 'class="' + m.group(1) + ' nx-footer"'
-                                 if "nx-footer" not in m.group(1).split() else m.group(0),
-                                 tag, count=1)
-                else:
-                    tag = tag[:-1] + ' class="nx-footer">'
-                tag = tag[:-1] + " data-nx-footer>"
-                text = text[:footer.start()] + tag + text[footer.end():]
-            close = text.rfind("</footer>")
-            if close != -1 and "nx-footer-policy" not in text:
-                foot_html = text[footer.start():close]
-                missing = []
-                for key, page_id in (("footer.guides", "guides"), ("footer.about", "about"),
-                                     ("footer.contact", "contact"),
-                                     ("footer.privacy", "privacy"), ("footer.terms", "terms")):
-                    href = self.static_url(lang, page_id)
-                    if f"/{self.slug(lang)}/{STATIC_PAGES[page_id]}" not in foot_html:
-                        missing.append(f'<li><a href="{href}">{esc(self.P.get(key, lang))}</a></li>')
-                if missing:
-                    nav = ('<nav class="nx-footer-policy" aria-label="'
-                           f'{esc(self.site_name)}"><ul>{"".join(missing)}</ul></nav>')
-                    text = text[:close] + nav + text[close:]
-        return text
-
     def build_extra(self) -> int:
         """site/extra/ 아래 파일을 dist/ 루트로 복사하고 자리표시자를 치환합니다.
 
@@ -5526,9 +5910,6 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
             # 독립 허브의 상단 로고·파비콘·OG 이미지를 본체와 같은 NEXA 심볼로 맞춥니다.
             # (site/extra/ 원본은 건드리지 않고, 빌드 결과만 바꿉니다.)
             text = self.unify_brand_assets(text)
-            if rel == f"{top}/index.html":
-                text = self.unify_extra_chrome(
-                    text, top, EXTRA_APPS[top].get("lang", self.default_lang))
             # 정적 사전 렌더링(046-A): 자리표시자를 둔 허브만 요약 섹션으로 치환하고,
             # 없는 허브 index 는 건너뛴 목록으로 로그에 남깁니다(점진 적용).
             if PRERENDER_PLACEHOLDER in text:
@@ -5618,6 +5999,186 @@ def compute_stats(*, base: float, pellets: int = 1, rpm: float, crit_rate: float
     shots = math.ceil(hp / eff_per_shot) if eff_per_shot > 0 else None
     return {"mitigation": mitigation, "non_crit_dps": non_crit_dps, "expected_dps": expected_dps,
             "eff_dps": eff_dps, "ttk": ttk, "shots": shots}
+
+
+# --------------------------------------------------------------------------- #
+# 086-C: ANANTA 허브 + 미출시 허브 — 이 페이지에서만 쓰는 스코프 스타일
+#   공용 CSS(nexa-chrome.css·style.css)를 건드리지 않도록 body[data-game][data-page] 로
+#   한정하고, build.py가 <style> 로 페이지 head 에 붙입니다.
+# --------------------------------------------------------------------------- #
+ANANTA_HUB_CSS = r"""
+body[data-game="ananta"][data-page="home"]{--an-accent:#1d4ed8;--an-accent-soft:rgba(29,78,216,.07);--an-accent-line:rgba(29,78,216,.26);--an-ok:#047857;--an-ok-bg:rgba(4,120,87,.08);--an-ok-line:rgba(4,120,87,.22);--an-wait:#92400e;--an-wait-bg:rgba(180,83,9,.08);--an-wait-line:rgba(180,83,9,.22);--accent:var(--an-accent);--accent-soft:var(--an-accent-soft);--accent-line:var(--an-accent-line);--gold:var(--an-accent);--gold-2:var(--an-accent);--gold-soft:var(--an-accent-soft);--gold-line:var(--an-accent-line);--nx-tabbar-h:0px}
+html:not([data-theme="light"]) body[data-game="ananta"][data-page="home"]{--an-accent:#93c5fd;--an-accent-soft:rgba(147,197,253,.12);--an-accent-line:rgba(147,197,253,.34);--an-ok:#6ee7b7;--an-ok-bg:rgba(110,231,183,.10);--an-ok-line:rgba(110,231,183,.28);--an-wait:#fbbf24;--an-wait-bg:rgba(251,191,36,.10);--an-wait-line:rgba(251,191,36,.26)}
+body[data-game="ananta"][data-page="home"] .nx-strip{background:none;padding:0}
+body[data-game="ananta"][data-page="home"] .an-hero{padding:20px 0 22px}
+body[data-game="ananta"][data-page="home"] .an-crumb{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px;font-size:12px;line-height:1.4;color:var(--text-3,var(--muted-2))}
+body[data-game="ananta"][data-page="home"] .an-crumb a{display:inline-flex;align-items:center;min-height:0;font-size:inherit;color:inherit;text-decoration:none}
+body[data-game="ananta"][data-page="home"] .an-crumb a:hover{color:var(--text)}
+body[data-game="ananta"][data-page="home"] .an-crumb span[aria-current]{color:var(--text-2,var(--muted));font-weight:600}
+body[data-game="ananta"][data-page="home"] .an-title{margin:0;font-size:clamp(32px,4.2vw,44px);line-height:1.05;font-weight:850;letter-spacing:-.04em;color:var(--text)}
+body[data-game="ananta"][data-page="home"] .an-subtitle{margin:10px 0 0;font-size:clamp(15px,1.4vw,17px);font-weight:700;letter-spacing:-.01em;line-height:1.45;color:var(--text-2,var(--muted));word-break:keep-all}
+body[data-game="ananta"][data-page="home"] .an-lede{display:block;-webkit-line-clamp:unset;overflow:visible;margin:12px 0 0;max-width:74ch;font-size:14px;line-height:1.68;color:var(--text-2,var(--muted));word-break:keep-all;overflow-wrap:break-word}
+body[data-game="ananta"][data-page="home"] .an-specs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0 0;padding:0}
+body[data-game="ananta"][data-page="home"] .an-spec{min-width:0;padding:12px 14px 13px;border:1px solid var(--line,var(--border));border-radius:12px;background:var(--panel,var(--surface));box-shadow:0 1px 2px rgba(15,23,42,.03)}
+body[data-game="ananta"][data-page="home"] .an-spec dt{font-size:11.5px;font-weight:700;letter-spacing:.04em;line-height:1.4;color:var(--text-3,var(--muted-2))}
+body[data-game="ananta"][data-page="home"] .an-spec dd{margin:5px 0 0;min-width:0}
+body[data-game="ananta"][data-page="home"] .an-spec dd b{display:block;font-size:clamp(16px,1.5vw,19px);font-weight:800;line-height:1.25;letter-spacing:-.02em;color:var(--text);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+body[data-game="ananta"][data-page="home"] .an-spec dd span{display:block;margin-top:3px;font-size:12px;line-height:1.4;color:var(--text-3,var(--muted-2))}
+body[data-game="ananta"][data-page="home"] .an-footnote{display:flex;align-items:center;gap:7px;margin:12px 0 0;font-size:12px;line-height:1.5;color:var(--text-3,var(--muted-2))}
+body[data-game="ananta"][data-page="home"] .an-footnote::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:var(--an-accent);opacity:.8}
+body[data-game="ananta"][data-page="home"] .an-date{white-space:nowrap}
+body[data-game="ananta"][data-page="home"] .an-layout{gap:20px;padding:18px 0 40px;align-items:start}
+body[data-game="ananta"][data-page="home"] .an-main{gap:14px;min-width:0}
+body[data-game="ananta"][data-page="home"] .an-rail{gap:12px}
+body[data-game="ananta"][data-page="home"] .nx-seg{display:flex;gap:2px;padding:4px;border:1px solid var(--line,var(--border));border-radius:12px;background:color-mix(in srgb,var(--panel,var(--surface)) 55%,transparent);overflow-x:auto;scrollbar-width:none}
+body[data-game="ananta"][data-page="home"] .nx-seg::-webkit-scrollbar{display:none}
+body[data-game="ananta"][data-page="home"] .nx-seg button{flex:1 0 auto;justify-content:center;min-height:40px;padding:8px 14px;border-radius:9px;border:1px solid transparent;background:transparent;color:var(--text-2,var(--muted));font-family:inherit;font-size:13.5px;font-weight:700;line-height:1.3;white-space:nowrap;cursor:pointer}
+body[data-game="ananta"][data-page="home"] .nx-seg button:hover{color:var(--text);background:color-mix(in srgb,var(--text) 6%,transparent)}
+body[data-game="ananta"][data-page="home"] .nx-seg button[aria-selected="true"]{color:var(--an-accent);background:var(--panel,var(--surface));border-color:var(--line-2,var(--border-strong));box-shadow:0 1px 2px rgba(15,23,42,.06);font-weight:800}
+body[data-game="ananta"][data-page="home"] .an-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+body[data-game="ananta"][data-page="home"] .an-tool{display:flex;flex-direction:column;gap:2px;min-width:0;padding:10px 12px;border:1px solid var(--line,var(--border));border-radius:11px;background:var(--panel,var(--surface));text-decoration:none}
+body[data-game="ananta"][data-page="home"] .an-tool b{font-size:13px;font-weight:800;line-height:1.35;color:var(--text)}
+body[data-game="ananta"][data-page="home"] .an-tool span{font-size:11.5px;line-height:1.4;color:var(--text-3,var(--muted-2))}
+body[data-game="ananta"][data-page="home"] .an-tool:hover{border-color:var(--an-accent-line)}
+body[data-game="ananta"][data-page="home"] .an-tool:hover b{color:var(--an-accent)}
+body[data-game="ananta"][data-page="home"] .an-block{display:flex;flex-direction:column;gap:10px}
+body[data-game="ananta"][data-page="home"] .an-block-title{margin:2px 0 0;font-size:15px;font-weight:800;letter-spacing:-.015em;line-height:1.4;color:var(--text)}
+body[data-game="ananta"][data-page="home"] .an-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+body[data-game="ananta"][data-page="home"] .an-card{min-width:0;padding:14px 16px 15px;border:1px solid var(--line,var(--border));border-radius:12px;background:var(--panel,var(--surface));box-shadow:0 1px 2px rgba(15,23,42,.03)}
+body[data-game="ananta"][data-page="home"] .an-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+body[data-game="ananta"][data-page="home"] .an-card h3{margin:0;font-size:14.5px;font-weight:800;letter-spacing:-.01em;line-height:1.35;color:var(--text)}
+body[data-game="ananta"][data-page="home"] .an-card p{margin:6px 0 0;font-size:13.5px;line-height:1.68;color:var(--text-2,var(--muted));word-break:keep-all;overflow-wrap:break-word}
+body[data-game="ananta"][data-page="home"] .an-badge{flex:none;display:inline-flex;align-items:center;margin-top:1px;padding:2px 8px;border-radius:999px;border:1px solid var(--line-2,var(--border-strong));background:transparent;font-size:11.5px;font-weight:700;line-height:1.6;white-space:nowrap;color:var(--text-3,var(--muted-2))}
+body[data-game="ananta"][data-page="home"] .an-badge--ok{color:var(--an-ok);border-color:var(--an-ok-line);background:var(--an-ok-bg)}
+body[data-game="ananta"][data-page="home"] .an-badge--wait{color:var(--an-wait);border-color:var(--an-wait-line);background:var(--an-wait-bg)}
+body[data-game="ananta"][data-page="home"] .an-badge--mute{color:var(--text-3,var(--muted-2));border-color:var(--line-2,var(--border-strong))}
+body[data-game="ananta"][data-page="home"] .an-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0;padding:0}
+body[data-game="ananta"][data-page="home"] .an-fact{min-width:0;padding:12px 14px 13px;border:1px solid var(--line,var(--border));border-radius:12px;background:var(--panel,var(--surface));box-shadow:0 1px 2px rgba(15,23,42,.03)}
+body[data-game="ananta"][data-page="home"] .an-fact dt{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;font-weight:700;line-height:1.4;color:var(--text-3,var(--muted-2))}
+body[data-game="ananta"][data-page="home"] .an-fact dd{margin:5px 0 0;font-size:13.5px;font-weight:600;line-height:1.5;color:var(--text);word-break:keep-all;overflow-wrap:break-word}
+body[data-game="ananta"][data-page="home"] .an-side-card{padding:14px 15px;border:1px solid var(--line,var(--border));border-radius:14px;background:var(--panel,var(--surface))}
+body[data-game="ananta"][data-page="home"] .an-side-title{margin:0 0 4px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--text-3,var(--muted-2))}
+body[data-game="ananta"][data-page="home"] .an-linklist{list-style:none;margin:0;padding:0;display:grid}
+body[data-game="ananta"][data-page="home"] .an-linklist li+li{border-top:1px solid var(--line,var(--border))}
+body[data-game="ananta"][data-page="home"] .an-linklist a{display:flex;align-items:center;gap:8px;min-height:40px;padding:8px 2px;font-size:13px;font-weight:600;line-height:1.45;color:var(--text);text-decoration:none}
+body[data-game="ananta"][data-page="home"] .an-linklist a>span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
+body[data-game="ananta"][data-page="home"] .an-linklist a:hover{color:var(--an-accent)}
+body[data-game="ananta"][data-page="home"] .an-link-meta{flex:none;font-size:11.5px;font-weight:600;color:var(--text-3,var(--muted-2));font-variant-numeric:tabular-nums}
+body[data-game="ananta"][data-page="home"] .an-link-go{flex:none;font-size:12px;color:var(--text-3,var(--muted-2))}
+body[data-game="ananta"][data-page="home"] .an-side-note{padding:12px 14px;border:1px solid var(--line,var(--border));border-radius:12px;background:color-mix(in srgb,var(--text) 3%,transparent);font-size:11.5px;line-height:1.62;color:var(--text-3,var(--muted-2));word-break:keep-all;overflow-wrap:break-word}
+body[data-game="ananta"][data-page="home"] .an-side-note p{margin:0}
+body[data-game="ananta"][data-page="home"] .an-side-note p+p{margin-top:8px}
+body[data-game="ananta"][data-page="home"] .nx-card{border-radius:14px}
+body[data-game="ananta"][data-page="home"] .nx-ch h2{font-size:15px;letter-spacing:-.015em}
+body[data-game="ananta"][data-page="home"] .nx-ch .nx-sp{font-size:12px;line-height:1.5}
+body[data-game="ananta"][data-page="home"] .nx-cb{padding:15px 16px}
+body[data-game="ananta"][data-page="home"] .nx-tile{padding:13px 14px;border-radius:10px}
+body[data-game="ananta"][data-page="home"] .nx-tile h3{font-size:14px}
+body[data-game="ananta"][data-page="home"] .nx-tile p{display:block;-webkit-line-clamp:unset;overflow:visible;font-size:13px;line-height:1.62}
+@media (max-width:760px){
+body[data-game="ananta"][data-page="home"] .an-specs{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+body[data-game="ananta"][data-page="home"] .an-spec{padding:11px 12px 12px}
+body[data-game="ananta"][data-page="home"] .an-spec dd b{font-size:15.5px}
+}
+@media (max-width:640px){
+body[data-game="ananta"][data-page="home"] .an-hero{padding:14px 0 16px}
+body[data-game="ananta"][data-page="home"] .an-title{font-size:30px}
+body[data-game="ananta"][data-page="home"] .an-subtitle{margin-top:7px;font-size:14px}
+body[data-game="ananta"][data-page="home"] .an-lede{margin-top:9px;font-size:13.5px;line-height:1.62}
+body[data-game="ananta"][data-page="home"] .an-spec dd b{font-size:15px}
+body[data-game="ananta"][data-page="home"] .an-layout{gap:14px;padding:14px 0 36px}
+body[data-game="ananta"][data-page="home"] .nx-seg{border-radius:11px}
+body[data-game="ananta"][data-page="home"] .nx-seg button{padding:8px 10px;font-size:13px}
+body[data-game="ananta"][data-page="home"] .an-cards,body[data-game="ananta"][data-page="home"] .an-facts,body[data-game="ananta"][data-page="home"] .nx-grid--2,body[data-game="ananta"][data-page="home"] .nx-grid--3{grid-template-columns:1fr}
+body[data-game="ananta"][data-page="home"] .an-card{padding:13px 14px 14px}
+body[data-game="ananta"][data-page="home"] .an-card h3{font-size:14px}
+body[data-game="ananta"][data-page="home"] .an-card p{font-size:13px;line-height:1.62}
+body[data-game="ananta"][data-page="home"] .nx-cb{padding:13px 14px}
+}
+@media (max-width:400px){
+body[data-game="ananta"][data-page="home"] .nx-seg{gap:0}
+body[data-game="ananta"][data-page="home"] .nx-seg button{padding:8px 6px;font-size:12.5px}
+}
+@media (max-width:360px){
+body[data-game="ananta"][data-page="home"] .an-spec dd b{font-size:14px}
+body[data-game="ananta"][data-page="home"] .nx-seg button{padding:8px 5px;font-size:12px}
+}
+"""
+
+# 미출시 허브(086-C) — 게임별 포인트 색은 registry 색을 라이트/다크 대비에 맞게 조정
+UPCOMING_ACCENTS = {
+    "dednet": {"light": ("#0e7490", "rgba(14,116,144,.07)", "rgba(14,116,144,.26)"),
+               "dark": ("#67e8f9", "rgba(103,232,249,.12)", "rgba(103,232,249,.34)")},
+    "palworld-mobile": {"light": ("#047857", "rgba(4,120,87,.07)", "rgba(4,120,87,.26)"),
+                        "dark": ("#6ee7b7", "rgba(110,231,183,.12)", "rgba(110,231,183,.34)")},
+}
+
+UPCOMING_HUB_CSS = r"""
+body[data-game="__SLUG__"][data-page="home"]{--up-accent:__L__;--up-accent-soft:__LS__;--up-accent-line:__LL__;--up-ok:#047857;--up-wait:#92400e;--accent:var(--up-accent);--accent-soft:var(--up-accent-soft);--accent-line:var(--up-accent-line);--gold:var(--up-accent);--gold-2:var(--up-accent);--gold-soft:var(--up-accent-soft);--gold-line:var(--up-accent-line);--nx-tabbar-h:0px}
+html:not([data-theme="light"]) body[data-game="__SLUG__"][data-page="home"]{--up-accent:__D__;--up-accent-soft:__DS__;--up-accent-line:__DL__;--up-ok:#6ee7b7;--up-wait:#fbbf24}
+body[data-game="__SLUG__"][data-page="home"] .hero--upcoming{padding:22px 0 20px}
+body[data-game="__SLUG__"][data-page="home"] .hero--upcoming::after{display:none}
+body[data-game="__SLUG__"][data-page="home"] .up-eyebrow{display:block;margin:0 0 8px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--up-accent)}
+body[data-game="__SLUG__"][data-page="home"] .up-eyebrow::before{display:none}
+body[data-game="__SLUG__"][data-page="home"] .up-title{margin:0;font-size:clamp(24px,3.4vw,38px);line-height:1.1;font-weight:850;letter-spacing:-.04em;color:var(--text)}
+body[data-game="__SLUG__"][data-page="home"] .up-subtitle{display:block;margin-top:8px;font-size:clamp(15px,1.5vw,18px);font-weight:650;line-height:1.45;letter-spacing:-.01em;color:var(--text-2,var(--muted));word-break:keep-all;text-wrap:balance}
+body[data-game="__SLUG__"][data-page="home"] .up-lede{margin:10px 0 0;max-width:74ch;font-size:14px;line-height:1.68;color:var(--text-2,var(--muted));word-break:keep-all;overflow-wrap:break-word}
+body[data-game="__SLUG__"][data-page="home"] .up-specs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0 0;padding:0}
+body[data-game="__SLUG__"][data-page="home"] .up-spec{min-width:0;padding:12px 14px 13px;border:1px solid var(--line,var(--border));border-radius:12px;background:var(--panel,var(--surface));box-shadow:0 1px 2px rgba(15,23,42,.03)}
+body[data-game="__SLUG__"][data-page="home"] .up-spec dt{font-size:11.5px;font-weight:700;letter-spacing:.04em;line-height:1.4;color:var(--text-3,var(--muted-2))}
+body[data-game="__SLUG__"][data-page="home"] .up-spec dd{margin:5px 0 0;min-width:0}
+body[data-game="__SLUG__"][data-page="home"] .up-spec dd b{display:block;font-size:clamp(15px,1.4vw,18px);font-weight:800;line-height:1.28;letter-spacing:-.02em;color:var(--text);overflow-wrap:anywhere}
+body[data-game="__SLUG__"][data-page="home"] .up-spec dd span{display:block;margin-top:3px;font-size:12px;line-height:1.4;color:var(--text-3,var(--muted-2))}
+body[data-game="__SLUG__"][data-page="home"] .up-footnote{display:flex;align-items:center;gap:7px;margin:12px 0 0;font-size:12px;line-height:1.5;color:var(--text-3,var(--muted-2))}
+body[data-game="__SLUG__"][data-page="home"] .up-footnote::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:var(--up-accent);opacity:.8}
+body[data-game="__SLUG__"][data-page="home"] .up-date{white-space:nowrap}
+body[data-game="__SLUG__"][data-page="home"] .up-notice{margin:14px 0 0;padding:11px 13px;border:1px solid var(--line,var(--border));border-radius:11px;background:color-mix(in srgb,var(--text) 3%,transparent);font-size:12.5px;line-height:1.6;color:var(--text-2,var(--muted));word-break:keep-all;overflow-wrap:break-word}
+body[data-game="__SLUG__"][data-page="home"] .up-notice strong{color:var(--text);font-weight:800}
+body[data-game="__SLUG__"][data-page="home"] .up-cta{margin-top:14px;gap:8px}
+body[data-game="__SLUG__"][data-page="home"] .up-cta .btn{min-height:44px;padding:9px 16px;font-size:13.5px;border-radius:10px}
+body[data-game="__SLUG__"][data-page="home"] .up-cta .btn--primary{background:var(--up-accent);border-color:transparent;color:#fff;box-shadow:none}
+html:not([data-theme="light"]) body[data-game="__SLUG__"][data-page="home"] .up-cta .btn--primary{color:#0b1220}
+body[data-game="__SLUG__"][data-page="home"] .section{padding:28px 0}
+body[data-game="__SLUG__"][data-page="home"] .section-head{margin-bottom:14px;gap:4px}
+body[data-game="__SLUG__"][data-page="home"] .section-head h2{font-size:19px;letter-spacing:-.02em}
+body[data-game="__SLUG__"][data-page="home"] .section-head p{font-size:13px}
+body[data-game="__SLUG__"][data-page="home"] .badge{display:inline-flex;align-items:center;gap:6px;padding:0;border:0;border-radius:0;background:none!important;font-size:12px;font-weight:700;letter-spacing:0;color:var(--text-2,var(--muted))}
+body[data-game="__SLUG__"][data-page="home"] .badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.85;flex:none}
+body[data-game="__SLUG__"][data-page="home"] .badge.official{color:var(--up-ok)}
+body[data-game="__SLUG__"][data-page="home"] .badge.reported{color:var(--up-accent)}
+body[data-game="__SLUG__"][data-page="home"] .know-list{gap:8px}
+body[data-game="__SLUG__"][data-page="home"] .know-item{padding:12px 14px;border-radius:11px;background:var(--panel,var(--surface));border:1px solid var(--line,var(--border));gap:10px}
+body[data-game="__SLUG__"][data-page="home"] .know-item>.badge{min-width:0;margin-top:2px}
+body[data-game="__SLUG__"][data-page="home"] .know-label{margin:0;font-size:13.5px;line-height:1.55;word-break:keep-all;overflow-wrap:break-word}
+body[data-game="__SLUG__"][data-page="home"] .question-list li{background:var(--panel,var(--surface));border:1px solid var(--line,var(--border));border-radius:10px;padding:10px 12px;font-size:13px;color:var(--text-2,var(--muted))}
+body[data-game="__SLUG__"][data-page="home"] .tool-card.is-planned{opacity:1;border-style:solid;background:var(--panel,var(--surface))}
+body[data-game="__SLUG__"][data-page="home"] .tool-card .tool-tag{font-size:11.5px;font-weight:700;letter-spacing:.02em;color:var(--text-3,var(--muted-2))}
+body[data-game="__SLUG__"][data-page="home"] .official-links li{flex-wrap:wrap}
+@media (max-width:760px){
+body[data-game="__SLUG__"][data-page="home"] .up-specs{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+body[data-game="__SLUG__"][data-page="home"] .up-spec{padding:11px 12px 12px}
+body[data-game="__SLUG__"][data-page="home"] .up-spec dd b{font-size:15px}
+}
+@media (max-width:640px){
+body[data-game="__SLUG__"][data-page="home"] .hero--upcoming{padding:14px 0 14px}
+body[data-game="__SLUG__"][data-page="home"] .up-title{font-size:24px}
+body[data-game="__SLUG__"][data-page="home"] .up-subtitle{margin-top:6px;font-size:14px}
+body[data-game="__SLUG__"][data-page="home"] .up-lede{margin-top:8px;font-size:13.5px;line-height:1.62}
+body[data-game="__SLUG__"][data-page="home"] .section{padding:20px 0}
+body[data-game="__SLUG__"][data-page="home"] .timeline-item{grid-template-columns:86px minmax(0,1fr);gap:4px 10px}
+body[data-game="__SLUG__"][data-page="home"] .timeline-item .src-link{grid-column:2}
+body[data-game="__SLUG__"][data-page="home"] .tool-grid{grid-template-columns:1fr}
+body[data-game="__SLUG__"][data-page="home"] .up-facts{min-width:0}
+body[data-game="__SLUG__"][data-page="home"] .up-facts thead{display:none}
+body[data-game="__SLUG__"][data-page="home"] .up-facts,body[data-game="__SLUG__"][data-page="home"] .up-facts tbody,body[data-game="__SLUG__"][data-page="home"] .up-facts tr,body[data-game="__SLUG__"][data-page="home"] .up-facts td{display:block;width:100%}
+body[data-game="__SLUG__"][data-page="home"] .table-wrap:has(.up-facts){overflow-x:visible;border:0;border-radius:0;display:grid;gap:8px}
+body[data-game="__SLUG__"][data-page="home"] .up-facts tr{border:1px solid var(--line,var(--border));border-radius:11px;background:var(--panel,var(--surface));padding:10px 12px}
+body[data-game="__SLUG__"][data-page="home"] .up-facts td{border:0;padding:2px 0;font-size:13px;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}
+body[data-game="__SLUG__"][data-page="home"] .up-facts td:first-child{font-weight:700;color:var(--text)}
+body[data-game="__SLUG__"][data-page="home"] .up-facts td::before{content:attr(data-label) " · ";font-size:11.5px;font-weight:700;color:var(--text-3,var(--muted-2))}
+body[data-game="__SLUG__"][data-page="home"] .up-facts td:first-child::before{display:block}
+}
+"""
 
 
 # --------------------------------------------------------------------------- #
