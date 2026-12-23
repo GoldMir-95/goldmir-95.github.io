@@ -1,5 +1,17 @@
 # HANDOFF.md — 다음 AI가 30초 안에 이어받는 문서
 
+## 2026-12-23 · 095-A 게임 데이터 최신성 · 쿠폰 17건 공식 출처 기준 정비 · 쿠폰 회귀 테스트
+
+기준 `1786b9e` (source, 2026-12-23). 브랜치 `feat/095a-data-coupons-tests` (PR은 source 대상 Draft · 병합·배포 안 함).
+- **명조 4.0 개막 정리(`site/extra/wuwa/index.html`)**: 정적 히어로·메타·일정·카운트다운·픽업 레일을 phase069 `open` 분기와 같은 문구로 통일(개막 전/예정 문구 제거, `4.0 공식 업데이트 내용 2026-12-23 대조 · 티어·도감은 3.8 기준` 유지). 남은 '4.0 예정'은 도달 불가능한 before/maint 분기와 미사용 NEW 등급 라벨뿐. 4.0은 12-22 점검(05:00~12:00 KST 공지)을 거쳐 개막(조기 종료 보도 있음).
+- **스타레일 4.8 개막 정리(`site/extra/starrail/index.html`, `data/i18n.json`)**: title/OG/JSON-LD/FAQ/히어로/체크리스트/픽업 레일을 `4.8 개막`으로 갱신, 티어·빌드는 `4.7 기준`으로 명시(신규 2명 미반영). 4.8 신규 엘렌·아스트라 야오 광추명 한국어 공식명 반영, `4.8 예정` 라벨 → `4.8 신규`. phase069 open 분기: `4.8 개막`(점검 후 5시간 경과 시점)으로 전환하되 `sub`에 `공략 기준 4.7 · 4.8 데이터 갱신 전` 유지. 공식: `hsr.hoyoverse.com/ko-kr/news/168353`(2026-12-23 공개, 점검 07:00·약 5h·성옥 300 + 문제 수정 보상 300·버전 기간 ~2027-02-01 07:00 KST).
+- **메이플스토리(`site/extra/maplestory/index.html`, `data/i18n.json`)**: 현재 버전 `1.2.422(2)` → `1.2.422(4)`(12-22 21:51 적용). 마이너(3)(12-22 14:48·메카닉 M-FL 데미지/힐데 카이저 뇌명)·(4)(메카닉 스킬 비정상 간격) 수정 내역 추가. 수치 기준 `1.2.421` 유지. 공식: `maplestory.nexon.com/News/Notice/150701`·`150696`. `data/apps.json` updated는 run_js_tests가 고정하므로 미변경.
+- **쿠폰 17건(원신 9·명조 1·스타레일 7) 판정 → `site/static/js/nexa-shared-data.js`**: 유지·수정 12(공식 도메인 출처 + `공식` 근거 메모 + 12-23 확인), 수정(미검증 강등) 1(`QYJWFB784MFL`), 보류 1(`CDOF4X83H7X2`, reported+verify), 만료 이동 3(`GENSHINGIFT` 2026-05-20 사용 한도 도달 · `7B4VU9SSYEVT`·`AEONAHA` 12-22 만료 분류). `PJ2KEBRAYSRM` 만료일 2026-12-29(12-30 표기와 추적기 차이 메모). 활성 40→37 · 만료 34→37 · official 15. 허브 쿠폰 목록(genshin CODES_OK/SOFT/DEAD · starrail CODES_ACTIVE/EXPIRED)과 `/codes/` FAQ·noscript 동기화. `VERIFIED_AT`(전체 점검 시각 2026-12-21 16:00 KST)은 미변경 — 개별 코드 메모에 12-23 확인일 기록.
+- **쿠폰 검증 테스트(`tests/verify_codes_b19.py`)**: 기준 브랜치 실패 원인 2가지 — ① 083에서 `/codes/`에 보조 인라인 스크립트(`co-top`, 1.2KB)가 추가돼 `inline_script()`가 "1개"를 요구하다 실패 → `(function ()` 중 가장 긴 스크립트 선택(0개·10,000자 미만 다수면 실패). ② 085-A UI 개편으로 `meter-txt`→`rail-meter-txt`, 미사용 집계 이동(`state-counts`/`kpi-unused`), 범위 노트 문구 변경 → 어서션 갱신. 데이터/페이지 회귀 아님. `verify_codes_b19.py`·`verify_codes_issue21.py` 모두 통과.
+- **신규 `tests/095a/test_095a_regression.py`**: 17건 판정·중복·공식 출처 불변식 · 만료 경계(PJ2KEBRAYSRM 12-29 23:00 활성/12-30 00:30 만료) · 집계(eligible 15) · 허브 동기화 · `inline_script` 회귀 · 게임 데이터 최신성 문구 (144 checks).
+- 검증: `python3 scripts/build.py --clean` 경고·오류 0 · `python3 scripts/check_build.py` 오류 0·경고 0 · `python3 tests/run_js_tests.py` 통과 · `python3 tests/verify_codes_b19.py`·`verify_codes_issue21.py`·`tests/095a/test_095a_regression.py` 통과. `dist/**` 커밋 없음(빌드 후 원복).
+- 확인 못 함: 4.0·4.8·1.2.422(4) 이후 추가 핫픽스는 12-23 20시 기준 넥슨/호요버스 공지 없음. 팰월드 모바일은 공식 12-23 뉴스 링크(`palworldm.com/ko/news/9502`) 본문을 읽지 못해 미반영. 094-A 17건 외 `pokemon:10M1NTRNR`은 official+비공식 출처로 남아 있음(범위 밖).
+
 ## 2026-12-23 · GA4 조회 중복 방지
 
 측정 검증 시 dataLayer와 실제 collect 요청을 구분하세요. 과거 중복 기록은 소급 수정되지 않습니다.

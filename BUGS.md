@@ -1,5 +1,16 @@
 # BUGS.md — 알려진 이슈 · 함정 · 손대면 안 되는 것
 
+## 2026-12-23 · 095-A 쿠폰 데이터·테스트 함정
+
+- `tests/verify_codes_b19.py`의 `inline_script()`는 `/codes/` 인라인 스크립트가 2개(083 보조 `co-top` 포함)가 되며 깨졌다. `len(picked) != 1`을 다시 요구하지 말고 `(function ()` 중 가장 긴 스크립트를 고르되 10,000자 미만이면 실패시킨다.
+- `verify_codes_b19.py`의 UI 어서션은 085-A 개편 이후 구조를 따른다: 미터 `#rail-meter-txt`(활성 사용 완료 %), 미사용 집계 `#state-counts`/`#kpi-unused`, `#active-count`는 범위가 있을 때만 표시. `meter-txt`(없는 id)는 JS 예외를 낸다.
+- `nexa-shared-data.js`의 `ACTIVE`/`EXPIRED`는 한 줄에 JSON 하나 형식이다(마지막 줄 쉼표 유무 혼재). 파싱·수정 시 줄 단위로 다루고 `VERIFIED_AT`(전체 점검 시각)와 개별 `note`의 확인일(12-23)은 구분한다.
+- 공식 확인 코드의 `src`는 `/codes/`의 `isOfficialCodeUrl()`(hoyoverse.com·hoyolab.com·kurogames.com·elementagames.com 등 + `game.naver.com/lounge/WutheringWaves`)만 '공식 링크'로 표시된다. x.com 게시물은 공식 근거 메모로만 적고 `src`는 공식 교환 페이지(`?code=`)를 쓴다.
+- `GENSHINGIFT`는 오래 알려진 상시 코드지만 Genshin Wiki 기록상 2026-05-20 사용 한도 도달로 만료다. 되돌리지 말 것. 스타레일 `7B4VU9SSYEVT`·`AEONAHA`는 12-22 추적기 만료 분류다.
+- `data/apps.json` updated와 `VERIFIED_AT`는 `tests/run_js_tests.py`·기존 정적 테스트가 값으로 고정한다(앱 updated는 2026-12-20/21, 전체 점검 시각은 2026-12-21 16:00 KST). 날짜만 바꾸면 CSS/JS 테스트가 깨진다.
+- `dist/**`는 추적되고 있지만 최근 PR 커밋에는 넣지 않는다. `build.py --clean` 실행 후 `git checkout -- dist`로 원복한다.
+- `data/game-data/`에는 silver-palace만 있다. 명조·스타레일·메이플 최신성 문구는 `site/extra/{wuwa,starrail,maplestory}/index.html`(정적 마크업 + phase069 루틴)과 `data/i18n.json`의 `hub.*.release`에 있다.
+
 ## 2026-12-23 · GA4 조회 중복 방지
 
 config만으로 자동 조회가 억제되지 않아 수동 조회와 겹쳤습니다. 초기화 전 set을 유지하고 collect에서 페이지당 page_view 한 건인지 검사합니다.

@@ -2389,9 +2389,9 @@
       "zh-Hant": "崩壞：星穹鐵道"
     },
     "hub.starrail.release": {
-      "ko": "버전 4.7 기준",
-      "en": "Based on Version 4.7",
-      "zh-Hant": "資料依據 4.7 版本"
+      "ko": "4.8 개막 · 티어 4.7 기준",
+      "en": "Version 4.8 live · tiers based on 4.7",
+      "zh-Hant": "4.8 已開服 · 梯度依據 4.7"
     },
     "hub.starrail.card": {
       "ko": "캐릭터 69명 티어·도감 · 혼돈·허구·종말 파티 빌더 · 개척력 계산기·리딤 코드",
@@ -2424,9 +2424,9 @@
       "zh-Hant": "新楓之谷"
     },
     "hub.maplestory.release": {
-      "ko": "현재 1.2.422(2) · 수치 1.2.421 기준",
-      "en": "Current 1.2.422(2) · data based on 1.2.421",
-      "zh-Hant": "目前 1.2.422(2) · 資料依據 1.2.421"
+      "ko": "현재 1.2.422(4) · 수치 1.2.421 기준",
+      "en": "Current 1.2.422(4) · data based on 1.2.421",
+      "zh-Hant": "目前 1.2.422(4) · 資料依據 1.2.421"
     },
     "hub.maplestory.card": {
       "ko": "직업 15개 코강·6차 HEXA 우선순위 · 주간 보스 결정석 계산기 · 스타포스 기대비용 계산기",

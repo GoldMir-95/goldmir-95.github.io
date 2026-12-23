@@ -225,11 +225,24 @@ function __fireClickFilter(game) {
 
 
 def inline_script(path: pathlib.Path) -> str:
+    """페이지의 메인 인라인 스크립트(코드 센터·MY 기능 스크립트)를 고릅니다.
+
+    083에서 /codes/ 에 '맨 위로' 보조 스크립트(1.2KB)가 하나 더 붙어 인라인
+    스크립트가 2개가 됐습니다. 기능 검증 대상은 본문이 가장 긴 메인 스크립트이므로
+    `(function ()` 로 시작하는 것 중 가장 긴 것을 고르고, 0개면 실패시킵니다.
+    (보조 스크립트는 메인 스크립트와 독립적으로 동작해 검증에서 실행하지 않습니다.)
+    """
     html = path.read_text(encoding="utf-8")
     scripts = re.findall(r"<script(?![^>]*\bsrc=)[^>]*>(.*?)</script>", html, re.S)
     picked = [s for s in scripts if "(function ()" in s]
-    if len(picked) != 1:
-        raise SystemExit(f"{path}: 인라인 스크립트 1개를 찾을 수 없습니다 (발견 {len(picked)})")
+    if not picked:
+        raise SystemExit(f"{path}: 인라인 스크립트를 찾을 수 없습니다 (발견 0)")
+    if len(picked) > 1:
+        main = max(picked, key=len)
+        # 메인 스크립트는 페이지 전체 크기의 대부분을 차지합니다 — 보조 스크립트와 구분 확인.
+        if len(main) < 10000:
+            raise SystemExit(f"{path}: 메인 인라인 스크립트를 구분할 수 없습니다 (발견 {len(picked)})")
+        return main
     return picked[0]
 
 
@@ -428,7 +441,7 @@ def codes_page_checks(problems: list[str], now_ms: int) -> dict:
           kpiSoon: __els["kpi-soon"].textContent,
           kpiUnused: __els["kpi-unused"].textContent,
           activeCount: __els["active-count"].textContent,
-          meterTxt: __els["meter-txt"].textContent,
+          meterTxt: __els["rail-meter-txt"].textContent,
           railSoon: __els["rail-soon"].innerHTML,
           stateCounts: __els["state-counts"].textContent
         };
@@ -437,8 +450,12 @@ def codes_page_checks(problems: list[str], now_ms: int) -> dict:
       var sum0 = C.summarize({}, now);
       check("ui_kpi_soon_equals_summarize", String(before.kpiSoon) === String(sum0.urgent + sum0.soon), "kpi=" + before.kpiSoon + " expected=" + (sum0.urgent + sum0.soon));
       check("ui_kpi_unused_equals_summarize", before.kpiUnused === sum0.eligible + "/" + sum0.eligibleTotal, before.kpiUnused + " vs " + sum0.eligible + "/" + sum0.eligibleTotal);
-      check("ui_active_count_has_eligible", before.activeCount.indexOf("공식 확인 미사용 " + sum0.eligible + " / " + sum0.eligibleTotal) > -1, before.activeCount);
-      check("ui_meter_has_eligible", before.meterTxt.indexOf("공식 확인 미사용 " + sum0.eligible + " / " + sum0.eligibleTotal) > -1, before.meterTxt);
+      /* 085-A: 공식 확인 미사용 수는 요약 바(kpi-unused)·상태별 문장(state-counts)에 있고,
+         #active-count 는 범위·검색 결과만 적습니다. 레일 미터는 활성 코드 중 사용 완료 비율(%)입니다. */
+      check("ui_state_counts_has_eligible", before.stateCounts.indexOf("현재 상태별: 공식 확인 미사용 " + sum0.eligible + " / " + sum0.eligibleTotal) > -1, before.stateCounts);
+      var pct0 = sum0.active ? Math.round((sum0.activeUsed || 0) / sum0.active * 100) : 0;
+      check("ui_meter_is_active_used_pct", before.meterTxt === pct0 + "%", "meter=" + before.meterTxt + " expected=" + pct0 + "%");
+      check("ui_active_count_hidden_without_scope", __els["active-count"].hidden === true && before.activeCount === "", before.activeCount);
 
       var verifyCode = __els["rail-soon"].innerHTML;
       check("ui_rail_excludes_verifying", verifyCode.indexOf("B19UI_VERIFY") === -1, "rail-soon contains verifying code");
@@ -454,13 +471,13 @@ def codes_page_checks(problems: list[str], now_ms: int) -> dict:
       check("ui_used_kpi_unused", used.kpiUnused === sumUsed.eligible + "/" + sumUsed.eligibleTotal, used.kpiUnused);
       check("ui_used_delta", Number(used.kpiSoon) === Number(before.kpiSoon) - 1, "kpiSoon " + before.kpiSoon + " -> " + used.kpiSoon);
       check("ui_used_rail_removed", used.railSoon.indexOf("B19UI_OFFICIAL") === -1, "rail-soon still contains used code");
-      check("ui_used_active_count", used.activeCount.indexOf("공식 확인 미사용 " + sumUsed.eligible + " / " + sumUsed.eligibleTotal) > -1, used.activeCount);
+      check("ui_used_active_count", used.stateCounts.indexOf("현재 상태별: 공식 확인 미사용 " + sumUsed.eligible + " / " + sumUsed.eligibleTotal) > -1, used.stateCounts);
 
       __fireChange(ids.officialId, false);
       var restored = snapshot();
       check("ui_restored_kpi_soon", String(restored.kpiSoon) === String(before.kpiSoon), before.kpiSoon + " -> " + restored.kpiSoon);
       check("ui_restored_kpi_unused", restored.kpiUnused === before.kpiUnused, before.kpiUnused + " -> " + restored.kpiUnused);
-      check("ui_restored_active_count", restored.activeCount === before.activeCount, "activeCount not restored");
+      check("ui_restored_active_count", restored.activeCount === before.activeCount && restored.stateCounts === before.stateCounts, "activeCount/stateCounts not restored");
       check("ui_restored_meter", restored.meterTxt === before.meterTxt, "meter not restored");
       check("ui_restored_rail", restored.railSoon.indexOf("B19UI_OFFICIAL") > -1, "rail-soon missing restored code");
 
@@ -643,7 +660,7 @@ def codes_scope_checks(problems: list[str], now_ms: int, a_hours: int = 24, b_ho
           activeLabel: String(el("kpi-active-label").textContent),
           soonLabel: String(el("kpi-soon-label").textContent),
           activeCount: String(el("active-count").textContent),
-          meter: String(el("meter-txt").textContent),
+          meter: String(el("rail-meter-txt").textContent),
           rail: String(el("rail-soon").innerHTML),
           railScope: String(el("rail-soon-scope").textContent),
           list: String(el("co-list").innerHTML),
@@ -677,8 +694,8 @@ def codes_scope_checks(problems: list[str], now_ms: int, a_hours: int = 24, b_ho
       check("codes_a_rail_excludes_b", !has(s1.rail, "SCOPE_B"), s1.rail);
       check("codes_a_list_excludes_b", !has(s1.list, "SCOPE_B"), "co-list still has other game code");
       check("codes_a_soon_label", has(s1.soonLabel, "· "), s1.soonLabel);
-      check("codes_a_note_shown", s1.noteHidden === false && has(s1.noteText, "전체 5게임 기준"), s1.noteText);
-      check("codes_a_note_full_ref", has(s1.noteText, "7일 내 만료 2개"), s1.noteText);
+      check("codes_a_note_shown", s1.noteHidden === false && has(s1.noteText, "실버 팰리스 선택 — 활성 1개"), s1.noteText);
+      check("codes_a_note_full_ref", has(s1.noteText, "(전체 5게임: 활성 2개 · 공식 확인 미사용 2/2)"), s1.noteText);
       check("codes_a_rail_scope_full", has(s1.railScope, "전체 2"), s1.railScope);
 
       /* ③ 사용 체크 → 0 */
@@ -710,7 +727,7 @@ def codes_scope_checks(problems: list[str], now_ms: int, a_hours: int = 24, b_ho
       check("codes_expiry_soon", s4.soon === "0", s4.soon);
       check("codes_expiry_unused", s4.unused === "0/0", s4.unused);
       check("codes_expiry_active", s4.active === "0", s4.active);
-      check("codes_expiry_note_full_active", has(s4.noteText, "전체 5게임 기준: 활성 0개"), s4.noteText);
+      check("codes_expiry_note_full_active", has(s4.noteText, "(전체 5게임: 활성 0개"), s4.noteText);
       check("codes_expiry_rail_empty", has(s4.rail, "7일 안에 닫히는 코드가 없습니다"), s4.rail);
       check("codes_expiry_note_full_zero", has(s4.noteText, "7일 내 만료 0개"), s4.noteText);
 
@@ -833,12 +850,14 @@ def codes_scope_isolated_check(problems: list[str], now_ms: int) -> dict:
       var active = String(el("kpi-active").textContent);
       var note = String(el("kpi-scope-note").textContent);
       var rail = String(el("rail-soon").innerHTML);
+      var railScope = String(el("rail-soon-scope").textContent);
       check("iso_a_active_after", active === "0", active);
       check("iso_a_soon_after", soon === "0", soon);
       check("iso_a_rail_empty", has(rail, "7일 안에 닫히는 코드가 없습니다"), rail);
-      check("iso_full_ref_keeps_b", has(note, "7일 내 만료 1개"), note);
-      check("iso_full_active_keeps_b", has(note, "전체 5게임 기준: 활성 1개"), note);
-      out.facts = { beforeActive: beforeActive, before: before, afterActive: active, afterSoon: soon, afterNote: note, afterRail: rail };
+      /* 085-A: 전체 참고치는 요약 노트(전체 활성·미사용)와 레일 범위 문구(D-7 이내 전체 N)에 있습니다. */
+      check("iso_full_ref_keeps_b", has(railScope, "D-7 이내 (전체 1)"), railScope);
+      check("iso_full_active_keeps_b", has(note, "(전체 5게임: 활성 1개"), note);
+      out.facts = { beforeActive: beforeActive, before: before, afterActive: active, afterSoon: soon, afterNote: note, afterRail: rail, afterRailScope: railScope };
       return JSON.stringify(out);
     })()
     """)
@@ -878,7 +897,7 @@ def codes_favorites_checks(problems: list[str], now_ms: int) -> dict:
           activeLabel: String(el("kpi-active-label").textContent),
           soonLabel: String(el("kpi-soon-label").textContent),
           activeCount: String(el("active-count").textContent),
-          metro: String(el("meter-txt").textContent),
+          metro: String(el("rail-meter-txt").textContent),
           rail: String(el("rail-soon").innerHTML),
           railScope: String(el("rail-soon-scope").textContent),
           list: String(el("co-list").innerHTML),
@@ -908,9 +927,10 @@ def codes_favorites_checks(problems: list[str], now_ms: int) -> dict:
       check("fav_on_unused_matches_summarize", s1.unused === expect.eligible + "/" + expect.eligibleTotal, s1.unused);
       check("fav_on_list_excludes_other", has(s1.list, "SCOPE_A") && !has(s1.list, "SCOPE_B"), "scoped list wrong");
       check("fav_on_rail_excludes_other", has(s1.rail, "SCOPE_A") && !has(s1.rail, "SCOPE_B"), s1.rail);
-      check("fav_on_note_shown", s1.noteHidden === false && has(s1.note, "전체 5게임 기준: 활성 2개"), s1.note);
+      check("fav_on_note_shown", s1.noteHidden === false && has(s1.note, "내 즐겨찾기(실버 팰리스) 선택 — 활성 1개") && has(s1.note, "(전체 5게임: 활성 2개"), s1.note);
       check("fav_on_label", has(s1.activeLabel, "내 즐겨찾기") && has(s1.soonLabel, "내 즐겨찾기"), s1.activeLabel + " / " + s1.soonLabel);
-      check("fav_on_active_count", has(s1.activeCount, "활성 1개") && has(s1.activeCount, "전체 활성 2개"), s1.activeCount);
+      /* 085-A: 헤더 #active-count 는 범위 이름만, 범위별 수치와 전체 참고치는 요약 노트에 함께 표시됩니다. */
+      check("fav_on_active_count", has(s1.activeCount, "내 즐겨찾기") && has(s1.note, "활성 1개") && has(s1.note, "전체 5게임: 활성 2개"), s1.activeCount + " | " + s1.note);
 
       /* ③ 즐겨찾기 + 다른 게임(원신) 선택 — 교집합이 없으면 0, 전체 참고치는 유지 */
       var gb = S.gb;
@@ -919,7 +939,7 @@ def codes_favorites_checks(problems: list[str], now_ms: int) -> dict:
       step.intersection_empty = { active: s2.active, soon: s2.soon, note: s2.note };
       check("fav_other_game_active", s2.active === "0", s2.active);
       check("fav_other_game_soon", s2.soon === "0", s2.soon);
-      check("fav_other_game_note", has(s2.note, "내 즐겨찾기") && has(s2.note, "전체 5게임 기준: 활성 2개"), s2.note);
+      check("fav_other_game_note", has(s2.note, "내 즐겨찾기") && has(s2.note, "(전체 5게임: 활성 2개"), s2.note);
 
       /* ④ ‘전체’ 게임 칩으로 되돌리면 즐겨찾기 범위 1개로 복귀 */
       __chipClick("chips-active", "all");
@@ -943,7 +963,7 @@ def codes_favorites_checks(problems: list[str], now_ms: int) -> dict:
       step.afterExpiry = { active: s4.active, soon: s4.soon, note: s4.note, rail: s4.rail };
       check("fav_expiry_active", s4.active === "0", s4.active);
       check("fav_expiry_soon", s4.soon === "0", s4.soon);
-      check("fav_expiry_note_full_b", has(s4.note, "전체 5게임 기준: 활성 1개") && has(s4.note, "7일 내 만료 1개"), s4.note);
+      check("fav_expiry_note_full_b", has(s4.note, "(전체 5게임: 활성 1개") && has(s4.railScope, "전체 1"), s4.note + " | " + s4.railScope);
       var expectFull = C.summarize({}, new Date(nowMs + 25 * 3600000));
       check("fav_expiry_full_equals_summarize", expectFull.active === 1 && expectFull.urgent + expectFull.soon === 1, JSON.stringify({ active: expectFull.active }));
 
@@ -964,7 +984,7 @@ def codes_favorites_checks(problems: list[str], now_ms: int) -> dict:
       check("fav_cleared_active", s6.active === "0", s6.active);
       check("fav_cleared_soon", s6.soon === "0", s6.soon);
       check("fav_cleared_label", has(s6.activeLabel, "내 즐겨찾기(없음)"), s6.activeLabel);
-      check("fav_cleared_note_full", has(s6.note, "전체 5게임 기준: 활성 1개"), s6.note);
+      check("fav_cleared_note_full", has(s6.note, "(전체 5게임: 활성 1개"), s6.note);
 
       /* ⑨ 필터 해제 → 전체 기준 복귀 */
       __favClick("chips-active");
