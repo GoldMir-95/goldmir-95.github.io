@@ -2,5 +2,100 @@
   "schema_version": 1,
   "updated_at": "2026-12-23",
   "notice": "P1-2: 게임별 도구의 독립 URL 선언(선언형). status=published 인 항목만 build.py 가 /<hub>/<slug>/ 페이지·고유 메타(canonical·OG·JSON-LD)·sitemap·검색 색인·허브 내부링크를 자동 생성합니다. 실제 도구 화면은 허브의 anchor(#tab-...)에 있으며, 독립 페이지는 그 해시로 연결합니다. 상세 스키마는 docs/TOOL-PAGES.md.",
-  "tools": []
+  "tools": [
+    {
+      "id": "tft-item-combiner",
+      "hub": "tft",
+      "slug": "item-combiner",
+      "anchor": "#tab-items",
+      "status": "published",
+      "lang": "ko",
+      "title": {
+        "ko": "롤토체스 아이템 조합 계산기 — 재료 2개로 완성템 36종 찾기"
+      },
+      "description": {
+        "ko": "패치 19.2 기준 롤토체스 아이템 조합표입니다. 재료 8종 중 2개를 고르면 완성 아이템 36종의 효과와 메타 덱 사용처를 바로 확인할 수 있습니다."
+      },
+      "lede": {
+        "ko": "재료 아이템 2개를 고르면 완성 아이템과 효과를 바로 보여줍니다. 보유 재료 개수를 넣으면 지금 만들 수 있는 완성템과 재료 하나만 더 있으면 되는 조합까지 확인할 수 있습니다."
+      },
+      "keywords": [
+        "롤토체스",
+        "TFT",
+        "아이템 조합",
+        "조합표",
+        "완성 아이템"
+      ],
+      "aliases": [
+        "롤토체스 아이템 조합표",
+        "TFT 아이템 조합",
+        "템 조합"
+      ],
+      "updated": "2026-12-20",
+      "cat": "tool"
+    },
+    {
+      "id": "genshin-elemental-reactions",
+      "hub": "genshin",
+      "slug": "elemental-reactions",
+      "anchor": "#tab-reactions",
+      "status": "published",
+      "lang": "ko",
+      "title": {
+        "ko": "원신 원소 반응표 · 배율과 파티 반응 확인"
+      },
+      "description": {
+        "ko": "원신 7원소 반응 15종의 배율·종류와 달빛·별빛 반응, 원소 공명 8종을 한 표로 확인하고, 4인 파티를 넣어 가능한 반응과 공명을 자동으로 확인하세요."
+      },
+      "lede": {
+        "ko": "증발·융해 같은 증폭 반응부터 개화·만개·과부하 같은 격변 반응까지, 반응별 배율과 부착 순서를 정리했습니다. 파티 빌더에 캐릭터 4명을 넣으면 그 조합으로 가능한 반응과 원소 공명이 바로 계산됩니다."
+      },
+      "keywords": [
+        "원신",
+        "원소 반응",
+        "반응표",
+        "증발",
+        "융해",
+        "파티 빌더"
+      ],
+      "aliases": [
+        "원소 반응표",
+        "반응 배율",
+        "원소 공명"
+      ],
+      "updated": "2026-12-23",
+      "cat": "stats"
+    },
+    {
+      "id": "pokemon-type-calculator",
+      "hub": "pokemon",
+      "slug": "type-calculator",
+      "anchor": "#tab-type",
+      "status": "published",
+      "lang": "ko",
+      "title": {
+        "ko": "18타입 상성 계산기 — 약점·반감·무효"
+      },
+      "description": {
+        "ko": "포켓몬 챔피언스 18타입 상성 계산기. 방어 타입 1~2개를 고르면 4배·2배 약점, 반감, 무효와 자속 공격 상성을 한 번에 확인할 수 있습니다."
+      },
+      "lede": {
+        "ko": "방어 타입을 하나 또는 두 개 고르면 18개 공격 타입의 배율을 모두 계산해 보여줍니다. 사용률 상위 포켓몬을 눌러 바로 계산할 수도 있습니다."
+      },
+      "keywords": [
+        "포켓몬 챔피언스",
+        "타입 상성",
+        "상성 계산기",
+        "약점",
+        "18타입"
+      ],
+      "aliases": [
+        "타입 상성표",
+        "상성표",
+        "약점 계산기"
+      ],
+      "updated": "2026-12-23",
+      "cat": "tool"
+    }
+  ]
 }
