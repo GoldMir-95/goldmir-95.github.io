@@ -144,6 +144,12 @@
     Array.prototype.forEach.call(document.querySelectorAll("[data-theme-toggle]"), function (btn) {
       btn.setAttribute("aria-pressed", mode === "light" ? "true" : "false");
     });
+    /* 088-A: 브라우저 크롬 색(theme-color)을 현재 테마의 --nx-bg 와 동기화
+       다크 #0b0d12 · 라이트 #f7f8fa (nexa-chrome.css 통합 토큰과 같은 값) */
+    try {
+      var metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) metaTheme.setAttribute("content", mode === "light" ? "#f7f8fa" : "#0b0d12");
+    } catch (e) {}
   }
   try {
     var savedTheme = window.localStorage && window.localStorage.getItem(THEME_KEY);
