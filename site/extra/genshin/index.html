@@ -368,6 +368,16 @@
     border-radius: var(--radius-sm); border: 1px solid rgba(95, 214, 176, .45); background: var(--gold-soft);
     color: var(--gold-2); font-size: 11.5px; font-weight: 800; white-space: nowrap; text-decoration: none; }
   .gi-redeem:hover { border-style: solid; color: var(--text); }
+  /* M1-B: 코드 진입 첫 화면 + 명시 복사 버튼 + 만료 확인 중 구분 */
+  #panel-codes { scroll-margin-top: 112px; }
+  .gi-code-copy { flex: none; padding: 3px 9px; border-radius: 999px; font-size: 11.5px;
+    font-weight: 800; border: 1px solid var(--line-2); color: var(--text); background: var(--panel); }
+  .gi-code.is-checking { border-style: solid; border-color: rgba(234, 182, 90, .55); }
+  .gi-code.is-checking .gi-code-badge { color: var(--amber);
+    border-color: rgba(234, 182, 90, .45); background: rgba(234, 182, 90, .12); }
+  .gi-code-h { margin: 14px 0 7px; font-size: 11.5px; letter-spacing: .08em;
+    text-transform: uppercase; color: var(--text-3); }
+  .gi-code-h:first-child { margin-top: 0; }
 
   /* ------------------------------------------------------------------- 표 */
   .gi-table-wrap { overflow-x: auto; border-radius: var(--radius-sm); border: 1px solid var(--line); }
@@ -1214,6 +1224,7 @@
                 <svg class="icon icon--sm" aria-hidden="true"><use href="#i-copy"></use></svg>파티 구성 복사
               </button>
               <button type="button" class="gi-btn sm" onclick="copyPartyLink()">파티 링크 복사</button>
+              <button type="button" class="gi-btn sm" onclick="shareParty()">파티 결과 공유</button>
               <button type="button" class="gi-btn sm" onclick="switchTab('roster')">
                 <svg class="icon icon--sm" aria-hidden="true"><use href="#i-users"></use></svg>도감에서 고르기
               </button>
@@ -1249,14 +1260,21 @@
           <div class="nx-ch">
             <h2>리딤 코드</h2>
             <small id="codes-checked">2026-12-20 확인</small>
-            <span class="nx-sp">누르면 복사</span>
+            <span class="nx-sp">공식 확인 먼저 · 코드 눌러 복사</span>
           </div>
           <div class="nx-cb">
-            <div class="gi-bar" style="margin-bottom:8px"><button type="button" class="gi-btn sm" onclick="copyAllCodes()">활성 코드 전부 복사</button></div>
-            <div id="code-active"></div>
-            <h3 style="margin:14px 0 7px;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3)">제보만 된 코드 (동작 미확인)</h3>
+            <div class="gi-bar" style="margin-bottom:8px"><button type="button" class="gi-btn sm" onclick="copyAllCodes()">확인된 코드 전부 복사</button></div>
+            <div id="code-active">
+              <h3 class="gi-code-h">공식 확인 · 상시</h3>
+              <div id="code-official"></div>
+              <h3 class="gi-code-h">확인됨 · 만료 불명확 포함</h3>
+              <div id="code-confirmed"></div>
+            </div>
+            <h3 class="gi-code-h">만료 확인 중 (전부 복사에서 제외)</h3>
+            <div id="code-checking"></div>
+            <h3 class="gi-code-h">제보만 된 코드 (동작 미확인)</h3>
             <div id="code-soft"></div>
-            <h3 style="margin:14px 0 7px;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3)">만료된 코드 (참고)</h3>
+            <h3 class="gi-code-h">만료된 코드 (참고)</h3>
             <div id="code-expired"></div>
             <details class="nx-note-more"><summary>교환은 공식 웹 교환소(genshin… 자세히</summary><p class="gi-note">
               교환은 공식 웹 교환소(<strong>genshin.hoyoverse.com/gift</strong>)에서 HoYoverse 통행증으로 로그인한 뒤 하거나,
@@ -1814,18 +1832,18 @@
 
   /* ------------------------------------------------------------- 리딤 코드 */
   var CODES_OK = [
-    { code: "TSARITSASCALLTOARMS", note: "7.3 웹이벤트 보상 · 2027-01-16 00:59(KST)까지", reward: "원석 40 · 모라 20,000 · 영웅의 경험 3" },
-    { code: "AMONGSNEZHNAYA", note: "2026-12-16 공식 게시 · 만료일 미표기", reward: "모라 20,000 · 영웅의 경험 3 · 음식 2종" },
-    { code: "GS73XDGELU", note: "2026-12-16 공식 게시 · GS73X 묶음 계정당 1개", reward: "모라 30,000 · 영웅의 경험 3 · 정제용 마법 광물 5" },
-    { code: "ULBBS93Q1I7R", note: "2026-12-16 확인 · 공식 목록에는 아직 없음", reward: "모라 10,000 · 모험가의 경험 10 · 정제용 광물 5 · 요리 2종" },
-    { code: "GENSHINGIFT", note: "상시 · 모험 등급 2 이상 · 계정당 1회", reward: "원석 50 · 영웅의 경험 3" },
-    { code: "GS73XIABBB", note: "2026-12-10 발견 · 만료일 미표기", reward: "모라 30,000 · 영웅의 경험 3 · 정제용 마법 광물 5" },
-    { code: "GS73XOQOTQ", note: "2026-12-09 공식 게시 · 만료일 미표기", reward: "모라 30,000 · 영웅의 경험 3 · 정제용 마법 광물 5" },
-    { code: "ANASTASYA", note: "7.3 신규 캐릭터 공개 배포 · 만료일 미표기", reward: "모라 20,000 · 영웅의 경험 2 · 정제용 마법 광물 2" },
-    { code: "BDDXLL2RKD9S", note: "2026-12-04 공식 게시 · 만료일 미표기", reward: "원석 60 · 모험가의 경험 5" },
-    { code: "QYJWFB784MFL", note: "2026-11-08 · 만료일 미표기", reward: "원석 60 · 모험가의 경험 5" },
-    { code: "CDOF4X83H7X2", note: "2026-11-04 · 만료 확인 중(일부 추적기 만료 분류)", reward: "모라 10,000 · 모험가의 경험 10 · 정제용 광물 5" },
-    { code: "PJ2KEBRAYSRM", note: "2026-10-23 · 만료 2026-12-29 표기", reward: "원석 60 · 모험가의 경험 5" }
+    { code: "TSARITSASCALLTOARMS", src: "event", exp: "2027-01-16T00:59:00+09:00", expLabel: "2027-01-16 00:59(KST)까지", note: "7.3 웹이벤트 보상 · 2027-01-16 00:59(KST)까지", reward: "원석 40 · 모라 20,000 · 영웅의 경험 3" },
+    { code: "AMONGSNEZHNAYA", src: "official", note: "2026-12-16 공식 게시 · 만료일 미표기", reward: "모라 20,000 · 영웅의 경험 3 · 음식 2종" },
+    { code: "GS73XDGELU", src: "official", note: "2026-12-16 공식 게시 · GS73X 묶음 계정당 1개", reward: "모라 30,000 · 영웅의 경험 3 · 정제용 마법 광물 5" },
+    { code: "ULBBS93Q1I7R", src: "found", note: "2026-12-16 확인 · 공식 목록에는 아직 없음", reward: "모라 10,000 · 모험가의 경험 10 · 정제용 광물 5 · 요리 2종" },
+    { code: "GENSHINGIFT", src: "permanent", note: "상시 · 모험 등급 2 이상 · 계정당 1회", reward: "원석 50 · 영웅의 경험 3" },
+    { code: "GS73XIABBB", src: "found", note: "2026-12-10 발견 · 만료일 미표기", reward: "모라 30,000 · 영웅의 경험 3 · 정제용 마법 광물 5" },
+    { code: "GS73XOQOTQ", src: "official", note: "2026-12-09 공식 게시 · 만료일 미표기", reward: "모라 30,000 · 영웅의 경험 3 · 정제용 마법 광물 5" },
+    { code: "ANASTASYA", src: "found", note: "7.3 신규 캐릭터 공개 배포 · 만료일 미표기", reward: "모라 20,000 · 영웅의 경험 2 · 정제용 마법 광물 2" },
+    { code: "BDDXLL2RKD9S", src: "official", note: "2026-12-04 공식 게시 · 만료일 미표기", reward: "원석 60 · 모험가의 경험 5" },
+    { code: "QYJWFB784MFL", src: "unknown", note: "2026-11-08 · 만료일 미표기", reward: "원석 60 · 모험가의 경험 5" },
+    { code: "CDOF4X83H7X2", src: "checking", note: "2026-11-04 · 만료 확인 중(일부 추적기 만료 분류)", reward: "모라 10,000 · 모험가의 경험 10 · 정제용 광물 5" },
+    { code: "PJ2KEBRAYSRM", src: "unknown", expDate: "2026-12-29", expLabel: "2026-12-29 만료 표기 · 시각 미표기", note: "2026-10-23 · 만료 2026-12-29 표기", reward: "원석 60 · 모험가의 경험 5" }
   ];
   var CODES_SOFT = [
     { code: "YSUQJBOHAYII", note: "2026-12-06 게시 · 한 곳만 확인" },
@@ -2030,7 +2048,14 @@
       tabs[j].setAttribute("aria-selected", tabs[j].getAttribute("data-tab") === name ? "true" : "false");
     }
     if (history.replaceState) history.replaceState(null, "", "#tab-" + name);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    if (name === "codes") {
+      /* M1-B: 리딤 진입 시 히어로가 아닌 코드 목록이 첫 화면에 오게 한다. */
+      var panel = document.getElementById("panel-codes");
+      if (panel && panel.scrollIntoView) panel.scrollIntoView({ block: "start", behavior: "auto" });
+      else window.scrollTo({ top: 0, behavior: "auto" });
+    } else {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
   };
 
   /* -------------------------------------------------------------- 도감 렌더 */
@@ -2631,6 +2656,8 @@
       html += '<div class="gi-block"><h3>메모</h3><p>' + esc(c.note) + "</p></div>";
     }
 
+    html += '<div class="gi-bar" style="margin:10px 0"><button type="button" class="gi-btn sm" ' +
+      'onclick="shareChar(\'' + c.id + '\')">육성 결과 공유</button></div>';
     html += altBlock073(c);
     html += '<p class="gi-modal-foot">' +
       "무기·성유물·목표 스탯은 7.2 준종결표(ejk.gg, ver.7.2)를, 등급은 7.2 종합 등급(2026-11-24 갱신)을 옮겼습니다. " +
@@ -2911,36 +2938,86 @@
       ' data-hub-redeem="1" data-redeem-game="genshin" data-redeem-code="' + esc(code) + '" data-redeem-auto="' + (auto ? "1" : "0") + '"' +
       ' title="' + esc(title) + '" onclick="copyCode(\'' + code + '\')">' + esc(label) + '</a>';
   }
-  function renderCodes() {
-    var act = CODES_OK.map(function (c) {
+  /* M1-B: 출처(src)와 만료 표기를 분리한다. 근거 없는 만료일은 만들지 않는다.
+     exp=표기된 정확한 만료 시각, expDate=날짜만 표기(시각 미표기). 표기 경계가
+     지나면 임의로 '만료 확정'하지 않고 '만료 확인 중'으로 내린다. */
+  function codeExpiryPassed(c, nowMs) {
+    if (c.exp) return nowMs > new Date(c.exp).getTime();
+    if (c.expDate) return nowMs >= new Date(c.expDate + "T00:00:00+09:00").getTime() + 86400000;
+    return false;
+  }
+  function classifyCodes(nowMs) {
+    var at = typeof nowMs === "number" ? nowMs : Date.now();
+    var out = { official: [], confirmed: [], checking: [], soft: CODES_SOFT.slice(), dead: CODES_DEAD.slice() };
+    CODES_OK.forEach(function (c) {
+      if (c.src === "checking" || codeExpiryPassed(c, at)) out.checking.push(c);
+      else if (c.src === "official" || c.src === "permanent") out.official.push(c);
+      else out.confirmed.push(c);
+    });
+    out.active = out.official.concat(out.confirmed);
+    return out;
+  }
+  function codeBadge(c, nowMs) {
+    var at = typeof nowMs === "number" ? nowMs : Date.now();
+    if (c.src === "checking") return "만료 확인 중";
+    if (codeExpiryPassed(c, at)) return "만료 표기 지남 · 재확인";
+    if (c.src === "permanent") return "상시";
+    if (c.src === "official") return c.expLabel ? "공식 확인 · " + c.expLabel : "공식 확인 · 만료 미표기";
+    if (c.src === "event") return c.expLabel ? "이벤트 확인 · " + c.expLabel : "이벤트 확인 · 만료 미표기";
+    return c.expLabel ? "확인 · " + c.expLabel : "확인 · 만료 불명확";
+  }
+  function codeRowHtml(c, cls, nowMs) {
+    return '<div class="gi-code-row">' +
+      '<button type="button" class="gi-code' + (cls ? " " + cls : "") + '" onclick="copyCode(\'' + c.code + '\')"' +
+      ' aria-label="' + esc(c.code) + ' 복사">' +
+      '<span class="gi-code-main"><b>' + esc(c.code) + "</b><span>" + esc(c.reward || "") +
+      (c.reward ? " · " : "") + esc(c.note) + "</span></span>" +
+      '<span class="gi-code-badge">' + esc(codeBadge(c, nowMs)) + "</span>" +
+      '<span class="gi-code-copy">복사</span></button>' + hubRedeemLink(c.code) + "</div>";
+  }
+  var lastCodeSig = "";
+  function renderCodes(nowOpt) {
+    var nowMs = nowOpt instanceof Date ? nowOpt.getTime()
+      : (typeof nowOpt === "number" ? nowOpt : Date.now());
+    var g = classifyCodes(nowMs);
+    lastCodeSig = g.checking.map(function (c) { return c.code; }).join(",") + "|" + g.active.length;
+    document.getElementById("code-official").innerHTML =
+      g.official.map(function (c) { return codeRowHtml(c, "", nowMs); }).join("") ||
+      '<p class="gi-note">공식 확인 코드가 없습니다.</p>';
+    document.getElementById("code-confirmed").innerHTML =
+      g.confirmed.map(function (c) { return codeRowHtml(c, "is-soft", nowMs); }).join("") ||
+      '<p class="gi-note">해당 코드가 없습니다.</p>';
+    document.getElementById("code-checking").innerHTML =
+      g.checking.map(function (c) { return codeRowHtml(c, "is-checking", nowMs); }).join("") ||
+      '<p class="gi-note">확인 중인 코드가 없습니다.</p>';
+    document.getElementById("code-soft").innerHTML = g.soft.map(function (c) {
       return '<div class="gi-code-row">' +
-        '<button type="button" class="gi-code" onclick="copyCode(\'' + c.code + '\')">' +
-        '<span class="gi-code-main"><b>' + esc(c.code) + "</b><span>" + esc(c.reward) + " · " + esc(c.note) + "</span></span>" +
-        '<span class="gi-code-badge">확인</span></button>' + hubRedeemLink(c.code) + '</div>';
-    }).join("");
-    document.getElementById("code-active").innerHTML = act;
-
-    document.getElementById("code-soft").innerHTML = CODES_SOFT.map(function (c) {
-      return '<div class="gi-code-row">' +
-        '<button type="button" class="gi-code is-soft" onclick="copyCode(\'' + c.code + '\')">' +
+        '<button type="button" class="gi-code is-soft" onclick="copyCode(\'' + c.code + '\')"' +
+        ' aria-label="' + esc(c.code) + ' 복사">' +
         '<span class="gi-code-main"><b>' + esc(c.code) + "</b><span>" + esc(c.note) + "</span></span>" +
-        '<span class="gi-code-badge">미확인</span></button>' + hubRedeemLink(c.code) + '</div>';
+        '<span class="gi-code-badge">미확인 · 만료 불명확</span>' +
+        '<span class="gi-code-copy">복사</span></button>' + hubRedeemLink(c.code) + "</div>";
     }).join("");
-
-    document.getElementById("code-expired").innerHTML = CODES_DEAD.map(function (c) {
+    document.getElementById("code-expired").innerHTML = g.dead.map(function (c) {
+      var until = /^\d{4}-\d{2}-\d{2}$/.test(c.until || "")
+        ? c.until + " 만료" : "만료일 미표기";
       return '<div class="gi-code is-dead">' +
-        '<span class="gi-code-main"><b>' + esc(c.code) + "</b><span>" + esc(c.note) + " · " + esc(c.until) + " 만료</span></span>" +
+        '<span class="gi-code-main"><b>' + esc(c.code) + "</b><span>" + esc(c.note) + " · " + esc(until) + "</span></span>" +
         '<span class="gi-code-badge">만료</span></div>';
     }).join("");
-
-    document.getElementById("rail-codes").innerHTML = CODES_OK.slice(0, 4).map(function (c) {
-      return '<button type="button" class="gi-code" style="margin-bottom:6px" onclick="copyCode(\'' + c.code + '\')">' +
-        '<span class="gi-code-main"><b>' + esc(c.code) + "</b><span>" + esc(c.reward) + "</span></span>" +
-        '<span class="gi-code-badge">' + (c.code.indexOf("GIFT") >= 0 ? "상시" : "확인") + "</span></button>";
+    document.getElementById("rail-codes").innerHTML = g.active.slice(0, 4).map(function (c) {
+      var short = c.src === "permanent" ? "상시" : c.src === "official" ? "공식 확인" : "확인";
+      return '<button type="button" class="gi-code" style="margin-bottom:6px" onclick="copyCode(\'' + c.code + '\')"' +
+        ' aria-label="' + esc(c.code) + ' 복사">' +
+        '<span class="gi-code-main"><b>' + esc(c.code) + "</b><span>" + esc(c.reward || c.note) + "</span></span>" +
+        '<span class="gi-code-badge">' + short + "</span>" +
+        '<span class="gi-code-copy">복사</span></button>';
     }).join("");
-
-    document.getElementById("tabcount-codes").textContent = String(CODES_OK.length);
-    document.getElementById("rail-code-count").textContent = CODES_OK.length + "개";
+    document.getElementById("tabcount-codes").textContent = String(g.active.length);
+    document.getElementById("rail-code-count").textContent = g.active.length + "개";
+    var quick = document.getElementById("quick-code-count");
+    if (quick) quick.textContent = String(g.active.length);
+    return g;
   }
 
   window.copyCode = function (code) {
@@ -2990,6 +3067,11 @@
     var t = periodShift(d, region);
     return t.getUTCFullYear() + "-M" + (t.getUTCMonth() + 1);
   }
+  /* M1-B: 나선비경은 1일·16일 초기화라 월간 창만으로는 16일에 안 풀렸다. */
+  function halfMonthKey(d, region) {
+    var t = periodShift(d, region);
+    return t.getUTCFullYear() + "-M" + (t.getUTCMonth() + 1) + "-" + (t.getUTCDate() < 16 ? "1" : "16");
+  }
   /* 지역별 창 기록(_win[region])을 따로 둬서 지역을 바꿔도 다른 지역 기록을 덮지 않는다.
      구 형식(_day/_week/_month)은 아시아 기록으로 이어받는다. */
   function routineWindows() {
@@ -3005,7 +3087,8 @@
     var at = now || new Date();
     var region = serverRegionKey();
     var win = routineWindows();
-    var cur = { day: dayKey(at, region), week: weekKey(at, region), month: monthKey(at, region) };
+    var cur = { day: dayKey(at, region), week: weekKey(at, region),
+      month: monthKey(at, region), half: halfMonthKey(at, region) };
     var prev = win[region];
     if (!prev) { /* 이 지역 첫 방문: 체크를 지우지 않고 현재 기간만 기록 */
       win[region] = cur;
@@ -3024,6 +3107,11 @@
       }
       if (prev[k] !== cur[k]) { prev[k] = cur[k]; changed = true; }
     });
+    if (prev.half && prev.half !== cur.half) {
+      delete routineState["m-abyss"];
+      changed = true;
+    }
+    if (prev.half !== cur.half) { prev.half = cur.half; changed = true; }
     if (changed) LS.set("gi_routine", routineState);
     return changed;
   }
@@ -3042,7 +3130,7 @@
     if (note) {
       var html = "체크는 브라우저에 저장됩니다. <strong>" + reg.label + " 서버</strong> 기준 서버 일일 초기화 04:00 = " +
         "<strong>KST " + h + "</strong>이 지나면 일일 항목이, 월요일 " + h + "이 지나면 주간 항목이, " +
-        "매월 1일 " + h + "이 지나면 월간 항목이 자동으로 풀립니다. " +
+        "매월 1일 " + h + "이 지나면 월간 항목이, 1일·16일 " + h + "이 지나면 나선비경 항목이 자동으로 풀립니다. " +
         "MY에서 서버 지역을 바꾸면 이 허브도 같은 지역(유럽 KST 12:00 · 아메리카 KST 18:00)으로 맞춥니다.";
       if (note.innerHTML !== html) note.innerHTML = html;
     }
@@ -3055,7 +3143,7 @@
     ROUTINE.forEach(function (g) {
       var label = g.group === "일일" ? "일일 · " + reg.label + " 서버 KST " + rh + " 초기화"
         : g.group === "주간" ? "주간 · " + reg.label + " 서버 월요일 " + rh + " 초기화"
-        : "월간 · " + reg.label + " 서버 1일 " + rh + " 초기화";
+        : "월간 · " + reg.label + " 서버 1일 초기화 · 나선비경 1·16일 " + rh;
       html += '<div class="gi-checkgroup"><div class="gi-grouphead"><h3>' + esc(label) +
         '</h3><button type="button" class="gi-reset" onclick="clearGroup(\'' + g.group + '\')">이 묶음 해제</button></div>';
       g.items.forEach(function (it) {
@@ -3104,7 +3192,8 @@
       var now = new Date(), region = serverRegionKey(), win = routineWindows();
       var keep = {};
       Object.keys(win).forEach(function (k) { if (k !== region) keep[k] = win[k]; });
-      keep[region] = { day: dayKey(now, region), week: weekKey(now, region), month: monthKey(now, region) };
+      keep[region] = { day: dayKey(now, region), week: weekKey(now, region),
+        month: monthKey(now, region), half: halfMonthKey(now, region) };
       var prev = routineState;
       routineState = { _win: keep };
       if (!LS.set("gi_routine", routineState)) { routineState = prev; showToast("초기화하지 못했어요 · 이전 체크가 그대로예요. 다시 눌러보세요."); return; }
@@ -3168,11 +3257,20 @@
   var P1_END = new Date("2027-01-05T18:59:00+09:00").getTime();
   var P2_END = new Date("2027-01-26T15:59:00+09:00").getTime();
 
+  var renderedRegion = "";
   function tickClocks(nowOpt) {
     var now = nowOpt || new Date();
-    /* 열어둔 채 리셋 시각이 지나도 1초 타이머가 기간 롤오버와 라벨을 갱신한다. */
-    if (syncRoutineWindows(now)) renderRoutine();
+    /* 열어둔 채 리셋 시각이 지나도 1초 타이머가 기간 롤오버와 라벨을 갱신한다.
+       M1-B: 지역 전환 시 기간 키가 같아도 루틴 머리말(지역·시각)을 다시 그린다. */
+    var regionChanged = renderedRegion !== serverRegionKey();
+    if (syncRoutineWindows(now) || regionChanged) {
+      renderRoutine();
+      renderedRegion = serverRegionKey();
+    }
     renderResetLabels();
+    /* M1-B: 열어둔 채 코드 만료 표기 경계를 지나면 분류만 다시 그린다. */
+    var sig = classifyCodes(now.getTime()).checking.map(function (c) { return c.code; }).join(",");
+    if (lastCodeSig && sig !== lastCodeSig.split("|")[0]) renderCodes(now);
     var pairs = [
       ["cd-daily", nextDaily(now) - now.getTime()],
       ["cd-weekly", nextWeekly(now) - now.getTime()],
@@ -3508,9 +3606,63 @@
     if (q) setTimeout(function () { q.focus(); }, 60);
   };
   window.copyAllCodes = function () {
-    var list = CODES_OK.map(function (c) { return c.code; });
-    if (!list.length) { showToast("활성 코드가 없어요"); return; }
-    copyText(list.join("\n"), "활성 코드 " + list.length + "개를 복사했어요");
+    var list = classifyCodes().active.map(function (c) { return c.code; });
+    if (!list.length) { showToast("확인된 코드가 없어요"); return; }
+    copyText(list.join("\n"), "확인된 코드 " + list.length + "개를 복사했어요 · 만료 확인 중·제보 코드는 제외");
+  };
+  /* M1-B 공유: 공개 육성·파티 결과만 담는다. 메모·보유·루틴·계정 정보는
+     읽지도, URL/텍스트에 넣지도 않는다. URL에는 캐릭터 id만 들어간다. */
+  function charShareText(c) {
+    var lines = [
+      "원신 " + c.ko + " 육성 (현재 7.3 · 티어·육성 7.2 기준)",
+      c.tier + " · " + EL[c.el].ko + " · " + ROLE[c.role].ko + " · " + c.r + "성 · " + WP[c.wp],
+      "추천 무기: " + c.w + (c.wa && c.wa.length ? " (대안 " + c.wa.join(" · ") + ")" : ""),
+      "성유물: " + c.set,
+      "주옵: " + mainOpt(c),
+      "부옵: " + subOpt(c),
+      "목표 스탯: " + c.tg
+    ];
+    if (c.team && c.team.length) lines.push("추천 파티: " + c.team.join(" · "));
+    return lines.join("\n");
+  }
+  function partyShareText(ids) {
+    var clean = (ids || []).filter(function (id) { return !!BY_ID[id]; }).slice(0, 4);
+    var els = {}, res = [];
+    var lines = clean.map(function (id, i) {
+      var c = BY_ID[id];
+      els[c.el] = (els[c.el] || 0) + 1;
+      return (i + 1) + ". " + c.ko + " (" + EL[c.el].ko + " · " + WP[c.wp] + " · " +
+        ROLE[c.role].ko + " · " + c.tier + ")";
+    });
+    RESONANCE.forEach(function (r) { if (r.el && els[r.el] >= 2) res.push(r.name); });
+    if (clean.length === 4 && Object.keys(els).length === 4 && !res.length) res.push("뒤엉킨 수호");
+    var rx = possibleReactions(els).map(function (r) { return r.name; });
+    var out = ["원신 파티 조합 (현재 7.3 · 티어 7.2 기준)"].concat(lines);
+    if (res.length) out.push("원소 공명: " + res.join(" + "));
+    if (rx.length) out.push("가능한 반응: " + rx.join(" · "));
+    return out.join("\n");
+  }
+  function shareResult(title, text, url) {
+    if (navigator.share) {
+      navigator.share({ title: title, text: text, url: url }).catch(function (e) {
+        if (e && e.name === "AbortError") return;
+        copyText(text + "\n" + url, "공유를 열지 못해 결과를 복사했어요");
+      });
+    } else {
+      copyText(text + "\n" + url, "공유용 결과를 복사했어요");
+    }
+  }
+  window.shareChar = function (id) {
+    var c = BY_ID[id];
+    if (!c) return;
+    shareResult("원신 " + c.ko + " 육성", charShareText(c),
+      location.origin + location.pathname + "?char=" + encodeURIComponent(c.id) + "#tab-roster");
+  };
+  window.shareParty = function () {
+    var ids = party.filter(function (id) { return id && BY_ID[id]; });
+    if (!ids.length) { showToast("파티가 비어 있어요"); return; }
+    shareResult("원신 파티 조합", partyShareText(ids),
+      location.origin + location.pathname + "?party=" + ids.join(",") + "#tab-reactions");
   };
   window.copyPartyLink = function () {
     var ids = party.filter(function (id) { return id && BY_ID[id]; });
@@ -3520,19 +3672,26 @@
   };
   function initQuick065() {
     var n = document.getElementById("quick-code-count");
-    if (n) n.textContent = String(CODES_OK.length);
+    if (n) n.textContent = String(classifyCodes().active.length);
     syncOwnedToggle();
     var m = /[?&]party=([^&#]+)/.exec(location.search || "");
-    if (!m) return;
-    var seen = {}, ids = [];
-    decodeURIComponent(m[1]).split(",").forEach(function (id) {
-      if (BY_ID[id] && !seen[id] && ids.length < 4) { seen[id] = true; ids.push(id); }
-    });
-    if (!ids.length) return;
-    party = 4 === 3 ? normalizeParty(ids) : ids;
-    saveParty(); renderParty(); renderRoster();
-    if (history.replaceState) history.replaceState(null, "", location.pathname + location.search + "#tab-reactions");
-    showToast("링크의 파티를 불러왔어요 (" + ids.length + "/4)");
+    if (m) {
+      var seen = {}, ids = [];
+      decodeURIComponent(m[1]).split(",").forEach(function (id) {
+        if (BY_ID[id] && !seen[id] && ids.length < 4) { seen[id] = true; ids.push(id); }
+      });
+      if (ids.length) {
+        party = ids;
+        saveParty(); renderParty(); renderRoster();
+        if (history.replaceState) history.replaceState(null, "", location.pathname + location.search + "#tab-reactions");
+        showToast("링크의 파티를 불러왔어요 (" + ids.length + "/4)");
+      }
+    }
+    var cm = /[?&]char=([^&#]+)/.exec(location.search || "");
+    if (cm) {
+      var cid = decodeURIComponent(cm[1]);
+      if (BY_ID[cid]) openChar(cid);
+    }
   }
 
   function boot() {
@@ -3554,6 +3713,7 @@
 
     syncRoutineWindows();
     renderRoutine();
+    renderedRegion = serverRegionKey();
 
     var cap = LS.get("gi_cap", 200) || 200;
     document.getElementById("resin-cap").value = String(cap === 160 ? 160 : 200);
@@ -3568,7 +3728,14 @@
     });
     window.addEventListener("pageshow", function () { tickClocks(); });
     window.addEventListener("storage", function (e) {
-      if (!e || e.key === "nexa:my:tasks:v1" || e.key === "gi_routine") tickClocks();
+      if (!e || e.key === "nexa:my:tasks:v1" || e.key === "gi_routine") {
+        /* M1-B: 다른 탭의 루틴 변경을 낡은 메모리 상태로 덮지 않는다. */
+        if (e && e.key === "gi_routine") {
+          routineState = LS.get("gi_routine", {}) || {};
+          renderedRegion = "";
+        }
+        tickClocks();
+      }
     });
 
     var hash = (location.hash || "").replace("#tab-", "");
@@ -3594,10 +3761,13 @@
   /* 테스트/점검용 실제 함수 노출 (복사 로직이 아닌 앱 함수 자체) */
   window.__nexaGenshin = {
     serverRegionKey: serverRegionKey, resetHourKST: resetHourKST,
-    dayKey: dayKey, weekKey: weekKey, monthKey: monthKey,
+    dayKey: dayKey, weekKey: weekKey, monthKey: monthKey, halfMonthKey: halfMonthKey,
     nextDaily: nextDaily, nextWeekly: nextWeekly, nextAbyss: nextAbyss,
     syncRoutineWindows: syncRoutineWindows, tickClocks: tickClocks,
-    getRoutineState: function () { return routineState; }
+    classifyCodes: classifyCodes, codeBadge: codeBadge, renderCodes: renderCodes,
+    charShareText: charShareText, partyShareText: partyShareText,
+    getRoutineState: function () { return routineState; },
+    getParty: function () { return party.slice(); }
   };
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);

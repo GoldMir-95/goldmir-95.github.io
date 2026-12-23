@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>아크 레이더스 무기 티어 · 로드아웃 플래너 | 맵·ARC 공략 2.10.0</title>
-<meta name="description" content="아크 레이더스(ARC Raiders) 2.10.0 기준 무기 26종 티어·비교표(한줄 설명·ARC 장갑판 효과성·핵심 스펙), 출격 로드아웃 플래너와 체크리스트, 맵 7종·ARC 적 26종 공략, 초보·상황별 추천 로드아웃 가이드를 한 화면에 모았습니다." />
+<title>아크 레이더스 무기 티어 · 로드아웃 플래너 | 맵·ARC 공략 2.11.0</title>
+<meta name="description" content="아크 레이더스(ARC Raiders) 2.11.0 기준 무기 26종 티어·비교표(한줄 설명·ARC 장갑판 효과성·핵심 스펙), 출격 로드아웃 플래너와 체크리스트, 맵 7종·ARC 적 26종 공략, 초보·상황별 추천 로드아웃 가이드를 한 화면에 모았습니다." />
 <!-- NEXA 애드센스 -->
 <meta name="google-adsense-account" content="ca-pub-5619557886268899" />
 <script>(function(){if(location.hostname==='goldmir-95.github.io'){var s=document.createElement('script');s.async=true;s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5619557886268899';s.crossOrigin='anonymous';document.head.appendChild(s);}})();</script>
@@ -15,7 +15,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="NEXA">
 <meta property="og:title" content="아크 레이더스 무기 티어 · 로드아웃 플래너">
-<meta property="og:description" content="무기 26종 티어·장갑 효과성·핵심 스펙, 로드아웃 플래너, 맵 7종과 ARC 26종 공략, 초보·상황별 가이드. 2.10.0 기준.">
+<meta property="og:description" content="무기 26종 티어·장갑 효과성·핵심 스펙, 로드아웃 플래너, 맵 7종과 ARC 26종 공략, 초보·상황별 가이드. 2.11.0 기준.">
 <meta property="og:url" content="{{ORIGIN}}{{BASE}}/arc-raiders/">
 <meta property="og:image" content="{{ORIGIN}}{{BASE}}/assets/img/og.png">
 <meta property="og:image:width" content="1200">
@@ -24,7 +24,7 @@
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#f4f4f2">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"NEXA 아크 레이더스 무기·로드아웃 허브","url":"{{ORIGIN}}{{BASE}}/arc-raiders/","applicationCategory":"GameApplication","inLanguage":"ko","description":"아크 레이더스 2.10.0 기준 무기 26종 티어·비교표와 출격 로드아웃 플래너, 맵·ARC 적 공략, 초보·상황별 가이드를 한 화면에 모은 비공식 정보 허브입니다.","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"publisher":{"@type":"Organization","name":"NEXA","url":"{{ORIGIN}}{{BASE}}/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"NEXA","item":"{{ORIGIN}}{{BASE}}/"},{"@type":"ListItem","position":2,"name":"아크 레이더스","item":"{{ORIGIN}}{{BASE}}/arc-raiders/"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"NEXA 아크 레이더스 무기·로드아웃 허브","url":"{{ORIGIN}}{{BASE}}/arc-raiders/","applicationCategory":"GameApplication","inLanguage":"ko","description":"아크 레이더스 2.11.0 기준 무기 26종 티어·비교표와 출격 로드아웃 플래너, 맵·ARC 적 공략, 초보·상황별 가이드를 한 화면에 모은 비공식 정보 허브입니다.","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"publisher":{"@type":"Organization","name":"NEXA","url":"{{ORIGIN}}{{BASE}}/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"NEXA","item":"{{ORIGIN}}{{BASE}}/"},{"@type":"ListItem","position":2,"name":"아크 레이더스","item":"{{ORIGIN}}{{BASE}}/arc-raiders/"}]}]}</script>
 <style>
   /* ==========================================================================
      아크 레이더스 허브 — NEXA 독립 앱 시트
@@ -220,6 +220,8 @@
   .wrow { border-left: 3px solid transparent; }
   .cmp-table td.cmp-win { background: var(--gold-soft); font-weight: 800; color: var(--text); }
   .cmp-table td.cmp-win::after { content: ' ▲'; color: var(--gold-2); font-size: 11.5px; }
+  .cmp-diff { color: var(--gold-2); font-weight: 800; font-variant-numeric: tabular-nums; }
+  .cmp-note { margin-top: 7px; font-size: 11.5px; line-height: 1.55; color: var(--text-3); }
   .est { font-size: 11.5px; color: var(--text-3); border: 1px dashed var(--line-2); border-radius: 4px; padding: 0 4px; }
 
   /* ------------------------------------------------ 표 아래 각주 */
@@ -703,7 +705,7 @@
     </a>
     {{NAV}}
     <div class="nx-utils">
-      <span class="nx-chip nx-chip--data">2.10.0 기준</span>
+      <span class="nx-chip nx-chip--data">2.11.0 기준</span>
       <button type="button" class="nx-icon-btn nx-nav-toggle" data-nx-nav-toggle
               aria-expanded="false" aria-controls="nx-games" aria-label="메뉴"><span aria-hidden="true"></span></button>
       <button type="button" class="nx-icon-btn" id="theme-btn" onclick="toggleTheme()" aria-label="어두운 테마로 전환">◐</button>
@@ -719,7 +721,7 @@
       <button type="button" class="nx-tab" role="tab" id="tab-maps" aria-selected="false" aria-controls="view-maps" onclick="setTab('maps')">맵 · ARC <small>7맵 · 26종</small></button>
       <button type="button" class="nx-tab" role="tab" id="tab-guide" aria-selected="false" aria-controls="view-guide" onclick="setTab('guide')">가이드 <small>초보 · 상황별</small></button>
     </div>
-    <span class="nx-tabbar-meta is-text mono">2.10.0 · 2026-12-15 기준</span>
+    <span class="nx-tabbar-meta is-text mono">2.11.0 · 2026-12-22 기준</span>
   </div>
 </div>
 
@@ -728,8 +730,9 @@
     <h1>아크 레이더스 <em>무기 · 로드아웃</em></h1>
     <p class="nx-lede">아크 레이더스 무기 26종 티어·비교와 출격 로드아웃, 맵 7종·ARC 26종 공략을 한 화면에 모았습니다.</p>
     <details class="nx-intro-more">
-      <summary>버전 2.10.0 · 티어 2.9.0 기준</summary>
-      <p>2026-12-15 기준 · 무기 26종 · 맵 7종 · ARC 26종</p>
+      <summary>버전 2.11.0 · 티어 2.9.0 기준</summary>
+      <p>2026-12-22 기준 · 무기 26종 · 맵 7종 · ARC 26종</p>
+      <p>2.11.0(12-22)은 스토어 치장·크로스플레이 시범 종료·보안 업데이트로 무기·ARC 수치 변경이 없습니다.</p>
       <p>PC(Steam·Epic) · PS5 · Xbox X|S · 라운드 30분</p>
       <p>무기 수치는 ARC Raiders 위키, 티어는 커뮤니티 집계 기반입니다.</p>
     </details>
@@ -799,7 +802,7 @@
         </div>
         <div id="wrows"></div>
         <div style="padding:11px 14px 13px">
-          <details class="nx-note-more"><summary>무기 수치·관통 등급 기준 자세히</summary><p class="note">피해·연사·탄창·사거리 숫자는 ARC Raiders 위키의 무기 표를 그대로 옮겼고, 관통 등급은 탄약 종류 규칙(경량 &lt; 산탄 &lt; 중형 &lt; 중량 &lt; 런처)에 따릅니다. <b>장갑 효과성 배지</b>는 이 관통 등급을 3단계로 묶은 값입니다 — 중량·에너지·런처는 '매우 효과적', 중형은 '다소 효과적', 경량·산탄은 '약함'(장갑판은 중형탄 이상만 박힙니다). 무기 자체 무게는 위키 표에 없어 표시하지 않고, 대신 탄약 1발 무게와 스택을 적었습니다. <b>PvE/PvP 티어</b>는 2.9.0 기준 커뮤니티 집계(RATWATCH.GG·gamer-guides 등)를 종합한 값이라 매체마다 한 칸씩 다를 수 있습니다. 2.9.0은 명중 판정만 손봐 무기 피해·연사는 바뀌지 않았습니다.</p></details>
+          <details class="nx-note-more"><summary>무기 수치·관통 등급 기준 자세히</summary><p class="note">피해·연사·탄창·사거리 숫자는 ARC Raiders 위키의 무기 표를 그대로 옮겼고, 관통 등급은 탄약 종류 규칙(경량 &lt; 산탄 &lt; 중형 &lt; 중량 &lt; 런처)에 따릅니다. <b>장갑 효과성 배지</b>는 이 관통 등급을 3단계로 묶은 값입니다 — 중량·에너지·런처는 '매우 효과적', 중형은 '다소 효과적', 경량·산탄은 '약함'(장갑판은 중형탄 이상만 박힙니다). 무기 자체 무게는 위키 표에 없어 표시하지 않고, 대신 탄약 1발 무게와 스택을 적었습니다. <b>PvE/PvP 티어</b>는 2.9.0 기준 커뮤니티 집계(RATWATCH.GG·gamer-guides 등)를 종합한 값이라 매체마다 한 칸씩 다를 수 있습니다. 2.9.0·2.10.0·2.11.0 공식 패치 노트에 무기 피해·연사 변경은 없습니다.</p></details>
         </div>
       </div>
 
@@ -942,7 +945,7 @@
           <a href="#guide-ten-min">10분 루틴</a>
         </nav>
         <div class="nx-cb">
-          <details class="nx-note-more"><summary>수치 근거·티어 기준 자세히</summary><p class="note">근거: 무기·탄약·증강 수치는 ARC Raiders 위키 표, 버전·컨디션은 공식 패치 노트(2.9.0 · 2.10.0), PvE/PvP 티어는 커뮤니티 집계(RATWATCH.GG·gamer-guides 등) 종합입니다. 추천 조합은 이 데이터에서 고른 편집 판단이라 정답이 아니며, 잃어도 되는 장비부터 익히는 쪽을 권합니다.</p></details>
+          <details class="nx-note-more"><summary>수치 근거·티어 기준 자세히</summary><p class="note">근거: 무기·탄약·증강 수치는 ARC Raiders 위키 표, 버전·컨디션은 공식 패치 노트(2.9.0 · 2.10.0 · 2.11.0), PvE/PvP 티어는 커뮤니티 집계(RATWATCH.GG·gamer-guides 등) 종합입니다. 추천 조합은 이 데이터에서 고른 편집 판단이라 정답이 아니며, 잃어도 되는 장비부터 익히는 쪽을 권합니다.</p></details>
         </div>
       </div>
 
@@ -970,11 +973,37 @@
         <div class="nx-cb">
           <div class="load-grid">
             <article class="load-card">
+              <h3>첫 판 · 초보</h3>
+              <ul class="rail-load">
+                <li><b>증강</b><span>Looting Mk.1 (한도 50 · 18칸)</span></li>
+                <li><b>방패</b><span>Light Shield (충전 40 · 경감 40% · 이속 패널티 없음)</span></li>
+                <li><b>주무기</b><span>Ferro (중량탄 · 피해 40 · PvE A / PvP A · 탄약 120발)</span></li>
+                <li><b>보조</b><span>Stitcher (경량탄 · PvP A)</span></li>
+                <li><b>퀵유즈</b><span>밴디지 · 실드 리차저 · 연막 · 라이더 툴</span></li>
+                <li><b>맵</b><span>Dam Battlegrounds (해금 조건 없는 시작 맵)</span></li>
+              </ul>
+              <p class="why">Ferro·Stitcher는 블루프린트 없이 Gunsmith I에서 제작돼 잃어도 타격이 작습니다. Ferro 중량탄은 장갑 관통이 되고, 실내에서는 Stitcher 연사로 대응합니다. 휴전(Ceasefire) 맵이 잡히면 ARC만 상대하며 연습하기 좋습니다.</p>
+              <button type="button" class="btn btn-accent" onclick="applyBeginner(true)">플래너에 넣기</button>
+            </article>
+            <article class="load-card">
+              <h3>무자본 · 프리 로드아웃</h3>
+              <ul class="rail-load">
+                <li><b>증강</b><span>Free Loadout Augment (한도 35 · 14칸)</span></li>
+                <li><b>방패</b><span>Light Shield (충전 40 · 경감 40% · 프리 로드아웃 기본 지급)</span></li>
+                <li><b>주무기</b><span>Kettle (경량탄 · PvE C / PvP B · 탄약 100발)</span></li>
+                <li><b>보조</b><span>Stitcher (경량탄 · PvP A)</span></li>
+                <li><b>퀵유즈</b><span>밴디지 · 실드 리차저 · 연막 · 라이더 툴</span></li>
+                <li><b>맵</b><span>Dam Battlegrounds</span></li>
+              </ul>
+              <p class="why">장비를 잃은 판의 복구용입니다. Kettle·Stitcher는 프리 로드아웃에 자주 나오는 기본 무기라 이 조합으로 연습하면 됩니다. 경량탄은 장갑에 약하니 장갑 ARC는 약점만 노리고, 목표는 루팅 후 탈출 하나로 좁히세요.</p>
+              <button type="button" class="btn btn-accent" onclick="applyPreset('free')">플래너에 넣기</button>
+            </article>
+            <article class="load-card">
               <h3>솔로</h3>
               <ul class="rail-load">
                 <li><b>증강</b><span>Combat Mk.1 (한도 45 · 16칸)</span></li>
                 <li><b>방패</b><span>Medium Shield (충전 70 · 경감 42.5%)</span></li>
-                <li><b>주무기</b><span>Anvil (중량탄 · PvE S / PvP S)</span></li>
+                <li><b>주무기</b><span>Anvil (중량탄 · PvE S / PvP S · 탄약 60발)</span></li>
                 <li><b>보조</b><span>Stitcher (경량탄 · PvP A)</span></li>
                 <li><b>퀵유즈</b><span>밴디지 · 실드 리차저 · 연막 · 레이더 해치 키</span></li>
               </ul>
@@ -986,7 +1015,7 @@
               <ul class="rail-load">
                 <li><b>증강</b><span>Looting Mk.2 (한도 60 · 22칸)</span></li>
                 <li><b>방패</b><span>Light Shield (충전 40 · 경감 40%)</span></li>
-                <li><b>주무기</b><span>Ferro (중량탄 · PvE A / PvP A)</span></li>
+                <li><b>주무기</b><span>Ferro (중량탄 · PvE A / PvP A · 탄약 60발)</span></li>
                 <li><b>보조</b><span>Stitcher (경량탄 · PvP A)</span></li>
                 <li><b>퀵유즈</b><span>밴디지 · 실드 리차저 · 라이더 툴 · 레이더 해치 키</span></li>
               </ul>
@@ -998,7 +1027,7 @@
               <ul class="rail-load">
                 <li><b>증강</b><span>Combat Mk.2 (한도 55 · 18칸)</span></li>
                 <li><b>방패</b><span>Heavy Shield (충전 90 · 경감 52.5% · 이속 -10%)</span></li>
-                <li><b>주무기</b><span>Tempest (중형탄 · PvP S)</span></li>
+                <li><b>주무기</b><span>Tempest (중형탄 · PvP S · 탄약 160발)</span></li>
                 <li><b>보조</b><span>Vulcano (산탄 · PvP S)</span></li>
                 <li><b>퀵유즈</b><span>밴디지 · 실드 리차저 · 연막 · 아드레날린 샷</span></li>
               </ul>
@@ -1010,7 +1039,7 @@
               <ul class="rail-load">
                 <li><b>증강</b><span>Combat Mk.2 (한도 55 · 18칸)</span></li>
                 <li><b>방패</b><span>Medium Shield (충전 70 · 경감 42.5%)</span></li>
-                <li><b>주무기</b><span>Hullcracker (런처탄 · PvE S)</span></li>
+                <li><b>주무기</b><span>Hullcracker (런처탄 · PvE S · 탄약 24발)</span></li>
                 <li><b>보조</b><span>Bettina (중량탄 · PvE S / PvP A)</span></li>
                 <li><b>퀵유즈</b><span>밴디지 · 실드 리차저 · 울프팩 수류탄 · 라이더 툴</span></li>
               </ul>
@@ -1062,7 +1091,7 @@
             <li><strong>가방이 금방 차요.</strong> 무게 한도를 장비·탄약으로 다 쓴 경우입니다. 60~70%만 쓰고, 칸수가 필요하면 Looting 계열을 고르세요.</li>
             <li><strong>탈출을 놓쳐요.</strong> 추출 지점은 시간이 지나면 닫힙니다. 400m 안에서 위치·마감 시간을 같이 확인하세요.</li>
           </ul>
-          <p class="note">출처 — 이 허브 가이드와 같은 근거를 참고해 자체 문장으로 정리했습니다: <a href="https://arcraiders.wiki/" target="_blank" rel="noopener">ARC Raiders 위키</a> · <a href="https://arcraiders.com/news" target="_blank" rel="noopener">공식 패치 노트</a>. 수치는 2.10.0 기준이며 게임 내 표기가 우선합니다.</p>
+          <p class="note">출처 — 이 허브 가이드와 같은 근거를 참고해 자체 문장으로 정리했습니다: <a href="https://arcraiders.wiki/" target="_blank" rel="noopener">ARC Raiders 위키</a> · <a href="https://arcraiders.com/news" target="_blank" rel="noopener">공식 패치 노트</a>. 수치는 2.11.0 기준(2.11.0은 수치 변경 없음)이며 게임 내 표기가 우선합니다.</p>
         </div>
       </div>
       <!-- 064-E 시간 없을 때 · 10분 루틴 -->
@@ -1084,11 +1113,12 @@
 
   <aside class="nx-rail" aria-label="버전 현황과 초보 로드아웃">
     <div class="nx-card">
-      <div class="nx-ch"><h3>공략 버전 · 플랫폼</h3><span class="nx-sp"><span class="nx-tag nx-tag--ok">2.10.0</span></span></div>
+      <div class="nx-ch"><h3>공략 버전 · 플랫폼</h3><span class="nx-sp"><span class="nx-tag nx-tag--ok">2.11.0</span></span></div>
       <div class="nx-cb">
         <dl class="railkv">
-          <div><dt>기준</dt><dd><b>2.10.0</b> · 2026-12-15 스토어 업데이트</dd></div>
-          <div><dt>이전 패치</dt><dd>2.9.0 · 2026-12-08</dd></div>
+          <div><dt>기준</dt><dd><b>2.11.0</b> · 2026-12-22 스토어 업데이트</dd></div>
+          <div><dt>이전 패치</dt><dd>2.10.0 · 2026-12-15 / 2.9.0 · 2026-12-08</dd></div>
+          <div><dt>수치 변경</dt><dd>2.10.0·2.11.0 모두 무기·ARC 수치 변경 없음</dd></div>
           <div><dt>플랫폼</dt><dd>PC(스팀·에픽) · PS5 · Xbox Series X|S · GeForce NOW</dd></div>
           <div><dt>출시</dt><dd>2025-10-30 (1주년 2026-10-30)</dd></div>
           <div><dt>라운드</dt><dd>최대 30분 · 1~3인 PvEvP</dd></div>
@@ -1130,7 +1160,7 @@
         <dl class="railkv">
           <div><dt>보상 패스</dt><dd>점멸하는 불꽃 무료 패스 <b>12-28 마감</b> (프리미엄 500 라이더 토큰은 기한 없음)</dd></div>
           <div><dt>노마딕 엔보이</dt><dd>12-14 ~ 12-25, 매일 24시간 한정 딜 12종</dd></div>
-          <div><dt>매치메이킹</dt><dd>EU 콘솔 전용 콘솔 온리 크로스플레이 시범 운영</dd></div>
+          <div><dt>매치메이킹</dt><dd>EU 콘솔 온리 크로스플레이 시범 종료(2.11.0, 토글 비활성화)</dd></div>
         </dl>
       </div>
     </div>
@@ -1152,7 +1182,7 @@
   <div class="nx-shell foot-inner">
     <div>
       <p class="foot-brand">NEXA</p>
-      <p class="foot-note">무기·탄약·증강 수치는 ARC Raiders 위키 표(2.9.0 반영), 방패 수치는 공식 패치 노트(2.0 이속 패널티 · 2.3.0 Heavy Shield 충전 90)와 위키 표를, 버전·컨디션·일정은 공식 패치 노트(2.9.0 · 2.10.0)를 근거로 정리했습니다. PvE/PvP 티어는 RATWATCH.GG·gamer-guides·SavyGames 등 커뮤니티 집계를 종합한 편집 판단이며, 매체마다 등급이 다릅니다. NEXA는 Embark Studios와 무관한 비공식 팬 사이트입니다. 무기·파츠·방패·맵·ARC 적 등 게임 이미지는 ARC Raiders 커뮤니티 위키(arcraiders.wiki) 파일을 식별·정보 제공 목적으로 표시하며, 모든 권리는 Embark Studios에 있습니다. 권리자 삭제 요청 시 즉시 제거합니다. 삭제 요청·문의: <a href=\"https://github.com/GoldMir-95/goldmir-95.github.io/issues\">GitHub 이슈</a> 또는 <a href=\"{{BASE}}/ko/contact/\">문의 페이지</a>.</p>
+      <p class="foot-note">무기·탄약·증강 수치는 ARC Raiders 위키 표(2.9.0 반영), 방패 수치는 공식 패치 노트(2.0 이속 패널티 · 2.3.0 Heavy Shield 충전 90)와 위키 표를, 버전·컨디션·일정은 공식 패치 노트(2.9.0 · 2.10.0 · 2.11.0)를 근거로 정리했습니다. PvE/PvP 티어는 RATWATCH.GG·gamer-guides·SavyGames 등 커뮤니티 집계를 종합한 편집 판단이며, 매체마다 등급이 다릅니다. NEXA는 Embark Studios와 무관한 비공식 팬 사이트입니다. 무기·파츠·방패·맵·ARC 적 등 게임 이미지는 ARC Raiders 커뮤니티 위키(arcraiders.wiki) 파일을 식별·정보 제공 목적으로 표시하며, 모든 권리는 Embark Studios에 있습니다. 권리자 삭제 요청 시 즉시 제거합니다. 삭제 요청·문의: <a href=\"https://github.com/GoldMir-95/goldmir-95.github.io/issues\">GitHub 이슈</a> 또는 <a href=\"{{BASE}}/ko/contact/\">문의 페이지</a>.</p>
     </div>
     <ul class="foot-links">
       <li><a href="{{BASE}}/">NEXA 홈</a></li>
@@ -1329,12 +1359,13 @@
   function clsColor(cls) { return CLS_COLORS[cls] || '#94a3b8'; }
   function numOf(v) { var m = String(v == null ? '' : v).match(/[0-9]+(\.[0-9]+)?/); return m ? parseFloat(m[0]) : null; }
   function statBar(v, max) {
-    if (v == null || !max) return '<span class="stat-na">미확인</span>';
+    if (v == null || !max) return ''; /* M1-C 결측은 막대를 숨긴다(수치 날조 금지) */
     var pct = Math.max(2, Math.min(100, Math.round(v / max * 100)));
     return '<span class="stat-bar" aria-hidden="true"><i style="width:' + pct + '%"></i></span>';
   }
   function rangeText(w) {
-    if (w.range == null) return rangeOf(w).band + ' <span class="est">추정</span>';
+    /* M1-C: 사거리 수치가 없는 무기(Stiletto·Dolabra)는 구간을 추정하지 않고 결측을 명시 */
+    if (w.range == null) return '<span class="stat-na">— 수치 없음</span>';
     return w.range + 'm';
   }
   /* 070-C: 이론 DPS = 피해 × 연사 / 60 (전탄 명중·재장전 제외 가정, 기존 수치에서 계산) */
@@ -1347,15 +1378,25 @@
     var d = numOf(w.dmg), m = numOf(w.mag);
     return (d == null || m == null) ? null : Math.round(d * m * 10) / 10;
   }
+  /* M1-C 우세 판정 규칙: ① 2정 미만이면 판정 없음 ② 한 정이라도 결측이면 판정 없음
+     ③ 괄호 조건부 수치(레이더 상대 피해·ADS 연사 등)가 섞이면 조건이 달라 판정 없음
+     ④ 동률이면 판정 없음. 반환값은 {n, diff(2위와의 차이)} 또는 null. */
+  function cmpCondField(key) { return key === 'dps' || key === 'magdmg' ? ['dmg', 'rpm'] : [key]; }
   function cmpWinner(picked, key) {
-    var best = null, bestVal = null, tie = false;
-    picked.forEach(function (w) {
-      var v = key === 'range' ? w.range : key === 'dps' ? dpsOf(w) : key === 'magdmg' ? magDmgOf(w) : numOf(w[key]); /* 070-C · 073-C */
-      if (v == null) return;
-      if (bestVal == null || v > bestVal) { best = w.n; bestVal = v; tie = false; }
-      else if (v === bestVal) tie = true;
-    });
-    return tie ? null : best;
+    if (!picked || picked.length < 2) return null;
+    var fields = cmpCondField(key), vals = [];
+    for (var i = 0; i < picked.length; i++) {
+      var w = picked[i];
+      for (var j = 0; j < fields.length; j++) {
+        if (String(w[fields[j]] == null ? '' : w[fields[j]]).indexOf('(') >= 0) return null;
+      }
+      var v = key === 'range' ? w.range : key === 'dps' ? dpsOf(w) : key === 'magdmg' ? magDmgOf(w) : numOf(w[key]);
+      if (v == null) return null;
+      vals.push({ n: w.n, v: v });
+    }
+    vals.sort(function (a, b) { return b.v - a.v; });
+    if (vals[0].v === vals[1].v) return null;
+    return { n: vals[0].n, diff: Math.round((vals[0].v - vals[1].v) * 10) / 10 };
   }
   function sortWeapons(list, sort) {
     var arr = list.slice();
@@ -1684,7 +1725,7 @@
           + weaponIcon(w)
           + '<strong>' + esc(w.n) + ' <span class="rar ' + rarCls(w.rar) + '">' + esc(w.rar) + '</span></strong>'
           + '<span class="wc-one">' + esc(w.one || w.note) + '</span>'
-          + '<span class="wc-spec"><span>' + esc(w.cls) + '</span><span>' + AMMO[w.ammo].label + '탄</span><span>피해 ' + esc(w.dmg) + '</span><span>탄창 ' + esc(w.mag) + '</span><span>' + rangeText(w) + '</span></span>'
+          + '<span class="wc-spec"><span>' + esc(w.cls) + '</span><span>' + AMMO[w.ammo].label + '탄</span><span>피해 ' + esc(w.dmg) + '</span><span>탄창 ' + esc(w.mag) + '발</span><span>' + rangeText(w) + '</span></span>'
           + '</button>'
           + '<div class="wc-foot"><span class="tierpair"><span class="tt ' + ttCls(w.pve) + '" title="PvE 티어"><small>PvE</small>' + w.pve + '</span><span class="tt ' + ttCls(w.pvp) + '" title="PvP 티어"><small>PvP</small>' + w.pvp + '</span></span>'
           + '<button type="button" class="cmpbtn" data-cmp="' + esc(w.n) + '" aria-pressed="' + on2 + '" aria-label="' + esc(w.n + (on2 ? ' 비교에서 빼기' : ' 비교에 담기')) + '" onclick="toggleCmp(this.getAttribute(\'data-cmp\'))"><span aria-hidden="true">' + (on2 ? '✓' : '＋') + '</span><span class="cmp-txt" aria-hidden="true">비교</span></button>'
@@ -1736,29 +1777,33 @@
       return;
     }
     empty.hidden = true;
+    /* M1-C: 행 라벨에 단위 명시. 피해는 1발 기준, DPS는 초당, 사거리는 m. */
     var rows = [
-      ['PvE · PvP', function (w) { return '<span class="tt ' + ttCls(w.pve) + '">' + w.pve + '</span> <span class="tt ' + ttCls(w.pvp) + '">' + w.pvp + '</span>'; }],
+      ['PvE · PvP 티어', function (w) { return '<span class="tt ' + ttCls(w.pve) + '">' + w.pve + '</span> <span class="tt ' + ttCls(w.pvp) + '">' + w.pvp + '</span>'; }],
       ['클래스', function (w) { return esc(w.cls); }],
-      ['탄약', function (w) { return AMMO[w.ammo].label + ' <small style="color:var(--text-3)">(' + AMMO[w.ammo].pen + ')</small>'; }],
-      ['피해', function (w) { return '<b>' + esc(w.dmg) + '</b>' + statBar(numOf(w.dmg), 100); }, 'dmg'],
-      ['연사', function (w) { return esc(w.rpm) + ' RPM' + statBar(numOf(w.rpm), 1000); }, 'rpm'],
-      ['이론 DPS', function (w) { var d = dpsOf(w); return '<b>' + (d == null ? '—' : d) + '</b>' + statBar(d, 120); }, 'dps'], /* 070-C */
-      ['탄창', function (w) { return esc(w.mag) + '발' + statBar(numOf(w.mag), 60); }, 'mag'],
-      ['한 탄창 총피해', function (w) { var v = magDmgOf(w); return '<b>' + (v == null ? '—' : v) + '</b>' + statBar(v, 500); }, 'magdmg'], /* 073-C 전탄 명중 가정 */
-      ['사거리', function (w) { return rangeText(w) + statBar(w.range, 85); }, 'range'],
+      ['탄약 · 관통', function (w) { return AMMO[w.ammo].label + ' <small style="color:var(--text-3)">(' + AMMO[w.ammo].pen + ')</small>'; }],
+      ['피해 (1발)', function (w) { return '<b>' + esc(w.dmg) + '</b>' + statBar(numOf(w.dmg), 100); }, 'dmg'],
+      ['연사 (RPM)', function (w) { return esc(w.rpm) + ' RPM' + statBar(numOf(w.rpm), 1000); }, 'rpm'],
+      ['이론 DPS (피해/초)', function (w) { var d = dpsOf(w); return '<b>' + (d == null ? '— 수치 없음' : d) + '</b>' + statBar(d, 120); }, 'dps'], /* 070-C */
+      ['탄창 (발)', function (w) { return esc(w.mag) + '발' + statBar(numOf(w.mag), 60); }, 'mag'],
+      ['한 탄창 총피해', function (w) { var v = magDmgOf(w); return '<b>' + (v == null ? '— 수치 없음' : v) + '</b>' + statBar(v, 500); }, 'magdmg'], /* 073-C 전탄 명중 가정 */
+      ['사거리 (m)', function (w) { return rangeText(w) + statBar(w.range, 85); }, 'range'],
       ['장갑 효과성', function (w) { return armorBadge(w); }],
       ['개조 슬롯', function (w) { return w.slots.length ? w.slots.length + '개' : '없음'; }],
-      ['탄약 무게', function (w) { return AMMO[w.ammo].w + '/발 · 스택 ' + AMMO[w.ammo].stack + '발'; }]
+      ['탄약 무게', function (w) { return '1발 ' + AMMO[w.ammo].w + ' · 스택 ' + AMMO[w.ammo].stack + '발'; }]
     ];
     var html = '<div class="cmp-scroll"><table class="cmp-table"><thead><tr><th>항목</th>'
       + picked.map(function (w) { return '<th>' + weaponIcon(w, 'weapon-icon--sm') + esc(w.n) + '<button type="button" class="cmp-x" aria-label="' + esc(w.n) + ' 비교에서 빼기" onclick="toggleCmp(\'' + esc(w.n) + '\')">×</button></th>'; }).join('') + '</tr></thead><tbody>'
       + rows.map(function (r) {
         var win = r[2] ? cmpWinner(picked, r[2]) : null;
         return '<tr><td>' + r[0] + '</td>' + picked.map(function (w) {
-          return '<td' + (win === w.n ? ' class="cmp-win" title="이 항목 우세"' : '') + '>' + r[1](w) + '</td>';
+          var isWin = win && win.n === w.n;
+          return '<td' + (isWin ? ' class="cmp-win" title="이 항목 우세 (2위보다 +' + win.diff + ')"' : '') + '>' + r[1](w)
+            + (isWin ? ' <small class="cmp-diff">+' + win.diff + '</small>' : '') + '</td>';
         }).join('') + '</tr>';
       }).join('')
-      + '</tbody></table></div>';
+      + '</tbody></table></div>'
+      + '<p class="cmp-note">▲ 우세는 2위와의 차이(+수치)까지 표시합니다. 결측(— 수치 없음)이나 괄호 조건부 수치(레이더 상대·ADS 등)가 섞인 항목은 조건이 달라 우세를 판정하지 않습니다. 이론 DPS·한 탄창 총피해는 전탄 명중·재장전 제외 계산값입니다.</p>';
     body.innerHTML = html;
   }
   /* 065-C: 비교 목록 저장·복원 + 텍스트 복사 */
@@ -1773,7 +1818,7 @@
   function copyCmp() {
     var picked = state.cmp.map(function (n) { return W.filter(function (w) { return w.n === n; })[0]; }).filter(Boolean);
     var text = picked.map(function (w) {
-      return w.n + ' · PvE ' + w.pve + '/PvP ' + w.pvp + ' · 피해 ' + w.dmg + ' · 연사 ' + w.rpm + ' · 탄창 ' + w.mag + ' · 사거리 ' + rangeText(w).replace(/<[^>]+>/g, '');
+      return w.n + ' · PvE ' + w.pve + '/PvP ' + w.pvp + ' · 피해(1발) ' + w.dmg + ' · 연사 ' + w.rpm + ' RPM · 탄창 ' + w.mag + '발 · 사거리 ' + rangeText(w).replace(/<[^>]+>/g, '');
     }).join('\n');
     var live = document.getElementById('cmp-live');
     if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
@@ -1847,18 +1892,18 @@
       + '<div class="m-body">'
       + detailNavHtml(w) /* 072-C 상세 앞뒤 */
       + '<div class="m-stats">'
-      + '<div><span>피해</span><b>' + esc(w.dmg) + '</b>' + statBar(numOf(w.dmg), 100) + '</div>'
-      + '<div><span>연사</span><b>' + esc(w.rpm) + '</b>' + statBar(numOf(w.rpm), 1000) + '</div>'
+      + '<div><span>피해 (1발)</span><b>' + esc(w.dmg) + '</b>' + statBar(numOf(w.dmg), 100) + '</div>'
+      + '<div><span>연사 (RPM)</span><b>' + esc(w.rpm) + '</b>' + statBar(numOf(w.rpm), 1000) + '</div>'
       + '<div><span>이론 DPS</span><b>' + (dpsOf(w) == null ? '—' : dpsOf(w)) + '</b>' + statBar(dpsOf(w), 120) + '<small style="display:block;font-size:11.5px;color:var(--text-3)">피해×연사/60 · 전탄 명중 가정</small></div>' /* 070-C */
-      + '<div><span>탄창</span><b>' + esc(w.mag) + '</b>' + statBar(numOf(w.mag), 60) + '</div>'
+      + '<div><span>탄창 (발)</span><b>' + esc(w.mag) + '</b>' + statBar(numOf(w.mag), 60) + '</div>'
       + '<div><span>한 탄창 총피해</span><b>' + (magDmgOf(w) == null ? '—' : magDmgOf(w)) + '</b>' + statBar(magDmgOf(w), 500) + '<small style="display:block;font-size:11.5px;color:var(--text-3)">피해×탄창 · 전탄 명중 가정</small></div>' /* 073-C */
-      + '<div><span>사거리</span><b>' + (rg.text === '—' ? rg.band + ' 추정' : rg.text) + '</b>' + statBar(w.range, 85) + '</div>'
+      + '<div><span>사거리 (m)</span><b>' + (rg.text === '—' ? '— 수치 없음' : rg.text + 'm') + '</b>' + statBar(w.range, 85) + '</div>'
       + '<div><span>헤드 피해</span><b>' + esc(w.head) + '</b></div>'
       + '<div><span>관통</span><b style="font-size:11.5px">' + AMMO[w.ammo].pen + '</b></div>'
       + '<div><span>PvE 티어</span><b><span class="tt ' + ttCls(w.pve) + '">' + w.pve + '</span></b></div>'
       + '<div><span>PvP 티어</span><b><span class="tt ' + ttCls(w.pvp) + '">' + w.pvp + '</span></b></div>'
       + '<div><span>개조 슬롯</span><b>' + (w.slots.length ? w.slots.length + '개' : '없음') + '</b></div>'
-      + '<div><span>탄약 무게</span><b style="font-size:11.5px">' + AMMO[w.ammo].w + '/발 · 스택 ' + AMMO[w.ammo].stack + '발</b></div>'
+      + '<div><span>탄약 무게 (1발)</span><b style="font-size:11.5px">' + AMMO[w.ammo].w + '/발 · 스택 ' + AMMO[w.ammo].stack + '발</b></div>'
       + '<div><span>' + esc(w.cls) + ' 내 순위</span><b>' + classRank(w) + '</b><small style="display:block;font-size:11.5px;color:var(--text-3)">PvE 티어·피해 순 · 편집 기준</small></div>'
       + '</div>'
       + '<p class="m-note"><b>' + esc(w.one || '') + '</b></p>'
@@ -2129,9 +2174,12 @@
         + '<button type="button" onclick="clearSlot(' + i + ')">삭제</button></div></div>';
     }).join('');
   }
-  function applyPlan(p) {
+  function applyPlan(p, keepSaved) {
     var clean = sanitizePlan(p); if (!clean) return false;
-    plan = clean; applyPlanToForm(); renderPlanSum(); savePlan();
+    plan = clean; applyPlanToForm(); renderPlanSum();
+    /* M1-C: 공유 링크로 받은 세팅은 받는 쪽 개인 저장값을 덮어쓰지 않는다.
+       화면에서 값을 바꾸는 순간(onPlan)부터 본인 저장값이 된다. */
+    if (!keepSaved) savePlan();
     return true;
   }
   function saveSlot(i) {
@@ -2160,19 +2208,26 @@
   }
   function copyPlanLink() {
     var text = planLink();
-    if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(function () { showPlanStatus('공유 링크 복사됨'); },
-        function () { showPlanStatus('복사에 실패했어요', true); });
-    } else showPlanStatus('이 브라우저에서는 복사를 지원하지 않아요', true);
+    /* M1-C: 링크에는 로드아웃 선택값만 담긴다(개인 저장·사용자 식별 정보 없음).
+       클립보드 실패 시 주소창 해시에 링크를 실어 직접 복사할 수 있게 한다. */
+    var fallback = function () {
+      try { history.replaceState(null, '', text.slice(text.indexOf('#'))); } catch (e) {}
+      showPlanStatus('복사에 실패했어요 · 주소창 링크를 직접 복사하세요', true);
+    };
+    if (typeof navigator !== 'undefined' && navigator.share) {
+      navigator.share({ title: 'NEXA ARC 로드아웃', url: text }).then(function () { showPlanStatus('공유 링크 보냄'); }, function () {});
+    } else if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { showPlanStatus('공유 링크 복사됨 · 로드아웃만 담겨요'); }, fallback);
+    } else fallback();
     return text;
   }
   function applySharedPlan(h) {
     if (!h || h.indexOf('plan=') !== 0) return false;
     try {
       var p = JSON.parse(decodeURIComponent(h.slice(5)));
-      if (!applyPlan(p)) return false;
+      if (!applyPlan(p, true)) return false;
       setTab('planner', true);
-      showPlanStatus('공유 로드아웃 불러옴', true);
+      showPlanStatus('공유 로드아웃 불러옴 · 내 저장값은 그대로예요(바꾸면 저장됩니다)', true);
       return true;
     } catch (e) { return false; }
   }
@@ -2237,6 +2292,7 @@
   /* 상황별 추천 로드아웃 프리셋 — 가이드 탭 카드와 같은 값입니다.
      탄약 수는 주무기 기준 한 스택(파밍·솔로 중량 60, PvP 중형 160=2스택, ARC 런처 24)입니다. */
   var PRESETS = {
+    free:    { aug: 'free', shield: 'light', w1: 'Kettle', w2: 'Stitcher', ammo: 100, q: ['밴디지', '실드 리차저', '연막 수류탄', '라이더 툴'], map: 'Dam Battlegrounds' }, /* M1-C 무자본 */
     solo:    { aug: 'combat1', shield: 'medium', w1: 'Anvil', w2: 'Stitcher', ammo: 60, q: ['밴디지', '실드 리차저', '연막 수류탄', '레이더 해치 키'], map: 'Dam Battlegrounds' },
     farming: { aug: 'loot2', shield: 'light', w1: 'Ferro', w2: 'Stitcher', ammo: 60, q: ['밴디지', '실드 리차저', '라이더 툴', '레이더 해치 키'], map: 'Dam Battlegrounds' },
     pvp:     { aug: 'combat2', shield: 'heavy', w1: 'Tempest', w2: 'Vulcano', ammo: 160, q: ['밴디지', '실드 리차저', '연막 수류탄', '아드레날린 샷'], map: 'Buried City' },
@@ -2552,7 +2608,7 @@
   function routeHash(scroll) {
     var h = (location.hash || '').replace('#', '');
     if (h.indexOf('plan=') === 0) { /* 073-C 공유 로드아웃 */
-      if (!applySharedPlan(h)) setTab('planner', true);
+      if (!applySharedPlan(h)) { setTab('planner', true); showPlanStatus('공유 링크를 읽지 못했어요 · 내 저장값 그대로예요', true); }
     } else if (h === 'tab-planner' || h === 'tab-maps' || h === 'tab-weapons' || h === 'tab-guide') {
       setTab(h.replace('tab-', ''), true);
     } else if (h.indexOf('weapon-') === 0) { /* 071-C 상세 딥링크 */
