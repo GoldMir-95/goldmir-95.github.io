@@ -194,8 +194,9 @@ try:
             extra_bad.append(f"{slug}:adsense-count={raw.count('adsbygoogle.js')}")
         if raw.count("window.__NEXA_ANALYTICS_HOST__") != 1:
             extra_bad.append(f"{slug}:host-marker")
-        body_tail = raw.rsplit("</body>", 1)[0][-1600:]
-        if "googletagmanager.com/gtag/js" in raw and "googletagmanager.com/gtag/js" not in body_tail:
+        # 092-A: 스니펫이 길어져(동의 배너 포함) 위치 확인은 마커 이후 </body> 존재 여부로 합니다.
+        marker = raw.find("window.__NEXA_ANALYTICS_HOST__")
+        if "googletagmanager.com/gtag/js" in raw and (marker < 0 or "</body>" not in raw[marker:]):
             extra_bad.append(f"{slug}:position")
     check(f"독립 허브 {len(builder.EXTRA_APPS)}종: 소유확인 메타 + GA4 로더 1회 + AdSense 로더 중복 0",
           not extra_bad, str(extra_bad[:5]))

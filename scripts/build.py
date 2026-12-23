@@ -136,33 +136,63 @@ def is_production_hostname(host: str) -> bool:
     return "." in name
 
 
-def ga4_loader_snippet(ga4_id: str, host: str | None = None) -> str:
-    """운영 호스트에서만 gtag.js 를 주입하는 인라인 로더 (091-A).
+# 092-A: 분석 동의(선택) 키 — gtag.js 는 사용자가 명시적으로 허용("granted")한 경우에만 로드합니다.
+#  · nexa:analytics:consent = "granted" | "denied" (미설정 = 아직 선택 전 → 로더 0건 + 선택 배너)
+#  · nexa:analytics:optout  = "1" (철회·거부 — 091-A 부터 쓰던 키 그대로, 로더 0건)
+GA4_CONSENT_KEY = "nexa:analytics:consent"
+GA4_OPTOUT_KEY = "nexa:analytics:optout"
 
-    - 로컬·미리보기·테스트 주소(file: 포함)에서는 로더 스크립트·dataLayer·gtag 를 만들지 않습니다(요청 0건).
-    - 옵트아웃(nexa:analytics:optout="1")·DNT·GPC 가 켜져 있으면 gtag.js 도 받지 않습니다.
-    - send_page_view:false — page_view 는 chrome.js 가 문서당 1회, 쿼리·해시를 뺀 page_location 으로 보냅니다.
+# 인라인 로더 본문 (092-A) — __HOST__ · __GID__ 를 치환해 씁니다.
+# 기본 빌드(analytics.enabled=false)에서는 이 스니펫 자체가 출력되지 않으므로 배너·버튼도 0개입니다.
+_GA4_LOADER_TEMPLATE = r"""<script>(function(){try{
+window.__NEXA_ANALYTICS_HOST__='__HOST__';window.__NEXA_ANALYTICS_CONFIGURED__=true;
+if(location.protocol==='file:'||location.hostname!=='__HOST__')return;
+var n=navigator||{};if(n.doNotTrack==='1'||window.doNotTrack==='1'||n.globalPrivacyControl===true)return;
+var ls=null;try{ls=window.localStorage||null;}catch(e){ls=null;}if(!ls)return;
+var CK='nexa:analytics:consent',OK='nexa:analytics:optout';
+var LANG='';try{LANG=String((document.documentElement&&document.documentElement.getAttribute('lang'))||(document.body&&document.body.getAttribute('data-lang'))||'').toLowerCase();}catch(e){}
+var TX=LANG.indexOf('ko')===0?{title:'방문 통계 설정',msg:'이 사이트는 페이지 조회·도구 사용 같은 익명 집계를 위해 Google Analytics를 사용할 수 있습니다. 허용하면 페이지 조회 1건과 도구 사용 같은 집계 이벤트만 전송하며, 검색어·이메일·페이지 주소의 쿼리·해시·참조 URL은 보내지 않습니다.',allow:'허용',deny:'거부',open:'통계 설정',on:'현재: 허용됨',off:'현재: 거부됨',close:'닫기'}:(LANG.indexOf('zh')===0?{title:'流量統計設定',msg:'本網站可使用 Google Analytics 進行頁面瀏覽與工具使用等匿名彙總統計。允許後僅傳送頁面瀏覽與工具使用等彙總事件，不會傳送搜尋字詞、電子郵件或網址的查詢字串、片段與參照網址。',allow:'允許',deny:'拒絕',open:'統計設定',on:'目前：已允許',off:'目前：已拒絕',close:'關閉'}:{title:'Analytics settings',msg:'This site may use Google Analytics for anonymous aggregate statistics such as page views and tool use. If allowed, only aggregate events are sent; search text, emails, URL query strings, fragments and referrer URLs are not sent.',allow:'Allow',deny:'Decline',open:'Analytics settings',on:'Current: allowed',off:'Current: declined',close:'Close'});
+var PS='position:fixed;left:12px;right:12px;bottom:12px;z-index:2147483000;max-width:440px;margin:0 auto;background:#17202e;color:#fff;font:13px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:12px 14px;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.32);display:flex;flex-direction:column;gap:8px';
+var BS='padding:7px 12px;border:0;border-radius:8px;color:#fff;cursor:pointer;font-weight:600';
+function get(k){try{return ls.getItem(k);}catch(e){return null;}}
+function set(k,v){try{ls.setItem(k,v);}catch(e){}}
+function del(k){try{ls.removeItem(k);}catch(e){}}
+function state(){if(get(OK)==='1')return 'denied';var c=get(CK);if(c==='granted')return 'granted';if(c==='denied')return 'denied';return 'undecided';}
+function load(){if(window.__NEXA_GA4_LOADED__)return;window.__NEXA_GA4_LOADED__=true;window.dataLayer=window.dataLayer||[];window.gtag=window.gtag||function(){window.dataLayer.push(arguments);};window.gtag('js',new Date());var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=__GID__';document.head.appendChild(s);window.gtag('config','__GID__',{send_page_view:false});}
+function sendPv(){if(window.__NEXA_PV_FORWARDED__)return;try{if(window.NEXA_ANALYTICS&&typeof window.NEXA_ANALYTICS.onConsentGranted==='function'){window.NEXA_ANALYTICS.onConsentGranted();return;}}catch(e){}window.__NEXA_PV_FORWARDED__=true;if(typeof window.gtag==='function'){var loc='';try{loc=(location.origin||'')+(location.pathname||'/');}catch(e){}var p={page_location:loc,page_referrer:''};if(LANG)p.lang=LANG;window.gtag('event','page_view',p);}}
+function revoke(){window.__NEXA_ANALYTICS_REVOKED__=true;try{if(typeof window.gtag==='function')window.gtag('consent','update',{analytics_storage:'denied'});}catch(e){}}
+function grant(){set(CK,'granted');del(OK);window.__NEXA_ANALYTICS_REVOKED__=false;try{if(window.NEXA_ANALYTICS&&typeof window.NEXA_ANALYTICS.setEnabled==='function'&&!window.NEXA_ANALYTICS.enabled())window.NEXA_ANALYTICS.setEnabled(true);}catch(e){}load();sendPv();render();}
+function deny(){set(CK,'denied');set(OK,'1');revoke();try{if(window.NEXA_ANALYTICS&&typeof window.NEXA_ANALYTICS.setEnabled==='function')window.NEXA_ANALYTICS.setEnabled(false);}catch(e){}render();}
+function el(tag,style,text){var e=document.createElement(tag);if(style)e.setAttribute('style',style);if(text)e.textContent=text;return e;}
+function on(e,fn){try{e.addEventListener('click',fn,false);}catch(x){}}
+var root=null;
+function clear(){if(root&&root.parentNode){try{root.parentNode.removeChild(root);}catch(e){}}root=null;}
+function panel(st){var box=el('div',PS,'');box.setAttribute('id','nx-consent');box.setAttribute('role','region');box.setAttribute('aria-label',TX.title);var p=el('p','margin:0',TX.msg);var row=el('div','display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap','');var a=el('button',BS+';background:#ff2e63',TX.allow);a.setAttribute('id','nx-consent-allow');a.setAttribute('type','button');on(a,grant);var d=el('button',BS+';background:#3a4658',TX.deny);d.setAttribute('id','nx-consent-deny');d.setAttribute('type','button');on(d,deny);var c=el('button',BS+';background:transparent;border:1px solid rgba(255,255,255,.35)',TX.close);c.setAttribute('id','nx-consent-close');c.setAttribute('type','button');on(c,render);row.appendChild(a);row.appendChild(d);row.appendChild(c);box.appendChild(p);if(st!=='undecided'){box.appendChild(el('p','margin:0;opacity:.8',st==='granted'?TX.on:TX.off));}box.appendChild(row);return box;}
+function render(){try{clear();var b=document.body;if(!b||typeof document.createElement!=='function')return;var st=state();if(st==='undecided'){root=panel('undecided');b.appendChild(root);return;}var btn=el('button','position:fixed;left:12px;bottom:12px;z-index:2147483000;background:rgba(23,32,46,.78);color:#fff;border:0;border-radius:999px;padding:6px 10px;font:12px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;cursor:pointer;opacity:.75',TX.open);btn.setAttribute('id','nx-consent-open');btn.setAttribute('type','button');on(btn,function(){clear();root=panel(state());try{document.body.appendChild(root);}catch(e){}});root=btn;b.appendChild(btn);}catch(e){}}
+window.__NEXA_ANALYTICS_CONSENT__={grant:grant,deny:deny,state:state};
+if(state()==='granted')load();
+render();
+if(window.__NEXA_GA4_LOADED__&&typeof window.addEventListener==='function'){window.addEventListener('load',function(){try{if(!window.__NEXA_PV_FORWARDED__)sendPv();}catch(e){}});}
+}catch(e){}})();</script>"""
+
+
+def ga4_loader_snippet(ga4_id: str, host: str | None = None) -> str:
+    """운영 호스트에서만, 사용자가 명시적으로 허용한 경우에만 gtag.js 를 주입하는 인라인 로더 (091-A·092-A).
+
+    - 로컬·미리보기·테스트 주소(file: 포함)에서는 로더 스크립트·dataLayer·gtag·동의 배너를 만들지 않습니다(요청 0건).
+    - DNT·GPC 가 켜져 있으면 배너도 띄우지 않고 gtag.js 도 받지 않습니다.
+    - 분석 동의 전(키 없음)·거부(consent=denied)·철회(optout=1)에는 gtag.js 요청 0건.
+       · 미선택 상태에서만 하단 선택 배너(허용/거부)를 띄우고, 선택이 저장되면 작은 '통계 설정' 버튼으로 접힙니다.
+       · 기본 빌드(analytics.enabled=false)에서는 스니펫이 아예 없어 배너·버튼 0개입니다.
+    - 허용(consent=granted)일 때만 gtag.js 1회 로드 + send_page_view:false.
+      page_view 는 chrome.js 가 문서당 1회, 쿼리·해시를 뺀 page_location 으로 보냅니다. 동의 직후 1회 보정.
     """
     prod_host = host if host is not None else ANALYTICS_PROD_HOST
     gid = esc(ga4_id)
     h = esc(prod_host)
-    return (
-        "<script>(function(){try{"
-        # 호스트 계약을 먼저 남깁니다 — chrome.js 는 이 값과 location.hostname 이 다르면 gtag 전달을 막습니다.
-        f"window.__NEXA_ANALYTICS_HOST__='{h}';"
-        f"if(location.protocol==='file:'||location.hostname!=='{h}')return;"
-        "var n=navigator||{};"
-        "if(n.doNotTrack==='1'||window.doNotTrack==='1'||n.globalPrivacyControl===true)return;"
-        "try{if(window.localStorage&&window.localStorage.getItem('nexa:analytics:optout')==='1')return;}catch(e){}"
-        "window.dataLayer=window.dataLayer||[];"
-        "window.gtag=window.gtag||function(){window.dataLayer.push(arguments);};"
-        "window.gtag('js',new Date());"
-        "var s=document.createElement('script');s.async=true;"
-        f"s.src='{GA4_SCRIPT_URL}?id={gid}';"
-        "document.head.appendChild(s);"
-        f"window.gtag('config','{gid}',{{send_page_view:false}});"
-        "}catch(e){}})();</script>"
-    )
+    return (_GA4_LOADER_TEMPLATE
+            .replace("__HOST__", h)
+            .replace("__GID__", gid))
 
 # P1-5: 브랜드명 일괄 변경 — 데이터 문구(i18n·가이드·정책·FAQ·앱 메타)의 독립 단어 NEXA 를
 # config.json site_name 으로 바꿔 넣습니다. NEXA_CODES · nexa-* 같은 식별자는 앞뒤 단어 경계

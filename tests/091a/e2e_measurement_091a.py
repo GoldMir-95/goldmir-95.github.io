@@ -6,18 +6,20 @@
     PLAYWRIGHT_BROWSERS_PATH=/workspace/.cache/ms-playwright \\
     python3 tests/091a/e2e_measurement_091a.py
 
-검증 항목
+검증 항목 (092-A 명시적 동의 모델 반영)
 - (임시 빌드) `config.analytics = {enabled:true, ga4_id:"G-TEST091A"}` 으로 빌드한 HTML 에서:
-  · 로컬 호스트(127.0.0.1): gtag.js·광고·수집 요청 0건 · gtag/dataLayer 없음 · 로컬 통계만 기록
+  · 로컬 호스트(127.0.0.1): gtag.js·광고·수집·동의 배너 0건 · gtag/dataLayer 없음 · 로컬 통계만 기록
   · file: 프로토콜: gtag.js 요청 0건
-  · 운영 호스트(goldmir-95.github.io, route 로 로컬 파일 서빙): gtag.js 로더 딱 1회 ·
-    page_view 1회 · page_location 쿼리·해시 제거 · page_referrer 빈 값 · 검색 원문/이메일 0건
-  · chrome.js 이중 초기화 → page_view 여전히 1회
-  · 옵트아웃(localStorage) 리로드 → gtag.js 0건 · 수집 0건 · 재동의 후 리로드 → 정상 1회
-  · DNT·GPC 컨텍스트 → gtag.js 0건
-  · 독립 허브(/codes/) 에도 운영 호스트에서만 로더 1회 (기본 빌드에서는 0건)
+  · 운영 호스트(goldmir-95.github.io, route 로 로컬 파일 서빙):
+    - 동의 전: gtag.js 0건 · 선택 배너(#nx-consent) 표시
+    - 허용 클릭: gtag.js 1회 · page_view 1회 · page_location 쿼리·해시 제거 · page_referrer 빈 값 · 검색 원문/이메일 0건
+    - chrome.js 이중 초기화 → page_view 여전히 1회
+    - 리로드(동의 저장) → gtag.js 1회 · page_view 1회
+    - 거부 클릭/철회 → consent=denied·optout=1·로컬 통계 삭제 · 리로드 시 gtag.js 0건 · 재허용 가능
+    - 독립 허브(/codes/) 에도 운영 호스트에서만 로더 1회 (기본 빌드에서는 0건)
+  · DNT·GPC 컨텍스트 → gtag.js 0건 · 배너도 0건
 - 모든 외부 요청은 Playwright route 에서 가로채 기록만 하고 abort/모의 응답 (실제 제3자 통신 0)
-- 기본 dist(비활성)에는 googletagmanager·gtag 문자열 0건
+- 기본 dist(비활성)에는 googletagmanager·nx-consent 문자열 0건
 """
 from __future__ import annotations
 
@@ -97,6 +99,9 @@ EVENT_JS = """() => {
     configs: dl.filter(e => e[0] === "config"),
     stats: window.NEXA_ANALYTICS ? window.NEXA_ANALYTICS.summary() : null,
     optout: (() => { try { return window.localStorage.getItem("nexa:analytics:optout"); } catch (e) { return null; } })(),
+    consent: (() => { try { return window.localStorage.getItem("nexa:analytics:consent"); } catch (e) { return null; } })(),
+    banner: !!document.getElementById("nx-consent"),
+    launcher: !!document.getElementById("nx-consent-open"),
     analyticsRaw: (() => { try { return window.localStorage.getItem("nexa:analytics:v1"); } catch (e) { return null; } })()
   };
 }"""
@@ -119,6 +124,9 @@ def main() -> int:
         default_leaks = [p.relative_to(ROOT / "dist").as_posix() for p in (ROOT / "dist").rglob("*.html")
                          if "googletagmanager.com" in p.read_text(encoding="utf-8")]
         check("기본 dist(비활성): googletagmanager 0건", not default_leaks, str(default_leaks[:3]))
+        banner_leaks = [p.relative_to(ROOT / "dist").as_posix() for p in (ROOT / "dist").rglob("*.html")
+                        if "nx-consent" in p.read_text(encoding="utf-8")]
+        check("기본 dist(비활성): 동의 배너·버튼 마크업 0건", not banner_leaks, str(banner_leaks[:3]))
 
         server, base = start_server(tmp)
         with sync_playwright() as p:
@@ -148,6 +156,7 @@ def main() -> int:
             st = page.evaluate(EVENT_JS)
             check("로컬(127.0.0.1) /ko/: gtag·dataLayer 없음", st["gtag"] == "undefined" and st["dataLayerType"] == "undefined", str(st)[:200])
             check("로컬(127.0.0.1) /ko/: 호스트 마커는 운영 호스트 그대로", st["host"] == HOST)
+            check("로컬(127.0.0.1) /ko/: 동의 배너·설정 버튼 0건", st["banner"] is False and st["launcher"] is False)
             check("로컬(127.0.0.1) /ko/: 로컬 통계 pageviews 1 (브라우저 로컬만)",
                   st["stats"] and st["stats"]["pageviews"]["total"] == 1)
             check("로컬(127.0.0.1): 제3자 요청 0건 (gtag.js·광고·수집)",
@@ -228,14 +237,27 @@ def main() -> int:
             page.goto(ORIGIN + "/ko/?q=secretquery#frag", wait_until="load")
             page.wait_for_timeout(600)
             st = page.evaluate(EVENT_JS)
+            check("운영 호스트 /ko/ 동의 전: gtag.js 0건 · gtag/dataLayer 없음",
+                  not ga4_js(prod_log) and st["gtag"] == "undefined" and st["dataLayerType"] == "undefined",
+                  f"js={ga4_js(prod_log)} st={st['gtag']}/{st['dataLayerType']}")
+            check("운영 호스트 /ko/ 동의 전: 하단 선택 배너(#nx-consent) + 허용/거부 버튼 표시",
+                  st["banner"] is True and page.locator("#nx-consent-allow").is_visible()
+                  and page.locator("#nx-consent-deny").is_visible() and st["consent"] is None)
+            check("동의 전: 로컬 통계만 1건(pageviews 1)", st["stats"] and st["stats"]["pageviews"]["total"] == 1)
+
+            # 허용 클릭 → 그 시점에 gtag.js 1회 로드 + page_view 1회 보정
+            page.click("#nx-consent-allow")
+            page.wait_for_timeout(600)
+            st = page.evaluate(EVENT_JS)
             pv = [e for e in st["events"] if e[1] == "page_view"]
-            check("운영 호스트 /ko/?q=...#frag: gtag.js 로더 정확히 1회(더미 ID)",
-                  ga4_js(prod_log) == [GTAG_URL], str(ga4_js(prod_log)))
-            check("운영 호스트: 수집(google-analytics/collect) 요청 0건", not collect(prod_log), str(collect(prod_log)[:2]))
-            check("운영 호스트: gtag 스텁 로드 + config(send_page_view:false) 1회",
+            check("허용 클릭: gtag.js 로더 정확히 1회(더미 ID)", ga4_js(prod_log) == [GTAG_URL], str(ga4_js(prod_log)))
+            check("허용 클릭: 수집(google-analytics/collect) 요청 0건", not collect(prod_log), str(collect(prod_log)[:2]))
+            check("허용 클릭: gtag 스텁 로드 + config(send_page_view:false) 1회",
                   st["gtagStub"] is True and len(st["configs"]) == 1 and st["configs"][0][2]["send_page_view"] is False,
                   str(st["configs"]))
-            check("운영 호스트: page_view 1회", len(pv) == 1, str(len(pv)))
+            check("허용 클릭: page_view 정확히 1회 · consent=granted · 배너 닫힘 + 설정 버튼 표시",
+                  len(pv) == 1 and st["consent"] == "granted" and st["banner"] is False and st["launcher"] is True,
+                  f"pv={len(pv)} st={st['consent']}/{st['banner']}/{st['launcher']}")
             payload = pv[0][2] if pv else {}
             check("page_view: page_location 에 쿼리·해시 없음(전체 URL 유출 0)",
                   payload.get("page_location") == ORIGIN + "/ko/" and "secretquery" not in json.dumps(payload)
@@ -244,7 +266,8 @@ def main() -> int:
             check("page_view: page_referrer 빈 값 · path=/ko/ · lang=ko",
                   payload.get("page_referrer") == "" and payload.get("path") == "/ko/" and payload.get("lang") == "ko",
                   str(payload))
-            check("운영 호스트: 로컬 통계 pageviews 1", st["stats"] and st["stats"]["pageviews"]["total"] == 1)
+            check("운영 호스트: 로컬 통계 pageviews 1(동의 보정 전송이 중복 기록 0)",
+                  st["stats"] and st["stats"]["pageviews"]["total"] == 1)
             check("운영 호스트: JS 페이지 오류 0", not errs, str(errs[:2]))
 
             # chrome.js 이중 초기화 → page_view 늘 1회
@@ -266,28 +289,50 @@ def main() -> int:
                   and all("q" not in e[2] and "has_q" in e[2] and "q_len" in e[2] for e in search_ev),
                   f"n={len(search_ev)} raw={raw[:200]}")
 
-            # 옵트아웃 → 리로드: gtag.js 요청 0건
-            page.evaluate("window.NEXA_ANALYTICS.setEnabled(false)")
+            # 같은 상태로 리로드(동의 저장) → 로드 시점에 gtag.js 1회 + page_view 1회
+            prod_log.clear()
+            page.goto(ORIGIN + "/ko/", wait_until="load")
+            page.wait_for_timeout(600)
+            st_r = page.evaluate(EVENT_JS)
+            pv_r = [e for e in st_r["events"] if e[1] == "page_view"]
+            check("동의 저장 후 리로드: gtag.js 1회 · page_view 1회 · config 1회 · 배너 자동 표시 0",
+                  ga4_js(prod_log) == [GTAG_URL] and len(pv_r) == 1 and len(st_r["configs"]) == 1
+                  and st_r["banner"] is False and st_r["launcher"] is True,
+                  f"js={ga4_js(prod_log)} pv={len(pv_r)}")
+
+            # 설정 버튼 → 거부(철회) 클릭
+            page.click("#nx-consent-open")
+            page.wait_for_timeout(200)
+            check("설정 버튼: 동의 상태 패널(#nx-consent) 다시 열림",
+                  page.locator("#nx-consent").is_visible() and page.locator("#nx-consent-allow").is_visible())
+            page.click("#nx-consent-deny")
+            page.wait_for_timeout(300)
             st_off = page.evaluate(EVENT_JS)
-            check("setEnabled(false): 옵트아웃 키 저장 + 로컬 통계 삭제",
-                  st_off["optout"] == "1" and st_off["analyticsRaw"] is None, str(st_off)[:120])
+            check("철회(거부) 클릭: consent=denied · optout=1 · 로컬 통계 삭제",
+                  st_off["consent"] == "denied" and st_off["optout"] == "1" and st_off["analyticsRaw"] is None,
+                  str(st_off)[:160])
             prod_log.clear()
             page.goto(ORIGIN + "/ko/", wait_until="load")
             page.wait_for_timeout(500)
             st_off2 = page.evaluate(EVENT_JS)
-            check("옵트아웃 후 리로드(운영 호스트): gtag.js 0건 · dataLayer 없음 · 로컬 통계 0건",
+            check("철회 후 리로드(운영 호스트): gtag.js 0건 · dataLayer 없음 · 로컬 통계 0건 · 배너 자동 표시 0",
                   not ga4_js(prod_log) and st_off2["gtag"] == "undefined" and st_off2["dataLayerType"] == "undefined"
-                  and (st_off2["stats"] is None or st_off2["stats"]["pageviews"]["total"] == 0),
+                  and (st_off2["stats"] is None or st_off2["stats"]["pageviews"]["total"] == 0)
+                  and st_off2["banner"] is False and st_off2["launcher"] is True,
                   f"js={ga4_js(prod_log)} stats={st_off2['stats']}")
 
-            # 재동의 → 리로드: 다시 1회
-            page.evaluate("window.NEXA_ANALYTICS.setEnabled(true)")
+            # 설정 버튼 → 허용(재동의) → 리로드 1회
+            page.click("#nx-consent-open")
+            page.wait_for_timeout(150)
+            page.click("#nx-consent-allow")
+            page.wait_for_timeout(500)
+            check("재허용 클릭: gtag.js 1회 로드", len(ga4_js(prod_log)) == 1, str(ga4_js(prod_log)))
             prod_log.clear()
             page.goto(ORIGIN + "/ko/", wait_until="load")
-            page.wait_for_timeout(500)
+            page.wait_for_timeout(600)
             st_on2 = page.evaluate(EVENT_JS)
             pv2 = [e for e in st_on2["events"] if e[1] == "page_view"]
-            check("재동의 후 리로드(운영 호스트): gtag.js 1회 · page_view 1회",
+            check("재허용 후 리로드(운영 호스트): gtag.js 1회 · page_view 1회",
                   ga4_js(prod_log) == [GTAG_URL] and len(pv2) == 1, f"js={ga4_js(prod_log)} pv={len(pv2)}")
 
             # 독립 허브 /codes/ — 운영 호스트에서 로더 1회 + page_view
@@ -303,7 +348,32 @@ def main() -> int:
             ctx.close()
 
             # ==============================================================
-            # D. DNT · GPC
+            # C-2. 첫 방문에서 바로 거부 → gtag.js 0건 · 배너 닫힘(설정 버튼만)
+            # ==============================================================
+            prod_log.clear()
+            ctx = browser.new_context(viewport={"width": 390, "height": 844})
+            ctx.route("**/*", prod_route)
+            page = ctx.new_page()
+            page.goto(ORIGIN + "/ko/", wait_until="load")
+            page.wait_for_timeout(400)
+            check("첫 방문 거부 전: 배너 표시 · gtag.js 0건",
+                  page.locator("#nx-consent-deny").is_visible() and not ga4_js(prod_log))
+            page.click("#nx-consent-deny")
+            page.wait_for_timeout(400)
+            st_deny = page.evaluate(EVENT_JS)
+            check("첫 방문 거부 클릭: gtag.js 0건 · gtag 없음 · consent=denied · optout=1 · 설정 버튼만",
+                  not ga4_js(prod_log) and st_deny["gtag"] == "undefined" and st_deny["consent"] == "denied"
+                  and st_deny["optout"] == "1" and st_deny["banner"] is False and st_deny["launcher"] is True,
+                  f"js={ga4_js(prod_log)} st={st_deny['consent']}/{st_deny['optout']}")
+            page.reload(wait_until="load")
+            page.wait_for_timeout(400)
+            st_deny2 = page.evaluate(EVENT_JS)
+            check("거부 후 리로드: gtag.js 0건 · 배너 자동 표시 0 · 설정 버튼 유지",
+                  not ga4_js(prod_log) and st_deny2["banner"] is False and st_deny2["launcher"] is True)
+            ctx.close()
+
+            # ==============================================================
+            # D. DNT · GPC → gtag.js 0건 · 배너도 0건
             # ==============================================================
             for label, init_js in (
                 ("DNT", "Object.defineProperty(Navigator.prototype, 'doNotTrack', {get: () => '1', configurable: true});"),
@@ -317,9 +387,10 @@ def main() -> int:
                 page.goto(ORIGIN + "/ko/", wait_until="load")
                 page.wait_for_timeout(500)
                 st_d = page.evaluate(EVENT_JS)
-                check(f"{label}(운영 호스트): gtag.js 0건 · dataLayer 없음 · page_view 0",
-                      not ga4_js(prod_log) and st_d["gtag"] == "undefined" and st_d["dataLayerType"] == "undefined",
-                      f"js={ga4_js(prod_log)} st={st_d['gtag']}/{st_d['dataLayerType']}")
+                check(f"{label}(운영 호스트): gtag.js 0건 · dataLayer 없음 · page_view 0 · 배너/버튼 0",
+                      not ga4_js(prod_log) and st_d["gtag"] == "undefined" and st_d["dataLayerType"] == "undefined"
+                      and st_d["banner"] is False and st_d["launcher"] is False,
+                      f"js={ga4_js(prod_log)} st={st_d['gtag']}/{st_d['dataLayerType']}/{st_d['banner']}")
                 ctx.close()
 
             browser.close()

@@ -36,12 +36,14 @@
 
 - `scripts/build.py`
   - `GA4_SCRIPT_URL` · `GA4_ID_RE` (`G-[A-Z0-9]{4,}`) · `ANALYTICS_PROD_HOST`(= `config.site_origin` 호스트) · `NON_PROD_HOST_SUFFIXES` · `is_production_hostname()`
-  - `ga4_loader_snippet(ga4_id, host)` — **인라인 호스트 가드 로더**:
-    1. `window.__NEXA_ANALYTICS_HOST__ = '<운영 호스트>'` (chrome.js 게이트용 계약)
-    2. `location.protocol === 'file:' || location.hostname !== '<운영 호스트>'` → **즉시 종료** (로더 스크립트·`dataLayer`·`gtag` 모두 만들지 않음 → 요청 0건)
-    3. `navigator.doNotTrack === '1'` · `window.doNotTrack === '1'` · `navigator.globalPrivacyControl === true` → 종료
-    4. `localStorage['nexa:analytics:optout'] === '1'` → 종료 (옵트아웃 사용자는 gtag.js 자체를 받지 않음)
-    5. 통과한 경우에만 `dataLayer`/`gtag` 생성 → `gtag('js', new Date())` → `gtag('config', ID, {send_page_view:false})` → `document.head.appendChild(script)`
+  - `ga4_loader_snippet(ga4_id, host)` — **인라인 호스트 가드·동의 우선 로더**(092-A 반영):
+    1. `window.__NEXA_ANALYTICS_HOST__ = '<운영 호스트>'` · `window.__NEXA_ANALYTICS_CONFIGURED__ = true` (chrome.js 게이트용 계약)
+    2. `location.protocol === 'file:' || location.hostname !== '<운영 호스트>'` → **즉시 종료** (로더 스크립트·`dataLayer`·`gtag`·배너 모두 만들지 않음 → 요청 0건)
+    3. `navigator.doNotTrack === '1'` · `window.doNotTrack === '1'` · `navigator.globalPrivacyControl === true` → **배너도 없이 종료**
+    4. `localStorage` 없음 → 종료. `nexa:analytics:consent` 가 `"granted"` 가 아니면(미선택·`"denied"`) gtag.js 0건. `nexa:analytics:optout === '1'` 인 사람도 0건
+    5. 선택 전에는 하단 선택 배너(`#nx-consent`, 허용 `#nx-consent-allow` / 거부 `#nx-consent-deny`)를 보여줍니다. 선택이 저장되면 배너를 닿고 작은 `통계 설정` 버튼(`#nx-consent-open`)만 남기며, 다시 열어 허용·거부를 바꿀 수 있습니다(철회 경로)
+    6. `consent === "granted"` 일 때만 `dataLayer`/`gtag` 생성 → `gtag('js', new Date())` → `gtag('config', ID, {send_page_view:false})` → `document.head.appendChild(script)`
+    7. **기본 OFF 그간(`analytics.enabled=false`)에는 스니펫 자체가 없어 배너·버튼·`nx-consent` 문자열 0건**
   - `Site.ga4_snippet()` — `enabled is True` + 유효 `ga4_id` + **운영 호스트가 `is_production_hostname()` 일 때만** 로더를 반환. `site_origin` 이 `localhost`·`127.0.0.1`·`::1`·`*.test`·IP 리터럴 등이면 경고만 남기고 **빌드 단계에서도 넣지 않음**.
   - `analytics_snippet()` 은 `ga4_snippet()` + `cloudflare_token` + AdSense 가드 로더 순서로 합칩니다.
   - **독립 허브 14종(`site/extra/*`)에도** 같은 GA4 로더를 `</body>` 앞에 주입합니다(운영 호스트 가드 동일, `enabled=false`면 빈 문자열이라 산출물 변화 0). 독립 허브에는 기존 자체 AdSense 로더가 있으므로 AdSense 로더는 중복 주입하지 않습니다.
@@ -51,7 +53,8 @@
   - `ga4HostAllowed()` — `window.__NEXA_ANALYTICS_HOST__` 가 있으면 `location.hostname` 과 **같을 때만** gtag 로 전달. (마커가 없는 기존 테스트·임베드 환경은 예전처럼 `gtag` 존재만 봄.) 로컬 호스트에서 어떤 이유로든 `gtag` 함수가 생겨 있어도 전달 0건.
   - `cleanPageLocation()` — gtag 로 넘기는 `page_location` 을 **쿼리·해시를 뺀 `origin + pathname`** 으로 명시 지정(GA4 가 자동으로 붙이는 `document.location` 전체 URL 덮어쓰기).
   - `forward()` — gtag 이벤트 payload 에 `page_location`(정제된 주소) 과 `page_referrer: ""` 를 함께 넣어, 자동 수집되는 referrer 원문(쿼리·토큰·이메일 포함 가능)을 덮어씁니다.
-  - 기존 안전장치 유지: `sanitizeForForward()` · `SAFE_KEYS` · `scrubPII()` · `window.__NEXA_PV_SENT__`(문서당 page_view 1회) · `nexa:analytics:optout` · DNT/GPC · `nexa:analytics:v1`(브라우저 로컬 통계).
+  - 기존 안전장치 유지: `sanitizeForForward()` · `SAFE_KEYS` · `scrubPII()` · `window.__NEXA_PV_SENT__`(로컬 문서당 page_view 1회) · `nexa:analytics:optout` · DNT/GPC · `nexa:analytics:v1`(브라우저 로컬 통계).
+  - **092-A 명시적 동의**: `analyticsConsentGranted()` — 로더가 있는 페이지(`__NEXA_ANALYTICS_CONFIGURED__`)에서는 `nexa:analytics:consent === "granted"` 이고 `optout !== "1"` 이며 `__NEXA_ANALYTICS_REVOKED__` 가 아닐 때만 gtag 전달(동의 전·거부·철회 0건). `__NEXA_PV_FORWARDED__` 로 문서당 외부 page_view 1회 보장. `onConsentGranted()` — 페이지를 연 뒤 배너에서 허용을 누른 경우 그 문서의 page_view 를 1회 보정 전송(이미 보냈으면 0건).
   - `window.NEXA_ANALYTICS.sink`(개발자 훅)와 `window.NEXA_TRACK(name, params)` 동작은 그대로이며, sink 로 가는 값도 sanitize 후 값만 갑니다.
 
 ### 2.2 구글·네이버 소유 확인 지원 (기존 보존 + 보강)
@@ -84,7 +87,8 @@
 ### 2.4 로컬 통계(`nexa:analytics:v1`) — 기존 기능 확인
 
 - 브라우저 `localStorage` 에만 남는 기존 통계입니다(서버 전송 없음). 기록: `pageviews.paths/langs`, `searches.terms`(원문 검색어는 **로컬에만** 저장), `clicks.items`, `favorites`, 최근 이벤트 120건, 세션 수.
-- 끄기: `window.NEXA_ANALYTICS.setEnabled(false)` → `nexa:analytics:optout="1"` 저장 + `nexa:analytics:v1` 삭제 → 다음 로드부터 수집·gtag 로더 0건. `setEnabled(true)` → 옵트아웃 제거(다음 로드부터 다시 동작). DNT/GPC 가 켜져 있으면 자동 수집 안 함.
+- 끄기/지우기: `window.NEXA_ANALYTICS.setEnabled(false)` → `nexa:analytics:optout="1"` 저장 + `nexa:analytics:v1` 삭제 → 다음 로드부터 수집·gtag 로더 0건. `setEnabled(true)` → 옵트아웃 제거(092-A 부터는 **동의(`consent=granted`)도 함께 있어야** gtag 로더가 동작). DNT/GPC 가 켜져 있으면 자동 수집 안 함.
+- 방문 통계 동의(092-A): 배너에서 **허용** → `nexa:analytics:consent="granted"` · **거부/철회** → `consent="denied"` + `optout="1"` + 로컬 통계 삭제(이미 로드한 gtag 스크립트는 이후 이벤트 전달 정지). 선택 전·거부·철회·DNT·GPC·로컬에서는 gtag.js 요청 0건.
 - 브라우저별 수치는 집계값이 아니므로 **사이트 전체 비율·방문자 수로 쓸 수 없습니다**. 사이트 전체 지표는 GA4·Search Console·네이버에서만 읽습니다.
 
 ---
@@ -130,8 +134,8 @@
    "analytics": { "enabled": true, "ga4_id": "G-XXXXXXXXXX", "cloudflare_token": "" }
    ```
    실제 ID는 공개 PR·이슈·채팅에 쓰지 않고 로컬 설정에만 넣습니다. 저장소에 커밋할 때는 `enabled=false`·빈 ID 상태(기본)를 유지하세요 — **켜는 것은 운영자가 배포 시점에 결정**합니다.
-5. `python3 scripts/build.py --clean` → `python3 scripts/check_build.py`(오류 0·경고 0) → `python3 tests/run_js_tests.py` → `python3 tests/091a/test_measurement_091a.py` → 배포(메인/사용자 승인).
-6. 확인: GA4 **실시간(Realtime)**·**DebugView** 에서 `page_view` 확인. 브라우저 DevTools Network 에서 `googletagmanager.com/gtag/js?id=G-...` 요청이 **운영 호스트에서만 1회**인지 확인.
+5. `python3 scripts/build.py --clean` → `python3 scripts/check_build.py`(오류 0·경고 0) → `python3 tests/run_js_tests.py` → `python3 tests/091a/*.py` → `python3 tests/092a/*.py` → 배포(메인/사용자 승인).
+6. 확인: GA4 **실시간(Realtime)**·**DebugView** 에서 `page_view` 확인. 브라우저 DevTools Network 에서 `googletagmanager.com/gtag/js?id=G-...` 요청이 **운영 호스트 + 동의 후에만 1회**인지 확인.
 
 ### 3.4 Bing Webmaster Tools (선택, 무료)
 
@@ -150,8 +154,8 @@
 | Naver 소유확인 | **미연결** (`verification.naver=""`) |
 | Bing 소유확인 | **미연결** (`verification.bing=""`) |
 | Cloudflare 토큰 | **미연결** (`cloudflare_token=""`) |
-| 동의 배너/동의 관리 | **없음** — 옵트아웃(`nexa:analytics:optout`)·DNT·GPC 만 지원 |
-| 개인정보처리방침 본문 반영 | **미반영** — `docs/privacy-policy-draft.md` 초안만 있음 |
+| 동의 배너/동의 관리 | **구연됨(092-A, 기본 OFF에서는 배너 0건)** — 운영자가 GA4를 켜면 첫 방문에 허용/거부 배너·`통계 설정` 버튼 제공. 키: `nexa:analytics:consent`·`nexa:analytics:optout` · DNT/GPC 존중 |
+| 개인정보처리방침 본문 반영 | **미반영** — 3언어 변경안은 `docs/092-privacy-and-integration.md` 2장 (운영자 확인 후 반영) |
 | 검색 성과 수치(노출·클릭·CTR)·일 방문자 | **측정 전 — 수치 없음** (추정 금지) |
 
 ---
@@ -161,11 +165,11 @@
 GA4 를 켜기 **전에** 아래가 먼저 맞춰져야 합니다.
 
 1. **개인정보처리방침 반영**: 현재 운영 방침(`data/pages.json` `pages.privacy`, 수정일 2026-12-15)은 "방문 통계를 켜면 Google Analytics 또는 호스팅 통계로 페이지 조회 수 같은 집계 값만 확인" 수준입니다. `docs/privacy-policy-draft.md` 의 수정 초안(방문 통계 문단·쿠키·브라우저 저장소·외부 스크립트·이용자 선택)을 운영 방침에 반영하고 수정일·3개 언어를 갱신해야 합니다(반영 여부·시점은 메인/사용자 결정).
-2. **쿠키와 동의**: GA4 는 기본적으로 `_ga` 계열 제3자 쿠키를 사용합니다. EEA·영국 등 **사전 동의가 필요한 지역**의 이용자에게는 동의 전에 GA4 를 로드하지 않는 장치(동의 관리 도구/Consent Mode 등)가 필요할 수 있습니다. **현재 구현은 "기본 켜짐 + 옵트아웃·DNT·GPC"** 방식이며 동의 배너는 없습니다. 이 작업에서는 임의로 동의 UI·외부 동의 도구를 추가하지 않았으니, GA4 를 실제로 켤지·어떤 동의 방식을 쓸지 먼저 결정해 주세요.
+2. **쿠키와 동의 (092-A 반영됨)**: GA4 는 기본적으로 `_ga` 계열 제3자 쿠키를 사용합니다. **현재 구현은 "기본 OFF + 명시적 동의"** — 운영 호스트에서 GA4 가 켜졌을 때만 선택 배너를 보이고, 이용자가 허용(`nexa:analytics:consent="granted"`)한 경우에만 gtag.js 를 로드합니다. 거부(`"denied"`)·철회(`optout="1"`)·DNT/GPC·로컬 0건. EEA·영국 등 사전 동의 지역에는 이 구조가 호환되지만, 추가 법적 문구·Consent Mode 가 필요한지는 운영자·법률 판단입니다(`docs/092-privacy-and-integration.md` 2.3).
 3. **데이터 최소화 (이미 코드로 보장)**:
    - 보내는 값: `path`·`lang`·`page`·`game`·`tool`·`action`·`slug`·`on`·`results` + 존재/길이 버킷(`has_*`·`*_len`) + 정제된 `page_location`(쿼리·해시 없음) + 빈 `page_referrer`.
    - 보내지 않는 값: 검색어 원문, 제목·라벨 원문, 이메일·전화번호, `href`/`path` 쿼리·해시, 전체 URL, referrer 원문, 허용 목록 밖 키.
-4. **이용자 선택**: `nexa:analytics:optout="1"` 이면 gtag.js 조차 받지 않음. DNT/GPC 존중. `NEXA_ANALYTICS.setEnabled(false)` 로 옵트아웃·로컬 데이터 삭제.
+4. **이용자 선택**: 동의 전·거부(`consent="denied"`)·철회(`nexa:analytics:optout="1"`)·DNT/GPC 면 gtag.js 조차 받지 않음. 허용 후에도 화면 아래 `통계 설정` 버튼에서 언제든 바꿀 수 있음. `NEXA_ANALYTICS.setEnabled(false)` 로 옵트아웃·로컬 데이터 삭제.
 5. **문의 창구**: `config.contact_email`(goldmir100@gmail.com) 이 방침에 표시됩니다.
 
 ---
@@ -216,24 +220,24 @@ GA4 를 켜기 **전에** 아래가 먼저 맞춰져야 합니다.
 
 ### 6.1 연결(실측) 전
 
-- [ ] 개인정보처리방침 반영 범위·시점 확정 (`docs/privacy-policy-draft.md`) — 방문 통계·쿠키·옵트아웃 문구.
-- [ ] 동의 방식 결정 (옵트아웃만 유지할지 / EEA 등 동의 배너·Consent Mode 를 둘지).
+- [ ] 개인정보처리방침 반영 범위·시점 확정 (`docs/092-privacy-and-integration.md` 2장 3언어 변경안 · 2.3 운영자 확인 항목).
+- [ ] 동의 방식 확정 — 092-A 배너(허용/거부/철회)·DNT/GPC 기본 구현 유지 여부, EEA 등 추가 문구·Consent Mode 필요 여부.
 - [ ] Search Console 소유확인 값 또는 파일 확인, Naver `verification.naver` 값 입력 (**로컬 `config.json` 에만**, 채팅·PR 본문에 값 미기재).
 - [ ] GA4 속성 생성: 시간대 **Asia/Seoul** · 향상된 측정의 **브라우저 기록 페이지 변경·사이트 검색 끄기** · 데이터 보관 14개월 · 맞춤 측정기준(`path`·`page`·`game`·`tool`·`action`·`lang`·`results`) 등록 · 내부 트래픽 필터.
 - [ ] `analytics.enabled=true`·`ga4_id="G-..."` 는 배포 시점에만 로컬 설정으로(저장소 기본값은 비활성 유지).
 - [ ] `python3 scripts/build.py --clean` → `python3 scripts/check_build.py` **오류 0·경고 0**.
-- [ ] `python3 tests/run_js_tests.py` → `python3 tests/091a/test_measurement_091a.py` → `python3 tests/091a/test_ga4_runtime_091a.py` → `python3 tests/091a/e2e_measurement_091a.py` 전부 통과.
-- [ ] dist 확인: 비활성 상태에서 `googletagmanager` 0건 · 활성 상태에서 호스트 가드 로더 1회(정적 `<script async src>` 0).
+- [ ] `python3 tests/run_js_tests.py` → `python3 tests/091a/test_measurement_091a.py` → `python3 tests/091a/test_ga4_runtime_091a.py` → `python3 tests/091a/e2e_measurement_091a.py` → `python3 tests/092a/test_privacy_consent_092a.py` → `python3 tests/092a/test_meta_order_092a.py` 전부 통과.
+- [ ] dist 확인: 비활성 상태에서 `googletagmanager`·`nx-consent` 0건 · 활성 상태에서 동의 전 로더 0건·배너 1개, 허용 후 로더 1회(정적 `<script async src>` 0).
 - [ ] 배포(`source` 병합·배포는 메인/사용자 승인) 후 `https://goldmir-95.github.io/robots.txt`·`/sitemap.xml`·소유확인 파일 열림 확인.
 - [ ] Search Console 사이트맵 제출 · Naver 사이트맵/수집 요청.
 - [ ] **기준선 기록**: 연결일(KST)·그날 이전 값은 "없음(측정 전)"으로 명시.
 
 ### 6.2 연결(실측) 후
 
-- [ ] 운영 호스트 DevTools Network: `googletagmanager.com/gtag/js?id=G-...` **1회**, `google-analytics.com` 수집은 GA4 기본 전송으로만 발생(수동 이벤트로 쿼리·검색어 원문 없음).
+- [ ] 운영 호스트 DevTools Network: **동의 전** `googletagmanager.com` 요청 0건 + 하단 배너 표시 → **허용** 클릭 후 `googletagmanager.com/gtag/js?id=G-...` **1회**, `google-analytics.com` 수집은 GA4 기본 전송으로만 발생(수동 이벤트로 쿼리·검색어 원문 없음).
 - [ ] 페이지 로드 1회당 `page_view` **1회**, `page_location` 에 `?`·`#` 없음, `page_referrer` 빈 값.
-- [ ] `localhost`·`127.0.0.1`·`file:` 에서 gtag.js 요청 **0건**(`tests/091a/e2e_measurement_091a.py` 와 동일 절차).
-- [ ] `localStorage['nexa:analytics:optout']='1'` 후 리로드 → gtag.js 0건 유지, `setEnabled(true)` 후 리로드 → 다시 1회.
+- [ ] `localhost`·`127.0.0.1`·`file:` 에서 gtag.js 요청 **0건**·배너 0건(`tests/091a/e2e_measurement_091a.py` 와 동일 절차).
+- [ ] 배너 **거부** → `consent=denied`·`optout=1`·gtag.js 0건 유지. 허용 후 `통계 설정` → 거부(철회) → 리로드 시 0건, `통계 설정` → 허용 → 리로드 시 1회.
 - [ ] GA4 실시간/DebugView: `page_view`·`search`·`tool_complete` 표시, `search` 에 `q` 원문 없음.
 - [ ] GA4 24–48시간 후: `Date`(Asia/Seoul) × `Total users` 일별 표 → **일 방문자 1,000명 목표 판정**.
 - [ ] Search Console 실적: 쿼리별 노출·클릭·CTR(PT 날짜 기준 주의) 기록. Naver 콘텐츠 노출 및 클릭: 합계·상위 30 검색어 기록.
@@ -256,16 +260,19 @@ GA4 를 켜기 **전에** 아래가 먼저 맞춰져야 합니다.
 
 ---
 
-## 8. 공통 빌드·검증·회귀 테스트 결과 (2026-12-23 KST, 로컬)
+## 8. 공통 빌드·검증·회귀 테스트 결과 (2026-12-23 KST, 로컬 · 092-A 반영 후)
 
 | 명령 | 결과 |
 |---|---|
-| `python3 scripts/build.py --clean` | 성공(결정적: 2회 빌드 dist 해시 동일 `7ab3e8ff…`) |
+| `python3 scripts/build.py --clean` | 성공(결정적: 2회 빌드 dist 해시 동일) |
 | `python3 scripts/check_build.py` | **콘텐츠 페이지 114개 · HTML 135개 · 오류 0 · 경고 0** |
 | `python3 tests/run_js_tests.py` | 전체 통과 (`모든 스크립트 동작 확인`, 기존 22종 + GA4 선택 연결 포함) |
-| `python3 tests/091a/test_measurement_091a.py` (신규) | **49 passed · 0 failed** — 설정 게이트·호스트 가드·소유확인 메타·robots/sitemap/canonical 전수 |
-| `python3 tests/091a/test_ga4_runtime_091a.py` (신규, quickjs 모의 전송) | **49 passed · 0 failed** — 호스트별 0건/1건·옵트아웃·DNT/GPC·리로드·이중 초기화·PII 미전송·호스트 게이트 |
-| `python3 tests/091a/e2e_measurement_091a.py` (신규, Playwright, 더미 `G-TEST091A`) | **27 passed · 0 failed** — 로컬 127.0.0.1 0요청·file: 0요청·운영 호스트(goldmir-95.github.io) 시뮬레이션 gtag.js 1회·page_view 1회·`/codes/` 포함·옵트아웃/DNT/GPC. 외부 요청은 전부 route 에서 차단/모의 응답(제3자 실통신 0) |
+| `python3 tests/091a/test_measurement_091a.py` | **49 passed · 0 failed** — 설정 게이트·호스트 가드·소유확인 메타·robots/sitemap/canonical 전수 |
+| `python3 tests/091a/test_ga4_runtime_091a.py` (quickjs 모의 전송) | **59 passed · 0 failed** — 동의 전·허용·거부·철회·DNT/GPC·리로드·이중 초기화·PII 미전송·호스트 게이트 |
+| `python3 tests/091a/e2e_measurement_091a.py` (Playwright, 더미 `G-TEST091A`) | **38 passed · 0 failed** — 동의 전 배너(로더 0)·허용 클릭 후 gtag 1회·page_view 1회·거부/철회·재허용·`/codes/` 포함·로컬/DNT/GPC 0건. 외부 요청은 전부 route 에서 차단/모의 응답(제3자 실통신 0) |
+| `python3 tests/092a/test_privacy_consent_092a.py` (신규, quickjs) | **31 passed · 0 failed** — 기본 OFF 0건·미리보기 0건·제어된 동의/거부/철회·유출 점검 |
+| `python3 tests/092a/test_meta_order_092a.py` (신규, 더미값) | **12 passed · 0 failed** — 루트 `index.html` naver 메타가 언어 리디렉트 스크립트보다 앞·`<head>` 안·1회 |
+| `python3 tests/092a/test_privacy_policy_092a.py` (신규) | **18 passed · 0 failed** — 3언어 변경안·방침 데이터 3언어 완전성·실제 값 미입력 |
 | 회귀: `tests/089/test_adsense_guard_089.py` | 40 passed · 0 failed |
 | 회귀: `tests/090/test_p1_launch_seo.py` | 35 passed · 0 failed |
 | 회귀: `tests/082/test_home_dock_404_082.py` | 63 passed · 0 failed |
@@ -279,14 +286,15 @@ GA4 를 켜기 **전에** 아래가 먼저 맞춰져야 합니다.
 | 회귀: `tests/077/test_redeem_oneclick_077.py` | 35 passed · 0 failed |
 
 - 로컬 Playwright 실행 환경: `LD_LIBRARY_PATH=/workspace/.deblibs/root/usr/lib/x86_64-linux-gnu FONTCONFIG_PATH=/workspace/.deblibs/root/etc/fonts PLAYWRIGHT_BROWSERS_PATH=/workspace/.cache/ms-playwright`.
-- `node` 가 없는 환경이라 `tests/036/analytics/test_analytics_safety.js` 는 실행하지 않았습니다. 같은 안전 규칙(원문 미전송·page_view 1회)은 `run_js_tests.py run_ga4_optional()` 과 `tests/091a/test_ga4_runtime_091a.py` 에서 quickjs 로 검증했습니다.
+- `node` 가 없는 환경이라 `tests/036/analytics/test_analytics_safety.js` 는 실행하지 않았습니다. 같은 안전 규칙(원문 미전송·page_view 1회)은 `run_js_tests.py run_ga4_optional()` 과 `tests/091a/test_ga4_runtime_091a.py`·`tests/092a/test_privacy_consent_092a.py` 에서 quickjs 로 검증했습니다. Node 가 있는 환경에서 `node tests/036/analytics/test_analytics_safety.js` 를 실행해 주세요.
 
 ---
 
 ## 9. 남은 결정·한계
 
 1. **GA4 를 실제로 켤지** — 현재 기본 비활성. 켤 경우 GA4 속성 ID(`G-...`)와 운영자 계정, 동의 방식(4장)을 먼저 결정해야 합니다. 켜는 것은 운영 배포 시점의 결정입니다.
-2. **개인정보처리방침 반영** — `docs/privacy-policy-draft.md` 초안의 운영 본문 반영·수정일·3개 언어 번역은 메인/사용자 결정입니다.
+2. **개인정보처리방침 반영** — 3언어 변경안은 `docs/092-privacy-and-integration.md` 2장(운영 본문 미반영). 수정일·번역·운영자 확인 항목 확정은 메인/사용자 결정입니다.
+2-1. **방문 통계 동의** — 092-A 배너(허용/거부/철회)가 기본 구현입니다. GA4를 켤 때 배너 문구·EEA 등 추가 문구·Consent Mode 필요 여부를 확정합니다.
 3. **검색 소유확인 값** — `verification.google`(선택)·`verification.naver` 실제 값은 저장소에 쓰지 않고 로컬 설정에만 넣습니다.
 4. **도구 이용률 계측 범위** — 현재 `tool_complete` 는 복사 완료(`copy/copy`)뿐입니다. 계산기·지도·쿠폰 도구의 실제 이용률을 재려면 각 도구 담당 영역에서 `NEXA_ANALYTICS.trackComplete(tool, action)` 호출을 추가해야 합니다(이 작업의 담당 파일 범위 밖).
 5. **GA4 자동 수집** — 향상된 측정의 "브라우저 기록 페이지 변경"·"사이트 검색"을 끄지 않으면 중복 `page_view` 와 검색 파라미터 자동 수집 위험이 남습니다(속성 설정으로만 끌 수 있어 5.3 절·체크리스트에 필수 항목으로 기록).

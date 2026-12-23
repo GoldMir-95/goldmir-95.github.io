@@ -3,13 +3,13 @@
 
     python3 tests/091a/test_ga4_runtime_091a.py
 
-검증 항목
-1. ga4_loader_snippet(): 운영 호스트에서만 gtag.js 로더 1회 · send_page_view:false · 자동 페이지뷰 0회
-   로컬·미리보기·테스트(file:·127.0.0.1·localhost·[::1]·미리보기 도메인)에서는 스크립트·dataLayer·gtag 모두 0건
-2. 옵트아웃(localStorage nexa:analytics:optout)·DNT·GPC → gtag.js 로더도 0건
+검증 항목 (092-A 동의 우선 모델 반영)
+1. ga4_loader_snippet(): 운영 호스트 + 명시적 동의(nexa:analytics:consent=granted)에서만 gtag.js 로더 1회 ·
+   send_page_view:false · 자동 페이지뷰 0회. 동의 전·거부(denied)·철회(optout=1)·DNT·GPC·로컬에서는 0건
+2. 로컬·미리보기·테스트(file:·127.0.0.1·localhost·[::1]·미리보기 도메인)에서는 스크립트·dataLayer·gtag 0건
 3. chrome.js + 로더(모의 dataLayer): page_view 문서당 1회(이중 초기화 포함), 쿼리·해시·검색 원문·
    이메일·전화번호·전체 URL·referrer 원문 미전송, page_location 은 쿼리·해시 없는 주소
-4. 리로드(저장소 유지)·동의/거부(setEnabled(false/true))·DNT/GPC 동작
+4. 리로드(저장소 유지)·동의(grant)/거부(deny)·철회·DNT/GPC 동작 — 동의 전 페이지에서 허용 클릭 시 page_view 1회 보정
 5. 호스트 게이트: 로컬 호스트에서 gtag 이벤트 함수가 있어도 전달 0건
 """
 from __future__ import annotations
@@ -104,6 +104,8 @@ def run_loader(location: dict, storage: dict | None = None, nav: dict | None = N
       dataLayer: (window.dataLayer || []).length,
       gtag: typeof window.gtag,
       host: window.__NEXA_ANALYTICS_HOST__ || "",
+      configured: window.__NEXA_ANALYTICS_CONFIGURED__ === true,
+      consent: window.__NEXA_ANALYTICS_CONSENT__ ? window.__NEXA_ANALYTICS_CONSENT__.state() : "",
       events: Array.prototype.map.call(window.dataLayer || [], function (x) {
         var a = Array.prototype.slice.call(x);
         if (a[0] === "config") return a[2] && a[2].send_page_view;
@@ -112,13 +114,18 @@ def run_loader(location: dict, storage: dict | None = None, nav: dict | None = N
     })"""))
 
 
-# 1. 운영 호스트 — gtag.js 1회, config 1회(send_page_view:false)
+# 1. 운영 호스트 — 동의 전에는 0건, 동의(granted)일 때만 gtag.js 1회, config 1회(send_page_view:false)
 prod = run_loader(prod_loc())
-check("운영 호스트: gtag.js 로더 1회 · id=G-TEST091A",
-      prod["scripts"] == [f"https://www.googletagmanager.com/gtag/js?id={GA4_ID}"], str(prod["scripts"]))
-check("운영 호스트: gtag 함수 정의 + dataLayer 에 js·config 2건(send_page_view:false)",
-      prod["gtag"] == "function" and prod["dataLayer"] == 2 and prod["events"] == [False], str(prod))
-check("운영 호스트: window.__NEXA_ANALYTICS_HOST__ = 운영 호스트", prod["host"] == HOST)
+check("운영 호스트·동의 전: gtag.js 0 · dataLayer 0 · gtag 없음 · configured=true · state=undecided",
+      prod["scripts"] == [] and prod["dataLayer"] == 0 and prod["gtag"] == "undefined"
+      and prod["configured"] is True and prod["consent"] == "undecided", str(prod))
+prod_ok = run_loader(prod_loc(), storage={"nexa:analytics:consent": "granted"})
+check("운영 호스트·동의 후: gtag.js 로더 1회 · id=G-TEST091A",
+      prod_ok["scripts"] == [f"https://www.googletagmanager.com/gtag/js?id={GA4_ID}"], str(prod_ok["scripts"]))
+check("운영 호스트·동의 후: gtag 함수 정의 + dataLayer 에 js·config 2건(send_page_view:false)",
+      prod_ok["gtag"] == "function" and prod_ok["dataLayer"] == 2 and prod_ok["events"] == [False]
+      and prod_ok["consent"] == "granted", str(prod_ok))
+check("운영 호스트: window.__NEXA_ANALYTICS_HOST__ = 운영 호스트", prod_ok["host"] == HOST)
 
 # 로컬·미리보기·테스트·file: → 0건
 non_prod = [
@@ -137,14 +144,19 @@ for label, loc in non_prod:
           out["scripts"] == [] and out["dataLayer"] == 0 and out["gtag"] == "undefined"
           and out["host"] == HOST, str(out))
 
-# 2. 옵트아웃·DNT·GPC
+# 2. 동의 전·거부·철회·DNT·GPC
 optout = run_loader(prod_loc(), storage={"nexa:analytics:optout": "1"})
-check("운영 호스트 + 옵트아웃(nexa:analytics:optout=1): gtag.js 0건 · dataLayer 0",
-      optout["scripts"] == [] and optout["dataLayer"] == 0 and optout["gtag"] == "undefined", str(optout))
-dnt = run_loader(prod_loc(), nav={"doNotTrack": "1", "globalPrivacyControl": False})
-check("운영 호스트 + DNT=1: gtag.js 0건", dnt["scripts"] == [] and dnt["dataLayer"] == 0, str(dnt))
-gpc = run_loader(prod_loc(), nav={"doNotTrack": None, "globalPrivacyControl": True})
-check("운영 호스트 + GPC: gtag.js 0건", gpc["scripts"] == [] and gpc["dataLayer"] == 0, str(gpc))
+check("운영 호스트 + 철회(nexa:analytics:optout=1): gtag.js 0건 · dataLayer 0",
+      optout["scripts"] == [] and optout["dataLayer"] == 0 and optout["gtag"] == "undefined"
+      and optout["consent"] == "denied", str(optout))
+denied = run_loader(prod_loc(), storage={"nexa:analytics:consent": "denied"})
+check("운영 호스트 + 거부(nexa:analytics:consent=denied): gtag.js 0건 · dataLayer 0",
+      denied["scripts"] == [] and denied["dataLayer"] == 0 and denied["gtag"] == "undefined"
+      and denied["consent"] == "denied", str(denied))
+dnt = run_loader(prod_loc(), storage={"nexa:analytics:consent": "granted"}, nav={"doNotTrack": "1", "globalPrivacyControl": False})
+check("운영 호스트 + 동의여도 DNT=1: gtag.js 0건", dnt["scripts"] == [] and dnt["dataLayer"] == 0, str(dnt))
+gpc = run_loader(prod_loc(), storage={"nexa:analytics:consent": "granted"}, nav={"doNotTrack": None, "globalPrivacyControl": True})
+check("운영 호스트 + 동의여도 GPC: gtag.js 0건", gpc["scripts"] == [] and gpc["dataLayer"] == 0, str(gpc))
 
 # ------------------------------------------------------------------ chrome.js + 로더 컨텍스트
 CHROME_PRELUDE = """
@@ -242,8 +254,9 @@ def events_of(state: dict, name: str | None = None) -> list:
     return out
 
 
-# 3. 운영 호스트 + 로더 + chrome.js — page_view 1회, 안전한 payload
-ctx, st = run_page(prod_loc())
+# 3. 운영 호스트 + 로더 + chrome.js (명시적 동의 후) — page_view 1회, 안전한 payload
+GRANTED = {"nexa:analytics:consent": "granted"}
+ctx, st = run_page(prod_loc(), storage=GRANTED)
 check("운영 호스트: 로더 1회 + gtag 함수 + config 1회",
       st["scripts"] == [f"https://www.googletagmanager.com/gtag/js?id={GA4_ID}"]
       and st["gtag"] == "function" and [e for e in st["dataLayer"] if e[0] == "config"]
@@ -291,7 +304,7 @@ check("tool_complete: tool·action·game·lang + 안전 page_location",
       str(comp_ev[:1]))
 
 # 이중 초기화 — chrome.js 를 한 번 더 실행해도 page_view 1회
-ctx2, st2 = run_page(prod_loc(), eval_chrome_twice=True)
+ctx2, st2 = run_page(prod_loc(), storage=GRANTED, eval_chrome_twice=True)
 check("chrome.js 이중 초기화: page_view 는 여전히 1회(중복 0)", len(events_of(st2, "page_view")) == 1)
 check("이중 초기화: 로컬 통계 pageviews 도 1건", st2["analytics"]["pageviews"]["total"] == 1)
 
@@ -324,10 +337,46 @@ check("재동의 후 리로드: gtag.js 1회 · page_view 1회 · 로컬 pagevie
 # DNT / GPC → 수집·전송 0 (chrome.js 와 로더 모두)
 for label, nav in (("DNT", {"doNotTrack": "1", "globalPrivacyControl": False}),
                    ("GPC", {"doNotTrack": None, "globalPrivacyControl": True})):
-    ctxd, std = run_page(prod_loc(), nav=nav)
+    ctxd, std = run_page(prod_loc(), storage=GRANTED, nav=nav)
     check(f"{label}: 로더 0 · dataLayer 0 · 로컬 통계 pageviews 0",
           std["scripts"] == [] and std["dataLayer"] == []
           and (std["analytics"] is None or std["analytics"]["pageviews"]["total"] == 0), str(std["scripts"]))
+
+# 3-b. 092-A 동의 흐름 — 동의 전 0건, 허용 클릭 후 page_view 1회, 거부/철회 후 0건
+ctx0, st0 = run_page(prod_loc())
+check("동의 전 운영 페이지: gtag 0 · 외부 page_view 0 · 로컬 통계만 1건",
+      st0["gtag"] == "undefined" and st0["dataLayer"] == []
+      and st0["analytics"] and st0["analytics"]["pageviews"]["total"] == 1, str(st0["dataLayer"][:2]))
+ctx0.eval("window.__NEXA_ANALYTICS_CONSENT__.grant();")
+st_g = read_state(ctx0)
+pv_g = events_of(st_g, "page_view")
+check("동의 직후 grant(): gtag.js 1회 로드 + page_view 1회 보정 전송",
+      st_g["scripts"] == [f"https://www.googletagmanager.com/gtag/js?id={GA4_ID}"] and len(pv_g) == 1,
+      f"scripts={st_g['scripts']} pv={len(pv_g)}")
+check("grant() 보정 page_view: 쿼리·해시·referrer 원문 없음 · 로컬 통계 중복 증가 0",
+      pv_g and pv_g[0][2].get("page_location") == "https://goldmir-95.github.io/ko/pokemon/"
+      and pv_g[0][2].get("page_referrer") == ""
+      and "secretquery" not in json.dumps(st_g["dataLayer"])
+      and "/ko/pokemon/" in json.dumps(st_g["dataLayer"])
+      and st_g["store"].get("nexa:analytics:consent") == "granted", str(pv_g[:1]))
+ctx0.eval("window.__NEXA_ANALYTICS_CONSENT__.grant();")
+check("grant() 다시 호출해도 gtag.js·page_view 중복 0",
+      len(events_of(read_state(ctx0), "page_view")) == 1 and len(json.loads(ctx0.eval("JSON.stringify(__scripts)"))) == 1)
+ctx0.eval("window.NEXA_TRACK('search', {q: '비밀검색어', results: 1, lang: 'ko'});")
+check("동의 후 이벤트는 정상 전송(검색어 원문 제외)",
+      len(events_of(read_state(ctx0), "search")) == 1 and "비밀검색어" not in json.dumps(read_state(ctx0)["dataLayer"], ensure_ascii=False))
+ctx0.eval("window.__NEXA_ANALYTICS_CONSENT__.deny();")
+st_d = read_state(ctx0)
+check("배너 거부/철회 deny(): consent=denied·optout=1·로컬 통계 삭제",
+      st_d["store"].get("nexa:analytics:consent") == "denied" and st_d["store"].get("nexa:analytics:optout") == "1"
+      and "nexa:analytics:v1" not in st_d["store"], str(st_d["store"].keys()))
+before = len(st_d["dataLayer"])
+ctx0.eval("window.NEXA_TRACK('search', {q: '철회후', results: 1, lang: 'ko'});")
+st_after = read_state(ctx0)
+check("철회 후 이벤트 전송 0건", len(st_after["dataLayer"]) == before, str(len(st_after["dataLayer"]) - before))
+ctx_d, st_dr = run_page(prod_loc(), storage=st_d["store"])
+check("거부/철회 상태 리로드: gtag.js 0 · dataLayer 0 · page_view 0",
+      st_dr["scripts"] == [] and st_dr["dataLayer"] == [] and not events_of(st_dr, "page_view"), str(st_dr["scripts"]))
 
 # 5. 호스트 게이트 — 로컬 호스트인데 gtag 이벤트 함수가 있어도 전달 0
 # (마커가 없으면 기존 테스트 호환으로 동작하므로, 운영 호스트 마커를 넣고 실행해 게이트를 확인한다)
