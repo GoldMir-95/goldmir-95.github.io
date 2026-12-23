@@ -1,5 +1,9 @@
 # CHANGELOG — NEXA 릴리스 이력
 
+## 2026-12-23 · GA4 조회 중복 방지
+
+GA4 초기화 전 자동 조회를 끄고 URL에서 쿼리·해시를 제거했습니다. 동의 후 수동 조회를 유지합니다.
+
 ## 2026-12-23 · P1 서비스 출시·검색 유입 기반 — giscus 제거 · 독립 도구 URL 빌더 · SEO 체계 · 설정화 · GA4 준비
 
 - **P1-1 giscus·GitHub 로그인 유도·GitHub Discussions 안내 전면 제거**: `build.py` `GISCUS`/`COMMENTS_THEME_SCRIPT`/`COMMENT_PAGES`/`comments_section()`/`extra_comments()`/`{{COMMENTS}}`, `base.html` `{{COMMENTS}}`, `data/i18n.json` `comments.*` 4키, `nexa-chrome.css` `.nx-comments*` 규칙 제거. `site/extra/{codes,calendar,feed,my}` 에 남은 댓글 전용 CSS 는 빌드 결과에서만 정리(`strip_dead_comments_css`). 기존 GitHub Discussions 데이터는 미변경.

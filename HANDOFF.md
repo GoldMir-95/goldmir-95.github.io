@@ -1,5 +1,9 @@
 # HANDOFF.md — 다음 AI가 30초 안에 이어받는 문서
 
+## 2026-12-23 · GA4 조회 중복 방지
+
+측정 검증 시 dataLayer와 실제 collect 요청을 구분하세요. 과거 중복 기록은 소급 수정되지 않습니다.
+
 ## 2026-12-23 · P1 서비스 출시·검색 유입 기반 구축 (giscus 제거 · 독립 도구 URL · SEO · 설정화 · GA4 준비)
 
 기준 `740598e6` (integration/026-home-tools, 089 병합). 브랜치 `feat/p1-launch-seo-foundation`.

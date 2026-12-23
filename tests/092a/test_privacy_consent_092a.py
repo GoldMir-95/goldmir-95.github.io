@@ -137,6 +137,7 @@ STATE_JS = r"""JSON.stringify({
   dataLayer: Array.prototype.map.call(window.dataLayer || [], function (x) {
     var a = Array.prototype.slice.call(x);
     if (a[0] === "js") return ["js"];
+    if (a[0] === "set") return ["set", a[1]];
     if (a[0] === "config") return ["config", a[1], {send_page_view: !!(a[2] && a[2].send_page_view)}];
     if (a[0] === "consent") return ["consent", a[1], a[2] || {}];
     return ["event", a[1], a[2] || {}];

@@ -102,6 +102,8 @@ def run_loader(location: dict, storage: dict | None = None, nav: dict | None = N
     return json.loads(ctx.eval("""JSON.stringify({
       scripts: __scripts.map(function (s) { return s.src || ""; }),
       dataLayer: (window.dataLayer || []).length,
+      commands: (window.dataLayer || []).map(function(x) { return x[0]; }),
+      defaults: window.dataLayer && window.dataLayer[0] && window.dataLayer[0][1],
       gtag: typeof window.gtag,
       host: window.__NEXA_ANALYTICS_HOST__ || "",
       configured: window.__NEXA_ANALYTICS_CONFIGURED__ === true,
@@ -122,8 +124,12 @@ check("운영 호스트·동의 전: gtag.js 0 · dataLayer 0 · gtag 없음 · 
 prod_ok = run_loader(prod_loc(), storage={"nexa:analytics:consent": "granted"})
 check("운영 호스트·동의 후: gtag.js 로더 1회 · id=G-TEST091A",
       prod_ok["scripts"] == [f"https://www.googletagmanager.com/gtag/js?id={GA4_ID}"], str(prod_ok["scripts"]))
-check("운영 호스트·동의 후: gtag 함수 정의 + dataLayer 에 js·config 2건(send_page_view:false)",
-      prod_ok["gtag"] == "function" and prod_ok["dataLayer"] == 2 and prod_ok["events"] == [False]
+check("운영 호스트·동의 후: gtag 함수 정의 + dataLayer 에 set·js·config 3건(send_page_view:false)",
+      prod_ok["gtag"] == "function" and prod_ok["dataLayer"] == 3
+      and prod_ok["commands"] == ["set", "js", "config"]
+      and prod_ok["defaults"]["send_page_view"] is False
+      and prod_ok["defaults"]["page_location"] == prod_loc()["origin"] + prod_loc()["pathname"]
+      and prod_ok["defaults"]["page_referrer"] == "" and prod_ok["events"] == [False]
       and prod_ok["consent"] == "granted", str(prod_ok))
 check("운영 호스트: window.__NEXA_ANALYTICS_HOST__ = 운영 호스트", prod_ok["host"] == HOST)
 
@@ -234,6 +240,7 @@ STATE_JS = """JSON.stringify({
   dataLayer: Array.prototype.map.call(window.dataLayer || [], function (x) {
     var a = Array.prototype.slice.call(x);
     if (a[0] === "js") return ["js"];
+    if (a[0] === "set") return ["set", a[1]];
     if (a[0] === "config") return ["config", a[1], {send_page_view: !!(a[2] && a[2].send_page_view)}];
     return ["event", a[1], a[2] || {}];
   }),

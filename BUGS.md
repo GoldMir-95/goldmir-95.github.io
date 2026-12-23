@@ -1,5 +1,9 @@
 # BUGS.md — 알려진 이슈 · 함정 · 손대면 안 되는 것
 
+## 2026-12-23 · GA4 조회 중복 방지
+
+config만으로 자동 조회가 억제되지 않아 수동 조회와 겹쳤습니다. 초기화 전 set을 유지하고 collect에서 페이지당 page_view 한 건인지 검사합니다.
+
 ## 2026-12-23 · P1 서비스 출시 기반 함정
 
 - `data/tool-pages.json` 에 published 항목을 넣으면 `title`·`description` 이 사이트 전체에서 고유해야 한다(`check_seo_uniqueness`). 허브 내부링크가 `extra_seo_links()` 를 통해 들어가므로 별도 링크를 또 넣으면 중복이다.
