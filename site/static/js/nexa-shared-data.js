@@ -102,7 +102,7 @@
     {"g": "starrail", "label": "스타레일", "code": "5S6ZHRWTDNJB", "reward": "성옥 60", "s": "reported", "ends": "", "verify": true, "note": "사이트마다 사용 가능·만료 판정이 갈림 · 9월부터 목록에 남아 있음 · 12-18 확인 추적기 2곳은 활성, 다른 목록은 만료 · 12-21 확인(판정 갈림 유지)", "src": "https://gachafeed.moe/ko/hsr/codes/"},
     {"g": "starrail", "label": "스타레일", "code": "4TKSX77Y58QK", "reward": "성옥 30 · 여행 가이드 3 · 응축한 에테르 5 · 유실된 황금 파편 4 · 신용 포인트 20,000", "s": "reported", "ends": "", "verify": true, "note": "판정 갈림 · 재료 비중이 큰 코드 · 12-18 확인 추적기 2곳은 활성, 다른 목록은 만료·누락 · 12-21 확인(판정 갈림 유지)", "src": "https://gachafeed.moe/ko/hsr/codes/"},
     {"g": "starrail", "label": "스타레일", "code": "CTK5DRQVT48F", "reward": "보상 표기 없음", "s": "reported", "ends": "", "verify": true, "note": "판정 갈림 · 출처에 보상이 적히지 않음 · 12-20 확인 목록 1곳에만 활성 표기 · 12-21 확인(판정 갈림 유지)", "src": "https://gachafeed.moe/ko/hsr/codes/"},
-    {"g": "pokemon", "label": "포켓몬 챔피언스", "code": "10M1NTRNR", "reward": "퀵 쿠폰 100장", "s": "official", "expireDate": "2026-12-31", "ends": "2026-12-31", "note": "Serebii·PokéBase·Critical Hits 3곳 확인(일부 표기는 12-30) · 전 세계 공용 · 계정당 1회 · 보상은 메일 박스로 · 12-21 확인(추적기 목록 대조)", "src": "https://pokebase.app/pokemon-champions/mystery-codes"}
+    {"g": "pokemon", "label": "포켓몬 챔피언스", "code": "10M1NTRNR", "reward": "퀵 쿠폰 100장", "s": "reported", "expireDate": "2026-12-31", "ends": "2026-12-31", "note": "Serebii·PokéBase·GameRant·Pokébip 등 확인(일부 표기는 12-30) · Blinkit(인도) 제휴 배포 포장에 인쇄된 코드로 알려짐 · 공식 홈페이지·공지 원문 확인 불가(공식 사이트 소식 목록에 없음) · 전 세계 공용 안내 · 계정당 1회 · 보상은 메일 박스로 · 12-23 확인(공식 웹 출처 미확인 → 제보로 분류)", "src": "https://www.serebii.net/pokemonchampions/serialcode.shtml"}
   ];
 
   /* 만료 확정 기록(참고용). 상태 판정은 classifyCodeStatus 가 s:"dead"·기한 경과로 계산합니다. */
