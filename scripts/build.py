@@ -374,6 +374,9 @@ HUB_POPULAR_TOOLS = [
     ("ananta-calc", "ananta", "tools/calculator/"),
 ]
 
+# 087-C: 홈 게임 카드 기능 칩 상한 — 2개까지 노출하고 나머지는 '+N'으로 접습니다.
+HOME_CARD_CHIPS = 2
+
 # 074-E 홈 Section 1 카테고리 필터 탭 — (필터 id, i18n 키).
 # upcoming 은 장르가 아니라 data-state="upcoming" 카드를 거릅니다.
 HUB_CATEGORY_TABS = [
@@ -2416,10 +2419,15 @@ class Site:
                      for module in game.modules_active() if module != "home"][:3]
 
         if chips:
+            # 087-C: 기능 칩은 최대 2개 + 나머지는 +N 한 줄로 압축(2열 카드에서 알약 과밀 해소).
+            shown = chips[:HOME_CARD_CHIPS]
+            rest = len(chips) - len(shown)
             chip_items = []
-            for label, href in chips:
+            for label, href in shown:
                 kr = self.kr_badge(lang, True) if (slug in EXTRA_APPS and lang != "ko") else ""
                 chip_items.append(f'<a class="nh-chip" href="{esc(href)}">{esc(label)}{kr}</a>')
+            if rest > 0:
+                chip_items.append(f'<span class="nh-extra" aria-hidden="true">+{rest}</span>')
             extra = f'<div class="nh-chips">{"".join(chip_items)}</div>'
         elif url:
             # 하위 링크가 없는 카드 — 출시 예정은 '출시 정보 보기', 이미 나온 게임은 '열기' 버튼 1개만.
@@ -2433,8 +2441,10 @@ class Site:
 
         soon = (f'<span class="nh-soon">{esc(self.P.get("hub.card.soon", lang))}</span>'
                 if not live else "")
+        # 087-C: 대체 커버는 게임명 대신 모노그램만 — 바로 아래 .nh-card-name 과 이름이 2중 노출되지 않게.
+        mono = next((ch.upper() for ch in name.strip() if ch.isalnum()), "?")
         fallback = ('<span class="nh-cover-fallback" aria-hidden="true">'
-                    f'<span class="nh-cover-fallback-name">{esc(name)}</span></span>')
+                    f'<span class="nh-cover-monogram">{esc(mono)}</span></span>')
         img = self.cover_img(cover, priority=priority) if cover else ""
         fav = self.fav_button(slug, name, url, accent, cover, lang) if url else ""
         link_tag = "a" if url else "span"
@@ -3993,7 +4003,22 @@ class Site:
             return self.P.get(key, lang)
         return tag.replace("-", " ")
 
-    def guide_card(self, guide: Guide, lang: str) -> str:
+    def guide_card(self, guide: Guide, lang: str, *, index: bool = False) -> str:
+        """가이드 카드. index=True 는 가이드 목록 전용(087-C) — 그룹 안에서 게임 태그·
+        '읽기 →' 반복을 빼고, 요약을 110자로 자르지 않고 그대로 보여 줍니다."""
+        summary_text = guide.summary(lang) if index else self.meta_description(guide.summary(lang), 110)
+        min_label = esc(tpl(self.P.get("guides.min", lang), n=guide.minutes(lang)))
+        date_label = esc(guide.published_at)
+        if index:
+            return f"""
+      <a class="card guide-card guide-card--index" href="{self.guide_url(lang, guide)}">
+        <h3 class="guide-card-title">{esc(guide.title(lang))}</h3>
+        <p class="guide-card-summary">{esc(" ".join(summary_text.split()))}</p>
+        <div class="guide-card-foot">
+          <span class="mono">{date_label}</span>
+          <span class="guide-min">{min_label}</span>
+        </div>
+      </a>"""
         game_name = ""
         if guide.game and guide.game in self.by_slug:
             game_name = self.by_slug[guide.game].title(lang)
@@ -4009,12 +4034,12 @@ class Site:
       <a class="card guide-card" href="{self.guide_url(lang, guide)}">
         <div class="guide-card-top">
           {badge}
-          <span class="guide-min">{esc(tpl(self.P.get('guides.min', lang), n=guide.minutes(lang)))}</span>
+          <span class="guide-min">{min_label}</span>
         </div>
         <h3 class="guide-card-title">{esc(guide.title(lang))}</h3>
-        <p class="guide-card-summary">{esc(self.meta_description(guide.summary(lang), 110))}</p>
+        <p class="guide-card-summary">{esc(summary_text)}</p>
         <div class="guide-card-foot">
-          <span class="mono">{esc(guide.published_at)}</span>
+          <span class="mono">{date_label}</span>
           <span class="go">{esc(self.P.get('guides.read', lang))} →</span>
         </div>
       </a>"""
@@ -4195,27 +4220,61 @@ class Site:
                 f'    <ul class="guide-stats">{items}</ul>\n  </div>\n</section>')
 
     def guide_index_body(self, lang: str) -> str:
-        cards = "".join(self.guide_card(guide, lang) for guide in self.guides)
+        # 087-C: 25장 한 덩어리 목록 → 게임별 그룹 헤딩 + 필터 칩(전체·실버 팰리스·무한대·GTA 6·비교).
+        # 목록 카드는 index=True 변형 — 게임 태그·'읽기 →' 반복 없이 카드 전체 클릭,
+        # 요약은 110자 절단·2줄 클램프 없이 그대로 보여 줍니다.
+        order: list[str] = []
+        grouped: dict[str, list[Guide]] = {}
+        for guide in self.guides:
+            key = self.guide_game_slug(guide) or "_platform"
+            if key not in grouped:
+                grouped[key] = []
+                order.append(key)
+            grouped[key].append(guide)
+        # 글 수 많은 게임 먼저, 같은 수면 처음 등장 순 — 게임 아닌 비교 글은 맨 뒤.
+        order.sort(key=lambda k: (-len(grouped[k]), 1 if k == "_platform" else 0))
+
+        def group_meta(key: str) -> tuple[str, str]:
+            if key == "_platform":
+                return self.guide_tag_label("comparison", lang), ""
+            if key in EXTRA_APPS:
+                return self.app_label(key, lang), self.extra_app_href(key)
+            game = self.by_slug.get(key)
+            if game is not None:
+                return game.title(lang), self.url(lang, game, "home")
+            return key, ""
+
+        filter_label = {"ko": "게임별 가이드 필터", "en": "Filter guides by game",
+                        "zh-Hant": "依遊戲篩選指南"}.get(lang, "Filter guides")
+        chips = [f'<button type="button" class="guide-filter-btn" data-guide-filter="all" aria-pressed="true">'
+                 f'{esc(self.P.get("genre.all", lang))} <span>{len(self.guides)}</span></button>']
+        blocks: list[str] = []
+        entries: list[str] = []
+        for key in order:
+            guides = grouped[key]
+            label, href = group_meta(key)
+            dom_key = "compare" if key == "_platform" else key
+            # 칩은 한 줄에 들어가도록 "무한대(ANANTA)" 같은 괄호 병기명은 줄임.
+            chip_label = label.split("(")[0].strip() or label
+            chips.append(f'<button type="button" class="guide-filter-btn" data-guide-filter="{esc(dom_key)}" aria-pressed="false">'
+                         f'{esc(chip_label)} <span>{len(guides)}</span></button>')
+            if href:
+                entries.append(f'<li><a href="{esc(href)}">{esc(label)}</a><span>{len(guides)}</span></li>')
+            head = f'<a href="{esc(href)}">{esc(label)}</a>' if href else esc(label)
+            cards = "".join(self.guide_card(guide, lang, index=True) for guide in guides)
+            blocks.append(f'''
+    <section class="guide-group" data-guide-group="{esc(dom_key)}" id="guide-group-{esc(dom_key)}">
+      <h2 class="guide-group-head">{head}<span>{len(guides)}</span></h2>
+      <div class="guide-grid guide-grid--index">{cards}
+      </div>
+    </section>''')
+        groups_html = "".join(blocks)
         empty = "" if self.guides else f'<p class="muted">{esc(self.P.get("guides.empty", lang))}</p>'
         # 061-A: 가이드 목록에서 쿠폰·일정·업데이트로 가는 내부링크.
         # 062-B: 앵커는 짧은 네비 이름 대신 페이지 이름(리딤 코드 센터)으로.
         tool_links = "".join(
             f'<li><a href="{self.extra_app_href(app)}">{esc(self.app_label(app, lang))}</a></li>'
             for app in ("codes", "calendar", "feed"))
-        # 062-B: 가이드가 있는 게임만, 독립 허브(실버 팰리스) 포함해 글 수 순으로.
-        counts: dict[str, int] = {}
-        for guide in self.guides:
-            slug = self.guide_game_slug(guide)
-            if slug:
-                counts[slug] = counts.get(slug, 0) + 1
-        entries = []
-        for slug, count in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0])):
-            if slug in EXTRA_APPS:
-                href, label = self.extra_app_href(slug), self.app_label(slug, lang)
-            else:
-                game = self.by_slug[slug]
-                href, label = self.url(lang, game, "home"), game.title(lang)
-            entries.append(f'<li><a href="{href}">{esc(label)}</a><span>{count}</span></li>')
         by_game = "".join(entries)
         # 063-A: 검색으로 처음 온 방문자용 짧은 FAQ(화면=JSON-LD 같은 문장).
         faq_rows = "".join(
@@ -4223,27 +4282,43 @@ class Site:
             f'<p class="prerender-summary-text">{esc(item["a"])}</p></details>'
             for item in self.guide_index_faq(lang))
         return f"""
-<section class="hero hero--hub">
+<section class="hero hero--hub guides-hero">
   <div class="wrap">
     <p class="eyebrow">{esc(self.P.get('guides.kicker', lang))}</p>
-    <h1><span class="h1-name">{esc(self.P.get('guides.title', lang))}</span><span class="h1-line">{esc(self.P.get('guides.sub', lang))}</span></h1>
-    <ul class="guide-stats">{by_game}</ul>
-    <ul class="guide-stats">{tool_links}</ul>
+    <h1><span class="h1-name">{esc(self.P.get('guides.title', lang))}</span> <span class="h1-line">{esc(self.P.get('guides.sub', lang))}</span></h1>
+    <div class="guide-filter" role="group" data-guide-filter-bar aria-label="{esc(filter_label)}">{''.join(chips)}</div>
   </div>
 </section>
 
-<section class="section">
+<section class="section guides-index">
   <div class="wrap">
-    <div class="guide-grid">{cards}
+    <div class="guide-groups" data-guide-groups>{groups_html}
     </div>
     {empty}
+    <section class="guide-section guide-index-links">
+      <h2>{esc(self.P.get('seo.related.title', lang))}</h2>
+      <ul class="guide-stats">{by_game}</ul>
+      <ul class="guide-stats">{tool_links}</ul>
+    </section>
     <section class="guide-section guide-faq" id="faq">
       <h2>{esc(self.P.get('guides.faq', lang))}</h2>
       {faq_rows}
     </section>
   </div>
 </section>
-"""
+<script>
+(function () {{
+  var bar = document.querySelector('[data-guide-filter-bar]');
+  if (!bar) return;
+  var btns = Array.prototype.slice.call(bar.querySelectorAll('[data-guide-filter]'));
+  var groups = Array.prototype.slice.call(document.querySelectorAll('[data-guide-group]'));
+  function apply(key) {{
+    btns.forEach(function (b) {{ b.setAttribute('aria-pressed', b.getAttribute('data-guide-filter') === key ? 'true' : 'false'); }});
+    groups.forEach(function (g) {{ g.hidden = !(key === 'all' || g.getAttribute('data-guide-group') === key); }});
+  }}
+  btns.forEach(function (b) {{ b.addEventListener('click', function () {{ apply(b.getAttribute('data-guide-filter')); }}); }});
+}})();
+</script>"""
 
     def guide_body(self, guide: Guide, lang: str) -> str:
         game = self.by_slug.get(guide.game) if guide.game else None

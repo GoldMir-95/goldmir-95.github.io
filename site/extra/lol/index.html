@@ -1442,6 +1442,56 @@
     #view-solo .b070-solo{margin-inline:12px}
     #view-solo .srow .solo-detail{display:none}
   }
+
+  /* ==========================================================================
+     087-B 증바람 허브 대수술 — 2차 빠른이동 바 제거 · 패치 중복 정리 · 필터벽 압축
+     · 073-B/068-D/052-A 규칙은 그대로 두고 위에 덧씌워 특이도로 이깁니다.
+     · 글자 하한 11.5px · 터치 타깃 44px 유지.
+     ========================================================================== */
+  /* 상단 정리: 패치·모드 표기는 히어로 eyebrow 한 곳만. 알약 테두리 없이 조용한 라벨로. */
+  html[data-nxs-game="lol"] #hero-eyebrow {
+    display: inline-block; padding: 0; border: 0; border-radius: 0; background: none;
+    font-size: 12px; font-weight: 800; letter-spacing: .08em;
+  }
+  /* 필터 줄 묶음 — 데스크톱에서는 기존 filter-bar 자식처럼 펼쳐 둡니다(display:contents). */
+  html[data-nxs-game="lol"] .filter-bar .filter-scroll,
+  html[data-nxs-game="lol"] .filter-bar .filter-meta { display: contents; }
+
+  @media (max-width: 760px) {
+    /* 히어로 여백 축소 — 첫 카드가 빨리 보이도록 */
+    html[data-nxs-game="lol"] .strip-inner { padding: 10px 0 8px; }
+    html[data-nxs-game="lol"] #hero-title { margin-top: 6px; }
+    html[data-nxs-game="lol"] #hero-lede { margin-top: 6px; }
+    html[data-nxs-game="lol"] #hero-note { margin-top: 4px; }
+    html[data-nxs-game="lol"] .nx-layout { padding-top: 10px; }
+
+    /* 068-D 흐름 스텝: 세로 카드 3장 → 한 줄 가로 스크롤 (기능·id 그대로) */
+    html[data-nxs-game="lol"] .d068-steps {
+      flex-wrap: nowrap; gap: 6px; padding: 8px 12px;
+      overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    }
+    html[data-nxs-game="lol"] .d068-steps::-webkit-scrollbar { display: none; }
+    html[data-nxs-game="lol"] .d068-step { flex: 0 0 auto; gap: 7px; padding: 6px 10px; }
+    html[data-nxs-game="lol"] .d068-step small { white-space: nowrap; }
+
+    /* 필터벽: 5줄 알약 → 칩 1줄 가로 스크롤 + 카운트·초기화 한 줄 */
+    html[data-nxs-game="lol"] .filter-bar {
+      display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center;
+      gap: 4px 8px; padding: 6px 12px;
+    }
+    html[data-nxs-game="lol"] .filter-bar .filter-scroll {
+      grid-column: 1 / -1; display: flex; flex-wrap: nowrap; align-items: center; gap: 5px;
+      min-width: 0; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+      padding-bottom: 2px;
+    }
+    html[data-nxs-game="lol"] .filter-bar .filter-scroll::-webkit-scrollbar { display: none; }
+    html[data-nxs-game="lol"] .filter-bar .chips { flex: none; flex-wrap: nowrap; gap: 5px; }
+    html[data-nxs-game="lol"] .filter-bar .chip { flex: none; white-space: nowrap; }
+    html[data-nxs-game="lol"] .filter-bar .sort-chips { margin-left: 0; }
+    html[data-nxs-game="lol"] .filter-bar .filter-meta { display: contents; }
+    html[data-nxs-game="lol"] .filter-bar .filter-count { grid-column: 1; min-width: 0; align-self: center; }
+    html[data-nxs-game="lol"] .filter-bar .filter-reset { grid-column: 2; justify-self: end; margin-left: 0; }
+  }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -1460,7 +1510,6 @@
     </a>
     {{NAV}}
     <div class="nx-utils">
-      <span class="nx-chip nx-chip--data" id="hero-mode-chip">증바람 · 패치 26.24</span>
       <button type="button" class="nx-chip" id="report-btn" onclick="openReport()" aria-label="현재 화면 정보로 오류 제보">오류 제보</button>
       <button type="button" class="nx-icon-btn nx-nav-toggle" data-nx-nav-toggle
               aria-expanded="false" aria-controls="nx-games" aria-label="메뉴"><span aria-hidden="true"></span></button>
@@ -1486,7 +1535,7 @@
 <section class="strip">
   <div class="nx-shell strip-inner">
     <div>
-      <p class="eyebrow" id="hero-eyebrow">리그 오브 레전드 · 증바람 ARAM MAYHEM · 26.24</p>
+      <p class="eyebrow" id="hero-eyebrow">증바람 ARAM MAYHEM · 패치 26.24</p>
       <h1 id="hero-title">챔피언 <em>티어 · 빌드 · 카운터</em></h1>
       <p class="lede" id="hero-lede">챔피언 고르고 → 추천 빌드·증강 확인 → 팀 조합·리롤 판단까지, 증바람 한 판 준비를 이 화면에서 끝내세요.</p>
       <details class="nx-intro-more" id="hero-note">
@@ -1502,24 +1551,10 @@
   <main class="content" id="main">
     <section class="view" id="view-mayhem" role="tabpanel" aria-labelledby="tab-mayhem">
 
-      <!-- 073-B 섹션 빠른 이동: 긴 증바람 탭을 채널처럼 바로 점프 (기존 앵커 재사용) -->
-      <nav class="b073-nav" data-073b="quick-nav" aria-label="증바람 섹션 빠른 이동">
-        <span>빠른 이동</span>
-        <button type="button" onclick="d068Jump('d068-anchor-pick')">챔피언 선택</button>
-        <button type="button" onclick="d068Jump('d068-anchor-build')">빌드 · 증강</button>
-        <button type="button" onclick="d068Jump('b073-anchor-tier')">티어표</button>
-        <button type="button" onclick="c074Jump('team')">팀 · 리롤</button>
-        <button type="button" onclick="c074Jump('counter')">카운터 픽</button>
-        <button type="button" onclick="c074Jump('ally')">아군 추천</button>
-        <button type="button" onclick="c074Jump('flex')">역할 유연</button>
-        <button type="button" onclick="d068Jump('b074-anchor-all')">전체 챔피언</button>
-        <button type="button" onclick="d068Jump('b073-anchor-situational')">상황템</button>
-        <button type="button" onclick="d068Jump('b073-anchor-core')">핵심템 역찾기</button>
-        <a href="{{BASE}}/tft/">롤토체스 덱 보기 →</a>
-      </nav>
-
+      <!-- 087-B: 2차 빠른이동 바(nav.b073-nav) 제거 — 상단 nx-tabbar와 겹치던 2중 탭 해소.
+           바로가기는 아래 3단계 흐름(d068-steps)이 맡고, 나머지 섹션은 스크롤·팀 카드와 함께 이어집니다. -->
       <!-- 068-D 첫 화면 핵심 흐름: 선택 → 빌드·증강 → 팀·리롤 -->
-      <div class="card" data-068d="flow">
+      <div class="card" data-068d="flow" data-073b="quick-nav">
         <div class="d068-steps" role="group" aria-label="증바람 한 판 준비 순서">
           <button type="button" class="d068-step" id="d068-step-pick" onclick="d068Jump('d068-anchor-pick')"><em>1</em><span><b>챔피언 선택</b><small id="d068-step-pick-sub">아래 카드에서 고르세요</small></span></button>
           <button type="button" class="d068-step" id="d068-step-build" onclick="d068Jump('d068-anchor-build')"><em>2</em><span><b>추천 빌드 · 증강 3택</b><small id="d068-step-build-sub">챔피언을 고르면 열립니다</small></span></button>
@@ -1534,7 +1569,7 @@
           <span class="hint hide-sm">상세 추천 카드=비교기 담기 · 아래 전체 목록=상세 보기</span>
         </div>
         <div class="cp-bar">
-          <p class="cp-sum">상세 추천 <b id="kpi-champs">24</b>명 · 전체 <b id="kpi-all">—</b>명 · 증강 <b id="kpi-augs">83</b>종 · 패치 <b>26.24</b></p>
+          <p class="cp-sum">상세 추천 <b id="kpi-champs">24</b>명 · 전체 <b id="kpi-all">—</b>명 · 증강 <b id="kpi-augs">83</b>종</p>
           <div class="combo cp-search">
             <input id="champ-q" type="text" role="combobox" aria-expanded="false" aria-controls="champ-list"
                    aria-autocomplete="list" aria-label="챔피언 검색" autocomplete="off"
@@ -1546,11 +1581,16 @@
         </div>
         <div class="b069-favstrip" id="b069-fav-strip" data-069b="fav-strip" aria-label="즐겨찾기·최근 본 챔피언 빠른 선택"></div>
         <div class="filter-bar" role="group" aria-label="챔피언 역할군·티어 필터">
-          <div class="chips" id="role-filters" role="group" aria-label="역할군 필터 — 증바람 역할 기준"></div>
-          <div class="chips" id="tier-filters" role="group" aria-label="티어 필터"></div>
-          <div class="chips sort-chips" id="sort-chips" role="group" aria-label="챔피언 정렬"></div>
-          <span class="filter-count" id="filter-count" role="status" aria-live="polite"></span>
-          <button type="button" class="btn btn-mini filter-reset" id="filter-reset" onclick="resetFilters()" hidden>필터 초기화</button>
+          <!-- 087-B: 필터 알약 벽(5줄) → 모바일 1줄 가로 스크롤. 칩 3묶음을 한 스크롤 줄로 묶습니다. -->
+          <div class="filter-scroll">
+            <div class="chips" id="role-filters" role="group" aria-label="역할군 필터 — 증바람 역할 기준"></div>
+            <div class="chips" id="tier-filters" role="group" aria-label="티어 필터"></div>
+            <div class="chips sort-chips" id="sort-chips" role="group" aria-label="챔피언 정렬"></div>
+          </div>
+          <div class="filter-meta">
+            <span class="filter-count" id="filter-count" role="status" aria-live="polite"></span>
+            <button type="button" class="btn btn-mini filter-reset" id="filter-reset" onclick="resetFilters()" hidden>필터 초기화</button>
+          </div>
         </div>
         <ul class="champ-grid" id="champ-grid" aria-label="증바람 챔피언 목록 — 초상화를 누르면 비교기에 담깁니다"></ul>
         <p class="item-live" id="cp-item-live" role="status" aria-live="polite"></p>
@@ -2057,6 +2097,7 @@
     </div>
     <ul class="foot-links">
       <li><a href="{{BASE}}/">NEXA 홈</a></li>
+      <li><a href="{{BASE}}/tft/">롤토체스 덱 보기</a></li>
       <li><a href="{{BASE}}/silver-palace/">실버 팰리스</a></li>
       <li><a href="{{BASE}}/pokemon/">포켓몬 챔피언스</a></li>
       <li><a href="{{BASE}}/ko/gta-6/">GTA 6</a></li>
@@ -5043,35 +5084,35 @@
 
   /* 074-A 탭별 헤더: 제목·부제·배지가 현재 모드를 따라간다 (증바람 헤더가 다른 탭에 남지 않게) */
   var TAB_HERO = {
-    mayhem: { chip: '증바람 · 패치 ' + PATCH, eyebrow: '리그 오브 레전드 · 증바람 ARAM MAYHEM · ' + PATCH,
+    mayhem: { chip: '증바람 · 패치 ' + PATCH, eyebrow: '증바람 ARAM MAYHEM · 패치 ' + PATCH,
       title: '챔피언 <em>티어 · 빌드 · 카운터</em>',
       lede: '챔피언 고르고 → 추천 빌드·증강 확인 → 팀 조합·리롤 판단까지, 증바람 한 판 준비를 이 화면에서 끝내세요.',
       noteSummary: '점수·티어는 NEXA 에디터 평가 · 공식 승률 아님 — 자세히',
       noteBody: '역할·티어로 챔피언을 좁히고, 행을 눌러 빌드·추천 룬·카운터를 확인하세요. 게임에 뜬 증강 3개를 넣으면 추천 순위와 이유가 바로 나옵니다.',
       docTitle: null },
-    solo: { chip: '협곡 · 패치 ' + PATCH, eyebrow: '리그 오브 레전드 · 협곡 솔로 랭크 · ' + PATCH,
+    solo: { chip: '협곡 · 패치 ' + PATCH, eyebrow: '협곡 솔로 랭크 · 패치 ' + PATCH,
       title: '협곡 <em>솔로 랭크 추천</em>',
       lede: '탑·정글·미드·원딜·서폿, 포지션별 추천 챔피언을 한눈에 보세요. 탑은 실측 표, 그 외 포지션은 NEXA 편집 추천 티어로 구분해 보여줍니다.',
       noteSummary: '탑 실측 · 그 외 포지션은 편집 추천 — 자세히',
       noteBody: '탑 표의 종합 점수·승률·픽률·밴율은 실측 집계 기준이고, 다른 포지션 티어는 NEXA 편집 추천입니다. 카운터·한줄 팁도 NEXA 편집입니다.',
       docTitle: '협곡 솔로 랭크 포지션별 추천 | 리그 오브 레전드 ' + PATCH + ' | NEXA' },
-    roster: { chip: '전체 챔피언 · 패치 ' + PATCH, eyebrow: '리그 오브 레전드 · 전체 챔피언 도감 · ' + PATCH,
+    roster: { chip: '전체 챔피언 · 패치 ' + PATCH, eyebrow: '전체 챔피언 도감 · 패치 ' + PATCH,
       title: '전체 챔피언 <em>도감</em>',
       lede: '챔피언을 누르면 스킬·스탯과 난이도·공격·방어·마법 지표를 볼 수 있습니다.',
       noteSummary: null, noteBody: null,
       docTitle: '전체 챔피언 도감 | 리그 오브 레전드 ' + PATCH + ' | NEXA' },
-    augments: { chip: '증강 도감 · 패치 ' + PATCH, eyebrow: '리그 오브 레전드 · 증바람 증강 도감 · ' + PATCH,
+    augments: { chip: '증강 도감 · 패치 ' + PATCH, eyebrow: '증바람 증강 도감 · 패치 ' + PATCH,
       title: '증강 <em>도감</em>',
       lede: '증바람 증강의 등급·효과·픽률을 한눈에 보고, 내 챔피언과 잘 맞는 증강을 찾으세요.',
       noteSummary: '등급·효과·픽률 출처 — 자세히',
       noteBody: '등급·효과·픽률은 증바GG 한국 서버 표기와 ARAM Mayhem ' + PATCH + '를 대조한 값입니다. 챔피언별 추천 점수는 NEXA 편집 값이며 실경기 표본이 아닙니다.',
       docTitle: '증바람 증강 도감 | 리그 오브 레전드 ' + PATCH + ' | NEXA' },
-    lck: { chip: 'LCK 2026', eyebrow: '리그 오브 레전드 · LCK 2026',
+    lck: { chip: 'LCK 2026', eyebrow: 'LCK 2026',
       title: 'LCK <em>2026 순위</em>',
       lede: '플레이오프 순위와 공식 일정 링크를 모았습니다.',
       noteSummary: null, noteBody: null,
       docTitle: 'LCK 2026 순위 | 리그 오브 레전드 | NEXA' },
-    guide: { chip: '초보 가이드', eyebrow: '리그 오브 레전드 · 초보 가이드',
+    guide: { chip: '초보 가이드', eyebrow: '초보 가이드',
       title: '초보 가이드 <em>시작 순서</em>',
       lede: '처음 시작하는 순서와 자주 하는 실수 점검을 짧게 정리했습니다.',
       noteSummary: null, noteBody: null,
