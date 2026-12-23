@@ -186,6 +186,33 @@ EXTRA_REQUIRED_META = {
     "og:title": r'<meta property="og:title"',
 }
 
+# 089: 애드센스 운영 호스트 가드
+ADSENSE_GUARD_TOKEN = "location.hostname==='goldmir-95.github.io'"
+ADSENSE_META_RE = re.compile(r'<meta name="google-adsense-account" content="([^"]+)"\s*/?>')
+
+
+def check_adsense_host_guard() -> None:
+    """089: 모든 빌드 HTML에서 애드센스 스크립트는 운영 호스트 가드 로더 안에만 있고,
+    소유권 확인 메타(google-adsense-account)는 정적으로 남아 있는지 확인합니다."""
+    ads = CONFIG.get("adsense") or {}
+    ads_client = (ads.get("client") or "").strip()
+    ads_enabled = bool(ads.get("enabled")) and bool(ads_client)
+    for path in sorted(DIST.rglob("*.html")):
+        rel = path.relative_to(DIST).as_posix()
+        raw = read(path)
+        if re.search(r'<script\b[^>]*\bsrc=["\'][^"\']*pagead2\.googlesyndication\.com', raw):
+            errors.append(f"{rel}: AdSense 스크립트를 정적 <script src> 로 직접 불러옴 — 운영 호스트 가드 로더만 허용 (089)")
+        for block in re.findall(r"<script\b[^>]*>(.*?)</script>", raw, re.S):
+            if "adsbygoogle.js" in block and ADSENSE_GUARD_TOKEN not in block:
+                errors.append(f"{rel}: AdSense 로더에 운영 호스트 가드(location.hostname)가 없음 (089)")
+        if "adsbygoogle.js" in raw:
+            meta = ADSENSE_META_RE.search(raw)
+            if not meta or (ads_client and meta.group(1) != ads_client):
+                errors.append(f"{rel}: google-adsense-account 메타가 없거나 값이 다름 (089)")
+        elif ads_enabled and "location.replace(" not in raw and rel not in ("404.html", "index.html") \
+                and raw.lstrip().lower().startswith("<!doctype"):
+            errors.append(f"{rel}: 애드센스 로더가 없는 페이지 (089)")
+
 
 def check_extra_apps(site: "builder.Site") -> None:
     """site/extra/ 로 복사되는 독립 허브 앱 — 공통 틀을 안 쓰므로 별도 규칙으로 점검합니다."""
@@ -244,6 +271,15 @@ def check_extra_apps(site: "builder.Site") -> None:
             errors.append(f"{rel}: JSON-LD 없음")
         if ads_enabled and f'pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={ads_client}' not in raw:
             errors.append(f"{rel}: 애드센스 스크립트({ads_client})가 없음")
+        if ads_enabled:
+            loader_ok = any(
+                "adsbygoogle.js" in block and ADSENSE_GUARD_TOKEN in block
+                for block in re.findall(r"<script\b[^>]*>(.*?)</script>", raw, re.S)
+            )
+            if not loader_ok:
+                errors.append(f"{rel}: 애드센스 운영 호스트 가드 로더({ads_client})가 없음 (089)")
+            if not ADSENSE_META_RE.search(raw):
+                errors.append(f"{rel}: google-adsense-account 메타 없음 (089)")
         # 같은 도메인의 다른 허브로 가는 링크가 실제로 있는지
         if f'href="{app["url"]}"' not in raw:
             errors.append(f"{rel}: 자기 자신으로 가는 허브 링크 없음")
@@ -1481,6 +1517,7 @@ def main() -> int:
 
     check_expected(site, pages)
     check_extra_apps(site)
+    check_adsense_host_guard()
     check_prerender(site)
     check_hub_snapshots()
     check_hub(site)

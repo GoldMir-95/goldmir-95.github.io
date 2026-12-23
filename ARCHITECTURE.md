@@ -24,6 +24,8 @@ site/extra/<slug>/index.html ─┘
   (`credentials: "same-origin"`). 그 외 네트워크 코드는 없습니다.
 - 외부 스크립트는 3종: AdSense(`pagead2.googlesyndication.com`), giscus iframe(`giscus.app`),
   그리고 `config.json` 에 ID를 넣었을 때만 GA4/Cloudflare. 현재 GA4는 비어 있음.
+  AdSense `adsbygoogle.js` 는 **운영 호스트(`goldmir-95.github.io`)에서만** `location.hostname` 가드를 둔 인라인 로더가 `<head>`에 주입합니다(089) — 로컬 미리보기(`127.0.0.1`·`localhost`·`[::1]`·`file:`)에서는 요청이 0건입니다.
+  소유권 확인용 `<meta name="google-adsense-account" content="ca-pub-...">` 와 `ads.txt` 는 호스트와 무관하게 정적으로 남습니다.
 
 ## 2. 빌드 순서 (`main()`)
 
