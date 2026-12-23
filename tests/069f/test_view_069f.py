@@ -38,7 +38,7 @@ check("cal tab count = total", 'document.getElementById("tab-n-list").textConten
 
 # feed
 for m in ['id="feed-density"', 'data-feed-density="compact"', "nexa:feed:density:v1",
-          "function setFeedDensity", "function restoreDensity", "fd-more-lines", "줄 더 · 자세히 보기에서 확인",
+          "function setFeedDensity", "function restoreDensity", "fd-more-lines", "줄 더 보기 ▾",
           ".fd-groups.is-compact .fd-changes li:nth-child(n+2)"]:
     check(f"feed {m}", m in FEED)
 check("feed compact keeps source/read", ".fd-groups.is-compact .srcs" not in FEED and ".fd-groups.is-compact .fd-read-btn" not in FEED)

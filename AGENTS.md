@@ -3,7 +3,7 @@
 이 저장소는 **여러 AI(Pickle, Gemini/Antigravity, ChatGPT 등)가 번갈아 작업**합니다.
 아래 규칙은 "누가 작업해도 사이트가 깨지지 않게" 하기 위한 최소 계약입니다. 위반하면 대개 라이브가 깨집니다.
 
-작업 순서: **이 문서(`AGENTS.md`) → [HANDOFF.md](HANDOFF.md) → [FILE_MAP.md](FILE_MAP.md) → (필요하면) [ARCHITECTURE.md](ARCHITECTURE.md)·[DESIGN.md](DESIGN.md) → [BUGS.md](BUGS.md)**
+작업 순서: **이 문서(`AGENTS.md`) → [HANDOFF.md](HANDOFF.md) → [FILE_MAP.md](FILE_MAP.md) → (필요하면) [ARCHITECTURE.md](ARCHITECTURE.md)·[DESIGN.md](DESIGN.md)·[docs/UX-STANDARDS.md](docs/UX-STANDARDS.md) → [BUGS.md](BUGS.md)**
 
 ---
 
@@ -59,6 +59,7 @@ python3 tests/verify_images.py          # → 이미지 레지스트리·외부 
 - 두 폭: **390×844**(또는 360·375) · **1280**. 판정: `document.scrollWidth === document.clientWidth`.
 - 콘솔 에러 0, 이미지 깨짐 0, 캐시버스터 `?v=<배포커밋>` 로 확인.
 - 표는 페이지 오버플로 0이면 되고, 표 **내부** 가로 스크롤은 허용(설계).
+- 배지 1줄(`D-8` 등 분할 금지)·필터 바 2줄 상한·첫 화면 데이터 노출·열 겹침 0px 기준은 [docs/UX-STANDARDS.md](docs/UX-STANDARDS.md) 및 `python3 tests/verify_ux_standards.py` 로 검증한다.
 
 ## 4. 브랜치·배포·자동화
 
