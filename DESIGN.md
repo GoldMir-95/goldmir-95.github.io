@@ -1,48 +1,60 @@
 # DESIGN.md — 시각·레이아웃 규칙
 
-화면 규칙의 **단일 출처**는 두 CSS 파일과 허브 HTML입니다. 새 화면을 만들 때 여기 적힌 순서·토큰·폭을 지키면
+화면 규칙의 **단일 출처**는 `nexa-chrome.css` 맨 위 통합 토큰 블록(`--nx-*`, 076-A)입니다.
+이 파일만 base.html 페이지와 독립 허브 14종이 모두 로드하므로 토큰은 여기에만 정의하고,
+`style.css`·`nexa-home-dark.css`·허브 인라인 `<style>`은 소비하거나 별칭(`--bg`·`--panel` 등)만 둡니다. 새 화면을 만들 때 여기 적힌 순서·토큰·폭을 지키면
 헤더·탭·카드가 페이지마다 달라지지 않습니다. (수치는 실제 CSS/`build.py` 값)
 
 | 파일 | 역할 |
 |---|---|
-| `site/static/css/style.css` (77.8KB) | 테마 토큰(`:root`), 본문·카드·표·가이드 등 페이지 스타일 |
-| `site/static/css/nexa-chrome.css` (32.4KB) | **공통 셸** — 헤더·게임 스위처·서브탭·2컬럼 골격·댓글. base.html 페이지와 14개 허브가 같은 파일을 `<link>` |
-| `site/static/css/nexa-image-system.css` (6.0KB) | **공통 이미지 시스템(NXS)** — 자체 제작 초상(`.nxs`)·미디어 박스(`.nxs-media`)·커버 슬롯 대체 타일(`[data-cover-slot]`, `.cover-fallback`). 전 페이지 공통 로드(JS는 홈·허브에서만) |
+| `site/static/css/nexa-chrome.css` | **통합 토큰(`--nx-*`) 단일 출처** + 공통 셸(헤더·게임 스위처·서브탭·2컬럼 골격·댓글). base.html 페이지와 14개 허브가 같은 파일을 `<link>` |
+| `site/static/css/style.css` | base.html 페이지 본문·카드·표·가이드 스타일. 다크/라이트 별칭 토큰은 `--nx-*`와 같은 값 유지 |
+| `site/static/css/nexa-home-dark.css` | 홈 전용 다크 고정 레이아웃. 색은 하드코딩하지 않고 `--nx-*` 참조 |
+| `site/static/css/nexa-oneflow.css` | calendar·feed·MY 공용 한 화면 흐름 |
+| `site/static/css/nexa-image-system.css` | **공통 이미지 시스템(NXS)** — 자체 제작 초상(`.nxs`)·미디어 박스(`.nxs-media`)·커버 슬롯 대체 타일(`[data-cover-slot]`, `.cover-fallback`). 전 페이지 공통 로드(JS는 홈·허브에서만) |
 
 ---
 
 ## 1. 테마 토큰
 
-### 1-1. 다크 기본값 (`style.css` `:root`)
+### 1-1. 통합 토큰 (`nexa-chrome.css` `:root` = 다크, `html[data-theme="light"]` = 라이트)
 
-| 토큰 | 값 | 쓰임 |
-|---|---|---|
-| `--bg` | `#08090f` | 페이지 바탕(방사형 그라데이션 2겹 + 세로 그라데이션) |
-| `--bg-soft` / `--surface` / `--surface-2` / `--surface-3` | `#0d0f17` / `#12141d` / `#171a26` / `#1e2231` | 패널 단계 |
-| `--border` / `--border-strong` | `rgba(255,255,255,.08)` / `.16` | 구분선 |
-| `--text` / `--muted` / `--muted-2` | `#e9edf7` / `#98a1b6` / `#6f7891` | 본문·보조·약한 글자 |
-| `--accent` | `#ff2e63` (기본) → **페이지마다 덮어씀** | 강조색 |
-| 보조색 | `--cyan #4cc9f0` · `--gold #ffd166` · `--green #34d399` · `--violet #a78bfa` | 배지·상태 |
-| `--radius` / `--radius-sm` | `16px` / `10px` | 카드 라운드 |
-| `--font` | Pretendard → 시스템 폰트(Apple SD Gothic Neo·Noto Sans KR/TC·Microsoft YaHei) | 한·영·번체 공통 |
+색은 다크/라이트 쌍으로만 바꿉니다. 컴포넌트에 hex를 직접 쓰지 말고 토큰을 참조하세요
+(게임별 `--accent` 덮어쓰기와 표지 위 오버레이처럼 테마와 무관한 경우만 예외).
 
-`style.css` 는 공통 셸이 쓰는 **별칭**도 함께 정의합니다: `--panel`, `--line`, `--text-2`, `--gold`, `--gold-2`,
-`--gold-soft`, `--gold-line`. 허브는 이 별칭만 쓰면 본체와 같은 색 계열을 유지합니다.
+| 토큰 | 다크 | 라이트 | 쓰임 |
+|---|---|---|---|
+| `--nx-bg` | `#0b0d12` | `#f7f8fa` | 페이지 바탕. **`theme-color` 메타·manifest와 같은 값** |
+| `--nx-bg-soft` | `#0e1119` | `#eef0f4` | 바탕 보조 |
+| `--nx-surface` / `-2` / `-3` | `#131722` / `#171c29` / `#1d2334` | `#ffffff` / `#f4f6f9` / `#e8ecf2` | 패널 단계 |
+| `--nx-border` / `-strong` | `rgba(255,255,255,.08)` / `.16` | `rgba(15,23,42,.08)` / `.16` | 구분선 |
+| `--nx-border-solid` / `-strong-solid` | `#22283a` / `#2c3450` | `#dde3ec` / `#c3ccd9` | 불투명 보더(홈 카드 등) |
+| `--nx-text` / `--nx-muted` / `--nx-muted-2` | `#f1f5f9` / `#94a3b8` / `#8a95ad` | `#1a2233` / `#55606e` / `#5f6b7a` | 본문·보조·약한 글자(전부 바탕 대비 4.5:1 이상) |
+| `--nx-accent` | `#ff2e63` | `#c9184a` | 기본 강조색. 게임 페이지는 `--accent`를 페이지마다 덮어씀 |
+| `--nx-ok` / `--nx-info` / `--nx-warn` / `--nx-violet` / `--nx-danger` | `#34d399` / `#4cc9f0` / `#ffd166` / `#a78bfa` / `#ff6b8a` | `#047857` / `#0369a1` / `#92400e` / `#7c3aed` / `#be123c` | 의미색. 각각 `-soft` 틴트 쌍 보유 |
 
-### 1-2. 공통 셸 토큰 (`nexa-chrome.css` `:root`)
+`style.css`의 `--bg`·`--surface`·`--text`·`--muted` 등과 셸 별칭(`--panel`·`--line`·`--text-2`·`--gold` 계열)은
+위 값과 동일하게 유지하는 별칭입니다. 값을 바꿀 때는 토큰 블록과 별칭을 함께 바꿉니다.
+
+### 1-2. 레이아웃·타이포·여백·반경 토큰
 
 | 토큰 | 값 | 의미 |
 |---|---|---|
-| `--nx-shell` | `1180px` | 본문·헤더 최대 폭 |
-| `--nx-gutter` | `36px` | 좌우 여백(≤640px 는 `24px`) |
-| `--nx-header-h` | `64px` | 상단 바 높이 |
-| `--nx-tabbar-h` | `46px` | 서브탭 바 높이 |
-| `--nx-rail` | `340px` | 오른쪽 고정 패널 폭 |
-| `--nx-gap` | `16px` | 컬럼·카드 간격 |
-| `--nx-radius` / `-sm` | `14px` / `10px` | 셸 카드 라운드 |
+| `--nx-shell` / `--nx-gutter` | `1200px` / `36px`(≤640px `24px`) | 본문·헤더 최대 폭·좌우 여백 |
+| `--nx-header-h` / `--nx-tabbar-h` / `--nx-rail` | `64px`(홈 슬림 헤더만 `56px`) / `46px` / `340px` | 상단 바·서브탭·오른쪽 패널 |
+| `--nx-gap` | `20px` | 컬럼·카드 간격 |
+| `--nx-touch` | `44px` | **최소 터치 영역**(버튼·칩·탭 `min-height`) |
+| `--nx-radius-xs` / `-sm` / (기본) / `-lg` / `-pill` | `6px` / `12px` / `16px` / `20px` / `999px` | 반경 단계 |
+| `--nx-space-1…10` | `4·8·12·16·20·24·32·40px` | 여백(4px 배수만 사용) |
+| `--nx-text-xs` / `-sm` / `-md` / `-base` / `-lg` / `-xl` | `11.5` / `12.5` / `13.5` / `16` / `18` / `22px` | 글자 크기 단계 |
+| `--nx-leading-tight` / (기본) / `-loose` | `1.24` / `1.6` / `1.7` | 행간 |
+| `--nx-weight-normal` / `-semibold` / `-bold` / `-extrabold` | `400` / `600` / `700` / `800` | 굵기 |
+| `--nx-font` / `--nx-mono` | Pretendard→시스템 / ui-monospace 계열 | 한·영·번체 공통 |
+| `--nx-badge-font` / `-pad` / `-radius` | `11.5px` / `2px 9px` / pill | 배지 공통 치수(1-5) |
+| `--nx-focus-ring` | `2px solid var(--nx-accent)` | 키보드 포커스 |
 
-허브별로 바뀌는 것은 `--bg`·`--panel`·`--line`·`--gold` 계열과 `--accent` **뿐**입니다.
-헤더 높이·스위처 순서·서브탭 위치·2컬럼 골격·카드 라운드는 이 파일에서 한 번만 정합니다.
+허브별로 바뀌는 것은 게임 틴트 별칭(`--bg`·`--panel`·`--line`·`--gold` 계열)과 `--accent` **뿐**입니다.
+헤더 높이·스위처 순서·서브탭 위치·2컬럼 골격·카드 라운드는 토큰으로 한 번만 정합니다.
 
 ### 1-3. 게임별 강조색 (`build.py` `EXTRA_APPS`)
 
@@ -59,16 +71,32 @@
 
 문자 마크(`mark`)는 표지 이미지가 없을 때의 대체 타일입니다(`S`, `L`, `P`, `TF`, `AR`, `W`, `G`, `SR`, `M`, `S2`, `RC`, `CAL`, `MY`, `FD`).
 
-### 1-4. 라이트 테마
+### 1-4. 다크/라이트 기본값과 `theme-color` 동기화
 
-- **base.html 페이지**는 다크 기본 + `html[data-theme="light"]` 오버라이드로 라이트 테마를 지원합니다(헤더 토글, `nexa:theme:v1` 저장 — `app.js`).
-- **독립 허브 14종은 전부 라이트 테마를 지원**합니다: `<html data-theme="dark">` 기본 + `html[data-theme="light"]`
-  오버라이드 + 헤더 토글 버튼. 선택은 허브별 `localStorage` 키에 남습니다
+- **홈(허브)**: 다크 고정. `data-theme="dark"` + `data-theme-fixed="dark"`, 토글 없음,
+  `theme-color` = `#0b0d12`(`--nx-bg` 다크), manifest `theme_color`/`background_color`도 같은 값(시작 화면이 홈).
+- **서브 페이지(base.html)**: 라이트 기본 + 헤더 토글로 다크 전환(`nexa:theme:v1` 저장, `app.js`).
+  초기 `theme-color` = `#f7f8fa`(`build.py`의 `THEME_COLOR` 플레이스홀더), 토글 시 `app.js`가
+  메타를 `#f7f8fa`↔`#0b0d12`로 함께 갱신합니다. 저장값이 다크면 로드 직후 메타도 다크로 바뀝니다.
+- **독립 허브 14종**: 라이트 기본(`data-theme="light"`) + 토글. 선택은 허브별 `localStorage` 키에 남습니다
   (`sp_theme`, `gi_theme`, `nexa:codes:theme`, `nexa:feed:theme`, `nexa:my:theme`, `nexa:cal:theme`, `nexa:tft:theme`,
   `nexa:lol:theme`, `nexa:pkm:theme`, `nexa:maple:theme`, `nexa:sts2:theme`, `nexa:arc:theme`).
-- 라이트 값은 허브 `<style>` 안에서 토큰을 다시 선언하는 방식입니다. **새 허브는 다크만 만들어도 되지만**,
-  라이트를 넣을 때는 `[data-theme="light"]` 블록에 토큰만 다시 선언하고 컴포넌트는 건드리지 마세요.
-- giscus는 `data-theme` 변경을 감시해 `postMessage` 로 위젯 테마를 따라가게 합니다(`COMMENTS_THEME_SCRIPT`).
+  허브 `theme-color`는 게임 틴트 라이트 값이라 다크 토글 시 메타 동기화가 아직 없습니다(후속 과제).
+- 새 화면은 `[data-theme="light"]` 블록에 **색 토큰만** 다시 선언하고 컴포넌트는 건드리지 마세요.
+- giscus는 `data-theme` 변경을 감시해 `postMessage`로 위젯 테마를 따라가게 합니다(`COMMENTS_THEME_SCRIPT`).
+
+### 1-5. 의미 배지 (공식·보도·확정·미발표)
+
+`.badge`(style.css)와 `.nx-tag`(nexa-chrome.css)는 같은 토큰·치수(`--nx-badge-*`)를 쓰는 한 계열입니다.
+의미는 색+테두리로 구분하고, 색만으로 구분하지 않도록 라벨 텍스트를 항상 함께 둡니다.
+
+| 의미 | 클래스 | 토큰 | 모양 |
+|---|---|---|---|
+| 공식·확정 | `.badge.official` `.badge.confirmed` `.badge.active` / `.nx-tag--official` `--confirmed` `--ok` | `--nx-ok` + `-soft` | 실선 |
+| 보도 | `.badge.reported` `.badge.info` / `.nx-tag--reported` `--info` | `--nx-info` + `-soft` | 실선 |
+| 미발표·미확인 | `.badge.unannounced` `.badge.unconfirmed` / `.nx-tag--unannounced` `--unconfirmed` `--mute` | `--nx-muted-2` | **점선·투명 배경** |
+| 예정·샘플·대기 | `.badge.upcoming` `.badge.sample` / `.nx-tag--upcoming` `--sample` `--wait` | `--nx-warn` + `-soft` | 실선 |
+| NPC 등 분류 | `.badge.npc` | `--nx-violet` + `-soft` | 실선 |
 
 ---
 
@@ -84,7 +112,7 @@
   각 열에 게임 링크 + "장르 전체 보기 →". 버튼 배지 숫자 = 등록 타이틀 수(18). ESC·바깥 클릭으로 닫힘.
 - 빠른 바로가기 4개는 `genres.json` 의 `nav_quick`(my·codes·calendar·feed) — 순서·아이콘을 여기서 바꿉니다.
 - 좁은 화면(≤1180px 근처)에서는 `.nx-nav-toggle` 햄버거 → 같은 트리를 드로어로 엽니다(장르는 아코디언).
-- 브랜드 영역 폭은 `244px` 고정 — 076 A안 「프리즘 넥서스」 가로 로고(28px, 테마별 `brand/nexa-logo-light.png`·`nexa-logo-dark.png`)를 쓰고 현재 페이지 제목은 말줄임. 좁은 폰(≤480px)에서는 심볼(N)만 잘라 보여 줍니다.
+- 브랜드 영역 폭은 `208px` 고정(글자 로고 대신 28px 심볼 `nexa-mark.svg`), 현재 페이지 제목은 말줄임.
 - 허브도 **같은 `nav()` 결과**를 `{{NAV}}` 로 받습니다. 허브에서 상단 마크업을 따로 만들지 마세요.
 
 ## 3. 홈(허브) 섹션 순서 (`Site.hub_body()`, 2차 점검 4장 권고 순서)
