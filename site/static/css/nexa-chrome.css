@@ -6,19 +6,92 @@
    전부 이 파일에서 한 번만 정합니다.
    ========================================================================== */
 
+/* 088-A 통합 디자인 토큰 — 단일 출처.
+   이 파일은 base.html 페이지와 독립 허브가 모두 로드하므로 --nx-* 토큰은 여기서만 정의합니다.
+   기본(:root)은 홈 다크 팔레트(#0b0d12 기준), html[data-theme="light"] 는 라이트 값입니다.
+   theme-color 메타도 같은 --nx-bg 값을 씁니다: 다크 #0b0d12 · 라이트 #f7f8fa.
+   독립 허브의 게임 틴트(--bg·--panel·--line·--gold)는 각 허브 <style> 의 페이지 토큰이 따로 덮어씁니다.
+   컴포넌트에 hex 를 직접 쓰지 말고, 테마와 무관한 --nx-* 토큰(의미색·배지)을 먼저 참조하세요. */
 :root {
-  --nx-shell: 1180px;      /* 본문·헤더 공통 최대 폭 */
+  color-scheme: dark;
+  /* 레이아웃 */
+  --nx-shell: 1200px;      /* 본문·헤더 공통 최대 폭 (홈 슬림 헤더는 1240px) */
   --nx-gutter: 36px;       /* 좌우 여백 */
-  --nx-header-h: 64px;     /* 상단 바 높이 */
+  --nx-header-h: 64px;     /* 상단 바 높이(홈 슬림 헤더만 56px) */
   --nx-tabbar-h: 46px;     /* 서브탭 바 높이 */
   --nx-rail: 340px;        /* 오른쪽 고정 패널 폭 */
-  --nx-gap: 16px;          /* 컬럼·카드 사이 간격 */
-  --nx-radius: 14px;
-  --nx-radius-sm: 10px;
+  --nx-gap: 20px;          /* 컬럼·카드 사이 간격 */
+  --nx-touch: 44px;        /* 최소 터치 영역 */
+  /* 반경 */
+  --nx-radius-xs: 6px;
+  --nx-radius-sm: 12px;
+  --nx-radius: 16px;
+  --nx-radius-lg: 20px;
+  --nx-radius-pill: 999px;
+  /* 여백(4px 배수) */
+  --nx-space-1: 4px;  --nx-space-2: 8px;  --nx-space-3: 12px; --nx-space-4: 16px;
+  --nx-space-5: 20px; --nx-space-6: 24px; --nx-space-8: 32px; --nx-space-10: 40px;
+  /* 타이포 */
+  --nx-font: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo",
+    "Noto Sans KR", "Noto Sans TC", "Hiragino Sans", "Microsoft YaHei", Roboto, sans-serif;
+  --nx-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  --nx-text-xs: 11.5px; --nx-text-sm: 12.5px; --nx-text-md: 13.5px;
+  --nx-text-base: 16px; --nx-text-lg: 18px; --nx-text-xl: 22px;
+  --nx-leading-tight: 1.24; --nx-leading: 1.6; --nx-leading-loose: 1.7;
+  --nx-weight-normal: 400; --nx-weight-semibold: 600;
+  --nx-weight-bold: 700; --nx-weight-extrabold: 800;
+  /* 색 — 다크(홈 다크 #0b0d12 기준) */
+  --nx-bg: #0b0d12;
+  --nx-bg-soft: #0e1119;
+  --nx-surface: #131722;
+  --nx-surface-2: #171c29;
+  --nx-surface-3: #1d2334;
+  --nx-border: rgba(255, 255, 255, 0.08);
+  --nx-border-strong: rgba(255, 255, 255, 0.16);
+  --nx-border-solid: #22283a;
+  --nx-border-strong-solid: #2c3450;
+  --nx-text: #f1f5f9;
+  --nx-muted: #94a3b8;
+  --nx-muted-2: #8a95ad;
+  --nx-accent: #ff2e63;
+  --nx-accent-soft: color-mix(in srgb, var(--nx-accent) 14%, transparent);
+  /* 의미색(배지·상태) — 공식/확정=ok · 보도=info · 미발표/미확인=mute(점선) · 예정/샘플=warn */
+  --nx-ok: #34d399;    --nx-ok-soft: rgba(52, 211, 153, 0.12);
+  --nx-info: #4cc9f0;  --nx-info-soft: rgba(76, 201, 240, 0.12);
+  --nx-warn: #ffd166;  --nx-warn-soft: rgba(255, 209, 102, 0.12);
+  --nx-violet: #a78bfa; --nx-violet-soft: rgba(167, 139, 250, 0.12);
+  --nx-danger: #ff6b8a; --nx-danger-soft: rgba(255, 46, 99, 0.14);
+  /* 배지 공통 치수 */
+  --nx-badge-font: var(--nx-text-xs);
+  --nx-badge-pad: 2px 9px;
+  --nx-badge-radius: var(--nx-radius-pill);
+  --nx-focus-ring: 2px solid var(--nx-accent);
 
   /* 페이지 쪽 토큰 이름이 달라도 같은 값을 쓰도록 맞춥니다. */
   --radius: var(--nx-radius);
   --radius-sm: var(--nx-radius-sm);
+}
+html[data-theme="light"] {
+  color-scheme: light;
+  --nx-bg: #f7f8fa;
+  --nx-bg-soft: #eef0f4;
+  --nx-surface: #ffffff;
+  --nx-surface-2: #f4f6f9;
+  --nx-surface-3: #e8ecf2;
+  --nx-border: rgba(15, 23, 42, 0.08);
+  --nx-border-strong: rgba(15, 23, 42, 0.16);
+  --nx-border-solid: #dde3ec;
+  --nx-border-strong-solid: #c3ccd9;
+  --nx-text: #1a2233;
+  --nx-muted: #55606e;
+  --nx-muted-2: #5f6b7a;
+  --nx-accent: #c9184a;
+  --nx-accent-soft: color-mix(in srgb, var(--nx-accent) 10%, transparent);
+  --nx-ok: #047857;    --nx-ok-soft: rgba(4, 120, 87, 0.10);
+  --nx-info: #0369a1;  --nx-info-soft: rgba(3, 105, 161, 0.10);
+  --nx-warn: #92400e;  --nx-warn-soft: rgba(146, 64, 14, 0.10);
+  --nx-violet: #7c3aed; --nx-violet-soft: rgba(124, 58, 237, 0.10);
+  --nx-danger: #be123c; --nx-danger-soft: rgba(190, 18, 60, 0.10);
 }
 
 /* ---------------------------------------------------------------- 공통 셸 */
@@ -518,14 +591,44 @@ body[data-page="hub"] .nx-top:not(.is-scrolled) .nx-search-btn { display: none; 
 /* 태그·배지 */
 .nx-tag {
   display: inline-flex; align-items: center; gap: 4px;
-  padding: 1px 7px; border-radius: 999px; border: 1px solid var(--line, var(--border));
+  padding: var(--nx-badge-pad); border-radius: var(--nx-badge-radius);
+  border: 1px solid var(--line, var(--border));
   background: rgba(255, 255, 255, .04); color: var(--text-2, var(--muted));
-  font-size: 11.5px; font-weight: 700; line-height: 1.7; white-space: nowrap;
+  font-size: var(--nx-badge-font); font-weight: var(--nx-weight-bold); line-height: 1.7; white-space: nowrap;
 }
 .nx-tag--accent { color: var(--gold-2, var(--accent)); border-color: var(--line-2, var(--border-strong)); background: var(--gold-soft, var(--accent-soft)); }
-.nx-tag--ok { color: #6ee7b7; border-color: rgba(110, 231, 183, .3); background: rgba(110, 231, 183, .1); }
-.nx-tag--wait { color: #fbbf24; border-color: rgba(251, 191, 36, .28); background: rgba(251, 191, 36, .1); }
-.nx-tag--mute { color: var(--text-3, var(--muted-2)); }
+/* 088-A 의미 배지 — .badge(style.css)와 .nx-tag 가 같은 --nx-* 토큰·치수를 씁니다.
+   의미는 색+테두리로 구분하고, 색만으로 구분하지 않도록 라벨 텍스트를 항상 함께 둡니다.
+   공식/확정=ok · 보도=info · 미발표/미확인=mute(점선·투명) · 예정/샘플/대기=warn · NPC=violet */
+.nx-tag--ok, .nx-tag--official, .nx-tag--confirmed,
+.badge.official, .badge.confirmed, .badge.active {
+  color: var(--nx-ok); border-color: color-mix(in srgb, var(--nx-ok) 42%, transparent); background: var(--nx-ok-soft); }
+.nx-tag--reported, .nx-tag--info,
+.badge.reported, .badge.info {
+  color: var(--nx-info); border-color: color-mix(in srgb, var(--nx-info) 42%, transparent); background: var(--nx-info-soft); }
+.nx-tag--wait, .nx-tag--upcoming, .nx-tag--sample,
+.badge.upcoming, .badge.sample {
+  color: var(--nx-warn); border-color: color-mix(in srgb, var(--nx-warn) 42%, transparent); background: var(--nx-warn-soft); }
+.nx-tag--mute, .nx-tag--unannounced, .nx-tag--unconfirmed,
+.badge.unannounced, .badge.unconfirmed {
+  color: var(--nx-muted-2); border-style: dashed; background: transparent; }
+.nx-tag--npc, .badge.npc {
+  color: var(--nx-violet); border-color: color-mix(in srgb, var(--nx-violet) 42%, transparent); background: var(--nx-violet-soft); }
+/* 라이트 테마: 일반 .nx-tag·.badge 배경 규칙(style.css·아래 062-C/063-B 블록)보다 우선하도록 명시 */
+html[data-theme="light"] .nx-tag.nx-tag--ok, html[data-theme="light"] .nx-tag.nx-tag--official, html[data-theme="light"] .nx-tag.nx-tag--confirmed,
+html[data-theme="light"] .badge.official, html[data-theme="light"] .badge.confirmed, html[data-theme="light"] .badge.active {
+  color: var(--nx-ok); border-color: color-mix(in srgb, var(--nx-ok) 42%, transparent); background: var(--nx-ok-soft); }
+html[data-theme="light"] .nx-tag.nx-tag--reported, html[data-theme="light"] .nx-tag.nx-tag--info,
+html[data-theme="light"] .badge.reported, html[data-theme="light"] .badge.info {
+  color: var(--nx-info); border-color: color-mix(in srgb, var(--nx-info) 42%, transparent); background: var(--nx-info-soft); }
+html[data-theme="light"] .nx-tag.nx-tag--wait, html[data-theme="light"] .nx-tag.nx-tag--upcoming, html[data-theme="light"] .nx-tag.nx-tag--sample,
+html[data-theme="light"] .badge.upcoming, html[data-theme="light"] .badge.sample {
+  color: var(--nx-warn); border-color: color-mix(in srgb, var(--nx-warn) 42%, transparent); background: var(--nx-warn-soft); }
+html[data-theme="light"] .nx-tag.nx-tag--mute, html[data-theme="light"] .nx-tag.nx-tag--unannounced, html[data-theme="light"] .nx-tag.nx-tag--unconfirmed,
+html[data-theme="light"] .badge.unannounced, html[data-theme="light"] .badge.unconfirmed {
+  color: var(--nx-muted-2); border-style: dashed; background: transparent; }
+html[data-theme="light"] .nx-tag.nx-tag--npc, html[data-theme="light"] .badge.npc {
+  color: var(--nx-violet); border-color: color-mix(in srgb, var(--nx-violet) 42%, transparent); background: var(--nx-violet-soft); }
 .nx-tag-row { display: flex; flex-wrap: wrap; gap: 4px; }
 
 /* 키-값 목록 */
@@ -837,11 +940,11 @@ body[data-page="hub"] .nx-top:not(.is-scrolled) .nx-search-btn { display: none; 
 .nx-tab[aria-selected="true"] small, .nx-seg button[aria-selected="true"] small { color: inherit; }
 .nx-genretabs { max-width: 100%; overflow-x: auto; scrollbar-width: none;
   mask-image: linear-gradient(90deg, #000 92%, transparent); }
-html[data-theme="light"] .nx-tag--wait { color: #b45309; }
+html[data-theme="light"] .nx-tag--wait { color: var(--nx-warn); }
 /* 056-C 밝은 테마 대비: ok 태그는 다크용 #6ee7b7(흰 배경 1.52) → #047857(5.48, 틴트 위 5.25).
    태그·표 경계는 alpha .08~.14(대비 1.18~1.35)라 밝은 배경에서 안 보여 .28(1.86)로 상향
    (장식 구분선이라 비텍스트 3:1 대상은 아님 — 강제 시 alpha .47 필요). */
-html[data-theme="light"] .nx-tag--ok { color: #047857; }
+html[data-theme="light"] .nx-tag--ok { color: var(--nx-ok); }
 html[data-theme="light"] .nx-tag { border-color: color-mix(in srgb, var(--text, #0f172a) 28%, transparent); }
 html[data-theme="light"] .nx-table th,
 html[data-theme="light"] .nx-table td { border-top-color: color-mix(in srgb, var(--text, #0f172a) 28%, transparent); }
@@ -919,11 +1022,7 @@ pre { max-width: 100%; overflow-x: auto; }
    다크·라이트·게임별 테마에서 모두 같은 구조로 보입니다.
    ========================================================================== */
 :root {
-  color-scheme: dark;
-  --nx-shell: 1200px;
-  --nx-gap: 20px;
-  --nx-radius: 16px;
-  --nx-radius-sm: 12px;
+  /* 088-A: 레이아웃·반경·색 토큰은 파일 맨 위 토큰 블록이 단일 출처(여기 중복 정의 제거) */
   --nx-shadow-card: 0 1px 0 rgba(255, 255, 255, .04) inset, 0 14px 34px -22px rgba(0, 0, 0, .65);
   --nx-shadow-lift: 0 1px 0 rgba(255, 255, 255, .05) inset, 0 18px 38px -20px rgba(0, 0, 0, .7);
   /* 080: 076 A안 「프리즘 넥서스」 로고 팔레트 — 시안 · 블루 · 바이올렛을
@@ -936,7 +1035,6 @@ pre { max-width: 100%; overflow-x: auto; }
   --nx-prism-grad: linear-gradient(90deg, #38BDF8 0%, #3B82F6 52%, #818CF8 100%);
 }
 html[data-theme="light"] {
-  color-scheme: light;
   --nx-shadow-card: 0 1px 2px rgba(15, 23, 42, .04), 0 12px 28px -20px rgba(15, 23, 42, .16);
   --nx-shadow-lift: 0 2px 4px rgba(15, 23, 42, .05), 0 18px 36px -20px rgba(15, 23, 42, .2);
   /* 080: 라이트 배경(흰색·#f5faf8)과 프리즘 틴트 위에서도 WCAG AA 대비를 지키는 짙은 프리즘 값 */
@@ -1310,8 +1408,8 @@ html[data-theme="light"] .nx-meter-bar { background: rgba(15, 23, 42, 0.1); }
 .nx-note-more summary:hover { color: var(--text-2, var(--muted)); }
 .nx-note-more > p { margin-top: 2px; }
 /* 상태 태그 파스텔 글자(흰 배경 1.52/1.67) → 밝은 테마에서만 AA */
-html[data-theme="light"] .nx-tag--ok { color: #047857; }
-html[data-theme="light"] .nx-tag--wait { color: #92400e; }
+html[data-theme="light"] .nx-tag--ok { color: var(--nx-ok); }
+html[data-theme="light"] .nx-tag--wait { color: var(--nx-warn); }
 
 /* ===== 063-B 허브 공통 밝은 심플 후속 =====
    060 공통 레이어 뒤에도 호버 면(rgba(255,255,255,.04~.06))은 밝은 배경에서
