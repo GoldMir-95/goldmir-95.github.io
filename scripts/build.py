@@ -67,6 +67,24 @@ SITE = ROOT / "site"
 DIST = ROOT / "dist"
 EXTRA_DIR = SITE / "extra"
 
+# 089: AdSense 스크립트는 운영 호스트에서만 로드합니다.
+# 로컬 미리보기(127.0.0.1 · localhost · ::1 · file:)에서 adsbygoogle.js 가 로드되면
+# AdSense 보고서에 로컬 페이지뷰가 섞입니다(2026-12 127.0.0.1 페이지뷰 14,288회).
+# 소유권 확인용 <meta name="google-adsense-account"> 와 ads.txt 는 호스트와 무관하게 정적으로 둡니다.
+ADSENSE_PROD_HOST = "goldmir-95.github.io"
+ADSENSE_SCRIPT_URL = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"
+
+
+def adsense_loader_snippet(client: str) -> str:
+    """운영 호스트(goldmir-95.github.io)일 때만 adsbygoogle.js 를 <head>에 넣는 인라인 로더(089)."""
+    src = f"{ADSENSE_SCRIPT_URL}?client={esc(client)}"
+    return (
+        f"<script>(function(){{if(location.hostname==='{ADSENSE_PROD_HOST}'){{"
+        "var s=document.createElement('script');s.async=true;"
+        f"s.src='{src}';s.crossOrigin='anonymous';document.head.appendChild(s);"
+        "}})();</script>"
+    )
+
 # 검색 별칭 — 게임 제목과 따로, 사람들이 실제로 입력하는 이름을 검색 인덱스에 더합니다.
 # (예: 넷이즈 한국 공식 표기는 '무한대'라서 '무한대'로도 허브·계산기·지도가 잡혀야 합니다.)
 # 초성(ㄹ·ㅇㅅ)·띄어쓰기 무시·간단한 오타 보정은 static/js/search.js 가 처리하므로 여기엔
@@ -1835,6 +1853,7 @@ class Site:
             ])),
             "JSONLD": self.jsonld_tag(jsonld) if jsonld else "",
             "VERIFY": self.verify_tags(),
+            "ADSENSE_META": self.adsense_account_meta(),
             # 069-A: 색인 페이지는 큰 이미지·긴 스니펫 미리보기를 허용합니다.
             "NOINDEX": ('<meta name="robots" content="noindex,follow">' if noindex else
                         '<meta name="robots" content="index,follow,max-image-preview:large,'
@@ -1883,11 +1902,17 @@ class Site:
         ads = self.config.get("adsense", {})
         client = (ads.get("client") or "").strip()
         if ads.get("enabled") and client:
-            bits.append(
-                '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js'
-                f'?client={esc(client)}" crossorigin="anonymous"></script>'
-            )
+            # 089: 정적 <script src> 대신 호스트 가드 인라인 로더 — 로컬 미리보기에서는 요청 0건.
+            bits.append(adsense_loader_snippet(client))
         return "\n".join(bits)
+
+    def adsense_account_meta(self) -> str:
+        """089: AdSense 소유권 확인 메타 — 호스트와 무관하게 정적으로 <head>에 둡니다."""
+        ads = self.config.get("adsense", {}) or {}
+        client = (ads.get("client") or "").strip()
+        if not client:
+            return ""
+        return f'<meta name="google-adsense-account" content="{esc(client)}">'
 
     # ---------------- 검색 ---------------- #
     def search_actions(self, lang: str) -> str:
