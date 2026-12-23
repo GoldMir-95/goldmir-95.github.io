@@ -247,12 +247,17 @@
    이용자 행동 분석 (P2 #17) — nexa:analytics:v1
    --------------------------------------------------------------------------
    · 세는 것: 페이지 조회 · 검색어(결과 0건 포함) · 게임 카드/도구 클릭 · 즐겨찾기 토글
-   · 남기는 곳: 이 브라우저의 localStorage 한 곳뿐입니다. 서버로 보내는 코드는 없습니다.
-   · 나중에 GA4/Plausible 을 붙일 때는 아래 한 줄이면 됩니다:
+   · 남기는 곳: 기본은 이 브라우저의 localStorage 한 곳뿐입니다.
+   · 운영 호스트에서 config.analytics.enabled=true 로 GA4 를 켠 경우에만, build.py 가 넣은
+     호스트 가드 로더가 만든 gtag 로 같은 페이지에 있으면 외부로도 보냅니다(091-A).
+     로컬·미리보기·테스트 주소·file: 에서는 gtag 로더가 동작하지 않고, gtag 가 있어도
+     window.__NEXA_ANALYTICS_HOST__(운영 호스트)와 location.hostname 이 다르면 전달하지 않습니다.
+     직접 넘길 때는 아래 한 줄이면 됩니다:
        window.NEXA_ANALYTICS.sink = function (name, params) { gtag('event', name, params); };
-     sink 를 넣지 않아도 페이지에 gtag()/plausible() 이 있으면 그쪽으로도 보냅니다.
-     단, 외부로 나가는 params 는 sanitizeForForward 를 거칩니다(036):
+     외부로 나가는 params 는 sanitizeForForward 를 거칩니다(036):
      원본 검색어 q·title·label 은 길이/존재 버킷으로만, href 는 경로만 보냅니다.
+     gtag 에는 추가로 page_location(쿼리·해시를 뺀 주소)과 page_referrer("")를 넘겨
+     자동 수집되는 전체 URL·검색 파라미터·referrer 원문을 덮어씁니다(091-A).
    · 최소 이벤트 스펙(036): page_view · search/search_no_result · search_select ·
      select_game/select_item · favorite_toggle · tool_complete(완료 행동)
    · 직접 남길 때: window.NEXA_TRACK('custom_event', { key: 'value' })
@@ -403,12 +408,46 @@
       }
       return out;
     }
+    /* 091-A: GA4 호스트 게이트 — build.py ga4_loader_snippet 이 남긴 운영 호스트와
+       현재 location.hostname 이 같을 때만 gtag 로 전달합니다. 로컬·미리보기·테스트·file: 은 0건.
+       마커가 없는 기존 테스트·임베드 환경은 예전처럼 gtag 존재 여부만 봅니다. */
+    function ga4HostAllowed() {
+      try {
+        var expected = window.__NEXA_ANALYTICS_HOST__;
+        if (!expected) return true;
+        var host = "";
+        if (typeof location !== "undefined" && location) host = location.hostname || location.host || "";
+        return String(host).toLowerCase() === String(expected).toLowerCase();
+      } catch (error) { return false; }
+    }
+    function cleanPageLocation() {
+      /* 전체 URL(page_location) 자동 전송을 막기 위해 쿼리·해시를 뺀 값만 넘깁니다. */
+      try {
+        var path = currentPath();
+        var loc = typeof location !== "undefined" && location ? location : null;
+        var origin = "";
+        if (loc && loc.origin && loc.origin !== "null") origin = loc.origin;
+        else if (loc && loc.protocol && loc.host) origin = loc.protocol + "//" + loc.host;
+        return origin ? origin + path : path;
+      } catch (error) { return ""; }
+    }
     function forward(name, params) {
       var api = window.NEXA_ANALYTICS;
       var safe = sanitizeForForward(params);
       try {
         if (api && typeof api.sink === "function") { api.sink(name, safe); return; }
-        if (typeof window.gtag === "function") { window.gtag("event", name, safe); return; }
+        if (typeof window.gtag === "function" && ga4HostAllowed()) {
+          var payload = {};
+          for (var key in safe) {
+            if (Object.prototype.hasOwnProperty.call(safe, key)) payload[key] = safe[key];
+          }
+          var loc = cleanPageLocation();
+          if (loc) payload.page_location = loc;
+          /* referrer 원문은 쿼리·개인정보가 섞일 수 있어 보내지 않습니다(자동 page_referrer 덮어쓰기). */
+          payload.page_referrer = "";
+          window.gtag("event", name, payload);
+          return;
+        }
         if (typeof window.plausible === "function") { window.plausible(name, { props: safe }); }
       } catch (error) {}
     }

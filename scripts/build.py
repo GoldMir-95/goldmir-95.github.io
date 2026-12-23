@@ -45,6 +45,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import html
+import ipaddress
 import json
 import math
 import os
@@ -106,6 +107,61 @@ def adsense_loader_snippet(client: str, host: str | None = None) -> str:
         "var s=document.createElement('script');s.async=true;"
         f"s.src='{src}';s.crossOrigin='anonymous';document.head.appendChild(s);"
         "}})();</script>"
+    )
+
+
+# 091-A: GA4 도 '운영 호스트(config site_origin 의 호스트)'에서만 로드합니다(089 AdSense 가드와 같은 원칙).
+# 로컬·미리보기·테스트 주소(127.0.0.1 · localhost · [::1] · 사설 IP · file: · *.local/*.test 등)에서는
+# GA4 ID 가 설정되어 있어도 로더 스크립트도 수집 요청도 0건이어야 합니다.
+GA4_SCRIPT_URL = "https://www.googletagmanager.com/gtag/js"
+GA4_ID_RE = re.compile(r"G-[A-Z0-9]{4,}")
+ANALYTICS_PROD_HOST = origin_hostname(str(_boot_config().get("site_origin") or DEFAULT_ORIGIN))
+# 로컬·테스트로 보는 호스트 이름 접미사 — 운영 호스트가 될 수 없습니다.
+NON_PROD_HOST_SUFFIXES = (".localhost", ".local", ".test", ".example", ".invalid", ".internal")
+
+
+def is_production_hostname(host: str) -> bool:
+    """운영 호스트로 쓸 수 있는 이름인지 판별합니다 — 로컬·테스트·IP 리터럴은 제외합니다."""
+    name = str(host or "").strip().lower().strip("[]").rstrip(".")
+    if not name or name in {"localhost", "0.0.0.0", "::", "::1"}:
+        return False
+    if name.endswith(NON_PROD_HOST_SUFFIXES):
+        return False
+    try:
+        ipaddress.ip_address(name)
+        return False  # 127.0.0.1·::1·사설 IP 등 IP 리터럴은 운영 호스트가 아닙니다.
+    except ValueError:
+        pass
+    # 점이 없는 단일 이름(localhost·devbox 등)도 운영 호스트로 보지 않습니다.
+    return "." in name
+
+
+def ga4_loader_snippet(ga4_id: str, host: str | None = None) -> str:
+    """운영 호스트에서만 gtag.js 를 주입하는 인라인 로더 (091-A).
+
+    - 로컬·미리보기·테스트 주소(file: 포함)에서는 로더 스크립트·dataLayer·gtag 를 만들지 않습니다(요청 0건).
+    - 옵트아웃(nexa:analytics:optout="1")·DNT·GPC 가 켜져 있으면 gtag.js 도 받지 않습니다.
+    - send_page_view:false — page_view 는 chrome.js 가 문서당 1회, 쿼리·해시를 뺀 page_location 으로 보냅니다.
+    """
+    prod_host = host if host is not None else ANALYTICS_PROD_HOST
+    gid = esc(ga4_id)
+    h = esc(prod_host)
+    return (
+        "<script>(function(){try{"
+        # 호스트 계약을 먼저 남깁니다 — chrome.js 는 이 값과 location.hostname 이 다르면 gtag 전달을 막습니다.
+        f"window.__NEXA_ANALYTICS_HOST__='{h}';"
+        f"if(location.protocol==='file:'||location.hostname!=='{h}')return;"
+        "var n=navigator||{};"
+        "if(n.doNotTrack==='1'||window.doNotTrack==='1'||n.globalPrivacyControl===true)return;"
+        "try{if(window.localStorage&&window.localStorage.getItem('nexa:analytics:optout')==='1')return;}catch(e){}"
+        "window.dataLayer=window.dataLayer||[];"
+        "window.gtag=window.gtag||function(){window.dataLayer.push(arguments);};"
+        "window.gtag('js',new Date());"
+        "var s=document.createElement('script');s.async=true;"
+        f"s.src='{GA4_SCRIPT_URL}?id={gid}';"
+        "document.head.appendChild(s);"
+        f"window.gtag('config','{gid}',{{send_page_view:false}});"
+        "}catch(e){}})();</script>"
     )
 
 # P1-5: 브랜드명 일괄 변경 — 데이터 문구(i18n·가이드·정책·FAQ·앱 메타)의 독립 단어 NEXA 를
@@ -1029,6 +1085,8 @@ class Site:
         self.contact_email = (self.config.get("contact_email") or "").strip()
         # P1-5: AdSense 운영 호스트 가드도 config.json site_origin 의 호스트를 따릅니다(089 가드 유지).
         self.adsense_prod_host = origin_hostname(str(self.config.get("site_origin") or self.origin))
+        # 091-A: GA4 도 같은 운영 호스트에서만 — 로컬·미리보기·테스트 주소에서는 로더·수집 0건.
+        self.analytics_prod_host = origin_hostname(str(self.config.get("site_origin") or self.origin))
         self.build_date = os.environ.get("BUILD_DATE") or datetime.now(timezone.utc).strftime("%Y-%m-%d")
 
         self.platform_payload = brandify(load_json(DATA / "i18n.json"), self.site_name)
@@ -1848,42 +1906,76 @@ class Site:
             die(f"base.html에 채우지 못한 자리표시자가 있습니다: {sorted(set(leftover))}")
         return out
 
-    def verify_tags(self) -> str:
+    # 091-A: 검색엔진 소유확인 메타 — 값이 있을 때만 출력하고 빈값(공백 포함)은 절대 내보내지 않습니다.
+    VERIFY_META_NAMES = (
+        ("google", "google-site-verification"),
+        ("naver", "naver-site-verification"),
+        ("bing", "msvalidate.01"),
+    )
+
+    def verify_meta_items(self) -> list[tuple[str, str]]:
+        """(meta name, content) 목록 — config.verification 의 비어 있지 않은 값만."""
         verification = self.config.get("verification", {}) or {}
-        tags = []
-        if verification.get("google"):
-            tags.append(f'<meta name="google-site-verification" content="{esc(verification["google"])}">')
-        if verification.get("naver"):
-            tags.append(f'<meta name="naver-site-verification" content="{esc(verification["naver"])}">')
-        if verification.get("bing"):
-            tags.append(f'<meta name="msvalidate.01" content="{esc(verification["bing"])}">')
-        return "\n".join(tags)
+        items: list[tuple[str, str]] = []
+        for key, meta_name in self.VERIFY_META_NAMES:
+            value = str(verification.get(key) or "").strip()
+            if value:
+                items.append((meta_name, value))
+        return items
+
+    def verify_tags(self) -> str:
+        return "\n".join(f'<meta name="{name}" content="{esc(value)}">'
+                         for name, value in self.verify_meta_items())
+
+    def inject_verify_tags(self, text: str) -> str:
+        """base.html 을 쓰지 않는 루트 index·독립 허브 HTML 의 <head>에도 소유확인 메타를 넣습니다(091-A).
+
+        원본에 같은 이름의 메타가 이미 있으면 그대로 두고(기존 방식 보존), 빈값은 넣지 않습니다.
+        """
+        items = [(name, value) for name, value in self.verify_meta_items()
+                 if f'name="{name}"' not in text]
+        if not items or "</head>" not in text:
+            return text
+        block = "\n".join(f'<meta name="{name}" content="{esc(value)}">' for name, value in items)
+        return text.replace("</head>", block + "\n</head>", 1)
 
     def jsonld_tag(self, payload: dict) -> str:
         data = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
         return f'<script type="application/ld+json">{data}</script>'
 
+    def ga4_snippet(self) -> str:
+        """091-A: 선택적 GA4 로더 — 기본 비활성, 운영 호스트(config site_origin)에서만.
+
+        analytics.enabled 가 true 이고 ga4_id 가 GA4 측정 ID 형식(G-XXXXXXXXXX)이며
+        사이트의 운영 호스트가 로컬·테스트 주소가 아닐 때만 호스트 가드 인라인 로더를 돌려줍니다.
+        """
+        analytics = self.config.get("analytics", {}) or {}
+        ga4 = str(analytics.get("ga4_id") or "").strip().upper()
+        ga4_enabled = analytics.get("enabled") is True
+        if ga4 and not GA4_ID_RE.fullmatch(ga4):
+            warn(f"analytics.ga4_id 형식이 GA4 측정 ID(G-XXXXXXXXXX)와 다릅니다: {ga4!r} — 스니펫을 넣지 않습니다.")
+            ga4 = ""
+        if not (ga4_enabled and ga4):
+            return ""
+        host = self.analytics_prod_host
+        if not is_production_hostname(host):
+            warn(f"analytics.ga4_id 가 설정됐지만 site_origin 호스트({host!r})가 운영 호스트가 아니라 "
+                 "GA4 로더를 넣지 않습니다 — 로컬·미리보기·테스트 주소에서는 수집하지 않습니다.")
+            return ""
+        return ga4_loader_snippet(ga4, host)
+
     def analytics_snippet(self) -> str:
         """P1-6: 선택적 분석 도구 연결 — 기본은 비활성.
 
         config.json analytics.enabled 가 true 이고 ga4_id 가 GA4 측정 ID 형식(G-XXXXXXXXXX)일 때만
-        gtag 로더를 넣습니다. 스니펫 자체는 send_page_view:false 로 자동 페이지뷰를 끄고,
-        페이지뷰·이벤트는 chrome.js 가 sanitize 를 거쳐 문서당 1회만 보냅니다(036·P1-6).
+        운영 호스트 전용 GA4 로더를 넣습니다. 스니펫은 send_page_view:false 로 자동 페이지뷰를 끄고,
+        페이지뷰·이벤트는 chrome.js 가 sanitize 를 거쳐 문서당 1회만 보냅니다(036·P1-6·091-A).
         """
         bits = []
         analytics = self.config.get("analytics", {}) or {}
-        ga4 = str(analytics.get("ga4_id") or "").strip().upper()
-        ga4_enabled = analytics.get("enabled") is True
-        if ga4 and not re.fullmatch(r"G-[A-Z0-9]{4,}", ga4):
-            warn(f"analytics.ga4_id 형식이 GA4 측정 ID(G-XXXXXXXXXX)와 다릅니다: {ga4!r} — 스니펫을 넣지 않습니다.")
-            ga4 = ""
-        if ga4_enabled and ga4:
-            bits.append(
-                '<script async src="https://www.googletagmanager.com/gtag/js?id=' + esc(ga4) + '"></script>\n'
-                "<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}"
-                # send_page_view:false — page_view 는 chrome.js 가 1회만 보냅니다(이중 집계 방지, 036)
-                "gtag('js',new Date());gtag('config','" + esc(ga4) + "',{send_page_view:false});</script>"
-            )
+        ga4 = self.ga4_snippet()
+        if ga4:
+            bits.append(ga4)
         cf = (analytics.get("cloudflare_token") or "").strip()
         if cf:
             bits.append(
@@ -4980,6 +5072,7 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:#ff2e63;text-deco
 </body>
 </html>
 """
+        root = self.inject_verify_tags(root)
         self.write("index.html", root)
 
     def build_game_shortcuts(self) -> int:
@@ -6379,6 +6472,12 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
                 text = self.extra_seo_inject(text, top, lang)
             if rel.endswith(".html"):
                 text = self.strip_dead_comments_css(text)
+                # 091-A: 소유확인 메타·GA4 로더도 base.html 페이지와 같은 규칙으로 넣습니다.
+                # (기본 분석 비활성이면 GA4 로더는 빈 문자열이라 산출물 변화 0)
+                text = self.inject_verify_tags(text)
+                ga4 = self.ga4_snippet()
+                if ga4 and "</body>" in text and "googletagmanager.com/gtag" not in text:
+                    text = text.replace("</body>", ga4 + "\n</body>", 1)
             text = brandify(text, self.site_name)
             text = (text.replace("{{ORIGIN}}", self.origin)
                         .replace("{{BASE}}", self.base_path)
