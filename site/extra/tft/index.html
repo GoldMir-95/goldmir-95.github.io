@@ -697,6 +697,31 @@
     html[data-nxs-game="tft"] .deck-toolbar .deck-sort { order: 2; flex: none; }
     html[data-nxs-game="tft"] .deck-chipscroll { order: 3; flex: 1 1 100%; min-width: 0; }
   }
+  /* M1-A: 아이템 조합표 독립 페이지 분리 준비 + 역검색·공유. 마을 일러스트 없이 골드 톤만. */
+  .m1a-nav{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px}
+  .m1a-nav button{min-height:44px;padding:7px 14px;border:1px solid var(--line-2);border-radius:999px;background:var(--gold-soft);color:var(--text);font-size:12.5px;font-weight:800;cursor:pointer}
+  .m1a-nav button:hover{border-color:var(--gold)}
+  .m1a-basis{font-size:12px;color:var(--text-2);margin:0 0 10px;overflow-wrap:anywhere}
+  .m1a-basis b{color:var(--gold-2)}
+  .m1a-share{min-height:44px;padding:6px 12px;border:1px solid var(--gold);border-radius:999px;background:var(--gold-soft);color:var(--gold-2);font-size:12.5px;font-weight:800;cursor:pointer}
+  .m1a-matrix-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .m1a-matrix{border-collapse:separate;border-spacing:4px;min-width:680px;width:100%}
+  .m1a-matrix th{font-size:11.5px;color:var(--text-2);font-weight:800;padding:4px 2px;text-align:center}
+  .m1a-matrix th .ico{margin:0 auto 2px}
+  .m1a-cell{width:100%;min-height:56px;display:grid;place-items:center;gap:2px;padding:6px 2px;border:1px solid var(--line);border-radius:10px;background:var(--panel-2);color:var(--text);font-size:11.5px;font-weight:700;line-height:1.25;cursor:pointer;overflow-wrap:anywhere}
+  .m1a-cell:hover{border-color:var(--gold)}
+  .m1a-cell.is-on{border-color:var(--gold);background:var(--gold-soft);box-shadow:inset 0 0 0 1px var(--gold)}
+  .m1a-cell small{color:var(--text-3);font-weight:600}
+  .m1a-plan{display:grid;gap:6px;margin-top:8px}
+  .m1a-plan li{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12.5px}
+  .m1a-deckfit{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:8px;margin-top:8px}
+  .m1a-deckfit button{text-align:left;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--panel);color:var(--text);cursor:pointer;min-height:44px;min-width:0}
+  .m1a-deckfit b{font-size:13.5px}
+  .m1a-deckfit .sc{float:right;font-size:12px;font-weight:800;color:var(--gold-2)}
+  .m1a-deckfit p{font-size:12px;color:var(--text-2);margin:6px 0 0;overflow-wrap:anywhere}
+  .m1a-miss{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+  .m1a-miss button{min-height:44px;padding:7px 12px;border:1px dashed var(--line-2);border-radius:999px;background:transparent;color:var(--text);font-size:12.5px;font-weight:700;cursor:pointer}
+  .m1a-miss button em{font-style:normal;color:var(--gold-2);font-weight:800}
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -728,7 +753,7 @@
     <div class="nx-tabs" role="tablist" aria-label="롤토체스 화면">
       <button type="button" class="nx-tab" role="tab" id="tab-decks" aria-selected="true" aria-controls="view-decks" onclick="setTab('decks')">메타 덱 <small>티어표</small></button>
       <button type="button" class="nx-tab" role="tab" id="tab-items" aria-selected="false" aria-controls="view-items" onclick="setTab('items')">아이템 조합 <small>36종</small></button>
-      <button type="button" class="nx-tab" role="tab" id="tab-aug" aria-selected="false" aria-controls="view-aug" onclick="setTab('aug')">증강 · 팁 <small>20종</small></button>
+      <button type="button" class="nx-tab" role="tab" id="tab-aug" aria-selected="false" aria-controls="view-aug" onclick="setTab('aug')">증강 · 팁 <small>증강 19.1 기준</small></button>
       <button type="button" class="nx-tab" role="tab" id="tab-guide" aria-selected="false" aria-controls="view-guide" onclick="setTab('guide')">초보 가이드 <small>시작 순서·팁</small></button>
     </div>
     <span class="nx-tabbar-meta is-text mono">KR · 2026-12-20 확인</span>
@@ -833,10 +858,20 @@
 
     <!-- ================= 아이템 조합 ================= -->
     <section class="nx-panel" id="view-items" role="tabpanel" aria-labelledby="tab-items" hidden>
-      <div class="nx-card">
+      <!-- M1-A: 아래 섹션들은 독립 조합표 페이지로 그대로 분리할 수 있게 앵커·역할을 고정한다.
+           실제 독립 주소 생성은 공통 빌더 담당(피클) — 필요한 URL 목록은 summary 참조. -->
+      <nav class="m1a-nav" data-m1a="items-nav" aria-label="아이템 조합 섹션 빠른 이동">
+        <button type="button" onclick="m1aJump('m1a-calc')">조합 계산기</button>
+        <button type="button" onclick="m1aJump('m1a-matrix-card')">조합표 한눈에</button>
+        <button type="button" onclick="m1aJump('m1a-inv-card')">보유 재료 역검색</button>
+        <button type="button" onclick="m1aJump('m1a-item-list')">완성 아이템 검색</button>
+      </nav>
+      <p class="m1a-basis" data-m1a="data-basis">기준: 현재 패치 <b>19.2</b> · 덱 집계 19.2 (2026-12-20 확인) · 증강 티어 19.1 판단 유지 · 아이템은 세트 19 크래프트 조합 36종 (재료 8종)</p>
+      <div class="nx-card b073-anchor" id="m1a-calc" data-m1a-section="calculator">
         <div class="nx-ch">
           <h2>아이템 조합 계산기</h2>
           <small>재료 두 개를 고르면 완성 아이템과 효과가 바로 나옵니다</small>
+          <button type="button" class="m1a-share" id="m1a-share-calc" onclick="m1aShareCalc(this)">조합 링크 복사</button>
           <button type="button" class="nx-reset" onclick="resetCalc()" aria-label="재료 선택 초기화">초기화</button>
         </div>
         <div class="calc">
@@ -852,6 +887,14 @@
         </div>
       </div>
 
+      <div class="nx-card b073-anchor" id="m1a-matrix-card" data-m1a-section="matrix">
+        <div class="nx-ch">
+          <h2>아이템 조합표 한눈에</h2>
+          <small>재료 8종 × 8종 = 완성 아이템 36종 · 칸을 누르면 계산기에 담깁니다</small>
+        </div>
+        <div class="m1a-matrix-wrap"><div id="m1a-matrix" aria-live="polite"></div></div>
+      </div>
+
       <div class="nx-card" data-071b="first-component">
         <div class="nx-ch">
           <h2>첫 재료로 덱 방향 잡기</h2>
@@ -860,17 +903,18 @@
         <div id="b071-comp" aria-live="polite"></div>
       </div>
 
-      <div class="nx-card" data-069b="inventory">
+      <div class="nx-card b073-anchor" id="m1a-inv-card" data-m1a-section="reverse-search" data-069b="inventory">
         <div class="nx-ch">
           <h2>보유 재료로 지금 만들 수 있는 완성템</h2>
           <small>재료 개수를 넣으면 조합 가능한 완성템과 그 템을 쓰는 메타 덱을 바로 보여줍니다</small>
+          <button type="button" class="m1a-share" id="m1a-share-inv" onclick="m1aShareInv(this)">보유 재료 링크 복사</button>
           <button type="button" class="nx-reset" onclick="b069ClearInv()" aria-label="보유 재료 초기화">초기화</button>
         </div>
         <div class="b069-inv" id="b069-inv" role="group" aria-label="보유 재료 개수"></div>
         <div class="b069-out" id="b069-inv-out" aria-live="polite"></div>
       </div>
 
-      <div class="nx-card">
+      <div class="nx-card b073-anchor" id="m1a-item-list" data-m1a-section="item-search">
         <div class="nx-ch">
           <h2>완성 아이템 36종</h2>
           <small>세트 19 크래프트 가능 아이템 · 카드를 누르면 계산기에 담깁니다</small>
@@ -3692,6 +3736,7 @@
     box.hidden = false;
     var head = '<div class="dc-head"><strong>덱 비교</strong><span>' + picked.length + '/3덱'
       + (picked.length < 2 ? ' · 1덱 더 고르세요' : '') + '</span>'
+      + '<button type="button" onclick="m1aShareCompare(this)">비교 링크 복사</button>'
       + '<button type="button" onclick="clearCompare()">비우기</button></div>';
     if (picked.length < 2) {
       box.innerHTML = head + '<p class="dc-hint">' + esc(picked[0].name)
@@ -4083,6 +4128,9 @@
   function pickRecipe(a, b) {
     state.a = a; state.b = b;
     syncComp('a'); syncComp('b'); syncComboHit(); renderCalc();
+    if (typeof m1aRenderMatrix === 'function') m1aRenderMatrix();
+    if (state.tab === 'items' && history.replaceState)
+      history.replaceState(null, '', '#' + m1aCalcHash());
   }
 
   /* 초기화 확인 통일: 첫 클릭은 범위 안내만, 5초 안에 한 번 더 누르면 실행 */
@@ -4361,7 +4409,7 @@
     if(nx)nx.onclick=function(){openDeck(D.decks[(idx+1)%D.decks.length].id);};
     var fv=document.getElementById('b069-fav');
     if(fv)fv.onclick=function(){ var on=b069ToggleFav(d.id); fv.setAttribute('aria-pressed',String(on)); fv.textContent=on?'★ 즐겨찾기 해제':'☆ 즐겨찾기'; };
-    if(cp)cp.onclick=function(){var url=location.href.split('#')[0]+'#deck-'+d.id; if(navigator.clipboard)navigator.clipboard.writeText(url); cp.textContent='복사됨';};
+    if(cp)cp.onclick=function(){ m1aCopy(m1aShareUrl(m1aDeckHash(d.id)), cp, '복사됨'); };
     var mm=document.getElementById('b070-memo'); /* 070-B */
     if(mm)mm.onclick=function(){ var txt=b070DeckMemo(d);
       function done(){ mm.textContent='메모 복사됨'; }
@@ -4393,6 +4441,36 @@
   function b069Near(inv){ return D.items.filter(function(it){ return b069Missing(it,inv).length===1; })
     .sort(function(x,y){ return useCount(y.n)-useCount(x.n)||x.n.localeCompare(y.n,'ko'); }); }
   function b069Total(){ return D.components.reduce(function(s,c){ return s+(b069Inv[c.k]||0); },0); }
+  var m1aInvFromLink=false; /* M1-A: 공유 링크로 불러온 보유 재료는 조정 전까지 기기 저장본을 덮지 않음 */
+  function m1aDeckFit(inv){
+    /* 덱 유닛 아이템 중 지금 재료로 바로 만들 수 있는 개수(중복 포함) 기준.
+       수치는 기존 tft-data(덱 구성·조합)만 재사용, 새 통계 없음. */
+    return D.decks.map(function(d){
+      var total=0, can=0, canNames=[];
+      d.units.forEach(function(u){ u.items.forEach(function(n){
+        var it=itemByName(n); if(!it) return; total++;
+        if(b069Missing(it,inv).length===0){ can++; if(canNames.indexOf(n)===-1) canNames.push(n); }
+      }); });
+      return {id:d.id,name:d.name,tier:d.tier,can:can,total:total,canNames:canNames,
+        avg:parseFloat(d.stats.avg)||9};
+    }).filter(function(r){ return r.can>0; })
+      .sort(function(x,y){ return y.can-x.can || x.avg-y.avg || x.id.localeCompare(y.id); });
+  }
+  function m1aCraftPlan(inv){
+    /* 남은 재료를 메타 덱 사용 많은 완성템부터 탐욕적으로 소진하는 동시 제작안(편집 규칙 명시). */
+    var left={};
+    D.components.forEach(function(c){ left[c.k]=inv[c.k]||0; });
+    var plan=[];
+    for(;;){
+      var can=b069Craftable(left);
+      if(!can.length) break;
+      var it=can[0];
+      left[it.a]--; left[it.b]--; plan.push(it);
+    }
+    var rest=D.components.filter(function(c){ return left[c.k]>0; })
+      .map(function(c){ return c.n+' '+left[c.k]+'개'; });
+    return {plan:plan, rest:rest};
+  }
   function b069RenderInv(){
     var box=document.getElementById('b069-inv'), out=document.getElementById('b069-inv-out');
     if(!box||!out) return;
@@ -4406,26 +4484,61 @@
       b.addEventListener('click',function(){
         var inc=b.getAttribute('data-b069-inc'), k=inc||b.getAttribute('data-b069-dec');
         b069Inv[k]=Math.max(0,Math.min(6,(b069Inv[k]||0)+(inc?1:-1)));
+        m1aInvFromLink=false;
         b069Write(B069_INV_KEY,b069Inv); b069RenderInv();
       }); });
     if(!b069Total()){ out.innerHTML='<p class="b069-note">재료를 + 로 넣어 보세요. 예: 곡궁 1 · 연습용 장갑 1이면 최후의 속삭임이 바로 뜹니다. 개수는 이 기기에만 저장됩니다.</p>'; return; }
     function itemBtn(it,extra){ var users=usersOf(it.n);
+      var deckNames=[]; users.forEach(function(u){ if(deckNames.indexOf(u.deck)===-1) deckNames.push(u.deck); });
       return '<button type="button" class="b069-item" data-b069-item="'+esc(it.n)+'">'+itemIco(it.i,it.n,'ico--sm')+esc(it.n)
         +(extra?'<small>'+esc(extra)+'</small>':'')
-        +(users.length?'<small>'+esc(users.slice(0,2).join(' · '))+(users.length>2?' 외 '+(users.length-2)+'덱':'')+'</small>':'<small>메타 덱 사용 없음</small>')
+        +(deckNames.length?'<small>'+esc(deckNames.slice(0,2).join(' · '))+(deckNames.length>2?' 외 '+(deckNames.length-2)+'덱':'')+'</small>':'<small>메타 덱 사용 없음</small>')
         +'</button>'; }
     var can=b069Craftable(b069Inv), near=b069Near(b069Inv);
-    var html='<h3>지금 만들 수 있어요 · '+can.length+'종</h3>';
+    var html='';
+    if(m1aInvFromLink) html+='<p class="b069-note">공유 링크에서 불러온 보유 재료예요. 개수를 조정하면 그때부터 이 기기에 저장됩니다.</p>';
+    html+='<h3>지금 만들 수 있어요 · '+can.length+'종</h3>';
     html+=can.length?'<div class="b069-items">'+can.map(function(it){return itemBtn(it,'');}).join('')+'</div>'
       :'<p class="b069-note">아직 완성 조합이 없어요. 아래 “하나만 더”를 보세요.</p>';
-    if(near.length) html+='<h3>재료 하나만 더 있으면 · '+near.length+'종</h3><div class="b069-items">'
-      +near.slice(0,12).map(function(it){ var m=b069Missing(it,b069Inv)[0];
-        return itemBtn(it,(compByKey(m)?compByKey(m).n:m)+' 필요'); }).join('')+'</div>';
+    var cp=m1aCraftPlan(b069Inv);
+    if(cp.plan.length>1){
+      html+='<h3>동시에 만들면 · '+cp.plan.length+'개</h3><ul class="m1a-plan">'
+        +cp.plan.map(function(it,i){ return '<li><b>'+(i+1)+'. '+esc(it.n)+'</b><span class="b069-note">'
+          +esc(compByKey(it.a).n)+' + '+esc(compByKey(it.b).n)+'</span></li>'; }).join('')
+        +'</ul><p class="b069-note">메타 덱에서 많이 쓰는 완성템부터 재료를 소진하는 순서예요.'
+        +(cp.rest.length?' 남는 재료: '+esc(cp.rest.join(' · '))+'.':' 재료가 딱 맞아떨어져요.')+'</p>';
+    }
+    var fit=m1aDeckFit(b069Inv).slice(0,3);
+    if(fit.length){
+      html+='<h3>이 재료가 바로 닿는 메타 덱</h3><div class="m1a-deckfit">'
+        +fit.map(function(r){ return '<button type="button" data-m1a-deck="'+esc(r.id)+'" aria-label="'+esc(r.name)+' 상세 열기">'
+          +'<span class="sc">'+r.can+'/'+r.total+'개 가능</span><b>'+esc(r.name)+'</b> <small>'+esc(r.tier)+' 티어</small>'
+          +'<p>바로 만들 수 있는 덱 아이템: '+esc(r.canNames.join(' · '))+'</p></button>'; }).join('')
+        +'</div><p class="b069-note">덱 유닛 아이템 칸 중 지금 재료로 완성되는 개수 기준입니다(19.2 메타 덱 11종).</p>';
+    }
+    if(near.length){
+      var byMiss={};
+      near.forEach(function(it){ var m=b069Missing(it,b069Inv)[0]; (byMiss[m]=byMiss[m]||[]).push(it); });
+      html+='<h3>재료 하나만 더 있으면 · '+near.length+'종</h3>'
+        +'<div class="m1a-miss">'+Object.keys(byMiss).sort(function(x,y){ return byMiss[y].length-byMiss[x].length; })
+          .map(function(k){ var c=compByKey(k);
+            return '<button type="button" data-m1a-add="'+k+'" aria-label="'+esc(c?c.n:k)+' 하나 더하기">'
+              +esc(c?c.n:k)+' <em>+1 하면 '+byMiss[k].length+'종 열림</em></button>'; }).join('')+'</div>'
+        +'<div class="b069-items" style="margin-top:8px">'
+        +near.slice(0,12).map(function(it){ var m=b069Missing(it,b069Inv)[0];
+          return itemBtn(it,(compByKey(m)?compByKey(m).n:m)+' 필요'); }).join('')+'</div>';
+    }
     html+='<p class="b069-note">완성템을 누르면 위 계산기에 재료가 담깁니다. 덱 이름은 현재 19.2 메타 덱 11종에서 그 아이템을 쓰는 덱입니다.</p>';
     out.innerHTML=html;
     Array.prototype.forEach.call(out.querySelectorAll('[data-b069-item]'),function(b){
       b.addEventListener('click',function(){ var it=itemByName(b.getAttribute('data-b069-item'));
         if(it) pickRecipe(it.a,it.b); }); });
+    Array.prototype.forEach.call(out.querySelectorAll('[data-m1a-add]'),function(b){
+      b.addEventListener('click',function(){ var k=b.getAttribute('data-m1a-add');
+        b069Inv[k]=Math.min(6,(b069Inv[k]||0)+1); m1aInvFromLink=false;
+        b069Write(B069_INV_KEY,b069Inv); b069RenderInv(); }); });
+    Array.prototype.forEach.call(out.querySelectorAll('[data-m1a-deck]'),function(b){
+      b.addEventListener('click',function(){ openDeck(b.getAttribute('data-m1a-deck')); }); });
   }
   function b069ClearInv(){ D.components.forEach(function(c){ b069Inv[c.k]=0; });
     b069Write(B069_INV_KEY,b069Inv); b069RenderInv(); }
@@ -4857,6 +4970,117 @@
     });
   }
 
+
+  /* M1-A: 조합표 매트릭스 + 공유 가능한 상태(해시).
+     공유 해시에는 덱 id·비교 덱 id·재료 키·(명시 버튼을 눌렀을 때만) 보유 개수만 넣는다.
+     즐겨찾기·최근 본 덱·테마 같은 개인 저장/사용자 식별 정보는 절대 넣지 않는다. */
+  function m1aJump(id){ var el=document.getElementById(id);
+    if(el) el.scrollIntoView({behavior:'smooth',block:'start'}); }
+  window.m1aJump=m1aJump;
+  function m1aRenderMatrix(){
+    var box=document.getElementById('m1a-matrix'); if(!box) return;
+    var head='<tr><th aria-hidden="true"></th>'+D.components.map(function(c){
+      return '<th>'+itemIco(c.s,c.n,'ico--sm')+esc(c.n)+'</th>'; }).join('')+'</tr>';
+    var rows=D.components.map(function(ca){
+      return '<tr><th>'+itemIco(ca.s,ca.n,'ico--sm')+esc(ca.n)+'</th>'
+        +D.components.map(function(cb){
+          var it=comboOf(ca.k,cb.k); if(!it) return '<td></td>';
+          var on=(state.a===ca.k&&state.b===cb.k)||(state.a===cb.k&&state.b===ca.k);
+          var n=useCount(it.n);
+          return '<td><button type="button" class="m1a-cell'+(on?' is-on':'')+'" data-m1a-a="'+ca.k+'" data-m1a-b="'+cb.k+'"'
+            +' aria-label="'+esc(ca.n)+'와 '+esc(cb.n)+' 조합 '+esc(it.n)+' 계산기에 담기">'
+            +itemIco(it.i,it.n,'ico--sm')+'<span>'+esc(it.n)+'</span>'
+            +'<small>'+(n?'메타 덱 '+n+'곳':'메타 덱 없음')+'</small></button></td>';
+        }).join('')+'</tr>';
+    }).join('');
+    box.innerHTML='<table class="m1a-matrix" aria-label="완성 아이템 36종 조합표"><thead>'+head+'</thead><tbody>'+rows+'</tbody></table>';
+    Array.prototype.forEach.call(box.querySelectorAll('[data-m1a-a]'),function(b){
+      b.addEventListener('click',function(){
+        pickRecipe(b.getAttribute('data-m1a-a'), b.getAttribute('data-m1a-b'));
+        m1aJump('m1a-calc');
+      }); });
+  }
+  function m1aShareUrl(hash){ return location.href.split('#')[0]+'#'+hash; }
+  function m1aCopy(text, btn, doneLabel){
+    function done(){ if(!btn) return; var old=btn.textContent;
+      btn.textContent=doneLabel||'링크 복사됨';
+      setTimeout(function(){ btn.textContent=old; },1800); }
+    if(navigator.clipboard&&navigator.clipboard.writeText)
+      navigator.clipboard.writeText(text).then(done,function(){ m1aCopyFallback(text); done(); });
+    else { m1aCopyFallback(text); done(); }
+  }
+  function m1aCopyFallback(text){
+    var ta=document.createElement('textarea'); ta.value=text;
+    ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); }catch(e){}
+    document.body.removeChild(ta);
+  }
+  function m1aCalcHash(){
+    return (state.a&&state.b) ? 'tab-items&a='+state.a+'&b='+state.b : 'tab-items';
+  }
+  function m1aInvHash(){
+    var parts=D.components.filter(function(c){ return (b069Inv[c.k]||0)>0; })
+      .map(function(c){ return c.k+b069Inv[c.k]; });
+    return 'tab-items'+(parts.length?'&inv='+parts.join('.'):'');
+  }
+  function m1aDeckHash(id){
+    return 'deck-'+id+(state.compare.length?'&cmp='+state.compare.join('.'):'');
+  }
+  function m1aShareCalc(btn){ m1aCopy(m1aShareUrl(m1aCalcHash()), btn); }
+  function m1aShareInv(btn){ m1aCopy(m1aShareUrl(m1aInvHash()), btn); }
+  function m1aShareCompare(btn){
+    m1aCopy(m1aShareUrl('tab-decks'+(state.compare.length?'&cmp='+state.compare.join('.'):'')), btn);
+  }
+  window.m1aShareCalc=m1aShareCalc;
+  window.m1aShareInv=m1aShareInv;
+  window.m1aShareCompare=m1aShareCompare;
+  function m1aParseHash(){
+    var raw=location.hash.replace(/^#/,'');
+    var seg=raw.split('&'), route=seg[0]||'', params={};
+    seg.slice(1).forEach(function(kv){ var i=kv.indexOf('=');
+      if(i>0) params[kv.slice(0,i)]=kv.slice(i+1); });
+    return {route:route, params:params};
+  }
+  function m1aApplyParams(params){
+    if(params.cmp){
+      var ids=params.cmp.split('.').filter(function(id){ return !!deckById(id); }).slice(0,3);
+      var dedup=[]; ids.forEach(function(id){ if(dedup.indexOf(id)===-1) dedup.push(id); });
+      state.compare=dedup; renderDecks(); renderCompare();
+    }
+    if(params.a&&params.b&&compByKey(params.a)&&compByKey(params.b))
+      pickRecipe(params.a, params.b);
+    if(params.inv){
+      var inv={}; D.components.forEach(function(c){ inv[c.k]=0; });
+      params.inv.split('.').forEach(function(tok){
+        var m=/^([a-z]+)([1-6])$/.exec(tok);
+        if(m&&compByKey(m[1])) inv[m[1]]=parseInt(m[2],10);
+      });
+      D.components.forEach(function(c){ b069Inv[c.k]=inv[c.k]; });
+      m1aInvFromLink=true; /* 기기 저장본은 덮지 않음 */
+      b069RenderInv();
+    }
+  }
+  function m1aApplyHash(){
+    var h=m1aParseHash();
+    if(h.route.indexOf('deck-')===0){
+      setTab('decks', true); m1aApplyParams(h.params);
+      if(state.modal!==h.route.slice(5)) openDeck(h.route.slice(5), {skipHash:true});
+    } else if(h.route.indexOf('item-')===0){
+      /* 독립 아이템 주소가 생기기 전까지의 딥링크: #item-<아이템 slug> */
+      var slug=h.route.slice(5), found=null;
+      D.items.forEach(function(it){ if(it.i===slug) found=it; });
+      setTab('items', true);
+      if(found) pickRecipe(found.a, found.b);
+      m1aApplyParams(h.params);
+    } else {
+      if(state.modal) closeModal(true);
+      var tab={ 'tab-items':'items','tab-aug':'aug','tab-guide':'guide','tab-decks':'decks','':'decks' }[h.route];
+      setTab(tab||'decks', true);
+      m1aApplyParams(h.params);
+    }
+  }
+
   /* ---------------- 탭 · 테마 ---------------- */
   function setTab(name, skipHash) {
     state.tab = name;
@@ -4924,21 +5148,10 @@
   b071RenderUnits(); b071RenderComp(); /* 071-B */
   b072RenderPivot(); b072RenderAug(); /* 072-B */
   b073RenderStyle(); /* 073-B */
+  m1aRenderMatrix(); /* M1-A */
 
-  var hash = location.hash.replace('#', '');
-  if (hash.indexOf('deck-')===0) { setTab('decks', true); openDeck(hash.slice(5), {skipHash:true}); }
-  else if (hash === 'tab-items') setTab('items', true);
-  else if (hash === 'tab-aug') setTab('aug', true);
-  else if (hash === 'tab-guide') setTab('guide', true);
-  else setTab('decks', true);
-  window.addEventListener('hashchange', function () {
-    var h = location.hash.replace('#', '');
-    if (h.indexOf('deck-')===0) { setTab('decks', true); if(state.modal!==h.slice(5)) openDeck(h.slice(5), {skipHash:true}); }
-    else { if(state.modal) closeModal(true); if (h === 'tab-items') setTab('items', true);
-    else if (h === 'tab-aug') setTab('aug', true);
-    else if (h === 'tab-guide') setTab('guide', true);
-    else if (h === 'tab-decks' || !h) setTab('decks', true); }
-  });
+  m1aApplyHash(); /* M1-A: 기존 #deck-<id>·#tab-<탭> 호환 + 공유 파라미터 */
+  window.addEventListener('hashchange', m1aApplyHash);
 })();
 </script>
 <script src="{{BASE}}/assets/js/chrome.js?v={{BUILD_ID}}" defer></script>

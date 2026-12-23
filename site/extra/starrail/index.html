@@ -689,6 +689,14 @@
   .sr-quick-n { padding: 1px 7px; border-radius: 999px; background: var(--gold-soft);
     border: 1px solid var(--gold); color: var(--gold-2); font-size: 11.5px; font-weight: 800; }
   @media (max-width: 640px) { .sr-quick { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  /* M1-H 첫 화면 코드·공유 (장식 없이 복사만) */
+  .sr-hero-codes { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; }
+  .sr-hero-codes > b { font-size: 11.5px; color: var(--text-3); }
+  .sr-hero-code { min-height: 36px; padding: 6px 10px; border-radius: 999px; border: 1px dashed rgba(217,180,90,.5);
+    background: var(--gold-soft); color: var(--gold-2); font: inherit; font-family: var(--mono);
+    font-size: 11.5px; font-weight: 800; cursor: pointer; }
+  .sr-hero-code:hover { border-style: solid; }
+  .sr-hero-codes .sr-btn { min-height: 36px; }
   .sr-card { cursor: default; }
   .sr-card-main { display: flex; flex-direction: column; gap: 7px; width: 100%; padding: 0;
     border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
@@ -818,7 +826,7 @@
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
 <script src="{{BASE}}/assets/js/nexa-image-system.js?v={{BUILD_ID}}"></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"붕괴: 스타레일 공략 허브","url":"{{ORIGIN}}{{BASE}}/starrail/","applicationCategory":"GameApplication","operatingSystem":"Web","inLanguage":"ko","description":"붕괴: 스타레일 4.7 기준 캐릭터 69명의 운명의 길·속성·역할 도감과 티어, 추천 광추·유물·차원 장신구·속도와 치명 목표, 혼돈의 기억·허구 이야기·종말의 환영 파티 빌더, 개척력 300 계산과 리딤 코드를 한 페이지에 모은 공략 허브","isPartOf":{"@type":"WebSite","name":"NEXA","url":"{{ORIGIN}}{{BASE}}/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"NEXA","item":"{{ORIGIN}}{{BASE}}/"},{"@type":"ListItem","position":2,"name":"붕괴: 스타레일 공략","item":"{{ORIGIN}}{{BASE}}/starrail/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"붕괴: 스타레일 12월 15일 기준 버전과 픽업은 무엇인가요?","acceptedAnswer":{"@type":"Answer","text":"2026년 12월 15일 기준 4.7 버전 「지금, 뭇별을 웃음으로」입니다. 에이언즈★아하 픽업이 12월 22일 15:00(서버)까지 열려 있고, 후반 복각으로 아케론·단항·음월·경원이 같은 시각에 끝납니다. 4.8 버전은 12월 23일 업데이트되며 젠레스 존 제로 콜라보로 엘렌과 아스트라 야오가 합류합니다."}},{"@type":"Question","name":"개척력 상한과 회복 속도는?","acceptedAnswer":{"@type":"Answer","text":"상한은 300이고 6분에 1씩 회복해 0에서 가득까지 30시간이 걸립니다. 가득 찬 뒤에는 예비 개척력이 18분에 1씩 최대 2,400까지 쌓이고, 한 번에 300까지 꺼내 쓸 수 있습니다."}},{"@type":"Question","name":"엔드게임 3종 초기화 일정은?","acceptedAnswer":{"@type":"Answer","text":"세 콘텐츠는 6주 기수로 2주 간격으로 교대합니다. 2026년 12월 15일 기준 종말의 환영 「항법과 어둠」은 12월 28일 03:59, 허구 이야기 「허구의 이치화」는 2027년 1월 11일 03:59, 혼돈의 기억 「칠흑의 잔음」은 2027년 1월 25일 03:59(서버 시간)에 끝납니다."}},{"@type":"Question","name":"지금 쓸 수 있는 리딤 코드는?","acceptedAnswer":{"@type":"Answer","text":"2026년 12월 21일 기준 OMEGA·CREATIONNYMPH·FAREWELL·IFYOUAREREADINGTHIS·STARRAILGIFT·AEONAHA·7B4VU9SSYEVT 등이 살아 있습니다. 4.8 방송 코드 HT4DV8SBYFTB·7SLDDQTSZESF·4A5DU8BBHXT3는 12월 14일 00:59에 만료됐습니다."}}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"붕괴: 스타레일 공략 허브","url":"{{ORIGIN}}{{BASE}}/starrail/","applicationCategory":"GameApplication","operatingSystem":"Web","inLanguage":"ko","description":"붕괴: 스타레일 4.7 기준 캐릭터 69명의 운명의 길·속성·역할 도감과 티어, 추천 광추·유물·차원 장신구·속도와 치명 목표, 혼돈의 기억·허구 이야기·종말의 환영 파티 빌더, 개척력 300 계산과 리딤 코드를 한 페이지에 모은 공략 허브","isPartOf":{"@type":"WebSite","name":"NEXA","url":"{{ORIGIN}}{{BASE}}/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"NEXA","item":"{{ORIGIN}}{{BASE}}/"},{"@type":"ListItem","position":2,"name":"붕괴: 스타레일 공략","item":"{{ORIGIN}}{{BASE}}/starrail/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"붕괴: 스타레일 4.8 업데이트 점검은 언제인가요?","acceptedAnswer":{"@type":"Answer","text":"4.8 「필름에서 온 여행객」 점검은 2026년 12월 23일 07:00(KST) 시작해 약 5시간 예정입니다. 엘렌과 아스트라 야오가 합류하고 아스트라 야오는 로그인 무료 지급입니다. 이 페이지의 티어·빌드는 아직 4.7 기준입니다."}},{"@type":"Question","name":"개척력 상한과 회복 속도는?","acceptedAnswer":{"@type":"Answer","text":"상한은 300이고 6분에 1씩 회복해 0에서 가득까지 30시간이 걸립니다. 가득 찬 뒤에는 예비 개척력이 18분에 1씩 최대 2,400까지 쌓이고, 한 번에 300까지 꺼내 쓸 수 있습니다."}},{"@type":"Question","name":"엔드게임 3종 초기화 일정은?","acceptedAnswer":{"@type":"Answer","text":"세 콘텐츠는 6주 기수로 2주 간격으로 교대합니다. 2026년 12월 15일 기준 종말의 환영 「항법과 어둠」은 12월 28일 03:59, 허구 이야기 「허구의 이치화」는 2027년 1월 11일 03:59, 혼돈의 기억 「칠흑의 잔음」은 2027년 1월 25일 03:59(서버 시간)에 끝납니다."}},{"@type":"Question","name":"지금 쓸 수 있는 리딤 코드는?","acceptedAnswer":{"@type":"Answer","text":"2026년 12월 21일 기준 OMEGA·CREATIONNYMPH·FAREWELL·IFYOUAREREADINGTHIS·STARRAILGIFT·AEONAHA·7B4VU9SSYEVT 등이 살아 있습니다. 4.8 방송 코드 HT4DV8SBYFTB·7SLDDQTSZESF·4A5DU8BBHXT3는 12월 14일 00:59에 만료됐습니다."}}]}]}</script>
 </head>
 <body>
 
@@ -906,11 +914,10 @@
       <div>
         <p class="sr-eyebrow" id="phase-eyebrow">Ver 4.7 · 지금, 뭇별을 웃음으로</p>
         <h1>붕괴: 스타레일 <em>공략 허브</em></h1>
-        <p class="sr-lede">붕괴: 스타레일 캐릭터 69명 티어·추천 광추·유물, 엔드게임 파티 빌더와 리딤 코드를 한 화면에서 확인하세요.</p>
+        <p class="sr-lede">캐릭터 69명 티어·빌드, 파티 빌더, 리딤 코드.</p>
         <details class="nx-intro-more">
           <summary>사용법·초보 안내 자세히</summary>
-          <p>캐릭터 69명의 운명의 길·속성·역할과 티어를 한 화면에서 보고, 카드를 눌러 추천 광추·유물 세트·차원 장신구·속도와 치명 목표·시너지 파티를 확인하세요.
-          처음 시작한다면 초보 가이드 탭에서 시작 순서와 첫 주 할 일을 먼저 보고, 혼돈의 기억·허구 이야기·종말의 환영은 4인 파티 빌더로 짜며, 개척력과 엔드게임 기수 종료 시각은 오른쪽 패널에서 바로 봅니다.</p>
+          <p>카드를 누르면 광추·유물·목표 스탯·시너지 파티가 열립니다. 처음이면 초보 가이드부터 보세요.</p>
         </details>
         <div class="sr-kpis">
           <div class="sr-kpi"><b>4.7</b><span>공략 기준</span></div>
@@ -934,6 +941,12 @@
             <svg class="icon icon--sm" aria-hidden="true"><use href="#i-search"></use></svg>캐릭터 검색
           </button>
         </nav>
+        <div class="sr-hero-codes" aria-label="활성 리딤 코드 빠른 복사">
+          <b>지금 코드 · 눌러 복사</b>
+          <span id="hero-codes" style="display:contents"></span>
+          <button type="button" class="sr-btn sm" onclick="switchTab('codes')">전체 코드·이벤트</button>
+          <button type="button" class="sr-btn sm" onclick="goPickup()">픽업·무료 지급</button>
+        </div>
       </div>
       <div class="sr-hero-side">
         <div class="sr-version-tag" data-069d="phase" aria-live="polite">
@@ -941,9 +954,9 @@
           <b id="phase-tag-main">에이언즈★아하</b>
           <small id="phase-tag-sub">후반 복각 아케론 · 단항•음월 · 경원</small>
         </div>
-        <div class="nx-chip"><span id="hero-phase-label">4.8 예상까지</span>&nbsp;<span class="mono" id="hero-phase-timer">--:--:--</span></div>
+        <div class="nx-chip"><span id="hero-phase-label">4.8 점검까지</span>&nbsp;<span class="mono" id="hero-phase-timer">--:--:--</span></div>
         <p class="d71-dday" id="phase-dday" data-071d="dday" aria-live="polite"></p>
-        <ol class="d72-steps" data-072d="steps" aria-label="4.8 단계"><li data-step="banner">4.7 픽업</li><li data-step="wait">대기</li><li data-step="after">확인 전</li></ol>
+        <ol class="d72-steps" data-072d="steps" aria-label="4.8 단계"><li data-step="banner">4.7 픽업</li><li data-step="wait">대기</li><li data-step="after">4.8 점검</li></ol>
         <div class="d69-check" data-070d="checklist">
           <div class="d69-check-head"><b id="check-title">4.8 업데이트 전 체크</b><span id="check-count">0/4</span><button type="button" class="d71-reset" id="check-reset" onclick="resetCheck071()" hidden>초기화</button></div>
           <div class="d71-progress" id="check-progress" role="progressbar" aria-label="체크 진행" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0"><i id="check-progress-fill"></i></div>
@@ -1211,14 +1224,13 @@
             <div class="sr-synergy" id="party-synergy"></div>
 
             <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">
-              <button type="button" class="sr-btn accent sm" onclick="copyParty()">파티 구성 복사</button>
-              <button type="button" class="sr-btn sm" onclick="copyPartyLink()">파티 링크 복사</button>
+              <button type="button" class="sr-btn accent sm" onclick="shareParty()">파티 공유</button>
+              <button type="button" class="sr-btn sm" onclick="copyParty()">구성 복사</button>
+              <button type="button" class="sr-btn sm" onclick="copyPartyLink()">링크 복사</button>
               <button type="button" class="sr-btn sm" onclick="fillFromBest()">이번 시즌 추천으로 채우기</button>
             </div>
 
-            <p class="sr-note" style="margin-top:12px">
-              <strong>추천 예시</strong> — 지금 사용률이 높은 조합을 그대로 옮겼습니다. 눌러서 불러온 뒤 슬롯을 바꿔 보세요.
-            </p>
+            <p class="sr-note" style="margin-top:12px">공유 링크에는 캐릭터 이름만 담깁니다(계정 정보 없음). <strong>추천 예시</strong>를 눌러 불러올 수 있어요.</p>
             <div class="sr-presets" id="party-presets"></div>
           </div>
         </div>
@@ -1261,21 +1273,15 @@
         <div class="nx-card">
           <div class="nx-ch">
             <h2>리딤 코드</h2>
-            <small>2026-12-15 확인 · 계정당 1회</small>
+            <small>2026-12-21 확인 · 계정당 1회</small>
             <span class="nx-sp" id="code-count">10개 활성</span>
           </div>
           <div class="nx-cb">
-            <div class="sr-lede-row">
-              <h2>지금 쓸 수 있는 코드</h2>
-              <p>누르면 복사됩니다 · hsr.hoyoverse.com/gift 또는 게임 안 ⋯ → 리딤 코드</p>
-            </div>
+            <p class="sr-note" style="margin-bottom:8px">누르면 복사 · 바로 교환은 공식 페이지로 이동합니다.</p>
             <div class="sr-bar" style="margin-bottom:8px"><button type="button" class="sr-btn sm" onclick="copyAllCodes()">활성 코드 전부 복사</button></div>
             <div class="sr-codes" id="code-active"></div>
 
-            <p class="sr-note" style="margin-top:12px">
-              코드는 <strong>대소문자를 구분</strong>하니 보이는 그대로 붙여넣으세요(앞뒤 공백도 실패 원인입니다). 교환 보상은 게임 안 <strong>우편함</strong>으로 오고,
-              우편은 30일이 지나면 사라집니다. 특별 방송 코드는 방송 직후 2~3일 안에 닫히는 경우가 많습니다.
-            </p>
+            <p class="sr-note" style="margin-top:12px">대소문자 구분 · 보상은 우편함(30일 내 수령).</p>
           </div>
         </div>
 
@@ -1313,10 +1319,7 @@
                 <tbody id="code-expired"></tbody>
               </table>
             </div>
-            <p class="sr-note">
-              4.8 특별 방송 코드 3종(성옥 100씩)은 <strong>2026-12-14 00:59(KST)</strong>에 닫혔습니다.
-              다음 배치는 4.8 방송 시점이며, 보통 업데이트 1~2주 전입니다.
-            </p>
+            <p class="sr-note">4.8 방송 코드 3종은 2026-12-14 00:59(KST) 만료.</p>
           </div>
         </div>
       </section>
@@ -1395,7 +1398,7 @@
         </div>
         <div class="sr-rail-body">
           <div class="sr-cd">
-            <div class="sr-cd-row"><span><span id="cd-patch-label">4.8 점검 예상</span><small>2026-12-23 07:00 예상 · 점검 시각 공식 미공지</small></span><b id="cd-patch">--:--:--</b></div>
+            <div class="sr-cd-row"><span><span id="cd-patch-label">4.8 점검</span><small>2026-12-23 07:00 시작 · 약 5시간(공식)</small></span><b id="cd-patch">--:--:--</b></div>
             <div class="sr-cd-row"><span>종말의 환영 종료<small>2026-12-28 04:59</small></span><b id="cd-as">--:--:--</b></div>
             <div class="sr-cd-row"><span>허구 이야기 종료<small>2027-01-11 04:59</small></span><b id="cd-pf">--:--:--</b></div>
             <div class="sr-cd-row"><span>혼돈의 기억 종료<small>2027-01-25 04:59</small></span><b id="cd-moc">--:--:--</b></div>
@@ -2946,6 +2949,8 @@
     "</div>";
 
     html += '<p class="sr-lead">' + esc(c.note) + "</p>";
+    html += '<div style="display:flex;gap:6px;margin:8px 0"><button type="button" class="sr-btn accent sm" onclick="shareChar(\'' + c.id + '\')">캐릭터 정보 공유</button>' +
+      '<button type="button" class="sr-btn sm" onclick="copyChar(\'' + c.id + '\')">텍스트 복사</button></div>';
 
     html += '<div class="sr-block"><h3>추천 광추</h3>' +
       "<p><b>" + esc(b.lc) + "</b> <span class=\"sr-k\">1순위</span></p>" +
@@ -2965,16 +2970,15 @@
     if (b.tm && b.tm.length) {
       html += '<div class="sr-block"><h3>시너지 파티</h3><div class="sr-team">' +
         b.tm.map(function (n, i) { return teamChip073(n, i); }).join("") +
-        '</div><p style="margin-top:6px"><span class="sr-k">순서</span>딜러를 맨 앞에 두고, 2번에 서브·버퍼, 마지막에 생존을 넣는 구성입니다. 버퍼가 딜러보다 먼저 행동해야 버프가 실립니다.</p></div>';
+        "</div></div>";
     } else {
       html += '<div class="sr-block"><h3>시너지 파티</h3><p>엔드게임 탭의 파티 빌더에서 4인을 직접 짜고 시너지를 확인하세요.</p></div>';
     }
 
     html += altBlock073(c);
     html += '<p class="sr-modal-foot">' + (c.b
-      ? "출처: 4.7 빌드표(2026-11-26 갱신)의 " + esc(c.en) + " 광추·유물·주옵을 옮기고, 광추·유물 이름은 게임 데이터 인덱스의 한국어 표기와 대조해 확정했습니다."
-      : "이 캐릭터는 개별 빌드 표를 확인하지 않아 " + esc(ROLE[c.role].ko) + " 역할 기준 범용 가이드를 보여 줍니다. 세부 수치는 커뮤니티 빌드 문서를 확인하세요.") +
-      (c.b && c.b.src ? " " + esc(c.b.src) : "") + "</p>";
+      ? "기준: 4.7 빌드표(2026-11-26)." + (c.b.src ? " " + esc(c.b.src) : "")
+      : ROLE[c.role].ko + " 역할 기준 범용 가이드입니다.") + "</p>";
 
     document.getElementById("char-modal-body").innerHTML = html;
     modal.classList.add("open");
@@ -3258,6 +3262,10 @@
     document.getElementById("code-dead-count").textContent = CODES_EXPIRED.length + "개";
     document.getElementById("tabcount-codes").textContent = String(CODES_ACTIVE.length);
 
+    var heroCodes = document.getElementById("hero-codes");
+    if (heroCodes) heroCodes.innerHTML = CODES_ACTIVE.slice(0, 3).map(function (c) {
+      return '<button type="button" class="sr-hero-code" onclick="copyCode(\'' + c.code + '\')" aria-label="' + esc(c.code) + ' 복사">' + esc(c.code) + "</button>";
+    }).join("");
     document.getElementById("rail-codes").innerHTML = CODES_ACTIVE.slice(0, 6).map(function (c) {
       return '<button type="button" class="sr-rail-code" onclick="copyCode(\'' + c.code + '\')">' +
         "<b>" + esc(c.code) + "</b><span>" + esc(c.reward.split(" · ")[0]) + "</span></button>";
@@ -3404,21 +3412,24 @@
     pairs.forEach(function (p) {
       var el = document.getElementById(p[0]);
       if (!el) return;
-      /* 070-D: 4.8은 예상 시각이라 지나도 "종료"로 단정하지 않는다 */
-      el.textContent = (p[0] === "cd-patch" && p[1] <= 0) ? "확인 전" : fmtLeft(p[1]);
+      if (p[0] === "cd-patch") { /* 공식: 12/23 07:00 시작·약 5시간. 종료는 예정이라 단정하지 않는다 */
+        var left = now.getTime() < PATCH_END ? PATCH_END - now.getTime()
+          : PATCH_END + 5 * 3600000 - now.getTime();
+        el.textContent = left > 0 ? fmtLeft(left) : "확인 전";
+      } else el.textContent = fmtLeft(p[1]);
     });
     renderPhase069(now);
   }
-  /* ===== 069-D 스타레일 4.7→4.8 단계 전환 =====
-     4.8 점검 시각은 공식 미공지(12/23 07:00 예상)라, 예정 시각이 지나도
-     "개막"으로 단정하지 않고 공식 확인 전·공략 기준 4.7로 표기한다. */
+  /* ===== 069-D/M1-H 스타레일 4.7→4.8 단계 전환 =====
+     공식 공지: 4.8 점검 2026-12-23 07:00 KST 시작·약 5시간, 점검 보상 성옥 300.
+     종료 예정(12:00쯤)이 지나도 개막을 단정하지 않고 공략 기준 4.7을 유지한다. */
   function phase069(nowMs) {
     if (nowMs < BANNER_END) return { key: "banner",
       top: "4.7 픽업 · 12/22 15:00(서버)", main: "에이언즈★아하",
       sub: "후반 복각 아케론 · 단항•음월 · 경원",
-      hero: "4.8 예상까지", kpiV: "12/23", kpiL: "4.8 업데이트", quick: "4.7 픽업",
+      hero: "4.8 점검까지", kpiV: "12/23", kpiL: "4.8 점검 07:00", quick: "4.7 픽업",
       eyebrow: "Ver 4.7 · 지금, 뭇별을 웃음으로", meta: "KR · 4.7 기준 · 4.8 예정",
-      rail: "4.7 픽업", railSp: "4.7", faces: "이번 픽업 캐릭터", cdPatch: "4.8 점검 예상",
+      rail: "4.7 픽업", railSp: "4.7", faces: "이번 픽업 캐릭터", cdPatch: "4.8 점검 시작까지",
       railNote: "아하 픽업은 4.7 전체(11-11 ~ 12-22 15:00 서버), 후반 복각 3인은 12-02 12:00 ~ 같은 시각입니다. 12-23 4.8은 젠레스 존 제로 콜라보로 엘렌(얼음·파멸)과 아스트라 야오(양자·화합)가 합류하고, 로그인하면 아스트라 야오와 육성 재료를 100% 지급합니다.",
       check: "4.8 업데이트 전 체크",
       checks: { power: ["개척력 비워 두기", "상한 300 · 가득이면 회복이 예비 개척력으로 느려집니다"],
@@ -3426,35 +3437,47 @@
         code: ["리딤 코드 확인", "활성 코드는 코드 탭에서 복사 · 4.8 방송 코드는 만료됐습니다"],
         party: ["엘렌·아스트라 야오 대비", "아스트라 야오는 로그인 무료 지급 예정 · 육성은 출시 후 확정"] } };
     if (nowMs < PATCH_END) return { key: "wait",
-      top: "4.7 픽업 종료 · 4.8 업데이트 대기", main: "엘렌 · 아스트라 야오",
-      sub: "젠레스 존 제로 콜라보 예정 · 점검 시각 공식 미공지(12/23 07:00 예상)",
-      hero: "4.8 예상까지", kpiV: "12/23", kpiL: "4.8 업데이트 예상", quick: "4.8 예정",
-      eyebrow: "Ver 4.7 픽업 종료 · 4.8 업데이트 대기", meta: "KR · 4.8 대기 · 기준 4.7",
-      rail: "4.7 픽업 종료", railSp: "4.8 예정", faces: "종료된 4.7 픽업 캐릭터", cdPatch: "4.8 점검 예상",
-      railNote: "아하·후반 복각 픽업은 종료됐습니다. 12-23 4.8은 젠레스 존 제로 콜라보로 엘렌(얼음·파멸)과 아스트라 야오(양자·화합)가 합류 예정이고, 점검 시각은 공식 미공지(12/23 07:00 예상)입니다.",
-      check: "4.8 대기 체크",
-      checks: { power: ["개척력 비워 두기", "상한 300 · 가득이면 회복이 예비 개척력으로 느려집니다"],
-        mail: ["우편함 확인", "코드·보상은 우편함에서 받고, 오래 두면 사라집니다"],
-        code: ["리딤 코드 확인", "활성 코드는 코드 탭에서 복사 · 새 코드는 공지 확인"],
-        party: ["엘렌·아스트라 야오 대비", "아스트라 야오는 로그인 무료 지급 예정 · 육성은 출시 후 확정"] } };
-    return { key: "after",
-      top: "4.8 예정 시각 지남 · 공식 확인 전", main: "엘렌 · 아스트라 야오",
+      top: "4.7 픽업 종료 · 4.8 점검 대기", main: "엘렌 · 아스트라 야오",
+      sub: "점검 12/23 07:00 시작 · 약 5시간 (공식)",
+      hero: "4.8 점검까지", kpiV: "12/23", kpiL: "4.8 점검 07:00", quick: "4.8 예정",
+      eyebrow: "Ver 4.8 「필름에서 온 여행객」 점검 대기 · 기준 4.7", meta: "KR · 4.8 점검 대기 · 기준 4.7",
+      rail: "4.8 픽업 예정", railSp: "4.8", faces: "종료된 4.7 픽업 캐릭터", cdPatch: "4.8 점검 시작까지",
+      railNote: "점검 후 엘렌(얼음·파멸)·아스트라 야오(양자·화합) 합류. 아스트라 야오는 로그인 무료 지급.",
+      check: "4.8 점검 전 체크",
+      checks: { power: ["개척력 비워 두기", "상한 300"],
+        mail: ["우편함 확인", "점검 보상 성옥 300은 점검 후 우편 지급"],
+        code: ["리딤 코드 확인", "활성 코드는 첫 화면·코드 탭에서 복사"],
+        party: ["엘렌·아스트라 야오 대비", "육성은 4.8 데이터 갱신 후 확정"] } };
+    if (nowMs < PATCH_END + 5 * 3600000) return { key: "after", sub2: "maint",
+      top: "4.8 점검 중 · 종료 공식 확인 전", main: "엘렌 · 아스트라 야오",
+      sub: "07:00 시작 · 약 5시간 예정 · 공략 기준 4.7",
+      hero: "점검 종료 예정까지", kpiV: "4.8", kpiL: "점검 중 · 기준 4.7", quick: "4.8 점검 중",
+      eyebrow: "Ver 4.8 점검 중 · 티어·빌드 기준 4.7", meta: "KR · 4.8 점검 중 · 기준 4.7",
+      rail: "4.8 픽업 예정", railSp: "점검 중", faces: "종료된 4.7 픽업 캐릭터", cdPatch: "점검 종료 예정까지",
+      railNote: "점검 중입니다. 끝나면 엘렌·아스트라 야오(로그인 무료)부터 확인하세요.",
+      check: "4.8 점검 중 체크",
+      checks: { power: ["개척력 확인", "상한 300"],
+        mail: ["점검 보상 확인", "성옥 300 · 개척 레벨 4 이상 · 우편 지급"],
+        code: ["리딤 코드 확인", "활성 코드는 첫 화면·코드 탭에서 복사"],
+        party: ["엘렌·아스트라 야오 확인", "육성은 4.8 데이터 갱신 후 확정"] } };
+    return { key: "after", sub2: "open",
+      top: "4.8 점검 종료 예정 지남 · 공식 확인 전", main: "엘렌 · 아스트라 야오",
       sub: "공략 기준 4.7 · 4.8 데이터 갱신 전",
-      hero: "공식 공지 확인", kpiV: "4.8", kpiL: "갱신 전 · 기준 4.7", quick: "4.8 예정",
-      eyebrow: "Ver 4.8 예정 시각 지남 · 공식 확인 전 · 기준 4.7", meta: "KR · 4.8 공식 확인 전 · 기준 4.7",
-      rail: "4.8 예정 · 공식 확인 전", railSp: "기준 4.7", faces: "종료된 4.7 픽업 캐릭터", cdPatch: "4.8 예정 시각",
-      railNote: "4.8 예정 시각이 지났습니다. 공식 공지로 개막을 확인하기 전에는 4.7 기준으로 보세요. 엘렌·아스트라 야오 데이터는 갱신 전입니다.",
+      hero: "공식 공지 확인", kpiV: "4.8", kpiL: "갱신 전 · 기준 4.7", quick: "4.8 확인 전",
+      eyebrow: "Ver 4.8 종료 예정 지남 · 공식 확인 전 · 기준 4.7", meta: "KR · 4.8 공식 확인 전 · 기준 4.7",
+      rail: "4.8 픽업 · 공식 확인 전", railSp: "기준 4.7", faces: "종료된 4.7 픽업 캐릭터", cdPatch: "4.8 점검",
+      railNote: "점검 종료 예정이 지났습니다. 개막 확인 전에는 4.7 기준으로 보세요.",
       check: "4.8 공식 확인 전 체크",
-      checks: { power: ["개척력 확인", "상한 300 · 가득이면 회복이 예비 개척력으로 느려집니다"],
-        mail: ["우편함 확인", "코드·보상은 우편함에서 받고, 오래 두면 사라집니다"],
-        code: ["리딤 코드 확인", "활성 코드는 코드 탭에서 복사 · 새 코드는 공지 확인"],
-        party: ["엘렌·아스트라 야오 확인", "공식 공지 확인 전 · 육성은 데이터 갱신 후 확정"] } };
+      checks: { power: ["개척력 확인", "상한 300"],
+        mail: ["점검 보상 확인", "성옥 300 · 개척 레벨 4 이상 · 우편 지급"],
+        code: ["리딤 코드 확인", "활성 코드는 첫 화면·코드 탭에서 복사"],
+        party: ["엘렌·아스트라 야오 확인", "육성은 4.8 데이터 갱신 후 확정"] } };
   }
   var phaseKey069 = "";
   function renderPhase069(now) {
     var ph = phase069(now.getTime());
-    if (ph.key !== phaseKey069) {
-      phaseKey069 = ph.key;
+    if (ph.key + ":" + (ph.sub2 || "") !== phaseKey069) {
+      phaseKey069 = ph.key + ":" + (ph.sub2 || "");
       paintSteps072(ph.key);
       /* 070-D: 레일·눈썹·메타·체크 항목까지 단계 전환 */
       [["phase-tag-top", ph.top], ["phase-tag-main", ph.main], ["phase-tag-sub", ph.sub],
@@ -3480,10 +3503,12 @@
       syncCheck070();
       if (!firstPhase071) showToast(ph.check + "로 바꿨어요 · 새 체크리스트예요");
     }
-    setDday071(ph.key === "after" ? "예정 시각 지남 · 공식 공지 확인 전"
-      : dayLabel071(now.getTime(), PATCH_END) + " 07:00 예상 · " + rel071(PATCH_END - now.getTime()) + " (공식 미공지)");
+    setDday071(ph.sub2 === "maint" ? "점검 중 · 종료 예정 12:00쯤 (약 5시간)"
+      : ph.sub2 === "open" ? "점검 종료 예정 지남 · 개막 공식 확인 전"
+      : dayLabel071(now.getTime(), PATCH_END) + " 07:00 점검 시작 (공식) · " + rel071(PATCH_END - now.getTime()));
     var hero = document.getElementById("hero-phase-timer");
-    if (hero) hero.textContent = ph.key === "after" ? "확인 전" : fmtLeft(PATCH_END - now.getTime());
+    if (hero) hero.textContent = ph.sub2 === "open" ? "확인 전"
+      : fmtLeft((ph.sub2 === "maint" ? PATCH_END + 5 * 3600000 : PATCH_END) - now.getTime());
     return ph;
   }
 
@@ -3702,6 +3727,39 @@
     if (!list.length) { showToast("활성 코드가 없어요"); return; }
     copyText(list.join("\n"), "활성 코드 " + list.length + "개를 복사했어요");
   };
+  /* M1-H 공유: 캐릭터 이름·빌드만 담고 계정·개인정보는 넣지 않는다 */
+  function partyShareText() {
+    var lines = party.filter(function (id) { return BY_ID[id]; }).map(function (id, i) {
+      var c = BY_ID[id];
+      return (i + 1) + ". " + c.ko + " (" + EL[c.el].ko + " · " + PATH[c.path].ko + " · " + ROLE[c.role].ko + ")";
+    });
+    return lines.length ? "붕괴: 스타레일 파티 (" + modeById(partyMode).name + ")\n" + lines.join("\n") : "";
+  }
+  function partyShareUrl() {
+    var ids = party.filter(function (id) { return id && BY_ID[id]; });
+    return ids.length ? location.origin + location.pathname + "?party=" + ids.join(",") + "#tab-endgame" : "";
+  }
+  function charShareText(id) {
+    var c = BY_ID[id]; if (!c) return "";
+    var b = c.b || genericBuild(c);
+    var lines = ["붕괴: 스타레일 " + c.ko + " (" + EL[c.el].ko + " · " + PATH[c.path].ko + " · " + ROLE[c.role].ko + ")",
+      "광추: " + b.lc, "유물: " + b.rel + (b.pl ? " / " + b.pl : ""), "목표: " + b.tg];
+    if (b.tm && b.tm.length) lines.push("시너지: " + b.tm.join(" · "));
+    return lines.join("\n");
+  }
+  function shareOrCopy(title, text, url) {
+    if (navigator.share) {
+      navigator.share(url ? { title: title, text: text, url: url } : { title: title, text: text })
+        .catch(function () { copyText(url ? text + "\n" + url : text, "공유 대신 복사했어요"); });
+    } else copyText(url ? text + "\n" + url : text, "복사했어요 · 붙여넣어 공유하세요");
+  }
+  window.shareParty = function () {
+    if (!partyShareText()) { showToast("파티가 비어 있어요"); return; }
+    shareOrCopy("스타레일 파티", partyShareText(), partyShareUrl());
+  };
+  window.shareChar = function (id) { var t = charShareText(id); if (t) shareOrCopy("스타레일 캐릭터", t, location.origin + location.pathname + "#tab-roster"); };
+  window.copyChar = function (id) { var t = charShareText(id); if (t) copyText(t, "캐릭터 정보를 복사했어요"); };
+  window.__M1H__ = { partyShareText: partyShareText, charShareText: charShareText };
   window.copyPartyLink = function () {
     var ids = party.filter(function (id) { return id && BY_ID[id]; });
     if (!ids.length) { showToast("파티가 비어 있어요"); return; }

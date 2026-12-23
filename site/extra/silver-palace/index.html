@@ -1341,6 +1341,24 @@
     font-size: 12.5px; font-weight: 700; border: 1px solid var(--line-2);
     background: var(--e65-card); color: var(--text); }
   .e66-preset:hover { border-color: var(--gold); }
+  /* M1-G 25) 계산기 접근성 — 첫 화면 바로가기, 터치 44px */
+  .sp-calc-jump { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+  .sp-calc-jump .sp-calc-jump-label { font-size: 12px; font-weight: 800; color: var(--text-3); }
+  .sp-calc-jump button, .sp-share-btn { min-height: 44px; min-width: 44px; padding: 10px 16px;
+    border-radius: 999px; cursor: pointer; font: inherit; font-size: 13px; font-weight: 800;
+    border: 1px solid var(--line-2); background: var(--e65-card); color: var(--text); }
+  .sp-calc-jump button:hover, .sp-share-btn:hover { border-color: var(--gold); }
+  .sp-calc-jump button:focus-visible, .sp-share-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  #tab-routine .e66-preset { min-height: 44px; min-width: 44px; }
+  #tab-routine .field input, #tab-routine .field select { min-height: 44px; }
+  #tab-routine .btn { min-height: 44px; }
+  .sp-share-row { margin-top: 10px; }
+  /* M1-G 27) 저장 파티 행 초상 + 터치 영역 */
+  .squad-saved-faces { flex: none; display: inline-flex; }
+  .squad-saved-faces .sp-seal { margin-left: -8px; box-shadow: 0 0 0 1.5px var(--surface); }
+  .squad-saved-faces .sp-seal:first-child { margin-left: 0; }
+  .squad-saved-row .squad-saved-load { min-height: 44px; }
+  .squad-saved-row .squad-saved-del { width: 44px; height: 44px; }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -1431,6 +1449,11 @@
           막힌 임무는 이름·화면 문구·초성으로 찾으세요. <span data-coupon-intro>활력·천장·쿠폰은 계산기에서 바로 나옵니다.</span></p>
         </details>
         <div class="e65-quick" data-065e="quick" aria-label="빠른 진입"><button type="button" class="e65-q" onclick="goTab('guides')"><span><b>처음이면 초보 가이드</b><small>시작 순서 · 가이드 9편</small></span><span class="e65-arr" aria-hidden="true">›</span></button><button type="button" class="e65-q" onclick="goTab('search')"><span><b>막힌 임무 검색</b><small>이름 · 화면 문구 · 초성</small></span><span class="e65-arr" aria-hidden="true">›</span></button><button type="button" class="e65-q" data-coupon-quick onclick="goTab('routine')"><span><b data-coupon-quick-title>쿠폰 · 활력 · 천장</b><small>활력 240 · 천장 100·80·50</small></span><span class="e65-arr" aria-hidden="true">›</span></button></div>
+        <div class="sp-calc-jump" data-m1g="calc-jump" role="group" aria-label="계산기 바로가기">
+          <span class="sp-calc-jump-label">계산기 바로가기</span>
+          <button type="button" onclick="goCalc('stamina')">활력 완충 계산기</button>
+          <button type="button" onclick="goCalc('pity')">천장 계산기</button>
+        </div>
         <div class="nx-kpis">
           <div><b>2026.12.14</b><span>글로벌 출시</span></div>
           <div><b>20</b><span>캐릭터</span></div>
@@ -1599,8 +1622,8 @@
             <span class="chip-label">바로가기</span>
             <button type="button" class="chip" onclick="goTab('roster')">캐릭터 도감 20명</button>
             <button type="button" class="chip" data-coupon-chip onclick="goTab('routine')">쿠폰 SILVERPALACE1214</button>
-            <button type="button" class="chip" onclick="goTab('routine')">활력 240 계산기</button>
-            <button type="button" class="chip" onclick="goTab('routine')">공연별 천장</button>
+            <button type="button" class="chip" onclick="goCalc('stamina')">활력 240 계산기</button>
+            <button type="button" class="chip" onclick="goCalc('pity')">공연별 천장</button>
             <button type="button" class="chip" onclick="goTab('board')">초반 루틴</button>
             <button type="button" class="chip" onclick="goTab('combat')">보스 내성·테너시티</button>
             <button type="button" class="chip" onclick="goTab('board')">게이트 8종 파밍</button>
@@ -1827,14 +1850,14 @@
       <!-- 활력 · 천장 -->
       <section class="panel" id="tab-routine" role="tabpanel" aria-label="활력과 천장 계산" hidden>
         <div class="panel-grid panel-grid--2">
-          <div class="card">
+          <div class="card" id="calc-stamina">
             <div class="card-head">
               <h3><svg class="icon" aria-hidden="true"><use href="#i-bolt"></use></svg>활력 완충 계산기</h3>
               <span class="pill pill--gold">상한 240</span>
             </div>
             <div class="field">
               <label for="stamina-input">현재 활력 (0 ~ 240)</label>
-              <input type="number" id="stamina-input" min="0" max="240" step="1" value="85" class="mono-input" oninput="calcStamina()" />
+              <input type="number" id="stamina-input" min="0" max="240" step="1" value="85" class="mono-input" inputmode="numeric" autocomplete="off" oninput="calcStamina()" />
             </div>
             <div class="e66-presets" data-066e="stamina-presets" role="group" aria-label="현재 활력 빠른 입력">
               <span class="e66-plabel">빠른 입력</span>
@@ -1844,11 +1867,12 @@
               <button type="button" class="e66-preset" onclick="setStaminaPreset(180)">180</button>
               <button type="button" class="e66-preset" onclick="setStaminaPreset(240)">240 가득</button>
             </div>
-            <p class="out" id="stamina-result"></p>
+            <p class="out" id="stamina-result" aria-live="polite"></p>
+            <div class="sp-share-row"><button type="button" class="sp-share-btn" onclick="shareCalcResult('stamina')">활력 결과 공유</button></div>
             <p class="card-note">6분당 1씩 회복해 0에서 가득까지 24시간이 걸립니다. 가득 차면 회복이 멈춥니다.</p>
           </div>
 
-          <div class="card">
+          <div class="card" id="calc-pity">
             <div class="card-head">
               <h3><svg class="icon" aria-hidden="true"><use href="#i-bolt"></use></svg>공연별 천장 계산기</h3>
               <span class="pill pill--sky">1회 160 결정</span>
@@ -1876,7 +1900,8 @@
                 <input type="number" id="pull-stack" min="0" max="99" value="18" class="mono-input" oninput="calcPity()" />
               </div>
             </div>
-            <p class="out" id="pity-result"></p>
+            <p class="out" id="pity-result" aria-live="polite"></p>
+            <div class="sp-share-row"><button type="button" class="sp-share-btn" onclick="shareCalcResult('pity')">천장 결과 공유</button></div>
             <p class="card-note">한정 캐릭터의 누적 횟수는 다음 한정 캐릭터 공연으로 이월됩니다.</p>
           </div>
 
@@ -2220,7 +2245,7 @@
           <span class="squad-save-note" id="squad-save-note">저장 0/3</span>
         </div>
         <div id="squad-saved" class="squad-saved"></div>
-        <p class="card-note" id="squad-note">위 진단은 역할 4칸과 속성 공명을 자동으로 세어 보여 줍니다. 보유를 체크하면 미보유 5성의 대체 캐릭터도 함께 골라 주고, 링크 공유로 만든 주소(#party=…)는 다시 열었을 때 같은 편성으로 복원됩니다. <b>사고 실험 2팀</b>으로 바꾸면 1팀·2팀 8칸을 따로 편성하고, 같은 캐릭터가 두 팀에 들어가지 않도록 막습니다. 편성·보유 체크·저장한 파티는 이 브라우저(localStorage)에 남습니다. 예시 버튼은 공식 추천이 아니라 역할 4칸을 채운 참고용입니다.</p>
+        <p class="card-note" id="squad-note">역할·속성 진단은 자동입니다. 링크 공유(#party=…)로 열면 같은 편성이 복원되고, 편성·보유·저장 파티는 이 브라우저에만 남습니다. 예시는 공식 추천이 아닌 참고용입니다.</p>
       </section>
 
       <section class="card" data-coupon-card data-coupon-expiry="2026-12-22T00:59+09:00">
@@ -2244,7 +2269,7 @@
         <p class="reset-row"><span>초기화까지</span><strong id="reset-timer" class="mono">--:--:--</strong></p>
         <p class="card-note">활력 상한 240 · 6분당 1 회복 · 자유 시간 상한 300.</p>
         <div class="btn-row" style="margin-top:10px">
-          <button type="button" class="btn btn--quiet btn--sm" onclick="goTab('routine')">활력 계산</button>
+          <button type="button" class="btn btn--quiet btn--sm" onclick="goCalc('stamina')">활력 계산</button>
           <button type="button" class="btn btn--quiet btn--sm" onclick="openVersionModal()">버전 정보</button>
         </div>
       </section>
@@ -2737,6 +2762,57 @@ function goTab(tab) {
   const el = document.getElementById("tools");
   if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
 }
+/* M1-G 25) 첫 화면에서 계산기 카드까지 한 번에 — 탭 전환 후 해당 카드로 이동하고 입력칸에 포커스 */
+function goCalc(kind) {
+  switchTab("routine");
+  const card = document.getElementById(kind === "pity" ? "calc-pity" : "calc-stamina");
+  const input = document.getElementById(kind === "pity" ? "pity-banner" : "stamina-input");
+  if (card && card.scrollIntoView) card.scrollIntoView({ behavior: "smooth", block: "start" });
+  if (input && input.focus) input.focus({ preventScroll: true });
+}
+/* M1-G 26) 계산 결과 공유 — 입력값과 결과 문구만 담습니다.
+   보유·저장 파티 등 개인 저장(localStorage)과 파티 공유 해시(#party=)는 포함하지 않습니다. */
+function calcShareUrl() {
+  const base = (typeof location !== "undefined" && location.origin && location.pathname)
+    ? location.origin + location.pathname : "";
+  return base + "#tab-routine";
+}
+function buildStaminaShareText(cur, resultText, url) {
+  return "[실버 팰리스] 활력 완충 계산\n현재 활력 " + cur + " / 240\n" + resultText + "\n" + url;
+}
+function buildPityShareText(label, crystals, tickets, stack, resultText, url) {
+  return "[실버 팰리스] 천장 계산 — " + label + "\n리액터 결정 " + crystals + " · 탄환 " + tickets +
+    " · 누적 " + stack + "회\n" + resultText + "\n" + url;
+}
+function shareCalcResult(kind) {
+  let text = "";
+  if (kind === "pity") {
+    calcPity();
+    const sel = document.getElementById("pity-banner");
+    const label = sel && sel.options && sel.selectedIndex >= 0
+      ? sel.options[sel.selectedIndex].textContent.trim() : "공연";
+    text = buildPityShareText(label,
+      document.getElementById("pull-crystals").value,
+      document.getElementById("pull-tickets").value,
+      document.getElementById("pull-stack").value,
+      document.getElementById("pity-result").textContent.trim(), calcShareUrl());
+  } else {
+    calcStamina();
+    const raw = String(document.getElementById("stamina-input").value).trim();
+    const cur = Number(raw);
+    if (!raw || !Number.isInteger(cur) || cur < 0 || cur > 240) {
+      showToast("현재 활력을 0~240 사이 정수로 입력한 뒤 공유해 주세요.");
+      return;
+    }
+    text = buildStaminaShareText(cur,
+      document.getElementById("stamina-result").textContent.trim(), calcShareUrl());
+  }
+  if (typeof navigator !== "undefined" && navigator.share) {
+    navigator.share({ text: text }).catch(() => copyText(text, "계산 결과를 복사했습니다."));
+  } else {
+    copyText(text, "계산 결과를 복사했습니다.");
+  }
+}
 /* 다른 페이지에서 #tab-roster 처럼 들어올 때 해당 탭을 바로 엽니다. */
 function openTabFromLocation() {
   const fromQuery = (location.search.match(/[?&]tab=([a-z]+)/) || [])[1];
@@ -2872,7 +2948,9 @@ function upgradeSeals(root) {
       const uri = c && (window.SILVER_ICONS || {})[c.id];
       if (uri) {
         el.setAttribute("data-sp-char", c.id);
-        el.innerHTML = '<img class="sp-icon-img" src="' + uri + '" alt="" width="160" height="160" loading="lazy" decoding="async" onerror="this.remove()">';
+        const cls = Array.from(el.classList).filter(k => k !== "sp-seal").join(" ");
+        el.innerHTML = '<img class="sp-icon-img" src="' + uri + '" alt="" width="160" height="160" loading="lazy" decoding="async"' +
+          ' onerror="this.parentNode.outerHTML=window.__spSealFallback(\'' + c.id + '\',\'' + cls + '\')">';
       } else {
         el.innerHTML = NXS.portrait({ name: name, color: color, emblem: key, cls: size });
       }
@@ -3853,7 +3931,11 @@ function renderSavedParties() {
   }
   box.innerHTML = savedParties.map((p, i) => {
     const when = savedAtLabel(p.savedAt);
+    const faces = (p.teams ? p.teams[0].concat(p.teams[1]) : (p.members || [])).slice(0, 8)
+      .map(n => rosterByName(n)).filter(Boolean)
+      .map(c => sealHtml(c, "sp-seal--sm")).join("");
     return '<div class="squad-saved-row"' + (when ? ' title="' + escAttr(when) + '"' : '') + '>' +
+      (faces ? '<span class="squad-saved-faces" aria-hidden="true">' + faces + '</span>' : '') +
       '<span class="squad-saved-body"><b>저장 ' + (i + 1) + (p.teams ? ' · 2팀' : '') + '</b><span>' + escAttr(savedPartyText(p)) + '</span></span>' +
       '<button type="button" class="squad-saved-load" onclick="loadSavedParty(' + i + ')">불러오기</button>' +
       '<button type="button" class="squad-saved-del" aria-label="저장 ' + (i + 1) + ' 지우기" title="지우기" onclick="deleteSavedParty(' + i + ')">×</button>' +
