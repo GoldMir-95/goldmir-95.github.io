@@ -553,3 +553,264 @@ def render_pokemon(data: dict, *, hub_href: str, label: str) -> str:
   </div>
   {embed_json("pokemon-type-data", payload)}
 </section>"""
+
+
+# ------------------------------------------------- 097-B 레진·개척력 계산기
+# 원본은 docs/096a-next-seo-data.md 의 기계 판독 블록(096A-DATA/FAQ) 하나입니다.
+# 수치를 이 모듈·선언에 다시 적지 않고, 허브 계산기 상수와의 대조는 check_build 가 합니다.
+
+STAMINA_RENDERERS = ("genshin-resin-calculator", "starrail-trailblaze-power-calculator")
+
+
+def extract_doc_blocks(md_text: str, tool_id: str, label: str) -> tuple[dict, list]:
+    """docs 마커 블록에서 데이터·FAQ JSON 을 뽑습니다(없으면 빌드 중단)."""
+    out = []
+    for kind in ("DATA", "FAQ"):
+        m = re.search(r"<!--\s*096A-" + kind + r":" + re.escape(tool_id)
+                      + r"\s*-->\s*```json\s*\n(.*?)\n```", md_text, re.S)
+        _need(bool(m), f"{label}: docs/096a-next-seo-data.md 에 096A-{kind}:{tool_id} 블록이 없습니다.")
+        try:
+            out.append(json.loads(m.group(1)))
+        except json.JSONDecodeError as exc:
+            raise ToolContentError(f"{label}: 096A-{kind}:{tool_id} JSON 파싱 오류: {exc}") from exc
+    data, faq = out
+    _need(isinstance(data, dict) and isinstance(faq, list),
+          f"{label}: 096A 블록 형식이 잘못됐습니다(데이터 객체·FAQ 배열).")
+    return data, faq
+
+
+def _fact(data: dict, key: str, label: str):
+    fact = (data.get("facts") or {}).get(key)
+    _need(isinstance(fact, dict) and isinstance(fact.get("value"), (int, float, list)),
+          f"{label}: facts.{key}.value 가 필요합니다.")
+    return fact
+
+
+def stamina_calc(now, cap: int, minutes_per: int) -> dict:
+    """허브 calcResin/calcPlate 와 같은 식. 음수·초과·비수치는 0~상한으로 자릅니다."""
+    try:
+        v = int(float(now))
+    except (TypeError, ValueError):
+        v = 0
+    v = max(0, min(cap, v))
+    need = cap - v
+    minutes = need * minutes_per
+    return {"now": v, "cap": cap, "need": need, "minutes": minutes,
+            "hours": minutes // 60, "mins": minutes % 60, "full": need == 0}
+
+
+def _duration_label(minutes: int) -> str:
+    if minutes == 0:
+        return "가득"
+    h, m = divmod(minutes, 60)
+    return (f"{h}시간 " if h else "") + f"{m}분"
+
+
+def validate_stamina(data: dict, faq: list, *, tool_id: str, label: str) -> dict:
+    _need(data.get("id") == tool_id, f"{label}: 데이터 id 가 {tool_id} 가 아닙니다.")
+    checked = str(data.get("checked_at") or "")
+    _need(bool(re.fullmatch(r"\d{4}-\d{2}-\d{2}", checked)),
+          f"{label}: checked_at(YYYY-MM-DD)이 필요합니다.")
+    cap = _fact(data, "cap", label)["value"]
+    minutes_per = _fact(data, "minutes_per_point", label)["value"]
+    daily = _fact(data, "daily_regen", label)["value"]
+    full_minutes = _fact(data, "full_from_zero_minutes", label)["value"]
+    _need(isinstance(cap, int) and cap > 0 and isinstance(minutes_per, int) and minutes_per > 0,
+          f"{label}: cap·minutes_per_point 는 양의 정수여야 합니다.")
+    _need(daily == 1440 // minutes_per and 1440 % minutes_per == 0,
+          f"{label}: daily_regen({daily})이 1440/{minutes_per} 와 다릅니다.")
+    _need(full_minutes == cap * minutes_per,
+          f"{label}: full_from_zero_minutes({full_minutes})가 cap×회복간격과 다릅니다.")
+    costs = (data.get("facts") or {}).get("costs") or {}
+    _need(bool(costs), f"{label}: facts.costs 가 비었습니다.")
+    for key, fact in costs.items():
+        _need(isinstance(fact, dict) and isinstance(fact.get("value"), int) and fact["value"] > 0,
+              f"{label}: costs.{key}.value 는 양의 정수여야 합니다.")
+    examples = (data.get("rules") or {}).get("examples") or []
+    _need(len(examples) >= 3, f"{label}: rules.examples 가 3개 이상 필요합니다.")
+    for ex in examples:
+        calc = stamina_calc(ex.get("now"), cap, minutes_per)
+        _need(ex.get("cap") == cap and ex.get("need") == calc["need"]
+              and ex.get("minutes") == calc["minutes"],
+              f"{label}: 예시 now={ex.get('now')} 의 need/minutes 가 계산과 다릅니다.")
+    _need(len(faq) >= 5, f"{label}: FAQ 가 5문항 이상 필요합니다(지금 {len(faq)}).")
+    for item in faq:
+        _need(bool(str(item.get("q") or "").strip()) and bool(str(item.get("a") or "").strip()),
+              f"{label}: FAQ 질문/답변이 비었습니다.")
+        sources = item.get("sources") or []
+        _need(bool(sources) and all(str(s).startswith("https://") for s in sources),
+              f"{label}: FAQ {item.get('q')!r} 공식 출처 URL 이 필요합니다.")
+        _need(item.get("checked") == checked,
+              f"{label}: FAQ {item.get('q')!r} 확인일이 checked_at 과 다릅니다.")
+    return {"checked": checked, "cap": cap, "minutes_per": minutes_per,
+            "daily": daily, "full_minutes": full_minutes, "costs": costs,
+            "examples": examples}
+
+
+def _faq_html(faq: list) -> str:
+    items = []
+    for item in faq:
+        links = " · ".join(
+            f'<a href="{esc(s)}" rel="noopener" target="_blank">공식 출처</a>'
+            if i == 0 else f'<a href="{esc(s)}" rel="noopener" target="_blank">출처 {i + 1}</a>'
+            for i, s in enumerate(item["sources"]))
+        items.append(
+            f'<details data-tc-faq><summary>{esc(item["q"])}</summary>'
+            f'<p>{esc(item["a"])}</p>'
+            f'<p class="tc-note">{links} · {esc(item["checked"])} 확인</p></details>')
+    return f'<h2>자주 묻는 질문</h2>{"".join(items)}'
+
+
+def _source_list(data: dict) -> str:
+    urls: list[str] = []
+    def collect(node):
+        if isinstance(node, dict):
+            for s in node.get("sources") or []:
+                if s not in urls:
+                    urls.append(s)
+            for v in node.values():
+                collect(v)
+    collect(data.get("facts") or {})
+    items = "".join(
+        f'<li><a href="{esc(u)}" rel="noopener" target="_blank">{esc(u)}</a></li>' for u in urls)
+    return (f'<details><summary>공식 출처 목록 ({len(urls)}건)</summary>'
+            f'<ul class="tc-list tc-sources">{items}</ul></details>')
+
+
+def _stamina_tables(v: dict, cost_labels: dict, run_keys: list) -> str:
+    cap, minutes_per = v["cap"], v["minutes_per"]
+    example_rows = []
+    for ex in v["examples"]:
+        calc = stamina_calc(ex["now"], cap, minutes_per)
+        runs = " · ".join(
+            f'{esc(cost_labels[k])} {calc["need"] // v["costs"][k]["value"]}회' for k in run_keys)
+        example_rows.append(
+            f'<tr data-tc-example-row="{ex["now"]}"><td>{ex["now"]}</td><td>{calc["need"]}</td>'
+            f'<td>{esc(_duration_label(calc["minutes"]))}</td><td>{runs}</td></tr>')
+    step = cap // 5
+    band_rows = []
+    for now in range(0, cap + 1, step):
+        calc = stamina_calc(now, cap, minutes_per)
+        band_rows.append(
+            f'<tr data-tc-band-row="{now}"><td>{now}</td><td>{calc["need"]}</td>'
+            f'<td>{esc(_duration_label(calc["minutes"]))}</td></tr>')
+    cost_rows = []
+    for key, name in cost_labels.items():
+        fact = v["costs"][key]
+        basis = "공식 문서 확인" if fact.get("official") else "게임 내 소모량 기준"
+        cost_rows.append(
+            f'<tr data-tc-cost-row="{esc(key)}"><td>{esc(name)}</td>'
+            f'<td>{fact["value"]}</td><td>{basis}</td></tr>')
+    return f"""
+    <h2>계산 예시</h2>
+    <div class="tc-scroll"><table class="tc-table" data-tc-example-rows="{len(example_rows)}">
+      <caption>보유량별 남은 양·가득까지 시간·채워지는 양으로 할 수 있는 횟수입니다.</caption>
+      <thead><tr><th scope="col">보유량</th><th scope="col">남은 양</th><th scope="col">가득까지</th><th scope="col">채워지는 양 기준</th></tr></thead>
+      <tbody>{''.join(example_rows)}</tbody></table></div>
+    <details><summary>보유량 구간별 가득까지 시간표</summary>
+    <div class="tc-scroll"><table class="tc-table" data-tc-band-rows="{len(band_rows)}">
+      <caption>{minutes_per}분에 1씩 회복 기준입니다.</caption>
+      <thead><tr><th scope="col">보유량</th><th scope="col">남은 양</th><th scope="col">가득까지</th></tr></thead>
+      <tbody>{''.join(band_rows)}</tbody></table></div></details>
+    <details><summary>콘텐츠별 소모량표</summary>
+    <div class="tc-scroll"><table class="tc-table" data-tc-cost-rows="{len(cost_rows)}">
+      <caption>1회 소모량과 확인 근거입니다.</caption>
+      <thead><tr><th scope="col">콘텐츠</th><th scope="col">소모량</th><th scope="col">근거</th></tr></thead>
+      <tbody>{''.join(cost_rows)}</tbody></table></div></details>"""
+
+
+def render_resin(data: dict, faq: list, *, hub_href: str, label: str) -> str:
+    v = validate_stamina(data, faq, tool_id="genshin-resin-calculator", label=label)
+    cap, minutes_per = v["cap"], v["minutes_per"]
+    legacy = _fact(data, "cap_legacy", label)["value"]
+    refill = _fact(data, "refill_item", label)["value"]
+    primo = _fact(data, "primogem_costs", label)["value"]
+    _need(isinstance(legacy, int) and 0 < legacy < cap, f"{label}: cap_legacy 가 잘못됐습니다.")
+    _need(isinstance(refill, int) and refill > 0 and isinstance(primo, list) and primo,
+          f"{label}: refill_item·primogem_costs 가 잘못됐습니다.")
+    cost_labels = {"domain": "비경", "ley_line": "지맥의 꽃", "field_boss": "필드 보스",
+                   "weekly_boss_first3": "주간 보스(주 3회까지)",
+                   "weekly_boss_after": "주간 보스(4회째부터)",
+                   "condensed_craft": "농축 레진 제작"}
+    _need(set(cost_labels) <= set(v["costs"]), f"{label}: 소모량 항목이 부족합니다.")
+    ex = stamina_calc(150, cap, minutes_per)
+    payload = {"kind": "resin", "cap": cap, "capLegacy": legacy,
+               "minutesPer": minutes_per, "refill": refill, "primogemCosts": primo,
+               "costs": {k: v["costs"][k]["value"] for k in cost_labels},
+               "storage": {"now": "gi_resin", "cap": "gi_cap"}, "hub": hub_href}
+    return f"""
+<section class="nx-card tc" data-tool-content="genshin-resin-calculator">
+  <div class="nx-cb">
+    <p class="tc-meta">상한 {cap}(4.7 이전 {legacy}) · {minutes_per}분에 1 회복 · 하루 {v["daily"]} · 0에서 가득까지 {esc(_duration_label(v["full_minutes"]))} · 데이터 기준일 {esc(v["checked"])} (공식 출처 확인)</p>
+    <h2>레진 계산기</h2>
+    <p class="tc-note">지금 보유량을 넣으면 이 페이지에서 바로 가득 차는 시각(한국 시간)과 소모 횟수를 계산합니다. 입력값은 허브와 같은 저장 키(gi_resin·gi_cap)에 이 브라우저에만 저장됩니다.</p>
+    <div class="tc-form">
+      <label>지금 보유량 <input type="number" data-tc-stamina-now value="150" min="0" max="{cap}" step="1" inputmode="numeric"></label>
+      <label>상한 <select data-tc-stamina-cap>
+        <option value="{cap}" selected>{cap} (현재)</option>
+        <option value="{legacy}">{legacy} (4.7 이전)</option>
+      </select></label>
+    </div>
+    <div class="tc-result" data-tc-stamina-result aria-live="polite">
+      <p class="tc-answer"><strong>보유 150 → {ex["need"]} 남음, {esc(_duration_label(ex["minutes"]))} 뒤 가득</strong></p>
+      <p>지금 보유로 비경 {150 // v["costs"]["domain"]["value"]}회 · 필드 보스 {150 // v["costs"]["field_boss"]["value"]}회 · 주간 보스 {150 // v["costs"]["weekly_boss_first3"]["value"]}회(주 3회까지 30)를 할 수 있습니다. 약한 레진 {refill} 회복 기준으로는 {(ex["need"] + refill - 1) // refill}개면 가득 찹니다.</p>
+    </div>
+    {_stamina_tables(v, cost_labels, ["domain", "field_boss", "weekly_boss_first3"])}
+    <h2>보충 비용</h2>
+    <ul class="tc-list">
+      <li>약한 레진·단기 레진 1개 = 퓨어 레진 {refill} 회복</li>
+      <li>원석 보충은 1회 {refill}씩 하루 {len(primo)}회까지, 원석 {"·".join(str(p) for p in primo)} 순서로 듭니다.</li>
+      <li>농축 레진은 제작에 {v["costs"]["condensed_craft"]["value"]}이 들고 최대 {v["costs"]["condensed_cap"]["value"]}개까지 보유할 수 있어, 가득 찬 레진을 미리 바꿔 두는 용도로 씁니다.</li>
+    </ul>
+    {_faq_html(faq)}
+    {_source_list(data)}
+    <p class="tc-note">비공식 팬 도구입니다. 상한·회복 속도는 공식 출처 기준이며, 패치로 바뀌면 데이터 기준일과 함께 갱신합니다.</p>
+  </div>
+  {embed_json("genshin-resin-data", payload)}
+</section>"""
+
+
+def render_trailblaze(data: dict, faq: list, *, hub_href: str, label: str) -> str:
+    v = validate_stamina(data, faq, tool_id="starrail-trailblaze-power-calculator", label=label)
+    cap, minutes_per = v["cap"], v["minutes_per"]
+    reserve_per = _fact(data, "reserve_minutes_per_point", label)["value"]
+    reserve_cap = _fact(data, "reserve_cap", label)["value"]
+    withdraw = _fact(data, "reserve_withdraw_max", label)["value"]
+    _need(all(isinstance(x, int) and x > 0 for x in (reserve_per, reserve_cap, withdraw)),
+          f"{label}: 예비 개척력 수치가 잘못됐습니다.")
+    cost_labels = {"cavern_relic": "유물 동굴", "planar_ornament": "차원 장신구",
+                   "echo_of_war_weekly": "전쟁의 여운(주간 보스)"}
+    _need(set(cost_labels) <= set(v["costs"]), f"{label}: 소모량 항목이 부족합니다.")
+    ex = stamina_calc(180, cap, minutes_per)
+    payload = {"kind": "trailblaze", "cap": cap, "minutesPer": minutes_per,
+               "reservePer": reserve_per, "reserveCap": reserve_cap,
+               "withdrawMax": withdraw,
+               "costs": {k: v["costs"][k]["value"] for k in cost_labels},
+               "storage": {"now": "sr_plate"}, "hub": hub_href}
+    return f"""
+<section class="nx-card tc" data-tool-content="starrail-trailblaze-power-calculator">
+  <div class="nx-cb">
+    <p class="tc-meta">상한 {cap} · {minutes_per}분에 1 회복 · 하루 {v["daily"]} · 0에서 가득까지 {esc(_duration_label(v["full_minutes"]))} · 예비 개척력 {reserve_per}분에 1(최대 {reserve_cap:,}) · 데이터 기준일 {esc(v["checked"])} (공식 출처 확인)</p>
+    <h2>개척력 계산기</h2>
+    <p class="tc-note">지금 보유량을 넣으면 이 페이지에서 바로 가득 차는 시각(한국 시간)과 소모 횟수를 계산합니다. 입력값은 허브와 같은 저장 키(sr_plate)에 이 브라우저에만 저장됩니다.</p>
+    <div class="tc-form">
+      <label>지금 보유량 <input type="number" data-tc-stamina-now value="180" min="0" max="{cap}" step="1" inputmode="numeric"></label>
+      <label>예비 개척력 보유량 <input type="number" data-tc-reserve-now value="0" min="0" max="{reserve_cap}" step="1" inputmode="numeric"></label>
+    </div>
+    <div class="tc-result" data-tc-stamina-result aria-live="polite">
+      <p class="tc-answer"><strong>보유 180 → {ex["need"]} 남음, {esc(_duration_label(ex["minutes"]))} 뒤 가득</strong></p>
+      <p>지금 보유로 유물 동굴 {180 // v["costs"]["cavern_relic"]["value"]}회 · 전쟁의 여운 {180 // v["costs"]["echo_of_war_weekly"]["value"]}회분을 할 수 있습니다. 가득 찬 뒤에는 예비 개척력이 {reserve_per}분에 1씩 쌓여 하루 {1440 // reserve_per}까지 모입니다.</p>
+    </div>
+    {_stamina_tables(v, cost_labels, ["cavern_relic", "echo_of_war_weekly"])}
+    <h2>예비 개척력</h2>
+    <ul class="tc-list">
+      <li>개척력이 상한 {cap}에 닿으면 자연 회복이 멈추고 예비 개척력이 {reserve_per}분에 1씩 최대 {reserve_cap:,}까지 쌓입니다.</li>
+      <li>예비 개척력은 같은 양의 개척력으로 바꿀 수 있고 한 번에 최대 {withdraw}까지 꺼낼 수 있습니다.</li>
+      <li>가득 상태로 하루를 두면 보통 회복 {v["daily"]} 대신 예비 {1440 // reserve_per}만 쌓이므로, 하루 한 번은 {cap} 아래로 내려 두는 편이 좋습니다.</li>
+    </ul>
+    {_faq_html(faq)}
+    {_source_list(data)}
+    <p class="tc-note">비공식 팬 도구입니다. 상한·회복 속도는 공식 출처 기준이며, 패치로 바뀌면 데이터 기준일과 함께 갱신합니다.</p>
+  </div>
+  {embed_json("starrail-trailblaze-data", payload)}
+</section>"""

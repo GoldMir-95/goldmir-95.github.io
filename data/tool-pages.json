@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "updated_at": "2026-12-23",
-  "notice": "P1-2/094-B: 게임별 도구의 독립 URL 선언(선언형). status=published 인 항목만 build.py 가 /<hub>/<slug>/ 페이지·고유 메타(canonical·OG·JSON-LD)·sitemap·검색 색인·허브 내부링크를 자동 생성합니다. 094-B(2026-12-23): content.renderer+source 인터페이스로 허브 원본 JSON 블록에서 초기 HTML 표·예시와 인페이지 계산을 생성해 도구 3종을 published 로 올렸습니다. published 인데 content 가 없으면 빌드가 중단됩니다. 상세는 docs/091-tools.md · docs/TOOL-PAGES.md.",
+  "notice": "P1-2/094-B: 게임별 도구의 독립 URL 선언(선언형). status=published 인 항목만 build.py 가 /<hub>/<slug>/ 페이지·고유 메타(canonical·OG·JSON-LD)·sitemap·검색 색인·허브 내부링크를 자동 생성합니다. 094-B: content.renderer+source 인터페이스로 허브 원본 JSON 블록에서 초기 HTML 표·예시와 인페이지 계산을 생성해 도구 3종을 published 로 올렸습니다. 097-B(2026-12-23): 원신 레진·스타레일 개척력 계산기 2종을 docs/096a-next-seo-data.md 기계 판독 블록(수치·FAQ·공식 출처) 원본으로 published 로 올렸습니다. published 인데 content 가 없으면 빌드가 중단됩니다. 상세는 docs/091-tools.md · docs/TOOL-PAGES.md.",
   "tools": [
     {
       "id": "tft-item-combiner",
@@ -115,6 +115,82 @@
         "source": {
           "hub": "pokemon",
           "block": "pkm-data"
+        }
+      }
+    },
+    {
+      "id": "genshin-resin-calculator",
+      "hub": "genshin",
+      "slug": "resin-calculator",
+      "anchor": "#tab-guide",
+      "status": "published",
+      "lang": "ko",
+      "title": {
+        "ko": "원신 퓨어 레진 계산기 — 회복 시간·가득 차는 시각"
+      },
+      "description": {
+        "ko": "원신 퓨어 레진 보유량을 넣으면 가득 차는 시각과 남은 시간, 비경·필드 보스·주간 보스 횟수를 계산합니다. 상한 200, 8분에 1 회복, 하루 180."
+      },
+      "lede": {
+        "ko": "지금 보유한 퓨어 레진을 넣으면 200(4.7 이전 160)까지 남은 시간과 가득 차는 한국 시간을 보여줍니다. 8분에 1씩 회복해 하루 180, 0에서 200까지 26시간 40분입니다. 비경·지맥의 꽃 20, 필드 보스 40, 주간 보스는 주 3회 30(4회째부터 60)을 씁니다."
+      },
+      "keywords": [
+        "원신",
+        "퓨어 레진",
+        "레진 계산기",
+        "레진 회복 시간",
+        "레진 상한"
+      ],
+      "aliases": [
+        "원신 레진 계산기",
+        "원신 퓨어 레진 회복",
+        "레진 타이머"
+      ],
+      "updated": "2026-12-23",
+      "cat": "tool",
+      "content": {
+        "renderer": "genshin-resin-calculator",
+        "source": {
+          "hub": "genshin",
+          "block": "genshin-resin-calculator"
+        }
+      }
+    },
+    {
+      "id": "starrail-trailblaze-power-calculator",
+      "hub": "starrail",
+      "slug": "trailblaze-power-calculator",
+      "anchor": "#tab-guide",
+      "status": "published",
+      "lang": "ko",
+      "title": {
+        "ko": "붕괴: 스타레일 개척력 계산기 — 회복 시간·예비 개척력"
+      },
+      "description": {
+        "ko": "붕괴: 스타레일 개척력 보유량을 넣으면 상한 300까지 남은 시간과 가득 차는 시점을 계산합니다. 6분에 1 회복, 하루 240, 예비 개척력은 18분에 1입니다."
+      },
+      "lede": {
+        "ko": "지금 보유한 개척력을 넣으면 상한 300까지 남은 시간과 필요한 개척력을 보여줍니다. 6분에 1씩 회복해 하루 240, 0에서 300까지 30시간입니다. 상한을 넘으면 예비 개척력이 18분에 1씩(최대 2,400) 쌓이고 한 번에 300까지 꺼낼 수 있습니다."
+      },
+      "keywords": [
+        "붕괴 스타레일",
+        "개척력",
+        "개척력 계산기",
+        "예비 개척력",
+        "개척력 회복 시간"
+      ],
+      "aliases": [
+        "스타레일 개척력 계산기",
+        "스타레일 행동력",
+        "개척력 타이머"
+      ],
+      "updated": "2026-12-23",
+      "cat": "tool",
+      "content": {
+        "renderer": "starrail-trailblaze-power-calculator",
+        "source": {
+          "hub": "starrail",
+          "block": "starrail-trailblaze-power-calculator"
         }
       }
     }

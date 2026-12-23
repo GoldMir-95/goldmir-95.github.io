@@ -1586,6 +1586,9 @@ def check_tool_content(site: "builder.Site", tool: dict, rel: str, raw: str) -> 
         errors.append(f"{rel}: 도구 전용 JS/CSS(tool-pages) 링크 없음 (094-B)")
     if renderer not in builder.TOOL_CONTENT_RENDERERS:
         return  # 쿠폰 등 외부 렌더러는 등록 모듈이 본문을 책임집니다.
+    if renderer in tool_content.STAMINA_RENDERERS:
+        check_stamina_content(site, tool, rel, raw)
+        return
     source = content.get("source") or {}
     source_hub, block = source.get("hub") or tool["hub"], source.get("block") or ""
     src = ROOT / "site" / "extra" / source_hub / "index.html"
@@ -1645,6 +1648,64 @@ def check_tool_content(site: "builder.Site", tool: dict, rel: str, raw: str) -> 
         errors.append(str(exc))
 
 
+def check_stamina_content(site: "builder.Site", tool: dict, rel: str, raw: str) -> None:
+    """097-B: 레진·개척력 본문이 docs/096a 원본·허브 계산기 상수와 같은지 검사."""
+    label = f"{rel} 원본(docs/096a-next-seo-data.md {tool['id']})"
+    try:
+        doc = (ROOT / "docs" / "096a-next-seo-data.md").read_text(encoding="utf-8")
+        data, faq = tool_content.extract_doc_blocks(doc, tool["id"], label)
+        v = tool_content.validate_stamina(data, faq, tool_id=tool["id"], label=label)
+    except (OSError, tool_content.ToolContentError) as exc:
+        errors.append(str(exc))
+        return
+    if tool["updated"] < v["checked"]:
+        errors.append(f"{rel}: updated({tool['updated']})가 데이터 기준일({v['checked']})보다 과거입니다 (097-B)")
+    if v["checked"] not in raw:
+        errors.append(f"{rel}: 데이터 기준일 {v['checked']} 표기 없음 (097-B)")
+    for attr, want in (("data-tc-example-row", len(v["examples"])),
+                       ("data-tc-band-row", 6)):
+        got = len(re.findall(attr + r'="', raw))
+        if got != want:
+            errors.append(f"{rel}: {attr} {got}건 (기대 {want}건) (097-B)")
+    if raw.count("<details data-tc-faq>") != len(faq):
+        errors.append(f"{rel}: 화면 FAQ {raw.count('<details data-tc-faq>')}건 (기대 {len(faq)}건) (097-B)")
+    if "<details>" not in raw:
+        errors.append(f"{rel}: 모바일 스크롤 압축용 details 없음 (097-B)")
+    faq_nodes = []
+    for block in re.findall(r'<script type="application/ld\+json">(.*?)</script>', raw, re.S):
+        try:
+            parsed = json.loads(block)
+        except json.JSONDecodeError:
+            continue
+        for node in (parsed.get("@graph") if isinstance(parsed, dict) else []) or []:
+            if isinstance(node, dict) and node.get("@type") == "FAQPage":
+                faq_nodes.append(node)
+    if len(faq_nodes) != 1:
+        errors.append(f"{rel}: FAQPage JSON-LD {len(faq_nodes)}개 (기대 1개) (097-B)")
+    else:
+        pairs = [(e.get("name"), (e.get("acceptedAnswer") or {}).get("text"))
+                 for e in faq_nodes[0].get("mainEntity") or []]
+        if pairs != [(item["q"], item["a"]) for item in faq]:
+            errors.append(f"{rel}: FAQPage JSON-LD 가 원본 FAQ 와 다릅니다 (097-B)")
+    for item in faq:
+        if html_lib.escape(item["q"]) not in raw or html_lib.escape(item["a"]) not in raw:
+            errors.append(f"{rel}: 화면 FAQ 문장 누락 — {item['q']!r} (097-B)")
+    hub_html = read(ROOT / "site" / "extra" / tool["hub"] / "index.html")
+    if tool["id"] == "genshin-resin-calculator":
+        needles = [f'need * {v["minutes_per"]}', f'value="{v["cap"]}"',
+                   'LS.set("gi_resin"', 'LS.set("gi_cap"']
+        needles += [f'need / {v["costs"][k]["value"]}' for k in
+                    ("domain", "field_boss", "weekly_boss_first3")]
+    else:
+        needles = [f'var CAP = {v["cap"]}, MIN_PER = {v["minutes_per"]}',
+                   'LS.set("sr_plate"']
+        needles += [f'need / {v["costs"][k]["value"]}' for k in
+                    ("cavern_relic", "echo_of_war_weekly")]
+    for needle in needles:
+        if needle not in hub_html:
+            errors.append(f"{label}: 허브 계산기 상수 {needle!r} 없음 — 원본과 불일치 (097-B)")
+
+
 def check_tool_pages(site: "builder.Site") -> None:
     """P1-2/P1-4: 독립 도구 URL 선언형 빌더 + 고유 메타·canonical·OG·sitemap·JSON-LD 검증.
 
@@ -1664,15 +1725,19 @@ def check_tool_pages(site: "builder.Site") -> None:
         errors.append("data/tool-pages.json: schema_version=1 · tools[] 형식이 아닙니다 (P1-2)")
 
     sitemap = DIST / "sitemap.xml"
-    locs = set(re.findall(r"<loc>([^<]+)</loc>", read(sitemap))) if sitemap.exists() else set()
+    loc_list = re.findall(r"<loc>([^<]+)</loc>", read(sitemap)) if sitemap.exists() else []
+    locs = set(loc_list)
     hub_page = read(DIST / site.html_rel(site.url("ko", None, "hub")))
     m = re.search(r'<meta name="search-index" content="([^"]+)">', hub_page)
     index_urls: set[str] = set()
+    index_url_list: list[str] = []
     if m:
         ipath = DIST / strip_base(m.group(1)).lstrip("/")
         if ipath.exists():
             try:
-                index_urls = {e.get("url", "") for e in json.loads(read(ipath)).get("entries") or []}
+                _entries = json.loads(read(ipath)).get("entries") or []
+                index_urls = {e.get("url", "") for e in _entries}
+                index_url_list = [e.get("url", "") for e in _entries]
             except json.JSONDecodeError:
                 pass
 
@@ -1722,8 +1787,12 @@ def check_tool_pages(site: "builder.Site") -> None:
             errors.append(f"{rel}: WebApplication dateModified/url 불일치 (P1-4)")
         if canonical not in locs:
             errors.append(f"{rel}: sitemap.xml 에 독립 도구 URL 없음 (P1-4)")
+        elif loc_list.count(canonical) != 1:
+            errors.append(f"{rel}: sitemap.xml 에 독립 도구 URL {loc_list.count(canonical)}회 (기대 1회) (097-B)")
         if tool["url"] not in index_urls:
             errors.append(f"{rel}: 검색 색인에 독립 도구 URL 없음 (P1-2)")
+        elif index_url_list.count(tool["url"]) != 1:
+            errors.append(f"{rel}: 검색 색인에 독립 도구 URL {index_url_list.count(tool['url'])}회 (기대 1회) (097-B)")
         hub_rel = site.html_rel(site.extra_app_href(tool["hub"]))
         if f'href="{tool["url"]}"' not in read(DIST / hub_rel):
             errors.append(f"{rel}: 허브({hub_rel})에서 독립 도구 URL 로 가는 내부 링크 없음 (P1-4)")
