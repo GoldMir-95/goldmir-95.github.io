@@ -40,7 +40,9 @@ data/tool-pages.json (선언)
       "keywords": ["포켓몬", "타입 상성", "계산기"],
       "aliases": ["타입 상성표"],
       "updated": "2026-12-23",
-      "cat": "tool"
+      "cat": "tool",
+      "content": { "renderer": "pokemon-type-chart",
+                   "source": { "hub": "pokemon", "block": "pkm-data" } }
     }
   ]
 }
@@ -59,6 +61,7 @@ data/tool-pages.json (선언)
 | `keywords` / `aliases` | 아니오 | JSON-LD `keywords`·검색 색인 keys 에 들어감 |
 | `updated` | published 예 | `YYYY-MM-DD`. sitemap `lastmod`·JSON-LD `dateModified`·화면 갱신일이 같은 값 |
 | `cat` | 아니오 | `tool`(기본) \| `stats` \| `guide` — 검색 배지에 사용 |
+| `content` | published 예 | `{renderer, source:{hub, block}}`. 본문 표·예시·계산기를 허브 원본 JSON 블록에서 빌드 시 생성(094-B). 없으면 published 빌드 중단 |
 
 ## 3. 생성되는 URL과 주소 규칙
 
@@ -94,3 +97,18 @@ data/tool-pages.json (선언)
 5. 허브 원본(`site/extra/<hub>/index.html`)은 **고칠 필요가 없습니다.** builder 가 허브 관련 링크에 독립 URL 을 자동 주입합니다.
 
 > 참고: `NEXA_TOOL_PAGES_FILE=<path>` 환경변수는 **구조 테스트용**으로 다른 선언 파일을 먹이는 통로입니다(운영 빌드에서는 쓰지 않습니다).
+
+## 7. 본문 콘텐츠 인터페이스 (094-B)
+
+- 허용 renderer: `tft-item-combiner` · `genshin-reactions` · `pokemon-type-chart`
+  (+ 예약 `redeem-codes`: 쿠폰 모듈 `scripts/coupon_pages.py`의 `register_coupon_pages(site)`가
+  `site.tool_content_renderers`에 렌더러를 등록하면 같은 통로를 씁니다. 모듈이 없으면 무동작,
+  있으면 오류를 숨기지 않고 빌드를 멈춥니다. 호출은 Site당 1회입니다.)
+- 렌더러 구현은 `scripts/tool_content.py`(순수 함수). 원본 데이터는 선언에 복사하지 않고
+  `content.source`의 허브 JSON 블록(`tft-data`/`genshin-data`/`pkm-data`)만 읽습니다.
+  원본 검증 실패 시 빈 표가 아니라 빌드 중단입니다.
+- 초기 HTML에 표·대표 예시가 사전 렌더링되고, `site/static/js/tool-pages.js`가 임베드 JSON으로
+  인페이지 계산을 합니다(fetch 없음). 전용 CSS는 `site/static/css/tool-pages.css`이며
+  content 있는 도구 페이지에만 로드됩니다.
+- `check_build.py check_tool_content()`가 원본 대조 건수·예시를 검사하고,
+  `tests/094b`가 정답·예외를 고정합니다. 실브라우저 390/1280 검수는 별도 기록이 필요합니다.

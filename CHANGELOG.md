@@ -1,8 +1,40 @@
 # CHANGELOG — NEXA 릴리스 이력
 
+## 2026-12-23 · 095-B 통합 (094-A 쿠폰 3종 + 094-B 도구 3종)
+
+- PR #155(쿠폰 전용 페이지)·#156(도구 렌더러)을 최신 source 위에 통합. 겹침은 문서 3종뿐.
+- 글루수정: 빌더 훅이 쿠폰 모듈 멱등 플래그를 먼저 세워 쿠폰 3종이 조용히 사라지던 P0 수정
+  (별도 플래그·반환 레코드를 도구로 오인하지 않음·빈 레코드면 빌드 중단).
+  check_build sitemap/expected에 쿠폰 3종 반영, /codes/ 자리표시자 치환·링크 검사 추가.
+- 검증: build/check(오류0·경고0, HTML 141)/JS 전체/094a 171/094b 14+JS29/090/091b 통과.
+  sitemap에 쿠폰3+도구3 포함. 실브라우저 390/1280 미검증.
+## 2026-12-23 · 095-A 게임 데이터 최신성 · 쿠폰 17건 공식 출처 검증 · 쿠폰 회귀 테스트
+
+- **명조**: 정적 히어로·메타·일정·카운트다운·픽업 레일을 4.0 개막 상태로 정리(개막 전·예정 문구 제거), 티어·도감은 `3.8 기준`·`4.0 공식 업데이트 내용 2026-12-23 대조`로 명시.
+- **스타레일**: 4.8 「필름에서 온 여행객」 개막(12-23) 반영 — title/OG/JSON-LD/FAQ/히어로/체크리스트/픽업 레일, 신규 엘렌·아스트라 야오 공식 한국어 광추명. 티어·빌드는 `4.7 기준 · 4.8 데이터 갱신 전` 유지. i18n release `4.8 개막 · 티어 4.7 기준`.
+- **메이플스토리**: `1.2.422(2)` → `1.2.422(4)`(12-22 21:51), 마이너(3)·(4) 수정 내역 추가, 수치 기준 `1.2.421` 유지. i18n release 갱신.
+- **쿠폰 17건**: `nexa-shared-data.js` 활성 40→37·만료 34→37. 유지·수정 12 · 미검증 강등 1(`QYJWFB784MFL`) · 보류 1(`CDOF4X83H7X2`) · 만료 3(`GENSHINGIFT` 2026-05-20 사용 한도, `7B4VU9SSYEVT`·`AEONAHA` 12-22 만료 분류). 공식 확인 코드는 공식 교환 페이지 출처 + 근거 메모(공식 X 게시일·조건·12-23 확인). genshin/starrail 허브 쿠폰 목록과 `/codes/` FAQ·noscript 동기화.
+- **테스트**: `tests/verify_codes_b19.py` `inline_script()` 다중 스크립트 대응 + 085-A UI 어서션 갱신(데이터 회귀 아님), 신규 `tests/095a/test_095a_regression.py` 144 checks. build --clean·check_build 오류 0·경고 0·run_js_tests·verify_codes_b19/issue21 통과.
+
 ## 2026-12-23 · GA4 조회 중복 방지
 
 GA4 초기화 전 자동 조회를 끄고 URL에서 쿼리·해시를 제거했습니다. 동의 후 수동 조회를 유지합니다.
+## 2026-12-23 · 094-B 독립 도구 3종 공개 (content 렌더러 · 초기 HTML 표/예시 · 인페이지 계산)
+
+- `content.renderer+source` 인터페이스 도입: published인데 content 없으면 빌드 중단(얇은 랜딩 방지).
+  렌더러 `scripts/tool_content.py`, 전용 JS/CSS `tool-pages.js`/`tool-pages.css`.
+- TFT 조합(8×8·36종·보유 역검색)·원신 반응(15종·공명 8·달빛별빛 5·EM/파티 계산)·
+  포켓몬 상성(18행·324칸·복합 계산) 3종 published. 데이터는 허브 JSON 블록 단일 소스에서 빌드 시 생성.
+- 원신 반응·공명을 `genshin-data` JSON으로 단일화(허브 JS 공유), 연쇄 반응 전제(`requires`) 반영.
+- 쿠폰 연결점 `coupon_pages.register_coupon_pages(site)`(모듈 있을 때만 1회, 오류 비은닉) 추가. 쿠폰 파일 무수정.
+- 검색 제목 부분일치 등급을 정확 별칭 아래로 조정('롤' 1위 LoL 유지).
+- 검증: build/check(0·0)/JS 전체/094b(14+29)/090/091b 통과. 실브라우저 390/1280 미검증.
+## 2026-12-23 · 094-A 원신·명조·붕괴 스타레일 전용 리딤코드 페이지 (Draft PR · 통합 전)
+
+- **`scripts/coupon_pages.py`(신규)**: `register_coupon_pages(site)` 진입점. `nexa-shared-data.js` 원본만 읽어 `/codes/genshin/`·`/codes/wuwa/`·`/codes/starrail/` 페이지를 `dist`에 렌더하고 sitemap(lastmod=VERIFIED_DATE, hreflang ko+x-default)·검색 색인(kind/cat=tool, slug codes)·`/codes/` 게임별 링크 카드를 등록. `coupon_page_records(site)`·`validate_shared_data()`·`audit_shared_data()` 공개. 모듈 오류 은닉 없음.
+- **`site/templates/coupon-page.html`(신규)**: 쿠폰 전용 템플릿. 초기 HTML 은 점검 시각 기준 유효(공식 확인)·미확인·만료 분리, 화면은 `NEXA_CODES` 공용 규칙으로 지금 시각 재판정 + 만료 경계 타이머. 복사·실패 대안(선택된 입력칸)·사용 완료(`nexa:codes:used`)·‘미사용만’·검색·공식 교환 링크(원신·스타레일 `?code=` 자동 입력, 명조 게임 내 입력)·딥링크 `?code=`/`#code-`·유효 0개 빈 상태·FAQ(화면=JSON-LD)·확인 기준(확인일·지역·KST 시간대).
+- **`site/extra/codes/index.html`**: 기존 `/codes/` 유지 — rail 에 `<!--CP:GAME-LINKS-->` 자리표시자 1줄 추가(모듈이 활성일 때만 링크 카드로 치환).
+- **`tests/094a/`(신규)**: `test_coupon_pages_094a.py`(171 — 데이터 계약·만료 경계·JS 파리티·레코드·산출물·빈 상태) · `e2e_coupon_pages_094a.py`(213 — 390×844/1280×800 Playwright). 임시 연결 빌드에서 `check_build` 오류 0·경고 0(HTML 138)·`run_js_tests` 통과, 연결 원복 후 135 HTML 0/0. `dist/**`·`build.py`·`check_build.py` 커밋 없음. 스크린샷 `work/094a-shots/`(15장).
 
 ## 2026-12-23 · P1 서비스 출시·검색 유입 기반 — giscus 제거 · 독립 도구 URL 빌더 · SEO 체계 · 설정화 · GA4 준비
 

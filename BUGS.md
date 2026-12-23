@@ -1,8 +1,44 @@
 # BUGS.md — 알려진 이슈 · 함정 · 손대면 안 되는 것
 
+## 2026-12-23 · 095-B 쿠폰 등록 플래그 함정
+
+- build.py 훅이 _coupon_pages_registered를 먼저 세우면 register_coupon_pages가 빈 목록을 반환해
+  쿠폰 3종·sitemap·검색·허브 링크가 조용히 사라진다. 빈 레코드는 이제 빌드 중단으로 드러난다.
+## 2026-12-23 · 095-A 쿠폰 데이터·테스트 함정
+
+- `tests/verify_codes_b19.py`의 `inline_script()`는 `/codes/` 인라인 스크립트가 2개(083 보조 `co-top` 포함)가 되며 깨졌다. `len(picked) != 1`을 다시 요구하지 말고 `(function ()` 중 가장 긴 스크립트를 고르되 10,000자 미만이면 실패시킨다.
+- `verify_codes_b19.py`의 UI 어서션은 085-A 개편 이후 구조를 따른다: 미터 `#rail-meter-txt`(활성 사용 완료 %), 미사용 집계 `#state-counts`/`#kpi-unused`, `#active-count`는 범위가 있을 때만 표시. `meter-txt`(없는 id)는 JS 예외를 낸다.
+- `nexa-shared-data.js`의 `ACTIVE`/`EXPIRED`는 한 줄에 JSON 하나 형식이다(마지막 줄 쉼표 유무 혼재). 파싱·수정 시 줄 단위로 다루고 `VERIFIED_AT`(전체 점검 시각)와 개별 `note`의 확인일(12-23)은 구분한다.
+- 공식 확인 코드의 `src`는 `/codes/`의 `isOfficialCodeUrl()`(hoyoverse.com·hoyolab.com·kurogames.com·elementagames.com 등 + `game.naver.com/lounge/WutheringWaves`)만 '공식 링크'로 표시된다. x.com 게시물은 공식 근거 메모로만 적고 `src`는 공식 교환 페이지(`?code=`)를 쓴다.
+- `GENSHINGIFT`는 오래 알려진 상시 코드지만 Genshin Wiki 기록상 2026-05-20 사용 한도 도달로 만료다. 되돌리지 말 것. 스타레일 `7B4VU9SSYEVT`·`AEONAHA`는 12-22 추적기 만료 분류다.
+- `data/apps.json` updated와 `VERIFIED_AT`는 `tests/run_js_tests.py`·기존 정적 테스트가 값으로 고정한다(앱 updated는 2026-12-20/21, 전체 점검 시각은 2026-12-21 16:00 KST). 날짜만 바꾸면 CSS/JS 테스트가 깨진다.
+- `dist/**`는 추적되고 있지만 최근 PR 커밋에는 넣지 않는다. `build.py --clean` 실행 후 `git checkout -- dist`로 원복한다.
+- `data/game-data/`에는 silver-palace만 있다. 명조·스타레일·메이플 최신성 문구는 `site/extra/{wuwa,starrail,maplestory}/index.html`(정적 마크업 + phase069 루틴)과 `data/i18n.json`의 `hub.*.release`에 있다.
+
 ## 2026-12-23 · GA4 조회 중복 방지
 
 config만으로 자동 조회가 억제되지 않아 수동 조회와 겹쳤습니다. 초기화 전 set을 유지하고 collect에서 페이지당 page_view 한 건인지 검사합니다.
+## 2026-12-23 · 094-B 도구 페이지 함정
+
+- published 도구 선언에 `content`가 없거나 renderer가 허용 목록 밖이면 빌드가 중단된다(의도된 게이트).
+  더미 선언(check_build·tests/090)도 content를 붙여야 한다.
+- TFT 사용처는 독립 페이지가 **유닛 수 + 덱 수**로 고정했다. 허브 계산기/매트릭스의 칸 수 표기와
+  숫자가 다를 수 있다(예: 가고일 돌갑옷 유닛 11·덱 10·칸 12). 허브 라벨 통일은 후속 작업.
+- 원신 허브 정적 달빛·별빛 표와 `genshin-data.lunar_stellar`는 두 곳에 있다. check_build가 이름 대조로
+  어긋남을 잡지만, 내용을 고칠 때는 양쪽을 같이 고쳐야 한다.
+- 쿠폰 모듈(`scripts/coupon_pages.py`)이 생기면 빌더가 `register_coupon_pages(site)`를 1회 호출한다.
+  모듈 import/실행 오류는 빌드를 멈춘다(숨기지 않음). 렌더러는 `site.tool_content_renderers["redeem-codes"]`에 등록.
+- 실브라우저 390/1280 검수 미실행 상태로 공개 전환됐다. 배포 전 확인 필요(오버플로·콘솔·대표 입력).
+## 2026-12-23 · 094-A 쿠폰 전용 리딤코드 페이지 함정
+
+- `register_coupon_pages(site)` 는 `site.build_sitemap`·`build_extra`·`search_index` 를 감싸는 방식이라, 반드시 `DIST.mkdir`(clean) 뒤 `build_pages()` 전에 1회 호출해야 한다. 페이지 렌더는 `build_sitemap` 호출 시점에도 멱등 재렌더한다.
+- 통합 시 `check_build.py` 를 같이 고쳐야 한다: `check_sitemap` 은 기대 개수 = `pages + extra_apps + tool_pages` 고정이고 `check_expected` 는 예상 HTML 밖 파일을 경고한다. `coupon_page_records(site)` 의 3개 URL·`html_rel` 을 각각 기대 목록에 더하면 오류·경고 0 이 된다(임시 연결로 확인).
+- `site/extra/codes/<game>/index.html` 정적 파일을 두면 안 된다. `build_extra` 가 그대로 복사해 모듈이 만든 페이지와 덮어쓰기 경합한다 — 페이지는 `site/templates/coupon-page.html` + `scripts/coupon_pages.py` 로만 만든다.
+- `nexa-shared-data.js` 의 `var ACTIVE = [...]`·`var EXPIRED = [...]` 는 JSON 리터럴이어야 `load_shared_data()` 가 읽는다(현재 형식). 작은따옴표·주석을 도입하면 모듈이 ValueError 로 멈춘다(조용히 넘기지 않음).
+- 쿠폰 템플릿에서 공용 `.nx-lede` 를 쓰면 `nexa-chrome.css` 의 3줄 말줄임(`-webkit-line-clamp`)에 걸린다 → `.cp-lede` 를 따로 쓴다.
+- 쿠폰 페이지 e2e 는 `navigator.clipboard` 차단을 `Object.defineProperty` 로 덮은 뒤 `reload` 로 복구한다. 같은 페이지에서 계속 복사 테스트를 하지 말 것.
+- 데이터 검증 리포트: `'공식 확인'` 으로 분류된 코드 중 공식 도메인 URL·‘공식’ 표기가 함께 확인되지 않는 코드 17건(원신 9·명조 1·스타레일 7). 공용 데이터 분류 규칙·표시는 그대로 따르고 코드는 수정하지 않았다.
+- 보존: 기존 `/codes/` 필터·`?game=` 딥링크·`nexa:codes:used`·`nexa:codes:reportedExpired` 키, `build.py`·`check_build.py`·`data/tool-pages.json`·`dist/**`(무커밋), GA4·워크플로·공통 통계 JS.
 
 ## 2026-12-23 · P1 서비스 출시 기반 함정
 
