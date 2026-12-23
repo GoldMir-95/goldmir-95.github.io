@@ -1,5 +1,12 @@
 # CHANGELOG — NEXA 릴리스 이력
 
+## 2026-12-23 · 094-A 원신·명조·붕괴 스타레일 전용 리딤코드 페이지 (Draft PR · 통합 전)
+
+- **`scripts/coupon_pages.py`(신규)**: `register_coupon_pages(site)` 진입점. `nexa-shared-data.js` 원본만 읽어 `/codes/genshin/`·`/codes/wuwa/`·`/codes/starrail/` 페이지를 `dist`에 렌더하고 sitemap(lastmod=VERIFIED_DATE, hreflang ko+x-default)·검색 색인(kind/cat=tool, slug codes)·`/codes/` 게임별 링크 카드를 등록. `coupon_page_records(site)`·`validate_shared_data()`·`audit_shared_data()` 공개. 모듈 오류 은닉 없음.
+- **`site/templates/coupon-page.html`(신규)**: 쿠폰 전용 템플릿. 초기 HTML 은 점검 시각 기준 유효(공식 확인)·미확인·만료 분리, 화면은 `NEXA_CODES` 공용 규칙으로 지금 시각 재판정 + 만료 경계 타이머. 복사·실패 대안(선택된 입력칸)·사용 완료(`nexa:codes:used`)·‘미사용만’·검색·공식 교환 링크(원신·스타레일 `?code=` 자동 입력, 명조 게임 내 입력)·딥링크 `?code=`/`#code-`·유효 0개 빈 상태·FAQ(화면=JSON-LD)·확인 기준(확인일·지역·KST 시간대).
+- **`site/extra/codes/index.html`**: 기존 `/codes/` 유지 — rail 에 `<!--CP:GAME-LINKS-->` 자리표시자 1줄 추가(모듈이 활성일 때만 링크 카드로 치환).
+- **`tests/094a/`(신규)**: `test_coupon_pages_094a.py`(171 — 데이터 계약·만료 경계·JS 파리티·레코드·산출물·빈 상태) · `e2e_coupon_pages_094a.py`(213 — 390×844/1280×800 Playwright). 임시 연결 빌드에서 `check_build` 오류 0·경고 0(HTML 138)·`run_js_tests` 통과, 연결 원복 후 135 HTML 0/0. `dist/**`·`build.py`·`check_build.py` 커밋 없음. 스크린샷 `work/094a-shots/`(15장).
+
 ## 2026-12-23 · P1 서비스 출시·검색 유입 기반 — giscus 제거 · 독립 도구 URL 빌더 · SEO 체계 · 설정화 · GA4 준비
 
 - **P1-1 giscus·GitHub 로그인 유도·GitHub Discussions 안내 전면 제거**: `build.py` `GISCUS`/`COMMENTS_THEME_SCRIPT`/`COMMENT_PAGES`/`comments_section()`/`extra_comments()`/`{{COMMENTS}}`, `base.html` `{{COMMENTS}}`, `data/i18n.json` `comments.*` 4키, `nexa-chrome.css` `.nx-comments*` 규칙 제거. `site/extra/{codes,calendar,feed,my}` 에 남은 댓글 전용 CSS 는 빌드 결과에서만 정리(`strip_dead_comments_css`). 기존 GitHub Discussions 데이터는 미변경.

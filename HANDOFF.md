@@ -1,5 +1,15 @@
 # HANDOFF.md — 다음 AI가 30초 안에 이어받는 문서
 
+## 2026-12-23 · 094-A 원신·명조·스타레일 전용 리딤코드 페이지 (Draft PR · 뮤즈 연결 대기)
+
+기준 `source` `3714d07feb0352c9d267a6a2aef2203daa9d2652`(지시 기준 `4cef4c1` 위에 최신 `source` 리베이스). 브랜치 `feat/094a-coupon-pages`. **통합 빌드 전 — 공개 완료 판정 아님.**
+- **`scripts/coupon_pages.py`(신규)**: 진입점 `register_coupon_pages(site)` — `site/static/js/nexa-shared-data.js` 만 원본으로 `/codes/genshin/`·`/codes/wuwa/`·`/codes/starrail/` 를 `dist`에 렌더하고 sitemap(`lastmod`=VERIFIED_DATE, hreflang ko+x-default)·검색 색인(`kind/cat=tool`, slug codes)·`dist/codes/index.html` 의 `<!--CP:GAME-LINKS-->` 자리표시자를 게임별 링크 카드로 치환. 순수 함수 `coupon_page_records(site)`·`validate_shared_data()`·`audit_shared_data()` 공개. 모듈 내부 오류는 잡지 않고 그대로 올림.
+- **뮤즈 연결 필요(공통 파일은 커밋하지 않음)**: ① `build.py main()` — `site.validate()`, `--clean`/`DIST.mkdir`, `build_pages()` 전에 `try: from coupon_pages import register_coupon_pages` 후 1회 호출. ② `check_build.py` — `check_sitemap` 기대 개수에 `coupon_page_records(site)` 3개 URL(+파일·hreflang ko/x-default·lastmod=updated) 추가, `check_expected` 의 expected HTML 에 `record['html_rel']` 3개 추가. 로컬 임시 연결로 `build --clean`·`check_build` 오류 0·경고 0(HTML 138)·`run_js_tests` 통과 확인 후 두 파일 원복.
+- **페이지(`site/templates/coupon-page.html` 신규 템플릿)**: 초기 HTML은 점검 시각(`2026-12-21 16:00 KST`) 기준 정적 분류(유효=공식 확인 / 미확인 / 만료), 화면에서는 `NEXA_CODES` 공용 규칙으로 지금 시각 재판정 + 만료 경계 타이머. 복사(클립보드 실패 시 선택된 입력칸 대안), 사용 완료(`nexa:codes:used` 공유 키), ‘미사용만’·검색·필터 초기화, 공식 교환 링크(원신·스타레일 `?code=` 자동 입력, 명조 게임 내 입력), 딥링크 `?code=`·`#code-CODE`, 유효 0개 정직한 빈 상태, FAQ(화면=JSON-LD), 확인 기준(확인일·지역·KST 만료 시간대).
+- **`site/extra/codes/index.html`**: 기존 `/codes/` 유지. rail 에 자리표시자 `<!--CP:GAME-LINKS-->` 1줄(모듈이 켜질 때만 링크 카드로 치환 — 연결 전 빌드·검사 영향 0).
+- **검증(임시 연결 빌드)**: `build.py --clean` · `check_build.py` 오류 0·경고 0 · `run_js_tests.py` 전체 · `tests/077/e2e_redeem_077.py` 42/42 · `tests/094a/test_coupon_pages_094a.py` 171 passed · `tests/094a/e2e_coupon_pages_094a.py` 213 passed(390×844·1280×800, 스크린샷 `work/094a-shots/`). 연결 원복 후 `build --clean`·`check_build` 0/0(HTML 135)·`run_js_tests` 확인.
+- **남은 일**: 뮤즈 `build.py`·`check_build.py` 연결 → 통합 빌드에서 쿠폰 페이지 3개·sitemap·검색 색인·`/codes/` 링크 카드 공개 판정. 데이터 검증 리포트: ‘공식 확인’ 중 공식 도메인 URL 과 ‘공식’ 표기가 함께 확인되지 않는 코드 17건(공용 데이터 담당 보완 후보 — 이번 작업은 코드 수정 없음).
+
 ## 2026-12-23 · P1 서비스 출시·검색 유입 기반 구축 (giscus 제거 · 독립 도구 URL · SEO · 설정화 · GA4 준비)
 
 기준 `740598e6` (integration/026-home-tools, 089 병합). 브랜치 `feat/p1-launch-seo-foundation`.

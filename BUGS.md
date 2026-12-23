@@ -1,5 +1,16 @@
 # BUGS.md — 알려진 이슈 · 함정 · 손대면 안 되는 것
 
+## 2026-12-23 · 094-A 쿠폰 전용 리딤코드 페이지 함정
+
+- `register_coupon_pages(site)` 는 `site.build_sitemap`·`build_extra`·`search_index` 를 감싸는 방식이라, 반드시 `DIST.mkdir`(clean) 뒤 `build_pages()` 전에 1회 호출해야 한다. 페이지 렌더는 `build_sitemap` 호출 시점에도 멱등 재렌더한다.
+- 통합 시 `check_build.py` 를 같이 고쳐야 한다: `check_sitemap` 은 기대 개수 = `pages + extra_apps + tool_pages` 고정이고 `check_expected` 는 예상 HTML 밖 파일을 경고한다. `coupon_page_records(site)` 의 3개 URL·`html_rel` 을 각각 기대 목록에 더하면 오류·경고 0 이 된다(임시 연결로 확인).
+- `site/extra/codes/<game>/index.html` 정적 파일을 두면 안 된다. `build_extra` 가 그대로 복사해 모듈이 만든 페이지와 덮어쓰기 경합한다 — 페이지는 `site/templates/coupon-page.html` + `scripts/coupon_pages.py` 로만 만든다.
+- `nexa-shared-data.js` 의 `var ACTIVE = [...]`·`var EXPIRED = [...]` 는 JSON 리터럴이어야 `load_shared_data()` 가 읽는다(현재 형식). 작은따옴표·주석을 도입하면 모듈이 ValueError 로 멈춘다(조용히 넘기지 않음).
+- 쿠폰 템플릿에서 공용 `.nx-lede` 를 쓰면 `nexa-chrome.css` 의 3줄 말줄임(`-webkit-line-clamp`)에 걸린다 → `.cp-lede` 를 따로 쓴다.
+- 쿠폰 페이지 e2e 는 `navigator.clipboard` 차단을 `Object.defineProperty` 로 덮은 뒤 `reload` 로 복구한다. 같은 페이지에서 계속 복사 테스트를 하지 말 것.
+- 데이터 검증 리포트: `'공식 확인'` 으로 분류된 코드 중 공식 도메인 URL·‘공식’ 표기가 함께 확인되지 않는 코드 17건(원신 9·명조 1·스타레일 7). 공용 데이터 분류 규칙·표시는 그대로 따르고 코드는 수정하지 않았다.
+- 보존: 기존 `/codes/` 필터·`?game=` 딥링크·`nexa:codes:used`·`nexa:codes:reportedExpired` 키, `build.py`·`check_build.py`·`data/tool-pages.json`·`dist/**`(무커밋), GA4·워크플로·공통 통계 JS.
+
 ## 2026-12-23 · P1 서비스 출시 기반 함정
 
 - `data/tool-pages.json` 에 published 항목을 넣으면 `title`·`description` 이 사이트 전체에서 고유해야 한다(`check_seo_uniqueness`). 허브 내부링크가 `extra_seo_links()` 를 통해 들어가므로 별도 링크를 또 넣으면 중복이다.
