@@ -376,6 +376,14 @@
       text = text.replace(/^https?:\/\/[^/]+/i, "");
       return text.split(/[?#]/)[0].slice(0, 120);
     }
+    /* P1-6: 이메일·전화번호처럼 개인을 알아볼 수 있는 형태는 허용 필드에 우연히 들어와도 버립니다. */
+    function scrubPII(value) {
+      var text = String(value === undefined || value === null ? "" : value);
+      if (!text) return "";
+      if (/[^\s@]+@[^\s@]+\.[^\s@]+/.test(text)) return "";
+      if (/\+?\d[\d\s-]{7,}\d/.test(text)) return "";
+      return text;
+    }
     function sanitizeForForward(params) {
       var out = {};
       params = params || {};
@@ -386,12 +394,12 @@
           out["has_" + key] = !!clean(value, 160);
           out[key + "_len"] = lenBucket(value);
         } else if (key === "href" || key === "path") {
-          var p = pathOnly(value);
+          var p = scrubPII(pathOnly(value));
           if (p) out.path = p;
         } else if (SAFE_KEYS[key]) {
-          out[key] = typeof value === "string" ? clean(value, 40) : value;
+          out[key] = typeof value === "string" ? scrubPII(clean(value, 40)) : value;
         }
-        /* 허용 목록 밖 키(ref·memo 등)는 외부로 보내지 않습니다. */
+        /* 허용 목록 밖 키(ref·memo·email 등)는 외부로 보내지 않습니다. */
       }
       return out;
     }
@@ -460,6 +468,11 @@
     }
 
     function trackPageView() {
+      /* P1-6: 중복 페이지뷰 방지 — 같은 문서에서 스크립트가 두 번 초기화돼도 page_view 는 1회만. */
+      try {
+        if (window.__NEXA_PV_SENT__) return;
+        window.__NEXA_PV_SENT__ = true;
+      } catch (error) {}
       var path = currentPath();
       store.pageviews.total = (store.pageviews.total || 0) + 1;
       store.pageviews.paths[path] = (store.pageviews.paths[path] || 0) + 1;
@@ -555,6 +568,8 @@
       key: KEY,
       version: 1,
       sink: null,
+      /* 외부(GA4 등)로 넘기는 payload 안전화 규칙 — JS 유닛 테스트·점검용 공개. */
+      sanitize: sanitizeForForward,
       read: function () { return load(); },
       summary: function () {
         var data = load();

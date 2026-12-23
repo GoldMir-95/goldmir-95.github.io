@@ -57,7 +57,7 @@
 | 분류 | 담당 파일 경로 | 주요 기능 / 연동 데이터 | 필수 테스트 | 수정 시 주의사항 |
 |---|---|---|---|---|
 | 플랫폼 도구 4종 | `site/extra/{codes,calendar,my,feed}/index.html` | `nexa-shared-data.js`, `nexa-sync.js`, `nexa:favs:v1`, `nexa:my:tasks:v1`, `nexa:cal:games` | `run_js_tests.py`(#11~#17) + 390/1280px 브라우저 검수 | `my`/`codes`/`calendar`에 `scrollRestoration="manual"` 재도입 금지(`skipHash` 유지). `feed` 관심 게임 합산 이슈(B-1) 참고 |
-| 대형 게임 허브 | `site/extra/silver-palace/index.html` (최대 규모), `site/extra/lol/index.html`, `site/extra/tft/index.html` | 자체 인라인 CSS/JS + `{{NAV}}` + giscus 자동 삽입. **silver-palace 는 자료를 `data/game-data/silver-palace/*.json` 에서 읽음**(`SP_DATA`/`SP_SECTION`) · `lol`은 `.lol-img-fb` CDN 실패 대체 UI 포함 | `check_build.py`(`check_game_data`) + `verify_game_data_v1.py` + `run_ux_regressions` + 390/1280px 브라우저 검수 | 인라인 JS 조작 코드 자동 테스트 공백(B-5). `lol`·`tft` 등 6개 허브는 `B-15` 스크롤 복원 결함 참고 |
+| 대형 게임 허브 | `site/extra/silver-palace/index.html` (최대 규모), `site/extra/lol/index.html`, `site/extra/tft/index.html` | 자체 인라인 CSS/JS + `{{NAV}}` (댓글 카드 없음 — P1-1) 자동 삽입. **silver-palace 는 자료를 `data/game-data/silver-palace/*.json` 에서 읽음**(`SP_DATA`/`SP_SECTION`) · `lol`은 `.lol-img-fb` CDN 실패 대체 UI 포함 | `check_build.py`(`check_game_data`) + `verify_game_data_v1.py` + `run_ux_regressions` + 390/1280px 브라우저 검수 | 인라인 JS 조작 코드 자동 테스트 공백(B-5). `lol`·`tft` 등 6개 허브는 `B-15` 스크롤 복원 결함 참고 |
 | 기타 게임 허브 7종 | `site/extra/{pokemon,maplestory,arc-raiders,sts2,wuwa,genshin,starrail}/index.html` | 자체 인라인 CSS/JS/JSON + `data/apps.json`·`data/genres.json`·`data/i18n.json`·`EXTRA_APPS` | `check_build.py` (`check_extra_apps`, `check_track3`) + 390/1280px 브라우저 검수 | 새 허브 추가 시 4종 세트(`build.py` `EXTRA_APPS`, `apps.json`, `genres.json`, `i18n.json`) + `site/static/img/games/<slug>.webp` 필수 |
 
 ---

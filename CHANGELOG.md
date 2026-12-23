@@ -1,5 +1,15 @@
 # CHANGELOG — NEXA 릴리스 이력
 
+## 2026-12-23 · P1 서비스 출시·검색 유입 기반 — giscus 제거 · 독립 도구 URL 빌더 · SEO 체계 · 설정화 · GA4 준비
+
+- **P1-1 giscus·GitHub 로그인 유도·GitHub Discussions 안내 전면 제거**: `build.py` `GISCUS`/`COMMENTS_THEME_SCRIPT`/`COMMENT_PAGES`/`comments_section()`/`extra_comments()`/`{{COMMENTS}}`, `base.html` `{{COMMENTS}}`, `data/i18n.json` `comments.*` 4키, `nexa-chrome.css` `.nx-comments*` 규칙 제거. `site/extra/{codes,calendar,feed,my}` 에 남은 댓글 전용 CSS 는 빌드 결과에서만 정리(`strip_dead_comments_css`). 기존 GitHub Discussions 데이터는 미변경.
+- **P1-2/P1-4 독립 도구 URL 선언형 빌더 + SEO 체계**: `data/tool-pages.json`(schema_version 1, 기본 `tools: []`) → `resolve_tool_pages()`·`render_tool_page()`·`tool_sitemap_entry()`·`build_tool_pages()`. published 항목마다 `/ <hub>/<slug>/` 페이지(고유 title·description·canonical·OG·twitter·hreflang lang+x-default·JSON-LD `WebApplication`+`BreadcrumbList` dateModified)·sitemap·검색 색인·허브 관련 링크 내부링크 자동 생성. 기존 허브 `#tab-...` 해시와 `nexa:favs:v1` 는 그대로. 설계 `docs/TOOL-PAGES.md`.
+- **P1-3 해시·즐겨찾기 호환**: `check_hash_and_favorites_compat()` — `data/apps.json` 도구 `#앵커` 대상 id 존재, 허브 원본↔dist `tab-*` id 동일, `nexa:favs:v1` 키 사용 유지.
+- **P1-5 브랜드·도메인 공통 설정화**: `config.json site_origin` 호스트에서 `ADSENSE_PROD_HOST` 파생(089 가드 유지, 독립 허브 인라인 로더도 빌드 시 치환), `brandify()` 로 데이터·독립 허브·정적 JS/CSS 의 표시용 단어 `NEXA` 를 `site_name` 으로 치환(식별자 `NEXA_*` 보존). `check_build.ADSENSE_GUARD_TOKEN` 파생, `tests/089` 갱신(가드 검증 40건 유지). 조사표 `docs/BRAND-DOMAIN-AUDIT.md`.
+- **P1-6 GA4 선택 연결(기본 꺼짐)**: `config.analytics.enabled=false`·`ga4_id=""` 기본. `enabled=true` + 유효한 `G-...` 일 때만 gtag 스니펫(자동 페이지뷰 `send_page_view:false`). `chrome.js` 에 `scrubPII`(이메일·전화번호 차단), `sanitize` 공개, `__NEXA_PV_SENT__` 로 문서당 page_view 1회. JS 유닛 테스트 `run_ga4_optional()`.
+- **P1-7/P1-8 문서**: `docs/privacy-policy-draft.md`(실제 코드 대조 14항목 + 수정 초안, 운영 방침 본문은 미변경), `docs/domain-migration-localstorage.md`(localStorage 전수 키·`nexa-local-backup/v1` 스키마·검증/충돌 정책·UX 흐름).
+- **검증**: `build.py --clean` · `check_build.py` 오류 0·경고 0 · `run_js_tests.py` 전체(GA4 테스트 추가) · `tests/089` 40 · `tests/090` 35 · `tests/082` 63 · 더미 선언 빌드(`NEXA_TOOL_PAGES_FILE`) check_build 0. `dist/**` 커밋 없음.
+
 ## 2026-12-23 · 084-A GTA 6 허브 전면 정리 — 중복 정보 제거 · 4칸 스펙 · 모바일 1열
 
 - 사용자 캡처 피드백("이런화면봐봐 이런거 너무 밤티같잖아 … 핵심정보가 있는지 깔끔하게 정리")에 따라 `/gta-6/` 허브를 고밀도 클린 게이밍 허브로 전면 정리.

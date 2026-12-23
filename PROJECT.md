@@ -109,7 +109,7 @@ NEXA는 **여러 게임을 한곳에서 검색하고, 게임별 티어표·도�
 - **GA4 / Cloudflare Web Analytics**: `config.json` 의 값이 비어 있어 **삽입되지 않습니다**(코드만 준비됨).
 - **자체 행동 집계**: `chrome.js` 가 조회·검색어·카드 클릭·즐겨찾기를 `localStorage['nexa:analytics:v1']`
   에만 쌓습니다. 서버 전송 없음. `window.NEXA_ANALYTICS.sink` 한 줄로 외부 분석에 연결할 수 있게만 열어 둠.
-- **커뮤니티**: giscus(GitHub Discussions `General`, pathname 매핑)가 홈·게임 허브·가이드·독립 허브에 붙습니다
+- **커뮤니티**: P1-1 로 giscus 댓글(GitHub 로그인·GitHub Discussions 안내)을 전면 제거했습니다. 사이트 안 댓글 기능은 없습니다.
   — 빌드 산출물 135개 중 **104개 HTML** 에 포함, 정책·404에는 없음.
 
 ## 7. 하지 않는 것 (범위 밖)

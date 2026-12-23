@@ -54,13 +54,22 @@ def ads_blocks(raw):
 
 
 # ================================================================== 1. 소스
-check("build.py: ADSENSE_PROD_HOST = goldmir-95.github.io", f'ADSENSE_PROD_HOST = "{HOST}"' in BUILD_PY)
+# P1-5: 운영 호스트 하드코딩을 config.json site_origin 유래로 바꿨지만, 089 가드 자체는 그대로다.
+import json as _json
+import sys as _sys
+_sys.path.insert(0, str(ROOT / "scripts"))
+import build as _build  # noqa: E402
+_cfg = _json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
+_cfg_host = _build.origin_hostname(str(_cfg.get("site_origin") or ""))
+check("build.py: ADSENSE_PROD_HOST 는 config.json site_origin 호스트에서 파생(goldmir-95.github.io)",
+      "def origin_hostname(" in BUILD_PY and "ADSENSE_PROD_HOST = origin_hostname(" in BUILD_PY
+      and _build.ADSENSE_PROD_HOST == HOST and _cfg_host == HOST)
 check("build.py: adsense_loader_snippet 함수가 호스트 가드 로더를 만든다",
-      "def adsense_loader_snippet(" in BUILD_PY and f"location.hostname==='{{ADSENSE_PROD_HOST}}'" in BUILD_PY
+      "def adsense_loader_snippet(" in BUILD_PY and "location.hostname==='{prod_host}'" in BUILD_PY
       and "document.head.appendChild(s)" in BUILD_PY and "s.async=true" in BUILD_PY)
 check("build.py: analytics_snippet 은 정적 <script async src=pagead2...> 대신 로더를 넣는다",
       '<script async src="https://pagead2.googlesyndication.com' not in BUILD_PY
-      and "bits.append(adsense_loader_snippet(client))" in BUILD_PY)
+      and "bits.append(adsense_loader_snippet(client, self.adsense_prod_host))" in BUILD_PY)
 check("build.py: render_page 에 ADSENSE_META 연결",
       '"ADSENSE_META": self.adsense_account_meta()' in BUILD_PY
       and "def adsense_account_meta(self)" in BUILD_PY)

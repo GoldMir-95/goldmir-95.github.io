@@ -22,8 +22,9 @@ site/extra/<slug>/index.html ─┘
 - **서버·DB·API 없음.** 런타임은 정적 파일 + 브라우저 `localStorage` 뿐입니다.
 - 사이트 JS가 바깥으로 보내는 요청은 **단 하나**: `search.js` 가 자기 검색 인덱스 JSON을 `fetch` 하는 것
   (`credentials: "same-origin"`). 그 외 네트워크 코드는 없습니다.
-- 외부 스크립트는 3종: AdSense(`pagead2.googlesyndication.com`), giscus iframe(`giscus.app`),
-  그리고 `config.json` 에 ID를 넣었을 때만 GA4/Cloudflare. 현재 GA4는 비어 있음.
+- 외부 스크립트는 2종: AdSense(`pagead2.googlesyndication.com`) 와 `config.json` 의 `analytics.enabled=true`
+  + 유효한 `ga4_id` 를 넣었을 때만 붙는 GA4(`googletagmanager.com`). **기본값은 둘 다 비활성**이고 현재 GA4 는 꺼져 있음.
+  giscus 댓글(GitHub Discussions)은 P1-1 로 전면 제거했습니다(외부 `giscus.app` 요청 0).
   AdSense `adsbygoogle.js` 는 **운영 호스트(`goldmir-95.github.io`)에서만** `location.hostname` 가드를 둔 인라인 로더가 `<head>`에 주입합니다(089) — 로컬 미리보기(`127.0.0.1`·`localhost`·`[::1]`·`file:`)에서는 요청이 0건입니다.
   소유권 확인용 `<meta name="google-adsense-account" content="ca-pub-...">` 와 `ads.txt` 는 호스트와 무관하게 정적으로 남습니다.
 
@@ -36,11 +37,12 @@ site.build_pages()                 # /{lang}/{slug}/… 콘텐츠 24페이지 (b
 site.build_static_pages()          # 가이드 목록·25편·정책 5종 × 3언어 (90페이지)
 site.build_root()                  # / = 브라우저 언어 리다이렉트
 site.build_game_shortcuts()        # /ananta·/silver-palace … 짧은 주소 4+14개
-site.build_sitemap()               # 실제 생성된 페이지만 (128 URL)
+site.build_sitemap()               # 실제 생성된 페이지 + 독립 허브 + 독립 도구 URL
 site.build_robots()  build_feed()  build_404()  build_headers()  build_ads_txt()  build_nojekyll()
 site.build_google_verification_file()   # config.verification.google_html_file → dist/google<token>.html
 site.copy_static()                 # site/static → dist/assets (에셋 78개) + og.png 별칭
 site.build_extra()                 # site/extra/<slug>/ → dist/<slug>/ (14개 허브)
+site.build_tool_pages()            # data/tool-pages.json published 항목 → dist/<hub>/<slug>/ (기본 0개, P1-2)
 site.build_search_index()          # dist/assets/data/search-<build_id>.json (354항목)
 ```
 
@@ -77,7 +79,7 @@ site/extra/<slug>/index.html      완성된 단일 HTML (자체 <style>·<script
   ├─ {{NAV}}                       상단 내비게이션 — build.py 의 nav() 결과로 치환
   ├─ {{ORIGIN}} {{BASE}} {{SITE_NAME}} {{BUILD_DATE}} {{BUILD_ID}}   치환 후 남으면 빌드 중단
   ├─ <script type="application/json" id="...-data">   화면 데이터(카드·표·티어 등)를 인라인 JSON으로
-  └─ giscus 댓글 카드               빌드가 최상위 <footer> 직전에 자동 삽입(이미 있으면 건너뜀)
+  └─ (댓글 카드 없음)               P1-1: giscus·GitHub Discussions 안내 전면 제거 — 빌드는 댓글을 넣지 않음
 ```
 
 빌드는 `site/extra/` **원본을 고치지 않고** 산출물만 바꿉니다:
@@ -146,23 +148,36 @@ site/extra/<slug>/index.html      완성된 단일 HTML (자체 <style>·<script
 | `nexa:cal:games` | 캘린더 관심 게임 | calendar·feed·today |
 | `nexa:check:<storage-id>` | 게임 랜딩 체크리스트 | hub-tools |
 | `nexa:my:theme` `nexa:codes:theme` `nexa:feed:theme` `nexa:cal:theme` `nexa:tft:theme` `nexa:lol:theme` `nexa:pkm:theme` `nexa:maple:theme` `nexa:sts2:theme` `nexa:arc:theme` `sp_theme` `gi_theme` | 허브별 테마(light/dark) | 각 허브 |
-| `gmeta:ananta:visited:v1` | 아난타 지도 진행률(옛 접두사, 호환 유지) | map |
+| `gmeta:<game>:visited:v1` | 지도 진행률(예: `gmeta:ananta:visited:v1`) | map |
 
 - 모두 **브라우저 로컬**입니다. 계정·서버 저장이 없으므로 기기 간 동기화도 없습니다.
 - 키 이름을 바꾸면 사용자 데이터가 끊깁니다. `v1` 접미사 규칙을 지킬 것.
+- 위 표는 핵심 키만 요약한 것입니다. **화면별 테마·필터·도구 상태까지 포함한 전수 목록과 도메인 이전 시
+  내보내기/복원 설계는 [docs/domain-migration-localstorage.md](docs/domain-migration-localstorage.md)** (P1-8).
 
 ## 6. 페이지 셸과 SEO
 
 - `site/templates/base.html` 자리표시자: `{{TITLE}} {{DESC}} {{CANONICAL}} {{HREFLANG}} {{OG_*}} {{JSONLD}}
-  {{THEME_CSS}} {{NAV}} {{SUBNAV}} {{BODY}} {{COMMENTS}} {{FOOTER_*}} {{LANG_SWITCH}} {{SCRIPTS}} {{BUILD_ID}}` 등.
+  {{THEME_CSS}} {{NAV}} {{SUBNAV}} {{BODY}} {{FOOTER_*}} {{LANG_SWITCH}} {{SCRIPTS}} {{BUILD_ID}} {{ADSENSE_META}}` 등 (P1-1 로 `{{COMMENTS}}` 제거).
 - 모든 페이지: canonical, `hreflang` 3언어 + `x-default`, OG, Twitter 카드, JSON-LD, `h1` 정확히 1개.
   가이드 글 JSON-LD = `Article` + `BreadcrumbList`(+`about: VideoGame`), 허브 = `ItemList`(허브 내 가이드 목록).
-- `sitemap.xml` 은 **실제 생성된 페이지만**(128 URL). `lastmod` 는 모든 항목이 **빌드 날짜**(`build_date`)입니다
+- **독립 도구 URL(P1-2·P1-4)**: `data/tool-pages.json` 에 선언한 `published` 도구마다 `dist/<hub>/<slug>/` 를
+  base.html 공통 템플릿으로 생성하고 고유 title·description·canonical·og:*·hreflang(lang+x-default)·JSON-LD
+  (`WebApplication`+`BreadcrumbList`, `dateModified`=updated)·sitemap·검색 색인·허브 내부링크를 자동으로 붙입니다.
+  스키마는 [docs/TOOL-PAGES.md](docs/TOOL-PAGES.md). 기본 선언은 `tools: []` 라 기존 화면 변화는 0입니다.
+- `sitemap.xml` 은 **실제 생성된 페이지 + 독립 허브 + 독립 도구 URL**만 담습니다. `lastmod` 는 모든 항목이 **빌드 날짜**(`build_date`)입니다
   — 가이드의 `updated_at` 을 쓰지 않으므로, 검색엔진에 "언제 바뀌었나"를 정확히 알리려면 이 부분을 개선해야 합니다.
 - `feed.xml` 은 최신 가이드 20건. `robots.txt` 는 `Sitemap:` 절대 주소.
 - `_headers`(캐시·보안 헤더)는 **Cloudflare Pages/Netlify 규약**이라 GitHub Pages에서는 무시됩니다.
   지금은 파일만 생성·커밋되고 효력은 없습니다.
 - `ads.txt` 는 `config.json` 의 `adsense.client`+`enabled` 로 생성. 루트 배포라 유효.
+- **브랜드·도메인 공통 설정(P1-5)**: `config.json` 의 `site_name`·`site_origin` 이 단일 진입점입니다.
+  `brandify()` 가 데이터·독립 허브·정적 JS/CSS 의 표시용 독립 단어 `NEXA` 를 `site_name` 으로 치환하고,
+  AdSense 운영 호스트 가드(089)도 `site_origin` 호스트에서 파생합니다. 전수 조사·남은 하드코딩 분류는
+  [docs/BRAND-DOMAIN-AUDIT.md](docs/BRAND-DOMAIN-AUDIT.md).
+- **선택적 분석(P1-6)**: `analytics.enabled=false`(기본)·`ga4_id=""` 이면 gtag 스니펫이 없습니다. 켜면 `send_page_view:false` 로 자동
+  페이지뷰를 끄고 `chrome.js` 가 문서당 1회만 보내며, `sanitizeForForward`/`scrubPII` 로 검색어 원문·이메일·쿼리스트링·허용 밖 키를 버립니다.
+- **개인정보처리방침 초안(P1-7)**: 실제 코드 대조와 수정 초안은 [docs/privacy-policy-draft.md](docs/privacy-policy-draft.md). (운영 방침 본문은 미변경)
 
 ## 7. 검사와 테스트
 
@@ -179,6 +194,8 @@ site/extra/<slug>/index.html      완성된 단일 HTML (자체 <style>·<script
    게임 상태/데이터 상태 라벨, 플랫폼 도구는 "도구 · 상시 운영" 표기 + 출시 일정 표에서 제외,
    타이틀별 대표 이미지 파일 존재·카드에 사용, `data-hub-personal`·즐겨찾기 버튼 수, 메인 카피 3언어
 9. 브랜드·로케일 검사(`check_brand_and_locale`) — 심볼 경로·`lang` 속성·`hreflang` 정합
+10. P1 가드 — `check_comments_removed`(giscus 제거) · `check_tool_pages`(독립 도구 선언·메타·sitemap·더미 구조 테스트) ·
+    `check_hash_and_favorites_compat`(기존 `#tab-` 해시·`nexa:favs:v1` 호환)
 
 ### 7-2. `tests/run_js_tests.py` — QuickJS 실행 검증 (17종)
 

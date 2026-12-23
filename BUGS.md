@@ -1,5 +1,14 @@
 # BUGS.md — 알려진 이슈 · 함정 · 손대면 안 되는 것
 
+## 2026-12-23 · P1 서비스 출시 기반 함정
+
+- `data/tool-pages.json` 에 published 항목을 넣으면 `title`·`description` 이 사이트 전체에서 고유해야 한다(`check_seo_uniqueness`). 허브 내부링크가 `extra_seo_links()` 를 통해 들어가므로 별도 링크를 또 넣으면 중복이다.
+- 독립 도구 페이지는 `lang` 단일 언어라 `hreflang` 이 `lang + x-default` 2줄이다. `render_page(hreflang=...)` 를 쓰지 않고 기본 3언어 hreflang 을 내보내면 없는 언어 페이지를 가리키게 된다.
+- `brandify()` 는 `(?<![A-Za-z0-9_])NEXA(?![A-Za-z0-9_])` 경계 규칙으로 `NEXA_CODES` 같은 식별자를 보존한다. 이 규칙을 느슨하게 바꾸면 JS 전역 이름이 깨진다. `site_name == "NEXA"` 이면 무치환(결정적 빌드).
+- AdSense 가드 호스트는 `config.site_origin` 에서 파생한다. 도메인을 바꾸면 `tests/089`·e2e 의 `goldmir-95.github.io` 기대값도 함께 갱신해야 한다(현재는 같은 값이어야 통과).
+- `site/extra/{codes,calendar,feed,my}` 원본에 아직 `.nx-comments-foot` CSS 가 남아 있지만(뮤즈 소유 파일 무수정) 빌드가 `strip_dead_comments_css()` 로 결과물에서 제거한다. 원본을 직접 정리하면 이 함수와 무관하게 된다.
+- `chrome.js` 분석은 `window.__NEXA_PV_SENT__` 로 문서당 page_view 1회만 보낸다. 테스트 sandbox 는 매번 새 context 라 문제없지만, 같은 window 에서 재평가하는 테스트는 page_view 가 1회인 것을 기대해야 한다.
+
 ## 2026-12-23 · GTA 6 허브 정리 함정
 
 - `body[data-game="gta-6"][data-page="home"]` 스코프 없이 `.g6-*`나 공통 클래스(`.nx-strip`, `.nx-kpis` 등)를 고치면 아난타 허브·테스트가 깨진다. `gta6-hub.css`는 gta-6 홈에서만 로드(`PAGE_CSS`)되고 모든 규칙이 body 스코프다.

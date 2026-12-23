@@ -1,0 +1,6 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-12-23",
+  "notice": "P1-2: 게임별 도구의 독립 URL 선언(선언형). status=published 인 항목만 build.py 가 /<hub>/<slug>/ 페이지·고유 메타(canonical·OG·JSON-LD)·sitemap·검색 색인·허브 내부링크를 자동 생성합니다. 실제 도구 화면은 허브의 anchor(#tab-...)에 있으며, 독립 페이지는 그 해시로 연결합니다. 상세 스키마는 docs/TOOL-PAGES.md.",
+  "tools": []
+}

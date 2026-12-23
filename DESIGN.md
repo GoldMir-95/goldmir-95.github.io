@@ -88,7 +88,6 @@
   `nexa:lol:theme`, `nexa:pkm:theme`, `nexa:maple:theme`, `nexa:sts2:theme`, `nexa:arc:theme`).
   허브 `theme-color`는 게임 틴트 라이트 값이라(예: `/my/` `#f5f3fb`) 다크 토글 시 메타 동기화는 아직 없습니다(후속 과제).
 - 새 화면은 `[data-theme="light"]` 블록에 **색 토큰만** 다시 선언하고 컴포넌트는 건드리지 마세요.
-- giscus는 `data-theme` 변경을 감시해 `postMessage`로 위젯 테마를 따라가게 합니다(`COMMENTS_THEME_SCRIPT`).
 
 ### 1-5. 의미 배지 (공식·보도·확정·미발표·예정)
 

@@ -632,8 +632,8 @@ def main() -> int:
                     if vname == "390x844":
                         check(f"E [390] {path} guide-stats 링크 44×44 터치 타깃",
                               all(w >= 44 and h >= 44 for w, h in st["stats"]) and len(st["stats"]) >= 6)
-                        check(f"E [390] {path} 댓글 안내 링크 44px · 대비 4.5:1 이상",
-                              st["footH"] >= 44 and contrast_ratio(st["footColor"], "rgb(255, 255, 255)") >= 4.5)
+                        check(f"E [390] {path} P1-1 giscus 댓글 섹션 없음",
+                              st["footH"] == 0)
                         audit = page.evaluate(CONTRAST_JS)
                         check(f"E [390] {path} 목록 화면 낮은 대비 텍스트 0", audit["lowCount"] == 0)
                         if audit["lowCount"]:
