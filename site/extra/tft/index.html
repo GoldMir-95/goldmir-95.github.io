@@ -722,6 +722,97 @@
   .m1a-miss{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
   .m1a-miss button{min-height:44px;padding:7px 12px;border:1px dashed var(--line-2);border-radius:999px;background:transparent;color:var(--text);font-size:12.5px;font-weight:700;cursor:pointer}
   .m1a-miss button em{font-style:normal;color:var(--gold-2);font-weight:800}
+  /* 098-C: 아이템 아이콘 ↔ 평균 등수 겹침 수정 + 서브탭 UX 정리 */
+  html[data-nxs-game="tft"] .deck-head,
+  html[data-nxs-game="tft"] .deck {
+    grid-template-columns: 36px minmax(148px, 1fr) 212px 118px minmax(154px, 166px) 56px;
+    gap: 10px;
+  }
+  html[data-nxs-game="tft"] .dk-units { min-width: 0; }
+  html[data-nxs-game="tft"] .dk-items {
+    min-width: 0; box-sizing: border-box; flex-wrap: nowrap;
+    padding-left: 10px; padding-right: 4px; gap: 4px;
+  }
+  html[data-nxs-game="tft"] .dk-stats { min-width: 0; gap: 6px; }
+  html[data-nxs-game="tft"] .dk-stat { min-width: 0; white-space: nowrap; }
+  @media (max-width: 1200px) {
+    html[data-nxs-game="tft"] .deck {
+      grid-template-columns: 34px minmax(0, 1fr) auto;
+      grid-template-areas: "tier name cmp" "units units items" "stats stats stats";
+      row-gap: 7px; padding: 11px 14px;
+    }
+    html[data-nxs-game="tft"] .deck-head { display: none; }
+    html[data-nxs-game="tft"] .dk-name { grid-column: auto; }
+    html[data-nxs-game="tft"] .dk-item-name { grid-row: auto; }
+    html[data-nxs-game="tft"] .dk-items { border-left: 0; padding-left: 0; padding-right: 0; justify-content: flex-end; }
+  }
+  html[data-nxs-game="tft"] .tft-subtabs,
+  html[data-nxs-game="tft"] nav.m1a-nav {
+    display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 6px;
+    margin: 0 0 12px; padding: 4px;
+    border: 1px solid var(--line); border-radius: 14px;
+    background: var(--panel-2); scrollbar-width: none;
+  }
+  html[data-nxs-game="tft"] .tft-subtabs::-webkit-scrollbar,
+  html[data-nxs-game="tft"] nav.m1a-nav::-webkit-scrollbar { display: none; }
+  html[data-nxs-game="tft"] .tft-subtabs button,
+  html[data-nxs-game="tft"] nav.m1a-nav button {
+    min-height: 44px; flex: 1 0 auto; padding: 6px 14px;
+    border: 1px solid transparent; border-radius: 10px;
+    background: transparent; color: var(--text-2);
+    font: inherit; font-size: 13px; font-weight: 700;
+    cursor: pointer; white-space: nowrap;
+  }
+  html[data-nxs-game="tft"] .tft-subtabs button:hover,
+  html[data-nxs-game="tft"] nav.m1a-nav button:hover { color: var(--text); }
+  html[data-nxs-game="tft"] .tft-subtabs button[aria-pressed="true"],
+  html[data-nxs-game="tft"] nav.m1a-nav button[aria-pressed="true"] {
+    background: var(--panel); color: var(--gold-2);
+    border-color: var(--line-2);
+    box-shadow: 0 2px 8px -4px rgba(0,0,0,.35);
+  }
+  html[data-nxs-game="tft"] .tft-subtabs button:focus-visible,
+  html[data-nxs-game="tft"] nav.m1a-nav button:focus-visible {
+    outline: 2px solid var(--gold); outline-offset: 2px;
+  }
+  html[data-nxs-game="tft"] #view-decks[data-sub="tier"] #b070-contest,
+  html[data-nxs-game="tft"] #view-decks[data-sub="tier"] #b071-units,
+  html[data-nxs-game="tft"] #view-decks[data-sub="tier"] #b072-pivot,
+  html[data-nxs-game="tft"] #view-decks[data-sub="tier"] #b073-anchor-style,
+  html[data-nxs-game="tft"] #view-decks[data-sub="tier"] #b073-anchor-order,
+  html[data-nxs-game="tft"] #view-decks[data-sub="tools"] #b073-anchor-decks > .nx-ch,
+  html[data-nxs-game="tft"] #view-decks[data-sub="tools"] #b073-anchor-decks > .deck-toolbar,
+  html[data-nxs-game="tft"] #view-decks[data-sub="tools"] #b073-anchor-decks > #trait-fold,
+  html[data-nxs-game="tft"] #view-decks[data-sub="tools"] #b073-anchor-decks > #b069-deck-shelf,
+  html[data-nxs-game="tft"] #view-decks[data-sub="tools"] #b073-anchor-decks > #deck-compare,
+  html[data-nxs-game="tft"] #view-decks[data-sub="tools"] #b073-anchor-decks > .deck-head,
+  html[data-nxs-game="tft"] #view-decks[data-sub="tools"] #b073-anchor-decks > #deck-rows,
+  html[data-nxs-game="tft"] #view-decks[data-sub="tools"] #b073-anchor-style,
+  html[data-nxs-game="tft"] #view-decks[data-sub="tools"] #b073-anchor-order,
+  html[data-nxs-game="tft"] #view-decks[data-sub="analysis"] #b073-anchor-decks,
+  html[data-nxs-game="tft"] #view-items[data-sub="calc"] #m1a-matrix-card,
+  html[data-nxs-game="tft"] #view-items[data-sub="calc"] [data-071b="first-component"],
+  html[data-nxs-game="tft"] #view-items[data-sub="calc"] #m1a-inv-card,
+  html[data-nxs-game="tft"] #view-items[data-sub="calc"] #m1a-item-list,
+  html[data-nxs-game="tft"] #view-items[data-sub="matrix"] #m1a-calc,
+  html[data-nxs-game="tft"] #view-items[data-sub="matrix"] [data-071b="first-component"],
+  html[data-nxs-game="tft"] #view-items[data-sub="matrix"] #m1a-inv-card,
+  html[data-nxs-game="tft"] #view-items[data-sub="matrix"] #m1a-item-list,
+  html[data-nxs-game="tft"] #view-items[data-sub="inv"] #m1a-calc,
+  html[data-nxs-game="tft"] #view-items[data-sub="inv"] #m1a-matrix-card,
+  html[data-nxs-game="tft"] #view-items[data-sub="inv"] #m1a-item-list,
+  html[data-nxs-game="tft"] #view-items[data-sub="list"] #m1a-calc,
+  html[data-nxs-game="tft"] #view-items[data-sub="list"] #m1a-matrix-card,
+  html[data-nxs-game="tft"] #view-items[data-sub="list"] [data-071b="first-component"],
+  html[data-nxs-game="tft"] #view-items[data-sub="list"] #m1a-inv-card,
+  html[data-nxs-game="tft"] #view-aug[data-sub="tier"] [data-072b="aug-reverse"],
+  html[data-nxs-game="tft"] #view-aug[data-sub="tier"] [data-tft-aug-sec="tips"],
+  html[data-nxs-game="tft"] #view-aug[data-sub="tips"] [data-tft-aug-sec="tier"],
+  html[data-nxs-game="tft"] #view-aug[data-sub="tips"] [data-tft-aug-sec="deck-aug"],
+  html[data-nxs-game="tft"] #view-guide[data-sub="start"] [data-tft-guide-sec="routine"],
+  html[data-nxs-game="tft"] #view-guide[data-sub="routine"] [data-tft-guide-sec="start"] {
+    display: none;
+  }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -780,7 +871,12 @@
   <main class="nx-main" id="main">
 
     <!-- ================= 메타 덱 ================= -->
-    <section class="nx-panel" id="view-decks" role="tabpanel" aria-labelledby="tab-decks">
+    <section class="nx-panel" id="view-decks" role="tabpanel" aria-labelledby="tab-decks" data-sub="tier">
+      <div class="tft-subtabs" role="group" aria-label="메타 덱 보기 전환" data-sub-panel="decks">
+        <button type="button" data-sub-key="tier" aria-pressed="true" onclick="setSubTab('decks','tier')">티어표</button>
+        <button type="button" data-sub-key="tools" aria-pressed="false" onclick="setSubTab('decks','tools')">덱 추천 · 피벗</button>
+        <button type="button" data-sub-key="analysis" aria-pressed="false" onclick="setSubTab('decks','analysis')">성향 · 운영</button>
+      </div>
       <!-- 087-B: 2차 빠른이동 바(nav.b073-nav) 제거 — 페이지 맨 아래 '덱 고르는 순서' 카드의 바로가기 줄로 이동.
            상단 nx-tabbar 하나만 남기고, 티어표가 먼저 보이도록 보조 도구 3개는 표 아래로 옮겼습니다. -->
       <div class="nx-card b073-anchor" id="b073-anchor-decks">
@@ -857,14 +953,14 @@
     </section>
 
     <!-- ================= 아이템 조합 ================= -->
-    <section class="nx-panel" id="view-items" role="tabpanel" aria-labelledby="tab-items" hidden>
+    <section class="nx-panel" id="view-items" role="tabpanel" aria-labelledby="tab-items" data-sub="calc" hidden>
       <!-- M1-A: 아래 섹션들은 독립 조합표 페이지로 그대로 분리할 수 있게 앵커·역할을 고정한다.
            실제 독립 주소 생성은 공통 빌더 담당(피클) — 필요한 URL 목록은 summary 참조. -->
-      <nav class="m1a-nav" data-m1a="items-nav" aria-label="아이템 조합 섹션 빠른 이동">
-        <button type="button" onclick="m1aJump('m1a-calc')">조합 계산기</button>
-        <button type="button" onclick="m1aJump('m1a-matrix-card')">조합표 한눈에</button>
-        <button type="button" onclick="m1aJump('m1a-inv-card')">보유 재료 역검색</button>
-        <button type="button" onclick="m1aJump('m1a-item-list')">완성 아이템 검색</button>
+      <nav class="m1a-nav" data-m1a="items-nav" data-sub-panel="items" aria-label="아이템 조합 섹션 빠른 이동">
+        <button type="button" data-sub-key="calc" aria-pressed="true" onclick="m1aJump('m1a-calc')">조합 계산기</button>
+        <button type="button" data-sub-key="matrix" aria-pressed="false" onclick="m1aJump('m1a-matrix-card')">조합표 한눈에</button>
+        <button type="button" data-sub-key="inv" aria-pressed="false" onclick="m1aJump('m1a-inv-card')">보유 재료 역검색</button>
+        <button type="button" data-sub-key="list" aria-pressed="false" onclick="m1aJump('m1a-item-list')">완성 아이템 검색</button>
       </nav>
       <p class="m1a-basis" data-m1a="data-basis">기준: 현재 패치 <b>19.2</b> · 덱 집계 19.2 (2026-12-20 확인) · 증강 티어 19.1 판단 유지 · 아이템은 세트 19 크래프트 조합 36종 (재료 8종)</p>
       <div class="nx-card b073-anchor" id="m1a-calc" data-m1a-section="calculator">
@@ -933,8 +1029,12 @@
     </section>
 
     <!-- ================= 증강 · 팁 ================= -->
-    <section class="nx-panel" id="view-aug" role="tabpanel" aria-labelledby="tab-aug" hidden>
-      <div class="nx-card">
+    <section class="nx-panel" id="view-aug" role="tabpanel" aria-labelledby="tab-aug" data-sub="tier" hidden>
+      <div class="tft-subtabs" role="group" aria-label="증강 · 팁 보기 전환" data-sub-panel="aug">
+        <button type="button" data-sub-key="tier" aria-pressed="true" onclick="setSubTab('aug','tier')">증강 티어 · 덱별 추천</button>
+        <button type="button" data-sub-key="tips" aria-pressed="false" onclick="setSubTab('aug','tips')">증강 역찾기 · 실전 팁</button>
+      </div>
+      <div class="nx-card" data-tft-aug-sec="tier">
         <div class="nx-ch">
           <h2>증강 티어</h2>
           <small>덱 19.2 집계 · 증강 19.1 기준</small>
@@ -959,7 +1059,7 @@
         <div id="b072-aug" aria-live="polite"></div>
       </div>
 
-      <div class="nx-card">
+      <div class="nx-card" data-tft-aug-sec="deck-aug">
         <div class="nx-ch">
           <h2>덱별로 특히 강한 증강</h2>
           <small>해당 덱 전장에서 S 티어를 받은 것만</small>
@@ -967,7 +1067,7 @@
         <div id="aug-fit"></div>
       </div>
 
-      <div class="nx-card">
+      <div class="nx-card" data-tft-aug-sec="tips">
         <div class="nx-ch">
           <h2>실전 팁</h2>
           <small>스테이지별로 확인할 것</small>
@@ -1002,8 +1102,12 @@
     </section>
 
     <!-- 초보 가이드 (060-D) -->
-    <section class="nx-panel" id="view-guide" role="tabpanel" aria-labelledby="tab-guide" hidden>
-      <div class="nx-card">
+    <section class="nx-panel" id="view-guide" role="tabpanel" aria-labelledby="tab-guide" data-sub="start" hidden>
+      <div class="tft-subtabs" role="group" aria-label="초보 가이드 보기 전환" data-sub-panel="guide">
+        <button type="button" data-sub-key="start" aria-pressed="true" onclick="setSubTab('guide','start')">입문 · 첫 판 흐름</button>
+        <button type="button" data-sub-key="routine" aria-pressed="false" onclick="setSubTab('guide','routine')">실전 팁 · 실수 · 10분 루틴</button>
+      </div>
+      <div class="nx-card" data-tft-guide-sec="start">
         <div class="nx-ch"><h2>초보 가이드 · 시작 순서</h2><small>요약 카드만 · 실수 점검 · 10분 루틴 포함</small></div>
         <div class="gd-grid">
           <div class="gd-tip"><b><em>1</em> 덱 하나만 정해 외우기</b><p>처음엔 메타 덱 탭에서 무난한 덱 하나를 골라 구성·아이템만 반복하세요. 매판 새 덱은 판단이 느려집니다.</p></div>
@@ -1013,7 +1117,7 @@
         </div>
         <p class="gd-src">한 줄 요약 — <strong>덱 고정 → 연승/연패 결정 → 이자 유지</strong>. 레벨업·리롤 타이밍은 덱 상세에서 확인하세요.</p>
       </div>
-      <div class="nx-card">
+      <div class="nx-card" data-tft-guide-sec="start">
         <div class="nx-ch"><h2>첫 판 흐름</h2><small>스테이지별 체크</small></div>
         <div class="gd-grid">
           <div class="gd-tip"><b>초반 (2스테이지)</b><p>시너지가 맞는 기물로 보드를 채우고, 캐리 아이템 재료를 모아 두세요. 리롤은 아직 이릅니다.</p></div>
@@ -1022,7 +1126,7 @@
           <div class="gd-tip"><b>마무리 (5스테이지 이후)</b><p>남은 골드는 전부 전투력으로. 이자를 아낄 단계가 아닙니다.</p></div>
         </div>
       </div>
-      <div class="nx-card">
+      <div class="nx-card" data-tft-guide-sec="start">
         <div class="nx-ch"><h2>추천 덱 방향</h2><small>운영 방식 고르기</small></div>
         <div class="gd-grid">
           <div class="gd-tip"><b>리롤 덱</b><p>낮은 코스트 기물을 3성으로 만드는 방식. 초반 기물이 잘 붙을 때 강하고, 안 붙으면 과감히 접으세요.</p></div>
@@ -1036,7 +1140,7 @@
           <button type="button" class="gd-btn" onclick="setTab('aug')">증강 티어 · 팁</button>
         </div>
       </div>
-      <div class="nx-card">
+      <div class="nx-card" data-tft-guide-sec="routine">
         <div class="nx-ch"><h2>실전 팁</h2><small>등수를 올리는 습관</small></div>
         <div class="gd-grid">
           <div class="gd-tip"><b>정찰하기</b><p>다른 보드를 자주 보세요. 같은 덱을 노리는 사람이 많으면 기물이 안 나옵니다.</p></div>
@@ -1047,7 +1151,7 @@
         <p class="gd-src">출처 — 공개 정보를 참고해 자체 문장으로 정리했습니다: <a href="https://op.gg/ko/tft/meta-trends/comps" target="_blank" rel="noopener">OP.GG TFT 메타 덱</a> · <a href="https://teamfighttactics.leagueoflegends.com/ko-kr/news/game-updates/" target="_blank" rel="noopener">TFT 공식 업데이트</a>. 덱 티어·집계 기준은 메타 덱 탭 표기를 따르고, 패치가 바뀌면 달라질 수 있습니다.</p>
       </div>
         <!-- 062-D 자주 하는 실수 · 막혔을 때 -->
-    <div class="nx-card">
+    <div class="nx-card" data-tft-guide-sec="routine">
       <div class="nx-ch"><h2>자주 하는 실수 · 막혔을 때</h2><span class="nx-sp">증상부터 점검</span></div>
       <div class="gd-grid">
         <div class="gd-tip"><b>중반에 계속 져요</b><p>완성 아이템을 벤치에 두고 있거나, 레벨업·리롤 타이밍을 놓쳤거나, 보드가 약한데 이자만 고집하는 경우가 많습니다.</p></div>
@@ -1058,7 +1162,7 @@
       <p class="gd-src">등수가 안 오르면 덱을 바꾸기 전에 <strong>아이템 장착·이자·정찰</strong> 세 습관부터 점검하세요.</p>
     </div>
     <!-- 064-E 시간 없을 때 · 10분 루틴 -->
-    <div class="nx-card" data-064e="ten-min">
+    <div class="nx-card" data-064e="ten-min" data-tft-guide-sec="routine">
       <div class="nx-ch"><h2>시간 없을 때 · 10분 루틴</h2><span class="nx-sp">이것만 하고 끄기</span></div>
       <div class="gd-grid">
         <div class="gd-tip"><b>1분 · 덱 하나 정하기</b><p>메타 덱 탭에서 무난한 덱 하나만 정하고 구성·아이템을 확인하세요. 매판 새 덱은 판단이 느려집니다.</p></div>
@@ -4891,6 +4995,8 @@
   /* 073-B: 섹션 빠른 이동 + 덱 성향 그래프.
      수치는 기존 tft-data(19.2 메타 집계)만 재사용, 성향 이름은 중앙값 기준 편집 해석. */
   function b073Jump(id){
+    var subMap={'b073-anchor-decks':'tier','b070-contest':'tools','b071-units':'tools','b072-pivot':'tools','b073-anchor-style':'analysis','b073-anchor-order':'analysis'};
+    if(subMap[id] && typeof setSubTab==='function') setSubTab('decks', subMap[id]);
     var el=document.getElementById(id);
     if(el&&el.scrollIntoView) el.scrollIntoView({block:'start'});
   }
@@ -4974,8 +5080,11 @@
   /* M1-A: 조합표 매트릭스 + 공유 가능한 상태(해시).
      공유 해시에는 덱 id·비교 덱 id·재료 키·(명시 버튼을 눌렀을 때만) 보유 개수만 넣는다.
      즐겨찾기·최근 본 덱·테마 같은 개인 저장/사용자 식별 정보는 절대 넣지 않는다. */
-  function m1aJump(id){ var el=document.getElementById(id);
-    if(el) el.scrollIntoView({behavior:'smooth',block:'start'}); }
+  function m1aJump(id){
+    var subMap={'m1a-calc':'calc','m1a-matrix-card':'matrix','m1a-inv-card':'inv','m1a-item-list':'list'};
+    if(subMap[id] && typeof setSubTab==='function') setSubTab('items', subMap[id]);
+    var el=document.getElementById(id);
+    if(el&&el.scrollIntoView) el.scrollIntoView({behavior:'smooth',block:'start'}); }
   window.m1aJump=m1aJump;
   function m1aRenderMatrix(){
     var box=document.getElementById('m1a-matrix'); if(!box) return;
@@ -5046,10 +5155,12 @@
     if(params.cmp){
       var ids=params.cmp.split('.').filter(function(id){ return !!deckById(id); }).slice(0,3);
       var dedup=[]; ids.forEach(function(id){ if(dedup.indexOf(id)===-1) dedup.push(id); });
-      state.compare=dedup; renderDecks(); renderCompare();
+      state.compare=dedup; setSubTab('decks','tier'); renderDecks(); renderCompare();
     }
-    if(params.a&&params.b&&compByKey(params.a)&&compByKey(params.b))
+    if(params.a&&params.b&&compByKey(params.a)&&compByKey(params.b)){
+      setSubTab('items','calc');
       pickRecipe(params.a, params.b);
+    }
     if(params.inv){
       var inv={}; D.components.forEach(function(c){ inv[c.k]=0; });
       params.inv.split('.').forEach(function(tok){
@@ -5058,19 +5169,20 @@
       });
       D.components.forEach(function(c){ b069Inv[c.k]=inv[c.k]; });
       m1aInvFromLink=true; /* 기기 저장본은 덮지 않음 */
+      setSubTab('items','inv');
       b069RenderInv();
     }
   }
   function m1aApplyHash(){
     var h=m1aParseHash();
     if(h.route.indexOf('deck-')===0){
-      setTab('decks', true); m1aApplyParams(h.params);
+      setTab('decks', true); setSubTab('decks','tier'); m1aApplyParams(h.params);
       if(state.modal!==h.route.slice(5)) openDeck(h.route.slice(5), {skipHash:true});
     } else if(h.route.indexOf('item-')===0){
       /* 독립 아이템 주소가 생기기 전까지의 딥링크: #item-<아이템 slug> */
       var slug=h.route.slice(5), found=null;
       D.items.forEach(function(it){ if(it.i===slug) found=it; });
-      setTab('items', true);
+      setTab('items', true); setSubTab('items','calc');
       if(found) pickRecipe(found.a, found.b);
       m1aApplyParams(h.params);
     } else {
@@ -5081,7 +5193,18 @@
     }
   }
 
-  /* ---------------- 탭 · 테마 ---------------- */
+  /* ---------------- 탭 · 서브탭 · 테마 ---------------- */
+  function setSubTab(panel, key) {
+    var view = document.getElementById('view-' + panel);
+    if (!view) return;
+    view.setAttribute('data-sub', key);
+    if (document.querySelectorAll) {
+      var btns = document.querySelectorAll('[data-sub-panel="' + panel + '"] [data-sub-key]');
+      for (var i = 0; i < btns.length; i++) {
+        btns[i].setAttribute('aria-pressed', String(btns[i].getAttribute('data-sub-key') === key));
+      }
+    }
+  }
   function setTab(name, skipHash) {
     state.tab = name;
     ['decks', 'items', 'aug', 'guide'].forEach(function (t) {
@@ -5099,6 +5222,7 @@
   }
   window.toggleTheme = toggleTheme;
   window.setTab = setTab;
+  window.setSubTab = setSubTab;
   window.closeModal = closeModal;
   window.openDeck = openDeck;
   window.toggleDeckItem = toggleDeckItem;

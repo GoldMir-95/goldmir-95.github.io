@@ -1,5 +1,11 @@
 # BUGS.md — 알려진 이슈 · 함정 · 손대면 안 되는 것
 
+## 2026-12-23 · 098-C TFT 아이템 열 겹침 해결 + 장문 밀도 조사 기록
+
+- **[해결] TFT 데스크톱 `.dk-items` ↔ `.dk-stats` 겹침**: `92px` 고정 폭에 아이콘 3개(`28px×3`+간격+좌패딩 `10px`+`.dk-ct` 배지 `~106px`)가 들어가 `평균 등수` 와 겹쳤다 → `118px` 확보 + `<=1200px` 2줄 카드 전환으로 해결(Playwright 전 행 최소 간격 `10px`).
+- **[기존 실패 참고]** `tests/087b/test_hubs_087b.py` `#tab-aug` 문구 1건과 `tests/070b/test_lol_tft_070b.py` `window.m1aJump` 스텁 누락 1건은 `41b784b` 기준선부터 동일.
+- **[후속 UX 정리 후보(전 사이트 스캔)]** 겹침 0건 확인. 세로 스크롤(`1280` / `390`): `/codes/` `10,842 / 13,608px` · `/lol/` `9,706 / 13,220px` · `/tft/item-combiner/` `7,899 / 13,094px` · `/starrail/` `6,779 / 14,018px` · `/wuwa/` `6,118 / 11,406px` · `/genshin/` `5,759 / 11,533px` · `/maplestory/` `4,253 / 8,068px` (서브탭/접기 정리 후보).
+
 ## 2026-12-23 · 095-B 쿠폰 등록 플래그 함정
 
 - build.py 훅이 _coupon_pages_registered를 먼저 세우면 register_coupon_pages가 빈 목록을 반환해
