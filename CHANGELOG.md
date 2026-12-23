@@ -1,5 +1,16 @@
 # CHANGELOG — NEXA 릴리스 이력
 
+## 2026-12-23 · 094-B 독립 도구 3종 공개 (content 렌더러 · 초기 HTML 표/예시 · 인페이지 계산)
+
+- `content.renderer+source` 인터페이스 도입: published인데 content 없으면 빌드 중단(얇은 랜딩 방지).
+  렌더러 `scripts/tool_content.py`, 전용 JS/CSS `tool-pages.js`/`tool-pages.css`.
+- TFT 조합(8×8·36종·보유 역검색)·원신 반응(15종·공명 8·달빛별빛 5·EM/파티 계산)·
+  포켓몬 상성(18행·324칸·복합 계산) 3종 published. 데이터는 허브 JSON 블록 단일 소스에서 빌드 시 생성.
+- 원신 반응·공명을 `genshin-data` JSON으로 단일화(허브 JS 공유), 연쇄 반응 전제(`requires`) 반영.
+- 쿠폰 연결점 `coupon_pages.register_coupon_pages(site)`(모듈 있을 때만 1회, 오류 비은닉) 추가. 쿠폰 파일 무수정.
+- 검색 제목 부분일치 등급을 정확 별칭 아래로 조정('롤' 1위 LoL 유지).
+- 검증: build/check(0·0)/JS 전체/094b(14+29)/090/091b 통과. 실브라우저 390/1280 미검증.
+
 ## 2026-12-23 · P1 서비스 출시·검색 유입 기반 — giscus 제거 · 독립 도구 URL 빌더 · SEO 체계 · 설정화 · GA4 준비
 
 - **P1-1 giscus·GitHub 로그인 유도·GitHub Discussions 안내 전면 제거**: `build.py` `GISCUS`/`COMMENTS_THEME_SCRIPT`/`COMMENT_PAGES`/`comments_section()`/`extra_comments()`/`{{COMMENTS}}`, `base.html` `{{COMMENTS}}`, `data/i18n.json` `comments.*` 4키, `nexa-chrome.css` `.nx-comments*` 규칙 제거. `site/extra/{codes,calendar,feed,my}` 에 남은 댓글 전용 CSS 는 빌드 결과에서만 정리(`strip_dead_comments_css`). 기존 GitHub Discussions 데이터는 미변경.

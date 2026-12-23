@@ -1,5 +1,17 @@
 # BUGS.md — 알려진 이슈 · 함정 · 손대면 안 되는 것
 
+## 2026-12-23 · 094-B 도구 페이지 함정
+
+- published 도구 선언에 `content`가 없거나 renderer가 허용 목록 밖이면 빌드가 중단된다(의도된 게이트).
+  더미 선언(check_build·tests/090)도 content를 붙여야 한다.
+- TFT 사용처는 독립 페이지가 **유닛 수 + 덱 수**로 고정했다. 허브 계산기/매트릭스의 칸 수 표기와
+  숫자가 다를 수 있다(예: 가고일 돌갑옷 유닛 11·덱 10·칸 12). 허브 라벨 통일은 후속 작업.
+- 원신 허브 정적 달빛·별빛 표와 `genshin-data.lunar_stellar`는 두 곳에 있다. check_build가 이름 대조로
+  어긋남을 잡지만, 내용을 고칠 때는 양쪽을 같이 고쳐야 한다.
+- 쿠폰 모듈(`scripts/coupon_pages.py`)이 생기면 빌더가 `register_coupon_pages(site)`를 1회 호출한다.
+  모듈 import/실행 오류는 빌드를 멈춘다(숨기지 않음). 렌더러는 `site.tool_content_renderers["redeem-codes"]`에 등록.
+- 실브라우저 390/1280 검수 미실행 상태로 공개 전환됐다. 배포 전 확인 필요(오버플로·콘솔·대표 입력).
+
 ## 2026-12-23 · P1 서비스 출시 기반 함정
 
 - `data/tool-pages.json` 에 published 항목을 넣으면 `title`·`description` 이 사이트 전체에서 고유해야 한다(`check_seo_uniqueness`). 허브 내부링크가 `extra_seo_links()` 를 통해 들어가므로 별도 링크를 또 넣으면 중복이다.

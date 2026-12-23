@@ -48,6 +48,7 @@ def strip_base(path: str) -> str:
 
 sys.path.insert(0, str(ROOT / "scripts"))
 import build as builder  # noqa: E402  (경로·모듈 규칙을 빌더와 공유)
+import tool_content  # noqa: E402  (094-B 도구 본문 원본 대조)
 
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta",
         "param", "source", "track", "wbr"}
@@ -1536,6 +1537,79 @@ def check_comments_removed(site: "builder.Site") -> None:
         errors.append("site/static/css/nexa-chrome.css: 댓글 전용 스타일이 남아 있음 (P1-1)")
 
 
+
+def check_tool_content(site: "builder.Site", tool: dict, rel: str, raw: str) -> None:
+    """094-B: published 도구 본문이 원본 데이터와 같은 건수·예시로 초기 HTML에 있는지 검사."""
+    content = tool.get("content") or {}
+    renderer = content.get("renderer") or ""
+    if not renderer:
+        errors.append(f"{rel}: published 도구인데 content 가 없습니다 (094-B)")
+        return
+    if f'data-tool-content="{renderer}"' not in raw:
+        errors.append(f"{rel}: data-tool-content={renderer} 본문 섹션 없음 (094-B)")
+    if "/assets/js/tool-pages.js" not in raw or "/assets/css/tool-pages.css" not in raw:
+        errors.append(f"{rel}: 도구 전용 JS/CSS(tool-pages) 링크 없음 (094-B)")
+    if renderer not in builder.TOOL_CONTENT_RENDERERS:
+        return  # 쿠폰 등 외부 렌더러는 등록 모듈이 본문을 책임집니다.
+    source = content.get("source") or {}
+    source_hub, block = source.get("hub") or tool["hub"], source.get("block") or ""
+    src = ROOT / "site" / "extra" / source_hub / "index.html"
+    label = f"{rel} 원본(site/extra/{source_hub} {block})"
+    try:
+        hub_html = src.read_text(encoding="utf-8")
+        data = tool_content.extract_json_block(hub_html, block, label)
+        if renderer == "tft-item-combiner":
+            icons = tool_content.parse_tft_icons(hub_html, label)
+            v = tool_content.validate_tft(data, icons, label)
+            rows = len(re.findall(r'data-tc-item-row="', raw))
+            cells = len(re.findall(r'data-tc-matrix-cell="', raw))
+            if rows != len(v["items"]) or cells != len(v["components"]) ** 2:
+                errors.append(f"{rel}: TFT 상세 {rows}행·매트릭스 {cells}칸 "
+                              f"(기대 {len(v['items'])}행·{len(v['components']) ** 2}칸) (094-B)")
+            for needle in ("구인수의 격노검", "곡궁 + 쓸데없이 큰 지팡이", "현재 메타 덱 사용 없음"):
+                if needle not in raw:
+                    errors.append(f"{rel}: TFT 대표 예시/표기 {needle!r} 없음 (094-B)")
+            patch = (data.get("patch") or {})
+            if tool["updated"] < str(patch.get("checked") or ""):
+                errors.append(f"{rel}: updated({tool['updated']})가 패치 확인일({patch.get('checked')})보다 과거입니다 (094-B)")
+            for num in re.findall(r"(\d+)종", tool["title"] + tool["description"]):
+                if int(num) not in (len(v["components"]), len(v["items"])):
+                    errors.append(f"{rel}: 선언 문구 숫자 {num}종이 원본(재료 {len(v['components'])}·완성템 {len(v['items'])})과 다릅니다 (094-B)")
+            if patch.get("currentVersion") and patch["currentVersion"] not in (tool["title"] + tool["description"] + raw):
+                errors.append(f"{rel}: 패치 {patch['currentVersion']} 표기 없음 (094-B)")
+        elif renderer == "genshin-reactions":
+            v = tool_content.validate_genshin(data, label)
+            rows = len(re.findall(r'data-tc-reaction-row="', raw))
+            res = len(re.findall(r'data-tc-resonance-row="', raw))
+            lunar = len(re.findall(r'data-tc-lunar-row="', raw))
+            if (rows, res, lunar) != (len(v["reactions"]), len(v["resonance"]), len(v["lunar"])):
+                errors.append(f"{rel}: 원신 반응 {rows}·공명 {res}·달빛별빛 {lunar}행 "
+                              f"(기대 {len(v['reactions'])}·{len(v['resonance'])}·{len(v['lunar'])}) (094-B)")
+            for needle in ("물 부착 → 불 공격 = 증발 1.5배", "열정의 불", "배율 없음"):
+                if needle not in raw:
+                    errors.append(f"{rel}: 원신 대표 예시/표기 {needle!r} 없음 (094-B)")
+            # 허브 정적 달빛·별빛 표가 JSON 원본과 어긋나지 않는지
+            for item in v["lunar"]:
+                if f"<strong>{item['name']}</strong>" not in hub_html:
+                    errors.append(f"{label}: 허브 정적 표에 {item['name']} 없음 — genshin-data 와 불일치 (094-B)")
+        elif renderer == "pokemon-type-chart":
+            v = tool_content.validate_pokemon(data, label)
+            rows = len(re.findall(r'data-tc-defense-row="', raw))
+            cells = len(re.findall(r'data-tc-cell="', raw))
+            if rows != len(v["names"]) or cells != len(v["names"]) ** 2:
+                errors.append(f"{rel}: 포켓몬 방어표 {rows}행·매트릭스 {cells}칸 "
+                              f"(기대 {len(v['names'])}행·{len(v['names']) ** 2}칸) (094-B)")
+            chart = v["chart"]
+            if not (chart["노말"]["격투"] == 2 and chart["노말"]["고스트"] == 0
+                    and chart["페어리"]["드래곤"] == 0):
+                errors.append(f"{label}: chart 방향(방어 기준) 대표값이 다릅니다 (094-B)")
+            for needle in ("물·페어리 방어", "전기·풀·독", "드래곤·땅"):
+                if needle not in raw:
+                    errors.append(f"{rel}: 포켓몬 대표 예시 {needle!r} 없음 (094-B)")
+    except (OSError, tool_content.ToolContentError) as exc:
+        errors.append(str(exc))
+
+
 def check_tool_pages(site: "builder.Site") -> None:
     """P1-2/P1-4: 독립 도구 URL 선언형 빌더 + 고유 메타·canonical·OG·sitemap·JSON-LD 검증.
 
@@ -1618,15 +1692,16 @@ def check_tool_pages(site: "builder.Site") -> None:
         hub_rel = site.html_rel(site.extra_app_href(tool["hub"]))
         if f'href="{tool["url"]}"' not in read(DIST / hub_rel):
             errors.append(f"{rel}: 허브({hub_rel})에서 독립 도구 URL 로 가는 내부 링크 없음 (P1-4)")
+        check_tool_content(site, tool, rel, raw)
 
-    # 더미(구조) 테스트 — 실제 도구 콘텐츠는 허브 담당이지만, 빌더 구조는 매 빌드에서 검증합니다.
-    hub_slug = next(iter(builder.EXTRA_APPS))
-    hub_tools = site.app_meta(hub_slug).get("tools") or []
-    anchor = next((str(x.get("href")) for x in hub_tools if str(x.get("href") or "").startswith("#")), "")
+    # 더미(구조) 테스트 — 094-B 이후 published 는 content 필수라 포켓몬 렌더러를 붙인 더미로 검증합니다.
+    hub_slug, anchor = "pokemon", "#tab-type"
     if anchor:
         dummy_raw = {
             "id": "p1-structure-check-dummy", "hub": hub_slug, "slug": "p1-structure-check-dummy",
-            "anchor": anchor, "status": "published", "lang": builder.EXTRA_APPS[hub_slug].get("lang", "ko"),
+            "anchor": anchor, "status": "published", "lang": "ko",
+            "content": {"renderer": "pokemon-type-chart",
+                        "source": {"hub": "pokemon", "block": "pkm-data"}},
             "title": {"ko": "P1 구조 검사 더미 도구", "en": "P1 structure check dummy tool"},
             "description": {"ko": "독립 도구 URL 빌더 구조 검사용 더미입니다.", "en": "Dummy for standalone tool URL builder check."},
             "keywords": ["dummy"], "updated": str(site.build_date)[:10], "cat": "tool",
@@ -1640,8 +1715,9 @@ def check_tool_pages(site: "builder.Site") -> None:
                 or '<meta property="og:title" content="' not in html_out
                 or '"@type":"WebApplication"' not in html_out
                 or f'"dateModified":"{tool["updated"]}"' not in html_out
-                or '<meta name="description" content="' not in html_out):
-            errors.append("독립 도구 빌더 더미 테스트 실패 — 고유 메타/canonical/OG/JSON-LD 생성 확인 (P1-2/P1-4)")
+                or '<meta name="description" content="' not in html_out
+                or 'data-tool-content="pokemon-type-chart"' not in html_out):
+            errors.append("독립 도구 빌더 더미 테스트 실패 — 고유 메타/canonical/OG/JSON-LD/본문 생성 확인 (P1-2/P1-4/094-B)")
         xml = site.tool_sitemap_entry(tool)
         if (f"<loc>{canon}</loc>" not in xml or f"<lastmod>{tool['updated']}</lastmod>" not in xml
                 or f'hreflang="{tool["lang"]}"' not in xml or 'hreflang="x-default"' not in xml):
