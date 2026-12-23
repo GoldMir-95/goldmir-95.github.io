@@ -18,6 +18,7 @@
   "search_index_path": "/assets/data/search.json",
   "og_image_path": "/assets/img/og-default.png",
   "analytics": {
+    "enabled": false,
     "ga4_id": "",
     "cloudflare_token": ""
   },
@@ -31,10 +32,12 @@
     "contact_email": "사이트 문의·개인정보 문의에 표시되는 주소입니다. 바꾸면 문의·개인정보·약관 페이지에 한 번에 반영됩니다.",
     "site_name": "플랫폼 이름. 헤더·타이틀·OG에 쓰입니다.",
     "registry_path": "게임 목록 파일. 새 게임은 여기에 등록합니다.",
-    "og_image_path": "공용 OG 대표 이미지(1200×630). 기본 /assets/img/og-default.png 이고 scripts/make_og.py 로 다시 그립니다. 옛 값(/assets/img/og.png)으로 두어도 빌드는 og-default.png 를 씁니다. site/static/img/nexa-mark.svg · favicon.svg · apple-touch-icon.png 는 scripts/nexa_mark.py 가 같은 좌표로 만듭니다.",    "ga4_id": "예: G-XXXXXXXXXX. 비워 두면 스크립트가 삽입되지 않습니다.",
+    "og_image_path": "공용 OG 대표 이미지(1200×630). 기본 /assets/img/og-default.png 이고 scripts/make_og.py 로 다시 그립니다. 옛 값(/assets/img/og.png)으로 두어도 빌드는 og-default.png 를 씁니다. site/static/img/nexa-mark.svg · favicon.svg · apple-touch-icon.png 는 scripts/nexa_mark.py 가 같은 좌표로 만듭니다.",
+    "ga4_id": "예: G-XXXXXXXXXX. 비워 두면 스크립트가 삽입되지 않습니다. analytics.enabled=true 이고 이 값이 유효해도 운영 호스트(config site_origin 의 호스트)에서만 gtag 로더가 실행됩니다(091-A) — localhost·127.0.0.1·[::1]·file:·미리보기 주소에서는 로더·수집 요청 0건.",
     "cloudflare_token": "Cloudflare Web Analytics 토큰. Cloudflare Pages로 배포하면 자동 계측되므로 보통 비워 둡니다.",
     "adsense": "AdSense 승인 후 client(예: ca-pub-0000000000000000)를 넣고 enabled를 true로 바꾸세요. 그러면 ads.txt 가 실제 레코드로 생성되고 광고 스크립트가 삽입됩니다.",
-    "verification": "Search Console/네이버 서치어드바이저/빙 소유확인 값을 넣으면 <meta> 태그가 자동 삽입됩니다. google_html_file 에는 Google 이 준 HTML 파일 이름에서 확장자를 뺀 값(예: googlee88fcb860325bbc7)을 넣으세요. 그러면 빌드가 /google<토큰>.html 을 만들어 dist/ 루트에 둡니다."
+    "verification": "Search Console(google)·네이버 서치어드바이저(naver)·빙(bing) 소유확인 값을 넣으면 <meta> 태그가 자동 삽입됩니다(값이 비거나 공백만 있으면 태그를 출력하지 않습니다). base.html 페이지 + 루트 index + 독립 허브 <head> 에 들어갑니다. google_html_file 에는 Google 이 준 HTML 파일 이름에서 확장자를 뺀 값(예: googlee88fcb860325bbc7)을 넣으세요. 그러면 빌드가 /google<토큰>.html 을 만들어 dist/ 루트에 둡니다. 인증값은 공개되므로 공개 PR·채팅에 실제 값 전체를 붙이지 말고 설정에서만 넣으세요.",
+    "analytics": "P1-6/091-A/092-A 선택적 분석 연결 — 기본값은 꺼짐(enabled=false). enabled=true 이고 ga4_id 가 G-XXXXXXXXXX 형식이고 운영 호스트(config site_origin 호스트)일 때만 동의 배너가 있는 로더를 넣습니다. gtag.js 는 사용자가 배너에서 허용(localStorage nexa:analytics:consent='granted')한 경우에만 로드하며, 동의 전·거부(consent='denied')·철회(nexa:analytics:optout='1')·DNT·GPC·로컬에서는 요청 0건입니다. 켜도 검색어 원문·이메일·쿼리스트링·해시·referrer 원문은 전송하지 않고(길이/존재 버킷만) 페이지뷰는 문서당 1회만 보냅니다(chrome.js). 기본 OFF 빌드에는 배너·로더 0개."
   },
   "verification": {
     "google": "",

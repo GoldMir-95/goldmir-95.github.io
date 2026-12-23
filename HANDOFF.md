@@ -1,5 +1,16 @@
 # HANDOFF.md — 다음 AI가 30초 안에 이어받는 문서
 
+## 2026-12-23 · P1 서비스 출시·검색 유입 기반 구축 (giscus 제거 · 독립 도구 URL · SEO · 설정화 · GA4 준비)
+
+기준 `740598e6` (integration/026-home-tools, 089 병합). 브랜치 `feat/p1-launch-seo-foundation`.
+- **P1-1**: `build.py` GISCUS/comments_section/extra_comments/COMMENTS_THEME_SCRIPT/{{COMMENTS}}, `base.html` {{COMMENTS}}, `i18n.json` comments.* 4키, `nexa-chrome.css` .nx-comments* 규칙 삭제. `strip_dead_comments_css()` 가 extra 플랫폼 허브의 댓글 CSS 를 빌드 결과에서만 제거. GitHub Discussions 데이터는 그대로.
+- **P1-2/P1-4**: `data/tool-pages.json`(schema_version 1, tools[]) → `Site.resolve_tool_pages()`(검증: hub/EXTRA_APPS·anchor 원본 존재·slug 중복·published 필수 title/description/updated) → `render_tool_page()`(base.html, page="tool", hreflang lang+x-default, og_slug=hub)·`tool_sitemap_entry()`·`build_tool_pages()`·검색 색인 항목·`extra_seo_links()` 로 허브 내부링크. `build_sitemap`/`search_index`/`main()` 연결. `NEXA_TOOL_PAGES_FILE` 은 테스트 전용 덮어쓰기. 문서 `docs/TOOL-PAGES.md`.
+- **P1-3**: `check_hash_and_favorites_compat()` + `tests/090/test_p1_launch_seo.py` (apps.json `#tab-*` 앵커 ↔ dist id, 원본↔dist `tab-*` id 동일, dist 내부 `#해시` 링크 대상, `nexa:favs:v1` 사용·`hub.js` favorites 모양·`nexa-sync.js` 감시·codes/calendar/feed/my 공유).
+- **P1-5**: `ADSENSE_PROD_HOST = origin_hostname(config.site_origin)`(+ `DEFAULT_ORIGIN` 폴백 1곳) · `adsense_loader_snippet(client, host=None)` · `Site.adsense_prod_host` · `check_build.ADSENSE_GUARD_TOKEN` 파생 · `unify_brand_assets()` 가 extra 인라인 로더 호스트 치환 + `brand_mark_new(site_name)` · `brandify()` 를 데이터 로드/guide/extra HTML/copy_static(.js/.css)에 적용 · `app_name_en` fallback · ads.txt 주석. `tests/089` 상수 검사를 파생 검사로 갱신(가드 검증 20+건은 동일). 문서 `docs/BRAND-DOMAIN-AUDIT.md`.
+- **P1-6**: `config.analytics = {enabled:false, ga4_id:"", cloudflare_token:""}`. `analytics_snippet()` 은 enabled=true + `G-[A-Z0-9]{4,}` 일 때만 gtag(자동 페이지뷰 false). `chrome.js` `scrubPII()`·`sanitize` 공개·`window.__NEXA_PV_SENT__` 로 page_view 1회. `run_js_tests.py run_ga4_optional()`.
+- **P1-7/P1-8**: `docs/privacy-policy-draft.md`(운영 방침 `data/pages.json` 미변경), `docs/domain-migration-localstorage.md`.
+- 검증: `python3 scripts/build.py --clean` · `python3 scripts/check_build.py` **오류 0·경고 0** · `python3 tests/run_js_tests.py` 전체 · `python3 tests/089/test_adsense_guard_089.py` 40 passed · `python3 tests/090/test_p1_launch_seo.py` 35 passed · `python3 tests/082/test_home_dock_404_082.py` 63 passed · 더미 `NEXA_TOOL_PAGES_FILE=.../dummy.json` 빌드 → check_build 오류 0·경고 0(독립 도구 페이지 1개 생성 확인).
+
 ## 2026-12-23 · 084-A GTA 6 허브 전면 정리 (중복 제거 · 4칸 스펙 · 모바일 1열)
 
 기준 `194d40d9` (integration/026-home-tools, 083 병합). 브랜치 `feat/084a-gta6-clean-redesign`.

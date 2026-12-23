@@ -69,7 +69,7 @@ gmeta-hub/
 │  ├─ games/<slug>/         game_meta·home·characters·weapons·locations·updates·i18n
 │  └─ source-labels.json    출처 라벨의 en·zh-Hant 대조표
 ├─ site/
-│  ├─ templates/base.html   멀티언어 페이지 껍데기 (자리표시자 + 검색 오버레이 + giscus 자리)
+│  ├─ templates/base.html   멀티언어 페이지 껍데기 (자리표시자 + 검색 오버레이)
 │  ├─ static/css/           style.css(테마 토큰) · nexa-chrome.css(공통 셸)
 │  ├─ static/js/            app·chrome·search·hub·hub-tools·today·onboarding·
 │  │                        nexa-shared-data·nexa-sync·calculator·characters·map·genre
