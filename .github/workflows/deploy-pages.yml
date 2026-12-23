@@ -52,6 +52,16 @@ jobs:
           python -m pip install -r tests/requirements-dev.txt
 
       - name: Build site (dist/)
+        run: python3 scripts/build.py --clean
+
+      - name: Check build
+        run: python3 scripts/check_build.py
+
+      - name: Run JS tests
+        run: python3 tests/run_js_tests.py
+
+      - name: Build and verify production measurement and ownership tags
+        if: github.ref == 'refs/heads/source' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
         env:
           NEXA_ANALYTICS_ENABLED: ${{ github.ref == 'refs/heads/source' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && 'true' || 'false' }}
           NEXA_GA4_ID: ${{ github.ref == 'refs/heads/source' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && secrets.GA4_MEASUREMENT_ID || '' }}
@@ -61,12 +71,9 @@ jobs:
             test -n "$NEXA_NAVER_SITE_VERIFICATION" || exit 1
           fi
           python3 scripts/build.py --clean
-
-      - name: Check build
-        run: python3 scripts/check_build.py
-
-      - name: Run JS tests
-        run: python3 tests/run_js_tests.py
+          python3 scripts/check_build.py
+          grep -Fq 'naver-site-verification' dist/index.html
+          grep -Fq '__NEXA_ANALYTICS_CONFIGURED__' dist/ko/index.html
 
       - name: Verify required artifacts in dist/
         run: |
