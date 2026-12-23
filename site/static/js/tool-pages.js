@@ -140,6 +140,42 @@
     var h = Math.floor(minutes / 60), m = minutes % 60;
     return (h > 0 ? h + "시간 " : "") + m + "분";
   }
+  /* ------------------------------------------- 098-B 웨이브플레이트·스피드 */
+  function waveplateCalc(now, crystal, cap, minutesPer, crystalPer, crystalCap) {
+    var base = staminaCalc(now, cap, minutesPer);
+    var c = staminaCalc(crystal, crystalCap, crystalPer);
+    return { now: base.now, cap: cap, need: base.need, minutes: base.minutes,
+             hours: base.hours, mins: base.mins, full: base.full,
+             crystal: c.now, crystalCap: crystalCap, crystalNeed: c.need,
+             crystalMinutes: c.minutes, crystalFull: c.full,
+             totalMinutes: base.minutes + c.minutes };
+  }
+  function clampInt(value, lo, hi) {
+    var v = parseInt(value, 10);
+    if (isNaN(v)) v = lo;
+    return Math.max(lo, Math.min(hi, v));
+  }
+  /* floor((종족값+20+SP)×보정) — 보정은 1.1/1.0/0.9 만, 그 외는 1.0.
+     부동소수 오차를 피하려고 10분율 정수(11/10/9)로 계산합니다. */
+  function pokemonSpeed(base, sp, align, offset, spMax) {
+    var b = clampInt(base, 0, 255);
+    var s = clampInt(sp, 0, spMax == null ? 32 : spMax);
+    var tenths = Math.round((Number(align) || 1) * 10);
+    if ([11, 10, 9].indexOf(tenths) < 0) tenths = 10;
+    return Math.floor((b + (offset == null ? 20 : offset) + s) * tenths / 10);
+  }
+  var SPEED_RANK = { "-6": [1, 4], "-5": [2, 7], "-4": [1, 3], "-3": [2, 5],
+                     "-2": [1, 2], "-1": [2, 3], "0": [1, 1], "1": [3, 2],
+                     "2": [2, 1], "3": [5, 2], "4": [3, 1], "5": [7, 2], "6": [4, 1] };
+  function pokemonSpeedRank(speed, rank) {
+    var v = clampInt(speed, 0, 100000);
+    var f = SPEED_RANK[String(clampInt(rank, -6, 6))];
+    return Math.floor(v * f[0] / f[1]);
+  }
+  function spRemaining(sp, other, spTotal) {
+    var total = spTotal == null ? 66 : spTotal;
+    return total - clampInt(sp, 0, total) - clampInt(other, 0, total);
+  }
   function kstLabel(ts) {
     try {
       return new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul",
@@ -153,7 +189,9 @@
     genshinMatch: genshinMatch, genshinPossible: genshinPossible,
     genshinResonance: genshinResonance, emBonus: emBonus,
     pokemonBuckets: pokemonBuckets, pokemonOffense: pokemonOffense,
-    staminaCalc: staminaCalc, durationLabel: durationLabel
+    staminaCalc: staminaCalc, durationLabel: durationLabel,
+    waveplateCalc: waveplateCalc, pokemonSpeed: pokemonSpeed,
+    pokemonSpeedRank: pokemonSpeedRank, spRemaining: spRemaining
   };
   if (typeof window !== "undefined") window.NEXA_TOOL_PAGES = api;
   if (typeof document === "undefined" || !document.querySelector) return;
@@ -500,6 +538,99 @@
     render(false);
   }
 
+  /* ------------------------------------------- 098-B 웨이브플레이트 화면 */
+  function initWaveplate(root) {
+    var data = readJson("wuwa-waveplate-data");
+    if (!data) return;
+    var nowInput = qs("[data-tc-stamina-now]", root);
+    var crystalInput = qs("[data-tc-crystal-now]", root);
+    var result = qs("[data-tc-stamina-result]", root);
+    if (!nowInput || !result) return;
+    /* 허브와 같은 저장 키(wu_plate) 호환. 분석 이벤트는 보내지 않습니다. */
+    if (data.storage && data.storage.now) {
+      var savedNow = lsGet(data.storage.now, null);
+      if (savedNow !== null) nowInput.value = String(savedNow);
+    }
+    function render(save) {
+      var c = waveplateCalc(nowInput.value, crystalInput ? crystalInput.value : 0,
+        data.cap, data.minutesPer, data.crystalPer, data.crystalCap);
+      if (save && data.storage && data.storage.now) lsSet(data.storage.now, c.now);
+      var head = c.full ? "지금 가득입니다 (" + data.cap + ")"
+        : "보유 " + c.now + " \u2192 " + c.need + " 남음, " + durationLabel(c.minutes) + " 뒤 가득";
+      var body = c.full
+        ? "이후에는 웨이브플레이트 결정이 " + data.crystalPer + "분에 1개씩 최대 " +
+          data.crystalCap + "개까지 쌓입니다."
+        : "완충 시각 <strong>" + esc(kstLabel(Date.now() + c.minutes * 60000)) + "</strong>";
+      body += "<br>지금 보유로 연성 도전 " + Math.floor(c.now / data.costs.forgery) +
+        "회 · 시뮬레이션 " + Math.floor(c.now / data.costs.simulation) +
+        "회 · 보스 " + Math.floor(c.now / data.costs.boss) +
+        "회 · 주간 도전 " + Math.floor(c.now / data.costs.weekly) +
+        "회 · 테이싯 필드 " + Math.floor(c.now / data.costs.tacet_field) + "회분을 할 수 있습니다.";
+      body += c.crystalFull
+        ? "<br>결정이 최대(" + data.crystalCap + "개)라 더 쌓이지 않습니다."
+        : "<br>결정 " + c.crystal + "개 보유 · 가득 찬 뒤부터 " +
+          durationLabel(c.crystalMinutes) + "이면 결정도 최대가 됩니다" +
+          (c.full ? "." : " (지금부터는 " + durationLabel(c.totalMinutes) + ").");
+      result.innerHTML = '<p class="tc-answer"><strong>' + esc(head) + "</strong></p><p>" + body + "</p>";
+    }
+    [nowInput, crystalInput].forEach(function (el) {
+      if (!el) return;
+      el.addEventListener("input", function () { render(true); });
+      el.addEventListener("change", function () { render(true); });
+    });
+    render(false);
+  }
+
+  /* ------------------------------------------- 098-B 포켓몬 스피드 화면 */
+  function initPokemonSpeed(root) {
+    var data = readJson("pokemon-speed-data");
+    if (!data) return;
+    var monSel = qs("[data-tc-speed-mon]", root);
+    var spInput = qs("[data-tc-speed-sp]", root);
+    var alignSel = qs("[data-tc-speed-align]", root);
+    var otherInput = qs("[data-tc-speed-other]", root);
+    var rankSel = qs("[data-tc-speed-rank]", root);
+    var rivalSel = qs("[data-tc-speed-rival]", root);
+    var result = qs("[data-tc-speed-result]", root);
+    if (!monSel || !spInput || !alignSel || !result) return;
+    var byKo = {};
+    data.mons.forEach(function (m) { byKo[m.ko] = m; });
+    function render() {
+      var mon = byKo[monSel.value] || data.mons[0];
+      var sp = clampInt(spInput.value, 0, data.spMax);
+      var align = Number(alignSel.value) || 1;
+      var speed = pokemonSpeed(mon.base, sp, align, data.offset, data.spMax);
+      var rank = rankSel ? clampInt(rankSel.value, -6, 6) : 0;
+      var ranked = pokemonSpeedRank(speed, rank);
+      var other = otherInput ? clampInt(otherInput.value, 0, data.spTotal) : 0;
+      var remain = spRemaining(sp, other, data.spTotal);
+      var jun = pokemonSpeed(mon.base, data.spMax, 1, data.offset, data.spMax);
+      var choi = pokemonSpeed(mon.base, data.spMax, 1.1, data.offset, data.spMax);
+      var neutral0 = pokemonSpeed(mon.base, 0, 1, data.offset, data.spMax);
+      var body = "무투자 무보정 " + neutral0 + " · 준속 " + jun + " · 최속 " + choi + ".";
+      if (rank) body += "<br>스피드 랭크 " + (rank > 0 ? "+" : "") + rank + " 적용 시 " + ranked + "입니다.";
+      body += remain < 0
+        ? "<br><strong>SP 합계 " + data.spTotal + "을 " + (-remain) + " 초과했습니다.</strong> 다른 능력치 SP를 줄이세요."
+        : "<br>남은 SP는 " + remain + "입니다(합계 " + data.spTotal + " 기준).";
+      if (rivalSel && byKo[rivalSel.value]) {
+        var rival = byKo[rivalSel.value];
+        var rivalSpeed = pokemonSpeed(rival.base, data.spMax, 1.1, data.offset, data.spMax);
+        var mine = rank ? ranked : speed;
+        body += "<br>" + esc(rival.ko) + " 최속 " + rivalSpeed + "와 비교하면 " +
+          (mine > rivalSpeed ? "먼저 움직입니다." :
+           mine < rivalSpeed ? "늦게 움직입니다." : "동속이라 선공이 확률로 갈립니다.");
+      }
+      result.innerHTML = '<p class="tc-answer"><strong>' + esc(mon.ko) + " 종족값 " + mon.base +
+        " · " + sp + " SP · 보정 \u00d7" + align + " = " + speed + "</strong></p><p>" + body + "</p>";
+    }
+    [monSel, spInput, alignSel, otherInput, rankSel, rivalSel].forEach(function (el) {
+      if (!el) return;
+      el.addEventListener("input", render);
+      el.addEventListener("change", render);
+    });
+    render();
+  }
+
   function init() {
     qsa("[data-tool-content]").forEach(function (root) {
       var kind = root.getAttribute("data-tool-content");
@@ -508,6 +639,8 @@
       else if (kind === "pokemon-type-chart") initPokemon(root);
       else if (kind === "genshin-resin-calculator") initStamina(root, "resin");
       else if (kind === "starrail-trailblaze-power-calculator") initStamina(root, "trailblaze");
+      else if (kind === "wuwa-waveplate-calculator") initWaveplate(root);
+      else if (kind === "pokemon-speed-calculator") initPokemonSpeed(root);
     });
   }
   if (document.readyState === "loading") {

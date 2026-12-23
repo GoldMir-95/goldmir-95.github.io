@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "updated_at": "2026-12-23",
-  "notice": "P1-2/094-B: 게임별 도구의 독립 URL 선언(선언형). status=published 인 항목만 build.py 가 /<hub>/<slug>/ 페이지·고유 메타(canonical·OG·JSON-LD)·sitemap·검색 색인·허브 내부링크를 자동 생성합니다. 094-B: content.renderer+source 인터페이스로 허브 원본 JSON 블록에서 초기 HTML 표·예시와 인페이지 계산을 생성해 도구 3종을 published 로 올렸습니다. 097-B(2026-12-23): 원신 레진·스타레일 개척력 계산기 2종을 docs/096a-next-seo-data.md 기계 판독 블록(수치·FAQ·공식 출처) 원본으로 published 로 올렸습니다. published 인데 content 가 없으면 빌드가 중단됩니다. 상세는 docs/091-tools.md · docs/TOOL-PAGES.md.",
+  "notice": "P1-2/094-B: 게임별 도구의 독립 URL 선언(선언형). status=published 인 항목만 build.py 가 /<hub>/<slug>/ 페이지·고유 메타(canonical·OG·JSON-LD)·sitemap·검색 색인·허브 내부링크를 자동 생성합니다. 094-B: content.renderer+source 인터페이스로 허브 원본 JSON 블록에서 초기 HTML 표·예시와 인페이지 계산을 생성해 도구 3종을 published 로 올렸습니다. 097-B(2026-12-23): 원신 레진·스타레일 개척력 계산기 2종을 docs/096a-next-seo-data.md 기계 판독 블록(수치·FAQ·공식 출처) 원본으로 published 로 올렸습니다. 098-B(2026-12-23): 명조 웨이브플레이트·포켓몬 챔피언스 스피드 계산기 2종을 docs/097a-next-seo-data.md 기계 판독 블록 원본으로 published 로 올렸습니다(포켓몬 종족값은 허브 #pkm-data mons[].s[5] SSOT, official:false 수치는 커뮤니티·게임 표시 기준으로 구분). published 인데 content 가 없으면 빌드가 중단됩니다. 상세는 docs/091-tools.md · docs/TOOL-PAGES.md.",
   "tools": [
     {
       "id": "tft-item-combiner",
@@ -191,6 +191,84 @@
         "source": {
           "hub": "starrail",
           "block": "starrail-trailblaze-power-calculator"
+        }
+      }
+    },
+    {
+      "id": "wuwa-waveplate-calculator",
+      "hub": "wuwa",
+      "slug": "waveplate-calculator",
+      "anchor": "#tab-routine",
+      "status": "published",
+      "lang": "ko",
+      "title": {
+        "ko": "명조 웨이브플레이트 계산기 — 회복 시간·가득 차는 시각·소진 횟수"
+      },
+      "description": {
+        "ko": "명조 결정 웨이브 플레이트 보유량을 넣으면 상한 240까지 남은 시간과 가득 차는 시각, 연성 도전·보스 횟수를 계산합니다. 6분에 1 회복, 가득 차면 결정이 12분에 1개(최대 480) 쌓입니다."
+      },
+      "lede": {
+        "ko": "지금 보유한 웨이브플레이트를 넣으면 상한 240까지 남은 시간과 가득 차는 한국 시간을 보여줍니다. 6분에 1씩 회복해 0에서 240까지 24시간이고, 상한에 닿으면 웨이브플레이트 결정이 12분에 1개씩 최대 480까지 쌓입니다. 연성·시뮬레이션 도전 40, 보스·주간 도전·테이싯 필드 60을 씁니다."
+      },
+      "keywords": [
+        "명조",
+        "웨이브플레이트",
+        "결정 웨이브 플레이트",
+        "웨이브플레이트 계산기",
+        "결정 단체",
+        "플레이트 회복 시간"
+      ],
+      "aliases": [
+        "명조 웨이브플레이트 계산기",
+        "명조 결정 웨이브 플레이트 회복",
+        "명조 플레이트 타이머"
+      ],
+      "updated": "2026-12-23",
+      "cat": "tool",
+      "content": {
+        "renderer": "wuwa-waveplate-calculator",
+        "source": {
+          "hub": "wuwa",
+          "block": "wuwa-waveplate-calculator"
+        }
+      }
+    },
+    {
+      "id": "pokemon-speed-calculator",
+      "hub": "pokemon",
+      "slug": "speed-calculator",
+      "anchor": "#tab-rank",
+      "status": "published",
+      "lang": "ko",
+      "title": {
+        "ko": "포켓몬 챔피언스 스피드 계산기 — 종족값·스탯포인트·성격 보정"
+      },
+      "description": {
+        "ko": "포켓몬 챔피언스 스피드 실수치를 계산합니다. 종족값과 스피드 스탯포인트(0~32), 성격 보정(1.1·1·0.9)을 넣으면 (종족값+20+SP)×보정으로 준속·최속을 보여줍니다. 레귤레이션 M-D 42종 기준."
+      },
+      "lede": {
+        "ko": "종족값과 스피드 스탯포인트, 성격 보정을 넣으면 포켓몬 챔피언스 스피드 실수치를 계산합니다. 공식은 (종족값+20+SP)×성격 보정이고 소수점은 버립니다. 한카리아스(102)는 32 SP 무보정 154, 상승 성격 169입니다."
+      },
+      "keywords": [
+        "포켓몬 챔피언스",
+        "스피드 계산기",
+        "포챔스",
+        "스탯포인트",
+        "준속 최속",
+        "종족값"
+      ],
+      "aliases": [
+        "포챔스 스피드 계산기",
+        "포켓몬 챔피언스 스피드",
+        "스피드 실수치 계산"
+      ],
+      "updated": "2026-12-23",
+      "cat": "tool",
+      "content": {
+        "renderer": "pokemon-speed-calculator",
+        "source": {
+          "hub": "pokemon",
+          "block": "pkm-data"
         }
       }
     }

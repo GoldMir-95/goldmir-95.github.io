@@ -560,28 +560,36 @@ def render_pokemon(data: dict, *, hub_href: str, label: str) -> str:
 # 수치를 이 모듈·선언에 다시 적지 않고, 허브 계산기 상수와의 대조는 check_build 가 합니다.
 
 STAMINA_RENDERERS = ("genshin-resin-calculator", "starrail-trailblaze-power-calculator")
+# 098-B: 명조 웨이브플레이트·포켓몬 스피드도 docs 마커 블록이 FAQ·수치 원본입니다.
+# 포켓몬 종족값만은 허브 #pkm-data mons[].s[5] 가 SSOT 입니다(문서에 복사하지 않음).
+WAVEPLATE_RENDERER = "wuwa-waveplate-calculator"
+SPEED_RENDERER = "pokemon-speed-calculator"
+DOC_FAQ_RENDERERS = STAMINA_RENDERERS + (WAVEPLATE_RENDERER, SPEED_RENDERER)
 
 
-def extract_doc_blocks(md_text: str, tool_id: str, label: str) -> tuple[dict, list]:
+def extract_doc_blocks(md_text: str, tool_id: str, label: str, *,
+                       prefix: str = "096A",
+                       doc_name: str = "docs/096a-next-seo-data.md") -> tuple[dict, list]:
     """docs 마커 블록에서 데이터·FAQ JSON 을 뽑습니다(없으면 빌드 중단)."""
     out = []
     for kind in ("DATA", "FAQ"):
-        m = re.search(r"<!--\s*096A-" + kind + r":" + re.escape(tool_id)
+        m = re.search(r"<!--\s*" + re.escape(prefix) + "-" + kind + r":" + re.escape(tool_id)
                       + r"\s*-->\s*```json\s*\n(.*?)\n```", md_text, re.S)
-        _need(bool(m), f"{label}: docs/096a-next-seo-data.md 에 096A-{kind}:{tool_id} 블록이 없습니다.")
+        _need(bool(m), f"{label}: {doc_name} 에 {prefix}-{kind}:{tool_id} 블록이 없습니다.")
         try:
             out.append(json.loads(m.group(1)))
         except json.JSONDecodeError as exc:
-            raise ToolContentError(f"{label}: 096A-{kind}:{tool_id} JSON 파싱 오류: {exc}") from exc
+            raise ToolContentError(
+                f"{label}: {prefix}-{kind}:{tool_id} JSON 파싱 오류: {exc}") from exc
     data, faq = out
     _need(isinstance(data, dict) and isinstance(faq, list),
-          f"{label}: 096A 블록 형식이 잘못됐습니다(데이터 객체·FAQ 배열).")
+          f"{label}: {prefix} 블록 형식이 잘못됐습니다(데이터 객체·FAQ 배열).")
     return data, faq
 
 
 def _fact(data: dict, key: str, label: str):
     fact = (data.get("facts") or {}).get(key)
-    _need(isinstance(fact, dict) and isinstance(fact.get("value"), (int, float, list)),
+    _need(isinstance(fact, dict) and "value" in fact,
           f"{label}: facts.{key}.value 가 필요합니다.")
     return fact
 
@@ -650,18 +658,26 @@ def validate_stamina(data: dict, faq: list, *, tool_id: str, label: str) -> dict
 def _faq_html(faq: list) -> str:
     items = []
     for item in faq:
+        # 098-B official 구분: True 만 공식 문서 확인, False 는 커뮤니티·게임 표시 기준.
+        # official 키가 없는 097-B FAQ 는 종전대로 공식 출처로 표기합니다.
+        official = item.get("official")
+        first = "출처" if official is False else "공식 출처"
+        basis = ("공식 문서 확인" if official is True else
+                 "공식 문서 미확인 수치 포함 — 커뮤니티·게임 표시 기준" if official is False
+                 else "")
         links = " · ".join(
-            f'<a href="{esc(s)}" rel="noopener" target="_blank">공식 출처</a>'
+            f'<a href="{esc(s)}" rel="noopener" target="_blank">{first}</a>'
             if i == 0 else f'<a href="{esc(s)}" rel="noopener" target="_blank">출처 {i + 1}</a>'
             for i, s in enumerate(item["sources"]))
         items.append(
             f'<details data-tc-faq><summary>{esc(item["q"])}</summary>'
             f'<p>{esc(item["a"])}</p>'
-            f'<p class="tc-note">{links} · {esc(item["checked"])} 확인</p></details>')
+            f'<p class="tc-note">{links} · {esc(item["checked"])} 확인'
+            f'{" · " + basis if basis else ""}</p></details>')
     return f'<h2>자주 묻는 질문</h2>{"".join(items)}'
 
 
-def _source_list(data: dict) -> str:
+def _source_list(data: dict, title: str = "공식 출처 목록") -> str:
     urls: list[str] = []
     def collect(node):
         if isinstance(node, dict):
@@ -673,7 +689,7 @@ def _source_list(data: dict) -> str:
     collect(data.get("facts") or {})
     items = "".join(
         f'<li><a href="{esc(u)}" rel="noopener" target="_blank">{esc(u)}</a></li>' for u in urls)
-    return (f'<details><summary>공식 출처 목록 ({len(urls)}건)</summary>'
+    return (f'<details><summary>{esc(title)} ({len(urls)}건)</summary>'
             f'<ul class="tc-list tc-sources">{items}</ul></details>')
 
 
@@ -697,7 +713,8 @@ def _stamina_tables(v: dict, cost_labels: dict, run_keys: list) -> str:
     cost_rows = []
     for key, name in cost_labels.items():
         fact = v["costs"][key]
-        basis = "공식 문서 확인" if fact.get("official") else "게임 내 소모량 기준"
+        basis = ("공식 문서 확인" if fact.get("official")
+                 else "커뮤니티·게임 표시 기준(공식 문서 미확인)")
         cost_rows.append(
             f'<tr data-tc-cost-row="{esc(key)}"><td>{esc(name)}</td>'
             f'<td>{fact["value"]}</td><td>{basis}</td></tr>')
@@ -813,4 +830,350 @@ def render_trailblaze(data: dict, faq: list, *, hub_href: str, label: str) -> st
     <p class="tc-note">비공식 팬 도구입니다. 상한·회복 속도는 공식 출처 기준이며, 패치로 바뀌면 데이터 기준일과 함께 갱신합니다.</p>
   </div>
   {embed_json("starrail-trailblaze-data", payload)}
+</section>"""
+
+
+# ------------------------------------------- 098-B 웨이브플레이트·스피드 계산기
+# 원본은 docs/097a-next-seo-data.md 의 기계 판독 블록(097A-DATA/FAQ)입니다.
+# 포켓몬 종족값 스피드만은 허브 #pkm-data mons[].s[5] 를 SSOT 로 읽습니다.
+# official:false 수치는 화면에서도 커뮤니티·게임 표시 기준으로 구분해 적습니다.
+
+def _validate_doc_faq(faq: list, checked: str, label: str, *, exact: int = 5) -> None:
+    _need(len(faq) == exact, f"{label}: FAQ 가 {exact}문항이어야 합니다(지금 {len(faq)}).")
+    for item in faq:
+        _need(bool(str(item.get("q") or "").strip()) and bool(str(item.get("a") or "").strip()),
+              f"{label}: FAQ 질문/답변이 비었습니다.")
+        _need(isinstance(item.get("official"), bool),
+              f"{label}: FAQ {item.get('q')!r} official 구분(true/false)이 필요합니다.")
+        sources = item.get("sources") or []
+        _need(bool(sources) and all(str(s).startswith("https://") for s in sources),
+              f"{label}: FAQ {item.get('q')!r} 출처 URL 이 필요합니다.")
+        _need(item.get("checked") == checked,
+              f"{label}: FAQ {item.get('q')!r} 확인일이 checked_at 과 다릅니다.")
+
+
+def _checked_at(data: dict, tool_id: str, label: str) -> str:
+    _need(data.get("id") == tool_id, f"{label}: 데이터 id 가 {tool_id} 가 아닙니다.")
+    checked = str(data.get("checked_at") or "")
+    _need(bool(re.fullmatch(r"\d{4}-\d{2}-\d{2}", checked)),
+          f"{label}: checked_at(YYYY-MM-DD)이 필요합니다.")
+    return checked
+
+
+def waveplate_calc(now, crystal, cap: int, minutes_per: int,
+                   crystal_per: int, crystal_cap: int) -> dict:
+    """허브 calcPlate 와 같은 식 + 결정 적립. 음수·초과·비수치는 0~상한으로 자릅니다."""
+    base = stamina_calc(now, cap, minutes_per)
+    c = stamina_calc(crystal, crystal_cap, crystal_per)
+    return {**base, "crystal": c["now"], "crystal_cap": crystal_cap,
+            "crystal_need": c["need"], "crystal_minutes": c["minutes"],
+            "crystal_full": c["full"],
+            "total_minutes": base["minutes"] + c["minutes"]}
+
+
+def validate_waveplate(data: dict, faq: list, *, label: str) -> dict:
+    checked = _checked_at(data, WAVEPLATE_RENDERER, label)
+    _validate_doc_faq(faq, checked, label)
+    cap = _fact(data, "cap", label)["value"]
+    minutes_per = _fact(data, "minutes_per_point", label)["value"]
+    full_minutes = _fact(data, "full_from_zero_minutes", label)["value"]
+    crystal_per = _fact(data, "crystal_minutes_per_point", label)["value"]
+    crystal_cap = _fact(data, "crystal_cap", label)["value"]
+    crystal_full = _fact(data, "crystal_full_from_zero_minutes", label)["value"]
+    solvent = _fact(data, "crystal_solvent", label)["value"]
+    _need(all(isinstance(x, int) and x > 0 for x in
+              (cap, minutes_per, crystal_per, crystal_cap, solvent)),
+          f"{label}: 상한·회복 간격·결정 수치는 양의 정수여야 합니다.")
+    _need(full_minutes == cap * minutes_per,
+          f"{label}: full_from_zero_minutes({full_minutes})가 cap×회복간격과 다릅니다.")
+    _need(crystal_full == crystal_cap * crystal_per,
+          f"{label}: crystal_full_from_zero_minutes({crystal_full})가 결정 상한×간격과 다릅니다.")
+    for key in ("cap", "minutes_per_point", "crystal_minutes_per_point", "crystal_cap",
+                "crystal_solvent"):
+        _need(isinstance(_fact(data, key, label).get("official"), bool),
+              f"{label}: facts.{key}.official 구분이 필요합니다.")
+    daily = (data.get("facts") or {}).get("daily_activity_spend") or {}
+    _need(isinstance(daily.get("spend"), int) and isinstance(daily.get("points"), int)
+          and daily.get("official") is True,
+          f"{label}: daily_activity_spend(spend·points·official)가 필요합니다.")
+    costs = (data.get("facts") or {}).get("costs") or {}
+    cost_labels = {"simulation": "시뮬레이션 도전", "forgery": "연성 도전",
+                   "boss": "보스 도전", "weekly": "주간 도전", "tacet_field": "테이싯 필드"}
+    _need(set(costs) == set(cost_labels), f"{label}: 소모량 항목이 {sorted(cost_labels)} 와 다릅니다.")
+    for key, fact in costs.items():
+        _need(isinstance(fact, dict) and isinstance(fact.get("value"), int)
+              and fact["value"] > 0 and isinstance(fact.get("official"), bool),
+              f"{label}: costs.{key} value·official 이 필요합니다.")
+    _need(data.get("local_storage_keys") == ["wu_plate"],
+          f"{label}: local_storage_keys 는 허브와 같은 wu_plate 여야 합니다.")
+    examples = (data.get("rules") or {}).get("examples") or []
+    _need(len(examples) >= 3, f"{label}: rules.examples 가 3개 이상 필요합니다.")
+    for ex in examples:
+        calc = waveplate_calc(ex.get("now"), 0, cap, minutes_per, crystal_per, crystal_cap)
+        _need(ex.get("need") == calc["need"] and ex.get("minutes") == calc["minutes"]
+              and ex.get("label") == _duration_label(calc["minutes"]),
+              f"{label}: 예시 now={ex.get('now')} 의 need/minutes/label 이 계산과 다릅니다.")
+        if "runs40" in ex:
+            _need(ex["runs40"] == calc["need"] // costs["forgery"]["value"]
+                  and ex.get("runs60") == calc["need"] // costs["boss"]["value"],
+                  f"{label}: 예시 now={ex.get('now')} 의 runs40/runs60 이 계산과 다릅니다.")
+    crystal_examples = (data.get("rules") or {}).get("crystal_examples") or []
+    _need(bool(crystal_examples), f"{label}: rules.crystal_examples 가 비었습니다.")
+    for ex in crystal_examples:
+        got = min(crystal_cap, int(ex.get("elapsed_hours") or 0) * 60 // crystal_per)
+        _need(ex.get("crystals") == got,
+              f"{label}: 결정 예시 {ex.get('elapsed_hours')}시간이 계산과 다릅니다.")
+    return {"checked": checked, "cap": cap, "minutes_per": minutes_per,
+            "full_minutes": full_minutes, "crystal_per": crystal_per,
+            "crystal_cap": crystal_cap, "crystal_full": crystal_full,
+            "solvent": solvent, "daily": daily, "costs": costs,
+            "cost_labels": cost_labels, "examples": examples,
+            "crystal_examples": crystal_examples}
+
+
+def render_waveplate(data: dict, faq: list, *, hub_href: str, label: str) -> str:
+    v = validate_waveplate(data, faq, label=label)
+    cap, minutes_per = v["cap"], v["minutes_per"]
+    ex = waveplate_calc(180, 0, cap, minutes_per, v["crystal_per"], v["crystal_cap"])
+    zero = waveplate_calc(0, 0, cap, minutes_per, v["crystal_per"], v["crystal_cap"])
+    forgery, boss = v["costs"]["forgery"]["value"], v["costs"]["boss"]["value"]
+    crystal_rows = []
+    for hours in (0, 12, 24, 48, v["crystal_full"] // 60):
+        crystals = min(v["crystal_cap"], hours * 60 // v["crystal_per"])
+        crystal_rows.append(
+            f'<tr data-tc-crystal-row="{hours}"><td>{hours}시간</td><td>{crystals}</td>'
+            f'<td>{esc(_duration_label(max(0, v["crystal_full"] - hours * 60)))}</td></tr>')
+    payload = {"kind": "waveplate", "cap": cap, "minutesPer": minutes_per,
+               "crystalPer": v["crystal_per"], "crystalCap": v["crystal_cap"],
+               "solvent": v["solvent"],
+               "costs": {k: v["costs"][k]["value"] for k in v["cost_labels"]},
+               "storage": {"now": "wu_plate"}, "hub": hub_href}
+    return f"""
+<section class="nx-card tc" data-tool-content="wuwa-waveplate-calculator">
+  <div class="nx-cb">
+    <p class="tc-meta">상한 {cap} · {minutes_per}분에 1 회복 · 0에서 가득까지 {esc(_duration_label(v["full_minutes"]))} · 결정 {v["crystal_per"]}분에 1개(최대 {v["crystal_cap"]}) · 데이터 기준일 {esc(v["checked"])} · 상한·회복 속도와 소모량은 커뮤니티·게임 표시 기준(공식 문서 미확인), 결정 적립·상한과 결정 용제는 공식 문서 확인</p>
+    <h2>웨이브플레이트 계산기</h2>
+    <p class="tc-note">지금 보유량을 넣으면 이 페이지에서 바로 가득 차는 시각(한국 시간)과 소모 횟수를 계산합니다. 입력값은 허브와 같은 저장 키(wu_plate)에 이 브라우저에만 저장됩니다.</p>
+    <div class="tc-form">
+      <label>지금 보유량 <input type="number" data-tc-stamina-now value="180" min="0" max="{cap}" step="1" inputmode="numeric"></label>
+      <label>웨이브플레이트 결정 보유량 <input type="number" data-tc-crystal-now value="0" min="0" max="{v["crystal_cap"]}" step="1" inputmode="numeric"></label>
+    </div>
+    <div class="tc-result" data-tc-stamina-result aria-live="polite">
+      <p class="tc-answer"><strong>보유 180 → {ex["need"]} 남음, {esc(_duration_label(ex["minutes"]))} 뒤 가득</strong></p>
+      <p>0에서 시작하면 {esc(_duration_label(zero["minutes"]))} 걸립니다. 지금 보유로 연성 도전 {180 // forgery}회 · 보스 {180 // boss}회분을 할 수 있고, 채워지는 {ex["need"]}으로는 연성 {ex["need"] // forgery}회 또는 보스 {ex["need"] // boss}회분이 됩니다. 가득 찬 뒤에는 결정이 {v["crystal_per"]}분에 1개씩 최대 {v["crystal_cap"]}개까지 쌓입니다.</p>
+    </div>
+    {_stamina_tables(v, v["cost_labels"], ["forgery", "boss"])}
+    <h2>웨이브플레이트 결정</h2>
+    <ul class="tc-list">
+      <li>상한 {cap}에 닿으면 웨이브플레이트 대신 결정이 {v["crystal_per"]}분에 1개씩 최대 {v["crystal_cap"]}개까지 쌓입니다(공식 문서 확인). 0개에서 {v["crystal_cap"]}개까지 {esc(_duration_label(v["crystal_full"]))} 걸립니다.</li>
+      <li>결정은 웨이브플레이트와 동등한 가치로 교환합니다(공식 문구). 1:1이라는 비율 숫자는 위키 표기이며 공식 문서에서 확인하지 못했습니다.</li>
+      <li>결정 용제 1개 = 웨이브플레이트 {v["solvent"]} 회복(공식 문서 확인).</li>
+      <li>일일 활동: 웨이브플레이트 {v["daily"]["spend"]}개 소모 시 활동 점수 {v["daily"]["points"]}점(공식 문서 확인).</li>
+    </ul>
+    <details><summary>결정 적립 시간표</summary>
+    <div class="tc-scroll"><table class="tc-table" data-tc-crystal-rows="{len(crystal_rows)}">
+      <caption>가득 찬 상태로 둔 시간과 쌓이는 결정, 결정 최대까지 남은 시간입니다.</caption>
+      <thead><tr><th scope="col">가득 상태로 둔 시간</th><th scope="col">결정</th><th scope="col">결정 최대까지</th></tr></thead>
+      <tbody>{''.join(crystal_rows)}</tbody></table></div></details>
+    {_faq_html(faq)}
+    {_source_list(data, "출처 목록(공식·커뮤니티)")}
+    <p class="tc-note">비공식 팬 도구입니다. 공식 문서로 확인한 수치와 커뮤니티·게임 표시 기준 수치를 구분해 적었고, 패치로 바뀌면 데이터 기준일과 함께 갱신합니다.</p>
+  </div>
+  {embed_json("wuwa-waveplate-data", payload)}
+</section>"""
+
+
+SPEED_ALIGN_TENTHS = (11, 10, 9)
+SPEED_RANK_FRACTIONS = {-6: (1, 4), -5: (2, 7), -4: (1, 3), -3: (2, 5), -2: (1, 2),
+                        -1: (2, 3), 0: (1, 1), 1: (3, 2), 2: (2, 1), 3: (5, 2),
+                        4: (3, 1), 5: (7, 2), 6: (4, 1)}
+
+
+def _clamp_int(value, lo: int, hi: int) -> int:
+    try:
+        v = int(float(value))
+    except (TypeError, ValueError):
+        v = lo
+    return max(lo, min(hi, v))
+
+
+def pokemon_speed(base, sp, align, offset: int = 20, sp_max: int = 32) -> int:
+    """floor((종족값+20+SP)×성격 보정). 보정은 1.1/1.0/0.9 만, 그 외는 1.0.
+
+    부동소수 오차를 피하려고 보정을 10분율 정수(11/10/9)로 계산합니다.
+    음수·초과·비수치 입력은 범위로 자릅니다.
+    """
+    b = _clamp_int(base, 0, 255)
+    s = _clamp_int(sp, 0, sp_max)
+    try:
+        tenths = int(round(float(align) * 10))
+    except (TypeError, ValueError):
+        tenths = 10
+    if tenths not in SPEED_ALIGN_TENTHS:
+        tenths = 10
+    return (b + offset + s) * tenths // 10
+
+
+def pokemon_speed_rank(speed, rank) -> int:
+    """스피드 랭크 보정(소수점 버림). 랭크는 -6~+6 으로 자릅니다."""
+    v = _clamp_int(speed, 0, 100000)
+    r = _clamp_int(rank, -6, 6)
+    num, den = SPEED_RANK_FRACTIONS[r]
+    return v * num // den
+
+
+def validate_speed(pkm_data: dict, data: dict, faq: list, *, label: str) -> dict:
+    checked = _checked_at(data, SPEED_RENDERER, label)
+    _validate_doc_faq(faq, checked, label)
+    mons = pkm_data.get("mons") or []
+    _need(bool(mons), f"{label}: #pkm-data mons 가 비었습니다.")
+    seen = set()
+    rows = []
+    for mon in mons:
+        ko, en, stats = mon.get("ko"), mon.get("en"), mon.get("s") or []
+        _need(bool(ko) and bool(en) and ko not in seen,
+              f"{label}: mons 이름이 비었거나 중복됩니다({ko!r}).")
+        seen.add(ko)
+        _need(len(stats) == 6 and all(isinstance(x, int) and 1 <= x <= 255 for x in stats),
+              f"{label}: {ko} 종족값 s[0..5] 형식이 잘못됐습니다.")
+        rows.append({"k": mon.get("k") or ko, "ko": ko, "en": en, "base": stats[5]})
+    offset = _fact(data, "base_offset", label)["value"]
+    sp_max = _fact(data, "sp_max_per_stat", label)["value"]
+    sp_total = _fact(data, "sp_total", label)["value"]
+    level = _fact(data, "battle_level", label)["value"]
+    aligns = _fact(data, "alignment_multipliers", label)["value"]
+    _need(all(isinstance(x, int) and x > 0 for x in (offset, sp_max, sp_total, level)),
+          f"{label}: offset·SP·레벨 수치는 양의 정수여야 합니다.")
+    _need(sp_total >= sp_max, f"{label}: SP 합계가 능력치 상한보다 작습니다.")
+    _need(isinstance(aligns, dict)
+          and sorted(aligns.values()) == [0.9, 1.0, 1.1],
+          f"{label}: 성격 보정은 1.1/1.0/0.9 여야 합니다.")
+    for key in ("formula", "base_offset", "sp_max_per_stat", "sp_total",
+                "alignment_multipliers", "battle_level", "regulation_m_d"):
+        _need(isinstance(_fact(data, key, label).get("official"), bool),
+              f"{label}: facts.{key}.official 구분이 필요합니다.")
+    meta = data.get("data_meta") or {}
+    hub_meta = pkm_data.get("meta") or {}
+    _need(meta.get("mon_count") == len(rows),
+          f"{label}: 문서 mon_count({meta.get('mon_count')})가 #pkm-data {len(rows)}종과 다릅니다.")
+    _need(meta.get("season") == hub_meta.get("season")
+          and meta.get("regulation") == hub_meta.get("reg"),
+          f"{label}: 문서 시즌·레귤레이션이 #pkm-data meta 와 다릅니다.")
+    by_ko = {r["ko"]: r for r in rows}
+    reference = data.get("reference") or []
+    _need(bool(reference), f"{label}: reference 가 비었습니다.")
+    for ref in reference:
+        mon = by_ko.get(ref.get("ko"))
+        _need(mon is not None and mon["base"] == ref.get("base"),
+              f"{label}: reference {ref.get('ko')} 종족값이 #pkm-data s[5] 와 다릅니다.")
+        base = mon["base"]
+        expect = {"neutral0": pokemon_speed(base, 0, 1.0, offset, sp_max),
+                  "max_neutral": pokemon_speed(base, sp_max, 1.0, offset, sp_max),
+                  "max_boost": pokemon_speed(base, sp_max, 1.1, offset, sp_max),
+                  "min": pokemon_speed(base, 0, 0.9, offset, sp_max)}
+        for key, want in expect.items():
+            _need(ref.get(key) == want,
+                  f"{label}: reference {ref.get('ko')} {key}={ref.get(key)} (계산 {want}).")
+    ssot = data.get("base_speed_ssot") or {}
+    fastest = max(rows, key=lambda r: r["base"])
+    slowest = min(rows, key=lambda r: r["base"])
+    _need((ssot.get("fastest") or {}).get("base") == fastest["base"]
+          and (ssot.get("slowest") or {}).get("base") == slowest["base"],
+          f"{label}: 문서 최속·최저 종족값이 #pkm-data 와 다릅니다.")
+    rank_fact = _fact(data, "rank_multipliers", label)["value"]
+    _need(isinstance(rank_fact, dict), f"{label}: rank_multipliers 가 필요합니다.")
+    for rank, (num, den) in SPEED_RANK_FRACTIONS.items():
+        got = rank_fact.get(f"{rank:+d}") if rank else rank_fact.get("0", 1.0)
+        if rank == 0:
+            continue
+        _need(isinstance(got, (int, float)) and abs(got - num / den) < 0.001,
+              f"{label}: 랭크 {rank:+d} 배율이 문서와 다릅니다.")
+    rows_sorted = sorted(rows, key=lambda r: (-r["base"], r["ko"]))
+    return {"checked": checked, "mons": rows, "sorted": rows_sorted, "by_ko": by_ko,
+            "offset": offset, "sp_max": sp_max, "sp_total": sp_total, "level": level,
+            "meta": meta, "reference": reference}
+
+
+def render_pokemon_speed(pkm_data: dict, data: dict, faq: list, *,
+                         hub_href: str, label: str) -> str:
+    v = validate_speed(pkm_data, data, faq, label=label)
+    offset, sp_max, sp_total = v["offset"], v["sp_max"], v["sp_total"]
+    garchomp = v["by_ko"].get("한카리아스")
+    _need(garchomp is not None, f"{label}: 대표 예시 한카리아스가 #pkm-data 에 없습니다.")
+    base = garchomp["base"]
+    neutral0 = pokemon_speed(base, 0, 1.0, offset, sp_max)
+    jun = pokemon_speed(base, sp_max, 1.0, offset, sp_max)
+    choi = pokemon_speed(base, sp_max, 1.1, offset, sp_max)
+    charizard = v["by_ko"].get("리자몽")
+    rival_text = ""
+    if charizard:
+        rival = pokemon_speed(charizard["base"], sp_max, 1.1, offset, sp_max)
+        rival_text = f' 리자몽 최속 {rival}보다 {"빠릅니다" if choi > rival else "느립니다"}.'
+
+    def mon_options(selected: str) -> str:
+        return "".join(
+            f'<option value="{esc(r["ko"])}"{" selected" if r["ko"] == selected else ""}>'
+            f'{esc(r["ko"])} (종족값 {r["base"]})</option>' for r in v["sorted"])
+
+    def speed_cells(r: dict) -> str:
+        return (f'<td>{r["base"]}</td>'
+                f'<td>{pokemon_speed(r["base"], 0, 1.0, offset, sp_max)}</td>'
+                f'<td>{pokemon_speed(r["base"], sp_max, 1.0, offset, sp_max)}</td>'
+                f'<td>{pokemon_speed(r["base"], sp_max, 1.1, offset, sp_max)}</td>')
+
+    ref_rows = "".join(
+        f'<tr data-tc-ref-row="{esc(r["ko"])}"><th scope="row">{esc(r["ko"])}</th>'
+        f'{speed_cells(v["by_ko"][r["ko"]])}</tr>' for r in v["reference"])
+    all_rows = "".join(
+        f'<tr data-tc-speed-row="{esc(r["ko"])}"><th scope="row">{esc(r["ko"])}</th>'
+        f'{speed_cells(r)}</tr>' for r in v["sorted"])
+    rank_options = "".join(
+        f'<option value="{r}"{" selected" if r == 0 else ""}>{r:+d}</option>'
+        if r else '<option value="0" selected>0</option>'
+        for r in range(-6, 7))
+    payload = {"kind": "pokemon-speed", "offset": offset, "spMax": sp_max,
+               "spTotal": sp_total, "mons": v["sorted"], "hub": hub_href}
+    return f"""
+<section class="nx-card tc" data-tool-content="pokemon-speed-calculator">
+  <div class="nx-cb">
+    <p class="tc-meta">시즌 {esc(v["meta"].get("season", ""))} · 레귤레이션 {esc(v["meta"].get("regulation", ""))}({esc(v["meta"].get("regulation_period", ""))}) · 허브 {len(v["mons"])}종 종족값 기준 · 데이터 기준일 {esc(v["checked"])} · 레벨 {v["level"]} 자동 보정과 레귤레이션은 공식 문서 확인, 실수치 산식·SP 상한은 커뮤니티·위키 기준(공식 문서 미확인)</p>
+    <h2>스피드 계산기</h2>
+    <p class="tc-note">공식은 floor((스피드 종족값 + {offset} + 스피드 SP) × 성격 보정)입니다. SP는 능력치마다 0~{sp_max}, 한 마리 합계 {sp_total}까지입니다. 종족값은 허브와 같은 원본을 읽습니다.</p>
+    <div class="tc-form">
+      <label>포켓몬 <select data-tc-speed-mon>{mon_options("한카리아스")}</select></label>
+      <label>스피드 SP <input type="number" data-tc-speed-sp value="{sp_max}" min="0" max="{sp_max}" step="1" inputmode="numeric"></label>
+      <label>성격 보정 <select data-tc-speed-align>
+        <option value="1.1" selected>스피드 상승 ×1.1</option>
+        <option value="1">무보정 ×1</option>
+        <option value="0.9">스피드 하락 ×0.9</option>
+      </select></label>
+      <label>다른 능력치 SP 합계 <input type="number" data-tc-speed-other value="0" min="0" max="{sp_total}" step="1" inputmode="numeric"></label>
+      <label>스피드 랭크 <select data-tc-speed-rank>{rank_options}</select></label>
+      <label>비교 대상(최속 기준) <select data-tc-speed-rival>{mon_options("리자몽")}</select></label>
+    </div>
+    <div class="tc-result" data-tc-speed-result aria-live="polite">
+      <p class="tc-answer"><strong>한카리아스 종족값 {base} · {sp_max} SP · 상승 성격 = {choi}</strong></p>
+      <p>무투자 무보정 {neutral0} · 준속({sp_max} SP 무보정) {jun} · 최속({sp_max} SP 상승) {choi}.{esc(rival_text)} 남은 SP는 {sp_total - sp_max}입니다.</p>
+    </div>
+    <h2>대표 예시</h2>
+    <div class="tc-scroll"><table class="tc-table" data-tc-ref-rows="{len(v["reference"])}">
+      <caption>종족값과 무투자·준속·최속 실수치입니다.</caption>
+      <thead><tr><th scope="col">포켓몬</th><th scope="col">종족값</th><th scope="col">무투자</th><th scope="col">준속</th><th scope="col">최속</th></tr></thead>
+      <tbody>{ref_rows}</tbody></table></div>
+    <details><summary>{len(v["mons"])}종 스피드표 (종족값순)</summary>
+    <div class="tc-scroll"><table class="tc-table" data-tc-speed-rows="{len(v["mons"])}">
+      <caption>허브에 실린 {len(v["mons"])}종의 종족값·무투자·준속·최속입니다. 목록 밖 포켓몬은 허브 데이터가 먼저 필요합니다.</caption>
+      <thead><tr><th scope="col">포켓몬</th><th scope="col">종족값</th><th scope="col">무투자</th><th scope="col">준속</th><th scope="col">최속</th></tr></thead>
+      <tbody>{all_rows}</tbody></table></div></details>
+    <h2>읽는 법</h2>
+    <ul class="tc-list">
+      <li>준속은 무보정 성격 {sp_max} SP, 최속은 상승 성격 {sp_max} SP입니다. 소수점은 버립니다.</li>
+      <li>스피드 랭크 +1은 ×1.5, +2는 ×2, -1은 ×⅔처럼 적용하고 소수점을 버립니다. 최종 스피드가 같으면 선공이 확률로 갈립니다.</li>
+      <li>순풍·마비·구애스카프 같은 배틀 중 보정은 이 계산기에 넣지 않았습니다. 랭크까지만 반영합니다.</li>
+    </ul>
+    {_faq_html(faq)}
+    {_source_list(data, "출처 목록(공식·커뮤니티)")}
+    <p class="tc-note">비공식 팬 도구입니다. 종족값은 허브 원본(PokeAPI 표기) 기준이며, 시즌·레귤레이션이 바뀌면 데이터 기준일과 함께 갱신합니다.</p>
+  </div>
+  {embed_json("pokemon-speed-data", payload)}
 </section>"""
