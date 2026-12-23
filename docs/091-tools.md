@@ -1,4 +1,31 @@
-# 091-B / 092-B 게임 도구 검색 진입 페이지 — 공개 판정
+# 091-B / 092-B / 094-B 게임 도구 검색 진입 페이지 — 공개 판정
+
+## 0. 094-B 판정: 3건 모두 `published` (2026-12-23, 기준 source `4cef4c1`)
+
+092-B가 보류한 공통 인터페이스를 구현해 도구 3종을 공개로 올렸다.
+
+| 도구 | 독립 URL | renderer | 원본(단일 소스) | 초기 HTML + 인페이지 계산 |
+|---|---|---|---|---|
+| 롤토체스 아이템 조합 계산기 | `/tft/item-combiner/` | `tft-item-combiner` | 허브 `tft-data`(재료 8·완성템 36·패치 19.2) + `itemImages` 아이콘 매핑 파싱 | 대표 예시 사전 렌더링, 8×8 조합표, 36종 상세표, 재료 2개 계산·보유 재료 역검색(허브와 같은 `nexa:tft:inv:v1`) |
+| 원신 원소 반응표 | `/genshin/elemental-reactions/` | `genshin-reactions` | 허브 `genshin-data` JSON 블록(094-B에서 인라인 `REACTIONS`/`RESONANCE`를 이전, 허브 JS도 같은 블록을 읽음) | 증폭 순서표 4행, 반응 15종(종류별 분리·상태 배율 없음), 달빛·별빛 5종, 공명 8종, 부착/공격+EM 계산, 파티 원소 반응·공명 계산 |
+| 포켓몬 18타입 상성 계산기 | `/pokemon/type-calculator/` | `pokemon-type-chart` | 허브 `pkm-data`(`types`+`chart`, 방어 기준) | 대표 예시 2건, 방어표 18행, 18×18 매트릭스, 방어 타입 1~2개 배율·자속 계산 |
+
+- 인터페이스: 선언 `content: {renderer, source:{hub, block}}`만 추가하고 데이터는 선언에 복사하지 않는다.
+  `resolve_tool_pages()`가 허용 목록·원본을 검증하고, **`published`인데 `content`가 없으면 빌드 중단**이다.
+  렌더러는 `scripts/tool_content.py` 순수 함수, 전용 자산은 `site/static/js/tool-pages.js`·
+  `site/static/css/tool-pages.css`(content 있는 도구 페이지에만 로드, `render_page(extra_css=...)` 통로).
+- 원본이 깨지면(조합 누락·덱 참조 오류·아이콘 매핑 불일치·chart 값 오류 등) 빈 표를 내보내지 않고 빌드가 멈춘다.
+  TFT 사용처는 **유닛 수 + 덱 수 병기**로 정의를 고정했다(허브의 칸 수 표기와 다를 수 있음 — 허브 라벨 통일은 후속).
+  원신 `possibleReactions()`도 `requires`/`counterparts`를 읽어 물 없는 만개·쇄빙 과장을 고쳤다.
+- 쿠폰 연결점: `scripts/coupon_pages.py`가 있으면 빌더가 `register_coupon_pages(site)`를 **1회** 호출한다
+  (`maybe_register_coupon_pages`). 모듈이 없으면 무동작, 있으면 import·실행 오류를 숨기지 않는다.
+  쿠폰 모듈은 `site.tool_pages`에 항목을 추가/반환하고 `site.tool_content_renderers["redeem-codes"]`에
+  렌더러(`callable(site, tool) -> str`)를 등록하면 같은 본문 통로를 쓴다. 이번 작업에서 쿠폰 파일은 만들지 않았다.
+- 검사: `check_build.py check_tool_content()`가 원본 대조 건수(36/64, 15/8/5, 18/324)·대표 예시·
+  선언 숫자/날짜를 검사하고, `tests/094b`(파이썬 14 + JS 29)가 정답·예외·쿠폰 연결점을 고정한다.
+- **실브라우저 390/1280 검수는 미검증**이다(이 환경에서 라이브 브라우저 불가). 배포 전 직접 진입·새로고침·
+  대표 입력·뒤로가기·가로 오버플로 0·콘솔 에러 0을 확인해야 한다. 아래 1~6장은 091-B/092-B 당시 기록이다.
+
 
 기준: PR #154 `feat/091b-tool-pages` (base PR #152 `feat/p1-launch-seo-foundation` `b1a75e7b`, #154 HEAD `8ddeeaf`). 092-B에서 #154를 보강한다. 담당 범위는 `data/tool-pages.json`, 해당 허브 3개, 도구 전용 템플릿·스타일, `tests/091b`, 이 문서뿐이며 공통 빌더·분석·개인정보·사이트맵 파일은 바꾸지 않았다. 병합·배포 없음.
 

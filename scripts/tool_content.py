@@ -1,0 +1,555 @@
+#!/usr/bin/env python3
+"""094-B: 독립 도구 페이지 본문 렌더러 (content 인터페이스).
+
+data/tool-pages.json 의 content.renderer 가 가리키는 렌더러가, 빌드 시점에
+허브 원본의 JSON 블록(tft-data / genshin-data / pkm-data)만 읽어 초기 HTML
+표·예시·계산기 마크업과 인페이지 계산용 축소 데이터를 생성합니다.
+선언이나 이 모듈에 아이템·반응·상성 데이터를 다시 적지 않습니다.
+원본이 깨지면 ToolContentError 로 빌드를 멈춥니다(빈 표를 조용히 내보내지 않음).
+"""
+from __future__ import annotations
+
+import html
+import json
+import re
+
+
+class ToolContentError(ValueError):
+    pass
+
+
+def esc(value) -> str:
+    return html.escape(str(value if value is not None else ""), quote=True)
+
+
+def extract_json_block(hub_html: str, block: str, label: str) -> dict:
+    m = re.search(
+        r'<script[^>]*\bid="' + re.escape(block) + r'"[^>]*>(.*?)</script>',
+        hub_html, re.S)
+    if not m:
+        raise ToolContentError(f"{label}: id=\"{block}\" JSON 블록이 없습니다.")
+    try:
+        data = json.loads(m.group(1))
+    except json.JSONDecodeError as exc:
+        raise ToolContentError(f"{label}: {block} JSON 파싱 오류: {exc}") from exc
+    if not isinstance(data, dict):
+        raise ToolContentError(f"{label}: {block} 은 객체여야 합니다.")
+    return data
+
+
+def embed_json(element_id: str, payload) -> str:
+    text = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
+    # JSON-in-HTML: </script> 조기 종료와 <!-- 를 막습니다.
+    text = text.replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
+    return f'<script type="application/json" id="{esc(element_id)}">{text}</script>'
+
+
+def _need(cond: bool, msg: str) -> None:
+    if not cond:
+        raise ToolContentError(msg)
+
+
+# --------------------------------------------------------------------- TFT
+
+def parse_tft_icons(hub_html: str, label: str) -> dict:
+    """허브 itemImages 매핑과 아이콘 CDN 버전을 원본에서 읽습니다(수기 복제 금지)."""
+    m = re.search(r"var itemImages = \{(.*?)\};", hub_html, re.S)
+    _need(bool(m), f"{label}: itemImages 매핑을 찾지 못했습니다.")
+    icons = dict(re.findall(r'"([^"]+)":\s*"([A-Za-z0-9_]+)"', m.group(1)))
+    v = re.search(r"ddragon\.leagueoflegends\.com/cdn/([0-9.]+)/img/tft-item/", hub_html)
+    _need(bool(v), f"{label}: 아이템 아이콘 CDN 버전을 찾지 못했습니다.")
+    return {"version": v.group(1), "map": icons}
+
+
+def tft_usage(data: dict, label: str) -> dict:
+    names = {it["n"] for it in data["items"]}
+    usage = {name: {"units": 0, "decks": 0, "examples": []} for name in names}
+    for deck in data.get("decks") or []:
+        seen_in_deck: set[str] = set()
+        for unit in deck.get("units") or []:
+            # 유닛 수 정의: 한 유닛이 같은 완성템을 2개 들어도 1곳으로 셉니다(칸 수와 구분).
+            for name in dict.fromkeys(unit.get("items") or []):
+                _need(name in names,
+                      f"{label}: 덱 {deck.get('name')} 이(가) 없는 완성템 {name!r} 을 참조합니다.")
+                usage[name]["units"] += 1
+                seen_in_deck.add(name)
+                if len(usage[name]["examples"]) < 4:
+                    usage[name]["examples"].append(
+                        {"unit": unit.get("n", ""), "deck": deck.get("name", ""),
+                         "deck_id": deck.get("id", "")})
+            for name in unit.get("itemAlt") or []:
+                _need(name in names,
+                      f"{label}: 덱 {deck.get('name')} 대체템 {name!r} 이 완성템에 없습니다.")
+        for name in seen_in_deck:
+            usage[name]["decks"] += 1
+    return usage
+
+
+def validate_tft(data: dict, icons: dict, label: str) -> dict:
+    comps = data.get("components") or []
+    items = data.get("items") or []
+    _need(comps and items, f"{label}: components/items 가 비었습니다.")
+    keys = [c.get("k") for c in comps]
+    _need(len(keys) == len(set(keys)) and all(keys), f"{label}: 재료 키가 중복/빈 값입니다.")
+    key_set = set(keys)
+    pairs = set()
+    for it in items:
+        _need(it.get("a") in key_set and it.get("b") in key_set,
+              f"{label}: 완성템 {it.get('n')!r} 의 재료 키가 재료 목록에 없습니다.")
+        _need(bool(str(it.get("e") or "").strip()) and bool(str(it.get("why") or "").strip()),
+              f"{label}: 완성템 {it.get('n')!r} 의 효과/이유가 비었습니다.")
+        pairs.add(tuple(sorted((it["a"], it["b"]))))
+    n = len(comps)
+    _need(len(items) == n * (n + 1) // 2 and len(pairs) == len(items),
+          f"{label}: 재료 {n}종 조합 {n * (n + 1) // 2}개와 완성템 {len(items)}개가 맞지 않습니다(중복/누락).")
+    names = [it["n"] for it in items]
+    _need(len(names) == len(set(names)), f"{label}: 완성템 이름이 중복됩니다.")
+    icon_names = set((icons.get("map") or {}).keys())
+    expect = {c["n"] for c in comps} | set(names)
+    _need(icon_names == expect,
+          f"{label}: 아이콘 매핑이 재료+완성템과 다릅니다(누락 {sorted(expect - icon_names)}, "
+          f"잉여 {sorted(icon_names - expect)}).")
+    return {"components": comps, "items": items, "usage": tft_usage(data, label)}
+
+
+def _tft_icon(icons: dict, name: str) -> str:
+    file = (icons.get("map") or {}).get(name)
+    if not file:
+        return ""
+    src = (f"https://ddragon.leagueoflegends.com/cdn/{icons['version']}"
+           f"/img/tft-item/{file}.png")
+    return (f'<img class="tc-ico" src="{esc(src)}" alt="" width="28" height="28" '
+            f'loading="lazy" decoding="async">')
+
+
+def _tft_usage_text(u: dict) -> str:
+    if not u["units"]:
+        return "현재 메타 덱 사용 없음"
+    return f"메타 덱 유닛 {u['units']}곳 · {u['decks']}개 덱"
+
+
+def render_tft(data: dict, icons: dict, *, hub_href: str, label: str) -> str:
+    v = validate_tft(data, icons, label)
+    comps, items, usage = v["components"], v["items"], v["usage"]
+    by_pair = {tuple(sorted((it["a"], it["b"]))): it for it in items}
+    comp_name = {c["k"]: c["n"] for c in comps}
+    patch = data.get("patch") or {}
+    # 대표 예시: 선언 lede 와 같은 곡궁+지팡이. 없으면 첫 조합으로 대체하지 않고 중단.
+    example = by_pair.get(tuple(sorted(("bow", "rod"))))
+    _need(example is not None, f"{label}: 대표 예시(bow+rod) 조합이 없습니다.")
+
+    def comp_buttons(side: str, selected: str) -> str:
+        return "".join(
+            f'<button type="button" class="tc-pick" data-tc-tft-side="{side}" '
+            f'data-key="{esc(c["k"])}" aria-pressed="{"true" if c["k"] == selected else "false"}">'
+            f'{_tft_icon(icons, c["n"])}<span>{esc(c["n"])}</span>'
+            f'<small>{esc(c.get("stat", ""))}</small></button>'
+            for c in comps)
+
+    ex_usage = usage[example["n"]]
+    ex_examples = " · ".join(
+        f'{esc(e["unit"])}({esc(e["deck"])})' for e in ex_usage["examples"])
+    matrix_rows = []
+    for row in comps:
+        cells = [f'<th scope="row">{esc(row["n"])}</th>']
+        for col in comps:
+            it = by_pair[tuple(sorted((row["k"], col["k"])))]
+            cells.append(
+                f'<td data-tc-matrix-cell="{esc(row["k"])}+{esc(col["k"])}">'
+                f'<a href="#item-{esc(it["i"])}">{esc(it["n"])}</a></td>')
+        matrix_rows.append("<tr>" + "".join(cells) + "</tr>")
+    detail_rows = []
+    for it in items:
+        u = usage[it["n"]]
+        detail_rows.append(
+            f'<tr id="item-{esc(it["i"])}" data-tc-item-row="{esc(it["i"])}">'
+            f'<td>{_tft_icon(icons, comp_name[it["a"]])}{esc(comp_name[it["a"]])} + '
+            f'{_tft_icon(icons, comp_name[it["b"]])}{esc(comp_name[it["b"]])}</td>'
+            f'<td><strong>{_tft_icon(icons, it["n"])}{esc(it["n"])}</strong></td>'
+            f'<td>{esc(it["e"])}</td><td>{esc(it["why"])}</td>'
+            f'<td>{esc(_tft_usage_text(u))}</td></tr>')
+    inv_rows = "".join(
+        f'<div class="tc-stepper"><span>{_tft_icon(icons, c["n"])}{esc(c["n"])}</span>'
+        f'<button type="button" data-tc-inv-dec="{esc(c["k"])}" aria-label="{esc(c["n"])} 줄이기">−</button>'
+        f'<output data-tc-inv-count="{esc(c["k"])}">0</output>'
+        f'<button type="button" data-tc-inv-inc="{esc(c["k"])}" aria-label="{esc(c["n"])} 늘리기">+</button></div>'
+        for c in comps)
+    payload = {"patch": patch, "components": comps, "items": items,
+               "usage": usage, "icons": icons, "hub": hub_href}
+    return f"""
+<section class="nx-card tc" data-tool-content="tft-item-combiner">
+  <div class="nx-cb">
+    <p class="tc-meta">패치 {esc(patch.get("currentVersion", ""))} · 재료 {len(comps)}종 · 완성템 {len(items)}종 · {esc(patch.get("checked", ""))} 확인 · 메타 덱 {len(data.get("decks") or [])}종 기준</p>
+    <h2>조합 계산기</h2>
+    <p class="tc-note">재료 2개를 고르면 이 페이지에서 바로 완성템·효과·사용처를 계산합니다. 같은 재료를 다시 누르면 그쪽만 해제됩니다.</p>
+    <div class="tc-calc" id="calc">
+      <div><h3>재료 1</h3><div class="tc-picks" role="group" aria-label="재료 1 선택">{comp_buttons("a", "bow")}</div></div>
+      <div><h3>재료 2</h3><div class="tc-picks" role="group" aria-label="재료 2 선택">{comp_buttons("b", "rod")}</div></div>
+      <div class="tc-result" data-tc-tft-result aria-live="polite">
+        <p class="tc-answer"><strong>{esc(comp_name["bow"])} + {esc(comp_name["rod"])} = {_tft_icon(icons, example["n"])}{esc(example["n"])}</strong></p>
+        <p>{esc(example["e"])}</p><p class="tc-note">{esc(example["why"])}</p>
+        <p class="tc-note">{esc(_tft_usage_text(ex_usage))}{(" — " + ex_examples) if ex_examples else ""}</p>
+      </div>
+      <p><button type="button" class="tc-btn" data-tc-tft-reset>선택 초기화</button>
+      <button type="button" class="tc-btn" data-tc-tft-share>조합 링크 복사</button></p>
+    </div>
+    <h2 id="matrix">조합표 {len(comps)}×{len(comps)}</h2>
+    <div class="tc-scroll"><table class="tc-table" data-tc-matrix="{len(comps) * len(comps)}">
+      <caption>행·열은 재료, 칸은 완성템입니다. 칸을 누르면 상세표로 이동하고, 계산이 켜져 있으면 계산기에 담깁니다.</caption>
+      <thead><tr><th scope="col">재료</th>{''.join(f'<th scope="col">{esc(c["n"])}</th>' for c in comps)}</tr></thead>
+      <tbody>{''.join(matrix_rows)}</tbody></table></div>
+    <h2 id="items">완성템 {len(items)}종 상세</h2>
+    <div class="tc-scroll"><table class="tc-table" data-tc-item-rows="{len(items)}">
+      <caption>재료 조합·효과·쓰는 이유·현재 메타 덱 사용처(유닛 수와 덱 수)입니다.</caption>
+      <thead><tr><th scope="col">재료</th><th scope="col">완성템</th><th scope="col">효과</th><th scope="col">왜 쓰나</th><th scope="col">메타 사용처</th></tr></thead>
+      <tbody>{''.join(detail_rows)}</tbody></table></div>
+    <h2 id="inventory">보유 재료로 만들 수 있는 템</h2>
+    <p class="tc-note">예: 곡궁 1 · 연습용 장갑 1 → 최후의 속삭임. 개수를 바꾸면 만들 수 있는 완성템과 “하나만 더 있으면” 목록을 이 페이지에서 계산합니다. 개수는 허브와 같은 저장 키를 씁니다.</p>
+    <div class="tc-inv">{inv_rows}</div>
+    <div class="tc-result" data-tc-inv-result aria-live="polite"><p class="tc-note">보유 재료를 넣으면 결과가 여기에 나옵니다.</p></div>
+    <p><button type="button" class="tc-btn" data-tc-inv-reset>보유 개수 초기화</button></p>
+    <p class="tc-note">범위: 세트 크래프트 조합 {len(items)}종만 다룹니다. 상징·유물·찬란 등 비조합 아이템은 이 표에 없습니다. 사용처는 현재 메타 덱 {len(data.get("decks") or [])}종의 코어 아이템 기준입니다.</p>
+  </div>
+  {embed_json("tft-combiner-data", payload)}
+</section>"""
+
+
+# ------------------------------------------------------------------ 원신
+
+GENSHIN_KINDS = ("증폭", "격화", "격변", "상태")
+
+
+def validate_genshin(data: dict, label: str) -> dict:
+    elements = data.get("elements") or {}
+    order = data.get("element_order") or []
+    _need(len(elements) == 7 and sorted(order) == sorted(elements),
+          f"{label}: 원소 7종과 element_order 가 맞지 않습니다.")
+    reactions = data.get("reactions") or []
+    _need(reactions, f"{label}: reactions 가 비었습니다.")
+    ids = [r.get("id") for r in reactions]
+    _need(len(ids) == len(set(ids)) and all(ids), f"{label}: 반응 id 중복/빈 값입니다.")
+    for r in reactions:
+        _need(r.get("kind") in GENSHIN_KINDS, f"{label}: 반응 {r.get('name')} 종류가 잘못됐습니다.")
+        _need(all(el in elements for el in r.get("els") or []),
+              f"{label}: 반응 {r.get('name')} 원소가 잘못됐습니다.")
+        for field in ("requires", "counterparts"):
+            _need(all(el in elements for el in r.get(field) or []),
+                  f"{label}: 반응 {r.get('name')} {field} 원소가 잘못됐습니다.")
+        if r["kind"] == "증폭":
+            _need(len(r.get("orders") or []) == 2
+                  and all(isinstance(o.get("mult"), (int, float)) for o in r["orders"])
+                  and all(o.get("aura") in elements and o.get("trigger") in elements
+                          for o in r["orders"]),
+                  f"{label}: 증폭 반응 {r.get('name')} orders(부착→공격·배율)가 필요합니다.")
+        elif r["kind"] in ("격화", "격변"):
+            _need(isinstance(r.get("coef"), (int, float)),
+                  f"{label}: {r['kind']} 반응 {r.get('name')} coef 가 필요합니다.")
+        else:
+            _need("coef" not in r and "orders" not in r,
+                  f"{label}: 상태 반응 {r.get('name')} 에는 배율/계수가 없어야 합니다.")
+    resonance = data.get("resonance") or []
+    _need(len(resonance) == 8, f"{label}: 원소 공명은 8종이어야 합니다(지금 {len(resonance)}).")
+    _need(bool(data.get("lunar_stellar")), f"{label}: lunar_stellar 가 비었습니다.")
+    em = data.get("em_bonus") or {}
+    for key in ("amplifying", "transformative", "catalytic"):
+        spec = em.get(key) or {}
+        _need(isinstance(spec.get("coef"), (int, float))
+              and isinstance(spec.get("denom"), (int, float)),
+              f"{label}: em_bonus.{key} coef/denom 이 필요합니다.")
+    return {"elements": elements, "order": order, "reactions": reactions,
+            "resonance": resonance, "lunar": data["lunar_stellar"], "em": em}
+
+
+def genshin_possible(data: dict, present: set) -> list:
+    out = []
+    for r in data["reactions"]:
+        if not set(r.get("requires") or []) <= present:
+            continue
+        els = r.get("els") or []
+        if len(els) == 2:
+            if set(els) <= present:
+                out.append(r)
+        elif els and els[0] in present and set(r.get("counterparts") or []) & present:
+            out.append(r)
+    return out
+
+
+def genshin_resonance(data: dict, party: list) -> list:
+    if len(party) != 4:
+        return []
+    counts = {el: party.count(el) for el in set(party)}
+    active = [r for r in data["resonance"] if r.get("el") and counts.get(r["el"], 0) >= 2]
+    if not active and len(counts) == 4:
+        active = [r for r in data["resonance"] if not r.get("el")]
+    return active
+
+
+def _fmt_num(value: float) -> str:
+    text = f"{value:.4f}".rstrip("0").rstrip(".")
+    return text or "0"
+
+
+def render_genshin(data: dict, *, hub_href: str, label: str) -> str:
+    v = validate_genshin(data, label)
+    elements, order, reactions = v["elements"], v["order"], v["reactions"]
+    meta = data.get("meta") or {}
+    em = v["em"]
+
+    def el_name(key: str) -> str:
+        return elements.get(key, key)
+
+    def combo_text(r: dict) -> str:
+        els = r.get("els") or []
+        if r.get("counterparts"):
+            return (f'{el_name(els[0])} + '
+                    + "·".join(el_name(k) for k in r["counterparts"]))
+        return " + ".join(el_name(k) for k in els)
+
+    def value_text(r: dict) -> str:
+        if r["kind"] == "증폭":
+            return " · ".join(
+                f'{el_name(o["aura"])} 부착→{el_name(o["trigger"])} {_fmt_num(o["mult"])}배'
+                for o in r["orders"])
+        if r["kind"] == "상태":
+            return "배율 없음"
+        return f'계수 {_fmt_num(r["coef"])}'
+
+    quick_rows = "".join(
+        f'<tr data-tc-quick-row="{esc(r["id"])}"><td>{esc(el_name(o["aura"]))}</td>'
+        f'<td>{esc(el_name(o["trigger"]))}</td><td><strong>{esc(r["name"])}</strong></td>'
+        f'<td>{_fmt_num(o["mult"])}배</td></tr>'
+        for r in reactions if r["kind"] == "증폭" for o in r["orders"])
+    kind_sections = []
+    kind_notes = {
+        "증폭": "반응을 일으킨 타격 피해에 배율이 곱해집니다. 부착 순서가 바뀌면 배율도 바뀝니다.",
+        "격화": "타격 배율이 아닙니다. 피해 계수에 레벨·원소 마스터리 고정 피해가 합연산됩니다. 촉진·발산은 활성 상태의 적에게 번개/풀을 붙이는 쪽으로 갈리는 대안이라 동시에 발동하지 않습니다.",
+        "격변": "타격 배율이 아닙니다. 레벨 계수와 원소 마스터리로 정해지는 별도 피해입니다(치명타 없음·방어 무시·내성 적용).",
+        "상태": "피해 반응이 아니라 상태/보호막 계열이라 배율이 없습니다.",
+    }
+    for kind in GENSHIN_KINDS:
+        rows = "".join(
+            f'<tr data-tc-reaction-row="{esc(r["id"])}"><td><strong>{esc(r["name"])}</strong></td>'
+            f'<td>{esc(combo_text(r))}</td><td>{esc(value_text(r))}</td>'
+            f'<td>{esc(r.get("requires_note") or "")}{" " if r.get("requires_note") else ""}{esc(r.get("desc", ""))}</td></tr>'
+            for r in reactions if r["kind"] == kind)
+        kind_sections.append(
+            f'<h3>{kind} 반응</h3><p class="tc-note">{esc(kind_notes[kind])}</p>'
+            f'<div class="tc-scroll"><table class="tc-table"><caption>{kind} 반응 표</caption>'
+            f'<thead><tr><th scope="col">반응</th><th scope="col">원소 조합</th>'
+            f'<th scope="col">배율·계수</th><th scope="col">설명·전제</th></tr></thead>'
+            f'<tbody>{rows}</tbody></table></div>')
+    lunar_rows = "".join(
+        f'<tr data-tc-lunar-row="{esc(x["name"])}"><td><strong>{esc(x["name"])}</strong></td>'
+        f'<td>{esc(x.get("base", ""))}</td><td>{esc(x.get("desc", ""))}</td></tr>'
+        for x in v["lunar"])
+    resonance_rows = "".join(
+        f'<tr data-tc-resonance-row="{esc(r["name"])}"><td><strong>{esc(r["name"])}</strong></td>'
+        f'<td>{esc(r.get("cond", ""))}</td><td>{esc(r.get("eff", ""))}</td></tr>'
+        for r in v["resonance"])
+    # 대표 예시(사전 렌더링): 물 부착→불 증발, EM 200, 기본 피해 10,000.
+    amp = em["amplifying"]
+    bonus = amp["coef"] * 200 / (200 + amp["denom"])
+    ex_mult = next(o["mult"] for r in reactions if r["id"] == "vaporize"
+                   for o in r["orders"] if o["aura"] == "hydro" and o["trigger"] == "pyro")
+    ex_final = 10000 * ex_mult * (1 + bonus)
+    party = ["pyro", "pyro", "hydro", "anemo"]
+    party_res = genshin_resonance(v, party)
+    party_rx = genshin_possible(v, set(party))
+
+    def el_options(selected: str, *, empty: bool = False) -> str:
+        opts = '<option value="">없음</option>' if empty else ""
+        return opts + "".join(
+            f'<option value="{esc(k)}"{" selected" if k == selected else ""}>{esc(el_name(k))}</option>'
+            for k in order)
+
+    party_selects = "".join(
+        f'<label>{i + 1}번 원소 <select data-tc-party="{i}">{el_options(el, empty=True)}</select></label>'
+        for i, el in enumerate(party))
+    payload = {"elements": elements, "element_order": order, "reactions": reactions,
+               "resonance": v["resonance"], "lunar_stellar": v["lunar"],
+               "em_bonus": em, "meta": meta, "hub": hub_href}
+    return f"""
+<section class="nx-card tc" data-tool-content="genshin-reactions">
+  <div class="nx-cb">
+    <p class="tc-meta">반응 {len(reactions)}종 · 공명 {len(v["resonance"])}종 · 달빛·별빛 {len(v["lunar"])}종 · {esc(meta.get("verified_at", ""))} 확인 · {esc(meta.get("note", ""))}</p>
+    <h2>빠른 답 — 증폭 반응 순서표</h2>
+    <div class="tc-scroll"><table class="tc-table" data-tc-quick-rows="4">
+      <caption>부착 원소와 공격 원소의 순서를 바꾸면 배율이 바뀝니다.</caption>
+      <thead><tr><th scope="col">부착 원소</th><th scope="col">공격 원소</th><th scope="col">반응</th><th scope="col">배율</th></tr></thead>
+      <tbody>{quick_rows}</tbody></table></div>
+    <h2>반응 계산기</h2>
+    <p class="tc-note">부착·공격 원소와 원소 마스터리(EM)를 넣으면 이 페이지에서 반응과 보너스를 계산합니다. 성유물 등 반응 피해 보너스는 포함하지 않습니다.</p>
+    <div class="tc-form">
+      <label>부착 원소 <select data-tc-aura>{el_options("hydro")}</select></label>
+      <label>공격 원소 <select data-tc-trigger>{el_options("pyro")}</select></label>
+      <label>원소 마스터리 <input type="number" data-tc-em value="200" min="0" max="3000" step="1"></label>
+      <label>반응 전 타격 피해 <input type="number" data-tc-base value="10000" min="0" step="100"></label>
+    </div>
+    <div class="tc-result" data-tc-genshin-result aria-live="polite">
+      <p class="tc-answer"><strong>물 부착 → 불 공격 = 증발 {_fmt_num(ex_mult)}배</strong></p>
+      <p>EM 200 증폭 보너스 +{bonus * 100:.2f}% ({esc(amp.get("label", ""))} = {bonus:.4f})를 적용하면
+      {_fmt_num(ex_mult)} × {_fmt_num(1 + bonus)} ≈ {_fmt_num(ex_mult * (1 + bonus))}배,
+      기본 피해 10,000 기준 약 {ex_final:,.0f}입니다.</p>
+    </div>
+    <h2>파티 원소로 반응·공명 확인</h2>
+    <p class="tc-note">예시: 불·불·물·바람(향릉·베넷·행추·카즈하 구성) → 공명 열정의 불, 가능한 반응 증발·확산. 공명은 4인 파티에서만 발동합니다. 캐릭터별 파티 빌더는 허브에서 이어서 쓸 수 있습니다.</p>
+    <div class="tc-form">{party_selects}</div>
+    <div class="tc-result" data-tc-party-result aria-live="polite">
+      <p class="tc-answer"><strong>공명: {esc(" + ".join(r["name"] for r in party_res) or "없음")}</strong></p>
+      <p>가능한 반응: {esc(" · ".join(r["name"] for r in party_rx) or "없음")}</p>
+    </div>
+    <h2>반응표 {len(reactions)}종</h2>
+    {''.join(kind_sections)}
+    <h2>달빛·별빛 반응 {len(v["lunar"])}종</h2>
+    <p class="tc-note">전환 특성을 가진 캐릭터가 파티에 있어야 발동합니다. 원소 조합만으로는 켜지지 않으며, 위 파티 계산은 달빛·별빛 전환을 계산하지 않습니다.</p>
+    <div class="tc-scroll"><table class="tc-table" data-tc-lunar-rows="{len(v["lunar"])}">
+      <caption>달빛·별빛 전환 반응</caption>
+      <thead><tr><th scope="col">반응</th><th scope="col">전환 대상</th><th scope="col">핵심</th></tr></thead>
+      <tbody>{lunar_rows}</tbody></table></div>
+    <h2>원소 공명 {len(v["resonance"])}종</h2>
+    <p class="tc-note">4인 전용입니다. 서로 다른 공명은 동시에 발동할 수 있고(예: 불 2 + 얼음 2), 4원소가 모두 다르면 뒤엉킨 수호가 켜집니다.</p>
+    <div class="tc-scroll"><table class="tc-table" data-tc-resonance-rows="{len(v["resonance"])}">
+      <caption>원소 공명 조건과 효과</caption>
+      <thead><tr><th scope="col">공명</th><th scope="col">조건</th><th scope="col">효과</th></tr></thead>
+      <tbody>{resonance_rows}</tbody></table></div>
+    <h2>원소 마스터리 보너스 공식</h2>
+    <ul class="tc-list">
+      <li>증폭: {esc(em["amplifying"].get("label", ""))} — 분수값이 곧 비율입니다(EM 200이면 +{bonus * 100:.2f}%).</li>
+      <li>격변·확산: {esc(em["transformative"].get("label", ""))}</li>
+      <li>격화: {esc(em["catalytic"].get("label", ""))}</li>
+    </ul>
+    <p class="tc-note">격변·격화의 절대 피해는 레벨 계수표가 원본에 없어 만들지 않습니다. 계수 비교와 EM 보너스까지만 계산합니다.</p>
+  </div>
+  {embed_json("genshin-reactions-data", payload)}
+</section>"""
+
+
+# ---------------------------------------------------------------- 포켓몬
+
+def validate_pokemon(data: dict, label: str) -> dict:
+    types = data.get("types") or []
+    chart = data.get("chart") or {}
+    names = [t.get("ko") for t in types]
+    _need(len(names) == 18 and len(set(names)) == 18 and all(names),
+          f"{label}: 타입은 18종이어야 합니다(지금 {len(names)}).")
+    for t in types:
+        _need(bool(re.fullmatch(r"#[0-9A-Fa-f]{6}", str(t.get("color") or ""))),
+              f"{label}: 타입 {t.get('ko')} 색상 형식이 잘못됐습니다.")
+    _need(set(chart) == set(names), f"{label}: chart 방어 행이 타입 18종과 다릅니다.")
+    for defense, row in chart.items():
+        _need(set(row) == set(names), f"{label}: chart[{defense}] 공격 열이 타입 18종과 다릅니다.")
+        _need(all(v in (0, 0.5, 1, 2) for v in row.values()),
+              f"{label}: chart[{defense}] 배율은 0/0.5/1/2 만 허용합니다.")
+    return {"types": types, "names": names, "chart": chart}
+
+
+def pokemon_buckets(chart: dict, names: list, defense: list) -> dict:
+    buckets: dict[float, list] = {4: [], 2: [], 1: [], 0.5: [], 0.25: [], 0: []}
+    for atk in names:
+        mult = 1.0
+        for d in defense:
+            mult *= chart[d][atk]
+        buckets[mult].append(atk)
+    return buckets
+
+
+def pokemon_offense(chart: dict, names: list, stab: list) -> dict:
+    strong, blocked = [], []
+    for defense in names:
+        best = max(chart[defense][s] for s in stab)
+        if best >= 2:
+            strong.append(defense)
+        elif best <= 0.5:
+            blocked.append(defense)
+    return {"strong": strong, "blocked": blocked}
+
+
+_MULT_LABEL = {4: "×4", 2: "×2", 1: "×1", 0.5: "×½", 0.25: "×¼", 0: "×0"}
+
+
+def _bucket_html(buckets: dict) -> str:
+    return "".join(
+        f'<li><strong>{_MULT_LABEL[m]}</strong> {esc("·".join(buckets[m]) or "없음")}</li>'
+        for m in (4, 2, 1, 0.5, 0.25, 0))
+
+
+def render_pokemon(data: dict, *, hub_href: str, label: str) -> str:
+    v = validate_pokemon(data, label)
+    types, names, chart = v["types"], v["names"], v["chart"]
+    color = {t["ko"]: t["color"] for t in types}
+
+    def chip(name: str) -> str:
+        return (f'<span class="tc-type" style="--tc-type:{esc(color[name])}">{esc(name)}</span>')
+
+    def example(defense: list, note: str) -> str:
+        buckets = pokemon_buckets(chart, names, defense)
+        return (f'<div class="tc-example"><h3>{"·".join(map(esc, defense))} 방어{esc(note)}</h3>'
+                f'<ul class="tc-list">{_bucket_html(buckets)}</ul></div>')
+
+    defense_rows = []
+    for defense in names:
+        weak = [a for a in names if chart[defense][a] == 2]
+        resist = [a for a in names if chart[defense][a] == 0.5]
+        immune = [a for a in names if chart[defense][a] == 0]
+        defense_rows.append(
+            f'<tr data-tc-defense-row="{esc(defense)}"><th scope="row">{chip(defense)}</th>'
+            f'<td>{esc("·".join(weak) or "—")}</td><td>{esc("·".join(resist) or "—")}</td>'
+            f'<td>{esc("·".join(immune) or "—")}</td></tr>')
+    matrix_rows = []
+    for defense in names:
+        cells = [f'<th scope="row">{chip(defense)}</th>']
+        for atk in names:
+            mult = chart[defense][atk]
+            text = {2: "×2", 0.5: "×½", 0: "×0", 1: "·"}[mult]
+            cells.append(f'<td data-tc-cell="{esc(defense)}|{esc(atk)}|{mult:g}">{text}</td>')
+        matrix_rows.append("<tr>" + "".join(cells) + "</tr>")
+    first = ["물", "페어리"]
+    first_buckets = pokemon_buckets(chart, names, first)
+    first_offense = pokemon_offense(chart, names, first)
+
+    def type_options(selected: str, *, empty: bool = False) -> str:
+        opts = f'<option value=""{" selected" if not selected else ""}>없음</option>' if empty else ""
+        return opts + "".join(
+            f'<option value="{esc(n)}"{" selected" if n == selected else ""}>{esc(n)}</option>'
+            for n in names)
+
+    payload = {"types": types, "chart": chart, "hub": hub_href}
+    return f"""
+<section class="nx-card tc" data-tool-content="pokemon-type-chart">
+  <div class="nx-cb">
+    <p class="tc-meta">18타입 상성표는 PokeAPI 타입 상성 데이터와 전수 대조해 검증했습니다(불일치 0건). 특성·도구·테라스탈 등 타입 외 보정은 반영하지 않습니다.</p>
+    <h2>상성 계산기</h2>
+    <p class="tc-note">방어 타입 1~2개를 고르면 이 페이지에서 18개 공격 타입의 배율과 자속 공격 상성을 계산합니다.</p>
+    <div class="tc-form">
+      <label>방어 타입 1 <select data-tc-type1>{type_options("물")}</select></label>
+      <label>방어 타입 2 <select data-tc-type2>{type_options("페어리", empty=True)}</select></label>
+    </div>
+    <div class="tc-result" data-tc-pokemon-result aria-live="polite">
+      <p class="tc-answer"><strong>물·페어리 방어</strong> — 전기·풀·독 공격에 ×2, 드래곤 공격에 ×0입니다.</p>
+      <ul class="tc-list">{_bucket_html(first_buckets)}</ul>
+      <p class="tc-note">자속 공격이 ×2로 찌르는 방어 타입: {esc("·".join(first_offense["strong"]) or "없음")} · 막힘(≤×½): {esc("·".join(first_offense["blocked"]) or "없음")}</p>
+    </div>
+    <h2>대표 예시</h2>
+    {example(["물", "페어리"], " (누리레느 타입)")}
+    {example(["드래곤", "땅"], " (한카리아스 타입)")}
+    <h2>방어 타입별 상성표</h2>
+    <div class="tc-scroll"><table class="tc-table" data-tc-defense-rows="{len(names)}">
+      <caption>행은 방어 타입입니다. ×1(보통)은 생략했습니다.</caption>
+      <thead><tr><th scope="col">방어 타입</th><th scope="col">×2 약점</th><th scope="col">×½ 반감</th><th scope="col">×0 무효</th></tr></thead>
+      <tbody>{''.join(defense_rows)}</tbody></table></div>
+    <h2>전체 18×18 상성표</h2>
+    <details><summary>매트릭스 펼치기 (행=방어, 열=공격)</summary>
+    <div class="tc-scroll"><table class="tc-table tc-matrix" data-tc-matrix-cells="{len(names) * len(names)}">
+      <caption>행은 방어 타입, 열은 공격 타입입니다. · 는 ×1입니다.</caption>
+      <thead><tr><th scope="col">방어＼공격</th>{''.join(f'<th scope="col">{esc(n)}</th>' for n in names)}</tr></thead>
+      <tbody>{''.join(matrix_rows)}</tbody></table></div></details>
+    <h2>복합 타입 읽는 법</h2>
+    <ul class="tc-list">
+      <li>방어 배율은 곱셈입니다. 예: 드래곤·땅은 얼음 ×2×2=×4입니다.</li>
+      <li>×0은 지배적입니다. 한쪽이 무효면 다른 쪽이 약점이어도 ×0입니다(예: 비행·땅 방어는 전기 ×0).</li>
+      <li>타입 순서는 결과에 영향이 없습니다. 자속 공격 상성은 곱셈이 아니라 두 자속 중 큰 값을 씁니다.</li>
+      <li>부유·저수 같은 특성, 도구, 테라스탈, 날씨·필드 보정은 반영하지 않으니 선출 참고용으로 보세요.</li>
+    </ul>
+  </div>
+  {embed_json("pokemon-type-data", payload)}
+</section>"""

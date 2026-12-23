@@ -1,5 +1,26 @@
 # HANDOFF.md — 다음 AI가 30초 안에 이어받는 문서
 
+## 2026-12-23 · 094-B 도구 3종 published (content 인터페이스 · 인페이지 계산 · 쿠폰 연결점)
+
+기준 source `4cef4c1`(093-B 배포). 브랜치 push·Draft PR·병합·배포는 메인 담당(미실행).
+- **인터페이스**: `data/tool-pages.json` `content:{renderer,source:{hub,block}}` → `resolve_tool_pages()` 검증
+  (published인데 content 없으면 빌드 중단) → `scripts/tool_content.py` 렌더러가 허브 JSON 블록에서
+  초기 HTML 표·예시·계산기 + 임베드 JSON 생성. 전용 자산 `site/static/js/tool-pages.js`·
+  `site/static/css/tool-pages.css`(content 도구 페이지에만, `render_page(extra_css=...)`).
+- **3종 published**: `/tft/item-combiner/`(8×8·36종·역검색, 사용처 유닛+덱 병기),
+  `/genshin/elemental-reactions/`(반응 15·공명 8·달빛별빛 5·EM/파티 계산),
+  `/pokemon/type-calculator/`(방어표 18·매트릭스 324·복합 계산).
+- **원신 단일화**: 인라인 `REACTIONS`/`RESONANCE`를 허브 `genshin-data` JSON 블록으로 이전(허브 JS도 같은 블록 파싱,
+  `orders`/`coef`/`requires`/`counterparts` 구조화). `possibleReactions()` 과장(물 없는 만개·쇄빙) 수정.
+  허브 정적 달빛·별빛 표는 JSON과 check_build가 대조.
+- **쿠폰 연결점**: `scripts/coupon_pages.py` 있으면 `register_coupon_pages(site)` 1회 호출, 없으면 무동작,
+  오류는 숨기지 않음. 쿠폰 파일 자체는 이번 작업에서 만들지/고치지 않음. GA4·워크플로 무수정.
+- **검색 랭킹**: 제목 부분일치('롤'⊂'롤토체스')를 정확 별칭('롤'=LoL) 아래 등급으로 (`search.js` partial 등급).
+- 검증: build --clean · check_build 오류 0·경고 0 · run_js_tests 전체 · verify_images 오류 0(기존 경고 4) ·
+  tests/090 35 · tests/091b 3 · tests/094b 파이썬 14 + JS 29 · verify_tft_items.
+  **실브라우저 390/1280 미검증** — 배포 전 직접 진입·새로고침·대표 입력·뒤로가기·오버플로 0·콘솔 0 확인 필요.
+  `dist/` 커밋 금지(빌드 산출물).
+
 ## 2026-12-23 · P1 서비스 출시·검색 유입 기반 구축 (giscus 제거 · 독립 도구 URL · SEO · 설정화 · GA4 준비)
 
 기준 `740598e6` (integration/026-home-tools, 089 병합). 브랜치 `feat/p1-launch-seo-foundation`.
