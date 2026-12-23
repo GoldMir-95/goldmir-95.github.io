@@ -843,6 +843,154 @@ def run_analytics() -> int:
     return 0 if not problems else 1
 
 
+def run_ga4_optional() -> int:
+    """P1-6: GA4 선택적 연결 — 기본 비활성, 민감정보 미전송, 페이지뷰 1회(중복 방지)."""
+    import contextlib
+    import io
+    problems = []
+    # ---- 1. 기본값은 꺼짐: config·산출물에 분석 스크립트 0건 ----
+    cfg = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
+    ana = cfg.get("analytics") or {}
+    if ana.get("enabled") is True or str(ana.get("ga4_id") or "").strip():
+        problems.append(f"기본 analytics 설정이 비활성이 아님: {ana}")
+    dist = ROOT / "dist"
+    if dist.exists():
+        leaking = [p.relative_to(dist).as_posix() for p in dist.rglob("*.html")
+                   if "googletagmanager.com/gtag" in p.read_text(encoding="utf-8")]
+        if leaking:
+            problems.append(f"기본 빌드 산출물에 GA4 스크립트가 들어감: {leaking[:3]}")
+
+    # ---- 2. 빌더: 설정 키(enabled + 유효한 ga4_id)가 있을 때만 스니펫을 만든다 ----
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import build as _build  # noqa: E402
+    site = _build.Site("https://example.test")
+    orig = site.config.get("analytics")
+    try:
+        def _has_ga4(html):
+            return "googletagmanager" in html or "gtag(" in html
+        site.config["analytics"] = {"enabled": False, "ga4_id": "G-ABC1234", "cloudflare_token": ""}
+        if _has_ga4(site.analytics_snippet()):
+            problems.append("enabled=false 인데 GA4 스니펫이 생성됨")
+        site.config["analytics"] = {"enabled": True, "ga4_id": "", "cloudflare_token": ""}
+        if _has_ga4(site.analytics_snippet()):
+            problems.append("ga4_id 가 비었는데 GA4 스니펫이 생성됨")
+        with contextlib.redirect_stderr(io.StringIO()):
+            site.config["analytics"] = {"enabled": True, "ga4_id": "not-an-id", "cloudflare_token": ""}
+            if _has_ga4(site.analytics_snippet()):
+                problems.append("잘못된 ga4_id 인데 GA4 스니펫이 생성됨")
+        site.config["analytics"] = {"enabled": True, "ga4_id": "G-ABC1234", "cloudflare_token": ""}
+        snippet = site.analytics_snippet()
+        if ("googletagmanager.com/gtag/js?id=G-ABC1234" not in snippet
+                or "send_page_view:false" not in snippet):
+            problems.append("유효한 ga4_id 인데 스니펫이 없거나 send_page_view:false 가 아님(중복 페이지뷰 방지)")
+    finally:
+        site.config["analytics"] = orig
+
+    # ---- 3. chrome.js: GA4 활성 시뮬레이션에서 민감정보 미전송·page_view 1회·이중 초기화 방지 ----
+    src = (JS / "chrome.js").read_text(encoding="utf-8")
+    prelude = '''
+    var __store = {};
+    var __sent = [];
+    var window = globalThis;
+    window.localStorage = {
+      getItem: function (k) { return __store[k] === undefined ? null : __store[k]; },
+      setItem: function (k, v) { __store[k] = String(v); },
+      removeItem: function (k) { delete __store[k]; }
+    };
+    var __timers = [];
+    var setTimeout = function (fn) { __timers.push(fn); return __timers.length; };
+    var clearTimeout = function () {};
+    var __flush = function () { var list = __timers; __timers = []; list.forEach(function (f) { f(); }); };
+    var __handlers = {};
+    var document = {
+      body: {
+        hasAttribute: function (n) { return n === "data-page"; },
+        getAttribute: function (n) {
+          if (n === "data-page") return "hub";
+          if (n === "data-game") return "pokemon";
+          if (n === "data-lang") return "ko";
+          return null;
+        }
+      },
+      documentElement: { getAttribute: function () { return "ko"; } },
+      referrer: "https://ref.example/path?token=secret",
+      querySelector: function (sel) {
+        if (sel === "[data-search-results]") return { children: { length: 2 } };
+        if (sel === "[data-search-empty]") return { hidden: true };
+        if (sel === "[data-search-input]") return { value: "" };
+                if (sel === 'link[rel="canonical"]') return { getAttribute: function () { return "https://goldmir-95.github.io/ko/"; } };
+        return null;
+      },
+      querySelectorAll: function () { return []; },
+      addEventListener: function (type, fn) { __handlers[type] = fn; }
+    };
+    var location = { pathname: "/ko/", search: "?q=secretquery", hash: "#tab-type", host: "goldmir-95.github.io" };
+    '''
+
+    # (a) GA4 꺼짐(gtag 없음) → 외부 전송 0
+    ctx = quickjs.Context()
+    ctx.eval(prelude)
+    ctx.eval(src)
+    ctx.eval('window.NEXA_TRACK("search", { q: "비밀검색어", results: 1, lang: "ko" });')
+    if not ctx.eval("JSON.stringify(__sent)") == "[]":
+        problems.append("gtag 가 없는데(비활성) 외부 전송이 생김")
+
+    # (b) GA4 켜짐 시뮬레이션
+    ctx = quickjs.Context()
+    ctx.eval(prelude)
+    ctx.eval("window.gtag = function () { __sent.push(Array.prototype.slice.call(arguments)); };")
+    ctx.eval(src)
+    sent_count = json.loads(ctx.eval("JSON.stringify(__sent)"))
+    pv = [x for x in sent_count if x[1] == "page_view"]
+    if len(pv) != 1:
+        problems.append(f"page_view {len(pv)}회 전송(기대 1회)")
+    if pv and pv[0][2].get("path") != "/ko/":
+        problems.append(f"page_view 경로가 쿼리·해시 없이 경로만이 아님: {pv[0][2]}")
+    # 이중 초기화(스크립트가 두 번 실행) 시뮬레이션 → page_view 늘 1회
+    ctx.eval(src)
+    pv2 = [x for x in json.loads(ctx.eval("JSON.stringify(__sent)")) if x[1] == "page_view"]
+    if len(pv2) != 1:
+        problems.append(f"스크립트 이중 초기화 시 page_view {len(pv2)}회(기대 1회)")
+
+    SECRET_Q = "비밀이메일검색 user@example.com"
+    SECRET_TITLE = "제목 user2@example.com"
+    SECRET_TOKEN = "token=abc123secret"
+    ctx.eval("window.NEXA_TRACK(" + json.dumps("search") + ", " + json.dumps(
+        {"q": SECRET_Q, "results": 2, "lang": "ko"}, ensure_ascii=False) + ");")
+    ctx.eval("window.NEXA_TRACK('select_item', " + json.dumps(
+        {"item": SECRET_TITLE, "label": SECRET_TITLE, "title": SECRET_TITLE,
+         "href": "/ko/x/?" + SECRET_TOKEN, "path": "/ko/x/?" + SECRET_TOKEN,
+         "slug": "user3@example.com", "memo": SECRET_Q, "lang": "ko"}, ensure_ascii=False) + ");")
+    ctx.eval("window.NEXA_TRACK('favorite_toggle', { slug: 'pokemon', on: true, email: 'user4@example.com' });")
+    raw_sent = ctx.eval("JSON.stringify(__sent)")
+    for secret_label, secret in (("검색어 원문", "비밀이메일검색"), ("이메일", "user@example.com"),
+                                 ("이메일2", "user2@example.com"), ("이메일3", "user3@example.com"),
+                                 ("이메일4", "user4@example.com"), ("쿼리 토큰", SECRET_TOKEN),
+                                 ("referrer", "ref.example")):
+        if secret in raw_sent:
+            problems.append(f"외부 전송 payload 에 {secret_label} 이 새어 나감")
+    events = json.loads(raw_sent)
+    search_ev = next((e for e in events if e[1] == "search"), None)
+    if not search_ev or search_ev[2].get("results") != 2 or "q" in search_ev[2]:
+        problems.append(f"search 이벤트에 안전 필드(results)만 있지 않음: {search_ev}")
+    # sanitize 공개 API
+    san = json.loads(ctx.eval("JSON.stringify(window.NEXA_ANALYTICS.sanitize(" + json.dumps(
+        {"q": SECRET_Q, "label": SECRET_TITLE, "path": "/ko/x/?" + SECRET_TOKEN,
+         "slug": "user5@example.com", "ref": "evil.example", "email": "user6@example.com", "lang": "ko"},
+        ensure_ascii=False) + "))"))
+    san_raw = json.dumps(san, ensure_ascii=False)
+    if any(x in san_raw for x in ("비밀이메일검색", "user5@example.com", "user6@example.com", "abc123secret", "evil.example")):
+        problems.append(f"sanitize() 결과에 민감정보가 남음: {san_raw}")
+    if san.get("lang") != "ko" or "has_q" not in san or "q_len" not in san:
+        problems.append(f"sanitize() 안전 필드 누락: {san_raw}")
+
+    print("[js] P1-6 GA4 선택 연결 — 기본 비활성 · 설정 게이트 · 민감정보 필터 · page_view 1회 "
+          + ("OK" if not problems else "오류"))
+    for problem in problems:
+        print(f"[js] 실패: {problem}", file=sys.stderr)
+    return 0 if not problems else 1
+
+
 def run_nexa_sync() -> int:
     src = (JS / "nexa-sync.js").read_text(encoding="utf-8")
     prelude = r'''
@@ -4618,7 +4766,7 @@ def main() -> int:
     codes = [
         run_calculator(), run_characters_filter(), run_map_filter(), run_search_filter(),
         run_genre_filter(), run_search_index(), run_hub_personal(), run_search_ui(),
-        run_visit_recorder(), run_analytics(),
+        run_visit_recorder(), run_analytics(), run_ga4_optional(),
         run_nexa_sync(), run_shared_data(), run_today(), run_onboarding(),
         run_hub_tools(), run_app(), run_ux_regressions(), run_hub_scroll_restoration(),
         run_home_v2_regressions(), run_home_v3_final_regressions(),
