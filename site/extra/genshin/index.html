@@ -1528,6 +1528,337 @@
 
 <div class="gi-toast" id="gi-toast" role="status" aria-live="polite"></div>
 
+<script type="application/json" id="genshin-data">
+{
+ "meta": {
+  "verified_at": "2026-12-23",
+  "note": "격변 계수는 5.2 버전 조정 이후 값 · 7.x 별빛 반응 포함"
+ },
+ "elements": {
+  "pyro": "불",
+  "hydro": "물",
+  "dendro": "풀",
+  "electro": "번개",
+  "cryo": "얼음",
+  "geo": "바위",
+  "anemo": "바람"
+ },
+ "element_order": [
+  "pyro",
+  "hydro",
+  "dendro",
+  "electro",
+  "cryo",
+  "geo",
+  "anemo"
+ ],
+ "reactions": [
+  {
+   "id": "vaporize",
+   "name": "증발",
+   "kind": "증폭",
+   "els": [
+    "pyro",
+    "hydro"
+   ],
+   "orders": [
+    {
+     "aura": "hydro",
+     "trigger": "pyro",
+     "mult": 1.5
+    },
+    {
+     "aura": "pyro",
+     "trigger": "hydro",
+     "mult": 2.0
+    }
+   ],
+   "desc": "물이 묻은 적에게 불 공격 1.5배 · 불이 묻은 적에게 물 공격 2.0배(불이 더 많이 지워짐)"
+  },
+  {
+   "id": "melt",
+   "name": "융해",
+   "kind": "증폭",
+   "els": [
+    "pyro",
+    "cryo"
+   ],
+   "orders": [
+    {
+     "aura": "cryo",
+     "trigger": "pyro",
+     "mult": 2.0
+    },
+    {
+     "aura": "pyro",
+     "trigger": "cryo",
+     "mult": 1.5
+    }
+   ],
+   "desc": "얼음이 묻은 적에게 불 공격 2.0배 · 불이 묻은 적에게 얼음 공격 1.5배"
+  },
+  {
+   "id": "aggravate",
+   "name": "촉진",
+   "kind": "격화",
+   "els": [
+    "dendro",
+    "electro"
+   ],
+   "coef": 1.15,
+   "requires_note": "활성 상태의 적에게 번개 부착 (발산과 대안)",
+   "desc": "활성 상태의 적에게 번개 부착. 계수에 레벨·원마 고정 피해가 합연산"
+  },
+  {
+   "id": "spread",
+   "name": "발산",
+   "kind": "격화",
+   "els": [
+    "dendro",
+    "electro"
+   ],
+   "coef": 1.25,
+   "requires_note": "활성 상태의 적에게 풀 부착 (촉진과 대안)",
+   "desc": "활성 상태의 적에게 풀 부착. 촉진보다 계수가 조금 높음"
+  },
+  {
+   "id": "bloom",
+   "name": "개화",
+   "kind": "격변",
+   "els": [
+    "dendro",
+    "hydro"
+   ],
+   "coef": 2.0,
+   "desc": "풀 원핵 생성. 최대 6개, 불을 맞으면 발화·번개를 맞으면 만개"
+  },
+  {
+   "id": "hyperbloom",
+   "name": "만개",
+   "kind": "격변",
+   "els": [
+    "dendro",
+    "electro"
+   ],
+   "coef": 3.0,
+   "requires": [
+    "hydro"
+   ],
+   "requires_note": "풀 원핵(풀+물)에 번개",
+   "desc": "풀 원핵에 번개. 추적하는 만생탄이 되어 풀 피해"
+  },
+  {
+   "id": "burgeon",
+   "name": "발화",
+   "kind": "격변",
+   "els": [
+    "dendro",
+    "pyro"
+   ],
+   "coef": 3.0,
+   "requires": [
+    "hydro"
+   ],
+   "requires_note": "풀 원핵(풀+물)에 불",
+   "desc": "풀 원핵에 불. 더 넓은 풀 범위 피해"
+  },
+  {
+   "id": "overloaded",
+   "name": "과부하",
+   "kind": "격변",
+   "els": [
+    "pyro",
+    "electro"
+   ],
+   "coef": 2.75,
+   "desc": "폭발 피해와 함께 적을 밀쳐냄"
+  },
+  {
+   "id": "electro-charged",
+   "name": "감전",
+   "kind": "격변",
+   "els": [
+    "hydro",
+    "electro"
+   ],
+   "coef": 2.0,
+   "desc": "물·번개가 동시에 부착되고 주기 피해가 주변으로 전파"
+  },
+  {
+   "id": "superconduct",
+   "name": "초전도",
+   "kind": "격변",
+   "els": [
+    "cryo",
+    "electro"
+   ],
+   "coef": 1.5,
+   "desc": "물리 내성 -40%. 별빛 전환 특성이 있으면 별 초전도가 됨"
+  },
+  {
+   "id": "swirl",
+   "name": "확산",
+   "kind": "격변",
+   "els": [
+    "anemo"
+   ],
+   "coef": 0.6,
+   "counterparts": [
+    "pyro",
+    "hydro",
+    "cryo",
+    "electro"
+   ],
+   "desc": "바람으로 물·불·얼음·번개를 주변에 퍼뜨림. 청록 4세트·내성 감소와 함께"
+  },
+  {
+   "id": "frozen",
+   "name": "빙결",
+   "kind": "상태",
+   "els": [
+    "hydro",
+    "cryo"
+   ],
+   "desc": "적을 얼려 행동을 막음. 피해 반응이 아니라 상태 이상"
+  },
+  {
+   "id": "crystallize",
+   "name": "결정",
+   "kind": "상태",
+   "els": [
+    "geo"
+   ],
+   "counterparts": [
+    "pyro",
+    "hydro",
+    "cryo",
+    "electro"
+   ],
+   "desc": "수정 조각을 만들어 보호막 획득. 바위 공명 조건"
+  },
+  {
+   "id": "burning",
+   "name": "연소",
+   "kind": "격변",
+   "els": [
+    "dendro",
+    "pyro"
+   ],
+   "coef": 0.25,
+   "desc": "불이 붙은 채 지속 피해. 연소 중 융해가 걸리기도"
+  },
+  {
+   "id": "shatter",
+   "name": "쇄빙",
+   "kind": "격변",
+   "els": [
+    "cryo",
+    "geo"
+   ],
+   "coef": 3.0,
+   "requires": [
+    "hydro"
+   ],
+   "requires_note": "빙결(물+얼음)된 적을 양손검·바위·낙하 공격으로",
+   "desc": "빙결된 적을 양손검·바위·낙하 공격으로 쪼갬"
+  }
+ ],
+ "resonance": [
+  {
+   "el": "pyro",
+   "name": "열정의 불",
+   "cond": "불 2",
+   "eff": "공격력 +25% · 얼음 부착 시간 -40%"
+  },
+  {
+   "el": "hydro",
+   "name": "치유의 물",
+   "cond": "물 2",
+   "eff": "HP 최대치 +25% · 불 부착 시간 -40%"
+  },
+  {
+   "el": "cryo",
+   "name": "분쇄의 얼음",
+   "cond": "얼음 2",
+   "eff": "빙결·얼음 부착 적에게 치명타 확률 +15% · 번개 부착 시간 -40%"
+  },
+  {
+   "el": "electro",
+   "name": "고에너지의 번개",
+   "cond": "번개 2",
+   "eff": "초전도·별 초전도·과부하·감전·달 감전·활성·촉진·만개 발동 시 번개 입자 1개(5초) · 물 부착 시간 -40%"
+  },
+  {
+   "el": "anemo",
+   "name": "신속의 바람",
+   "cond": "바람 2",
+   "eff": "스태미나 -15% · 이동 속도 +10% · 스킬 쿨타임 -5%"
+  },
+  {
+   "el": "geo",
+   "name": "부동의 바위",
+   "cond": "바위 2",
+   "eff": "보호막 강화 +15%, 보호막·달빛 조각 근처에서 주는 피해 +15% · 적 바위 내성 -20%(15초)"
+  },
+  {
+   "el": "dendro",
+   "name": "만생의 풀",
+   "cond": "풀 2",
+   "eff": "원소 마스터리 +50 · 풀 관련 반응 발동 후 6초간 원마 +30 또는 +20"
+  },
+  {
+   "el": "",
+   "name": "뒤엉킨 수호",
+   "cond": "4원소",
+   "eff": "모든 원소 내성 +15% · 물리 내성 +15%"
+  }
+ ],
+ "lunar_stellar": [
+  {
+   "name": "달 감전",
+   "base": "감전",
+   "desc": "번개구름이 2초마다 뇌격. 격변 피해인데 치명타가 터지고, 반응에 참여한 캐릭터 스탯이 비율로 합산됩니다."
+  },
+  {
+   "name": "달 개화",
+   "base": "개화",
+   "desc": "핵은 기존 개화와 동일하고, 대신 파티에 '풀 이슬'을 2.5초마다 제공(최대 3개)해 일부 캐릭터가 소모합니다."
+  },
+  {
+   "name": "달 결정",
+   "base": "결정",
+   "desc": "달빛 조각을 남기고, 3회 발동마다 근처 적에게 바위 원소 피해를 줍니다."
+  },
+  {
+   "name": "별 초전도",
+   "base": "초전도",
+   "desc": "극지의 별영역을 만들어 파티에 얼음·번개 피해 보너스와 적 물리 내성 -40%를 부여. 누적 12회까지 반응 계수 1 → 2.0."
+  },
+  {
+   "name": "별 확산",
+   "base": "확산",
+   "desc": "별의 소용돌이를 만들고 3초 뒤 폭발. 폭발 후 5초간 높이뛰기가 가능합니다."
+  }
+ ],
+ "em_bonus": {
+  "amplifying": {
+   "coef": 2.78,
+   "denom": 1400,
+   "label": "2.78×EM/(EM+1400)"
+  },
+  "transformative": {
+   "coef": 16,
+   "denom": 2000,
+   "label": "16×EM/(EM+2000)"
+  },
+  "catalytic": {
+   "coef": 5,
+   "denom": 1200,
+   "label": "5×EM/(EM+1200)"
+  }
+ }
+}
+</script>
 <script src="{{BASE}}/assets/js/chrome.js?v={{BUILD_ID}}" defer></script>
 <script src="{{BASE}}/assets/js/nexa-shared-data.js?v={{BUILD_ID}}"></script>
 <script>
@@ -1786,49 +2117,15 @@
   ROSTER.forEach(function (c) { BY_ID[c.id] = c; });
 
   /* ------------------------------------------------------------- 반응 데이터 */
-  var REACTIONS = [
-    { name: "증발", kind: "증폭", els: ["pyro", "hydro"], mult: "1.5× · 2.0×",
-      desc: "물이 묻은 적에게 불 공격 1.5배 · 불이 묻은 적에게 물 공격 2.0배(불이 더 많이 지워짐)" },
-    { name: "융해", kind: "증폭", els: ["pyro", "cryo"], mult: "2.0× · 1.5×",
-      desc: "얼음이 묻은 적에게 불 공격 2.0배 · 불이 묻은 적에게 얼음 공격 1.5배" },
-    { name: "촉진", kind: "격화", els: ["dendro", "electro"], mult: "1.15",
-      desc: "활성 상태의 적에게 번개 부착. 계수에 레벨·원마 고정 피해가 합연산" },
-    { name: "발산", kind: "격화", els: ["dendro", "electro"], mult: "1.25",
-      desc: "활성 상태의 적에게 풀 부착. 촉진보다 계수가 조금 높음" },
-    { name: "개화", kind: "격변", els: ["dendro", "hydro"], mult: "2.0",
-      desc: "풀 원핵 생성. 최대 6개, 불을 맞으면 발화·번개를 맞으면 만개" },
-    { name: "만개", kind: "격변", els: ["dendro", "electro"], mult: "3.0",
-      desc: "풀 원핵에 번개. 추적하는 만생탄이 되어 풀 피해" },
-    { name: "발화", kind: "격변", els: ["dendro", "pyro"], mult: "3.0",
-      desc: "풀 원핵에 불. 더 넓은 풀 범위 피해" },
-    { name: "과부하", kind: "격변", els: ["pyro", "electro"], mult: "2.75",
-      desc: "폭발 피해와 함께 적을 밀쳐냄" },
-    { name: "감전", kind: "격변", els: ["hydro", "electro"], mult: "2.0",
-      desc: "물·번개가 동시에 부착되고 주기 피해가 주변으로 전파" },
-    { name: "초전도", kind: "격변", els: ["cryo", "electro"], mult: "1.5",
-      desc: "물리 내성 -40%. 별빛 전환 특성이 있으면 별 초전도가 됨" },
-    { name: "확산", kind: "격변", els: ["anemo"], mult: "0.6",
-      desc: "바람으로 물·불·얼음·번개를 주변에 퍼뜨림. 청록 4세트·내성 감소와 함께" },
-    { name: "빙결", kind: "상태", els: ["hydro", "cryo"], mult: "—",
-      desc: "적을 얼려 행동을 막음. 피해 반응이 아니라 상태 이상" },
-    { name: "결정", kind: "상태", els: ["geo"], mult: "—",
-      desc: "수정 조각을 만들어 보호막 획득. 바위 공명 조건" },
-    { name: "연소", kind: "격변", els: ["dendro", "pyro"], mult: "0.25",
-      desc: "불이 붙은 채 지속 피해. 연소 중 융해가 걸리기도" },
-    { name: "쇄빙", kind: "격변", els: ["cryo", "geo"], mult: "3.0",
-      desc: "빙결된 적을 양손검·바위·낙하 공격으로 쪼갬" }
-  ];
-
-  var RESONANCE = [
-    { el: "pyro", name: "열정의 불", cond: "불 2", eff: "공격력 +25% · 얼음 부착 시간 -40%" },
-    { el: "hydro", name: "치유의 물", cond: "물 2", eff: "HP 최대치 +25% · 불 부착 시간 -40%" },
-    { el: "cryo", name: "분쇄의 얼음", cond: "얼음 2", eff: "빙결·얼음 부착 적에게 치명타 확률 +15% · 번개 부착 시간 -40%" },
-    { el: "electro", name: "고에너지의 번개", cond: "번개 2", eff: "초전도·별 초전도·과부하·감전·달 감전·활성·촉진·만개 발동 시 번개 입자 1개(5초) · 물 부착 시간 -40%" },
-    { el: "anemo", name: "신속의 바람", cond: "바람 2", eff: "스태미나 -15% · 이동 속도 +10% · 스킬 쿨타임 -5%" },
-    { el: "geo", name: "부동의 바위", cond: "바위 2", eff: "보호막 강화 +15%, 보호막·달빛 조각 근처에서 주는 피해 +15% · 적 바위 내성 -20%(15초)" },
-    { el: "dendro", name: "만생의 풀", cond: "풀 2", eff: "원소 마스터리 +50 · 풀 관련 반응 발동 후 6초간 원마 +30 또는 +20" },
-    { el: "", name: "뒤엉킨 수호", cond: "4원소", eff: "모든 원소 내성 +15% · 물리 내성 +15%" }
-  ];
+  /* 094-B: 반응·공명 원본은 위 genshin-data JSON 블록 하나입니다(독립 도구 페이지와 공유). */
+  var GENSHIN_DATA = JSON.parse(document.getElementById("genshin-data").textContent);
+  var REACTIONS = GENSHIN_DATA.reactions.map(function (r) {
+    var mult = r.kind === "증폭"
+      ? r.orders.map(function (o) { return o.mult.toFixed(1) + "×"; }).join(" · ")
+      : (typeof r.coef === "number" ? (r.coef % 1 ? String(r.coef) : r.coef.toFixed(1)) : "—");
+    return Object.assign({}, r, { mult: mult });
+  });
+  var RESONANCE = GENSHIN_DATA.resonance;
 
   /* ------------------------------------------------------------- 리딤 코드 */
   var CODES_OK = [
@@ -2734,14 +3031,13 @@
   function possibleReactions(elSet) {
     var out = [];
     REACTIONS.forEach(function (r) {
+      var req = r.requires || [];
+      for (var i = 0; i < req.length; i++) if (!elSet[req[i]]) return;
       if (r.els.length === 2) {
         if (elSet[r.els[0]] && elSet[r.els[1]]) out.push(r);
-      } else {
-        var solo = r.els[0];
-        if (!elSet[solo]) return;
-        var others = ["pyro", "hydro", "cryo", "electro"].filter(function (k) { return elSet[k]; });
-        if (solo === "anemo" && others.length) out.push(r);
-        if (solo === "geo" && others.length) out.push(r);
+      } else if (elSet[r.els[0]] &&
+                 (r.counterparts || []).some(function (k) { return elSet[k]; })) {
+        out.push(r);
       }
     });
     return out;

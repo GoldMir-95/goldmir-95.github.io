@@ -1,0 +1,67 @@
+/* 094-B: 독립 도구 페이지 전용 (content 렌더러 산출물). 도구 페이지에서만 로드. */
+.tc h2 { margin: 1.4em 0 .5em; }
+.tc h3 { margin: 1em 0 .4em; }
+.tc-meta, .tc-note { color: var(--text-2, #555); font-size: .92em; line-height: 1.55; }
+.tc-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: .6em 0 1em; }
+.tc-table { border-collapse: collapse; width: 100%; font-size: .94em; }
+.tc-table caption { text-align: left; color: var(--text-2, #555); font-size: .88em; padding: .3em 0; }
+.tc-table th, .tc-table td {
+  border: 1px solid var(--border, #ddd); padding: .45em .55em;
+  text-align: left; vertical-align: top; overflow-wrap: anywhere;
+}
+.tc-table thead th { background: var(--surface-2, #f4f4f6); }
+.tc-table td.is-on { background: var(--accent-soft, #e8f0fe); font-weight: 700; }
+.tc-matrix td, .tc-matrix th { text-align: center; white-space: nowrap; }
+.tc-matrix th[scope="row"] { position: sticky; left: 0; background: var(--surface, #fff); }
+.tc-ico { width: 28px; height: 28px; vertical-align: middle; margin-right: .3em; }
+.tc-picks { display: flex; flex-wrap: wrap; gap: .45em; }
+.tc-pick {
+  display: inline-flex; align-items: center; gap: .35em; min-height: 44px;
+  padding: .45em .7em; border: 1px solid var(--border, #ccc); border-radius: 999px;
+  background: var(--surface, #fff); color: inherit; cursor: pointer; font: inherit;
+}
+.tc-pick small { color: var(--text-2, #666); }
+.tc-pick[aria-pressed="true"] {
+  border-color: var(--accent, #2563eb); background: var(--accent-soft, #e8f0fe); font-weight: 700;
+}
+.tc-pick:focus-visible, .tc-btn:focus-visible, .tc-form select:focus-visible,
+.tc-form input:focus-visible, .tc-stepper button:focus-visible {
+  outline: 2px solid var(--accent, #2563eb); outline-offset: 2px;
+}
+.tc-result {
+  border: 1px solid var(--border, #ddd); border-radius: 12px;
+  padding: .8em 1em; margin: .8em 0; background: var(--surface-2, #fafafa);
+}
+.tc-answer { font-size: 1.05em; }
+.tc-btn {
+  min-height: 44px; padding: .45em .9em; margin: .15em .3em .15em 0;
+  border: 1px solid var(--border, #ccc); border-radius: 999px;
+  background: var(--surface, #fff); color: inherit; cursor: pointer; font: inherit;
+}
+.tc-form { display: flex; flex-wrap: wrap; gap: .8em; margin: .6em 0; }
+.tc-form label { display: flex; flex-direction: column; gap: .3em; font-size: .92em; }
+.tc-form select, .tc-form input {
+  min-height: 44px; padding: .4em .6em; border: 1px solid var(--border, #ccc);
+  border-radius: 8px; background: var(--surface, #fff); color: inherit; font: inherit;
+}
+.tc-list { margin: .4em 0 .8em; padding-left: 1.2em; line-height: 1.6; }
+.tc-inv { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: .5em; }
+.tc-stepper {
+  display: flex; align-items: center; gap: .5em;
+  border: 1px solid var(--border, #ddd); border-radius: 10px; padding: .35em .6em;
+}
+.tc-stepper span { flex: 1; }
+.tc-stepper button {
+  width: 44px; height: 44px; border: 1px solid var(--border, #ccc); border-radius: 999px;
+  background: var(--surface, #fff); color: inherit; cursor: pointer; font-size: 1.1em;
+}
+.tc-stepper output { min-width: 1.6em; text-align: center; font-weight: 700; }
+.tc-type {
+  display: inline-block; padding: .12em .55em; border-radius: 999px; color: #fff;
+  background: var(--tc-type, #888); font-size: .9em; white-space: nowrap;
+}
+.tc-example { margin: .6em 0; }
+@media (max-width: 640px) {
+  .tc-table { font-size: .9em; }
+  .tc-form label { flex: 1 1 140px; }
+}

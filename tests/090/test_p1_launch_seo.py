@@ -72,6 +72,7 @@ dummy_raw = {
     "title": {"ko": "포켓몬 타입 상성 계산기", "en": "Pokemon type calculator"},
     "description": {"ko": "18개 타입의 약점과 반감을 한 번에 계산하는 독립 도구 페이지(구조 테스트용 더미)."},
     "keywords": ["포켓몬", "타입 상성", "계산기"], "updated": "2026-12-23", "cat": "tool",
+    "content": {"renderer": "pokemon-type-chart", "source": {"hub": "pokemon", "block": "pkm-data"}},
 }
 resolved = site.resolve_tool_pages({"schema_version": 1, "tools": [dummy_raw]}, source="test-090")
 tool = resolved[0]
