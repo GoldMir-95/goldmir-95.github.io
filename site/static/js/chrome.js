@@ -31,6 +31,19 @@
       setNav(false);
       toggle.focus();
     });
+    /* Sprint1 B 드로어 계약: 안쪽 링크를 누르면 닫고(같은 페이지 해시 이동 포함),
+       드로어 폭(1100px)을 벗어나면 열린 상태를 남기지 않습니다. */
+    games.addEventListener("click", function (event) {
+      var node = event.target;
+      while (node && node !== games && node.tagName !== "A") node = node.parentNode;
+      if (node && node.tagName === "A") setNav(false);
+    });
+    if (typeof window !== "undefined" && typeof window.matchMedia === "function") {
+      var drawerMq = window.matchMedia("(max-width: 1100px)");
+      var onDrawerMq = function (event) { if (!event.matches) setNav(false); };
+      if (typeof drawerMq.addEventListener === "function") drawerMq.addEventListener("change", onDrawerMq);
+      else if (typeof drawerMq.addListener === "function") drawerMq.addListener(onDrawerMq);
+    }
   }
 
   /* --- 언어 선택 드롭다운 --- */
@@ -46,6 +59,39 @@
       };
       langBtn.addEventListener("click", function () {
         setLang(langMenu.hidden === true);
+      });
+      /* Sprint1 B: 방향키로 열고 이동합니다(메뉴 패턴 최소 계약). */
+      var langItems = function () {
+        return langMenu.querySelectorAll ? langMenu.querySelectorAll("a") : [];
+      };
+      langBtn.addEventListener("keydown", function (event) {
+        if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+        event.preventDefault();
+        setLang(true);
+        var items = langItems();
+        var target = event.key === "ArrowDown" ? items[0] : items[items.length - 1];
+        if (target && target.focus) target.focus();
+      });
+      langMenu.addEventListener("keydown", function (event) {
+        var items = langItems();
+        if (!items.length) return;
+        var index = -1;
+        for (var i = 0; i < items.length; i += 1) {
+          if (items[i] === document.activeElement) index = i;
+        }
+        if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+          event.preventDefault();
+          var next = event.key === "ArrowDown"
+            ? items[(index + 1) % items.length]
+            : items[(index - 1 + items.length) % items.length];
+          if (next && next.focus) next.focus();
+        } else if (event.key === "Home" || event.key === "End") {
+          event.preventDefault();
+          var edge = event.key === "Home" ? items[0] : items[items.length - 1];
+          if (edge && edge.focus) edge.focus();
+        } else if (event.key === "Tab") {
+          setLang(false);
+        }
       });
       document.addEventListener("click", function (event) {
         if (!langOpen()) return;
@@ -636,303 +682,4 @@
   } catch (error) {
     /* 분석은 조용히 포기합니다 — 페이지 동작에 영향을 주지 않습니다. */
   }
-})();
-
-/* --- 079: PC 키보드 단축키 — '/' 검색창 포커스, Esc 검색어 지우기/포커스 해제 -----------------
-   base.html 페이지(홈·허브 포함)는 app.js·search.js 가 같은 역할을 합니다(body[data-page]).
-   독립 도구 페이지(/codes/ · /feed/ · /my/ · 게임 허브)에서 입력 중이 아닐 때만 동작하고,
-   검색창 안에서 Esc 를 누르면 검색어를 지워 필터를 원래대로 돌립니다. */
-(function () {
-  "use strict";
-  if (document.body && document.body.hasAttribute("data-page")) return;
-  function isTyping(el) {
-    if (!el) return false;
-    var tag = el.tagName || "";
-    return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || el.isContentEditable === true;
-  }
-  function isVisible(el) {
-    if (!el || el.disabled) return false;
-    if (el.closest && el.closest("[hidden]")) return false;
-    var r = el.getBoundingClientRect ? el.getBoundingClientRect() : null;
-    return !r || (r.width > 0 && r.height > 0);
-  }
-  function quickSearchInput() {
-    var list = document.querySelectorAll('input[type="search"], [data-quick-search]');
-    for (var i = 0; i < list.length; i += 1) {
-      if (list[i].readOnly) continue;
-      if (isVisible(list[i])) return list[i];
-    }
-    return null;
-  }
-  document.addEventListener("keydown", function (event) {
-    if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || event.which === 229) return;
-    if (event.ctrlKey || event.metaKey || event.altKey) return;
-    if (event.key === "/" && !isTyping(event.target)) {
-      var input = quickSearchInput();
-      if (!input) return;
-      event.preventDefault();
-      if (input.focus) input.focus();
-      if (input.value && input.select) { try { input.select(); } catch (error) {} }
-      return;
-    }
-    if (event.key === "Escape") {
-      var el = document.activeElement;
-      if (!el || !isTyping(el)) return;
-      if (el.type !== "search" && !(el.hasAttribute && el.hasAttribute("data-quick-search"))) return;
-      if (el.value) {
-        el.value = "";
-        if (el.dispatchEvent) el.dispatchEvent(new Event("input", { bubbles: true }));
-        event.preventDefault();
-      } else if (el.blur) {
-        el.blur();
-        event.preventDefault();
-      }
-    }
-  });
-})();
-
-/* ==========================================================================
-   081 — 허브 공용 UX
-   1) 리딤코드 복사/교환 버튼 클릭 시 ‘✓ 복사됨’ 1.5초 시각 피드백
-      (079 /codes/ 의 is-copied 패턴을 원신·스타레일·명조·실버 팰리스 허브에도 적용)
-   2) 슬림 ‘맨 위로 ↑’ 버튼 — 480px 이상 내려갔을 때만 등장.
-      base.html 페이지에는 이미 [data-back-top] 이 있으니 중복 주입하지 않습니다.
-   3) 하단 한 손 이동 바(#of-dock)가 있는 페이지는 body.has-of-dock 로 표시해
-      맨 위로 버튼이 독과 겹치지 않게 CSS 안전 오프셋을 둡니다.
-   ========================================================================== */
-(function nx081HubUx() {
-  "use strict";
-  if (typeof document === "undefined" || !document.body) return;
-
-  /* 3) 하단 독 존재 표시 */
-  try {
-    if (document.getElementById("of-dock")) document.body.classList.add("has-of-dock");
-  } catch (error) {}
-
-  /* 1) 복사/교환 시각 피드백 */
-  try {
-    {
-      var COPY_SELECTOR = ".gi-code, .sr-code, .wu-code, .sr-rail-code, button.coupon-code, [data-coupon-copy], .gi-redeem, .sr-redeem, .wu-redeem, .coupon-redeem, .sp-redeem, [data-coupon-redeem]";
-      var copyTimers = (typeof WeakMap !== "undefined") ? new WeakMap() : null;
-      var copyLabelOf = function (el) {
-        if (!el || !el.querySelector) return null;
-        var label = el.querySelector(".gi-code-badge, .sr-code-badge, .wu-code-badge, .coupon-copy");
-        if (label) return label;
-        if (el.classList && el.classList.contains("sr-rail-code")) {
-          return el.querySelector("span") || null;
-        }
-        return null;
-      };
-      var flashCopied = function (el, label) {
-        if (!el || !el.classList) return;
-        if (label && label._nxCopyOrig === undefined) label._nxCopyOrig = label.textContent;
-        el.classList.add("is-copied");
-        if (label) label.textContent = "✓ 복사됨";
-        var prev = copyTimers ? copyTimers.get(el) : null;
-        if (prev) window.clearTimeout(prev);
-        var timer = window.setTimeout(function () {
-          el.classList.remove("is-copied");
-          if (label && label._nxCopyOrig !== undefined) label.textContent = label._nxCopyOrig;
-          if (copyTimers) copyTimers.delete(el);
-        }, 1500);
-        if (copyTimers) copyTimers.set(el, timer);
-      };
-      /* documentElement 에 붙여 다른 document 클릭 리스너(행동 집계 등)를 덮지 않습니다. */
-      var copyRoot = document.documentElement;
-      var onCopyClick = function (event) {
-        var node = event.target;
-        if (node && node.nodeType === 3) node = node.parentNode;
-        while (node && node !== document.body && !(node.matches && node.matches(COPY_SELECTOR))) {
-          node = node.parentNode;
-        }
-        if (!node || node === document.body) return;
-        if (node.disabled) return;
-        if (node.classList && node.classList.contains("is-dead")) return;
-        if (node.getAttribute && node.getAttribute("aria-disabled") === "true") return;
-        var label = copyLabelOf(node);
-        /* 배지가 없는 복사 버튼(실버 팰리스 데스크톱 ‘복사’)·바로 교환 링크는 버튼 글자 자체를 바꿉니다. */
-        if (!label) label = node;
-        flashCopied(node, label);
-      };
-      if (copyRoot && typeof copyRoot.addEventListener === "function") {
-        copyRoot.addEventListener("click", onCopyClick);
-      }
-    }
-  } catch (error) {}
-
-  /* 2) 슬림 맨 위로 버튼 주입 (기존 버튼이 있는 페이지는 건너뜀) */
-  try {
-    var hasExisting = document.querySelector("[data-back-top], .nx-back-top, .b069-top, [data-069b='back-top']");
-    if (!hasExisting && document.body.nodeType === 1) {
-      var backBtn = document.createElement("button");
-      backBtn.type = "button";
-      backBtn.className = "nx-back-top";
-      backBtn.setAttribute("data-back-top", "");
-      backBtn.setAttribute("aria-label", "맨 위로");
-      backBtn.setAttribute("title", "맨 위로");
-      backBtn.hidden = true;
-      backBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>';
-      document.body.appendChild(backBtn);
-      var backRaf = 0;
-      var syncBack = function () {
-        backRaf = 0;
-        var y = window.scrollY || (document.documentElement && document.documentElement.scrollTop) || 0;
-        backBtn.hidden = y < 480;
-      };
-      var queueBack = function () {
-        if (backRaf) return;
-        if (typeof window.requestAnimationFrame === "function") {
-          backRaf = window.requestAnimationFrame(syncBack);
-        } else {
-          syncBack();
-        }
-      };
-      syncBack();
-      window.addEventListener("scroll", queueBack, { passive: true });
-      window.addEventListener("resize", queueBack, { passive: true });
-      backBtn.addEventListener("click", function () {
-        var reduce = false;
-        try {
-          reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-        } catch (error) {}
-        try {
-          window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
-        } catch (error) {
-          window.scrollTo(0, 0);
-        }
-      });
-    }
-  } catch (error) {}
-})();
-
-/* ==========================================================================
-   083 — 가이드·공략 상세(.prose) 코드 블록 1클릭 복사 버튼
-   · body[data-page="guide"] 의 .prose pre / .guide-body pre 우상단에 '복사' 버튼 주입
-   · navigator.clipboard.writeText → 실패 시 textarea + execCommand fallback
-   · 클릭 시 '✓ 복사됨' 1.5초 표시 후 원래 라벨 복원, aria-label 포함
-   · 나중에 동적으로 추가된 코드 블록도 MutationObserver 로 처리
-   ========================================================================== */
-(function nx083GuideCodeCopy() {
-  "use strict";
-  try {
-    if (typeof document === "undefined" || !document.body) return;
-    if (document.body.getAttribute && document.body.getAttribute("data-page") !== "guide") return;
-    if (typeof document.querySelectorAll !== "function" || typeof document.createElement !== "function") return;
-
-    var lang = "";
-    try { lang = String(document.documentElement.getAttribute("lang") || "ko").toLowerCase(); } catch (error) {}
-    var labels = lang.indexOf("zh") === 0
-      ? { copy: "複製", done: "✓ 已複製", fail: "複製失敗", aria: "複製代碼" }
-      : lang.indexOf("en") === 0
-        ? { copy: "Copy", done: "✓ Copied", fail: "Copy failed", aria: "Copy code" }
-        : { copy: "복사", done: "✓ 복사됨", fail: "복사 실패", aria: "코드 복사" };
-
-    var copyText = function (text, done) {
-      var settled = false;
-      var finish = function (ok) {
-        if (settled) return;
-        settled = true;
-        done(!!ok);
-      };
-      var fallback = function () {
-        try {
-          var area = document.createElement("textarea");
-          area.value = text;
-          area.setAttribute("readonly", "readonly");
-          area.style.position = "fixed";
-          area.style.top = "-1000px";
-          area.style.left = "-1000px";
-          area.style.opacity = "0";
-          document.body.appendChild(area);
-          if (area.select) area.select();
-          if (area.setSelectionRange) { try { area.setSelectionRange(0, text.length); } catch (error) {} }
-          var copied = false;
-          try { copied = !!(document.execCommand && document.execCommand("copy")); } catch (error) { copied = false; }
-          if (area.parentNode) area.parentNode.removeChild(area);
-          finish(copied);
-        } catch (error) { finish(false); }
-      };
-      try {
-        if (typeof navigator !== "undefined" && navigator.clipboard &&
-            typeof navigator.clipboard.writeText === "function") {
-          navigator.clipboard.writeText(text).then(function () { finish(true); }, function () { fallback(); });
-          return;
-        }
-      } catch (error) {}
-      fallback();
-    };
-
-    var decorate = function (pre) {
-      if (!pre || pre.nodeType !== 1) return;
-      if (pre.getAttribute && pre.getAttribute("data-code-copy-ready") === "1") return;
-      var parent = pre.parentNode;
-      if (!parent) return;
-      if (parent.className && String(parent.className).indexOf("code-copy-wrap") !== -1) return;
-
-      var wrap = document.createElement("div");
-      wrap.className = "code-copy-wrap";
-      parent.insertBefore(wrap, pre);
-      wrap.appendChild(pre);
-      if (pre.setAttribute) pre.setAttribute("data-code-copy-ready", "1");
-
-      var btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "code-copy-btn";
-      if (btn.setAttribute) {
-        btn.setAttribute("data-code-copy", "");
-        btn.setAttribute("aria-label", labels.aria);
-      }
-      btn.textContent = labels.copy;
-
-      var timer = null;
-      var onCopy = function () {
-        var codeEl = (pre.querySelector && (pre.querySelector("code") || pre)) || pre;
-        var text = String((codeEl && (codeEl.innerText || codeEl.textContent)) ||
-          (pre.innerText || pre.textContent) || "");
-        text = text.replace(/\n+$/, "");
-        copyText(text, function (ok) {
-          btn.textContent = ok ? labels.done : labels.fail;
-          if (btn.classList) {
-            btn.classList.add(ok ? "is-copied" : "is-copy-failed");
-            btn.classList.remove(ok ? "is-copy-failed" : "is-copied");
-          }
-          if (timer) window.clearTimeout(timer);
-          timer = window.setTimeout(function () {
-            btn.textContent = labels.copy;
-            if (btn.classList) btn.classList.remove("is-copied", "is-copy-failed");
-            timer = null;
-          }, 1500);
-        });
-      };
-      if (btn.addEventListener) btn.addEventListener("click", onCopy);
-      wrap.appendChild(btn);
-    };
-
-    var decorateAll = function (root) {
-      if (root && root.nodeType === 1 && root.matches && root.matches(".prose pre, .guide-body pre")) {
-        decorate(root);
-      }
-      var scope = (root && typeof root.querySelectorAll === "function") ? root : document;
-      if (typeof scope.querySelectorAll !== "function") return;
-      Array.prototype.forEach.call(scope.querySelectorAll(".prose pre, .guide-body pre"), decorate);
-    };
-
-    decorateAll(document);
-
-    try {
-      var MO = (typeof window !== "undefined" && window.MutationObserver) ||
-        (typeof MutationObserver !== "undefined" ? MutationObserver : null);
-      if (MO && document.body) {
-        new MO(function (records) {
-          for (var i = 0; i < records.length; i++) {
-            var added = (records[i] && records[i].addedNodes) || [];
-            for (var j = 0; j < added.length; j++) {
-              var node = added[j];
-              if (node && node.nodeType === 1) decorateAll(node);
-            }
-          }
-        }).observe(document.body, { childList: true, subtree: true });
-      }
-    } catch (error) {}
-  } catch (error) {}
 })();

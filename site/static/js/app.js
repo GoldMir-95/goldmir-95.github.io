@@ -144,6 +144,11 @@
     Array.prototype.forEach.call(document.querySelectorAll("[data-theme-toggle]"), function (btn) {
       btn.setAttribute("aria-pressed", mode === "light" ? "true" : "false");
     });
+    /* 076-A: 브라우저 크롬 색(theme-color)을 현재 테마의 --nx-bg와 동기화 */
+    try {
+      var metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) metaTheme.setAttribute("content", mode === "light" ? "#f7f8fa" : "#0b0d12");
+    } catch (e) {}
   }
   try {
     var savedTheme = window.localStorage && window.localStorage.getItem(THEME_KEY);
@@ -168,8 +173,7 @@
     var syncScrollUi = function () {
       var y = window.scrollY || 0;
       if (topHeader && isHub && topHeader.classList) topHeader.classList.toggle("is-scrolled", y > 190);
-      /* 081: 슬림 맨 위로 ↑ — 480px 이상 내려갔을 때만 등장 */
-      if (backTop) backTop.hidden = y < 480;
+      if (backTop) backTop.hidden = y < 560;
       /* 066-A 모바일 홈: 히어로를 지나면 하단 검색 필로 빠른 진입 유지 */
       var sticky = document.querySelector("[data-sticky-search]");
       if (sticky) sticky.hidden = !(isHub && y > 520 && window.innerWidth <= 760);
@@ -192,45 +196,6 @@
           if (typeof window.scrollTo === "function") window.scrollTo(0, 0);
         }
       });
-    }
-  } catch (e) {}
-
-  /* ---- 081: 공략·가이드 상세 페이지 상단 2px 프리즘 읽기 진행률 바 ----
-     긴 글을 읽는 동안 현재 위치를 시안→블루→바이올렛 라인으로 표시합니다.
-     pointer-events: none · requestAnimationFrame 스로틀 · prefers-reduced-motion 존중. */
-  try {
-    var isGuidePage = !!(document.body && document.body.getAttribute &&
-      document.body.getAttribute("data-page") === "guide");
-    if (isGuidePage && document.body) {
-      var progressBar = document.createElement("div");
-      progressBar.className = "nx-read-progress";
-      progressBar.setAttribute("aria-hidden", "true");
-      var progressFill = document.createElement("i");
-      progressBar.appendChild(progressFill);
-      document.body.appendChild(progressBar);
-      var progressRaf = 0;
-      var updateReadProgress = function () {
-        progressRaf = 0;
-        var doc = document.documentElement;
-        var max = (doc ? (doc.scrollHeight || 0) : 0) - (window.innerHeight || 0);
-        var y = window.scrollY || (doc ? (doc.scrollTop || 0) : 0) || 0;
-        var p = max > 0 ? Math.max(0, Math.min(1, y / max)) : 0;
-        progressFill.style.transform = "scaleX(" + p.toFixed(4) + ")";
-        progressBar.setAttribute("data-progress", String(Math.round(p * 100)));
-      };
-      var queueReadProgress = function () {
-        if (progressRaf) return;
-        if (typeof window.requestAnimationFrame === "function") {
-          progressRaf = window.requestAnimationFrame(updateReadProgress);
-        } else {
-          updateReadProgress();
-        }
-      };
-      updateReadProgress();
-      if (typeof window.addEventListener === "function") {
-        window.addEventListener("scroll", queueReadProgress, { passive: true });
-        window.addEventListener("resize", queueReadProgress, { passive: true });
-      }
     }
   } catch (e) {}
 
