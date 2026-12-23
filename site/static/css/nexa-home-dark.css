@@ -351,13 +351,23 @@ body[data-page="hub"] main { display: block; }
 }
 .nh-tabs [role="tab"][aria-selected="true"] small { color: #ff8aa6; }
 
+/* 088-B: 14개가 4열(4·4·4·2)·3열(3·3·3·3·2) 모두 마지막 줄에 빈칸을 남기던 문제.
+   고정 열 그리드 대신 flex-wrap + flex-grow 로 마지막 줄 카드가 남은 폭을 나눠
+   채웁니다. 장르 필터(6·3·2·3개)나 즐겨찾기 우선 정렬로 보이는 개수가 바뀌어도
+   빈 슬롯이 생기지 않습니다. 기준 폭은 기존 열 수 그대로입니다. */
 .nh-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 12px;
 }
-@media (max-width: 1080px) { .nh-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 760px) { .nh-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } }
+.nh-grid > .nh-card { flex: 1 1 calc(25% - 9px); }
+@media (max-width: 1080px) {
+  .nh-grid > .nh-card { flex-basis: calc(33.333% - 8px); }
+}
+@media (max-width: 760px) {
+  .nh-grid { gap: 10px; }
+  .nh-grid > .nh-card { flex-basis: calc(50% - 5px); }
+}
 
 .nh-card {
   position: relative;
@@ -386,6 +396,9 @@ body[data-page="hub"] main { display: block; }
   display: block;
   width: 100%;
   aspect-ratio: 16 / 9;
+  /* 088-B: 마지막 줄에서 넓어진 카드의 썸네일이 폭을 따라 과하게 커지지 않게
+     높이를 묶습니다(일반 카드 16:9 높이는 그대로, 넓은 카드만 cover 크롭). */
+  max-height: 190px;
   overflow: hidden;
   background: linear-gradient(135deg, color-mix(in srgb, var(--nh-accent, #ff2e63) 34%, #0B0D12), #0B0D12 72%);
 }
@@ -423,24 +436,46 @@ body[data-page="hub"] main { display: block; }
   user-select: none;
 }
 
-/* ★ 즐겨찾기 — 카드 좌상단 */
+/* ★ 즐겨찾기 — 카드 좌상단. 088-B: 누르는 영역은 44×44px(터치 기준),
+   보이는 사각형은 ::before 30px 로 기존 위치(좌상단 7px)에 그대로 둡니다.
+   저장 키·토글 동작은 hub.js 의 nexa:favs:v1 그대로이며(my/feed/codes/calendar
+   공용), 여기서는 크기와 상태 가시성만 고칩니다. */
 .nh-card .game-fav {
   position: absolute;
-  top: 7px;
-  left: 7px;
+  top: 0;
+  left: 0;
   right: auto;
   z-index: 4;
-  width: 30px;
-  height: 30px;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  color: #F1F5F9;
+}
+.nh-card .game-fav::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  display: block;
   border-radius: 8px;
   border: 1px solid rgba(34, 40, 58, 0.9);
   background: rgba(11, 13, 18, 0.68);
-  color: #94A3B8;
   backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
 }
-.nh-card .game-fav::before { display: none; }
-.nh-card .game-fav:hover { color: #F1F5F9; background: rgba(11, 13, 18, 0.9); }
-.nh-card .game-fav.is-on { color: #ffd166; border-color: rgba(255, 209, 102, 0.5); }
+.nh-card .game-fav:hover::before { background: rgba(11, 13, 18, 0.9); }
+.nh-card .game-fav.is-on { color: #ffd166; }
+.nh-card .game-fav.is-on::before {
+  border-color: rgba(255, 209, 102, 0.5);
+  background: rgba(11, 13, 18, 0.84);
+}
+.nh-card .game-fav:focus-visible { outline: 2px solid #ff2e63; outline-offset: -2px; }
+.nh-card .game-fav:hover { color: #F1F5F9; background: transparent; }
 
 /* '예정' 뱃지 — 출시 예정 게임만 우측 상단 1개 */
 .nh-soon {
@@ -656,6 +691,15 @@ body[data-page="hub"] main { display: block; }
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+/* 088-B: 고정 '맨 위로' 버튼(우하단 + 44px)이 마지막(4번째) 가이드 날짜를 가리던 문제.
+   버튼이 본문 폭과 겹치는 너비에서는 마지막 가이드 카드만 오른쪽 여백을 버튼 폭만큼
+   확보해 날짜가 버튼 왼쪽에 오게 합니다. 1376px 이상에서는 버튼이 본문(1240px) 밖에
+   있어 여백이 필요 없습니다. */
+@media (max-width: 1375px) {
+  .nh-guide-list > li:last-child .nh-guide {
+    padding-right: calc(72px + env(safe-area-inset-right, 0px));
+  }
+}
 
 /* ------------------------------------------------------- 검색 패널(공용) */body[data-page="hub"] .quick-search-panel,
 body[data-page="hub"] .search-overlay-panel {
@@ -685,6 +729,11 @@ body[data-page="hub"] .site-footer {
 body[data-page="hub"] .site-footer a { color: #94A3B8; }
 body[data-page="hub"] .site-footer a:hover { color: #F1F5F9; }
 body[data-page="hub"] .nx-back-top {
+  /* 088-B: 터치 영역 44×44px 고정 + 노치 기기 안전 영역만큼만 안쪽으로 */
+  width: 44px;
+  height: 44px;
+  right: max(16px, env(safe-area-inset-right, 0px));
+  bottom: max(20px, env(safe-area-inset-bottom, 0px));
   background: #131722;
   border-color: #22283A;
   color: #F1F5F9;
