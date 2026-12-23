@@ -43,6 +43,8 @@
 from __future__ import annotations
 
 import argparse
+import importlib
+import importlib.util
 import hashlib
 import html
 import ipaddress
@@ -60,6 +62,7 @@ from urllib.parse import urlsplit
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import base64  # noqa: E402  (073-F 공유 카드 번들 디코드)
 import game_data  # noqa: E402  (게임 자료 SSOT 로더 — data/game-data/ → assets/data/game-data/)
+import tool_content  # noqa: E402  (094-B 독립 도구 페이지 본문 렌더러)
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
@@ -151,7 +154,7 @@ var n=navigator||{};if(n.doNotTrack==='1'||window.doNotTrack==='1'||n.globalPriv
 var ls=null;try{ls=window.localStorage||null;}catch(e){ls=null;}if(!ls)return;
 var CK='nexa:analytics:consent',OK='nexa:analytics:optout';
 var LANG='';try{LANG=String((document.documentElement&&document.documentElement.getAttribute('lang'))||(document.body&&document.body.getAttribute('data-lang'))||'').toLowerCase();}catch(e){}
-var TX=LANG.indexOf('ko')===0?{title:'\ubc29\ubb38 \ud1b5\uacc4 \uc124\uc815',msg:'\uc774 \uc0ac\uc774\ud2b8\ub294 \ud398\uc774\uc9c0 \uc870\ud68c·\ub3c4\uad6c \uc0ac\uc6a9 \uac19\uc740 \uc775\uba85 \uc9d1\uacc4\ub97c \uc704\ud574 Google Analytics\ub97c \uc0ac\uc6a9\ud560 \uc218 \uc788\uc2b5\ub2c8\ub2e4. \ud5c8\uc6a9\ud558\uba74 \ud398\uc774\uc9c0 \uc870\ud68c 1\uac74\uacfc \ub3c4\uad6c \uc0ac\uc6a9 \uac19\uc740 \uc9d1\uacc4 \uc774\ubca4\ud2b8\ub9cc \uc804\uc1a1\ud558\uba70, \uac80\uc0c9\uc5b4·\uc774\uba54\uc77c·\ud398\uc774\uc9c0 \uc8fc\uc18c\uc758 \ucffc\ub9ac·\ud574\uc2dc·\ucc38\uc870 URL\uc740 \ubcf4\ub0b4\uc9c0 \uc54a\uc2b5\ub2c8\ub2e4.',allow:'\ud5c8\uc6a9',deny:'\uac70\ubd80',open:'\ud1b5\uacc4 \uc124\uc815',on:'\ud604\uc7ac: \ud5c8\uc6a9\ub428',off:'\ud604\uc7ac: \uac70\ubd80\ub428',close:'\ub2eb\uae30'}:(LANG.indexOf('zh')===0?{title:'流量統計設定',msg:'本網站可使用 Google Analytics 進行頁面瀏覽與工具使用等匿名彙總統計。允許後僅傳送頁面瀏覽與工具使用等彙總事件，不會傳送搜尋字詞、電子郵件或網址的查詢字串、片段與參照網址。',allow:'允許',deny:'拒絕',open:'統計設定',on:'目前：已允許',off:'目前：已拒絕',close:'關閉'}:{title:'Analytics settings',msg:'This site may use Google Analytics for anonymous aggregate statistics such as page views and tool use. If allowed, only aggregate events are sent; search text, emails, URL query strings, fragments and referrer URLs are not sent.',allow:'Allow',deny:'Decline',open:'Analytics settings',on:'Current: allowed',off:'Current: declined',close:'Close'});
+var TX=LANG.indexOf('ko')===0?{title:'방문 통계 설정',msg:'이 사이트는 페이지 조회·도구 사용 같은 익명 집계를 위해 Google Analytics를 사용할 수 있습니다. 허용하면 페이지 조회 1건과 도구 사용 같은 집계 이벤트만 전송하며, 검색어·이메일·페이지 주소의 쿼리·해시·참조 URL은 보내지 않습니다.',allow:'허용',deny:'거부',open:'통계 설정',on:'현재: 허용됨',off:'현재: 거부됨',close:'닫기'}:(LANG.indexOf('zh')===0?{title:'流量統計設定',msg:'本網站可使用 Google Analytics 進行頁面瀏覽與工具使用等匿名彙總統計。允許後僅傳送頁面瀏覽與工具使用等彙總事件，不會傳送搜尋字詞、電子郵件或網址的查詢字串、片段與參照網址。',allow:'允許',deny:'拒絕',open:'統計設定',on:'目前：已允許',off:'目前：已拒絕',close:'關閉'}:{title:'Analytics settings',msg:'This site may use Google Analytics for anonymous aggregate statistics such as page views and tool use. If allowed, only aggregate events are sent; search text, emails, URL query strings, fragments and referrer URLs are not sent.',allow:'Allow',deny:'Decline',open:'Analytics settings',on:'Current: allowed',off:'Current: declined',close:'Close'});
 var PS='position:fixed;left:12px;right:12px;bottom:12px;z-index:2147483000;max-width:440px;margin:0 auto;background:#17202e;color:#fff;font:13px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:12px 14px;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.32);display:flex;flex-direction:column;gap:8px';
 var BS='padding:7px 12px;border:0;border-radius:8px;color:#fff;cursor:pointer;font-weight:600';
 function get(k){try{return ls.getItem(k);}catch(e){return null;}}
@@ -604,6 +607,52 @@ def warn(message: str) -> None:
 def esc(value) -> str:
     return html.escape(str(value if value is not None else ""), quote=True)
 
+
+
+# 094-B: content.renderer 허용 목록. redeem-codes 는 쿠폰 모듈(scripts/coupon_pages.py)이
+# register_coupon_pages(site) 로 렌더러를 등록하는 예약 이름입니다.
+TOOL_CONTENT_RENDERERS = ("tft-item-combiner", "genshin-reactions", "pokemon-type-chart")
+TOOL_CONTENT_RESERVED = ("redeem-codes",)
+
+
+def maybe_register_coupon_pages(site) -> bool:
+    """쿠폰 페이지 연결점 — scripts/coupon_pages.py 가 있을 때만 1회 호출합니다.
+
+    모듈이 없으면 아무 일도 하지 않습니다. 모듈이 있는데 import·함수·실행이
+    실패하면 오류를 숨기지 않고 그대로 올려 빌드를 멈춥니다.
+    register_coupon_pages(site) 는 쿠폰 페이지 레코드(site.coupon_pages 에도
+    저장)를 반환합니다. 095-B 글루: 모듈이 자체 멱등 플래그
+    (_coupon_pages_registered)를 쓰므로 빌더가 먼저 세우면 등록이 빈 목록으로
+    끝나 쿠폰 페이지가 조용히 사라집니다 — 빌더는 별도 플래그만 씁니다.
+    반환 레코드는 도구(tool_pages)가 아니므로 id 있는 항목만 도구로 봅니다.
+    """
+    if getattr(site, "_coupon_hook_done", False):
+        return False
+    if "coupon_pages" not in sys.modules and importlib.util.find_spec("coupon_pages") is None:
+        site._coupon_hook_done = True
+        return False
+    module = importlib.import_module("coupon_pages")
+    register = module.register_coupon_pages  # 없으면 AttributeError 그대로
+    result = register(site)
+    site._coupon_hook_done = True
+    if not getattr(site, "coupon_pages", None) and not result:
+        die("coupon_pages.register_coupon_pages: 쿠폰 페이지 레코드가 비었습니다 "
+            "(등록 플래그 충돌로 페이지가 사라지는 것을 막기 위해 빌드 중단).")
+    if isinstance(result, (list, tuple)):
+        known = {tool.get("id") for tool in site.tool_pages}
+        for tool in result:
+            if isinstance(tool, dict) and tool.get("id") and tool.get("id") not in known:
+                site.tool_pages.append(tool)
+                known.add(tool.get("id"))
+    seen_ids, seen_urls = set(), set()
+    for tool in site.tool_pages:
+        if not isinstance(tool, dict) or not tool.get("id") or not tool.get("url"):
+            die("coupon_pages.register_coupon_pages: tool_pages 항목에 id/url 이 없습니다.")
+        if tool["id"] in seen_ids or tool["url"] in seen_urls:
+            die(f"coupon_pages.register_coupon_pages: id/url 중복 — {tool['id']} {tool['url']}")
+        seen_ids.add(tool["id"])
+        seen_urls.add(tool["url"])
+    return True
 
 def tr(value, lang: str) -> str:
     """{ko,en,zh-Hant} 사전이면 해당 언어를, 문자열이면 그대로 돌려줍니다."""
@@ -1208,7 +1257,10 @@ class Site:
             self.tool_pages_raw = load_json(Path(tp_override), label=tp_override)
         else:
             self.tool_pages_raw = load_json(DATA / "tool-pages.json", optional=True) or {}
+        self.tool_content_renderers: dict = {}
+        self._tool_content_cache: dict = {}
         self.tool_pages: list[dict] = self.resolve_tool_pages(self.tool_pages_raw)
+        maybe_register_coupon_pages(self)
 
         assets = list((SITE / "static").rglob("*")) + list(DATA.rglob("*.json")) + [ROOT / "config.json"]
         self.build_id = build_id([p for p in assets if p.is_file()])
@@ -1806,7 +1858,7 @@ class Site:
                     og_type: str = "website", article_published: str = "",
                     article_modified: str = "", article_section: str = "",
                     article_tags: tuple[str, ...] = (), og_slug: str = "",
-                    hreflang: str | None = None) -> str:
+                    hreflang: str | None = None, extra_css: str = "") -> str:
         if not title or not description:
             die(f"{page}: title/description 이 비었습니다.")
         # 071-F: 설명 상한(160자, 058-B)을 호출부마다가 아니라 여기서 강제합니다.
@@ -1854,7 +1906,8 @@ class Site:
                           + HOME_DRAWER_CSS + "\n"
                           if page == "hub" else "")
                          + (f'<link rel="stylesheet" href="{self.asset_url("/assets/css/gta6-hub.css")}?v={self.build_id}">\n'
-                            if game is not None and game.slug == "gta-6" and page == "home" else "")),
+                            if game is not None and game.slug == "gta-6" and page == "home" else "")
+                         + extra_css),
             "BRAND_TITLE": esc(self.brand_title(lang, game, page)),
             "HOME_URL": urls and self.lang_home_url(lang),            "NAV_MENU": esc(self.P.get("nav.menu", lang)),
             "NAV_LABEL": esc(self.P.get("nav.label", lang)),
@@ -5847,6 +5900,32 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
             cat = str(raw.get("cat") or "tool").strip()
             if cat not in ("tool", "stats", "guide"):
                 die(f"{label}: cat 은 tool·stats·guide 중 하나여야 합니다 (지금: {cat!r})")
+            # 094-B content 인터페이스: 선언은 렌더러와 원본 위치만 말하고 데이터는 복사하지 않습니다.
+            content = raw.get("content")
+            if status == "published" and not content:
+                die(f"{label}: published 도구는 content(renderer+source)가 필요합니다 "
+                    "(초기 HTML 표·예시 없는 얇은 랜딩 방지).")
+            content_resolved = None
+            if content is not None:
+                if not isinstance(content, dict):
+                    die(f"{label}: content 는 객체여야 합니다.")
+                renderer = str(content.get("renderer") or "").strip()
+                allowed = (set(TOOL_CONTENT_RENDERERS) | set(TOOL_CONTENT_RESERVED)
+                           | set(getattr(self, "tool_content_renderers", {}) or {}))
+                if renderer not in allowed:
+                    die(f"{label}: content.renderer({renderer!r}) 가 허용 목록에 없습니다 "
+                        f"({sorted(allowed)}).")
+                source = content.get("source") or {}
+                if not isinstance(source, dict):
+                    die(f"{label}: content.source 는 객체여야 합니다.")
+                source_hub = str(source.get("hub") or hub).strip()
+                if source_hub not in EXTRA_APPS:
+                    die(f"{label}: content.source.hub({source_hub!r}) 가 EXTRA_APPS 에 없습니다.")
+                block = str(source.get("block") or "").strip()
+                if renderer in TOOL_CONTENT_RENDERERS and not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", block):
+                    die(f"{label}: content.source.block(JSON 블록 id)이 필요합니다.")
+                content_resolved = {"renderer": renderer,
+                                    "source": {"hub": source_hub, "block": block}}
             keywords = [str(k).strip() for k in (raw.get("keywords") or []) if str(k).strip()]
             aliases = [str(k).strip() for k in (raw.get("aliases") or []) if str(k).strip()]
             resolved.append({
@@ -5854,6 +5933,7 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
                 "url": url, "anchor": anchor, "title": title, "description": desc,
                 "lede": lede, "updated": updated, "cat": cat,
                 "keywords": keywords, "aliases": aliases,
+                "content": content_resolved,
             })
 
         # 앵커 호환(P1-3): 기존 #해시 동선이 실제로 있는 id 를 가리키는지 확인합니다.
@@ -5914,6 +5994,55 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
         }
         return {"@context": "https://schema.org", "@graph": [webapp, breadcrumb]}
 
+    def tool_content_html(self, tool: dict) -> str:
+        """094-B: content.renderer 로 초기 HTML 본문(표·예시·계산기)을 생성합니다.
+
+        원본은 content.source 의 허브 JSON 블록 하나뿐입니다. 렌더러가 없거나
+        원본이 깨지면 빈 본문으로 내보내지 않고 빌드를 멈춥니다.
+        쿠폰 모듈이 등록한 렌더러(site.tool_content_renderers)도 같은 통로를 씁니다.
+        """
+        content = tool.get("content")
+        if not content:
+            return ""
+        renderer = content.get("renderer") or ""
+        custom = (getattr(self, "tool_content_renderers", {}) or {}).get(renderer)
+        if custom is not None:
+            return custom(self, tool)
+        if renderer not in TOOL_CONTENT_RENDERERS:
+            die(f"독립 도구 {tool['id']}: content.renderer({renderer!r}) 렌더러가 등록되지 않았습니다. "
+                "쿠폰 페이지는 coupon_pages.register_coupon_pages(site) 에서 "
+                "site.tool_content_renderers 에 렌더러를 등록해야 합니다.")
+        source = content.get("source") or {}
+        source_hub = source.get("hub") or tool["hub"]
+        block = source.get("block") or ""
+        label = f"독립 도구 {tool['id']} (site/extra/{source_hub}/index.html {block})"
+        cache = getattr(self, "_tool_content_cache", None)
+        if cache is None:
+            cache = self._tool_content_cache = {}
+        key = (source_hub, block)
+        if key not in cache:
+            src = SITE / "extra" / source_hub / "index.html"
+            if not src.exists():
+                die(f"{label}: 원본 허브 파일이 없습니다.")
+            hub_html = src.read_text(encoding="utf-8")
+            try:
+                data = tool_content.extract_json_block(hub_html, block, label)
+                icons = (tool_content.parse_tft_icons(hub_html, label)
+                         if renderer == "tft-item-combiner" else None)
+            except tool_content.ToolContentError as exc:
+                die(str(exc))
+            cache[key] = (data, icons)
+        data, icons = cache[key]
+        hub_href = self.extra_app_href(tool["hub"])
+        try:
+            if renderer == "tft-item-combiner":
+                return tool_content.render_tft(data, icons, hub_href=hub_href, label=label)
+            if renderer == "genshin-reactions":
+                return tool_content.render_genshin(data, hub_href=hub_href, label=label)
+            return tool_content.render_pokemon(data, hub_href=hub_href, label=label)
+        except tool_content.ToolContentError as exc:
+            die(str(exc))
+
     def tool_page_body(self, tool: dict) -> str:
         lang = tool["lang"]
         hub = tool["hub"]
@@ -5933,7 +6062,24 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
         links = "".join(
             f'<li><a href="{esc(href)}">{esc(label)}</a></li>'
             for href, label in self.extra_seo_links(hub, lang))
-        note = tpl(self.P.get("toolpage.standalone_note", lang), hub=hub_label)
+        # 094-B: content 가 있으면 이 페이지에서 계산이 끝나고, 허브 링크는 아래 보조 동선입니다.
+        content_html = self.tool_content_html(tool)
+        if content_html:
+            head_extra = ""
+            hub_cta = f"""
+  <section class="nx-card" data-tool-hub-cta="1">
+    <div class="nx-cb">
+      <p><a class="nx-chip" href="{esc(anchor_href)}">{esc(self.P.get("toolpage.open", lang))} →</a></p>
+      <p><a href="{esc(hub_href)}">{esc(self.P.get("toolpage.back", lang))}</a></p>
+    </div>
+  </section>"""
+        else:
+            note = tpl(self.P.get("toolpage.standalone_note", lang), hub=hub_label)
+            head_extra = f"""
+      <p class="nx-note">{esc(note)}</p>
+      <p><a class="nx-chip" href="{esc(anchor_href)}">{esc(self.P.get("toolpage.open", lang))} →</a></p>
+      <p><a href="{esc(hub_href)}">{esc(self.P.get("toolpage.back", lang))}</a></p>"""
+            hub_cta = ""
         return f"""
 <div class="nx-shell">
   <nav class="nx-crumb" aria-label="Breadcrumb">
@@ -5947,13 +6093,12 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
     <div class="nx-cb">
       <p class="nx-eyebrow">{esc(hub_label)}</p>
       <h1>{esc(tool["title"])}</h1>
-      <p class="nx-lede">{esc(tool["lede"])}</p>
-      <p class="nx-note">{esc(note)}</p>
-      <p><a class="nx-chip" href="{esc(anchor_href)}">{esc(self.P.get("toolpage.open", lang))} →</a></p>
-      <p><a href="{esc(hub_href)}">{esc(self.P.get("toolpage.back", lang))}</a></p>
+      <p class="nx-lede">{esc(tool["lede"])}</p>{head_extra}
       <p class="nx-note">{esc(self.P.get("toolpage.updated", lang))} <time datetime="{esc(tool["updated"])}">{esc(tool["updated"])}</time></p>
     </div>
   </section>
+  {content_html}
+  {hub_cta}
   {related_html}
   <section class="nx-card" data-seo-related="{esc(hub)}">
     <div class="nx-ch"><h2>{esc(self.seo_related.get("related_title") or "함께 보면 좋아요")}</h2></div>
@@ -5971,13 +6116,20 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
         hreflang = (f'<link rel="alternate" hreflang="{lang}" href="{canonical}">\n'
                     f'<link rel="alternate" hreflang="x-default" href="{canonical}">')
         scripts = self.analytics_snippet() or ""
+        extra_css = ""
+        if tool.get("content"):
+            # 094-B: 도구 전용 JS/CSS 는 content 가 있는 도구 페이지에만 싣습니다.
+            scripts += (f'<script src="{self.asset_url("/assets/js/tool-pages.js")}'
+                        f'?v={self.build_id}" defer></script>\n')
+            extra_css = (f'<link rel="stylesheet" href="{self.asset_url("/assets/css/tool-pages.css")}'
+                         f'?v={self.build_id}">\n')
         return self.render_page(
             lang=lang, game=None, page="tool",
             title=self.tool_page_title(tool),
             description=tool["description"],
             body=self.tool_page_body(tool), scripts=scripts,
             jsonld=self.tool_page_jsonld(tool), urls=urls,
-            og_slug=tool["hub"], hreflang=hreflang,
+            og_slug=tool["hub"], hreflang=hreflang, extra_css=extra_css,
         )
 
     def tool_sitemap_entry(self, tool: dict) -> str:
