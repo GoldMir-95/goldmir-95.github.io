@@ -52,7 +52,15 @@ jobs:
           python -m pip install -r tests/requirements-dev.txt
 
       - name: Build site (dist/)
-        run: python3 scripts/build.py --clean
+        env:
+          NEXA_ANALYTICS_ENABLED: ${{ github.ref == 'refs/heads/source' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && 'true' || 'false' }}
+          NEXA_GA4_ID: ${{ github.ref == 'refs/heads/source' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && secrets.GA4_MEASUREMENT_ID || '' }}
+          NEXA_NAVER_SITE_VERIFICATION: ${{ github.ref == 'refs/heads/source' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && secrets.NAVER_SITE_VERIFICATION || '' }}
+        run: |
+          if [ "$NEXA_ANALYTICS_ENABLED" = "true" ]; then
+            test -n "$NEXA_NAVER_SITE_VERIFICATION" || exit 1
+          fi
+          python3 scripts/build.py --clean
 
       - name: Check build
         run: python3 scripts/check_build.py
