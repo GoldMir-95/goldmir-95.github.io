@@ -67,7 +67,9 @@ def main() -> int:
     grid = H.html_of(my, "fav-grid")
     ok("genshin" in grid and "lol" in grid and "legacy-game" not in grid and "zenless-zone-zero" not in grid,
        "[MY] 카드에서 옛 slug 제외", grid[:200])
-    ok(H.html_of(my, "fav-add").count('data-fav-toggle="') == 16, "[MY] 게임 추가 칩은 그대로 16개(게임14+도구2)")
+    fav_add = H.html_of(my, "fav-add")
+    ok(fav_add.count('data-fav-toggle="') == 14 and "legacy-game" not in fav_add,
+       "[MY] 게임 추가 칩은 게임 14개(현재 SSOT·도구 칩 제외·옛 slug 미노출)", str(fav_add.count('data-fav-toggle="')))
     ok(H.raw(my, FAVS) == raw_mixed, "[MY] 즐겨찾기 원본 저장값(옛 slug 포함) 보존", str(H.raw(my, FAVS))[:120])
 
     # 옛 slug가 ‘숙제 미지원 게임’ 안내를 오염시키지 않음
@@ -158,13 +160,14 @@ def main() -> int:
     cal_old_raw = json.dumps({"legacy-game": True})
     cal1 = H.calendar_ctx(NOW, {CAL: cal_old_raw})
     s1 = cal_snap(cal1)
-    ok(s1["view"]["mode"] == "unset" and len(s1["checked"]) == 7 and s1["noteHidden"] is False and "아직 설정하지 않아" in s1["noteText"],
-       "[캘린더] 옛 slug 키만 남은 과거 선택 → 미설정(7개·전체 일정 안내)", str(s1["view"]) + " / " + s1["noteText"])
+    ok(s1["view"]["mode"] == "unset" and len(s1["checked"]) == 8 and s1["noteHidden"] is False
+       and "관심 게임 미설정" in s1["noteText"] and "전체 일정" in s1["noteText"],
+       "[캘린더] 옛 slug 키만 남은 과거 선택 → 미설정(8개·전체 일정 안내)", str(s1["view"]) + " / " + s1["noteText"])
     ok(s1["raw"] == cal_old_raw, "[캘린더] 과거 저장값 보존(변형 없음)")
 
     cal2 = H.calendar_ctx(NOW, {CAL: json.dumps({"legacy-game": True, "wuwa": False})})
     s2 = cal_snap(cal2)
-    ok(s2["view"]["mode"] == "subset" and len(s2["checked"]) == 6 and "wuwa" not in s2["checked"],
+    ok(s2["view"]["mode"] == "subset" and len(s2["checked"]) == 7 and "wuwa" not in s2["checked"],
        "[캘린더] 옛 slug 키는 무시하고 유효 키(wuwa=false)만 반영", str(s2["view"]))
 
     # 즐겨찾기 추가 상한 — 옛 slug 항목은 자리를 차지하지 않음
@@ -189,8 +192,9 @@ def main() -> int:
     codes_old_only = H.codes_ctx(NOW, {FAVS: favs_raw(OLD), "nexa:codes:fav": "1"})
     chips2 = H.html_of(codes_old_only, "chips-active")
     ok("★ 내 즐겨찾기 <small>0</small>" in chips2, "[코드센터] 옛 slug만 있으면 즐겨찾기 0개", chips2[:120])
-    ok("내 즐겨찾기에 쿠폰 정보를 제공하는 게임이 없어요" in H.text_of(codes_old_only, "co-empty"),
-       "[코드센터] 즐겨찾기 0개 빈 상태 안내", H.text_of(codes_old_only, "co-empty"))
+    empty_html = H.html_of(codes_old_only, "co-empty")
+    ok("내 즐겨찾기에 쿠폰 정보를 제공하는 게임이 없어요" in empty_html,
+       "[코드센터] 즐겨찾기 0개 빈 상태 안내", empty_html[:160])
     ok(H.raw(codes_old_only, FAVS) == favs_raw(OLD), "[코드센터] 옛 slug 즐겨찾기 원본 저장값 보존")
 
     codes_old_filter = H.codes_ctx(NOW, {"nexa:codes:game": "legacy-game"})
