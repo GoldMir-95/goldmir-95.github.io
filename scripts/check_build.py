@@ -1657,6 +1657,8 @@ _DOC_TOOL_SOURCES = {
     "lol-aram-augment-tier": ("099a-next-seo-data.md", "099A"),
     "arc-raiders-weapon-loadout-tier": ("100a-next-seo-data.md", "100A"),
     "sts2-card-character-tier": ("100a-next-seo-data.md", "100A"),
+    "genshin-pity-calculator": ("101a-next-seo-data.md", "101A"),
+    "starrail-warp-calculator": ("101a-next-seo-data.md", "101A"),
 }
 
 
@@ -1694,6 +1696,8 @@ def check_doc_tool_content(site: "builder.Site", tool: dict, rel: str, raw: str)
             block = (tool.get("content") or {}).get("source", {}).get("block") or "st-data"
             sdata = tool_content.extract_json_block(hub_html, block, label)
             v = tool_content.validate_sts2(sdata, data, faq, label=label)
+        elif renderer in tool_content.PITY_RENDERERS:
+            v = tool_content.validate_pity(data, faq, tool_id=tool["id"], label=label)
         else:
             block = (tool.get("content") or {}).get("source", {}).get("block") or "pkm-data"
             pkm = tool_content.extract_json_block(hub_html, block, label)
@@ -1725,6 +1729,8 @@ def check_doc_tool_content(site: "builder.Site", tool: dict, rel: str, raw: str)
         counts = (("data-tc-char-row", len(v["all_chars"])),
                   ("data-tc-card-row", len(v["cards"])),
                   ("data-tc-arche-row", v["arche_count"]))
+    elif renderer in tool_content.PITY_RENDERERS:
+        counts = (("data-tc-example-rows", 1),)
     else:
         counts = (("data-tc-example-row", len(v["examples"])),
                   ("data-tc-band-row", 6))
@@ -1791,6 +1797,9 @@ def check_doc_tool_content(site: "builder.Site", tool: dict, rel: str, raw: str)
         needles = ['id="arc-data"', "dpsOf", "magDmgOf", "cmpWinner", "AUGS", "SHIELDS"]
         raw_needles = ["Torrente 이론 DPS 106.7", "Bobcat 100.0", "Anvil",
                        "탄약 120발 무게 6.0", "공식", "참고"]
+    elif tool["id"] in tool_content.PITY_RENDERERS:
+        needles = []
+        raw_needles = ["천장 계산기", "픽업 최악", "소프트 천장"]
     elif tool["id"] == "sts2-card-character-tier":
         needles = ['id="st-data"', "selectChar", "renderCards", "renderBuilder"]
         raw_needles = ["아이언클래드", "Demon Form", "더 풀", "베타",
