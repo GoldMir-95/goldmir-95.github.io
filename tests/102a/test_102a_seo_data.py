@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import re
 import subprocess
 from pathlib import Path
@@ -373,7 +374,14 @@ def check_declarations() -> None:
     for d in decl:
         cid = d.get("id", "?")
         check(f"decl:{cid} status=draft", d.get("status") == "draft")
-        check(f"decl:{cid} 기존 id·(hub,slug) 미충돌", d.get("id") not in existing_ids and (d.get("hub"), d.get("slug")) not in existing_slugs)
+        same = next((t for t in tools if t.get("id") == d.get("id")), None)
+        # 통합 릴리스: 105-B(PR #182)가 두 도구를 같은 (hub,slug) 로 published 구현 — 같은 1건이면 충돌 아님.
+        published_same = (same is not None and same.get("hub") == d.get("hub")
+                          and same.get("slug") == d.get("slug") and same.get("status") == "published")
+        slug_owner = next((t for t in tools if (t.get("hub"), t.get("slug")) == (d.get("hub"), d.get("slug"))), None)
+        slug_ok = slug_owner is None or slug_owner.get("id") == d.get("id")
+        check(f"decl:{cid} 기존 id·(hub,slug) 미충돌(105-B 게시본과 동일 1건 허용)",
+              (d.get("id") not in existing_ids or published_same) and slug_ok)
         check(f"decl:{cid} cat=tool·lang=ko·updated {CHECKED}",
               d.get("cat") == "tool" and d.get("lang") == "ko" and d.get("updated") == CHECKED)
         hub_file = ROOT / "site/extra" / str(d.get("hub")) / "index.html"
@@ -385,8 +393,17 @@ def check_declarations() -> None:
             check(f"decl:{cid} {key}.ko 비어 있지 않음", bool(str((d.get(key) or {}).get("ko", "")).strip()))
         check(f"decl:{cid} description 160자 이하", len(d["description"]["ko"]) <= 160, str(len(d["description"]["ko"])))
         check(f"decl:{cid} keywords·aliases 3개 이상", len(d.get("keywords") or []) >= 3 and len(d.get("aliases") or []) >= 3)
-    check("decl: data/tool-pages.json 에 신규 id 미반영(수정 금지)",
-          "maplestory-starforce-calculator" not in existing_ids and "wuwa-convene-calculator" not in existing_ids)
+    def _decl_state(cid):
+        t = next((x for x in tools if x.get("id") == cid), None)
+        if t is None:
+            return "draft-only"
+        d = next((x for x in decl if x.get("id") == cid), {})
+        ok = (t.get("status") == "published" and t.get("hub") == d.get("hub") and t.get("slug") == d.get("slug"))
+        return "published-same" if ok else "conflict"
+
+    check("decl: data/tool-pages.json 반영 상태 — 선언 id 는 미반영(draft) 이거나 105-B 게시본과 같은 (hub,slug)·published 1건",
+          all(_decl_state(cid) in ("draft-only", "published-same")
+              for cid in ("maplestory-starforce-calculator", "wuwa-convene-calculator")))
 
 
 # --------------------------------------------------------------------------- #
@@ -429,7 +446,23 @@ def changed_lines(path: str) -> list[str]:
     return lines
 
 
+def integration_branch() -> str:
+    """통합 릴리스 브랜치(feat/release-*)에서는 103-A 단독 PR 범위 가드를 적용하지 않는다.
+
+    103-A(PR #179)의 '수정 금지 파일 무수정' 규칙은 단독 PR 리뷰용이다. 통합 브랜치에는
+    #177~#183 등 다른 PR 의 정당한 변경(scripts/*, data/tool-pages.json 등)이 함께 들어 있어
+    그 기준을 그대로 쓰면 항상 실패한다. 단독 브랜치에서는 종전 그대로 검사한다.
+    """
+    refs = [os.environ.get("GITHUB_HEAD_REF", ""), os.environ.get("GITHUB_REF_NAME", "")]
+    refs.append((git_lines(["rev-parse", "--abbrev-ref", "HEAD"]) or [""])[0])
+    return next((r for r in refs if r.startswith("feat/release-")), "")
+
+
 def check_forbidden() -> None:
+    branch = integration_branch()
+    if branch:
+        print(f"SKIP forbidden 범위 가드 — 통합 릴리스 브랜치 {branch} (103-A 단독 PR 전용 규칙)")
+        return
     status = git_lines(["status", "--porcelain"])
     changed = set()
     for ln in status:

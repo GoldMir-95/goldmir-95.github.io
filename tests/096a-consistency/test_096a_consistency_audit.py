@@ -253,7 +253,7 @@ def main() -> int:
     # ---------------------------------------------------------------- 4) 독립 도구 앵커
     tp = json.loads(TOOL_PAGES.read_text(encoding="utf-8"))
     published = [t for t in tp["tools"] if t.get("status") == "published"]
-    check("tool-pages: published 도구 11종", len(published) == 11, str(len(published)))
+    check("tool-pages: published 도구 15종(103-B 원신·스타레일 천장 + 105-B 스타포스·명조 튜닝 반영)", len(published) == 15, str(len(published)))
     missing_anchor = []
     for t in published:
         hub_html = (SITE / "extra" / t["hub"] / "index.html").read_text(encoding="utf-8", errors="ignore")

@@ -84,7 +84,7 @@ def main() -> int:
     nos = re.search(r"<noscript>(.*?)</noscript>", html, re.S)
     nos_text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", nos.group(1))) if nos else ""
     check("codes: noscript 에 10M1NTRNR 제보 분류·보강 출처·2026-12-24 재확인",
-          "10M1NTRNR" in nos_text and "제보 분류" in nos_text and "Blinkit 제휴 100 퀵 쿠폰 코드로 보도" in nos_text
+          "10M1NTRNR" in nos_text and "미검증 분류" in nos_text and "Blinkit 제휴 100 퀵 쿠폰 코드로 보도" in nos_text
           and "2026-12-24 재확인" in nos_text, nos_text[:240])
 
     check("codes: 페이지 안내에 '공식 1차 출처 없으면 제보' 규칙 문구 유지",

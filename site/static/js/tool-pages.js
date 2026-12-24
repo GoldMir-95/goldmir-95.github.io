@@ -1473,10 +1473,9 @@
       else if (kind === "arc-raiders-weapon-loadout-tier") initArc(root);
       else if (kind === "sts2-card-character-tier") initSts2(root);
       else if (kind === "genshin-pity-calculator" || kind === "starrail-warp-calculator") initPity(root, kind);
-  }
-
       else if (kind === "maplestory-starforce-calculator") initStarforce(root);
-      else if (kind === "wuwa-convene-calculator") initConvene(root);    });
+      else if (kind === "wuwa-convene-calculator") initConvene(root);
+    });
   }
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", init);

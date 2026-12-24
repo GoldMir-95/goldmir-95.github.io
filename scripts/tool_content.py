@@ -62,7 +62,8 @@ def parse_tft_icons(hub_html: str, label: str) -> dict:
 
 
 def tft_usage(data: dict, label: str) -> dict:
-    names = {it["n"] for it in data["items"]}
+    # 세트 순회 순서는 빌드마다 달라(PYTHONHASHSEED) dist JSON 키 순서가 흔들리므로 원본 순서를 유지합니다.
+    names = list(dict.fromkeys(it["n"] for it in data["items"]))
     usage = {name: {"units": 0, "decks": 0, "examples": []} for name in names}
     for deck in data.get("decks") or []:
         seen_in_deck: set[str] = set()
