@@ -207,7 +207,7 @@ if srzz:
     check("STARRAILZZZERO ends 비움(만료일 미표기)", srzz.get("ends") == "", repr(srzz.get("ends")))
     check("STARRAILZZZERO note 12-24 확인·콜라보·추적기 보상 표기",
           "12-24 확인" in srzz.get("note", "") and "콜라보" in srzz.get("note", "") and "추적기" in srzz.get("note", ""), srzz.get("note"))
-check("STARRAILZZERO 리딤 URL 자동입력", "hsr.hoyoverse.com/gift?code=STARRAILZZZERO" in ctx.eval('NEXA_CODES.redeemUrl("starrail", "STARRAILZZZERO")'), ctx.eval('NEXA_CODES.redeemUrl("starrail", "STARRAILZZZERO")'))
+check("STARRAILZZZERO 리딤 URL 자동입력", "hsr.hoyoverse.com/gift?code=STARRAILZZZERO" in ctx.eval('NEXA_CODES.redeemUrl("starrail", "STARRAILZZZERO")'), ctx.eval('NEXA_CODES.redeemUrl("starrail", "STARRAILZZZERO")'))
 
 wuwa = (SITE / "extra" / "wuwa" / "index.html").read_text(encoding="utf-8")
 wu_active = wuwa.split("var CODES_ACTIVE = [")[1].split("];")[0]
