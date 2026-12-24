@@ -157,12 +157,13 @@ def main() -> int:
     check("명조 4.0 프리뷰 만료 코드 3종은 EXPIRED 에 존재",
           {"NEWFEDERATION", "CHAPTEROFTHEYEAR", "MECHREADY"} <= {c["code"] for c in expired if c["g"] == "wuwa"})
 
-    # 스타레일 4.8 — 새 공개 코드 미추가
+    # 스타레일 4.8 — 새 공개 코드 미추가(101-A에서 STARRAILZZZERO 공식 추가)
     sr_active = [c["code"] for c in active if c["g"] == "starrail"]
     # 097-B 통합 기준(096-B 이후): 7B4VU9SSYEVT·AEONAHA 는 12-22 만료 분류로 활성에서 빠짐
-    expected_sr = {"STARRAILGIFT", "OMEGA", "CREATIONNYMPH", "FAREWELL",
+    # 101-A: 12-23 HoYoLAB 공식 게시 코드 STARRAILZZZERO 추가
+    expected_sr = {"STARRAILZZZERO", "STARRAILGIFT", "OMEGA", "CREATIONNYMPH", "FAREWELL",
                    "IFYOUAREREADINGTHIS", "5S6ZHRWTDNJB", "4TKSX77Y58QK", "CTK5DRQVT48F"}
-    check("스타레일 활성 목록 변동 없음(8종)", set(sr_active) == expected_sr, str(sorted(set(sr_active) ^ expected_sr)))
+    check("스타레일 활성 목록 = 101-A 기준(9종)", set(sr_active) == expected_sr, str(sorted(set(sr_active) ^ expected_sr)))
     check("4.8 방송 코드 3종은 ACTIVE 가 아님",
           not ({"HT4DV8SBYFTB", "7SLDDQTSZESF", "4A5DU8BBHXT3"} & set(sr_active)))
     check("4.8 방송 코드 3종은 EXPIRED 에 존재",
