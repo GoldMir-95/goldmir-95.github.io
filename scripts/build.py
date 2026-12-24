@@ -531,6 +531,14 @@ HUB_POPULAR_TOOLS = [
     ("ananta-calc", "ananta", "tools/calculator/"),
 ]
 
+# 110-A: 결과 0건 안내의 고정 CTA 3종(운영팩 2번) — 리딤 코드 센터 · 실버 팰리스 DB · LoL 증바람 3택 비교기.
+# 별칭·0건 안내 문구는 data/apps.json · data/i18n.json 에서 관리합니다.
+SEARCH_EMPTY_CTAS = (
+    ("search.empty_cta.codes", "codes"),
+    ("search.empty_cta.silver", "silver-palace"),
+    ("search.empty_cta.lol", "lol"),
+)
+
 # 087-C: 홈 게임 카드 기능 칩 상한 — 2개까지 노출하고 나머지는 '+N'으로 접습니다.
 HOME_CARD_CHIPS = 2
 
@@ -1931,6 +1939,8 @@ class Site:
             "SEARCH_CLEAR_QUERY": esc(self.P.get("search.clear_query", lang)),
             "SEARCH_EMPTY_SUGGEST": esc(self.P.get("search.empty_suggest", lang)),
             "SEARCH_LABEL_EMPTY_TOOLS": esc(self.P.get("search.empty_tools", lang)),
+            "SEARCH_EMPTY_CTAS": self.search_empty_ctas(lang),
+            "SEARCH_LABEL_EMPTY_PII": esc(self.P.get("search.empty_pii", lang)),
             "SEARCH_REPORT_URL": esc(self.static_url(lang, "contact")),
             "SEARCH_LABEL_REPORT": esc(self.P.get("search.empty_report", lang)),
             "SEARCH_LOAD_FAILED": esc(self.P.get("search.load_failed", lang)),
@@ -2134,6 +2144,12 @@ class Site:
             "~".join([esc(self.P.get(t, lang)), esc(self.P.get(s, lang)), esc(href), esc(keys)])
             for t, s, href, keys in rows)
 
+    def search_empty_ctas(self, lang: str) -> str:
+        """110-A: 결과 0건일 때 보여 주는 고정 CTA 3종. 형식: 이름~주소 를 | 로 연결."""
+        return "|".join(
+            "~".join([esc(self.P.get(key, lang)), esc(self.extra_app_href(slug))])
+            for key, slug in SEARCH_EMPTY_CTAS)
+
     def search_box(self, lang: str, *, variant: str) -> str:
         placeholder = esc(self.P.get("hub.search.placeholder" if variant == "inline" else "search.placeholder", lang))
         label = esc(self.P.get("hub.search.label" if variant == "inline" else "search.open", lang))
@@ -2158,6 +2174,8 @@ class Site:
             data-label-tip="{esc(self.P.get('search.tip', lang))}"
             data-label-empty-suggest="{esc(self.P.get('search.empty_suggest', lang))}"
             data-label-empty-tools="{esc(self.P.get('search.empty_tools', lang))}"
+            data-empty-ctas="{self.search_empty_ctas(lang)}"
+            data-label-empty-pii="{esc(self.P.get('search.empty_pii', lang))}"
             data-report-url="{esc(self.static_url(lang, 'contact'))}"
             data-label-report="{esc(self.P.get('search.empty_report', lang))}"
             data-label-load-failed="{esc(self.P.get('search.load_failed', lang))}"
