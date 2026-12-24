@@ -5,6 +5,7 @@
 `style.css`·허브 인라인 `<style>`의 페이지 토큰(`--bg`·`--panel`·`--gold` 등)은 같은 계열의 값·게임 틴트를
 그대로 유지합니다. 새 화면을 만들 때 여기 적힌 순서·토큰·폭을 지키면 헤더·탭·카드가 페이지마다 달라지지 않습니다.
 (수치는 실제 CSS/`build.py` 값)
+> UX·레이아웃 밀도·배지 1줄·필터 2줄·서브탭·첫 화면 노출 규칙은 [docs/UX-STANDARDS.md](docs/UX-STANDARDS.md) 및 `tests/verify_ux_standards.py` 를 따릅니다.
 
 | 파일 | 역할 |
 |---|---|

@@ -806,6 +806,100 @@
     html[data-nxs-game="feed"] .fd-rail { gap: 4px; }
     html[data-nxs-game="feed"] .fd-rail .fd-chip { padding: 4px 8px; }
   }
+/* 098-D: 배지·날짜 1줄 불변식 + 카드 스캔성(기본 1줄 요약 · 카드별 인라인 펼침) */
+html[data-nxs-game="feed"] .fd {
+  grid-template-columns: 98px minmax(0, 1fr);
+  gap: 14px;
+}
+html[data-nxs-game="feed"] .fd-when {
+  padding-right: 12px;
+  gap: 2px;
+}
+html[data-nxs-game="feed"] .fd-when b,
+html[data-nxs-game="feed"] .fd-when .wd,
+html[data-nxs-game="feed"] .fd-when .tm,
+html[data-nxs-game="feed"] .fd-when .dd,
+html[data-nxs-game="feed"] .fd-state,
+html[data-nxs-game="feed"] .fd-g,
+html[data-nxs-game="feed"] .fd-t,
+html[data-nxs-game="feed"] .fd-major,
+html[data-nxs-game="feed"] .fd-stale,
+html[data-nxs-game="feed"] .fd-read-tag,
+html[data-nxs-game="feed"] .fd-new-tag {
+  white-space: nowrap;
+  word-break: keep-all;
+  flex-shrink: 0;
+}
+html[data-nxs-game="feed"] .fd-when .dd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 8px;
+  line-height: 1.35;
+  font-size: 12px;
+}
+html[data-nxs-game="feed"] .fd-when .tm {
+  font-size: 12px;
+  letter-spacing: -.02em;
+}
+html[data-nxs-game="feed"] .fd-read-tag,
+html[data-nxs-game="feed"] .fd-stale {
+  opacity: .78;
+}
+html[data-nxs-game="feed"] .fd-top {
+  row-gap: 4px;
+}
+html[data-nxs-game="feed"] .fd-groups.is-compact .fd-more-lines {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: var(--gold-2);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+html[data-nxs-game="feed"] .fd-groups.is-compact .fd-more-lines:hover {
+  text-decoration: underline;
+}
+html[data-nxs-game="feed"] .fd-groups.is-compact .fd-more-lines:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+html[data-nxs-game="feed"] .fd-groups.is-compact .fd.is-expanded .fd-changes li:nth-child(n+2) {
+  display: list-item;
+}
+html[data-nxs-game="feed"] .fd-groups.is-compact .fd.is-expanded .fd-note {
+  display: block;
+}
+html[data-nxs-game="feed"] .fd-groups.is-compact .fd.is-expanded .fd-foot .hub {
+  display: inline-flex;
+}
+@media (max-width: 780px) {
+  html[data-nxs-game="feed"] .fd {
+    grid-template-columns: 88px minmax(0, 1fr);
+    gap: 10px;
+  }
+}
+@media (max-width: 520px) {
+  html[data-nxs-game="feed"] .fd {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  html[data-nxs-game="feed"] .fd-when {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    padding-right: 0;
+    border-right: 0;
+  }
+}
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -1384,7 +1478,7 @@
     readLoadError: false,
     storageReadError: false,
     quietOpen: false,
-    density: "full",
+    density: "compact",
     emptyInfo: null
   };
 
@@ -1870,8 +1964,8 @@
           '<ul class="fd-changes">' + (it.lines || []).map(function (line) {
             return '<li>' + esc(line) + '</li>';
           }).join("") + '</ul>' +
-          ((it.lines || []).length > 1
-            ? '<span class="fd-more-lines">+' + ((it.lines || []).length - 1) + '줄 더 · 자세히 보기에서 확인</span>'
+          (((it.lines || []).length > 1 || it.note)
+            ? '<button type="button" class="fd-more-lines" data-expand-card="' + esc(it.id) + '" aria-expanded="false" data-collapsed-label="' + esc((it.lines || []).length > 1 ? '+' + ((it.lines || []).length - 1) + '줄 더 보기 ▾' : '메모 보기 ▾') + '">' + esc((it.lines || []).length > 1 ? '+' + ((it.lines || []).length - 1) + '줄 더 보기 ▾' : '메모 보기 ▾') + '</button>'
             : '') +
           (it.note ? '<p class="fd-note">' + esc(it.note) + '</p>' : '') +
           '<div class="fd-foot">' +
@@ -2976,6 +3070,14 @@
         if (target.closest(".fd-read-btn")) {
           if (e.preventDefault) e.preventDefault();
           toggleRead(id);
+          return;
+        }
+        var expBtn = target.closest("[data-expand-card]");
+        if (expBtn) {
+          if (e.preventDefault) e.preventDefault();
+          var expanded = card.classList.toggle("is-expanded");
+          expBtn.setAttribute("aria-expanded", expanded ? "true" : "false");
+          expBtn.textContent = expanded ? "접기 ▴" : (expBtn.getAttribute("data-collapsed-label") || "더 보기 ▾");
           return;
         }
         if (target.closest("a")) markRead(id);
