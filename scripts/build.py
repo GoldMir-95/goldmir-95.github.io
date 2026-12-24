@@ -612,7 +612,8 @@ def esc(value) -> str:
 # 094-B: content.renderer 허용 목록. redeem-codes 는 쿠폰 모듈(scripts/coupon_pages.py)이
 # register_coupon_pages(site) 로 렌더러를 등록하는 예약 이름입니다.
 TOOL_CONTENT_RENDERERS = ("tft-item-combiner", "genshin-reactions", "pokemon-type-chart",
-                         "genshin-resin-calculator", "starrail-trailblaze-power-calculator")
+                         "genshin-resin-calculator", "starrail-trailblaze-power-calculator",
+                         "wuwa-waveplate-calculator", "pokemon-speed-calculator")
 TOOL_CONTENT_RESERVED = ("redeem-codes",)
 
 
@@ -6003,28 +6004,43 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
                 for item in faq]})
         return {"@context": "https://schema.org", "@graph": graph}
 
-    def _stamina_source(self, tool: dict) -> tuple[dict, list]:
-        """097-B: 레진·개척력 원본은 docs/096a-next-seo-data.md 마커 블록입니다."""
+    # 097-B/098-B: 문서 마커 블록이 원본인 도구 — 렌더러별 (문서, 마커 접두사).
+    _DOC_TOOL_SOURCES = {
+        "genshin-resin-calculator": ("096a-next-seo-data.md", "096A"),
+        "starrail-trailblaze-power-calculator": ("096a-next-seo-data.md", "096A"),
+        "wuwa-waveplate-calculator": ("097a-next-seo-data.md", "097A"),
+        "pokemon-speed-calculator": ("097a-next-seo-data.md", "097A"),
+    }
+
+    def _doc_source(self, tool: dict) -> tuple[dict, list]:
+        """문서 원본 도구(레진·개척력·웨이브플레이트·스피드)의 데이터·FAQ."""
+        renderer = (tool.get("content") or {}).get("renderer") or tool["id"]
+        doc_name, prefix = self._DOC_TOOL_SOURCES[renderer]
         cache = getattr(self, "_tool_content_cache", None)
         if cache is None:
             cache = self._tool_content_cache = {}
-        key = ("096a-doc", tool["id"])
+        key = (doc_name, tool["id"])
         if key not in cache:
-            doc = ROOT / "docs" / "096a-next-seo-data.md"
-            label = f"독립 도구 {tool['id']} (docs/096a-next-seo-data.md)"
+            doc = ROOT / "docs" / doc_name
+            label = f"독립 도구 {tool['id']} (docs/{doc_name})"
             if not doc.exists():
                 die(f"{label}: 원본 문서가 없습니다.")
             try:
                 cache[key] = tool_content.extract_doc_blocks(
-                    doc.read_text(encoding="utf-8"), tool["id"], label)
+                    doc.read_text(encoding="utf-8"), tool["id"], label,
+                    prefix=prefix, doc_name=f"docs/{doc_name}")
             except tool_content.ToolContentError as exc:
                 die(str(exc))
         return cache[key]
 
+    def _stamina_source(self, tool: dict) -> tuple[dict, list]:
+        return self._doc_source(tool)
+
     def tool_faq(self, tool: dict) -> list:
         content = tool.get("content") or {}
-        if content.get("renderer") in tool_content.STAMINA_RENDERERS:
-            return self._stamina_source(tool)[1]
+        if content.get("renderer") in tool_content.DOC_FAQ_RENDERERS:
+            # 097-B/098-B: 화면 FAQ 와 같은 문장을 FAQPage 로도 싣습니다(단일 원본).
+            return self._doc_source(tool)[1]
         return []
 
     def tool_content_html(self, tool: dict) -> str:
@@ -6045,12 +6061,14 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
             die(f"독립 도구 {tool['id']}: content.renderer({renderer!r}) 렌더러가 등록되지 않았습니다. "
                 "쿠폰 페이지는 coupon_pages.register_coupon_pages(site) 에서 "
                 "site.tool_content_renderers 에 렌더러를 등록해야 합니다.")
-        if renderer in tool_content.STAMINA_RENDERERS:
-            data, faq = self._stamina_source(tool)
-            label = f"독립 도구 {tool['id']} (docs/096a-next-seo-data.md)"
+        if renderer in tool_content.STAMINA_RENDERERS + (tool_content.WAVEPLATE_RENDERER,):
+            data, faq = self._doc_source(tool)
+            doc_name = self._DOC_TOOL_SOURCES[renderer][0]
+            label = f"독립 도구 {tool['id']} (docs/{doc_name})"
             try:
-                render = (tool_content.render_resin if renderer == "genshin-resin-calculator"
-                          else tool_content.render_trailblaze)
+                render = {"genshin-resin-calculator": tool_content.render_resin,
+                          "starrail-trailblaze-power-calculator": tool_content.render_trailblaze,
+                          "wuwa-waveplate-calculator": tool_content.render_waveplate}[renderer]
                 return render(data, faq, hub_href=self.extra_app_href(tool["hub"]), label=label)
             except tool_content.ToolContentError as exc:
                 die(str(exc))
@@ -6081,6 +6099,11 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
                 return tool_content.render_tft(data, icons, hub_href=hub_href, label=label)
             if renderer == "genshin-reactions":
                 return tool_content.render_genshin(data, hub_href=hub_href, label=label)
+            if renderer == tool_content.SPEED_RENDERER:
+                # 종족값은 허브 #pkm-data, 산식·FAQ 는 docs/097a 원본입니다.
+                doc_data, faq = self._doc_source(tool)
+                return tool_content.render_pokemon_speed(
+                    data, doc_data, faq, hub_href=hub_href, label=label)
             return tool_content.render_pokemon(data, hub_href=hub_href, label=label)
         except tool_content.ToolContentError as exc:
             die(str(exc))

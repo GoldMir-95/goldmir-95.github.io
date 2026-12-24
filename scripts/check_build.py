@@ -1586,8 +1586,8 @@ def check_tool_content(site: "builder.Site", tool: dict, rel: str, raw: str) -> 
         errors.append(f"{rel}: 도구 전용 JS/CSS(tool-pages) 링크 없음 (094-B)")
     if renderer not in builder.TOOL_CONTENT_RENDERERS:
         return  # 쿠폰 등 외부 렌더러는 등록 모듈이 본문을 책임집니다.
-    if renderer in tool_content.STAMINA_RENDERERS:
-        check_stamina_content(site, tool, rel, raw)
+    if renderer in tool_content.DOC_FAQ_RENDERERS:
+        check_doc_tool_content(site, tool, rel, raw)
         return
     source = content.get("source") or {}
     source_hub, block = source.get("hub") or tool["hub"], source.get("block") or ""
@@ -1648,29 +1648,59 @@ def check_tool_content(site: "builder.Site", tool: dict, rel: str, raw: str) -> 
         errors.append(str(exc))
 
 
-def check_stamina_content(site: "builder.Site", tool: dict, rel: str, raw: str) -> None:
-    """097-B: 레진·개척력 본문이 docs/096a 원본·허브 계산기 상수와 같은지 검사."""
-    label = f"{rel} 원본(docs/096a-next-seo-data.md {tool['id']})"
+_DOC_TOOL_SOURCES = {
+    "genshin-resin-calculator": ("096a-next-seo-data.md", "096A"),
+    "starrail-trailblaze-power-calculator": ("096a-next-seo-data.md", "096A"),
+    "wuwa-waveplate-calculator": ("097a-next-seo-data.md", "097A"),
+    "pokemon-speed-calculator": ("097a-next-seo-data.md", "097A"),
+}
+
+
+def check_doc_tool_content(site: "builder.Site", tool: dict, rel: str, raw: str) -> None:
+    """097-B/098-B: 문서 원본 도구 본문이 원본·허브 계산기 상수와 같은지 검사.
+
+    화면 FAQ·FAQPage JSON-LD·기준일이 원본과 같아야 하고, 도구 JS 는
+    분석 이벤트를 보내지 않아야 합니다(GA4 동의 전 전송 0건 유지).
+    """
+    renderer = (tool.get("content") or {}).get("renderer") or tool["id"]
+    doc_name, prefix = _DOC_TOOL_SOURCES[renderer]
+    label = f"{rel} 원본(docs/{doc_name} {tool['id']})"
+    hub_html = read(ROOT / "site" / "extra" / tool["hub"] / "index.html")
     try:
-        doc = (ROOT / "docs" / "096a-next-seo-data.md").read_text(encoding="utf-8")
-        data, faq = tool_content.extract_doc_blocks(doc, tool["id"], label)
-        v = tool_content.validate_stamina(data, faq, tool_id=tool["id"], label=label)
+        doc = (ROOT / "docs" / doc_name).read_text(encoding="utf-8")
+        data, faq = tool_content.extract_doc_blocks(
+            doc, tool["id"], label, prefix=prefix, doc_name=f"docs/{doc_name}")
+        if renderer in tool_content.STAMINA_RENDERERS:
+            v = tool_content.validate_stamina(data, faq, tool_id=tool["id"], label=label)
+        elif renderer == tool_content.WAVEPLATE_RENDERER:
+            v = tool_content.validate_waveplate(data, faq, label=label)
+        else:
+            block = (tool.get("content") or {}).get("source", {}).get("block") or "pkm-data"
+            pkm = tool_content.extract_json_block(hub_html, block, label)
+            v = tool_content.validate_speed(pkm, data, faq, label=label)
     except (OSError, tool_content.ToolContentError) as exc:
         errors.append(str(exc))
         return
     if tool["updated"] < v["checked"]:
-        errors.append(f"{rel}: updated({tool['updated']})가 데이터 기준일({v['checked']})보다 과거입니다 (097-B)")
+        errors.append(f"{rel}: updated({tool['updated']})가 데이터 기준일({v['checked']})보다 과거입니다 (097-B/098-B)")
     if v["checked"] not in raw:
-        errors.append(f"{rel}: 데이터 기준일 {v['checked']} 표기 없음 (097-B)")
-    for attr, want in (("data-tc-example-row", len(v["examples"])),
-                       ("data-tc-band-row", 6)):
+        errors.append(f"{rel}: 데이터 기준일 {v['checked']} 표기 없음 (097-B/098-B)")
+    if renderer == tool_content.SPEED_RENDERER:
+        counts = (("data-tc-speed-row", len(v["mons"])),
+                  ("data-tc-ref-row", len(v["reference"])))
+    else:
+        counts = (("data-tc-example-row", len(v["examples"])),
+                  ("data-tc-band-row", 6))
+        if renderer == tool_content.WAVEPLATE_RENDERER:
+            counts += (("data-tc-crystal-row", 5),)
+    for attr, want in counts:
         got = len(re.findall(attr + r'="', raw))
         if got != want:
-            errors.append(f"{rel}: {attr} {got}건 (기대 {want}건) (097-B)")
+            errors.append(f"{rel}: {attr} {got}건 (기대 {want}건) (097-B/098-B)")
     if raw.count("<details data-tc-faq>") != len(faq):
-        errors.append(f"{rel}: 화면 FAQ {raw.count('<details data-tc-faq>')}건 (기대 {len(faq)}건) (097-B)")
+        errors.append(f"{rel}: 화면 FAQ {raw.count('<details data-tc-faq>')}건 (기대 {len(faq)}건) (097-B/098-B)")
     if "<details>" not in raw:
-        errors.append(f"{rel}: 모바일 스크롤 압축용 details 없음 (097-B)")
+        errors.append(f"{rel}: 모바일 스크롤 압축용 details 없음 (097-B/098-B)")
     faq_nodes = []
     for block in re.findall(r'<script type="application/ld\+json">(.*?)</script>', raw, re.S):
         try:
@@ -1681,29 +1711,59 @@ def check_stamina_content(site: "builder.Site", tool: dict, rel: str, raw: str) 
             if isinstance(node, dict) and node.get("@type") == "FAQPage":
                 faq_nodes.append(node)
     if len(faq_nodes) != 1:
-        errors.append(f"{rel}: FAQPage JSON-LD {len(faq_nodes)}개 (기대 1개) (097-B)")
+        errors.append(f"{rel}: FAQPage JSON-LD {len(faq_nodes)}개 (기대 1개) (097-B/098-B)")
     else:
         pairs = [(e.get("name"), (e.get("acceptedAnswer") or {}).get("text"))
                  for e in faq_nodes[0].get("mainEntity") or []]
         if pairs != [(item["q"], item["a"]) for item in faq]:
-            errors.append(f"{rel}: FAQPage JSON-LD 가 원본 FAQ 와 다릅니다 (097-B)")
+            errors.append(f"{rel}: FAQPage JSON-LD 가 원본 FAQ 와 다릅니다 (097-B/098-B)")
     for item in faq:
         if html_lib.escape(item["q"]) not in raw or html_lib.escape(item["a"]) not in raw:
-            errors.append(f"{rel}: 화면 FAQ 문장 누락 — {item['q']!r} (097-B)")
-    hub_html = read(ROOT / "site" / "extra" / tool["hub"] / "index.html")
+            errors.append(f"{rel}: 화면 FAQ 문장 누락 — {item['q']!r} (097-B/098-B)")
+    js = read(ROOT / "site" / "static" / "js" / "tool-pages.js")
+    if "gtag" in js or "dataLayer" in js:
+        errors.append(f"{rel}: 도구 JS 가 분석 이벤트를 보냅니다 — 동의 전 전송 금지 (098-B)")
     if tool["id"] == "genshin-resin-calculator":
         needles = [f'need * {v["minutes_per"]}', f'value="{v["cap"]}"',
                    'LS.set("gi_resin"', 'LS.set("gi_cap"']
         needles += [f'need / {v["costs"][k]["value"]}' for k in
                     ("domain", "field_boss", "weekly_boss_first3")]
-    else:
+        raw_needles = []
+    elif tool["id"] == "starrail-trailblaze-power-calculator":
         needles = [f'var CAP = {v["cap"]}, MIN_PER = {v["minutes_per"]}',
                    'LS.set("sr_plate"']
         needles += [f'need / {v["costs"][k]["value"]}' for k in
                     ("cavern_relic", "echo_of_war_weekly")]
+        raw_needles = []
+    elif tool["id"] == "wuwa-waveplate-calculator":
+        needles = ["calcPlate", f'var need = {v["cap"]} - v;',
+                   f'var mins = need * {v["minutes_per"]};',
+                   f'Math.floor(need / {v["costs"]["forgery"]["value"]})',
+                   f'Math.floor(need / {v["costs"]["boss"]["value"]})',
+                   'LS.set("wu_plate"', 'LS.get("wu_plate"',
+                   f'{v["crystal_per"]}분에 1개씩 최대 {v["crystal_cap"]}']
+        raw_needles = ["보유 180", "6시간 0분", "24시간 0분", "wu_plate",
+                       "공식 문서 미확인", "공식 문서 확인"]
+    else:
+        needles = ['id="pkm-data"', "s[5]", "speedRank"]
+        garchomp = v["by_ko"].get("한카리아스") or {}
+        base = garchomp.get("base")
+        raw_needles = ["한카리아스", str(v["meta"].get("season", "")),
+                       str(v["meta"].get("regulation", "")), "공식 문서 미확인"]
+        if base:
+            raw_needles += [str(tool_content.pokemon_speed(base, 0, 1.0, v["offset"], v["sp_max"])),
+                            str(tool_content.pokemon_speed(base, v["sp_max"], 1.0, v["offset"], v["sp_max"])),
+                            str(tool_content.pokemon_speed(base, v["sp_max"], 1.1, v["offset"], v["sp_max"]))]
     for needle in needles:
         if needle not in hub_html:
-            errors.append(f"{label}: 허브 계산기 상수 {needle!r} 없음 — 원본과 불일치 (097-B)")
+            errors.append(f"{label}: 허브 계산기 상수 {needle!r} 없음 — 원본과 불일치 (097-B/098-B)")
+    for needle in raw_needles:
+        if needle and needle not in raw:
+            errors.append(f"{rel}: 대표 예시/표기 {needle!r} 없음 (098-B)")
+
+
+def check_stamina_content(site: "builder.Site", tool: dict, rel: str, raw: str) -> None:
+    check_doc_tool_content(site, tool, rel, raw)
 
 
 def check_tool_pages(site: "builder.Site") -> None:

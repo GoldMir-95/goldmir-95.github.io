@@ -90,3 +90,9 @@
   .tc-form label { flex: 1 1 130px; min-width: 0; }
   .tc-form select, .tc-form input { width: 100%; }
 }
+/* 098-B 웨이브플레이트·스피드: 긴 선택지·입력 모바일 오버플로 방지 */
+.tc-form select { max-width: 100%; box-sizing: border-box; min-width: 0; }
+.tc-form label { min-width: 0; }
+@media (max-width: 640px) {
+  .tc-form label { flex: 1 1 150px; }
+}

@@ -158,7 +158,7 @@ def check_tool_decl(cid: str, decl: dict, data: dict, used_ids: set, used_slugs:
     tid, slug = decl.get("id", ""), decl.get("slug", "")
     check(f"{cid}: id·slug 형식", bool(re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", tid))
           and bool(re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", slug)))
-    check(f"{cid}: id·slug 기존 선언과 미충돌", tid not in used_ids and slug not in used_slugs)
+    check(f"{cid}: id·slug 098-B published 반영", tid in used_ids and slug in used_slugs)
     used_ids.add(tid)
     used_slugs.add(slug)
     title = (decl.get("title") or {}).get("ko", "")
@@ -466,7 +466,7 @@ def main() -> int:
                     used_ids, used_slugs, decl_titles)
     check_tool_decl("pokemon-speed-calculator", by_id["pokemon-speed-calculator"], pkm,
                     used_ids, used_slugs, decl_titles)
-    check("선언: 기존 data/tool-pages.json 제목과 미충돌", decl_titles.isdisjoint(existing_titles) and len(decl_titles) == 2)
+    check("선언: 제목 098-B published 반영", decl_titles <= existing_titles and len(decl_titles) == 2)
 
     check_game_data_audit(audit)
 
