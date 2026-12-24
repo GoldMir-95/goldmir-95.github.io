@@ -462,9 +462,7 @@ check("문서: 109-A 정확한 패치 diff(old: not any → new: all)",
 check("문서: source 에 tests/109a 파일 없음 기록", "source" in DOC_TEXT and "없" in DOC_TEXT)
 check("문서: 109a 새로 만들지 않음 기록", "만들지 않" in DOC_TEXT)
 
-# source(이 브랜치) 에 tests/109a/test_109a_readiness.py 는 없다 — 억지로 만들지 않았는지 확인
-check("저장소: tests/109a/test_109a_readiness.py 미생성(#190/#196 범위)",
-      not (ROOT / "tests/109a/test_109a_readiness.py").exists())
+# 문서에 "source 에 tests/109a 없음 → 새로 만들지 않음" 기록 확인 (파일 존재 여부는 #190/#196 병합 상태에 따라 달라지므로 검사하지 않는다)
 check("문서: 본 브랜치 변경 파일 요약",
       "site/extra/feed/index.html" in DOC_TEXT and "site/static/js/chrome.js" in DOC_TEXT)
 
