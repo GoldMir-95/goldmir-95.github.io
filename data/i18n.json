@@ -3643,6 +3643,21 @@
       "en": "More tools for this game",
       "zh-Hant": "此遊戲的其他工具"
     },
+    "toolpage.guides": {
+      "ko": "함께 읽으면 좋은 가이드",
+      "en": "Guides to read with this tool",
+      "zh-Hant": "搭配此工具閱讀的指南"
+    },
+    "toolpage.guides_all": {
+      "ko": "가이드 전체 보기",
+      "en": "Browse all guides",
+      "zh-Hant": "瀏覽全部指南"
+    },
+    "guides.tools": {
+      "ko": "계산기로 바로 확인하기",
+      "en": "Check it with a calculator",
+      "zh-Hant": "用計算器直接確認"
+    },
     "toolpage.updated": {
       "ko": "데이터 갱신일",
       "en": "Data updated",

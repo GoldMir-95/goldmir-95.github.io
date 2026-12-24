@@ -154,7 +154,10 @@
           "hub": "genshin",
           "block": "genshin-resin-calculator"
         }
-      }
+      },
+      "guides": [
+        "genshin-starrail-wuwa-stamina-routine-guide"
+      ]
     },
     {
       "id": "starrail-trailblaze-power-calculator",
@@ -192,7 +195,10 @@
           "hub": "starrail",
           "block": "starrail-trailblaze-power-calculator"
         }
-      }
+      },
+      "guides": [
+        "genshin-starrail-wuwa-stamina-routine-guide"
+      ]
     },
     {
       "id": "wuwa-waveplate-calculator",
@@ -231,7 +237,10 @@
           "hub": "wuwa",
           "block": "wuwa-waveplate-calculator"
         }
-      }
+      },
+      "guides": [
+        "genshin-starrail-wuwa-stamina-routine-guide"
+      ]
     },
     {
       "id": "pokemon-speed-calculator",
@@ -309,7 +318,10 @@
           "hub": "maplestory",
           "block": "maple-data"
         }
-      }
+      },
+      "guides": [
+        "maplestory-weekly-boss-crystal-guide"
+      ]
     },
     {
       "id": "lol-aram-augment-tier",
@@ -348,7 +360,10 @@
           "hub": "lol",
           "block": "lol-data"
         }
-      }
+      },
+      "guides": [
+        "lol-aram-mayhem-augment-guide"
+      ]
     },
     {
       "id": "arc-raiders-weapon-loadout-tier",

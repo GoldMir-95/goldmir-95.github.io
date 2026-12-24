@@ -1458,9 +1458,42 @@
     });
     render(false);  }
 
+
+  /* 107-B: 장문 도구 섹션 점프 칩 + 스크롤스파이 (모바일 첫 화면 스크롤 피로 감소) */
+  function initJumpNav(root) {
+    var heads = qsa("h2", root).filter(function (h) { return h.textContent.trim(); });
+    if (heads.length < 3 || root.querySelector(".tc-jump")) return;
+    var nav = document.createElement("nav");
+    nav.className = "tc-jump";
+    nav.setAttribute("aria-label", "섹션 바로가기");
+    var links = heads.map(function (h, i) {
+      if (!h.id) h.id = "tc-sec-" + (i + 1);
+      var a = document.createElement("a");
+      a.href = "#" + h.id;
+      a.textContent = h.textContent.trim();
+      nav.appendChild(a);
+      return a;
+    });
+    root.insertBefore(nav, root.firstChild);
+    if ("IntersectionObserver" in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (!e.isIntersecting) return;
+          links.forEach(function (a) {
+            var on = a.getAttribute("href") === "#" + e.target.id;
+            a.classList.toggle("is-on", on);
+            if (on) nav.scrollTo({ left: a.offsetLeft - (nav.clientWidth - a.clientWidth) / 2 });
+          });
+        });
+      }, { rootMargin: "-30% 0px -60% 0px" });
+      heads.forEach(function (h) { io.observe(h); });
+    }
+  }
+
   function init() {
     qsa("[data-tool-content]").forEach(function (root) {
       var kind = root.getAttribute("data-tool-content");
+      initJumpNav(root);
       if (kind === "tft-item-combiner") initTft(root);
       else if (kind === "genshin-reactions") initGenshin(root);
       else if (kind === "pokemon-type-chart") initPokemon(root);
