@@ -570,9 +570,12 @@ LOL_AUG_RENDERER = "lol-aram-augment-tier"
 # 101-B: ARC 무기·로드아웃 / STS2 카드·캐릭터도 허브 SSOT + docs/100a 마커 원본입니다.
 ARC_RENDERER = "arc-raiders-weapon-loadout-tier"
 STS2_RENDERER = "sts2-card-character-tier"
+# 105-B: 스타포스·명조 튜닝도 docs/105b 확정 블록이 FAQ·수치 원본입니다.
+STARFORCE_RENDERER = "maplestory-starforce-calculator"
+CONVENE_RENDERER = "wuwa-convene-calculator"
 DOC_FAQ_RENDERERS = STAMINA_RENDERERS + (
     WAVEPLATE_RENDERER, SPEED_RENDERER, MAPLE_BOSS_RENDERER, LOL_AUG_RENDERER,
-    ARC_RENDERER, STS2_RENDERER,
+    ARC_RENDERER, STS2_RENDERER, STARFORCE_RENDERER, CONVENE_RENDERER,
     "genshin-pity-calculator", "starrail-warp-calculator"
 )
 
@@ -2320,3 +2323,252 @@ def render_starrail_warp(data, faq, *, hub_href, label):
                "light_cone_event":(80,"광추 이벤트 워프","5성 0.800% (종합 1.870%)","75:25 · 실패 시 다음 5성 확정"),
                "standard":(90,"뭇별의 워프","5성 0.600%","픽업 없음")},
         note="워프 종류가 다르면 천장 횟수는 따로 셉니다.")
+
+# 105-B: 메이플 스타포스·명조 튜닝(천장) — docs/105b 확정 블록(PR #179 7차 SEO)이 원본.
+
+
+def _validate_faq_min(faq: list, checked: str, label: str) -> None:
+    _need(len(faq) >= 5, f"{label}: FAQ 가 5문항 이상 필요합니다(지금 {len(faq)}).")
+    for item in faq:
+        _need(bool(str(item.get("q") or "").strip()) and bool(str(item.get("a") or "").strip()),
+              f"{label}: FAQ 질문/답변이 비었습니다.")
+        _need(isinstance(item.get("official"), bool),
+              f"{label}: FAQ {item.get('q')!r} official 구분(true/false)이 필요합니다.")
+        sources = item.get("sources") or []
+        _need(bool(sources) and all(str(s).startswith("https://") for s in sources),
+              f"{label}: FAQ {item.get('q')!r} 출처 URL 이 필요합니다.")
+        _need(item.get("checked") == checked,
+              f"{label}: FAQ {item.get('q')!r} 확인일이 checked_at 과 다릅니다.")
+
+
+def starforce_calc(table: dict, divisors: dict, level, frm, to, opts: dict) -> dict:
+    """허브 calcSF()/rates()/attemptCost() 와 같은 식(105-B).
+
+    table: {from_star: (성공%, 유지%, 파괴%)}, divisors: {star: 제수, 'default': 200}.
+    스타캐치는 파괴가 있는 단계에서만 성공 1.05배로 조정합니다(허브 starCatch() 동일).
+    """
+    import math
+    lv = _clamp_int(level, 140, 250)
+    lo = _clamp_int(frm, 10, 29)
+    hi = _clamp_int(to, lo + 1, 30)
+    cost = dest = tries = 0.0
+    safe = 1.0
+    rows = []
+    for s in range(lo, hi):
+        p, m, d = (float(x) for x in table[s])
+        if opts.get("starCatch") and d > 0:
+            add = p * 0.05
+            d = d - add * (d / (d + m))
+            p += add
+        if opts.get("destroy30") and s <= 21 and d > 0:
+            d *= 0.7
+        if opts.get("safeguard") and 15 <= s <= 17:
+            d = 0.0
+        m = 100 - p - d
+        base = 1000 + lv ** 3 * (s + 1) ** 2.7 / divisors.get(s, divisors.get("default", 200))
+        total = base * (0.7 if opts.get("shining") else 1)
+        if opts.get("safeguard") and 15 <= s <= 17:
+            total += base * 2
+        attempt = math.floor(total / 10 + 0.5) * 10
+        pf, df = p / 100, d / 100
+        cost += attempt / pf
+        dest += df / pf
+        tries += 1 / pf
+        safe *= pf / (pf + df) if df > 0 else 1
+        rows.append({"from": s, "success_pct": p, "maintain_pct": m, "destroy_pct": d,
+                     "attempt_cost": attempt, "expected_cost": attempt / pf,
+                     "expected_destroy": df / pf})
+    return {"level": lv, "from": lo, "to": hi, "cost": cost, "destroy": dest,
+            "tries": tries, "safe_pct": safe * 100, "rows": rows}
+
+
+def validate_starforce(data: dict, faq: list, *, label: str) -> dict:
+    checked = _checked_at(data, STARFORCE_RENDERER, label)
+    _validate_faq_min(faq, checked, label)
+    table_rows = data.get("starforce_table") or []
+    _need(len(table_rows) == 20, f"{label}: starforce_table 은 10~29성 20행이어야 합니다.")
+    table = {}
+    for r in table_rows:
+        _need(abs(r["success_pct"] + r["maintain_pct"] + r["destroy_pct"] - 100) < 0.01,
+              f"{label}: {r.get('from')}성 확률 합이 100이 아닙니다.")
+        _need(isinstance(r.get("official"), bool),
+              f"{label}: {r.get('from')}성 official 구분이 필요합니다.")
+        _need(r["official"] is (r["from"] >= 15),
+              f"{label}: {r.get('from')}성 official 은 15성 이상만 true 여야 합니다.")
+        table[r["from"]] = (r["success_pct"], r["maintain_pct"], r["destroy_pct"])
+    _need(sorted(table) == list(range(10, 30)), f"{label}: starforce_table 구간이 10~29가 아닙니다.")
+    divisors = {int(k): v for k, v in (data.get("cost_divisors") or {}).items() if k != "default"}
+    divisors["default"] = (data.get("cost_divisors") or {}).get("default", 200)
+    _need(all(isinstance(v, int) and v > 0 for v in divisors.values()),
+          f"{label}: cost_divisors 는 양의 정수여야 합니다.")
+    examples = (data.get("rules") or {}).get("examples") or []
+    _need(len(examples) >= 3, f"{label}: rules.examples 가 3개 이상 필요합니다.")
+    for ex in examples:
+        calc = starforce_calc(table, divisors, ex["level"], ex["from"], ex["to"],
+                              ex.get("options") or {})
+        _need(round(calc["cost"]) == ex["expected_cost_meso"]
+              and round(calc["destroy"], 2) == ex["expected_destroy"]
+              and round(calc["tries"]) == ex["expected_tries"]
+              and round(calc["safe_pct"], 1) == ex["reach_without_destroy_pct"],
+              f"{label}: 예시 {ex.get('scenario')!r} 가 재계산과 다릅니다.")
+    return {"checked": checked, "table": table, "table_rows": table_rows,
+            "divisors": divisors, "examples": examples,
+            "stat_table": data.get("stat_table") or {}}
+
+
+def render_starforce(data: dict, faq: list, *, hub_href: str, label: str) -> str:
+    v = validate_starforce(data, faq, label=label)
+    ex = starforce_calc(v["table"], v["divisors"], 160, 17, 22, {"starCatch": True})
+    level_opts = "".join(
+        f'<option value="{lv}"{" selected" if lv == 160 else ""}>{lv}제</option>'
+        for lv in (140, 150, 160, 200, 250))
+    from_opts = "".join(
+        f'<option value="{s}"{" selected" if s == 17 else ""}>{s}성</option>' for s in range(10, 30))
+    to_opts = "".join(
+        f'<option value="{s}"{" selected" if s == 22 else ""}>{s}성</option>' for s in range(11, 31))
+    rate_rows = "".join(
+        f'<tr data-tc-sf-rate-row="{r["from"]}"><td>{r["from"]} → {r["to"]}성</td>'
+        f'<td>{r["success_pct"]:g}%</td><td>{r["maintain_pct"]:g}%</td>'
+        f'<td>{r["destroy_pct"]:g}%</td>'
+        f'<td>{"공식 문서 확인" if r["official"] else "커뮤니티·허브 기준(공식 문서 미확인)"}</td></tr>'
+        for r in v["table_rows"])
+    example_rows = "".join(
+        f'<tr data-tc-example-row="{i}"><td>{esc(e["scenario"])}</td>'
+        f'<td>{esc(e["expected_cost_label"])} 메소</td><td>{e["expected_destroy"]:.2f}회</td>'
+        f'<td>{e["expected_tries"]}회</td><td>{e["reach_without_destroy_pct"]:.1f}%</td></tr>'
+        for i, e in enumerate(v["examples"]))
+    payload = {"kind": "starforce",
+               "table": {str(k): list(val) for k, val in v["table"].items()},
+               "divisors": {str(k): val for k, val in v["divisors"].items()},
+               "storage": "nexa:maple:sf", "hub": hub_href}
+    return f"""
+<section class="nx-card tc" data-tool-content="maplestory-starforce-calculator">
+  <div class="nx-cb">
+    <p class="tc-meta">15~29성 확률·하락 없음·파괴 방지 200%·썬데이 파괴 -30%는 공식 문서 확인(1.2.401) · 10~14성 확률·비용 공식·기대값 모델은 커뮤니티·허브 기준(공식 문서 미확인) · 데이터 기준일 {esc(v["checked"])}</p>
+    <h2>스타포스 기대비용 계산기</h2>
+    <p class="tc-note">장비 레벨과 시작·목표 성을 고르면 단계별 기대비용 합산으로 기대 메소·기대 파괴·파괴 없이 도달할 확률을 이 페이지에서 바로 계산합니다. 기대값은 시행마다 달라지는 평균이며, 파괴 뒤 복구 비용은 더하지 않습니다. 입력값은 허브와 같은 저장 키(nexa:maple:sf)에 이 브라우저에만 저장됩니다.</p>
+    <div class="tc-form">
+      <label>장비 레벨 <select data-tc-sf-level>{level_opts}</select></label>
+      <label>시작 성 <select data-tc-sf-from>{from_opts}</select></label>
+      <label>목표 성 <select data-tc-sf-to>{to_opts}</select></label>
+      <label><input type="checkbox" data-tc-sf-opt="starCatch" checked> 스타캐치</label>
+      <label><input type="checkbox" data-tc-sf-opt="safeguard"> 파괴 방지(15~17성)</label>
+      <label><input type="checkbox" data-tc-sf-opt="shining"> 샤이닝 30% 할인</label>
+      <label><input type="checkbox" data-tc-sf-opt="destroy30"> 썬데이 파괴 -30%(21성 이하)</label>
+    </div>
+    <div class="tc-result" data-tc-sf-result aria-live="polite">
+      <p class="tc-answer"><strong>160제 17→22성 · 스타캐치: 기대비용 {esc(format_meso(ex["cost"]))} 메소, 기대 파괴 {ex["destroy"]:.2f}회, 파괴 없이 도달 {ex["safe_pct"]:.1f}%</strong></p>
+      <p>평균 시도 {round(ex["tries"])}회 기준입니다. 옵션을 바꾸면 결과가 바로 다시 계산됩니다.</p>
+    </div>
+    <h2>계산 예시</h2>
+    <div class="tc-scroll"><table class="tc-table" data-tc-example-rows="{len(v["examples"])}">
+      <caption>확정 데이터의 예시 시나리오와 기대값입니다.</caption>
+      <thead><tr><th scope="col">시나리오</th><th scope="col">기대비용</th><th scope="col">기대 파괴</th><th scope="col">평균 시도</th><th scope="col">파괴 없이 도달</th></tr></thead>
+      <tbody>{example_rows}</tbody></table></div>
+    <details><summary>단계별 성공·유지·파괴 확률표(10~29성)</summary>
+    <div class="tc-scroll"><table class="tc-table" data-tc-sf-rate-rows="{len(v["table_rows"])}">
+      <caption>옵션 적용 전 기본 확률입니다. 15성 이상은 공식 문서 확인, 10~14성은 커뮤니티·허브 기준입니다.</caption>
+      <thead><tr><th scope="col">단계</th><th scope="col">성공</th><th scope="col">유지</th><th scope="col">파괴</th><th scope="col">근거</th></tr></thead>
+      <tbody>{rate_rows}</tbody></table></div></details>
+    {_faq_html(faq)}
+    {_source_list(data, "출처 목록(공식·커뮤니티)")}
+    <p class="tc-note">비공식 팬 도구입니다. 공식 문서로 확인한 수치와 커뮤니티·허브 기준 수치를 구분해 적었고, 패치로 바뀌면 데이터 기준일과 함께 갱신합니다.</p>
+  </div>
+  {embed_json("maplestory-starforce-data", payload)}
+</section>"""
+
+
+def convene_calc(pity, guaranteed: bool, goal: str, hard_pity: int = 80,
+                 astrite_per_pull: int = 160) -> dict:
+    """명조 튜닝 최대 필요량(천장 보장 기준). 소프트 천장 추정은 쓰지 않습니다."""
+    p = _clamp_int(pity, 0, hard_pity - 1)
+    if goal == "featured_weapon":
+        pulls = hard_pity - p
+    elif goal == "any_5star":
+        pulls = hard_pity - p
+    else:  # featured_resonator
+        pulls = (hard_pity - p) + (0 if guaranteed else hard_pity)
+    return {"pity": p, "guaranteed": bool(guaranteed), "goal": goal,
+            "max_pulls": pulls, "astrite": pulls * astrite_per_pull}
+
+
+def validate_convene(data: dict, faq: list, *, label: str) -> dict:
+    checked = _checked_at(data, CONVENE_RENDERER, label)
+    _validate_faq_min(faq, checked, label)
+    base = _fact(data, "five_star_base_rate", label)
+    avg = _fact(data, "five_star_average_rate", label)
+    hard = _fact(data, "five_star_hard_pity", label)
+    astrite = _fact(data, "astrite_per_pull_160", label)
+    soft = _fact(data, "soft_pity_start_around_66", label)
+    _need(base["value"] == 0.8 and base.get("official") is True,
+          f"{label}: 5성 기본 확률 0.8%(공식)가 필요합니다.")
+    _need(avg["value"] == 1.8 and avg.get("official") is True,
+          f"{label}: 5성 평균 확률 1.8%(공식)가 필요합니다.")
+    _need(hard["value"] == 80 and hard.get("official") is True,
+          f"{label}: 80회 천장(공식)이 필요합니다.")
+    _need(astrite["value"] == 160 and astrite.get("official") is False,
+          f"{label}: 별의 소리 160 교환비는 official:false 여야 합니다.")
+    _need(soft["value"] == 66 and soft.get("official") is False,
+          f"{label}: 소프트 천장 66 추정은 official:false 여야 합니다.")
+    examples = (data.get("rules") or {}).get("examples") or []
+    _need(len(examples) >= 3, f"{label}: rules.examples 가 3개 이상 필요합니다.")
+    for ex in examples:
+        goal = ex.get("goal")
+        if goal in ("featured_resonator", "featured_weapon", "any_5star"):
+            calc = convene_calc(ex.get("pity"), ex.get("guaranteed"), goal)
+            _need(calc["max_pulls"] == ex["max_pulls"] and calc["astrite"] == ex["astrite"],
+                  f"{label}: 예시 {ex.get('scenario')!r} 가 재계산과 다릅니다.")
+        elif goal in ("novice_5star", "target_resonator"):
+            _need(ex["astrite"] == ex["max_pulls"] * 160,
+                  f"{label}: 예시 {ex.get('scenario')!r} 별의 소리가 다릅니다.")
+    return {"checked": checked, "base": base["value"], "avg": avg["value"],
+            "hard": hard["value"], "astrite_per_pull": astrite["value"],
+            "soft": soft["value"], "examples": examples}
+
+
+def render_convene(data: dict, faq: list, *, hub_href: str, label: str) -> str:
+    v = validate_convene(data, faq, label=label)
+    ex = convene_calc(0, False, "featured_resonator")
+    example_rows = "".join(
+        f'<tr data-tc-example-row="{i}"><td>{esc(e["scenario"])}</td>'
+        f'<td>{e["max_pulls"]}뽑</td><td>{e["astrite"]:,} 별의 소리</td></tr>'
+        for i, e in enumerate(v["examples"]))
+    payload = {"kind": "convene", "hardPity": v["hard"],
+               "astritePerPull": v["astrite_per_pull"], "softPity": v["soft"],
+               "storage": "nexa:wuwa:convene:v1", "hub": hub_href}
+    return f"""
+<section class="nx-card tc" data-tool-content="wuwa-convene-calculator">
+  <div class="nx-cb">
+    <p class="tc-meta">5성 기본 {v["base"]}%·평균 {v["avg"]}%·{v["hard"]}회 천장·캐릭터 50/50·무기 100% 확정은 공식 문서 확인 · 별의 소리 {v["astrite_per_pull"]} 교환비와 소프트 천장 약 {v["soft"]}회는 추정·참고(공식 문서 미확인) · 데이터 기준일 {esc(v["checked"])}</p>
+    <h2>명조 튜닝(천장) 확률·별의 소리 계산기</h2>
+    <p class="tc-note">현재 천장 진행과 50/50 상태를 넣으면 픽업 캐릭터·무기를 확정하는 데 필요한 최대 뽑기와 별의 소리를 이 페이지에서 바로 계산합니다. 소프트 천장 추정은 보장 계산에 쓰지 않습니다. 입력값은 이 브라우저에만 저장됩니다(nexa:wuwa:convene:v1).</p>
+    <div class="tc-form">
+      <label>목표 <select data-tc-convene-goal>
+        <option value="featured_resonator" selected>픽업 캐릭터</option>
+        <option value="featured_weapon">픽업 무기(100% 확정)</option>
+        <option value="any_5star">아무 5성</option></select></label>
+      <label>현재 천장 진행(0~79) <input type="number" data-tc-convene-pity value="0" min="0" max="79" step="1" inputmode="numeric"></label>
+      <label><input type="checkbox" data-tc-convene-guaranteed> 다음 5성 픽업 확정(50/50 패배 뒤)</label>
+    </div>
+    <div class="tc-result" data-tc-convene-result aria-live="polite">
+      <p class="tc-answer"><strong>새 계정 · 50/50 미해결 · 픽업 캐릭터: 최대 {ex["max_pulls"]}뽑, 별의 소리 {ex["astrite"]:,}</strong></p>
+      <p>무기는 5성마다 픽업 확정이라 최대 80뽑(별의 소리 12,800)입니다. 별의 소리 160 교환비는 공식이 아닌 참고값입니다.</p>
+    </div>
+    <h2>계산 예시</h2>
+    <div class="tc-scroll"><table class="tc-table" data-tc-example-rows="{len(v["examples"])}">
+      <caption>확정 데이터의 예시 시나리오와 최대 필요량입니다.</caption>
+      <thead><tr><th scope="col">시나리오</th><th scope="col">최대 뽑기</th><th scope="col">별의 소리(참고)</th></tr></thead>
+      <tbody>{example_rows}</tbody></table></div>
+    <details><summary>천장 규칙 요약</summary>
+    <ul class="tc-list">
+      <li>캐릭터: 5성 획득 시 50% 확률로 픽업, 비픽업이면 다음 5성은 픽업 확정(공식 문서 확인).</li>
+      <li>무기: 5성 무기를 얻을 때마다 픽업 한정 무기 확정, 50/50 없음(공식 문서 확인).</li>
+      <li>천장 진행은 같은 종류 배너끼리 이월되고 5성을 얻으면 초기화됩니다(공식 문서 확인).</li>
+      <li>소프트 천장 약 {v["soft"]}회부터 확률이 오른다는 것은 추정이며, 회차별 확률 곡선은 공식 공개가 없어 만들지 않았습니다.</li>
+    </ul></details>
+    {_faq_html(faq)}
+    {_source_list(data, "출처 목록(공식·참고)")}
+    <p class="tc-note">비공식 팬 도구입니다. 공식 문서로 확인한 규칙과 추정·참고 수치를 구분해 적었고, 패치로 바뀌면 데이터 기준일과 함께 갱신합니다.</p>
+  </div>
+  {embed_json("wuwa-convene-data", payload)}
+</section>"""

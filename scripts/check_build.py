@@ -1667,6 +1667,8 @@ _DOC_TOOL_SOURCES = {
     "sts2-card-character-tier": ("100a-next-seo-data.md", "100A"),
     "genshin-pity-calculator": ("101a-next-seo-data.md", "101A"),
     "starrail-warp-calculator": ("101a-next-seo-data.md", "101A"),
+    "maplestory-starforce-calculator": ("105b-starforce-convene-data.md", "102A"),
+    "wuwa-convene-calculator": ("105b-starforce-convene-data.md", "102A"),
 }
 
 
@@ -1706,6 +1708,10 @@ def check_doc_tool_content(site: "builder.Site", tool: dict, rel: str, raw: str)
             v = tool_content.validate_sts2(sdata, data, faq, label=label)
         elif renderer in tool_content.PITY_RENDERERS:
             v = tool_content.validate_pity(data, faq, tool_id=tool["id"], label=label)
+        elif renderer == tool_content.STARFORCE_RENDERER:
+            v = tool_content.validate_starforce(data, faq, label=label)
+        elif renderer == tool_content.CONVENE_RENDERER:
+            v = tool_content.validate_convene(data, faq, label=label)
         else:
             block = (tool.get("content") or {}).get("source", {}).get("block") or "pkm-data"
             pkm = tool_content.extract_json_block(hub_html, block, label)
@@ -1733,6 +1739,11 @@ def check_doc_tool_content(site: "builder.Site", tool: dict, rel: str, raw: str)
         counts = (("data-tc-weapon-row", len(v["weapons"])),
                   ("data-tc-example-row", len(v["compare_examples"])),
                   ("data-tc-plan-row", len(v["planner_examples"])))
+    elif renderer == tool_content.STARFORCE_RENDERER:
+        counts = (("data-tc-example-row", len(v["examples"])),
+                  ("data-tc-sf-rate-row", len(v["table_rows"])))
+    elif renderer == tool_content.CONVENE_RENDERER:
+        counts = (("data-tc-example-row", len(v["examples"])),)
     elif renderer == tool_content.STS2_RENDERER:
         counts = (("data-tc-char-row", len(v["all_chars"])),
                   ("data-tc-card-row", len(v["cards"])),
@@ -1808,6 +1819,14 @@ def check_doc_tool_content(site: "builder.Site", tool: dict, rel: str, raw: str)
     elif tool["id"] in tool_content.PITY_RENDERERS:
         needles = []
         raw_needles = ["천장 계산기", "픽업 최악", "소프트 천장"]
+    elif tool["id"] == "maplestory-starforce-calculator":
+        needles = ["calcSF", "nexa:maple:sf", "baseCost", "attemptCost"]
+        raw_needles = ["44억 7,841만", "2.52회", "13.4%", "공식 문서 확인",
+                       "공식 문서 미확인", "nexa:maple:sf"]
+    elif tool["id"] == "wuwa-convene-calculator":
+        needles = ['id="tab-guide"']
+        raw_needles = ["최대 160뽑", "25,600", "80회 천장", "공식 문서 확인",
+                       "공식 문서 미확인", "nexa:wuwa:convene:v1"]
     elif tool["id"] == "sts2-card-character-tier":
         needles = ['id="st-data"', "selectChar", "renderCards", "renderBuilder"]
         raw_needles = ["아이언클래드", "Demon Form", "더 풀", "베타",
