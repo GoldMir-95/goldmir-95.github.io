@@ -16,6 +16,17 @@
 """
 from __future__ import annotations
 
+# 107-A (2026-12-24): SUPERSEDED — 2026-12-17~21 시점 스냅샷입니다(코드 활성 37건·기준일 12-21 16:00·
+#   일정 24건·‘확인 필요 5건’ 등). 현재 데이터(활성 38건·일정 26건·8개 게임)와 맞지 않아 폐기합니다.
+#   같은 규칙은 tests/094a/ · tests/037e/verify_freshness_calendar_037e.py ·
+#   tests/037e/verify_priority_my_037e.py · verify_feed_empty_037e.py 가 검증합니다.
+#   원본 실행이 필요하면 --legacy-run.
+import sys as _sys
+if "--legacy-run" not in _sys.argv:
+    print("[037-E e2e] SUPERSEDED — 107-A: 2026-12-21 스냅샷 e2e 폐기. "
+          "대체: tests/094a/ · tests/037e/verify_*.py (원본 실행: --legacy-run)")
+    raise SystemExit(0)
+
 import argparse
 import datetime
 import functools

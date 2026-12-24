@@ -182,7 +182,7 @@ def main() -> int:
     tp = ""
     sm = ""
     ar = ""
-    for m in re.finditer(r'<article class="fd[^"]*" data-id="([^"]+)"[^>]*>(.*?)</article>', groups, re.S):
+    for m in re.finditer(r'<article class="fd[^"]*"[^>]*data-id="([^"]+)"[^>]*>(.*?)</article>', groups, re.S):
         if m.group(1) == "t-patch":
             tp = m.group(0)
         if m.group(1) == "s-maint":

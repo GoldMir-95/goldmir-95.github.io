@@ -17,6 +17,17 @@
 """
 from __future__ import annotations
 
+# 107-A (2026-12-24): SUPERSEDED — 2026-12-19~22 시점의 UI·데이터 스냅샷입니다.
+#   피드 #favs-toggle 구조(066-E 이후 변경), 캘린더 7개 게임(현재 8개), SILVERPALACE1214 12-22 만료 고정,
+#   JSON-LD ‘2026-12-21 14:12’ 고정 등이 089·096-A 이후 화면과 맞지 않아 폐기합니다.
+#   같은 규칙은 tests/035e/verify_coupon_timer_035e.py · verify_feed_read_035e.py · tests/094a/ ·
+#   tests/run_js_tests.py 가 검증합니다. 원본 실행이 필요하면 --legacy-run.
+import sys as _sys
+if "--legacy-run" not in _sys.argv:
+    print("[035-E e2e] SUPERSEDED — 107-A: 2026-12-21 스냅샷 e2e 폐기. "
+          "대체: tests/035e/verify_*.py · tests/094a/ · tests/run_js_tests.py (원본 실행: --legacy-run)")
+    raise SystemExit(0)
+
 import argparse
 import datetime
 import functools
