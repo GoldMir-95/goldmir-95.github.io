@@ -507,6 +507,43 @@
 <script src="{{BASE}}/assets/js/nexa-image-system.js?v={{BUILD_ID}}" defer></script>
 <!-- 캐릭터 실제 아이콘(sts2-icons.js, base64 WebP·핫링크 없음)은 defer: 도착 전·실패 시 자체 SVG 문양 폴백 -->
 <script src="{{BASE}}/assets/js/sts2-icons.js?v={{BUILD_ID}}" defer></script>
+<style>
+/* 102-B UX-STANDARDS: 서브탭(규칙4) · 필터 2줄 상한/상세 서랍(규칙2) · 배지 1줄(규칙1) · 첫 화면 핵심(규칙2) */
+.nx102b-subtabs{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;margin:0 0 12px;padding:4px;border:1px solid var(--line,#e3e6ee);border-radius:14px;background:var(--panel-2,#f4f6fb);scrollbar-width:none}
+.nx102b-subtabs::-webkit-scrollbar{display:none}
+.nx102b-subtabs button{min-height:44px;flex:1 0 auto;padding:6px 14px;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--text-2,#5a6378);font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;word-break:keep-all}
+.nx102b-subtabs button[aria-pressed="true"]{background:var(--panel,#fff);color:var(--gold-2,#8a6d1f);border-color:var(--line-2,#d4d9e6);box-shadow:0 2px 8px -4px rgba(0,0,0,.35)}
+.nx102b-subtabs button:focus-visible{outline:2px solid var(--gold,#c9a227);outline-offset:2px}
+[data-sub="patch"] > [data-102b-sec]:not([data-102b-sec~="patch"]),
+[data-sub="content"] > [data-102b-sec]:not([data-102b-sec~="content"]),
+[data-sub="tips"] > [data-102b-sec]:not([data-102b-sec~="tips"]),
+[data-sub="arch"] > [data-102b-sec]:not([data-102b-sec~="arch"]),
+[data-sub="builder"] > [data-102b-sec]:not([data-102b-sec~="builder"]),
+[data-sub="coop"] > [data-102b-sec]:not([data-102b-sec~="coop"]),
+[data-sub="start"] > [data-102b-sec]:not([data-102b-sec~="start"]),
+[data-sub="deck"] > [data-102b-sec]:not([data-102b-sec~="deck"]),
+[data-sub="cards"] > [data-102b-sec]:not([data-102b-sec~="cards"]),
+[data-sub="extra"] > [data-102b-sec]:not([data-102b-sec~="extra"]){display:none}
+.nx102b-adv{margin-top:8px;border:1px dashed var(--line-2,#d4d9e6);border-radius:12px;padding:0 12px}
+.nx102b-adv>summary{min-height:44px;display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;font-weight:700;color:var(--text-2,#5a6378);white-space:nowrap;word-break:keep-all;list-style:none}
+.nx102b-adv>summary::-webkit-details-marker{display:none}
+.nx102b-adv[open]{padding-bottom:12px}
+[class*="badge"],.dday,.gtag,.nx-chip{white-space:nowrap;word-break:keep-all;flex-shrink:0}
+
+.nx102b-filter-row{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;overflow-x:auto;scrollbar-width:none;margin-bottom:8px}
+.nx102b-filter-row::-webkit-scrollbar{display:none}
+.nx102b-filter-row .e65-search{flex:0 0 260px;padding:0}
+.nx102b-filter-row .st-filters{flex:0 0 auto;flex-wrap:nowrap;margin:0}
+.nx102b-filter-row .nx102b-adv{flex:1 1 auto;margin:0}
+.nx102b-filter-row .e69-sort{flex:0 0 auto;flex-wrap:nowrap;white-space:nowrap;margin:0}
+.st-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.st-chips::-webkit-scrollbar{display:none}
+.st-chips>*{flex:0 0 auto}
+.e65-types,.e66-costs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.e65-types::-webkit-scrollbar,.e66-costs::-webkit-scrollbar{display:none}
+.e65-types>*,.e66-costs>*{flex:0 0 auto}
+.nx-tag,.st-chip-beta{white-space:nowrap;word-break:keep-all;flex-shrink:0}
+</style>
 </head>
 <body>
 
@@ -571,8 +608,12 @@
   <main class="nx-main" id="main">
 
     <!-- ================= 캐릭터 · 카드 ================= -->
-    <section class="nx-panel" id="view-cards" role="tabpanel" aria-labelledby="tab-cards">
-      <div class="nx-card">
+    <section class="nx-panel" id="view-cards" role="tabpanel" aria-labelledby="tab-cards" data-sub="cards">
+      <div class="nx102b-subtabs" role="group" aria-label="보기 전환" data-sub-panel="view-cards">
+        <button type="button" data-sub-key="cards" aria-pressed="true" onclick="setSub102b('view-cards','cards')">캐릭터 · 카드 티어</button>
+        <button type="button" data-sub-key="extra" aria-pressed="false" onclick="setSub102b('view-cards','extra')">키워드 · 유물 · 포션</button>
+      </div>
+      <div class="nx-card" data-102b-sec="cards">
         <div class="nx-ch">
           <h2>캐릭터</h2>
           <small>정식 5명 + 베타 1명</small>
@@ -587,7 +628,7 @@
         </div>
       </div>
 
-      <div class="nx-card">
+      <div class="nx-card" data-102b-sec="cards">
         <div class="nx-ch">
           <h2 id="sum-title">캐릭터 요약</h2>
           <small id="sum-sub">v0.111.1 정식 기준</small>
@@ -595,7 +636,7 @@
         <div class="nx-cb" id="char-summary"></div>
       </div>
 
-      <div class="nx-card">
+      <div class="nx-card" data-102b-sec="extra">
         <div class="nx-ch">
           <h2>키워드 한눈에</h2>
           <small>카드에 적히는 말의 뜻</small>
@@ -618,22 +659,28 @@
         </div>
       </div>
 
-      <div class="nx-card">
+      <div class="nx-card" data-102b-sec="cards">
         <div class="nx-ch">
           <h2>핵심 카드 티어표</h2>
           <small>코스트·효과는 게임 데이터, 티어는 편집 평가</small>
           <button type="button" class="nx-reset" onclick="resetTier()">전체 보기</button>
         </div>
         <div class="nx-cb">
+          <div class="nx102b-filter-row">
           <div class="e65-search" data-065e="card-search">
             <input id="card-search" type="search" autocomplete="off" oninput="onCardSearch(this.value)"
                    placeholder="카드명·효과 검색 — 예: Corruption, Exhaust, 블록" aria-label="카드 검색" aria-keyshortcuts="/" title="/ 키로 검색창 이동 · Esc로 검색어 지우기">
             <button type="button" class="e65-clear" id="card-search-clear" onclick="resetCardFilter()" hidden>초기화</button>
           </div>
           <div class="st-filters" id="tier-filters" role="group" aria-label="티어 필터"></div>
+          </div>
+          <div class="nx102b-filter-row">
+          <details class="nx102b-adv" id="nx102b-adv-filter"><summary>상세 필터 · 유형 · 코스트 ▾</summary>
           <div class="e65-types" id="type-filters" role="group" aria-label="카드 유형 필터"></div>
           <div class="e66-costs" id="cost-filters" data-066e="cost-filter" role="group" aria-label="카드 코스트 필터"></div>
+          </details>
           <div class="e69-sort"><label for="card-sort">정렬</label><select id="card-sort" onchange="onCardSort(this.value)"><option value="tier">티어순</option><option value="cost">코스트 낮은순</option><option value="name">카드명순</option></select><button type="button" class="e73-markonly" id="card-mark-only" data-073e="mark-only" aria-pressed="false" onclick="toggleCardMarkOnly()">★ 북마크만 <span id="card-mark-count">0</span></button><span class="e73-markhint">카드명 옆 ★로 저장</span><span id="card-count" aria-live="polite"></span></div>
+          </div>
           <div class="nx-table-wrap">
             <table class="nx-table st-table">
               <thead>
@@ -654,7 +701,7 @@
         </div>
       </div>
 
-      <div class="nx-card">
+      <div class="nx-card" data-102b-sec="extra">
         <div class="nx-ch">
           <h2>전용 유물</h2>
           <small id="relic-sub">캐릭터 전용 · 희귀도별</small>
@@ -678,15 +725,20 @@
         </div>
       </div>
 
-      <div class="nx-card">
+      <div class="nx-card" data-102b-sec="extra">
         <div class="nx-ch"><h2>전용 포션</h2><small id="potion-sub">캐릭터 전용 3종</small></div>
         <div class="nx-cb"><ul class="st-mini-list" id="potion-list"></ul></div>
       </div>
     </section>
 
     <!-- ================= 초보 가이드 (058-D) ================= -->
-    <section class="nx-panel" id="view-guide" role="tabpanel" aria-labelledby="tab-guide" hidden>
-      <div class="nx-card">
+    <section class="nx-panel" id="view-guide" role="tabpanel" aria-labelledby="tab-guide" hidden data-sub="start">
+      <div class="nx102b-subtabs" role="group" aria-label="보기 전환" data-sub-panel="view-guide">
+        <button type="button" data-sub-key="start" aria-pressed="true" onclick="setSub102b('view-guide','start')">입문 · 첫 주</button>
+        <button type="button" data-sub-key="deck" aria-pressed="false" onclick="setSub102b('view-guide','deck')">덱 방향 · 루틴</button>
+        <button type="button" data-sub-key="tips" aria-pressed="false" onclick="setSub102b('view-guide','tips')">실수 · 10분 루틴</button>
+      </div>
+      <div class="nx-card" data-102b-sec="start">
         <div class="nx-ch"><h2>초보 가이드 · 시작 순서</h2><small>요약 카드만 · 실수 점검 · 10분 루틴 포함</small><span class="nx-sp">한 판 끝내기</span></div>
         <div class="nx-cb">
           <div class="st-tip-grid">
@@ -698,7 +750,7 @@
           <p class="nx-note" style="margin-top:10px">한 줄 요약 — <strong>덱은 얇게, 방향은 하나로, 보스를 보고 경로 짜기</strong>가 첫 판들의 전부입니다.</p>
         </div>
       </div>
-      <div class="nx-card">
+      <div class="nx-card" data-102b-sec="start">
         <div class="nx-ch"><h2>첫 주 할 일</h2><span class="nx-sp">판 수 기준</span></div>
         <div class="nx-cb">
           <div class="st-tip-grid">
@@ -709,7 +761,7 @@
           </div>
         </div>
       </div>
-      <div class="nx-card">
+      <div class="nx-card" data-102b-sec="deck">
         <div class="nx-ch"><h2>추천 덱 방향</h2><span class="nx-sp">세 축만 챙기기</span></div>
         <div class="nx-cb">
           <div class="st-tip-grid">
@@ -725,7 +777,7 @@
           </div>
         </div>
       </div>
-      <div class="nx-card">
+      <div class="nx-card" data-102b-sec="deck">
         <div class="nx-ch"><h2>판 루틴</h2><span class="nx-sp">매 판 같은 순서</span></div>
         <div class="nx-cb">
           <div class="st-tip-grid">
@@ -738,7 +790,7 @@
         </div>
       </div>
           <!-- 062-D 자주 하는 실수 · 막혔을 때 -->
-      <div class="nx-card">
+      <div class="nx-card" data-102b-sec="tips">
         <div class="nx-ch"><h2>자주 하는 실수 · 막혔을 때</h2><span class="nx-sp">증상부터 점검</span></div>
       <div class="nx-cb">
         <div class="st-tip-grid">
@@ -751,7 +803,7 @@
       </div>
       </div>
       <!-- 064-E 시간 없을 때 · 10분 루틴 -->
-      <div class="nx-card" data-064e="ten-min">
+      <div class="nx-card" data-064e="ten-min" data-102b-sec="tips">
         <div class="nx-ch"><h2>시간 없을 때 · 10분 루틴</h2><span class="nx-sp">이것만 하고 끄기</span></div>
       <div class="nx-cb">
         <div class="st-tip-grid">
@@ -765,8 +817,13 @@
 </section>
 
     <!-- ================= 덱 빌드 ================= -->
-    <section class="nx-panel" id="view-builds" role="tabpanel" aria-labelledby="tab-builds" hidden>
-      <div class="nx-card">
+    <section class="nx-panel" id="view-builds" role="tabpanel" aria-labelledby="tab-builds" hidden data-sub="arch">
+      <div class="nx102b-subtabs" role="group" aria-label="보기 전환" data-sub-panel="view-builds">
+        <button type="button" data-sub-key="arch" aria-pressed="true" onclick="setSub102b('view-builds','arch')">아키타입</button>
+        <button type="button" data-sub-key="builder" aria-pressed="false" onclick="setSub102b('view-builds','builder')">빌더 · 시너지</button>
+        <button type="button" data-sub-key="coop" aria-pressed="false" onclick="setSub102b('view-builds','coop')">협동 플레이</button>
+      </div>
+      <div class="nx-card" data-102b-sec="arch">
         <div class="nx-ch">
           <h2>아키타입</h2>
           <small>캐릭터별 3~4갈래</small>
@@ -778,7 +835,7 @@
         </div>
       </div>
 
-      <div class="nx-card">
+      <div class="nx-card" data-102b-sec="builder">
         <div class="nx-ch">
           <h2>덱 플랜 빌더</h2>
           <small id="build-sub">코어는 점선, 보조는 실선</small>
@@ -791,7 +848,7 @@
         </div>
       </div>
 
-      <div class="nx-card">
+      <div class="nx-card" data-102b-sec="builder">
         <div class="nx-ch"><h2>시너지 조합</h2><small>실제 카드 효과가 맞물리는 조합만</small></div>
         <div class="nx-cb">
           <div class="nx-table-wrap">
@@ -803,7 +860,7 @@
         </div>
       </div>
 
-      <div class="nx-card">
+      <div class="nx-card" data-102b-sec="coop">
         <div class="nx-ch"><h2>협동 플레이</h2><small>온라인 최대 4인</small></div>
         <div class="nx-cb">
           <p class="st-build-tip">
@@ -821,8 +878,13 @@
     </section>
 
     <!-- ================= 패치 · 팁 ================= -->
-    <section class="nx-panel" id="view-patch" role="tabpanel" aria-labelledby="tab-patch" hidden>
-      <div class="nx-card">
+    <section class="nx-panel" id="view-patch" role="tabpanel" aria-labelledby="tab-patch" hidden data-sub="patch">
+      <div class="nx102b-subtabs" role="group" aria-label="보기 전환" data-sub-panel="view-patch">
+        <button type="button" data-sub-key="patch" aria-pressed="true" onclick="setSub102b('view-patch','patch')">버전 · 타임라인</button>
+        <button type="button" data-sub-key="content" aria-pressed="false" onclick="setSub102b('view-patch','content')">막 · 보스 · 모드</button>
+        <button type="button" data-sub-key="tips" aria-pressed="false" onclick="setSub102b('view-patch','tips')">실전 팁 · FAQ</button>
+      </div>
+      <div class="nx-card" data-102b-sec="patch">
         <div class="nx-ch"><h2>버전별 차이</h2><small>2026-12-15 확인</small></div>
         <div class="nx-cb">
           <div class="st-now">
@@ -839,14 +901,14 @@
         </div>
       </div>
 
-      <div class="nx-card">
+      <div class="nx-card" data-102b-sec="patch">
         <div class="nx-ch"><h2>버전 타임라인</h2><small>얼리액세스 주요 패치</small></div>
         <div class="nx-cb">
           <div class="st-tl" id="patch-list"></div>
         </div>
       </div>
 
-      <div class="nx-card">
+      <div class="nx-card" data-102b-sec="content">
         <div class="nx-ch"><h2>막 · 보스</h2><small>1인 기준 층수 · 괄호는 협동</small></div>
         <div class="nx-cb">
           <div class="nx-table-wrap">
@@ -884,7 +946,7 @@
         </div>
       </div>
 
-      <div class="nx-card">
+      <div class="nx-card" data-102b-sec="content">
         <div class="nx-ch"><h2>승천 10단계</h2><small>누적 적용 · 캐릭터별로 따로 해금</small></div>
         <div class="nx-cb">
           <div class="nx-table-wrap">
@@ -899,7 +961,7 @@
         </div>
       </div>
 
-      <div class="nx-card">
+      <div class="nx-card" data-102b-sec="content">
         <div class="nx-ch"><h2>게임 모드</h2><small>정식 + 베타</small></div>
         <div class="nx-cb">
           <div class="st-tiles">
@@ -913,7 +975,7 @@
         </div>
       </div>
 
-      <div class="nx-card">
+      <div class="nx-card" data-102b-sec="content">
         <div class="nx-ch"><h2>개발 현황</h2><small>스팀 얼리액세스 안내 · 공식 공지</small></div>
         <div class="nx-cb">
           <div class="st-tiles">
@@ -927,7 +989,7 @@
         </div>
       </div>
 
-      <div class="nx-card">
+      <div class="nx-card" data-102b-sec="tips">
         <div class="nx-ch"><h2>실전 팁</h2><small>막·층 단위로 확인할 것</small></div>
         <div class="nx-cb">
           <div class="st-tip-grid">
@@ -941,7 +1003,7 @@
         </div>
       </div>
 
-      <div class="nx-card">
+      <div class="nx-card" data-102b-sec="tips">
         <div class="nx-ch"><h2>자주 묻는 질문</h2><small>공식 공지·상점 정보 기준</small></div>
         <div class="nx-cb">
           <div class="nx-faq">
@@ -1935,5 +1997,48 @@
 })();
 </script>
 <script src="{{BASE}}/assets/js/chrome.js?v={{BUILD_ID}}" defer></script>
+<script>
+/* 102-B: 서브탭 전환 + data-sub 딥링크 자동 전환 (기존 탭·앵커·ID·localStorage 키 보존) */
+(function(){
+  function setSub102b(panelId,key){
+    var panel=document.getElementById(panelId); if(!panel) return;
+    panel.setAttribute('data-sub',key);
+    var btns=panel.querySelectorAll('[data-sub-panel="'+panelId+'"] [data-sub-key]');
+    for(var i=0;i<btns.length;i++) btns[i].setAttribute('aria-pressed',String(btns[i].getAttribute('data-sub-key')===key));
+  }
+  window.setSub102b=setSub102b;
+  function applyDeepLink(){
+    try{
+      var hash=(window.location.hash||'').replace(/^#/,'');
+      var q=new URLSearchParams(window.location.search||'');
+      var sub=q.get('sub');
+      var parts=hash.split('/').filter(Boolean);
+      var panels=document.querySelectorAll('[data-sub][id]');
+      function tryKey(key){
+        for(var i=0;i<panels.length;i++){
+          var b=panels[i].querySelector('[data-sub-panel="'+panels[i].id+'"] [data-sub-key="'+key+'"]');
+          if(b){ setSub102b(panels[i].id,key); return true; }
+        } return false;
+      }
+      if(sub && tryKey(sub)) return;
+      for(var j=0;j<parts.length;j++){
+        var seg=decodeURIComponent(parts[j]);
+        if(seg.indexOf('sub-')===0 && tryKey(seg.slice(4))) return;
+      }
+      var id=parts.length?decodeURIComponent(parts[parts.length-1]):'';
+      var el=id&&document.getElementById(id);
+      if(el){
+        var card=el.closest?el.closest('[data-102b-sec]'):null;
+        if(card&&card.parentElement&&card.parentElement.getAttribute('data-sub')!==null){
+          setSub102b(card.parentElement.id,card.getAttribute('data-102b-sec').split(/\s+/)[0]);
+        }
+      }
+    }catch(e){}
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',applyDeepLink);
+  else applyDeepLink();
+  window.addEventListener('hashchange',applyDeepLink);
+})();
+</script>
 </body>
 </html>
