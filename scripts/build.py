@@ -613,7 +613,8 @@ def esc(value) -> str:
 # register_coupon_pages(site) 로 렌더러를 등록하는 예약 이름입니다.
 TOOL_CONTENT_RENDERERS = ("tft-item-combiner", "genshin-reactions", "pokemon-type-chart",
                          "genshin-resin-calculator", "starrail-trailblaze-power-calculator",
-                         "wuwa-waveplate-calculator", "pokemon-speed-calculator")
+                         "wuwa-waveplate-calculator", "pokemon-speed-calculator",
+                         "maplestory-boss-crystal-calculator", "lol-aram-augment-tier")
 TOOL_CONTENT_RESERVED = ("redeem-codes",)
 
 
@@ -6010,6 +6011,8 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
         "starrail-trailblaze-power-calculator": ("096a-next-seo-data.md", "096A"),
         "wuwa-waveplate-calculator": ("097a-next-seo-data.md", "097A"),
         "pokemon-speed-calculator": ("097a-next-seo-data.md", "097A"),
+        "maplestory-boss-crystal-calculator": ("099a-next-seo-data.md", "099A"),
+        "lol-aram-augment-tier": ("099a-next-seo-data.md", "099A"),
     }
 
     def _doc_source(self, tool: dict) -> tuple[dict, list]:
@@ -6103,6 +6106,16 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
                 # 종족값은 허브 #pkm-data, 산식·FAQ 는 docs/097a 원본입니다.
                 doc_data, faq = self._doc_source(tool)
                 return tool_content.render_pokemon_speed(
+                    data, doc_data, faq, hub_href=hub_href, label=label)
+            if renderer == tool_content.MAPLE_BOSS_RENDERER:
+                # 보스 가격은 허브 #maple-data, 규칙·예시·FAQ 는 docs/099a 원본입니다.
+                doc_data, faq = self._doc_source(tool)
+                return tool_content.render_maple_boss(
+                    data, doc_data, faq, hub_href=hub_href, label=label)
+            if renderer == tool_content.LOL_AUG_RENDERER:
+                # 증강·챔피언 점수는 허브 #lol-data, 예시·출처·FAQ 는 docs/099a 원본입니다.
+                doc_data, faq = self._doc_source(tool)
+                return tool_content.render_lol_aug(
                     data, doc_data, faq, hub_href=hub_href, label=label)
             return tool_content.render_pokemon(data, hub_href=hub_href, label=label)
         except tool_content.ToolContentError as exc:

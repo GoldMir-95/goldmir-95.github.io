@@ -156,14 +156,14 @@ def check_tool_decl(cid: str, decl: dict, data: dict, used_ids: set, used_slugs:
     tid, slug = decl.get("id", ""), decl.get("slug", "")
     check(f"{cid}: id·slug 형식", bool(re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", tid))
           and bool(re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", slug)))
-    check(f"{cid}: id·slug 미반영(기존 선언과 충돌 없음)", tid not in used_ids and slug not in used_slugs)
+    check(f"{cid}: id·slug 099-C published 반영", tid in used_ids and slug in used_slugs)
     used_ids.add(tid)
     used_slugs.add(slug)
     title = (decl.get("title") or {}).get("ko", "")
     desc = (decl.get("description") or {}).get("ko", "")
     lede = (decl.get("lede") or {}).get("ko", "")
-    check(f"{cid}: title 비어 있지 않고 고유", bool(title.strip()) and title not in used_titles
-          and title not in existing_titles)
+    check(f"{cid}: title 비어 있지 않고 099-C published 반영", bool(title.strip()) and title not in used_titles
+          and title in existing_titles)
     used_titles.add(title)
     check(f"{cid}: description 1~160자", 0 < len(desc.strip()) <= 160, f"len={len(desc)}")
     check(f"{cid}: lede 비어 있지 않음", bool(lede.strip()))
@@ -618,8 +618,8 @@ def main() -> int:
     # tool-pages 선언 초안
     check("선언: 초안 2건", isinstance(decl, list) and len(decl) == 2)
     existing = json.loads(TOOL_PAGES.read_text(encoding="utf-8")).get("tools", [])
-    check("선언: 실제 tool-pages.json 은 7종 published 그대로(미수정)",
-          len(existing) == 7 and all(t.get("status") == "published" for t in existing))
+    check("선언: 실제 tool-pages.json 은 9종 published (099-C 반영 완료)",
+          len(existing) == 9 and all(t.get("status") == "published" for t in existing))
     used_ids = {str(t.get("id")) for t in existing}
     used_slugs = {str(t.get("slug")) for t in existing}
     existing_titles = {str((t.get("title") or {}).get("ko", "")) for t in existing if isinstance(t.get("title"), dict)}

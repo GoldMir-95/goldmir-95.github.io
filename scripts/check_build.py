@@ -1653,11 +1653,13 @@ _DOC_TOOL_SOURCES = {
     "starrail-trailblaze-power-calculator": ("096a-next-seo-data.md", "096A"),
     "wuwa-waveplate-calculator": ("097a-next-seo-data.md", "097A"),
     "pokemon-speed-calculator": ("097a-next-seo-data.md", "097A"),
+    "maplestory-boss-crystal-calculator": ("099a-next-seo-data.md", "099A"),
+    "lol-aram-augment-tier": ("099a-next-seo-data.md", "099A"),
 }
 
 
 def check_doc_tool_content(site: "builder.Site", tool: dict, rel: str, raw: str) -> None:
-    """097-B/098-B: 문서 원본 도구 본문이 원본·허브 계산기 상수와 같은지 검사.
+    """097-B/098-B/099-C: 문서 원본 도구 본문이 원본·허브 계산기 상수와 같은지 검사.
 
     화면 FAQ·FAQPage JSON-LD·기준일이 원본과 같아야 하고, 도구 JS 는
     분석 이벤트를 보내지 않아야 합니다(GA4 동의 전 전송 0건 유지).
@@ -1674,6 +1676,14 @@ def check_doc_tool_content(site: "builder.Site", tool: dict, rel: str, raw: str)
             v = tool_content.validate_stamina(data, faq, tool_id=tool["id"], label=label)
         elif renderer == tool_content.WAVEPLATE_RENDERER:
             v = tool_content.validate_waveplate(data, faq, label=label)
+        elif renderer == tool_content.MAPLE_BOSS_RENDERER:
+            block = (tool.get("content") or {}).get("source", {}).get("block") or "maple-data"
+            mdata = tool_content.extract_json_block(hub_html, block, label)
+            v = tool_content.validate_maple_boss(mdata, data, faq, label=label)
+        elif renderer == tool_content.LOL_AUG_RENDERER:
+            block = (tool.get("content") or {}).get("source", {}).get("block") or "lol-data"
+            ldata = tool_content.extract_json_block(hub_html, block, label)
+            v = tool_content.validate_lol_aug(ldata, data, faq, label=label)
         else:
             block = (tool.get("content") or {}).get("source", {}).get("block") or "pkm-data"
             pkm = tool_content.extract_json_block(hub_html, block, label)
@@ -1688,6 +1698,12 @@ def check_doc_tool_content(site: "builder.Site", tool: dict, rel: str, raw: str)
     if renderer == tool_content.SPEED_RENDERER:
         counts = (("data-tc-speed-row", len(v["mons"])),
                   ("data-tc-ref-row", len(v["reference"])))
+    elif renderer == tool_content.MAPLE_BOSS_RENDERER:
+        counts = (("data-tc-boss-row", len(v["bosses"])),
+                  ("data-tc-example-row", len(v["examples"])))
+    elif renderer == tool_content.LOL_AUG_RENDERER:
+        counts = (("data-tc-aug-row", len(v["augments"])),
+                  ("data-tc-example-row", len(v["examples"])))
     else:
         counts = (("data-tc-example-row", len(v["examples"])),
                   ("data-tc-band-row", 6))
@@ -1744,6 +1760,12 @@ def check_doc_tool_content(site: "builder.Site", tool: dict, rel: str, raw: str)
                    f'{v["crystal_per"]}분에 1개씩 최대 {v["crystal_cap"]}']
         raw_needles = ["보유 180", "6시간 0분", "24시간 0분", "wu_plate",
                        "공식 문서 미확인", "공식 문서 확인"]
+    elif tool["id"] == "maplestory-boss-crystal-calculator":
+        needles = ['id="maple-data"', "bossDivisor", "computeBoss", "nexa:maple:boss"]
+        raw_needles = ["1억 629만 메소", "자쿰 카오스", "공식", "참고", "nexa:maple:boss"]
+    elif tool["id"] == "lol-aram-augment-tier":
+        needles = ['id="lol-data"', "augments", "augScores", "gradeOf"]
+        raw_needles = ["보석 건틀릿 96점 · 양손잡이 96점 공동 1위", "실경기 승률이 아닙니다", "공식", "참고"]
     else:
         needles = ['id="pkm-data"', "s[5]", "speedRank"]
         garchomp = v["by_ko"].get("한카리아스") or {}
