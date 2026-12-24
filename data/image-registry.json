@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
-  "updated_at": "2026-12-21",
-  "checked_at": "2026-12-17",
+  "updated_at": "2026-12-24",
+  "checked_at": "2026-12-24",
   "notice": "NEXA 게임 이미지의 출처·사용 조건·적용 상태를 기록하는 단일 출처(single source of truth). tests/verify_images.py 가 이 파일과 저장소를 대조한다. 여기에 없는 자산은 화면에 내보내지 않는다.",
   "module": {
     "css": "site/static/css/nexa-image-system.css",
@@ -38,7 +38,7 @@
     "cover_fail": "NXS.coverFail(this) → [data-cover-fallback='1']"
   },
   "cover_slots": {
-    "policy": "모든 커버 이미지는 자체 제작 로컬 webp(720×405) 또는 허용된 Data Dragon만 쓴다. 외부 CDN·공식 이미지 직접 복제 금지.",
+    "policy": "커버 이미지는 720×405 로컬 webp만 쓴다(핫링크 0). 허브 4종(codes·calendar·feed·my)은 자체 제작 브랜드 커버를 유지하고, 100-A부터 게임 14종 커버는 공식 대표 키아트·공식 사이트/스토어 헤더·Data Dragon 스플래시를 자체 서빙한다(status fair_use_notice, LoL/TFT은 policy_conditional_pending_registration, 권리자 요청 시 즉시 교체).",
     "applied": [
       { "area": "홈 추천 게임(pop-card)", "count_per_lang": 8, "attr": "data-cover-slot" },
       { "area": "홈 전체 게임 카드(game-card)", "count_per_lang": 18, "attr": "data-cover-slot" },
@@ -73,6 +73,25 @@
         "Developer Portal 제품 등록(NEXA 1건) — 대표 계정으로만 제출 가능, 현재 미제출"
       ],
       "assets": [
+        {
+          "slot": "cover",
+          "kind": "cover",
+          "count": 1,
+          "storage": "local_webp",
+          "status": "policy_conditional_pending_registration",
+          "file": "site/static/img/games/lol.webp",
+          "source": {
+            "type": "data_dragon",
+            "page_url": "https://developer.riotgames.com/docs/lol",
+            "image_host": "ddragon.leagueoflegends.com",
+            "image_path": "/cdn/img/champion/splash/Jinx_0.jpg",
+            "retrieved_at": "2026-12-24",
+            "note": "100-A: Riot Data Dragon 공식 챔피언 스플래시(Jinx, 16.24.1)를 720x405 webp로 자체 서빙(핫링크 없음). 권리 Riot Games, Inc. Developer Portal 제품 등록 전 조건부(policy_conditional_pending_registration), 비공식 팬 프로젝트·보일러플레이트 고지·© Riot Games, Inc. 상시. 권리자 요청 시 즉시 교체."
+          },
+          "attribution": "© Riot Games, Inc.",
+          "notice": "권리자 요청 시 즉시 교체",
+          "checked_at": "2026-12-24"
+        },
         {
           "slot": "champion_square",
           "kind": "character",
@@ -157,6 +176,25 @@
       },
       "assets": [
         {
+          "slot": "cover",
+          "kind": "cover",
+          "count": 1,
+          "storage": "local_webp",
+          "status": "policy_conditional_pending_registration",
+          "file": "site/static/img/games/tft.webp",
+          "source": {
+            "type": "official_site",
+            "page_url": "https://teamfighttactics.leagueoflegends.com/en-us/",
+            "image_host": "cmsassets.rgpub.io",
+            "image_path": "/sanity/images/dsfx7636/news_live/d63adacd93e313c1e61bbeb2eb37d8c4ca85848d-1920x1080.jpg",
+            "retrieved_at": "2026-12-24",
+            "note": "100-A: TFT 공식 사이트 대표 이미지(Teamfight Tactics 키 아트)를 720x405 webp로 자체 서빙(핫링크 없음). 권리 Riot Games, Inc. Developer Portal 제품 등록 전 조건부(policy_conditional_pending_registration), 비공식 팬 프로젝트·보일러플레이트 고지·© Riot Games, Inc. 상시. 권리자 요청 시 즉시 교체."
+          },
+          "attribution": "© Riot Games, Inc.",
+          "notice": "권리자 요청 시 즉시 교체",
+          "checked_at": "2026-12-24"
+        },
+        {
           "slot": "item_icon",
           "kind": "item",
           "count": 44,
@@ -210,6 +248,25 @@
       },
       "assets": [
         {
+          "slot": "cover",
+          "kind": "cover",
+          "count": 1,
+          "storage": "local_webp",
+          "status": "fair_use_notice",
+          "file": "site/static/img/games/pokemon.webp",
+          "source": {
+            "type": "official_site",
+            "page_url": "https://champions.pokemon.com/en-us/",
+            "image_host": "champions.pokemon.com",
+            "image_path": "/images/meta/share-fb.jpg",
+            "retrieved_at": "2026-12-24",
+            "note": "100-A: 포켓몬 챔피언스 공식 사이트 대표 키아트를 720x405 webp로 자체 서빙(핫링크 없음). 권리 Nintendo·Creatures·GAME FREAK·The Pokémon Company. 비공식 팬 프로젝트·출처 표시, 권리자 요청 시 즉시 교체."
+          },
+          "attribution": "© Pokémon / Nintendo / Creatures / GAME FREAK",
+          "notice": "권리자 요청 시 즉시 교체",
+          "checked_at": "2026-12-24"
+        },
+        {
           "slot": "pokemon_artwork",
           "kind": "monster",
           "count": 42,
@@ -256,6 +313,25 @@
       },
       "assets": [
         {
+          "slot": "cover",
+          "kind": "cover",
+          "count": 1,
+          "storage": "local_webp",
+          "status": "fair_use_notice",
+          "file": "site/static/img/games/wuwa.webp",
+          "source": {
+            "type": "official_site",
+            "page_url": "https://wutheringwaves.kurogames.com/en/main",
+            "image_host": "wutheringwaves.kurogames.com",
+            "image_path": "/static4.0/assets/main-bg-7d3fbb99.jpg",
+            "retrieved_at": "2026-12-24",
+            "note": "100-A: 명조 공식 사이트 메인 배경 키아트(4.0)를 720x405 webp로 자체 서빙(핫링크 없음). 권리 KURO GAMES. 비공식 팬 프로젝트·출처 표시, 권리자 요청 시 즉시 교체."
+          },
+          "attribution": "© KURO GAMES",
+          "notice": "권리자 요청 시 즉시 교체",
+          "checked_at": "2026-12-24"
+        },
+        {
           "slot": "resonator_portrait",
           "kind": "character",
           "count": 61,
@@ -293,6 +369,25 @@
       },
       "assets": [
         {
+          "slot": "cover",
+          "kind": "cover",
+          "count": 1,
+          "storage": "local_webp",
+          "status": "fair_use_notice",
+          "file": "site/static/img/games/genshin.webp",
+          "source": {
+            "type": "official_site",
+            "page_url": "https://genshin.hoyoverse.com/en/home",
+            "image_host": "genshin.hoyoverse.com",
+            "image_path": "/_nuxt/img/poster.47f71d4.jpg",
+            "retrieved_at": "2026-12-24",
+            "note": "100-A: 원신 공식 사이트 홈 포스터 키아트를 720x405 webp로 자체 서빙(핫링크 없음). 권리 HoYoverse(COGNOSPHERE). 비공식 팬 프로젝트·출처 표시, 권리자 요청 시 즉시 교체."
+          },
+          "attribution": "© COGNOSPHERE / HoYoverse",
+          "notice": "권리자 요청 시 즉시 교체",
+          "checked_at": "2026-12-24"
+        },
+        {
           "slot": "character_portrait",
           "kind": "character",
           "count": 50,
@@ -328,6 +423,25 @@
         "note": "원신과 같은 HoYoverse 팬 콘텐츠 정책 계열 — 비상업적 개인 이용 한정, 상업적 분할 사용 금지. 따라서 공식 아이콘 미사용."
       },
       "assets": [
+        {
+          "slot": "cover",
+          "kind": "cover",
+          "count": 1,
+          "storage": "local_webp",
+          "status": "fair_use_notice",
+          "file": "site/static/img/games/starrail.webp",
+          "source": {
+            "type": "official_site",
+            "page_url": "https://hsr.hoyoverse.com/en-us/home",
+            "image_host": "hsr.hoyoverse.com",
+            "image_path": "/_nuxt/img/pc_cover.eca8e14.png",
+            "retrieved_at": "2026-12-24",
+            "note": "100-A: 붕괴: 스타레일 공식 사이트 PC 커버 키비주얼을 720x405 webp로 자체 서빙(핫링크 없음). 권리 HoYoverse(COGNOSPHERE). 비공식 팬 프로젝트·출처 표시, 권리자 요청 시 즉시 교체."
+          },
+          "attribution": "© COGNOSPHERE / HoYoverse",
+          "notice": "권리자 요청 시 즉시 교체",
+          "checked_at": "2026-12-24"
+        },
         {
           "slot": "character_portrait",
           "kind": "character",
@@ -365,6 +479,25 @@
       },
       "assets": [
         {
+          "slot": "cover",
+          "kind": "cover",
+          "count": 1,
+          "storage": "local_webp",
+          "status": "fair_use_notice",
+          "file": "site/static/img/games/silver-palace.webp",
+          "source": {
+            "type": "official_site",
+            "page_url": "https://silverpalace.elementagames.com/en-us/",
+            "image_host": "s.elementagames.com",
+            "image_path": "/uploads/file/20261212/6fae7887ce80e3f953580af4b50520c5.jpg",
+            "retrieved_at": "2026-12-24",
+            "note": "100-A: 실버 팰리스 공식 사이트 대표 키아트를 720x405 webp로 자체 서빙(핫링크 없음). 권리 Elementa. 비공식 팬 프로젝트·출처 표시, 권리자 요청 시 즉시 교체."
+          },
+          "attribution": "© Elementa",
+          "notice": "권리자 요청 시 즉시 교체",
+          "checked_at": "2026-12-24"
+        },
+        {
           "slot": "character_seal",
           "kind": "character",
           "count": 20,
@@ -401,6 +534,25 @@
         "note": "UGC는 비영리 용도만 허용되고, 무료 시청 플랫폼(유튜브·치지직 등)의 광고·후원 수익만 예외다. 게임 IP를 활용한 비영리 디지털 콘텐츠(앱·웹) 제작은 고객센터 개별 문의 대상."
       },
       "assets": [
+        {
+          "slot": "cover",
+          "kind": "cover",
+          "count": 1,
+          "storage": "local_webp",
+          "status": "fair_use_notice",
+          "file": "site/static/img/games/maplestory.webp",
+          "source": {
+            "type": "official_site",
+            "page_url": "https://maplestory.nexon.com/Media/ArtWork",
+            "image_host": "maplestory.vod.nexoncdn.co.kr",
+            "image_path": "/Media/ArtWork/artwork_134.jpg",
+            "retrieved_at": "2026-12-24",
+            "note": "100-A: 메이플스토리 공식 아트웍(artwork_134)을 720x405 webp로 자체 서빙(핫링크 없음). 권리 NEXON Korea. 비공식 팬 프로젝트·출처 표시, 권리자 요청 시 즉시 교체."
+          },
+          "attribution": "© NEXON Korea",
+          "notice": "권리자 요청 시 즉시 교체",
+          "checked_at": "2026-12-24"
+        },
         {
           "slot": "job_artwork",
           "kind": "character",
@@ -448,6 +600,25 @@
       },
       "assets": [
         {
+          "slot": "cover",
+          "kind": "cover",
+          "count": 1,
+          "storage": "local_webp",
+          "status": "fair_use_notice",
+          "file": "site/static/img/games/sts2.webp",
+          "source": {
+            "type": "official_site",
+            "page_url": "https://megacrit.com/",
+            "image_host": "megacrit.com",
+            "image_path": "/images/sts2_key_art_16x9.jpg",
+            "retrieved_at": "2026-12-24",
+            "note": "100-A: Slay the Spire 2 공식 키아트 16:9를 720x405 webp로 자체 서빙(핫링크 없음). 권리 Mega Crit Games. 비공식 팬 프로젝트·출처 표시, 권리자 요청 시 즉시 교체."
+          },
+          "attribution": "© Mega Crit Games",
+          "notice": "권리자 요청 시 즉시 교체",
+          "checked_at": "2026-12-24"
+        },
+        {
           "slot": "character_icon",
           "kind": "character",
           "count": 6,
@@ -478,6 +649,25 @@
         "note": "공개 팬 콘텐츠 가이드라인이 확인되지 않았고, 프레스 자산은 언론 보도 목적·비상업 한정이다. 근거 없음 = 사용하지 않음."
       },
       "assets": [
+        {
+          "slot": "cover",
+          "kind": "cover",
+          "count": 1,
+          "storage": "local_webp",
+          "status": "fair_use_notice",
+          "file": "site/static/img/games/arc-raiders.webp",
+          "source": {
+            "type": "official_site",
+            "page_url": "https://arcraiders.com/",
+            "image_host": "assets.arcraiders.com",
+            "image_path": "/static/social/arc-raiders-social.png",
+            "retrieved_at": "2026-12-24",
+            "note": "100-A: ARC Raiders 공식 사이트 대표 소셜 키아트를 720x405 webp로 자체 서빙(핫링크 없음). 권리 Embark Studios / NEXON. 비공식 팬 프로젝트·출처 표시, 권리자 요청 시 즉시 교체."
+          },
+          "attribution": "© Embark Studios / NEXON",
+          "notice": "권리자 요청 시 즉시 교체",
+          "checked_at": "2026-12-24"
+        },
         {
           "slot": "item_thumb",
           "kind": "item",
@@ -513,9 +703,20 @@
           "slot": "cover",
           "kind": "cover",
           "count": 1,
-          "storage": "local_self_made",
-          "status": "self_made",
-          "file": "site/static/img/games/ananta.webp"
+          "storage": "local_webp",
+          "status": "fair_use_notice",
+          "file": "site/static/img/games/ananta.webp",
+          "source": {
+            "type": "official_site",
+            "page_url": "https://www.anantagame.com/",
+            "image_host": "www.anantagame.com",
+            "image_path": "/pc/gw/20260809220138/assets/background_b30dd461.jpg",
+            "retrieved_at": "2026-12-24",
+            "note": "100-A: ANANTA 공식 사이트 메인 배경 키아트를 720x405 webp로 자체 서빙(핫링크 없음). 권리 NetEase / Naked Rain. 비공식 팬 프로젝트·출처 표시, 권리자 요청 시 즉시 교체."
+          },
+          "attribution": "© NetEase, Inc. / Naked Rain",
+          "notice": "권리자 요청 시 즉시 교체",
+          "checked_at": "2026-12-24"
         }
       ],
       "counts": { "targets": 0, "target_kind": "cover_only" }
@@ -537,7 +738,25 @@
         "note": "업무 013-A 조사 결과(2026-12-17). 근거 정리는 같은 보고서 §3."
       },
       "assets": [
-        { "slot": "cover", "kind": "cover", "count": 1, "storage": "local_self_made", "status": "self_made", "file": "site/static/img/games/palworld-mobile.webp" }
+        {
+          "slot": "cover",
+          "kind": "cover",
+          "count": 1,
+          "storage": "local_webp",
+          "status": "fair_use_notice",
+          "file": "site/static/img/games/palworld-mobile.webp",
+          "source": {
+            "type": "official_site",
+            "page_url": "https://palworldm.com/en",
+            "image_host": "wstatic-prod.palworldm.com",
+            "image_path": "/web/live/static/og/og.png",
+            "retrieved_at": "2026-12-24",
+            "note": "100-A: 팰월드 모바일 공식 사이트 대표 키아트를 720x405 webp로 자체 서빙(핫링크 없음). 권리 KRAFTON·Pocketpair. 비공식 팬 프로젝트·출처 표시, 권리자 요청 시 즉시 교체."
+          },
+          "attribution": "© KRAFTON, Inc. © Pocketpair, Inc.",
+          "notice": "권리자 요청 시 즉시 교체",
+          "checked_at": "2026-12-24"
+        }
       ],
       "counts": { "targets": 0, "target_kind": "cover_only" }
     },
@@ -558,7 +777,25 @@
         "note": "업무 013-A 조사 결과(2026-12-17)."
       },
       "assets": [
-        { "slot": "cover", "kind": "cover", "count": 1, "storage": "local_self_made", "status": "self_made", "file": "site/static/img/games/dednet.webp" }
+        {
+          "slot": "cover",
+          "kind": "cover",
+          "count": 1,
+          "storage": "local_webp",
+          "status": "fair_use_notice",
+          "file": "site/static/img/games/dednet.webp",
+          "source": {
+            "type": "official_site",
+            "page_url": "https://ded.net/en",
+            "image_host": "ded.net",
+            "image_path": "/static/images/metadata/og-image.jpg",
+            "retrieved_at": "2026-12-24",
+            "note": "100-A: PUBG: DED.NET 공식 사이트 대표 키아트를 720x405 webp로 자체 서빙(핫링크 없음). 권리 KRAFTON, Inc. 비공식 팬 프로젝트·출처 표시, 권리자 요청 시 즉시 교체."
+          },
+          "attribution": "© KRAFTON, Inc.",
+          "notice": "권리자 요청 시 즉시 교체",
+          "checked_at": "2026-12-24"
+        }
       ],
       "counts": { "targets": 0, "target_kind": "cover_only" }
     },
@@ -579,7 +816,25 @@
         "note": "광고가 붙은 사이트는 비상업 범위 밖. 업무 013-A 조사 결과(2026-12-17)."
       },
       "assets": [
-        { "slot": "cover", "kind": "cover", "count": 1, "storage": "local_self_made", "status": "self_made", "file": "site/static/img/games/gta-6.webp" }
+        {
+          "slot": "cover",
+          "kind": "cover",
+          "count": 1,
+          "storage": "local_webp",
+          "status": "fair_use_notice",
+          "file": "site/static/img/games/gta-6.webp",
+          "source": {
+            "type": "official_site",
+            "page_url": "https://www.rockstargames.com/VI",
+            "image_host": "www.rockstargames.com",
+            "image_path": "/VI/_next/static/media/meta.0t8ty~nlmxq2s.jpg",
+            "retrieved_at": "2026-12-24",
+            "note": "100-A: GTA VI 공식 Rockstar Games 사이트 대표 키아트(커버 모자이크·로고)를 720x405 webp로 자체 서빙(핫링크 없음). 권리 Take-Two Interactive / Rockstar Games. 비공식 팬 프로젝트·출처 표시, 권리자 요청 시 즉시 교체."
+          },
+          "attribution": "© Take-Two Interactive / Rockstar Games",
+          "notice": "권리자 요청 시 즉시 교체",
+          "checked_at": "2026-12-24"
+        }
       ],
       "counts": { "targets": 0, "target_kind": "cover_only" }
     },
