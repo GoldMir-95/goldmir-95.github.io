@@ -1,5 +1,11 @@
 # CHANGELOG — NEXA 릴리스 이력
 
+## 2026-12-23 · 098-C TFT 아이템·지표 겹침 수정 · 서브탭 UX 정리
+
+- `site/extra/tft/index.html`: 데스크톱 `.dk-items` `92px → 118px`·`<=1200px` 카드 전환으로 아이템 아이콘·`.dk-ct` 배지와 `평균 등수` 겹침 제거(실측 최소 간격 `10px`).
+- 4개 탭(`decks`/`items`/`aug`/`guide`)에 `data-sub` + `role="group"` 세그먼트 서브탭 도입(초기 높이 `3,438px`, `b073Jump`/`m1aJump`/딥링크 자동 전환).
+- 검증: build/check(오류 0·경고 0)/JS 전체/`verify_images` 오류 0/`verify_tft_items`/`verify_tft_m1a`/Playwright 7해상도(오버플로 0·겹침 0·서브탭 12/12) 통과. 전 사이트 10페이지 겹침 0건·장문 밀도 스캔 완료.
+
 ## 2026-12-23 · 095-B 통합 (094-A 쿠폰 3종 + 094-B 도구 3종)
 
 - PR #155(쿠폰 전용 페이지)·#156(도구 렌더러)을 최신 source 위에 통합. 겹침은 문서 3종뿐.

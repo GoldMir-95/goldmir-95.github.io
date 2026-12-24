@@ -1,5 +1,12 @@
 # HANDOFF.md — 다음 AI가 30초 안에 이어받는 문서
 
+## 2026-12-23 · 098-C TFT 아이템·지표 겹침 수정 + 4개 탭 서브탭 UX 정리
+
+기준 `41b784b` (`source`, PR `#162`·`#161` 배포본). 브랜치 `fix/098c-tft-overlap-ux-tabs` (PR은 `source` 대상 · 병합·배포 승인 대기).
+- **겹침 수정(`site/extra/tft/index.html`)**: 데스크톱 `.deck-head`/`.deck` 의 `.dk-items` 폭이 `92px`(실측 아이콘 3개+패딩+`.dk-ct` 배지 `~106px`)로 좁아 `평균 등수` 열과 겹치던 버그 해결 → `36px minmax(148px,1fr) 212px 118px minmax(154px,166px) 56px`, `gap: 10px`, `<=1200px` 는 2줄 카드 레이아웃으로 조기 전환.
+- **서브탭 UX 정리**: 기존 4개 상단 탭(`decks`/`items`/`aug`/`guide`)·ID·DOM 순서는 그대로 두고 `role="group"`+`aria-pressed`+`data-sub` CSS 토글(FOUC 0)로 세그먼트 서브탭 도입(`decks`: 티어표 / 덱 추천·피벗 / 성향·운영, `items`: 기존 `nav.m1a-nav` 4개 단일 보기, `aug`: 티어·덱별 추천 / 역찾기·실전 팁, `guide`: 입문·첫 판 흐름 / 실전 팁·실수·10분 루틴). `b073Jump`/`m1aJump`/`m1aApplyParams`/`m1aApplyHash`가 해당 서브탭을 자동 전환.
+- **검증**: `build --clean`·`check_build` 오류 0·경고 0(HTML 143)·`run_js_tests` 전체·`verify_images` 오류 0·`verify_tft_items`·`verify_tft_m1a`·`065b`·`066b`·`069b`·`071b`·`072b`·`073b`·`094b` 통과. (`087b` 1건 `#tab-aug`, `070b` 1건 `window.m1aJump`는 `41b784b` 기존 실패.) Playwright 7해상도(`1440`~`360px`) 오버플로 `0px`, 콘솔/페이지 오류 `0`, 데스크톱 3개 열 최소 간격 `10px`(겹침 0), 서브탭/점프 12/12 통과, `1280` 기본 높이 `3,438px`.
+
 ## 2026-12-23 · 095-B 통합 (094-A + 094-B)
 
 - 쿠폰 모듈 플래그(_coupon_pages_registered)는 모듈 소유 — 빌더가 먼저 세우면 등록이 빈 목록으로
