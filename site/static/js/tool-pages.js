@@ -497,6 +497,24 @@
              maxPulls: pulls, astrite: pulls * per };
   }
 
+
+  /* 110-B 결과 복사·공유·재방문 (순수 함수) */
+  function resultShareText(title, text, url) {
+    var lines = [];
+    if (title) lines.push(String(title).trim());
+    var body = String(text || "").replace(/\s+/g, " ").trim();
+    if (body) lines.push(body);
+    if (url) lines.push(String(url).split("#")[0]);
+    return lines.join("\n");
+  }
+  function recentToolsUpdate(list, entry, max) {
+    var out = [];
+    (Array.isArray(list) ? list : []).forEach(function (e) {
+      if (e && e.path && e.path !== entry.path) out.push({ path: e.path, title: e.title || e.path });
+    });
+    out.unshift({ path: entry.path, title: entry.title || entry.path });
+    return out.slice(0, max || 5);
+  }
   var api = {
     tftCombo: tftCombo, tftCraftable: tftCraftable, tftNear: tftNear, parseInv: parseInv,
     genshinMatch: genshinMatch, genshinPossible: genshinPossible,
@@ -510,7 +528,8 @@
     arcNumOf: arcNumOf, arcDps: arcDps, arcMagDmg: arcMagDmg, arcCompare: arcCompare,
     arcLoadout: arcLoadout, arcFilterWeapons: arcFilterWeapons,
     sts2FilterCards: sts2FilterCards, sts2DeckSummary: sts2DeckSummary,
-    starforceCalc: starforceCalc, conveneCalc: conveneCalc
+    starforceCalc: starforceCalc, conveneCalc: conveneCalc,
+    resultShareText: resultShareText, recentToolsUpdate: recentToolsUpdate
   };
   if (typeof window !== "undefined") window.NEXA_TOOL_PAGES = api;
   if (typeof document === "undefined" || !document.querySelector) return;
@@ -1458,6 +1477,71 @@
     });
     render(false);  }
 
+
+  /* 110-B: 결과 복사·공유 버튼 + 최근 본 도구 */
+  function initToolShare(root) {
+    var title = (document.querySelector("h1") || {}).textContent || document.title;
+    title = String(title).trim();
+    try {
+      var key = "nexa:recent-tools:v1";
+      var prev = JSON.parse(localStorage.getItem(key) || "[]");
+      var others = (Array.isArray(prev) ? prev : []).filter(function (e) {
+        return e && typeof e.path === "string" && /^\/(?!\/)/.test(e.path) &&
+          e.path !== location.pathname;
+      }).slice(0, 4);
+      localStorage.setItem(key, JSON.stringify(
+        recentToolsUpdate(prev, { path: location.pathname, title: title }, 5)));
+      if (others.length) {
+        var nav = document.createElement("nav");
+        nav.className = "tc-recent";
+        nav.setAttribute("aria-label", "최근 본 도구");
+        nav.innerHTML = '<span class="tc-recent-label">최근 본 도구</span>' + others.map(function (e) {
+          return '<a href="' + esc(e.path) + '">' + esc(e.title) + "</a>";
+        }).join("");
+        root.insertBefore(nav, root.firstChild);
+      }
+    } catch (e) { /* 저장 실패해도 도구는 동작 */ }
+    qsa(".tc-result", root).forEach(function (result) {
+      if (result.nextSibling && result.nextSibling.className === "tc-share-bar") return;
+      var bar = document.createElement("div");
+      bar.className = "tc-share-bar";
+      var copy = document.createElement("button");
+      copy.type = "button"; copy.className = "tc-btn"; copy.textContent = "결과 복사";
+      copy.addEventListener("click", function () {
+        var text = resultShareText(title, result.innerText || result.textContent, location.href);
+        function feedback(msg) {
+          copy.textContent = msg;
+          setTimeout(function () { copy.textContent = "결과 복사"; }, 1500);
+        }
+        function fallback() {
+          var ta = document.createElement("textarea");
+          ta.value = text; ta.setAttribute("readonly", "");
+          ta.style.position = "fixed"; ta.style.opacity = "0";
+          document.body.appendChild(ta); ta.select();
+          var ok = false;
+          try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+          document.body.removeChild(ta);
+          feedback(ok ? "복사됨" : "복사 실패 — 길게 눌러 복사");
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(
+            function () { feedback("복사됨"); }, fallback);
+        } else { fallback(); }
+      });
+      bar.appendChild(copy);
+      if (navigator.share) {
+        var share = document.createElement("button");
+        share.type = "button"; share.className = "tc-btn"; share.textContent = "공유";
+        share.addEventListener("click", function () {
+          navigator.share({ title: title,
+            text: resultShareText("", result.innerText || result.textContent, ""),
+            url: location.href.split("#")[0] }).catch(function () {});
+        });
+        bar.appendChild(share);
+      }
+      result.parentNode.insertBefore(bar, result.nextSibling);
+    });
+  }
   function init() {
     qsa("[data-tool-content]").forEach(function (root) {
       var kind = root.getAttribute("data-tool-content");
@@ -1475,6 +1559,7 @@
       else if (kind === "genshin-pity-calculator" || kind === "starrail-warp-calculator") initPity(root, kind);
       else if (kind === "maplestory-starforce-calculator") initStarforce(root);
       else if (kind === "wuwa-convene-calculator") initConvene(root);
+      initToolShare(root);
     });
   }
   if (document.readyState === "loading") {
