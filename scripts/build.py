@@ -614,7 +614,8 @@ def esc(value) -> str:
 TOOL_CONTENT_RENDERERS = ("tft-item-combiner", "genshin-reactions", "pokemon-type-chart",
                          "genshin-resin-calculator", "starrail-trailblaze-power-calculator",
                          "wuwa-waveplate-calculator", "pokemon-speed-calculator",
-                         "maplestory-boss-crystal-calculator", "lol-aram-augment-tier")
+                         "maplestory-boss-crystal-calculator", "lol-aram-augment-tier",
+                         "arc-raiders-weapon-loadout-tier", "sts2-card-character-tier")
 TOOL_CONTENT_RESERVED = ("redeem-codes",)
 
 
@@ -6013,6 +6014,8 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
         "pokemon-speed-calculator": ("097a-next-seo-data.md", "097A"),
         "maplestory-boss-crystal-calculator": ("099a-next-seo-data.md", "099A"),
         "lol-aram-augment-tier": ("099a-next-seo-data.md", "099A"),
+        "arc-raiders-weapon-loadout-tier": ("100a-next-seo-data.md", "100A"),
+        "sts2-card-character-tier": ("100a-next-seo-data.md", "100A"),
     }
 
     def _doc_source(self, tool: dict) -> tuple[dict, list]:
@@ -6116,6 +6119,16 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
                 # 증강·챔피언 점수는 허브 #lol-data, 예시·출처·FAQ 는 docs/099a 원본입니다.
                 doc_data, faq = self._doc_source(tool)
                 return tool_content.render_lol_aug(
+                    data, doc_data, faq, hub_href=hub_href, label=label)
+            if renderer == tool_content.ARC_RENDERER:
+                # 무기 수치는 허브 #arc-data, 플래너 옵션·예시·FAQ 는 docs/100a 원본입니다.
+                doc_data, faq = self._doc_source(tool)
+                return tool_content.render_arc(
+                    data, doc_data, faq, hub_href=hub_href, label=label)
+            if renderer == tool_content.STS2_RENDERER:
+                # 캐릭터·카드는 허브 #st-data, 버전·출처·FAQ 는 docs/100a 원본입니다.
+                doc_data, faq = self._doc_source(tool)
+                return tool_content.render_sts2(
                     data, doc_data, faq, hub_href=hub_href, label=label)
             return tool_content.render_pokemon(data, hub_href=hub_href, label=label)
         except tool_content.ToolContentError as exc:

@@ -148,7 +148,7 @@ class TestInterfaceAndCouponHook(unittest.TestCase):
         with self.assertRaises(SystemExit):
             self.site.resolve_tool_pages({"schema_version": 1, "tools": [raw]}, source="t")
 
-    def test_published_pages_render(self):  # 099-C: 도구 2종 추가로 9종
+    def test_published_pages_render(self):  # 101-B: 도구 2종 추가로 11종
         tools = {t["id"]: t for t in self.site.tool_pages_published()}
         self.assertEqual(set(tools), {"tft-item-combiner", "genshin-elemental-reactions",
                                       "pokemon-type-calculator", "genshin-resin-calculator",
@@ -156,7 +156,9 @@ class TestInterfaceAndCouponHook(unittest.TestCase):
                                       "wuwa-waveplate-calculator",
                                       "pokemon-speed-calculator",
                                       "maplestory-boss-crystal-calculator",
-                                      "lol-aram-augment-tier"})
+                                      "lol-aram-augment-tier",
+                                      "arc-raiders-weapon-loadout-tier",
+                                      "sts2-card-character-tier"})
         for tool in tools.values():
             html = self.site.render_tool_page(tool)
             self.assertIn(f'data-tool-content="{tool["content"]["renderer"]}"', html)

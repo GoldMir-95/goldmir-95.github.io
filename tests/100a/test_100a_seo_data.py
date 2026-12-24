@@ -18,7 +18,7 @@
      - 허브 더 풀 카드 2장(Arrow Stab·Twin Shot)이 공식 v0.115.0 공지 수치와 어긋남을 discrepancies 로 기록했는지
      - official:true 는 공식 호스트(steamcommunity.com·store.steampowered.com·megacrit.com)만
      - FAQ 6문항 · 확인일 2026-12-24
-  4) data/tool-pages.json 선언 초안 — 2건 draft·미반영(id·slug 기존 선언과 미충돌)·anchor 실존·설명 160자 이하
+  4) data/tool-pages.json 선언 초안 — 2건 draft 원본이 101-B에서 published 11종으로 반영(id·slug·anchor·설명 160자 이하)
   5) 로비 14종 공식 커버 — 720×405 WebP·레지스트리 출처 URL/확인일/권리자/상태(fair_use_notice 12 · lol/tft policy_conditional_pending_registration)
      및 codes·calendar·feed·my 4종 현행 유지(해시·레지스트리 커버 없음)
 """
@@ -170,7 +170,7 @@ def check_tool_decl(cid: str, decl: dict, data: dict, used_ids: set, used_slugs:
     tid, slug = decl.get("id", ""), decl.get("slug", "")
     check(f"{cid}: id·slug 형식", bool(re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", tid))
           and bool(re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", slug)))
-    check(f"{cid}: id·slug 미반영(기존 선언과 충돌 없음)", tid not in used_ids and slug not in used_slugs)
+    check(f"{cid}: id·slug 기존 선언과 충돌 없음", tid not in used_ids and slug not in used_slugs)
     used_ids.add(tid)
     used_slugs.add(slug)
     title = (decl.get("title") or {}).get("ko", "")
@@ -636,11 +636,16 @@ def main() -> int:
 
     check("선언: 초안 2건", isinstance(decl, list) and len(decl) == 2)
     existing = json.loads(TOOL_PAGES.read_text(encoding="utf-8")).get("tools", [])
-    check("선언: 실제 tool-pages.json 은 7종 이상 published (신규 2종 미반영)",
-          len(existing) >= 7 and all(t.get("status") == "published" for t in existing))
-    used_ids = {str(t.get("id")) for t in existing}
-    used_slugs = {str(t.get("slug")) for t in existing}
-    existing_titles = {str((t.get("title") or {}).get("ko", "")) for t in existing if isinstance(t.get("title"), dict)}
+    # 101-B: 초안 2종이 published 로 반영돼 전체 11종입니다.
+    check("선언: 실제 tool-pages.json 은 11종 published (101-B 반영)",
+          len(existing) >= 11 and all(t.get("status") == "published" for t in existing))
+    decl_ids = {str(d.get("id")) for d in decl}
+    check("선언: 후보 2종이 published 로 반영됨",
+          decl_ids <= {str(t.get("id")) for t in existing})
+    others = [t for t in existing if str(t.get("id")) not in decl_ids]
+    used_ids = {str(t.get("id")) for t in others}
+    used_slugs = {str(t.get("slug")) for t in others}
+    existing_titles = {str((t.get("title") or {}).get("ko", "")) for t in others if isinstance(t.get("title"), dict)}
     decl_titles: set = set()
     by_id = {d.get("id"): d for d in decl}
     check("선언: 후보 2종 id 포함",

@@ -1655,6 +1655,8 @@ _DOC_TOOL_SOURCES = {
     "pokemon-speed-calculator": ("097a-next-seo-data.md", "097A"),
     "maplestory-boss-crystal-calculator": ("099a-next-seo-data.md", "099A"),
     "lol-aram-augment-tier": ("099a-next-seo-data.md", "099A"),
+    "arc-raiders-weapon-loadout-tier": ("100a-next-seo-data.md", "100A"),
+    "sts2-card-character-tier": ("100a-next-seo-data.md", "100A"),
 }
 
 
@@ -1684,6 +1686,14 @@ def check_doc_tool_content(site: "builder.Site", tool: dict, rel: str, raw: str)
             block = (tool.get("content") or {}).get("source", {}).get("block") or "lol-data"
             ldata = tool_content.extract_json_block(hub_html, block, label)
             v = tool_content.validate_lol_aug(ldata, data, faq, label=label)
+        elif renderer == tool_content.ARC_RENDERER:
+            block = (tool.get("content") or {}).get("source", {}).get("block") or "arc-data"
+            adata = tool_content.extract_json_block(hub_html, block, label)
+            v = tool_content.validate_arc(adata, data, faq, label=label)
+        elif renderer == tool_content.STS2_RENDERER:
+            block = (tool.get("content") or {}).get("source", {}).get("block") or "st-data"
+            sdata = tool_content.extract_json_block(hub_html, block, label)
+            v = tool_content.validate_sts2(sdata, data, faq, label=label)
         else:
             block = (tool.get("content") or {}).get("source", {}).get("block") or "pkm-data"
             pkm = tool_content.extract_json_block(hub_html, block, label)
@@ -1695,6 +1705,9 @@ def check_doc_tool_content(site: "builder.Site", tool: dict, rel: str, raw: str)
         errors.append(f"{rel}: updated({tool['updated']})가 데이터 기준일({v['checked']})보다 과거입니다 (097-B/098-B)")
     if v["checked"] not in raw:
         errors.append(f"{rel}: 데이터 기준일 {v['checked']} 표기 없음 (097-B/098-B)")
+    for meta_html in re.findall(r'<p class="tc-meta">(.*?)</p>', raw, re.S):
+        if re.search(r"\{\s*'[^']+'\s*:", meta_html) or "{'" in meta_html:
+            errors.append(f"{rel}: .tc-meta 에 Python dict 원문이 노출됨 (101-B)")
     if renderer == tool_content.SPEED_RENDERER:
         counts = (("data-tc-speed-row", len(v["mons"])),
                   ("data-tc-ref-row", len(v["reference"])))
@@ -1704,6 +1717,14 @@ def check_doc_tool_content(site: "builder.Site", tool: dict, rel: str, raw: str)
     elif renderer == tool_content.LOL_AUG_RENDERER:
         counts = (("data-tc-aug-row", len(v["augments"])),
                   ("data-tc-example-row", len(v["examples"])))
+    elif renderer == tool_content.ARC_RENDERER:
+        counts = (("data-tc-weapon-row", len(v["weapons"])),
+                  ("data-tc-example-row", len(v["compare_examples"])),
+                  ("data-tc-plan-row", len(v["planner_examples"])))
+    elif renderer == tool_content.STS2_RENDERER:
+        counts = (("data-tc-char-row", len(v["all_chars"])),
+                  ("data-tc-card-row", len(v["cards"])),
+                  ("data-tc-arche-row", v["arche_count"]))
     else:
         counts = (("data-tc-example-row", len(v["examples"])),
                   ("data-tc-band-row", 6))
@@ -1766,6 +1787,14 @@ def check_doc_tool_content(site: "builder.Site", tool: dict, rel: str, raw: str)
     elif tool["id"] == "lol-aram-augment-tier":
         needles = ['id="lol-data"', "augments", "augScores", "gradeOf"]
         raw_needles = ["보석 건틀릿 96점 · 양손잡이 96점 공동 1위", "실경기 승률이 아닙니다", "공식", "참고"]
+    elif tool["id"] == "arc-raiders-weapon-loadout-tier":
+        needles = ['id="arc-data"', "dpsOf", "magDmgOf", "cmpWinner", "AUGS", "SHIELDS"]
+        raw_needles = ["Torrente 이론 DPS 106.7", "Bobcat 100.0", "Anvil",
+                       "탄약 120발 무게 6.0", "공식", "참고"]
+    elif tool["id"] == "sts2-card-character-tier":
+        needles = ['id="st-data"', "selectChar", "renderCards", "renderBuilder"]
+        raw_needles = ["아이언클래드", "Demon Form", "더 풀", "베타",
+                       "v0.111.1", "v0.115.0", "공식", "참고"]
     else:
         needles = ['id="pkm-data"', "s[5]", "speedRank"]
         garchomp = v["by_ko"].get("한카리아스") or {}

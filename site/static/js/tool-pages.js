@@ -306,6 +306,156 @@
     return out;
   }
 
+  /* ------------------------------------------- 101-B ARC·STS2 */
+  function arcNumOf(value) {
+    var m = /[0-9]+(?:\.[0-9]+)?/.exec(String(value == null ? "" : value));
+    return m ? parseFloat(m[0]) : null;
+  }
+  function arcDps(w) {
+    var dmg = arcNumOf(w && w.dmg), rpm = arcNumOf(w && w.rpm);
+    if (dmg === null || rpm === null) return null;
+    return Math.round(dmg * rpm / 60 * 10) / 10;
+  }
+  function arcMagDmg(w) {
+    var dmg = arcNumOf(w && w.dmg), mag = arcNumOf(w && w.mag);
+    if (dmg === null || mag === null) return null;
+    return Math.round(dmg * mag * 10) / 10;
+  }
+  function arcMetric(w, metric) {
+    if (metric === "dps") return arcDps(w);
+    if (metric === "magdmg") return arcMagDmg(w);
+    if (metric === "range") return typeof w.range === "number" ? w.range : null;
+    if (metric === "dmg") return arcNumOf(w.dmg);
+    return null;
+  }
+  function arcConditional(w, metric) {
+    var fields = { dps: ["dmg", "rpm"], magdmg: ["dmg", "mag"], dmg: ["dmg"], range: [] }[metric] || [];
+    return fields.some(function (f) { return String(w[f] || "").indexOf("(") >= 0; });
+  }
+  function arcCompare(picked, metric, weaponMap) {
+    var names = (Array.isArray(picked) ? picked : []).filter(Boolean);
+    if (names.length < 2) return { state: "lt2", winner: null, diff: null, values: {} };
+    var a = names[0], b = names[1];
+    var wa = weaponMap[a], wb = weaponMap[b];
+    if (!wa || !wb) return { state: "missing", winner: null, diff: null, values: {} };
+    var values = {};
+    values[a] = arcMetric(wa, metric);
+    values[b] = arcMetric(wb, metric);
+    if (arcConditional(wa, metric) || arcConditional(wb, metric)) {
+      return { state: "conditional", winner: null, diff: null, values: values };
+    }
+    if (values[a] === null || values[b] === null) {
+      return { state: "missing", winner: null, diff: null, values: values };
+    }
+    if (values[a] === values[b]) return { state: "tie", winner: null, diff: 0, values: values };
+    return {
+      state: "ok", winner: values[a] > values[b] ? a : b,
+      diff: Math.round(Math.abs(values[a] - values[b]) * 10) / 10, values: values
+    };
+  }
+  function arcLoadout(planner, weaponMap, augId, shieldId, w1, w2, ammoCount) {
+    var aug = null, shield = null;
+    (planner.augments || []).forEach(function (x) { if (x.id === augId) aug = x; });
+    (planner.shields || []).forEach(function (x) { if (x.id === shieldId) shield = x; });
+    var primary = weaponMap[w1], secondary = weaponMap[w2] || null;
+    if (!aug || !shield || !primary) return { state: "missing" };
+    var count = clampInt(ammoCount, 0, 100000);
+    var ammo = (planner.ammo || {})[primary.ammo] || {};
+    var weight = Math.round(count * (Number(ammo.w) || 0) * 100) / 100;
+    var stacks = ammo.stack && count ? Math.ceil(count / ammo.stack) : 0;
+    var compatible = (aug.shields || []).indexOf(shieldId) >= 0;
+    var warn = !compatible ? "incompatible"
+      : (aug.limit && weight > aug.limit * 0.7 ? "weight" : "none");
+    return {
+      state: "ok", aug: aug, shield: shield, primary: primary, secondary: secondary,
+      ammo: count, ammoInfo: ammo, limit: aug.limit, slots: aug.slots,
+      weight: weight, stacks: stacks, compatible: compatible, warn: warn,
+      secondaryAmmoDiffers: !!secondary && secondary.ammo !== primary.ammo
+    };
+  }
+  var ARC_TIER_RANK = { S: 0, A: 1, B: 2, C: 3, "✗": 4 };
+  function arcFilterWeapons(weapons, opts) {
+    var o = opts || {};
+    var q = String(o.q || "").trim().toLowerCase();
+    var out = (Array.isArray(weapons) ? weapons : []).filter(function (w) {
+      if (o.cls && o.cls !== "전체" && w.cls !== o.cls) return false;
+      if (o.ammo && o.ammo !== "전체" && w.ammo !== o.ammo) return false;
+      if (o.pvp && o.pvp !== "전체" && w.pvp !== o.pvp) return false;
+      if (o.pve && o.pve !== "전체" && w.pve !== o.pve) return false;
+      if (q) {
+        var hay = [w.n, w.cls, w.ammo, w.ammoLabel, w.rar].join(" ").toLowerCase();
+        if (hay.indexOf(q) < 0) return false;
+      }
+      return true;
+    }).slice();
+    function byName(a, b) { return String(a.n || "").localeCompare(String(b.n || ""), "ko"); }
+    out.sort(function (a, b) {
+      if (o.sort === "name") return byName(a, b);
+      if (o.sort === "pvp" || o.sort === "pve") {
+        var ra = ARC_TIER_RANK[a[o.sort]] != null ? ARC_TIER_RANK[a[o.sort]] : 9;
+        var rb = ARC_TIER_RANK[b[o.sort]] != null ? ARC_TIER_RANK[b[o.sort]] : 9;
+        if (ra !== rb) return ra - rb;
+        if ((arcDps(b) || 0) !== (arcDps(a) || 0)) return (arcDps(b) || 0) - (arcDps(a) || 0);
+      } else if (o.sort === "range") {
+        var va = typeof a.range === "number" ? a.range : -1;
+        var vb = typeof b.range === "number" ? b.range : -1;
+        if (vb !== va) return vb - va;
+      } else if (o.sort === "magdmg") {
+        if ((arcMagDmg(b) || 0) !== (arcMagDmg(a) || 0)) return (arcMagDmg(b) || 0) - (arcMagDmg(a) || 0);
+      } else if ((arcDps(b) || 0) !== (arcDps(a) || 0)) {
+        return (arcDps(b) || 0) - (arcDps(a) || 0);
+      }
+      return byName(a, b);
+    });
+    return out;
+  }
+  var STS2_TIER_RANK = { S: 0, A: 1, B: 2, "-": 3 };
+  function sts2FilterCards(cards, opts) {
+    var o = opts || {};
+    var q = String(o.q || "").trim().toLowerCase();
+    var out = (Array.isArray(cards) ? cards : []).filter(function (c) {
+      if (o.char && o.char !== "전체" && c.char !== o.char) return false;
+      if (o.tier && o.tier !== "전체" && c.t !== o.tier) return false;
+      if (o.kind && o.kind !== "전체" && c.k !== o.kind) return false;
+      if (o.cost && o.cost !== "전체" && String(c.c) !== String(o.cost)) return false;
+      if (q) {
+        var hay = [c.n, c.charKo, c.k, c.r, c.d].join(" ").toLowerCase();
+        if (hay.indexOf(q) < 0) return false;
+      }
+      return true;
+    }).slice();
+    out.sort(function (a, b) {
+      if (o.sort === "name") return String(a.n || "").localeCompare(String(b.n || ""), "ko");
+      if (o.sort === "cost") {
+        var ca = arcNumOf(a.c), cb = arcNumOf(b.c);
+        ca = ca === null ? 99 : ca; cb = cb === null ? 99 : cb;
+        if (ca !== cb) return ca - cb;
+      }
+      var ra = STS2_TIER_RANK[a.t] != null ? STS2_TIER_RANK[a.t] : 9;
+      var rb = STS2_TIER_RANK[b.t] != null ? STS2_TIER_RANK[b.t] : 9;
+      if (ra !== rb) return ra - rb;
+      var byChar = String(a.charKo || "").localeCompare(String(b.charKo || ""), "ko");
+      if (byChar) return byChar;
+      return String(a.n || "").localeCompare(String(b.n || ""), "ko");
+    });
+    return out;
+  }
+  function sts2DeckSummary(char, cards, archeId) {
+    if (!char) return { state: "missing" };
+    var archeList = char.arche || [];
+    var arche = null;
+    archeList.forEach(function (a) { if (a.id === archeId) arche = a; });
+    if (!arche) arche = archeList[0] || null;
+    var mine = (Array.isArray(cards) ? cards : []).filter(function (c) { return c.char === char.id; });
+    var tierCounts = { S: 0, A: 0, B: 0, "-": 0 };
+    mine.forEach(function (c) { if (tierCounts[c.t] != null) tierCounts[c.t] += 1; });
+    return {
+      state: "ok", char: char, arche: arche,
+      sCards: mine.filter(function (c) { return c.t === "S"; }).map(function (c) { return c.n; }),
+      tierCounts: tierCounts, cardCount: mine.length
+    };
+  }
+
   var api = {
     tftCombo: tftCombo, tftCraftable: tftCraftable, tftNear: tftNear, parseInv: parseInv,
     genshinMatch: genshinMatch, genshinPossible: genshinPossible,
@@ -315,7 +465,10 @@
     waveplateCalc: waveplateCalc, pokemonSpeed: pokemonSpeed,
     pokemonSpeedRank: pokemonSpeedRank, spRemaining: spRemaining,
     formatMeso: formatMeso, mapleBossDivisor: mapleBossDivisor, mapleComputeBoss: mapleComputeBoss,
-    lolGradeOf: lolGradeOf, lolCompare3Pick: lolCompare3Pick, lolFilterAugments: lolFilterAugments
+    lolGradeOf: lolGradeOf, lolCompare3Pick: lolCompare3Pick, lolFilterAugments: lolFilterAugments,
+    arcNumOf: arcNumOf, arcDps: arcDps, arcMagDmg: arcMagDmg, arcCompare: arcCompare,
+    arcLoadout: arcLoadout, arcFilterWeapons: arcFilterWeapons,
+    sts2FilterCards: sts2FilterCards, sts2DeckSummary: sts2DeckSummary
   };
   if (typeof window !== "undefined") window.NEXA_TOOL_PAGES = api;
   if (typeof document === "undefined" || !document.querySelector) return;
@@ -976,6 +1129,189 @@
     renderTable();
   }
 
+  /* ------------------------------------------- 101-B ARC 화면 */
+  function fmt1(v) { return v == null ? "—" : Number(v).toFixed(1); }
+  function initArc(root) {
+    var data = readJson("arc-weapon-data");
+    if (!data || !Array.isArray(data.weapons)) return;
+    var weaponMap = {};
+    data.weapons.forEach(function (w) { weaponMap[w.n] = w; });
+    var cmpSels = [0, 1].map(function (i) { return qs('[data-tc-arc-cmp="' + i + '"]', root); });
+    var metricSel = qs("[data-tc-arc-metric]", root);
+    var cmpResult = qs("[data-tc-arc-cmp-result]", root);
+    var metricLabels = { dps: "이론 DPS", magdmg: "한 탄창 피해", range: "사거리", dmg: "피해" };
+    function renderCompare() {
+      if (!cmpResult || !cmpSels[0] || !cmpSels[1]) return;
+      var names = cmpSels.map(function (el) { return el.value; });
+      var metric = metricSel ? metricSel.value : "dps";
+      var res = arcCompare(names, metric, weaponMap);
+      var head;
+      if (res.state === "ok") {
+        head = names[0] + " " + metricLabels[metric] + " " + fmt1(res.values[names[0]]) +
+          " · " + names[1] + " " + fmt1(res.values[names[1]]) +
+          " — " + res.winner + " +" + fmt1(res.diff);
+      } else if (res.state === "conditional") {
+        head = "조건부 수치가 섞여 우열을 단정하지 않습니다 (" + names.join(" vs ") + ")";
+      } else if (res.state === "tie") {
+        head = names.join(" · ") + " " + metricLabels[metric] + " 동률 " + fmt1(res.values[names[0]]);
+      } else if (res.state === "missing") {
+        head = "비교할 수치가 없는 무기입니다 (" + names.join(" vs ") + ")";
+      } else {
+        head = "무기 2정을 선택하세요";
+      }
+      cmpResult.innerHTML = '<p class="tc-answer"><strong>' + esc(head) + "</strong></p>" +
+        '<p class="tc-note">이론값은 전탄 명중·재장전 제외 기준입니다.</p>';
+    }
+    var qInput = qs("[data-tc-arc-q]", root);
+    var clsSel = qs("[data-tc-arc-cls]", root);
+    var ammoSel = qs("[data-tc-arc-ammo]", root);
+    var pvpSel = qs("[data-tc-arc-pvp]", root);
+    var pveSel = qs("[data-tc-arc-pve]", root);
+    var sortSel = qs("[data-tc-arc-sort]", root);
+    var rowsBody = qs("[data-tc-arc-rows]", root);
+    var countEl = qs("[data-tc-arc-count]", root);
+    function tierBadge(t) {
+      return '<span class="tc-badge" data-tier="' + esc(t) + '">' + esc(t) + "</span>";
+    }
+    function renderTable() {
+      if (!rowsBody) return;
+      var filtered = arcFilterWeapons(data.weapons, {
+        q: qInput ? qInput.value : "", cls: clsSel ? clsSel.value : "전체",
+        ammo: ammoSel ? ammoSel.value : "전체", pvp: pvpSel ? pvpSel.value : "전체",
+        pve: pveSel ? pveSel.value : "전체", sort: sortSel ? sortSel.value : "dps"
+      });
+      if (countEl) countEl.textContent = filtered.length + "종 표시";
+      if (!filtered.length) {
+        rowsBody.innerHTML = '<tr><td colspan="12">조건에 맞는 무기가 없습니다.</td></tr>';
+        return;
+      }
+      rowsBody.innerHTML = filtered.map(function (w) {
+        return '<tr data-tc-weapon-row="' + esc(w.n) + '"><th scope="row">' + esc(w.n) + "</th>" +
+          "<td>" + esc(w.cls) + "</td>" +
+          "<td>" + esc(w.ammoLabel) + " <small>관통 " + esc(w.pen) + "</small></td>" +
+          "<td>" + esc(w.rar) + "</td><td>" + tierBadge(w.pvp) + "</td><td>" + tierBadge(w.pve) + "</td>" +
+          '<td class="tc-num">' + esc(w.dmg) + '</td><td class="tc-num">' + esc(w.rpm) + "</td>" +
+          '<td class="tc-num">' + esc(w.mag) + '</td><td class="tc-num">' + fmt1(arcDps(w)) + "</td>" +
+          '<td class="tc-num">' + fmt1(arcMagDmg(w)) + '</td><td class="tc-num">' + fmt1(w.range) + "</td></tr>";
+      }).join("");
+    }
+    var augSel = qs("[data-tc-arc-aug]", root);
+    var shieldSel = qs("[data-tc-arc-shield]", root);
+    var w1Sel = qs("[data-tc-arc-w1]", root);
+    var w2Sel = qs("[data-tc-arc-w2]", root);
+    var ammoInput = qs("[data-tc-arc-ammo-count]", root);
+    var planResult = qs("[data-tc-arc-plan-result]", root);
+    function renderPlan() {
+      if (!planResult || !augSel || !shieldSel || !w1Sel) return;
+      var res = arcLoadout(data.planner, weaponMap, augSel.value, shieldSel.value,
+        w1Sel.value, w2Sel ? w2Sel.value : "", ammoInput ? ammoInput.value : 0);
+      if (res.state !== "ok") {
+        planResult.innerHTML = '<p class="tc-answer"><strong>로드아웃을 계산할 수 없습니다</strong></p>';
+        return;
+      }
+      var warnText = res.warn === "incompatible"
+        ? "방패 호환 오류 — " + res.aug.n + "은(는) " + res.shield.n + "와 맞지 않습니다."
+        : res.warn === "weight"
+          ? "무게 경고 — 탄약만으로 한도의 70%를 넘습니다."
+          : "방패 호환 정상 · 경고 없음.";
+      var subText = res.secondaryAmmoDiffers
+        ? "보조무기 " + res.secondary.n + "는 탄약 종류가 달라 별도 탄약이 필요합니다(무게 미포함)."
+        : "보조무기와 탄약 종류가 같습니다(보조무기 탄약 무게는 미포함).";
+      planResult.innerHTML =
+        '<p class="tc-answer"><strong>' + esc(res.primary.n) + " 탄약 " + res.ammo +
+        "발 무게 " + fmt1(res.weight) + " · 중량 한도 " + esc(res.limit) +
+        " · " + res.stacks + "스택</strong></p>" +
+        "<p>" + esc(warnText) + " " + esc(subText) + "</p>";
+    }
+    cmpSels.concat([metricSel]).forEach(function (el) {
+      if (el) el.addEventListener("change", renderCompare);
+    });
+    [qInput, clsSel, ammoSel, pvpSel, pveSel, sortSel].forEach(function (el) {
+      if (!el) return;
+      el.addEventListener("input", renderTable);
+      el.addEventListener("change", renderTable);
+      if (el === qInput) el.addEventListener("search", renderTable);
+    });
+    [augSel, shieldSel, w1Sel, w2Sel, ammoInput].forEach(function (el) {
+      if (!el) return;
+      el.addEventListener("input", renderPlan);
+      el.addEventListener("change", renderPlan);
+    });
+    renderCompare();
+    renderTable();
+    renderPlan();
+  }
+
+  /* ------------------------------------------- 101-B STS2 화면 */
+  function initSts2(root) {
+    var data = readJson("sts2-card-data");
+    if (!data || !Array.isArray(data.cards) || !Array.isArray(data.characters)) return;
+    var charMap = {};
+    data.characters.forEach(function (c) { charMap[c.id] = c; });
+    var deckCharSel = qs("[data-tc-sts2-deck-char]", root);
+    var deckArcheSel = qs("[data-tc-sts2-deck-arche]", root);
+    var deckResult = qs("[data-tc-sts2-deck-result]", root);
+    function renderDeck() {
+      if (!deckResult || !deckCharSel) return;
+      var char = charMap[deckCharSel.value] || data.characters[0];
+      if (deckArcheSel && deckArcheSel.getAttribute("data-char") !== char.id) {
+        deckArcheSel.innerHTML = (char.arche || []).map(function (a) {
+          return '<option value="' + esc(a.id) + '">' + esc(a.name) + "</option>";
+        }).join("");
+        deckArcheSel.setAttribute("data-char", char.id);
+      }
+      var res = sts2DeckSummary(char, data.cards, deckArcheSel ? deckArcheSel.value : "");
+      var arche = res.arche || {};
+      var sText = res.sCards.length ? res.sCards.join(" · ") : "미평가(베타)";
+      deckResult.innerHTML =
+        '<p class="tc-answer"><strong>' + esc(char.ko) + " · " + esc(arche.name || "") +
+        " — " + esc(arche.win || "") + "</strong></p>" +
+        "<p>S티어 카드: " + esc(sText) + ". 핵심 카드 " +
+        esc((arche.core || []).join(" · ")) + ".</p>" +
+        "<p>" + esc(arche.tip || "") + "</p>";
+    }
+    var qInput = qs("[data-tc-sts2-q]", root);
+    var charSel = qs("[data-tc-sts2-char]", root);
+    var tierSel = qs("[data-tc-sts2-tier]", root);
+    var kindSel = qs("[data-tc-sts2-kind]", root);
+    var costSel = qs("[data-tc-sts2-cost]", root);
+    var sortSel = qs("[data-tc-sts2-sort]", root);
+    var rowsBody = qs("[data-tc-sts2-rows]", root);
+    var countEl = qs("[data-tc-sts2-count]", root);
+    function renderTable() {
+      if (!rowsBody) return;
+      var filtered = sts2FilterCards(data.cards, {
+        q: qInput ? qInput.value : "", char: charSel ? charSel.value : "전체",
+        tier: tierSel ? tierSel.value : "전체", kind: kindSel ? kindSel.value : "전체",
+        cost: costSel ? costSel.value : "전체", sort: sortSel ? sortSel.value : "tier"
+      });
+      if (countEl) countEl.textContent = filtered.length + "항목 표시";
+      if (!filtered.length) {
+        rowsBody.innerHTML = '<tr><td colspan="7">조건에 맞는 카드가 없습니다.</td></tr>';
+        return;
+      }
+      rowsBody.innerHTML = filtered.map(function (c) {
+        var tierLabel = c.t === "-" ? "미평가" : c.t;
+        return '<tr data-tc-card-row="' + esc(c.n) + '"><th scope="row">' + esc(c.n) + "</th>" +
+          "<td>" + esc(c.charKo) + (c.beta ? " (베타)" : "") + "</td>" +
+          '<td><span class="tc-badge" data-tier="' + esc(c.t) + '">' + esc(tierLabel) + "</span></td>" +
+          '<td class="tc-num">' + esc(c.c) + "</td><td>" + esc(c.k) + "</td><td>" + esc(c.r) + "</td>" +
+          "<td>" + esc(c.d) + "</td></tr>";
+      }).join("");
+    }
+    [deckCharSel, deckArcheSel].forEach(function (el) {
+      if (el) el.addEventListener("change", renderDeck);
+    });
+    [qInput, charSel, tierSel, kindSel, costSel, sortSel].forEach(function (el) {
+      if (!el) return;
+      el.addEventListener("input", renderTable);
+      el.addEventListener("change", renderTable);
+      if (el === qInput) el.addEventListener("search", renderTable);
+    });
+    renderDeck();
+    renderTable();
+  }
+
   function init() {
     qsa("[data-tool-content]").forEach(function (root) {
       var kind = root.getAttribute("data-tool-content");
@@ -988,6 +1324,8 @@
       else if (kind === "pokemon-speed-calculator") initPokemonSpeed(root);
       else if (kind === "maplestory-boss-crystal-calculator") initMapleBoss(root);
       else if (kind === "lol-aram-augment-tier") initLolAug(root);
+      else if (kind === "arc-raiders-weapon-loadout-tier") initArc(root);
+      else if (kind === "sts2-card-character-tier") initSts2(root);
     });
   }
   if (document.readyState === "loading") {

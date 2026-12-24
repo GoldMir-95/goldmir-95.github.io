@@ -567,8 +567,12 @@ SPEED_RENDERER = "pokemon-speed-calculator"
 # 099-C: 메이플 결정석·LoL 증바람 증강도 허브 JSON(#maple-data/#lol-data) SSOT + docs/099a FAQ·출처.
 MAPLE_BOSS_RENDERER = "maplestory-boss-crystal-calculator"
 LOL_AUG_RENDERER = "lol-aram-augment-tier"
+# 101-B: ARC 무기·로드아웃 / STS2 카드·캐릭터도 허브 SSOT + docs/100a 마커 원본입니다.
+ARC_RENDERER = "arc-raiders-weapon-loadout-tier"
+STS2_RENDERER = "sts2-card-character-tier"
 DOC_FAQ_RENDERERS = STAMINA_RENDERERS + (
-    WAVEPLATE_RENDERER, SPEED_RENDERER, MAPLE_BOSS_RENDERER, LOL_AUG_RENDERER
+    WAVEPLATE_RENDERER, SPEED_RENDERER, MAPLE_BOSS_RENDERER, LOL_AUG_RENDERER,
+    ARC_RENDERER, STS2_RENDERER
 )
 
 
@@ -1592,3 +1596,622 @@ def render_lol_aug(lol_data: dict, doc_data: dict, faq: list, *,
   {embed_json("lol-aug-data", payload)}
 </section>"""
 
+
+
+# ------------------------------------------------- 101-B ARC·STS2 도구
+# 허브 JSON(#arc-data/#st-data)이 SSOT, docs/100a 마커가 규칙·예시·FAQ·출처 원본입니다.
+# 수치를 이 모듈에 다시 적지 않고, 예시는 원본 재계산과 대조해 검증합니다.
+
+import math as _math
+
+
+def _doc_faq_check(faq: list, label: str) -> None:
+    _need(isinstance(faq, list) and len(faq) >= 5, f"{label}: FAQ 5문항 이상이 필요합니다.")
+    for i, item in enumerate(faq):
+        _need(isinstance(item, dict) and item.get("q") and item.get("a"),
+              f"{label}: faq[{i}] q/a 누락")
+
+
+def arc_num_of(value):
+    m = re.search(r"[0-9]+(?:\.[0-9]+)?", str(value if value is not None else ""))
+    return float(m.group(0)) if m else None
+
+
+def arc_dps(w: dict):
+    dmg, rpm = arc_num_of(w.get("dmg")), arc_num_of(w.get("rpm"))
+    if dmg is None or rpm is None:
+        return None
+    return round(dmg * rpm / 60 * 10) / 10
+
+
+def arc_mag_dmg(w: dict):
+    dmg, mag = arc_num_of(w.get("dmg")), arc_num_of(w.get("mag"))
+    if dmg is None or mag is None:
+        return None
+    return round(dmg * mag * 10) / 10
+
+
+def _arc_metric(w: dict, metric: str):
+    if metric == "dps":
+        return arc_dps(w)
+    if metric == "magdmg":
+        return arc_mag_dmg(w)
+    if metric == "range":
+        v = w.get("range")
+        return float(v) if isinstance(v, (int, float)) else None
+    if metric == "dmg":
+        return arc_num_of(w.get("dmg"))
+    return None
+
+
+def _arc_conditional(w: dict, metric: str) -> bool:
+    fields = {"dps": ("dmg", "rpm"), "magdmg": ("dmg", "mag"),
+              "dmg": ("dmg",), "range": ()}.get(metric, ())
+    return any("(" in str(w.get(f) or "") for f in fields)
+
+
+def arc_compare(picked: list, metric: str, weapon_map: dict) -> dict:
+    """허브 cmpWinner() 규칙: 2정 미만 lt2 · 괄호 조건부 conditional · 결측 missing · 동률 tie."""
+    names = [n for n in (picked or []) if n]
+    if len(names) < 2:
+        return {"state": "lt2", "winner": None, "diff": None, "values": {}}
+    a, b = names[0], names[1]
+    wa, wb = weapon_map.get(a), weapon_map.get(b)
+    if not wa or not wb:
+        return {"state": "missing", "winner": None, "diff": None, "values": {}}
+    values = {a: _arc_metric(wa, metric), b: _arc_metric(wb, metric)}
+    if _arc_conditional(wa, metric) or _arc_conditional(wb, metric):
+        return {"state": "conditional", "winner": None, "diff": None, "values": values}
+    if values[a] is None or values[b] is None:
+        return {"state": "missing", "winner": None, "diff": None, "values": values}
+    if values[a] == values[b]:
+        return {"state": "tie", "winner": None, "diff": 0.0, "values": values}
+    winner = a if values[a] > values[b] else b
+    return {"state": "ok", "winner": winner,
+            "diff": round(abs(values[a] - values[b]) * 10) / 10, "values": values}
+
+
+def arc_loadout(planner: dict, weapon_map: dict, aug_id: str, shield_id: str,
+                w1: str, w2: str, ammo_count) -> dict:
+    augs = {a["id"]: a for a in planner.get("augments") or []}
+    shields = {s["id"]: s for s in planner.get("shields") or []}
+    ammo_map = planner.get("ammo") or {}
+    aug, shield = augs.get(aug_id), shields.get(shield_id)
+    primary, secondary = weapon_map.get(w1), weapon_map.get(w2)
+    if not aug or not shield or not primary:
+        return {"state": "missing"}
+    try:
+        count = max(0, min(100000, int(ammo_count)))
+    except (TypeError, ValueError):
+        count = 0
+    ammo = ammo_map.get(primary.get("ammo")) or {}
+    weight = round(count * float(ammo.get("w") or 0) * 100) / 100
+    stack = int(ammo.get("stack") or 0)
+    stacks = _math.ceil(count / stack) if stack and count else 0
+    compatible = shield_id in (aug.get("shields") or [])
+    limit = float(aug.get("limit") or 0)
+    warn = "incompatible" if not compatible else (
+        "weight" if limit and weight > limit * 0.7 else "none")
+    return {
+        "state": "ok", "aug": aug, "shield": shield, "primary": primary,
+        "secondary": secondary, "ammo": count, "ammo_info": ammo,
+        "limit": aug.get("limit"), "slots": aug.get("slots"),
+        "weight": weight, "stacks": stacks, "compatible": compatible,
+        "warn": warn,
+        "secondary_ammo_differs": bool(secondary)
+        and secondary.get("ammo") != primary.get("ammo"),
+    }
+
+
+_ARC_TIER_RANK = {"S": 0, "A": 1, "B": 2, "C": 3, "✗": 4}
+
+
+def arc_filter_weapons(weapons: list, *, q: str = "", cls: str = "",
+                       ammo: str = "", pvp: str = "", pve: str = "",
+                       sort: str = "dps") -> list:
+    query = str(q or "").strip().lower()
+    out = []
+    for w in weapons or []:
+        if cls and cls != "전체" and w.get("cls") != cls:
+            continue
+        if ammo and ammo != "전체" and w.get("ammo") != ammo:
+            continue
+        if pvp and pvp != "전체" and w.get("pvp") != pvp:
+            continue
+        if pve and pve != "전체" and w.get("pve") != pve:
+            continue
+        if query:
+            hay = " ".join(str(w.get(k) or "") for k in ("n", "cls", "ammo", "rar")).lower()
+            if query not in hay:
+                continue
+        out.append(w)
+    if sort == "name":
+        out.sort(key=lambda w: str(w.get("n") or ""))
+    elif sort in ("pvp", "pve"):
+        out.sort(key=lambda w: (_ARC_TIER_RANK.get(w.get(sort), 9),
+                                -(arc_dps(w) or 0), str(w.get("n") or "")))
+    elif sort == "range":
+        out.sort(key=lambda w: (-(w["range"] if isinstance(w.get("range"), (int, float)) else -1),
+                                str(w.get("n") or "")))
+    elif sort == "magdmg":
+        out.sort(key=lambda w: (-(arc_mag_dmg(w) or 0), str(w.get("n") or "")))
+    else:
+        out.sort(key=lambda w: (-(arc_dps(w) or 0), str(w.get("n") or "")))
+    return out
+
+
+def validate_arc(arc_data: dict, doc_data: dict, faq: list, *, label: str) -> dict:
+    _need(doc_data.get("id") == ARC_RENDERER,
+          f"{label}: 데이터 id 가 {ARC_RENDERER} 가 아닙니다.")
+    checked = str(doc_data.get("checked_at") or "")
+    _need(bool(re.fullmatch(r"\d{4}-\d{2}-\d{2}", checked)),
+          f"{label}: checked_at(YYYY-MM-DD)이 필요합니다.")
+    weapons = arc_data.get("weapons")
+    _need(isinstance(weapons, list) and len(weapons) == 26,
+          f"{label}: #arc-data weapons 26종이 필요합니다.")
+    for idx, w in enumerate(weapons):
+        _need(isinstance(w, dict) and w.get("n") and w.get("cls") and w.get("ammo")
+              and w.get("pvp") and w.get("pve"),
+              f"{label}: weapons[{idx}] 형식 오류")
+    _doc_faq_check(faq, label)
+    planner = doc_data.get("planner_options") or {}
+    _need(len(planner.get("augments") or []) == 10
+          and len(planner.get("shields") or []) == 3
+          and len(planner.get("ammo") or {}) == 6
+          and len(planner.get("quick") or []) == 10,
+          f"{label}: planner_options 증강10·방패3·탄약6·퀵10 이 필요합니다.")
+    weapon_map = {w["n"]: w for w in weapons}
+    # 문서 weapon_table 이 허브 재계산과 같은지 대조 (날조·드리프트 방지)
+    table = doc_data.get("weapon_table") or []
+    _need(len(table) == 26, f"{label}: weapon_table 26행이 필요합니다.")
+    for row in table:
+        hub_w = weapon_map.get(row.get("n"))
+        _need(hub_w is not None, f"{label}: weapon_table {row.get('n')} 허브에 없음")
+        _need(row.get("pvp") == hub_w.get("pvp") and row.get("pve") == hub_w.get("pve"),
+              f"{label}: {row.get('n')} 티어가 허브와 다릅니다.")
+        _need(abs(float(row.get("dps")) - (arc_dps(hub_w) or 0)) < 0.05
+              and abs(float(row.get("magdmg")) - (arc_mag_dmg(hub_w) or 0)) < 0.05,
+              f"{label}: {row.get('n')} DPS/탄창피해 재계산 불일치")
+    compare_examples = doc_data.get("compare_examples") or []
+    planner_examples = doc_data.get("planner_examples") or []
+    _need(len(compare_examples) >= 4 and len(planner_examples) >= 4,
+          f"{label}: 비교·플래너 예시가 부족합니다.")
+    for ex in compare_examples:
+        res = arc_compare(ex.get("weapons") or [], ex.get("metric") or "dps", weapon_map)
+        _need(res["state"] == ex.get("state") and res["winner"] == ex.get("winner"),
+              f"{label}: compare_examples {ex.get('weapons')} 재계산 불일치")
+        if ex.get("diff") is not None:
+            _need(abs(float(res["diff"]) - float(ex["diff"])) < 0.05,
+                  f"{label}: compare_examples {ex.get('weapons')} diff 불일치")
+    for ex in planner_examples:
+        res = arc_loadout(planner, weapon_map, ex.get("aug"), ex.get("shield"),
+                          ex.get("w1"), ex.get("w2"), ex.get("ammo"))
+        _need(res.get("state") == "ok"
+              and abs(float(res["weight"]) - float(ex["weight"])) < 0.005
+              and res["stacks"] == ex["stacks"]
+              and res["compatible"] == ex["compatible"]
+              and res["warn"] == ex["warn"]
+              and res["secondary_ammo_differs"] == ex["secondary_ammo_differs"],
+              f"{label}: planner_examples {ex.get('name')} 재계산 불일치")
+    meta = doc_data.get("data_meta") or {}
+    return {
+        "checked": checked, "weapons": weapons, "weapon_map": weapon_map,
+        "planner": planner, "compare_examples": compare_examples,
+        "planner_examples": planner_examples,
+        "basis_version": str(meta.get("hub_basis_version") or ""),
+        "basis_date": str(meta.get("hub_basis_date") or ""),
+        "tier_basis": str(meta.get("hub_tier_basis") or ""),
+        "dual_s": list(meta.get("dual_s_tier_weapons") or []),
+        "default": meta.get("planner_default") or {},
+    }
+
+
+def _fmt1(value) -> str:
+    if value is None:
+        return "—"
+    return f"{float(value):.1f}"
+
+
+def render_arc(arc_data: dict, doc_data: dict, faq: list, *,
+               hub_href: str, label: str) -> str:
+    v = validate_arc(arc_data, doc_data, faq, label=label)
+    weapons, planner = v["weapons"], v["planner"]
+    ammo_map = planner["ammo"]
+    ordered = arc_filter_weapons(weapons, sort="dps")
+    init_cmp = arc_compare(["Torrente", "Bobcat"], "dps", v["weapon_map"])
+    dflt = v["default"]
+    init_plan = arc_loadout(planner, v["weapon_map"], dflt.get("aug", "loot1"),
+                            dflt.get("shield", "light"), dflt.get("w1", "Ferro"),
+                            dflt.get("w2", "Stitcher"), dflt.get("ammo", 120))
+
+    def weapon_opts(selected: str) -> str:
+        return "".join(
+            f'<option value="{esc(w["n"])}"{" selected" if w["n"] == selected else ""}>'
+            f'{esc(w["n"])} ({esc(w["cls"])})</option>' for w in weapons)
+
+    def tier_badge(tier: str) -> str:
+        return f'<span class="tc-badge" data-tier="{esc(tier)}">{esc(tier)}</span>'
+
+    rows = "".join(
+        f'<tr data-tc-weapon-row="{esc(w["n"])}"><th scope="row">{esc(w["n"])}</th>'
+        f'<td>{esc(w["cls"])}</td>'
+        f'<td>{esc((ammo_map.get(w["ammo"]) or {}).get("label", w["ammo"]))}'
+        f' <small>관통 {esc((ammo_map.get(w["ammo"]) or {}).get("pen", ""))}</small></td>'
+        f'<td>{esc(w.get("rar", ""))}</td>'
+        f'<td>{tier_badge(w["pvp"])}</td><td>{tier_badge(w["pve"])}</td>'
+        f'<td class="tc-num">{esc(w.get("dmg", ""))}</td>'
+        f'<td class="tc-num">{esc(w.get("rpm", ""))}</td>'
+        f'<td class="tc-num">{esc(w.get("mag", ""))}</td>'
+        f'<td class="tc-num">{_fmt1(arc_dps(w))}</td>'
+        f'<td class="tc-num">{_fmt1(arc_mag_dmg(w))}</td>'
+        f'<td class="tc-num">{_fmt1(w.get("range"))}</td></tr>'
+        for w in ordered)
+    classes = sorted({w["cls"] for w in weapons})
+    cls_opts = '<option value="전체">전체</option>' + "".join(
+        f'<option value="{esc(c)}">{esc(c)}</option>' for c in classes)
+    ammo_opts = '<option value="전체">전체</option>' + "".join(
+        f'<option value="{esc(k)}">{esc(info.get("label", k))}</option>'
+        for k, info in ammo_map.items())
+    aug_opts = "".join(
+        f'<option value="{esc(a["id"])}"{" selected" if a["id"] == dflt.get("aug") else ""}>'
+        f'{esc(a["n"])} (한도 {esc(a["limit"])} · {esc(a["slots"])}칸)</option>'
+        for a in planner["augments"])
+    shield_opts = "".join(
+        f'<option value="{esc(s["id"])}"{" selected" if s["id"] == dflt.get("shield") else ""}>'
+        f'{esc(s["n"])} (충전 {esc(s["charge"])} · 경감 {esc(s["mit"])})</option>'
+        for s in planner["shields"])
+    metric_labels = {"dps": "이론 DPS", "magdmg": "한 탄창 피해",
+                     "range": "사거리", "dmg": "피해"}
+    ex_rows = "".join(
+        f'<tr data-tc-example-row="{idx}"><th scope="row">'
+        f'{esc(" vs ".join(ex.get("weapons") or []))}</th>'
+        f'<td>{esc(metric_labels.get(ex.get("metric"), ex.get("metric", "")))}</td>'
+        f'<td>{esc(ex.get("winner") or {"conditional": "조건부 수치라 판정 없음",
+                                        "lt2": "2정 미만이라 판정 없음"}.get(ex.get("state"), "판정 없음"))}'
+        f'{(" +" + _fmt1(ex.get("diff"))) if ex.get("diff") is not None else ""}</td></tr>'
+        for idx, ex in enumerate(v["compare_examples"]))
+    aug_names = {a["id"]: a["n"] for a in planner["augments"]}
+    shield_names = {s["id"]: s["n"] for s in planner["shields"]}
+    plan_rows = "".join(
+        f'<tr data-tc-plan-row="{idx}"><th scope="row">{esc(ex.get("name", ""))}</th>'
+        f'<td>{esc(aug_names.get(ex.get("aug"), ex.get("aug", "")))} · '
+        f'{esc(shield_names.get(ex.get("shield"), ex.get("shield", "")))}</td>'
+        f'<td>{esc(ex.get("w1", ""))} + {esc(ex.get("w2", ""))}</td>'
+        f'<td class="tc-num">{esc(ex.get("ammo", ""))}발 · {_fmt1(ex.get("weight"))} / '
+        f'중량 한도 {esc(ex.get("limit", ""))} · {esc(ex.get("stacks", ""))}스택</td>'
+        f'<td>{esc({"none": "경고 없음", "weight": "무게 경고",
+                    "incompatible": "방패 호환 오류"}.get(ex.get("warn"), ex.get("warn", "")))}</td></tr>'
+        for idx, ex in enumerate(v["planner_examples"]))
+    payload = {
+        "kind": "arc-weapon-loadout",
+        "weapons": [
+            {"n": w["n"], "cls": w["cls"], "ammo": w["ammo"],
+             "ammoLabel": (ammo_map.get(w["ammo"]) or {}).get("label", w["ammo"]),
+             "pen": (ammo_map.get(w["ammo"]) or {}).get("pen", ""),
+             "rar": w.get("rar", ""), "pvp": w["pvp"], "pve": w["pve"],
+             "dmg": w.get("dmg", ""), "rpm": w.get("rpm", ""), "mag": w.get("mag", ""),
+             "range": w.get("range"), "dps": arc_dps(w), "magdmg": arc_mag_dmg(w)}
+            for w in weapons],
+        "planner": planner,
+        "default": dflt,
+        "hub": hub_href,
+    }
+    dual_s = " · ".join(v["dual_s"]) or "없음"
+    return f"""
+<section class="nx-card tc" data-tool-content="arc-raiders-weapon-loadout-tier">
+  <div class="nx-cb">
+    <p class="tc-meta">무기 {len(weapons)}종 · PvP·PvE 동시 S티어 {esc(dual_s)} · <span class="tc-badge" data-official="true">공식</span> {esc(v["basis_version"])} ({esc(v["basis_date"])}) 패치 기준 · <span class="tc-badge" data-official="false">참고</span> 티어·수치는 {esc(v["tier_basis"])} 기준 커뮤니티 집계 편집값 · 데이터 기준일 {esc(v["checked"])}</p>
+    <h2>무기 2정 스펙 비교</h2>
+    <p class="tc-note">이론 DPS는 전탄 명중·재장전 제외 값입니다. 괄호 조건부 수치(예: 16 (8×2))가 섞이면 우열을 단정하지 않습니다.</p>
+    <div class="tc-bar">
+      <label class="tc-inline-field">무기 1 <select data-tc-arc-cmp="0" aria-label="비교 무기 1">{weapon_opts("Torrente")}</select></label>
+      <label class="tc-inline-field">무기 2 <select data-tc-arc-cmp="1" aria-label="비교 무기 2">{weapon_opts("Bobcat")}</select></label>
+      <label class="tc-inline-field">기준 <select data-tc-arc-metric aria-label="비교 기준">
+        <option value="dps" selected>이론 DPS</option><option value="magdmg">한 탄창 피해</option>
+        <option value="range">사거리</option><option value="dmg">피해</option></select></label>
+    </div>
+    <div class="tc-result" data-tc-arc-cmp-result aria-live="polite">
+      <p class="tc-answer"><strong>Torrente 이론 DPS {_fmt1(init_cmp["values"].get("Torrente"))} · Bobcat {_fmt1(init_cmp["values"].get("Bobcat"))} — Torrente +{_fmt1(init_cmp["diff"])}</strong></p>
+      <p>한 탄창 피해는 Renegade 280.0이 Anvil 240.0보다 큽니다. PvP·PvE 모두 S티어는 {esc(dual_s)}뿐입니다.</p>
+    </div>
+    <h2>무기 티어표 ({len(weapons)}종)</h2>
+    <div class="tc-bar">
+      <label class="tc-inline-field tc-grow">검색 <input type="search" data-tc-arc-q placeholder="무기명 · 분류 · 탄약" aria-label="무기 검색"></label>
+      <label class="tc-inline-field">분류 <select data-tc-arc-cls aria-label="분류 필터">{cls_opts}</select></label>
+      <label class="tc-inline-field">탄약 <select data-tc-arc-ammo aria-label="탄약 필터">{ammo_opts}</select></label>
+      <label class="tc-inline-field">PvP <select data-tc-arc-pvp aria-label="PvP 티어 필터">
+        <option value="전체">전체</option><option value="S">S</option><option value="A">A</option>
+        <option value="B">B</option><option value="C">C</option><option value="✗">✗</option></select></label>
+      <label class="tc-inline-field">PvE <select data-tc-arc-pve aria-label="PvE 티어 필터">
+        <option value="전체">전체</option><option value="S">S</option><option value="A">A</option>
+        <option value="B">B</option><option value="C">C</option></select></label>
+      <label class="tc-inline-field">정렬 <select data-tc-arc-sort aria-label="정렬 기준">
+        <option value="dps">DPS순</option><option value="magdmg">탄창 피해순</option>
+        <option value="range">사거리순</option><option value="pvp">PvP 티어순</option>
+        <option value="pve">PvE 티어순</option><option value="name">이름순</option></select></label>
+    </div>
+    <div class="tc-bar tc-actions">
+      <span class="tc-count" data-tc-arc-count>{len(weapons)}종 표시</span>
+      <a class="tc-btn tc-link-btn" href="{esc(hub_href)}#tab-weapons">허브 무기 탭 ↗</a>
+    </div>
+    <div class="tc-scroll tc-long-scroll"><table class="tc-table">
+      <caption>PvP ✗는 PvP 사용 불가 표기입니다. 티어·수치는 공식 통계가 아닌 참고 편집값입니다.</caption>
+      <thead><tr><th scope="col">무기</th><th scope="col">분류</th><th scope="col">탄약</th>
+      <th scope="col">희귀도</th><th scope="col">PvP</th><th scope="col">PvE</th>
+      <th scope="col">피해</th><th scope="col">연사</th><th scope="col">탄창</th>
+      <th scope="col">DPS</th><th scope="col">탄창 피해</th><th scope="col">사거리</th></tr></thead>
+      <tbody data-tc-arc-rows>{rows}</tbody></table></div>
+    <h2>로드아웃 무게·방패·탄약 호환 계산기</h2>
+    <p class="tc-note">주무기 탄약 무게만 계산합니다(보조무기 탄약 미포함). 한도의 70%를 넘으면 무게 경고, 증강과 방패가 맞지 않으면 호환 오류를 먼저 보여줍니다.</p>
+    <div class="tc-bar">
+      <label class="tc-inline-field">증강 <select data-tc-arc-aug aria-label="증강 선택">{aug_opts}</select></label>
+      <label class="tc-inline-field">방패 <select data-tc-arc-shield aria-label="방패 선택">{shield_opts}</select></label>
+      <label class="tc-inline-field">주무기 <select data-tc-arc-w1 aria-label="주무기 선택">{weapon_opts(dflt.get("w1", "Ferro"))}</select></label>
+      <label class="tc-inline-field">보조무기 <select data-tc-arc-w2 aria-label="보조무기 선택">{weapon_opts(dflt.get("w2", "Stitcher"))}</select></label>
+      <label class="tc-inline-field">주무기 탄약(발) <input type="number" min="0" step="10" value="{esc(dflt.get("ammo", 120))}" data-tc-arc-ammo-count aria-label="주무기 탄약 수"></label>
+    </div>
+    <div class="tc-result" data-tc-arc-plan-result aria-live="polite">
+      <p class="tc-answer"><strong>{esc(dflt.get("w1", "Ferro"))} 탄약 {esc(dflt.get("ammo", 120))}발 무게 {_fmt1(init_plan.get("weight"))} · 중량 한도 {esc(init_plan.get("limit"))} · {esc(init_plan.get("stacks"))}스택</strong></p>
+      <p>방패 호환 정상 · 경고 없음. 보조무기 {esc(dflt.get("w2", "Stitcher"))}는 탄약 종류가 달라 별도 탄약이 필요합니다.</p>
+    </div>
+    <details><summary>비교·로드아웃 대표 예시 ({len(v["compare_examples"]) + len(v["planner_examples"])}건)</summary>
+      <div class="tc-scroll"><table class="tc-table">
+        <thead><tr><th scope="col">비교</th><th scope="col">기준</th><th scope="col">결과</th></tr></thead>
+        <tbody>{ex_rows}</tbody></table></div>
+      <div class="tc-scroll"><table class="tc-table">
+        <thead><tr><th scope="col">로드아웃</th><th scope="col">증강 · 방패</th><th scope="col">무기</th>
+        <th scope="col">탄약 무게</th><th scope="col">경고</th></tr></thead>
+        <tbody>{plan_rows}</tbody></table></div>
+      <p class="tc-note">퀵 슬롯 후보: {esc(" · ".join(planner["quick"]))}</p>
+    </details>
+    {_faq_html(faq)}
+    {_099a_source_list(doc_data, "출처 목록(공식 패치 노트·참고)")}
+    <p class="tc-note">비공식 팬 도구입니다. 공식 패치 버전·일자와 커뮤니티 참고 티어·수치를 배지로 구분했습니다. 패치로 수치가 바뀌면 기준일과 함께 갱신합니다.</p>
+  </div>
+  {embed_json("arc-weapon-data", payload)}
+</section>"""
+
+
+_STS2_TIER_RANK = {"S": 0, "A": 1, "B": 2, "-": 3}
+
+
+def sts2_flat_cards(chars: list) -> list:
+    out = []
+    for c in chars or []:
+        for card in c.get("cards") or []:
+            row = dict(card)
+            row["char"] = c.get("id", "")
+            row["charKo"] = c.get("ko", "")
+            row["beta"] = bool(c.get("beta"))
+            out.append(row)
+    return out
+
+
+def sts2_filter_cards(cards: list, *, q: str = "", char: str = "",
+                      tier: str = "", kind: str = "", cost: str = "",
+                      sort: str = "tier") -> list:
+    query = str(q or "").strip().lower()
+    out = []
+    for card in cards or []:
+        if char and char != "전체" and card.get("char") != char:
+            continue
+        if tier and tier != "전체" and card.get("t") != tier:
+            continue
+        if kind and kind != "전체" and card.get("k") != kind:
+            continue
+        if cost and cost != "전체" and str(card.get("c")) != str(cost):
+            continue
+        if query:
+            hay = " ".join(str(card.get(k) or "")
+                           for k in ("n", "charKo", "k", "r", "d")).lower()
+            if query not in hay:
+                continue
+        out.append(card)
+    if sort == "name":
+        out.sort(key=lambda c: str(c.get("n") or ""))
+    elif sort == "cost":
+        def cost_key(c):
+            v = arc_num_of(c.get("c"))
+            return (99 if v is None else v, _STS2_TIER_RANK.get(c.get("t"), 9),
+                    str(c.get("n") or ""))
+        out.sort(key=cost_key)
+    else:
+        out.sort(key=lambda c: (_STS2_TIER_RANK.get(c.get("t"), 9),
+                                str(c.get("charKo") or ""), str(c.get("n") or "")))
+    return out
+
+
+def sts2_deck_summary(char: dict, arche_id: str = "") -> dict:
+    if not char:
+        return {"state": "missing"}
+    arche_list = char.get("arche") or []
+    arche = next((a for a in arche_list if a.get("id") == arche_id),
+                 arche_list[0] if arche_list else None)
+    cards = char.get("cards") or []
+    tier_counts = {t: sum(1 for c in cards if c.get("t") == t)
+                   for t in ("S", "A", "B", "-")}
+    return {
+        "state": "ok", "char": char, "arche": arche,
+        "s_cards": [c["n"] for c in cards if c.get("t") == "S"],
+        "tier_counts": tier_counts, "card_count": len(cards),
+    }
+
+
+def validate_sts2(st_data: dict, doc_data: dict, faq: list, *, label: str) -> dict:
+    _need(doc_data.get("id") == STS2_RENDERER,
+          f"{label}: 데이터 id 가 {STS2_RENDERER} 가 아닙니다.")
+    checked = str(doc_data.get("checked_at") or "")
+    _need(bool(re.fullmatch(r"\d{4}-\d{2}-\d{2}", checked)),
+          f"{label}: checked_at(YYYY-MM-DD)이 필요합니다.")
+    chars = list(st_data.get("chars") or [])
+    fool = st_data.get("fool")
+    _need(len(chars) == 5 and isinstance(fool, dict),
+          f"{label}: #st-data 정식 캐릭터 5명+더 풀 베타가 필요합니다.")
+    all_chars = chars + [fool]
+    cards = sts2_flat_cards(all_chars)
+    arche_count = sum(len(c.get("arche") or []) for c in all_chars)
+    relic_count = sum(len(c.get("relics") or []) for c in all_chars)
+    _need(len(cards) == 71, f"{label}: 카드 71항목이 필요합니다(현재 {len(cards)}).")
+    _need(arche_count == 22, f"{label}: 아키타입 22종이 필요합니다(현재 {arche_count}).")
+    _need(relic_count == 48, f"{label}: 유물 48항목이 필요합니다(현재 {relic_count}).")
+    _doc_faq_check(faq, label)
+    meta = st_data.get("meta") or {}
+    doc_meta = doc_data.get("data_meta") or {}
+    _need(str(meta.get("main") or "") == str(doc_meta.get("main_version") or "")
+          and str(meta.get("beta") or "") == str(doc_meta.get("beta_version") or ""),
+          f"{label}: 허브 meta 버전이 문서와 다릅니다.")
+    doc_chars = {c.get("id"): c for c in doc_data.get("characters") or []}
+    _need(len(doc_chars) == 6, f"{label}: 문서 characters 6명이 필요합니다.")
+    for c in all_chars:
+        dc = doc_chars.get(c.get("id"))
+        _need(dc is not None and dc.get("hp") == c.get("hp")
+              and dc.get("card_count") == len(c.get("cards") or [])
+              and dc.get("archetype_count") == len(c.get("arche") or []),
+              f"{label}: {c.get('id')} 문서·허브 불일치")
+        s_cards = [x["n"] for x in c.get("cards") or [] if x.get("t") == "S"]
+        _need(dc.get("s_cards") == s_cards,
+              f"{label}: {c.get('id')} S카드 목록 불일치")
+    return {
+        "checked": checked, "chars": chars, "fool": fool, "all_chars": all_chars,
+        "cards": cards, "arche_count": arche_count, "relic_count": relic_count,
+        "meta": meta, "doc_meta": doc_meta,
+        "discrepancies": doc_data.get("discrepancies") or [],
+    }
+
+
+def render_sts2(st_data: dict, doc_data: dict, faq: list, *,
+                hub_href: str, label: str) -> str:
+    v = validate_sts2(st_data, doc_data, faq, label=label)
+    all_chars, cards = v["all_chars"], v["cards"]
+    ordered = sts2_filter_cards(cards, sort="tier")
+    init = sts2_deck_summary(all_chars[0])
+
+    def tier_badge(tier: str) -> str:
+        label_text = "미평가" if tier == "-" else tier
+        return f'<span class="tc-badge" data-tier="{esc(tier)}">{esc(label_text)}</span>'
+
+    char_rows = "".join(
+        f'<tr data-tc-char-row="{esc(c["id"])}"><th scope="row">{esc(c["ko"])} '
+        f'<small>{esc(c.get("en", ""))}</small>'
+        f'{" <span class=\"tc-badge\" data-official=\"false\">베타</span>" if c.get("beta") else ""}</th>'
+        f'<td>{esc(c.get("tag", ""))}</td>'
+        f'<td class="tc-num">{esc(c.get("hp", ""))} ({esc(c.get("hp2", ""))})</td>'
+        f'<td class="tc-num">{esc(c.get("energy", ""))}</td>'
+        f'<td>{esc((c.get("relic") or {}).get("n", ""))}</td>'
+        f'<td>{esc(c.get("unlock", ""))}</td>'
+        f'<td>{esc(" · ".join(x["n"] for x in c.get("cards") or [] if x.get("t") == "S") or "미평가")}</td></tr>'
+        for c in all_chars)
+    card_rows = "".join(
+        f'<tr data-tc-card-row="{esc(c["n"])}"><th scope="row">{esc(c["n"])}</th>'
+        f'<td>{esc(c["charKo"])}{" (베타)" if c.get("beta") else ""}</td>'
+        f'<td>{tier_badge(c.get("t", "-"))}</td>'
+        f'<td class="tc-num">{esc(c.get("c", ""))}</td>'
+        f'<td>{esc(c.get("k", ""))}</td><td>{esc(c.get("r", ""))}</td>'
+        f'<td>{esc(c.get("d", ""))}</td></tr>'
+        for c in ordered)
+    arche_rows = "".join(
+        f'<tr data-tc-arche-row="{esc(c["id"])}:{esc(a.get("id", ""))}">'
+        f'<th scope="row">{esc(c["ko"])}</th><td><strong>{esc(a.get("name", ""))}</strong>'
+        f' <small>{esc(a.get("lvl", ""))}</small></td>'
+        f'<td>{esc(a.get("win", ""))}</td>'
+        f'<td>{esc(" · ".join(a.get("core") or []))}</td>'
+        f'<td>{esc(" · ".join(a.get("ext") or []))}</td></tr>'
+        for c in all_chars for a in c.get("arche") or [])
+    char_opts = '<option value="전체">전체</option>' + "".join(
+        f'<option value="{esc(c["id"])}">{esc(c["ko"])}{" (베타)" if c.get("beta") else ""}</option>'
+        for c in all_chars)
+    deck_char_opts = "".join(
+        f'<option value="{esc(c["id"])}"{" selected" if c["id"] == all_chars[0]["id"] else ""}>'
+        f'{esc(c["ko"])}{" (베타)" if c.get("beta") else ""}</option>'
+        for c in all_chars)
+    arche_opts = "".join(
+        f'<option value="{esc(a.get("id", ""))}">{esc(a.get("name", ""))}</option>'
+        for a in all_chars[0].get("arche") or [])
+    costs = sorted({str(c.get("c")) for c in cards},
+                   key=lambda x: (99 if arc_num_of(x) is None else arc_num_of(x), x))
+    cost_opts = '<option value="전체">전체</option>' + "".join(
+        f'<option value="{esc(c)}">{esc(c)}</option>' for c in costs)
+    discrepancy_note = ""
+    if v["discrepancies"]:
+        names = " · ".join(str(d.get("card")) for d in v["discrepancies"])
+        discrepancy_note = (
+            f'<p class="tc-note"><span class="tc-badge" data-official="false">참고</span> '
+            f'더 풀 카드 {esc(names)}는 허브 수치가 공식 베타 패치 공지와 어긋나 '
+            f'아래 표는 허브 기준값 그대로입니다. 공식 공지를 함께 확인하세요.</p>')
+    payload = {
+        "kind": "sts2-card-character",
+        "characters": [
+            {"id": c["id"], "ko": c["ko"], "en": c.get("en", ""),
+             "beta": bool(c.get("beta")), "tag": c.get("tag", ""),
+             "hp": c.get("hp"), "hp2": c.get("hp2"), "energy": c.get("energy"),
+             "relic": (c.get("relic") or {}).get("n", ""),
+             "unlock": c.get("unlock", ""), "deck": c.get("deck") or [],
+             "arche": c.get("arche") or []}
+            for c in all_chars],
+        "cards": [
+            {"n": c["n"], "char": c["char"], "charKo": c["charKo"],
+             "beta": c["beta"], "t": c.get("t", "-"), "c": str(c.get("c", "")),
+             "k": c.get("k", ""), "r": c.get("r", ""), "d": c.get("d", "")}
+            for c in cards],
+        "hub": hub_href,
+    }
+    init_arche = init.get("arche") or {}
+    return f"""
+<section class="nx-card tc" data-tool-content="sts2-card-character-tier">
+  <div class="nx-cb">
+    <p class="tc-meta">캐릭터 {len(all_chars)}명(정식 {len(v["chars"])}명 + 더 풀 베타) · 핵심 카드 {len(cards)}항목 · 아키타입 {v["arche_count"]}종 · 유물 {v["relic_count"]}항목 · <span class="tc-badge" data-official="true">공식</span> 정식 {esc(v["meta"].get("main", ""))} · 베타 {esc(v["meta"].get("beta", ""))} · <span class="tc-badge" data-official="false">참고</span> 카드 티어는 NEXA 편집 평가 · 데이터 기준일 {esc(v["checked"])}</p>
+    <h2>캐릭터·아키타입 덱 요약</h2>
+    <div class="tc-bar">
+      <label class="tc-inline-field">캐릭터 <select data-tc-sts2-deck-char aria-label="덱 요약 캐릭터">{deck_char_opts}</select></label>
+      <label class="tc-inline-field">아키타입 <select data-tc-sts2-deck-arche aria-label="덱 요약 아키타입">{arche_opts}</select></label>
+    </div>
+    <div class="tc-result" data-tc-sts2-deck-result aria-live="polite">
+      <p class="tc-answer"><strong>{esc(all_chars[0]["ko"])} · {esc(init_arche.get("name", ""))} — {esc(init_arche.get("win", ""))}</strong></p>
+      <p>S티어 카드: {esc(" · ".join(init["s_cards"]))}. 핵심 카드 {esc(" · ".join(init_arche.get("core") or []))}.</p>
+      <p>{esc(init_arche.get("tip", ""))}</p>
+    </div>
+    <h2>캐릭터 도감 ({len(all_chars)}명)</h2>
+    <div class="tc-scroll"><table class="tc-table">
+      <caption>체력은 일반(승천) 표기입니다. 더 풀은 베타 전용이며 카드 티어는 미평가입니다.</caption>
+      <thead><tr><th scope="col">캐릭터</th><th scope="col">특성</th><th scope="col">체력</th>
+      <th scope="col">에너지</th><th scope="col">시작 유물</th><th scope="col">해금</th>
+      <th scope="col">S티어 핵심 카드</th></tr></thead>
+      <tbody>{char_rows}</tbody></table></div>
+    <h2>카드 티어·도감 ({len(cards)}항목)</h2>
+    <div class="tc-bar">
+      <label class="tc-inline-field tc-grow">검색 <input type="search" data-tc-sts2-q placeholder="카드명 · 효과 · 캐릭터" aria-label="카드 검색"></label>
+      <label class="tc-inline-field">캐릭터 <select data-tc-sts2-char aria-label="캐릭터 필터">{char_opts}</select></label>
+      <label class="tc-inline-field">티어 <select data-tc-sts2-tier aria-label="티어 필터">
+        <option value="전체">전체</option><option value="S">S</option><option value="A">A</option>
+        <option value="B">B</option><option value="-">미평가</option></select></label>
+      <label class="tc-inline-field">유형 <select data-tc-sts2-kind aria-label="유형 필터">
+        <option value="전체">전체</option><option value="Attack">Attack</option>
+        <option value="Skill">Skill</option><option value="Power">Power</option></select></label>
+      <label class="tc-inline-field">코스트 <select data-tc-sts2-cost aria-label="코스트 필터">{cost_opts}</select></label>
+      <label class="tc-inline-field">정렬 <select data-tc-sts2-sort aria-label="정렬 기준">
+        <option value="tier">티어순</option><option value="cost">코스트순</option>
+        <option value="name">이름순</option></select></label>
+    </div>
+    <div class="tc-bar tc-actions">
+      <span class="tc-count" data-tc-sts2-count>{len(cards)}항목 표시</span>
+      <a class="tc-btn tc-link-btn" href="{esc(hub_href)}#tab-cards">허브 카드 탭 ↗</a>
+    </div>
+    {discrepancy_note}
+    <div class="tc-scroll tc-long-scroll"><table class="tc-table">
+      <caption>캐릭터별 핵심 카드만 담은 편집 목록이며 전체 카드 풀이 아닙니다. 효과 문구는 영문 원문입니다.</caption>
+      <thead><tr><th scope="col">카드</th><th scope="col">캐릭터</th><th scope="col">티어</th>
+      <th scope="col">코스트</th><th scope="col">유형</th><th scope="col">희귀도</th>
+      <th scope="col">효과</th></tr></thead>
+      <tbody data-tc-sts2-rows>{card_rows}</tbody></table></div>
+    <details><summary>아키타입 {v["arche_count"]}종 덱 방향</summary>
+      <div class="tc-scroll"><table class="tc-table">
+        <thead><tr><th scope="col">캐릭터</th><th scope="col">아키타입</th>
+        <th scope="col">승리 방향</th><th scope="col">핵심 카드</th><th scope="col">확장 카드</th></tr></thead>
+        <tbody>{arche_rows}</tbody></table></div>
+    </details>
+    {_faq_html(faq)}
+    {_099a_source_list(doc_data, "출처 목록(공식 스팀 공지·참고)")}
+    <p class="tc-note">비공식 팬 도구입니다. 공식 버전·베타 일정과 편집 티어·아키타입 해설을 배지로 구분했습니다. 얼리 액세스 중이라 패치로 카드 수치가 바뀔 수 있습니다.</p>
+  </div>
+  {embed_json("sts2-card-data", payload)}
+</section>"""
