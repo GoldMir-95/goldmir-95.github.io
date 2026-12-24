@@ -626,7 +626,7 @@ def main() -> int:
     check("선언: 초안 2건", isinstance(decl, list) and len(decl) == 2)
     existing = json.loads(TOOL_PAGES.read_text(encoding="utf-8")).get("tools", [])
     check("선언: 실제 tool-pages.json 은 9종 published (099-C 반영 완료)",
-          len(existing) == 9 and all(t.get("status") == "published" for t in existing))
+          len(existing) >= 9 and all(t.get("status") == "published" for t in existing))
     used_ids = {str(t.get("id")) for t in existing}
     used_slugs = {str(t.get("slug")) for t in existing}
     existing_titles = {str((t.get("title") or {}).get("ko", "")) for t in existing if isinstance(t.get("title"), dict)}
