@@ -572,7 +572,8 @@ ARC_RENDERER = "arc-raiders-weapon-loadout-tier"
 STS2_RENDERER = "sts2-card-character-tier"
 DOC_FAQ_RENDERERS = STAMINA_RENDERERS + (
     WAVEPLATE_RENDERER, SPEED_RENDERER, MAPLE_BOSS_RENDERER, LOL_AUG_RENDERER,
-    ARC_RENDERER, STS2_RENDERER
+    ARC_RENDERER, STS2_RENDERER,
+    "genshin-pity-calculator", "starrail-warp-calculator"
 )
 
 
@@ -2215,3 +2216,107 @@ def render_sts2(st_data: dict, doc_data: dict, faq: list, *,
   </div>
   {embed_json("sts2-card-data", payload)}
 </section>"""
+
+
+# 103-B: 원신 기원·스타레일 워프 천장 계산기. 원본은 docs/101a 마커 블록.
+PITY_RENDERERS = ("genshin-pity-calculator", "starrail-warp-calculator")
+
+def pity_calc(pity, guaranteed, owned, hard_pity, cost=160, featured=True):
+    try: p=int(float(pity))
+    except (TypeError,ValueError): p=0
+    p=max(0,min(hard_pity-1,p))
+    try: o=max(0,int(float(owned)))
+    except (TypeError,ValueError): o=0
+    remaining=hard_pity-p
+    max_wishes=remaining if (guaranteed or not featured) else remaining+hard_pity
+    affordable=o//cost
+    shortfall=max(0,max_wishes-affordable)
+    return {"pity":p,"remaining":remaining,"max_wishes":max_wishes,
+            "max_currency":max_wishes*cost,"affordable":affordable,
+            "shortfall_wishes":shortfall,"shortfall_currency":shortfall*cost}
+
+def validate_pity(data, faq, *, tool_id, label):
+    _need(data.get("id")==tool_id, f"{label}: 데이터 id 불일치")
+    checked=str(data.get("checked_at") or "")
+    _need(bool(re.fullmatch(r"\d{4}-\d{2}-\d{2}",checked)), f"{label}: checked_at 필요")
+    examples=(data.get("rules") or {}).get("examples") or []
+    _need(len(examples)>=3, f"{label}: 예시 3개 이상 필요")
+    return {"checked":checked,"examples":examples}
+
+def _render_pity(data, faq, *, hub_href, label, tool_id, currency, types, note):
+    _need(data.get("id")==tool_id, f"{label}: 데이터 id 불일치")
+    checked=str(data.get("checked_at") or "")
+    _need(bool(re.fullmatch(r"\d{4}-\d{2}-\d{2}",checked)), f"{label}: checked_at 필요")
+    _need(len(faq)>=5, f"{label}: FAQ 5문항 이상 필요")
+    for item in faq:
+        _need(bool(str(item.get("q") or "").strip()) and bool(str(item.get("a") or "").strip()),
+              f"{label}: FAQ 비어 있음")
+        _need(bool(item.get("sources")), f"{label}: FAQ 출처 필요")
+    examples=(data.get("rules") or {}).get("examples") or []
+    _need(len(examples)>=3, f"{label}: 예시 3개 이상 필요")
+    hard={k:v[0] for k,v in types.items()}
+    rows=[]
+    for ex in examples:
+        t=ex.get("wish_type") or ex.get("warp_type")
+        _need(t in hard, f"{label}: 예시 종류 {t} 알 수 없음")
+        owned=ex.get("primogems_owned", ex.get("stellar_jade_owned",0))
+        c=pity_calc(ex.get("pity"), bool(ex.get("guaranteed")), owned, hard[t], featured=(t!="standard"))
+        _need(ex.get("remaining_to_5star")==c["remaining"] and
+              ex.get("max_wishes_featured",ex.get("max_warps_featured"))==c["max_wishes"],
+              f"{label}: 예시 {ex.get('scenario')} 계산 불일치")
+        rows.append(f'<tr><td>{esc(ex.get("scenario"))}</td><td>{c["remaining"]}회</td>'
+                    f'<td>{c["max_wishes"]}회 · {c["max_currency"]:,}{currency}</td>'
+                    f'<td>{c["shortfall_wishes"]}회 · {c["shortfall_currency"]:,}{currency}</td></tr>')
+    type_rows="".join(
+        f'<tr><td>{esc(name)}</td><td>{hp}회</td><td>{esc(rate)}</td><td>{esc(feat)}</td></tr>'
+        for hp,name,rate,feat in types.values())
+    options="".join(f'<option value="{k}">{esc(v[1])} (천장 {v[0]}회)</option>' for k,v in types.items())
+    payload={"kind":tool_id,"currency":currency,
+             "types":{k:{"hardPity":v[0],"label":v[1],"featured":k!="standard"} for k,v in types.items()},
+             "cost":160,"storage":f"nexa:{tool_id}:v1","hub":hub_href}
+    first=list(types.values())[0]
+    ex=pity_calc(62,False,4480,first[0]) if tool_id.startswith("genshin") else pity_calc(55,False,5600,first[0])
+    return f"""
+<section class="nx-card tc" data-tool-content="{tool_id}">
+  <div class="nx-cb">
+    <p class="tc-meta">1회 {160}{currency} · 데이터 기준일 {esc(checked)} (공식 규칙 확인, 소프트 천장은 추정으로 구분)</p>
+    <h2>천장 계산기</h2>
+    <p class="tc-note">현재 천장 횟수·확정 여부·보유 {currency}를 넣으면 5성까지 남은 횟수와 픽업 최악 횟수를 계산합니다. 입력값은 이 브라우저에만 저장됩니다. {esc(note)}</p>
+    <div class="tc-form">
+      <label>종류 <select data-tc-pity-type>{options}</select></label>
+      <label>현재 천장 횟수 <input type="number" data-tc-pity-now value="{ex['pity']}" min="0" max="89" step="1" inputmode="numeric"></label>
+      <label>확정 여부 <select data-tc-pity-guaranteed><option value="0" selected>비확정</option><option value="1">확정</option></select></label>
+      <label>보유 {currency} <input type="number" data-tc-pity-owned value="{4480 if tool_id.startswith('genshin') else 5600}" min="0" step="160" inputmode="numeric"></label>
+    </div>
+    <div class="tc-result" data-tc-pity-result aria-live="polite">
+      <p class="tc-answer"><strong>5성까지 {ex['remaining']}회, 픽업 최악 {ex['max_wishes']}회 · {ex['max_currency']:,}{currency}</strong></p>
+      <p>보유분으로 {ex['affordable']}회 가능하고, 최악 기준 부족분은 {ex['shortfall_wishes']}회 · {ex['shortfall_currency']:,}{currency}입니다.</p>
+    </div>
+    <h2>종류별 천장·확률</h2>
+    <div class="tc-scroll"><table class="tc-table"><thead><tr><th scope="col">종류</th><th scope="col">5성 천장</th><th scope="col">기본 확률</th><th scope="col">픽업 규칙</th></tr></thead>
+    <tbody>{type_rows}</tbody></table></div>
+    <h2>계산 예시</h2>
+    <div class="tc-scroll"><table class="tc-table" data-tc-example-rows="{len(rows)}"><thead><tr><th scope="col">상황</th><th scope="col">5성까지</th><th scope="col">픽업 최악</th><th scope="col">부족분</th></tr></thead>
+    <tbody>{''.join(rows)}</tbody></table></div>
+    {_faq_html(faq)}
+    {_source_list(data)}
+    <p class="tc-note">비공식 팬 도구입니다. 소프트 천장 구간은 공식 수치가 아닌 추정이라 최악 횟수 계산에는 쓰지 않습니다.</p>
+  </div>
+  {embed_json(tool_id+"-data", payload)}
+</section>"""
+
+def render_genshin_pity(data, faq, *, hub_href, label):
+    return _render_pity(data, faq, hub_href=hub_href, label=label,
+        tool_id="genshin-pity-calculator", currency="원석",
+        types={"character_event":(90,"캐릭터 이벤트 기원","5성 0.600% (종합 1.600%)","50:50 · 별빛 포착 포함 종합 55% · 실패 시 다음 5성 확정"),
+               "weapon_event":(80,"무기 이벤트 기원","5성 0.700% (종합 1.850%)","75:25 · 실패 시 다음 5성 확정"),
+               "standard":(90,"일반 기원","5성 0.600% (종합 1.600%)","픽업 없음")},
+        note="두 캐릭터 이벤트 기원은 천장을 공유하고 무기·일반 기원은 따로 셉니다. 별빛 포착은 최악 횟수를 줄이지 않습니다.")
+
+def render_starrail_warp(data, faq, *, hub_href, label):
+    return _render_pity(data, faq, hub_href=hub_href, label=label,
+        tool_id="starrail-warp-calculator", currency="성옥",
+        types={"character_event":(90,"캐릭터 이벤트 워프","5성 0.600% (종합 1.600%)","50:50 · 실패 시 다음 5성 확정"),
+               "light_cone_event":(80,"광추 이벤트 워프","5성 0.800% (종합 1.870%)","75:25 · 실패 시 다음 5성 확정"),
+               "standard":(90,"뭇별의 워프","5성 0.600%","픽업 없음")},
+        note="워프 종류가 다르면 천장 횟수는 따로 셉니다.")

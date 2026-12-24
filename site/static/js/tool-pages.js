@@ -1312,6 +1312,44 @@
     renderTable();
   }
 
+
+  function initPity(root, kind) {
+    var data = readJson(kind + "-data");
+    if (!data) return;
+    var typeSel = qs("[data-tc-pity-type]", root);
+    var nowInput = qs("[data-tc-pity-now]", root);
+    var guarSel = qs("[data-tc-pity-guaranteed]", root);
+    var ownedInput = qs("[data-tc-pity-owned]", root);
+    var result = qs("[data-tc-pity-result]", root);
+    if (!typeSel || !nowInput || !result) return;
+    function num(el, fb) { var v = parseInt(el && el.value, 10); return isFinite(v) ? v : fb; }
+    function render() {
+      var t = data.types[typeSel.value] || data.types[Object.keys(data.types)[0]];
+      var hard = t.hardPity;
+      var pity = Math.max(0, Math.min(hard - 1, num(nowInput, 0)));
+      var owned = Math.max(0, num(ownedInput, 0));
+      var remaining = hard - pity;
+      var maxWishes = (guarSel && guarSel.value === "1") || t.featured === false ? remaining : remaining + hard;
+      var affordable = Math.floor(owned / data.cost);
+      var shortfall = Math.max(0, maxWishes - affordable);
+      result.innerHTML = "<p class=\"tc-answer\"><strong>5성까지 " + remaining + "회, 픽업 최악 " +
+        maxWishes + "회 · " + (maxWishes * data.cost).toLocaleString("ko-KR") + data.currency + "</strong></p>" +
+        "<p>보유분으로 " + affordable + "회 가능하고, 최악 기준 부족분은 " + shortfall + "회 · " +
+        (shortfall * data.cost).toLocaleString("ko-KR") + data.currency + "입니다.</p>";
+      try { localStorage.setItem(data.storage, JSON.stringify({type:typeSel.value,pity:pity,guaranteed:guarSel?guarSel.value:"0",owned:owned})); } catch(e) {}
+    }
+    try {
+      var saved = JSON.parse(localStorage.getItem(data.storage) || "null");
+      if (saved) { if (data.types[saved.type]) typeSel.value = saved.type;
+        nowInput.value = saved.pity; if (guarSel) guarSel.value = saved.guaranteed;
+        if (ownedInput) ownedInput.value = saved.owned; }
+    } catch(e) {}
+    [typeSel, nowInput, guarSel, ownedInput].forEach(function(el){
+      if (!el) return; el.addEventListener("input", render); el.addEventListener("change", render);
+    });
+    render();
+  }
+
   function init() {
     qsa("[data-tool-content]").forEach(function (root) {
       var kind = root.getAttribute("data-tool-content");
@@ -1326,6 +1364,7 @@
       else if (kind === "lol-aram-augment-tier") initLolAug(root);
       else if (kind === "arc-raiders-weapon-loadout-tier") initArc(root);
       else if (kind === "sts2-card-character-tier") initSts2(root);
+      else if (kind === "genshin-pity-calculator" || kind === "starrail-warp-calculator") initPity(root, kind);
     });
   }
   if (document.readyState === "loading") {

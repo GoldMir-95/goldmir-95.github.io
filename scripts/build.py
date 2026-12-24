@@ -615,7 +615,8 @@ TOOL_CONTENT_RENDERERS = ("tft-item-combiner", "genshin-reactions", "pokemon-typ
                          "genshin-resin-calculator", "starrail-trailblaze-power-calculator",
                          "wuwa-waveplate-calculator", "pokemon-speed-calculator",
                          "maplestory-boss-crystal-calculator", "lol-aram-augment-tier",
-                         "arc-raiders-weapon-loadout-tier", "sts2-card-character-tier")
+                         "arc-raiders-weapon-loadout-tier", "sts2-card-character-tier",
+                         "genshin-pity-calculator", "starrail-warp-calculator")
 TOOL_CONTENT_RESERVED = ("redeem-codes",)
 
 
@@ -6016,6 +6017,8 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
         "lol-aram-augment-tier": ("099a-next-seo-data.md", "099A"),
         "arc-raiders-weapon-loadout-tier": ("100a-next-seo-data.md", "100A"),
         "sts2-card-character-tier": ("100a-next-seo-data.md", "100A"),
+        "genshin-pity-calculator": ("101a-next-seo-data.md", "101A"),
+        "starrail-warp-calculator": ("101a-next-seo-data.md", "101A"),
     }
 
     def _doc_source(self, tool: dict) -> tuple[dict, list]:
@@ -6067,14 +6070,16 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
             die(f"독립 도구 {tool['id']}: content.renderer({renderer!r}) 렌더러가 등록되지 않았습니다. "
                 "쿠폰 페이지는 coupon_pages.register_coupon_pages(site) 에서 "
                 "site.tool_content_renderers 에 렌더러를 등록해야 합니다.")
-        if renderer in tool_content.STAMINA_RENDERERS + (tool_content.WAVEPLATE_RENDERER,):
+        if renderer in tool_content.STAMINA_RENDERERS + (tool_content.WAVEPLATE_RENDERER,) + tool_content.PITY_RENDERERS:
             data, faq = self._doc_source(tool)
             doc_name = self._DOC_TOOL_SOURCES[renderer][0]
             label = f"독립 도구 {tool['id']} (docs/{doc_name})"
             try:
                 render = {"genshin-resin-calculator": tool_content.render_resin,
                           "starrail-trailblaze-power-calculator": tool_content.render_trailblaze,
-                          "wuwa-waveplate-calculator": tool_content.render_waveplate}[renderer]
+                          "wuwa-waveplate-calculator": tool_content.render_waveplate,
+                          "genshin-pity-calculator": tool_content.render_genshin_pity,
+                          "starrail-warp-calculator": tool_content.render_starrail_warp}[renderer]
                 return render(data, faq, hub_href=self.extra_app_href(tool["hub"]), label=label)
             except tool_content.ToolContentError as exc:
                 die(str(exc))
