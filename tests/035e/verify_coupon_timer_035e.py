@@ -298,8 +298,8 @@ def run() -> tuple[list[str], int, dict]:
     present = [c for c in official_active if c in official_seg]
     ok(len(official_active) >= 5 and len(present) >= len(official_active) - 2,
        f"[D] JSON-LD 활성 나열에 현재 공식 활성 코드가 빠졌습니다: {[c for c in official_active if c not in official_seg]}")
-    ok("포켓몬 챔피언스 10M1NTRNR" in faq_text and "제보로 분류" in faq_text,
-       "[D] JSON-LD 에 포켓몬 10M1NTRNR 제보(비공식) 분류가 빠졌습니다")
+    ok("포켓몬 챔피언스 10M1NTRNR" in faq_text and "미검증(제보만) 코드로 분류" in faq_text,
+       "[D] JSON-LD 에 포켓몬 챔피언스 10M1NTRNR 미검증(제보만) 분류가 빠졌습니다")
     ok("기한이 지난 코드" in faq_text and "만료 코드 탭" in faq_text and "재점검 기준" in faq_text,
        "[D] JSON-LD 에 점검 시점(재점검 기준)·기한 경과 코드의 만료 코드 탭 이동 안내가 없습니다")
     ok("기한이 지나는 순간" in faq_text,
