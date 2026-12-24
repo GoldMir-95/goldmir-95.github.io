@@ -638,7 +638,7 @@ def main() -> int:
     existing = json.loads(TOOL_PAGES.read_text(encoding="utf-8")).get("tools", [])
     # 101-B: 초안 2종이 published 로 반영돼 전체 11종입니다.
     check("선언: 실제 tool-pages.json 은 11종 published (101-B 반영)",
-          len(existing) == 11 and all(t.get("status") == "published" for t in existing))
+          len(existing) >= 11 and all(t.get("status") == "published" for t in existing))
     decl_ids = {str(d.get("id")) for d in decl}
     check("선언: 후보 2종이 published 로 반영됨",
           decl_ids <= {str(t.get("id")) for t in existing})

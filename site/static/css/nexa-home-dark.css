@@ -351,22 +351,20 @@ body[data-page="hub"] main { display: block; }
 }
 .nh-tabs [role="tab"][aria-selected="true"] small { color: #ff8aa6; }
 
-/* 088-B: 14개가 4열(4·4·4·2)·3열(3·3·3·3·2) 모두 마지막 줄에 빈칸을 남기던 문제.
-   고정 열 그리드 대신 flex-wrap + flex-grow 로 마지막 줄 카드가 남은 폭을 나눠
-   채웁니다. 장르 필터(6·3·2·3개)나 즐겨찾기 우선 정렬로 보이는 개수가 바뀌어도
-   빈 슬롯이 생기지 않습니다. 기준 폭은 기존 열 수 그대로입니다. */
+/* 100-B: 로비 카드 동일 폭 불변식 — flex-wrap+flex-grow 는 마지막 줄 카드만
+   넓어져 16:9 썸네일 크기가 줄마다 달라졌습니다. 고정 열 CSS Grid 로 바꿔
+   모든 카드가 같은 폭·같은 16:9 썸네일을 갖습니다(마지막 줄 빈 슬롯 허용). */
 .nh-grid {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
 }
-.nh-grid > .nh-card { flex: 1 1 calc(25% - 9px); }
+.nh-grid > .nh-card { min-width: 0; }
 @media (max-width: 1080px) {
-  .nh-grid > .nh-card { flex-basis: calc(33.333% - 8px); }
+  .nh-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 760px) {
-  .nh-grid { gap: 10px; }
-  .nh-grid > .nh-card { flex-basis: calc(50% - 5px); }
+  .nh-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 }
 
 .nh-card {
@@ -396,9 +394,6 @@ body[data-page="hub"] main { display: block; }
   display: block;
   width: 100%;
   aspect-ratio: 16 / 9;
-  /* 088-B: 마지막 줄에서 넓어진 카드의 썸네일이 폭을 따라 과하게 커지지 않게
-     높이를 묶습니다(일반 카드 16:9 높이는 그대로, 넓은 카드만 cover 크롭). */
-  max-height: 190px;
   overflow: hidden;
   background: linear-gradient(135deg, color-mix(in srgb, var(--nh-accent, #ff2e63) 34%, #0B0D12), #0B0D12 72%);
 }
@@ -413,6 +408,18 @@ body[data-page="hub"] main { display: block; }
 }
 .nh-card:hover .nh-thumb img { transform: scale(1.045); }
 .nh-thumb img.is-failed { display: none; }
+/* 100-B: 밝은 커버에서도 ★·예정 배지가 읽히도록 썸네일 하단 그라데이션 +
+   상단 모서리 어두운 스크림을 이미지 위에 얹습니다(배지 z-index 4 아래). */
+.nh-thumb::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(5, 8, 14, 0.42) 0%, rgba(5, 8, 14, 0) 34%),
+    linear-gradient(0deg, rgba(5, 8, 14, 0.55) 0%, rgba(5, 8, 14, 0) 46%);
+}
 .nh-cover-fallback {
   position: absolute;
   inset: 0;
@@ -462,17 +469,18 @@ body[data-page="hub"] main { display: block; }
   inset: 7px;
   display: block;
   border-radius: 8px;
-  border: 1px solid rgba(34, 40, 58, 0.9);
-  background: rgba(11, 13, 18, 0.68);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  background: rgba(5, 8, 14, 0.78);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
   transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
 }
-.nh-card .game-fav:hover::before { background: rgba(11, 13, 18, 0.9); }
+.nh-card .game-fav:hover::before { background: rgba(5, 8, 14, 0.92); }
 .nh-card .game-fav.is-on { color: #ffd166; }
 .nh-card .game-fav.is-on::before {
-  border-color: rgba(255, 209, 102, 0.5);
-  background: rgba(11, 13, 18, 0.84);
+  border-color: rgba(255, 209, 102, 0.85);
+  background: rgba(5, 8, 14, 0.88);
 }
 .nh-card .game-fav:focus-visible { outline: 2px solid #ff2e63; outline-offset: -2px; }
 .nh-card .game-fav:hover { color: #F1F5F9; background: transparent; }
@@ -485,8 +493,15 @@ body[data-page="hub"] main { display: block; }
   z-index: 4;
   padding: 3px 8px;
   border-radius: 999px;
-  background: #ffd166;
-  color: #0B0D12;
+  border: 1px solid rgba(255, 209, 102, 0.9);
+  background: rgba(5, 8, 14, 0.82);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  color: #ffd166;
+  white-space: nowrap;
+  word-break: keep-all;
+  flex-shrink: 0;
   font-size: 12px;
   font-weight: 800;
   line-height: 1.1;
