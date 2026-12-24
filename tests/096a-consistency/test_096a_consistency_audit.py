@@ -131,8 +131,8 @@ def main() -> int:
         check("096-A: src=Serebii 시리얼코드 페이지·https",
               pk.get("src", "").startswith("https://www.serebii.net/"))
         check("096-A: expireDate 2026-12-31 유지", pk.get("expireDate") == "2026-12-31", str(pk.get("expireDate")))
-        check("096-A: note 에 12-23 확인·공식 웹 출처 미확인 기록",
-              "12-23 확인" in pk.get("note", "") and "공식 웹 출처 미확인" in pk.get("note", ""))
+        check("096-A: note 에 12-24 확인·공식 웹 출처 미확인 기록(103-A 보강으로 확인일 갱신)",
+              "12-24 확인" in pk.get("note", "") and "공식 웹 출처 미확인" in pk.get("note", ""))
     check("096-A: docs/096a-next-seo-data.md 존재", DOC_096A.exists())
     check("096-A: tests/096a/test_096a_seo_data.py 존재", TEST_096A.exists())
 
