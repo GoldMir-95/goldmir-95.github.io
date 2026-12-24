@@ -1,0 +1,1424 @@
+{
+  "slug": "maplestory-weekly-boss-crystal-guide",
+  "game": null,
+  "published_at": "2026-12-24",
+  "updated_at": "2026-12-24",
+  "tags": [
+    "maplestory",
+    "boss-crystal",
+    "weekly-boss",
+    "meso",
+    "party-split",
+    "income"
+  ],
+  "title": {
+    "ko": "메이플스토리 주간 결정석 가이드",
+    "en": "MapleStory weekly boss crystal guide",
+    "zh-Hant": "新楓之谷每週頭目結晶收益指南"
+  },
+  "summary": {
+    "ko": "2026-09-17 개편 가격을 기준으로 주간 보스 결정석 단가 상위 12종과 12종 합계 506억 3,540만 메소를 정리했습니다. 파티 인원별 1인 몫, 월간 검은 마법사, 주 90개 판매 한도와 목요일 초기화까지 한 번에 봅니다. 공식 가격표 4종과 커뮤니티 참고 8종을 구분했습니다.",
+    "en": "Using prices from the 2026-09-17 rework, this guide lists the top 12 weekly boss crystals and their combined 50,635,400,000 meso, party shares by party size, the monthly Black Mage, the 90-crystal weekly sale limit and the Thursday reset. Prices for four bosses are official; eight are community references.",
+    "zh-Hant": "以 2026-09-17 改版價格為準，整理每週頭目結晶單價前 12 名與 12 名合計 50,635,400,000 楓幣，並說明各組隊人數的每人份額、每月黑魔法師、每週 90 顆販售上限與週四重置。4 種為官方價格，8 種為社群參考。"
+  },
+  "sections": [
+    {
+      "id": "quick-answers",
+      "title": {
+        "ko": "3분 요약 — 상위 12종과 12종 합계",
+        "en": "Three-minute summary: the top 12 and their total",
+        "zh-Hant": "三分鐘摘要：前 12 名與合計"
+      },
+      "blocks": [
+        {
+          "type": "list",
+          "items": [
+            {
+              "ko": "2026-09-17(1.2.419) 개편 가격 기준 주간 최고가는 발드릭스 익스트림 96억, 림보 익스트림 75억, 유피테르 하드 53억 8,700만, 카링 익스트림 48억 4,500만 메소입니다.",
+              "en": "Under the 2026-09-17 (1.2.419) rework prices, the top weekly crystals are Baldrix Extreme at 9,600,000,000, Limbo Extreme at 7,500,000,000, Yupitel Hard at 5,387,000,000 and Kaling Extreme at 4,845,000,000 meso.",
+              "zh-Hant": "以 2026-09-17（1.2.419）改版價格計，每週最高為巴爾德瑞克斯極限 9,600,000,000、林博極限 7,500,000,000、尤皮特爾困難 5,387,000,000、卡靈極限 4,845,000,000 楓幣。"
+            },
+            {
+              "ko": "단가 순 상위 12종을 모두 잡으면 이번 주 합계는 506억 3,540만 메소입니다. 13종 이상을 잡으면 단가가 낮은 보스가 상위 12종 밖으로 밀려 합산에서 빠집니다.",
+              "en": "Clearing all top 12 weekly crystals gives 50,635,400,000 meso this week. If you clear 13 or more, the lowest-priced ones fall outside the top 12 and drop out of the total.",
+              "zh-Hant": "擊敗單價前 12 名時，本週合計為 50,635,400,000 楓幣。若擊敗 13 種以上，單價較低者會被擠出前 12 名而不計入。"
+            },
+            {
+              "ko": "파티로 잡으면 결정석 값을 파티 인원수로 나눕니다(보스별 최대 인원을 넘는 인원은 최대 인원으로 계산). 상위 12종을 6인 파티로 모두 잡으면 1인 몫은 150억 8,090만 메소입니다.",
+              "en": "In a party the crystal value is divided by party size, capped at each boss's maximum party size. Clearing all top 12 in a six-person party yields 15,080,900,000 meso per person.",
+              "zh-Hant": "組隊討伐時結晶價值按人數平分（超過頭目人數上限時以上限計算）。6 人隊伍擊敗前 12 名時，每人份額為 15,080,900,000 楓幣。"
+            },
+            {
+              "ko": "검은 마법사(하드 4억 6,500만·익스트림 56억 8,000만)는 월간 보스라 주간 12종 합산과 따로 셉니다. 가격은 2026-10-01부터 적용됩니다.",
+              "en": "The Black Mage (Hard 465,000,000; Extreme 5,680,000,000) is monthly and counted separately from the weekly 12. Its prices apply from 2026-10-01.",
+              "zh-Hant": "黑魔法師（困難 465,000,000、極限 5,680,000,000）為每月頭目，與每週 12 名分開計算，價格自 2026-10-01 起適用。"
+            },
+            {
+              "ko": "2026-11-19(1.2.421)부터 강렬한 힘의 결정은 메이플ID당 주 90개까지 팔 수 있습니다. 챌린저스 월드·스페셜 월드는 일반 월드와 합산하지 않고 따로 셉니다.",
+              "en": "From 2026-11-19 (1.2.421), a Maple ID can sell up to 90 weekly crystals per week. Challengers and Special worlds count separately from regular worlds.",
+              "zh-Hant": "自 2026-11-19（1.2.421）起，每個 Maple ID 每週最多可販售 90 顆結晶。挑戰者世界與特殊世界不與一般世界合併計算。"
+            },
+            {
+              "ko": "상위 12종 가운데 공식 가격표로 확인된 것은 4종(유피테르 하드·카링 익스트림·선택받은 세렌 익스트림·유피테르 노멀)이고 나머지 8종은 커뮤니티 표 기준입니다.",
+              "en": "Of the top 12, four prices are confirmed by official tables (Yupitel Hard, Kaling Extreme, Chosen Seren Extreme, Yupitel Normal); the other eight rest on community tables.",
+              "zh-Hant": "前 12 名中，4 種價格由官方表確認（尤皮特爾困難、卡靈極限、被選中的賽倫極限、尤皮特爾普通），其餘 8 種依社群資料。"
+            }
+          ]
+        },
+        {
+          "type": "note",
+          "text": {
+            "ko": "영문·중문 보스 이름은 표기를 옮긴 작업명입니다. 공식 가격 46행은 2026-09-17 1.2.419 공지 표, 2종(카링 익스트림·유피테르 하드)은 2026-10-22 1.2.420 공지 값입니다.",
+            "en": "English and Traditional Chinese boss names are working renderings. The 46 official price rows come from the 2026-09-17 1.2.419 notice, and two (Kaling Extreme, Yupitel Hard) from the 2026-10-22 1.2.420 notice.",
+            "zh-Hant": "英文與繁體中文頭目名稱為工作用譯名。官方 46 列價格出自 2026-09-17 1.2.419 公告，另 2 種（卡靈極限、尤皮特爾困難）出自 2026-10-22 1.2.420 公告。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "top-12-weekly",
+      "title": {
+        "ko": "주간 결정석 상위 12종 — 2026-09-17 개편 표 기준",
+        "en": "Top 12 weekly crystals under the 2026-09-17 rework",
+        "zh-Hant": "每週結晶前 12 名：以 2026-09-17 改版表為準"
+      },
+      "blocks": [
+        {
+          "type": "p",
+          "text": {
+            "ko": "단가 내림차순 상위 12종입니다. 12위 유피테르 노멀과 13위 카링 하드가 둘 다 15억 6,000만 메소로 같아, 두 보스를 모두 잡으면 13종이 되어 둘 중 하나만 12종에 들어갑니다.",
+            "en": "The top 12 by descending value. Twelfth-place Yupitel Normal and thirteenth-place Kaling Hard tie at 1,560,000,000 meso, so clearing both gives 13 entries and only one of the two remains in the top 12.",
+            "zh-Hant": "依單價由高至低的前 12 名。第 12 名尤皮特爾普通與第 13 名卡靈困難同為 1,560,000,000 楓幣；兩者都擊敗時共 13 種，只會有一者留在前 12 名。"
+          }
+        },
+        {
+          "type": "table",
+          "head": [
+            {
+              "ko": "순위",
+              "en": "Rank",
+              "zh-Hant": "排名"
+            },
+            {
+              "ko": "보스 · 난이도",
+              "en": "Boss · difficulty",
+              "zh-Hant": "頭目·難度"
+            },
+            {
+              "ko": "레벨",
+              "en": "Level",
+              "zh-Hant": "等級"
+            },
+            {
+              "ko": "결정석 단가(메소)",
+              "en": "Crystal value (meso)",
+              "zh-Hant": "結晶單價（楓幣）"
+            },
+            {
+              "ko": "최대 인원",
+              "en": "Max party",
+              "zh-Hant": "人數上限"
+            },
+            {
+              "ko": "가격 출처",
+              "en": "Price source",
+              "zh-Hant": "價格來源"
+            }
+          ],
+          "rows": [
+            [
+              {
+                "ko": "1",
+                "en": "1",
+                "zh-Hant": "1"
+              },
+              {
+                "ko": "발드릭스 익스트림",
+                "en": "Baldrix Extreme",
+                "zh-Hant": "巴爾德瑞克斯 極限"
+              },
+              {
+                "ko": "290",
+                "en": "290",
+                "zh-Hant": "290"
+              },
+              {
+                "ko": "96억",
+                "en": "9,600,000,000",
+                "zh-Hant": "9,600,000,000"
+              },
+              {
+                "ko": "3",
+                "en": "3",
+                "zh-Hant": "3"
+              },
+              {
+                "ko": "참고·커뮤니티",
+                "en": "Reference (community)",
+                "zh-Hant": "參考·社群"
+              }
+            ],
+            [
+              {
+                "ko": "2",
+                "en": "2",
+                "zh-Hant": "2"
+              },
+              {
+                "ko": "림보 익스트림",
+                "en": "Limbo Extreme",
+                "zh-Hant": "林博 極限"
+              },
+              {
+                "ko": "285",
+                "en": "285",
+                "zh-Hant": "285"
+              },
+              {
+                "ko": "75억",
+                "en": "7,500,000,000",
+                "zh-Hant": "7,500,000,000"
+              },
+              {
+                "ko": "3",
+                "en": "3",
+                "zh-Hant": "3"
+              },
+              {
+                "ko": "참고·커뮤니티",
+                "en": "Reference (community)",
+                "zh-Hant": "參考·社群"
+              }
+            ],
+            [
+              {
+                "ko": "3",
+                "en": "3",
+                "zh-Hant": "3"
+              },
+              {
+                "ko": "유피테르 하드",
+                "en": "Yupitel Hard",
+                "zh-Hant": "尤皮特爾 困難"
+              },
+              {
+                "ko": "295",
+                "en": "295",
+                "zh-Hant": "295"
+              },
+              {
+                "ko": "53억 8,700만",
+                "en": "5,387,000,000",
+                "zh-Hant": "5,387,000,000"
+              },
+              {
+                "ko": "3",
+                "en": "3",
+                "zh-Hant": "3"
+              },
+              {
+                "ko": "공식(2026-10-22)",
+                "en": "Official (2026-10-22)",
+                "zh-Hant": "官方（2026-10-22）"
+              }
+            ],
+            [
+              {
+                "ko": "4",
+                "en": "4",
+                "zh-Hant": "4"
+              },
+              {
+                "ko": "카링 익스트림",
+                "en": "Kaling Extreme",
+                "zh-Hant": "卡靈 極限"
+              },
+              {
+                "ko": "275",
+                "en": "275",
+                "zh-Hant": "275"
+              },
+              {
+                "ko": "48억 4,500만",
+                "en": "4,845,000,000",
+                "zh-Hant": "4,845,000,000"
+              },
+              {
+                "ko": "6",
+                "en": "6",
+                "zh-Hant": "6"
+              },
+              {
+                "ko": "공식(2026-10-22)",
+                "en": "Official (2026-10-22)",
+                "zh-Hant": "官方（2026-10-22）"
+              }
+            ],
+            [
+              {
+                "ko": "5",
+                "en": "5",
+                "zh-Hant": "5"
+              },
+              {
+                "ko": "최초의 대적자 익스트림",
+                "en": "First Adversary Extreme",
+                "zh-Hant": "最初的敵手 極限"
+              },
+              {
+                "ko": "270",
+                "en": "270",
+                "zh-Hant": "270"
+              },
+              {
+                "ko": "47억 1,200만",
+                "en": "4,712,000,000",
+                "zh-Hant": "4,712,000,000"
+              },
+              {
+                "ko": "3",
+                "en": "3",
+                "zh-Hant": "3"
+              },
+              {
+                "ko": "참고·커뮤니티",
+                "en": "Reference (community)",
+                "zh-Hant": "參考·社群"
+              }
+            ],
+            [
+              {
+                "ko": "6",
+                "en": "6",
+                "zh-Hant": "6"
+              },
+              {
+                "ko": "감시자 칼로스 익스트림",
+                "en": "Guardian Kalos Extreme",
+                "zh-Hant": "守望者卡洛斯 極限"
+              },
+              {
+                "ko": "265",
+                "en": "265",
+                "zh-Hant": "265"
+              },
+              {
+                "ko": "41억 40만",
+                "en": "4,100,400,000",
+                "zh-Hant": "4,100,400,000"
+              },
+              {
+                "ko": "6",
+                "en": "6",
+                "zh-Hant": "6"
+              },
+              {
+                "ko": "참고·커뮤니티",
+                "en": "Reference (community)",
+                "zh-Hant": "參考·社群"
+              }
+            ],
+            [
+              {
+                "ko": "7",
+                "en": "7",
+                "zh-Hant": "7"
+              },
+              {
+                "ko": "발드릭스 하드",
+                "en": "Baldrix Hard",
+                "zh-Hant": "巴爾德瑞克斯 困難"
+              },
+              {
+                "ko": "290",
+                "en": "290",
+                "zh-Hant": "290"
+              },
+              {
+                "ko": "30억 7,800만",
+                "en": "3,078,000,000",
+                "zh-Hant": "3,078,000,000"
+              },
+              {
+                "ko": "3",
+                "en": "3",
+                "zh-Hant": "3"
+              },
+              {
+                "ko": "참고·커뮤니티",
+                "en": "Reference (community)",
+                "zh-Hant": "參考·社群"
+              }
+            ],
+            [
+              {
+                "ko": "8",
+                "en": "8",
+                "zh-Hant": "8"
+              },
+              {
+                "ko": "벨로나 하드",
+                "en": "Bellona Hard",
+                "zh-Hant": "貝洛娜 困難"
+              },
+              {
+                "ko": "280",
+                "en": "280",
+                "zh-Hant": "280"
+              },
+              {
+                "ko": "29억 5,000만",
+                "en": "2,950,000,000",
+                "zh-Hant": "2,950,000,000"
+              },
+              {
+                "ko": "3",
+                "en": "3",
+                "zh-Hant": "3"
+              },
+              {
+                "ko": "참고·커뮤니티",
+                "en": "Reference (community)",
+                "zh-Hant": "參考·社群"
+              }
+            ],
+            [
+              {
+                "ko": "9",
+                "en": "9",
+                "zh-Hant": "9"
+              },
+              {
+                "ko": "찬란한 흉성 하드",
+                "en": "Radiant Omen Hard",
+                "zh-Hant": "燦爛凶星 困難"
+              },
+              {
+                "ko": "280",
+                "en": "280",
+                "zh-Hant": "280"
+              },
+              {
+                "ko": "26억 7,800만",
+                "en": "2,678,000,000",
+                "zh-Hant": "2,678,000,000"
+              },
+              {
+                "ko": "3",
+                "en": "3",
+                "zh-Hant": "3"
+              },
+              {
+                "ko": "참고·커뮤니티",
+                "en": "Reference (community)",
+                "zh-Hant": "參考·社群"
+              }
+            ],
+            [
+              {
+                "ko": "10",
+                "en": "10",
+                "zh-Hant": "10"
+              },
+              {
+                "ko": "림보 하드",
+                "en": "Limbo Hard",
+                "zh-Hant": "林博 困難"
+              },
+              {
+                "ko": "285",
+                "en": "285",
+                "zh-Hant": "285"
+              },
+              {
+                "ko": "23억 8,500만",
+                "en": "2,385,000,000",
+                "zh-Hant": "2,385,000,000"
+              },
+              {
+                "ko": "3",
+                "en": "3",
+                "zh-Hant": "3"
+              },
+              {
+                "ko": "참고·커뮤니티",
+                "en": "Reference (community)",
+                "zh-Hant": "參考·社群"
+              }
+            ],
+            [
+              {
+                "ko": "11",
+                "en": "11",
+                "zh-Hant": "11"
+              },
+              {
+                "ko": "선택받은 세렌 익스트림",
+                "en": "Chosen Seren Extreme",
+                "zh-Hant": "被選中的賽倫 極限"
+              },
+              {
+                "ko": "260",
+                "en": "260",
+                "zh-Hant": "260"
+              },
+              {
+                "ko": "18억 4,000만",
+                "en": "1,840,000,000",
+                "zh-Hant": "1,840,000,000"
+              },
+              {
+                "ko": "6",
+                "en": "6",
+                "zh-Hant": "6"
+              },
+              {
+                "ko": "공식(2026-09-17)",
+                "en": "Official (2026-09-17)",
+                "zh-Hant": "官方（2026-09-17）"
+              }
+            ],
+            [
+              {
+                "ko": "12",
+                "en": "12",
+                "zh-Hant": "12"
+              },
+              {
+                "ko": "유피테르 노멀",
+                "en": "Yupitel Normal",
+                "zh-Hant": "尤皮特爾 普通"
+              },
+              {
+                "ko": "295",
+                "en": "295",
+                "zh-Hant": "295"
+              },
+              {
+                "ko": "15억 6,000만",
+                "en": "1,560,000,000",
+                "zh-Hant": "1,560,000,000"
+              },
+              {
+                "ko": "3",
+                "en": "3",
+                "zh-Hant": "3"
+              },
+              {
+                "ko": "공식(2026-09-17)",
+                "en": "Official (2026-09-17)",
+                "zh-Hant": "官方（2026-09-17）"
+              }
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": {
+            "ko": "12종 합계는 506억 3,540만 메소입니다. 1위 발드릭스 익스트림(96억)이 합계의 약 19%를 차지하고, 상위 6종(1~6위)만으로 361억 4,440만 메소로 합계의 약 71.4%입니다.",
+            "en": "The 12 total 50,635,400,000 meso. Baldrix Extreme (9,600,000,000) alone is about 19% of it, and the top six total 36,144,400,000 meso, about 71.4%.",
+            "zh-Hant": "12 名合計 50,635,400,000 楓幣。第一名巴爾德瑞克斯極限（9,600,000,000）約占 19%，前 6 名合計 36,144,400,000 楓幣，即占約 71.4%。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "weekly-12-rules",
+      "title": {
+        "ko": "주간 12종 계산 규칙 — 무엇이 공식이고 무엇이 참고인가",
+        "en": "How the weekly 12 works: what is official and what is community reference",
+        "zh-Hant": "每週 12 名計算規則：官方與參考資料的區分"
+      },
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            {
+              "ko": "규칙",
+              "en": "Rule",
+              "zh-Hant": "規則"
+            },
+            {
+              "ko": "내용",
+              "en": "Detail",
+              "zh-Hant": "內容"
+            },
+            {
+              "ko": "구분",
+              "en": "Type",
+              "zh-Hant": "區分"
+            }
+          ],
+          "rows": [
+            [
+              {
+                "ko": "개편 가격표",
+                "en": "Rework price table",
+                "zh-Hant": "改版價格表"
+              },
+              {
+                "ko": "2026-09-17 1.2.419 공지 '보스 리워드 개편' 강렬한 힘의 결정 판매 가격 46행(주간 44+검은 마법사 2). 허브 56종 중 46종과 일치합니다.",
+                "en": "The 2026-09-17 1.2.419 notice listed 46 crystal prices (44 weekly plus 2 Black Mage), matching 46 of the hub's 56 bosses.",
+                "zh-Hant": "2026-09-17 1.2.419 公告列出 46 列結晶價格（每週 44＋黑魔法師 2），與網站 56 種中的 46 種一致。"
+              },
+              {
+                "ko": "공식",
+                "en": "Official",
+                "zh-Hant": "官方"
+              }
+            ],
+            [
+              {
+                "ko": "10-22 가격 교체",
+                "en": "2026-10-22 price swap",
+                "zh-Hant": "10-22 價格調換"
+              },
+              {
+                "ko": "1.2.420 공지에서 카링 익스트림 53억 8,700만→48억 4,500만, 유피테르 하드 48억 4,500만→53억 8,700만으로 바뀌었습니다.",
+                "en": "The 1.2.420 notice swapped Kaling Extreme from 5,387,000,000 to 4,845,000,000 and Yupitel Hard from 4,845,000,000 to 5,387,000,000.",
+                "zh-Hant": "1.2.420 公告將卡靈極限由 5,387,000,000 調為 4,845,000,000，尤皮特爾困難由 4,845,000,000 調為 5,387,000,000。"
+              },
+              {
+                "ko": "공식",
+                "en": "Official",
+                "zh-Hant": "官方"
+              }
+            ],
+            [
+              {
+                "ko": "검은 마법사 적용일",
+                "en": "Black Mage effective date",
+                "zh-Hant": "黑魔法師適用日"
+              },
+              {
+                "ko": "가격은 2026-10-01부터 적용. 하드 4억 6,500만, 익스트림 56억 8,000만 메소.",
+                "en": "Prices apply from 2026-10-01: Hard 465,000,000 and Extreme 5,680,000,000 meso.",
+                "zh-Hant": "價格自 2026-10-01 起適用：困難 465,000,000、極限 5,680,000,000 楓幣。"
+              },
+              {
+                "ko": "공식",
+                "en": "Official",
+                "zh-Hant": "官方"
+              }
+            ],
+            [
+              {
+                "ko": "판매 12개 제한 삭제",
+                "en": "Per-character 12-sale cap removed",
+                "zh-Hant": "廢除每角色 12 顆上限"
+              },
+              {
+                "ko": "1.2.419에서 캐릭터당 주간 결정 판매 12개 제한과 차액 판매 기능이 삭제됐습니다.",
+                "en": "1.2.419 removed the 12-crystal weekly sale limit per character and the price-difference sale feature.",
+                "zh-Hant": "1.2.419 廢除每角色每週 12 顆販售上限與差額販售功能。"
+              },
+              {
+                "ko": "공식",
+                "en": "Official",
+                "zh-Hant": "官方"
+              }
+            ],
+            [
+              {
+                "ko": "주 90개 판매 한도",
+                "en": "90-crystal weekly sale limit",
+                "zh-Hant": "每週 90 顆上限"
+              },
+              {
+                "ko": "1.2.421(2026-11-19)부터 월드당 90개→메이플ID당 90개. 챌린저스·스페셜 월드는 별도 계산입니다.",
+                "en": "From 1.2.421 (2026-11-19) the limit moved from 90 per world to 90 per Maple ID; Challengers and Special worlds count separately.",
+                "zh-Hant": "自 1.2.421（2026-11-19）起由每世界 90 顆改為每個 Maple ID 90 顆；挑戰者與特殊世界另行計算。"
+              },
+              {
+                "ko": "공식",
+                "en": "Official",
+                "zh-Hant": "官方"
+              }
+            ],
+            [
+              {
+                "ko": "상위 12종 합산",
+                "en": "Top 12 sum",
+                "zh-Hant": "前 12 名合計"
+              },
+              {
+                "ko": "체크한 주간 보스 중 단가 높은 순 12종만 합산하고 나머지는 제외합니다. NEXA 계산기 computeBoss() 규칙입니다.",
+                "en": "Only the 12 highest-priced checked weekly bosses are summed; the rest are excluded. This is NEXA's computeBoss() rule.",
+                "zh-Hant": "只加總已勾選每週頭目中單價最高的 12 種，其餘排除。此為 NEXA 計算器 computeBoss() 規則。"
+              },
+              {
+                "ko": "참고",
+                "en": "Reference",
+                "zh-Hant": "參考"
+              }
+            ],
+            [
+              {
+                "ko": "처치 12종 제한",
+                "en": "12 weekly clears per character",
+                "zh-Hant": "每角色 12 種討伐上限"
+              },
+              {
+                "ko": "캐릭터당 주 12종까지 처치한다는 설명은 허브·나무위키·겜스닥·메이플스캐너 표 기준입니다. 1.2.419 공지는 판매 제한만 다룹니다.",
+                "en": "The 12 clears per character limit rests on the hub and community tables (Namu Wiki, Gamesdaq, MapleScanner); the 1.2.419 notice covers sale limits only.",
+                "zh-Hant": "每角色每週 12 種上限依網站與社群資料（Namu Wiki、Gamesdaq、MapleScanner）；1.2.419 公告只提及販售上限。"
+              },
+              {
+                "ko": "참고",
+                "en": "Reference",
+                "zh-Hant": "參考"
+              }
+            ],
+            [
+              {
+                "ko": "7일 1회·목요일 0시 초기화",
+                "en": "Once per 7 days, Thursday 00:00 reset",
+                "zh-Hant": "7 日 1 次、週四 0 點重置"
+              },
+              {
+                "ko": "같은 보스는 난이도를 바꿔도 7일에 한 번, 주간 초기화는 목요일 0시라는 커뮤니티 표기입니다.",
+                "en": "Community tables state the same boss counts once per 7 days regardless of difficulty and weekly reset is Thursday 00:00.",
+                "zh-Hant": "社群資料記載同一頭目不論難度每 7 日 1 次，每週重置為週四 0 點。"
+              },
+              {
+                "ko": "참고",
+                "en": "Reference",
+                "zh-Hant": "參考"
+              }
+            ],
+            [
+              {
+                "ko": "파티 분배·최대 인원",
+                "en": "Party split and max party",
+                "zh-Hant": "組隊分配與人數上限"
+              },
+              {
+                "ko": "파티 인원수로 나눠 받고, 보스별 최대 인원(예: 발드릭스·림보·유피테르·벨로나 3인)을 넘으면 최대 인원으로 계산합니다. 게임 UI 실측은 아닙니다.",
+                "en": "Value is split by party size, capped at each boss's max (e.g. Baldrix, Limbo, Yupitel, Bellona: 3). Not verified in the game UI.",
+                "zh-Hant": "價值依人數平分，超過頭目上限（如巴爾德瑞克斯、林博、尤皮特爾、貝洛娜為 3 人）時以上限計算。未經遊戲介面實測。"
+              },
+              {
+                "ko": "참고",
+                "en": "Reference",
+                "zh-Hant": "參考"
+              }
+            ],
+            [
+              {
+                "ko": "월간 검은 마법사",
+                "en": "Monthly Black Mage",
+                "zh-Hant": "每月黑魔法師"
+              },
+              {
+                "ko": "검은 마법사를 월간 보스로 주간 12종과 분리 합산합니다. 9-17 공지에는 주기 표기가 없습니다.",
+                "en": "The Black Mage is treated as monthly and summed apart from the weekly 12; the 9-17 notice does not state a cycle.",
+                "zh-Hant": "黑魔法師作為每月頭目與每週 12 名分開合計；9-17 公告未標示週期。"
+              },
+              {
+                "ko": "참고",
+                "en": "Reference",
+                "zh-Hant": "參考"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "party-split",
+      "title": {
+        "ko": "파티 인원별 1인 몫 — 최대 인원이 있는 보스는 그 인원으로 나눕니다",
+        "en": "Party share per person: bosses with a party cap divide by the cap",
+        "zh-Hant": "各組隊人數的每人份額：有人數上限的頭目依上限平分"
+      },
+      "blocks": [
+        {
+          "type": "p",
+          "text": {
+            "ko": "상위 12종을 파티 인원 2·4·6인으로 잡았을 때의 1인 몫입니다. 계산식은 결정석 단가 ÷ min(파티 인원, 보스 최대 인원)입니다.",
+            "en": "Per-person shares for the top 12 at party sizes 2, 4 and 6. The formula is crystal value divided by min(party size, boss max party size).",
+            "zh-Hant": "前 12 名以 2、4、6 人隊伍討伐時的每人份額。公式為結晶單價 ÷ min（隊伍人數、頭目人數上限）。"
+          }
+        },
+        {
+          "type": "table",
+          "head": [
+            {
+              "ko": "보스 · 난이도",
+              "en": "Boss · difficulty",
+              "zh-Hant": "頭目·難度"
+            },
+            {
+              "ko": "최대 인원",
+              "en": "Max",
+              "zh-Hant": "上限"
+            },
+            {
+              "ko": "2인 1인 몫",
+              "en": "2 players, each",
+              "zh-Hant": "2 人每人"
+            },
+            {
+              "ko": "4인 1인 몫",
+              "en": "4 players, each",
+              "zh-Hant": "4 人每人"
+            },
+            {
+              "ko": "6인 1인 몫",
+              "en": "6 players, each",
+              "zh-Hant": "6 人每人"
+            }
+          ],
+          "rows": [
+            [
+              {
+                "ko": "발드릭스 익스트림",
+                "en": "Baldrix Extreme",
+                "zh-Hant": "巴爾德瑞克斯 極限"
+              },
+              {
+                "ko": "3",
+                "en": "3",
+                "zh-Hant": "3"
+              },
+              {
+                "ko": "48억",
+                "en": "4,800,000,000",
+                "zh-Hant": "4,800,000,000"
+              },
+              {
+                "ko": "32억",
+                "en": "3,200,000,000",
+                "zh-Hant": "3,200,000,000"
+              },
+              {
+                "ko": "32억",
+                "en": "3,200,000,000",
+                "zh-Hant": "3,200,000,000"
+              }
+            ],
+            [
+              {
+                "ko": "림보 익스트림",
+                "en": "Limbo Extreme",
+                "zh-Hant": "林博 極限"
+              },
+              {
+                "ko": "3",
+                "en": "3",
+                "zh-Hant": "3"
+              },
+              {
+                "ko": "37억 5,000만",
+                "en": "3,750,000,000",
+                "zh-Hant": "3,750,000,000"
+              },
+              {
+                "ko": "25억",
+                "en": "2,500,000,000",
+                "zh-Hant": "2,500,000,000"
+              },
+              {
+                "ko": "25억",
+                "en": "2,500,000,000",
+                "zh-Hant": "2,500,000,000"
+              }
+            ],
+            [
+              {
+                "ko": "유피테르 하드",
+                "en": "Yupitel Hard",
+                "zh-Hant": "尤皮特爾 困難"
+              },
+              {
+                "ko": "3",
+                "en": "3",
+                "zh-Hant": "3"
+              },
+              {
+                "ko": "26억 9,350만",
+                "en": "2,693,500,000",
+                "zh-Hant": "2,693,500,000"
+              },
+              {
+                "ko": "17억 9,566만 6,667",
+                "en": "1,795,666,667",
+                "zh-Hant": "1,795,666,667"
+              },
+              {
+                "ko": "17억 9,566만 6,667",
+                "en": "1,795,666,667",
+                "zh-Hant": "1,795,666,667"
+              }
+            ],
+            [
+              {
+                "ko": "카링 익스트림",
+                "en": "Kaling Extreme",
+                "zh-Hant": "卡靈 極限"
+              },
+              {
+                "ko": "6",
+                "en": "6",
+                "zh-Hant": "6"
+              },
+              {
+                "ko": "24억 2,250만",
+                "en": "2,422,500,000",
+                "zh-Hant": "2,422,500,000"
+              },
+              {
+                "ko": "12억 1,125만",
+                "en": "1,211,250,000",
+                "zh-Hant": "1,211,250,000"
+              },
+              {
+                "ko": "8억 750만",
+                "en": "807,500,000",
+                "zh-Hant": "807,500,000"
+              }
+            ],
+            [
+              {
+                "ko": "최초의 대적자 익스트림",
+                "en": "First Adversary Extreme",
+                "zh-Hant": "最初的敵手 極限"
+              },
+              {
+                "ko": "3",
+                "en": "3",
+                "zh-Hant": "3"
+              },
+              {
+                "ko": "23억 5,600만",
+                "en": "2,356,000,000",
+                "zh-Hant": "2,356,000,000"
+              },
+              {
+                "ko": "15억 7,066만 6,667",
+                "en": "1,570,666,667",
+                "zh-Hant": "1,570,666,667"
+              },
+              {
+                "ko": "15억 7,066만 6,667",
+                "en": "1,570,666,667",
+                "zh-Hant": "1,570,666,667"
+              }
+            ],
+            [
+              {
+                "ko": "감시자 칼로스 익스트림",
+                "en": "Guardian Kalos Extreme",
+                "zh-Hant": "守望者卡洛斯 極限"
+              },
+              {
+                "ko": "6",
+                "en": "6",
+                "zh-Hant": "6"
+              },
+              {
+                "ko": "20억 5,020만",
+                "en": "2,050,200,000",
+                "zh-Hant": "2,050,200,000"
+              },
+              {
+                "ko": "10억 2,510만",
+                "en": "1,025,100,000",
+                "zh-Hant": "1,025,100,000"
+              },
+              {
+                "ko": "6억 8,340만",
+                "en": "683,400,000",
+                "zh-Hant": "683,400,000"
+              }
+            ],
+            [
+              {
+                "ko": "발드릭스 하드",
+                "en": "Baldrix Hard",
+                "zh-Hant": "巴爾德瑞克斯 困難"
+              },
+              {
+                "ko": "3",
+                "en": "3",
+                "zh-Hant": "3"
+              },
+              {
+                "ko": "15억 3,900만",
+                "en": "1,539,000,000",
+                "zh-Hant": "1,539,000,000"
+              },
+              {
+                "ko": "10억 2,600만",
+                "en": "1,026,000,000",
+                "zh-Hant": "1,026,000,000"
+              },
+              {
+                "ko": "10억 2,600만",
+                "en": "1,026,000,000",
+                "zh-Hant": "1,026,000,000"
+              }
+            ],
+            [
+              {
+                "ko": "벨로나 하드",
+                "en": "Bellona Hard",
+                "zh-Hant": "貝洛娜 困難"
+              },
+              {
+                "ko": "3",
+                "en": "3",
+                "zh-Hant": "3"
+              },
+              {
+                "ko": "14억 7,500만",
+                "en": "1,475,000,000",
+                "zh-Hant": "1,475,000,000"
+              },
+              {
+                "ko": "9억 8,333만 3,333",
+                "en": "983,333,333",
+                "zh-Hant": "983,333,333"
+              },
+              {
+                "ko": "9억 8,333만 3,333",
+                "en": "983,333,333",
+                "zh-Hant": "983,333,333"
+              }
+            ],
+            [
+              {
+                "ko": "찬란한 흉성 하드",
+                "en": "Radiant Omen Hard",
+                "zh-Hant": "燦爛凶星 困難"
+              },
+              {
+                "ko": "3",
+                "en": "3",
+                "zh-Hant": "3"
+              },
+              {
+                "ko": "13억 3,900만",
+                "en": "1,339,000,000",
+                "zh-Hant": "1,339,000,000"
+              },
+              {
+                "ko": "8억 9,266만 6,667",
+                "en": "892,666,667",
+                "zh-Hant": "892,666,667"
+              },
+              {
+                "ko": "8억 9,266만 6,667",
+                "en": "892,666,667",
+                "zh-Hant": "892,666,667"
+              }
+            ],
+            [
+              {
+                "ko": "림보 하드",
+                "en": "Limbo Hard",
+                "zh-Hant": "林博 困難"
+              },
+              {
+                "ko": "3",
+                "en": "3",
+                "zh-Hant": "3"
+              },
+              {
+                "ko": "11억 9,250만",
+                "en": "1,192,500,000",
+                "zh-Hant": "1,192,500,000"
+              },
+              {
+                "ko": "7억 9,500만",
+                "en": "795,000,000",
+                "zh-Hant": "795,000,000"
+              },
+              {
+                "ko": "7억 9,500만",
+                "en": "795,000,000",
+                "zh-Hant": "795,000,000"
+              }
+            ],
+            [
+              {
+                "ko": "선택받은 세렌 익스트림",
+                "en": "Chosen Seren Extreme",
+                "zh-Hant": "被選中的賽倫 極限"
+              },
+              {
+                "ko": "6",
+                "en": "6",
+                "zh-Hant": "6"
+              },
+              {
+                "ko": "9억 2,000만",
+                "en": "920,000,000",
+                "zh-Hant": "920,000,000"
+              },
+              {
+                "ko": "4억 6,000만",
+                "en": "460,000,000",
+                "zh-Hant": "460,000,000"
+              },
+              {
+                "ko": "3억 666만 6,667",
+                "en": "306,666,667",
+                "zh-Hant": "306,666,667"
+              }
+            ],
+            [
+              {
+                "ko": "유피테르 노멀",
+                "en": "Yupitel Normal",
+                "zh-Hant": "尤皮特爾 普通"
+              },
+              {
+                "ko": "3",
+                "en": "3",
+                "zh-Hant": "3"
+              },
+              {
+                "ko": "7억 8,000만",
+                "en": "780,000,000",
+                "zh-Hant": "780,000,000"
+              },
+              {
+                "ko": "5억 2,000만",
+                "en": "520,000,000",
+                "zh-Hant": "520,000,000"
+              },
+              {
+                "ko": "5억 2,000만",
+                "en": "520,000,000",
+                "zh-Hant": "520,000,000"
+              }
+            ],
+            [
+              {
+                "ko": "12종 합계",
+                "en": "Top 12 total",
+                "zh-Hant": "12 名合計"
+              },
+              {
+                "ko": "—",
+                "en": "—",
+                "zh-Hant": "—"
+              },
+              {
+                "ko": "253억 1,770만",
+                "en": "25,317,700,000",
+                "zh-Hant": "25,317,700,000"
+              },
+              {
+                "ko": "159억 7,968만 3,333",
+                "en": "15,979,683,333",
+                "zh-Hant": "15,979,683,333"
+              },
+              {
+                "ko": "150억 8,090만",
+                "en": "15,080,900,000",
+                "zh-Hant": "15,080,900,000"
+              }
+            ]
+          ]
+        },
+        {
+          "type": "note",
+          "text": {
+            "ko": "예: 하드 진 힐라(100,000,000)를 2인으로 잡으면 1인 5,000만 메소입니다. 림보 익스트림(최대 3인)을 6인으로 골라도 3인 몫인 25억 메소로 계산합니다. 최대 인원이 없는 보스는 파티 인원 그대로 나눕니다.",
+            "en": "Example: Hard Hilla (100,000,000) in a two-person party gives 50,000,000 meso each. Limbo Extreme (max 3) in a six-person party still divides by 3, giving 2,500,000,000 each. Bosses without a max divide by the full party size.",
+            "zh-Hant": "例：真·希拉困難（100,000,000）2 人討伐每人可得 50,000,000 楓幣；林博極限（上限 3 人）即使 6 人隊伍仍以 3 人平分，每人 2,500,000,000。無上限的頭目依隊伍人數平分。"
+          }
+        },
+        {
+          "type": "note",
+          "text": {
+            "ko": "파티 분배와 최대 인원은 허브·커뮤니티 표 기준이고 게임 내 보스 UI로 직접 확인하지 않았습니다. 입장 전 게임 UI의 입장 인원을 함께 확인하세요.",
+            "en": "Party split and max party sizes follow hub and community tables and were not verified in the in-game boss UI. Check the in-game entry limit before entering.",
+            "zh-Hant": "組隊分配與人數上限依網站與社群資料，未經遊戲內頭目介面直接確認。入場前請一併確認遊戲介面的入場人數。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "monthly-black-mage",
+      "title": {
+        "ko": "월간 검은 마법사 — 주간 12종과 따로 셉니다",
+        "en": "Monthly Black Mage: counted apart from the weekly 12",
+        "zh-Hant": "每月黑魔法師：與每週 12 名分開計算"
+      },
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            {
+              "ko": "보스 · 난이도",
+              "en": "Boss · difficulty",
+              "zh-Hant": "頭目·難度"
+            },
+            {
+              "ko": "단가(메소)",
+              "en": "Value (meso)",
+              "zh-Hant": "單價（楓幣）"
+            },
+            {
+              "ko": "최대 인원",
+              "en": "Max party",
+              "zh-Hant": "人數上限"
+            },
+            {
+              "ko": "구분",
+              "en": "Type",
+              "zh-Hant": "區分"
+            }
+          ],
+          "rows": [
+            [
+              {
+                "ko": "검은 마법사 하드",
+                "en": "Black Mage Hard",
+                "zh-Hant": "黑魔法師 困難"
+              },
+              {
+                "ko": "4억 6,500만",
+                "en": "465,000,000",
+                "zh-Hant": "465,000,000"
+              },
+              {
+                "ko": "6",
+                "en": "6",
+                "zh-Hant": "6"
+              },
+              {
+                "ko": "공식 가격(2026-10-01 적용) · 월간 주기는 참고",
+                "en": "Official price (from 2026-10-01); monthly cycle is reference",
+                "zh-Hant": "官方價格（2026-10-01 起）·每月週期為參考"
+              }
+            ],
+            [
+              {
+                "ko": "검은 마법사 익스트림",
+                "en": "Black Mage Extreme",
+                "zh-Hant": "黑魔法師 極限"
+              },
+              {
+                "ko": "56억 8,000만",
+                "en": "5,680,000,000",
+                "zh-Hant": "5,680,000,000"
+              },
+              {
+                "ko": "6",
+                "en": "6",
+                "zh-Hant": "6"
+              },
+              {
+                "ko": "공식 가격(2026-10-01 적용) · 월간 주기는 참고",
+                "en": "Official price (from 2026-10-01); monthly cycle is reference",
+                "zh-Hant": "官方價格（2026-10-01 起）·每月週期為參考"
+              }
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": {
+            "ko": "검은 마법사 하드와 익스트림을 모두 잡으면 월간 합계는 61억 4,500만 메소입니다. 주간 12종 합산과 분리해서 보여주므로, 주간 수익 506억 3,540만에 더하지 않고 따로 계산합니다.",
+            "en": "Clearing both Black Mage Hard and Extreme gives 6,145,000,000 meso for the month. It is shown apart from the weekly 12 and is not added to the weekly 50,635,400,000.",
+            "zh-Hant": "同時擊敗黑魔法師困難與極限時，每月合計為 6,145,000,000 楓幣。此項與每週 12 名分開顯示，不加進每週的 50,635,400,000。"
+          }
+        },
+        {
+          "type": "note",
+          "text": {
+            "ko": "2026-10-22(1.2.420) 공지로 익스트림 림보·발드릭스가 추가됐지만 공지에 결정 가격은 없습니다. 아래 상위 12종에 있는 익스트림 림보(75억)·발드릭스(96억)는 커뮤니티 표 기준입니다.",
+            "en": "The 2026-10-22 (1.2.420) notice added Extreme Limbo and Baldrix without listing crystal prices. Their values in the top 12 (7,500,000,000 and 9,600,000,000) rest on community tables.",
+            "zh-Hant": "2026-10-22（1.2.420）公告新增林博極限與巴爾德瑞克斯極限，但未列出結晶價格。前 12 名中的 7,500,000,000 與 9,600,000,000 依社群資料。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "income-optimization",
+      "title": {
+        "ko": "수익 최적화 — 12칸을 어떻게 쓰고, 판매 90개를 어디에 모을까",
+        "en": "Income optimisation: how to use the 12 slots and the 90-crystal sale limit",
+        "zh-Hant": "收益最佳化：如何運用 12 格與 90 顆販售上限"
+      },
+      "blocks": [
+        {
+          "type": "ol",
+          "items": [
+            {
+              "ko": "12칸은 단가 순으로 채웁니다. 13종 이상 잡을 수 있어도 상위 12종 밖의 보스는 결정석 합산에 들어가지 않으므로, 주간 처치 12종 제한이 있다면 단가 낮은 보스부터 뺍니다.",
+              "en": "Fill the 12 slots by value. Clearing more than 12 does not add the lowest ones to the total, so with a 12-clear weekly limit drop the cheapest first.",
+              "zh-Hant": "12 格依單價由高至低填滿。即使能討伐 13 種以上，前 12 名外的頭目不計入合計，若有每週 12 種上限，先去掉單價最低者。"
+            },
+            {
+              "ko": "12위 유피테르 노멀과 13위 카링 하드는 둘 다 15억 6,000만으로 같습니다. 두 보스를 모두 잡으면 하나가 빠지므로, 파티 편의나 최대 인원(유피테르 3인·카링 6인)이 다른 점을 보고 고릅니다.",
+              "en": "Yupitel Normal (12th) and Kaling Hard (13th) tie at 1,560,000,000. Clearing both drops one, so choose by party convenience or max party (Yupitel 3, Kaling 6).",
+              "zh-Hant": "第 12 名尤皮特爾普通與第 13 名卡靈困難同為 1,560,000,000。兩者都擊敗時會少算一者，可依組隊便利或人數上限（尤皮特爾 3 人、卡靈 6 人）取捨。"
+            },
+            {
+              "ko": "최대 인원이 3인인 보스(발드릭스·림보·유피테르·벨로나·찬란한 흉성·최초의 대적자·감시자 칼로스 계열)는 4인·6인 파티로 골라도 3인 몫과 같습니다. 파티를 크게 꾸려도 1인 몫이 더 줄지 않으므로 동료와 나눠 잡기 좋습니다.",
+              "en": "For bosses capped at 3 (Baldrix, Limbo, Yupitel, Bellona, Radiant Omen, First Adversary, Guardian Kalos lines), a 4- or 6-person party still divides by 3. A larger party does not cut your share further, which suits clearing with friends.",
+              "zh-Hant": "上限 3 人的頭目（巴爾德瑞克斯、林博、尤皮特爾、貝洛娜、燦爛凶星、最初的敵手、守望者卡洛斯等）即使 4 人、6 人隊伍仍以 3 人平分，1 人份額不再減少，適合與夥伴一起討伐。"
+            },
+            {
+              "ko": "판매 한도는 메이플ID당 주 90개입니다. 캐릭터가 여럿이면 단가 높은 보스부터 90개를 채우고, 챌린저스·스페셜 월드는 별도 90개로 계산합니다(2026-11-19 1.2.421).",
+              "en": "The sale limit is 90 per Maple ID per week. With several characters, fill the 90 from the highest-value bosses first; Challengers and Special worlds have a separate 90 (2026-11-19, 1.2.421).",
+              "zh-Hant": "販售上限為每個 Maple ID 每週 90 顆。有多個角色時，先從單價最高的頭目填滿 90 顆；挑戰者與特殊世界另有 90 顆（2026-11-19，1.2.421）。"
+            },
+            {
+              "ko": "파티를 짤 때는 결정석 단가가 아니라 1인 몫(단가 ÷ 분배 인원)으로 비교합니다. 발드릭스 익스트림(96억, 최대 3인)은 6인 파티에서도 32억이지만, 카링 익스트림(48억 4,500만, 최대 6인)은 6인 파티에서 8억 750만입니다.",
+              "en": "Compare parties by per-person share (value divided by divisor), not by crystal value. Baldrix Extreme (9,600,000,000, max 3) pays 3,200,000,000 each even in a six-person party, while Kaling Extreme (4,845,000,000, max 6) pays 807,500,000 each in a six-person party.",
+              "zh-Hant": "組隊時應比較每人份額（單價 ÷ 分配人數）而非單價。巴爾德瑞克斯極限（9,600,000,000，上限 3 人）在 6 人隊伍仍為每人 3,200,000,000；卡靈極限（4,845,000,000，上限 6 人）在 6 人隊伍為每人 807,500,000。"
+            },
+            {
+              "ko": "어느 보스부터 잡을지 모르겠다면 NEXA 계산기(/maplestory/boss-crystal-calculator/)에서 잡을 보스를 체크하고 파티 인원을 고르면 상위 12종 합계와 1인 몫, 월간 검은 마법사를 바로 보여줍니다.",
+              "en": "If unsure which bosses to start with, tick your bosses and party size on the NEXA calculator (/maplestory/boss-crystal-calculator/) to see the top-12 total, per-person share and monthly Black Mage instantly.",
+              "zh-Hant": "若不知從哪個頭目開始，可在 NEXA 計算器（/maplestory/boss-crystal-calculator/）勾選頭目並選擇人數，即顯示前 12 名合計、每人份額與每月黑魔法師。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "where-to-check",
+      "title": {
+        "ko": "NEXA 계산기와 출처 — /maplestory/boss-crystal-calculator/",
+        "en": "The NEXA calculator and sources: /maplestory/boss-crystal-calculator/",
+        "zh-Hant": "NEXA 計算器與來源：/maplestory/boss-crystal-calculator/"
+      },
+      "blocks": [
+        {
+          "type": "p",
+          "text": {
+            "ko": "NEXA의 주간 보스 결정석 계산기(/maplestory/boss-crystal-calculator/)는 메이플 허브의 #tab-boss(주간 54종·월간 2종)를 독립 페이지로 쓴 것입니다. 확인일 2026-12-24, 허브 데이터 기준 1.2.421·확인 2026-12-23이며 현재 패치는 1.2.422(4)(2026-12-22)입니다.",
+            "en": "NEXA's weekly boss crystal calculator (/maplestory/boss-crystal-calculator/) turns the Maple hub #tab-boss (54 weekly, 2 monthly) into a standalone page. Checked 2026-12-24; hub data basis 1.2.421 checked 2026-12-23, current patch 1.2.422(4) (2026-12-22).",
+            "zh-Hant": "NEXA 每週頭目結晶計算器（/maplestory/boss-crystal-calculator/）將楓之谷館的 #tab-boss（每週 54 種、每月 2 種）做成獨立頁。確認日 2026-12-24；網站資料基準 1.2.421、確認 2026-12-23，目前版本 1.2.422(4)（2026-12-22）。"
+          }
+        },
+        {
+          "type": "note",
+          "text": {
+            "ko": "가격은 패치마다 바뀔 수 있습니다. 공식 가격표에 없는 8종(림보 하드·찬란한 흉성 하드·벨로나 하드·발드릭스 하드·감시자 칼로스 익스트림·최초의 대적자 익스트림·림보 익스트림·발드릭스 익스트림)은 커뮤니티 표 기준이므로, 새 패치 노트가 나오면 가격을 다시 확인하세요.",
+            "en": "Prices can change each patch. Eight values absent from official tables (Limbo Hard, Radiant Omen Hard, Bellona Hard, Baldrix Hard, Guardian Kalos Extreme, First Adversary Extreme, Limbo Extreme, Baldrix Extreme) follow community tables; recheck after each new patch note.",
+            "zh-Hant": "價格可能隨版本變動。官方表未列的 8 種（林博困難、燦爛凶星困難、貝洛娜困難、巴爾德瑞克斯困難、守望者卡洛斯極限、最初的敵手極限、林博極限、巴爾德瑞克斯極限）依社群資料，新改版公告後請再次確認。"
+          }
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": {
+        "ko": "메이플스토리 주간 보스 결정석 수익은 어떻게 계산하나요?",
+        "en": "How is MapleStory weekly boss crystal income calculated?",
+        "zh-Hant": "新楓之谷每週頭目結晶收益如何計算？"
+      },
+      "a": {
+        "ko": "잡을 주간 보스를 체크하면 결정석 단가가 높은 순으로 상위 12종만 합산합니다. 2026-09-17 개편 가격 기준 상위 12종 합계는 506억 3,540만 메소입니다. 13종 이상을 잡으면 단가 낮은 보스가 12종 밖으로 빠집니다.",
+        "en": "Checked weekly bosses are summed by the 12 highest crystal values only. Under the 2026-09-17 rework the top 12 total 50,635,400,000 meso. Clearing 13 or more drops the lowest-priced bosses outside the 12.",
+        "zh-Hant": "勾選每週頭目後，只加總結晶單價最高的 12 種。依 2026-09-17 改版價格，前 12 名合計 50,635,400,000 楓幣。擊敗 13 種以上時，單價較低者會被排除。"
+      }
+    },
+    {
+      "q": {
+        "ko": "가장 비싼 주간 결정석은 무엇인가요?",
+        "en": "What is the most valuable weekly crystal?",
+        "zh-Hant": "最貴的每週結晶是什麼？"
+      },
+      "a": {
+        "ko": "허브 기준 1위는 발드릭스 익스트림 96억 메소, 2위는 림보 익스트림 75억 메소입니다. 둘 다 2026-10-22 공지에 추가된 익스트림 모드로 공지에 결정 가격이 없어 커뮤니티 표 기준입니다. 공식 가격표 기준 최고가는 유피테르 하드 53억 8,700만 메소(2026-10-22 공지)입니다.",
+        "en": "The hub ranks Baldrix Extreme first at 9,600,000,000 meso and Limbo Extreme second at 7,500,000,000. Both Extreme modes were added in the 2026-10-22 notice without crystal prices, so they follow community tables. The highest official-table price is Yupitel Hard at 5,387,000,000 (2026-10-22 notice).",
+        "zh-Hant": "依網站資料，第一名為巴爾德瑞克斯極限 9,600,000,000 楓幣，第二名林博極限 7,500,000,000。兩者皆為 2026-10-22 公告新增的極限模式，公告未列結晶價格，依社群資料。官方價格表中最高為尤皮特爾困難 5,387,000,000（2026-10-22 公告）。"
+      }
+    },
+    {
+      "q": {
+        "ko": "파티로 잡으면 결정석은 어떻게 나뉘나요?",
+        "en": "How are crystals split in a party?",
+        "zh-Hant": "組隊討伐時結晶如何分配？"
+      },
+      "a": {
+        "ko": "파티 인원수로 결정석 값을 나눠 받습니다. 하드 진 힐라(1억 메소)를 2인으로 잡으면 1인 5,000만 메소입니다. 보스별 최대 인원이 있어 림보 익스트림(최대 3인)을 6인으로 골라도 3인 몫인 25억 메소로 계산합니다. 파티 분할·최대 인원은 커뮤니티 표와 허브 기준입니다.",
+        "en": "The value is split by party size: Hard Hilla (100,000,000) in a two-person party pays 50,000,000 each. Because bosses have a max party, Limbo Extreme (max 3) in a six-person party still divides by 3, giving 2,500,000,000 each. Split rules and caps follow community tables and the hub.",
+        "zh-Hant": "結晶價值依隊伍人數平分：真·希拉困難（100,000,000）2 人討伐每人 50,000,000；林博極限（上限 3 人）即使 6 人隊伍仍以 3 人平分，每人 2,500,000,000。分配與人數上限依社群資料與網站。"
+      }
+    },
+    {
+      "q": {
+        "ko": "결정석은 한 주에 몇 개까지 팔 수 있나요?",
+        "en": "How many crystals can I sell per week?",
+        "zh-Hant": "每週最多可賣幾顆結晶？"
+      },
+      "a": {
+        "ko": "2026-11-19 업데이트(1.2.421)부터 강렬한 힘의 결정은 메이플ID당 주 90개까지 팔 수 있습니다. 이전에는 월드당 90개였고, 챌린저스 월드와 스페셜 월드는 일반 월드와 합산하지 않고 따로 셉니다. 2026-09-17부터 캐릭터당 주간 판매 12개 제한과 차액 판매 기능은 삭제됐습니다.",
+        "en": "From 2026-11-19 (1.2.421), a Maple ID can sell up to 90 weekly crystals. It was 90 per world before; Challengers and Special worlds count separately from regular worlds. The per-character 12-sale limit and price-difference sale were removed on 2026-09-17.",
+        "zh-Hant": "自 2026-11-19（1.2.421）起，每個 Maple ID 每週最多販售 90 顆。之前為每世界 90 顆，挑戰者與特殊世界不與一般世界合併計算。2026-09-17 起廢除每角色 12 顆上限與差額販售。"
+      }
+    },
+    {
+      "q": {
+        "ko": "검은 마법사 결정석은 얼마인가요?",
+        "en": "How much is the Black Mage crystal?",
+        "zh-Hant": "黑魔法師結晶多少錢？"
+      },
+      "a": {
+        "ko": "검은 마법사 하드는 4억 6,500만, 익스트림은 56억 8,000만 메소이고 2026-10-01부터 적용됐습니다. 주간 보스 12종 합산과 따로 세는 월간 보스라, 둘 다 잡으면 월간 합계 61억 4,500만 메소입니다.",
+        "en": "Black Mage Hard is 465,000,000 and Extreme is 5,680,000,000 meso, effective 2026-10-01. It is monthly and counted apart from the weekly 12; clearing both totals 6,145,000,000 for the month.",
+        "zh-Hant": "黑魔法師困難為 465,000,000、極限為 5,680,000,000 楓幣，自 2026-10-01 起適用。屬每月頭目，與每週 12 名分開計算；兩者都擊敗時每月合計 6,145,000,000 楓幣。"
+      }
+    },
+    {
+      "q": {
+        "ko": "카링 익스트림과 유피테르 하드 가격이 바뀌었나요?",
+        "en": "Did Kaling Extreme and Yupitel Hard prices change?",
+        "zh-Hant": "卡靈極限與尤皮特爾困難價格有變動嗎？"
+      },
+      "a": {
+        "ko": "네. 2026-10-22 업데이트(1.2.420)에서 카링 익스트림이 53억 8,700만에서 48억 4,500만 메소로, 유피테르 하드가 48억 4,500만에서 53억 8,700만 메소로 서로 바뀌었습니다. 2026-09-17 개편 발드릭스·카링 익스트림 같은 구 가격으로 계산하지 않도록 주의하세요.",
+        "en": "Yes. The 2026-10-22 update (1.2.420) swapped Kaling Extreme from 5,387,000,000 to 4,845,000,000 meso and Yupitel Hard from 4,845,000,000 to 5,387,000,000. Avoid using pre-10-22 values.",
+        "zh-Hant": "是。2026-10-22 更新（1.2.420）將卡靈極限由 5,387,000,000 調為 4,845,000,000 楓幣，尤皮特爾困難由 4,845,000,000 調為 5,387,000,000。請勿沿用 10-22 前的價格。"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "label": "메이플스토리 공식 — 1.2.419 업데이트 안내 (2026-09-17, 보스 리워드 개편)",
+      "url": "https://maplestory.nexon.com/news/update/813",
+      "verified_at": "2026-12-24"
+    },
+    {
+      "label": "메이플스토리 공식 — 1.2.420 업데이트 안내 (2026-10-22)",
+      "url": "https://maplestory.nexon.com/news/update/815",
+      "verified_at": "2026-12-24"
+    },
+    {
+      "label": "메이플스토리 공식 — 1.2.421 업데이트 안내 (2026-11-19, 결정 판매 제한)",
+      "url": "https://maplestory.nexon.com/news/update/816",
+      "verified_at": "2026-12-24"
+    },
+    {
+      "label": "나무위키 — 강렬한 힘의 결정",
+      "url": "https://namu.wiki/w/%EA%B0%95%EB%A0%AC%ED%95%9C%20%ED%9E%98%EC%9D%98%20%EA%B2%B0%EC%A0%95",
+      "verified_at": "2026-12-24"
+    },
+    {
+      "label": "겜스닥 — 메이플스토리 주간 보스 결정석",
+      "url": "https://gamesdaq.com/info/g/%EB%A9%94%EC%9D%B4%ED%94%8C%EC%8A%A4%ED%86%A0%EB%A6%AC/guides/maple-weekly-boss-crystals",
+      "verified_at": "2026-12-24"
+    },
+    {
+      "label": "메이플스캐너 — 보스 결정석",
+      "url": "https://maplescanner.com/boss/crystal",
+      "verified_at": "2026-12-24"
+    },
+    {
+      "label": "NEXA — 메이플스토리 주간 보스 결정석 계산기 (/maplestory/boss-crystal-calculator/)",
+      "url": "https://goldmir-95.github.io/maplestory/boss-crystal-calculator/",
+      "verified_at": "2026-12-24"
+    }
+  ]
+}

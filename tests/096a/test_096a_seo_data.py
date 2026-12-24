@@ -5,7 +5,7 @@
 
 검사 범위
   1) site/static/js/nexa-shared-data.js (quickjs 로 실제 로드)
-     - pokemon:10M1NTRNR → s:"reported", src:Serebii, expireDate 2026-12-31 유지, note 에 12-23 확인·공식 웹 출처 미확인 기록
+     - pokemon:10M1NTRNR → s:"reported", src:Serebii, expireDate 2026-12-31 유지, note 에 12-24 확인·공식 웹 출처 미확인 기록
      - classifyCodeStatus == "unverified", getEligibleCodes 제외(official_active 아님)
      - 공식 도메인 감사 규칙: 이 레코드는 official 이 아니므로 공식 호스트 요구 없음(reported 는 https URL)
      - 명조 4.0·스타레일 4.8 신규 공식 코드 미추가(기존 활성 목록 그대로) · 중국 서버 한정 ABBYANDAPPLE 미포함
@@ -127,8 +127,11 @@ def main() -> int:
               f"{pk.get('expireDate')} / {pk.get('ends')}")
         check("pokemon:10M1NTRNR 보상 유지(퀵 쿠폰 100장)", pk.get("reward") == "퀵 쿠폰 100장")
         note = str(pk.get("note") or "")
-        check("pokemon:10M1NTRNR note 에 12-23 확인·공식 웹 출처 미확인 기록",
-              "12-23 확인" in note and "공식" in note and ("미확인" in note or "확인 불가" in note))
+        check("pokemon:10M1NTRNR note 에 12-24 확인·공식 웹 출처 미확인 기록",
+              "12-24 확인" in note and "공식" in note and ("미확인" in note or "확인 불가" in note))
+        check("pokemon:10M1NTRNR note 에 103-A 보강 출처(Blinkit 제휴·Serebii·PokéBase·GameRant·GamesRadar+·Nintendo Life·Game8)",
+              "Blinkit" in note and "Serebii" in note and "PokéBase" in note and "GameRant" in note
+              and "GamesRadar+" in note and "Nintendo Life" in note and "Game8" in note, note[:200])
         # 094-A 감사 규칙: official 이면 공식 호스트 + note '공식' 필요. reported 이므로 공식 호스트 강제 없음.
         if pk.get("s") == "official":
             check("pokemon:10M1NTRNR(공식일 때) 공식 도메인 URL + note 공식 표기",

@@ -416,7 +416,7 @@ def check_expected(site: "builder.Site", pages: list[dict]) -> None:
 
 
 def check_hub(site: "builder.Site") -> None:
-    """074-E 홈 — 56px 슬림 헤더 + 3섹션(게임 허브 · 인기 도구 6 · 최신 가이드 4) 압축."""
+    """104-B 홈 — 56px 슬림 헤더 + 4섹션(내 고정 게임 · 게임 · 인기 도구 6 · 가이드 4)."""
     expected_cards = len(site.hub_game_items())
     for lang in LANGS:
         rel = site.html_rel(site.url(lang, None, "hub"))
@@ -438,18 +438,23 @@ def check_hub(site: "builder.Site") -> None:
                 continue
             if f'href="{app["url"]}"' not in raw:
                 errors.append(f"{rel}: {app['slug']} 허브 카드 링크 없음")
-        for anchor in ('id="games"', 'id="tools"', 'id="guides"'):
+        for anchor in ('id="my-games"', 'id="games"', 'id="tools"', 'id="guides"'):
             if anchor not in raw:
                 errors.append(f"{rel}: 허브 섹션 {anchor} 없음")
         for gone in ('id="platform"', 'id="roadmap"', 'id="today"', 'id="popular"',
-                     'id="fresh"', 'id="quick-tools"', 'id="my-games"'):
+                     'id="fresh"', 'id="quick-tools"'):
             if gone in raw:
                 errors.append(f"{rel}: 074-E 압축에서 지운 섹션 {gone} 이 남아 있음")
         if "data-genre-filter" not in raw:
             errors.append(f"{rel}: 홈 카테고리 필터가 없음")
         secs = raw.count('class="nh-sec nh-')
-        if secs != 3:
-            errors.append(f"{rel}: 홈 섹션 {secs}개 (기대 Header + 3섹션)")
+        if secs != 4:
+            errors.append(f"{rel}: 홈 섹션 {secs}개 (기대 4섹션)")
+        if 'data-pinned-section' not in raw or 'data-pinned-list' not in raw:
+            errors.append(f"{rel}: 내 고정 게임 섹션 마크업 없음")
+        for gone in ("nh-cover-monogram", "nh-soon", "nh-tool--codes", "data-home-codes-tile"):
+            if gone in raw:
+                errors.append(f"{rel}: 제거 대상이 남아 있음 ({gone})")
         # 도구 4종은 게임 목록에서 완전히 빠져야 한다
         for slug in builder.PLATFORM_TOOLS:
             if f'data-slug="{slug}"' in raw:
@@ -502,8 +507,8 @@ def check_genres(site: "builder.Site") -> None:
             if not live:
                 upcoming += 1
         badges = raw.count('class="nh-soon"')
-        if badges != upcoming:
-            errors.append(f"{rel}: 예정 뱃지 {badges}개 (기대 {upcoming})")
+        if badges != 0:  # 104-B 내부 상태 배지 삭제
+            errors.append(f"{rel}: 예정 뱃지 {badges}개 (기대 0)")
         if soon:
             pass  # 순차 오픈(soon) 카드는 유지 — 게임 카드와 같은 카드 틀을 씁니다
     for app in site.extra_app_urls():
@@ -1277,12 +1282,15 @@ def check_track3(site: "builder.Site") -> None:
         if f'data-genre-filter="{tab}"' not in hub:
             errors.append(f"{hub_rel}: 카테고리 탭 {tab} 없음")
 
-    # --- 메인 카피 (P1 #07) ---
+    # --- 홈 4섹션 (104-B) ---
     for lang in LANGS:
         rel = site.html_rel(site.url(lang, None, "hub"))
         raw = read(DIST / rel)
-        if site.P.get("hub.title_accent", lang) not in raw:
-            errors.append(f"{rel}: 메인 카피가 없음")
+        for key in ("hub.home.pinned_title", "hub.home.games_title",
+                    "hub.home.tools_title", "hub.home.guides_title"):
+            if site.P.get(key, lang) not in raw:
+                errors.append(f"{rel}: 홈 섹션 제목 없음 ({key})")
+
 
 
 def check_brand_and_locale(site: "builder.Site") -> None:
@@ -1657,6 +1665,10 @@ _DOC_TOOL_SOURCES = {
     "lol-aram-augment-tier": ("099a-next-seo-data.md", "099A"),
     "arc-raiders-weapon-loadout-tier": ("100a-next-seo-data.md", "100A"),
     "sts2-card-character-tier": ("100a-next-seo-data.md", "100A"),
+    "genshin-pity-calculator": ("101a-next-seo-data.md", "101A"),
+    "starrail-warp-calculator": ("101a-next-seo-data.md", "101A"),
+    "maplestory-starforce-calculator": ("105b-starforce-convene-data.md", "102A"),
+    "wuwa-convene-calculator": ("105b-starforce-convene-data.md", "102A"),
 }
 
 
@@ -1694,6 +1706,12 @@ def check_doc_tool_content(site: "builder.Site", tool: dict, rel: str, raw: str)
             block = (tool.get("content") or {}).get("source", {}).get("block") or "st-data"
             sdata = tool_content.extract_json_block(hub_html, block, label)
             v = tool_content.validate_sts2(sdata, data, faq, label=label)
+        elif renderer in tool_content.PITY_RENDERERS:
+            v = tool_content.validate_pity(data, faq, tool_id=tool["id"], label=label)
+        elif renderer == tool_content.STARFORCE_RENDERER:
+            v = tool_content.validate_starforce(data, faq, label=label)
+        elif renderer == tool_content.CONVENE_RENDERER:
+            v = tool_content.validate_convene(data, faq, label=label)
         else:
             block = (tool.get("content") or {}).get("source", {}).get("block") or "pkm-data"
             pkm = tool_content.extract_json_block(hub_html, block, label)
@@ -1721,10 +1739,17 @@ def check_doc_tool_content(site: "builder.Site", tool: dict, rel: str, raw: str)
         counts = (("data-tc-weapon-row", len(v["weapons"])),
                   ("data-tc-example-row", len(v["compare_examples"])),
                   ("data-tc-plan-row", len(v["planner_examples"])))
+    elif renderer == tool_content.STARFORCE_RENDERER:
+        counts = (("data-tc-example-row", len(v["examples"])),
+                  ("data-tc-sf-rate-row", len(v["table_rows"])))
+    elif renderer == tool_content.CONVENE_RENDERER:
+        counts = (("data-tc-example-row", len(v["examples"])),)
     elif renderer == tool_content.STS2_RENDERER:
         counts = (("data-tc-char-row", len(v["all_chars"])),
                   ("data-tc-card-row", len(v["cards"])),
                   ("data-tc-arche-row", v["arche_count"]))
+    elif renderer in tool_content.PITY_RENDERERS:
+        counts = (("data-tc-example-rows", 1),)
     else:
         counts = (("data-tc-example-row", len(v["examples"])),
                   ("data-tc-band-row", 6))
@@ -1791,6 +1816,17 @@ def check_doc_tool_content(site: "builder.Site", tool: dict, rel: str, raw: str)
         needles = ['id="arc-data"', "dpsOf", "magDmgOf", "cmpWinner", "AUGS", "SHIELDS"]
         raw_needles = ["Torrente 이론 DPS 106.7", "Bobcat 100.0", "Anvil",
                        "탄약 120발 무게 6.0", "공식", "참고"]
+    elif tool["id"] in tool_content.PITY_RENDERERS:
+        needles = []
+        raw_needles = ["천장 계산기", "픽업 최악", "소프트 천장"]
+    elif tool["id"] == "maplestory-starforce-calculator":
+        needles = ["calcSF", "nexa:maple:sf", "baseCost", "attemptCost"]
+        raw_needles = ["44억 7,841만", "2.52회", "13.4%", "공식 문서 확인",
+                       "공식 문서 미확인", "nexa:maple:sf"]
+    elif tool["id"] == "wuwa-convene-calculator":
+        needles = ['id="tab-guide"']
+        raw_needles = ["최대 160뽑", "25,600", "80회 천장", "공식 문서 확인",
+                       "공식 문서 미확인", "nexa:wuwa:convene:v1"]
     elif tool["id"] == "sts2-card-character-tier":
         needles = ['id="st-data"', "selectChar", "renderCards", "renderBuilder"]
         raw_needles = ["아이언클래드", "Demon Form", "더 풀", "베타",

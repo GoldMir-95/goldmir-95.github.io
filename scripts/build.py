@@ -615,7 +615,9 @@ TOOL_CONTENT_RENDERERS = ("tft-item-combiner", "genshin-reactions", "pokemon-typ
                          "genshin-resin-calculator", "starrail-trailblaze-power-calculator",
                          "wuwa-waveplate-calculator", "pokemon-speed-calculator",
                          "maplestory-boss-crystal-calculator", "lol-aram-augment-tier",
-                         "arc-raiders-weapon-loadout-tier", "sts2-card-character-tier")
+                         "arc-raiders-weapon-loadout-tier", "sts2-card-character-tier",
+                         "genshin-pity-calculator", "starrail-warp-calculator",
+                         "maplestory-starforce-calculator", "wuwa-convene-calculator")
 TOOL_CONTENT_RESERVED = ("redeem-codes",)
 
 
@@ -1928,6 +1930,9 @@ class Site:
             "SEARCH_CLOSE": esc(self.P.get("search.close", lang)),
             "SEARCH_CLEAR_QUERY": esc(self.P.get("search.clear_query", lang)),
             "SEARCH_EMPTY_SUGGEST": esc(self.P.get("search.empty_suggest", lang)),
+            "SEARCH_LABEL_EMPTY_TOOLS": esc(self.P.get("search.empty_tools", lang)),
+            "SEARCH_REPORT_URL": esc(self.static_url(lang, "contact")),
+            "SEARCH_LABEL_REPORT": esc(self.P.get("search.empty_report", lang)),
             "SEARCH_LOAD_FAILED": esc(self.P.get("search.load_failed", lang)),
             "SEARCH_RETRY": esc(self.P.get("search.retry", lang)),
             "SEARCH_INDEX_URL": self.search_index_url(),
@@ -2152,6 +2157,9 @@ class Site:
             data-label-clear="{esc(self.P.get('search.recent.clear', lang))}"
             data-label-tip="{esc(self.P.get('search.tip', lang))}"
             data-label-empty-suggest="{esc(self.P.get('search.empty_suggest', lang))}"
+            data-label-empty-tools="{esc(self.P.get('search.empty_tools', lang))}"
+            data-report-url="{esc(self.static_url(lang, 'contact'))}"
+            data-label-report="{esc(self.P.get('search.empty_report', lang))}"
             data-label-load-failed="{esc(self.P.get('search.load_failed', lang))}"
             data-label-my="{esc(self.P.get('hub.fav.title', lang))}"
             data-label-visited="{esc(self.P.get('hub.recent.title', lang))}"
@@ -2666,12 +2674,9 @@ class Site:
             extra = (f'<div class="nh-chips nh-chips--cta">'
                      f'<span class="nh-cta is-soon">{esc(self.P.get("badge.soon", lang))}</span></div>')
 
-        soon = (f'<span class="nh-soon">{esc(self.P.get("hub.card.soon", lang))}</span>'
-                if not live else "")
-        # 087-C: 대체 커버는 게임명 대신 모노그램만 — 바로 아래 .nh-card-name 과 이름이 2중 노출되지 않게.
-        mono = next((ch.upper() for ch in name.strip() if ch.isalnum()), "?")
-        fallback = ('<span class="nh-cover-fallback" aria-hidden="true">'
-                    f'<span class="nh-cover-monogram">{esc(mono)}</span></span>')
+        # 104-B: 알파벳 모노그램 배지·'예정' 내부 상태 배지 삭제 — 대체 커버는 빈 그라데이션만.
+        soon = ""
+        fallback = '<span class="nh-cover-fallback" aria-hidden="true"></span>' 
         img = self.cover_img(cover, priority=priority) if cover else ""
         fav = self.fav_button(slug, name, url, accent, cover, lang) if url else ""
         link_tag = "a" if url else "span"
@@ -2687,12 +2692,7 @@ class Site:
       </article>"""
 
     def hub_tools_teaser(self, lang: str) -> str:
-        """Section 2 — 바로 쓰는 인기 도구 6개(3열 그리드) + 082 '리딤 코드' 실시간 타일.
-
-        082: 6개 게임 도구 카드(클래스 class="nh-tool") 아래에 같은 그리드 전체 폭으로
-        '리딤 코드'(/codes/) 타일을 붙입니다. 미사용 개수 뱃지는 hub.js 가
-        NEXA_CODES.summarize(used, now, "all", reported) 기준으로 채웁니다(초기 hidden).
-        """
+        """Section 3 — 인기 도구 정확히 6개(104-B: 리딤 코드 타일 제거, 헤더 링크로 유지)."""
         cards = []
         for key, game_slug, href in HUB_POPULAR_TOOLS:
             if game_slug in EXTRA_APPS:
@@ -2707,26 +2707,13 @@ class Site:
                 f'<strong class="nh-tool-title">{esc(self.P.get(f"hub.tool.{key}.title", lang))}</strong>'
                 f'<span class="nh-tool-desc">{esc(self.P.get(f"hub.tool.{key}.desc", lang))}</span>'
                 f'</a>')
-        codes_tile = (
-            f'<a class="nh-tool nh-tool--codes" href="{esc(self.extra_app_href("codes"))}" '
-            f'data-home-codes-tile style="--nh-accent:{esc(self.app_accent("codes"))}">'
-            f'<span class="nh-tool-top">'
-            f'<span class="nh-tool-tag">{esc(self.P.get("hub.tool.codes.tag", lang))}</span>'
-            f'<span class="nh-tool-badge" data-home-codes-badge '
-            f'data-badge-unused="{esc(self.P.get("hub.tool.codes.badge", lang))}" '
-            f'data-badge-zero="{esc(self.P.get("hub.tool.codes.badge_zero", lang))}" '
-            f'data-badge-title="{esc(self.P.get("hub.tool.codes.badge_title", lang))}" hidden></span>'
-            f'</span>'
-            f'<strong class="nh-tool-title">{esc(self.P.get("hub.tool.codes.title", lang))}</strong>'
-            f'<span class="nh-tool-desc">{esc(self.P.get("hub.tool.codes.desc", lang))}</span>'
-            f'</a>')
         return f"""
 <section class="nh-sec nh-tools" id="tools">
   <div class="nh-wrap">
     <div class="nh-sec-head">
       <h2>{esc(self.P.get('hub.home.tools_title', lang))}</h2>
     </div>
-    <div class="nh-tool-grid">{''.join(cards)}{codes_tile}</div>
+    <div class="nh-tool-grid">{''.join(cards)}</div>
   </div>
 </section>"""
 
@@ -2761,7 +2748,7 @@ class Site:
 </section>"""
 
     def hub_body(self, lang: str) -> str:
-        """074-E 홈 — Header + Section 1(게임 허브) · 2(인기 도구 6) · 3(최신 가이드 4)뿐입니다."""
+        """104-B 홈 4섹션 — 내 고정 게임(즐겨찾기 있을 때만) · 게임 · 인기 도구 6 · 가이드 4."""
         items = self.hub_game_items()
         cards = "".join(self.hub_game_card(item, lang, priority=(i == 0))
                         for i, item in enumerate(items))
@@ -2785,11 +2772,19 @@ class Site:
             for tab, key in HUB_CATEGORY_TABS)
         return f"""
 <div class="nh-home">
+<section class="nh-sec nh-pinned" id="my-games" data-pinned-section hidden>
+  <div class="nh-wrap">
+    <div class="nh-sec-head">
+      <h2>{esc(self.P.get('hub.home.pinned_title', lang))}</h2>
+    </div>
+    <ul class="nh-pinned-list" data-pinned-list></ul>
+  </div>
+</section>
 <section class="nh-sec nh-games" id="games">
   <div class="nh-wrap">
     <div class="nh-sec-head nh-sec-head--games">
-      <h1 class="nh-h1"><span class="nh-h1-a">{esc(self.P.get('hub.title_accent', lang))}</span><span class="nh-h1-b">{esc(self.P.get('hub.title', lang))}</span></h1>
-      <span class="nh-count" data-game-count data-count-tpl="{esc(self.P.get('hub.games.count', lang))}" aria-hidden="true">{esc(tpl(self.P.get('hub.games.count', lang), n=len(items)))}</span>
+      <h1 class="nh-h1">{esc(self.P.get('hub.home.games_title', lang))}</h1>
+      <span class="nh-count" data-game-count data-count-tpl="{esc(self.P.get('hub.games.count', lang))}" aria-hidden="true" hidden>{esc(tpl(self.P.get('hub.games.count', lang), n=len(items)))}</span>
     </div>
     <div class="nh-tabs" role="tablist" aria-label="{esc(self.P.get('genre.label', lang))}">{tabs}</div>
     <div class="nh-grid" data-genre-blocks>{cards}
@@ -6016,6 +6011,10 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
         "lol-aram-augment-tier": ("099a-next-seo-data.md", "099A"),
         "arc-raiders-weapon-loadout-tier": ("100a-next-seo-data.md", "100A"),
         "sts2-card-character-tier": ("100a-next-seo-data.md", "100A"),
+        "genshin-pity-calculator": ("101a-next-seo-data.md", "101A"),
+        "starrail-warp-calculator": ("101a-next-seo-data.md", "101A"),
+        "maplestory-starforce-calculator": ("105b-starforce-convene-data.md", "102A"),
+        "wuwa-convene-calculator": ("105b-starforce-convene-data.md", "102A"),
     }
 
     def _doc_source(self, tool: dict) -> tuple[dict, list]:
@@ -6067,14 +6066,19 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
             die(f"독립 도구 {tool['id']}: content.renderer({renderer!r}) 렌더러가 등록되지 않았습니다. "
                 "쿠폰 페이지는 coupon_pages.register_coupon_pages(site) 에서 "
                 "site.tool_content_renderers 에 렌더러를 등록해야 합니다.")
-        if renderer in tool_content.STAMINA_RENDERERS + (tool_content.WAVEPLATE_RENDERER,):
+        if renderer in tool_content.STAMINA_RENDERERS + (tool_content.WAVEPLATE_RENDERER,) + tool_content.PITY_RENDERERS + (
+                tool_content.STARFORCE_RENDERER, tool_content.CONVENE_RENDERER):
             data, faq = self._doc_source(tool)
             doc_name = self._DOC_TOOL_SOURCES[renderer][0]
             label = f"독립 도구 {tool['id']} (docs/{doc_name})"
             try:
                 render = {"genshin-resin-calculator": tool_content.render_resin,
                           "starrail-trailblaze-power-calculator": tool_content.render_trailblaze,
-                          "wuwa-waveplate-calculator": tool_content.render_waveplate}[renderer]
+                          "wuwa-waveplate-calculator": tool_content.render_waveplate,
+                          "genshin-pity-calculator": tool_content.render_genshin_pity,
+                          "starrail-warp-calculator": tool_content.render_starrail_warp,
+                          "maplestory-starforce-calculator": tool_content.render_starforce,
+                          "wuwa-convene-calculator": tool_content.render_convene}[renderer]
                 return render(data, faq, hub_href=self.extra_app_href(tool["hub"]), label=label)
             except tool_content.ToolContentError as exc:
                 die(str(exc))
@@ -6784,8 +6788,17 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
         path = self.search_index_url()
         if self.base_path and path.startswith(self.base_path):
             path = path[len(self.base_path):]
-        self.write(path.lstrip("/"),
-                   json.dumps(self.search_index(), ensure_ascii=False, separators=(",", ":")))
+        payload = json.dumps(self.search_index(), ensure_ascii=False, separators=(",", ":"))
+        self.write(path.lstrip("/"), payload)
+        # 104-A: 해시 없는 고정 주소(search.json)도 함께 씁니다. config.search_index_path 이자
+        # search.js 의 하위 경로(null) 후보 — meta 가 없는 페이지나 /ko/ 같은 하위 경로에서도
+        # 같은 검색 색인을 찾을 수 있게 합니다(해시 파일은 캐시 무효화용으로 유지).
+        alias = str(self.config.get("search_index_path") or "/assets/data/search.json")
+        if self.base_path and alias.startswith(self.base_path):
+            alias = alias[len(self.base_path):]
+        alias_rel = alias.lstrip("/")
+        if alias_rel != path.lstrip("/"):
+            self.write(alias_rel, payload)
 
     def copy_static(self) -> int:
         src = SITE / "static"

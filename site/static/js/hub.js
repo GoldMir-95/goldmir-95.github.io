@@ -303,8 +303,42 @@
     syncPopularSection();
   }
 
+  /* 104-B: 홈 최상단 '내 고정 게임' — 즐겨찾기(nexa:favs:v1) 있을 때만 섹션 표시.
+     카드 정보는 홈 게임 카드(cardIndex)에서 현재 언어로 읽고, 없으면 저장값을 씁니다. */
+  function renderPinned() {
+    var section = document.querySelector("[data-pinned-section]");
+    var list = document.querySelector("[data-pinned-list]");
+    if (!section || !list) return;
+    var items = favorites();
+    list.innerHTML = "";
+    items.forEach(function (item) {
+      var card = cards[item.slug] || {};
+      var name = card.name || item.name || item.slug;
+      var li = el("li", "nh-pinned-item");
+      var link = el("a", "nh-pinned-link");
+      link.href = card.url || item.url || "#";
+      var imgSrc = card.img || item.img || "";
+      if (imgSrc) {
+        var img = el("img", "nh-pinned-img");
+        img.src = imgSrc; img.alt = ""; img.loading = "lazy"; img.decoding = "async";
+        link.appendChild(img);
+      }
+      link.appendChild(el("span", "nh-pinned-name", name));
+      li.appendChild(link);
+      var remove = el("button", "nh-pinned-remove", "×");
+      remove.type = "button";
+      remove.setAttribute("data-fav-remove", item.slug);
+      remove.setAttribute("aria-label", name + " ×");
+      remove.setAttribute("title", name + " ×");
+      li.appendChild(remove);
+      list.appendChild(li);
+    });
+    section.hidden = items.length === 0;
+  }
+
   function renderFavorites() {
     markCards();
+    renderPinned();
     var list = document.querySelector("[data-fav-list]");
     var empty = document.querySelector("[data-fav-empty]");
     var count = document.querySelector("[data-fav-count]");

@@ -2729,6 +2729,11 @@ html[data-theme="light"] .pop-card:focus-within {
 .game-card-foot .go { margin-left: auto; }
 
 .quick-empty-suggest { display: flex; flex-wrap: wrap; gap: 0.3rem; align-items: center; margin-top: 0.45rem; }
+/* 104-A: 검색 0건 — 인기 도구 3개와 제보·문의 링크 */
+.quick-empty-tools { display: flex; flex-wrap: wrap; gap: 0.3rem; align-items: center; margin-top: 0.45rem; }
+.quick-empty-tools-label { font-size: 0.72rem; color: var(--muted-2); font-weight: 700; }
+.quick-empty-report { margin: 0.5rem 0 0; font-size: 0.78rem; }
+.quick-empty-report a { color: var(--accent); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
 
 /* 045-A: 홈 장르 필터 스티키 바 — 긴 게임 목록을 스크롤해도 필터가 헤더 아래에 남습니다.
    칩 모양 자체는 건드리지 않고 위치만 고정합니다(공통 UX 작업과 분리). */

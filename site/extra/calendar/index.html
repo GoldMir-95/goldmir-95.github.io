@@ -23,7 +23,7 @@
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#f4f6fc">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"NEXA 통합 게임 캘린더","url":"{{ORIGIN}}{{BASE}}/calendar/","applicationCategory":"GameApplication","operatingSystem":"Web","inLanguage":"ko","description":"원신·명조·스타레일·실버 팰리스·포켓몬 챔피언스·롤토체스·무한대의 패치·점검·픽업·리딤 코드 만료일을 한 화면에 모은 비공식 일정 도구입니다.","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"publisher":{"@type":"Organization","name":"NEXA","url":"{{ORIGIN}}{{BASE}}/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"NEXA","item":"{{ORIGIN}}{{BASE}}/"},{"@type":"ListItem","position":2,"name":"통합 게임 캘린더","item":"{{ORIGIN}}{{BASE}}/calendar/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"지금 가장 먼저 챙겨야 하는 게임 일정은 무엇인가요?","acceptedAnswer":{"@type":"Answer","text":"2026년 12월 20일 재확인 기준으로 가장 가까운 마감은 실버 팰리스 SILVERPALACE1214 코드로 12-22 00:59(한국 시간, 원문 12-21 23:59 UTC+8)까지입니다. 다음 업데이트는 명조 4.0(12-22)과 스타레일 4.8(12-23)입니다."}},{"@type":"Question","name":"일정 시각은 어떤 시간대인가요?","acceptedAnswer":{"@type":"Answer","text":"기본 표기는 한국 시간(KST, UTC+9)입니다. 원문이 UTC+8이나 PT로 적힌 일정은 한국 시간으로 환산해 적었고, 접속한 기기의 시간대가 한국이 아니면 내 시간대 환산 시각을 함께 보여 줍니다."}},{"@type":"Question","name":"관심 게임 설정은 어디에 저장되나요?","acceptedAnswer":{"@type":"Answer","text":"이 브라우저의 localStorage에만 저장됩니다. 서버로 보내지 않으며 브라우저 데이터를 지우면 초기화됩니다."}},{"@type":"Question","name":"일정을 구글 캘린더에 넣으면 시간대가 어떻게 되나요?","acceptedAnswer":{"@type":"Answer","text":"KST 일정은 Asia/Seoul 시간대로, 시각이 공개되지 않은 일정은 종일 일정으로 추가됩니다. 추가 전에 캘린더 화면에서 날짜와 시각을 한 번 더 확인하세요."}}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"NEXA 통합 게임 캘린더","url":"{{ORIGIN}}{{BASE}}/calendar/","applicationCategory":"GameApplication","operatingSystem":"Web","inLanguage":"ko","description":"원신·명조·스타레일·실버 팰리스·포켓몬 챔피언스·롤토체스·무한대의 패치·점검·픽업·리딤 코드 만료일을 한 화면에 모은 비공식 일정 도구입니다.","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"publisher":{"@type":"Organization","name":"NEXA","url":"{{ORIGIN}}{{BASE}}/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"NEXA","item":"{{ORIGIN}}{{BASE}}/"},{"@type":"ListItem","position":2,"name":"통합 게임 캘린더","item":"{{ORIGIN}}{{BASE}}/calendar/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"지금 가장 먼저 챙겨야 하는 게임 일정은 무엇인가요?","acceptedAnswer":{"@type":"Answer","text":"2026년 12월 24일 기준으로 가장 가까운 일정은 포켓몬 챔피언스 Global Challenge 2027 III(12-25 11:00~12-28 10:59, 한국 시간)입니다. 다음 마감은 원신 PJ2KEBRAYSRM 코드(12-30, 추적기 12-29~30 표기)·포켓몬 챔피언스 10M1NTRNR 코드(12-31)이고, 다음 패치는 롤토체스 2027-01-06·리그 오브 레전드 27.1(2027-01-07)입니다. 무한대(ANANTA)는 2027-01-15 출시 예정입니다."}},{"@type":"Question","name":"일정 시각은 어떤 시간대인가요?","acceptedAnswer":{"@type":"Answer","text":"기본 표기는 한국 시간(KST, UTC+9)입니다. 원문이 UTC+8이나 PT로 적힌 일정은 한국 시간으로 환산해 적었고, 접속한 기기의 시간대가 한국이 아니면 내 시간대 환산 시각을 함께 보여 줍니다."}},{"@type":"Question","name":"관심 게임 설정은 어디에 저장되나요?","acceptedAnswer":{"@type":"Answer","text":"이 브라우저의 localStorage에만 저장됩니다. 서버로 보내지 않으며 브라우저 데이터를 지우면 초기화됩니다."}},{"@type":"Question","name":"일정을 구글 캘린더에 넣으면 시간대가 어떻게 되나요?","acceptedAnswer":{"@type":"Answer","text":"KST 일정은 Asia/Seoul 시간대로, 시각이 공개되지 않은 일정은 종일 일정으로 추가됩니다. 추가 전에 캘린더 화면에서 날짜와 시각을 한 번 더 확인하세요."}}]}]}</script>
 <style>
   /* ==========================================================================
      통합 게임 캘린더 — NEXA 독립 앱 시트
@@ -623,6 +623,36 @@
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-oneflow.css?v={{BUILD_ID}}">
 <script src="{{BASE}}/assets/js/nexa-image-system.js?v={{BUILD_ID}}" defer></script>
+<style>
+/* 102-B UX-STANDARDS: 서브탭(규칙4) · 필터 2줄 상한/상세 서랍(규칙2) · 배지 1줄(규칙1) · 첫 화면 핵심(규칙2) */
+.nx102b-subtabs{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;margin:0 0 12px;padding:4px;border:1px solid var(--line,#e3e6ee);border-radius:14px;background:var(--panel-2,#f4f6fb);scrollbar-width:none}
+.nx102b-subtabs::-webkit-scrollbar{display:none}
+.nx102b-subtabs button{min-height:44px;flex:1 0 auto;padding:6px 14px;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--text-2,#5a6378);font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;word-break:keep-all}
+.nx102b-subtabs button[aria-pressed="true"]{background:var(--panel,#fff);color:var(--gold-2,#8a6d1f);border-color:var(--line-2,#d4d9e6);box-shadow:0 2px 8px -4px rgba(0,0,0,.35)}
+.nx102b-subtabs button:focus-visible{outline:2px solid var(--gold,#c9a227);outline-offset:2px}
+[data-sub="tz"] > [data-102b-sec]:not([data-102b-sec~="tz"]),
+[data-sub="src"] > [data-102b-sec]:not([data-102b-sec~="src"]),
+[data-sub="month"] > [data-102b-sec]:not([data-102b-sec~="month"]),
+[data-sub="guide"] > [data-102b-sec]:not([data-102b-sec~="guide"]),
+[data-sub="list"] > [data-102b-sec]:not([data-102b-sec~="list"]),
+[data-sub="week"] > [data-102b-sec]:not([data-102b-sec~="week"]){display:none}
+.nx102b-adv{margin-top:8px;border:1px dashed var(--line-2,#d4d9e6);border-radius:12px;padding:0 12px}
+.nx102b-adv>summary{min-height:44px;display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;font-weight:700;color:var(--text-2,#5a6378);white-space:nowrap;word-break:keep-all;list-style:none}
+.nx102b-adv>summary::-webkit-details-marker{display:none}
+.nx102b-adv[open]{padding-bottom:12px}
+[class*="badge"],.dday,.gtag,.nx-chip{white-space:nowrap;word-break:keep-all;flex-shrink:0}
+
+.cal-filter{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.cal-filter::-webkit-scrollbar{display:none}
+.cal-filter>*{flex:0 0 auto}
+.cal-tools{flex-direction:row;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;align-items:center}
+.cal-tools::-webkit-scrollbar{display:none}
+.cal-tools>*{flex:0 0 auto}
+.cal-tools .cal-export{margin-left:0}
+.cal-tools .nx102b-adv{margin:0;border:none;padding:0}
+.cal-tools .nx102b-adv[open]{padding-bottom:8px}
+.dday,.gtag,.ttag{white-space:nowrap;word-break:keep-all;flex-shrink:0}
+</style>
 </head>
 <body>
 
@@ -718,8 +748,12 @@
     </div>
 
     <!-- ===================== 일정 목록 ===================== -->
-    <section class="nx-panel" id="panel-list" role="tabpanel" aria-labelledby="tab-list">
-      <div class="nx-card">
+    <section class="nx-panel" id="panel-list" role="tabpanel" aria-labelledby="tab-list" data-sub="list">
+      <div class="nx102b-subtabs" role="group" aria-label="보기 전환" data-sub-panel="panel-list">
+        <button type="button" data-sub-key="list" aria-pressed="true" onclick="setSub102b('panel-list','list')">다가오는 일정</button>
+        <button type="button" data-sub-key="week" aria-pressed="false" onclick="setSub102b('panel-list','week')">이번 주 · 정기 점검</button>
+      </div>
+      <div class="nx-card" data-102b-sec="list">
         <div class="nx-ch">
           <h2>다가오는 일정</h2>
           <small id="list-count">불러오는 중…</small>
@@ -738,6 +772,7 @@
           </div>
           <span class="of-seg-note" id="cal-range-note" role="status" aria-live="polite"></span>
         </div>
+        <details class="nx102b-adv" id="nx102b-adv-filter"><summary>날짜 점프 · 내보내기 ▾</summary>
         <div class="cal-jump" role="group" aria-label="날짜 빠른 점프">
           <span class="cal-jump-label">바로 가기</span>
           <button type="button" onclick="jumpToDay('today')">오늘</button>
@@ -752,14 +787,15 @@
           <label class="cal-export-alarm"><input type="checkbox" id="cal-ics-alarm" checked> 하루 전 알림 포함</label>
           <span class="cal-export-note" id="cal-ics-note" role="status" aria-live="polite"></span>
         </div>
+        </details>
         </div>
         <div id="upcoming"></div>
         <noscript>
           <div class="nx-cb" style="padding-top:0">
             <div class="nx-note">
-              <b>자바스크립트 없이 보는 주요 일정(한국 시간)</b> — 12-16 01:00 원신 POYMANSXF877 만료(이미 지남) · 12-16 07:00~12:00 원신 7.3 점검 ·
-              12-16 롤토체스 19.2 패치 · 12-18 00:59 스타레일 2026HYFXOXO·REDVELVETFR1 만료 · 12-22 00:59 실버 팰리스 SILVERPALACE1214 만료 ·
-              12-22 명조 4.0 업데이트 · 12-23 06:59 스타레일 오프닝 기프트 마감 · 12-23 스타레일 4.8 업데이트 · 2027-01-04 신데렐라 픽업 종료 · 2027-01-15 무한대(ANANTA) 출시.
+              <b>자바스크립트 없이 보는 주요 일정(한국 시간)</b> — 12-25 11:00~12-28 10:59 포켓몬 챔피언스 Global Challenge 2027 III ·
+              12-30 원신 PJ2KEBRAYSRM 만료 · 12-31 포켓몬 챔피언스 10M1NTRNR 만료 · 2027-01-04 11:59 실버 팰리스 신데렐라 픽업 종료 ·
+              2027-01-06 롤토체스 다음 패치 · 2027-01-07 리그 오브 레전드 27.1 패치 · 2027-01-15 무한대(ANANTA) 출시 예정.
               필터·달력 보기·구글 캘린더 추가는 자바스크립트가 필요합니다.
             </div>
           </div>
@@ -773,7 +809,7 @@
         </div>
       </div>
 
-      <div class="nx-card">
+      <div class="nx-card" data-102b-sec="week">
         <div class="nx-ch"><h2>이번 주에 먼저 할 것</h2><small id="week-first-sub">7일 안 마감 순 · 자동 갱신</small></div>
         <div class="nx-cb">
           <div id="week-first"></div>
@@ -783,7 +819,7 @@
           </details>
         </div>
       </div>
-      <div class="nx-card">
+      <div class="nx-card" data-102b-sec="week">
         <div class="nx-ch"><h2>정기 점검은 언제 돌아오나</h2><small>공지된 일정에서 읽은 주기</small></div>
         <div class="nx-cb">
           <p class="cal-one">원신·스타레일 6주(수) · 명조 화요일 · TFT 2주 · 실팰·포챔스는 이벤트 주기.</p>
@@ -799,8 +835,12 @@
         </div>
       </div>
     </section>
-    <section class="nx-panel" id="panel-month" role="tabpanel" aria-labelledby="tab-month" hidden>
-      <div class="nx-card">
+    <section class="nx-panel" id="panel-month" role="tabpanel" aria-labelledby="tab-month" hidden data-sub="month">
+      <div class="nx102b-subtabs" role="group" aria-label="보기 전환" data-sub-panel="panel-month">
+        <button type="button" data-sub-key="month" aria-pressed="true" onclick="setSub102b('panel-month','month')">월간 달력</button>
+        <button type="button" data-sub-key="guide" aria-pressed="false" onclick="setSub102b('panel-month','guide')">달력 읽는 법</button>
+      </div>
+      <div class="nx-card" data-102b-sec="month">
         <div class="cal-bar">
           <button type="button" class="nav-btn" onclick="shiftMonth(-1)" aria-label="이전 달">‹</button>
           <h2 id="month-label">2026년 12월</h2>
@@ -818,7 +858,7 @@
           <div id="picked-list"></div>
         </div>
       </div>
-      <div class="nx-card">
+      <div class="nx-card" data-102b-sec="guide">
         <div class="nx-ch"><h2>월간 달력 읽는 법</h2><small>색 막대가 게임, 오른쪽 위 숫자가 날짜</small></div>
         <div class="nx-cb">
           <p class="cal-one">칸을 누르면 그날 일정이 열립니다.</p>
@@ -835,8 +875,12 @@
     </section>
 
     <!-- ===================== 시간대·출처 ===================== -->
-    <section class="nx-panel" id="panel-info" role="tabpanel" aria-labelledby="tab-info" hidden>
-      <div class="nx-card">
+    <section class="nx-panel" id="panel-info" role="tabpanel" aria-labelledby="tab-info" hidden data-sub="tz">
+      <div class="nx102b-subtabs" role="group" aria-label="보기 전환" data-sub-panel="panel-info">
+        <button type="button" data-sub-key="tz" aria-pressed="true" onclick="setSub102b('panel-info','tz')">시간대 원칙</button>
+        <button type="button" data-sub-key="src" aria-pressed="false" onclick="setSub102b('panel-info','src')">일정별 출처</button>
+      </div>
+      <div class="nx-card" data-102b-sec="tz">
         <div class="nx-ch"><h2>시간대 표기 원칙</h2><small>원문 시간대가 게임마다 다릅니다</small></div>
         <div class="nx-cb">
           <p class="cal-one">기본 KST · 다른 시간대는 환산 표시.</p>
@@ -870,7 +914,7 @@
         </div>
       </div>
 
-      <div class="nx-card">
+      <div class="nx-card" data-102b-sec="src">
         <div class="nx-ch"><h2>일정별 출처</h2><small>다가오는 일정 2026-12-21 재확인</small></div>
         <div class="nx-cb">
           <ul class="nx-linklist" id="source-list"></ul>
@@ -1010,6 +1054,12 @@
     patch: "패치", maint: "점검", code: "코드 만료", banner: "픽업 종료",
     event: "이벤트", release: "출시", cup: "대회"
   };
+  /* 104-A: 아직 오지 않은 출시 일정은 ‘출시’가 아니라 ‘출시 예정’으로 보여 줍니다. 지난 출시는 ‘출시’. */
+  function typeLabel(ev) {
+    if (!ev) return "";
+    if (ev.t === "release" && !isPast(ev) && ddayOf(ev.start) > 0) return "출시 예정";
+    return TYPES[ev.t] || ev.t || "";
+  }
 
   /* ------------------------------------------------------------ 신선도(기준일) 규칙
      037-E: 각 일정에는 마지막으로 확인한 시각(checked)이 들어 있습니다.
@@ -1164,8 +1214,8 @@
       note: "공식 공지 표기 12-16 12:00~12-30 23:59(UTC+8) → 한국 시간 12-16 13:00~12-31 00:59 · 보상 원석 20·모라 20,000·정제용 마법 광물 5·영웅의 경험 3 · 90만 명 선착순 · 보상 수령은 2027-01-27 00:59(한국 시간)까지",
       src: "https://genshin.hoyoverse.com/ko/news/detail/168399", srcName: "원신 공식 — 7.3 버전 Discord Quest(12-16)" },
 
-    { id: "a-release", g: "ananta", t: "release", short: "무한대 출시", checked: "2026-12-21 16:00 KST",
-      title: "무한대(ANANTA) 전 세계 동시 출시",
+    { id: "a-release", g: "ananta", t: "release", short: "무한대 출시 예정", checked: "2026-12-21 16:00 KST",
+      title: "무한대(ANANTA) 전 세계 동시 출시 예정",
       start: "2027-01-15",
       note: "PC·PS5·iOS·Android · 무료 플레이 · 중국 포함 동시 출시 · 출시 시각은 공식 미발표",
       src: "https://prtimes.jp/main/html/rd/p/000000668.000071247.html", srcName: "PR TIMES — 2027-01-15 발표" },
@@ -1359,7 +1409,7 @@
   function eventCountdownText(ev) {
     if (isRunning(ev)) return eventDdayText(ev);
     var n = ddayOf(ev.start), t = ev.t || "";
-    var verb = t === "code" ? "만료" : (t === "banner" ? "종료" : ((t === "event" || t === "cup") ? "마감" : "시작"));
+    var verb = t === "code" ? "만료" : (t === "banner" ? "종료" : (t === "release" ? "출시" : (t === "cup" ? "개최" : (t === "event" ? "마감" : "시작"))));
     if (n === 0) return "오늘 " + verb;
     if (n > 0) return verb + " D-" + n;
     return verb + " D+" + Math.abs(n);
@@ -1575,7 +1625,7 @@
       }).length;
       var nextPatch = OF.urgentPatches(state.now, { favSlugs: favs, limit: 1 })[0];
       line.innerHTML = "오늘 일정 <b>" + todayN + "</b>건 · 7일 안 <b>" + weekN + "</b>건" +
-        (nextPatch ? " · 다음 <b>" + esc(nextPatch.title) + "</b> " + esc(nextPatch.ddayText) : "");
+        (nextPatch ? " · <b>" + esc(nextPatch.title) + "</b> " + esc(nextPatch.ddayText) : "");
     }
     var cp = document.getElementById("of-coupons");
     if (cp) {
@@ -1737,7 +1787,7 @@
         '<div class="ev-main">' +
           '<div class="ev-top">' +
             '<span class="gtag" data-g="' + ev.g + '">' + esc(GAMES[ev.g].label) + '</span>' +
-            '<span class="ttag" data-t="' + ev.t + '">' + esc(TYPES[ev.t]) + '</span>' +
+            '<span class="ttag" data-t="' + ev.t + '">' + esc(typeLabel(ev)) + '</span>' +
             (live ? '<span class="ev-live">진행 중</span>' : '') +
             (stateText ? '<span class="ev-state" data-u="' + stateU + '">' + esc(stateText) + '</span>' : '') +
           '</div>' +
@@ -1940,7 +1990,7 @@
         return '<li data-g="' + ev.g + '"' + (live ? ' class="is-live"' : '') + ' data-stale="' + (isStaleEvent(ev) ? '1' : '0') + '"><b>' + esc(weekWhen(ev)) + ':</b> ' +
           (live ? '<span class="ttag ttag--live">진행 중</span> ' : '') +
           (isStaleEvent(ev) ? '<span class="fresh" data-state="stale">확인 필요</span> ' : '') + esc(ev.title) +
-          ' <span class="nx-sp">· ' + esc(TYPES[ev.t]) + '</span>' +
+          ' <span class="nx-sp">· ' + esc(typeLabel(ev)) + '</span>' +
           (fact ? ' — ' + esc(fact) + '. ' : ' ') +
           (hint ? esc(hint) : '') + '</li>';
       }).join("") + '</ul>';
@@ -2492,5 +2542,48 @@
 })();
 </script>
 <script src="{{BASE}}/assets/js/chrome.js?v={{BUILD_ID}}" defer></script>
+<script>
+/* 102-B: 서브탭 전환 + data-sub 딥링크 자동 전환 (기존 탭·앵커·ID·localStorage 키 보존) */
+(function(){
+  function setSub102b(panelId,key){
+    var panel=document.getElementById(panelId); if(!panel) return;
+    panel.setAttribute('data-sub',key);
+    var btns=panel.querySelectorAll('[data-sub-panel="'+panelId+'"] [data-sub-key]');
+    for(var i=0;i<btns.length;i++) btns[i].setAttribute('aria-pressed',String(btns[i].getAttribute('data-sub-key')===key));
+  }
+  window.setSub102b=setSub102b;
+  function applyDeepLink(){
+    try{
+      var hash=(window.location.hash||'').replace(/^#/,'');
+      var q=new URLSearchParams(window.location.search||'');
+      var sub=q.get('sub');
+      var parts=hash.split('/').filter(Boolean);
+      var panels=document.querySelectorAll('[data-sub][id]');
+      function tryKey(key){
+        for(var i=0;i<panels.length;i++){
+          var b=panels[i].querySelector('[data-sub-panel="'+panels[i].id+'"] [data-sub-key="'+key+'"]');
+          if(b){ setSub102b(panels[i].id,key); return true; }
+        } return false;
+      }
+      if(sub && tryKey(sub)) return;
+      for(var j=0;j<parts.length;j++){
+        var seg=decodeURIComponent(parts[j]);
+        if(seg.indexOf('sub-')===0 && tryKey(seg.slice(4))) return;
+      }
+      var id=parts.length?decodeURIComponent(parts[parts.length-1]):'';
+      var el=id&&document.getElementById(id);
+      if(el){
+        var card=el.closest?el.closest('[data-102b-sec]'):null;
+        if(card&&card.parentElement&&card.parentElement.getAttribute('data-sub')!==null){
+          setSub102b(card.parentElement.id,card.getAttribute('data-102b-sec').split(/\s+/)[0]);
+        }
+      }
+    }catch(e){}
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',applyDeepLink);
+  else applyDeepLink();
+  window.addEventListener('hashchange',applyDeepLink);
+})();
+</script>
 </body>
 </html>

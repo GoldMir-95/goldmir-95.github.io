@@ -66,8 +66,8 @@ def by_code(game: str, code: str) -> dict:
 # =========================================================================== #
 # A. 공용 데이터 원본 검증
 # =========================================================================== #
-check("A1 데이터 원본 로드 — ACTIVE 37 · EXPIRED 37",
-      len(DATA["active"]) == 37 and len(DATA["expired"]) == 37,
+check("A1 데이터 원본 로드 — ACTIVE 38(101-A STARRAILZZERO) · EXPIRED 37",
+      len(DATA["active"]) == 38 and len(DATA["expired"]) == 37,
       f"{len(DATA['active'])}/{len(DATA['expired'])}")
 try:
     cp.validate_shared_data(DATA)
@@ -80,7 +80,7 @@ check("A2 데이터 계약 검사 통과 (코드 형식·중복·src·note·rewa
 EXPECT = {
     "genshin": {"valid": 8, "unconf": 12, "expired": 14},
     "wuwa": {"valid": 1, "unconf": 1, "expired": 6},
-    "starrail": {"valid": 5, "unconf": 3, "expired": 11},
+    "starrail": {"valid": 6, "unconf": 3, "expired": 11},  # 103-A: 101-A STARRAILZZERO 공식 추가(5→6)
 }
 PARTS = {g: cp.partition_codes(DATA, g, NOW) for g in cp.COUPON_GAMES}
 for g, exp in EXPECT.items():

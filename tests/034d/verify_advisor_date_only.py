@@ -166,8 +166,8 @@ def test_other_date_only_event_on_its_day() -> None:
     check("12-31 00:00 일반 목록 k-code", has(r2["eventsList"], "포켓몬 챔피언스 10M1NTRNR 시리얼 코드 만료"), "일반 목록에 없음")
     # 날짜만 있는 release 일정(2027-01-15 a-release)은 당일 00:01 비서 DOM 목록에도 보입니다.
     r3 = run_at(kst(2027, 1, 15, 0, 1))
-    check("2027-01-15 00:01 비서 DOM a-release", has(r3["advEvents"], "무한대(ANANTA) 전 세계 동시 출시"), "adv-events 에 없음")
-    check("2027-01-15 00:01 일반 목록 a-release", has(r3["eventsList"], "무한대(ANANTA) 전 세계 동시 출시"), "일반 목록에 없음")
+    check("2027-01-15 00:01 비서 DOM a-release", has(r3["advEvents"], "무한대(ANANTA) 전 세계 동시 출시 예정"), "adv-events 에 없음")
+    check("2027-01-15 00:01 일반 목록 a-release", has(r3["eventsList"], "무한대(ANANTA) 전 세계 동시 출시 예정"), "일반 목록에 없음")
 
 
 # ------------------------------------------------------------------ 시각 지정 일정: 정확한 시각 기준

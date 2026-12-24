@@ -818,6 +818,38 @@
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-oneflow.css?v={{BUILD_ID}}">
 <script src="{{BASE}}/assets/js/nexa-image-system.js?v={{BUILD_ID}}" defer></script>
+<style>
+/* 102-B UX-STANDARDS: 서브탭(규칙4) · 필터 2줄 상한/상세 서랍(규칙2) · 배지 1줄(규칙1) · 첫 화면 핵심(규칙2) */
+.nx102b-subtabs{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;margin:0 0 12px;padding:4px;border:1px solid var(--line,#e3e6ee);border-radius:14px;background:var(--panel-2,#f4f6fb);scrollbar-width:none}
+.nx102b-subtabs::-webkit-scrollbar{display:none}
+.nx102b-subtabs button{min-height:44px;flex:1 0 auto;padding:6px 14px;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--text-2,#5a6378);font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;word-break:keep-all}
+.nx102b-subtabs button[aria-pressed="true"]{background:var(--panel,#fff);color:var(--gold-2,#8a6d1f);border-color:var(--line-2,#d4d9e6);box-shadow:0 2px 8px -4px rgba(0,0,0,.35)}
+.nx102b-subtabs button:focus-visible{outline:2px solid var(--gold,#c9a227);outline-offset:2px}
+[data-sub="now"] > [data-102b-sec]:not([data-102b-sec~="now"]),
+[data-sub="plan"] > [data-102b-sec]:not([data-102b-sec~="plan"]),
+[data-sub="codes"] > [data-102b-sec]:not([data-102b-sec~="codes"]),
+[data-sub="sched"] > [data-102b-sec]:not([data-102b-sec~="sched"]),
+[data-sub="roster"] > [data-102b-sec]:not([data-102b-sec~="roster"]),
+[data-sub="party"] > [data-102b-sec]:not([data-102b-sec~="party"]),
+[data-sub="tasks"] > [data-102b-sec]:not([data-102b-sec~="tasks"]),
+[data-sub="setup"] > [data-102b-sec]:not([data-102b-sec~="setup"]),
+[data-sub="today"] > [data-102b-sec]:not([data-102b-sec~="today"]),
+[data-sub="mine"] > [data-102b-sec]:not([data-102b-sec~="mine"]){display:none}
+.nx102b-adv{margin-top:8px;border:1px dashed var(--line-2,#d4d9e6);border-radius:12px;padding:0 12px}
+.nx102b-adv>summary{min-height:44px;display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;font-weight:700;color:var(--text-2,#5a6378);white-space:nowrap;word-break:keep-all;list-style:none}
+.nx102b-adv>summary::-webkit-details-marker{display:none}
+.nx102b-adv[open]{padding-bottom:12px}
+[class*="badge"],.dday,.gtag,.nx-chip{white-space:nowrap;word-break:keep-all;flex-shrink:0}
+
+.my-chips,.my-adv-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.my-chips::-webkit-scrollbar,.my-adv-chips::-webkit-scrollbar{display:none}
+.my-chips>*,.my-adv-chips>*{flex:0 0 auto}
+.of-seg-row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.of-seg-row::-webkit-scrollbar{display:none}
+.of-seg-row>*{flex:0 0 auto}
+.my-dday,.gtag,.ttag,.my-tag,.my-adv-tag{white-space:nowrap;word-break:keep-all;flex-shrink:0}
+.my-codes-helper{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+</style>
 </head>
 <body>
 
@@ -910,10 +942,15 @@
     </div>
 
     <!-- ============================================================ 개요 -->
-    <div class="nx-panel" id="panel-overview" role="tabpanel" aria-label="개요">
+    <div class="nx-panel" id="panel-overview" role="tabpanel" aria-label="개요" data-sub="today">
+      <div class="nx102b-subtabs" role="group" aria-label="보기 전환" data-sub-panel="panel-overview">
+        <button type="button" data-sub-key="today" aria-pressed="true" onclick="setSub102b('panel-overview','today')">오늘 · 비서</button>
+        <button type="button" data-sub-key="mine" aria-pressed="false" onclick="setSub102b('panel-overview','mine')">내 게임 · 최근</button>
+        <button type="button" data-sub-key="codes" aria-pressed="false" onclick="setSub102b('panel-overview','codes')">쿠폰 · 바로 이동</button>
+      </div>
 
       <!-- 068-E: 한 화면 흐름 — 오늘의 숙제(오늘 할 일) → 비서 → 내 게임 → 최근 방문 → 쿠폰·일정 → 바로 이동 -->
-      <section class="nx-card">
+      <section class="nx-card" data-102b-sec="today">
         <div class="nx-ch">
           <h2>오늘의 숙제</h2>
           <b class="my-progress" id="ov-count">0 / 0</b>
@@ -939,7 +976,7 @@
       </section>
 
       <!-- 개인화 게임 비서 요약 (P4 #20) -->
-      <section class="nx-card">
+      <section class="nx-card" data-102b-sec="today">
         <div class="nx-ch">
           <h2>개인화 게임 비서</h2>
           <small id="adv-ov-badge">—</small>
@@ -954,7 +991,7 @@
         </div>
       </section>
 
-      <section class="nx-card">
+      <section class="nx-card" data-102b-sec="mine">
         <div class="nx-ch">
           <h2>내 게임</h2>
           <small id="fav-count">0 / 12</small>
@@ -977,7 +1014,7 @@
         </div>
       </section>
 
-      <section class="nx-card">
+      <section class="nx-card" data-102b-sec="mine">
         <div class="nx-ch">
           <h2>최근 방문</h2>
           <small id="recent-count">0</small>
@@ -990,7 +1027,7 @@
         </div>
       </section>
 
-      <section class="nx-card">
+      <section class="nx-card" data-102b-sec="codes">
         <div class="nx-ch">
           <h2>쿠폰 · 일정</h2>
           <span class="nx-sp" id="ov-codes-note">—</span>
@@ -1014,7 +1051,7 @@
       </section>
 
       <!-- 065-F: 바로 이동 런처 — 게임·도구 이름을 치면 바로 이동 (즐겨찾기 먼저) -->
-      <section class="nx-card">
+      <section class="nx-card" data-102b-sec="codes">
         <div class="nx-ch">
           <h2>바로 이동</h2>
           <small>게임 · 도구</small>
@@ -1031,10 +1068,14 @@
     </div>
 
     <!-- ============================================================ 숙제 -->
-    <div class="nx-panel" id="panel-tasks" role="tabpanel" aria-label="오늘의 숙제" hidden>
+    <div class="nx-panel" id="panel-tasks" role="tabpanel" aria-label="오늘의 숙제" hidden data-sub="tasks">
+      <div class="nx102b-subtabs" role="group" aria-label="보기 전환" data-sub-panel="panel-tasks">
+        <button type="button" data-sub-key="tasks" aria-pressed="true" onclick="setSub102b('panel-tasks','tasks')">오늘 · 이번 주 숙제</button>
+        <button type="button" data-sub-key="setup" aria-pressed="false" onclick="setSub102b('panel-tasks','setup')">볼 게임 · 초기화</button>
+      </div>
 
       <!-- 027-A: /my/#tab-tasks 직접 진입 시 선택 탭 아래에서 첫 체크 항목이 바로 보이도록 숙제 카드를 먼저 둡니다. -->
-      <section class="nx-card" id="task-card">
+      <section class="nx-card" id="task-card" data-102b-sec="tasks">
         <div class="nx-ch">
           <h2>오늘 · 이번 주 숙제</h2>
           <b class="my-progress" id="task-progress">0 / 0 완료</b>
@@ -1065,7 +1106,7 @@
         </div>
       </section>
 
-      <section class="nx-card">
+      <section class="nx-card" data-102b-sec="setup">
         <div class="nx-ch">
           <h2>숙제로 볼 게임</h2>
           <span class="nx-sp">켠 게임만 숙제 목록에 나옵니다</span>
@@ -1081,7 +1122,7 @@
         </div>
       </section>
 
-      <section class="nx-card">
+      <section class="nx-card" data-102b-sec="setup">
         <div class="nx-ch">
           <h2>서버 초기화 시간</h2>
           <small id="reset-region-label">아시아 서버</small>
@@ -1115,9 +1156,13 @@
     </div>
 
     <!-- ======================================================= 캐릭터·파티 -->
-    <div class="nx-panel" id="panel-roster" role="tabpanel" aria-label="캐릭터와 파티" hidden>
+    <div class="nx-panel" id="panel-roster" role="tabpanel" aria-label="캐릭터와 파티" hidden data-sub="roster">
+      <div class="nx102b-subtabs" role="group" aria-label="보기 전환" data-sub-panel="panel-roster">
+        <button type="button" data-sub-key="roster" aria-pressed="true" onclick="setSub102b('panel-roster','roster')">보유 캐릭터</button>
+        <button type="button" data-sub-key="party" aria-pressed="false" onclick="setSub102b('panel-roster','party')">내 파티 · 다른 게임</button>
+      </div>
 
-      <section class="nx-card">
+      <section class="nx-card" data-102b-sec="roster">
         <div class="nx-ch">
           <h2>실버 팰리스 보유 캐릭터</h2>
           <small id="roster-count">0 / 20</small>
@@ -1136,7 +1181,7 @@
         </div>
       </section>
 
-      <section class="nx-card">
+      <section class="nx-card" data-102b-sec="party">
         <div class="nx-ch">
           <h2>내 파티</h2>
           <small id="party-count">0 / 4</small>
@@ -1158,7 +1203,7 @@
         </div>
       </section>
 
-      <section class="nx-card">
+      <section class="nx-card" data-102b-sec="party">
         <div class="nx-ch">
           <h2>다른 게임 파티</h2>
           <span class="nx-sp">각 허브의 파티 빌더에 저장된 구성</span>
@@ -1172,9 +1217,13 @@
     </div>
 
     <!-- ============================================================ 쿠폰·일정 -->
-    <div class="nx-panel" id="panel-codes" role="tabpanel" aria-label="쿠폰과 일정" hidden>
+    <div class="nx-panel" id="panel-codes" role="tabpanel" aria-label="쿠폰과 일정" hidden data-sub="codes">
+      <div class="nx102b-subtabs" role="group" aria-label="보기 전환" data-sub-panel="panel-codes">
+        <button type="button" data-sub-key="codes" aria-pressed="true" onclick="setSub102b('panel-codes','codes')">리딤 코드</button>
+        <button type="button" data-sub-key="sched" aria-pressed="false" onclick="setSub102b('panel-codes','sched')">패치 · 마감</button>
+      </div>
 
-      <section class="nx-card">
+      <section class="nx-card" data-102b-sec="codes">
         <div class="nx-ch">
           <h2>아직 안 쓴 리딤 코드</h2>
           <b class="my-progress" id="codes-count">0</b>
@@ -1185,7 +1234,9 @@
           <p class="my-count-note" id="codes-summary">—</p>
           <p class="my-hint my-codes-helper" id="codes-helper">집계 기준: 공식 공지에서 확인했고 기한 내인 ‘공식 확인’ 코드 중, 아직 사용 완료로 체크하지 않고 ‘만료됨’으로 제보하지도 않은 것만 셉니다. 사용 완료·만료됨 제보·만료·미검증·사용 성공 제보·만료 확인 중 코드는 뺍니다.</p>
           <p class="my-hint" id="codes-state-counts"></p>
+          <details class="nx102b-adv" id="nx102b-adv-filter"><summary>상세 필터 · 게임 ▾</summary>
           <div class="my-chips" id="codes-games"></div>
+          </details>
           <ul class="my-list my-list--box" id="codes-list"></ul>
           <p class="my-empty" id="codes-empty" hidden>안 쓴 공식 확인 코드가 없습니다.</p>
           <details class="my-more-codes" id="codes-others" hidden>
@@ -1208,7 +1259,7 @@
         </div>
       </section>
 
-      <section class="nx-card">
+      <section class="nx-card" data-102b-sec="sched">
         <div class="nx-ch">
           <h2>다가오는 패치 · 마감</h2>
           <b class="my-progress" id="events-count">0</b>
@@ -1229,9 +1280,13 @@
     </div>
 
     <!-- ==================================================== 개인화 게임 비서 -->
-    <div class="nx-panel" id="panel-advisor" role="tabpanel" aria-label="개인화 게임 비서" hidden>
+    <div class="nx-panel" id="panel-advisor" role="tabpanel" aria-label="개인화 게임 비서" hidden data-sub="now">
+      <div class="nx102b-subtabs" role="group" aria-label="보기 전환" data-sub-panel="panel-advisor">
+        <button type="button" data-sub-key="now" aria-pressed="true" onclick="setSub102b('panel-advisor','now')">우선순위 · 긴급</button>
+        <button type="button" data-sub-key="plan" aria-pressed="false" onclick="setSub102b('panel-advisor','plan')">파티 · 플레이 루트</button>
+      </div>
 
-      <section class="nx-card">
+      <section class="nx-card" data-102b-sec="now">
         <div class="nx-ch">
           <h2>개인화 게임 비서</h2>
           <b class="my-progress" id="adv-score">우선 0건</b>
@@ -1264,7 +1319,7 @@
         </div>
       </section>
 
-      <section class="nx-card">
+      <section class="nx-card" data-102b-sec="now">
         <div class="nx-ch">
           <h2>지금 챙길 우선순위</h2>
           <small id="adv-action-count">0</small>
@@ -1284,7 +1339,7 @@
         </div>
       </section>
 
-      <section class="nx-card">
+      <section class="nx-card" data-102b-sec="now">
         <div class="nx-ch">
           <h2>긴급 보상 알림 · 쿠폰</h2>
           <b class="my-progress" id="adv-code-count">0</b>
@@ -1309,7 +1364,7 @@
         </div>
       </section>
 
-      <section class="nx-card">
+      <section class="nx-card" data-102b-sec="plan">
         <div class="nx-ch">
           <h2>내 캐릭터로 짤 수 있는 파티</h2>
           <small id="adv-party-count">0 / 4</small>
@@ -1329,7 +1384,7 @@
         </div>
       </section>
 
-      <section class="nx-card">
+      <section class="nx-card" data-102b-sec="plan">
         <div class="nx-ch">
           <h2>오늘의 플레이 루트</h2>
           <small id="adv-route-count">0</small>
@@ -1687,10 +1742,15 @@
     { id: "k-code", g: "pokemon", t: "code", short: "10M1NTRNR 만료", title: "포켓몬 챔피언스 10M1NTRNR 시리얼 코드 만료", start: "2026-12-31" },
     { id: "p-banner", g: "silver", t: "banner", short: "신데렐라 픽업 종료", title: "실버 팰리스 한정 공연 「개미의 복수」 종료 — 신데렐라", start: "2027-01-04T11:59" },
     { id: "k-bp", g: "pokemon", t: "event", short: "배틀패스 M-9 종료", title: "포켓몬 챔피언스 배틀패스 시즌 M-9 종료", start: "2027-01-06T10:59" },
-    { id: "a-release", g: "ananta", t: "release", short: "무한대 출시", title: "무한대(ANANTA) 전 세계 동시 출시", start: "2027-01-15" }
+    { id: "a-release", g: "ananta", t: "release", short: "무한대 출시 예정", title: "무한대(ANANTA) 전 세계 동시 출시 예정", start: "2027-01-15" }
   ];
   var EVENT_GAMES = { genshin: "원신", starrail: "스타레일", wuwa: "명조", silver: "실팰", pokemon: "포켓몬", tft: "TFT", ananta: "ANANTA" };
   var TYPE_LABEL = { patch: "패치", maint: "점검", code: "코드 만료", banner: "픽업 종료", event: "이벤트", release: "출시", cup: "대회" };
+  /* 104-A: 아직 오지 않은 출시 일정은 ‘출시 예정’으로 표시합니다. 지난 출시는 ‘출시’. */
+  function eventTypeLabel(ev) {
+    if (ev && ev.t === "release" && ddayOf(ev.start) > 0) return "출시 예정";
+    return TYPE_LABEL[ev.t] || ev.t || "";
+  }
   /* 다른 게임 허브가 저장한 파티 키 → 표시 이름·링크 */
   var OTHER_PARTIES = [
     { key: "gi_party", label: "원신", href: "{{BASE}}/genshin/#tab-roster", max: 4 },
@@ -4038,7 +4098,7 @@
       var html = '<li class="my-item my-item--box">' +
         '<div class="my-item-top">' +
           '<span class="gtag" data-g="' + esc(ev.g) + '">' + esc(EVENT_GAMES[ev.g] || ev.g) + '</span>' +
-          '<span class="ttag" data-t="' + esc(ev.t) + '">' + esc(TYPE_LABEL[ev.t] || ev.t) + '</span>' +
+          '<span class="ttag" data-t="' + esc(ev.t) + '">' + esc(eventTypeLabel(ev)) + '</span>' +
           '<span class="my-dday" data-u="' + ddayUrgency(item.dd) + '">' + esc(badge) + '</span>' +
         '</div>';
       var when = '<span class="my-when mono">' + esc(eventRangeLabel(ev)) + '</span>';
@@ -5006,7 +5066,7 @@
           advGameLabel(ev.g) + " 점검 " + advDuration(item.h) + " 시작 — 그 전에 " + prep.short + (prep.detail ? " (" + prep.detail + ")" : ""), "amber");
       } else {
         add("ev_" + ev.id, item.h, eventRangeLabel(ev),
-          advGameLabel(ev.g) + " · " + (TYPE_LABEL[ev.t] || ev.t) + " — " + ev.title + " (" + (item.running ? "종료까지 " : "") + advDuration(item.h) + ")", "");
+          advGameLabel(ev.g) + " · " + eventTypeLabel(ev) + " — " + ev.title + " (" + (item.running ? "종료까지 " : "") + advDuration(item.h) + ")", "");
       }
     }
     groups.sort(function (a, b) { return a.at - b.at; });
@@ -5301,7 +5361,7 @@
       html += '<li class="my-item my-item--box">' +
         '<div class="my-item-top">' +
           '<span class="gtag" data-g="' + esc(advTagKey(ev.g)) + '">' + esc(advGameLabel(ev.g)) + '</span>' +
-          '<span class="ttag" data-t="' + esc(ev.t) + '">' + esc(TYPE_LABEL[ev.t] || ev.t) + '</span>' +
+          '<span class="ttag" data-t="' + esc(ev.t) + '">' + esc(eventTypeLabel(ev)) + '</span>' +
           '<span class="my-dday" data-u="' + esc(advUrgency(item.h)) + '">' + esc((item.running ? "종료까지 " : "") + advDuration(item.h)) + '</span>' +
         '</div>' +
         '<p class="my-sub"><span class="my-when mono">' + esc(eventRangeLabel(ev)) + '</span> · ' + esc(ev.title) + '</p>' +
@@ -6272,5 +6332,48 @@
 })();
 </script>
 <script src="{{BASE}}/assets/js/chrome.js?v={{BUILD_ID}}" defer></script>
+<script>
+/* 102-B: 서브탭 전환 + data-sub 딥링크 자동 전환 (기존 탭·앵커·ID·localStorage 키 보존) */
+(function(){
+  function setSub102b(panelId,key){
+    var panel=document.getElementById(panelId); if(!panel) return;
+    panel.setAttribute('data-sub',key);
+    var btns=panel.querySelectorAll('[data-sub-panel="'+panelId+'"] [data-sub-key]');
+    for(var i=0;i<btns.length;i++) btns[i].setAttribute('aria-pressed',String(btns[i].getAttribute('data-sub-key')===key));
+  }
+  window.setSub102b=setSub102b;
+  function applyDeepLink(){
+    try{
+      var hash=(window.location.hash||'').replace(/^#/,'');
+      var q=new URLSearchParams(window.location.search||'');
+      var sub=q.get('sub');
+      var parts=hash.split('/').filter(Boolean);
+      var panels=document.querySelectorAll('[data-sub][id]');
+      function tryKey(key){
+        for(var i=0;i<panels.length;i++){
+          var b=panels[i].querySelector('[data-sub-panel="'+panels[i].id+'"] [data-sub-key="'+key+'"]');
+          if(b){ setSub102b(panels[i].id,key); return true; }
+        } return false;
+      }
+      if(sub && tryKey(sub)) return;
+      for(var j=0;j<parts.length;j++){
+        var seg=decodeURIComponent(parts[j]);
+        if(seg.indexOf('sub-')===0 && tryKey(seg.slice(4))) return;
+      }
+      var id=parts.length?decodeURIComponent(parts[parts.length-1]):'';
+      var el=id&&document.getElementById(id);
+      if(el){
+        var card=el.closest?el.closest('[data-102b-sec]'):null;
+        if(card&&card.parentElement&&card.parentElement.getAttribute('data-sub')!==null){
+          setSub102b(card.parentElement.id,card.getAttribute('data-102b-sec').split(/\s+/)[0]);
+        }
+      }
+    }catch(e){}
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',applyDeepLink);
+  else applyDeepLink();
+  window.addEventListener('hashchange',applyDeepLink);
+})();
+</script>
 </body>
 </html>

@@ -20,7 +20,9 @@
     } catch (error) {}
     /* 074-E: GitHub Pages 의 /ko/ · /codes/ 같은 하위 경로에서도 색인을 찾도록
        이 스크립트(search.js) 자신의 실제 주소에서 배포 루트를 되짚어 후보를 만듭니다.
-       (예: /assets/js/search.js → /assets/data/search.json, /repo/assets/js/… → /repo/assets/data/… ) */
+       (예: /assets/js/search.js → /assets/data/search.json, /repo/assets/js/… → /repo/assets/data/… )
+       104-A: 빌드가 해시 이름(search-<id>.json)과 함께 고정 이름 search.json 도 쓰므로
+       meta 가 없는 페이지나 /ko/ 하위 경로에서도 404 없이 같은 색인을 찾습니다. */
     try {
       var scripts = document.querySelectorAll('script[src*="assets/js/search.js"]');
       for (var i = 0; i < scripts.length; i += 1) {
@@ -142,6 +144,7 @@
       keyWords: wordSet(title + " " + keys),
       initials: initials(title),
       keysInitials: initials(title + " " + keys),
+      wordInitials: (title + " " + keys).split(" ").filter(Boolean).map(initials),
       words: (title + " " + keys + " " + sub).split(" ").filter(function (w) { return w.length > 1; })
     };
     entry.__nx = idx;
@@ -188,19 +191,29 @@
     return "";
   }
 
+  /* 104-A: 초성은 단어 통째로 일치할 때만(예: 증바람 → ㅈㅂㄹ) 인정합니다. */
+  function wordInitialExact(list, qs) {
+    for (var i = 0; i < list.length; i += 1) {
+      if (list[i] && list[i] === qs) return true;
+    }
+    return false;
+  }
+
   function scoreEntry(entry, query) {
     var idx = prepare(entry);
     var q = normalize(query);
     var qs = q.replace(/ /g, "");
     if (!qs) return 0;
 
-    /* 초성만 입력한 경우 — ㄹ, ㅇㅅ, ㅍㅋㅁ */
+    /* 초성만 입력한 경우 — ㄹ, ㅇㅅ, ㅍㅋㅁ
+       104-A: 제목 초성(정확·접두·포함)을 먼저 보고, 약칭은 단어 통째로의 초성 일치·접두만 인정합니다.
+       이전처럼 제목+약칭을 이어 붙인 초성 문자열의 부분 일치를 허용하면 ‘ㅇㅅ’에 ‘포켓몬(ㅊㅍㅇㅅ)’이,
+       ‘ㅁㅈ’에 ‘공명자 도감(ㄱㅁㅈ… )’이 섞여 들어와 결과가 지저분해졌습니다. */
     if (JAMO_ONLY.test(qs)) {
       var hit = 0;
       if (idx.initials === qs) hit = 42;
       else if (idx.initials.indexOf(qs) === 0) hit = 34;
-      else if (idx.initials.indexOf(qs) !== -1) hit = 22;
-      else if (idx.keysInitials.indexOf(qs) !== -1) hit = 12;
+      else if (wordInitialExact(idx.wordInitials, qs)) hit = 16;
       return hit ? hit + kindBoost(entry.kind) : 0;
     }
 
@@ -777,6 +790,9 @@
     var labelClear = root.getAttribute("data-label-clear") || "";
     var labelTip = root.getAttribute("data-label-tip") || "";
     var labelEmptySuggest = root.getAttribute("data-label-empty-suggest") || "";
+    var labelEmptyTools = root.getAttribute("data-label-empty-tools") || labelPopularTools || "";
+    var reportUrl = root.getAttribute("data-report-url") || "";
+    var labelReport = root.getAttribute("data-label-report") || "";
     var labelLoadFailed = root.getAttribute("data-label-load-failed") || "";
     var labelLoading = (status && status.textContent) ? String(status.textContent) : "";
     var labelMy = root.getAttribute("data-label-my") || "";
@@ -1046,6 +1062,29 @@
                 return '<button type="button" class="quick-chip quick-chip--lg" data-search-chip="' +
                   escapeHtml(e.title) + '">' + escapeHtml(e.title) + "</button>";
               }).join(" ") + "</span>";
+          }
+          /* 104-A: 0건일 때 인기 도구 3개와 제보·문의 링크를 보여 줍니다. */
+          var toolLinks = [];
+          if (cache && popularTools.length) {
+            for (var pi = 0; pi < popularTools.length && toolLinks.length < 3; pi += 1) {
+              var toolHref = popularTools[pi];
+              for (var ci = 0; ci < cache.length; ci += 1) {
+                var te = cache[ci];
+                if (te && te.url === toolHref && (!lang || !te.lang || te.lang === lang)) {
+                  toolLinks.push(te);
+                  break;
+                }
+              }
+            }
+          }
+          if (toolLinks.length) {
+            html += '<div class="quick-empty-tools"><span class="quick-empty-tools-label">' + escapeHtml(labelEmptyTools) + '</span>' +
+              toolLinks.map(function (e) {
+                return '<a class="quick-chip quick-chip--lg" href="' + escapeHtml(e.url) + '">' + escapeHtml(e.title) + '</a>';
+              }).join(" ") + '</div>';
+          }
+          if (reportUrl && labelReport) {
+            html += '<p class="quick-empty-report"><a href="' + escapeHtml(reportUrl) + '">' + escapeHtml(labelReport) + '</a></p>';
           }
           empty.innerHTML = html;
           renderChips(true, true); /* 인기 칩을 무결과일 때 크게 다시 보여준다 */

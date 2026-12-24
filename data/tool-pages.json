@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "updated_at": "2026-12-24",
-  "notice": "P1-2/094-B: 게임별 도구의 독립 URL 선언(선언형). status=published 인 항목만 build.py 가 /<hub>/<slug>/ 페이지·고유 메타(canonical·OG·JSON-LD)·sitemap·검색 색인·허브 내부링크를 자동 생성합니다. 094-B: content.renderer+source 인터페이스로 허브 원본 JSON 블록에서 초기 HTML 표·예시와 인페이지 계산을 생성해 도구 3종을 published 로 올렸습니다. 097-B(2026-12-23): 원신 레진·스타레일 개척력 계산기 2종을 docs/096a-next-seo-data.md 기계 판독 블록(수치·FAQ·공식 출처) 원본으로 published 로 올렸습니다. 098-B(2026-12-23): 명조 웨이브플레이트·포켓몬 챔피언스 스피드 계산기 2종을 docs/097a-next-seo-data.md 기계 판독 블록 원본으로 published 로 올렸습니다(포켓몬 종족값은 허브 #pkm-data mons[].s[5] SSOT, official:false 수치는 커뮤니티·게임 표시 기준으로 구분). 099-C(2026-12-24): 메이플스토리 주간 보스 결정석 계산기·LoL 증바람 증강 티어/3택 비교 2종을 허브 SSOT(#maple-data·#lol-data) + docs/099a-next-seo-data.md 마커 블록 원본으로 published 로 올렸습니다. published 인데 content 가 없으면 빌드가 중단됩니다. 상세는 docs/091-tools.md · docs/TOOL-PAGES.md. 101-B(2026-12-24): 아크 레이더스 무기 티어·로드아웃 비교와 슬레이 더 스파이어 2 카드·캐릭터 도감 2종을 허브 SSOT(#arc-data·#st-data) + docs/100a-next-seo-data.md 마커 블록 원본으로 published 로 올렸습니다(공식 패치·버전과 참고 티어·수치 배지 구분).",
+  "notice": "P1-2/094-B: 게임별 도구의 독립 URL 선언(선언형). status=published 인 항목만 build.py 가 /<hub>/<slug>/ 페이지·고유 메타(canonical·OG·JSON-LD)·sitemap·검색 색인·허브 내부링크를 자동 생성합니다. 094-B: content.renderer+source 인터페이스로 허브 원본 JSON 블록에서 초기 HTML 표·예시와 인페이지 계산을 생성해 도구 3종을 published 로 올렸습니다. 097-B(2026-12-23): 원신 레진·스타레일 개척력 계산기 2종을 docs/096a-next-seo-data.md 기계 판독 블록(수치·FAQ·공식 출처) 원본으로 published 로 올렸습니다. 098-B(2026-12-23): 명조 웨이브플레이트·포켓몬 챔피언스 스피드 계산기 2종을 docs/097a-next-seo-data.md 기계 판독 블록 원본으로 published 로 올렸습니다(포켓몬 종족값은 허브 #pkm-data mons[].s[5] SSOT, official:false 수치는 커뮤니티·게임 표시 기준으로 구분). 099-C(2026-12-24): 메이플스토리 주간 보스 결정석 계산기·LoL 증바람 증강 티어/3택 비교 2종을 허브 SSOT(#maple-data·#lol-data) + docs/099a-next-seo-data.md 마커 블록 원본으로 published 로 올렸습니다. published 인데 content 가 없으면 빌드가 중단됩니다. 상세는 docs/091-tools.md · docs/TOOL-PAGES.md. 101-B(2026-12-24): 아크 레이더스 무기 티어·로드아웃 비교와 슬레이 더 스파이어 2 카드·캐릭터 도감 2종을 허브 SSOT(#arc-data·#st-data) + docs/100a-next-seo-data.md 마커 블록 원본으로 published 로 올렸습니다(공식 패치·버전과 참고 티어·수치 배지 구분). 105-B(2026-12-24): 메이플스토리 스타포스 기대비용·명조 튜닝(천장) 계산기 2종을 피클 7차 SEO 확정 데이터(PR #179) 블록 원본(docs/105b-starforce-convene-data.md)으로 published 로 올렸습니다(15~29성·80천장 등 공식 수치와 10~14성·비용식·별의 소리 160·소프트 천장 추정 구분).",
   "tools": [
     {
       "id": "tft-item-combiner",
@@ -425,6 +425,166 @@
         "source": {
           "hub": "sts2",
           "block": "st-data"
+        }
+      }
+    },
+    {
+      "id": "genshin-pity-calculator",
+      "hub": "genshin",
+      "slug": "pity-calculator",
+      "anchor": "#tab-guide",
+      "status": "published",
+      "lang": "ko",
+      "title": {
+        "ko": "원신 기원 천장 확률·원석 계산기 — 90천장·50:50·별빛 포착"
+      },
+      "description": {
+        "ko": "원신 캐릭터 기원 천장까지 남은 횟수와 필요 원석을 계산합니다. 5성 0.6%·90천장, 4성 10천장, 50:50, 별빛 포착(종합 55%) 공식 규칙과 소프트 천장 추정을 구분해 보여줍니다."
+      },
+      "lede": {
+        "ko": "지금까지 기원한 횟수와 확정 여부를 넣으면 5성 천장(90회)까지 남은 횟수와 원석(1회 160개)을 계산합니다. 비확정이면 픽업 최악은 180회·28,800원석입니다. 천장 62회에서 비확정이면 5성까지 28회·4,480원석, 픽업까지는 최대 118회·18,880원석입니다. 별빛 포착은 확률 UP 종합 55.000%지만 최악 횟수를 줄이지 않습니다."
+      },
+      "keywords": [
+        "원신",
+        "기원",
+        "천장",
+        "천장 계산기",
+        "원석 계산기",
+        "별빛 포착",
+        "픽업"
+      ],
+      "aliases": [
+        "원신 가챠 계산기",
+        "원신 90천장",
+        "원신 픽업 원석",
+        "원신 별빛 포착 확률"
+      ],
+      "updated": "2026-12-24",
+      "cat": "tool",
+      "content": {
+        "renderer": "genshin-pity-calculator",
+        "source": {
+          "hub": "genshin",
+          "block": "genshin-pity-calculator"
+        }
+      }
+    },
+    {
+      "id": "starrail-warp-calculator",
+      "hub": "starrail",
+      "slug": "warp-calculator",
+      "anchor": "#tab-guide",
+      "status": "published",
+      "lang": "ko",
+      "title": {
+        "ko": "붕괴: 스타레일 워프 천장 확률·성옥 계산기 — 캐릭터 90·광추 80"
+      },
+      "description": {
+        "ko": "붕괴: 스타레일 워프 천장까지 남은 횟수와 필요 성옥을 계산합니다. 캐릭터 0.6%·90천장·50:50, 광추 0.8%·80천장·75:25 공식 규칙과 소프트 천장 추정을 구분해 보여줍니다."
+      },
+      "lede": {
+        "ko": "현재 워프 횟수와 확정 여부로 캐릭터 이벤트 워프(90천장)와 광추 이벤트 워프(80천장)의 남은 횟수와 성옥(1회 160개)을 계산합니다. 캐릭터 비확정 최악은 180회·28,800성옥, 광추 비확정 최악은 160회·25,600성옥입니다. 워프 종류가 다르면 천장 횟수는 따로 셉니다."
+      },
+      "keywords": [
+        "스타레일",
+        "붕괴 스타레일",
+        "워프",
+        "천장",
+        "천장 계산기",
+        "성옥 계산기",
+        "광추 천장"
+      ],
+      "aliases": [
+        "스타레일 가챠 계산기",
+        "스타레일 90천장",
+        "스타레일 픽업 성옥",
+        "스타레일 광추 천장"
+      ],
+      "updated": "2026-12-24",
+      "cat": "tool",
+      "content": {
+        "renderer": "starrail-warp-calculator",
+        "source": {
+          "hub": "starrail",
+          "block": "starrail-warp-calculator"
+        }
+      }
+    },
+    {
+      "id": "maplestory-starforce-calculator",
+      "hub": "maplestory",
+      "slug": "starforce-calculator",
+      "anchor": "#tab-starforce",
+      "status": "published",
+      "lang": "ko",
+      "title": {
+        "ko": "메이플스토리 스타포스 기대비용 계산기 — 12~22성 확률·파괴·기대 메소"
+      },
+      "description": {
+        "ko": "메이플스토리 스타포스 강화 단계별 성공·유지·파괴 확률과 기대비용을 계산합니다. 장비 레벨(140~250제)과 시작·목표 성을 고르고 스타캐치·파괴 방지·30% 할인을 반영합니다. 1.2.401 확률 표 기준."
+      },
+      "lede": {
+        "ko": "장비 레벨과 시작·목표 성을 고르면 단계별 성공·유지·파괴 확률과 기대 메소를 보여줍니다. 예를 들어 160제 17성→22성은 스타캐치를 켜면 기대비용 44억 7,841만 메소, 기대 파괴 2.52회, 파괴 없이 도달할 확률 13.4%입니다. 기대값은 시행마다 달라질 수 있는 평균입니다."
+      },
+      "keywords": [
+        "메이플스토리",
+        "스타포스",
+        "스타포스 계산기",
+        "스타포스 기대비용",
+        "스타포스 확률",
+        "파괴 확률"
+      ],
+      "aliases": [
+        "메이플 스타포스 계산기",
+        "메이플 스타포스 기대값",
+        "스타포스 파괴 확률"
+      ],
+      "updated": "2026-12-24",
+      "cat": "tool",
+      "content": {
+        "renderer": "maplestory-starforce-calculator",
+        "source": {
+          "hub": "maplestory",
+          "block": "maplestory-starforce-calculator"
+        }
+      }
+    },
+    {
+      "id": "wuwa-convene-calculator",
+      "hub": "wuwa",
+      "slug": "convene-calculator",
+      "anchor": "#tab-guide",
+      "status": "published",
+      "lang": "ko",
+      "title": {
+        "ko": "명조 튜닝(천장) 확률·별의 소리 계산기 — 80천장·50/50·무기 100% 확정"
+      },
+      "description": {
+        "ko": "명조 튜닝의 80회 천장과 5성 0.8% 확률, 캐릭터 50/50·다음 5성 확정, 무기 100% 확정 규칙으로 필요한 별의 소리를 계산합니다. 소프트 천장은 공식이 아닌 추정으로 구분합니다."
+      },
+      "lede": {
+        "ko": "현재 천장 진행과 50/50 상태를 넣으면 픽업 캐릭터·무기를 확정하는 데 필요한 최대 뽑기와 별의 소리를 보여줍니다. 새 계정 기준 픽업 캐릭터는 최대 160뽑(별의 소리 25,600), 무기는 매 5성이 픽업 확정이라 최대 80뽑(12,800)입니다. 1뽑 160 별의 소리 교환비와 소프트 천장은 공식이 아닌 참고값입니다."
+      },
+      "keywords": [
+        "명조",
+        "튜닝",
+        "명조 천장",
+        "명조 튜닝 확률",
+        "별의 소리 계산기",
+        "명조 뽑기 계산기"
+      ],
+      "aliases": [
+        "명조 픽업 계산기",
+        "명조 별의 소리 계산기",
+        "명조 무기 천장"
+      ],
+      "updated": "2026-12-24",
+      "cat": "tool",
+      "content": {
+        "renderer": "wuwa-convene-calculator",
+        "source": {
+          "hub": "wuwa",
+          "block": "wuwa-convene-calculator"
         }
       }
     }

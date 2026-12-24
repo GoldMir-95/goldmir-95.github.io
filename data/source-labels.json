@@ -517,6 +517,130 @@
     "Silver Palace Wiki — 사고 실험 가이드 (CBT2 관측)": {
       "en": "Silver Palace Wiki — Thought Experiment guide (CBT2 observations)",
       "zh-Hant": "Silver Palace Wiki — 思想實驗指南（CBT2 觀測）"
+    },
+    "Riot Games — 리그 오브 레전드 26.24 패치 노트 (한국어)": {
+      "en": "Riot Games — League of Legends patch 26.24 notes (Korean)",
+      "zh-Hant": "Riot Games — 英雄聯盟 26.24 改版說明（韓文）"
+    },
+    "Riot Games — League of Legends Patch 26.24 Notes (English)": {
+      "en": "Riot Games — League of Legends Patch 26.24 Notes (English)",
+      "zh-Hant": "Riot Games — 英雄聯盟 26.24 改版說明（英文）"
+    },
+    "증바GG — 증바람 증강 도감 (패치 26.24, 한국 서버)": {
+      "en": "JeungbaGG — ARAM Mayhem augment codex (patch 26.24, Korean server)",
+      "zh-Hant": "JeungbaGG — 大混戰強化圖鑑（26.24 版本、韓服）"
+    },
+    "ARAM Mayhem — 아수라장 증강 목록 (26.24)": {
+      "en": "ARAM Mayhem — ARAM Mayhem augment list (26.24)",
+      "zh-Hant": "ARAM Mayhem — 大混戰強化列表（26.24）"
+    },
+    "League of Legends Wiki — ARAM: Mayhem/Augments": {
+      "en": "League of Legends Wiki — ARAM: Mayhem/Augments",
+      "zh-Hant": "League of Legends Wiki — ARAM: Mayhem/Augments"
+    },
+    "NEXA — 롤 증바람 증강 티어·3택 비교 (/lol/aram-augment-tier/)": {
+      "en": "NEXA — LoL ARAM Mayhem augment tier and three-choice comparison (/lol/aram-augment-tier/)",
+      "zh-Hant": "NEXA — 英雄聯盟大混戰強化階級與三選一比較（/lol/aram-augment-tier/）"
+    },
+    "메이플스토리 공식 — 1.2.419 업데이트 안내 (2026-09-17, 보스 리워드 개편)": {
+      "en": "MapleStory official — 1.2.419 update notes (2026-09-17, boss reward rework)",
+      "zh-Hant": "新楓之谷官方 — 1.2.419 更新公告（2026-09-17、頭目獎勵改版）"
+    },
+    "메이플스토리 공식 — 1.2.420 업데이트 안내 (2026-10-22)": {
+      "en": "MapleStory official — 1.2.420 update notes (2026-10-22)",
+      "zh-Hant": "新楓之谷官方 — 1.2.420 更新公告（2026-10-22）"
+    },
+    "메이플스토리 공식 — 1.2.421 업데이트 안내 (2026-11-19, 결정 판매 제한)": {
+      "en": "MapleStory official — 1.2.421 update notes (2026-11-19, crystal sale limit)",
+      "zh-Hant": "新楓之谷官方 — 1.2.421 更新公告（2026-11-19、結晶販售上限）"
+    },
+    "나무위키 — 강렬한 힘의 결정": {
+      "en": "Namu Wiki — Intense Power Crystal",
+      "zh-Hant": "Namu Wiki — 強烈的力量結晶"
+    },
+    "겜스닥 — 메이플스토리 주간 보스 결정석": {
+      "en": "Gamesdaq — MapleStory weekly boss crystals",
+      "zh-Hant": "Gamesdaq — 新楓之谷每週頭目結晶"
+    },
+    "메이플스캐너 — 보스 결정석": {
+      "en": "MapleScanner — boss crystals",
+      "zh-Hant": "MapleScanner — 頭目結晶"
+    },
+    "NEXA — 메이플스토리 주간 보스 결정석 계산기 (/maplestory/boss-crystal-calculator/)": {
+      "en": "NEXA — MapleStory weekly boss crystal calculator (/maplestory/boss-crystal-calculator/)",
+      "zh-Hant": "NEXA — 新楓之谷每週頭目結晶計算器（/maplestory/boss-crystal-calculator/）"
+    },
+    "HoYoverse 고객센터 — Effective Resin Management": {
+      "en": "HoYoverse Help Center — Effective Resin Management",
+      "zh-Hant": "HoYoverse 客服中心 — Effective Resin Management"
+    },
+    "원신 공식 — 4.7 업데이트 안내 (레진 상한 200)": {
+      "en": "Genshin official — 4.7 update notice (Resin cap 200)",
+      "zh-Hant": "原神官方 — 4.7 更新公告（樹脂上限 200）"
+    },
+    "HoYoWiki — 원신 아이템·자원 (2970)": {
+      "en": "HoYoWiki — Genshin item and resource (2970)",
+      "zh-Hant": "HoYoWiki — 原神道具與資源（2970）"
+    },
+    "원신 공식 — 주간 도전 보상 안내": {
+      "en": "Genshin official — weekly challenge reward notice",
+      "zh-Hant": "原神官方 — 每週挑戰獎勵公告"
+    },
+    "HoYoWiki — 붕괴: 스타레일 개척력 (179)": {
+      "en": "HoYoWiki — Honkai: Star Rail Trailblaze Power (179)",
+      "zh-Hant": "HoYoWiki — 崩壞：星穹鐵道開拓力（179）"
+    },
+    "스타레일 공식 — 3.0 업데이트 안내 (개척력 상한 300)": {
+      "en": "Star Rail official — 3.0 update notice (Trailblaze Power cap 300)",
+      "zh-Hant": "星穹鐵道官方 — 3.0 更新公告（開拓力上限 300）"
+    },
+    "HoYoWiki — 붕괴: 스타레일 예비 개척력 (1409)": {
+      "en": "HoYoWiki — Honkai: Star Rail Reserved Trailblaze Power (1409)",
+      "zh-Hant": "HoYoWiki — 崩壞：星穹鐵道後備開拓力（1409）"
+    },
+    "스타레일 공식 — 예비 개척력 안내 (1.3)": {
+      "en": "Star Rail official — Reserved Trailblaze Power notice (1.3)",
+      "zh-Hant": "星穹鐵道官方 — 後備開拓力公告（1.3）"
+    },
+    "HoYoWiki — 전쟁의 여운 주간 보상 (583)": {
+      "en": "HoYoWiki — Echo of War weekly rewards (583)",
+      "zh-Hant": "HoYoWiki — 戰爭餘音每週獎勵（583）"
+    },
+    "명조 공식 — 1.2 패치 노트 (웨이브플레이트 결정)": {
+      "en": "Wuthering Waves official — 1.2 patch notes (Waveplate Crystals)",
+      "zh-Hant": "鳴潮官方 — 1.2 改版說明（結晶波片結晶）"
+    },
+    "명조 공식 — 개발자 메시지 Vol.4 (결정 상한 480)": {
+      "en": "Wuthering Waves official — Developer Message Vol.4 (Crystal cap 480)",
+      "zh-Hant": "鳴潮官方 — 開發者訊息 Vol.4（結晶上限 480）"
+    },
+    "명조 공식 — 1.0 공지 (결정 용제 60)": {
+      "en": "Wuthering Waves official — 1.0 notice (Crystal Solvent 60)",
+      "zh-Hant": "鳴潮官方 — 1.0 公告（結晶溶劑 60）"
+    },
+    "명조 공식 — 2.6 패치 노트 (결정 용제 일괄 사용)": {
+      "en": "Wuthering Waves official — 2.6 patch notes (batch Crystal Solvent use)",
+      "zh-Hant": "鳴潮官方 — 2.6 改版說明（結晶溶劑一次使用）"
+    },
+    "Wuthering Waves Wiki (wiki.gg) — Waveplate": {
+      "en": "Wuthering Waves Wiki (wiki.gg) — Waveplate",
+      "zh-Hant": "Wuthering Waves Wiki (wiki.gg) — Waveplate"
+    },
+    "Wuthering Waves Wiki (Fandom) — Waveplate": {
+      "en": "Wuthering Waves Wiki (Fandom) — Waveplate",
+      "zh-Hant": "Wuthering Waves Wiki (Fandom) — Waveplate"
+    },
+    "NEXA — 원신 퓨어 레진 계산기 (/genshin/resin-calculator/)": {
+      "en": "NEXA — Genshin Original Resin calculator (/genshin/resin-calculator/)",
+      "zh-Hant": "NEXA — 原神原粹樹脂計算器（/genshin/resin-calculator/）"
+    },
+    "NEXA — 붕괴: 스타레일 개척력 계산기 (/starrail/trailblaze-power-calculator/)": {
+      "en": "NEXA — Honkai: Star Rail Trailblaze Power calculator (/starrail/trailblaze-power-calculator/)",
+      "zh-Hant": "NEXA — 崩壞：星穹鐵道開拓力計算器（/starrail/trailblaze-power-calculator/）"
+    },
+    "NEXA — 명조 웨이브플레이트 계산기 (/wuwa/waveplate-calculator/)": {
+      "en": "NEXA — Wuthering Waves Waveplate calculator (/wuwa/waveplate-calculator/)",
+      "zh-Hant": "NEXA — 鳴潮結晶波片計算器（/wuwa/waveplate-calculator/）"
     }
   }
 }

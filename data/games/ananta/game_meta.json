@@ -319,9 +319,9 @@
     {
       "id": "release-date",
       "label": {
-        "ko": "출시일 2027-01-15 전세계 동시",
-        "en": "Global release on 2027-01-15",
-        "zh-Hant": "2027-01-15 全球同步上市"
+        "ko": "출시일 2027-01-15 출시 예정 · 전세계 동시",
+        "en": "Scheduled worldwide release on 2027-01-15",
+        "zh-Hant": "預定 2027-01-15 全球同步上市"
       },
       "source_url": "https://www.anantagame.com/",
       "source_label": "anantagame.com",
@@ -396,9 +396,9 @@
   ],
   "card": {
     "summary": {
-      "ko": "2027-01-15 전세계 동시 출시 · 캐릭터 16명 DB · 무기 피해 계산기 · 노바시티 지도",
-      "en": "Worldwide launch on 2027-01-15 · 16-character DB · weapon damage calculator · Nova City map",
-      "zh-Hant": "2027-01-15 全球同步上市 · 16 位角色資料庫 · 武器傷害計算器 · Nova City 地圖"
+      "ko": "2027-01-15 출시 예정 · 전세계 동시 · 캐릭터 16명 DB · 무기 피해 계산기 · 노바시티 지도",
+      "en": "Scheduled worldwide launch on 2027-01-15 · 16-character DB · weapon damage calculator · Nova City map",
+      "zh-Hant": "預定 2027-01-15 全球同步上市 · 16 位角色資料庫 · 武器傷害計算器 · Nova City 地圖"
     },
     "cta": {
       "ko": "허브 열기",

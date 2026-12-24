@@ -2189,14 +2189,14 @@
       "zh-Hant": "大亂鬥三選一"
     },
     "hub.lol.mod.augments": {
-      "ko": "증강 도감",
-      "en": "Augment codex",
-      "zh-Hant": "強化圖鑑"
+      "ko": "증강 도감 83종",
+      "en": "Augment codex (83)",
+      "zh-Hant": "強化圖鑑 83 種"
     },
     "hub.lol.mod.solo": {
-      "ko": "탑 티어 TOP 10",
-      "en": "Top lane TOP 10",
-      "zh-Hant": "上路 TOP 10"
+      "ko": "솔로 전 포지션 추천",
+      "en": "Solo all-role picks",
+      "zh-Hant": "單排全位置推薦"
     },
     "hub.lol.mod.guide": {
       "ko": "초보 가이드",
@@ -2279,9 +2279,9 @@
       "zh-Hant": "ARC Raiders"
     },
     "hub.arc-raiders.release": {
-      "ko": "패치 2.10.0 기준",
-      "en": "Based on Patch 2.10.0",
-      "zh-Hant": "資料依據 2.10.0 版本"
+      "ko": "버전 2.11.0 · 티어 2.9.0 기준",
+      "en": "Version 2.11.0 · tier data 2.9.0",
+      "zh-Hant": "版本 2.11.0 · 梯度資料 2.9.0"
     },
     "hub.arc-raiders.card": {
       "ko": "무기 26종 티어·비교표 · 출격 로드아웃 플래너 · 맵 7종·ARC 26종",
@@ -2429,9 +2429,9 @@
       "zh-Hant": "目前 1.2.422(4) · 資料依據 1.2.421"
     },
     "hub.maplestory.card": {
-      "ko": "직업 15개 코강·6차 HEXA 우선순위 · 주간 보스 결정석 계산기 · 스타포스 기대비용 계산기",
-      "en": "15-job node and 6th-job HEXA priorities · weekly boss crystal calculator · Star Force cost calculator",
-      "zh-Hant": "15 個職業核心強化與六轉 HEXA 優先順序 · 週間 Boss 結晶石計算機 · 星力期望費用計算機"
+      "ko": "모험가 15직업 코강·6차 HEXA 우선순위 · 주간 보스 결정석 계산기 · 스타포스 기대비용 계산기",
+      "en": "15 Explorer job node and 6th-job HEXA priorities · weekly boss crystal calculator · Star Force cost calculator",
+      "zh-Hant": "15 個冒險家職業核心強化與六轉 HEXA 優先順序 · 週間 Boss 結晶石計算機 · 星力期望費用計算機"
     },
     "hub.maplestory.genre": {
       "ko": "2D MMORPG",
@@ -2439,9 +2439,9 @@
       "zh-Hant": "2D MMORPG"
     },
     "hub.maplestory.mod.jobs": {
-      "ko": "직업 15개 코강",
-      "en": "15-job node builds",
-      "zh-Hant": "15 個職業核心"
+      "ko": "모험가 15직업 코강",
+      "en": "15 Explorer job nodes",
+      "zh-Hant": "15 個冒險家職業核心"
     },
     "hub.maplestory.mod.boss": {
       "ko": "주간 보스 결정석",
@@ -2559,9 +2559,9 @@
       "zh-Hant": "每日更新 · 整頁檢查 2026-12-17"
     },
     "hub.calendar.card": {
-      "ko": "일정 23건 · 월간 달력 · 픽업·점검·코드 만료 · 내 시간대 환산",
-      "en": "23 events · monthly view · banners, maintenance, code expiry · local timezone",
-      "zh-Hant": "23 項行程 · 月曆 · 卡池、維護、兌換碼到期 · 自動換算本地時間"
+      "ko": "일정 26건 · 월간 달력 · 픽업·점검·코드 만료 · 내 시간대 환산",
+      "en": "26 events · monthly view · banners, maintenance, code expiry · local timezone",
+      "zh-Hant": "26 項行程 · 月曆 · 卡池、維護、兌換碼到期 · 自動換算本地時間"
     },
     "hub.calendar.genre": {
       "ko": "일정 · 유틸리티",
@@ -3047,6 +3047,16 @@
       "ko": "혹시 이걸 찾으셨나요?",
       "en": "Did you mean:",
       "zh-Hant": "您是不是要找："
+    },
+    "search.empty_tools": {
+      "ko": "인기 도구",
+      "en": "Popular tools",
+      "zh-Hant": "熱門工具"
+    },
+    "search.empty_report": {
+      "ko": "찾는 정보가 없나요? 제보·문의하기",
+      "en": "Can't find it? Send a correction",
+      "zh-Hant": "找不到嗎？回報或聯絡我們"
     },
     "search.load_failed": {
       "ko": "검색 목록을 불러오지 못했습니다.",
@@ -3642,6 +3652,16 @@
       "ko": "이 페이지는 {hub} 허브 안의 도구를 위한 독립 주소입니다. 도구 화면은 허브에서 바로 열립니다.",
       "en": "This page is a standalone address for a tool inside the {hub} hub. The tool opens directly in the hub.",
       "zh-Hant": "本頁是 {hub} 專區內工具的獨立網址；工具可在專區中直接開啟。"
+    },
+    "hub.home.pinned_title": {
+      "ko": "내 고정 게임",
+      "en": "My pinned games",
+      "zh-Hant": "我的固定遊戲"
+    },
+    "hub.home.games_title": {
+      "ko": "게임",
+      "en": "Games",
+      "zh-Hant": "遊戲"
     }
   }
 }

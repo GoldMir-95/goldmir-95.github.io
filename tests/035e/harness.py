@@ -31,9 +31,11 @@ def inline_script(path: Path) -> str:
     html = path.read_text(encoding="utf-8")
     scripts = re.findall(r"<script(?![^>]*\bsrc=)[^>]*>(.*?)</script>", html, re.S)
     picked = [s for s in scripts if "(function ()" in s]
-    if len(picked) != 1:
-        raise SystemExit(f"{path}: 인라인 스크립트 1개를 찾을 수 없습니다 (발견 {len(picked)})")
-    return (picked[0].replace("{{BASE}}", "").replace("{{ORIGIN}}", "https://example.com")
+    if not picked:
+        raise SystemExit(f"{path}: 인라인 스크립트를 찾을 수 없습니다 (발견 0)")
+    # 페이지 본체 스크립트 = 가장 긴 (function () ...) 블록 (083 맨 위로·099-B 서브탭 같은 소형 보조 스크립트 제외)
+    main = max(picked, key=len)
+    return (main.replace("{{BASE}}", "").replace("{{ORIGIN}}", "https://example.com")
             .replace("{{BUILD_ID}}", "test"))
 
 
