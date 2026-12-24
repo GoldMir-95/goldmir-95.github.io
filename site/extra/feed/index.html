@@ -1230,6 +1230,11 @@ html[data-nxs-game="feed"] .fd-groups.is-compact .fd.is-expanded .fd-foot .hub {
   }
 
   var TYPES = { patch: "패치", release: "출시", balance: "밸런스", event: "이벤트" };
+  /* 104-A: 아직 오지 않은 출시 일정은 ‘출시 예정’으로 표시합니다. 지난 출시는 ‘출시’. */
+  function typeLabel(it) {
+    if (it && it.t === "release" && isSoon(it)) return "출시 예정";
+    return TYPES[it.t] || it.t || "";
+  }
   var TYPE_ORDER = ["patch", "release", "balance", "event"];
 
   /* ============================================================== 업데이트 데이터
@@ -1393,7 +1398,7 @@ html[data-nxs-game="feed"] .fd-groups.is-compact .fd.is-expanded .fd-foot .hub {
       ]
     },
     {
-      id: "p-code", g: "silver-palace", t: "event", date: "2026-12-22T00:59", status: "soon", checked: "2026-12-17 09:20 KST",
+      id: "p-code", g: "silver-palace", t: "event", date: "2026-12-22T00:59", status: "done", checked: "2026-12-17 09:20 KST",
       title: "SILVERPALACE1214 교환 마감 — 12-22 00:59",
       lines: [
         "리액터 결정 1,600은 160개당 탄환 1개로 바꿔 뽑기 10회분입니다. 온스 30,000과 성장 재료 7종도 함께 옵니다.",
@@ -1406,7 +1411,7 @@ html[data-nxs-game="feed"] .fd-groups.is-compact .fd.is-expanded .fd-foot .hub {
       ]
     },
     {
-      id: "w-maint", g: "wuwa", t: "patch", date: "2026-12-22T05:00", end: "2026-12-22T12:00", status: "soon", checked: "2026-12-17 09:20 KST",
+      id: "w-maint", g: "wuwa", t: "patch", date: "2026-12-22T05:00", end: "2026-12-22T12:00", status: "done", checked: "2026-12-17 09:20 KST",
       title: "4.0 「저물어 가는 고향, 아물지 않은 상처」 — 12-22 점검",
       lines: [
         "점검은 12-22 05:00~12:00(한국 시간, 7시간). 영문 공식 공지(12-14)는 2026-12-22 04:00~11:00(UTC+8)로, UTC+9(한국) 환산 시 +1시간이 되어 05:00~12:00과 일치합니다. 한국어 공지(12-15)도 05:00~12:00으로 표기합니다(시간대 미표기). 보상은 별의 소리 300·결정 용제 2로, 12-22 05:00 전에 캐릭터를 만들고 우편을 해금한 계정이 대상입니다.",
@@ -1419,7 +1424,7 @@ html[data-nxs-game="feed"] .fd-groups.is-compact .fd.is-expanded .fd-foot .hub {
       ]
     },
     {
-      id: "s-maint", g: "starrail", t: "patch", date: "2026-12-23T07:00", end: "2026-12-23T12:00", status: "soon",
+      id: "s-maint", g: "starrail", t: "patch", date: "2026-12-23T07:00", end: "2026-12-23T12:00", status: "done",
       title: "4.8 「필름에서 온 여행객」 — 12-23 업데이트",
       lines: [
         "젠레스 존 제로 콜라보로 엘렌(얼음·파멸)과 아스트라 야오(양자·화합)가 플레이어블로 합류합니다. 두 캐릭터가 함께 나서면 뉴에리두 스타일 합동 콤보가 나옵니다.",
@@ -1431,7 +1436,7 @@ html[data-nxs-game="feed"] .fd-groups.is-compact .fd.is-expanded .fd-foot .hub {
     },
     {
       id: "a-release", g: "ananta", t: "release", date: "2027-01-15", status: "soon",
-      title: "무한대(ANANTA) — 2027-01-15 전 세계 출시",
+      title: "무한대(ANANTA) — 2027-01-15 전 세계 출시 예정",
       lines: [
         "PC(스팀·자체 클라이언트)·PS5·iOS·Android 무료 출시입니다. 캐릭터 뽑기 없이 스킨 중심으로 과금하고 한국어 자막·음성을 지원합니다.",
         "글로벌 사전예약은 2,700만 건을 넘었습니다(11-19 넷이즈 3분기 실적 기준). 다음 문턱 3,000만에서 만상권 100장이 열립니다.",
@@ -1651,7 +1656,7 @@ html[data-nxs-game="feed"] .fd-groups.is-compact .fd.is-expanded .fd-foot .hub {
   ITEMS.forEach(function (it) {
     var g = GAMES[it.g] || { name: it.g, short: it.g };
     it.hay = [
-      g.name, g.short, it.g, it.title, TYPES[it.t] || "",
+      g.name, g.short, it.g, it.title, typeLabel(it), TYPES[it.t] || "",
       (it.lines || []).join(" "), it.note || "",
       (it.sources || []).map(function (s) { return s.n; }).join(" ")
     ].join(" ").toLowerCase().replace(/\s+/g, " ");
@@ -1953,7 +1958,7 @@ html[data-nxs-game="feed"] .fd-groups.is-compact .fd.is-expanded .fd-foot .hub {
         '<div class="fd-main">' +
           '<div class="fd-top">' +
             '<a class="fd-g" data-g="' + esc(it.g) + '" href="' + esc(g.href || "#") + '" title="' + esc(g.name) + ' 허브로 이동">' + esc(g.short) + '</a>' +
-            '<span class="fd-t" data-t="' + esc(it.t) + '">' + esc(TYPES[it.t] || it.t) + '</span>' +
+            '<span class="fd-t" data-t="' + esc(it.t) + '">' + esc(typeLabel(it)) + '</span>' +
             (major ? '<span class="fd-major">' + majorLabel + '</span>' : '') +
             (isNew ? '<span class="fd-new-tag">NEW</span>' : '') +
             staleBadge +
