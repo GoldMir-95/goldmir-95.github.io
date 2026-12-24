@@ -786,6 +786,53 @@
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
 <script src="{{BASE}}/assets/js/nexa-image-system.js?v={{BUILD_ID}}" defer></script>
+
+<style>
+/* 099-B UX-STANDARDS: 서브탭(규칙4) · 필터 2줄 상한/상세 서랍(규칙2) · 배지 1줄(규칙1) */
+.nx099b-subtabs{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;margin:0 0 12px;padding:4px;border:1px solid var(--line,#e3e6ee);border-radius:14px;background:var(--panel-2,#f4f6fb);scrollbar-width:none}
+.nx099b-subtabs::-webkit-scrollbar{display:none}
+.nx099b-subtabs button{min-height:44px;flex:1 0 auto;padding:6px 14px;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--text-2,#5a6378);font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;word-break:keep-all}
+.nx099b-subtabs button[aria-pressed="true"]{background:var(--panel,#fff);color:var(--gold-2,#8a6d1f);border-color:var(--line-2,#d4d9e6);box-shadow:0 2px 8px -4px rgba(0,0,0,.35)}
+.nx099b-subtabs button:focus-visible{outline:2px solid var(--gold,#c9a227);outline-offset:2px}
+[data-sub] > [data-099b-sec]{}
+section[data-sub="pick"] > [data-099b-sec]:not([data-099b-sec~="pick"]),
+section[data-sub="tier"] > [data-099b-sec]:not([data-099b-sec~="tier"]),
+section[data-sub="tools"] > [data-099b-sec]:not([data-099b-sec~="tools"]),
+section[data-sub="find"] > [data-099b-sec]:not([data-099b-sec~="find"]),
+section[data-sub="dex"] > [data-099b-sec]:not([data-099b-sec~="dex"]),
+section[data-sub="start"] > [data-099b-sec]:not([data-099b-sec~="start"]),
+section[data-sub="party"] > [data-099b-sec]:not([data-099b-sec~="party"]),
+section[data-sub="tips"] > [data-099b-sec]:not([data-099b-sec~="tips"]),
+section[data-sub="core"] > [data-099b-sec]:not([data-099b-sec~="core"]),
+section[data-sub="memo"] > [data-099b-sec]:not([data-099b-sec~="memo"]),
+section[data-sub="codes"] > [data-099b-sec]:not([data-099b-sec~="codes"]),
+section[data-sub="routine"] > [data-099b-sec]:not([data-099b-sec~="routine"]),
+section[data-sub="builder"] > [data-099b-sec]:not([data-099b-sec~="builder"]),
+section[data-sub="guide"] > [data-099b-sec]:not([data-099b-sec~="guide"]),
+section[data-sub="check"] > [data-099b-sec]:not([data-099b-sec~="check"]),
+section[data-sub="schedule"] > [data-099b-sec]:not([data-099b-sec~="schedule"]),
+section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){display:none}
+.nx099b-adv{margin-top:8px;border:1px dashed var(--line-2,#d4d9e6);border-radius:12px;padding:0 12px}
+.nx099b-adv>summary{min-height:44px;display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;font-weight:700;color:var(--text-2,#5a6378);white-space:nowrap;list-style:none}
+.nx099b-adv>summary::-webkit-details-marker{display:none}
+.nx099b-adv[open]{padding-bottom:12px}
+.nx099b-fold>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:15px;font-weight:800;white-space:nowrap;list-style:none}
+.nx099b-fold>summary::-webkit-details-marker{display:none}
+[class*="badge"],.dday,.gtag,.fresh,.chip,.sr-chip,.wu-chip,.gi-chip,.d66-chip,.co-chip{white-space:nowrap;word-break:keep-all;flex-shrink:0}
+.sr-frow,.wu-frow,.gi-frow{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.sr-frow::-webkit-scrollbar,.wu-frow::-webkit-scrollbar,.gi-frow::-webkit-scrollbar{display:none}
+.co-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.co-chips::-webkit-scrollbar{display:none}
+.co-toolbar-row{flex-wrap:nowrap}
+.filter-bar .filter-scroll{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;min-width:0;flex:1 1 auto}
+.filter-bar .filter-scroll::-webkit-scrollbar{display:none}
+.filter-bar .chips{flex-wrap:nowrap;flex:none}
+.filter-bar{flex-wrap:nowrap}
+.filters .chips,.filters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.filters .hint,.filters .sortsel,.filter-bar .filter-meta,.filter-count{flex:none;white-space:nowrap}
+.sr-filters:has(.nx099b-adv:not([open])) ~ .sr-filter-note,.wu-filters:has(.nx099b-adv:not([open])) ~ .d69-filter-note,.gi-filters:has(.nx099b-adv:not([open])) ~ .d69-filter-note{display:none}
+</style>
 </head>
 <body>
 
@@ -927,6 +974,7 @@
       </div>
 
       <div class="nx-card">
+        <details class="nx099b-fold"><summary>만료 코드에서 배우는 것 — 자세히 보기 ▾</summary>
         <div class="nx-ch"><h2>만료 코드에서 배우는 것</h2><small>다음 코드를 놓치지 않는 기준</small></div>
         <div class="nx-cb">
           <ul class="nx-dotlist">
@@ -936,6 +984,8 @@
             <li><b>제3자 사이트에 계정을 넣지 마세요.</b> 명조·포켓몬 챔피언스는 공식 웹 교환 페이지가 없습니다. 쿠로·포켓몬 계정 로그인을 요구하는 곳은 공식이 아닙니다.</li>
           </ul>
         </div>
+      
+        </details>
       </div>
     </section>
 
@@ -995,6 +1045,7 @@
       </div>
 
       <div class="nx-card">
+        <details class="nx099b-fold"><summary>입력이 안 될 때 확인 순서 — 자세히 보기 ▾</summary>
         <div class="nx-ch"><h2>입력이 안 될 때 확인 순서</h2><small>대부분은 이 네 가지 중 하나입니다</small></div>
         <div class="nx-cb">
           <ul class="nx-dotlist">
@@ -1004,6 +1055,8 @@
             <li><b>중복 사용</b> — 계정당 1회 코드를 이미 썼다면 ‘이미 사용한 코드’로 나옵니다. 그 캐릭터의 우편함을 확인하세요.</li>
           </ul>
         </div>
+      
+        </details>
       </div>
     </section>
     <!-- 정적 사전 렌더링(047-A 확대): 빌드가 요약+도구 목록으로 치환합니다. JS는 이 섹션을 건드리지 않습니다. -->
@@ -2663,5 +2716,49 @@
 })();
 </script>
 <script src="{{BASE}}/assets/js/chrome.js?v={{BUILD_ID}}" defer></script>
+
+<script>
+/* 099-B: 서브탭 전환 + data-sub 딥링크 자동 전환 (기존 탭·앵커·ID 보존) */
+(function(){
+  function setSub099b(panelId,key){
+    var panel=document.getElementById(panelId); if(!panel) return;
+    panel.setAttribute('data-sub',key);
+    var btns=panel.querySelectorAll('[data-sub-panel="'+panelId+'"] [data-sub-key]');
+    for(var i=0;i<btns.length;i++) btns[i].setAttribute('aria-pressed',String(btns[i].getAttribute('data-sub-key')===key));
+  }
+  window.setSub099b=setSub099b;
+  function applyDeepLink(){
+    try{
+      var hash=(window.location.hash||'').replace(/^#/,'');
+      var q=new URLSearchParams(window.location.search||'');
+      var sub=q.get('sub');
+      var parts=hash.split('/').filter(Boolean);
+      var panels=document.querySelectorAll('section[data-sub]');
+      function tryKey(key){
+        for(var i=0;i<panels.length;i++){
+          var b=panels[i].querySelector('[data-sub-panel="'+panels[i].id+'"] [data-sub-key="'+key+'"]');
+          if(b){ setSub099b(panels[i].id,key); return true; }
+        } return false;
+      }
+      if(sub && tryKey(sub)) return;
+      for(var j=0;j<parts.length;j++){
+        var seg=decodeURIComponent(parts[j]).replace(/^sub-/,'');
+        if(tryKey(seg)) return;
+      }
+      var id=parts.length?decodeURIComponent(parts[parts.length-1]):'';
+      var el=id&&document.getElementById(id);
+      if(el){
+        var card=el.closest?el.closest('[data-099b-sec]'):null;
+        if(card&&card.parentElement&&card.parentElement.getAttribute('data-sub')!==null){
+          setSub099b(card.parentElement.id,card.getAttribute('data-099b-sec').split(/\s+/)[0]);
+        }
+      }
+    }catch(e){}
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',applyDeepLink);
+  else applyDeepLink();
+  window.addEventListener('hashchange',applyDeepLink);
+})();
+</script>
 </body>
 </html>

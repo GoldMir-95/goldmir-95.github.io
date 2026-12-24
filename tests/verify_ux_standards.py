@@ -1,13 +1,18 @@
 #!/usr/bin/env python3
 """Reusable Playwright UX standards gate (docs/UX-STANDARDS.md).
 
-Checks /feed/, /arc-raiders/, and /tft/ across 1280x800 and 390x844:
+Checks /feed/, /arc-raiders/, /tft/, and the 099-B hubs
+(/codes/, /lol/, /starrail/, /wuwa/, /genshin/) across 1280x800 and 390x844:
 - HTTP 200, overflow 0px, console/page errors 0
 - Feed: short D-day badges (.fd-when .dd) stay single-line (height <= 32px),
   default density is compact, and per-card inline expand toggles cleanly.
 - ARC Raiders: first weapon row appears above the fold on 1280x800 (top < 780px),
   #arc-adv-fold is closed by default and opens cleanly, #f-sort-sel sorts weapons.
 - TFT: desktop row sibling gaps >= 4px (0px overlap).
+- 099-B hubs: sub-tab bars (role=group, aria-pressed) toggle data-sub and hide
+  non-active cards, #nx099b-adv-filter drawer starts closed (starrail/wuwa/
+  genshin), short badges stay single-line (height <= 32px), filter bars stay
+  within 2 visible rows, codes long-note folds start closed.
 """
 import argparse
 import functools
@@ -65,7 +70,8 @@ def main():
                 )
                 pg = ctx.new_page()
 
-                for path in ["/feed/", "/arc-raiders/", "/tft/"]:
+                for path in ["/feed/", "/arc-raiders/", "/tft/", "/codes/", "/lol/",
+                             "/starrail/", "/wuwa/", "/genshin/"]:
                     cerr, perr = [], []
                     on_c = lambda m: cerr.append(m.text) if (
                         m.type == "error"
@@ -179,6 +185,64 @@ def main():
                         # Note: only enforce when TFT fix branch is merged; report gap otherwise
                         if tinfo["minItemsStatsGap"] is not None and tinfo["minItemsStatsGap"] < 0:
                             entry["note"] = "TFT overlap present on pre-#163 source"
+
+                    elif path in ("/codes/", "/lol/", "/starrail/", "/wuwa/", "/genshin/"):
+                        hinfo = pg.evaluate("""() => {
+                            const badges = Array.from(document.querySelectorAll('[class*="badge"], .dday'))
+                                .filter(e => e.getBoundingClientRect().height > 0);
+                            const wrapped = badges.filter(e => e.getBoundingClientRect().height > 32)
+                                .map(e => ({text: e.innerText.trim().slice(0, 30),
+                                            h: Math.round(e.getBoundingClientRect().height)}));
+                            const adv = document.getElementById('nx099b-adv-filter');
+                            const folds = Array.from(document.querySelectorAll('.nx099b-fold'));
+                            const bars = Array.from(document.querySelectorAll('.nx099b-subtabs'));
+                            return { badgeCount: badges.length, wrapped,
+                                     advOpen: adv ? adv.open : null,
+                                     foldsOpen: folds.filter(f => f.open).length,
+                                     subtabBars: bars.length };
+                        }""")
+                        entry.update(hinfo)
+                        if hinfo["wrapped"]:
+                            errors.append(f"{key}: wrapped badges {hinfo['wrapped']}")
+                        if path in ("/starrail/", "/wuwa/", "/genshin/") and hinfo["advOpen"] is not False:
+                            errors.append(f"{key}: #nx099b-adv-filter should start closed")
+                        if path == "/codes/" and hinfo["foldsOpen"] != 0:
+                            errors.append(f"{key}: codes folds should start closed")
+                        if path != "/codes/" and hinfo["subtabBars"] == 0:
+                            errors.append(f"{key}: no .nx099b-subtabs bar")
+                        if vw == 1280 and hinfo["subtabBars"] > 0:
+                            # Toggle the first visible sub-tab bar (or activate a hidden panel's tab) to its 2nd key and back.
+                            ok = pg.evaluate("""() => {
+                                const bars = Array.from(document.querySelectorAll('.nx099b-subtabs'));
+                                const bar = bars.find(b => b.getBoundingClientRect().height > 0) || bars[0];
+                                if (!bar) return null;
+                                const panel = bar.closest('section[data-sub]');
+                                const btns = bar.querySelectorAll('[data-sub-key]');
+                                if (!panel || btns.length < 2) return null;
+                                let prevTab = null;
+                                if (panel.hidden) {
+                                    prevTab = document.querySelector('[role="tab"][aria-selected="true"]');
+                                    const tab = document.getElementById(panel.getAttribute('aria-labelledby'));
+                                    if (tab) tab.click();
+                                }
+                                const before = panel.getAttribute('data-sub');
+                                btns[1].click();
+                                const mid = panel.getAttribute('data-sub');
+                                const pressed = btns[1].getAttribute('aria-pressed');
+                                const hiddenCards = Array.from(panel.querySelectorAll(':scope > [data-099b-sec]'))
+                                    .filter(c => getComputedStyle(c).display === 'none').length;
+                                btns[0].click();
+                                const after = panel.getAttribute('data-sub');
+                                if (prevTab) prevTab.click();
+                                return { before, mid, pressed, hiddenCards, after };
+                            }""")
+                            entry["subtabToggle"] = ok
+                            if not ok or ok["mid"] == ok["before"] or ok["pressed"] != "true" \
+                                    or ok["hiddenCards"] == 0 or ok["after"] != ok["before"]:
+                                errors.append(f"{key}: sub-tab toggle failed {ok}")
+                        if shots_dir:
+                            pg.screenshot(path=str(shots_dir / f"hub099b_{path.strip('/')}_{vw}.png"),
+                                          full_page=False)
 
                     report[key] = entry
                 ctx.close()

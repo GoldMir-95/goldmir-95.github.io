@@ -1502,6 +1502,53 @@
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
 <script src="{{BASE}}/assets/js/nexa-image-system.js?v={{BUILD_ID}}" defer></script>
+
+<style>
+/* 099-B UX-STANDARDS: 서브탭(규칙4) · 필터 2줄 상한/상세 서랍(규칙2) · 배지 1줄(규칙1) */
+.nx099b-subtabs{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;margin:0 0 12px;padding:4px;border:1px solid var(--line,#e3e6ee);border-radius:14px;background:var(--panel-2,#f4f6fb);scrollbar-width:none}
+.nx099b-subtabs::-webkit-scrollbar{display:none}
+.nx099b-subtabs button{min-height:44px;flex:1 0 auto;padding:6px 14px;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--text-2,#5a6378);font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;word-break:keep-all}
+.nx099b-subtabs button[aria-pressed="true"]{background:var(--panel,#fff);color:var(--gold-2,#8a6d1f);border-color:var(--line-2,#d4d9e6);box-shadow:0 2px 8px -4px rgba(0,0,0,.35)}
+.nx099b-subtabs button:focus-visible{outline:2px solid var(--gold,#c9a227);outline-offset:2px}
+[data-sub] > [data-099b-sec]{}
+section[data-sub="pick"] > [data-099b-sec]:not([data-099b-sec~="pick"]),
+section[data-sub="tier"] > [data-099b-sec]:not([data-099b-sec~="tier"]),
+section[data-sub="tools"] > [data-099b-sec]:not([data-099b-sec~="tools"]),
+section[data-sub="find"] > [data-099b-sec]:not([data-099b-sec~="find"]),
+section[data-sub="dex"] > [data-099b-sec]:not([data-099b-sec~="dex"]),
+section[data-sub="start"] > [data-099b-sec]:not([data-099b-sec~="start"]),
+section[data-sub="party"] > [data-099b-sec]:not([data-099b-sec~="party"]),
+section[data-sub="tips"] > [data-099b-sec]:not([data-099b-sec~="tips"]),
+section[data-sub="core"] > [data-099b-sec]:not([data-099b-sec~="core"]),
+section[data-sub="memo"] > [data-099b-sec]:not([data-099b-sec~="memo"]),
+section[data-sub="codes"] > [data-099b-sec]:not([data-099b-sec~="codes"]),
+section[data-sub="routine"] > [data-099b-sec]:not([data-099b-sec~="routine"]),
+section[data-sub="builder"] > [data-099b-sec]:not([data-099b-sec~="builder"]),
+section[data-sub="guide"] > [data-099b-sec]:not([data-099b-sec~="guide"]),
+section[data-sub="check"] > [data-099b-sec]:not([data-099b-sec~="check"]),
+section[data-sub="schedule"] > [data-099b-sec]:not([data-099b-sec~="schedule"]),
+section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){display:none}
+.nx099b-adv{margin-top:8px;border:1px dashed var(--line-2,#d4d9e6);border-radius:12px;padding:0 12px}
+.nx099b-adv>summary{min-height:44px;display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;font-weight:700;color:var(--text-2,#5a6378);white-space:nowrap;list-style:none}
+.nx099b-adv>summary::-webkit-details-marker{display:none}
+.nx099b-adv[open]{padding-bottom:12px}
+.nx099b-fold>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:15px;font-weight:800;white-space:nowrap;list-style:none}
+.nx099b-fold>summary::-webkit-details-marker{display:none}
+[class*="badge"],.dday,.gtag,.fresh,.chip,.sr-chip,.wu-chip,.gi-chip,.d66-chip,.co-chip{white-space:nowrap;word-break:keep-all;flex-shrink:0}
+.sr-frow,.wu-frow,.gi-frow{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.sr-frow::-webkit-scrollbar,.wu-frow::-webkit-scrollbar,.gi-frow::-webkit-scrollbar{display:none}
+.co-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.co-chips::-webkit-scrollbar{display:none}
+.co-toolbar-row{flex-wrap:nowrap}
+.filter-bar .filter-scroll{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;min-width:0;flex:1 1 auto}
+.filter-bar .filter-scroll::-webkit-scrollbar{display:none}
+.filter-bar .chips{flex-wrap:nowrap;flex:none}
+.filter-bar{flex-wrap:nowrap}
+.filters .chips,.filters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.filters .hint,.filters .sortsel,.filter-bar .filter-meta,.filter-count{flex:none;white-space:nowrap}
+.sr-filters:has(.nx099b-adv:not([open])) ~ .sr-filter-note,.wu-filters:has(.nx099b-adv:not([open])) ~ .d69-filter-note,.gi-filters:has(.nx099b-adv:not([open])) ~ .d69-filter-note{display:none}
+</style>
 </head>
 <body>
 
@@ -1555,12 +1602,17 @@
 
 <div class="nx-shell nx-layout">
   <main class="content" id="main">
-    <section class="view" id="view-mayhem" role="tabpanel" aria-labelledby="tab-mayhem">
+    <section class="view" id="view-mayhem" role="tabpanel" aria-labelledby="tab-mayhem" data-sub="pick">
+      <div class="nx099b-subtabs" role="group" aria-label="보기 전환" data-sub-panel="view-mayhem">
+        <button type="button" data-sub-key="pick" aria-pressed="true" onclick="setSub099b('view-mayhem','pick')">챔피언 선택 · 빌드</button>
+        <button type="button" data-sub-key="tier" aria-pressed="false" onclick="setSub099b('view-mayhem','tier')">티어 · 팀 조합</button>
+        <button type="button" data-sub-key="tools" aria-pressed="false" onclick="setSub099b('view-mayhem','tools')">상황 · 아이템 역찾기</button>
+      </div>
 
       <!-- 087-B: 2차 빠른이동 바(nav.b073-nav) 제거 — 상단 nx-tabbar와 겹치던 2중 탭 해소.
            바로가기는 아래 3단계 흐름(d068-steps)이 맡고, 나머지 섹션은 스크롤·팀 카드와 함께 이어집니다. -->
       <!-- 068-D 첫 화면 핵심 흐름: 선택 → 빌드·증강 → 팀·리롤 -->
-      <div class="card" data-068d="flow" data-073b="quick-nav">
+      <div class="card" data-068d="flow" data-073b="quick-nav" data-099b-sec="pick tier tools">
         <div class="d068-steps" role="group" aria-label="증바람 한 판 준비 순서">
           <button type="button" class="d068-step" id="d068-step-pick" onclick="d068Jump('d068-anchor-pick')"><em>1</em><span><b>챔피언 선택</b><small id="d068-step-pick-sub">아래 카드에서 고르세요</small></span></button>
           <button type="button" class="d068-step" id="d068-step-build" onclick="d068Jump('d068-anchor-build')"><em>2</em><span><b>추천 빌드 · 증강 3택</b><small id="d068-step-build-sub">챔피언을 고르면 열립니다</small></span></button>
@@ -1569,7 +1621,7 @@
       </div>
 
       <!-- 1) 챔피언 선택(초상화·이름·티어·핵심 아이템) → 2) 증강 3택 비교 -->
-      <div class="card champ-pick" id="d068-anchor-pick">
+      <div class="card champ-pick" id="d068-anchor-pick" data-099b-sec="pick">
         <div class="card-head">
           <h2>증바람 챔피언 선택</h2>
           <span class="hint hide-sm">상세 추천 카드=비교기 담기 · 아래 전체 목록=상세 보기</span>
@@ -1611,7 +1663,7 @@
       </div>
 
       <!-- 068-D 챔피언 선택 → 추천 빌드·증강 흐름 패널 (기존 편집 데이터 재사용) -->
-      <div class="card" data-068d="champ-flow" id="d068-anchor-build">
+      <div class="card" data-068d="champ-flow" id="d068-anchor-build" data-099b-sec="pick">
         <div class="card-head">
           <h2>선택 챔피언 · 추천 빌드와 증강</h2>
           <span class="hint hide-sm">편집 추천 · 실경기 표본 없음</span>
@@ -1619,7 +1671,7 @@
         <div class="d068-flow" id="d068-flow" aria-live="polite"></div>
       </div>
 
-      <div class="card cmp-card">
+      <div class="card cmp-card" data-099b-sec="pick">
         <div class="card-head">
           <h2>10초 증강 3택 비교기</h2>
           <span class="hint hide-sm">게임에 뜬 3개를 그대로 넣으세요</span>
@@ -1671,7 +1723,7 @@
         </p>
       </div>
 
-      <div class="card b073-anchor" id="b073-anchor-tier">
+      <div class="card b073-anchor" id="b073-anchor-tier" data-099b-sec="tier">
         <div class="card-head">
           <h2>증바람 티어표</h2>
           <span class="hint">에디터 추천 티어 · NEXA 평가 점수</span>
@@ -1698,7 +1750,7 @@
       </div>
 
       <!-- 074-C 팀·리롤·카운터·아군·역할유연 통합: 슬롯 보드 + 검색 + 세그먼트 (기존 편집 계산 재사용) -->
-      <div class="card b073-anchor" data-068d="team" data-074c="team-lab" id="d068-anchor-team">
+      <div class="card b073-anchor" data-068d="team" data-074c="team-lab" id="d068-anchor-team" data-099b-sec="tier">
         <div class="card-head">
           <h2>팀 조합 · 리롤 · 카운터 픽</h2>
           <span class="hint">편집 추천 · 실경기 표본 아님 · 24챔피언 풀 · 최대 5명</span>
@@ -1755,7 +1807,7 @@
       </div>
 
       <!-- 072-B 상황별 아이템 역찾기 (기존 상황 아이템 편집 데이터 재사용) -->
-      <div class="card b073-anchor" id="b073-anchor-situational" data-072b="situational">
+      <div class="card b073-anchor" id="b073-anchor-situational" data-072b="situational" data-099b-sec="tools">
         <div class="card-head">
           <h2>상대가 이럴 때 · 상황별 아이템 역찾기</h2>
           <span class="hint">편집 추천 · 24챔피언 상황 아이템 기준</span>
@@ -1766,7 +1818,7 @@
       </div>
 
       <!-- 073-B 핵심 아이템 역찾기: 아이템에서 챔피언으로 (기존 기본 빌드 편집 데이터 재사용) -->
-      <div class="card b073-anchor" id="b073-anchor-core" data-073b="core-reverse">
+      <div class="card b073-anchor" id="b073-anchor-core" data-073b="core-reverse" data-099b-sec="tools">
         <div class="card-head">
           <h2>이 핵심템, 누가 가나요 · 핵심 아이템 역찾기</h2>
           <span class="hint">편집 추천 · 24챔피언 기본 빌드 기준</span>
@@ -1812,9 +1864,13 @@
       </div>
     </section>
 
-    <section class="view" id="view-augments" role="tabpanel" aria-labelledby="tab-augments" hidden>
+    <section class="view" id="view-augments" role="tabpanel" aria-labelledby="tab-augments" hidden data-sub="find">
+      <div class="nx099b-subtabs" role="group" aria-label="보기 전환" data-sub-panel="view-augments">
+        <button type="button" data-sub-key="find" aria-pressed="true" onclick="setSub099b('view-augments','find')">역찾기 · 시너지</button>
+        <button type="button" data-sub-key="dex" aria-pressed="false" onclick="setSub099b('view-augments','dex')">증강 도감</button>
+      </div>
       <!-- 072-B 증강 역찾기: 뜬 증강이 누구에게 좋은지 (기존 편집 점수 재사용) -->
-      <div class="card" data-072b="aug-reverse">
+      <div class="card" data-072b="aug-reverse" data-099b-sec="find">
         <div class="card-head">
           <h2>이 증강이 떴다면 · 잘 맞는 챔피언 역찾기</h2>
           <span class="hint">편집 추천 점수 · 실경기 표본 없음</span>
@@ -1823,7 +1879,7 @@
         <div id="b072-aug" aria-live="polite"></div>
         <p class="b072-note">점수는 챔피언별 NEXA 편집 추천 점수(100점 만점)이며, 나머지 증강은 챔피언별 점수가 없어 순위를 만들지 않았습니다. 3택 비교는 증바람 탭에서 하세요.</p>
       </div>
-      <div class="card" data-067e="synergy-combos">
+      <div class="card" data-067e="synergy-combos" data-099b-sec="find">
         <div class="card-head">
           <h2>증강 시너지 조합</h2>
           <span class="hint">편집 추천 · 실경기 표본 없음</span>
@@ -1831,7 +1887,7 @@
         <div class="combo-grid" id="combo-grid"></div>
         <p class="gd-src">두 증강 모두 챔피언별 편집 추천 점수 88점 이상인 챔피언이 많은 순으로 뽑았습니다. 점수는 NEXA 편집 추천이며 실경기 표본이 아닙니다. 카드를 누르면 그 챔피언과 두 증강이 3택 비교기에 들어갑니다.</p>
       </div>
-      <div class="card">
+      <div class="card" data-099b-sec="dex">
         <div class="card-head">
           <h2>증바람 증강 도감</h2>
           <span class="hint" id="aug-count">83종 · 패치 26.24</span>
@@ -1941,8 +1997,13 @@
       </div>
     </section>
     <!-- 초보 가이드 (060-D) -->
-    <section class="view" id="view-guide" role="tabpanel" aria-labelledby="tab-guide" hidden>
-      <div class="card">
+    <section class="view" id="view-guide" role="tabpanel" aria-labelledby="tab-guide" hidden data-sub="start">
+      <div class="nx099b-subtabs" role="group" aria-label="보기 전환" data-sub-panel="view-guide">
+        <button type="button" data-sub-key="start" aria-pressed="true" onclick="setSub099b('view-guide','start')">입문 · 첫 주</button>
+        <button type="button" data-sub-key="tips" aria-pressed="false" onclick="setSub099b('view-guide','tips')">실전 팁 · 운영</button>
+        <button type="button" data-sub-key="tools" aria-pressed="false" onclick="setSub099b('view-guide','tools')">도구 · FAQ</button>
+      </div>
+      <div class="card" data-099b-sec="start">
         <div class="card-head"><h2>초보 가이드 · 시작 순서</h2><span class="hint">요약 카드만 · 자세한 수치는 각 탭에서 · 실수 점검 · 10분 루틴 포함</span></div>
         <div class="gd-grid">
           <div class="gd-tip"><b><em>1</em> 챔피언은 1~2개로 고정</b><p>처음엔 손에 익는 챔피언만 반복하세요. 챔피언이 바뀌면 증강·템 판단이 매판 처음부터입니다.</p></div>
@@ -1952,7 +2013,7 @@
         </div>
         <p class="gd-src">한 줄 요약 — <strong>챔피언 고정 → 증강 방향 맞추기 → 아이템 한쪽으로</strong>. 세부 추천은 증바람 탭 상세에서 확인하세요.</p>
       </div>
-      <div class="card">
+      <div class="card" data-099b-sec="start">
         <div class="card-head"><h2>첫 주 할 일</h2><span class="hint">익숙해지는 순서</span></div>
         <div class="gd-grid">
           <div class="gd-tip"><b>매판 복기 1개만</b><p>진 판마다 이유를 하나만 적어 두세요. 증강 선택인지, 위치인지, 아이템인지 구분하는 게 실력입니다.</p></div>
@@ -1961,7 +2022,7 @@
           <div class="gd-tip"><b>카운터는 상세에서</b><p>상대 챔피언이 버거우면 챔피언 상세의 카운터·룬을 보고 다음 판에 적용하세요.</p></div>
         </div>
       </div>
-      <div class="card">
+      <div class="card" data-099b-sec="start">
         <div class="card-head"><h2>추천 빌드 방향</h2><span class="hint">역할부터 정하기</span></div>
         <div class="gd-grid">
           <div class="gd-tip"><b>포킹형</b><p>긴 사거리 스킬이 강하면 쿨감·마나 위주로, 맞히고 빠지는 운영이 기본입니다.</p></div>
@@ -1975,7 +2036,7 @@
           <button type="button" class="gd-btn" onclick="setTab('solo')">솔로 전 포지션 보기</button>
         </div>
       </div>
-      <div class="card">
+      <div class="card" data-099b-sec="tips">
         <div class="card-head"><h2>실전 팁</h2><span class="hint">자주 하는 실수 줄이기</span></div>
         <div class="gd-grid">
           <div class="gd-tip"><b>체력팩은 팀 자원</b><p>내가 급하지 않으면 아군에게 양보하세요. 특히 탱커가 버텨야 팀이 앞으로 갑니다.</p></div>
@@ -1986,7 +2047,7 @@
         <p class="gd-src">출처 — 공개 정보를 참고해 자체 문장으로 정리했습니다: <a href="https://jeungba.gg/augments/" target="_blank" rel="noopener">증바GG 증강 도감</a> · <a href="https://arammayhem.com/ko-kr/augments/" target="_blank" rel="noopener">ARAM Mayhem 증강 목록</a> · <a href="https://wiki.leagueoflegends.com/en-us/ARAM:_Mayhem/Augments" target="_blank" rel="noopener">League of Legends Wiki</a>. 챔피언 승률·티어와 증강 추천 점수는 NEXA 편집 값이며 실경기 표본이 아닙니다.</p>
       </div>
       <!-- 063-D 자주 하는 실수 · 막혔을 때 -->
-      <div class="card">
+      <div class="card" data-099b-sec="tips">
         <div class="card-head"><h2>자주 하는 실수 · 막혔을 때</h2><span class="hint">증상부터 점검</span></div>
         <div class="gd-grid">
           <div class="gd-tip"><b>딜이 안 나와요</b><p>아이템을 공격·방어 반반으로 가거나, 증강이 챔피언 방향(포킹/지속딜)과 어긋난 경우가 많습니다. 한쪽으로 먼저 굳히세요.</p></div>
@@ -1997,7 +2058,7 @@
         <p class="gd-src">출처 — 위 실전 팁과 같은 공개 정보를 참고해 자체 문장으로 정리했습니다: <a href="https://jeungba.gg/augments/" target="_blank" rel="noopener">증바GG 증강 도감</a> · <a href="https://wiki.leagueoflegends.com/en-us/ARAM:_Mayhem/Augments" target="_blank" rel="noopener">League of Legends Wiki</a>. 추천 점수는 NEXA 편집 값입니다.</p>
       </div>
       <!-- 064-E 시간 없을 때 · 10분 루틴 -->
-      <div class="card" data-064e="ten-min">
+      <div class="card" data-064e="ten-min" data-099b-sec="tips">
         <div class="card-head"><h2>시간 없을 때 · 10분 루틴</h2><span class="hint">이것만 하고 끄기</span></div>
         <div class="gd-grid">
           <div class="gd-tip"><b>1분 · 챔피언 방향 정하기</b><p>포킹인지 지속딜인지 방향을 먼저 정하면 증강 3택에서 고민이 줄어듭니다.</p></div>
@@ -2007,12 +2068,12 @@
         <p class="gd-src">한 판만 할 때는 <strong>방향 고정과 웨이브 동행</strong>만 지켜도 실수가 줄어듭니다.</p>
       </div>
       <!-- 067-B 증바람 전용 보완: 역할군·리롤/벤치·운영·팀 조합·등급 원칙 -->
-      <div class="card" data-067b="roles">
+      <div class="card" data-067b="roles" data-099b-sec="tips">
         <div class="card-head"><h2>증바람 역할군별 추천</h2><span class="hint">편집 추천 · 실경기 표본 없음 · 챔피언을 누르면 비교기로</span></div>
         <div class="b067-grid" id="b067-roles"></div>
         <p class="gd-src">챔피언·티어·대표 증강은 위 증바람 24챔피언 편집 데이터 그대로입니다. 역할군 방향은 NEXA 편집 추천이며, 실제 선택은 뜬 증강 3택과 팀 조합을 보고 정하세요.</p>
       </div>
-      <div class="card" data-067b="reroll">
+      <div class="card" data-067b="reroll" data-099b-sec="tips">
         <div class="card-head"><h2>리롤 · 벤치 판단 가이드</h2><span class="hint">편집 추천 · 시작 전 10초 점검</span></div>
         <div class="b067-grid">
           <div class="b067-card"><b>리롤을 고려할 때</b><p>팀에 앞줄이 없는데 후열 딜러만 겹칠 때, 손에 전혀 안 맞는 챔피언일 때, 같은 역할이 여럿이라 한타에서 할 일이 겹칠 때는 리롤 쪽이 낫습니다.</p></div>
@@ -2022,7 +2083,7 @@
         </div>
         <p class="gd-src">판단 순서 — <strong>팀에 없는 역할 확인 → 벤치 확인 → 그래도 겹치면 리롤</strong>. 아래 팀 조합 체크 도구로 커버리지를 먼저 진단해 보세요.</p>
       </div>
-      <div class="card" data-067b="phases">
+      <div class="card" data-067b="phases" data-099b-sec="tips">
         <div class="card-head"><h2>초반 · 중반 · 후반 운영</h2><span class="hint">편집 추천 · 시간 수치가 아닌 흐름 기준</span></div>
         <div class="b067-grid">
           <div class="b067-card"><b><span class="b067-tag">초반</span> 방향 확정</b><p>첫 증강과 첫 아이템으로 포킹·지속딜·탱 중 한 방향을 정합니다. 웨이브와 함께 움직이고, 부쉬는 스킬로 확인하며 무리한 교전은 피합니다.</p></div>
@@ -2030,7 +2091,7 @@
           <div class="b067-card"><b><span class="b067-tag">후반</span> 역할 분담 한타</b><p>앞줄은 적 후열을 방해하고, 딜러는 앞줄 뒤에서 가장 가까운 적부터 때립니다. 한 명씩 끊기지 않게 뭉쳐 다니는 것이 먼저입니다.</p></div>
         </div>
       </div>
-      <div class="card" data-067b="team">
+      <div class="card" data-067b="team" data-099b-sec="tools">
         <div class="card-head"><h2>팀 조합 체크 도구</h2><span class="hint">편집 진단 · 24챔피언 풀 기준 · 최대 5명</span></div>
         <div class="b067-team">
           <div class="c074-board" aria-label="우리 팀 슬롯">
@@ -2051,7 +2112,7 @@
         </div>
         <p class="gd-src">역할 커버리지는 챔피언 역할군(원딜·메이지·탱커·전사·서포터·암살자) 기준 편집 진단입니다. 실경기 승률 예측이 아니며, 24챔피언 풀 밖 챔피언은 같은 역할군으로 바꿔 읽으세요.</p>
       </div>
-      <div class="card" data-067b="grades">
+      <div class="card" data-067b="grades" data-099b-sec="tools">
         <div class="card-head"><h2>증강 등급별 선택 원칙</h2><span class="hint">편집 추천 · 등급보다 방향</span></div>
         <div class="b067-grid">
           <div class="b067-card"><b>프리즘 <span class="b067-count" data-b067-grade="프리즘"></span></b><p>빌드 방향을 정하는 등급입니다. 내 챔피언이 실제로 쓰는 방식(평타·스킬·생존)과 맞는 프리즘이면 우선하고, 안 맞는 프리즘은 과감히 거르세요.</p><div class="b067-actions"><button type="button" class="b067-btn" onclick="setTab('augments');setGrade('프리즘')">프리즘 도감 보기</button></div></div>
@@ -2061,7 +2122,7 @@
         <p class="gd-src">등급별 개수는 증강 도감 데이터에서 그대로 셉니다. 같은 등급 안에서는 챔피언별 편집 추천 점수를 3택 비교기에서 확인하세요.</p>
       </div>
       <!-- 067-E 초보 가이드 FAQ 아코디언 (JSON-LD와 동일 문구) -->
-      <div class="card" data-067e="guide-faq">
+      <div class="card" data-067e="guide-faq" data-099b-sec="tools">
         <div class="card-head"><h2>자주 묻는 질문</h2><span class="hint">초보 가이드 FAQ</span></div>
         <div class="faq-list">
           <details class="faq-item"><summary>증바람 처음인데 챔피언은 어떻게 고르나요?</summary><p>처음엔 손에 익는 챔피언 1~2개로 고정하세요. 챔피언이 바뀌면 증강·아이템 판단이 매판 처음부터라, 같은 챔피언을 반복하는 편이 방향을 익히기 쉽습니다.</p></details>
@@ -6256,5 +6317,49 @@
 })();
 </script>
 <script src="{{BASE}}/assets/js/chrome.js?v={{BUILD_ID}}" defer></script>
+
+<script>
+/* 099-B: 서브탭 전환 + data-sub 딥링크 자동 전환 (기존 탭·앵커·ID 보존) */
+(function(){
+  function setSub099b(panelId,key){
+    var panel=document.getElementById(panelId); if(!panel) return;
+    panel.setAttribute('data-sub',key);
+    var btns=panel.querySelectorAll('[data-sub-panel="'+panelId+'"] [data-sub-key]');
+    for(var i=0;i<btns.length;i++) btns[i].setAttribute('aria-pressed',String(btns[i].getAttribute('data-sub-key')===key));
+  }
+  window.setSub099b=setSub099b;
+  function applyDeepLink(){
+    try{
+      var hash=(window.location.hash||'').replace(/^#/,'');
+      var q=new URLSearchParams(window.location.search||'');
+      var sub=q.get('sub');
+      var parts=hash.split('/').filter(Boolean);
+      var panels=document.querySelectorAll('section[data-sub]');
+      function tryKey(key){
+        for(var i=0;i<panels.length;i++){
+          var b=panels[i].querySelector('[data-sub-panel="'+panels[i].id+'"] [data-sub-key="'+key+'"]');
+          if(b){ setSub099b(panels[i].id,key); return true; }
+        } return false;
+      }
+      if(sub && tryKey(sub)) return;
+      for(var j=0;j<parts.length;j++){
+        var seg=decodeURIComponent(parts[j]).replace(/^sub-/,'');
+        if(tryKey(seg)) return;
+      }
+      var id=parts.length?decodeURIComponent(parts[parts.length-1]):'';
+      var el=id&&document.getElementById(id);
+      if(el){
+        var card=el.closest?el.closest('[data-099b-sec]'):null;
+        if(card&&card.parentElement&&card.parentElement.getAttribute('data-sub')!==null){
+          setSub099b(card.parentElement.id,card.getAttribute('data-099b-sec').split(/\s+/)[0]);
+        }
+      }
+    }catch(e){}
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',applyDeepLink);
+  else applyDeepLink();
+  window.addEventListener('hashchange',applyDeepLink);
+})();
+</script>
 </body>
 </html>
