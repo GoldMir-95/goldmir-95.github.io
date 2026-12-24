@@ -1928,6 +1928,9 @@ class Site:
             "SEARCH_CLOSE": esc(self.P.get("search.close", lang)),
             "SEARCH_CLEAR_QUERY": esc(self.P.get("search.clear_query", lang)),
             "SEARCH_EMPTY_SUGGEST": esc(self.P.get("search.empty_suggest", lang)),
+            "SEARCH_LABEL_EMPTY_TOOLS": esc(self.P.get("search.empty_tools", lang)),
+            "SEARCH_REPORT_URL": esc(self.static_url(lang, "contact")),
+            "SEARCH_LABEL_REPORT": esc(self.P.get("search.empty_report", lang)),
             "SEARCH_LOAD_FAILED": esc(self.P.get("search.load_failed", lang)),
             "SEARCH_RETRY": esc(self.P.get("search.retry", lang)),
             "SEARCH_INDEX_URL": self.search_index_url(),
@@ -2152,6 +2155,9 @@ class Site:
             data-label-clear="{esc(self.P.get('search.recent.clear', lang))}"
             data-label-tip="{esc(self.P.get('search.tip', lang))}"
             data-label-empty-suggest="{esc(self.P.get('search.empty_suggest', lang))}"
+            data-label-empty-tools="{esc(self.P.get('search.empty_tools', lang))}"
+            data-report-url="{esc(self.static_url(lang, 'contact'))}"
+            data-label-report="{esc(self.P.get('search.empty_report', lang))}"
             data-label-load-failed="{esc(self.P.get('search.load_failed', lang))}"
             data-label-my="{esc(self.P.get('hub.fav.title', lang))}"
             data-label-visited="{esc(self.P.get('hub.recent.title', lang))}"
@@ -6784,8 +6790,17 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
         path = self.search_index_url()
         if self.base_path and path.startswith(self.base_path):
             path = path[len(self.base_path):]
-        self.write(path.lstrip("/"),
-                   json.dumps(self.search_index(), ensure_ascii=False, separators=(",", ":")))
+        payload = json.dumps(self.search_index(), ensure_ascii=False, separators=(",", ":"))
+        self.write(path.lstrip("/"), payload)
+        # 104-A: 해시 없는 고정 주소(search.json)도 함께 씁니다. config.search_index_path 이자
+        # search.js 의 하위 경로(null) 후보 — meta 가 없는 페이지나 /ko/ 같은 하위 경로에서도
+        # 같은 검색 색인을 찾을 수 있게 합니다(해시 파일은 캐시 무효화용으로 유지).
+        alias = str(self.config.get("search_index_path") or "/assets/data/search.json")
+        if self.base_path and alias.startswith(self.base_path):
+            alias = alias[len(self.base_path):]
+        alias_rel = alias.lstrip("/")
+        if alias_rel != path.lstrip("/"):
+            self.write(alias_rel, payload)
 
     def copy_static(self) -> int:
         src = SITE / "static"

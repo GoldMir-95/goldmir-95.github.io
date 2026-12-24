@@ -39,7 +39,7 @@ KST = timezone(timedelta(hours=9))
 
 DATE_ONLY_TITLE = "롤토체스 19.2 패치 적용"
 TIMED_TITLE = "원신 7.3 「그녀가 사랑한 세상」 업데이트 점검"
-RELEASE_TITLE = "무한대(ANANTA) 전 세계 동시 출시"
+RELEASE_TITLE = "무한대(ANANTA) 전 세계 동시 출시 예정"
 
 problems: list[str] = []
 

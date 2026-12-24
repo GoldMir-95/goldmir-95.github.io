@@ -1687,10 +1687,15 @@
     { id: "k-code", g: "pokemon", t: "code", short: "10M1NTRNR 만료", title: "포켓몬 챔피언스 10M1NTRNR 시리얼 코드 만료", start: "2026-12-31" },
     { id: "p-banner", g: "silver", t: "banner", short: "신데렐라 픽업 종료", title: "실버 팰리스 한정 공연 「개미의 복수」 종료 — 신데렐라", start: "2027-01-04T11:59" },
     { id: "k-bp", g: "pokemon", t: "event", short: "배틀패스 M-9 종료", title: "포켓몬 챔피언스 배틀패스 시즌 M-9 종료", start: "2027-01-06T10:59" },
-    { id: "a-release", g: "ananta", t: "release", short: "무한대 출시", title: "무한대(ANANTA) 전 세계 동시 출시", start: "2027-01-15" }
+    { id: "a-release", g: "ananta", t: "release", short: "무한대 출시 예정", title: "무한대(ANANTA) 전 세계 동시 출시 예정", start: "2027-01-15" }
   ];
   var EVENT_GAMES = { genshin: "원신", starrail: "스타레일", wuwa: "명조", silver: "실팰", pokemon: "포켓몬", tft: "TFT", ananta: "ANANTA" };
   var TYPE_LABEL = { patch: "패치", maint: "점검", code: "코드 만료", banner: "픽업 종료", event: "이벤트", release: "출시", cup: "대회" };
+  /* 104-A: 아직 오지 않은 출시 일정은 ‘출시 예정’으로 표시합니다. 지난 출시는 ‘출시’. */
+  function eventTypeLabel(ev) {
+    if (ev && ev.t === "release" && ddayOf(ev.start) > 0) return "출시 예정";
+    return TYPE_LABEL[ev.t] || ev.t || "";
+  }
   /* 다른 게임 허브가 저장한 파티 키 → 표시 이름·링크 */
   var OTHER_PARTIES = [
     { key: "gi_party", label: "원신", href: "{{BASE}}/genshin/#tab-roster", max: 4 },
@@ -4038,7 +4043,7 @@
       var html = '<li class="my-item my-item--box">' +
         '<div class="my-item-top">' +
           '<span class="gtag" data-g="' + esc(ev.g) + '">' + esc(EVENT_GAMES[ev.g] || ev.g) + '</span>' +
-          '<span class="ttag" data-t="' + esc(ev.t) + '">' + esc(TYPE_LABEL[ev.t] || ev.t) + '</span>' +
+          '<span class="ttag" data-t="' + esc(ev.t) + '">' + esc(eventTypeLabel(ev)) + '</span>' +
           '<span class="my-dday" data-u="' + ddayUrgency(item.dd) + '">' + esc(badge) + '</span>' +
         '</div>';
       var when = '<span class="my-when mono">' + esc(eventRangeLabel(ev)) + '</span>';
@@ -5006,7 +5011,7 @@
           advGameLabel(ev.g) + " 점검 " + advDuration(item.h) + " 시작 — 그 전에 " + prep.short + (prep.detail ? " (" + prep.detail + ")" : ""), "amber");
       } else {
         add("ev_" + ev.id, item.h, eventRangeLabel(ev),
-          advGameLabel(ev.g) + " · " + (TYPE_LABEL[ev.t] || ev.t) + " — " + ev.title + " (" + (item.running ? "종료까지 " : "") + advDuration(item.h) + ")", "");
+          advGameLabel(ev.g) + " · " + eventTypeLabel(ev) + " — " + ev.title + " (" + (item.running ? "종료까지 " : "") + advDuration(item.h) + ")", "");
       }
     }
     groups.sort(function (a, b) { return a.at - b.at; });
@@ -5301,7 +5306,7 @@
       html += '<li class="my-item my-item--box">' +
         '<div class="my-item-top">' +
           '<span class="gtag" data-g="' + esc(advTagKey(ev.g)) + '">' + esc(advGameLabel(ev.g)) + '</span>' +
-          '<span class="ttag" data-t="' + esc(ev.t) + '">' + esc(TYPE_LABEL[ev.t] || ev.t) + '</span>' +
+          '<span class="ttag" data-t="' + esc(ev.t) + '">' + esc(eventTypeLabel(ev)) + '</span>' +
           '<span class="my-dday" data-u="' + esc(advUrgency(item.h)) + '">' + esc((item.running ? "종료까지 " : "") + advDuration(item.h)) + '</span>' +
         '</div>' +
         '<p class="my-sub"><span class="my-when mono">' + esc(eventRangeLabel(ev)) + '</span> · ' + esc(ev.title) + '</p>' +

@@ -9,9 +9,9 @@
   "notice": "이 게임에서만 쓰는 문구입니다. data/i18n.json(플랫폼 공통)의 같은 키를 덮어씁니다.",
   "strings": {
     "home.kicker": {
-      "ko": "2027-01-15 전세계 동시 출시 · PC · PS5 · iOS · Android",
-      "en": "Global launch January 15, 2027 · PC · PS5 · iOS · Android",
-      "zh-Hant": "2027-01-15 全球同步上市 · PC · PS5 · iOS · Android"
+      "ko": "2027-01-15 출시 예정 · PC · PS5 · iOS · Android",
+      "en": "Launching January 15, 2027 · PC · PS5 · iOS · Android",
+      "zh-Hant": "預定 2027-01-15 全球同步上市 · PC · PS5 · iOS · Android"
     },
     "home.title_name": {
       "ko": "무한대(ANANTA)",
@@ -84,14 +84,14 @@
       "zh-Hant": "在隊長、外送員、駭客、巡邏員等不同立場的角色間切換，以不同視角體驗同一座城市。"
     },
     "feature.launch.title": {
-      "ko": "한국·중화권 동시 출시",
-      "en": "Korea and Greater China on day one",
-      "zh-Hant": "韓國與大中華區同步上市"
+      "ko": "전 세계 동시 출시",
+      "en": "Worldwide launch on day one",
+      "zh-Hant": "全球同步上市"
     },
     "feature.launch.desc": {
-      "ko": "2027-01-15 전세계 동시 출시. 중국 판호를 2024년 12월에 취득해 본토 서비스도 같은 날 시작합니다.",
-      "en": "Simultaneous worldwide launch on 2027-01-15, with a Chinese licence obtained in December 2024 for a same-day mainland release.",
-      "zh-Hant": "2027-01-15 全球同步上市；已於 2024 年 12 月取得中國版號，同日於中國大陸上線。"
+      "ko": "2027-01-15 전세계 동시 출시 예정. 중국 판호를 2024년 12월에 취득해 본토 서비스도 같은 날 시작합니다.",
+      "en": "Scheduled simultaneous worldwide launch on 2027-01-15, with a Chinese licence obtained in December 2024 for a same-day mainland release.",
+      "zh-Hant": "預定 2027-01-15 全球同步上市；已於 2024 年 12 月取得中國版號，同日於中國大陸上線。"
     },
     "tool.map.title": {
       "ko": "노바시티 지도 허브",
