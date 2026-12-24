@@ -4255,3 +4255,31 @@ html[data-theme="light"] .quick-result-fav:hover { background: #ffffff; }
 @media (prefers-reduced-motion: reduce) {
   .hub-jump-chip, .quick-result-fav { transition: none; }
 }
+
+/* 107-B: 가이드 목차 모바일 가로 칩 (첫 화면 세로 점유 축소) + 홈 섹션 점프 */
+@media (max-width: 900px) {
+  .guide-toc { padding: .55rem .7rem; }
+  .guide-toc-title, .guide-toc .small { display: none; }
+  .guide-toc ol {
+    display: flex; gap: .4rem; overflow-x: auto; -webkit-overflow-scrolling: touch;
+    scrollbar-width: none; padding: 0; list-style: none;
+  }
+  .guide-toc ol::-webkit-scrollbar { display: none; }
+  .guide-toc li { flex: 0 0 auto; }
+  .guide-toc a {
+    display: inline-flex; align-items: center; min-height: 44px; padding: .3rem .75rem;
+    border: 1px solid var(--border, #ddd); border-radius: 999px; white-space: nowrap;
+  }
+  .guide-section[id] { scroll-margin-top: calc(var(--nx-header-h, 64px) + 12px); }
+}
+.nh-jump {
+  display: flex; gap: .4rem; overflow-x: auto; -webkit-overflow-scrolling: touch;
+  scrollbar-width: none; padding: .5rem 1rem 0;
+}
+.nh-jump::-webkit-scrollbar { display: none; }
+.nh-jump a {
+  flex: 0 0 auto; display: inline-flex; align-items: center; min-height: 44px;
+  padding: .3rem .85rem; border: 1px solid var(--border, #333); border-radius: 999px;
+  color: inherit; text-decoration: none; white-space: nowrap; font-size: .92rem;
+}
+.nh-home .nh-sec[id] { scroll-margin-top: calc(var(--nx-header-h, 64px) + 8px); }

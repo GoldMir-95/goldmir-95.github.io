@@ -2772,6 +2772,11 @@ class Site:
             for tab, key in HUB_CATEGORY_TABS)
         return f"""
 <div class="nh-home">
+<nav class="nh-jump" aria-label="{esc(self.P.get('hub.home.games_title', lang))}">
+  <a href="#games">{esc(self.P.get('hub.home.games_title', lang))}</a>
+  <a href="#tools">{esc(self.P.get('hub.home.tools_title', lang))}</a>
+  <a href="#guides">{esc(self.P.get('hub.home.guides_title', lang))}</a>
+</nav>
 <section class="nh-sec nh-pinned" id="my-games" data-pinned-section hidden>
   <div class="nh-wrap">
     <div class="nh-sec-head">
