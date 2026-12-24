@@ -1,0 +1,1217 @@
+{
+  "slug": "lol-aram-mayhem-augment-guide",
+  "game": null,
+  "published_at": "2026-12-24",
+  "updated_at": "2026-12-24",
+  "tags": [
+    "lol",
+    "aram-mayhem",
+    "augments",
+    "tier-list",
+    "patch-26-24",
+    "three-choices"
+  ],
+  "title": {
+    "ko": "롤 증바람 증강 3택 선택법",
+    "en": "LoL ARAM Mayhem augment 3-pick guide",
+    "zh-Hant": "英雄聯盟大混戰強化三選一指南"
+  },
+  "summary": {
+    "ko": "판마다 뜨는 증강 3개 중 무엇을 고를지, 등급(프리즘·골드·실버)과 참고 티어 S·A·B·C·D, 챔피언별 추천 점수로 정리했습니다. 패치 26.24 기준 83종의 픽률·효과와 대표 10명의 3택 예시, 26.24 공식 패치 노트가 바꾼 9종을 함께 봅니다. 점수는 실경기 승률이 아닌 NEXA 편집 추천입니다.",
+    "en": "Which of the three augments shown each round should you take? This guide sorts 83 augments by grade (Prism, Gold, Silver), reference tier (S to D) and pick rate in patch 26.24, adds three-choice examples for 10 champions, and lists the nine augments changed by the official 26.24 patch notes. Scores are NEXA editorial picks, not measured win rates.",
+    "zh-Hant": "每回合出現的三個強化符文該選哪一個？本文依 26.24 版本整理 83 種強化符文的等級（稜彩、黃金、白銀）、參考階級（S 至 D）與選取率，附上 10 位英雄的三選一範例，以及 26.24 官方改版說明調整的 9 種強化。分數為 NEXA 編輯推薦，並非實際對戰勝率。"
+  },
+  "sections": [
+    {
+      "id": "quick-answers",
+      "title": {
+        "ko": "3분 요약 — 3택에서 바로 쓰는 여섯 가지",
+        "en": "Three-minute summary: six points for the three-choice screen",
+        "zh-Hant": "三分鐘摘要：三選一畫面直接可用的六個重點"
+      },
+      "blocks": [
+        {
+          "type": "list",
+          "items": [
+            {
+              "ko": "패치 26.24(2026-12-08 공개) 기준 허브가 다루는 증강은 83종입니다. 등급은 프리즘 28·골드 31·실버 24, 참고 티어는 S 20·A 20·B 23·C 12·D 8입니다.",
+              "en": "Patch 26.24 (published 2026-12-08) is the basis. The hub covers 83 augments: 28 Prism, 31 Gold and 24 Silver; reference tiers are 20 S, 20 A, 23 B, 12 C and 8 D.",
+              "zh-Hant": "以 26.24 版本（2026-12-08 公布）為準，收錄 83 種強化符文：稜彩 28、黃金 31、白銀 24；參考階級為 S 20、A 20、B 23、C 12、D 8。"
+            },
+            {
+              "ko": "3택은 같은 등급 3개가 나오는 방식이므로 '등급이 높은 것'이 아니라 지금 등급 안에서 내 챔피언·조합에 맞는 하나를 고르는 게 핵심입니다.",
+              "en": "The three offers share one grade, so the decision is not which grade is higher but which of the three fits your champion and team right now.",
+              "zh-Hant": "三選一出現的是同一等級的三個選項，因此重點不是挑等級較高者，而是在當下等級中選出最適合自己英雄與陣容的一個。"
+            },
+            {
+              "ko": "NEXA 편집 점수는 94점 이상 S+, 88점 이상 S, 80점 이상 A, 그 아래 B입니다. 실경기 승률·표본이 아닌 참고 점수입니다.",
+              "en": "NEXA editorial scores grade 94 and above as S+, 88 and above as S, 80 and above as A, and the rest as B. They are reference scores, not measured win rates or samples.",
+              "zh-Hant": "NEXA 編輯分數 94 分以上為 S+、88 分以上為 S、80 分以上為 A，其餘為 B。這是參考分數，並非實際對戰勝率或樣本統計。"
+            },
+            {
+              "ko": "S 참고 티어는 프리즘 9종·골드 7종·실버 4종입니다. 등급별 S 목록을 먼저 외워 두면 3택에서 기준선이 생깁니다.",
+              "en": "There are nine Prism, seven Gold and four Silver augments in S tier. Learn those lists by grade first and the three-choice screen gains a baseline.",
+              "zh-Hant": "S 階級共有稜彩 9 種、黃金 7 種、白銀 4 種。先記住各等級的 S 名單，三選一時就有基準。"
+            },
+            {
+              "ko": "챔피언 예시: 애쉬는 보석 건틀릿과 양손잡이 96점 공동 1위, 징크스는 양손잡이 98점, 브랜드는 마법 미사일 99점입니다.",
+              "en": "Champion examples: Ashe rates Jeweled Gauntlet and Dual Wield tied at 96, Jinx rates Dual Wield 98, and Brand rates Magic Missile 99.",
+              "zh-Hant": "英雄範例：艾希的寶石手套與雙手並用同為 96 分並列第一；吉茵珂絲的雙手並用 98 分；布蘭德的魔法飛彈 99 分。"
+            },
+            {
+              "ko": "26.24 공식 패치 노트는 아수라장 증강 9종을 조정했고 방출 역장을 새 효과로 바꿨습니다. 공식 표기와 허브(증바GG 기준) 증강 목록은 일부 다릅니다.",
+              "en": "The official 26.24 patch notes adjusted nine ARAM Mayhem augments and reworked Surge Field. Official names and the hub list (based on JeungbaGG) differ for a few augments.",
+              "zh-Hant": "26.24 官方改版說明調整了 9 種大混戰強化，並重做了「釋放力場」。官方名稱與網站收錄（依 JeungbaGG）的名單有部分差異。"
+            }
+          ]
+        },
+        {
+          "type": "note",
+          "text": {
+            "ko": "이 글의 티어·픽률·효과·챔피언 점수는 증바GG·ARAM Mayhem·LoL Wiki 표기를 대조한 비공식 자료와 NEXA 편집 추천입니다. Riot 공식 승률 통계가 아닙니다.",
+            "en": "Tiers, pick rates, effects and champion scores here come from unofficial sources checked against JeungbaGG, ARAM Mayhem and the LoL Wiki, plus NEXA editorial picks. They are not Riot official win-rate statistics.",
+            "zh-Hant": "本文的階級、選取率、效果與英雄分數來自與 JeungbaGG、ARAM Mayhem、LoL Wiki 核對的非官方資料及 NEXA 編輯推薦，並非 Riot 官方勝率統計。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "how-to-choose",
+      "title": {
+        "ko": "3택 선택 순서 — 등급 확인부터 챔피언 궁합까지",
+        "en": "How to choose from three: grade check first, champion fit second",
+        "zh-Hant": "三選一流程：先看等級，再看英雄契合度"
+      },
+      "blocks": [
+        {
+          "type": "ol",
+          "items": [
+            {
+              "ko": "1단계 · 뜬 3개의 등급을 확인합니다. 프리즘은 판을 바꾸는 특수 효과, 골드는 공격·방어 능력치와 조건부 효과, 실버는 기본 수치와 이동 속도처럼 단순한 보상이 많습니다.",
+              "en": "Step 1: note the grade of the three offers. Prism tends to carry rune-changing special effects, Gold gives combat stats and conditional effects, and Silver offers simpler basic-stat or movement rewards.",
+              "zh-Hant": "步驟一：確認三個選項的等級。稜彩多為改變局勢的特殊效果，黃金多為戰鬥數值與條件型效果，白銀多為基礎數值或移動速度等單純獎勵。"
+            },
+            {
+              "ko": "2단계 · 내 챔피언이 피해를 어디서 내는지 봅니다. 평타 비중이 크면 양손잡이·보석 건틀릿, 스킬 비중이 크면 유레카·마법 미사일·지옥의 전도체 계열이 맞습니다.",
+              "en": "Step 2: check where your champion's damage comes from. Auto-attack-heavy picks fit Dual Wield and Jeweled Gauntlet; skill-heavy picks fit Eureka, Magic Missile and Infernal Conduit lines.",
+              "zh-Hant": "步驟二：看自己的英雄主要從哪裡輸出。普攻占比高適合雙手並用、寶石手套；技能占比高則適合尤里卡、魔法飛彈、地獄導體一類。"
+            },
+            {
+              "ko": "3단계 · 판 상태를 봅니다. 상대에 큰 탱커가 둘 이상이면 거인 학살자, 아군에 회복·보호막이 있으면 죽지 않아, 내가 탱커로 크기를 키우면 거인·탱크 엔진이 좋습니다.",
+              "en": "Step 3: read the game state. With two or more large tanks on the enemy team, Giant Slayer; with allied healing or shields, Undying; if you are the tank growing in size, Colossus and Tank Engine.",
+              "zh-Hant": "步驟三：看對局狀況。敵方有兩名以上大型坦克可選巨人殺手；隊友有治療或護盾可選不死；自己作為坦克要變大則選巨人、坦克引擎。"
+            },
+            {
+              "ko": "4단계 · NEXA 증강 티어·3택 비교(/lol/aram-augment-tier/)에서 챔피언별 상위 3개 점수를 확인합니다. 게임에 뜬 3개를 넣으면 편집 점수 순위와 이유를 보여줍니다.",
+              "en": "Step 4: check the top three scores per champion on NEXA's augment tier and three-choice comparison (/lol/aram-augment-tier/). Enter the three offers from your game to see the editorial ranking and the reason.",
+              "zh-Hant": "步驟四：在 NEXA 強化階級與三選一比較（/lol/aram-augment-tier/）查看各英雄前三名分數。把遊戲中出現的三個輸入，即會顯示編輯分數排名與理由。"
+            },
+            {
+              "ko": "5단계 · 셋 다 궁합이 나쁘면 픽률이 높은 범용 증강(붐 앤 베이스 6.1%, 벌이다!!! 5.8%, 운명의 무기 5.4% 등)을 고릅니다. 단, 픽률은 참고값이고 그 판의 조합이 우선입니다.",
+              "en": "Step 5: if all three fit poorly, take a high-pick-rate generalist such as Boom and Base (6.1%), Swarm!!! (5.8%) or Weapon of Fate (5.4%). Pick rate is only a guide; the current team composition comes first.",
+              "zh-Hant": "步驟五：若三個都不合，就選選取率較高的泛用強化，例如 Boom and Base 6.1%、Swarm!!! 5.8%、Weapon of Fate 5.4%。選取率僅供參考，當下陣容優先。"
+            }
+          ]
+        },
+        {
+          "type": "note",
+          "text": {
+            "ko": "영문·중문 증강 이름은 뜻을 옮긴 작업용 표기입니다. 실제 게임 클라이언트 표기는 언어별로 다를 수 있고, 한국 서버 표기는 증바GG 26.24 기준입니다.",
+            "en": "English and Traditional Chinese augment names here are working translations of meaning. The in-game client may show different localized names; the Korean list follows JeungbaGG 26.24.",
+            "zh-Hant": "本文的英文與繁體中文強化名稱是依涵義翻譯的工作用名稱，遊戲客戶端實際顯示可能因語言而異；韓文名稱依 JeungbaGG 26.24。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "prism-s-tier",
+      "title": {
+        "ko": "프리즘 S 참고 티어 9종 — 판을 바꾸는 선택",
+        "en": "Prism S tier: nine augments that change the game",
+        "zh-Hant": "稜彩 S 階級 9 種：改變局勢的選擇"
+      },
+      "blocks": [
+        {
+          "type": "p",
+          "text": {
+            "ko": "프리즘 S 9종과 픽률입니다. S는 '많이 쓰이면서 잘 이기는' 증바GG 참고 티어 기준이며, 픽률이 낮아도 판에 따라 강한 증강(궁극의 히드라 1.6% 등)이 섞여 있습니다.",
+            "en": "The nine Prism S augments and their pick rates. S follows JeungbaGG's reference tier of frequently played and winning augments; low-pick augments such as Ultimate Hydra (1.6%) can still be strong in the right game.",
+            "zh-Hant": "以下為稜彩 S 的 9 種與選取率。S 依 JeungbaGG「使用多且勝率高」的參考階級；選取率較低者（如終極九頭蛇 1.6%）在合適對局中仍可能很強。"
+          }
+        },
+        {
+          "type": "table",
+          "head": [
+            {
+              "ko": "증강",
+              "en": "Augment",
+              "zh-Hant": "強化"
+            },
+            {
+              "ko": "픽률",
+              "en": "Pick",
+              "zh-Hant": "選取率"
+            },
+            {
+              "ko": "효과",
+              "en": "Effect",
+              "zh-Hant": "效果"
+            },
+            {
+              "ko": "고르면 좋은 판",
+              "en": "When to take",
+              "zh-Hant": "適合選擇的情況"
+            }
+          ],
+          "rows": [
+            [
+              {
+                "ko": "양손잡이",
+                "en": "Dual Wield",
+                "zh-Hant": "雙手並用"
+              },
+              {
+                "ko": "3.0%",
+                "en": "3.0%",
+                "zh-Hant": "3.0%"
+              },
+              {
+                "ko": "기본 공격 시 40%의 피해를 입히고 적중 시 효과를 40%만큼 적용하는 투사체를 발사합니다. 총 공격 속도가 10% 증가합니다.",
+                "en": "Basic attacks fire a projectile dealing 40% damage and applying on-hit effects at 40%, and total attack speed rises by 10%.",
+                "zh-Hant": "普攻會發射造成 40% 傷害、並以 40% 效果觸發命中效果的飛射物，總攻擊速度提高 10%。"
+              },
+              {
+                "ko": "평타 비중이 높은 원거리 딜러. 스킬 비중이 크거나 평타를 거의 못 넣는 판이면 효율이 떨어집니다.",
+                "en": "Ranged damage dealers who attack often. It drops off for skill-heavy champions or games where you rarely auto-attack.",
+                "zh-Hant": "普攻占比高的遠程輸出。若技能占比大或幾乎無法普攻，效率會下降。"
+              }
+            ],
+            [
+              {
+                "ko": "거인 학살자",
+                "en": "Giant Slayer",
+                "zh-Hant": "巨人殺手"
+              },
+              {
+                "ko": "2.8%",
+                "en": "2.8%",
+                "zh-Hant": "2.8%"
+              },
+              {
+                "ko": "크기가 작아져 이동 속도 20%를 얻고, 상대가 나보다 큰 정도에 비례해 챔피언에게 10%~30% 추가 피해를 입힙니다(작음·중간·큼·아주 큼 10/15/25/30%).",
+                "en": "You become smaller and gain 20% move speed, and deal 10% to 30% bonus damage to champions scaling with how much larger the target is (small, medium, large, huge: 10/15/25/30%).",
+                "zh-Hant": "體型變小並獲得 20% 移動速度，依敵人比自身大的程度對英雄造成 10%～30% 額外傷害（小、中、大、特大：10/15/25/30%）。"
+              },
+              {
+                "ko": "상대에 큰 탱커가 둘 이상일 때. 상대가 작으면 추가 피해가 거의 붙지 않습니다.",
+                "en": "Two or more large enemy tanks. With small targets the bonus barely applies.",
+                "zh-Hant": "敵方有兩名以上大型坦克時。敵人體型小則額外傷害幾乎不生效。"
+              }
+            ],
+            [
+              {
+                "ko": "무한 반복",
+                "en": "Infinite Recursion",
+                "zh-Hant": "無限循環"
+              },
+              {
+                "ko": "3.2%",
+                "en": "3.2%",
+                "zh-Hant": "3.2%"
+              },
+              {
+                "ko": "스킬 가속을 60 얻고, 처치 관여마다 3씩 추가로 얻습니다. 첫 선택에서 고르는 비율이 51%입니다.",
+                "en": "Gain 60 ability haste and 3 more per takedown. It is chosen first 51% of the time.",
+                "zh-Hant": "獲得 60 技能急速，每次擊殺參與再追加 3。首次選擇占比 51%。"
+              },
+              {
+                "ko": "스킬을 자주 쓰는 챔피언. 이미 스킬 가속이 넘치는 판이면 피해 증강이 낫습니다.",
+                "en": "Champions who spam abilities. If you already overflow on ability haste, take a damage augment instead.",
+                "zh-Hant": "頻繁使用技能的英雄。若技能急速已過剩，改選傷害強化更好。"
+              }
+            ],
+            [
+              {
+                "ko": "기본으로 돌아가기",
+                "en": "Back to Basics",
+                "zh-Hant": "回歸基本"
+              },
+              {
+                "ko": "2.3%",
+                "en": "2.3%",
+                "zh-Hant": "2.3%"
+              },
+              {
+                "ko": "궁극기를 봉인하는 대신 스킬 피해량과 스킬 가속이 증가합니다.",
+                "en": "Seals your ultimate in exchange for increased skill damage and ability haste.",
+                "zh-Hant": "封印終極技能，換取技能傷害與技能急速提升。"
+              },
+              {
+                "ko": "궁극기 의존도가 낮고 기본 스킬로 딜하는 챔피언. 궁극기가 생존·이니시에이트 핵심이면 피합니다.",
+                "en": "Champions with low ultimate reliance who deal damage with basic skills. Avoid when the ultimate is core to survival or engage.",
+                "zh-Hant": "不依賴終極技能、以基礎技能輸出的英雄。若終極技能是生存或開戰核心則應避開。"
+              }
+            ],
+            [
+              {
+                "ko": "미친 과학자",
+                "en": "Mad Scientist",
+                "zh-Hant": "瘋狂科學家"
+              },
+              {
+                "ko": "2.6%",
+                "en": "2.6%",
+                "zh-Hant": "2.6%"
+              },
+              {
+                "ko": "부활하면 커지거나 작아지며 능력치를 얻습니다.",
+                "en": "When you revive, you grow or shrink and gain stats.",
+                "zh-Hant": "復活時會變大或變小並獲得能力值。"
+              },
+              {
+                "ko": "죽는 횟수가 많은 난전. 부활 후 크기 변화가 조합에 맞는지 먼저 봅니다.",
+                "en": "Chaotic games with frequent deaths. Check first whether the post-revive size change fits your team.",
+                "zh-Hant": "死亡次數多的混戰。先確認復活後的體型變化是否適合陣容。"
+              }
+            ],
+            [
+              {
+                "ko": "거인",
+                "en": "Colossus",
+                "zh-Hant": "巨人"
+              },
+              {
+                "ko": "3.4%",
+                "en": "3.4%",
+                "zh-Hant": "3.4%"
+              },
+              {
+                "ko": "크기가 커져 체력 35%와 적응형 능력치 15%를 얻습니다.",
+                "en": "Grow larger and gain 35% health and 15% adaptive stats.",
+                "zh-Hant": "體型變大，獲得 35% 生命值與 15% 適性能力值。"
+              },
+              {
+                "ko": "근접 탱커·전사. 거인 학살자처럼 상대 크기를 노리는 상대에게는 역효과가 날 수 있습니다.",
+                "en": "Melee tanks and fighters. It can backfire against enemies using Giant Slayer.",
+                "zh-Hant": "近戰坦克與戰士。面對瞄準體型的巨人殺手時可能反受其害。"
+              }
+            ],
+            [
+              {
+                "ko": "궁극의 히드라",
+                "en": "Ultimate Hydra",
+                "zh-Hant": "終極九頭蛇"
+              },
+              {
+                "ko": "1.6%",
+                "en": "1.6%",
+                "zh-Hant": "1.6%"
+              },
+              {
+                "ko": "히드라 3종을 보유하면 궁극의 히드라를 얻습니다.",
+                "en": "Holding all three Hydra items grants the Ultimate Hydra.",
+                "zh-Hant": "持有三種九頭蛇裝備時獲得終極九頭蛇。"
+              },
+              {
+                "ko": "히드라 아이템 조합을 이미 잡은 판. 26.24 공식 패치 노트 조정 대상에 포함됩니다.",
+                "en": "Runs already committed to Hydra items. It is among the augments adjusted in the official 26.24 notes.",
+                "zh-Hant": "已確定要走九頭蛇裝備的路線。此強化也列在 26.24 官方調整項目中。"
+              }
+            ],
+            [
+              {
+                "ko": "유레카",
+                "en": "Eureka",
+                "zh-Hant": "尤里卡"
+              },
+              {
+                "ko": "4.9%",
+                "en": "4.9%",
+                "zh-Hant": "4.9%"
+              },
+              {
+                "ko": "주문력에 비례해 스킬 가속이 증가합니다.",
+                "en": "Gain ability haste scaling with ability power.",
+                "zh-Hant": "依魔法攻擊提升技能急速。"
+              },
+              {
+                "ko": "주문력이 높은 마법사. 스킬 가속이 필요 없는 평타 딜러에는 안 맞습니다.",
+                "en": "AP mages. Poor for auto-attack dealers who do not need ability haste.",
+                "zh-Hant": "高魔攻的法師。不需要技能急速的普攻輸出不合適。"
+              }
+            ],
+            [
+              {
+                "ko": "광대 대학",
+                "en": "Jester University",
+                "zh-Hant": "小丑學院"
+              },
+              {
+                "ko": "2.4%",
+                "en": "2.4%",
+                "zh-Hant": "2.4%"
+              },
+              {
+                "ko": "암습과 속임수를 얻고, 사망 시 공포를 폭발시킵니다.",
+                "en": "Gain Surprise Attack and Trickery, and burst out Fear on death.",
+                "zh-Hant": "獲得偷襲與詭計，死亡時爆發恐懼。"
+              },
+              {
+                "ko": "기습·생존기를 함께 원하는 근접 암살자. 사망 시 공포로 마무리되는 난전에서 좋습니다.",
+                "en": "Melee assassins wanting both engage and escape tools; good in messy fights where the death Fear matters.",
+                "zh-Hant": "想同時取得突襲與保命手段的近戰刺客；死亡恐懼能收尾的混戰中表現好。"
+              }
+            ]
+          ]
+        },
+        {
+          "type": "note",
+          "text": {
+            "ko": "프리즘 28종 중 S 9종·A 5종·B 6종·C 4종·D 4종입니다. 보석 건틀릿은 픽률 7.3%로 프리즘에서 가장 높지만 참고 티어는 C입니다. 픽률과 티어가 어긋나는 대표 예입니다.",
+            "en": "Of 28 Prism augments, 9 are S, 5 A, 6 B, 4 C and 4 D. Jeweled Gauntlet has the highest Prism pick rate at 7.3% yet sits in C tier — a clear case where pick rate and tier diverge.",
+            "zh-Hant": "稜彩 28 種中 S 9、A 5、B 6、C 4、D 4。寶石手套以 7.3% 的選取率為稜彩最高，但參考階級為 C，是選取率與階級不一致的代表例子。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "gold-s-tier",
+      "title": {
+        "ko": "골드 S 참고 티어 7종 — 가장 자주 뜨는 등급의 기준선",
+        "en": "Gold S tier: the baseline for the most common grade",
+        "zh-Hant": "黃金 S 階級 7 種：最常出現等級的基準"
+      },
+      "blocks": [
+        {
+          "type": "p",
+          "text": {
+            "ko": "골드는 31종 중 S 7종·A 7종·B 9종·C 4종·D 4종입니다. 픽률 상위는 붐 앤 베이스 6.1%, 되풀이 8.0%(B), 벌이다!!! 5.8%, 운명의 무기 5.4%입니다. 되풀이는 골드 픽률 1위지만 참고 티어는 B이므로 픽률만으로 고르지 않습니다.",
+            "en": "Gold holds 31 augments: 7 S, 7 A, 9 B, 4 C and 4 D. Top pick rates are Repeat 8.0% (B), Boom and Base 6.1%, Swarm!!! 5.8% and Weapon of Fate 5.4%. Repeat leads Gold pick rate yet sits in B tier, so pick rate alone is not a reason to choose it.",
+            "zh-Hant": "黃金 31 種中 S 7、A 7、B 9、C 4、D 4。選取率前列為 Repeat 8.0%（B）、Boom and Base 6.1%、Swarm!!! 5.8%、Weapon of Fate 5.4%。Repeat 雖為黃金選取率第一但階級為 B，不應只憑選取率決定。"
+          }
+        },
+        {
+          "type": "table",
+          "head": [
+            {
+              "ko": "증강",
+              "en": "Augment",
+              "zh-Hant": "強化"
+            },
+            {
+              "ko": "픽률",
+              "en": "Pick",
+              "zh-Hant": "選取率"
+            },
+            {
+              "ko": "효과",
+              "en": "Effect",
+              "zh-Hant": "效果"
+            },
+            {
+              "ko": "고르면 좋은 판",
+              "en": "When to take",
+              "zh-Hant": "適合選擇的情況"
+            }
+          ],
+          "rows": [
+            [
+              {
+                "ko": "붐 앤 베이스",
+                "en": "Boom and Base",
+                "zh-Hant": "衝擊基地"
+              },
+              {
+                "ko": "6.1%",
+                "en": "6.1%",
+                "zh-Hant": "6.1%"
+              },
+              {
+                "ko": "스킬 사용 후 기본 공격에 마법 피해와 이동 속도가 붙습니다.",
+                "en": "After casting a skill, basic attacks gain bonus magic damage and move speed.",
+                "zh-Hant": "使用技能後，普攻附加魔法傷害與移動速度。"
+              },
+              {
+                "ko": "스킬과 평타를 번갈아 쓰는 챔피언. 골드 픽률 1위입니다.",
+                "en": "Champions weaving skills and attacks; highest Gold pick rate.",
+                "zh-Hant": "技能與普攻交替使用的英雄；黃金選取率第一。"
+              }
+            ],
+            [
+              {
+                "ko": "운명의 무기",
+                "en": "Weapon of Fate",
+                "zh-Hant": "命運武器"
+              },
+              {
+                "ko": "5.4%",
+                "en": "5.4%",
+                "zh-Hant": "5.4%"
+              },
+              {
+                "ko": "첫 전설급 아이템의 능력치가 처치마다 증가합니다.",
+                "en": "Stats from your first legendary item grow with each takedown.",
+                "zh-Hant": "第一件傳說裝備的能力值隨每次擊殺參與提升。"
+              },
+              {
+                "ko": "전설 아이템을 빨리 완성하고 처치 관여가 많은 판.",
+                "en": "Games where you finish a legendary item early and join many takedowns.",
+                "zh-Hant": "能及早完成傳說裝備、擊殺參與多的對局。"
+              }
+            ],
+            [
+              {
+                "ko": "장갑 충격",
+                "en": "Gauntlet Impact",
+                "zh-Hant": "護手衝擊"
+              },
+              {
+                "ko": "2.7%",
+                "en": "2.7%",
+                "zh-Hant": "2.7%"
+              },
+              {
+                "ko": "스킬 사용 후 기본 공격에 방어력 비례 광역 피해를 줍니다.",
+                "en": "After casting a skill, basic attacks deal area damage scaling with armor.",
+                "zh-Hant": "使用技能後，普攻造成依防禦力計算的範圍傷害。"
+              },
+              {
+                "ko": "방어력을 쌓는 탱커·브루저. 방어력이 낮으면 효과가 작습니다.",
+                "en": "Tanks and bruisers stacking armor; weak with low armor.",
+                "zh-Hant": "堆疊防禦力的坦克與鬥士；防禦力低時效果小。"
+              }
+            ],
+            [
+              {
+                "ko": "벌이다!!!",
+                "en": "Swarm!!!",
+                "zh-Hant": "蜂擁!!!"
+              },
+              {
+                "ko": "5.8%",
+                "en": "5.8%",
+                "zh-Hant": "5.8%"
+              },
+              {
+                "ko": "스킬 적중 시 벌집을 던져 둔화와 마법 피해를 줍니다.",
+                "en": "Hitting a skill throws a beehive that slows and deals magic damage.",
+                "zh-Hant": "技能命中時投出蜂巢，造成緩速與魔法傷害。"
+              },
+              {
+                "ko": "광역 스킬로 자주 맞히는 마법사·서포터.",
+                "en": "Mages and supports landing area skills often.",
+                "zh-Hant": "經常用範圍技能命中的法師與輔助。"
+              }
+            ],
+            [
+              {
+                "ko": "탱크 엔진",
+                "en": "Tank Engine",
+                "zh-Hant": "坦克引擎"
+              },
+              {
+                "ko": "3.8%",
+                "en": "3.8%",
+                "zh-Hant": "3.8%"
+              },
+              {
+                "ko": "처치 관여 시 크기와 최대 체력이 증가합니다.",
+                "en": "Takedowns increase your size and maximum health.",
+                "zh-Hant": "擊殺參與時提升體型與最大生命值。"
+              },
+              {
+                "ko": "교전이 길어지는 판의 근접 탱커.",
+                "en": "Melee tanks in long, scrappy games.",
+                "zh-Hant": "交戰拉長的近戰坦克。"
+              }
+            ],
+            [
+              {
+                "ko": "죽지 않아",
+                "en": "Undying",
+                "zh-Hant": "不死"
+              },
+              {
+                "ko": "4.6%",
+                "en": "4.6%",
+                "zh-Hant": "4.6%"
+              },
+              {
+                "ko": "잃은 체력에 비례해 공격 속도와 생명력 흡수가 증가합니다.",
+                "en": "Gain attack speed and life steal scaling with missing health.",
+                "zh-Hant": "依已失去生命值提升攻擊速度與生命偷取。"
+              },
+              {
+                "ko": "맞으면서 싸우는 전사·탱커. 회복을 막는 상대가 많으면 값이 떨어집니다.",
+                "en": "Fighters and tanks who trade while damaged; weaker against healing reduction.",
+                "zh-Hant": "邊挨打邊作戰的戰士與坦克；遇到大量降治療時價值下降。"
+              }
+            ],
+            [
+              {
+                "ko": "퀘스트: 강철 같은 심장",
+                "en": "Quest: Heart of Steel",
+                "zh-Hant": "任務：鋼鐵之心"
+              },
+              {
+                "ko": "2.5%",
+                "en": "2.5%",
+                "zh-Hant": "2.5%"
+              },
+              {
+                "ko": "퀘스트를 완료하면 강철심장 중첩을 3배로 얻습니다.",
+                "en": "Completing the quest grants triple stacks of Heart of Steel.",
+                "zh-Hant": "完成任務時獲得三倍的鋼鐵之心層數。"
+              },
+              {
+                "ko": "강철심장을 이미 쌓는 탱커. 퀘스트 완료 속도가 관건입니다.",
+                "en": "Tanks already stacking Heart of Steel; how fast you finish the quest decides its value.",
+                "zh-Hant": "已在堆疊鋼鐵之心的坦克；完成任務的速度是關鍵。"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "silver-s-tier",
+      "title": {
+        "ko": "실버 S 참고 티어 4종 — 숫자와 이동 속도가 핵심",
+        "en": "Silver S tier: stats and move speed do the work",
+        "zh-Hant": "白銀 S 階級 4 種：數值與移動速度是關鍵"
+      },
+      "blocks": [
+        {
+          "type": "p",
+          "text": {
+            "ko": "실버는 24종 중 S 4종·A 8종·B 8종·C 4종이고 D는 없습니다. 3택에 실버가 뜨면 S 4종(도주 계획·육중한 힘·민병대·강타자)이 있는지부터 보고, 없으면 내 챔피언의 주딜 경로와 맞는 A 증강을 고릅니다.",
+            "en": "Silver has 24 augments: 4 S, 8 A, 8 B and 4 C, with no D. When Silver appears in the three choices, check first for the four S augments (Escape Plan, Heavy Strength, Militia, Striker); if none, take the A augment fitting your damage path.",
+            "zh-Hant": "白銀 24 種中 S 4、A 8、B 8、C 4，沒有 D。三選一出現白銀時先看是否有 S 四種（逃跑計畫、沉重之力、民兵、打擊者）；若沒有，選符合自己輸出方式的 A 強化。"
+          }
+        },
+        {
+          "type": "table",
+          "head": [
+            {
+              "ko": "증강",
+              "en": "Augment",
+              "zh-Hant": "強化"
+            },
+            {
+              "ko": "픽률",
+              "en": "Pick",
+              "zh-Hant": "選取率"
+            },
+            {
+              "ko": "효과",
+              "en": "Effect",
+              "zh-Hant": "效果"
+            },
+            {
+              "ko": "고르면 좋은 판",
+              "en": "When to take",
+              "zh-Hant": "適合選擇的情況"
+            }
+          ],
+          "rows": [
+            [
+              {
+                "ko": "도주 계획",
+                "en": "Escape Plan",
+                "zh-Hant": "逃跑計畫"
+              },
+              {
+                "ko": "3.3%",
+                "en": "3.3%",
+                "zh-Hant": "3.3%"
+              },
+              {
+                "ko": "체력이 낮아지면 보호막·이동 속도·축소 효과를 얻습니다.",
+                "en": "At low health, gain a shield, move speed and shrinking.",
+                "zh-Hant": "生命值降低時獲得護盾、移動速度與縮小效果。"
+              },
+              {
+                "ko": "생존이 필요한 근접 딜러. 마무리 단계에서 버티는 힘이 붙습니다.",
+                "en": "Melee dealers who need survivability; helps hold on while finishing fights.",
+                "zh-Hant": "需要存活的近戰輸出；在收尾階段增加撐住的能力。"
+              }
+            ],
+            [
+              {
+                "ko": "육중한 힘",
+                "en": "Heavy Strength",
+                "zh-Hant": "沉重之力"
+              },
+              {
+                "ko": "4.5%",
+                "en": "4.5%",
+                "zh-Hant": "4.5%"
+              },
+              {
+                "ko": "공격력이 20% 증가합니다.",
+                "en": "Attack damage increases by 20%.",
+                "zh-Hant": "物理攻擊提高 20%。"
+              },
+              {
+                "ko": "공격력 계수 스킬이 주력인 물리 챔피언. 실버에서 가장 단순한 딜 상승입니다.",
+                "en": "Physical champions whose skills scale with attack damage; the simplest Silver damage boost.",
+                "zh-Hant": "以物理攻擊係數技能為主的英雄；白銀中最直接的傷害提升。"
+              }
+            ],
+            [
+              {
+                "ko": "민병대",
+                "en": "Militia",
+                "zh-Hant": "民兵"
+              },
+              {
+                "ko": "3.7%",
+                "en": "3.7%",
+                "zh-Hant": "3.7%"
+              },
+              {
+                "ko": "이동 속도가 70% 증가합니다. 피해를 입으면 3초 동안 효과가 멈춥니다.",
+                "en": "Move speed increases by 70%; taking damage pauses the effect for 3 seconds.",
+                "zh-Hant": "移動速度提高 70%；受到傷害時效果停止 3 秒。"
+              },
+              {
+                "ko": "이동 속도로 위치를 잡는 챔피언. 맞으면서 싸우는 조합에는 맞지 않습니다.",
+                "en": "Champions who rely on move speed for positioning; poor when trading hits up close.",
+                "zh-Hant": "靠移動速度調整位置的英雄；近身互換的陣容不合適。"
+              }
+            ],
+            [
+              {
+                "ko": "강타자",
+                "en": "Striker",
+                "zh-Hant": "打擊者"
+              },
+              {
+                "ko": "2.4%",
+                "en": "2.4%",
+                "zh-Hant": "2.4%"
+              },
+              {
+                "ko": "기본 공격 시 추가 물리 피해를 줍니다.",
+                "en": "Basic attacks deal bonus physical damage.",
+                "zh-Hant": "普攻造成額外物理傷害。"
+              },
+              {
+                "ko": "평타 비중이 높은 물리 딜러.",
+                "en": "Physical dealers who attack often.",
+                "zh-Hant": "普攻占比高的物理輸出。"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "champion-examples",
+      "title": {
+        "ko": "챔피언 10명 3택 예시 — 같은 3개도 챔피언마다 점수가 다릅니다",
+        "en": "Three-choice examples for 10 champions: the same three augments score differently",
+        "zh-Hant": "10 位英雄的三選一範例：同樣三個選項，各英雄分數不同"
+      },
+      "blocks": [
+        {
+          "type": "p",
+          "text": {
+            "ko": "허브는 챔피언 24명에 증강 7종(보석 건틀릿·양손잡이·거인 학살자·되풀이·지옥의 전도체·마법 미사일·민병대)의 편집 점수를 붙였습니다. 아래 표는 그중 대표 10명만 실은 예시이고, 상위 3개는 그 7종 안에서의 순위입니다. 점수가 높은 순으로 3택에 뜬 증강을 고르면 됩니다.",
+            "en": "The hub scores seven augments (Jeweled Gauntlet, Dual Wield, Giant Slayer, Repeat, Infernal Conduit, Magic Missile, Militia) for 24 champions. The table below is a sample of 10 representative champions; the top three rank within those seven, pick the highest-scoring augment among the three you are offered.",
+            "zh-Hant": "網站為 24 位英雄標註了 7 種強化（寶石手套、雙手並用、巨人殺手、Repeat、地獄導體、魔法飛彈、民兵）的編輯分數。下表只列代表性 10 位英雄的範例，前三名是在這 7 種之中的排名；三選一時選分數最高者。"
+          }
+        },
+        {
+          "type": "table",
+          "head": [
+            {
+              "ko": "챔피언",
+              "en": "Champion",
+              "zh-Hant": "英雄"
+            },
+            {
+              "ko": "편집 점수 상위 3개",
+              "en": "Top three editorial scores",
+              "zh-Hant": "編輯分數前三名"
+            },
+            {
+              "ko": "3택 한 줄 코멘트",
+              "en": "One-line note",
+              "zh-Hant": "三選一簡評"
+            }
+          ],
+          "rows": [
+            [
+              {
+                "ko": "애쉬",
+                "en": "Ashe",
+                "zh-Hant": "艾希"
+              },
+              {
+                "ko": "보석 건틀릿 96, 양손잡이 96, 지옥의 전도체 92",
+                "en": "Jeweled Gauntlet 96, Dual Wield 96, Infernal Conduit 92",
+                "zh-Hant": "寶石手套 96, 雙手並用 96, 地獄導體 92"
+              },
+              {
+                "ko": "평타와 적중 시 효과로 딜하는 원딜. 양손잡이와 보석 건틀릿이 96점 공동 1위이고 마법 미사일 91점, 되풀이 90점입니다.",
+                "en": "An auto-attack marksman. Dual Wield and Jeweled Gauntlet tie at 96; Magic Missile 91 and Repeat 90.",
+                "zh-Hant": "靠普攻與命中效果的遠程輸出。雙手並用與寶石手套同為 96 分並列第一，魔法飛彈 91、Repeat 90。"
+              }
+            ],
+            [
+              {
+                "ko": "아리",
+                "en": "Ahri",
+                "zh-Hant": "阿璃"
+              },
+              {
+                "ko": "보석 건틀릿 95, 되풀이 94, 지옥의 전도체 91",
+                "en": "Jeweled Gauntlet 95, Repeat 94, Infernal Conduit 91",
+                "zh-Hant": "寶石手套 95, Repeat 94, 地獄導體 91"
+              },
+              {
+                "ko": "스킬 비중이 큰 마법사. 보석 건틀릿 95점, 되풀이 94점, 지옥의 전도체 91점 순이고 양손잡이는 70점으로 낮습니다.",
+                "en": "A skill-heavy mage: Jeweled Gauntlet 95, Repeat 94, Infernal Conduit 91, while Dual Wield falls to 70.",
+                "zh-Hant": "技能占比高的法師：寶石手套 95、Repeat 94、地獄導體 91，雙手並用僅 70。"
+              }
+            ],
+            [
+              {
+                "ko": "징크스",
+                "en": "Jinx",
+                "zh-Hant": "吉茵珂絲"
+              },
+              {
+                "ko": "양손잡이 98, 민병대 93, 거인 학살자 91",
+                "en": "Dual Wield 98, Militia 93, Giant Slayer 91",
+                "zh-Hant": "雙手並用 98, 民兵 93, 巨人殺手 91"
+              },
+              {
+                "ko": "연사 평타가 핵심. 양손잡이 98점으로 압도적이고 민병대 93점, 거인 학살자 91점입니다.",
+                "en": "Rapid auto-attacks are core: Dual Wield leads at 98, Militia 93, Giant Slayer 91.",
+                "zh-Hant": "連發普攻為核心：雙手並用 98 分居首，民兵 93、巨人殺手 91。"
+              }
+            ],
+            [
+              {
+                "ko": "럭스",
+                "en": "Lux",
+                "zh-Hant": "拉克絲"
+              },
+              {
+                "ko": "되풀이 96, 보석 건틀릿 95, 마법 미사일 92",
+                "en": "Repeat 96, Jeweled Gauntlet 95, Magic Missile 92",
+                "zh-Hant": "Repeat 96, 寶石手套 95, 魔法飛彈 92"
+              },
+              {
+                "ko": "원거리 스킬 딜러. 되풀이 96점, 보석 건틀릿 95점, 마법 미사일 92점입니다.",
+                "en": "A long-range skill mage: Repeat 96, Jeweled Gauntlet 95, Magic Missile 92.",
+                "zh-Hant": "遠程技能法師：Repeat 96、寶石手套 95、魔法飛彈 92。"
+              }
+            ],
+            [
+              {
+                "ko": "브랜드",
+                "en": "Brand",
+                "zh-Hant": "布蘭德"
+              },
+              {
+                "ko": "마법 미사일 99, 지옥의 전도체 95, 보석 건틀릿 93",
+                "en": "Magic Missile 99, Infernal Conduit 95, Jeweled Gauntlet 93",
+                "zh-Hant": "魔法飛彈 99, 地獄導體 95, 寶石手套 93"
+              },
+              {
+                "ko": "지속 마법 피해. 마법 미사일 99점이 최고이고 지옥의 전도체 95점, 보석 건틀릿 93점입니다.",
+                "en": "Sustained magic damage: Magic Missile tops out at 99, Infernal Conduit 95, Jeweled Gauntlet 93.",
+                "zh-Hant": "持續魔法傷害：魔法飛彈高達 99 分，地獄導體 95、寶石手套 93。"
+              }
+            ],
+            [
+              {
+                "ko": "이즈리얼",
+                "en": "Ezreal",
+                "zh-Hant": "伊澤瑞爾"
+              },
+              {
+                "ko": "되풀이 95, 마법 미사일 91, 보석 건틀릿 90",
+                "en": "Repeat 95, Magic Missile 91, Jeweled Gauntlet 90",
+                "zh-Hant": "Repeat 95, 魔法飛彈 91, 寶石手套 90"
+              },
+              {
+                "ko": "스킬을 자주 쏘는 원딜. 되풀이 95점, 마법 미사일 91점, 보석 건틀릿 90점입니다.",
+                "en": "A skill-spamming marksman: Repeat 95, Magic Missile 91, Jeweled Gauntlet 90.",
+                "zh-Hant": "頻繁使用技能的遠程輸出：Repeat 95、魔法飛彈 91、寶石手套 90。"
+              }
+            ],
+            [
+              {
+                "ko": "소나",
+                "en": "Sona",
+                "zh-Hant": "索娜"
+              },
+              {
+                "ko": "지옥의 전도체 96, 되풀이 94, 민병대 88",
+                "en": "Infernal Conduit 96, Repeat 94, Militia 88",
+                "zh-Hant": "地獄導體 96, Repeat 94, 民兵 88"
+              },
+              {
+                "ko": "아군 보조형 마법사. 지옥의 전도체 96점, 되풀이 94점, 민병대 88점입니다. 양손잡이는 55점입니다.",
+                "en": "A supportive mage: Infernal Conduit 96, Repeat 94, Militia 88; Dual Wield is 55.",
+                "zh-Hant": "輔助型法師：地獄導體 96、Repeat 94、民兵 88；雙手並用僅 55。"
+              }
+            ],
+            [
+              {
+                "ko": "야스오",
+                "en": "Yasuo",
+                "zh-Hant": "犽宿"
+              },
+              {
+                "ko": "양손잡이 95, 민병대 90, 되풀이 89",
+                "en": "Dual Wield 95, Militia 90, Repeat 89",
+                "zh-Hant": "雙手並用 95, 民兵 90, Repeat 89"
+              },
+              {
+                "ko": "평타와 치명타 중심 근접 딜러. 양손잡이 95점, 민병대 90점, 되풀이 89점입니다.",
+                "en": "A melee crit and auto-attack dealer: Dual Wield 95, Militia 90, Repeat 89.",
+                "zh-Hant": "以普攻與暴擊為主的近戰輸出：雙手並用 95、民兵 90、Repeat 89。"
+              }
+            ],
+            [
+              {
+                "ko": "블리츠크랭크",
+                "en": "Blitzcrank",
+                "zh-Hant": "布里茨"
+              },
+              {
+                "ko": "되풀이 93, 지옥의 전도체 90, 보석 건틀릿 89",
+                "en": "Repeat 93, Infernal Conduit 90, Jeweled Gauntlet 89",
+                "zh-Hant": "Repeat 93, 地獄導體 90, 寶石手套 89"
+              },
+              {
+                "ko": "탱커·서포터. 되풀이 93점, 지옥의 전도체 90점, 보석 건틀릿 89점입니다.",
+                "en": "A tank support: Repeat 93, Infernal Conduit 90, Jeweled Gauntlet 89.",
+                "zh-Hant": "坦克輔助：Repeat 93、地獄導體 90、寶石手套 89。"
+              }
+            ],
+            [
+              {
+                "ko": "티모",
+                "en": "Teemo",
+                "zh-Hant": "提摩"
+              },
+              {
+                "ko": "마법 미사일 95, 지옥의 전도체 93, 보석 건틀릿 90",
+                "en": "Magic Missile 95, Infernal Conduit 93, Jeweled Gauntlet 90",
+                "zh-Hant": "魔法飛彈 95, 地獄導體 93, 寶石手套 90"
+              },
+              {
+                "ko": "지속 마법 피해와 트랩. 마법 미사일 95점, 지옥의 전도체 93점, 보석 건틀릿 90점입니다.",
+                "en": "Magic damage over time and traps: Magic Missile 95, Infernal Conduit 93, Jeweled Gauntlet 90.",
+                "zh-Hant": "持續魔法傷害與陷阱：魔法飛彈 95、地獄導體 93、寶石手套 90。"
+              }
+            ]
+          ]
+        },
+        {
+          "type": "note",
+          "text": {
+            "ko": "예: 3택에 되풀이·민병대·양손잡이가 떴고 내가 징크스라면 양손잡이(98) > 민병대(93) 순입니다. 같은 3개가 아리에게 떴다면 되풀이(94)·민병대(87)·양손잡이(70)로 순위가 바뀝니다.",
+            "en": "Example: if Repeat, Militia and Dual Wield appear for Jinx, the order is Dual Wield (98), then Militia (93). The same three for Ahri reorder to Repeat (94), Militia (87), Dual Wield (70).",
+            "zh-Hant": "例：三選一出現 Repeat、民兵、雙手並用且使用吉茵珂絲，順序為雙手並用 98 > 民兵 93。同樣三個給阿璃則變成 Repeat 94、民兵 87、雙手並用 70。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "patch-26-24-changes",
+      "title": {
+        "ko": "패치 26.24 공식 변경 — 조정된 증강 9종과 커버리지 차이",
+        "en": "Official patch 26.24 changes: nine adjusted augments and coverage gaps",
+        "zh-Hant": "26.24 官方變更：9 種調整強化與收錄差異"
+      },
+      "blocks": [
+        {
+          "type": "p",
+          "text": {
+            "ko": "Riot 공식 26.24 패치 노트(2026-12-08, 2026년 마지막 패치)는 '무작위 총력전: 아수라장' 항목에서 증강 9종을 조정했습니다. 아래 9종은 공식 패치 노트에 이름이 적힌 그대로입니다.",
+            "en": "Riot's official 26.24 patch notes (2026-12-08, the last patch of 2026) list nine augments adjusted under ARAM Mayhem. The nine names below follow the official notes.",
+            "zh-Hant": "Riot 官方 26.24 改版說明（2026-12-08，2026 年最後一個版本）在「隨機單中：大混戰」項目調整了 9 種強化。下列 9 種依官方名稱列出。"
+          }
+        },
+        {
+          "type": "table",
+          "head": [
+            {
+              "ko": "26.24 공식 패치 노트 조정 증강",
+              "en": "Augment adjusted in official 26.24 notes",
+              "zh-Hant": "26.24 官方調整強化"
+            }
+          ],
+          "rows": [
+            [
+              {
+                "ko": "아티스트 보호",
+                "en": "Artist Protection",
+                "zh-Hant": "藝術家保護"
+              }
+            ],
+            [
+              {
+                "ko": "트럼펫 폭발",
+                "en": "Trumpet Blast",
+                "zh-Hant": "小號爆發"
+              }
+            ],
+            [
+              {
+                "ko": "갈라진 하늘 업그레이드",
+                "en": "Shattered Sky Upgrade",
+                "zh-Hant": "破碎天空升級"
+              }
+            ],
+            [
+              {
+                "ko": "궁극의 히드라",
+                "en": "Ultimate Hydra",
+                "zh-Hant": "終極九頭蛇"
+              }
+            ],
+            [
+              {
+                "ko": "전부 다 무너뜨려",
+                "en": "Bring It All Down",
+                "zh-Hant": "全部弄垮"
+              }
+            ],
+            [
+              {
+                "ko": "거인의 결의",
+                "en": "Giant's Resolve",
+                "zh-Hant": "巨人之志"
+              }
+            ],
+            [
+              {
+                "ko": "묵직한 한 방",
+                "en": "Heavy Blow",
+                "zh-Hant": "沉重一擊"
+              }
+            ],
+            [
+              {
+                "ko": "원 히트 원더",
+                "en": "One Hit Wonder",
+                "zh-Hant": "一擊必殺"
+              }
+            ],
+            [
+              {
+                "ko": "방출 역장",
+                "en": "Surge Field",
+                "zh-Hant": "釋放力場"
+              }
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": {
+            "ko": "방출 역장은 새 효과로 바뀌었습니다. 소환사 주문을 얻고, 10초 동안 영역을 만들어 이동 속도 40%·스킬 가속 150을 얻으며 적에게 입힌 피해의 30%를 미사일로 쏩니다(재사용 60초).",
+            "en": "Surge Field was reworked: gain a summoner spell, and for 10 seconds create a zone granting 40% move speed and 150 ability haste while firing missiles for 30% of damage dealt to enemies (60-second cooldown).",
+            "zh-Hant": "釋放力場改為新效果：獲得召喚師技能，並在 10 秒內形成領域，提供 40% 移動速度與 150 技能急速，同時以飛射物造成對敵人傷害的 30%（冷卻 60 秒）。"
+          }
+        },
+        {
+          "type": "note",
+          "text": {
+            "ko": "커버리지 차이: 공식 노트가 이름을 적은 9종 중 5종(아티스트 보호·트럼펫 폭발·갈라진 하늘 업그레이드·원 히트 원더·방출 역장)이 허브 83종에 없습니다. 허브 목록은 증바GG 기준이라 공식 명칭·수록 범위가 다릅니다. 또 공식 노트의 '묵직한 한 방'은 추가 공격력 25%→10%+40 조정 항목인데, 허브의 '묵직한 한 방' 효과는 '공격 속도를 치명타 피해량으로 전환한다'로 달라 같은 증강인지 대조가 필요합니다.",
+            "en": "Coverage gap: five of the nine names in the official notes (Artist Protection, Trumpet Blast, Shattered Sky Upgrade, One Hit Wonder, Surge Field) are absent from the hub's 83. The hub follows JeungbaGG, so names and coverage differ from official. Also, the official 'Heavy Blow' entry adjusts attack damage 25% to 10% + 40, while the hub's version converts attack speed into critical damage — they need to be matched before treating them as the same augment.",
+            "zh-Hant": "收錄差異：官方列名的 9 種中有 5 種（藝術家保護、小號爆發、破碎天空升級、一擊必殺、釋放力場）未收錄於網站的 83 種。網站名單依 JeungbaGG，官方名稱與範圍不同。另外官方「沉重一擊」是額外攻擊 25%→10%+40 的調整項目，而網站版本的「沉重一擊」效果為「將攻擊速度轉換為暴擊傷害」，需再核對是否為同一強化。"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "ko": "증바GG는 26.24 기준 증강 239종(프리즘 72·골드 96·실버 71)을 다룹니다. 허브의 83종은 챔피언 24명 점수가 붙은 7종과 참고용 증강을 담은 부분 집합이므로, 허브에 없는 증강이 게임에 뜨면 그 증강의 등급·효과를 게임 내 설명으로 먼저 확인합니다.",
+            "en": "JeungbaGG lists 239 augments for 26.24 (72 Prism, 96 Gold, 71 Silver). The hub's 83 is a subset containing the seven scored augments and reference entries; when an augment not in the hub appears in game, read its grade and effect from the in-game tooltip first.",
+            "zh-Hant": "JeungbaGG 在 26.24 收錄 239 種強化（稜彩 72、黃金 96、白銀 71）。網站的 83 種是包含 7 種計分強化與參考項目的子集；若遊戲中出現網站未收錄的強化，先以遊戲內說明確認其等級與效果。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "common-mistakes",
+      "title": {
+        "ko": "3택에서 자주 하는 실수 — 픽률 1위와 티어 1위는 다릅니다",
+        "en": "Common three-choice mistakes: highest pick rate is not highest tier",
+        "zh-Hant": "三選一常見錯誤：選取率第一不等於階級第一"
+      },
+      "blocks": [
+        {
+          "type": "list",
+          "items": [
+            {
+              "ko": "픽률만 보고 고르기: 골드 픽률 1위 되풀이(8.0%)는 B, 프리즘 픽률 1위 보석 건틀릿(7.3%)은 C입니다. 픽률은 '많이 보이는 증강'이지 '그 판에 좋은 증강'이 아닙니다.",
+              "en": "Picking by pick rate alone: Repeat (8.0%) leads Gold but is B; Jeweled Gauntlet (7.3%) leads Prism but is C. Pick rate shows how often an augment appears, not how good it is in your game.",
+              "zh-Hant": "只看選取率：黃金選取率第一的 Repeat（8.0%）為 B，稜彩第一的寶石手套（7.3%）為 C。選取率高只代表常見，不代表適合當下對局。"
+            },
+            {
+              "ko": "평타 챔피언에 스킬 증강 고르기: 양손잡이가 아리에게는 70점, 소나에게는 55점입니다. 반대로 징크스는 양손잡이 98점으로 보석 건틀릿(85점)보다 큽니다.",
+              "en": "Taking skill augments on auto-attackers: Dual Wield scores 70 for Ahri and 55 for Sona, while for Jinx it scores 98, above Jeweled Gauntlet (85).",
+              "zh-Hant": "普攻英雄選技能強化：雙手並用在阿璃只有 70 分、索娜 55 分；相反地吉茵珂絲的雙手並用 98 分高於寶石手套 85 分。"
+            },
+            {
+              "ko": "탱커가 없는데 거인 학살자 고르기: 상대가 크지 않으면 추가 피해가 거의 붙지 않습니다. 탱커가 둘 이상일 때만 값이 큽니다.",
+              "en": "Taking Giant Slayer without tanks: the bonus barely applies when targets are not large; it pays off with two or more tanks.",
+              "zh-Hant": "沒有坦克還選巨人殺手：敵人不大時額外傷害幾乎不生效，只有兩名以上坦克時價值才大。"
+            },
+            {
+              "ko": "궁극기 핵심 챔피언에 기본으로 돌아가기 고르기: 궁극기를 봉인하므로 이니시에이트·생존이 궁극기인 챔피언에는 맞지 않습니다.",
+              "en": "Taking Back to Basics on ultimate-reliant champions: it seals the ultimate, so it misfits champions whose engage or survival depends on it.",
+              "zh-Hant": "依賴終極技能的英雄選回歸基本：會封印終極技能，不適合以終極技能開戰或保命的英雄。"
+            },
+            {
+              "ko": "공식 패치 노트와 허브 목록을 같은 것으로 보기: 26.24 조정 9종 중 5종이 허브 83종에 없습니다. 공식 변경점은 패치 노트로, 보유 증강 수치는 허브로 봅니다.",
+              "en": "Treating official notes and the hub list as identical: five of the nine 26.24 names are missing from the hub's 83. Check official changes in the patch notes and owned augment stats in the hub.",
+              "zh-Hant": "把官方改版說明與網站名單視為相同：26.24 調整的 9 種中有 5 種未收錄於網站 83 種。官方變更看改版說明，收錄強化數據看網站。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "where-to-check",
+      "title": {
+        "ko": "NEXA에서 3택 비교하기 — /lol/aram-augment-tier/",
+        "en": "Compare three choices on NEXA: /lol/aram-augment-tier/",
+        "zh-Hant": "在 NEXA 比較三選一：/lol/aram-augment-tier/"
+      },
+      "blocks": [
+        {
+          "type": "p",
+          "text": {
+            "ko": "NEXA의 증강 티어·3택 비교 페이지(/lol/aram-augment-tier/)는 LoL 허브의 #tab-augments(아수라장 증강 83종·챔피언 24명)를 독립 페이지로 쓴 것입니다. 챔피언을 고르고 게임에 뜬 증강 3개를 넣으면 편집 추천 점수 순위와 이유를 보여줍니다.",
+            "en": "NEXA's augment tier and three-choice page (/lol/aram-augment-tier/) turns the LoL hub #tab-augments (83 augments, 24 champions) into a standalone page. Pick your champion, enter the three augments on screen, and it ranks them by editorial score with reasons.",
+            "zh-Hant": "NEXA 的強化階級與三選一頁面（/lol/aram-augment-tier/）是把 LoL 館的 #tab-augments（83 種強化、24 位英雄）做成獨立頁。選擇英雄並輸入畫面上的三個強化，即顯示編輯推薦分數排名與理由。"
+          }
+        },
+        {
+          "type": "note",
+          "text": {
+            "ko": "확인일 2026-12-24 · 허브 증강 데이터 확인일 2026-12-15(패치 26.24). 픽률·티어는 커뮤니티 집계이고 패치마다 바뀌므로 게임 내 증강 설명을 우선합니다.",
+            "en": "Checked 2026-12-24; hub augment data checked 2026-12-15 (patch 26.24). Pick rates and tiers are community aggregates that shift each patch, so the in-game augment text takes priority.",
+            "zh-Hant": "確認日 2026-12-24；網站強化資料確認日 2026-12-15（26.24 版本）。選取率與階級為社群統計且每版變動，請以遊戲內強化說明為優先。"
+          }
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": {
+        "ko": "롤 증바람 증강 3개 중 어떤 걸 골라야 하나요?",
+        "en": "Of the three ARAM Mayhem augments shown, which should I take?",
+        "zh-Hant": "大混戰出現三個強化時該選哪一個？"
+      },
+      "a": {
+        "ko": "뜬 3개는 보통 같은 등급입니다. 그 등급 안에서 내 챔피언의 주딜 경로(평타·스킬·탱커)와 그 판의 상대 조합에 맞는 것을 고릅니다. NEXA의 /lol/aram-augment-tier/에 챔피언과 3개를 넣으면 편집 점수 순위가 나옵니다. 예를 들어 징크스는 양손잡이 98점, 민병대 93점 순이고 아리는 보석 건틀릿 95점, 되풀이 94점 순입니다.",
+        "en": "The three offers usually share one grade. Within that grade, choose what fits your champion's damage path (auto-attacks, skills, tank) and the enemy composition. Enter your champion and the three augments on NEXA /lol/aram-augment-tier/ for the editorial ranking. For example, Jinx rates Dual Wield 98 then Militia 93, while Ahri rates Jeweled Gauntlet 95 then Repeat 94.",
+        "zh-Hant": "出現的三個通常屬於同一等級。在該等級中選最符合自己英雄輸出方式（普攻、技能、坦克）與敵方陣容的一個。把英雄與三個強化輸入 NEXA /lol/aram-augment-tier/ 即顯示編輯分數排名。例如吉茵珂絲雙手並用 98、民兵 93；阿璃寶石手套 95、Repeat 94。"
+      }
+    },
+    {
+      "q": {
+        "ko": "패치 26.24 기준 S티어 증강은 몇 개인가요?",
+        "en": "How many augments are in S tier in patch 26.24?",
+        "zh-Hant": "26.24 版本 S 階級強化有幾種？"
+      },
+      "a": {
+        "ko": "허브 83종의 참고 티어 기준으로 S는 20종입니다. 프리즘 9종(양손잡이·거인 학살자·무한 반복·기본으로 돌아가기·미친 과학자·거인·궁극의 히드라·유레카·광대 대학), 골드 7종(붐 앤 베이스·운명의 무기·장갑 충격·벌이다!!!·탱크 엔진·죽지 않아·퀘스트: 강철 같은 심장), 실버 4종(도주 계획·육중한 힘·민병대·강타자)입니다. 증바GG 참고 티어 기준이며 Riot 공식 승률 통계가 아닙니다.",
+        "en": "Under the hub's reference tier for 83 augments, S has 20: nine Prism (Dual Wield, Giant Slayer, Infinite Recursion, Back to Basics, Mad Scientist, Colossus, Ultimate Hydra, Eureka, Jester University), seven Gold (Boom and Base, Weapon of Fate, Gauntlet Impact, Swarm!!!, Tank Engine, Undying, Quest: Heart of Steel) and four Silver (Escape Plan, Heavy Strength, Militia, Striker). This follows JeungbaGG's reference tier, not Riot official win rates.",
+        "zh-Hant": "依網站 83 種的參考階級，S 共有 20 種：稜彩 9 種（雙手並用、巨人殺手、無限循環、回歸基本、瘋狂科學家、巨人、終極九頭蛇、尤里卡、小丑學院）、黃金 7 種（Boom and Base、命運武器、護手衝擊、Swarm!!!、坦克引擎、不死、任務：鋼鐵之心）、白銀 4 種（逃跑計畫、沉重之力、民兵、打擊者）。此為 JeungbaGG 參考階級，並非 Riot 官方勝率統計。"
+      }
+    },
+    {
+      "q": {
+        "ko": "보석 건틀릿이 픽률 1위인데 왜 C티어인가요?",
+        "en": "Jeweled Gauntlet has the top pick rate; why is it C tier?",
+        "zh-Hant": "寶石手套選取率第一，為何是 C 階級？"
+      },
+      "a": {
+        "ko": "픽률과 티어는 다른 통계이기 때문입니다. 보석 건틀릿은 프리즘에서 픽률 7.3%로 가장 많이 보이지만 증바GG 참고 티어는 C입니다. 반대로 궁극의 히드라는 픽률 1.6%로 낮지만 S입니다. 픽률은 자주 보이는 정도, 티어는 많이 쓰이면서 잘 이기는지를 보는 값이라 둘을 함께 봐야 합니다.",
+        "en": "Pick rate and tier measure different things. Jeweled Gauntlet is seen most often among Prism augments at 7.3% yet sits in JeungbaGG's C tier; Ultimate Hydra is seen only 1.6% of the time yet is S. Pick rate shows frequency and tier reflects frequent use with wins, so read both.",
+        "zh-Hant": "選取率與階級是不同的統計。寶石手套以 7.3% 成為稜彩中最常出現，但 JeungbaGG 參考階級為 C；相反地終極九頭蛇選取率僅 1.6% 卻是 S。選取率代表常見程度，階級代表常用且勝率佳，兩者需一起看。"
+      }
+    },
+    {
+      "q": {
+        "ko": "26.24 패치에서 바뀐 아수라장 증강은 무엇인가요?",
+        "en": "Which ARAM Mayhem augments changed in patch 26.24?",
+        "zh-Hant": "26.24 版本變動的大混戰強化有哪些？"
+      },
+      "a": {
+        "ko": "Riot 공식 26.24 패치 노트는 아수라장 증강 9종을 조정했습니다: 아티스트 보호·트럼펫 폭발·갈라진 하늘 업그레이드·궁극의 히드라·전부 다 무너뜨려·거인의 결의·묵직한 한 방·원 히트 원더·방출 역장. 방출 역장은 소환사 주문 획득, 10초 영역에서 이동 속도 40%·스킬 가속 150·적에게 입힌 피해의 30% 미사일(재사용 60초)로 바뀌었습니다.",
+        "en": "The official 26.24 notes adjusted nine ARAM Mayhem augments: Artist Protection, Trumpet Blast, Shattered Sky Upgrade, Ultimate Hydra, Bring It All Down, Giant's Resolve, Heavy Blow, One Hit Wonder and Surge Field. Surge Field now grants a summoner spell and creates a 10-second zone with 40% move speed, 150 ability haste and missiles for 30% of damage dealt to enemies (60-second cooldown).",
+        "zh-Hant": "Riot 官方 26.24 改版說明調整了 9 種大混戰強化：藝術家保護、小號爆發、破碎天空升級、終極九頭蛇、全部弄垮、巨人之志、沉重一擊、一擊必殺、釋放力場。釋放力場改為獲得召喚師技能，10 秒領域內提供 40% 移動速度、150 技能急速，並以飛射物造成對敵人傷害的 30%（冷卻 60 秒）。"
+      }
+    },
+    {
+      "q": {
+        "ko": "증바람 증강은 모두 몇 개인가요?",
+        "en": "How many ARAM Mayhem augments are there in total?",
+        "zh-Hant": "大混戰強化共有幾種？"
+      },
+      "a": {
+        "ko": "증바GG는 26.24 기준 239종(프리즘 72·골드 96·실버 71)을 다루고, NEXA 허브는 그중 챔피언 24명 점수가 붙은 7종과 참고용 증강을 포함한 83종(프리즘 28·골드 31·실버 24)을 다룹니다. 허브에 없는 증강이 게임에 뜨면 게임 내 설명으로 등급과 효과를 확인하세요.",
+        "en": "JeungbaGG lists 239 augments for 26.24 (72 Prism, 96 Gold, 71 Silver), while NEXA's hub covers 83 (28 Prism, 31 Gold, 24 Silver): the seven scored augments plus reference entries. If an augment outside the hub appears in your game, check its grade and effect in the in-game tooltip.",
+        "zh-Hant": "JeungbaGG 在 26.24 收錄 239 種（稜彩 72、黃金 96、白銀 71），NEXA 網站則收錄 83 種（稜彩 28、黃金 31、白銀 24），包含 7 種計分強化與參考項目。若遊戲中出現網站未收錄的強化，請以遊戲內說明確認等級與效果。"
+      }
+    },
+    {
+      "q": {
+        "ko": "애쉬·징크스·브랜드의 추천 증강은 무엇인가요?",
+        "en": "What are the recommended augments for Ashe, Jinx and Brand?",
+        "zh-Hant": "艾希、吉茵珂絲、布蘭德推薦什麼強化？"
+      },
+      "a": {
+        "ko": "NEXA 편집 점수 기준으로 애쉬는 보석 건틀릿 96·양손잡이 96 공동 1위(다음 지옥의 전도체 92), 징크스는 양손잡이 98(다음 민병대 93), 브랜드는 마법 미사일 99(다음 지옥의 전도체 95)입니다. 모두 편집 참고 점수이며 실경기 승률이 아닙니다.",
+        "en": "By NEXA editorial scores, Ashe has Jeweled Gauntlet and Dual Wield tied at 96 (then Infernal Conduit 92), Jinx has Dual Wield 98 (then Militia 93), and Brand has Magic Missile 99 (then Infernal Conduit 95). All are editorial reference scores, not measured win rates.",
+        "zh-Hant": "依 NEXA 編輯分數，艾希為寶石手套 96 與雙手並用 96 並列第一（其次地獄導體 92），吉茵珂絲為雙手並用 98（其次民兵 93），布蘭德為魔法飛彈 99（其次地獄導體 95）。皆為編輯參考分數，並非實際勝率。"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "label": "Riot Games — 리그 오브 레전드 26.24 패치 노트 (한국어)",
+      "url": "https://www.leagueoflegends.com/ko-kr/news/game-updates/league-of-legends-patch-26-24-notes/",
+      "verified_at": "2026-12-24"
+    },
+    {
+      "label": "Riot Games — League of Legends Patch 26.24 Notes (English)",
+      "url": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-24-notes/",
+      "verified_at": "2026-12-24"
+    },
+    {
+      "label": "증바GG — 증바람 증강 도감 (패치 26.24, 한국 서버)",
+      "url": "https://jeungba.gg/augments/",
+      "verified_at": "2026-12-24"
+    },
+    {
+      "label": "ARAM Mayhem — 아수라장 증강 목록 (26.24)",
+      "url": "https://arammayhem.com/ko-kr/augments/",
+      "verified_at": "2026-12-24"
+    },
+    {
+      "label": "League of Legends Wiki — ARAM: Mayhem/Augments",
+      "url": "https://wiki.leagueoflegends.com/en-us/ARAM:_Mayhem/Augments",
+      "verified_at": "2026-12-24"
+    },
+    {
+      "label": "NEXA — 롤 증바람 증강 티어·3택 비교 (/lol/aram-augment-tier/)",
+      "url": "https://goldmir-95.github.io/lol/aram-augment-tier/",
+      "verified_at": "2026-12-24"
+    }
+  ]
+}

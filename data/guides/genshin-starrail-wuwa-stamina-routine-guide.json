@@ -1,0 +1,957 @@
+{
+  "slug": "genshin-starrail-wuwa-stamina-routine-guide",
+  "game": null,
+  "published_at": "2026-12-24",
+  "updated_at": "2026-12-24",
+  "tags": [
+    "genshin",
+    "starrail",
+    "wuwa",
+    "resin",
+    "trailblaze-power",
+    "waveplate",
+    "daily-routine"
+  ],
+  "title": {
+    "ko": "원신·스타레일·명조 일일 루틴 비교",
+    "en": "Genshin, Star Rail, Wuwa stamina routines",
+    "zh-Hant": "原神、星穹鐵道與鳴潮每日體力循環"
+  },
+  "summary": {
+    "ko": "원신 퓨어 레진(상한 200·8분에 1), 스타레일 개척력(상한 300·6분에 1), 명조 웨이브플레이트(상한 240·6분에 1)의 회복 속도·가득 차는 시간·하루 회복량과 상한 이후 처리(정지·예비 개척력·결정)를 비교했습니다. 하루에 몇 번 접속해야 손해가 없는지와 콘텐츠별 소모량도 함께 정리합니다.",
+    "en": "Compare Genshin Original Resin (cap 200, one per 8 minutes), Star Rail Trailblaze Power (cap 300, one per 6 minutes) and Wuwa Waveplates (cap 240, one per 6 minutes): regeneration, time to full, daily income and what happens at the cap (stop, Reserved Trailblaze Power, Waveplate Crystals). The guide also covers how often to log in and what each activity costs.",
+    "zh-Hant": "比較《原神》原粹樹脂（上限 200、每 8 分鐘 1 點）、《崩壞：星穹鐵道》開拓力（上限 300、每 6 分鐘 1 點）、《鳴潮》結晶波片（上限 240、每 6 分鐘 1 點）的回復速度、回滿時間、每日回復量與滿溢後的處理（停止、後備開拓力、結晶）。也整理一天需登入幾次才不吃虧，以及各內容的消耗。"
+  },
+  "sections": [
+    {
+      "id": "quick-answers",
+      "title": {
+        "ko": "3분 요약 — 세 게임의 회복 시간 한눈에",
+        "en": "Three-minute summary: regeneration at a glance",
+        "zh-Hant": "三分鐘摘要：三款遊戲回復時間一覽"
+      },
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            {
+              "ko": "게임 · 재화",
+              "en": "Game · resource",
+              "zh-Hant": "遊戲·資源"
+            },
+            {
+              "ko": "상한",
+              "en": "Cap",
+              "zh-Hant": "上限"
+            },
+            {
+              "ko": "1 회복",
+              "en": "Regen per 1",
+              "zh-Hant": "每 1 點回復"
+            },
+            {
+              "ko": "0→가득",
+              "en": "0 to full",
+              "zh-Hant": "從 0 到滿"
+            },
+            {
+              "ko": "하루 회복",
+              "en": "Per day",
+              "zh-Hant": "每日回復"
+            }
+          ],
+          "rows": [
+            [
+              {
+                "ko": "원신 · 퓨어 레진",
+                "en": "Genshin · Original Resin",
+                "zh-Hant": "原神·原粹樹脂"
+              },
+              {
+                "ko": "200",
+                "en": "200",
+                "zh-Hant": "200"
+              },
+              {
+                "ko": "8분",
+                "en": "8 minutes",
+                "zh-Hant": "8 分鐘"
+              },
+              {
+                "ko": "26시간 40분",
+                "en": "26 h 40 min",
+                "zh-Hant": "26 小時 40 分"
+              },
+              {
+                "ko": "180 (계산값)",
+                "en": "180 (computed)",
+                "zh-Hant": "180（計算值）"
+              }
+            ],
+            [
+              {
+                "ko": "스타레일 · 개척력",
+                "en": "Star Rail · Trailblaze Power",
+                "zh-Hant": "星穹鐵道·開拓力"
+              },
+              {
+                "ko": "300",
+                "en": "300",
+                "zh-Hant": "300"
+              },
+              {
+                "ko": "6분",
+                "en": "6 minutes",
+                "zh-Hant": "6 分鐘"
+              },
+              {
+                "ko": "30시간",
+                "en": "30 hours",
+                "zh-Hant": "30 小時"
+              },
+              {
+                "ko": "240 (계산값)",
+                "en": "240 (computed)",
+                "zh-Hant": "240（計算值）"
+              }
+            ],
+            [
+              {
+                "ko": "명조 · 웨이브플레이트",
+                "en": "Wuwa · Waveplates",
+                "zh-Hant": "鳴潮·結晶波片"
+              },
+              {
+                "ko": "240",
+                "en": "240",
+                "zh-Hant": "240"
+              },
+              {
+                "ko": "6분",
+                "en": "6 minutes",
+                "zh-Hant": "6 分鐘"
+              },
+              {
+                "ko": "24시간",
+                "en": "24 hours",
+                "zh-Hant": "24 小時"
+              },
+              {
+                "ko": "240 (계산값)",
+                "en": "240 (computed)",
+                "zh-Hant": "240（計算值）"
+              }
+            ]
+          ]
+        },
+        {
+          "type": "list",
+          "items": [
+            {
+              "ko": "시간당 회복량은 원신 7.5·스타레일 10·명조 10입니다. 스타레일과 명조가 원신보다 시간당 33% 더 빠릅니다.",
+              "en": "Per hour: Genshin 7.5, Star Rail 10 and Wuwa 10. Star Rail and Wuwa regenerate 33% faster than Genshin.",
+              "zh-Hant": "每小時回復量：原神 7.5、星穹鐵道 10、鳴潮 10。星穹鐵道與鳴潮比原神快 33%。"
+            },
+            {
+              "ko": "상한이 가득 차면 원신은 회복이 멈추고, 스타레일은 예비 개척력(18분에 1·최대 2,400)으로, 명조는 결정(12분에 1·최대 480)으로 바뀝니다.",
+              "en": "At the cap, Genshin stops regenerating, Star Rail switches to Reserved Trailblaze Power (one per 18 minutes, up to 2,400), and Wuwa switches to Crystals (one per 12 minutes, up to 480).",
+              "zh-Hant": "滿溢時，原神停止回復，星穹鐵道轉為後備開拓力（每 18 分鐘 1 點、上限 2,400），鳴潮轉為結晶（每 12 分鐘 1 顆、上限 480）。"
+            },
+            {
+              "ko": "0에서 가득까지 걸리는 시간은 원신 26시간 40분, 스타레일 30시간, 명조 24시간입니다. 하루 한 번 같은 시각에 접속하면 세 게임 모두 상한을 크게 넘기지 않습니다.",
+              "en": "Time from zero to full: Genshin 26 h 40 min, Star Rail 30 hours and Wuwa 24 hours. Logging in once a day at the same hour keeps all three near or below the cap.",
+              "zh-Hant": "從 0 回滿所需時間：原神 26 小時 40 分、星穹鐵道 30 小時、鳴潮 24 小時。每天同一時間登入一次，三款遊戲都不會大幅溢出。"
+            },
+            {
+              "ko": "하루에 쓸 수 있는 양은 원신 180, 스타레일 240, 명조 240입니다. 원신은 비경·지맥 20, 주간 도전 30(주 3회, 4회째부터 60); 스타레일은 유물·차원 40, 전쟁의 여운 30(주 3회); 명조는 연성·모의 40, 보스·주간·테이싯 60을 씁니다.",
+              "en": "Spendable per day: Genshin 180, Star Rail 240, Wuwa 240. Genshin: domains and Ley Lines 20, weekly 30 for the first three (60 after). Star Rail: relic and planar 40, Echo of War 30 (three per week). Wuwa: Simulation and Forgery 40, boss, weekly and Tacet Field 60.",
+              "zh-Hant": "每日可用量：原神 180、星穹鐵道 240、鳴潮 240。原神秘境與地脈之花 20、每週挑戰前 3 次 30（之後 60）；星穹鐵道遺器與次元 40、戰爭餘音 30（每週 3 次）；鳴潮模擬與鍛造 40、頭目與每週與無音區 60。"
+            },
+            {
+              "ko": "공식 1차 문서로 확인된 상한·회복 비율과, 커뮤니티·게임 표시 기준인 수치(명조 상한 240·6분 등)를 본문에서 구분했습니다. 계산값(하루 회복·0→가득)은 비율에서 곱한 값입니다.",
+              "en": "The guide separates cap and rate figures confirmed in official documents from community or in-game-display figures (such as Wuwa's 240 cap and 6-minute rate). Computed values (daily income, zero to full) are arithmetic from those rates.",
+              "zh-Hant": "本文區分經官方一手文件確認的上限與回復比例，以及依社群或遊戲顯示為準的數值（如鳴潮上限 240、6 分鐘）。計算值（每日回復、從 0 到滿）是由比例換算。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "regen-and-cap",
+      "title": {
+        "ko": "회복 속도와 상한 — 공식인 수치와 참고 수치",
+        "en": "Regeneration and caps: official vs reference figures",
+        "zh-Hant": "回復速度與上限：官方與參考數值"
+      },
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            {
+              "ko": "항목",
+              "en": "Item",
+              "zh-Hant": "項目"
+            },
+            {
+              "ko": "원신",
+              "en": "Genshin",
+              "zh-Hant": "原神"
+            },
+            {
+              "ko": "스타레일",
+              "en": "Star Rail",
+              "zh-Hant": "星穹鐵道"
+            },
+            {
+              "ko": "명조",
+              "en": "Wuwa",
+              "zh-Hant": "鳴潮"
+            }
+          ],
+          "rows": [
+            [
+              {
+                "ko": "상한",
+                "en": "Cap",
+                "zh-Hant": "上限"
+              },
+              {
+                "ko": "200 (공식 · 4.7에서 160→200)",
+                "en": "200 (official; 160 to 200 in 4.7)",
+                "zh-Hant": "200（官方；4.7 由 160 調為 200）"
+              },
+              {
+                "ko": "300 (공식 · 3.0에서 240→300)",
+                "en": "300 (official; 240 to 300 in 3.0)",
+                "zh-Hant": "300（官方；3.0 由 240 調為 300）"
+              },
+              {
+                "ko": "240 (참고 · 위키·게임 표시)",
+                "en": "240 (reference; wiki and in-game display)",
+                "zh-Hant": "240（參考；Wiki 與遊戲顯示）"
+              }
+            ],
+            [
+              {
+                "ko": "1 회복 시간",
+                "en": "Minutes per point",
+                "zh-Hant": "每點回復時間"
+              },
+              {
+                "ko": "8분 (공식)",
+                "en": "8 minutes (official)",
+                "zh-Hant": "8 分鐘（官方）"
+              },
+              {
+                "ko": "6분 (공식)",
+                "en": "6 minutes (official)",
+                "zh-Hant": "6 分鐘（官方）"
+              },
+              {
+                "ko": "6분 (참고)",
+                "en": "6 minutes (reference)",
+                "zh-Hant": "6 分鐘（參考）"
+              }
+            ],
+            [
+              {
+                "ko": "0→가득",
+                "en": "Zero to full",
+                "zh-Hant": "從 0 到滿"
+              },
+              {
+                "ko": "1,600분 = 26시간 40분 (계산)",
+                "en": "1,600 min = 26 h 40 min (computed)",
+                "zh-Hant": "1,600 分鐘＝26 小時 40 分（計算）"
+              },
+              {
+                "ko": "1,800분 = 30시간 (계산)",
+                "en": "1,800 min = 30 hours (computed)",
+                "zh-Hant": "1,800 分鐘＝30 小時（計算）"
+              },
+              {
+                "ko": "1,440분 = 24시간 (계산)",
+                "en": "1,440 min = 24 hours (computed)",
+                "zh-Hant": "1,440 分鐘＝24 小時（計算）"
+              }
+            ],
+            [
+              {
+                "ko": "하루(24시간) 회복",
+                "en": "Regen per 24 hours",
+                "zh-Hant": "每 24 小時回復"
+              },
+              {
+                "ko": "180 (계산)",
+                "en": "180 (computed)",
+                "zh-Hant": "180（計算）"
+              },
+              {
+                "ko": "240 (계산)",
+                "en": "240 (computed)",
+                "zh-Hant": "240（計算）"
+              },
+              {
+                "ko": "240 (계산)",
+                "en": "240 (computed)",
+                "zh-Hant": "240（計算）"
+              }
+            ],
+            [
+              {
+                "ko": "시간당 회복",
+                "en": "Regen per hour",
+                "zh-Hant": "每小時回復"
+              },
+              {
+                "ko": "7.5 (계산)",
+                "en": "7.5 (computed)",
+                "zh-Hant": "7.5（計算）"
+              },
+              {
+                "ko": "10 (계산)",
+                "en": "10 (computed)",
+                "zh-Hant": "10（計算）"
+              },
+              {
+                "ko": "10 (계산)",
+                "en": "10 (computed)",
+                "zh-Hant": "10（計算）"
+              }
+            ]
+          ]
+        },
+        {
+          "type": "note",
+          "text": {
+            "ko": "원신 상한 200과 8분에 1은 HoYoverse 고객센터·4.7 업데이트 안내에서 공식 확인했습니다. 스타레일 상한 300·6분에 1은 HoYoWiki와 3.0 업데이트 안내에서 확인했습니다. 명조 상한 240과 6분에 1은 Kuro 공식 게시물에서 문장을 확인하지 못해 참고 수치로 두었습니다.",
+            "en": "Genshin's 200 cap and eight-minute rate are confirmed by the HoYoverse Help Center and the 4.7 notice. Star Rail's 300 cap and six-minute rate are confirmed by HoYoWiki and the 3.0 notice. Wuwa's 240 cap and six-minute rate were not found in Kuro's own posts and remain reference figures.",
+            "zh-Hant": "原神上限 200 與每 8 分鐘 1 點已由 HoYoverse 客服中心與 4.7 公告確認。星穹鐵道上限 300 與每 6 分鐘 1 點由 HoYoWiki 與 3.0 公告確認。鳴潮上限 240 與每 6 分鐘 1 點未能在 Kuro 官方貼文找到原文，列為參考數值。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "overflow",
+      "title": {
+        "ko": "상한을 넘기면 — 정지·예비 개척력·결정",
+        "en": "Beyond the cap: full stop, Reserved Trailblaze Power, Waveplate Crystals",
+        "zh-Hant": "超過上限：停止、後備開拓力、結晶"
+      },
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            {
+              "ko": "게임",
+              "en": "Game",
+              "zh-Hant": "遊戲"
+            },
+            {
+              "ko": "상한 이후",
+              "en": "At the cap",
+              "zh-Hant": "滿溢後"
+            },
+            {
+              "ko": "속도",
+              "en": "Rate",
+              "zh-Hant": "速度"
+            },
+            {
+              "ko": "최대",
+              "en": "Maximum",
+              "zh-Hant": "上限"
+            },
+            {
+              "ko": "구분",
+              "en": "Type",
+              "zh-Hant": "區分"
+            }
+          ],
+          "rows": [
+            [
+              {
+                "ko": "원신",
+                "en": "Genshin",
+                "zh-Hant": "原神"
+              },
+              {
+                "ko": "자연 회복이 멈춥니다. 상한 아래로 내려간 순간부터 다시 8분에 1씩 회복합니다.",
+                "en": "Natural regeneration stops; it resumes at one per 8 minutes as soon as you drop below the cap.",
+                "zh-Hant": "自然回復停止，低於上限後立即恢復每 8 分鐘 1 點。"
+              },
+              {
+                "ko": "—",
+                "en": "—",
+                "zh-Hant": "—"
+              },
+              {
+                "ko": "—",
+                "en": "—",
+                "zh-Hant": "—"
+              },
+              {
+                "ko": "공식",
+                "en": "Official",
+                "zh-Hant": "官方"
+              }
+            ],
+            [
+              {
+                "ko": "스타레일",
+                "en": "Star Rail",
+                "zh-Hant": "星穹鐵道"
+              },
+              {
+                "ko": "예비 개척력이 쌓입니다. 같은 양의 개척력으로 바꿀 수 있고 한 번에 300까지 꺼냅니다.",
+                "en": "Reserved Trailblaze Power accumulates; it converts to the same amount of Trailblaze Power, up to 300 at a time.",
+                "zh-Hant": "累積後備開拓力，可換成等量開拓力，一次最多提取 300。"
+              },
+              {
+                "ko": "18분에 1",
+                "en": "1 per 18 minutes",
+                "zh-Hant": "每 18 分鐘 1"
+              },
+              {
+                "ko": "2,400",
+                "en": "2,400",
+                "zh-Hant": "2,400"
+              },
+              {
+                "ko": "공식",
+                "en": "Official",
+                "zh-Hant": "官方"
+              }
+            ],
+            [
+              {
+                "ko": "명조",
+                "en": "Wuwa",
+                "zh-Hant": "鳴潮"
+              },
+              {
+                "ko": "웨이브플레이트 결정이 쌓입니다. 공식 문구는 '동등한 가치로 교환'이고 위키는 1:1로 적습니다.",
+                "en": "Waveplate Crystals accumulate. Official wording says exchanged at equivalent value; the wiki lists 1:1.",
+                "zh-Hant": "累積結晶波片結晶。官方為「以等值交換」，Wiki 記為 1:1。"
+              },
+              {
+                "ko": "12분에 1",
+                "en": "1 per 12 minutes",
+                "zh-Hant": "每 12 分鐘 1"
+              },
+              {
+                "ko": "480",
+                "en": "480",
+                "zh-Hant": "480"
+              },
+              {
+                "ko": "공식(속도·최대)",
+                "en": "Official (rate and max)",
+                "zh-Hant": "官方（速度與上限）"
+              }
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": {
+            "ko": "상한 초과분의 가치는 이렇게 다릅니다. 원신은 상한에서 멈춰 손해가 100%이고, 스타레일 예비 개척력은 보통 회복(6분에 1)의 3분의 1 속도(18분에 1)라 상한을 넘긴 시간만큼 3분의 2를 덜 받습니다. 명조 결정은 2분의 1 속도(12분에 1)입니다.",
+            "en": "The value lost past the cap differs. Genshin stops entirely, losing 100%. Star Rail's Reserved Trailblaze Power builds at one third speed (18 vs 6 minutes), so time spent capped yields two thirds less. Wuwa's Crystals build at half speed (12 vs 6 minutes).",
+            "zh-Hant": "滿溢後的價值不同：原神完全停止，損失 100%；星穹鐵道後備開拓力為一般速度的三分之一（18 分鐘相對 6 分鐘），滿溢時間只拿到三分之一；鳴潮結晶為二分之一速度（12 分鐘相對 6 分鐘）。"
+          }
+        },
+        {
+          "type": "list",
+          "items": [
+            {
+              "ko": "스타레일: 예비 개척력이 가득(2,400) 차면 그 뒤로는 더 쌓이지 않습니다. 2,400은 6분에 1인 보통 개척력으로 10일치(240×10)와 같습니다.",
+              "en": "Star Rail: once Reserved Trailblaze Power hits 2,400 it stops accumulating. At six minutes per point, 2,400 equals ten days of normal Trailblaze Power (240 × 10).",
+              "zh-Hant": "星穹鐵道：後備開拓力達 2,400 後不再累積。以每 6 分鐘 1 點計，2,400 等於正常開拓力 10 天份（240×10）。"
+            },
+            {
+              "ko": "명조: 결정 480개는 12분에 1이므로 0에서 480까지 5,760분(96시간, 4일)이 걸립니다. 결정은 웨이브플레이트와 동등한 가치로 교환한다는 공식 문구만 있고 교환 비율 숫자는 공식에 없습니다.",
+              "en": "Wuwa: at one crystal per 12 minutes, 0 to 480 takes 5,760 minutes (96 hours, four days). The official text only promises equivalent value; it gives no numeric exchange ratio.",
+              "zh-Hant": "鳴潮：每 12 分鐘 1 顆，0 到 480 需 5,760 分鐘（96 小時、4 天）。官方只寫「以等值交換」，未給出兌換比例數字。"
+            },
+            {
+              "ko": "원신: 상한이 200이고 24시간 회복이 180이라, 하루 한 번만 접속해도 상한이 먼저 차는 일은 거의 없습니다(0→가득 26시간 40분). 다만 이틀 이상 건너뛰면 상한에서 멈춘 만큼 그대로 손해입니다.",
+              "en": "Genshin: with a 200 cap and 180 per day, one login a day rarely hits the cap first (zero to full takes 26 h 40 min). Skip two days and the time spent capped is simply lost.",
+              "zh-Hant": "原神：上限 200、每日回復 180，每天登入一次幾乎不會先撞到上限（從 0 到滿 26 小時 40 分）。但若跳過兩天以上，滿溢期間的損失無法補回。"
+            }
+          ]
+        },
+        {
+          "type": "note",
+          "text": {
+            "ko": "원신의 최대 보유 2,000 같은 추가 상한은 공식 1차 문서를 확인하지 못해 이 글에서 다루지 않습니다. 결정 용제(명조)는 1개에 웨이브플레이트 60이며(1.0 공지 공식), 2.6부터 여러 개를 한 번에 쓸 수 있습니다. 원신 약한 레진·단기 레진 1개는 퓨어 레진 60 회복입니다(공식).",
+            "en": "Extra caps such as Genshin's 2,000 storage are not covered here because no official primary document was confirmed. A Wuwa Crystal Solvent restores 60 Waveplates (official 1.0 notice) and several can be used at once since 2.6. One Genshin Fragile or Transient Resin restores 60 Original Resin (official).",
+            "zh-Hant": "原神 2,000 持有上限等額外上限因未確認官方一手文件，本文不談。鳴潮結晶溶劑 1 個回復 60 結晶波片（1.0 公告官方），2.6 起可一次使用多個。原神脆弱樹脂或須臾樹脂 1 個回復 60 原粹樹脂（官方）。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "spending-and-daily-budget",
+      "title": {
+        "ko": "하루 소모량과 콘텐츠별 비용 — 하루치로 몇 판인가",
+        "en": "Daily budget and activity costs: how many runs a day buys",
+        "zh-Hant": "每日消耗與各內容成本：一天能打幾場"
+      },
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            {
+              "ko": "게임",
+              "en": "Game",
+              "zh-Hant": "遊戲"
+            },
+            {
+              "ko": "콘텐츠 · 소모",
+              "en": "Activity · cost",
+              "zh-Hant": "內容·消耗"
+            },
+            {
+              "ko": "하루 240/180 기준 판수",
+              "en": "Runs per day at 180/240",
+              "zh-Hant": "以每日 180／240 計場數"
+            },
+            {
+              "ko": "구분",
+              "en": "Type",
+              "zh-Hant": "區分"
+            }
+          ],
+          "rows": [
+            [
+              {
+                "ko": "원신",
+                "en": "Genshin",
+                "zh-Hant": "原神"
+              },
+              {
+                "ko": "비경·지맥의 꽃 20",
+                "en": "Domain, Ley Line Blossom 20",
+                "zh-Hant": "秘境、地脈之花 20"
+              },
+              {
+                "ko": "180÷20 = 9판",
+                "en": "180 ÷ 20 = 9 runs",
+                "zh-Hant": "180÷20＝9 場"
+              },
+              {
+                "ko": "공식",
+                "en": "Official",
+                "zh-Hant": "官方"
+              }
+            ],
+            [
+              {
+                "ko": "원신",
+                "en": "Genshin",
+                "zh-Hant": "原神"
+              },
+              {
+                "ko": "주간 도전 30(주 3회) → 4회째부터 60",
+                "en": "Weekly boss 30 (first 3), then 60",
+                "zh-Hant": "每週頭目 30（前 3 次），之後 60"
+              },
+              {
+                "ko": "180÷30 = 6판(주 3회 한도)",
+                "en": "180 ÷ 30 = 6 runs (cap of 3)",
+                "zh-Hant": "180÷30＝6 次（上限 3 次）"
+              },
+              {
+                "ko": "공식",
+                "en": "Official",
+                "zh-Hant": "官方"
+              }
+            ],
+            [
+              {
+                "ko": "원신",
+                "en": "Genshin",
+                "zh-Hant": "原神"
+              },
+              {
+                "ko": "필드 보스 40 · 농축 레진 제작 40",
+                "en": "Field boss 40 · Condensed Resin craft 40",
+                "zh-Hant": "野外頭目 40、濃縮樹脂製作 40"
+              },
+              {
+                "ko": "180÷40 = 4판(나머지 20)",
+                "en": "180 ÷ 40 = 4 runs (20 left)",
+                "zh-Hant": "180÷40＝4 場（剩 20）"
+              },
+              {
+                "ko": "참고",
+                "en": "Reference",
+                "zh-Hant": "參考"
+              }
+            ],
+            [
+              {
+                "ko": "스타레일",
+                "en": "Star Rail",
+                "zh-Hant": "星穹鐵道"
+              },
+              {
+                "ko": "유물(침묵의 동굴)·차원 40",
+                "en": "Relics (Cavern) · Planar 40",
+                "zh-Hant": "遺器（侵蝕隧洞）、次元 40"
+              },
+              {
+                "ko": "240÷40 = 6판",
+                "en": "240 ÷ 40 = 6 runs",
+                "zh-Hant": "240÷40＝6 場"
+              },
+              {
+                "ko": "참고",
+                "en": "Reference",
+                "zh-Hant": "參考"
+              }
+            ],
+            [
+              {
+                "ko": "스타레일",
+                "en": "Star Rail",
+                "zh-Hant": "星穹鐵道"
+              },
+              {
+                "ko": "전쟁의 여운 30(주 3회)",
+                "en": "Echo of War 30 (three per week)",
+                "zh-Hant": "戰爭餘音 30（每週 3 次）"
+              },
+              {
+                "ko": "240÷30 = 8판(주 3회 한도)",
+                "en": "240 ÷ 30 = 8 runs (cap of 3)",
+                "zh-Hant": "240÷30＝8 次（上限 3 次）"
+              },
+              {
+                "ko": "참고(주 3회는 공식)",
+                "en": "Reference (3/week official)",
+                "zh-Hant": "參考（每週 3 次為官方）"
+              }
+            ],
+            [
+              {
+                "ko": "명조",
+                "en": "Wuwa",
+                "zh-Hant": "鳴潮"
+              },
+              {
+                "ko": "연성·모의 도전 40",
+                "en": "Forgery · Simulation 40",
+                "zh-Hant": "鍛造、模擬挑戰 40"
+              },
+              {
+                "ko": "240÷40 = 6판",
+                "en": "240 ÷ 40 = 6 runs",
+                "zh-Hant": "240÷40＝6 場"
+              },
+              {
+                "ko": "참고",
+                "en": "Reference",
+                "zh-Hant": "參考"
+              }
+            ],
+            [
+              {
+                "ko": "명조",
+                "en": "Wuwa",
+                "zh-Hant": "鳴潮"
+              },
+              {
+                "ko": "보스·주간 도전·테이싯 필드 60",
+                "en": "Boss · Weekly · Tacet Field 60",
+                "zh-Hant": "頭目、每週挑戰、無音區 60"
+              },
+              {
+                "ko": "240÷60 = 4판",
+                "en": "240 ÷ 60 = 4 runs",
+                "zh-Hant": "240÷60＝4 場"
+              },
+              {
+                "ko": "참고",
+                "en": "Reference",
+                "zh-Hant": "參考"
+              }
+            ]
+          ]
+        },
+        {
+          "type": "note",
+          "text": {
+            "ko": "원신 비경·지맥 20과 주간 도전 30/60은 HoYoWiki 2970·공식 안내 기준입니다. 스타레일 유물 40·전쟁의 여운 30과 명조 40/60은 공식 1차 문서를 확보하지 못한 커뮤니티·위키 기준이므로, 게임 내 입장 화면의 소모량을 확인하세요.",
+            "en": "Genshin's 20 for domains and Ley Lines and 30/60 for weekly bosses come from HoYoWiki 2970 and official notices. Star Rail's 40 and 30 and Wuwa's 40/60 lack official primary documents and follow community or wiki sources; check the cost shown on the in-game entry screen.",
+            "zh-Hant": "原神秘境與地脈 20、每週挑戰 30/60 依 HoYoWiki 2970 與官方公告。星穹鐵道 40、30 與鳴潮 40/60 未取得官方一手文件，依社群或 Wiki；請確認遊戲內入場畫面的消耗。"
+          }
+        },
+        {
+          "type": "list",
+          "items": [
+            {
+              "ko": "하루치만 쓰고 남기지 않는 기준: 원신은 9판(20×9), 스타레일은 6판(40×6), 명조는 6판(40×6) 또는 4판(60×4)입니다.",
+              "en": "To spend a full day without leftover: Genshin nine 20-cost runs, Star Rail six 40-cost runs, Wuwa six 40-cost runs or four 60-cost runs.",
+              "zh-Hant": "不留下餘量的每日全額：原神 9 場（20×9）、星穹鐵道 6 場（40×6）、鳴潮 6 場（40×6）或 4 場（60×4）。"
+            },
+            {
+              "ko": "원신 일일 의뢰 4개·원석 60 보상은 공식 1차 문서를 확인하지 못해 이 글에서 제외했습니다.",
+              "en": "Genshin's four daily commissions and 60 Primogems are left out because no official primary document was confirmed.",
+              "zh-Hant": "原神每日委託 4 個與 60 原石獎勵因未確認官方一手文件，本文不提。"
+            },
+            {
+              "ko": "명조는 일일 활동 '웨이브플레이트 180개 소모'의 활동 점수가 1.2부터 60점(이전 20점)입니다. 하루 240 중 180만 써도 일일 활동 점수 조건은 채웁니다.",
+              "en": "In Wuwa, the daily activity for spending 180 Waveplates awards 60 points since 1.2 (previously 20). Spending 180 of the day's 240 meets the daily activity condition.",
+              "zh-Hant": "鳴潮每日活動「消耗 180 結晶波片」自 1.2 起給 60 點（原本 20 點）。一天 240 中只花 180 也滿足每日活動條件。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "daily-routine",
+      "title": {
+        "ko": "일일 루틴 제안 — 같은 시각 하루 한 번, 여유 있으면 두 번",
+        "en": "Suggested daily routine: once a day at a fixed hour, twice if convenient",
+        "zh-Hant": "每日例行建議：每天固定時間一次，方便時兩次"
+      },
+      "blocks": [
+        {
+          "type": "ol",
+          "items": [
+            {
+              "ko": "기본은 '같은 시각에 하루 한 번'입니다. 원신은 0→가득 26시간 40분, 스타레일은 30시간, 명조는 24시간이라 하루 한 번이면 상한 근처에서만 머뭅니다. 명조는 24시간이 정확히 하루치라 접속 시각이 매일 조금씩 늦어지면 그만큼 결정으로만 쌓입니다.",
+              "en": "The default is once a day at the same hour. Zero to full takes 26 h 40 min for Genshin, 30 hours for Star Rail and 24 hours for Wuwa, so one login a day only reaches the cap. Wuwa's 24 hours matches one day exactly, so a steadily slipping log-in time turns the gap into Crystals only.",
+              "zh-Hant": "基本是「每天同一時間一次」。原神從 0 到滿 26 小時 40 分、星穹鐵道 30 小時、鳴潮 24 小時，每天一次只會接近上限。鳴潮 24 小時剛好等於一天，若登入時間每天往後延，延遲部分只會累積為結晶。"
+            },
+            {
+              "ko": "여유가 있으면 하루 두 번(예: 아침·저녁 12시간 간격)이 가장 손실이 적습니다. 상한에 닿기 전에 비우므로 원신의 '상한에서 멈춤'과 스타레일·명조의 3분의 1·2분의 1 속도 손실을 피할 수 있습니다.",
+              "en": "If you have time, twice a day (for example morning and evening, 12 hours apart) loses least. Emptying before the cap avoids Genshin's full stop and the one-third and one-half speed loss in Star Rail and Wuwa.",
+              "zh-Hant": "若時間允許，一天兩次（例如早晚間隔 12 小時）損失最少。在上限前清空，可避免原神的完全停止與星穹鐵道、鳴潮的三分之一、二分之一速度損失。"
+            },
+            {
+              "ko": "우선순위는 주간 한도가 있는 콘텐츠부터: 스타레일 전쟁의 여운(주 3회), 원신 주간 도전(주 3회 30, 이후 60)을 주 초에 먼저 처리하고, 남는 재화를 일일 유물·비경·연성에 씁니다.",
+              "en": "Prioritise content with weekly limits: clear Star Rail Echo of War (three per week) and Genshin weekly bosses (three at 30, then 60) early in the week, then spend the rest on daily relics, domains or Forgery.",
+              "zh-Hant": "優先處理有每週限額的內容：週初先打星穹鐵道戰爭餘音（每週 3 次）、原神每週挑戰（前 3 次 30，之後 60），其餘再投入每日遺器、秘境、鍛造。"
+            },
+            {
+              "ko": "명조는 일일 활동 점수를 채우려면 웨이브플레이트 180을 써야 하므로, 하루치 240 중 180을 먼저 쓰고 남는 60은 보스·테이싯(60) 1판이나 연성(40) 1판에 씁니다.",
+              "en": "Wuwa's daily activity needs 180 Waveplates spent, so spend 180 of the day's 240 first and put the remaining 60 into one boss or Tacet Field run (60) or one Forgery run (40).",
+              "zh-Hant": "鳴潮每日活動需消耗 180 結晶波片，因此先花掉一天 240 中的 180，剩下的 60 打 1 場頭目或無音區（60）或 1 場鍛造（40）。"
+            },
+            {
+              "ko": "상한까지 남은 시간과 가득 차는 시각은 각 계산기에서 바로 볼 수 있습니다: 원신 /genshin/resin-calculator/, 스타레일 /starrail/trailblaze-power-calculator/, 명조 /wuwa/waveplate-calculator/.",
+              "en": "Check the time remaining to the cap and when it fills on each calculator: Genshin /genshin/resin-calculator/, Star Rail /starrail/trailblaze-power-calculator/ and Wuwa /wuwa/waveplate-calculator/.",
+              "zh-Hant": "距離上限尚需時間與回滿時刻可在各計算器查看：原神 /genshin/resin-calculator/、星穹鐵道 /starrail/trailblaze-power-calculator/、鳴潮 /wuwa/waveplate-calculator/。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "where-to-check",
+      "title": {
+        "ko": "NEXA 계산기 세 곳 — 회복 시간·가득 차는 시각",
+        "en": "Three NEXA calculators: time remaining and when resources fill",
+        "zh-Hant": "NEXA 三個計算器：剩餘時間與回滿時刻"
+      },
+      "blocks": [
+        {
+          "type": "list",
+          "items": [
+            {
+              "ko": "원신 퓨어 레진 계산기(/genshin/resin-calculator/) — 상한 200, 8분에 1. 지금 보유량을 넣으면 남은 시간과 가득 차는 시각을 보여줍니다.",
+              "en": "Genshin Original Resin calculator (/genshin/resin-calculator/): cap 200, one per 8 minutes; enter current Resin to see time remaining and when it fills.",
+              "zh-Hant": "原神原粹樹脂計算器（/genshin/resin-calculator/）：上限 200、每 8 分鐘 1 點；輸入持有量即顯示剩餘時間與回滿時刻。"
+            },
+            {
+              "ko": "스타레일 개척력 계산기(/starrail/trailblaze-power-calculator/) — 상한 300, 6분에 1, 예비 개척력 18분에 1(최대 2,400).",
+              "en": "Star Rail Trailblaze Power calculator (/starrail/trailblaze-power-calculator/): cap 300, one per 6 minutes, Reserved Trailblaze Power one per 18 minutes (max 2,400).",
+              "zh-Hant": "星穹鐵道開拓力計算器（/starrail/trailblaze-power-calculator/）：上限 300、每 6 分鐘 1 點，後備開拓力每 18 分鐘 1 點（上限 2,400）。"
+            },
+            {
+              "ko": "명조 웨이브플레이트 계산기(/wuwa/waveplate-calculator/) — 상한 240, 6분에 1, 결정 12분에 1(최대 480).",
+              "en": "Wuwa Waveplate calculator (/wuwa/waveplate-calculator/): cap 240, one per 6 minutes, Crystals one per 12 minutes (max 480).",
+              "zh-Hant": "鳴潮結晶波片計算器（/wuwa/waveplate-calculator/）：上限 240、每 6 分鐘 1 點，結晶每 12 分鐘 1 顆（上限 480）。"
+            }
+          ]
+        },
+        {
+          "type": "note",
+          "text": {
+            "ko": "확인일 2026-12-24. 원신·스타레일 수치는 공식 문서 확인 2026-12-23, 명조 웨이브플레이트 수치는 2026-12-23 확인이며 명조 4.0(2026-12-22 개막) 공식 패치 노트 첫 부분에서 웨이브플레이트 규칙 변경 문구는 확인되지 않았습니다(전문 대조 아님). 게임 내 표시가 우선입니다.",
+            "en": "Checked 2026-12-24. Genshin and Star Rail figures were checked against official documents on 2026-12-23; Wuwa Waveplate figures were checked on 2026-12-23, and the opening of the official 4.0 patch notes (2026-12-22) showed no change to Waveplate rules (not a full-text comparison). The in-game display takes priority.",
+            "zh-Hant": "確認日 2026-12-24。原神與星穹鐵道數值於 2026-12-23 對照官方文件；鳴潮結晶波片數值於 2026-12-23 確認，鳴潮 4.0（2026-12-22 開幕）官方改版說明開頭未見結晶波片規則變動（非全文比對）。以遊戲內顯示為準。"
+          }
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": {
+        "ko": "원신 레진·스타레일 개척력·명조 웨이브플레이트 상한과 회복 속도는?",
+        "en": "What are the caps and regeneration rates for Genshin Resin, Star Rail Trailblaze Power and Wuwa Waveplates?",
+        "zh-Hant": "原神樹脂、星穹鐵道開拓力、鳴潮結晶波片的上限與回復速度？"
+      },
+      "a": {
+        "ko": "원신 퓨어 레진은 상한 200에 8분에 1, 스타레일 개척력은 상한 300에 6분에 1, 명조 웨이브플레이트는 상한 240에 6분에 1입니다. 원신 상한은 4.7에서 160→200, 스타레일은 3.0에서 240→300으로 올랐습니다. 명조의 240·6분은 공식 1차 문서가 아닌 커뮤니티·게임 표시 기준입니다.",
+        "en": "Genshin Original Resin caps at 200 and regenerates one per 8 minutes; Star Rail Trailblaze Power caps at 300 at one per 6 minutes; Wuwa Waveplates cap at 240 at one per 6 minutes. Genshin raised its cap from 160 to 200 in 4.7 and Star Rail from 240 to 300 in 3.0. Wuwa's 240 and 6 minutes rest on community and in-game displays rather than a primary official document.",
+        "zh-Hant": "原神原粹樹脂上限 200、每 8 分鐘 1 點；星穹鐵道開拓力上限 300、每 6 分鐘 1 點；鳴潮結晶波片上限 240、每 6 分鐘 1 點。原神上限於 4.7 由 160 調為 200，星穹鐵道於 3.0 由 240 調為 300。鳴潮的 240 與 6 分鐘依社群與遊戲顯示，非官方一手文件。"
+      }
+    },
+    {
+      "q": {
+        "ko": "0에서 가득까지 얼마나 걸리나요?",
+        "en": "How long does it take to reach the cap from zero?",
+        "zh-Hant": "從 0 回滿需要多久？"
+      },
+      "a": {
+        "ko": "원신은 200×8분 = 1,600분(26시간 40분), 스타레일은 300×6분 = 1,800분(30시간), 명조는 240×6분 = 1,440분(24시간)입니다. 모두 공식 비율에서 계산한 값이고, 하루 회복량은 원신 180·스타레일 240·명조 240입니다.",
+        "en": "Genshin: 200 × 8 = 1,600 minutes (26 h 40 min); Star Rail: 300 × 6 = 1,800 minutes (30 hours); Wuwa: 240 × 6 = 1,440 minutes (24 hours). All are computed from the rates, and daily regeneration is 180, 240 and 240.",
+        "zh-Hant": "原神 200×8＝1,600 分鐘（26 小時 40 分）、星穹鐵道 300×6＝1,800 分鐘（30 小時）、鳴潮 240×6＝1,440 分鐘（24 小時）。皆由比例計算，每日回復量為原神 180、星穹鐵道 240、鳴潮 240。"
+      }
+    },
+    {
+      "q": {
+        "ko": "상한이 가득 찬 상태로 두면 어떻게 되나요?",
+        "en": "What happens if I leave resources at the cap?",
+        "zh-Hant": "資源滿溢放置會怎樣？"
+      },
+      "a": {
+        "ko": "원신은 상한에서 자연 회복이 멈춰 그 시간이 그대로 손해입니다. 스타레일은 예비 개척력이 18분에 1(최대 2,400, 한 번에 300까지 추출)로, 명조는 웨이브플레이트 결정이 12분에 1(최대 480)로 쌓입니다. 보통 속도의 3분의 1, 2분의 1이므로 하루 한 번은 상한 아래로 내려 두는 편이 좋습니다.",
+        "en": "Genshin stops regenerating and that time is lost. Star Rail builds Reserved Trailblaze Power at one per 18 minutes (max 2,400, withdraw up to 300 at a time); Wuwa builds Waveplate Crystals at one per 12 minutes (max 480). Those are one third and one half of normal speed, so drop below the cap once a day.",
+        "zh-Hant": "原神在上限停止回復，該段時間全數損失。星穹鐵道以每 18 分鐘 1 點累積後備開拓力（上限 2,400，一次最多提取 300）；鳴潮以每 12 分鐘 1 顆累積結晶（上限 480）。各為正常速度的三分之一、二分之一，建議每天至少降至上限以下一次。"
+      }
+    },
+    {
+      "q": {
+        "ko": "하루에 몇 번 접속해야 손해가 없나요?",
+        "en": "How often should I log in each day to avoid loss?",
+        "zh-Hant": "一天要登入幾次才不會吃虧？"
+      },
+      "a": {
+        "ko": "하루 한 번 같은 시각이면 세 게임 모두 상한을 크게 넘기지 않습니다(0→가득 26시간 40분·30시간·24시간). 여유가 있으면 아침·저녁 두 번에 나눠 비우면 가장 손실이 적습니다. 특히 명조는 24시간이 정확히 하루치라 접속 시각이 늦어지면 그만큼 결정으로만 쌓입니다.",
+        "en": "Once a day at the same hour keeps all three near the cap (zero to full 26 h 40 min, 30 hours, 24 hours). Twice a day, morning and evening, loses least. Wuwa's 24 hours matches exactly one day, so slipping log-in times turn the gap into Crystals only.",
+        "zh-Hant": "每天同一時間一次，三款都不會大幅超過上限（從 0 到滿 26 小時 40 分、30 小時、24 小時）。方便時早晚兩次清空損失最少。鳴潮 24 小時剛好一天，登入時間若往後延，延遲部分只會累積為結晶。"
+      }
+    },
+    {
+      "q": {
+        "ko": "하루치 재화로 각 게임에서 몇 판을 돌 수 있나요?",
+        "en": "How many runs does a day's resource buy in each game?",
+        "zh-Hant": "一天的資源在各遊戲能打幾場？"
+      },
+      "a": {
+        "ko": "원신은 180으로 비경·지맥(20) 9판, 스타레일은 240으로 유물·차원(40) 6판, 명조는 240으로 연성·모의(40) 6판 또는 보스·테이싯(60) 4판입니다. 주간 한도가 있는 스타레일 전쟁의 여운(30, 주 3회)과 원신 주간 도전(30, 주 3회, 이후 60)을 먼저 처리하는 편이 좋습니다.",
+        "en": "Genshin's 180 buys nine 20-cost domain runs; Star Rail's 240 buys six 40-cost relic runs; Wuwa's 240 buys six 40-cost runs or four 60-cost boss runs. Clear weekly-limited content first: Star Rail Echo of War (30, three per week) and Genshin weekly bosses (30 for three, then 60).",
+        "zh-Hant": "原神 180 可打 9 場秘境或地脈（20）；星穹鐵道 240 可打 6 場遺器（40）；鳴潮 240 可打 6 場鍛造或模擬（40），或 4 場頭目或無音區（60）。先打有每週限額的星穹鐵道戰爭餘音（30，每週 3 次）與原神每週挑戰（前 3 次 30，之後 60）。"
+      }
+    },
+    {
+      "q": {
+        "ko": "명조 웨이브플레이트 결정은 어떻게 쓰나요?",
+        "en": "How are Wuwa Waveplate Crystals used?",
+        "zh-Hant": "鳴潮結晶波片結晶怎麼用？"
+      },
+      "a": {
+        "ko": "상한 240에 도달하면 웨이브플레이트 대신 결정이 12분에 1개씩 최대 480개까지 쌓입니다. 공식 문구는 웨이브플레이트와 '동등한 가치'로 교환한다는 것이고 위키는 1:1로 표기합니다. 480개면 12분에 1 기준으로 5,760분(96시간, 4일) 동안 쌓인 양입니다.",
+        "en": "At the 240 cap, Crystals replace Waveplates at one per 12 minutes up to 480. The official text promises exchange at equivalent value; the wiki lists 1:1. At one per 12 minutes, 480 is 5,760 minutes (96 hours, four days) of accumulation.",
+        "zh-Hant": "達上限 240 後，改以每 12 分鐘 1 顆累積結晶，上限 480 顆。官方文字為與結晶波片「等值交換」，Wiki 記為 1:1。以每 12 分鐘 1 顆計，480 顆為 5,760 分鐘（96 小時、4 天）的累積量。"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "label": "HoYoverse 고객센터 — Effective Resin Management",
+      "url": "https://support.hoyoverse.com/hc/en-us/articles/50333934832537-Effective-Resin-Management",
+      "verified_at": "2026-12-24"
+    },
+    {
+      "label": "원신 공식 — 4.7 업데이트 안내 (레진 상한 200)",
+      "url": "https://genshin.hoyoverse.com/en/news/detail/123975",
+      "verified_at": "2026-12-24"
+    },
+    {
+      "label": "HoYoWiki — 원신 아이템·자원 (2970)",
+      "url": "https://wiki.hoyolab.com/pc/genshin/entry/2970?lang=ko-kr",
+      "verified_at": "2026-12-24"
+    },
+    {
+      "label": "원신 공식 — 주간 도전 보상 안내",
+      "url": "https://genshin.hoyoverse.com/ko/news/detail/103907",
+      "verified_at": "2026-12-24"
+    },
+    {
+      "label": "HoYoWiki — 붕괴: 스타레일 개척력 (179)",
+      "url": "https://wiki.hoyolab.com/pc/hsr/entry/179?lang=ko-kr",
+      "verified_at": "2026-12-24"
+    },
+    {
+      "label": "스타레일 공식 — 3.0 업데이트 안내 (개척력 상한 300)",
+      "url": "https://hsr.hoyoverse.com/en-us/news/127987",
+      "verified_at": "2026-12-24"
+    },
+    {
+      "label": "HoYoWiki — 붕괴: 스타레일 예비 개척력 (1409)",
+      "url": "https://wiki.hoyolab.com/pc/hsr/entry/1409?lang=ko-kr",
+      "verified_at": "2026-12-24"
+    },
+    {
+      "label": "스타레일 공식 — 예비 개척력 안내 (1.3)",
+      "url": "https://hsr.hoyoverse.com/en-us/news/112854",
+      "verified_at": "2026-12-24"
+    },
+    {
+      "label": "HoYoWiki — 전쟁의 여운 주간 보상 (583)",
+      "url": "https://wiki.hoyolab.com/pc/hsr/entry/583?lang=ko-kr",
+      "verified_at": "2026-12-24"
+    },
+    {
+      "label": "명조 공식 — 1.2 패치 노트 (웨이브플레이트 결정)",
+      "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/1190",
+      "verified_at": "2026-12-24"
+    },
+    {
+      "label": "명조 공식 — 개발자 메시지 Vol.4 (결정 상한 480)",
+      "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/1109",
+      "verified_at": "2026-12-24"
+    },
+    {
+      "label": "명조 공식 — 1.0 공지 (결정 용제 60)",
+      "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/827",
+      "verified_at": "2026-12-24"
+    },
+    {
+      "label": "명조 공식 — 2.6 패치 노트 (결정 용제 일괄 사용)",
+      "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/3194",
+      "verified_at": "2026-12-24"
+    },
+    {
+      "label": "Wuthering Waves Wiki (wiki.gg) — Waveplate",
+      "url": "https://wutheringwaves.wiki.gg/wiki/Waveplate",
+      "verified_at": "2026-12-24"
+    },
+    {
+      "label": "Wuthering Waves Wiki (Fandom) — Waveplate",
+      "url": "https://wutheringwaves.fandom.com/wiki/Waveplate",
+      "verified_at": "2026-12-24"
+    },
+    {
+      "label": "NEXA — 원신 퓨어 레진 계산기 (/genshin/resin-calculator/)",
+      "url": "https://goldmir-95.github.io/genshin/resin-calculator/",
+      "verified_at": "2026-12-24"
+    },
+    {
+      "label": "NEXA — 붕괴: 스타레일 개척력 계산기 (/starrail/trailblaze-power-calculator/)",
+      "url": "https://goldmir-95.github.io/starrail/trailblaze-power-calculator/",
+      "verified_at": "2026-12-24"
+    },
+    {
+      "label": "NEXA — 명조 웨이브플레이트 계산기 (/wuwa/waveplate-calculator/)",
+      "url": "https://goldmir-95.github.io/wuwa/waveplate-calculator/",
+      "verified_at": "2026-12-24"
+    }
+  ]
+}

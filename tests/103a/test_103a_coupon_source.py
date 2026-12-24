@@ -79,7 +79,7 @@ def main() -> int:
     check("codes: FAQ 에 보강 매체명(추적기·매체)",
           "Serebii" in faq_text and "PokéBase" in faq_text and "GameRant" in faq_text and "Game8" in faq_text)
     check("codes: FAQ 에 '공식 확인 코드' 나열과 10M1NTRNR(제보) 구분 유지",
-          "공식 확인 코드는" in faq_text and "제보로 분류합니다" in faq_text)
+          "공식 확인 코드는" in faq_text and "미검증(제보만) 코드로 분류합니다" in faq_text)
 
     nos = re.search(r"<noscript>(.*?)</noscript>", html, re.S)
     nos_text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", nos.group(1))) if nos else ""
