@@ -1,7 +1,8 @@
 # 114-A 후속 수정 3건 — `/feed/` 허브 배지 · 검색 로딩 스켈레톤 `results` 과소집계 · `tests/109a` 패치 검증
 
 > 기준 `origin/source` `4a7389f62a09511ebd1393aa850c6cc98f063689` (PR #184 병합본, 2026-12-24 16:34 KST) — 작업 중 `origin/source` 변동 없음
-> 작업 브랜치 `fix/114a-feed-badges-search-skeleton-and-audit` (HEAD `abc8c78d27560f840817189573039a746628977c` + 이 문서 커밋)
+> 작업 브랜치 `fix/114a-feed-badges-search-skeleton-and-audit` — 코드 커밋 `abc8c78d27560f840817189573039a746628977c` + 문서 커밋 (본 문서 시점의 브랜치 head)
+> 최종 head `6b40cf4dc4c2f36768b63c5e9129fd61a157df02` 로 같은 7단계 병합을 재실행해 병합 head **`6fa28f33773a617c4530d4403442e0e1ef48266e`** (tree `ec40c9e43020ddf4acbd6103ab78cf40fc908658`)에서 `build.py --clean` ✅ · `check_build.py` 0/0 ✅ · `run_js_tests.py` ✅ · `verify_images.py` 0/0 ✅ · `tests/114a` **67 passed · 0 failed · 0 skipped** ✅ · `tests/109a` 패치 전 131/1 → 패치 후 132/0 ✅ 를 다시 확인했다(§4.4).
 > 변경 파일 4개 — `site/extra/feed/index.html` · `site/static/js/chrome.js` (수정 2) + `docs/114a-followup-fixes.md` · `tests/114a/test_114a_followup_fixes.py` (신규 2)
 > `dist/**`·`work/` 미커밋 · 원 PR(#185~#198) 브랜치 무수정 · 병합·운영 배포 없음(1회 수행)
 > 병합 검증은 detached 워크트리 `work/114a-merge-check` 에서 로컬 커밋(`--no-ff`)만 만들고 push 없이 수행한 뒤 `git worktree remove` 로 정리했다.
@@ -193,11 +194,12 @@ PR #185 → #187 → #195 → #196(+#198) → #197 → 본 PR(114-A)
 | 3 | #196 | rc 0 | rc 0 | `48a6d04afd0151c24d37b1f5aea7a8e7b845345c` | `3f31c9ddc5c5…` |
 | 4 | #198 | rc 0 | rc 0 | `24540d5d64e64354910adb370e53886fac964892` | `25fe6aeb7ab8…` |
 | 5 | #197 | rc 0 | rc 0 | `5a43ab37b76e3c9902de7d07f23227e8eb481125` | `8382c738929d…` |
-| 6 | **본 PR(114-A)** | rc 0 | rc 0 | **`913648ca14adbaea1e12250f71d44e388a9fd320`** | `316152c7bc66…` |
+| 6 | **본 PR(114-A)** — `abc8c78d` 기준 | rc 0 | rc 0 | **`913648ca14adbaea1e12250f71d44e388a9fd320`** | `316152c7bc66…` |
+| 6′ | **본 PR(114-A)** — 최종 head `6b40cf4d` 기준 재병합 | rc 0 | rc 0 | **`6fa28f33773a617c4530d4403442e0e1ef48266e`** | `ec40c9e43020…` |
 
 → **7단계 연속 충돌 0**. 최종 트리 `site/extra/feed/index.html`: 1147 `원신 허브 7.3` · 1149 `스타레일 허브 4.8` · 1152 `롤토체스 허브 19.2`(#194 반영). `chrome.js` 에도 `countResults()` 수정 반영.
 
-**병합 트리 검증 (최종 head `913648ca…`에서)**
+**병합 트리 검증 (최종 head `6fa28f33…`·직전 `913648ca…` 두 번 모두 같은 결과)**
 
 | 검증 | 결과 |
 |---|---|
@@ -206,7 +208,7 @@ PR #185 → #187 → #195 → #196(+#198) → #197 → 본 PR(114-A)
 | `python3 tests/run_js_tests.py` | ✅ 전체 통과 (`[js] 모든 스크립트 동작 확인`) |
 | `python3 tests/verify_images.py` | ✅ 오류 0 · 경고 0 (허브 14종 · 외부 이미지 호스트 1종 · 대표 이미지 18장) |
 | `dist/feed/index.html` | 1159 `원신 허브 7.3` · 1161 `스타레일 허브 4.8` · 1164 `롤토체스 허브 19.2` ✅ |
-| `tests/114a` (문서 커밋 후) | ✅ 통과 (feed·스켈레톤 회귀 포함, dist 는 빌드 후라 실제 검사) |
+| `tests/114a` | ✅ **67 passed · 0 failed · 0 skipped** (feed·스켈레톤 회귀·문서 검사, dist 는 빌드 후라 실제 검사) |
 | `tests/109a/test_109a_readiness.py` | 131 passed · 1 failed → §3.3 패치 후 132 passed · 0 failed (§3.4) |
 
 **병합 트리에서 다른 PR 테스트**
