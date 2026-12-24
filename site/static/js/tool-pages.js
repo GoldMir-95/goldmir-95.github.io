@@ -184,6 +184,128 @@
     } catch (e) { return ""; }
   }
 
+  /* ------------------------------------------- 099-C 메이플·LoL 증바람 */
+  function formatMeso(value) {
+    var n = Math.round(Number(value) || 0);
+    if (n >= 100000000) {
+      var eok = Math.floor(n / 100000000);
+      var man = Math.round((n % 100000000) / 10000);
+      if (man >= 10000) { eok += 1; man -= 10000; }
+      return man > 0 ? eok + "억 " + man.toLocaleString("ko-KR") + "만" : eok + "억";
+    }
+    if (n >= 10000) return Math.floor(n / 10000).toLocaleString("ko-KR") + "만";
+    return n.toLocaleString("ko-KR");
+  }
+  function mapleBossDivisor(boss, party) {
+    var p = clampInt(party, 1, 6);
+    var cap = boss && boss.max ? clampInt(boss.max, 1, 6) : 0;
+    return cap ? Math.min(p, cap) : p;
+  }
+  function mapleComputeBoss(bosses, pickedIndices, party) {
+    var list = Array.isArray(bosses) ? bosses : [];
+    var picked = Array.isArray(pickedIndices) ? pickedIndices : [];
+    var p = clampInt(party, 1, 6);
+    var week = [], month = [], seen = {};
+    for (var idx = 0; idx < picked.length; idx++) {
+      var i = parseInt(picked[idx], 10);
+      if (isNaN(i) || i < 0 || i >= list.length || seen[i]) continue;
+      seen[i] = true;
+      var b = list[i];
+      var share = (Number(b.v) || 0) / mapleBossDivisor(b, p);
+      var entry = { i: i, b: b, v: share };
+      if (b.cyc === "month") month.push(entry);
+      else week.push(entry);
+    }
+    function byShare(a, c) { return c.v !== a.v ? c.v - a.v : a.i - c.i; }
+    week.sort(byShare);
+    month.sort(byShare);
+    var top = week.slice(0, 12);
+    var cut = week.slice(12);
+    var sumWeek = 0, sumMonth = 0;
+    top.forEach(function (x) { sumWeek += x.v; });
+    month.forEach(function (x) { sumMonth += x.v; });
+    return {
+      party: p,
+      weekCount: week.length,
+      top: top,
+      cut: cut,
+      month: month,
+      sumWeek: sumWeek,
+      sumMonth: sumMonth
+    };
+  }
+  function lolGradeOf(score) {
+    return score >= 94 ? "S+" : score >= 88 ? "S" : score >= 80 ? "A" : "B";
+  }
+  function lolCompare3Pick(champ, picks, augMap) {
+    var raw = Array.isArray(picks) ? picks.slice(0, 3) : [];
+    var filled = raw.filter(function (p) { return !!p; });
+    if (!champ) return { state: "no-champ", ranked: [], missing: filled, best: [], ties: false };
+    if (filled.length < 3) {
+      return { state: "incomplete", missingCount: 3 - filled.length,
+               ranked: [], missing: [], best: [], ties: false };
+    }
+    var seen = {};
+    for (var u = 0; u < filled.length; u++) {
+      if (seen[filled[u]]) {
+        return { state: "duplicate", dup: filled[u],
+                 ranked: [], missing: [], best: [], ties: false };
+      }
+      seen[filled[u]] = true;
+    }
+    var scores = champ.augScores || {};
+    var map = augMap || {};
+    var rows = filled.map(function (name) {
+      var sc = Object.prototype.hasOwnProperty.call(scores, name) ? scores[name] : null;
+      return { name: name, score: typeof sc === "number" ? sc : null, aug: map[name] || null };
+    });
+    var scored = rows.filter(function (r) { return typeof r.score === "number"; })
+                     .sort(function (a, b) { return b.score - a.score; });
+    var missing = rows.filter(function (r) { return typeof r.score !== "number"; });
+    if (!scored.length) {
+      return { state: "no-basis", rows: rows, ranked: [], missing: missing, best: [], ties: false };
+    }
+    var bestScore = scored[0].score;
+    var best = scored.filter(function (r) { return r.score === bestScore; })
+                     .map(function (r) { return r.name; });
+    return {
+      state: "ok", rows: rows, ranked: scored, missing: missing,
+      best: best, ties: best.length > 1
+    };
+  }
+  var LOL_TIER_RANK = { S: 0, A: 1, B: 2, C: 3, D: 4 };
+  function lolFilterAugments(augs, opts) {
+    var list = Array.isArray(augs) ? augs : [];
+    var o = opts || {};
+    var q = String(o.q || "").trim().toLowerCase();
+    var grade = o.grade && o.grade !== "전체" ? o.grade : "";
+    var tier = o.tier && o.tier !== "전체" ? o.tier : "";
+    var sort = o.sort || "pick";
+    var out = list.filter(function (a) {
+      if (grade && a.grade !== grade) return false;
+      if (tier && a.tier !== tier) return false;
+      if (q) {
+        var hay = [a.name, a.effect, a.cat].concat(a.aliases || []).join(" ").toLowerCase();
+        if (hay.indexOf(q) < 0) return false;
+      }
+      return true;
+    }).slice();
+    out.sort(function (a, b) {
+      if (sort === "tier") {
+        var ra = Object.prototype.hasOwnProperty.call(LOL_TIER_RANK, a.tier) ? LOL_TIER_RANK[a.tier] : 9;
+        var rb = Object.prototype.hasOwnProperty.call(LOL_TIER_RANK, b.tier) ? LOL_TIER_RANK[b.tier] : 9;
+        if (ra !== rb) return ra - rb;
+        if ((b.pick || 0) !== (a.pick || 0)) return (b.pick || 0) - (a.pick || 0);
+      } else if (sort === "name") {
+        return String(a.name || "").localeCompare(String(b.name || ""), "ko");
+      } else {
+        if ((b.pick || 0) !== (a.pick || 0)) return (b.pick || 0) - (a.pick || 0);
+      }
+      return String(a.name || "").localeCompare(String(b.name || ""), "ko");
+    });
+    return out;
+  }
+
   var api = {
     tftCombo: tftCombo, tftCraftable: tftCraftable, tftNear: tftNear, parseInv: parseInv,
     genshinMatch: genshinMatch, genshinPossible: genshinPossible,
@@ -191,7 +313,9 @@
     pokemonBuckets: pokemonBuckets, pokemonOffense: pokemonOffense,
     staminaCalc: staminaCalc, durationLabel: durationLabel,
     waveplateCalc: waveplateCalc, pokemonSpeed: pokemonSpeed,
-    pokemonSpeedRank: pokemonSpeedRank, spRemaining: spRemaining
+    pokemonSpeedRank: pokemonSpeedRank, spRemaining: spRemaining,
+    formatMeso: formatMeso, mapleBossDivisor: mapleBossDivisor, mapleComputeBoss: mapleComputeBoss,
+    lolGradeOf: lolGradeOf, lolCompare3Pick: lolCompare3Pick, lolFilterAugments: lolFilterAugments
   };
   if (typeof window !== "undefined") window.NEXA_TOOL_PAGES = api;
   if (typeof document === "undefined" || !document.querySelector) return;
@@ -631,6 +755,227 @@
     render();
   }
 
+  /* ------------------------------------------- 099-C 메이플 보스 결정석 화면 */
+  function initMapleBoss(root) {
+    var data = readJson("maple-boss-data");
+    if (!data || !Array.isArray(data.bosses)) return;
+    var partySel = qs("[data-tc-maple-party]", root);
+    var qInput = qs("[data-tc-maple-q]", root);
+    var result = qs("[data-tc-maple-result]", root);
+    var boxes = qsa("input[data-tc-maple-boss]", root);
+    var items = qsa("[data-tc-boss-item]", root);
+    if (!partySel || !result || !boxes.length) return;
+    var storageKey = data.storageKey || "nexa:maple:boss";
+    var pickedMap = {};
+    var party = 1;
+
+    function loadState() {
+      var loaded = false;
+      try {
+        var raw = localStorage.getItem(storageKey);
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            party = clampInt(parsed.party, 1, 6);
+            if (parsed.picked && typeof parsed.picked === "object") {
+              Object.keys(parsed.picked).forEach(function (k) {
+                var i = parseInt(k, 10);
+                if (parsed.picked[k] && !isNaN(i) && i >= 0 && i < data.bosses.length) {
+                  pickedMap[i] = true;
+                }
+              });
+            }
+            loaded = true;
+          }
+        }
+      } catch (e) { /* storage unavailable */ }
+      if (!loaded) {
+        (data.defaultPicked || []).forEach(function (i) { pickedMap[i] = true; });
+      }
+    }
+    function saveState() {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify({ picked: pickedMap, party: party }));
+      } catch (e) { /* storage unavailable */ }
+    }
+    function syncControls() {
+      partySel.value = String(party);
+      boxes.forEach(function (cb) {
+        cb.checked = !!pickedMap[parseInt(cb.value, 10)];
+      });
+    }
+    function render() {
+      var indices = Object.keys(pickedMap).filter(function (k) { return pickedMap[k]; }).map(Number);
+      var res = mapleComputeBoss(data.bosses, indices, party);
+      var cutText = res.cut.length
+        ? res.cut.map(function (x) { return x.b.n + " " + x.b.d; }).join(", ")
+        : "없음";
+      var monthNote = res.month.length
+        ? res.month.map(function (x) { return x.b.n + " " + x.b.d + " " + formatMeso(x.v); }).join(" · ") + " · "
+        : "";
+      result.innerHTML =
+        '<p class="tc-answer"><strong>주간 상위 12종 합계: ' + esc(formatMeso(res.sumWeek)) + ' 메소</strong></p>' +
+        '<p>체크한 주간 보스 ' + res.weekCount + '종 중 ' + res.top.length + '종 반영 (' +
+        res.party + '인 기준). 제외 ' + res.cut.length + '종: ' + esc(cutText) + '.</p>' +
+        '<p>월간(검은 마법사): ' + esc(monthNote) + esc(formatMeso(res.sumMonth)) +
+        ' 메소 (주간 12종 한도와 별도).</p>';
+    }
+    function filterItems() {
+      var q = qInput ? String(qInput.value || "").trim().toLowerCase() : "";
+      items.forEach(function (el) {
+        var name = String(el.getAttribute("data-name") || "").toLowerCase();
+        var hit = !q || name.indexOf(q) >= 0;
+        el.hidden = !hit;
+      });
+      if (q) {
+        qsa(".tc-boss-grid", root).forEach(function (grid) {
+          var hasHit = qsa("[data-tc-boss-item]", grid).some(function (el) { return !el.hidden; });
+          var det = grid.closest ? grid.closest("details") : null;
+          if (det && hasHit) det.open = true;
+        });
+      }
+    }
+
+    loadState();
+    syncControls();
+    render();
+
+    partySel.addEventListener("change", function () {
+      party = clampInt(partySel.value, 1, 6);
+      saveState();
+      render();
+    });
+    boxes.forEach(function (cb) {
+      cb.addEventListener("change", function () {
+        var i = parseInt(cb.value, 10);
+        if (cb.checked) pickedMap[i] = true;
+        else delete pickedMap[i];
+        saveState();
+        render();
+      });
+    });
+    if (qInput) {
+      qInput.addEventListener("input", filterItems);
+      qInput.addEventListener("search", filterItems);
+    }
+    qsa("[data-tc-maple-preset]", root).forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var mode = btn.getAttribute("data-tc-maple-preset");
+        pickedMap = {};
+        if (mode === "ex13") {
+          (data.defaultPicked || []).forEach(function (i) { pickedMap[i] = true; });
+        } else if (mode === "top12") {
+          data.bosses.map(function (b, i) { return { i: i, b: b }; })
+            .filter(function (x) { return x.b.cyc !== "month"; })
+            .sort(function (a, c) { return c.b.v !== a.b.v ? c.b.v - a.b.v : a.i - c.i; })
+            .slice(0, 12)
+            .forEach(function (x) { pickedMap[x.i] = true; });
+        }
+        syncControls();
+        saveState();
+        render();
+      });
+    });
+  }
+
+  /* ------------------------------------------- 099-C LoL 증바람 증강 화면 */
+  function initLolAug(root) {
+    var data = readJson("lol-aug-data");
+    if (!data || !Array.isArray(data.augments) || !Array.isArray(data.champs)) return;
+    var champSel = qs("[data-tc-lol-champ]", root);
+    var pickSels = [0, 1, 2].map(function (i) { return qs('[data-tc-lol-pick="' + i + '"]', root); });
+    var cmpResult = qs("[data-tc-lol-result]", root);
+    var qInput = qs("[data-tc-lol-q]", root);
+    var gradeSel = qs("[data-tc-lol-grade]", root);
+    var tierSel = qs("[data-tc-lol-tier]", root);
+    var sortSel = qs("[data-tc-lol-sort]", root);
+    var rowsBody = qs("[data-tc-lol-rows]", root);
+    var countEl = qs("[data-tc-lol-count]", root);
+    var augMap = {};
+    var champMap = {};
+    data.augments.forEach(function (a) { augMap[a.name] = a; });
+    data.champs.forEach(function (c) { champMap[c.name] = c; });
+
+    function augBrief(name) {
+      var a = augMap[name];
+      if (!a) return esc(name);
+      return esc(a.name) + " (" + esc(a.grade) + " · " + esc(a.tier) +
+        " · 픽률 " + Number(a.pick || 0).toFixed(1) + "%) — " + esc(a.effect);
+    }
+    function renderCompare() {
+      if (!champSel || !cmpResult) return;
+      var picks = pickSels.map(function (el) { return el ? el.value : ""; });
+      var champ = champMap[champSel.value] || null;
+      var res = lolCompare3Pick(champ, picks, augMap);
+      var html = "";
+      if (res.state === "no-champ") {
+        html = '<p class="tc-answer"><strong>상세 24명 밖 챔피언 — 편집 점수 없음</strong></p>' +
+          '<p>우열을 단정하지 않고 등급·티어·픽률·효과만 표시합니다.</p>' +
+          '<ul class="tc-list">' + picks.filter(Boolean).map(function (n) {
+            return "<li>" + augBrief(n) + "</li>";
+          }).join("") + "</ul>";
+      } else if (res.state === "incomplete") {
+        html = '<p class="tc-answer"><strong>증강 3개를 모두 선택하세요</strong></p>' +
+          '<p>아직 ' + res.missingCount + '개가 비어 있습니다.</p>';
+      } else if (res.state === "duplicate") {
+        html = '<p class="tc-answer"><strong>중복 선택: ' + esc(res.dup) + '</strong></p>' +
+          '<p>서로 다른 증강 3개를 고르세요.</p>';
+      } else if (res.state === "no-basis") {
+        html = '<p class="tc-answer"><strong>' + esc(champ.name) + ': 선택한 3개 모두 편집 점수 미등록</strong></p>' +
+          '<p>우열을 단정하지 않고 등급·티어·픽률·효과만 표시합니다.</p>' +
+          '<ul class="tc-list">' + res.rows.map(function (r) {
+            return "<li>" + augBrief(r.name) + "</li>";
+          }).join("") + "</ul>";
+      } else {
+        var lead = res.best.map(function (n) { return n + " " + champ.augScores[n] + "점"; }).join(" · ");
+        var tieLbl = res.ties ? " 공동 1위" : " 1위";
+        var sub = res.ranked.map(function (r) {
+          return r.name + " " + r.score + "점(" + lolGradeOf(r.score) + ")";
+        }).join(" · ");
+        var missNote = res.missing.length
+          ? "<br>점수 미등록: " + res.missing.map(function (r) { return esc(r.name); }).join(", ")
+          : "";
+        html = '<p class="tc-answer"><strong>' + esc(champ.name) + ": " + esc(lead) + tieLbl + "</strong></p>" +
+          "<p>" + esc(sub) + missNote + "</p>";
+      }
+      cmpResult.innerHTML = html + '<p class="tc-note">※ 편집 추천 점수는 실경기 승률이 아닙니다.</p>';
+    }
+    function renderTable() {
+      if (!rowsBody) return;
+      var filtered = lolFilterAugments(data.augments, {
+        q: qInput ? qInput.value : "",
+        grade: gradeSel ? gradeSel.value : "전체",
+        tier: tierSel ? tierSel.value : "전체",
+        sort: sortSel ? sortSel.value : "pick"
+      });
+      if (countEl) countEl.textContent = filtered.length + "종 표시";
+      if (!filtered.length) {
+        rowsBody.innerHTML = '<tr><td colspan="6">조건에 맞는 증강이 없습니다.</td></tr>';
+        return;
+      }
+      rowsBody.innerHTML = filtered.map(function (a) {
+        return '<tr data-tc-aug-row="' + esc(a.name) + '">' +
+          '<th scope="row">' + esc(a.name) + '</th>' +
+          '<td><span class="tc-badge">' + esc(a.grade) + '</span></td>' +
+          '<td><span class="tc-badge" data-tier="' + esc(a.tier) + '">' + esc(a.tier) + '</span></td>' +
+          '<td class="tc-num">' + Number(a.pick || 0).toFixed(1) + '%</td>' +
+          '<td>' + esc(a.cat) + '</td>' +
+          '<td>' + esc(a.effect) + '</td></tr>';
+      }).join("");
+    }
+    [champSel].concat(pickSels).forEach(function (el) {
+      if (el) el.addEventListener("change", renderCompare);
+    });
+    [qInput, gradeSel, tierSel, sortSel].forEach(function (el) {
+      if (!el) return;
+      el.addEventListener("input", renderTable);
+      el.addEventListener("change", renderTable);
+      if (el === qInput) el.addEventListener("search", renderTable);
+    });
+    renderCompare();
+    renderTable();
+  }
+
   function init() {
     qsa("[data-tool-content]").forEach(function (root) {
       var kind = root.getAttribute("data-tool-content");
@@ -641,6 +986,8 @@
       else if (kind === "starrail-trailblaze-power-calculator") initStamina(root, "trailblaze");
       else if (kind === "wuwa-waveplate-calculator") initWaveplate(root);
       else if (kind === "pokemon-speed-calculator") initPokemonSpeed(root);
+      else if (kind === "maplestory-boss-crystal-calculator") initMapleBoss(root);
+      else if (kind === "lol-aram-augment-tier") initLolAug(root);
     });
   }
   if (document.readyState === "loading") {

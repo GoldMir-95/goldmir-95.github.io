@@ -1,5 +1,12 @@
 # HANDOFF.md — 다음 AI가 30초 안에 이어받는 문서
 
+## 2026-12-24 · 099-C 4차 독립 SEO 도구 2종 (메이플 결정석 · LoL 증바람 증강)
+
+기준 `efe5fb9` (PR `#167` / `099-A`, `source` 위 분기). 브랜치 `feat/099c-maple-lol-tools` (Ready PR은 `source` 대상 · 병합·배포 승인 대기).
+- **독립 도구 2종 published (10 → 12종)**: `/maplestory/boss-crystal-calculator/`(허브 `#maple-data` 보스 56종 + `docs/099a` 규칙·예시·FAQ, 상위 12종 합산·파티 최대 인원 분배·월간 검은 마법사 분리·`nexa:maple:boss` 저장) · `/lol/aram-augment-tier/`(허브 `#lol-data` 증강 83종·챔피언 24명 + `docs/099a` 예시·출처·FAQ, 3택 비교 공동 1위/미등록 처리·필터/정렬).
+- **검증**: `build --clean`·`check_build`(오류 0·경고 0, 콘텐츠 114 · HTML 147)·`run_js_tests` 전체·`verify_images`(오류 0·경고 4 기존 `arc-raiders`)·`094a`(172)·`094b`·`095a`(144)·`096a`(163)·`097a`(265)·`097b`(7+JS13)·`098b`(8+JS21)·`099a`(395)·`099c`(9+JS)·`verify_ux_standards`(`UX_STANDARDS_OK`). Playwright `360/390/1280px` 4페이지(`issues=[]`, 오버플로 `0px`, GA4 사전 전송 `0`, `FAQPage` 1, `1280×800` 결과 상단 노출 메이플 `743px`/LoL `661px`, 상호작용 전부 통과) 및 4장 스크린샷 검수 완료.
+- **병합 충돌·후속 참고**: `site/extra/*` 무수정으로 뮤즈 PR `#168`(`099-B`, CI 통과)과 파일 겹침 0건. PR `#167`(`099-A`)은 이 브랜치 베이스로 포함(병합 시 `#167` 종료 가능). `099-A` 점검에서 확인된 신규 공식 스타레일 코드 **`STARRAILZZERO`**는 `nexa-shared-data.js` 미반영(다음 데이터 갱신에서 승인 후 반영 예정).
+
 ## 2026-12-23 · 098-C TFT 아이템·지표 겹침 수정 + 4개 탭 서브탭 UX 정리
 
 기준 `41b784b` (`source`, PR `#162`·`#161` 배포본). 브랜치 `fix/098c-tft-overlap-ux-tabs` (PR은 `source` 대상 · 병합·배포 승인 대기).

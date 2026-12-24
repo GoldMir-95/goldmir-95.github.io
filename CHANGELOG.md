@@ -1,5 +1,12 @@
 # CHANGELOG — NEXA 릴리스 이력
 
+## 2026-12-24 · 099-C 4차 독립 SEO 도구 2종 (메이플 결정석 · LoL 증바람 증강)
+
+- `data/tool-pages.json`: `maplestory-boss-crystal-calculator`, `lol-aram-augment-tier` 2종 `published` 등록(독립 SEO 도구 10 → 12종, `updated_at: 2026-12-24`).
+- `scripts/{tool_content,build,check_build}.py`: 허브 SSOT(`#maple-data` 56종 · `#lol-data` 83종/24명) + `docs/099a-next-seo-data.md` 마커 블록 렌더러·빌드 디스패치·정합성 검증 추가(공식/참고 구분, `FAQPage` 단일 원본).
+- `site/static/{js,css}/tool-pages.{js,css}`: 순수 함수 6종(`NEXA_TOOL_PAGES` 노출) 및 `initMapleBoss`/`initLolAug` 추가(분석 이벤트 호출 0건), 반응형 스타일·모바일 검색창 전폭 개선.
+- `tests/099c/`(Python 9건 + JS), `tests/094b/test_tool_content_094b.py`, `tests/099a/test_099a_seo_data.py` 갱신(7→9종 `published`). 검증: `check_build` 오류 0·경고 0(HTML 147), JS/이미지/UX 표준/Playwright `360·390·1280px` 및 스크린샷 4장 통과.
+
 ## 2026-12-23 · 098-C TFT 아이템·지표 겹침 수정 · 서브탭 UX 정리
 
 - `site/extra/tft/index.html`: 데스크톱 `.dk-items` `92px → 118px`·`<=1200px` 카드 전환으로 아이템 아이콘·`.dk-ct` 배지와 `평균 등수` 겹침 제거(실측 최소 간격 `10px`).

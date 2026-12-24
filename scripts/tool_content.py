@@ -564,7 +564,12 @@ STAMINA_RENDERERS = ("genshin-resin-calculator", "starrail-trailblaze-power-calc
 # 포켓몬 종족값만은 허브 #pkm-data mons[].s[5] 가 SSOT 입니다(문서에 복사하지 않음).
 WAVEPLATE_RENDERER = "wuwa-waveplate-calculator"
 SPEED_RENDERER = "pokemon-speed-calculator"
-DOC_FAQ_RENDERERS = STAMINA_RENDERERS + (WAVEPLATE_RENDERER, SPEED_RENDERER)
+# 099-C: 메이플 결정석·LoL 증바람 증강도 허브 JSON(#maple-data/#lol-data) SSOT + docs/099a FAQ·출처.
+MAPLE_BOSS_RENDERER = "maplestory-boss-crystal-calculator"
+LOL_AUG_RENDERER = "lol-aram-augment-tier"
+DOC_FAQ_RENDERERS = STAMINA_RENDERERS + (
+    WAVEPLATE_RENDERER, SPEED_RENDERER, MAPLE_BOSS_RENDERER, LOL_AUG_RENDERER
+)
 
 
 def extract_doc_blocks(md_text: str, tool_id: str, label: str, *,
@@ -1177,3 +1182,413 @@ def render_pokemon_speed(pkm_data: dict, data: dict, faq: list, *,
   </div>
   {embed_json("pokemon-speed-data", payload)}
 </section>"""
+
+
+# ---------------------------------------------------------------------------
+# 099-C: 메이플스토리 주간 보스 결정석 계산기 · LoL 증바람 증강 티어/3택 비교
+# 허브 JSON(#maple-data · #lol-data)을 SSOT로 읽고 FAQ·출처·공식 구분은
+# docs/099a-next-seo-data.md 마커 블록에서 읽습니다.
+
+def format_meso(value) -> str:
+    """허브 meso() 와 같은 표기 (1억 이상 'N억 M만', 1만 이상 'M만')."""
+    n = int(round(float(value)))
+    if n >= 100_000_000:
+        eok = n // 100_000_000
+        man = round((n % 100_000_000) / 10_000)
+        if man >= 10_000:
+            eok += 1
+            man -= 10_000
+        return f"{eok}억 {man:,}만" if man > 0 else f"{eok}억"
+    if n >= 10_000:
+        return f"{n // 10_000:,}만"
+    return f"{n:,}"
+
+
+def maple_boss_divisor(boss: dict, party: int) -> int:
+    p = max(1, min(6, int(party)))
+    cap = boss.get("max")
+    return min(p, int(cap)) if cap else p
+
+
+def maple_compute_boss(bosses: list, picked_indices: list, party: int = 1) -> dict:
+    """주간 상위 12종 합산 + 제외 목록 + 월간 검은 마법사 분리 합산."""
+    week, month = [], []
+    seen = set()
+    for raw_i in picked_indices:
+        try:
+            i = int(raw_i)
+        except (TypeError, ValueError):
+            continue
+        if i in seen or i < 0 or i >= len(bosses):
+            continue
+        seen.add(i)
+        b = bosses[i]
+        share = float(b["v"]) / maple_boss_divisor(b, party)
+        entry = {"i": i, "b": b, "v": share}
+        (month if b.get("cyc") == "month" else week).append(entry)
+    week.sort(key=lambda x: (-x["v"], x["i"]))
+    month.sort(key=lambda x: (-x["v"], x["i"]))
+    top, cut = week[:12], week[12:]
+    return {
+        "party": max(1, min(6, int(party))),
+        "week_count": len(week),
+        "top": top,
+        "cut": cut,
+        "month": month,
+        "sum_week": sum(x["v"] for x in top),
+        "sum_month": sum(x["v"] for x in month),
+    }
+
+
+def _099a_source_list(doc_data: dict, title: str) -> str:
+    seen = set()
+    items = []
+    for fact in (doc_data.get("facts") or {}).values():
+        if not isinstance(fact, dict):
+            continue
+        official = bool(fact.get("official"))
+        for url in fact.get("sources") or []:
+            if not url or not str(url).startswith("https://") or url in seen:
+                continue
+            seen.add(url)
+            tag = "공식" if official else "참고"
+            items.append(
+                f'<li><span class="tc-badge" data-official="{"true" if official else "false"}">{tag}</span> '
+                f'<a href="{esc(url)}" target="_blank" rel="noopener">{esc(url)}</a></li>'
+            )
+    notes = "".join(f'<li>{esc(n)}</li>' for n in (doc_data.get("source_notes") or []))
+    notes_html = f'<ul class="tc-list">{notes}</ul>' if notes else ""
+    return (
+        f'<details><summary>{esc(title)} ({len(items)}건)</summary>'
+        f'{notes_html}'
+        f'<ul class="tc-list tc-sources">{"".join(items)}</ul></details>'
+    )
+
+
+def validate_maple_boss(maple_data: dict, doc_data: dict, faq: list, *, label: str) -> dict:
+    _need(doc_data.get("id") == MAPLE_BOSS_RENDERER,
+          f"{label}: 데이터 id 가 {MAPLE_BOSS_RENDERER} 가 아닙니다.")
+    checked = str(doc_data.get("checked_at") or "")
+    _need(bool(re.fullmatch(r"\d{4}-\d{2}-\d{2}", checked)),
+          f"{label}: checked_at(YYYY-MM-DD)이 필요합니다.")
+    bosses = maple_data.get("bosses")
+    _need(isinstance(bosses, list) and len(bosses) >= 50,
+          f"{label}: #maple-data bosses 배열이 비었거나 부족합니다.")
+    for idx, b in enumerate(bosses):
+        _need(isinstance(b, dict) and b.get("n") and b.get("d")
+              and isinstance(b.get("v"), (int, float)) and b["v"] > 0,
+              f"{label}: bosses[{idx}] 형식 오류")
+    _need(isinstance(faq, list) and len(faq) >= 5, f"{label}: FAQ 5문항 이상이 필요합니다.")
+    for i, item in enumerate(faq):
+        _need(isinstance(item, dict) and item.get("q") and item.get("a"),
+              f"{label}: faq[{i}] q/a 누락")
+    examples = (doc_data.get("rules") or {}).get("examples") or []
+    _need(len(examples) >= 3, f"{label}: rules.examples 3건 이상이 필요합니다.")
+    by_key = {(b["n"], b["d"]): i for i, b in enumerate(bosses)}
+    weekly_cnt = sum(1 for b in bosses if b.get("cyc") != "month")
+    monthly_cnt = len(bosses) - weekly_cnt
+    unverified_cnt = int((doc_data.get("facts") or {}).get("community_only_prices_count", {}).get("value", 8))
+    return {
+        "checked": checked,
+        "patch": (maple_data.get("patch") or {}).get("current") or (maple_data.get("patch") or {}).get("ver") or "",
+        "bosses": bosses,
+        "by_key": by_key,
+        "weekly_cnt": weekly_cnt,
+        "monthly_cnt": monthly_cnt,
+        "official_cnt": len(bosses) - unverified_cnt,
+        "unverified_cnt": unverified_cnt,
+        "examples": examples,
+    }
+
+
+def render_maple_boss(maple_data: dict, doc_data: dict, faq: list, *,
+                      hub_href: str, label: str) -> str:
+    v = validate_maple_boss(maple_data, doc_data, faq, label=label)
+    bosses, by_key = v["bosses"], v["by_key"]
+    # 기본 예시: 099-A "주간 13종 솔플 — 단가 낮은 1종 제외"
+    ex13 = next((ex for ex in v["examples"] if ex.get("weekly_count") == 13), v["examples"][0])
+    default_picked = [by_key[tuple(p)] for p in (ex13.get("picked") or []) if tuple(p) in by_key]
+    init_res = maple_compute_boss(bosses, default_picked, int(ex13.get("party") or 1))
+    cut_text = ", ".join(f'{x["b"]["n"]} {x["b"]["d"]}' for x in init_res["cut"]) or "없음"
+
+    def boss_checkbox(i: int, b: dict) -> str:
+        chk = " checked" if i in default_picked else ""
+        cyc = "월간" if b.get("cyc") == "month" else "주간"
+        cap = f' · 최대 {b["max"]}인' if b.get("max") else ""
+        return (
+            f'<label class="tc-boss-item" data-tc-boss-item="{i}" data-cyc="{esc(b.get("cyc") or "week")}" '
+            f'data-name="{esc(b["n"] + " " + b["d"])}">'
+            f'<input type="checkbox" value="{i}" data-tc-maple-boss{chk}>'
+            f'<span class="tc-boss-name"><b>{esc(b["n"])}</b> <small>{esc(b["d"])}{esc(cap)}</small></span>'
+            f'<span class="tc-boss-price">{esc(format_meso(b["v"]))}</span>'
+            f'<span class="tc-sr">{cyc}</span></label>'
+        )
+
+    weekly_list = [(i, b) for i, b in enumerate(bosses) if b.get("cyc") != "month"]
+    monthly_list = [(i, b) for i, b in enumerate(bosses) if b.get("cyc") == "month"]
+    weekly_html = "".join(boss_checkbox(i, b) for i, b in weekly_list)
+    monthly_html = "".join(boss_checkbox(i, b) for i, b in monthly_list)
+
+    ex_rows = "".join(
+        f'<tr data-tc-example-row="{idx}">'
+        f'<th scope="row">{esc(ex.get("scenario", ""))}</th>'
+        f'<td>{esc(str(ex.get("party", 1)))}인</td>'
+        f'<td><strong>{esc(str(ex.get("label", "")))} 메소</strong></td>'
+        f'<td>{esc(ex.get("note", ""))}</td></tr>'
+        for idx, ex in enumerate(v["examples"])
+    )
+    price_rows = "".join(
+        f'<tr data-tc-boss-row="{i}"><th scope="row">{esc(b["n"])}</th>'
+        f'<td>{esc(b["d"])}</td><td>{"월간" if b.get("cyc") == "month" else "주간"}</td>'
+        f'<td>Lv.{esc(str(b.get("lv", "")))}</td>'
+        f'<td>{esc(str(b.get("max", 6)))}인</td>'
+        f'<td>{int(b["v"]):,}</td></tr>'
+        for i, b in enumerate(bosses)
+    )
+    payload = {
+        "kind": "maple-boss",
+        "storageKey": "nexa:maple:boss",
+        "weeklyLimit": 12,
+        "defaultPicked": default_picked,
+        "bosses": [
+            {"n": b["n"], "d": b["d"], "lv": b.get("lv", 0), "v": int(b["v"]),
+             "max": b.get("max"), "cyc": b.get("cyc") or "week"}
+            for b in bosses
+        ],
+        "hub": hub_href,
+    }
+    return f"""
+<section class="nx-card tc" data-tool-content="maplestory-boss-crystal-calculator">
+  <div class="nx-cb">
+    <p class="tc-meta">보스 {len(bosses)}종(주간 {v["weekly_cnt"]} · 월간 {v["monthly_cnt"]}) · 공식 표 일치 {v["official_cnt"]}종 / 커뮤니티 기준 {v["unverified_cnt"]}종 · 패치 {esc(v["patch"])} · 데이터 기준일 {esc(v["checked"])}</p>
+    <h2>주간 보스 결정석 계산기</h2>
+    <p class="tc-note">잡을 주간 보스를 체크하면 단가가 높은 <strong>상위 12종만 합산</strong>합니다. 월간 검은 마법사는 주간 한도와 따로 합산하며, 파티 분배는 보스 최대 인원(예: 림보 익스트림 최대 3인)까지만 나눕니다.</p>
+    <div class="tc-bar">
+      <label class="tc-inline-field">파티 인원
+        <select data-tc-maple-party aria-label="파티 인원">
+          <option value="1" selected>1인 (솔플)</option>
+          <option value="2">2인</option>
+          <option value="3">3인</option>
+          <option value="4">4인</option>
+          <option value="5">5인</option>
+          <option value="6">6인</option>
+        </select>
+      </label>
+      <label class="tc-inline-field tc-grow">보스 검색
+        <input type="search" data-tc-maple-q placeholder="예: 진 힐라, 루시드, 하드" aria-label="보스 검색">
+      </label>
+    </div>
+    <div class="tc-bar tc-actions">
+      <button type="button" class="tc-btn" data-tc-maple-preset="ex13">예시 13종</button>
+      <button type="button" class="tc-btn" data-tc-maple-preset="top12">주간 상위 12종</button>
+      <button type="button" class="tc-btn" data-tc-maple-preset="clear">초기화</button>
+      <a class="tc-btn tc-link-btn" href="{esc(hub_href)}#tab-boss">허브 보스 탭 ↗</a>
+    </div>
+    <div class="tc-result" data-tc-maple-result aria-live="polite">
+      <p class="tc-answer"><strong>주간 상위 12종 합계: {esc(format_meso(init_res["sum_week"]))} 메소</strong></p>
+      <p>체크한 주간 보스 {init_res["week_count"]}종 중 {len(init_res["top"])}종 반영 ({init_res["party"]}인 기준). 제외 {len(init_res["cut"])}종: {esc(cut_text)}.</p>
+      <p>월간(검은 마법사): {esc(format_meso(init_res["sum_month"]))} 메소 (주간 12종 한도와 별도).</p>
+    </div>
+    <details open><summary>주간 보스 체크 ({v["weekly_cnt"]}종)</summary>
+      <div class="tc-boss-grid" data-tc-maple-weekly>{weekly_html}</div>
+    </details>
+    <details><summary>월간 보스 체크 — 검은 마법사 ({v["monthly_cnt"]}종)</summary>
+      <div class="tc-boss-grid" data-tc-maple-monthly>{monthly_html}</div>
+    </details>
+    <h2>대표 예시</h2>
+    <div class="tc-scroll"><table class="tc-table" data-tc-example-rows="{len(v["examples"])}">
+      <caption>2026-09-17 개편 표 기준 대표 계산 결과입니다.</caption>
+      <thead><tr><th scope="col">시나리오</th><th scope="col">인원</th><th scope="col">수익</th><th scope="col">비고</th></tr></thead>
+      <tbody>{ex_rows}</tbody></table></div>
+    <details><summary>전체 보스 결정석 가격표 ({len(bosses)}종)</summary>
+      <div class="tc-scroll"><table class="tc-table" data-tc-boss-rows="{len(bosses)}">
+        <caption>단가는 1인(솔플) 기준 메소입니다.</caption>
+        <thead><tr><th scope="col">보스</th><th scope="col">난이도</th><th scope="col">주기</th><th scope="col">레벨</th><th scope="col">최대 인원</th><th scope="col">단가(메소)</th></tr></thead>
+        <tbody>{price_rows}</tbody></table></div></details>
+    {_faq_html(faq)}
+    {_099a_source_list(doc_data, "출처 목록(공식 KMS 공지·참고)")}
+    <p class="tc-note">비공식 팬 도구입니다. 공식 공지 표({v["official_cnt"]}종)와 커뮤니티 기준 값({v["unverified_cnt"]}종)·처치/파티 규칙을 구분해 표기했습니다. 패치로 가격·판매 한도가 바뀌면 기준일과 함께 갱신합니다.</p>
+  </div>
+  {embed_json("maple-boss-data", payload)}
+</section>"""
+
+
+def lol_grade_of(score: int) -> str:
+    return "S+" if score >= 94 else "S" if score >= 88 else "A" if score >= 80 else "B"
+
+
+def lol_compare_3pick(champ: dict | None, picks: list, aug_map: dict) -> dict:
+    filled = [p for p in picks if p]
+    if not champ:
+        return {"state": "no-champ", "ranked": [], "missing": filled}
+    if len(filled) < 3:
+        return {"state": "incomplete", "missing_count": 3 - len(filled), "ranked": [], "missing": []}
+    scores = champ.get("augScores") or {}
+    rows = [{"name": n, "score": scores.get(n), "aug": aug_map.get(n)} for n in picks[:3]]
+    scored = sorted([r for r in rows if isinstance(r["score"], (int, float))],
+                    key=lambda r: -r["score"])
+    missing = [r for r in rows if not isinstance(r["score"], (int, float))]
+    if not scored:
+        return {"state": "no-basis", "rows": rows, "ranked": [], "missing": missing}
+    best_score = scored[0]["score"]
+    best = [r["name"] for r in scored if r["score"] == best_score]
+    return {
+        "state": "ok",
+        "rows": rows,
+        "ranked": scored,
+        "missing": missing,
+        "best": best,
+        "ties": len(best) > 1,
+    }
+
+
+def validate_lol_aug(lol_data: dict, doc_data: dict, faq: list, *, label: str) -> dict:
+    _need(doc_data.get("id") == LOL_AUG_RENDERER,
+          f"{label}: 데이터 id 가 {LOL_AUG_RENDERER} 가 아닙니다.")
+    checked = str(doc_data.get("checked_at") or "")
+    _need(bool(re.fullmatch(r"\d{4}-\d{2}-\d{2}", checked)),
+          f"{label}: checked_at(YYYY-MM-DD)이 필요합니다.")
+    augs = lol_data.get("augments")
+    champs = lol_data.get("champs")
+    _need(isinstance(augs, list) and len(augs) >= 50, f"{label}: augments 배열이 부족합니다.")
+    _need(isinstance(champs, list) and len(champs) >= 20, f"{label}: champs 배열이 부족합니다.")
+    _need(isinstance(faq, list) and len(faq) >= 5, f"{label}: FAQ 5문항 이상이 필요합니다.")
+    for i, item in enumerate(faq):
+        _need(isinstance(item, dict) and item.get("q") and item.get("a"),
+              f"{label}: faq[{i}] q/a 누락")
+    examples = (doc_data.get("rules") or {}).get("compare_examples") or []
+    _need(len(examples) >= 2, f"{label}: rules.compare_examples 2건 이상이 필요합니다.")
+    aug_map = {a["name"]: a for a in augs if isinstance(a, dict) and a.get("name")}
+    champ_map = {c["name"]: c for c in champs if isinstance(c, dict) and c.get("name")}
+    dc = lol_data.get("dataChecked")
+    dc_date = str(dc.get("date") or "") if isinstance(dc, dict) else str(dc or "")
+    dc_patch = str(dc.get("patch") or "") if isinstance(dc, dict) else ""
+    return {
+        "checked": checked,
+        "version": str(lol_data.get("version") or ""),
+        "data_checked": dc_date,
+        "mode_patch": dc_patch,
+        "augments": augs,
+        "champs": champs,
+        "aug_map": aug_map,
+        "champ_map": champ_map,
+        "examples": examples,
+    }
+
+
+def render_lol_aug(lol_data: dict, doc_data: dict, faq: list, *,
+                   hub_href: str, label: str) -> str:
+    v = validate_lol_aug(lol_data, doc_data, faq, label=label)
+    augs, champs = v["augments"], v["champs"]
+    aug_sorted = sorted(augs, key=lambda a: (-(a.get("pick") or 0), a.get("name", "")))
+    ex0 = v["examples"][0]
+    default_champ = ex0.get("champ", "애쉬")
+    default_picks = list(ex0.get("picks") or ["보석 건틀릿", "양손잡이", "되풀이"])[:3]
+    init_cmp = lol_compare_3pick(v["champ_map"].get(default_champ), default_picks, v["aug_map"])
+    if init_cmp["state"] == "ok":
+        lead = " · ".join(f'{n} {v["champ_map"][default_champ]["augScores"][n]}점' for n in init_cmp["best"])
+        tie_lbl = " 공동 1위" if init_cmp["ties"] else " 1위"
+        init_headline = f'{esc(default_champ)}: {esc(lead)}{tie_lbl}'
+        init_sub = " · ".join(f'{r["name"]} {r["score"]}점({lol_grade_of(r["score"])})' for r in init_cmp["ranked"])
+    else:
+        init_headline = "챔피언과 증강 3개를 선택하세요"
+        init_sub = ""
+
+    champ_opts = "".join(
+        f'<option value="{esc(c["name"])}"{" selected" if c["name"] == default_champ else ""}>{esc(c["name"])} ({esc(c.get("tier", ""))})</option>'
+        for c in champs
+    ) + '<option value="__other__">그 외 챔피언 (상세 24명 밖)</option>'
+
+    def aug_opts(selected: str) -> str:
+        return "".join(
+            f'<option value="{esc(a["name"])}"{" selected" if a["name"] == selected else ""}>'
+            f'{esc(a["name"])} ({esc(a.get("grade", ""))} · {esc(a.get("tier", ""))})</option>'
+            for a in aug_sorted
+        )
+
+    pick_sels = "".join(
+        f'<label class="tc-inline-field">증강 {idx + 1}'
+        f'<select data-tc-lol-pick="{idx}" aria-label="증강 {idx + 1}">{aug_opts(default_picks[idx])}</select></label>'
+        for idx in range(3)
+    )
+    aug_rows = "".join(
+        f'<tr data-tc-aug-row="{esc(a["name"])}">'
+        f'<th scope="row">{esc(a["name"])}</th>'
+        f'<td><span class="tc-badge">{esc(a.get("grade", ""))}</span></td>'
+        f'<td><span class="tc-badge" data-tier="{esc(a.get("tier", ""))}">{esc(a.get("tier", ""))}</span></td>'
+        f'<td class="tc-num">{float(a.get("pick") or 0):.1f}%</td>'
+        f'<td>{esc(a.get("cat", ""))}</td>'
+        f'<td>{esc(a.get("effect", ""))}</td></tr>'
+        for a in aug_sorted
+    )
+    ex_rows = "".join(
+        f'<tr data-tc-example-row="{idx}"><th scope="row">{esc(ex.get("champ", ""))}</th>'
+        f'<td>{esc(" · ".join(ex.get("picks") or []))}</td>'
+        f'<td>{esc(ex.get("note", ""))}</td></tr>'
+        for idx, ex in enumerate(v["examples"])
+    )
+    payload = {
+        "kind": "lol-aug",
+        "version": v["version"],
+        "augments": [
+            {"name": a["name"], "grade": a.get("grade", ""), "tier": a.get("tier", ""),
+             "pick": float(a.get("pick") or 0), "cat": a.get("cat", ""),
+             "effect": a.get("effect", ""), "why": a.get("why", ""),
+             "aliases": a.get("aliases") or []}
+            for a in aug_sorted
+        ],
+        "champs": [
+            {"id": c.get("id", ""), "name": c["name"], "tier": c.get("tier", ""),
+             "bestAug": c.get("bestAug", ""), "augScores": c.get("augScores") or {}}
+            for c in champs
+        ],
+        "hub": hub_href,
+    }
+    patch_lbl = f'{v["mode_patch"]} ({v["version"]})' if v.get("mode_patch") else v["version"]
+    return f"""
+<section class="nx-card tc" data-tool-content="lol-aram-augment-tier">
+  <div class="nx-cb">
+    <p class="tc-meta">허브 증강 {len(augs)}종 · 상세 챔피언 {len(champs)}명 · 패치 {esc(patch_lbl)} · 데이터 기준일 {esc(v["checked"])} (허브 확인 {esc(v["data_checked"])}) · 공식 패치 노트 변경점과 커뮤니티 참고 티어·NEXA 편집 추천 점수를 구분 표기</p>
+    <h2>증바람 증강 3택 비교기</h2>
+    <p class="tc-note">챔피언을 고르고 게임에 뜬 증강 3개를 선택하면 NEXA 편집 추천 점수 순위를 보여줍니다. 24명 상세 밖 챔피언이나 점수 없는 증강은 우열을 단정하지 않고 등급·효과·픽률만 표시합니다.</p>
+    <div class="tc-form">
+      <label class="tc-inline-field">챔피언 <select data-tc-lol-champ aria-label="챔피언 선택">{champ_opts}</select></label>
+      {pick_sels}
+    </div>
+    <div class="tc-result" data-tc-lol-result aria-live="polite">
+      <p class="tc-answer"><strong>{init_headline}</strong></p>
+      <p>{esc(init_sub)}</p>
+      <p class="tc-note">※ 편집 추천 점수는 실경기 승률이 아닙니다.</p>
+    </div>
+    <h2>아수라장 증강 티어표 ({len(augs)}종)</h2>
+    <div class="tc-bar">
+      <label class="tc-inline-field tc-grow">검색 <input type="search" data-tc-lol-q placeholder="증강명 · 초성 별칭 · 효과" aria-label="증강 검색"></label>
+      <label class="tc-inline-field">등급 <select data-tc-lol-grade aria-label="등급 필터">
+        <option value="전체">전체</option><option value="프리즘">프리즘</option><option value="골드">골드</option><option value="실버">실버</option>
+      </select></label>
+      <label class="tc-inline-field">티어 <select data-tc-lol-tier aria-label="티어 필터">
+        <option value="전체">전체</option><option value="S">S</option><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option>
+      </select></label>
+      <label class="tc-inline-field">정렬 <select data-tc-lol-sort aria-label="정렬 기준">
+        <option value="pick">픽률순</option><option value="tier">티어순</option><option value="name">이름순</option>
+      </select></label>
+    </div>
+    <div class="tc-bar tc-actions">
+      <span class="tc-count" data-tc-lol-count>{len(augs)}종 표시</span>
+      <a class="tc-btn tc-link-btn" href="{esc(hub_href)}#tab-augments">허브 증강 탭 ↗</a>
+    </div>
+    <div class="tc-scroll tc-aug-scroll"><table class="tc-table">
+      <caption>허브 등록 {len(augs)}종 기준(전체 239종의 부분 집합). 티어·픽률은 공개 참고 자료 기준이며 Riot 공식 승률이 아닙니다.</caption>
+      <thead><tr><th scope="col">증강</th><th scope="col">등급</th><th scope="col">티어</th><th scope="col">픽률</th><th scope="col">분류</th><th scope="col">효과</th></tr></thead>
+      <tbody data-tc-lol-rows>{aug_rows}</tbody></table></div>
+    <details><summary>3택 비교 대표 예시 ({len(v["examples"])}건)</summary>
+      <div class="tc-scroll"><table class="tc-table" data-tc-example-rows="{len(v["examples"])}">
+        <thead><tr><th scope="col">챔피언</th><th scope="col">후보 3개</th><th scope="col">결과</th></tr></thead>
+        <tbody>{ex_rows}</tbody></table></div></details>
+    {_faq_html(faq)}
+    {_099a_source_list(doc_data, "출처 목록(Riot 공식 패치 노트·참고)")}
+    <p class="tc-note">비공식 팬 도구입니다. 챔피언 점수는 NEXA 편집 추천이며 실경기 표본 승률이 아닙니다. 패치 26.24에서 변경된 증강 중 허브에 없는 5종은 추후 대조 후 반영합니다.</p>
+  </div>
+  {embed_json("lol-aug-data", payload)}
+</section>"""
+
