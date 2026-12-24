@@ -812,6 +812,53 @@
      DOMContentLoaded 부팅 전에 도착합니다. 로드 실패 시 자체 제작 초상으로 폴백합니다. -->
 <script src="{{BASE}}/assets/js/genshin-icons.js?v={{BUILD_ID}}" defer></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"원신 공략 허브","url":"{{ORIGIN}}{{BASE}}/genshin/","applicationCategory":"GameApplication","operatingSystem":"Web","inLanguage":"ko","description":"원신 현재 7.3 「그녀가 사랑한 세상」(2026-12-16 적용) 공략 허브. 티어·육성 수치는 7.2 기준으로 분리 표기한 캐릭터 50명의 원소·무기·역할·티어 도감, 추천 무기·성유물·목표 스탯, 7원소 반응 배율과 별빛 반응, 4인 파티 빌더·원소 공명, 리딤 코드와 퓨어 레진 완충 계산을 한 페이지에 모은 공략 허브","isPartOf":{"@type":"WebSite","name":"NEXA","url":"{{ORIGIN}}{{BASE}}/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"NEXA","item":"{{ORIGIN}}{{BASE}}/"},{"@type":"ListItem","position":2,"name":"원신 공략","item":"{{ORIGIN}}{{BASE}}/genshin/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"원신 공략의 현재 버전과 티어 기준은 무엇인가요?","acceptedAnswer":{"@type":"Answer","text":"현재 버전은 7.3 「그녀가 사랑한 세상」으로, 2026년 12월 16일 07시(한국 시간) 점검을 거쳐 적용됐습니다. 전반 기원에서는 아나스타샤(얼음·활)와 다니카(번개·양손검)가 등장합니다. 이 페이지의 티어·육성 수치는 7.2 기준으로 분리 표기합니다."}},{"@type":"Question","name":"퓨어 레진 상한과 회복 속도는?","acceptedAnswer":{"@type":"Answer","text":"상한은 200이고 8분에 1씩 회복해 0에서 가득까지 26시간 40분, 하루 180이 회복됩니다. 160 상한은 4.7 버전 이전 수치이며, 상한에 도달하면 회복이 멈춥니다."}},{"@type":"Question","name":"원신 리딤 코드로 지금 쓸 수 있는 것은?","acceptedAnswer":{"@type":"Answer","text":"2026년 12월 23일 확인 기준 공식 확인 코드는 AMONGSNEZHNAYA, GS73XDGELU, GS73XIABBB, GS73XOQOTQ(GS73X 묶음 계정당 1개), ANASTASYA, BDDXLL2RKD9S, PJ2KEBRAYSRM(12월 29일 전후 만료 표기·시각 미표기)이고, TSARITSASCALLTOARMS는 2027년 1월 16일 00:59까지입니다. GENSHINGIFT는 2026년 5월 20일 사용 한도 도달로 만료됐고, AZHGG7H2ZQZS는 2026년 12월 22일 사용자 실측으로 만료가 확인됐습니다. CDOF4X83H7X2는 12월 23일 추적기에서 만료로 분류됐으나 공식 만료 공지가 없어 만료 확인 중이며, QYJWFB784MFL은 공식 게시 확인이 안 돼 미검증입니다. POYMANSXF877은 12월 16일, 7.3 특별 방송 코드 THEHEADMAID·CRYOARCHONAFS·THEWORLDSHELOVES는 12월 7일 만료됐습니다."}},{"@type":"Question","name":"촉진과 만개 반응 계수는 얼마인가요?","acceptedAnswer":{"@type":"Answer","text":"격변 반응 계수는 과부하 2.75, 감전 2.0, 초전도 1.5, 확산 0.6, 연소 0.25, 개화 2.0, 만개 3.0, 발화 3.0, 쇄빙 3.0입니다. 격화 반응은 촉진 1.15, 발산 1.25가 기본 피해에 합연산되고, 증발·융해는 원소 부착 순서에 따라 1.5배 또는 2배가 곱해집니다."}}]}]}</script>
+
+<style>
+/* 099-B UX-STANDARDS: 서브탭(규칙4) · 필터 2줄 상한/상세 서랍(규칙2) · 배지 1줄(규칙1) */
+.nx099b-subtabs{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;margin:0 0 12px;padding:4px;border:1px solid var(--line,#e3e6ee);border-radius:14px;background:var(--panel-2,#f4f6fb);scrollbar-width:none}
+.nx099b-subtabs::-webkit-scrollbar{display:none}
+.nx099b-subtabs button{min-height:44px;flex:1 0 auto;padding:6px 14px;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--text-2,#5a6378);font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;word-break:keep-all}
+.nx099b-subtabs button[aria-pressed="true"]{background:var(--panel,#fff);color:var(--gold-2,#8a6d1f);border-color:var(--line-2,#d4d9e6);box-shadow:0 2px 8px -4px rgba(0,0,0,.35)}
+.nx099b-subtabs button:focus-visible{outline:2px solid var(--gold,#c9a227);outline-offset:2px}
+[data-sub] > [data-099b-sec]{}
+section[data-sub="pick"] > [data-099b-sec]:not([data-099b-sec~="pick"]),
+section[data-sub="tier"] > [data-099b-sec]:not([data-099b-sec~="tier"]),
+section[data-sub="tools"] > [data-099b-sec]:not([data-099b-sec~="tools"]),
+section[data-sub="find"] > [data-099b-sec]:not([data-099b-sec~="find"]),
+section[data-sub="dex"] > [data-099b-sec]:not([data-099b-sec~="dex"]),
+section[data-sub="start"] > [data-099b-sec]:not([data-099b-sec~="start"]),
+section[data-sub="party"] > [data-099b-sec]:not([data-099b-sec~="party"]),
+section[data-sub="tips"] > [data-099b-sec]:not([data-099b-sec~="tips"]),
+section[data-sub="core"] > [data-099b-sec]:not([data-099b-sec~="core"]),
+section[data-sub="memo"] > [data-099b-sec]:not([data-099b-sec~="memo"]),
+section[data-sub="codes"] > [data-099b-sec]:not([data-099b-sec~="codes"]),
+section[data-sub="routine"] > [data-099b-sec]:not([data-099b-sec~="routine"]),
+section[data-sub="builder"] > [data-099b-sec]:not([data-099b-sec~="builder"]),
+section[data-sub="guide"] > [data-099b-sec]:not([data-099b-sec~="guide"]),
+section[data-sub="check"] > [data-099b-sec]:not([data-099b-sec~="check"]),
+section[data-sub="schedule"] > [data-099b-sec]:not([data-099b-sec~="schedule"]),
+section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){display:none}
+.nx099b-adv{margin-top:8px;border:1px dashed var(--line-2,#d4d9e6);border-radius:12px;padding:0 12px}
+.nx099b-adv>summary{min-height:44px;display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;font-weight:700;color:var(--text-2,#5a6378);white-space:nowrap;list-style:none}
+.nx099b-adv>summary::-webkit-details-marker{display:none}
+.nx099b-adv[open]{padding-bottom:12px}
+.nx099b-fold>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:15px;font-weight:800;white-space:nowrap;list-style:none}
+.nx099b-fold>summary::-webkit-details-marker{display:none}
+[class*="badge"],.dday,.gtag,.fresh,.chip,.sr-chip,.wu-chip,.gi-chip,.d66-chip,.co-chip{white-space:nowrap;word-break:keep-all;flex-shrink:0}
+.sr-frow,.wu-frow,.gi-frow{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.sr-frow::-webkit-scrollbar,.wu-frow::-webkit-scrollbar,.gi-frow::-webkit-scrollbar{display:none}
+.co-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.co-chips::-webkit-scrollbar{display:none}
+.co-toolbar-row{flex-wrap:nowrap}
+.filter-bar .filter-scroll{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;min-width:0;flex:1 1 auto}
+.filter-bar .filter-scroll::-webkit-scrollbar{display:none}
+.filter-bar .chips{flex-wrap:nowrap;flex:none}
+.filter-bar{flex-wrap:nowrap}
+.filters .chips,.filters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.filters .hint,.filters .sortsel,.filter-bar .filter-meta,.filter-count{flex:none;white-space:nowrap}
+.sr-filters:has(.nx099b-adv:not([open])) ~ .sr-filter-note,.wu-filters:has(.nx099b-adv:not([open])) ~ .d69-filter-note,.gi-filters:has(.nx099b-adv:not([open])) ~ .d69-filter-note{display:none}
+</style>
 </head>
 <body>
 
@@ -973,6 +1020,7 @@
               <div class="gi-frow" id="filter-el">
                 <span class="gi-flabel">원소</span>
               </div>
+              <details class="nx099b-adv" id="nx099b-adv-filter"><summary>상세 필터 ▾</summary>
               <div class="gi-frow" id="filter-role">
                 <span class="gi-flabel">역할</span>
               </div>
@@ -985,6 +1033,7 @@
               <div class="gi-frow" id="filter-wp" data-073d="wp">
                 <span class="gi-flabel">무기</span>
               </div>
+              </details>
             </div>
 
             <div class="d69-applied" id="applied-069" data-069d="applied" tabindex="-1" hidden></div>
@@ -1036,8 +1085,13 @@
 
 
       <!-- ======================================================== 초보 가이드 (052-B) -->
-      <section class="nx-panel" id="panel-guide" role="tabpanel" aria-labelledby="tab-guide" hidden>
-        <div class="nx-card">
+      <section class="nx-panel" id="panel-guide" role="tabpanel" aria-labelledby="tab-guide" hidden data-sub="start">
+      <div class="nx099b-subtabs" role="group" aria-label="보기 전환" data-sub-panel="panel-guide">
+        <button type="button" data-sub-key="start" aria-pressed="true" onclick="setSub099b('panel-guide','start')">입문 · 첫 주</button>
+        <button type="button" data-sub-key="party" aria-pressed="false" onclick="setSub099b('panel-guide','party')">파티 · 루틴</button>
+        <button type="button" data-sub-key="tips" aria-pressed="false" onclick="setSub099b('panel-guide','tips')">실수 · 10분 루틴</button>
+      </div>
+        <div class="nx-card" data-099b-sec="start">
           <div class="nx-ch"><h2>초보 가이드 · 시작 순서</h2><small>시작 순서 · 첫 주 · 파티/빌드 · 루틴 · 실수 점검</small><span class="nx-sp">마신 임무 먼저</span></div>
           <div class="nx-cb">
             <ol class="gi-steps">
@@ -1050,7 +1104,7 @@
             <p class="gi-note">한 줄 요약 — <strong>스토리로 열고, 의뢰로 벌고, 레진은 캐릭터·특성부터</strong>. 성유물은 나중입니다.</p>
           </div>
         </div>
-        <div class="nx-card">
+        <div class="nx-card" data-099b-sec="start">
           <div class="nx-ch"><h2>첫 주 할 일</h2><span class="nx-sp">단계별</span></div>
           <div class="nx-cb">
             <div class="gi-table-wrap">
@@ -1068,7 +1122,7 @@
             <p class="gi-note">특성·무기 재료 비경은 요일마다 열리는 종류가 다르고 일요일에는 모두 열립니다. 주력 캐릭터 재료 요일을 먼저 확인해 레진을 배분하세요.</p>
           </div>
         </div>
-        <div class="nx-card">
+        <div class="nx-card" data-099b-sec="party">
           <div class="nx-ch"><h2>추천 파티 · 빌드 요약</h2><span class="nx-sp">4인 구조</span></div>
           <div class="nx-cb">
             <div class="gi-table-wrap">
@@ -1093,7 +1147,7 @@
             </div>
           </div>
         </div>
-        <div class="nx-card">
+        <div class="nx-card" data-099b-sec="party">
           <div class="nx-ch"><h2>일일 · 주간 루틴 동선</h2><span class="nx-sp">체크는 코드 탭</span></div>
           <div class="nx-cb">
             <ol class="gi-steps">
@@ -1110,7 +1164,7 @@
           </div>
         </div>
               <!-- 062-D 자주 하는 실수 · 막혔을 때 -->
-        <div class="nx-card">
+        <div class="nx-card" data-099b-sec="tips">
           <div class="nx-ch"><h2>자주 하는 실수 · 막혔을 때</h2><span class="nx-sp">증상부터 점검</span></div>
           <div class="nx-cb">
             <div class="gi-table-wrap">
@@ -1128,7 +1182,7 @@
           </div>
         </div>
         <!-- 064-E 시간 없을 때 · 10분 루틴 -->
-        <div class="nx-card" data-064e="ten-min">
+        <div class="nx-card" data-064e="ten-min" data-099b-sec="tips">
           <div class="nx-ch"><h2>시간 없을 때 · 10분 루틴</h2><span class="nx-sp">이것만 하고 끄기</span></div>
           <div class="nx-cb">
             <div class="gi-table-wrap">
@@ -1147,8 +1201,12 @@
 </section>
 
       <!-- ======================================================== 원소 반응 -->
-      <section class="nx-panel" id="panel-reactions" role="tabpanel" aria-labelledby="tab-reactions" hidden>
-        <div class="nx-card">
+      <section class="nx-panel" id="panel-reactions" role="tabpanel" aria-labelledby="tab-reactions" hidden data-sub="table">
+      <div class="nx099b-subtabs" role="group" aria-label="보기 전환" data-sub-panel="panel-reactions">
+        <button type="button" data-sub-key="table" aria-pressed="true" onclick="setSub099b('panel-reactions','table')">반응 배율표</button>
+        <button type="button" data-sub-key="builder" aria-pressed="false" onclick="setSub099b('panel-reactions','builder')">파티 빌더 · 공명</button>
+      </div>
+        <div class="nx-card" data-099b-sec="table">
           <div class="nx-ch">
             <h2>7원소 반응 배율</h2>
             <small>증폭 · 격변 · 격화</small>
@@ -1165,7 +1223,7 @@
           </div>
         </div>
 
-        <div class="nx-card">
+        <div class="nx-card" data-099b-sec="table">
           <div class="nx-ch"><h2>달빛 반응 · 별빛 반응</h2><span class="nx-sp">스네즈나야 7.x</span></div>
           <div class="nx-cb">
             <div class="gi-table-wrap">
@@ -1189,7 +1247,7 @@
           </div>
         </div>
 
-        <div class="nx-card">
+        <div class="nx-card" data-099b-sec="builder">
           <div class="nx-ch">
             <h2>4인 파티 빌더</h2>
             <small id="party-count">0 / 4</small>
@@ -1237,7 +1295,7 @@
           </div>
         </div>
 
-        <div class="nx-card">
+        <div class="nx-card" data-099b-sec="builder">
           <div class="nx-ch"><h2>원소 공명 8종</h2><span class="nx-sp">4인 전용</span></div>
           <div class="nx-cb">
             <div class="gi-table-wrap">
@@ -1255,8 +1313,12 @@
       </section>
 
       <!-- ======================================================== 코드 · 루틴 -->
-      <section class="nx-panel" id="panel-codes" role="tabpanel" aria-labelledby="tab-codes" hidden>
-        <div class="nx-card">
+      <section class="nx-panel" id="panel-codes" role="tabpanel" aria-labelledby="tab-codes" hidden data-sub="codes">
+      <div class="nx099b-subtabs" role="group" aria-label="보기 전환" data-sub-panel="panel-codes">
+        <button type="button" data-sub-key="codes" aria-pressed="true" onclick="setSub099b('panel-codes','codes')">리딤 코드</button>
+        <button type="button" data-sub-key="routine" aria-pressed="false" onclick="setSub099b('panel-codes','routine')">루틴 · 일정</button>
+      </div>
+        <div class="nx-card" data-099b-sec="codes">
           <div class="nx-ch">
             <h2>리딤 코드</h2>
             <small id="codes-checked">2026-12-20 확인</small>
@@ -1285,7 +1347,7 @@
           </div>
         </div>
 
-        <div class="nx-card">
+        <div class="nx-card" data-099b-sec="routine">
           <div class="nx-ch">
             <h2>일일 · 주간 루틴 체크</h2>
             <small id="routine-reset-label">아시아 서버 · KST 05:00 초기화</small>
@@ -1303,7 +1365,7 @@
           </div>
         </div>
 
-        <div class="nx-card">
+        <div class="nx-card" data-099b-sec="routine">
           <div class="nx-ch"><h2>주간 보스 · 레진 소모처</h2><span class="nx-sp">퓨어 레진 200</span></div>
           <div class="nx-cb">
             <div class="gi-table-wrap">
@@ -1327,7 +1389,7 @@
           </div>
         </div>
 
-        <div class="nx-card">
+        <div class="nx-card" data-099b-sec="routine">
           <div class="nx-ch"><h2>주요 일정</h2><span class="nx-sp">2026-12-15 21:00 KST</span></div>
           <div class="nx-cb">
             <div class="gi-table-wrap">
@@ -4068,6 +4130,50 @@
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
+})();
+</script>
+
+<script>
+/* 099-B: 서브탭 전환 + data-sub 딥링크 자동 전환 (기존 탭·앵커·ID 보존) */
+(function(){
+  function setSub099b(panelId,key){
+    var panel=document.getElementById(panelId); if(!panel) return;
+    panel.setAttribute('data-sub',key);
+    var btns=panel.querySelectorAll('[data-sub-panel="'+panelId+'"] [data-sub-key]');
+    for(var i=0;i<btns.length;i++) btns[i].setAttribute('aria-pressed',String(btns[i].getAttribute('data-sub-key')===key));
+  }
+  window.setSub099b=setSub099b;
+  function applyDeepLink(){
+    try{
+      var hash=(window.location.hash||'').replace(/^#/,'');
+      var q=new URLSearchParams(window.location.search||'');
+      var sub=q.get('sub');
+      var parts=hash.split('/').filter(Boolean);
+      var panels=document.querySelectorAll('section[data-sub]');
+      function tryKey(key){
+        for(var i=0;i<panels.length;i++){
+          var b=panels[i].querySelector('[data-sub-panel="'+panels[i].id+'"] [data-sub-key="'+key+'"]');
+          if(b){ setSub099b(panels[i].id,key); return true; }
+        } return false;
+      }
+      if(sub && tryKey(sub)) return;
+      for(var j=0;j<parts.length;j++){
+        var seg=decodeURIComponent(parts[j]).replace(/^sub-/,'');
+        if(tryKey(seg)) return;
+      }
+      var id=parts.length?decodeURIComponent(parts[parts.length-1]):'';
+      var el=id&&document.getElementById(id);
+      if(el){
+        var card=el.closest?el.closest('[data-099b-sec]'):null;
+        if(card&&card.parentElement&&card.parentElement.getAttribute('data-sub')!==null){
+          setSub099b(card.parentElement.id,card.getAttribute('data-099b-sec').split(/\s+/)[0]);
+        }
+      }
+    }catch(e){}
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',applyDeepLink);
+  else applyDeepLink();
+  window.addEventListener('hashchange',applyDeepLink);
 })();
 </script>
 </body>

@@ -827,6 +827,53 @@
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
 <script src="{{BASE}}/assets/js/nexa-image-system.js?v={{BUILD_ID}}"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"붕괴: 스타레일 공략 허브","url":"{{ORIGIN}}{{BASE}}/starrail/","applicationCategory":"GameApplication","operatingSystem":"Web","inLanguage":"ko","description":"붕괴: 스타레일 4.8 개막 공략 허브. 티어·빌드는 4.7 기준 캐릭터 69명의 운명의 길·속성·역할 도감과 티어, 추천 광추·유물·차원 장신구·속도와 치명 목표, 혼돈의 기억·허구 이야기·종말의 환영 파티 빌더, 개척력 300 계산과 리딤 코드를 한 페이지에 모은 공략 허브","isPartOf":{"@type":"WebSite","name":"NEXA","url":"{{ORIGIN}}{{BASE}}/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"NEXA","item":"{{ORIGIN}}{{BASE}}/"},{"@type":"ListItem","position":2,"name":"붕괴: 스타레일 공략","item":"{{ORIGIN}}{{BASE}}/starrail/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"붕괴: 스타레일 4.8 업데이트와 개막은 언제인가요?","acceptedAnswer":{"@type":"Answer","text":"4.8 「필름에서 온 여행객」 점검은 2026년 12월 23일 07:00(KST)에 시작해 약 5시간 뒤 종료됐고, 4.8 버전이 개막했습니다(버전 기간은 2027년 2월 1일 07:00 KST까지). 엘렌과 아스트라 야오가 합류하고, 아스트라 야오는 5.0 종료 전까지 로그인하면 1개를 무료로 지급합니다. 이 페이지의 티어·빌드는 아직 4.7 기준입니다."}},{"@type":"Question","name":"개척력 상한과 회복 속도는?","acceptedAnswer":{"@type":"Answer","text":"상한은 300이고 6분에 1씩 회복해 0에서 가득까지 30시간이 걸립니다. 가득 찬 뒤에는 예비 개척력이 18분에 1씩 최대 2,400까지 쌓이고, 한 번에 300까지 꺼내 쓸 수 있습니다."}},{"@type":"Question","name":"엔드게임 3종 초기화 일정은?","acceptedAnswer":{"@type":"Answer","text":"세 콘텐츠는 6주 기수로 2주 간격으로 교대합니다. 2026년 12월 15일 기준 종말의 환영 「항법과 어둠」은 12월 28일 03:59, 허구 이야기 「허구의 이치화」는 2027년 1월 11일 03:59, 혼돈의 기억 「칠흑의 잔음」은 2027년 1월 25일 03:59(서버 시간)에 끝납니다."}},{"@type":"Question","name":"지금 쓸 수 있는 리딤 코드는?","acceptedAnswer":{"@type":"Answer","text":"2026년 12월 23일 기준 OMEGA·CREATIONNYMPH·FAREWELL·IFYOUAREREADINGTHIS·STARRAILGIFT이 살아 있습니다. 12-02 배포 7B4VU9SSYEVT와 11-11 배포 AEONAHA는 12월 22일 추적기에서 만료로 분류됐고, 4.8 방송 코드 HT4DV8SBYFTB·7SLDDQTSZESF·4A5DU8BBHXT3는 12월 14일 00:59에 만료됐습니다."}}]}]}</script>
+
+<style>
+/* 099-B UX-STANDARDS: 서브탭(규칙4) · 필터 2줄 상한/상세 서랍(규칙2) · 배지 1줄(규칙1) */
+.nx099b-subtabs{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;margin:0 0 12px;padding:4px;border:1px solid var(--line,#e3e6ee);border-radius:14px;background:var(--panel-2,#f4f6fb);scrollbar-width:none}
+.nx099b-subtabs::-webkit-scrollbar{display:none}
+.nx099b-subtabs button{min-height:44px;flex:1 0 auto;padding:6px 14px;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--text-2,#5a6378);font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;word-break:keep-all}
+.nx099b-subtabs button[aria-pressed="true"]{background:var(--panel,#fff);color:var(--gold-2,#8a6d1f);border-color:var(--line-2,#d4d9e6);box-shadow:0 2px 8px -4px rgba(0,0,0,.35)}
+.nx099b-subtabs button:focus-visible{outline:2px solid var(--gold,#c9a227);outline-offset:2px}
+[data-sub] > [data-099b-sec]{}
+section[data-sub="pick"] > [data-099b-sec]:not([data-099b-sec~="pick"]),
+section[data-sub="tier"] > [data-099b-sec]:not([data-099b-sec~="tier"]),
+section[data-sub="tools"] > [data-099b-sec]:not([data-099b-sec~="tools"]),
+section[data-sub="find"] > [data-099b-sec]:not([data-099b-sec~="find"]),
+section[data-sub="dex"] > [data-099b-sec]:not([data-099b-sec~="dex"]),
+section[data-sub="start"] > [data-099b-sec]:not([data-099b-sec~="start"]),
+section[data-sub="party"] > [data-099b-sec]:not([data-099b-sec~="party"]),
+section[data-sub="tips"] > [data-099b-sec]:not([data-099b-sec~="tips"]),
+section[data-sub="core"] > [data-099b-sec]:not([data-099b-sec~="core"]),
+section[data-sub="memo"] > [data-099b-sec]:not([data-099b-sec~="memo"]),
+section[data-sub="codes"] > [data-099b-sec]:not([data-099b-sec~="codes"]),
+section[data-sub="routine"] > [data-099b-sec]:not([data-099b-sec~="routine"]),
+section[data-sub="builder"] > [data-099b-sec]:not([data-099b-sec~="builder"]),
+section[data-sub="guide"] > [data-099b-sec]:not([data-099b-sec~="guide"]),
+section[data-sub="check"] > [data-099b-sec]:not([data-099b-sec~="check"]),
+section[data-sub="schedule"] > [data-099b-sec]:not([data-099b-sec~="schedule"]),
+section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){display:none}
+.nx099b-adv{margin-top:8px;border:1px dashed var(--line-2,#d4d9e6);border-radius:12px;padding:0 12px}
+.nx099b-adv>summary{min-height:44px;display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;font-weight:700;color:var(--text-2,#5a6378);white-space:nowrap;list-style:none}
+.nx099b-adv>summary::-webkit-details-marker{display:none}
+.nx099b-adv[open]{padding-bottom:12px}
+.nx099b-fold>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:15px;font-weight:800;white-space:nowrap;list-style:none}
+.nx099b-fold>summary::-webkit-details-marker{display:none}
+[class*="badge"],.dday,.gtag,.fresh,.chip,.sr-chip,.wu-chip,.gi-chip,.d66-chip,.co-chip{white-space:nowrap;word-break:keep-all;flex-shrink:0}
+.sr-frow,.wu-frow,.gi-frow{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.sr-frow::-webkit-scrollbar,.wu-frow::-webkit-scrollbar,.gi-frow::-webkit-scrollbar{display:none}
+.co-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.co-chips::-webkit-scrollbar{display:none}
+.co-toolbar-row{flex-wrap:nowrap}
+.filter-bar .filter-scroll{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;min-width:0;flex:1 1 auto}
+.filter-bar .filter-scroll::-webkit-scrollbar{display:none}
+.filter-bar .chips{flex-wrap:nowrap;flex:none}
+.filter-bar{flex-wrap:nowrap}
+.filters .chips,.filters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.filters .hint,.filters .sortsel,.filter-bar .filter-meta,.filter-count{flex:none;white-space:nowrap}
+.sr-filters:has(.nx099b-adv:not([open])) ~ .sr-filter-note,.wu-filters:has(.nx099b-adv:not([open])) ~ .d69-filter-note,.gi-filters:has(.nx099b-adv:not([open])) ~ .d69-filter-note{display:none}
+</style>
 </head>
 <body>
 
@@ -998,6 +1045,7 @@
               <div class="sr-frow" id="filter-path">
                 <span class="sr-flabel">운명</span>
               </div>
+              <details class="nx099b-adv" id="nx099b-adv-filter"><summary>상세 필터 ▾</summary>
               <div class="sr-frow" id="filter-el">
                 <span class="sr-flabel">속성</span>
               </div>
@@ -1010,6 +1058,7 @@
               <div class="sr-frow" id="filter-rarity">
                 <span class="sr-flabel">등급</span>
               </div>
+              </details>
             </div>
 
             <p class="sr-filter-note">칩 숫자는 검색어와 다른 조건을 유지했을 때 그 조건을 골랐을 때의 결과 수입니다.</p>
@@ -1069,8 +1118,13 @@
 
 
       <!-- ======================================================== 초보 가이드 (052-B) -->
-      <section class="nx-panel" id="panel-guide" role="tabpanel" aria-labelledby="tab-guide" hidden>
-        <div class="nx-card">
+      <section class="nx-panel" id="panel-guide" role="tabpanel" aria-labelledby="tab-guide" hidden data-sub="start">
+      <div class="nx099b-subtabs" role="group" aria-label="보기 전환" data-sub-panel="panel-guide">
+        <button type="button" data-sub-key="start" aria-pressed="true" onclick="setSub099b('panel-guide','start')">입문 · 첫 주</button>
+        <button type="button" data-sub-key="party" aria-pressed="false" onclick="setSub099b('panel-guide','party')">파티 · 루틴</button>
+        <button type="button" data-sub-key="tips" aria-pressed="false" onclick="setSub099b('panel-guide','tips')">실수 · 10분 루틴</button>
+      </div>
+        <div class="nx-card" data-099b-sec="start">
           <div class="nx-ch"><h2>초보 가이드 · 시작 순서</h2><small>시작 순서 · 첫 주 · 파티/빌드 · 루틴 · 실수 점검</small><span class="nx-sp">개척 임무 먼저</span></div>
           <div class="nx-cb">
             <ol class="sr-steps">
@@ -1083,7 +1137,7 @@
             <p class="sr-note">한 줄 요약 — <strong>스토리로 열고, 4명만 키우고, 개척력은 레벨·행적부터</strong>. 유물은 나중입니다.</p>
           </div>
         </div>
-        <div class="nx-card">
+        <div class="nx-card" data-099b-sec="start">
           <div class="nx-ch"><h2>첫 주 할 일</h2><span class="nx-sp">단계별</span></div>
           <div class="nx-cb">
             <div class="sr-tw">
@@ -1101,7 +1155,7 @@
             <p class="sr-note">연료(개척력 회복 아이템)는 균형 레벨이 올라 드롭이 좋아진 뒤에 쓰는 편이 효율적입니다. 초반에는 자연 회복분만으로 충분합니다.</p>
           </div>
         </div>
-        <div class="nx-card">
+        <div class="nx-card" data-099b-sec="party">
           <div class="nx-ch"><h2>추천 파티 · 빌드 요약</h2><span class="nx-sp">4인 구조</span></div>
           <div class="nx-cb">
             <div class="sr-tw">
@@ -1126,7 +1180,7 @@
             </div>
           </div>
         </div>
-        <div class="nx-card">
+        <div class="nx-card" data-099b-sec="party">
           <div class="nx-ch"><h2>일일 · 주간 루틴 동선</h2><span class="nx-sp">체크는 코드 탭</span></div>
           <div class="nx-cb">
             <ol class="sr-steps">
@@ -1143,7 +1197,7 @@
           </div>
         </div>
               <!-- 062-D 자주 하는 실수 · 막혔을 때 -->
-        <div class="nx-card">
+        <div class="nx-card" data-099b-sec="tips">
           <div class="nx-ch"><h2>자주 하는 실수 · 막혔을 때</h2><span class="nx-sp">증상부터 점검</span></div>
           <div class="nx-cb">
             <div class="sr-tw">
@@ -1161,7 +1215,7 @@
           </div>
         </div>
         <!-- 064-E 시간 없을 때 · 10분 루틴 -->
-        <div class="nx-card" data-064e="ten-min">
+        <div class="nx-card" data-064e="ten-min" data-099b-sec="tips">
           <div class="nx-ch"><h2>시간 없을 때 · 10분 루틴</h2><span class="nx-sp">이것만 하고 끄기</span></div>
           <div class="nx-cb">
             <div class="sr-tw">
@@ -1180,8 +1234,12 @@
 </section>
 
       <!-- ========================================================== 엔드게임 -->
-      <section class="nx-panel" id="panel-endgame" role="tabpanel" aria-labelledby="tab-endgame" hidden>
-        <div class="nx-card">
+      <section class="nx-panel" id="panel-endgame" role="tabpanel" aria-labelledby="tab-endgame" hidden data-sub="core">
+      <div class="nx099b-subtabs" role="group" aria-label="보기 전환" data-sub-panel="panel-endgame">
+        <button type="button" data-sub-key="core" aria-pressed="true" onclick="setSub099b('panel-endgame','core')">시즌 · 파티 빌더</button>
+        <button type="button" data-sub-key="memo" aria-pressed="false" onclick="setSub099b('panel-endgame','memo')">모드별 공략 메모</button>
+      </div>
+        <div class="nx-card" data-099b-sec="core">
           <div class="nx-ch">
             <h2>이번 시즌 엔드게임</h2>
             <small>2026-12-15 기준 · KST 환산</small>
@@ -1197,7 +1255,7 @@
           </div>
         </div>
 
-        <div class="nx-card">
+        <div class="nx-card" data-099b-sec="core">
           <div class="nx-ch">
             <h2>4인 파티 빌더</h2>
             <small id="party-mode-label">혼돈의 기억 기준</small>
@@ -1235,7 +1293,7 @@
           </div>
         </div>
 
-        <div class="nx-card">
+        <div class="nx-card" data-099b-sec="memo">
           <div class="nx-ch">
             <h2>모드별 공략 메모</h2>
             <small>딜 형태 · 생존 · 편성 순서</small>
@@ -1269,8 +1327,12 @@
       </section>
 
       <!-- ============================================================ 코드 -->
-      <section class="nx-panel" id="panel-codes" role="tabpanel" aria-labelledby="tab-codes" hidden>
-        <div class="nx-card">
+      <section class="nx-panel" id="panel-codes" role="tabpanel" aria-labelledby="tab-codes" hidden data-sub="codes">
+      <div class="nx099b-subtabs" role="group" aria-label="보기 전환" data-sub-panel="panel-codes">
+        <button type="button" data-sub-key="codes" aria-pressed="true" onclick="setSub099b('panel-codes','codes')">리딤 · 만료 코드</button>
+        <button type="button" data-sub-key="routine" aria-pressed="false" onclick="setSub099b('panel-codes','routine')">개척력 루틴</button>
+      </div>
+        <div class="nx-card" data-099b-sec="codes">
           <div class="nx-ch">
             <h2>리딤 코드</h2>
             <small>2026-12-23 확인 · 계정당 1회</small>
@@ -1285,7 +1347,7 @@
           </div>
         </div>
 
-        <div class="nx-card">
+        <div class="nx-card" data-099b-sec="routine">
           <div class="nx-ch">
             <h2>개척력 루틴</h2>
             <small>일일 05:00 · 주간 월요일 05:00 KST 초기화</small>
@@ -1306,7 +1368,7 @@
           </div>
         </div>
 
-        <div class="nx-card">
+        <div class="nx-card" data-099b-sec="codes">
           <div class="nx-ch">
             <h2>최근 만료된 코드</h2>
             <small>참고용 · 다시 활성화되지 않습니다</small>
@@ -3827,6 +3889,50 @@
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
+})();
+</script>
+
+<script>
+/* 099-B: 서브탭 전환 + data-sub 딥링크 자동 전환 (기존 탭·앵커·ID 보존) */
+(function(){
+  function setSub099b(panelId,key){
+    var panel=document.getElementById(panelId); if(!panel) return;
+    panel.setAttribute('data-sub',key);
+    var btns=panel.querySelectorAll('[data-sub-panel="'+panelId+'"] [data-sub-key]');
+    for(var i=0;i<btns.length;i++) btns[i].setAttribute('aria-pressed',String(btns[i].getAttribute('data-sub-key')===key));
+  }
+  window.setSub099b=setSub099b;
+  function applyDeepLink(){
+    try{
+      var hash=(window.location.hash||'').replace(/^#/,'');
+      var q=new URLSearchParams(window.location.search||'');
+      var sub=q.get('sub');
+      var parts=hash.split('/').filter(Boolean);
+      var panels=document.querySelectorAll('section[data-sub]');
+      function tryKey(key){
+        for(var i=0;i<panels.length;i++){
+          var b=panels[i].querySelector('[data-sub-panel="'+panels[i].id+'"] [data-sub-key="'+key+'"]');
+          if(b){ setSub099b(panels[i].id,key); return true; }
+        } return false;
+      }
+      if(sub && tryKey(sub)) return;
+      for(var j=0;j<parts.length;j++){
+        var seg=decodeURIComponent(parts[j]).replace(/^sub-/,'');
+        if(tryKey(seg)) return;
+      }
+      var id=parts.length?decodeURIComponent(parts[parts.length-1]):'';
+      var el=id&&document.getElementById(id);
+      if(el){
+        var card=el.closest?el.closest('[data-099b-sec]'):null;
+        if(card&&card.parentElement&&card.parentElement.getAttribute('data-sub')!==null){
+          setSub099b(card.parentElement.id,card.getAttribute('data-099b-sec').split(/\s+/)[0]);
+        }
+      }
+    }catch(e){}
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',applyDeepLink);
+  else applyDeepLink();
+  window.addEventListener('hashchange',applyDeepLink);
 })();
 </script>
 </body>
