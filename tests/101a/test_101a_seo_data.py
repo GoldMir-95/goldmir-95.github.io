@@ -149,7 +149,7 @@ def check_declaration(cid: str, decl: dict, data: dict, hub_text: str, existing_
     tid, slug = decl.get("id", ""), decl.get("slug", "")
     check(f"{cid}: id·slug 형식", bool(re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", tid))
           and bool(re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", slug)))
-    check(f"{cid}: id·slug data/tool-pages.json 미충돌(초안·미반영)", tid not in existing_ids and slug not in existing_slugs)
+    check(f"{cid}: id·slug 103-B published 반영 확인", tid in existing_ids and slug in existing_slugs)
     title = (decl.get("title") or {}).get("ko", "")
     desc = (decl.get("description") or {}).get("ko", "")
     lede = (decl.get("lede") or {}).get("ko", "")
