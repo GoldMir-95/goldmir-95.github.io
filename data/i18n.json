@@ -3642,6 +3642,16 @@
       "ko": "이 페이지는 {hub} 허브 안의 도구를 위한 독립 주소입니다. 도구 화면은 허브에서 바로 열립니다.",
       "en": "This page is a standalone address for a tool inside the {hub} hub. The tool opens directly in the hub.",
       "zh-Hant": "本頁是 {hub} 專區內工具的獨立網址；工具可在專區中直接開啟。"
+    },
+    "hub.home.pinned_title": {
+      "ko": "내 고정 게임",
+      "en": "My pinned games",
+      "zh-Hant": "我的固定遊戲"
+    },
+    "hub.home.games_title": {
+      "ko": "게임",
+      "en": "Games",
+      "zh-Hant": "遊戲"
     }
   }
 }

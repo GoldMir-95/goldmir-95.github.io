@@ -2667,12 +2667,9 @@ class Site:
             extra = (f'<div class="nh-chips nh-chips--cta">'
                      f'<span class="nh-cta is-soon">{esc(self.P.get("badge.soon", lang))}</span></div>')
 
-        soon = (f'<span class="nh-soon">{esc(self.P.get("hub.card.soon", lang))}</span>'
-                if not live else "")
-        # 087-C: 대체 커버는 게임명 대신 모노그램만 — 바로 아래 .nh-card-name 과 이름이 2중 노출되지 않게.
-        mono = next((ch.upper() for ch in name.strip() if ch.isalnum()), "?")
-        fallback = ('<span class="nh-cover-fallback" aria-hidden="true">'
-                    f'<span class="nh-cover-monogram">{esc(mono)}</span></span>')
+        # 104-B: 알파벳 모노그램 배지·'예정' 내부 상태 배지 삭제 — 대체 커버는 빈 그라데이션만.
+        soon = ""
+        fallback = '<span class="nh-cover-fallback" aria-hidden="true"></span>' 
         img = self.cover_img(cover, priority=priority) if cover else ""
         fav = self.fav_button(slug, name, url, accent, cover, lang) if url else ""
         link_tag = "a" if url else "span"
@@ -2688,12 +2685,7 @@ class Site:
       </article>"""
 
     def hub_tools_teaser(self, lang: str) -> str:
-        """Section 2 — 바로 쓰는 인기 도구 6개(3열 그리드) + 082 '리딤 코드' 실시간 타일.
-
-        082: 6개 게임 도구 카드(클래스 class="nh-tool") 아래에 같은 그리드 전체 폭으로
-        '리딤 코드'(/codes/) 타일을 붙입니다. 미사용 개수 뱃지는 hub.js 가
-        NEXA_CODES.summarize(used, now, "all", reported) 기준으로 채웁니다(초기 hidden).
-        """
+        """Section 3 — 인기 도구 정확히 6개(104-B: 리딤 코드 타일 제거, 헤더 링크로 유지)."""
         cards = []
         for key, game_slug, href in HUB_POPULAR_TOOLS:
             if game_slug in EXTRA_APPS:
@@ -2708,26 +2700,13 @@ class Site:
                 f'<strong class="nh-tool-title">{esc(self.P.get(f"hub.tool.{key}.title", lang))}</strong>'
                 f'<span class="nh-tool-desc">{esc(self.P.get(f"hub.tool.{key}.desc", lang))}</span>'
                 f'</a>')
-        codes_tile = (
-            f'<a class="nh-tool nh-tool--codes" href="{esc(self.extra_app_href("codes"))}" '
-            f'data-home-codes-tile style="--nh-accent:{esc(self.app_accent("codes"))}">'
-            f'<span class="nh-tool-top">'
-            f'<span class="nh-tool-tag">{esc(self.P.get("hub.tool.codes.tag", lang))}</span>'
-            f'<span class="nh-tool-badge" data-home-codes-badge '
-            f'data-badge-unused="{esc(self.P.get("hub.tool.codes.badge", lang))}" '
-            f'data-badge-zero="{esc(self.P.get("hub.tool.codes.badge_zero", lang))}" '
-            f'data-badge-title="{esc(self.P.get("hub.tool.codes.badge_title", lang))}" hidden></span>'
-            f'</span>'
-            f'<strong class="nh-tool-title">{esc(self.P.get("hub.tool.codes.title", lang))}</strong>'
-            f'<span class="nh-tool-desc">{esc(self.P.get("hub.tool.codes.desc", lang))}</span>'
-            f'</a>')
         return f"""
 <section class="nh-sec nh-tools" id="tools">
   <div class="nh-wrap">
     <div class="nh-sec-head">
       <h2>{esc(self.P.get('hub.home.tools_title', lang))}</h2>
     </div>
-    <div class="nh-tool-grid">{''.join(cards)}{codes_tile}</div>
+    <div class="nh-tool-grid">{''.join(cards)}</div>
   </div>
 </section>"""
 
@@ -2762,7 +2741,7 @@ class Site:
 </section>"""
 
     def hub_body(self, lang: str) -> str:
-        """074-E 홈 — Header + Section 1(게임 허브) · 2(인기 도구 6) · 3(최신 가이드 4)뿐입니다."""
+        """104-B 홈 4섹션 — 내 고정 게임(즐겨찾기 있을 때만) · 게임 · 인기 도구 6 · 가이드 4."""
         items = self.hub_game_items()
         cards = "".join(self.hub_game_card(item, lang, priority=(i == 0))
                         for i, item in enumerate(items))
@@ -2786,11 +2765,19 @@ class Site:
             for tab, key in HUB_CATEGORY_TABS)
         return f"""
 <div class="nh-home">
+<section class="nh-sec nh-pinned" id="my-games" data-pinned-section hidden>
+  <div class="nh-wrap">
+    <div class="nh-sec-head">
+      <h2>{esc(self.P.get('hub.home.pinned_title', lang))}</h2>
+    </div>
+    <ul class="nh-pinned-list" data-pinned-list></ul>
+  </div>
+</section>
 <section class="nh-sec nh-games" id="games">
   <div class="nh-wrap">
     <div class="nh-sec-head nh-sec-head--games">
-      <h1 class="nh-h1"><span class="nh-h1-a">{esc(self.P.get('hub.title_accent', lang))}</span><span class="nh-h1-b">{esc(self.P.get('hub.title', lang))}</span></h1>
-      <span class="nh-count" data-game-count data-count-tpl="{esc(self.P.get('hub.games.count', lang))}" aria-hidden="true">{esc(tpl(self.P.get('hub.games.count', lang), n=len(items)))}</span>
+      <h1 class="nh-h1">{esc(self.P.get('hub.home.games_title', lang))}</h1>
+      <span class="nh-count" data-game-count data-count-tpl="{esc(self.P.get('hub.games.count', lang))}" aria-hidden="true" hidden>{esc(tpl(self.P.get('hub.games.count', lang), n=len(items)))}</span>
     </div>
     <div class="nh-tabs" role="tablist" aria-label="{esc(self.P.get('genre.label', lang))}">{tabs}</div>
     <div class="nh-grid" data-genre-blocks>{cards}

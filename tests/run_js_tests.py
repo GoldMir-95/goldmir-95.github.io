@@ -4636,12 +4636,12 @@ def run_home_dark_074e() -> int:
         if 'class="nh-slash"' not in html:
             problems.append(f"/{code}/ 검색 단축키 '/' 표시 누락")
         sec_n = html.count('class="nh-sec nh-')
-        if sec_n != 3:
-            problems.append(f"/{code}/ 홈 섹션 {sec_n}개 (기대 3)")
-        for anchor in ('id="games"', 'id="tools"', 'id="guides"'):
+        if sec_n != 4:  # 104-B
+            problems.append(f"/{code}/ 홈 섹션 {sec_n}개 (기대 4)")
+        for anchor in ('id="my-games"', 'id="games"', 'id="tools"', 'id="guides"'):
             if anchor not in html:
                 problems.append(f"/{code}/ 섹션 {anchor} 없음")
-        for gone in ('id="platform"', 'id="roadmap"', 'id="today"', 'id="popular"', 'id="fresh"', 'id="quick-tools"', 'id="my-games"'):
+        for gone in ('id="platform"', 'id="roadmap"', 'id="today"', 'id="popular"', 'id="fresh"', 'id="quick-tools"'):
             if gone in html:
                 problems.append(f"/{code}/ 지운 섹션 {gone} 잔존")
         card_n = html.count('class="nh-card"')
@@ -4660,8 +4660,8 @@ def run_home_dark_074e() -> int:
             if banned in html:
                 problems.append(f"/{code}/ 금지 문구/마크업 '{banned}' 잔존")
         soon_n = html.count('class="nh-soon"')
-        if soon_n != 3:
-            problems.append(f"/{code}/ '예정' 뱃지 {soon_n}개 (기대 3)")
+        if soon_n != 0:  # 104-B 배지 삭제
+            problems.append(f"/{code}/ '예정' 뱃지 {soon_n}개 (기대 0)")
         for slug in ("palworld-mobile", "dednet"):
             m = re.search(r'<article class="nh-card"[^>]*data-slug="' + slug + r'".*?</article>', html, re.S)
             if not m:
