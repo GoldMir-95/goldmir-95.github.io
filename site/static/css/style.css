@@ -4241,16 +4241,18 @@ html[data-theme="light"] .games-state { background: #ffffff; border-color: rgba(
 .quick-correct-chip { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, transparent); background: var(--accent-soft); font-weight: 800; }
 /* 검색 결과 ★ — 행 오른쪽, 본문과 겹치지 않게 행에 여백 확보 */
 .quick-search-list li.has-fav { position: relative; }
-.quick-search-list li.has-fav .quick-result { padding-right: 2.7rem; }
+.quick-search-list li.has-fav .quick-result { padding-right: 3.2rem; }
 .quick-result-fav {
   position: absolute; right: 0.35rem; top: 50%; transform: translateY(-50%);
-  width: 36px; height: 36px; padding: 0; border-radius: 50%; cursor: pointer;
+  width: 44px; height: 44px; padding: 0; border-radius: 50%; cursor: pointer;
   display: grid; place-items: center; color: var(--muted-2);
   border: 1px solid transparent; background: transparent;
   transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
 }
 .quick-result-fav:hover { color: var(--accent); border-color: var(--border-strong); background: var(--surface); }
 .quick-result-fav.is-on { color: var(--accent); }
+.quick-result-fav:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.quick-result-fav:active { transform: translateY(-50%) scale(.94); }
 html[data-theme="light"] .quick-result-fav:hover { background: #ffffff; }
 @media (prefers-reduced-motion: reduce) {
   .hub-jump-chip, .quick-result-fav { transition: none; }
