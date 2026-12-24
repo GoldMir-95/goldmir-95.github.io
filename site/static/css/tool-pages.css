@@ -32,7 +32,13 @@
   border: 1px solid var(--border, #ddd); border-radius: 12px;
   padding: .8em 1em; margin: .8em 0; background: var(--surface-2, #fafafa);
 }
-.tc-answer { font-size: 1.05em; }
+/* 108-B: 첫 화면 결과 요약 카드 가독성 — 핵심 수치 강조·숫자 정렬·한국어 줄바꿈 */
+.tc-result { border-left: 4px solid var(--accent, #2563eb); line-height: 1.6; }
+.tc-answer {
+  font-size: 1.12em; font-weight: 600; line-height: 1.55;
+  font-variant-numeric: tabular-nums; word-break: keep-all; overflow-wrap: anywhere;
+}
+.tc-result .tc-note, .tc-result .tc-meta { margin-top: .35em; }
 .tc-btn {
   min-height: 44px; padding: .45em .9em; margin: .15em .3em .15em 0;
   border: 1px solid var(--border, #ccc); border-radius: 999px;

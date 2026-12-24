@@ -4605,6 +4605,17 @@ class Site:
                             f'  <h2>{esc(self.P.get("guides.sources", lang))}</h2>\n'
                             f'  <ul class="source-list">{sources}</ul>\n</section>')
 
+        # 108-B: 가이드→도구 동선(tool-pages.json guides 선언의 역방향).
+        guide_tools = [t for t in self.tool_pages_published()
+                       if t["lang"] == lang and guide.slug in (t.get("guides") or [])]
+        tools_block = ""
+        if guide_tools:
+            tool_items = "".join(
+                f'<li><a href="{esc(t["url"])}">{esc(t["title"])} →</a></li>'
+                for t in guide_tools)
+            tools_block = (f'<section class="card card-pad guide-tools" data-guide-tools="1">'
+                           f'<h2>{esc(self.P.get("guides.tools", lang))}</h2>'
+                           f'<ul class="guide-tool-links">{tool_items}</ul></section>')
         related = self.related_guides(guide)  # 062-B: 같은 게임 글만
         related_block = ""
         if related:
@@ -4689,6 +4700,7 @@ class Site:
           {faq}
         </div>
       </div>
+      {tools_block}
       {source_block}
     </article>
   </div>
@@ -5925,13 +5937,19 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
                     die(f"{label}: content.source.block(JSON 블록 id)이 필요합니다.")
                 content_resolved = {"renderer": renderer,
                                     "source": {"hub": source_hub, "block": block}}
+            # 108-B: 도구↔가이드 상호 연결 선언 — 가이드 slug 가 실재해야 빌드됩니다.
+            guide_slugs = [str(g).strip() for g in (raw.get("guides") or []) if str(g).strip()]
+            known_guides = {g.slug for g in getattr(self, "guides", [])}
+            for gslug in guide_slugs:
+                if known_guides and gslug not in known_guides:
+                    die(f"{label}: guides 의 {gslug!r} 가 data/guides 에 없습니다.")
             keywords = [str(k).strip() for k in (raw.get("keywords") or []) if str(k).strip()]
             aliases = [str(k).strip() for k in (raw.get("aliases") or []) if str(k).strip()]
             resolved.append({
                 "id": tid, "hub": hub, "slug": slug, "lang": lang, "status": status,
                 "url": url, "anchor": anchor, "title": title, "description": desc,
                 "lede": lede, "updated": updated, "cat": cat,
-                "keywords": keywords, "aliases": aliases,
+                "keywords": keywords, "aliases": aliases, "guides": guide_slugs,
                 "content": content_resolved,
             })
 
@@ -6157,6 +6175,18 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
         links = "".join(
             f'<li><a href="{esc(href)}">{esc(label)}</a></li>'
             for href, label in self.extra_seo_links(hub, lang))
+        # 108-B: 도구→가이드 동선. 선언된 가이드가 없으면 가이드 목록으로 잇습니다.
+        by_guide_slug = {g.slug: g for g in self.guides}
+        guide_items = "".join(
+            f'<li><a href="{esc(self.guide_url(lang, by_guide_slug[gs]))}">'
+            f'{esc(by_guide_slug[gs].title(lang))}</a></li>'
+            for gs in tool.get("guides") or [] if gs in by_guide_slug)
+        guide_items += (f'<li><a href="{esc(self.static_url(lang, "guides"))}">'
+                        f'{esc(self.P.get("toolpage.guides_all", lang))} →</a></li>')
+        guides_html = (
+            f'<section class="nx-card" data-tool-guides="1">'
+            f'<div class="nx-ch"><h2>{esc(self.P.get("toolpage.guides", lang))}</h2></div>'
+            f'<div class="nx-cb"><ul class="nx-linklist">{guide_items}</ul></div></section>')
         # 094-B: content 가 있으면 이 페이지에서 계산이 끝나고, 허브 링크는 아래 보조 동선입니다.
         content_html = self.tool_content_html(tool)
         if content_html:
@@ -6194,6 +6224,7 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
   </section>
   {content_html}
   {hub_cta}
+  {guides_html}
   {related_html}
   <section class="nx-card" data-seo-related="{esc(hub)}">
     <div class="nx-ch"><h2>{esc(self.seo_related.get("related_title") or "함께 보면 좋아요")}</h2></div>

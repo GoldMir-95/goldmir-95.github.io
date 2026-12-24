@@ -839,6 +839,14 @@ body.is-search-open { overflow: hidden; }
 .guide-stats { list-style: none; display: flex; flex-wrap: wrap; gap: 1.5rem; padding: 0; margin: 1.4rem 0 0; }
 .guide-stats li { display: flex; gap: 0.4rem; align-items: baseline; font-size: 0.82rem; color: var(--muted); }
 .guide-stats li span { font-family: var(--mono); font-size: 0.74rem; color: var(--muted-2); }
+/* 108-B: 가이드→도구 바로가기 (44px 터치·한 줄 칩) */
+.guide-tools { margin-top: 1.2rem; }
+.guide-tool-links { list-style: none; display: flex; flex-wrap: wrap; gap: .5rem; padding: 0; margin: .6rem 0 0; }
+.guide-tool-links a {
+  display: inline-flex; align-items: center; min-height: 44px; padding: .35rem .85rem;
+  border: 1px solid var(--border, #ddd); border-radius: 999px; text-decoration: none;
+  font-weight: 600; word-break: keep-all;
+}
 
 /* 087-C: 가이드 목록 — 게임별 그룹 헤딩·필터 칩·요약 말줄임 해제 */
 .guide-filter {
