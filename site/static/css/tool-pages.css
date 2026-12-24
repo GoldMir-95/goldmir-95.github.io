@@ -167,3 +167,14 @@
   .tc-boss-grid { grid-template-columns: 1fr; }
 }
 
+/* 101-B ARC 무기·로드아웃 / STS2 카드·캐릭터 */
+.tc-long-scroll { max-height: 520px; overflow: auto; }
+.tc-long-scroll thead th { position: sticky; top: 0; z-index: 1; }
+.tc-badge[data-tier="✗"] { background: #f3f4f6; color: #6b7280; border-color: #d1d5db; }
+.tc-badge[data-tier="-"] { background: #f3f4f6; color: #6b7280; border-color: #d1d5db; }
+@media (max-width: 640px) {
+  /* 390px 모바일: 검색창 전폭 */
+  .tc-bar .tc-grow { flex: 1 1 100%; width: 100%; }
+  .tc-bar .tc-grow input[type="search"] { width: 100%; }
+  .tc-long-scroll { max-height: 420px; }
+}
