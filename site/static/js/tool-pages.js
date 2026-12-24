@@ -456,6 +456,47 @@
     };
   }
 
+  /* ------------------------------------------- 105-B 스타포스·명조 튜닝 */
+  function starforceCalc(data, level, from, to, opts) {
+    opts = opts || {};
+    var lv = clampInt(level, 140, 250);
+    var lo = clampInt(from, 10, 29);
+    var hi = clampInt(to, lo + 1, 30);
+    var cost = 0, dest = 0, tries = 0, safe = 1, rows = [];
+    for (var st = lo; st < hi; st++) {
+      var r = data.table[String(st)];
+      var pp = r[0], mm = r[1], dd = r[2];
+      if (opts.starCatch && dd > 0) {
+        var add = pp * 0.05;
+        dd = dd - add * (dd / (dd + mm));
+        pp += add;
+      }
+      if (opts.destroy30 && st <= 21 && dd > 0) dd *= 0.7;
+      if (opts.safeguard && st >= 15 && st <= 17) dd = 0;
+      mm = 100 - pp - dd;
+      var div = data.divisors[String(st)] || data.divisors.default || 200;
+      var base = 1000 + Math.pow(lv, 3) * Math.pow(st + 1, 2.7) / div;
+      var total = base * (opts.shining ? 0.7 : 1);
+      if (opts.safeguard && st >= 15 && st <= 17) total += base * 2;
+      var attempt = Math.round(total / 10) * 10;
+      var pf = pp / 100, df = dd / 100;
+      cost += attempt / pf; dest += df / pf; tries += 1 / pf;
+      safe *= df > 0 ? pf / (pf + df) : 1;
+      rows.push({ from: st, successPct: pp, maintainPct: mm, destroyPct: dd,
+                  attemptCost: attempt, expectedCost: attempt / pf });
+    }
+    return { level: lv, from: lo, to: hi, cost: cost, destroy: dest,
+             tries: tries, safePct: safe * 100, rows: rows };
+  }
+  function conveneCalc(pity, guaranteed, goal, hardPity, astritePerPull) {
+    var hard = hardPity || 80, per = astritePerPull || 160;
+    var p = clampInt(pity, 0, hard - 1);
+    var pulls = goal === "featured_resonator"
+      ? (hard - p) + (guaranteed ? 0 : hard) : hard - p;
+    return { pity: p, guaranteed: !!guaranteed, goal: goal,
+             maxPulls: pulls, astrite: pulls * per };
+  }
+
   var api = {
     tftCombo: tftCombo, tftCraftable: tftCraftable, tftNear: tftNear, parseInv: parseInv,
     genshinMatch: genshinMatch, genshinPossible: genshinPossible,
@@ -468,7 +509,8 @@
     lolGradeOf: lolGradeOf, lolCompare3Pick: lolCompare3Pick, lolFilterAugments: lolFilterAugments,
     arcNumOf: arcNumOf, arcDps: arcDps, arcMagDmg: arcMagDmg, arcCompare: arcCompare,
     arcLoadout: arcLoadout, arcFilterWeapons: arcFilterWeapons,
-    sts2FilterCards: sts2FilterCards, sts2DeckSummary: sts2DeckSummary
+    sts2FilterCards: sts2FilterCards, sts2DeckSummary: sts2DeckSummary,
+    starforceCalc: starforceCalc, conveneCalc: conveneCalc
   };
   if (typeof window !== "undefined") window.NEXA_TOOL_PAGES = api;
   if (typeof document === "undefined" || !document.querySelector) return;
@@ -1312,6 +1354,73 @@
     renderTable();
   }
 
+  /* ------------------------------------------- 105-B 스타포스 화면 */
+  function initStarforce(root) {
+    var data = readJson("maplestory-starforce-data");
+    if (!data) return;
+    var levelSel = qs("[data-tc-sf-level]", root);
+    var fromSel = qs("[data-tc-sf-from]", root);
+    var toSel = qs("[data-tc-sf-to]", root);
+    var result = qs("[data-tc-sf-result]", root);
+    if (!levelSel || !fromSel || !toSel || !result) return;
+    var optEls = qsa("[data-tc-sf-opt]", root);
+    function render(save) {
+      var opts = {};
+      optEls.forEach(function (el) { opts[el.getAttribute("data-tc-sf-opt")] = !!el.checked; });
+      var c = starforceCalc(data, levelSel.value, fromSel.value, toSel.value, opts);
+      if (String(c.to) !== toSel.value) toSel.value = String(c.to);
+      if (save && data.storage) {
+        try { localStorage.setItem(data.storage, JSON.stringify({
+          lv: c.level, from: c.from, to: c.to, disc: 0,
+          starCatch: !!opts.starCatch, shining: !!opts.shining,
+          destroy30: !!opts.destroy30, free: false, safeguard: !!opts.safeguard })); }
+        catch (e) { /* 저장만 실패 */ }
+      }
+      result.innerHTML = '<p class="tc-answer"><strong>' + c.level + "제 " + c.from +
+        "\u2192" + c.to + "성: 기대비용 " + esc(formatMeso(c.cost)) + " 메소, 기대 파괴 " +
+        c.destroy.toFixed(2) + "회, 파괴 없이 도달 " + c.safePct.toFixed(1) +
+        "%</strong></p><p>평균 시도 " + Math.round(c.tries) +
+        "회 기준입니다. 기대값은 평균이며 파괴 뒤 복구 비용은 더하지 않습니다.</p>";
+    }
+    [levelSel, fromSel, toSel].concat(optEls).forEach(function (el) {
+      el.addEventListener("change", function () { render(true); });
+    });
+    render(false);
+  }
+
+  /* ------------------------------------------- 105-B 명조 튜닝 화면 */
+  function initConvene(root) {
+    var data = readJson("wuwa-convene-data");
+    if (!data) return;
+    var goalSel = qs("[data-tc-convene-goal]", root);
+    var pityInput = qs("[data-tc-convene-pity]", root);
+    var guarEl = qs("[data-tc-convene-guaranteed]", root);
+    var result = qs("[data-tc-convene-result]", root);
+    if (!goalSel || !pityInput || !result) return;
+    function render(save) {
+      var c = conveneCalc(pityInput.value, guarEl && guarEl.checked, goalSel.value,
+        data.hardPity, data.astritePerPull);
+      if (save && data.storage) {
+        try { localStorage.setItem(data.storage, JSON.stringify({
+          goal: c.goal, pity: c.pity, guaranteed: c.guaranteed })); }
+        catch (e) { /* 저장만 실패 */ }
+      }
+      var label = c.goal === "featured_weapon" ? "픽업 무기"
+        : c.goal === "any_5star" ? "아무 5성" : "픽업 캐릭터";
+      result.innerHTML = '<p class="tc-answer"><strong>' + esc(label) + " · 천장 " + c.pity +
+        (c.guaranteed ? " · 다음 5성 픽업 확정" : "") + ": 최대 " + c.maxPulls +
+        "뽑, 별의 소리 " + c.astrite.toLocaleString("ko-KR") +
+        "</strong></p><p>천장 보장 기준 최대 필요량입니다. 별의 소리 " + data.astritePerPull +
+        " 교환비와 소프트 천장 약 " + data.softPity + "회는 추정·참고(공식 문서 미확인)입니다.</p>";
+    }
+    [goalSel, pityInput, guarEl].forEach(function (el) {
+      if (!el) return;
+      el.addEventListener("input", function () { render(true); });
+      el.addEventListener("change", function () { render(true); });
+    });
+    render(false);
+  }
+
   function init() {
     qsa("[data-tool-content]").forEach(function (root) {
       var kind = root.getAttribute("data-tool-content");
@@ -1326,6 +1435,8 @@
       else if (kind === "lol-aram-augment-tier") initLolAug(root);
       else if (kind === "arc-raiders-weapon-loadout-tier") initArc(root);
       else if (kind === "sts2-card-character-tier") initSts2(root);
+      else if (kind === "maplestory-starforce-calculator") initStarforce(root);
+      else if (kind === "wuwa-convene-calculator") initConvene(root);
     });
   }
   if (document.readyState === "loading") {
