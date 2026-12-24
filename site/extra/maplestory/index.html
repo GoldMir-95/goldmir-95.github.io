@@ -512,6 +512,38 @@
 <script src="{{BASE}}/assets/js/nexa-image-system.js?v={{BUILD_ID}}"></script>
 <!-- 직업·보스 실제 이미지(maple-icons.js, base64 WebP·핫링크 없음)는 defer: 도착 전·실패 시 자체 제작 초상 폴백 -->
 <script src="{{BASE}}/assets/js/maple-icons.js?v={{BUILD_ID}}" defer></script>
+
+<style>
+/* 100-B UX-STANDARDS(docs/UX-STANDARDS.md): 서브탭(규칙4)·필터 2줄+상세 서랍(규칙2)·배지 1줄(규칙1)·details 압축(규칙3) */
+.nx100b-subtabs{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;margin:0 0 12px;padding:4px;border:1px solid var(--line,#e3e6ee);border-radius:14px;background:var(--panel-2,#f4f6fb);scrollbar-width:none}
+.nx100b-subtabs::-webkit-scrollbar{display:none}
+.nx100b-subtabs button{min-height:44px;flex:1 0 auto;padding:6px 14px;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--text-2,#5a6378);font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;word-break:keep-all}
+.nx100b-subtabs button[aria-pressed="true"]{background:var(--panel,#fff);color:var(--gold-2,#8a6d1f);border-color:var(--line-2,#d4d9e6);box-shadow:0 2px 8px -4px rgba(0,0,0,.35)}
+.nx100b-subtabs button:focus-visible{outline:2px solid var(--gold,#c9a227);outline-offset:2px}
+section[data-sub="dex"] [data-100b-sec]:not([data-100b-sec~="dex"]),
+section[data-sub="hexa"] [data-100b-sec]:not([data-100b-sec~="hexa"]),
+section[data-sub="start"] [data-100b-sec]:not([data-100b-sec~="start"]),
+section[data-sub="build"] [data-100b-sec]:not([data-100b-sec~="build"]),
+section[data-sub="tips"] [data-100b-sec]:not([data-100b-sec~="tips"]),
+section[data-sub="calc"] [data-100b-sec]:not([data-100b-sec~="calc"]),
+section[data-sub="rules"] [data-100b-sec]:not([data-100b-sec~="rules"]),
+section[data-sub="table"] [data-100b-sec]:not([data-100b-sec~="table"]),
+section[data-sub="method"] [data-100b-sec]:not([data-100b-sec~="method"]),
+section[data-sub="core"] [data-100b-sec]:not([data-100b-sec~="core"]),
+section[data-sub="boss"] [data-100b-sec]:not([data-100b-sec~="boss"]),
+section[data-sub="stun"] [data-100b-sec]:not([data-100b-sec~="stun"]),
+section[data-sub="gate"] [data-100b-sec]:not([data-100b-sec~="gate"]),
+section[data-sub="grow"] [data-100b-sec]:not([data-100b-sec~="grow"]),
+section[data-sub="coupon"] [data-100b-sec]:not([data-100b-sec~="coupon"]){display:none}
+.nx100b-adv{margin-top:8px;border:1px dashed var(--line-2,#d4d9e6);border-radius:12px;padding:0 12px}
+.nx100b-adv>summary{min-height:44px;display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;font-weight:700;color:var(--text-2,#5a6378);white-space:nowrap;word-break:keep-all;list-style:none}
+.nx100b-adv>summary::-webkit-details-marker{display:none}
+.nx100b-adv[open]{padding-bottom:12px}
+[class*="badge"],.chip,.db-chip,.nx-chip,.nx-sp,.pill,.attr-badge{white-space:nowrap;word-break:keep-all;flex-shrink:0}
+.filters,.chip-row,.db-filter-row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.filters::-webkit-scrollbar,.chip-row::-webkit-scrollbar,.db-filter-row::-webkit-scrollbar{display:none}
+.filters>*{flex:none}
+</style>
 </head>
 <body>
 
@@ -595,8 +627,9 @@
   <main class="nx-main" id="main">
 
     <!-- ===================== 모험가 코강 · HEXA ===================== -->
-    <section class="nx-panel" id="view-jobs" role="tabpanel" aria-labelledby="tab-jobs">
-      <div class="nx-card">
+    <section class="nx-panel" id="view-jobs" role="tabpanel" aria-labelledby="tab-jobs" data-sub="dex">
+      <div class="nx100b-subtabs" role="group" aria-label="보기 전환" data-sub-panel="view-jobs"><button type="button" data-sub-key="dex" aria-pressed="true" onclick="setSub100b('view-jobs','dex')">직업 코강·HEXA</button><button type="button" data-sub-key="hexa" aria-pressed="false" onclick="setSub100b('view-jobs','hexa')">HEXA 뼈대·비용</button></div>
+      <div class="nx-card" data-100b-sec="dex">
         <div class="nx-ch">
           <h2><svg class="ico-svg hd-ico" aria-hidden="true"><use href="#i-leaf"></use></svg>모험가 코강 · 6차 HEXA 우선순위</h2>
           <small>2026-11-19 패치 1.2.421 기준 · 고스펙 실사용 데이터</small>
@@ -615,7 +648,7 @@
         <div id="job-rows"></div>
       </div>
 
-      <div class="nx-card">
+      <div class="nx-card" data-100b-sec="hexa">
         <div class="nx-ch">
           <h2>HEXA 공통 뼈대 — 조각 550개로 문 여는 순서</h2>
           <small>2026-07-23 OVERDRIVE로 3rd 스킬 코어가 열린 뒤 기준</small>
@@ -632,7 +665,7 @@
         </div>
       </div>
 
-      <div class="nx-card">
+      <div class="nx-card" data-100b-sec="hexa">
         <div class="nx-ch">
           <h2>코어 종류별 비용</h2>
           <small>솔 에르다 / 솔 에르다 조각 누적</small>
@@ -653,8 +686,10 @@
     </section>
 
     <!-- ===================== 초보 가이드 (058-D) ===================== -->
-    <section class="nx-panel" id="view-guide" role="tabpanel" aria-labelledby="tab-guide" hidden>
-      <div class="nx-card">
+    <section class="nx-panel" id="view-guide" role="tabpanel" aria-labelledby="tab-guide" hidden data-sub="start">
+      <div class="nx100b-subtabs" role="group" aria-label="보기 전환" data-sub-panel="view-guide"><button type="button" data-sub-key="start" aria-pressed="true" onclick="setSub100b('view-guide','start')">입문·첫 주</button><button type="button" data-sub-key="build" aria-pressed="false" onclick="setSub100b('view-guide','build')">빌드·루틴</button><button type="button" data-sub-key="tips" aria-pressed="false" onclick="setSub100b('view-guide','tips')">실수·10분 루틴</button></div>
+      
+      <div class="nx-card" data-100b-sec="start">
         <div class="nx-ch"><h2>초보 가이드 · 시작 순서</h2><small>요약 카드만 · 실수 점검 · 10분 루틴 포함</small><span class="nx-sp">직업 먼저</span></div>
         <div class="mp-ggrid">
           <div class="tip"><b><em>1</em> 직업부터 고르기</b><p>사냥이 편한지 보스가 좋은지 취향으로 고르고, 코강 탭에서 그 직업의 5차 코강·HEXA 순서를 미리 봐 두세요.</p></div>
@@ -664,7 +699,7 @@
         </div>
         <p class="mp-gsrc">한 줄 요약 — <strong>직업 확정 → 성장 이벤트 → 코어 순서대로</strong>. 장비 강화는 그다음입니다.</p>
       </div>
-      <div class="nx-card">
+      <div class="nx-card" data-100b-sec="start">
         <div class="nx-ch"><h2>첫 주 할 일</h2><span class="nx-sp">해금 순서 기준</span></div>
         <div class="mp-ggrid">
           <div class="tip"><b>매일</b><p>일일 퀘스트와 심볼 수급, 이벤트 코인 모으기. 짧게라도 매일 챙기는 쪽이 몰아서 하는 것보다 빠릅니다.</p></div>
@@ -673,7 +708,7 @@
           <div class="tip"><b>코인샵 우선순위</b><p>기간 한정 코인은 성장 재화부터 교환하고, 남는 코인으로 꾸미기 아이템을 봅니다.</p></div>
         </div>
       </div>
-      <div class="nx-card">
+      <div class="nx-card" data-100b-sec="build">
         <div class="nx-ch"><h2>추천 빌드 방향</h2><span class="nx-sp">순서가 핵심</span></div>
         <div class="mp-ggrid">
           <div class="tip"><b>코강·HEXA</b><p>직업별 1~8순위를 따르고, 마스터리·강화 코어는 9레벨에서 멈춰 다른 코어를 먼저 보는 편이 효율적입니다.</p></div>
@@ -687,7 +722,7 @@
           <button type="button" class="mp-gbtn" onclick="setTab('starforce')">스타포스 기대비용</button>
         </div>
       </div>
-      <div class="nx-card">
+      <div class="nx-card" data-100b-sec="build">
         <div class="nx-ch"><h2>루틴 동선</h2><span class="nx-sp">체크는 오른쪽 패널</span></div>
         <div class="mp-ggrid">
           <div class="tip"><b>접속하면</b><p>우편·이벤트 보상 수령부터. 기간 한정 보상은 놓치면 돌아오지 않습니다.</p></div>
@@ -698,7 +733,7 @@
         <p class="mp-gsrc">출처 — 공개 정보를 참고해 자체 문장으로 정리했습니다: <a href="https://maplestory.nexon.com/news/update" target="_blank" rel="noopener">메이플스토리 공식 업데이트 공지</a> · <a href="https://maple-info.com/bosses" target="_blank" rel="noopener">Maple Info 보스</a> · <a href="https://maple-info.com/starforce" target="_blank" rel="noopener">Maple Info 스타포스</a>. 이벤트 기간·조건은 게임 내 표기와 공식 공지가 우선합니다.</p>
       </div>
           <!-- 062-D 자주 하는 실수 · 막혔을 때 -->
-      <div class="nx-card">
+      <div class="nx-card" data-100b-sec="tips">
         <div class="nx-ch"><h2>자주 하는 실수 · 막혔을 때</h2><span class="nx-sp">증상부터 점검</span></div>
         <div class="mp-ggrid">
           <div class="tip"><b>사냥이 느려요</b><p>장비보다 사냥터 포스 수치, 코강·HEXA 순서, 링크·유니온 칸이 원인인 경우가 많습니다. 순서부터 점검하세요.</p></div>
@@ -709,7 +744,7 @@
         <p class="mp-gsrc">막혔을 때 비싼 강화부터 하지 말고, <strong>포스·코어 순서·주간 수급</strong>부터 점검하세요.</p>
       </div>
       <!-- 064-E 시간 없을 때 · 10분 루틴 -->
-      <div class="nx-card" data-064e="ten-min">
+      <div class="nx-card" data-064e="ten-min" data-100b-sec="tips">
         <div class="nx-ch"><h2>시간 없을 때 · 10분 루틴</h2><span class="nx-sp">이것만 하고 끄기</span></div>
         <div class="mp-ggrid">
           <div class="tip"><b>1분 · 보상부터</b><p>이벤트·출석 보상과 마감 임박한 기간 한정 콘텐츠부터 확인하세요.</p></div>
@@ -721,8 +756,9 @@
 </section>
 
     <!-- ===================== 주간 보스 수익 ===================== -->
-    <section class="nx-panel" id="view-boss" role="tabpanel" aria-labelledby="tab-boss" hidden>
-      <div class="nx-card">
+    <section class="nx-panel" id="view-boss" role="tabpanel" aria-labelledby="tab-boss" hidden data-sub="calc">
+      <div class="nx100b-subtabs" role="group" aria-label="보기 전환" data-sub-panel="view-boss"><button type="button" data-sub-key="calc" aria-pressed="true" onclick="setSub100b('view-boss','calc')">수익 계산기</button><button type="button" data-sub-key="rules" aria-pressed="false" onclick="setSub100b('view-boss','rules')">결정석 규칙·순서</button></div>
+      <div class="nx-card" data-100b-sec="calc">
         <div class="nx-ch">
           <h2><span class="thumb thumb-i"><svg class="ico-svg thumb-fb" aria-hidden="true"><use href="#i-crystal"></use></svg></span>주간 보스 결정석 수익 계산기</h2>
           <small>2026-09-17 개편 가격 · 2026-12-15 확인</small>
@@ -757,7 +793,7 @@
         <div id="boss-rows"></div>
       </div>
 
-      <div class="nx-card">
+      <div class="nx-card" data-100b-sec="rules">
         <div class="nx-ch">
           <h2>결정석 규칙 — 12종 처치, 90개 판매</h2>
           <small>2026-09-17 · 2026-11-19 패치 반영</small>
@@ -775,7 +811,7 @@
         </div>
       </div>
 
-      <div class="nx-card">
+      <div class="nx-card" data-100b-sec="rules">
         <div class="nx-ch">
           <h2>수익을 올리는 순서</h2>
           <small>같은 12종으로 더 받는 방법</small>
@@ -802,8 +838,9 @@
     </section>
 
     <!-- ===================== 스타포스 ===================== -->
-    <section class="nx-panel" id="view-starforce" role="tabpanel" aria-labelledby="tab-starforce" hidden>
-      <div class="nx-card">
+    <section class="nx-panel" id="view-starforce" role="tabpanel" aria-labelledby="tab-starforce" hidden data-sub="calc">
+      <div class="nx100b-subtabs" role="group" aria-label="보기 전환" data-sub-panel="view-starforce"><button type="button" data-sub-key="calc" aria-pressed="true" onclick="setSub100b('view-starforce','calc')">기대비용 계산기</button><button type="button" data-sub-key="table" aria-pressed="false" onclick="setSub100b('view-starforce','table')">단계·확률 표</button><button type="button" data-sub-key="method" aria-pressed="false" onclick="setSub100b('view-starforce','method')">계산 방식</button></div>
+      <div class="nx-card" data-100b-sec="calc">
         <div class="nx-ch">
           <h2><svg class="ico-svg hd-ico" aria-hidden="true"><use href="#i-star"></use></svg>스타포스 기대비용 · 파괴 확률 계산기</h2>
           <small>2025-03-20 30성 개편 확률 · 비용 공식 기준</small>
@@ -845,7 +882,7 @@
           <button type="button" class="e66-preset" data-from="18" data-to="22" aria-pressed="false" onclick="setSfPreset(18,22)">18 → 22성</button>
           <button type="button" class="e66-preset" data-from="22" data-to="25" aria-pressed="false" onclick="setSfPreset(22,25)">22 → 25성</button>
         </div>
-        <div class="sf-opts" id="sf-opts" role="group" aria-label="이벤트·보호 옵션"></div>
+        <details class="nx100b-adv" id="nx100b-sf-adv"><summary>상세 옵션 · 이벤트·파괴 방지 ▾</summary><div class="sf-opts" id="sf-opts" role="group" aria-label="이벤트·보호 옵션"></div></details>
         <div class="sf-track" id="sf-track"></div>
         <div class="sf-track-legend"><span>10성</span><span class="mono" id="sf-track-mid">—</span><span>25성</span></div>
         <div class="sf-out">
@@ -861,7 +898,7 @@
         </div>
       </div>
 
-      <div class="nx-card">
+      <div class="nx-card" data-100b-sec="table">
         <div class="nx-ch">
           <h2>단계별 기대값</h2>
           <small id="sf-sub">160제 · 17성 → 22성</small>
@@ -874,7 +911,7 @@
         </div>
       </div>
 
-      <div class="nx-card">
+      <div class="nx-card" data-100b-sec="table">
         <div class="nx-ch">
           <h2>스타포스 성공 · 유지 · 파괴 확률</h2>
           <small>스타캐치 적용 표기값 · 1회 비용은 선택한 장비 레벨</small>
@@ -887,7 +924,7 @@
         </div>
       </div>
 
-      <div class="nx-card">
+      <div class="nx-card" data-100b-sec="method">
         <div class="nx-ch">
           <h2>계산기가 세는 방식</h2>
           <small>숫자를 읽기 전에 알아 둘 것</small>
@@ -2185,5 +2222,34 @@
 })();
 </script>
 <script src="{{BASE}}/assets/js/chrome.js?v={{BUILD_ID}}" defer></script>
+
+<script>
+/* 100-B: 서브탭 전환 + ?sub=/해시 딥링크 자동 전환 (기존 탭·앵커·ID 보존) */
+(function(){
+  function setSub100b(panelId,key){
+    var panel=document.getElementById(panelId); if(!panel) return;
+    panel.setAttribute('data-sub',key);
+    var btns=panel.querySelectorAll('[data-sub-panel="'+panelId+'"] [data-sub-key]');
+    for(var i=0;i<btns.length;i++) btns[i].setAttribute('aria-pressed',String(btns[i].getAttribute('data-sub-key')===key));
+  }
+  window.setSub100b=setSub100b;
+  function applyDeepLink(){
+    try{
+      var q=new URLSearchParams(window.location.search||'');
+      var keys=[q.get('sub')].concat((window.location.hash||'').replace(/^#/,'').split('/')).filter(Boolean);
+      var panels=document.querySelectorAll('section[data-sub]');
+      for(var k=0;k<keys.length;k++){
+        for(var i=0;i<panels.length;i++){
+          if(panels[i].querySelector('[data-sub-panel="'+panels[i].id+'"] [data-sub-key="'+keys[k]+'"]')){
+            setSub100b(panels[i].id,keys[k]); return;
+          }
+        }
+      }
+    }catch(e){}
+  }
+  applyDeepLink();
+  window.addEventListener('hashchange',applyDeepLink);
+})();
+</script>
 </body>
 </html>
