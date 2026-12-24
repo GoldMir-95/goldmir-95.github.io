@@ -6,7 +6,7 @@
 
 포함 항목
   1) 공용 쿠폰 데이터(nexa-shared-data.js): 17건 판정(유지/수정/만료/보류), 중복 없음,
-     공식 확인 코드의 공식 도메인 출처·메모, 만료 경계(PJ2KEBRAYSRM 2026-12-29), 집계(eligible 14 — 097-B에서 10M1NTRNR reported 강등).
+     공식 확인 코드의 공식 도메인 출처·메모, 만료 경계(PJ2KEBRAYSRM 2026-12-29), 집계(eligible 15 — 101-A에서 스타레일 STARRAILZZZERO 공식 추가).
   2) 허브 쿠폰 목록 동기화: genshin CODES_OK/SOFT/DEAD · starrail CODES_ACTIVE/EXPIRED ·
      wuwa CODES_ACTIVE, /codes/ FAQ·noscript 문구.
   3) 쿠폰 검증 테스트 헬퍼 회귀: verify_codes_b19.inline_script 가 /codes/ 인라인 스크립트 2개(083 보조
@@ -128,9 +128,9 @@ check("PJ2KEBRAYSRM 12-29~30 추적기 차이 메모", "12-30" in pj.get("note",
 
 keys = [(r["g"], r["code"]) for r in ACTIVE + EXPIRED]
 check("활성·만료 코드 중복 없음", len(keys) == len(set(keys)))
-check("활성 37건 · 만료 37건", len(ACTIVE) == 37 and len(EXPIRED) == 37, f"{len(ACTIVE)}/{len(EXPIRED)}")
-check("활성 official 14건(원신 8 · 명조 1 · 스타레일 5 · 포켓몬 0 — 097-B 10M1NTRNR reported 강등)",
-      sum(1 for r in ACTIVE if r.get("s") == "official") == 14,
+check("활성 38건 · 만료 37건", len(ACTIVE) == 38 and len(EXPIRED) == 37, f"{len(ACTIVE)}/{len(EXPIRED)}")
+check("활성 official 15건(원신 8 · 명조 1 · 스타레일 6 · 포켓몬 0 — 101-A STARRAILZZZERO 추가)",
+      sum(1 for r in ACTIVE if r.get("s") == "official") == 15,
       str([(r["g"], r["code"]) for r in ACTIVE if r.get("s") == "official"]))
 
 # ---------------------------------------------------------------- 2) JS 동작(quickjs)
@@ -152,8 +152,8 @@ summary = json.loads(ctx.eval("""(function () {
   var s = NEXA_CODES.summarize({}, now);
   return JSON.stringify({ active: s.active, eligible: s.eligible, soon: s.soon, urgent: s.urgent });
 })()"""))
-check("12-23 20:30 KST 집계 active 37", summary["active"] == 37, str(summary))
-check("12-23 20:30 KST 공식 확인 미사용 eligible 14", summary["eligible"] == 14, str(summary))
+check("12-23 20:30 KST 집계 active 38", summary["active"] == 38, str(summary))
+check("12-23 20:30 KST 공식 확인 미사용 eligible 15", summary["eligible"] == 15, str(summary))
 check("12-23 20:30 KST soon 1(PJ2KEBRAYSRM)", summary["soon"] == 1, str(summary))
 
 states = json.loads(ctx.eval("""(function () {
@@ -195,8 +195,19 @@ sr_expired = starrail.split("var CODES_EXPIRED = [")[1].split("];")[0]
 for code in ("AEONAHA", "7B4VU9SSYEVT"):
     check(f"starrail hub CODES_ACTIVE 에서 {code} 제외", code not in sr_active)
     check(f"starrail hub CODES_EXPIRED 에 {code}", code in sr_expired)
-for code in ("STARRAILGIFT", "OMEGA", "CREATIONNYMPH", "FAREWELL", "IFYOUAREREADINGTHIS"):
+for code in ("STARRAILZZZERO", "STARRAILGIFT", "OMEGA", "CREATIONNYMPH", "FAREWELL", "IFYOUAREREADINGTHIS"):
     check(f"starrail hub CODES_ACTIVE 에 {code}", code in sr_active)
+
+# 101-A: 스타레일 신규 공식 코드 STARRAILZZZERO (HoYoLAB 47913275 · 12-24 확인)
+srzz = BY_KEY.get(("starrail", "STARRAILZZZERO"))
+check("STARRAILZZZERO 공식 활성", ("starrail", "STARRAILZZZERO") in ACTIVE_KEYS and srzz is not None, str(srzz))
+if srzz:
+    check("STARRAILZZZERO s=official", srzz.get("s") == "official", srzz.get("s"))
+    check("STARRAILZZZERO src HoYoLAB 47913275", srzz.get("src") == "https://www.hoyolab.com/article/47913275", srzz.get("src"))
+    check("STARRAILZZZERO ends 비움(만료일 미표기)", srzz.get("ends") == "", repr(srzz.get("ends")))
+    check("STARRAILZZZERO note 12-24 확인·콜라보·추적기 보상 표기",
+          "12-24 확인" in srzz.get("note", "") and "콜라보" in srzz.get("note", "") and "추적기" in srzz.get("note", ""), srzz.get("note"))
+check("STARRAILZZERO 리딤 URL 자동입력", "hsr.hoyoverse.com/gift?code=STARRAILZZZERO" in ctx.eval('NEXA_CODES.redeemUrl("starrail", "STARRAILZZZERO")'), ctx.eval('NEXA_CODES.redeemUrl("starrail", "STARRAILZZZERO")'))
 
 wuwa = (SITE / "extra" / "wuwa" / "index.html").read_text(encoding="utf-8")
 wu_active = wuwa.split("var CODES_ACTIVE = [")[1].split("];")[0]
@@ -207,11 +218,13 @@ faq_m = re.search(r'"name":"공식 공지에서 확인된 리딤 코드는 무�
 check("codes hub FAQ 추출", bool(faq_m))
 if faq_m:
     faq_text = faq_m.group(1)
-    check("codes hub FAQ 12-23 기준", "2026-12-23" in faq_text)
+    check("codes hub FAQ 12-24 기준", "2026-12-24" in faq_text)
+    check("codes hub FAQ STARRAILZZZERO", "STARRAILZZZERO" in faq_text)
     check("codes hub FAQ GENSHINGIFT 만료 표기", "GENSHINGIFT는 2026-05-20 사용 한도 도달로 만료" in faq_text)
     check("codes hub FAQ 4.8 개막 후 공식 목록 갱신", "OMEGA" in faq_text and "CREATIONNYMPH" in faq_text and "WUTHERINGGIFT" in faq_text)
 noscript = codes_html.split("<noscript>")[1].split("</noscript>")[0]
-check("codes hub noscript 12-23 재점검", "2026-12-23 재점검 기준" in noscript)
+check("codes hub noscript 12-24 재점검", "2026-12-24 재점검 기준" in noscript)
+check("codes hub noscript STARRAILZZZERO", "STARRAILZZZERO" in noscript)
 check("codes hub noscript GENSHINGIFT 만료 표기", "GENSHINGIFT</span>(2026-05-20 사용 한도 도달)" in noscript)
 check("codes hub '상시 코드' 문구에서 GENSHINGIFT 제외",
       "GENSHINGIFT·WUTHERINGGIFT·STARRAILGIFT는 오래 남아 있지만" not in codes_html)

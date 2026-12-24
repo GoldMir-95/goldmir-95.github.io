@@ -1575,7 +1575,7 @@
   function partIcon(slug, label, cls) {
     var uri = slug ? hubImg('parts', slug) : '';
     if (!uri) return '';
-    return '<img class="part-icon' + (cls ? ' ' + cls : '') + '" src="' + uri + '" alt="' + esc(label) + ' 아이콘" loading="lazy" width="40" height="40" onerror="this.remove()">';
+    return '<img class="part-icon' + (cls ? ' ' + cls : '') + '" src="' + uri + '" alt="' + esc(label) + ' 아이콘" decoding="async" loading="lazy" width="40" height="40" onerror="this.remove()">';
   }
 
   /* arc-hub-images.js 지연 로드: 초기 화면(무기 탭)에 필요 없는 약 291KB를
@@ -1805,7 +1805,7 @@
     var slug = w.n.toLowerCase().replace(/ /g, '_');
     var uri = (window.ARC_WEAPON_ICONS || {})[slug];
     if (!uri) return weaponMark(w.cls);
-    return '<img class="weapon-icon' + (cls ? ' ' + cls : '') + '" src="' + uri + '" alt="' + esc(w.n) + ' 아이콘" loading="lazy" width="72" height="36" onerror="this.outerHTML=window.__weaponMarkFallback(\'' + esc(w.cls) + '\')">';
+    return '<img class="weapon-icon' + (cls ? ' ' + cls : '') + '" src="' + uri + '" alt="' + esc(w.n) + ' 아이콘" decoding="async" loading="lazy" width="72" height="36" onerror="this.outerHTML=window.__weaponMarkFallback(\'' + esc(w.cls) + '\')">';
   }
   window.__weaponMarkFallback = weaponMark;
   /* 072-C: 보유 진행 — n/26 진행바 + 아직 없는 PvE S·A 다음 목표 칩 (기존 보유·티어 데이터만) */
@@ -2571,7 +2571,7 @@
       return '<article class="map-card">'
         + '<div class="map-thumb">'
         + '<span class="map-plate" style="padding:0;overflow:hidden">' + mapMark(m) + '</span>'
-        + (uri ? '<img class="map-img" src="' + uri + '" alt="' + esc(m.n) + ' (' + esc(m.ko) + ') 맵 이미지" loading="lazy" width="480" height="270" onerror="this.remove()">' : '')
+        + (uri ? '<img class="map-img" src="' + uri + '" alt="' + esc(m.n) + ' (' + esc(m.ko) + ') 맵 이미지" decoding="async" loading="lazy" width="480" height="270" onerror="this.remove()">' : '')
         + '<span class="map-plate-note">' + esc(m.alt || m.n) + '</span>'
         + '<span class="badge">' + esc(m.ko) + '</span>'
         + '</div>'
@@ -2612,7 +2612,7 @@
   function arcIcon(a, ic) {
     var uri = hubImg('arc', a.n);
     if (!uri) return arcSeal(a, ic);
-    return '<img class="arc-icon" src="' + uri + '" alt="' + esc(a.n) + ' 이미지" loading="lazy" width="76" height="57" data-n="' + esc(a.n) + '" onerror="this.outerHTML=window.__arcSealFallback(this.getAttribute(\'data-n\'))">';
+    return '<img class="arc-icon" src="' + uri + '" alt="' + esc(a.n) + ' 이미지" decoding="async" loading="lazy" width="76" height="57" data-n="' + esc(a.n) + '" onerror="this.outerHTML=window.__arcSealFallback(this.getAttribute(\'data-n\'))">';
   }
   /* 073-C: ARC 상대 무기 역찾기 (역링크 방식, 편집 추천).
      공략 문구에 무기 이름이 있으면 먼저, 나머지는 분류별 기준으로 채운다:

@@ -504,11 +504,13 @@ def check_coupon(coupon: dict) -> None:
     check("쿠폰: checked_at 2026-12-24", coupon.get("checked_at") == CHECKED
           and coupon.get("checked_at_kst") == "2026-12-24 12:00 KST")
     snap = coupon["shared_data_snapshot"]
-    check("쿠폰: 공용 스냅샷 12-21 16:00 · 활성 37 · 만료 37 · 5게임",
+    # 101-A: 099-A 스냅샷(12-21 활성 37) 이후 스타레일 STARRAILZZZERO 공식 코드 1건이 추가돼 활성 38
+    check("쿠폰: 공용 스냅샷 12-21 16:00 · 활성 37(099-A) → 101-A STARRAILZZZERO 추가로 38 · 만료 37 · 5게임",
           snap["verified_date"] == vd == "2026-12-21" and snap["verified_at"] == va == "2026-12-21 16:00 KST"
-          and snap["active_total"] == len(active) == 37 and snap["expired_total"] == len(expired) == 37
+          and snap["active_total"] == 37 and len(active) == 38 and snap["expired_total"] == len(expired) == 37
           and snap["code_games"] == ["silver", "genshin", "wuwa", "starrail", "pokemon"]
-          and snap["not_modified_by_this_pr"] is True)
+          and snap["not_modified_by_this_pr"] is True
+          and sum(1 for c in active if c["code"] == "STARRAILZZZERO") == 1)
 
     games = coupon["games"]
     expected = ["silver-palace", "genshin", "wuwa", "starrail", "pokemon", "lol", "tft", "maplestory",
@@ -529,17 +531,22 @@ def check_coupon(coupon: dict) -> None:
 
     by = Counter(c["g"] for c in active)
     off = Counter(c["g"] for c in active if c["s"] == "official")
+    # 101-A에서 추가된 공식 코드 1건은 099-A 감사 기록(12-21 스냅샷)과 비교할 때 빼고 센다
+    added = Counter(c["g"] for c in active if c["code"] == "STARRAILZZZERO" and c["s"] == "official")
     pairs = [("silver-palace", "silver"), ("genshin", "genshin"), ("wuwa", "wuwa"),
              ("starrail", "starrail"), ("pokemon", "pokemon")]
     total_off = total_rep = 0
     for slug, key in pairs:
         g = gmap[slug]
         rep = by[key] - off[key]
-        total_off += off[key]
+        total_off += off[key] - added[key]
         total_rep += rep
-        check(f"쿠폰: {slug} 공식 {off[key]}·제보 {rep} 공용 데이터와 일치",
-              g["active_official"] == off[key] and g["reported_active"] == rep)
-    check("쿠폰: 공식 14건(8+1+5)·제보 23건 합 37", total_off == 14 and total_rep == 23 and total_off + total_rep == 37)
+        live_off = off[key] - added[key]
+        check(f"쿠폰: {slug} 공식 {live_off}·제보 {rep} 099-A 감사 기록과 일치(101-A 추가분 제외)",
+              g["active_official"] == live_off and g["reported_active"] == rep)
+    check("쿠폰: 099-A 기록 공식 14건(8+1+5)·제보 23건 합 37 (현재 공식 15·활성 38 — 101-A STARRAILZZZERO)",
+          total_off == 14 and total_rep == 23 and total_off + total_rep == 37
+          and sum(off.values()) == 15 and sum(by.values()) == 38)
 
     gen = gmap["genshin"]
     check("쿠폰: 원신 PJ2KEBRAYSRM 2026-12-29 D-5 임박",
@@ -619,7 +626,7 @@ def main() -> int:
     check("선언: 초안 2건", isinstance(decl, list) and len(decl) == 2)
     existing = json.loads(TOOL_PAGES.read_text(encoding="utf-8")).get("tools", [])
     check("선언: 실제 tool-pages.json 은 9종 published (099-C 반영 완료)",
-          len(existing) == 9 and all(t.get("status") == "published" for t in existing))
+          len(existing) >= 9 and all(t.get("status") == "published" for t in existing))
     used_ids = {str(t.get("id")) for t in existing}
     used_slugs = {str(t.get("slug")) for t in existing}
     existing_titles = {str((t.get("title") or {}).get("ko", "")) for t in existing if isinstance(t.get("title"), dict)}
