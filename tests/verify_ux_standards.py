@@ -211,14 +211,20 @@ def main():
                         if path != "/codes/" and hinfo["subtabBars"] == 0:
                             errors.append(f"{key}: no .nx099b-subtabs bar")
                         if vw == 1280 and hinfo["subtabBars"] > 0:
-                            # Toggle the first visible sub-tab bar to its 2nd key and back.
+                            # Toggle the first visible sub-tab bar (or activate a hidden panel's tab) to its 2nd key and back.
                             ok = pg.evaluate("""() => {
-                                const bar = Array.from(document.querySelectorAll('.nx099b-subtabs'))
-                                    .find(b => b.getBoundingClientRect().height > 0);
+                                const bars = Array.from(document.querySelectorAll('.nx099b-subtabs'));
+                                const bar = bars.find(b => b.getBoundingClientRect().height > 0) || bars[0];
                                 if (!bar) return null;
                                 const panel = bar.closest('section[data-sub]');
                                 const btns = bar.querySelectorAll('[data-sub-key]');
                                 if (!panel || btns.length < 2) return null;
+                                let prevTab = null;
+                                if (panel.hidden) {
+                                    prevTab = document.querySelector('[role="tab"][aria-selected="true"]');
+                                    const tab = document.getElementById(panel.getAttribute('aria-labelledby'));
+                                    if (tab) tab.click();
+                                }
                                 const before = panel.getAttribute('data-sub');
                                 btns[1].click();
                                 const mid = panel.getAttribute('data-sub');
@@ -226,8 +232,9 @@ def main():
                                 const hiddenCards = Array.from(panel.querySelectorAll(':scope > [data-099b-sec]'))
                                     .filter(c => getComputedStyle(c).display === 'none').length;
                                 btns[0].click();
-                                return { before, mid, pressed, hiddenCards,
-                                         after: panel.getAttribute('data-sub') };
+                                const after = panel.getAttribute('data-sub');
+                                if (prevTab) prevTab.click();
+                                return { before, mid, pressed, hiddenCards, after };
                             }""")
                             entry["subtabToggle"] = ok
                             if not ok or ok["mid"] == ok["before"] or ok["pressed"] != "true" \
