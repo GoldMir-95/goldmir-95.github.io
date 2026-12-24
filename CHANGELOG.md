@@ -1,5 +1,9 @@
 # CHANGELOG — NEXA 릴리스 이력
 
+## 2026-12-24 · 104-B 홈 4섹션 압축
+
+- 내 고정 게임 최상단 섹션 추가, 인기 도구 6·가이드 4 고정, 모노그램/예정 배지·홍보 문구·그라데이션 장식 제거, 모바일 겹침·스크롤 압축. 검증 build/check·JS·104b 통과.
+
 ## 2026-12-24 · 099-C 4차 독립 SEO 도구 2종 (메이플 결정석 · LoL 증바람 증강)
 
 - `data/tool-pages.json`: `maplestory-boss-crystal-calculator`, `lol-aram-augment-tier` 2종 `published` 등록(독립 SEO 도구 10 → 12종, `updated_at: 2026-12-24`).

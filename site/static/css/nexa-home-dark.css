@@ -2,7 +2,7 @@
    NEXA 074-E — 홈(허브) 고밀도 다크 게이밍 UI
    배경 #0B0D12 · 카드 #131722 · 1px 보더 #22283A · 본문 #F1F5F9 · 보조 #94A3B8
    홈 페이지(page == "hub")에만 로드됩니다. 다른 페이지의 밝은 테마는 그대로입니다.
-   구조: 56px 슬림 고정 헤더 + Section 1(게임 허브) · 2(인기 도구 6) · 3(최신 가이드 4)
+   구조(104-B): 56px 슬림 고정 헤더 + 내 고정 게임 · 게임 · 인기 도구 6 · 가이드 4
    ========================================================================== */
 
 html:has(body[data-page="hub"]) {
@@ -972,4 +972,91 @@ body[data-page="hub"] .quick-search input[type="search"]::placeholder { color: #
 }
 @media (prefers-reduced-motion: reduce) {
   .nf-btn, .nf-chip { transition: none; }
+}
+
+/* ==========================================================================
+   104-B — 홈 4섹션 압축: 내 고정 게임 · 게임 · 인기 도구 6 · 가이드 4
+   프리즘 그라데이션 장식 제거(평탄한 단색), 56px 슬림 헤더 유지.
+   ========================================================================== */
+.nx-top.nh-top::after { display: none; }
+body[data-page="hub"] .nh-tabs [role="tab"][aria-selected="true"] {
+  background: #1D2334; border-color: #ff2e63; box-shadow: none;
+}
+body[data-page="hub"] .nh-tabs [role="tab"][aria-selected="true"] small { color: #ff8aa6; }
+body[data-page="hub"] .nh-cta {
+  background: #1D2334; border-color: #2C3450; box-shadow: none;
+}
+body[data-page="hub"] .nh-cta:hover { background: #232B40; border-color: #ff2e63; }
+body[data-page="hub"] .nh-card:hover,
+body[data-page="hub"] .nh-card:focus-within,
+body[data-page="hub"] .nh-tool:hover,
+body[data-page="hub"] .nh-tool:focus-visible,
+body[data-page="hub"] .nh-guide:hover,
+body[data-page="hub"] .nh-guide:focus-visible {
+  border-color: #2C3450; box-shadow: none;
+}
+body[data-page="hub"] .nh-thumb::after { display: none; }
+.nh-cover-fallback { background: #171C29; }
+.nh-h1 { font-size: 15px; font-weight: 800; color: #F1F5F9; }
+.nh-count[hidden] { display: none; }
+
+/* 내 고정 게임 — 한 줄 가로 스크롤 칩(페이지 가로 스크롤 없음) */
+.nh-pinned[hidden] { display: none; }
+.nh-pinned-list {
+  list-style: none; margin: 0; padding: 2px 0 4px;
+  display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none;
+  scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch;
+}
+.nh-pinned-list::-webkit-scrollbar { display: none; }
+.nh-pinned-item {
+  position: relative; flex: 0 0 auto; scroll-snap-align: start;
+  max-width: 180px;
+}
+.nh-pinned-link {
+  display: flex; align-items: center; gap: 8px; min-height: 44px;
+  padding: 6px 30px 6px 6px; border-radius: 10px;
+  border: 1px solid #22283A; background: #131722;
+  color: #F1F5F9; text-decoration: none;
+}
+.nh-pinned-link:hover, .nh-pinned-link:focus-visible { border-color: #2C3450; }
+.nh-pinned-img {
+  width: 52px; height: 32px; flex: none; object-fit: cover; border-radius: 6px; display: block;
+}
+.nh-pinned-name {
+  font-size: 12.5px; font-weight: 700; line-height: 1.25;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
+}
+.nh-pinned-remove {
+  position: absolute; top: 50%; right: 2px; transform: translateY(-50%);
+  width: 28px; height: 44px; padding: 0; border: 0; background: transparent;
+  color: #94A3B8; font-size: 16px; line-height: 1; cursor: pointer;
+}
+.nh-pinned-remove:hover { color: #F1F5F9; }
+
+/* 모바일(360/390) — 스크롤 길이·버튼 겹침 해소 */
+@media (max-width: 760px) {
+  .nh-sec { padding-top: 10px; }
+  .nh-sec + .nh-sec { margin-top: 8px; }
+  .nh-home { padding-bottom: 72px; } /* 맨 위로 버튼이 마지막 가이드와 겹치지 않게 */
+  .nh-guide-list > li:last-child .nh-guide { padding-right: 12px; }
+  .nh-tabs { overflow-x: visible; }
+  .nh-tabs [role="tab"] { flex: 1 1 0; justify-content: center; min-width: 0; padding: 0 4px; }
+  .nh-chips { flex-wrap: nowrap; overflow: hidden; }
+  .nh-chip { min-width: 0; }
+  .nh-tool { padding: 9px 10px; }
+  .nh-tool-desc {
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .nh-guide { grid-template-columns: auto minmax(0, 1fr); }
+  .nh-guide-date { grid-column: 2; }
+  .nh-card .game-fav { width: 40px; height: 40px; min-width: 40px; min-height: 40px; }
+}
+@media (max-width: 400px) {
+  .nh-wrap, .nh-top .nx-shell, .nh-top .nx-top-inner { width: calc(100% - 16px); }
+  .nh-grid { gap: 8px; }
+  .nh-card-name { padding: 7px 8px 0; font-size: 13px; }
+  .nh-chips { padding: 0 8px; }
+  .nh-tabs [role="tab"] { font-size: 11.5px; letter-spacing: -0.04em; }
+  .nh-nav-link { width: 28px; }
+  .nh-pinned-item { max-width: 152px; }
 }
