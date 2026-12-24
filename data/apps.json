@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "updated_at": "2026-12-21",
+  "updated_at": "2026-12-24",
   "notice": "site/extra/ 독립 허브(EXTRA_APPS)의 검색·표시 메타. 이름(name)·검색 별칭(aliases)·하위 도구(tools)·게임/데이터 상태(states)·대표 이미지(image)를 여기서 관리합니다. 여기 없는 앱은 build.py 가 EXTRA_APPS 값으로 최소 정보만 만들어 냅니다(새 앱을 급히 붙일 때 빌드가 멈추지 않도록).",
   "apps": {
     "lol": {
@@ -29,7 +29,10 @@
         "aram",
         "mayhem",
         "라이엇",
-        "riot"
+        "riot",
+        "ㅈㅂㄹ",
+        "증강3택",
+        "보석건틀릿"
       ],
       "tools": [
         {
@@ -145,7 +148,10 @@
         "pokemon",
         "pokémon",
         "champions",
-        "포켓몬스터"
+        "포켓몬스터",
+        "ㅍㅋㅁ",
+        "상성표",
+        "4배약점"
       ],
       "tools": [
         {
@@ -351,7 +357,13 @@
         "silver palace",
         "silverpalace",
         "실버팰리스",
-        "추리 게임"
+        "추리 게임",
+        "ㅅㅂㅍㄹㅅ",
+        "은색궁전",
+        "활력240",
+        "신시아",
+        "시계탑",
+        "거울시계"
       ],
       "tools": [
         {
@@ -650,7 +662,7 @@
           ]
         }
       ],
-      "updated": "2026-12-20"
+      "updated": "2026-12-24"
     },
     "genshin": {
       "name": {
@@ -887,7 +899,7 @@
           ]
         }
       ],
-      "updated": "2026-12-21"
+      "updated": "2026-12-23"
     },
     "sts2": {
       "name": {
@@ -1006,7 +1018,9 @@
         "gift code",
         "코드 만료",
         "쿠폰 만료",
-        "gacha codes"
+        "gacha codes",
+        "코드",
+        "10M1NTRNR"
       ],
       "tools": [
         {

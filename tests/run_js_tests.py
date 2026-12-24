@@ -2331,9 +2331,9 @@ def run_ux_regressions() -> int:
         problems.append("045-C 원신 만료 코드 POYMANSXF877 강등 실패")
     apps = json.loads((ROOT / "data" / "apps.json").read_text(encoding="utf-8"))
     for slug, expected in (("tft", "2026-12-20"), ("arc-raiders", "2026-12-20"),
-                           ("silver-palace", "2026-12-16"), ("wuwa", "2026-12-20"),
+                           ("silver-palace", "2026-12-16"), ("wuwa", "2026-12-24"),
                            ("starrail", "2026-12-20"), ("genshin", "2026-12-20"),
-                           ("maplestory", "2026-12-21")):
+                           ("maplestory", "2026-12-23")):
         if apps["apps"][slug].get("updated") != expected:
             problems.append(f"045-C apps.json {slug} updated 불일치")
 
