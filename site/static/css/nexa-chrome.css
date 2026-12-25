@@ -362,6 +362,14 @@ body[data-page="hub"] .nx-top:not(.is-scrolled) .nx-search-btn { display: none; 
   background: currentColor; box-shadow: 0 4.5px 0 currentColor, 0 -4.5px 0 currentColor;
 }
 
+@media (max-width: 1320px) and (min-width: 1101px) {
+  /* 119-C: 영문 등 긴 내비 라벨이 1280px 에서 검색 버튼(Ctrl K)과 겹치지 않게 여백·브랜드 폭 압축 */
+  .nx-top-inner { gap: 10px; }
+  .nx-brand { width: auto; max-width: 190px; }
+  .nx-games a, .nx-mega-btn { padding: 6px 7px; }
+  .nx-games-sep { margin: 0 4px; }
+}
+
 @media (max-width: 1100px) {
   .nx-chip--data { display: none; }
   .nx-nav-toggle { display: grid; }
