@@ -4220,6 +4220,7 @@ html[data-theme="light"] .hub-jump { background: rgba(255, 255, 255, 0.92); }
 .hub-jump-row::-webkit-scrollbar { display: none; }
 .hub-jump-chip {
   flex: none; white-space: nowrap; font-size: 0.82rem; font-weight: 750;
+  display: inline-flex; align-items: center; min-height: 44px; /* 114-B: 홈·도구·가이드 칩과 터치 높이 정합 */
   color: var(--muted); padding: 0.42rem 0.85rem; border-radius: 999px;
   border: 1px solid var(--border); background: var(--surface);
   transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
@@ -4274,7 +4275,8 @@ html[data-theme="light"] .quick-result-fav:hover { background: #ffffff; }
   .guide-toc-title, .guide-toc .small { display: none; }
   .guide-toc ol {
     display: flex; gap: .4rem; overflow-x: auto; -webkit-overflow-scrolling: touch;
-    scrollbar-width: none; padding: 0; list-style: none; overscroll-behavior-x: contain;
+    scrollbar-width: none; padding: 4px; list-style: none; overscroll-behavior-x: contain;
+    scroll-padding-inline: 4px; /* 114-B: 포커스 아웃라인 잘림 방지(도구 칩과 정합) */
   }
   .guide-toc ol::-webkit-scrollbar { display: none; }
   .guide-toc li { flex: 0 0 auto; }
@@ -4286,8 +4288,11 @@ html[data-theme="light"] .quick-result-fav:hover { background: #ffffff; }
 }
 .nh-jump {
   display: flex; gap: .4rem; overflow-x: auto; -webkit-overflow-scrolling: touch;
-  scrollbar-width: none; padding: .5rem 1rem 0; overscroll-behavior-x: contain;
+  scrollbar-width: none; padding: .5rem 1rem 4px; overscroll-behavior-x: contain;
+  scroll-padding-inline: 1rem; /* 114-B: 포커스 아웃라인 잘림 방지 */
 }
+/* 114-B: 가이드 목차 현재 섹션(스크롤스파이) — 도구 칩 is-on 과 같은 강조 */
+.guide-toc a.is-current { border-color: var(--accent); background: var(--accent-soft, #e8f0fe); font-weight: 700; color: var(--text); }
 .nh-jump::-webkit-scrollbar { display: none; }
 .nh-jump a {
   flex: 0 0 auto; display: inline-flex; align-items: center; min-height: 44px;

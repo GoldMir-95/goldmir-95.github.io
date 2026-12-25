@@ -653,7 +653,7 @@
         var on = link.getAttribute("data-jump-link") === id;
         link.classList.toggle("is-current", on);
         if (on) {
-          link.setAttribute("aria-current", "true");
+          link.setAttribute("aria-current", "location"); /* 114-B: 도구 칩과 동일 값 */
           if (link.scrollIntoView) {
             try { link.scrollIntoView({ block: "nearest", inline: "nearest" }); } catch (e) {}
           }

@@ -240,5 +240,31 @@
     }
   } catch (e) {}
 
+  /* 114-B: 가이드 목차 스크롤스파이 — 도구 점프 칩과 같은 aria-current="location" 정합 */
+  try {
+    var tocLinks = Array.prototype.slice.call(document.querySelectorAll(".guide-toc a[href^='#']"));
+    if (tocLinks.length && "IntersectionObserver" in window) {
+      var tocById = {};
+      tocLinks.forEach(function (a) { tocById[a.getAttribute("href").slice(1)] = a; });
+      var tocIo = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (!e.isIntersecting || !tocById[e.target.id]) return;
+          tocLinks.forEach(function (a) {
+            var on = a === tocById[e.target.id];
+            a.classList.toggle("is-current", on);
+            if (on) a.setAttribute("aria-current", "location");
+            else a.removeAttribute("aria-current");
+          });
+          var cur = tocById[e.target.id];
+          if (cur.scrollIntoView) { try { cur.scrollIntoView({ block: "nearest", inline: "nearest" }); } catch (err) {} }
+        });
+      }, { rootMargin: "-30% 0px -60% 0px" });
+      tocLinks.forEach(function (a) {
+        var target = document.getElementById(a.getAttribute("href").slice(1));
+        if (target) tocIo.observe(target);
+      });
+    }
+  } catch (e) {}
+
   window.__MIRUI__ = { openSearch: openSearch, closeSearch: closeSearch, applyTheme: applyTheme };
 })();
