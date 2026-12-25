@@ -1,5 +1,9 @@
 # HANDOFF.md — 다음 AI가 30초 안에 이어받는 문서
 
+## 2026-12-26 · 126~130-B 통합 (Draft PR · 병합·배포 안 함)
+
+기준 source `1e2b9de`(릴리스 #230). 브랜치 `feat/126-130b-ui-finish`. 전역 focus-visible·허브 44px·reduced-motion, MissionSearchClient 경계, 도구 카드 밀도, 저장함 44px, PartyEntry 토큰(미노출). 상세 `docs/126-130b-ui-finish.md`. 실브라우저 360/390/1280 미검증(126-C 필요).
+
 ## 2026-12-26 · 121~125-B 통합 (Draft PR · 병합·배포 안 함)
 
 기준 source `95b1014f`. 브랜치 `feat/121-125b-integrated-ux`. 공통 CSS 토큰·터치·대비 마감만, 데이터 무변경. 상세 `docs/121-125b-integrated-ux.md`.

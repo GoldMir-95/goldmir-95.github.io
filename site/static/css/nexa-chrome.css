@@ -1991,3 +1991,39 @@ html[data-nxs-game="arc-raiders"] :where(.nx-tab, .nx-chip) { min-height: var(--
   html[data-nxs-game="arc-raiders"] :where(button, [role="button"]) { touch-action: manipulation; }
 
 }
+
+/* 126-B 배포 전 UI/테마/컴포넌트 최종 마감 (기준 source 1e2b9de)
+   공통 껍데기는 유지하고, data-component 밖 허브 요소까지 포커스·터치·모션을 통일한다. */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: var(--nx-comp-focus, 2px solid #38BDF8); outline-offset: 2px;
+}
+html[data-nxs-game="silver-palace"] :where(button, summary, select),
+html[data-nxs-game="lol"] :where(button, summary, select),
+html[data-nxs-game="pokemon"] :where(button, summary, select) { min-height: var(--nx-touch, 44px); }
+html[data-nxs-game="silver-palace"] :where(button, [role="button"]),
+html[data-nxs-game="lol"] :where(button, [role="button"]),
+html[data-nxs-game="pokemon"] :where(button, [role="button"]) { touch-action: manipulation; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+  html[data-nxs-game] *, [data-component] * {
+    transition-duration: .01ms !important; animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+/* 128-B 게임별 전용 도구 카드 밀도·모바일 1화면 압축 */
+[data-component="ToolQuickNav"] a, [data-component="ToolRelated"] a,
+[data-component="ToolGuides"] a, [data-component="ToolHubCta"] a {
+  min-height: var(--nx-touch, 44px); display: inline-flex; align-items: center;
+}
+@media (max-width: 480px) {
+  [data-component="ToolQuickNav"] { gap: var(--nx-comp-gap, 8px); }
+  [data-component="PokemonGiftCountdown"], [data-component="PokemonTypeChart"] { max-width: 100%; overflow-x: auto; }
+}
+/* 129-B 저장함(★) 토글 상태·터치 (nexa:favs:v1 키 유지) */
+[data-fav-toggle] { min-width: var(--nx-touch, 44px); min-height: var(--nx-touch, 44px); touch-action: manipulation; }
+[data-fav-toggle][aria-pressed="true"] { font-weight: 800; }
+/* 130-B 커뮤니티·파티(Duo) 진입 UI 와이어프레임 토큰 (디자인 시스템 v2 초안)
+   실제 매칭 기능이 붙기 전에는 운영 화면에 노출하지 않는다 — docs/126-130b 참조. */
+:root { --nx-party-radius: var(--nx-comp-radius, 12px); --nx-party-gap: var(--nx-comp-gap, 8px); }
+[data-component="PartyEntry"] { border-radius: var(--nx-party-radius); }
+[data-component="PartyEntry"] :where(a, button) { min-height: var(--nx-touch, 44px); }

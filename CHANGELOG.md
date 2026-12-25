@@ -1,5 +1,9 @@
 # CHANGELOG — NEXA 릴리스 이력
 
+## 2026-12-26 · 126~130-B UI/테마/컴포넌트 마감 (Draft)
+
+- 126-B 전역 focus-visible·실버/LoL/포켓몬 44px·reduced-motion 통일, 127-B MissionSearchClient 경계 표기, 128-B 도구 카드 링크 44px·모바일 overflow 방지, 129-B 저장함(★) 44px·og 메타 유지, 130-B PartyEntry 토큰(운영 미노출). 수치·데이터 무변경. 상세 `docs/126-130b-ui-finish.md`.
+
 ## 2026-12-26 · 121~125-B 통합 UX 마감 (Draft)
 
 - 실버 팰리스·LoL·TFT·포켓몬·가이드 44px/focus/대비 토큰 정비, Next.js 이관용 `--nx-comp-*` 토큰. 수치·데이터 변경 없음. 상세 `docs/121-125b-integrated-ux.md`.
