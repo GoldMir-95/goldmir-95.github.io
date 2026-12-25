@@ -1,5 +1,9 @@
 # HANDOFF.md — 다음 AI가 30초 안에 이어받는 문서
 
+## 2026-12-26 · 121~125-B 통합 (Draft PR · 병합·배포 안 함)
+
+기준 source `95b1014f`. 브랜치 `feat/121-125b-integrated-ux`. 공통 CSS 토큰·터치·대비 마감만, 데이터 무변경. 상세 `docs/121-125b-integrated-ux.md`.
+
 ## 2026-12-24 · 104-B 홈 4섹션 압축 (Draft PR · 병합·배포 안 함)
 
 기준 `884dcb4f`(최신 source). 브랜치 `feat/104b-home-compact`.
