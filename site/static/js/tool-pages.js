@@ -1501,6 +1501,8 @@
           links.forEach(function (a) {
             var on = a.getAttribute("href") === "#" + e.target.id;
             a.classList.toggle("is-on", on);
+            if (on) a.setAttribute("aria-current", "location");
+            else a.removeAttribute("aria-current");
             if (on) nav.scrollTo({ left: a.offsetLeft - (nav.clientWidth - a.clientWidth) / 2 });
           });
         });
@@ -1529,7 +1531,10 @@
         nav.innerHTML = '<span class="tc-recent-label">최근 본 도구</span>' + others.map(function (e) {
           return '<a href="' + esc(e.path) + '">' + esc(e.title) + "</a>";
         }).join("");
-        root.insertBefore(nav, root.firstChild);
+        var jump = root.querySelector(".tc-jump");
+        if (jump && jump.nextSibling) root.insertBefore(nav, jump.nextSibling);
+        else if (jump) root.appendChild(nav);
+        else root.insertBefore(nav, root.firstChild);
       }
     } catch (e) { /* 저장 실패해도 도구는 동작 */ }
     qsa(".tc-result", root).forEach(function (result) {
@@ -1538,6 +1543,7 @@
       bar.className = "tc-share-bar";
       var copy = document.createElement("button");
       copy.type = "button"; copy.className = "tc-btn"; copy.textContent = "결과 복사";
+      copy.setAttribute("aria-live", "polite");
       copy.addEventListener("click", function () {
         var text = resultShareText(title, result.innerText || result.textContent, location.href);
         function feedback(msg) {
