@@ -4313,3 +4313,20 @@ html[data-theme="light"] .quick-result-fav:hover { background: #ffffff; }
 .quick-empty-tools-label { font-size: .82rem; }
 .quick-empty-report a { display: inline-flex; align-items: center; min-height: 44px; padding: .3rem .2rem; }
 .quick-result { min-height: 44px; box-sizing: border-box; }
+
+/* 122-B 가이드 마감: 모바일 목차 sticky 가로 칩 · 요약 박스 · 관련 도구 간격 */
+.guide-summary {
+  padding: .9rem 1rem; border: 1px solid var(--border); border-left: 3px solid var(--accent);
+  border-radius: 0 12px 12px 0; background: var(--accent-soft, rgba(255,46,99,.08));
+}
+.guide-tools { margin-top: 1.6rem; }
+.guide-tool-links { gap: .6rem; margin-top: .8rem; }
+.guide-tool-links a { min-height: 44px; display: inline-flex; align-items: center; }
+@media (max-width: 900px) {
+  .guide-layout { gap: 1rem; }
+  .guide-toc {
+    position: sticky; top: calc(var(--nx-header-h, 64px) + 8px); z-index: 30;
+    background: var(--surface, #fff); box-shadow: 0 10px 24px -18px rgba(0,0,0,.45);
+  }
+  .guide-summary { padding: .8rem .9rem; }
+}

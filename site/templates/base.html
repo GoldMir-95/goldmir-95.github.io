@@ -44,7 +44,7 @@
 </head>
 <body data-lang="{{LANG}}" data-page="{{PAGE_ID}}" data-game="{{GAME_SLUG}}">
 <a class="nx-skip" href="#main">{{SKIP}}</a>
-<header class="{{HEADER_CLASS}}">
+<header class="{{HEADER_CLASS}}" data-component="SiteHeader">
   <div class="nx-shell nx-top-inner">
     <a class="nx-brand" href="{{HOME_URL}}">
       <img class="nx-brand-logo nx-brand-logo--light" src="{{BASE}}/assets/img/brand/nexa-logo-light.png" alt="{{SITE_NAME}}" width="85" height="28" decoding="async">
@@ -66,7 +66,7 @@
 <main id="main">
 {{BODY}}
 </main>
-<footer class="site-footer">
+<footer class="site-footer" data-component="SiteFooter">
   <div class="wrap footer-inner">
     <div class="footer-games-wrap">
       <p class="footer-games-label">{{SITE_NAME}}</p>
@@ -82,11 +82,11 @@
     </ul>
   </div>
 </footer>
-<div class="search-overlay" data-search-overlay hidden>
+<div class="search-overlay" data-search-overlay data-component="SearchOverlay" hidden>
   <div class="search-overlay-backdrop" data-search-close></div>
   <div class="search-overlay-panel" role="dialog" aria-modal="true" aria-label="{{SEARCH_RESULTS_LABEL}}">
     <button class="search-overlay-close" type="button" data-search-close aria-label="{{SEARCH_CLOSE}}">×</button>
-    <form class="quick-search quick-search--overlay" role="search" data-search-box autocomplete="off"
+    <form class="quick-search quick-search--overlay" role="search" data-search-box data-component="SearchBox" autocomplete="off"
           data-popular="{{SEARCH_POPULAR}}"
           data-popular-games="{{SEARCH_POPULAR_GAMES}}"
           data-popular-tools="{{SEARCH_POPULAR_TOOLS}}"
@@ -120,18 +120,18 @@
       <label class="visually-hidden" for="q-overlay">{{SEARCH_LABEL}}</label>
       <div class="quick-search-field">
         <span class="quick-search-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
-        <input id="q-overlay" type="search" name="q" data-search-input placeholder="{{SEARCH_PLACEHOLDER}}"
+        <input id="q-overlay" type="search" name="q" data-search-input data-component="SearchInput" placeholder="{{SEARCH_PLACEHOLDER}}"
                aria-label="{{SEARCH_LABEL}}" aria-expanded="false" aria-controls="q-overlay-results"
                role="combobox" aria-autocomplete="list">
         <button class="quick-search-clear" type="button" data-search-clear hidden aria-label="{{SEARCH_CLEAR_QUERY}}">×</button>
       </div>
       <p class="quick-search-hint">{{SEARCH_HINT}}</p>
       <div class="quick-search-panel" data-search-panel>
-        <div class="quick-search-chips" data-search-chips hidden></div>
-        <div class="quick-search-filters" data-search-filters hidden></div>
-        <p class="quick-search-status" data-search-status role="status" aria-live="polite" hidden>{{SEARCH_LOADING}}</p>
+        <div class="quick-search-chips" data-search-chips data-component="FilterChipGroup" hidden></div>
+        <div class="quick-search-filters" data-search-filters data-component="FilterChipGroup" hidden></div>
+        <p class="quick-search-status" data-search-status data-component="SearchStatus" role="status" aria-live="polite" hidden>{{SEARCH_LOADING}}</p>
         <ul class="quick-search-list" id="q-overlay-results" role="listbox" aria-label="{{SEARCH_RESULTS_LABEL}}" data-search-results></ul>
-        <p class="quick-search-empty" data-search-empty hidden>{{SEARCH_EMPTY}}</p>
+        <p class="quick-search-empty" data-search-empty data-component="SearchEmptyState" hidden>{{SEARCH_EMPTY}}</p>
         <p class="quick-search-keys" aria-hidden="true">{{SEARCH_KEYS_HINT}}</p>
       </div>
     </form>

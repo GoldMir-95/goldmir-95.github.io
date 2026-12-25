@@ -1641,6 +1641,20 @@ class Site:
     # 게임 링크의 순서·묶음은 data/genres.json 한 곳에서 정합니다.
     # site/extra/ 독립 허브도 build_extra() 가 같은 nav() 결과를 받아 씁니다.
 
+    def switcher_badge(self, slug: str, lang: str) -> tuple[str, str]:
+        """122-B: 스위처 상태 배지 단일 규칙 — live+live=LIVE, live+preview=BETA, 그 외=예정."""
+        if slug in EXTRA_APPS:
+            game_state, data_state = self.app_states(slug)
+        elif slug in self.by_slug:
+            game_state, data_state = self.game_states(self.by_slug[slug])
+        else:
+            game_state, data_state = "upcoming", "preview"
+        if game_state == "live" and data_state == "live":
+            return "live", "LIVE"
+        if game_state == "live":
+            return "beta", "BETA"
+        return "planned", {"ko": "예정", "en": "SOON", "zh-Hant": "預定"}.get(lang, "SOON")
+
     def nav(self, lang: str, page: str, game: Game | None = None) -> str:
         """상단 탐색 — 게임 목록 · '전체 게임' 장르 드롭다운 · 핵심 허브 · 가이드/소개.
 
@@ -1659,11 +1673,15 @@ class Site:
             for item in group["items"]:
                 if item["kind"] == "game":
                     current = ' aria-current="page"' if item["slug"] == current_slug else ""
-                    rows.append(f'<li><a href="{self.game_href(lang, item["slug"])}"{current}>'
-                                f'{esc(self.game_nav_label(lang, item["slug"]))}</a></li>')
+                    kind, label = self.switcher_badge(item["slug"], lang)
+                    rows.append(f'<li><a href="{self.game_href(lang, item["slug"])}"{current} '
+                                f'data-component="GameSwitcherItem" data-state-kind="{kind}">'
+                                f'<span class="nx-switcher-name">{esc(self.game_nav_label(lang, item["slug"]))}</span>'
+                                f'<span class="nx-state-badge nx-state-badge--{kind}">{esc(label)}</span></a></li>')
                 else:
-                    rows.append(f'<li><span class="nx-mega-soon">{esc(self.P.get(item["meta"]["name_key"], lang))}'
-                                f'<small>{esc(self.P.get("badge.soon", lang))}</small></span></li>')
+                    rows.append(f'<li><span class="nx-mega-soon" data-component="GameSwitcherItem" data-state-kind="planned">'
+                                f'<span class="nx-switcher-name">{esc(self.P.get(item["meta"]["name_key"], lang))}</span>'
+                                f'<span class="nx-state-badge nx-state-badge--planned">{esc(self.switcher_badge("", lang)[1])}</span></span></li>')
             # 074-E: 홈 카테고리 탭(전체·오픈월드 RPG·전략·배틀·슈터·출시 예정)에 맞춰 전체 보기 링크를 보냅니다.
             # 탭이 없는 묶음(로그라이크)은 전체 게임(#games), 도구는 인기 도구(#tools)로 보냅니다.
             if genre_id in ("rpg", "battle", "shooter"):
@@ -1683,7 +1701,7 @@ class Site:
 
         mega_current = " is-current" if current_slug and current_slug not in quick_slugs else ""
         mega = (
-            '<div class="nx-mega" data-nx-mega>'
+            '<div class="nx-mega" data-nx-mega data-component="GameSwitcherMenu">'
             f'<button class="nx-mega-btn{mega_current}" type="button" data-nx-mega-btn '
             'aria-expanded="false" aria-controls="nx-mega-panel">'
             f'<span>{esc(self.P.get("nav.all_games", lang))}</span>'
@@ -1713,13 +1731,13 @@ class Site:
             svg = nav_svgs.get(item["slug"])
             icon = (f'<span class="nx-quick-ic" aria-hidden="true">{svg}</span>'
                     if svg else (f'<span class="nx-quick-ic" aria-hidden="true">{esc(item["icon"])}</span>' if item.get("icon") else ""))
-            out.append(f'<a class="nx-quick" href="{self.game_href(lang, item["slug"])}"{current}>'
+            out.append(f'<a class="nx-quick" data-component="GameSwitcherQuick" href="{self.game_href(lang, item["slug"])}"{current}>'
                        f'{icon}<span>{esc(self.P.get(item["label_key"], lang))}</span></a>')
         out.append('<span class="nx-games-sep" aria-hidden="true"></span>')
         guides_current = ' aria-current="page"' if page in ("guides", "guide") else ""
         out.append(f'<a class="nx-guides-link" href="{self.static_url(lang, "guides")}"{guides_current}>'
                    f'{esc(self.P.get("nav.guides", lang))}</a>')
-        return (f'<nav class="nx-games" id="nx-games" aria-label="{esc(self.P.get("nav.label", lang))}">'
+        return (f'<nav class="nx-games" id="nx-games" data-component="GameSwitcher" aria-label="{esc(self.P.get("nav.label", lang))}">'
                 + "".join(out) + '</nav>')
 
     def lang_home_url(self, lang: str) -> str:
@@ -1854,9 +1872,13 @@ class Site:
             ("footer.privacy", self.static_url(lang, "privacy")),
             ("footer.terms", self.static_url(lang, "terms")),
         ]
-        return "\n      ".join(
-            f'<li><a href="{href}">{esc(self.P.get(key, lang))}</a></li>' for key, href in items
-        )
+        links = [f'<li><a href="{href}">{esc(self.P.get(key, lang))}</a></li>' for key, href in items]
+        links.append(
+            f'<li><button type="button" class="nx-footer-optout" data-component="FooterOptOutToggle" '
+            f'aria-pressed="false" data-label-off="{esc(self.P.get("footer.analytics_off", lang))}" '
+            f'data-label-on="{esc(self.P.get("footer.analytics_on", lang))}">'
+            f'{esc(self.P.get("footer.analytics_off", lang))}</button></li>')
+        return "\n      ".join(links)
 
     def footer_games(self, lang: str) -> str:
         items = [f'<li><a href="{self.url(lang, g, "home")}">{esc(g.title(lang))}</a></li>'
@@ -4636,7 +4658,7 @@ class Site:
             tool_items = "".join(
                 f'<li><a href="{esc(t["url"])}">{esc(t["title"])} →</a></li>'
                 for t in guide_tools)
-            tools_block = (f'<section class="card card-pad guide-tools" data-guide-tools="1">'
+            tools_block = (f'<section class="card card-pad guide-tools" data-guide-tools="1" data-component="RelatedTools">'
                            f'<h2>{esc(self.P.get("guides.tools", lang))}</h2>'
                            f'<ul class="guide-tool-links">{tool_items}</ul></section>')
         related = self.related_guides(guide)  # 062-B: 같은 게임 글만
@@ -4656,7 +4678,7 @@ class Site:
                                    f'{esc(self.app_label("codes", lang))}</a></li>')
             next_block = (f'\n    <ul class="guide-stats">{next_links}</ul>'
                           if next_links else "")
-            related_block = (f'\n<section class="section">\n  <div class="wrap">\n'
+            related_block = (f'\n<section class="section" data-component="RelatedGuides">\n  <div class="wrap">\n'
                              f'    <div class="section-head"><h2>{esc(self.P.get("guides.related", lang))}</h2></div>\n'
                              f'    <div class="guide-grid">{cards}\n    </div>{next_block}\n  </div>\n</section>')
 
@@ -4708,12 +4730,12 @@ class Site:
       <header class="guide-head">
         <p class="eyebrow">{esc(eyebrow)}</p>
         <h1>{esc(guide.title(lang))}</h1>
-        <p class="hero-sub">{esc(guide.summary(lang))}</p>
+        <p class="hero-sub guide-summary" data-component="GuideSummary">{esc(guide.summary(lang))}</p>
         <div class="guide-meta">{''.join(meta_bits)}</div>
         <div class="meta-row" style="margin-top:.6rem">{tags}</div>
       </header>
       <div class="guide-layout">
-        <aside class="card card-pad guide-toc">
+        <aside class="card card-pad guide-toc" data-component="GuideToc">
           <p class="guide-toc-title">{esc(self.P.get("guides.toc", lang))}</p>
           <ol>{toc}</ol>
           <p class="small muted" style="margin:.9rem 0 0">{esc(self.P.get("footer.data_policy", lang))}</p>
@@ -5572,7 +5594,7 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
             body="", noindex=True)
         a = page.find('<a class="nx-skip"')
         b = page.find("</header>", a)
-        c = page.find('<footer class="site-footer">')
+        c = page.find('<footer class="site-footer"')
         d = page.find("</footer>", c)
         e = page.find('<div class="search-overlay"')
         f = page.find('<button class="nx-back-top"', e)
@@ -6692,7 +6714,7 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
         """
         header = re.search(r'<header\b[^>]*class="[^"]*\bnx-top\b[^"]*"[^>]*>', text)
         if header and "data-nx-header" not in header.group(0):
-            tag = header.group(0)[:-1] + " data-nx-header>"
+            tag = header.group(0)[:-1] + ' data-nx-header data-component="SiteHeader">'
             text = text[:header.start()] + tag + text[header.end():]
         if EXTRA_CHROME_CSS not in text and "</head>" in text:
             text = text.replace("</head>", EXTRA_CHROME_CSS + "\n</head>", 1)
@@ -6724,7 +6746,7 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
                                  tag, count=1)
                 else:
                     tag = tag[:-1] + ' class="nx-footer">'
-                tag = tag[:-1] + " data-nx-footer>"
+                tag = tag[:-1] + ' data-nx-footer data-component="SiteFooter">'
                 text = text[:footer.start()] + tag + text[footer.end():]
             footer = re.search(r'<footer\b[^>]*>', text)
             close = text.rfind("</footer>")
@@ -6741,6 +6763,14 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
                     nav = ('<nav class="nx-footer-policy" aria-label="사이트 정책">'
                            f'<ul>{"".join(missing)}</ul></nav>')
                     text = text[:close] + nav + text[close:]
+                    close = text.rfind("</footer>")
+            if close != -1 and 'data-component="FooterOptOutToggle"' not in text:
+                optout = (f'<p class="nx-footer-optout-row"><button type="button" class="nx-footer-optout" '
+                          f'data-component="FooterOptOutToggle" aria-pressed="false" '
+                          f'data-label-off="{esc(self.P.get("footer.analytics_off", lang))}" '
+                          f'data-label-on="{esc(self.P.get("footer.analytics_on", lang))}">'
+                          f'{esc(self.P.get("footer.analytics_off", lang))}</button></p>')
+                text = text[:close] + optout + text[close:]
         return text
 
     @staticmethod

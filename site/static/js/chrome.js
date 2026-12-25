@@ -336,6 +336,28 @@
     var store = load();
     if (readRaw(OPT_OUT_KEY) === "1") store.enabled = false;
 
+    /* 122-B 푸터 Opt-Out 토글 — 로컬 분석 수집만 끄고 켭니다(GA 동의와 별개). */
+    function renderOptOutToggles() {
+      var off = readRaw(OPT_OUT_KEY) === "1";
+      var btns = document.querySelectorAll('[data-component="FooterOptOutToggle"]');
+      for (var i = 0; i < btns.length; i += 1) {
+        btns[i].setAttribute("aria-pressed", off ? "true" : "false");
+        var label = btns[i].getAttribute(off ? "data-label-on" : "data-label-off");
+        if (label) btns[i].textContent = label;
+      }
+    }
+    document.addEventListener("click", function (event) {
+      var btn = event.target && event.target.closest
+        ? event.target.closest('[data-component="FooterOptOutToggle"]') : null;
+      if (!btn) return;
+      if (readRaw(OPT_OUT_KEY) === "1") { removeRaw(OPT_OUT_KEY); store.enabled = true; }
+      else { writeRaw(OPT_OUT_KEY, "1"); store.enabled = false; }
+      save(); renderOptOutToggles();
+    });
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", renderOptOutToggles);
+    } else { renderOptOutToggles(); }
+
     function trim(map, limit) {
       /* 가장 오래 안 쓴 항목부터 버려 저장 크기를 묶어 둡니다. */
       var keys = Object.keys(map);
@@ -871,8 +893,25 @@
         }
         return null;
       };
+      /* 124-B 복사 토스트 UX 통일: 시각 피드백과 같은 문구를 단일 라이브 리전으로 안내 */
+      var copyLive = null;
+      var announceCopied = function () {
+        try {
+          if (!copyLive) {
+            copyLive = document.createElement("div");
+            copyLive.className = "nx-copy-live";
+            copyLive.setAttribute("role", "status");
+            copyLive.setAttribute("aria-live", "polite");
+            copyLive.setAttribute("data-component", "CopyToast");
+            document.body.appendChild(copyLive);
+          }
+          copyLive.textContent = "";
+          window.setTimeout(function () { copyLive.textContent = "✓ 복사됨"; }, 30);
+        } catch (error) {}
+      };
       var flashCopied = function (el, label) {
         if (!el || !el.classList) return;
+        announceCopied();
         if (label && label._nxCopyOrig === undefined) label._nxCopyOrig = label.textContent;
         el.classList.add("is-copied");
         if (label) label.textContent = "✓ 복사됨";

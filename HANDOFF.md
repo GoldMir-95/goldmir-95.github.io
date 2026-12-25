@@ -4,6 +4,12 @@
 
 기준 source `95b1014f`. 브랜치 `feat/121-125b-integrated-ux`. 공통 CSS 토큰·터치·대비 마감만, 데이터 무변경. 상세 `docs/121-125b-integrated-ux.md`.
 
+## 2026-12-26 · 123~125-B 백로그 델타 (Draft PR #228 누적 · 병합·배포 안 함)
+
+기준 `source` 95b1014f, 브랜치 `feat/122b-detail-finish`(122-B PR #228). 승인 카드 최소화를 위해 별도 PR 없이 누적.
+- ARC 허브 44px 터치, 복사 `CopyToast` aria-live 통일, og/twitter 메타 확인, tests/123_125b 3건.
+- 실브라우저 360/390/1280 미검증. 병합·배포 금지(별도 승인).
+
 ## 2026-12-25 · 119-B UI/UX·도구 고도화 (Draft PR · 병합·배포 안 함)
 
 기준 `95b1014f`. 도구 상단 빠른 이동 칩·data-component 경계·reduced-motion·모바일 즐겨찾기 44px. 상세 `docs/119b-ui-ux-tools.md`. 실브라우저 미검증.

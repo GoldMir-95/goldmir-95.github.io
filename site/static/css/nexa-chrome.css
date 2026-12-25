@@ -1951,3 +1951,43 @@ html[data-nxs-game="pokemon"] .pk-cmp-x{min-width:var(--nx-comp-touch);min-heigh
 @media (prefers-reduced-motion:reduce){
   [data-component] *,html[data-nxs-game="silver-palace"] .e65-q{transition:none!important;animation:none!important}
 }
+
+/* 122-B 공용 컴포넌트 경계(Next.js 이관 대비): data-component 단위 + --nx-* 토큰만 사용.
+   GameSwitcher / SearchBox / FilterChipGroup / CopyButton / FooterOptOutToggle */
+[data-component="GameSwitcher"] .nx-mega-list a,
+[data-component="GameSwitcher"] .nx-mega-soon {
+  display: flex; align-items: center; gap: var(--nx-space-2); min-height: var(--nx-touch);
+}
+[data-component="GameSwitcher"] .nx-switcher-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[data-component="GameSwitcher"] a[aria-current="page"] {
+  box-shadow: inset 3px 0 0 var(--nx-accent); font-weight: var(--nx-weight-extrabold);
+}
+.nx-state-badge {
+  flex: none; padding: var(--nx-badge-pad); border-radius: var(--nx-badge-radius);
+  font-size: var(--nx-badge-font); font-weight: var(--nx-weight-extrabold);
+  line-height: 1.5; letter-spacing: .04em; white-space: nowrap; border: 1px solid transparent;
+}
+.nx-state-badge--live { color: var(--nx-ok); background: var(--nx-ok-soft); border-color: color-mix(in srgb, var(--nx-ok) 35%, transparent); }
+.nx-state-badge--beta { color: var(--nx-violet); background: var(--nx-violet-soft); border-color: color-mix(in srgb, var(--nx-violet) 35%, transparent); }
+.nx-state-badge--planned { color: var(--nx-warn); background: var(--nx-warn-soft); border-color: color-mix(in srgb, var(--nx-warn) 35%, transparent); }
+[data-component="CopyButton"] { min-height: var(--nx-touch); }
+[data-component="FilterChipGroup"] { scrollbar-width: none; }
+[data-component="FilterChipGroup"]::-webkit-scrollbar { display: none; }
+.nx-footer-optout {
+  min-height: var(--nx-touch); padding: var(--nx-space-2) var(--nx-space-3);
+  border: 1px solid var(--nx-border-strong); border-radius: var(--nx-radius-pill);
+  background: var(--nx-surface-2); color: var(--nx-text); font: inherit;
+  font-size: var(--nx-text-sm); font-weight: var(--nx-weight-bold); cursor: pointer;
+}
+.nx-footer-optout[aria-pressed="true"] { color: var(--nx-warn); border-color: color-mix(in srgb, var(--nx-warn) 45%, transparent); background: var(--nx-warn-soft); }
+.nx-footer-optout:focus-visible { outline: var(--nx-focus-ring); outline-offset: 2px; }
+.nx-footer-optout-row { margin: var(--nx-space-3) 0 0; }
+
+/* 123~125-B 마감: 복사 라이브 리전(시각 숨김) + ARC 허브 터치·가독성 + 전역 디자인 미세 통일 */
+.nx-copy-live { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+html[data-nxs-game="arc-raiders"] :where(button, [role="button"], summary) { min-height: var(--nx-touch); }
+html[data-nxs-game="arc-raiders"] :where(.nx-tab, .nx-chip) { min-height: var(--nx-touch); }
+@media (max-width: 480px) {
+  html[data-nxs-game="arc-raiders"] :where(button, [role="button"]) { touch-action: manipulation; }
+
+}

@@ -590,6 +590,18 @@
   .party-matrix .pm { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
   .party-matrix .pm .bad { color: var(--gold-2); font-weight: 800; font-size: 11.5px; }
   .party-share-note { font-size: 11.5px; color: var(--text-3); }
+
+  /* 122-B 상성 4배 하이라이트 · 활성 선물 카드 · 복사 토스트 */
+  .tt.hit4{outline:2px solid rgba(255,84,112,.75);outline-offset:-2px}
+  .tt.hit4 .mul{font-size:18px}
+  .pk-gift{margin-bottom:12px}
+  .pk-gift-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 14px}
+  .pk-gift-code{font-family:var(--mono,monospace);font-size:16px;font-weight:900;letter-spacing:.04em}
+  .pk-gift-dday{padding:3px 9px;border-radius:999px;background:rgba(255,84,112,.16);color:#ff8fa3;font-size:12px;font-weight:900;white-space:nowrap}
+  html[data-theme="light"] .pk-gift-dday{color:#9f1239}
+  .pk-gift-copy{min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--line-2);background:var(--panel-2);color:var(--text);font:inherit;font-weight:800;cursor:pointer}
+  .pk-toast{position:fixed;left:50%;bottom:22px;z-index:200;transform:translate(-50%,8px);max-width:min(92vw,440px);padding:10px 14px;border-radius:10px;border:1px solid var(--line-2);background:var(--panel);color:var(--text);font-size:13px;opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease}
+  .pk-toast.show{opacity:1;transform:translate(-50%,0)}
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -696,6 +708,11 @@
         <button type="button" data-sub-key="rank" aria-pressed="true" onclick="setSub102b('view-rank','rank')">사용률 TOP 10</button>
         <button type="button" data-sub-key="trend" aria-pressed="false" onclick="setSub102b('view-rank','trend')">커뮤니티 · 변동</button>
       </div>
+
+      <div class="card pk-gift" id="pk-gift" data-component="PokemonGiftCountdown" hidden>
+        <div class="card-head"><h2>활성 선물 마감</h2><span class="hint">포켓몬 챔피언스 코드만 표시</span></div>
+        <div class="pk-gift-row" id="pk-gift-row"></div>
+      </div>
       <div class="card" data-102b-sec="rank">
         <div class="card-head">
           <h2 id="rank-title">싱글 사용률 TOP 10</h2>
@@ -757,7 +774,7 @@
           <div class="x05"><span>반감</span><b id="c05">0</b></div>
           <div class="x0"><span>무효</span><b id="c0">0</b></div>
         </div>
-        <div class="type-grid" id="type-grid"></div>
+        <div class="type-grid" id="type-grid" data-component="PokemonTypeChart"></div>
         <div class="calc-buckets" id="calc-buckets" aria-label="배율별 타입 목록"></div> <!-- M1-D -->
         <div class="quick" id="weak-line-wrap">
           <span class="who">약점만 모아 보기</span>
@@ -1826,6 +1843,8 @@ function toggleTheme() {
   });
 })();
 </script>
+<div class="pk-toast" id="pk-toast" role="status" aria-live="polite"></div>
+<script src="{{BASE}}/assets/js/nexa-shared-data.js?v={{BUILD_ID}}"></script>
 <script src="{{BASE}}/assets/js/chrome.js?v={{BUILD_ID}}" defer></script>
 <script>
 /* 102-B: 서브탭 전환 + data-sub 딥링크 자동 전환 (기존 탭·앵커·ID·localStorage 키 보존) */
@@ -1868,6 +1887,35 @@ function toggleTheme() {
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',applyDeepLink);
   else applyDeepLink();
   window.addEventListener('hashchange',applyDeepLink);
+})();
+</script>
+
+<script>
+/* 122-B 활성 선물: 공용 코드 데이터에서 포켓몬 챔피언스만, 마감 전인 것만 표시합니다. */
+(function(){
+  var card=document.getElementById('pk-gift'), row=document.getElementById('pk-gift-row');
+  if(!card||!row||!window.NEXA_CODES) return;
+  var now=Date.now();
+  var items=(window.NEXA_CODES.active||[]).filter(function(c){
+    if(c.g!=='pokemon'||c.s==='dead') return false;
+    var end=c.expireDate||c.ends; if(!end) return false;
+    return new Date(end+'T23:59:59+09:00').getTime()>=now;
+  }).sort(function(a,b){return String(a.expireDate||a.ends).localeCompare(String(b.expireDate||b.ends));});
+  if(!items.length) return;
+  var c=items[0], end=c.expireDate||c.ends;
+  var days=Math.max(0,Math.ceil((new Date(end+'T23:59:59+09:00').getTime()-now)/86400000));
+  function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+  row.innerHTML='<span class="pk-gift-code">'+esc(c.code)+'</span><span>'+esc(c.reward||'')+'</span>'+
+    '<span class="pk-gift-dday">D-'+days+' · '+esc(end)+' 마감</span>'+
+    '<button type="button" class="pk-gift-copy" data-component="CopyButton" id="pk-gift-copy">코드 복사</button>'+
+    (c.s==='reported'?'<span class="hint">제보 확인 중 · 공식 공지 원문 미확인</span>':'');
+  card.hidden=false;
+  document.getElementById('pk-gift-copy').addEventListener('click',function(){
+    var toast=document.getElementById('pk-toast');
+    function done(ok){ if(toast){toast.textContent=ok?c.code+' 복사했습니다':'복사가 막혔습니다. 코드를 길게 눌러 선택하세요.';toast.classList.add('show');setTimeout(function(){toast.classList.remove('show');},2200);} }
+    if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(c.code).then(function(){done(true);},function(){done(false);});
+    else done(false);
+  });
 })();
 </script>
 </body>

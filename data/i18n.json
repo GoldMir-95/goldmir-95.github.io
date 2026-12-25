@@ -3702,6 +3702,16 @@
       "ko": "누락된 임무·코드 제보 시 이메일·전화번호 등 개인정보는 적지 마세요.",
       "en": "When reporting missing quests or codes, please don't include personal information such as your email or phone number.",
       "zh-Hant": "回報缺漏的任務或兌換碼時，請勿填寫電子郵件、電話號碼等個人資訊。"
+    },
+    "footer.analytics_off": {
+      "ko": "분석 수집 끄기",
+      "en": "Turn off analytics",
+      "zh-Hant": "關閉分析收集"
+    },
+    "footer.analytics_on": {
+      "ko": "분석 수집 켜기",
+      "en": "Turn on analytics",
+      "zh-Hant": "開啟分析收集"
     }
   }
 }
