@@ -215,8 +215,8 @@ else:
     p404 = DIST / "404.html"
     t404 = p404.read_text(encoding="utf-8") if p404.exists() else ""
     check("dist 404: noindex·복구 동선(nf-page)", "noindex" in t404 and "nf-page" in t404)
-    check("dist 404: 대소문자 소문자 리다이렉트 미구현(사실 고정)",
-          "location.replace" not in t404 and "toLowerCase" not in t404)
+    check("dist 404: 대소문자 소문자 리다이렉트 구현(120-C)",
+          "location.replace" in t404 and "toLowerCase" in t404)
     check("dist 404: 언어 블록은 소문자 접두사(/ko/·/zh-hant/)만 비교",
           'path.indexOf("/ko/") === 0' in t404 and 'path.indexOf("/zh-hant/") === 0' in t404)
     check("dist: robots.txt·sitemap.xml 존재", (DIST / "robots.txt").exists() and (DIST / "sitemap.xml").exists())

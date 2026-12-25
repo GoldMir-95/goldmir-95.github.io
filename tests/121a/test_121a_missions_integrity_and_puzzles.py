@@ -120,7 +120,10 @@ def test_actual_missions_sheet_cli_rc_zero(tmp_path):
     proc = subprocess.run([sys.executable, str(SCRIPT), "--json"], cwd=ROOT, capture_output=True, text=True)
     assert proc.returncode == 0, proc.stderr
     payload = json.loads(proc.stdout)
-    assert payload["totals"] == {"targets": 1, "rows": 52, "errors": 0, "warnings": 0, "ok": True}
+    # 125-A 해소: 120-A(PR #217) ananta-missions.sample.json 이 있으면 자동 스캔 대상이 2개(52+3행)가 된다
+    extra = 1 if ANANTA_SAMPLE.is_file() else 0
+    assert payload["totals"] == {"targets": 1 + extra, "rows": 52 + 3 * extra,
+                                 "errors": 0, "warnings": 0, "ok": True}
     assert payload["targets"][0]["path"] == "data/game-data/silver-palace/missions.json"
     assert payload["targets"][0]["kind"] == "silver-palace"
 

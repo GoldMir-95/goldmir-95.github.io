@@ -1013,9 +1013,9 @@ class InitialConsonantAndI18nTests(unittest.TestCase):
             results = json.loads(raw)
             self.assertTrue(results, f"'{token}' 결과 0건")
             self.assertEqual(results[0].get("slug"), slug, f"'{token}' 1위 {results[0].get('slug')}")
-        # 119-A(PR #214, 미병합)의 추가 초성은 이 브랜치(source 기준)에 없다 — 중복 회피
+        # 125-A 해소: 119-A(PR #214) 병합 후에는 추가 초성이 실제로 존재한다 — 존재 검증으로 전환
         for added in ("ㄹㅌㅊ", "ㄹㄷㅋㄷ"):
-            self.assertNotIn(added, APPS["tft"]["aliases"] + APPS["codes"]["aliases"])
+            self.assertIn(added, APPS["tft"]["aliases"] + APPS["codes"]["aliases"])
 
 
 def collect_i18n_refs() -> set[str]:
