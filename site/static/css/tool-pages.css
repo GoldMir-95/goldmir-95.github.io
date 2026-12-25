@@ -219,3 +219,10 @@
 .tc-recent a { max-width: 100%; box-sizing: border-box; overflow-wrap: anywhere; }
 .tc-recent-label { flex: 0 0 auto; }
 .tc-share-bar .tc-btn { min-width: 44px; max-width: 100%; overflow-wrap: anywhere; }
+
+/* 120-B: 결과 요약·복사 버튼 첫 화면 위계 */
+.tc-result { padding: 1em 1.1em; }
+.tc-answer { font-size: 1.18em; }
+.tc-share-bar .tc-btn { min-height: 44px; padding: .55em 1.05em; font-weight: 700; }
+.tc-recent a, .tc-jump a { min-height: 44px; }
+@media (prefers-reduced-motion: reduce) { .tc * { transition: none !important; animation: none !important; } }
