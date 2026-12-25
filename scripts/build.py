@@ -5367,7 +5367,7 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
 
     def build_robots(self) -> None:
         self.write("robots.txt",
-                   f"User-agent: *\nAllow: /\n\nSitemap: {self.origin}{self.base_path}/sitemap.xml\n")
+                   f"User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: {self.origin}{self.base_path}/sitemap.xml\n")
 
     def build_ads_txt(self) -> None:
         """ads.txt — config.json 의 adsense.client 가 채워지면 실제 레코드를 씁니다.
@@ -5646,6 +5646,11 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
         lang_script = f"""<script>
 (function () {{
   var path = location.pathname;
+  var lower = path.toLowerCase();
+  if (path !== lower) {{
+    location.replace(lower + location.search + location.hash);
+    return;
+  }}
   var lang = path.indexOf("{self.base_path}/ko/") === 0 ? "ko"
     : path.indexOf("{self.base_path}/zh-hant/") === 0 ? "zh-Hant" : "{lang}";
   var blocks = document.querySelectorAll("[data-notfound-lang]");
