@@ -791,6 +791,12 @@
     var labelTip = root.getAttribute("data-label-tip") || "";
     var labelEmptySuggest = root.getAttribute("data-label-empty-suggest") || "";
     var labelEmptyTools = root.getAttribute("data-label-empty-tools") || labelPopularTools || "";
+    /* 110-A: 0건 안내의 고정 CTA 3종("이름~주소|…")과 제보 시 PII 금지 안내. */
+    var emptyCtas = (root.getAttribute("data-empty-ctas") || "").split("|").filter(Boolean).map(function (row) {
+      var parts = row.split("~");
+      return { label: parts[0] || "", href: parts[1] || "" };
+    }).filter(function (cta) { return cta.label && cta.href; });
+    var labelEmptyPii = root.getAttribute("data-label-empty-pii") || "";
     var reportUrl = root.getAttribute("data-report-url") || "";
     var labelReport = root.getAttribute("data-label-report") || "";
     var labelLoadFailed = root.getAttribute("data-label-load-failed") || "";
@@ -1063,9 +1069,15 @@
                   escapeHtml(e.title) + '">' + escapeHtml(e.title) + "</button>";
               }).join(" ") + "</span>";
           }
-          /* 104-A: 0건일 때 인기 도구 3개와 제보·문의 링크를 보여 줍니다. */
+          /* 104-A: 0건일 때 인기 도구 3개와 제보·문의 링크를 보여 줍니다.
+             110-A: data-empty-ctas 가 있으면 운영팩 고정 CTA 3종(리딤 코드 센터 · 실버 팰리스 DB ·
+             LoL 증바람 3택 비교기)을, 없으면 기존처럼 색인에서 인기 도구 3개를 고릅니다. */
           var toolLinks = [];
-          if (cache && popularTools.length) {
+          if (emptyCtas.length) {
+            for (var ei = 0; ei < emptyCtas.length && toolLinks.length < 3; ei += 1) {
+              toolLinks.push({ title: emptyCtas[ei].label, url: emptyCtas[ei].href });
+            }
+          } else if (cache && popularTools.length) {
             for (var pi = 0; pi < popularTools.length && toolLinks.length < 3; pi += 1) {
               var toolHref = popularTools[pi];
               for (var ci = 0; ci < cache.length; ci += 1) {
@@ -1084,7 +1096,8 @@
               }).join(" ") + '</div>';
           }
           if (reportUrl && labelReport) {
-            html += '<p class="quick-empty-report"><a href="' + escapeHtml(reportUrl) + '">' + escapeHtml(labelReport) + '</a></p>';
+            html += '<p class="quick-empty-report"><a href="' + escapeHtml(reportUrl) + '">' + escapeHtml(labelReport) + '</a>' +
+              (labelEmptyPii ? ' <span class="quick-empty-pii">' + escapeHtml(labelEmptyPii) + '</span>' : '') + '</p>';
           }
           empty.innerHTML = html;
           renderChips(true, true); /* 인기 칩을 무결과일 때 크게 다시 보여준다 */

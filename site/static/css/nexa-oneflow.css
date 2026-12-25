@@ -416,3 +416,9 @@ html:not([data-theme="light"]) .of-tag[data-g="pokemon"] { color: #ffdd8f; }
 @media (prefers-reduced-motion: reduce) {
   .of-dock a.is-active, .of-dock a[aria-current="page"] { transition: none; }
 }
+
+/* 111-B 모바일 하단 탐색·퀵점프: 라벨 잘림 방지, 눌림 피드백, 안전영역 */
+.of-dock a { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.of-dock a span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.of-dock a:active { background: var(--gold-soft); }
+@media (prefers-reduced-motion: reduce) { .of-dock a { transition: none !important; } }

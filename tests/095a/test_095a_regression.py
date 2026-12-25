@@ -266,7 +266,7 @@ check("명조: eyebrow 4.0 개막", 'id="phase-eyebrow">Ver 4.0 개막 · 티어
 check("명조: 개막 후 체크 문구", 'id="check-title">개막 후 체크<' in wuwa)
 check("명조: 일정 4.0 개막", 'id="sched-open-t">4.0 개막<' in wuwa)
 check("명조: 픽업 레일 4.0 픽업", "<h2>4.0 픽업</h2>" in wuwa and 'id="rail-pickup-sp">4.0 개막<' in wuwa)
-check("명조: 4.0 공식 업데이트 내용 2026-12-23 대조 기준 유지", "4.0 공식 업데이트 내용 2026-12-23 대조 · 티어·도감은 3.8 기준" in wuwa)
+check("명조: 4.0 공식 업데이트 내용 2026-12-24 대조 기준 유지", "4.0 공식 업데이트 내용 2026-12-24 대조(12-24 18:00 KST 인게임 핫픽스 포함) · 티어·도감은 3.8 기준" in wuwa)
 check("명조: 정적 HTML 에 '개막 전' 노출 없음",
       not re.search(r'(phase-meta|phase-eyebrow|phase-tag-top|check-title|sched-open-t|rail-pickup-sp)[^<]*[^>]*>[^<]*개막 전', wuwa))
 check("명조: open 분기에 후반 루시엘 '예정' 제거",

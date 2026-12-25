@@ -531,6 +531,14 @@ HUB_POPULAR_TOOLS = [
     ("ananta-calc", "ananta", "tools/calculator/"),
 ]
 
+# 110-A: 결과 0건 안내의 고정 CTA 3종(운영팩 2번) — 리딤 코드 센터 · 실버 팰리스 DB · LoL 증바람 3택 비교기.
+# 별칭·0건 안내 문구는 data/apps.json · data/i18n.json 에서 관리합니다.
+SEARCH_EMPTY_CTAS = (
+    ("search.empty_cta.codes", "codes"),
+    ("search.empty_cta.silver", "silver-palace"),
+    ("search.empty_cta.lol", "lol"),
+)
+
 # 087-C: 홈 게임 카드 기능 칩 상한 — 2개까지 노출하고 나머지는 '+N'으로 접습니다.
 HOME_CARD_CHIPS = 2
 
@@ -1931,6 +1939,8 @@ class Site:
             "SEARCH_CLEAR_QUERY": esc(self.P.get("search.clear_query", lang)),
             "SEARCH_EMPTY_SUGGEST": esc(self.P.get("search.empty_suggest", lang)),
             "SEARCH_LABEL_EMPTY_TOOLS": esc(self.P.get("search.empty_tools", lang)),
+            "SEARCH_EMPTY_CTAS": self.search_empty_ctas(lang),
+            "SEARCH_LABEL_EMPTY_PII": esc(self.P.get("search.empty_pii", lang)),
             "SEARCH_REPORT_URL": esc(self.static_url(lang, "contact")),
             "SEARCH_LABEL_REPORT": esc(self.P.get("search.empty_report", lang)),
             "SEARCH_LOAD_FAILED": esc(self.P.get("search.load_failed", lang)),
@@ -2134,6 +2144,12 @@ class Site:
             "~".join([esc(self.P.get(t, lang)), esc(self.P.get(s, lang)), esc(href), esc(keys)])
             for t, s, href, keys in rows)
 
+    def search_empty_ctas(self, lang: str) -> str:
+        """110-A: 결과 0건일 때 보여 주는 고정 CTA 3종. 형식: 이름~주소 를 | 로 연결."""
+        return "|".join(
+            "~".join([esc(self.P.get(key, lang)), esc(self.extra_app_href(slug))])
+            for key, slug in SEARCH_EMPTY_CTAS)
+
     def search_box(self, lang: str, *, variant: str) -> str:
         placeholder = esc(self.P.get("hub.search.placeholder" if variant == "inline" else "search.placeholder", lang))
         label = esc(self.P.get("hub.search.label" if variant == "inline" else "search.open", lang))
@@ -2158,6 +2174,8 @@ class Site:
             data-label-tip="{esc(self.P.get('search.tip', lang))}"
             data-label-empty-suggest="{esc(self.P.get('search.empty_suggest', lang))}"
             data-label-empty-tools="{esc(self.P.get('search.empty_tools', lang))}"
+            data-empty-ctas="{self.search_empty_ctas(lang)}"
+            data-label-empty-pii="{esc(self.P.get('search.empty_pii', lang))}"
             data-report-url="{esc(self.static_url(lang, 'contact'))}"
             data-label-report="{esc(self.P.get('search.empty_report', lang))}"
             data-label-load-failed="{esc(self.P.get('search.load_failed', lang))}"
@@ -2772,6 +2790,11 @@ class Site:
             for tab, key in HUB_CATEGORY_TABS)
         return f"""
 <div class="nh-home">
+<nav class="nh-jump" aria-label="{esc(self.P.get('hub.home.games_title', lang))}">
+  <a href="#games">{esc(self.P.get('hub.home.games_title', lang))}</a>
+  <a href="#tools">{esc(self.P.get('hub.home.tools_title', lang))}</a>
+  <a href="#guides">{esc(self.P.get('hub.home.guides_title', lang))}</a>
+</nav>
 <section class="nh-sec nh-pinned" id="my-games" data-pinned-section hidden>
   <div class="nh-wrap">
     <div class="nh-sec-head">
@@ -4605,6 +4628,17 @@ class Site:
                             f'  <h2>{esc(self.P.get("guides.sources", lang))}</h2>\n'
                             f'  <ul class="source-list">{sources}</ul>\n</section>')
 
+        # 108-B: 가이드→도구 동선(tool-pages.json guides 선언의 역방향).
+        guide_tools = [t for t in self.tool_pages_published()
+                       if t["lang"] == lang and guide.slug in (t.get("guides") or [])]
+        tools_block = ""
+        if guide_tools:
+            tool_items = "".join(
+                f'<li><a href="{esc(t["url"])}">{esc(t["title"])} →</a></li>'
+                for t in guide_tools)
+            tools_block = (f'<section class="card card-pad guide-tools" data-guide-tools="1">'
+                           f'<h2>{esc(self.P.get("guides.tools", lang))}</h2>'
+                           f'<ul class="guide-tool-links">{tool_items}</ul></section>')
         related = self.related_guides(guide)  # 062-B: 같은 게임 글만
         related_block = ""
         if related:
@@ -4689,6 +4723,7 @@ class Site:
           {faq}
         </div>
       </div>
+      {tools_block}
       {source_block}
     </article>
   </div>
@@ -5925,13 +5960,19 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
                     die(f"{label}: content.source.block(JSON 블록 id)이 필요합니다.")
                 content_resolved = {"renderer": renderer,
                                     "source": {"hub": source_hub, "block": block}}
+            # 108-B: 도구↔가이드 상호 연결 선언 — 가이드 slug 가 실재해야 빌드됩니다.
+            guide_slugs = [str(g).strip() for g in (raw.get("guides") or []) if str(g).strip()]
+            known_guides = {g.slug for g in getattr(self, "guides", [])}
+            for gslug in guide_slugs:
+                if known_guides and gslug not in known_guides:
+                    die(f"{label}: guides 의 {gslug!r} 가 data/guides 에 없습니다.")
             keywords = [str(k).strip() for k in (raw.get("keywords") or []) if str(k).strip()]
             aliases = [str(k).strip() for k in (raw.get("aliases") or []) if str(k).strip()]
             resolved.append({
                 "id": tid, "hub": hub, "slug": slug, "lang": lang, "status": status,
                 "url": url, "anchor": anchor, "title": title, "description": desc,
                 "lede": lede, "updated": updated, "cat": cat,
-                "keywords": keywords, "aliases": aliases,
+                "keywords": keywords, "aliases": aliases, "guides": guide_slugs,
                 "content": content_resolved,
             })
 
@@ -6157,6 +6198,18 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
         links = "".join(
             f'<li><a href="{esc(href)}">{esc(label)}</a></li>'
             for href, label in self.extra_seo_links(hub, lang))
+        # 108-B: 도구→가이드 동선. 선언된 가이드가 없으면 가이드 목록으로 잇습니다.
+        by_guide_slug = {g.slug: g for g in self.guides}
+        guide_items = "".join(
+            f'<li><a href="{esc(self.guide_url(lang, by_guide_slug[gs]))}">'
+            f'{esc(by_guide_slug[gs].title(lang))}</a></li>'
+            for gs in tool.get("guides") or [] if gs in by_guide_slug)
+        guide_items += (f'<li><a href="{esc(self.static_url(lang, "guides"))}">'
+                        f'{esc(self.P.get("toolpage.guides_all", lang))} →</a></li>')
+        guides_html = (
+            f'<section class="nx-card" data-tool-guides="1">'
+            f'<div class="nx-ch"><h2>{esc(self.P.get("toolpage.guides", lang))}</h2></div>'
+            f'<div class="nx-cb"><ul class="nx-linklist">{guide_items}</ul></div></section>')
         # 094-B: content 가 있으면 이 페이지에서 계산이 끝나고, 허브 링크는 아래 보조 동선입니다.
         content_html = self.tool_content_html(tool)
         if content_html:
@@ -6194,6 +6247,7 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
   </section>
   {content_html}
   {hub_cta}
+  {guides_html}
   {related_html}
   <section class="nx-card" data-seo-related="{esc(hub)}">
     <div class="nx-ch"><h2>{esc(self.seo_related.get("related_title") or "함께 보면 좋아요")}</h2></div>
