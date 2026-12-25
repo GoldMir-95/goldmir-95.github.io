@@ -1361,6 +1361,28 @@
   .squad-saved-faces .sp-seal:first-child { margin-left: 0; }
   .squad-saved-row .squad-saved-load { min-height: 44px; }
   .squad-saved-row .squad-saved-del { width: 44px; height: 44px; }
+
+  /* 122-B 실버 컴패니언 마감: 전술 맵 · 360/390 터치 44px · 계산기 가독성 */
+  .sp-tactical-filters{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 0 10px;padding:2px}
+  .sp-tactical-filters::-webkit-scrollbar{display:none}
+  .sp-tactical-filters button{flex:none;min-height:44px;padding:8px 13px;border-radius:999px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text-2);font:inherit;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap}
+  .sp-tactical-filters button[aria-pressed="true"]{color:var(--gold-2);border-color:var(--gold-line);background:var(--gold-soft)}
+  .sp-tactical-map{width:100%;height:auto;display:block}
+  .sp-tactical-map .zone{transition:opacity .15s ease}
+  .sp-tactical-map .zone.is-dim{opacity:.22}
+  .sp-tactical-map text{font-family:inherit;fill:var(--text)}
+  .sp-tactical-warn{margin:10px 0 0;padding:10px 12px;border-radius:10px;border:1px solid rgba(234,182,90,.4);background:var(--amber-soft);color:var(--text-2);font-size:12.5px;line-height:1.6}
+  #tab-cipher .btn,#tab-cipher .tumbler-btn,#tab-combat .btn,.db-chip{min-height:44px}
+  #tab-cipher .tumbler-btn{min-width:44px}
+  #tab-cipher .mirror-row input,#tab-cipher .clue-grid input,#tab-cipher .input{min-height:44px;font-size:14px}
+  .squad-slot{min-height:60px}
+  #calc-stamina .out,#calc-pity .out{font-size:14px;line-height:1.65}
+  @media (max-width:430px){
+    #tab-routine .panel-grid,#tab-cipher .panel-grid{gap:12px}
+    #calc-stamina,#calc-pity{padding:16px 14px}
+    .field-row{grid-template-columns:1fr 1fr 1fr;gap:8px}
+    .sp-tactical-warn{font-size:12px}
+  }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -1705,7 +1727,7 @@ section[data-sub="coupon"] [data-100b-sec]:not([data-100b-sec~="coupon"]){displa
       </section>
 
       <!-- 추리 도구 -->
-      <section class="panel" id="tab-cipher" role="tabpanel" aria-label="추리 도구" hidden>
+      <section class="panel" data-component="SilverCipherTools" id="tab-cipher" role="tabpanel" aria-label="추리 도구" hidden>
         <div class="panel-grid panel-grid--2">
           <div class="card">
             <div class="card-head">
@@ -1714,7 +1736,7 @@ section[data-sub="coupon"] [data-100b-sec]:not([data-100b-sec~="coupon"]){displa
             </div>
             <div class="tumbler-row" id="tumbler-row"></div>
             <div class="btn-row" style="margin-bottom:16px">
-              <button type="button" class="btn btn--gold btn--sm" onclick="copyTumblerCode()">조합 복사</button>
+              <button type="button" class="btn btn--gold btn--sm" data-component="CopyButton" onclick="copyTumblerCode()">조합 복사</button>
               <button type="button" class="btn btn--quiet btn--sm" onclick="resetTumbler()">0-0-0-0</button>
             </div>
             <div class="field">
@@ -1890,7 +1912,7 @@ section[data-sub="coupon"] [data-100b-sec]:not([data-100b-sec~="coupon"]){displa
         <div class="nx100b-subtabs" role="group" aria-label="보기 전환" data-sub-panel="tab-routine"><button type="button" data-sub-key="calc" aria-pressed="true" onclick="setSub100b('tab-routine','calc')">활력·천장 계산기</button><button type="button" data-sub-key="coupon" aria-pressed="false" onclick="setSub100b('tab-routine','coupon')">쿠폰·루틴</button></div>
       
         <div class="panel-grid panel-grid--2">
-          <div class="card" id="calc-stamina" data-100b-sec="calc">
+          <div class="card" data-component="SilverVitalityCalculator" id="calc-stamina" data-100b-sec="calc">
             <div class="card-head">
               <h3><svg class="icon" aria-hidden="true"><use href="#i-bolt"></use></svg>활력 완충 계산기</h3>
               <span class="pill pill--gold">상한 240</span>
@@ -1912,7 +1934,7 @@ section[data-sub="coupon"] [data-100b-sec]:not([data-100b-sec~="coupon"]){displa
             <p class="card-note">6분당 1씩 회복해 0에서 가득까지 24시간이 걸립니다. 가득 차면 회복이 멈춥니다.</p>
           </div>
 
-          <div class="card" id="calc-pity" data-100b-sec="calc">
+          <div class="card" data-component="SilverPityCalculator" id="calc-pity" data-100b-sec="calc">
             <div class="card-head">
               <h3><svg class="icon" aria-hidden="true"><use href="#i-bolt"></use></svg>공연별 천장 계산기</h3>
               <span class="pill pill--sky">1회 160 결정</span>
@@ -1955,7 +1977,7 @@ section[data-sub="coupon"] [data-100b-sec]:not([data-100b-sec~="coupon"]){displa
                 <div class="coupon-code">SILVERPALACE1214</div>
                 <div class="coupon-meta" data-coupon-meta>리액터 결정 1,600 · 온스 30,000 · 육성 아이템 7종<br />캐릭터당 1회 · 보상은 우편함에서 30일 안에 수령</div>
               </div>
-              <button type="button" class="btn btn--gold btn--sm" data-coupon-copy onclick="copyText('SILVERPALACE1214', 'SILVERPALACE1214를 복사했습니다.')">복사</button>
+              <button type="button" class="btn btn--gold btn--sm" data-coupon-copy data-component="CopyButton" onclick="copyText('SILVERPALACE1214', 'SILVERPALACE1214를 복사했습니다.')">복사</button>
               <a class="btn btn--gold btn--sm sp-redeem" data-coupon-redeem href="https://silverpalace.elementagames.com/special/gift/?code=SILVERPALACE1214" target="_blank" rel="noopener nofollow" title="공식 교환 페이지에 코드가 자동 입력되어 열려요 · 리딤 확인만 누르세요">바로 교환 ↗</a>
             </div>
             <p class="card-note" data-coupon-note>
@@ -2004,6 +2026,23 @@ section[data-sub="coupon"] [data-100b-sec]:not([data-100b-sec~="coupon"]){displa
               </table>
             </div>
             <p class="card-note">콘텐츠 이름은 공식 1.0 업데이트 노트 요약을 기준으로 적었습니다. 세부 보상과 규칙은 인게임 안내를 확인하세요.</p>
+          </div>
+
+
+          <div class="card" data-component="SilverTacticalMap">
+            <div class="card-head">
+              <h3><svg class="icon" aria-hidden="true"><use href="#i-map"></use></svg>결정 많은 5대 구역 전술 맵</h3>
+              <span class="pill pill--gold">동선 계획</span>
+            </div>
+            <div class="sp-tactical-filters" role="group" aria-label="동선 시간대 필터" data-component="FilterChipGroup">
+              <button type="button" data-sp-time="all" aria-pressed="true" onclick="setSpTacticalFilter('all')">전체</button>
+              <button type="button" data-sp-time="long" aria-pressed="false" onclick="setSpTacticalFilter('long')">긴 동선</button>
+              <button type="button" data-sp-time="mid" aria-pressed="false" onclick="setSpTacticalFilter('mid')">보통</button>
+              <button type="button" data-sp-time="short" aria-pressed="false" onclick="setSpTacticalFilter('short')">짧게 마무리</button>
+            </div>
+            <div id="sp-tactical-map" role="img" aria-label="결정이 많은 상위 5개 구역과 결정 수"></div>
+            <p class="sp-tactical-warn" id="sp-tactical-warn" role="status" aria-live="polite"></p>
+            <p class="card-note">결정 수는 기존 구역 색인 자료를 그대로 씁니다. 시간대 구분은 결정 수 순위의 상대 동선 기준이며 게임 내 시간 제한이 아닙니다. 한 구역씩 비우는 편이 병목을 줄입니다.</p>
           </div>
 
           <div class="card">
@@ -2277,7 +2316,7 @@ section[data-sub="coupon"] [data-100b-sec]:not([data-100b-sec~="coupon"]){displa
         <div id="squad-diagnosis" class="squad-diag"></div>
         <div class="btn-row" style="margin-top:12px">
           <button type="button" class="btn btn--quiet btn--sm" onclick="clearSquad()">편성 비우기</button>
-          <button type="button" class="btn btn--quiet btn--sm" onclick="copySquad()">목록 복사</button>
+          <button type="button" class="btn btn--quiet btn--sm" data-component="CopyButton" onclick="copySquad()">목록 복사</button>
           <button type="button" class="btn btn--quiet btn--sm" onclick="shareSquadLink()">링크 공유</button>
         </div>
         <div class="squad-save">
@@ -2295,7 +2334,7 @@ section[data-sub="coupon"] [data-100b-sec]:not([data-100b-sec~="coupon"]){displa
           <h3><svg class="icon" aria-hidden="true"><use href="#i-copy"></use></svg><span data-coupon-title>활성 쿠폰</span></h3>
           <span class="pill pill--gold" data-coupon-pill>12/22 마감</span>
         </div>
-        <button type="button" class="coupon-code" data-coupon-copy onclick="copyText('SILVERPALACE1214', '쿠폰 코드 SILVERPALACE1214를 복사했습니다.')">
+        <button type="button" class="coupon-code" data-coupon-copy data-component="CopyButton" onclick="copyText('SILVERPALACE1214', '쿠폰 코드 SILVERPALACE1214를 복사했습니다.')">
           <span class="mono">SILVERPALACE1214</span>
           <span class="coupon-copy">복사</span>
         </button>
@@ -2429,7 +2468,7 @@ section[data-sub="coupon"] [data-100b-sec]:not([data-100b-sec~="coupon"]){displa
     </div>
     <div class="btn-row">
       <button type="button" class="btn btn--gold" onclick="submitStuckReport()">메일로 보내기</button>
-      <button type="button" class="btn btn--quiet" onclick="copyReportText()">내용 복사</button>
+      <button type="button" class="btn btn--quiet" data-component="CopyButton" onclick="copyReportText()">내용 복사</button>
     </div>
     <p class="modal-foot">
       확인한 임무부터 다음 행동과 진행 순서를 정리해 올립니다. 제보는 goldmir100@gmail.com 으로 전달됩니다.
@@ -2627,7 +2666,51 @@ function isMissionCompleted(m) {
 function handleSearchInput(val) {
   currentQuery = val;
   document.getElementById("clear-search-btn").hidden = !val;
-  renderSearchWorkspace();
+  
+/* 122-B 5대 구역 전술 맵 — 수치는 missions SSOT(silvernia-district-index)만 읽습니다. */
+let spTacticalFilter = "all";
+function spTacticalZones() {
+  const row = (sheetRows || []).find((r) => r && r.slug === "silvernia-district-index");
+  const first = row && row.steps && row.steps[0] ? String(row.steps[0]) : "";
+  return first.split("·").map((part) => {
+    const m = part.trim().match(/^(.+?)\s+([0-9,]+)$/);
+    return m ? { name: m[1].trim(), count: Number(m[2].replace(/,/g, "")) } : null;
+  }).filter(Boolean).slice(0, 5);
+}
+function setSpTacticalFilter(key) {
+  spTacticalFilter = key;
+  document.querySelectorAll("[data-sp-time]").forEach((b) =>
+    b.setAttribute("aria-pressed", String(b.getAttribute("data-sp-time") === key)));
+  renderSpTacticalMap();
+}
+function renderSpTacticalMap() {
+  const box = document.getElementById("sp-tactical-map");
+  const warn = document.getElementById("sp-tactical-warn");
+  if (!box || !warn) return;
+  const zones = spTacticalZones();
+  if (!zones.length) { box.innerHTML = ""; warn.textContent = "구역 자료를 불러오지 못했습니다."; return; }
+  const bucket = (i) => i < 2 ? "long" : i < 4 ? "mid" : "short";
+  const bucketLabel = { long: "긴 동선", mid: "보통", short: "짧게 마무리" };
+  const pos = [[8,8,150,74],[166,8,126,74],[8,90,96,74],[112,90,96,74],[216,90,76,74]];
+  const max = Math.max.apply(null, zones.map((z) => z.count));
+  box.innerHTML = '<svg class="sp-tactical-map" viewBox="0 0 300 172" aria-hidden="true">' + zones.map((z, i) => {
+    const b = bucket(i), dim = spTacticalFilter !== "all" && spTacticalFilter !== b;
+    const hot = z.count === max;
+    return '<g class="zone' + (dim ? " is-dim" : "") + '" data-zone-bucket="' + b + '">' +
+      '<rect x="' + pos[i][0] + '" y="' + pos[i][1] + '" width="' + pos[i][2] + '" height="' + pos[i][3] + '" rx="12" ' +
+      'fill="' + (hot ? "rgba(234,182,90,.22)" : "rgba(127,140,170,.12)") + '" stroke="' + (hot ? "#eab65a" : "rgba(127,140,170,.45)") + '"/>' +
+      '<text x="' + (pos[i][0] + 10) + '" y="' + (pos[i][1] + 24) + '" font-size="12" font-weight="800">' + escAttr(z.name) + '</text>' +
+      '<text x="' + (pos[i][0] + 10) + '" y="' + (pos[i][1] + 44) + '" font-size="12">결정 ' + z.count.toLocaleString("ko-KR") + '</text>' +
+      '<text x="' + (pos[i][0] + 10) + '" y="' + (pos[i][1] + 62) + '" font-size="10.5" opacity=".75">' + bucketLabel[b] + (hot ? " · 병목 주의" : "") + '</text></g>';
+  }).join("") + "</svg>";
+  const top = zones[0];
+  warn.textContent = spTacticalFilter === "all"
+    ? "병목 경고: " + top.name + "부터 한 구역씩 비우세요. 여러 구역을 오가면 이동만 하다 끝납니다."
+    : bucketLabel[spTacticalFilter] + " 구역만 강조했습니다. 나머지는 흐리게 표시됩니다.";
+}
+
+renderSpTacticalMap();
+renderSearchWorkspace();
 }
 
 function handleSearchSubmit(e) {

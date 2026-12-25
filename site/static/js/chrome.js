@@ -336,6 +336,28 @@
     var store = load();
     if (readRaw(OPT_OUT_KEY) === "1") store.enabled = false;
 
+    /* 122-B 푸터 Opt-Out 토글 — 로컬 분석 수집만 끄고 켭니다(GA 동의와 별개). */
+    function renderOptOutToggles() {
+      var off = readRaw(OPT_OUT_KEY) === "1";
+      var btns = document.querySelectorAll('[data-component="FooterOptOutToggle"]');
+      for (var i = 0; i < btns.length; i += 1) {
+        btns[i].setAttribute("aria-pressed", off ? "true" : "false");
+        var label = btns[i].getAttribute(off ? "data-label-on" : "data-label-off");
+        if (label) btns[i].textContent = label;
+      }
+    }
+    document.addEventListener("click", function (event) {
+      var btn = event.target && event.target.closest
+        ? event.target.closest('[data-component="FooterOptOutToggle"]') : null;
+      if (!btn) return;
+      if (readRaw(OPT_OUT_KEY) === "1") { removeRaw(OPT_OUT_KEY); store.enabled = true; }
+      else { writeRaw(OPT_OUT_KEY, "1"); store.enabled = false; }
+      save(); renderOptOutToggles();
+    });
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", renderOptOutToggles);
+    } else { renderOptOutToggles(); }
+
     function trim(map, limit) {
       /* 가장 오래 안 쓴 항목부터 버려 저장 크기를 묶어 둡니다. */
       var keys = Object.keys(map);
