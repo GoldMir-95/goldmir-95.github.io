@@ -33,8 +33,15 @@ LANGS = ("ko", "en", "zh-Hant")
 ACTIONS = {"alias", "index_expansion", "new_data", "new_guide", "reserved_guide", "blocked_guide"}
 STATUSES = {"proposed", "reserved", "blocked"}
 GAME_SPLIT = {"LoL 증바람": 8, "포켓몬 챔피언스": 6, "명조": 6}
-# PR #196(110-A) 병합으로 data/apps.json 에 이미 반영된 118-A 초안 항목(병합 전 source 에는 없었음)
-MERGED_ALREADY_PRESENT = {"zr-01-augment-jeweled-gauntlet", "zr-03-codes-10m1ntrnr"}
+# data/apps.json 허브 별칭에 반영된 118-A 초안 항목 — #196(110-A) 병합분 2건 + 119-A 에서 실반영한 허브 별칭 3건
+# (zr-02 명조 핫픽스 → wuwa, zr-15 롤 증바람 공략 → lol, zr-19 레귤레이션 M-D → pokemon)
+MERGED_ALREADY_PRESENT = {
+    "zr-01-augment-jeweled-gauntlet",
+    "zr-03-codes-10m1ntrnr",
+    "zr-02-wuwa-hotfix",
+    "zr-15-lol-mayhem-guide-word",
+    "zr-19-pokemon-regulation-md",
+}
 
 
 def squish(value: str) -> str:

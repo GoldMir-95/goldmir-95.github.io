@@ -213,12 +213,12 @@ def test_real_ssot() -> None:
     check("real: 캘린더 EVENTS 파싱 26건 · g-quest 존재", len(events) == 26
           and any(e.get("id") == "g-quest" for e in events), str(len(events)))
     check("real: 구조 오류(error) 0", r["summary"]["errors"] == 0, str([f for f in r["findings"] if f["level"] == "error"]))
-    check("real: 활성 38 · 만료 기록 37", ds["active_total"] == 38 and ds["expired_total"] == 37,
+    check("real: 활성 40 · 만료 기록 37", ds["active_total"] == 40 and ds["expired_total"] == 37,
           f"{ds['active_total']} / {ds['expired_total']}")
-    check("real: 상태 집계 공식 15·성공 제보 1·미검증 16·판정 갈림 6",
+    check("real: 상태 집계 공식 15·성공 제보 1·미검증 18·판정 갈림 6",
           ds["active_by_state"]["official_active"] == 15
           and ds["active_by_state"]["user_reported_success"] == 1
-          and ds["active_by_state"]["unverified"] == 16
+          and ds["active_by_state"]["unverified"] == 18
           and ds["active_by_state"]["verifying_expiry"] == 6
           and ds["active_by_state"]["expired"] == 0, json.dumps(ds["active_by_state"]))
     exp7 = {x["code"]: x["dday"] for x in r["lists"]["expiring_d7"]}
@@ -228,7 +228,7 @@ def test_real_ssot() -> None:
           codes(r["lists"]["verifying_split"]) == {"SILVERPALACESPB", "CDOF4X83H7X2", "DVME2MOHOQJT",
                                                     "5S6ZHRWTDNJB", "4TKSX77Y58QK", "CTK5DRQVT48F"},
           str(sorted(codes(r["lists"]["verifying_split"]))))
-    check("real: 미검증(제보만) 16종", len(r["lists"]["unverified"]) == 16
+    check("real: 미검증(제보만) 18종", len(r["lists"]["unverified"]) == 18
           and "10M1NTRNR" in codes(r["lists"]["unverified"]))
     cal_ids = {x["id"]: x["dday"] for x in r["lists"]["calendar_expiring_d7"]}
     check("real: 캘린더 D-7 — Discord Quest(g-quest D-7)·10M1NTRNR(k-code D-7)·PJ2KEBRAYSRM(g-code2 D-6)·글로벌 챌린지(k-gc D-4)",

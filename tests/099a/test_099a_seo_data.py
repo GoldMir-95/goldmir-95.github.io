@@ -504,10 +504,10 @@ def check_coupon(coupon: dict) -> None:
     check("쿠폰: checked_at 2026-12-24", coupon.get("checked_at") == CHECKED
           and coupon.get("checked_at_kst") == "2026-12-24 12:00 KST")
     snap = coupon["shared_data_snapshot"]
-    # 101-A: 099-A 스냅샷(12-21 활성 37) 이후 스타레일 STARRAILZZZERO 공식 코드 1건이 추가돼 활성 38
-    check("쿠폰: 공용 스냅샷 12-21 16:00 · 활성 37(099-A) → 101-A STARRAILZZZERO 추가로 38 · 만료 37 · 5게임",
+    # 101-A: 099-A 스냅샷(12-21 활성 37) 이후 스타레일 STARRAILZZZERO 공식 코드 1건, 119-A 에서 미검증 2건(원신 IVYY41SS212I·스타레일 5A5VAMGNBAV3)이 추가돼 활성 40
+    check("쿠폰: 공용 스냅샷 12-21 16:00 · 활성 37(099-A) → 101-A·119-A 추가로 40 · 만료 37 · 5게임",
           snap["verified_date"] == vd == "2026-12-21" and snap["verified_at"] == va == "2026-12-21 16:00 KST"
-          and snap["active_total"] == 37 and len(active) == 38 and snap["expired_total"] == len(expired) == 37
+          and snap["active_total"] == 37 and len(active) == 40 and snap["expired_total"] == len(expired) == 37
           and snap["code_games"] == ["silver", "genshin", "wuwa", "starrail", "pokemon"]
           and snap["not_modified_by_this_pr"] is True
           and sum(1 for c in active if c["code"] == "STARRAILZZZERO") == 1)
@@ -533,20 +533,22 @@ def check_coupon(coupon: dict) -> None:
     off = Counter(c["g"] for c in active if c["s"] == "official")
     # 101-A에서 추가된 공식 코드 1건은 099-A 감사 기록(12-21 스냅샷)과 비교할 때 빼고 센다
     added = Counter(c["g"] for c in active if c["code"] == "STARRAILZZZERO" and c["s"] == "official")
+    # 119-A에서 추가된 미검증 코드 2건도 099-A 기록과 비교할 때 뺀다
+    added_rep = Counter(c["g"] for c in active if c["code"] in ("IVYY41SS212I", "5A5VAMGNBAV3") and c["s"] == "reported")
     pairs = [("silver-palace", "silver"), ("genshin", "genshin"), ("wuwa", "wuwa"),
              ("starrail", "starrail"), ("pokemon", "pokemon")]
     total_off = total_rep = 0
     for slug, key in pairs:
         g = gmap[slug]
-        rep = by[key] - off[key]
+        rep = by[key] - off[key] - added_rep[key]
         total_off += off[key] - added[key]
         total_rep += rep
         live_off = off[key] - added[key]
-        check(f"쿠폰: {slug} 공식 {live_off}·제보 {rep} 099-A 감사 기록과 일치(101-A 추가분 제외)",
+        check(f"쿠폰: {slug} 공식 {live_off}·제보 {rep} 099-A 감사 기록과 일치(101-A·119-A 추가분 제외)",
               g["active_official"] == live_off and g["reported_active"] == rep)
-    check("쿠폰: 099-A 기록 공식 14건(8+1+5)·제보 23건 합 37 (현재 공식 15·활성 38 — 101-A STARRAILZZZERO)",
+    check("쿠폰: 099-A 기록 공식 14건(8+1+5)·제보 23건 합 37 (현재 공식 15·활성 40 — 101-A STARRAILZZZERO · 119-A 2건)",
           total_off == 14 and total_rep == 23 and total_off + total_rep == 37
-          and sum(off.values()) == 15 and sum(by.values()) == 38)
+          and sum(off.values()) == 15 and sum(by.values()) == 40)
 
     gen = gmap["genshin"]
     check("쿠폰: 원신 PJ2KEBRAYSRM 2026-12-29 D-5 임박",
