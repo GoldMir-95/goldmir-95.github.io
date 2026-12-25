@@ -32,7 +32,13 @@
   border: 1px solid var(--border, #ddd); border-radius: 12px;
   padding: .8em 1em; margin: .8em 0; background: var(--surface-2, #fafafa);
 }
-.tc-answer { font-size: 1.05em; }
+/* 108-B: 첫 화면 결과 요약 카드 가독성 — 핵심 수치 강조·숫자 정렬·한국어 줄바꿈 */
+.tc-result { border-left: 4px solid var(--accent, #2563eb); line-height: 1.6; }
+.tc-answer {
+  font-size: 1.12em; font-weight: 600; line-height: 1.55;
+  font-variant-numeric: tabular-nums; word-break: keep-all; overflow-wrap: anywhere;
+}
+.tc-result .tc-note, .tc-result .tc-meta { margin-top: .35em; }
 .tc-btn {
   min-height: 44px; padding: .45em .9em; margin: .15em .3em .15em 0;
   border: 1px solid var(--border, #ccc); border-radius: 999px;
@@ -178,3 +184,38 @@
   .tc-bar .tc-grow input[type="search"] { width: 100%; }
   .tc-long-scroll { max-height: 420px; }
 }
+
+/* 107-B: 섹션 점프 칩 (sticky 가로 스크롤, 44px 터치) */
+.tc-jump {
+  position: sticky; top: var(--nx-header-h, 64px); z-index: 20;
+  display: flex; gap: .4em; overflow-x: auto; -webkit-overflow-scrolling: touch;
+  scrollbar-width: none; padding: .45em 4px; margin: 0 0 .4em; overscroll-behavior-x: contain;
+  scroll-padding-inline: 4px; /* 포커스 아웃라인(2px+offset2px)이 스크롤 끝에서 잘리지 않게 */
+  background: var(--surface, #fff);
+}
+.tc-jump::-webkit-scrollbar { display: none; }
+.tc-jump a {
+  flex: 0 0 auto; display: inline-flex; align-items: center; min-height: 44px;
+  padding: .35em .8em; border: 1px solid var(--border, #ccc); border-radius: 999px;
+  color: inherit; text-decoration: none; font-size: .92em; white-space: nowrap;
+  background: var(--surface, #fff);
+}
+.tc-jump a.is-on { border-color: var(--accent, #2563eb); background: var(--accent-soft, #e8f0fe); font-weight: 700; }
+.tc h2[id] { scroll-margin-top: calc(var(--nx-header-h, 64px) + 60px); }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+/* 110-B 결과 복사·공유·최근 도구 */
+.tc-share-bar { display: flex; flex-wrap: wrap; gap: .45em; margin: .35em 0 .8em; }
+.tc-share-bar .tc-btn { margin: 0; }
+.tc-recent { display: flex; flex-wrap: wrap; gap: .4em; align-items: center; margin: .6em 0 1em; font-size: .95em; line-height: 1.35; } /* 117-B 가독성 */
+.tc-recent-label { color: var(--text-2, #555); font-weight: 700; }
+.tc-recent a { display: inline-flex; align-items: center; min-height: 44px; padding: .35em .75em; border: 1px solid var(--border, #ccc); border-radius: 999px; color: inherit; text-decoration: none; background: var(--surface, #fff); }
+.tc-answer { line-height: 1.55; overflow-wrap: anywhere; }
+
+/* 113-B 결합본 마감: 점프 칩+복사·공유·최근 도구 공존 정합성 */
+.tc-jump a:focus-visible, .tc-recent a:focus-visible {
+  outline: 2px solid var(--accent, #2563eb); outline-offset: 2px;
+}
+.tc-jump + .tc-recent { margin-top: .2em; } /* 칩 아래 최근 도구: 이중 여백 압축 */
+.tc-recent a { max-width: 100%; box-sizing: border-box; overflow-wrap: anywhere; }
+.tc-recent-label { flex: 0 0 auto; }
+.tc-share-bar .tc-btn { min-width: 44px; max-width: 100%; overflow-wrap: anywhere; }
