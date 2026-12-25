@@ -641,9 +641,14 @@
     if (share) share.addEventListener("click", function () {
       var url = location.origin + location.pathname +
         (sel.a || sel.b ? "?a=" + sel.a + "&b=" + sel.b : "");
-      if (navigator.clipboard) navigator.clipboard.writeText(url);
-      share.textContent = "링크 복사됨";
-      setTimeout(function () { share.textContent = "조합 링크 복사"; }, 1500);
+      function done(ok) {
+        share.textContent = ok ? "링크 복사됨" : "복사 실패 — 길게 눌러 복사";
+        setTimeout(function () { share.textContent = "조합 링크 복사"; }, 1500);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(function () { done(true); },
+          function () { done(false); });
+      } else { done(false); }
     });
 
     /* 보유 재료 역검색 — 허브와 같은 저장 키 */
