@@ -1,0 +1,924 @@
+{
+  "schema_version": "1.0.0",
+  "kind": "nexa-zero-result-alias-draft",
+  "generated_at": "2026-12-25",
+  "reference_date_kst": "2026-12-25",
+  "repo": "GoldMir-95/goldmir-95.github.io",
+  "base_source": "4a7389f62a09511ebd1393aa850c6cc98f063689",
+  "status": "draft",
+  "wired_into_build": false,
+  "source_priority": {
+    "pr": 207,
+    "doc": "docs/117a-patch-sync-unverified-audit-and-priorities.md",
+    "section": "§4.3 결과 0건 검색어 TOP 20 (합성 표본)",
+    "data_status": "synthetic-sample (실제 라이브 0건 원문 미수집)",
+    "total_events": 58,
+    "terms_total": 24,
+    "game_distribution": {
+      "LoL 증바람": 8,
+      "포켓몬 챔피언스": 6,
+      "명조": 6
+    }
+  },
+  "apply_policy": {
+    "note": "이 파일은 data/drafts/ 아래 초안입니다. build.py·check_build.py·검색 색인 어디도 이 파일을 읽지 않습니다(검증: build.py 는 data/*.json 을 build_id 해시 입력으로만 씁니다, scripts/build.py 1271행). PR #185~#207 병합 후 별도 PR에서 data/apps.json · data/tool-pages.json · data/guides/*.json 으로 반영합니다.",
+    "apply_after_merge": [
+      "#196",
+      "#201",
+      "#203",
+      "#205",
+      "#206"
+    ],
+    "do_not": [
+      "열린 PR 과 겹치는 data/apps.json·tool-pages.json·search.js 직접 수정 금지",
+      "10M1NTRNR 미검증(제보만) 표기 유지 — 공식 승격 금지",
+      "공식 패치 노트가 공개되지 않은 27.1 내용 추정 금지 (rank 11 예약)"
+    ]
+  },
+  "languages": [
+    "ko",
+    "en",
+    "zh-Hant"
+  ],
+  "hubs_used": [
+    "calendar",
+    "codes",
+    "lol",
+    "pokemon",
+    "wuwa"
+  ],
+  "top20": [
+    {
+      "rank": 1,
+      "term": "보석 건틀릿",
+      "term_key": "보석건틀릿",
+      "game": "LoL 증바람",
+      "hub": "lol",
+      "n": 5,
+      "empty": 5,
+      "empty_rate": "100.00%",
+      "sample": "synthetic (미수집)"
+    },
+    {
+      "rank": 2,
+      "term": "명조 핫픽스",
+      "term_key": "명조핫픽스",
+      "game": "명조",
+      "hub": "wuwa",
+      "n": 4,
+      "empty": 4,
+      "empty_rate": "100.00%",
+      "sample": "synthetic (미수집)"
+    },
+    {
+      "rank": 3,
+      "term": "10m1ntrnr",
+      "term_key": "10m1ntrnr",
+      "game": "포켓몬 챔피언스",
+      "hub": "pokemon",
+      "n": 4,
+      "empty": 4,
+      "empty_rate": "100.00%",
+      "sample": "synthetic (미수집)"
+    },
+    {
+      "rank": 4,
+      "term": "포켓몬 챔피언스 쿠폰",
+      "term_key": "포켓몬챔피언스쿠폰",
+      "game": "포켓몬 챔피언스",
+      "hub": "pokemon",
+      "n": 4,
+      "empty": 4,
+      "empty_rate": "100.00%",
+      "sample": "synthetic (미수집)"
+    },
+    {
+      "rank": 5,
+      "term": "글로벌 챌린지",
+      "term_key": "글로벌챌린지",
+      "game": "포켓몬 챔피언스",
+      "hub": "pokemon",
+      "n": 3,
+      "empty": 3,
+      "empty_rate": "100.00%",
+      "sample": "synthetic (미수집)"
+    },
+    {
+      "rank": 6,
+      "term": "명조 안나",
+      "term_key": "명조안나",
+      "game": "명조",
+      "hub": "wuwa",
+      "n": 3,
+      "empty": 3,
+      "empty_rate": "100.00%",
+      "sample": "synthetic (미수집)"
+    },
+    {
+      "rank": 7,
+      "term": "증바람 탱커",
+      "term_key": "증바람탱커",
+      "game": "LoL 증바람",
+      "hub": "lol",
+      "n": 3,
+      "empty": 3,
+      "empty_rate": "100.00%",
+      "sample": "synthetic (미수집)"
+    },
+    {
+      "rank": 8,
+      "term": "명조 등급표",
+      "term_key": "명조등급표",
+      "game": "명조",
+      "hub": "wuwa",
+      "n": 3,
+      "empty": 3,
+      "empty_rate": "100.00%",
+      "sample": "synthetic (미수집)"
+    },
+    {
+      "rank": 9,
+      "term": "포켓몬 챔피언스 이상한 소포",
+      "term_key": "포켓몬챔피언스이상한소포",
+      "game": "포켓몬 챔피언스",
+      "hub": "pokemon",
+      "n": 3,
+      "empty": 3,
+      "empty_rate": "100.00%",
+      "sample": "synthetic (미수집)"
+    },
+    {
+      "rank": 10,
+      "term": "양손잡이",
+      "term_key": "양손잡이",
+      "game": "LoL 증바람",
+      "hub": "lol",
+      "n": 2,
+      "empty": 2,
+      "empty_rate": "100.00%",
+      "sample": "synthetic (미수집)"
+    },
+    {
+      "rank": 11,
+      "term": "증바람 신규 증강",
+      "term_key": "증바람신규증강",
+      "game": "LoL 증바람",
+      "hub": "lol",
+      "n": 2,
+      "empty": 2,
+      "empty_rate": "100.00%",
+      "sample": "synthetic (미수집)"
+    },
+    {
+      "rank": 12,
+      "term": "되풀이",
+      "term_key": "되풀이",
+      "game": "LoL 증바람",
+      "hub": "lol",
+      "n": 2,
+      "empty": 2,
+      "empty_rate": "100.00%",
+      "sample": "synthetic (미수집)"
+    },
+    {
+      "rank": 13,
+      "term": "증바람 27.1",
+      "term_key": "증바람27.1",
+      "game": "LoL 증바람",
+      "hub": "lol",
+      "n": 2,
+      "empty": 2,
+      "empty_rate": "100.00%",
+      "sample": "synthetic (미수집)"
+    },
+    {
+      "rank": 14,
+      "term": "증바람 메이지",
+      "term_key": "증바람메이지",
+      "game": "LoL 증바람",
+      "hub": "lol",
+      "n": 2,
+      "empty": 2,
+      "empty_rate": "100.00%",
+      "sample": "synthetic (미수집)"
+    },
+    {
+      "rank": 15,
+      "term": "롤 증바람 공략",
+      "term_key": "롤증바람공략",
+      "game": "LoL 증바람",
+      "hub": "lol",
+      "n": 2,
+      "empty": 2,
+      "empty_rate": "100.00%",
+      "sample": "synthetic (미수집)"
+    },
+    {
+      "rank": 16,
+      "term": "명조 루시엘",
+      "term_key": "명조루시엘",
+      "game": "명조",
+      "hub": "wuwa",
+      "n": 2,
+      "empty": 2,
+      "empty_rate": "100.00%",
+      "sample": "synthetic (미수집)"
+    },
+    {
+      "rank": 17,
+      "term": "명조 에코",
+      "term_key": "명조에코",
+      "game": "명조",
+      "hub": "wuwa",
+      "n": 2,
+      "empty": 2,
+      "empty_rate": "100.00%",
+      "sample": "synthetic (미수집)"
+    },
+    {
+      "rank": 18,
+      "term": "포켓몬 챔피언스 티어표",
+      "term_key": "포켓몬챔피언스티어표",
+      "game": "포켓몬 챔피언스",
+      "hub": "pokemon",
+      "n": 2,
+      "empty": 2,
+      "empty_rate": "100.00%",
+      "sample": "synthetic (미수집)"
+    },
+    {
+      "rank": 19,
+      "term": "레귤레이션 M-D",
+      "term_key": "레귤레이션m-d",
+      "game": "포켓몬 챔피언스",
+      "hub": "pokemon",
+      "n": 2,
+      "empty": 2,
+      "empty_rate": "100.00%",
+      "sample": "synthetic (미수집)"
+    },
+    {
+      "rank": 20,
+      "term": "명조 지도",
+      "term_key": "명조지도",
+      "game": "명조",
+      "hub": "wuwa",
+      "n": 2,
+      "empty": 2,
+      "empty_rate": "100.00%",
+      "sample": "synthetic (미수집)"
+    }
+  ],
+  "aliases": [
+    {
+      "id": "zr-01-augment-jeweled-gauntlet",
+      "rank": 1,
+      "term": "보석 건틀릿",
+      "term_key": "보석건틀릿",
+      "game": "LoL 증바람",
+      "game_hub": "lol",
+      "hub": "lol",
+      "action": "index_expansion",
+      "target": {
+        "url": "/lol/#tab-augments",
+        "anchor": "#tab-augments",
+        "apply_to": "site/extra/lol/index.html 증강 83종 데이터 → 검색 색인 개별 항목(증강명 별칭 병행)"
+      },
+      "alias": {
+        "ko": "보석 건틀릿",
+        "en": "Jeweled Gauntlet",
+        "zh-Hant": "寶石護手"
+      },
+      "alias_basis": {
+        "ko": "repo(허브 증강명)",
+        "en": "proposed(공식 영문명 미확인)",
+        "zh-Hant": "proposed(공식 중문명 미확인)"
+      },
+      "also_ko": [],
+      "status": "proposed",
+      "note": "증강 83종이 페이지 안 데이터라 검색 색인에 개별 항목이 없음(117-A §4.3). 개별 증강 항목 추가가 근본 해결, 이 이름 별칭은 병행."
+    },
+    {
+      "id": "zr-02-wuwa-hotfix",
+      "rank": 2,
+      "term": "명조 핫픽스",
+      "term_key": "명조핫픽스",
+      "game": "명조",
+      "game_hub": "wuwa",
+      "hub": "wuwa",
+      "action": "alias",
+      "target": {
+        "url": "/wuwa/",
+        "anchor": "",
+        "apply_to": "data/apps.json apps.wuwa.aliases + wuwa 허브 주요 일정에 12-24 18:00 KST 핫픽스 1줄(PR #194가 반영)"
+      },
+      "alias": {
+        "ko": "핫픽스",
+        "en": "hotfix",
+        "zh-Hant": "熱修復"
+      },
+      "alias_basis": {
+        "ko": "proposed(117-A 제안 문구)",
+        "en": "proposed",
+        "zh-Hant": "proposed"
+      },
+      "also_ko": [
+        "업데이트",
+        "패치노트"
+      ],
+      "status": "proposed",
+      "note": "wuwa 허브 일정에 핫픽스는 있으나 검색 키에 '핫픽스'가 없음. 12-24 18:00 KST 인게임 핫픽스(별의 소리 ×80 등)는 PR #194/#207 확인분."
+    },
+    {
+      "id": "zr-03-codes-10m1ntrnr",
+      "rank": 3,
+      "term": "10m1ntrnr",
+      "term_key": "10m1ntrnr",
+      "game": "포켓몬 챔피언스",
+      "game_hub": "pokemon",
+      "hub": "codes",
+      "action": "index_expansion",
+      "target": {
+        "url": "/codes/",
+        "anchor": "",
+        "apply_to": "/codes/ 리딤 코드(활성 38·만료 37)를 검색 색인 항목으로 추가 — 상태 라벨(미검증·공식 확인) 유지"
+      },
+      "alias": {
+        "ko": "10M1NTRNR",
+        "en": "10M1NTRNR",
+        "zh-Hant": "10M1NTRNR"
+      },
+      "alias_basis": {
+        "ko": "repo(코드 문자열)",
+        "en": "repo(코드 문자열)",
+        "zh-Hant": "repo(코드 문자열)"
+      },
+      "also_ko": [],
+      "status": "proposed",
+      "caution": "10M1NTRNR 은 미검증(제보만) — 공식 원문 미확인(117-A §2.3). 별칭·색인 추가 시에도 공식 승격 금지.",
+      "note": "/codes/ 는 JS 렌더라 색인에 리딤 코드 문자열이 없음. 등록 시 state=reported 라벨을 그대로 노출."
+    },
+    {
+      "id": "zr-04-pokemon-coupon",
+      "rank": 4,
+      "term": "포켓몬 챔피언스 쿠폰",
+      "term_key": "포켓몬챔피언스쿠폰",
+      "game": "포켓몬 챔피언스",
+      "game_hub": "pokemon",
+      "hub": "pokemon",
+      "action": "alias",
+      "target": {
+        "url": "/pokemon/",
+        "anchor": "",
+        "apply_to": "data/apps.json apps.pokemon.aliases + 포켓몬 허브에 '리딤 코드(미검증)' 안내 링크 → /codes/"
+      },
+      "alias": {
+        "ko": "쿠폰",
+        "en": "coupon",
+        "zh-Hant": "兌換碼"
+      },
+      "alias_basis": {
+        "ko": "repo(codes 허브 별칭)",
+        "en": "repo(codes 허브 별칭)",
+        "zh-Hant": "proposed"
+      },
+      "also_ko": [
+        "포켓몬 챔피언스 쿠폰",
+        "코드"
+      ],
+      "status": "proposed",
+      "note": "포켓몬 허브에 리딤 코드·쿠폰 섹션과 검색 키가 없음. '포켓몬 챔피언스 쿠폰'은 토큰 AND 매칭(포켓몬·챔피언스=제목, 쿠폰=별칭)."
+    },
+    {
+      "id": "zr-05-guide-global-challenge",
+      "rank": 5,
+      "term": "글로벌 챌린지",
+      "term_key": "글로벌챌린지",
+      "game": "포켓몬 챔피언스",
+      "game_hub": "pokemon",
+      "hub": "pokemon",
+      "action": "new_guide",
+      "target": {
+        "url": "/ko/guides/pokemon-champions-global-challenge-guide/",
+        "anchor": "",
+        "apply_to": "data/guides/pokemon-champions-global-challenge-guide.json (초안 A)"
+      },
+      "alias": {
+        "ko": "글로벌 챌린지",
+        "en": "Global Challenge",
+        "zh-Hant": "全球挑戰賽"
+      },
+      "alias_basis": {
+        "ko": "proposed(검색어 표시·공식 887)",
+        "en": "official(공식 887 제목 '2027 Global Challenge III')",
+        "zh-Hant": "proposed"
+      },
+      "also_ko": [
+        "2027 글로벌 챌린지",
+        "GC III"
+      ],
+      "status": "proposed",
+      "note": "캘린더 일정(k-gc)만 있고 검색 항목·가이드가 없음. 공식 887: 2026-12-25 11:00~12-28 10:59 KST, 더블·레귤레이션 M-D, 3전 이상 참가 시 Sneasler."
+    },
+    {
+      "id": "zr-06-wuwa-roster-anna",
+      "rank": 6,
+      "term": "명조 안나",
+      "term_key": "명조안나",
+      "game": "명조",
+      "game_hub": "wuwa",
+      "hub": "wuwa",
+      "action": "new_data",
+      "target": {
+        "url": "/wuwa/#tab-roster",
+        "anchor": "#tab-roster",
+        "apply_to": "명조 공명자 도감(4.0 신규 2명: 안나·루시엘) 등재 + 이름 별칭"
+      },
+      "alias": {
+        "ko": "안나",
+        "en": "Anna",
+        "zh-Hant": "安娜"
+      },
+      "alias_basis": {
+        "ko": "repo(허브 4.0 신규 안나·루시엘 표기)",
+        "en": "proposed(공식 영문명 미확인)",
+        "zh-Hant": "proposed(공식 중문명 미확인)"
+      },
+      "also_ko": [
+        "명조 안나"
+      ],
+      "status": "proposed",
+      "note": "4.0 신규 공명자(안나 용융·증폭기)가 3.8 기준 61명 도감·색인에 없음(117-A §4.3). 공식 4.0 안내로 속성·무기 확인 후 등재."
+    },
+    {
+      "id": "zr-07-lol-mayhem-tank",
+      "rank": 7,
+      "term": "증바람 탱커",
+      "term_key": "증바람탱커",
+      "game": "LoL 증바람",
+      "game_hub": "lol",
+      "hub": "lol",
+      "action": "alias",
+      "target": {
+        "url": "/lol/#tab-mayhem",
+        "anchor": "#tab-mayhem",
+        "apply_to": "data/apps.json apps.lol.tools[href=#tab-mayhem].aliases"
+      },
+      "alias": {
+        "ko": "탱커",
+        "en": "tank",
+        "zh-Hant": "坦克"
+      },
+      "alias_basis": {
+        "ko": "proposed(역할 필터 말)",
+        "en": "proposed",
+        "zh-Hant": "proposed"
+      },
+      "also_ko": [
+        "증바람 탱커"
+      ],
+      "status": "proposed",
+      "note": "증바람 3택 비교기 별칭에 역할 말 추가(117-A §4.3 제안). 미드·탑 등은 솔로 티어로 감."
+    },
+    {
+      "id": "zr-08-wuwa-tierlist",
+      "rank": 8,
+      "term": "명조 등급표",
+      "term_key": "명조등급표",
+      "game": "명조",
+      "game_hub": "wuwa",
+      "hub": "wuwa",
+      "action": "alias",
+      "target": {
+        "url": "/wuwa/#tab-roster",
+        "anchor": "#tab-roster",
+        "apply_to": "data/apps.json apps.wuwa.tools[href=#tab-roster].aliases"
+      },
+      "alias": {
+        "ko": "등급표",
+        "en": "tier list",
+        "zh-Hant": "梯度表"
+      },
+      "alias_basis": {
+        "ko": "proposed",
+        "en": "proposed",
+        "zh-Hant": "proposed"
+      },
+      "also_ko": [
+        "성능표",
+        "캐릭터 순위"
+      ],
+      "status": "proposed",
+      "note": "공명자 도감은 '티어'만 있고 '등급표' 키워드가 없음."
+    },
+    {
+      "id": "zr-09-pokemon-mystery-gift",
+      "rank": 9,
+      "term": "포켓몬 챔피언스 이상한 소포",
+      "term_key": "포켓몬챔피언스이상한소포",
+      "game": "포켓몬 챔피언스",
+      "game_hub": "pokemon",
+      "hub": "pokemon",
+      "action": "alias",
+      "target": {
+        "url": "/pokemon/",
+        "anchor": "",
+        "apply_to": "data/apps.json apps.pokemon.aliases + /codes/ 포켓몬 안내에 '이상한 소포' 별칭(10M1NTRNR 미검증 표기 유지)"
+      },
+      "alias": {
+        "ko": "이상한 소포",
+        "en": "Mystery Gift",
+        "zh-Hant": "神秘禮物"
+      },
+      "alias_basis": {
+        "ko": "official(포켓몬 공식 용어)",
+        "en": "official(Mystery Gift)",
+        "zh-Hant": "proposed"
+      },
+      "also_ko": [],
+      "status": "proposed",
+      "note": "공식 명칭 '이상한 소포'(Mystery Gift)가 어디에도 없음. 10M1NTRNR 미검증(제보만) 표기 유지."
+    },
+    {
+      "id": "zr-10-augment-dual-wield",
+      "rank": 10,
+      "term": "양손잡이",
+      "term_key": "양손잡이",
+      "game": "LoL 증바람",
+      "game_hub": "lol",
+      "hub": "lol",
+      "action": "index_expansion",
+      "target": {
+        "url": "/lol/#tab-augments",
+        "anchor": "#tab-augments",
+        "apply_to": "site/extra/lol/index.html 증강 83종 데이터 → 검색 색인 개별 항목"
+      },
+      "alias": {
+        "ko": "양손잡이",
+        "en": "Dual Wield",
+        "zh-Hant": "雙持"
+      },
+      "alias_basis": {
+        "ko": "repo(허브 증강명)",
+        "en": "proposed",
+        "zh-Hant": "proposed"
+      },
+      "also_ko": [],
+      "status": "proposed",
+      "note": "증강 이름이 검색 색인에 없음(1번과 같은 색인 확장 작업)."
+    },
+    {
+      "id": "zr-11-guide-mayhem-27-1",
+      "rank": 11,
+      "term": "증바람 신규 증강",
+      "term_key": "증바람신규증강",
+      "game": "LoL 증바람",
+      "game_hub": "lol",
+      "hub": "lol",
+      "action": "reserved_guide",
+      "target": {
+        "url": "/ko/guides/lol-aram-mayhem-patch-27-1-guide/",
+        "anchor": "",
+        "apply_to": "예약 가이드 초안 — 27.1 패치 노트 공개(2027-01-06 PT 예정) 후 작성"
+      },
+      "alias": {
+        "ko": "증바람 신규 증강",
+        "en": "ARAM Mayhem new augments",
+        "zh-Hant": "大亂鬥新強化"
+      },
+      "alias_basis": {
+        "ko": "proposed",
+        "en": "proposed",
+        "zh-Hant": "proposed"
+      },
+      "also_ko": [
+        "27.1 신규 증강"
+      ],
+      "status": "reserved",
+      "note": "27.1 패치(2027-01-06 PT → KST 01-07)의 ARAM: Mayhem 업데이트 예고만 있고 패치 노트 미공개 — 내용 추정 금지, 공개 후 작성."
+    },
+    {
+      "id": "zr-12-augment-recursion",
+      "rank": 12,
+      "term": "되풀이",
+      "term_key": "되풀이",
+      "game": "LoL 증바람",
+      "game_hub": "lol",
+      "hub": "lol",
+      "action": "index_expansion",
+      "target": {
+        "url": "/lol/#tab-augments",
+        "anchor": "#tab-augments",
+        "apply_to": "site/extra/lol/index.html 증강 83종 데이터 → 검색 색인 개별 항목"
+      },
+      "alias": {
+        "ko": "되풀이",
+        "en": "Recursion",
+        "zh-Hant": "循環"
+      },
+      "alias_basis": {
+        "ko": "repo(허브 증강명)",
+        "en": "proposed",
+        "zh-Hant": "proposed"
+      },
+      "also_ko": [],
+      "status": "proposed",
+      "note": "증강 이름이 검색 색인에 없음(1번과 같은 색인 확장 작업)."
+    },
+    {
+      "id": "zr-13-calendar-mayhem-27-1",
+      "rank": 13,
+      "term": "증바람 27.1",
+      "term_key": "증바람27.1",
+      "game": "LoL 증바람",
+      "game_hub": "lol",
+      "hub": "calendar",
+      "action": "alias",
+      "target": {
+        "url": "/calendar/#tab-list",
+        "anchor": "#tab-list",
+        "apply_to": "data/apps.json apps.calendar.tools[href=#tab-list].aliases 또는 캘린더 l-next 일정 키"
+      },
+      "alias": {
+        "ko": "증바람 27.1",
+        "en": "ARAM Mayhem patch 27.1",
+        "zh-Hant": "大亂鬥 27.1 版本"
+      },
+      "alias_basis": {
+        "ko": "repo(캘린더 l-next 27.1 표기)",
+        "en": "proposed",
+        "zh-Hant": "proposed"
+      },
+      "also_ko": [
+        "27.1"
+      ],
+      "status": "proposed",
+      "note": "캘린더 l-next(2027-01-07 KST, checked 2026-12-21)에 27.1·증바람 27.1 별칭 + 패치 후 요약 글 연결."
+    },
+    {
+      "id": "zr-14-lol-mayhem-mage",
+      "rank": 14,
+      "term": "증바람 메이지",
+      "term_key": "증바람메이지",
+      "game": "LoL 증바람",
+      "game_hub": "lol",
+      "hub": "lol",
+      "action": "alias",
+      "target": {
+        "url": "/lol/#tab-mayhem",
+        "anchor": "#tab-mayhem",
+        "apply_to": "data/apps.json apps.lol.tools[href=#tab-mayhem].aliases"
+      },
+      "alias": {
+        "ko": "메이지",
+        "en": "mage",
+        "zh-Hant": "法師"
+      },
+      "alias_basis": {
+        "ko": "proposed(역할 필터 말)",
+        "en": "proposed",
+        "zh-Hant": "proposed"
+      },
+      "also_ko": [
+        "증바람 메이지"
+      ],
+      "status": "proposed",
+      "note": "증바람 3택 비교기 별칭에 역할 말 추가(7번과 같은 작업)."
+    },
+    {
+      "id": "zr-15-lol-mayhem-guide-word",
+      "rank": 15,
+      "term": "롤 증바람 공략",
+      "term_key": "롤증바람공략",
+      "game": "LoL 증바람",
+      "game_hub": "lol",
+      "hub": "lol",
+      "action": "alias",
+      "target": {
+        "url": "/ko/guides/lol-aram-mayhem-augment-guide/",
+        "anchor": "",
+        "apply_to": "data/guides/lol-aram-mayhem-augment-guide.json tags 에 '공략' 추가 + apps.lol.tools[#tab-mayhem] 별칭"
+      },
+      "alias": {
+        "ko": "롤 증바람 공략",
+        "en": "LoL ARAM Mayhem guide",
+        "zh-Hant": "英雄聯盟大亂鬥攻略"
+      },
+      "alias_basis": {
+        "ko": "proposed",
+        "en": "proposed",
+        "zh-Hant": "proposed"
+      },
+      "also_ko": [
+        "증바람 공략"
+      ],
+      "status": "proposed",
+      "note": "증바람 가이드 제목·태그에 '공략' 단어가 없음(색인 키 = 제목·태그·게임명 + '가이드/guide/指南')."
+    },
+    {
+      "id": "zr-16-wuwa-roster-lucille",
+      "rank": 16,
+      "term": "명조 루시엘",
+      "term_key": "명조루시엘",
+      "game": "명조",
+      "game_hub": "wuwa",
+      "hub": "wuwa",
+      "action": "new_data",
+      "target": {
+        "url": "/wuwa/#tab-roster",
+        "anchor": "#tab-roster",
+        "apply_to": "명조 공명자 도감(4.0 신규 2명: 안나·루시엘) 등재 + 이름 별칭"
+      },
+      "alias": {
+        "ko": "루시엘",
+        "en": "Lucille",
+        "zh-Hant": "露希爾"
+      },
+      "alias_basis": {
+        "ko": "repo(허브 4.0 신규 안나·루시엘 표기)",
+        "en": "proposed(공식 영문명 미확인)",
+        "zh-Hant": "proposed(공식 중문명 미확인)"
+      },
+      "also_ko": [
+        "명조 루시엘"
+      ],
+      "status": "proposed",
+      "note": "4.0 신규 공명자(루시엘 회절·권총)가 3.8 기준 61명 도감·색인에 없음(117-A §4.3)."
+    },
+    {
+      "id": "zr-17-guide-wuwa-echo",
+      "rank": 17,
+      "term": "명조 에코",
+      "term_key": "명조에코",
+      "game": "명조",
+      "game_hub": "wuwa",
+      "hub": "wuwa",
+      "action": "blocked_guide",
+      "target": {
+        "url": "/ko/guides/wuwa-echo-build-guide/",
+        "anchor": "",
+        "apply_to": "보류 가이드 초안 — 공식 수치 확인 후 작성"
+      },
+      "alias": {
+        "ko": "명조 에코",
+        "en": "Wuthering Waves Echo",
+        "zh-Hant": "鳴潮聲骸"
+      },
+      "alias_basis": {
+        "ko": "proposed",
+        "en": "proposed",
+        "zh-Hant": "proposed"
+      },
+      "also_ko": [
+        "에코 세팅"
+      ],
+      "status": "blocked",
+      "note": "에코 세팅을 다룬 페이지·키가 없음. 공식 수치 확인 전에는 근거 없는 추정 금지 → 보류."
+    },
+    {
+      "id": "zr-18-pokemon-tierlist",
+      "rank": 18,
+      "term": "포켓몬 챔피언스 티어표",
+      "term_key": "포켓몬챔피언스티어표",
+      "game": "포켓몬 챔피언스",
+      "game_hub": "pokemon",
+      "hub": "pokemon",
+      "action": "alias",
+      "target": {
+        "url": "/pokemon/#tab-rank",
+        "anchor": "#tab-rank",
+        "apply_to": "data/apps.json apps.pokemon.tools[href=#tab-rank].aliases"
+      },
+      "alias": {
+        "ko": "티어표",
+        "en": "tier list",
+        "zh-Hant": "梯度表"
+      },
+      "alias_basis": {
+        "ko": "proposed",
+        "en": "proposed",
+        "zh-Hant": "proposed"
+      },
+      "also_ko": [
+        "등급표"
+      ],
+      "status": "proposed",
+      "note": "포켓몬에는 티어표 대신 '싱글 랭킹 TOP 10'만 있음 — 공식 순위 데이터 범위를 화면에 명시."
+    },
+    {
+      "id": "zr-19-pokemon-regulation-md",
+      "rank": 19,
+      "term": "레귤레이션 M-D",
+      "term_key": "레귤레이션m-d",
+      "game": "포켓몬 챔피언스",
+      "game_hub": "pokemon",
+      "hub": "pokemon",
+      "action": "alias",
+      "target": {
+        "url": "/pokemon/",
+        "anchor": "",
+        "apply_to": "data/apps.json apps.pokemon.aliases + 레귤레이션 M-D 요약 절/가이드(초안 C)"
+      },
+      "alias": {
+        "ko": "레귤레이션 M-D",
+        "en": "Regulation M-D",
+        "zh-Hant": "規則 M-D"
+      },
+      "alias_basis": {
+        "ko": "official(공식 878 표기)",
+        "en": "official(Regulation M-D)",
+        "zh-Hant": "proposed"
+      },
+      "also_ko": [
+        "M-D"
+      ],
+      "status": "proposed",
+      "note": "규제 M-D 명칭이 검색 키에 없음. 공식 878 기반 규제 요약 절 + 가이드 초안 C."
+    },
+    {
+      "id": "zr-20-guide-wuwa-new-federation-map",
+      "rank": 20,
+      "term": "명조 지도",
+      "term_key": "명조지도",
+      "game": "명조",
+      "game_hub": "wuwa",
+      "hub": "wuwa",
+      "action": "new_guide",
+      "target": {
+        "url": "/ko/guides/wuwa-new-federation-map-guide/",
+        "anchor": "",
+        "apply_to": "data/guides/wuwa-new-federation-map-guide.json (초안 B)"
+      },
+      "alias": {
+        "ko": "명조 지도",
+        "en": "Wuthering Waves map",
+        "zh-Hant": "鳴潮地圖"
+      },
+      "alias_basis": {
+        "ko": "proposed",
+        "en": "proposed",
+        "zh-Hant": "proposed"
+      },
+      "also_ko": [
+        "신 연방 지도",
+        "버팔로 산맥"
+      ],
+      "status": "proposed",
+      "note": "신 연방·버팔로 산맥 지역 정보가 허브에만 있고 지도 페이지가 없음(117-A §4.3). 공식 4.0 안내 기반으로 작성."
+    }
+  ],
+  "guide_drafts": [
+    {
+      "slug": "pokemon-champions-global-challenge-guide",
+      "game": "pokemon",
+      "hub": "pokemon",
+      "covers_ranks": [
+        5
+      ],
+      "status": "outline-draft",
+      "outline_ref": "docs/118a-pr185-207-integration-and-zero-result-drafts.md#guide-a",
+      "title": {
+        "ko": "포켓몬 챔피언스 2027 글로벌 챌린지 가이드",
+        "en": "Pokémon Champions 2027 Global Challenge guide",
+        "zh-Hant": "寶可夢冠軍 2027 全球挑戰賽指南"
+      },
+      "primary_source": "https://champions-news.pokemon-home.com/en/page/887.html (공식 887, 117-A 2026-12-25 17:00 KST 확인)"
+    },
+    {
+      "slug": "wuwa-new-federation-map-guide",
+      "game": "wuwa",
+      "hub": "wuwa",
+      "covers_ranks": [
+        20
+      ],
+      "status": "outline-draft",
+      "outline_ref": "docs/118a-pr185-207-integration-and-zero-result-drafts.md#guide-b",
+      "title": {
+        "ko": "명조 4.0 신 연방·버팔로 산맥 지역 가이드",
+        "en": "Wuthering Waves 4.0 new region map guide",
+        "zh-Hant": "鳴潮 4.0 新地區地圖指南"
+      },
+      "primary_source": "https://wutheringwaves.kurogames.com/kr/main/news (공식 4.0 업데이트 내용 12-21, detail/6066·EN detail/6037)"
+    },
+    {
+      "slug": "pokemon-champions-regulation-m-d-guide",
+      "game": "pokemon",
+      "hub": "pokemon",
+      "covers_ranks": [
+        19
+      ],
+      "status": "outline-draft",
+      "outline_ref": "docs/118a-pr185-207-integration-and-zero-result-drafts.md#guide-c",
+      "title": {
+        "ko": "포켓몬 챔피언스 레귤레이션 M-D 가이드",
+        "en": "Pokémon Champions Regulation M-D guide",
+        "zh-Hant": "寶可夢冠軍 規則 M-D 指南"
+      },
+      "primary_source": "포켓몬 챔피언스 공식 소식 878 (117-A §4.4에서 공식 878 기반으로 지목 — 원문 세부는 발행 전 재확인 필요)"
+    }
+  ],
+  "counts": {
+    "aliases": 20,
+    "guide_drafts": 3
+  }
+}
