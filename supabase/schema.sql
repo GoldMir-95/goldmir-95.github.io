@@ -138,12 +138,104 @@ create trigger search_events_guard_pii_trg
 -- ----------------------------------------------------------------------------
 alter table public.search_events enable row level security;
 revoke all on table public.search_events from anon, authenticated;
+revoke all on sequence public.search_events_id_seq from anon, authenticated;
 grant select, insert, update, delete on table public.search_events to service_role;
 grant usage, select on sequence public.search_events_id_seq to service_role;
 
 drop policy if exists search_events_deny_public on public.search_events;
 create policy search_events_deny_public
   on public.search_events
+  as restrictive
+  for all
+  to anon, authenticated
+  using (false)
+  with check (false);
+
+-- ----------------------------------------------------------------------------
+-- [122-A 가산] 페이지 조회 이벤트 — public.page_events
+--   * 5종 리포트 중 ① 일별 UV/PV · ② 유입 경로 · ③ 인기 공략 TOP 20 의 원천 테이블.
+--     (④ 14일 재검색률 · ⑤ 결과 0건 검색어 TOP 20 은 public.search_events 를 쓴다.)
+--   * search_events 와 같은 최소 컬럼·기본 거부(default deny) RLS 원칙을 따른다.
+--   * 검색어·쿼리 파라미터·해시·IP·User-Agent 는 저장하지 않는다(path 는 정규화 경로만).
+--   * 수집은 Edge Function 이 service_role 키로만 INSERT 한다(append-only: update/delete 권한 없음).
+-- ----------------------------------------------------------------------------
+create table if not exists public.page_events (
+  id            bigserial   primary key,
+  created_at    timestamptz not null default now(),  -- 페이지 조회 시각(UTC 저장, KST 해석은 조회 시 AT TIME ZONE 'Asia/Seoul')
+  browser_id    uuid        not null,                -- 익명 브라우저 UUID(localStorage 익명 ID). 개인 식별 정보 아님
+  path          text        not null,                -- 정규화 경로: '/' 시작 · 소문자 · 쿼리·해시 없음 · 1~200자
+  referrer_host text,                                -- 유입 호스트만(스킴·경로·포트 없음, 소문자). null = 직접 유입
+  utm_source    text,                                -- UTM 소문자 정규화 값. null = 없음
+  utm_medium    text,
+  utm_campaign  text,
+  lang          text        not null default 'ko',
+  is_test       boolean     not null default false,  -- 테스트·QA 트래픽. 집계에서 항상 제외
+
+  constraint page_events_path_format
+    check (
+      char_length(path) between 1 and 200
+      and path ~ '^/[^[:space:]]*$'
+      and path !~ '[?#]'
+      and path = lower(path)
+    ),
+  constraint page_events_lang_allowed
+    check (lang in ('ko', 'en', 'zh-Hant')),
+  constraint page_events_referrer_host_format
+    check (
+      referrer_host is null
+      or (char_length(referrer_host) between 1 and 253
+          and referrer_host = lower(referrer_host)
+          and referrer_host !~ '[\s/?#:@]')
+    ),
+  constraint page_events_utm_source_format
+    check (
+      utm_source is null
+      or (char_length(utm_source) between 1 and 100
+          and utm_source = lower(utm_source)
+          and utm_source !~ '[[:space:]]')
+    ),
+  constraint page_events_utm_medium_format
+    check (
+      utm_medium is null
+      or (char_length(utm_medium) between 1 and 100
+          and utm_medium = lower(utm_medium)
+          and utm_medium !~ '[[:space:]]')
+    ),
+  constraint page_events_utm_campaign_format
+    check (
+      utm_campaign is null
+      or (char_length(utm_campaign) between 1 and 100
+          and utm_campaign = lower(utm_campaign)
+          and utm_campaign !~ '[[:space:]]')
+    )
+);
+
+comment on table  public.page_events            is '[제안 122-A] 익명 페이지 조회 로그. 정규화 경로·유입 호스트·UTM 만 저장. 실제 적용 전 승인 필요.';
+comment on column public.page_events.path          is '정규화 경로(소문자 · 쿼리·해시 없음). 예: /ko/guides/silver-palace-boss-combat-guide/';
+comment on column public.page_events.referrer_host is '유입 호스트만. null 이면 직접 유입(direct). 운영 도메인 호스트는 internal 로 정규화.';
+comment on column public.page_events.is_test       is '테스트 트래픽 여부. true 는 모든 집계에서 제외.';
+
+create index if not exists page_events_created_idx
+  on public.page_events (created_at);
+create index if not exists page_events_browser_created_idx
+  on public.page_events (browser_id, created_at);
+create index if not exists page_events_path_created_idx
+  on public.page_events (path, created_at);
+
+-- ----------------------------------------------------------------------------
+-- page_events RLS — search_events 와 같은 기본 거부(default deny)
+--   * anon / authenticated: 테이블·시퀀스 권한 회수 + RESTRICTIVE deny 정책(using/with check false).
+--   * INSERT 는 service_role 전용(수집 Edge Function). append-only 라 update/delete 권한은 주지 않는다.
+-- ----------------------------------------------------------------------------
+alter table public.page_events enable row level security;
+revoke all on table public.page_events from anon, authenticated;
+revoke all on sequence public.page_events_id_seq from anon, authenticated;
+grant select, insert on table public.page_events to service_role;
+grant usage, select on sequence public.page_events_id_seq to service_role;
+
+drop policy if exists page_events_deny_public on public.page_events;
+create policy page_events_deny_public
+  on public.page_events
   as restrictive
   for all
   to anon, authenticated
