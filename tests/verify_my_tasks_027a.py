@@ -241,7 +241,7 @@ def test_direct_hash() -> None:
 
 
 def test_coupon_scope_and_empty_states() -> None:
-    ctx = run_page(favs=[fav("silver-palace", "실버 팰리스")])
+    ctx = run_page(favs=[fav("genshin", "원신")])
     s0 = snap(ctx)
     allsum = json.loads(ctx.eval('JSON.stringify(window.NEXA_CODES.summarize({}, new Date()))'))
     check("쿠폰 기본: 전체 숫자", s0["codesCount"] == f"{allsum['eligible']} / {allsum['eligibleTotal']}", s0["codesCount"])
@@ -249,7 +249,7 @@ def test_coupon_scope_and_empty_states() -> None:
 
     fire_chip_click(ctx, "data-code-filter", "fav")
     s = snap(ctx)
-    scoped = json.loads(ctx.eval('JSON.stringify(window.NEXA_CODES.summarize({}, new Date(), ["silver"]))'))
+    scoped = json.loads(ctx.eval('JSON.stringify(window.NEXA_CODES.summarize({}, new Date(), ["genshin"]))'))
     check("쿠폰 ★: 상단 숫자 범위 일치", s["codesCount"] == f"{scoped['eligible']} / {scoped['eligibleTotal']}", s["codesCount"])
     check("쿠폰 ★: 요약 범위 분모", ("내 즐겨찾기" in s["codesSummary"]) and f"범위 분모 <b>{scoped['eligible']} / {scoped['eligibleTotal']}</b>" in s["codesSummary"], s["codesSummary"])
     check("쿠폰 ★: 전체 수치 별도 표기", f"전체 5게임 <b>{allsum['eligible']} / {allsum['eligibleTotal']}</b>" in s["codesSummary"] and "전체 5게임 기준(선택 범위 밖 포함)" in s["codesStateCounts"], s["codesSummary"])
@@ -263,14 +263,14 @@ def test_coupon_scope_and_empty_states() -> None:
     check("쿠폰 미지원: no-data 안내", s_arc["codesEmptyHidden"] is False and s_arc["codesEmptyKind"] == "no-data" and "아크 레이더스" in s_arc["codesEmpty"] and "리딤 코드 데이터가 없습니다" in s_arc["codesEmpty"], s_arc["codesEmpty"])
     check("쿠폰 미지원: 0 / 0 + 전체 별도", s_arc["codesCount"] == "0 / 0" and f"전체 5게임 <b>{allsum['eligible']} / {allsum['eligibleTotal']}</b>" in s_arc["codesSummary"], s_arc["codesCount"])
 
-    # 전부 완료(0건): 실버 팰리스 공식 확인 코드 모두 사용
-    ctx = run_page(favs=[fav("silver-palace", "실버 팰리스")])
+    # 전부 완료(0건): 원신 공식 확인 코드 모두 사용 (2026-12-24: 실버 팰리스 공식 코드 SILVERPALACE1214가 12-22 만료돼 제재 없음)
+    ctx = run_page(favs=[fav("genshin", "원신")])
     ids = json.loads(ctx.eval(r"""
     (function () {
       var C = window.NEXA_CODES, now = new Date(), out = [];
       for (var i = 0; i < C.active.length; i++) {
         var c = C.active[i];
-        if (c.g === "silver" && C.classifyCodeStatus(c, now) === "official_active") out.push(C.usedId(c));
+        if (c.g === "genshin" && C.classifyCodeStatus(c, now) === "official_active") out.push(C.usedId(c));
       }
       return JSON.stringify(out);
     })()

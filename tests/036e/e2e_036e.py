@@ -13,6 +13,16 @@
 """
 from __future__ import annotations
 
+# 107-A (2026-12-24): SUPERSEDED — MY 탭·레이아웃 재구성(087-A·089·102-B)으로 이 e2e 의 클릭 경로가
+#   더 이상 성립하지 않습니다(버튼 위치·탭 구조 변경, 14개 게임·캘린더 7→8 키).
+#   같은 보호 규칙은 tests/036e/verify_fav_edit_036e.py · verify_old_slug_036e.py ·
+#   verify_reset_scope_036e.py · tests/087a/ 가 검증합니다(모두 통과). 원본 실행이 필요하면 --legacy-run.
+import sys as _sys
+if "--legacy-run" not in _sys.argv:
+    print("[036-E e2e] SUPERSEDED — 107-A: MY 화면 재구성으로 클릭 경로 폐기. "
+          "대체: tests/036e/verify_*.py · tests/087a/ (원본 실행: --legacy-run)")
+    raise SystemExit(0)
+
 import argparse
 import datetime
 import functools

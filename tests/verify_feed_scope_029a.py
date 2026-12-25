@@ -44,7 +44,7 @@ except ImportError:  # pragma: no cover
     sys.exit("quickjs가 필요합니다: python3 -m pip install -r tests/requirements-dev.txt")
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-CAL_KEYS = ["genshin", "starrail", "wuwa", "silver", "pokemon", "tft", "ananta"]
+CAL_KEYS = ["genshin", "starrail", "wuwa", "silver", "pokemon", "tft", "lol", "ananta"]  # 2026-12-24: 캘린더 ORDER 에 lol 추가(8종)
 CAL_KEY = "nexa:cal:games"
 VIEW_KEY = "nexa:cal:view:v1"
 FAVS_KEY = "nexa:favs:v1"
@@ -55,6 +55,7 @@ FAV_SLUG = {
     "silver": "silver-palace",
     "pokemon": "pokemon",
     "tft": "tft",
+    "lol": "lol",
     "ananta": "ananta",
 }
 FAV_SLUGS = [FAV_SLUG[k] for k in CAL_KEYS]
@@ -332,16 +333,16 @@ def main() -> int:
     s = feed_summary(feed_ctx({}))
     ok((s["total"], s["favCount"], s["calCount"]) == (0, 0, 0), f"신규(저장 없음) 집계 오류: {s}")
 
-    # A-1. 즐겨찾기(nexa:favs:v1) 0~7개 각 상태 — 개수와 무관하게 그대로 N개
-    for n in range(8):
+    # A-1. 즐겨찾기(nexa:favs:v1) 0~8개 각 상태 — 개수와 무관하게 그대로 N개
+    for n in range(len(CAL_KEYS) + 1):
         favs = [{"slug": FAV_SLUGS[i]} for i in range(n)]
         s = feed_summary(feed_ctx({FAVS_KEY: json.dumps(favs)}))
         ok((s["total"], s["favCount"], s["calCount"], s["bothCount"]) == (n, n, 0, 0) and
            set(s["list"]) == set(FAV_SLUGS[:n]),
            f"즐겨찾기 {n}개 집계 오류: 기대 {n}, 실제 {s}")
 
-    # A-2. 예전 캘린더 저장값(nexa:cal:games) 전체 지도 0~7 true — 과반 휴리스틱 없이 N개 (명시 4개 포함)
-    for n in range(8):
+    # A-2. 예전 캘린더 저장값(nexa:cal:games) 전체 지도 0~8 true — 과반 휴리스틱 없이 N개 (명시 4개 포함)
+    for n in range(len(CAL_KEYS) + 1):
         ons = CAL_KEYS[:n]
         expect_slugs = [FAV_SLUG[k] for k in ons]
         s = feed_summary(feed_ctx({CAL_KEY: full_map(ons)}))
@@ -400,22 +401,22 @@ def main() -> int:
     ok(s["total"] == 0, f"손상된 저장값 무시 실패: {s}")
 
     # ================================================================ B. 캘린더 보기 필터 격리 (표시만 변경)
-    # B-1. 새 방문: 7개 체크, 아무것도 저장하지 않음
+    # B-1. 새 방문: 8개 체크, 아무것도 저장하지 않음
     ctx = cal_ctx({})
     ok(set(json.loads(ctx.eval("JSON.stringify(__calChecked())"))) == set(CAL_KEYS),
-       "신규 캘린더: 7개 게임이 모두 체크되지 않음")
+       "신규 캘린더: 8개 게임이 모두 체크되지 않음")
     ok(raw_of(ctx, VIEW_KEY) is None and raw_of(ctx, CAL_KEY) is None and raw_of(ctx, FAVS_KEY) is None,
        "신규 캘린더: 열기만 했는데 저장값을 씀")
 
-    # B-2. 0~7개 모든 조합(128상태, Gray 경로로 한 번에 한 게임씩 토글)
+    # B-2. 0~8개 모든 조합(256상태, Gray 경로로 한 번에 한 게임씩 토글)
     #      → 보기 필터는 nexa:cal:view:v1 에만, nexa:cal:games·nexa:favs:v1 무변경, 피드 자동 추가 0
     def gray_seq(i: int) -> int:
-        return 127 ^ (i ^ (i >> 1))
+        return 255 ^ (i ^ (i >> 1))
 
     prev_mask = gray_seq(0)
-    ok(prev_mask == 127, "Gray 경로 시작 마스크 오류")
-    rep_snap: dict[int, tuple[int, dict[str, str]]] = {7: (127, cal_snapshot(ctx))}
-    for i in range(1, 128):
+    ok(prev_mask == 255, "Gray 경로 시작 마스크 오류")
+    rep_snap: dict[int, tuple[int, dict[str, str]]] = {8: (255, cal_snapshot(ctx))}
+    for i in range(1, 256):
         cur_mask = gray_seq(i)
         diff = prev_mask ^ cur_mask
         bit = diff.bit_length() - 1
@@ -434,8 +435,8 @@ def main() -> int:
         if cnt not in rep_snap:
             rep_snap[cnt] = (cur_mask, cal_snapshot(ctx))
         prev_mask = cur_mask
-    ok(set(rep_snap.keys()) == set(range(8)), f"0~7개 각 상태를 모두 방문하지 못함: {sorted(rep_snap.keys())}")
-    for cnt in range(8):
+    ok(set(rep_snap.keys()) == set(range(9)), f"0~8개 각 상태를 모두 방문하지 못함: {sorted(rep_snap.keys())}")
+    for cnt in range(9):
         mask, snap = rep_snap[cnt]
         fs = feed_summary(feed_ctx(snap))
         ok(fs["total"] == 0 and fs["calCount"] == 0,
@@ -463,8 +464,8 @@ def main() -> int:
        "과거 저장값 위에서 토글한 보기 상태 오류")
     ok(raw_of(ctx, FAVS_KEY) is None, "과거 저장값 로드·토글이 즐겨찾기를 씀")
     fs = feed_summary(feed_ctx(cal_snapshot(ctx)))
-    ok((fs["total"], fs["calCount"]) == (6, 6),
-       f"과거 전체 지도 6 true 가 피드에서 개수 무관하게 유지되지 않음: {fs}")
+    ok((fs["total"], fs["calCount"]) == (len(CAL_KEYS) - 1, len(CAL_KEYS) - 1),
+       f"과거 전체 지도 true 가 피드에서 개수 무관하게 유지되지 않음: {fs}")
     # 과거 저장값 4 true — 명시 4개로 정상 반영 + 필터 토글에 무영향
     legacy4 = full_map(CAL_KEYS[:4])
     ctx = cal_ctx({CAL_KEY: legacy4})
@@ -545,14 +546,14 @@ def main() -> int:
     fs = feed_summary(feed_ctx(cal_snapshot(ctx)))
     ok((fs["total"], fs["favCount"]) == (5, 5), f"중복 병합 뒤 피드 집계 오류: {fs}")
 
-    # C-3. 7개 체크 그대로 명시 추가 → 7개, 피드 7개
+    # C-3. 8개 체크 그대로 명시 추가 → 8개, 피드 8개
     ctx = cal_ctx({})
     ctx.eval("window.addCheckedToFavs()")
     fl = favs_list(ctx)
-    ok(isinstance(fl, list) and len(fl) == 7 and [x.get("slug") for x in fl] == FAV_SLUGS,
-       f"7개 명시 추가 오류: {fl}")
+    ok(isinstance(fl, list) and len(fl) == len(FAV_SLUGS) and [x.get("slug") for x in fl] == FAV_SLUGS,
+       f"8개 명시 추가 오류: {fl}")
     fs = feed_summary(feed_ctx(cal_snapshot(ctx)))
-    ok((fs["total"], fs["favCount"]) == (7, 7), f"7개 명시 추가 후 피드 집계 오류: {fs}")
+    ok((fs["total"], fs["favCount"]) == (len(FAV_SLUGS), len(FAV_SLUGS)), f"8개 명시 추가 후 피드 집계 오류: {fs}")
 
     # C-4. 0개 체크 상태에서 명시 추가 → 변경 없음
     ctx = cal_ctx({FAVS_KEY: json.dumps([{"slug": "lol"}])})
@@ -560,7 +561,7 @@ def main() -> int:
     before_raw = raw_of(ctx, FAVS_KEY)
     ctx.eval("window.addCheckedToFavs()")
     ok(raw_of(ctx, FAVS_KEY) == before_raw, "0개 체크 상태에서 명시 추가가 즐겨찾기를 바꿈")
-    ok("선택한 게임이 없습니다" in note_text(ctx), f"0개 체크 안내 문구 오류: {note_text(ctx)}")
+    ok("채울 게임을 먼저 체크하세요" in note_text(ctx), f"0개 체크 안내 문구 오류: {note_text(ctx)}")
 
     # C-5. 즐겨찾기 상한(12개) — 기존 유지, 초과분만 미추가
     base = [{"slug": s} for s in ["lol", "maplestory", "arc-raiders", "sts2", "gta-6",
@@ -591,18 +592,18 @@ def main() -> int:
        "보기 필터 새로고침 후 체크 상태 불일치")
     ok(raw_of(ctx2, FAVS_KEY) is None and raw_of(ctx2, CAL_KEY) is None, "보기 필터 재로드가 다른 저장값을 씀")
 
-    # D-2. 전체 보기(resetGames) → 보기 필터만 {}, 7개 체크, 즐겨찾기·과거 저장값·피드 무영향
+    # D-2. 전체 보기(resetGames) → 보기 필터만 {}, 8개 체크, 즐겨찾기·과거 저장값·피드 무영향
     favs_raw = json.dumps([{"slug": "genshin"}, {"slug": "starrail"}])
     ctx = cal_ctx({FAVS_KEY: favs_raw, CAL_KEY: legacy6})
     _cal_set(ctx, ["genshin", "starrail", "wuwa"])
     ctx.eval("window.resetGames()")
-    ok(set(json.loads(ctx.eval("JSON.stringify(__calChecked())"))) == set(CAL_KEYS), "전체 보기 후 7개 체크가 아님")
+    ok(set(json.loads(ctx.eval("JSON.stringify(__calChecked())"))) == set(CAL_KEYS), "전체 보기 후 8개 체크가 아님")
     ok(view_obj(ctx) == {}, f"전체 보기 보기 필터 저장값이 빈 객체가 아님: {view_obj(ctx)}")
     ok(raw_of(ctx, FAVS_KEY) == favs_raw, "전체 보기가 즐겨찾기를 바꿈")
     ok(raw_of(ctx, CAL_KEY) == legacy6, "전체 보기가 과거 저장값(nexa:cal:games)을 바꿈")
     fs = feed_summary(feed_ctx(cal_snapshot(ctx)))
-    ok((fs["total"], fs["favCount"], fs["calCount"], fs["bothCount"]) == (7, 2, 6, 1),
-       f"전체 보기 뒤 피드 집계 오류(즐겨찾기 2 + 과거 6, 중복 1 → 7): {fs}")
+    ok((fs["total"], fs["favCount"], fs["calCount"], fs["bothCount"]) == (len(CAL_KEYS), 2, len(CAL_KEYS) - 1, 1),
+       f"전체 보기 뒤 피드 집계 오류(즐겨찾기 2 + 과거 7, 중복 1 → 8): {fs}")
     ctx_re = cal_ctx(dict(cal_snapshot(ctx)))
     ok(set(json.loads(ctx_re.eval("JSON.stringify(__calChecked())"))) == set(CAL_KEYS),
        "전체 보기 새로고침 후 체크 상태 오류")
@@ -612,7 +613,7 @@ def main() -> int:
     _cal_set(ctx, ["tft", "ananta"])
     ok(ctx.eval('__calClickFilter("all")') is True, "캘린더: 전체 필터 칩 클릭 실패")
     ok(view_obj(ctx) == {}, f"전체 칩 클릭 보기 필터 저장값 오류: {view_obj(ctx)}")
-    ok(set(json.loads(ctx.eval("JSON.stringify(__calChecked())"))) == set(CAL_KEYS), "전체 칩 클릭 후 7개 체크가 아님")
+    ok(set(json.loads(ctx.eval("JSON.stringify(__calChecked())"))) == set(CAL_KEYS), "전체 칩 클릭 후 8개 체크가 아님")
     ok(raw_of(ctx, FAVS_KEY) == favs_raw and raw_of(ctx, CAL_KEY) is None, "전체 칩 클릭이 즐겨찾기/과거 키를 바꿈")
 
     # D-4. 명시 추가 후 전체 보기·새로고침 — 즐겨찾기는 유지, 보기 필터만 초기화
