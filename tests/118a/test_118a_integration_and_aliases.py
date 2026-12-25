@@ -33,6 +33,8 @@ LANGS = ("ko", "en", "zh-Hant")
 ACTIONS = {"alias", "index_expansion", "new_data", "new_guide", "reserved_guide", "blocked_guide"}
 STATUSES = {"proposed", "reserved", "blocked"}
 GAME_SPLIT = {"LoL 증바람": 8, "포켓몬 챔피언스": 6, "명조": 6}
+# PR #196(110-A) 병합으로 data/apps.json 에 이미 반영된 118-A 초안 항목(병합 전 source 에는 없었음)
+MERGED_ALREADY_PRESENT = {"zr-01-augment-jeweled-gauntlet", "zr-03-codes-10m1ntrnr"}
 
 
 def squish(value: str) -> str:
@@ -117,8 +119,12 @@ def test_alias_targets_exist_in_apps_json():
             assert anchor in hrefs, f"{a['id']}: 앵커 {anchor} 가 apps.{hub}.tools 에 없음 {sorted(h for h in hrefs if h)}"
         assert isinstance(target.get("apply_to"), str) and target["apply_to"].strip()
         # 별칭 토큰이 이미 같은 허브 키에 있는 것은 권장하지 않음(중복 제안 방지)
+        # 예외: PR #196(110-A 결합본) 병합으로 이미 색인된 2건 — 118-A는 source 단독 기준 초안이라 미존재였음
         existing = {squish(x) for x in (APPS[hub].get("aliases") or [])}
-        assert squish(a["alias"]["ko"]) not in existing, f"{a['id']}: 허브 별칭에 이미 존재"
+        if a["id"] in MERGED_ALREADY_PRESENT:
+            assert squish(a["alias"]["ko"]) in existing, f"{a['id']}: #196 반영이라는데 허브 별칭에 없음"
+        else:
+            assert squish(a["alias"]["ko"]) not in existing, f"{a['id']}: 허브 별칭에 이미 존재"
 
 
 def test_10m1ntrnr_keeps_unverified_label():

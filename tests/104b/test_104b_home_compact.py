@@ -10,7 +10,10 @@ for code, pinned, games in (("ko","내 고정 게임","게임"),("en","My pinned
     h = (ROOT/"dist"/code/"index.html").read_text(encoding="utf-8")
     secs = re.findall(r'class="nh-sec (nh-[a-z]+)"', h)
     check(f"{code} 4섹션 순서", secs == ["nh-pinned","nh-games","nh-tools","nh-guides"])
-    check(f"{code} 고정 섹션 최상단·기본 숨김", 'data-pinned-section hidden' in h and pinned in h)
+    # 117-B(PR #206) 이후 data-pinned-section 태그에 data-label-remove-aria 속성이 추가돼
+    # 'data-pinned-section hidden' 연속 문자열은 깨진다 — 태그 안에 두 속성/플래그가 모두 있는지로 판정
+    pinned_sec = re.search(r'<section[^>]*data-pinned-section[^>]*>', h)
+    check(f"{code} 고정 섹션 최상단·기본 숨김", bool(pinned_sec) and " hidden" in pinned_sec.group(0) and pinned in h)
     check(f"{code} 도구6·가이드4", h.count('class="nh-tool"')==6 and h.count('class="nh-guide"')==4)
     check(f"{code} 배지·타일 제거", all(x not in h for x in ("nh-cover-monogram","nh-soon","nh-tool--codes")))
     check(f"{code} 플랫폼 도구 4종 카드 없음", all(f'data-slug="{s}"' not in h for s in ("codes","calendar","my","feed")))

@@ -616,7 +616,7 @@ from terms where char_length(term_key) = 1;
   "game_version_values": ["1.0"],
   "categories": ["단서", "육성", "자물쇠", "전투"],
   "unique_slugs": 52,
-  "alias_len": [4, 14],
+  "alias_len": [4, 25],
   "steps_len": [3, 14],
   "likes_values": [0],
   "source_url_unique": 22,
@@ -631,7 +631,7 @@ from terms where char_length(term_key) = 1;
 <!-- 113A-SQL -->
 ```json
 {
-  "status": "미정의(repo 내 부재) · 113-A 제안",
+  "status": "113-A 시점 미정의(repo 내 부재) → 116-A(PR #204)에서 supabase/schema.sql·analytics.sql 제안 DDL 반영",
   "table": "search_events",
   "columns": ["id", "occurred_at", "session_id", "device_id", "term_key", "term_display", "event_name", "results", "lang", "page_path"],
   "pii_forbidden_columns": ["email", "phone", "name", "ip", "ip_address", "user_agent", "address"],
@@ -643,8 +643,8 @@ from terms where char_length(term_key) = 1;
   "session_anchor_ms": 1800000,
   "window_kst": ["2026-12-11T00:00:00+09:00", "2026-12-25T00:00:00+09:00"],
   "window_utc": ["2026-12-10T15:00:00Z", "2026-12-24T15:00:00Z"],
-  "repo_sql_files": 0,
-  "repo_supabase_refs": 0,
+  "repo_sql_files": 2,
+  "repo_supabase_refs": 1,
   "ga4_sends_raw_q": false
 }
 ```

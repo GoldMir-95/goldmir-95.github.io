@@ -238,8 +238,8 @@ else:
               all(e.get("lang") in ("ko", "en", "zh-Hant") for e in entries))
         check("dist search.json: title·keys·url 에 이메일 형태 PII 없음",
               not any(EMAIL_RE.search(f"{e.get('title', '')} {e.get('keys', '')} {e.get('url', '')}") for e in entries))
-        check("dist search.json: 운영팩 별칭 ㅅㅂㅍㄹㅅ·ㅈㅂㄹ·10M1NTRNR 은 아직 없음(110-A 범위)",
-              not any(tok in json.dumps(entries, ensure_ascii=False) for tok in ("ㅅㅂㅍㄹㅅ", "ㅈㅂㄹ", "10M1NTRNR")))
+        check("dist search.json: 운영팩 별칭 ㅅㅂㅍㄹㅅ·ㅈㅂㄹ·10M1NTRNR 이 110-A 로 반영됨",
+              all(tok in json.dumps(entries, ensure_ascii=False) for tok in ("ㅅㅂㅍㄹㅅ", "ㅈㅂㄹ", "10M1NTRNR")))
 
 # ================================================================== 8. 091·092 문서 대조
 d091 = (ROOT / "docs/091-measurement.md").read_text(encoding="utf-8")

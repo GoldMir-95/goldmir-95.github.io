@@ -342,7 +342,8 @@ setTimeout = function (fn) { fn(); return 1; }; clearTimeout = function () {};
         self.assertIn(ONE_LINE["ko"], html)
         self.assertIn("인기 도구", html)
         # 고정 CTA 3종 — 순서대로 codes → silver-palace → lol
-        self.assertEqual(html.count('class="quick-chip quick-chip--lg" href='), 3)
+        # 116-B(PR #205) 이후 0건 CTA 링크에 data-empty-cta 속성이 붙는다(동작 동일, 문자열 단정 갱신)
+        self.assertEqual(html.count('class="quick-chip quick-chip--lg" data-empty-cta='), 3)
         idx = [html.find(f'href="{href}"') for href in CTA_HREFS]
         self.assertTrue(all(i >= 0 for i in idx), f"고정 CTA 누락: {html}")
         self.assertEqual(idx, sorted(idx), "고정 CTA 순서가 codes → silver-palace → lol 이 아님")
@@ -362,7 +363,7 @@ setTimeout = function (fn) { fn(); return 1; }; clearTimeout = function () {};
         html = self._empty_html(False)
         self.assertIn("인기 도구", html)
         self.assertIn('href="/lol/#tab-mayhem"', html)
-        self.assertEqual(html.count('class="quick-chip quick-chip--lg" href='), 3)
+        self.assertEqual(html.count('class="quick-chip quick-chip--lg" data-empty-cta='), 3)
         self.assertNotIn("quick-empty-pii", html)
 
 

@@ -254,7 +254,9 @@ check("허브: 필수 6필드 필터",
 # ============================================================================ 4. Supabase/PostgreSQL 제안
 SQL_SNAP = json_block(DOC_TEXT, "<!-- 113A-SQL -->")
 check("문서 <!-- 113A-SQL --> JSON 파싱", isinstance(SQL_SNAP, dict))
-check("repo: *.sql 파일 0개", len(list(ROOT.rglob("*.sql"))) == 0)
+sql_files = sorted(str(p.relative_to(ROOT)) for p in ROOT.rglob("*.sql"))
+check("repo: *.sql 파일 2개(116-A PR #204 제안 DDL — supabase/schema.sql·analytics.sql)",
+      sql_files == ["supabase/analytics.sql", "supabase/schema.sql"], "files=%s" % sql_files)
 supa_refs = 0
 for rel in ("scripts", "site", "data"):
     for p in (ROOT / rel).rglob("*"):
@@ -268,7 +270,7 @@ for extra in ("config.json", "README.md", "ARCHITECTURE.md"):
     p = ROOT / extra
     if p.exists() and re.search(r"\bsupabase\b|\bpostgres(?:ql)?\b", p.read_text(encoding="utf-8", errors="ignore"), re.I):
         supa_refs += 1
-check("repo: supabase/postgres 참조 0건(미정의 — repo 내 부재)", supa_refs == 0, "refs=%d" % supa_refs)
+check("repo: supabase/postgres 참조 1건(116-A PR #204 scripts/search_pii_guard.py — 제안 DDL 반영)", supa_refs == 1, "refs=%d" % supa_refs)
 
 if isinstance(SQL_SNAP, dict):
     cols = SQL_SNAP.get("columns") or []
@@ -285,8 +287,8 @@ if isinstance(SQL_SNAP, dict):
           SQL_SNAP.get("rls_enabled") is True and SQL_SNAP.get("results_min_check") == -1
           and SQL_SNAP.get("exclude_results_lt_zero_from_metrics") is True)
     check("SQL: session anchor 1,800,000ms", SQL_SNAP.get("session_anchor_ms") == 1800000)
-    check("SQL: repo_sql_files 0 · repo_supabase_refs 0",
-          SQL_SNAP.get("repo_sql_files") == 0 and SQL_SNAP.get("repo_supabase_refs") == 0)
+    check("SQL: repo_sql_files 2 · repo_supabase_refs 1(116-A PR #204 반영)",
+          SQL_SNAP.get("repo_sql_files") == 2 and SQL_SNAP.get("repo_supabase_refs") == 1)
     check("SQL: GA4 raw q 미전송", SQL_SNAP.get("ga4_sends_raw_q") is False)
 
 # KST 반열린 창 경계 — 112-A 확정과 동일

@@ -351,7 +351,8 @@ setTimeout = function (fn) { fn(); return 1; }; clearTimeout = function () {};
         self.assertIn('href="/silver-palace/#tab-roster"', html)
         self.assertIn('href="/pokemon/#tab-type"', html)
         self.assertNotIn("/tft/#tab-items", html)  # 3개만
-        self.assertEqual(html.count('class="quick-chip quick-chip--lg" href='), 3)
+        # 116-B(PR #205) 이후 0건 CTA 링크에 data-empty-cta 속성이 붙는다(동작 동일, 문자열 단정 갱신)
+        self.assertEqual(html.count('class="quick-chip quick-chip--lg" data-empty-cta='), 3)
         self.assertIn('href="/ko/contact/"', html)
         self.assertIn("제보·문의하기", html)
 
