@@ -52,7 +52,7 @@ check("푸터 Opt-Out", 'data-component="FooterOptOutToggle"' in build and "Foot
 check("Opt-Out 토큰 CSS", ".nx-footer-optout" in chrome_css and "var(--nx-touch)" in chrome_css)
 
 # 가이드
-check("가이드 목차 sticky 칩", ".guide-toc" in style and "position: sticky; top: calc(var(--nx-header-h, 64px) + 8px)" in style)
+check("가이드 목차 sticky 칩", ".guide-toc" in style and "position:sticky;top:var(--nx-header-h,64px);z-index:28" in chrome_css)
 check("가이드 요약 박스", 'data-component="GuideSummary"' in build and ".guide-summary" in style)
 check("가이드 관련 도구 간격", 'data-component="RelatedTools"' in build and ".guide-tools { margin-top: 1.6rem; }" in style)
 
