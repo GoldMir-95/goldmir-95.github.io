@@ -1,5 +1,9 @@
 # HANDOFF.md — 다음 AI가 30초 안에 이어받는 문서
 
+## 2026-12-25 · 119-B UI/UX·도구 고도화 (Draft PR · 병합·배포 안 함)
+
+기준 `95b1014f`. 도구 상단 빠른 이동 칩·data-component 경계·reduced-motion·모바일 즐겨찾기 44px. 상세 `docs/119b-ui-ux-tools.md`. 실브라우저 미검증.
+
 ## 2026-12-24 · 104-B 홈 4섹션 압축 (Draft PR · 병합·배포 안 함)
 
 기준 `884dcb4f`(최신 source). 브랜치 `feat/104b-home-compact`.

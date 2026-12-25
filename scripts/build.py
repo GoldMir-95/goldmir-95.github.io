@@ -6197,7 +6197,7 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
         if related:
             items = "".join(f'<li><a href="{esc(t["url"])}">{esc(t["title"])}</a></li>' for t in related)
             related_html = (
-                f'<section class="nx-card" data-tool-related="1">'
+                f'<section class="nx-card" id="tool-related" data-tool-related="1" data-component="ToolRelated">'
                 f'<div class="nx-ch"><h2>{esc(self.P.get("toolpage.related", lang))}</h2></div>'
                 f'<div class="nx-cb"><ul class="nx-linklist">{items}</ul></div></section>')
         links = "".join(
@@ -6212,7 +6212,7 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
         guide_items += (f'<li><a href="{esc(self.static_url(lang, "guides"))}">'
                         f'{esc(self.P.get("toolpage.guides_all", lang))} →</a></li>')
         guides_html = (
-            f'<section class="nx-card" data-tool-guides="1">'
+            f'<section class="nx-card" id="tool-guides" data-tool-guides="1" data-component="ToolGuides">'
             f'<div class="nx-ch"><h2>{esc(self.P.get("toolpage.guides", lang))}</h2></div>'
             f'<div class="nx-cb"><ul class="nx-linklist">{guide_items}</ul></div></section>')
         # 094-B: content 가 있으면 이 페이지에서 계산이 끝나고, 허브 링크는 아래 보조 동선입니다.
@@ -6220,7 +6220,7 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
         if content_html:
             head_extra = ""
             hub_cta = f"""
-  <section class="nx-card" data-tool-hub-cta="1">
+  <section class="nx-card" data-tool-hub-cta="1" data-component="ToolHubCta">
     <div class="nx-cb">
       <p><a class="nx-chip" href="{esc(anchor_href)}">{esc(self.P.get("toolpage.open", lang))} →</a></p>
       <p><a href="{esc(hub_href)}">{esc(self.P.get("toolpage.back", lang))}</a></p>
@@ -6248,6 +6248,11 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
       <h1>{esc(tool["title"])}</h1>
       <p class="nx-lede">{esc(tool["lede"])}</p>{head_extra}
       <p class="nx-note">{esc(self.P.get("toolpage.updated", lang))} <time datetime="{esc(tool["updated"])}">{esc(tool["updated"])}</time></p>
+      <nav class="tc-quicknav" data-component="ToolQuickNav" aria-label="{esc(hub_label)}">
+        <a href="{esc(hub_href)}">{esc(hub_label)} →</a>
+        <a href="#tool-guides">{esc(self.P.get("toolpage.guides", lang))} →</a>
+        <a href="{esc(anchor_href)}">{esc(self.P.get("toolpage.open", lang))} →</a>
+      </nav>
     </div>
   </section>
   {content_html}
