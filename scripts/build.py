@@ -2795,7 +2795,7 @@ class Site:
   <a href="#tools">{esc(self.P.get('hub.home.tools_title', lang))}</a>
   <a href="#guides">{esc(self.P.get('hub.home.guides_title', lang))}</a>
 </nav>
-<section class="nh-sec nh-pinned" id="my-games" data-pinned-section hidden>
+<section class="nh-sec nh-pinned" id="my-games" data-pinned-section data-label-remove-aria="{esc(self.P.get('hub.fav.remove_label', lang))}" hidden>
   <div class="nh-wrap">
     <div class="nh-sec-head">
       <h2>{esc(self.P.get('hub.home.pinned_title', lang))}</h2>
