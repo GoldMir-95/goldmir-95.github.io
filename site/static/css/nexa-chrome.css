@@ -1926,3 +1926,11 @@ body[data-page] .search-overlay .quick-result.is-active .quick-result-arrow {
 .nx-footer-optout[aria-pressed="true"] { color: var(--nx-warn); border-color: color-mix(in srgb, var(--nx-warn) 45%, transparent); background: var(--nx-warn-soft); }
 .nx-footer-optout:focus-visible { outline: var(--nx-focus-ring); outline-offset: 2px; }
 .nx-footer-optout-row { margin: var(--nx-space-3) 0 0; }
+
+/* 123~125-B 마감: 복사 라이브 리전(시각 숨김) + ARC 허브 터치·가독성 + 전역 디자인 미세 통일 */
+.nx-copy-live { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+html[data-nxs-game="arc-raiders"] :where(button, [role="button"], summary) { min-height: var(--nx-touch); }
+html[data-nxs-game="arc-raiders"] :where(.nx-tab, .nx-chip) { min-height: var(--nx-touch); }
+@media (max-width: 480px) {
+  html[data-nxs-game="arc-raiders"] :where(button, [role="button"]) { touch-action: manipulation; }
+}

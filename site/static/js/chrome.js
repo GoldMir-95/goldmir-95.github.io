@@ -893,8 +893,25 @@
         }
         return null;
       };
+      /* 124-B 복사 토스트 UX 통일: 시각 피드백과 같은 문구를 단일 라이브 리전으로 안내 */
+      var copyLive = null;
+      var announceCopied = function () {
+        try {
+          if (!copyLive) {
+            copyLive = document.createElement("div");
+            copyLive.className = "nx-copy-live";
+            copyLive.setAttribute("role", "status");
+            copyLive.setAttribute("aria-live", "polite");
+            copyLive.setAttribute("data-component", "CopyToast");
+            document.body.appendChild(copyLive);
+          }
+          copyLive.textContent = "";
+          window.setTimeout(function () { copyLive.textContent = "✓ 복사됨"; }, 30);
+        } catch (error) {}
+      };
       var flashCopied = function (el, label) {
         if (!el || !el.classList) return;
+        announceCopied();
         if (label && label._nxCopyOrig === undefined) label._nxCopyOrig = label.textContent;
         el.classList.add("is-copied");
         if (label) label.textContent = "✓ 복사됨";

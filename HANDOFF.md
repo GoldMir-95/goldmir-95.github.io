@@ -1,5 +1,11 @@
 # HANDOFF.md — 다음 AI가 30초 안에 이어받는 문서
 
+## 2026-12-26 · 123~125-B 백로그 델타 (Draft PR #228 누적 · 병합·배포 안 함)
+
+기준 `source` 95b1014f, 브랜치 `feat/122b-detail-finish`(122-B PR #228). 승인 카드 최소화를 위해 별도 PR 없이 누적.
+- ARC 허브 44px 터치, 복사 `CopyToast` aria-live 통일, og/twitter 메타 확인, tests/123_125b 3건.
+- 실브라우저 360/390/1280 미검증. 병합·배포 금지(별도 승인).
+
 ## 2026-12-24 · 104-B 홈 4섹션 압축 (Draft PR · 병합·배포 안 함)
 
 기준 `884dcb4f`(최신 source). 브랜치 `feat/104b-home-compact`.
