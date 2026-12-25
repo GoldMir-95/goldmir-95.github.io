@@ -1335,7 +1335,7 @@
 {"n":"Tempest","cls":"돌격소총","ammo":"medium","rar":"Epic","mode":"완전자동","dmg":"10","rpm":"550","mag":"25","head":"15","range":55.9,"pvp":"S","pve":"B","slots":["Muzzle","Underbarrel","Medium Magazine"],"note":"반동이 억제된 25발 완전자동. PvP 중거리 교전의 기준점입니다.","one":"반동 억제된 25발 완전자동, PvP 중거리 교전의 기준점"},
 {"n":"Bettina","cls":"돌격소총","ammo":"heavy","rar":"Epic","mode":"완전자동","dmg":"16","rpm":"273","mag":"22","head":"32","range":51.3,"pvp":"A","pve":"S","slots":["Muzzle","Underbarrel","Stock"],"note":"중량탄 AR. 레이더와 장갑 ARC를 한 총으로 상대하려는 판에 가장 무난합니다(1.29.0에서 피해 14→16 상향).","one":"레이더와 장갑 ARC를 한 총으로 상대하는 중량탄 AR"},
 {"n":"Ferro","cls":"전투소총","ammo":"heavy","rar":"Common","mode":"브레이크액션","dmg":"40","rpm":"20","mag":"1","head":"100","range":53.1,"pvp":"A","pve":"A","slots":["Muzzle","Underbarrel","Stock"],"note":"블루프린트 없이 만드는 중량탄 단발. 장갑 관통이 되면서 잃어도 거의 손해가 없는 가성비의 기준입니다.","one":"블루프린트 없이 만드는 중량탄 단발, 장갑 관통 가성비 기준"},
-{"n":"Stiletto","cls":"전투소총","ammo":"light","rar":"Uncommon","mode":"반자동","dmg":"19","rpm":"175","mag":"10","head":"34.2","range":null,"pvp":"B","pve":"C","slots":["Muzzle","Underbarrel","Stock"],"note":"Frozen Trail(2.0)에서 추가된 경량 반자동 전투소총. 10발·경량탄이라 장갑 상대보다 레이더 견제용에 가깝습니다.","one":"경량 반자동 전투소총, 장갑보다 레이더 견제용"},
+{"n":"Stiletto","cls":"전투소총","ammo":"light","rar":"Uncommon","mode":"반자동","dmg":"19","rpm":"175","mag":"10","head":"34.2","range":51.8,"pvp":"B","pve":"C","slots":["Muzzle","Underbarrel","Stock"],"note":"Frozen Trail(2.0)에서 추가된 경량 반자동 전투소총. 10발·경량탄이라 장갑 상대보다 레이더 견제용에 가깝습니다.","one":"경량 반자동 전투소총, 장갑보다 레이더 견제용"},
 {"n":"Renegade","cls":"전투소총","ammo":"medium","rar":"Rare","mode":"레버액션","dmg":"35","rpm":"45","mag":"8","head":"78.75","range":68.8,"pvp":"S","pve":"A","slots":["Muzzle","Medium Magazine","Stock"],"note":"장거리 레버액션. 헤드 배수가 커서 조준만 되면 저격총을 대체합니다.","one":"헤드 배수가 커서 조준만 되면 저격총을 대체하는 레버액션"},
 {"n":"Aphelion","cls":"전투소총","ammo":"energy","rar":"Legendary","mode":"2점사","dmg":"25","rpm":"170","mag":"10","head":"50","range":76,"pvp":"B","pve":"A","slots":["Underbarrel","Stock"],"note":"에너지 2점사. 탄이 도탄해 벽 너머 견제가 되지만 근접 교전에서는 손해를 봅니다.","one":"탄이 도탄해 벽 너머 견제가 되는 에너지 2점사"},
 {"n":"Stitcher","cls":"SMG","ammo":"light","rar":"Common","mode":"완전자동","dmg":"6.5","rpm":"680","mag":"20","head":"11.375","range":42.1,"pvp":"A","pve":"C","slots":["Muzzle","Underbarrel","Light Magazine","Stock"],"note":"프리 로드아웃의 주력 SMG. 실내 교전과 보조무기로 여전히 1티어입니다.","one":"실내 교전과 보조무기로 여전히 1티어인 프리 로드아웃 SMG"},
@@ -1492,7 +1492,7 @@
     return '<span class="stat-bar" aria-hidden="true"><i style="width:' + pct + '%"></i></span>';
   }
   function rangeText(w) {
-    /* M1-C: 사거리 수치가 없는 무기(Stiletto·Dolabra)는 구간을 추정하지 않고 결측을 명시 */
+    /* M1-C: 사거리 수치가 없는 무기(Dolabra — 힙 20m·ADS 100m 이중 모드)는 구간을 추정하지 않고 결측을 명시 */
     if (w.range == null) return '<span class="stat-na">— 수치 없음</span>';
     return w.range + 'm';
   }
