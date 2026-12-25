@@ -255,8 +255,8 @@ check("허브: 필수 6필드 필터",
 SQL_SNAP = json_block(DOC_TEXT, "<!-- 113A-SQL -->")
 check("문서 <!-- 113A-SQL --> JSON 파싱", isinstance(SQL_SNAP, dict))
 sql_files = sorted(str(p.relative_to(ROOT)) for p in ROOT.rglob("*.sql"))
-check("repo: *.sql 파일 2개(116-A PR #204 제안 DDL — supabase/schema.sql·analytics.sql)",
-      sql_files == ["supabase/analytics.sql", "supabase/schema.sql"], "files=%s" % sql_files)
+check("repo: *.sql 파일 3개(116-A 제안 DDL + 122-A 5종 리포트 — supabase/schema.sql·analytics.sql·analytics_reports_5.sql)",
+      sql_files == ["supabase/analytics.sql", "supabase/analytics_reports_5.sql", "supabase/schema.sql"], "files=%s" % sql_files)
 supa_refs = 0
 for rel in ("scripts", "site", "data"):
     for p in (ROOT / rel).rglob("*"):
@@ -381,7 +381,7 @@ computed_migration = {
     "sitemap_hreflang": None,
     "feed_items": None,
     "localstorage_key_literals": len(ls_keys),
-    "merged_i18n_strings": 739,
+    "merged_i18n_strings": 741,   # 12-26 릴리스: PR #228 footer.analytics_on/off 2키
     "merged_search_build_id": "b3cd426ae4",
     "merged_localstorage_key_literals": 79,
     "gap_ids": ["N%d" % i for i in range(1, 19)],
@@ -436,9 +436,9 @@ check("저장소: 허브 14 · 도구 15(published 15) · 가이드 28 · 게임
       len(hubs) == 14 and len(tp.get("tools") or []) == 15 and computed_migration["tool_pages_published"] == 15
       and len(guides) == 28 and computed_migration["registry_games"] == ["ananta", "palworld-mobile", "dednet", "gta-6"]
       and gd_games == ["silver-palace"])
-check("저장소: i18n 3언어(ko/en/zh-Hant) · 기본 en · 739키(결합본, 114-B 갱신)",
+check("저장소: i18n 3언어(ko/en/zh-Hant) · 기본 en · 741키(12-26 릴리스: PR #228 +2키)",
       computed_migration["i18n_languages"] == ["ko", "en", "zh-Hant"]
-      and computed_migration["i18n_default"] == "en" and computed_migration["i18n_strings"] == 739)
+      and computed_migration["i18n_default"] == "en" and computed_migration["i18n_strings"] == 741)
 check("저장소: localStorage 키 리터럴 79(결합본, 114-B 갱신)", len(ls_keys) == 79, str(len(ls_keys)))
 check("저장소: 네트워크 fetch 는 검색 색인 1개뿐",
       sum(len(re.findall(r"\bfetch\s*\(", p.read_text(encoding="utf-8", errors="ignore")))

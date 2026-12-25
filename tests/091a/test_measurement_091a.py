@@ -244,7 +244,8 @@ robots = DIST / "robots.txt"
 robots_txt = robots.read_text(encoding="utf-8") if robots.exists() else ""
 ROBOTS_CASES.append(("robots.txt 존재 · User-agent: * · Allow: /", robots.exists()
                      and "User-agent: *" in robots_txt and "Allow: /" in robots_txt))
-ROBOTS_CASES.append(("robots.txt: Disallow: / 없음", "Disallow: /" not in robots_txt))
+ROBOTS_CASES.append(("robots.txt: 전체 차단 Disallow: / 없음(/api/ 만 허용)",
+                     re.search(r"(?m)^Disallow:\s*/(?!api/)", robots_txt) is None))
 ROBOTS_CASES.append((f"robots.txt: Sitemap: {ORIGIN}/sitemap.xml",
                      f"Sitemap: {ORIGIN}/sitemap.xml" in robots_txt))
 for name, cond in ROBOTS_CASES:

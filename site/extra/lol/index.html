@@ -1498,6 +1498,26 @@
     html[data-nxs-game="lol"] .filter-bar .filter-count { grid-column: 1; min-width: 0; align-self: center; }
     html[data-nxs-game="lol"] .filter-bar .filter-reset { grid-column: 2; justify-self: end; margin-left: 0; }
   }
+
+  /* 122-B 증바람 3택 모바일 1화면 압축 + 밸런스 보정 배지 위계 */
+  .mod{border:1px solid transparent;white-space:nowrap}
+  .mod.neg{border-color:color-mix(in srgb,var(--red) 55%,transparent);font-weight:900}
+  .mod.pos{border-color:color-mix(in srgb,var(--teal) 35%,transparent)}
+  .mod.zero{opacity:.72;font-weight:600}
+  @media (max-width:620px){
+    .cmp-card .card-head{padding:8px 10px;gap:6px}
+    .cmp-top{padding:8px 10px;gap:6px}
+    .cmp-help{font-size:11.5px;line-height:1.45}
+    .slots{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:8px 10px}
+    .slot{padding:7px 7px;min-width:0}
+    .slot-top span{font-size:11.5px}
+    .slot select{min-height:44px;font-size:12px;margin:5px 0}
+    .slot-why{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+    .slot-when,.slot-ref{display:none}
+    .slot-score{font-size:11.5px}
+    .best{margin:0 10px 10px}
+  }
+  @media (max-width:390px){ .slots{gap:5px;padding-inline:8px} .slot{padding-inline:6px} }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -1671,7 +1691,7 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
         <div class="d068-flow" id="d068-flow" aria-live="polite"></div>
       </div>
 
-      <div class="card cmp-card" data-099b-sec="pick">
+      <div class="card cmp-card" data-099b-sec="pick" data-component="LolAugmentCompare">
         <div class="card-head">
           <h2>10초 증강 3택 비교기</h2>
           <span class="hint hide-sm">게임에 뜬 3개를 그대로 넣으세요</span>
@@ -1693,7 +1713,7 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
           <span><b id="cmp-rec-name"></b> 추천 증강은 도감에서 하이라이트로 볼 수 있습니다(편집 추천).</span>
           <button type="button" class="btn btn-mini" onclick="gotoAugRec()">추천 증강 도감에서 보기</button>
         </div>
-        <div class="slots" id="slots"></div>
+        <div class="slots" id="slots" data-component="AugmentSlots"></div>
 
         <div class="best" id="best" tabindex="-1" hidden>
           <div class="best-head">
@@ -1707,8 +1727,8 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
           <p class="cmp-rank" id="best-ranklist" hidden></p>
           <div class="cmp-share" data-067e="share">
             <input id="cmp-share-url" type="text" readonly aria-label="비교 결과 공유 링크" value="">
-            <button type="button" class="btn btn-mini" onclick="copyCompareLink()">결과 링크 복사</button>
-            <button type="button" class="btn btn-mini" onclick="copyCompareSummary()">결과 요약 복사</button>
+            <button type="button" class="btn btn-mini" data-component="CopyButton" onclick="copyCompareLink()">결과 링크 복사</button>
+            <button type="button" class="btn btn-mini" data-component="CopyButton" onclick="copyCompareSummary()">결과 요약 복사</button>
             <button type="button" class="btn btn-mini" onclick="shareCompare()">공유하기</button>
             <button type="button" class="btn btn-mini" id="cmp-build-btn" onclick="openPickBuild(this)" hidden>추천 빌드 보기</button>
             <span class="share-note" id="cmp-share-note" role="status" aria-live="polite"></span>
@@ -2200,7 +2220,7 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
       <div class="report-actions">
         <a class="btn btn-gold" id="report-mail" href="mailto:goldmir100@gmail.com">메일로 보내기</a>
         <button type="button" class="btn" onclick="copyReport()">내용 복사</button>
-        <a class="btn" id="report-github" href="https://github.com/GoldMir-95/Partner/issues/new" target="_blank" rel="noopener">GitHub 이슈</a>
+        <a class="btn" id="report-github" href="https://github.com/GoldMir-95/goldmir-95.github.io/issues/new" target="_blank" rel="noopener">GitHub 이슈</a>
       </div>
       <p class="report-note" id="report-status" role="status" aria-live="polite">메일 앱이 열리지 않으면 ‘내용 복사’로 본문을 복사해 <a href="{{BASE}}/ko/contact/">문의 페이지</a>나 GitHub 이슈에 붙여넣어 주세요.</p>
     </div>
@@ -2217,7 +2237,7 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
   var PATCH = META.patch || '26.24';
   var DATA_DATE = META.date || '2026-12-15';
   var REPORT_MAIL = 'goldmir100@gmail.com';
-  var REPORT_ISSUE = 'https://github.com/GoldMir-95/Partner/issues/new';
+  var REPORT_ISSUE = 'https://github.com/GoldMir-95/goldmir-95.github.io/issues/new';
   var CHO = ["ㄱ","ㄲ","ㄴ","ㄷ","ㄸ","ㄹ","ㅁ","ㅂ","ㅃ","ㅅ","ㅆ","ㅇ","ㅈ","ㅉ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"];
   var TABS = ['mayhem', 'solo', 'roster', 'augments', 'lck', 'guide']; /* 074-A 표시 순서: 증바람/협곡/전체 챔피언/증강 도감/LCK/초보 가이드 (해시 id는 기존 유지) */
   var TIER_FILTERS = ['전체', 'S+', 'S', 'A'];
@@ -3301,7 +3321,7 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
         + '<span class="nm"><strong>' + esc(c.name) + '</strong><small><span class="role-tag">' + esc(c.role) + '</span> 증강 ' + Object.keys(c.augScores || {}).length + '종 평가</small></span>'
         + '<span class="tier ' + (c.tier === 'S+' ? 'splus' : c.tier.toLowerCase()) + '" title="에디터 추천 티어">' + esc(c.tier) + '</span>'
         + '<span class="wr"><b>' + (sc == null ? '—' : sc + '점') + '</b><span class="bar is-teal" title="100점 만점 기준"><i style="width:' + (sc == null ? 0 : Math.min(100, Math.max(0, sc))) + '%"></i></span></span>'
-        + '<span class="mods">' + modChips(c.mod) + '</span>'
+        + '<span class="mods" data-component="BalanceBadges">' + modChips(c.mod) + '</span>'
         + '<span class="augcell"><span class="aug-tag">' + esc(c.bestAug) + '</span>'
         + (scoreOf(c, c.bestAug) == null ? '' : '<span class="aug-score">' + scoreOf(c, c.bestAug) + '점</span>') + '</span>'
         + '<span class="row-chev" aria-hidden="true">›</span>'

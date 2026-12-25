@@ -128,7 +128,7 @@ check("PJ2KEBRAYSRM 12-29~30 추적기 차이 메모", "12-30" in pj.get("note",
 
 keys = [(r["g"], r["code"]) for r in ACTIVE + EXPIRED]
 check("활성·만료 코드 중복 없음", len(keys) == len(set(keys)))
-check("활성 38건 · 만료 37건", len(ACTIVE) == 38 and len(EXPIRED) == 37, f"{len(ACTIVE)}/{len(EXPIRED)}")
+check("활성 40건 · 만료 37건", len(ACTIVE) == 40 and len(EXPIRED) == 37, f"{len(ACTIVE)}/{len(EXPIRED)}")
 check("활성 official 15건(원신 8 · 명조 1 · 스타레일 6 · 포켓몬 0 — 101-A STARRAILZZZERO 추가)",
       sum(1 for r in ACTIVE if r.get("s") == "official") == 15,
       str([(r["g"], r["code"]) for r in ACTIVE if r.get("s") == "official"]))
@@ -152,7 +152,7 @@ summary = json.loads(ctx.eval("""(function () {
   var s = NEXA_CODES.summarize({}, now);
   return JSON.stringify({ active: s.active, eligible: s.eligible, soon: s.soon, urgent: s.urgent });
 })()"""))
-check("12-23 20:30 KST 집계 active 38", summary["active"] == 38, str(summary))
+check("12-23 20:30 KST 집계 active 40", summary["active"] == 40, str(summary))
 check("12-23 20:30 KST 공식 확인 미사용 eligible 15", summary["eligible"] == 15, str(summary))
 check("12-23 20:30 KST soon 1(PJ2KEBRAYSRM)", summary["soon"] == 1, str(summary))
 

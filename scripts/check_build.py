@@ -2063,6 +2063,7 @@ def main() -> int:
     check_brand_and_locale(site)
     check_data(site)
     check_game_data(site)
+    check_build_i18n_keys()
 
     print(f"[check] 콘텐츠 페이지 {len(pages)}개 · HTML {len(list(DIST.rglob('*.html')))}개 · "
           f"오류 {len(errors)} · 경고 {len(warnings)}")
@@ -2073,5 +2074,35 @@ def main() -> int:
     return 0 if not errors and not warnings else 1
 
 
+def check_build_i18n_keys() -> None:
+    """119-C: scripts/build.py 가 참조하는 리터럴 공용 i18n 키가 data/i18n.json(3언어)에 모두 있는지 검사."""
+    i18n_path = ROOT / "data" / "i18n.json"
+    build_path = ROOT / "scripts" / "build.py"
+    try:
+        strings = json.loads(i18n_path.read_text(encoding="utf-8")).get("strings") or {}
+        src = build_path.read_text(encoding="utf-8")
+    except (OSError, json.JSONDecodeError) as exc:
+        errors.append(f"i18n 키 정합성 검사 실패: {exc}")
+        return
+    keys: set[str] = set()
+    for pat in (
+        r'\.P\.get\(\s*["\']([a-z0-9_.-]+)["\']',
+        r'\(\s*["\'](search\.empty_cta\.[a-z0-9_.-]+)["\']',
+    ):
+        for k in re.findall(pat, src):
+            if not k.endswith("."):
+                keys.add(k)
+    missing = sorted(k for k in keys if k not in strings)
+    if missing:
+        errors.append(f"scripts/build.py 참조 i18n 키 누락({len(missing)}건): {', '.join(missing[:10])} (119-C)")
+    for k in sorted(keys & set(strings)):
+        entry = strings[k] if isinstance(strings[k], dict) else {}
+        for lang in ("ko", "en", "zh-Hant"):
+            if not str(entry.get(lang, "")).strip():
+                errors.append(f"data/i18n.json 키 {k!r} 언어 {lang} 값 비어 있음 (119-C)")
+
+
 if __name__ == "__main__":
     raise SystemExit(main())
+
+

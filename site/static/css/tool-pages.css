@@ -219,3 +219,23 @@
 .tc-recent a { max-width: 100%; box-sizing: border-box; overflow-wrap: anywhere; }
 .tc-recent-label { flex: 0 0 auto; }
 .tc-share-bar .tc-btn { min-width: 44px; max-width: 100%; overflow-wrap: anywhere; }
+
+/* 119-B: 도구 상단 빠른 이동(허브·가이드·허브 도구) 44px·대비·포커스 */
+.tc-quicknav { display: flex; flex-wrap: wrap; gap: .45em; margin-top: .7em; }
+.tc-quicknav a {
+  display: inline-flex; align-items: center; min-height: 44px; padding: .4em .85em;
+  border: 1px solid var(--border, #ccc); border-radius: 999px; color: inherit;
+  text-decoration: none; font-weight: 600; background: var(--surface, #fff);
+  max-width: 100%; box-sizing: border-box; overflow-wrap: anywhere;
+}
+.tc-quicknav a:focus-visible { outline: 2px solid var(--accent, #2563eb); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .tc-pick, .tc-btn, .tc-quicknav a, .tc-jump a, .tc-recent a { transition: none; }
+}
+
+/* 120-B: 결과 요약·복사 버튼 첫 화면 위계 */
+.tc-result { padding: 1em 1.1em; }
+.tc-answer { font-size: 1.18em; }
+.tc-share-bar .tc-btn { min-height: 44px; padding: .55em 1.05em; font-weight: 700; }
+.tc-recent a, .tc-jump a { min-height: 44px; }
+@media (prefers-reduced-motion: reduce) { .tc * { transition: none !important; animation: none !important; } }

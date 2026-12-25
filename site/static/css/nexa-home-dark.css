@@ -1051,7 +1051,7 @@ body[data-page="hub"] .nh-thumb::after { display: none; }
   }
   .nh-guide { grid-template-columns: auto minmax(0, 1fr); }
   .nh-guide-date { grid-column: 2; }
-  .nh-card .game-fav { width: 40px; height: 40px; min-width: 40px; min-height: 40px; }
+  .nh-card .game-fav { width: 44px; height: 44px; min-width: 44px; min-height: 44px; } /* 119-B 터치 44px 유지 */
 }
 @media (max-width: 400px) {
   .nh-wrap, .nh-top .nx-shell, .nh-top .nx-top-inner { width: calc(100% - 16px); }

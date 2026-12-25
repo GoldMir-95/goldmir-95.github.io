@@ -37,15 +37,16 @@ const api = eval(src + '\n;({ AMMO, AUGS, SHIELDS, rangeText, statBar, cmpWinner
 // --- 데이터 결측 현황 ---
 check('무기 26 · ARC 26 · 맵 7', W.length === 26 && D.arc.length === 26 && D.maps.length === 7);
 const noRange = W.filter(w => w.range == null).map(w => w.n).sort();
-check('사거리 결측은 Stiletto·Dolabra뿐', JSON.stringify(noRange) === JSON.stringify(['Dolabra', 'Stiletto']), noRange.join(','));
-check('결측 사거리는 수치 없음 명시(추정 없음)', api.rangeText(byName.Stiletto).includes('수치 없음') && !api.rangeText(byName.Stiletto).includes('추정'));
+check('사거리 결측은 Dolabra뿐(123-A: Stiletto 51.8 위키 수치 반영)', JSON.stringify(noRange) === JSON.stringify(['Dolabra']), noRange.join(','));
+check('결측 사거리는 수치 없음 명시(추정 없음)', api.rangeText(byName.Dolabra).includes('수치 없음') && !api.rangeText(byName.Dolabra).includes('추정'));
+check('Stiletto 사거리 51.8m(ARC Raiders 위키 · 123-A)', api.rangeText(byName.Stiletto) === '51.8m', api.rangeText(byName.Stiletto));
 check('정상 사거리는 m 단위', api.rangeText(byName.Kettle) === '42.8m');
 check('결측 막대 숨김', api.statBar(null, 85) === '');
 check('화면에 미확인 표기 없음', !html.includes('미확인'));
 
 // --- 우세 판정 ---
 check('1정만 담으면 우세 없음', api.cmpWinner([byName.Anvil], 'dmg') === null);
-check('결측 섞이면 사거리 우세 없음', api.cmpWinner([byName.Stiletto, byName.Kettle], 'range') === null);
+check('결측 섞이면 사거리 우세 없음', api.cmpWinner([byName.Dolabra, byName.Kettle], 'range') === null);
 check('조건부 피해(Rascal 레이더 20) 섞이면 우세 없음', api.cmpWinner([byName.Rascal, byName.Ferro], 'dmg') === null);
 check('조건부 연사(Dolabra ADS) 섞이면 DPS 우세 없음', api.cmpWinner([byName.Dolabra, byName.Tempest], 'dps') === null);
 check('동률(Anvil·Ferro 피해 40)은 우세 없음', api.cmpWinner([byName.Anvil, byName.Ferro], 'dmg') === null);

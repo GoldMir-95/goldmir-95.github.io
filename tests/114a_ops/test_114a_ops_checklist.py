@@ -330,10 +330,12 @@ def test_robots_txt():
     lines = text.splitlines()
     assert "User-agent: *" in lines
     assert "Allow: /" in lines
-    assert not any(line.strip().lower().startswith("disallow") for line in lines)
+    disallow = [line.strip() for line in lines if line.strip().lower().startswith("disallow")]
+    assert disallow in ([], ["Disallow: /api/"])  # 120-C 병합 전/후 모두 허용
     assert "Sitemap: https://goldmir-95.github.io/sitemap.xml" in lines
     cfg = _cfg()
-    expected = f"User-agent: *\nAllow: /\n\nSitemap: {cfg['site_origin']}{cfg['base_path']}/sitemap.xml\n"
+    disallow_block = "Disallow: /api/\n" if disallow else ""
+    expected = f"User-agent: *\nAllow: /\n{disallow_block}\nSitemap: {cfg['site_origin']}{cfg['base_path']}/sitemap.xml\n"
     assert text == expected
 
 

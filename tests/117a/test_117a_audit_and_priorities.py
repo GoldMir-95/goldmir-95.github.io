@@ -237,15 +237,15 @@ def test_real_shared_data_as_of_2026_12_25():
     rep = ua.audit(data_, ua.parse_as_of(AS_OF))
     assert rep["as_of"] == "2026-12-25 17:00 KST"
     ds = rep["dataset"]
-    assert ds["active_total"] == 38 and ds["expired_total"] == 37
+    assert ds["active_total"] == 40 and ds["expired_total"] == 37
     st = ds["active_by_state"]
     assert (st["official_active"], st["user_reported_success"], st["unverified"],
-            st["verifying_split"], st["expired_overdue"]) == (15, 1, 16, 6, 0), st
-    assert rep["summary"] == {"errors": 0, "warnings": 44, "info": 2}, rep["summary"]
-    assert len(rep["lists"]["unverified"]) == 16
+            st["verifying_split"], st["expired_overdue"]) == (15, 1, 18, 6, 0), st
+    assert rep["summary"] == {"errors": 0, "warnings": 48, "info": 2}, rep["summary"]
+    assert len(rep["lists"]["unverified"]) == 18
     assert len(rep["lists"]["verifying_split"]) == 6
     assert rep["lists"]["official_source_missing"] == []
-    assert len(rep["lists"]["unofficial_source_only"]) == 22
+    assert len(rep["lists"]["unofficial_source_only"]) == 24
     assert rep["lists"]["duplicates"] == [] and rep["lists"]["missing_source"] == []
     assert rep["lists"]["status_mismatches"] == []
 
@@ -372,8 +372,8 @@ def test_doc_snapshots_match():
 def test_doc_audit_section_matches_numbers():
     doc = _doc()
     sec = doc.split("### 3.3 현재 SSOT 실행 결과", 1)[1].split("### 3.4", 1)[0]
-    for needle in ("활성 **38** / 만료 기록 **37**", "공식 확인 **15**", "미검증(제보만) **16**",
-                   "만료 확인 중 **6**", "**error 0**", "warn **44**", "info **2**",
+    for needle in ("활성 **40** / 만료 기록 **37**", "공식 확인 **15**", "미검증(제보만) **18**",
+                   "만료 확인 중 **6**", "**error 0**", "warn **48**", "info **2**",
                    "PJ2KEBRAYSRM", "**D-4**", "10M1NTRNR", "**D-6**"):
         assert needle in sec, needle
 

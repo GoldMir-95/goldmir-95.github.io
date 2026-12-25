@@ -641,9 +641,14 @@
     if (share) share.addEventListener("click", function () {
       var url = location.origin + location.pathname +
         (sel.a || sel.b ? "?a=" + sel.a + "&b=" + sel.b : "");
-      if (navigator.clipboard) navigator.clipboard.writeText(url);
-      share.textContent = "링크 복사됨";
-      setTimeout(function () { share.textContent = "조합 링크 복사"; }, 1500);
+      function done(ok) {
+        share.textContent = ok ? "링크 복사됨" : "복사 실패 — 길게 눌러 복사";
+        setTimeout(function () { share.textContent = "조합 링크 복사"; }, 1500);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(function () { done(true); },
+          function () { done(false); });
+      } else { done(false); }
     });
 
     /* 보유 재료 역검색 — 허브와 같은 저장 키 */
@@ -1484,6 +1489,7 @@
     if (heads.length < 3 || root.querySelector(".tc-jump")) return;
     var nav = document.createElement("nav");
     nav.className = "tc-jump";
+    nav.setAttribute("data-component", "ToolJumpNav");
     nav.setAttribute("aria-label", "섹션 바로가기");
     var links = heads.map(function (h, i) {
       if (!h.id) h.id = "tc-sec-" + (i + 1);
@@ -1503,7 +1509,7 @@
             a.classList.toggle("is-on", on);
             if (on) a.setAttribute("aria-current", "location");
             else a.removeAttribute("aria-current");
-            if (on) nav.scrollTo({ left: a.offsetLeft - (nav.clientWidth - a.clientWidth) / 2 });
+            if (on) nav.scrollTo({ left: a.offsetLeft - (nav.clientWidth - a.clientWidth) / 2, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
           });
         });
       }, { rootMargin: "-30% 0px -60% 0px" });
@@ -1527,6 +1533,7 @@
       if (others.length) {
         var nav = document.createElement("nav");
         nav.className = "tc-recent";
+        nav.setAttribute("data-component", "RecentTools");
         nav.setAttribute("aria-label", "최근 본 도구");
         nav.innerHTML = '<span class="tc-recent-label">최근 본 도구</span>' + others.map(function (e) {
           return '<a href="' + esc(e.path) + '">' + esc(e.title) + "</a>";
@@ -1541,6 +1548,7 @@
       if (result.nextSibling && result.nextSibling.className === "tc-share-bar") return;
       var bar = document.createElement("div");
       bar.className = "tc-share-bar";
+      bar.setAttribute("data-component", "ToolResultShare");
       var copy = document.createElement("button");
       copy.type = "button"; copy.className = "tc-btn"; copy.textContent = "결과 복사";
       copy.setAttribute("aria-live", "polite");

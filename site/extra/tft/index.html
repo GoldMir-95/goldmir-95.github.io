@@ -813,6 +813,15 @@
   html[data-nxs-game="tft"] #view-guide[data-sub="routine"] [data-tft-guide-sec="start"] {
     display: none;
   }
+
+  /* 122-B TFT 4x7 미니보드·시너지 태그 가독성 */
+  .board{gap:4px;padding:10px}
+  .brow{gap:4px}
+  .bcell{height:36px;min-width:0}
+  .bcell .dg-cap{font-size:11.5px;font-weight:700;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-inline:2px}
+  .tchips{gap:5px}
+  .tchips i{padding:3px 8px;line-height:1.45;white-space:nowrap}
+  @media (max-width:430px){ .board{padding:8px} .bcell{height:34px} .tchips i{padding-inline:7px} }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -1186,9 +1195,9 @@
       <div class="nx-ch"><h3>바로가기</h3></div>
       <div class="nx-cb">
         <p class="hint" style="margin-bottom:6px">특성</p>
-        <div class="tchips" id="rail-traits"></div>
+        <div class="tchips" id="rail-traits" data-component="SynergyTags"></div>
         <p class="hint" style="margin:10px 0 6px">많이 쓰는 아이템</p>
-        <div class="tchips" id="rail-items"></div>
+        <div class="tchips" id="rail-items" data-component="SynergyTags"></div>
       </div>
     </div>
 
@@ -4435,8 +4444,8 @@
       }
       rows += '<span class="brow">' + row + '</span>';
     }
-    return '<div class="board" role="img" aria-label="' + esc(d.name) + ' 표준 배치">' + rows + '</div>' +
-      '<p class="board-legend">위가 앞줄 · 아래가 후방 · 점선 칸은 빈 자리</p>';
+    return '<div class="board" data-component="TftMiniBoard" role="img" aria-label="' + esc(d.name) + ' 표준 배치 4행 7열">' + rows + '</div>' +
+      '<p class="board-legend">4×7 보드 · 위가 앞줄 · 아래가 후방 · 점선 칸은 빈 자리</p>';
   }
 
   function openDeck(id, opts) { opts=opts||{};
@@ -4474,7 +4483,7 @@
           '<div><b>' + d.stats.pick + '</b><span>픽률</span></div>' +
           '<div><b class="mono" style="font-size:11.5px">' + d.stats.games + '</b><span>표본</span></div>' +
         '</div>' +
-        '<div class="m-sec"><p class="lbl">특성</p><span class="tchips">' +
+        '<div class="m-sec"><p class="lbl">특성</p><span class="tchips" data-component="SynergyTags">' +
           d.traits.map(function (t) { return '<i>' + esc(t) + '</i>'; }).join('') + '</span></div>' +
         '<div class="m-sec"><p class="lbl">유닛 · 아이템 <span style="text-transform:none;font-weight:600">(아이템을 누르면 조합표로 이동)</span></p>' +
           '<div class="unit-rows">' + units + '</div></div>' +

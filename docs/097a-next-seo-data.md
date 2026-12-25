@@ -499,7 +499,7 @@
 
 ### 2.1 폴더·파일 존재 여부
 
-- `data/game-data/`에는 **`silver-palace/` 1종만** 있습니다: `meta.json`·`characters.json`·`attributes.json`·`bosses.json`·`missions.json`·`facts.json`.
+- `data/game-data/`에는 **`silver-palace/` 1종만** 있습니다: `meta.json`·`characters.json`·`attributes.json`·`bosses.json`·`missions.json`·`facts.json` (+ 121-A 참고 확장 `puzzle-guides.json`, `meta.sections` 번들 미포함).
 - 지시된 핵심 5게임 폴더 **`genshin`·`wuwa`·`starrail`·`tft`·`pokemon`는 모두 없습니다**(`meta.json`도 없음). 따라서 `data/game-data` 안에는 버전/확인일 메타·출처 URL을 점검할 파일이 없고, **수정한 파일 0건**입니다.
 - 폴더를 새로 만들지 않은 이유: `scripts/game_data.py`가 `meta`·`characters`·`attributes` 필수 섹션과 로스터/속성 스키마를 요구하며, 이 5게임 자료는 아직 허브 HTML 인라인(JS 상수·`#tft-data`·`#pkm-data`·`#genshin-data`)에 있습니다. 이관은 공통 로더 확장·허브 수정이 필요한 별도 작업입니다(범위 밖).
 - `python3 scripts/game_data.py --check` 결과: **`[game-data] 정합성 OK — 게임 1종`** (silver-palace: 로스터 20명(무료 6)·속성 7·보스 표 12행·임무 52건).
@@ -519,7 +519,7 @@
   },
   "silver_palace": {
     "exists": true,
-    "files": ["meta.json", "characters.json", "attributes.json", "bosses.json", "missions.json", "facts.json"],
+    "files": ["meta.json", "characters.json", "attributes.json", "bosses.json", "missions.json", "facts.json", "puzzle-guides.json"],
     "game_version": "1.0",
     "checked_at": "2026-12-15",
     "game_data_check": "pass"

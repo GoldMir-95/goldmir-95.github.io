@@ -130,6 +130,8 @@
 
 `python3 scripts/coupon_audit.py --as-of "2026-12-24 22:26" --json` 출력 그대로입니다. `tests/111a` 가 이 블록과 현재 SSOT 실행 결과의 완전 일치를 검사합니다(SSOT 가 바뀌면 이 블록을 재생성).
 
+> 119-A(2026-12-25) 재점검에서 SSOT 에 신규 미검증 2건(원신 `IVYY41SS212I`·스타레일 `5A5VAMGNBAV3`)이 추가돼 활성 40건이 되었고, 이 JSON 블록만 현재 SSOT 기준으로 재생성했습니다. 본문 3장의 수치(활성 38·미검증 16)는 111-A 당시 기록입니다.
+
 <!-- 111A-AUDIT -->
 ```json
 {
@@ -139,19 +141,19 @@
     "file": "site/static/js/nexa-shared-data.js",
     "verified_date": "2026-12-21",
     "verified_at": "2026-12-21 16:00 KST",
-    "active_total": 38,
+    "active_total": 40,
     "expired_total": 37,
     "active_by_state": {
       "official_active": 15,
       "user_reported_success": 1,
-      "unverified": 16,
+      "unverified": 18,
       "verifying_expiry": 6,
       "expired": 0
     }
   },
   "summary": {
     "errors": 0,
-    "warnings": 28,
+    "warnings": 30,
     "info": 1
   },
   "lists": {
@@ -185,7 +187,7 @@
         "code": "SILVERPALACESPB",
         "s": "reported",
         "reward": "〈만물 연구〉 확장편 3 · 재연의 도금 책갈피 3 · 온스 20,000",
-        "note": "일부 서버에서 교환되지 않는다는 제보와 12-20 확인 추적기 다수의 사용 가능 표기가 갈림 · 엘리멘타 공식 발표 없음 · 12-21 확인(판정 갈림 유지)",
+        "note": "일부 서버에서 교환되지 않는다는 제보와 12-20 확인 추적기 다수의 사용 가능 표기가 갈림 · 엘리멘타 공식 발표 없음 · 12-21 확인(판정 갈림 유지) · 12-25 확인: GamesRadar+(12-23 갱신)·Game8(12-21)·GachaFeed는 만료 분류, gametory(12-25)·silverpalace.life(12-22)는 활성 표기 → 판정 갈림 유지",
         "src": "https://gamecodestoday.com/silver-palace-codes"
       },
       {
@@ -364,6 +366,24 @@
         "reward": "원석 60 · 모험가의 경험 5",
         "note": "12-19 단일 피드에서 처음 확인 · 공식 게시·사용 성공 확인 없음 · 만료일 미표기 · 12-21 확인",
         "src": "https://gamertagmythras.com/blog/genshin-impact/genshin-impact-codes"
+      },
+      {
+        "g": "genshin",
+        "code": "IVYY41SS212I",
+        "expireDate": "",
+        "dday": null,
+        "reward": "원석 60 · 모험가의 경험 5",
+        "note": "12-24~25 추적기(GachaFeed 12-25 05:06 UTC·Fyba·Oculi·GameSkim)·",
+        "src": "https://gachafeed.moe/ko/genshin/codes/"
+      },
+      {
+        "g": "starrail",
+        "code": "5A5VAMGNBAV3",
+        "expireDate": "",
+        "dday": null,
+        "reward": "성옥 50 · 신용 포인트 10,000",
+        "note": "12-24 공식 게시 직후 추적기·팬 X에서 확인(GachaFeed·GNET·Fyba·GachaHaven·H",
+        "src": "https://gachafeed.moe/ko/hsr/codes/"
       },
       {
         "g": "pokemon",
@@ -562,6 +582,14 @@
     {
       "rule": "R8",
       "level": "warn",
+      "message": "genshin:IVYY41SS212I — 미검증(제보만)",
+      "g": "genshin",
+      "code": "IVYY41SS212I",
+      "bucket": "active"
+    },
+    {
+      "rule": "R8",
+      "level": "warn",
       "message": "genshin:IVYY6F3FI6ZM — 미검증(제보만)",
       "g": "genshin",
       "code": "IVYY6F3FI6ZM",
@@ -669,6 +697,14 @@
       "message": "silver:SP888 — 미검증(제보만)",
       "g": "silver",
       "code": "SP888",
+      "bucket": "active"
+    },
+    {
+      "rule": "R8",
+      "level": "warn",
+      "message": "starrail:5A5VAMGNBAV3 — 미검증(제보만)",
+      "g": "starrail",
+      "code": "5A5VAMGNBAV3",
       "bucket": "active"
     },
     {

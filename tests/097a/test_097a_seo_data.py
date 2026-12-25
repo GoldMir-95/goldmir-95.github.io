@@ -406,8 +406,8 @@ def check_game_data_audit(audit: dict) -> None:
               f"audit={t.get('exists')} actual={exists_now}")
         check(f"감사: {slug} 폴더 없음 → files=[] · meta=null", t.get("files") == [] and t.get("meta") is None)
     sp = audit.get("silver_palace") or {}
-    check("감사: silver-palace 실제 파일 6종 일치",
-          sp.get("files") == ["meta.json", "characters.json", "attributes.json", "bosses.json", "missions.json", "facts.json"]
+    check("감사: silver-palace 실제 파일 7종 일치",
+          sp.get("files") == ["meta.json", "characters.json", "attributes.json", "bosses.json", "missions.json", "facts.json", "puzzle-guides.json"]
           and sorted(p.name for p in (GAME_DATA / "silver-palace").iterdir()) == sorted(sp.get("files")))
     sp_meta = json.loads((GAME_DATA / "silver-palace" / "meta.json").read_text(encoding="utf-8"))
     check("감사: silver-palace game_version·checked_at 일치",
