@@ -1,0 +1,49 @@
+{
+  "schema": "nexa-lfg-party-samples",
+  "schema_version": "1.0.0",
+  "schema_ref": "data/schemas/lfg-party.schema.json",
+  "verified_at": "2026-12-26",
+  "synthetic": true,
+  "status": "draft",
+  "note": "130-A LFG 스키마 동작 확인용 합성 샘플입니다. 실존 유저·실제 모집 글이 아니며 사이트 빌드·DB·라우트에 연결되지 않습니다(wired_into_build=false).",
+  "samples": [
+    {
+      "synthetic": true,
+      "post_id": "lfg_sample0001",
+      "game_slug": "lol",
+      "mode": "솔로 랭크 듀오",
+      "region": "kr",
+      "rank_min": "gold",
+      "rank_max": "platinum",
+      "party_size": 2,
+      "slots_open": 1,
+      "lang": "ko",
+      "voice_chat": true,
+      "created_at": "2026-12-26T05:30:00+09:00",
+      "expires_at": "2026-12-27T05:30:00+09:00",
+      "status": "open",
+      "moderation_status": "clean",
+      "host_handle": "nexa_demo_01",
+      "description": "저녁에 솔로 랭크 듀오 하실 골드~플래티넘 유저 구해요. 탑과 서포터 가능합니다.",
+      "report_count": 0
+    },
+    {
+      "synthetic": true,
+      "post_id": "lfg_sample0002",
+      "game_slug": "arc-raiders",
+      "mode": "협동 레이드",
+      "region": "na-east",
+      "party_size": 3,
+      "slots_open": 0,
+      "lang": "en",
+      "voice_chat": false,
+      "created_at": "2026-12-26T03:00:00+09:00",
+      "expires_at": "2026-12-26T15:00:00+09:00",
+      "status": "full",
+      "moderation_status": "clean",
+      "host_handle": "nexa_demo_02",
+      "description": "Squad is full for tonight's run. Queue again tomorrow.",
+      "report_count": 0
+    }
+  ]
+}

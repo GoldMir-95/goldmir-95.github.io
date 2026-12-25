@@ -1,0 +1,344 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://goldmir-95.github.io/data/schemas/lfg-party.schema.json",
+  "title": "NEXA LFG(파티 매칭) 모집 글 스키마 (130-A 초안)",
+  "description": "같이 할 사람 찾기(LFG) 모집 글 1건의 초안 스키마. 게임·모드·지역·티어 조건·인원·언어·음성 여부를 구조화하고 expires_at 을 필수로 두어 오래된 글을 자동 만료한다. 작성자는 익명 핸들(host_handle)만 쓰며 실명·전화번호·이메일·집 주소·연락처 링크는 스키마 단계에서 거부한다(additionalProperties=false + $defs.no_contact_text). 신고·차단 상태는 moderation_status 로 관리한다. 사이트 빌드·DB·라우트에는 아직 연결되지 않았다(wired_into_build=false).",
+  "type": "object",
+  "x-nexa": {
+    "version": "130-A",
+    "status": "draft-proposal",
+    "wired_into_build": false,
+    "internal_only": false,
+    "sample": "data/schemas/lfg-party.sample.json",
+    "synthetic_sample": true,
+    "game_slugs_source": "data/apps.json#apps (게임 10종)",
+    "langs_source": "data/i18n.json#languages",
+    "rank_order": [
+      "iron",
+      "bronze",
+      "silver",
+      "gold",
+      "platinum",
+      "emerald",
+      "diamond",
+      "master",
+      "grandmaster",
+      "challenger"
+    ],
+    "rank_any_sentinel": "any",
+    "ttl_hours_max": 24,
+    "pii_policy": {
+      "rule": "실명·전화번호·이메일·집 주소·주민등록번호·SNS/메신저 연락처·비밀번호·토큰은 이 글 어디에도 저장하지 않는다. 스키마에 없는 필드는 additionalProperties=false 로 거부하고, 자유 텍스트(mode·description)에 연락처 패턴이 있으면 $defs.no_contact_text 로 거부한다.",
+      "anonymous_handle_only": "host_handle 은 익명 핸들(^[a-z0-9_]{3,24}$)만 허용하며 cross-platform-profile 스키마의 handle 과 같은 형식이다.",
+      "forbidden_fields": [
+        "real_name",
+        "full_name",
+        "name",
+        "phone",
+        "phone_number",
+        "tel",
+        "email",
+        "e_mail",
+        "address",
+        "home_address",
+        "resident_number",
+        "rrn",
+        "ssn",
+        "social_security_number",
+        "birthdate",
+        "birthday",
+        "kakao_id",
+        "kakao",
+        "discord_id",
+        "discord",
+        "line_id",
+        "wechat",
+        "instagram",
+        "ip",
+        "ip_address",
+        "password",
+        "password_hash",
+        "token",
+        "access_token",
+        "refresh_token",
+        "api_key"
+      ],
+      "text_filtered_fields": [
+        "mode",
+        "description"
+      ]
+    },
+    "moderation": {
+      "moderation_status_enum": [
+        "pending",
+        "clean",
+        "flagged",
+        "hidden",
+        "removed"
+      ],
+      "states": {
+        "pending": "새 글 기본값 — 자동 검사(금칙어·연락처·PII 패턴) 대기",
+        "clean": "자동 검사 통과 — 공개 가능",
+        "flagged": "신고 누적·자동 필터로 노출 보류(운영 검토 대기)",
+        "hidden": "운영 숨김 — 목록·상세에서 제외",
+        "removed": "삭제 — 사유 코드만 보존"
+      },
+      "public_visibility_rule": "moderation_status == 'clean' 이고 status 가 'open' 또는 'full' 이며 expires_at > now 일 때만 공개 목록·상세에 노출한다.",
+      "report_threshold": "서로 다른 신고자 누적 3건 이상 → flagged(노출 보류) · 운영 확인 후 clean 복구 또는 hidden/removed. 신고 1~2건은 유지.",
+      "report_reasons": [
+        "spam",
+        "abuse",
+        "pii",
+        "scam",
+        "off_topic",
+        "other"
+      ],
+      "block_rule": "조회자의 차단 목록에 host_handle 이 있으면 목록·상세에서 제외한다. 차단 목록은 조회자 비공개이며 글에 저장하지 않는다."
+    },
+    "semantic_rules": [
+      "slots_open <= party_size (인원 초과 모집 불가)",
+      "status == 'open' → slots_open >= 1 · status == 'full' → slots_open == 0 (스키마 allOf if/then 으로도 강제)",
+      "created_at < expires_at 이고 expires_at - created_at <= 24시간(ttl_hours_max)",
+      "expires_at <= now 이면 유효 상태는 'expired' 로 간주(오래된 글 자동 만료)",
+      "rank_min·rank_max 를 둘 다 적으면 rank_order 기준으로 rank_min <= rank_max (둘 중 하나라도 'any' 면 무시)",
+      "rank_min·rank_max 는 티어 무관 게임(아크 레이더스 등)에서는 생략한다"
+    ]
+  },
+  "required": [
+    "post_id",
+    "game_slug",
+    "mode",
+    "region",
+    "party_size",
+    "slots_open",
+    "lang",
+    "voice_chat",
+    "created_at",
+    "expires_at",
+    "status",
+    "moderation_status",
+    "host_handle"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "post_id": {
+      "type": "string",
+      "pattern": "^lfg_[a-z0-9]{6,24}$",
+      "description": "공개용 익명 글 ID(lfg_ + 영소문자/숫자 6~24자). 사용자 식별자에서 파생하지 않는다."
+    },
+    "game_slug": {
+      "type": "string",
+      "enum": [
+        "lol",
+        "pokemon",
+        "tft",
+        "silver-palace",
+        "arc-raiders",
+        "wuwa",
+        "genshin",
+        "starrail",
+        "maplestory",
+        "sts2"
+      ],
+      "description": "게임 slug — data/apps.json#apps 의 게임 slug 와 같은 값."
+    },
+    "mode": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40,
+      "allOf": [
+        {
+          "$ref": "#/$defs/no_contact_text"
+        }
+      ],
+      "description": "모드/콘텐츠 (예: 솔로 랭크 듀오, 협동 레이드, 퀘스트 동행). 연락처 금지."
+    },
+    "region": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 32,
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "description": "서버/지역 코드 (예: kr, na, eu-west, asia). 영소문자·숫자·하이픈."
+    },
+    "rank_min": {
+      "type": "string",
+      "enum": [
+        "iron",
+        "bronze",
+        "silver",
+        "gold",
+        "platinum",
+        "emerald",
+        "diamond",
+        "master",
+        "grandmaster",
+        "challenger",
+        "any"
+      ],
+      "description": "최소 티어(선택). 티어 무관이면 생략하거나 'any'. 게임별 티어 명칭은 x-nexa.rank_order 의 공통 어휘로 정규화한다."
+    },
+    "rank_max": {
+      "type": "string",
+      "enum": [
+        "iron",
+        "bronze",
+        "silver",
+        "gold",
+        "platinum",
+        "emerald",
+        "diamond",
+        "master",
+        "grandmaster",
+        "challenger",
+        "any"
+      ],
+      "description": "최대 티어(선택). rank_min 과 함께 쓰면 rank_min <= rank_max."
+    },
+    "party_size": {
+      "type": "integer",
+      "minimum": 2,
+      "maximum": 16,
+      "description": "파티 정원(작성자 포함). 2~16명."
+    },
+    "slots_open": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 16,
+      "description": "모집 중인 빈 자리 수. 0 <= slots_open <= party_size."
+    },
+    "lang": {
+      "type": "string",
+      "enum": [
+        "ko",
+        "en",
+        "zh-Hant"
+      ],
+      "description": "글 작성 언어 — data/i18n.json#languages (ko, en, zh-Hant)."
+    },
+    "voice_chat": {
+      "type": "boolean",
+      "description": "음성 채팅(보이스) 사용 여부."
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:Z|[+-]\\d{2}:\\d{2})$",
+      "description": "작성 시각(UTC 또는 KST 오프셋 포함 ISO 8601)."
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:Z|[+-]\\d{2}:\\d{2})$",
+      "description": "만료 시각 필수 — created_at + 최대 24시간. 이 시각이 지나면 목록에서 자동 제외된다."
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "open",
+        "full",
+        "closed",
+        "expired"
+      ],
+      "description": "모집 상태. open=모집 중 · full=정원 참 · closed=작성자 마감 · expired=만료."
+    },
+    "moderation_status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "clean",
+        "flagged",
+        "hidden",
+        "removed"
+      ],
+      "description": "신고·차단 안전 상태. 공개 목록은 clean 만 노출한다."
+    },
+    "host_handle": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]{3,24}$",
+      "description": "작성자 익명 핸들 — cross-platform-profile 스키마의 handle 참조. 실명·연락처 금지."
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 200,
+      "allOf": [
+        {
+          "$ref": "#/$defs/no_contact_text"
+        }
+      ],
+      "description": "선택 소개 글(최대 200자). 이메일·전화번호·주민번호·외부 연락 링크 금지."
+    },
+    "report_count": {
+      "type": "integer",
+      "minimum": 0,
+      "default": 0,
+      "description": "서로 다른 신고자 수(선택). 3건 이상이면 flagged 로 전환한다."
+    },
+    "synthetic": {
+      "type": "boolean",
+      "description": "합성 샘플 표시 — 실데이터에는 쓰지 않는다."
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "open"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "slots_open": {
+            "minimum": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "full"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "slots_open": {
+            "const": 0
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "no_contact_text": {
+      "not": {
+        "anyOf": [
+          {
+            "pattern": "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}"
+          },
+          {
+            "pattern": "(?:\\+?\\d{1,3}[-. ]?)?0\\d{1,2}[-. ]?\\d{3,4}[-. ]?\\d{4}"
+          },
+          {
+            "pattern": "\\+\\d{2,3}[-. ]?\\d{3,4}[-. ]?\\d{4}"
+          },
+          {
+            "pattern": "\\d{6}[- ]?[1-4]\\d{6}"
+          },
+          {
+            "pattern": "(?:https?://|www\\.|discord\\.gg/|discord\\.com/invite|open\\.kakao\\.com|pf\\.kakao\\.com|t\\.me/|wa\\.me/)"
+          }
+        ]
+      }
+    }
+  }
+}
