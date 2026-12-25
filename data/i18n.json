@@ -3058,6 +3058,41 @@
       "en": "Can't find it? Send a correction",
       "zh-Hant": "找不到嗎？回報或聯絡我們"
     },
+    "search.empty_cta.codes": {
+      "ko": "리딤 코드 센터",
+      "en": "Redeem Code Center",
+      "zh-Hant": "兌換碼中心"
+    },
+    "search.empty_cta.silver": {
+      "ko": "실버 팰리스 DB",
+      "en": "Silver Palace DB",
+      "zh-Hant": "銀色宮殿資料庫"
+    },
+    "search.empty_cta.lol": {
+      "ko": "LoL 증바람 3택 비교기",
+      "en": "LoL ARAM 3-pick comparer",
+      "zh-Hant": "LoL 咆哮深淵三選一比較"
+    },
+    "search.empty_pii": {
+      "ko": "제보할 때 개인정보는 적지 마세요.",
+      "en": "Please do not include personal information in reports.",
+      "zh-Hant": "回報時請勿填寫個人資訊。"
+    },
+    "guides.tools": {
+      "ko": "관련 도구",
+      "en": "Related tools",
+      "zh-Hant": "相關工具"
+    },
+    "toolpage.guides": {
+      "ko": "관련 가이드",
+      "en": "Related guides",
+      "zh-Hant": "相關指南"
+    },
+    "toolpage.guides_all": {
+      "ko": "가이드 전체 보기",
+      "en": "View all guides",
+      "zh-Hant": "查看全部指南"
+    },
     "search.load_failed": {
       "ko": "검색 목록을 불러오지 못했습니다.",
       "en": "Could not load the search index.",
