@@ -1,0 +1,3532 @@
+{
+  "schema_version": "1.0.0",
+  "kind": "nexa-evergreen-guide-drafts-v2",
+  "batch": "124-A",
+  "status": "draft",
+  "wired_into_build": false,
+  "languages": [
+    "ko",
+    "en",
+    "zh-Hant"
+  ],
+  "reference_date_kst": "2026-12-26",
+  "base_source_commit": "95b1014f30880dfbe59691e417007196c70eb476",
+  "note": "발행 전 초안 모음(5편). data/guides/로 옮기지 않아 빌드·사이트맵·검색 색인에 반영되지 않는다. 발행 시 필드 매핑은 docs/124a-evergreen-v2-and-seo-indexing-checklist.md §4 참고.",
+  "publication_policy": {
+    "copy_to": "data/guides/<slug>.json",
+    "guide_class_required_fields": [
+      "slug",
+      "published_at",
+      "updated_at",
+      "tags",
+      "title",
+      "summary",
+      "sections",
+      "faq",
+      "sources"
+    ],
+    "mapping": "summary_3lines → summary({ko,en,zh-Hant} 문자열 1개로 합침), source_refs → sources([{url,label,verified_at}]), meta_description → 페이지 description(또는 summary를 160자 이내로), status·target_keywords·related_tools·internal_links·unverified는 초안 전용 메타로 남겨도 Guide가 읽지 않음",
+    "must_not": "site/guides/·data/guides/·dist/ 사이트맵에 직접 넣지 않는다."
+  },
+  "guides": [
+    {
+      "slug": "maplestory-starforce-15-22-guide",
+      "game": "maplestory",
+      "hub": "maplestory",
+      "status": "draft",
+      "title": {
+        "ko": "메이플스토리 스타포스 15~22성 확률과 순서",
+        "en": "MapleStory Star Force 15-22 star rates and order",
+        "zh-Hant": "新楓之谷星力 15~22 星機率與順序"
+      },
+      "meta_description": {
+        "ko": "메이플스토리 스타포스 15~22성 성공·유지·파괴 확률을 1.2.401 공식 표로 정리했습니다. 파괴 방지 200%, 스타캐치 1.05배, 썬데이 파괴 30% 감소와 22성까지의 강화 순서, 기대비용 계산기 연결까지 확인하세요.",
+        "en": "MapleStory Star Force 15-22 star rates from the official 1.2.401 table, plus safeguard cost, Star Catch 1.05x, Sunday destroy -30% and an order up to 22 stars.",
+        "zh-Hant": "整理新楓之谷星力 15~22 星的官方 1.2.401 機率表與強化順序，含防破壞費用 200%、星力捕獲 1.05 倍與星期日破壞機率 -30%。"
+      },
+      "target_keywords": {
+        "ko": [
+          "메이플스토리 스타포스 확률",
+          "스타포스 15성 22성",
+          "스타포스 파괴확률",
+          "스타포스 파괴방지",
+          "스타캐치 확률",
+          "스타포스 순서",
+          "스타포스 기대비용"
+        ],
+        "en": [
+          "MapleStory Star Force rates",
+          "Star Force 15 to 22",
+          "Star Force destroy rate",
+          "Star Force safeguard",
+          "Star Catch",
+          "Star Force order"
+        ],
+        "zh-Hant": [
+          "新楓之谷星力機率",
+          "星力 15 22 星",
+          "星力破壞機率",
+          "星力防破壞",
+          "星力捕獲",
+          "星力強化順序"
+        ]
+      },
+      "summary_3lines": {
+        "ko": [
+          "스타포스 15성 이상은 1.2.401 이후 실패해도 단계가 내려가지 않고, 성공·유지·파괴 세 결과만 있습니다.",
+          "15~16성 파괴율은 2.1%지만 17~18성은 6.8%, 22성은 17.0%로 구간마다 차이가 큽니다.",
+          "파괴 방지는 15~17성에만 적용되고 비용은 기본 메소의 200%, 스타캐치는 성공 확률 1.05배입니다."
+        ],
+        "en": [
+          "Since patch 1.2.401, Star Force at 15 stars or above never drops a star on failure: only success, maintain or destroy remain.",
+          "Destroy chance is 2.1% at 15-16 stars, 6.8% at 17-18 stars and 17.0% at 22 stars, so each bracket needs its own plan.",
+          "Safeguard applies only at 15-17 stars and costs 200% of the base meso; Star Catch multiplies success chance by 1.05."
+        ],
+        "zh-Hant": [
+          "1.2.401 改版後，星力 15 星以上強化失敗不會降星，只有成功、維持、破壞三種結果。",
+          "15~16 星破壞率 2.1%，17~18 星 6.8%，22 星 17.0%，各區間差異很大。",
+          "防破壞只適用 15~17 星，費用為基本楓幣的 200%；星力捕獲讓成功率乘上 1.05。"
+        ]
+      },
+      "sections": [
+        {
+          "id": "quick-answers",
+          "title": {
+            "ko": "3분 요약 — 강화 전에 확인하는 다섯 가지",
+            "en": "Three-minute summary: five checks before upgrading",
+            "zh-Hant": "三分鐘摘要：強化前的五個確認"
+          },
+          "blocks": [
+            {
+              "type": "list",
+              "items": [
+                {
+                  "ko": "1.2.401부터 15성 이상 실패 시 하락이 없습니다. 성공·유지·파괴 확률만 표에 있습니다.",
+                  "en": "Since 1.2.401, failures at 15 stars or above do not drop a star; only success, maintain and destroy rates apply.",
+                  "zh-Hant": "1.2.401 起，15 星以上失敗不再降星，只看成功、維持、破壞機率。"
+                },
+                {
+                  "ko": "15~16성은 파괴 2.1%, 17~18성은 6.8%, 19성 8.5%, 20성 10.5%, 21성 12.75%, 22성 17.0%입니다.",
+                  "en": "Destroy chance is 2.1% at 15-16, 6.8% at 17-18, 8.5% at 19, 10.5% at 20, 12.75% at 21 and 17.0% at 22 stars.",
+                  "zh-Hant": "破壞機率：15~16 星 2.1%、17~18 星 6.8%、19 星 8.5%、20 星 10.5%、21 星 12.75%、22 星 17.0%。"
+                },
+                {
+                  "ko": "파괴 방지는 15~17성에만 적용되고, 비용은 강화 기본 메소의 200%입니다.",
+                  "en": "Safeguard works only at 15-17 stars and costs 200% of the base upgrade meso.",
+                  "zh-Hant": "防破壞只適用 15~17 星，費用是強化基本楓幣的 200%。"
+                },
+                {
+                  "ko": "스타캐치 성공 시 성공 확률은 원래 확률의 1.05배이고, 썬데이 메이플에는 21성 이하 파괴 확률이 30% 줄어듭니다.",
+                  "en": "Star Catch raises success chance to 1.05x, and Sunday Maple reduces destroy chance at 21 stars or below by 30%.",
+                  "zh-Hant": "星力捕獲成功時成功率為原本的 1.05 倍；星期日楓之谷時，21 星以下破壞機率降低 30%。"
+                },
+                {
+                  "ko": "착용 레벨 제한 138 이상 장비는 최대 30성까지 강화할 수 있습니다(1.2.401).",
+                  "en": "Equipment with a level requirement of 138 or higher can reach up to 30 stars (1.2.401).",
+                  "zh-Hant": "穿戴等級限制 138 以上的裝備最高可強化到 30 星（1.2.401）。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rate-table-15-22",
+          "title": {
+            "ko": "15~22성 확률표 — 성공·유지·파괴",
+            "en": "15-22 star rate table: success, maintain, destroy",
+            "zh-Hant": "15~22 星機率表：成功、維持、破壞"
+          },
+          "blocks": [
+            {
+              "type": "table",
+              "head": [
+                {
+                  "ko": "현재 성",
+                  "en": "Current stars",
+                  "zh-Hant": "目前星數"
+                },
+                {
+                  "ko": "성공",
+                  "en": "Success",
+                  "zh-Hant": "成功"
+                },
+                {
+                  "ko": "유지",
+                  "en": "Maintain",
+                  "zh-Hant": "維持"
+                },
+                {
+                  "ko": "파괴",
+                  "en": "Destroy",
+                  "zh-Hant": "破壞"
+                }
+              ],
+              "rows": [
+                [
+                  {
+                    "ko": "15성",
+                    "en": "15 stars",
+                    "zh-Hant": "15 星"
+                  },
+                  {
+                    "ko": "30.0%",
+                    "en": "30.0%",
+                    "zh-Hant": "30.0%"
+                  },
+                  {
+                    "ko": "67.9%",
+                    "en": "67.9%",
+                    "zh-Hant": "67.9%"
+                  },
+                  {
+                    "ko": "2.1%",
+                    "en": "2.1%",
+                    "zh-Hant": "2.1%"
+                  }
+                ],
+                [
+                  {
+                    "ko": "16성",
+                    "en": "16 stars",
+                    "zh-Hant": "16 星"
+                  },
+                  {
+                    "ko": "30.0%",
+                    "en": "30.0%",
+                    "zh-Hant": "30.0%"
+                  },
+                  {
+                    "ko": "67.9%",
+                    "en": "67.9%",
+                    "zh-Hant": "67.9%"
+                  },
+                  {
+                    "ko": "2.1%",
+                    "en": "2.1%",
+                    "zh-Hant": "2.1%"
+                  }
+                ],
+                [
+                  {
+                    "ko": "17성",
+                    "en": "17 stars",
+                    "zh-Hant": "17 星"
+                  },
+                  {
+                    "ko": "15.0%",
+                    "en": "15.0%",
+                    "zh-Hant": "15.0%"
+                  },
+                  {
+                    "ko": "78.2%",
+                    "en": "78.2%",
+                    "zh-Hant": "78.2%"
+                  },
+                  {
+                    "ko": "6.8%",
+                    "en": "6.8%",
+                    "zh-Hant": "6.8%"
+                  }
+                ],
+                [
+                  {
+                    "ko": "18성",
+                    "en": "18 stars",
+                    "zh-Hant": "18 星"
+                  },
+                  {
+                    "ko": "15.0%",
+                    "en": "15.0%",
+                    "zh-Hant": "15.0%"
+                  },
+                  {
+                    "ko": "78.2%",
+                    "en": "78.2%",
+                    "zh-Hant": "78.2%"
+                  },
+                  {
+                    "ko": "6.8%",
+                    "en": "6.8%",
+                    "zh-Hant": "6.8%"
+                  }
+                ],
+                [
+                  {
+                    "ko": "19성",
+                    "en": "19 stars",
+                    "zh-Hant": "19 星"
+                  },
+                  {
+                    "ko": "15.0%",
+                    "en": "15.0%",
+                    "zh-Hant": "15.0%"
+                  },
+                  {
+                    "ko": "76.5%",
+                    "en": "76.5%",
+                    "zh-Hant": "76.5%"
+                  },
+                  {
+                    "ko": "8.5%",
+                    "en": "8.5%",
+                    "zh-Hant": "8.5%"
+                  }
+                ],
+                [
+                  {
+                    "ko": "20성",
+                    "en": "20 stars",
+                    "zh-Hant": "20 星"
+                  },
+                  {
+                    "ko": "30.0%",
+                    "en": "30.0%",
+                    "zh-Hant": "30.0%"
+                  },
+                  {
+                    "ko": "59.5%",
+                    "en": "59.5%",
+                    "zh-Hant": "59.5%"
+                  },
+                  {
+                    "ko": "10.5%",
+                    "en": "10.5%",
+                    "zh-Hant": "10.5%"
+                  }
+                ],
+                [
+                  {
+                    "ko": "21성",
+                    "en": "21 stars",
+                    "zh-Hant": "21 星"
+                  },
+                  {
+                    "ko": "15.0%",
+                    "en": "15.0%",
+                    "zh-Hant": "15.0%"
+                  },
+                  {
+                    "ko": "72.25%",
+                    "en": "72.25%",
+                    "zh-Hant": "72.25%"
+                  },
+                  {
+                    "ko": "12.75%",
+                    "en": "12.75%",
+                    "zh-Hant": "12.75%"
+                  }
+                ],
+                [
+                  {
+                    "ko": "22성",
+                    "en": "22 stars",
+                    "zh-Hant": "22 星"
+                  },
+                  {
+                    "ko": "15.0%",
+                    "en": "15.0%",
+                    "zh-Hant": "15.0%"
+                  },
+                  {
+                    "ko": "68.0%",
+                    "en": "68.0%",
+                    "zh-Hant": "68.0%"
+                  },
+                  {
+                    "ko": "17.0%",
+                    "en": "17.0%",
+                    "zh-Hant": "17.0%"
+                  }
+                ]
+              ]
+            },
+            {
+              "type": "note",
+              "text": {
+                "ko": "메이플스토리 공식 1.2.401 업데이트 안내의 스타포스 확률 표(15~29성)에서 15~22성만 옮겼습니다. 같은 표의 23~29성은 성공 10%·7%·5%·3%·1% 구간이고, 30성까지 강화할 수 있습니다.",
+                "en": "Only the 15-22 star rows are shown from the official 1.2.401 Star Force rate table (15-29 stars). The same table continues with 10%, 7%, 5%, 3% and 1% success for 23-29 stars, with upgrades possible up to 30 stars.",
+                "zh-Hant": "僅擷取官方 1.2.401 星力機率表（15~29 星）中 15~22 星的部分。同表的 23~29 星成功率為 10%、7%、5%、3%、1%，最高可強化到 30 星。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "cost-and-options",
+          "title": {
+            "ko": "파괴 방지·스타캐치·썬데이 — 확률을 바꾸는 옵션",
+            "en": "Safeguard, Star Catch and Sunday options",
+            "zh-Hant": "防破壞、星力捕獲與星期日選項"
+          },
+          "blocks": [
+            {
+              "type": "list",
+              "items": [
+                {
+                  "ko": "파괴 방지: 15~17성 강화에 적용할 수 있고, 비용은 강화 기본 메소의 200%입니다(1.2.401에서 100%→200% 인상).",
+                  "en": "Safeguard: usable on 15-17 star upgrades and costs 200% of the base upgrade meso (raised from 100% in 1.2.401).",
+                  "zh-Hant": "防破壞：可用於 15~17 星強化，費用為強化基本楓幣的 200%（1.2.401 由 100% 調升至 200%）。"
+                },
+                {
+                  "ko": "스타캐치: 성공 시 성공 확률이 원래 확률의 1.05배가 됩니다. 예를 들어 15성 성공 30%는 31.5%가 됩니다.",
+                  "en": "Star Catch: on a successful catch, success chance becomes 1.05x the base rate — for example, 30% at 15 stars becomes 31.5%.",
+                  "zh-Hant": "星力捕獲：捕獲成功時成功率為原本的 1.05 倍，例如 15 星 30% 會變成 31.5%。"
+                },
+                {
+                  "ko": "썬데이 메이플: 이벤트 날 21성 이하 강화에서 파괴 확률이 30% 감소합니다.",
+                  "en": "Sunday Maple: on event days, destroy chance is reduced by 30% for upgrades at 21 stars or below.",
+                  "zh-Hant": "星期日楓之谷：活動日 21 星以下強化時，破壞機率降低 30%。"
+                },
+                {
+                  "ko": "15성 이상은 실패해도 성이 내려가지 않습니다. 1.2.401에서 15성 이상 하락이 없어졌습니다.",
+                  "en": "From 15 stars, a failure never lowers the star level; the downgrade rule was removed in 1.2.401.",
+                  "zh-Hant": "15 星以上失敗不再降星；1.2.401 已取消 15 星以上的下降規則。"
+                },
+                {
+                  "ko": "착용 레벨 제한 138 이상 장비는 최대 30성까지 강화할 수 있습니다.",
+                  "en": "Equipment with a level requirement of 138 or higher can go up to 30 stars.",
+                  "zh-Hant": "穿戴等級限制 138 以上的裝備最高可強化到 30 星。"
+                }
+              ]
+            },
+            {
+              "type": "note",
+              "text": {
+                "ko": "스타캐치 사용 시 파괴·유지 확률을 다시 나누는 계산식과 10~14성 확률·강화 비용식·기대값 모델은 계산기·커뮤니티 기준(official: false)입니다. 위 다섯 항목만 공식 1.2.401 안내와 스타캐치 공지에서 확인한 값입니다.",
+                "en": "The formula that redistributes maintain and destroy chance under Star Catch, the 10-14 star rates, the cost formula and the expected-value model are calculator and community references (official: false). Only the five items above are confirmed by the official 1.2.401 notice and the Star Catch notice.",
+                "zh-Hant": "星力捕獲時重新分配維持與破壞機率的公式、10~14 星機率、強化費用公式與期望值模型皆為計算機／社群參考（official: false）。以上五項才是官方 1.2.401 公告與星力捕獲公告確認的內容。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "order-and-tool",
+          "title": {
+            "ko": "17~22성 순서와 기대비용 확인",
+            "en": "Planning 17 to 22 stars with the cost calculator",
+            "zh-Hant": "17~22 星順序與期望費用確認"
+          },
+          "blocks": [
+            {
+              "type": "p",
+              "text": {
+                "ko": "17성과 18성은 파괴율이 6.8%로 같지만 19성 8.5%, 20성 10.5%, 21성 12.75%, 22성 17.0%로 올라갑니다. 파괴 방지는 15~17성에만 걸리므로, 17→18성을 방어 없이 갈 수 있지만 18→22성은 파괴율이 높은 구간입니다. 강화 버튼을 누르기 전에 계산기로 목표 성수까지의 기대 메소와 기대 파괴 횟수를 비교하세요.",
+                "en": "17 and 18 stars share a 6.8% destroy rate, then it rises to 8.5% at 19, 10.5% at 20, 12.75% at 21 and 17.0% at 22 stars. Safeguard only covers 15-17 stars, so 17 to 18 can be attempted without it while 18 to 22 sits in much riskier brackets. Before pressing upgrade, compare expected meso and expected destroys to your target star level in the calculator.",
+                "zh-Hant": "17 與 18 星破壞率同為 6.8%，之後 19 星 8.5%、20 星 10.5%、21 星 12.75%、22 星 17.0%。防破壞只到 17 星，17→18 星可不安裝防破壞，但 18→22 星屬於高破壞區間。強化前先用計算機比較到目標星數的期望楓幣與期望破壞次數。"
+              }
+            },
+            {
+              "type": "p",
+              "text": {
+                "ko": "NEXA 스타포스 기대비용 계산기는 장비 레벨(140~250제), 시작·목표 성수, 할인·스타캐치·파괴 방지·썬데이 옵션을 넣어 단계별 확률과 기대 메소·기대 파괴 횟수·파괴 없이 도달할 확률을 보여줍니다. 기대값은 시행마다 결과가 달라지는 평균입니다.",
+                "en": "The NEXA Star Force cost calculator takes item level (140-250), start and target stars and options such as discount, Star Catch, Safeguard and Sunday, then shows each step's chance plus expected meso, expected destroys and the chance to reach the target without a destroy. Expected values are averages and vary per run.",
+                "zh-Hant": "NEXA 星力期望費用計算機可輸入裝備等級（140~250）、起始與目標星數及折扣、星力捕獲、防破壞、星期日等選項，顯示各階段機率、期望楓幣、期望破壞次數與無破壞達成機率。期望值為平均值，每次實際結果可能不同。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "limits",
+          "title": {
+            "ko": "미확인과 한계",
+            "en": "Unverified items and limits",
+            "zh-Hant": "未確認與限制"
+          },
+          "blocks": [
+            {
+              "type": "note",
+              "text": {
+                "ko": "미확인: 10~14성 확률(성공 52.5%·47.25%·42%·36.75%·31.5%)과 강화 비용 공식, 기대값 모델, 스타캐치 시 유지·파괴 재분배식은 커뮤니티 표와 계산기 구현 기준이며 공식 표가 아닙니다. 이벤트 할인·샤이닝 스타포스·썬데이 일정은 공지 시점에 따라 달라집니다. 1.2.401 이후 2026-12-24까지 스타포스 확률·비용을 바꾼 패치 공지는 확인하지 못했습니다(확인일 2026-12-24).",
+                "en": "Unverified: 10-14 star rates (success 52.5%, 47.25%, 42%, 36.75%, 31.5%), the cost formula, the expected-value model and the Star Catch redistribution formula come from community tables and calculator implementations, not an official table. Event discounts, Shining Star Force and Sunday schedules change with each notice. No patch notice changing Star Force rates or costs was found between 1.2.401 and 2026-12-24 (checked 2026-12-24).",
+                "zh-Hant": "未確認：10~14 星機率（成功 52.5%、47.25%、42%、36.75%、31.5%）、強化費用公式、期望值模型與星力捕獲時的維持／破壞分配公式，皆來自社群表格與計算機實作，並非官方表。活動折扣、閃耀星力與星期日日程依公告而變。1.2.401 至 2026-12-24 之間未查到會改變星力機率或費用的改版公告（確認日 2026-12-24）。"
+              }
+            }
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": {
+            "ko": "스타포스 15성 이상에서 실패하면 단계가 내려가나요?",
+            "en": "Does Star Force drop a star when an upgrade at 15 stars or above fails?",
+            "zh-Hant": "星力 15 星以上強化失敗會降星嗎？"
+          },
+          "a": {
+            "ko": "아니요. 1.2.401 업데이트에서 15성 이상 강화 실패 시 하락하지 않게 바뀌었습니다. 15성 이상은 성공·유지·파괴 세 결과만 있습니다.",
+            "en": "No. Patch 1.2.401 changed failures at 15 stars and above so they no longer lower the star level; only success, maintain and destroy remain.",
+            "zh-Hant": "不會。1.2.401 改版後，15 星以上強化失敗不再降星，只有成功、維持、破壞三種結果。"
+          }
+        },
+        {
+          "q": {
+            "ko": "파괴 방지는 몇 성까지 되고 비용은 얼마인가요?",
+            "en": "Up to which star level does Safeguard work, and what does it cost?",
+            "zh-Hant": "防破壞適用到幾星？費用是多少？"
+          },
+          "a": {
+            "ko": "15~17성 장비에 적용할 수 있고, 파괴 방지 비용은 강화 기본 메소의 200%입니다(1.2.401에서 100%에서 200%로 인상).",
+            "en": "It applies to 15-17 star upgrades and costs 200% of the base upgrade meso, raised from 100% in 1.2.401.",
+            "zh-Hant": "適用於 15~17 星裝備，費用為強化基本楓幣的 200%（1.2.401 由 100% 調升至 200%）。"
+          }
+        },
+        {
+          "q": {
+            "ko": "스타캐치를 켜면 확률이 얼마나 오르나요?",
+            "en": "How much does Star Catch raise the success chance?",
+            "zh-Hant": "開啟星力捕獲後成功率提高多少？"
+          },
+          "a": {
+            "ko": "성공 확률이 원래 확률의 1.05배가 됩니다. 예를 들어 15성 성공 30%는 31.5%가 됩니다. 유지·파괴 확률을 다시 나누는 방식은 계산기 모델입니다.",
+            "en": "Success chance becomes 1.05x the base rate — 30% at 15 stars becomes 31.5%. How maintain and destroy are redistributed is a calculator model.",
+            "zh-Hant": "成功率變為原本的 1.05 倍，例如 15 星 30% 變成 31.5%。維持與破壞機率的重新分配方式屬於計算機模型。"
+          }
+        },
+        {
+          "q": {
+            "ko": "22성 강화의 파괴 확률은 몇 퍼센트인가요?",
+            "en": "What is the destroy chance at 22 stars?",
+            "zh-Hant": "22 星強化的破壞機率是多少？"
+          },
+          "a": {
+            "ko": "1.2.401 공식 표에서 22성은 성공 15.0%, 유지 68.0%, 파괴 17.0%입니다.",
+            "en": "In the official 1.2.401 table, 22 stars has 15.0% success, 68.0% maintain and 17.0% destroy.",
+            "zh-Hant": "依官方 1.2.401 表，22 星為成功 15.0%、維持 68.0%、破壞 17.0%。"
+          }
+        },
+        {
+          "q": {
+            "ko": "최대 몇 성까지 강화할 수 있나요?",
+            "en": "What is the maximum star level?",
+            "zh-Hant": "最高可以強化到幾星？"
+          },
+          "a": {
+            "ko": "착용 레벨 제한 138 이상 장비는 1.2.401부터 최대 30성까지 강화할 수 있습니다. 이 글의 표는 15~22성만 다룹니다.",
+            "en": "Equipment with a level requirement of 138 or higher can reach up to 30 stars since 1.2.401. The table here covers 15-22 stars only.",
+            "zh-Hant": "穿戴等級限制 138 以上的裝備自 1.2.401 起最高可到 30 星。本文表格只整理 15~22 星。"
+          }
+        }
+      ],
+      "related_tools": [
+        {
+          "id": "maplestory-starforce-calculator",
+          "url": "/maplestory/starforce-calculator/",
+          "label": {
+            "ko": "스타포스 기대비용 계산기",
+            "en": "Star Force cost calculator",
+            "zh-Hant": "星力期望費用計算機"
+          }
+        },
+        {
+          "id": "maplestory-boss-crystal-calculator",
+          "url": "/maplestory/boss-crystal-calculator/",
+          "label": {
+            "ko": "주간 보스 결정석 계산기",
+            "en": "Weekly boss crystal calculator",
+            "zh-Hant": "每週 Boss 結晶石計算機"
+          }
+        },
+        {
+          "id": "hub-maplestory-starforce",
+          "url": "/maplestory/#tab-starforce",
+          "label": {
+            "ko": "스타포스 탭 바로가기",
+            "en": "Star Force tab",
+            "zh-Hant": "星力分頁"
+          }
+        }
+      ],
+      "internal_links": [
+        {
+          "url": "/maplestory/",
+          "label": {
+            "ko": "메이플스토리 공략 허브",
+            "en": "MapleStory hub",
+            "zh-Hant": "新楓之谷攻略專區"
+          }
+        },
+        {
+          "url": "/maplestory/#tab-starforce",
+          "label": {
+            "ko": "스타포스 기대비용 탭",
+            "en": "Star Force calculator tab",
+            "zh-Hant": "星力期望費用的分頁"
+          }
+        },
+        {
+          "url": "/maplestory/starforce-calculator/",
+          "label": {
+            "ko": "스타포스 기대비용 계산기",
+            "en": "Star Force cost calculator",
+            "zh-Hant": "星力期望費用計算機"
+          }
+        },
+        {
+          "url": "/maplestory/boss-crystal-calculator/",
+          "label": {
+            "ko": "주간 보스 결정석 계산기",
+            "en": "Weekly boss crystal calculator",
+            "zh-Hant": "每週 Boss 結晶石計算機"
+          }
+        },
+        {
+          "url": "/ko/guides/maplestory-weekly-boss-crystal-guide/",
+          "label": {
+            "ko": "메이플스토리 주간 결정석 가이드",
+            "en": "MapleStory weekly boss crystal guide",
+            "zh-Hant": "新楓之谷每週頭目結晶收益指南"
+          }
+        },
+        {
+          "url": "/ko/guides/",
+          "label": {
+            "ko": "게임 공략 가이드 목록",
+            "en": "All guides",
+            "zh-Hant": "全部攻略"
+          }
+        }
+      ],
+      "source_refs": [
+        {
+          "url": "https://maplestory.nexon.com/news/update/767",
+          "label": "메이플스토리 공식 1.2.401 업데이트 안내 — 스타포스 개편",
+          "kind": "official",
+          "verified_at": "2026-12-26",
+          "note": "15~29성 확률표, 15성 이상 하락 없음, 파괴 방지 200%, 썬데이 파괴 -30%, 30성 확장"
+        },
+        {
+          "url": "https://maplestory.nexon.com/News/Notice/133192",
+          "label": "메이플스토리 공식 공지 — 스타캐치 성공 확률 1.05배",
+          "kind": "official",
+          "verified_at": "2026-12-26",
+          "note": "스타캐치 성공 확률 1.05배(15성 예시 31.5%)"
+        },
+        {
+          "url": "https://namu.wiki/w/%EB%A9%94%EC%9D%B4%ED%94%8C%EC%8A%A4%ED%86%A0%EB%A6%AC/%EC%8A%A4%ED%83%80%ED%8F%AC%EC%8A%A4%20%EA%B0%95%ED%99%94",
+          "label": "커뮤니티 참고 — 10~14성 확률·비용식·기대값 모델",
+          "kind": "community",
+          "verified_at": "2026-12-24",
+          "note": "official: false. 공식 표가 아닌 계산 모델의 출처"
+        },
+        {
+          "url": "https://goldmir-95.github.io/maplestory/starforce-calculator/",
+          "label": "NEXA 스타포스 기대비용 계산기",
+          "kind": "internal",
+          "verified_at": "2026-12-26",
+          "note": "기대값·파괴 횟수 계산 구현"
+        }
+      ],
+      "unverified": [
+        {
+          "status": "unverified",
+          "note": {
+            "ko": "10~14성 확률(성공 52.5%·47.25%·42%·36.75%·31.5%)과 강화 비용 공식·기대값 모델은 커뮤니티 표와 허브 구현 기준이며 공식 표가 아닙니다.",
+            "en": "The 10-14 star rates (52.5%, 47.25%, 42%, 36.75%, 31.5% success), cost formula and expected-value model follow community tables and the hub implementation, not an official table.",
+            "zh-Hant": "10~14 星機率（52.5%、47.25%、42%、36.75%、31.5%）、強化費用公式與期望值模型為社群表格與專區實作，並非官方表。"
+          }
+        },
+        {
+          "status": "unverified",
+          "note": {
+            "ko": "스타캐치 사용 시 유지·파괴 확률 재분배식과 샤이닝 스타포스·할인권 적용 방식은 계산기 구현이며 공식 공지는 아닙니다.",
+            "en": "The Star Catch maintain/destroy redistribution and how Shining Star Force and discount coupons apply are calculator implementation details, not official notices.",
+            "zh-Hant": "星力捕獲時的維持／破壞分配公式與閃耀星力、折扣券的套用方式為計算機實作，非官方公告。"
+          }
+        }
+      ]
+    },
+    {
+      "slug": "genshin-wish-pity-guide",
+      "game": "genshin",
+      "hub": "genshin",
+      "status": "draft",
+      "title": {
+        "ko": "원신 기원 천장·반천장·별빛 포착 정리",
+        "en": "Genshin Impact Wish pity and Capturing Radiance",
+        "zh-Hant": "原神祈願保底與捕獲明光整理"
+      },
+      "meta_description": {
+        "ko": "원신 7.3 공식 공시 기준으로 캐릭터 이벤트 기원 90천장·50%, 별빛 포착 55%, 무기 기원 80천장·75%를 정리했습니다. 160원석 기준 최대 원석과 일일 의뢰 60원석 루틴도 확인하세요.",
+        "en": "Genshin 7.3 official rates: 90 pity, 50% featured (55% with Capturing Radiance), weapon 80 pity and 75%, 160 Primogems per pull and a daily 60 Primogem routine.",
+        "zh-Hant": "依原神 7.3 官方機率整理：角色祈願 90 保底、50%（捕獲明光 55%）、武器 80 保底 75%，並說明每抽 160 原石與每日 60 原石來源。"
+      },
+      "target_keywords": {
+        "ko": [
+          "원신 천장",
+          "원신 반천장",
+          "원신 기원 확률",
+          "별빛 포착",
+          "원신 무기 천장",
+          "원신 원석 계산",
+          "원신 픽업 확률"
+        ],
+        "en": [
+          "Genshin pity",
+          "Genshin 50/50",
+          "Capturing Radiance",
+          "Genshin weapon pity",
+          "Genshin Wish rates",
+          "Genshin Primogems"
+        ],
+        "zh-Hant": [
+          "原神保底",
+          "原神 50 50",
+          "捕獲明光",
+          "原神武器保底",
+          "原神祈願機率",
+          "原神原石"
+        ]
+      },
+      "summary_3lines": {
+        "ko": [
+          "캐릭터 이벤트 기원은 ★5 기본 0.600%·종합 1.600%, 최대 90회에서 ★5가 확정됩니다.",
+          "★5가 픽업이 아니면 다음 ★5는 확정이고, 별빛 포착이 발동하면 픽업 확률이 50%에서 종합 55%로 오릅니다.",
+          "무기 이벤트 기원은 최대 80회, 픽업 75%이며 운명 포인트는 최대 1포인트입니다."
+        ],
+        "en": [
+          "Character Event Wishes have a 0.600% base and 1.600% consolidated 5-star rate with hard pity at 90.",
+          "Losing the 50/50 guarantees the next 5-star, and Capturing Radiance raises the featured chance from 50% to 55% overall.",
+          "Weapon Event Wishes hard pity at 80, feature the promoted weapon at 75% and use a 1-point Epitomized Path."
+        ],
+        "zh-Hant": [
+          "角色活動祈願的 5 星基本機率 0.600%、含保底 1.600%，最多 90 抽必出 5 星。",
+          "沒抽到機率提升角色時下一次 5 星必定提升；捕獲明光讓機率提升角色合計機率升到 55%。",
+          "武器活動祈願最多 80 抽、機率提升 75%，神鑄定軌的命定值上限為 1 點。"
+        ]
+      },
+      "sections": [
+        {
+          "id": "quick-answers",
+          "title": {
+            "ko": "3분 요약 — 기원 전에 확인하는 다섯 가지",
+            "en": "Three-minute summary: five checks before wishing",
+            "zh-Hant": "三分鐘摘要：祈願前的五個確認"
+          },
+          "blocks": [
+            {
+              "type": "list",
+              "items": [
+                {
+                  "ko": "캐릭터 이벤트 기원: ★5 기본 0.600%, 종합 1.600%, 최대 90회에서 ★5 확정.",
+                  "en": "Character Event Wish: 0.600% base and 1.600% consolidated 5-star rate, hard pity at 90.",
+                  "zh-Hant": "角色活動祈願：5 星基本 0.600%、含保底 1.600%，最多 90 抽必出 5 星。"
+                },
+                {
+                  "ko": "★5 획득 시 기본 50.000% 확률로 픽업, 실패하면 다음 ★5는 반드시 픽업입니다.",
+                  "en": "A 5-star has a 50.000% base chance to be featured; if it is not, the next 5-star is guaranteed.",
+                  "zh-Hant": "抽到 5 星時基本 50.000% 為機率提升角色；沒抽到時下一個 5 星必定提升。"
+                },
+                {
+                  "ko": "별빛 포착은 캐릭터 이벤트 기원에만 적용되고, 기본 0.018%·발동 포함 픽업 합계 55.000%입니다.",
+                  "en": "Capturing Radiance applies only to Character Event Wishes: 0.018% base, and 55.000% featured chance overall when it triggers.",
+                  "zh-Hant": "捕獲明光只適用角色活動祈願：基本 0.018%，計入發動時機率提升合計 55.000%。"
+                },
+                {
+                  "ko": "무기 이벤트 기원: ★5 기본 0.700%·종합 1.850%·최대 80회, 픽업 75.000%, 운명 포인트 최대 1pt.",
+                  "en": "Weapon Event Wish: 0.700% base, 1.850% consolidated, hard pity at 80, 75.000% featured and a 1-point Fate Point cap.",
+                  "zh-Hant": "武器活動祈願：5 星基本 0.700%、含保底 1.850%、最多 80 抽，機率提升 75.000%，命定值上限 1 點。"
+                },
+                {
+                  "ko": "천장 횟수는 캐릭터 이벤트 기원 1·2가 공유하고, 무기 이벤트·일반 기원은 따로 계산합니다.",
+                  "en": "Pity is shared between the two Character Event banners, while the Weapon Event and Standard banners count separately.",
+                  "zh-Hant": "兩個角色活動祈願共用保底次數；武器活動祈願與常駐祈願分開計算。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "pity-table",
+          "title": {
+            "ko": "기원 종류별 천장과 공시 확률",
+            "en": "Hard pity and official rates by Wish type",
+            "zh-Hant": "各祈願類型保底與官方機率"
+          },
+          "blocks": [
+            {
+              "type": "table",
+              "head": [
+                {
+                  "ko": "기원",
+                  "en": "Wish type",
+                  "zh-Hant": "祈願"
+                },
+                {
+                  "ko": "★5 기본",
+                  "en": "5-star base",
+                  "zh-Hant": "5 星基本"
+                },
+                {
+                  "ko": "★5 종합",
+                  "en": "5-star consolidated",
+                  "zh-Hant": "5 星含保底"
+                },
+                {
+                  "ko": "★5 천장",
+                  "en": "5-star hard pity",
+                  "zh-Hant": "5 星保底"
+                },
+                {
+                  "ko": "★5 픽업",
+                  "en": "5-star featured",
+                  "zh-Hant": "5 星機率提升"
+                }
+              ],
+              "rows": [
+                [
+                  {
+                    "ko": "캐릭터 이벤트",
+                    "en": "Character Event",
+                    "zh-Hant": "角色活動"
+                  },
+                  {
+                    "ko": "0.600%",
+                    "en": "0.600%",
+                    "zh-Hant": "0.600%"
+                  },
+                  {
+                    "ko": "1.600%",
+                    "en": "1.600%",
+                    "zh-Hant": "1.600%"
+                  },
+                  {
+                    "ko": "90회",
+                    "en": "90",
+                    "zh-Hant": "90 抽"
+                  },
+                  {
+                    "ko": "50.000% (별빛 포착 포함 55.000%)",
+                    "en": "50.000% (55.000% with Capturing Radiance)",
+                    "zh-Hant": "50.000%（含捕獲明光 55.000%）"
+                  }
+                ],
+                [
+                  {
+                    "ko": "무기 이벤트",
+                    "en": "Weapon Event",
+                    "zh-Hant": "武器活動"
+                  },
+                  {
+                    "ko": "0.700%",
+                    "en": "0.700%",
+                    "zh-Hant": "0.700%"
+                  },
+                  {
+                    "ko": "1.850%",
+                    "en": "1.850%",
+                    "zh-Hant": "1.850%"
+                  },
+                  {
+                    "ko": "80회",
+                    "en": "80",
+                    "zh-Hant": "80 抽"
+                  },
+                  {
+                    "ko": "75.000%",
+                    "en": "75.000%",
+                    "zh-Hant": "75.000%"
+                  }
+                ],
+                [
+                  {
+                    "ko": "일반(상시)",
+                    "en": "Standard",
+                    "zh-Hant": "常駐"
+                  },
+                  {
+                    "ko": "0.600% (캐릭터 0.300% + 무기 0.300%)",
+                    "en": "0.600% (0.300% character + 0.300% weapon)",
+                    "zh-Hant": "0.600%（角色 0.300% + 武器 0.300%）"
+                  },
+                  {
+                    "ko": "1.600%",
+                    "en": "1.600%",
+                    "zh-Hant": "1.600%"
+                  },
+                  {
+                    "ko": "90회",
+                    "en": "90",
+                    "zh-Hant": "90 抽"
+                  },
+                  {
+                    "ko": "픽업 없음",
+                    "en": "No featured",
+                    "zh-Hant": "無機率提升"
+                  }
+                ],
+                [
+                  {
+                    "ko": "★4 캐릭터 이벤트",
+                    "en": "4-star Character Event",
+                    "zh-Hant": "4 星角色活動"
+                  },
+                  {
+                    "ko": "5.100%",
+                    "en": "5.100%",
+                    "zh-Hant": "5.100%"
+                  },
+                  {
+                    "ko": "13.000%",
+                    "en": "13.000%",
+                    "zh-Hant": "13.000%"
+                  },
+                  {
+                    "ko": "10회 (★4 이상)",
+                    "en": "10 (4-star or better)",
+                    "zh-Hant": "10 抽（4 星以上）"
+                  },
+                  {
+                    "ko": "50.000%",
+                    "en": "50.000%",
+                    "zh-Hant": "50.000%"
+                  }
+                ],
+                [
+                  {
+                    "ko": "★4 무기 이벤트",
+                    "en": "4-star Weapon Event",
+                    "zh-Hant": "4 星武器活動"
+                  },
+                  {
+                    "ko": "6.000%",
+                    "en": "6.000%",
+                    "zh-Hant": "6.000%"
+                  },
+                  {
+                    "ko": "14.500%",
+                    "en": "14.500%",
+                    "zh-Hant": "14.500%"
+                  },
+                  {
+                    "ko": "10회 (★4 이상)",
+                    "en": "10 (4-star or better)",
+                    "zh-Hant": "10 抽（4 星以上）"
+                  },
+                  {
+                    "ko": "75.000%",
+                    "en": "75.000%",
+                    "zh-Hant": "75.000%"
+                  }
+                ]
+              ]
+            },
+            {
+              "type": "note",
+              "text": {
+                "ko": "원신 7.3 공식 공시(캐릭터 이벤트 기원 「극야의 첫 여명」·무기 이벤트 기원 「신의 주조」·일반 기원 「세상 여행」) 기준입니다. ★5 픽업 총 획득 확률(천장·별빛 포착 포함)은 캐릭터 이벤트 1.103%, 무기 픽업 2종 합계 1.480%로 공시되어 있습니다.",
+                "en": "Figures are from the official Genshin 7.3 notices for the Character Event, Weapon Event and Standard Wishes. The consolidated featured 5-star rate (including pity and Capturing Radiance) is listed as 1.103% for Character Event and 1.480% for the two promoted weapons combined.",
+                "zh-Hant": "依原神 7.3 官方公告（角色活動祈願、武器活動祈願與常駐祈願）整理。官方列出的機率提升 5 星合計機率（含保底與捕獲明光）為角色活動 1.103%、兩把武器合計 1.480%。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "capturing-radiance",
+          "title": {
+            "ko": "별빛 포착 — 50%를 55%로 올리는 규칙",
+            "en": "Capturing Radiance: how 50% becomes 55%",
+            "zh-Hant": "捕獲明光：讓 50% 變成 55% 的規則"
+          },
+          "blocks": [
+            {
+              "type": "list",
+              "items": [
+                {
+                  "ko": "별빛 포착은 캐릭터 이벤트 기원·캐릭터 이벤트 기원-2에만 적용됩니다. 무기 이벤트·일반 기원에는 없습니다.",
+                  "en": "Capturing Radiance applies only to Character Event Wishes 1 and 2; Weapon Event and Standard Wishes do not have it.",
+                  "zh-Hant": "捕獲明光只適用於角色活動祈願與角色活動祈願-2，武器活動與常駐祈願沒有此規則。"
+                },
+                {
+                  "ko": "기본 발동 확률은 0.018%입니다.",
+                  "en": "Its base trigger rate is 0.018%.",
+                  "zh-Hant": "基本發動機率為 0.018%。"
+                },
+                {
+                  "ko": "별빛 포착 발동을 포함하면 ★5 캐릭터 획득 시 픽업 ★5 출현 확률은 총 55.000%입니다(기본 50.000%).",
+                  "en": "Including Capturing Radiance, the featured 5-star chance when obtaining a 5-star is 55.000% overall (base 50.000%).",
+                  "zh-Hant": "計入捕獲明光時，獲得 5 星角色為機率提升 5 星的合計機率為 55.000%（基本 50.000%）。"
+                },
+                {
+                  "ko": "3회 연속으로 픽업이 아닌 ★5(두 번째)를 획득한 경우, 다음 ★5에서 별빛 포착이 확정 발동합니다.",
+                  "en": "After losing the 50/50 three times in a row, Capturing Radiance is guaranteed to trigger on the next 5-star.",
+                  "zh-Hant": "連續 3 次抽到非機率提升（第二種）5 星後，下一個 5 星必定發動捕獲明光。"
+                },
+                {
+                  "ko": "공시된 캐릭터 이벤트 ★5 픽업 총 획득 확률(천장·별빛 포착 포함)은 1.103%입니다.",
+                  "en": "The listed consolidated featured 5-star rate for Character Event (including pity and Capturing Radiance) is 1.103%.",
+                  "zh-Hant": "官方列出的角色活動 5 星機率提升合計機率（含保底與捕獲明光）為 1.103%。"
+                }
+              ]
+            },
+            {
+              "type": "note",
+              "text": {
+                "ko": "별빛 포착이 발동했을 때 픽업이 확정되는지 여부의 세부 계산은 공시 문구 기준으로만 정리했고, 공시에 없는 회차별 확률 곡선은 만들지 않았습니다.",
+                "en": "Details of how Capturing Radiance converts a 50/50 into a featured 5-star follow only the official notice wording; no per-pull probability curve that is not in the notice has been invented.",
+                "zh-Hant": "捕獲明光發動時是否必定為機率提升角色的細節僅依官方公告文字整理，未編造公告以外的逐抽機率曲線。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "weapon-and-carry",
+          "title": {
+            "ko": "무기 기원·운명 포인트·천장 이월",
+            "en": "Weapon Wish, Fate Points and pity carry-over",
+            "zh-Hant": "武器祈願、命定值與保底繼承"
+          },
+          "blocks": [
+            {
+              "type": "list",
+              "items": [
+                {
+                  "ko": "무기 이벤트 기원: ★5 기본 0.700%, 종합 1.850%, 최대 80회에서 ★5 무기 확정.",
+                  "en": "Weapon Event Wish: 0.700% base and 1.850% consolidated 5-star rate, hard pity at 80.",
+                  "zh-Hant": "武器活動祈願：5 星基本 0.700%、含保底 1.850%，最多 80 抽必出 5 星武器。"
+                },
+                {
+                  "ko": "★5 무기 획득 시 75.000% 확률로 픽업 무기이고, 픽업이 아니면 다음 ★5 무기는 반드시 픽업입니다.",
+                  "en": "A 5-star weapon has a 75.000% chance to be promoted; if it is not, the next 5-star weapon is guaranteed.",
+                  "zh-Hant": "抽到 5 星武器時 75.000% 為機率提升武器；沒抽到時下一個 5 星武器必定提升。"
+                },
+                {
+                  "ko": "「기원·신의 주조」 운명 포인트 최대치는 1pt입니다(5.0에서 2pt→1pt). 기원이 끝나면 운명 포인트는 0으로 초기화됩니다.",
+                  "en": "Epitomized Path Fate Points cap at 1 (changed from 2 to 1 in 5.0) and reset to 0 when the banner ends.",
+                  "zh-Hant": "「神鑄定軌」命定值上限為 1 點（5.0 由 2 點改為 1 點），祈願結束時歸零。"
+                },
+                {
+                  "ko": "캐릭터 이벤트 기원과 캐릭터 이벤트 기원-2는 횟수와 확정 상태를 공유해 함께 누적되고 다음 기원으로 이월됩니다.",
+                  "en": "Character Event Wishes 1 and 2 share both the pity count and the guarantee state, and it carries over to the next Character Event banner.",
+                  "zh-Hant": "角色活動祈願與角色活動祈願-2 共用次數與必定狀態，並繼承到下一個角色活動祈願。"
+                },
+                {
+                  "ko": "무기 이벤트 기원·일반 기원·초보자 기원은 종류별로 천장 횟수를 따로 계산합니다.",
+                  "en": "Weapon Event, Standard and Beginner Wishes each count pity separately by type.",
+                  "zh-Hant": "武器活動、常駐與新手祈願各自分開計算保底次數。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "primogem-and-routine",
+          "title": {
+            "ko": "원석 계산과 일일 의뢰 루틴",
+            "en": "Primogem math and the daily commission routine",
+            "zh-Hant": "原石計算與每日委託循環"
+          },
+          "blocks": [
+            {
+              "type": "table",
+              "head": [
+                {
+                  "ko": "구분",
+                  "en": "Item",
+                  "zh-Hant": "項目"
+                },
+                {
+                  "ko": "원석",
+                  "en": "Primogems",
+                  "zh-Hant": "原石"
+                },
+                {
+                  "ko": "비고",
+                  "en": "Note",
+                  "zh-Hant": "備註"
+                }
+              ],
+              "rows": [
+                [
+                  {
+                    "ko": "1회 기원",
+                    "en": "One Wish",
+                    "zh-Hant": "1 抽"
+                  },
+                  {
+                    "ko": "160",
+                    "en": "160",
+                    "zh-Hant": "160"
+                  },
+                  {
+                    "ko": "10회 = 1,600 (참고 기준)",
+                    "en": "10 Wishes = 1,600 (reference)",
+                    "zh-Hant": "10 抽 = 1,600（參考）"
+                  }
+                ],
+                [
+                  {
+                    "ko": "캐릭터 천장 1회(90회)",
+                    "en": "Character hard pity (90 pulls)",
+                    "zh-Hant": "角色保底 1 次（90 抽）"
+                  },
+                  {
+                    "ko": "14,400",
+                    "en": "14,400",
+                    "zh-Hant": "14,400"
+                  },
+                  {
+                    "ko": "90 × 160 단순 곱",
+                    "en": "90 x 160 simple product",
+                    "zh-Hant": "90 × 160 直接相乘"
+                  }
+                ],
+                [
+                  {
+                    "ko": "캐릭터 확정까지(180회)",
+                    "en": "Worst case featured (180 pulls)",
+                    "zh-Hant": "角色必定提升（180 抽）"
+                  },
+                  {
+                    "ko": "28,800",
+                    "en": "28,800",
+                    "zh-Hant": "28,800"
+                  },
+                  {
+                    "ko": "첫 ★5를 놓쳤을 때의 최대",
+                    "en": "Maximum after losing the first 5-star",
+                    "zh-Hant": "第一個 5 星歪掉時的最大值"
+                  }
+                ],
+                [
+                  {
+                    "ko": "무기 천장(80회)",
+                    "en": "Weapon hard pity (80 pulls)",
+                    "zh-Hant": "武器保底（80 抽）"
+                  },
+                  {
+                    "ko": "12,800",
+                    "en": "12,800",
+                    "zh-Hant": "12,800"
+                  },
+                  {
+                    "ko": "80 × 160 단순 곱",
+                    "en": "80 x 160 simple product",
+                    "zh-Hant": "80 × 160 直接相乘"
+                  }
+                ],
+                [
+                  {
+                    "ko": "일일 의뢰 4개 + 캐서린 보고",
+                    "en": "4 Daily Commissions + Katheryne",
+                    "zh-Hant": "每日委託 4 個 + 向凱瑟琳回報"
+                  },
+                  {
+                    "ko": "60",
+                    "en": "60",
+                    "zh-Hant": "60"
+                  },
+                  {
+                    "ko": "모험 등급 12부터, 하루 1회",
+                    "en": "Adventure Rank 12+, once a day",
+                    "zh-Hant": "冒險等階 12 起，每日一次"
+                  }
+                ]
+              ]
+            },
+            {
+              "type": "p",
+              "text": {
+                "ko": "매일 일일 의뢰 4개를 끝내고 캐서린에게 보고하면 원석 60개와 모험 경험치를 받습니다. 퓨어 레진은 상한 200에 닿기 전에 쓰고, 캐릭터·특성·무기 재료 → 성유물 비경 순서로 씁니다(모험 등급 45 전에는 성유물 비경 효율이 낮습니다). 레진 회복 속도는 원신·스타레일·명조 일일 루틴 가이드에서 비교했습니다.",
+                "en": "Finishing four Daily Commissions and reporting to Katheryne gives 60 Primogems and Adventure EXP every day. Spend Original Resin before it reaches the 200 cap, prioritizing character, talent and weapon materials over Artifact domains (Artifact domain value is low before Adventure Rank 45). Resin regeneration is compared in the Genshin, Star Rail and Wuwa stamina routine guide.",
+                "zh-Hant": "每天完成 4 個每日委託並向凱瑟琳回報，可獲得 60 原石與冒險閱歷。原粹樹脂在到達上限 200 前用掉，優先順序為角色、天賦與武器素材，最後才是聖遺物秘境（冒險等階 45 前秘境的效率較低）。樹脂回復速度比較見原神、星穹鐵道與鳴潮每日循環指南。"
+              }
+            },
+            {
+              "type": "note",
+              "text": {
+                "ko": "1회 160원석은 공식 공시 표기가 아닌 계산 기준이고, 천장 원석은 160을 곱한 단순 계산입니다. 실제 원석 수급은 이벤트·탐사·기행 등에 따라 달라집니다. 일일 의뢰 60원석은 게임 내 표기와 공개 초보 가이드 기준입니다.",
+                "en": "The 160 Primogems per Wish figure is a calculation reference, not an official notice value, and the pity totals are simple products by 160. Actual Primogem income varies with events, exploration and the Battle Pass. The 60 Primogems from Daily Commissions follows the in-game display and public beginner guides.",
+                "zh-Hant": "每抽 160 原石為計算參考而非官方公告數值，保底原石只是乘以 160 的結果。實際原石收入依活動、探索與紀行而異。每日委託 60 原石依遊戲內標示與公開新手攻略。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "limits",
+          "title": {
+            "ko": "미확인과 한계",
+            "en": "Unverified items and limits",
+            "zh-Hant": "未確認與限制"
+          },
+          "blocks": [
+            {
+              "type": "note",
+              "text": {
+                "ko": "미확인: 소프트 천장 시작 회차(캐릭터 74회·무기 63회 추정)는 커뮤니티 추정이며 공식 공시에 회차별 확률 곡선이 없습니다. 예상 뽑기 수(★5 62.5회·픽업 90.7회)와 1회 160원석은 계산 모델(official: false)입니다. 픽업 일정과 공시 문구는 버전마다 바뀌므로 기원 화면에서 확인하세요.",
+                "en": "Unverified: soft pity starting points (74 for characters, 63 for weapons) are community estimates; the official notice has no per-pull curve. Expected pull counts (62.5 per 5-star, 90.7 per featured) and 160 Primogems per Wish are calculation models (official: false). Banner schedules and notice wording change by version, so check the Wish screen.",
+                "zh-Hant": "未確認：軟保底起始抽數（角色 74、武器 63）為社群估計，官方公告沒有逐抽機率曲線。期望抽數（5 星 62.5 抽、機率提升 90.7 抽）與每抽 160 原石為計算模型（official: false）。卡池與公告文字依版本變動，請以祈願畫面為準。"
+              }
+            }
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": {
+            "ko": "원신 반천장이 뭔가요?",
+            "en": "What is the Genshin 50/50?",
+            "zh-Hant": "原神的 50/50 是什麼？"
+          },
+          "a": {
+            "ko": "★5를 뽑았을 때 픽업 캐릭터가 나올 확률이 기본 50.000%라는 뜻입니다. 픽업이 나오지 않으면 다음 ★5는 반드시 픽업입니다. 별빛 포착이 발동하면 픽업 확률은 종합 55.000%가 됩니다.",
+            "en": "It means a 5-star has a 50.000% base chance to be the featured character; if you miss, the next 5-star is guaranteed featured. With Capturing Radiance the featured chance is 55.000% overall.",
+            "zh-Hant": "指抽到 5 星時，為機率提升角色的基本機率是 50.000%。沒抽到時下一個 5 星必定為機率提升角色；計入捕獲明光後合計為 55.000%。"
+          }
+        },
+        {
+          "q": {
+            "ko": "원신 천장은 몇 회인가요?",
+            "en": "How many pulls is Genshin hard pity?",
+            "zh-Hant": "原神保底是幾抽？"
+          },
+          "a": {
+            "ko": "캐릭터 이벤트 기원은 최대 90회, 무기 이벤트 기원은 최대 80회에서 ★5가 확정됩니다. ★4 이상은 10회마다 최소 1개 보장됩니다.",
+            "en": "Character Event Wishes guarantee a 5-star by pull 90 and Weapon Event Wishes by pull 80. A 4-star or better is guaranteed at least once every 10 pulls.",
+            "zh-Hant": "角色活動祈願最多 90 抽、武器活動祈願最多 80 抽必出 5 星；每 10 抽至少保證 1 個 4 星以上。"
+          }
+        },
+        {
+          "q": {
+            "ko": "별빛 포착은 언제 발동하나요?",
+            "en": "When does Capturing Radiance trigger?",
+            "zh-Hant": "捕獲明光何時發動？"
+          },
+          "a": {
+            "ko": "캐릭터 이벤트 기원에서 기본 0.018%로 발동하고, 발동을 포함하면 ★5 픽업 확률은 55.000%입니다. 3회 연속으로 픽업이 아닌 ★5를 획득한 경우 다음 ★5에서 확정 발동합니다.",
+            "en": "It triggers at a 0.018% base rate on Character Event Wishes, bringing the featured 5-star chance to 55.000% when it fires. After three consecutive lost 50/50s, it is guaranteed on the next 5-star.",
+            "zh-Hant": "在角色活動祈願以基本 0.018% 發動，計入發動時 5 星機率提升合計 55.000%。連續 3 次抽到非機率提升 5 星後，下一個 5 星必定發動。"
+          }
+        },
+        {
+          "q": {
+            "ko": "무기 기원 천장과 픽업 확률은?",
+            "en": "What are the Weapon Wish pity and featured rate?",
+            "zh-Hant": "武器祈願的保底與機率提升是多少？"
+          },
+          "a": {
+            "ko": "무기 이벤트 기원은 최대 80회에서 ★5 무기가 확정되고, ★5 무기 획득 시 75.000% 확률로 픽업 무기이며 실패하면 다음 ★5 무기가 픽업으로 확정됩니다. 운명 포인트는 최대 1포인트입니다.",
+            "en": "Weapon Event Wishes guarantee a 5-star weapon by pull 80; each 5-star weapon has a 75.000% chance to be promoted, and a miss guarantees the next one. Fate Points cap at 1.",
+            "zh-Hant": "武器活動祈願最多 80 抽必出 5 星武器；抽到 5 星武器時 75.000% 為機率提升武器，沒抽到時下一個必定提升。命定值上限 1 點。"
+          }
+        },
+        {
+          "q": {
+            "ko": "천장 횟수는 다음 기원으로 이월되나요?",
+            "en": "Does pity carry over to the next banner?",
+            "zh-Hant": "保底次數會繼承到下一個卡池嗎？"
+          },
+          "a": {
+            "ko": "캐릭터 이벤트 기원과 캐릭터 이벤트 기원-2는 횟수와 확정 상태를 공유해 함께 누적되고 다음 기원으로 이월됩니다. 무기 이벤트 기원과 일반 기원은 각각 따로 계산합니다.",
+            "en": "Character Event Wishes 1 and 2 share the count and guarantee state, and both carry over to the next Character Event banner. Weapon Event and Standard Wishes count separately.",
+            "zh-Hant": "角色活動祈願與角色活動祈願-2 共用次數與必定狀態，並繼承到下一個角色活動卡池。武器活動與常駐祈願分開計算。"
+          }
+        }
+      ],
+      "related_tools": [
+        {
+          "id": "genshin-pity-calculator",
+          "url": "/genshin/pity-calculator/",
+          "label": {
+            "ko": "원신 기원 천장 확률·원석 계산기",
+            "en": "Genshin Wish pity and Primogem calculator",
+            "zh-Hant": "原神祈願保底與原石計算機"
+          }
+        },
+        {
+          "id": "genshin-resin-calculator",
+          "url": "/genshin/resin-calculator/",
+          "label": {
+            "ko": "원신 퓨어 레진 계산기",
+            "en": "Genshin Original Resin calculator",
+            "zh-Hant": "原神原粹樹脂計算機"
+          }
+        },
+        {
+          "id": "genshin-elemental-reactions",
+          "url": "/genshin/elemental-reactions/",
+          "label": {
+            "ko": "원신 원소 반응표",
+            "en": "Genshin Elemental Reaction chart",
+            "zh-Hant": "原神元素反應表"
+          }
+        },
+        {
+          "id": "hub-genshin-guide",
+          "url": "/genshin/#tab-guide",
+          "label": {
+            "ko": "원신 초보 가이드 탭",
+            "en": "Genshin beginner guide tab",
+            "zh-Hant": "原神新手指南分頁"
+          }
+        }
+      ],
+      "internal_links": [
+        {
+          "url": "/genshin/",
+          "label": {
+            "ko": "원신 공략 허브",
+            "en": "Genshin Impact hub",
+            "zh-Hant": "原神攻略專區"
+          }
+        },
+        {
+          "url": "/genshin/#tab-guide",
+          "label": {
+            "ko": "원신 초보 가이드 탭",
+            "en": "Genshin beginner guide tab",
+            "zh-Hant": "原神新手指南分頁"
+          }
+        },
+        {
+          "url": "/genshin/pity-calculator/",
+          "label": {
+            "ko": "원신 기원 천장 확률·원석 계산기",
+            "en": "Genshin Wish pity calculator",
+            "zh-Hant": "原神祈願保底計算機"
+          }
+        },
+        {
+          "url": "/genshin/resin-calculator/",
+          "label": {
+            "ko": "원신 퓨어 레진 계산기",
+            "en": "Genshin Original Resin calculator",
+            "zh-Hant": "原神原粹樹脂計算機"
+          }
+        },
+        {
+          "url": "/ko/guides/genshin-starrail-wuwa-stamina-routine-guide/",
+          "label": {
+            "ko": "원신·스타레일·명조 일일 루틴 비교",
+            "en": "Genshin, Star Rail and Wuwa stamina routines",
+            "zh-Hant": "原神、星穹鐵道與鳴潮每日體力循環"
+          }
+        },
+        {
+          "url": "/ko/guides/",
+          "label": {
+            "ko": "게임 공략 가이드 목록",
+            "en": "All guides",
+            "zh-Hant": "全部攻略"
+          }
+        }
+      ],
+      "source_refs": [
+        {
+          "url": "https://genshin.hoyoverse.com/ko/news/public",
+          "label": "원신 공식 기원 공시 확률(7.3)",
+          "kind": "official",
+          "verified_at": "2026-12-26",
+          "note": "캐릭터 이벤트·무기 이벤트·일반 기원 확률과 천장"
+        },
+        {
+          "url": "https://genshin.hoyoverse.com/ko/news/detail/125274",
+          "label": "원신 공식 공지 — 별빛 포착 안내",
+          "kind": "official",
+          "verified_at": "2026-12-26",
+          "note": "별빛 포착 기본 0.018%, 종합 55.000%, 3회 연속 실패 후 확정"
+        },
+        {
+          "url": "https://support.hoyoverse.com/hc/en-us/articles/50333940684953-How-does-the-Wish-guarantee-system-work",
+          "label": "HoYoverse 고객센터 — 기원 보장 시스템 안내",
+          "kind": "official",
+          "verified_at": "2026-12-26",
+          "note": "천장 공유·이월, 확정 규칙"
+        },
+        {
+          "url": "https://wikiwiki.jp/genshinwiki/%E7%A5%88%E9%A1%98",
+          "label": "커뮤니티 참고 — 소프트 천장 추정(캐릭터 74회·무기 63회)",
+          "kind": "community",
+          "verified_at": "2026-12-24",
+          "note": "official: false"
+        },
+        {
+          "url": "https://goldmir-95.github.io/genshin/pity-calculator/",
+          "label": "NEXA 원신 기원 천장 확률·원석 계산기",
+          "kind": "internal",
+          "verified_at": "2026-12-26",
+          "note": "확률·원석 계산 구현"
+        }
+      ],
+      "unverified": [
+        {
+          "status": "unverified",
+          "note": {
+            "ko": "소프트 천장 시작 회차(캐릭터 74회·무기 63회)는 커뮤니티 추정이며 공식 공시에 회차별 확률 곡선이 없습니다.",
+            "en": "Soft pity starts (74 for characters, 63 for weapons) are community estimates; the official notice has no per-pull probability curve.",
+            "zh-Hant": "軟保底起始抽數（角色 74、武器 63）為社群估計，官方公告沒有逐抽機率曲線。"
+          }
+        },
+        {
+          "status": "unverified",
+          "note": {
+            "ko": "1회 160원석, 예상 뽑기 수(★5 62.5회·픽업 90.7회), 일일 의뢰 60원석은 공식 공시 수치가 아닌 계산 모델·초보 가이드 기준입니다.",
+            "en": "160 Primogems per Wish, expected pull counts (62.5 per 5-star, 90.7 per featured) and 60 Primogems from Daily Commissions are calculation models or beginner-guide figures, not official notice values.",
+            "zh-Hant": "每抽 160 原石、期望抽數（5 星 62.5 抽、機率提升 90.7 抽）與每日委託 60 原石屬於計算模型或新手攻略，不是官方公告數值。"
+          }
+        }
+      ]
+    },
+    {
+      "slug": "starrail-relic-lightcone-priority-guide",
+      "game": "starrail",
+      "hub": "starrail",
+      "status": "draft",
+      "title": {
+        "ko": "붕괴: 스타레일 유물·광추 육성 우선순위",
+        "en": "Honkai: Star Rail relic and Light Cone priority",
+        "zh-Hant": "崩壞：星穹鐵道 遺器與光錐養成順序"
+      },
+      "meta_description": {
+        "ko": "붕괴: 스타레일 유물·광추를 어떤 순서로 맞출지 정리했습니다. 레벨·광추·행적 → 유물 주옵션 → 속도 목표 순서, 4.7 기준 T0 빌드 예시, 개척력 300 상한·6분 회복과 주간 루틴까지.",
+        "en": "Star Rail Relic and Light Cone upgrade order: level and Traces first, main stats next, Speed last, with 4.7 T0 examples and the Trailblaze Power 300 routine.",
+        "zh-Hant": "整理崩壞：星穹鐵道遺器與光錐的養成順序：先等級、光錐、行跡，再遺器主詞條與速度目標，附 4.7 T0 範例與開拓力 300 循環。"
+      },
+      "target_keywords": {
+        "ko": [
+          "스타레일 유물 우선순위",
+          "스타레일 광추",
+          "스타레일 육성 순서",
+          "스타레일 주옵션",
+          "스타레일 속도 134",
+          "스타레일 개척력 300"
+        ],
+        "en": [
+          "Star Rail relic priority",
+          "Star Rail Light Cone",
+          "Star Rail build order",
+          "Star Rail main stats",
+          "Star Rail Speed 134",
+          "Trailblaze Power 300"
+        ],
+        "zh-Hant": [
+          "星穹鐵道 遺器優先",
+          "星穹鐵道光錐",
+          "星穹鐵道養成順序",
+          "遺器主詞條",
+          "速度 134",
+          "開拓力 300"
+        ]
+      },
+      "summary_3lines": {
+        "ko": [
+          "육성 순서는 레벨·광추·행적 → 유물 주옵션 → 속도·부옵션 순서이고, 초반에는 부옵션 파밍보다 주옵션 맞추기가 먼저입니다.",
+          "개척력은 상한 300, 6분에 1 회복, 넘치면 예비 개척력이 18분에 1씩 최대 2,400까지 쌓입니다.",
+          "4.7 기준 T0 빌드에서도 서포터는 속도 160, 딜러는 134처럼 목표 속도와 주옵션이 역할별로 갈립니다."
+        ],
+        "en": [
+          "Upgrade in this order: level, Light Cone and Traces, then Relic main stats, then Speed and substats; main stats matter before substat farming.",
+          "Trailblaze Power caps at 300, regenerates 1 per 6 minutes, and overflows into Reserved Trailblaze Power at 1 per 18 minutes up to 2,400.",
+          "In 4.7 T0 builds, supports aim for 160 Speed while DPS units sit around 134, with main stats chosen by role."
+        ],
+        "zh-Hant": [
+          "養成順序是等級、光錐、行跡，接著遺器主詞條，最後才是速度與副詞條。",
+          "開拓力上限 300，每 6 分鐘回復 1 點；滿溢後轉為後備開拓力，每 18 分鐘 1 點，最多 2,400 點。",
+          "4.7 T0 配置中，輔助目標速度 160、主輸出約 134，主詞條依角色定位而不同。"
+        ]
+      },
+      "sections": [
+        {
+          "id": "quick-answers",
+          "title": {
+            "ko": "3분 요약 — 유물을 맞추기 전에 확인하는 다섯 가지",
+            "en": "Three-minute summary: five checks before farming Relics",
+            "zh-Hant": "三分鐘摘要：刷遺器前的五個確認"
+          },
+          "blocks": [
+            {
+              "type": "list",
+              "items": [
+                {
+                  "ko": "빌드 순서는 레벨·광추·행적 → 유물 주옵션 → 속도·부옵션입니다.",
+                  "en": "Build order: level, Light Cone and Traces, then Relic main stats, then Speed and substats.",
+                  "zh-Hant": "養成順序：等級、光錐、行跡 → 遺器主詞條 → 速度與副詞條。"
+                },
+                {
+                  "ko": "개척력은 상한 300, 6분에 1 회복이고 0에서 가득까지 30시간입니다. 넘치면 예비 개척력이 18분에 1씩 최대 2,400까지 쌓입니다.",
+                  "en": "Trailblaze Power caps at 300, regenerates 1 per 6 minutes (30 hours from 0 to full); overflow goes to Reserved Trailblaze Power at 1 per 18 minutes up to 2,400.",
+                  "zh-Hant": "開拓力上限 300，每 6 分鐘回復 1 點（0 到滿需 30 小時）；滿溢後轉為後備開拓力，每 18 分鐘 1 點，最多 2,400 點。"
+                },
+                {
+                  "ko": "주간 보스 전쟁의 여운은 1회 30 개척력으로 주 3회까지 보상을 줍니다.",
+                  "en": "Echo of War costs 30 Trailblaze Power per run and pays rewards up to three times a week.",
+                  "zh-Hant": "歷戰餘響每次 30 開拓力，每週最多 3 次獎勵。"
+                },
+                {
+                  "ko": "주간 보상은 월요일 05:00 KST에 초기화되고, 엔드게임 3종은 6주 기수로 2주 간격 교대합니다.",
+                  "en": "Weekly rewards reset Monday 05:00 KST, and the three endgame modes rotate on 6-week cycles staggered by two weeks.",
+                  "zh-Hant": "每週獎勵於週一 05:00（KST）重置；三種終局玩法以 6 週為一輪、間隔 2 週輪替。"
+                },
+                {
+                  "ko": "4.7 T0 빌드 예시에서 서포터·버퍼는 속도 160, 딜러는 134를 목표로 잡습니다(커뮤니티 빌드 기준).",
+                  "en": "In 4.7 T0 build examples, supports and buffers aim for 160 Speed and DPS units for 134 (community builds).",
+                  "zh-Hant": "4.7 T0 配置範例中，輔助與增益角色以速度 160、主輸出以 134 為目標（社群配置）。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "build-order",
+          "title": {
+            "ko": "육성 순서 — 레벨·광추·행적이 유물보다 먼저",
+            "en": "Build order: level, Light Cone and Traces before Relics",
+            "zh-Hant": "養成順序：等級、光錐、行跡先於遺器"
+          },
+          "blocks": [
+            {
+              "type": "ol",
+              "items": [
+                {
+                  "ko": "1) 주력 4명 확정 — 딜러 1, 서포터·서브 딜러 2, 생존 1의 기본 틀을 정합니다.",
+                  "en": "1) Pick your four core units: one DPS, two support or sub-DPS slots, and one sustain.",
+                  "zh-Hant": "1) 先確定主力 4 人：1 名主輸出、2 名輔助或副輸出、1 名生存位。"
+                },
+                {
+                  "ko": "2) 캐릭터 레벨·승급으로 레벨 상한을 엽니다.",
+                  "en": "2) Raise character level and Ascension to open the level cap.",
+                  "zh-Hant": "2) 提升角色等級與突破，解鎖等級上限。"
+                },
+                {
+                  "ko": "3) 광추 레벨과 중첩, 핵심 행적(스킬)을 올립니다.",
+                  "en": "3) Level the Light Cone, its superimposition and core Traces.",
+                  "zh-Hant": "3) 提升光錐等級與疊影，以及核心行跡（技能）。"
+                },
+                {
+                  "ko": "4) 유물은 세트와 주옵션부터 맞춥니다. 무작위 부옵션은 마지막입니다.",
+                  "en": "4) Fit Relics by set and main stats first; random substats come last.",
+                  "zh-Hant": "4) 遺器先湊套裝與主詞條，隨機副詞條留到最後。"
+                },
+                {
+                  "ko": "5) 역할별 속도 목표에 맞춘 뒤 부옵션을 다듬습니다.",
+                  "en": "5) Meet the role's Speed target, then polish substats.",
+                  "zh-Hant": "5) 達到定位的速度目標後，再調整副詞條。"
+                }
+              ]
+            },
+            {
+              "type": "note",
+              "text": {
+                "ko": "유물 비경 파밍은 균형 레벨이 오른 뒤에 하는 편이 좋습니다. 초반에는 주옵션만 맞아도 충분하고, 무작위 부옵션을 다듬는 데 개척력을 쓰기 전에 캐릭터·광추·행적을 먼저 올리세요.",
+                "en": "Farm Cavern of Corrosion relics after Equilibrium Level rises. Early on, main stats alone are enough; spend Trailblaze Power on characters, Light Cones and Traces before chasing random substats.",
+                "zh-Hant": "均衡等級提升後再刷遺器秘境較有效率。前期主詞條正確即可，在追求隨機副詞條前，先把開拓力用在角色、光錐與行跡上。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "main-stats",
+          "title": {
+            "ko": "역할별 주옵션과 목표 속도",
+            "en": "Main stats and Speed targets by role",
+            "zh-Hant": "各定位主詞條與速度目標"
+          },
+          "blocks": [
+            {
+              "type": "table",
+              "head": [
+                {
+                  "ko": "자리",
+                  "en": "Role",
+                  "zh-Hant": "定位"
+                },
+                {
+                  "ko": "몸통",
+                  "en": "Body",
+                  "zh-Hant": "軀幹"
+                },
+                {
+                  "ko": "다리",
+                  "en": "Feet",
+                  "zh-Hant": "腳部"
+                },
+                {
+                  "ko": "구체",
+                  "en": "Sphere",
+                  "zh-Hant": "次元球"
+                },
+                {
+                  "ko": "매듭",
+                  "en": "Rope",
+                  "zh-Hant": "連結繩"
+                },
+                {
+                  "ko": "목표 속도 예시",
+                  "en": "Speed target example",
+                  "zh-Hant": "速度目標範例"
+                }
+              ],
+              "rows": [
+                [
+                  {
+                    "ko": "메인 딜러",
+                    "en": "Main DPS",
+                    "zh-Hant": "主輸出"
+                  },
+                  {
+                    "ko": "치명타 확률 또는 피해",
+                    "en": "CRIT Rate or DMG",
+                    "zh-Hant": "暴擊率或暴擊傷害"
+                  },
+                  {
+                    "ko": "공격력%·HP%·속도(계수에 따라)",
+                    "en": "ATK%, HP% or Speed (by scaling)",
+                    "zh-Hant": "攻擊%、生命%或速度（依倍率）"
+                  },
+                  {
+                    "ko": "속성 피해 또는 공격력%",
+                    "en": "Elemental DMG or ATK%",
+                    "zh-Hant": "屬性傷害或攻擊%"
+                  },
+                  {
+                    "ko": "공격력%·HP%·에너지 회복",
+                    "en": "ATK%, HP% or Energy Regen",
+                    "zh-Hant": "攻擊%、生命%或能量恢復"
+                  },
+                  {
+                    "ko": "134",
+                    "en": "134",
+                    "zh-Hant": "134"
+                  }
+                ],
+                [
+                  {
+                    "ko": "서포터·버퍼",
+                    "en": "Support / Buffer",
+                    "zh-Hant": "輔助／增益"
+                  },
+                  {
+                    "ko": "HP% 또는 치명타 확률",
+                    "en": "HP% or CRIT Rate",
+                    "zh-Hant": "生命%或暴擊率"
+                  },
+                  {
+                    "ko": "속도",
+                    "en": "Speed",
+                    "zh-Hant": "速度"
+                  },
+                  {
+                    "ko": "HP% 또는 방어력%",
+                    "en": "HP% or DEF%",
+                    "zh-Hant": "生命%或防禦%"
+                  },
+                  {
+                    "ko": "에너지 회복",
+                    "en": "Energy Regen",
+                    "zh-Hant": "能量恢復"
+                  },
+                  {
+                    "ko": "160",
+                    "en": "160",
+                    "zh-Hant": "160"
+                  }
+                ],
+                [
+                  {
+                    "ko": "생존(풍요·보존)",
+                    "en": "Sustain (Abundance / Preservation)",
+                    "zh-Hant": "生存（豐饒／存護）"
+                  },
+                  {
+                    "ko": "치유량 보너스·HP%·방어력%",
+                    "en": "Outgoing Healing, HP% or DEF%",
+                    "zh-Hant": "治療量加成、生命%或防禦%"
+                  },
+                  {
+                    "ko": "속도",
+                    "en": "Speed",
+                    "zh-Hant": "速度"
+                  },
+                  {
+                    "ko": "HP% 또는 방어력%",
+                    "en": "HP% or DEF%",
+                    "zh-Hant": "生命%或防禦%"
+                  },
+                  {
+                    "ko": "에너지 회복",
+                    "en": "Energy Regen",
+                    "zh-Hant": "能量恢復"
+                  },
+                  {
+                    "ko": "160",
+                    "en": "160",
+                    "zh-Hant": "160"
+                  }
+                ]
+              ]
+            },
+            {
+              "type": "note",
+              "text": {
+                "ko": "4.7 허브 빌드 표(2026-11-26 갱신)와 T0 빌드 예시에서 공통되는 값입니다. 캐릭터의 계수(공격력·HP·속도)에 따라 주옵션이 달라지므로 상세 빌드는 스타레일 허브 도감을 확인하세요.",
+                "en": "These values come from the 4.7 hub build table (updated 2026-11-26) and T0 build examples. Main stats depend on whether a character scales with ATK, HP or Speed, so check the Star Rail hub codex for the exact build.",
+                "zh-Hant": "這些數值整理自 4.7 專區配置表（2026-11-26 更新）與 T0 範例。主詞條依角色倍率（攻擊、生命或速度）而異，詳細配置請看星穹鐵道專區圖鑑。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "t0-examples",
+          "title": {
+            "ko": "4.7 T0 빌드 예시 — 광추와 유물 세트",
+            "en": "4.7 T0 build examples: Light Cones and Relic sets",
+            "zh-Hant": "4.7 T0 配置範例：光錐與遺器套裝"
+          },
+          "blocks": [
+            {
+              "type": "table",
+              "head": [
+                {
+                  "ko": "캐릭터(역할)",
+                  "en": "Character (role)",
+                  "zh-Hant": "角色（定位）"
+                },
+                {
+                  "ko": "추천 광추",
+                  "en": "Light Cone",
+                  "zh-Hant": "推薦光錐"
+                },
+                {
+                  "ko": "유물 세트",
+                  "en": "Relic sets",
+                  "zh-Hant": "遺器套裝"
+                },
+                {
+                  "ko": "목표 스탯",
+                  "en": "Stat target",
+                  "zh-Hant": "目標數值"
+                }
+              ],
+              "rows": [
+                [
+                  {
+                    "ko": "카스토리스 (메인 딜러)",
+                    "en": "카스토리스 (Main DPS)",
+                    "zh-Hant": "카스토리스（主輸出）"
+                  },
+                  {
+                    "ko": "이별이 더 아름답도록",
+                    "en": "이별이 더 아름답도록 (hub label)",
+                    "zh-Hant": "이별이 더 아름답도록"
+                  },
+                  {
+                    "ko": "망국을 애도하는 시인 4세트 + 고요한 습골지 2세트",
+                    "en": "망국을 애도하는 시인 4pc + 고요한 습골지 2pc",
+                    "zh-Hant": "망국을 애도하는 시인 4 件 + 고요한 습골지 2 件"
+                  },
+                  {
+                    "ko": "HP 계수 · HP% → 치확 → 치피 → HP",
+                    "en": "HP scaling; HP% > CRIT Rate > CRIT DMG > HP",
+                    "zh-Hant": "生命倍率；生命% > 暴擊率 > 暴擊傷害 > 生命"
+                  }
+                ],
+                [
+                  {
+                    "ko": "에버나이트 (메인 딜러)",
+                    "en": "에버나이트 (Main DPS)",
+                    "zh-Hant": "에버나이트（主輸出）"
+                  },
+                  {
+                    "ko": "긴 밤의 별빛에게",
+                    "en": "긴 밤의 별빛에게 (hub label)",
+                    "zh-Hant": "긴 밤의 별빛에게"
+                  },
+                  {
+                    "ko": "천지를 재창조한 구세주 4세트 + 고요한 습골지 2세트",
+                    "en": "천지를 재창조한 구세주 4pc + 고요한 습골지 2pc",
+                    "zh-Hant": "천지를 재창조한 구세주 4 件 + 고요한 습골지 2 件"
+                  },
+                  {
+                    "ko": "HP 계수 · 치확 → 치피 → HP% → HP",
+                    "en": "HP scaling; CRIT Rate > CRIT DMG > HP% > HP",
+                    "zh-Hant": "生命倍率；暴擊率 > 暴擊傷害 > 生命% > 生命"
+                  }
+                ],
+                [
+                  {
+                    "ko": "은랑 LV.999 (메인 딜러)",
+                    "en": "은랑 LV.999 (Main DPS)",
+                    "zh-Hant": "은랑 LV.999（主輸出）"
+                  },
+                  {
+                    "ko": "갤럭시 시티에 오신 것을 환영합니다",
+                    "en": "갤럭시 시티에 오신 것을 환영합니다 (hub label)",
+                    "zh-Hant": "갤럭시 시티에 오신 것을 환영합니다"
+                  },
+                  {
+                    "ko": "빛나는 공훈의 마법 소녀 4세트 + 0호 스테이지 펑크 로드 2세트",
+                    "en": "빛나는 공훈의 마법 소녀 4pc + 0호 스테이지 펑크 로드 2pc",
+                    "zh-Hant": "빛나는 공훈의 마법 소녀 4 件 + 0호 스테이지 펑크 로드 2 件"
+                  },
+                  {
+                    "ko": "속도 134 · 치확 → 치피 → HP%/방어력%",
+                    "en": "Speed 134; CRIT Rate > CRIT DMG > HP%/DEF%",
+                    "zh-Hant": "速度 134；暴擊率 > 暴擊傷害 > 生命%／防禦%"
+                  }
+                ],
+                [
+                  {
+                    "ko": "효광 (버퍼)",
+                    "en": "효광 (Buffer)",
+                    "zh-Hant": "효광（增益）"
+                  },
+                  {
+                    "ko": "그녀가 보기로 결심했을 때",
+                    "en": "그녀가 보기로 결심했을 때 (hub label)",
+                    "zh-Hant": "그녀가 보기로 결심했을 때"
+                  },
+                  {
+                    "ko": "천명에 응해 먼 길을 떠난 점술가 4세트 + 바다에 잠긴 루샤카 2세트",
+                    "en": "천명에 응해 먼 길을 떠난 점술가 4pc + 바다에 잠긴 루샤카 2pc",
+                    "zh-Hant": "천명에 응해 먼 길을 떠난 점술가 4 件 + 바다에 잠긴 루샤카 2 件"
+                  },
+                  {
+                    "ko": "속도 160 · 속도 → 치확 → 치피 → HP%/방어력%",
+                    "en": "Speed 160; Speed > CRIT Rate > CRIT DMG > HP%/DEF%",
+                    "zh-Hant": "速度 160；速度 > 暴擊率 > 暴擊傷害 > 生命%／防禦%"
+                  }
+                ],
+                [
+                  {
+                    "ko": "히아킨 (생존)",
+                    "en": "히아킨 (Sustain)",
+                    "zh-Hant": "히아킨（生存）"
+                  },
+                  {
+                    "ko": "무지개가 영원히 하늘에 머물길",
+                    "en": "무지개가 영원히 하늘에 머물길 (hub label)",
+                    "zh-Hant": "무지개가 영원히 하늘에 머물길"
+                  },
+                  {
+                    "ko": "태양과 번개의 여전사 4세트 + 사색하는 거목 2세트",
+                    "en": "태양과 번개의 여전사 4pc + 사색하는 거목 2pc",
+                    "zh-Hant": "태양과 번개의 여전사 4 件 + 사색하는 거목 2 件"
+                  },
+                  {
+                    "ko": "속도 160 · 속도 → HP% → 치피 → HP",
+                    "en": "Speed 160; Speed > HP% > CRIT DMG > HP",
+                    "zh-Hant": "速度 160；速度 > 生命% > 暴擊傷害 > 生命"
+                  }
+                ]
+              ]
+            },
+            {
+              "type": "note",
+              "text": {
+                "ko": "4.7 캐릭터 빌드 표와 커뮤니티 사용률 집계(CHCH)를 대조한 NEXA 허브 정리입니다. 공식 게임 수치가 아니며 4.8 신규 캐릭터는 아직 반영되지 않았습니다. 광추·유물·캐릭터 고유명은 허브의 한국어 표기를 그대로 썼습니다.",
+                "en": "These builds come from the NEXA hub, which cross-checks the 4.7 character build table with community usage data (CHCH). They are not official game data, and 4.8 characters are not included yet. Light Cone, Relic and character proper names keep the hub's Korean labels.",
+                "zh-Hant": "此配置是 NEXA 專區將 4.7 角色配置表與社群使用率（CHCH）對照後的整理，並非官方數據，尚未收錄 4.8 新角色。光錐、遺器與角色專有名稱沿用專區的韓文標示。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "trailblaze-routine",
+          "title": {
+            "ko": "개척력 300 루틴과 주간 일정",
+            "en": "The Trailblaze Power 300 routine and weekly schedule",
+            "zh-Hant": "開拓力 300 循環與每週日程"
+          },
+          "blocks": [
+            {
+              "type": "table",
+              "head": [
+                {
+                  "ko": "항목",
+                  "en": "Item",
+                  "zh-Hant": "項目"
+                },
+                {
+                  "ko": "수치·일정",
+                  "en": "Value / schedule",
+                  "zh-Hant": "數值／日程"
+                },
+                {
+                  "ko": "내용",
+                  "en": "Details",
+                  "zh-Hant": "內容"
+                }
+              ],
+              "rows": [
+                [
+                  {
+                    "ko": "개척력 상한",
+                    "en": "Trailblaze Power cap",
+                    "zh-Hant": "開拓力上限"
+                  },
+                  {
+                    "ko": "300 · 6분에 1",
+                    "en": "300, 1 per 6 min",
+                    "zh-Hant": "300，每 6 分鐘 1 點"
+                  },
+                  {
+                    "ko": "0에서 가득까지 30시간, 하루 240 회복",
+                    "en": "30 hours from 0 to full; 240 per day",
+                    "zh-Hant": "0 到滿需 30 小時，每日回復 240"
+                  }
+                ],
+                [
+                  {
+                    "ko": "예비 개척력",
+                    "en": "Reserved Trailblaze Power",
+                    "zh-Hant": "後備開拓力"
+                  },
+                  {
+                    "ko": "18분에 1 · 최대 2,400",
+                    "en": "1 per 18 min, max 2,400",
+                    "zh-Hant": "每 18 分鐘 1 點，最多 2,400"
+                  },
+                  {
+                    "ko": "상한에 닿은 뒤에만 적립, 한 번에 300까지 꺼내기",
+                    "en": "Accumulates only at or above the cap; withdraw up to 300 at a time",
+                    "zh-Hant": "達上限後才累積，一次最多取出 300"
+                  }
+                ],
+                [
+                  {
+                    "ko": "전쟁의 여운(주간 보스)",
+                    "en": "Echo of War (weekly boss)",
+                    "zh-Hant": "歷戰餘響（週本）"
+                  },
+                  {
+                    "ko": "1회 30 · 주 3회",
+                    "en": "30 per run, 3 per week",
+                    "zh-Hant": "每次 30，每週 3 次"
+                  },
+                  {
+                    "ko": "주간 보스 재료는 행적 레벨에 사용",
+                    "en": "Weekly boss materials level Traces",
+                    "zh-Hant": "週本素材用於行跡等級"
+                  }
+                ],
+                [
+                  {
+                    "ko": "시뮬레이션 우주",
+                    "en": "Simulated Universe",
+                    "zh-Hant": "模擬宇宙"
+                  },
+                  {
+                    "ko": "1회 40",
+                    "en": "40 per run",
+                    "zh-Hant": "每次 40"
+                  },
+                  {
+                    "ko": "패스 보상·유물·장신구 추출",
+                    "en": "Pass rewards, Relic and Planar Ornament extraction",
+                    "zh-Hant": "獎勵、遺器與位面飾品萃取"
+                  }
+                ],
+                [
+                  {
+                    "ko": "엔드게임 3종",
+                    "en": "Three endgame modes",
+                    "zh-Hant": "三種終局玩法"
+                  },
+                  {
+                    "ko": "6주 기수 · 2주 간격 교대",
+                    "en": "6-week cycles, staggered 2 weeks apart",
+                    "zh-Hant": "6 週一輪，間隔 2 週輪替"
+                  },
+                  {
+                    "ko": "혼돈의 기억·허구 이야기·종말의 환영",
+                    "en": "Memory of Chaos, Pure Fiction, Apocalyptic Shadow",
+                    "zh-Hant": "混沌回憶、虛構敘事、末日幻影"
+                  }
+                ],
+                [
+                  {
+                    "ko": "주간 초기화",
+                    "en": "Weekly reset",
+                    "zh-Hant": "每週重置"
+                  },
+                  {
+                    "ko": "월요일 05:00 KST",
+                    "en": "Monday 05:00 KST",
+                    "zh-Hant": "週一 05:00（KST）"
+                  },
+                  {
+                    "ko": "일일 항목은 05:00 KST 갱신, 우편은 30일 후 소멸",
+                    "en": "Daily items reset 05:00 KST; mail expires after 30 days",
+                    "zh-Hant": "每日項目 05:00（KST）更新，郵件 30 天後消失"
+                  }
+                ]
+              ]
+            },
+            {
+              "type": "note",
+              "text": {
+                "ko": "개척력이 넘치면 회복이 예비 개척력(3분의 1 속도)으로만 쌓이므로 상한 아래로 유지하는 것이 좋습니다. 차분화 우주 주간 보상처럼 개척력을 쓰지 않는 콘텐츠도 함께 챙기세요.",
+                "en": "Once Trailblaze Power is full, regeneration drops to Reserved Trailblaze Power at one-third speed, so keep it below the cap. Also collect weekly rewards that cost no Trailblaze Power, such as Divergent Universe.",
+                "zh-Hant": "開拓力滿溢後回復會降為後備開拓力的三分之一速度，建議維持在上限以下。也別忘了領取不消耗開拓力的每週獎勵，例如差分宇宙。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "limits",
+          "title": {
+            "ko": "미확인과 한계",
+            "en": "Unverified items and limits",
+            "zh-Hant": "未確認與限制"
+          },
+          "blocks": [
+            {
+              "type": "note",
+              "text": {
+                "ko": "미확인: 캐릭터별 광추·유물 추천과 속도 목표는 커뮤니티 빌드·사용률 집계(4.7)이며 공식 수치가 아닙니다. 4.8 신규 캐릭터·광추는 허브 4.7 빌드에 반영되지 않았습니다. 개척력 상한 300은 3.0 변경으로 커뮤니티 위키에서 확인했고, 예비 개척력 2,400·18분은 공식 HoYoLAB 안내(1.3)에서 확인했습니다. 엔드게임 기수 종료일은 시즌마다 바뀌므로 허브 엔드게임 탭에서 확인하세요.",
+                "en": "Unverified: per-character Light Cone and Relic picks and Speed targets come from community builds and usage data (4.7), not official numbers. New 4.8 characters and Light Cones are not in the hub's 4.7 builds. The 300 Trailblaze Power cap (changed in 3.0) was checked in a community wiki, while the 2,400 Reserved cap and 18-minute rate come from the official HoYoLAB notice (1.3). Endgame cycle end dates change each season; check the hub endgame tab.",
+                "zh-Hant": "未確認：各角色的光錐、遺器推薦與速度目標來自社群配置與使用率（4.7），非官方數值。4.8 新角色與光錐尚未納入專區 4.7 配置。開拓力上限 300（3.0 變更）以社群維基確認，後備開拓力 2,400 與 18 分鐘來自官方 HoYoLAB 公告（1.3）。終局玩法週期結束日依賽季變動，請見專區終局分頁。"
+              }
+            }
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": {
+            "ko": "스타레일 개척력은 얼마나 모이나요?",
+            "en": "How much Trailblaze Power does Star Rail give?",
+            "zh-Hant": "星穹鐵道的開拓力上限與回復速度是多少？"
+          },
+          "a": {
+            "ko": "상한은 300이고 6분에 1씩 회복해 0에서 가득까지 30시간이 걸립니다. 가득 찬 뒤에는 예비 개척력이 18분에 1씩 최대 2,400까지 쌓이고 한 번에 300까지 꺼내 쓸 수 있습니다.",
+            "en": "The cap is 300 and it regenerates 1 every 6 minutes, taking 30 hours from 0 to full. Once full, Reserved Trailblaze Power accumulates 1 per 18 minutes up to 2,400 and can be withdrawn up to 300 at a time.",
+            "zh-Hant": "上限 300，每 6 分鐘回復 1 點，0 到滿需 30 小時。滿溢後後備開拓力每 18 分鐘累積 1 點、最多 2,400 點，一次最多取出 300 點。"
+          }
+        },
+        {
+          "q": {
+            "ko": "유물과 행적 중 뭘 먼저 올리나요?",
+            "en": "Should I farm Relics or Traces first?",
+            "zh-Hant": "遺器和行跡要先升哪個？"
+          },
+          "a": {
+            "ko": "레벨·광추·행적을 먼저 올리고 유물은 세트와 주옵션을 맞춘 뒤 마지막에 부옵션을 다듬습니다.",
+            "en": "Raise level, Light Cone and Traces first, then fit Relics by set and main stats, and polish substats last.",
+            "zh-Hant": "先升等級、光錐與行跡，遺器先湊套裝與主詞條，最後再調整副詞條。"
+          }
+        },
+        {
+          "q": {
+            "ko": "서포터 속도 목표는 몇인가요?",
+            "en": "What Speed should supports reach?",
+            "zh-Hant": "輔助的速度目標是多少？"
+          },
+          "a": {
+            "ko": "4.7 T0 빌드 예시에서 서포터·버퍼는 160, 딜러는 134를 목표로 잡습니다. 캐릭터와 파티에 따라 달라질 수 있으니 도감 빌드를 확인하세요.",
+            "en": "In the 4.7 T0 build examples, supports and buffers aim for 160 and DPS units for 134. This varies by character and team, so check the hub codex builds.",
+            "zh-Hant": "4.7 T0 配置範例中，輔助與增益角色目標 160、主輸出 134。會依角色與隊伍不同，請查看專區圖鑑配置。"
+          }
+        },
+        {
+          "q": {
+            "ko": "주간 보스는 주에 몇 번 도나요?",
+            "en": "How many times a week should I run the weekly boss?",
+            "zh-Hant": "每週要打幾次週本？"
+          },
+          "a": {
+            "ko": "전쟁의 여운은 1회 30 개척력으로 주 3회까지 보상을 줍니다. 주간 보상은 월요일 05:00 KST에 초기화됩니다.",
+            "en": "Echo of War costs 30 Trailblaze Power per run and rewards up to three runs a week. Weekly rewards reset Monday 05:00 KST.",
+            "zh-Hant": "歷戰餘響每次 30 開拓力，每週最多 3 次獎勵；每週獎勵於週一 05:00（KST）重置。"
+          }
+        },
+        {
+          "q": {
+            "ko": "엔드게임 3종은 언제 초기화되나요?",
+            "en": "When do the three endgame modes reset?",
+            "zh-Hant": "三種終局玩法何時重置？"
+          },
+          "a": {
+            "ko": "혼돈의 기억·허구 이야기·종말의 환영은 6주 기수로 2주 간격으로 교대합니다. 각 콘텐츠의 현재 종료일은 허브 엔드게임 탭에서 확인하세요.",
+            "en": "Memory of Chaos, Pure Fiction and Apocalyptic Shadow run on 6-week cycles staggered two weeks apart. Check the hub endgame tab for each mode's current end date.",
+            "zh-Hant": "混沌回憶、虛構敘事與末日幻影以 6 週為一輪、間隔 2 週輪替。各玩法的目前結束日期請看專區終局分頁。"
+          }
+        }
+      ],
+      "related_tools": [
+        {
+          "id": "starrail-trailblaze-power-calculator",
+          "url": "/starrail/trailblaze-power-calculator/",
+          "label": {
+            "ko": "개척력 계산기 — 회복 시간·예비 개척력",
+            "en": "Trailblaze Power calculator",
+            "zh-Hant": "開拓力計算機"
+          }
+        },
+        {
+          "id": "starrail-warp-calculator",
+          "url": "/starrail/warp-calculator/",
+          "label": {
+            "ko": "워프 천장 확률·성옥 계산기",
+            "en": "Warp pity and Stellar Jade calculator",
+            "zh-Hant": "躍遷保底與星瓊計算機"
+          }
+        },
+        {
+          "id": "hub-starrail-endgame",
+          "url": "/starrail/#tab-endgame",
+          "label": {
+            "ko": "혼돈·허구·종말 빌더",
+            "en": "Endgame team builder",
+            "zh-Hant": "終局配置器"
+          }
+        },
+        {
+          "id": "hub-starrail-roster",
+          "url": "/starrail/#tab-roster",
+          "label": {
+            "ko": "캐릭터 도감 69명",
+            "en": "69-character codex",
+            "zh-Hant": "69 名角色圖鑑"
+          }
+        }
+      ],
+      "internal_links": [
+        {
+          "url": "/starrail/",
+          "label": {
+            "ko": "붕괴: 스타레일 공략 허브",
+            "en": "Honkai: Star Rail hub",
+            "zh-Hant": "崩壞：星穹鐵道攻略專區"
+          }
+        },
+        {
+          "url": "/starrail/#tab-guide",
+          "label": {
+            "ko": "스타레일 초보 가이드 탭",
+            "en": "Star Rail beginner guide tab",
+            "zh-Hant": "星穹鐵道新手指南分頁"
+          }
+        },
+        {
+          "url": "/starrail/trailblaze-power-calculator/",
+          "label": {
+            "ko": "개척력 계산기",
+            "en": "Trailblaze Power calculator",
+            "zh-Hant": "開拓力計算機"
+          }
+        },
+        {
+          "url": "/starrail/warp-calculator/",
+          "label": {
+            "ko": "워프 천장 계산기",
+            "en": "Warp pity calculator",
+            "zh-Hant": "躍遷保底計算機"
+          }
+        },
+        {
+          "url": "/ko/guides/genshin-starrail-wuwa-stamina-routine-guide/",
+          "label": {
+            "ko": "원신·스타레일·명조 일일 루틴 비교",
+            "en": "Genshin, Star Rail and Wuwa stamina routines",
+            "zh-Hant": "原神、星穹鐵道與鳴潮每日體力循環"
+          }
+        },
+        {
+          "url": "/ko/guides/",
+          "label": {
+            "ko": "게임 공략 가이드 목록",
+            "en": "All guides",
+            "zh-Hant": "全部攻略"
+          }
+        }
+      ],
+      "source_refs": [
+        {
+          "url": "https://hsr.hoyoverse.com/ko-kr/news/public",
+          "label": "붕괴: 스타레일 공식 워프 공시 확률(4.8)",
+          "kind": "official",
+          "verified_at": "2026-12-26",
+          "note": "캐릭터·광추 워프 확률·천장·픽업 규칙"
+        },
+        {
+          "url": "https://support.hoyoverse.com/hc/en-us/articles/50913710696217-How-does-the-pity-system-work-for-different-banners-and-reruns",
+          "label": "HoYoverse 고객센터 — 워프 종류별 천장 계산",
+          "kind": "official",
+          "verified_at": "2026-12-26",
+          "note": "천장 이월·종류별 독립 계산"
+        },
+        {
+          "url": "https://www.hoyolab.com/article/21174438",
+          "label": "HoYoLAB 공식 — Trailblaze Power System Optimization Details(1.3)",
+          "kind": "official",
+          "verified_at": "2026-12-26",
+          "note": "예비 개척력 18분에 1·최대 2,400"
+        },
+        {
+          "url": "https://honkai-star-rail.fandom.com/wiki/Trailblaze_Power",
+          "label": "커뮤니티 위키 — 개척력 상한 300·6분에 1(3.0 변경)",
+          "kind": "community",
+          "verified_at": "2026-12-26",
+          "note": "공식 공지 페이지 대신 커뮤니티 위키에서 확인"
+        },
+        {
+          "url": "https://goldmir-95.github.io/starrail/",
+          "label": "NEXA 붕괴: 스타레일 허브 — 4.7 빌드 표·사용률 집계",
+          "kind": "internal",
+          "verified_at": "2026-12-26",
+          "note": "커뮤니티 빌드·사용률 데이터를 허브에 정리"
+        }
+      ],
+      "unverified": [
+        {
+          "status": "unverified",
+          "note": {
+            "ko": "캐릭터별 광추·유물 추천, 세트 이름, 속도 목표(134·160)는 4.7 커뮤니티 빌드·사용률 집계이며 공식 수치가 아닙니다.",
+            "en": "Per-character Light Cone and Relic picks, set names and Speed targets (134/160) come from 4.7 community builds and usage data, not official numbers.",
+            "zh-Hant": "各角色的光錐、遺器推薦、套裝名稱與速度目標（134、160）來自 4.7 社群配置與使用率，非官方數值。"
+          }
+        },
+        {
+          "status": "unverified",
+          "note": {
+            "ko": "4.8 신규 캐릭터·광추는 허브 4.7 빌드에 반영되지 않았고, 개척력 상한 300은 커뮤니티 위키에서 확인했습니다.",
+            "en": "New 4.8 characters and Light Cones are not in the hub's 4.7 builds, and the 300 Trailblaze Power cap was verified in a community wiki.",
+            "zh-Hant": "4.8 新角色與光錐尚未納入專區 4.7 配置；開拓力上限 300 以社群維基確認。"
+          }
+        }
+      ]
+    },
+    {
+      "slug": "wuwa-astrite-echo-routine-guide",
+      "game": "wuwa",
+      "hub": "wuwa",
+      "status": "draft",
+      "title": {
+        "ko": "명조 별의 소리 수급과 에코 주옵션 루틴",
+        "en": "Wuthering Waves Astrite and Echo routine guide",
+        "zh-Hant": "鳴潮 星聲獲取與聲骸主詞條循環"
+      },
+      "meta_description": {
+        "ko": "명조 별의 소리 수급처와 웨이브플레이트 240 소모 루틴을 정리했습니다. 일일 활동 100점(하루 별의 소리 60), 역경의 탑 심경 4주 800, 에코 4-3-3-1-1 주옵션과 Convene 80천장·50/50까지 확인하세요.",
+        "en": "WuWa Astrite sources and Waveplate 240 routine: 60 Astrite a day from Activity 100, Tower 800 per 4-week cycle, Echo 4-3-3-1-1 stats and 80-pity Convene.",
+        "zh-Hant": "整理鳴潮星聲來源與結晶波片 240 循環：每日活躍 100 點 60 星聲、逆境之塔每 4 週 800、聲骸 4-3-3-1-1 主詞條與 80 保底。"
+      },
+      "target_keywords": {
+        "ko": [
+          "명조 별의 소리",
+          "명조 별의 소리 수급",
+          "명조 웨이브플레이트",
+          "명조 에코 주옵션",
+          "명조 일일 루틴",
+          "명조 역경의 탑",
+          "명조 튜닝 천장"
+        ],
+        "en": [
+          "Wuthering Waves Astrite",
+          "WuWa Astrite farming",
+          "WuWa Waveplate",
+          "WuWa Echo main stats",
+          "WuWa daily routine",
+          "Tower of Adversity"
+        ],
+        "zh-Hant": [
+          "鳴潮 星聲",
+          "鳴潮 星聲獲取",
+          "鳴潮 結晶波片",
+          "鳴潮 聲骸主詞條",
+          "鳴潮 每日",
+          "逆境之塔"
+        ]
+      },
+      "summary_3lines": {
+        "ko": [
+          "일일 활동 100점(별의 소리 60개)과 웨이브플레이트 180 소모를 매일 채우는 것이 가장 꾸준한 수입입니다.",
+          "웨이브플레이트는 상한 240, 6분에 1 회복으로 24시간이면 가득 차고, 역경의 탑 심경은 4주마다 800 별의 소리를 줍니다.",
+          "에코는 총 코스트 12의 4-3-3-1-1이 표준이고, 딜러는 4코스트 치명타·3코스트 속성 피해·1코스트 공격력%가 기본입니다."
+        ],
+        "en": [
+          "The steadiest income is finishing Activity 100 each day (60 Astrite) and spending at least 180 Waveplates.",
+          "Waveplates cap at 240 and refill 1 per 6 minutes (full in 24 hours); Tower of Adversity Hazard floors pay 800 Astrite every 4 weeks.",
+          "Echoes use a 12-cost 4-3-3-1-1 layout: Crit on the 4-cost, Elemental DMG on 3-cost and ATK% on 1-cost for main damage dealers."
+        ],
+        "zh-Hant": [
+          "最穩定的收入是每天完成活躍度 100 點（60 星聲）並消耗至少 180 結晶波片。",
+          "結晶波片上限 240，每 6 分鐘回復 1 點、24 小時回滿；逆境之塔深境每 4 週給 800 星聲。",
+          "聲骸總 Cost 12，標準配置為 4-3-3-1-1：主輸出用 4 Cost 暴擊、3 Cost 屬性傷害、1 Cost 攻擊%。"
+        ]
+      },
+      "sections": [
+        {
+          "id": "quick-answers",
+          "title": {
+            "ko": "3분 요약 — 매일 챙기는 다섯 가지",
+            "en": "Three-minute summary: five daily checks",
+            "zh-Hant": "三分鐘摘要：每日五個確認"
+          },
+          "blocks": [
+            {
+              "type": "list",
+              "items": [
+                {
+                  "ko": "일일 활동 100점 = 별의 소리 60개(20·40·60·80점 각 10개 + 100점 20개)입니다.",
+                  "en": "Activity 100 points pays 60 Astrite (10 each at 20, 40, 60 and 80 points, plus 20 at 100).",
+                  "zh-Hant": "活躍度 100 點＝60 星聲（20、40、60、80 點各 10 星聲，100 點 20 星聲）。"
+                },
+                {
+                  "ko": "웨이브플레이트는 상한 240, 6분에 1 회복으로 24시간이면 가득 차고, 가득 찬 뒤에는 결정이 12분에 1개(최대 480)만 쌓입니다.",
+                  "en": "Waveplates cap at 240, refill 1 per 6 minutes (full in 24 hours), then only Waveplate Crystals accumulate, 1 per 12 minutes up to 480.",
+                  "zh-Hant": "結晶波片上限 240，每 6 分鐘回復 1 點、24 小時回滿；回滿後只會累積結晶，每 12 分鐘 1 個、最多 480。"
+                },
+                {
+                  "ko": "일일 활동 100점은 웨이브플레이트 180 소모(60점) + 로그인(20점) + 나이트메어·테이싯 1회(20점)로 채울 수 있습니다.",
+                  "en": "100 Activity points can come from spending 180 Waveplates (60 points), login (20) and one Nightmare Purification or Tacet Nest run (20).",
+                  "zh-Hant": "每日 100 點可透過消耗 180 結晶波片（60 點）、登入（20 點）與夢魘淨化或無音區 1 次（20 點）達成。"
+                },
+                {
+                  "ko": "주간은 주간 도전 3회(1회 60), 주간 활동 보상, 지정 합성 10회, COST 4 에코 강화 흡수 20회를 확인합니다.",
+                  "en": "Weekly tasks: 3 weekly challenges (60 Waveplates each), weekly activity rewards, 10 targeted Syntheses and 20 COST 4 Echo absorption upgrades.",
+                  "zh-Hant": "每週項目：每週挑戰 3 次（每次 60）、每週活躍獎勵、指定合成 10 次、COST 4 聲骸強化吸收 20 次。"
+                },
+                {
+                  "ko": "역경의 탑 심경 12층은 4주 주기로 사이클당 별의 소리 800개를 줍니다.",
+                  "en": "Tower of Adversity Hazard floors (12 stages across three towers) pay 800 Astrite per 4-week cycle.",
+                  "zh-Hant": "逆境之塔深境 12 層每 4 週一輪，每輪給 800 星聲。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "astrite-sources",
+          "title": {
+            "ko": "별의 소리 수급처 — 일일·4주·수시",
+            "en": "Astrite sources: daily, 4-week and occasional",
+            "zh-Hant": "星聲來源：每日、4 週與不定期"
+          },
+          "blocks": [
+            {
+              "type": "table",
+              "head": [
+                {
+                  "ko": "주기",
+                  "en": "Cycle",
+                  "zh-Hant": "週期"
+                },
+                {
+                  "ko": "수급처",
+                  "en": "Source",
+                  "zh-Hant": "來源"
+                },
+                {
+                  "ko": "별의 소리·보상",
+                  "en": "Astrite / reward",
+                  "zh-Hant": "星聲／獎勵"
+                },
+                {
+                  "ko": "비고",
+                  "en": "Note",
+                  "zh-Hant": "備註"
+                }
+              ],
+              "rows": [
+                [
+                  {
+                    "ko": "매일",
+                    "en": "Daily",
+                    "zh-Hant": "每日"
+                  },
+                  {
+                    "ko": "가이드북 일일 활동 100점",
+                    "en": "Guidebook Activity 100",
+                    "zh-Hant": "指南活躍度 100"
+                  },
+                  {
+                    "ko": "60",
+                    "en": "60",
+                    "zh-Hant": "60"
+                  },
+                  {
+                    "ko": "20·40·60·80점 각 10 + 100점 20",
+                    "en": "10 each at 20/40/60/80 + 20 at 100",
+                    "zh-Hant": "20／40／60／80 各 10＋100 點 20"
+                  }
+                ],
+                [
+                  {
+                    "ko": "매일",
+                    "en": "Daily",
+                    "zh-Hant": "每日"
+                  },
+                  {
+                    "ko": "웨이브플레이트 180 소모",
+                    "en": "Spend 180 Waveplates",
+                    "zh-Hant": "消耗 180 結晶波片"
+                  },
+                  {
+                    "ko": "활동 점수 60",
+                    "en": "60 Activity points",
+                    "zh-Hant": "活躍度 60 點"
+                  },
+                  {
+                    "ko": "100점의 가장 큰 비중",
+                    "en": "Largest share of 100 points",
+                    "zh-Hant": "佔 100 點的最大比重"
+                  }
+                ],
+                [
+                  {
+                    "ko": "4주",
+                    "en": "4 weeks",
+                    "zh-Hant": "4 週"
+                  },
+                  {
+                    "ko": "역경의 탑 심경(잔향·울림·심연 각 4층 = 12층)",
+                    "en": "Tower of Adversity Hazard (three towers x 4 floors = 12)",
+                    "zh-Hant": "逆境之塔深境（三座塔各 4 層，共 12 層）"
+                  },
+                  {
+                    "ko": "사이클당 800",
+                    "en": "800 per cycle",
+                    "zh-Hant": "每輪 800"
+                  },
+                  {
+                    "ko": "1회성: 스테이블 800·실험 1,000",
+                    "en": "One-time: Stable 800, Experimental 1,000",
+                    "zh-Hant": "一次性：穩定區 800、實驗區 1,000"
+                  }
+                ],
+                [
+                  {
+                    "ko": "수시",
+                    "en": "Occasional",
+                    "zh-Hant": "不定期"
+                  },
+                  {
+                    "ko": "리딤 코드·점검 보상",
+                    "en": "Redeem codes and maintenance mail",
+                    "zh-Hant": "兌換碼與維護補償"
+                  },
+                  {
+                    "ko": "방송 코드 3종 합 300 · 상시 WUTHERINGGIFT 50",
+                    "en": "Broadcast codes total 300; WUTHERINGGIFT 50",
+                    "zh-Hant": "直播碼 3 組合計 300；常駐 WUTHERINGGIFT 50"
+                  },
+                  {
+                    "ko": "점검 보상은 우편 지급(예: 4.0 300)",
+                    "en": "Maintenance pays by mail (e.g. 300 for 4.0)",
+                    "zh-Hant": "維護補償以郵件發放（例：4.0 為 300）"
+                  }
+                ],
+                [
+                  {
+                    "ko": "수시",
+                    "en": "Occasional",
+                    "zh-Hant": "不定期"
+                  },
+                  {
+                    "ko": "이벤트",
+                    "en": "Events",
+                    "zh-Hant": "活動"
+                  },
+                  {
+                    "ko": "공지별 상이",
+                    "en": "Varies by notice",
+                    "zh-Hant": "依公告而異"
+                  },
+                  {
+                    "ko": "기간 한정",
+                    "en": "Time-limited",
+                    "zh-Hant": "限時"
+                  }
+                ]
+              ]
+            },
+            {
+              "type": "note",
+              "text": {
+                "ko": "일일 활동 60 별의 소리는 공개 위키·가이드에서 교차 확인한 값(10+10+10+10+20)이고, 게임 내 표시가 우선입니다. 점검·방송 코드 보상은 버전마다 다릅니다.",
+                "en": "The 60 daily Astrite figure (10+10+10+10+20) was cross-checked in public wikis and guides; the in-game display takes priority. Maintenance and broadcast code rewards change by version.",
+                "zh-Hant": "每日 60 星聲（10+10+10+10+20）經公開維基與攻略交叉確認，實際以遊戲內標示為準。維護與直播碼獎勵依版本而異。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "waveplate-and-routine",
+          "title": {
+            "ko": "웨이브플레이트 240 루틴 — 소모처별 비용",
+            "en": "The Waveplate 240 routine: costs by activity",
+            "zh-Hant": "結晶波片 240 循環：各玩法消耗"
+          },
+          "blocks": [
+            {
+              "type": "table",
+              "head": [
+                {
+                  "ko": "소모처",
+                  "en": "Activity",
+                  "zh-Hant": "玩法"
+                },
+                {
+                  "ko": "1회 비용",
+                  "en": "Cost per run",
+                  "zh-Hant": "每次消耗"
+                },
+                {
+                  "ko": "얻는 것",
+                  "en": "Reward",
+                  "zh-Hant": "可獲得"
+                }
+              ],
+              "rows": [
+                [
+                  {
+                    "ko": "주간 도전",
+                    "en": "Weekly Challenge",
+                    "zh-Hant": "每週挑戰"
+                  },
+                  {
+                    "ko": "60",
+                    "en": "60",
+                    "zh-Hant": "60"
+                  },
+                  {
+                    "ko": "주간 보스 보상(주 3회)",
+                    "en": "Weekly boss rewards (3 per week)",
+                    "zh-Hant": "每週首領獎勵（每週 3 次）"
+                  }
+                ],
+                [
+                  {
+                    "ko": "보스 도전",
+                    "en": "Boss Challenge",
+                    "zh-Hant": "首領挑戰"
+                  },
+                  {
+                    "ko": "60",
+                    "en": "60",
+                    "zh-Hant": "60"
+                  },
+                  {
+                    "ko": "공명자 돌파 재료",
+                    "en": "Resonator Ascension materials",
+                    "zh-Hant": "共鳴者突破素材"
+                  }
+                ],
+                [
+                  {
+                    "ko": "테이싯 필드",
+                    "en": "Tacet Field",
+                    "zh-Hant": "無音區"
+                  },
+                  {
+                    "ko": "60",
+                    "en": "60",
+                    "zh-Hant": "60"
+                  },
+                  {
+                    "ko": "에코·에코 경험치",
+                    "en": "Echoes and Echo EXP",
+                    "zh-Hant": "聲骸與聲骸經驗"
+                  }
+                ],
+                [
+                  {
+                    "ko": "연성 도전",
+                    "en": "Forgery Challenge",
+                    "zh-Hant": "凝素領域"
+                  },
+                  {
+                    "ko": "40",
+                    "en": "40",
+                    "zh-Hant": "40"
+                  },
+                  {
+                    "ko": "무기·스킬 재료",
+                    "en": "Weapon and skill materials",
+                    "zh-Hant": "武器與技能素材"
+                  }
+                ],
+                [
+                  {
+                    "ko": "시뮬레이션 도전",
+                    "en": "Simulation Challenge",
+                    "zh-Hant": "模擬領域"
+                  },
+                  {
+                    "ko": "40",
+                    "en": "40",
+                    "zh-Hant": "40"
+                  },
+                  {
+                    "ko": "경험치·셸 코인",
+                    "en": "EXP and Shell Credits",
+                    "zh-Hant": "經驗與貝幣"
+                  }
+                ],
+                [
+                  {
+                    "ko": "나이트메어 정화·테이싯 둥지",
+                    "en": "Nightmare Purification / Tacet Nest",
+                    "zh-Hant": "夢魘淨化／無音區巢穴"
+                  },
+                  {
+                    "ko": "0",
+                    "en": "0",
+                    "zh-Hant": "0"
+                  },
+                  {
+                    "ko": "무료 에코(일일 한도)",
+                    "en": "Free Echoes (daily limit)",
+                    "zh-Hant": "免費聲骸（每日上限）"
+                  }
+                ]
+              ]
+            },
+            {
+              "type": "note",
+              "text": {
+                "ko": "하루 240이면 연성 6회 또는 보스·테이싯 4회입니다. 상한에 닿으면 결정이 12분에 1개(최대 480)로만 쌓이므로, 04:00 서버 시간(=05:00 KST) 초기화에 맞춰 매일 비우세요. 주간 초기화는 월요일 05:00 KST입니다.",
+                "en": "A full 240 covers six Forgery runs or four Boss or Tacet Field runs. At the cap only crystals accrue, 1 per 12 minutes up to 480, so spend daily around the 04:00 server reset (05:00 KST). Weekly reset is Monday 05:00 KST.",
+                "zh-Hant": "一天 240 可打凝素領域 6 次或首領／無音區 4 次。達上限後只會每 12 分鐘累積 1 個結晶（最多 480），請配合 04:00 伺服器時間（KST 05:00）重置每日清空。每週重置為週一 05:00（KST）。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "echo-main-stats",
+          "title": {
+            "ko": "에코 4-3-3-1-1 주옵션",
+            "en": "Echo 4-3-3-1-1 main stats",
+            "zh-Hant": "聲骸 4-3-3-1-1 主詞條"
+          },
+          "blocks": [
+            {
+              "type": "table",
+              "head": [
+                {
+                  "ko": "코스트",
+                  "en": "Cost",
+                  "zh-Hant": "Cost"
+                },
+                {
+                  "ko": "주옵션(딜러 기준)",
+                  "en": "Main stat (for DPS)",
+                  "zh-Hant": "主詞條（主輸出）"
+                },
+                {
+                  "ko": "역할",
+                  "en": "Role",
+                  "zh-Hant": "定位"
+                }
+              ],
+              "rows": [
+                [
+                  {
+                    "ko": "4코스트",
+                    "en": "4-Cost",
+                    "zh-Hant": "4 Cost"
+                  },
+                  {
+                    "ko": "치명타 확률 또는 치명타 피해",
+                    "en": "CRIT Rate or CRIT DMG",
+                    "zh-Hant": "暴擊率或暴擊傷害"
+                  },
+                  {
+                    "ko": "메인 딜러",
+                    "en": "Main DPS",
+                    "zh-Hant": "主輸出"
+                  }
+                ],
+                [
+                  {
+                    "ko": "3코스트 ×2",
+                    "en": "3-Cost x2",
+                    "zh-Hant": "3 Cost ×2"
+                  },
+                  {
+                    "ko": "속성 피해 보너스",
+                    "en": "Elemental DMG Bonus",
+                    "zh-Hant": "屬性傷害加成"
+                  },
+                  {
+                    "ko": "메인 딜러",
+                    "en": "Main DPS",
+                    "zh-Hant": "主輸出"
+                  }
+                ],
+                [
+                  {
+                    "ko": "1코스트 ×2",
+                    "en": "1-Cost x2",
+                    "zh-Hant": "1 Cost ×2"
+                  },
+                  {
+                    "ko": "공격력%",
+                    "en": "ATK%",
+                    "zh-Hant": "攻擊%"
+                  },
+                  {
+                    "ko": "메인 딜러",
+                    "en": "Main DPS",
+                    "zh-Hant": "主輸出"
+                  }
+                ],
+                [
+                  {
+                    "ko": "서포터",
+                    "en": "Support",
+                    "zh-Hant": "輔助"
+                  },
+                  {
+                    "ko": "공명 효율·회복·체력",
+                    "en": "Energy Regen, Healing or HP",
+                    "zh-Hant": "共鳴效率、治療或生命"
+                  },
+                  {
+                    "ko": "서포터·힐러",
+                    "en": "Support / Healer",
+                    "zh-Hant": "輔助／治療"
+                  }
+                ]
+              ]
+            },
+            {
+              "type": "note",
+              "text": {
+                "ko": "총 코스트 12 안에서 4-3-3-1-1이 표준입니다. 초반에는 세트 5효과와 주옵션만 맞추고, 에코 부옵션 파밍은 데이터뱅크·연동 레벨이 오른 뒤로 미루세요. 데이터뱅크 레벨이 오르면 에코 드롭률과 등급 상한이 함께 오릅니다.",
+                "en": "Within a total cost of 12, 4-3-3-1-1 is the standard layout. Early on, match only the 5-piece set effect and main stats, and delay Echo substat farming until Data Bank and Union Level rise. Higher Data Bank levels raise both Echo drop rate and grade cap.",
+                "zh-Hant": "在總 Cost 12 內，4-3-3-1-1 是標準配置。前期只湊套裝 5 件效果與主詞條，聲骸副詞條等資料塢與聯覺等級提升後再刷。資料塢等級越高，聲骸掉落率與品級上限也越高。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "convene-ties",
+          "title": {
+            "ko": "Convene(튜닝) 천장과 별의 소리 계산",
+            "en": "Convene pity and Astrite math",
+            "zh-Hant": "Convene 保底與星聲計算"
+          },
+          "blocks": [
+            {
+              "type": "list",
+              "items": [
+                {
+                  "ko": "5성 기본 0.8%·평균 1.8%·80회마다 1개 보장, 4성 이상은 10회마다 1개 보장(기본 6.0%·평균 12.0%), 3성 기본 93.2%입니다.",
+                  "en": "5-star: 0.8% base, 1.8% average, guaranteed every 80. 4-star or better: guaranteed every 10 (6.0% base, 12.0% average). 3-star base is 93.2%.",
+                  "zh-Hant": "5 星基本 0.8%、平均 1.8%、每 80 次必出 1 個；4 星以上每 10 次必出 1 個（基本 6.0%、平均 12.0%）；3 星基本 93.2%。"
+                },
+                {
+                  "ko": "픽업 공명자 Convene: 5성 획득 시 50% 픽업, 실패하면 다음 5성은 픽업 확정입니다. 픽업 공명자 배너끼리 보장 횟수를 공유하고 5성을 얻으면 초기화됩니다.",
+                  "en": "Featured Resonator Convene: a 5-star has a 50% chance to be featured; a miss guarantees the next 5-star. Featured Resonator banners share the guarantee count, resetting on a 5-star.",
+                  "zh-Hant": "限定共鳴者 Convene：抽到 5 星時 50% 為機率提升，歪了則下一個 5 星必定提升。限定共鳴者卡池共用保底次數，抽到 5 星後重置。"
+                },
+                {
+                  "ko": "픽업 무기 Convene: 5성 무기를 얻을 때마다 픽업 무기 확정(100%)이고 80회 보장입니다. 보장 횟수는 무기 배너끼리 따로 셉니다.",
+                  "en": "Featured Weapon Convene: every 5-star weapon is the featured one (100%), with an 80-pull guarantee on a separate count.",
+                  "zh-Hant": "限定武器 Convene：每次抽到 5 星武器必定為機率提升武器（100%），80 抽保底，與角色次數分開計算。"
+                },
+                {
+                  "ko": "1회 Convene 160 별의 소리 기준으로 80회 보장은 12,800, 픽업 공명자를 5성 2번째에 확정으로 얻는 최대치는 160회·25,600입니다.",
+                  "en": "At 160 Astrite per Convene, the 80-pull guarantee is 12,800 and the worst case for a featured Resonator (two 5-stars) is 160 pulls or 25,600.",
+                  "zh-Hant": "以每次 Convene 160 星聲計算，80 抽保底為 12,800；限定共鳴者最壞情況（兩個 5 星）為 160 抽、25,600 星聲。"
+                }
+              ]
+            },
+            {
+              "type": "note",
+              "text": {
+                "ko": "확률·보장·이월 규칙은 Kuro 공식 Convene Details 기준입니다. 1회 160 별의 소리와 소프트 천장 약 66회는 커뮤니티·추정값이며, 공식은 회차별 소프트 천장 곡선을 공개하지 않습니다.",
+                "en": "Rates, guarantees and carry-over follow Kuro's official Convene Details. The 160 Astrite per pull and the estimated soft pity around pull 66 come from the community; Kuro does not publish a per-pull soft pity curve.",
+                "zh-Hant": "機率、保底與繼承規則依 Kuro 官方 Convene Details。每抽 160 星聲與約 66 抽的軟保底屬社群估計，官方並未公布逐抽軟保底曲線。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "limits",
+          "title": {
+            "ko": "미확인과 한계",
+            "en": "Unverified items and limits",
+            "zh-Hant": "未確認與限制"
+          },
+          "blocks": [
+            {
+              "type": "note",
+              "text": {
+                "ko": "미확인: 일일 활동 60 별의 소리 세부 구성(10+10+10+10+20)은 위키 교차 확인이고 게임 내 표기가 우선입니다. 소프트 천장 약 66회·평균 55.56뽑은 공식 미공개입니다. 역경의 탑 심경 초기화일은 4주 주기 환산이며 공식 공지로 재확인해야 합니다. 방송 코드·점검 보상은 버전마다 달라집니다.",
+                "en": "Unverified: the daily 60 Astrite breakdown (10+10+10+10+20) comes from wikis, with in-game display taking priority. Soft pity around pull 66 and the 55.56 average pulls are not officially published. The Tower of Adversity Hazard reset date is a 4-week estimate and needs an official notice check. Broadcast code and maintenance rewards vary by version.",
+                "zh-Hant": "未確認：每日 60 星聲的組成（10+10+10+10+20）來自維基，實際以遊戲內標示為準。約 66 抽軟保底與平均 55.56 抽未由官方公布。逆境之塔深境重置日為 4 週推算，需再核對官方公告。直播碼與維護補償依版本而異。"
+              }
+            }
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": {
+            "ko": "명조 별의 소리를 매일 얼마나 받을 수 있나요?",
+            "en": "How much Astrite can I earn every day in Wuthering Waves?",
+            "zh-Hant": "鳴潮每天可以獲得多少星聲？"
+          },
+          "a": {
+            "ko": "가이드북 일일 활동 100점을 채우면 별의 소리 60개(20·40·60·80점 각 10개 + 100점 20개)를 받습니다. 여기에 이벤트·역경의 탑·코드가 더해집니다.",
+            "en": "Reaching 100 Activity points in the Guidebook pays 60 Astrite (10 each at 20, 40, 60 and 80 points, plus 20 at 100). Events, Tower of Adversity and codes add to that.",
+            "zh-Hant": "完成指南活躍度 100 點可獲得 60 星聲（20、40、60、80 點各 10，100 點 20）。再加上活動、逆境之塔與兌換碼。"
+          }
+        },
+        {
+          "q": {
+            "ko": "웨이브플레이트는 며칠에 한 번 비우나요?",
+            "en": "How often should I spend Waveplates?",
+            "zh-Hant": "結晶波片多久清一次？"
+          },
+          "a": {
+            "ko": "상한 240, 6분에 1 회복으로 0에서 24시간이면 가득 찹니다. 04:00 서버 시간(05:00 KST) 초기화 전에 매일 비우는 것이 손해가 없습니다.",
+            "en": "The cap is 240 and it refills 1 per 6 minutes, so it fills from 0 in 24 hours. Spend it daily before the 04:00 server reset (05:00 KST) to avoid overflow.",
+            "zh-Hant": "上限 240，每 6 分鐘回復 1 點，從 0 到滿需 24 小時。建議在 04:00 伺服器時間（KST 05:00）重置前每天清空以免溢出。"
+          }
+        },
+        {
+          "q": {
+            "ko": "에코 주옵션은 어떻게 골라요?",
+            "en": "Which Echo main stats should I use?",
+            "zh-Hant": "聲骸主詞條怎麼選？"
+          },
+          "a": {
+            "ko": "딜러는 총 코스트 12에서 4-3-3-1-1로 맞추고 4코스트 치명타, 3코스트 속성 피해, 1코스트 공격력%를 씁니다. 서포터는 공명 효율·회복·체력을 맞춥니다.",
+            "en": "For a main DPS, use a 12-cost 4-3-3-1-1 layout: Crit on the 4-cost, Elemental DMG on the 3-costs and ATK% on the 1-costs. Supports build Energy Regen, Healing or HP.",
+            "zh-Hant": "主輸出在總 Cost 12 內採 4-3-3-1-1：4 Cost 暴擊、3 Cost 屬性傷害、1 Cost 攻擊%。輔助則堆共鳴效率、治療或生命。"
+          }
+        },
+        {
+          "q": {
+            "ko": "명조 천장은 몇 회인가요?",
+            "en": "How many pulls is the Wuthering Waves pity?",
+            "zh-Hant": "鳴潮保底是幾抽？"
+          },
+          "a": {
+            "ko": "공식 Convene Details 기준 5성은 80회마다 최소 1개 보장이고, 픽업 공명자는 5성 획득 시 50% 확률로 픽업이며 실패하면 다음 5성이 픽업으로 확정됩니다. 픽업 무기는 5성 무기가 무조건 픽업(100%)입니다.",
+            "en": "Per the official Convene Details, a 5-star is guaranteed at least every 80 pulls. A featured Resonator has a 50% chance on each 5-star, and a miss guarantees the next one. Featured weapons are 100% on every 5-star weapon.",
+            "zh-Hant": "依官方 Convene Details，每 80 抽至少保證 1 個 5 星。限定共鳴者抽到 5 星時 50% 為機率提升，歪了則下一個必定提升；限定武器每次 5 星武器都是 100% 機率提升。"
+          }
+        },
+        {
+          "q": {
+            "ko": "역경의 탑 별의 소리는 얼마인가요?",
+            "en": "How much Astrite does the Tower of Adversity give?",
+            "zh-Hant": "逆境之塔給多少星聲？"
+          },
+          "a": {
+            "ko": "심경 구역(잔향·울림·심연 각 4층, 총 12층)은 4주마다 사이클당 별의 소리 800개입니다. 스테이블 800·실험 1,000은 1회성 보상입니다.",
+            "en": "The Hazard zone (three towers with 4 floors each, 12 total) pays 800 Astrite per 4-week cycle. Stable 800 and Experimental 1,000 are one-time rewards.",
+            "zh-Hant": "深境區域（三座塔各 4 層，共 12 層）每 4 週一輪給 800 星聲。穩定區 800、實驗區 1,000 為一次性獎勵。"
+          }
+        }
+      ],
+      "related_tools": [
+        {
+          "id": "wuwa-waveplate-calculator",
+          "url": "/wuwa/waveplate-calculator/",
+          "label": {
+            "ko": "웨이브플레이트 계산기 — 회복 시간·소진 횟수",
+            "en": "Waveplate calculator",
+            "zh-Hant": "結晶波片計算機"
+          }
+        },
+        {
+          "id": "wuwa-convene-calculator",
+          "url": "/wuwa/convene-calculator/",
+          "label": {
+            "ko": "튜닝(Convene) 천장 확률·별의 소리 계산기",
+            "en": "Convene pity and Astrite calculator",
+            "zh-Hant": "Convene 保底與星聲計算機"
+          }
+        },
+        {
+          "id": "hub-wuwa-routine",
+          "url": "/wuwa/#tab-routine",
+          "label": {
+            "ko": "파밍 루틴 탭",
+            "en": "Farming routine tab",
+            "zh-Hant": "刷取例行事項分頁"
+          }
+        },
+        {
+          "id": "hub-wuwa-tower",
+          "url": "/wuwa/#tab-tower",
+          "label": {
+            "ko": "역경의 탑 빌더",
+            "en": "Tower team builder",
+            "zh-Hant": "逆境之塔配置器"
+          }
+        }
+      ],
+      "internal_links": [
+        {
+          "url": "/wuwa/",
+          "label": {
+            "ko": "명조 공략 허브",
+            "en": "Wuthering Waves hub",
+            "zh-Hant": "鳴潮攻略專區"
+          }
+        },
+        {
+          "url": "/wuwa/#tab-routine",
+          "label": {
+            "ko": "명조 파밍 루틴 탭",
+            "en": "Wuwa farming routine tab",
+            "zh-Hant": "鳴潮刷取例行事項分頁"
+          }
+        },
+        {
+          "url": "/wuwa/waveplate-calculator/",
+          "label": {
+            "ko": "웨이브플레이트 계산기",
+            "en": "Waveplate calculator",
+            "zh-Hant": "結晶波片計算機"
+          }
+        },
+        {
+          "url": "/wuwa/convene-calculator/",
+          "label": {
+            "ko": "튜닝(Convene) 천장 계산기",
+            "en": "Convene pity calculator",
+            "zh-Hant": "Convene 保底計算機"
+          }
+        },
+        {
+          "url": "/ko/guides/genshin-starrail-wuwa-stamina-routine-guide/",
+          "label": {
+            "ko": "원신·스타레일·명조 일일 루틴 비교",
+            "en": "Genshin, Star Rail and Wuwa stamina routines",
+            "zh-Hant": "原神、星穹鐵道與鳴潮每日體力循環"
+          }
+        },
+        {
+          "url": "/codes/",
+          "label": {
+            "ko": "리딤 코드 센터",
+            "en": "Redeem Code Center",
+            "zh-Hant": "兌換碼中心"
+          }
+        },
+        {
+          "url": "/ko/guides/",
+          "label": {
+            "ko": "게임 공략 가이드 목록",
+            "en": "All guides",
+            "zh-Hant": "全部攻略"
+          }
+        }
+      ],
+      "source_refs": [
+        {
+          "url": "https://wutheringwaves.kurogames.com/en/main/news/detail/758",
+          "label": "Kuro 공식 Convene Details — 확률·보장·이월 규칙",
+          "kind": "official",
+          "verified_at": "2026-12-26",
+          "note": "5성 0.8%·평균 1.8%·80회, 4성 6%/12%/10회, 픽업 공명자 50%, 픽업 무기 100%, 배너별 보장 공유"
+        },
+        {
+          "url": "https://wutheringwaves.kurogames.com/kr/main/news",
+          "label": "명조 공식 KR 뉴스 — 4.0 업데이트·점검 보상",
+          "kind": "official",
+          "verified_at": "2026-12-26",
+          "note": "4.0 점검 보상 별의 소리 300 등"
+        },
+        {
+          "url": "https://wutheringwaves.wiki.gg/wiki/Guidebook/Activity",
+          "label": "커뮤니티 위키 — 가이드북 일일 활동 보상(60 별의 소리)",
+          "kind": "community",
+          "verified_at": "2026-12-26",
+          "note": "20/40/60/80점 각 10 + 100점 20"
+        },
+        {
+          "url": "https://goldmir-95.github.io/wuwa/",
+          "label": "NEXA 명조 허브 — 웨이브플레이트 소모처·역경의 탑 표",
+          "kind": "internal",
+          "verified_at": "2026-12-26",
+          "note": "게임 내 표기 기준으로 정리한 루틴·보상 표"
+        }
+      ],
+      "unverified": [
+        {
+          "status": "unverified",
+          "note": {
+            "ko": "일일 활동 60 별의 소리 세부 구성은 커뮤니티 위키 기반이며 게임 내 표기가 우선입니다.",
+            "en": "The daily 60 Astrite breakdown is wiki-based; the in-game display takes priority.",
+            "zh-Hant": "每日 60 星聲的組成來自社群維基，實際以遊戲內標示為準。"
+          }
+        },
+        {
+          "status": "unverified",
+          "note": {
+            "ko": "소프트 천장 약 66회·평균 55.56뽑·1회 160 별의 소리는 공식 미공개(커뮤니티 추정)이고, 역경의 탑 초기화일은 4주 환산값입니다.",
+            "en": "Soft pity around pull 66, the 55.56 average pulls and 160 Astrite per pull are community estimates not officially published; the Tower reset date is a 4-week extrapolation.",
+            "zh-Hant": "約 66 抽軟保底、平均 55.56 抽與每抽 160 星聲屬社群估計，官方未公布；逆境之塔重置日為 4 週推算值。"
+          }
+        }
+      ]
+    },
+    {
+      "slug": "silver-palace-early-blockers-guide",
+      "game": "silver-palace",
+      "hub": "silver-palace",
+      "status": "draft",
+      "title": {
+        "ko": "실버 팰리스 초반 막히는 지점 — 명성 20·사고 실험 5번 방",
+        "en": "Silver Palace early progression blockers guide",
+        "zh-Hant": "白銀之城前期卡關整理：聲望 20 與思考實驗第 5 關"
+      },
+      "meta_description": {
+        "ko": "실버 팰리스 초반에 막히는 다섯 곳을 정리했습니다. 명성 20 정신적 돌파, 사고 실험 5번 방 두 팀, The Dead 17:00 조건, 스토리 장면 순서와 명성 수급 방법까지 확인하세요.",
+        "en": "Silver Palace early blockers: Reputation 20 Mental Breakthrough, Thought Experiment room 5 two teams, The Dead at 17:00 and story scene order.",
+        "zh-Hant": "整理白銀之城前期五個卡關點：聲望 20 精神突破、思考實驗第 5 關雙隊、The Dead 17:00 條件、主線章節順序與聲望提升。"
+      },
+      "target_keywords": {
+        "ko": [
+          "실버 팰리스 공략",
+          "실버 팰리스 막힘",
+          "실버 팰리스 명성 20",
+          "실버 팰리스 정신적 돌파",
+          "실버 팰리스 사고 실험",
+          "실버 팰리스 The Dead",
+          "실버 팰리스 초반"
+        ],
+        "en": [
+          "Silver Palace guide",
+          "Silver Palace stuck",
+          "Silver Palace Reputation 20",
+          "Silver Palace Mental Breakthrough",
+          "Silver Palace Thought Experiment",
+          "Silver Palace The Dead"
+        ],
+        "zh-Hant": [
+          "白銀之城攻略",
+          "白銀之城卡關",
+          "白銀之城聲望 20",
+          "白銀之城精神突破",
+          "白銀之城思考實驗",
+          "白銀之城 The Dead"
+        ]
+      },
+      "summary_3lines": {
+        "ko": [
+          "정신적 돌파는 명성 20레벨에 열리고, 명성은 심부름·상자·퍼즐·힐베르트 호텔에서 오릅니다.",
+          "사고 실험은 1~4번 방이 한 팀 240초, 5번 방부터 상단·하단 두 팀 480초입니다.",
+          "The Dead는 Act II Scene I에서 17:00 이후 로비 소파에서 기다려야 현장 조사가 열립니다."
+        ],
+        "en": [
+          "Mental Breakthrough unlocks at Reputation level 20, and Reputation comes from errands, chests, puzzles and Hilbert's Hotel.",
+          "Thought Experiment uses one team for 240 seconds in rooms 1-4 and two teams for 480 seconds from room 5.",
+          "The Dead is Act II Scene I: wait on the lobby sofa until 17:00 in-game time before the crime scene opens."
+        ],
+        "zh-Hant": [
+          "精神突破在聲望 20 級解鎖，聲望來自委託、寶箱、謎題與希爾伯特飯店。",
+          "思考實驗第 1~4 關為單隊 240 秒，第 5 關起分上下兩隊 480 秒。",
+          "The Dead 屬第二幕第一場，需在 17:00 後於大廳沙發等待才會開啟現場調查。"
+        ]
+      },
+      "sections": [
+        {
+          "id": "quick-answers",
+          "title": {
+            "ko": "3분 요약 — 초반에 막히는 다섯 곳",
+            "en": "Three-minute summary: five places players stall early",
+            "zh-Hant": "三分鐘摘要：前期五個卡關點"
+          },
+          "blocks": [
+            {
+              "type": "list",
+              "items": [
+                {
+                  "ko": "정신적 돌파는 명성 20레벨에 열립니다. S.T.A.T.S. 건물 2층 거울로 들어가면 탐식자 「글러튼」이 나옵니다.",
+                  "en": "Mental Breakthrough unlocks at Reputation level 20. Entering the mirror on the second floor of S.T.A.T.S. leads to the Glutton fight.",
+                  "zh-Hant": "精神突破在聲望 20 級解鎖。進入 S.T.A.T.S. 二樓的鏡子會遇見貪食者「Glutton」。"
+                },
+                {
+                  "ko": "정신적 돌파를 깨면 위기 등급이 오르고, 그때부터 어젠다 게이트에서 임플리먼트가 나옵니다.",
+                  "en": "Clearing Mental Breakthrough raises the Crisis level, and Agenda gates start dropping Implements from then on.",
+                  "zh-Hant": "通關精神突破後危機等級提升，議程關卡開始掉落儀器。"
+                },
+                {
+                  "ko": "사고 실험은 5번 방부터 상단·하단 두 팀 480초입니다. 별은 최대 30개, 별 보상은 리액터 결정 1,600개입니다.",
+                  "en": "Thought Experiment uses two teams for 480 seconds from room 5; stars cap at 30, and the star reward is 1,600 Reactor Crystals.",
+                  "zh-Hant": "思考實驗第 5 關起分上下兩隊 480 秒；最多 30 星，星光獎勵為反應爐結晶 1,600 個。"
+                },
+                {
+                  "ko": "The Dead는 Act II Scene I · 17:00 이후에 열립니다. 17:00까지 로비 소파에서 기다린 뒤 현장 조사 8곳을 채웁니다.",
+                  "en": "The Dead opens in Act II Scene I after 17:00. Wait on the lobby sofa until 17:00, then complete the eight crime-scene investigation points.",
+                  "zh-Hant": "The Dead 於第二幕第一場、17:00 後開啟。先在 17:00 前於大廳沙發等待，再完成 8 個現場調查點。"
+                },
+                {
+                  "ko": "스토리 장면은 18장면 고정 순서입니다. 다음 장면이 안 열리면 현재 목표(단서 카운터·금고·보스)를 확인하세요.",
+                  "en": "The main case runs through 18 scenes in a fixed order. If the next scene will not open, check the current objective (clue counter, safe or boss).",
+                  "zh-Hant": "主線共有 18 個章節，順序固定。下一章不開時先檢查目前目標（線索計數、保險箱或首領）。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "blockers-table",
+          "title": {
+            "ko": "초반 병목 다섯 곳 한눈에",
+            "en": "The five early blockers at a glance",
+            "zh-Hant": "前期五個卡關點一覽"
+          },
+          "blocks": [
+            {
+              "type": "table",
+              "head": [
+                {
+                  "ko": "막히는 지점",
+                  "en": "Blocker",
+                  "zh-Hant": "卡關點"
+                },
+                {
+                  "ko": "조건·위치",
+                  "en": "Condition / location",
+                  "zh-Hant": "條件／位置"
+                },
+                {
+                  "ko": "해결 방법",
+                  "en": "How to proceed",
+                  "zh-Hant": "解法"
+                },
+                {
+                  "ko": "허브 임무 검색어",
+                  "en": "Hub quest search term",
+                  "zh-Hant": "專區任務搜尋詞"
+                }
+              ],
+              "rows": [
+                [
+                  {
+                    "ko": "정신적 돌파가 안 열림",
+                    "en": "Mental Breakthrough locked",
+                    "zh-Hant": "精神突破未解鎖"
+                  },
+                  {
+                    "ko": "명성 20레벨",
+                    "en": "Reputation level 20",
+                    "zh-Hant": "聲望 20 級"
+                  },
+                  {
+                    "ko": "상자·퍼즐·심부름·힐베르트 호텔로 명성 올리기",
+                    "en": "Raise Reputation with chests, puzzles, errands and Hilbert's Hotel",
+                    "zh-Hant": "用寶箱、謎題、委託與希爾伯特飯店提升聲望"
+                  },
+                  {
+                    "ko": "명성",
+                    "en": "Reputation",
+                    "zh-Hant": "聲望"
+                  }
+                ],
+                [
+                  {
+                    "ko": "탐식자 「글러튼」",
+                    "en": "Glutton boss",
+                    "zh-Hant": "貪食者「Glutton」"
+                  },
+                  {
+                    "ko": "명성 20 · S.T.A.T.S. 2층 거울 · 정신 돌파 I",
+                    "en": "Reputation 20, S.T.A.T.S. 2F mirror, Mental Breakthrough I",
+                    "zh-Hant": "聲望 20、S.T.A.T.S. 二樓鏡子、精神突破 I"
+                  },
+                  {
+                    "ko": "전격 40% 내성 → 전격 딜러 제외, 브레이커로 스턴 8,000 채우기",
+                    "en": "40% Fulmen resistance: drop Fulmen DPS and bring a Breaker to fill the 8,000 stagger gauge",
+                    "zh-Hant": "雷電 40% 抗性：換下雷電輸出，帶破韌角色打滿 8,000 失衡值"
+                  },
+                  {
+                    "ko": "글러튼",
+                    "en": "Glutton",
+                    "zh-Hant": "Glutton"
+                  }
+                ],
+                [
+                  {
+                    "ko": "사고 실험 5번 방",
+                    "en": "Thought Experiment room 5",
+                    "zh-Hant": "思考實驗第 5 關"
+                  },
+                  {
+                    "ko": "스토리 2막 2장 이후 · 5번 방부터 두 팀 480초",
+                    "en": "After Act II Scene II; two teams for 480 seconds from room 5",
+                    "zh-Hant": "第二幕第二場後；第 5 關起雙隊 480 秒"
+                  },
+                  {
+                    "ko": "주력 딜러 2명·서포터·생존을 양 팀에 나눠 배치",
+                    "en": "Split two main DPS, supports and sustain across both teams",
+                    "zh-Hant": "兩名主輸出、輔助與生存位平均分到兩隊"
+                  },
+                  {
+                    "ko": "사고 실험",
+                    "en": "Thought Experiment",
+                    "zh-Hant": "思考實驗"
+                  }
+                ],
+                [
+                  {
+                    "ko": "The Dead가 안 열림",
+                    "en": "The Dead will not open",
+                    "zh-Hant": "The Dead 不開啟"
+                  },
+                  {
+                    "ko": "Act II Scene I · 17:00 이후",
+                    "en": "Act II Scene I, after 17:00",
+                    "zh-Hant": "第二幕第一場，17:00 後"
+                  },
+                  {
+                    "ko": "17:00까지 로비 소파에서 대기 후 조사 지점 8곳 채우기",
+                    "en": "Wait on the lobby sofa until 17:00, then fill the eight investigation points",
+                    "zh-Hant": "在大廳沙發等到 17:00，再完成 8 個調查點"
+                  },
+                  {
+                    "ko": "The Dead",
+                    "en": "The Dead",
+                    "zh-Hant": "The Dead"
+                  }
+                ],
+                [
+                  {
+                    "ko": "다음 스토리 장면이 안 열림",
+                    "en": "Next story scene locked",
+                    "zh-Hant": "下一主線章節不開"
+                  },
+                  {
+                    "ko": "메이저 케이스 18장면 고정 순서",
+                    "en": "Main case: 18 scenes in fixed order",
+                    "zh-Hant": "主案件 18 章固定順序"
+                  },
+                  {
+                    "ko": "단서 카운터·금고·보스 목표 확인, 리빌러로 잔여물 조사",
+                    "en": "Check the clue counter, safe or boss objective; use the Revealer on residue",
+                    "zh-Hant": "檢查線索計數、保險箱或首領目標；用顯影器檢查殘留物"
+                  },
+                  {
+                    "ko": "스토리",
+                    "en": "story",
+                    "zh-Hant": "主線"
+                  }
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "reputation-and-breakthrough",
+          "title": {
+            "ko": "명성 20과 정신적 돌파 — 임플리먼트 해금 순서",
+            "en": "Reputation 20 and Mental Breakthrough: when Implements unlock",
+            "zh-Hant": "聲望 20 與精神突破：儀器解鎖順序"
+          },
+          "blocks": [
+            {
+              "type": "p",
+              "text": {
+                "ko": "명성은 진행을 막는 레벨 게이트입니다. 정신적 돌파(Mental Breakthrough)는 명성 20레벨에서 열리고, S.T.A.T.S. 건물 2층 거울로 들어가면 탐식자 「글러튼」과 싸우게 됩니다. 깨면 위기 등급이 올라가고, 그때부터 어젠다 게이트에서 임플리먼트가 나옵니다. 게이트 「늑대왕의 사냥」 드롭은 엠버스 앤 플레임·코그스 오브 더 시티 두 세트입니다.",
+                "en": "Reputation is a level gate on progression. Mental Breakthrough unlocks at Reputation level 20, and entering the mirror on the second floor of S.T.A.T.S. starts the Glutton fight. Winning raises your Crisis level, after which Agenda gates begin to drop Implements. The Wolf King's Hunt gate drops two sets: Embers and Flame and Cogs of the City.",
+                "zh-Hant": "聲望是推進進度的等級門檻。精神突破在聲望 20 級解鎖，進入 S.T.A.T.S. 二樓的鏡子便會與貪食者「Glutton」戰鬥。通關後危機等級提升，議程關卡開始掉落儀器。「狼王之獵」關卡掉落餘燼與火焰、城市齒輪兩套裝。"
+              }
+            },
+            {
+              "type": "list",
+              "items": [
+                {
+                  "ko": "명성 20 전에는 정신적 돌파를 찾지 말고 상자·퍼즐·심부름으로 명성을 올립니다.",
+                  "en": "Before Reputation 20, do not look for Mental Breakthrough; raise Reputation with chests, puzzles and errands.",
+                  "zh-Hant": "聲望 20 前不必找精神突破，先靠寶箱、謎題與委託提升聲望。"
+                },
+                {
+                  "ko": "글러튼은 전격 40% 내성과 스턴 게이지 8,000을 가집니다. 전격 딜러를 빼고 브레이커를 붙이세요.",
+                  "en": "Glutton has 40% Fulmen resistance and an 8,000 stagger gauge. Drop Fulmen damage dealers and bring a Breaker.",
+                  "zh-Hant": "Glutton 有雷電 40% 抗性與 8,000 失衡值。換下雷電輸出並帶破韌角色。"
+                },
+                {
+                  "ko": "낮은 위기 등급에서 장비를 강화하면 오운스가 돌아오지 않습니다. 위기 등급을 올린 뒤 파밍을 시작하세요.",
+                  "en": "Enhancing gear at a low Crisis level does not refund Ounce. Raise the Crisis level first, then start farming.",
+                  "zh-Hant": "在低危機等級強化裝備不會退還盎司。先提升危機等級再開始刷裝。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "thought-experiment",
+          "title": {
+            "ko": "사고 실험 5번 방 — 두 팀으로 나누는 기준",
+            "en": "Thought Experiment room 5: how to split two teams",
+            "zh-Hant": "思考實驗第 5 關：如何分配兩隊"
+          },
+          "blocks": [
+            {
+              "type": "p",
+              "text": {
+                "ko": "상시 사고 실험은 스토리 2막 2장 이후에 열리고, 10개 방(적 레벨 25~80)입니다. 1~4번 방은 한 팀 240초, 5번 방부터 상단·하단 두 팀 480초입니다. 별은 남은 시간으로 매겨지고 최대 30개, 별 보상은 리액터 결정 1,600개를 한 번에 줍니다. 브레인스톰은 7개 방·적 레벨 75~110입니다.",
+                "en": "The permanent Thought Experiment opens after Act II Scene II and has 10 rooms (enemy level 25-80). Rooms 1-4 give one team 240 seconds; from room 5, upper and lower teams each get 480 seconds. Stars are based on time left, up to 30, and the star reward is 1,600 Reactor Crystals at once. Brainstorm has 7 rooms at enemy level 75-110.",
+                "zh-Hant": "常駐思考實驗在第二幕第二場後開放，共 10 關（敵人等級 25~80）。第 1~4 關單隊 240 秒，第 5 關起上下兩隊各 480 秒。星星依剩餘時間計算，最多 30 星，星光獎勵一次給反應爐結晶 1,600 個。Brainstorm 為 7 關、敵人等級 75~110。"
+              }
+            },
+            {
+              "type": "note",
+              "text": {
+                "ko": "두 팀을 함께 굴려야 별 30개를 채울 수 있어, 주력 한 팀만 키운 계정은 5번 방에서 멈추기 쉽습니다. 사고 실험 적은 모든 속성에 10% 내성이라 속성 맞추기보다 클리어 속도가 중요합니다.",
+                "en": "You need both teams working to reach 30 stars, so accounts that built only one team usually stop at room 5. Thought Experiment enemies have only 10% resistance to every element, so clear speed matters more than matching elements.",
+                "zh-Hant": "必須兩隊都能打才有辦法拿滿 30 星，只養一隊的帳號常在第 5 關卡住。思考實驗敵人全屬性只有 10% 抗性，比起屬性搭配，通關速度更重要。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "story-and-dead",
+          "title": {
+            "ko": "The Dead와 스토리 장면 — 17:00 조건과 조사 지점",
+            "en": "The Dead and story scenes: the 17:00 gate and investigation points",
+            "zh-Hant": "The Dead 與主線章節：17:00 條件與調查點"
+          },
+          "blocks": [
+            {
+              "type": "list",
+              "items": [
+                {
+                  "ko": "The Dead는 Act II Scene I · 실버니아 어두운 골목 · 17:00 이후입니다. 17:00까지 로비 소파에서 기다린 뒤 현장으로 갑니다.",
+                  "en": "The Dead is Act II Scene I in Silvernia's dark alley, after 17:00. Wait on the lobby sofa until 17:00 before heading to the scene.",
+                  "zh-Hant": "The Dead 為第二幕第一場、希維爾尼亞昏暗小巷、17:00 之後。先在大廳沙發等到 17:00 再前往現場。"
+                },
+                {
+                  "ko": "현장 조사 지점 8곳: 바퀴 자국, 탄 시신, 진흙 같은 물질, 모자, 탄 카메라, 두 종류의 발자국, 하이힐, 리빌러 빛에서만 보이는 실베리움 원자로 잔여물.",
+                  "en": "The eight investigation points: wheel marks, a burnt body, a mud-like substance, a hat, a burnt camera, two kinds of footprints, high heels, and Silverium reactor residue visible only under the Revealer light.",
+                  "zh-Hant": "8 個調查點：車輪痕、燒焦的屍體、類似泥漿的物質、帽子、燒焦的相機、兩種腳印、高跟鞋，以及只有顯影器光線下才看得見的希維瑞姆反應爐殘留物。"
+                },
+                {
+                  "ko": "조사 지점이 남았는데 진행이 안 되면 리빌러로 다시 훑습니다.",
+                  "en": "If points remain but progress stops, sweep the area again with the Revealer.",
+                  "zh-Hant": "還有調查點卻無法推進時，用顯影器再掃一遍。"
+                },
+                {
+                  "ko": "메이저 케이스는 18장면 고정 순서입니다. 다음 장면이 안 열리면 현재 장면 목표(단서 카운터·금고·보스)를 확인하고, 커미션 화면에서 현재 사건을 엽니다.",
+                  "en": "The main case is 18 scenes in a fixed order. If the next scene will not open, check the current objective (clue counter, safe or boss) and open the current case from the commission screen.",
+                  "zh-Hant": "主案件為 18 章固定順序。下一章不開時，檢查目前目標（線索計數、保險箱或首領），並在委託畫面打開目前案件。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "limits",
+          "title": {
+            "ko": "미확인과 한계",
+            "en": "Unverified items and limits",
+            "zh-Hant": "未確認與限制"
+          },
+          "blocks": [
+            {
+              "type": "note",
+              "text": {
+                "ko": "이 글의 조건·수치는 1.0 공략 사이트 두 곳 이상에서 교차 확인한 NEXA 임무 시트(52건) 기준입니다. 2026-12-24 공식 「수정사항 및 최적화 안내」에서 초반 진행 막힘·퀘스트 수정이 있었으므로, 핫픽스 이후에는 조건이 달라졌을 수 있습니다. 공식 패치노트와 게임 내 표기를 우선 확인하세요. 1.0.1 콘텐츠 업데이트는 2027-01-25 예정으로 아직 출시 전입니다.",
+                "en": "Conditions and numbers here follow the NEXA quest sheet (52 entries), cross-checked on at least two 1.0 guide sites. The official 2026-12-24 Fixes and Optimizations notice changed several early progression blockers and quests, so conditions may differ after the hotfix. Check the official patch notes and in-game display first. The 1.0.1 content update is scheduled for 2027-01-25 and has not launched yet.",
+                "zh-Hant": "本文的條件與數值依據 NEXA 任務表（52 筆），已用至少兩個 1.0 攻略網站交叉確認。官方 2026-12-24「修正與最佳化說明」修改了部分前期卡關與任務，熱修後條件可能不同。請優先查看官方改版公告與遊戲內標示。1.0.1 內容更新預定 2027-01-25，尚未推出。"
+              }
+            }
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": {
+            "ko": "실버 팰리스에서 정신적 돌파가 안 열릴 때 어떻게 하나요?",
+            "en": "Why is Mental Breakthrough not unlocked in Silver Palace?",
+            "zh-Hant": "白銀之城的精神突破為什麼不開？"
+          },
+          "a": {
+            "ko": "정신적 돌파는 명성 20레벨에 열립니다. 명성은 심부름·상자·퍼즐·힐베르트 호텔에서 오르니, 명성 20 전에는 상자와 퍼즐을 돌아 올리세요.",
+            "en": "Mental Breakthrough unlocks at Reputation level 20. Reputation rises from errands, chests, puzzles and Hilbert's Hotel, so farm chests and puzzles until you reach 20.",
+            "zh-Hant": "精神突破在聲望 20 級解鎖。聲望來自委託、寶箱、謎題與希爾伯特飯店，聲望 20 前先跑寶箱與謎題。"
+          }
+        },
+        {
+          "q": {
+            "ko": "사고 실험은 몇 번 방부터 두 팀인가요?",
+            "en": "Which Thought Experiment room needs two teams?",
+            "zh-Hant": "思考實驗從第幾關開始需要兩隊？"
+          },
+          "a": {
+            "ko": "5번 방부터 상단·하단 두 팀 480초입니다. 1~4번 방은 한 팀 240초이고, 별은 최대 30개, 별 보상은 리액터 결정 1,600개입니다.",
+            "en": "From room 5, the upper and lower teams each get 480 seconds. Rooms 1-4 use one team for 240 seconds. Stars cap at 30 and the star reward is 1,600 Reactor Crystals.",
+            "zh-Hant": "第 5 關起分上下兩隊、各 480 秒；第 1~4 關為單隊 240 秒。最多 30 星，星光獎勵為反應爐結晶 1,600 個。"
+          }
+        },
+        {
+          "q": {
+            "ko": "The Dead가 진행되지 않을 때 어떻게 하나요?",
+            "en": "How do I progress The Dead?",
+            "zh-Hant": "The Dead 推進不了怎麼辦？"
+          },
+          "a": {
+            "ko": "Act II Scene I의 The Dead는 17:00 이후에 열립니다. 17:00까지 로비 소파에서 기다린 뒤 골목 현장의 조사 지점 8곳을 채우고, 리빌러로 보이지 않는 잔여물까지 확인하세요.",
+            "en": "The Dead in Act II Scene I opens after 17:00. Wait on the lobby sofa until then, fill the eight alley investigation points, and check the hidden residue with the Revealer.",
+            "zh-Hant": "第二幕第一場的 The Dead 在 17:00 後開啟。先在大廳沙發等到 17:00，再完成小巷的 8 個調查點，並用顯影器檢查看不見的殘留物。"
+          }
+        },
+        {
+          "q": {
+            "ko": "글러튼은 어떤 파티로 잡나요?",
+            "en": "What team should I use against Glutton?",
+            "zh-Hant": "Glutton 要用什麼隊伍打？"
+          },
+          "a": {
+            "ko": "글러튼은 전격 40% 내성과 스턴 게이지 8,000을 가집니다. 전격 딜러를 빼고 브레이커를 넣어 스턴을 빠르게 채우세요. 깨면 위기 등급이 올라가 어젠다 게이트에서 임플리먼트가 나옵니다.",
+            "en": "Glutton has 40% Fulmen resistance and an 8,000 stagger gauge. Leave Fulmen DPS out and bring a Breaker to fill stagger quickly. Clearing it raises the Crisis level so Agenda gates drop Implements.",
+            "zh-Hant": "Glutton 有雷電 40% 抗性與 8,000 失衡值。換下雷電輸出並帶破韌角色快速打滿失衡值。通關後危機等級提升，議程關卡會掉落儀器。"
+          }
+        },
+        {
+          "q": {
+            "ko": "스토리 다음 장면이 안 열릴 때는 어떻게 하나요?",
+            "en": "Why will the next story scene not open?",
+            "zh-Hant": "下一段主線章節不開怎麼辦？"
+          },
+          "a": {
+            "ko": "메이저 케이스는 18장면 고정 순서입니다. 현재 장면의 목표(단서 카운터·금고·보스)를 확인하고, 커미션 화면에서 현재 사건을 열어 다음 목표를 보세요.",
+            "en": "The main case has 18 scenes in a fixed order. Check the current scene's objective (clue counter, safe or boss), and open the current case from the commission screen to see the next goal.",
+            "zh-Hant": "主案件為 18 章固定順序。檢查目前章節的目標（線索計數、保險箱或首領），並在委託畫面打開目前案件查看下一個目標。"
+          }
+        }
+      ],
+      "related_tools": [
+        {
+          "id": "hub-silver-palace-search",
+          "url": "/silver-palace/#tab-search",
+          "label": {
+            "ko": "임무 검색 (초성·52건)",
+            "en": "Quest search (initials, 52)",
+            "zh-Hant": "任務搜尋（初聲·52 筆）"
+          }
+        },
+        {
+          "id": "hub-silver-palace-board",
+          "url": "/silver-palace/#tab-board",
+          "label": {
+            "ko": "1.0 루틴 (게이트 8)",
+            "en": "1.0 routine (8 gates)",
+            "zh-Hant": "1.0 循環（8 關卡）"
+          }
+        },
+        {
+          "id": "hub-silver-palace-routine",
+          "url": "/silver-palace/#tab-routine",
+          "label": {
+            "ko": "활력·천장 계산",
+            "en": "Vitality and pity",
+            "zh-Hant": "活力與保底"
+          }
+        }
+      ],
+      "internal_links": [
+        {
+          "url": "/silver-palace/",
+          "label": {
+            "ko": "실버 팰리스 공략 허브",
+            "en": "Silver Palace hub",
+            "zh-Hant": "白銀之城攻略專區"
+          }
+        },
+        {
+          "url": "/silver-palace/#tab-search",
+          "label": {
+            "ko": "실버 팰리스 임무 검색",
+            "en": "Silver Palace quest search",
+            "zh-Hant": "白銀之城任務搜尋"
+          }
+        },
+        {
+          "url": "/silver-palace/#tab-board",
+          "label": {
+            "ko": "실버 팰리스 1.0 루틴",
+            "en": "Silver Palace 1.0 routine",
+            "zh-Hant": "白銀之城 1.0 循環"
+          }
+        },
+        {
+          "url": "/ko/guides/silver-palace-beginner-progression-guide/",
+          "label": {
+            "ko": "실버 팰리스 초반 육성 루트",
+            "en": "Silver Palace early progression route",
+            "zh-Hant": "白銀之城前期養成路線"
+          }
+        },
+        {
+          "url": "/ko/guides/silver-palace-daily-vitality-farming-guide/",
+          "label": {
+            "ko": "실버 팰리스 일일·주간 루틴",
+            "en": "Silver Palace daily and weekly routine",
+            "zh-Hant": "白銀之城每日與每週循環"
+          }
+        },
+        {
+          "url": "/ko/guides/silver-palace-thinking-experiment-guide/",
+          "label": {
+            "ko": "실버 팰리스 사고 실험 공략",
+            "en": "Silver Palace Thought Experiment guide",
+            "zh-Hant": "白銀之城思考實驗攻略"
+          }
+        },
+        {
+          "url": "/ko/guides/",
+          "label": {
+            "ko": "게임 공략 가이드 목록",
+            "en": "All guides",
+            "zh-Hant": "全部攻略"
+          }
+        }
+      ],
+      "source_refs": [
+        {
+          "url": "https://silverpalace.elementagames.com/en-us/newsDetail?id=388",
+          "label": "실버 팰리스 공식 — Fixes and Optimizations (2026-12-24)",
+          "kind": "official",
+          "verified_at": "2026-12-26",
+          "note": "12-24 핫픽스: 초반 진행 막힘·퀘스트 수정 다수"
+        },
+        {
+          "url": "https://www.silverpalacebuild.com/quests",
+          "label": "SilverPalaceBuild — 퀘스트 정리(1.0)",
+          "kind": "community",
+          "verified_at": "2026-12-15",
+          "note": "임무 단계·조건 교차 확인"
+        },
+        {
+          "url": "https://www.prydwen.gg/silver-palace/guides/game-modes-guide",
+          "label": "Prydwen — Silver Palace game modes guide",
+          "kind": "community",
+          "verified_at": "2026-12-15",
+          "note": "사고 실험·사건 회고 조건"
+        },
+        {
+          "url": "https://tooltip.gg/silver-palace/gauntlets/",
+          "label": "Tooltip.GG — 글러튼·보스 정보",
+          "kind": "community",
+          "verified_at": "2026-12-15",
+          "note": "글러튼 내성·스턴 게이지"
+        },
+        {
+          "url": "https://goldmir-95.github.io/silver-palace/#tab-search",
+          "label": "NEXA 실버 팰리스 허브 — 임무 시트 52건",
+          "kind": "internal",
+          "verified_at": "2026-12-26",
+          "note": "교차 확인한 임무만 published"
+        }
+      ],
+      "unverified": [
+        {
+          "status": "unverified",
+          "note": {
+            "ko": "임무 조건·수치는 공개 공략 사이트 두 곳 이상 교차 확인값이며 공식 공시가 아닙니다. 12-24 핫픽스 이후 조건이 달라졌을 수 있습니다.",
+            "en": "Quest conditions and numbers are cross-checked across at least two public guide sites, not official notices, and may have changed after the 12-24 hotfix.",
+            "zh-Hant": "任務條件與數值來自至少兩個公開攻略網站交叉確認，非官方公告，12-24 熱修後可能已變動。"
+          }
+        },
+        {
+          "status": "unverified",
+          "note": {
+            "ko": "1.0.1 콘텐츠 업데이트(2027-01-25 예정)는 아직 출시 전이라 반영하지 않았습니다.",
+            "en": "The 1.0.1 content update (scheduled for 2027-01-25) has not launched and is not included.",
+            "zh-Hant": "1.0.1 內容更新（預定 2027-01-25）尚未推出，未納入本文。"
+          }
+        }
+      ]
+    }
+  ]
+}
