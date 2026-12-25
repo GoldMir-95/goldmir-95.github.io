@@ -214,4 +214,106 @@ select
 from terms
 where zero_results >= 1
   and char_length(query_norm) = 1;
+
+
+-- ----------------------------------------------------------------------------
+-- ④ 관찰 완료 브라우저 코호트 기준 14일 KST 재검색률 — 관찰 미완료 브라우저 분모 제외
+--    * ①의 0건 검색 이벤트 기준 비율은 그대로 두고, 같은 14일 창에서 '브라우저 코호트' 기준
+--      분모(관찰 완료 브라우저만)를 쓰는 실험 지표를 따로 둔다.
+--    * 브라우저의 first_seen = 그 브라우저의 비테스트 검색이 있던 가장 이른 KST 날짜(전체 이력).
+--      현 search_events 에는 30분 anchor 세션 UUID(session_id)만 있으므로 이 초안은 session_id 를
+--      브라우저 대리 키로 둔다 — 실서비스에서는 브라우저 단위 익명 ID로 바꾼다(스키마 변경은 122차).
+--    * 관찰 기간 = [first_seen + 1일 00:00 KST, first_seen + 15일 00:00 KST)
+--                 = first_seen+1일 ~ first_seen+14일 (14개 KST 달력일)
+--    * 관찰 완료(cohort complete) = 관찰 기간이 보고 경계(D+1일 00:00 KST)까지 끝남:
+--        first_seen + 15 <= report_date + 1   <=>   first_seen <= report_date - 14
+--      - first_seen = D-14 : 관찰 [D-13, D]    → 끝남 → 분모 포함
+--      - first_seen = D-13 : 관찰 [D-12, D+1]  → 미완료 → 분모 제외
+--      - first_seen = D    : 관찰 [D+1, D+14]  → 미완료 → 분모 제외
+--    * 분모 = 창 [D-13 00:00, D+1 00:00) KST 안 results=0 · is_test=false · 관찰 완료 브라우저 이벤트
+--    * 분자 = 그중 [zero_date+1, zero_date+15) KST 안 같은 query_norm 재검색
+--             (results>=0 · is_test=false · 자기 자신 제외) — ①과 같은 경계
+--    * 제외: is_test=true · results<0(unknown) · 관찰 미완료 브라우저의 0건 이벤트(별도 건수로 표기)
+-- ----------------------------------------------------------------------------
+with params as (
+  select $1::date as report_date
+),
+bounds as (
+  select
+    (p.report_date - 13)::timestamp at time zone 'Asia/Seoul' as win_start,
+    (p.report_date + 1)::timestamp  at time zone 'Asia/Seoul' as win_end
+  from params p
+),
+browser_first as (
+  select
+    e.session_id                                        as browser_key,
+    min((e.created_at at time zone 'Asia/Seoul')::date) as first_seen
+  from public.search_events e
+  where e.is_test = false
+  group by e.session_id
+),
+complete_browsers as (
+  select bf.browser_key
+  from browser_first bf
+  cross join params p
+  where bf.first_seen <= p.report_date - 14
+),
+win as (
+  select e.id, e.created_at, e.session_id, e.query_norm, e.results
+  from public.search_events e
+  cross join bounds b
+  where e.created_at >= b.win_start
+    and e.created_at <  b.win_end
+    and e.is_test = false
+),
+zero_all as (
+  select z.id, z.created_at, z.session_id, z.query_norm,
+         (z.created_at at time zone 'Asia/Seoul')::date as zero_date
+  from win z
+  where z.results = 0
+),
+zero_events as (
+  select z.id, z.query_norm, z.created_at, z.zero_date
+  from zero_all z
+  join complete_browsers cb on cb.browser_key = z.session_id
+),
+researched as (
+  select
+    z.id,
+    exists (
+      select 1
+      from public.search_events r
+      where r.query_norm = z.query_norm
+        and r.is_test = false
+        and r.results >= 0
+        and r.id <> z.id
+        and r.created_at >= ((z.zero_date + 1)::timestamp  at time zone 'Asia/Seoul')
+        and r.created_at <  ((z.zero_date + 15)::timestamp at time zone 'Asia/Seoul')
+    ) as is_researched
+  from zero_events z
+)
+select
+  (select count(*) from zero_events)                          as zero_result_events,
+  count(*) filter (where is_researched)                       as researched_events,
+  round(
+    (count(*) filter (where is_researched))::numeric * 100
+    / nullif(count(*), 0), 2
+  )                                                           as researched_rate_pct,
+  (select count(*) from zero_all z
+    where z.session_id not in (select browser_key from complete_browsers))
+                                                              as excluded_incomplete_events,
+  (select count(distinct z.session_id) from zero_all z
+    where z.session_id not in (select browser_key from complete_browsers))
+                                                              as incomplete_browsers,
+  (select count(*) from win w
+    where w.results < 0
+      and w.session_id in (select browser_key from complete_browsers))
+                                                              as unknown_results_events,
+  (select count(*)
+     from public.search_events e
+     cross join bounds b
+    where e.created_at >= b.win_start
+      and e.created_at <  b.win_end
+      and e.is_test = true)                                   as test_events_excluded
+from researched;
 -- ============================================================================
