@@ -1,0 +1,284 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://goldmir-95.github.io/data/schemas/ananta-missions.schema.json",
+  "title": "NEXA 무한대(ANANTA) missions 시트 스키마 — ananta_missions 탭 (120-A 초안)",
+  "description": "무한대(ANANTA) /ananta/missions/[slug] 확장에 재사용할 데이터 스키마 초안. 실버 팰리스 missions 10열 표준(109-A 운영팩·scripts/validate_missions_sheet.py)을 공통 기반으로 두고, ANANTA 전용 열(region·district·chapter·open_world_elements·official_source_url)을 확장으로 더한다. 사이트 빌드·라우트에는 아직 연결되지 않았다(wired_into_build=false).",
+  "type": "object",
+  "x-nexa": {
+    "version": "120-A",
+    "status": "draft-proposal",
+    "wired_into_build": false,
+    "base_schema": {
+      "name": "실버 팰리스 missions 10열 (109-A 운영팩)",
+      "validator": "scripts/validate_missions_sheet.py",
+      "common_columns": "x-nexa-columns.base_10 과 같은 이름·같은 순서"
+    },
+    "validator": "scripts/validate_ananta_missions_sheet.py",
+    "sample": "data/schemas/ananta-missions.sample.json",
+    "sheet_tab": "ananta_missions",
+    "route": {
+      "pattern": "{lang_prefix}/ananta/missions/{slug}",
+      "lang_prefix": {
+        "ko": "",
+        "en": "/en",
+        "zh-Hant": "/zh-hant"
+      },
+      "note": "URL 은 slug 로만 결정된다. 제목·본문이 바뀌어도 slug 는 바꾸지 않는다(URL 불변). 121-A 에서 /ananta/missions/[slug] 동적 라우트로 확장할 때 이 규칙을 그대로 쓴다."
+    },
+    "sources": {
+      "regions_and_districts": "data/games/ananta/locations.json#cities",
+      "open_world_vocab": "data/games/ananta/locations.json#marker_types + #layers (+ exploration·puzzle)",
+      "official_source_hosts": "data/games/ananta/game_meta.json#official_links (type: official_site | steam | press_release) + *.anantagame.com"
+    }
+  },
+  "x-nexa-columns": {
+    "base_10": [
+      "status",
+      "slug",
+      "title",
+      "aliases",
+      "next_action",
+      "location_or_requirement",
+      "steps",
+      "game_version",
+      "verified_at",
+      "source_url"
+    ],
+    "ananta_extension": [
+      "category",
+      "region",
+      "district",
+      "chapter",
+      "open_world_elements",
+      "official_source_url",
+      "tip",
+      "likes"
+    ],
+    "sheet_order": [
+      "status",
+      "slug",
+      "title",
+      "aliases",
+      "next_action",
+      "location_or_requirement",
+      "steps",
+      "game_version",
+      "verified_at",
+      "source_url",
+      "category",
+      "region",
+      "district",
+      "chapter",
+      "open_world_elements",
+      "official_source_url",
+      "tip",
+      "likes"
+    ]
+  },
+  "x-nexa-list-columns": {
+    "aliases": {
+      "separator": "|",
+      "note": "셀에서는 | 로 이음. 값 안의 \\ · | · 줄바꿈은 이스케이프(115-A 규칙과 동일)."
+    },
+    "steps": {
+      "separator": "\n",
+      "note": "셀에서는 줄바꿈으로 이음. 값 안의 \\ · 줄바꿈은 이스케이프(115-A 규칙과 동일)."
+    },
+    "open_world_elements": {
+      "separator": "|",
+      "note": "aliases 와 같은 | 목록 열. 빈 셀은 빈 목록([])으로 디코드한다."
+    }
+  },
+  "x-nexa-required-columns": [
+    "status",
+    "slug",
+    "title",
+    "next_action",
+    "location_or_requirement",
+    "steps",
+    "game_version",
+    "verified_at",
+    "category",
+    "region"
+  ],
+  "x-nexa-rules": {
+    "status_filter": "외부 노출·라우트·사이트맵은 status == 'published' 행만. draft 는 조용히 제외.",
+    "slug_unique": "시트 전체(초안 포함)에서 slug 중복 금지.",
+    "slug_immutable": "제목·본문 수정은 slug 를 바꾸지 않는다. 제목이 바뀌어도 같은 slug → 같은 URL. 제목을 유지한 채 slug 가 바뀌면 URL 불변 위반으로 오류.",
+    "published_requires": [
+      "official_source_url"
+    ],
+    "district_must_belong_to_region": true,
+    "region_source": "data/games/ananta/locations.json#cities[].id",
+    "district_source": "data/games/ananta/locations.json#cities[].districts[].id",
+    "official_source_hosts": [
+      "www.anantagame.com",
+      "store.steampowered.com",
+      "prtimes.jp"
+    ],
+    "official_source_host_suffixes": [
+      "anantagame.com"
+    ],
+    "official_source_note": "investor·wikipedia 링크는 참고용이며 official_source_url 로 쓰지 않는다. 새 공식 출처가 생기면 data/games/ananta/game_meta.json#official_links 에 먼저 추가한다.",
+    "unknown_fields": "스키마에 없는 필드는 오류로 보지 않고 변환에서도 그대로 통과시킨다(손실 방지)."
+  },
+  "x-nexa-mapping": {
+    "common_with_silver_palace": [
+      "status",
+      "slug",
+      "title",
+      "aliases",
+      "next_action",
+      "location_or_requirement",
+      "steps",
+      "game_version",
+      "verified_at",
+      "source_url",
+      "category",
+      "tip",
+      "likes"
+    ],
+    "ananta_only": [
+      "region",
+      "district",
+      "chapter",
+      "open_world_elements",
+      "official_source_url"
+    ],
+    "differences": [
+      "실버 팰리스는 Act/Scene·구역을 location_or_requirement 자유 텍스트에 담고, ANANTA 는 region(도시 id)·district(구역 id)·chapter(챕터)를 구조화 열로 둔다. 자유 텍스트 location_or_requirement 는 세부 위치 설명용으로 남긴다.",
+      "실버 팰리스에는 오픈월드 요소 분류가 없다. ANANTA 는 open_world_elements(목록)로 exploration·puzzle·marker_types·layers 를 태그한다.",
+      "실버 팰리스는 source_url(임의 http URL, 옵션)만 있다. ANANTA 는 source_url 에 더해 official_source_url(공식 도메인만, published 행 필수)을 둔다.",
+      "공통 10열·확장 3열(category·tip·likes)·셀 직렬화·draft/published 필터·slug 중복 차단 규칙은 실버 팰리스와 동일하다."
+    ]
+  },
+  "required": [
+    "status",
+    "slug",
+    "title",
+    "next_action",
+    "location_or_requirement",
+    "steps",
+    "game_version",
+    "verified_at",
+    "category",
+    "region"
+  ],
+  "properties": {
+    "status": {
+      "type": "string",
+      "enum": [
+        "published",
+        "draft"
+      ]
+    },
+    "slug": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "aliases": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true,
+      "default": []
+    },
+    "next_action": {
+      "type": "string",
+      "minLength": 1
+    },
+    "location_or_requirement": {
+      "type": "string",
+      "minLength": 1
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "game_version": {
+      "type": "string",
+      "minLength": 1,
+      "description": "출시 전에는 v1.0-preview 처럼 미리보기 표기, 출시 후에는 실제 패치 버전."
+    },
+    "verified_at": {
+      "type": "string",
+      "format": "date",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "source_url": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https?://",
+      "description": "임의의 근거 URL(가이드·커뮤니티 포함). 옵션."
+    },
+    "category": {
+      "type": "string",
+      "minLength": 1
+    },
+    "region": {
+      "type": "string",
+      "enum": [
+        "nova-city",
+        "chongxiao"
+      ],
+      "description": "도시 id — data/games/ananta/locations.json#cities[].id 를 단일 출처로 한다."
+    },
+    "district": {
+      "type": "string",
+      "minLength": 1,
+      "description": "구역 id — region 도시의 districts[].id 중 하나만 허용(있을 때)."
+    },
+    "chapter": {
+      "type": "string",
+      "minLength": 1,
+      "description": "챕터·스토리 진행 표기(예: 프롤로그, 1장). 옵션."
+    },
+    "open_world_elements": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "exploration",
+          "puzzle",
+          "collectible",
+          "shop",
+          "vehicle",
+          "quest",
+          "boss",
+          "npc",
+          "layer:ground",
+          "layer:sky",
+          "layer:underground"
+        ]
+      },
+      "default": [],
+      "description": "오픈월드 요소 태그. marker_types(collectible·shop·vehicle·quest·boss·npc)와 layers(layer:ground·sky·underground), 일반 태그(exploration·puzzle)."
+    },
+    "official_source_url": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https?://",
+      "description": "공식 출처 URL — published 행 필수. 호스트는 game_meta.json#official_links(official_site·steam·press_release) 또는 *.anantagame.com 만."
+    },
+    "tip": {
+      "type": "string"
+    },
+    "likes": {
+      "type": "integer",
+      "minimum": 0
+    }
+  },
+  "additionalProperties": true
+}

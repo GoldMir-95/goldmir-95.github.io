@@ -1,0 +1,92 @@
+{
+  "schema": "ananta-missions",
+  "schema_version": "1.0.0",
+  "verified_at": "2026-12-25",
+  "status": "draft",
+  "note": "120-A 스키마·검증기 동작 확인용 합성 샘플입니다. 실제 게임 임무·수치가 아니며 사이트 빌드·라우트·사이트맵에 연결되지 않습니다.",
+  "rows": [
+    {
+      "status": "published",
+      "slug": "sample-nova-city-downtown-explore",
+      "title": "샘플 임무 — 노바시티 다운타운 탐험",
+      "aliases": [
+        "샘플 임무",
+        "다운타운 탐험"
+      ],
+      "next_action": "다운타운으로 이동해 표시된 지점을 확인합니다.",
+      "location_or_requirement": "노바시티 · 다운타운 · 지상",
+      "steps": [
+        "지도에서 다운타운을 연다",
+        "표시된 지점에 도착한다"
+      ],
+      "game_version": "v1.0-preview",
+      "verified_at": "2026-12-25",
+      "source_url": "https://www.anantagame.com/",
+      "category": "탐험",
+      "region": "nova-city",
+      "district": "downtown",
+      "chapter": "프롤로그",
+      "open_world_elements": [
+        "exploration",
+        "layer:ground"
+      ],
+      "official_source_url": "https://www.anantagame.com/",
+      "tip": "합성 샘플 행입니다.",
+      "likes": 0
+    },
+    {
+      "status": "draft",
+      "slug": "sample-chongxiao-longqi-village-collectible",
+      "title": "샘플 초안 — 총샤오 용치 마을 수집품",
+      "aliases": [
+        "용치 마을",
+        "수집품"
+      ],
+      "next_action": "용치 마을에서 수집품 위치를 확인합니다.",
+      "location_or_requirement": "총샤오 · 용치 마을 · 지상",
+      "steps": [
+        "용치 마을로 이동한다",
+        "수집품을 획득한다"
+      ],
+      "game_version": "v1.0-preview",
+      "verified_at": "2026-12-25",
+      "source_url": "https://store.steampowered.com/app/4814120/",
+      "category": "수집",
+      "region": "chongxiao",
+      "district": "longqi-village",
+      "chapter": "미정",
+      "open_world_elements": [
+        "collectible",
+        "exploration",
+        "layer:ground"
+      ],
+      "official_source_url": "https://store.steampowered.com/app/4814120/",
+      "likes": 0
+    },
+    {
+      "status": "draft",
+      "slug": "sample-nova-city-sky-layer-vehicle",
+      "title": "샘플 초안 — 노바시티 고공 차량 이동",
+      "aliases": [
+        "고공 이동",
+        "차량"
+      ],
+      "next_action": "금융 구역에서 차량을 호출합니다.",
+      "location_or_requirement": "노바시티 · 금융 구역 · 고공",
+      "steps": [
+        "차량을 호출한다",
+        "고공 경로로 이동한다"
+      ],
+      "game_version": "v1.0-preview",
+      "verified_at": "2026-12-25",
+      "category": "이동",
+      "region": "nova-city",
+      "district": "financial",
+      "open_world_elements": [
+        "vehicle",
+        "layer:sky"
+      ],
+      "likes": 0
+    }
+  ]
+}
