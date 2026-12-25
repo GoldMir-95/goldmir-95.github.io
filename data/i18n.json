@@ -3662,6 +3662,46 @@
       "ko": "게임",
       "en": "Games",
       "zh-Hant": "遊戲"
+    },
+    "guides.tools": {
+      "ko": "계산기로 바로 확인하기",
+      "en": "Check it with a calculator",
+      "zh-Hant": "用計算器直接確認"
+    },
+    "search.empty": {
+      "ko": "검색 결과가 없습니다. 초성·띄어쓰기를 줄이거나 아래 인기 도구로 바로 이동해 보세요.",
+      "en": "No results found. Try initials or fewer spaces, or jump straight to a popular tool below.",
+      "zh-Hant": "找不到搜尋結果。可試試初聲、減少空格，或直接前往下方熱門工具。"
+    },
+    "search.empty_cta.codes": {
+      "ko": "리딤 코드 센터",
+      "en": "Redeem Code Center",
+      "zh-Hant": "兌換碼中心"
+    },
+    "search.empty_cta.lol": {
+      "ko": "LoL 증바람 3택 비교기",
+      "en": "LoL Mayhem augment picker",
+      "zh-Hant": "LoL 大亂鬥強化三選一"
+    },
+    "search.empty_cta.silver": {
+      "ko": "실버 팰리스 DB",
+      "en": "Silver Palace DB",
+      "zh-Hant": "白銀之城資料庫"
+    },
+    "search.empty_pii": {
+      "ko": "누락된 임무·코드 제보 시 이메일·전화번호 등 개인정보는 적지 마세요.",
+      "en": "When reporting missing quests or codes, please don't include personal information such as your email or phone number.",
+      "zh-Hant": "回報缺漏的任務或兌換碼時，請勿填寫電子郵件、電話號碼等個人資訊。"
+    },
+    "toolpage.guides": {
+      "ko": "함께 읽으면 좋은 가이드",
+      "en": "Guides to read with this tool",
+      "zh-Hant": "搭配此工具閱讀的指南"
+    },
+    "toolpage.guides_all": {
+      "ko": "가이드 전체 보기",
+      "en": "Browse all guides",
+      "zh-Hant": "瀏覽全部指南"
     }
   }
 }
