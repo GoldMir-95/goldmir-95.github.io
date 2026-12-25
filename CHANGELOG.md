@@ -1,5 +1,9 @@
 # CHANGELOG — NEXA 릴리스 이력
 
+## 2026-12-26 · 121~125-B 통합 UX 마감 (Draft)
+
+- 실버 팰리스·LoL·TFT·포켓몬·가이드 44px/focus/대비 토큰 정비, Next.js 이관용 `--nx-comp-*` 토큰. 수치·데이터 변경 없음. 상세 `docs/121-125b-integrated-ux.md`.
+
 ## 2026-12-25 · 119-B UI/UX·도구 고도화
 
 - 도구 빠른 이동 칩, 컴포넌트 경계, reduced-motion, 즐겨찾기 터치 44px.

@@ -1903,3 +1903,51 @@ body[data-page] .search-overlay .quick-result.is-active .quick-result-arrow {
   .guide-page .guide-toc a { width: 100%; }
   .guide-page .guide-card { min-height: 44px; }
 }
+
+/* ===== 121~125-B 통합 UX 마감 (source 95b1014f 기준, Draft) =====
+   121-B 실버 팰리스 조작성·대비 / 122-B 공용 컴포넌트 토큰 /
+   123-B LoL·TFT·포켓몬 비교 가독성 / 124-B 가이드 목차·도구 카드 /
+   125-B 전역 44px·focus·reduced-motion 정합. 수치·데이터 변경 없음. */
+:root{
+  --nx-comp-radius:var(--nx-radius-sm,12px);
+  --nx-comp-gap:var(--nx-space-2,8px);
+  --nx-comp-touch:var(--nx-touch,44px);
+  --nx-comp-focus:2px solid var(--nx-prism-ring,#38BDF8);
+  --nx-danger-ink:#b4233a; --nx-danger-bg:rgba(255,84,112,.14);
+}
+html[data-theme="dark"]{--nx-danger-ink:#ff8fa3;--nx-danger-bg:rgba(255,84,112,.18)}
+/* 122-B: Next.js 이관 대상 컴포넌트 경계 공통 포커스·터치 */
+[data-component] button,[data-component] a,[data-component] input{min-height:var(--nx-comp-touch)}
+[data-component] :focus-visible{outline:var(--nx-comp-focus);outline-offset:2px}
+/* 121-B: 실버 팰리스 칩·탭·계산기 입력 모바일 조작성 */
+html[data-nxs-game="silver-palace"] .db-chip,
+html[data-nxs-game="silver-palace"] .chip,
+html[data-nxs-game="silver-palace"] .nx-tab,
+html[data-nxs-game="silver-palace"] .e65-q{min-height:var(--nx-comp-touch)}
+html[data-nxs-game="silver-palace"] .field input,
+html[data-nxs-game="silver-palace"] .field select{min-height:var(--nx-comp-touch);font-size:16px}
+html[data-nxs-game="silver-palace"] .db-chip:focus-visible,
+html[data-nxs-game="silver-palace"] .chip:focus-visible,
+html[data-nxs-game="silver-palace"] .e65-q:focus-visible{outline:var(--nx-comp-focus);outline-offset:2px}
+/* 123-B: LoL 3택 비교 카드 한 화면 압축(모바일)·TFT 덱 행·포켓몬 4배 약점 강조 */
+@media (max-width:640px){
+  html[data-nxs-game="lol"] .cmp-card{padding:12px}
+  html[data-nxs-game="lol"] .cmp-top{gap:var(--nx-comp-gap)}
+  html[data-nxs-game="lol"] .cmp-share input{min-height:var(--nx-comp-touch);font-size:16px}
+  html[data-nxs-game="tft"] .deck{min-height:var(--nx-comp-touch)}
+  html[data-nxs-game="tft"] .deck-filters button{min-height:var(--nx-comp-touch)}
+}
+html[data-nxs-game="pokemon"] .counts .x4{background:var(--nx-danger-bg);border-radius:var(--nx-comp-radius);padding:2px 8px}
+html[data-nxs-game="pokemon"] .counts .x4 b{color:var(--nx-danger-ink)}
+html[data-nxs-game="pokemon"] .pk-cmp-x{min-width:var(--nx-comp-touch);min-height:var(--nx-comp-touch)}
+/* 124-B: 가이드 목차 모바일 sticky 가로 칩 + 관련 도구 카드 터치 */
+@media (max-width:900px){
+  .guide-page .guide-toc{position:sticky;top:var(--nx-header-h,64px);z-index:28}
+  .guide-page .guide-tools a{min-height:var(--nx-comp-touch);display:inline-flex;align-items:center}
+}
+.guide-page .guide-tools a:focus-visible{outline:var(--nx-comp-focus);outline-offset:2px}
+/* 125-B: 복사 버튼·토스트 공통 위계 */
+.code-copy-btn.is-copied{font-weight:800}
+@media (prefers-reduced-motion:reduce){
+  [data-component] *,html[data-nxs-game="silver-palace"] .e65-q{transition:none!important;animation:none!important}
+}
