@@ -121,6 +121,8 @@ def main() -> int:
         html = HUBS[hub_key].read_text(encoding="utf-8")
         hub_act = {e["code"] for e in js_array(html, "CODES_ACTIVE")}
         hub_exp = {e["code"] for e in js_array(html, "CODES_EXPIRED")}
+        # 119-A: 허브에 미검증(제보) 목록 CODES_SOFT 가 있으면 그 코드도 '허브에 표시됨'으로 본다(원신·스타레일)
+        hub_soft = {e["code"] for e in js_array(html, "CODES_SOFT")} if "var CODES_SOFT" in html else set()
         official_g = {c["code"] for c in official if c["g"] == g}
         check(f"{g} 허브: CODES_ACTIVE = 공용 공식 확인 코드", hub_act == official_g, str(sorted(hub_act ^ official_g)))
         if g == "starrail":
@@ -132,7 +134,7 @@ def main() -> int:
         else:
             check(f"{g} 허브: CODES_EXPIRED = 공용 만료 코드", hub_exp == expired_by_game.get(g, set()),
                   str(sorted(hub_exp ^ expired_by_game.get(g, set()))))
-        gaps = active_by_game.get(g, set()) - hub_act - hub_exp
+        gaps = active_by_game.get(g, set()) - hub_act - hub_exp - hub_soft
         gap_states = {cp.classify_code(c, now) for c in active if c["g"] == g and c["code"] in gaps}
         check(f"{g} 허브 밖 공용 활성 코드는 ‘만료 확인 중’뿐(알려진 간극)", gap_states <= {"verifying_expiry"},
               f"{sorted(gaps)} {sorted(gap_states)}")

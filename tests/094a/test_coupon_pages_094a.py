@@ -66,8 +66,8 @@ def by_code(game: str, code: str) -> dict:
 # =========================================================================== #
 # A. 공용 데이터 원본 검증
 # =========================================================================== #
-check("A1 데이터 원본 로드 — ACTIVE 38(101-A STARRAILZZERO) · EXPIRED 37",
-      len(DATA["active"]) == 38 and len(DATA["expired"]) == 37,
+check("A1 데이터 원본 로드 — ACTIVE 40(101-A STARRAILZZERO·119-A 신규 2건) · EXPIRED 37",
+      len(DATA["active"]) == 40 and len(DATA["expired"]) == 37,
       f"{len(DATA['active'])}/{len(DATA['expired'])}")
 try:
     cp.validate_shared_data(DATA)
@@ -78,9 +78,9 @@ except Exception as exc:  # noqa: BLE001
 check("A2 데이터 계약 검사 통과 (코드 형식·중복·src·note·reward·만료 형식)", ok)
 
 EXPECT = {
-    "genshin": {"valid": 8, "unconf": 12, "expired": 14},
+    "genshin": {"valid": 8, "unconf": 13, "expired": 14},  # 119-A: IVYY41SS212I 미검증 추가(12→13)
     "wuwa": {"valid": 1, "unconf": 1, "expired": 6},
-    "starrail": {"valid": 6, "unconf": 3, "expired": 11},  # 103-A: 101-A STARRAILZZERO 공식 추가(5→6)
+    "starrail": {"valid": 6, "unconf": 4, "expired": 11},  # 103-A: 101-A STARRAILZZERO 공식 추가(5→6) · 119-A: 5A5VAMGNBAV3 추가(3→4)
 }
 PARTS = {g: cp.partition_codes(DATA, g, NOW) for g in cp.COUPON_GAMES}
 for g, exp in EXPECT.items():
@@ -553,7 +553,7 @@ _exp_zero = len(parse_cards(html_zero, "cp-list-expired"))
 _unconf_zero = len(parse_cards(html_zero, "cp-list-unconfirmed"))
 check("F4 유효 0개여도 만료 목록으로 코드가 옮겨져 총합은 보존된다",
       _exp_zero == r0["counts"]["expired"] and _exp_zero + _unconf_zero == zero_total
-      and _exp_zero == 22 and _unconf_zero == 12, f"{_exp_zero}+{_unconf_zero} != {zero_total}")
+      and _exp_zero == 22 and _unconf_zero == 13, f"{_exp_zero}+{_unconf_zero} != {zero_total}")
 
 # =========================================================================== #
 print(f"\n결과: {passed} passed · {failed} failed")

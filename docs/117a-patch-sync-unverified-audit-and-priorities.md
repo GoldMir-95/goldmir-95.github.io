@@ -114,15 +114,15 @@
 
 ### 3.3 현재 SSOT 실행 결과 (`--as-of "2026-12-25 17:00"`)
 
-- 활성 **38** / 만료 기록 **37** (데이터 점검 시각 `2026-12-21 16:00 KST`)
-- 활성 상태: 공식 확인 **15** · 사용 성공 제보 **1**(`JPOOH`) · 미검증(제보만) **16** · 만료 확인 중 **6** · 만료 잔존 **0**
-- 결과: **error 0** · warn **44** · info **2** — warn 44 = U1 미검증 16 + U2 판정 갈림 6 + U4 보도·커뮤니티 단독 22(미검증 16 + 판정 갈림 6, 모두 `s=reported`이고 공식 출처 없음) · info 2 = U5 D-7 2건
+- 활성 **40** / 만료 기록 **37** (데이터 점검 시각 `2026-12-21 16:00 KST`) — 119-A 12-25 재점검에서 신규 미검증 2건 추가(원신 `IVYY41SS212I`·스타레일 `5A5VAMGNBAV3`)
+- 활성 상태: 공식 확인 **15** · 사용 성공 제보 **1**(`JPOOH`) · 미검증(제보만) **18** · 만료 확인 중 **6** · 만료 잔존 **0**
+- 결과: **error 0** · warn **48** · info **2** — warn 48 = U1 미검증 18 + U2 판정 갈림 6 + U4 보도·커뮤니티 단독 24(미검증 18 + 판정 갈림 6, 모두 `s=reported`이고 공식 출처 없음) · info 2 = U5 D-7 2건
 - **D-7 이내 만료 임박 (기준일 2026-12-25)**:
   | 게임 | 코드 | 만료 | D-day | 상태 · 출처 |
   |---|---|---|---|---|
   | 원신 | `PJ2KEBRAYSRM` | 2026-12-29 (추적기 일부 12-30 표기) | **D-4** | 공식 확인 · 원석 60 · 공식(genshin.hoyoverse.com) |
   | 포켓몬 챔피언스 | `10M1NTRNR` | 2026-12-31 | **D-6** | 미검증(제보만) · 퀵 쿠폰 100장 · event(Serebii·추적기) |
-- 미검증 16종: 실버 팰리스 `SP1214`·`SP777`·`SP888`·`SILVERGIFT` / 원신 `ULBBS93Q1I7R`·`QYJWFB784MFL`·`YSUQJBOHAYII`·`QYJW92K1DS3X`·`QYJW21ZVV5Z8`·`QYJWQVRI39BE`·`KHTQ9H12ZRJO`·`GS73XANLRT`·`GS73XANALH`·`QIZSPTZEZGVG`·`IVYY6F3FI6ZM` / 포켓몬 챔피언스 `10M1NTRNR`
+- 미검증 18종: 실버 팰리스 `SP1214`·`SP777`·`SP888`·`SILVERGIFT` / 원신 `ULBBS93Q1I7R`·`QYJWFB784MFL`·`YSUQJBOHAYII`·`QYJW92K1DS3X`·`QYJW21ZVV5Z8`·`QYJWQVRI39BE`·`KHTQ9H12ZRJO`·`GS73XANLRT`·`GS73XANALH`·`QIZSPTZEZGVG`·`IVYY6F3FI6ZM`·`IVYY41SS212I` / 스타레일 `5A5VAMGNBAV3` / 포켓몬 챔피언스 `10M1NTRNR`
 - 판정 갈림 6종: 실버 `SILVERPALACESPB` / 원신 `CDOF4X83H7X2` / 명조 `DVME2MOHOQJT` / 스타레일 `5S6ZHRWTDNJB`·`4TKSX77Y58QK`·`CTK5DRQVT48F`
 - 구조 오류(error) **0** — 중복 0 · 출처 누락 0 · 만료 잔존 0 · EXPIRED 비정상 0 · 상태/날짜 불일치 0. 공식 확인 코드 중 공식 도메인 출처가 없는 코드 0.
 - 해석: `10M1NTRNR`은 미검증(U1·U4)이면서 D-7 임박(U5)에 동시에 잡힙니다. 날짜가 지나면 U7이 잡으므로 수동 강등 누락을 바로 알 수 있고, 공식 출처가 확인되면 `s=official`+공식 URL로 승격한 뒤 U3·U4가 사라지는지 확인하면 됩니다.
@@ -140,12 +140,12 @@
     "file": "site/static/js/nexa-shared-data.js",
     "verified_date": "2026-12-21",
     "verified_at": "2026-12-21 16:00 KST",
-    "active_total": 38,
+    "active_total": 40,
     "expired_total": 37,
     "active_by_state": {
       "official_active": 15,
       "user_reported_success": 1,
-      "unverified": 16,
+      "unverified": 18,
       "verifying_split": 6,
       "expired_overdue": 0,
       "invalid_status": 0
@@ -153,7 +153,7 @@
   },
   "summary": {
     "errors": 0,
-    "warnings": 44,
+    "warnings": 48,
     "info": 2
   },
   "lists": {
@@ -307,6 +307,26 @@
         "source_kind": "event",
         "src": "https://gamertagmythras.com/blog/genshin-impact/genshin-impact-codes",
         "note": "12-19 단일 피드에서 처음 확인 · 공식 게시·사용 성공 확인 없음 · 만료일 미표기 · 12-21 확인(추적기 목록 대조)"
+      },
+      {
+        "g": "genshin",
+        "code": "IVYY41SS212I",
+        "reward": "원석 60 · 모험가의 경험 5",
+        "expiry": "",
+        "dday": null,
+        "source_kind": "event",
+        "src": "https://gachafeed.moe/ko/genshin/codes/",
+        "note": "12-24~25 추적기(GachaFeed 12-25 05:06 UTC·Fyba·Oculi·GameSkim)·HoYoLAB 코드 목록에서 확인 ·"
+      },
+      {
+        "g": "starrail",
+        "code": "5A5VAMGNBAV3",
+        "reward": "성옥 50 · 신용 포인트 10,000",
+        "expiry": "",
+        "dday": null,
+        "source_kind": "event",
+        "src": "https://gachafeed.moe/ko/hsr/codes/",
+        "note": "12-24 공식 게시 직후 추적기·팬 X에서 확인(GachaFeed·GNET·Fyba·GachaHaven·HoYoLAB 목록) · 공식 게시 원"
       },
       {
         "g": "pokemon",
@@ -468,10 +488,22 @@
         "src": "https://gamertagmythras.com/blog/genshin-impact/genshin-impact-codes"
       },
       {
+        "g": "genshin",
+        "code": "IVYY41SS212I",
+        "source_kind": "event",
+        "src": "https://gachafeed.moe/ko/genshin/codes/"
+      },
+      {
         "g": "wuwa",
         "code": "DVME2MOHOQJT",
         "source_kind": "event",
         "src": "https://levelrig.com/guides/wuthering-waves-codes"
+      },
+      {
+        "g": "starrail",
+        "code": "5A5VAMGNBAV3",
+        "source_kind": "event",
+        "src": "https://gachafeed.moe/ko/hsr/codes/"
       },
       {
         "g": "starrail",
@@ -543,6 +575,14 @@
       "message": "genshin:GS73XANLRT — 미검증(제보만) · 출처 event",
       "g": "genshin",
       "code": "GS73XANLRT",
+      "bucket": "active"
+    },
+    {
+      "rule": "U1",
+      "level": "warn",
+      "message": "genshin:IVYY41SS212I — 미검증(제보만) · 출처 event",
+      "g": "genshin",
+      "code": "IVYY41SS212I",
       "bucket": "active"
     },
     {
@@ -658,6 +698,14 @@
       "bucket": "active"
     },
     {
+      "rule": "U1",
+      "level": "warn",
+      "message": "starrail:5A5VAMGNBAV3 — 미검증(제보만) · 출처 event",
+      "g": "starrail",
+      "code": "5A5VAMGNBAV3",
+      "bucket": "active"
+    },
+    {
       "rule": "U2",
       "level": "warn",
       "message": "genshin:CDOF4X83H7X2 — 판정 갈림(만료 확인 중)",
@@ -727,6 +775,14 @@
       "message": "genshin:GS73XANLRT — 공식 출처 없이 event 단독 코드",
       "g": "genshin",
       "code": "GS73XANLRT",
+      "bucket": "active"
+    },
+    {
+      "rule": "U4",
+      "level": "warn",
+      "message": "genshin:IVYY41SS212I — 공식 출처 없이 event 단독 코드",
+      "g": "genshin",
+      "code": "IVYY41SS212I",
       "bucket": "active"
     },
     {
@@ -855,6 +911,14 @@
       "message": "starrail:4TKSX77Y58QK — 공식 출처 없이 event 단독 코드",
       "g": "starrail",
       "code": "4TKSX77Y58QK",
+      "bucket": "active"
+    },
+    {
+      "rule": "U4",
+      "level": "warn",
+      "message": "starrail:5A5VAMGNBAV3 — 공식 출처 없이 event 단독 코드",
+      "g": "starrail",
+      "code": "5A5VAMGNBAV3",
       "bucket": "active"
     },
     {
