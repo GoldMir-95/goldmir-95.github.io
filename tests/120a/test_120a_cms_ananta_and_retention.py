@@ -1094,7 +1094,7 @@ class I18nCoverageTests(unittest.TestCase):
 
     def test_i18n_file_integrity(self):
         self.assertEqual(I18N["languages"], list(LANGS))
-        self.assertEqual(len(I18N_STRINGS), 739)
+        self.assertEqual(len(I18N_STRINGS), 741)  # 12-26 릴리스: PR #228 footer.analytics_on/off +2키
         bad = []
         for key, entry in I18N_STRINGS.items():
             for lang in LANGS:

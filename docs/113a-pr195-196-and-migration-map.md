@@ -661,7 +661,7 @@ from terms where char_length(term_key) = 1;
   "search_langs": {"en": 127, "ko": 145, "zh-Hant": 127},
   "i18n_languages": ["ko", "en", "zh-Hant"],
   "i18n_default": "en",
-  "i18n_strings": 739,
+  "i18n_strings": 741,
   "extra_hubs": 14,
   "tool_pages_total": 15,
   "tool_pages_published": 15,
@@ -674,7 +674,7 @@ from terms where char_length(term_key) = 1;
   "sitemap_hreflang": 556,
   "feed_items": 20,
   "localstorage_key_literals": 79,
-  "merged_i18n_strings": 739,
+  "merged_i18n_strings": 741,
   "merged_search_build_id": "b3cd426ae4",
   "merged_localstorage_key_literals": 79,
   "gap_ids": ["N1", "N2", "N3", "N4", "N5", "N6", "N7", "N8", "N9", "N10", "N11", "N12", "N13", "N14", "N15", "N16", "N17", "N18"]
