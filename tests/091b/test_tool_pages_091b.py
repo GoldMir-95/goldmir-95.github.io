@@ -18,8 +18,10 @@ class Test091b(unittest.TestCase):
         return json.loads((ROOT / "data/tool-pages.json").read_text(encoding="utf-8"))
     def test_three_tools_published_with_content(self):
         tools = {t["id"]: t for t in self.load()["tools"]}
-        self.assertEqual(set(tools), EXPECTED)
-        for tid, t in tools.items():
+        # 094-B 이후 도구 페이지가 늘어났다 — 091-B 당시 3종은 그대로 같은 렌더러·예시로 published 유지, 추가 도구는 별도 테스트가 검증한다.
+        self.assertTrue(EXPECTED <= set(tools), sorted(set(tools) - EXPECTED))
+        for tid in EXPECTED:
+            t = tools[tid]
             self.assertEqual(t["status"], "published", tid)
             renderer, block = RENDERERS[tid]
             self.assertEqual(t["content"]["renderer"], renderer, tid)

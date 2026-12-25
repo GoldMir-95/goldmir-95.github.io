@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "updated_at": "2026-12-25",
+  "updated_at": "2026-12-26",
   "notice": "site/extra/ 독립 허브(EXTRA_APPS)의 검색·표시 메타. 이름(name)·검색 별칭(aliases)·하위 도구(tools)·게임/데이터 상태(states)·대표 이미지(image)를 여기서 관리합니다. 여기 없는 앱은 build.py 가 EXTRA_APPS 값으로 최소 정보만 만들어 냅니다(새 앱을 급히 붙일 때 빌드가 멈추지 않도록).",
   "apps": {
     "lol": {
@@ -15,7 +15,7 @@
         "data": "live"
       },
       "since": "2026-01-01",
-      "updated": "2026-12-20",
+      "updated": "2026-12-15",
       "aliases": [
         "롤",
         "lol",
@@ -513,7 +513,7 @@
         "data": "live"
       },
       "since": "2026-01-01",
-      "updated": "2026-12-20",
+      "updated": "2026-12-22",
       "aliases": [
         "아크 레이더스",
         "아크",

@@ -160,8 +160,8 @@ python3 scripts/patch_pipeline_check.py --as-of "2026-12-26 04:40" --strict # er
 
 ### 4.3 현재 실행 결과 (`--as-of "2026-12-26 04:40"`)
 
-- **error 0 · warn 9 · info 4** (`--strict` exit 0)
-- warn 9 = TFT `augFit` 교차 참조 누락 7건(XR1) + `data/apps.json` 기준일 불일치 2건(APP1: lol·arc-raiders)
+- **error 0 · warn 0 · info 4** (`--strict` exit 0) — 130-B(2026-12-26)에서 TFT `augFit` 4항목 정리·`data/apps.json` 기준일 동기화 뒤 스냅샷 재생성
+- 128-A 작성 시점 warn 9 = TFT `augFit` 교차 참조 누락 7건(XR1) + `data/apps.json` 기준일 불일치 2건(APP1: lol·arc-raiders) → 130-B에서 모두 정리(§3.4·§3.5)
 - info 4 = 아크 공백 3건(ARC2 Dolabra · ARC5 스킬 미보유 · ARC6 맵 POI/좌표 없음) + 아크 다음 패치 일정 미공개 1건(PM6)
 - 경과 일수: LoL 11일 · TFT 6일 · 아크 4일(임계 14일, 모두 stale 아님). 다음 패치: LoL·TFT D-12(2027-01-07), 아크 미공개(null).
 - 2027-01-02 기준으로 돌리면 LoL 만 stale(18일), 2027-01-08 기준이면 세 게임 모두 stale + LoL·TFT `patch_overdue`(PM5)가 잡힙니다(테스트로 고정).
@@ -194,8 +194,8 @@ python3 scripts/patch_pipeline_check.py --as-of "2026-12-26 04:40" --strict # er
       "next_patch_unpublished": false,
       "source_url": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-24-notes/",
       "ddragon_version": "16.24.1",
-      "apps_updated": "2026-12-20",
-      "apps_matches_hub_date": false
+      "apps_updated": "2026-12-15",
+      "apps_matches_hub_date": true
     },
     "tft": {
       "label": "TFT",
@@ -230,15 +230,15 @@ python3 scripts/patch_pipeline_check.py --as-of "2026-12-26 04:40" --strict # er
       "overdue": false,
       "next_patch_unpublished": true,
       "source_url": "https://arcraiders.com/news/store-update-2-11-0",
-      "apps_updated": "2026-12-20",
-      "apps_matches_hub_date": false
+      "apps_updated": "2026-12-22",
+      "apps_matches_hub_date": true
     }
   },
   "apps_dates": {
     "lol": {
-      "apps_updated": "2026-12-20",
+      "apps_updated": "2026-12-15",
       "hub_basis_date": "2026-12-15",
-      "match": false
+      "match": true
     },
     "tft": {
       "apps_updated": "2026-12-20",
@@ -246,9 +246,9 @@ python3 scripts/patch_pipeline_check.py --as-of "2026-12-26 04:40" --strict # er
       "match": true
     },
     "arc-raiders": {
-      "apps_updated": "2026-12-20",
+      "apps_updated": "2026-12-22",
       "hub_basis_date": "2026-12-22",
-      "match": false
+      "match": true
     },
     "pokemon": {
       "apps_updated": "2026-12-15",
@@ -305,7 +305,7 @@ python3 scripts/patch_pipeline_check.py --as-of "2026-12-26 04:40" --strict # er
   },
   "summary": {
     "errors": 0,
-    "warnings": 9,
+    "warnings": 0,
     "info": 4
   },
   "findings": [
@@ -315,55 +315,6 @@ python3 scripts/patch_pipeline_check.py --as-of "2026-12-26 04:40" --strict # er
       "message": "아크 레이더스: 다음 패치 일정 미공개(next_patch_at null) — 공지 확인 주기로 대체",
       "game": "arc-raiders",
       "item": "next_patch_at"
-    },
-    {
-      "rule": "XR1",
-      "level": "warn",
-      "message": "augFit '잭스 슬로우 롤' 증강 '교환의 장+' 이 증강 목록(20종)에 없음",
-      "game": "tft",
-      "item": "교환의 장+"
-    },
-    {
-      "rule": "XR1",
-      "level": "warn",
-      "message": "augFit '잭스 슬로우 롤' 증강 '요리용 냄비' 이 증강 목록(20종)에 없음",
-      "game": "tft",
-      "item": "요리용 냄비"
-    },
-    {
-      "rule": "XR1",
-      "level": "warn",
-      "message": "augFit '하이퍼팝 코부코 리롤' 증강 '새로고침.exe' 이 증강 목록(20종)에 없음",
-      "game": "tft",
-      "item": "새로고침.exe"
-    },
-    {
-      "rule": "XR1",
-      "level": "warn",
-      "message": "augFit '하이퍼팝 코부코 리롤' 증강 '희귀 컬렉션' 이 증강 목록(20종)에 없음",
-      "game": "tft",
-      "item": "희귀 컬렉션"
-    },
-    {
-      "rule": "XR1",
-      "level": "warn",
-      "message": "augFit 덱 '하이퍼팝 코부코 리롤' 이 현재 덱 11종에 없음(링크 없이 표시됨)",
-      "game": "tft",
-      "item": "하이퍼팝 코부코 리롤"
-    },
-    {
-      "rule": "XR1",
-      "level": "warn",
-      "message": "augFit '아리 패스트 8' 증강 '흐르는 눈물' 이 증강 목록(20종)에 없음",
-      "game": "tft",
-      "item": "흐르는 눈물"
-    },
-    {
-      "rule": "XR1",
-      "level": "warn",
-      "message": "augFit 'True Damage 키아나 리롤' 증강 '간 큰 도박' 이 증강 목록(20종)에 없음",
-      "game": "tft",
-      "item": "간 큰 도박"
     },
     {
       "rule": "ARC2",
@@ -385,20 +336,6 @@ python3 scripts/patch_pipeline_check.py --as-of "2026-12-26 04:40" --strict # er
       "message": "맵 좌표·POI 데이터 없음(maps[] 는 n·ko·rounds·dur·img·alt·tip 만 보유) — v2 maps[].poi·coordinates 로 정의",
       "game": "arc-raiders",
       "item": "maps[].poi"
-    },
-    {
-      "rule": "APP1",
-      "level": "warn",
-      "message": "LoL 증바람: data/apps.json lol.updated 2026-12-20 ≠ 허브 기준일 2026-12-15",
-      "game": "lol",
-      "item": "updated"
-    },
-    {
-      "rule": "APP1",
-      "level": "warn",
-      "message": "아크 레이더스: data/apps.json arc-raiders.updated 2026-12-20 ≠ 허브 기준일 2026-12-22",
-      "game": "arc-raiders",
-      "item": "updated"
     }
   ]
 }
@@ -410,7 +347,7 @@ python3 scripts/patch_pipeline_check.py --as-of "2026-12-26 04:40" --strict # er
 - **실데이터 검증**: `#arc-data` 가 v2 스키마 통과(위반 0), 무기 26·ARC 26·맵 7·스킬 0, 결측 `range` 는 Dolabra 뿐, `skills` 키 없음(창작 0).
 - **중복 ID 차단**: 같은 이름의 무기·ARC·맵을 복제한 fixture 에서 `ID1` error 3건 + `--strict` exit 2.
 - **Dolabra 이중 모드 표현**: ① 현재 `null` → ARC2 info ② `{hip, ads, unit, source_url, verified_at}` 객체 → 스키마 통과·ARC2 사라짐·`represented: true` ③ 단일 숫자 → ARC3 warn ④ 불완전 객체 → ARC1 error ⑤ 비이중 무기 `range: null` → ARC4 error.
-- **실제 리포트**: 레지스트리 값 일치, `error 0 · warn 9 · info 4`, XR1 7건 집합, APP1 2건(lol·arc-raiders), 공백 GAP-ARC-1/2/3.
+- **실제 리포트**: 레지스트리 값 일치, `error 0 · warn 0 · info 4`, XR1 0건(정리 전 7건), APP1 0건(정리 전 lol·arc-raiders 2건), 공백 GAP-ARC-1/2/3.
 - **stale·overdue**: 2027-01-02(LoL 만 stale), 2027-01-08(3게임 stale + LoL·TFT overdue, error 0).
 - **불일치 fixture**: 레지스트리 version·ddragon_version(PM1)·checked_at(PM2)·미래 기준일(PM3)·형식 오류 next_patch_at(PM6 error)·source_url(PM7)·stale_after_days(PM8)·필수 필드 누락(PM9)·augFit 교체(XR1 0/1건)·apps.json 갱신(APP1/APP2).
 - **문서·CLI**: `<!-- 128A-PIPELINE -->` 스냅샷 일치, 필수 섹션·문구, `--json`/`--md`/텍스트/`--strict`, `exit_code()` 정책(error 일 때만 2).
@@ -428,14 +365,13 @@ python3 scripts/patch_pipeline_check.py --as-of "2026-12-26 04:40" --strict # er
   - `python3 scripts/check_build.py` **오류 0 · 경고 0**
   - `python3 tests/run_js_tests.py` 통과
   - `pytest tests/128a/ tests/123a/` 통과
-  - `python3 scripts/patch_pipeline_check.py --as-of "2026-12-26 04:40" --strict` exit 0(error 0 · warn 9 · info 4)
+  - `python3 scripts/patch_pipeline_check.py --as-of "2026-12-26 04:40" --strict` exit 0(error 0 · warn 0 · info 4)
 - 열린 PR/병렬 브랜치(#231·#232·#233·#129) 무수정 · **Draft PR만 생성 — 병합·운영 배포 없음**.
 
 ## 7. 한계와 후속 제안 (이번 PR 미반영)
 
 - **데이터 무수정 원칙**: 허브 HTML·`data/apps.json`·기존 스크립트·테스트는 수정하지 않았습니다. 아래는 후속 정리 후보입니다.
-- **TFT `augFit` 7건 정리**(§3.4) — 19.2 덱·증강 목록 기준 재작성(권장안 A) 또는 출처 확인 후 증강 목록 확장(권장안 B).
-- **`data/apps.json` 기준일 동기화**(§3.5) — `arc-raiders.updated` 를 2026-12-22 로, `lol.updated` 는 `dataChecked.date` 재확인과 함께 같은 날로. `data/apps.json` 을 수정하는 PR(#129 등)과 겹칠 수 있어 보류했습니다.
+- **TFT `augFit` 7건 정리**(§3.4) — **130-B 완료(2026-12-26)**: `augFit` 4항목을 현재 덱 11종·증강 20종만 참조하도록 다시 씀(제거한 6증강·1덱은 19.2 실재 확인됨, 도감 확장은 후속). `data/apps.json` 기준일도 130-B에서 동기화(lol `2026-12-15`·arc-raiders `2026-12-22`)해 APP1 0건.
 - **LoL `dataChecked.date` 갱신** — 123-A 보류분. 실제 재확인일로 올릴 때 `tests/099a` 고정값·본문 3곳·`apps.json` 을 함께 맞춥니다.
 - **아크 스킬 트리·맵 POI/좌표 수집** — 위키 Skills(`https://arcraiders.wiki/wiki/Skills`)·공식 지도 등 출처 확인 후 v2 스키마의 `skills[]`·`maps[].poi`/`coordinates` 로만 추가합니다. 확인 전에는 수치·좌표를 만들지 않습니다.
 - **아크 다음 패치 일정** — 공식 뉴스에서 공지가 확인될 때까지 `next_patch_at: null` 유지. 공지가 나오면 `data/patch-pipeline.json` 만 채우면 됩니다.

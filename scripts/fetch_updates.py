@@ -68,12 +68,25 @@ def clean_text(value: str, limit: int = 600) -> str:
 
 
 def safe_url(url: str) -> str:
+    """http(s) URL 만 허용하고 경로·쿼리의 공백·비ASCII 문자를 퍼센트 인코딩한다.
+
+    Steam 뉴스 API 의 외부 게시물 URL은 피드 라벨에 공백·키릴 문자가 들어와
+    (예: `.../externalpost/PlayGround.ru - официальная группа/<gid>`) 그대로
+    저장하면 RSS <link> 가 깨진 URL 이 된다(130-B). 이미 인코딩된 `%XX` 는
+    다시 인코딩하지 않는다.
+    """
     if not url:
         return ""
-    parsed = urllib.parse.urlparse(url)
-    if parsed.scheme not in ("http", "https"):
+    text = str(url).strip()
+    parts = urllib.parse.urlsplit(text)
+    if parts.scheme not in ("http", "https") or not parts.netloc:
         return ""
-    return url
+    if any(ch.isspace() or ord(ch) < 0x20 for ch in parts.netloc):
+        return ""
+    path = urllib.parse.quote(parts.path, safe="/%:@!$&'()*+,;=-._~")
+    query = urllib.parse.quote(parts.query, safe="=&%/:@!$'()*+,;?-._~")
+    fragment = urllib.parse.quote(parts.fragment, safe="=&%/:@!$'()*+,;?-._~")
+    return urllib.parse.urlunsplit((parts.scheme, parts.netloc, path, query, fragment))
 
 
 # --------------------------------------------------------------------------- #

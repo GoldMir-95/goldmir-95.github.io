@@ -97,11 +97,11 @@ def test_four_hub_schema_and_counts():
     assert all(a["patch"] == "26.24" and a["source"] == "증바GG" for a in lol["augments"])
     assert len(lol["solo"]) == 10 and len(lol["lck"]) == 6
 
-    # TFT — 덱 11 · 아이템 36 · 재료 8 · 증강 20 · augFit 5
+    # TFT — 덱 11 · 아이템 36 · 재료 8 · 증강 20 · augFit 4
     assert tft["patch"] == {"currentVersion": "19.2", "sampleVersion": "19.2",
                             "since": "2026-12-15", "checked": "2026-12-20"}
     assert (len(tft["decks"]), len(tft["items"]), len(tft["components"]),
-            len(tft["augments"]), len(tft["augFit"])) == (11, 36, 8, 20,5)
+            len(tft["augments"]), len(tft["augFit"])) == (11, 36, 8, 20, 4)
 
     # 포켓몬 챔피언스 — 18타입 18×18 상성표 · 몬스터 42 · 시즌 M-9/레귤 M-D
     assert len(pkm["types"]) == 18 and len(pkm["chart"]) == 18
@@ -140,7 +140,7 @@ def test_minimal_data_fixes():
 def test_real_audit_as_of_2026_12_26():
     rep = rep_of()
     assert rep["as_of"] == AS_OF_FMT and rep["as_of_date"] == "2026-12-26"
-    assert rep["summary"] == {"errors": 0, "warnings": 7, "info": 3}, rep["summary"]
+    assert rep["summary"] == {"errors": 0, "warnings": 0, "info": 3}, rep["summary"]
 
     # 게임별 기준일·경과
     ages = {slug: rep["games"][slug]["basis_age_days"] for slug in fga.HUBS}
@@ -149,11 +149,16 @@ def test_real_audit_as_of_2026_12_26():
                      "pokemon": "2026-12-15", "arc-raiders": "2026-12-22"}
     assert ages == {"lol": 11, "tft": 6, "pokemon": 11, "arc-raiders": 4}
 
-    # 경고 7건은 전부 TFT augFit 교차 참조 누락
+    # 130-B: TFT augFit을 현재 덱·증강 목록만 참조하도록 정리해 교차 참조 누락 F3 0건
     warns = [f for f in rep["findings"] if f["level"] == "warn"]
-    assert len(warns) == 7 and all(f["rule"] == "F3" and f["game"] == "tft" for f in warns)
-    assert sum(1 for f in warns if "하이퍼팝 코부코 리롤" in f["message"]) == 3  # 덱 1 + 그 덱 증강 2
-    assert any("augFit 덱 '하이퍼팝 코부코 리롤'" in f["message"] for f in warns)
+    assert warns == [], warns
+    assert rep["games"]["tft"]["counts"]["augFit"] == 4
+    tft_aug_names = {a["n"] for a in games()["tft"]["data"]["augments"]}
+    tft_deck_names = {d["name"] for d in games()["tft"]["data"]["decks"]}
+    for fit in games()["tft"]["data"]["augFit"]:
+        assert fit["deck"] in tft_deck_names, fit["deck"]
+        assert set(fit["augs"]) <= tft_aug_names, fit["augs"]
+        assert fit["w"] and fit["w"] != "x"
 
     # info 3건: 10M1NTRNR D-5(C1·C2) + Dolabra 수치 없음(F6)
     infos = [f for f in rep["findings"] if f["level"] == "info"]
@@ -426,7 +431,7 @@ def test_doc_required_sections_and_limits():
         "26.24", "16.24.1", "27.1", "19.2", "19.3", "2.11.0", "Akshan", "Sneasler",
         "10M1NTRNR", "미검증(제보만) 유지", "D-5",
         "51.8", "Dolabra", "스킬 트리 데이터: 없음", "GoldMir-95/Partner",
-        "error 0 · warn 7 · info 3", "병합·운영 배포 없음", "dist/**",
+        "error 0 · warn 0 · info 3", "병합·운영 배포 없음", "dist/**",
         "교집합이 있는 열린 PR은 0건",
     ):
         assert needle in doc, needle
@@ -441,7 +446,7 @@ def test_cli_json_md_and_strict():
                          capture_output=True, text=True, cwd=str(ROOT))
     assert out.returncode == 0, out.stderr
     parsed = json.loads(out.stdout)
-    assert parsed["as_of"] == AS_OF_FMT and parsed["summary"] == {"errors": 0, "warnings": 7, "info": 3}
+    assert parsed["as_of"] == AS_OF_FMT and parsed["summary"] == {"errors": 0, "warnings": 0, "info": 3}
 
     md = subprocess.run([sys.executable, str(SCRIPT), "--as-of", AS_OF, "--md"],
                         capture_output=True, text=True, cwd=str(ROOT))
@@ -450,7 +455,7 @@ def test_cli_json_md_and_strict():
 
     txt = subprocess.run([sys.executable, str(SCRIPT), "--as-of", AS_OF],
                          capture_output=True, text=True, cwd=str(ROOT))
-    assert txt.returncode == 0 and "error 0 · warn 7 · info 3" in txt.stdout
+    assert txt.returncode == 0 and "error 0 · warn 0 · info 3" in txt.stdout
 
     strict = subprocess.run([sys.executable, str(SCRIPT), "--as-of", AS_OF, "--strict"],
                             capture_output=True, text=True, cwd=str(ROOT))

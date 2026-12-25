@@ -1,5 +1,9 @@
 # HANDOFF.md — 다음 AI가 30초 안에 이어받는 문서
 
+## 2026-12-26 · 130-B 이월 항목 7대 전수 검수 및 안전 수리 (Draft PR · 병합·배포 안 함)
+
+기준 source `708c247a`(2차 통합 릴리스 #237 직후). 브랜치 `fix/130b-backlog-audit-and-fixes`. TFT `augFit` 7건 정리(5→4항목) · `data/apps.json` 기준일 동기화 · 실버 팰리스 초성 힌트 · ANANTA URL 인코딩+수집기 방어 · 기준선 실패 테스트 4종 진단·수정 · `dist/` 개선안. 상세 `docs/130b-backlog-audit-and-fixes.md`. 로컬 테스트 전 `python3 scripts/build.py --clean` 필수(커밋된 dist는 12-18 기준으로 낡음).
+
 ## 2026-12-26 · 126~130-B 통합 (Draft PR · 병합·배포 안 함)
 
 기준 source `1e2b9de`(릴리스 #230). 브랜치 `feat/126-130b-ui-finish`. 전역 focus-visible·허브 44px·reduced-motion, MissionSearchClient 경계, 도구 카드 밀도, 저장함 44px, PartyEntry 토큰(미노출). 상세 `docs/126-130b-ui-finish.md`. 실브라우저 360/390/1280 미검증(126-C 필요).

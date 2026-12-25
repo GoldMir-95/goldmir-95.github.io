@@ -531,7 +531,7 @@ def test_ananta_game_data_files_exist_at_games_path():
         assert (ANANTA_DIR / name).is_file()
 
 
-def test_ananta_games_data_urls_valid_except_known_steam_feed_entry():
+def test_ananta_games_data_urls_all_valid():
     invalid: list[tuple[str, str, str]] = []
     total_refs = 0
     unique = set()
@@ -548,11 +548,12 @@ def test_ananta_games_data_urls_valid_except_known_steam_feed_entry():
                 invalid.append((path.name, pointer, url))
     assert total_refs == 55
     assert len(unique) == 21
-    # 업데이트 피드가 Steam 뉴스 API 에서 받아온 외부 게시물 URL 1건(공백·키릴 문자)만 잘못된 URL
-    assert len(invalid) == 1
-    file_name, pointer, url = invalid[0]
-    assert (file_name, pointer) == ("updates.json", "items.0.url")
-    assert " " in url and url.startswith("https://steamstore-a.akamaihd.net/news/externalpost/")
+    # 130-B 수정: Steam 뉴스 API 의 외부 게시물 URL(공백·키릴 문자)을 퍼센트 인코딩해 저장 → 잘못된 URL 0.
+    assert invalid == [], invalid
+    updates = json.loads((ANANTA_DIR / "updates.json").read_text(encoding="utf-8"))
+    url = updates["items"][0]["url"]
+    assert url.startswith("https://steamstore-a.akamaihd.net/news/externalpost/")
+    assert " " not in url and "%20" in url and "%D0" in url
 
 
 def test_ananta_official_links_types_and_hosts():

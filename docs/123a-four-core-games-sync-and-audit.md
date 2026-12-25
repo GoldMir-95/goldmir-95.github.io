@@ -112,11 +112,11 @@
 
 ### 3.3 현재 실행 결과 (`--as-of "2026-12-26 02:35"`)
 
-- **error 0 · warn 7 · info 3** (수정 반영 후, 2026-12-26 03:20 KST)
+- **error 0 · warn 0 · info 3** (130-B에서 TFT `augFit` 정리 후 스냅샷 재생성, 2026-12-26)
 - 게임별 기준일·경과: LoL `2026-12-15` (11일) · TFT `2026-12-20` (6일) · 포켓몬 `2026-12-15` (11일) · 아크 `2026-12-22` (4일) — 모두 신선도 임계(14일) 안입니다.
-- 경고 7건은 전부 TFT `augFit` 참조 누락(§2.3)이고, info 3건은 `10M1NTRNR` D-5(C1·C2)와 Dolabra 사거리 없음(F6)입니다.
+- 123-A 작성 시점 경고 7건은 전부 TFT `augFit` 참조 누락(§2.3)이었고, 130-B에서 `augFit`을 현재 덱·증강 목록(4항목)만 참조하도록 정리해 0건이 됐습니다. info 3건은 `10M1NTRNR` D-5(C1·C2)와 Dolabra 사거리 없음(F6)입니다.
 - 수정 전에는 이 결과에 더해 ① 아크 Stiletto 결측(F6) ② LoL 레거시 링크(S4)가 있었고, 세는 과정에서 잡힌 TFT 유닛 `star` 선택 필드·아크 `slots: []`·LoL 솔로랭크(24챔피언 풀 밖)·포켓몬 `comm`(도감 밖 집계)은 정상 데이터로 확인해 규칙에서 제외했습니다.
-- 게임별 건수·출처: LoL 증강 83·챔피언 24·솔로 10·LCK 6·보정 12 / 출처 7(JSON 3·HTML 7, 공식 lolesports.com) · TFT 덱 11·아이템 36·재료 8·증강 20·augFit 5 / 출처 4(JSON 1·HTML 4, 공식 teamfighttactics.leagueoflegends.com) · 포켓몬 타입 18·상성 324칸·몬스터 42·싱글 25·더블 12·comm 20·팀 4 / 출처 11(JSON 8·HTML 3, 공식 champions-news.pokemon-home.com) · 아크 무기 26·ARC 26·맵 7 / 출처 6(JSON 0·HTML 6, 공식 arcraiders.com·id.embark.games).
+- 게임별 건수·출처: LoL 증강 83·챔피언 24·솔로 10·LCK 6·보정 12 / 출처 7(JSON 3·HTML 7, 공식 lolesports.com) · TFT 덱 11·아이템 36·재료 8·증강 20·augFit 4 / 출처 4(JSON 1·HTML 4, 공식 teamfighttactics.leagueoflegends.com) · 포켓몬 타입 18·상성 324칸·몬스터 42·싱글 25·더블 12·comm 20·팀 4 / 출처 11(JSON 8·HTML 3, 공식 champions-news.pokemon-home.com) · 아크 무기 26·ARC 26·맵 7 / 출처 6(JSON 0·HTML 6, 공식 arcraiders.com·id.embark.games).
 - 활성 쿠폰(4개 게임): `pokemon:10M1NTRNR` D-5 · 2026-12-31 · s=reported — 1건뿐(LoL·TFT·아크 활성 코드 0건).
 
 ### 3.4 기계 판독용 스냅샷
@@ -177,7 +177,7 @@
         "items": 36,
         "components": 8,
         "augments": 20,
-        "augFit": 5
+        "augFit": 4
       },
       "label": "TFT",
       "file": "site/extra/tft/index.html",
@@ -294,59 +294,10 @@
   },
   "summary": {
     "errors": 0,
-    "warnings": 7,
+    "warnings": 0,
     "info": 3
   },
   "findings": [
-    {
-      "rule": "F3",
-      "level": "warn",
-      "message": "augFit 'True Damage 키아나 리롤' 증강 '간 큰 도박' 이 증강 목록(20종)에 없음",
-      "game": "tft",
-      "item": "간 큰 도박"
-    },
-    {
-      "rule": "F3",
-      "level": "warn",
-      "message": "augFit '아리 패스트 8' 증강 '흐르는 눈물' 이 증강 목록(20종)에 없음",
-      "game": "tft",
-      "item": "흐르는 눈물"
-    },
-    {
-      "rule": "F3",
-      "level": "warn",
-      "message": "augFit '잭스 슬로우 롤' 증강 '교환의 장+' 이 증강 목록(20종)에 없음",
-      "game": "tft",
-      "item": "교환의 장+"
-    },
-    {
-      "rule": "F3",
-      "level": "warn",
-      "message": "augFit '잭스 슬로우 롤' 증강 '요리용 냄비' 이 증강 목록(20종)에 없음",
-      "game": "tft",
-      "item": "요리용 냄비"
-    },
-    {
-      "rule": "F3",
-      "level": "warn",
-      "message": "augFit '하이퍼팝 코부코 리롤' 증강 '새로고침.exe' 이 증강 목록(20종)에 없음",
-      "game": "tft",
-      "item": "새로고침.exe"
-    },
-    {
-      "rule": "F3",
-      "level": "warn",
-      "message": "augFit '하이퍼팝 코부코 리롤' 증강 '희귀 컬렉션' 이 증강 목록(20종)에 없음",
-      "game": "tft",
-      "item": "희귀 컬렉션"
-    },
-    {
-      "rule": "F3",
-      "level": "warn",
-      "message": "augFit 덱 '하이퍼팝 코부코 리롤' 이 현재 덱 11종에 없음(링크 없이 표시됨)",
-      "game": "tft",
-      "item": "하이퍼팝 코부코 리롤"
-    },
     {
       "rule": "C1",
       "level": "info",
@@ -390,7 +341,7 @@
 
 - 4개 게임 핵심 데이터 스키마: LoL 증강 83·챔피언 24·`dataChecked`(26.24/16.24.1) · TFT 덱 11·`patch`(19.2) · 포켓몬 타입 18·상성 18×18·몬스터 42·`meta` · 아크 무기 26·ARC 26·맵 7·버전 2.11.0.
 - 합성 fixture 로 규칙별 차단 확인: 중복 ID(D1) · 필수 필드 누락(F1)·빈 값(F2) · 상성 배수 이상치(T1)·행렬 불일치(T2) · 기준일 해석 불가(G2)·미래(G3)·경과(G1) · 출처 URL 형식(S1)·공식 부재(S2)·없음(S3)·레거시(S4) · 쿠폰 D-day 경계(C1: D-7 info·D-3 warn·D-0 warn·D-8 제외) · 만료 잔존(C3) · 중복(C4) · 미검증(C2).
-- 실제 데이터: `--as-of "2026-12-26 02:35"` 실행 결과 error 0, TFT `augFit` F3 7건, `10M1NTRNR` D-5(C1·C2), Dolabra F6 1건, Stiletto `range == 51.8`, LoL 제보 링크가 현 저장소를 가리킴, 문서 `<!-- 123A-AUDIT -->` 스냅샷과 완전 일치.
+- 실제 데이터: `--as-of "2026-12-26 02:35"` 실행 결과 error 0, TFT `augFit` F3 0건(정리 전 7건), `10M1NTRNR` D-5(C1·C2), Dolabra F6 1건, Stiletto `range == 51.8`, LoL 제보 링크가 현 저장소를 가리킴, 문서 `<!-- 123A-AUDIT -->` 스냅샷과 완전 일치.
 - CLI: `--json`/`--md`/기본 텍스트 출력, 기본 exit 0 · `--strict` 구성 오류 0에서도 0, `exit_code()` 정책(오류 있을 때만 2).
 
 ## 6. 변경 파일과 검증
@@ -402,15 +353,15 @@
   - `python3 scripts/check_build.py` **오류 0 · 경고 0**
   - `python3 tests/run_js_tests.py` 모든 스크립트 동작 확인
   - `pytest tests/123a/` 통과
-  - `python3 scripts/four_games_integrity_audit.py --as-of "2026-12-26 02:35" --strict` exit 0 (error 0 · warn 7 · info 3)
+  - `python3 scripts/four_games_integrity_audit.py --as-of "2026-12-26 02:35" --strict` exit 0 (error 0 · warn 0 · info 3)
 - `dist/**` 미커밋 · 열린 PR 브랜치 무수정 · **Draft PR만 생성(병합·운영 배포 없음)**.
 
 ## 7. 한계와 후속 제안 (이번 PR 미반영)
 
-- **TFT `augFit` 정리**: 폐기된 덱·증강 이름 7건(§2.3). 현재는 링크 없는 글씨로 내려가 오류 표시는 없습니다. 19.2 덱 11종·증강 20종 기준으로 `augFit`을 다시 쓸 때 정리 대상입니다.
+- **TFT `augFit` 정리**: **130-B 완료(2026-12-26)** — `augFit` 5항목을 현재 덱 11종·증강 20종만 참조하는 4항목으로 다시 썼습니다(참조 누락 0건). 지운 이름(증강 6종·덱 1종)은 19.2 실재가 확인됐으므로, 도감 확장 시 출처·티어와 함께 재등재할 후속 후보로 남깁니다.
 - **LoL `dataChecked.date` 갱신**: 실제 재확인일은 12-26이지만 `tests/099a`가 2026-12-15를 고정하고 PR #214가 같은 파일을 수정 중이라 보류했습니다. PR #214 병합 뒤 12-26으로 올리고 `data_meta.hub_checked`·본문 "확인 2026-12-15" 3곳·테스트를 함께 맞추면 됩니다.
 - **LoL 공식 패치 노트 출처가 데이터에 없음**: `dataChecked.sources` 3종은 증바GG·ARAM Mayhem·League Wiki이고(공식 도메인 출처는 HTML의 lolesports.com), 26.24 패치 노트 URL은 데이터 JSON에 없습니다. `dataChecked.sources`에 Riot 패치 노트 항목을 추가하면 감사의 공식 출처 판정이 더 분명해집니다.
 - **포켓몬 공식 스냅샷 신선도**: 공식 랭크배틀 수치가 `2026-12-15 20:09 KST` 스냅샷이라 11일 경과 상태입니다. 12-15 이후 새 공식 배틀데이터가 나왔는지는 이번에 재수집하지 않았습니다(284종·사용률 전체를 다시 넣는 작업이라 별도 항목 권장).
 - **아크 스킬 트리 데이터 없음**: `arc-data`에 스킬 트리 필드·파일이 없습니다. 새로 만들 때는 위키 `Skills` 표를 기준으로 노드·최대 포인트·선행 조건·선택 노드를 필드로 받아야 합니다(감사 스크립트가 `skills` 키가 생기면 F1로 알림).
-- **`data/apps.json` 기준일**: `arc-raiders.updated=2026-12-20`이 허브의 `2.11.0 · 2026-12-22 기준`보다 이틀 이릅니다. `data/apps.json`은 PR #214가 수정 중이라 이번 PR에서는 건드리지 않았습니다.
+- **`data/apps.json` 기준일**: **130-B에서 동기화** — `arc-raiders.updated` `2026-12-20`→`2026-12-22`, `lol.updated` `2026-12-20`→`2026-12-15`(허브 기준일과 일치).
 - **한계**: 확인 시각 2026-12-26 02:35 KST까지 열람한 공개 페이지 기준입니다. 외부 링크 HTTP 확인에서 `jeungba.gg`·`metasrc.com`은 봇 차단(403)으로 `curl`에 막혔지만 페이지 열람(`web_fetch`)으로 정상 응답을 확인했습니다(깨진 링크 아님). 이후 새 패치·새 쿠폰·새 공지가 나오면 실행 시점의 `--as-of` 기준으로 다시 돌려야 합니다.

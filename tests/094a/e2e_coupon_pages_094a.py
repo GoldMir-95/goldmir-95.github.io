@@ -314,21 +314,26 @@ def main() -> int:
                         check("[boundary] 만료 카드 표기 '2027-01-16 00:59 KST 만료'",
                               exp_row["expiry"] == "2027-01-16 00:59 KST 만료", exp_row["expiry"])
 
-                        t3 = kst_ms("2026-12-30T00:00:00+09:00")
+                        # 130-B: 날짜만 있는 PJ2KEBRAYSRM 경계는 SSOT expireDate 에서 파생한다
+                        # (096-B 에서 12-30→12-29 로 바뀐 뒤에도 데이터가 진실).
+                        pj = next(c for c in DATA["active"] if c["code"] == "PJ2KEBRAYSRM")
+                        pj_exp = pj["expireDate"]
+                        pj_day = datetime.fromisoformat(pj_exp).replace(tzinfo=KST)
+                        t3 = int(pj_day.timestamp() * 1000)
                         page.evaluate("(ms) => window.__NEXACOUPON__.setNow(ms)", t3)
                         row = [r for r in dom_cards(page, "cp-list-valid") if r["code"] == "PJ2KEBRAYSRM"]
                         check("[boundary] 날짜만 있는 PJ2KEBRAYSRM — 당일 00:00 KST 에 dday '오늘'·아직 유효",
                               bool(row) and row[0]["dday"] == "오늘" and row[0]["dday_u"] == "urgent"
                               and row[0]["expiry"] == "오늘 만료 예정 · 시각 미공지", str(row[:1]))
-                        t4 = kst_ms("2026-12-31T00:00:00+09:00")
+                        t4 = int((pj_day + timedelta(days=1)).timestamp() * 1000)
                         page.evaluate("(ms) => window.__NEXACOUPON__.setNow(ms)", t4)
                         row = [r for r in dom_cards(page, "cp-list-expired") if r["code"] == "PJ2KEBRAYSRM"]
-                        check("[boundary] 다음 날 00:00 KST → 만료 목록·'2026-12-30 만료 · 시각 미공지'",
-                              bool(row) and row[0]["expiry"] == "2026-12-30 만료 · 시각 미공지"
+                        check(f"[boundary] 다음 날 00:00 KST → 만료 목록·'{pj_exp} 만료 · 시각 미공지'",
+                              bool(row) and row[0]["expiry"] == f"{pj_exp} 만료 · 시각 미공지"
                               and "PJ2KEBRAYSRM" not in [r["code"] for r in dom_cards(page, "cp-list-valid")],
                               str(row[:1]))
                         exp_expected = cp.partition_codes(DATA, "genshin", datetime.fromtimestamp(t4 / 1000.0, KST))
-                        check("[boundary] 2026-12-31 00:00 KST 분류 == 파이썬",
+                        check("[boundary] 만료 다음 날 00:00 KST 분류 == 파이썬",
                               [r["code"] for r in dom_cards(page, "cp-list-valid")] == [c["code"] for c in exp_expected["valid"]]
                               and [r["code"] for r in dom_cards(page, "cp-list-expired")] == [c["code"] for c in exp_expected["expired"]])
 
@@ -340,8 +345,10 @@ def main() -> int:
                               len(rows) > 0 and len(stale_rows) == len(rows)
                               and all(r["fresh_link"] or r["fresh_missing"] for r in stale_rows),
                               f"stale {len(stale_rows)}/{len(rows)}")
-                        gs_row = [r for r in stale_rows if r["code"] == "GENSHINGIFT"]
-                        check("[boundary] GENSHINGIFT(공식 hoyoverse URL) 는 '공식 링크'로 연결",
+                        # GENSHINGIFT 는 096-B 에서 만료(dead)로 분류돼 유효 목록에서 빠졌다.
+                        # 2027-01-05 에도 유효하고 공식 hoyoverse URL 을 가진 TSARITSASCALLTOARMS 로 검사한다.
+                        gs_row = [r for r in stale_rows if r["code"] == "TSARITSASCALLTOARMS"]
+                        check("[boundary] TSARITSASCALLTOARMS(공식 hoyoverse URL) 는 '공식 링크'로 연결",
                               bool(gs_row) and gs_row[0]["fresh_link"] and not gs_row[0]["fresh_missing"])
                         page.evaluate("() => window.__NEXACOUPON__.setNow(null)")
                         page.wait_for_timeout(50)

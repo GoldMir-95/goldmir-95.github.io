@@ -1,5 +1,10 @@
 # CHANGELOG — NEXA 릴리스 이력
 
+## 2026-12-26 · 130-B 이월 항목 7대 전수 검수 및 안전 수리 (Draft PR · 병합·배포 없음)
+
+- TFT `augFit`을 현재 덱 11종·증강 20종만 참조하도록 4항목으로 정리(교차 참조 누락 7→0). `data/apps.json` 기준일 동기화(`lol` 2026-12-15 · `arc-raiders` 2026-12-22). 실버 팰리스 임무 검색 힌트 초성 `ㅅㄱㅌ`→`ㅅㄱㅅㅎ`(사고 실험). ANANTA `updates.json` 깨진 Steam URL 퍼센트 인코딩 + `fetch_updates.safe_url()`·`build.py` URL 검증 경고 추가.
+- 기준선 실패 테스트 4종(`064b`·`064c`·`091b`·`094a e2e`) 원인 진단 후 낡은 스냅샷·제거된 API·19.2 데이터와 어긋난 경계 픽스처 갱신(제품 결함 0건). D-7 쿠폰·캘린더 3건 재확인(변동 없음). `dist/` 구버전 개선안은 문서로 정리. 상세 `docs/130b-backlog-audit-and-fixes.md`.
+
 ## 2026-12-26 · 126~130-B UI/테마/컴포넌트 마감 (Draft)
 
 - 126-B 전역 focus-visible·실버/LoL/포켓몬 44px·reduced-motion 통일, 127-B MissionSearchClient 경계 표기, 128-B 도구 카드 링크 44px·모바일 overflow 방지, 129-B 저장함(★) 44px·og 메타 유지, 130-B PartyEntry 토큰(운영 미노출). 수치·데이터 무변경. 상세 `docs/126-130b-ui-finish.md`.
