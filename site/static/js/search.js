@@ -1090,9 +1090,9 @@
             }
           }
           if (toolLinks.length) {
-            html += '<div class="quick-empty-tools"><span class="quick-empty-tools-label">' + escapeHtml(labelEmptyTools) + '</span>' +
-              toolLinks.map(function (e) {
-                return '<a class="quick-chip quick-chip--lg" href="' + escapeHtml(e.url) + '">' + escapeHtml(e.title) + '</a>';
+            html += '<div class="quick-empty-tools" data-component="SearchEmptyCtas"><span class="quick-empty-tools-label">' + escapeHtml(labelEmptyTools) + '</span>' +
+              toolLinks.map(function (e, ctaIndex) {
+                return '<a class="quick-chip quick-chip--lg" data-empty-cta="' + ctaIndex + '" href="' + escapeHtml(e.url) + '">' + escapeHtml(e.title) + '</a>';
               }).join(" ") + '</div>';
           }
           if (reportUrl && labelReport) {

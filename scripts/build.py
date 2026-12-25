@@ -170,8 +170,8 @@ function el(tag,style,text){var e=document.createElement(tag);if(style)e.setAttr
 function on(e,fn){try{e.addEventListener('click',fn,false);}catch(x){}}
 var root=null;
 function clear(){if(root&&root.parentNode){try{root.parentNode.removeChild(root);}catch(e){}}root=null;}
-function panel(st){var box=el('div',PS,'');box.setAttribute('id','nx-consent');box.setAttribute('role','region');box.setAttribute('aria-label',TX.title);var p=el('p','margin:0',TX.msg);var row=el('div','display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap','');var a=el('button',BS+';background:#ff2e63',TX.allow);a.setAttribute('id','nx-consent-allow');a.setAttribute('type','button');on(a,grant);var d=el('button',BS+';background:#3a4658',TX.deny);d.setAttribute('id','nx-consent-deny');d.setAttribute('type','button');on(d,deny);var c=el('button',BS+';background:transparent;border:1px solid rgba(255,255,255,.35)',TX.close);c.setAttribute('id','nx-consent-close');c.setAttribute('type','button');on(c,render);row.appendChild(a);row.appendChild(d);row.appendChild(c);box.appendChild(p);if(st!=='undecided'){box.appendChild(el('p','margin:0;opacity:.8',st==='granted'?TX.on:TX.off));}box.appendChild(row);return box;}
-function render(){try{clear();var b=document.body;if(!b||typeof document.createElement!=='function')return;var st=state();if(st==='undecided'){root=panel('undecided');b.appendChild(root);return;}var btn=el('button','position:fixed;left:12px;bottom:12px;z-index:2147483000;background:rgba(23,32,46,.78);color:#fff;border:0;border-radius:999px;padding:6px 10px;font:12px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;cursor:pointer;opacity:.75',TX.open);btn.setAttribute('id','nx-consent-open');btn.setAttribute('type','button');on(btn,function(){clear();root=panel(state());try{document.body.appendChild(root);}catch(e){}});root=btn;b.appendChild(btn);}catch(e){}}
+function panel(st){var box=el('div',PS,'');box.setAttribute('id','nx-consent');box.setAttribute('data-component','AnalyticsOptOutToggle');box.setAttribute('role','region');box.setAttribute('aria-label',TX.title);var p=el('p','margin:0',TX.msg);var row=el('div','display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap','');var a=el('button',BS+';background:#ff2e63',TX.allow);a.setAttribute('id','nx-consent-allow');a.setAttribute('type','button');a.setAttribute('aria-pressed',st==='granted'?'true':'false');on(a,grant);var d=el('button',BS+';background:#3a4658',TX.deny);d.setAttribute('id','nx-consent-deny');d.setAttribute('type','button');d.setAttribute('aria-pressed',st==='denied'?'true':'false');on(d,deny);var c=el('button',BS+';background:transparent;border:1px solid rgba(255,255,255,.35)',TX.close);c.setAttribute('id','nx-consent-close');c.setAttribute('type','button');on(c,render);row.appendChild(a);row.appendChild(d);row.appendChild(c);box.appendChild(p);if(st!=='undecided'){box.appendChild(el('p','margin:0;opacity:.8',st==='granted'?TX.on:TX.off));}box.appendChild(row);return box;}
+function render(){try{clear();var b=document.body;if(!b||typeof document.createElement!=='function')return;var st=state();if(st==='undecided'){root=panel('undecided');b.appendChild(root);return;}var btn=el('button','position:fixed;left:12px;bottom:12px;z-index:2147483000;background:rgba(23,32,46,.78);color:#fff;border:0;border-radius:999px;padding:6px 10px;font:12px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;cursor:pointer;opacity:.75',TX.open);btn.setAttribute('id','nx-consent-open');btn.setAttribute('data-component','AnalyticsOptOutToggle');btn.setAttribute('type','button');on(btn,function(){clear();root=panel(state());try{document.body.appendChild(root);}catch(e){}});root=btn;b.appendChild(btn);}catch(e){}}
 window.__NEXA_ANALYTICS_CONSENT__={grant:grant,deny:deny,state:state};
 if(state()==='granted')load();
 render();
@@ -2162,7 +2162,7 @@ class Site:
         popular_tools = "|".join(esc(self.hub_tool_href(lang, slug, href))
                                    for _, slug, href in HUB_POPULAR_TOOLS)
         return f"""
-      <form class="quick-search quick-search--{variant}" role="search" data-search-box autocomplete="off"
+      <form class="quick-search quick-search--{variant}" role="search" data-search-box data-component="SearchBox" data-variant="{variant}" autocomplete="off"
             data-popular="{popular}"
             data-popular-games="{popular_games}"
             data-popular-tools="{popular_tools}"
@@ -2201,7 +2201,7 @@ class Site:
         <label class="visually-hidden" for="q-{variant}">{label}</label>
         <div class="quick-search-field">
           <span class="quick-search-icon" aria-hidden="true"><svg class="nx-svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
-          <input id="q-{variant}" type="search" name="q" data-search-input placeholder="{placeholder}"
+          <input id="q-{variant}" type="search" name="q" data-search-input data-component="SearchInput" placeholder="{placeholder}"
                  aria-label="{label}" aria-expanded="false" aria-controls="q-{variant}-results" role="combobox" aria-autocomplete="list">
           <button class="quick-search-clear" type="button" data-search-clear hidden aria-label="{esc(self.P.get('search.clear_query', lang))}">×</button>
           {f'<kbd class="nh-slash" aria-hidden="true">/</kbd>' if variant == "inline" else ""}
@@ -2212,7 +2212,7 @@ class Site:
           <div class="quick-search-filters" data-search-filters hidden></div>
           <p class="quick-search-status" data-search-status role="status" aria-live="polite" hidden>{esc(self.P.get("search.loading", lang))}</p>
           <ul class="quick-search-list" id="q-{variant}-results" role="listbox" aria-label="{esc(self.P.get('search.results', lang))}" data-search-results></ul>
-          <div class="quick-search-empty" data-search-empty hidden>{empty}</div>
+          <div class="quick-search-empty" data-search-empty data-component="SearchEmptyState" hidden>{empty}</div>
           <p class="quick-search-keys" aria-hidden="true">{esc(self.P.get('search.keys_hint', lang))}</p>
         </div>
       </form>"""
