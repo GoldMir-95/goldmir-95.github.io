@@ -114,7 +114,9 @@
 | 4 | #198 | rc 0 | rc 0 | `bc1f1efc7d9753ddd2dc8f8f132b5ff757e32028` | `25fe6aeb7ab8d01c787a5412e8fba8273bce272c` |
 | 5 | #197 | rc 0 | rc 0 | `9bd3947068a55ee0f88961a0bbe557161f2249ec` | `8382c738929dd9565d7233da71a1133344995583` |
 | 6 | #199 | rc 0 | rc 0 | `ad36818249b0ff9e9f418abf5d16c737e7a07f45` | `f4fe2b2f289563a1429e37b9eb66adbc1206885b` |
-| 7 | 본 PR(114-A 운영 체크리스트) | rc 0 | rc 0 | (로컬 검증) | — |
+| 7 | 본 PR(114-A 운영 체크리스트) — 커밋 `b08f48c7f4bee989cc62e8646bd44874210fc5fe` | rc 0 | rc 0 | `99b6a80bbba64c9da30ded474ceba26ad3ce2af4` | `3e821396e865b626a511ef2d41e367371224d42f` |
+
+- 단계 7 병합 트리에서 `python3 -m pytest tests/114a_ops/test_114a_ops_checklist.py -q` → **14 passed** (측정 체크리스트 테스트가 병합본에서도 통과).
 
 **병합 트리(`f4fe2b2f…`) 검증**
 
