@@ -73,7 +73,7 @@
 | 위치 | 링크 | 비고 |
 |---|---|---|
 | `site/extra/{arc-raiders,genshin,silver-palace,starrail,wuwa,codes}` | `https://github.com/GoldMir-95/goldmir-95.github.io/issues` (및 `issues/new`) | 문의·정정 제보용 **GitHub 저장소** 링크(사이트 도메인 아님) |
-| `site/extra/lol/index.html` | `https://github.com/GoldMir-95/Partner/issues/new` | 옛 저장소 이슈 링크(레거시). 뮤즈 소유 파일이라 이번에 손대지 않음 — 필요 시 문의 경로 정리 제안 |
+| `site/extra/lol/index.html` | `https://github.com/GoldMir-95/Partner/issues/new` → `https://github.com/GoldMir-95/goldmir-95.github.io/issues/new` | 옛 저장소 이슈 링크(레거시)였음 — 123-A(2026-12-26)에서 다른 6개 허브와 같은 현 저장소 이슈 링크로 정리 |
 | `data/image-registry.json` 등 | 외부 위키·공식 사이트 URL | 게임사·위키 출처 링크 |
 
 ### 3-4. 테스트·검사의 호스트 리터럴 (의도적)
