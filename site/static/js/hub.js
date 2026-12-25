@@ -328,8 +328,11 @@
       var remove = el("button", "nh-pinned-remove", "×");
       remove.type = "button";
       remove.setAttribute("data-fav-remove", item.slug);
-      remove.setAttribute("aria-label", name + " ×");
-      remove.setAttribute("title", name + " ×");
+      /* 117-B: "이름 ×" 대신 제거 동작을 읽어 주는 라벨(i18n 템플릿) */
+      var removeTpl = section.getAttribute("data-label-remove-aria") || "";
+      var removeLabel = removeTpl ? removeTpl.replace("{name}", name) : (name + " ×");
+      remove.setAttribute("aria-label", removeLabel);
+      remove.setAttribute("title", removeLabel);
       li.appendChild(remove);
       list.appendChild(li);
     });
@@ -653,7 +656,7 @@
         var on = link.getAttribute("data-jump-link") === id;
         link.classList.toggle("is-current", on);
         if (on) {
-          link.setAttribute("aria-current", "true");
+          link.setAttribute("aria-current", "location"); /* 114-B: 도구 칩과 동일 값 */
           if (link.scrollIntoView) {
             try { link.scrollIntoView({ block: "nearest", inline: "nearest" }); } catch (e) {}
           }

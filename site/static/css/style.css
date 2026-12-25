@@ -839,6 +839,16 @@ body.is-search-open { overflow: hidden; }
 .guide-stats { list-style: none; display: flex; flex-wrap: wrap; gap: 1.5rem; padding: 0; margin: 1.4rem 0 0; }
 .guide-stats li { display: flex; gap: 0.4rem; align-items: baseline; font-size: 0.82rem; color: var(--muted); }
 .guide-stats li span { font-family: var(--mono); font-size: 0.74rem; color: var(--muted-2); }
+/* 108-B: 가이드→도구 바로가기 (44px 터치·한 줄 칩) */
+.guide-tools { margin-top: 1.2rem; }
+.guide-tool-links { list-style: none; display: flex; flex-wrap: wrap; gap: .5rem; padding: 0; margin: .6rem 0 0; }
+.guide-tool-links li { max-width: 100%; }
+.guide-tool-links a {
+  display: inline-flex; align-items: center; min-height: 44px; max-width: 100%;
+  padding: .35rem .85rem; line-height: 1.35;
+  border: 1px solid var(--border, #ddd); border-radius: 999px; text-decoration: none;
+  font-weight: 600; word-break: keep-all; overflow-wrap: anywhere;
+}
 
 /* 087-C: 가이드 목록 — 게임별 그룹 헤딩·필터 칩·요약 말줄임 해제 */
 .guide-filter {
@@ -4210,6 +4220,7 @@ html[data-theme="light"] .hub-jump { background: rgba(255, 255, 255, 0.92); }
 .hub-jump-row::-webkit-scrollbar { display: none; }
 .hub-jump-chip {
   flex: none; white-space: nowrap; font-size: 0.82rem; font-weight: 750;
+  display: inline-flex; align-items: center; min-height: 44px; /* 114-B: 홈·도구·가이드 칩과 터치 높이 정합 */
   color: var(--muted); padding: 0.42rem 0.85rem; border-radius: 999px;
   border: 1px solid var(--border); background: var(--surface);
   transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
@@ -4241,17 +4252,51 @@ html[data-theme="light"] .games-state { background: #ffffff; border-color: rgba(
 .quick-correct-chip { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, transparent); background: var(--accent-soft); font-weight: 800; }
 /* 검색 결과 ★ — 행 오른쪽, 본문과 겹치지 않게 행에 여백 확보 */
 .quick-search-list li.has-fav { position: relative; }
-.quick-search-list li.has-fav .quick-result { padding-right: 2.7rem; }
+.quick-search-list li.has-fav .quick-result { padding-right: 3.2rem; }
 .quick-result-fav {
   position: absolute; right: 0.35rem; top: 50%; transform: translateY(-50%);
-  width: 36px; height: 36px; padding: 0; border-radius: 50%; cursor: pointer;
+  width: 44px; height: 44px; padding: 0; border-radius: 50%; cursor: pointer;
   display: grid; place-items: center; color: var(--muted-2);
   border: 1px solid transparent; background: transparent;
   transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
 }
 .quick-result-fav:hover { color: var(--accent); border-color: var(--border-strong); background: var(--surface); }
 .quick-result-fav.is-on { color: var(--accent); }
+.quick-result-fav:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.quick-result-fav:active { transform: translateY(-50%) scale(.94); }
 html[data-theme="light"] .quick-result-fav:hover { background: #ffffff; }
 @media (prefers-reduced-motion: reduce) {
   .hub-jump-chip, .quick-result-fav { transition: none; }
 }
+
+/* 107-B: 가이드 목차 모바일 가로 칩 (첫 화면 세로 점유 축소) + 홈 섹션 점프 */
+@media (max-width: 900px) {
+  .guide-toc { padding: .55rem .7rem; }
+  .guide-toc-title, .guide-toc .small { display: none; }
+  .guide-toc ol {
+    display: flex; gap: .4rem; overflow-x: auto; -webkit-overflow-scrolling: touch;
+    scrollbar-width: none; padding: 4px; list-style: none; overscroll-behavior-x: contain;
+    scroll-padding-inline: 4px; /* 114-B: 포커스 아웃라인 잘림 방지(도구 칩과 정합) */
+  }
+  .guide-toc ol::-webkit-scrollbar { display: none; }
+  .guide-toc li { flex: 0 0 auto; }
+  .guide-toc a {
+    display: inline-flex; align-items: center; min-height: 44px; padding: .3rem .75rem;
+    border: 1px solid var(--border, #ddd); border-radius: 999px; white-space: nowrap;
+  }
+  .guide-section[id] { scroll-margin-top: calc(var(--nx-header-h, 64px) + 12px); }
+}
+.nh-jump {
+  display: flex; gap: .4rem; overflow-x: auto; -webkit-overflow-scrolling: touch;
+  scrollbar-width: none; padding: .5rem 1rem 4px; overscroll-behavior-x: contain;
+  scroll-padding-inline: 1rem; /* 114-B: 포커스 아웃라인 잘림 방지 */
+}
+/* 114-B: 가이드 목차 현재 섹션(스크롤스파이) — 도구 칩 is-on 과 같은 강조 */
+.guide-toc a.is-current { border-color: var(--accent); background: var(--accent-soft, #e8f0fe); font-weight: 700; color: var(--text); }
+.nh-jump::-webkit-scrollbar { display: none; }
+.nh-jump a {
+  flex: 0 0 auto; display: inline-flex; align-items: center; min-height: 44px;
+  padding: .3rem .85rem; border: 1px solid var(--border, #333); border-radius: 999px;
+  color: inherit; text-decoration: none; white-space: nowrap; font-size: .92rem;
+}
+.nh-home .nh-sec[id] { scroll-margin-top: calc(var(--nx-header-h, 64px) + 8px); }

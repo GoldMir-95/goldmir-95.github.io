@@ -558,6 +558,16 @@
         if (!list || !list.children) return -1;
         var empty = document.querySelector("[data-search-empty]");
         if (empty && empty.hidden === false) return 0;
+        /* 114-A: 색인 로딩·로드 실패 중에는 결과 건수를 모릅니다(-1 = unknown).
+           이때 목록에는 로딩 스켈레톤(li.quick-skeleton) 3개가 들어 있어 그대로 세면 0건이 결과 3건으로 집계됩니다. */
+        var status = document.querySelector("[data-search-status]");
+        if (status && status.hidden === false) return -1;
+        if (typeof list.querySelectorAll === "function") {
+          var skeletons = list.querySelectorAll(".quick-skeleton");
+          if (skeletons && skeletons.length) return -1;
+          var items = list.querySelectorAll('li[role="option"]');
+          if (items && typeof items.length === "number") return items.length;
+        }
         return list.children.length;
       } catch (error) { return -1; }
     }

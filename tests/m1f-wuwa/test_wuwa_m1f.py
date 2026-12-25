@@ -33,7 +33,7 @@ check("all roster icon-mappable", all(i in keys or i.startswith("rover-") for i 
 check("zero facet disabled", s.count("disabled = n === 0") == 1 and "disabled = wn === 0" in s)
 
 # 24 기준일: 공식 대조일·3.8 티어 명시·근거 없는 천장 수치 제거·환산 표기
-check("basis line", "4.0 공식 업데이트 내용 2026-12-23 대조" in s and "티어·도감은 3.8 기준" in s)
+check("basis line", "4.0 공식 업데이트 내용 2026-12-24 대조" in s and "티어·도감은 3.8 기준" in s)
 check("no unverified pity number", "천장(80회)" not in s)
 check("derived date labelled", "4주 주기 환산" in s)
 check("official update link", "store.steampowered.com/news/app/3513350/view/690901838557349891" in s)

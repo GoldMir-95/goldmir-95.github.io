@@ -47,7 +47,7 @@ TIMED_DAY_TITLE = "원신 7.3 「그녀가 사랑한 세상」 업데이트 점�
 TIMED_NOON = "2026-12-16T12:00"       # EVENTS g-open (시각 지정)
 TIMED_NOON_TITLE = "원신 7.3 개막"
 
-EXPORT_ANCHOR = "  loadAll();\n  renderAll();\n  startTabFromHash();"
+EXPORT_ANCHOR = "  loadAll();\n  loadMyScope();\n  wireLaunch();\n  initMyOneFlow();\n  renderAll();\n  startTabFromHash();"
 EXPORT_LINE = (
     "  window.__myAdvisorTest = { advHoursUntil: advHoursUntil,"
     " advEventEnd: (typeof advEventEnd === \"function\" ? advEventEnd : null),"

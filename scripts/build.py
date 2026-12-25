@@ -170,8 +170,8 @@ function el(tag,style,text){var e=document.createElement(tag);if(style)e.setAttr
 function on(e,fn){try{e.addEventListener('click',fn,false);}catch(x){}}
 var root=null;
 function clear(){if(root&&root.parentNode){try{root.parentNode.removeChild(root);}catch(e){}}root=null;}
-function panel(st){var box=el('div',PS,'');box.setAttribute('id','nx-consent');box.setAttribute('role','region');box.setAttribute('aria-label',TX.title);var p=el('p','margin:0',TX.msg);var row=el('div','display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap','');var a=el('button',BS+';background:#ff2e63',TX.allow);a.setAttribute('id','nx-consent-allow');a.setAttribute('type','button');on(a,grant);var d=el('button',BS+';background:#3a4658',TX.deny);d.setAttribute('id','nx-consent-deny');d.setAttribute('type','button');on(d,deny);var c=el('button',BS+';background:transparent;border:1px solid rgba(255,255,255,.35)',TX.close);c.setAttribute('id','nx-consent-close');c.setAttribute('type','button');on(c,render);row.appendChild(a);row.appendChild(d);row.appendChild(c);box.appendChild(p);if(st!=='undecided'){box.appendChild(el('p','margin:0;opacity:.8',st==='granted'?TX.on:TX.off));}box.appendChild(row);return box;}
-function render(){try{clear();var b=document.body;if(!b||typeof document.createElement!=='function')return;var st=state();if(st==='undecided'){root=panel('undecided');b.appendChild(root);return;}var btn=el('button','position:fixed;left:12px;bottom:12px;z-index:2147483000;background:rgba(23,32,46,.78);color:#fff;border:0;border-radius:999px;padding:6px 10px;font:12px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;cursor:pointer;opacity:.75',TX.open);btn.setAttribute('id','nx-consent-open');btn.setAttribute('type','button');on(btn,function(){clear();root=panel(state());try{document.body.appendChild(root);}catch(e){}});root=btn;b.appendChild(btn);}catch(e){}}
+function panel(st){var box=el('div',PS,'');box.setAttribute('id','nx-consent');box.setAttribute('data-component','AnalyticsOptOutToggle');box.setAttribute('role','region');box.setAttribute('aria-label',TX.title);var p=el('p','margin:0',TX.msg);var row=el('div','display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap','');var a=el('button',BS+';background:#ff2e63',TX.allow);a.setAttribute('id','nx-consent-allow');a.setAttribute('type','button');a.setAttribute('aria-pressed',st==='granted'?'true':'false');on(a,grant);var d=el('button',BS+';background:#3a4658',TX.deny);d.setAttribute('id','nx-consent-deny');d.setAttribute('type','button');d.setAttribute('aria-pressed',st==='denied'?'true':'false');on(d,deny);var c=el('button',BS+';background:transparent;border:1px solid rgba(255,255,255,.35)',TX.close);c.setAttribute('id','nx-consent-close');c.setAttribute('type','button');on(c,render);row.appendChild(a);row.appendChild(d);row.appendChild(c);box.appendChild(p);if(st!=='undecided'){box.appendChild(el('p','margin:0;opacity:.8',st==='granted'?TX.on:TX.off));}box.appendChild(row);return box;}
+function render(){try{clear();var b=document.body;if(!b||typeof document.createElement!=='function')return;var st=state();if(st==='undecided'){root=panel('undecided');b.appendChild(root);return;}var btn=el('button','position:fixed;left:12px;bottom:12px;z-index:2147483000;background:rgba(23,32,46,.78);color:#fff;border:0;border-radius:999px;padding:6px 10px;font:12px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;cursor:pointer;opacity:.75',TX.open);btn.setAttribute('id','nx-consent-open');btn.setAttribute('data-component','AnalyticsOptOutToggle');btn.setAttribute('type','button');on(btn,function(){clear();root=panel(state());try{document.body.appendChild(root);}catch(e){}});root=btn;b.appendChild(btn);}catch(e){}}
 window.__NEXA_ANALYTICS_CONSENT__={grant:grant,deny:deny,state:state};
 if(state()==='granted')load();
 render();
@@ -530,6 +530,14 @@ HUB_POPULAR_TOOLS = [
     ("wuwa-roster", "wuwa", "#tab-roster"),
     ("ananta-calc", "ananta", "tools/calculator/"),
 ]
+
+# 110-A: 결과 0건 안내의 고정 CTA 3종(운영팩 2번) — 리딤 코드 센터 · 실버 팰리스 DB · LoL 증바람 3택 비교기.
+# 별칭·0건 안내 문구는 data/apps.json · data/i18n.json 에서 관리합니다.
+SEARCH_EMPTY_CTAS = (
+    ("search.empty_cta.codes", "codes"),
+    ("search.empty_cta.silver", "silver-palace"),
+    ("search.empty_cta.lol", "lol"),
+)
 
 # 087-C: 홈 게임 카드 기능 칩 상한 — 2개까지 노출하고 나머지는 '+N'으로 접습니다.
 HOME_CARD_CHIPS = 2
@@ -1931,6 +1939,8 @@ class Site:
             "SEARCH_CLEAR_QUERY": esc(self.P.get("search.clear_query", lang)),
             "SEARCH_EMPTY_SUGGEST": esc(self.P.get("search.empty_suggest", lang)),
             "SEARCH_LABEL_EMPTY_TOOLS": esc(self.P.get("search.empty_tools", lang)),
+            "SEARCH_EMPTY_CTAS": self.search_empty_ctas(lang),
+            "SEARCH_LABEL_EMPTY_PII": esc(self.P.get("search.empty_pii", lang)),
             "SEARCH_REPORT_URL": esc(self.static_url(lang, "contact")),
             "SEARCH_LABEL_REPORT": esc(self.P.get("search.empty_report", lang)),
             "SEARCH_LOAD_FAILED": esc(self.P.get("search.load_failed", lang)),
@@ -2134,6 +2144,12 @@ class Site:
             "~".join([esc(self.P.get(t, lang)), esc(self.P.get(s, lang)), esc(href), esc(keys)])
             for t, s, href, keys in rows)
 
+    def search_empty_ctas(self, lang: str) -> str:
+        """110-A: 결과 0건일 때 보여 주는 고정 CTA 3종. 형식: 이름~주소 를 | 로 연결."""
+        return "|".join(
+            "~".join([esc(self.P.get(key, lang)), esc(self.extra_app_href(slug))])
+            for key, slug in SEARCH_EMPTY_CTAS)
+
     def search_box(self, lang: str, *, variant: str) -> str:
         placeholder = esc(self.P.get("hub.search.placeholder" if variant == "inline" else "search.placeholder", lang))
         label = esc(self.P.get("hub.search.label" if variant == "inline" else "search.open", lang))
@@ -2146,7 +2162,7 @@ class Site:
         popular_tools = "|".join(esc(self.hub_tool_href(lang, slug, href))
                                    for _, slug, href in HUB_POPULAR_TOOLS)
         return f"""
-      <form class="quick-search quick-search--{variant}" role="search" data-search-box autocomplete="off"
+      <form class="quick-search quick-search--{variant}" role="search" data-search-box data-component="SearchBox" data-variant="{variant}" autocomplete="off"
             data-popular="{popular}"
             data-popular-games="{popular_games}"
             data-popular-tools="{popular_tools}"
@@ -2158,6 +2174,8 @@ class Site:
             data-label-tip="{esc(self.P.get('search.tip', lang))}"
             data-label-empty-suggest="{esc(self.P.get('search.empty_suggest', lang))}"
             data-label-empty-tools="{esc(self.P.get('search.empty_tools', lang))}"
+            data-empty-ctas="{self.search_empty_ctas(lang)}"
+            data-label-empty-pii="{esc(self.P.get('search.empty_pii', lang))}"
             data-report-url="{esc(self.static_url(lang, 'contact'))}"
             data-label-report="{esc(self.P.get('search.empty_report', lang))}"
             data-label-load-failed="{esc(self.P.get('search.load_failed', lang))}"
@@ -2183,7 +2201,7 @@ class Site:
         <label class="visually-hidden" for="q-{variant}">{label}</label>
         <div class="quick-search-field">
           <span class="quick-search-icon" aria-hidden="true"><svg class="nx-svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
-          <input id="q-{variant}" type="search" name="q" data-search-input placeholder="{placeholder}"
+          <input id="q-{variant}" type="search" name="q" data-search-input data-component="SearchInput" placeholder="{placeholder}"
                  aria-label="{label}" aria-expanded="false" aria-controls="q-{variant}-results" role="combobox" aria-autocomplete="list">
           <button class="quick-search-clear" type="button" data-search-clear hidden aria-label="{esc(self.P.get('search.clear_query', lang))}">×</button>
           {f'<kbd class="nh-slash" aria-hidden="true">/</kbd>' if variant == "inline" else ""}
@@ -2194,7 +2212,7 @@ class Site:
           <div class="quick-search-filters" data-search-filters hidden></div>
           <p class="quick-search-status" data-search-status role="status" aria-live="polite" hidden>{esc(self.P.get("search.loading", lang))}</p>
           <ul class="quick-search-list" id="q-{variant}-results" role="listbox" aria-label="{esc(self.P.get('search.results', lang))}" data-search-results></ul>
-          <div class="quick-search-empty" data-search-empty hidden>{empty}</div>
+          <div class="quick-search-empty" data-search-empty data-component="SearchEmptyState" hidden>{empty}</div>
           <p class="quick-search-keys" aria-hidden="true">{esc(self.P.get('search.keys_hint', lang))}</p>
         </div>
       </form>"""
@@ -2772,7 +2790,12 @@ class Site:
             for tab, key in HUB_CATEGORY_TABS)
         return f"""
 <div class="nh-home">
-<section class="nh-sec nh-pinned" id="my-games" data-pinned-section hidden>
+<nav class="nh-jump" aria-label="{esc(self.P.get('hub.home.games_title', lang))}">
+  <a href="#games">{esc(self.P.get('hub.home.games_title', lang))}</a>
+  <a href="#tools">{esc(self.P.get('hub.home.tools_title', lang))}</a>
+  <a href="#guides">{esc(self.P.get('hub.home.guides_title', lang))}</a>
+</nav>
+<section class="nh-sec nh-pinned" id="my-games" data-pinned-section data-label-remove-aria="{esc(self.P.get('hub.fav.remove_label', lang))}" hidden>
   <div class="nh-wrap">
     <div class="nh-sec-head">
       <h2>{esc(self.P.get('hub.home.pinned_title', lang))}</h2>
@@ -4605,6 +4628,17 @@ class Site:
                             f'  <h2>{esc(self.P.get("guides.sources", lang))}</h2>\n'
                             f'  <ul class="source-list">{sources}</ul>\n</section>')
 
+        # 108-B: 가이드→도구 동선(tool-pages.json guides 선언의 역방향).
+        guide_tools = [t for t in self.tool_pages_published()
+                       if t["lang"] == lang and guide.slug in (t.get("guides") or [])]
+        tools_block = ""
+        if guide_tools:
+            tool_items = "".join(
+                f'<li><a href="{esc(t["url"])}">{esc(t["title"])} →</a></li>'
+                for t in guide_tools)
+            tools_block = (f'<section class="card card-pad guide-tools" data-guide-tools="1">'
+                           f'<h2>{esc(self.P.get("guides.tools", lang))}</h2>'
+                           f'<ul class="guide-tool-links">{tool_items}</ul></section>')
         related = self.related_guides(guide)  # 062-B: 같은 게임 글만
         related_block = ""
         if related:
@@ -4689,6 +4723,7 @@ class Site:
           {faq}
         </div>
       </div>
+      {tools_block}
       {source_block}
     </article>
   </div>
@@ -5925,13 +5960,19 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
                     die(f"{label}: content.source.block(JSON 블록 id)이 필요합니다.")
                 content_resolved = {"renderer": renderer,
                                     "source": {"hub": source_hub, "block": block}}
+            # 108-B: 도구↔가이드 상호 연결 선언 — 가이드 slug 가 실재해야 빌드됩니다.
+            guide_slugs = [str(g).strip() for g in (raw.get("guides") or []) if str(g).strip()]
+            known_guides = {g.slug for g in getattr(self, "guides", [])}
+            for gslug in guide_slugs:
+                if known_guides and gslug not in known_guides:
+                    die(f"{label}: guides 의 {gslug!r} 가 data/guides 에 없습니다.")
             keywords = [str(k).strip() for k in (raw.get("keywords") or []) if str(k).strip()]
             aliases = [str(k).strip() for k in (raw.get("aliases") or []) if str(k).strip()]
             resolved.append({
                 "id": tid, "hub": hub, "slug": slug, "lang": lang, "status": status,
                 "url": url, "anchor": anchor, "title": title, "description": desc,
                 "lede": lede, "updated": updated, "cat": cat,
-                "keywords": keywords, "aliases": aliases,
+                "keywords": keywords, "aliases": aliases, "guides": guide_slugs,
                 "content": content_resolved,
             })
 
@@ -6157,6 +6198,18 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
         links = "".join(
             f'<li><a href="{esc(href)}">{esc(label)}</a></li>'
             for href, label in self.extra_seo_links(hub, lang))
+        # 108-B: 도구→가이드 동선. 선언된 가이드가 없으면 가이드 목록으로 잇습니다.
+        by_guide_slug = {g.slug: g for g in self.guides}
+        guide_items = "".join(
+            f'<li><a href="{esc(self.guide_url(lang, by_guide_slug[gs]))}">'
+            f'{esc(by_guide_slug[gs].title(lang))}</a></li>'
+            for gs in tool.get("guides") or [] if gs in by_guide_slug)
+        guide_items += (f'<li><a href="{esc(self.static_url(lang, "guides"))}">'
+                        f'{esc(self.P.get("toolpage.guides_all", lang))} →</a></li>')
+        guides_html = (
+            f'<section class="nx-card" data-tool-guides="1">'
+            f'<div class="nx-ch"><h2>{esc(self.P.get("toolpage.guides", lang))}</h2></div>'
+            f'<div class="nx-cb"><ul class="nx-linklist">{guide_items}</ul></div></section>')
         # 094-B: content 가 있으면 이 페이지에서 계산이 끝나고, 허브 링크는 아래 보조 동선입니다.
         content_html = self.tool_content_html(tool)
         if content_html:
@@ -6194,6 +6247,7 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
   </section>
   {content_html}
   {hub_cta}
+  {guides_html}
   {related_html}
   <section class="nx-card" data-seo-related="{esc(hub)}">
     <div class="nx-ch"><h2>{esc(self.seo_related.get("related_title") or "함께 보면 좋아요")}</h2></div>

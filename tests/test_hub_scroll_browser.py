@@ -5,6 +5,10 @@
 해상도: 360px, 390px, 1280px
 검증: 최초 진입, 뒤로가기/앞으로가기 스크롤 복원, 탭 전환 및 새로고침 복원,
       해시 직접 진입, 고정 헤더 콘텐츠 가려짐 방지, localStorage 보존, 콘솔 오류 0.
+
+107-A 메모: 이 컨테이너에서는 Playwright Chromium 이 libnspr4 를 찾지 못해 실행 전
+  LD_LIBRARY_PATH=/workspace/.deblibs/root/usr/lib/x86_64-linux-gnu 가 필요했습니다(HANDOFF.md 132행과 동일).
+  환경 조건만 맞추면 6개 허브 × 3개 해상도(360·390·1280px) 통과 — 테스트 내용은 수정 없음.
 """
 from __future__ import annotations
 
