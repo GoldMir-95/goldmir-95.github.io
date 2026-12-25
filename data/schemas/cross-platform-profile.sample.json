@@ -1,0 +1,78 @@
+{
+  "schema": "nexa-cross-platform-profile-samples",
+  "schema_version": "1.0.0",
+  "schema_ref": "data/schemas/cross-platform-profile.schema.json",
+  "verified_at": "2026-12-26",
+  "synthetic": true,
+  "status": "draft",
+  "note": "130-A 크로스 플랫폼 프로필 스키마 동작 확인용 합성 샘플입니다. 실존 유저 정보가 아니며 사이트 빌드·DB·계정 시스템에 연결되지 않습니다(wired_into_build=false).",
+  "samples": [
+    {
+      "synthetic": true,
+      "handle": "nexa_demo_01",
+      "display_name": "별빛탐험가",
+      "preferred_langs": [
+        "ko",
+        "en"
+      ],
+      "timezone": "Asia/Seoul",
+      "favorite_games": [
+        "lol",
+        "tft",
+        "genshin"
+      ],
+      "linked_accounts": [
+        {
+          "platform": "riot",
+          "game_nick": "DemoSummoner_K1",
+          "region": "kr",
+          "verification_status": "verified",
+          "verified_at": "2026-12-20T12:00:00+09:00",
+          "linked_at": "2026-12-19T09:00:00+09:00",
+          "visible_on_profile": true
+        },
+        {
+          "platform": "steam",
+          "game_nick": "demo_steam_01",
+          "region": "asia",
+          "verification_status": "unverified",
+          "linked_at": "2026-12-21T10:00:00+09:00",
+          "visible_on_profile": false
+        }
+      ],
+      "visibility": "public",
+      "consent_version": "2026-12-26",
+      "deletion_requested_at": null,
+      "created_at": "2026-12-19T09:00:00+09:00",
+      "updated_at": "2026-12-21T10:00:00+09:00"
+    },
+    {
+      "synthetic": true,
+      "handle": "nexa_demo_02",
+      "display_name": "QuietQueue",
+      "preferred_langs": [
+        "en"
+      ],
+      "timezone": "America/Los_Angeles",
+      "favorite_games": [
+        "arc-raiders",
+        "silver-palace"
+      ],
+      "linked_accounts": [
+        {
+          "platform": "discord",
+          "game_nick": "quietqueue_demo",
+          "region": "us-west",
+          "verification_status": "pending",
+          "linked_at": "2026-12-25T20:00:00+09:00",
+          "visible_on_profile": false
+        }
+      ],
+      "visibility": "private",
+      "consent_version": "2026-12-26",
+      "deletion_requested_at": "2026-12-26T04:00:00+09:00",
+      "created_at": "2026-12-25T20:00:00+09:00",
+      "updated_at": "2026-12-26T04:00:00+09:00"
+    }
+  ]
+}

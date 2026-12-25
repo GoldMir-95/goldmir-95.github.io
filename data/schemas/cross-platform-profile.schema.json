@@ -1,0 +1,341 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://goldmir-95.github.io/data/schemas/cross-platform-profile.schema.json",
+  "title": "NEXA 크로스 플랫폼 프로필 스키마 (130-A 초안)",
+  "description": "익명·핸들 기반 크로스 플랫폼 프로필 1건의 초안 스키마. handle·표시 이름·선호 언어·시간대·즐겨찾는 게임과 플랫폼별 연동 계정(linked_accounts: 플랫폼·게임닉·리전·인증 상태)만 둔다. 비밀번호·토큰·이메일 원문·전화번호·실명·집 주소는 스키마 단계에서 거부한다(additionalProperties=false + $defs.no_contact_text). 공개 범위(visibility)와 동의 버전(consent_version)·삭제 요청 시각(deletion_requested_at)을 포함한다. 사이트 빌드·DB·계정 시스템에는 아직 연결되지 않았다(wired_into_build=false).",
+  "type": "object",
+  "x-nexa": {
+    "version": "130-A",
+    "status": "draft-proposal",
+    "wired_into_build": false,
+    "internal_only": false,
+    "sample": "data/schemas/cross-platform-profile.sample.json",
+    "synthetic_sample": true,
+    "game_slugs_source": "data/apps.json#apps (게임 10종)",
+    "langs_source": "data/i18n.json#languages",
+    "handle_rule": "익명 핸들(^[a-z0-9_]{3,24}$) 기반. 실명·이메일·전화번호·집 주소·생년월일은 프로필 어디에도 저장하지 않는다.",
+    "credential_rule": "비밀번호·액세스 토큰·리프레시 토큰·세션 쿠키·OAuth 자격 증명은 이 스키마 밖(서버 시크릿 저장소)에만 둔다. 프로필에는 linked_accounts[].verification_status 와 verified_at 만 남긴다.",
+    "pii_policy": {
+      "rule": "스키마에 없는 필드는 additionalProperties=false 로 거부한다 — password·token·email·phone·real_name 등을 넣으면 검증 실패.",
+      "forbidden_fields": [
+        "real_name",
+        "full_name",
+        "name",
+        "phone",
+        "phone_number",
+        "tel",
+        "email",
+        "e_mail",
+        "address",
+        "home_address",
+        "resident_number",
+        "rrn",
+        "ssn",
+        "social_security_number",
+        "birthdate",
+        "birthday",
+        "ip",
+        "ip_address",
+        "password",
+        "password_hash",
+        "token",
+        "access_token",
+        "refresh_token",
+        "api_key",
+        "cookie",
+        "session_token",
+        "oauth_token"
+      ],
+      "text_filtered_fields": [
+        "display_name",
+        "linked_accounts[].game_nick"
+      ]
+    },
+    "visibility": {
+      "enum": [
+        "private",
+        "friends",
+        "public"
+      ],
+      "rules": {
+        "private": "본인만 열람",
+        "friends": "NEXA 친구(상호 동의)만 열람",
+        "public": "누구나 열람 — handle·display_name·preferred_langs·favorite_games 와 visible_on_profile=true 인 linked_accounts 만 노출"
+      }
+    },
+    "linked_accounts": {
+      "platforms": [
+        "steam",
+        "epic",
+        "riot",
+        "xbox",
+        "playstation",
+        "nintendo",
+        "battlenet",
+        "kakao",
+        "naver",
+        "discord",
+        "google",
+        "apple"
+      ],
+      "verification_status_enum": [
+        "unverified",
+        "pending",
+        "verified",
+        "failed",
+        "revoked"
+      ],
+      "rule": "연동 계정은 플랫폼·게임닉·리전·인증 상태만 저장한다. 인증 상태가 verified 이면 verified_at 이 있어야 한다. visible_on_profile=false 인 계정은 다른 사용자에게 보이지 않는다.",
+      "oauth_flow_note": "실제 OAuth 연동은 이 초안 범위 밖이다. 토큰을 이 스키마·프로필 레코드에 넣지 않는다."
+    },
+    "consent": {
+      "consent_version": "동의한 개인정보처리방침·약관 버전(YYYY-MM-DD). 문서가 바뀌면 새 버전 동의를 받아 갱신한다.",
+      "deletion_requested_at": "삭제 요청 시각(ISO 8601, 오프셋 포함) 또는 null. 값이 있으면 계정을 비공개로 전환하고 유예 기간 뒤 파기 대상으로 표시한다."
+    },
+    "semantic_rules": [
+      "visibility enum 은 private·friends·public 셋뿐이다",
+      "linked_accounts[].verification_status == 'verified' → verified_at 필수 (스키마 allOf if/then 으로도 강제)",
+      "deletion_requested_at 이 null 이 아니면 visibility 는 private 여야 한다(파기 대기 중 공개 금지)",
+      "같은 platform 이 linked_accounts 에 두 번 나오지 않는다(운영 검증 규칙)"
+    ]
+  },
+  "required": [
+    "handle",
+    "display_name",
+    "preferred_langs",
+    "timezone",
+    "favorite_games",
+    "linked_accounts",
+    "visibility",
+    "consent_version",
+    "deletion_requested_at"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "handle": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]{3,24}$",
+      "description": "익명 핸들(영소문자·숫자·밑줄 3~24자). LFG 글의 host_handle 과 같은 형식."
+    },
+    "display_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 32,
+      "allOf": [
+        {
+          "$ref": "#/$defs/no_contact_text"
+        }
+      ],
+      "description": "공개 표시 이름(닉네임). 실명·연락처 금지."
+    },
+    "preferred_langs": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 3,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "ko",
+          "en",
+          "zh-Hant"
+        ]
+      },
+      "description": "선호 언어(1~3개, data/i18n.json#languages)."
+    },
+    "timezone": {
+      "type": "string",
+      "pattern": "^(?:UTC|[A-Za-z][A-Za-z0-9_+-]*(?:/[A-Za-z0-9_+-]+)+)$",
+      "description": "IANA 시간대 이름 (예: Asia/Seoul, America/Los_Angeles)."
+    },
+    "favorite_games": {
+      "type": "array",
+      "maxItems": 10,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "lol",
+          "pokemon",
+          "tft",
+          "silver-palace",
+          "arc-raiders",
+          "wuwa",
+          "genshin",
+          "starrail",
+          "maplestory",
+          "sts2"
+        ]
+      },
+      "description": "즐겨찾는 게임 slug 목록(0~10개, data/apps.json#apps)."
+    },
+    "linked_accounts": {
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+        "$ref": "#/$defs/linked_account"
+      },
+      "description": "플랫폼별 연동 계정 목록. 플랫폼·게임닉·리전·인증 상태만 저장한다."
+    },
+    "visibility": {
+      "type": "string",
+      "enum": [
+        "private",
+        "friends",
+        "public"
+      ],
+      "description": "프로필 공개 범위."
+    },
+    "consent_version": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "description": "동의한 방침·약관 버전(YYYY-MM-DD)."
+    },
+    "deletion_requested_at": {
+      "oneOf": [
+        {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:Z|[+-]\\d{2}:\\d{2})$"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "삭제 요청 시각(오프셋 포함 ISO 8601) 또는 null(요청 없음)."
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:Z|[+-]\\d{2}:\\d{2})$",
+      "description": "프로필 생성 시각(선택)."
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:Z|[+-]\\d{2}:\\d{2})$",
+      "description": "마지막 수정 시각(선택)."
+    },
+    "synthetic": {
+      "type": "boolean",
+      "description": "합성 샘플 표시 — 실데이터에는 쓰지 않는다."
+    }
+  },
+  "$defs": {
+    "no_contact_text": {
+      "not": {
+        "anyOf": [
+          {
+            "pattern": "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}"
+          },
+          {
+            "pattern": "(?:\\+?\\d{1,3}[-. ]?)?0\\d{1,2}[-. ]?\\d{3,4}[-. ]?\\d{4}"
+          },
+          {
+            "pattern": "\\+\\d{2,3}[-. ]?\\d{3,4}[-. ]?\\d{4}"
+          },
+          {
+            "pattern": "\\d{6}[- ]?[1-4]\\d{6}"
+          },
+          {
+            "pattern": "(?:https?://|www\\.|discord\\.gg/|discord\\.com/invite|open\\.kakao\\.com|pf\\.kakao\\.com|t\\.me/|wa\\.me/)"
+          }
+        ]
+      }
+    },
+    "linked_account": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "platform",
+        "game_nick",
+        "region",
+        "verification_status"
+      ],
+      "properties": {
+        "platform": {
+          "type": "string",
+          "enum": [
+            "steam",
+            "epic",
+            "riot",
+            "xbox",
+            "playstation",
+            "nintendo",
+            "battlenet",
+            "kakao",
+            "naver",
+            "discord",
+            "google",
+            "apple"
+          ],
+          "description": "연동 플랫폼."
+        },
+        "game_nick": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "allOf": [
+            {
+              "$ref": "#/$defs/no_contact_text"
+            }
+          ],
+          "description": "해당 플랫폼의 게임 닉네임. 이메일·전화번호·URL 금지."
+        },
+        "region": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 32,
+          "description": "계정 리전 (예: kr, asia, us-west)."
+        },
+        "verification_status": {
+          "type": "string",
+          "enum": [
+            "unverified",
+            "pending",
+            "verified",
+            "failed",
+            "revoked"
+          ],
+          "description": "인증 상태. verified 일 때만 verified_at 필수."
+        },
+        "verified_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:Z|[+-]\\d{2}:\\d{2})$",
+          "description": "인증 완료 시각(인증 상태가 verified 일 때 필수)."
+        },
+        "linked_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:Z|[+-]\\d{2}:\\d{2})$",
+          "description": "연동 시각(선택)."
+        },
+        "visible_on_profile": {
+          "type": "boolean",
+          "default": true,
+          "description": "다른 사용자에게 이 계정을 보여줄지 여부."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "verification_status": {
+                "const": "verified"
+              }
+            },
+            "required": [
+              "verification_status"
+            ]
+          },
+          "then": {
+            "required": [
+              "verified_at"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

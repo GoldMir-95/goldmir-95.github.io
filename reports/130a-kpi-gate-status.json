@@ -1,0 +1,248 @@
+{
+  "schema": "nexa-kpi-gate-status",
+  "schema_version": "1.0.0",
+  "round": "130-A",
+  "title": "NEXA 1차 검증 KPI 게이트 상태 — 실측 투입 전(PENDING)",
+  "generated_at": "2026-12-26T05:15:00+09:00",
+  "as_of_kst_date": "2026-12-26",
+  "base_commit": "1e2b9de7753bf704cdb3435886089874c719a83d",
+  "site_visible": false,
+  "internal_only": true,
+  "fake_pass_forbidden": true,
+  "source_assets": {
+    "reused": true,
+    "duplicate_implementation": false,
+    "template": "data/templates/125a-kpi-report-template.json",
+    "helper": "scripts/kpi_report_125a.py",
+    "tests": "tests/125a/test_125a_kpi_template.py",
+    "doc": "docs/125a-release-gate-merge-sequence-and-kpi.md",
+    "template_kpi_round": "125-A",
+    "template_status": "template_pending_live_data",
+    "template_created_at": "2026-12-26",
+    "template_base_commit": "95b1014f30880dfbe59691e417007196c70eb476"
+  },
+  "live_data": {
+    "available": false,
+    "measured": false,
+    "status": "uncollected",
+    "reason": "실서비스 수집 전 — 정적 사이트는 이벤트 저장소에 연결되어 있지 않고 config.json analytics.enabled=false(기본 비활성)이다. 125-A 템플릿 live_report 의 모든 수치 칸이 null 이며 판정은 PENDING 이다.",
+    "template_live_status": "PENDING",
+    "template_live_nulls_confirmed": true,
+    "blockers": [
+      "analytics 수집 백엔드 미연결 — 정적 사이트에는 실사용자 검색 이벤트 저장소가 없다(config.json analytics.enabled=false).",
+      "search_events 테이블은 제안 DDL(supabase/schema.sql)뿐이며 실제 DB 적용·수집 경로 미검증.",
+      "관찰 기간 경과 필요 — 14일 KST 재검색률은 first_seen <= D-14 인 관찰 완료 브라우저가 있어야 분모가 생긴다.",
+      "브라우저 대리 키 한계 — 현 스키마에는 브라우저 ID 가 없어 session_id(30분 anchor 세션)를 대리 키로 쓴다(125-A 정의 그대로)."
+    ]
+  },
+  "gate": {
+    "overall_decision": "PENDING",
+    "decision_rule": "두 KPI 중 하나라도 null 이면 PENDING(미측정을 FAIL 로 보지 않는다) · 둘 다 PASS → PASS · 값이 있는데 하나라도 임계치 미만 → FAIL",
+    "criteria": [
+      {
+        "id": "first_search_browsers",
+        "label": "첫 검색 브라우저",
+        "target": 200,
+        "operator": ">=",
+        "unit": "browsers",
+        "value": null,
+        "decision": "PENDING",
+        "threshold": "value >= 200 → PASS · value < 200 → FAIL · null → PENDING",
+        "boundary_checks": [
+          {
+            "value": 199,
+            "decision": "FAIL"
+          },
+          {
+            "value": 200,
+            "decision": "PASS"
+          },
+          {
+            "value": 201,
+            "decision": "PASS"
+          },
+          {
+            "value": null,
+            "decision": "PENDING"
+          }
+        ],
+        "definition_ref": "data/templates/125a-kpi-report-template.json#kpis[0]"
+      },
+      {
+        "id": "research_rate_14d_pct",
+        "label": "14일 KST 재검색률",
+        "target": 15.0,
+        "operator": ">=",
+        "unit": "percent",
+        "value": null,
+        "decision": "PENDING",
+        "threshold": "value >= 15.0 → PASS · value < 15.0 → FAIL · null(분모 0 포함) → PENDING",
+        "boundary_checks": [
+          {
+            "value": 14.99,
+            "decision": "FAIL"
+          },
+          {
+            "value": 15.0,
+            "decision": "PASS"
+          },
+          {
+            "value": 15.01,
+            "decision": "PASS"
+          },
+          {
+            "value": null,
+            "decision": "PENDING"
+          }
+        ],
+        "definition_ref": "data/templates/125a-kpi-report-template.json#kpis[1]"
+      }
+    ]
+  },
+  "synthetic_reference": {
+    "is_synthetic": true,
+    "label": "합성 예시 — 실측 아님. 게이트 판정에 쓰지 않는다.",
+    "source": "data/templates/125a-kpi-report-template.json#synthetic_sample",
+    "first_search_browsers": 9,
+    "researched_rate_14d_pct": 42.86,
+    "decisions": {
+      "first_search_browsers": "FAIL",
+      "research_rate_14d_pct": "PASS",
+      "overall": "FAIL"
+    },
+    "note": "합성 표본 수치(9건, 42.86%)는 경계 규칙 검증용이며 실측 달성 수치가 아니다. live_report·이 리포트의 KPI value 로 옮기지 않는다."
+  },
+  "live_input_checklist": [
+    {
+      "step": 1,
+      "id": "enable_collection",
+      "action": "검색 이벤트 수집 경로 결정·연결 — search_events 수집(Edge Function 등)과 analytics 활성화 여부는 사용자 승인 필요",
+      "done": false,
+      "evidence": "config.json analytics.enabled=false · 실제 DB 연결 0"
+    },
+    {
+      "step": 2,
+      "id": "record_report_date",
+      "action": "리포트 기준일 report_date(KST 달력일 D)를 정하고 측정 창 [D-13 00:00 KST, D+1 00:00 KST)을 확정",
+      "done": false,
+      "evidence": "live_report.report_date = null"
+    },
+    {
+      "step": 3,
+      "id": "run_first_search_browsers",
+      "action": "같은 창·같은 제외(is_test=false · PII 마스킹 제외)로 distinct session_id 를 세어 first_search_browsers(보조: new_first_seen_browsers)를 채운다",
+      "done": false,
+      "evidence": "live_report.first_search_browsers = null"
+    },
+    {
+      "step": 4,
+      "id": "run_research_rate",
+      "action": "④ 절 SQL(analytics_reports_5.sql ④ = analytics.sql ④)로 researched_rate_pct 와 동반 컬럼 7종을 채운다",
+      "done": false,
+      "evidence": "live_report.researched_rate_14d_pct = null"
+    },
+    {
+      "step": 5,
+      "id": "evaluate_and_mark",
+      "action": "kpi_report_125a.evaluate(first_search_browsers, researched_rate_14d_pct) 로 decision_* 를 다시 계산하고 template status 를 live_measured 로 바꾼다",
+      "done": false,
+      "evidence": "status = template_pending_live_data"
+    }
+  ],
+  "recommended_next_check": "실측 데이터가 생겼을 때만 ④ 절 SQL 결과와 distinct session_id 집계로 live_report 를 채우고 scripts/kpi_report_125a.py:evaluate() 로 판정한다. 그 전까지 판정은 PENDING 이며 PASS 로 표기하지 않는다.",
+  "open_pr_conflict_check": {
+    "checked_at": "2026-12-26T05:15:00+09:00",
+    "base_commit": "1e2b9de7753bf704cdb3435886089874c719a83d",
+    "method": "git merge-tree --write-tree <source> <pr head> 5건 + 파일 교집합(10쌍) + 누적 5단계 merge-tree 시뮬레이션(로컬, 원격 변경 없음)",
+    "prs": [
+      {
+        "number": 231,
+        "round": "126-A",
+        "head": "0ae7ffe38a57d1c8c272cce7c57d3540f2c282a2",
+        "file_count": 1,
+        "merge_base_equals_source": true,
+        "merge_tree_clean": true,
+        "mergeable": "MERGEABLE",
+        "merge_state": "CLEAN",
+        "ci": "Build and test SUCCESS · screenshots SUCCESS"
+      },
+      {
+        "number": 232,
+        "round": "126~130-B",
+        "head": "49e5cdca153acbc9d3ee9b8d8889ef439e7a9b5f",
+        "file_count": 8,
+        "merge_base_equals_source": true,
+        "merge_tree_clean": true,
+        "mergeable": "MERGEABLE",
+        "merge_state": "CLEAN",
+        "ci": "Build and test SUCCESS · screenshots SUCCESS"
+      },
+      {
+        "number": 233,
+        "round": "127-A",
+        "head": "614aa43907e6e5c2117aa06cffa4f84d58339000",
+        "file_count": 5,
+        "merge_base_equals_source": true,
+        "merge_tree_clean": true,
+        "mergeable": "MERGEABLE",
+        "merge_state": "CLEAN",
+        "ci": "Build and test SUCCESS · screenshots SUCCESS"
+      },
+      {
+        "number": 234,
+        "round": "128-A",
+        "head": "de430893a7aa6bb307b446c45e43f69c41b5c8a8",
+        "file_count": 5,
+        "merge_base_equals_source": true,
+        "merge_tree_clean": true,
+        "mergeable": "MERGEABLE",
+        "merge_state": "CLEAN",
+        "ci": "Build and test SUCCESS · screenshots SUCCESS"
+      },
+      {
+        "number": 235,
+        "round": "129-A",
+        "head": "2c79c8e114210c6ec93ca8b9e13efb4341a4642d",
+        "file_count": 6,
+        "merge_base_equals_source": true,
+        "merge_tree_clean": true,
+        "mergeable": "MERGEABLE",
+        "merge_state": "CLEAN",
+        "ci": "Build and test SUCCESS · screenshots SUCCESS"
+      }
+    ],
+    "total_distinct_files": 25,
+    "shared_files_between_prs": [],
+    "pairwise_intersections_checked": 10,
+    "pairwise_intersections_nonempty": 0,
+    "recommended_sequence": [
+      231,
+      232,
+      233,
+      234,
+      235
+    ],
+    "sequence_rationale": "파일 교집합 0 · 개별·누적 merge-tree 모두 무충돌 — 번호순 그대로 병합 가능. 병합·운영 배포는 사용자 승인 후 별도 수행한다.",
+    "cumulative_merge_clean": true,
+    "merged_or_deployed": false,
+    "cumulative_with_130a_test_check": {
+      "note": "로컬 detached 워크트리에서 #231→#232→#233→#234→#235→130-A 순서로 병합(전부 무충돌) 후 검증. 원격 변경 없음.",
+      "build_clean": true,
+      "check_build_errors": 0,
+      "check_build_warnings": 0,
+      "js_tests": true,
+      "pytest": {
+        "tests/130a": 107,
+        "tests/125a": 50,
+        "tests/127a": 44,
+        "tests/128a": 13,
+        "tests/129a": 55,
+        "tests/126b_tft": 4,
+        "tests/126_130b_script": "15/15",
+        "tests/113a_script": "134 passed · 0 failed · 1 skipped",
+        "tests/115a..124a+130a": "545 passed · 6 skipped"
+      },
+      "semantic_test_conflicts": 0
+    }
+  }
+}
