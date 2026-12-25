@@ -1,0 +1,457 @@
+{
+  "schema": "nexa-kpi-report-template",
+  "schema_version": "1.0.0",
+  "kpi_round": "125-A",
+  "title": "NEXA 1차 검증 KPI 리포트 템플릿 (내부 기준 · 사이트 미표시)",
+  "status": "template_pending_live_data",
+  "site_visible": false,
+  "created_at": "2026-12-26",
+  "base_commit": "95b1014f30880dfbe59691e417007196c70eb476",
+  "data_status": {
+    "live_data_available": false,
+    "reason": "실서비스 수집 전 — 정적 사이트는 아직 이벤트 저장소에 연결되어 있지 않고 analytics 기본 비활성(enabled=false)이다. 실측 칸은 모두 null 이다.",
+    "live_fields_rule": "live_report 의 수치 칸은 실측이 생길 때만 채운다. synthetic_sample 의 값은 어떤 경우에도 live_report 로 옮기지 않는다.",
+    "internal_only": "1차 검증 KPI 는 내부 기준이며 사이트 화면에 표시하지 않는다(site_visible=false)."
+  },
+  "kpis": [
+    {
+      "id": "first_search_browsers",
+      "label": "첫 검색 브라우저",
+      "target": 200,
+      "operator": ">=",
+      "unit": "browsers",
+      "definition": "측정 창 [D-13 00:00:00 KST, D+1 00:00:00 KST) 안에 비테스트(is_test=false) 검색 이벤트를 1건 이상 남긴 고유 브라우저 키(session_id) 수. 지시 보드 문구 '첫 검색 브라우저 200개 이상'의 운영 해석이며, 보조로 new_first_seen_browsers(first_seen 이 창 안인 신규 브라우저 수)를 병기한다.",
+      "definition_note": "브라우저 대리 키는 현 스키마의 session_id(30분 anchor 세션 UUID)다 — 120-A·122-A ④ 절과 같은 대리 키.",
+      "sql_source": "④ 절에 없는 보조 지표 — search_events 에서 같은 창·같은 제외(is_test=false · PII 마스킹 제외)로 distinct session_id 를 센다.",
+      "decision_rule": "value >= 200 → PASS · value < 200 → FAIL · null → PENDING"
+    },
+    {
+      "id": "research_rate_14d_pct",
+      "label": "14일 KST 재검색률",
+      "target": 15.0,
+      "operator": ">=",
+      "unit": "percent",
+      "definition": "관찰 완료 브라우저(first_seen <= D-14)의 창 안 results=0 이벤트 중 [zero_date+1일 00:00:00 KST, zero_date+15일 00:00:00 KST) 안에 같은 query_norm 재검색(results>=0 · is_test=false · 자기 자신 제외)이 1건 이상 있는 비율(%). ④ 절의 researched_rate_pct 와 같은 값이다.",
+      "sql_source": "④ 절 researched_rate_pct (analytics.sql ④ · analytics_reports_5.sql ④)",
+      "decision_rule": "value >= 15.0 → PASS · value < 15.0 → FAIL · null(분모 0 포함) → PENDING"
+    }
+  ],
+  "measurement_window": {
+    "timezone": "Asia/Seoul",
+    "rule": "[D-13 00:00:00 KST, D+1 00:00:00 KST)",
+    "half_open": true,
+    "days": 14,
+    "start": {
+      "offset_days": -13,
+      "time": "00:00:00",
+      "inclusive": true
+    },
+    "end": {
+      "offset_days": 1,
+      "time": "00:00:00",
+      "inclusive": false
+    },
+    "utc_rule": "[D-14 15:00:00Z, D 15:00:00Z)",
+    "example": {
+      "report_date": "2026-12-26",
+      "start_kst": "2026-12-13T00:00:00+09:00",
+      "end_kst": "2026-12-27T00:00:00+09:00",
+      "start_utc": "2026-12-12T15:00:00Z",
+      "end_utc": "2026-12-26T15:00:00Z"
+    }
+  },
+  "observation_cohort": {
+    "browser_key": "session_id",
+    "browser_key_note": "현 스키마에 브라우저 ID 컬럼이 없어 30분 anchor 세션 UUID(session_id)를 브라우저 대리 키로 둔다(120-A·122-A ④ 절과 동일). 실서비스의 브라우저 단위 익명 ID 교체는 122차 스키마 변경 사항이다.",
+    "first_seen_rule": "그 브라우저의 비테스트 검색 전체 이력 중 가장 이른 KST 날짜 (is_test=true 무시 · 창 밖 포함)",
+    "observation_period_rule": "[first_seen+1일 00:00:00 KST, first_seen+15일 00:00:00 KST) = first_seen+1일 ~ first_seen+14일 (14개 KST 달력일)",
+    "complete_rule": "first_seen <= report_date - 14",
+    "complete_boundary": {
+      "include": [
+        "first_seen = D-14"
+      ],
+      "exclude": [
+        "first_seen = D-13",
+        "first_seen = D"
+      ]
+    },
+    "denominator": "창 안 results=0 · is_test=false · PII 아님 · 관찰 완료 브라우저의 0건 이벤트",
+    "numerator": "분모 중 같은 query_norm 재검색(results>=0 · is_test=false · 자기 자신 제외)이 [zero_date+1일 00:00:00 KST, zero_date+15일 00:00:00 KST) 안에 1건 이상 있는 이벤트",
+    "researched_boundary": {
+      "include": [
+        "zero_date+1일 00:00:00 KST",
+        "zero_date+14일 23:59:59 KST"
+      ],
+      "exclude": [
+        "zero_date 당일(0일)",
+        "zero_date+15일 00:00:00 KST"
+      ]
+    },
+    "formula": "researched_rate_14d_pct = round(researched_events / zero_result_events * 100, 2) · 분모 0 → null",
+    "companion_columns": [
+      "zero_result_events",
+      "researched_events",
+      "researched_rate_pct",
+      "excluded_incomplete_events",
+      "incomplete_browsers",
+      "unknown_results_events",
+      "test_events_excluded"
+    ]
+  },
+  "exclusions": {
+    "is_test_true": {
+      "applied": true,
+      "rule": "is_test=true 이벤트는 모든 계산(first_seen · 분모 · 분자 · first_search_browsers)에서 제외하고 창 안 건수만 test_events_excluded 로 센다."
+    },
+    "results_lt_zero": {
+      "applied": true,
+      "rule": "results<0(unknown) 이벤트는 분모·분자에서 제외하고, 관찰 완료 브라우저의 것만 unknown_results_events 로 센다."
+    },
+    "observation_incomplete": {
+      "applied": true,
+      "rule": "first_seen > report_date - 14 인 브라우저(관찰 미완료)의 0건 이벤트는 분모에서 제외하고 excluded_incomplete_events · incomplete_browsers 로만 센다."
+    },
+    "pii_masked": {
+      "applied": true,
+      "rule": "PII 검사에서 걸린 검색어는 query_norm 없음(마스킹)으로 저장되지 않으므로 집계에서 제외하고 창 안 건수만 pii_masked_events 로 센다."
+    }
+  },
+  "pii_masking": {
+    "rule": "이메일·URL·전화번호·주민등록번호·카드번호·긴 숫자열 패턴이 있는 검색어는 저장 전 null 로 버린다.",
+    "order": "정규화 → 빈 값 제거 → PII 검사(80자 절단 전 전체 문자열) → 80자 절단",
+    "reference": "scripts/search_pii_guard.py (sanitize_query · MAX_LEN=80)",
+    "report_rule": "query_norm 이 null 인 행은 모든 KPI 계산과 결과 0건 TOP 20 에서 제외하고 별도 건수로만 표기한다."
+  },
+  "sql_alignment": {
+    "checked_at": "2026-12-26",
+    "references": [
+      {
+        "pr": 224,
+        "round": "122-A",
+        "file": "analytics_reports_5.sql",
+        "section": "④ 14일 KST 재검색률 (관찰 완료 브라우저 코호트)",
+        "state_at_125a": "open_pr_not_merged"
+      },
+      {
+        "pr": 217,
+        "round": "120-A",
+        "file": "analytics.sql",
+        "section": "④ 관찰 완료 브라우저 코호트 기준 14일 KST 재검색률",
+        "state_at_125a": "open_pr_not_merged"
+      }
+    ],
+    "match": "④ 절 SQL 본문은 공백·줄바꿈만 다르고 공백을 정규화하면 완전히 같다 — 창·관찰 완료 경계·분자/분모·제외 건수 컬럼 8종이 동일하다.",
+    "tokens": [
+      "(p.report_date - 13)::timestamp at time zone 'Asia/Seoul' as win_start",
+      "(p.report_date + 1)::timestamp at time zone 'Asia/Seoul' as win_end",
+      "bf.first_seen <= p.report_date - 14",
+      "and e.is_test = false",
+      "where z.results = 0",
+      "and r.results >= 0",
+      "and r.id <> z.id",
+      "as zero_result_events",
+      "as researched_events",
+      "as researched_rate_pct",
+      "as excluded_incomplete_events",
+      "as incomplete_browsers",
+      "as unknown_results_events",
+      "as test_events_excluded"
+    ]
+  },
+  "live_report": {
+    "note": "실측 데이터 없음 — 실서비스 수집 전이므로 모든 수치가 null 이고 판정은 PENDING 이다.",
+    "report_date": null,
+    "window_start_kst": null,
+    "window_end_kst": null,
+    "first_search_browsers": null,
+    "new_first_seen_browsers": null,
+    "zero_result_events": null,
+    "researched_events": null,
+    "researched_rate_14d_pct": null,
+    "excluded_incomplete_events": null,
+    "incomplete_browsers": null,
+    "unknown_results_events": null,
+    "test_events_excluded": null,
+    "pii_masked_events": null,
+    "decision_first_search_browsers": "PENDING",
+    "decision_research_rate_14d_pct": "PENDING",
+    "decision_overall": "PENDING"
+  },
+  "synthetic_sample": {
+    "is_synthetic": true,
+    "label": "합성 예시 — 실측 아님. live_report 로 옮기지 말 것.",
+    "report_date": "2026-12-26",
+    "note": "경계(창 시작·끝, first_seen D-14/D-13/D, 당일 재검색, +14일 23:59:59, +15일 00:00:00, is_test, results<0, PII 마스킹)를 한 번에 검증하는 31개 이벤트.",
+    "events": [
+      {
+        "id": "e01",
+        "session_id": "b-c1",
+        "created_at": "2026-12-01T10:00:00+09:00",
+        "query_norm": "롤토체스",
+        "results": 4,
+        "is_test": false
+      },
+      {
+        "id": "e02",
+        "session_id": "b-c1",
+        "created_at": "2026-12-15T10:00:00+09:00",
+        "query_norm": "실버 팰리스 퍼즐",
+        "results": 0,
+        "is_test": false
+      },
+      {
+        "id": "e03",
+        "session_id": "b-c1",
+        "created_at": "2026-12-16T09:00:00+09:00",
+        "query_norm": "실버 팰리스 퍼즐",
+        "results": 2,
+        "is_test": false
+      },
+      {
+        "id": "e04",
+        "session_id": "b-c2",
+        "created_at": "2026-12-12T23:59:59+09:00",
+        "query_norm": "원신 코드",
+        "results": 1,
+        "is_test": false
+      },
+      {
+        "id": "e05",
+        "session_id": "b-c2",
+        "created_at": "2026-12-20T12:00:00+09:00",
+        "query_norm": "tft 메타",
+        "results": 0,
+        "is_test": false
+      },
+      {
+        "id": "e06",
+        "session_id": "b-c2",
+        "created_at": "2026-12-21T00:00:00+09:00",
+        "query_norm": "tft 메타",
+        "results": 3,
+        "is_test": false
+      },
+      {
+        "id": "e07",
+        "session_id": "b-c3",
+        "created_at": "2026-12-13T08:00:00+09:00",
+        "query_norm": "로스트아크",
+        "results": 2,
+        "is_test": false
+      },
+      {
+        "id": "e08",
+        "session_id": "b-c3",
+        "created_at": "2026-12-14T08:00:00+09:00",
+        "query_norm": "원신 코드",
+        "results": 0,
+        "is_test": false
+      },
+      {
+        "id": "e09",
+        "session_id": "b-c3",
+        "created_at": "2026-12-15T08:00:00+09:00",
+        "query_norm": "원신 코드",
+        "results": 1,
+        "is_test": false
+      },
+      {
+        "id": "e10",
+        "session_id": "b-c4",
+        "created_at": "2026-12-26T09:00:00+09:00",
+        "query_norm": "붕괴 스타레일",
+        "results": 0,
+        "is_test": false
+      },
+      {
+        "id": "e11",
+        "session_id": "b-c5",
+        "created_at": "2026-11-20T09:00:00+09:00",
+        "query_norm": "명조",
+        "results": 5,
+        "is_test": false
+      },
+      {
+        "id": "e12",
+        "session_id": "b-c5",
+        "created_at": "2026-12-18T14:00:00+09:00",
+        "query_norm": "로아 레이드",
+        "results": 0,
+        "is_test": false
+      },
+      {
+        "id": "e13",
+        "session_id": "b-c5",
+        "created_at": "2026-12-18T22:00:00+09:00",
+        "query_norm": "로아 레이드",
+        "results": 9,
+        "is_test": false
+      },
+      {
+        "id": "e14",
+        "session_id": "b-c6",
+        "created_at": "2026-11-25T09:00:00+09:00",
+        "query_norm": "아크",
+        "results": 1,
+        "is_test": false
+      },
+      {
+        "id": "e15",
+        "session_id": "b-c6",
+        "created_at": "2026-12-19T10:00:00+09:00",
+        "query_norm": "아크 레이더스",
+        "results": 0,
+        "is_test": false
+      },
+      {
+        "id": "e16",
+        "session_id": "b-c6",
+        "created_at": "2027-01-02T23:59:59+09:00",
+        "query_norm": "아크 레이더스",
+        "results": 1,
+        "is_test": false
+      },
+      {
+        "id": "e17",
+        "session_id": "b-c7",
+        "created_at": "2026-11-27T09:00:00+09:00",
+        "query_norm": "포켓몬",
+        "results": 1,
+        "is_test": false
+      },
+      {
+        "id": "e18",
+        "session_id": "b-c7",
+        "created_at": "2026-12-19T11:00:00+09:00",
+        "query_norm": "포켓몬 챔피언스",
+        "results": 0,
+        "is_test": false
+      },
+      {
+        "id": "e19",
+        "session_id": "b-c7",
+        "created_at": "2027-01-03T00:00:00+09:00",
+        "query_norm": "포켓몬 챔피언스",
+        "results": 1,
+        "is_test": false
+      },
+      {
+        "id": "e20",
+        "session_id": "b-c8",
+        "created_at": "2026-11-28T09:00:00+09:00",
+        "query_norm": "발로란트",
+        "results": 1,
+        "is_test": false
+      },
+      {
+        "id": "e21",
+        "session_id": "b-c8",
+        "created_at": "2026-12-22T10:00:00+09:00",
+        "query_norm": "발로란트",
+        "results": 0,
+        "is_test": false
+      },
+      {
+        "id": "e22",
+        "session_id": "b-c8",
+        "created_at": "2026-12-23T10:00:00+09:00",
+        "query_norm": "발로란트",
+        "results": -1,
+        "is_test": false
+      },
+      {
+        "id": "e23",
+        "session_id": "b-c9",
+        "created_at": "2026-12-05T10:00:00+09:00",
+        "query_norm": "메이플",
+        "results": 3,
+        "is_test": false
+      },
+      {
+        "id": "e24",
+        "session_id": "b-c9",
+        "created_at": "2026-12-24T10:00:00+09:00",
+        "query_norm": "메이플 스타포스",
+        "results": 0,
+        "is_test": false
+      },
+      {
+        "id": "e25",
+        "session_id": "b-test",
+        "created_at": "2026-12-15T12:00:00+09:00",
+        "query_norm": "실버 팰리스 퍼즐",
+        "results": 0,
+        "is_test": true
+      },
+      {
+        "id": "e26",
+        "session_id": "b-test",
+        "created_at": "2026-12-14T12:00:00+09:00",
+        "query_norm": "테스트",
+        "results": 1,
+        "is_test": true
+      },
+      {
+        "id": "e27",
+        "session_id": "b-test",
+        "created_at": "2026-12-25T12:00:00+09:00",
+        "query_norm": "메이플 스타포스",
+        "results": 1,
+        "is_test": true
+      },
+      {
+        "id": "e28",
+        "session_id": "b-c1",
+        "created_at": "2026-12-17T10:00:00+09:00",
+        "query_norm": null,
+        "results": 0,
+        "is_test": false
+      },
+      {
+        "id": "e29",
+        "session_id": "b-c1",
+        "created_at": "2026-12-12T23:59:59+09:00",
+        "query_norm": "경계 전",
+        "results": 0,
+        "is_test": false
+      },
+      {
+        "id": "e30",
+        "session_id": "b-c1",
+        "created_at": "2026-12-27T00:00:00+09:00",
+        "query_norm": "경계 후",
+        "results": 0,
+        "is_test": false
+      },
+      {
+        "id": "e31",
+        "session_id": "b-c2",
+        "created_at": "2026-12-13T00:00:00+09:00",
+        "query_norm": "경계 시작",
+        "results": 1,
+        "is_test": false
+      }
+    ],
+    "expected": {
+      "window_start_kst": "2026-12-13T00:00:00+09:00",
+      "window_end_kst": "2026-12-27T00:00:00+09:00",
+      "first_search_browsers": 9,
+      "new_first_seen_browsers": 2,
+      "zero_result_events": 7,
+      "researched_events": 3,
+      "researched_rate_14d_pct": 42.86,
+      "excluded_incomplete_events": 2,
+      "incomplete_browsers": 2,
+      "unknown_results_events": 1,
+      "test_events_excluded": 3,
+      "pii_masked_events": 1,
+      "complete_browsers": 7,
+      "browsers_total": 9,
+      "decisions": {
+        "first_search_browsers": "FAIL",
+        "research_rate_14d_pct": "PASS",
+        "overall": "FAIL"
+      }
+    }
+  }
+}
