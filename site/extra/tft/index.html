@@ -4156,12 +4156,16 @@
   }
 
   function renderCompPickers() {
-    var html = D.components.map(function (c) {
-      return '<button type="button" class="comp-btn" data-k="' + c.k + '" aria-pressed="false">' +
-        itemIco('tft_item_' + c.s, c.n, '') + '<span>' + esc(c.n) + '</span></button>';
-    }).join('');
+    // 12-26: 같은 HTML 을 두 번 꽂으면 자체 초상 SVG 의 gradient id(gn…/rn…/fn…)가 문서 안에서 겹친다.
+    //        재료 1·2 피커는 각자 한 번씩 그려 고유 id 를 받는다.
+    function compHtml() {
+      return D.components.map(function (c) {
+        return '<button type="button" class="comp-btn" data-k="' + c.k + '" aria-pressed="false">' +
+          itemIco('tft_item_' + c.s, c.n, '') + '<span>' + esc(c.n) + '</span></button>';
+      }).join('');
+    }
     var a = document.getElementById('comp-a'), b = document.getElementById('comp-b');
-    a.innerHTML = html; b.innerHTML = html;
+    a.innerHTML = compHtml(); b.innerHTML = compHtml();
     bindComp(a, 'a'); bindComp(b, 'b');
     syncComp('a'); syncComp('b');
   }

@@ -4289,6 +4289,8 @@ html[data-theme="light"] .quick-result-fav:hover { background: #ffffff; }
 
 /* 122-B 가이드 마감: 모바일 목차 sticky 가로 칩 · 요약 박스 · 관련 도구 간격 */
 .guide-summary {
+  /* 12-26: .hero-sub(2줄 클램프)와 함께 쓰여 요약이 2줄에서 잘리던 문제 — 요약 박스는 전문을 보여 준다. */
+  display: block; -webkit-line-clamp: unset; -webkit-box-orient: initial; overflow: visible;
   padding: .9rem 1rem; border: 1px solid var(--border); border-left: 3px solid var(--accent);
   border-radius: 0 12px 12px 0; background: var(--accent-soft, rgba(255,46,99,.08));
 }
@@ -4301,4 +4303,11 @@ html[data-theme="light"] .quick-result-fav:hover { background: #ffffff; }
     background: var(--surface, #fff); box-shadow: 0 10px 24px -18px rgba(0,0,0,.45);
   }
   .guide-summary { padding: .8rem .9rem; }
+}
+
+/* 12-26: 44px 터치 하한 누락분 보완 — 정책 링크 · 가이드 그룹 헤딩 링크 · 가이드 메타 링크 */
+@media (pointer: coarse), (max-width: 640px) {
+  .footer-policy-links a,
+  .guide-group-head a,
+  .guide-meta a { display: inline-flex; align-items: center; min-height: 44px; }
 }
