@@ -1,0 +1,720 @@
+{
+  "schema_version": "1.0.0",
+  "kind": "nexa-zero-result-curation-queue",
+  "policy": {
+    "policy_id": "129a-zero-result-curation",
+    "revision": "1.0.0",
+    "rules_path": "data/policies/129a-zero-result-curation-rules.json",
+    "execution_mode": "draft-only"
+  },
+  "status": "draft",
+  "auto_publish": false,
+  "generated_at": "2026-12-26T05:00:00+09:00",
+  "input": {
+    "file": "118a-zero-result-aliases.json",
+    "format": "draft118a-top20",
+    "rows": 20,
+    "data_status": "synthetic-sample",
+    "live_zero_result_raw": "not-collected",
+    "note": "실측 0건 원문 미수집 — 실제 라이브 검색 이벤트의 0건 원문은 아직 수집하지 않았다(집계 원문 미보유). 현재 돌려 볼 수 있는 표본은 data/drafts/118a-zero-result-aliases.json 의 top20 합성 표본이며, 이 엔진의 실측 결과는 합성 표본 기반 시뮬레이션이다. 라이브 집계가 준비되면 같은 스키마의 JSON/CSV 입력으로 교체한다."
+  },
+  "index_snapshot": {
+    "read_only": true,
+    "counts": {
+      "apps": 14,
+      "hubs": 14,
+      "tools": 56,
+      "guides": 28,
+      "tool_pages_published": 15,
+      "missions_published": 52,
+      "targets_total": 165
+    },
+    "source_sha256": {
+      "data/apps.json": "93e33e38103eeae535e223d311b163174ca6251839aace5c1195ae72bad9b2b6",
+      "data/tool-pages.json": "6bf75b4f6ce048469bc2f05d95d4de2d6edc7fbfda55bd04264f127f88c6765f",
+      "data/game-data/silver-palace/missions.json": "ea4c48de4f75f90e7ae70b46fa8665432c7824696cb7f8a8a7c7b3cebe1d39af"
+    }
+  },
+  "summary": {
+    "input_rows": 20,
+    "triage_rows": 20,
+    "actionable_total": 3,
+    "by_classification": {
+      "alias_add": 0,
+      "faq_add": 0,
+      "new_guide_draft": 3,
+      "ignore_or_out_of_scope": 17
+    },
+    "by_grade_actionable": {
+      "P0": 0,
+      "P1": 0,
+      "P2": 3
+    },
+    "ignore_reasons": {
+      "already_covered": 17
+    },
+    "dropped_invalid": 0,
+    "dropped_is_test": 0,
+    "dropped_pii_rows": 0,
+    "excluded_single_char": 0,
+    "duplicates_merged": 0
+  },
+  "queues": {
+    "alias_add": [],
+    "faq_add": [],
+    "new_guide_draft": [
+      {
+        "id": "guide-154eee44",
+        "classification": "new_guide_draft",
+        "grade": "P2",
+        "score": 5.0,
+        "term": "명조 에코",
+        "term_key": "명조에코",
+        "hub": "wuwa",
+        "hub_source": "input",
+        "zero_count": 2,
+        "unique_browsers": 2,
+        "unique_browsers_assumed": true,
+        "researched_rate": 0.0,
+        "merged_rows": 1,
+        "reason": "demand_threshold_met",
+        "data_status": "synthetic-sample",
+        "prior": {
+          "rank": 17,
+          "action": "blocked_guide",
+          "status": "blocked"
+        },
+        "target": {
+          "id": "new:guide:wuwa",
+          "kind": "new_guide",
+          "title": "명조",
+          "url": null
+        },
+        "evidence": {
+          "hub_key": "명조",
+          "remainder_tokens": [
+            "에코"
+          ]
+        },
+        "proposal": {
+          "operation": "create_draft",
+          "file": "data/guides/zero-draft-wuwa-154eee44.json",
+          "slug_suggestion": "zero-draft-wuwa-154eee44",
+          "title_suggestion": {
+            "ko": "명조 에코 가이드"
+          },
+          "status": "draft",
+          "auto_publish": false,
+          "hold": true,
+          "hold_reason": "prior_118a_blocked",
+          "requires_human_review": true
+        },
+        "status": "draft",
+        "auto_publish": false
+      },
+      {
+        "id": "guide-9122f13c",
+        "classification": "new_guide_draft",
+        "grade": "P2",
+        "score": 5.0,
+        "term": "명조 지도",
+        "term_key": "명조지도",
+        "hub": "wuwa",
+        "hub_source": "input",
+        "zero_count": 2,
+        "unique_browsers": 2,
+        "unique_browsers_assumed": true,
+        "researched_rate": 0.0,
+        "merged_rows": 1,
+        "reason": "demand_threshold_met",
+        "data_status": "synthetic-sample",
+        "prior": {
+          "rank": 20,
+          "action": "new_guide",
+          "status": "proposed"
+        },
+        "target": {
+          "id": "new:guide:wuwa",
+          "kind": "new_guide",
+          "title": "명조",
+          "url": null
+        },
+        "evidence": {
+          "hub_key": "명조",
+          "remainder_tokens": [
+            "지도"
+          ]
+        },
+        "proposal": {
+          "operation": "create_draft",
+          "file": "data/guides/zero-draft-wuwa-9122f13c.json",
+          "slug_suggestion": "zero-draft-wuwa-9122f13c",
+          "title_suggestion": {
+            "ko": "명조 지도 가이드"
+          },
+          "status": "draft",
+          "auto_publish": false,
+          "hold": false,
+          "hold_reason": null,
+          "requires_human_review": true
+        },
+        "status": "draft",
+        "auto_publish": false
+      },
+      {
+        "id": "guide-2a709ec7",
+        "classification": "new_guide_draft",
+        "grade": "P2",
+        "score": 5.0,
+        "term": "증바람 신규 증강",
+        "term_key": "증바람신규증강",
+        "hub": "lol",
+        "hub_source": "input",
+        "zero_count": 2,
+        "unique_browsers": 2,
+        "unique_browsers_assumed": true,
+        "researched_rate": 0.0,
+        "merged_rows": 1,
+        "reason": "demand_threshold_met",
+        "data_status": "synthetic-sample",
+        "prior": {
+          "rank": 11,
+          "action": "reserved_guide",
+          "status": "reserved"
+        },
+        "target": {
+          "id": "new:guide:lol",
+          "kind": "new_guide",
+          "title": "리그 오브 레전드",
+          "url": null
+        },
+        "evidence": {
+          "hub_key": "증바람",
+          "remainder_tokens": [
+            "신규"
+          ]
+        },
+        "proposal": {
+          "operation": "create_draft",
+          "file": "data/guides/zero-draft-lol-2a709ec7.json",
+          "slug_suggestion": "zero-draft-lol-2a709ec7",
+          "title_suggestion": {
+            "ko": "증바람 신규 증강 가이드"
+          },
+          "status": "draft",
+          "auto_publish": false,
+          "hold": true,
+          "hold_reason": "prior_118a_reserved",
+          "requires_human_review": true
+        },
+        "status": "draft",
+        "auto_publish": false
+      }
+    ],
+    "ignore_or_out_of_scope": [
+      {
+        "id": "ign-1a372464",
+        "classification": "ignore_or_out_of_scope",
+        "grade": "P0",
+        "score": 12.5,
+        "term": "보석 건틀릿",
+        "term_key": "보석건틀릿",
+        "hub": "lol",
+        "hub_source": "input",
+        "zero_count": 5,
+        "unique_browsers": 5,
+        "unique_browsers_assumed": true,
+        "researched_rate": 0.0,
+        "merged_rows": 1,
+        "reason": "already_covered",
+        "data_status": "synthetic-sample",
+        "prior": {
+          "rank": 1,
+          "action": "index_expansion",
+          "status": "proposed"
+        },
+        "covered_by": {
+          "id": "hub:lol",
+          "kind": "hub",
+          "title": "리그 오브 레전드",
+          "url": "/lol/"
+        }
+      },
+      {
+        "id": "ign-5a7b8e14",
+        "classification": "ignore_or_out_of_scope",
+        "grade": "P0",
+        "score": 10.0,
+        "term": "10m1ntrnr",
+        "term_key": "10m1ntrnr",
+        "hub": "pokemon",
+        "hub_source": "input",
+        "zero_count": 4,
+        "unique_browsers": 4,
+        "unique_browsers_assumed": true,
+        "researched_rate": 0.0,
+        "merged_rows": 1,
+        "reason": "already_covered",
+        "data_status": "synthetic-sample",
+        "prior": {
+          "rank": 3,
+          "action": "index_expansion",
+          "status": "proposed"
+        },
+        "covered_by": {
+          "id": "hub:codes",
+          "kind": "hub",
+          "title": "리딤 코드 센터",
+          "url": "/codes/"
+        }
+      },
+      {
+        "id": "ign-edaa177f",
+        "classification": "ignore_or_out_of_scope",
+        "grade": "P0",
+        "score": 10.0,
+        "term": "명조 핫픽스",
+        "term_key": "명조핫픽스",
+        "hub": "wuwa",
+        "hub_source": "input",
+        "zero_count": 4,
+        "unique_browsers": 4,
+        "unique_browsers_assumed": true,
+        "researched_rate": 0.0,
+        "merged_rows": 1,
+        "reason": "already_covered",
+        "data_status": "synthetic-sample",
+        "prior": {
+          "rank": 2,
+          "action": "alias",
+          "status": "proposed"
+        },
+        "covered_by": {
+          "id": "hub:wuwa",
+          "kind": "hub",
+          "title": "명조",
+          "url": "/wuwa/"
+        }
+      },
+      {
+        "id": "ign-be265d44",
+        "classification": "ignore_or_out_of_scope",
+        "grade": "P0",
+        "score": 10.0,
+        "term": "포켓몬 챔피언스 쿠폰",
+        "term_key": "포켓몬챔피언스쿠폰",
+        "hub": "pokemon",
+        "hub_source": "input",
+        "zero_count": 4,
+        "unique_browsers": 4,
+        "unique_browsers_assumed": true,
+        "researched_rate": 0.0,
+        "merged_rows": 1,
+        "reason": "already_covered",
+        "data_status": "synthetic-sample",
+        "prior": {
+          "rank": 4,
+          "action": "alias",
+          "status": "proposed"
+        },
+        "covered_by": {
+          "id": "tool:codes#tab-active",
+          "kind": "tool",
+          "title": "활성 리딤 코드",
+          "url": "/codes/#tab-active"
+        }
+      },
+      {
+        "id": "ign-907708e9",
+        "classification": "ignore_or_out_of_scope",
+        "grade": "P1",
+        "score": 7.5,
+        "term": "글로벌 챌린지",
+        "term_key": "글로벌챌린지",
+        "hub": "pokemon",
+        "hub_source": "input",
+        "zero_count": 3,
+        "unique_browsers": 3,
+        "unique_browsers_assumed": true,
+        "researched_rate": 0.0,
+        "merged_rows": 1,
+        "reason": "already_covered",
+        "data_status": "synthetic-sample",
+        "prior": {
+          "rank": 5,
+          "action": "new_guide",
+          "status": "proposed"
+        },
+        "covered_by": {
+          "id": "tool:calendar#tab-list",
+          "kind": "tool",
+          "title": "일정 목록 23건",
+          "url": "/calendar/#tab-list"
+        }
+      },
+      {
+        "id": "ign-d300a883",
+        "classification": "ignore_or_out_of_scope",
+        "grade": "P1",
+        "score": 7.5,
+        "term": "명조 등급표",
+        "term_key": "명조등급표",
+        "hub": "wuwa",
+        "hub_source": "input",
+        "zero_count": 3,
+        "unique_browsers": 3,
+        "unique_browsers_assumed": true,
+        "researched_rate": 0.0,
+        "merged_rows": 1,
+        "reason": "already_covered",
+        "data_status": "synthetic-sample",
+        "prior": {
+          "rank": 8,
+          "action": "alias",
+          "status": "proposed"
+        },
+        "covered_by": {
+          "id": "tool:wuwa#tab-roster",
+          "kind": "tool",
+          "title": "공명자 도감 61명",
+          "url": "/wuwa/#tab-roster"
+        }
+      },
+      {
+        "id": "ign-774adbb4",
+        "classification": "ignore_or_out_of_scope",
+        "grade": "P1",
+        "score": 7.5,
+        "term": "명조 안나",
+        "term_key": "명조안나",
+        "hub": "wuwa",
+        "hub_source": "input",
+        "zero_count": 3,
+        "unique_browsers": 3,
+        "unique_browsers_assumed": true,
+        "researched_rate": 0.0,
+        "merged_rows": 1,
+        "reason": "already_covered",
+        "data_status": "synthetic-sample",
+        "prior": {
+          "rank": 6,
+          "action": "new_data",
+          "status": "proposed"
+        },
+        "covered_by": {
+          "id": "tool:wuwa#tab-roster",
+          "kind": "tool",
+          "title": "공명자 도감 61명",
+          "url": "/wuwa/#tab-roster"
+        }
+      },
+      {
+        "id": "ign-b40bbcf7",
+        "classification": "ignore_or_out_of_scope",
+        "grade": "P1",
+        "score": 7.5,
+        "term": "증바람 탱커",
+        "term_key": "증바람탱커",
+        "hub": "lol",
+        "hub_source": "input",
+        "zero_count": 3,
+        "unique_browsers": 3,
+        "unique_browsers_assumed": true,
+        "researched_rate": 0.0,
+        "merged_rows": 1,
+        "reason": "already_covered",
+        "data_status": "synthetic-sample",
+        "prior": {
+          "rank": 7,
+          "action": "alias",
+          "status": "proposed"
+        },
+        "covered_by": {
+          "id": "tool:lol#tab-mayhem",
+          "kind": "tool",
+          "title": "증바람 3택 비교기",
+          "url": "/lol/#tab-mayhem"
+        }
+      },
+      {
+        "id": "ign-38da7279",
+        "classification": "ignore_or_out_of_scope",
+        "grade": "P1",
+        "score": 7.5,
+        "term": "포켓몬 챔피언스 이상한 소포",
+        "term_key": "포켓몬챔피언스이상한소포",
+        "hub": "pokemon",
+        "hub_source": "input",
+        "zero_count": 3,
+        "unique_browsers": 3,
+        "unique_browsers_assumed": true,
+        "researched_rate": 0.0,
+        "merged_rows": 1,
+        "reason": "already_covered",
+        "data_status": "synthetic-sample",
+        "prior": {
+          "rank": 9,
+          "action": "alias",
+          "status": "proposed"
+        },
+        "covered_by": {
+          "id": "tool:codes#tab-active",
+          "kind": "tool",
+          "title": "활성 리딤 코드",
+          "url": "/codes/#tab-active"
+        }
+      },
+      {
+        "id": "ign-34fae132",
+        "classification": "ignore_or_out_of_scope",
+        "grade": "P2",
+        "score": 5.0,
+        "term": "되풀이",
+        "term_key": "되풀이",
+        "hub": "lol",
+        "hub_source": "input",
+        "zero_count": 2,
+        "unique_browsers": 2,
+        "unique_browsers_assumed": true,
+        "researched_rate": 0.0,
+        "merged_rows": 1,
+        "reason": "already_covered",
+        "data_status": "synthetic-sample",
+        "prior": {
+          "rank": 12,
+          "action": "index_expansion",
+          "status": "proposed"
+        },
+        "covered_by": {
+          "id": "tool:lol#tab-augments",
+          "kind": "tool",
+          "title": "증강 도감 83종",
+          "url": "/lol/#tab-augments"
+        }
+      },
+      {
+        "id": "ign-0fcb9d5a",
+        "classification": "ignore_or_out_of_scope",
+        "grade": "P2",
+        "score": 5.0,
+        "term": "레귤레이션 M-D",
+        "term_key": "레귤레이션md",
+        "hub": "pokemon",
+        "hub_source": "input",
+        "zero_count": 2,
+        "unique_browsers": 2,
+        "unique_browsers_assumed": true,
+        "researched_rate": 0.0,
+        "merged_rows": 1,
+        "reason": "already_covered",
+        "data_status": "synthetic-sample",
+        "prior": {
+          "rank": 19,
+          "action": "alias",
+          "status": "proposed"
+        },
+        "covered_by": {
+          "id": "hub:pokemon",
+          "kind": "hub",
+          "title": "포켓몬 챔피언스",
+          "url": "/pokemon/"
+        }
+      },
+      {
+        "id": "ign-5e0d9481",
+        "classification": "ignore_or_out_of_scope",
+        "grade": "P2",
+        "score": 5.0,
+        "term": "롤 증바람 공략",
+        "term_key": "롤증바람공략",
+        "hub": "lol",
+        "hub_source": "input",
+        "zero_count": 2,
+        "unique_browsers": 2,
+        "unique_browsers_assumed": true,
+        "researched_rate": 0.0,
+        "merged_rows": 1,
+        "reason": "already_covered",
+        "data_status": "synthetic-sample",
+        "prior": {
+          "rank": 15,
+          "action": "alias",
+          "status": "proposed"
+        },
+        "covered_by": {
+          "id": "hub:lol",
+          "kind": "hub",
+          "title": "리그 오브 레전드",
+          "url": "/lol/"
+        }
+      },
+      {
+        "id": "ign-328ba582",
+        "classification": "ignore_or_out_of_scope",
+        "grade": "P2",
+        "score": 5.0,
+        "term": "명조 루시엘",
+        "term_key": "명조루시엘",
+        "hub": "wuwa",
+        "hub_source": "input",
+        "zero_count": 2,
+        "unique_browsers": 2,
+        "unique_browsers_assumed": true,
+        "researched_rate": 0.0,
+        "merged_rows": 1,
+        "reason": "already_covered",
+        "data_status": "synthetic-sample",
+        "prior": {
+          "rank": 16,
+          "action": "new_data",
+          "status": "proposed"
+        },
+        "covered_by": {
+          "id": "tool:wuwa#tab-roster",
+          "kind": "tool",
+          "title": "공명자 도감 61명",
+          "url": "/wuwa/#tab-roster"
+        }
+      },
+      {
+        "id": "ign-f186d811",
+        "classification": "ignore_or_out_of_scope",
+        "grade": "P2",
+        "score": 5.0,
+        "term": "양손잡이",
+        "term_key": "양손잡이",
+        "hub": "lol",
+        "hub_source": "input",
+        "zero_count": 2,
+        "unique_browsers": 2,
+        "unique_browsers_assumed": true,
+        "researched_rate": 0.0,
+        "merged_rows": 1,
+        "reason": "already_covered",
+        "data_status": "synthetic-sample",
+        "prior": {
+          "rank": 10,
+          "action": "index_expansion",
+          "status": "proposed"
+        },
+        "covered_by": {
+          "id": "tool:lol#tab-augments",
+          "kind": "tool",
+          "title": "증강 도감 83종",
+          "url": "/lol/#tab-augments"
+        }
+      },
+      {
+        "id": "ign-495821da",
+        "classification": "ignore_or_out_of_scope",
+        "grade": "P2",
+        "score": 5.0,
+        "term": "증바람 27.1",
+        "term_key": "증바람271",
+        "hub": "lol",
+        "hub_source": "input",
+        "zero_count": 2,
+        "unique_browsers": 2,
+        "unique_browsers_assumed": true,
+        "researched_rate": 0.0,
+        "merged_rows": 1,
+        "reason": "already_covered",
+        "data_status": "synthetic-sample",
+        "prior": {
+          "rank": 13,
+          "action": "alias",
+          "status": "proposed"
+        },
+        "covered_by": {
+          "id": "tool:calendar#tab-list",
+          "kind": "tool",
+          "title": "일정 목록 23건",
+          "url": "/calendar/#tab-list"
+        }
+      },
+      {
+        "id": "ign-873b7a78",
+        "classification": "ignore_or_out_of_scope",
+        "grade": "P2",
+        "score": 5.0,
+        "term": "증바람 메이지",
+        "term_key": "증바람메이지",
+        "hub": "lol",
+        "hub_source": "input",
+        "zero_count": 2,
+        "unique_browsers": 2,
+        "unique_browsers_assumed": true,
+        "researched_rate": 0.0,
+        "merged_rows": 1,
+        "reason": "already_covered",
+        "data_status": "synthetic-sample",
+        "prior": {
+          "rank": 14,
+          "action": "alias",
+          "status": "proposed"
+        },
+        "covered_by": {
+          "id": "tool:lol#tab-mayhem",
+          "kind": "tool",
+          "title": "증바람 3택 비교기",
+          "url": "/lol/#tab-mayhem"
+        }
+      },
+      {
+        "id": "ign-71ba5a7a",
+        "classification": "ignore_or_out_of_scope",
+        "grade": "P2",
+        "score": 5.0,
+        "term": "포켓몬 챔피언스 티어표",
+        "term_key": "포켓몬챔피언스티어표",
+        "hub": "pokemon",
+        "hub_source": "input",
+        "zero_count": 2,
+        "unique_browsers": 2,
+        "unique_browsers_assumed": true,
+        "researched_rate": 0.0,
+        "merged_rows": 1,
+        "reason": "already_covered",
+        "data_status": "synthetic-sample",
+        "prior": {
+          "rank": 18,
+          "action": "alias",
+          "status": "proposed"
+        },
+        "covered_by": {
+          "id": "tool:pokemon#tab-rank",
+          "kind": "tool",
+          "title": "싱글 랭킹 TOP 10",
+          "url": "/pokemon/#tab-rank"
+        }
+      }
+    ]
+  },
+  "excluded": {
+    "dropped_invalid": 0,
+    "dropped_is_test": 0,
+    "dropped_pii": [],
+    "dropped_pii_rows": 0,
+    "excluded_single_char": [],
+    "duplicates_merged": 0
+  },
+  "guardrails": {
+    "auto_publish": false,
+    "draft_status_forced": "draft",
+    "forbidden_statuses": [
+      "published",
+      "live",
+      "released"
+    ],
+    "mutates_source_data": false,
+    "forbid_raw_pii_in_output": true,
+    "requires_human_review": true
+  },
+  "limits": [
+    "실제 라이브 0건 검색어 원문은 미수집 — 현재 결과는 data/drafts/118a-zero-result-aliases.json 의 합성 표본 top20 기반 시뮬레이션이다.",
+    "집계 입력의 unique_browsers 가 비면 zero_count 로 추정한다(unique_browsers_assumed=true 표시). 실측 집계에서는 실제 고유 브라우저 수를 넣는다.",
+    "커버리지 판정은 빌드 산출물 검색 색인이 아니라 data/apps.json·data/guides·data/tool-pages·missions 를 읽어 search.js 규칙을 근사한다. 빌드 후 실제 검색 결과와 1:1 동일함을 보장하지 않는다.",
+    "엔진은 어떤 문서도 자동 공개하지 않는다(status=draft 강제). 별칭 반영·FAQ 답변·가이드 본문은 공식 출처 확인과 사람 검토가 필요하다.",
+    "오타·동의어 판정은 결정적 문자열 규칙(편집 거리·동의어 목록)이라 문맥 의미를 판단하지 못한다. P2 이하 항목은 참고용으로만 본다."
+  ]
+}

@@ -1,0 +1,451 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://goldmir-95.github.io/data/schemas/arc-raiders-v2.schema.json",
+  "title": "NEXA 아크 레이더스(ARC Raiders) 메타데이터 v2 스키마 (128-A 초안)",
+  "description": "아크 레이더스 허브의 메타데이터(무기·ARC·맵, 확장 예정인 스킬 트리·맵 좌표/POI)를 정의하는 v2 제안 스키마. 현재 실데이터는 site/extra/arc-raiders/index.html 의 <script id=\"arc-data\" type=\"application/json\"> 블록에 있으며(weapons·arc·maps 3개 배열, data/games/arc-raiders/ 디렉터리는 없음), 이 스키마는 그 3개 배열을 그대로 검증하면서 123-A 가 지적한 3개 공백(① Dolabra 이중 모드 사거리 null ② 스킬 트리 데이터 미보유 ③ 맵 좌표/POI 구조 없음)을 명시적으로 수용한다. 확인되지 않은 스킬 수치·스탯·좌표는 절대 채우지 않으며, 값이 없으면 키를 두지 않거나 null 로 둔다.",
+  "type": "object",
+  "x-nexa": {
+    "version": "128-A",
+    "status": "draft-proposal",
+    "wired_into_build": false,
+    "current_source": "site/extra/arc-raiders/index.html#arc-data (인라인 JSON · data/games/arc-raiders/ 없음)",
+    "current_counts": {
+      "weapons": 26,
+      "arc": 26,
+      "maps": 7,
+      "skills": 0
+    },
+    "validator": "scripts/patch_pipeline_check.py",
+    "checks": {
+      "schema": "scripts/patch_pipeline_check.py 가 이 파일의 $defs 를 직접 읽어 허브 #arc-data 를 검증한다(외부 jsonschema 패키지 없이 최소 키워드만 구현).",
+      "no_fabrication": "스킬·좌표·이중 모드 사거리는 출처 URL(source_url)과 확인일(verified_at) 없이 추가하지 않는다. 확인 전에는 키를 두지 않거나 null 로 둔다.",
+      "range_null_rule": "range: null 은 mode 에 힙·ADS 이중 모드가 명시된 무기(Dolabra)에만 허용한다. 이중 모드 무기의 단일 숫자 range 는 경고(단일 수치로 접지 말 것), 이중 모드가 아닌 무기의 range: null 은 오류."
+    },
+    "gaps": [
+      {
+        "id": "GAP-ARC-1",
+        "field": "weapons[].range",
+        "item": "Dolabra",
+        "status": "open",
+        "summary": "Dolabra(산탄총, Legendary, mode '반자동(힙 / ADS 빔)')는 위키가 Range 20 m(Hipfire) | 100 m(ADS) 이중 모드라 단일 숫자로 적지 않고 range: null(화면 '— 수치 없음')을 유지한다. v2 는 range: {hip, ads, unit, source_url, verified_at} 객체 또는 null 을 허용한다.",
+        "verified_reference": {
+          "hip_m": 20,
+          "ads_m": 100,
+          "source_url": "https://arcraiders.wiki/wiki/Dolabra",
+          "verified_at": "2026-12-26",
+          "note": "123-A(2026-12-26 02:35 KST)가 위키에서 확인한 값. 이번 128-A 는 데이터를 수정하지 않으므로 허브 값은 null 그대로 둔다."
+        }
+      },
+      {
+        "id": "GAP-ARC-2",
+        "field": "skills",
+        "status": "open",
+        "summary": "스킬 트리 데이터 미보유 — #arc-data 에 skills 키가 없다. v2 $defs.skill 은 ARC Raiders 위키 Skills 표(3계열 Conditioning·Mobility·Survival)에서 확인한 노드만 id·tree·name·max_points·prereq·effect·source_url·verified_at 로 수록하도록 요구한다. 스킬 이름·수치를 추정해 채우지 않는다."
+      },
+      {
+        "id": "GAP-ARC-3",
+        "field": "maps[].poi",
+        "status": "open",
+        "summary": "맵 좌표·POI 구조 없음 — 현재 maps[] 는 n·ko·rounds·dur·img·alt·tip(선택 file)만 보유한다. v2 는 선택 필드 maps[].coordinates(정규화 0~1 좌표)와 maps[].poi[](id·name·kind·x·y·source_url·verified_at)를 정의하되, 출처 확인 전에는 두지 않는다."
+      }
+    ],
+    "source_urls": {
+      "weapons": "https://arcraiders.wiki/wiki/Weapons",
+      "skills": "https://arcraiders.wiki/wiki/Skills",
+      "patch_news": "https://arcraiders.com/news",
+      "latest_patch": "https://arcraiders.com/news/store-update-2-11-0"
+    }
+  },
+  "required": ["weapons", "arc", "maps"],
+  "additionalProperties": false,
+  "properties": {
+    "meta": {
+      "$ref": "#/$defs/meta"
+    },
+    "weapons": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/weapon"
+      }
+    },
+    "arc": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/arc_unit"
+      }
+    },
+    "maps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/map"
+      }
+    },
+    "skills": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/skill"
+      }
+    }
+  },
+  "$defs": {
+    "meta": {
+      "type": "object",
+      "description": "패치 파이프라인 메타(선택). 현재 허브는 버전·기준일을 HTML 문구('2.11.0 · 2026-12-22 기준')로만 표기하며, 같은 값이 data/patch-pipeline.json 레지스트리에 있다.",
+      "required": ["version", "checked_at", "next_patch_at", "source_url", "stale_after_days"],
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$"
+        },
+        "checked_at": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "next_patch_at": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source_url": {
+          "type": "string",
+          "pattern": "^https://"
+        },
+        "stale_after_days": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 60
+        }
+      }
+    },
+    "range_dual": {
+      "type": "object",
+      "description": "이중 모드 사거리(힙 / ADS). v2 확장 표현 — 값은 위키 등 출처에서 확인한 경우에만 적는다.",
+      "required": ["hip", "ads", "unit", "source_url", "verified_at"],
+      "additionalProperties": false,
+      "properties": {
+        "hip": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "ads": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "unit": {
+          "enum": ["m"]
+        },
+        "source_url": {
+          "type": "string",
+          "pattern": "^https?://"
+        },
+        "verified_at": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        }
+      }
+    },
+    "weapon": {
+      "type": "object",
+      "required": ["n", "cls", "ammo", "rar", "mode", "dmg", "rpm", "mag", "head", "range", "pvp", "pve", "slots", "note", "one"],
+      "additionalProperties": false,
+      "properties": {
+        "n": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cls": {
+          "enum": ["돌격소총", "전투소총", "SMG", "산탄총", "권총", "핸드캐논", "LMG", "저격소총", "특수"]
+        },
+        "ammo": {
+          "enum": ["light", "medium", "heavy", "energy", "shotgun", "launcher"]
+        },
+        "rar": {
+          "enum": ["Common", "Uncommon", "Rare", "Epic", "Legendary"]
+        },
+        "mode": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dmg": {
+          "type": "string",
+          "pattern": "^\\d"
+        },
+        "rpm": {
+          "type": "string",
+          "pattern": "^\\d"
+        },
+        "mag": {
+          "type": "string",
+          "pattern": "^\\d"
+        },
+        "head": {
+          "type": "string",
+          "pattern": "^\\d"
+        },
+        "range": {
+          "description": "단일 숫자(m) · 이중 모드면 {hip, ads, unit, source_url, verified_at} · 확인 전 또는 이중 모드 미표현이면 null. null 은 힙·ADS 이중 모드 무기(Dolabra)에만 허용.",
+          "oneOf": [
+            {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/range_dual"
+            }
+          ]
+        },
+        "range_note": {
+          "type": "string",
+          "description": "range 가 null 인 이유 설명(예: '힙 20m · ADS 100m 이중 모드 — 단일 수치 아님')."
+        },
+        "pvp": {
+          "enum": ["S", "A", "B", "C", "✗"]
+        },
+        "pve": {
+          "enum": ["S", "A", "B", "C"]
+        },
+        "slots": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1
+        },
+        "one": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "arc_unit": {
+      "type": "object",
+      "required": ["n", "k", "cat", "icon", "weak", "tip", "drop", "xp"],
+      "additionalProperties": false,
+      "properties": {
+        "n": {
+          "type": "string",
+          "minLength": 1
+        },
+        "k": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cat": {
+          "enum": ["fs", "fl", "gs", "gl", "gg"]
+        },
+        "icon": {
+          "type": "string",
+          "pattern": "^[0-9a-f]/[0-9a-f]{2}$"
+        },
+        "weak": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tip": {
+          "type": "string",
+          "minLength": 1
+        },
+        "drop": {
+          "type": "string",
+          "minLength": 1
+        },
+        "xp": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "poi": {
+      "type": "object",
+      "description": "맵 POI(확장 예정). 좌표는 0~1 정규화(x=서→동, y=북→남)이며 평면 지도 이미지 기준.",
+      "required": ["id", "name", "kind", "x", "y", "source_url", "verified_at"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": ["extraction", "loot", "puzzle", "boss", "landmark", "other"]
+        },
+        "x": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "y": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "source_url": {
+          "type": "string",
+          "pattern": "^https?://"
+        },
+        "verified_at": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        }
+      }
+    },
+    "map": {
+      "type": "object",
+      "required": ["n", "ko", "rounds", "dur", "img", "alt", "tip"],
+      "additionalProperties": false,
+      "properties": {
+        "n": {
+          "type": "string",
+          "minLength": 1
+        },
+        "file": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ko": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rounds": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "dur": {
+          "type": "string",
+          "minLength": 1
+        },
+        "img": {
+          "type": "string",
+          "pattern": "^[0-9a-f]/[0-9a-f]{2}$"
+        },
+        "alt": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tip": {
+          "type": "string",
+          "minLength": 1
+        },
+        "coordinates": {
+          "description": "맵 이미지 좌표계(확장 예정 · 현재 없음).",
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "required": ["crs", "x", "y", "source_url", "verified_at"],
+              "additionalProperties": false,
+              "properties": {
+                "crs": {
+                  "enum": ["normalized-0-1"]
+                },
+                "x": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "y": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "source_url": {
+                  "type": "string",
+                  "pattern": "^https?://"
+                },
+                "verified_at": {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                }
+              }
+            }
+          ]
+        },
+        "poi": {
+          "description": "맵 POI 목록(확장 예정 · 현재 없음).",
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/poi"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "skill": {
+      "type": "object",
+      "description": "스킬 트리 노드(확장 예정 · 현재 데이터 0건). ARC Raiders 위키 Skills 표의 3계열(Conditioning·Mobility·Survival) 노드만 출처와 함께 수록한다.",
+      "required": ["id", "tree", "name", "max_points", "prereq", "effect", "source_url", "verified_at"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$"
+        },
+        "tree": {
+          "enum": ["Conditioning", "Mobility", "Survival"]
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "max_points": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "prereq": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$"
+          }
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "effect": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_url": {
+          "type": "string",
+          "pattern": "^https?://"
+        },
+        "verified_at": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        }
+      }
+    }
+  }
+}

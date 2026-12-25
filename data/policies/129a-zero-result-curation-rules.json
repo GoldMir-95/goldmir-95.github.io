@@ -1,0 +1,226 @@
+{
+  "schema_version": "1.0.0",
+  "kind": "nexa-zero-result-curation-rules",
+  "policy_id": "129a-zero-result-curation",
+  "revision": "1.0.0",
+  "effective_date": "2026-12-26",
+  "title": "0건 검색어 TOP 20 신규 가이드·FAQ·별칭 자동 큐레이션 기준",
+  "owner": "Pickle (129-A)",
+  "status": "active",
+  "execution_mode": "draft-only",
+  "data_status": {
+    "live_zero_result_raw": "not-collected",
+    "label": "synthetic-sample",
+    "note": "실측 0건 원문 미수집 — 실제 라이브 검색 이벤트의 0건 원문은 아직 수집하지 않았다(집계 원문 미보유). 현재 돌려 볼 수 있는 표본은 data/drafts/118a-zero-result-aliases.json 의 top20 합성 표본이며, 이 엔진의 실측 결과는 합성 표본 기반 시뮬레이션이다. 라이브 집계가 준비되면 같은 스키마의 JSON/CSV 입력으로 교체한다.",
+    "synthetic_sample_path": "data/drafts/118a-zero-result-aliases.json"
+  },
+  "guardrails": {
+    "auto_publish": false,
+    "draft_status_forced": "draft",
+    "forbidden_statuses": ["published", "live", "released"],
+    "publishes_to_site": false,
+    "writes_to_index_files": false,
+    "mutates_source_data": false,
+    "read_only_sources": [
+      "data/apps.json",
+      "data/guides/*.json",
+      "data/tool-pages.json",
+      "data/game-data/silver-palace/missions.json",
+      "data/drafts/118a-zero-result-aliases.json"
+    ],
+    "forbid_raw_pii_in_output": true,
+    "requires_human_review": true,
+    "note": "엔진은 별칭·FAQ·가이드를 자동으로 data/apps.json·data/guides/*.json 에 반영하지 않는다. 산출물은 모두 status=draft 큐이며, 사람이 출처를 확인한 뒤 별도 PR 로 반영한다."
+  },
+  "input_contract": {
+    "aggregate_unit": "0건 검색어(term) 집계 1행",
+    "description": "정규화가 끝난 0건 검색어 TOP 20 집계. is_test·PII·1자 검색어는 입력에 섞여 들어와도 엔진이 먼저 걸러낸다.",
+    "required_fields": ["term", "zero_count"],
+    "optional_fields": ["unique_browsers", "researched_rate", "is_test", "hub", "game", "rank", "sample", "term_key"],
+    "field_aliases": {
+      "term": ["term", "query", "query_norm", "keyword", "search_term"],
+      "zero_count": ["zero_count", "zero_results", "empty_count", "empty", "n"],
+      "unique_browsers": ["unique_browsers", "browsers", "unique_visitors", "ub"],
+      "researched_rate": ["researched_rate", "research_rate", "researched_rate_pct"],
+      "is_test": ["is_test", "test"],
+      "hub": ["hub", "game_hub", "target_hub"],
+      "game": ["game"],
+      "rank": ["rank"],
+      "sample": ["sample"]
+    },
+    "defaults": {
+      "unique_browsers": "assume_equal_to_zero_count",
+      "researched_rate": 0.0,
+      "is_test": false
+    },
+    "normalization": {
+      "trim": true,
+      "whitespace_collapse": true,
+      "casefold": true,
+      "nfkc_probe": true,
+      "max_term_len": 80,
+      "term_key_rule": "squish(term): 소문자 + NFKC(호환 자모를 초성으로 복원) + 구두점·공백 제거",
+      "note": "scripts/search_pii_guard.py 의 normalize_term·MAX_LEN(80)·PII 패턴을 그대로 재사용한다. PII 검사는 80자 절단 전 원문 전체에 적용한다."
+    },
+    "pre_filters": {
+      "order": ["invalid", "is_test", "pii", "single_char", "duplicate_merge"],
+      "invalid": {
+        "rule": "term 이 비었거나 zero_count 가 없거나 0 이하·비숫자이면 drop",
+        "bucket": "dropped_invalid"
+      },
+      "is_test": {
+        "rule": "is_test == true 이면 drop (term 미기록)",
+        "bucket": "dropped_is_test"
+      },
+      "pii": {
+        "detector": "scripts/search_pii_guard.pii_kinds",
+        "action": "mask_and_drop",
+        "mask_template": "[PII:{kind}]",
+        "mask_multiple": "[PII:kind1+kind2]",
+        "bucket": "dropped_pii",
+        "note": "원문 term·term_key 를 어떤 출력에도 남기지 않는다. 제외 기록에는 마스킹 토큰·패턴 종류·건수만 둔다."
+      },
+      "single_char": {
+        "rule": "len(squish(term)) < 2 이면 triage 대상에서 분리",
+        "bucket": "excluded_single_char"
+      },
+      "duplicate_merge": {
+        "key": "term_key",
+        "merge": {
+          "zero_count": "sum",
+          "unique_browsers": "max",
+          "researched_rate": "weighted_mean_by_zero_count",
+          "rank": "min",
+          "hub": "first_non_empty_valid",
+          "game": "first_non_empty"
+        },
+        "bucket": "duplicates_merged"
+      }
+    }
+  },
+  "scoring": {
+    "formula": "score = zero_count * 1.0 + unique_browsers * 1.5 + researched_rate * 10.0",
+    "weights": {
+      "zero_count": 1.0,
+      "unique_browsers": 1.5,
+      "researched_rate": 10.0
+    },
+    "researched_rate_scale": "0..1 비율 (문자열 '12.5%'·'0.125' 모두 허용)",
+    "round_digits": 2,
+    "grade_order": ["P0", "P1", "P2"],
+    "grades": [
+      {"grade": "P0", "min_score": 10.0},
+      {"grade": "P1", "min_score": 6.0},
+      {"grade": "P2", "min_score": 0.0}
+    ],
+    "sort": ["grade_order asc (P0→P2)", "score desc", "term_key asc"]
+  },
+  "triage": {
+    "priority_order": ["alias_add", "faq_add", "new_guide_draft", "ignore_or_out_of_scope"],
+    "noise_gate": {
+      "max_zero_count": 1,
+      "max_unique_browsers": 1,
+      "classification": "ignore_or_out_of_scope",
+      "reason": "one_off_noise",
+      "note": "zero_count ≤ 1 이고 unique_browsers ≤ 1 인 1회성 검색은 별칭·FAQ·가이드 큐에 넣지 않는다."
+    },
+    "stages": {
+      "alias_add": {
+        "priority": 1,
+        "summary": "기존 허브/도구/가이드/도구 페이지/미션이 존재하고, 검색어가 그 검색 키의 오타·약어·초성·영문/중문·동의어 표기 불일치일 때 별칭 보강을 제안한다.",
+        "gate": "이미 어떤 타깃이 검색어 전체를 덮으면(already_covered) 제외. 남은 토큰이 주제 수정어(topic_modifier_words)를 포함하면 새 주제로 보고 별칭 제안을 막는다.",
+        "reasons": ["synonym_variant", "typo_variant", "initial_consonant", "abbreviation_variant", "language_variant", "existing_entity_variant"],
+        "target_kinds": ["tool", "tool_page", "mission", "hub"],
+        "note": "가이드 JSON 에는 aliases 필드가 없으므로 alias_add 대상에서 제외한다(가이드 관련 검색어는 FAQ·신규 가이드 큐로).",
+        "propose": {
+          "operation": "append_if_absent",
+          "files": ["data/apps.json", "data/game-data/silver-palace/missions.json"],
+          "requires_human_review": true
+        }
+      },
+      "faq_add": {
+        "priority": 2,
+        "summary": "기존 가이드·허브가 있고 질문형 검색어(방법·이유·차이·언제 등)라서 3줄 답변·FAQ 문항 추가만으로 해결 가능할 때 FAQ 초안 큐에 넣는다.",
+        "condition": "faq_intent(term) AND (hub 또는 일치하는 가이드 존재)",
+        "requires": ["faq_intent", "existing_target"],
+        "answer_status": "needs_official_source",
+        "answer_lines": [],
+        "proposal_pointers": {
+          "hub": "data/seo-related.json faq.<hub>",
+          "guide": "data/guides/<slug>.json faq[]"
+        },
+        "note": "엔진은 3줄 답변을 지어내지 않는다. 문항·대상·근거만 큐에 넣고 답변은 공식 출처 확인 후 작성한다."
+      },
+      "new_guide_draft": {
+        "priority": 3,
+        "summary": "검색 수요가 임계치 이상이고 기존 문서가 없을 때 status=draft 신규 에버그린 가이드 초안을 큐에 넣는다.",
+        "condition": "hub 식별 가능 AND hub NOT IN guide_excluded_hubs AND zero_count >= min_zero_count AND (score >= min_score OR researched_rate >= or_min_researched_rate)",
+        "demand": {
+          "min_zero_count": 2,
+          "min_score": 5.0,
+          "or_min_researched_rate": 0.1
+        },
+        "guide_excluded_hubs": ["codes", "calendar", "my", "feed"],
+        "status": "draft",
+        "auto_publish": false,
+        "hold_on_prior_statuses": ["reserved", "blocked"]
+      },
+      "ignore_or_out_of_scope": {
+        "priority": 4,
+        "summary": "PII·1회성 노이즈·무관 키워드·이미 해결된 검색어·수요 임계치 미달은 실행 큐에서 뺀다.",
+        "reasons": ["already_covered", "one_off_noise", "unrelated_keyword", "low_demand", "out_of_scope_hub"]
+      }
+    }
+  },
+  "matching": {
+    "coverage_rule": "term 의 모든 토큰이 한 타깃(허브·도구·가이드·도구 페이지·미션)의 제목·별칭·키워드 안에서 검색 가능하면 이미 해결(already_covered). site/static/js/search.js 의 tokenPlace(제목 단어·키 단어·부분 문자열)와 same 규칙으로 근사한다.",
+    "hub_detection": "허브 이름(ko/en/zh-Hant)·허브 별칭(2자 이상)과 검색어의 최장 부분 일치. 동점이면 apps.json 선언 순서. 입력의 hub 필드·118-A 초안 매핑은 보조 증거로만 쓴다.",
+    "typo": {
+      "max_edit_distance_by_len": [
+        {"max_len": 2, "limit": 0},
+        {"max_len": 5, "limit": 1},
+        {"max_len": null, "limit": 2}
+      ],
+      "min_word_len": 3
+    },
+    "topic_modifier_words": [
+      "신규", "새", "새로운", "최신", "차기", "다음", "예정", "출시", "업데이트", "리뉴얼",
+      "변경", "너프", "버프", "상향", "하향", "패치", "신캐", "신규캐릭터"
+    ],
+    "synonym_groups": [
+      {"id": "tier_list", "words": ["등급표", "티어표", "티어 리스트", "tier list", "tierlist", "梯度表"]},
+      {"id": "coupon", "words": ["쿠폰", "리딤 코드", "리딤코드", "코드", "coupon", "redeem code", "兌換碼"]},
+      {"id": "guide", "words": ["공략", "가이드", "guide", "攻略", "指南"]},
+      {"id": "hotfix", "words": ["핫픽스", "긴급 수정", "hotfix", "熱修復"]},
+      {"id": "patch_note", "words": ["패치노트", "패치 노트", "업데이트", "patch notes", "更新公告"]},
+      {"id": "augment", "words": ["증강", "증강체", "augment", "強化"]},
+      {"id": "ranking", "words": ["랭킹", "순위", "rank", "ranking", "排名"]},
+      {"id": "map", "words": ["지도", "맵", "map", "地圖"]},
+      {"id": "build", "words": ["빌드", "세팅", "템트리", "build"]},
+      {"id": "beginner", "words": ["초보", "뉴비", "입문", "beginner"]},
+      {"id": "character", "words": ["캐릭터", "공명자", "character", "resonator"]},
+      {"id": "mission", "words": ["미션", "임무", "퀘스트", "mission"]},
+      {"id": "schedule", "words": ["일정", "캘린더", "스케줄", "schedule"]},
+      {"id": "release", "words": ["출시일", "출시", "발매", "release date"]},
+      {"id": "reroll", "words": ["리세", "리세마라", "reroll"]}
+    ],
+    "faq_intent_patterns": [
+      "방법", "어떻게", "왜", "뭐", "무엇", "차이", "비교", "얼마", "언제", "시간",
+      "가능", "되나요", "할까", "조건", "순서", "이유", "하는 ?법", "사용법", "\\?", "\\bvs\\b"
+    ]
+  },
+  "weekly_routine": [
+    {"step": 1, "when": "매주 월요일 10:00 KST", "action": "지난주 0건 검색어 집계(당일 제외·is_test 제외·PII 마스킹 완료)를 JSON/CSV 로 받아 zero_result_curator.py 에 넣는다."},
+    {"step": 2, "when": "같은 날 10:10 KST", "action": "산출 JSON 의 alias_add P0/P1 을 먼저 검토해 data/apps.json·missions.json 별칭 PR 로 반영하고, 반영 뒤(search.js 재색인) 같은 검색어가 결과 1위에 오르는지 확인한다."},
+    {"step": 3, "when": "같은 날 10:30 KST", "action": "faq_add P0/P1 은 대상 허브/가이드의 공식 출처를 확인해 3줄 답변·FAQ 문항으로 작성한다. 출처가 없으면 보류 표시를 남긴다."},
+    {"step": 4, "when": "같은 날 11:00 KST", "action": "new_guide_draft 는 status=draft 로만 data/guides/ 에 초안을 만들고, 공식 출처가 확인된 항목만 별도 PR·사람 검토 뒤 공개한다. reserved/blocked 보류 항목은 해제 근거가 확인될 때까지 hold 를 유지한다."},
+    {"step": 5, "when": "매주 월요일 마무리", "action": "ignore_or_out_of_scope 사유 분포(already_covered·one_off_noise·unrelated_keyword·low_demand)를 기록해 다음 주 규칙·동의어·임계치를 조정한다. PII 마스킹 건수가 1건 이상이면 수집 경로 점검 티켓을 남긴다."}
+  ],
+  "limits": [
+    "실제 라이브 0건 검색어 원문은 미수집 — 현재 결과는 data/drafts/118a-zero-result-aliases.json 의 합성 표본 top20 기반 시뮬레이션이다.",
+    "집계 입력의 unique_browsers 가 비면 zero_count 로 추정한다(unique_browsers_assumed=true 표시). 실측 집계에서는 실제 고유 브라우저 수를 넣는다.",
+    "커버리지 판정은 빌드 산출물 검색 색인이 아니라 data/apps.json·data/guides·data/tool-pages·missions 를 읽어 search.js 규칙을 근사한다. 빌드 후 실제 검색 결과와 1:1 동일함을 보장하지 않는다.",
+    "엔진은 어떤 문서도 자동 공개하지 않는다(status=draft 강제). 별칭 반영·FAQ 답변·가이드 본문은 공식 출처 확인과 사람 검토가 필요하다.",
+    "오타·동의어 판정은 결정적 문자열 규칙(편집 거리·동의어 목록)이라 문맥 의미를 판단하지 못한다. P2 이하 항목은 참고용으로만 본다."
+  ]
+}
