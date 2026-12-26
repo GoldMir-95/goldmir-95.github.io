@@ -5,8 +5,10 @@
 - 결과 요약 카드 CSS 마커
 dist 가 없으면 산출물 검사는 SKIP (빌드 후 재실행 시 검증).
 """
-import json, pathlib, unittest
+import json, pathlib, sys, unittest
 ROOT = pathlib.Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / 'tests'))
+from dist_guard import dist_state  # noqa: E402
 
 class T(unittest.TestCase):
     def test_mapping_valid(self):
@@ -29,8 +31,8 @@ class T(unittest.TestCase):
 
     def test_dist_links(self):
         dist = ROOT/'dist'
-        if not dist.exists():
-            self.skipTest('dist 없음 — build 후 검증')
+        if dist_state(ROOT) != 'fresh':
+            self.skipTest('dist 없음/낡음 — python3 scripts/build.py --clean 후 검증')
         tools = json.loads((ROOT/'data/tool-pages.json').read_text())['tools']
         for t in tools:
             page = dist/t['hub']/t['slug']/'index.html'

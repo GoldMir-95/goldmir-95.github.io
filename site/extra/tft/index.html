@@ -987,6 +987,23 @@
   .dk-syn .syn-n,.tchips .syn-n{font-variant-numeric:tabular-nums;font-weight:900}
   .dk-syn{flex-wrap:wrap}
   .dk-syn i{width:auto;height:auto;min-height:20px;padding:2px 8px;border-radius:999px;white-space:nowrap}
+
+  /* 140-B 동결 결함: AA 대비 토큰 분리 + PC 1280 CLS 예약 공간 */
+  html[data-nxs-game="tft"]{--gold-badge-bg:#c8aa6e;--gold-badge-fg:#17122a;--subtab-active-bg:#5b2fc4;--subtab-active-fg:#ffffff}
+  html[data-theme="light"][data-nxs-game="tft"]{--gold-badge-bg:#7a5a1a;--gold-badge-fg:#ffffff}
+  html[data-nxs-game="tft"] .tft-patch-badge,html[data-nxs-game="tft"] .dk-star{background:var(--gold-badge-bg);color:var(--gold-badge-fg)}
+  html[data-nxs-game="tft"] .tft-subtabs button[aria-pressed="true"]{background:var(--subtab-active-bg);color:var(--subtab-active-fg);border-color:var(--subtab-active-bg)}
+  html[data-nxs-game="tft"] .ico{aspect-ratio:1/1;flex:none}
+  html[data-nxs-game="tft"] .dk-syn img,html[data-nxs-game="tft"] .tchips img{width:16px;height:16px;aspect-ratio:1/1;flex:none}
+  @media (min-width:1024px){
+    html[data-nxs-game="tft"] .tft-subtabs{min-height:52px}
+    html[data-nxs-game="tft"] .tft-controlbar{min-height:110px}
+    html[data-nxs-game="tft"] #deck-rows{min-height:560px}
+    html[data-nxs-game="tft"] .tft-tablecard .deck{min-height:64px}
+    html[data-nxs-game="tft"] .dk-unit{width:36px;height:36px;flex:none}
+    html[data-nxs-game="tft"] .tft-tablecard .dk-units .ico{width:36px;height:36px}
+    html[data-nxs-game="tft"] .tft-tablecard .dk-items .ico,html[data-nxs-game="tft"] .dk-slot-empty{width:30px;height:30px}
+  }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">

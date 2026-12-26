@@ -3,8 +3,10 @@
 실브라우저 없음 — CSS 오버플로 가드·산출물 마커·앵커 실재만 검증한다.
 360/390/1280 실측(가로 스크롤·잘림·겹침)은 미검증.
 """
-import pathlib, re, unittest
+import pathlib, re, sys, unittest
 ROOT = pathlib.Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / 'tests'))
+from dist_guard import dist_state  # noqa: E402
 
 class T(unittest.TestCase):
     def test_overflow_guards(self):
@@ -28,8 +30,8 @@ class T(unittest.TestCase):
 
     def test_dist_combined(self):
         dist = ROOT/'dist'
-        if not dist.exists():
-            self.skipTest('dist 없음')
+        if dist_state(ROOT) != 'fresh':
+            self.skipTest('dist 없음/낡음 — python3 scripts/build.py --clean 후 검증')
         home = (dist/'ko/index.html').read_text()
         self.assertIn('nh-jump', home)
         for aid in ('games', 'tools', 'guides'):

@@ -1,5 +1,11 @@
 # CHANGELOG — NEXA 릴리스 이력
 
+## 2026-12-26 · 최신 통합 Draft (PR #257·#258·#260·#261·#262·#264·#265·#266·#267·#268·#269·#270·#271·#272·#273·#274·#275·#276 + 147~152-B · 병합·배포 없음)
+
+- 기준 `source` `7fa6f398` 위에 18개 PR을 로컬 병합하고 로컬 `feat/147-152b`의 147~152-B 6커밋만 cherry-pick. 중복 파일 겹침은 최소(113a SQL 가드·codes CLS 양쪽 유지로 해소).
+- #266 TS 오류 수정: missions og-meta 경로, LfgBoardClient React/DOM KeyboardEvent 분리, og-meta·theme/hub 토큰·primitives를 `nextjs-app/src/lib|components`로 이관해 prototypes 밖 import 제거, overlay JSON용 `turbopack.root` 설정. `tsc --noEmit` 0 · `next build` 성공.
+- 통합 스냅샷 동기화: 허브 15(ANANTA 예약)·localStorage 87·SQL 허용 규칙·env 17개·ANANTA 이미지 시스템 태그·verify_images 출처 링크 제외. 정적 build/check 0·0, JS 전체, verify_images 0·0. `dist/**` 미커밋.
+
 ## 2026-12-26 · 140~146-B 공유 포맷·매치업·도구 URL·게이트 프로토타입 (Draft PR · 병합·배포 없음)
 
 - TFT 덱 공유 포맷 3종(한줄/상세/배치표+미리보기), 실버 구역 맵 플레이 시간대 필터(낮/황혼/심야, 게임 내 제한 아님 명시)+초반 성장 로드맵 체크리스트 탭, LoL 상대 조합 팁/매치업 1클릭 전환. 포켓몬 4배 하이라이트·TOP10 클릭 상성 자동연동 토글, ARC 로드아웃 인터랙티브(스킬트리 데이터 없음 명시), 도구 15종 결과 공유 URL 파라미터(`?s=`) 복원 통일·모바일 압축. OG 제목/설명 길이 상한, 가이드 sticky 목차 하이라이트·관련 계산기 인라인 카드, 0건 검색/임무 상세 제보 모달(전송 없음·PII 경고), 패치 배너 접이식+버전별 닫힘 유지. Next.js 껍데기·테마 토큰과 한줄팁/LFG는 KPI 게이트 전 운영 미노출 프로토타입(`prototypes/`)으로 분리. 상세 `docs/140-146b-share-matchup-gates.md`, `dist/**` 미커밋.

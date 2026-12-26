@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import re
+import sys
 import unittest
 from collections import defaultdict
 from html.parser import HTMLParser
@@ -10,6 +11,8 @@ from pathlib import Path
 from urllib.parse import urljoin, urlparse
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tests"))
+from dist_guard import dist_state  # noqa: E402
 DIST = ROOT / "dist"
 ORIGIN = "https://goldmir-95.github.io"
 
@@ -114,9 +117,9 @@ def _resolve_internal_target(page_rel: str, ref: str) -> Path | None:
 class Test124cFullCrawlSeoAudit(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.html_files = sorted(DIST.rglob("*.html"))
-        if len(cls.html_files) < 100:
+        if dist_state(ROOT) != "fresh":
             raise unittest.SkipTest("dist/ not built; run python3 scripts/build.py --clean first")
+        cls.html_files = sorted(DIST.rglob("*.html"))
         cls.parsed: dict[str, _PageInspector] = {}
         for f in cls.html_files:
             rel = f.relative_to(DIST).as_posix()

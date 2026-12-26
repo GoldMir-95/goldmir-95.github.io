@@ -1,0 +1,237 @@
+{
+  "schema_version": "1.0",
+  "game": "lol",
+  "kind": "baseline-snapshot",
+  "as_of": "2026-12-15",
+  "as_of_kst": "2026-12-15 (데이터 기준일 · hub dataChecked.date)",
+  "snapshot_date": "2026-12-26",
+  "patch": "26.24",
+  "ddragon_version": "16.24.1",
+  "source": "site/extra/lol/index.html#lol-data",
+  "provenance": {
+    "kind": "extracted-from-hub",
+    "source_file": "site/extra/lol/index.html#lol-data",
+    "source_commit": "7fa6f398cd7eceee0bdc5ee1da67885fb737236d",
+    "fields": "champs[].id·name·role·tier + tier_score(편집 티어 S+=3·S=2·A=1) + bestAug→best_augment + augScores[bestAug]→best_augment_score (원본 순서 유지)",
+    "note": "2026-12-26 source(7fa6f39)의 LoL 증바람 허브 #lol-data 24챔프를 그대로 추출한 기준선 스냅샷입니다. as_of 는 데이터 기준일(dataChecked.date 2026-12-15)이라 현재 26.24 데이터로 compute_meta_deltas.py 를 돌리면 같은 as_of 스냅샷은 건너뛰어 LoL 은 계속 baseline_required/new 로 남습니다. 패치 27.1 등 dataChecked.date 가 바뀐 새 데이터가 들어오면 이 스냅샷이 직전 기준이 되어 순위·티어 ▲/▼ 가 자동 계산됩니다. 추측 수치 없음 — 허브에 있는 필드만 옮겼고 평균 등수(avg_place)는 원본에 없어 넣지 않았습니다.",
+    "verified_at": "2026-12-26"
+  },
+  "champs": [
+    {
+      "id": "Ashe",
+      "name": "애쉬",
+      "role": "원딜",
+      "tier": "S+",
+      "tier_score": 3,
+      "best_augment": "보석 건틀릿",
+      "best_augment_score": 96
+    },
+    {
+      "id": "Ahri",
+      "name": "아리",
+      "role": "메이지",
+      "tier": "S",
+      "tier_score": 2,
+      "best_augment": "보석 건틀릿",
+      "best_augment_score": 95
+    },
+    {
+      "id": "Jinx",
+      "name": "징크스",
+      "role": "원딜",
+      "tier": "S+",
+      "tier_score": 3,
+      "best_augment": "양손잡이",
+      "best_augment_score": 98
+    },
+    {
+      "id": "Lux",
+      "name": "럭스",
+      "role": "메이지",
+      "tier": "S",
+      "tier_score": 2,
+      "best_augment": "되풀이",
+      "best_augment_score": 96
+    },
+    {
+      "id": "Lucian",
+      "name": "루시안",
+      "role": "원딜",
+      "tier": "S",
+      "tier_score": 2,
+      "best_augment": "보석 건틀릿",
+      "best_augment_score": 97
+    },
+    {
+      "id": "Malphite",
+      "name": "말파이트",
+      "role": "탱커",
+      "tier": "S",
+      "tier_score": 2,
+      "best_augment": "거인 학살자",
+      "best_augment_score": 85
+    },
+    {
+      "id": "Brand",
+      "name": "브랜드",
+      "role": "메이지",
+      "tier": "S+",
+      "tier_score": 3,
+      "best_augment": "마법 미사일",
+      "best_augment_score": 99
+    },
+    {
+      "id": "Kaisa",
+      "name": "카이사",
+      "role": "원딜",
+      "tier": "A",
+      "tier_score": 1,
+      "best_augment": "되풀이",
+      "best_augment_score": 94
+    },
+    {
+      "id": "Jayce",
+      "name": "제이스",
+      "role": "전사",
+      "tier": "A",
+      "tier_score": 1,
+      "best_augment": "보석 건틀릿",
+      "best_augment_score": 94
+    },
+    {
+      "id": "Ezreal",
+      "name": "이즈리얼",
+      "role": "원딜",
+      "tier": "A",
+      "tier_score": 1,
+      "best_augment": "되풀이",
+      "best_augment_score": 95
+    },
+    {
+      "id": "DrMundo",
+      "name": "문도 박사",
+      "role": "탱커",
+      "tier": "A",
+      "tier_score": 1,
+      "best_augment": "거인 학살자",
+      "best_augment_score": 92
+    },
+    {
+      "id": "Sona",
+      "name": "소나",
+      "role": "서포터",
+      "tier": "S",
+      "tier_score": 2,
+      "best_augment": "지옥의 전도체",
+      "best_augment_score": 96
+    },
+    {
+      "id": "MissFortune",
+      "name": "미스 포츈",
+      "role": "원딜",
+      "tier": "S+",
+      "tier_score": 3,
+      "best_augment": "보석 건틀릿",
+      "best_augment_score": 96
+    },
+    {
+      "id": "Caitlyn",
+      "name": "케이틀린",
+      "role": "원딜",
+      "tier": "S",
+      "tier_score": 2,
+      "best_augment": "보석 건틀릿",
+      "best_augment_score": 95
+    },
+    {
+      "id": "Veigar",
+      "name": "베이가",
+      "role": "메이지",
+      "tier": "S",
+      "tier_score": 2,
+      "best_augment": "보석 건틀릿",
+      "best_augment_score": 97
+    },
+    {
+      "id": "Karthus",
+      "name": "카서스",
+      "role": "메이지",
+      "tier": "S",
+      "tier_score": 2,
+      "best_augment": "지옥의 전도체",
+      "best_augment_score": 96
+    },
+    {
+      "id": "Ziggs",
+      "name": "직스",
+      "role": "메이지",
+      "tier": "S",
+      "tier_score": 2,
+      "best_augment": "보석 건틀릿",
+      "best_augment_score": 95
+    },
+    {
+      "id": "Varus",
+      "name": "바루스",
+      "role": "원딜",
+      "tier": "S",
+      "tier_score": 2,
+      "best_augment": "보석 건틀릿",
+      "best_augment_score": 94
+    },
+    {
+      "id": "Katarina",
+      "name": "카타리나",
+      "role": "암살자",
+      "tier": "A",
+      "tier_score": 1,
+      "best_augment": "지옥의 전도체",
+      "best_augment_score": 93
+    },
+    {
+      "id": "Yasuo",
+      "name": "야스오",
+      "role": "전사",
+      "tier": "A",
+      "tier_score": 1,
+      "best_augment": "양손잡이",
+      "best_augment_score": 95
+    },
+    {
+      "id": "Teemo",
+      "name": "티모",
+      "role": "메이지",
+      "tier": "S",
+      "tier_score": 2,
+      "best_augment": "마법 미사일",
+      "best_augment_score": 95
+    },
+    {
+      "id": "Seraphine",
+      "name": "세라핀",
+      "role": "서포터",
+      "tier": "S+",
+      "tier_score": 3,
+      "best_augment": "지옥의 전도체",
+      "best_augment_score": 95
+    },
+    {
+      "id": "Blitzcrank",
+      "name": "블리츠크랭크",
+      "role": "서포터",
+      "tier": "S",
+      "tier_score": 2,
+      "best_augment": "되풀이",
+      "best_augment_score": 93
+    },
+    {
+      "id": "Amumu",
+      "name": "아무무",
+      "role": "탱커",
+      "tier": "S",
+      "tier_score": 2,
+      "best_augment": "지옥의 전도체",
+      "best_augment_score": 94
+    }
+  ]
+}

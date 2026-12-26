@@ -1,0 +1,4129 @@
+{
+  "schema_version": "1.0",
+  "game": "lol",
+  "mode": "aram-mayhem",
+  "mode_ko": "증바람(아수라장)",
+  "patch": "26.24",
+  "ddragon_version": "16.24.1",
+  "data_checked": "2026-12-15",
+  "generated_at": "2026-12-26T18:35:00+09:00",
+  "status": "normalized-draft",
+  "editorial": true,
+  "source": {
+    "hub": "site/extra/lol/index.html#lol-data",
+    "guide": "data/guides/lol-aram-mayhem-augment-guide.json",
+    "delta_engine": "data/generated/meta-deltas.json (scripts/compute_meta_deltas.py)",
+    "champion_count": 24,
+    "augment_count": 83,
+    "data_checked_note": "증강 이름·등급(프리즘/골드/실버)·효과·픽률은 위 출처의 26.24 한국 서버 표기와 대조해 고쳤습니다. 챔피언 티어·증강 추천 점수·빌드(시작/코어/상황)·룬·스킬 순서·카운터(같은 24챔피언 풀 기준)·증바람 팁은 패치 26.24 기준 NEXA 편집 추천이며 실경기 승률·표본이 아닙니다. 칼바람 밸런스 보정치는 대조한 챔피언만 표시하고, 대조 전 챔피언은 칸을 숨깁니다."
+  },
+  "note": "증바람 챔피언 24명의 빌드·상황 아이템·카운터를 기존 #lol-data 에서 그대로 꺼내 AP/AD/탱 슬롯과 상대 조합(탱커 다수·포킹) 대응으로 정규화한 초안입니다. 실경기 승률·표본 수치는 원본에 없어 넣지 않았습니다. 빌드의 AP/AD/탱 분류는 라벨 키워드 → 아이템 구성 다수결(편집 분류) 순서로 매겼으며, 해당 빌드가 없으면 slot.status=\"unverified\" 로 둡니다. 패치 변동 배지는 meta-deltas.json 값(현재 LoL 은 baseline_required).",
+  "slot_defs": [
+    {
+      "id": "ap",
+      "label": "AP",
+      "desc": "주문력·스킬 피해 빌드 슬롯"
+    },
+    {
+      "id": "ad",
+      "label": "AD",
+      "desc": "공격력·공격속도·치명타 빌드 슬롯"
+    },
+    {
+      "id": "tank",
+      "label": "탱",
+      "desc": "방어·체력 위주 빌드 슬롯"
+    }
+  ],
+  "opponent_comps": {
+    "tank_heavy": {
+      "label": "탱커 다수",
+      "definition": "#lol-data 챔피언 중 role=탱커 가 다수인 상대 조합 (24명 풀 기준 탱커 3명: 말파이트·문도 박사·아무무)",
+      "members_in_pool": [
+        {
+          "id": "Malphite",
+          "name": "말파이트",
+          "tier": "S"
+        },
+        {
+          "id": "DrMundo",
+          "name": "문도 박사",
+          "tier": "A"
+        },
+        {
+          "id": "Amumu",
+          "name": "아무무",
+          "tier": "S"
+        }
+      ],
+      "general_tip": "상대에 큰 탱커가 둘 이상이면 거인 학살자",
+      "general_tip_source": "data/guides/lol-aram-mayhem-augment-guide.json → sections[how-to-choose] 3단계",
+      "counter_rule": "챔피언 situational 의 '상대 탱커가 많을 때'(AD) · '마법 저항이 높을 때'(AP) 항목을 원문 그대로 사용",
+      "champions_with_data": 19,
+      "champions_without_data": 5,
+      "status": "partial"
+    },
+    "poke": {
+      "label": "포킹 조합",
+      "definition": "lol-data 빌드 라벨에 '포킹' 이 있는 챔피언을 포킹 조합원으로 정의(NEXA 편집 규칙)",
+      "members_in_pool": [
+        {
+          "id": "Ashe",
+          "name": "애쉬",
+          "label": "보석 건틀릿 · 치명 W 포킹",
+          "build_key": "jewel"
+        },
+        {
+          "id": "Jayce",
+          "name": "제이스",
+          "label": "방관 포킹",
+          "build_key": "base"
+        },
+        {
+          "id": "Caitlyn",
+          "name": "케이틀린",
+          "label": "가속/지옥의 전도체 · Q 포킹",
+          "build_key": "haste"
+        },
+        {
+          "id": "Ziggs",
+          "name": "직스",
+          "label": "기본 정석 · 루덴 포킹",
+          "build_key": "base"
+        },
+        {
+          "id": "Varus",
+          "name": "바루스",
+          "label": "기본 정석 · 방관 포킹",
+          "build_key": "base"
+        },
+        {
+          "id": "Seraphine",
+          "name": "세라핀",
+          "label": "기본 정석 · AP 포킹",
+          "build_key": "base"
+        }
+      ],
+      "general_tip": "긴 사거리 스킬이 강하면 쿨감·마나 위주로, 맞히고 빠지는 운영이 기본입니다.",
+      "general_tip_source": "site/extra/lol/index.html → 카드 \"추천 빌드 방향\" 포킹형 (인라인 HTML 문구)",
+      "counter_rule": "counters.hard ∩ 포킹 조합원 + situational '주문 보호막이 필요할 때' · '마법 폭딜이 셀 때' 항목을 원문 그대로 사용",
+      "champions_with_data": 12,
+      "champions_without_data": 12,
+      "status": "partial"
+    }
+  },
+  "champions": [
+    {
+      "id": "Ashe",
+      "name": "애쉬",
+      "role": "원딜",
+      "tier": "S+",
+      "tier_score": 3,
+      "best_augment": "보석 건틀릿",
+      "best_augment_score": 96,
+      "builds": {
+        "base": {
+          "build_key": "base",
+          "label": "기본 정석 · 공격 속도/치명타",
+          "items": [
+            {
+              "name": "크라켄 학살자",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6672.png"
+            },
+            {
+              "name": "유령 무희",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3046.png"
+            },
+            {
+              "name": "무한의 대검",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3031.png"
+            }
+          ],
+          "class": "ad",
+          "class_basis": "label-keyword:치명"
+        },
+        "jewel": {
+          "build_key": "jewel",
+          "label": "보석 건틀릿 · 치명 W 포킹",
+          "items": [
+            {
+              "name": "무라마나",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3042.png"
+            },
+            {
+              "name": "징수의 총",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6676.png"
+            },
+            {
+              "name": "무한의 대검",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3031.png"
+            }
+          ],
+          "class": "ad",
+          "class_basis": "label-keyword:치명"
+        },
+        "haste": {
+          "build_key": "haste",
+          "label": "가속/지옥의 전도체 · 무한 W",
+          "items": [
+            {
+              "name": "제국의 명령",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/4005.png"
+            },
+            {
+              "name": "악의",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3118.png"
+            },
+            {
+              "name": "리안드리의 고통",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6653.png"
+            }
+          ],
+          "class": "ap",
+          "class_basis": "item-class-majority:ap 3/3"
+        }
+      },
+      "slots": {
+        "ap": {
+          "build_key": "haste",
+          "status": "verified",
+          "mixed": false
+        },
+        "ad": {
+          "build_key": "base",
+          "status": "verified",
+          "mixed": false
+        },
+        "tank": {
+          "build_key": null,
+          "status": "unverified",
+          "mixed": false,
+          "note": "#lol-data 빌드 3개(base·jewel·haste)에 탱 빌드가 없음"
+        }
+      },
+      "vs_comp": {
+        "tank_heavy": {
+          "status": "verified",
+          "when": [
+            "상대 탱커가 많을 때"
+          ],
+          "items": [
+            {
+              "name": "도미닉 경의 인사",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3036.png",
+              "when": "상대 탱커가 많을 때"
+            }
+          ],
+          "tip": "상대 탱커가 많을 때 → 도미닉 경의 인사",
+          "source": "#lol-data champs[Ashe].situational"
+        },
+        "poke": {
+          "status": "unverified",
+          "hard_counters_among_poke": [],
+          "anti_magic_items": [],
+          "tip": null,
+          "note": "포킹 챔피언 하드 카운터·마법 대응 상황 아이템 데이터 없음"
+        }
+      },
+      "counters": {
+        "hard": [
+          {
+            "id": "Malphite",
+            "name": "말파이트",
+            "why": "궁극기 진입을 평타 사거리로 막기 어렵습니다."
+          },
+          {
+            "id": "Brand",
+            "name": "브랜드",
+            "why": "광역 도트에 뭉친 아군과 함께 녹기 쉽습니다."
+          },
+          {
+            "id": "Lux",
+            "name": "럭스",
+            "why": "빛의 속박에 걸리면 후속 광역 딜을 그대로 받습니다."
+          }
+        ],
+        "easy": [
+          {
+            "id": "DrMundo",
+            "name": "문도 박사",
+            "why": "둔화와 카이팅으로 접근을 계속 끊을 수 있습니다."
+          },
+          {
+            "id": "Sona",
+            "name": "소나",
+            "why": "사거리 우위로 힐이 닿기 전에 견제할 수 있습니다."
+          },
+          {
+            "id": "Jayce",
+            "name": "제이스",
+            "why": "궁극기 선공으로 포킹 각을 끊을 수 있습니다."
+          }
+        ]
+      },
+      "patch_badge": {
+        "trend": "new",
+        "delta_place": null,
+        "delta_rank": null,
+        "baseline_required": true,
+        "derived_rank": 3,
+        "patch": "26.24"
+      }
+    },
+    {
+      "id": "Ahri",
+      "name": "아리",
+      "role": "메이지",
+      "tier": "S",
+      "tier_score": 2,
+      "best_augment": "보석 건틀릿",
+      "best_augment_score": 95,
+      "builds": {
+        "base": {
+          "build_key": "base",
+          "label": "기본 정석 · 악의 폭딜",
+          "items": [
+            {
+              "name": "악의",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3118.png"
+            },
+            {
+              "name": "그림자불꽃",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/4645.png"
+            },
+            {
+              "name": "라바돈의 죽음모자",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3089.png"
+            }
+          ],
+          "class": "ap",
+          "class_basis": "item-class-majority:ap 3/3"
+        },
+        "jewel": {
+          "build_key": "jewel",
+          "label": "보석 건틀릿",
+          "items": [
+            {
+              "name": "악의",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3118.png"
+            },
+            {
+              "name": "그림자불꽃",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/4645.png"
+            },
+            {
+              "name": "무한의 대검",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3031.png"
+            }
+          ],
+          "class": "ap",
+          "class_basis": "item-class-majority:ap 2/3"
+        },
+        "haste": {
+          "build_key": "haste",
+          "label": "가속/지옥의 전도체",
+          "items": [
+            {
+              "name": "어둠불꽃 횃불",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/2503.png"
+            },
+            {
+              "name": "우주의 추진력",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/4629.png"
+            },
+            {
+              "name": "리안드리의 고통",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6653.png"
+            }
+          ],
+          "class": "ap",
+          "class_basis": "item-class-majority:ap 3/3"
+        }
+      },
+      "slots": {
+        "ap": {
+          "build_key": "base",
+          "status": "verified",
+          "mixed": false
+        },
+        "ad": {
+          "build_key": null,
+          "status": "unverified",
+          "mixed": false,
+          "note": "#lol-data 빌드 3개(base·jewel·haste)에 AD 빌드가 없음"
+        },
+        "tank": {
+          "build_key": null,
+          "status": "unverified",
+          "mixed": false,
+          "note": "#lol-data 빌드 3개(base·jewel·haste)에 탱 빌드가 없음"
+        }
+      },
+      "vs_comp": {
+        "tank_heavy": {
+          "status": "verified",
+          "when": [
+            "마법 저항이 높을 때"
+          ],
+          "items": [
+            {
+              "name": "공허의 지팡이",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3135.png",
+              "when": "마법 저항이 높을 때"
+            }
+          ],
+          "tip": "마법 저항이 높을 때 → 공허의 지팡이",
+          "source": "#lol-data champs[Ahri].situational"
+        },
+        "poke": {
+          "status": "verified",
+          "hard_counters_among_poke": [
+            {
+              "id": "Ashe",
+              "name": "애쉬",
+              "why": "수정화살 선공에 이동기가 묶입니다."
+            }
+          ],
+          "anti_magic_items": [],
+          "tip": "포킹 조합 하드 카운터: 애쉬 — 수정화살 선공에 이동기가 묶입니다.",
+          "source": "#lol-data champs[Ahri].counters.hard · situational"
+        }
+      },
+      "counters": {
+        "hard": [
+          {
+            "id": "Malphite",
+            "name": "말파이트",
+            "why": "단단한 몸과 궁극기 진입에 폭딜이 막힙니다."
+          },
+          {
+            "id": "Sona",
+            "name": "소나",
+            "why": "회복·보호막이 암살 각을 지웁니다."
+          },
+          {
+            "id": "Ashe",
+            "name": "애쉬",
+            "why": "수정화살 선공에 이동기가 묶입니다."
+          }
+        ],
+        "easy": [
+          {
+            "id": "Brand",
+            "name": "브랜드",
+            "why": "궁극기 기동으로 스킬샷을 피하며 파고들 수 있습니다."
+          },
+          {
+            "id": "Jinx",
+            "name": "징크스",
+            "why": "이동기가 없어 매혹 각을 만들기 쉽습니다."
+          },
+          {
+            "id": "Ezreal",
+            "name": "이즈리얼",
+            "why": "매혹 한 번이면 비전 이동 후에도 추격이 됩니다."
+          }
+        ]
+      },
+      "patch_badge": {
+        "trend": "new",
+        "delta_place": null,
+        "delta_rank": null,
+        "baseline_required": true,
+        "derived_rank": 11,
+        "patch": "26.24"
+      }
+    },
+    {
+      "id": "Jinx",
+      "name": "징크스",
+      "role": "원딜",
+      "tier": "S+",
+      "tier_score": 3,
+      "best_augment": "양손잡이",
+      "best_augment_score": 98,
+      "builds": {
+        "base": {
+          "build_key": "base",
+          "label": "기본 정석 · 치명타",
+          "items": [
+            {
+              "name": "윤 탈 야생화살",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3032.png"
+            },
+            {
+              "name": "루난의 허리케인",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3085.png"
+            },
+            {
+              "name": "무한의 대검",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3031.png"
+            }
+          ],
+          "class": "ad",
+          "class_basis": "label-keyword:치명"
+        },
+        "jewel": {
+          "build_key": "jewel",
+          "label": "보석 건틀릿 · 궁극기 폭딜",
+          "items": [
+            {
+              "name": "기회",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6701.png"
+            },
+            {
+              "name": "징수의 총",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6676.png"
+            },
+            {
+              "name": "무한의 대검",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3031.png"
+            }
+          ],
+          "class": "ad",
+          "class_basis": "item-class-majority:ad 3/3"
+        },
+        "haste": {
+          "build_key": "haste",
+          "label": "가속/지옥의 전도체",
+          "items": [
+            {
+              "name": "정수 약탈자",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3508.png"
+            },
+            {
+              "name": "나보리 명멸검",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6675.png"
+            },
+            {
+              "name": "도미닉 경의 인사",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3036.png"
+            }
+          ],
+          "class": "ad",
+          "class_basis": "item-class-majority:ad 3/3"
+        }
+      },
+      "slots": {
+        "ap": {
+          "build_key": null,
+          "status": "unverified",
+          "mixed": false,
+          "note": "#lol-data 빌드 3개(base·jewel·haste)에 AP 빌드가 없음"
+        },
+        "ad": {
+          "build_key": "base",
+          "status": "verified",
+          "mixed": false
+        },
+        "tank": {
+          "build_key": null,
+          "status": "unverified",
+          "mixed": false,
+          "note": "#lol-data 빌드 3개(base·jewel·haste)에 탱 빌드가 없음"
+        }
+      },
+      "vs_comp": {
+        "tank_heavy": {
+          "status": "verified",
+          "when": [
+            "상대 탱커가 많을 때"
+          ],
+          "items": [
+            {
+              "name": "도미닉 경의 인사",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3036.png",
+              "when": "상대 탱커가 많을 때"
+            }
+          ],
+          "tip": "상대 탱커가 많을 때 → 도미닉 경의 인사",
+          "source": "#lol-data champs[Jinx].situational"
+        },
+        "poke": {
+          "status": "unverified",
+          "hard_counters_among_poke": [],
+          "anti_magic_items": [],
+          "tip": null,
+          "note": "포킹 챔피언 하드 카운터·마법 대응 상황 아이템 데이터 없음"
+        }
+      },
+      "counters": {
+        "hard": [
+          {
+            "id": "Malphite",
+            "name": "말파이트",
+            "why": "궁극기 한 번에 포지션이 무너집니다."
+          },
+          {
+            "id": "Ahri",
+            "name": "아리",
+            "why": "매혹과 기동으로 후방까지 파고듭니다."
+          },
+          {
+            "id": "Brand",
+            "name": "브랜드",
+            "why": "광역 도트가 뭉친 진형 전체를 태웁니다."
+          }
+        ],
+        "easy": [
+          {
+            "id": "DrMundo",
+            "name": "문도 박사",
+            "why": "사거리 밖에서 체력을 깎으며 카이팅할 수 있습니다."
+          },
+          {
+            "id": "Sona",
+            "name": "소나",
+            "why": "사거리 우위로 먼저 견제할 수 있습니다."
+          },
+          {
+            "id": "Jayce",
+            "name": "제이스",
+            "why": "후반 지속 딜에서 포킹을 압도합니다."
+          }
+        ]
+      },
+      "patch_badge": {
+        "trend": "new",
+        "delta_place": null,
+        "delta_rank": null,
+        "baseline_required": true,
+        "derived_rank": 2,
+        "patch": "26.24"
+      }
+    },
+    {
+      "id": "Lux",
+      "name": "럭스",
+      "role": "메이지",
+      "tier": "S",
+      "tier_score": 2,
+      "best_augment": "되풀이",
+      "best_augment_score": 96,
+      "builds": {
+        "base": {
+          "build_key": "base",
+          "label": "기본 정석 · 루덴",
+          "items": [
+            {
+              "name": "루덴의 동반자",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6655.png"
+            },
+            {
+              "name": "폭풍 쇄도",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/4646.png"
+            },
+            {
+              "name": "라바돈의 죽음모자",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3089.png"
+            }
+          ],
+          "class": "ap",
+          "class_basis": "item-class-majority:ap 3/3"
+        },
+        "jewel": {
+          "build_key": "jewel",
+          "label": "보석 건틀릿 · R 치명타",
+          "items": [
+            {
+              "name": "루덴의 동반자",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6655.png"
+            },
+            {
+              "name": "그림자불꽃",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/4645.png"
+            },
+            {
+              "name": "무한의 대검",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3031.png"
+            }
+          ],
+          "class": "ad",
+          "class_basis": "label-keyword:치명"
+        },
+        "haste": {
+          "build_key": "haste",
+          "label": "가속/지옥의 전도체",
+          "items": [
+            {
+              "name": "악의",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3118.png"
+            },
+            {
+              "name": "지평선의 초점",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/4628.png"
+            },
+            {
+              "name": "우주의 추진력",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/4629.png"
+            }
+          ],
+          "class": "ap",
+          "class_basis": "item-class-majority:ap 3/3"
+        }
+      },
+      "slots": {
+        "ap": {
+          "build_key": "base",
+          "status": "verified",
+          "mixed": false
+        },
+        "ad": {
+          "build_key": "jewel",
+          "status": "verified",
+          "mixed": false
+        },
+        "tank": {
+          "build_key": null,
+          "status": "unverified",
+          "mixed": false,
+          "note": "#lol-data 빌드 3개(base·jewel·haste)에 탱 빌드가 없음"
+        }
+      },
+      "vs_comp": {
+        "tank_heavy": {
+          "status": "verified",
+          "when": [
+            "마법 저항이 높을 때"
+          ],
+          "items": [
+            {
+              "name": "공허의 지팡이",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3135.png",
+              "when": "마법 저항이 높을 때"
+            }
+          ],
+          "tip": "마법 저항이 높을 때 → 공허의 지팡이",
+          "source": "#lol-data champs[Lux].situational"
+        },
+        "poke": {
+          "status": "verified",
+          "hard_counters_among_poke": [],
+          "anti_magic_items": [
+            {
+              "name": "밴시의 장막",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3102.png",
+              "when": "주문 보호막이 필요할 때"
+            }
+          ],
+          "tip": "마법 대비: 주문 보호막이 필요할 때 → 밴시의 장막",
+          "source": "#lol-data champs[Lux].counters.hard · situational"
+        }
+      },
+      "counters": {
+        "hard": [
+          {
+            "id": "Ahri",
+            "name": "아리",
+            "why": "기동으로 스킬샷을 피하며 파고듭니다."
+          },
+          {
+            "id": "Ezreal",
+            "name": "이즈리얼",
+            "why": "비전 이동으로 속박을 쉽게 흘립니다."
+          },
+          {
+            "id": "Lucian",
+            "name": "루시안",
+            "why": "대시로 스킬을 피하고 근접 딜을 넣습니다."
+          }
+        ],
+        "easy": [
+          {
+            "id": "Ashe",
+            "name": "애쉬",
+            "why": "사거리 우위와 속박으로 먼저 묶을 수 있습니다."
+          },
+          {
+            "id": "Sona",
+            "name": "소나",
+            "why": "뭉친 진형에 광역 스킬이 잘 들어갑니다."
+          },
+          {
+            "id": "Brand",
+            "name": "브랜드",
+            "why": "사거리에서 먼저 견제해 진입을 막습니다."
+          }
+        ]
+      },
+      "patch_badge": {
+        "trend": "new",
+        "delta_place": null,
+        "delta_rank": null,
+        "baseline_required": true,
+        "derived_rank": 8,
+        "patch": "26.24"
+      }
+    },
+    {
+      "id": "Lucian",
+      "name": "루시안",
+      "role": "원딜",
+      "tier": "S",
+      "tier_score": 2,
+      "best_augment": "보석 건틀릿",
+      "best_augment_score": 97,
+      "builds": {
+        "base": {
+          "build_key": "base",
+          "label": "기본 정석",
+          "items": [
+            {
+              "name": "정수 약탈자",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3508.png"
+            },
+            {
+              "name": "나보리 명멸검",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6675.png"
+            },
+            {
+              "name": "무한의 대검",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3031.png"
+            }
+          ],
+          "class": "ad",
+          "class_basis": "item-class-majority:ad 3/3"
+        },
+        "jewel": {
+          "build_key": "jewel",
+          "label": "보석 건틀릿 · 궁극기 원콤",
+          "items": [
+            {
+              "name": "징수의 총",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6676.png"
+            },
+            {
+              "name": "무한의 대검",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3031.png"
+            },
+            {
+              "name": "세릴다의 원한",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6694.png"
+            }
+          ],
+          "class": "ad",
+          "class_basis": "item-class-majority:ad 3/3"
+        },
+        "haste": {
+          "build_key": "haste",
+          "label": "가속/지옥의 전도체",
+          "items": [
+            {
+              "name": "쇼진의 창",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3161.png"
+            },
+            {
+              "name": "칠흑의 양날 도끼",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3071.png"
+            },
+            {
+              "name": "정수 약탈자",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3508.png"
+            }
+          ],
+          "class": "ad",
+          "class_basis": "item-class-majority:ad 3/3"
+        }
+      },
+      "slots": {
+        "ap": {
+          "build_key": null,
+          "status": "unverified",
+          "mixed": false,
+          "note": "#lol-data 빌드 3개(base·jewel·haste)에 AP 빌드가 없음"
+        },
+        "ad": {
+          "build_key": "base",
+          "status": "verified",
+          "mixed": false
+        },
+        "tank": {
+          "build_key": null,
+          "status": "unverified",
+          "mixed": false,
+          "note": "#lol-data 빌드 3개(base·jewel·haste)에 탱 빌드가 없음"
+        }
+      },
+      "vs_comp": {
+        "tank_heavy": {
+          "status": "verified",
+          "when": [
+            "상대 탱커가 많을 때"
+          ],
+          "items": [
+            {
+              "name": "칠흑의 양날 도끼",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3071.png",
+              "when": "상대 탱커가 많을 때"
+            }
+          ],
+          "tip": "상대 탱커가 많을 때 → 칠흑의 양날 도끼",
+          "source": "#lol-data champs[Lucian].situational"
+        },
+        "poke": {
+          "status": "verified",
+          "hard_counters_among_poke": [
+            {
+              "id": "Ashe",
+              "name": "애쉬",
+              "why": "둔화와 사거리 우위에 접근이 끊깁니다."
+            }
+          ],
+          "anti_magic_items": [
+            {
+              "name": "맬모셔스의 아귀",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3156.png",
+              "when": "마법 폭딜이 셀 때"
+            }
+          ],
+          "tip": "포킹 조합 하드 카운터: 애쉬 — 둔화와 사거리 우위에 접근이 끊깁니다. · 마법 대비: 마법 폭딜이 셀 때 → 맬모셔스의 아귀",
+          "source": "#lol-data champs[Lucian].counters.hard · situational"
+        }
+      },
+      "counters": {
+        "hard": [
+          {
+            "id": "Ashe",
+            "name": "애쉬",
+            "why": "둔화와 사거리 우위에 접근이 끊깁니다."
+          },
+          {
+            "id": "Lux",
+            "name": "럭스",
+            "why": "빛의 속박에 대시가 묶입니다."
+          },
+          {
+            "id": "Malphite",
+            "name": "말파이트",
+            "why": "방어력과 궁극기에 폭딜이 막힙니다."
+          }
+        ],
+        "easy": [
+          {
+            "id": "Jinx",
+            "name": "징크스",
+            "why": "초반 폭딜로 성장 전에 압박할 수 있습니다."
+          },
+          {
+            "id": "Sona",
+            "name": "소나",
+            "why": "대시 진입으로 힐이 닿기 전에 끊을 수 있습니다."
+          },
+          {
+            "id": "Ezreal",
+            "name": "이즈리얼",
+            "why": "근접 폭딜 교환에서 우위입니다."
+          }
+        ]
+      },
+      "patch_badge": {
+        "trend": "new",
+        "delta_place": null,
+        "delta_rank": null,
+        "baseline_required": true,
+        "derived_rank": 6,
+        "patch": "26.24"
+      }
+    },
+    {
+      "id": "Malphite",
+      "name": "말파이트",
+      "role": "탱커",
+      "tier": "S",
+      "tier_score": 2,
+      "best_augment": "거인 학살자",
+      "best_augment_score": 85,
+      "builds": {
+        "base": {
+          "build_key": "base",
+          "label": "기본 정석 · 방어 탱",
+          "items": [
+            {
+              "name": "태양불꽃 방패",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3068.png"
+            },
+            {
+              "name": "얼어붙은 건틀릿",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6662.png"
+            },
+            {
+              "name": "가시 갑옷",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3075.png"
+            }
+          ],
+          "class": "tank",
+          "class_basis": "label-keyword:탱"
+        },
+        "jewel": {
+          "build_key": "jewel",
+          "label": "보석 건틀릿 · AP 핵궁",
+          "items": [
+            {
+              "name": "악의",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3118.png"
+            },
+            {
+              "name": "폭풍 쇄도",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/4646.png"
+            },
+            {
+              "name": "라바돈의 죽음모자",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3089.png"
+            }
+          ],
+          "class": "ap",
+          "class_basis": "label-keyword:AP"
+        },
+        "haste": {
+          "build_key": "haste",
+          "label": "가속/지옥의 전도체",
+          "items": [
+            {
+              "name": "강철심장",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3084.png"
+            },
+            {
+              "name": "끝없는 절망",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/2502.png"
+            },
+            {
+              "name": "정령의 형상",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3065.png"
+            }
+          ],
+          "class": "tank",
+          "class_basis": "item-class-majority:tank 3/3"
+        }
+      },
+      "slots": {
+        "ap": {
+          "build_key": "jewel",
+          "status": "verified",
+          "mixed": false
+        },
+        "ad": {
+          "build_key": null,
+          "status": "unverified",
+          "mixed": false,
+          "note": "#lol-data 빌드 3개(base·jewel·haste)에 AD 빌드가 없음"
+        },
+        "tank": {
+          "build_key": "base",
+          "status": "verified",
+          "mixed": false
+        }
+      },
+      "vs_comp": {
+        "tank_heavy": {
+          "status": "unverified",
+          "when": [],
+          "items": [],
+          "tip": null,
+          "note": "상대 탱커·마법 저항 대응 상황 아이템이 #lol-data situational 에 없음"
+        },
+        "poke": {
+          "status": "unverified",
+          "hard_counters_among_poke": [],
+          "anti_magic_items": [],
+          "tip": null,
+          "note": "포킹 챔피언 하드 카운터·마법 대응 상황 아이템 데이터 없음"
+        }
+      },
+      "counters": {
+        "hard": [
+          {
+            "id": "Brand",
+            "name": "브랜드",
+            "why": "체력 비례 도트에 탱킹이 녹습니다."
+          },
+          {
+            "id": "Kaisa",
+            "name": "카이사",
+            "why": "체력 비례 딜과 기동으로 카이팅당합니다."
+          },
+          {
+            "id": "Ezreal",
+            "name": "이즈리얼",
+            "why": "포킹과 비전 이동에 진입 각이 막힙니다."
+          }
+        ],
+        "easy": [
+          {
+            "id": "Jinx",
+            "name": "징크스",
+            "why": "이동기 없는 후방을 궁극기로 묶을 수 있습니다."
+          },
+          {
+            "id": "Ashe",
+            "name": "애쉬",
+            "why": "궁극기 진입으로 사거리 우위를 지웁니다."
+          },
+          {
+            "id": "Lucian",
+            "name": "루시안",
+            "why": "방어력으로 폭딜을 받아내며 역진입합니다."
+          }
+        ]
+      },
+      "patch_badge": {
+        "trend": "new",
+        "delta_place": null,
+        "delta_rank": null,
+        "baseline_required": true,
+        "derived_rank": 18,
+        "patch": "26.24"
+      }
+    },
+    {
+      "id": "Brand",
+      "name": "브랜드",
+      "role": "메이지",
+      "tier": "S+",
+      "tier_score": 3,
+      "best_augment": "마법 미사일",
+      "best_augment_score": 99,
+      "builds": {
+        "base": {
+          "build_key": "base",
+          "label": "기본 정석 · 도트 화상",
+          "items": [
+            {
+              "name": "어둠불꽃 횃불",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/2503.png"
+            },
+            {
+              "name": "리안드리의 고통",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6653.png"
+            },
+            {
+              "name": "라일라이의 수정홀",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3116.png"
+            }
+          ],
+          "class": "ap",
+          "class_basis": "item-class-majority:ap 3/3"
+        },
+        "jewel": {
+          "build_key": "jewel",
+          "label": "보석 건틀릿",
+          "items": [
+            {
+              "name": "어둠불꽃 횃불",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/2503.png"
+            },
+            {
+              "name": "그림자불꽃",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/4645.png"
+            },
+            {
+              "name": "무한의 대검",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3031.png"
+            }
+          ],
+          "class": "ap",
+          "class_basis": "item-class-majority:ap 2/3"
+        },
+        "haste": {
+          "build_key": "haste",
+          "label": "가속/지옥의 전도체",
+          "items": [
+            {
+              "name": "어둠불꽃 횃불",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/2503.png"
+            },
+            {
+              "name": "리안드리의 고통",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6653.png"
+            },
+            {
+              "name": "우주의 추진력",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/4629.png"
+            }
+          ],
+          "class": "ap",
+          "class_basis": "item-class-majority:ap 3/3"
+        }
+      },
+      "slots": {
+        "ap": {
+          "build_key": "base",
+          "status": "verified",
+          "mixed": false
+        },
+        "ad": {
+          "build_key": null,
+          "status": "unverified",
+          "mixed": false,
+          "note": "#lol-data 빌드 3개(base·jewel·haste)에 AD 빌드가 없음"
+        },
+        "tank": {
+          "build_key": null,
+          "status": "unverified",
+          "mixed": false,
+          "note": "#lol-data 빌드 3개(base·jewel·haste)에 탱 빌드가 없음"
+        }
+      },
+      "vs_comp": {
+        "tank_heavy": {
+          "status": "verified",
+          "when": [
+            "마법 저항이 높을 때"
+          ],
+          "items": [
+            {
+              "name": "공허의 지팡이",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3135.png",
+              "when": "마법 저항이 높을 때"
+            }
+          ],
+          "tip": "마법 저항이 높을 때 → 공허의 지팡이",
+          "source": "#lol-data champs[Brand].situational"
+        },
+        "poke": {
+          "status": "unverified",
+          "hard_counters_among_poke": [],
+          "anti_magic_items": [],
+          "tip": null,
+          "note": "포킹 챔피언 하드 카운터·마법 대응 상황 아이템 데이터 없음"
+        }
+      },
+      "counters": {
+        "hard": [
+          {
+            "id": "Lux",
+            "name": "럭스",
+            "why": "사거리 우위와 속박에 먼저 묶입니다."
+          },
+          {
+            "id": "Ahri",
+            "name": "아리",
+            "why": "기동으로 스킬샷을 피하며 파고듭니다."
+          },
+          {
+            "id": "Ezreal",
+            "name": "이즈리얼",
+            "why": "비전 이동으로 핵심 스킬을 흘립니다."
+          }
+        ],
+        "easy": [
+          {
+            "id": "DrMundo",
+            "name": "문도 박사",
+            "why": "체력 비례 도트가 높은 체력을 녹입니다."
+          },
+          {
+            "id": "Malphite",
+            "name": "말파이트",
+            "why": "탱커를 상대로 도트 효율이 높습니다."
+          },
+          {
+            "id": "Sona",
+            "name": "소나",
+            "why": "뭉친 진형에 광역 도트가 번집니다."
+          }
+        ]
+      },
+      "patch_badge": {
+        "trend": "new",
+        "delta_place": null,
+        "delta_rank": null,
+        "baseline_required": true,
+        "derived_rank": 1,
+        "patch": "26.24"
+      }
+    },
+    {
+      "id": "Kaisa",
+      "name": "카이사",
+      "role": "원딜",
+      "tier": "A",
+      "tier_score": 1,
+      "best_augment": "되풀이",
+      "best_augment_score": 94,
+      "builds": {
+        "base": {
+          "build_key": "base",
+          "label": "하이브리드",
+          "items": [
+            {
+              "name": "스태틱의 단검",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3087.png"
+            },
+            {
+              "name": "구인수의 격노검",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3124.png"
+            },
+            {
+              "name": "내셔의 이빨",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3115.png"
+            }
+          ],
+          "class": "hybrid",
+          "class_basis": "label-keyword:하이브리드"
+        },
+        "jewel": {
+          "build_key": "jewel",
+          "label": "보석 건틀릿 · AP W",
+          "items": [
+            {
+              "name": "무라마나",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3042.png"
+            },
+            {
+              "name": "루덴의 동반자",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6655.png"
+            },
+            {
+              "name": "그림자불꽃",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/4645.png"
+            }
+          ],
+          "class": "ap",
+          "class_basis": "label-keyword:AP"
+        },
+        "haste": {
+          "build_key": "haste",
+          "label": "가속/지옥의 전도체",
+          "items": [
+            {
+              "name": "무라마나",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3042.png"
+            },
+            {
+              "name": "지평선의 초점",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/4628.png"
+            },
+            {
+              "name": "라바돈의 죽음모자",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3089.png"
+            }
+          ],
+          "class": "ap",
+          "class_basis": "item-class-majority:ap 2/3"
+        }
+      },
+      "slots": {
+        "ap": {
+          "build_key": "jewel",
+          "status": "verified",
+          "mixed": false
+        },
+        "ad": {
+          "build_key": "base",
+          "status": "derived",
+          "mixed": true,
+          "note": "AD 전용 빌드는 데이터에 없어 하이브리드 빌드(하이브리드)를 대신 연결"
+        },
+        "tank": {
+          "build_key": "base",
+          "status": "derived",
+          "mixed": true,
+          "note": "탱 전용 빌드는 데이터에 없어 하이브리드 빌드(하이브리드)를 대신 연결"
+        }
+      },
+      "vs_comp": {
+        "tank_heavy": {
+          "status": "verified",
+          "when": [
+            "상대 탱커가 많을 때"
+          ],
+          "items": [
+            {
+              "name": "도미닉 경의 인사",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3036.png",
+              "when": "상대 탱커가 많을 때"
+            }
+          ],
+          "tip": "상대 탱커가 많을 때 → 도미닉 경의 인사",
+          "source": "#lol-data champs[Kaisa].situational"
+        },
+        "poke": {
+          "status": "verified",
+          "hard_counters_among_poke": [
+            {
+              "id": "Ashe",
+              "name": "애쉬",
+              "why": "둔화와 사거리 우위에 진입이 끊깁니다."
+            }
+          ],
+          "anti_magic_items": [
+            {
+              "name": "맬모셔스의 아귀",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3156.png",
+              "when": "마법 폭딜이 셀 때"
+            }
+          ],
+          "tip": "포킹 조합 하드 카운터: 애쉬 — 둔화와 사거리 우위에 진입이 끊깁니다. · 마법 대비: 마법 폭딜이 셀 때 → 맬모셔스의 아귀",
+          "source": "#lol-data champs[Kaisa].counters.hard · situational"
+        }
+      },
+      "counters": {
+        "hard": [
+          {
+            "id": "Ashe",
+            "name": "애쉬",
+            "why": "둔화와 사거리 우위에 진입이 끊깁니다."
+          },
+          {
+            "id": "Lux",
+            "name": "럭스",
+            "why": "빛의 속박에 진입 각이 막힙니다."
+          },
+          {
+            "id": "Malphite",
+            "name": "말파이트",
+            "why": "궁극기 진입과 방어력에 폭딜이 막힙니다."
+          }
+        ],
+        "easy": [
+          {
+            "id": "DrMundo",
+            "name": "문도 박사",
+            "why": "체력 비례 딜로 탱킹을 녹일 수 있습니다."
+          },
+          {
+            "id": "Sona",
+            "name": "소나",
+            "why": "진입 폭딜로 힐이 닿기 전에 끊을 수 있습니다."
+          },
+          {
+            "id": "Jayce",
+            "name": "제이스",
+            "why": "궁극기 진입으로 포킹 거리를 지웁니다."
+          }
+        ]
+      },
+      "patch_badge": {
+        "trend": "new",
+        "delta_place": null,
+        "delta_rank": null,
+        "baseline_required": true,
+        "derived_rank": 21,
+        "patch": "26.24"
+      }
+    },
+    {
+      "id": "Jayce",
+      "name": "제이스",
+      "role": "전사",
+      "tier": "A",
+      "tier_score": 1,
+      "best_augment": "보석 건틀릿",
+      "best_augment_score": 94,
+      "builds": {
+        "base": {
+          "build_key": "base",
+          "label": "방관 포킹",
+          "items": [
+            {
+              "name": "무라마나",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3042.png"
+            },
+            {
+              "name": "요우무의 유령검",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3142.png"
+            },
+            {
+              "name": "세릴다의 원한",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6694.png"
+            }
+          ],
+          "class": "ad",
+          "class_basis": "label-keyword:방관"
+        },
+        "jewel": {
+          "build_key": "jewel",
+          "label": "보석 건틀릿",
+          "items": [
+            {
+              "name": "무라마나",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3042.png"
+            },
+            {
+              "name": "징수의 총",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6676.png"
+            },
+            {
+              "name": "무한의 대검",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3031.png"
+            }
+          ],
+          "class": "ad",
+          "class_basis": "item-class-majority:ad 3/3"
+        },
+        "haste": {
+          "build_key": "haste",
+          "label": "가속/지옥의 전도체",
+          "items": [
+            {
+              "name": "무라마나",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3042.png"
+            },
+            {
+              "name": "쇼진의 창",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3161.png"
+            },
+            {
+              "name": "칠흑의 양날 도끼",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3071.png"
+            }
+          ],
+          "class": "ad",
+          "class_basis": "item-class-majority:ad 3/3"
+        }
+      },
+      "slots": {
+        "ap": {
+          "build_key": null,
+          "status": "unverified",
+          "mixed": false,
+          "note": "#lol-data 빌드 3개(base·jewel·haste)에 AP 빌드가 없음"
+        },
+        "ad": {
+          "build_key": "base",
+          "status": "verified",
+          "mixed": false
+        },
+        "tank": {
+          "build_key": null,
+          "status": "unverified",
+          "mixed": false,
+          "note": "#lol-data 빌드 3개(base·jewel·haste)에 탱 빌드가 없음"
+        }
+      },
+      "vs_comp": {
+        "tank_heavy": {
+          "status": "verified",
+          "when": [
+            "상대 탱커가 많을 때"
+          ],
+          "items": [
+            {
+              "name": "칠흑의 양날 도끼",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3071.png",
+              "when": "상대 탱커가 많을 때"
+            }
+          ],
+          "tip": "상대 탱커가 많을 때 → 칠흑의 양날 도끼",
+          "source": "#lol-data champs[Jayce].situational"
+        },
+        "poke": {
+          "status": "unverified",
+          "hard_counters_among_poke": [],
+          "anti_magic_items": [],
+          "tip": null,
+          "note": "포킹 챔피언 하드 카운터·마법 대응 상황 아이템 데이터 없음"
+        }
+      },
+      "counters": {
+        "hard": [
+          {
+            "id": "Malphite",
+            "name": "말파이트",
+            "why": "방어력에 포킹이 막히고 궁극기에 묶입니다."
+          },
+          {
+            "id": "Ahri",
+            "name": "아리",
+            "why": "기동과 매혹으로 포킹 각을 지웁니다."
+          },
+          {
+            "id": "Lux",
+            "name": "럭스",
+            "why": "사거리 우위와 속박에 먼저 묶입니다."
+          }
+        ],
+        "easy": [
+          {
+            "id": "DrMundo",
+            "name": "문도 박사",
+            "why": "포킹으로 체력을 깎고 접근을 끊을 수 있습니다."
+          },
+          {
+            "id": "Sona",
+            "name": "소나",
+            "why": "광역 포킹이 뭉친 진형에 잘 들어갑니다."
+          },
+          {
+            "id": "Ashe",
+            "name": "애쉬",
+            "why": "포킹 교환에서 먼저 체력을 깎을 수 있습니다."
+          }
+        ]
+      },
+      "patch_badge": {
+        "trend": "new",
+        "delta_place": null,
+        "delta_rank": null,
+        "baseline_required": true,
+        "derived_rank": 22,
+        "patch": "26.24"
+      }
+    },
+    {
+      "id": "Ezreal",
+      "name": "이즈리얼",
+      "role": "원딜",
+      "tier": "A",
+      "tier_score": 1,
+      "best_augment": "되풀이",
+      "best_augment_score": 95,
+      "builds": {
+        "base": {
+          "build_key": "base",
+          "label": "트포 마나무네",
+          "items": [
+            {
+              "name": "삼위일체",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3078.png"
+            },
+            {
+              "name": "무라마나",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3042.png"
+            },
+            {
+              "name": "세릴다의 원한",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6694.png"
+            }
+          ],
+          "class": "ad",
+          "class_basis": "item-class-majority:ad 3/3"
+        },
+        "jewel": {
+          "build_key": "jewel",
+          "label": "보석 건틀릿",
+          "items": [
+            {
+              "name": "무라마나",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3042.png"
+            },
+            {
+              "name": "정수 약탈자",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3508.png"
+            },
+            {
+              "name": "무한의 대검",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3031.png"
+            }
+          ],
+          "class": "ad",
+          "class_basis": "item-class-majority:ad 3/3"
+        },
+        "haste": {
+          "build_key": "haste",
+          "label": "가속/지옥의 전도체",
+          "items": [
+            {
+              "name": "무라마나",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3042.png"
+            },
+            {
+              "name": "쇼진의 창",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3161.png"
+            },
+            {
+              "name": "나보리 명멸검",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6675.png"
+            }
+          ],
+          "class": "ad",
+          "class_basis": "item-class-majority:ad 3/3"
+        }
+      },
+      "slots": {
+        "ap": {
+          "build_key": null,
+          "status": "unverified",
+          "mixed": false,
+          "note": "#lol-data 빌드 3개(base·jewel·haste)에 AP 빌드가 없음"
+        },
+        "ad": {
+          "build_key": "base",
+          "status": "verified",
+          "mixed": false
+        },
+        "tank": {
+          "build_key": null,
+          "status": "unverified",
+          "mixed": false,
+          "note": "#lol-data 빌드 3개(base·jewel·haste)에 탱 빌드가 없음"
+        }
+      },
+      "vs_comp": {
+        "tank_heavy": {
+          "status": "verified",
+          "when": [
+            "상대 탱커가 많을 때"
+          ],
+          "items": [
+            {
+              "name": "세릴다의 원한",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6694.png",
+              "when": "상대 탱커가 많을 때"
+            }
+          ],
+          "tip": "상대 탱커가 많을 때 → 세릴다의 원한",
+          "source": "#lol-data champs[Ezreal].situational"
+        },
+        "poke": {
+          "status": "verified",
+          "hard_counters_among_poke": [
+            {
+              "id": "Ashe",
+              "name": "애쉬",
+              "why": "둔화와 사거리 우위에 포킹 각이 줄어듭니다."
+            }
+          ],
+          "anti_magic_items": [],
+          "tip": "포킹 조합 하드 카운터: 애쉬 — 둔화와 사거리 우위에 포킹 각이 줄어듭니다.",
+          "source": "#lol-data champs[Ezreal].counters.hard · situational"
+        }
+      },
+      "counters": {
+        "hard": [
+          {
+            "id": "Ashe",
+            "name": "애쉬",
+            "why": "둔화와 사거리 우위에 포킹 각이 줄어듭니다."
+          },
+          {
+            "id": "Ahri",
+            "name": "아리",
+            "why": "매혹과 기동으로 비전 이동 후에도 추격당합니다."
+          },
+          {
+            "id": "Lucian",
+            "name": "루시안",
+            "why": "근접 폭딜 교환에서 밀립니다."
+          }
+        ],
+        "easy": [
+          {
+            "id": "Brand",
+            "name": "브랜드",
+            "why": "비전 이동으로 핵심 스킬을 피할 수 있습니다."
+          },
+          {
+            "id": "Malphite",
+            "name": "말파이트",
+            "why": "포킹과 이동기로 진입을 흘릴 수 있습니다."
+          },
+          {
+            "id": "DrMundo",
+            "name": "문도 박사",
+            "why": "사거리 밖에서 체력을 계속 깎을 수 있습니다."
+          }
+        ]
+      },
+      "patch_badge": {
+        "trend": "new",
+        "delta_place": null,
+        "delta_rank": null,
+        "baseline_required": true,
+        "derived_rank": 19,
+        "patch": "26.24"
+      }
+    },
+    {
+      "id": "DrMundo",
+      "name": "문도 박사",
+      "role": "탱커",
+      "tier": "A",
+      "tier_score": 1,
+      "best_augment": "거인 학살자",
+      "best_augment_score": 92,
+      "builds": {
+        "base": {
+          "build_key": "base",
+          "label": "강철심장 · 무한 탱",
+          "items": [
+            {
+              "name": "강철심장",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3084.png"
+            },
+            {
+              "name": "워모그의 갑옷",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3083.png"
+            },
+            {
+              "name": "정령의 형상",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3065.png"
+            }
+          ],
+          "class": "tank",
+          "class_basis": "label-keyword:탱"
+        },
+        "jewel": {
+          "build_key": "jewel",
+          "label": "체력 계수 딜탱",
+          "items": [
+            {
+              "name": "강철심장",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3084.png"
+            },
+            {
+              "name": "거대한 히드라",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3748.png"
+            },
+            {
+              "name": "지배자의 피갑옷",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/2501.png"
+            }
+          ],
+          "class": "tank",
+          "class_basis": "label-keyword:탱"
+        },
+        "haste": {
+          "build_key": "haste",
+          "label": "가속/지옥의 전도체",
+          "items": [
+            {
+              "name": "강철심장",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3084.png"
+            },
+            {
+              "name": "끝없는 절망",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/2502.png"
+            },
+            {
+              "name": "가시 갑옷",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3075.png"
+            }
+          ],
+          "class": "tank",
+          "class_basis": "item-class-majority:tank 3/3"
+        }
+      },
+      "slots": {
+        "ap": {
+          "build_key": null,
+          "status": "unverified",
+          "mixed": false,
+          "note": "#lol-data 빌드 3개(base·jewel·haste)에 AP 빌드가 없음"
+        },
+        "ad": {
+          "build_key": null,
+          "status": "unverified",
+          "mixed": false,
+          "note": "#lol-data 빌드 3개(base·jewel·haste)에 AD 빌드가 없음"
+        },
+        "tank": {
+          "build_key": "base",
+          "status": "verified",
+          "mixed": false
+        }
+      },
+      "vs_comp": {
+        "tank_heavy": {
+          "status": "unverified",
+          "when": [],
+          "items": [],
+          "tip": null,
+          "note": "상대 탱커·마법 저항 대응 상황 아이템이 #lol-data situational 에 없음"
+        },
+        "poke": {
+          "status": "verified",
+          "hard_counters_among_poke": [
+            {
+              "id": "Ashe",
+              "name": "애쉬",
+              "why": "둔화 카이팅에 접근이 계속 끊깁니다."
+            }
+          ],
+          "anti_magic_items": [],
+          "tip": "포킹 조합 하드 카운터: 애쉬 — 둔화 카이팅에 접근이 계속 끊깁니다.",
+          "source": "#lol-data champs[DrMundo].counters.hard · situational"
+        }
+      },
+      "counters": {
+        "hard": [
+          {
+            "id": "Brand",
+            "name": "브랜드",
+            "why": "체력 비례 도트에 재생이 따라가지 못합니다."
+          },
+          {
+            "id": "Kaisa",
+            "name": "카이사",
+            "why": "체력 비례 딜로 탱킹이 녹습니다."
+          },
+          {
+            "id": "Ashe",
+            "name": "애쉬",
+            "why": "둔화 카이팅에 접근이 계속 끊깁니다."
+          }
+        ],
+        "easy": [
+          {
+            "id": "Sona",
+            "name": "소나",
+            "why": "높은 체력으로 견제를 버티며 파고들 수 있습니다."
+          },
+          {
+            "id": "Lux",
+            "name": "럭스",
+            "why": "스킬을 맞아도 체력으로 버티며 진입합니다."
+          },
+          {
+            "id": "Jayce",
+            "name": "제이스",
+            "why": "포킹을 체력으로 받아내며 거리를 좁힙니다."
+          }
+        ]
+      },
+      "patch_badge": {
+        "trend": "new",
+        "delta_place": null,
+        "delta_rank": null,
+        "baseline_required": true,
+        "derived_rank": 24,
+        "patch": "26.24"
+      }
+    },
+    {
+      "id": "Sona",
+      "name": "소나",
+      "role": "서포터",
+      "tier": "S",
+      "tier_score": 2,
+      "best_augment": "지옥의 전도체",
+      "best_augment_score": 96,
+      "builds": {
+        "base": {
+          "build_key": "base",
+          "label": "유틸 힐러",
+          "items": [
+            {
+              "name": "월석 재생기",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6617.png"
+            },
+            {
+              "name": "헬리아의 메아리",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6620.png"
+            },
+            {
+              "name": "흐르는 물의 지팡이",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6616.png"
+            }
+          ],
+          "class": "util",
+          "class_basis": "label-keyword:유틸"
+        },
+        "jewel": {
+          "build_key": "jewel",
+          "label": "보석 건틀릿 · 딜소나",
+          "items": [
+            {
+              "name": "리치베인",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3100.png"
+            },
+            {
+              "name": "그림자불꽃",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/4645.png"
+            },
+            {
+              "name": "라바돈의 죽음모자",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3089.png"
+            }
+          ],
+          "class": "ap",
+          "class_basis": "item-class-majority:ap 3/3"
+        },
+        "haste": {
+          "build_key": "haste",
+          "label": "가속/지옥의 전도체",
+          "items": [
+            {
+              "name": "대천사의 포옹",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3040.png"
+            },
+            {
+              "name": "새벽심장",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6621.png"
+            },
+            {
+              "name": "우주의 추진력",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/4629.png"
+            }
+          ],
+          "class": "ap",
+          "class_basis": "item-class-majority:ap 3/3"
+        }
+      },
+      "slots": {
+        "ap": {
+          "build_key": "jewel",
+          "status": "verified",
+          "mixed": false
+        },
+        "ad": {
+          "build_key": null,
+          "status": "unverified",
+          "mixed": false,
+          "note": "#lol-data 빌드 3개(base·jewel·haste)에 AD 빌드가 없음"
+        },
+        "tank": {
+          "build_key": null,
+          "status": "unverified",
+          "mixed": false,
+          "note": "#lol-data 빌드 3개(base·jewel·haste)에 탱 빌드가 없음"
+        }
+      },
+      "vs_comp": {
+        "tank_heavy": {
+          "status": "unverified",
+          "when": [],
+          "items": [],
+          "tip": null,
+          "note": "상대 탱커·마법 저항 대응 상황 아이템이 #lol-data situational 에 없음"
+        },
+        "poke": {
+          "status": "unverified",
+          "hard_counters_among_poke": [],
+          "anti_magic_items": [],
+          "tip": null,
+          "note": "포킹 챔피언 하드 카운터·마법 대응 상황 아이템 데이터 없음"
+        }
+      },
+      "counters": {
+        "hard": [
+          {
+            "id": "Brand",
+            "name": "브랜드",
+            "why": "광역 도트가 뭉친 아군 전체를 태웁니다."
+          },
+          {
+            "id": "Lux",
+            "name": "럭스",
+            "why": "사거리 우위와 속박에 먼저 묶입니다."
+          },
+          {
+            "id": "Ahri",
+            "name": "아리",
+            "why": "매혹 폭딜에 힐이 닿기 전에 끊깁니다."
+          }
+        ],
+        "easy": [
+          {
+            "id": "DrMundo",
+            "name": "문도 박사",
+            "why": "회복과 둔화로 접근을 늦출 수 있습니다."
+          },
+          {
+            "id": "Malphite",
+            "name": "말파이트",
+            "why": "궁극기 진입 후 회복으로 한타를 되돌립니다."
+          },
+          {
+            "id": "Ashe",
+            "name": "애쉬",
+            "why": "회복·보호막으로 견제를 상쇄합니다."
+          }
+        ]
+      },
+      "patch_badge": {
+        "trend": "new",
+        "delta_place": null,
+        "delta_rank": null,
+        "baseline_required": true,
+        "derived_rank": 9,
+        "patch": "26.24"
+      }
+    },
+    {
+      "id": "MissFortune",
+      "name": "미스 포츈",
+      "role": "원딜",
+      "tier": "S+",
+      "tier_score": 3,
+      "best_augment": "보석 건틀릿",
+      "best_augment_score": 96,
+      "builds": {
+        "base": {
+          "build_key": "base",
+          "label": "기본 정석 · 방관/치명타",
+          "items": [
+            {
+              "name": "기회",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6701.png"
+            },
+            {
+              "name": "징수의 총",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6676.png"
+            },
+            {
+              "name": "무한의 대검",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3031.png"
+            }
+          ],
+          "class": "ad",
+          "class_basis": "label-keyword:치명"
+        },
+        "jewel": {
+          "build_key": "jewel",
+          "label": "보석 건틀릿 · Q·R 치명타",
+          "items": [
+            {
+              "name": "징수의 총",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6676.png"
+            },
+            {
+              "name": "무한의 대검",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3031.png"
+            },
+            {
+              "name": "고속 연사포",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3094.png"
+            }
+          ],
+          "class": "ad",
+          "class_basis": "label-keyword:치명"
+        },
+        "haste": {
+          "build_key": "haste",
+          "label": "가속/지옥의 전도체 · E 견제",
+          "items": [
+            {
+              "name": "제국의 명령",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/4005.png"
+            },
+            {
+              "name": "리안드리의 고통",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6653.png"
+            },
+            {
+              "name": "악의",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3118.png"
+            }
+          ],
+          "class": "ap",
+          "class_basis": "item-class-majority:ap 3/3"
+        }
+      },
+      "slots": {
+        "ap": {
+          "build_key": "haste",
+          "status": "verified",
+          "mixed": false
+        },
+        "ad": {
+          "build_key": "base",
+          "status": "verified",
+          "mixed": false
+        },
+        "tank": {
+          "build_key": null,
+          "status": "unverified",
+          "mixed": false,
+          "note": "#lol-data 빌드 3개(base·jewel·haste)에 탱 빌드가 없음"
+        }
+      },
+      "vs_comp": {
+        "tank_heavy": {
+          "status": "verified",
+          "when": [
+            "상대 탱커가 많을 때"
+          ],
+          "items": [
+            {
+              "name": "도미닉 경의 인사",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3036.png",
+              "when": "상대 탱커가 많을 때"
+            }
+          ],
+          "tip": "상대 탱커가 많을 때 → 도미닉 경의 인사",
+          "source": "#lol-data champs[MissFortune].situational"
+        },
+        "poke": {
+          "status": "unverified",
+          "hard_counters_among_poke": [],
+          "anti_magic_items": [],
+          "tip": null,
+          "note": "포킹 챔피언 하드 카운터·마법 대응 상황 아이템 데이터 없음"
+        }
+      },
+      "counters": {
+        "hard": [
+          {
+            "id": "Malphite",
+            "name": "말파이트",
+            "why": "궁극기 진입에 난사가 끊기고 그대로 녹기 쉽습니다."
+          },
+          {
+            "id": "Amumu",
+            "name": "아무무",
+            "why": "붕대와 궁극기 기절에 난사 각이 사라집니다."
+          },
+          {
+            "id": "Blitzcrank",
+            "name": "블리츠크랭크",
+            "why": "로켓 손에 끌리면 난사를 켤 새도 없습니다."
+          }
+        ],
+        "easy": [
+          {
+            "id": "Sona",
+            "name": "소나",
+            "why": "사거리와 순간 폭딜로 힐이 닿기 전에 지울 수 있습니다."
+          },
+          {
+            "id": "DrMundo",
+            "name": "문도 박사",
+            "why": "E 둔화와 난사로 접근을 계속 끊을 수 있습니다."
+          },
+          {
+            "id": "Teemo",
+            "name": "티모",
+            "why": "Q 튕긴 총알로 숨어 있는 각까지 견제할 수 있습니다."
+          }
+        ]
+      },
+      "patch_badge": {
+        "trend": "new",
+        "delta_place": null,
+        "delta_rank": null,
+        "baseline_required": true,
+        "derived_rank": 4,
+        "patch": "26.24"
+      }
+    },
+    {
+      "id": "Caitlyn",
+      "name": "케이틀린",
+      "role": "원딜",
+      "tier": "S",
+      "tier_score": 2,
+      "best_augment": "보석 건틀릿",
+      "best_augment_score": 95,
+      "builds": {
+        "base": {
+          "build_key": "base",
+          "label": "기본 정석 · 치명타",
+          "items": [
+            {
+              "name": "기회",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6701.png"
+            },
+            {
+              "name": "고속 연사포",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3094.png"
+            },
+            {
+              "name": "무한의 대검",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3031.png"
+            }
+          ],
+          "class": "ad",
+          "class_basis": "label-keyword:치명"
+        },
+        "jewel": {
+          "build_key": "jewel",
+          "label": "보석 건틀릿 · Q·R 한 방",
+          "items": [
+            {
+              "name": "징수의 총",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6676.png"
+            },
+            {
+              "name": "무한의 대검",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3031.png"
+            },
+            {
+              "name": "고속 연사포",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3094.png"
+            }
+          ],
+          "class": "ad",
+          "class_basis": "item-class-majority:ad 3/3"
+        },
+        "haste": {
+          "build_key": "haste",
+          "label": "가속/지옥의 전도체 · Q 포킹",
+          "items": [
+            {
+              "name": "무라마나",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3042.png"
+            },
+            {
+              "name": "세릴다의 원한",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6694.png"
+            },
+            {
+              "name": "도미닉 경의 인사",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3036.png"
+            }
+          ],
+          "class": "ad",
+          "class_basis": "item-class-majority:ad 3/3"
+        }
+      },
+      "slots": {
+        "ap": {
+          "build_key": null,
+          "status": "unverified",
+          "mixed": false,
+          "note": "#lol-data 빌드 3개(base·jewel·haste)에 AP 빌드가 없음"
+        },
+        "ad": {
+          "build_key": "base",
+          "status": "verified",
+          "mixed": false
+        },
+        "tank": {
+          "build_key": null,
+          "status": "unverified",
+          "mixed": false,
+          "note": "#lol-data 빌드 3개(base·jewel·haste)에 탱 빌드가 없음"
+        }
+      },
+      "vs_comp": {
+        "tank_heavy": {
+          "status": "verified",
+          "when": [
+            "상대 탱커가 많을 때"
+          ],
+          "items": [
+            {
+              "name": "도미닉 경의 인사",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3036.png",
+              "when": "상대 탱커가 많을 때"
+            }
+          ],
+          "tip": "상대 탱커가 많을 때 → 도미닉 경의 인사",
+          "source": "#lol-data champs[Caitlyn].situational"
+        },
+        "poke": {
+          "status": "unverified",
+          "hard_counters_among_poke": [],
+          "anti_magic_items": [],
+          "tip": null,
+          "note": "포킹 챔피언 하드 카운터·마법 대응 상황 아이템 데이터 없음"
+        }
+      },
+      "counters": {
+        "hard": [
+          {
+            "id": "Malphite",
+            "name": "말파이트",
+            "why": "궁극기 진입을 덫만으로 막기 어렵습니다."
+          },
+          {
+            "id": "Katarina",
+            "name": "카타리나",
+            "why": "순보로 사거리를 무시하고 붙어 옵니다."
+          },
+          {
+            "id": "Yasuo",
+            "name": "야스오",
+            "why": "바람 장막이 평타와 궁극기를 막아 버립니다."
+          }
+        ],
+        "easy": [
+          {
+            "id": "Ashe",
+            "name": "애쉬",
+            "why": "사거리 우위로 먼저 때리고 덫으로 접근을 끊을 수 있습니다."
+          },
+          {
+            "id": "Sona",
+            "name": "소나",
+            "why": "긴 사거리 견제로 힐 각을 주지 않습니다."
+          },
+          {
+            "id": "DrMundo",
+            "name": "문도 박사",
+            "why": "덫과 투망으로 접근을 계속 늦출 수 있습니다."
+          }
+        ]
+      },
+      "patch_badge": {
+        "trend": "new",
+        "delta_place": null,
+        "delta_rank": null,
+        "baseline_required": true,
+        "derived_rank": 12,
+        "patch": "26.24"
+      }
+    },
+    {
+      "id": "Veigar",
+      "name": "베이가",
+      "role": "메이지",
+      "tier": "S",
+      "tier_score": 2,
+      "best_augment": "보석 건틀릿",
+      "best_augment_score": 97,
+      "builds": {
+        "base": {
+          "build_key": "base",
+          "label": "기본 정석 · 악의 폭딜",
+          "items": [
+            {
+              "name": "악의",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3118.png"
+            },
+            {
+              "name": "그림자불꽃",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/4645.png"
+            },
+            {
+              "name": "라바돈의 죽음모자",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3089.png"
+            }
+          ],
+          "class": "ap",
+          "class_basis": "item-class-majority:ap 3/3"
+        },
+        "jewel": {
+          "build_key": "jewel",
+          "label": "보석 건틀릿 · R 한 방",
+          "items": [
+            {
+              "name": "악의",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3118.png"
+            },
+            {
+              "name": "무한의 대검",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3031.png"
+            },
+            {
+              "name": "그림자불꽃",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/4645.png"
+            }
+          ],
+          "class": "ap",
+          "class_basis": "item-class-majority:ap 2/3"
+        },
+        "haste": {
+          "build_key": "haste",
+          "label": "가속/지옥의 전도체 · 감옥 연사",
+          "items": [
+            {
+              "name": "루덴의 동반자",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6655.png"
+            },
+            {
+              "name": "우주의 추진력",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/4629.png"
+            },
+            {
+              "name": "지평선의 초점",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/4628.png"
+            }
+          ],
+          "class": "ap",
+          "class_basis": "item-class-majority:ap 3/3"
+        }
+      },
+      "slots": {
+        "ap": {
+          "build_key": "base",
+          "status": "verified",
+          "mixed": false
+        },
+        "ad": {
+          "build_key": null,
+          "status": "unverified",
+          "mixed": false,
+          "note": "#lol-data 빌드 3개(base·jewel·haste)에 AD 빌드가 없음"
+        },
+        "tank": {
+          "build_key": null,
+          "status": "unverified",
+          "mixed": false,
+          "note": "#lol-data 빌드 3개(base·jewel·haste)에 탱 빌드가 없음"
+        }
+      },
+      "vs_comp": {
+        "tank_heavy": {
+          "status": "verified",
+          "when": [
+            "마법 저항이 높을 때"
+          ],
+          "items": [
+            {
+              "name": "공허의 지팡이",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3135.png",
+              "when": "마법 저항이 높을 때"
+            }
+          ],
+          "tip": "마법 저항이 높을 때 → 공허의 지팡이",
+          "source": "#lol-data champs[Veigar].situational"
+        },
+        "poke": {
+          "status": "verified",
+          "hard_counters_among_poke": [],
+          "anti_magic_items": [
+            {
+              "name": "밴시의 장막",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3102.png",
+              "when": "주문 보호막이 필요할 때"
+            }
+          ],
+          "tip": "마법 대비: 주문 보호막이 필요할 때 → 밴시의 장막",
+          "source": "#lol-data champs[Veigar].counters.hard · situational"
+        }
+      },
+      "counters": {
+        "hard": [
+          {
+            "id": "Katarina",
+            "name": "카타리나",
+            "why": "순보로 감옥을 넘고 바로 붙어 옵니다."
+          },
+          {
+            "id": "Yasuo",
+            "name": "야스오",
+            "why": "바람 장막과 돌진으로 스킬을 흘려보냅니다."
+          },
+          {
+            "id": "Lucian",
+            "name": "루시안",
+            "why": "대시로 감옥 가장자리를 피하며 파고듭니다."
+          }
+        ],
+        "easy": [
+          {
+            "id": "DrMundo",
+            "name": "문도 박사",
+            "why": "감옥으로 접근을 끊고 쌓인 주문력으로 녹일 수 있습니다."
+          },
+          {
+            "id": "Malphite",
+            "name": "말파이트",
+            "why": "진입 각을 감옥으로 미리 막을 수 있습니다."
+          },
+          {
+            "id": "Sona",
+            "name": "소나",
+            "why": "궁극기 한 방으로 힐이 닿기 전에 지울 수 있습니다."
+          }
+        ]
+      },
+      "patch_badge": {
+        "trend": "new",
+        "delta_place": null,
+        "delta_rank": null,
+        "baseline_required": true,
+        "derived_rank": 7,
+        "patch": "26.24"
+      }
+    },
+    {
+      "id": "Karthus",
+      "name": "카서스",
+      "role": "메이지",
+      "tier": "S",
+      "tier_score": 2,
+      "best_augment": "지옥의 전도체",
+      "best_augment_score": 96,
+      "builds": {
+        "base": {
+          "build_key": "base",
+          "label": "기본 정석 · 도트/광역",
+          "items": [
+            {
+              "name": "어둠불꽃 횃불",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/2503.png"
+            },
+            {
+              "name": "리안드리의 고통",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6653.png"
+            },
+            {
+              "name": "라바돈의 죽음모자",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3089.png"
+            }
+          ],
+          "class": "ap",
+          "class_basis": "item-class-majority:ap 3/3"
+        },
+        "jewel": {
+          "build_key": "jewel",
+          "label": "보석 건틀릿 · R 한 방",
+          "items": [
+            {
+              "name": "어둠불꽃 횃불",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/2503.png"
+            },
+            {
+              "name": "그림자불꽃",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/4645.png"
+            },
+            {
+              "name": "무한의 대검",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3031.png"
+            }
+          ],
+          "class": "ap",
+          "class_basis": "item-class-majority:ap 2/3"
+        },
+        "haste": {
+          "build_key": "haste",
+          "label": "가속/지옥의 전도체 · Q 연사",
+          "items": [
+            {
+              "name": "루덴의 동반자",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6655.png"
+            },
+            {
+              "name": "우주의 추진력",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/4629.png"
+            },
+            {
+              "name": "리안드리의 고통",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6653.png"
+            }
+          ],
+          "class": "ap",
+          "class_basis": "item-class-majority:ap 3/3"
+        }
+      },
+      "slots": {
+        "ap": {
+          "build_key": "base",
+          "status": "verified",
+          "mixed": false
+        },
+        "ad": {
+          "build_key": null,
+          "status": "unverified",
+          "mixed": false,
+          "note": "#lol-data 빌드 3개(base·jewel·haste)에 AD 빌드가 없음"
+        },
+        "tank": {
+          "build_key": null,
+          "status": "unverified",
+          "mixed": false,
+          "note": "#lol-data 빌드 3개(base·jewel·haste)에 탱 빌드가 없음"
+        }
+      },
+      "vs_comp": {
+        "tank_heavy": {
+          "status": "verified",
+          "when": [
+            "마법 저항이 높을 때"
+          ],
+          "items": [
+            {
+              "name": "공허의 지팡이",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3135.png",
+              "when": "마법 저항이 높을 때"
+            }
+          ],
+          "tip": "마법 저항이 높을 때 → 공허의 지팡이",
+          "source": "#lol-data champs[Karthus].situational"
+        },
+        "poke": {
+          "status": "unverified",
+          "hard_counters_among_poke": [],
+          "anti_magic_items": [],
+          "tip": null,
+          "note": "포킹 챔피언 하드 카운터·마법 대응 상황 아이템 데이터 없음"
+        }
+      },
+      "counters": {
+        "hard": [
+          {
+            "id": "Katarina",
+            "name": "카타리나",
+            "why": "순보로 Q를 피하며 바로 붙어 옵니다."
+          },
+          {
+            "id": "Lucian",
+            "name": "루시안",
+            "why": "대시로 Q 각을 계속 흘려보냅니다."
+          },
+          {
+            "id": "Yasuo",
+            "name": "야스오",
+            "why": "돌진으로 Q를 피하고 바람 장막까지 있습니다."
+          }
+        ],
+        "easy": [
+          {
+            "id": "DrMundo",
+            "name": "문도 박사",
+            "why": "벽 둔화와 E 광역으로 접근 내내 피해를 쌓을 수 있습니다."
+          },
+          {
+            "id": "Sona",
+            "name": "소나",
+            "why": "진혼곡으로 힐이 닿기 전에 마무리할 수 있습니다."
+          },
+          {
+            "id": "Teemo",
+            "name": "티모",
+            "why": "광역 스킬로 버섯 지대에서도 견제가 됩니다."
+          }
+        ]
+      },
+      "patch_badge": {
+        "trend": "new",
+        "delta_place": null,
+        "delta_rank": null,
+        "baseline_required": true,
+        "derived_rank": 10,
+        "patch": "26.24"
+      }
+    },
+    {
+      "id": "Ziggs",
+      "name": "직스",
+      "role": "메이지",
+      "tier": "S",
+      "tier_score": 2,
+      "best_augment": "보석 건틀릿",
+      "best_augment_score": 95,
+      "builds": {
+        "base": {
+          "build_key": "base",
+          "label": "기본 정석 · 루덴 포킹",
+          "items": [
+            {
+              "name": "루덴의 동반자",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6655.png"
+            },
+            {
+              "name": "그림자불꽃",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/4645.png"
+            },
+            {
+              "name": "라바돈의 죽음모자",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3089.png"
+            }
+          ],
+          "class": "ap",
+          "class_basis": "item-class-majority:ap 3/3"
+        },
+        "jewel": {
+          "build_key": "jewel",
+          "label": "보석 건틀릿 · R 한 방",
+          "items": [
+            {
+              "name": "루덴의 동반자",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6655.png"
+            },
+            {
+              "name": "무한의 대검",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3031.png"
+            },
+            {
+              "name": "그림자불꽃",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/4645.png"
+            }
+          ],
+          "class": "ap",
+          "class_basis": "item-class-majority:ap 2/3"
+        },
+        "haste": {
+          "build_key": "haste",
+          "label": "가속/지옥의 전도체 · 폭탄 연사",
+          "items": [
+            {
+              "name": "악의",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3118.png"
+            },
+            {
+              "name": "지평선의 초점",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/4628.png"
+            },
+            {
+              "name": "우주의 추진력",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/4629.png"
+            }
+          ],
+          "class": "ap",
+          "class_basis": "item-class-majority:ap 3/3"
+        }
+      },
+      "slots": {
+        "ap": {
+          "build_key": "base",
+          "status": "verified",
+          "mixed": false
+        },
+        "ad": {
+          "build_key": null,
+          "status": "unverified",
+          "mixed": false,
+          "note": "#lol-data 빌드 3개(base·jewel·haste)에 AD 빌드가 없음"
+        },
+        "tank": {
+          "build_key": null,
+          "status": "unverified",
+          "mixed": false,
+          "note": "#lol-data 빌드 3개(base·jewel·haste)에 탱 빌드가 없음"
+        }
+      },
+      "vs_comp": {
+        "tank_heavy": {
+          "status": "verified",
+          "when": [
+            "마법 저항이 높을 때"
+          ],
+          "items": [
+            {
+              "name": "공허의 지팡이",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3135.png",
+              "when": "마법 저항이 높을 때"
+            }
+          ],
+          "tip": "마법 저항이 높을 때 → 공허의 지팡이",
+          "source": "#lol-data champs[Ziggs].situational"
+        },
+        "poke": {
+          "status": "verified",
+          "hard_counters_among_poke": [],
+          "anti_magic_items": [
+            {
+              "name": "밴시의 장막",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3102.png",
+              "when": "주문 보호막이 필요할 때"
+            }
+          ],
+          "tip": "마법 대비: 주문 보호막이 필요할 때 → 밴시의 장막",
+          "source": "#lol-data champs[Ziggs].counters.hard · situational"
+        }
+      },
+      "counters": {
+        "hard": [
+          {
+            "id": "Katarina",
+            "name": "카타리나",
+            "why": "순보로 포킹 사거리를 무시하고 붙어 옵니다."
+          },
+          {
+            "id": "Yasuo",
+            "name": "야스오",
+            "why": "바람 장막이 폭탄을 막고 돌진으로 파고듭니다."
+          },
+          {
+            "id": "Blitzcrank",
+            "name": "블리츠크랭크",
+            "why": "로켓 손 한 번에 포킹 각이 무너집니다."
+          }
+        ],
+        "easy": [
+          {
+            "id": "DrMundo",
+            "name": "문도 박사",
+            "why": "지뢰밭 둔화로 접근을 늦추며 계속 깎을 수 있습니다."
+          },
+          {
+            "id": "Malphite",
+            "name": "말파이트",
+            "why": "지뢰밭으로 진입로를 미리 막을 수 있습니다."
+          },
+          {
+            "id": "Sona",
+            "name": "소나",
+            "why": "광역 포킹으로 힐이 닿기 전에 체력을 깎습니다."
+          }
+        ]
+      },
+      "patch_badge": {
+        "trend": "new",
+        "delta_place": null,
+        "delta_rank": null,
+        "baseline_required": true,
+        "derived_rank": 13,
+        "patch": "26.24"
+      }
+    },
+    {
+      "id": "Varus",
+      "name": "바루스",
+      "role": "원딜",
+      "tier": "S",
+      "tier_score": 2,
+      "best_augment": "보석 건틀릿",
+      "best_augment_score": 94,
+      "builds": {
+        "base": {
+          "build_key": "base",
+          "label": "기본 정석 · 방관 포킹",
+          "items": [
+            {
+              "name": "무라마나",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3042.png"
+            },
+            {
+              "name": "세릴다의 원한",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6694.png"
+            },
+            {
+              "name": "징수의 총",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6676.png"
+            }
+          ],
+          "class": "ad",
+          "class_basis": "label-keyword:방관"
+        },
+        "jewel": {
+          "build_key": "jewel",
+          "label": "보석 건틀릿 · Q·R 한 방",
+          "items": [
+            {
+              "name": "무라마나",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3042.png"
+            },
+            {
+              "name": "징수의 총",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6676.png"
+            },
+            {
+              "name": "무한의 대검",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3031.png"
+            }
+          ],
+          "class": "ad",
+          "class_basis": "item-class-majority:ad 3/3"
+        },
+        "haste": {
+          "build_key": "haste",
+          "label": "가속/지옥의 전도체 · 온힛",
+          "items": [
+            {
+              "name": "몰락한 왕의 검",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3153.png"
+            },
+            {
+              "name": "구인수의 격노검",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3124.png"
+            },
+            {
+              "name": "내셔의 이빨",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3115.png"
+            }
+          ],
+          "class": "hybrid",
+          "class_basis": "label-keyword:온힛"
+        }
+      },
+      "slots": {
+        "ap": {
+          "build_key": "haste",
+          "status": "derived",
+          "mixed": true,
+          "note": "AP 전용 빌드는 데이터에 없어 하이브리드 빌드(가속/지옥의 전도체 · 온힛)를 대신 연결"
+        },
+        "ad": {
+          "build_key": "base",
+          "status": "verified",
+          "mixed": false
+        },
+        "tank": {
+          "build_key": "haste",
+          "status": "derived",
+          "mixed": true,
+          "note": "탱 전용 빌드는 데이터에 없어 하이브리드 빌드(가속/지옥의 전도체 · 온힛)를 대신 연결"
+        }
+      },
+      "vs_comp": {
+        "tank_heavy": {
+          "status": "verified",
+          "when": [
+            "상대 탱커가 많을 때"
+          ],
+          "items": [
+            {
+              "name": "도미닉 경의 인사",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3036.png",
+              "when": "상대 탱커가 많을 때"
+            }
+          ],
+          "tip": "상대 탱커가 많을 때 → 도미닉 경의 인사",
+          "source": "#lol-data champs[Varus].situational"
+        },
+        "poke": {
+          "status": "unverified",
+          "hard_counters_among_poke": [],
+          "anti_magic_items": [],
+          "tip": null,
+          "note": "포킹 챔피언 하드 카운터·마법 대응 상황 아이템 데이터 없음"
+        }
+      },
+      "counters": {
+        "hard": [
+          {
+            "id": "Malphite",
+            "name": "말파이트",
+            "why": "궁극기 진입을 사거리로 막기 어렵습니다."
+          },
+          {
+            "id": "Amumu",
+            "name": "아무무",
+            "why": "붕대와 궁극기 기절에 포킹 각이 사라집니다."
+          },
+          {
+            "id": "Katarina",
+            "name": "카타리나",
+            "why": "순보로 사거리를 무시하고 붙어 옵니다."
+          }
+        ],
+        "easy": [
+          {
+            "id": "DrMundo",
+            "name": "문도 박사",
+            "why": "역병 폭발과 둔화로 접근 내내 체력을 깎을 수 있습니다."
+          },
+          {
+            "id": "Sona",
+            "name": "소나",
+            "why": "긴 사거리 Q로 힐 각을 주지 않습니다."
+          },
+          {
+            "id": "Ashe",
+            "name": "애쉬",
+            "why": "Q 사거리 우위로 먼저 체력을 깎을 수 있습니다."
+          }
+        ]
+      },
+      "patch_badge": {
+        "trend": "new",
+        "delta_place": null,
+        "delta_rank": null,
+        "baseline_required": true,
+        "derived_rank": 15,
+        "patch": "26.24"
+      }
+    },
+    {
+      "id": "Katarina",
+      "name": "카타리나",
+      "role": "암살자",
+      "tier": "A",
+      "tier_score": 1,
+      "best_augment": "지옥의 전도체",
+      "best_augment_score": 93,
+      "builds": {
+        "base": {
+          "build_key": "base",
+          "label": "기본 정석 · AP 암살",
+          "items": [
+            {
+              "name": "그림자불꽃",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/4645.png"
+            },
+            {
+              "name": "존야의 모래시계",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3157.png"
+            },
+            {
+              "name": "라바돈의 죽음모자",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3089.png"
+            }
+          ],
+          "class": "ap",
+          "class_basis": "label-keyword:AP"
+        },
+        "jewel": {
+          "build_key": "jewel",
+          "label": "보석 건틀릿 · R 한 방",
+          "items": [
+            {
+              "name": "그림자불꽃",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/4645.png"
+            },
+            {
+              "name": "무한의 대검",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3031.png"
+            },
+            {
+              "name": "존야의 모래시계",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3157.png"
+            }
+          ],
+          "class": "ap",
+          "class_basis": "item-class-majority:ap 2/3"
+        },
+        "haste": {
+          "build_key": "haste",
+          "label": "가속/지옥의 전도체 · 리셋 연사",
+          "items": [
+            {
+              "name": "악의",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3118.png"
+            },
+            {
+              "name": "우주의 추진력",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/4629.png"
+            },
+            {
+              "name": "존야의 모래시계",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3157.png"
+            }
+          ],
+          "class": "ap",
+          "class_basis": "item-class-majority:ap 3/3"
+        }
+      },
+      "slots": {
+        "ap": {
+          "build_key": "base",
+          "status": "verified",
+          "mixed": false
+        },
+        "ad": {
+          "build_key": null,
+          "status": "unverified",
+          "mixed": false,
+          "note": "#lol-data 빌드 3개(base·jewel·haste)에 AD 빌드가 없음"
+        },
+        "tank": {
+          "build_key": null,
+          "status": "unverified",
+          "mixed": false,
+          "note": "#lol-data 빌드 3개(base·jewel·haste)에 탱 빌드가 없음"
+        }
+      },
+      "vs_comp": {
+        "tank_heavy": {
+          "status": "verified",
+          "when": [
+            "마법 저항이 높을 때"
+          ],
+          "items": [
+            {
+              "name": "공허의 지팡이",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3135.png",
+              "when": "마법 저항이 높을 때"
+            }
+          ],
+          "tip": "마법 저항이 높을 때 → 공허의 지팡이",
+          "source": "#lol-data champs[Katarina].situational"
+        },
+        "poke": {
+          "status": "verified",
+          "hard_counters_among_poke": [],
+          "anti_magic_items": [
+            {
+              "name": "밴시의 장막",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3102.png",
+              "when": "주문 보호막이 필요할 때"
+            }
+          ],
+          "tip": "마법 대비: 주문 보호막이 필요할 때 → 밴시의 장막",
+          "source": "#lol-data champs[Katarina].counters.hard · situational"
+        }
+      },
+      "counters": {
+        "hard": [
+          {
+            "id": "Malphite",
+            "name": "말파이트",
+            "why": "궁극기 기절에 죽음의 연꽃이 바로 끊깁니다."
+          },
+          {
+            "id": "Amumu",
+            "name": "아무무",
+            "why": "붕대와 궁극기 기절이 진입을 그대로 막습니다."
+          },
+          {
+            "id": "Blitzcrank",
+            "name": "블리츠크랭크",
+            "why": "강철 주먹과 침묵에 궁극기가 끊깁니다."
+          }
+        ],
+        "easy": [
+          {
+            "id": "Veigar",
+            "name": "베이가",
+            "why": "순보로 감옥을 넘고 바로 붙을 수 있습니다."
+          },
+          {
+            "id": "Karthus",
+            "name": "카서스",
+            "why": "순보로 Q를 피하며 한복판에 들어갑니다."
+          },
+          {
+            "id": "Ziggs",
+            "name": "직스",
+            "why": "포킹 사거리를 순보로 무시하고 붙어 옵니다."
+          }
+        ]
+      },
+      "patch_badge": {
+        "trend": "new",
+        "delta_place": null,
+        "delta_rank": null,
+        "baseline_required": true,
+        "derived_rank": 23,
+        "patch": "26.24"
+      }
+    },
+    {
+      "id": "Yasuo",
+      "name": "야스오",
+      "role": "전사",
+      "tier": "A",
+      "tier_score": 1,
+      "best_augment": "양손잡이",
+      "best_augment_score": 95,
+      "builds": {
+        "base": {
+          "build_key": "base",
+          "label": "기본 정석 · 치명타",
+          "items": [
+            {
+              "name": "몰락한 왕의 검",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3153.png"
+            },
+            {
+              "name": "무한의 대검",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3031.png"
+            },
+            {
+              "name": "죽음의 무도",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6333.png"
+            }
+          ],
+          "class": "ad",
+          "class_basis": "label-keyword:치명"
+        },
+        "jewel": {
+          "build_key": "jewel",
+          "label": "보석 건틀릿 · Q 치명타",
+          "items": [
+            {
+              "name": "징수의 총",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6676.png"
+            },
+            {
+              "name": "무한의 대검",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3031.png"
+            },
+            {
+              "name": "고속 연사포",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3094.png"
+            }
+          ],
+          "class": "ad",
+          "class_basis": "label-keyword:치명"
+        },
+        "haste": {
+          "build_key": "haste",
+          "label": "가속/지옥의 전도체 · Q 연사",
+          "items": [
+            {
+              "name": "삼위일체",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3078.png"
+            },
+            {
+              "name": "쇼진의 창",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3161.png"
+            },
+            {
+              "name": "칠흑의 양날 도끼",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3071.png"
+            }
+          ],
+          "class": "ad",
+          "class_basis": "item-class-majority:ad 3/3"
+        }
+      },
+      "slots": {
+        "ap": {
+          "build_key": null,
+          "status": "unverified",
+          "mixed": false,
+          "note": "#lol-data 빌드 3개(base·jewel·haste)에 AP 빌드가 없음"
+        },
+        "ad": {
+          "build_key": "base",
+          "status": "verified",
+          "mixed": false
+        },
+        "tank": {
+          "build_key": null,
+          "status": "unverified",
+          "mixed": false,
+          "note": "#lol-data 빌드 3개(base·jewel·haste)에 탱 빌드가 없음"
+        }
+      },
+      "vs_comp": {
+        "tank_heavy": {
+          "status": "verified",
+          "when": [
+            "상대 탱커가 많을 때"
+          ],
+          "items": [
+            {
+              "name": "칠흑의 양날 도끼",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3071.png",
+              "when": "상대 탱커가 많을 때"
+            }
+          ],
+          "tip": "상대 탱커가 많을 때 → 칠흑의 양날 도끼",
+          "source": "#lol-data champs[Yasuo].situational"
+        },
+        "poke": {
+          "status": "verified",
+          "hard_counters_among_poke": [],
+          "anti_magic_items": [
+            {
+              "name": "맬모셔스의 아귀",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3156.png",
+              "when": "마법 폭딜이 셀 때"
+            }
+          ],
+          "tip": "마법 대비: 마법 폭딜이 셀 때 → 맬모셔스의 아귀",
+          "source": "#lol-data champs[Yasuo].counters.hard · situational"
+        }
+      },
+      "counters": {
+        "hard": [
+          {
+            "id": "Malphite",
+            "name": "말파이트",
+            "why": "궁극기 기절과 방어력에 근접 딜이 막힙니다."
+          },
+          {
+            "id": "Amumu",
+            "name": "아무무",
+            "why": "붕대와 궁극기 기절이 돌진을 그대로 끊습니다."
+          },
+          {
+            "id": "Brand",
+            "name": "브랜드",
+            "why": "광역 도트에 붙은 채로 녹기 쉽습니다."
+          }
+        ],
+        "easy": [
+          {
+            "id": "Ashe",
+            "name": "애쉬",
+            "why": "바람 장막으로 궁극기와 평타를 막고 돌진으로 붙을 수 있습니다."
+          },
+          {
+            "id": "Jinx",
+            "name": "징크스",
+            "why": "바람 장막으로 로켓 평타를 막으며 파고듭니다."
+          },
+          {
+            "id": "Ezreal",
+            "name": "이즈리얼",
+            "why": "바람 장막으로 Q 포킹을 흘려보낼 수 있습니다."
+          }
+        ]
+      },
+      "patch_badge": {
+        "trend": "new",
+        "delta_place": null,
+        "delta_rank": null,
+        "baseline_required": true,
+        "derived_rank": 20,
+        "patch": "26.24"
+      }
+    },
+    {
+      "id": "Teemo",
+      "name": "티모",
+      "role": "메이지",
+      "tier": "S",
+      "tier_score": 2,
+      "best_augment": "마법 미사일",
+      "best_augment_score": 95,
+      "builds": {
+        "base": {
+          "build_key": "base",
+          "label": "기본 정석 · 도트/온힛",
+          "items": [
+            {
+              "name": "리안드리의 고통",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6653.png"
+            },
+            {
+              "name": "내셔의 이빨",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3115.png"
+            },
+            {
+              "name": "라바돈의 죽음모자",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3089.png"
+            }
+          ],
+          "class": "hybrid",
+          "class_basis": "label-keyword:온힛"
+        },
+        "jewel": {
+          "build_key": "jewel",
+          "label": "보석 건틀릿 · Q 한 방",
+          "items": [
+            {
+              "name": "리안드리의 고통",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6653.png"
+            },
+            {
+              "name": "그림자불꽃",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/4645.png"
+            },
+            {
+              "name": "무한의 대검",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3031.png"
+            }
+          ],
+          "class": "ap",
+          "class_basis": "item-class-majority:ap 2/3"
+        },
+        "haste": {
+          "build_key": "haste",
+          "label": "가속/지옥의 전도체 · 버섯 연사",
+          "items": [
+            {
+              "name": "악의",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3118.png"
+            },
+            {
+              "name": "지평선의 초점",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/4628.png"
+            },
+            {
+              "name": "우주의 추진력",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/4629.png"
+            }
+          ],
+          "class": "ap",
+          "class_basis": "item-class-majority:ap 3/3"
+        }
+      },
+      "slots": {
+        "ap": {
+          "build_key": "jewel",
+          "status": "verified",
+          "mixed": false
+        },
+        "ad": {
+          "build_key": "base",
+          "status": "derived",
+          "mixed": true,
+          "note": "AD 전용 빌드는 데이터에 없어 하이브리드 빌드(기본 정석 · 도트/온힛)를 대신 연결"
+        },
+        "tank": {
+          "build_key": "base",
+          "status": "derived",
+          "mixed": true,
+          "note": "탱 전용 빌드는 데이터에 없어 하이브리드 빌드(기본 정석 · 도트/온힛)를 대신 연결"
+        }
+      },
+      "vs_comp": {
+        "tank_heavy": {
+          "status": "verified",
+          "when": [
+            "마법 저항이 높을 때"
+          ],
+          "items": [
+            {
+              "name": "공허의 지팡이",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3135.png",
+              "when": "마법 저항이 높을 때"
+            }
+          ],
+          "tip": "마법 저항이 높을 때 → 공허의 지팡이",
+          "source": "#lol-data champs[Teemo].situational"
+        },
+        "poke": {
+          "status": "verified",
+          "hard_counters_among_poke": [
+            {
+              "id": "Ziggs",
+              "name": "직스",
+              "why": "광역 포킹으로 버섯 지대까지 밀어냅니다."
+            },
+            {
+              "id": "Caitlyn",
+              "name": "케이틀린",
+              "why": "사거리 우위로 먼저 때리고 덫으로 막습니다."
+            }
+          ],
+          "anti_magic_items": [],
+          "tip": "포킹 조합 하드 카운터: 직스 — 광역 포킹으로 버섯 지대까지 밀어냅니다.; 케이틀린 — 사거리 우위로 먼저 때리고 덫으로 막습니다.",
+          "source": "#lol-data champs[Teemo].counters.hard · situational"
+        }
+      },
+      "counters": {
+        "hard": [
+          {
+            "id": "Lux",
+            "name": "럭스",
+            "why": "긴 사거리 속박과 광역에 버섯 각이 무너집니다."
+          },
+          {
+            "id": "Ziggs",
+            "name": "직스",
+            "why": "광역 포킹으로 버섯 지대까지 밀어냅니다."
+          },
+          {
+            "id": "Caitlyn",
+            "name": "케이틀린",
+            "why": "사거리 우위로 먼저 때리고 덫으로 막습니다."
+          }
+        ],
+        "easy": [
+          {
+            "id": "Yasuo",
+            "name": "야스오",
+            "why": "실명으로 평타 딜을 끊고 도트로 깎을 수 있습니다."
+          },
+          {
+            "id": "Jinx",
+            "name": "징크스",
+            "why": "실명으로 핵심 평타를 막으며 견제합니다."
+          },
+          {
+            "id": "DrMundo",
+            "name": "문도 박사",
+            "why": "버섯 둔화와 도트로 접근 내내 체력을 깎습니다."
+          }
+        ]
+      },
+      "patch_badge": {
+        "trend": "new",
+        "delta_place": null,
+        "delta_rank": null,
+        "baseline_required": true,
+        "derived_rank": 14,
+        "patch": "26.24"
+      }
+    },
+    {
+      "id": "Seraphine",
+      "name": "세라핀",
+      "role": "서포터",
+      "tier": "S+",
+      "tier_score": 3,
+      "best_augment": "지옥의 전도체",
+      "best_augment_score": 95,
+      "builds": {
+        "base": {
+          "build_key": "base",
+          "label": "기본 정석 · AP 포킹",
+          "items": [
+            {
+              "name": "루덴의 동반자",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6655.png"
+            },
+            {
+              "name": "그림자불꽃",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/4645.png"
+            },
+            {
+              "name": "라바돈의 죽음모자",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3089.png"
+            }
+          ],
+          "class": "ap",
+          "class_basis": "label-keyword:AP"
+        },
+        "jewel": {
+          "build_key": "jewel",
+          "label": "보석 건틀릿 · Q 한 방",
+          "items": [
+            {
+              "name": "루덴의 동반자",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6655.png"
+            },
+            {
+              "name": "무한의 대검",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3031.png"
+            },
+            {
+              "name": "그림자불꽃",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/4645.png"
+            }
+          ],
+          "class": "ap",
+          "class_basis": "item-class-majority:ap 2/3"
+        },
+        "haste": {
+          "build_key": "haste",
+          "label": "가속/지옥의 전도체 · 유틸",
+          "items": [
+            {
+              "name": "월석 재생기",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6617.png"
+            },
+            {
+              "name": "헬리아의 메아리",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6620.png"
+            },
+            {
+              "name": "흐르는 물의 지팡이",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6616.png"
+            }
+          ],
+          "class": "util",
+          "class_basis": "label-keyword:유틸"
+        }
+      },
+      "slots": {
+        "ap": {
+          "build_key": "base",
+          "status": "verified",
+          "mixed": false
+        },
+        "ad": {
+          "build_key": null,
+          "status": "unverified",
+          "mixed": false,
+          "note": "#lol-data 빌드 3개(base·jewel·haste)에 AD 빌드가 없음"
+        },
+        "tank": {
+          "build_key": null,
+          "status": "unverified",
+          "mixed": false,
+          "note": "#lol-data 빌드 3개(base·jewel·haste)에 탱 빌드가 없음"
+        }
+      },
+      "vs_comp": {
+        "tank_heavy": {
+          "status": "verified",
+          "when": [
+            "마법 저항이 높을 때"
+          ],
+          "items": [
+            {
+              "name": "공허의 지팡이",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3135.png",
+              "when": "마법 저항이 높을 때"
+            }
+          ],
+          "tip": "마법 저항이 높을 때 → 공허의 지팡이",
+          "source": "#lol-data champs[Seraphine].situational"
+        },
+        "poke": {
+          "status": "unverified",
+          "hard_counters_among_poke": [],
+          "anti_magic_items": [],
+          "tip": null,
+          "note": "포킹 챔피언 하드 카운터·마법 대응 상황 아이템 데이터 없음"
+        }
+      },
+      "counters": {
+        "hard": [
+          {
+            "id": "Katarina",
+            "name": "카타리나",
+            "why": "순보로 사거리를 무시하고 바로 붙어 옵니다."
+          },
+          {
+            "id": "Blitzcrank",
+            "name": "블리츠크랭크",
+            "why": "로켓 손 한 번에 포킹 각이 무너집니다."
+          },
+          {
+            "id": "Malphite",
+            "name": "말파이트",
+            "why": "궁극기 진입에 앙코르 각이 사라집니다."
+          }
+        ],
+        "easy": [
+          {
+            "id": "DrMundo",
+            "name": "문도 박사",
+            "why": "비트 발사 둔화로 접근을 늦추며 계속 깎을 수 있습니다."
+          },
+          {
+            "id": "Sona",
+            "name": "소나",
+            "why": "광역 포킹과 앙코르로 한타 주도권을 잡습니다."
+          },
+          {
+            "id": "Amumu",
+            "name": "아무무",
+            "why": "앙코르 매혹으로 진입 각을 미리 끊을 수 있습니다."
+          }
+        ]
+      },
+      "patch_badge": {
+        "trend": "new",
+        "delta_place": null,
+        "delta_rank": null,
+        "baseline_required": true,
+        "derived_rank": 5,
+        "patch": "26.24"
+      }
+    },
+    {
+      "id": "Blitzcrank",
+      "name": "블리츠크랭크",
+      "role": "서포터",
+      "tier": "S",
+      "tier_score": 2,
+      "best_augment": "되풀이",
+      "best_augment_score": 93,
+      "builds": {
+        "base": {
+          "build_key": "base",
+          "label": "기본 정석 · 탱커",
+          "items": [
+            {
+              "name": "얼어붙은 건틀릿",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6662.png"
+            },
+            {
+              "name": "끝없는 절망",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/2502.png"
+            },
+            {
+              "name": "가시 갑옷",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3075.png"
+            }
+          ],
+          "class": "tank",
+          "class_basis": "label-keyword:탱"
+        },
+        "jewel": {
+          "build_key": "jewel",
+          "label": "보석 건틀릿 · AP 그랩",
+          "items": [
+            {
+              "name": "악의",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3118.png"
+            },
+            {
+              "name": "그림자불꽃",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/4645.png"
+            },
+            {
+              "name": "라바돈의 죽음모자",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3089.png"
+            }
+          ],
+          "class": "ap",
+          "class_basis": "label-keyword:AP"
+        },
+        "haste": {
+          "build_key": "haste",
+          "label": "가속/지옥의 전도체 · 그랩 연사",
+          "items": [
+            {
+              "name": "강철심장",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3084.png"
+            },
+            {
+              "name": "정령의 형상",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3065.png"
+            },
+            {
+              "name": "워모그의 갑옷",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3083.png"
+            }
+          ],
+          "class": "tank",
+          "class_basis": "item-class-majority:tank 3/3"
+        }
+      },
+      "slots": {
+        "ap": {
+          "build_key": "jewel",
+          "status": "verified",
+          "mixed": false
+        },
+        "ad": {
+          "build_key": null,
+          "status": "unverified",
+          "mixed": false,
+          "note": "#lol-data 빌드 3개(base·jewel·haste)에 AD 빌드가 없음"
+        },
+        "tank": {
+          "build_key": "base",
+          "status": "verified",
+          "mixed": false
+        }
+      },
+      "vs_comp": {
+        "tank_heavy": {
+          "status": "unverified",
+          "when": [],
+          "items": [],
+          "tip": null,
+          "note": "상대 탱커·마법 저항 대응 상황 아이템이 #lol-data situational 에 없음"
+        },
+        "poke": {
+          "status": "unverified",
+          "hard_counters_among_poke": [],
+          "anti_magic_items": [],
+          "tip": null,
+          "note": "포킹 챔피언 하드 카운터·마법 대응 상황 아이템 데이터 없음"
+        }
+      },
+      "counters": {
+        "hard": [
+          {
+            "id": "Amumu",
+            "name": "아무무",
+            "why": "끌어오면 오히려 궁극기 각을 주는 상대입니다."
+          },
+          {
+            "id": "Malphite",
+            "name": "말파이트",
+            "why": "끌어와도 궁극기 진입을 막지 못합니다."
+          },
+          {
+            "id": "DrMundo",
+            "name": "문도 박사",
+            "why": "끌어와도 녹이지 못하고 앞라인만 내줍니다."
+          }
+        ],
+        "easy": [
+          {
+            "id": "Sona",
+            "name": "소나",
+            "why": "로켓 손 한 번으로 힐러를 한타에서 지울 수 있습니다."
+          },
+          {
+            "id": "Lux",
+            "name": "럭스",
+            "why": "로켓 손으로 포킹 각을 그대로 무너뜨립니다."
+          },
+          {
+            "id": "Ashe",
+            "name": "애쉬",
+            "why": "로켓 손에 끌리면 카이팅 각이 사라집니다."
+          }
+        ]
+      },
+      "patch_badge": {
+        "trend": "new",
+        "delta_place": null,
+        "delta_rank": null,
+        "baseline_required": true,
+        "derived_rank": 17,
+        "patch": "26.24"
+      }
+    },
+    {
+      "id": "Amumu",
+      "name": "아무무",
+      "role": "탱커",
+      "tier": "S",
+      "tier_score": 2,
+      "best_augment": "지옥의 전도체",
+      "best_augment_score": 94,
+      "builds": {
+        "base": {
+          "build_key": "base",
+          "label": "기본 정석 · 탱커",
+          "items": [
+            {
+              "name": "태양불꽃 방패",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3068.png"
+            },
+            {
+              "name": "끝없는 절망",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/2502.png"
+            },
+            {
+              "name": "정령의 형상",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3065.png"
+            }
+          ],
+          "class": "tank",
+          "class_basis": "label-keyword:탱"
+        },
+        "jewel": {
+          "build_key": "jewel",
+          "label": "보석 건틀릿 · AP 궁극기",
+          "items": [
+            {
+              "name": "악의",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3118.png"
+            },
+            {
+              "name": "그림자불꽃",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/4645.png"
+            },
+            {
+              "name": "라바돈의 죽음모자",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3089.png"
+            }
+          ],
+          "class": "ap",
+          "class_basis": "label-keyword:AP"
+        },
+        "haste": {
+          "build_key": "haste",
+          "label": "가속/지옥의 전도체 · 도트 탱",
+          "items": [
+            {
+              "name": "리안드리의 고통",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6653.png"
+            },
+            {
+              "name": "라일라이의 수정홀",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3116.png"
+            },
+            {
+              "name": "우주의 추진력",
+              "img": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/4629.png"
+            }
+          ],
+          "class": "tank",
+          "class_basis": "label-keyword:탱"
+        }
+      },
+      "slots": {
+        "ap": {
+          "build_key": "jewel",
+          "status": "verified",
+          "mixed": false
+        },
+        "ad": {
+          "build_key": null,
+          "status": "unverified",
+          "mixed": false,
+          "note": "#lol-data 빌드 3개(base·jewel·haste)에 AD 빌드가 없음"
+        },
+        "tank": {
+          "build_key": "base",
+          "status": "verified",
+          "mixed": false
+        }
+      },
+      "vs_comp": {
+        "tank_heavy": {
+          "status": "unverified",
+          "when": [],
+          "items": [],
+          "tip": null,
+          "note": "상대 탱커·마법 저항 대응 상황 아이템이 #lol-data situational 에 없음"
+        },
+        "poke": {
+          "status": "verified",
+          "hard_counters_among_poke": [
+            {
+              "id": "Ashe",
+              "name": "애쉬",
+              "why": "둔화와 카이팅으로 붕대 각을 주지 않습니다."
+            }
+          ],
+          "anti_magic_items": [],
+          "tip": "포킹 조합 하드 카운터: 애쉬 — 둔화와 카이팅으로 붕대 각을 주지 않습니다.",
+          "source": "#lol-data champs[Amumu].counters.hard · situational"
+        }
+      },
+      "counters": {
+        "hard": [
+          {
+            "id": "Jinx",
+            "name": "징크스",
+            "why": "긴 사거리 카이팅에 접근이 계속 끊깁니다."
+          },
+          {
+            "id": "Ashe",
+            "name": "애쉬",
+            "why": "둔화와 카이팅으로 붕대 각을 주지 않습니다."
+          },
+          {
+            "id": "Kaisa",
+            "name": "카이사",
+            "why": "대시와 궁극기로 궁극기 범위를 빠져나갑니다."
+          }
+        ],
+        "easy": [
+          {
+            "id": "Katarina",
+            "name": "카타리나",
+            "why": "붕대와 궁극기 기절이 진입과 궁극기를 끊습니다."
+          },
+          {
+            "id": "Yasuo",
+            "name": "야스오",
+            "why": "기절 연계로 돌진 각을 그대로 막을 수 있습니다."
+          },
+          {
+            "id": "MissFortune",
+            "name": "미스 포츈",
+            "why": "붕대 기절로 쌍권총 난사를 끊을 수 있습니다."
+          }
+        ]
+      },
+      "patch_badge": {
+        "trend": "new",
+        "delta_place": null,
+        "delta_rank": null,
+        "baseline_required": true,
+        "derived_rank": 16,
+        "patch": "26.24"
+      }
+    }
+  ],
+  "summary": {
+    "champions": 24,
+    "slots_filled": {
+      "ap": 17,
+      "ad": 12,
+      "tank": 7
+    },
+    "slots_missing_count": 36,
+    "slots_missing": [
+      {
+        "champion": "Ashe",
+        "slot": "tank"
+      },
+      {
+        "champion": "Ahri",
+        "slot": "ad"
+      },
+      {
+        "champion": "Ahri",
+        "slot": "tank"
+      },
+      {
+        "champion": "Jinx",
+        "slot": "ap"
+      },
+      {
+        "champion": "Jinx",
+        "slot": "tank"
+      },
+      {
+        "champion": "Lux",
+        "slot": "tank"
+      },
+      {
+        "champion": "Lucian",
+        "slot": "ap"
+      },
+      {
+        "champion": "Lucian",
+        "slot": "tank"
+      },
+      {
+        "champion": "Malphite",
+        "slot": "ad"
+      },
+      {
+        "champion": "Brand",
+        "slot": "ad"
+      },
+      {
+        "champion": "Brand",
+        "slot": "tank"
+      },
+      {
+        "champion": "Jayce",
+        "slot": "ap"
+      },
+      {
+        "champion": "Jayce",
+        "slot": "tank"
+      },
+      {
+        "champion": "Ezreal",
+        "slot": "ap"
+      },
+      {
+        "champion": "Ezreal",
+        "slot": "tank"
+      },
+      {
+        "champion": "DrMundo",
+        "slot": "ap"
+      },
+      {
+        "champion": "DrMundo",
+        "slot": "ad"
+      },
+      {
+        "champion": "Sona",
+        "slot": "ad"
+      },
+      {
+        "champion": "Sona",
+        "slot": "tank"
+      },
+      {
+        "champion": "MissFortune",
+        "slot": "tank"
+      },
+      {
+        "champion": "Caitlyn",
+        "slot": "ap"
+      },
+      {
+        "champion": "Caitlyn",
+        "slot": "tank"
+      },
+      {
+        "champion": "Veigar",
+        "slot": "ad"
+      },
+      {
+        "champion": "Veigar",
+        "slot": "tank"
+      },
+      {
+        "champion": "Karthus",
+        "slot": "ad"
+      },
+      {
+        "champion": "Karthus",
+        "slot": "tank"
+      },
+      {
+        "champion": "Ziggs",
+        "slot": "ad"
+      },
+      {
+        "champion": "Ziggs",
+        "slot": "tank"
+      },
+      {
+        "champion": "Katarina",
+        "slot": "ad"
+      },
+      {
+        "champion": "Katarina",
+        "slot": "tank"
+      },
+      {
+        "champion": "Yasuo",
+        "slot": "ap"
+      },
+      {
+        "champion": "Yasuo",
+        "slot": "tank"
+      },
+      {
+        "champion": "Seraphine",
+        "slot": "ad"
+      },
+      {
+        "champion": "Seraphine",
+        "slot": "tank"
+      },
+      {
+        "champion": "Blitzcrank",
+        "slot": "ad"
+      },
+      {
+        "champion": "Amumu",
+        "slot": "ad"
+      }
+    ],
+    "vs_tank_heavy": {
+      "verified": 19,
+      "unverified": 5
+    },
+    "vs_poke": {
+      "verified": 12,
+      "unverified": 12
+    },
+    "poke_member_ids": [
+      "Ashe",
+      "Caitlyn",
+      "Jayce",
+      "Seraphine",
+      "Varus",
+      "Ziggs"
+    ],
+    "tank_member_ids": [
+      "Malphite",
+      "DrMundo",
+      "Amumu"
+    ],
+    "all_champions_baseline_required": true
+  }
+}

@@ -620,7 +620,29 @@ class PostgresSyntaxTests(unittest.TestCase):
         self.assertEqual(len(report_stmts), 6)
         for stmt in report_stmts:
             self.assertEqual(type(stmt.stmt).__name__, "SelectStmt")
-        self.assertEqual(len(pglast.parse_sql(ANALYTICS_SQL)), 3)
+        # 153-A: 구문 수 리터럴(3)은 120-A(PR #217)의 ④ 절 가산 뒤 pglast 8.9 결과(4)와 어긋났다.
+        #        숫자를 맞추는 대신 각 구문의 종류와 절 ①~④ 순서·대표 토큰을 직접 검증한다.
+        analytics_stmts = pglast.parse_sql(ANALYTICS_SQL)
+        self.assertEqual(len(analytics_stmts), 4, "analytics.sql = ①②③④ 4개 SELECT")
+        for stmt in analytics_stmts:
+            self.assertEqual(type(stmt.stmt).__name__, "SelectStmt")
+        # pglast 의 stmt_location·stmt_len 은 UTF-8 바이트가 아니라 문자열(문자) 오프셋이다.
+        snippets = []
+        for stmt in analytics_stmts:
+            start = stmt.stmt_location or 0
+            length = stmt.stmt_len or (len(ANALYTICS_SQL) - start)
+            snippets.append(ANALYTICS_SQL[start:start + length])
+        # 절 순서: ① 재검색률 · ② 0건 검색어 TOP 20 · ③ 1자 검색어 합계 · ④ 관찰 완료 코호트 재검색률
+        self.assertIn("zero_result_events", snippets[0])
+        self.assertIn("zero_then_researched", snippets[1])
+        self.assertIn("one_char_terms", snippets[2])
+        self.assertIn("incomplete_browsers", snippets[3])
+        self.assertNotIn("one_char_terms", snippets[0])
+        self.assertNotIn("incomplete_browsers", snippets[2])
+        # 절 표식 ①~④ 와 구문 수가 1:1 이다.
+        for marker in ("-- ①", "-- ②", "-- ③", "-- ④"):
+            self.assertIn(marker, ANALYTICS_SQL)
+        self.assertEqual(ANALYTICS_SQL.count("-- ④"), 1)
 
     def test_schema_has_two_create_table_and_two_deny_policies(self):
         stmts = [type(s.stmt).__name__ for s in pglast.parse_sql(SCHEMA_SQL)]

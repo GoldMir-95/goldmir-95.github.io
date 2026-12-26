@@ -426,6 +426,7 @@ from terms where char_length(term_key) = 1;
 | localStorage 키 문자열 | **78** (코드 리터럴, 별칭·접두사 포함) | 092 문서 표현 "약 60종" |
 
 - **#196 결합 트리 기준 차이**: `i18n` 739키(+8) · `search.json` `build_id` `b3cd426ae4` · localStorage 리터럴 79(`nexa:recent-tools:v1` 추가) · 그 밖 HTML 162·색인 399·허브 14·도구 15·codes 4·feed 1·sitemap 155 동일.
+- **148-A 스냅샷 동기화(12-26)**: 12-26 릴리스 `site/static/js/nexa-132b.js`(132-B)가 localStorage 리터럴 6종(`nexa:resume:v1`·`nexa:report-draft:v1`·`nexa:tft:share-fmt:v1`·`nexa:silver:roadmap:v1`·`nexa:pokemon:auto-calc:v1`·`nexa:patch-banner:`)을 추가해 실측 **79 → 85**. 구형 스냅샷을 아래 `113A-MIGRATION` JSON 과 테스트 리터럴에만 반영했다(코드 수정 없음).
 - 네트워크 요청: `search.js` 검색 색인 `fetch` 1개(같은 출처) 외 앱 JS 네트워크 코드 없음. 외부 스크립트는 AdSense(운영 호스트 가드) + GA4(기본 OFF, 동의 시).
 
 ### 8.2 경로 매핑 (현행 정적 → Next.js)
@@ -605,26 +606,138 @@ from terms where char_length(term_key) = 1;
 {
   "source": "data/game-data/silver-palace/missions.json",
   "rows": 52,
-  "top_level_keys": ["verified_at", "status", "note", "rows"],
-  "columns_109a_10": ["status", "slug", "title", "aliases", "next_action", "location_or_requirement", "steps", "game_version", "verified_at", "source_url"],
-  "actual_fields": ["slug", "status", "category", "title", "aliases", "next_action", "location_or_requirement", "steps", "game_version", "verified_at", "source_url", "tip", "likes"],
-  "extra_fields": ["category", "tip", "likes"],
-  "field_counts": {"slug": 52, "status": 52, "category": 52, "title": 52, "aliases": 52, "next_action": 52, "location_or_requirement": 52, "steps": 52, "game_version": 52, "verified_at": 52, "source_url": 52, "tip": 52, "likes": 52},
-  "types": {"slug": "string", "status": "string", "category": "string", "title": "string", "aliases": "array", "next_action": "string", "location_or_requirement": "string", "steps": "array", "game_version": "string", "verified_at": "string(date)", "source_url": "string(url)", "tip": "string", "likes": "integer"},
-  "status_counts": {"published": 52},
-  "verified_at_values": ["2026-12-15", "2026-12-16"],
-  "game_version_values": ["1.0"],
-  "categories": ["단서", "육성", "자물쇠", "전투"],
+  "top_level_keys": [
+    "verified_at",
+    "checked_at",
+    "sources",
+    "status",
+    "note",
+    "rows"
+  ],
+  "columns_109a_10": [
+    "status",
+    "slug",
+    "title",
+    "aliases",
+    "next_action",
+    "location_or_requirement",
+    "steps",
+    "game_version",
+    "verified_at",
+    "source_url"
+  ],
+  "actual_fields": [
+    "slug",
+    "status",
+    "category",
+    "title",
+    "aliases",
+    "next_action",
+    "location_or_requirement",
+    "steps",
+    "game_version",
+    "verified_at",
+    "source_url",
+    "tip",
+    "likes"
+  ],
+  "extra_fields": [
+    "category",
+    "tip",
+    "likes"
+  ],
+  "field_counts": {
+    "slug": 52,
+    "status": 52,
+    "category": 52,
+    "title": 52,
+    "aliases": 52,
+    "next_action": 52,
+    "location_or_requirement": 52,
+    "steps": 52,
+    "game_version": 52,
+    "verified_at": 52,
+    "source_url": 52,
+    "tip": 52,
+    "likes": 52
+  },
+  "types": {
+    "slug": "string",
+    "status": "string",
+    "category": "string",
+    "title": "string",
+    "aliases": "array",
+    "next_action": "string",
+    "location_or_requirement": "string",
+    "steps": "array",
+    "game_version": "string",
+    "verified_at": "string(date)",
+    "source_url": "string(url)",
+    "tip": "string",
+    "likes": "integer"
+  },
+  "status_counts": {
+    "published": 52
+  },
+  "verified_at_values": [
+    "2026-12-15",
+    "2026-12-16"
+  ],
+  "game_version_values": [
+    "1.0"
+  ],
+  "categories": [
+    "단서",
+    "육성",
+    "자물쇠",
+    "전투"
+  ],
   "unique_slugs": 52,
-  "alias_len": [4, 25],
-  "steps_len": [3, 14],
-  "likes_values": [0],
+  "alias_len": [
+    4,
+    25
+  ],
+  "steps_len": [
+    3,
+    14
+  ],
+  "likes_values": [
+    0
+  ],
   "source_url_unique": 22,
-  "loader_required": ["slug", "status", "category", "title", "steps"],
-  "hub_required": ["slug", "title", "next_action", "location_or_requirement", "game_version", "verified_at"],
+  "loader_required": [
+    "slug",
+    "status",
+    "category",
+    "title",
+    "steps"
+  ],
+  "hub_required": [
+    "slug",
+    "title",
+    "next_action",
+    "location_or_requirement",
+    "game_version",
+    "verified_at"
+  ],
   "sheet_sync_refs": 0,
-  "proposed_10": ["status", "slug", "title", "category", "aliases", "next_action", "location_or_requirement", "steps", "game_version", "verified_at"],
-  "proposed_extra": ["source_url", "tip", "likes"]
+  "proposed_10": [
+    "status",
+    "slug",
+    "title",
+    "category",
+    "aliases",
+    "next_action",
+    "location_or_requirement",
+    "steps",
+    "game_version",
+    "verified_at"
+  ],
+  "proposed_extra": [
+    "source_url",
+    "tip",
+    "likes"
+  ]
 }
 ```
 
@@ -653,30 +766,75 @@ from terms where char_length(term_key) = 1;
 ```json
 {
   "html_total": 162,
-  "html_per_lang": {"ko": 41, "en": 41, "zh-hant": 41},
+  "html_per_lang": {
+    "ko": 41,
+    "en": 41,
+    "zh-hant": 41
+  },
   "html_non_lang": 39,
   "search_entries": 399,
   "search_build_id": "2f70ea7b0e",
-  "search_kinds": {"character": 48, "game": 54, "guide": 84, "hub": 3, "page": 24, "tool": 186},
-  "search_langs": {"en": 127, "ko": 145, "zh-Hant": 127},
-  "i18n_languages": ["ko", "en", "zh-Hant"],
+  "search_kinds": {
+    "character": 48,
+    "game": 54,
+    "guide": 84,
+    "hub": 3,
+    "page": 24,
+    "tool": 186
+  },
+  "search_langs": {
+    "en": 127,
+    "ko": 145,
+    "zh-Hant": 127
+  },
+  "i18n_languages": [
+    "ko",
+    "en",
+    "zh-Hant"
+  ],
   "i18n_default": "en",
-  "i18n_strings": 741,
-  "extra_hubs": 14,
+  "i18n_strings": 743,
+  "extra_hubs": 15,
   "tool_pages_total": 15,
   "tool_pages_published": 15,
   "codes_html": 4,
   "feed_html": 1,
   "guides": 28,
-  "registry_games": ["ananta", "palworld-mobile", "dednet", "gta-6"],
-  "game_data_games": ["silver-palace"],
+  "registry_games": [
+    "ananta",
+    "palworld-mobile",
+    "dednet",
+    "gta-6"
+  ],
+  "game_data_games": [
+    "silver-palace"
+  ],
   "sitemap_urls": 155,
   "sitemap_hreflang": 556,
   "feed_items": 20,
-  "localstorage_key_literals": 79,
-  "merged_i18n_strings": 741,
+  "localstorage_key_literals": 87,
+  "merged_i18n_strings": 743,
   "merged_search_build_id": "b3cd426ae4",
-  "merged_localstorage_key_literals": 79,
-  "gap_ids": ["N1", "N2", "N3", "N4", "N5", "N6", "N7", "N8", "N9", "N10", "N11", "N12", "N13", "N14", "N15", "N16", "N17", "N18"]
+  "merged_localstorage_key_literals": 87,
+  "gap_ids": [
+    "N1",
+    "N2",
+    "N3",
+    "N4",
+    "N5",
+    "N6",
+    "N7",
+    "N8",
+    "N9",
+    "N10",
+    "N11",
+    "N12",
+    "N13",
+    "N14",
+    "N15",
+    "N16",
+    "N17",
+    "N18"
+  ]
 }
 ```

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ko" data-theme="light" data-nxs-game="ananta">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ANANTA(무한대) 허브 | NEXA</title>
+<meta name="description" content="ANANTA(무한대) 계산기·지도·캐릭터로 바로 가는 미니멀 허브. 확인되지 않은 출시 정보는 적지 않습니다.">
+<link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
+<link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
+<script src="{{BASE}}/assets/js/nexa-image-system.js?v={{BUILD_ID}}" defer></script>
+<style>
+/* 141-B·148-B ANANTA 미니멀: 배지 1개·공식 출처·초성검색 프리뷰. 새 수치·일정 없음. */
+.an141{max-width:760px;margin:0 auto;padding:28px 18px 48px;color:var(--nx-text,#1a2233)}
+.an141 h1{margin:0;font-size:clamp(28px,5vw,40px);letter-spacing:-.03em}
+.an141 .lede{margin:10px 0 22px;line-height:1.65;color:var(--nx-muted,#55606e);word-break:keep-all}
+.an141 .links{display:grid;gap:10px}
+.an141 a.card{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px;padding:14px 16px;border:1px solid var(--nx-border-solid,#dde3ec);border-radius:14px;background:var(--nx-surface,#fff);color:inherit;text-decoration:none;font-weight:800}
+.an141 a.card small{display:block;margin-top:2px;font-weight:600;color:var(--nx-muted,#55606e)}
+.an141 a.card:focus-visible{outline:2px solid var(--nx-accent,#c9184a);outline-offset:2px}
+.an141 .note{margin-top:18px;font-size:13px;line-height:1.6;color:var(--nx-muted,#44506a)}
+.an141 .badge{display:inline-block;margin-left:10px;padding:4px 12px;border-radius:999px;vertical-align:middle;background:#7c2d12;color:#fff;font-size:13px;font-weight:800;white-space:nowrap}
+.an141 .search{display:flex;flex-direction:column;gap:6px;margin:0 0 14px;font-weight:700}
+.an141 .search input{min-height:44px;padding:10px 14px;border:1px solid var(--nx-border-solid,#c3ccd9);border-radius:12px;background:var(--nx-surface,#fff);color:inherit;font:inherit}
+.an141 .search input:focus-visible{outline:2px solid var(--nx-accent,#c9184a);outline-offset:2px}
+.an141 .search small{font-weight:600;color:var(--nx-muted,#44506a)}
+.an141 a.card[hidden]{display:none}
+.an141 .empty{padding:14px;border:1px dashed var(--nx-border-solid,#c3ccd9);border-radius:14px;color:var(--nx-muted,#44506a)}
+.an141 .src a{display:inline-flex;align-items:center;min-height:44px;font-weight:800}
+</style>
+</head>
+<body>
+<a class="nx-skip" href="#main">본문으로 건너뛰기</a>
+<header class="nx-top"><div class="nx-shell nx-top-inner">
+  <a class="nx-brand" href="{{BASE}}/ko/" aria-label="NEXA 홈"><span class="nx-brand-mark" aria-hidden="true">N</span><span class="nx-brand-site">NEXA</span><span class="nx-brand-sep" aria-hidden="true">/</span><span class="nx-brand-title">ANANTA</span></a>
+  {{NAV}}
+</div></header>
+<main class="an141" id="main">
+  <h1>ANANTA <span lang="en">(무한대)</span><span class="badge">출시 예정</span></h1>
+  <p class="lede">필요한 것만 바로 엽니다. 출시 일정처럼 아직 확인되지 않은 정보는 여기에 적지 않습니다.</p>
+  <label class="search">메뉴 검색 <small>미리보기 — 한글·초성(예: ㄱㅅㄱ)으로 바로가기를 거릅니다</small>
+    <input type="search" id="an-q" placeholder="계산기 · ㄱㅅㄱ · 지도" autocomplete="off">
+  </label>
+  <nav class="links" id="an-links" aria-label="ANANTA 바로가기">
+    <a class="card" href="{{BASE}}/ko/ananta/tools/calculator/"><span>계산기<small>성장 재료·재화 계산</small></span><span aria-hidden="true">→</span></a>
+    <a class="card" href="{{BASE}}/ko/ananta/map/"><span>지도<small>방문 체크는 이 브라우저에만 저장</small></span><span aria-hidden="true">→</span></a>
+    <a class="card" href="{{BASE}}/ko/ananta/characters/"><span>캐릭터<small>공개된 캐릭터만 표시</small></span><span aria-hidden="true">→</span></a>
+  </nav>
+  <p class="empty" id="an-empty" hidden>검색 결과가 없습니다. 다른 단어나 초성으로 찾아보세요.</p>
+  <p class="note src">공식 출처: <a href="https://www.anantagame.com/" rel="noopener" target="_blank">ANANTA 공식 사이트</a><br>
+  NEXA는 ANANTA의 비공식 정보 허브입니다. 게임 이름과 상표는 각 권리자에게 있습니다.</p>
+</main>
+<script>
+/* 148-B 초성검색 프리뷰: 카드 이름·설명만 거른다(새 데이터 없음) */
+(function(){
+  var q=document.getElementById('an-q'), cards=[].slice.call(document.querySelectorAll('#an-links a.card')),
+      empty=document.getElementById('an-empty');
+  var CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+  function chosung148(s){return [].map.call(s,function(c){var code=c.charCodeAt(0)-0xAC00;return code>=0&&code<11172?CHO[Math.floor(code/588)]:c;}).join('');}
+  function match148(text,query){
+    query=query.trim().toLowerCase(); if(!query) return true;
+    if(text.toLowerCase().indexOf(query)>=0) return true;
+    return /^[ㄱ-ㅎ]+$/.test(query)&&chosung148(text).indexOf(query)>=0;
+  }
+  if(q)q.addEventListener('input',function(){
+    var shown=0;
+    cards.forEach(function(card){
+      var ok=match148(card.textContent,q.value);
+      card.hidden=!ok; if(ok)shown++;
+    });
+    if(empty)empty.hidden=shown>0;
+  });
+  window.__ananta148={chosung:chosung148,match:match148};
+})();
+</script>
+</body>
+</html>

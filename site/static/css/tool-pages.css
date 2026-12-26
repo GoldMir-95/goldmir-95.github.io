@@ -238,3 +238,48 @@
 .tc-share-bar .tc-btn { min-height: 44px; padding: .55em 1.05em; font-weight: 700; }
 .tc-recent a, .tc-jump a { min-height: 44px; }
 @media (prefers-reduced-motion: reduce) { .tc * { transition: none !important; animation: none !important; } }
+
+/* 141-B: ?s= 결과 링크 복사 버튼 + 모바일 결과 sticky 압축 */
+.tc-share-bar { display: flex; flex-wrap: wrap; gap: .45em; align-items: center; }
+.tc-share-link141 { white-space: nowrap; }
+@media (max-width: 640px) {
+  .tc-result { position: sticky; bottom: 8px; z-index: 5; box-shadow: 0 6px 24px rgba(0,0,0,.18); }
+  .tc-share-bar .tc-btn { flex: 1 1 auto; }
+}
+
+/* 148-B: 결과 고대비 카드·복사 토스트·44px·모바일 1화면 (양테마 AA 지향) */
+.tc-result {
+  color: var(--text, #14181f);
+  background: var(--surface-2, #f4f4f6);
+  border: 1px solid var(--border-strong, var(--border, #b9c2d0));
+  border-left: 5px solid var(--accent, #1d4ed8);
+}
+.tc-answer { color: var(--text, #14181f); }
+.tc-result .tc-note, .tc-result .tc-meta { color: var(--text-2, #3f4a5a); }
+html[data-theme="dark"] .tc-result { background: var(--surface-2, #171c24); border-color: var(--border-strong, #3d4756); }
+html[data-theme="dark"] .tc-result .tc-note,
+html[data-theme="dark"] .tc-result .tc-meta { color: var(--text-2, #b6c0cf); }
+.tc-toast148 {
+  position: fixed; left: 50%; bottom: 24px; z-index: 9999;
+  transform: translate(-50%, 8px); max-width: min(92vw, 480px);
+  padding: 12px 16px; border-radius: 12px; text-align: center;
+  background: #14181f; color: #ffffff; font-size: 14px; line-height: 1.5;
+  box-shadow: 0 8px 30px rgba(0,0,0,.35); opacity: 0; pointer-events: none;
+  transition: opacity .18s ease, transform .18s ease;
+}
+.tc-toast148.show { opacity: 1; transform: translate(-50%, 0); }
+html[data-theme="dark"] .tc-toast148 { background: #f4f6fa; color: #14181f; }
+.tc .tc-table a, .tc .tc-result a { display: inline-flex; align-items: center; min-height: 44px; }
+.tc-share-bar .tc-btn { min-height: 44px; }
+@media (max-width: 640px) {
+  /* 결과+복사가 한 화면에: 결과 카드 높이 상한·내부 스크롤, 입력 간격 압축 */
+  .tc-result { position: static; max-height: 38dvh; overflow-y: auto; } /* 148-B: sticky는 복사 바 하나로 */
+  .tc-form, .tc-bar { gap: .5em; }
+  .tc-share-bar { position: sticky; bottom: 8px; z-index: 6; }
+  .tc-share-bar .tc-btn { flex: 1 1 auto; justify-content: center; }
+}
+@media (prefers-contrast: more) {
+  .tc-result { border-width: 2px; border-left-width: 6px; }
+  .tc-btn, .tc-pick { border-width: 2px; }
+}
+@media (prefers-reduced-motion: reduce) { .tc-toast148 { transition: none; } }

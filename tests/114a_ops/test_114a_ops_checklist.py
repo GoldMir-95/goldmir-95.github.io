@@ -20,12 +20,15 @@ from __future__ import annotations
 
 import json
 import re
+import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tests"))
+from dist_guard import dist_state  # noqa: E402
 DOC_PATH = ROOT / "docs/114a-release-and-ops-checklist.md"
 CFG_PATH = ROOT / "config.json"
 CHROME_PATH = ROOT / "site/static/js/chrome.js"
@@ -320,8 +323,8 @@ def test_chrome_js_measurement_contract():
 
 
 def _need_dist():
-    if not (DIST / "sitemap.xml").exists() or not (DIST / "robots.txt").exists():
-        pytest.skip("dist 없음 — python3 scripts/build.py --clean 먼저 실행")
+    if dist_state(ROOT) != "fresh":
+        pytest.skip("dist 없음/낡음 — python3 scripts/build.py --clean 먼저 실행")
 
 
 def test_robots_txt():
@@ -367,8 +370,11 @@ def test_sitemap_valid_unique_and_domain():
 def test_sitemap_covers_hubs_tools_guides():
     _need_dist()
     urls = set(_sitemap_urls())
-    # 허브 14
+    # 허브 15 중 ANANTA 는 EXTRA_APPS 예약(147-A 가드)으로 sitemap 미편입 — 등록 허브 14
     hubs = sorted(p.parent.name for p in (ROOT / "site/extra").glob("*/index.html"))
+    assert len(hubs) == 15 and "ananta" in hubs
+    assert f"{ORIGIN}/ananta/" not in urls
+    hubs = [h for h in hubs if h != "ananta"]
     assert len(hubs) == 14
     for h in hubs:
         assert f"{ORIGIN}/{h}/" in urls, f"허브 누락: {h}"

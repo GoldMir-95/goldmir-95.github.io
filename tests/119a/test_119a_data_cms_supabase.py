@@ -346,7 +346,7 @@ class I18nCoverageTests(unittest.TestCase):
                 if not str(entry.get(lang, "")).strip():
                     bad.append((key, lang))
         self.assertEqual(bad, [], f"i18n.json 결손: {bad[:10]}")
-        self.assertEqual(len(I18N_STRINGS), 741)  # 12-26 릴리스: PR #228 footer.analytics_on/off +2키
+        self.assertEqual(len(I18N_STRINGS), 743)  # 153-A: PR #228 741 + hub.ananta.card/desc 2키
 
     def test_zero_result_guidance_keys_in_three_languages(self):
         for key in ("search.empty", "hub.search.empty", "search.empty_suggest", "search.empty_tools",

@@ -1,0 +1,224 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://goldmir-95.github.io/schemas/overlay/patch-feed-spec.json",
+  "title": "NEXA Overlay Patch/Hotfix Delta Feed v1 (146-A)",
+  "description": "인게임 오버레이 클라이언트가 폴링 또는 웹훅 푸시로 소비하는 패치·핫픽스 변경 델타 피드의 JSON 스펙(v1). 클라이언트는 직전 응답의 etag 를 If-None-Match 로 보내 변경이 없으면 304 Not Modified 를 받는다. delta_items 가 비어 있으면 변경 없음이며, ttl_sec 동안은 재요청 전에 로컬 캐시를 신뢰해도 된다. checksum 은 etag·checksum 필드를 제외한 본문의 정규 JSON(키 정렬·공백 없음·UTF-8)에 대한 SHA-256 이다.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "game_slug",
+    "patch_version",
+    "updated_at",
+    "etag",
+    "delta_items",
+    "ttl_sec",
+    "checksum"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0",
+      "description": "델타 피드 스펙 버전. 현재 1.0."
+    },
+    "game_slug": {
+      "type": "string",
+      "enum": [
+        "tft",
+        "lol",
+        "silver-palace"
+      ],
+      "description": "지원 게임 슬러그. /api/overlay/v1/{game} 의 {game} 과 같은 값."
+    },
+    "patch_version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 32,
+      "description": "이 델타가 속한 패치/핫픽스 버전(예: TFT 19.2, LoL 26.24, 실버 팰리스 1.0)."
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$",
+      "description": "원천 데이터의 기준 시각(RFC 3339). 생성 시각이 아니라 출처 데이터의 갱신 시각이다."
+    },
+    "etag": {
+      "type": "string",
+      "pattern": "^\"sha256-[0-9a-f]{64}\"$",
+      "description": "HTTP ETag 헤더와 같은 강한(strong) 엔티티 태그. 다음 요청의 If-None-Match 에 그대로 보낸다."
+    },
+    "delta_items": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "$ref": "#/$defs/deltaItem"
+      },
+      "description": "변경 항목 목록. 비어 있으면 변경 없음(하트비트)."
+    },
+    "ttl_sec": {
+      "type": "integer",
+      "const": 60,
+      "description": "이 피드를 캐시해도 되는 시간(초). 기본 60초 — HTTP Cache-Control max-age=60 과 같은 값."
+    },
+    "checksum": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "description": "etag·checksum 을 제외한 본문의 정규 JSON(키 정렬·공백 없음·UTF-8) SHA-256. 변조 확인용."
+    }
+  },
+  "$defs": {
+    "deltaItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "entity",
+        "change",
+        "version",
+        "summary"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "안정적인 항목 식별자(예: tft:deck:ashe, lol:augment:보석 건틀릿, silver-palace:mission:constabulary-safe)."
+        },
+        "entity": {
+          "type": "string",
+          "enum": [
+            "deck",
+            "item",
+            "augment",
+            "mission",
+            "character",
+            "boss",
+            "fact"
+          ],
+          "description": "변경된 데이터 종류."
+        },
+        "change": {
+          "type": "string",
+          "enum": [
+            "added",
+            "updated",
+            "removed"
+          ],
+          "description": "변경 종류. removed 는 클라이언트 캐시에서 해당 id 를 지우라는 뜻."
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "description": "이 항목이 유효한 패치/버전."
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "사람이 읽는 한 줄 변경 요약(오버레이 알림용)."
+        }
+      }
+    },
+    "bundleEnvelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "game_slug",
+        "patch_version",
+        "updated_at",
+        "etag",
+        "ttl_sec",
+        "checksum",
+        "data"
+      ],
+      "description": "GET /api/overlay/v1/{game} 200 응답(경량 JSON 번들)의 봉투. overlay-app/api/generated/*.json 이 이 형식을 따른다.",
+      "properties": {
+        "schema_version": {
+          "type": "string",
+          "const": "1.0"
+        },
+        "game_slug": {
+          "type": "string",
+          "enum": [
+            "tft",
+            "lol",
+            "silver-palace"
+          ]
+        },
+        "patch_version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$"
+        },
+        "etag": {
+          "type": "string",
+          "pattern": "^\"sha256-[0-9a-f]{64}\"$"
+        },
+        "ttl_sec": {
+          "type": "integer",
+          "const": 60
+        },
+        "checksum": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "data": {
+          "type": "object",
+          "description": "게임별 경량 데이터. 게임마다 하위 키가 다르며, 전체 응답은 비압축·gzip 모두 50KB(51,200 bytes) 미만이어야 한다."
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "schema_version": "1.0",
+      "game_slug": "tft",
+      "patch_version": "19.2",
+      "updated_at": "2026-12-26T15:08:02+09:00",
+      "ttl_sec": 60,
+      "delta_items": [
+        {
+          "id": "tft:deck:ashe",
+          "entity": "deck",
+          "change": "updated",
+          "version": "19.2",
+          "summary": "전쟁기계 애쉬 리롤 — 3성 애쉬 코어 아이템 변경(무한의 대검·최후의 속삭임·크라켄의 분노)"
+        },
+        {
+          "id": "tft:item:deathblade",
+          "entity": "item",
+          "change": "added",
+          "version": "19.2",
+          "summary": "죽음의 검 — B.F. 대검 2개 조합, 공격력 15% 증폭"
+        }
+      ],
+      "etag": "\"sha256-5d38d698d64d389f1f21574fd8ecada93a30d6e932a1f31bcba0cb8e56225033\"",
+      "checksum": "sha256:5d38d698d64d389f1f21574fd8ecada93a30d6e932a1f31bcba0cb8e56225033"
+    }
+  ],
+  "x-nexa": {
+    "task": "146-A",
+    "endpoint": "/api/overlay/v1/{game}",
+    "supported_games": [
+      "tft",
+      "lol",
+      "silver-palace"
+    ],
+    "max_response_bytes": 51200,
+    "cache_control": "public, max-age=60, stale-while-revalidate=300",
+    "ttl_sec": 60,
+    "etag_format": "\"sha256-<64 lowercase hex>\"",
+    "checksum_format": "sha256:<64 lowercase hex>",
+    "checksum_covers": "etag·checksum 을 제외한 본문의 정규 JSON(sort_keys, separators=(',',':'), UTF-8)",
+    "generated_dir": "overlay-app/api/generated",
+    "builder": "scripts/build_overlay_bundle.py",
+    "not_modified_status": 304,
+    "unsupported_game_status": 404
+  }
+}

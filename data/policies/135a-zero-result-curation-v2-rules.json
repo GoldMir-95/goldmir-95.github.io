@@ -1,0 +1,137 @@
+{
+  "schema_version": "2.0.0",
+  "kind": "nexa-zero-result-curation-v2-rules",
+  "policy_id": "135a-zero-result-curation-v2",
+  "revision": "1.0.0",
+  "effective_date": "2026-12-26",
+  "title": "0건 검색어 TOP 20 자동 큐레이션 엔진 v2 — 정규화·중복 클러스터링·최근성·허브 가중·draft 강제",
+  "owner": "Pickle (135-A)",
+  "status": "active",
+  "execution_mode": "draft-only",
+  "base_policy_path": "data/policies/129a-zero-result-curation-rules.json",
+  "base_engine": "scripts/zero_result_curator.py",
+  "top_n": 20,
+  "data_status": {
+    "live_zero_result_raw": "not-collected",
+    "label": "synthetic-sample",
+    "note": "실측 0건 원문 미수집 — v2 도 129-A 와 같은 한계를 그대로 진다. 기본 실행 표본은 data/drafts/118a-zero-result-aliases.json 의 top20 합성 표본이며, 라이브 집계가 준비되면 같은 스키마의 JSON/CSV 입력으로 교체한다.",
+    "synthetic_sample_path": "data/drafts/118a-zero-result-aliases.json"
+  },
+  "guardrails": {
+    "auto_publish": false,
+    "draft_status_forced": "draft",
+    "forbidden_statuses": ["published", "live", "released"],
+    "publishes_to_site": false,
+    "writes_to_index_files": false,
+    "mutates_source_data": false,
+    "read_only_sources": [
+      "data/apps.json",
+      "data/guides/*.json",
+      "data/tool-pages.json",
+      "data/game-data/silver-palace/missions.json",
+      "data/drafts/118a-zero-result-aliases.json",
+      "data/policies/129a-zero-result-curation-rules.json"
+    ],
+    "forbid_raw_pii_in_output": true,
+    "requires_human_review": true,
+    "note": "v2 엔진은 129-A 엔진을 import 해서 재사용만 한다. 어떤 원본 데이터도 수정하지 않고, 산출 항목은 모두 status=draft · auto_publish=false 다."
+  },
+  "normalization_v2": {
+    "steps": [
+      "trim",
+      "whitespace_collapse",
+      "casefold",
+      "nfkc_jamo_to_initial",
+      "pii_guard_before_truncate",
+      "max_len_80_truncate",
+      "canonical_token: 한영/동의어 그룹 + 허브 별칭(최대 3토큰 구문)",
+      "initial_consonant_compat"
+    ],
+    "max_term_len": 80,
+    "pii_detector": "scripts/search_pii_guard.pii_kinds",
+    "han_yeong_groups": [
+      {"id": "buff", "words": ["버프", "상향", "buff", "强化"]},
+      {"id": "nerf", "words": ["너프", "하향", "nerf", "削弱"]},
+      {"id": "meta", "words": ["메타", "meta"]},
+      {"id": "skill", "words": ["스킬", "skill", "skills"]},
+      {"id": "official", "words": ["공식", "official"]}
+    ],
+    "base_synonym_source": "129a rules matching.synonym_groups (등급표↔티어표↔tier list, 쿠폰↔리딤코드↔coupon, 공략↔가이드↔guide …)",
+    "hub_alias_source": "data/apps.json apps.<slug>.name(ko/en/zh-Hant)·aliases → 토큰 일치 시 hub:<slug> 로 정규화 (롤↔lol↔League of Legends, 증바람↔hub:lol …)",
+    "max_phrase_tokens": 3,
+    "note": "정규화 자체(공백·대소문자·NFKC·초성 복원·80자 절단)는 129-A zero_result_curator.normalize/squish 를 그대로 쓴다. v2 는 그 위에 토큰을 canonical token 으로 접어 한영 혼용·동의어·허브 별칭 변형을 같은 클러스터로 묶는다."
+  },
+  "clustering": {
+    "unit": "cluster — 같은 의미의 0건 검색어 변형(공백·대소문자·초성·한영·동의어·오타 1토큰)을 하나로 묶은 단위",
+    "passes": [
+      "same_term_key (129-A 중복 통합: zero_count 합·unique_browsers 최대·researched_rate 가중평균)",
+      "canonical_key_equal",
+      "initial_consonant_compatible",
+      "single_token_typo"
+    ],
+    "typo": {
+      "max_edit_distance_by_len": [
+        {"max_len": 2, "limit": 0},
+        {"max_len": 5, "limit": 1},
+        {"max_len": null, "limit": 2}
+      ],
+      "min_word_len": 3
+    },
+    "canonical_term_pick": ["zero_count desc", "term_key asc"],
+    "aggregate": {
+      "zero_count": "sum",
+      "unique_browsers": "max",
+      "researched_rate": "weighted_mean_by_zero_count",
+      "rows": "sum",
+      "days_since_last_seen": "min",
+      "hub": "first_non_empty_valid_by_(zero_count desc, term_key asc)"
+    },
+    "cluster_id": "cl-<sha1(cluster_key)[:8]>",
+    "note": "unique_browsers 는 같은 사용자가 변형 검색어를 여러 번 입력했을 수 있어 합산하지 않고 최대값(보수적)을 쓴다."
+  },
+  "recency": {
+    "date_fields": ["last_seen", "last_seen_date", "last_seen_at", "last_seen_day"],
+    "days_fields": ["days_since_last_seen", "recency_days", "days_ago"],
+    "tiers": [
+      {"max_days": 7, "bonus": 3.0, "label": "최근 7일"},
+      {"max_days": 14, "bonus": 1.5, "label": "최근 14일"},
+      {"max_days": 30, "bonus": 0.5, "label": "최근 30일"}
+    ],
+    "missing": {"bonus": 0.0, "label": "최근성 정보 없음"},
+    "clamp_negative_to_zero": true,
+    "note": "last_seen(YYYY-MM-DD) 은 --as-of 의 KST 날짜와의 일수 차이로 환산한다. 미래 날짜·음수는 0일로 보정한다. 최근성 필드가 없는 입력에는 보너스를 주지 않는다."
+  },
+  "scoring": {
+    "formula": "score = zero_count*1.0 + unique_browsers*1.5 + researched_rate*10.0 + recency_bonus + hub_bonus",
+    "weights": {"zero_count": 1.0, "unique_browsers": 1.5, "researched_rate": 10.0},
+    "hub_bonus": 1.0,
+    "hub_bonus_rule": "게임 허브 매핑 성공(입력 hub 또는 이름·별칭 파생) 시 +1.0",
+    "round_digits": 2,
+    "grade_order": ["P0", "P1", "P2"],
+    "grades": [
+      {"grade": "P0", "min_score": 10.0},
+      {"grade": "P1", "min_score": 6.0},
+      {"grade": "P2", "min_score": 0.0}
+    ],
+    "sort": ["grade_order asc (P0→P2)", "score desc", "term_key asc"],
+    "note": "기본 가중치·등급 경계(10.0/6.0)는 129-A 와 같다. v2 는 최근성 보너스와 허브 매핑 보너스를 더한다."
+  },
+  "triage": {
+    "inherits": "129a triage",
+    "priority_order": ["alias_add", "faq_add", "new_guide_draft", "ignore_or_out_of_scope"],
+    "noise_gate_source": "129a rules triage.noise_gate",
+    "stages_source": "129a rules triage.stages (guide_excluded_hubs·demand 임계치 동일)",
+    "changes": [
+      "분류 단위가 행이 아니라 클러스터다(대표 term·term_key 로 129-A 와 같은 규칙 적용)",
+      "demand 임계치 비교에 v2 score(최근성·허브 보너스 포함)를 쓴다",
+      "모든 클러스터를 등급→점수→term_key 순으로 정렬해 상위 top_n(기본 20)개를 top_clusters 로 낸다"
+    ]
+  },
+  "limits": [
+    "실제 라이브 0건 검색어 원문은 미수집 — 현재 결과는 data/drafts/118a-zero-result-aliases.json 의 합성 표본 top20 기반 시뮬레이션이다.",
+    "최근성(last_seen·days_since_last_seen)은 입력에 있을 때만 반영한다. 118-A 합성 표본에는 없어 최근성 보너스는 0이다.",
+    "클러스터 병합은 canonical token·초성·1토큰 오타의 결정적 문자열 규칙이다. 문맥 의미(예: 같은 게임의 서로 다른 주제)는 판단하지 못한다.",
+    "unique_browsers 클러스터 합산은 최대값(보수적)이다. 실측 집계에서는 사용자 단위 중복 제거가 필요하다.",
+    "v2 엔진은 어떤 문서도 자동 공개하지 않는다(status=draft 강제). 별칭 반영·FAQ 답변·가이드 본문은 공식 출처 확인과 사람 검토가 필요하다."
+  ]
+}
