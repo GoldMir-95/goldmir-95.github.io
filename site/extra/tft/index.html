@@ -780,9 +780,7 @@
   html[data-nxs-game="tft"] #view-decks[data-sub="tier"] #b072-pivot,
   html[data-nxs-game="tft"] #view-decks[data-sub="tier"] #b073-anchor-style,
   html[data-nxs-game="tft"] #view-decks[data-sub="tier"] #b073-anchor-order,
-  html[data-nxs-game="tft"] #view-decks[data-sub="tools"] #b073-anchor-decks > .nx-ch,
-  html[data-nxs-game="tft"] #view-decks[data-sub="tools"] #b073-anchor-decks > .deck-toolbar,
-  html[data-nxs-game="tft"] #view-decks[data-sub="tools"] #b073-anchor-decks > #trait-fold,
+  html[data-nxs-game="tft"] #view-decks[data-sub="tools"] #b073-anchor-decks > .tft-controlbar,
   html[data-nxs-game="tft"] #view-decks[data-sub="tools"] #b073-anchor-decks > #b069-deck-shelf,
   html[data-nxs-game="tft"] #view-decks[data-sub="tools"] #b073-anchor-decks > #deck-compare,
   html[data-nxs-game="tft"] #view-decks[data-sub="tools"] #b073-anchor-decks > .deck-head,
@@ -841,6 +839,116 @@
     .bcell .dg-cap{display:none}
     .tchips i{padding-inline:7px}
   }
+
+  /* ===== 126-B 긴급 전면 리디자인: 슬림 헤드 · 초슬림 컨트롤 바 · 와이드 다크 고밀도 덱 테이블 · 행 아코디언 ===== */
+  html[data-nxs-game="tft"] .tft-wide{grid-template-columns:minmax(0,1fr);width:min(1440px,calc(100% - 32px));padding-top:12px}
+  html[data-nxs-game="tft"] .tft-slimhead{padding:0}
+  html[data-nxs-game="tft"] .tft-slimhead-inner{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0 8px;width:min(1440px,calc(100% - 32px))}
+  html[data-nxs-game="tft"] .tft-slimhead h1{font-size:19px;line-height:1.25;letter-spacing:-.02em}
+  .tft-patch-badge{flex:none;padding:3px 9px;border-radius:999px;background:var(--gold);color:#17122a;font-size:11.5px;font-weight:900;letter-spacing:.02em}
+  .tft-slim-meta{font-size:11.5px;font-weight:700;color:var(--text-3);font-variant-numeric:tabular-nums}
+  html[data-nxs-game="tft"] .tft-slimhead .tft-patch-link{margin-left:auto}
+  html[data-nxs-game="tft"] .tft-subtabs{margin-bottom:8px}
+  /* 다크 테이블 카드 (라이트 테마에서도 표 영역만 다크 고밀도) */
+  html[data-nxs-game="tft"] .tft-tablecard{
+    --panel:#0e1017;--panel-2:#141722;--panel-3:#1c2030;--line:rgba(180,190,230,.14);--line-2:rgba(180,190,230,.32);
+    --text:#eef0f8;--text-2:#b9bdd2;--text-3:#8f94ad;--gold:#c8aa6e;--gold-2:#f0d9a8;--gold-soft:rgba(200,170,110,.16);
+    --vio:#b49aff;--vio-soft:rgba(167,139,250,.16);--cyan:#4fd8c2;--cyan-soft:rgba(69,214,192,.14);
+    background:#0e1017;color:var(--text);border-color:var(--line-2);overflow:hidden}
+  .tft-controlbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:8px 12px;border-bottom:1px solid var(--line);background:#12141f}
+  .tft-ctl-meta{display:flex;flex-direction:column;line-height:1.25;min-width:0}
+  .tft-ctl-meta b{font-size:13.5px;font-weight:900;white-space:nowrap}
+  .tft-ctl-meta small{font-size:11.5px;color:var(--text-3);white-space:nowrap;font-variant-numeric:tabular-nums}
+  html[data-nxs-game="tft"] .tft-controlbar .deck-search{flex:0 1 230px;min-width:150px;min-height:44px;background:var(--panel-2)}
+  html[data-nxs-game="tft"] .tft-controlbar .deck-search input{width:100%}
+  html[data-nxs-game="tft"] .tft-controlbar .deck-chipscroll{order:0;flex:1 1 100%;display:flex;flex-wrap:nowrap;align-items:center;gap:5px;min-width:0;overflow-x:auto;scrollbar-width:none}
+  html[data-nxs-game="tft"] .tft-controlbar .deck-chipscroll::-webkit-scrollbar{display:none}
+  html[data-nxs-game="tft"] .tft-controlbar .chips{display:flex;flex:none;flex-wrap:nowrap;gap:5px}
+  html[data-nxs-game="tft"] .tft-controlbar .chip{min-height:44px;flex:none;white-space:nowrap;background:var(--panel-2)}
+  .tft-trait-sel{display:inline-flex;flex:none;align-items:center;gap:6px;font-size:11.5px;font-weight:800;color:var(--text-3)}
+  .tft-trait-sel select{min-height:44px;max-width:170px;padding:6px 8px;border-radius:999px;border:1px solid var(--line-2);background:var(--panel-2);color:var(--text);font:inherit;font-size:12.5px;font-weight:700}
+  .tft-trait-sel select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  html[data-nxs-game="tft"] .tft-tablecard .b069-shelf{margin:0;padding:0 12px}
+  html[data-nxs-game="tft"] .tft-tablecard .b069-shelf:empty{display:none}
+  html[data-nxs-game="tft"] .tft-tablecard .deck-compare{margin:10px 12px 0}
+  /* 접힌 행 그리드: [티어+덱명+운영칩] | [시너지미니+유닛] | [캐리템 3슬롯] | [지표] 비교 펼치기 */
+  html[data-nxs-game="tft"] .tft-tablecard .deck-head,
+  html[data-nxs-game="tft"] .tft-tablecard .deck{
+    grid-template-columns:36px minmax(170px,1.05fr) minmax(330px,1.7fr) 116px minmax(196px,.95fr) 58px 58px;
+    grid-template-areas:"tier name units items stats cmp exp";gap:10px;padding:7px 12px;align-items:center}
+  html[data-nxs-game="tft"] .tft-tablecard .deck-head{display:grid;padding-block:6px;background:#12141f}
+  .deck-head .h-exp{grid-area:exp;text-align:center}
+  .deck-head .h-stats{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;text-align:right}
+  html[data-nxs-game="tft"] .tft-tablecard .deck:nth-child(even){background:rgba(255,255,255,.022)}
+  html[data-nxs-game="tft"] .tft-tablecard .deck:hover{background:rgba(167,139,250,.09);box-shadow:inset 3px 0 0 var(--vio)}
+  .dk-tempo{display:inline-block;margin-top:3px;padding:1px 8px;border-radius:999px;border:1px solid var(--line-2);
+    background:var(--panel-2);color:var(--vio);font-size:11.5px;font-weight:800;line-height:1.45}
+  .dk-syn{display:flex;gap:3px;align-items:center;margin-bottom:4px}
+  .dk-syn i{font-style:normal;display:grid;place-items:center;width:17px;height:17px;border-radius:5px;
+    border:1px solid rgba(167,139,250,.4);background:var(--vio-soft);color:var(--vio);font-size:11.5px;font-weight:900;line-height:1}
+  .dk-syn .dk-syn-more{width:auto;padding-inline:4px;color:var(--text-3);border-color:var(--line);background:transparent}
+  html[data-nxs-game="tft"] .tft-tablecard .dk-units{gap:4px;align-items:center;min-width:0}
+  html[data-nxs-game="tft"] .tft-tablecard .dk-units .ico{width:36px;height:36px;border-radius:8px;border-width:2px}
+  .dk-unit.is-carry .ico{outline:2px solid var(--gold);outline-offset:1px}
+  .dk-more{font-size:11.5px;font-weight:800;color:var(--text-3)}
+  /* 코스트 테두리 + onerror 모노그램 (cost 데이터 있을 때만 색상, 없으면 중립) */
+  .ico.cost-1{border-color:#9aa3ad}.ico.cost-2{border-color:#3fb97f}.ico.cost-3{border-color:#3f8fd2}
+  .ico.cost-4{border-color:#b45fd6}.ico.cost-5{border-color:var(--gold)}
+  .ico.is-broken{background:var(--panel-3)}
+  .ico.is-broken::before{color:var(--text-2)}
+  .ico.cost-1.is-broken::before{color:#c3cad2}.ico.cost-2.is-broken::before{color:#5fd69b}
+  .ico.cost-3.is-broken::before{color:#6db3e8}.ico.cost-4.is-broken::before{color:#cf8ae8}
+  .ico.cost-5.is-broken::before{color:var(--gold-2)}
+  html[data-nxs-game="tft"] .tft-tablecard .dk-items{padding-left:10px;gap:4px;justify-content:flex-start}
+  html[data-nxs-game="tft"] .tft-tablecard .dk-items .ico{width:30px;height:30px;border-radius:7px}
+  .dk-slot-empty{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:7px;
+    border:1px dashed var(--line-2);color:var(--text-3);font-size:11.5px}
+  html[data-nxs-game="tft"] .tft-tablecard .dk-stats{gap:6px;text-align:right}
+  html[data-nxs-game="tft"] .tft-tablecard .dk-stat b{font-size:14.5px}
+  html[data-nxs-game="tft"] .tft-tablecard .dk-stat span{font-size:11.5px}
+  .dk-expand{grid-area:exp;position:relative;z-index:2;min-width:58px;min-height:44px;padding:6px 6px;border-radius:999px;
+    border:1px solid var(--line-2);background:var(--panel-2);color:var(--text-2);font-size:12px;font-weight:800;white-space:nowrap}
+  .dk-expand:hover{color:var(--gold-2);border-color:var(--gold)}
+  .dk-expand[aria-expanded="true"]{color:var(--gold-2);background:var(--gold-soft);border-color:var(--gold)}
+  .dk-expand:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  html[data-nxs-game="tft"] .tft-tablecard .dk-cmp{min-width:58px;white-space:nowrap}
+  .dk-item-name{grid-column:1/-1;padding:2px 0 0 46px}
+  /* 아코디언 */
+  .deck-panel{border-bottom:1px solid var(--line);background:#0b0d14;padding:12px}
+  .deck-panel-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:14px;align-items:start}
+  .dp-sec{min-width:0}
+  .dp-sec>h3{font-size:12px;font-weight:900;letter-spacing:.04em;color:var(--gold-2);margin:0 0 7px}
+  .dp-sec p{font-size:12.5px;line-height:1.65;color:var(--text-2)}
+  .dp-sec+.dp-sec{margin-top:12px}
+  .dp-timeline{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 8px}
+  .dp-timeline span{padding:4px 10px;border-radius:999px;border:1px solid var(--line-2);background:var(--panel-2);
+    font-size:11.5px;font-weight:800;color:var(--text)}
+  .dp-plan{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none}
+  .dp-plan li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;font-size:12.5px;line-height:1.6;color:var(--text-2)}
+  .dp-plan li b{color:var(--gold-2);font-size:11.5px;padding-top:2px}
+  .dp-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+  .dp-actions button{min-height:44px;padding:6px 14px;border-radius:999px;border:1px solid var(--line-2);
+    background:var(--panel-2);color:var(--text);font-size:12.5px;font-weight:800}
+  .dp-actions button:hover{border-color:var(--gold);color:var(--gold-2)}
+  .dp-actions button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  html[data-nxs-game="tft"] .deck-panel .board{background:var(--panel-2);border-color:var(--line)}
+  @media (max-width:1180px){
+    html[data-nxs-game="tft"] .tft-tablecard .deck{
+      grid-template-columns:34px minmax(0,1fr) auto auto;
+      grid-template-areas:"tier name cmp exp" "units units units items" "stats stats stats stats";row-gap:6px}
+    html[data-nxs-game="tft"] .tft-tablecard .deck-head{display:none}
+    html[data-nxs-game="tft"] .tft-tablecard .dk-items{border-left:0;padding-left:0;justify-content:flex-end}
+    html[data-nxs-game="tft"] .tft-tablecard .dk-stats{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);text-align:left}
+    .dk-item-name{padding-left:0}
+  }
+  @media (max-width:760px){
+    .deck-panel-grid{grid-template-columns:minmax(0,1fr)}
+    html[data-nxs-game="tft"] .tft-wide,html[data-nxs-game="tft"] .tft-slimhead-inner{width:calc(100% - 20px)}
+    html[data-nxs-game="tft"] .tft-tablecard .dk-units .ico{width:31px;height:31px}
+    html[data-nxs-game="tft"] .tft-tablecard .dk-items .ico,.dk-slot-empty{width:27px;height:27px}
+    .tft-ctl-meta small{display:none}
+    html[data-nxs-game="tft"] .tft-controlbar .deck-search{flex:1 1 150px}
+  }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -879,23 +987,16 @@
   </div>
 </div>
 
-<section class="nx-strip">
-  <div class="nx-shell nx-strip-inner">
-    <div>
-      <p class="nx-eyebrow">TFT SET 19 · PRISMATIC TOUR <a class="tft-patch-link" href="https://teamfighttactics.leagueoflegends.com/ko-kr/news/game-updates/" target="_blank" rel="noopener">공식 패치 노트 ↗</a></p>
-      <h1>롤토체스 <em>19.2 메타 덱 티어표</em> <span class="tft-h1-line">아이템 조합</span></h1>
-      <!-- 087-B: lede와 요약(#tft-sum) 2중 반복 통합 — 한 문장으로. 초기 HTML부터 실제 덱 11종과 일치. -->
-      <p class="nx-lede" id="tft-sum">메타 덱 <b>11</b>종 · 완성 아이템 <b>36</b>종 · 증강 <b>20</b>종 — 티어·운영·특성으로 좁히고 최대 3덱까지 나란히 비교하세요.</p>
-      <details class="nx-intro-more">
-        <summary>덱 집계 기준 · 2026-12-20 확인 — 자세히</summary>
-        <p><b>패치 19.2 메타 덱</b> · 덱 티어표는 19.2 메타 집계(2026년 12월 20일 확인, 분석 보드 3,449,663개) 기준입니다. 증강 티어는 19.1 기준 판단을 유지합니다. <a href="https://teamfighttactics.leagueoflegends.com/ko-kr/news/game-updates/teamfight-tactics-patch-19-2/" target="_blank" rel="noopener" style="color:var(--gold-2)">19.2 공식 패치 노트 ↗</a></p>
-      </details>
-    </div>
-    <ul class="nx-strip-art" id="strip-decks" aria-label="상위 덱 3개 바로가기"></ul>
+<section class="nx-strip tft-slimhead">
+  <div class="nx-shell tft-slimhead-inner">
+    <h1>롤토체스 <em>19.2 메타 덱 티어표</em></h1>
+    <span class="tft-patch-badge">패치 19.2</span>
+    <span class="tft-slim-meta" id="tft-sum">2026-12-20 확인 · 분석 보드 3,449,663개 · 덱 11종</span>
+    <a class="tft-patch-link" href="https://teamfighttactics.leagueoflegends.com/ko-kr/news/game-updates/teamfight-tactics-patch-19-2/" target="_blank" rel="noopener">공식 패치 노트 ↗</a>
   </div>
 </section>
 
-<div class="nx-shell nx-layout">
+<div class="nx-shell nx-layout tft-wide">
   <main class="nx-main" id="main">
 
     <!-- ================= 메타 덱 ================= -->
@@ -907,35 +1008,28 @@
       </div>
       <!-- 087-B: 2차 빠른이동 바(nav.b073-nav) 제거 — 페이지 맨 아래 '덱 고르는 순서' 카드의 바로가기 줄로 이동.
            상단 nx-tabbar 하나만 남기고, 티어표가 먼저 보이도록 보조 도구 3개는 표 아래로 옮겼습니다. -->
-      <div class="nx-card b073-anchor" id="b073-anchor-decks">
-        <div class="nx-ch">
-          <h2>메타 덱 티어표</h2>
-          <small>S 5 · A 6 · 2026-12-20 확인</small>
-          <span class="nx-sp">행=배치·레벨업 상세 · 비교=최대 3덱 나란히 · 아이템=이름 확인</span>
-          <span class="deck-count" id="deck-count" role="status" aria-live="polite"></span>
-        </div>
-        <div class="deck-toolbar">
-          <label class="deck-search"><span aria-hidden="true">⌕</span><input id="deck-q" type="search" placeholder="덱 · 캐리 · 특성 · 유닛" aria-label="덱 검색" autocomplete="off" oninput="setDeckQ(this.value)"></label>
-          <div class="deck-chipscroll">
-            <div class="chips" id="tier-filters" role="group" aria-label="티어 필터"></div>
-            <div class="chips" id="tempo-filters" role="group" aria-label="운영 방식 필터"></div>
-          </div>
+      <div class="nx-card b073-anchor tft-tablecard" id="b073-anchor-decks">
+        <div class="tft-controlbar" role="group" aria-label="덱 필터와 정렬">
+          <span class="tft-patch-badge">19.2</span>
+          <span class="tft-ctl-meta"><b>메타 덱 티어표</b><small>2026-12-20 확인 · 표본 3,449,663 보드</small></span>
+          <label class="deck-search"><span aria-hidden="true">⌕</span><input id="deck-q" type="search" placeholder="덱 · 캐리 · 유닛 (초성 ㅇㅅ)" aria-label="덱 검색 (초성 가능)" autocomplete="off" oninput="setDeckQ(this.value)"></label>
           <label class="deck-sort"><span>정렬</span><select id="deck-sort" onchange="setDeckSort(this.value)" aria-label="덱 정렬 기준">
             <option value="tier">티어순</option><option value="avg">평균 등수순</option>
             <option value="top4">순방률순</option><option value="win">1등 확률순</option><option value="pick">픽률순</option>
           </select></label>
+          <span class="deck-count" id="deck-count" role="status" aria-live="polite"></span>
           <button type="button" class="deck-reset" id="deck-reset" onclick="resetDeckFilters()" hidden>초기화</button>
+          <div class="deck-chipscroll">
+            <div class="chips" id="tier-filters" role="group" aria-label="티어 필터"></div>
+            <div class="chips" id="tempo-filters" role="group" aria-label="운영 방식 필터"></div>
+            <label class="tft-trait-sel"><span>특성</span><select id="trait-select" aria-label="특성 필터" onchange="setDeckTrait(this.value)"></select></label>
+          </div>
         </div>
-        <!-- 087-B: 특성 21개 알약 벽 → 접힌 필터(펼치면 한 줄 가로 스크롤) -->
-        <details class="trait-fold" id="trait-fold">
-          <summary>특성 필터 <b id="trait-fold-cur">전체</b> <span class="trait-fold-n">21개</span></summary>
-          <div class="deck-filters" id="trait-filters" role="group" aria-label="특성 필터"></div>
-        </details>
         <div class="b069-shelf" id="b069-deck-shelf" data-069b="deck-shelf" aria-label="즐겨찾기·최근 본 덱"></div>
         <div class="deck-compare" id="deck-compare" hidden></div>
         <div class="deck-head" aria-hidden="true">
-          <span class="h-tier">등급</span><span class="h-name">덱 · 운영 · 캐리</span><span class="h-units">핵심 유닛</span>
-          <span class="h-items">주요 아이템</span><span class="h-stats">평균 등수 · 순방 · 1등 · 픽률</span><span class="h-cmp">비교</span>
+          <span class="h-tier">등급</span><span class="h-name">덱</span><span class="h-units">시너지 · 유닛</span>
+          <span class="h-items">캐리 아이템</span><span class="h-stats" id="deck-head-stats"><span>평균 등수</span><span>픽률</span><span>순방</span></span><span class="h-cmp">비교</span><span class="h-exp">펼치기</span>
         </div>
         <div id="deck-rows"></div>
         <p class="item-live" id="deck-item-live" role="status" aria-live="polite"></p>
@@ -1176,7 +1270,7 @@
           <div class="gd-tip"><b>벤치 정리</b><p>안 쓰는 기물은 팔아 이자를 맞추세요. 벤치에 잠자는 골드가 제일 아깝습니다.</p></div>
           <div class="gd-tip"><b>체력도 자원</b><p>체력이 넉넉하면 골드를 모아도 되고, 낮으면 지금 강해져야 합니다. 등수는 체력이 정합니다.</p></div>
         </div>
-        <p class="gd-src">출처 — 공개 정보를 참고해 자체 문장으로 정리했습니다: <a href="https://op.gg/ko/tft/meta-trends/comps" target="_blank" rel="noopener">OP.GG TFT 메타 덱</a> · <a href="https://teamfighttactics.leagueoflegends.com/ko-kr/news/game-updates/" target="_blank" rel="noopener">TFT 공식 업데이트</a>. 덱 티어·집계 기준은 메타 덱 탭 표기를 따르고, 패치가 바뀌면 달라질 수 있습니다.</p>
+        <p class="gd-src">출처 — 공개 정보를 참고해 자체 문장으로 정리했습니다: <a href="https://op.gg/ko/tft/meta-trends/comps" target="_blank" rel="noopener">메타 집계 원본</a> · <a href="https://teamfighttactics.leagueoflegends.com/ko-kr/news/game-updates/" target="_blank" rel="noopener">TFT 공식 업데이트</a>. 덱 티어·집계 기준은 메타 덱 탭 표기를 따르고, 패치가 바뀌면 달라질 수 있습니다.</p>
       </div>
         <!-- 062-D 자주 하는 실수 · 막혔을 때 -->
     <div class="nx-card" data-tft-guide-sec="routine">
@@ -1204,35 +1298,13 @@
     <!--PRERENDER:SUMMARY-->
   </main>
 
-  <aside class="nx-rail" aria-label="패치 요약과 추천 덱">
-    <div class="nx-card">
-      <div class="nx-ch"><h3>가장 무난한 3선</h3><span class="nx-sp">평균 등수 순</span></div>
-      <div class="nx-cb" id="rail-top"></div>
-    </div>
-
-    <div class="nx-card">
-      <div class="nx-ch"><h3>바로가기</h3></div>
-      <div class="nx-cb">
-        <p class="hint" style="margin-bottom:6px">특성</p>
-        <div class="tchips" id="rail-traits" data-component="SynergyTags"></div>
-        <p class="hint" style="margin:10px 0 6px">많이 쓰는 아이템</p>
-        <div class="tchips" id="rail-items" data-component="SynergyTags"></div>
-      </div>
-    </div>
-
-    <div class="nx-card">
-      <div class="nx-cb">
-        <p class="nx-note">덱 티어·평균 등수·순방률은 패치 19.2 메타 집계(2026-12-20 확인)입니다. 증강 티어는 19.1 기준 판단을 유지합니다.</p>
-      </div>
-    </div>
-  </aside>
 </div>
 
 <footer class="foot">
   <div class="nx-shell foot-inner">
     <div>
       <p class="foot-brand">NEXA</p>
-      <p class="foot-note">덱 티어·평균 등수·순방률은 OP.GG 19.2 집계(2026-12-20 확인, 분석 보드 3,449,663개), 세트 19 특성·구간은 라이엇 게임즈 공식 세트 개요와 19.1 패치 노트, 아이템 효과는 TFT 아이템 데이터를 정리한 값입니다. 유닛 초상화와 아이템 아이콘은 Riot Data Dragon을 사용하며, 이미지가 없으면 자체 배지로 표시합니다. NEXA는 Riot Games와 무관한 비공식 정보 사이트이며, 게임 이름과 상표는 각 권리자에게 있습니다.</p>
+      <p class="foot-note">덱 티어·평균 등수·순방률은 19.2 메타 집계(2026-12-20 확인, 분석 보드 3,449,663개), 세트 19 특성·구간은 라이엇 게임즈 공식 세트 개요와 19.1 패치 노트, 아이템 효과는 TFT 아이템 데이터를 정리한 값입니다. 유닛 초상화와 아이템 아이콘은 Riot Data Dragon을 사용하며, 이미지가 없으면 자체 배지로 표시합니다. NEXA는 Riot Games와 무관한 비공식 정보 사이트이며, 게임 이름과 상표는 각 권리자에게 있습니다.</p>
       <p class="riot-notice">
         NEXA TFT Hub was created under Riot Games' "Legal Jibber Jabber" policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project.<br>
         NEXA TFT Hub isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.
@@ -1249,7 +1321,7 @@
       <li><a href="https://teamfighttactics.leagueoflegends.com/ko-kr/news/media/tft-set-19-prismatic-tour-overview/" target="_blank" rel="noopener nofollow">세트 19 공식 개요</a></li>
       <li><a href="https://teamfighttactics.leagueoflegends.com/ko-kr/news/game-updates/teamfight-tactics-patch-19-2/" target="_blank" rel="noopener nofollow">19.2 공식 패치 노트</a></li>
       <li><a href="https://teamfighttactics.leagueoflegends.com/ko-kr/news/game-updates/" target="_blank" rel="noopener nofollow">라이엇 공식 업데이트</a></li>
-      <li><a href="https://op.gg/ko/tft/meta-trends/comps" target="_blank" rel="noopener nofollow">OP.GG 19.2 메타 원본</a></li>
+      <li><a href="https://op.gg/ko/tft/meta-trends/comps" target="_blank" rel="noopener nofollow">19.2 메타 집계 원본</a></li>
     </ul>
   </div>
 </footer>
@@ -3679,7 +3751,8 @@
     a: null,
     b: null,
     modal: null,
-    peekItem: null
+    peekItem: null,
+    expanded: {}
   };
 
   function esc(s) {
@@ -3699,12 +3772,14 @@
   /* 유닛 초상 — Data Dragon(공식)에 있으면 그 이미지를, 없으면 자체 제작 초상(NXS)을 쓴다.
      이미지가 실패하면 NXS 문서 리스너가 같은 자리에 초상을 그려 넣는다. */
   var ICO_SIZE = { "ico--xs": "xs", "ico--sm": "sm", "ico--lg": "md", "ico--sq": "sm" };
-  function champIco(name, cid, cls) {
+  function champIco(name, cid, cls, cost) {
     var src = (cid && !NO_DD[cid]) ? DD + cid + '.png' : '';
     var size = ICO_SIZE[cls] || "sm";
-    if (!src) return NXS.portrait({ name: name, color: "#b48a4e", emblem: "sword", size: size, cls: "ico " + cls });
-    return '<span class="ico ' + cls + '" data-l="' + esc(name.charAt(0)) + '">' +
-      '<img src="' + src + '" alt="' + esc(name) + '" data-fb="' + esc(name) + '" data-nxs-emblem="sword" width="34" height="34" loading="lazy" decoding="async"></span>';
+    var costCls = (cost >= 1 && cost <= 5) ? ' cost-' + cost : '';
+    if (!src) return NXS.portrait({ name: name, color: "#b48a4e", emblem: "sword", size: size, cls: "ico " + cls + costCls });
+    return '<span class="ico ' + cls + costCls + '" data-l="' + esc(name.charAt(0)) + '">' +
+      '<img src="' + src + '" alt="' + esc(name) + '" data-fb="' + esc(name) + '" data-nxs-emblem="sword" width="34" height="34" loading="lazy" decoding="async"' +
+      ' onerror="this.alt=\'\';this.parentNode.classList.add(\'is-broken\')"></span>';
   }
   // Data Dragon 16.24.1 ko_KR/tft-item.json — exact Korean name matches.
   var itemImages = {
@@ -3773,9 +3848,16 @@
       if (state.tier !== '전체' && d.tier !== state.tier) return false;
       if (state.tempo !== '전체' && d.tempo !== state.tempo) return false;
       if (!q) return true;
-      var hay = [d.name, d.carry, d.tempo, d.tier].concat(d.traits)
-        .concat(d.units.map(function (u) { return u.n; })).join(' ').toLowerCase();
-      return hay.indexOf(q) >= 0;
+      var words = [d.name, d.carry, d.tempo, d.tier].concat(d.traits)
+        .concat(d.units.map(function (u) { return u.n; }));
+      var hay = words.join(' ').toLowerCase();
+      if (hay.indexOf(q) >= 0) return true;
+      /* 126-B 초성 검색: ㅇㅅ → 애쉬 (공백·기호 무시) */
+      var qn = qNorm(q);
+      if (!qn) return true;
+      return words.some(function (w) {
+        return qNorm(w).indexOf(qn) >= 0 || choseongT(qNorm(w)).indexOf(qn) >= 0;
+      });
     });
     var ranks = { 'S+': 0, 'S': 1, 'A': 2, 'B': 3 };
     return list.sort(function (x, y) {
@@ -3910,32 +3992,18 @@
     D.decks.forEach(function (d) {
       d.traits.forEach(function (t) { if (all.indexOf(t) < 0) all.push(t); });
     });
-    var chips = ['전체'].concat(all);
-    var foldCur = document.getElementById('trait-fold-cur');
-    if (foldCur) foldCur.textContent = state.trait === '전체' ? '전체' : state.trait;
-    var foldN = document.querySelector('#trait-fold .trait-fold-n');
-    if (foldN) foldN.textContent = all.length + '개';
-    document.getElementById('trait-filters').innerHTML = chips.map(function (t) {
-      var n = t === '전체' ? D.decks.length
-        : D.decks.filter(function (d) { return d.traits.indexOf(t) >= 0; }).length;
-      return chipHtml(t, n, state.trait === t, 'data-t', t);
-    }).join('');
-    Array.prototype.forEach.call(document.querySelectorAll('#trait-filters .chip'), function (b) {
-      b.addEventListener('click', function () {
-        state.trait = b.getAttribute('data-t'); renderTraits(); renderDecks();
-        focusChip('#trait-filters .chip[data-t="' + state.trait + '"]');
-      });
-    });
-    document.getElementById('rail-traits').innerHTML = all.slice(0, 8).map(function (t) {
-      return '<i role="button" tabindex="0" data-t="' + esc(t) + '" style="cursor:pointer">' + esc(t) + '</i>';
-    }).join('');
-    Array.prototype.forEach.call(document.querySelectorAll('#rail-traits i'), function (b) {
-      b.addEventListener('click', function () {
-        state.trait = b.getAttribute('data-t');
-        renderTraits(); renderDecks(); setTab('decks');
-      });
-    });
+    var sel = document.getElementById('trait-select');
+    if (sel) {
+      sel.innerHTML = ['전체'].concat(all).map(function (t) {
+        var n = t === '전체' ? D.decks.length
+          : D.decks.filter(function (d) { return d.traits.indexOf(t) >= 0; }).length;
+        return '<option value="' + esc(t) + '"' + (state.trait === t ? ' selected' : '') + '>'
+          + esc(t === '전체' ? '특성 전체' : t) + ' (' + n + ')</option>';
+      }).join('');
+      sel.value = state.trait;
+    }
   }
+  function setDeckTrait(v) { state.trait = v; renderDecks(); }
 
   /* 캐리(또는 아이템 있는 첫 유닛)의 주요 아이템 3개 — 행에서 바로 보이게. */
   function deckKeyItems(d) {
@@ -3967,8 +4035,58 @@
     return groupItems(deckKeyItems(d)).slice(0, 3);
   }
 
+  /* 126-B: 지표 열은 데이터에 있는 것만 — 헤더와 행이 항상 일치(1등률 없으면 열·정렬 옵션 숨김) */
+  function deckStatCols() {
+    var cols = [
+      { key: 'avg', label: '평균 등수', lower: true },
+      { key: 'pick', label: '픽률' }
+    ];
+    if (D.decks.some(function (d) { return d.stats.win; })) cols.push({ key: 'win', label: '1등' });
+    cols.push({ key: 'top4', label: '순방' });
+    return cols;
+  }
+  function syncDeckHead() {
+    var head = document.getElementById('deck-head-stats');
+    if (head) head.innerHTML = deckStatCols().map(function (c) {
+      return '<span>' + c.label + '</span>';
+    }).join('');
+    var sel = document.getElementById('deck-sort');
+    if (sel && sel.querySelector && !D.decks.some(function (d) { return d.stats.win; })) {
+      var opt = sel.querySelector('option[value="win"]');
+      if (opt) opt.remove();
+      if (state.sort === 'win') { state.sort = 'tier'; sel.value = 'tier'; }
+    }
+  }
+  function toggleDeckExpand(id) {
+    if (state.expanded[id]) delete state.expanded[id];
+    else state.expanded[id] = true;
+    renderDecks();
+    focusChip('#deck-rows .dk-expand[data-expand="' + id + '"]');
+  }
+  /* 아코디언: 기존 데이터(early·plan·lv·itemOrder·board)만 사용, 없는 항목은 섹션 자체를 숨김 */
+  function deckPanel(d) {
+    var timeline = d.lv ? d.lv.split('·').map(function (t) { return t.trim(); }).filter(Boolean) : [];
+    var left = '<div class="dp-sec"><h3>빌드업 · 레벨링</h3>'
+      + (timeline.length ? '<div class="dp-timeline">' + timeline.map(function (t) {
+          return '<span>' + esc(t) + '</span>'; }).join('') + '</div>' : '')
+      + (d.early ? '<p>' + esc(d.early) + '</p>' : '')
+      + (d.plan && d.plan.length ? '<ul class="dp-plan" style="margin-top:8px">' + d.plan.map(function (pl) {
+          return '<li><b>' + esc(pl.s) + '</b><span>' + esc(pl.t) + '</span></li>'; }).join('') + '</ul>' : '')
+      + '</div>'
+      + (d.itemOrder ? '<div class="dp-sec"><h3>아이템 · 초밥 우선순위</h3><p>' + esc(d.itemOrder) + '</p></div>' : '')
+      + (d.traits && d.traits.length ? '<div class="dp-sec"><h3>시너지</h3><span class="tchips">'
+          + d.traits.map(function (t) { return '<i>' + esc(t) + '</i>'; }).join('') + '</span></div>' : '');
+    var right = '<div class="dp-sec"><h3>최종 배치 4×7</h3>' + deckBoard(d)
+      + (d.boardTip ? '<p style="margin-top:6px">' + esc(d.boardTip) + '</p>' : '') + '</div>';
+    return '<div class="deck-panel" id="deck-panel-' + d.id + '">'
+      + '<div class="deck-panel-grid"><div>' + left + '</div><div>' + right + '</div></div>'
+      + '<div class="dp-actions"><button type="button" onclick="openDeck(\'' + d.id + '\')">덱 상세 · 증강 보기</button></div>'
+      + '</div>';
+  }
+
   function renderDecks() {
     var box = document.getElementById('deck-rows');
+    syncDeckHead();
     var list = decks();
     updateDeckMeta(list.length);
     if (!list.length) {
@@ -3977,68 +4095,64 @@
       return;
     }
     var peek = state.peekItem;
-    /* 표시 목록 안 최고값 강조 — 정렬·필터를 바꿔도 비교 기준이 따라간다. */
-    var bAvg = Math.min.apply(null, list.map(function (d) { return deckNum(d.stats.avg); }));
-    var bTop = Math.max.apply(null, list.map(function (d) { return deckNum(d.stats.top4); }));
-    var bPick = Math.max.apply(null, list.map(function (d) { return deckNum(d.stats.pick); }));
-    function bar(pct) {
-      var w = Math.max(4, Math.min(100, Math.round(pct)));
-      return '<span class="dk-bar" aria-hidden="true"><i style="width:' + w + '%"></i></span>';
-    }
-    box.innerHTML = list.map(function (d, idx) {
-      var units = d.units.slice(0, 6).map(function (u) {
-        return '<span class="dk-unit" title="' + esc(u.n) + (u.star === 3 ? ' 3성' : '') + '">'
-          + champIco(u.n, u.c, '')
-          + (u.star === 3 ? '<span class="dk-star" aria-hidden="true">★3</span>' : '') + '</span>';
-      }).join('');
-      var groups = deckItemGroups(d);
-      var peekLabel = '';
-      if (peek && peek.deck === d.id) {
-        for (var g = 0; g < groups.length; g++) if (groups[g].name === peek.name) peekLabel = itemLabel(groups[g]);
-      }
-      var items = groups.map(function (grp) {
-        var on = !!(peek && peek.deck === d.id && peek.name === grp.name);
-        return '<button type="button" class="dk-item" data-item-deck="' + esc(d.id) + '" data-item-name="' + esc(grp.name) + '"'
-          + ' aria-pressed="' + on + '" aria-label="' + esc(d.name) + ' 주요 아이템 ' + esc(itemLabel(grp)) + ' — 이름 확인"'
-          + ' onclick="toggleDeckItem(this.getAttribute(\'data-item-deck\'), this.getAttribute(\'data-item-name\'))">'
-          + itemIco('', grp.name, '')
-          + (grp.count > 1 ? '<span class="dk-ct" aria-hidden="true">×' + grp.count + '</span>' : '')
-          + '</button>';
-      }).join('');
-      var tch = d.traits.slice(0, 3).map(function (t) { return '<i>' + esc(t) + '</i>'; }).join('')
-        + (d.traits.length > 3 ? '<i>+' + (d.traits.length - 3) + '</i>' : '');
-      var cmpOn = state.compare.indexOf(d.id) >= 0;
-      return '<div class="deck' + (cmpOn ? ' is-cmp' : '') + '" data-id="' + d.id + '">'
-        + '<button type="button" class="deck-hit" data-open-deck="' + d.id + '"'
-        + ' aria-label="' + esc(d.tier) + ' 티어 ' + esc(d.name) + ' 덱 · ' + esc(d.tempo) + ' · 캐리 ' + esc(d.carry)
-        + ' · 핵심 유닛 ' + d.units.slice(0, 6).map(function (u) { return esc(u.n); }).join(', ')
-        + ' · 주요 아이템 ' + (groups.length ? groups.map(itemLabel).join(', ') : '없음')
-        + ' · 평균 등수 ' + esc(d.stats.avg) + ' · 순방 ' + esc(d.stats.top4) + ' · 상세 보기"></button>' +
-        '<span class="tier t-' + d.tier.toLowerCase() + '">' + d.tier + '</span>' +
-        '<span class="dk-name"><strong><span class="dk-rank">' + (idx + 1) + '</span> ' + esc(d.name) + '</strong>'
-        + '<span class="dk-meta"><b>' + esc(d.tempo) + '</b> · 캐리 ' + esc(d.carry)
-        + (d.lv ? ' · <span class="dk-lv">' + esc(d.lv) + '</span>' : '') + '</span>'
-        + '<span class="tchips">' + tch + '</span></span>' +
-        '<span class="dk-units" role="group" aria-label="핵심 유닛">' + units + '</span>' +
-        '<div class="dk-items" role="group" aria-label="' + esc(d.name) + ' 주요 아이템">' + (items || '<span class="hint" style="font-size:11.5px">—</span>') + '</div>' +
-        '<span class="dk-stats">' +
-          '<span class="dk-stat dk-avg' + (deckNum(d.stats.avg) === bAvg ? ' is-top' : '') + '"><b>' + d.stats.avg + '</b>'
-            + bar((5.5 - deckNum(d.stats.avg)) / 1.7 * 100) + '<span>평균 등수</span></span>' +
-          '<span class="dk-stat dk-top' + (deckNum(d.stats.top4) === bTop ? ' is-top' : '') + '"><b>' + d.stats.top4 + '</b>'
-            + bar(deckNum(d.stats.top4)) + '<span>순방</span></span>' +
-          (d.stats.win ? '<span class="dk-stat dk-win"><b>' + d.stats.win + '</b><span>1등</span></span>' : '') +
-          '<span class="dk-stat dk-pick' + (deckNum(d.stats.pick) === bPick ? ' is-top' : '') + '"><b>' + d.stats.pick + '</b>'
-            + bar(deckNum(d.stats.pick) / 0.6 * 100) + '<span>픽률</span></span>' +
-        '</span>' +
-        '<button type="button" class="dk-cmp" data-cmp="' + d.id + '" aria-pressed="' + cmpOn + '"'
-        + ' aria-label="' + esc(d.name) + ' 비교에 ' + (cmpOn ? '서 빼기' : '넣기') + ' (최대 3덱)"'
-        + ' onclick="toggleCompare(\'' + d.id + '\')">' + (cmpOn ? '비교 중' : '비교') + '</button>' +
-        (peekLabel ? '<span class="dk-item-name" role="status">' + esc(peekLabel) + '</span>' : '') +
-        '</div>';
-    }).join('');
-    Array.prototype.forEach.call(document.querySelectorAll('#deck-rows .deck-hit'), function (b) {
-      b.addEventListener('click', function () { openDeck(b.getAttribute('data-open-deck')); });
+    var cols = deckStatCols();
+    var best = {};
+    cols.forEach(function (c) {
+      var vals = list.map(function (d) { return deckNum(d.stats[c.key]); });
+      best[c.key] = c.lower ? Math.min.apply(null, vals) : Math.max.apply(null, vals);
     });
+    box.innerHTML = list.map(function (d, idx) {
+      var shown = d.units.slice(0, 8);
+      var units = shown.map(function (u) {
+        var isCarry = u.n === d.carry;
+        return '<span class="dk-unit' + (isCarry ? ' is-carry' : '') + '" title="'
+          + esc(u.n) + (isCarry ? ' · 캐리' : '') + (u.star === 3 ? ' · 3성' : '') + '">'
+          + champIco(u.n, u.c, '', u.cost)
+          + (u.star === 3 ? '<span class="dk-star" aria-hidden="true">★3</span>' : '') + '</span>';
+      }).join('') + (d.units.length > shown.length
+        ? '<span class="dk-more" title="' + esc(d.units.slice(shown.length).map(function (u) { return u.n; }).join(', ')) + '">+' + (d.units.length - shown.length) + '</span>' : '');
+      var syn = '<span class="dk-syn" role="img" aria-label="시너지 ' + esc(d.traits.join(', ')) + '" title="' + esc(d.traits.join(' · ')) + '">'
+        + d.traits.slice(0, 4).map(function (t) { return '<i aria-hidden="true">' + esc(t.charAt(0)) + '</i>'; }).join('')
+        + (d.traits.length > 4 ? '<i class="dk-syn-more" aria-hidden="true">+' + (d.traits.length - 4) + '</i>' : '')
+        + '</span>';
+      /* 캐리 아이템 정확히 3슬롯 — 부족하면 빈 슬롯, 중복 장착도 슬롯 그대로 */
+      var carryItems = deckKeyItems(d);
+      var slots = [0, 1, 2].map(function (i) {
+        var name = carryItems[i];
+        if (!name) return '<span class="dk-slot-empty" aria-hidden="true">·</span>';
+        var on = !!(peek && peek.deck === d.id && peek.name === name);
+        return '<button type="button" class="dk-item" data-item-deck="' + esc(d.id) + '" data-item-name="' + esc(name) + '"'
+          + ' aria-pressed="' + on + '" aria-label="' + esc(d.carry) + ' 아이템 ' + esc(name) + ' — 이름 확인" title="' + esc(name) + '"'
+          + ' onclick="toggleDeckItem(this.getAttribute(\'data-item-deck\'), this.getAttribute(\'data-item-name\'))">'
+          + itemIco('', name, '') + '</button>';
+      }).join('');
+      var peekLabel = (peek && peek.deck === d.id && carryItems.indexOf(peek.name) >= 0) ? peek.name : '';
+      var stats = cols.map(function (c) {
+        var v = d.stats[c.key];
+        if (!v) return '<span class="dk-stat"><b>—</b><span>' + c.label + '</span></span>';
+        return '<span class="dk-stat' + (deckNum(v) === best[c.key] ? ' is-top' : '') + '"><b>' + esc(v) + '</b><span>' + c.label + '</span></span>';
+      }).join('');
+      var cmpOn = state.compare.indexOf(d.id) >= 0;
+      var open = !!state.expanded[d.id];
+      return '<div class="deck-wrap"><div class="deck' + (cmpOn ? ' is-cmp' : '') + '" data-id="' + d.id + '">'
+        + '<span class="tier t-' + d.tier.toLowerCase() + '">' + d.tier + '</span>'
+        + '<span class="dk-name"><strong><span class="dk-rank">' + (idx + 1) + '</span> ' + esc(d.name) + '</strong>'
+        + '<span class="dk-tempo">' + esc(d.tempo) + '</span></span>'
+        + '<span class="dk-units" role="group" aria-label="시너지와 핵심 유닛">' + syn
+        + '<span style="display:flex;gap:4px;align-items:center;flex-wrap:wrap">' + units + '</span></span>'
+        + '<div class="dk-items" role="group" aria-label="' + esc(d.carry) + ' 캐리 아이템 3슬롯">' + slots + '</div>'
+        + '<span class="dk-stats">' + stats + '</span>'
+        + '<button type="button" class="dk-cmp" data-cmp="' + d.id + '" aria-pressed="' + cmpOn + '"'
+        + ' aria-label="' + esc(d.name) + ' 비교에 ' + (cmpOn ? '서 빼기' : '넣기') + ' (최대 3덱)"'
+        + ' onclick="toggleCompare(\'' + d.id + '\')">' + (cmpOn ? '비교 중' : '비교') + '</button>'
+        + '<button type="button" class="dk-expand" data-expand="' + d.id + '" aria-expanded="' + open + '"'
+        + ' aria-controls="deck-panel-' + d.id + '" aria-label="' + esc(d.name) + ' 빌드업·배치 ' + (open ? '접기' : '펼치기') + '"'
+        + ' onclick="toggleDeckExpand(\'' + d.id + '\')">' + (open ? '접기 ▴' : '펼치기 ▾') + '</button>'
+        + (peekLabel ? '<span class="dk-item-name" role="status">' + esc(d.carry) + ' · ' + esc(peekLabel) + '</span>' : '')
+        + '</div>'
+        + (open ? deckPanel(d) : '')
+        + '</div>';
+    }).join('');
   }
 
   /* 아이템 타일을 누르면(마우스·터치·Enter/Space) 그 덱 행에만 이름을 표시한다.
@@ -4052,10 +4166,7 @@
     var live = document.getElementById('deck-item-live');
     if (live) {
       var text = '';
-      if (state.peekItem && d) {
-        var groups = deckItemGroups(d);
-        for (var g = 0; g < groups.length; g++) if (groups[g].name === name) text = d.name + ' ' + itemLabel(groups[g]);
-      }
+      if (state.peekItem && d) text = d.name + ' 캐리 아이템 · ' + name;
       live.textContent = text;
     }
     if (document.querySelector) {
@@ -4065,40 +4176,13 @@
     }
   }
 
-  /* 상단 요약(데이터 연동) + 상위 덱 3개 바로가기 */
+  /* 126-B 슬림 헤드 메타: 패치·확인일·표본만 (거대 히어로/바로가기 제거) */
   function renderHero() {
     var sum = document.getElementById('tft-sum');
     if (sum) {
-      /* 087-B: lede와 요약을 한 문장으로 통합 — 패치 번호는 제목(h1)에만 두어 반복을 줄였습니다. */
-      sum.innerHTML = '메타 덱 <b>' + D.decks.length + '</b>종 · 완성 아이템 <b>' + D.items.length
-        + '</b>종 · 증강 <b>' + D.augments.length + '</b>종 — 티어·운영·특성으로 좁히고 최대 3덱까지 나란히 비교하세요.';
+      sum.textContent = (D.patch.checked || '') + ' 확인 · 분석 보드 3,449,663개 · 덱 '
+        + D.decks.length + '종 · 아이템 ' + D.items.length + '종 · 증강 ' + D.augments.length + '종';
     }
-    var strip = document.getElementById('strip-decks');
-    if (!strip) return;
-    var top = D.decks.slice().sort(function (x, y) {
-      var ranks = { 'S+': 0, 'S': 1, 'A': 2, 'B': 3 };
-      return ranks[x.tier] - ranks[y.tier] || parseFloat(x.stats.avg) - parseFloat(y.stats.avg);
-    }).slice(0, 3);
-    strip.innerHTML = top.map(function (d) {
-      return '<li><button type="button" class="strip-deck" data-id="' + d.id + '" aria-label="' + esc(d.tier) + ' 티어 ' + esc(d.name) + ' 덱 상세 보기">'
-        + '<b>' + esc(d.tier) + '</b><span>' + esc(d.name) + '</span></button></li>';
-    }).join('');
-    Array.prototype.forEach.call(strip.querySelectorAll('.strip-deck'), function (b) {
-      b.addEventListener('click', function () { openDeck(b.getAttribute('data-id')); });
-    });
-  }
-
-  function renderRailTop() {
-    var top = D.decks.slice().sort(function (x, y) { return parseFloat(x.stats.avg) - parseFloat(y.stats.avg); }).slice(0, 3);
-    document.getElementById('rail-top').innerHTML = top.map(function (d) {
-      return '<button type="button" class="rail-deck" data-id="' + d.id + '">' +
-        champIco(d.units[0].n, d.units[0].c, 'ico--sq') +
-        '<span><span class="rd-name">' + esc(d.name) + '</span><span class="rd-sub">' + esc(d.tempo) + ' · 순방 ' + d.stats.top4 + '</span></span>' +
-        '<span class="rd-avg">' + d.stats.avg + '</span></button>';
-    }).join('');
-    Array.prototype.forEach.call(document.querySelectorAll('#rail-top .rail-deck'), function (b) {
-      b.addEventListener('click', function () { openDeck(b.getAttribute('data-id')); });
-    });
   }
 
   function deckById(id) {
@@ -4137,7 +4221,7 @@
     }
     return _useMap[itemName] || 0;
   }
-  var CHO_T = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+  var CHO_T = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ']; /* 126-B: ㅃ 누락 수정(초성 인덱스 어긋남) */
   function qNorm(v) { return String(v == null ? '' : v).toLowerCase().replace(/[\s·,.\/|()\[\]'"+\-]+/g, ''); }
   function choseongT(str) {
     var out = '';
@@ -4368,7 +4452,9 @@
     });
 
     var quick = ['구인수의 격노검', '보석 건틀릿', '쇼진의 창', '무한의 대검', '가고일 돌갑옷', '피바라기'];
-    document.getElementById('rail-items').innerHTML = quick.map(function (n) {
+    var railItems = document.getElementById('rail-items');
+    if (!railItems) return;
+    railItems.innerHTML = quick.map(function (n) {
       return '<i role="button" tabindex="0" data-n="' + esc(n) + '" style="cursor:pointer">' + esc(n) + '</i>';
     }).join('');
     Array.prototype.forEach.call(document.querySelectorAll('#rail-items i'), function (b) {
@@ -4469,7 +4555,7 @@
           + (u ? ' title="' + esc(u.n) + (u.star ? ' ' + u.star + '성' : '')
                  + ((u.items && u.items.length) ? ' · ' + esc(u.items.join(', ')) : '')
                  + (u.posEstimated ? ' (배치 추정)' : '') + '"' : '') + '>' +
-          (u ? champIco(u.n, u.c, 'ico--xs')
+          (u ? champIco(u.n, u.c, 'ico--xs', u.cost)
                + (u.star ? '<span class="dg-star" aria-hidden="true">' + '★'.repeat(u.star) + '</span>' : '')
                + '<span class="dg-cap">' + esc(u.n) + '</span>'
                + '<span class="dg-items">' + items + '</span>' : '') + '</span>';
@@ -4494,7 +4580,7 @@
         return '<button type="button" data-item="' + esc(n) + '">' + itemIco(it.i, n, '') + esc(n) + '</button>';
       }).join('');
       var alt=(u.itemAlt&&u.itemAlt.length)?'<span class="dg-alt">대체: '+u.itemAlt.map(esc).join(' · ')+'</span>':'';
-      return '<div class="urow">' + champIco(u.n, u.c, 'ico--sm') +
+      return '<div class="urow">' + champIco(u.n, u.c, 'ico--sm', u.cost) +
         '<span class="un">' + esc(u.n) + star + '</span>' +
         '<span class="uis">' + (its || '<span class="pos">아이템 없음</span>') + '</span>' +
         '<span class="pos">' + (u.pos ? esc(u.pos) : '') + '</span>' + alt + '</div>';
@@ -4532,7 +4618,7 @@
         '</ul></div>' +
         '<p class="nx-note">' + esc(d.note) + '</p>' +
         '<div class="dg-foot"><button type="button" id="dg-prev">← 이전 덱</button><span>'+(D.decks.indexOf(d)+1)+' / '+D.decks.length+'</span><button type="button" id="dg-next">다음 덱 →</button></div>'+
-        '<p class="m-src">집계 출처: <a href="' + d.src + '" target="_blank" rel="noopener nofollow">OP.GG 19.2</a> · 2026-12-20 확인</p>' +
+        '<p class="m-src">집계 출처: <a href="' + d.src + '" target="_blank" rel="noopener nofollow">19.2 메타 집계 원본</a> · 2026-12-20 확인</p>' +
       '</div>';
 
     Array.prototype.forEach.call(document.querySelectorAll('#modal-box .uis button[data-item]'), function (b) {
@@ -5269,6 +5355,8 @@
   window.openDeck = openDeck;
   window.toggleDeckItem = toggleDeckItem;
   window.setDeckQ = setDeckQ;
+  window.setDeckTrait = setDeckTrait;
+  window.toggleDeckExpand = toggleDeckExpand;
   window.setDeckSort = setDeckSort;
   window.resetDeckFilters = resetDeckFilters;
   window.toggleCompare = toggleCompare;
@@ -5305,7 +5393,6 @@
   renderDecks();
   renderCompare();
   renderHero();
-  renderRailTop();
   renderCompPickers();
   renderCalc();
   renderItems();

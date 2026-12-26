@@ -1,5 +1,9 @@
 # HANDOFF.md — 다음 AI가 30초 안에 이어받는 문서
 
+## 2026-12-26 · 126-B 긴급 TFT 전면 리디자인 (로컬 완료 · 병합·배포 전)
+
+기준 source `708c247a`. `site/extra/tft/index.html` 히어로·우측 사이드바 제거, 슬림 컨트롤 바 + 와이드 다크 덱 테이블 + 행 아코디언(빌드업/4×7 보드/초밥 우선순위). 데이터 한계: 덱 1등률·유닛 코스트 필드가 없어 해당 열·코스트 색상은 숨김/중립(필드 추가 시 자동 표시). 검증 build/check 0·0, JS 전체, verify_images, `tests/126b_tft_redesign/` 61 checks 통과. 실브라우저 360/390/1280 미검증. 기존 `tests/087b`는 제거된 히어로/스트립 구조를 검사해 갱신 필요. `dist/**` 제외.
+
 ## 2026-12-26 · 126~130-B 통합 (Draft PR · 병합·배포 안 함)
 
 기준 source `1e2b9de`(릴리스 #230). 브랜치 `feat/126-130b-ui-finish`. 전역 focus-visible·허브 44px·reduced-motion, MissionSearchClient 경계, 도구 카드 밀도, 저장함 44px, PartyEntry 토큰(미노출). 상세 `docs/126-130b-ui-finish.md`. 실브라우저 360/390/1280 미검증(126-C 필요).

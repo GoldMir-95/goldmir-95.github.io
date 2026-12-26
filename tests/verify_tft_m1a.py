@@ -18,7 +18,7 @@ patch = data["patch"]
 assert patch == {"currentVersion": "19.2", "sampleVersion": "19.2",
                  "since": "2026-12-15", "checked": "2026-12-20"}, patch
 assert len(data["decks"]) == 11 and len(data["items"]) == 36 and len(data["components"]) == 8
-assert "메타 덱 <b>11</b>종" in page and "덱 집계 기준 · 2026-12-20 확인" in page  # 087-B lede 통합 문구
+assert "덱 11종" in page and "2026-12-20 확인 · 분석 보드 3,449,663개" in page  # 126-B 슬림 헤드 메타
 assert "메타 덱 <b>9</b>종" not in page  # 과거 요약줄 오류 재발 방지
 assert "증강 티어 19.1" in page and 'data-m1a="data-basis"' in page
 comps = [c["k"] for c in data["components"]]
