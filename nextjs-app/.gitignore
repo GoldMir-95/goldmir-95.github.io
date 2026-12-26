@@ -1,0 +1,12 @@
+# nextjs-app (149-A) — 의존성·빌드 산출물은 커밋하지 않는다.
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+# next build 가 생성하는 파일 — .next/types 를 import 하므로 커밋하지 않는다(빌드 때 자동 생성).
+next-env.d.ts
+
+# 로컬 비밀값 — .env.example 이름만 커밋한다.
+.env
+.env.local
+.env.*.local

@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0.0",
-  "updated_at": "2026-12-22T23:45:00Z",
+  "updated_at": "2026-12-26T11:40:00Z",
   "languages": [
     "ko",
     "en",
@@ -3712,6 +3712,16 @@
       "ko": "분석 수집 켜기",
       "en": "Turn on analytics",
       "zh-Hant": "開啟分析收集"
+    },
+    "hub.ananta.card": {
+      "ko": "무기 DPS 계산기 · 노바시티 지도 · 캐릭터 도감 — 공식 공개·보도 구분",
+      "en": "Weapon DPS calculator · Nova City map · character codex — official vs press separated",
+      "zh-Hant": "武器 DPS 計算器 · 新星城地圖 · 角色圖鑑 — 區分官方公開與報導"
+    },
+    "hub.ananta.desc": {
+      "ko": "출시 전 무한대(ANANTA)의 공개 정보를 모은 허브입니다. 무기 공격력·관통으로 유효 DPS를 비교하고, 구역별 지점과 수집 요소, 공식 공개와 보도 자료를 구분한 캐릭터 표를 확인하세요.",
+      "en": "A hub for confirmed pre-launch ANANTA information: compare effective DPS from weapon attack and penetration, toggle district points and collectibles, and read a character table that separates official listings from press reports.",
+      "zh-Hant": "整理《無限大》上市前公開資訊的專站：以攻擊力與穿透比較有效 DPS、開關各區點位與收集要素，並提供區分官方公開與報導資料的角色表。"
     }
   }
 }
