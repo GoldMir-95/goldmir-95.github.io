@@ -44,7 +44,7 @@
 | #274 | 149-A 패치 변동 델타 엔진 · LoL 빌드 · 실버 로드맵 · 아크 비교 | 10 | `6e1560744e` | 독립 · `scripts/compute_meta_deltas.py` |
 | #275 | 150-A/151-A 운영 분석 SQL · SEO 점검기 · Auth JWT · 크로스 프로필 · Flag CLI | 9 | `ded66edcac` | **#271 과 `tests/113a` 충돌** · `nextjs-app/src/lib/supabase-auth.ts` |
 
-이 PR(147-A/148-A 보강, `feat/147a-148a-ananta-and-api6`)이 추가하는 파일:
+이 PR(147-A/148-A 보강, #276 · `feat/147a-148a-ananta-and-api6`)이 추가하는 파일:
 `scripts/build.py` · `scripts/check_build.py` · `data/apps.json`(pending_apps) ·
 `nextjs-app/src/lib/{auth-adapter,ugc-guard,ugc-api}.ts` ·
 `nextjs-app/src/app/api/{reports/route.ts, tips/route.ts, tips/[id]/helpful/route.ts}` ·
@@ -124,7 +124,7 @@ gh pr close 259 -R "$REPO" --comment "PR #266(141~146-B 통합)에 11/11 포함(
 
 ### 3.2 이 PR(147-A/148-A)의 충돌 여부
 
-`scripts/build.py`·`scripts/check_build.py`·`data/apps.json` 에 손을 댄 다른 PR 은 #252·#253·#256·#268(#256/#268 계열)과 #268(`data/apps.json`). 이 PR 의 편집 위치(예약 허브 블록 `load_json` 뒤 · `Site.__init__` apps_meta · `hub_tool_href` · `build_game_shortcuts` · `main()` 안내 / check_build 바로가기 루프 / apps.json 최상위 `pending_apps`)는 #268 의 편집 위치(상단 배너 가드 · `Guide.__init__` · `guide_game_label` · `build_generated_data` · `apps.json` lol `updated`)와 겹치지 않는다. `git merge-tree --write-tree` 로 **이 PR × 열린 PR 24건(#252~#275) 전부 충돌 0** 을 확인했다(겹치는 4건: #252·#253·#256·#268 의 `scripts/build.py`·`scripts/check_build.py`(+#256/#268 `data/apps.json`) — 전부 clean). 병합 스택(#271·#269·#265·#264·#266·#262 + 이 PR)에서 `build.py --clean` · `check_build.py` **오류 0** · `run_js_tests.py` 통과도 실측했다. 병합 순서는 **#268 뒤에** 둔다(#268 의 `apps.json` 수정 뒤에도 `pending_apps` 는 손대지 않는 영역).
+`scripts/build.py`·`scripts/check_build.py`·`data/apps.json` 에 손을 댄 다른 PR 은 #252·#253·#256·#268(#256/#268 계열)과 #268(`data/apps.json`). 이 PR(#276)의 편집 위치(예약 허브 블록 `load_json` 뒤 · `Site.__init__` apps_meta · `hub_tool_href` · `build_game_shortcuts` · `main()` 안내 / check_build 바로가기 루프 / apps.json 최상위 `pending_apps`)는 #268 의 편집 위치(상단 배너 가드 · `Guide.__init__` · `guide_game_label` · `build_generated_data` · `apps.json` lol `updated`)와 겹치지 않는다. `git merge-tree --write-tree` 로 **이 PR × 열린 PR 24건(#252~#275) 전부 충돌 0** 을 확인했다(겹치는 4건: #252·#253·#256·#268 의 `scripts/build.py`·`scripts/check_build.py`(+#256/#268 `data/apps.json`) — 전부 clean). 병합 스택(#271·#269·#265·#264·#266·#262 + 이 PR)에서 `build.py --clean` · `check_build.py` **오류 0** · `run_js_tests.py` 통과도 실측했다. 병합 순서는 **#268 뒤에** 둔다(#268 의 `apps.json` 수정 뒤에도 `pending_apps` 는 손대지 않는 영역).
 
 ---
 
@@ -152,7 +152,7 @@ gh pr close 259 -R "$REPO" --comment "PR #266(141~146-B 통합)에 11/11 포함(
 | 9 | **#273** (152-A) | `feat/152a-lfg-realtime-and-tauri-overlay` | 004 SQL · overlay desktop · `scripts/lfg_ops_maintenance.py` | `pytest tests/152a` |
 | 10 | **#274** (149-A meta) | `feat/149a-meta-deltas` | `data/lol/`·`data/game-data/silver-palace/`·`data/games/arc-raiders/`·`compute_meta_deltas.py` | `pytest tests/149a_meta` |
 | 11 | **#270** (148-A) | `feat/148a-multigame-data-and-dist-prep` | dist 가드·멀티게임 데이터 테스트 · `tests/113a` localStorage 85(#275 최종본 위에 적용) | `pytest tests/148a tests/124a tests/113a` |
-| 12 | **이 PR (147-A/148-A)** | `feat/147a-148a-ananta-and-api6` | `auth-adapter.ts`·`/api/reports`·`/api/tips`·`/api/tips/[id]/helpful` · ANANTA 예약 등록 가드 · 이 문서 | `pytest tests/147a` · `pytest tests/149a` 재확인 · `next build`(TS 오류 0 이 되는지 — §6.1 해소 후) |
+| 12 | **#276 (147-A/148-A 보강)** | `feat/147a-148a-ananta-and-api6` | `auth-adapter.ts`·`/api/reports`·`/api/tips`·`/api/tips/[id]/helpful` · ANANTA 예약 등록 가드 · 이 문서 | `pytest tests/147a` · `pytest tests/149a` 재확인 · `next build`(TS 오류 0 이 되는지 — §6.1 해소 후) |
 | 13 | 독립 QA·문서 | `#257` `#258` `#260` `#261` `#267` `#272` | 파일 교집합 0 — 아무 때나(권장: 대상 PR 뒤) | 각 `pytest` |
 | 14 | **통합 게이트 → `source` → 배포** | `integ/147-152` → `source` | `build.py --clean` · `check_build.py`(0 오류) · `run_js_tests.py` · 전 pytest 관문 · §6 이슈 해소 확인 → **사용자 배포 승인** 후 `source` 에 `--no-ff` → `deploy-pages.yml` | 라이브 스모크 |
 
@@ -180,7 +180,7 @@ merge_pr 275 feat/151a-ops-auth-profile          # tests/113a 충돌 → #275 �
 merge_pr 273 feat/152a-lfg-realtime-and-tauri-overlay
 merge_pr 274 feat/149a-meta-deltas
 merge_pr 270 feat/148a-multigame-data-and-dist-prep
-merge_pr <이 PR 번호> feat/147a-148a-ananta-and-api6
+merge_pr 276 feat/147a-148a-ananta-and-api6
 # 13) 독립 QA·문서 PR 들 … 각 pytest 확인
 # 14) 최종 게이트 후 사용자 배포 승인 → source 로 --no-ff
 git checkout source && git merge --no-ff --no-edit integ/147-152 -m "release: PR #252~#275 통합(147~152차) …"

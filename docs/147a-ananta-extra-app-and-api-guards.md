@@ -1,6 +1,6 @@
 # 147-A / 148-A 보강 — ANANTA `EXTRA_APPS` 예약 등록 가드 · UGC API 3종 · 세션 어댑터
 
-> 기준 `source`: `7fa6f398cd7eceee0bdc5ee1da67885fb737236d` · 브랜치 `feat/147a-148a-ananta-and-api6` · **Draft PR(병합·운영 배포 없음)**
+> 기준 `source`: `7fa6f398cd7eceee0bdc5ee1da67885fb737236d` · 브랜치 `feat/147a-148a-ananta-and-api6` · **Draft PR #276(병합·운영 배포 없음)**
 > 함께 본 문서: `docs/147a-pr252-266-merge-plan.md` (열린 PR 중복 정리·`--no-ff` 병합 순서)
 
 이 PR 은 147-A 의 남은 두 항목 — ① PR #266 의 ANANTA 미니멀 허브를 정적 빌드에 **안전하게** 편입할 준비,
