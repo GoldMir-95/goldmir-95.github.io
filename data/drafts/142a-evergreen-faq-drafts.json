@@ -1,0 +1,2994 @@
+{
+  "schema_version": "1.0.0",
+  "kind": "nexa-evergreen-faq-drafts",
+  "batch": "142-A",
+  "status": "draft",
+  "auto_publish": false,
+  "wired_into_build": false,
+  "languages": [
+    "ko",
+    "en",
+    "zh-Hant"
+  ],
+  "reference_date_kst": "2026-12-26",
+  "base_source_commit": "7fa6f398cd7eceee0bdc5ee1da67885fb737236d",
+  "note": "142-A 발행 전 초안 모음(5편). data/guides/ 로 옮기지 않아 빌드·사이트맵·검색 색인에 반영되지 않는다. 124-A 초안 5편·기존 발행 가이드 28편·118-A 아웃라인 초안 3편과 slug·주제가 겹치지 않는다. status=draft · auto_publish=false · 검증되지 않은 임의 수치 없음(공식 규칙·용어·탐색 흐름 중심).",
+  "publication_policy": {
+    "copy_to": "data/guides/<slug>.json",
+    "guide_class_required_fields": [
+      "slug",
+      "published_at",
+      "updated_at",
+      "tags",
+      "title",
+      "summary",
+      "sections",
+      "faq",
+      "sources"
+    ],
+    "mapping": "summary_3lines → summary({ko,en,zh-Hant} 문자열 1개로 합침), source_refs → sources([{url,label,verified_at}]), meta_description → 페이지 description(또는 summary를 160자 이내로), status·auto_publish·content_type·target_keywords·related_tools·internal_links·unverified는 초안 전용 메타로 남겨도 Guide가 읽지 않음",
+    "must_not": "site/guides/·data/guides/·dist/ 사이트맵에 직접 넣지 않는다. auto_publish=false 를 유지하고 사람이 공식 출처를 재확인한 뒤 별도 PR 로 승격한다."
+  },
+  "guides": [
+    {
+      "slug": "starrail-warp-pity-faq",
+      "game": "starrail",
+      "hub": "starrail",
+      "status": "draft",
+      "auto_publish": false,
+      "content_type": "faq",
+      "title": {
+        "ko": "붕괴: 스타레일 워프 천장·확정·이월 규칙 FAQ",
+        "en": "Honkai: Star Rail warp pity, guarantee and banner FAQ",
+        "zh-Hant": "崩壞：星穹鐵道躍遷保底與繼承規則 FAQ"
+      },
+      "meta_description": {
+        "ko": "붕괴: 스타레일 캐릭터·광추 이벤트 워프의 5성 기본 확률, 90·80천장, 50:50·75:25 확정 규칙과 워프 종류별 천장 분리, 성옥 계산기를 정리한 FAQ 초안입니다.",
+        "en": "Honkai: Star Rail warp FAQ: character and Light Cone base rates, 90 and 80 pity, 50:50 and 75:25 guarantees, separate counters and a Stellar Jade calculator.",
+        "zh-Hant": "整理崩壞：星穹鐵道角色與光錐限定躍遷的 5 星基礎機率、90／80 抽保底、50:50 與 75:25 保證規則、各式躍遷分開計算及星瓊計算器的問答草稿。"
+      },
+      "target_keywords": {
+        "ko": [
+          "스타레일 천장",
+          "붕괴 스타레일 워프",
+          "스타레일 광추 천장",
+          "스타레일 90천장",
+          "스타레일 확정",
+          "스타레일 성옥 계산기",
+          "스타레일 워프 확률"
+        ],
+        "en": [
+          "Honkai Star Rail pity",
+          "Star Rail warp guarantee",
+          "Star Rail Light Cone banner",
+          "90 warp pity",
+          "Star Rail Stellar Jade calculator",
+          "Star Rail 50/50"
+        ],
+        "zh-Hant": [
+          "星穹鐵道保底",
+          "星穹鐵道躍遷",
+          "光錐限定躍遷",
+          "星穹鐵道 90 抽",
+          "星穹鐵道大保底",
+          "星瓊計算器"
+        ]
+      },
+      "summary_3lines": {
+        "ko": [
+          "붕괴: 스타레일 워프는 종류마다 천장 횟수가 따로 쌓이고, 5성 기본 확률과 천장 횟수가 워프별로 다릅니다.",
+          "캐릭터 이벤트 워프는 5성 0.600%·90천장·50:50, 광추 이벤트 워프는 5성 0.800%·80천장·75:25입니다.",
+          "비확정에서 픽업을 노린다면 캐릭터는 최악 180회, 광추는 최악 160회까지 보고 성옥을 계산합니다."
+        ],
+        "en": [
+          "Honkai: Star Rail warp types keep separate pity counters, and each banner has its own 5-star base rate and hard pity.",
+          "Character Event Warp is 0.600% per 5-star with 90 pity and a 50:50; Light Cone Event Warp is 0.800% with 80 pity and a 75:25.",
+          "From an unguaranteed state, budget up to 180 warps for a featured character and 160 for a featured Light Cone."
+        ],
+        "zh-Hant": [
+          "崩壞：星穹鐵道的躍遷依種類分開累積保底，各卡池的 5 星基礎機率與保底抽數也不同。",
+          "角色限定躍遷為 5 星 0.600%、90 抽保底、50:50；光錐限定躍遷為 5 星 0.800%、80 抽保底、75:25。",
+          "未處於大保底時，請以角色最壞 180 抽、光錐最壞 160 抽來估算所需星瓊。"
+        ]
+      },
+      "sections": [
+        {
+          "id": "quick-answers",
+          "title": {
+            "ko": "3분 요약 — 워프 전에 확인하는 다섯 가지",
+            "en": "Three-minute summary: five checks before warping",
+            "zh-Hant": "三分鐘摘要：躍遷前確認的五件事"
+          },
+          "blocks": [
+            {
+              "type": "list",
+              "items": [
+                {
+                  "ko": "워프 종류별로 천장이 따로 쌓입니다. 캐릭터 이벤트 워프, 광추 이벤트 워프, 뭇별의 워프를 다른 칸으로 봅니다.",
+                  "en": "Each warp type has its own pity counter: Character Event Warp, Light Cone Event Warp and the Regular Warp do not share counts.",
+                  "zh-Hant": "各躍遷類型的保底分開累積，角色限定、光錐限定與群星躍遷互不共用。"
+                },
+                {
+                  "ko": "캐릭터 이벤트 워프는 5성 기본 0.600%(종합 1.600%), 90회 천장, 50:50입니다.",
+                  "en": "Character Event Warp has a 0.600% 5-star base rate (1.600% consolidated), 90-warp pity and a 50:50.",
+                  "zh-Hant": "角色限定躍遷的 5 星基礎機率為 0.600%（綜合 1.600%），90 抽保底，50:50。"
+                },
+                {
+                  "ko": "광추 이벤트 워프는 5성 기본 0.800%(종합 1.870%), 80회 천장, 75:25입니다.",
+                  "en": "Light Cone Event Warp has a 0.800% 5-star base rate (1.870% consolidated), 80-warp pity and a 75:25.",
+                  "zh-Hant": "光錐限定躍遷的 5 星基礎機率為 0.800%（綜合 1.870%），80 抽保底，75:25。"
+                },
+                {
+                  "ko": "5성을 뽑았는데 픽업이 아니면 다음 5성은 반드시 픽업입니다(확정 상태).",
+                  "en": "If the 5-star you pull is not the featured one, your next 5-star is guaranteed to be featured.",
+                  "zh-Hant": "抽到的 5 星若非機率提升對象，下一個 5 星必定為提升對象（大保底）。"
+                },
+                {
+                  "ko": "1회 워프는 성옥 160개이고, 소프트 천장은 공식 수치가 아닌 추정이라 최악 계산에 쓰지 않습니다.",
+                  "en": "One warp costs 160 Stellar Jade, and soft pity is a community estimate rather than an official rate, so it is not used for worst-case budgets.",
+                  "zh-Hant": "每次躍遷需 160 星瓊；軟保底屬社群估計而非官方數值，不納入最壞情況計算。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "warp-types-table",
+          "title": {
+            "ko": "워프 종류별 5성 천장·확률·픽업 규칙",
+            "en": "5-star pity, rate and featured rule by warp type",
+            "zh-Hant": "各躍遷類型的 5 星保底、機率與提升規則"
+          },
+          "blocks": [
+            {
+              "type": "table",
+              "head": [
+                {
+                  "ko": "워프",
+                  "en": "Warp",
+                  "zh-Hant": "躍遷"
+                },
+                {
+                  "ko": "5성 천장",
+                  "en": "5-star pity",
+                  "zh-Hant": "5 星保底"
+                },
+                {
+                  "ko": "기본 확률",
+                  "en": "Base rate",
+                  "zh-Hant": "基礎機率"
+                },
+                {
+                  "ko": "픽업 규칙",
+                  "en": "Featured rule",
+                  "zh-Hant": "提升規則"
+                }
+              ],
+              "rows": [
+                [
+                  {
+                    "ko": "캐릭터 이벤트 워프",
+                    "en": "Character Event Warp",
+                    "zh-Hant": "角色限定躍遷"
+                  },
+                  {
+                    "ko": "90회",
+                    "en": "90 warps",
+                    "zh-Hant": "90 抽"
+                  },
+                  {
+                    "ko": "0.600% (종합 1.600%)",
+                    "en": "0.600% (1.600% consolidated)",
+                    "zh-Hant": "0.600%（綜合 1.600%）"
+                  },
+                  {
+                    "ko": "50:50 · 실패 시 다음 5성 확정",
+                    "en": "50:50 · next 5-star guaranteed on loss",
+                    "zh-Hant": "50:50・未中則下個 5 星必中"
+                  }
+                ],
+                [
+                  {
+                    "ko": "광추 이벤트 워프",
+                    "en": "Light Cone Event Warp",
+                    "zh-Hant": "光錐限定躍遷"
+                  },
+                  {
+                    "ko": "80회",
+                    "en": "80 warps",
+                    "zh-Hant": "80 抽"
+                  },
+                  {
+                    "ko": "0.800% (종합 1.870%)",
+                    "en": "0.800% (1.870% consolidated)",
+                    "zh-Hant": "0.800%（綜合 1.870%）"
+                  },
+                  {
+                    "ko": "75:25 · 실패 시 다음 5성 확정",
+                    "en": "75:25 · next 5-star guaranteed on loss",
+                    "zh-Hant": "75:25・未中則下個 5 星必中"
+                  }
+                ],
+                [
+                  {
+                    "ko": "뭇별의 워프",
+                    "en": "Regular Warp",
+                    "zh-Hant": "群星躍遷"
+                  },
+                  {
+                    "ko": "90회",
+                    "en": "90 warps",
+                    "zh-Hant": "90 抽"
+                  },
+                  {
+                    "ko": "0.600%",
+                    "en": "0.600%",
+                    "zh-Hant": "0.600%"
+                  },
+                  {
+                    "ko": "픽업 없음",
+                    "en": "No featured item",
+                    "zh-Hant": "無提升對象"
+                  }
+                ]
+              ]
+            },
+            {
+              "type": "note",
+              "text": {
+                "ko": "4성 이상은 캐릭터·광추 이벤트 워프 모두 10회마다 1개 이상 확정됩니다. 워프 종류가 다르면 천장 횟수는 따로 셉니다.",
+                "en": "Both event warps guarantee at least one 4-star or higher item every 10 warps. Pity counters are kept separately by warp type.",
+                "zh-Hant": "角色與光錐限定躍遷每 10 抽必出 1 個以上 4 星；不同躍遷類型的保底抽數分開計算。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "guarantee-and-counters",
+          "title": {
+            "ko": "50:50·75:25와 천장 카운터 이해",
+            "en": "Understanding the 50:50, 75:25 and pity counters",
+            "zh-Hant": "理解 50:50、75:25 與保底計數"
+          },
+          "blocks": [
+            {
+              "type": "list",
+              "items": [
+                {
+                  "ko": "캐릭터 이벤트 워프에서 5성이 나왔을 때 픽업 확률은 50%이고, 빗나가면 다음 5성은 픽업 확정으로 바뀝니다.",
+                  "en": "When a 5-star appears on the Character Event Warp there is a 50% chance it is the featured one; if you lose, the next 5-star is guaranteed featured.",
+                  "zh-Hant": "角色限定躍遷抽到 5 星時，為提升對象的機率是 50%；未中則下一個 5 星必為提升對象。"
+                },
+                {
+                  "ko": "광추 이벤트 워프는 5성 광추가 픽업일 확률이 75%이고, 빗나가면 다음 5성 광추는 픽업 확정입니다.",
+                  "en": "On the Light Cone Event Warp a 5-star Light Cone has a 75% chance to be the featured one; if you lose, your next 5-star Light Cone is guaranteed featured.",
+                  "zh-Hant": "光錐限定躍遷的 5 星光錐為提升對象的機率是 75%；未中則下一個 5 星光錐必為提升對象。"
+                },
+                {
+                  "ko": "천장 횟수는 워프 종류별로 독립합니다. 캐릭터 이벤트 워프 횟수를 광추 이벤트 워프에 쓸 수 없습니다.",
+                  "en": "Pity counters are independent per warp type. Warps made on the Character Event Warp do not count toward the Light Cone Event Warp.",
+                  "zh-Hant": "保底計數依躍遷類型獨立，角色限定躍遷的抽數不會計入光錐限定躍遷。"
+                },
+                {
+                  "ko": "확정 여부는 워프 화면의 상세 확률과 함께 확인하고, 계산기에는 현재 천장 횟수와 확정 여부를 그대로 넣습니다.",
+                  "en": "Check the guarantee state on the in-game View Details screen, then enter your current pity count and guarantee state into the calculator as they are.",
+                  "zh-Hant": "請在遊戲內「詳細機率」確認大保底狀態，並把目前保底抽數與大保底狀態原樣輸入計算器。"
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "text": {
+                "ko": "확률 공지는 게임 내 워프 화면의 상세 확률이 최종 기준입니다. 화면 표기와 계산이 다르면 상세 확률을 우선하세요.",
+                "en": "The in-game View Details rates are the final reference; if a calculation disagrees with the screen, trust the screen.",
+                "zh-Hant": "遊戲內躍遷畫面的詳細機率為最終依據；若計算結果與畫面不同，請以畫面為準。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "stellar-jade-budget",
+          "title": {
+            "ko": "성옥 최악 예산 — 1회 160성옥 기준",
+            "en": "Worst-case Stellar Jade budget at 160 per warp",
+            "zh-Hant": "最壞情況星瓊預算（每次 160 星瓊）"
+          },
+          "blocks": [
+            {
+              "type": "table",
+              "head": [
+                {
+                  "ko": "상황",
+                  "en": "Situation",
+                  "zh-Hant": "情況"
+                },
+                {
+                  "ko": "5성까지(최악)",
+                  "en": "To 5-star (worst)",
+                  "zh-Hant": "至 5 星（最壞）"
+                },
+                {
+                  "ko": "픽업까지(최악)",
+                  "en": "To featured (worst)",
+                  "zh-Hant": "至提升對象（最壞）"
+                },
+                {
+                  "ko": "필요 성옥(최악)",
+                  "en": "Jade needed (worst)",
+                  "zh-Hant": "所需星瓊（最壞）"
+                }
+              ],
+              "rows": [
+                [
+                  {
+                    "ko": "캐릭터 비확정 · 0회",
+                    "en": "Character, unguaranteed, 0 pity",
+                    "zh-Hant": "角色未大保底・0 抽"
+                  },
+                  {
+                    "ko": "90회",
+                    "en": "90 warps",
+                    "zh-Hant": "90 抽"
+                  },
+                  {
+                    "ko": "180회",
+                    "en": "180 warps",
+                    "zh-Hant": "180 抽"
+                  },
+                  {
+                    "ko": "28,800성옥",
+                    "en": "28,800 Jade",
+                    "zh-Hant": "28,800 星瓊"
+                  }
+                ],
+                [
+                  {
+                    "ko": "캐릭터 확정 · 0회",
+                    "en": "Character, guaranteed, 0 pity",
+                    "zh-Hant": "角色大保底・0 抽"
+                  },
+                  {
+                    "ko": "90회",
+                    "en": "90 warps",
+                    "zh-Hant": "90 抽"
+                  },
+                  {
+                    "ko": "90회",
+                    "en": "90 warps",
+                    "zh-Hant": "90 抽"
+                  },
+                  {
+                    "ko": "14,400성옥",
+                    "en": "14,400 Jade",
+                    "zh-Hant": "14,400 星瓊"
+                  }
+                ],
+                [
+                  {
+                    "ko": "광추 비확정 · 0회",
+                    "en": "Light Cone, unguaranteed, 0 pity",
+                    "zh-Hant": "光錐未大保底・0 抽"
+                  },
+                  {
+                    "ko": "80회",
+                    "en": "80 warps",
+                    "zh-Hant": "80 抽"
+                  },
+                  {
+                    "ko": "160회",
+                    "en": "160 warps",
+                    "zh-Hant": "160 抽"
+                  },
+                  {
+                    "ko": "25,600성옥",
+                    "en": "25,600 Jade",
+                    "zh-Hant": "25,600 星瓊"
+                  }
+                ],
+                [
+                  {
+                    "ko": "광추 확정 · 0회",
+                    "en": "Light Cone, guaranteed, 0 pity",
+                    "zh-Hant": "光錐大保底・0 抽"
+                  },
+                  {
+                    "ko": "80회",
+                    "en": "80 warps",
+                    "zh-Hant": "80 抽"
+                  },
+                  {
+                    "ko": "80회",
+                    "en": "80 warps",
+                    "zh-Hant": "80 抽"
+                  },
+                  {
+                    "ko": "12,800성옥",
+                    "en": "12,800 Jade",
+                    "zh-Hant": "12,800 星瓊"
+                  }
+                ]
+              ]
+            },
+            {
+              "type": "note",
+              "text": {
+                "ko": "숫자는 1회 160성옥과 천장 기준의 최악값입니다. 실제 지출은 중간에 5성이 나오면 줄어듭니다.",
+                "en": "Figures are worst-case values based on 160 Jade per warp and hard pity; actual spending drops if a 5-star arrives early.",
+                "zh-Hant": "數值以每次 160 星瓊與保底計算的最壞情況；若中途提前出 5 星，實際花費會減少。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "limits",
+          "title": {
+            "ko": "미확인·한계",
+            "en": "Unverified points and limits",
+            "zh-Hant": "未確認事項與限制"
+          },
+          "blocks": [
+            {
+              "type": "note",
+              "text": {
+                "ko": "소프트 천장(특정 회차부터 확률이 오르는 구간)은 공식 공시 수치가 아닌 커뮤니티 추정이며, 이 초안은 최악 계산에 쓰지 않습니다.",
+                "en": "Soft pity, where rates rise after a certain pull count, is a community estimate rather than an official published rate and is not used in these worst-case figures.",
+                "zh-Hant": "軟保底（從特定抽數起機率上升的區間）屬社群估計而非官方公布數值，本草稿未用於最壞情況計算。"
+              }
+            },
+            {
+              "type": "note",
+              "text": {
+                "ko": "이벤트 워프 사이 천장 이월 문구는 이번에 확인한 공식 고객센터 본문에서 명시되지 않아 단정하지 않았습니다. 게임 내 워프 상세 확률에서 확인하세요.",
+                "en": "The official support article reviewed here does not spell out carry-over wording between event banners, so this draft does not state it as fact; check the in-game warp details.",
+                "zh-Hant": "本次查看的官方客服文章未明確寫出限定躍遷之間的保底繼承文字，故本草稿不加以斷定；請以遊戲內躍遷詳細機率為準。"
+              }
+            }
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": {
+            "ko": "스타레일 천장은 캐릭터와 광추가 같나요?",
+            "en": "Do character and Light Cone warps share the same pity?",
+            "zh-Hant": "星穹鐵道角色與光錐的保底相同嗎？"
+          },
+          "a": {
+            "ko": "다릅니다. 캐릭터 이벤트 워프는 90회, 광추 이벤트 워프는 80회, 뭇별의 워프는 90회로 종류별로 따로 셉니다.",
+            "en": "No. Character Event Warp is 90, Light Cone Event Warp is 80 and the Regular Warp is 90, each counted separately.",
+            "zh-Hant": "不同。角色限定躍遷為 90 抽、光錐限定躍遷為 80 抽、群星躍遷為 90 抽，依類型分開計算。"
+          }
+        },
+        {
+          "q": {
+            "ko": "반천장에서 빗나가면 어떻게 되나요?",
+            "en": "What happens if I lose the 50:50?",
+            "zh-Hant": "50:50 沒中會怎樣？"
+          },
+          "a": {
+            "ko": "캐릭터 이벤트 워프는 다음 5성이 픽업 확정, 광추 이벤트 워프는 다음 5성 광추가 픽업 확정으로 바뀝니다.",
+            "en": "On the Character Event Warp your next 5-star is guaranteed featured; on the Light Cone Event Warp your next 5-star Light Cone is guaranteed featured.",
+            "zh-Hant": "角色限定躍遷的下一個 5 星必為提升對象；光錐限定躍遷的下一個 5 星光錐必為提升對象。"
+          }
+        },
+        {
+          "q": {
+            "ko": "5성 기본 확률은 얼마인가요?",
+            "en": "What are the 5-star base rates?",
+            "zh-Hant": "5 星基礎機率是多少？"
+          },
+          "a": {
+            "ko": "캐릭터 이벤트 워프 0.600%(종합 1.600%), 광추 이벤트 워프 0.800%(종합 1.870%), 뭇별의 워프 0.600%입니다.",
+            "en": "Character Event Warp is 0.600% (1.600% consolidated), Light Cone Event Warp is 0.800% (1.870% consolidated) and the Regular Warp is 0.600%.",
+            "zh-Hant": "角色限定躍遷 0.600%（綜合 1.600%）、光錐限定躍遷 0.800%（綜合 1.870%）、群星躍遷 0.600%。"
+          }
+        },
+        {
+          "q": {
+            "ko": "픽업까지 최악 몇 회·성옥이 필요한가요?",
+            "en": "How many warps and how much Jade are needed to guarantee the featured item?",
+            "zh-Hant": "保底拿到提升對象最多要幾抽、多少星瓊？"
+          },
+          "a": {
+            "ko": "비확정에서 캐릭터는 180회·28,800성옥, 광추는 160회·25,600성옥입니다(1회 160성옥, 천장 기준).",
+            "en": "From an unguaranteed state: up to 180 warps and 28,800 Jade for a featured character, or 160 warps and 25,600 Jade for a featured Light Cone (160 Jade per warp, hard pity).",
+            "zh-Hant": "未大保底時，角色最壞 180 抽・28,800 星瓊；光錐最壞 160 抽・25,600 星瓊（每次 160 星瓊、以保底計）。"
+          }
+        },
+        {
+          "q": {
+            "ko": "천장 횟수는 어디에 적히나요?",
+            "en": "Where can I see my pity count?",
+            "zh-Hant": "保底抽數要在哪裡查看？"
+          },
+          "a": {
+            "ko": "게임 내 워프 화면의 상세 확률·기록에서 확인할 수 있고, NEXA 워프 계산기에 현재 횟수와 확정 여부를 넣으면 남은 횟수와 성옥을 계산합니다.",
+            "en": "Check the in-game warp details and history; enter your current count and guarantee state in NEXA's warp calculator to get remaining warps and Jade.",
+            "zh-Hant": "可在遊戲內躍遷畫面的詳細機率與紀錄查看；在 NEXA 躍遷計算器輸入目前抽數與大保底狀態，即可算出剩餘抽數與星瓊。"
+          }
+        }
+      ],
+      "related_tools": [
+        {
+          "id": "starrail-warp-calculator",
+          "url": "/starrail/warp-calculator/",
+          "label": {
+            "ko": "붕괴: 스타레일 워프 천장 확률·성옥 계산기",
+            "en": "Star Rail warp pity and Stellar Jade calculator",
+            "zh-Hant": "星穹鐵道躍遷保底與星瓊計算器"
+          }
+        },
+        {
+          "id": "starrail-trailblaze-power-calculator",
+          "url": "/starrail/trailblaze-power-calculator/",
+          "label": {
+            "ko": "붕괴: 스타레일 개척력 계산기",
+            "en": "Star Rail Trailblaze Power calculator",
+            "zh-Hant": "星穹鐵道開拓力計算器"
+          }
+        }
+      ],
+      "internal_links": [
+        {
+          "url": "/starrail/",
+          "label": {
+            "ko": "붕괴: 스타레일 공략 허브",
+            "en": "Honkai: Star Rail hub",
+            "zh-Hant": "崩壞：星穹鐵道攻略專區"
+          }
+        },
+        {
+          "url": "/starrail/warp-calculator/",
+          "label": {
+            "ko": "스타레일 워프 천장 계산기",
+            "en": "Star Rail warp calculator",
+            "zh-Hant": "星穹鐵道躍遷保底計算器"
+          }
+        },
+        {
+          "url": "/starrail/trailblaze-power-calculator/",
+          "label": {
+            "ko": "스타레일 개척력 계산기",
+            "en": "Star Rail Trailblaze Power calculator",
+            "zh-Hant": "星穹鐵道開拓力計算器"
+          }
+        },
+        {
+          "url": "/starrail/#tab-guide",
+          "label": {
+            "ko": "스타레일 가이드 탭",
+            "en": "Star Rail guide tab",
+            "zh-Hant": "星穹鐵道指南分頁"
+          }
+        },
+        {
+          "url": "/starrail/#tab-roster",
+          "label": {
+            "ko": "스타레일 캐릭터 도감",
+            "en": "Star Rail character codex",
+            "zh-Hant": "星穹鐵道角色圖鑑"
+          }
+        },
+        {
+          "url": "/ko/guides/genshin-starrail-wuwa-stamina-routine-guide/",
+          "label": {
+            "ko": "원신·스타레일·명조 일일 루틴 비교",
+            "en": "Genshin, Star Rail and Wuwa stamina routines",
+            "zh-Hant": "原神、星穹鐵道與鳴潮每日體力循環"
+          }
+        },
+        {
+          "url": "/ko/guides/",
+          "label": {
+            "ko": "게임 공략 가이드 목록",
+            "en": "All guides",
+            "zh-Hant": "全部攻略"
+          }
+        }
+      ],
+      "source_refs": [
+        {
+          "url": "https://hsr.hoyoverse.com/ko-kr/news/public",
+          "label": "붕괴: 스타레일 공식 워프 확률 공지",
+          "kind": "official",
+          "verified_at": "2026-12-26",
+          "note": "캐릭터 이벤트·광추 이벤트·뭇별의 워프 공시 확률"
+        },
+        {
+          "url": "https://support.hoyoverse.com/hc/en-us/articles/50913710696217-How-does-the-pity-system-work-for-different-banners-and-reruns",
+          "label": "HoYoverse 고객센터 — 워프 종류별 천장·확률 안내",
+          "kind": "official",
+          "verified_at": "2026-12-26",
+          "note": "캐릭터 90·0.600%/1.600%, 광추 80·0.800%·75:25, 뭇별 90·0.600%, 4성 10회 보장, 종류별 독립 카운터"
+        },
+        {
+          "url": "https://goldmir-95.github.io/starrail/warp-calculator/",
+          "label": "NEXA 스타레일 워프 천장·성옥 계산기",
+          "kind": "internal",
+          "verified_at": "2026-12-26",
+          "note": "1회 160성옥·최악 180회/160회 계산 구현"
+        }
+      ],
+      "unverified": [
+        {
+          "status": "unverified",
+          "note": {
+            "ko": "소프트 천장 시작 회차와 회차별 확률 곡선은 공식 공시에 없어 이 초안에 수치를 넣지 않았습니다.",
+            "en": "Soft pity start counts and per-pull probability curves are not in the official notice, so no figures are given here.",
+            "zh-Hant": "軟保底起始抽數與逐抽機率曲線未見於官方公告，本草稿不列出相關數值。"
+          }
+        },
+        {
+          "status": "unverified",
+          "note": {
+            "ko": "이벤트 워프 간 천장 이월 문구는 확인한 공식 고객센터 본문에 명시되지 않아 단정하지 않았습니다.",
+            "en": "The reviewed official support article does not explicitly state carry-over wording between event banners, so it is not asserted.",
+            "zh-Hant": "本次查看的官方客服文章未明文說明限定躍遷間的保底繼承，故不作斷定。"
+          }
+        }
+      ]
+    },
+    {
+      "slug": "pokemon-type-chart-faq",
+      "game": "pokemon",
+      "hub": "pokemon",
+      "status": "draft",
+      "auto_publish": false,
+      "content_type": "faq",
+      "title": {
+        "ko": "포켓몬 챔피언스 18타입 상성·4배 약점 FAQ",
+        "en": "Pokémon Champions 18-type matchup and 4x weakness FAQ",
+        "zh-Hant": "寶可夢冠軍 18 屬性相性與 4 倍弱點 FAQ"
+      },
+      "meta_description": {
+        "ko": "포켓몬 챔피언스 18타입 상성의 기본 규칙을 FAQ로 정리합니다. 2배·0.5배·0배, 복합 타입의 4배 약점 계산법, 상성 계산기와 사용률 랭킹 탭 찾는 법까지 확인하세요.",
+        "en": "A Pokémon Champions FAQ on 18-type matchups: 2x, 0.5x and 0x, how dual types multiply to 4x weaknesses, and where the calculator and usage tabs are.",
+        "zh-Hant": "以問答整理寶可夢冠軍 18 屬性相性規則：2 倍、0.5 倍與 0 倍、雙屬性如何相乘成 4 倍弱點，以及相性計算器與使用率排行的位置。"
+      },
+      "target_keywords": {
+        "ko": [
+          "포켓몬 상성표",
+          "포켓몬 챔피언스 상성",
+          "포켓몬 4배 약점",
+          "포켓몬 타입 상성",
+          "포켓몬 반감 무효",
+          "포켓몬 상성 계산기",
+          "포챔스 상성"
+        ],
+        "en": [
+          "Pokemon type chart",
+          "Pokemon Champions type matchup",
+          "4x weakness Pokemon",
+          "Pokemon type calculator",
+          "Pokemon dual type weakness",
+          "Pokemon Champions type chart"
+        ],
+        "zh-Hant": [
+          "寶可夢屬性相性表",
+          "寶可夢冠軍相性",
+          "寶可夢 4 倍弱點",
+          "寶可夢屬性計算器",
+          "雙屬性弱點",
+          "屬性減半無效"
+        ]
+      },
+      "summary_3lines": {
+        "ko": [
+          "포켓몬 챔피언스 상성 계산기는 노말부터 페어리까지 18타입의 방어 상성을 1~2개 타입 조합으로 계산합니다.",
+          "단일 타입은 약점 2배·반감 0.5배·무효 0배이고, 복합 타입은 배율을 곱해 4배 약점이나 0.25배 반감이 됩니다.",
+          "상성표는 PokeAPI 타입 데이터와 전수 대조해 검증했고, 계산기·사용률 랭킹·배틀팀은 포켓몬 허브의 탭에서 오갑니다."
+        ],
+        "en": [
+          "The Pokémon Champions matchup calculator covers all 18 types from Normal to Fairy for one or two defending types.",
+          "A single type takes 2x, 0.5x or 0x; dual types multiply the two rows, producing 4x weaknesses or 0.25x resistances.",
+          "The chart is checked against PokeAPI type data, and the calculator, usage ranking and battle teams live in tabs on the Pokémon hub."
+        ],
+        "zh-Hant": [
+          "寶可夢冠軍相性計算器可依 1～2 個防禦屬性，計算一般到妖精共 18 屬性的相性。",
+          "單屬性為弱點 2 倍、減半 0.5 倍、無效 0 倍；雙屬性相乘後會出現 4 倍弱點或 0.25 倍減半。",
+          "相性表已與 PokeAPI 屬性資料逐項比對，計算器、使用率排行與對戰隊伍都可在寶可夢專區分頁切換。"
+        ]
+      },
+      "sections": [
+        {
+          "id": "quick-answers",
+          "title": {
+            "ko": "3분 요약 — 상성표 읽기 전에 확인하는 다섯 가지",
+            "en": "Three-minute summary: five checks before reading the type chart",
+            "zh-Hant": "三分鐘摘要：看相性表前的五個確認"
+          },
+          "blocks": [
+            {
+              "type": "list",
+              "items": [
+                {
+                  "ko": "상성 계산은 방어 타입 1~2개 기준입니다. 상대 타입을 넣으면 약점·반감·무효가 배율로 나옵니다.",
+                  "en": "Matchups are calculated for one or two defending types; enter the defender's types to see weaknesses, resistances and immunities as multipliers.",
+                  "zh-Hant": "相性以 1～2 個防禦屬性計算；輸入對手屬性後，會以倍率顯示弱點、減半與無效。"
+                },
+                {
+                  "ko": "단일 타입은 2배=약점, 0.5배=반감, 0배=무효입니다.",
+                  "en": "For a single type, 2x is a weakness, 0.5x is a resistance and 0x is an immunity.",
+                  "zh-Hant": "單屬性：2 倍為弱點、0.5 倍為減半、0 倍為無效。"
+                },
+                {
+                  "ko": "복합 타입은 두 배율을 곱합니다. 2배×2배=4배 약점, 0.5배×0.5배=0.25배, 0배가 하나라도 있으면 무효입니다.",
+                  "en": "Dual types multiply both rows: 2x times 2x gives a 4x weakness, 0.5x times 0.5x gives 0.25x, and a single 0x makes the hit immune.",
+                  "zh-Hant": "雙屬性相乘：2 倍×2 倍為 4 倍弱點、0.5 倍×0.5 倍為 0.25 倍；只要有一項 0 倍即無效。"
+                },
+                {
+                  "ko": "특성·도구·테라스탈·메가진화 같은 배틀 변수는 계산기에 반영되지 않습니다.",
+                  "en": "Battle variables such as abilities, held items, Terastallization and Mega Evolution are not applied in the calculator.",
+                  "zh-Hant": "特性、道具、太晶化與超級進化等對戰變因不會反映在計算器中。"
+                },
+                {
+                  "ko": "사용률·배틀팀·싱글 TOP 10은 사용률 랭킹 탭에서, 상성 계산기는 타입 상성 탭에서 봅니다.",
+                  "en": "Usage rates, battle teams and the Singles TOP 10 are on the Usage Ranking tab; the matchup calculator is on the Type Matchup tab.",
+                  "zh-Hant": "使用率、對戰隊伍與單打 TOP 10 在使用率排行分頁，相性計算器在屬性相性分頁。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "multiplier-rules",
+          "title": {
+            "ko": "상성 배율 읽는 법 — 2배·0.5배·0배·4배",
+            "en": "Reading matchup multipliers: 2x, 0.5x, 0x and 4x",
+            "zh-Hant": "相性倍率判讀：2 倍、0.5 倍、0 倍與 4 倍"
+          },
+          "blocks": [
+            {
+              "type": "table",
+              "head": [
+                {
+                  "ko": "계산",
+                  "en": "Calculation",
+                  "zh-Hant": "計算"
+                },
+                {
+                  "ko": "의미",
+                  "en": "Meaning",
+                  "zh-Hant": "意義"
+                },
+                {
+                  "ko": "예시(방어 타입 기준)",
+                  "en": "Example (defending type)",
+                  "zh-Hant": "範例（以防禦屬性計）"
+                }
+              ],
+              "rows": [
+                [
+                  {
+                    "ko": "공격 타입 → 방어 2배",
+                    "en": "Attacking type → 2x on defender",
+                    "zh-Hant": "攻擊屬性 → 防禦 2 倍"
+                  },
+                  {
+                    "ko": "약점",
+                    "en": "Weakness",
+                    "zh-Hant": "弱點"
+                  },
+                  {
+                    "ko": "불꽃 → 풀",
+                    "en": "Fire → Grass",
+                    "zh-Hant": "火 → 草"
+                  }
+                ],
+                [
+                  {
+                    "ko": "공격 타입 → 방어 0.5배",
+                    "en": "Attacking type → 0.5x on defender",
+                    "zh-Hant": "攻擊屬性 → 防禦 0.5 倍"
+                  },
+                  {
+                    "ko": "반감",
+                    "en": "Resistance",
+                    "zh-Hant": "減半"
+                  },
+                  {
+                    "ko": "불꽃 → 물",
+                    "en": "Fire → Water",
+                    "zh-Hant": "火 → 水"
+                  }
+                ],
+                [
+                  {
+                    "ko": "공격 타입 → 방어 0배",
+                    "en": "Attacking type → 0x on defender",
+                    "zh-Hant": "攻擊屬性 → 防禦 0 倍"
+                  },
+                  {
+                    "ko": "무효",
+                    "en": "Immunity",
+                    "zh-Hant": "無效"
+                  },
+                  {
+                    "ko": "전기 → 땅",
+                    "en": "Electric → Ground",
+                    "zh-Hant": "電 → 地面"
+                  }
+                ],
+                [
+                  {
+                    "ko": "2배×2배",
+                    "en": "2x times 2x",
+                    "zh-Hant": "2 倍×2 倍"
+                  },
+                  {
+                    "ko": "4배 약점",
+                    "en": "4x weakness",
+                    "zh-Hant": "4 倍弱點"
+                  },
+                  {
+                    "ko": "물+비행 방어 ← 전기",
+                    "en": "Water + Flying defender ← Electric",
+                    "zh-Hant": "水＋飛行防禦 ← 電"
+                  }
+                ],
+                [
+                  {
+                    "ko": "0.5배×0.5배",
+                    "en": "0.5x times 0.5x",
+                    "zh-Hant": "0.5 倍×0.5 倍"
+                  },
+                  {
+                    "ko": "0.25배 반감",
+                    "en": "0.25x resistance",
+                    "zh-Hant": "0.25 倍減半"
+                  },
+                  {
+                    "ko": "불꽃+비행 방어 ← 벌레",
+                    "en": "Fire + Flying defender ← Bug",
+                    "zh-Hant": "火＋飛行防禦 ← 蟲"
+                  }
+                ],
+                [
+                  {
+                    "ko": "0배 포함",
+                    "en": "Includes a 0x",
+                    "zh-Hant": "含 0 倍"
+                  },
+                  {
+                    "ko": "무효",
+                    "en": "Immunity",
+                    "zh-Hant": "無效"
+                  },
+                  {
+                    "ko": "노말+고스트 방어 ← 고스트",
+                    "en": "Normal + Ghost defender ← Ghost",
+                    "zh-Hant": "一般＋幽靈防禦 ← 幽靈"
+                  }
+                ]
+              ]
+            },
+            {
+              "type": "note",
+              "text": {
+                "ko": "예시는 NEXA 포켓몬 허브의 18타입 상성표 데이터와 대조한 값입니다.",
+                "en": "Examples are checked against the 18-type chart data in NEXA's Pokémon hub.",
+                "zh-Hant": "範例已與 NEXA 寶可夢專區的 18 屬性相性表資料核對。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "reading-matchups",
+          "title": {
+            "ko": "헷갈리기 쉬운 상성 예시",
+            "en": "Matchups that are easy to mix up",
+            "zh-Hant": "容易混淆的相性範例"
+          },
+          "blocks": [
+            {
+              "type": "list",
+              "items": [
+                {
+                  "ko": "전기 공격은 땅에 무효이고, 땅 공격은 비행에 무효입니다.",
+                  "en": "Electric attacks do nothing to Ground, and Ground attacks do nothing to Flying.",
+                  "zh-Hant": "電屬性攻擊對地面無效，地面攻擊對飛行無效。"
+                },
+                {
+                  "ko": "에스퍼 공격은 악에 무효, 노말 공격은 고스트에 무효입니다.",
+                  "en": "Psychic attacks do nothing to Dark, and Normal attacks do nothing to Ghost.",
+                  "zh-Hant": "超能力攻擊對惡無效，一般攻擊對幽靈無效。"
+                },
+                {
+                  "ko": "드래곤 공격은 페어리에, 격투 공격은 고스트에, 독 공격은 강철에 무효입니다.",
+                  "en": "Dragon attacks do nothing to Fairy, Fighting to Ghost and Poison to Steel.",
+                  "zh-Hant": "龍屬性攻擊對妖精無效，格鬥對幽靈無效，毒對鋼無效。"
+                },
+                {
+                  "ko": "반대로 페어리 공격은 드래곤에 2배, 강철 공격은 페어리에 2배, 얼음 공격은 드래곤에 2배입니다.",
+                  "en": "Conversely Fairy hits Dragon for 2x, Steel hits Fairy for 2x and Ice hits Dragon for 2x.",
+                  "zh-Hant": "相反地，妖精攻擊對龍 2 倍、鋼攻擊對妖精 2 倍、冰攻擊對龍 2 倍。"
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "text": {
+                "ko": "타입 상성은 세대가 바뀌어도 기본 표가 유지되지만, 특성·도구가 배율을 바꾸는 경우는 계산기 밖의 변수입니다.",
+                "en": "The base chart has stayed stable across generations, but abilities and items that change multipliers are variables outside the calculator.",
+                "zh-Hant": "屬性相性的基本表在各世代維持不變，但會改變倍率的特性與道具屬於計算器之外的變因。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "how-to-use-nexa",
+          "title": {
+            "ko": "NEXA에서 상성표·사용률 확인 흐름",
+            "en": "Finding the chart and usage data on NEXA",
+            "zh-Hant": "在 NEXA 查看相性表與使用率的動線"
+          },
+          "blocks": [
+            {
+              "type": "list",
+              "items": [
+                {
+                  "ko": "포켓몬 허브 → 타입 상성 탭 → 방어 타입을 고르고, 필요하면 ＋비교로 최대 3마리 비교를 켭니다.",
+                  "en": "Open the Pokémon hub → Type Matchup tab → choose defending types, and use Compare to line up to three Pokémon side by side.",
+                  "zh-Hant": "進入寶可夢專區 → 屬性相性分頁 → 選擇防禦屬性，需要時開啟「＋比較」最多同時比 3 隻。"
+                },
+                {
+                  "ko": "같은 탭에서 4배 약점 하이라이트와 팀 약점 요약을 확인합니다.",
+                  "en": "The same tab highlights 4x weaknesses and summarises the weaknesses of a team.",
+                  "zh-Hant": "同一分頁可查看 4 倍弱點高亮與隊伍弱點摘要。"
+                },
+                {
+                  "ko": "사용률 랭킹 탭에서 시즌 M-9 싱글·더블 사용률과 싱글 TOP 10을 봅니다.",
+                  "en": "The Usage Ranking tab shows season M-9 Singles and Doubles usage and the Singles TOP 10.",
+                  "zh-Hant": "使用率排行分頁可查看賽季 M-9 單打、雙打使用率與單打 TOP 10。"
+                },
+                {
+                  "ko": "스피드 비교가 필요하면 포켓몬 스피드 계산기로 이어서 확인합니다.",
+                  "en": "For speed comparisons, continue to the Pokémon speed calculator.",
+                  "zh-Hant": "需要比較速度時，可接續使用寶可夢速度計算器。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "limits",
+          "title": {
+            "ko": "미확인·한계",
+            "en": "Unverified points and limits",
+            "zh-Hant": "未確認事項與限制"
+          },
+          "blocks": [
+            {
+              "type": "note",
+              "text": {
+                "ko": "이 초안은 타입 상성 규칙과 NEXA 도구의 탐색 흐름만 다룹니다. 특성·도구·메가진화·규정 기간별 제한은 게임 내 최신 공지와 허브 데이터를 확인하세요.",
+                "en": "This draft covers only the type matchup rules and how to navigate NEXA's tools. Check the latest in-game notices and hub data for abilities, items, Mega Evolution and regulation periods.",
+                "zh-Hant": "本草稿僅涵蓋屬性相性規則與 NEXA 工具動線；特性、道具、超級進化與規則期間限制請以遊戲內最新公告與專區資料為準。"
+              }
+            },
+            {
+              "type": "note",
+              "text": {
+                "ko": "상성 데이터는 PokeAPI 기준이며 공식 타입 상성 문서 URL은 이 초안에서 다시 확인하지 않았습니다.",
+                "en": "The chart data comes from PokeAPI; the official type chart document URL was not re-checked for this draft.",
+                "zh-Hant": "相性資料以 PokeAPI 為準，本草稿未重新確認官方屬性相性文件網址。"
+              }
+            }
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": {
+            "ko": "포켓몬 타입은 모두 몇 개인가요?",
+            "en": "How many Pokémon types are there?",
+            "zh-Hant": "寶可夢屬性共有幾種？"
+          },
+          "a": {
+            "ko": "노말·불꽃·물·전기·풀·얼음·격투·독·땅·비행·에스퍼·벌레·바위·고스트·드래곤·악·강철·페어리까지 18타입입니다.",
+            "en": "There are 18: Normal, Fire, Water, Electric, Grass, Ice, Fighting, Poison, Ground, Flying, Psychic, Bug, Rock, Ghost, Dragon, Dark, Steel and Fairy.",
+            "zh-Hant": "共有 18 種：一般、火、水、電、草、冰、格鬥、毒、地面、飛行、超能力、蟲、岩石、幽靈、龍、惡、鋼與妖精。"
+          }
+        },
+        {
+          "q": {
+            "ko": "4배 약점은 어떻게 나오나요?",
+            "en": "How does a 4x weakness happen?",
+            "zh-Hant": "4 倍弱點怎麼產生？"
+          },
+          "a": {
+            "ko": "복합 타입 두 개가 모두 같은 공격 타입에 2배 약점일 때 곱해서 4배가 됩니다. 예를 들어 바위+땅은 물과 풀에 4배 약점입니다.",
+            "en": "When both types in a dual-type Pokémon are weak to the same attacking type, the two 2x multipliers multiply to 4x. For example, Rock + Ground is 4x weak to Water and Grass.",
+            "zh-Hant": "雙屬性兩者都對同一攻擊屬性 2 倍弱點時相乘為 4 倍；例如岩石＋地面對水與草為 4 倍弱點。"
+          }
+        },
+        {
+          "q": {
+            "ko": "무효는 어떻게 계산하나요?",
+            "en": "How is immunity calculated?",
+            "zh-Hant": "無效要怎麼計算？"
+          },
+          "a": {
+            "ko": "복합 타입 중 하나라도 공격 타입에 0배 무효면 결과는 0배입니다. 노말+고스트는 노말·격투·고스트 공격에 무효입니다.",
+            "en": "If either type is immune (0x) to the attacking type, the result is 0x. Normal + Ghost is immune to Normal, Fighting and Ghost attacks.",
+            "zh-Hant": "雙屬性中只要有一項對該攻擊屬性 0 倍無效，結果即為 0 倍；一般＋幽靈對一般、格鬥與幽靈攻擊無效。"
+          }
+        },
+        {
+          "q": {
+            "ko": "상성 계산기에 특성이나 도구도 반영되나요?",
+            "en": "Does the calculator apply abilities or held items?",
+            "zh-Hant": "相性計算器會計入特性或道具嗎？"
+          },
+          "a": {
+            "ko": "아니요. 계산기는 방어 타입 1~2개의 기본 상성표만 계산합니다. 특성·도구·메가진화 같은 배틀 변수는 별도로 확인하세요.",
+            "en": "No. The calculator only uses the base chart for one or two defending types; check abilities, held items and Mega Evolution separately.",
+            "zh-Hant": "不會。計算器只計算 1～2 個防禦屬性的基本相性表；特性、道具與超級進化等對戰變因請另行確認。"
+          }
+        },
+        {
+          "q": {
+            "ko": "상성표와 사용률 랭킹은 어디에 있나요?",
+            "en": "Where are the type chart and usage ranking?",
+            "zh-Hant": "相性表與使用率排行在哪裡？"
+          },
+          "a": {
+            "ko": "포켓몬 허브의 타입 상성 탭과 사용률 랭킹 탭에 있습니다. 스피드 계산은 포켓몬 스피드 계산기에서 이어서 확인할 수 있습니다.",
+            "en": "They are on the Type Matchup and Usage Ranking tabs of the Pokémon hub. Speed comparisons continue in the Pokémon speed calculator.",
+            "zh-Hant": "在寶可夢專區的屬性相性分頁與使用率排行分頁；速度比較可接續使用寶可夢速度計算器。"
+          }
+        }
+      ],
+      "related_tools": [
+        {
+          "id": "pokemon-type-calculator",
+          "url": "/pokemon/type-calculator/",
+          "label": {
+            "ko": "포켓몬 18타입 상성 계산기",
+            "en": "Pokémon 18-type matchup calculator",
+            "zh-Hant": "寶可夢 18 屬性相性計算器"
+          }
+        },
+        {
+          "id": "pokemon-speed-calculator",
+          "url": "/pokemon/speed-calculator/",
+          "label": {
+            "ko": "포켓몬 챔피언스 스피드 계산기",
+            "en": "Pokémon Champions speed calculator",
+            "zh-Hant": "寶可夢冠軍速度計算器"
+          }
+        }
+      ],
+      "internal_links": [
+        {
+          "url": "/pokemon/",
+          "label": {
+            "ko": "포켓몬 챔피언스 공략 허브",
+            "en": "Pokémon Champions hub",
+            "zh-Hant": "寶可夢冠軍攻略專區"
+          }
+        },
+        {
+          "url": "/pokemon/type-calculator/",
+          "label": {
+            "ko": "포켓몬 18타입 상성 계산기",
+            "en": "Pokémon type calculator",
+            "zh-Hant": "寶可夢屬性相性計算器"
+          }
+        },
+        {
+          "url": "/pokemon/speed-calculator/",
+          "label": {
+            "ko": "포켓몬 스피드 계산기",
+            "en": "Pokémon speed calculator",
+            "zh-Hant": "寶可夢速度計算器"
+          }
+        },
+        {
+          "url": "/pokemon/#tab-type",
+          "label": {
+            "ko": "타입 상성 탭",
+            "en": "Type Matchup tab",
+            "zh-Hant": "屬性相性分頁"
+          }
+        },
+        {
+          "url": "/pokemon/#tab-rank",
+          "label": {
+            "ko": "사용률 랭킹 탭",
+            "en": "Usage Ranking tab",
+            "zh-Hant": "使用率排行分頁"
+          }
+        },
+        {
+          "url": "/ko/guides/",
+          "label": {
+            "ko": "게임 공략 가이드 목록",
+            "en": "All guides",
+            "zh-Hant": "全部攻略"
+          }
+        }
+      ],
+      "source_refs": [
+        {
+          "url": "https://champions-news.pokemon-home.com/ko/page/878.html",
+          "label": "포켓몬 챔피언스 공식 공지 — 레귤레이션 M-D",
+          "kind": "official",
+          "verified_at": "2026-12-26",
+          "note": "규정 기간 2026-12-02~2027-03-03 10:59, 메가진화만 사용 가능"
+        },
+        {
+          "url": "https://pokeapi.co/",
+          "label": "PokeAPI — 타입 상성·종족값 데이터",
+          "kind": "community",
+          "verified_at": "2026-12-26",
+          "note": "허브 18타입 상성표 전수 대조(불일치 0건) 원천"
+        },
+        {
+          "url": "https://goldmir-95.github.io/pokemon/type-calculator/",
+          "label": "NEXA 포켓몬 18타입 상성 계산기",
+          "kind": "internal",
+          "verified_at": "2026-12-26",
+          "note": "방어 타입 1~2개 기준 상성 계산"
+        }
+      ],
+      "unverified": [
+        {
+          "status": "unverified",
+          "note": {
+            "ko": "공식 타입 상성 원문 문서 URL은 이번 초안에서 직접 확인하지 않았고, NEXA 허브의 PokeAPI 대조 상성표를 기준으로 했습니다.",
+            "en": "The official type chart document URL was not directly checked for this draft; the chart is based on NEXA's hub data cross-checked with PokeAPI.",
+            "zh-Hant": "本草稿未直接確認官方屬性相性文件網址，而是以 NEXA 專區與 PokeAPI 核對過的相性表為準。"
+          }
+        },
+        {
+          "status": "unverified",
+          "note": {
+            "ko": "특성·도구·메가진화에 따른 배율 변화는 계산에 반영하지 않습니다.",
+            "en": "Multiplier changes from abilities, held items and Mega Evolution are not reflected.",
+            "zh-Hant": "特性、道具與超級進化造成的倍率變化未計入。"
+          }
+        }
+      ]
+    },
+    {
+      "slug": "tft-item-combining-faq",
+      "game": "tft",
+      "hub": "tft",
+      "status": "draft",
+      "auto_publish": false,
+      "content_type": "faq",
+      "title": {
+        "ko": "롤토체스 아이템 조합·부품 용어 FAQ (세트 19)",
+        "en": "TFT item combining and component terms FAQ (Set 19)",
+        "zh-Hant": "聯盟戰棋裝備合成與組件用語 FAQ（第 19 賽季）"
+      },
+      "meta_description": {
+        "ko": "롤토체스 세트 19의 아이템 조합 규칙을 FAQ로 정리합니다. 기본 부품 8종과 완성 아이템 36종, 조합 계산기·조합표·보유 재료 역검색 이용 흐름, 기준 패치 19.2를 확인하세요.",
+        "en": "A TFT Set 19 FAQ on item combining: 8 basic components, 36 completed items, plus the combine calculator, matrix and owned-component search at patch 19.2.",
+        "zh-Hant": "以問答整理聯盟戰棋第 19 賽季裝備合成規則：8 種基礎組件與 36 件完整裝備、合成計算器、合成表與持有組件查詢方式，以 19.2 版本為基準。"
+      },
+      "target_keywords": {
+        "ko": [
+          "롤토체스 아이템 조합",
+          "롤체 아이템 조합표",
+          "롤토체스 부품",
+          "롤토체스 조합 계산기",
+          "TFT 아이템 조합",
+          "롤토체스 완성템",
+          "세트 19 아이템"
+        ],
+        "en": [
+          "TFT item combine",
+          "Teamfight Tactics item recipe",
+          "TFT components",
+          "item combiner calculator",
+          "TFT Set 19 items",
+          "TFT item chart"
+        ],
+        "zh-Hant": [
+          "聯盟戰棋裝備合成",
+          "戰棋裝備合成表",
+          "基礎組件",
+          "裝備合成計算器",
+          "第 19 賽季裝備",
+          "完整裝備 36 件"
+        ]
+      },
+      "summary_3lines": {
+        "ko": [
+          "롤토체스 세트 19는 기본 부품 8종을 두 개 조합해 완성 아이템 36종을 만듭니다.",
+          "같은 부품끼리도 조합되고, 계산기에 부품 두 개를 고르면 완성 아이템과 효과가 바로 나옵니다.",
+          "허브 아이템 조합 탭에서 조합표 한눈에·보유 재료 역검색·36종 검색을 쓰며, 기준은 패치 19.2(2026-12-26 확인)입니다."
+        ],
+        "en": [
+          "TFT Set 19 combines two of 8 basic components into 36 completed items.",
+          "Two copies of the same component also combine, and picking two components in the calculator shows the finished item and its effect.",
+          "The hub's Items tab holds the full matrix, owned-component search and the 36-item list, checked at patch 19.2 on 2026-12-26."
+        ],
+        "zh-Hant": [
+          "聯盟戰棋第 19 賽季以 8 種基礎組件兩兩合成 36 件完整裝備。",
+          "相同組件也能合成；在計算器選兩個組件，就會顯示完成的裝備與效果。",
+          "專區「裝備合成」分頁提供合成表、持有組件查詢與 36 件裝備搜尋，基準為 19.2 版本（2026-12-26 確認）。"
+        ]
+      },
+      "sections": [
+        {
+          "id": "quick-answers",
+          "title": {
+            "ko": "3분 요약 — 조합 전에 확인하는 다섯 가지",
+            "en": "Three-minute summary: five checks before combining",
+            "zh-Hant": "三分鐘摘要：合成前的五個確認"
+          },
+          "blocks": [
+            {
+              "type": "list",
+              "items": [
+                {
+                  "ko": "기본 부품은 8종입니다: B.F. 대검·곡궁·쓸데없이 큰 지팡이·여신의 눈물·쇠사슬 조끼·음전자 망토·거인의 허리띠·연습용 장갑.",
+                  "en": "There are 8 basic components: B.F. Sword, Recurve Bow, Needlessly Large Rod, Tear of the Goddess, Chain Vest, Negatron Cloak, Giant's Belt and Sparring Gloves.",
+                  "zh-Hant": "基礎組件共 8 種：暴風大劍、反曲弓、無用大棒、女神之淚、鎖子甲、負極斗篷、巨人腰帶與格鬥手套。"
+                },
+                {
+                  "ko": "두 부품을 합치면 완성 아이템 1개가 되고, 같은 부품 두 개로도 조합합니다.",
+                  "en": "Combining two components makes one completed item, and two copies of the same component also combine.",
+                  "zh-Hant": "兩個組件合成 1 件完整裝備，相同組件兩個也能合成。"
+                },
+                {
+                  "ko": "부품 8종을 두 개씩 조합해 나오는 완성 아이템은 36종입니다.",
+                  "en": "Pairing the 8 components produces 36 completed items.",
+                  "zh-Hant": "8 種組件兩兩搭配可合成 36 件完整裝備。"
+                },
+                {
+                  "ko": "계산기에 부품 2개를 고르면 완성 아이템과 효과가 바로 나옵니다.",
+                  "en": "Pick two components in the calculator and the finished item and its effect appear immediately.",
+                  "zh-Hant": "在計算器選兩個組件，會立即顯示完成的裝備與效果。"
+                },
+                {
+                  "ko": "기준 패치와 덱 집계는 19.2이며, 아이템 효과·수치는 세트 업데이트로 바뀔 수 있습니다.",
+                  "en": "The reference patch and deck data are 19.2; item effects and numbers can change with set updates.",
+                  "zh-Hant": "基準版本與陣容統計為 19.2，裝備效果與數值可能隨賽季更新變動。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "components-table",
+          "title": {
+            "ko": "기본 부품 8종과 주 능력치",
+            "en": "The 8 basic components and their main stat",
+            "zh-Hant": "8 種基礎組件與主要能力"
+          },
+          "blocks": [
+            {
+              "type": "table",
+              "head": [
+                {
+                  "ko": "부품",
+                  "en": "Component",
+                  "zh-Hant": "組件"
+                },
+                {
+                  "ko": "주 능력치",
+                  "en": "Main stat",
+                  "zh-Hant": "主要能力"
+                }
+              ],
+              "rows": [
+                [
+                  {
+                    "ko": "B.F. 대검",
+                    "en": "B.F. Sword",
+                    "zh-Hant": "暴風大劍"
+                  },
+                  {
+                    "ko": "공격력",
+                    "en": "Attack Damage",
+                    "zh-Hant": "物理攻擊"
+                  }
+                ],
+                [
+                  {
+                    "ko": "곡궁",
+                    "en": "Recurve Bow",
+                    "zh-Hant": "反曲弓"
+                  },
+                  {
+                    "ko": "공격 속도",
+                    "en": "Attack Speed",
+                    "zh-Hant": "攻速"
+                  }
+                ],
+                [
+                  {
+                    "ko": "쓸데없이 큰 지팡이",
+                    "en": "Needlessly Large Rod",
+                    "zh-Hant": "無用大棒"
+                  },
+                  {
+                    "ko": "주문력",
+                    "en": "Ability Power",
+                    "zh-Hant": "魔法攻擊"
+                  }
+                ],
+                [
+                  {
+                    "ko": "여신의 눈물",
+                    "en": "Tear of the Goddess",
+                    "zh-Hant": "女神之淚"
+                  },
+                  {
+                    "ko": "마나",
+                    "en": "Mana",
+                    "zh-Hant": "魔力"
+                  }
+                ],
+                [
+                  {
+                    "ko": "쇠사슬 조끼",
+                    "en": "Chain Vest",
+                    "zh-Hant": "鎖子甲"
+                  },
+                  {
+                    "ko": "방어력",
+                    "en": "Armor",
+                    "zh-Hant": "物理防禦"
+                  }
+                ],
+                [
+                  {
+                    "ko": "음전자 망토",
+                    "en": "Negatron Cloak",
+                    "zh-Hant": "負極斗篷"
+                  },
+                  {
+                    "ko": "마법 저항력",
+                    "en": "Magic Resist",
+                    "zh-Hant": "魔法防禦"
+                  }
+                ],
+                [
+                  {
+                    "ko": "거인의 허리띠",
+                    "en": "Giant's Belt",
+                    "zh-Hant": "巨人腰帶"
+                  },
+                  {
+                    "ko": "체력",
+                    "en": "Health",
+                    "zh-Hant": "生命值"
+                  }
+                ],
+                [
+                  {
+                    "ko": "연습용 장갑",
+                    "en": "Sparring Gloves",
+                    "zh-Hant": "格鬥手套"
+                  },
+                  {
+                    "ko": "치명타",
+                    "en": "Critical Strike",
+                    "zh-Hant": "暴擊"
+                  }
+                ]
+              ]
+            },
+            {
+              "type": "note",
+              "text": {
+                "ko": "부품 이름과 주 능력치는 NEXA 아이템 조합 데이터(세트 19·패치 19.2, 2026-12-26 확인) 기준입니다.",
+                "en": "Component names and main stats follow NEXA's item combine data for Set 19, patch 19.2, checked on 2026-12-26.",
+                "zh-Hant": "組件名稱與主要能力以 NEXA 裝備合成資料（第 19 賽季・19.2 版本，2026-12-26 確認）為準。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "how-to-combine",
+          "title": {
+            "ko": "아이템 조합표·계산기 쓰는 순서",
+            "en": "How to use the item matrix and combine calculator",
+            "zh-Hant": "合成表與計算器的使用順序"
+          },
+          "blocks": [
+            {
+              "type": "list",
+              "items": [
+                {
+                  "ko": "롤토체스 허브 → 아이템 조합 탭으로 이동합니다.",
+                  "en": "Open the TFT hub → Items tab.",
+                  "zh-Hant": "進入聯盟戰棋專區 → 裝備合成分頁。"
+                },
+                {
+                  "ko": "조합 계산기에서 재료 두 개를 고르면 완성 아이템과 효과가 표시되고, 조합 링크 복사로 결과를 공유할 수 있습니다.",
+                  "en": "Pick two components in the combine calculator to see the finished item and its effect; the copy button shares the result link.",
+                  "zh-Hant": "在合成計算器選兩個組件，即顯示完整裝備與效果，並可複製合成連結分享結果。"
+                },
+                {
+                  "ko": "조합표 한눈에 칸을 누르면 그 조합이 계산기에 담기고, 보유 재료에 부품 개수를 넣으면 지금 만들 수 있는 완성템과 그 템을 쓰는 메타 덱이 나옵니다.",
+                  "en": "Clicking a cell in the full matrix loads that pair into the calculator; entering owned component counts shows which completed items you can make and the meta decks using them.",
+                  "zh-Hant": "點擊合成表任一格會帶入計算器；輸入持有組件數量，會顯示目前能合成的完整裝備與使用它的主流陣容。"
+                },
+                {
+                  "ko": "완성 아이템 36종 목록에서 이름·효과·재료(예: 격노검, ㄱㄴㄱ)로 검색합니다.",
+                  "en": "Use the 36-item list to search by name, effect or components (for example Guillotine or ㄱㄴㄱ).",
+                  "zh-Hant": "在 36 件完整裝備列表中，可用名稱、效果或組件搜尋（例如 격노검、ㄱㄴㄱ）。"
+                },
+                {
+                  "ko": "독립 페이지 /tft/item-combiner/ 에서도 같은 계산기를 씁니다.",
+                  "en": "The same calculator is also available on its own page at /tft/item-combiner/.",
+                  "zh-Hant": "獨立頁面 /tft/item-combiner/ 也提供相同的計算器。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "terms-and-notes",
+          "title": {
+            "ko": "초보가 자주 헷갈리는 용어",
+            "en": "Terms beginners often mix up",
+            "zh-Hant": "新手常混淆的用語"
+          },
+          "blocks": [
+            {
+              "type": "list",
+              "items": [
+                {
+                  "ko": "부품(component)은 B.F. 대검·곡궁처럼 능력치를 담당하는 기본 재료 8종을 말합니다.",
+                  "en": "Components are the 8 basic stat pieces such as B.F. Sword and Recurve Bow.",
+                  "zh-Hant": "組件指暴風大劍、反曲弓等提供基礎能力的 8 種材料。"
+                },
+                {
+                  "ko": "완성 아이템은 조합표에서 두 재료와 능력치·효과를 함께 확인합니다.",
+                  "en": "For a completed item, check the two components together with its stats and effect in the matrix.",
+                  "zh-Hant": "完整裝備請在合成表中同時確認兩個組件與其效果。"
+                },
+                {
+                  "ko": "같은 부품 두 개 조합도 36종에 포함됩니다. 예: B.F. 대검 + B.F. 대검 = 죽음의 검.",
+                  "en": "Same-component pairs are part of the 36, such as B.F. Sword + B.F. Sword = Deathblade.",
+                  "zh-Hant": "相同組件的配對也包含在 36 件中，例如暴風大劍＋暴風大劍＝死亡之刃。"
+                },
+                {
+                  "ko": "메타 덱 탭의 추천 아이템과 조합표의 조합은 서로 연결되어 있어, 덱을 고르고 필요한 부품을 역으로 찾을 수 있습니다.",
+                  "en": "Recommended items on the Decks tab link back to the matrix, so you can pick a deck and work backwards to the components it needs.",
+                  "zh-Hant": "陣容分頁的推薦裝備與合成表互相連動，可先選陣容再反推需要的組件。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "limits",
+          "title": {
+            "ko": "미확인·한계",
+            "en": "Unverified points and limits",
+            "zh-Hant": "未確認事項與限制"
+          },
+          "blocks": [
+            {
+              "type": "note",
+              "text": {
+                "ko": "아이템 효과 수치와 추천 조합은 패치·세트마다 바뀌므로 이 초안은 조합 규칙·부품 용어·탐색 흐름만 다룹니다. 공식 패치 노트와 허브의 19.2 기준 데이터를 발행 전에 다시 확인해야 합니다.",
+                "en": "Item effect values and recommended builds change per patch and set, so this draft covers only combine rules, component terms and navigation. Re-check the official patch notes and the hub's 19.2 data before publishing.",
+                "zh-Hant": "裝備效果數值與推薦組合會隨版本、賽季變動，本草稿只涵蓋合成規則、組件用語與動線；發布前須再次核對官方版本說明與專區 19.2 資料。"
+              }
+            },
+            {
+              "type": "note",
+              "text": {
+                "ko": "공식 패치 노트에서 조합 36종 목록 자체를 직접 대조하지는 않았고, NEXA 허브 아이템 데이터(36종)를 기준으로 했습니다.",
+                "en": "The 36-item recipe list was not directly matched against the official patch notes; NEXA's hub item data (36 items) is the basis.",
+                "zh-Hant": "未直接以官方版本說明逐項核對 36 件合成清單，而是以 NEXA 專區裝備資料（36 件）為準。"
+              }
+            }
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": {
+            "ko": "롤토체스 기본 부품은 몇 개인가요?",
+            "en": "How many TFT basic components are there?",
+            "zh-Hant": "聯盟戰棋基礎組件有幾個？"
+          },
+          "a": {
+            "ko": "8종입니다. B.F. 대검, 곡궁, 쓸데없이 큰 지팡이, 여신의 눈물, 쇠사슬 조끼, 음전자 망토, 거인의 허리띠, 연습용 장갑입니다.",
+            "en": "Eight: B.F. Sword, Recurve Bow, Needlessly Large Rod, Tear of the Goddess, Chain Vest, Negatron Cloak, Giant's Belt and Sparring Gloves.",
+            "zh-Hant": "共 8 種：暴風大劍、反曲弓、無用大棒、女神之淚、鎖子甲、負極斗篷、巨人腰帶與格鬥手套。"
+          }
+        },
+        {
+          "q": {
+            "ko": "완성 아이템은 몇 종인가요?",
+            "en": "How many completed items are there?",
+            "zh-Hant": "完整裝備有幾件？"
+          },
+          "a": {
+            "ko": "세트 19 기준으로 부품 8종을 두 개 조합해 만드는 완성 아이템은 36종입니다.",
+            "en": "In Set 19, pairing the 8 components produces 36 completed items.",
+            "zh-Hant": "第 19 賽季中，8 種組件兩兩合成共有 36 件完整裝備。"
+          }
+        },
+        {
+          "q": {
+            "ko": "같은 부품 두 개도 조합되나요?",
+            "en": "Do two identical components combine?",
+            "zh-Hant": "相同組件兩個也能合成嗎？"
+          },
+          "a": {
+            "ko": "네. 예를 들어 B.F. 대검 두 개는 죽음의 검으로 조합됩니다.",
+            "en": "Yes. For example, two B.F. Swords combine into Deathblade.",
+            "zh-Hant": "可以。例如兩個暴風大劍合成死亡之刃。"
+          }
+        },
+        {
+          "q": {
+            "ko": "조합 계산기는 어떻게 쓰나요?",
+            "en": "How do I use the combine calculator?",
+            "zh-Hant": "合成計算器怎麼用？"
+          },
+          "a": {
+            "ko": "롤토체스 허브의 아이템 조합 탭에서 재료 두 개를 고르면 완성 아이템과 효과가 바로 나옵니다. 조합 링크를 복사해 공유할 수도 있습니다.",
+            "en": "On the TFT hub's Items tab, pick two components and the completed item and effect appear right away. You can copy the combination link to share it.",
+            "zh-Hant": "在聯盟戰棋專區的裝備合成分頁選兩個組件，會立即顯示完整裝備與效果，也能複製合成連結分享。"
+          }
+        },
+        {
+          "q": {
+            "ko": "기준 패치는 무엇인가요?",
+            "en": "Which patch is the data based on?",
+            "zh-Hant": "資料基準版本是什麼？"
+          },
+          "a": {
+            "ko": "허브의 아이템 조합 데이터는 세트 19·패치 19.2, 2026-12-26 확인 기준입니다. 패치가 바뀌면 효과·수치는 달라질 수 있습니다.",
+            "en": "The hub's item combine data is Set 19, patch 19.2, checked on 2026-12-26. Effects and numbers may change in later patches.",
+            "zh-Hant": "專區裝備合成資料以第 19 賽季・19.2 版本、2026-12-26 確認的內容為準；版本更新後效果與數值可能變動。"
+          }
+        }
+      ],
+      "related_tools": [
+        {
+          "id": "tft-item-combiner",
+          "url": "/tft/item-combiner/",
+          "label": {
+            "ko": "롤토체스 아이템 조합 계산기",
+            "en": "TFT item combine calculator",
+            "zh-Hant": "聯盟戰棋裝備合成計算器"
+          }
+        },
+        {
+          "id": "tft-item-matrix",
+          "url": "/tft/#tab-items",
+          "label": {
+            "ko": "아이템 조합표 한눈에·36종 검색",
+            "en": "Item matrix and 36-item list",
+            "zh-Hant": "裝備合成表與 36 件搜尋"
+          }
+        },
+        {
+          "id": "tft-decks",
+          "url": "/tft/#tab-decks",
+          "label": {
+            "ko": "19.2 메타 덱 11종 티어표",
+            "en": "Patch 19.2 meta deck tiers",
+            "zh-Hant": "19.2 主流陣容梯度 11 套"
+          }
+        }
+      ],
+      "internal_links": [
+        {
+          "url": "/tft/",
+          "label": {
+            "ko": "롤토체스 프리즘 투어 허브",
+            "en": "TFT Prismatic Tour hub",
+            "zh-Hant": "聯盟戰棋攻略專區"
+          }
+        },
+        {
+          "url": "/tft/item-combiner/",
+          "label": {
+            "ko": "롤토체스 아이템 조합 계산기",
+            "en": "TFT item combine calculator",
+            "zh-Hant": "聯盟戰棋裝備合成計算器"
+          }
+        },
+        {
+          "url": "/tft/#tab-items",
+          "label": {
+            "ko": "아이템 조합 탭",
+            "en": "Items tab",
+            "zh-Hant": "裝備合成分頁"
+          }
+        },
+        {
+          "url": "/tft/#tab-decks",
+          "label": {
+            "ko": "메타 덱 티어표 탭",
+            "en": "Meta decks tab",
+            "zh-Hant": "主流陣容分頁"
+          }
+        },
+        {
+          "url": "/tft/#tab-aug",
+          "label": {
+            "ko": "증강 티어 탭",
+            "en": "Augments tab",
+            "zh-Hant": "強化分頁"
+          }
+        },
+        {
+          "url": "/ko/guides/",
+          "label": {
+            "ko": "게임 공략 가이드 목록",
+            "en": "All guides",
+            "zh-Hant": "全部攻略"
+          }
+        }
+      ],
+      "source_refs": [
+        {
+          "url": "https://teamfighttactics.leagueoflegends.com/ko-kr/news/game-updates/teamfight-tactics-patch-19-2/",
+          "label": "롤토체스 공식 — 패치 19.2 노트",
+          "kind": "official",
+          "verified_at": "2026-12-26",
+          "note": "현재 패치 19.2 기준"
+        },
+        {
+          "url": "https://teamfighttactics.leagueoflegends.com/ko-kr/news/media/tft-set-19-prismatic-tour-overview/",
+          "label": "롤토체스 공식 — 세트 19 프리즘 투어 개요",
+          "kind": "official",
+          "verified_at": "2026-12-26",
+          "note": "세트 19 시즌 안내"
+        },
+        {
+          "url": "https://op.gg/ko/tft/meta-trends/comps",
+          "label": "OP.GG TFT 메타 덱 — 덱 집계 원천",
+          "kind": "community",
+          "verified_at": "2026-12-26",
+          "note": "19.2 덱 집계 2026-12-26 확인"
+        },
+        {
+          "url": "https://goldmir-95.github.io/tft/item-combiner/",
+          "label": "NEXA 롤토체스 아이템 조합 계산기",
+          "kind": "internal",
+          "verified_at": "2026-12-26",
+          "note": "부품 8종·완성 아이템 36종 조합 구현"
+        }
+      ],
+      "unverified": [
+        {
+          "status": "unverified",
+          "note": {
+            "ko": "아이템 효과·수치는 세트·패치마다 바뀌므로 이 초안에는 특정 효과 수치를 단정하지 않았습니다. 발행 전에 19.2 패치 노트와 아이템 데이터를 다시 대조하세요.",
+            "en": "Item effect values change per set and patch, so no specific effect numbers are asserted here; re-check the 19.2 patch notes and item data before publishing.",
+            "zh-Hant": "裝備效果數值隨賽季與版本變動，本草稿不擅自斷定特定效果數值；發布前請再次核對 19.2 版本說明與裝備資料。"
+          }
+        },
+        {
+          "status": "unverified",
+          "note": {
+            "ko": "공식 패치 노트에서 조합 36종 목록 자체를 직접 대조하지는 않았고, NEXA 허브 아이템 데이터(36종)를 기준으로 했습니다.",
+            "en": "The 36-item recipe list was not directly matched against the official patch notes; NEXA's hub item data (36 items) is the basis.",
+            "zh-Hant": "未直接以官方版本說明逐項核對 36 件合成清單，而是以 NEXA 專區裝備資料（36 件）為準。"
+          }
+        }
+      ]
+    },
+    {
+      "slug": "genshin-elemental-reaction-faq",
+      "game": "genshin",
+      "hub": "genshin",
+      "status": "draft",
+      "auto_publish": false,
+      "content_type": "faq",
+      "title": {
+        "ko": "원신 원소 반응 종류·배율 용어 FAQ",
+        "en": "Genshin Impact elemental reaction terms and multipliers FAQ",
+        "zh-Hant": "原神元素反應種類與倍率用語 FAQ"
+      },
+      "meta_description": {
+        "ko": "원신 원소 반응을 증폭·격변·격화·상태로 나눠 용어와 배율을 FAQ로 정리합니다. 증발·융해·촉진·만개 계수와 원소 반응표·파티 빌더 이용 흐름을 확인하세요.",
+        "en": "Genshin elemental reaction FAQ: amplifying, transformative, catalyzing and state terms, their multipliers, and the NEXA reaction chart and party builder.",
+        "zh-Hant": "以問答整理原神元素反應用語與倍率，分為增幅、劇變、激化與狀態反應，並說明蒸發、融化、激化、綻放等係數及反應表與隊伍編成器的使用方式。"
+      },
+      "target_keywords": {
+        "ko": [
+          "원신 원소 반응",
+          "원신 반응 배율",
+          "원신 증발 배율",
+          "원신 융해 배율",
+          "원신 촉진 계수",
+          "원신 원소 반응표",
+          "원신 과부하 계수"
+        ],
+        "en": [
+          "Genshin elemental reactions",
+          "Genshin reaction multipliers",
+          "Genshin vaporize multiplier",
+          "Genshin melt multiplier",
+          "Genshin aggravate",
+          "Genshin reaction chart"
+        ],
+        "zh-Hant": [
+          "原神元素反應",
+          "原神反應倍率",
+          "原神蒸發倍率",
+          "原神融化倍率",
+          "原神激化係數",
+          "原神反應表"
+        ]
+      },
+      "summary_3lines": {
+        "ko": [
+          "원신 원소 반응은 계산 방식에 따라 증폭(증발·융해), 격변, 격화(촉진·발산), 상태(빙결·결정)로 나뉩니다.",
+          "증발·융해는 원소 부착 순서에 따라 1.5배 또는 2배가 곱해지고, 격변·격화는 반응 계수가 따로 있습니다.",
+          "NEXA 원소 반응표에서 배율·원소 조합을 보고, 4인 파티 빌더와 원소 공명을 같은 탭에서 확인합니다."
+        ],
+        "en": [
+          "Genshin reactions fall into amplifying (Vaporize, Melt), transformative, catalyzing (Aggravate, Spread) and state (Frozen, Crystallize) groups by how they calculate.",
+          "Vaporize and Melt multiply damage by 1.5x or 2x depending on aura order, while transformative and catalyzing reactions use their own coefficients.",
+          "NEXA's reaction chart shows the multipliers and element pairs, with a four-character party builder and resonance in the same tab."
+        ],
+        "zh-Hant": [
+          "原神元素反應依計算方式分為增幅（蒸發、融化）、劇變、激化（超激化、蔓激化）與狀態（凍結、結晶）。",
+          "蒸發與融化依附著順序乘以 1.5 倍或 2 倍；劇變與激化則各有反應係數。",
+          "在 NEXA 元素反應表可查看倍率與元素組合，並在同一分頁使用四人隊伍編成器與元素共鳴。"
+        ]
+      },
+      "sections": [
+        {
+          "id": "quick-answers",
+          "title": {
+            "ko": "3분 요약 — 원소 반응 전에 확인하는 다섯 가지",
+            "en": "Three-minute summary: five checks before using reactions",
+            "zh-Hant": "三分鐘摘要：運用元素反應前的五個確認"
+          },
+          "blocks": [
+            {
+              "type": "list",
+              "items": [
+                {
+                  "ko": "원소 반응은 계산 방식으로 증폭·격변·격화·상태 네 갈래로 나눠 이해하면 쉽습니다.",
+                  "en": "Elemental reactions are easiest to read in four groups by calculation: amplifying, transformative, catalyzing and state.",
+                  "zh-Hant": "元素反應依計算方式可分四類理解：增幅、劇變、激化與狀態。"
+                },
+                {
+                  "ko": "증폭(증발·융해)은 반응을 일으킨 공격의 최종 피해에 배율이 곱해집니다.",
+                  "en": "Amplifying reactions (Vaporize, Melt) multiply the final damage of the triggering hit.",
+                  "zh-Hant": "增幅反應（蒸發、融化）會將倍率乘在觸發攻擊的最終傷害上。"
+                },
+                {
+                  "ko": "격변(과부하·감전·초전도·확산·연소·개화·만개·발화·쇄빙)은 반응 계수와 레벨·원소 마스터리로 별도 피해가 계산됩니다.",
+                  "en": "Transformative reactions (Overloaded, Electro-Charged, Superconduct, Swirl, Burning, Bloom, Hyperbloom, Burgeon, Shatter) calculate separate damage from the reaction coefficient, level and Elemental Mastery.",
+                  "zh-Hant": "劇變反應（超載、感電、超導、擴散、燃燒、綻放、超綻放、烈綻放、碎冰）以反應係數、等級與元素精通另行計算傷害。"
+                },
+                {
+                  "ko": "격화(촉진·발산)는 피해 계수에 고정 피해가 합연산됩니다.",
+                  "en": "Catalyzing reactions (Aggravate, Spread) add flat damage to the attack's damage multiplier.",
+                  "zh-Hant": "激化反應（超激化、蔓激化）會把固定傷害加算到傷害係數中。"
+                },
+                {
+                  "ko": "빙결·결정은 피해 반응이 아니라 상태 이상·보호막 생성입니다.",
+                  "en": "Frozen and Crystallize are state effects and shield generation rather than damage reactions.",
+                  "zh-Hant": "凍結與結晶屬於狀態異常與結晶護盾，而非傷害反應。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amplifying-table",
+          "title": {
+            "ko": "증폭 반응 — 증발·융해는 순서가 배율을 정한다",
+            "en": "Amplifying reactions: aura order sets the Vaporize and Melt multiplier",
+            "zh-Hant": "增幅反應：蒸發與融化由附著順序決定倍率"
+          },
+          "blocks": [
+            {
+              "type": "table",
+              "head": [
+                {
+                  "ko": "반응",
+                  "en": "Reaction",
+                  "zh-Hant": "反應"
+                },
+                {
+                  "ko": "먼저 묻은 원소",
+                  "en": "Aura (applied first)",
+                  "zh-Hant": "先附著的元素"
+                },
+                {
+                  "ko": "반응을 일으킨 공격",
+                  "en": "Triggering attack",
+                  "zh-Hant": "觸發攻擊"
+                },
+                {
+                  "ko": "배율",
+                  "en": "Multiplier",
+                  "zh-Hant": "倍率"
+                }
+              ],
+              "rows": [
+                [
+                  {
+                    "ko": "증발",
+                    "en": "Vaporize",
+                    "zh-Hant": "蒸發"
+                  },
+                  {
+                    "ko": "물",
+                    "en": "Hydro",
+                    "zh-Hant": "水"
+                  },
+                  {
+                    "ko": "불",
+                    "en": "Pyro",
+                    "zh-Hant": "火"
+                  },
+                  {
+                    "ko": "1.5배",
+                    "en": "1.5x",
+                    "zh-Hant": "1.5 倍"
+                  }
+                ],
+                [
+                  {
+                    "ko": "증발",
+                    "en": "Vaporize",
+                    "zh-Hant": "蒸發"
+                  },
+                  {
+                    "ko": "불",
+                    "en": "Pyro",
+                    "zh-Hant": "火"
+                  },
+                  {
+                    "ko": "물",
+                    "en": "Hydro",
+                    "zh-Hant": "水"
+                  },
+                  {
+                    "ko": "2.0배",
+                    "en": "2.0x",
+                    "zh-Hant": "2.0 倍"
+                  }
+                ],
+                [
+                  {
+                    "ko": "융해",
+                    "en": "Melt",
+                    "zh-Hant": "融化"
+                  },
+                  {
+                    "ko": "얼음",
+                    "en": "Cryo",
+                    "zh-Hant": "冰"
+                  },
+                  {
+                    "ko": "불",
+                    "en": "Pyro",
+                    "zh-Hant": "火"
+                  },
+                  {
+                    "ko": "2.0배",
+                    "en": "2.0x",
+                    "zh-Hant": "2.0 倍"
+                  }
+                ],
+                [
+                  {
+                    "ko": "융해",
+                    "en": "Melt",
+                    "zh-Hant": "融化"
+                  },
+                  {
+                    "ko": "불",
+                    "en": "Pyro",
+                    "zh-Hant": "火"
+                  },
+                  {
+                    "ko": "얼음",
+                    "en": "Cryo",
+                    "zh-Hant": "冰"
+                  },
+                  {
+                    "ko": "1.5배",
+                    "en": "1.5x",
+                    "zh-Hant": "1.5 倍"
+                  }
+                ]
+              ]
+            },
+            {
+              "type": "note",
+              "text": {
+                "ko": "같은 증발·융해라도 어느 원소가 먼저 묻었는지에 따라 배율이 달라집니다. 파티 순서를 짤 때 서브 딜러가 어떤 원소를 먼저 깔지 정하세요.",
+                "en": "The same reaction changes multiplier depending on which element was applied first, so plan which element your support applies first.",
+                "zh-Hant": "同樣是蒸發或融化，依先附著的元素不同倍率也不同；編隊時先決定輔助角色鋪哪種元素。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "transformative-coeffs",
+          "title": {
+            "ko": "격변·격화 반응 계수 — NEXA 허브 2026-12-23 검증 기준",
+            "en": "Transformative and catalyzing coefficients: NEXA hub, verified 2026-12-23",
+            "zh-Hant": "劇變與激化反應係數（NEXA 專區 2026-12-23 驗證）"
+          },
+          "blocks": [
+            {
+              "type": "table",
+              "head": [
+                {
+                  "ko": "반응",
+                  "en": "Reaction",
+                  "zh-Hant": "反應"
+                },
+                {
+                  "ko": "분류",
+                  "en": "Group",
+                  "zh-Hant": "分類"
+                },
+                {
+                  "ko": "계수",
+                  "en": "Coefficient",
+                  "zh-Hant": "係數"
+                }
+              ],
+              "rows": [
+                [
+                  {
+                    "ko": "과부하",
+                    "en": "Overloaded",
+                    "zh-Hant": "超載"
+                  },
+                  {
+                    "ko": "격변",
+                    "en": "Transformative",
+                    "zh-Hant": "劇變"
+                  },
+                  {
+                    "ko": "2.75",
+                    "en": "2.75",
+                    "zh-Hant": "2.75"
+                  }
+                ],
+                [
+                  {
+                    "ko": "감전",
+                    "en": "Electro-Charged",
+                    "zh-Hant": "感電"
+                  },
+                  {
+                    "ko": "격변",
+                    "en": "Transformative",
+                    "zh-Hant": "劇變"
+                  },
+                  {
+                    "ko": "2.0",
+                    "en": "2.0",
+                    "zh-Hant": "2.0"
+                  }
+                ],
+                [
+                  {
+                    "ko": "초전도",
+                    "en": "Superconduct",
+                    "zh-Hant": "超導"
+                  },
+                  {
+                    "ko": "격변",
+                    "en": "Transformative",
+                    "zh-Hant": "劇變"
+                  },
+                  {
+                    "ko": "1.5",
+                    "en": "1.5",
+                    "zh-Hant": "1.5"
+                  }
+                ],
+                [
+                  {
+                    "ko": "확산",
+                    "en": "Swirl",
+                    "zh-Hant": "擴散"
+                  },
+                  {
+                    "ko": "격변",
+                    "en": "Transformative",
+                    "zh-Hant": "劇變"
+                  },
+                  {
+                    "ko": "0.6",
+                    "en": "0.6",
+                    "zh-Hant": "0.6"
+                  }
+                ],
+                [
+                  {
+                    "ko": "연소",
+                    "en": "Burning",
+                    "zh-Hant": "燃燒"
+                  },
+                  {
+                    "ko": "격변",
+                    "en": "Transformative",
+                    "zh-Hant": "劇變"
+                  },
+                  {
+                    "ko": "0.25",
+                    "en": "0.25",
+                    "zh-Hant": "0.25"
+                  }
+                ],
+                [
+                  {
+                    "ko": "개화",
+                    "en": "Bloom",
+                    "zh-Hant": "綻放"
+                  },
+                  {
+                    "ko": "격변",
+                    "en": "Transformative",
+                    "zh-Hant": "劇變"
+                  },
+                  {
+                    "ko": "2.0",
+                    "en": "2.0",
+                    "zh-Hant": "2.0"
+                  }
+                ],
+                [
+                  {
+                    "ko": "만개",
+                    "en": "Hyperbloom",
+                    "zh-Hant": "超綻放"
+                  },
+                  {
+                    "ko": "격변",
+                    "en": "Transformative",
+                    "zh-Hant": "劇變"
+                  },
+                  {
+                    "ko": "3.0",
+                    "en": "3.0",
+                    "zh-Hant": "3.0"
+                  }
+                ],
+                [
+                  {
+                    "ko": "발화",
+                    "en": "Burgeon",
+                    "zh-Hant": "烈綻放"
+                  },
+                  {
+                    "ko": "격변",
+                    "en": "Transformative",
+                    "zh-Hant": "劇變"
+                  },
+                  {
+                    "ko": "3.0",
+                    "en": "3.0",
+                    "zh-Hant": "3.0"
+                  }
+                ],
+                [
+                  {
+                    "ko": "쇄빙",
+                    "en": "Shatter",
+                    "zh-Hant": "碎冰"
+                  },
+                  {
+                    "ko": "격변",
+                    "en": "Transformative",
+                    "zh-Hant": "劇變"
+                  },
+                  {
+                    "ko": "3.0",
+                    "en": "3.0",
+                    "zh-Hant": "3.0"
+                  }
+                ],
+                [
+                  {
+                    "ko": "촉진",
+                    "en": "Aggravate",
+                    "zh-Hant": "超激化"
+                  },
+                  {
+                    "ko": "격화",
+                    "en": "Catalyzing",
+                    "zh-Hant": "激化"
+                  },
+                  {
+                    "ko": "1.15",
+                    "en": "1.15",
+                    "zh-Hant": "1.15"
+                  }
+                ],
+                [
+                  {
+                    "ko": "발산",
+                    "en": "Spread",
+                    "zh-Hant": "蔓激化"
+                  },
+                  {
+                    "ko": "격화",
+                    "en": "Catalyzing",
+                    "zh-Hant": "激化"
+                  },
+                  {
+                    "ko": "1.25",
+                    "en": "1.25",
+                    "zh-Hant": "1.25"
+                  }
+                ]
+              ]
+            },
+            {
+              "type": "note",
+              "text": {
+                "ko": "격변 계수는 5.2 버전 조정 이후 값입니다. 7.x 별빛 반응(달 감전·달 개화·달 결정·별 초전도·별 확산)은 원소 반응표 탭에서 따로 안내합니다.",
+                "en": "Transformative coefficients are post-5.2 values. 7.x Lunar/Stellar reactions (Lunar Electro-Charged, Lunar Bloom, Lunar Crystallize, Stellar Superconduct, Stellar Swirl) are listed separately in the reaction tab.",
+                "zh-Hant": "劇變係數為 5.2 版本調整後數值；7.x 星月反應（月感電、月綻放、月結晶、星超導、星擴散）另於反應表分頁說明。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "reaction-terms",
+          "title": {
+            "ko": "용어와 혼동 방지 — 부착·격화 상태·풀 원핵·별빛 반응",
+            "en": "Terms: aura, Catalyze state, Dendro Core and Lunar/Stellar reactions",
+            "zh-Hant": "用語與辨析：附著、激化狀態、草原核與星月反應"
+          },
+          "blocks": [
+            {
+              "type": "list",
+              "items": [
+                {
+                  "ko": "원소 부착(오라): 먼저 적에게 묻은 원소입니다. 증폭 반응의 배율은 어느 원소가 먼저 묻었는지로 갈립니다.",
+                  "en": "Aura: the element already applied to the enemy. The Vaporize and Melt multiplier depends on which element was applied first.",
+                  "zh-Hant": "元素附著（光環）：先附著在敵人身上的元素；增幅反應倍率依先附著的元素區分。"
+                },
+                {
+                  "ko": "격화 상태: 풀과 번개가 만나 생긴 활성 상태입니다. 그 위에 번개를 맞히면 촉진, 풀을 맞히면 발산이 붙습니다.",
+                  "en": "Catalyze state: the active state created when Dendro meets Electro; Electro on it triggers Aggravate and Dendro triggers Spread.",
+                  "zh-Hant": "激化狀態：草與雷相遇產生的活性狀態；再以雷觸發超激化、以草觸發蔓激化。"
+                },
+                {
+                  "ko": "풀 원핵: 개화로 만들어지는 핵입니다. 불을 맞으면 발화, 번개를 맞으면 만개로 바뀝니다.",
+                  "en": "Dendro Core: the seed created by Bloom; Pyro turns it into Burgeon and Electro turns it into Hyperbloom.",
+                  "zh-Hant": "草原核：綻放生成的種子，遇火轉為烈綻放、遇雷轉為超綻放。"
+                },
+                {
+                  "ko": "별빛 반응: 허브 원소 반응 탭의 별도 묶음(달 감전·달 개화·달 결정·별 초전도·별 확산)으로, 기본 반응과 계산 설명이 다릅니다.",
+                  "en": "Lunar and Stellar reactions are a separate group in the hub's reaction tab (Lunar Electro-Charged, Lunar Bloom, Lunar Crystallize, Stellar Superconduct, Stellar Swirl) with their own calculation notes.",
+                  "zh-Hant": "星月反應是專區反應表的另一組（月感電、月綻放、月結晶、星超導、星擴散），計算說明與基本反應不同。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "how-to-use-nexa",
+          "title": {
+            "ko": "NEXA 원소 반응표·파티 빌더 이용 흐름",
+            "en": "Using NEXA's reaction chart and party builder",
+            "zh-Hant": "NEXA 元素反應表與隊伍編成器動線"
+          },
+          "blocks": [
+            {
+              "type": "list",
+              "items": [
+                {
+                  "ko": "원신 허브 → 원소 반응 탭으로 이동합니다.",
+                  "en": "Open the Genshin hub → Elements & Reactions tab.",
+                  "zh-Hant": "進入原神專區 → 元素反應分頁。"
+                },
+                {
+                  "ko": "반응 배율표에서 반응·원소 조합·배율을 보고, 하위 탭 파티 빌더·공명에서 4인 파티와 원소 공명을 확인합니다.",
+                  "en": "Read the reaction, element pair and multiplier on the chart, then switch to the Party Builder & Resonance sub-tab for four-character parties and resonance.",
+                  "zh-Hant": "在反應倍率表查看反應、元素組合與倍率，再切換到「隊伍編成・共鳴」子分頁查看四人隊伍與元素共鳴。"
+                },
+                {
+                  "ko": "독립 페이지 /genshin/elemental-reactions/ 에서도 반응표를 바로 볼 수 있습니다.",
+                  "en": "The standalone page /genshin/elemental-reactions/ also shows the reaction chart directly.",
+                  "zh-Hant": "獨立頁面 /genshin/elemental-reactions/ 也可直接查看反應表。"
+                },
+                {
+                  "ko": "기원 천장·원석은 원신 기원 계산기, 레진 회복은 원신 레진 계산기로 이어집니다.",
+                  "en": "Continue to the Genshin Wish calculator for pity and Primogems, or the Resin calculator for Resin recovery.",
+                  "zh-Hant": "需要保底與原石時接續原神祈願計算器，樹脂回復則接續原神樹脂計算器。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "limits",
+          "title": {
+            "ko": "미확인·한계",
+            "en": "Unverified points and limits",
+            "zh-Hant": "未確認事項與限制"
+          },
+          "blocks": [
+            {
+              "type": "note",
+              "text": {
+                "ko": "원소 반응 계수는 NEXA 원신 허브 데이터(2026-12-23 검증, 격변 계수는 5.2 버전 조정 이후 값)를 기준으로 했고, 공식 패치 노트 원문과의 재대조는 발행 전에 해야 합니다.",
+                "en": "Reaction coefficients follow NEXA's Genshin hub data (verified 2026-12-23; transformative values post-5.2). Re-check them against the official patch notes before publishing.",
+                "zh-Hant": "元素反應係數以 NEXA 原神專區資料（2026-12-23 驗證，劇變係數為 5.2 版本調整後數值）為準；發布前須再次與官方版本說明核對。"
+              }
+            },
+            {
+              "type": "note",
+              "text": {
+                "ko": "캐릭터·성유물 세트에 따른 반응 피해 증가와 별빛 반응의 세부 계산은 이 초안 범위 밖입니다.",
+                "en": "Reaction damage bonuses from characters and artifact sets, and the detailed Lunar/Stellar reaction calculation, are outside this draft's scope.",
+                "zh-Hant": "角色與聖遺物套裝帶來的反應傷害提升，以及星月反應的細部計算，不在本草稿範圍內。"
+              }
+            }
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": {
+            "ko": "원신 원소 반응은 몇 가지인가요?",
+            "en": "How many Genshin elemental reactions are there?",
+            "zh-Hant": "原神元素反應有幾種？"
+          },
+          "a": {
+            "ko": "기본 반응과 빙결·결정 같은 상태 반응, 별빛 반응까지 허브 반응표에서 한 번에 정리합니다. 증폭·격변·격화·상태로 나눠 읽으면 계산 방식이 구분됩니다.",
+            "en": "The hub chart covers the base reactions, state reactions such as Frozen and Crystallize, and Lunar/Stellar reactions together; reading them as amplifying, transformative, catalyzing and state separates how each calculates.",
+            "zh-Hant": "專區反應表一併整理基本反應、凍結與結晶等狀態反應及星月反應；依增幅、劇變、激化、狀態分類即可區分計算方式。"
+          }
+        },
+        {
+          "q": {
+            "ko": "증발과 융해는 언제 2배가 되나요?",
+            "en": "When do Vaporize and Melt give 2x?",
+            "zh-Hant": "蒸發與融化何時是 2 倍？"
+          },
+          "a": {
+            "ko": "불이 묻은 적에게 물 공격을 넣으면 증발 2.0배, 얼음이 묻은 적에게 불 공격을 넣으면 융해 2.0배입니다. 반대 순서는 1.5배입니다.",
+            "en": "Hydro on a Pyro-affected enemy gives Vaporize at 2.0x, and Pyro on a Cryo-affected enemy gives Melt at 2.0x; the reverse order gives 1.5x.",
+            "zh-Hant": "對附著火的敵人用水攻擊為蒸發 2.0 倍，對附著冰的敵人用火攻擊為融化 2.0 倍；相反順序為 1.5 倍。"
+          }
+        },
+        {
+          "q": {
+            "ko": "촉진과 발산 계수는 얼마인가요?",
+            "en": "What are the Aggravate and Spread coefficients?",
+            "zh-Hant": "超激化與蔓激化的係數是多少？"
+          },
+          "a": {
+            "ko": "촉진 1.15, 발산 1.25입니다. 격화 반응은 피해 계수에 고정 피해가 합연산되는 방식입니다.",
+            "en": "Aggravate is 1.15 and Spread is 1.25; catalyzing reactions add flat damage into the attack's damage multiplier.",
+            "zh-Hant": "超激化 1.15、蔓激化 1.25；激化反應會把固定傷害加算到傷害係數。"
+          }
+        },
+        {
+          "q": {
+            "ko": "만개와 발화 계수는 얼마인가요?",
+            "en": "What are the Hyperbloom and Burgeon coefficients?",
+            "zh-Hant": "超綻放與烈綻放的係數是多少？"
+          },
+          "a": {
+            "ko": "만개 3.0, 발화 3.0이며 개화 2.0으로 풀 원핵을 만든 뒤 불이나 번개를 맞히면 각각 발화·만개로 바뀝니다.",
+            "en": "Hyperbloom is 3.0 and Burgeon is 3.0; Bloom (2.0) creates a Dendro Core that becomes Burgeon with Pyro or Hyperbloom with Electro.",
+            "zh-Hant": "超綻放 3.0、烈綻放 3.0；綻放 2.0 生成草原核後，遇火變烈綻放、遇雷變超綻放。"
+          }
+        },
+        {
+          "q": {
+            "ko": "원소 반응표와 파티 빌더는 어디에 있나요?",
+            "en": "Where are the reaction chart and party builder?",
+            "zh-Hant": "元素反應表與隊伍編成器在哪裡？"
+          },
+          "a": {
+            "ko": "원신 허브의 원소 반응 탭에서 반응 배율표와 파티 빌더·공명을 함께 볼 수 있고, 원소 반응표 독립 페이지에서도 확인할 수 있습니다.",
+            "en": "Both are in the Elements & Reactions tab of the Genshin hub; the standalone reaction chart page also shows the multipliers.",
+            "zh-Hant": "在原神專區的元素反應分頁可同時查看反應倍率表與隊伍編成・共鳴，也可在元素反應表獨立頁面查看。"
+          }
+        }
+      ],
+      "related_tools": [
+        {
+          "id": "genshin-elemental-reactions",
+          "url": "/genshin/elemental-reactions/",
+          "label": {
+            "ko": "원신 원소 반응표·배율",
+            "en": "Genshin elemental reaction chart",
+            "zh-Hant": "原神元素反應表與倍率"
+          }
+        },
+        {
+          "id": "genshin-pity-calculator",
+          "url": "/genshin/pity-calculator/",
+          "label": {
+            "ko": "원신 기원 천장 확률·원석 계산기",
+            "en": "Genshin Wish pity calculator",
+            "zh-Hant": "原神祈願保底與原石計算器"
+          }
+        },
+        {
+          "id": "genshin-resin-calculator",
+          "url": "/genshin/resin-calculator/",
+          "label": {
+            "ko": "원신 퓨어 레진 계산기",
+            "en": "Genshin Original Resin calculator",
+            "zh-Hant": "原神原粹樹脂計算器"
+          }
+        }
+      ],
+      "internal_links": [
+        {
+          "url": "/genshin/",
+          "label": {
+            "ko": "원신 공략 허브",
+            "en": "Genshin Impact hub",
+            "zh-Hant": "原神攻略專區"
+          }
+        },
+        {
+          "url": "/genshin/elemental-reactions/",
+          "label": {
+            "ko": "원신 원소 반응표",
+            "en": "Genshin reaction chart",
+            "zh-Hant": "原神元素反應表"
+          }
+        },
+        {
+          "url": "/genshin/pity-calculator/",
+          "label": {
+            "ko": "원신 기원 천장 계산기",
+            "en": "Genshin Wish calculator",
+            "zh-Hant": "原神祈願保底計算器"
+          }
+        },
+        {
+          "url": "/genshin/resin-calculator/",
+          "label": {
+            "ko": "원신 퓨어 레진 계산기",
+            "en": "Genshin Resin calculator",
+            "zh-Hant": "原神樹脂計算器"
+          }
+        },
+        {
+          "url": "/genshin/#tab-reactions",
+          "label": {
+            "ko": "원소 반응 탭",
+            "en": "Elements & Reactions tab",
+            "zh-Hant": "元素反應分頁"
+          }
+        },
+        {
+          "url": "/genshin/#tab-roster",
+          "label": {
+            "ko": "원신 캐릭터 도감",
+            "en": "Genshin character codex",
+            "zh-Hant": "原神角色圖鑑"
+          }
+        },
+        {
+          "url": "/ko/guides/genshin-starrail-wuwa-stamina-routine-guide/",
+          "label": {
+            "ko": "원신·스타레일·명조 일일 루틴 비교",
+            "en": "Genshin, Star Rail and Wuwa stamina routines",
+            "zh-Hant": "原神、星穹鐵道與鳴潮每日體力循環"
+          }
+        },
+        {
+          "url": "/ko/guides/",
+          "label": {
+            "ko": "게임 공략 가이드 목록",
+            "en": "All guides",
+            "zh-Hant": "全部攻略"
+          }
+        }
+      ],
+      "source_refs": [
+        {
+          "url": "https://genshin.hoyoverse.com/ko/news/detail/168312",
+          "label": "원신 공식 — 7.3 업데이트 안내",
+          "kind": "official",
+          "verified_at": "2026-12-26",
+          "note": "현재 버전 7.3 기준"
+        },
+        {
+          "url": "https://genshin.hoyoverse.com/ko/news/detail/167187",
+          "label": "원신 공식 — 7.2 업데이트 안내",
+          "kind": "official",
+          "verified_at": "2026-12-26",
+          "note": "별 초전도 등 7.2 반응 안내"
+        },
+        {
+          "url": "https://namu.wiki/w/%EC%9B%90%EC%8B%A0/%EC%A0%84%ED%88%AC",
+          "label": "커뮤니티 참고 — 원신/전투 반응 계수·데미지 계산식",
+          "kind": "community",
+          "verified_at": "2026-12-26",
+          "note": "NEXA 허브 반응 계수와 교차 확인"
+        },
+        {
+          "url": "https://goldmir-95.github.io/genshin/elemental-reactions/",
+          "label": "NEXA 원신 원소 반응표",
+          "kind": "internal",
+          "verified_at": "2026-12-26",
+          "note": "허브 데이터 2026-12-23 검증·격변 계수 5.2 이후 값"
+        }
+      ],
+      "unverified": [
+        {
+          "status": "unverified",
+          "note": {
+            "ko": "원소 반응 계수·원소 마스터리 공식의 공식 1차 문서 URL은 이번 초안에서 확인하지 않았고, NEXA 허브 데이터(2026-12-23 검증)와 커뮤니티 정리를 기준으로 했습니다.",
+            "en": "The official primary document URL for reaction coefficients and the Elemental Mastery formula was not checked for this draft; NEXA hub data (verified 2026-12-23) and community references are the basis.",
+            "zh-Hant": "本草稿未確認元素反應係數與元素精通公式的官方一手文件網址，而是以 NEXA 專區資料（2026-12-23 驗證）與社群整理為準。"
+          }
+        },
+        {
+          "status": "unverified",
+          "note": {
+            "ko": "별빛 반응의 세부 계산과 캐릭터·성유물 세트별 반응 피해 증가는 별도 확인이 필요합니다.",
+            "en": "Detailed Lunar/Stellar reaction math and per-character or artifact-set reaction bonuses need separate verification.",
+            "zh-Hant": "星月反應的細部計算及角色、聖遺物套裝的反應傷害提升需另行確認。"
+          }
+        }
+      ]
+    },
+    {
+      "slug": "game-redeem-code-howto-faq",
+      "game": "codes",
+      "hub": "codes",
+      "status": "draft",
+      "auto_publish": false,
+      "content_type": "faq",
+      "title": {
+        "ko": "게임 리딤 코드 입력 방법·상태 구분 FAQ",
+        "en": "How to redeem game codes: redemption paths and status FAQ",
+        "zh-Hant": "遊戲兌換碼輸入方式與狀態說明 FAQ"
+      },
+      "meta_description": {
+        "ko": "원신·스타레일·명조·실버 팰리스·포켓몬 챔피언스 리딤 코드 입력 경로를 FAQ로 정리합니다. 웹 교환과 게임 내 입력의 차이, 활성·만료 상태 읽는 법을 확인하세요.",
+        "en": "An FAQ on redeeming codes in Genshin, Star Rail, Wuthering Waves, Silver Palace and Pokémon Champions, including web vs in-game paths and code statuses.",
+        "zh-Hant": "以問答整理原神、星穹鐵道、鳴潮、銀色宮殿與寶可夢冠軍兌換碼的輸入路徑，以及網頁兌換與遊戲內輸入、啟用與過期狀態的判讀方式。"
+      },
+      "target_keywords": {
+        "ko": [
+          "게임 리딤 코드 입력",
+          "원신 리딤 코드 입력",
+          "스타레일 리딤 코드",
+          "명조 리딤 코드 입력",
+          "실버 팰리스 쿠폰 입력",
+          "포켓몬 챔피언스 이상한 소포",
+          "리딤 코드 만료"
+        ],
+        "en": [
+          "how to redeem game codes",
+          "Genshin redeem code",
+          "Star Rail redeem code",
+          "Wuthering Waves redeem code",
+          "Silver Palace coupon code",
+          "Pokemon Champions mystery gift code"
+        ],
+        "zh-Hant": [
+          "遊戲兌換碼輸入",
+          "原神兌換碼",
+          "星穹鐵道兌換碼",
+          "鳴潮兌換碼",
+          "銀色宮殿兌換碼",
+          "寶可夢冠軍序號輸入"
+        ]
+      },
+      "summary_3lines": {
+        "ko": [
+          "웹 교환 페이지가 있는 게임(원신·스타레일·실버 팰리스)과 게임 안에서만 입력하는 게임(명조·포켓몬 챔피언스)이 다릅니다.",
+          "NEXA 통합 리딤 코드 센터에서 코드를 누르면 복사되고, 바로 교환은 코드가 채워진 공식 교환 페이지를 열어 줍니다.",
+          "활성·만료·미검증 상태를 구분해서 보고, 만료 탭의 코드는 교환 버튼 없이 참고용으로만 남습니다."
+        ],
+        "en": [
+          "Some games have a web redemption page (Genshin, Star Rail, Silver Palace) while others only accept codes inside the game (Wuthering Waves, Pokémon Champions).",
+          "In NEXA's code center, tapping a code copies it, and Redeem Now opens the official page with the code filled in.",
+          "Codes are split into active, expired and unverified statuses, and expired codes stay for reference without a redeem button."
+        ],
+        "zh-Hant": [
+          "原神、星穹鐵道與銀色宮殿有網頁兌換頁；鳴潮與寶可夢冠軍只能在遊戲內輸入。",
+          "在 NEXA 兌換碼中心點一下即可複製，按「立即兌換」會開啟已填入代碼的官方兌換頁。",
+          "代碼分為啟用、過期與未驗證狀態；過期分頁只保留參考，不提供兌換按鈕。"
+        ]
+      },
+      "sections": [
+        {
+          "id": "quick-answers",
+          "title": {
+            "ko": "3분 요약 — 코드 입력 전에 확인하는 다섯 가지",
+            "en": "Three-minute summary: five checks before redeeming",
+            "zh-Hant": "三分鐘摘要：輸入兌換碼前的五個確認"
+          },
+          "blocks": [
+            {
+              "type": "list",
+              "items": [
+                {
+                  "ko": "웹 교환 페이지가 있는 게임은 원신·스타레일·실버 팰리스입니다.",
+                  "en": "Genshin, Star Rail and Silver Palace have official web redemption pages.",
+                  "zh-Hant": "有官方網頁兌換頁的遊戲為原神、星穹鐵道與銀色宮殿。"
+                },
+                {
+                  "ko": "명조와 포켓몬 챔피언스는 게임 안에서만 코드를 입력합니다.",
+                  "en": "Wuthering Waves and Pokémon Champions only accept codes inside the game.",
+                  "zh-Hant": "鳴潮與寶可夢冠軍只能在遊戲內輸入兌換碼。"
+                },
+                {
+                  "ko": "NEXA에서 코드를 누르면 클립보드에 복사되고, 바로 교환을 누르면 코드가 채워진 공식 페이지가 열립니다.",
+                  "en": "Tapping a code on NEXA copies it to the clipboard, and Redeem Now opens the official page with the code pre-filled.",
+                  "zh-Hant": "在 NEXA 點擊代碼即可複製；按「立即兌換」會開啟已填入代碼的官方頁面。"
+                },
+                {
+                  "ko": "서버·캐릭터를 잘못 고르는 실수가 흔하니 교환 전에 확인하고, 계정당 1회 코드는 이미 썼다면 다시 받을 수 없습니다.",
+                  "en": "Choosing the wrong server or character is a common mistake; check before redeeming, and one-per-account codes cannot be claimed twice.",
+                  "zh-Hant": "選錯伺服器或角色很常見，兌換前請確認；每帳號限一次的代碼用過後無法再次領取。"
+                },
+                {
+                  "ko": "상태는 공식 확인·사용 성공 제보·미검증·만료 확인 중·만료로 구분합니다.",
+                  "en": "Statuses are official confirmation, user success report, unverified, checking expiry and expired.",
+                  "zh-Hant": "狀態分為官方確認、使用成功回報、未驗證、確認過期中與已過期。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "input-paths-table",
+          "title": {
+            "ko": "게임별 입력 경로 한눈에",
+            "en": "Redemption path by game",
+            "zh-Hant": "各遊戲輸入路徑一覽"
+          },
+          "blocks": [
+            {
+              "type": "table",
+              "head": [
+                {
+                  "ko": "게임",
+                  "en": "Game",
+                  "zh-Hant": "遊戲"
+                },
+                {
+                  "ko": "입력 경로",
+                  "en": "Redeem path",
+                  "zh-Hant": "輸入路徑"
+                },
+                {
+                  "ko": "교환처 또는 메뉴",
+                  "en": "Official page or menu",
+                  "zh-Hant": "兌換頁或選單"
+                }
+              ],
+              "rows": [
+                [
+                  {
+                    "ko": "원신",
+                    "en": "Genshin Impact",
+                    "zh-Hant": "原神"
+                  },
+                  {
+                    "ko": "웹 교환·게임 내 입력",
+                    "en": "Web redemption and in-game",
+                    "zh-Hant": "網頁兌換與遊戲內輸入"
+                  },
+                  {
+                    "ko": "genshin.hoyoverse.com/ko/gift",
+                    "en": "genshin.hoyoverse.com/ko/gift",
+                    "zh-Hant": "genshin.hoyoverse.com/ko/gift"
+                  }
+                ],
+                [
+                  {
+                    "ko": "붕괴: 스타레일",
+                    "en": "Honkai: Star Rail",
+                    "zh-Hant": "崩壞：星穹鐵道"
+                  },
+                  {
+                    "ko": "웹 교환·게임 내 입력",
+                    "en": "Web redemption and in-game",
+                    "zh-Hant": "網頁兌換與遊戲內輸入"
+                  },
+                  {
+                    "ko": "hsr.hoyoverse.com/gift",
+                    "en": "hsr.hoyoverse.com/gift",
+                    "zh-Hant": "hsr.hoyoverse.com/gift"
+                  }
+                ],
+                [
+                  {
+                    "ko": "실버 팰리스",
+                    "en": "Silver Palace",
+                    "zh-Hant": "銀色宮殿"
+                  },
+                  {
+                    "ko": "웹 교환·게임 내 입력",
+                    "en": "Web redemption and in-game",
+                    "zh-Hant": "網頁兌換與遊戲內輸入"
+                  },
+                  {
+                    "ko": "silverpalace.elementagames.com/special/gift",
+                    "en": "silverpalace.elementagames.com/special/gift",
+                    "zh-Hant": "silverpalace.elementagames.com/special/gift"
+                  }
+                ],
+                [
+                  {
+                    "ko": "명조",
+                    "en": "Wuthering Waves",
+                    "zh-Hant": "鳴潮"
+                  },
+                  {
+                    "ko": "게임 안에서만 입력",
+                    "en": "In-game only",
+                    "zh-Hant": "僅限遊戲內輸入"
+                  },
+                  {
+                    "ko": "터미널 → 설정 → 기타 설정 → 교환 코드",
+                    "en": "Terminal → Settings → Other Settings → Redeem Code",
+                    "zh-Hant": "終端 → 設定 → 其他設定 → 兌換碼"
+                  }
+                ],
+                [
+                  {
+                    "ko": "포켓몬 챔피언스",
+                    "en": "Pokémon Champions",
+                    "zh-Hant": "寶可夢冠軍"
+                  },
+                  {
+                    "ko": "게임 안에서만 입력",
+                    "en": "In-game only",
+                    "zh-Hant": "僅限遊戲內輸入"
+                  },
+                  {
+                    "ko": "메뉴 → 서브메뉴 → 이상한 소포 → 시리얼 코드/암호 입력",
+                    "en": "Menu → Sub-menu → Mystery Gift → Serial Code/Password",
+                    "zh-Hant": "選單 → 子選單 → 神秘禮物 → 序號／密碼輸入"
+                  }
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "redeem-steps",
+          "title": {
+            "ko": "교환 순서 — 웹 교환과 게임 내 입력",
+            "en": "Redeem steps: web pages and in-game menus",
+            "zh-Hant": "兌換順序：網頁兌換與遊戲內輸入"
+          },
+          "blocks": [
+            {
+              "type": "list",
+              "items": [
+                {
+                  "ko": "원신·스타레일: 공식 페이지에서 계정으로 로그인하고 서버(원신은 실제 플레이 서버)와 캐릭터를 확인한 뒤 리딤 확인·교환 확인을 누릅니다. 보상은 게임 우편함에서 받습니다.",
+                  "en": "Genshin and Star Rail: sign in on the official page, confirm the server and character, then press Redeem / Confirm; collect the reward from the in-game mailbox.",
+                  "zh-Hant": "原神、星穹鐵道：在官方頁面登入帳號，確認伺服器與角色後按確認兌換；獎勵在遊戲內信箱領取。"
+                },
+                {
+                  "ko": "실버 팰리스: PC·Android·PS5는 메뉴 → 설정 → 계정 → 리딤 코드에서 입력할 수 있고, iOS·웹은 바로 교환 링크로 엘리멘타 계정에 로그인해 서버와 캐릭터를 고른 뒤 교환합니다.",
+                  "en": "Silver Palace: on PC, Android and PS5 use Menu → Settings → Account → Redeem Code; on iOS and web, open the redeem link, sign in with an Elementa account and choose server and character.",
+                  "zh-Hant": "銀色宮殿：PC、Android、PS5 可從選單 → 設定 → 帳號 → 兌換碼輸入；iOS 與網頁則透過兌換連結登入 Elementa 帳號並選擇伺服器與角色。"
+                },
+                {
+                  "ko": "명조: 프롤로그를 진행해 연각 레벨 2 이상이 되면 터미널 → 설정(톱니바퀴) → 기타 설정 → 교환 코드로 들어가 코드를 하나씩 붙여넣습니다. 여러 코드를 한 번에 붙여넣으면 무효입니다.",
+                  "en": "Wuthering Waves: after the prologue and reaching Union Level 2 or higher, go to Terminal → Settings → Other Settings → Redeem Code and paste codes one at a time; pasting several at once is invalid.",
+                  "zh-Hant": "鳴潮：完成序幕並達到聯覺等級 2 以上後，於終端 → 設定 → 其他設定 → 兌換碼逐一貼上；一次貼上多組代碼會無效。"
+                },
+                {
+                  "ko": "포켓몬 챔피언스: 코디의 첫 훈련과 첫 랭크배틀을 진행해 메뉴가 열리면 메뉴 → 서브메뉴 → 이상한 소포 → 시리얼 코드/암호 입력에서 붙여넣고, 보상은 가방이 아니라 메일 박스에서 받습니다.",
+                  "en": "Pokémon Champions: finish the first training and first ranked battle to unlock the menu, then use Menu → Sub-menu → Mystery Gift → Serial Code/Password; rewards arrive in the mailbox, not the bag.",
+                  "zh-Hant": "寶可夢冠軍：完成首場訓練與首場級別對戰解鎖選單後，從選單 → 子選單 → 神秘禮物 → 序號／密碼輸入貼上；獎勵在郵件箱而非包包領取。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "status-and-troubleshooting",
+          "title": {
+            "ko": "상태 읽기와 입력이 안 될 때 확인 순서",
+            "en": "Reading code status and troubleshooting",
+            "zh-Hant": "判讀狀態與無法輸入時的檢查順序"
+          },
+          "blocks": [
+            {
+              "type": "list",
+              "items": [
+                {
+                  "ko": "활성 탭은 지금 입력할 수 있는 코드만 모읍니다. 기한이 지난 코드는 만료 탭으로 옮겨지고 교환 버튼이 사라집니다.",
+                  "en": "The Active tab lists only codes you can redeem now; codes past their deadline move to the Expired tab without a redeem button.",
+                  "zh-Hant": "啟用分頁只列出目前可用的代碼；過期代碼會移到過期分頁並移除兌換按鈕。"
+                },
+                {
+                  "ko": "만료 코드는 서버가 거부하고, 계정당 1회 코드는 이미 사용한 계정에서 다시 입력해도 보상이 오지 않습니다.",
+                  "en": "The server rejects expired codes, and one-per-account codes give no reward if entered again on an account that already used them.",
+                  "zh-Hant": "伺服器會拒絕過期代碼；每帳號限一次的代碼在已使用的帳號再次輸入也不會發獎。"
+                },
+                {
+                  "ko": "입력이 안 되면 기한 → 오타·공백 → 서버·캐릭터 → 중복 사용 순서로 확인합니다. 직접 치지 말고 복사 버튼을 쓰세요.",
+                  "en": "If a code fails, check in this order: deadline → typo or whitespace → server or character → already used. Use the copy button instead of typing.",
+                  "zh-Hant": "無法輸入時依序檢查：期限 → 錯字或空白 → 伺服器或角色 → 重複使用；請用複製按鈕而非手打。"
+                },
+                {
+                  "ko": "사용 완료 체크는 이 브라우저의 localStorage에만 저장되고 서버로 보내지 않습니다.",
+                  "en": "The used checkbox is stored only in this browser's localStorage and is not sent to any server.",
+                  "zh-Hant": "使用完成勾選只儲存在本瀏覽器的 localStorage，不會傳送到伺服器。"
+                },
+                {
+                  "ko": "명조·포켓몬 챔피언스는 공식 웹 교환 페이지가 없으므로, 계정 로그인을 요구하는 제3자 쿠폰 페이지는 공식이 아닙니다.",
+                  "en": "Because Wuthering Waves and Pokémon Champions have no official web redemption page, any third-party coupon page asking for your account login is not official.",
+                  "zh-Hant": "鳴潮與寶可夢冠軍沒有官方網頁兌換頁；要求帳號登入的第三方優惠券頁面並非官方。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "limits",
+          "title": {
+            "ko": "미확인·한계",
+            "en": "Unverified points and limits",
+            "zh-Hant": "未確認事項與限制"
+          },
+          "blocks": [
+            {
+              "type": "note",
+              "text": {
+                "ko": "코드의 유효 여부·만료 시각은 수시로 바뀌므로 이 초안에는 개별 코드를 넣지 않았습니다. 현재 활성 코드는 /codes/ 활성 탭에서 확인하고, 공식 교환 조건·만료 시각은 공지 원문을 우선하세요.",
+                "en": "Individual codes change often, so this draft lists none; check the Active tab on /codes/ and trust the official notice for conditions and expiry times.",
+                "zh-Hant": "個別代碼的有效性與到期時間隨時可能變動，本草稿不列入個別代碼；請於 /codes/ 啟用分頁查看，並以官方公告的兌換條件與時間為準。"
+              }
+            },
+            {
+              "type": "note",
+              "text": {
+                "ko": "웹 교환 페이지의 모험 등급·우편 보관 기간 등 세부 조건은 게임 공지에 따라 달라질 수 있어 화면 안내를 우선합니다.",
+                "en": "Detailed conditions such as Adventure Rank requirements or mailbox retention may differ by game notice, so follow the on-screen instructions.",
+                "zh-Hant": "網頁兌換頁的冒險等階、信件保存期限等細部條件可能依遊戲公告不同，請以畫面說明為準。"
+              }
+            }
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": {
+            "ko": "리딤 코드는 어디에 입력하나요?",
+            "en": "Where do I enter redeem codes?",
+            "zh-Hant": "兌換碼要在哪裡輸入？"
+          },
+          "a": {
+            "ko": "원신·스타레일·실버 팰리스는 공식 웹 교환 페이지나 게임 안에서, 명조와 포켓몬 챔피언스는 게임 안에서만 입력합니다. NEXA의 바로 교환 링크를 쓰면 코드가 자동으로 채워진 공식 페이지가 열립니다.",
+            "en": "Genshin, Star Rail and Silver Palace accept codes on their official web pages or in-game; Wuthering Waves and Pokémon Champions accept them in-game only. NEXA's Redeem Now link opens the official page with the code filled in.",
+            "zh-Hant": "原神、星穹鐵道與銀色宮殿可用官方網頁或遊戲內輸入；鳴潮與寶可夢冠軍僅限遊戲內。使用 NEXA 的立即兌換連結會開啟已填入代碼的官方頁面。"
+          }
+        },
+        {
+          "q": {
+            "ko": "만료된 코드를 다시 입력하면 보상을 받을 수 있나요?",
+            "en": "Can I still claim a reward from an expired code?",
+            "zh-Hant": "過期代碼再次輸入還能領獎嗎？"
+          },
+          "a": {
+            "ko": "아니요. 만료 코드는 서버가 거부하고, 계정당 1회 코드는 이미 사용한 계정에서 다시 입력해도 보상이 오지 않습니다.",
+            "en": "No. The server rejects expired codes, and one-per-account codes give no reward when re-entered on an account that already used them.",
+            "zh-Hant": "不能。伺服器會拒絕過期代碼；每帳號限一次的代碼在已使用帳號再輸入也不會發獎。"
+          }
+        },
+        {
+          "q": {
+            "ko": "포켓몬 챔피언스 코드는 어디에 넣나요?",
+            "en": "Where do Pokémon Champions codes go?",
+            "zh-Hant": "寶可夢冠軍的代碼輸入在哪裡？"
+          },
+          "a": {
+            "ko": "첫 훈련과 첫 랭크배틀을 끝내 메뉴가 열리면 메뉴 → 서브메뉴 → 이상한 소포 → 시리얼 코드/암호 입력으로 들어가 붙여넣습니다. 보상은 메일 박스에서 받습니다.",
+            "en": "After the first training and first ranked battle unlock the menu, go to Menu → Sub-menu → Mystery Gift → Serial Code/Password and paste the code; collect the reward from the mailbox.",
+            "zh-Hant": "完成首場訓練與首場級別對戰解鎖選單後，於選單 → 子選單 → 神秘禮物 → 序號／密碼輸入貼上；獎勵在郵件箱領取。"
+          }
+        },
+        {
+          "q": {
+            "ko": "입력이 안 될 때 무엇부터 확인하나요?",
+            "en": "What should I check first when a code fails?",
+            "zh-Hant": "輸入失敗時要先檢查什麼？"
+          },
+          "a": {
+            "ko": "기한, 오타·공백, 서버·캐릭터, 중복 사용 순서로 확인합니다. 직접 입력하지 말고 복사 버튼으로 붙여넣으세요.",
+            "en": "Check the order: deadline, typo or whitespace, server or character, then already used. Paste with the copy button instead of typing.",
+            "zh-Hant": "依序檢查期限、錯字或空白、伺服器或角色、重複使用；請用複製按鈕貼上而非手動輸入。"
+          }
+        },
+        {
+          "q": {
+            "ko": "사용 완료 체크는 어디에 저장되나요?",
+            "en": "Where is the used checkbox stored?",
+            "zh-Hant": "使用完成勾選儲存在哪裡？"
+          },
+          "a": {
+            "ko": "브라우저의 localStorage에만 저장되며 서버로 보내지 않습니다. 브라우저 데이터를 지우면 체크도 사라집니다.",
+            "en": "Only in your browser's localStorage; it is not sent to a server, and clearing browser data removes it.",
+            "zh-Hant": "只儲存在瀏覽器的 localStorage，不會傳送到伺服器；清除瀏覽器資料就會消失。"
+          }
+        }
+      ],
+      "related_tools": [
+        {
+          "id": "codes-howto",
+          "url": "/codes/#tab-howto",
+          "label": {
+            "ko": "게임별 리딤 코드 입력 방법",
+            "en": "Code redemption method by game",
+            "zh-Hant": "各遊戲兌換碼輸入方式"
+          }
+        },
+        {
+          "id": "codes-active",
+          "url": "/codes/#tab-active",
+          "label": {
+            "ko": "현재 활성 리딤 코드",
+            "en": "Active redeem codes",
+            "zh-Hant": "目前啟用兌換碼"
+          }
+        },
+        {
+          "id": "codes-genshin",
+          "url": "/codes/genshin/",
+          "label": {
+            "ko": "원신 리딤 코드 모음",
+            "en": "Genshin redeem codes",
+            "zh-Hant": "原神兌換碼一覽"
+          }
+        }
+      ],
+      "internal_links": [
+        {
+          "url": "/codes/",
+          "label": {
+            "ko": "통합 리딤 코드 센터",
+            "en": "NEXA code center",
+            "zh-Hant": "整合兌換碼中心"
+          }
+        },
+        {
+          "url": "/codes/#tab-howto",
+          "label": {
+            "ko": "입력 방법 탭",
+            "en": "How to redeem tab",
+            "zh-Hant": "輸入方式分頁"
+          }
+        },
+        {
+          "url": "/codes/#tab-active",
+          "label": {
+            "ko": "활성 코드 탭",
+            "en": "Active codes tab",
+            "zh-Hant": "啟用代碼分頁"
+          }
+        },
+        {
+          "url": "/codes/#tab-expired",
+          "label": {
+            "ko": "만료 코드 탭",
+            "en": "Expired codes tab",
+            "zh-Hant": "過期代碼分頁"
+          }
+        },
+        {
+          "url": "/codes/genshin/",
+          "label": {
+            "ko": "원신 리딤 코드",
+            "en": "Genshin redeem codes",
+            "zh-Hant": "原神兌換碼"
+          }
+        },
+        {
+          "url": "/codes/starrail/",
+          "label": {
+            "ko": "스타레일 리딤 코드",
+            "en": "Star Rail redeem codes",
+            "zh-Hant": "星穹鐵道兌換碼"
+          }
+        },
+        {
+          "url": "/codes/wuwa/",
+          "label": {
+            "ko": "명조 리딤 코드",
+            "en": "Wuthering Waves redeem codes",
+            "zh-Hant": "鳴潮兌換碼"
+          }
+        },
+        {
+          "url": "/ko/guides/silver-palace-launch-platform-checklist/",
+          "label": {
+            "ko": "실버 팰리스 출시·플랫폼 정리",
+            "en": "Silver Palace launch and platform checklist",
+            "zh-Hant": "銀色宮殿上市與平台整理"
+          }
+        },
+        {
+          "url": "/ko/guides/",
+          "label": {
+            "ko": "게임 공략 가이드 목록",
+            "en": "All guides",
+            "zh-Hant": "全部攻略"
+          }
+        }
+      ],
+      "source_refs": [
+        {
+          "url": "https://silverpalace.elementagames.com/special/gift/",
+          "label": "실버 팰리스 공식 쿠폰 교환 페이지",
+          "kind": "official",
+          "verified_at": "2026-12-26",
+          "note": "공식 리딤 코드 교환처"
+        },
+        {
+          "url": "https://genshin.hoyoverse.com/ko/gift",
+          "label": "원신 공식 리딤 코드 교환 페이지",
+          "kind": "official",
+          "verified_at": "2026-12-26",
+          "note": "공식 웹 교환처"
+        },
+        {
+          "url": "https://hsr.hoyoverse.com/gift",
+          "label": "붕괴: 스타레일 공식 리딤 코드 교환 페이지",
+          "kind": "official",
+          "verified_at": "2026-12-26",
+          "note": "공식 웹 교환처"
+        },
+        {
+          "url": "https://pokemonkorea.co.kr/pokemon_champions",
+          "label": "포켓몬 챔피언스 공식 페이지(포켓몬코리아)",
+          "kind": "official",
+          "verified_at": "2026-12-26",
+          "note": "게임 내 이상한 소포 안내"
+        },
+        {
+          "url": "https://wutheringwaves.kurogames.com/",
+          "label": "명조 공식 사이트(쿠로게임즈)",
+          "kind": "official",
+          "verified_at": "2026-12-26",
+          "note": "공식 웹 교환 페이지 없음·게임 내 교환 코드 예시"
+        },
+        {
+          "url": "https://goldmir-95.github.io/codes/#tab-howto",
+          "label": "NEXA 통합 리딤 코드 센터 — 입력 방법 탭",
+          "kind": "internal",
+          "verified_at": "2026-12-26",
+          "note": "게임별 입력 경로·확인 순서"
+        }
+      ],
+      "unverified": [
+        {
+          "status": "unverified",
+          "note": {
+            "ko": "개별 코드의 현재 유효 여부·만료 시각은 이 초안 시점에 고정하지 않았고, /codes/ 활성 탭과 공식 공지 확인이 필요합니다.",
+            "en": "Current validity and expiry times of individual codes are not fixed in this draft; check the Active tab on /codes/ and official notices.",
+            "zh-Hant": "本草稿未固定個別代碼的目前有效性與到期時間，需查看 /codes/ 啟用分頁與官方公告。"
+          }
+        },
+        {
+          "status": "unverified",
+          "note": {
+            "ko": "웹 교환 페이지의 요구 레벨·우편 보관 기간 등 세부 조건은 게임 공지에 따라 달라질 수 있어 화면 안내를 우선합니다.",
+            "en": "Detailed conditions such as level requirements or mailbox retention may vary by game notice; follow the on-screen instructions.",
+            "zh-Hant": "網頁兌換頁的等級要求、信件保存期限等細部條件可能依公告不同，請以畫面說明為準。"
+          }
+        }
+      ]
+    }
+  ]
+}
