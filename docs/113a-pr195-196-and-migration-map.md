@@ -426,6 +426,7 @@ from terms where char_length(term_key) = 1;
 | localStorage 키 문자열 | **78** (코드 리터럴, 별칭·접두사 포함) | 092 문서 표현 "약 60종" |
 
 - **#196 결합 트리 기준 차이**: `i18n` 739키(+8) · `search.json` `build_id` `b3cd426ae4` · localStorage 리터럴 79(`nexa:recent-tools:v1` 추가) · 그 밖 HTML 162·색인 399·허브 14·도구 15·codes 4·feed 1·sitemap 155 동일.
+- **148-A·153-A 스냅샷 동기화(12-26)**: 12-26 릴리스 `site/static/js/nexa-132b.js`(132-B)가 localStorage 리터럴 6종을 추가해 실측 **79 → 85**(148-A). ANANTA 자동 편입 조건으로 `data/i18n.json` 에 `hub.ananta.card`·`hub.ananta.desc` 3언어 키를 추가해 i18n 키 **741 → 743**(153-A · PR #228 741 + 2키). `*.sql` 가드는 #275(151-A) 허용 규칙(정본 3 + `nextjs-app/supabase/`·`supabase/migrations/` 신규 SQL)을 최종본으로 고정했다.
 - 네트워크 요청: `search.js` 검색 색인 `fetch` 1개(같은 출처) 외 앱 JS 네트워크 코드 없음. 외부 스크립트는 AdSense(운영 호스트 가드) + GA4(기본 OFF, 동의 시).
 
 ### 8.2 경로 매핑 (현행 정적 → Next.js)
@@ -661,7 +662,7 @@ from terms where char_length(term_key) = 1;
   "search_langs": {"en": 127, "ko": 145, "zh-Hant": 127},
   "i18n_languages": ["ko", "en", "zh-Hant"],
   "i18n_default": "en",
-  "i18n_strings": 741,
+  "i18n_strings": 743,
   "extra_hubs": 14,
   "tool_pages_total": 15,
   "tool_pages_published": 15,
@@ -673,10 +674,10 @@ from terms where char_length(term_key) = 1;
   "sitemap_urls": 155,
   "sitemap_hreflang": 556,
   "feed_items": 20,
-  "localstorage_key_literals": 79,
-  "merged_i18n_strings": 741,
+  "localstorage_key_literals": 85,
+  "merged_i18n_strings": 743,
   "merged_search_build_id": "b3cd426ae4",
-  "merged_localstorage_key_literals": 79,
+  "merged_localstorage_key_literals": 85,
   "gap_ids": ["N1", "N2", "N3", "N4", "N5", "N6", "N7", "N8", "N9", "N10", "N11", "N12", "N13", "N14", "N15", "N16", "N17", "N18"]
 }
 ```

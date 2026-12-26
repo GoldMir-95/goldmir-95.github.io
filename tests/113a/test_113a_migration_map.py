@@ -255,8 +255,19 @@ check("허브: 필수 6필드 필터",
 SQL_SNAP = json_block(DOC_TEXT, "<!-- 113A-SQL -->")
 check("문서 <!-- 113A-SQL --> JSON 파싱", isinstance(SQL_SNAP, dict))
 sql_files = sorted(str(p.relative_to(ROOT)) for p in ROOT.rglob("*.sql"))
-check("repo: *.sql 파일 3개(116-A 제안 DDL + 122-A 5종 리포트 — supabase/schema.sql·analytics.sql·analytics_reports_5.sql)",
-      sql_files == ["supabase/analytics.sql", "supabase/analytics_reports_5.sql", "supabase/schema.sql"], "files=%s" % sql_files)
+# 151-A(PR #275) 허용 규칙 + 153-A 통합 고정: 116-A/122-A 정본 3개 유지 + nextjs-app/supabase/·supabase/migrations/ 신규 SQL 허용.
+# 153-A 기준 실제: 정본 3 + nextjs-app/supabase/migrations/001_init_production.sql(149-A) + 003(144-A) + 004(152-A) + 005(151-A) + analytics_daily_ops(151-A).
+# (supabase/migrations/143a_ugc_tips.sql 은 PR #262 가 추가하는 허용 접두사 — 병합 스택에서도 통과)
+core_sql = [f for f in sql_files if f in ("supabase/analytics.sql", "supabase/analytics_reports_5.sql", "supabase/schema.sql")]
+extra_sql = [f for f in sql_files if f not in core_sql]
+extra_sql_allowed = (
+    all(f.startswith("nextjs-app/supabase/") or f.startswith("supabase/migrations/") for f in extra_sql)
+    and "nextjs-app/supabase/analytics_daily_ops.sql" in extra_sql
+    and "nextjs-app/supabase/migrations/005_gamer_identity_cards.sql" in extra_sql
+)
+check("repo: *.sql — 116-A/122-A 정본 3개 유지 + nextjs-app/supabase/·supabase/migrations/ 신규 SQL 허용(153-A 통합 고정)",
+      core_sql == ["supabase/analytics.sql", "supabase/analytics_reports_5.sql", "supabase/schema.sql"]
+      and extra_sql_allowed, "files=%s" % sql_files)
 supa_refs = 0
 for rel in ("scripts", "site", "data"):
     for p in (ROOT / rel).rglob("*"):
@@ -381,9 +392,9 @@ computed_migration = {
     "sitemap_hreflang": None,
     "feed_items": None,
     "localstorage_key_literals": len(ls_keys),
-    "merged_i18n_strings": 741,   # 12-26 릴리스: PR #228 footer.analytics_on/off 2키
+    "merged_i18n_strings": 743,   # 153-A: PR #228 741 + hub.ananta.card/desc 2키(147-A/148-A ANANTA 자동 편입 조건)
     "merged_search_build_id": "b3cd426ae4",
-    "merged_localstorage_key_literals": 79,
+    "merged_localstorage_key_literals": 85,   # 148-A: 12-26 릴리스 nexa-132b.js 6키 추가(79→85)
     "gap_ids": ["N%d" % i for i in range(1, 19)],
 }
 
@@ -436,10 +447,10 @@ check("저장소: 허브 14 · 도구 15(published 15) · 가이드 28 · 게임
       len(hubs) == 14 and len(tp.get("tools") or []) == 15 and computed_migration["tool_pages_published"] == 15
       and len(guides) == 28 and computed_migration["registry_games"] == ["ananta", "palworld-mobile", "dednet", "gta-6"]
       and gd_games == ["silver-palace"])
-check("저장소: i18n 3언어(ko/en/zh-Hant) · 기본 en · 741키(12-26 릴리스: PR #228 +2키)",
+check("저장소: i18n 3언어(ko/en/zh-Hant) · 기본 en · 743키(153-A: PR #228 741 + hub.ananta.card/desc 2키)",
       computed_migration["i18n_languages"] == ["ko", "en", "zh-Hant"]
-      and computed_migration["i18n_default"] == "en" and computed_migration["i18n_strings"] == 741)
-check("저장소: localStorage 키 리터럴 79(결합본, 114-B 갱신)", len(ls_keys) == 79, str(len(ls_keys)))
+      and computed_migration["i18n_default"] == "en" and computed_migration["i18n_strings"] == 743)
+check("저장소: localStorage 키 리터럴 85(148-A 동기화: 132-B nexa-132b.js +6키)", len(ls_keys) == 85, str(len(ls_keys)))
 check("저장소: 네트워크 fetch 는 검색 색인 1개뿐",
       sum(len(re.findall(r"\bfetch\s*\(", p.read_text(encoding="utf-8", errors="ignore")))
           for p in (ROOT / "site/static/js").glob("*.js")) == 1
