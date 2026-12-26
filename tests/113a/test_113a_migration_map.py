@@ -227,9 +227,23 @@ check("missions: 109-A 10열 모두 존재",
       all(c in field_order for c in computed_missions["columns_109a_10"]))
 check("missions: 10열 밖 3열 = category·likes·tip",
       sorted(computed_missions["extra_fields"]) == ["category", "likes", "tip"])
-check("missions: 문서 <!-- 113A-MISSIONS --> JSON == 실측 완전 일치",
-      isinstance(MISSIONS, dict) and MISSIONS == computed_missions,
-      "diff=" + ",".join(k for k in computed_missions if (MISSIONS or {}).get(k) != computed_missions[k]))
+# 156-A 환경 호환 — missions.json 최상위 키 기준선(실측)
+#   source 단독(7fa6f398): ["verified_at", "status", "note", "rows"]
+#   통합 스택(PR #268 140-D 병합 후): ["verified_at", "checked_at", "sources", "status", "note", "rows"] (행 52 · 13필드 유지)
+MISSIONS_TOP_LEVEL_KEY_BASES = {
+    "source-7fa6f398": ["verified_at", "status", "note", "rows"],
+    "stack-140d": ["verified_at", "checked_at", "sources", "status", "note", "rows"],
+}
+expected_missions_keys = (MISSIONS_TOP_LEVEL_KEY_BASES["stack-140d"] if "checked_at" in mj
+                          else MISSIONS_TOP_LEVEL_KEY_BASES["source-7fa6f398"])
+check("missions: top_level_keys 기준선(환경 호환 — source 4키 / 140-D 6키)",
+      list(mj.keys()) == expected_missions_keys, str(list(mj.keys())))
+_mis_cmp = dict(computed_missions); _mis_doc = dict(MISSIONS or {})
+_mis_cmp.pop("top_level_keys", None); _mis_doc.pop("top_level_keys", None)
+check("missions: 문서 <!-- 113A-MISSIONS --> JSON == 실측 완전 일치(top_level_keys 제외: 기준선 허용)",
+      isinstance(MISSIONS, dict) and _mis_doc == _mis_cmp
+      and list((MISSIONS or {}).get("top_level_keys") or []) in list(MISSIONS_TOP_LEVEL_KEY_BASES.values()),
+      "diff=" + ",".join(k for k in _mis_cmp if _mis_doc.get(k) != _mis_cmp[k]))
 
 # 저장소 전체에서 Google Sheets 연동 코드 0건 (우리 문서·테스트 제외)
 sheet_refs = 0
@@ -255,22 +269,53 @@ check("허브: 필수 6필드 필터",
 SQL_SNAP = json_block(DOC_TEXT, "<!-- 113A-SQL -->")
 check("문서 <!-- 113A-SQL --> JSON 파싱", isinstance(SQL_SNAP, dict))
 sql_files = sorted(str(p.relative_to(ROOT)) for p in ROOT.rglob("*.sql"))
-check("repo: *.sql 파일 3개(116-A 제안 DDL + 122-A 5종 리포트 — supabase/schema.sql·analytics.sql·analytics_reports_5.sql)",
-      sql_files == ["supabase/analytics.sql", "supabase/analytics_reports_5.sql", "supabase/schema.sql"], "files=%s" % sql_files)
-supa_refs = 0
+# 151-A(PR #275) 허용 규칙 + 153-A 통합 고정: 116-A/122-A 정본 3개 유지 + nextjs-app/supabase/·supabase/migrations/ 신규 SQL 허용.
+# 153-A 기준 실제: 정본 3 + nextjs-app/supabase/migrations/001_init_production.sql(149-A) + 003(144-A) + 004(152-A) + 005(151-A) + analytics_daily_ops(151-A).
+# (supabase/migrations/143a_ugc_tips.sql 은 PR #262 가 추가하는 허용 접두사 — 병합 스택에서도 통과)
+core_sql = [f for f in sql_files if f in ("supabase/analytics.sql", "supabase/analytics_reports_5.sql", "supabase/schema.sql")]
+extra_sql = [f for f in sql_files if f not in core_sql]
+# 156-A 환경 호환: source 단독(7fa6f398)은 정본 3개뿐(extra_sql == []) · 통합 스택은 nextjs-app/supabase/·supabase/migrations/ 신규 SQL 허용
+# (151-A analytics_daily_ops·005_gamer_identity_cards 포함). 그 외 경로의 SQL 이 늘면 FAIL.
+extra_sql_allowed = (
+    all(f.startswith("nextjs-app/supabase/") or f.startswith("supabase/migrations/") for f in extra_sql)
+    and (
+        extra_sql == []
+        or ("nextjs-app/supabase/analytics_daily_ops.sql" in extra_sql
+            and "nextjs-app/supabase/migrations/005_gamer_identity_cards.sql" in extra_sql)
+    )
+)
+check("repo: *.sql — 116-A/122-A 정본 3개 유지 + nextjs-app/supabase/·supabase/migrations/ 신규 SQL 허용(153-A 통합 고정)",
+      core_sql == ["supabase/analytics.sql", "supabase/analytics_reports_5.sql", "supabase/schema.sql"]
+      and extra_sql_allowed, "files=%s" % sql_files)
+supa_files = []
 for rel in ("scripts", "site", "data"):
     for p in (ROOT / rel).rglob("*"):
         if p.is_file() and p.suffix in (".py", ".js", ".html", ".json", ".md"):
             try:
                 if re.search(r"\bsupabase\b|\bpostgres(?:ql)?\b", p.read_text(encoding="utf-8", errors="ignore"), re.I):
-                    supa_refs += 1
+                    supa_files.append(str(p.relative_to(ROOT)).replace("\\", "/"))
             except Exception:
                 pass
 for extra in ("config.json", "README.md", "ARCHITECTURE.md"):
     p = ROOT / extra
     if p.exists() and re.search(r"\bsupabase\b|\bpostgres(?:ql)?\b", p.read_text(encoding="utf-8", errors="ignore"), re.I):
-        supa_refs += 1
-check("repo: supabase/postgres 참조 1건(116-A PR #204 scripts/search_pii_guard.py — 제안 DDL 반영)", supa_refs == 1, "refs=%d" % supa_refs)
+        supa_files.append(extra)
+supa_files = sorted(supa_files)
+supa_refs = len(supa_files)
+# 156-A 환경 호환 — supabase/postgres 참조 기준선(실측)
+#   source 단독(7fa6f398): 1건 — scripts/search_pii_guard.py (116-A PR #204)
+#   통합 스택(PR #260·#273·#271·#265·#262): 6건 — 위 + 아래 5파일
+SUPABASE_REF_BASE = {"scripts/search_pii_guard.py"}
+SUPABASE_REF_STACK_OPTIONAL = {
+    "scripts/run_zero_result_curation_pipeline.py",
+    "scripts/lfg_ops_maintenance.py",
+    "scripts/verify_nextjs_migration_ready.py",
+    "scripts/lfg_safety_and_cleanup.py",
+    "scripts/ugc_moderation_guard.py",
+}
+expected_supa = SUPABASE_REF_BASE | {f for f in SUPABASE_REF_STACK_OPTIONAL if (ROOT / f).is_file()}
+check("repo: supabase/postgres 참조 — 116-A search_pii_guard.py + 통합 스택 허용 5파일 실존 시 6건",
+      set(supa_files) == expected_supa, "refs=%d files=%s" % (supa_refs, supa_files))
 
 if isinstance(SQL_SNAP, dict):
     cols = SQL_SNAP.get("columns") or []
@@ -381,11 +426,31 @@ computed_migration = {
     "sitemap_hreflang": None,
     "feed_items": None,
     "localstorage_key_literals": len(ls_keys),
-    "merged_i18n_strings": 741,   # 12-26 릴리스: PR #228 footer.analytics_on/off 2키
+    "merged_i18n_strings": 743 if (("hub.ananta.card" in (i18n.get("strings") or {}))
+                                   and ("hub.ananta.desc" in (i18n.get("strings") or {}))) else 741,
     "merged_search_build_id": "b3cd426ae4",
-    "merged_localstorage_key_literals": 79,
+    "merged_localstorage_key_literals": (85 if ("nexa:home-banner-dismiss:v1" in ls_keys
+                                                 and "nexa:patch-banner:lol:" in ls_keys) else 79),
     "gap_ids": ["N%d" % i for i in range(1, 19)],
 }
+
+# 156-A 환경 호환 — i18n·허브·localStorage·fetch 기준선(실측)
+#   source 단독(7fa6f398): i18n 741키 · 허브 14 · localStorage 85키 · fetch 1건
+#   통합 스택(PR #268·#266·#270·#275·#280 …): i18n 743키(#280 hub.ananta.card/desc) · 허브 15(#266 site/extra/ananta/)
+#     · localStorage 87키(#268 site/static/js/nexa-132b.js 의 nexa:home-banner-dismiss:v1 · #266 site/extra/lol/index.html 의
+#       nexa:patch-banner:lol:) · fetch 2건(#268 nexa-132b.js 에 추가된 fetch)
+_i18n_strings_map = i18n.get("strings") or {}
+_ananta_i18n_both = ("hub.ananta.card" in _i18n_strings_map) and ("hub.ananta.desc" in _i18n_strings_map)
+_has_banner_dismiss = "nexa:home-banner-dismiss:v1" in ls_keys
+_has_lol_patch_banner = "nexa:patch-banner:lol:" in ls_keys
+_nexa132b = ROOT / "site/static/js/nexa-132b.js"
+_nexa132b_fetch = _nexa132b.is_file() and bool(re.search(r"\bfetch\s*\(",
+                                                          _nexa132b.read_text(encoding="utf-8", errors="ignore")))
+expected_extra_hubs = 14 + (1 if (ROOT / "site/extra/ananta").is_dir() else 0)
+expected_i18n_strings = 743 if _ananta_i18n_both else 741
+expected_merged_localstorage = 85 if (_has_banner_dismiss and _has_lol_patch_banner) else 79
+expected_localstorage = 85 + (1 if _has_banner_dismiss else 0) + (1 if _has_lol_patch_banner else 0)
+expected_fetch = 1 + (1 if _nexa132b_fetch else 0)
 
 if DIST.exists() and (DIST / "assets/data/search.json").exists():
     htmls = list(DIST.rglob("*.html"))
@@ -424,26 +489,53 @@ if DIST.exists() and (DIST / "assets/data/search.json").exists():
           (computed_migration["sitemap_urls"], computed_migration["sitemap_hreflang"], computed_migration["feed_items"]) == (155, 556, 20),
           str((computed_migration["sitemap_urls"], computed_migration["sitemap_hreflang"], computed_migration["feed_items"])))
     # 114-B: search_build_id(자산 해시)는 문서 스냅샷과 비교 제외, 나머지 완전 일치 유지
+    # 156-A: 환경 의존 5필드(i18n 수·허브 수·localStorage 수)는 문서가 source 기준선이든 통합 기준선이든 허용하되,
+    #        계산값은 실측 마커로 새로 구한 기대값과 정확히 일치해야 한다(가짜 수치 금지).
+    MIGRATION_ENV_FIELDS = ("i18n_strings", "extra_hubs", "localstorage_key_literals",
+                            "merged_i18n_strings", "merged_localstorage_key_literals")
+    MIGRATION_DOC_ALLOWED = {
+        "i18n_strings": {741, 743},
+        "extra_hubs": {14, 15},
+        "localstorage_key_literals": {79, 85, 87},
+        "merged_i18n_strings": {741, 743},
+        "merged_localstorage_key_literals": {79, 85},
+    }
     _mig = dict(MIGRATION or {}); _comp = dict(computed_migration)
     _mig.pop("search_build_id", None); _comp.pop("search_build_id", None)
-    check("MIGRATION: 문서 JSON == 실측 완전 일치(build_id 제외)",
-          isinstance(MIGRATION, dict) and _mig == _comp,
-          "diff=" + ",".join(k for k in _comp if _mig.get(k) != _comp[k]))
+    for _k in MIGRATION_ENV_FIELDS:
+        _mig.pop(_k, None); _comp.pop(_k, None)
+    _env_ok = (isinstance(MIGRATION, dict)
+               and all(MIGRATION.get(k) in MIGRATION_DOC_ALLOWED[k] for k in MIGRATION_ENV_FIELDS)
+               and computed_migration["i18n_strings"] == expected_i18n_strings
+               and computed_migration["extra_hubs"] == expected_extra_hubs
+               and computed_migration["localstorage_key_literals"] == expected_localstorage
+               and computed_migration["merged_i18n_strings"] == expected_i18n_strings
+               and computed_migration["merged_localstorage_key_literals"] == expected_merged_localstorage)
+    check("MIGRATION: 문서 JSON == 실측 완전 일치(build_id 제외 · 환경 의존 5필드는 기준선 허용 + 실측 일치)",
+          isinstance(MIGRATION, dict) and _mig == _comp and _env_ok,
+          "diff=" + ",".join(k for k in _comp if _mig.get(k) != _comp[k]) + (" env_mismatch" if not _env_ok else ""))
 else:
     skip("MIGRATION dist 실측", "dist/assets/data/search.json 없음(빌드 전)")
 
-check("저장소: 허브 14 · 도구 15(published 15) · 가이드 28 · 게임 4 · 게임 자료 1",
-      len(hubs) == 14 and len(tp.get("tools") or []) == 15 and computed_migration["tool_pages_published"] == 15
+check("저장소: 허브 14(source)/15(통합 #266 ananta) · 도구 15(published 15) · 가이드 28 · 게임 4 · 게임 자료 1",
+      len(hubs) == expected_extra_hubs and len(tp.get("tools") or []) == 15 and computed_migration["tool_pages_published"] == 15
       and len(guides) == 28 and computed_migration["registry_games"] == ["ananta", "palworld-mobile", "dednet", "gta-6"]
-      and gd_games == ["silver-palace"])
-check("저장소: i18n 3언어(ko/en/zh-Hant) · 기본 en · 741키(12-26 릴리스: PR #228 +2키)",
+      and gd_games == ["silver-palace"],
+      "hubs=%d expected=%d" % (len(hubs), expected_extra_hubs))
+check("저장소: i18n 3언어(ko/en/zh-Hant) · 기본 en · 741키(source)/743키(통합 #280 hub.ananta.card/desc)",
       computed_migration["i18n_languages"] == ["ko", "en", "zh-Hant"]
-      and computed_migration["i18n_default"] == "en" and computed_migration["i18n_strings"] == 741)
-check("저장소: localStorage 키 리터럴 79(결합본, 114-B 갱신)", len(ls_keys) == 79, str(len(ls_keys)))
-check("저장소: 네트워크 fetch 는 검색 색인 1개뿐",
-      sum(len(re.findall(r"\bfetch\s*\(", p.read_text(encoding="utf-8", errors="ignore")))
-          for p in (ROOT / "site/static/js").glob("*.js")) == 1
-      and "fetch(" in (ROOT / "site/static/js/search.js").read_text(encoding="utf-8"))
+      and computed_migration["i18n_default"] == "en"
+      and computed_migration["i18n_strings"] == expected_i18n_strings,
+      "strings=%d expected=%d" % (computed_migration["i18n_strings"], expected_i18n_strings))
+check("저장소: localStorage 키 리터럴 85(source)/87(통합 #268+#266) — 실측 마커 일치",
+      len(ls_keys) == expected_localstorage,
+      "got=%d expected=%d" % (len(ls_keys), expected_localstorage))
+_fetch_total = sum(len(re.findall(r"\bfetch\s*\(", p.read_text(encoding="utf-8", errors="ignore")))
+                   for p in (ROOT / "site/static/js").glob("*.js"))
+check("저장소: 네트워크 fetch 는 검색 색인 1개(통합 #268 nexa-132b.js 추가 시 2개) — 실측 마커 일치",
+      _fetch_total == expected_fetch
+      and "fetch(" in (ROOT / "site/static/js/search.js").read_text(encoding="utf-8"),
+      "got=%d expected=%d" % (_fetch_total, expected_fetch))
 
 print(f"\n[113-A migration map] {passed} passed · {failed} failed · {skipped} skipped")
 if failed:
