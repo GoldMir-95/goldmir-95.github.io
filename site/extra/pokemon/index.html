@@ -595,7 +595,8 @@
   .tt.hit4{outline:2px solid rgba(255,84,112,.75);outline-offset:-2px}
   .tt.hit4 .mul{font-size:18px}
   .pk-gift{margin-bottom:12px}
-  .pk-gift-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 14px}
+  .pk-gift-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 14px;min-height:56px}
+  @media (max-width:720px){.pk-gift-row{min-height:112px}}
   .pk-gift-code{font-family:var(--mono,monospace);font-size:16px;font-weight:900;letter-spacing:.04em}
   .pk-gift-dday{padding:3px 9px;border-radius:999px;background:rgba(255,84,112,.16);color:#ff8fa3;font-size:12px;font-weight:900;white-space:nowrap}
   html[data-theme="light"] .pk-gift-dday{color:#9f1239}
@@ -709,7 +710,7 @@
         <button type="button" data-sub-key="trend" aria-pressed="false" onclick="setSub102b('view-rank','trend')">커뮤니티 · 변동</button>
       </div>
 
-      <div class="card pk-gift" id="pk-gift" data-component="PokemonGiftCountdown" hidden>
+      <div class="card pk-gift" id="pk-gift" data-component="PokemonGiftCountdown">
         <div class="card-head"><h2>활성 선물 마감</h2><span class="hint">포켓몬 챔피언스 코드만 표시</span></div>
         <div class="pk-gift-row" id="pk-gift-row"></div>
       </div>
