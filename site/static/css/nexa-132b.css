@@ -59,3 +59,21 @@ body[data-game="ananta"] .hero-sub,body[data-game="ananta"] .card-note{display:-
   .guide-toc a{display:inline-flex;align-items:center;min-height:44px;padding:4px 12px;border:1px solid var(--nx-border-solid,#dde3ec);border-radius:999px;white-space:nowrap}
 }
 .guide-tools .guide-tool-links a{display:inline-flex;align-items:center;min-height:44px}
+
+/* 134-B 토큰 통일 델타: 홈 고정바·제목을 --nx-* 로 (라이트에서도 검은 박스 없음) */
+html[data-theme="light"] .nh-pinned-link{background:var(--nx-surface);border-color:var(--nx-border-solid);color:var(--nx-text)}
+html[data-theme="light"] .nh-pinned-link:hover,html[data-theme="light"] .nh-pinned-link:focus-visible{border-color:var(--nx-border-strong-solid)}
+html[data-theme="light"] .nh-pinned-remove{color:var(--nx-muted)}
+html[data-theme="light"] .nh-pinned-remove:hover{color:var(--nx-text)}
+html[data-theme="light"] .nh-h1{color:var(--nx-text)}
+html[data-theme="light"] .nh-cover-fallback{background:var(--nx-surface-3)}
+/* 134-B 모바일 44px·압축 마감: 실버·LoL·리딤·도구 공통 칩/요약 */
+html[data-nxs-game="silver-palace"] .chip,html[data-nxs-game="lol"] .chip{min-height:44px}
+html[data-nxs-game="codes"] .dead-group summary{min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer}
+.tc input,.tc select{min-height:44px}
+@media (max-width:620px){
+  .nh-pinned-list{gap:6px}.nh-pinned-item{max-width:152px}
+  html[data-nxs-game="codes"] .co-list{gap:8px}
+}
+/* 137-B 게이트: 검증 통과 전 진입 UI 비노출 (설계: docs/133-137b-tone-loop.md) */
+[data-community-gate][hidden]{display:none!important}

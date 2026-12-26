@@ -957,6 +957,28 @@
     .tft-ctl-meta small{display:none}
     html[data-nxs-game="tft"] .tft-controlbar .deck-search{flex:1 1 150px}
   }
+
+  /* 133-B: 라이트 모드 테이블·필터·아코디언 라이트 팔레트 (검은 박스 제거, 본문 대비 AA) */
+  html[data-theme="light"][data-nxs-game="tft"] .nx-card.tft-tablecard{
+    --panel:#ffffff;--panel-2:#f8f6fd;--panel-3:#efeaf9;--line:rgba(60,40,100,.16);--line-2:rgba(60,40,100,.34);
+    --text:#14101f;--text-2:#453d59;--text-3:#59506e;--gold:#7a5a1a;--gold-2:#5f4512;--gold-soft:rgba(138,101,32,.12);
+    --vio:#5b2fc4;--vio-soft:rgba(91,47,196,.10);--cyan:#0a6b5c;--cyan-soft:rgba(10,107,92,.10);
+    --red:#a92c24;--red-soft:rgba(169,44,36,.10);
+    background:#ffffff;color:var(--text)}
+  html[data-theme="light"][data-nxs-game="tft"] .tft-controlbar,
+  html[data-theme="light"][data-nxs-game="tft"] .tft-tablecard .deck-head{background:#f8f6fd}
+  html[data-theme="light"][data-nxs-game="tft"] .deck-panel{background:#fbfafd}
+  html[data-theme="light"][data-nxs-game="tft"] .tft-tablecard .deck:nth-child(even){background:rgba(60,40,100,.035)}
+  html[data-theme="light"][data-nxs-game="tft"] .tft-tablecard .deck:hover{background:var(--vio-soft)}
+  /* 133-B: 서브탭 컴팩트 세그먼트 + 활성 명확 (44px 유지) */
+  html[data-nxs-game="tft"] .tft-subtabs{display:inline-flex;max-width:100%;gap:2px;padding:3px;border-radius:999px}
+  html[data-nxs-game="tft"] .tft-subtabs button{flex:0 1 auto;padding:6px 16px;border-radius:999px}
+  html[data-nxs-game="tft"] .tft-subtabs button[aria-pressed="true"]{
+    background:var(--vio);color:#ffffff;border-color:var(--vio);font-weight:900;box-shadow:none}
+  html[data-theme="light"][data-nxs-game="tft"] .tft-subtabs button[aria-pressed="true"]{background:#5b2fc4;color:#ffffff}
+  /* 133-B: 시너지 텍스트 배지 (최대 3개 +N) */
+  .dk-syn{flex-wrap:wrap}
+  .dk-syn i{width:auto;height:auto;min-height:20px;padding:2px 8px;border-radius:999px;white-space:nowrap}
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -992,7 +1014,6 @@
       <button type="button" class="nx-tab" role="tab" id="tab-aug" aria-selected="false" aria-controls="view-aug" onclick="setTab('aug')">증강 · 팁 <small>증강 19.1 기준</small></button>
       <button type="button" class="nx-tab" role="tab" id="tab-guide" aria-selected="false" aria-controls="view-guide" onclick="setTab('guide')">초보 가이드 <small>시작 순서·팁</small></button>
     </div>
-    <span class="nx-tabbar-meta is-text mono">KR · 2026-12-26 확인</span>
   </div>
 </div>
 
@@ -1019,8 +1040,6 @@
            상단 nx-tabbar 하나만 남기고, 티어표가 먼저 보이도록 보조 도구 3개는 표 아래로 옮겼습니다. -->
       <div class="nx-card b073-anchor tft-tablecard" id="b073-anchor-decks">
         <div class="tft-controlbar" role="group" aria-label="덱 필터와 정렬">
-          <span class="tft-patch-badge">19.2</span>
-          <span class="tft-ctl-meta"><b>메타 덱 티어표</b><small>2026-12-26 확인 · 표본 4,272,632 보드</small></span>
           <label class="deck-search"><span aria-hidden="true">⌕</span><input id="deck-q" type="search" placeholder="덱 · 캐리 · 유닛 (초성 ㅇㅅ)" aria-label="덱 검색 (초성 가능)" autocomplete="off" oninput="setDeckQ(this.value)"></label>
           <label class="deck-sort"><span>정렬</span><select id="deck-sort" onchange="setDeckSort(this.value)" aria-label="덱 정렬 기준">
             <option value="tier">티어순</option><option value="avg">평균 등수순</option>
@@ -4278,8 +4297,8 @@
       }).join('') + (d.units.length > shown.length
         ? '<span class="dk-more" title="' + esc(d.units.slice(shown.length).map(function (u) { return u.n; }).join(', ')) + '">+' + (d.units.length - shown.length) + '</span>' : '');
       var syn = '<span class="dk-syn" role="img" aria-label="시너지 ' + esc(d.traits.join(', ')) + '" title="' + esc(d.traits.join(' · ')) + '">'
-        + d.traits.slice(0, 4).map(function (t) { return '<i aria-hidden="true">' + esc(t.charAt(0)) + '</i>'; }).join('')
-        + (d.traits.length > 4 ? '<i class="dk-syn-more" aria-hidden="true">+' + (d.traits.length - 4) + '</i>' : '')
+        + d.traits.slice(0, 3).map(function (t) { return '<i aria-hidden="true">' + esc(t) + '</i>'; }).join('')
+        + (d.traits.length > 3 ? '<i class="dk-syn-more" aria-hidden="true">+' + (d.traits.length - 3) + '</i>' : '')
         + '</span>';
       /* 캐리 아이템 정확히 3슬롯 — 부족하면 빈 슬롯, 중복 장착도 슬롯 그대로 */
       var carryItems = deckKeyItems(d);

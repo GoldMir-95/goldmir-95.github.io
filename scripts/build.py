@@ -1783,7 +1783,7 @@ class Site:
     def lang_switch_wrap(self, url_by_lang: dict[str, str], lang: str) -> str:
         """공통 언어 전환기 전체 마크업 — base.html 과 site/extra/ 독립 허브가 같은 것을 씁니다."""
         label = esc(self.P.get("label.language", lang))
-        return (f'<div class="nx-lang" data-nx-lang role="group" aria-label="{label}">'
+        return (f'<div class="nx-lang" data-nx-lang data-component="HeaderSwitcher" role="group" aria-label="{label}">'
                 f'{self.lang_switch(url_by_lang, lang)}</div>')
 
     def extra_lang_urls(self, slug: str, lang: str) -> dict[str, str]:
@@ -2821,7 +2821,7 @@ class Site:
   <a href="#tools">{esc(self.P.get('hub.home.tools_title', lang))}</a>
   <a href="#guides">{esc(self.P.get('hub.home.guides_title', lang))}</a>
 </nav>
-<section class="nh-sec nh-pinned" id="my-games" data-pinned-section data-label-remove-aria="{esc(self.P.get('hub.fav.remove_label', lang))}" hidden>
+<section class="nh-sec nh-pinned" id="my-games" data-component="PinnedGamesBar" data-pinned-section data-label-remove-aria="{esc(self.P.get('hub.fav.remove_label', lang))}" hidden>
   <div class="nh-wrap">
     <div class="nh-sec-head">
       <h2>{esc(self.P.get('hub.home.pinned_title', lang))}</h2>
