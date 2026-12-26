@@ -34,8 +34,11 @@
     diff: 'all', badge: 'all', minRate: 0, ver: embeddedData.version || null,
     champs: (embeddedData.champions || []).slice(),
     ratesPatch: embeddedData.ratesPatch || null, checkedAt: embeddedData.checkedAt || null,
-    runes: null, detailId: null, live: false
+    runes: null, detailId: null, live: false, favOnly: false,
+    favs: [], recent: []
   };
+  try { state.favs = JSON.parse(localStorage.getItem('nexa:lol-favs') || '[]'); } catch (e) {}
+  try { state.recent = JSON.parse(localStorage.getItem('nexa:lol-recent') || '[]'); } catch (e) {}
   var embedded = null;
   try { embedded = JSON.parse(document.getElementById('lol-data').textContent); } catch (e) { embedded = { champs: [], solo: [], version: '' }; }
   var detailById = {}, measuredById = {}, editById = {};
@@ -48,6 +51,13 @@
   var TOP_META = window.__NEXA_LOL_SOLO_TOP_META__ || {};
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var CHO = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+  function choseong(str) {
+    return String(str || '').split('').map(function (ch) {
+      var code = ch.charCodeAt(0) - 0xAC00;
+      return code >= 0 && code < 11172 ? CHO[Math.floor(code / 588)] : ch;
+    }).join('');
+  }
   function pct(v) { return v == null || isNaN(v) ? '0.0%' : (Math.round(v * 10) / 10).toFixed(1) + '%'; }
   function champIcon(id) { return 'https://ddragon.leagueoflegends.com/cdn/' + (state.ver || embedded.version) + '/img/champion/' + id + '.png'; }
   function rateOf(c, posKey) {
@@ -109,9 +119,7 @@
     return d <= 4 ? 'easy' : d <= 7 ? 'mid' : 'hard';
   }
   var SORTS = [
-    ['rate', '플레이 비율순'], ['name', '이름순'], ['attack', '공격순'], ['defense', '방어순'],
-    ['magic', '마법순'], ['difficulty', '난이도순'], ['hp', '체력순'], ['ad', '공격력순'],
-    ['range', '사거리순'], ['speed', '이동속도순'], ['armor', '방어력순']
+    ['rate', '플레이 비율순'], ['name', '이름순'], ['difficulty', '난이도순'], ['range', '사거리순']
   ];
   function sortVal(c) {
     switch (state.sort) {
@@ -139,9 +147,11 @@
       if (state.badge === 'edit' && !editById[c.id]) return false;
       if (state.badge.indexOf('tier-') === 0 && !(editById[c.id] && editById[c.id].tier === state.badge.slice(5))) return false;
       if (state.minRate > 0 && sortRate(c) < state.minRate) return false;
+      if (state.favOnly && state.favs.indexOf(c.id) < 0) return false;
       if (state.q) {
-        var q = state.q.toLowerCase();
-        if ((c.name + ' ' + c.id + ' ' + (c.title || '')).toLowerCase().indexOf(q) < 0) return false;
+        var q = state.q.toLowerCase().replace(/\s/g, '');
+        var hay = (c.name + c.id + (c.title || '')).toLowerCase().replace(/\s/g, '');
+        if (hay.indexOf(q) < 0 && choseong(c.name).indexOf(q) < 0) return false;
       }
       return true;
     });
@@ -194,6 +204,30 @@
       }).join('') + '</div>';
     }
     h += '</div>';
+    if (info && state.runes) {
+      var secPath = state.runes.filter(function (x) { return x.name === r.sec; })[0];
+      var slotRow = function (path, label) {
+        return '<div class="lsx-rune-page"><span>' + esc(label) + '</span>' + path.slots.slice(1).map(function (slot) {
+          return '<span class="lsx-rune-slot">' + slot.runes.map(function (rn) {
+            return '<span class="lsx-rune-chip" title="' + esc(rn.name) + '"><img src="https://ddragon.leagueoflegends.com/cdn/img/' + esc(rn.icon) + '" alt="" width="20" height="20" loading="lazy">' + esc(rn.name) + '</span>';
+          }).join('') + '</span>';
+        }).join('') + '</div>';
+      };
+      h += '<h4>룬 페이지 전체 <span class="lsx-badge">핵심 룬만 편집 추천 · 나머지는 선택지</span></h4>'
+        + slotRow(info.path, info.path.name + ' 하위 룬')
+        + (secPath ? slotRow(secPath, secPath.name + ' 보조 룬') : '');
+    }
+    var mp0 = mainPos(c);
+    var SPELL = { top: '점멸 · 순간이동', jungle: '점멸 · 강타', mid: '점멸 · 점화', adc: '점멸 · 회복', support: '점멸 · 탈진' };
+    if (mp0) h += '<p><b>추천 스펠</b> ' + esc(SPELL[mp0.key] || '점멸') + ' <span class="lsx-badge">' + esc(mp0.label) + ' 편집 추천</span></p>';
+    if (mp0) {
+      var foes = state.champs.filter(function (x) { return x.id !== c.id && (rateOf(x, mp0.key) || 0) >= MIN_RATE; })
+        .sort(function (a, b) { return (rateOf(b, mp0.key) || 0) - (rateOf(a, mp0.key) || 0); }).slice(0, 5);
+      if (foes.length) h += '<h4>' + esc(mp0.label) + '에서 자주 만나는 상대 <span class="lsx-badge">플레이 비율 기준 · 승률 아님</span></h4>'
+        + '<div class="lsx-foes">' + foes.map(function (f) {
+          return '<button type="button" class="lsx-foe" data-lsx-foe="' + esc(f.id) + '"><img src="' + champIcon(f.id) + '" alt="" width="30" height="30" loading="lazy"><b>' + esc(f.name) + '</b><small>' + pct(rateOf(f, mp0.key) || 0) + '</small></button>';
+        }).join('') + '</div>';
+    }
     var counter = (editById[c.id] && editById[c.id].counter) || (TOP_META[c.id] && TOP_META[c.id].counter);
     var tip = (editById[c.id] && editById[c.id].tip) || (TOP_META[c.id] && TOP_META[c.id].tip);
     if (counter) h += '<p><b>주의할 상대</b> ' + esc(counter) + '</p>';
@@ -252,11 +286,15 @@
       + '<div class="lsx-pos" role="group" aria-label="포지션">' + POS.map(function (p) {
         return '<button type="button" class="lsx-chip" data-lsx-pos="' + p.key + '" aria-pressed="' + (state.pos === p.key) + '">' + p.label + '<small>' + counts[p.key] + '</small></button>';
       }).join('') + '</div>'
+      + (state.recent.length ? '<div class="lsx-recent"><span>최근 본 챔피언</span>' + state.recent.map(function (id) {
+          var rc = state.champs.filter(function (x) { return x.id === id; })[0];
+          return rc ? '<button type="button" class="lsx-foe" data-lsx-foe="' + esc(rc.id) + '"><img src="' + champIcon(rc.id) + '" alt="" width="24" height="24" loading="lazy"><b>' + esc(rc.name) + '</b></button>' : '';
+        }).join('') + '</div>' : '')
       + '<div class="lsx-tools"><label class="lsx-search"><span aria-hidden="true">⌕</span>'
-      + '<input id="lsx-q" type="search" placeholder="챔피언 검색 (이름 · 영문)" value="' + esc(state.q) + '" aria-label="챔피언 검색" autocomplete="off"></label>'
+      + '<input id="lsx-q" type="search" placeholder="챔피언 검색 (이름 · 초성 · 영문)" value="' + esc(state.q) + '" aria-label="챔피언 검색" autocomplete="off"></label>'
       + '<div class="lsx-sorts" role="group" aria-label="정렬">' + SORTS.map(function (s) {
         return '<button type="button" class="lsx-chip is-sm" data-lsx-sort="' + s[0] + '" aria-pressed="' + (state.sort === s[0]) + '">' + s[1] + '</button>';
-      }).join('') + '</div><span class="lsx-count" role="status">' + list.length + '명</span></div>'
+      }).join('') + '</div><button type="button" class="lsx-chip is-sm" data-lsx-favonly aria-pressed="' + state.favOnly + '">★ 즐겨찾기</button><span class="lsx-count" role="status">' + list.length + '명</span></div>'
       + '<details class="lsx-filters-wrap"' + ((state.role!=='all'||state.range!=='all'||state.resource!=='all'||state.diff!=='all'||state.badge!=='all'||state.minRate>0) ? ' open' : '') + '><summary>상세 필터</summary><div class="lsx-filters">'
       + filterGroup('역할', 'role', [['all', '전체'], ['Marksman', '원딜'], ['Mage', '메이지'], ['Assassin', '암살자'], ['Fighter', '전사'], ['Tank', '탱커'], ['Support', '서포터']], state.role)
       + filterGroup('사거리', 'range', [['all', '전체'], ['ranged', '원거리'], ['melee', '근접']], state.range)
@@ -267,7 +305,7 @@
       + '<button type="button" class="lsx-chip is-sm lsx-reset" data-lsx-reset>필터 초기화</button></div></details>'
       + '<div class="lsx-wrap"><table class="lsx-table"><thead><tr><th>#</th><th>챔피언</th><th>주 포지션</th><th>'
       + (state.pos === 'all' ? '주 포지션 플레이 비율' : POS.filter(function (p) { return p.key === state.pos; })[0].label + ' 플레이 비율')
-      + '</th><th>공격</th><th>방어</th><th>마법</th><th>난이도</th><th>사거리</th><th>추천 핵심 룬</th></tr></thead><tbody>';
+      + '</th><th>추천 핵심 룬</th><th aria-label="즐겨찾기"></th></tr></thead><tbody>';
     list.forEach(function (c, i) {
       var badge = badgeOf(c), r = runeOf(c), info = runeInfo(r.key), mp = mainPos(c);
       var sub = (c.tags || []).map(function (x) { return ROLE_KO[x] || x; }).join(' · ');
@@ -277,19 +315,19 @@
         + (badge ? ' <span class="lsx-tier ' + badge.cls + '">' + esc(badge.label) + '</span>' : '')
         + '<small>' + esc(sub) + '</small></span></td>'
         + '<td>' + (mp ? esc(mp.label) : '분류 없음') + '</td>'
-        + '<td>' + pct(sortRate(c)) + '</td>'
-        + '<td>' + (infoOf(c, 'attack') == null ? '—' : infoOf(c, 'attack')) + '</td>'
-        + '<td>' + (infoOf(c, 'defense') == null ? '—' : infoOf(c, 'defense')) + '</td>'
-        + '<td>' + (infoOf(c, 'magic') == null ? '—' : infoOf(c, 'magic')) + '</td>'
-        + '<td>' + (infoOf(c, 'difficulty') == null ? '—' : infoOf(c, 'difficulty')) + '</td>'
-        + '<td>' + (statOf(c, 'attackrange') == null ? '—' : statOf(c, 'attackrange')) + '</td>'
-        + '<td class="lsx-rune-cell">' + (info ? '<img src="https://ddragon.leagueoflegends.com/cdn/img/' + esc(info.rune.icon) + '" alt="" width="24" height="24" loading="lazy">' : '') + esc(r.key) + '</td></tr>';
-      if (state.detailId === c.id) h += '<tr class="lsx-detail-row"><td colspan="10">' + detailHtml(c) + '</td></tr>';
+        + '<td class="lsx-rate"><span class="lsx-rate-bar"><i style="width:' + Math.min(100, sortRate(c) * 10) + '%"></i></span>' + pct(sortRate(c)) + '</td>'
+        + '<td class="lsx-rune-cell">' + (info ? '<img src="https://ddragon.leagueoflegends.com/cdn/img/' + esc(info.rune.icon) + '" alt="" width="24" height="24" loading="lazy">' : '') + esc(r.key) + '</td>'
+        + '<td><button type="button" class="lsx-star' + (state.favs.indexOf(c.id) >= 0 ? ' is-on' : '') + '" data-lsx-star="' + esc(c.id) + '" aria-label="' + esc(c.name) + ' 즐겨찾기" aria-pressed="' + (state.favs.indexOf(c.id) >= 0) + '">★</button></td></tr>';
+      if (state.detailId === c.id) h += '<tr class="lsx-detail-row"><td colspan="6">' + detailHtml(c) + '</td></tr>';
     });
     h += '</tbody></table></div>';
     if (!list.length) h += '<p class="lsx-empty">조건에 맞는 챔피언이 없어요.</p>';
     root.innerHTML = h;
     bind(root);
+  }
+  function remember(id) {
+    state.recent = [id].concat(state.recent.filter(function (x) { return x !== id; })).slice(0, 6);
+    try { localStorage.setItem('nexa:lol-recent', JSON.stringify(state.recent)); } catch (e) {}
   }
   function bind(root) {
     root.querySelectorAll('[data-lsx-pos]').forEach(function (b) {
@@ -315,8 +353,31 @@
       state.q = q.value; var pos = q.selectionStart; render();
       var nq = document.getElementById('lsx-q'); if (nq) { nq.focus(); try { nq.setSelectionRange(pos, pos); } catch (e) {} }
     });
+    var favBtn = root.querySelector('[data-lsx-favonly]');
+    if (favBtn) favBtn.addEventListener('click', function () { state.favOnly = !state.favOnly; state.detailId = null; render(); });
+    root.querySelectorAll('[data-lsx-star]').forEach(function (b) {
+      b.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var id = b.getAttribute('data-lsx-star'), i = state.favs.indexOf(id);
+        if (i >= 0) state.favs.splice(i, 1); else state.favs.push(id);
+        try { localStorage.setItem('nexa:lol-favs', JSON.stringify(state.favs)); } catch (err) {}
+        render();
+      });
+    });
+    root.querySelectorAll('[data-lsx-foe]').forEach(function (b) {
+      b.addEventListener('click', function (e) {
+        e.stopPropagation();
+        state.detailId = b.getAttribute('data-lsx-foe');
+        state.q = ''; state.favOnly = false;
+        var mp = mainPos(state.champs.filter(function (x) { return x.id === state.detailId; })[0] || {});
+        if (mp) state.pos = mp.key;
+        remember(state.detailId); render();
+        var row = root.querySelector('[data-lsx-row="' + state.detailId + '"]');
+        if (row) row.scrollIntoView({ block: 'center' });
+      });
+    });
     root.querySelectorAll('[data-lsx-row]').forEach(function (row) {
-      function open() { var id = row.getAttribute('data-lsx-row'); state.detailId = state.detailId === id ? null : id; render(); }
+      function open() { var id = row.getAttribute('data-lsx-row'); state.detailId = state.detailId === id ? null : id; if (state.detailId) remember(id); render(); }
       row.addEventListener('click', open);
       row.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
     });

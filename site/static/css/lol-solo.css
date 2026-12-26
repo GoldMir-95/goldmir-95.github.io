@@ -83,3 +83,21 @@
 .lsx-filters-wrap{margin:0 0 10px}
 .lsx-filters-wrap>summary{cursor:pointer;font-size:12.5px;font-weight:800;color:var(--text-2,#4b5563);padding:6px 2px;min-height:32px}
 .lsx-filters-wrap .lsx-filters{margin:4px 0 0}
+
+/* 핵심 먼저: 간소 표·비율 바·즐겨찾기·최근·자주 만나는 상대·룬 페이지 */
+.lsx-table{min-width:0}
+@media (max-width:760px){.lsx-table{min-width:480px}}
+.lsx-rate{font-weight:800}
+.lsx-rate-bar{display:inline-block;width:56px;height:7px;margin-right:7px;border-radius:999px;background:var(--border,#e5e7eb);overflow:hidden;vertical-align:middle}
+.lsx-rate-bar i{display:block;height:100%;background:var(--teal,#0f766e)}
+.lsx-star{min-width:44px;min-height:44px;border:0;background:none;font-size:18px;color:var(--border,#d1d5db);cursor:pointer}
+.lsx-star.is-on{color:#f59e0b}
+.lsx-recent{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px;font-size:12.5px}
+.lsx-recent>span{font-weight:800;color:var(--text-3,#6b7280)}
+.lsx-foes{display:flex;flex-wrap:wrap;gap:6px}
+.lsx-foe{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:5px 11px 5px 6px;border:1px solid var(--border,#e5e7eb);border-radius:999px;background:var(--surface,#fff);color:inherit;cursor:pointer;font-size:12.5px}
+.lsx-foe img{border-radius:50%}
+.lsx-foe small{color:var(--text-3,#6b7280)}
+.lsx-rune-page{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:12.5px}
+.lsx-rune-page>span:first-child{font-weight:800;color:var(--text-3,#6b7280)}
+.lsx-rune-slot{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border:1px dashed var(--border,#e5e7eb);border-radius:12px}
