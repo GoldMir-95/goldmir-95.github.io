@@ -255,8 +255,8 @@ check("허브: 필수 6필드 필터",
 SQL_SNAP = json_block(DOC_TEXT, "<!-- 113A-SQL -->")
 check("문서 <!-- 113A-SQL --> JSON 파싱", isinstance(SQL_SNAP, dict))
 sql_files = sorted(str(p.relative_to(ROOT)) for p in ROOT.rglob("*.sql"))
-check("repo: *.sql 파일 3개(116-A 제안 DDL + 122-A 5종 리포트 — supabase/schema.sql·analytics.sql·analytics_reports_5.sql)",
-      sql_files == ["supabase/analytics.sql", "supabase/analytics_reports_5.sql", "supabase/schema.sql"], "files=%s" % sql_files)
+check("repo: *.sql 파일 4개(116-A 제안 DDL + 122-A 5종 리포트 — supabase/schema.sql·analytics.sql·analytics_reports_5.sql + 149-A nextjs-app/supabase/migrations/001_init_production.sql)",
+      sql_files == ["nextjs-app/supabase/migrations/001_init_production.sql", "supabase/analytics.sql", "supabase/analytics_reports_5.sql", "supabase/schema.sql"], "files=%s" % sql_files)
 supa_refs = 0
 for rel in ("scripts", "site", "data"):
     for p in (ROOT / rel).rglob("*"):

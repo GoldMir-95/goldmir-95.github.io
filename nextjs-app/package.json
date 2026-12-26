@@ -1,0 +1,28 @@
+{
+  "name": "nexa-next-app",
+  "version": "0.1.0",
+  "private": true,
+  "description": "NEXA 단일 Next.js App Router 앱 — 149-A 백엔드 코어(시트 어댑터·검색·분석·API·SEO 라우트). 운영 미배포 · Draft PR 단계.",
+  "engines": {
+    "node": ">=20.9.0"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.121.0",
+    "google-auth-library": "^11.4.1",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^5.9.3"
+  }
+}
