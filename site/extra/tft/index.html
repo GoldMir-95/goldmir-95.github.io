@@ -824,8 +824,8 @@
   .bcell .dg-cap{position:static;max-width:100%;font-size:11.5px;font-weight:700;line-height:1.25;
                  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-inline:2px}
   .bcell .dg-star{font-size:11.5px;font-weight:800;line-height:1;color:var(--gold-2)}
-  .bcell .dg-items{display:flex;gap:2px;justify-content:center;min-height:14px}
-  .bcell .dg-items .ico{width:14px;height:14px;border-radius:3px}
+  .bcell .dg-items{display:flex;gap:1px;justify-content:center;min-height:13px;max-width:100%}
+  .bcell .dg-items .ico{width:13px;height:13px;border-radius:3px}
   .bcell.is-carry{outline:2px solid var(--gold);outline-offset:-2px;background:var(--gold-soft)}
   .bcell.is-star3{box-shadow:inset 0 0 0 1px var(--gold)}
   /* 코스트 테두리 — 데이터에 cost가 있을 때만 적용(126-A 보강 전엔 미표시, 수치 날조 금지) */
@@ -837,6 +837,7 @@
     .bcell .ico{width:26px;height:26px}
     /* 모바일 협소: 이름 대신 초상화+아이템 슬롯, 이름은 title/아래 유닛 목록에서 확인 */
     .bcell .dg-cap{display:none}
+    .bcell .dg-items .ico{width:11px;height:11px}
     .tchips i{padding-inline:7px}
   }
 
@@ -850,7 +851,7 @@
   html[data-nxs-game="tft"] .tft-slimhead .tft-patch-link{margin-left:auto}
   html[data-nxs-game="tft"] .tft-subtabs{margin-bottom:8px}
   /* 다크 테이블 카드 (라이트 테마에서도 표 영역만 다크 고밀도) */
-  html[data-nxs-game="tft"] .tft-tablecard{
+  html[data-nxs-game="tft"] .nx-card.tft-tablecard{
     --panel:#0e1017;--panel-2:#141722;--panel-3:#1c2030;--line:rgba(180,190,230,.14);--line-2:rgba(180,190,230,.32);
     --text:#eef0f8;--text-2:#b9bdd2;--text-3:#8f94ad;--gold:#c8aa6e;--gold-2:#f0d9a8;--gold-soft:rgba(200,170,110,.16);
     --vio:#b49aff;--vio-soft:rgba(167,139,250,.16);--cyan:#4fd8c2;--cyan-soft:rgba(69,214,192,.14);
@@ -3936,7 +3937,7 @@
     if (!src) return NXS.portrait({ name: name, color: "#b48a4e", emblem: "sword", size: size, cls: "ico " + cls + costCls });
     return '<span class="ico ' + cls + costCls + '" data-l="' + esc(name.charAt(0)) + '">' +
       '<img src="' + src + '" alt="' + esc(name) + '" data-fb="' + esc(name) + '" data-nxs-emblem="sword" width="34" height="34" loading="lazy" decoding="async"' +
-      ' onerror="this.alt=\'\';this.parentNode.classList.add(\'is-broken\')"></span>';
+      ' onerror="this.alt=\'\';if(this.parentNode)this.parentNode.classList.add(\'is-broken\')"></span>';
   }
   // Data Dragon 16.24.1 ko_KR/tft-item.json — exact Korean name matches.
   var itemImages = {
