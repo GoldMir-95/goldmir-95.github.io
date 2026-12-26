@@ -1923,6 +1923,10 @@ class Site:
             "SITE_NAME": esc(self.site_name),
             "OG_IMAGE": f"{self.origin}{self.asset_url(og_image)}",
             "OG_IMAGE_TYPE": "image/jpeg" if og_image.endswith(".jpg") else "image/png",
+            # 143-B: 소셜 카드 미리보기에서 잘리지 않게 og/twitter 전용 길이 상한.
+            "OG_TITLE": esc(title if len(title) <= 60 else title[:59].rstrip() + "…"),
+            "OG_DESC": esc(description if len(description) <= 110
+                           else description[:109].rstrip() + "…"),
             "RSS_URL": self.rss_url(lang),
             "OG_LOCALE": OG_LOCALES.get(lang, "en_US"),
             # 069-A: 다른 언어판 locale 을 alternate 로 알려 공유·검색 미리보기 언어 선택을 돕습니다.

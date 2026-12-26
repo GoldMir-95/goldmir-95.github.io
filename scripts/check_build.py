@@ -1902,7 +1902,9 @@ def check_tool_pages(site: "builder.Site") -> None:
             "canonical": f'<link rel="canonical" href="{canonical}">',
             "og:url": f'<meta property="og:url" content="{canonical}">',
             "description": '<meta name="description" content="',
-            "og:title": f'<meta property="og:title" content="{html_lib.escape(title)}">',
+            # 143-B: og:title 은 소셜 카드용 60자 상한 절단본과 대조합니다.
+            "og:title": '<meta property="og:title" content="'
+                        + html_lib.escape(title if len(title) <= 60 else title[:59].rstrip() + "…") + '">',
             "og:image": '<meta property="og:image" content="' + ORIGIN + "/",
             "og:image:alt": '<meta property="og:image:alt" content="',
             "twitter:image": '<meta name="twitter:image" content="' + ORIGIN + "/",
