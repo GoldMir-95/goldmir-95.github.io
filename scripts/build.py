@@ -72,6 +72,52 @@ SITE = ROOT / "site"
 DIST = ROOT / "dist"
 EXTRA_DIR = SITE / "extra"
 
+# 140-A: 생성 데이터 정적 노출 — 홈 알림 배너(135-A data/generated/home-alerts-banner.json).
+# 140-B(nexa-132b.js)가 홈에서 `../data/generated/home-alerts-banner.json` 을 fetch 하므로 이 경로가 표준이다.
+HOME_ALERTS_BANNER_REL = "data/generated/home-alerts-banner.json"
+HOME_ALERTS_BANNER_KIND = "nexa-home-alerts-banner"
+
+
+def validate_home_alerts_banner(payload: object) -> str | None:
+    """홈 알림 배너 JSON 무결성 검사 — 문제 없으면 None, 있으면 사유 문자열."""
+    if not isinstance(payload, dict):
+        return "최상위가 JSON 객체가 아닙니다"
+    if payload.get("kind") != HOME_ALERTS_BANNER_KIND:
+        return f"kind 가 {HOME_ALERTS_BANNER_KIND!r} 가 아닙니다({payload.get('kind')!r})"
+    banners = payload.get("banners")
+    if not isinstance(banners, list):
+        return "banners 배열이 없습니다"
+    for i, b in enumerate(banners):
+        if not isinstance(b, dict) or not str(b.get("id") or "").strip():
+            return f"banners[{i}] 가 id 있는 객체가 아닙니다"
+    if not isinstance(payload.get("sections"), dict):
+        return "sections 객체가 없습니다"
+    return None
+
+
+def empty_home_alerts_banner(reason: str, build_date: str) -> dict:
+    """누락·손상 시 안전 폴백 — 배너 0개의 빈 구조(140-B 가 그대로 소비해도 레이아웃·콘솔 오류 0)."""
+    return {
+        "schema_version": "1.0",
+        "kind": HOME_ALERTS_BANNER_KIND,
+        "status": "fallback-empty",
+        "generated_by": "scripts/build.py",
+        "generated_at": str(build_date),
+        "as_of": None,
+        "timezone": "Asia/Seoul",
+        "fallback": {"reason": reason, "source": HOME_ALERTS_BANNER_REL},
+        "daily_reset": None,
+        "windows": {},
+        "sources": {},
+        "summary": {"banner_count": 0},
+        "banners": [],
+        "sections": {
+            "coupons_expiring": [], "coupons_unverified_expiring": [], "coupons_expired": [],
+            "patch_upcoming": [], "patch_overdue": [], "updates_recent": [],
+        },
+        "guardrails": {"fallback": True},
+    }
+
 # 089: AdSense 스크립트는 운영 호스트에서만 로드합니다.
 # 로컬 미리보기(127.0.0.1 · localhost · ::1 · file:)에서 adsbygoogle.js 가 로드되면
 # AdSense 보고서에 로컬 페이지뷰가 섞입니다(2026-12 127.0.0.1 페이지뷰 14,288회).
@@ -612,6 +658,103 @@ def warn(message: str) -> None:
     print(f"[build] 경고: {message}", file=sys.stderr)
 
 
+# --------------------------------------------------------------------------- #
+# 147-A: ANANTA 미니멀 허브(PR #266 · 뮤즈 site/extra/ananta/index.html) 예약 등록 + 안전 가드
+# --------------------------------------------------------------------------- #
+# PR #266 은 뮤즈 소유의 39줄 미니멀 페이지(site/extra/ananta/index.html)를 추가하지만, 그 페이지는
+# 아직 공통 크롬 계약(data-nx-nav-toggle 등 — unify_extra_chrome 이 요구)과 check_build 의 독립 허브
+# 계약(hreflang·JSON-LD dateModified·애드센스 소유확인·탭 앵커 등)을 채우지 못했다. 그대로 EXTRA_APPS
+# 에 넣으면 build.py --clean 이 그 파일에서 die 한다. 또 지금 source 에는 그 파일 자체가 없다.
+#   → 예약 정의(PENDING_EXTRA_APPS)로 보관하고, 원본 HTML 이 생겨 계약을 모두 충족할 때만
+#     EXTRA_APPS 에 자동 편입한다(빌드 안전 가드 — 계약 미충족이면 안내만 남기고 빌드는 그대로 진행).
+#   · 표시 메타(이름·별칭·도구·상태, status "upcoming")는 data/apps.json `pending_apps.ananta`.
+#   · 출시 예정 게임 → states.game = "upcoming" (registry game_meta states.game=prereg 와 같은 의미).
+ANANTA_EXTRA_HUB = {
+    "lang": "ko", "sitemap": True, "label_key": "nav.ananta",
+    "title_en": "ANANTA",
+    "accent": "#1d4ed8",
+    "mark": "A",
+    # 미니멀 허브(탭 없음) — mods 는 빈 목록. 도구 링크는 data/apps.json pending_apps.ananta.tools.
+    "mods": [],
+    "status": "upcoming",
+}
+PENDING_EXTRA_APPS: dict[str, dict] = {"ananta": ANANTA_EXTRA_HUB}
+
+# 예약 허브 원본 HTML 이 갖춰야 하는 계약 표지 — (라벨, 정규식 후보들).
+EXTRA_APP_PENDING_CONTRACT: tuple[tuple[str, tuple[str, ...]], ...] = (
+    ("공통 크롬(data-nx-nav-toggle 또는 data-nx-lang)",
+     (r"data-nx-lang", r"<button\b[^>]*data-nx-nav-toggle[^>]*>")),
+    ("canonical", (r'<link rel="canonical"',)),
+    ("og:title", (r'<meta property="og:title"',)),
+    ("og:image", (r'<meta property="og:image"',)),
+    ("hreflang", (r'hreflang="{lang}"',)),
+    ("JSON-LD", (r'<script type="application/ld\+json">',)),
+    ("JSON-LD dateModified", (r'"dateModified"',)),
+    ("AdSense 소유확인 메타", (r'<meta name="google-adsense-account"',)),
+    ("허브 홈 링크", (r'href="\{\{BASE\}\}/"',)),
+    ("탭 앵커(id=\"tab-…\")", (r'id="tab-[A-Za-z0-9_-]+"',)),
+)
+_EXTRA_APP_KNOWN_PLACEHOLDERS = ("ORIGIN", "BASE", "SITE_NAME", "BUILD_DATE", "BUILD_ID", "NAV")
+
+
+def extra_app_contract_missing(slug: str) -> list[str]:
+    """예약 독립 허브(slug)가 EXTRA_APPS 에 편입되기까지 아직 못 채운 조건 목록(빈 목록 = 편입 가능).
+
+    · site/extra/<slug>/index.html 실재
+    · 공통 크롬 계약 — unify_extra_chrome 이 data-nx-lang 이 없을 때 data-nx-nav-toggle 을 요구
+    · check_build 의 독립 허브 표지 — canonical · og:title/image · hreflang · JSON-LD(dateModified) ·
+      애드센스 소유확인 메타 · 루트 홈 링크 · 탭 앵커(검색 색인 하위 툴)
+    · 치환되지 않을 미지의 {{PLACEHOLDER}} 없음
+    · data/apps.json pending_apps.<slug> 메타(이름·별칭·도구·상태, #tab- 앵커 도구 1개 이상) 실재
+    · data/i18n.json hub.<slug>.card 또는 .desc 3언어 키 실재(120-A I18nCoverageTests)
+    """
+    meta = PENDING_EXTRA_APPS.get(slug) or {}
+    lang = str(meta.get("lang") or "ko")
+    page = EXTRA_DIR / slug / "index.html"
+    if not page.is_file():
+        return [f"site/extra/{slug}/index.html 없음 (뮤즈 PR #266 병합 대기)"]
+    text = page.read_text(encoding="utf-8")
+    missing: list[str] = []
+    for label, patterns in EXTRA_APP_PENDING_CONTRACT:
+        if not any(re.search(p.replace("{lang}", re.escape(lang)), text) for p in patterns):
+            missing.append(f"source HTML: {label}")
+    unknown = sorted(set(re.findall(r"\{\{([A-Za-z_]+)\}\}", text)) - set(_EXTRA_APP_KNOWN_PLACEHOLDERS))
+    if unknown:
+        missing.append("source HTML: 미지의 자리표시자 " + ", ".join("{{" + name + "}}" for name in unknown))
+    apps_raw = load_json(DATA / "apps.json", optional=True)
+    pending_meta = (apps_raw.get("pending_apps") or {}).get(slug)
+    if not isinstance(pending_meta, dict):
+        missing.append(f"data/apps.json pending_apps.{slug} 없음")
+    else:
+        for field in ("name", "aliases", "tools", "states", "status"):
+            if not pending_meta.get(field):
+                missing.append(f"data/apps.json pending_apps.{slug}.{field} 없음")
+        tools = pending_meta.get("tools") or []
+        if not any(isinstance(t, dict) and str(t.get("href") or "").startswith("#tab-") for t in tools):
+            missing.append(f"data/apps.json pending_apps.{slug}.tools: #tab- 앵커 도구 없음")
+    # 120-A I18nCoverageTests: EXTRA_APPS 허브는 hub.<slug>.card 또는 .desc 키를 가져야 합니다.
+    i18n_strings = load_json(DATA / "i18n.json", optional=True).get("strings") or {}
+    if f"hub.{slug}.card" not in i18n_strings and f"hub.{slug}.desc" not in i18n_strings:
+        missing.append(f"data/i18n.json hub.{slug}.card(또는 .desc) 3언어 키 없음")
+    return missing
+
+
+def register_ready_extra_apps() -> list[str]:
+    """예약 독립 허브 중 계약을 모두 채운 것만 EXTRA_APPS 에 편입한다. 반환 = 이번에 편입된 slug 목록."""
+    activated: list[str] = []
+    for slug, meta in PENDING_EXTRA_APPS.items():
+        if slug in EXTRA_APPS:
+            continue
+        if extra_app_contract_missing(slug):
+            continue
+        EXTRA_APPS[slug] = meta
+        activated.append(slug)
+    return activated
+
+
+EXTRA_APP_ACTIVATED = register_ready_extra_apps()
+
+
 def esc(value) -> str:
     return html.escape(str(value if value is not None else ""), quote=True)
 
@@ -1075,8 +1218,9 @@ class Guide:
         if self.slug != path.stem:
             die(f"{label}: 파일 이름과 slug({self.slug})가 다릅니다.")
         self.game = payload.get("game") or None
-        if self.game and self.game not in game_slugs:
-            die(f"{label}: game({self.game})이 registry.json 에 없습니다.")
+        # 140-A D-10: 가이드 game 은 registry 게임 또는 독립 허브(EXTRA_APPS — lol·silver-palace 등) slug 를 쓸 수 있습니다.
+        if self.game and self.game not in game_slugs and self.game not in EXTRA_APPS:
+            die(f"{label}: game({self.game})이 registry.json 또는 EXTRA_APPS 에 없습니다.")
         self.published_at = str(payload.get("published_at") or "")
         if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", self.published_at):
             die(f"{label}: published_at 은 YYYY-MM-DD 형식이어야 합니다.")
@@ -1226,7 +1370,14 @@ class Site:
 
         self.pages_data = brandify(load_json(DATA / "pages.json", label="data/pages.json"), self.site_name)
         # site/extra/ 독립 허브의 검색·표시 메타 (없으면 EXTRA_APPS 값으로 최소 정보만 만듭니다)
-        self.apps_meta: dict = brandify(load_json(DATA / "apps.json", optional=True).get("apps") or {}, self.site_name)
+        # 147-A: data/apps.json `pending_apps` 는 예약 허브가 가드 통과로 EXTRA_APPS 에 편입된 뒤에만 합칩니다.
+        #   (편입 전에는 self.apps_meta 에 넣지 않아 기존 허브 목록·해시 테스트·검색 색인이 그대로 유지됩니다.)
+        apps_payload = load_json(DATA / "apps.json", optional=True)
+        apps_merged: dict = dict(apps_payload.get("apps") or {})
+        for pending_slug, pending_meta in (apps_payload.get("pending_apps") or {}).items():
+            if pending_slug in EXTRA_APPS and pending_slug not in apps_merged and isinstance(pending_meta, dict):
+                apps_merged[pending_slug] = pending_meta
+        self.apps_meta: dict = brandify(apps_merged, self.site_name)
         self.source_labels = load_json(DATA / "source-labels.json", optional=True).get("labels") or {}
         # 061-A 검색 유입: 독립 허브 관련 링크·FAQ 단일 소스(data/seo-related.json).
         self.seo_related = brandify(load_json(DATA / "seo-related.json", label="data/seo-related.json"), self.site_name)
@@ -2417,6 +2568,10 @@ class Site:
 
     def hub_tool_href(self, lang: str, game_slug: str | None, href: str) -> str:
         if game_slug in EXTRA_APPS:
+            # 147-A: 이중 허브(독립 허브 + registry 게임 — 예: ANANTA)는 레지스트리 모듈 페이지
+            # (/ko/ananta/tools/calculator/ 등)가 그대로 남으므로 해시가 아닌 도구 href 는 그쪽으로 보냅니다.
+            if not href.startswith("#") and game_slug in self.by_slug:
+                return self.site_url(lang, f"{game_slug}/{href.lstrip('/')}")
             return self.extra_app_href(game_slug) + href
         if game_slug:
             return self.site_url(lang, f"{game_slug}/{href.lstrip('/')}")
@@ -4368,6 +4523,15 @@ class Site:
                 return app_slug
         return None
 
+    def guide_game_label(self, guide: Guide, lang: str) -> str:
+        """가이드의 게임 표시 이름 — registry 게임 → 독립 허브 라벨(140-A: game=EXTRA_APPS slug 지원)."""
+        if guide.game and guide.game in self.by_slug:
+            return self.by_slug[guide.game].title(lang)
+        slug = self.guide_game_slug(guide)
+        if slug and slug in EXTRA_APPS:
+            return self.app_label(slug, lang)
+        return ""
+
     def related_guides(self, guide: Guide, limit: int = 3) -> list[Guide]:
         """같은 게임 가이드만 관련 글로 — 게임 없는 글은 최신 글에서(062-B).
 
@@ -5238,6 +5402,11 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:#ff2e63;text-deco
         """`/{slug}` — 언어를 고르지 않고 게임 이름만으로 들어오는 짧은 주소."""
         count = 0
         for game in self.games:
+            if game.slug in EXTRA_APPS:
+                # 147-A: 이중 허브(독립 허브 + registry 게임 — 예: ANANTA)는 /{slug}/ 가 독립 허브
+                # 본편이므로 registry 용 짧은 주소(meta refresh)를 만들지 않습니다. 안 만들면 build_extra 가
+                # 같은 경로에 쓰는 독립 허브 페이지를 덮어쓰지 않습니다.
+                continue
             target_map = ", ".join(f'"{lang}":"{self.url(lang, game, "home")}"' for lang in self.languages)
             game_urls = self.url_by_lang(lambda other, g=game: self.url(other, g, "home"))
             links = "".join(
@@ -5494,8 +5663,8 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
                 "title": f"[{self.P.get('guides.badge', lang)}] {guide.title(lang)}",
                 "link": f"{self.origin}{self.guide_url(lang, guide)}",
                 "guid": guid,
-                "category": (self.by_slug[guide.game].title(lang)
-                             if guide.game else self.P.get("guides.title", lang)),
+                "category": (self.guide_game_label(guide, lang)
+                             or self.P.get("guides.title", lang)),
                 "desc": guide.summary(lang),
             })
         # 066-G: RSS 2.0 날짜는 RFC 822 형식이어야 합니다. ISO 문자열을 그대로
@@ -5859,14 +6028,15 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
                     "img": "", "color": "#8b93a7", "genre": "",
                 })
             for guide in self.guides:
-                game_name = self.by_slug[guide.game].title(lang) if guide.game else self.site_name
+                game_name = self.guide_game_label(guide, lang) or self.site_name
+                in_registry = bool(guide.game) and guide.game in self.by_slug
                 entries.append({
                     "kind": "guide", "cat": "guide", "slug": guide.game or "", "lang": lang, "title": guide.title(lang),
                     "updated": guide.updated_at,
                     "sub": guide.summary(lang), "url": self.guide_url(lang, guide),
                     "badge": self.P.get("search.cat.guide", lang),
                     "img": self.cover_url(guide.game) if guide.game else "",
-                    "color": self.by_slug[guide.game].theme_value("accent", "#ff2e63") if guide.game else "#8b93a7",
+                    "color": self.by_slug[guide.game].theme_value("accent", "#ff2e63") if in_registry else "#8b93a7",
                     "genre": self.genre_of.get(guide.game, "") if guide.game else "",
                     "keys": dedupe_keys(" ".join(filter(None, [guide.search_blob(lang), game_name,
                                                               " ".join(guide.tags), "가이드", "guide", "指南"]))),
@@ -6912,6 +7082,37 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
         if alias_rel != path.lstrip("/"):
             self.write(alias_rel, payload)
 
+    def build_generated_data(self) -> int:
+        """140-A: 생성 데이터(data/generated/home-alerts-banner.json)를 dist/data/generated/ 로 노출한다.
+
+        - 정상: 원본 바이트 그대로 복사(135-A 스냅샷과 바이트 일치 유지).
+        - 누락·손상(JSON 아님·kind 불일치·banners 배열 없음): 경고를 남기고 빈 배너 안전 폴백을 쓴다.
+          (빌드는 실패시키지 않고, 140-B 가 fetch 해도 404·파싱 오류가 나지 않게 한다.)
+        """
+        rel = HOME_ALERTS_BANNER_REL
+        src = ROOT / rel
+        out_path = DIST / rel
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        reason: str | None
+        if not src.is_file():
+            reason = f"원본 파일 없음: {rel}"
+        else:
+            try:
+                raw = src.read_text(encoding="utf-8")
+                payload = json.loads(raw)
+            except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+                reason = f"JSON 읽기/파싱 오류: {type(exc).__name__}: {exc}"
+            else:
+                reason = validate_home_alerts_banner(payload)
+                if reason is None:
+                    out_path.write_text(raw, encoding="utf-8")
+                    return 1
+        self.warnings.append(
+            f"{rel} — {reason} → 빈 배너 안전 폴백을 dist/{rel} 에 씁니다 (140-A 빌드 가드)")
+        fallback = empty_home_alerts_banner(reason, self.build_date)
+        out_path.write_text(json.dumps(fallback, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        return 1
+
     def copy_static(self) -> int:
         src = SITE / "static"
         dst = DIST / "assets"
@@ -7239,16 +7440,26 @@ def main() -> int:
     extra = site.build_extra()
     tool_pages = site.build_tool_pages()
     site.build_search_index()
+    generated = site.build_generated_data()
 
     files = sum(1 for p in DIST.rglob("*") if p.is_file())
     print(f"[build] 완료 — 콘텐츠 페이지 {pages}개 (게임 {len(site.games)} × 언어 {len(site.languages)}), "
           f"가이드·정책 페이지 {static_pages}개 (가이드 {len(site.guides)}편 × 언어 {len(site.languages)} + 정책 5종), "
-          f"바로가기 {shortcuts}개, 독립 허브 {extra}개 파일, 독립 도구 페이지 {tool_pages}개, 파일 {files}개, 에셋 {assets}개 → dist/")
+          f"바로가기 {shortcuts}개, 독립 허브 {extra}개 파일, 독립 도구 페이지 {tool_pages}개, "
+          f"생성 데이터 {generated}개, 파일 {files}개, 에셋 {assets}개 → dist/")
     print(f"[build] 기준 주소 {site.origin}{site.base_path or '/'} · build id {site.build_id} · {site.build_date}")
     if verification_file:
         print(f"[build]   · /{verification_file} — 검색엔진 소유확인 파일 (Google Search Console)")
     for app in site.extra_app_urls():
         print(f"[build]   · {app['url']} — site/extra/{app['slug']}/ ({app['lang']})")
+    # 147-A: 예약 독립 허브(ANANTA) — 계약 미충족으로 아직 EXTRA_APPS 에 편입하지 않았으면 안내만 남긴다.
+    for pending_slug in PENDING_EXTRA_APPS:
+        if pending_slug in EXTRA_APPS:
+            print(f"[build]   · 예약 허브 {pending_slug} 편입됨 — EXTRA_APPS (147-A)")
+            continue
+        reasons = extra_app_contract_missing(pending_slug)
+        shown = "; ".join(reasons[:3]) + (f" 외 {len(reasons) - 3}건" if len(reasons) > 3 else "")
+        print(f"[build] 안내: 예약 허브 {pending_slug} 등록 보류 — {shown}")
     for tool in site.tool_pages_published():
         print(f"[build]   · {tool['url']} — 독립 도구 URL ({tool['hub']} {tool['anchor']})")
     for game in site.games:

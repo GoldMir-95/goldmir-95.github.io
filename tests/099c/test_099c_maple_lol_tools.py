@@ -113,7 +113,7 @@ class TestLolAugmentTier(unittest.TestCase):
         self.assertIn('id="lol-aug-data"', self.out)
         self.assertIn("실경기 승률이 아닙니다", self.out)
         self.assertIn("2026-12-24", self.out)
-        self.assertIn("2026-12-15", self.out)
+        self.assertIn("2026-12-26", self.out)  # 140-A: 허브 dataChecked.date 동기화
         self.assertNotIn("{'date':", self.out)
 
     def test_all_doc_compare_examples_match(self):

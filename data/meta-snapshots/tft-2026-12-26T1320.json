@@ -1,0 +1,130 @@
+{
+  "schema_version": "1.0",
+  "game": "tft",
+  "kind": "previous-snapshot",
+  "as_of": "2026-12-26T13:20:08+09:00",
+  "as_of_kst": "2026-12-26 13:20 KST",
+  "patch_version": "19.2",
+  "patch_label": "19.2b",
+  "ddragon_version": "16.24.1",
+  "provenance": {
+    "kind": "reconstructed-from-recorded-diff",
+    "source_commit": "060659c",
+    "source_file": "data/tft/meta.json",
+    "fields": "decks[].tier_before (티어) + diff.stats_changes[].before (avg·top4·pick) — Deck.stats 에서 변동 없는 값은 그대로",
+    "note": "2026-12-26 13:20 KST 동기화(060659c)가 남긴 직전 값 기록(diff.stats_changes[].before)과 그 시점 decks[].tier_before 를 그대로 옮겨 만든 직전 스냅샷입니다. win_rate·games 는 그 시점 기록이 없어 null 입니다(추정하지 않음). 15:08 KST 동기화(7fa6f39)는 통계 변동이 없어 이 값이 현재 data/tft/meta.json 의 직전 비교 기준입니다.",
+    "verified_at": "2026-12-26"
+  },
+  "decks": [
+    {
+      "id": "ashe",
+      "name": "전쟁기계 애쉬 리롤",
+      "tier": "S",
+      "avg_place": 4.14,
+      "top4_rate": 0.584,
+      "win_rate": null,
+      "pick_rate": 0.003,
+      "games": null
+    },
+    {
+      "id": "jhin",
+      "name": "클래식 진",
+      "tier": "S",
+      "avg_place": 4.25,
+      "top4_rate": 0.544,
+      "win_rate": null,
+      "pick_rate": 0.0053,
+      "games": null
+    },
+    {
+      "id": "kayle",
+      "name": "케일 패스트 8",
+      "tier": "S",
+      "avg_place": 4.25,
+      "top4_rate": 0.56,
+      "win_rate": null,
+      "pick_rate": 0.0038,
+      "games": null
+    },
+    {
+      "id": "qiyana",
+      "name": "True Damage 키아나 리롤",
+      "tier": "S",
+      "avg_place": 4.27,
+      "top4_rate": 0.55,
+      "win_rate": null,
+      "pick_rate": 0.0041,
+      "games": null
+    },
+    {
+      "id": "morde",
+      "name": "펜타킬 모데카이저 패스트 8",
+      "tier": "S",
+      "avg_place": 4.28,
+      "top4_rate": 0.533,
+      "win_rate": null,
+      "pick_rate": 0.0031,
+      "games": null
+    },
+    {
+      "id": "draven",
+      "name": "일류 비트 드레이븐 리롤",
+      "tier": "A",
+      "avg_place": 4.3,
+      "top4_rate": 0.527,
+      "win_rate": null,
+      "pick_rate": 0.0043,
+      "games": null
+    },
+    {
+      "id": "jax",
+      "name": "잭스 슬로우 롤",
+      "tier": "A",
+      "avg_place": 4.35,
+      "top4_rate": 0.523,
+      "win_rate": null,
+      "pick_rate": 0.0055,
+      "games": null
+    },
+    {
+      "id": "viego",
+      "name": "학살자 비에고 리롤",
+      "tier": "A",
+      "avg_place": 4.35,
+      "top4_rate": 0.527,
+      "win_rate": null,
+      "pick_rate": 0.0013,
+      "games": null
+    },
+    {
+      "id": "malzahar",
+      "name": "신동 말자하",
+      "tier": "A",
+      "avg_place": 4.37,
+      "top4_rate": 0.5191,
+      "win_rate": null,
+      "pick_rate": 0.0017,
+      "games": null
+    },
+    {
+      "id": "ahri",
+      "name": "아리 패스트 8",
+      "tier": "A",
+      "avg_place": 4.4,
+      "top4_rate": 0.513,
+      "win_rate": null,
+      "pick_rate": 0.0048,
+      "games": null
+    },
+    {
+      "id": "vayne",
+      "name": "베인 패스트 8",
+      "tier": "A",
+      "avg_place": 4.41,
+      "top4_rate": 0.531,
+      "win_rate": null,
+      "pick_rate": 0.0056,
+      "games": null
+    }
+  ]
+}
