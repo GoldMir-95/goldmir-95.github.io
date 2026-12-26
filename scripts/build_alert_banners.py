@@ -332,7 +332,9 @@ def build_banner_cards(sections: dict) -> list[dict]:
             "subtitle": f"{entry.get('reward') or ''} · {entry.get('expiry_label') or ''}".strip(" ·"),
             "game": entry["game"],
             "game_hub": entry.get("game_hub"),
-            "href": entry["href"],
+            # 140-D B-2: 쿠폰 카드는 140-B(nexa-132b.js normalizeBanner)가 원클릭 복사 버튼을 그리도록
+            # code 계약 필드를 직접 싣는다. 주 동작이 복사라 href(이동 링크)는 두지 않는다.
+            "code": entry["code"],
             "flags": [],
         })
     for entry in sections["coupons_unverified_expiring"]:
@@ -347,7 +349,8 @@ def build_banner_cards(sections: dict) -> list[dict]:
             "subtitle": f"{entry.get('reward') or ''} · {entry.get('expiry_label') or ''}".strip(" ·"),
             "game": entry["game"],
             "game_hub": entry.get("game_hub"),
-            "href": entry["href"],
+            # 140-D B-2: 쿠폰(미검증 포함) 카드는 code 계약 필드로 원클릭 복사 버튼을 그린다.
+            "code": entry["code"],
             "flags": ["unverified"],
         })
     for entry in sections["patch_upcoming"]:
@@ -491,6 +494,17 @@ def check_guardrails(payload: dict) -> list[str]:
     reset = payload.get("daily_reset") or {}
     if reset.get("reset_hour") != DAILY_RESET_HOUR or not reset.get("service_date") or not reset.get("next_reset_at"):
         problems.append("daily_reset 메타 누락")
+    # 140-D B-2: 140-B(nexa-132b.js normalizeBanner) 소비 계약 — 쿠폰 카드는 code(원클릭 복사),
+    # 패치·업데이트 카드는 href(허브 이동). 둘 중 하나만 가지면 카드가 조용히 링크/버튼으로 바뀌므로 막는다.
+    for card in payload.get("banners") or []:
+        ctype = str(card.get("type") or "")
+        if ctype in ("coupon_expiring", "coupon_unverified"):
+            if not card.get("code"):
+                problems.append(f"banners {card.get('id')} — 쿠폰 배너에 code 없음(140-B 복사 버튼 계약)")
+            if card.get("href"):
+                problems.append(f"banners {card.get('id')} — 쿠폰 배너는 복사가 주 동작이라 href 를 두지 않음")
+        elif not card.get("href"):
+            problems.append(f"banners {card.get('id')} — 이동 카드에 href 없음")
     return problems
 
 

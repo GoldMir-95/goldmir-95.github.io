@@ -1648,6 +1648,16 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
 
 <div class="nx-shell nx-layout">
   <main class="content" id="main">
+    <script>/* 140-D W-1: 첫 페인트 전에 144-B 패치 배너를 미리 그린다 — defer nexa-132b.js 가
+      DOMContentLoaded 뒤 main 첫 자식으로 끼워 넣어 #view-mayhem 이 72px 밀리던 CLS(@390 0.089~0.141) 제거.
+      이미 닫은 버전(nexa:patch-banner:lol:*=true)이 하나라도 있으면 그리지 않는다 — 버전 문구는 nexa-132b.js 가 채운다. */
+    (function(){try{
+      for(var i=0,k;i<localStorage.length;i++){k=localStorage.key(i);if(k&&k.indexOf("nexa:patch-banner:lol:")===0&&localStorage.getItem(k)==="true")return;}
+      var m=document.getElementById("main");if(!m)return;
+      var d=document.createElement("div");d.className="nx144-patch-banner";d.setAttribute("data-component","PatchBanner");
+      d.innerHTML='<b>패치 <span class="nx144-pb-ver"></span> 기준</b><button type="button" class="nx138-chip nx144-banner-fold" aria-expanded="false">자세히</button><button type="button" class="nx138-chip nx144-banner-close" aria-label="패치 배너 닫기">닫기</button><p class="nx144-banner-body" hidden>이 허브 데이터는 패치 <span class="nx144-pb-ver"></span> 기준으로 확인됐어요. 핫픽스로 수치가 바뀌면 데이터 기준일이 함께 갱신돼요.</p>';
+      m.insertBefore(d,m.firstChild);
+    }catch(e){}})();</script>
     <section class="view" id="view-mayhem" role="tabpanel" aria-labelledby="tab-mayhem" data-sub="pick">
       <div class="nx099b-subtabs" role="group" aria-label="보기 전환" data-sub-panel="view-mayhem">
         <button type="button" data-sub-key="pick" aria-pressed="true" onclick="setSub099b('view-mayhem','pick')">챔피언 선택 · 빌드</button>

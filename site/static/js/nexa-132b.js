@@ -1032,9 +1032,28 @@
         var td2 = document.getElementById("tft-data");
         if (td2) version = (JSON.parse(td2.textContent).patch || {}).currentVersion || "";
       }
-      if (version && !document.querySelector(".nx144-patch-banner")) {
+      if (version) {
         var dismissKey = "nexa:patch-banner:" + game + ":" + version + ":v1";
-        if (!lsGet(dismissKey, false)) {
+        function bindPatchBanner(banner) {
+          banner.querySelector(".nx144-banner-fold").addEventListener("click", function () {
+            var bodyEl = banner.querySelector(".nx144-banner-body");
+            bodyEl.hidden = !bodyEl.hidden;
+            this.setAttribute("aria-expanded", String(!bodyEl.hidden));
+            this.textContent = bodyEl.hidden ? "자세히" : "접기";
+          });
+          banner.querySelector(".nx144-banner-close").addEventListener("click", function () {
+            lsSet(dismissKey, true); banner.remove();
+          });
+        }
+        var existing = document.querySelector(".nx144-patch-banner");
+        if (existing) {
+          /* 140-D W-1: lol 허브는 첫 페인트 전에 페이지 인라인 스크립트가 배너를 미리 그려 둔다 —
+             여기서는 버전 문구를 채우고 접기·닫기 동작만 연결한다(중복 삽입·레이아웃 밀림 없음). */
+          var verEls = existing.querySelectorAll(".nx144-pb-ver");
+          for (var vi = 0; vi < verEls.length; vi++) verEls[vi].textContent = version;
+          if (lsGet(dismissKey, false)) existing.remove();
+          else bindPatchBanner(existing);
+        } else if (!lsGet(dismissKey, false)) {
           var banner = document.createElement("div");
           banner.className = "nx144-patch-banner";
           banner.setAttribute("data-component", "PatchBanner");
@@ -1045,15 +1064,7 @@
             + " 기준으로 확인됐어요. 핫픽스로 수치가 바뀌면 데이터 기준일이 함께 갱신돼요.</p>";
           var main = document.querySelector("main") || document.body;
           main.insertBefore(banner, main.firstChild);
-          banner.querySelector(".nx144-banner-fold").addEventListener("click", function () {
-            var bodyEl = banner.querySelector(".nx144-banner-body");
-            bodyEl.hidden = !bodyEl.hidden;
-            this.setAttribute("aria-expanded", String(!bodyEl.hidden));
-            this.textContent = bodyEl.hidden ? "자세히" : "접기";
-          });
-          banner.querySelector(".nx144-banner-close").addEventListener("click", function () {
-            lsSet(dismissKey, true); banner.remove();
-          });
+          bindPatchBanner(banner);
         }
       }
     } catch (e) {}

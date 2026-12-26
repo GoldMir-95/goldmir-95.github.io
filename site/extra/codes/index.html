@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko" data-theme="light" data-nxs-game="codes">
+<html lang="ko" data-theme="light" data-nxs-game="codes" class="nx-codes-boot">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -840,7 +840,21 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
     .nx-lede{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
     button,a.btn,.btn{min-height:44px}
   }
+  /* 140-D B-3 CLS: /codes/ 첫 렌더 전 초기 높이 예약 — renderNextBar()·renderActive()가 #co-next(17→61px)·
+     #chips-active(.co-toolbar 63→100px)·#co-list 를 늦게 채우며 하단 사전 렌더 요약·레일이 크게 밀리던
+     간헐 시프트(0.52~0.58)를 없앤다. 첫 렌더 직후 nx-codes-boot 를 떼어 예약을 푼다. */
+  html.nx-codes-boot #co-next{min-height:61px}
+  html.nx-codes-boot #panel-active .co-toolbar{min-height:100px}
+  html.nx-codes-boot #panel-active .nx-cb{min-height:600px}
+  @media (max-width:899px){html.nx-codes-boot #panel-active .co-toolbar{min-height:113px}}
+  @media (max-width:640px){
+    html.nx-codes-boot #co-next{min-height:122px}
+    html.nx-codes-boot #panel-active .co-toolbar{min-height:115px}
+  }
+  /* 360px 부근에서는 KPI 숫자(0 → 40 · 0/0 → 15/15)가 넓어지며 요약 줄이 한 줄에서 두 줄(69→91px)로 늘어난다. */
+  @media (max-width:380px){html.nx-codes-boot #co-summary{min-height:91px}}
 </style>
+<noscript><style>html.nx-codes-boot #co-next{min-height:0!important}html.nx-codes-boot #panel-active .co-toolbar{min-height:0!important}html.nx-codes-boot #panel-active .nx-cb{min-height:0!important}</style></noscript>
 </head>
 <body>
 
@@ -2632,6 +2646,8 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
   renderExpired(startNow);
   renderSoon(startNow);
   renderMeter(startNow);
+  /* 140-D B-3: 첫 렌더 완료 — 초기 높이 예약(nx-codes-boot)을 풀어 필터·검색 0건일 때 빈 공간이 남지 않게 한다. */
+  document.documentElement.classList.remove("nx-codes-boot");
   scheduleExpiryTimer(startNow);
   if (state.pendingRedeem && !state.used[state.pendingRedeem.id]) showReturnBanner();
 

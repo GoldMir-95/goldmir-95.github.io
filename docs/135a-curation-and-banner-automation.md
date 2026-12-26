@@ -174,7 +174,8 @@ sections{coupons_expiring[], coupons_unverified_expiring[], coupons_expired[], p
 guardrails{...}
 ```
 
-`banners[]` 카드: `{id, type: coupon_expiring|coupon_unverified|patch_upcoming|update_recent, priority, badge(D-3|D-12|NEW), dday, title, subtitle, game, game_hub, href, flags[]}`
+`banners[]` 카드: `{id, type: coupon_expiring|coupon_unverified|patch_upcoming|update_recent, priority, badge(D-3|D-12|NEW), dday, title, subtitle, game, game_hub, code|href, flags[]}`
+— **140-D B-2(계약 정렬)**: 쿠폰 카드(`coupon_expiring`·`coupon_unverified`)는 `code`(원클릭 복사 — 140-B `nexa-132b.js normalizeBanner`가 `BUTTON`+`<code>`+토스트로 그린다), 패치·업데이트 카드는 `href`(허브 이동 링크)만 싣는다. 두 필드는 서로 배타적이며 `check_guardrails`가 이를 검사한다.
 — 우선순위: 쿠폰 D-0~2 = 1 · 쿠폰 D-3~7·패치 D-0~7 = 2 · 패치 D-8~30 = 3 · 최근 업데이트 = 4 · 미검증 쿠폰 = 5. 정렬 `(priority, dday, id)`.
 
 ### 2.5 2026-12-26 15:00 KST 실제 산출물 (`data/generated/home-alerts-banner.json`)
