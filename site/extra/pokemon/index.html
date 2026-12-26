@@ -603,6 +603,12 @@
   .pk-gift-copy{min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--line-2);background:var(--panel-2);color:var(--text);font:inherit;font-weight:800;cursor:pointer}
   .pk-toast{position:fixed;left:50%;bottom:22px;z-index:200;transform:translate(-50%,8px);max-width:min(92vw,440px);padding:10px 14px;border-radius:10px;border:1px solid var(--line-2);background:var(--panel);color:var(--text);font-size:13px;opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease}
   .pk-toast.show{opacity:1;transform:translate(-50%,0)}
+  /* 141-B 3초 상성 스캔: 계산 결과 맨 위 한 줄 요약(기존 상성표 파생, 새 수치 없음) */
+  .pk-scan141{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:10px 0 2px;padding:10px 12px;border:1px solid var(--line-2);border-radius:12px;background:var(--panel-2);font-size:13px;line-height:1.5;color:var(--text-2)}
+  .pk-scan141 .lb{font-weight:900;color:var(--text);white-space:nowrap}
+  .pk-scan141 b{color:var(--text);white-space:nowrap}
+  .pk-scan141 .danger{color:#ff8fa3}
+  html[data-theme="light"] .pk-scan141 .danger{color:#9f1239}
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -770,6 +776,7 @@
             <select id="t2" onchange="setType(2,this.value)" aria-label="두 번째 타입"></select>
           </div>
         </div>
+        <p class="pk-scan141" id="pk-scan" aria-live="polite"></p> <!-- 141-B 3초 상성 스캔 -->
         <div class="counts">
           <div class="x4"><span>4배 약점</span><b id="c4">0</b></div>
           <div class="x2"><span>2배 약점</span><b id="c2">0</b></div>
@@ -1515,6 +1522,21 @@ function renderCalc() {
   document.getElementById('c2').textContent = buckets[2].length;
   document.getElementById('c05').textContent = buckets[0.5].length + buckets[0.25].length;
   document.getElementById('c0').textContent = buckets[0].length;
+
+  /* 141-B 3초 상성 스캔: 가장 아픈 타입 → 받아줄 수 있는 타입 → 자속 타점 순 한 줄 */
+  const scanEl = document.getElementById('pk-scan');
+  if (scanEl) {
+    const danger = buckets[4].length ? '×4 ' + buckets[4].join('·')
+      : buckets[2].length ? '×2 ' + buckets[2].join('·') : '없음';
+    const wall = [...buckets[0].map(t => t + ' 무효'),
+      ...[...buckets[0.25], ...buckets[0.5]].slice(0, 4).map(t => t + ' 반감')];
+    const atks141 = [state.t1, state.t2].filter(t => t && t !== '없음');
+    const stab = TYPES.filter(t => Math.max(...atks141.map(a => D.chart[t][a] ?? 1)) >= 2);
+    scanEl.innerHTML = '<span class="lb">3초 스캔</span>'
+      + '<span>가장 아픈 타입 <b class="danger">' + danger + '</b></span>'
+      + '<span>받아주기 <b>' + (wall.length ? wall.join(' · ') : '없음') + '</b></span>'
+      + '<span>자속으로 잘 박힘 <b>' + (stab.length ? stab.join('·') : '없음') + '</b></span>';
+  }
 
   document.getElementById('type-grid').innerHTML = TYPES.map(t => {
     const v = m[t];

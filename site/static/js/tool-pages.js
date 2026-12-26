@@ -1613,4 +1613,15 @@
   } else {
     init();
   }
+  /* 141-B: 도구 15종 ?s= 복원 모듈을 같은 자산 폴더에서 불러온다.
+     빌더(scripts)는 tool-pages.js 만 싣는 계약이라 여기서 연결한다. */
+  try {
+    var cur = document.currentScript && document.currentScript.src;
+    if (cur && cur.indexOf("tool-pages.js") >= 0 && !window.__nexaToolShare141) {
+      var s141 = document.createElement("script");
+      s141.src = cur.replace("tool-pages.js", "nexa-tool-share.js");
+      s141.defer = true;
+      document.head.appendChild(s141);
+    }
+  } catch (e) { /* 공유 복원 실패해도 계산기는 동작 */ }
 })();

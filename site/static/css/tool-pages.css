@@ -238,3 +238,11 @@
 .tc-share-bar .tc-btn { min-height: 44px; padding: .55em 1.05em; font-weight: 700; }
 .tc-recent a, .tc-jump a { min-height: 44px; }
 @media (prefers-reduced-motion: reduce) { .tc * { transition: none !important; animation: none !important; } }
+
+/* 141-B: ?s= 결과 링크 복사 버튼 + 모바일 결과 sticky 압축 */
+.tc-share-bar { display: flex; flex-wrap: wrap; gap: .45em; align-items: center; }
+.tc-share-link141 { white-space: nowrap; }
+@media (max-width: 640px) {
+  .tc-result { position: sticky; bottom: 8px; z-index: 5; box-shadow: 0 6px 24px rgba(0,0,0,.18); }
+  .tc-share-bar .tc-btn { flex: 1 1 auto; }
+}

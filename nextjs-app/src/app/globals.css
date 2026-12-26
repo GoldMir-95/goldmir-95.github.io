@@ -1,0 +1,30 @@
+/* 141-B Next 껍데기 토큰: 정적 사이트 --nx-* 와 같은 값(nexa-chrome.css 단일 출처).
+   밝고 깔끔한 기본, 다크는 data-theme="dark" 에서만. */
+:root {
+  --nx-bg: #f7f8fa; --nx-surface: #ffffff; --nx-surface-2: #f4f6f9;
+  --nx-border-solid: #dde3ec; --nx-text: #1a2233; --nx-muted: #55606e;
+  --nx-accent: #c9184a; --nx-on-accent: #ffffff; --nx-focus: #2563eb;
+}
+html[data-theme="dark"] {
+  --nx-bg: #0b0d12; --nx-surface: #131722; --nx-surface-2: #171c29;
+  --nx-border-solid: #22283a; --nx-text: #f1f5f9; --nx-muted: #94a3b8;
+  --nx-accent: #ff2e63; --nx-on-accent: #ffffff; --nx-focus: #7dd3fc;
+}
+body { margin: 0; background: var(--nx-bg); color: var(--nx-text);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+.nx141-btn { min-height: 44px; padding: 0 16px; border-radius: 999px;
+  border: 1px solid var(--nx-border-solid); background: var(--nx-surface-2);
+  color: var(--nx-text); font: inherit; font-weight: 700; cursor: pointer;
+  white-space: nowrap; }
+.nx141-btn[aria-current="page"], .nx141-btn[aria-pressed="true"] {
+  background: var(--nx-accent); border-color: var(--nx-accent); color: var(--nx-on-accent); }
+.nx141-btn:focus-visible, .nx141-input:focus-visible, .nx141-link:focus-visible {
+  outline: 2px solid var(--nx-focus); outline-offset: 2px; }
+.nx141-input { width: 100%; min-height: 44px; font-size: 16px; box-sizing: border-box;
+  padding: 0 14px; border-radius: 12px; border: 1px solid var(--nx-border-solid);
+  background: var(--nx-surface); color: var(--nx-text); }
+.nx141-link { display: flex; align-items: center; min-height: 44px; color: inherit; }
+.nx141-badge { display: inline-flex; align-items: center; min-height: 28px;
+  padding: 2px 10px; border-radius: 999px; border: 1px solid var(--nx-border-solid);
+  background: var(--nx-surface-2); font-size: 13px; font-weight: 800; white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
