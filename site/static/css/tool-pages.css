@@ -238,3 +238,5 @@
 .tc-share-bar .tc-btn { min-height: 44px; padding: .55em 1.05em; font-weight: 700; }
 .tc-recent a, .tc-jump a { min-height: 44px; }
 @media (prefers-reduced-motion: reduce) { .tc * { transition: none !important; animation: none !important; } }
+/* CLS & paint optimization: reserve calculator body height before JS mount across all 15 standalone tools */
+.tc { min-height: 380px; contain: layout style; }

@@ -652,6 +652,13 @@
 .cal-tools .nx102b-adv{margin:0;border:none;padding:0}
 .cal-tools .nx102b-adv[open]{padding-bottom:8px}
 .dday,.gtag,.ttag{white-space:nowrap;word-break:keep-all;flex-shrink:0}
+  /* CLS prevention: hide empty .of-mygames before hydration & reserve today card height */
+  .of-mygames:has(.of-games:empty) { display: none; }
+  #of-scope { min-height: 50px; }
+  .of-card.of-today { min-height: 215px; }
+  @media (max-width: 720px) {
+    .of-card.of-today { min-height: 300px; }
+  }
 </style>
 </head>
 <body>
