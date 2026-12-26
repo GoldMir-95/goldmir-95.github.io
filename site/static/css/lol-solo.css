@@ -1,0 +1,69 @@
+/* 솔로 랭크 개편: 밝고 심플, 고밀도 표, 모바일 내부 스크롤 */
+.lsx-card{padding:16px}
+.lsx-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px}
+.lsx-head h2{margin:0;font-size:20px}
+.lsx-patch{font-size:12px;font-weight:800;color:var(--teal,#0f766e)}
+.lsx-updated{font-size:12px;color:var(--text-3,#6b7280)}
+.lsx-note{margin:8px 0 0;font-size:12.5px;line-height:1.55;color:var(--text-2,#4b5563)}
+.lsx-pos{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:14px 0 10px}
+.lsx-chip{min-height:44px;padding:6px 4px;border:1px solid var(--border,#e5e7eb);border-radius:12px;background:var(--surface,#fff);color:inherit;font-weight:800;font-size:13px;cursor:pointer}
+.lsx-chip small{display:block;font-size:11.5px;font-weight:700;color:var(--text-3,#6b7280)}
+.lsx-chip[aria-pressed="true"]{border-color:var(--teal,#0f766e);background:var(--teal-soft,#e6f4f1);color:var(--teal,#0f766e)}
+.lsx-chip.is-sm{min-height:44px;padding:6px 10px;border-radius:999px;font-size:12.5px}
+.lsx-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px}
+.lsx-search{display:flex;align-items:center;gap:6px;flex:1 1 220px;min-height:44px;padding:0 12px;border:1px solid var(--border,#e5e7eb);border-radius:12px;background:var(--surface,#fff)}
+.lsx-search input{flex:1;min-width:0;border:0;background:none;color:inherit;font-size:14px;outline:none}
+.lsx-sorts{display:flex;flex-wrap:wrap;gap:6px}
+.lsx-count{font-size:12.5px;color:var(--text-3,#6b7280)}
+.lsx-wrap{overflow-x:auto;border:1px solid var(--border,#e5e7eb);border-radius:14px}
+.lsx-table{width:100%;min-width:720px;border-collapse:collapse;font-size:13.5px}
+.lsx-table th{padding:10px 12px;text-align:left;font-size:12px;color:var(--text-3,#6b7280);background:var(--surface-2,#f9fafb);white-space:nowrap}
+.lsx-table td{padding:7px 12px;border-top:1px solid var(--border,#e5e7eb);white-space:nowrap;vertical-align:middle}
+.lsx-table tbody tr[data-lsx-row]{cursor:pointer}
+.lsx-table tbody tr[data-lsx-row]:hover,.lsx-table tbody tr[data-lsx-row]:focus-visible{background:var(--teal-soft,#e6f4f1);outline:none}
+.lsx-champ{display:flex;align-items:center;gap:9px}
+.lsx-champ img{border-radius:8px}
+.lsx-champ small{display:block;font-size:11.5px;color:var(--text-3,#6b7280)}
+.lsx-tier{display:inline-block;padding:3px 8px;border-radius:8px;font-weight:800;font-size:12px;background:#fef3c7;color:#92400e}
+.lsx-tier.is-measured{background:var(--teal-soft,#e6f4f1);color:var(--teal,#0f766e)}
+.lsx-rune-cell img{vertical-align:-6px;margin-right:5px;border-radius:50%}
+.lsx-detail-row td{white-space:normal;background:var(--surface-2,#f9fafb);padding:14px 16px}
+.lsx-detail-head{display:flex;align-items:center;gap:12px}
+.lsx-detail-head img{border-radius:10px}
+.lsx-detail-head span{color:var(--text-3,#6b7280);font-size:12.5px}
+.lsx-detail-sub{font-size:12px;color:var(--text-3,#6b7280)}
+.lsx-close{margin-left:auto;min-width:44px;min-height:44px;border:1px solid var(--border,#e5e7eb);border-radius:12px;background:var(--surface,#fff);cursor:pointer}
+.lsx-stats{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.lsx-stats span{padding:6px 10px;border-radius:999px;background:var(--surface,#fff);border:1px solid var(--border,#e5e7eb);font-size:12.5px}
+.lsx-detail-row h4{margin:14px 0 8px;font-size:14px}
+.lsx-badge{font-size:11.5px;padding:2px 7px;border-radius:999px;background:#fef3c7;color:#92400e}
+.lsx-bars{display:grid;gap:5px;max-width:520px}
+.lsx-bar{display:grid;grid-template-columns:44px minmax(0,1fr) 52px;align-items:center;gap:8px;font-size:12.5px}
+.lsx-bar i{display:block;height:8px;border-radius:999px;background:var(--border,#e5e7eb);overflow:hidden}
+.lsx-bar b{display:block;height:100%;background:var(--teal,#0f766e)}
+.lsx-bar em{font-style:normal;text-align:right}
+.lsx-rune-main{display:flex;align-items:center;gap:12px}
+.lsx-rune-main img{border-radius:50%;background:#111827}
+.lsx-rune-desc{color:var(--text-2,#4b5563);line-height:1.55}
+.lsx-rune-alt{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;font-size:12.5px}
+.lsx-rune-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border:1px solid var(--border,#e5e7eb);border-radius:999px;background:var(--surface,#fff)}
+.lsx-rune-chip.is-on{border-color:var(--teal,#0f766e);color:var(--teal,#0f766e);font-weight:800}
+.lsx-items{display:flex;flex-wrap:wrap;gap:8px}
+.lsx-items span{display:inline-flex;align-items:center;gap:6px;font-size:12.5px}
+.lsx-items img{border-radius:8px}
+.lsx-empty{padding:18px;text-align:center;color:var(--text-3,#6b7280)}
+@media (max-width:760px){.lsx-card{padding:12px}.lsx-pos{grid-template-columns:repeat(3,minmax(0,1fr))}.lsx-table{min-width:660px}}
+
+/* 챔피언 상세 모달 겹침 제거: 스플래시 위에 제목을 겹치지 않고 아래로 분리 */
+.modal-box .m-hero{position:relative;height:auto;display:flex;flex-direction:column;background:var(--panel,#fff)}
+.modal-box .m-hero::after{display:none}
+.modal-box .m-hero>img{width:100%;height:150px;object-fit:cover;object-position:center 22%;display:block}
+.modal-box .m-title{position:static;display:flex;align-items:center;gap:10px;padding:12px 14px 4px;min-width:0}
+.modal-box .m-title img{width:46px;height:46px;flex:none;border-radius:8px}
+.modal-box .m-title h3{margin:0;font-size:19px;line-height:1.25;color:var(--text,#111827);overflow-wrap:anywhere}
+.modal-box .m-title small{display:block;margin-top:2px;font-size:12px;line-height:1.45;color:var(--text-3,#6b7280);overflow-wrap:anywhere}
+.modal-box .m-close{position:absolute;right:10px;top:10px;z-index:3;width:44px;height:44px}
+.modal-box .m-body{min-width:0}
+.modal-box .m-body *{overflow-wrap:anywhere}
+.modal-box .d68-kpi{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+@media (max-width:760px){.modal-box .m-hero>img{height:120px}}

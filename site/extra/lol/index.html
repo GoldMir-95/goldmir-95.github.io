@@ -1603,6 +1603,7 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
   #rail-champ:empty{min-height:180px;box-sizing:border-box}
   #role-filters:empty,#tier-filters:empty,#sort-chips:empty{min-height:44px}
 </style>
+<link rel="stylesheet" href="{{BASE}}/assets/css/lol-solo.css?v={{BUILD_ID}}">
 </head>
 <body>
 
@@ -3521,6 +3522,7 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
     Warwick: { counter: '잭스 · 피오라', tip: '체력 낮은 상대를 쫓되, 궁은 아군 호응이 있을 때 먼저 여세요.' },
     Darius: { counter: '케넨 · 베인', tip: 'E로 끌어온 뒤 출혈 스택을 쌓고, 궁은 처형 각이 보일 때 쓰세요.' }
   };
+  window.__NEXA_LOL_SOLO_TOP_META__ = SOLO_TOP_META;
   var SOLO_EDIT = {
     jungle: [
       { id: 'LeeSin', name: '리 신', tier: 'S', counter: '렉사이 · 니달리', tip: '초반 갱킹으로 스노우볼을 굴리고, 후반엔 킥으로 딜러를 아군 쪽으로 차세요.' },
@@ -3935,6 +3937,7 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
 
 
   /* 068-C: 룬 페이지 시각화 — 데이터에 있는 핵심 룬·주/보조 경로만 표시(세부 룬 날조 금지) */
+  window.__NEXA_LOL_SOLO_EDIT__ = SOLO_EDIT;
   var RUNE_PATHS = ['정밀', '지배', '마법', '결의', '영감'];
   function runePageHtml(c) {
     var runes = c.runes || {};
@@ -6426,5 +6429,6 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
 })();
 </script>
 <script src="{{BASE}}/assets/js/nexa-132b.js?v={{BUILD_ID}}" defer></script>
+<script src="{{BASE}}/assets/js/lol-solo.js?v={{BUILD_ID}}" defer></script>
 </body>
 </html>

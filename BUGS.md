@@ -1,5 +1,10 @@
 # BUGS.md — 알려진 이슈 · 함정 · 손대면 안 되는 것
 
+## 2026-12-26 · LoL 솔로 개편 메모
+
+- **[주의] 포지션 픽 비율 패치**: 공개 소스 rates_patch가 Data Dragon보다 늦을 수 있어 화면에 패치를 함께 표기한다. 승률·픽률·밴률 실측은 탑 TOP10만 존재 — 전 포지션 실측은 Riot API 키/표본 수집이 필요해 미포함.
+- **[해결] 상세 모달 겹침**: 스플래시 위 제목 절대배치 제거(lol-solo.css 오버라이드).
+
 ## 2026-12-26 · 최신 통합 메모
 
 - **[해결] #266 TS 오류**: missions og-meta 상대경로 1단계 부족 + LfgBoardClient React KeyboardEvent 섀도잉. prototypes 밖 import는 `nextjs-app/src/lib|components` 이관으로 제거, overlay JSON은 `turbopack.root`=저장소 루트 필요.
