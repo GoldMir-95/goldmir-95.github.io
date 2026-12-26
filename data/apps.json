@@ -1391,5 +1391,85 @@
         }
       ]
     }
+  },
+  "pending_apps": {
+    "ananta": {
+      "status": "upcoming",
+      "name": {
+        "ko": "무한대(ANANTA)",
+        "en": "ANANTA",
+        "zh-Hant": "無限大"
+      },
+      "image": "img/games/ananta.webp",
+      "states": {
+        "game": "upcoming",
+        "data": "preview"
+      },
+      "since": "2026-12-26",
+      "updated": "2026-12-26",
+      "release_date": "2027-01-15",
+      "aliases": [
+        "무한대",
+        "무한대(ANANTA)",
+        "무한대 아난타",
+        "아난타",
+        "ananta",
+        "無限大",
+        "노바시티",
+        "nova city",
+        "project mugen",
+        "mugen",
+        "넷이즈",
+        "netease",
+        "naked rain"
+      ],
+      "tools": [
+        {
+          "label": {
+            "ko": "계산기",
+            "en": "Calculator",
+            "zh-Hant": "計算機"
+          },
+          "href": "/ko/ananta/tools/calculator/",
+          "cat": "tool",
+          "aliases": [
+            "계산기",
+            "무기 계산기",
+            "calculator"
+          ]
+        },
+        {
+          "label": {
+            "ko": "지도",
+            "en": "Map",
+            "zh-Hant": "地圖"
+          },
+          "href": "/ko/ananta/map/",
+          "cat": "tool",
+          "aliases": [
+            "지도",
+            "맵",
+            "노바시티 지도",
+            "map"
+          ]
+        },
+        {
+          "label": {
+            "ko": "캐릭터",
+            "en": "Characters",
+            "zh-Hant": "角色"
+          },
+          "href": "/ko/ananta/characters/",
+          "cat": "stats",
+          "aliases": [
+            "캐릭터",
+            "등장인물",
+            "characters"
+          ]
+        }
+      ],
+      "pending_reason": "147-A 예약 등록 — site/extra/ananta/index.html(뮤즈 PR #266)이 source 에 병합되고 공통 크롬·SEO·탭 앵커 계약(scripts/build.py extra_app_contract_missing)을 충족하면 EXTRA_APPS 로 자동 편입된다. 그 전에는 build.py 가 이 메타를 apps_meta 에 합치지 않는다.",
+      "source": "PR #266 site/extra/ananta/index.html · data/games/ananta/game_meta.json(states.game=prereg) · data/registry.json"
+    }
   }
 }

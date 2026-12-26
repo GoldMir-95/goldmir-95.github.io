@@ -2031,6 +2031,10 @@ def main() -> int:
         else:
             check_html_shell(extra, require_meta=extra.name == "404.html")
     for game in site.games:
+        if game.slug in builder.EXTRA_APPS:
+            # 147-A: 이중 허브(예: ANANTA)의 /{slug}/ 는 짧은 주소가 아니라 독립 허브 본편이다 —
+            # 계약은 check_extra_apps 가 본다.
+            continue
         shortcut = DIST / game.slug / "index.html"
         if not shortcut.exists():
             errors.append(f"/{game.slug}/ 바로가기 페이지 없음")
