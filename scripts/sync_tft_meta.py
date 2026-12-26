@@ -1,0 +1,1057 @@
+#!/usr/bin/env python3
+"""NEXA TFT 메타 동기화 파이프라인 (126-A).
+
+무엇을 하는가
+-------------
+1) 원천 수집(네트워크)
+   - Riot Data Dragon 16.24.1 ko_KR
+       · data/ko_KR/tft-champion.json  → TFT 전용 유닛 포함 전 챔피언의 cost·tier·공식 아이콘
+       · data/ko_KR/champion.json      → 일반 챔피언 초상화(img/champion/<id>.png) 존재 확인
+       · data/ko_KR/tft-item.json      → 아이템 id↔한국어 이름 확인
+   - OP.GG TFT 추천 조합(공개 HTML)  https://op.gg/ko/tft/meta-trends/comps
+       · 조합 45개: 평균 순위·픽률·승률(1등 확률)·순방률·게임 수·3성 표시·유닛
+       · 페이지 머리: 분석한 소환사 보드 수·최근 업데이트·패치 라벨
+2) 정규화 → data/tft/meta.json (SSOT 스냅샷)
+   patch_version / augment_patch / updated_at(KST) / sample_boards /
+   decks[*].stats{avg_place, top4_rate, win_rate, pick_rate, games} /
+   decks[*].units[*]{cost, star, items, pos, icon}
+3) 허브 반영(--update-hub) → site/extra/tft/index.html 의 #tft-data 와 표시 확인일 갱신
+4) 검증(--check) → 오프라인 일관성 검사(스키마·4대 지표·좌표·아이콘 매핑·허브 일치)
+
+안전장치
+--------
+- 네트워크 실패(또는 --offline)면 data/tft/sources/ 캐시로 폴백한다. 캐시도 없으면 종료 코드 2.
+- 수치를 지어내지 않는다. OP.GG 와 매칭되지 않으면 기존 값을 유지하고 unverified 에 기록한다.
+- 이 스크립트는 커밋·푸시·배포를 하지 않는다. 워크플로 초안(docs/126a-sync-tft-meta.workflow.yml → 설치: .github/workflows/sync-tft-meta.yml)도
+  수동 workflow_dispatch 로만 돌며, 변경이 있으면 Draft PR 초안만 만든다(자동 병합·배포 금지).
+
+사용 예
+-------
+  python3 scripts/sync_tft_meta.py                    # 드라이런(라이브 조회 → 무엇이 바뀔지 출력)
+  python3 scripts/sync_tft_meta.py --write            # data/tft/meta.json + sources 캐시 갱신
+  python3 scripts/sync_tft_meta.py --write --update-hub   # 허브 #tft-data 까지 반영
+  python3 scripts/sync_tft_meta.py --offline --write  # 캐시만으로 정규화(네트워크 없음)
+  python3 scripts/sync_tft_meta.py --check            # 오프라인 검증(CI·테스트용)
+  python3 scripts/sync_tft_meta.py --json             # 기계 판독용 요약
+"""
+from __future__ import annotations
+
+import argparse
+import html as html_lib
+import json
+import re
+import sys
+import time
+import urllib.error
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+HUB = ROOT / "site" / "extra" / "tft" / "index.html"
+DATA_DIR = ROOT / "data" / "tft"
+META_PATH = DATA_DIR / "meta.json"
+SOURCES_DIR = DATA_DIR / "sources"
+
+KST = timezone(timedelta(hours=9))
+
+DD_BASE = "https://ddragon.leagueoflegends.com"
+DD_HOST = "ddragon.leagueoflegends.com"
+OPGG_URL = "https://op.gg/ko/tft/meta-trends/comps"
+UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+      "(KHTML, like Gecko) Chrome/120.0 Safari/537.36 NEXA-TFT-Sync/126A")
+
+SCHEMA_VERSION = "1.0"
+
+# 세트 19 프리즘 투어 공식 7코스트 4종(스미치·라칸·소나·내셔 남작). Data Dragon cost=7 이 실제 값이다.
+SEVEN_COST_UNITS = {"스미치", "라칸", "소나", "내셔 남작"}
+ALLOWED_COSTS = {1, 2, 3, 4, 5, 7}
+
+# 확인일(집계 기준일) 규칙: 평균 등수가 이 값 미만이면 S, 아니면 A (2026-12-20 스냅샷과 같은 규칙).
+S_TIER_AVG_LIMIT = 4.30
+
+POS_RE = re.compile(r"^([0-3])-([0-6])$")
+DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+# 허브와 동일한 TFT 전용 유닛(tft-champion 그룹) 아이콘. DDragon tft-champion.json 의 image.icon 에서 온다.
+TFT_ONLY_IDS = ("Smeech", "Alune", "Kobuko")
+
+
+# --------------------------------------------------------------------------- #
+# 유틸
+# --------------------------------------------------------------------------- #
+class SyncError(RuntimeError):
+    pass
+
+
+def kst_now() -> datetime:
+    return datetime.now(KST).replace(microsecond=0)
+
+
+def iso(dt: datetime) -> str:
+    return dt.isoformat()
+
+
+def fetch_text(url: str, timeout: int = 30) -> str:
+    """GET 텍스트. 실패하면 SyncError."""
+    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "*/*"})
+    last = None
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                if resp.status != 200:
+                    raise SyncError(f"HTTP {resp.status} {url}")
+                raw = resp.read()
+                return raw.decode("utf-8-sig", errors="replace")
+        except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, OSError) as exc:  # noqa: PERF203
+            last = exc
+            time.sleep(0.8 * (attempt + 1))
+    raise SyncError(f"요청 실패 {url}: {last}")
+
+
+def read_json(path: Path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def write_json(path: Path, payload) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+# --------------------------------------------------------------------------- #
+# 허브(사이트) 읽기/쓰기
+# --------------------------------------------------------------------------- #
+SCRIPT_RE = re.compile(
+    r'(<script id="tft-data" type="application/json">)(.*?)(</script>)', re.S)
+
+
+def read_hub(path: Path = HUB) -> tuple[str, dict]:
+    text = path.read_text(encoding="utf-8")
+    m = SCRIPT_RE.search(text)
+    if not m:
+        raise SyncError(f"{path}: <script id=\"tft-data\"> 블록을 찾지 못했습니다")
+    return text, json.loads(m.group(2))
+
+
+def dump_hub_data(data: dict) -> str:
+    """허브 tft-data 블록과 같은 서식(ensure_ascii=False, indent=2)으로 직렬화."""
+    return json.dumps(data, ensure_ascii=False, indent=2)
+
+
+def write_hub(path: Path, text: str, data: dict) -> None:
+    block = dump_hub_data(data)
+    new_text, n = SCRIPT_RE.subn(lambda m: m.group(1) + block + m.group(3), text, count=1)
+    if n != 1:
+        raise SyncError("tft-data 블록 치환 실패")
+    path.write_text(new_text, encoding="utf-8")
+
+
+def hub_ddragon_version(data: dict) -> str:
+    m = re.search(r"/cdn/([0-9][0-9.]+)/", str(data.get("dd") or ""))
+    if not m:
+        raise SyncError("허브 dd 에서 Data Dragon 버전을 찾지 못했습니다")
+    return m.group(1)
+
+
+def hub_item_images(html_text: str) -> dict:
+    return json.JSONDecoder().raw_decode(html_text.split("var itemImages = ", 1)[1])[0]
+
+
+# --------------------------------------------------------------------------- #
+# 원천 1 — Data Dragon
+# --------------------------------------------------------------------------- #
+def fetch_ddragon(version: str) -> dict:
+    tft_champ = json.loads(fetch_text(f"{DD_BASE}/cdn/{version}/data/ko_KR/tft-champion.json"))
+    champs = json.loads(fetch_text(f"{DD_BASE}/cdn/{version}/data/ko_KR/champion.json"))
+    items = json.loads(fetch_text(f"{DD_BASE}/cdn/{version}/data/ko_KR/tft-item.json"))
+    return normalize_ddragon(version, tft_champ, champs, items)
+
+
+def normalize_ddragon(version: str, tft_champ: dict, champs: dict, items: dict) -> dict:
+    """Data Dragon 원문 → 캐시/정규화용 최소 구조."""
+    tft_map: dict[str, dict] = {}
+    duplicate_names: dict[str, list] = {}
+    for cid, c in (tft_champ.get("data") or {}).items():
+        name = c.get("name") or ""
+        entry = {
+            "id": cid,
+            "name": name,
+            "cost": c.get("cost"),
+            "tier": c.get("tier"),
+            "icon": (c.get("image") or {}).get("icon"),
+        }
+        duplicate_names.setdefault(name, []).append(cid)
+        tft_map.setdefault(name, entry)
+    dups = {k: v for k, v in duplicate_names.items() if len(v) > 1}
+    return {
+        "version": version,
+        "tft_champions": tft_map,
+        "tft_champion_duplicates": dups,
+        "champion_ids": sorted((champs.get("data") or {}).keys()),
+        "tft_items": {iid: (it.get("name") or "") for iid, it in (items.get("data") or {}).items()},
+    }
+
+
+def ddragon_cache_path(version: str) -> Path:
+    return SOURCES_DIR / f"ddragon_{version}.json"
+
+
+def ddragon_latest_version() -> str:
+    versions = json.loads(fetch_text(f"{DD_BASE}/api/versions.json"))
+    if not versions:
+        raise SyncError("Data Dragon versions.json 이 비어 있습니다")
+    return versions[0]
+
+
+# --------------------------------------------------------------------------- #
+# 원천 2 — OP.GG 추천 조합 페이지 파싱
+# --------------------------------------------------------------------------- #
+OPGG_STAT_RE = re.compile(
+    r"평균 순위 ([\d.]+) 픽률 ([\d.]+) 승률 ([\d.]+)% 순방률 ([\d.]+)% 게임 수 ([\d,]+)")
+OPGG_DIFF = r"(?:쉬움|보통|어려움)"
+
+
+def _text_of(seg: str) -> str:
+    txt = re.sub(r"<script.*?</script>", " ", seg, flags=re.S)
+    txt = re.sub(r"<[^>]+>", " ", txt)
+    return html_lib.unescape(re.sub(r"\s+", " ", txt)).strip()
+
+
+def parse_opgg(html_text: str) -> dict:
+    """OP.GG TFT 추천 조합 HTML → {comps, analyzed_boards, updated_text, patch_label}."""
+    comps = []
+    for chunk in html_text.split("<article ")[1:]:
+        m = re.match(r'id="tft-comp-([0-9a-f]{32})"', chunk)
+        if not m:
+            continue
+        end = chunk.find("<article")
+        seg = chunk[:end] if end > 0 else chunk
+        text = _text_of(seg)
+        sm = OPGG_STAT_RE.search(text)
+        if not sm:
+            continue
+        body = text.split(">", 1)[1].strip() if ">" in text else text
+        head = body[: body.find("1st ")] if "1st " in body else body
+        name = re.sub(rf"\s+\d+\s+{OPGG_DIFF}\b.*$", "", head).strip()
+
+        blocks = seg.split('data-slot="tft-avatar" data-tft-frame="avatar"')[1:]
+        units = []
+        for b in blocks:
+            nm = re.search(r'data-tft-frame="name"[^>]*>([^<]+)<', b)
+            if not nm:
+                continue
+            items = re.findall(r'data-tft-frame="item focus"[^>]*aria-label="([^"]+)"', b)
+            units.append({
+                "name": html_lib.unescape(nm.group(1)).strip(),
+                "star3": 'aria-label="★★★"' in b,
+                "items": [html_lib.unescape(x) for x in items[:3]],
+            })
+        if not units:
+            continue
+        short = re.search(r'aria-label="조합 펼치기: ([^"]+)"', seg)
+        traits = []
+        for cnt, tr in re.findall(r'aria-label="(\d+) ([^"]{1,24})"', seg):
+            if f"{cnt} {tr}" not in traits:
+                traits.append(f"{cnt} {tr}")
+        comps.append({
+            "id": m.group(1),
+            "name": name,
+            "short_name": html_lib.unescape(short.group(1)) if short else name,
+            "avg": float(sm.group(1)),
+            "pick": float(sm.group(2)),
+            "win": float(sm.group(3)),
+            "top4": float(sm.group(4)),
+            "games": int(sm.group(5).replace(",", "")),
+            "units": units,
+            "traits": traits,
+        })
+
+    page_text = _text_of(html_text)
+    boards = re.search(r"분석한 소환사 보드\s*:\s*([\d,]+)", page_text)
+    upd = re.search(r"최근 업데이트\s*:\s*([^ ]+(?:\s?[^ ]+)?)", page_text)
+    plabel = re.search(r"추천 조합\s*\(패치\s*([0-9.]+[a-z]?)\)", page_text)
+    return {
+        "url": OPGG_URL,
+        "patch_label": plabel.group(1) if plabel else None,
+        "analyzed_boards": int(boards.group(1).replace(",", "")) if boards else None,
+        "updated_text": upd.group(1).strip() if upd else None,
+        "comps": comps,
+    }
+
+
+def opgg_cache_path(date: str) -> Path:
+    return SOURCES_DIR / f"opgg_comps_{date}.json"
+
+
+def latest_cached_opgg() -> Path | None:
+    files = sorted(SOURCES_DIR.glob("opgg_comps_*.json"))
+    return files[-1] if files else None
+
+
+def latest_cached_ddragon() -> Path | None:
+    files = sorted(SOURCES_DIR.glob("ddragon_*.json"))
+    return files[-1] if files else None
+
+
+# --------------------------------------------------------------------------- #
+# 매칭 — 로컬 덱 ↔ OP.GG 조합
+# --------------------------------------------------------------------------- #
+def deck_carry_tokens(deck: dict) -> list[str]:
+    return [t.strip() for t in str(deck.get("carry") or "").split("·") if t.strip()]
+
+
+def score_comp(deck: dict, comp: dict) -> dict:
+    lu = [u["n"] for u in deck.get("units") or []]
+    cu = [u["name"] for u in comp.get("units") or []]
+    inter = len(set(lu) & set(cu))
+    union = len(set(lu) | set(cu)) or 1
+    carry_tokens = deck_carry_tokens(deck)
+    first = cu[0] if cu else ""
+    carry_first = first in carry_tokens
+    carry_any = any(t in cu for t in carry_tokens)
+    return {
+        "overlap": inter,
+        "local_units": len(set(lu)),
+        "comp_units": len(set(cu)),
+        "jaccard": round(inter / union, 3),
+        "carry_first": carry_first,
+        "carry_any": carry_any,
+    }
+
+
+def confidence_of(score: dict) -> str:
+    if score["jaccard"] >= 0.75 and score["carry_any"]:
+        return "high"
+    if score["jaccard"] >= 0.5 and score["carry_any"]:
+        return "medium"
+    if score["carry_any"]:
+        return "low"
+    return "none"
+
+
+def match_deck(deck: dict, comps: list[dict], override_id: str | None = None) -> tuple[dict | None, dict]:
+    """가장 잘 맞는 OP.GG 조합 1개와 점수. override_id 가 있으면 그 조합을 강제한다."""
+    if not comps:
+        return None, {"confidence": "none", "reason": "OP.GG 조합 목록 없음"}
+    if override_id:
+        for c in comps:
+            if c["id"] == override_id:
+                sc = score_comp(deck, c)
+                sc["confidence"] = "manual"
+                return c, sc
+        return None, {"confidence": "none", "reason": f"override {override_id} 없음"}
+
+    scored = []
+    for c in comps:
+        sc = score_comp(deck, c)
+        conf = confidence_of(sc)
+        scored.append((conf, sc, c))
+    # high > medium > low > none, 그다음 jaccard, overlap, 게임 수(표본 큰 쪽)
+    rank = {"high": 3, "medium": 2, "low": 1, "none": 0}
+    scored.sort(key=lambda t: (rank[t[0]], t[1]["jaccard"], t[1]["overlap"], t[2]["games"]), reverse=True)
+    conf, sc, comp = scored[0]
+    sc = dict(sc)
+    sc["confidence"] = conf
+    if conf == "none":
+        return None, sc
+    # 동점(같은 로스터·같은 점수) 경쟁자가 있으면 표본이 큰 쪽을 쓰고 기록한다
+    rivals = [c for (cf, s, c) in scored[1:] if cf == conf and s["jaccard"] == sc["jaccard"] and s["overlap"] == sc["overlap"]]
+    if rivals:
+        sc["tied_with"] = [r["id"] for r in rivals]
+    return comp, sc
+
+
+# --------------------------------------------------------------------------- #
+# 정규화 — 스냅샷 합성
+# --------------------------------------------------------------------------- #
+def format_stats(stats: dict) -> dict:
+    """meta 숫자 지표 → 허브 표시 문자열(기존 표기와 동일: 평균·픽률·1등 2자리, 순방률 1자리)."""
+    out = {}
+    if stats.get("avg_place") is not None:
+        out["avg"] = f"{stats['avg_place']:.2f}"
+    if stats.get("top4_rate") is not None:
+        out["top4"] = f"{stats['top4_rate'] * 100:.1f}%"
+    if stats.get("pick_rate") is not None:
+        out["pick"] = f"{stats['pick_rate'] * 100:.2f}%"
+    if stats.get("win_rate") is not None:
+        out["win"] = f"{stats['win_rate'] * 100:.2f}%"
+    if stats.get("games"):
+        out["games"] = f"{stats['games']:,}판"
+    return out
+
+
+def unit_icon_url(unit_name: str, champion_id: str, dd: dict) -> tuple[str | None, str]:
+    """(아이콘 URL, 근거). champion/<id>.png 가 없으면 tft-champion/<icon>.png."""
+    base_champ = f"{DD_BASE}/cdn/{dd['version']}/img/champion/"
+    base_tft = f"{DD_BASE}/cdn/{dd['version']}/img/tft-champion/"
+    if champion_id in set(dd.get("champion_ids") or []):
+        return base_champ + champion_id + ".png", "ddragon-champion"
+    entry = (dd.get("tft_champions") or {}).get(unit_name)
+    if entry and entry.get("icon"):
+        return base_tft + entry["icon"], "ddragon-tft-champion"
+    return None, "none"
+
+
+def build_snapshot(hub_data: dict, dd: dict, opgg: dict, now: datetime,
+                   overrides: dict | None = None,
+                   hub_checked_before: str | None = None) -> tuple[dict, list[str]]:
+    """허브 데이터 + Data Dragon + OP.GG → meta.json 스냅샷."""
+    overrides = overrides or {}
+    comps = opgg.get("comps") or []
+    problems: list[str] = []
+    meta_checked = now.strftime("%Y-%m-%d")
+
+    decks_out = []
+    boards_out = []
+    for deck in hub_data.get("decks") or []:
+        comp, sc = match_deck(deck, comps, overrides.get(deck["id"]))
+        conf = sc.get("confidence", "none")
+        units_out = []
+        star3_names = {u["name"] for u in (comp or {}).get("units", []) if u.get("star3")}
+        for u in deck.get("units") or []:
+            name = u["n"]
+            tft_entry = (dd.get("tft_champions") or {}).get(name)
+            if not tft_entry:
+                problems.append(f"{deck['id']} 유닛 '{name}': Data Dragon tft-champion 에 없음")
+            cost = tft_entry.get("cost") if tft_entry else None
+            # star: OP.GG 3성 표시 → 3. 매칭이 없으면 허브 기존 star 값 유지. 그 밖은 최종 보드 관례상 2성.
+            if conf in ("high", "medium", "manual") and comp is not None:
+                if name in star3_names:
+                    star, star_src = 3, "opgg-3star"
+                else:
+                    star, star_src = 2, "default-2star"
+            elif u.get("star") == 3:
+                star, star_src = 3, "hub-3star"
+            else:
+                star, star_src = 2, "default-2star"
+            url, url_src = unit_icon_url(name, u.get("c") or "", dd)
+            if not url:
+                problems.append(f"{deck['id']} 유닛 '{name}': 아이콘 URL 을 찾지 못함")
+            units_out.append({
+                "name": name,
+                "champion_id": u.get("c") or "",
+                "cost": cost,
+                "star": star,
+                "star_source": star_src,
+                "items": list(u.get("items") or [])[:3],
+                "pos": u.get("pos") or "",
+                "pos_estimated": bool(u.get("posEstimated")),
+                "icon": url,
+                "icon_source": url_src,
+            })
+
+        if comp is not None:
+            stats = {
+                "avg_place": round(comp["avg"], 2),
+                "top4_rate": round(comp["top4"] / 100.0, 4),
+                "win_rate": round(comp["win"] / 100.0, 4),
+                "pick_rate": round(comp["pick"] / 100.0, 4),
+                "games": int(comp["games"]),
+            }
+            src = {
+                "provider": "op.gg",
+                "url": OPGG_URL,
+                "comp_id": comp["id"],
+                "comp_name": comp["name"],
+                "match": {
+                    "roster_overlap": f"{sc['overlap']}/{sc['local_units']}",
+                    "jaccard": sc["jaccard"],
+                    "carry_first": sc["carry_first"],
+                    "confidence": conf,
+                    "provisional": conf == "low",
+                    **({"tied_with": sc["tied_with"]} if sc.get("tied_with") else {}),
+                },
+                "fetched_at": iso(now),
+            }
+        else:
+            # 매칭 실패 — 기존 허브 수치를 보존하고 win_rate 는 미확인으로 남긴다(날조 금지).
+            legacy = deck.get("stats") or {}
+            stats = {
+                "avg_place": float(str(legacy.get("avg") or "0").replace("%", "") or 0) or None,
+                "top4_rate": _parse_pct(legacy.get("top4")),
+                "win_rate": None,
+                "pick_rate": _parse_pct(legacy.get("pick")),
+                "games": None,
+            }
+            src = {"provider": "legacy", "note": "OP.GG 매칭 실패 — 2026-12-20 스냅샷 보존", "match": sc}
+
+        decks_out.append({
+            "id": deck["id"],
+            "name": deck["name"],
+            "tier": tier_for(stats["avg_place"]),
+            "tier_before": deck.get("tier"),
+            "tempo": deck.get("tempo"),
+            "carry": deck.get("carry"),
+            "traits": list(deck.get("traits") or []),
+            "stats": stats,
+            "stats_source": src,
+            "guide_checked": meta_checked,
+            "units": units_out,
+        })
+        boards_out.append(board_of(deck, units_out))
+
+    drop = _diff_summary(hub_data, decks_out)
+    meta = {
+        "schema_version": SCHEMA_VERSION,
+        "game": "tft",
+        "patch_version": (hub_data.get("patch") or {}).get("currentVersion"),
+        "patch_since": (hub_data.get("patch") or {}).get("since"),
+        "augment_patch": "19.1",
+        "augment_patch_note": (
+            "증강 20종 S/A 등급은 19.1 기준 편집 판단을 유지합니다(130-B: 19.2 등급을 판정할 공개 출처 없음). "
+            "19.2 공식 패치 노트에서 '복제 생성' 등 일부 증강 조정이 확인돼 19.1 등급을 19.2 라고 표기하지 않습니다."
+        ),
+        "updated_at": iso(now),
+        "updated_at_kst": now.strftime("%Y-%m-%d %H:%M KST"),
+        "meta_checked": meta_checked,
+        "meta_checked_before": hub_checked_before,
+        "ddragon_version": dd["version"],
+        "ddragon": {
+            "champion_base": f"{DD_BASE}/cdn/{dd['version']}/img/champion/",
+            "tft_champion_base": f"{DD_BASE}/cdn/{dd['version']}/img/tft-champion/",
+            "tft_item_base": f"{DD_BASE}/cdn/{dd['version']}/img/tft-item/",
+        },
+        "tft_only_icons": {
+            cid: {
+                "icon": (dd.get("tft_champions") or {}).get(name, {}).get("icon"),
+                "url": f"{DD_BASE}/cdn/{dd['version']}/img/tft-champion/{(dd.get('tft_champions') or {}).get(name, {}).get('icon') or ''}",
+            }
+            for cid, name in (("Smeech", "스미치"), ("Alune", "알룬"), ("Kobuko", "코부코"))
+        },
+        "opgg": {
+            "url": opgg.get("url") or OPGG_URL,
+            "patch_label": opgg.get("patch_label"),
+            "analyzed_boards": opgg.get("analyzed_boards"),
+            "updated_text": opgg.get("updated_text"),
+            "comps_parsed": len(comps),
+            "games_sum": sum(c["games"] for c in comps),
+        },
+        "decks": decks_out,
+        "sample_boards": boards_out,
+        "audit": {
+            "tier_rule": f"avg_place < {S_TIER_AVG_LIMIT:.2f} → S, 그 외 A",
+            "unverified": [
+                "augment_patch: 19.1 유지(19.2 증강 등급 판정 출처 없음)",
+                "star_source='default-2star': OP.GG 는 3성만 표시 — 3성 미표시 유닛은 최종 보드 관례상 2성으로 기록",
+                "pos/pos_estimated: 기존 허브 배치(출처 미확인 칸은 pos_estimated=true) 보존",
+                "items: 허브 편집 목록(OP.GG 표시에는 상징 엠블럼이 섞여 있어 덮어쓰지 않음)",
+            ] + [
+                f"{d['id']}: OP.GG '{d['stats_source']['comp_name']}' 와 로스터 {d['stats_source']['match']['roster_overlap']} 일치(jaccard {d['stats_source']['match']['jaccard']}) — "
+                "신뢰도 low, OP.GG 수치를 잠정 적용. 로컬 보드는 별도 변형이며 사람 판단 필요"
+                for d in decks_out
+                if (d.get("stats_source") or {}).get("match", {}).get("confidence") == "low"
+            ],
+        },
+        "diff": drop,
+    }
+    return meta, problems
+
+
+def _parse_pct(v) -> float | None:
+    s = str(v or "").replace("%", "").strip()
+    try:
+        return round(float(s) / 100.0, 4)
+    except ValueError:
+        return None
+
+
+def tier_for(avg_place: float | None) -> str:
+    if avg_place is not None and avg_place < S_TIER_AVG_LIMIT:
+        return "S"
+    return "A"
+
+
+def board_of(deck: dict, units_out: list[dict]) -> dict:
+    rows = []
+    seen = set()
+    for u in units_out:
+        m = POS_RE.match(str(u.get("pos") or ""))
+        if not m:
+            continue
+        key = u["pos"]
+        if key in seen:
+            continue
+        seen.add(key)
+        rows.append({
+            "name": u["name"],
+            "pos": key,
+            "row": int(m.group(1)),
+            "col": int(m.group(2)),
+            "star": u["star"],
+            "cost": u["cost"],
+            "items": list(u["items"]),
+        })
+    rows.sort(key=lambda r: (r["row"], r["col"]))
+    return {
+        "deck_id": deck["id"],
+        "deck_name": deck["name"],
+        "rows": 4,
+        "cols": 7,
+        "units": rows,
+    }
+
+
+def _diff_summary(hub_data: dict, decks_out: list[dict]) -> dict:
+    """허브 현재 값 대비 변경 요약(드라이런 출력·PR 본문용)."""
+    by_id = {d["id"]: d for d in decks_out}
+    changes = []
+    for d in hub_data.get("decks") or []:
+        nd = by_id.get(d["id"])
+        if not nd:
+            continue
+        st = d.get("stats") or {}
+        new_stats = format_stats(nd["stats"])
+        for key in ("avg", "top4", "pick", "win", "games"):
+            cur = st.get(key)
+            new = new_stats.get(key)
+            if (cur or None) != (new or None):
+                changes.append({"deck": d["id"], "field": f"stats.{key}", "before": cur, "after": new})
+        if d.get("tier") != nd["tier"]:
+            changes.append({"deck": d["id"], "field": "tier", "before": d.get("tier"), "after": nd["tier"]})
+    return {"stats_changes": changes, "decks_changed": sorted({c["deck"] for c in changes})}
+
+
+# --------------------------------------------------------------------------- #
+# 허브 반영
+# --------------------------------------------------------------------------- #
+def apply_to_hub(html_text: str, hub_data: dict, meta: dict) -> tuple[str, dict, list[str]]:
+    """meta 를 허브 #tft-data 와 표시 확인일에 반영한 새 텍스트/데이터를 돌려준다."""
+    notes: list[str] = []
+    decks_meta = {d["id"]: d for d in meta["decks"]}
+    old_checked = (hub_data.get("patch") or {}).get("checked")
+    new_checked = meta["meta_checked"]
+
+    for d in hub_data.get("decks") or []:
+        m = decks_meta.get(d["id"])
+        if not m:
+            continue
+        u_by_name = {u["name"]: u for u in m["units"]}
+        for u in d.get("units") or []:
+            mu = u_by_name.get(u["n"])
+            if not mu:
+                continue
+            if mu.get("cost") is not None:
+                u["cost"] = mu["cost"]
+            u["star"] = mu["star"]
+        st = d.setdefault("stats", {})
+        st.update(format_stats(m["stats"]))
+        d["tier"] = m["tier"]
+        g = d.get("guide")
+        if isinstance(g, dict) and "checked" in g:
+            g["checked"] = new_checked
+    hub_data.setdefault("patch", {})["checked"] = new_checked
+    block = dump_hub_data(hub_data)
+    new_html, n = SCRIPT_RE.subn(lambda m: m.group(1) + block + m.group(3), html_text, count=1)
+    if n != 1:
+        raise SyncError("tft-data 블록 치환 실패")
+
+    # 표시 확인일 치환(허브 HTML 의 모든 스냅샷 날짜 표기 — JSON 블록은 위에서 이미 새 날짜)
+    if old_checked and old_checked != new_checked:
+        n_date = new_html.count(old_checked)
+        new_html = new_html.replace(old_checked, new_checked)
+        oy, om, od = old_checked.split("-")
+        ny, nm, nd = new_checked.split("-")
+        old_ko = f"{oy}년 {int(om)}월 {int(od)}일"
+        new_ko = f"{ny}년 {int(nm)}월 {int(nd)}일"
+        n_ko = new_html.count(old_ko)
+        new_html = new_html.replace(old_ko, new_ko)
+        notes.append(f"확인일 치환 {old_checked}→{new_checked} ({n_date}곳) · {old_ko}→{new_ko} ({n_ko}곳)")
+    boards = (meta.get("opgg") or {}).get("analyzed_boards")
+    if boards:
+        m = re.search(r"분석 보드 ([\d,]+)개", new_html)
+        if m and m.group(1) != f"{boards:,}":
+            new_html = new_html.replace(m.group(1), f"{boards:,}")
+            notes.append(f"분석 보드 수 {m.group(1)} → {boards:,}")
+    return new_html, hub_data, notes
+
+
+# --------------------------------------------------------------------------- #
+# 검증(--check)
+# --------------------------------------------------------------------------- #
+def validate(meta: dict, hub_data: dict, html_text: str, dd: dict | None, opgg: dict | None) -> list[str]:
+    errs: list[str] = []
+
+    def need(cond: bool, msg: str) -> None:
+        if not cond:
+            errs.append(msg)
+
+    need(meta.get("schema_version") == SCHEMA_VERSION, f"schema_version != {SCHEMA_VERSION}")
+    need(meta.get("game") == "tft", "game != tft")
+    need(bool(meta.get("patch_version")), "patch_version 누락")
+    need(bool(meta.get("augment_patch")), "augment_patch 누락")
+    up = str(meta.get("updated_at") or "")
+    need(up.endswith("+09:00"), f"updated_at 이 KST(+09:00) ISO 가 아님: {up!r}")
+    need(DATE_RE.match(str(meta.get("meta_checked") or "")) is not None, "meta_checked 날짜 형식 오류")
+    need(re.match(r"^\d+\.\d+\.\d+$", str(meta.get("ddragon_version") or "")) is not None, "ddragon_version 오류")
+
+    decks = meta.get("decks") or []
+    need(len(decks) == len(hub_data.get("decks") or []), "decks 수가 허브와 다름")
+    ids = [d["id"] for d in decks]
+    need(len(ids) == len(set(ids)), "decks id 중복")
+
+    for d in decks:
+        st = d.get("stats") or {}
+        for k in ("avg_place", "top4_rate", "win_rate", "pick_rate", "games"):
+            need(st.get(k) is not None, f"{d['id']} stats.{k} 누락")
+        if st.get("avg_place") is not None:
+            need(1.0 <= st["avg_place"] <= 8.0, f"{d['id']} avg_place 범위 밖")
+        for k in ("top4_rate", "win_rate", "pick_rate"):
+            v = st.get(k)
+            if v is not None:
+                need(0.0 <= v <= 1.0, f"{d['id']} {k} 가 0~1 밖: {v}")
+        if st.get("win_rate") is not None and st.get("top4_rate") is not None:
+            need(st["win_rate"] <= st["top4_rate"], f"{d['id']} win_rate > top4_rate")
+        units = d.get("units") or []
+        need(len(units) >= 7, f"{d['id']} 유닛 수 {len(units)} < 7")
+        names = [u["name"] for u in units]
+        need(len(names) == len(set(names)), f"{d['id']} 유닛 이름 중복")
+        for u in units:
+            need(u.get("cost") in ALLOWED_COSTS, f"{d['id']} '{u['name']}' cost {u.get('cost')!r} (허용 {sorted(ALLOWED_COSTS)})")
+            if u.get("cost") == 7:
+                need(u["name"] in SEVEN_COST_UNITS, f"{d['id']} '{u['name']}' cost 7 은 세트19 공식 7코스트 4종만 허용")
+            need(isinstance(u.get("star"), int) and 1 <= u["star"] <= 3, f"{d['id']} '{u['name']}' star 범위 밖: {u.get('star')!r}")
+            need(isinstance(u.get("items"), list) and len(u["items"]) <= 3, f"{d['id']} '{u['name']}' items 3개 초과")
+            need(POS_RE.match(str(u.get("pos") or "")) is not None, f"{d['id']} '{u['name']}' pos 형식 오류: {u.get('pos')!r}")
+            need(bool(u.get("icon")), f"{d['id']} '{u['name']}' icon URL 없음")
+            if u.get("champion_id") in TFT_ONLY_IDS:
+                need("/img/tft-champion/" in str(u.get("icon") or ""),
+                     f"{d['id']} '{u['name']}' TFT 전용 유닛이 tft-champion 아이콘이 아님: {u.get('icon')}")
+            if dd is not None and u.get("champion_id") in set(dd.get("champion_ids") or []):
+                need(str(u.get("icon") or "").endswith(f"/img/champion/{u['champion_id']}.png"),
+                     f"{d['id']} '{u['name']}' 일반 챔피언 아이콘 경로 불일치")
+
+    boards = meta.get("sample_boards") or []
+    need(len(boards) == len(decks), "sample_boards 수가 decks 와 다름")
+    board_by = {b.get("deck_id"): b for b in boards}
+    for d in decks:
+        b = board_by.get(d["id"])
+        need(b is not None, f"{d['id']} sample_board 없음")
+        if not b:
+            continue
+        need((b.get("rows"), b.get("cols")) == (4, 7), f"{d['id']} 보드 크기 != 4x7")
+        coords = [(u["row"], u["col"]) for u in b.get("units") or []]
+        need(len(coords) == len(set(coords)), f"{d['id']} 보드 좌표 중복")
+        need(all(0 <= r <= 3 and 0 <= c <= 6 for r, c in coords), f"{d['id']} 보드 좌표 범위 이탈")
+        deck_units = {u["name"]: u for u in d["units"]}
+        for u in b.get("units") or []:
+            need(u["name"] in deck_units, f"{d['id']} 보드 유닛 '{u['name']}' 이 덱 구성원에 없음")
+            if u["name"] in deck_units:
+                need(u["pos"] == deck_units[u["name"]]["pos"], f"{d['id']} '{u['name']}' 보드 좌표 != 덱 pos")
+                need(u["pos"] == f"{u['row']}-{u['col']}", f"{d['id']} '{u['name']}' 보드 row/col != pos {u['pos']}")
+                need(u.get("star") == deck_units[u["name"]].get("star"), f"{d['id']} '{u['name']}' 보드 star 불일치")
+        # 덱의 모든 (pos 있는) 유닛이 보드에 있어야 한다
+        need(len(b.get("units") or []) == sum(1 for u in d["units"] if u.get("pos")),
+             f"{d['id']} 보드 유닛 수 != 덱 pos 유닛 수")
+
+    # 허브 일치
+    hd = {d["id"]: d for d in hub_data.get("decks") or []}
+    for d in decks:
+        h = hd.get(d["id"])
+        if not h:
+            errs.append(f"허브에 덱 {d['id']} 없음")
+            continue
+        hs = h.get("stats") or {}
+        expect = format_stats(d["stats"])
+        for k, v in expect.items():
+            need(str(hs.get(k)) == str(v), f"허브 {d['id']} stats.{k} '{hs.get(k)}' != meta '{v}'")
+        need(str(h.get("tier")) == d["tier"], f"허브 {d['id']} tier {h.get('tier')} != {d['tier']}")
+        hu = {u["n"]: u for u in h.get("units") or []}
+        for u in d["units"]:
+            x = hu.get(u["name"])
+            if not x:
+                errs.append(f"허브 {d['id']} 유닛 '{u['name']}' 없음")
+                continue
+            need(x.get("cost") == u["cost"], f"허브 {d['id']} '{u['name']}' cost {x.get('cost')} != {u['cost']}")
+            need(x.get("star") == u["star"], f"허브 {d['id']} '{u['name']}' star {x.get('star')} != {u['star']}")
+    need((hub_data.get("patch") or {}).get("checked") == meta.get("meta_checked"),
+         f"허브 patch.checked {hub_data.get('patch', {}).get('checked')} != meta_checked {meta.get('meta_checked')}")
+    need(str(meta.get("meta_checked")) in html_text, "허브 HTML 에 확인일 표기 없음")
+    old = meta.get("meta_checked_before")
+    if old and old != meta.get("meta_checked"):
+        need(old not in html_text, f"허브 HTML 에 옛 확인일 {old} 잔존")
+    return errs
+
+
+# --------------------------------------------------------------------------- #
+# 아이콘 링크 전수 검사(--audit-links) — 실제 HTTP 상태
+# --------------------------------------------------------------------------- #
+def _http_status(url: str, timeout: int = 20) -> int | str:
+    """HEAD → 200 이 아니면 GET 으로 재확인. 상태 코드 또는 오류 문자열."""
+    for method in ("HEAD", "GET"):
+        try:
+            req = urllib.request.Request(url, method=method, headers={"User-Agent": UA})
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                if method == "HEAD":
+                    code = resp.status
+                else:
+                    resp.read(64)
+                    code = resp.status
+            if code == 200 or method == "GET":
+                return code
+        except urllib.error.HTTPError as exc:
+            if method == "GET":
+                return exc.code
+        except (urllib.error.URLError, TimeoutError, OSError) as exc:
+            if method == "GET":
+                return f"ERR {exc}"
+    return "ERR"
+
+
+def collect_icon_urls(meta: dict, hub_html: str) -> list[dict]:
+    """검사 대상: 유닛 아이콘(전 덱) · TFT 전용 아이콘 · 아이템 아이콘(허브 itemImages 44개).
+    시너지(특성)는 허브에서 텍스트 태그(tchips)만 쓰고 아이콘 URL 이 없다 — 검사 대상 0건."""
+    out: dict[str, dict] = {}
+    for d in meta["decks"]:
+        for u in d["units"]:
+            if u.get("icon"):
+                out.setdefault(u["icon"], {"url": u["icon"], "kind": u.get("icon_source") or "unit", "used_by": []})
+                if u["name"] not in out[u["icon"]]["used_by"]:
+                    out[u["icon"]]["used_by"].append(u["name"])
+    for cid, info in (meta.get("tft_only_icons") or {}).items():
+        if info.get("url"):
+            out.setdefault(info["url"], {"url": info["url"], "kind": "ddragon-tft-champion", "used_by": []})
+            if cid not in out[info["url"]]["used_by"]:
+                out[info["url"]]["used_by"].append(cid)
+    base_item = (meta.get("ddragon") or {}).get("tft_item_base") or ""
+    for name, iid in hub_item_images(hub_html).items():
+        url = base_item + iid + ".png"
+        out.setdefault(url, {"url": url, "kind": "ddragon-tft-item", "used_by": []})
+        out[url]["used_by"].append(name)
+    return list(out.values())
+
+
+def cmd_audit_links(args) -> int:
+    hub_text, hub_data = read_hub()
+    meta = read_json(META_PATH)
+    dd = read_json(ddragon_cache_path(meta["ddragon_version"]))
+    targets = collect_icon_urls(meta, hub_text)
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        statuses = list(ex.map(lambda t: _http_status(t["url"]), targets))
+    results = [{**t, "status": s} for t, s in zip(targets, statuses)]
+    broken = [r for r in results if r["status"] != 200]
+
+    # 이름↔id 정합(캐시된 Data Dragon 기준, 오프라인)
+    icons = hub_item_images(hub_text)
+    item_mismatch = [n for n, iid in icons.items() if dd["tft_items"].get(iid) != n]
+    unit_mismatch = []
+    for d in meta["decks"]:
+        for u in d["units"]:
+            if u.get("champion_id") in dd["champion_ids"]:
+                if not str(u.get("icon")).endswith(f"/champion/{u['champion_id']}.png"):
+                    unit_mismatch.append(u["name"])
+            else:
+                ent = dd["tft_champions"].get(u["name"])
+                if not ent or not str(u.get("icon")).endswith("/tft-champion/" + ent["icon"]):
+                    unit_mismatch.append(u["name"])
+    audit = {
+        "checked_at": iso(kst_now()),
+        "total": len(results),
+        "ok": len(results) - len(broken),
+        "broken": len(broken),
+        "item_name_mismatch": len(item_mismatch),
+        "unit_icon_mismatch": len(unit_mismatch),
+        "results": results,
+    }
+    if args.write:
+        write_json(SOURCES_DIR / f"link_audit_{meta['meta_checked']}.json", audit)
+        meta.setdefault("audit", {})["icon_urls"] = {
+            "checked_at": audit["checked_at"], "total": audit["total"], "ok": audit["ok"],
+            "broken": audit["broken"], "item_name_mismatch": audit["item_name_mismatch"],
+            "unit_icon_mismatch": audit["unit_icon_mismatch"],
+            "synergy_icons": "없음 — 특성은 텍스트 태그(tchips)로만 표시",
+            "link_audit_file": f"data/tft/sources/link_audit_{meta['meta_checked']}.json",
+        }
+        write_json(META_PATH, meta)
+    summary = {k: audit[k] for k in ("checked_at", "total", "ok", "broken", "item_name_mismatch", "unit_icon_mismatch")}
+    if args.json:
+        print(json.dumps({**summary, "broken_urls": [r["url"] for r in broken]}, ensure_ascii=False))
+    else:
+        print(f"[audit-links] {summary['total']}개 URL · 200 OK {summary['ok']} · 깨짐 {summary['broken']} · "
+              f"아이템 이름 불일치 {summary['item_name_mismatch']} · 유닛 아이콘 불일치 {summary['unit_icon_mismatch']}")
+        for r in broken:
+            print(f"  ✗ {r['status']} {r['url']}")
+    return 0 if not broken and not item_mismatch and not unit_mismatch else 5
+
+
+# --------------------------------------------------------------------------- #
+# 메인
+# --------------------------------------------------------------------------- #
+def load_overrides(path: Path | None) -> dict:
+    if not path or not path.exists():
+        return {}
+    raw = read_json(path)
+    return dict(raw.get("map") or raw)
+
+
+def gather(args) -> tuple[dict, dict, dict, list[str]]:
+    """(hub_text, hub_data, sources, notes) — 소스는 dd, opgg."""
+    hub_text, hub_data = read_hub()
+    dd_version = hub_ddragon_version(hub_data)
+    notes: list[str] = []
+    dd = opgg = None
+
+    if not args.offline:
+        try:
+            latest = ddragon_latest_version()
+            if latest != dd_version:
+                notes.append(f"Data Dragon 최신 {latest} ≠ 허브 고정 {dd_version} — 허브 아이콘·아이템 경로는 {dd_version} 기준이라 그대로 사용")
+            dd = fetch_ddragon(dd_version)
+            notes.append(f"Data Dragon {dd_version} 라이브 수집")
+        except (SyncError, ValueError, KeyError) as exc:
+            notes.append(f"Data Dragon 라이브 실패 → 캐시 폴백: {exc}")
+            dd = None
+        try:
+            page = fetch_text(OPGG_URL, timeout=45)
+            opgg = parse_opgg(page)
+            opgg["fetched_at"] = iso(kst_now())
+            notes.append(f"OP.GG 라이브 수집 — 조합 {len(opgg['comps'])}개")
+        except (SyncError, ValueError, KeyError) as exc:
+            notes.append(f"OP.GG 라이브 실패 → 캐시 폴백: {exc}")
+            opgg = None
+
+    if dd is None:
+        cache = ddragon_cache_path(dd_version) if ddragon_cache_path(dd_version).exists() else latest_cached_ddragon()
+        if cache is None:
+            raise SyncError("Data Dragon 캐시가 없습니다 — 네트워크에서 한 번 받아야 합니다")
+        dd = read_json(cache)
+        dd["version"] = dd.get("version") or dd_version
+        notes.append(f"Data Dragon 캐시 사용: {cache.name}")
+    if opgg is None:
+        cache = latest_cached_opgg()
+        if cache is None:
+            raise SyncError("OP.GG 캐시가 없습니다 — 네트워크에서 한 번 받아야 합니다")
+        opgg = read_json(cache)
+        notes.append(f"OP.GG 캐시 사용: {cache.name}")
+    return hub_text, hub_data, {"dd": dd, "opgg": opgg}, notes
+
+
+def cmd_check(args) -> int:
+    try:
+        hub_text, hub_data = read_hub()
+        meta = read_json(META_PATH)
+    except (SyncError, FileNotFoundError, json.JSONDecodeError) as exc:
+        print(f"[check] FAIL: {exc}")
+        return 1
+    dd = opgg = None
+    try:
+        dd = read_json(ddragon_cache_path(meta.get("ddragon_version") or hub_ddragon_version(hub_data)))
+    except (FileNotFoundError, json.JSONDecodeError):
+        pass
+    c = latest_cached_opgg()
+    if c:
+        try:
+            opgg = read_json(c)
+        except json.JSONDecodeError:
+            opgg = None
+    errs = validate(meta, hub_data, hub_text, dd, opgg)
+    if args.json:
+        print(json.dumps({"ok": not errs, "errors": errs}, ensure_ascii=False))
+    else:
+        for e in errs:
+            print(f"[check] ERROR: {e}")
+        print(f"[check] {'OK' if not errs else 'FAIL'} — 오류 {len(errs)}건")
+    return 0 if not errs else 1
+
+
+def cmd_sync(args) -> int:
+    hub_text, hub_data, sources, notes = gather(args)
+    dd, opgg = sources["dd"], sources["opgg"]
+    now = kst_now()
+    if args.as_of:
+        now = datetime.fromisoformat(args.as_of)
+        if now.tzinfo is None:
+            now = now.replace(tzinfo=KST)
+    overrides = load_overrides(Path(args.map) if args.map else DATA_DIR / "deck_map.json")
+    before_checked = (hub_data.get("patch") or {}).get("checked")
+
+    meta, problems = build_snapshot(hub_data, dd, opgg, now, overrides, before_checked)
+
+    # --write: sources 캐시 + meta.json → (--update-hub) 허브 반영 → 저장 후 재검증
+    validation_errors: list[str] = []
+    opgg_out = dict(opgg)
+    opgg_out.setdefault("fetched_at", iso(now))
+    date_key = str(opgg_out.get("fetched_at", ""))[:10] or now.strftime("%Y-%m-%d")
+    if args.write:
+        write_json(ddragon_cache_path(dd["version"]), dd)
+        write_json(opgg_cache_path(date_key), opgg_out)
+        write_json(META_PATH, meta)
+        notes.append(f"쓰기: data/tft/meta.json · sources/ddragon_{dd['version']}.json · sources/opgg_comps_{date_key}.json")
+        if args.update_hub:
+            new_html, new_data, hnotes = apply_to_hub(hub_text, hub_data, meta)
+            notes.extend(hnotes)
+            HUB.write_text(new_html, encoding="utf-8")
+            notes.append("쓰기: site/extra/tft/index.html #tft-data + 확인일")
+        chk_text, chk_data = read_hub()
+        validation_errors = validate(meta, chk_data, chk_text, dd, opgg)
+    elif args.update_hub:
+        notes.append("(--update-hub 는 --write 와 함께여야 실제로 저장됩니다 — 드라이런)")
+
+    summary = {
+        "ok": True,
+        "mode": "write" if args.write else "dry-run",
+        "updated_at": meta["updated_at"],
+        "meta_checked": meta["meta_checked"],
+        "patch_version": meta["patch_version"],
+        "augment_patch": meta["augment_patch"],
+        "decks": len(meta["decks"]),
+        "boards": len(meta["sample_boards"]),
+        "opgg_comps": meta["opgg"]["comps_parsed"],
+        "opgg_analyzed_boards": meta["opgg"]["analyzed_boards"],
+        "match_confidence": {d["id"]: d["stats_source"].get("match", {}).get("confidence") for d in meta["decks"]},
+        "stats_changes": meta["diff"]["stats_changes"],
+        "notes": notes,
+        "problems": problems,
+        "validation_errors": validation_errors,
+        "hub_updated": bool(args.write and args.update_hub),
+        "meta_written": bool(args.write),
+    }
+    if validation_errors:
+        summary["ok"] = False
+    if args.json:
+        print(json.dumps(summary, ensure_ascii=False))
+    else:
+        print(f"[sync] {'WRITE' if args.write else 'DRY-RUN'} — patch {meta['patch_version']} · checked {meta['meta_checked']} · "
+              f"덱 {len(meta['decks'])} · 보드 {len(meta['sample_boards'])} · OP.GG 조합 {meta['opgg']['comps_parsed']}")
+        for n in notes:
+            print(f"  · {n}")
+        for c in meta["diff"]["stats_changes"]:
+            print(f"  ~ {c['deck']} {c['field']}: {c['before']} → {c['after']}")
+        for p in problems:
+            print(f"  ! {p}")
+        for e in validation_errors:
+            print(f"  ✗ {e}")
+        print(f"[sync] 매칭 신뢰도: {json.dumps(summary['match_confidence'], ensure_ascii=False)}")
+    if validation_errors:
+        return 4
+    return 0 if not problems else 3
+
+
+def build_parser() -> argparse.ArgumentParser:
+    ap = argparse.ArgumentParser(description="NEXA TFT 메타 동기화 파이프라인 (126-A)")
+    ap.add_argument("--check", action="store_true", help="오프라인 검증만 수행(data/tft/meta.json ↔ 허브)")
+    ap.add_argument("--audit-links", action="store_true", help="아이콘 URL 전수 HTTP 검사(data/tft/sources/link_audit_*.json)")
+    ap.add_argument("--write", action="store_true", help="data/tft/meta.json(+sources 캐시) 저장")
+    ap.add_argument("--update-hub", action="store_true", help="허브 #tft-data·확인일 갱신(--write 필요)")
+    ap.add_argument("--offline", action="store_true", help="네트워크 대신 data/tft/sources 캐시만 사용")
+    ap.add_argument("--json", action="store_true", help="JSON 요약 출력")
+    ap.add_argument("--as-of", default=None, help="updated_at 기준 시각 ISO(기본: 지금 KST)")
+    ap.add_argument("--map", default=None, help="덱↔OP.GG 조합 수동 매핑 JSON(기본 data/tft/deck_map.json)")
+    return ap
+
+
+def main(argv=None) -> int:
+    args = build_parser().parse_args(argv)
+    if args.check:
+        return cmd_check(args)
+    if args.audit_links:
+        return cmd_audit_links(args)
+    try:
+        return cmd_sync(args)
+    except SyncError as exc:
+        print(f"[sync] ERROR: {exc}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

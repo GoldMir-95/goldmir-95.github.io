@@ -16,9 +16,9 @@ data = json.loads(page.split('<script id="tft-data" type="application/json">')[1
 # --- 4) 패치·데이터 기준: 표시 문구와 데이터 일치, 근거 없는 수치 없음 ---
 patch = data["patch"]
 assert patch == {"currentVersion": "19.2", "sampleVersion": "19.2",
-                 "since": "2026-12-15", "checked": "2026-12-20"}, patch
+                 "since": "2026-12-15", "checked": "2026-12-26"}, patch
 assert len(data["decks"]) == 11 and len(data["items"]) == 36 and len(data["components"]) == 8
-assert "메타 덱 <b>11</b>종" in page and "덱 집계 기준 · 2026-12-20 확인" in page  # 087-B lede 통합 문구
+assert "메타 덱 <b>11</b>종" in page and "덱 집계 기준 · 2026-12-26 확인" in page  # 087-B lede 통합 문구
 assert "메타 덱 <b>9</b>종" not in page  # 과거 요약줄 오류 재발 방지
 assert "증강 티어 19.1" in page and 'data-m1a="data-basis"' in page
 comps = [c["k"] for c in data["components"]]
@@ -27,7 +27,8 @@ assert pairs == {tuple(sorted(x)) for x in itertools.combinations_with_replaceme
 names = {i["n"] for i in data["items"]}
 assert len({i["i"] for i in data["items"]}) == 36  # 아이템 slug 유일(독립 주소 후보)
 for d in data["decks"]:
-    assert d["stats"]["games"] == "19.2 메타 집계"
+    # 126-A: 표본은 OP.GG 게임 수("122,381판")로 표기 — 모든 덱에 숫자+판 형식이 있어야 한다
+    assert re.fullmatch(r"[\d,]+판", d["stats"]["games"]), (d["id"], d["stats"]["games"])
     for u in d["units"]:
         for n in u["items"] + u.get("itemAlt", []):
             assert n in names, (d["id"], n)

@@ -34,7 +34,7 @@ ck("tft 증바람 교차 링크", 'href="{{BASE}}/lol/"' in tft)
 ck("lol 핵심템 편집 표기", "실경기 구매율·승률이 아니며" in lol
    and "24챔피언 기본 빌드(NEXA 편집 추천, 패치 26.24)" in lol)
 ck("tft 성향 편집 해석·출처 표기", "성향 이름은 중앙값 기준 NEXA 편집 해석" in tft
-   and "19.2 메타 집계(2026-12-20 확인)" in tft)
+   and "19.2 메타 집계(2026-12-26 확인)" in tft)
 
 loldata = json.loads(re.search(r'id="lol-data"[^>]*>(.*?)</script>', lol, re.S).group(1))
 tftdata = json.loads(re.search(r'id="tft-data"[^>]*>(.*?)</script>', tft, re.S).group(1))
@@ -99,16 +99,17 @@ ck("tft node 실행", out.returncode == 0)
 if out.returncode == 0:
     r = json.loads(out.stdout.strip().splitlines()[-1])
     ck("덱 11종 전부 점으로 변환", r["n"] == 11)
-    ck("중앙값 평균 등수 4.30·순방률 53.1",
-       abs(r["medAvg"] - 4.30) < 1e-9 and abs(r["medTop4"] - 53.1) < 1e-9)
+    # 126-A: 2026-12-26 OP.GG 동기화 스냅샷 기준 값
+    ck("중앙값 평균 등수 4.34·순방률 53.4",
+       abs(r["medAvg"] - 4.34) < 1e-9 and abs(r["medTop4"] - 53.4) < 1e-9)
     ck("안정 상위권 5덱(애쉬 포함)",
-       sorted(r["groups"]["stable-top"]) == ["ashe", "jhin", "kayle", "morde", "qiyana"])
-    ck("1등 지향 드레이븐·순방 안정 베인·리스크 4덱",
-       r["groups"]["first-place"] == ["draven"]
-       and r["groups"]["safe-top4"] == ["vayne"]
+       sorted(r["groups"]["stable-top"]) == ["ashe", "draven", "jhin", "kayle", "qiyana"])
+    ck("1등 지향 비에고·순방 안정 모데카이저·리스크 4덱",
+       r["groups"]["first-place"] == ["viego"]
+       and r["groups"]["safe-top4"] == ["morde"]
        and len(r["groups"]["risky"]) == 4)
-    ck("애쉬 수치 원본 그대로(4.14·58.4)",
-       r["ashe"]["avg"] == 4.14 and r["ashe"]["top4"] == 58.4)
+    ck("애쉬 수치 원본 그대로(4.17·58.0)",
+       r["ashe"]["avg"] == 4.17 and r["ashe"]["top4"] == 58.0)
     ck("중앙값 짝수·빈 입력 처리",
        r["medianEven"] == 2.5 and r["medianEmpty"] == "NaN")
 

@@ -201,9 +201,9 @@ python3 scripts/patch_pipeline_check.py --as-of "2026-12-26 04:40" --strict # er
       "label": "TFT",
       "version": "19.2",
       "hub_version": "19.2",
-      "checked_at": "2026-12-20",
-      "hub_checked_at": "2026-12-20",
-      "checked_age_days": 6,
+      "checked_at": "2026-12-26",
+      "hub_checked_at": "2026-12-26",
+      "checked_age_days": 0,
       "stale_after_days": 14,
       "stale": false,
       "next_patch": "19.3",
@@ -212,7 +212,7 @@ python3 scripts/patch_pipeline_check.py --as-of "2026-12-26 04:40" --strict # er
       "overdue": false,
       "next_patch_unpublished": false,
       "source_url": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/",
-      "apps_updated": "2026-12-20",
+      "apps_updated": "2026-12-26",
       "apps_matches_hub_date": true
     },
     "arc-raiders": {
@@ -241,8 +241,8 @@ python3 scripts/patch_pipeline_check.py --as-of "2026-12-26 04:40" --strict # er
       "match": false
     },
     "tft": {
-      "apps_updated": "2026-12-20",
-      "hub_basis_date": "2026-12-20",
+      "apps_updated": "2026-12-26",
+      "hub_basis_date": "2026-12-26",
       "match": true
     },
     "arc-raiders": {

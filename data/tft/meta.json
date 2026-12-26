@@ -1,0 +1,3053 @@
+{
+  "schema_version": "1.0",
+  "game": "tft",
+  "patch_version": "19.2",
+  "patch_since": "2026-12-15",
+  "augment_patch": "19.1",
+  "augment_patch_note": "증강 20종 S/A 등급은 19.1 기준 편집 판단을 유지합니다(130-B: 19.2 등급을 판정할 공개 출처 없음). 19.2 공식 패치 노트에서 '복제 생성' 등 일부 증강 조정이 확인돼 19.1 등급을 19.2 라고 표기하지 않습니다.",
+  "updated_at": "2026-12-26T13:20:08+09:00",
+  "updated_at_kst": "2026-12-26 13:20 KST",
+  "meta_checked": "2026-12-26",
+  "meta_checked_before": "2026-12-20",
+  "ddragon_version": "16.24.1",
+  "ddragon": {
+    "champion_base": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/",
+    "tft_champion_base": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/",
+    "tft_item_base": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/"
+  },
+  "tft_only_icons": {
+    "Smeech": {
+      "icon": "DA_Smeech19.png",
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Smeech19.png"
+    },
+    "Alune": {
+      "icon": "DA_Alune19.png",
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Alune19.png"
+    },
+    "Kobuko": {
+      "icon": "DA_Kobuko19.png",
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Kobuko19.png"
+    }
+  },
+  "opgg": {
+    "url": "https://op.gg/ko/tft/meta-trends/comps",
+    "patch_label": "19.2b",
+    "analyzed_boards": 4272632,
+    "updated_text": "3분 전",
+    "comps_parsed": 45,
+    "games_sum": 3737181
+  },
+  "decks": [
+    {
+      "id": "ashe",
+      "name": "전쟁기계 애쉬 리롤",
+      "tier": "S",
+      "tier_before": "S",
+      "tempo": "리롤",
+      "carry": "애쉬",
+      "traits": [
+        "전쟁기계",
+        "비치 팝",
+        "안무가",
+        "신속타격대",
+        "비전 마법사"
+      ],
+      "stats": {
+        "avg_place": 4.17,
+        "top4_rate": 0.5801,
+        "win_rate": 0.0928,
+        "pick_rate": 0.0023,
+        "games": 122381
+      },
+      "stats_source": {
+        "provider": "op.gg",
+        "url": "https://op.gg/ko/tft/meta-trends/comps",
+        "comp_id": "c24e8c1a24b4d60060ebe6b568c87c3a",
+        "comp_name": "전쟁기계 애쉬 리롤",
+        "match": {
+          "roster_overlap": "8/8",
+          "jaccard": 1.0,
+          "carry_first": true,
+          "confidence": "high",
+          "provisional": false
+        },
+        "fetched_at": "2026-12-26T13:20:08+09:00"
+      },
+      "guide_checked": "2026-12-26",
+      "units": [
+        {
+          "name": "애쉬",
+          "champion_id": "Ashe",
+          "cost": 2,
+          "star": 3,
+          "star_source": "opgg-3star",
+          "items": [
+            "무한의 대검",
+            "최후의 속삭임",
+            "크라켄의 분노"
+          ],
+          "pos": "3-0",
+          "pos_estimated": false,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Ashe.png",
+          "icon_source": "ddragon-champion"
+        },
+        {
+          "name": "애니",
+          "champion_id": "Annie",
+          "cost": 2,
+          "star": 3,
+          "star_source": "opgg-3star",
+          "items": [
+            "가고일 돌갑옷",
+            "가고일 돌갑옷",
+            "크라운가드"
+          ],
+          "pos": "0-3",
+          "pos_estimated": false,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Annie.png",
+          "icon_source": "ddragon-champion"
+        },
+        {
+          "name": "룰루",
+          "champion_id": "Lulu",
+          "cost": 2,
+          "star": 3,
+          "star_source": "opgg-3star",
+          "items": [
+            "쇼진의 창",
+            "대천사의 지팡이",
+            "푸른 파수꾼"
+          ],
+          "pos": "3-1",
+          "pos_estimated": false,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Lulu.png",
+          "icon_source": "ddragon-champion"
+        },
+        {
+          "name": "타릭",
+          "champion_id": "Taric",
+          "cost": 1,
+          "star": 3,
+          "star_source": "opgg-3star",
+          "items": [
+            "워모그의 갑옷",
+            "가고일 돌갑옷",
+            "정령의 형상"
+          ],
+          "pos": "0-5",
+          "pos_estimated": true,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Taric.png",
+          "icon_source": "ddragon-champion"
+        },
+        {
+          "name": "자크",
+          "champion_id": "Zac",
+          "cost": 4,
+          "star": 2,
+          "star_source": "default-2star",
+          "items": [],
+          "pos": "1-1",
+          "pos_estimated": false,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Zac.png",
+          "icon_source": "ddragon-champion"
+        },
+        {
+          "name": "신드라",
+          "champion_id": "Syndra",
+          "cost": 3,
+          "star": 2,
+          "star_source": "default-2star",
+          "items": [],
+          "pos": "3-4",
+          "pos_estimated": true,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Syndra.png",
+          "icon_source": "ddragon-champion"
+        },
+        {
+          "name": "직스",
+          "champion_id": "Ziggs",
+          "cost": 1,
+          "star": 2,
+          "star_source": "default-2star",
+          "items": [],
+          "pos": "3-6",
+          "pos_estimated": true,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Ziggs.png",
+          "icon_source": "ddragon-champion"
+        },
+        {
+          "name": "요릭",
+          "champion_id": "Yorick",
+          "cost": 4,
+          "star": 2,
+          "star_source": "default-2star",
+          "items": [],
+          "pos": "1-0",
+          "pos_estimated": false,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Yorick.png",
+          "icon_source": "ddragon-champion"
+        }
+      ]
+    },
+    {
+      "id": "jhin",
+      "name": "클래식 진",
+      "tier": "S",
+      "tier_before": "S",
+      "tempo": "표준형",
+      "carry": "진",
+      "traits": [
+        "클래식",
+        "앙코르",
+        "재즈",
+        "경호대",
+        "프론트맨"
+      ],
+      "stats": {
+        "avg_place": 4.29,
+        "top4_rate": 0.5366,
+        "win_rate": 0.1467,
+        "pick_rate": 0.0055,
+        "games": 293942
+      },
+      "stats_source": {
+        "provider": "op.gg",
+        "url": "https://op.gg/ko/tft/meta-trends/comps",
+        "comp_id": "6c1e36df25bbe645af06b1c4532b4e13",
+        "comp_name": "클래식 진 빠른 레벨업",
+        "match": {
+          "roster_overlap": "8/8",
+          "jaccard": 0.889,
+          "carry_first": true,
+          "confidence": "high",
+          "provisional": false
+        },
+        "fetched_at": "2026-12-26T13:20:08+09:00"
+      },
+      "guide_checked": "2026-12-26",
+      "units": [
+        {
+          "name": "진",
+          "champion_id": "Jhin",
+          "cost": 4,
+          "star": 2,
+          "star_source": "default-2star",
+          "items": [
+            "죽음의 검",
+            "무한의 대검",
+            "최후의 속삭임"
+          ],
+          "pos": "3-6",
+          "pos_estimated": true,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Jhin.png",
+          "icon_source": "ddragon-champion"
+        },
+        {
+          "name": "쓰레쉬",
+          "champion_id": "Thresh",
+          "cost": 4,
+          "star": 2,
+          "star_source": "default-2star",
+          "items": [
+            "정령의 형상",
+            "크라운가드",
+            "가고일 돌갑옷"
+          ],
+          "pos": "0-4",
+          "pos_estimated": true,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Thresh.png",
+          "icon_source": "ddragon-champion"
+        },
+        {
+          "name": "블라디미르",
+          "champion_id": "Vladimir",
+          "cost": 5,
+          "star": 2,
+          "star_source": "default-2star",
+          "items": [
+            "푸른 파수꾼",
+            "모렐로노미콘"
+          ],
+          "pos": "2-5",
+          "pos_estimated": true,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Vladimir.png",
+          "icon_source": "ddragon-champion"
+        },
+        {
+          "name": "루시안",
+          "champion_id": "Lucian",
+          "cost": 2,
+          "star": 2,
+          "star_source": "default-2star",
+          "items": [],
+          "pos": "3-1",
+          "pos_estimated": true,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Lucian.png",
+          "icon_source": "ddragon-champion"
+        },
+        {
+          "name": "나서스",
+          "champion_id": "Nasus",
+          "cost": 2,
+          "star": 2,
+          "star_source": "default-2star",
+          "items": [],
+          "pos": "0-2",
+          "pos_estimated": true,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Nasus.png",
+          "icon_source": "ddragon-champion"
+        },
+        {
+          "name": "갈리오",
+          "champion_id": "Galio",
+          "cost": 3,
+          "star": 2,
+          "star_source": "default-2star",
+          "items": [],
+          "pos": "1-3",
+          "pos_estimated": true,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Galio.png",
+          "icon_source": "ddragon-champion"
+        },
+        {
+          "name": "크산테",
+          "champion_id": "KSante",
+          "cost": 3,
+          "star": 2,
+          "star_source": "default-2star",
+          "items": [],
+          "pos": "1-5",
+          "pos_estimated": true,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/KSante.png",
+          "icon_source": "ddragon-champion"
+        },
+        {
+          "name": "멜",
+          "champion_id": "Mel",
+          "cost": 4,
+          "star": 2,
+          "star_source": "default-2star",
+          "items": [],
+          "pos": "2-0",
+          "pos_estimated": true,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Mel.png",
+          "icon_source": "ddragon-champion"
+        }
+      ]
+    },
+    {
+      "id": "kayle",
+      "name": "케일 패스트 8",
+      "tier": "S",
+      "tier_before": "S",
+      "tempo": "패스트 8",
+      "carry": "케일",
+      "traits": [
+        "락",
+        "신속타격대",
+        "펜타킬",
+        "재즈",
+        "비전 마법사"
+      ],
+      "stats": {
+        "avg_place": 4.29,
+        "top4_rate": 0.5523,
+        "win_rate": 0.0911,
+        "pick_rate": 0.0037,
+        "games": 198986
+      },
+      "stats_source": {
+        "provider": "op.gg",
+        "url": "https://op.gg/ko/tft/meta-trends/comps",
+        "comp_id": "b1277196eb5690319ce209148e894b11",
+        "comp_name": "신속타격대 케일 빠른 레벨업",
+        "match": {
+          "roster_overlap": "9/9",
+          "jaccard": 1.0,
+          "carry_first": true,
+          "confidence": "high",
+          "provisional": false
+        },
+        "fetched_at": "2026-12-26T13:20:08+09:00"
+      },
+      "guide_checked": "2026-12-26",
+      "units": [
+        {
+          "name": "케일",
+          "champion_id": "Kayle",
+          "cost": 4,
+          "star": 2,
+          "star_source": "default-2star",
+          "items": [
+            "구인수의 격노검",
+            "타격대의 철퇴",
+            "보석 건틀릿"
+          ],
+          "pos": "3-6",
+          "pos_estimated": true,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Kayle.png",
+          "icon_source": "ddragon-champion"
+        },
+        {
+          "name": "요릭",
+          "champion_id": "Yorick",
+          "cost": 4,
+          "star": 2,
+          "star_source": "default-2star",
+          "items": [
+            "가고일 돌갑옷",
+            "정령의 형상",
+            "크라운가드"
+          ],
+          "pos": "0-5",
+          "pos_estimated": true,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Yorick.png",
+          "icon_source": "ddragon-champion"
+        },
+        {
+          "name": "스미치",
+          "champion_id": "Smeech",
+          "cost": 7,
+          "star": 2,
+          "star_source": "default-2star",
+          "items": [
+            "거인의 결의",
+            "스테락의 도전",
+            "피바라기"
+          ],
+          "pos": "1-5",
+          "pos_estimated": true,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Smeech19.png",
+          "icon_source": "ddragon-tft-champion"
+        },
+        {
+          "name": "멜",
+          "champion_id": "Mel",
+          "cost": 4,
+          "star": 2,
+          "star_source": "default-2star",
+          "items": [
+            "모렐로노미콘",
+            "공허의 지팡이"
+          ],
+          "pos": "3-4",
+          "pos_estimated": true,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Mel.png",
+          "icon_source": "ddragon-champion"
+        },
+        {
+          "name": "로크",
+          "champion_id": "Locke",
+          "cost": 4,
+          "star": 2,
+          "star_source": "default-2star",
+          "items": [],
+          "pos": "0-2",
+          "pos_estimated": true,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Locke.png",
+          "icon_source": "ddragon-champion"
+        },
+        {
+          "name": "갈리오",
+          "champion_id": "Galio",
+          "cost": 3,
+          "star": 2,
+          "star_source": "default-2star",
+          "items": [],
+          "pos": "1-3",
+          "pos_estimated": true,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Galio.png",
+          "icon_source": "ddragon-champion"
+        },
+        {
+          "name": "올라프",
+          "champion_id": "Olaf",
+          "cost": 1,
+          "star": 2,
+          "star_source": "default-2star",
+          "items": [],
+          "pos": "0-0",
+          "pos_estimated": true,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Olaf.png",
+          "icon_source": "ddragon-champion"
+        },
+        {
+          "name": "스웨인",
+          "champion_id": "Swain",
+          "cost": 3,
+          "star": 2,
+          "star_source": "default-2star",
+          "items": [],
+          "pos": "2-1",
+          "pos_estimated": true,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Swain.png",
+          "icon_source": "ddragon-champion"
+        },
+        {
+          "name": "바드",
+          "champion_id": "Bard",
+          "cost": 3,
+          "star": 2,
+          "star_source": "default-2star",
+          "items": [],
+          "pos": "3-1",
+          "pos_estimated": true,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Bard.png",
+          "icon_source": "ddragon-champion"
+        }
+      ]
+    },
+    {
+      "id": "qiyana",
+      "name": "True Damage 키아나 리롤",
+      "tier": "S",
+      "tier_before": "S",
+      "tempo": "리롤",
+      "carry": "키아나",
+      "traits": [
+        "True Damage",
+        "무법자",
+        "일류 비트",
+        "전쟁기계",
+        "경호대"
+      ],
+      "stats": {
+        "avg_place": 4.22,
+        "top4_rate": 0.5583,
+        "win_rate": 0.1331,
+        "pick_rate": 0.0049,
+        "games": 260326
+      },
+      "stats_source": {
+        "provider": "op.gg",
+        "url": "https://op.gg/ko/tft/meta-trends/comps",
+        "comp_id": "4852cfb894cbd33aa7a0de965c9e15fd",
+        "comp_name": "무법자 키아나 리롤",
+        "match": {
+          "roster_overlap": "4/8",
+          "jaccard": 0.364,
+          "carry_first": true,
+          "confidence": "low",
+          "provisional": true
+        },
+        "fetched_at": "2026-12-26T13:20:08+09:00"
+      },
+      "guide_checked": "2026-12-26",
+      "units": [
+        {
+          "name": "키아나",
+          "champion_id": "Qiyana",
+          "cost": 2,
+          "star": 3,
+          "star_source": "hub-3star",
+          "items": [
+            "정의의 손길",
+            "밤의 끝자락",
+            "정의의 손길"
+          ],
+          "pos": "1-1",
+          "pos_estimated": true,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Qiyana.png",
+          "icon_source": "ddragon-champion"
+        },
+        {
+          "name": "나서스",
+          "champion_id": "Nasus",
+          "cost": 2,
+          "star": 3,
+          "star_source": "hub-3star",
+          "items": [
+            "가고일 돌갑옷",
+            "수호자의 맹세",
+            "크라운가드"
+          ],
+          "pos": "0-3",
+          "pos_estimated": true,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Nasus.png",
+          "icon_source": "ddragon-champion"
+        },
+        {
+          "name": "사미라",
+          "champion_id": "Samira",
+          "cost": 2,
+          "star": 3,
+          "star_source": "hub-3star",
+          "items": [
+            "죽음의 검",
+            "무한의 대검",
+            "최후의 속삭임"
+          ],
+          "pos": "3-6",
+          "pos_estimated": true,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Samira.png",
+          "icon_source": "ddragon-champion"
+        },
+        {
+          "name": "브라움",
+          "champion_id": "Braum",
+          "cost": 3,
+          "star": 2,
+          "star_source": "default-2star",
+          "items": [],
+          "pos": "0-5",
+          "pos_estimated": true,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Braum.png",
+          "icon_source": "ddragon-champion"
+        },
+        {
+          "name": "에코",
+          "champion_id": "Ekko",
+          "cost": 3,
+          "star": 2,
+          "star_source": "default-2star",
+          "items": [],
+          "pos": "2-2",
+          "pos_estimated": true,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Ekko.png",
+          "icon_source": "ddragon-champion"
+        },
+        {
+          "name": "드레이븐",
+          "champion_id": "Draven",
+          "cost": 3,
+          "star": 2,
+          "star_source": "default-2star",
+          "items": [],
+          "pos": "3-0",
+          "pos_estimated": true,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Draven.png",
+          "icon_source": "ddragon-champion"
+        },
+        {
+          "name": "케넨",
+          "champion_id": "Kennen",
+          "cost": 1,
+          "star": 2,
+          "star_source": "default-2star",
+          "items": [],
+          "pos": "1-4",
+          "pos_estimated": true,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Kennen.png",
+          "icon_source": "ddragon-champion"
+        },
+        {
+          "name": "그레이브즈",
+          "champion_id": "Graves",
+          "cost": 4,
+          "star": 2,
+          "star_source": "default-2star",
+          "items": [],
+          "pos": "2-5",
+          "pos_estimated": true,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Graves.png",
+          "icon_source": "ddragon-champion"
+        }
+      ]
+    },
+    {
+      "id": "morde",
+      "name": "펜타킬 모데카이저 패스트 8",
+      "tier": "A",
+      "tier_before": "S",
+      "tempo": "패스트 8",
+      "carry": "모데카이저 · 케일",
+      "traits": [
+        "펜타킬",
+        "락",
+        "신속타격대"
+      ],
+      "stats": {
+        "avg_place": 4.35,
+        "top4_rate": 0.5347,
+        "win_rate": 0.1036,
+        "pick_rate": 0.0004,
+        "games": 23535
+      },
+      "stats_source": {
+        "provider": "op.gg",
+        "url": "https://op.gg/ko/tft/meta-trends/comps",
+        "comp_id": "20ae5d45f6414c336a3901852b8b883f",
+        "comp_name": "펜타킬 케일 빠른 레벨업",
+        "match": {
+          "roster_overlap": "8/9",
+          "jaccard": 0.8,
+          "carry_first": true,
+          "confidence": "high",
+          "provisional": false
+        },
+        "fetched_at": "2026-12-26T13:20:08+09:00"
+      },
+      "guide_checked": "2026-12-26",
+      "units": [
+        {
+          "name": "모데카이저",
+          "champion_id": "Mordekaiser",
+          "cost": 5,
+          "star": 2,
+          "star_source": "default-2star",
+          "items": [
+            "구인수의 격노검",
+            "피바라기",
+            "밤의 끝자락"
+          ],
+          "pos": "2-0",
+          "pos_estimated": true,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Mordekaiser.png",
+          "icon_source": "ddragon-champion"
+        },
+        {
+          "name": "케일",
+          "champion_id": "Kayle",
+          "cost": 4,
+          "star": 2,
+          "star_source": "default-2star",
+          "items": [
+            "보석 건틀릿",
+            "공허의 지팡이"
+          ],
+          "pos": "3-0",
+          "pos_estimated": true,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Kayle.png",
+          "icon_source": "ddragon-champion"
+        },
+        {
+          "name": "요릭",
+          "champion_id": "Yorick",
+          "cost": 4,
+          "star": 2,
+          "star_source": "default-2star",
+          "items": [
+            "태양불꽃 망토",
+            "워모그의 갑옷",
+            "가고일 돌갑옷"
+          ],
+          "pos": "0-3",
+          "pos_estimated": true,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Yorick.png",
+          "icon_source": "ddragon-champion"
+        },
+        {
+          "name": "카서스",
+          "champion_id": "Karthus",
+          "cost": 2,
+          "star": 2,
+          "star_source": "default-2star",
+          "items": [
+            "보석 건틀릿",
+            "공허의 지팡이"
+          ],
+          "pos": "3-4",
+          "pos_estimated": true,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Karthus.png",
+          "icon_source": "ddragon-champion"
+        },
+        {
+          "name": "로크",
+          "champion_id": "Locke",
+          "cost": 4,
+          "star": 2,
+          "star_source": "default-2star",
+          "items": [
+            "도적의 장갑"
+          ],
+          "pos": "1-5",
+          "pos_estimated": true,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Locke.png",
+          "icon_source": "ddragon-champion"
+        },
+        {
+          "name": "올라프",
+          "champion_id": "Olaf",
+          "cost": 1,
+          "star": 2,
+          "star_source": "default-2star",
+          "items": [],
+          "pos": "0-1",
+          "pos_estimated": true,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Olaf.png",
+          "icon_source": "ddragon-champion"
+        },
+        {
+          "name": "나르",
+          "champion_id": "Gnar",
+          "cost": 1,
+          "star": 2,
+          "star_source": "default-2star",
+          "items": [],
+          "pos": "1-3",
+          "pos_estimated": true,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Gnar.png",
+          "icon_source": "ddragon-champion"
+        },
+        {
+          "name": "애니",
+          "champion_id": "Annie",
+          "cost": 2,
+          "star": 2,
+          "star_source": "default-2star",
+          "items": [],
+          "pos": "2-5",
+          "pos_estimated": true,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Annie.png",
+          "icon_source": "ddragon-champion"
+        },
+        {
+          "name": "비에고",
+          "champion_id": "Viego",
+          "cost": 3,
+          "star": 2,
+          "star_source": "default-2star",
+          "items": [],
+          "pos": "1-1",
+          "pos_estimated": true,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Viego.png",
+          "icon_source": "ddragon-champion"
+        }
+      ]
+    },
+    {
+      "id": "draven",
+      "name": "일류 비트 드레이븐 리롤",
+      "tier": "S",
+      "tier_before": "A",
+      "tempo": "리롤",
+      "carry": "드레이븐",
+      "traits": [
+        "일류 비트",
+        "재주꾼",
+        "락",
+        "전쟁기계",
+        "프론트맨"
+      ],
+      "stats": {
+        "avg_place": 4.26,
+        "top4_rate": 0.5345,
+        "win_rate": 0.1601,
+        "pick_rate": 0.0055,
+        "games": 296162
+      },
+      "stats_source": {
+        "provider": "op.gg",
+        "url": "https://op.gg/ko/tft/meta-trends/comps",
+        "comp_id": "13e2cda5015b43ef1bb194342026c722",
+        "comp_name": "일류 비트 드레이븐/카이사 리롤",
+        "match": {
+          "roster_overlap": "7/7",
+          "jaccard": 1.0,
+          "carry_first": true,
+          "confidence": "high",
+          "provisional": false
+        },
+        "fetched_at": "2026-12-26T13:20:08+09:00"
+      },
+      "guide_checked": "2026-12-26",
+      "units": [
+        {
+          "name": "드레이븐",
+          "champion_id": "Draven",
+          "cost": 3,
+          "star": 3,
+          "star_source": "opgg-3star",
+          "items": [
+            "무한의 대검",
+            "쇼진의 창",
+            "죽음의 검"
+          ],
+          "pos": "3-5",
+          "pos_estimated": false,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Draven.png",
+          "icon_source": "ddragon-champion"
+        },
+        {
+          "name": "카이사",
+          "champion_id": "Kaisa",
+          "cost": 3,
+          "star": 3,
+          "star_source": "opgg-3star",
+          "items": [
+            "구인수의 격노검",
+            "크라켄의 분노",
+            "최후의 속삭임"
+          ],
+          "pos": "3-6",
+          "pos_estimated": true,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Kaisa.png",
+          "icon_source": "ddragon-champion"
+        },
+        {
+          "name": "브라움",
+          "champion_id": "Braum",
+          "cost": 3,
+          "star": 3,
+          "star_source": "opgg-3star",
+          "items": [
+            "가고일 돌갑옷",
+            "크라운가드",
+            "수호자의 맹세"
+          ],
+          "pos": "0-4",
+          "pos_estimated": false,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Braum.png",
+          "icon_source": "ddragon-champion"
+        },
+        {
+          "name": "스웨인",
+          "champion_id": "Swain",
+          "cost": 3,
+          "star": 2,
+          "star_source": "default-2star",
+          "items": [],
+          "pos": "1-3",
+          "pos_estimated": true,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Swain.png",
+          "icon_source": "ddragon-champion"
+        },
+        {
+          "name": "베인",
+          "champion_id": "Vayne",
+          "cost": 4,
+          "star": 2,
+          "star_source": "default-2star",
+          "items": [],
+          "pos": "3-0",
+          "pos_estimated": true,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Vayne.png",
+          "icon_source": "ddragon-champion"
+        },
+        {
+          "name": "일라오이",
+          "champion_id": "Illaoi",
+          "cost": 2,
+          "star": 2,
+          "star_source": "default-2star",
+          "items": [],
+          "pos": "0-2",
+          "pos_estimated": true,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Illaoi.png",
+          "icon_source": "ddragon-champion"
+        },
+        {
+          "name": "올라프",
+          "champion_id": "Olaf",
+          "cost": 1,
+          "star": 2,
+          "star_source": "default-2star",
+          "items": [],
+          "pos": "0-6",
+          "pos_estimated": true,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Olaf.png",
+          "icon_source": "ddragon-champion"
+        }
+      ]
+    },
+    {
+      "id": "jax",
+      "name": "잭스 슬로우 롤",
+      "tier": "A",
+      "tier_before": "A",
+      "tempo": "슬로우 롤",
+      "carry": "잭스",
+      "traits": [
+        "경호대",
+        "EDM",
+        "HEARTSTEEL"
+      ],
+      "stats": {
+        "avg_place": 4.35,
+        "top4_rate": 0.523,
+        "win_rate": 0.17,
+        "pick_rate": 0.0045,
+        "games": 242280
+      },
+      "stats_source": {
+        "provider": "op.gg",
+        "url": "https://op.gg/ko/tft/meta-trends/comps",
+        "comp_id": "c387c44930c6586cd02366c296a9a43c",
+        "comp_name": "경호대 잭스 리롤",
+        "match": {
+          "roster_overlap": "8/8",
+          "jaccard": 1.0,
+          "carry_first": true,
+          "confidence": "high",
+          "provisional": false
+        },
+        "fetched_at": "2026-12-26T13:20:08+09:00"
+      },
+      "guide_checked": "2026-12-26",
+      "units": [
+        {
+          "name": "잭스",
+          "champion_id": "Jax",
+          "cost": 2,
+          "star": 3,
+          "star_source": "opgg-3star",
+          "items": [
+            "쇼진의 창",
+            "피바라기",
+            "거인의 결의"
+          ],
+          "pos": "1-3",
+          "pos_estimated": true,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Jax.png",
+          "icon_source": "ddragon-champion"
+        },
+        {
+          "name": "세라핀",
+          "champion_id": "Seraphine",
+          "cost": 2,
+          "star": 3,
+          "star_source": "opgg-3star",
+          "items": [
+            "공허의 지팡이",
+            "쇼진의 창",
+            "모렐로노미콘"
+          ],
+          "pos": "3-6",
+          "pos_estimated": true,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Seraphine.png",
+          "icon_source": "ddragon-champion"
+        },
+        {
+          "name": "나서스",
+          "champion_id": "Nasus",
+          "cost": 2,
+          "star": 3,
+          "star_source": "opgg-3star",
+          "items": [
+            "거인의 결의",
+            "정령의 형상",
+            "크라운가드"
+          ],
+          "pos": "0-2",
+          "pos_estimated": true,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Nasus.png",
+          "icon_source": "ddragon-champion"
+        },
+        {
+          "name": "케넨",
+          "champion_id": "Kennen",
+          "cost": 1,
+          "star": 3,
+          "star_source": "opgg-3star",
+          "items": [],
+          "pos": "2-1",
+          "pos_estimated": true,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Kennen.png",
+          "icon_source": "ddragon-champion"
+        },
+        {
+          "name": "릴리아",
+          "champion_id": "Lillia",
+          "cost": 1,
+          "star": 3,
+          "star_source": "opgg-3star",
+          "items": [],
+          "pos": "2-4",
+          "pos_estimated": true,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Lillia.png",
+          "icon_source": "ddragon-champion"
+        },
+        {
+          "name": "레오나",
+          "champion_id": "Leona",
+          "cost": 4,
+          "star": 2,
+          "star_source": "default-2star",
+          "items": [],
+          "pos": "0-4",
+          "pos_estimated": true,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Leona.png",
+          "icon_source": "ddragon-champion"
+        },
+        {
+          "name": "바이",
+          "champion_id": "Vi",
+          "cost": 5,
+          "star": 2,
+          "star_source": "default-2star",
+          "items": [],
+          "pos": "0-6",
+          "pos_estimated": true,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Vi.png",
+          "icon_source": "ddragon-champion"
+        },
+        {
+          "name": "크산테",
+          "champion_id": "KSante",
+          "cost": 3,
+          "star": 2,
+          "star_source": "default-2star",
+          "items": [],
+          "pos": "1-5",
+          "pos_estimated": true,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/KSante.png",
+          "icon_source": "ddragon-champion"
+        }
+      ]
+    },
+    {
+      "id": "viego",
+      "name": "학살자 비에고 리롤",
+      "tier": "A",
+      "tier_before": "A",
+      "tempo": "리롤",
+      "carry": "비에고",
+      "traits": [
+        "학살자",
+        "안무가",
+        "HEARTSTEEL"
+      ],
+      "stats": {
+        "avg_place": 4.34,
+        "top4_rate": 0.5277,
+        "win_rate": 0.1177,
+        "pick_rate": 0.0012,
+        "games": 63811
+      },
+      "stats_source": {
+        "provider": "op.gg",
+        "url": "https://op.gg/ko/tft/meta-trends/comps",
+        "comp_id": "b5b937b4790ea707493a42a612d7f09a",
+        "comp_name": "학살자 비에고 리롤",
+        "match": {
+          "roster_overlap": "7/8",
+          "jaccard": 0.875,
+          "carry_first": true,
+          "confidence": "high",
+          "provisional": false
+        },
+        "fetched_at": "2026-12-26T13:20:08+09:00"
+      },
+      "guide_checked": "2026-12-26",
+      "units": [
+        {
+          "name": "비에고",
+          "champion_id": "Viego",
+          "cost": 3,
+          "star": 3,
+          "star_source": "opgg-3star",
+          "items": [
+            "무한의 대검",
+            "정의의 손길",
+            "밤의 끝자락"
+          ],
+          "pos": "1-2",
+          "pos_estimated": true,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Viego.png",
+          "icon_source": "ddragon-champion"
+        },
+        {
+          "name": "브라이어",
+          "champion_id": "Briar",
+          "cost": 3,
+          "star": 3,
+          "star_source": "opgg-3star",
+          "items": [
+            "스테락의 도전",
+            "피바라기",
+            "죽음의 검"
+          ],
+          "pos": "1-5",
+          "pos_estimated": true,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Briar.png",
+          "icon_source": "ddragon-champion"
+        },
+        {
+          "name": "아무무",
+          "champion_id": "Amumu",
+          "cost": 3,
+          "star": 3,
+          "star_source": "opgg-3star",
+          "items": [
+            "태양불꽃 망토",
+            "가고일 돌갑옷",
+            "워모그의 갑옷"
+          ],
+          "pos": "0-3",
+          "pos_estimated": true,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Amumu.png",
+          "icon_source": "ddragon-champion"
+        },
+        {
+          "name": "요네",
+          "champion_id": "Yone",
+          "cost": 4,
+          "star": 2,
+          "star_source": "default-2star",
+          "items": [
+            "최후의 속삭임",
+            "스테락의 도전",
+            "거인의 결의"
+          ],
+          "pos": "2-6",
+          "pos_estimated": true,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Yone.png",
+          "icon_source": "ddragon-champion"
+        },
+        {
+          "name": "가렌",
+          "champion_id": "Garen",
+          "cost": 4,
+          "star": 2,
+          "star_source": "default-2star",
+          "items": [],
+          "pos": "0-1",
+          "pos_estimated": true,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Garen.png",
+          "icon_source": "ddragon-champion"
+        },
+        {
+          "name": "카밀",
+          "champion_id": "Camille",
+          "cost": 2,
+          "star": 2,
+          "star_source": "default-2star",
+          "items": [],
+          "pos": "2-1",
+          "pos_estimated": true,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Camille.png",
+          "icon_source": "ddragon-champion"
+        },
+        {
+          "name": "케인",
+          "champion_id": "Kayn",
+          "cost": 1,
+          "star": 2,
+          "star_source": "default-2star",
+          "items": [],
+          "pos": "2-4",
+          "pos_estimated": true,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Kayn.png",
+          "icon_source": "ddragon-champion"
+        },
+        {
+          "name": "야스오",
+          "champion_id": "Yasuo",
+          "cost": 4,
+          "star": 2,
+          "star_source": "default-2star",
+          "items": [],
+          "pos": "1-6",
+          "pos_estimated": true,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Yasuo.png",
+          "icon_source": "ddragon-champion"
+        }
+      ]
+    },
+    {
+      "id": "malzahar",
+      "name": "신동 말자하",
+      "tier": "A",
+      "tier_before": "A",
+      "tempo": "리롤",
+      "carry": "말자하",
+      "traits": [
+        "신동",
+        "전쟁기계",
+        "HEARTSTEEL"
+      ],
+      "stats": {
+        "avg_place": 4.37,
+        "top4_rate": 0.5191,
+        "win_rate": 0.1282,
+        "pick_rate": 0.0016,
+        "games": 88112
+      },
+      "stats_source": {
+        "provider": "op.gg",
+        "url": "https://op.gg/ko/tft/meta-trends/comps",
+        "comp_id": "a737b4ad91fd3ecb04e3d5117ac81c98",
+        "comp_name": "신동 말자하 리롤",
+        "match": {
+          "roster_overlap": "7/7",
+          "jaccard": 1.0,
+          "carry_first": true,
+          "confidence": "high",
+          "provisional": false,
+          "tied_with": [
+            "f188d3980e8d85e6295d2a02ddd524d3"
+          ]
+        },
+        "fetched_at": "2026-12-26T13:20:08+09:00"
+      },
+      "guide_checked": "2026-12-26",
+      "units": [
+        {
+          "name": "말자하",
+          "champion_id": "Malzahar",
+          "cost": 3,
+          "star": 3,
+          "star_source": "opgg-3star",
+          "items": [
+            "마법공학 총검",
+            "보석 건틀릿",
+            "타격대의 철퇴"
+          ],
+          "pos": "3-3",
+          "pos_estimated": false,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Malzahar.png",
+          "icon_source": "ddragon-champion"
+        },
+        {
+          "name": "아무무",
+          "champion_id": "Amumu",
+          "cost": 3,
+          "star": 3,
+          "star_source": "opgg-3star",
+          "items": [],
+          "pos": "0-5",
+          "pos_estimated": true,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Amumu.png",
+          "icon_source": "ddragon-champion"
+        },
+        {
+          "name": "알룬",
+          "champion_id": "Alune",
+          "cost": 4,
+          "star": 2,
+          "star_source": "default-2star",
+          "items": [
+            "모렐로노미콘",
+            "쇼진의 창",
+            "공허의 지팡이"
+          ],
+          "pos": "3-0",
+          "pos_estimated": false,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Alune19.png",
+          "icon_source": "ddragon-tft-champion"
+        },
+        {
+          "name": "에코",
+          "champion_id": "Ekko",
+          "cost": 3,
+          "star": 2,
+          "star_source": "default-2star",
+          "items": [
+            "크라운가드",
+            "가고일 돌갑옷",
+            "정령의 형상"
+          ],
+          "pos": "0-3",
+          "pos_estimated": true,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Ekko.png",
+          "icon_source": "ddragon-champion"
+        },
+        {
+          "name": "브라움",
+          "champion_id": "Braum",
+          "cost": 3,
+          "star": 2,
+          "star_source": "default-2star",
+          "items": [],
+          "pos": "0-1",
+          "pos_estimated": true,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Braum.png",
+          "icon_source": "ddragon-champion"
+        },
+        {
+          "name": "럭스",
+          "champion_id": "Lux",
+          "cost": 2,
+          "star": 2,
+          "star_source": "default-2star",
+          "items": [],
+          "pos": "3-6",
+          "pos_estimated": true,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Lux.png",
+          "icon_source": "ddragon-champion"
+        },
+        {
+          "name": "니코",
+          "champion_id": "Neeko",
+          "cost": 1,
+          "star": 2,
+          "star_source": "default-2star",
+          "items": [],
+          "pos": "2-5",
+          "pos_estimated": true,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Neeko.png",
+          "icon_source": "ddragon-champion"
+        }
+      ]
+    },
+    {
+      "id": "ahri",
+      "name": "아리 패스트 8",
+      "tier": "A",
+      "tier_before": "A",
+      "tempo": "패스트 8",
+      "carry": "아리 · 알룬",
+      "traits": [
+        "HEARTSTEEL",
+        "안무가",
+        "경호대",
+        "학살자",
+        "매니저"
+      ],
+      "stats": {
+        "avg_place": 4.76,
+        "top4_rate": 0.45,
+        "win_rate": 0.0915,
+        "pick_rate": 0.001,
+        "games": 54659
+      },
+      "stats_source": {
+        "provider": "op.gg",
+        "url": "https://op.gg/ko/tft/meta-trends/comps",
+        "comp_id": "1d68772c646265a111546b4f1b5f0b17",
+        "comp_name": "안무가 아리 빠른 레벨업",
+        "match": {
+          "roster_overlap": "8/8",
+          "jaccard": 1.0,
+          "carry_first": true,
+          "confidence": "high",
+          "provisional": false
+        },
+        "fetched_at": "2026-12-26T13:20:08+09:00"
+      },
+      "guide_checked": "2026-12-26",
+      "units": [
+        {
+          "name": "아리",
+          "champion_id": "Ahri",
+          "cost": 4,
+          "star": 2,
+          "star_source": "default-2star",
+          "items": [
+            "쇼진의 창",
+            "보석 건틀릿",
+            "라바돈의 죽음모자"
+          ],
+          "pos": "3-6",
+          "pos_estimated": true,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Ahri.png",
+          "icon_source": "ddragon-champion"
+        },
+        {
+          "name": "알룬",
+          "champion_id": "Alune",
+          "cost": 4,
+          "star": 2,
+          "star_source": "default-2star",
+          "items": [
+            "보석 건틀릿",
+            "쇼진의 창",
+            "모렐로노미콘"
+          ],
+          "pos": "3-0",
+          "pos_estimated": true,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Alune19.png",
+          "icon_source": "ddragon-tft-champion"
+        },
+        {
+          "name": "가렌",
+          "champion_id": "Garen",
+          "cost": 4,
+          "star": 2,
+          "star_source": "default-2star",
+          "items": [
+            "스테락의 도전",
+            "가고일 돌갑옷"
+          ],
+          "pos": "0-3",
+          "pos_estimated": true,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Garen.png",
+          "icon_source": "ddragon-champion"
+        },
+        {
+          "name": "요네",
+          "champion_id": "Yone",
+          "cost": 4,
+          "star": 2,
+          "star_source": "default-2star",
+          "items": [
+            "도적의 장갑"
+          ],
+          "pos": "2-2",
+          "pos_estimated": true,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Yone.png",
+          "icon_source": "ddragon-champion"
+        },
+        {
+          "name": "크산테",
+          "champion_id": "KSante",
+          "cost": 3,
+          "star": 2,
+          "star_source": "default-2star",
+          "items": [],
+          "pos": "0-5",
+          "pos_estimated": true,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/KSante.png",
+          "icon_source": "ddragon-champion"
+        },
+        {
+          "name": "비에고",
+          "champion_id": "Viego",
+          "cost": 3,
+          "star": 2,
+          "star_source": "default-2star",
+          "items": [],
+          "pos": "1-1",
+          "pos_estimated": true,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Viego.png",
+          "icon_source": "ddragon-champion"
+        },
+        {
+          "name": "말자하",
+          "champion_id": "Malzahar",
+          "cost": 3,
+          "star": 2,
+          "star_source": "default-2star",
+          "items": [],
+          "pos": "2-5",
+          "pos_estimated": true,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Malzahar.png",
+          "icon_source": "ddragon-champion"
+        },
+        {
+          "name": "레오나",
+          "champion_id": "Leona",
+          "cost": 4,
+          "star": 2,
+          "star_source": "default-2star",
+          "items": [],
+          "pos": "0-1",
+          "pos_estimated": true,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Leona.png",
+          "icon_source": "ddragon-champion"
+        }
+      ]
+    },
+    {
+      "id": "vayne",
+      "name": "베인 패스트 8",
+      "tier": "A",
+      "tier_before": "A",
+      "tempo": "패스트 8",
+      "carry": "베인",
+      "traits": [
+        "전쟁기계",
+        "펜타킬",
+        "락",
+        "비치 팝",
+        "재주꾼"
+      ],
+      "stats": {
+        "avg_place": 4.47,
+        "top4_rate": 0.5189,
+        "win_rate": 0.0914,
+        "pick_rate": 0.0039,
+        "games": 208927
+      },
+      "stats_source": {
+        "provider": "op.gg",
+        "url": "https://op.gg/ko/tft/meta-trends/comps",
+        "comp_id": "de78d5b5bc7bbd010fdfec4a11a9f7c5",
+        "comp_name": "전쟁기계 베인 빠른 레벨업",
+        "match": {
+          "roster_overlap": "8/8",
+          "jaccard": 0.889,
+          "carry_first": true,
+          "confidence": "high",
+          "provisional": false
+        },
+        "fetched_at": "2026-12-26T13:20:08+09:00"
+      },
+      "guide_checked": "2026-12-26",
+      "units": [
+        {
+          "name": "베인",
+          "champion_id": "Vayne",
+          "cost": 4,
+          "star": 2,
+          "star_source": "default-2star",
+          "items": [
+            "구인수의 격노검",
+            "크라켄의 분노",
+            "최후의 속삭임"
+          ],
+          "pos": "3-6",
+          "pos_estimated": true,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Vayne.png",
+          "icon_source": "ddragon-champion"
+        },
+        {
+          "name": "자크",
+          "champion_id": "Zac",
+          "cost": 4,
+          "star": 2,
+          "star_source": "default-2star",
+          "items": [
+            "수호자의 맹세",
+            "가고일 돌갑옷",
+            "태양불꽃 망토"
+          ],
+          "pos": "0-3",
+          "pos_estimated": true,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Zac.png",
+          "icon_source": "ddragon-champion"
+        },
+        {
+          "name": "그레이브즈",
+          "champion_id": "Graves",
+          "cost": 4,
+          "star": 2,
+          "star_source": "default-2star",
+          "items": [
+            "스테락의 도전",
+            "정의의 손길",
+            "타격대의 철퇴"
+          ],
+          "pos": "2-4",
+          "pos_estimated": true,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Graves.png",
+          "icon_source": "ddragon-champion"
+        },
+        {
+          "name": "나르",
+          "champion_id": "Gnar",
+          "cost": 1,
+          "star": 2,
+          "star_source": "default-2star",
+          "items": [],
+          "pos": "1-2",
+          "pos_estimated": true,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Gnar.png",
+          "icon_source": "ddragon-champion"
+        },
+        {
+          "name": "타릭",
+          "champion_id": "Taric",
+          "cost": 1,
+          "star": 2,
+          "star_source": "default-2star",
+          "items": [],
+          "pos": "0-5",
+          "pos_estimated": true,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Taric.png",
+          "icon_source": "ddragon-champion"
+        },
+        {
+          "name": "요릭",
+          "champion_id": "Yorick",
+          "cost": 4,
+          "star": 2,
+          "star_source": "default-2star",
+          "items": [],
+          "pos": "1-6",
+          "pos_estimated": true,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Yorick.png",
+          "icon_source": "ddragon-champion"
+        },
+        {
+          "name": "파이크",
+          "champion_id": "Pyke",
+          "cost": 5,
+          "star": 2,
+          "star_source": "default-2star",
+          "items": [],
+          "pos": "2-0",
+          "pos_estimated": true,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Pyke.png",
+          "icon_source": "ddragon-champion"
+        },
+        {
+          "name": "올라프",
+          "champion_id": "Olaf",
+          "cost": 1,
+          "star": 2,
+          "star_source": "default-2star",
+          "items": [],
+          "pos": "0-1",
+          "pos_estimated": true,
+          "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Olaf.png",
+          "icon_source": "ddragon-champion"
+        }
+      ]
+    }
+  ],
+  "sample_boards": [
+    {
+      "deck_id": "ashe",
+      "deck_name": "전쟁기계 애쉬 리롤",
+      "rows": 4,
+      "cols": 7,
+      "units": [
+        {
+          "name": "애니",
+          "pos": "0-3",
+          "row": 0,
+          "col": 3,
+          "star": 3,
+          "cost": 2,
+          "items": [
+            "가고일 돌갑옷",
+            "가고일 돌갑옷",
+            "크라운가드"
+          ]
+        },
+        {
+          "name": "타릭",
+          "pos": "0-5",
+          "row": 0,
+          "col": 5,
+          "star": 3,
+          "cost": 1,
+          "items": [
+            "워모그의 갑옷",
+            "가고일 돌갑옷",
+            "정령의 형상"
+          ]
+        },
+        {
+          "name": "요릭",
+          "pos": "1-0",
+          "row": 1,
+          "col": 0,
+          "star": 2,
+          "cost": 4,
+          "items": []
+        },
+        {
+          "name": "자크",
+          "pos": "1-1",
+          "row": 1,
+          "col": 1,
+          "star": 2,
+          "cost": 4,
+          "items": []
+        },
+        {
+          "name": "애쉬",
+          "pos": "3-0",
+          "row": 3,
+          "col": 0,
+          "star": 3,
+          "cost": 2,
+          "items": [
+            "무한의 대검",
+            "최후의 속삭임",
+            "크라켄의 분노"
+          ]
+        },
+        {
+          "name": "룰루",
+          "pos": "3-1",
+          "row": 3,
+          "col": 1,
+          "star": 3,
+          "cost": 2,
+          "items": [
+            "쇼진의 창",
+            "대천사의 지팡이",
+            "푸른 파수꾼"
+          ]
+        },
+        {
+          "name": "신드라",
+          "pos": "3-4",
+          "row": 3,
+          "col": 4,
+          "star": 2,
+          "cost": 3,
+          "items": []
+        },
+        {
+          "name": "직스",
+          "pos": "3-6",
+          "row": 3,
+          "col": 6,
+          "star": 2,
+          "cost": 1,
+          "items": []
+        }
+      ]
+    },
+    {
+      "deck_id": "jhin",
+      "deck_name": "클래식 진",
+      "rows": 4,
+      "cols": 7,
+      "units": [
+        {
+          "name": "나서스",
+          "pos": "0-2",
+          "row": 0,
+          "col": 2,
+          "star": 2,
+          "cost": 2,
+          "items": []
+        },
+        {
+          "name": "쓰레쉬",
+          "pos": "0-4",
+          "row": 0,
+          "col": 4,
+          "star": 2,
+          "cost": 4,
+          "items": [
+            "정령의 형상",
+            "크라운가드",
+            "가고일 돌갑옷"
+          ]
+        },
+        {
+          "name": "갈리오",
+          "pos": "1-3",
+          "row": 1,
+          "col": 3,
+          "star": 2,
+          "cost": 3,
+          "items": []
+        },
+        {
+          "name": "크산테",
+          "pos": "1-5",
+          "row": 1,
+          "col": 5,
+          "star": 2,
+          "cost": 3,
+          "items": []
+        },
+        {
+          "name": "멜",
+          "pos": "2-0",
+          "row": 2,
+          "col": 0,
+          "star": 2,
+          "cost": 4,
+          "items": []
+        },
+        {
+          "name": "블라디미르",
+          "pos": "2-5",
+          "row": 2,
+          "col": 5,
+          "star": 2,
+          "cost": 5,
+          "items": [
+            "푸른 파수꾼",
+            "모렐로노미콘"
+          ]
+        },
+        {
+          "name": "루시안",
+          "pos": "3-1",
+          "row": 3,
+          "col": 1,
+          "star": 2,
+          "cost": 2,
+          "items": []
+        },
+        {
+          "name": "진",
+          "pos": "3-6",
+          "row": 3,
+          "col": 6,
+          "star": 2,
+          "cost": 4,
+          "items": [
+            "죽음의 검",
+            "무한의 대검",
+            "최후의 속삭임"
+          ]
+        }
+      ]
+    },
+    {
+      "deck_id": "kayle",
+      "deck_name": "케일 패스트 8",
+      "rows": 4,
+      "cols": 7,
+      "units": [
+        {
+          "name": "올라프",
+          "pos": "0-0",
+          "row": 0,
+          "col": 0,
+          "star": 2,
+          "cost": 1,
+          "items": []
+        },
+        {
+          "name": "로크",
+          "pos": "0-2",
+          "row": 0,
+          "col": 2,
+          "star": 2,
+          "cost": 4,
+          "items": []
+        },
+        {
+          "name": "요릭",
+          "pos": "0-5",
+          "row": 0,
+          "col": 5,
+          "star": 2,
+          "cost": 4,
+          "items": [
+            "가고일 돌갑옷",
+            "정령의 형상",
+            "크라운가드"
+          ]
+        },
+        {
+          "name": "갈리오",
+          "pos": "1-3",
+          "row": 1,
+          "col": 3,
+          "star": 2,
+          "cost": 3,
+          "items": []
+        },
+        {
+          "name": "스미치",
+          "pos": "1-5",
+          "row": 1,
+          "col": 5,
+          "star": 2,
+          "cost": 7,
+          "items": [
+            "거인의 결의",
+            "스테락의 도전",
+            "피바라기"
+          ]
+        },
+        {
+          "name": "스웨인",
+          "pos": "2-1",
+          "row": 2,
+          "col": 1,
+          "star": 2,
+          "cost": 3,
+          "items": []
+        },
+        {
+          "name": "바드",
+          "pos": "3-1",
+          "row": 3,
+          "col": 1,
+          "star": 2,
+          "cost": 3,
+          "items": []
+        },
+        {
+          "name": "멜",
+          "pos": "3-4",
+          "row": 3,
+          "col": 4,
+          "star": 2,
+          "cost": 4,
+          "items": [
+            "모렐로노미콘",
+            "공허의 지팡이"
+          ]
+        },
+        {
+          "name": "케일",
+          "pos": "3-6",
+          "row": 3,
+          "col": 6,
+          "star": 2,
+          "cost": 4,
+          "items": [
+            "구인수의 격노검",
+            "타격대의 철퇴",
+            "보석 건틀릿"
+          ]
+        }
+      ]
+    },
+    {
+      "deck_id": "qiyana",
+      "deck_name": "True Damage 키아나 리롤",
+      "rows": 4,
+      "cols": 7,
+      "units": [
+        {
+          "name": "나서스",
+          "pos": "0-3",
+          "row": 0,
+          "col": 3,
+          "star": 3,
+          "cost": 2,
+          "items": [
+            "가고일 돌갑옷",
+            "수호자의 맹세",
+            "크라운가드"
+          ]
+        },
+        {
+          "name": "브라움",
+          "pos": "0-5",
+          "row": 0,
+          "col": 5,
+          "star": 2,
+          "cost": 3,
+          "items": []
+        },
+        {
+          "name": "키아나",
+          "pos": "1-1",
+          "row": 1,
+          "col": 1,
+          "star": 3,
+          "cost": 2,
+          "items": [
+            "정의의 손길",
+            "밤의 끝자락",
+            "정의의 손길"
+          ]
+        },
+        {
+          "name": "케넨",
+          "pos": "1-4",
+          "row": 1,
+          "col": 4,
+          "star": 2,
+          "cost": 1,
+          "items": []
+        },
+        {
+          "name": "에코",
+          "pos": "2-2",
+          "row": 2,
+          "col": 2,
+          "star": 2,
+          "cost": 3,
+          "items": []
+        },
+        {
+          "name": "그레이브즈",
+          "pos": "2-5",
+          "row": 2,
+          "col": 5,
+          "star": 2,
+          "cost": 4,
+          "items": []
+        },
+        {
+          "name": "드레이븐",
+          "pos": "3-0",
+          "row": 3,
+          "col": 0,
+          "star": 2,
+          "cost": 3,
+          "items": []
+        },
+        {
+          "name": "사미라",
+          "pos": "3-6",
+          "row": 3,
+          "col": 6,
+          "star": 3,
+          "cost": 2,
+          "items": [
+            "죽음의 검",
+            "무한의 대검",
+            "최후의 속삭임"
+          ]
+        }
+      ]
+    },
+    {
+      "deck_id": "morde",
+      "deck_name": "펜타킬 모데카이저 패스트 8",
+      "rows": 4,
+      "cols": 7,
+      "units": [
+        {
+          "name": "올라프",
+          "pos": "0-1",
+          "row": 0,
+          "col": 1,
+          "star": 2,
+          "cost": 1,
+          "items": []
+        },
+        {
+          "name": "요릭",
+          "pos": "0-3",
+          "row": 0,
+          "col": 3,
+          "star": 2,
+          "cost": 4,
+          "items": [
+            "태양불꽃 망토",
+            "워모그의 갑옷",
+            "가고일 돌갑옷"
+          ]
+        },
+        {
+          "name": "비에고",
+          "pos": "1-1",
+          "row": 1,
+          "col": 1,
+          "star": 2,
+          "cost": 3,
+          "items": []
+        },
+        {
+          "name": "나르",
+          "pos": "1-3",
+          "row": 1,
+          "col": 3,
+          "star": 2,
+          "cost": 1,
+          "items": []
+        },
+        {
+          "name": "로크",
+          "pos": "1-5",
+          "row": 1,
+          "col": 5,
+          "star": 2,
+          "cost": 4,
+          "items": [
+            "도적의 장갑"
+          ]
+        },
+        {
+          "name": "모데카이저",
+          "pos": "2-0",
+          "row": 2,
+          "col": 0,
+          "star": 2,
+          "cost": 5,
+          "items": [
+            "구인수의 격노검",
+            "피바라기",
+            "밤의 끝자락"
+          ]
+        },
+        {
+          "name": "애니",
+          "pos": "2-5",
+          "row": 2,
+          "col": 5,
+          "star": 2,
+          "cost": 2,
+          "items": []
+        },
+        {
+          "name": "케일",
+          "pos": "3-0",
+          "row": 3,
+          "col": 0,
+          "star": 2,
+          "cost": 4,
+          "items": [
+            "보석 건틀릿",
+            "공허의 지팡이"
+          ]
+        },
+        {
+          "name": "카서스",
+          "pos": "3-4",
+          "row": 3,
+          "col": 4,
+          "star": 2,
+          "cost": 2,
+          "items": [
+            "보석 건틀릿",
+            "공허의 지팡이"
+          ]
+        }
+      ]
+    },
+    {
+      "deck_id": "draven",
+      "deck_name": "일류 비트 드레이븐 리롤",
+      "rows": 4,
+      "cols": 7,
+      "units": [
+        {
+          "name": "일라오이",
+          "pos": "0-2",
+          "row": 0,
+          "col": 2,
+          "star": 2,
+          "cost": 2,
+          "items": []
+        },
+        {
+          "name": "브라움",
+          "pos": "0-4",
+          "row": 0,
+          "col": 4,
+          "star": 3,
+          "cost": 3,
+          "items": [
+            "가고일 돌갑옷",
+            "크라운가드",
+            "수호자의 맹세"
+          ]
+        },
+        {
+          "name": "올라프",
+          "pos": "0-6",
+          "row": 0,
+          "col": 6,
+          "star": 2,
+          "cost": 1,
+          "items": []
+        },
+        {
+          "name": "스웨인",
+          "pos": "1-3",
+          "row": 1,
+          "col": 3,
+          "star": 2,
+          "cost": 3,
+          "items": []
+        },
+        {
+          "name": "베인",
+          "pos": "3-0",
+          "row": 3,
+          "col": 0,
+          "star": 2,
+          "cost": 4,
+          "items": []
+        },
+        {
+          "name": "드레이븐",
+          "pos": "3-5",
+          "row": 3,
+          "col": 5,
+          "star": 3,
+          "cost": 3,
+          "items": [
+            "무한의 대검",
+            "쇼진의 창",
+            "죽음의 검"
+          ]
+        },
+        {
+          "name": "카이사",
+          "pos": "3-6",
+          "row": 3,
+          "col": 6,
+          "star": 3,
+          "cost": 3,
+          "items": [
+            "구인수의 격노검",
+            "크라켄의 분노",
+            "최후의 속삭임"
+          ]
+        }
+      ]
+    },
+    {
+      "deck_id": "jax",
+      "deck_name": "잭스 슬로우 롤",
+      "rows": 4,
+      "cols": 7,
+      "units": [
+        {
+          "name": "나서스",
+          "pos": "0-2",
+          "row": 0,
+          "col": 2,
+          "star": 3,
+          "cost": 2,
+          "items": [
+            "거인의 결의",
+            "정령의 형상",
+            "크라운가드"
+          ]
+        },
+        {
+          "name": "레오나",
+          "pos": "0-4",
+          "row": 0,
+          "col": 4,
+          "star": 2,
+          "cost": 4,
+          "items": []
+        },
+        {
+          "name": "바이",
+          "pos": "0-6",
+          "row": 0,
+          "col": 6,
+          "star": 2,
+          "cost": 5,
+          "items": []
+        },
+        {
+          "name": "잭스",
+          "pos": "1-3",
+          "row": 1,
+          "col": 3,
+          "star": 3,
+          "cost": 2,
+          "items": [
+            "쇼진의 창",
+            "피바라기",
+            "거인의 결의"
+          ]
+        },
+        {
+          "name": "크산테",
+          "pos": "1-5",
+          "row": 1,
+          "col": 5,
+          "star": 2,
+          "cost": 3,
+          "items": []
+        },
+        {
+          "name": "케넨",
+          "pos": "2-1",
+          "row": 2,
+          "col": 1,
+          "star": 3,
+          "cost": 1,
+          "items": []
+        },
+        {
+          "name": "릴리아",
+          "pos": "2-4",
+          "row": 2,
+          "col": 4,
+          "star": 3,
+          "cost": 1,
+          "items": []
+        },
+        {
+          "name": "세라핀",
+          "pos": "3-6",
+          "row": 3,
+          "col": 6,
+          "star": 3,
+          "cost": 2,
+          "items": [
+            "공허의 지팡이",
+            "쇼진의 창",
+            "모렐로노미콘"
+          ]
+        }
+      ]
+    },
+    {
+      "deck_id": "viego",
+      "deck_name": "학살자 비에고 리롤",
+      "rows": 4,
+      "cols": 7,
+      "units": [
+        {
+          "name": "가렌",
+          "pos": "0-1",
+          "row": 0,
+          "col": 1,
+          "star": 2,
+          "cost": 4,
+          "items": []
+        },
+        {
+          "name": "아무무",
+          "pos": "0-3",
+          "row": 0,
+          "col": 3,
+          "star": 3,
+          "cost": 3,
+          "items": [
+            "태양불꽃 망토",
+            "가고일 돌갑옷",
+            "워모그의 갑옷"
+          ]
+        },
+        {
+          "name": "비에고",
+          "pos": "1-2",
+          "row": 1,
+          "col": 2,
+          "star": 3,
+          "cost": 3,
+          "items": [
+            "무한의 대검",
+            "정의의 손길",
+            "밤의 끝자락"
+          ]
+        },
+        {
+          "name": "브라이어",
+          "pos": "1-5",
+          "row": 1,
+          "col": 5,
+          "star": 3,
+          "cost": 3,
+          "items": [
+            "스테락의 도전",
+            "피바라기",
+            "죽음의 검"
+          ]
+        },
+        {
+          "name": "야스오",
+          "pos": "1-6",
+          "row": 1,
+          "col": 6,
+          "star": 2,
+          "cost": 4,
+          "items": []
+        },
+        {
+          "name": "카밀",
+          "pos": "2-1",
+          "row": 2,
+          "col": 1,
+          "star": 2,
+          "cost": 2,
+          "items": []
+        },
+        {
+          "name": "케인",
+          "pos": "2-4",
+          "row": 2,
+          "col": 4,
+          "star": 2,
+          "cost": 1,
+          "items": []
+        },
+        {
+          "name": "요네",
+          "pos": "2-6",
+          "row": 2,
+          "col": 6,
+          "star": 2,
+          "cost": 4,
+          "items": [
+            "최후의 속삭임",
+            "스테락의 도전",
+            "거인의 결의"
+          ]
+        }
+      ]
+    },
+    {
+      "deck_id": "malzahar",
+      "deck_name": "신동 말자하",
+      "rows": 4,
+      "cols": 7,
+      "units": [
+        {
+          "name": "브라움",
+          "pos": "0-1",
+          "row": 0,
+          "col": 1,
+          "star": 2,
+          "cost": 3,
+          "items": []
+        },
+        {
+          "name": "에코",
+          "pos": "0-3",
+          "row": 0,
+          "col": 3,
+          "star": 2,
+          "cost": 3,
+          "items": [
+            "크라운가드",
+            "가고일 돌갑옷",
+            "정령의 형상"
+          ]
+        },
+        {
+          "name": "아무무",
+          "pos": "0-5",
+          "row": 0,
+          "col": 5,
+          "star": 3,
+          "cost": 3,
+          "items": []
+        },
+        {
+          "name": "니코",
+          "pos": "2-5",
+          "row": 2,
+          "col": 5,
+          "star": 2,
+          "cost": 1,
+          "items": []
+        },
+        {
+          "name": "알룬",
+          "pos": "3-0",
+          "row": 3,
+          "col": 0,
+          "star": 2,
+          "cost": 4,
+          "items": [
+            "모렐로노미콘",
+            "쇼진의 창",
+            "공허의 지팡이"
+          ]
+        },
+        {
+          "name": "말자하",
+          "pos": "3-3",
+          "row": 3,
+          "col": 3,
+          "star": 3,
+          "cost": 3,
+          "items": [
+            "마법공학 총검",
+            "보석 건틀릿",
+            "타격대의 철퇴"
+          ]
+        },
+        {
+          "name": "럭스",
+          "pos": "3-6",
+          "row": 3,
+          "col": 6,
+          "star": 2,
+          "cost": 2,
+          "items": []
+        }
+      ]
+    },
+    {
+      "deck_id": "ahri",
+      "deck_name": "아리 패스트 8",
+      "rows": 4,
+      "cols": 7,
+      "units": [
+        {
+          "name": "레오나",
+          "pos": "0-1",
+          "row": 0,
+          "col": 1,
+          "star": 2,
+          "cost": 4,
+          "items": []
+        },
+        {
+          "name": "가렌",
+          "pos": "0-3",
+          "row": 0,
+          "col": 3,
+          "star": 2,
+          "cost": 4,
+          "items": [
+            "스테락의 도전",
+            "가고일 돌갑옷"
+          ]
+        },
+        {
+          "name": "크산테",
+          "pos": "0-5",
+          "row": 0,
+          "col": 5,
+          "star": 2,
+          "cost": 3,
+          "items": []
+        },
+        {
+          "name": "비에고",
+          "pos": "1-1",
+          "row": 1,
+          "col": 1,
+          "star": 2,
+          "cost": 3,
+          "items": []
+        },
+        {
+          "name": "요네",
+          "pos": "2-2",
+          "row": 2,
+          "col": 2,
+          "star": 2,
+          "cost": 4,
+          "items": [
+            "도적의 장갑"
+          ]
+        },
+        {
+          "name": "말자하",
+          "pos": "2-5",
+          "row": 2,
+          "col": 5,
+          "star": 2,
+          "cost": 3,
+          "items": []
+        },
+        {
+          "name": "알룬",
+          "pos": "3-0",
+          "row": 3,
+          "col": 0,
+          "star": 2,
+          "cost": 4,
+          "items": [
+            "보석 건틀릿",
+            "쇼진의 창",
+            "모렐로노미콘"
+          ]
+        },
+        {
+          "name": "아리",
+          "pos": "3-6",
+          "row": 3,
+          "col": 6,
+          "star": 2,
+          "cost": 4,
+          "items": [
+            "쇼진의 창",
+            "보석 건틀릿",
+            "라바돈의 죽음모자"
+          ]
+        }
+      ]
+    },
+    {
+      "deck_id": "vayne",
+      "deck_name": "베인 패스트 8",
+      "rows": 4,
+      "cols": 7,
+      "units": [
+        {
+          "name": "올라프",
+          "pos": "0-1",
+          "row": 0,
+          "col": 1,
+          "star": 2,
+          "cost": 1,
+          "items": []
+        },
+        {
+          "name": "자크",
+          "pos": "0-3",
+          "row": 0,
+          "col": 3,
+          "star": 2,
+          "cost": 4,
+          "items": [
+            "수호자의 맹세",
+            "가고일 돌갑옷",
+            "태양불꽃 망토"
+          ]
+        },
+        {
+          "name": "타릭",
+          "pos": "0-5",
+          "row": 0,
+          "col": 5,
+          "star": 2,
+          "cost": 1,
+          "items": []
+        },
+        {
+          "name": "나르",
+          "pos": "1-2",
+          "row": 1,
+          "col": 2,
+          "star": 2,
+          "cost": 1,
+          "items": []
+        },
+        {
+          "name": "요릭",
+          "pos": "1-6",
+          "row": 1,
+          "col": 6,
+          "star": 2,
+          "cost": 4,
+          "items": []
+        },
+        {
+          "name": "파이크",
+          "pos": "2-0",
+          "row": 2,
+          "col": 0,
+          "star": 2,
+          "cost": 5,
+          "items": []
+        },
+        {
+          "name": "그레이브즈",
+          "pos": "2-4",
+          "row": 2,
+          "col": 4,
+          "star": 2,
+          "cost": 4,
+          "items": [
+            "스테락의 도전",
+            "정의의 손길",
+            "타격대의 철퇴"
+          ]
+        },
+        {
+          "name": "베인",
+          "pos": "3-6",
+          "row": 3,
+          "col": 6,
+          "star": 2,
+          "cost": 4,
+          "items": [
+            "구인수의 격노검",
+            "크라켄의 분노",
+            "최후의 속삭임"
+          ]
+        }
+      ]
+    }
+  ],
+  "audit": {
+    "tier_rule": "avg_place < 4.30 → S, 그 외 A",
+    "unverified": [
+      "augment_patch: 19.1 유지(19.2 증강 등급 판정 출처 없음)",
+      "star_source='default-2star': OP.GG 는 3성만 표시 — 3성 미표시 유닛은 최종 보드 관례상 2성으로 기록",
+      "pos/pos_estimated: 기존 허브 배치(출처 미확인 칸은 pos_estimated=true) 보존",
+      "items: 허브 편집 목록(OP.GG 표시에는 상징 엠블럼이 섞여 있어 덮어쓰지 않음)",
+      "qiyana: OP.GG '무법자 키아나 리롤' 와 로스터 4/8 일치(jaccard 0.364) — 신뢰도 low, OP.GG 수치를 잠정 적용. 로컬 보드는 별도 변형이며 사람 판단 필요"
+    ],
+    "icon_urls": {
+      "checked_at": "2026-12-26T13:20:38+09:00",
+      "total": 99,
+      "ok": 99,
+      "broken": 0,
+      "item_name_mismatch": 0,
+      "unit_icon_mismatch": 0,
+      "synergy_icons": "없음 — 특성은 텍스트 태그(tchips)로만 표시",
+      "link_audit_file": "data/tft/sources/link_audit_2026-12-26.json"
+    }
+  },
+  "diff": {
+    "stats_changes": [
+      {
+        "deck": "ashe",
+        "field": "stats.avg",
+        "before": "4.14",
+        "after": "4.17"
+      },
+      {
+        "deck": "ashe",
+        "field": "stats.top4",
+        "before": "58.4%",
+        "after": "58.0%"
+      },
+      {
+        "deck": "ashe",
+        "field": "stats.pick",
+        "before": "0.30%",
+        "after": "0.23%"
+      },
+      {
+        "deck": "ashe",
+        "field": "stats.win",
+        "before": null,
+        "after": "9.28%"
+      },
+      {
+        "deck": "ashe",
+        "field": "stats.games",
+        "before": "19.2 메타 집계",
+        "after": "122,381판"
+      },
+      {
+        "deck": "jhin",
+        "field": "stats.avg",
+        "before": "4.25",
+        "after": "4.29"
+      },
+      {
+        "deck": "jhin",
+        "field": "stats.top4",
+        "before": "54.4%",
+        "after": "53.7%"
+      },
+      {
+        "deck": "jhin",
+        "field": "stats.pick",
+        "before": "0.53%",
+        "after": "0.55%"
+      },
+      {
+        "deck": "jhin",
+        "field": "stats.win",
+        "before": null,
+        "after": "14.67%"
+      },
+      {
+        "deck": "jhin",
+        "field": "stats.games",
+        "before": "19.2 메타 집계",
+        "after": "293,942판"
+      },
+      {
+        "deck": "kayle",
+        "field": "stats.avg",
+        "before": "4.25",
+        "after": "4.29"
+      },
+      {
+        "deck": "kayle",
+        "field": "stats.top4",
+        "before": "56.0%",
+        "after": "55.2%"
+      },
+      {
+        "deck": "kayle",
+        "field": "stats.pick",
+        "before": "0.38%",
+        "after": "0.37%"
+      },
+      {
+        "deck": "kayle",
+        "field": "stats.win",
+        "before": null,
+        "after": "9.11%"
+      },
+      {
+        "deck": "kayle",
+        "field": "stats.games",
+        "before": "19.2 메타 집계",
+        "after": "198,986판"
+      },
+      {
+        "deck": "qiyana",
+        "field": "stats.avg",
+        "before": "4.27",
+        "after": "4.22"
+      },
+      {
+        "deck": "qiyana",
+        "field": "stats.top4",
+        "before": "55.0%",
+        "after": "55.8%"
+      },
+      {
+        "deck": "qiyana",
+        "field": "stats.pick",
+        "before": "0.41%",
+        "after": "0.49%"
+      },
+      {
+        "deck": "qiyana",
+        "field": "stats.win",
+        "before": null,
+        "after": "13.31%"
+      },
+      {
+        "deck": "qiyana",
+        "field": "stats.games",
+        "before": "19.2 메타 집계",
+        "after": "260,326판"
+      },
+      {
+        "deck": "morde",
+        "field": "stats.avg",
+        "before": "4.28",
+        "after": "4.35"
+      },
+      {
+        "deck": "morde",
+        "field": "stats.top4",
+        "before": "53.3%",
+        "after": "53.5%"
+      },
+      {
+        "deck": "morde",
+        "field": "stats.pick",
+        "before": "0.31%",
+        "after": "0.04%"
+      },
+      {
+        "deck": "morde",
+        "field": "stats.win",
+        "before": null,
+        "after": "10.36%"
+      },
+      {
+        "deck": "morde",
+        "field": "stats.games",
+        "before": "19.2 메타 집계",
+        "after": "23,535판"
+      },
+      {
+        "deck": "morde",
+        "field": "tier",
+        "before": "S",
+        "after": "A"
+      },
+      {
+        "deck": "draven",
+        "field": "stats.avg",
+        "before": "4.30",
+        "after": "4.26"
+      },
+      {
+        "deck": "draven",
+        "field": "stats.top4",
+        "before": "52.7%",
+        "after": "53.4%"
+      },
+      {
+        "deck": "draven",
+        "field": "stats.pick",
+        "before": "0.43%",
+        "after": "0.55%"
+      },
+      {
+        "deck": "draven",
+        "field": "stats.win",
+        "before": null,
+        "after": "16.01%"
+      },
+      {
+        "deck": "draven",
+        "field": "stats.games",
+        "before": "19.2 메타 집계",
+        "after": "296,162판"
+      },
+      {
+        "deck": "draven",
+        "field": "tier",
+        "before": "A",
+        "after": "S"
+      },
+      {
+        "deck": "jax",
+        "field": "stats.pick",
+        "before": "0.55%",
+        "after": "0.45%"
+      },
+      {
+        "deck": "jax",
+        "field": "stats.win",
+        "before": null,
+        "after": "17.00%"
+      },
+      {
+        "deck": "jax",
+        "field": "stats.games",
+        "before": "19.2 메타 집계",
+        "after": "242,280판"
+      },
+      {
+        "deck": "viego",
+        "field": "stats.avg",
+        "before": "4.35",
+        "after": "4.34"
+      },
+      {
+        "deck": "viego",
+        "field": "stats.top4",
+        "before": "52.7%",
+        "after": "52.8%"
+      },
+      {
+        "deck": "viego",
+        "field": "stats.pick",
+        "before": "0.13%",
+        "after": "0.12%"
+      },
+      {
+        "deck": "viego",
+        "field": "stats.win",
+        "before": null,
+        "after": "11.77%"
+      },
+      {
+        "deck": "viego",
+        "field": "stats.games",
+        "before": "19.2 메타 집계",
+        "after": "63,811판"
+      },
+      {
+        "deck": "malzahar",
+        "field": "stats.pick",
+        "before": "0.17%",
+        "after": "0.16%"
+      },
+      {
+        "deck": "malzahar",
+        "field": "stats.win",
+        "before": null,
+        "after": "12.82%"
+      },
+      {
+        "deck": "malzahar",
+        "field": "stats.games",
+        "before": "19.2 메타 집계",
+        "after": "88,112판"
+      },
+      {
+        "deck": "ahri",
+        "field": "stats.avg",
+        "before": "4.40",
+        "after": "4.76"
+      },
+      {
+        "deck": "ahri",
+        "field": "stats.top4",
+        "before": "51.3%",
+        "after": "45.0%"
+      },
+      {
+        "deck": "ahri",
+        "field": "stats.pick",
+        "before": "0.48%",
+        "after": "0.10%"
+      },
+      {
+        "deck": "ahri",
+        "field": "stats.win",
+        "before": null,
+        "after": "9.15%"
+      },
+      {
+        "deck": "ahri",
+        "field": "stats.games",
+        "before": "19.2 메타 집계",
+        "after": "54,659판"
+      },
+      {
+        "deck": "vayne",
+        "field": "stats.avg",
+        "before": "4.41",
+        "after": "4.47"
+      },
+      {
+        "deck": "vayne",
+        "field": "stats.top4",
+        "before": "53.1%",
+        "after": "51.9%"
+      },
+      {
+        "deck": "vayne",
+        "field": "stats.pick",
+        "before": "0.56%",
+        "after": "0.39%"
+      },
+      {
+        "deck": "vayne",
+        "field": "stats.win",
+        "before": null,
+        "after": "9.14%"
+      },
+      {
+        "deck": "vayne",
+        "field": "stats.games",
+        "before": "19.2 메타 집계",
+        "after": "208,927판"
+      }
+    ],
+    "decks_changed": [
+      "ahri",
+      "ashe",
+      "draven",
+      "jax",
+      "jhin",
+      "kayle",
+      "malzahar",
+      "morde",
+      "qiyana",
+      "vayne",
+      "viego"
+    ]
+  }
+}

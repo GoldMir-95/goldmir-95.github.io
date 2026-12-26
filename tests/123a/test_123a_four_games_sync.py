@@ -99,7 +99,7 @@ def test_four_hub_schema_and_counts():
 
     # TFT — 덱 11 · 아이템 36 · 재료 8 · 증강 20 · augFit 5
     assert tft["patch"] == {"currentVersion": "19.2", "sampleVersion": "19.2",
-                            "since": "2026-12-15", "checked": "2026-12-20"}
+                            "since": "2026-12-15", "checked": "2026-12-26"}
     assert (len(tft["decks"]), len(tft["items"]), len(tft["components"]),
             len(tft["augments"]), len(tft["augFit"])) == (11, 36, 8, 20,5)
 
@@ -145,9 +145,9 @@ def test_real_audit_as_of_2026_12_26():
     # 게임별 기준일·경과
     ages = {slug: rep["games"][slug]["basis_age_days"] for slug in fga.HUBS}
     dates = {slug: rep["games"][slug]["basis_date"] for slug in fga.HUBS}
-    assert dates == {"lol": "2026-12-15", "tft": "2026-12-20",
+    assert dates == {"lol": "2026-12-15", "tft": "2026-12-26",
                      "pokemon": "2026-12-15", "arc-raiders": "2026-12-22"}
-    assert ages == {"lol": 11, "tft": 6, "pokemon": 11, "arc-raiders": 4}
+    assert ages == {"lol": 11, "tft": 0, "pokemon": 11, "arc-raiders": 4}
 
     # 경고 7건은 전부 TFT augFit 교차 참조 누락
     warns = [f for f in rep["findings"] if f["level"] == "warn"]

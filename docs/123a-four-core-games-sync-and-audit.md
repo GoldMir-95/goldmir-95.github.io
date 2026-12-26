@@ -113,7 +113,7 @@
 ### 3.3 현재 실행 결과 (`--as-of "2026-12-26 02:35"`)
 
 - **error 0 · warn 7 · info 3** (수정 반영 후, 2026-12-26 03:20 KST)
-- 게임별 기준일·경과: LoL `2026-12-15` (11일) · TFT `2026-12-20` (6일) · 포켓몬 `2026-12-15` (11일) · 아크 `2026-12-22` (4일) — 모두 신선도 임계(14일) 안입니다.
+- 게임별 기준일·경과: LoL `2026-12-15` (11일) · TFT `2026-12-26` (0일) · 포켓몬 `2026-12-15` (11일) · 아크 `2026-12-22` (4일) — 모두 신선도 임계(14일) 안입니다. (126-A: TFT 를 2026-12-26 OP.GG 동기화 스냅샷으로 갱신해 `checked=2026-12-26` 기준)
 - 경고 7건은 전부 TFT `augFit` 참조 누락(§2.3)이고, info 3건은 `10M1NTRNR` D-5(C1·C2)와 Dolabra 사거리 없음(F6)입니다.
 - 수정 전에는 이 결과에 더해 ① 아크 Stiletto 결측(F6) ② LoL 레거시 링크(S4)가 있었고, 세는 과정에서 잡힌 TFT 유닛 `star` 선택 필드·아크 `slots: []`·LoL 솔로랭크(24챔피언 풀 밖)·포켓몬 `comm`(도감 밖 집계)은 정상 데이터로 확인해 규칙에서 제외했습니다.
 - 게임별 건수·출처: LoL 증강 83·챔피언 24·솔로 10·LCK 6·보정 12 / 출처 7(JSON 3·HTML 7, 공식 lolesports.com) · TFT 덱 11·아이템 36·재료 8·증강 20·augFit 5 / 출처 4(JSON 1·HTML 4, 공식 teamfighttactics.leagueoflegends.com) · 포켓몬 타입 18·상성 324칸·몬스터 42·싱글 25·더블 12·comm 20·팀 4 / 출처 11(JSON 8·HTML 3, 공식 champions-news.pokemon-home.com) · 아크 무기 26·ARC 26·맵 7 / 출처 6(JSON 0·HTML 6, 공식 arcraiders.com·id.embark.games).
@@ -166,12 +166,12 @@
       }
     },
     "tft": {
-      "basis_date": "2026-12-20",
-      "basis_age_days": 6,
+      "basis_date": "2026-12-26",
+      "basis_age_days": 0,
       "patch": "19.2",
       "sample_version": "19.2",
       "since": "2026-12-15",
-      "basis_checked": "2026-12-20",
+      "basis_checked": "2026-12-26",
       "counts": {
         "decks": 11,
         "items": 36,

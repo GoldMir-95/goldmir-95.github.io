@@ -165,19 +165,19 @@ check("tft: eyebrow 줄에 공식 패치 노트 텍스트 링크",
       '<p class="nx-eyebrow">TFT SET 19 · PRISMATIC TOUR <a class="tft-patch-link"' in tft
       and "https://teamfighttactics.leagueoflegends.com/ko-kr/news/game-updates/" in tft)
 meta = re.search(r'class="nx-tabbar-meta[^"]*">([^<]*)<', tft).group(1)
-check("tft: 탭바 메타 19.2 제거(지역·확인일만)", meta == "KR · 2026-12-20 확인", meta)
+check("tft: 탭바 메타 19.2 제거(지역·확인일만)", meta == "KR · 2026-12-26 확인", meta)
 tab_decks = re.search(r'id="tab-decks"[^>]*>(.*?)</button>', tft, re.S).group(1)
 tab_aug = re.search(r'id="tab-aug"[^>]*>(.*?)</button>', tft, re.S).group(1)
 check("tft: 탭 라벨 19.2 제거(메타 덱 티어표 / 증강·팁 20종)",
       "19.2" not in tab_decks and "19.2" not in tab_aug and "20종" in tab_aug)
-check("tft: 카드 h2 '메타 덱 티어표' · small 'S 5 · A 6 · 2026-12-20 확인'",
-      "<h2>메타 덱 티어표</h2>" in tft and "<small>S 5 · A 6 · 2026-12-20 확인</small>" in tft)
+check("tft: 카드 h2 '메타 덱 티어표' · small 'S 5 · A 6 · 2026-12-26 확인'",
+      "<h2>메타 덱 티어표</h2>" in tft and "<small>S 5 · A 6 · 2026-12-26 확인</small>" in tft)
 fold_hero = tft[tft.index('<section class="nx-strip">'):tft.index('</section>', tft.index('<section class="nx-strip">'))]
 visible_fold = re.sub(r"<details[\s\S]*?</details>", "", fold_hero)
 visible_fold = re.sub(r"<[^>]+>", " ", visible_fold)
 check("tft: 접힌 hero 영역의 19.2 는 제목 1곳뿐", visible_fold.count("19.2") == 1,
       f"count={visible_fold.count('19.2')} :: {visible_fold.strip()[:120]}")
-check("tft: details summary 문구에서 19.2 제거", "<summary>덱 집계 기준 · 2026-12-20 확인 — 자세히</summary>" in tft)
+check("tft: details summary 문구에서 19.2 제거", "<summary>덱 집계 기준 · 2026-12-26 확인 — 자세히</summary>" in tft)
 
 # ================================================================== 8. TFT — 보존·접근성
 check("tft: 44px 터치 타깃 유지(.deck-toolbar .chip/.dk-cmp/.tft-jump button/.trait-fold summary)",
@@ -187,7 +187,7 @@ check("tft: 44px 터치 타깃 유지(.deck-toolbar .chip/.dk-cmp/.tft-jump butt
       and "html[data-nxs-game=\"tft\"] .trait-fold > summary {" in tft)
 check("tft: 087-B CSS 글자 하한 11.5px", floor(tft) >= 11.5, f"min={floor(tft)}")
 check("tft: '19.2 메타 집계' 표기 유지(073-B·070/071/072·075)",
-      "19.2 메타 집계(2026-12-20 확인)" in tft and "평균 등수(19.2 메타 집계)" in tft)
+      "19.2 메타 집계(2026-12-26 확인)" in tft and "평균 등수(19.2 메타 집계)" in tft)
 check("tft: '19.2 메타 덱 티어표' 문자열 유지(041)", "19.2 메타 덱 티어표" in tft)
 check("tft: 핵심 JS 함수 유지(renderDeckToolbar/renderDecks/renderTraits/toggleCompare/openDeck)",
       all(f"function {fn}(" in tft for fn in ("renderDeckToolbar", "renderDecks", "renderTraits", "toggleCompare", "openDeck")))

@@ -332,7 +332,7 @@ def test_registry_values_and_actual_report():
     assert g["lol"]["version"] == "26.24" and g["lol"]["ddragon_version"] == "16.24.1"
     assert g["lol"]["checked_at"] == "2026-12-15" and g["lol"]["next_patch_at"] == "2027-01-07"
     assert g["lol"]["next_patch"] == "27.1"
-    assert g["tft"]["version"] == "19.2" and g["tft"]["checked_at"] == "2026-12-20"
+    assert g["tft"]["version"] == "19.2" and g["tft"]["checked_at"] == "2026-12-26"
     assert g["tft"]["next_patch_at"] == "2027-01-07" and g["tft"]["next_patch"] == "19.3"
     assert g["arc-raiders"]["version"] == "2.11.0" and g["arc-raiders"]["checked_at"] == "2026-12-22"
     assert g["arc-raiders"]["next_patch_at"] is None and g["arc-raiders"]["next_patch_note"]
@@ -355,7 +355,7 @@ def test_registry_values_and_actual_report():
     assert lol["days_to_next_patch"] == 12 and lol["overdue"] is False
     assert lol["apps_updated"] == "2026-12-20" and lol["apps_matches_hub_date"] is False
     tft = rep["games"]["tft"]
-    assert tft["checked_age_days"] == 6 and tft["days_to_next_patch"] == 12 and tft["apps_matches_hub_date"] is True
+    assert tft["checked_age_days"] == 0 and tft["days_to_next_patch"] == 12 and tft["apps_matches_hub_date"] is True
     arc = rep["games"]["arc-raiders"]
     assert arc["checked_age_days"] == 4 and arc["next_patch_at"] is None
     assert arc["next_patch_unpublished"] is True and arc["apps_matches_hub_date"] is False
@@ -386,12 +386,13 @@ def test_stale_and_patch_overdue_detection():
     assert r1["games"]["tft"]["stale"] is False and r1["games"]["arc-raiders"]["stale"] is False
     assert hits(r1, "PM5") == []
 
-    # 2027-01-08: 세 게임 모두 stale + LoL·TFT 는 예정일(01-07)이 지나 overdue
-    r2 = run_audit(as_of="2027-01-08")
+    # 2027-01-10: 세 게임 모두 stale + LoL·TFT 는 예정일(01-07)이 지나 overdue
+    # (126-A: TFT 기준일이 2026-12-26 OP.GG 동기화 스냅샷으로 갱신돼 01-08 에는 13일 경과로 임계(14) 안)
+    r2 = run_audit(as_of="2027-01-10")
     assert {f["game"] for f in hits(r2, "PM4", level="warn")} == {"lol", "tft", "arc-raiders"}
     overdue = hits(r2, "PM5", level="warn")
     assert sorted(f["game"] for f in overdue) == ["lol", "tft"]
-    assert r2["games"]["lol"]["overdue"] is True and r2["games"]["tft"]["days_to_next_patch"] == -1
+    assert r2["games"]["lol"]["overdue"] is True and r2["games"]["tft"]["days_to_next_patch"] == -3
     assert r2["games"]["arc-raiders"]["overdue"] is False
     assert r2["summary"]["errors"] == 0
     assert pp.exit_code(r2, strict=True) == 0

@@ -14,7 +14,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="NEXA">
 <meta property="og:title" content="롤토체스 시즌 19 19.2 메타 덱 티어표 · 아이템 조합표 ">
-<meta property="og:description" content="패치 19.2 · 덱 11종 메타 티어표(19.2 집계, 2026-12-20 확인). 완성 아이템 36종 조합 계산기, 증강 티어와 스테이지별 실전 팁.">
+<meta property="og:description" content="패치 19.2 · 덱 11종 메타 티어표(19.2 집계, 2026-12-26 확인). 완성 아이템 36종 조합 계산기, 증강 티어와 스테이지별 실전 팁.">
 <meta property="og:url" content="{{ORIGIN}}{{BASE}}/tft/">
 <meta property="og:image" content="{{ORIGIN}}{{BASE}}/assets/img/og.png">
 <meta property="og:image:width" content="1200">
@@ -875,7 +875,7 @@
       <button type="button" class="nx-tab" role="tab" id="tab-aug" aria-selected="false" aria-controls="view-aug" onclick="setTab('aug')">증강 · 팁 <small>증강 19.1 기준</small></button>
       <button type="button" class="nx-tab" role="tab" id="tab-guide" aria-selected="false" aria-controls="view-guide" onclick="setTab('guide')">초보 가이드 <small>시작 순서·팁</small></button>
     </div>
-    <span class="nx-tabbar-meta is-text mono">KR · 2026-12-20 확인</span>
+    <span class="nx-tabbar-meta is-text mono">KR · 2026-12-26 확인</span>
   </div>
 </div>
 
@@ -887,8 +887,8 @@
       <!-- 087-B: lede와 요약(#tft-sum) 2중 반복 통합 — 한 문장으로. 초기 HTML부터 실제 덱 11종과 일치. -->
       <p class="nx-lede" id="tft-sum">메타 덱 <b>11</b>종 · 완성 아이템 <b>36</b>종 · 증강 <b>20</b>종 — 티어·운영·특성으로 좁히고 최대 3덱까지 나란히 비교하세요.</p>
       <details class="nx-intro-more">
-        <summary>덱 집계 기준 · 2026-12-20 확인 — 자세히</summary>
-        <p><b>패치 19.2 메타 덱</b> · 덱 티어표는 19.2 메타 집계(2026년 12월 20일 확인, 분석 보드 3,449,663개) 기준입니다. 증강 티어는 19.1 기준 판단을 유지합니다. <a href="https://teamfighttactics.leagueoflegends.com/ko-kr/news/game-updates/teamfight-tactics-patch-19-2/" target="_blank" rel="noopener" style="color:var(--gold-2)">19.2 공식 패치 노트 ↗</a></p>
+        <summary>덱 집계 기준 · 2026-12-26 확인 — 자세히</summary>
+        <p><b>패치 19.2 메타 덱</b> · 덱 티어표는 19.2 메타 집계(2026년 12월 26일 확인, 분석 보드 4,272,632개) 기준입니다. 증강 티어는 19.1 기준 판단을 유지합니다. <a href="https://teamfighttactics.leagueoflegends.com/ko-kr/news/game-updates/teamfight-tactics-patch-19-2/" target="_blank" rel="noopener" style="color:var(--gold-2)">19.2 공식 패치 노트 ↗</a></p>
       </details>
     </div>
     <ul class="nx-strip-art" id="strip-decks" aria-label="상위 덱 3개 바로가기"></ul>
@@ -910,7 +910,7 @@
       <div class="nx-card b073-anchor" id="b073-anchor-decks">
         <div class="nx-ch">
           <h2>메타 덱 티어표</h2>
-          <small>S 5 · A 6 · 2026-12-20 확인</small>
+          <small>S 5 · A 6 · 2026-12-26 확인</small>
           <span class="nx-sp">행=배치·레벨업 상세 · 비교=최대 3덱 나란히 · 아이템=이름 확인</span>
           <span class="deck-count" id="deck-count" role="status" aria-live="polite"></span>
         </div>
@@ -952,7 +952,7 @@
           <small>평균 등수 × 순방률 · 19.2 메타 집계</small>
         </div>
         <div id="b073-style" aria-live="polite"></div>
-        <p class="b073-note">점은 덱 11종, 점선은 11종 중앙값입니다. 성향 이름은 중앙값 기준 NEXA 편집 해석이며, 수치는 19.2 메타 집계(2026-12-20 확인) 그대로입니다. 덱 칩을 누르면 상세가 열립니다.</p>
+        <p class="b073-note">점은 덱 11종, 점선은 11종 중앙값입니다. 성향 이름은 중앙값 기준 NEXA 편집 해석이며, 수치는 19.2 메타 집계(2026-12-26 확인) 그대로입니다. 덱 칩을 누르면 상세가 열립니다.</p>
       </div>
 
       <div class="nx-card b073-anchor" id="b073-anchor-order">
@@ -990,7 +990,7 @@
         <button type="button" data-sub-key="inv" aria-pressed="false" onclick="m1aJump('m1a-inv-card')">보유 재료 역검색</button>
         <button type="button" data-sub-key="list" aria-pressed="false" onclick="m1aJump('m1a-item-list')">완성 아이템 검색</button>
       </nav>
-      <p class="m1a-basis" data-m1a="data-basis">기준: 현재 패치 <b>19.2</b> · 덱 집계 19.2 (2026-12-20 확인) · 증강 티어 19.1 판단 유지 · 아이템은 세트 19 크래프트 조합 36종 (재료 8종)</p>
+      <p class="m1a-basis" data-m1a="data-basis">기준: 현재 패치 <b>19.2</b> · 덱 집계 19.2 (2026-12-26 확인) · 증강 티어 19.1 판단 유지 · 아이템은 세트 19 크래프트 조합 36종 (재료 8종)</p>
       <div class="nx-card b073-anchor" id="m1a-calc" data-m1a-section="calculator">
         <div class="nx-ch">
           <h2>아이템 조합 계산기</h2>
@@ -1222,7 +1222,7 @@
 
     <div class="nx-card">
       <div class="nx-cb">
-        <p class="nx-note">덱 티어·평균 등수·순방률은 패치 19.2 메타 집계(2026-12-20 확인)입니다. 증강 티어는 19.1 기준 판단을 유지합니다.</p>
+        <p class="nx-note">덱 티어·평균 등수·순방률은 패치 19.2 메타 집계(2026-12-26 확인)입니다. 증강 티어는 19.1 기준 판단을 유지합니다.</p>
       </div>
     </div>
   </aside>
@@ -1232,7 +1232,7 @@
   <div class="nx-shell foot-inner">
     <div>
       <p class="foot-brand">NEXA</p>
-      <p class="foot-note">덱 티어·평균 등수·순방률은 OP.GG 19.2 집계(2026-12-20 확인, 분석 보드 3,449,663개), 세트 19 특성·구간은 라이엇 게임즈 공식 세트 개요와 19.1 패치 노트, 아이템 효과는 TFT 아이템 데이터를 정리한 값입니다. 유닛 초상화와 아이템 아이콘은 Riot Data Dragon을 사용하며, 이미지가 없으면 자체 배지로 표시합니다. NEXA는 Riot Games와 무관한 비공식 정보 사이트이며, 게임 이름과 상표는 각 권리자에게 있습니다.</p>
+      <p class="foot-note">덱 티어·평균 등수·순방률은 OP.GG 19.2 집계(2026-12-26 확인, 분석 보드 4,272,632개), 세트 19 특성·구간은 라이엇 게임즈 공식 세트 개요와 19.1 패치 노트, 아이템 효과는 TFT 아이템 데이터를 정리한 값입니다. 유닛 초상화와 아이템 아이콘은 Riot Data Dragon을 사용하며, 이미지가 없으면 자체 배지로 표시합니다. NEXA는 Riot Games와 무관한 비공식 정보 사이트이며, 게임 이름과 상표는 각 권리자에게 있습니다.</p>
       <p class="riot-notice">
         NEXA TFT Hub was created under Riot Games' "Legal Jibber Jabber" policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project.<br>
         NEXA TFT Hub isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.
@@ -1264,7 +1264,7 @@
     "currentVersion": "19.2",
     "sampleVersion": "19.2",
     "since": "2026-12-15",
-    "checked": "2026-12-20"
+    "checked": "2026-12-26"
   },
   "cdn": "",
   "dd": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/",
@@ -1624,10 +1624,11 @@
         "비전 마법사"
       ],
       "stats": {
-        "avg": "4.14",
-        "top4": "58.4%",
-        "pick": "0.30%",
-        "games": "19.2 메타 집계"
+        "avg": "4.17",
+        "top4": "58.0%",
+        "pick": "0.23%",
+        "games": "122,381판",
+        "win": "9.28%"
       },
       "units": [
         {
@@ -1645,7 +1646,8 @@
           "itemAlt": [
             "죽음의 검"
           ],
-          "note": "집계 최종보드는 크라켄 대신 죽음의 검. 두 빌드 모두 확인됨"
+          "note": "집계 최종보드는 크라켄 대신 죽음의 검. 두 빌드 모두 확인됨",
+          "cost": 2
         },
         {
           "n": "애니",
@@ -1662,7 +1664,8 @@
           "itemAlt": [
             "정령의 형상"
           ],
-          "note": "집계 표본은 가고일+크라운가드+정령의 형상"
+          "note": "집계 표본은 가고일+크라운가드+정령의 형상",
+          "cost": 2
         },
         {
           "n": "룰루",
@@ -1676,7 +1679,8 @@
           "pos": "3-1",
           "posEstimated": false,
           "star": 3,
-          "note": "애쉬 바로 옆 배치(적중 효과 연계)"
+          "note": "애쉬 바로 옆 배치(적중 효과 연계)",
+          "cost": 2
         },
         {
           "n": "타릭",
@@ -1689,7 +1693,8 @@
           ],
           "pos": "0-5",
           "posEstimated": true,
-          "star": 3
+          "star": 3,
+          "cost": 1
         },
         {
           "n": "자크",
@@ -1698,7 +1703,9 @@
           "items": [],
           "pos": "1-1",
           "posEstimated": false,
-          "note": "후반 합류, 핵심 아이템 없음"
+          "note": "후반 합류, 핵심 아이템 없음",
+          "cost": 4,
+          "star": 2
         },
         {
           "n": "신드라",
@@ -1707,7 +1714,9 @@
           "items": [],
           "pos": "3-4",
           "posEstimated": true,
-          "note": "핵심 아이템 없음"
+          "note": "핵심 아이템 없음",
+          "cost": 3,
+          "star": 2
         },
         {
           "n": "직스",
@@ -1716,7 +1725,9 @@
           "items": [],
           "pos": "3-6",
           "posEstimated": true,
-          "note": "핵심 아이템 없음"
+          "note": "핵심 아이템 없음",
+          "cost": 1,
+          "star": 2
         },
         {
           "n": "요릭",
@@ -1725,7 +1736,9 @@
           "items": [],
           "pos": "1-0",
           "posEstimated": false,
-          "note": "후반 합류, 핵심 아이템 없음"
+          "note": "후반 합류, 핵심 아이템 없음",
+          "cost": 4,
+          "star": 2
         }
       ],
       "augs": [
@@ -1787,7 +1800,7 @@
           "https://tftanalytics.com/en/comps/ashe-reroll"
         ],
         "verification": "구성원 8인·3성 4인(애쉬/애니/룰루/타릭)은 OP.GG와 TFT Analytics 일치. 아이템은 출처 간 세 번째 슬롯 차이(크라켄 vs 죽음의 검, 애니 2가고일 vs 정령) 있어 alt로 병기.",
-        "checked": "2026-12-20",
+        "checked": "2026-12-26",
         "flexUnits": []
       }
     },
@@ -1806,10 +1819,11 @@
         "프론트맨"
       ],
       "stats": {
-        "avg": "4.25",
-        "top4": "54.4%",
-        "pick": "0.53%",
-        "games": "19.2 메타 집계"
+        "avg": "4.29",
+        "top4": "53.7%",
+        "pick": "0.55%",
+        "games": "293,942판",
+        "win": "14.67%"
       },
       "units": [
         {
@@ -1822,7 +1836,9 @@
           ],
           "pos": "3-6",
           "cid": "Jhin",
-          "posEstimated": true
+          "posEstimated": true,
+          "cost": 4,
+          "star": 2
         },
         {
           "n": "쓰레쉬",
@@ -1834,7 +1850,9 @@
           ],
           "pos": "0-4",
           "cid": "Thresh",
-          "posEstimated": true
+          "posEstimated": true,
+          "cost": 4,
+          "star": 2
         },
         {
           "n": "블라디미르",
@@ -1845,7 +1863,9 @@
           ],
           "pos": "2-5",
           "cid": "Vladimir",
-          "posEstimated": true
+          "posEstimated": true,
+          "cost": 5,
+          "star": 2
         },
         {
           "n": "루시안",
@@ -1854,7 +1874,9 @@
           "pos": "3-1",
           "cid": "Lucian",
           "posEstimated": true,
-          "note": "핵심 아이템 없음(로컬 기존값)"
+          "note": "핵심 아이템 없음(로컬 기존값)",
+          "cost": 2,
+          "star": 2
         },
         {
           "n": "나서스",
@@ -1863,7 +1885,9 @@
           "pos": "0-2",
           "cid": "Nasus",
           "posEstimated": true,
-          "note": "핵심 아이템 없음(로컬 기존값)"
+          "note": "핵심 아이템 없음(로컬 기존값)",
+          "cost": 2,
+          "star": 2
         },
         {
           "n": "갈리오",
@@ -1872,7 +1896,9 @@
           "pos": "1-3",
           "cid": "Galio",
           "posEstimated": true,
-          "note": "핵심 아이템 없음(로컬 기존값)"
+          "note": "핵심 아이템 없음(로컬 기존값)",
+          "cost": 3,
+          "star": 2
         },
         {
           "n": "크산테",
@@ -1881,7 +1907,9 @@
           "pos": "1-5",
           "cid": "KSante",
           "posEstimated": true,
-          "note": "핵심 아이템 없음(로컬 기존값)"
+          "note": "핵심 아이템 없음(로컬 기존값)",
+          "cost": 3,
+          "star": 2
         },
         {
           "n": "멜",
@@ -1890,7 +1918,9 @@
           "pos": "2-0",
           "cid": "Mel",
           "posEstimated": true,
-          "note": "핵심 아이템 없음(로컬 기존값)"
+          "note": "핵심 아이템 없음(로컬 기존값)",
+          "cost": 4,
+          "star": 2
         }
       ],
       "augs": [
@@ -1943,7 +1973,7 @@
           "https://op.gg/ko/tft/meta-trends/comps"
         ],
         "verification": "OP.GG 구성원은 스미치 포함 9인(로컬 8인+9레벨 자리). 코어 템·증강·운영은 로컬 기존값 유지, 이번 확인에서 반증 없음. 배치 pos는 로컬 기존값으로 출처 미확인 추정(posEstimated=true).",
-        "checked": "2026-12-20",
+        "checked": "2026-12-26",
         "flexUnits": []
       }
     },
@@ -1962,10 +1992,11 @@
         "비전 마법사"
       ],
       "stats": {
-        "avg": "4.25",
-        "top4": "56.0%",
-        "pick": "0.38%",
-        "games": "19.2 메타 집계"
+        "avg": "4.29",
+        "top4": "55.2%",
+        "pick": "0.37%",
+        "games": "198,986판",
+        "win": "9.11%"
       },
       "units": [
         {
@@ -1978,7 +2009,9 @@
           ],
           "pos": "3-6",
           "cid": "Kayle",
-          "posEstimated": true
+          "posEstimated": true,
+          "cost": 4,
+          "star": 2
         },
         {
           "n": "요릭",
@@ -1990,7 +2023,9 @@
           ],
           "pos": "0-5",
           "cid": "Yorick",
-          "posEstimated": true
+          "posEstimated": true,
+          "cost": 4,
+          "star": 2
         },
         {
           "n": "스미치",
@@ -2002,7 +2037,9 @@
           ],
           "pos": "1-5",
           "cid": "Smeech",
-          "posEstimated": true
+          "posEstimated": true,
+          "cost": 7,
+          "star": 2
         },
         {
           "n": "멜",
@@ -2013,7 +2050,9 @@
           ],
           "pos": "3-4",
           "cid": "Mel",
-          "posEstimated": true
+          "posEstimated": true,
+          "cost": 4,
+          "star": 2
         },
         {
           "n": "로크",
@@ -2022,7 +2061,9 @@
           "pos": "0-2",
           "cid": "Locke",
           "posEstimated": true,
-          "note": "핵심 아이템 없음(로컬 기존값)"
+          "note": "핵심 아이템 없음(로컬 기존값)",
+          "cost": 4,
+          "star": 2
         },
         {
           "n": "갈리오",
@@ -2031,7 +2072,9 @@
           "pos": "1-3",
           "cid": "Galio",
           "posEstimated": true,
-          "note": "핵심 아이템 없음(로컬 기존값)"
+          "note": "핵심 아이템 없음(로컬 기존값)",
+          "cost": 3,
+          "star": 2
         },
         {
           "n": "올라프",
@@ -2040,7 +2083,9 @@
           "pos": "0-0",
           "cid": "Olaf",
           "posEstimated": true,
-          "note": "핵심 아이템 없음(로컬 기존값)"
+          "note": "핵심 아이템 없음(로컬 기존값)",
+          "cost": 1,
+          "star": 2
         },
         {
           "n": "스웨인",
@@ -2049,7 +2094,9 @@
           "pos": "2-1",
           "cid": "Swain",
           "posEstimated": true,
-          "note": "핵심 아이템 없음(로컬 기존값)"
+          "note": "핵심 아이템 없음(로컬 기존값)",
+          "cost": 3,
+          "star": 2
         },
         {
           "n": "바드",
@@ -2058,7 +2105,9 @@
           "pos": "3-1",
           "cid": "Bard",
           "posEstimated": true,
-          "note": "핵심 아이템 없음(로컬 기존값)"
+          "note": "핵심 아이템 없음(로컬 기존값)",
+          "cost": 3,
+          "star": 2
         }
       ],
       "augs": [
@@ -2111,7 +2160,7 @@
           "https://op.gg/ko/tft/meta-trends/comps"
         ],
         "verification": "OP.GG 구성원 9인과 로컬 일치. 코어 템·증강·운영은 로컬 기존값 유지. 배치 pos는 로컬 기존값으로 출처 미확인 추정(posEstimated=true).",
-        "checked": "2026-12-20",
+        "checked": "2026-12-26",
         "flexUnits": []
       }
     },
@@ -2130,10 +2179,11 @@
         "경호대"
       ],
       "stats": {
-        "avg": "4.27",
-        "top4": "55.0%",
-        "pick": "0.41%",
-        "games": "19.2 메타 집계"
+        "avg": "4.22",
+        "top4": "55.8%",
+        "pick": "0.49%",
+        "games": "260,326판",
+        "win": "13.31%"
       },
       "units": [
         {
@@ -2147,7 +2197,8 @@
           ],
           "pos": "1-1",
           "cid": "Qiyana",
-          "posEstimated": true
+          "posEstimated": true,
+          "cost": 2
         },
         {
           "n": "나서스",
@@ -2160,7 +2211,8 @@
           ],
           "pos": "0-3",
           "cid": "Nasus",
-          "posEstimated": true
+          "posEstimated": true,
+          "cost": 2
         },
         {
           "n": "사미라",
@@ -2173,7 +2225,8 @@
           ],
           "pos": "3-6",
           "cid": "Samira",
-          "posEstimated": true
+          "posEstimated": true,
+          "cost": 2
         },
         {
           "n": "브라움",
@@ -2182,7 +2235,9 @@
           "pos": "0-5",
           "cid": "Braum",
           "posEstimated": true,
-          "note": "핵심 아이템 없음(로컬 기존값)"
+          "note": "핵심 아이템 없음(로컬 기존값)",
+          "cost": 3,
+          "star": 2
         },
         {
           "n": "에코",
@@ -2191,7 +2246,9 @@
           "pos": "2-2",
           "cid": "Ekko",
           "posEstimated": true,
-          "note": "핵심 아이템 없음(로컬 기존값)"
+          "note": "핵심 아이템 없음(로컬 기존값)",
+          "cost": 3,
+          "star": 2
         },
         {
           "n": "드레이븐",
@@ -2200,7 +2257,9 @@
           "pos": "3-0",
           "cid": "Draven",
           "posEstimated": true,
-          "note": "핵심 아이템 없음(로컬 기존값)"
+          "note": "핵심 아이템 없음(로컬 기존값)",
+          "cost": 3,
+          "star": 2
         },
         {
           "n": "케넨",
@@ -2209,7 +2268,9 @@
           "pos": "1-4",
           "cid": "Kennen",
           "posEstimated": true,
-          "note": "핵심 아이템 없음(로컬 기존값)"
+          "note": "핵심 아이템 없음(로컬 기존값)",
+          "cost": 1,
+          "star": 2
         },
         {
           "n": "그레이브즈",
@@ -2218,7 +2279,9 @@
           "pos": "2-5",
           "cid": "Graves",
           "posEstimated": true,
-          "note": "핵심 아이템 없음(로컬 기존값)"
+          "note": "핵심 아이템 없음(로컬 기존값)",
+          "cost": 4,
+          "star": 2
         }
       ],
       "augs": [
@@ -2271,14 +2334,14 @@
           "https://op.gg/ko/tft/meta-trends/comps"
         ],
         "verification": "주의: OP.GG 현재 '무법자 키아나' 보드(그라가스·이블린·그레이브즈·에코·크산테·케넨)와 로컬 True Damage 보드가 다름. 로컬은 True Damage 변형으로 유지하고 교체 여부는 부모 판단 필요. 배치 pos는 로컬 기존값으로 출처 미확인 추정(posEstimated=true).",
-        "checked": "2026-12-20",
+        "checked": "2026-12-26",
         "flexUnits": []
       }
     },
     {
       "id": "morde",
       "name": "펜타킬 모데카이저 패스트 8",
-      "tier": "S",
+      "tier": "A",
       "tempo": "패스트 8",
       "lv": "3-5에 7레벨 · 4-1에 8레벨",
       "carry": "모데카이저 · 케일",
@@ -2288,10 +2351,11 @@
         "신속타격대"
       ],
       "stats": {
-        "avg": "4.28",
-        "top4": "53.3%",
-        "pick": "0.31%",
-        "games": "19.2 메타 집계"
+        "avg": "4.35",
+        "top4": "53.5%",
+        "pick": "0.04%",
+        "games": "23,535판",
+        "win": "10.36%"
       },
       "units": [
         {
@@ -2304,7 +2368,9 @@
           ],
           "pos": "2-0",
           "cid": "Mordekaiser",
-          "posEstimated": true
+          "posEstimated": true,
+          "cost": 5,
+          "star": 2
         },
         {
           "n": "케일",
@@ -2315,7 +2381,9 @@
           ],
           "pos": "3-0",
           "cid": "Kayle",
-          "posEstimated": true
+          "posEstimated": true,
+          "cost": 4,
+          "star": 2
         },
         {
           "n": "요릭",
@@ -2327,7 +2395,9 @@
           ],
           "pos": "0-3",
           "cid": "Yorick",
-          "posEstimated": true
+          "posEstimated": true,
+          "cost": 4,
+          "star": 2
         },
         {
           "n": "카서스",
@@ -2338,7 +2408,9 @@
           ],
           "pos": "3-4",
           "cid": "Karthus",
-          "posEstimated": true
+          "posEstimated": true,
+          "cost": 2,
+          "star": 2
         },
         {
           "n": "로크",
@@ -2348,7 +2420,9 @@
           ],
           "pos": "1-5",
           "cid": "Locke",
-          "posEstimated": true
+          "posEstimated": true,
+          "cost": 4,
+          "star": 2
         },
         {
           "n": "올라프",
@@ -2357,7 +2431,9 @@
           "pos": "0-1",
           "cid": "Olaf",
           "posEstimated": true,
-          "note": "핵심 아이템 없음(로컬 기존값)"
+          "note": "핵심 아이템 없음(로컬 기존값)",
+          "cost": 1,
+          "star": 2
         },
         {
           "n": "나르",
@@ -2366,7 +2442,9 @@
           "pos": "1-3",
           "cid": "Gnar",
           "posEstimated": true,
-          "note": "핵심 아이템 없음(로컬 기존값)"
+          "note": "핵심 아이템 없음(로컬 기존값)",
+          "cost": 1,
+          "star": 2
         },
         {
           "n": "애니",
@@ -2375,7 +2453,9 @@
           "pos": "2-5",
           "cid": "Annie",
           "posEstimated": true,
-          "note": "핵심 아이템 없음(로컬 기존값)"
+          "note": "핵심 아이템 없음(로컬 기존값)",
+          "cost": 2,
+          "star": 2
         },
         {
           "n": "비에고",
@@ -2384,7 +2464,9 @@
           "pos": "1-1",
           "cid": "Viego",
           "posEstimated": true,
-          "note": "핵심 아이템 없음(로컬 기존값)"
+          "note": "핵심 아이템 없음(로컬 기존값)",
+          "cost": 3,
+          "star": 2
         }
       ],
       "augs": [
@@ -2442,14 +2524,14 @@
           "https://tftanalytics.com/en/comps/pentakill-kayle-fast-8"
         ],
         "verification": "주의: OP.GG '펜타킬 모데카이저'는 패스트 9 보드(가렌·멜·니달리·렐 등)로 로컬 패스트 8 보드(케일·로크·카서스)와 다름. 로컬 보드는 TFT Analytics 펜타킬 모데카이저 패스트 8과 대체로 일치(애니↔스웨인 차이, 케일 템에 구인수 추가 변형). 배치 pos는 로컬 기존값으로 출처 미확인 추정(posEstimated=true).",
-        "checked": "2026-12-20",
+        "checked": "2026-12-26",
         "flexUnits": []
       }
     },
     {
       "id": "draven",
       "name": "일류 비트 드레이븐 리롤",
-      "tier": "A",
+      "tier": "S",
       "tempo": "리롤",
       "lv": "3-5에 7레벨 · 30골드 위 슬로우 롤, 3성 완성 후 8레벨",
       "carry": "드레이븐",
@@ -2461,10 +2543,11 @@
         "프론트맨"
       ],
       "stats": {
-        "avg": "4.30",
-        "top4": "52.7%",
-        "pick": "0.43%",
-        "games": "19.2 메타 집계"
+        "avg": "4.26",
+        "top4": "53.4%",
+        "pick": "0.55%",
+        "games": "296,162판",
+        "win": "16.01%"
       },
       "units": [
         {
@@ -2481,7 +2564,8 @@
           "star": 3,
           "itemAlt": [
             "타격대의 철퇴"
-          ]
+          ],
+          "cost": 3
         },
         {
           "n": "카이사",
@@ -2495,7 +2579,8 @@
           "pos": "3-6",
           "posEstimated": true,
           "star": 3,
-          "note": "드레이븐 옆 코너"
+          "note": "드레이븐 옆 코너",
+          "cost": 3
         },
         {
           "n": "브라움",
@@ -2514,7 +2599,8 @@
             "태양불꽃 망토",
             "워모그의 갑옷"
           ],
-          "note": "로컬 기존값은 가고일+정령+태양불꽃"
+          "note": "로컬 기존값은 가고일+정령+태양불꽃",
+          "cost": 3
         },
         {
           "n": "스웨인",
@@ -2524,7 +2610,8 @@
           "pos": "1-3",
           "posEstimated": true,
           "star": 2,
-          "note": "핵심 아이템 없음"
+          "note": "핵심 아이템 없음",
+          "cost": 3
         },
         {
           "n": "베인",
@@ -2534,7 +2621,8 @@
           "pos": "3-0",
           "posEstimated": true,
           "star": 2,
-          "note": "8레벨 합류 축, 핵심 아이템 없음"
+          "note": "8레벨 합류 축, 핵심 아이템 없음",
+          "cost": 4
         },
         {
           "n": "일라오이",
@@ -2544,7 +2632,8 @@
           "pos": "0-2",
           "posEstimated": true,
           "star": 2,
-          "note": "앞줄, 핵심 아이템 없음"
+          "note": "앞줄, 핵심 아이템 없음",
+          "cost": 2
         },
         {
           "n": "올라프",
@@ -2554,7 +2643,8 @@
           "pos": "0-6",
           "posEstimated": true,
           "star": 2,
-          "note": "앞줄 끝, 핵심 아이템 없음"
+          "note": "앞줄 끝, 핵심 아이템 없음",
+          "cost": 1
         }
       ],
       "augs": [
@@ -2621,7 +2711,7 @@
           "https://www.metasrc.com/ko/tft/comps/illbeats-draven"
         ],
         "verification": "구성원 7인은 OP.GG와 일치, TFT Analytics 최종보드는 트위스티드 페이트 포함 8인이라 flex로 분리. 레벨 타이밍은 TFT Analytics 3-5 7레벨 vs MetaSRC 4-1 7레벨로 출처 차이 있음(전자를 채택, 후자는 체력 압박 시 대안). 브라움 템은 출처 간 차이 있어 alt 병기.",
-        "checked": "2026-12-20",
+        "checked": "2026-12-26",
         "flexUnits": [
           {
             "n": "트위스티드 페이트",
@@ -2650,8 +2740,9 @@
       "stats": {
         "avg": "4.35",
         "top4": "52.3%",
-        "pick": "0.55%",
-        "games": "19.2 메타 집계"
+        "pick": "0.45%",
+        "games": "242,280판",
+        "win": "17.00%"
       },
       "units": [
         {
@@ -2665,7 +2756,8 @@
           ],
           "pos": "1-3",
           "cid": "Jax",
-          "posEstimated": true
+          "posEstimated": true,
+          "cost": 2
         },
         {
           "n": "세라핀",
@@ -2678,7 +2770,8 @@
           ],
           "pos": "3-6",
           "cid": "Seraphine",
-          "posEstimated": true
+          "posEstimated": true,
+          "cost": 2
         },
         {
           "n": "나서스",
@@ -2691,7 +2784,8 @@
           ],
           "pos": "0-2",
           "cid": "Nasus",
-          "posEstimated": true
+          "posEstimated": true,
+          "cost": 2
         },
         {
           "n": "케넨",
@@ -2701,7 +2795,8 @@
           "pos": "2-1",
           "cid": "Kennen",
           "posEstimated": true,
-          "note": "핵심 아이템 없음(로컬 기존값)"
+          "note": "핵심 아이템 없음(로컬 기존값)",
+          "cost": 1
         },
         {
           "n": "릴리아",
@@ -2711,7 +2806,8 @@
           "pos": "2-4",
           "cid": "Lillia",
           "posEstimated": true,
-          "note": "핵심 아이템 없음(로컬 기존값)"
+          "note": "핵심 아이템 없음(로컬 기존값)",
+          "cost": 1
         },
         {
           "n": "레오나",
@@ -2720,7 +2816,9 @@
           "pos": "0-4",
           "cid": "Leona",
           "posEstimated": true,
-          "note": "핵심 아이템 없음(로컬 기존값)"
+          "note": "핵심 아이템 없음(로컬 기존값)",
+          "cost": 4,
+          "star": 2
         },
         {
           "n": "바이",
@@ -2729,7 +2827,9 @@
           "pos": "0-6",
           "cid": "Vi",
           "posEstimated": true,
-          "note": "핵심 아이템 없음(로컬 기존값)"
+          "note": "핵심 아이템 없음(로컬 기존값)",
+          "cost": 5,
+          "star": 2
         },
         {
           "n": "크산테",
@@ -2738,7 +2838,9 @@
           "pos": "1-5",
           "cid": "KSante",
           "posEstimated": true,
-          "note": "핵심 아이템 없음(로컬 기존값)"
+          "note": "핵심 아이템 없음(로컬 기존값)",
+          "cost": 3,
+          "star": 2
         }
       ],
       "augs": [
@@ -2791,7 +2893,7 @@
           "https://op.gg/ko/tft/meta-trends/comps"
         ],
         "verification": "OP.GG 구성원 8인과 로컬 일치. 코어 템·증강·운영은 로컬 기존값 유지. 배치 pos는 로컬 기존값으로 출처 미확인 추정(posEstimated=true).",
-        "checked": "2026-12-20",
+        "checked": "2026-12-26",
         "flexUnits": []
       }
     },
@@ -2808,10 +2910,11 @@
         "HEARTSTEEL"
       ],
       "stats": {
-        "avg": "4.35",
-        "top4": "52.7%",
-        "pick": "0.13%",
-        "games": "19.2 메타 집계"
+        "avg": "4.34",
+        "top4": "52.8%",
+        "pick": "0.12%",
+        "games": "63,811판",
+        "win": "11.77%"
       },
       "units": [
         {
@@ -2825,7 +2928,8 @@
           ],
           "pos": "1-2",
           "cid": "Viego",
-          "posEstimated": true
+          "posEstimated": true,
+          "cost": 3
         },
         {
           "n": "브라이어",
@@ -2838,7 +2942,8 @@
           ],
           "pos": "1-5",
           "cid": "Briar",
-          "posEstimated": true
+          "posEstimated": true,
+          "cost": 3
         },
         {
           "n": "아무무",
@@ -2851,7 +2956,8 @@
           ],
           "pos": "0-3",
           "cid": "Amumu",
-          "posEstimated": true
+          "posEstimated": true,
+          "cost": 3
         },
         {
           "n": "요네",
@@ -2863,7 +2969,9 @@
           ],
           "pos": "2-6",
           "cid": "Yone",
-          "posEstimated": true
+          "posEstimated": true,
+          "cost": 4,
+          "star": 2
         },
         {
           "n": "가렌",
@@ -2872,7 +2980,9 @@
           "pos": "0-1",
           "cid": "Garen",
           "posEstimated": true,
-          "note": "핵심 아이템 없음(로컬 기존값)"
+          "note": "핵심 아이템 없음(로컬 기존값)",
+          "cost": 4,
+          "star": 2
         },
         {
           "n": "카밀",
@@ -2881,7 +2991,9 @@
           "pos": "2-1",
           "cid": "Camille",
           "posEstimated": true,
-          "note": "핵심 아이템 없음(로컬 기존값)"
+          "note": "핵심 아이템 없음(로컬 기존값)",
+          "cost": 2,
+          "star": 2
         },
         {
           "n": "케인",
@@ -2890,7 +3002,9 @@
           "pos": "2-4",
           "cid": "Kayn",
           "posEstimated": true,
-          "note": "핵심 아이템 없음(로컬 기존값)"
+          "note": "핵심 아이템 없음(로컬 기존값)",
+          "cost": 1,
+          "star": 2
         },
         {
           "n": "야스오",
@@ -2899,7 +3013,9 @@
           "pos": "1-6",
           "cid": "Yasuo",
           "posEstimated": true,
-          "note": "핵심 아이템 없음(로컬 기존값)"
+          "note": "핵심 아이템 없음(로컬 기존값)",
+          "cost": 4,
+          "star": 2
         }
       ],
       "augs": [
@@ -2952,7 +3068,7 @@
           "https://op.gg/ko/tft/meta-trends/comps"
         ],
         "verification": "OP.GG 구성원 7인에 로컬은 가렌 추가 8인(8레벨 자리). 코어 템·증강·운영은 로컬 기존값 유지. 배치 pos는 로컬 기존값으로 출처 미확인 추정(posEstimated=true).",
-        "checked": "2026-12-20",
+        "checked": "2026-12-26",
         "flexUnits": []
       }
     },
@@ -2971,8 +3087,9 @@
       "stats": {
         "avg": "4.37",
         "top4": "51.9%",
-        "pick": "0.17%",
-        "games": "19.2 메타 집계"
+        "pick": "0.16%",
+        "games": "88,112판",
+        "win": "12.82%"
       },
       "units": [
         {
@@ -2990,7 +3107,8 @@
           "itemAlt": [
             "라바돈의 죽음모자",
             "대천사의 지팡이"
-          ]
+          ],
+          "cost": 3
         },
         {
           "n": "아무무",
@@ -3003,7 +3121,9 @@
             "가고일 돌갑옷",
             "정령의 형상"
           ],
-          "note": "신동 상징 보유 시 방어템과 함께 장착하는 변형이 있음"
+          "note": "신동 상징 보유 시 방어템과 함께 장착하는 변형이 있음",
+          "cost": 3,
+          "star": 3
         },
         {
           "n": "알룬",
@@ -3019,7 +3139,9 @@
           "itemAlt": [
             "보석 건틀릿",
             "라바돈의 죽음모자"
-          ]
+          ],
+          "cost": 4,
+          "star": 2
         },
         {
           "n": "에코",
@@ -3032,7 +3154,9 @@
           ],
           "pos": "0-3",
           "posEstimated": true,
-          "note": "단독 탱커로 앞줄 중앙"
+          "note": "단독 탱커로 앞줄 중앙",
+          "cost": 3,
+          "star": 2
         },
         {
           "n": "브라움",
@@ -3041,7 +3165,9 @@
           "items": [],
           "pos": "0-1",
           "posEstimated": true,
-          "note": "핵심 아이템 없음(로컬 기존 브라움 3템은 에코 탱커셋으로 정정)"
+          "note": "핵심 아이템 없음(로컬 기존 브라움 3템은 에코 탱커셋으로 정정)",
+          "cost": 3,
+          "star": 2
         },
         {
           "n": "럭스",
@@ -3050,7 +3176,9 @@
           "items": [],
           "pos": "3-6",
           "posEstimated": true,
-          "note": "핵심 아이템 없음"
+          "note": "핵심 아이템 없음",
+          "cost": 2,
+          "star": 2
         },
         {
           "n": "니코",
@@ -3059,7 +3187,9 @@
           "items": [],
           "pos": "2-5",
           "posEstimated": true,
-          "note": "핵심 아이템 없음"
+          "note": "핵심 아이템 없음",
+          "cost": 1,
+          "star": 2
         }
       ],
       "augs": [
@@ -3119,7 +3249,7 @@
           "https://emblemcomp.gg/comp/prodigy-malzahar?emblem=illbeats"
         ],
         "verification": "로컬 기존값 정정: 레벨 '8레벨'→7레벨 리롤, 말자하 템(모렐로/쇼진/공허는 알룬 것)→마법공학 총검/보석/타격대, 브라움 3템→에코 탱커셋. 구성원 7인은 OP.GG와 일치, 내셔 남작은 후반 flex로 분리.",
-        "checked": "2026-12-20",
+        "checked": "2026-12-26",
         "flexUnits": [
           {
             "n": "내셔 남작",
@@ -3148,10 +3278,11 @@
         "매니저"
       ],
       "stats": {
-        "avg": "4.40",
-        "top4": "51.3%",
-        "pick": "0.48%",
-        "games": "19.2 메타 집계"
+        "avg": "4.76",
+        "top4": "45.0%",
+        "pick": "0.10%",
+        "games": "54,659판",
+        "win": "9.15%"
       },
       "units": [
         {
@@ -3164,7 +3295,9 @@
           ],
           "pos": "3-6",
           "cid": "Ahri",
-          "posEstimated": true
+          "posEstimated": true,
+          "cost": 4,
+          "star": 2
         },
         {
           "n": "알룬",
@@ -3176,7 +3309,9 @@
           ],
           "pos": "3-0",
           "cid": "Alune",
-          "posEstimated": true
+          "posEstimated": true,
+          "cost": 4,
+          "star": 2
         },
         {
           "n": "가렌",
@@ -3187,7 +3322,9 @@
           ],
           "pos": "0-3",
           "cid": "Garen",
-          "posEstimated": true
+          "posEstimated": true,
+          "cost": 4,
+          "star": 2
         },
         {
           "n": "요네",
@@ -3197,7 +3334,9 @@
           ],
           "pos": "2-2",
           "cid": "Yone",
-          "posEstimated": true
+          "posEstimated": true,
+          "cost": 4,
+          "star": 2
         },
         {
           "n": "크산테",
@@ -3206,7 +3345,9 @@
           "pos": "0-5",
           "cid": "KSante",
           "posEstimated": true,
-          "note": "핵심 아이템 없음(로컬 기존값)"
+          "note": "핵심 아이템 없음(로컬 기존값)",
+          "cost": 3,
+          "star": 2
         },
         {
           "n": "비에고",
@@ -3215,7 +3356,9 @@
           "pos": "1-1",
           "cid": "Viego",
           "posEstimated": true,
-          "note": "핵심 아이템 없음(로컬 기존값)"
+          "note": "핵심 아이템 없음(로컬 기존값)",
+          "cost": 3,
+          "star": 2
         },
         {
           "n": "말자하",
@@ -3224,7 +3367,9 @@
           "pos": "2-5",
           "cid": "Malzahar",
           "posEstimated": true,
-          "note": "핵심 아이템 없음(로컬 기존값)"
+          "note": "핵심 아이템 없음(로컬 기존값)",
+          "cost": 3,
+          "star": 2
         },
         {
           "n": "레오나",
@@ -3233,7 +3378,9 @@
           "pos": "0-1",
           "cid": "Leona",
           "posEstimated": true,
-          "note": "핵심 아이템 없음(로컬 기존값)"
+          "note": "핵심 아이템 없음(로컬 기존값)",
+          "cost": 4,
+          "star": 2
         }
       ],
       "augs": [
@@ -3286,7 +3433,7 @@
           "https://op.gg/ko/tft/meta-trends/comps"
         ],
         "verification": "주의: OP.GG 현재 아리 보드는 안무가/경호대 변형으로 로컬 구성과 일부 다름. 로컬 기존값 유지, 교체 여부는 부모 판단 필요. 배치 pos는 로컬 기존값으로 출처 미확인 추정(posEstimated=true).",
-        "checked": "2026-12-20",
+        "checked": "2026-12-26",
         "flexUnits": []
       }
     },
@@ -3305,10 +3452,11 @@
         "재주꾼"
       ],
       "stats": {
-        "avg": "4.41",
-        "top4": "53.1%",
-        "pick": "0.56%",
-        "games": "19.2 메타 집계"
+        "avg": "4.47",
+        "top4": "51.9%",
+        "pick": "0.39%",
+        "games": "208,927판",
+        "win": "9.14%"
       },
       "units": [
         {
@@ -3321,7 +3469,9 @@
           ],
           "pos": "3-6",
           "cid": "Vayne",
-          "posEstimated": true
+          "posEstimated": true,
+          "cost": 4,
+          "star": 2
         },
         {
           "n": "자크",
@@ -3333,7 +3483,9 @@
           ],
           "pos": "0-3",
           "cid": "Zac",
-          "posEstimated": true
+          "posEstimated": true,
+          "cost": 4,
+          "star": 2
         },
         {
           "n": "그레이브즈",
@@ -3345,7 +3497,9 @@
           ],
           "pos": "2-4",
           "cid": "Graves",
-          "posEstimated": true
+          "posEstimated": true,
+          "cost": 4,
+          "star": 2
         },
         {
           "n": "나르",
@@ -3354,7 +3508,9 @@
           "pos": "1-2",
           "cid": "Gnar",
           "posEstimated": true,
-          "note": "핵심 아이템 없음(로컬 기존값)"
+          "note": "핵심 아이템 없음(로컬 기존값)",
+          "cost": 1,
+          "star": 2
         },
         {
           "n": "타릭",
@@ -3363,7 +3519,9 @@
           "pos": "0-5",
           "cid": "Taric",
           "posEstimated": true,
-          "note": "핵심 아이템 없음(로컬 기존값)"
+          "note": "핵심 아이템 없음(로컬 기존값)",
+          "cost": 1,
+          "star": 2
         },
         {
           "n": "요릭",
@@ -3372,7 +3530,9 @@
           "pos": "1-6",
           "cid": "Yorick",
           "posEstimated": true,
-          "note": "핵심 아이템 없음(로컬 기존값)"
+          "note": "핵심 아이템 없음(로컬 기존값)",
+          "cost": 4,
+          "star": 2
         },
         {
           "n": "파이크",
@@ -3381,7 +3541,9 @@
           "pos": "2-0",
           "cid": "Pyke",
           "posEstimated": true,
-          "note": "핵심 아이템 없음(로컬 기존값)"
+          "note": "핵심 아이템 없음(로컬 기존값)",
+          "cost": 5,
+          "star": 2
         },
         {
           "n": "올라프",
@@ -3390,7 +3552,9 @@
           "pos": "0-1",
           "cid": "Olaf",
           "posEstimated": true,
-          "note": "핵심 아이템 없음(로컬 기존값)"
+          "note": "핵심 아이템 없음(로컬 기존값)",
+          "cost": 1,
+          "star": 2
         }
       ],
       "augs": [
@@ -3443,7 +3607,7 @@
           "https://op.gg/ko/tft/meta-trends/comps"
         ],
         "verification": "OP.GG 구성원은 트위스티드 페이트 포함 9인, 로컬 8인과 대체로 일치. 코어 템·증강·운영은 로컬 기존값 유지. 배치 pos는 로컬 기존값으로 출처 미확인 추정(posEstimated=true).",
-        "checked": "2026-12-20",
+        "checked": "2026-12-26",
         "flexUnits": []
       }
     }
@@ -3653,7 +3817,7 @@
       "w": "도박과 복제로 6레벨 리롤의 카피를 채웁니다."
     }
   ],
-  "portraitsNote": "TFT 전용 유닛은 Data Dragon에 초상화가 없어 글자 배지로 표시합니다. 아이템은 공식 Data Dragon 아이콘을 사용합니다.",
+  "portraitsNote": "TFT 전용 유닛(스미치·알룬·코부코)은 Data Dragon tft-champion 아이콘을 쓰고, 공식 아이콘이 없는 유닛만 글자 배지로 표시합니다. 아이템은 공식 Data Dragon 아이콘을 사용합니다.",
   "guideNote": "덱 가이드: 19.2 메타 집계와 공개 가이드 사실 데이터 기준, 설명은 자체 작성. 배치 중 추정 칸은 표기."
 }</script>
 <script>
@@ -3695,12 +3859,18 @@
   }
   /* 초상화는 Data Dragon(공식 CDN)만 씁니다. 없으면 글자 타일로 남깁니다.
      아이템은 한국어 공식 데이터의 이름으로 매칭합니다. */
-  var NO_DD = { 'Smeech': 1, 'Kobuko': 1, 'Alune': 1 }; /* Data Dragon에 초상화가 없는 TFT 전용 유닛 */
+  var NO_DD = { 'Smeech': 1, 'Kobuko': 1, 'Alune': 1 }; /* champion/ 에 초상화가 없는 TFT 전용 유닛 */
+  /* 126-A: TFT 전용 유닛은 Data Dragon tft-champion 그룹(img/tft-champion/)에 공식 초상화가 있다.
+     champion/<cid>.png 는 403 이라 글자 타일 '스'만 보이던 버그를 이 표로 교정한다(16.24.1 ko_KR/tft-champion.json image.icon). */
+  var TFT_CDN = DD.replace('/img/champion/', '/img/tft-champion/');
+  var TFT_ONLY = { 'Smeech': 'DA_Smeech19', 'Alune': 'DA_Alune19', 'Kobuko': 'DA_Kobuko19' };
   /* 유닛 초상 — Data Dragon(공식)에 있으면 그 이미지를, 없으면 자체 제작 초상(NXS)을 쓴다.
      이미지가 실패하면 NXS 문서 리스너가 같은 자리에 초상을 그려 넣는다. */
   var ICO_SIZE = { "ico--xs": "xs", "ico--sm": "sm", "ico--lg": "md", "ico--sq": "sm" };
   function champIco(name, cid, cls) {
-    var src = (cid && !NO_DD[cid]) ? DD + cid + '.png' : '';
+    var src = '';
+    if (cid && TFT_ONLY[cid]) src = TFT_CDN + TFT_ONLY[cid] + '.png';
+    else if (cid && !NO_DD[cid]) src = DD + cid + '.png';
     var size = ICO_SIZE[cls] || "sm";
     if (!src) return NXS.portrait({ name: name, color: "#b48a4e", emblem: "sword", size: size, cls: "ico " + cls });
     return '<span class="ico ' + cls + '" data-l="' + esc(name.charAt(0)) + '">' +
@@ -4532,7 +4702,7 @@
         '</ul></div>' +
         '<p class="nx-note">' + esc(d.note) + '</p>' +
         '<div class="dg-foot"><button type="button" id="dg-prev">← 이전 덱</button><span>'+(D.decks.indexOf(d)+1)+' / '+D.decks.length+'</span><button type="button" id="dg-next">다음 덱 →</button></div>'+
-        '<p class="m-src">집계 출처: <a href="' + d.src + '" target="_blank" rel="noopener nofollow">OP.GG 19.2</a> · 2026-12-20 확인</p>' +
+        '<p class="m-src">집계 출처: <a href="' + d.src + '" target="_blank" rel="noopener nofollow">OP.GG 19.2</a> · 2026-12-26 확인</p>' +
       '</div>';
 
     Array.prototype.forEach.call(document.querySelectorAll('#modal-box .uis button[data-item]'), function (b) {
