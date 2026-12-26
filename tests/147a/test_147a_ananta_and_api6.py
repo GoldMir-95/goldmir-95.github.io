@@ -68,6 +68,20 @@ def i18n_strings() -> dict:
     return json.loads(read(I18N_PATH)).get("strings") or {}
 
 
+ANANTA_HUB_I18N_KEYS = ("hub.ananta.card", "hub.ananta.desc")
+
+
+def ananta_hub_i18n_present(strings: dict | None = None) -> bool:
+    """ANANTA 허브 i18n 키 존재 여부 — 156-A 환경 호환 분기용.
+
+    · source 단독(PR #276+#266): `data/i18n.json` 에 `hub.ananta.card`/`.desc` 가 없다 → False.
+      가드가 "hub.ananta.card(또는 .desc) 3언어 키 없음" 을 missing 에 넣는다.
+    · 153-A(PR #280) 병합 스택: 두 키가 3언어로 들어와 있다 → True. 가드는 그 조건을 보고하지 않는다.
+    """
+    strings = i18n_strings() if strings is None else strings
+    return any(key in strings for key in ANANTA_HUB_I18N_KEYS)
+
+
 # =========================================================================== #
 # 1. ANANTA EXTRA_APPS 예약 등록 · 안전 가드
 # =========================================================================== #
@@ -165,7 +179,13 @@ class AnantaExtraAppGuardTests(unittest.TestCase):
             self.assertIn("JSON-LD", joined)
             self.assertIn("AdSense", joined)
             self.assertIn("#tab- 앵커 도구", joined)
-            self.assertIn("hub.ananta.card", joined)
+            # 156-A: 153-A(PR #280) 병합 후 data/i18n.json 에 hub.ananta.card/desc 3언어 키가 있으면
+            # 가드가 그 조건을 보고하지 않는다 → 실제 i18n.json 존재 여부에 따라 검증한다(가짜 값 없음).
+            if ananta_hub_i18n_present():
+                self.assertNotIn("hub.ananta.card", joined)
+                self.assertNotIn("hub.ananta.desc", joined)
+            else:
+                self.assertIn("hub.ananta.card", joined)
 
     def test_guard_activates_complete_contract_page(self):
         complete_html = (

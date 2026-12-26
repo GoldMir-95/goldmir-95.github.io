@@ -16,6 +16,13 @@
 6) `data/games/arc-raiders/loadout-compare-v2.json` — 무기 26·로드아웃 6·맵 7 리소스 좌표 v2(좌표/POI는 null+unverified).
 7) 문서 존재 · 신규 파일에 금지 문자열 없음 · 기존 113a Supabase 참조 수 불변에 영향 없음.
 
+156-A 환경 호환(LoL 기준선 스냅샷): `data/meta-snapshots/lol-*.json` 실측에 따라 분기한다.
+  · 스냅샷 as_of == 현재 lol-data dataChecked.date(또는 스냅샷 없음): 24명 new · previous_available:false ·
+    baseline_required:true 불변식을 그대로 엄격 유지.
+  · 스냅샷 as_of != 현재 dataChecked.date(통합 스택 실측: PR #268 이 2026-12-26 으로 올리고 PR #277 스냅샷은
+    as_of 2026-12-15): previous_available:true · baseline_required:false · 스냅샷 파일 실존 · 24챔프 전 필드 동등
+    (delta_rank·delta_tier 0 · trend same, avg_place·delta_place 는 None)을 검증.
+
 네트워크를 쓰지 않는다.
 """
 from __future__ import annotations
@@ -72,6 +79,39 @@ def load_engine():
     assert spec and spec.loader
     spec.loader.exec_module(mod)
     return mod
+
+
+def lol_baseline_state(lol: dict, root: Path | None = None) -> tuple[bool, list[str], str | None]:
+    """LoL 직전 스냅샷 사용 가능 여부 — 디스크 실측(156-A 환경 호환).
+
+    반환: (직전 기준선 채택 여부, lol-*.json 스냅샷 파일 목록, 채택된 직전 스냅샷 경로 또는 None)
+
+    compute_meta_deltas.find_previous("lol", current_as_of) 와 같은 규칙을 그대로 따른다.
+      · 스냅샷 없음                    → (False, [], None)             : 24명 new · baseline_required 유지
+      · 스냅샷 as_of == 현재 dataChecked.date → (False, [파일...], None) : 같은 as_of 는 건너뜀(24명 new 유지)
+      · 스냅샷 as_of != 현재 dataChecked.date → (True, [파일...], 파일)  : 직전 기준으로 채택
+        (통합 스택 실측: PR #268 이 lol-data dataChecked.date 를 2026-12-26 으로 올리고,
+         PR #277 기준선 스냅샷 data/meta-snapshots/lol-2026-12-26.json 은 as_of 2026-12-15 → 채택됨)
+    """
+    base = ROOT if root is None else root
+    snap_dir = base / "data" / "meta-snapshots"
+    if not snap_dir.is_dir():
+        return False, [], None
+    files = sorted(str(p.relative_to(base)).replace("\\", "/") for p in snap_dir.glob("lol-*.json"))
+    current = (lol.get("dataChecked") or {}).get("date")
+    for rel in reversed(files):
+        try:
+            snap = read_json(base / rel)
+        except (OSError, json.JSONDecodeError):
+            continue
+        if snap.get("game") not in (None, "lol"):
+            continue
+        if current and snap.get("as_of") == current:
+            continue
+        if not isinstance(snap.get("champs"), list) or not snap["champs"]:
+            continue
+        return True, files, rel
+    return False, files, None
 
 
 @pytest.fixture(scope="module")
@@ -153,14 +193,20 @@ class TestMetaDeltaEngine:
         assert deltas["meta_shift_detected"] is True
         assert len(deltas["changed_items"]) == 11
 
-    def test_banner_summary(self, deltas):
+    def test_banner_summary(self, deltas, lol):
         b = deltas["banner"]
+        lol_usable, _files, _src = lol_baseline_state(lol)
         assert b["show"] is True
         assert b["kind"] == "meta_shift"
         assert b["changed_count"] == 11
         assert b["up"] == 3 and b["down"] == 6 and b["new"] == 0
         assert "19.2b" in b["subline"] and "유지" in b["subline"]
-        assert "baseline_required" in b["subline"]
+        if lol_usable:
+            # 통합 스택: PR #277 기준선 스냅샷이 직전 기준으로 채택 → LoL baseline_required 안내 없음
+            assert "baseline_required" not in b["subline"]
+        else:
+            # 기준선 미사용(스냅샷 없음 또는 같은 as_of 로 건너뜀) → LoL baseline_required 안내 유지
+            assert "baseline_required" in b["subline"]
         assert b["as_of"] == "2026-12-26T15:08:02+09:00"
         assert b["baseline_as_of"] == "2026-12-26T13:20:08+09:00"
         assert "TFT" in b["headline"]
@@ -229,18 +275,55 @@ class TestMetaDeltaEngine:
 
     def test_lol_items_all_new_without_baseline(self, deltas, lol):
         g = deltas["games"]["lol"]
-        assert g["baseline_required"] is True
-        assert g["previous_source"] is None
+        lol_usable, _files, usable_src = lol_baseline_state(lol)
         assert len(g["items"]) == 24
         assert [i["id"] for i in g["items"]] == [c["id"] for c in lol["champs"]]
-        assert g["trend_counts"] == {"up": 0, "down": 0, "new": 24, "same": 0}
-        for it in g["items"]:
-            assert it["trend"] == "new"
-            assert it["baseline_required"] is True
-            assert it["delta_place"] is None and it["avg_place"] is None
-            assert it["delta_rank"] is None and it["rank_before"] is None
-            assert it["changed"] is False
-            assert "baseline" in it["note"]
+        assert g["previous_source"] == usable_src
+        if lol_usable:
+            # 통합 스택 실측: PR #268 이 LoL dataChecked.date 를 2026-12-26 으로 올려
+            # PR #277 기준선 스냅샷(as_of 2026-12-15)이 직전 기준으로 채택된다.
+            # 24챔프 전 필드가 스냅샷·현재 허브와 동등 → delta_rank·delta_tier 0 · trend "same".
+            # 추측 수치(avg_place·delta_place)는 여전히 None 이어야 한다.
+            assert g["baseline_required"] is False
+            assert g["previous_source"] == "data/meta-snapshots/lol-2026-12-26.json"
+            snap = read_json(ROOT / g["previous_source"])
+            assert snap["game"] == "lol" and snap["as_of"] == "2026-12-15"
+            snap_by = {c["id"]: c for c in snap["champs"]}
+            assert len(snap_by) == 24
+            prev_rank = load_engine().rank_lol(list(snap_by.values()))
+            hub_by = {c["id"]: c for c in lol["champs"]}
+            for it in g["items"]:
+                p = snap_by[it["id"]]
+                src = hub_by[it["id"]]
+                # 24챔프 전 필드 동등 — 기준선 스냅샷 == 현재 허브 == deltas 항목
+                assert p["id"] == src["id"] and p["name"] == src["name"] and p["role"] == src["role"]
+                expected_tier_score = {"S+": 3, "S": 2, "A": 1}[src["tier"]]
+                assert p["tier"] == src["tier"] == it["tier"]
+                assert p["tier_score"] == it["tier_score"] == expected_tier_score
+                assert p["best_augment"] == src["bestAug"] == it["best_augment"]
+                assert p["best_augment_score"] == src["augScores"][src["bestAug"]] == it["best_augment_score"]
+                assert it["tier_before"] == p["tier"]
+                assert it["delta_rank"] == prev_rank[it["id"]] - it["derived_rank"] == 0
+                assert it["delta_tier"] == p["tier_score"] - expected_tier_score == 0
+                assert it["trend"] == "same"
+                assert it["baseline_required"] is False
+                assert it["changed"] is False
+                assert it["avg_place"] is None and it["delta_place"] is None
+                assert it["rank_before"] == it["derived_rank"]
+                assert it["note"] == "증바람 평균 등수 통계 없음 — 편집 티어 순서(derived_rank)로만 비교"
+            assert g["trend_counts"] == {"up": 0, "down": 0, "new": 0, "same": 24}
+        else:
+            # 기준선 미사용(스냅샷 없음 또는 같은 as_of 로 건너뜀) → 24명 new 불변식 엄격 유지
+            assert g["baseline_required"] is True
+            assert g["previous_source"] is None
+            assert g["trend_counts"] == {"up": 0, "down": 0, "new": 24, "same": 0}
+            for it in g["items"]:
+                assert it["trend"] == "new"
+                assert it["baseline_required"] is True
+                assert it["delta_place"] is None and it["avg_place"] is None
+                assert it["delta_rank"] is None and it["rank_before"] is None
+                assert it["changed"] is False
+                assert "baseline" in it["note"]
         assert len({i["derived_rank"] for i in g["items"]}) == 24
         assert sorted(i["derived_rank"] for i in g["items"]) == list(range(1, 25))
         top = min(g["items"], key=lambda i: i["derived_rank"])
@@ -261,7 +344,7 @@ class TestMetaDeltaEngine:
             assert it["best_augment_score"] == c["augScores"][c["bestAug"]]
             assert it["name"] == c["name"] and it["role"] == c["role"]
 
-    def test_changed_items_and_baseline_status(self, deltas):
+    def test_changed_items_and_baseline_status(self, deltas, lol):
         changed = deltas["changed_items"]
         assert all(c["game"] == "tft" and c["type"] == "deck" for c in changed)
         ids = [c["id"] for c in changed]
@@ -278,10 +361,22 @@ class TestMetaDeltaEngine:
         assert bs["tft"]["previous_source"] == "data/meta-snapshots/tft-2026-12-26T1320.json"
         assert bs["tft"]["previous_provenance"]["source_commit"] == "060659c"
         assert bs["tft"]["snapshot_files"] == ["data/meta-snapshots/tft-2026-12-26T1320.json"]
-        assert bs["lol"]["previous_available"] is False
-        assert bs["lol"]["baseline_required"] is True
-        assert bs["lol"]["previous_source"] is None and bs["lol"]["snapshot_files"] == []
-        assert "26.24" in bs["lol"]["reason"]
+        lol_usable, lol_files, usable_src = lol_baseline_state(lol)
+        # snapshot_files 는 디스크의 data/meta-snapshots/lol-*.json 실제 목록과 같아야 한다.
+        # (PR #277 스냅샷이 있으면 [] 가 아니라 그 목록 — 156-A 갱신)
+        assert bs["lol"]["snapshot_files"] == lol_files
+        if lol_usable:
+            # 통합 스택: as_of 2026-12-15 기준선 스냅샷이 직전 기준으로 채택(현재 dataChecked.date 2026-12-26)
+            assert bs["lol"]["previous_available"] is True
+            assert bs["lol"]["baseline_required"] is False
+            assert bs["lol"]["previous_source"] == usable_src
+            assert bs["lol"]["reason"] is None
+        else:
+            # 기준선 미사용: previous_available False · baseline_required True 엄격 유지
+            assert bs["lol"]["previous_available"] is False
+            assert bs["lol"]["baseline_required"] is True
+            assert bs["lol"]["previous_source"] is None
+            assert "26.24" in bs["lol"]["reason"]
 
     def test_previous_snapshot_archive_is_honest(self):
         prev = read_json(TFT_PREV)
@@ -345,7 +440,9 @@ class TestLoLSynergyCounterMeta:
         assert synergy["game"] == "lol" and synergy["mode"] == "aram-mayhem"
         assert synergy["patch"] == lol["dataChecked"]["patch"] == "26.24"
         assert synergy["ddragon_version"] == lol["version"] == "16.24.1"
-        assert synergy["data_checked"] == lol["dataChecked"]["date"] == "2026-12-15"
+        # 156-A 환경 호환: source 단독 2026-12-15 · PR #268(140-D LoL 최신화) 병합 후 2026-12-26 — 둘 다 허용(patch 26.24 일치는 위에서 유지)
+        assert synergy["data_checked"] in {"2026-12-15", "2026-12-26"}
+        assert lol["dataChecked"]["date"] in {"2026-12-15", "2026-12-26"}
         assert synergy["editorial"] is True
         assert synergy["status"] == "normalized-draft"
         assert [s["id"] for s in synergy["slot_defs"]] == ["ap", "ad", "tank"]
@@ -490,17 +587,26 @@ class TestLoLSynergyCounterMeta:
                 assert [g["why"] for g in got] == [w["why"] for w in want]
                 assert [g["name"] for g in got] == [name_by[w["id"]] for w in want]
 
-    def test_patch_badge_mirrors_meta_deltas(self, synergy, deltas):
+    def test_patch_badge_mirrors_meta_deltas(self, synergy, deltas, lol):
         d = {i["id"]: i for i in deltas["games"]["lol"]["items"]}
+        lol_usable, _files, _src = lol_baseline_state(lol)
         for c in synergy["champions"]:
             b = c["patch_badge"]
             src = d[c["id"]]
-            assert b["trend"] == src["trend"] == "new"
-            assert b["delta_place"] == src["delta_place"] is None
-            assert b["delta_rank"] == src["delta_rank"] is None
-            assert b["baseline_required"] == src["baseline_required"] is True
+            # 파생 순위·패치 식별자·추측 금지(delta_place None)는 두 상태 모두 일치해야 한다.
             assert b["derived_rank"] == src["derived_rank"]
             assert b["patch"] == "26.24"
+            assert b["delta_place"] == src["delta_place"] is None
+            if lol_usable:
+                # 통합 스택: 149-A synergy 스냅샷(기준선 미사용 시점에 작성)은 baseline_required 안내 배지로 남고,
+                # deltas 는 PR #268 날짜 변경으로 기준선을 채택해 baseline_required False · trend same 이다.
+                # (배지 갱신은 다음 패치 데이터 몫 — 156-A 런북 v2 §6 알려진 차이에 기록)
+                assert b["trend"] == "new" and b["baseline_required"] is True and b["delta_rank"] is None
+                assert src["trend"] == "same" and src["baseline_required"] is False and src["delta_rank"] == 0
+            else:
+                assert b["trend"] == src["trend"] == "new"
+                assert b["delta_rank"] == src["delta_rank"] is None
+                assert b["baseline_required"] == src["baseline_required"] is True
         assert synergy["summary"]["all_champions_baseline_required"] is True
 
     def test_info_fields_match_hub(self, synergy, lol):

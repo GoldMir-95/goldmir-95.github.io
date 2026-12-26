@@ -7,7 +7,7 @@
 검증 층
   1) `docs/templates/150a-missions-sheet-10col.tsv` — 헤더 = `validate_missions_sheet.SHEET_COLUMNS` 10열 ·
      헤더 포함 53줄(실제 published 52행) · 행마다 10셀 · 줄바꿈 셀 인용 복원 · 실제 missions.json 과
-     10열 값 완전 일치 · `validate_rows(require_category=False)` 문제 0 · 런북 부록 A(`M:O` 확장 3열)와
+     10열 값 완전 일치 · `validate_rows(require_category=False)` 문제 0 · 런북 부록 A(`K:M` 확장 3열)와
      합치면 원본 13필드와 완전 일치
   2) `nextjs-app/src/lib/feature-flags.ts` — 타입 표기만 걷어낸 런타임을 quickjs 로 실제 실행:
      · `ugc_enabled_games` 기본값 `[]`(전부 비활성) · 빈 문자열 킬 스위치 · 우선순위
@@ -672,14 +672,21 @@ class RunbookTests(unittest.TestCase):
             "15.0",
             "200",
             "category",
-            "M1:O1",
-            "M:O",
+            "K1:M1",
+            "K:M",
             "npm ci",
             "next build",
             "nextjs-app",
         ]
         for term in required:
             self.assertIn(term, self.doc, f"런북 필수 항목 누락: {term!r}")
+
+    def test_extension_columns_start_at_k_contract(self):
+        # 156-A: 시트 어댑터 기본 범위 missions!A1:M · parseSheet 빈 헤더 구조 오류 방지 → 확장 3열은 K1:M1.
+        for stale in ("M1:O1", "M:O", "M2:O53", "A1:O53"):
+            self.assertNotIn(stale, self.doc, f"낡은 열 표기 잔재: {stale}")
+        for term in ("K1:M1", "K:M", "K1", "missions!A1:M", "parseSheet"):
+            self.assertIn(term, self.doc, f"열 계약 항목 누락: {term}")
 
     def test_key_sections_have_headings_in_order(self):
         headings = [

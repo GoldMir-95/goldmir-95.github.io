@@ -67,12 +67,14 @@
 
 ### 2.2 ⚠️ 확장 3열(`category`·`tip`·`likes`) — 시트 어댑터가 요구한다
 
+> **정정(156-A)**: 확장 3열은 10열(`A:J`) 바로 뒤 **`K1:M1`** 이다 — 시트 어댑터 기본 조회 범위가 `missions!A1:M`(13열)이고 `nextjs-app/src/lib/sheets.ts` `parseSheet` 가 중간 빈 헤더를 구조 오류로 막으므로, 확장 열을 `M` 열부터 두면 `K·L` 이 빈 헤더가 되어 공개 목록이 비워진다(fail closed).
+
 141-A/149-A 시트 어댑터의 `MISSIONS_REQUIRED_COLUMNS` 는 공통 8필수 + **`category`** 이고 기본 조회 범위는 `missions!A1:M`(13열)이다. 즉 10열만 붙여넣고 끝내면 헤더 구조 검사에서 `필수 헤더 누락: category` 로 **공개 목록이 비어 버린다(fail closed)**.
 
 1. `A1:J53` 10열을 먼저 붙여넣는다(위 템플릿).
-2. `M1:O1` 에 헤더 `category`, `tip`, `likes` 를 적는다.
-3. **부록 A(§7.1)** 의 3열 TSV(헤더 포함 53줄)를 복사해 `M1` 에 붙여넣는다 — 10열 템플릿과 **같은 행 순서**라 `M2:O53` 이 그대로 대응한다.
-4. `A1:O53` 53줄 · 13열이 됐는지 확인한다. `A1:J53` 과 부록 A 는 같은 `missions.json` 에서 같은 순서로 뽑았으므로 이어 붙이면 정적 JSON 13필드와 완전히 같은 행이 된다.
+2. `K1:M1` 에 헤더 `category`, `tip`, `likes` 를 적는다.
+3. **부록 A(§7.1)** 의 3열 TSV(헤더 포함 53줄)를 복사해 `K1` 에 붙여넣는다 — 10열 템플릿과 **같은 행 순서**라 `K2:M53` 이 그대로 대응한다.
+4. `A1:M53` 53줄 · 13열이 됐는지 확인한다. `A1:J53` 과 부록 A 는 같은 `missions.json` 에서 같은 순서로 뽑았으므로 이어 붙이면 정적 JSON 13필드와 완전히 같은 행이 된다.
 
 - `python3 scripts/validate_missions_sheet.py` 로 로컬 정적 JSON 이 계속 문제 0인지 먼저 확인한다(템플릿은 그 데이터의 사본이다).
 - 확장 열을 쓰지 않는 소비자는 `A:J` 10열만 읽어도 된다. 반대로 시트에서 행을 추가·수정할 때는 `category` 를 반드시 채운다.
@@ -458,7 +460,7 @@ try {
 ### 6-A. 사용자(계정 소유자) 몫
 
 - [ ] **Google Cloud**: 프로젝트 선택/생성 → Google Sheets API 활성화 → 서비스 계정 생성 → JSON 키 발급 → (키는 비밀번호 관리자·Vercel 에만 보관)
-- [ ] **Google Sheets**: 새 스프레드시트 생성 → 탭 `missions` → §2.1 10열 TSV 붙여넣기 → §7.1 확장 3열(`M:O`) 붙여넣기 → 서비스 계정 이메일에 **보기 전용** 공유 → 시트 ID 확보
+- [ ] **Google Sheets**: 새 스프레드시트 생성 → 탭 `missions` → §2.1 10열 TSV 붙여넣기 → §7.1 확장 3열(`K:M`) 붙여넣기 → 서비스 계정 이메일에 **보기 전용** 공유 → 시트 ID 확보
 - [ ] **Supabase**: 프로젝트 생성(리전·요금제·보존 기간 결정 — 예: Northeast Asia 서울) → API 키(URL·anon·service_role) 확보 → §3.2 순서대로 마이그레이션 적용 → §3.3 RLS 검증 실행·증적 보관
 - [ ] **Vercel**: GitHub 계정 연동·프로젝트 생성(`nextjs-app` 루트) → §4.2 환경변수 **값**을 Production/Preview/Development 에 입력(`ugc_enabled_games` 는 빈 값) → Preview 배포 확인
 - [ ] **도메인·Cloudflare**: 도메인 구입/이전 → Cloudflare zone 추가·네임서버 위임 → 전환 24시간 전 TTL 60초 → §4.3 레코드 입력(기존 GitHub Pages 값 기록) → Vercel Domains 에 도메인 추가·인증서 Valid 확인
@@ -479,7 +481,7 @@ try {
 
 ## 7. 부록
 
-### 7.1 확장 3열(`category`·`tip`·`likes`) — `M1` 에 붙여넣기 (10열 템플릿과 같은 행 순서, 헤더 포함 53줄)
+### 7.1 확장 3열(`category`·`tip`·`likes`) — `K1` 에 붙여넣기 (10열 템플릿과 같은 행 순서, 헤더 포함 53줄)
 
 ```tsv
 category	tip	likes
