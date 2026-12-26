@@ -849,6 +849,13 @@
 .of-seg-row>*{flex:0 0 auto}
 .my-dday,.gtag,.ttag,.my-tag,.my-adv-tag{white-space:nowrap;word-break:keep-all;flex-shrink:0}
 .my-codes-helper{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+  /* 140-B CLS: localStorage 복원 영역(고정 게임·최근·저장함) 초기 예약 공간 */
+  #of-fav-row{min-height:52px}
+  #fav-grid{min-height:96px}
+  #recent-list{min-height:48px}
+  #ov-codes,#ov-events{min-height:48px}
+  #of-fav-row img,#fav-grid img,#recent-list img{width:40px;height:40px;aspect-ratio:1/1;object-fit:cover;flex:none}
 </style>
 </head>
 <body>

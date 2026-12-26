@@ -36,7 +36,8 @@ def test_138_141_shared_features():
         assert marker in js, marker
     assert "diff <= 7" in js  # D-7 이하만
     assert "picked.length < 3" in js  # 피벗 최대 3개
-    assert "fetch(" not in js.split("138~141-B")[1]  # 제보 외부 전송 없음
+    # 140-B 홈 배너 GET 1건만 허용, 제보 등 외부 전송 없음
+    assert js.count("fetch(") == 1 and "home-alerts-banner.json" in js
 
 
 def test_141_og_delta():
