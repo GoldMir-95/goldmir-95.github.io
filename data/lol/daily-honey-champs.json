@@ -1,0 +1,454 @@
+{
+  "schema_version": "1.0",
+  "game": "lol",
+  "mode": "aram-mayhem",
+  "mode_ko": "증바람(아수라장)",
+  "patch": "26.24",
+  "data_checked": "2026-12-15",
+  "basis_date": "2026-12-26",
+  "generated_at": "2026-12-26T18:35:00+09:00",
+  "editorial": true,
+  "status": "normalized-draft",
+  "selection_rule": "score = 편집 티어 점수(S+ 3 · S 2 · A 1) × 100 + 대표 증강 점수(augScores[bestAug]) — 내림차순 상위 5명을 오늘의 꿀챔으로 표기",
+  "note": "날짜별 자동 회전 없음 — 기준일(2026-12-26)의 편집 순위 상위 5명을 고정 표기합니다. 실경기 승률·표본이 아닌 NEXA 편집 추천이며 패치·데이터 갱신 시 다시 계산합니다.",
+  "source": {
+    "hub": "site/extra/lol/index.html#lol-data",
+    "guide": "data/guides/lol-aram-mayhem-augment-guide.json"
+  },
+  "today": [
+    {
+      "rank": 1,
+      "id": "Brand",
+      "name": "브랜드",
+      "role": "메이지",
+      "tier": "S+",
+      "tier_score": 3,
+      "best_augment": "마법 미사일",
+      "best_augment_score": 99,
+      "score": 399,
+      "why": "짧은 쿨 광역 스킬이라 미사일이 여러 번 나가 한타 딜이 붙습니다.",
+      "mayhem_tip": "좁은 길목에서 도트와 광역이 겹치면 상대가 버티지 못합니다. 마법 미사일·지옥의 전도체처럼 스킬 횟수가 늘어나는 증강이 특히 잘 맞습니다.",
+      "build_labels": {
+        "base": "기본 정석 · 도트 화상",
+        "jewel": "보석 건틀릿",
+        "haste": "가속/지옥의 전도체"
+      },
+      "status": "verified"
+    },
+    {
+      "rank": 2,
+      "id": "Jinx",
+      "name": "징크스",
+      "role": "원딜",
+      "tier": "S+",
+      "tier_score": 3,
+      "best_augment": "양손잡이",
+      "best_augment_score": 98,
+      "score": 398,
+      "why": "미니건 연사에 투사체가 더해져 평타 DPS가 가장 크게 오릅니다.",
+      "mayhem_tip": "처치 관여로 가속이 붙으면 한타를 혼자 정리합니다. 양손잡이를 고르면 로켓 런처 광역 평타가 그대로 곱해져 뭉친 상대에게 특히 강합니다.",
+      "build_labels": {
+        "base": "기본 정석 · 치명타",
+        "jewel": "보석 건틀릿 · 궁극기 폭딜",
+        "haste": "가속/지옥의 전도체"
+      },
+      "status": "verified"
+    },
+    {
+      "rank": 3,
+      "id": "Ashe",
+      "name": "애쉬",
+      "role": "원딜",
+      "tier": "S+",
+      "tier_score": 3,
+      "best_augment": "보석 건틀릿",
+      "best_augment_score": 96,
+      "score": 396,
+      "why": "치명 W 포킹 빌드에서 W·R 한 방이 치명타로 터져 견제력이 크게 올라갑니다.",
+      "mayhem_tip": "W 포킹으로 체력을 깎은 뒤 궁극기로 한 명을 묶어 여는 그림이 가장 강합니다. 보석 건틀릿이면 W·R 한 방, 양손잡이면 Q 연사 빌드로 갈아타세요.",
+      "build_labels": {
+        "base": "기본 정석 · 공격 속도/치명타",
+        "jewel": "보석 건틀릿 · 치명 W 포킹",
+        "haste": "가속/지옥의 전도체 · 무한 W"
+      },
+      "status": "verified"
+    },
+    {
+      "rank": 4,
+      "id": "MissFortune",
+      "name": "미스 포츈",
+      "role": "원딜",
+      "tier": "S+",
+      "tier_score": 3,
+      "best_augment": "보석 건틀릿",
+      "best_augment_score": 96,
+      "score": 396,
+      "why": "Q 튕긴 총알과 궁극기 난사에 치명타가 붙어 뭉친 상대 한타 피해가 크게 오릅니다.",
+      "mayhem_tip": "좁은 길목에서 아군 군중 제어가 걸린 순간 궁극기를 켜는 게 핵심입니다. 보석 건틀릿이면 치명타 빌드, 되풀이면 E 견제 비중을 높이세요.",
+      "build_labels": {
+        "base": "기본 정석 · 방관/치명타",
+        "jewel": "보석 건틀릿 · Q·R 치명타",
+        "haste": "가속/지옥의 전도체 · E 견제"
+      },
+      "status": "verified"
+    },
+    {
+      "rank": 5,
+      "id": "Seraphine",
+      "name": "세라핀",
+      "role": "서포터",
+      "tier": "S+",
+      "tier_score": 3,
+      "best_augment": "지옥의 전도체",
+      "best_augment_score": 95,
+      "score": 395,
+      "why": "Q·E·W를 끊임없이 돌릴 수 있어 포킹과 보호막이 계속 이어집니다.",
+      "mayhem_tip": "세 번째 스킬이 두 번 나가는 구조라 강화 스킬을 어디에 쓸지 정하는 게 핵심입니다. 앙코르는 상대가 뭉친 길목에서 켜세요.",
+      "build_labels": {
+        "base": "기본 정석 · AP 포킹",
+        "jewel": "보석 건틀릿 · Q 한 방",
+        "haste": "가속/지옥의 전도체 · 유틸"
+      },
+      "status": "verified"
+    }
+  ],
+  "alternates": [
+    {
+      "rank": 6,
+      "id": "Lucian",
+      "name": "루시안",
+      "role": "원딜",
+      "tier": "S",
+      "tier_score": 2,
+      "best_augment": "보석 건틀릿",
+      "best_augment_score": 97,
+      "score": 297,
+      "why": "R 탄환마다 치명타가 붙어 궁극기 피해가 크게 오릅니다.",
+      "mayhem_tip": "스킬-평타 연계를 끊지 않는 게 딜의 전부입니다. 보석 건틀릿이면 궁극기 한 방, 양손잡이면 연계 평타 쪽으로 빌드를 맞추세요.",
+      "build_labels": {
+        "base": "기본 정석",
+        "jewel": "보석 건틀릿 · 궁극기 원콤",
+        "haste": "가속/지옥의 전도체"
+      },
+      "status": "verified"
+    },
+    {
+      "rank": 7,
+      "id": "Veigar",
+      "name": "베이가",
+      "role": "메이지",
+      "tier": "S",
+      "tier_score": 2,
+      "best_augment": "보석 건틀릿",
+      "best_augment_score": 97,
+      "score": 297,
+      "why": "쌓인 주문력에 치명타까지 붙어 궁극기 한 방이 체력 낮은 적을 그대로 지웁니다.",
+      "mayhem_tip": "Q로 주문력을 쌓는 시간이 곧 화력입니다. 감옥을 길목에 깔아 상대 진입을 막고, 체력이 깎인 적에게 궁극기를 아끼세요.",
+      "build_labels": {
+        "base": "기본 정석 · 악의 폭딜",
+        "jewel": "보석 건틀릿 · R 한 방",
+        "haste": "가속/지옥의 전도체 · 감옥 연사"
+      },
+      "status": "verified"
+    },
+    {
+      "rank": 8,
+      "id": "Lux",
+      "name": "럭스",
+      "role": "메이지",
+      "tier": "S",
+      "tier_score": 2,
+      "best_augment": "되풀이",
+      "best_augment_score": 96,
+      "score": 296,
+      "why": "R 쿨을 줄여 한타마다 궁을 한 번 더 쓰는 빌드에 맞습니다.",
+      "mayhem_tip": "속박 하나에 후속 광역 딜이 전부 들어갑니다. 되풀이·보석 건틀릿이면 속박-궁극기 한 방으로 체력 낮은 적부터 지우세요.",
+      "build_labels": {
+        "base": "기본 정석 · 루덴",
+        "jewel": "보석 건틀릿 · R 치명타",
+        "haste": "가속/지옥의 전도체"
+      },
+      "status": "verified"
+    },
+    {
+      "rank": 9,
+      "id": "Sona",
+      "name": "소나",
+      "role": "서포터",
+      "tier": "S",
+      "tier_score": 2,
+      "best_augment": "지옥의 전도체",
+      "best_augment_score": 96,
+      "score": 296,
+      "why": "Q 오라로 화상을 계속 넣어 W 쿨을 돌리는 힐러 빌드에 맞습니다.",
+      "mayhem_tip": "오라를 유지하며 아군 뒤에서 버티는 게 핵심입니다. 지옥의 전도체·되풀이면 회복과 보호막이 끊기지 않아 한타가 길어질수록 유리합니다.",
+      "build_labels": {
+        "base": "유틸 힐러",
+        "jewel": "보석 건틀릿 · 딜소나",
+        "haste": "가속/지옥의 전도체"
+      },
+      "status": "verified"
+    },
+    {
+      "rank": 10,
+      "id": "Karthus",
+      "name": "카서스",
+      "role": "메이지",
+      "tier": "S",
+      "tier_score": 2,
+      "best_augment": "지옥의 전도체",
+      "best_augment_score": 96,
+      "score": 296,
+      "why": "Q와 E를 끊임없이 돌릴 수 있어 좁은 길목 광역 피해가 계속 쌓입니다.",
+      "mayhem_tip": "죽은 뒤에도 스킬을 쓸 수 있어 한타 한복판에서 버티는 그림이 강합니다. 진혼곡은 상대 체력이 깎인 뒤에 켜는 게 핵심입니다.",
+      "build_labels": {
+        "base": "기본 정석 · 도트/광역",
+        "jewel": "보석 건틀릿 · R 한 방",
+        "haste": "가속/지옥의 전도체 · Q 연사"
+      },
+      "status": "verified"
+    }
+  ],
+  "ranking": [
+    {
+      "rank": 1,
+      "id": "Brand",
+      "name": "브랜드",
+      "tier": "S+",
+      "tier_score": 3,
+      "best_augment": "마법 미사일",
+      "best_augment_score": 99,
+      "score": 399
+    },
+    {
+      "rank": 2,
+      "id": "Jinx",
+      "name": "징크스",
+      "tier": "S+",
+      "tier_score": 3,
+      "best_augment": "양손잡이",
+      "best_augment_score": 98,
+      "score": 398
+    },
+    {
+      "rank": 3,
+      "id": "Ashe",
+      "name": "애쉬",
+      "tier": "S+",
+      "tier_score": 3,
+      "best_augment": "보석 건틀릿",
+      "best_augment_score": 96,
+      "score": 396
+    },
+    {
+      "rank": 4,
+      "id": "MissFortune",
+      "name": "미스 포츈",
+      "tier": "S+",
+      "tier_score": 3,
+      "best_augment": "보석 건틀릿",
+      "best_augment_score": 96,
+      "score": 396
+    },
+    {
+      "rank": 5,
+      "id": "Seraphine",
+      "name": "세라핀",
+      "tier": "S+",
+      "tier_score": 3,
+      "best_augment": "지옥의 전도체",
+      "best_augment_score": 95,
+      "score": 395
+    },
+    {
+      "rank": 6,
+      "id": "Lucian",
+      "name": "루시안",
+      "tier": "S",
+      "tier_score": 2,
+      "best_augment": "보석 건틀릿",
+      "best_augment_score": 97,
+      "score": 297
+    },
+    {
+      "rank": 7,
+      "id": "Veigar",
+      "name": "베이가",
+      "tier": "S",
+      "tier_score": 2,
+      "best_augment": "보석 건틀릿",
+      "best_augment_score": 97,
+      "score": 297
+    },
+    {
+      "rank": 8,
+      "id": "Lux",
+      "name": "럭스",
+      "tier": "S",
+      "tier_score": 2,
+      "best_augment": "되풀이",
+      "best_augment_score": 96,
+      "score": 296
+    },
+    {
+      "rank": 9,
+      "id": "Sona",
+      "name": "소나",
+      "tier": "S",
+      "tier_score": 2,
+      "best_augment": "지옥의 전도체",
+      "best_augment_score": 96,
+      "score": 296
+    },
+    {
+      "rank": 10,
+      "id": "Karthus",
+      "name": "카서스",
+      "tier": "S",
+      "tier_score": 2,
+      "best_augment": "지옥의 전도체",
+      "best_augment_score": 96,
+      "score": 296
+    },
+    {
+      "rank": 11,
+      "id": "Ahri",
+      "name": "아리",
+      "tier": "S",
+      "tier_score": 2,
+      "best_augment": "보석 건틀릿",
+      "best_augment_score": 95,
+      "score": 295
+    },
+    {
+      "rank": 12,
+      "id": "Caitlyn",
+      "name": "케이틀린",
+      "tier": "S",
+      "tier_score": 2,
+      "best_augment": "보석 건틀릿",
+      "best_augment_score": 95,
+      "score": 295
+    },
+    {
+      "rank": 13,
+      "id": "Ziggs",
+      "name": "직스",
+      "tier": "S",
+      "tier_score": 2,
+      "best_augment": "보석 건틀릿",
+      "best_augment_score": 95,
+      "score": 295
+    },
+    {
+      "rank": 14,
+      "id": "Teemo",
+      "name": "티모",
+      "tier": "S",
+      "tier_score": 2,
+      "best_augment": "마법 미사일",
+      "best_augment_score": 95,
+      "score": 295
+    },
+    {
+      "rank": 15,
+      "id": "Varus",
+      "name": "바루스",
+      "tier": "S",
+      "tier_score": 2,
+      "best_augment": "보석 건틀릿",
+      "best_augment_score": 94,
+      "score": 294
+    },
+    {
+      "rank": 16,
+      "id": "Amumu",
+      "name": "아무무",
+      "tier": "S",
+      "tier_score": 2,
+      "best_augment": "지옥의 전도체",
+      "best_augment_score": 94,
+      "score": 294
+    },
+    {
+      "rank": 17,
+      "id": "Blitzcrank",
+      "name": "블리츠크랭크",
+      "tier": "S",
+      "tier_score": 2,
+      "best_augment": "되풀이",
+      "best_augment_score": 93,
+      "score": 293
+    },
+    {
+      "rank": 18,
+      "id": "Malphite",
+      "name": "말파이트",
+      "tier": "S",
+      "tier_score": 2,
+      "best_augment": "거인 학살자",
+      "best_augment_score": 85,
+      "score": 285
+    },
+    {
+      "rank": 19,
+      "id": "Ezreal",
+      "name": "이즈리얼",
+      "tier": "A",
+      "tier_score": 1,
+      "best_augment": "되풀이",
+      "best_augment_score": 95,
+      "score": 195
+    },
+    {
+      "rank": 20,
+      "id": "Yasuo",
+      "name": "야스오",
+      "tier": "A",
+      "tier_score": 1,
+      "best_augment": "양손잡이",
+      "best_augment_score": 95,
+      "score": 195
+    },
+    {
+      "rank": 21,
+      "id": "Kaisa",
+      "name": "카이사",
+      "tier": "A",
+      "tier_score": 1,
+      "best_augment": "되풀이",
+      "best_augment_score": 94,
+      "score": 194
+    },
+    {
+      "rank": 22,
+      "id": "Jayce",
+      "name": "제이스",
+      "tier": "A",
+      "tier_score": 1,
+      "best_augment": "보석 건틀릿",
+      "best_augment_score": 94,
+      "score": 194
+    },
+    {
+      "rank": 23,
+      "id": "Katarina",
+      "name": "카타리나",
+      "tier": "A",
+      "tier_score": 1,
+      "best_augment": "지옥의 전도체",
+      "best_augment_score": 93,
+      "score": 193
+    },
+    {
+      "rank": 24,
+      "id": "DrMundo",
+      "name": "문도 박사",
+      "tier": "A",
+      "tier_score": 1,
+      "best_augment": "거인 학살자",
+      "best_augment_score": 92,
+      "score": 192
+    }
+  ]
+}
