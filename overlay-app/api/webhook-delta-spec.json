@@ -1,0 +1,338 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://goldmir-95.github.io/schemas/overlay/webhook-delta-spec.json",
+  "title": "NEXA Overlay Patch/Hotfix Webhook Delta Push v1 (152-A)",
+  "description": "NEXA 오버레이(PC 클라이언트·웹)로 패치/핫픽스 변경을 푸시하는 웹훅 본문의 JSON Schema(2020-12). 이전 스냅샷(previous_snapshot_etag) 대비 변경분 delta_items[] 를 담는다. deltaItem 형식은 146-A patch-feed-spec.json 과 같다. 서명(HMAC-SHA256)·멱등 이벤트 ID(event_id)·스냅샷 기준 불일치 처리·순번(sequence) 계약은 x-nexa 에 있다.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "event_id",
+    "event_type",
+    "game_slug",
+    "patch_version",
+    "previous_patch_version",
+    "sequence",
+    "previous_snapshot_etag",
+    "snapshot_etag",
+    "occurred_at",
+    "delta_items"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0",
+      "description": "웹훅 델타 페이로드 스펙 버전. 현재 1.0."
+    },
+    "event_id": {
+      "type": "string",
+      "pattern": "^evt_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "description": "멱등 이벤트 ID(전송마다 새로 만들지 않고 재전송 시에도 같은 값). 소비자는 event_id 로 1회만 적용한다."
+    },
+    "event_type": {
+      "type": "string",
+      "enum": [
+        "patch",
+        "hotfix"
+      ],
+      "description": "patch = 정기 패치 · hotfix = 같은 패치 안의 긴급 수정."
+    },
+    "game_slug": {
+      "type": "string",
+      "enum": [
+        "tft",
+        "lol",
+        "silver-palace"
+      ],
+      "description": "/api/overlay/v1/{game} 의 {game} 과 같은 값."
+    },
+    "patch_version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 32,
+      "description": "이 델타가 속한 패치/핫픽스 버전(예: TFT 19.3 · LoL 26.24b · 실버 팰리스 1.1)."
+    },
+    "previous_patch_version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 32,
+      "description": "직전 스냅샷의 패치 버전. hotfix 는 patch_version 과 같은 값이다."
+    },
+    "sequence": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991,
+      "description": "게임별 단조 증가 순번(첫 이벤트 1). 소비자는 game_slug 별 마지막 sequence + 1 만 적용한다."
+    },
+    "previous_snapshot_etag": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^\"sha256-[0-9a-f]{64}\"$",
+      "description": "이 델타가 기준으로 삼는 직전 스냅샷 ETag. null 은 로컬 스냅샷이 없을 때(최초 발행)만 허용."
+    },
+    "snapshot_etag": {
+      "type": "string",
+      "pattern": "^\"sha256-[0-9a-f]{64}\"$",
+      "description": "이 델타를 적용한 뒤의 새 스냅샷 ETag. 직후 GET /api/overlay/v1/{game} 의 ETag 와 같아야 한다."
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$",
+      "description": "원천 패치/핫픽스가 발생(공지)된 시각(RFC 3339)."
+    },
+    "delta_items": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 200,
+      "items": {
+        "$ref": "#/$defs/deltaItem"
+      },
+      "description": "이전 스냅샷 대비 변경 항목. 빈 배열은 허용하지 않는다(변경이 없으면 웹훅을 보내지 않는다)."
+    }
+  },
+  "$defs": {
+    "deltaItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "entity",
+        "change",
+        "version",
+        "summary"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "안정적인 항목 식별자(예: tft:deck:ashe, lol:augment:보석 건틀릿, silver-palace:mission:constabulary-safe)."
+        },
+        "entity": {
+          "type": "string",
+          "enum": [
+            "deck",
+            "item",
+            "augment",
+            "mission",
+            "character",
+            "boss",
+            "fact"
+          ],
+          "description": "변경된 데이터 종류(146-A deltaItem 과 같은 7종)."
+        },
+        "change": {
+          "type": "string",
+          "enum": [
+            "added",
+            "updated",
+            "removed"
+          ],
+          "description": "변경 종류. removed 는 클라이언트 캐시에서 해당 id 를 지우라는 뜻."
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "description": "이 항목이 유효한 패치/버전."
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "사람이 읽는 한 줄 변경 요약(오버레이 알림용)."
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "schema_version": "1.0",
+      "event_id": "evt_7c0a5f2e-3b1d-4c6e-9a44-2f8d1b6e0c11",
+      "event_type": "patch",
+      "game_slug": "tft",
+      "patch_version": "19.3",
+      "previous_patch_version": "19.2",
+      "sequence": 42,
+      "previous_snapshot_etag": "\"sha256-5d38d698d64d389f1f21574fd8ecada93a30d6e932a1f31bcba0cb8e56225033\"",
+      "snapshot_etag": "\"sha256-33645d4155128647522e67e894b110104cbc216c0f807be1d528dde2ad841642\"",
+      "occurred_at": "2026-12-26T15:30:00+09:00",
+      "delta_items": [
+        {
+          "id": "tft:deck:ashe",
+          "entity": "deck",
+          "change": "updated",
+          "version": "19.3",
+          "summary": "전쟁기계 애쉬 리롤 — 3성 애쉬 코어 아이템 변경(무한의 대검·최후의 속삭임·크라켄의 분노)"
+        },
+        {
+          "id": "tft:item:deathblade",
+          "entity": "item",
+          "change": "added",
+          "version": "19.3",
+          "summary": "죽음의 검 — B.F. 대검 2개 조합, 공격력 15% 증폭"
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0",
+      "event_id": "evt_0b6d2c44-91a7-4e3d-b0f5-6c2a8d1e9f30",
+      "event_type": "hotfix",
+      "game_slug": "lol",
+      "patch_version": "26.24b",
+      "previous_patch_version": "26.24b",
+      "sequence": 7,
+      "previous_snapshot_etag": "\"sha256-bed15885688fe606a0ad1bed6e81a635a4f41d8946aa72e45519d96830e834ee\"",
+      "snapshot_etag": "\"sha256-e38f1e0a20c954bdb2ef7dd36f75bae6fff243fa6c11f43cd8c1c52981a135f2\"",
+      "occurred_at": "2026-12-26T18:05:00+09:00",
+      "delta_items": [
+        {
+          "id": "lol:augment:보석 건틀릿",
+          "entity": "augment",
+          "change": "updated",
+          "version": "26.24b",
+          "summary": "증바람 — 보석 건틀릿 획득 조건·확률 핫픽스"
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0",
+      "event_id": "evt_9e4f1a77-2c5b-48d0-8a61-3f7c2b9d0e52",
+      "event_type": "patch",
+      "game_slug": "silver-palace",
+      "patch_version": "1.1",
+      "previous_patch_version": "1.0",
+      "sequence": 1,
+      "previous_snapshot_etag": null,
+      "snapshot_etag": "\"sha256-3c75d3ca3ec82d00b6e02ea394346cad2413e2ab23894c7c7e34bded388f6162\"",
+      "occurred_at": "2026-12-26T12:00:00+09:00",
+      "delta_items": [
+        {
+          "id": "silver-palace:mission:constabulary-safe",
+          "entity": "mission",
+          "change": "updated",
+          "version": "1.1",
+          "summary": "경비대 금고 임무 — 보상 상자 위치·조건 갱신"
+        }
+      ]
+    }
+  ],
+  "x-nexa": {
+    "task": "152-A",
+    "related": {
+      "delta_feed_spec": "overlay-app/api/patch-feed-spec.json (146-A)",
+      "overlay_bundle_api": "/api/overlay/v1/{game} (146-A · <50KB · ETag 304)",
+      "client_contract": "overlay-app/desktop/overlay-client-contract.json (152-A)"
+    },
+    "transport": {
+      "method": "POST",
+      "content_type": "application/json; charset=utf-8",
+      "max_body_bytes": 65536,
+      "signature_header": "X-Nexa-Signature",
+      "timestamp_header": "X-Nexa-Timestamp",
+      "event_id_header": "X-Nexa-Event-Id",
+      "delivery_header": "X-Nexa-Delivery-Id"
+    },
+    "signature": {
+      "algorithm": "HMAC-SHA256",
+      "header": "X-Nexa-Signature",
+      "header_format": "sha256=<64 lowercase hex>",
+      "timestamp_header": "X-Nexa-Timestamp",
+      "timestamp_format": "unix seconds (ASCII digits)",
+      "signing_string": "<X-Nexa-Timestamp>.<raw request body bytes>",
+      "secret_env": "NEXA_OVERLAY_WEBHOOK_SECRET",
+      "tolerance_sec": 300,
+      "comparison": "constant-time (hmac.compare_digest / subtle.ConstantTimeCompare)",
+      "header_event_id_must_match_body": true,
+      "on_invalid": {
+        "status": 401,
+        "code": "invalid_signature"
+      },
+      "on_stale_timestamp": {
+        "status": 401,
+        "code": "stale_timestamp"
+      },
+      "on_event_id_mismatch": {
+        "status": 400,
+        "code": "event_id_mismatch"
+      }
+    },
+    "idempotency": {
+      "key_field": "event_id",
+      "header_mirror": "X-Nexa-Event-Id",
+      "store": "overlay_webhook_events(event_id text primary key, game_slug text not null, sequence bigint not null, received_at timestamptz not null default now())",
+      "duplicate_response": {
+        "status": 200,
+        "body": {
+          "ok": true,
+          "duplicate": true
+        }
+      },
+      "conflict_response": {
+        "status": 409,
+        "code": "event_id_conflict"
+      },
+      "retention_hours": 168
+    },
+    "sequencing": {
+      "field": "sequence",
+      "monotonic_per_game": true,
+      "first_sequence": 1,
+      "state_store": "overlay_webhook_state(game_slug text primary key, last_sequence bigint not null, snapshot_etag text not null)",
+      "on_older_or_equal": "적용하지 않고 200 {ok:true, stale:true}",
+      "on_gap": "적용하지 않고 202 {ok:true, snapshot_required:true, code:'sequence_gap'} — GET /api/overlay/v1/{game} 전체 스냅샷 재요청"
+    },
+    "snapshot_baseline": {
+      "previous_field": "previous_snapshot_etag",
+      "next_field": "snapshot_etag",
+      "current_snapshot": "마지막으로 적용한 GET /api/overlay/v1/{game} ETag 또는 직전 이벤트의 snapshot_etag",
+      "on_mismatch": "delta 를 적용하지 않고 GET /api/overlay/v1/{game} 전체 스냅샷 재요청",
+      "first_publish_null_only": true,
+      "snapshot_etag_must_differ_from_previous": true
+    },
+    "responses": {
+      "applied": {
+        "status": 200,
+        "body": {
+          "ok": true,
+          "applied": true,
+          "event_id": "{event_id}",
+          "sequence": "{sequence}"
+        }
+      },
+      "duplicate": {
+        "status": 200,
+        "body": {
+          "ok": true,
+          "duplicate": true,
+          "event_id": "{event_id}"
+        }
+      },
+      "snapshot_required": {
+        "status": 202,
+        "body": {
+          "ok": true,
+          "snapshot_required": true,
+          "event_id": "{event_id}"
+        }
+      },
+      "invalid_signature": {
+        "status": 401,
+        "body": {
+          "ok": false,
+          "code": "invalid_signature"
+        }
+      }
+    },
+    "test_vector": {
+      "description": "examples[0] 을 정규 JSON 으로 직렬화해 서명 문자열을 만들고 HMAC-SHA256 한 결과. 소비자 구현 검증용.",
+      "example_index": 0,
+      "canonicalization": "minified JSON: ensure_ascii=false, sort_keys=true, separators=(',',':'), UTF-8",
+      "secret": "nexa-152a-test-secret",
+      "timestamp": "1798266600",
+      "signature": "sha256=5754aeb459fc86f238e1de54e75eca2a606648be09d26af5dbc278cc7251b941"
+    }
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "NEXA Overlay",
+  "mainBinaryName": "nexa-overlay",
+  "version": "0.1.0",
+  "identifier": "com.nexa.overlay",
+  "build": {
+    "frontendDist": "../ui",
+    "devUrl": "http://localhost:1420",
+    "beforeDevCommand": "",
+    "beforeBuildCommand": ""
+  },
+  "app": {
+    "withGlobalTauri": false,
+    "windows": [
+      {
+        "label": "overlay",
+        "title": "NEXA Overlay",
+        "url": "index.html",
+        "width": 360,
+        "height": 520,
+        "minWidth": 360,
+        "minHeight": 520,
+        "maxWidth": 360,
+        "maxHeight": 520,
+        "resizable": false,
+        "fullscreen": false,
+        "decorations": false,
+        "transparent": true,
+        "alwaysOnTop": true,
+        "alwaysOnBottom": false,
+        "skipTaskbar": true,
+        "shadow": false,
+        "focus": false,
+        "visible": false,
+        "maximized": false,
+        "center": true,
+        "contentProtected": false,
+        "devtools": false,
+        "zoomHotkeysEnabled": false
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://goldmir-95.github.io; object-src 'none'; base-uri 'none'; frame-src 'none'",
+      "capabilities": ["default"],
+      "freezePrototype": true
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis", "deb", "appimage"],
+    "category": "Utility",
+    "shortDescription": "NEXA 초경량 인게임 오버레이",
+    "longDescription": "TFT·LoL·실버 팰리스 인게임 오버레이 (Tauri v2 · WebView2/WebKitGTK · 360x520 · 투명 · 항상 위)",
+    "icon": [],
+    "windows": {
+      "webviewInstallMode": {
+        "type": "skip"
+      }
+    },
+    "linux": {
+      "deb": {
+        "depends": []
+      }
+    }
+  }
+}
