@@ -71,7 +71,7 @@ check("lol: cp-sum 패치 문구 제거", '<b id="kpi-augs">83</b>종</p>' in lo
 check("lol: TAB_HERO eyebrow '리그 오브 레전드 ·' 접두 제거",
       lol.count("eyebrow: '리그 오브 레전드 · ") == 0
       and "eyebrow: '증바람 ARAM MAYHEM · 패치 ' + PATCH" in lol)
-check("lol: 탭바 메타 확인 시각 1곳 유지", "KR · 2026-12-15 확인" in lol)
+check("lol: 탭바 메타 확인 시각 1곳 유지", "KR · 2026-12-26 확인" in lol)
 
 # ================================================================== 3. LoL — 필터벽·첫 화면 압축
 check("lol: filter-scroll 래퍼 + filter-meta 래퍼",

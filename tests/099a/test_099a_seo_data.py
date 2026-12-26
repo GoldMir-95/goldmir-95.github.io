@@ -11,7 +11,7 @@
      - rules.examples 재계산(상위 12종 합산·제외·파티 분할·max 인원·월간 분리·meso 표기) 일치
      - FAQ 5문항 · 확인일 2026-12-24 · official FAQ 는 공식 출처만
   3) 후보 2 — 리그 오브 레전드 증바람 증강 티어·3택 비교
-     - 허브 lol #lol-data augments 83종·champs 24명·dataChecked(patch 26.24, 2026-12-15) 일치
+     - 허브 lol #lol-data augments 83종·champs 24명·dataChecked(patch 26.24, 2026-12-26) 일치
      - 등급/티어 분포·상위 픽률·1순위 증강 집계·champScore·3택 compare_examples 재계산 일치
      - official:true 는 공식 호스트(leagueoflegends.com)만, official:false 는 basis 필수
      - FAQ 5문항 · 확인일 2026-12-24 · official FAQ 는 공식 출처만
@@ -359,11 +359,11 @@ def check_lol(data: dict, faq: list) -> None:
     champ_by = {c["name"]: c for c in champs}
 
     meta = data["data_meta"]
-    check(f"{cid}: 허브 83종·24챔피언·패치 26.24·ddragon 16.24.1·확인 2026-12-15",
+    check(f"{cid}: 허브 83종·24챔피언·패치 26.24·ddragon 16.24.1·확인 2026-12-26",
           len(augs) == 83 and len(champs) == 24 and meta["augment_count"] == 83
           and meta["champion_count"] == 24 and meta["patch"] == lol["dataChecked"]["patch"] == "26.24"
           and meta["ddragon_version"] == lol["version"] == "16.24.1"
-          and meta["hub_checked"] == lol["dataChecked"]["date"] == "2026-12-15")
+          and meta["hub_checked"] == lol["dataChecked"]["date"] == "2026-12-26")
     gc = Counter(a["grade"] for a in augs)
     tc = Counter(a["tier"] for a in augs)
     check(f"{cid}: 등급 분포 프리즘 28·골드 31·실버 24",

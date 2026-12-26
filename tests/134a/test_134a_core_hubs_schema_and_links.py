@@ -73,7 +73,11 @@ def _walk_url_fields(obj, path: str = ""):
         for k, v in obj.items():
             p = f"{path}.{k}" if path else k
             if k in url_keys:
-                yield p, v
+                # 140-A: URL 성격 키라도 값이 http(s) 로 시작하는 문자열(또는 목록)이 아니면
+                # 텍스트 라벨(예: audit.traits.source)이므로 URL 검사 대상에서 뺀다.
+                vals = v if isinstance(v, list) else [v]
+                if vals and all(isinstance(x, str) and x.startswith(("http://", "https://")) for x in vals):
+                    yield p, v
             elif isinstance(v, (dict, list)):
                 yield from _walk_url_fields(v, p)
     elif isinstance(obj, list):
@@ -330,10 +334,11 @@ def test_hub_metadata_cross_reference_dates_exist_for_apps_and_pipeline():
     for hub in ("tft", "silver-palace", "lol"):
         _assert_date(apps[hub]["updated"], f"apps.{hub}.updated")
     pipeline = _json(PATCH_PIPELINE)["games"]
-    # TFT·LoL 은 패치 파이프라인 레지스트리에 있고 날짜 형식이 맞다. 실버 팰리스 미등재는 문서화된 공백(§4).
-    for key in ("tft", "lol"):
+    # 140-A D-9: TFT·LoL·실버 팰리스 모두 패치 파이프라인 레지스트리에 있고 날짜 형식이 맞다.
+    for key in ("tft", "lol", "silver-palace"):
         _assert_date(pipeline[key]["checked_at"], f"patch-pipeline.games.{key}.checked_at")
-    assert "silver-palace" not in pipeline
+    assert pipeline["silver-palace"]["version"] == "1.0"
+    assert pipeline["silver-palace"]["checked_at"] == _json(SP_DIR / "meta.json")["checked_at"]
 
 
 # --------------------------------------------------------------------------- #

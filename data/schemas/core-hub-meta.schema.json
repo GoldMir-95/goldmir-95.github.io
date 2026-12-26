@@ -22,7 +22,11 @@
     },
     "hub": {
       "type": "string",
-      "enum": ["tft", "silver-palace", "lol"],
+      "enum": [
+        "tft",
+        "silver-palace",
+        "lol"
+      ],
       "description": "허브 슬러그(data/apps.json 의 apps 키와 같은 값)."
     },
     "hub_path": {
@@ -33,11 +37,23 @@
     "name": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["ko", "en"],
+      "required": [
+        "ko",
+        "en"
+      ],
       "properties": {
-        "ko": {"type": "string", "minLength": 1},
-        "en": {"type": "string", "minLength": 1},
-        "zh-Hant": {"type": "string", "minLength": 1}
+        "ko": {
+          "type": "string",
+          "minLength": 1
+        },
+        "en": {
+          "type": "string",
+          "minLength": 1
+        },
+        "zh-Hant": {
+          "type": "string",
+          "minLength": 1
+        }
       },
       "description": "허브 표시 이름. 기준값은 data/apps.json apps.<hub>.name."
     },
@@ -61,7 +77,9 @@
     "sources": {
       "type": "array",
       "minItems": 1,
-      "items": {"$ref": "#/$defs/source"},
+      "items": {
+        "$ref": "#/$defs/source"
+      },
       "description": "허브가 밝히는 출처 목록(중복 URL 제거). 출처가 없는 허브 데이터는 표준 레코드로 만들지 않는다."
     },
     "notes": {
@@ -91,10 +109,17 @@
     "source": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["url"],
+      "required": [
+        "url"
+      ],
       "properties": {
-        "url": {"$ref": "#/$defs/url"},
-        "name": {"type": "string", "minLength": 1},
+        "url": {
+          "$ref": "#/$defs/url"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
         "kind": {
           "type": "string",
           "enum": [
@@ -109,7 +134,9 @@
             "other"
           ]
         },
-        "checked_at": {"$ref": "#/$defs/date"}
+        "checked_at": {
+          "$ref": "#/$defs/date"
+        }
       },
       "description": "출처 1건. url 은 필수, name/kind/checked_at 은 원본에 있을 때만 옮긴다."
     }
@@ -117,7 +144,11 @@
   "x-nexa": {
     "task": "134-A",
     "status": "proposed-standard",
-    "applies_to": ["tft", "silver-palace", "lol"],
+    "applies_to": [
+      "tft",
+      "silver-palace",
+      "lol"
+    ],
     "normalizer": "scripts/audit_core_hub_links.py::normalize_core_hub_meta",
     "canonical_mapping": {
       "checked_at": {
@@ -137,11 +168,25 @@
       }
     },
     "known_gaps": [
-      "실버 팰리스 attributes.json·facts.json 에 checked_at 이 없고, meta.json 에 sources 가 없다.",
-      "실버 팰리스만 data/patch-pipeline.json 레지스트리에 등재되지 않았다(version·checked_at·source_url·stale_after_days 없음).",
-      "실버 팰리스 허브 문구(2026-12-16 기준) · apps.json updated(2026-12-16) · meta.checked_at(2026-12-15) · puzzle-guides.verified_at(2026-12-26) 이 서로 다르다.",
-      "LoL 가이드 JSON data/guides/lol-aram-mayhem-augment-guide.json 의 game 필드가 null 이다.",
-      "TFT 는 19.2 패치와 별개로 augment_patch 19.1 · ddragon_version 16.24.1 을 따로 갖는다(표준 레코드에는 단일 patch_version 만 담는다)."
-    ]
+      "실버 팰리스 허브 문구(2026-12-16 기준)는 site/extra/silver-palace/index.html(140-B 소유)이라 140-A 에서 수정하지 않았다 — 표준 대표 확인일은 meta.checked_at 2026-12-15, 12-16 은 게이트 보스 4행 재확인일(meta.sections_checked_at.missions_gate_bosses).",
+      "실버 팰리스 허브 HTML 에 #…-data 같은 기계 판독 인라인 메타 블록은 없다(데이터는 dist/assets/data/game-data/silver-palace.js 번들) — D-12 는 140-B 몫.",
+      "TFT 는 19.2 패치와 별개로 augment_patch 19.1 · ddragon_version 16.24.1 · opgg.patch_label 19.2b 를 보조 필드로 갖는다(표준 레코드에는 단일 patch_version 만 담는다).",
+      "LoL dataChecked.sources 3종에는 개별 checked_at 이 없다(허브 재확인일 dataChecked.checked_at 2026-12-26 만 표기)."
+    ],
+    "updated_by": "140-A",
+    "resolved_in_140a": {
+      "D-1": "3허브 원본에 표준 checked_at 별칭 추가(TFT meta.checked_at · 실버 missions/puzzle checked_at · LoL dataChecked.checked_at), 기존 필드는 UI 호환으로 유지",
+      "D-2": "TFT meta.json 의 표시용 updated_at_kst 제거 — ISO updated_at 만 저장(sync_tft_meta.py 도 동일)",
+      "D-3": "실버 meta.json 에 schema_version \"1.0\" 문자열 추가(숫자 schema:1 은 game_data.py 로더 호환으로 유지)",
+      "D-4": "실버 meta.json sources[]·attributes.json checked_at·facts.json checked_at/sources·missions.json sources[] 추가",
+      "D-5": "TFT meta.json 상위 sources[](OP.GG·DDragon 4 base·패치 노트) 추가(sync_tft_meta.py 가 생성)",
+      "D-6": "대표 확인일은 meta.checked_at(2026-12-15) 로 고정하고 섹션별 확인일을 meta.sections_checked_at 에 명시(게이트 보스 4행 12-16 · 퍼즐 확장 12-26). 허브 문구·apps.updated(2026-12-16)는 140-B 소유 파일이라 유지 — 게이트 보스 재확인일과 일치한다",
+      "D-7": "LoL dataChecked.date 2026-12-15 → 2026-12-26 (공식 26.24 패치 노트·Riot 일정으로 변동 없음 확인 후 동기화)",
+      "D-8": "표준 patch_version = 게임 패치(19.2 · 1.0 · 26.24). DDragon·증강 기준 버전은 보조 필드로 유지",
+      "D-9": "data/patch-pipeline.json games.silver-palace 등재(1.0 · 2026-12-15 · 공식 뉴스 URL · stale_after_days 14) + patch_pipeline_check.py 편입",
+      "D-10": "LoL 가이드 JSON game: null → \"lol\" (build.py Guide 가 EXTRA_APPS slug 허용)",
+      "D-11": "실버 meta.json name.zh-Hant \"白銀之城\" 추가(apps.json 3언어와 통일)",
+      "D-12": "실버 허브 HTML 인라인 메타는 140-B UI 파일 소유 — 기계 판독 값은 dist/assets/data/game-data/silver-palace.js meta(checked_at·patch_version)로 제공"
+    }
   }
 }

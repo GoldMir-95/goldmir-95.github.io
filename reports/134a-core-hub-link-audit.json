@@ -1,9 +1,9 @@
 {
   "schema_version": "1.0",
   "task": "134-A",
-  "generated_at": "2026-12-26T15:49:30+09:00",
-  "generated_at_kst": "2026-12-26 15:49 KST",
-  "base_commit": "930bd9cfea372f5a0b985f8c64add3ac06e0a17f",
+  "generated_at": "2026-12-26T16:21:28+09:00",
+  "generated_at_kst": "2026-12-26 16:21 KST",
+  "base_commit": "89fdd1115c8ff8d65c85abd1607bcdda2b797d5d",
   "user_agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
   "timeout_seconds": 12.0,
   "scope": {
@@ -40,11 +40,11 @@
     "note": "3대 허브 데이터·허브 HTML·허브 가이드 JSON + data/patch-pipeline.json games.<hub>.source_url 의 http(s):// URL 전수."
   },
   "summary": {
-    "total_unique_urls": 450,
-    "ok": 436,
+    "total_unique_urls": 472,
+    "ok": 457,
     "redirect": 1,
     "bot_blocked": 6,
-    "prefix_dir_denied": 7,
+    "prefix_dir_denied": 8,
     "broken": 0,
     "server_error": 0,
     "timeout": 0,
@@ -54,11 +54,11 @@
   "by_hub": {
     "tft": {
       "label": "TFT",
-      "unique_urls": 117,
-      "ok": 113,
+      "unique_urls": 139,
+      "ok": 134,
       "redirect": 0,
       "bot_blocked": 1,
-      "prefix_dir_denied": 3,
+      "prefix_dir_denied": 4,
       "broken": 0,
       "server_error": 0,
       "timeout": 0,
@@ -184,6 +184,21 @@
     },
     {
       "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/",
+      "category": "prefix_dir_denied",
+      "reason": "s3_directory_listing_denied",
+      "status": 403,
+      "hubs": [
+        "tft"
+      ],
+      "final_url": null,
+      "evidence": {
+        "server": "AmazonS3",
+        "content_type": "application/xml",
+        "body_head": "<?xml version=\"1.0\" encoding=\"UTF-8\"?> <Error><Code>AccessDenied</Code><Message>Access Denied</Message></Error>"
+      }
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/",
       "category": "prefix_dir_denied",
       "reason": "s3_directory_listing_denied",
       "status": 403,
@@ -5467,6 +5482,400 @@
       "attempts": 1
     },
     {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/meta.json"
+      ],
+      "category": "prefix_dir_denied",
+      "reason": "s3_directory_listing_denied",
+      "status": 403,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Arcanist19.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/meta.json",
+        "data/tft/sources/link_audit_2026-12-26.json",
+        "site/extra/tft/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Bodyguard19.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/meta.json",
+        "data/tft/sources/link_audit_2026-12-26.json",
+        "site/extra/tft/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Choreographer19.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/meta.json",
+        "data/tft/sources/link_audit_2026-12-26.json",
+        "site/extra/tft/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_DemonVision19.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/meta.json",
+        "data/tft/sources/link_audit_2026-12-26.json",
+        "site/extra/tft/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_EDM19.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/meta.json",
+        "data/tft/sources/link_audit_2026-12-26.json",
+        "site/extra/tft/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Encore19.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/meta.json",
+        "data/tft/sources/link_audit_2026-12-26.json",
+        "site/extra/tft/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Frontman19.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/meta.json",
+        "data/tft/sources/link_audit_2026-12-26.json",
+        "site/extra/tft/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Heartsteel19.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/meta.json",
+        "data/tft/sources/link_audit_2026-12-26.json",
+        "site/extra/tft/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Illbeats19.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/meta.json",
+        "data/tft/sources/link_audit_2026-12-26.json",
+        "site/extra/tft/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Jazz19.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/meta.json",
+        "data/tft/sources/link_audit_2026-12-26.json",
+        "site/extra/tft/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Juggernaut19.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/meta.json",
+        "data/tft/sources/link_audit_2026-12-26.json",
+        "site/extra/tft/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Manager19.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/meta.json",
+        "data/tft/sources/link_audit_2026-12-26.json",
+        "site/extra/tft/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Mosher19.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/meta.json",
+        "data/tft/sources/link_audit_2026-12-26.json",
+        "site/extra/tft/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_OceanSong19.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/meta.json",
+        "data/tft/sources/link_audit_2026-12-26.json",
+        "site/extra/tft/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Pentakill19.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/meta.json",
+        "data/tft/sources/link_audit_2026-12-26.json",
+        "site/extra/tft/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Prodigy19.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/meta.json",
+        "data/tft/sources/link_audit_2026-12-26.json",
+        "site/extra/tft/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Renegade19.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/meta.json",
+        "data/tft/sources/link_audit_2026-12-26.json",
+        "site/extra/tft/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Swiftstriker19.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/meta.json",
+        "data/tft/sources/link_audit_2026-12-26.json",
+        "site/extra/tft/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Trickshot19.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/meta.json",
+        "data/tft/sources/link_audit_2026-12-26.json",
+        "site/extra/tft/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_TrueDamage19.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/meta.json",
+        "data/tft/sources/link_audit_2026-12-26.json",
+        "site/extra/tft/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Virtuosos19.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/meta.json",
+        "data/tft/sources/link_audit_2026-12-26.json",
+        "site/extra/tft/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
       "url": "https://ddragon.leagueoflegends.com/cdn/img/",
       "hubs": [
         "lol"
@@ -6624,7 +7033,8 @@
         "silver-palace"
       ],
       "files": [
-        "site/extra/silver-palace/index.html"
+        "site/extra/silver-palace/index.html",
+        "data/patch-pipeline.json#games.silver-palace.source_url"
       ],
       "category": "ok",
       "reason": "http_2xx",
@@ -6657,6 +7067,8 @@
       ],
       "files": [
         "data/game-data/silver-palace/characters.json",
+        "data/game-data/silver-palace/facts.json",
+        "data/game-data/silver-palace/meta.json",
         "site/extra/silver-palace/index.html"
       ],
       "category": "ok",
@@ -6803,6 +7215,8 @@
       "files": [
         "data/game-data/silver-palace/attributes.json",
         "data/game-data/silver-palace/bosses.json",
+        "data/game-data/silver-palace/facts.json",
+        "data/game-data/silver-palace/meta.json",
         "data/game-data/silver-palace/missions.json"
       ],
       "category": "ok",
@@ -7203,6 +7617,7 @@
         "tft"
       ],
       "files": [
+        "data/tft/meta.json",
         "data/patch-pipeline.json#games.tft.source_url"
       ],
       "category": "ok",

@@ -288,3 +288,12 @@ python3 -m pytest tests/134a/ -v
 2. **실버 팰리스 패치 파이프라인 등재(D-9)**: `data/patch-pipeline.json games.silver-palace` 추가 → `scripts/patch_pipeline_check.py` 검사 대상에 편입. 대표 확인일(`meta.checked_at` 2026-12-15 vs 허브 12-16)을 먼저 확정해야 신선도 판정이 맞는다(D-6).
 3. **LoL 신선도(D-7)**: `dataChecked.date 2026-12-15` 는 12-26 기준 11일 경과(stale 14일 임박). 실제 재확인 후 `date`·연쇄 참조(`apps.json`·`patch-pipeline.json`·`docs`·테스트) 일괄 갱신(139-A 연계).
 4. **안전 게이트 승격(선택)**: 링크 감사를 주기 실행에 넣을 경우 Cloudflare `bot_blocked`·`prefix_dir_denied` 는 실패로 보지 않고(`--strict` 는 `broken`/5xx/timeout/invalid 만 실패), 변동 URL 은 `reports/` 스냅샷 diff 로 추적.
+
+---
+
+## 9. 140-A 재실측 (2026-12-26 16:21 KST)
+
+- **140-A** 에서 PR #248(133-A)의 시너지 아이콘 21 URL(`ddragon…/16.24.1/img/tft-trait/DA_*.png`)과 `tft-trait` base 접두사가 감사 범위에 들어와 스냅샷을 재생성했다.
+- 결과: **고유 URL 472개**(TFT 139 · 실버 63 · LoL 287) — 200 OK 457 · 리다이렉트→200 1 · 봇 차단 6 · CDN 디렉터리 접두사 403 8 · **깨진 링크 0** · 5xx 0 · 타임아웃 0 · invalid 0. **시너지 아이콘 21/21 200 OK**. 실버 공식 뉴스 URL(patch-pipeline `games.silver-palace.source_url`)도 포함(200 OK).
+- 같은 140-A 에서 3대 허브 원본에 표준 필드가 추가됐다(§4 D-1~D-12 처리): TFT `checked_at`+상위 `sources[]`(6) · 실버 `schema_version`·`patch_version`·`sources[]`·`name.zh-Hant`·`sections_checked_at`·`patch-pipeline` 등재 · LoL `dataChecked.checked_at`·`patch_version`·기준일 `2026-12-26`·가이드 `game: "lol"`. 상세는 `docs/140a-static-v1-freeze-data-gate.md`.
+- 표준 레코드 재투영: TFT `19.2 · 2026-12-26 · sources 6` · 실버 `1.0 · 2026-12-15 · sources 35` · LoL `26.24 · 2026-12-26 · sources 6` — 스키마 검증 0 errors.

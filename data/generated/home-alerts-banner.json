@@ -36,16 +36,16 @@
     "patch_pipeline": {
       "path": "data/patch-pipeline.json",
       "updated_at": "2026-12-26",
-      "sha256": "f1c65fa4daaee3ce7ac6b2a244875467ecb074b2b98475845cf3aa0885536d9c"
+      "sha256": "173624123a65406244b2e3da112247687103708d46488f7c7b75778107f4c40f"
     },
     "apps": {
       "path": "data/apps.json",
       "updated_at": "2026-12-26",
-      "sha256": "172bc20ed817336df918318c6c66a01f655da07ce1ecfa96128232eb1911f1ee"
+      "sha256": "15cc56fcabd812a283672d8ca8ed420ce7ec1d1051a1bbc73b09bb9bb40eb1f9"
     }
   },
   "summary": {
-    "banner_count": 6,
+    "banner_count": 7,
     "coupons_expiring": 1,
     "coupons_unverified_expiring": 1,
     "coupons_expiring_today_d0": 0,
@@ -55,7 +55,7 @@
     "coupons_active_total": 40,
     "patch_upcoming": 2,
     "patch_overdue": 0,
-    "updates_recent": 2,
+    "updates_recent": 3,
     "games_with_expiring_coupon": [
       "genshin",
       "pokemon"
@@ -65,6 +65,7 @@
       "tft"
     ],
     "games_updated_recently": [
+      "lol",
       "tft",
       "wuwa"
     ]
@@ -107,6 +108,19 @@
       "game": "tft",
       "game_hub": "tft",
       "href": "/tft/",
+      "flags": []
+    },
+    {
+      "id": "update-recent:lol:2026-12-26",
+      "type": "update_recent",
+      "priority": 4,
+      "badge": "NEW",
+      "dday": null,
+      "title": "LoL 증바람 최신 업데이트",
+      "subtitle": "2026-12-26 기준 · 26.24",
+      "game": "lol",
+      "game_hub": "lol",
+      "href": "/lol/",
       "flags": []
     },
     {
@@ -213,7 +227,7 @@
         "dday": 12,
         "note": "Riot 2027 패치 일정: 27.1 = 2027-01-06(PT) → KST 2027-01-07 적용 예상. 27.1 ARAM: Mayhem 업데이트는 예고만 있고 패치 노트는 미공개.",
         "source_url": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-24-notes/",
-        "checked_at": "2026-12-15",
+        "checked_at": "2026-12-26",
         "overdue": false,
         "href": "/lol/"
       },
@@ -234,6 +248,20 @@
     ],
     "patch_overdue": [],
     "updates_recent": [
+      {
+        "game": "lol",
+        "label": "LoL 증바람",
+        "updated": "2026-12-26",
+        "age_hours": 15.0,
+        "sources": [
+          "apps.json",
+          "patch-pipeline.json"
+        ],
+        "patch_current": "26.24",
+        "checked_at": "2026-12-26",
+        "href": "/lol/",
+        "flags": []
+      },
       {
         "game": "tft",
         "label": "TFT",

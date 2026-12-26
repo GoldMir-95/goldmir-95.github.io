@@ -656,10 +656,13 @@ def test_real_banner_2026_12_26_committed_matches_regeneration():
     assert payload["sections"]["patch_overdue"] == []
 
     recent = {e["game"]: e for e in payload["sections"]["updates_recent"]}
-    assert set(recent) == {"tft", "wuwa"}
+    # 140-A: LoL dataChecked.date 12-26 동기화(앱 updated 12-26) → 최근 72시간 업데이트에 lol 합류
+    assert set(recent) == {"lol", "tft", "wuwa"}
+    assert recent["lol"]["sources"] == ["apps.json", "patch-pipeline.json"]
+    assert recent["lol"]["patch_current"] == "26.24"
     assert recent["tft"]["sources"] == ["apps.json", "patch-pipeline.json"]
     assert recent["tft"]["patch_current"] == "19.2"
-    assert s["banner_count"] == 6
+    assert s["banner_count"] == 7 and s["updates_recent"] == 3
 
     # 모든 만료 임박 항목은 D-day 와 만료일을 실제 데이터에서만 가져온다
     for entry in payload["sections"]["coupons_expiring"] + payload["sections"]["coupons_unverified_expiring"]:

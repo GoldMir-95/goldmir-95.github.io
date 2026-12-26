@@ -89,7 +89,8 @@ HUB_SOURCE_MANIFEST: dict[str, dict] = {
             "data/game-data/silver-palace/*.json",
             "site/extra/silver-palace/index.html",
         ],
-        "patch_pipeline": [],
+        # 140-A D-9: 실버 팰리스가 data/patch-pipeline.json 에 등재돼 source_url 도 포함한다.
+        "patch_pipeline": ["silver-palace"],
     },
     "lol": {
         "files": [
@@ -566,10 +567,15 @@ def _hub_names(apps: dict, hub: str) -> dict:
 def _normalize_tft(root: Path, apps: dict, patch_pipeline: dict) -> dict:
     meta = _read_json(root / "data" / "tft" / "meta.json")
     pp = (patch_pipeline.get("games", {}) or {}).get("tft", {}) or {}
-    verified = meta.get("meta_checked")
+    # 140-A: 표준 필드 checked_at(없으면 기존 meta_checked) — 두 값은 항상 같아야 한다.
+    verified = meta.get("checked_at") or meta.get("meta_checked")
     ddragon_version = meta.get("ddragon_version") or ""
     sources = _SourceList()
 
+    # 140-A D-5: 상위 표준 sources[] 가 있으면 먼저 싣는다(원본 무수정·투영).
+    for src in meta.get("sources") or []:
+        if isinstance(src, dict):
+            sources.add(src.get("url"), src.get("name"), src.get("kind"), src.get("checked_at"))
     opgg = meta.get("opgg") or {}
     sources.add(opgg.get("url"), "OP.GG TFT 메타 트렌드", "stats", verified)
     for deck in meta.get("decks") or []:
@@ -579,6 +585,8 @@ def _normalize_tft(root: Path, apps: dict, patch_pipeline: dict) -> dict:
     sources.add(dd.get("champion_base"), f"Data Dragon {ddragon_version} champion 아이콘".strip(), "data-cdn")
     sources.add(dd.get("tft_champion_base"), f"Data Dragon {ddragon_version} tft-champion 아이콘".strip(), "data-cdn")
     sources.add(dd.get("tft_item_base"), f"Data Dragon {ddragon_version} tft-item 아이콘".strip(), "data-cdn")
+    # 133-A(PR #248) 시너지 21종 아이콘의 Data Dragon tft-trait base
+    sources.add(dd.get("tft_trait_base"), f"Data Dragon {ddragon_version} tft-trait 아이콘".strip(), "data-cdn")
     if pp.get("source_url"):
         sources.add(pp.get("source_url"), "TFT 패치 노트 (공식)", "patch-notes")
 
@@ -608,6 +616,10 @@ def _normalize_silver_palace(root: Path, apps: dict) -> dict:
     missions = _read_json(base / "missions.json")
     sources = _SourceList()
 
+    # 140-A D-4: meta.json 대표 sources[] (공식 사이트·위키 보스 가이드)
+    for src in meta.get("sources") or []:
+        if isinstance(src, dict):
+            sources.add(src.get("url"), src.get("name"), src.get("kind"), src.get("checked_at"))
     sources.add(characters.get("source"), "실버 팰리스 공식 사이트 — 캐릭터·역할",
                 "official", characters.get("checked_at"))
     sources.add(bosses.get("source"), "Silver Palace Wiki — 보스 가이드",
@@ -637,12 +649,22 @@ def _normalize_silver_palace(root: Path, apps: dict) -> dict:
         "hub": "silver-palace",
         "hub_path": HUB_PATHS["silver-palace"],
         "name": _hub_names(apps, "silver-palace"),
-        "patch_version": meta.get("game_version"),
+        "patch_version": meta.get("patch_version") or meta.get("game_version"),
         "checked_at": meta.get("checked_at"),
         "sources": sources.items,
     }
     # 허브 상위 updated_at 은 없고, 확장 자료(puzzle-guides)의 updated_at 2026-12-26 은
     # 대표 갱신일이 아니므로 표준 레코드의 updated_at 은 생략한다(문서 §3·§4 D-6).
+    # 140-A: 섹션별 확인일을 notes 로 남긴다(허브 문구·apps.updated 2026-12-16 은 게이트 보스 4행 재확인일).
+    section_dates = meta.get("sections_checked_at") or {}
+    if section_dates:
+        record["notes"] = (
+            "대표 확인일 {base}(meta.checked_at) · 섹션별 확인일: {parts} — 허브 문구·apps.updated 2026-12-16 은 "
+            "게이트 보스 4행 재확인일(meta.sections_checked_at.missions_gate_bosses)"
+        ).format(
+            base=meta.get("checked_at"),
+            parts=", ".join(f"{k}={v}" for k, v in section_dates.items()),
+        )
     return record
 
 
@@ -655,7 +677,7 @@ def _normalize_lol(root: Path, apps: dict, patch_pipeline: dict) -> dict:
     sources = _SourceList()
 
     for src in checked.get("sources") or []:
-        sources.add(src.get("url"), src.get("name"))
+        sources.add(src.get("url"), src.get("name"), src.get("kind"), src.get("checked_at"))
     for src in guide.get("sources") or []:
         name = src.get("label") or src.get("name")
         sources.add(src.get("url"), name, None, src.get("verified_at"))
@@ -667,8 +689,9 @@ def _normalize_lol(root: Path, apps: dict, patch_pipeline: dict) -> dict:
         "hub": "lol",
         "hub_path": HUB_PATHS["lol"],
         "name": _hub_names(apps, "lol"),
-        "patch_version": checked.get("patch"),
-        "checked_at": checked.get("date"),
+        # 140-A: 표준 필드 checked_at·patch_version 우선(기존 date·patch 는 UI 호환으로 유지)
+        "patch_version": checked.get("patch_version") or checked.get("patch"),
+        "checked_at": checked.get("checked_at") or checked.get("date"),
         "sources": sources.items,
     }
     # 허브 #lol-data 자체에는 갱신 시각이 없고, 동반 가이드의 updated_at 2026-12-24 는
