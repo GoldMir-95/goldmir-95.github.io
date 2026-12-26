@@ -880,16 +880,12 @@ html[data-theme="light"] .nx-tag.nx-tag--npc, html[data-theme="light"] .badge.np
 .nx-check input { width: 18px; height: 18px; }
 .nx-crumb a, .nx-mega-foot a { display: inline-flex; align-items: center; min-height: 36px; font-size: 12px; }
 .nx-brand-site { font-size: 11.5px; }
-.nx-mega-head small { font-size: 11.5px; }
-.nx-mega-soon small { font-size: 11.5px; }
 .nx-tab small, .nx-seg button small { font-size: 11.5px; }
 .nx-tile p { font-size: 12.5px; line-height: 1.6; }
 .nx-kv > div, .nx-table { font-size: 12.5px; }
-.nx-table thead th { font-size: 11.5px; }
 .nx-note, .nx-dotlist li { font-size: 12.5px; line-height: 1.65; }
 .nx-lede { font-size: 13.5px; line-height: 1.65; }
 .nx-check span { font-size: 12px; }
-.nx-tag { font-size: 11.5px; }
 .nx-tab[aria-selected="true"], .nx-seg button[aria-selected="true"] {
   background: color-mix(in srgb, var(--gold, var(--accent)) 22%, transparent);
   border-color: var(--gold-line, var(--gold, var(--accent)));
@@ -898,11 +894,9 @@ html[data-theme="light"] .nx-tag.nx-tag--npc, html[data-theme="light"] .badge.np
 .nx-tab[aria-selected="true"] small, .nx-seg button[aria-selected="true"] small { color: inherit; }
 .nx-genretabs { max-width: 100%; overflow-x: auto; scrollbar-width: none;
   mask-image: linear-gradient(90deg, #000 92%, transparent); }
-html[data-theme="light"] .nx-tag--wait { color: var(--nx-warn); }
-/* 056-C 밝은 테마 대비: ok 태그는 다크용 #6ee7b7(흰 배경 1.52) → #047857(5.48, 틴트 위 5.25).
+/* 056-C 밝은 테마 대비: ok·wait 태그 색은 아래 1359~1360 한 곳에서만 정의합니다.
    태그·표 경계는 alpha .08~.14(대비 1.18~1.35)라 밝은 배경에서 안 보여 .28(1.86)로 상향
    (장식 구분선이라 비텍스트 3:1 대상은 아님 — 강제 시 alpha .47 필요). */
-html[data-theme="light"] .nx-tag--ok { color: var(--nx-ok); }
 html[data-theme="light"] .nx-tag { border-color: color-mix(in srgb, var(--text, #0f172a) 28%, transparent); }
 html[data-theme="light"] .nx-table th,
 html[data-theme="light"] .nx-table td { border-top-color: color-mix(in srgb, var(--text, #0f172a) 28%, transparent); }
@@ -1273,7 +1267,6 @@ html[data-theme="light"] .nx-linklist a:hover,
 html[data-theme="light"] .nx-mega-mine-item:hover {
   background: color-mix(in srgb, var(--text, #0f172a) 5%, transparent);
 }
-html[data-theme="light"] .nx-tag { background: var(--panel-2, #f4f6f9); }
 html[data-theme="light"] .nx-meter-bar { background: rgba(15, 23, 42, 0.1); }
 
 /* --- 2) 글 벽 줄이기: 소개·사전렌더 요약은 세 줄까지만 (DOM 그대로) ---
@@ -1948,9 +1941,6 @@ html[data-nxs-game="pokemon"] .pk-cmp-x{min-width:var(--nx-comp-touch);min-heigh
 .guide-page .guide-tools a:focus-visible{outline:var(--nx-comp-focus);outline-offset:2px}
 /* 125-B: 복사 버튼·토스트 공통 위계 */
 .code-copy-btn.is-copied{font-weight:800}
-@media (prefers-reduced-motion:reduce){
-  [data-component] *,html[data-nxs-game="silver-palace"] .e65-q{transition:none!important;animation:none!important}
-}
 
 /* 122-B 공용 컴포넌트 경계(Next.js 이관 대비): data-component 단위 + --nx-* 토큰만 사용.
    GameSwitcher / SearchBox / FilterChipGroup / CopyButton / FooterOptOutToggle */
@@ -2004,11 +1994,13 @@ html[data-nxs-game="silver-palace"] :where(button, [role="button"]),
 html[data-nxs-game="lol"] :where(button, [role="button"]),
 html[data-nxs-game="pokemon"] :where(button, [role="button"]) { touch-action: manipulation; }
 @media (prefers-reduced-motion: reduce) {
+  /* 125-B(122-B) 모션 제거와 126-B 모션 축소를 한 블록으로 통합 */
   html { scroll-behavior: auto !important; }
   html[data-nxs-game] *, [data-component] * {
     transition-duration: .01ms !important; animation-duration: .01ms !important;
     animation-iteration-count: 1 !important;
   }
+  html[data-nxs-game="silver-palace"] .e65-q { transition: none !important; animation: none !important; }
 }
 /* 128-B 게임별 전용 도구 카드 밀도·모바일 1화면 압축 */
 [data-component="ToolQuickNav"] a, [data-component="ToolRelated"] a,

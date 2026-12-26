@@ -23,6 +23,7 @@
   var VERSION = "1.1.0";
   var NS = "http://www.w3.org/2000/svg";
   var uid = 0;
+  var PORTRAIT_ID_TOKEN = "@@nxsid@@";
   var failed = 0;
   var cache = Object.create(null);
 
@@ -355,8 +356,15 @@
   function portraitSvg(o) {
     o = o || {};
     var key = [o.name, o.color, o.emblem, o.role, o.rarity, o.shape, o.variant].join("|");
-    if (cache[key]) return cache[key];
-    var id = "n" + (++uid);
+    var tpl = cache[key];
+    if (!tpl) { tpl = cache[key] = buildPortraitTpl(o); }
+    // 12-26: 같은 초상이 여러 번 그려질 때 SVG gradient id(gn1 등)가 문서 안에서 겹치던 문제.
+    //        캐시에는 id 토큰이 든 템플릿을 두고, 그릴 때마다 고유 id 로 치환한다.
+    return tpl.split(PORTRAIT_ID_TOKEN).join("n" + (++uid));
+  }
+
+  function buildPortraitTpl(o) {
+    var id = PORTRAIT_ID_TOKEN;
     var hue = hueOf(o.color, hueOf(o.role, 220));
     var h2 = (hue + 22) % 360;
     var seed = hash((o.name || "") + "|" + (o.emblem || "") + "|" + (o.role || ""));
@@ -397,7 +405,6 @@
       'paint-order="stroke" stroke="rgba(6,10,18,.72)" stroke-width="3.2">' + esc(ch) + '</text>' +
       '<rect x=".7" y=".7" width="94.6" height="94.6" rx="22" fill="none" stroke="' + ring + '" stroke-width="1.4"/>' +
       '</svg>';
-    cache[key] = svg;
     return svg;
   }
 

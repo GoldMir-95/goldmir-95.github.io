@@ -989,8 +989,12 @@ class Game:
                 warnings.append(f"{self.slug}: character {person.get('id')} — source_url 없음")
 
         for item in self.updates.get("items", []):
-            if not item.get("url"):
+            url = str(item.get("url") or "")
+            if not url:
                 warnings.append(f"{self.slug}: update {item.get('id')} — url 없음")
+            elif any(ch.isspace() or ord(ch) > 0x7E for ch in url):
+                # 130-B: RSS <link> 로 나가는 URL 에 공백·비ASCII 문자가 남으면 깨진 링크가 된다.
+                warnings.append(f"{self.slug}: update {item.get('id')} — URL 에 공백/비ASCII 문자(퍼센트 인코딩 필요)")
 
         for weapon in self.weapons.get("weapons", []):
             if not weapon.get("sample") and self.weapons_source == "weapons_sample.json":

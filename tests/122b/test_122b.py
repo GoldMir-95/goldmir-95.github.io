@@ -34,7 +34,7 @@ check("LoL 3택 모바일 3열 압축", "grid-template-columns:repeat(3,minmax(0
 check("LoL 보정 배지 위계", ".mod.neg{border-color" in lol and 'data-component="BalanceBadges"' in lol)
 check("LoL 복사 토스트 polite", 'id="toast" role="status" aria-live="polite"' in lol)
 check("TFT 4x7 미니보드", 'data-component="TftMiniBoard"' in tft and "4×7 보드" in tft and "repeat(7, minmax(0, 1fr))" in tft)
-check("TFT 시너지 태그", tft.count('data-component="SynergyTags"')>=3 and ".tchips i{padding:3px 8px" in tft)
+check("TFT 시너지 태그", tft.count('data-component="SynergyTags"')>=1 and ".tchips i{padding:3px 8px" in tft)  # 126-B 레일 제거 후 모달 특성 1곳
 check("포켓몬 4배 하이라이트", ".tt.hit4{outline:2px" in pk and 'data-component="PokemonTypeChart"' in pk)
 check("포켓몬 선물 카드", 'data-component="PokemonGiftCountdown"' in pk and "nexa-shared-data.js" in pk)
 check("포켓몬 선물 타게임 혼입 차단", "c.g!=='pokemon'" in pk)
@@ -52,7 +52,7 @@ check("푸터 Opt-Out", 'data-component="FooterOptOutToggle"' in build and "Foot
 check("Opt-Out 토큰 CSS", ".nx-footer-optout" in chrome_css and "var(--nx-touch)" in chrome_css)
 
 # 가이드
-check("가이드 목차 sticky 칩", ".guide-toc" in style and "position: sticky; top: calc(var(--nx-header-h, 64px) + 8px)" in style)
+check("가이드 목차 sticky 칩", ".guide-toc" in style and "position:sticky;top:var(--nx-header-h,64px);z-index:28" in chrome_css)
 check("가이드 요약 박스", 'data-component="GuideSummary"' in build and ".guide-summary" in style)
 check("가이드 관련 도구 간격", 'data-component="RelatedTools"' in build and ".guide-tools { margin-top: 1.6rem; }" in style)
 
