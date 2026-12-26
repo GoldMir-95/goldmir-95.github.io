@@ -11,7 +11,9 @@
 
 ## 0. 요약
 
-- 열린 Draft PR **#252~#280 = 29건**. 이 중 **7건은 중복 정리로 close**, **22건은 `--no-ff` 병합**, 그리고 **156-A(이 PR)를 마지막에 병합**한다.
+> **현황 갱신 (2026-12-26 20:58 KST)** — PR #282(`integ: PR #257~#281(23개) + 147~152-B 최신 통합`)가 `source` 에 병합·배포됨(`0d3ed756 release: [all-20261226c] PR #282 통합 배포`). 그래서 §3.2 의 22건 병합은 **#282 통합으로 이미 `source` 에 반영됐고**, 이 156-A 브랜치는 `origin/source`(`0d3ed756`)를 병합해(`d066f1b7`, 6파일 156-A 최종본 채택) 그 위에 올라간다. **남은 작업 = 이 156-A 병합 + §3.3 재생성**(#282 시점에도 `meta-deltas.json`·오버레이 번들이 갱신되지 않아 게이트 5·6 FAIL 상태 — 156-A 가 재생성 산출물을 함께 커밋함). #281·#282 원래 메모는 §9.
+
+- 열린 Draft PR **#252~#280 = 29건**(#282 병합 전 기준 분류). 이 중 **7건은 중복 정리로 close**, **22건은 `--no-ff` 병합**, 그리고 **156-A(이 PR)를 마지막에 병합**한다.
 - 최종 순서는 `#268 → #266 → #271 → #269 → #262 → #265 → #264 → #275 → #273 → #274 → #270 → #276 → #257 → #258 → #260 → #261 → #267 → #272 → #277 → #278 → #279 → #280 → 156-A` — **156-A 는 항상 마지막**이다.
 - 156-A 는 ① 통합 스택 잔여 회귀 3건(147a·149a_meta·113a)의 **환경 호환 정합화**, ② 150-A 런북 확장 열 **`K1:M1` 정정**, ③ 이 최종 병합 런북 v2, ④ `tests/156a/` 검증을 담는다.
 - **병합 후 재생성 절차가 필수다**: `python3 scripts/compute_meta_deltas.py --write` · `python3 scripts/build_overlay_bundle.py` → 두 산출물 커밋 → `python3 scripts/verify_full_release_gate.py --require-all` (미실행 시 게이트 5·6 FAIL — §3.4·§5).
@@ -273,6 +275,14 @@ cd nextjs-app && npm ci && npx tsc --noEmit && npm run build && cd ..
   - #268 없이 #274+#277 만 있으면(같은 `as_of` 라 건너뜀): `previous_available: false` · `baseline_required: true` · `new 24` — 156-A 는 **두 상태 모두**를 디스크 실측으로 검증한다(데이터는 건드리지 않음).
 - 부작용 1건: `data/lol/synergy-counter-meta.json` 의 `patch_badge`(149-A 작성 시점 스냅샷)는 `trend: new · baseline_required: true` 로 남아 재생성된 deltas(`same · false`)와 다르다 → 156-A 테스트는 두 상태를 구분해 검증하고, 배지 갱신은 다음 패치 데이터 몫으로 남긴다.
 
+### 4.3 `source` 0d3ed756(#282 통합 배포) 병합 후 156-A 실측
+
+- `origin/source` 를 156-A 브랜치에 병합(`d066f1b7`): 충돌 6파일(`tests/113a` · `tests/149a_meta` · `tests/147a` · `tests/153a` · `docs/150a-launch-runbook.md` · `tests/150a`) → **156-A 최종본 채택**.
+- #282 의 `source` 는 이미 "통합 상태"(허브 15·i18n 743·localStorage 87·supabase 6·fetch 2, `missions.json` 6키)지만 **재생성은 안 된 상태** — `compute_meta_deltas --check`·`build_overlay_bundle --check` FAIL(§3.3 으로 해소).
+- #282 통합이 `docs/113a...md` 스냅샷을 `extra_hubs 15 · localstorage 87 · merged_localstorage 87` 로 갱신해 둠 → 156-A `MIGRATION_DOC_ALLOWED` 에 `merged_localstorage_key_literals 87` 를 추가({79, 85, 87}), `expected_merged_localstorage` 도 87(마커 있을 때).
+- §3.3 재생성 후: `compute_meta_deltas --check` OK · `build_overlay_bundle --check` up to date · `tests/113a` **142 passed · 0 failed** · `pytest tests/147a/ tests/149a_meta/ tests/150a/ tests/153a/ tests/155a/ tests/156a/ -q` → **179 passed · 70 subtests** · `tests/154a` 2 failed(§6 ①).
+- 재생성 산출물(`data/generated/meta-deltas.json`·`overlay-app/api/generated/{tft,lol,silver-palace}.json`)은 156-A PR 에 포함한다.
+
 ---
 
 ## 5. 검증 순서 한눈에 보기
@@ -353,4 +363,5 @@ git revert -m 1 <merge_commit_sha>
 ## 9. 후속 확인 PR (집계 밖 · 2026-12-26 20:45~20:51 KST 신규)
 
 - **PR #281 `[156-C] 최종 UNCONDITIONAL GO 판정 게이트 (피클 #277·#279·#280 반영 7게이트 실측)`** — 브랜치 `feat/156c-unconditional-go-gate`. 이 v2 의 §3.4 `--require-all` 과 같은 7게이트를 판정하는 후속 게이트로 보인다. 병합 전 `origin/source` 와 충돌 파일(특히 `scripts/verify_full_release_gate.py`·`docs/155a-*`)·실행 결과를 다시 확인한다.
-- **PR #282 `integ: PR #257~#281(23개) + 147~152-B 최신 통합 (Draft)`** — 브랜치 `integ/latest-257-276-147-152b`. 통합 브랜치 성격이므로 **이 런북 §3.2 순서·§3.3 재생성과 다르면 §3 을 기준으로 다시 맞춘다**. 병합 전 `gh pr list`·`git merge-tree` 로 상태를 재확인하고, #281·#282 는 사용자 승인 없이 병합하지 않는다.
+- **PR #282 `integ: PR #257~#281(23개) + 147~152-B 최신 통합 (Draft)`** — 브랜치 `integ/latest-257-276-147-152b`. **→ 2026-12-26 20:58 KST `source` 에 병합·배포 완료(`0d3ed756`)**. 이제 이 런북의 §3.2 은 이력이고, 156-A 는 `origin/source` 를 병합해(`d066f1b7`) 그 위에서 검증한다(§4.3). 남은 운영 작업은 §3.3 재생성 산출물까지 포함한 156-A 병합 후 `verify_full_release_gate.py --require-all` 재확인이다.
+- 열린 잔여 PR: #252~#281(병합 내용이 #282 에 포함됨 — `gh pr close` 판단은 별도 확인), #284 `fix/site-audit-cls-onerror-hardening`.

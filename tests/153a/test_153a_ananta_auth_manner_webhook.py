@@ -5,7 +5,7 @@
 
 검증 층
   1) ANANTA i18n — data/i18n.json hub.ananta.card·desc 3언어 + 키 수 스냅샷(743) 정합
-  2) 회귀 3종 수리 — tests/149a(뮤즈 .tsx 해석·소유권 정합) · tests/113a(#275 SQL 허용 규칙 + localStorage 85 + i18n 743)
+  2) 회귀 3종 수리 — tests/149a(뮤즈 .tsx 해석·소유권 정합) · tests/113a(#275 SQL 허용 규칙 + localStorage 87 (통합: 147~152-B +2) + i18n 743)
      · tests/122a(pglast 8.9 analytics.sql 4 SelectStmt 정확 검증)
   3) auth-adapter — 151-A supabase-auth.ts verifySupabaseAccessToken 운영 기본 검증기 실배선
   4) /api/lfg/[id]/manner — lfg_manner_vote RPC · 자기 투표 400 · 중복 200 멱등 · 미인증 401 · 저장소 미설정 503
@@ -23,6 +23,7 @@ import pathlib
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -121,12 +122,12 @@ class RegressionFixTests(unittest.TestCase):
 
     def test_149a_actually_passes(self):
         proc = subprocess.run(
-            ["python3", "-m", "pytest", str(TEST_149A), "-q"],
+            [sys.executable, "-m", "pytest", str(TEST_149A), "-q"],
             cwd=str(ROOT), capture_output=True, text=True, timeout=180,
         )
         self.assertEqual(proc.returncode, 0, proc.stdout[-2500:] + proc.stderr[-1500:])
 
-    def test_113a_sql_allow_rule_and_localstorage_85_and_i18n_743(self):
+    def test_113a_sql_allow_rule_and_localstorage_87_and_i18n_743(self):
         text = read(TEST_113A)
         self.assertIn("nextjs-app/supabase/", text)
         self.assertIn("supabase/migrations/", text)
@@ -156,8 +157,8 @@ class RegressionFixTests(unittest.TestCase):
         mig = json.loads(mig_block.split("```json", 1)[1].split("```", 1)[0])
         self.assertEqual(mig["i18n_strings"], 743)
         self.assertEqual(mig["merged_i18n_strings"], 743)
-        self.assertEqual(mig["localstorage_key_literals"], 85)
-        self.assertEqual(mig["merged_localstorage_key_literals"], 85)
+        self.assertEqual(mig["localstorage_key_literals"], 87)
+        self.assertEqual(mig["merged_localstorage_key_literals"], 87)
 
     def test_122a_pglast_analytics_verified_by_statement_not_literal(self):
         text = read(TEST_122A)
@@ -174,7 +175,7 @@ class RegressionFixTests(unittest.TestCase):
 
     def test_122a_actually_passes(self):
         proc = subprocess.run(
-            ["python3", "-m", "pytest", str(TEST_122A), "-q"],
+            [sys.executable, "-m", "pytest", str(TEST_122A), "-q"],
             cwd=str(ROOT), capture_output=True, text=True, timeout=180,
         )
         self.assertEqual(proc.returncode, 0, proc.stdout[-2500:] + proc.stderr[-1500:])

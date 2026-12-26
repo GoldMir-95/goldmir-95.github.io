@@ -429,7 +429,7 @@ computed_migration = {
     "merged_i18n_strings": 743 if (("hub.ananta.card" in (i18n.get("strings") or {}))
                                    and ("hub.ananta.desc" in (i18n.get("strings") or {}))) else 741,
     "merged_search_build_id": "b3cd426ae4",
-    "merged_localstorage_key_literals": (85 if ("nexa:home-banner-dismiss:v1" in ls_keys
+    "merged_localstorage_key_literals": (87 if ("nexa:home-banner-dismiss:v1" in ls_keys
                                                  and "nexa:patch-banner:lol:" in ls_keys) else 79),
     "gap_ids": ["N%d" % i for i in range(1, 19)],
 }
@@ -448,7 +448,7 @@ _nexa132b_fetch = _nexa132b.is_file() and bool(re.search(r"\bfetch\s*\(",
                                                           _nexa132b.read_text(encoding="utf-8", errors="ignore")))
 expected_extra_hubs = 14 + (1 if (ROOT / "site/extra/ananta").is_dir() else 0)
 expected_i18n_strings = 743 if _ananta_i18n_both else 741
-expected_merged_localstorage = 85 if (_has_banner_dismiss and _has_lol_patch_banner) else 79
+expected_merged_localstorage = 87 if (_has_banner_dismiss and _has_lol_patch_banner) else 79
 expected_localstorage = 85 + (1 if _has_banner_dismiss else 0) + (1 if _has_lol_patch_banner else 0)
 expected_fetch = 1 + (1 if _nexa132b_fetch else 0)
 
@@ -498,7 +498,7 @@ if DIST.exists() and (DIST / "assets/data/search.json").exists():
         "extra_hubs": {14, 15},
         "localstorage_key_literals": {79, 85, 87},
         "merged_i18n_strings": {741, 743},
-        "merged_localstorage_key_literals": {79, 85},
+        "merged_localstorage_key_literals": {79, 85, 87},
     }
     _mig = dict(MIGRATION or {}); _comp = dict(computed_migration)
     _mig.pop("search_build_id", None); _comp.pop("search_build_id", None)
