@@ -255,8 +255,18 @@ check("허브: 필수 6필드 필터",
 SQL_SNAP = json_block(DOC_TEXT, "<!-- 113A-SQL -->")
 check("문서 <!-- 113A-SQL --> JSON 파싱", isinstance(SQL_SNAP, dict))
 sql_files = sorted(str(p.relative_to(ROOT)) for p in ROOT.rglob("*.sql"))
-check("repo: *.sql 파일 3개(116-A 제안 DDL + 122-A 5종 리포트 — supabase/schema.sql·analytics.sql·analytics_reports_5.sql)",
-      sql_files == ["supabase/analytics.sql", "supabase/analytics_reports_5.sql", "supabase/schema.sql"], "files=%s" % sql_files)
+# 151-A: nextjs-app/supabase/analytics_daily_ops.sql · nextjs-app/supabase/migrations/005_gamer_identity_cards.sql 추가.
+# 149-A/144-A/152-A 등 병렬 PR 이 nextjs-app/supabase/ · supabase/migrations/ 아래에 추가하는 SQL 은 허용한다.
+core_sql = [f for f in sql_files if f in ("supabase/analytics.sql", "supabase/analytics_reports_5.sql", "supabase/schema.sql")]
+extra_sql = [f for f in sql_files if f not in core_sql]
+extra_sql_allowed = (
+    all(f.startswith("nextjs-app/supabase/") or f.startswith("supabase/migrations/") for f in extra_sql)
+    and "nextjs-app/supabase/analytics_daily_ops.sql" in extra_sql
+    and "nextjs-app/supabase/migrations/005_gamer_identity_cards.sql" in extra_sql
+)
+check("repo: *.sql — 116-A/122-A 정본 3개 유지 + nextjs-app/supabase/·supabase/migrations/ 신규 SQL 허용(151-A analytics_daily_ops·005 포함)",
+      core_sql == ["supabase/analytics.sql", "supabase/analytics_reports_5.sql", "supabase/schema.sql"]
+      and extra_sql_allowed, "files=%s" % sql_files)
 supa_refs = 0
 for rel in ("scripts", "site", "data"):
     for p in (ROOT / rel).rglob("*"):
