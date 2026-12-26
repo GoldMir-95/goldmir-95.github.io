@@ -1,0 +1,273 @@
+{
+  "schema_version": "1.0.0",
+  "kind": "nexa-home-alerts-banner",
+  "status": "generated",
+  "generated_by": "scripts/build_alert_banners.py",
+  "generated_at": "2026-12-26T15:00:00+09:00",
+  "as_of": "2026-12-26T15:00:00+09:00",
+  "timezone": "Asia/Seoul",
+  "daily_reset": {
+    "timezone": "Asia/Seoul",
+    "reset_time": "05:00 KST",
+    "reset_hour": 5,
+    "service_date": "2026-12-26",
+    "service_window": {
+      "start": "2026-12-26T05:00:00+09:00",
+      "end": "2026-12-27T05:00:00+09:00"
+    },
+    "next_reset_at": "2026-12-27T05:00:00+09:00",
+    "as_of_before_reset": false
+  },
+  "windows": {
+    "coupon_expiring_max_dday": 7,
+    "upcoming_patch_max_dday": 30,
+    "recent_update_hours": 72,
+    "daily_reset_hour_kst": 5
+  },
+  "sources": {
+    "coupons": {
+      "path": "site/static/js/nexa-shared-data.js",
+      "verified_at": "2026-12-21 16:00 KST",
+      "verified_date": "2026-12-21",
+      "active": 40,
+      "expired_bucket": 37,
+      "sha256": "c02c8470eeed093ab33b7d2ad438fb23f30edafa76d65ecab7bbe186afb56edf"
+    },
+    "patch_pipeline": {
+      "path": "data/patch-pipeline.json",
+      "updated_at": "2026-12-26",
+      "sha256": "f1c65fa4daaee3ce7ac6b2a244875467ecb074b2b98475845cf3aa0885536d9c"
+    },
+    "apps": {
+      "path": "data/apps.json",
+      "updated_at": "2026-12-26",
+      "sha256": "172bc20ed817336df918318c6c66a01f655da07ce1ecfa96128232eb1911f1ee"
+    }
+  },
+  "summary": {
+    "banner_count": 6,
+    "coupons_expiring": 1,
+    "coupons_unverified_expiring": 1,
+    "coupons_expiring_today_d0": 0,
+    "coupons_expired": 0,
+    "coupons_unknown_expiry_active": 36,
+    "coupons_expired_bucket": 37,
+    "coupons_active_total": 40,
+    "patch_upcoming": 2,
+    "patch_overdue": 0,
+    "updates_recent": 2,
+    "games_with_expiring_coupon": [
+      "genshin",
+      "pokemon"
+    ],
+    "games_with_upcoming_patch": [
+      "lol",
+      "tft"
+    ],
+    "games_updated_recently": [
+      "tft",
+      "wuwa"
+    ]
+  },
+  "banners": [
+    {
+      "id": "coupon-expiring:genshin:PJ2KEBRAYSRM",
+      "type": "coupon_expiring",
+      "priority": 2,
+      "badge": "D-3",
+      "dday": 3,
+      "title": "원신 PJ2KEBRAYSRM 만료 임박",
+      "subtitle": "원석 60 · 모험가의 경험 5 · 2026-12-29 만료 예정 · 시각 미공지",
+      "game": "genshin",
+      "game_hub": "genshin",
+      "href": "/codes/",
+      "flags": []
+    },
+    {
+      "id": "patch-upcoming:lol:2027-01-07",
+      "type": "patch_upcoming",
+      "priority": 3,
+      "badge": "D-12",
+      "dday": 12,
+      "title": "LoL 증바람 27.1 패치 예정",
+      "subtitle": "2027-01-07 KST · 현재 26.24",
+      "game": "lol",
+      "game_hub": "lol",
+      "href": "/lol/",
+      "flags": []
+    },
+    {
+      "id": "patch-upcoming:tft:2027-01-07",
+      "type": "patch_upcoming",
+      "priority": 3,
+      "badge": "D-12",
+      "dday": 12,
+      "title": "TFT 19.3 패치 예정",
+      "subtitle": "2027-01-07 KST · 현재 19.2",
+      "game": "tft",
+      "game_hub": "tft",
+      "href": "/tft/",
+      "flags": []
+    },
+    {
+      "id": "update-recent:tft:2026-12-26",
+      "type": "update_recent",
+      "priority": 4,
+      "badge": "NEW",
+      "dday": null,
+      "title": "TFT 최신 업데이트",
+      "subtitle": "2026-12-26 기준 · 19.2",
+      "game": "tft",
+      "game_hub": "tft",
+      "href": "/tft/",
+      "flags": []
+    },
+    {
+      "id": "update-recent:wuwa:2026-12-24",
+      "type": "update_recent",
+      "priority": 4,
+      "badge": "NEW",
+      "dday": null,
+      "title": "명조 최신 업데이트",
+      "subtitle": "2026-12-24 기준",
+      "game": "wuwa",
+      "game_hub": "wuwa",
+      "href": "/wuwa/",
+      "flags": []
+    },
+    {
+      "id": "coupon-unverified:pokemon:10M1NTRNR",
+      "type": "coupon_unverified",
+      "priority": 5,
+      "badge": "D-5",
+      "dday": 5,
+      "title": "포켓몬 챔피언스 10M1NTRNR 만료 임박 (미검증)",
+      "subtitle": "퀵 쿠폰 100장 · 2026-12-31 만료 예정 · 시각 미공지",
+      "game": "pokemon",
+      "game_hub": "pokemon",
+      "href": "/codes/",
+      "flags": [
+        "unverified"
+      ]
+    }
+  ],
+  "sections": {
+    "coupons_expiring": [
+      {
+        "code": "PJ2KEBRAYSRM",
+        "game": "genshin",
+        "game_label": "원신",
+        "game_hub": "genshin",
+        "reward": "원석 60 · 모험가의 경험 5",
+        "expires": "2026-12-29",
+        "expires_kind": "date",
+        "date_label": "2026-12-29",
+        "dday": 3,
+        "expiry_label": "2026-12-29 만료 예정 · 시각 미공지",
+        "urgency": "soon",
+        "state": "official_active",
+        "source_status": "official",
+        "verify": false,
+        "unverified": false,
+        "flags": [],
+        "src": "https://genshin.hoyoverse.com/ko/gift?code=PJ2KEBRAYSRM",
+        "note": "10-23 공식 게시(추적기 기록) · 만료 12-29로 적은 추적기 다수, 12-30 표기도 있어 하루 차이(시각 미공지) · 공식 만료 공지 없음 · 전 서버(중국 제외) · 12-23 확인(추적기·위키 활성)",
+        "href": "/codes/"
+      }
+    ],
+    "coupons_unverified_expiring": [
+      {
+        "code": "10M1NTRNR",
+        "game": "pokemon",
+        "game_label": "포켓몬 챔피언스",
+        "game_hub": "pokemon",
+        "reward": "퀵 쿠폰 100장",
+        "expires": "2026-12-31",
+        "expires_kind": "date",
+        "date_label": "2026-12-31",
+        "dday": 5,
+        "expiry_label": "2026-12-31 만료 예정 · 시각 미공지",
+        "urgency": "soon",
+        "state": "unverified",
+        "source_status": "reported",
+        "verify": false,
+        "unverified": true,
+        "flags": [
+          "unverified"
+        ],
+        "src": "https://www.serebii.net/pokemonchampions/serialcode.shtml",
+        "note": "Serebii(THE POKÉMON COMPANY 공용 시리얼 코드·인도 Blinkit 제휴·2026-09-09~12-31)·PokéBase·GameRant·GamesRadar+·Nintendo Life·Game8·ChampDex 등 확인(일부 표기 12-30) · 100 퀵 쿠폰·전 지역 공용·계정당 1회·보상은 메일 박스로 · Blinkit(인도) 제휴 배포 포장에 인쇄된 코드로 알려짐 · 공식 홈페이지·공지 원문 확인 불가(공식 사이트 소식 목록에 없음) · 12-24 확인(2026-12-24 기준·공식 웹 출처 미확인 → 제보로 분류)",
+        "href": "/codes/"
+      }
+    ],
+    "coupons_expired": [],
+    "coupons_unknown_expiry_active": 36,
+    "patch_upcoming": [
+      {
+        "game": "lol",
+        "label": "LoL 증바람",
+        "hub": "lol",
+        "version": "26.24",
+        "next_patch": "27.1",
+        "next_patch_at": "2027-01-07",
+        "dday": 12,
+        "note": "Riot 2027 패치 일정: 27.1 = 2027-01-06(PT) → KST 2027-01-07 적용 예상. 27.1 ARAM: Mayhem 업데이트는 예고만 있고 패치 노트는 미공개.",
+        "source_url": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-24-notes/",
+        "checked_at": "2026-12-15",
+        "overdue": false,
+        "href": "/lol/"
+      },
+      {
+        "game": "tft",
+        "label": "TFT",
+        "hub": "tft",
+        "version": "19.2",
+        "next_patch": "19.3",
+        "next_patch_at": "2027-01-07",
+        "dday": 12,
+        "note": "Riot 19.2 패치 노트: 12-18 미드패치(19.2b) 이후 다음 패치는 2027-01-06(PT) → KST 2027-01-07. 캘린더 t-next 는 PT 기준 2027-01-06 으로 임시 표기(한국 적용일 공식 미공지).",
+        "source_url": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/",
+        "checked_at": "2026-12-26",
+        "overdue": false,
+        "href": "/tft/"
+      }
+    ],
+    "patch_overdue": [],
+    "updates_recent": [
+      {
+        "game": "tft",
+        "label": "TFT",
+        "updated": "2026-12-26",
+        "age_hours": 15.0,
+        "sources": [
+          "apps.json",
+          "patch-pipeline.json"
+        ],
+        "patch_current": "19.2",
+        "checked_at": "2026-12-26",
+        "href": "/tft/",
+        "flags": []
+      },
+      {
+        "game": "wuwa",
+        "label": "명조",
+        "updated": "2026-12-24",
+        "age_hours": 63.0,
+        "sources": [
+          "apps.json"
+        ],
+        "patch_current": null,
+        "checked_at": null,
+        "href": "/wuwa/",
+        "flags": []
+      }
+    ]
+  },
+  "guardrails": {
+    "writes_source_data": false,
+    "fabricates_expiry": false,
+    "unverified_separated": true,
+    "missing_expiry_excluded": true,
+    "requires_ui_wiring": "135-B UI / 별도 PR"
+  }
+}
