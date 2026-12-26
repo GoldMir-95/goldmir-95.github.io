@@ -884,7 +884,7 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
         <p class="nx-note" style="margin-top:8px">
           리딤 코드는 <b>공식 확인 · 사용 성공 제보 · 미검증 · 만료 확인 중 · 만료</b> 다섯 상태로 나눠 표시합니다.
           <b>미사용 코드 개수(기본 집계)에는 공식 공지에서 확인했고 기한 내인 ‘공식 확인’ 코드 중 아직 사용 완료로 체크하지 않은 것만</b> 셉니다.
-          사용 성공 제보는 별도 분류로 보여 주고, 미검증·만료 확인 중 코드는 기본 집계에서 제외하되 참고용으로 목록에 함께 표시합니다.
+          사용 성공 제보는 별도 분류로 보여 주고, 미검증·만료 확인 중 코드는 기본 집계에서 제외하고 목록 하단에 접어 표시합니다.
           <span id="state-counts">상태별 개수를 계산하는 중…</span>
           공식 확인 코드라도 서버·계정·선착순·기간 등 사용 조건에 따라 실제 교환이 불가능할 수 있으므로, 입력 결과는 게임 안에서 확인해 주세요.
           코드는 계정(캐릭터)당 1회만 쓸 수 있고, 만료일이 적히지 않은 코드도 예고 없이 닫힐 수 있습니다.
@@ -1827,7 +1827,15 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
     var scoped = searched.filter(matchesGame);
     var list = scoped.filter(matchesUnused).slice().sort(function (a, b) { return sortActive(a, b, t); });
     var box = document.getElementById("co-list");
-    box.innerHTML = list.map(function (c) { return codeRow(c, false, t); }).join("");
+    /* 135-B: 미검증·만료 확인 중은 기본 접힘(검색 중에는 펼쳐 결과 노출), 만료는 만료 탭 details 기존 */
+    var mainRows = list.filter(function (c) { var st = codeState(c, t); return st !== "unverified" && st !== "verifying_expiry"; });
+    var foldRows = list.filter(function (c) { var st = codeState(c, t); return st === "unverified" || st === "verifying_expiry"; });
+    box.innerHTML = mainRows.map(function (c) { return codeRow(c, false, t); }).join("")
+      + (foldRows.length
+        ? '<li class="co-fold"><details class="dead-group co-unverified-fold" data-component="UnverifiedCodesFold"' + (state.q ? ' open' : '') + '>'
+          + '<summary>미검증 · 만료 확인 중 <small>' + foldRows.length + '개 · 공식 확인 전이라 접어 두었습니다</small></summary>'
+          + '<ul class="co-list">' + foldRows.map(function (c) { return codeRow(c, false, t); }).join("") + '</ul></details></li>'
+        : "");
     emptyCodes.hidden = list.length > 0;
     if (list.length === 0) {
       var emptyMsg = state.favsOnly && !favGameCount()
