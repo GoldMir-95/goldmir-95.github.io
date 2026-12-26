@@ -426,6 +426,7 @@ from terms where char_length(term_key) = 1;
 | localStorage 키 문자열 | **78** (코드 리터럴, 별칭·접두사 포함) | 092 문서 표현 "약 60종" |
 
 - **#196 결합 트리 기준 차이**: `i18n` 739키(+8) · `search.json` `build_id` `b3cd426ae4` · localStorage 리터럴 79(`nexa:recent-tools:v1` 추가) · 그 밖 HTML 162·색인 399·허브 14·도구 15·codes 4·feed 1·sitemap 155 동일.
+- **148-A 스냅샷 동기화(12-26)**: 12-26 릴리스 `site/static/js/nexa-132b.js`(132-B)가 localStorage 리터럴 6종(`nexa:resume:v1`·`nexa:report-draft:v1`·`nexa:tft:share-fmt:v1`·`nexa:silver:roadmap:v1`·`nexa:pokemon:auto-calc:v1`·`nexa:patch-banner:`)을 추가해 실측 **79 → 85**. 구형 스냅샷을 아래 `113A-MIGRATION` JSON 과 테스트 리터럴에만 반영했다(코드 수정 없음).
 - 네트워크 요청: `search.js` 검색 색인 `fetch` 1개(같은 출처) 외 앱 JS 네트워크 코드 없음. 외부 스크립트는 AdSense(운영 호스트 가드) + GA4(기본 OFF, 동의 시).
 
 ### 8.2 경로 매핑 (현행 정적 → Next.js)
@@ -673,10 +674,10 @@ from terms where char_length(term_key) = 1;
   "sitemap_urls": 155,
   "sitemap_hreflang": 556,
   "feed_items": 20,
-  "localstorage_key_literals": 79,
+  "localstorage_key_literals": 85,
   "merged_i18n_strings": 741,
   "merged_search_build_id": "b3cd426ae4",
-  "merged_localstorage_key_literals": 79,
+  "merged_localstorage_key_literals": 85,
   "gap_ids": ["N1", "N2", "N3", "N4", "N5", "N6", "N7", "N8", "N9", "N10", "N11", "N12", "N13", "N14", "N15", "N16", "N17", "N18"]
 }
 ```
