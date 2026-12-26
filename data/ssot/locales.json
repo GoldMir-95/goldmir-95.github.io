@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0.0",
+  "default_language": "en",
+  "items": [
+    {
+      "code": "ko",
+      "url_slug": "ko",
+      "hreflang": "ko",
+      "og_locale": "ko_KR",
+      "fallback": "ko",
+      "is_default": false
+    },
+    {
+      "code": "en",
+      "url_slug": "en",
+      "hreflang": "en",
+      "og_locale": "en_US",
+      "fallback": "ko",
+      "is_default": true
+    },
+    {
+      "code": "zh-Hant",
+      "url_slug": "zh-hant",
+      "hreflang": "zh-Hant",
+      "og_locale": "zh_TW",
+      "fallback": "ko",
+      "is_default": false
+    }
+  ]
+}

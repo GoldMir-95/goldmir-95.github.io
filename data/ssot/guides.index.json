@@ -1,0 +1,1526 @@
+{
+  "schema_version": "1.0.0",
+  "updated_at": "2026-12-22",
+  "items": [
+    {
+      "slug": "ananta-beginner-guide",
+      "game_id": "ananta",
+      "category": "guide",
+      "title": {
+        "ko": "아난타(ANANTA) 초보자 가이드 — 시작 전에 알아 둘 것",
+        "en": "ANANTA beginner guide: what to know before you start",
+        "zh-Hant": "《無限大》新手指南：開始前該知道的事"
+      },
+      "available_locales": [
+        "ko",
+        "en",
+        "zh-Hant"
+      ],
+      "canonical_locale": "en",
+      "updated_at": "2026-12-15",
+      "sources": [
+        {
+          "label": "anantagame.com — 공식 사이트",
+          "url": "https://www.anantagame.com/",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "PR TIMES 2026-08-26 — 2027-01-15 발표",
+          "url": "https://prtimes.jp/main/html/rd/p/000000668.000071247.html",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "Steam — app 4814120",
+          "url": "https://store.steampowered.com/app/4814120/",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "NetEase Q3 2026 실적 — 일정 재확인",
+          "url": "https://quartr.com/events/netease-inc-9999-q3-2026_3gmsRewd",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "Gamers Together 2026-11-09 — 과금 구조 보도",
+          "url": "https://gamerstogether.cz/en/ananta-characters/",
+          "verified_at": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "slug": "ananta-characters-explained",
+      "game_id": "ananta",
+      "category": "guide",
+      "title": {
+        "ko": "아난타 캐릭터 읽는 법 — 공식 6명, 보도 8명, NPC 2명",
+        "en": "Reading the ANANTA roster: six official profiles, eight reported names, two NPCs",
+        "zh-Hant": "讀懂《無限大》角色：官方 6 人、媒體報導 8 人、NPC 2 人"
+      },
+      "available_locales": [
+        "ko",
+        "en",
+        "zh-Hant"
+      ],
+      "canonical_locale": "en",
+      "updated_at": "2026-12-15",
+      "sources": [
+        {
+          "label": "anantagame.com — 캐릭터 탭",
+          "url": "https://www.anantagame.com/",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "PR TIMES 2026-08-26 — 캐릭터·도시 공개",
+          "url": "https://prtimes.jp/main/html/rd/p/000000668.000071247.html",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "Gamers Together 2026-11-09 — 캐릭터 정리",
+          "url": "https://gamerstogether.cz/en/ananta-characters/",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "Wikipedia — ANANTA",
+          "url": "https://en.wikipedia.org/wiki/ANANTA",
+          "verified_at": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "slug": "ananta-combat-damage-basics",
+      "game_id": "ananta",
+      "category": "guide",
+      "title": {
+        "ko": "아난타 전투 수치 기초 — DPS·TTK·방어력, 그리고 계산기 쓰는 법",
+        "en": "ANANTA combat maths: DPS, TTK, defense — and how to use the calculator",
+        "zh-Hant": "《無限大》戰鬥數值基礎：DPS、TTK、防禦力與計算器用法"
+      },
+      "available_locales": [
+        "ko",
+        "en",
+        "zh-Hant"
+      ],
+      "canonical_locale": "en",
+      "updated_at": "2026-12-15",
+      "sources": [
+        {
+          "label": "NEXA 계산기 — 계산식 페이지",
+          "url": "https://goldmir-95.github.io/Partner/ko/ananta/tools/calculator/",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "anantagame.com — 공식 사이트",
+          "url": "https://www.anantagame.com/",
+          "verified_at": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "slug": "ananta-nova-city-map-guide",
+      "game_id": "ananta",
+      "category": "guide",
+      "title": {
+        "ko": "아난타의 무대 — 노바시티와 총샤오, 확인된 구역만",
+        "en": "ANANTA's world: Nova City and Chongxiao, only what is confirmed",
+        "zh-Hant": "《無限大》的舞台：Nova City 與重霄，只列已確認區域"
+      },
+      "available_locales": [
+        "ko",
+        "en",
+        "zh-Hant"
+      ],
+      "canonical_locale": "en",
+      "updated_at": "2026-12-15",
+      "sources": [
+        {
+          "label": "PR TIMES 2026-08-26 — 총샤오 최초 공개",
+          "url": "https://prtimes.jp/main/html/rd/p/000000668.000071247.html",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "anantagame.com — 공식 사이트",
+          "url": "https://www.anantagame.com/",
+          "verified_at": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "slug": "ananta-preregistration-guide",
+      "game_id": "ananta",
+      "category": "guide",
+      "title": {
+        "ko": "아난타 사전예약 현황과 출시 전 준비",
+        "en": "ANANTA pre-registration: where the numbers stand, and how to prepare",
+        "zh-Hant": "《無限大》事前登錄現況與上市前準備"
+      },
+      "available_locales": [
+        "ko",
+        "en",
+        "zh-Hant"
+      ],
+      "canonical_locale": "en",
+      "updated_at": "2026-12-15",
+      "sources": [
+        {
+          "label": "공식 사전예약 카운터",
+          "url": "https://ananta.evergamer.com/",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "PR TIMES 2026-08-26 — 1,700만·110개국",
+          "url": "https://prtimes.jp/main/html/rd/p/000000668.000071247.html",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "NetEase Q3 2026 실적",
+          "url": "https://quartr.com/events/netease-inc-9999-q3-2026_3gmsRewd",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "PocketGamer.biz — 사전예약 1,700만 돌파 시점 보도",
+          "url": "https://www.pocketgamer.biz/ananta-sets-january-2027-launch-date-as-pre-registration-passes-17m/",
+          "verified_at": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "slug": "gta-6-release-map-characters-guide",
+      "game_id": "gta-6",
+      "category": "guide",
+      "title": {
+        "ko": "GTA 6 출시일·플랫폼·바이스시티 지도·주인공 총정리 (2026년 11월 19일 출시)",
+        "en": "GTA 6: Release Date, Platforms, Vice City Map and Characters (Out November 19, 2026)",
+        "zh-Hant": "《GTA 6》發售日、平台、罪惡城地圖與角色總整理（2026 年 11 月 19 日發售）"
+      },
+      "available_locales": [
+        "ko",
+        "en",
+        "zh-Hant"
+      ],
+      "canonical_locale": "en",
+      "updated_at": "2026-12-15",
+      "sources": [
+        {
+          "label": "록스타 게임즈 — Grand Theft Auto VI 공식 페이지",
+          "url": "https://www.rockstargames.com/VI",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "록스타 게임즈 — Grand Theft Auto VI: Out Now (2026-11-19)",
+          "url": "https://www.rockstargames.com/VI/out-now",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "테이크투 인터랙티브 — 출시 보도자료 (2026-11-19)",
+          "url": "https://www.take2games.com/ir/news/grand-theft-auto-vi-now-available",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "테이크투 인터랙티브 — 예약 판매 보도자료 (2026-06-24)",
+          "url": "https://www.take2games.com/ir/news/rockstar-games-announces-pre-orders-grand-theft-auto-vi",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "플레이스테이션 — Grand Theft Auto VI 게임 페이지",
+          "url": "https://www.playstation.com/en-us/games/grand-theft-auto-vi/",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "엑스박스 — Grand Theft Auto VI 게임 페이지",
+          "url": "https://www.xbox.com/en-US/games/grand-theft-auto-vi",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "록스타 게임즈 — GTA 6 인물 소개 (제이슨·루시아·주변 인물)",
+          "url": "https://www.rockstargames.com/VI/vice-city",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "영문 위키백과 — Grand Theft Auto VI (2026-12-10 갱신)",
+          "url": "https://en.wikipedia.org/wiki/Grand_Theft_Auto_VI",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "코타쿠 — GTA 6 온라인 모드 보도 (2026-12-09, 익명 소식통)",
+          "url": "https://kotaku.com/sources-grand-theft-auto-6s-multiplayer-mode-might-not-arrive-until-summer-2027-or-later-2001006683",
+          "verified_at": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "slug": "new-releases-2027",
+      "game_id": null,
+      "category": "guide",
+      "title": {
+        "ko": "2027년 신작 셋 비교 — 아난타 · 팰월드 모바일 · PUBG: DED.NET",
+        "en": "Three 2027 releases compared: ANANTA, Palworld Mobile and PUBG: DED.NET",
+        "zh-Hant": "2027 年三款新作比較：《無限大》、《幻獸帕魯 Mobile》、《PUBG: DED.NET》"
+      },
+      "available_locales": [
+        "ko",
+        "en",
+        "zh-Hant"
+      ],
+      "canonical_locale": "en",
+      "updated_at": "2026-12-15",
+      "sources": [
+        {
+          "label": "PR TIMES 2026-08-26 — 아난타 일정",
+          "url": "https://prtimes.jp/main/html/rd/p/000000668.000071247.html",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "ded.net — 공식 사이트",
+          "url": "https://ded.net/en",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "VGTimes 2026-08-25 — DED.NET 공개·CBT",
+          "url": "https://vgtimes.com/gaming-news/165390-multiplayer-shooter-pubg-dednet-officially-announced.html",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "IGN India 2026-11-11 — 2027 일정",
+          "url": "https://in.ign.com/ign-misc/276687/krafton-shares-updates-on-subnautica-2-and-pubg-dednet",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "GameMeca 2026-11-10 — 크래프톤 실적·반응",
+          "url": "https://www.gamemeca.com/en/view.php?gid=1783260",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "palworldm.com — 공식 사이트",
+          "url": "https://palworldm.com/ko",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "This Is Game SEA 2026-12-01 — 팰월드 모바일 CBT 보도",
+          "url": "https://thisisgamesea.com/game/palworld-mobile-plans-closed-beta-by-december-2026-full-launch-expected-in-2027/",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "PocketGamer.biz — 팰월드 온라인과의 구분",
+          "url": "https://www.pocketgamer.biz/palworld-online-opens-for-pre-registration-in-south-korea/",
+          "verified_at": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "slug": "silver-palace-beginner-progression-guide",
+      "game_id": null,
+      "category": "guide",
+      "title": {
+        "ko": "실버 팰리스 초반 육성 루트 — 활력 240 쓰는 순서와 재화 아끼는 법 (1.0)",
+        "en": "Silver Palace early progression: what to do first and where your 240 Vitality should go",
+        "zh-Hant": "《白銀之城》前期養成路線 — 240 活力該先花在哪裡"
+      },
+      "available_locales": [
+        "ko",
+        "en",
+        "zh-Hant"
+      ],
+      "canonical_locale": "en",
+      "updated_at": "2026-12-16",
+      "sources": [
+        {
+          "label": "실버 팰리스 공식 사이트 (한국어)",
+          "url": "https://silverpalace.elementagames.com/ko-kr/",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "공식 정식 출시 FAQ (2026-12-11)",
+          "url": "https://silverpalace.elementagames.com/ko-kr/newsDetail?id=246",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "Prydwen.gg 초보자 가이드 (2026-12-11 갱신)",
+          "url": "https://www.prydwen.gg/silver-palace/guides/beginner-guide",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "Prydwen.gg 팁 & 트릭 — 활력·파밍 우선순위",
+          "url": "https://www.prydwen.gg/silver-palace/guides/tips-tricks",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "Game8 실버 팰리스 초보자 가이드 (2026-12-15 갱신)",
+          "url": "https://game8.co/games/Silver-Palace/archives/648851",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "Game8 일일 과제 가이드 — 도시 순찰 스텝",
+          "url": "https://game8.co/games/Silver-Palace/archives/649906",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "SilverPalace.life 단계 계획 8단계 보상표",
+          "url": "https://silverpalace.life/database/phase-plan/",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "실버 팰리스 1.0 초보자 가이드 (데이터마인 정리)",
+          "url": "https://silverpalacewikivietnam.com/en/guides/beginner-guide",
+          "verified_at": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "slug": "silver-palace-boss-combat-guide",
+      "game_id": null,
+      "category": "guide",
+      "title": {
+        "ko": "실버 팰리스 보스 공략 — 보스별 내성·테너시티와 스턴·처형 타이밍 (1.0)",
+        "en": "Silver Palace boss guide: per-boss resistance, Tenacity and the stun-to-Execution timing (1.0)",
+        "zh-Hant": "《白銀之城》首領攻略 — 各首領抗性、韌性與暈眩、處刑時機（1.0）"
+      },
+      "available_locales": [
+        "ko",
+        "en",
+        "zh-Hant"
+      ],
+      "canonical_locale": "en",
+      "updated_at": "2026-12-16",
+      "sources": [
+        {
+          "label": "엘리멘타 「탐정 실전 매뉴얼 I」 (2026-12-11) — 스턴·취약·처형 공식 정의",
+          "url": "https://silverpalace.elementagames.com/ko-kr/newsDetail?id=220",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "엘리멘타 「탐정 실전 매뉴얼 II」 (2026-12-12) — 노랑·빨강·파랑 신호",
+          "url": "https://silverpalace.elementagames.com/ko-kr/newsDetail?id=236",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "실버 팰리스 공식 사이트 (한국어)",
+          "url": "https://silverpalace.elementagames.com/ko-kr/",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "Prydwen.gg 게임 모드 가이드 — 사건 회고 구조",
+          "url": "https://www.prydwen.gg/silver-palace/guides/game-modes-guide",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "Game8 일일·주간 과제 가이드 — 사건 회고 주 3회·활력 60",
+          "url": "https://game8.co/games/Silver-Palace/archives/649906",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "Tooltip.gg 게이트·보상 정리 — 사건 회고 두 보스와 재료",
+          "url": "https://tooltip.gg/silver-palace/gauntlets/",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "Silver Palace Wiki 보스 가이드 — 게이지·내성 데이터마인",
+          "url": "https://silverpalacegame.wiki/guides/boss-guide-silver-palace/",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "Silver Palace Codex 보스 가이드 — 텔레그래프와 전투 형태",
+          "url": "https://silverpalaces.wiki/guides/silver-palace-bosses",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "Silver Palace Codex 스턴·처형 가이드",
+          "url": "https://silverpalaces.wiki/guides/silver-palace-stun-execution-guide",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "GachaDex 보스 가이드 — 보스별 페이즈·내성 대응표",
+          "url": "https://www.gachadex.gg/silver-palace/guides/boss-guide/",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "SilverPalaceTools 보스 가이드 (2026-12-12)",
+          "url": "https://silverpalacetools.com/boss-guide",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "Silver Palace Meta 사고 실험 가이드 — 방·별·브레인스톰",
+          "url": "https://www.silverpalacemeta.com/guides/thought-experiment",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "SilverPalace.life 적 DB — 게이트 보스 4종 난이도·등장처 (2026-12-15 갱신)",
+          "url": "https://silverpalace.life/database/gauntlets/",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "Silver Palace Meta 적 DB — 구리 손가락 내성 (2026-12-14 확인)",
+          "url": "https://www.silverpalacemeta.com/enemies/arms-smuggler-copper-finger",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "Silver Palace Meta 적 DB — 장검 전문가·아비우스·테일브레이크 내성 (2026-12-14 확인)",
+          "url": "https://www.silverpalacemeta.com/enemies/longblade-specialist",
+          "verified_at": "2026-12-16"
+        }
+      ]
+    },
+    {
+      "slug": "silver-palace-boss-gate-guide",
+      "game_id": null,
+      "category": "guide",
+      "title": {
+        "ko": "실버 팰리스 보스 12종 패턴·약점 속성 & 게이트 8종 클리어 공략 (1.0)",
+        "en": "Silver Palace bosses and gauntlets — all 12 boss patterns, resistances and all 8 gauntlet clears (1.0)",
+        "zh-Hant": "《白銀之城》12 名首領的招式與抗性、8 個關卡通關攻略（1.0）"
+      },
+      "available_locales": [
+        "ko",
+        "en",
+        "zh-Hant"
+      ],
+      "canonical_locale": "en",
+      "updated_at": "2026-12-16",
+      "sources": [
+        {
+          "label": "엘리멘타 「탐정 실전 매뉴얼 I」 (2026-12-11) — 스턴·취약·처형 공식 정의",
+          "url": "https://silverpalace.elementagames.com/ko-kr/newsDetail?id=220",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "엘리멘타 「탐정 실전 매뉴얼 II」 (2026-12-12) — 노랑·빨강·파랑 신호",
+          "url": "https://silverpalace.elementagames.com/ko-kr/newsDetail?id=236",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "실버 팰리스 공식 사이트 (한국어)",
+          "url": "https://silverpalace.elementagames.com/ko-kr/",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "Tooltip.gg 게이트 목록 (2026-12-14 확인) — 임플리먼트 정비 8종",
+          "url": "https://tooltip.gg/silver-palace/gauntlets/",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "Tooltip.gg 게이트·보상 정리 — 사건 회고 두 보스와 재료",
+          "url": "https://tooltip.gg/silver-palace/gauntlets/",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "Prydwen.gg Implements 가이드 (2026-12-08) — 슬롯별 주능력치·강화",
+          "url": "https://www.prydwen.gg/silver-palace/guides/implements-guide",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "Prydwen.gg 게임 모드 가이드 — 사건 회고 구조",
+          "url": "https://www.prydwen.gg/silver-palace/guides/game-modes-guide",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "Game8 전체 임플리먼트 목록 (2026-12-15 갱신) — 세트 효과·게이트",
+          "url": "https://game8.co/games/Silver-Palace/archives/651064",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "Game8 일일·주간 과제 가이드 — 사건 회고 주 3회·활력 60",
+          "url": "https://game8.co/games/Silver-Palace/archives/649906",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "Silver Palace Wiki 보스 가이드 — 게이지·내성 데이터마인",
+          "url": "https://silverpalacegame.wiki/guides/boss-guide-silver-palace/",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "Silver Palace Codex 보스 가이드 — 텔레그래프와 전투 형태",
+          "url": "https://silverpalaces.wiki/guides/silver-palace-bosses",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "Silver Palace Codex 스턴·처형 가이드",
+          "url": "https://silverpalaces.wiki/guides/silver-palace-stun-execution-guide",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "GachaDex 보스 가이드 — 보스별 페이즈·내성 대응표",
+          "url": "https://www.gachadex.gg/silver-palace/guides/boss-guide/",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "SilverPalaceTools 보스 가이드 (2026-12-12)",
+          "url": "https://silverpalacetools.com/boss-guide",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "Hako 장비 가이드 — 강화 순서와 비용 계산",
+          "url": "https://hakosilverpalace.com/gear-guide",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "SilverPalace.life 적 DB — 게이트 보스 4종 난이도·등장처 (2026-12-15 갱신)",
+          "url": "https://silverpalace.life/database/gauntlets/",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "Silver Palace Meta 적 DB — 구리 손가락 내성 (2026-12-14 확인)",
+          "url": "https://www.silverpalacemeta.com/enemies/arms-smuggler-copper-finger",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "Silver Palace Meta 적 DB — 장검 전문가·아비우스·테일브레이크 내성 (2026-12-14 확인)",
+          "url": "https://www.silverpalacemeta.com/enemies/longblade-specialist",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "GM Treks 보스 가이드 (2026-12-15) — 공통 루프와 내성 규칙",
+          "url": "https://gmtreks.com/silver-palace/page/01M9T2GQ81YG6HG2J56HN197XK",
+          "verified_at": "2026-12-16"
+        }
+      ]
+    },
+    {
+      "slug": "silver-palace-characters-free",
+      "game_id": null,
+      "category": "guide",
+      "title": {
+        "ko": "실버 팰리스 캐릭터 20명 총정리 — 등급·속성·역할·무료 획득",
+        "en": "Silver Palace characters at 1.0: all 20, with rarity, attribute, role and who is free",
+        "zh-Hant": "《白銀之城》1.0 角色 20 名總整理 — 星級、屬性、職責與免費取得"
+      },
+      "available_locales": [
+        "ko",
+        "en",
+        "zh-Hant"
+      ],
+      "canonical_locale": "en",
+      "updated_at": "2026-12-16",
+      "sources": [
+        {
+          "label": "실버 팰리스 공식 사이트 (한국어)",
+          "url": "https://silverpalace.elementagames.com/ko-kr/",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "공식 정식 출시 FAQ (2026-12-11)",
+          "url": "https://silverpalace.elementagames.com/ko-kr/newsDetail?id=246",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "공식 공지·뉴스 목록 (1.0 업데이트·버전 일정)",
+          "url": "https://silverpalace.elementagames.com/ko-kr/news",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "Prydwen.gg 실버 팰리스 캐릭터 DB (2026-12-14 갱신)",
+          "url": "https://www.prydwen.gg/silver-palace/characters",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "실팰지지 SPGG 한국어·영어 이름 대조표",
+          "url": "https://silpal.gg/ko/characters/",
+          "verified_at": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "slug": "silver-palace-combat-reactions-team-guide",
+      "game_id": null,
+      "category": "guide",
+      "title": {
+        "ko": "실버 팰리스 7속성 공명 반응 총정리 — 스턴·처형 루프와 무과금 4인 파티",
+        "en": "Silver Palace combat: all seven Resonance effects, the stun-to-Execution loop, and free-to-play teams",
+        "zh-Hant": "《白銀之城》七屬性共鳴反應總整理 — 暈眩、處決循環與無課四人隊伍"
+      },
+      "available_locales": [
+        "ko",
+        "en",
+        "zh-Hant"
+      ],
+      "canonical_locale": "en",
+      "updated_at": "2026-12-16",
+      "sources": [
+        {
+          "label": "실버 팰리스 공식 사이트 (한국어)",
+          "url": "https://silverpalace.elementagames.com/ko-kr/",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "공식 「탐정의 현장 매뉴얼 I」 전투 정리 (2026-12-11)",
+          "url": "https://www.silverpalacemeta.com/guides/combat",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "Prydwen.gg 전투 시스템 — 공명·스턴·처형",
+          "url": "https://www.prydwen.gg/silver-palace/guides/combat-system",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "Prydwen.gg 팀 편성 가이드",
+          "url": "https://www.prydwen.gg/silver-palace/guides/team-building-guide",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "silverpalacemeta 공명 시스템 정리",
+          "url": "https://www.silverpalacemeta.com/guides/resonance",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "silverpalacemeta 무과금 팀 7종",
+          "url": "https://www.silverpalacemeta.com/guides/team-building",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "Game8 최고 조합 가이드 (2026-12-14)",
+          "url": "https://game8.co/games/Silver-Palace/archives/649902",
+          "verified_at": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "slug": "silver-palace-daily-vitality-farming-guide",
+      "game_id": null,
+      "category": "guide",
+      "title": {
+        "ko": "실버 팰리스 일일·주간 루틴과 활력 240 파밍 — 명성·위기 등급 해금 순서와 재화 분배 (1.0)",
+        "en": "Silver Palace daily and weekly routine: spending 240 Vitality, Crisis Level unlocks and currency split (1.0)",
+        "zh-Hant": "《白銀之城》每日與每週例行、活力 240 刷取 — 聲望與危機等級解鎖順序、資源分配（1.0）"
+      },
+      "available_locales": [
+        "ko",
+        "en",
+        "zh-Hant"
+      ],
+      "canonical_locale": "en",
+      "updated_at": "2026-12-16",
+      "sources": [
+        {
+          "label": "실버 팰리스 공식 사이트 (한국어)",
+          "url": "https://silverpalace.elementagames.com/ko-kr/",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "공식 공지·뉴스 목록 — 1.0 업데이트",
+          "url": "https://silverpalace.elementagames.com/ko-kr/news",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "Game8 실버 팰리스 초보자 가이드 (2026-12-15 갱신)",
+          "url": "https://game8.co/games/Silver-Palace/archives/651064",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "Game8 일일·주간 과제 가이드 — 사건 회고 주 3회·활력 60",
+          "url": "https://game8.co/games/Silver-Palace/archives/649906",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "Game8 일일 과제 가이드 — 도시 순찰 스텝",
+          "url": "https://game8.co/games/Silver-Palace/archives/649906",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "AllThingsHow 활력 가이드 — 게이트 30활력·하루 150 소모 (2026-12-15)",
+          "url": "https://allthings.how/silver-palace-vitality-guide-what-to-spend-it-on-and-the-daily-routine-agenda/",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "Prydwen.gg 활력·자유 시간 가이드 (2026-12-08)",
+          "url": "https://www.prydwen.gg/silver-palace/guides/vitality-free-time-guide",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "Prydwen.gg 팁 & 트릭 — 활력·파밍 우선순위",
+          "url": "https://www.prydwen.gg/silver-palace/guides/tips-tricks",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "Prydwen.gg 캐릭터 성장 가이드 — 레벨·메서드·장비",
+          "url": "https://www.prydwen.gg/silver-palace/guides/character-progression-guide",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "Tooltip.gg 힐베르트 호텔 엔드게임 가이드 — 주간 메리트·초기화 (2026-12-15 갱신)",
+          "url": "https://tooltip.gg/silver-palace/guides/endgame/",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "GachaDex 힐베르트 호텔 가이드 — 메리트 사다리와 1회차 보상",
+          "url": "https://www.gachadex.gg/silver-palace/guides/hilberts-hotel/",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "Silver Palace Meta 힐베르트 호텔 — 메리트 사다리 합계",
+          "url": "https://www.silverpalacemeta.com/hilberts-hotel",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "SilverPalaceCalc 일일·주간 초기화 시각 (2026-12-15)",
+          "url": "https://silverpalacecalc.com/daily-reset/",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "SilverPalaceBuild 장비 가이드 (2026-12-14) — 세트·에피파니·어덴덤",
+          "url": "https://www.silverpalacebuild.com/guides/gearing-guide",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "Silver Palace Wiki 보스 가이드 — 게이지·내성 데이터마인",
+          "url": "https://silverpalacegame.wiki/guides/boss-guide-silver-palace/",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "실버 팰리스 1.0 초보자 가이드 (데이터마인 정리)",
+          "url": "https://silverpalace.life/database/rules/",
+          "verified_at": "2026-12-16"
+        }
+      ]
+    },
+    {
+      "slug": "silver-palace-district-exploration-guide",
+      "game_id": null,
+      "category": "guide",
+      "title": {
+        "ko": "실버 팰리스 실버니아 탐험 — 구역별 보상·퍼즐·숨은 상자 동선 (1.0)",
+        "en": "Silver Palace exploration: every Silvernia district, its puzzles and the hidden chests (1.0)",
+        "zh-Hant": "《白銀之城》希爾維尼亞探索 — 各區獎勵、謎題與隱藏寶箱路線（1.0）"
+      },
+      "available_locales": [
+        "ko",
+        "en",
+        "zh-Hant"
+      ],
+      "canonical_locale": "en",
+      "updated_at": "2026-12-15",
+      "sources": [
+        {
+          "label": "Tooltip.gg 구역별 탐험 가이드 (2026-12-14 확인)",
+          "url": "https://tooltip.gg/silver-palace/map/districts/",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "Tooltip.gg 퍼즐 8종 해법",
+          "url": "https://tooltip.gg/silver-palace/puzzles/",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "Tooltip.gg 상자 종류별 위치",
+          "url": "https://tooltip.gg/silver-palace/map/chests/",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "Game8 일일 과제 가이드 — 도시 순찰 스텝",
+          "url": "https://game8.co/games/Silver-Palace/archives/649906",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "Prydwen.gg 초보자 가이드",
+          "url": "https://www.prydwen.gg/silver-palace/guides/beginner-guide",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "Hako 실버 팰리스 초보자 가이드 2부 — 지도·퍼즐·페가수스·의뢰",
+          "url": "https://hakosilverpalace.com/beginner-guide-part-2",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "Silver Palace Meta 구역 안내 — 분기별 진행도",
+          "url": "https://www.silverpalacemeta.com/districts",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "SilverPalaceTools 인터랙티브 맵 (2026-12-11 갱신)",
+          "url": "https://silverpalacetools.com/map",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "실버 팰리스 공식 사이트 (한국어)",
+          "url": "https://silverpalace.elementagames.com/ko-kr/",
+          "verified_at": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "slug": "silver-palace-endgame-hotel-guide",
+      "game_id": null,
+      "category": "guide",
+      "title": {
+        "ko": "실버 팰리스 엔드게임 공략 — 힐베르트 호텔(Tiers of Glory I~VI)·사건 회고·고난이도 2파티 편성 (1.0)",
+        "en": "Silver Palace endgame guide: Hilbert's Hotel (Tiers of Glory I-VI), Case Review and two-team lineups (1.0)",
+        "zh-Hant": "《白銀之城》終局攻略 — 希爾伯特飯店（Tiers of Glory I～VI）、案件回顧與高難度雙隊編成（1.0）"
+      },
+      "available_locales": [
+        "ko",
+        "en",
+        "zh-Hant"
+      ],
+      "canonical_locale": "en",
+      "updated_at": "2026-12-16",
+      "sources": [
+        {
+          "label": "실버 팰리스 공식 사이트 (한국어)",
+          "url": "https://silverpalace.elementagames.com/ko-kr/",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "Tooltip.gg — 엔드게임 모드와 힐베르트 호텔 보상 (2026-12-15 갱신)",
+          "url": "https://tooltip.gg/silver-palace/guides/endgame/",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "Tooltip.gg — 게이트·사건 회고 보상표 (2026-12-14 확인)",
+          "url": "https://tooltip.gg/silver-palace/gauntlets/",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "SilverPalace.life — 힐베르트 호텔 난이도·보상 DB (2026-12-15 갱신)",
+          "url": "https://silverpalace.life/database/hotel/",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "SilverPalace.life — 게이트·사건 회고 보상 DB",
+          "url": "https://silverpalace.life/database/gauntlets/",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "GachaDex — 힐베르트 호텔 주간 메리트 사다리",
+          "url": "https://www.gachadex.gg/silver-palace/guides/hilberts-hotel/",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "Silver Palace Fan Site — 힐베르트 호텔 가이드 (2026-12-12)",
+          "url": "https://silverpalace.gg/guides/hilberts-hotel/",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "Kaiden.gg — 힐베르트 호텔 전투 튜토리얼 (2026-12-02)",
+          "url": "https://www.kaiden.gg/silver-palace/tutorials/hilberts-hotel-combat-200191/",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "Hideout Guides — 실버 팰리스 게임 모드",
+          "url": "https://www.hideoutgacha.com/games/silver-palace/game-modes",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "Silver Palace Meta — 엔드게임 모드 가이드",
+          "url": "https://www.silverpalacemeta.com/guides/endgame",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "Game8 — 일일·주간 루틴 가이드 (2026-12-15 갱신)",
+          "url": "https://game8.co/games/Silver-Palace/archives/649906",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "Prydwen — 실버 팰리스 게임 모드 가이드 (2026-12-08)",
+          "url": "https://www.prydwen.gg/silver-palace/guides/game-modes-guide",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "Silver Palace Wiki Vietnam — 게임 모드 해금과 보상 (2026-12-14 갱신)",
+          "url": "https://silverpalacewikivietnam.com/en/guides/game-modes",
+          "verified_at": "2026-12-16"
+        }
+      ]
+    },
+    {
+      "slug": "silver-palace-equipment-build-guide",
+      "game_id": null,
+      "category": "guide",
+      "title": {
+        "ko": "실버 팰리스 장비 세팅 — 모티브·임플리먼트·에피파니 우선순위와 무과금 육성 (1.0)",
+        "en": "Silver Palace gear: Motive, Implements and Epiphany priorities for free and low-spend accounts (1.0)",
+        "zh-Hant": "《白銀之城》裝備配置 — Motive、Implement、Epiphany 優先順序與無課養成（1.0）"
+      },
+      "available_locales": [
+        "ko",
+        "en",
+        "zh-Hant"
+      ],
+      "canonical_locale": "en",
+      "updated_at": "2026-12-15",
+      "sources": [
+        {
+          "label": "Prydwen.gg Implements 가이드 (2026-12-08) — 슬롯별 주능력치·강화",
+          "url": "https://www.prydwen.gg/silver-palace/guides/implements-guide",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "Prydwen.gg Epiphanies 가이드 — 완성·부가 효과 규칙",
+          "url": "https://www.prydwen.gg/silver-palace/guides/epiphanies-guide",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "Prydwen.gg Motives 가이드 — 등급·정체성 패시브",
+          "url": "https://www.prydwen.gg/silver-palace/guides/motives-guide",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "Prydwen.gg 캐릭터 성장 가이드 — 레벨·메서드·장비",
+          "url": "https://www.prydwen.gg/silver-palace/guides/character-progression-guide",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "Game8 전체 임플리먼트 목록 (2026-12-15 갱신) — 세트 효과·게이트",
+          "url": "https://game8.co/games/Silver-Palace/archives/651064",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "Game8 퀸즈 디바인 라이트 세트 페이지 — 해금 조건",
+          "url": "https://game8.co/games/Silver-Palace/archives/651081",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "Game8 모티브 획득·천장 (5성 80회, 4성 10회)",
+          "url": "https://game8.co/games/Silver-Palace/archives/651005",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "Tooltip.gg 게이트 목록 (2026-12-14 확인) — 임플리먼트 정비 8종",
+          "url": "https://tooltip.gg/silver-palace/gauntlets/",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "SilverPalaceBuild 장비 가이드 (2026-12-14) — 세트·에피파니·어덴덤",
+          "url": "https://www.silverpalacebuild.com/guides/gearing-guide",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "Hako 장비 가이드 — 강화 순서와 비용 계산",
+          "url": "https://hakosilverpalace.com/gear-guide",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "Silver Palace Meta 장비 시스템 — 촉매 파워 한도",
+          "url": "https://www.silverpalacemeta.com/guides/equipment",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "실버 팰리스 공식 사이트 (한국어)",
+          "url": "https://silverpalace.elementagames.com/ko-kr/",
+          "verified_at": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "slug": "silver-palace-gacha-pity-system-guide",
+      "game_id": null,
+      "category": "guide",
+      "title": {
+        "ko": "실버 팰리스 뽑기·천장 구조 총정리 — 100·80·50과 상시·한정 배너 효율 (1.0)",
+        "en": "Silver Palace gacha and pity explained: the 100, 80 and 50 guarantees, and which banner deserves your Crystals",
+        "zh-Hant": "《白銀之城》抽卡與保底完整解析 — 100、80、50 與常駐、限定公演的效率"
+      },
+      "available_locales": [
+        "ko",
+        "en",
+        "zh-Hant"
+      ],
+      "canonical_locale": "en",
+      "updated_at": "2026-12-15",
+      "sources": [
+        {
+          "label": "실버 팰리스 공식 사이트 (한국어)",
+          "url": "https://silverpalace.elementagames.com/ko-kr/",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "공식 정식 출시 FAQ (2026-12-11)",
+          "url": "https://silverpalace.elementagames.com/ko-kr/newsDetail?id=246",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "Prydwen.gg 뽑기 가이드 (2026-12-14 갱신)",
+          "url": "https://www.prydwen.gg/silver-palace/guides/gacha-guide",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "Game8 뽑기 시스템 정리 — 확률·천장",
+          "url": "https://game8.co/games/Silver-Palace/archives/642523",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "GAMES.GG 뽑기 구조 — 탄환별 천장과 비용",
+          "url": "https://games.gg/silver-palace/guides/silver-palace-gacha-system/",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "SPGG 천장·탄환·가격 정리",
+          "url": "https://silpal.gg/en/guides/spgg/gacha-pity-reroll/",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "AllThingsHow — 5개 카운터와 4성 확률",
+          "url": "https://allthings.how/silver-palace-gacha-guide-pity-shots-and-carry-over-on-every-banner/",
+          "verified_at": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "slug": "silver-palace-launch-platform-checklist",
+      "game_id": null,
+      "category": "guide",
+      "title": {
+        "ko": "실버 팰리스 출시 현황·지원 플랫폼·설치 준비 체크리스트",
+        "en": "Silver Palace release status, platforms and install checklist",
+        "zh-Hant": "《白銀之城》上市現況、支援平台與安裝準備檢查清單"
+      },
+      "available_locales": [
+        "ko",
+        "en",
+        "zh-Hant"
+      ],
+      "canonical_locale": "en",
+      "updated_at": "2026-12-15",
+      "sources": [
+        {
+          "label": "실버 팰리스 공식 사이트 (한국어)",
+          "url": "https://silverpalace.elementagames.com/ko-kr/",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "공식 정식 출시 FAQ — 사양·서버·계정·이벤트",
+          "url": "https://silverpalace.elementagames.com/ko-kr/newsDetail?id=246",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "공식 쿠폰 교환 코드 페이지",
+          "url": "https://silverpalace.elementagames.com/special/gift/",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "공식 영문 출시 FAQ (2026-12-11)",
+          "url": "https://silverpalace.elementagames.com/en-us/newsDetail?id=244",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "ZDNet 코리아 2026-12-14 출시 보도 — 사전예약 3,500만",
+          "url": "https://zdnet.co.kr/view/?no=20261214165215",
+          "verified_at": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "slug": "silver-palace-party-synergy-guide",
+      "game_id": null,
+      "category": "guide",
+      "title": {
+        "ko": "실버 팰리스 파티 조합·속성 시너지 & 4인 스쿼드 편성 가이드 (1.0)",
+        "en": "Silver Palace party synergy and four-person squad guide (1.0)",
+        "zh-Hant": "《白銀之城》隊伍組合、屬性協同與四人編成指南（1.0）"
+      },
+      "available_locales": [
+        "ko",
+        "en",
+        "zh-Hant"
+      ],
+      "canonical_locale": "en",
+      "updated_at": "2026-12-16",
+      "sources": [
+        {
+          "label": "엘리멘타 「탐정 실전 매뉴얼 I」 (2026-12-11) — 스턴·취약·처형 공식 정의",
+          "url": "https://silverpalace.elementagames.com/ko-kr/news",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "공식 「탐정의 현장 매뉴얼 I」 전투 정리 (2026-12-11)",
+          "url": "https://silverpalace.elementagames.com/ko-kr/news",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "Prydwen.gg 전투 시스템 — 공명·스턴·처형",
+          "url": "https://www.prydwen.gg/silver-palace/guides/combat-system",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "Prydwen.gg 팀 편성 가이드",
+          "url": "https://www.prydwen.gg/silver-palace/guides/team-building",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "Silver Palace Codex 스턴·처형 가이드",
+          "url": "https://silverpalacecodex.com/guides/stun-execution",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "Game8 최고 조합 가이드 (2026-12-14)",
+          "url": "https://game8.co/games/Silver-Palace/archives/647338",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "Silver Palace Tools 캐릭터 빌드 가이드 (2026-12-14) — 스킬 우선순위·추천 파티",
+          "url": "https://silverpalacetools.com/ko/characters/detective",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "silverpalacemeta 무과금 팀 7종",
+          "url": "https://www.silverpalacemeta.com/guides/free-teams",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "Silver Palace Meta 장비 시스템 — 촉매 파워 한도",
+          "url": "https://www.silverpalacemeta.com/guides/gear",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "실버 팰리스 공식 사이트 (한국어)",
+          "url": "https://silverpalace.elementagames.com/ko-kr/",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "Prydwen.gg 실버 팰리스 캐릭터 DB (2026-12-14 갱신)",
+          "url": "https://www.prydwen.gg/silver-palace/characters/",
+          "verified_at": "2026-12-16"
+        }
+      ]
+    },
+    {
+      "slug": "silver-palace-reroll-banner-guide",
+      "game_id": null,
+      "category": "guide",
+      "title": {
+        "ko": "실버 팰리스 리세마라 방법과 뽑기 우선순위 총정리 (1.0 기준)",
+        "en": "Silver Palace reroll guide: beginner banner targets, pity and when to stop (1.0)",
+        "zh-Hant": "《白銀之城》首抽指南：新手表演目標、保底與收手時機（1.0）"
+      },
+      "available_locales": [
+        "ko",
+        "en",
+        "zh-Hant"
+      ],
+      "canonical_locale": "en",
+      "updated_at": "2026-12-15",
+      "sources": [
+        {
+          "label": "실버 팰리스 공식 사이트 (한국어)",
+          "url": "https://silverpalace.elementagames.com/ko-kr/",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "공식 정식 출시 FAQ (2026-12-11)",
+          "url": "https://silverpalace.elementagames.com/ko-kr/newsDetail?id=246",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "Prydwen — Silver Palace Reroll Guide (2026-12-14)",
+          "url": "https://www.prydwen.gg/silver-palace/guides/reroll-guide",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "神ゲー攻略 — リセマラ当たりランキング (2026-12-14 갱신)",
+          "url": "https://kamigame.jp/silverpalace/page/453277237081309764.html",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "SPGG — ガチャ・天井・リセマラ解説 (2026-12-12, 12-14 갱신)",
+          "url": "https://silpal.gg/ja/guides/spgg/gacha-pity-reroll/",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "IndiaTimes — Silver Palace reroll guide (2026-12-14)",
+          "url": "https://www.indiatimes.com/game-guides/silver-palace-reroll-guide-best-5-star-characters-to-target-and-how-the-starter-banner-works/articleshow/136730930.html",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "Game Rant — How to Reroll Beginner Banner in Silver Palace (2026-12-14)",
+          "url": "https://gamerant.com/silver-palace-how-reroll-beginner-banner-pull/",
+          "verified_at": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "slug": "silver-palace-reroll-tier-guide",
+      "game_id": null,
+      "category": "guide",
+      "title": {
+        "ko": "실버 팰리스 리세마라·초반 5성 우선순위·무과금 4인 파티 & 첫 주 성장 루트 (1.0)",
+        "en": "Silver Palace reroll, early 5-star priority, free four-person party and first-week route (1.0)",
+        "zh-Hant": "《白銀之城》刷首抽、前期 5 星優先度、無課四人隊與首週成長路線（1.0）"
+      },
+      "available_locales": [
+        "ko",
+        "en",
+        "zh-Hant"
+      ],
+      "canonical_locale": "en",
+      "updated_at": "2026-12-16",
+      "sources": [
+        {
+          "label": "실버 팰리스 공식 사이트 (한국어)",
+          "url": "https://silverpalace.elementagames.com/ko-kr/",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "공식 공지·뉴스 목록",
+          "url": "https://silverpalace.elementagames.com/ko-kr/news",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "Prydwen.gg 리세마라 가이드 (2026-12-14)",
+          "url": "https://www.prydwen.gg/silver-palace/guides/reroll-guide",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "StashGG 리세마라 가이드 — 리세 목표·무료 캐릭터 (2026-12-15 갱신)",
+          "url": "https://stashgg.com/silver-palace/guides/reroll/",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "Tooltip.gg 리세마라 가이드 (2026-12-14 확인)",
+          "url": "https://tooltip.gg/silver-palace/guides/reroll/",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "실팰지지 SPGG 리세마라·데뷔 공연 (한국어, 2026-12-14)",
+          "url": "https://silpal.gg/ko/reroll/",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "Silver Palace Lab 리세마라·소요 시간·티어 (2026-12-15 갱신)",
+          "url": "https://silverpalacelab.com/ko/reroll-guide/",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "Silver Palace Calc 리세마라 실측·초보자 50연 파티 (2026-12-15 갱신)",
+          "url": "https://silverpalacecalc.com/ko/guides/reroll-guide-best-starter-teams/",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "Game8 리세마라 티어·가이드 (2026-12-14)",
+          "url": "https://game8.co/games/Silver-Palace/archives/647338",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "게임조선 2026-12-15 — 통상 5성 뽑기 우선순위",
+          "url": "https://www.gamechosun.co.kr/webzine/article/view.php?no=229093",
+          "verified_at": "2026-12-16"
+        }
+      ]
+    },
+    {
+      "slug": "silver-palace-team-attributes-stamina",
+      "game_id": null,
+      "category": "guide",
+      "title": {
+        "ko": "실버 팰리스 속성·파티 편성·활력(스태미나)·천장 기초 가이드",
+        "en": "Silver Palace attributes, party building, stamina and pity: 1.0 basics",
+        "zh-Hant": "《白銀之城》屬性、隊伍編成、活力（體力）與保底基礎指南"
+      },
+      "available_locales": [
+        "ko",
+        "en",
+        "zh-Hant"
+      ],
+      "canonical_locale": "en",
+      "updated_at": "2026-12-15",
+      "sources": [
+        {
+          "label": "실버 팰리스 공식 사이트 (한국어)",
+          "url": "https://silverpalace.elementagames.com/ko-kr/",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "공식 정식 출시 FAQ (2026-12-11)",
+          "url": "https://silverpalace.elementagames.com/ko-kr/newsDetail?id=246",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "공식 공지·뉴스 목록 — 1.0 업데이트",
+          "url": "https://silverpalace.elementagames.com/ko-kr/news",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "ZDNet 코리아 2026-12-14 출시 보도 — 5성 신시아 2세·146회 상당 재화",
+          "url": "https://zdnet.co.kr/view/?no=20261214165215",
+          "verified_at": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "slug": "silver-palace-thinking-experiment-guide",
+      "game_id": null,
+      "category": "guide",
+      "title": {
+        "ko": "실버 팰리스 사고 실험 2팀 공략 — 10개 방·별 30개·8인 육성 순서",
+        "en": "Silver Palace Thought Experiment two-team guide: 10 rooms, 30 stars and the eight-character build order",
+        "zh-Hant": "《白銀之城》思想實驗雙隊攻略：10 間房、30 顆星與八人養成順序"
+      },
+      "available_locales": [
+        "ko",
+        "en",
+        "zh-Hant"
+      ],
+      "canonical_locale": "en",
+      "updated_at": "2026-12-16",
+      "sources": [
+        {
+          "label": "실버 팰리스 공식 사이트 (한국어)",
+          "url": "https://silverpalace.elementagames.com/ko-kr/",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "Silver Palace Meta 사고 실험 가이드 — 방·별·브레인스톰",
+          "url": "https://www.silverpalacemeta.com/guides/thought-experiment",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "SilverPalace.life — 사고 실험 방·보상 DB (2026-12-15 갱신)",
+          "url": "https://silverpalace.life/database/thought-experiment/",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "Silver Palace Meta — 엔드게임 모드 가이드",
+          "url": "https://www.silverpalacemeta.com/guides/endgame",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "Tooltip.gg — 레벨링 비용·레벨 상한 (2026-12-14 갱신)",
+          "url": "https://tooltip.gg/silver-palace/guides/leveling/",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "Silver Palace Meta — 캐릭터 성장 비용 계산기 (2026-12-14 확인)",
+          "url": "https://www.silverpalacemeta.com/character-planner",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "Silver Palace Wiki Vietnam — 캐릭터 성장 (2026-12-14 갱신)",
+          "url": "https://silverpalacewikivietnam.com/en/guides/character-progression",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "Tooltip.gg — 엔드게임 모드와 힐베르트 호텔 보상 (2026-12-15 갱신)",
+          "url": "https://tooltip.gg/silver-palace/guides/endgame/",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "Prydwen — 실버 팰리스 게임 모드 가이드 (2026-12-08)",
+          "url": "https://www.prydwen.gg/silver-palace/guides/game-modes-guide",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "GachaDex — 사고 실험 2팀·내성 정리",
+          "url": "https://www.gachadex.gg/silver-palace/guides/thought-experiment/",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "Silver Palace Wiki — 사고 실험 가이드 (CBT2 관측)",
+          "url": "https://silverpalacegame.wiki/guides/thought-experiment-guide/",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "Prydwen.gg 실버 팰리스 캐릭터 DB (2026-12-14 갱신)",
+          "url": "https://www.prydwen.gg/silver-palace/characters/",
+          "verified_at": "2026-12-16"
+        }
+      ]
+    },
+    {
+      "slug": "silver-palace-weapons-implements-guide",
+      "game_id": null,
+      "category": "guide",
+      "title": {
+        "ko": "실버 팰리스 무기·임플리먼트·스킬 우선순위 — 캐릭터 20명 세팅과 무과금·과금 조합 (1.0)",
+        "en": "Silver Palace weapons, Implements and skill priority — builds for all 20 characters, free and paid teams (1.0)",
+        "zh-Hant": "《白銀之城》武器、Implement 與技能優先度 — 20 名角色配裝與無課、付費隊伍（1.0）"
+      },
+      "available_locales": [
+        "ko",
+        "en",
+        "zh-Hant"
+      ],
+      "canonical_locale": "en",
+      "updated_at": "2026-12-16",
+      "sources": [
+        {
+          "label": "Prydwen.gg Motives 가이드 — 등급·정체성 패시브",
+          "url": "https://www.prydwen.gg/silver-palace/guides/motives-guide",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "Game8 모티브 획득·천장 (5성 80회, 4성 10회)",
+          "url": "https://game8.co/games/Silver-Palace/archives/651005",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "Prydwen.gg Implements 가이드 (2026-12-08) — 슬롯별 주능력치·강화",
+          "url": "https://www.prydwen.gg/silver-palace/guides/implements-guide",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "Game8 전체 임플리먼트 목록 (2026-12-15 갱신) — 세트 효과·게이트",
+          "url": "https://game8.co/games/Silver-Palace/archives/651064",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "Prydwen.gg 캐릭터 성장 가이드 — 레벨·메서드·장비",
+          "url": "https://www.prydwen.gg/silver-palace/guides/character-progression-guide",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "Silver Palace Tools 캐릭터 빌드 가이드 (2026-12-14) — 스킬 우선순위·추천 파티",
+          "url": "https://silverpalacetools.com/ko/characters",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "Prydwen.gg 팀 편성 가이드",
+          "url": "https://www.prydwen.gg/silver-palace/guides/team-building-guide",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "Game8 최고 조합 가이드 (2026-12-14)",
+          "url": "https://game8.co/games/Silver-Palace/archives/649902",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "Prydwen.gg 뽑기 가이드 (2026-12-14 갱신)",
+          "url": "https://www.prydwen.gg/silver-palace/guides/gacha-guide",
+          "verified_at": "2026-12-16"
+        },
+        {
+          "label": "실버 팰리스 공식 사이트 (한국어)",
+          "url": "https://silverpalace.elementagames.com/ko-kr/",
+          "verified_at": "2026-12-16"
+        }
+      ]
+    },
+    {
+      "slug": "silver-palace-world-detective-combat",
+      "game_id": null,
+      "category": "guide",
+      "title": {
+        "ko": "실버 팰리스 세계관·탐정 추리·전투 시스템 총정리 (1.0 기준)",
+        "en": "Silver Palace: world, detective deduction and combat systems (1.0)",
+        "zh-Hant": "《白銀之城》世界觀、偵探推理與戰鬥系統總整理（以 1.0 版本為準）"
+      },
+      "available_locales": [
+        "ko",
+        "en",
+        "zh-Hant"
+      ],
+      "canonical_locale": "en",
+      "updated_at": "2026-12-15",
+      "sources": [
+        {
+          "label": "실버 팰리스 공식 사이트 (한국어)",
+          "url": "https://silverpalace.elementagames.com/ko-kr/",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "공식 정식 출시 FAQ (2026-12-11)",
+          "url": "https://silverpalace.elementagames.com/ko-kr/newsDetail?id=246",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "공식 공지·뉴스 목록",
+          "url": "https://silverpalace.elementagames.com/ko-kr/news",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "ZDNet 코리아 2026-12-14 출시 보도",
+          "url": "https://zdnet.co.kr/view/?no=20261214165215",
+          "verified_at": "2026-12-15"
+        },
+        {
+          "label": "비즈트리뷴 2026-12-14 출시 보도",
+          "url": "https://biztribune.co.kr/news/articleView.html?idxno=364309",
+          "verified_at": "2026-12-15"
+        }
+      ]
+    }
+  ]
+}
