@@ -43,7 +43,9 @@ def build_snapshot(versions, champions, runes, rates, today: str) -> dict:
     champs = []
     for c in champions["data"].values():
         entry = {"id": c["id"], "numId": c["key"], "name": c["name"],
-                 "title": c["title"], "tags": c.get("tags", [])}
+                 "title": c["title"], "tags": c.get("tags", []),
+                 "info": c.get("info", {}), "partype": c.get("partype", ""),
+                 "stats": c.get("stats", {})}
         r = (rates or {}).get("data", {}).get(str(c["key"]), {})
         entry["playRate"] = {p: (r.get(p) or {}).get("playRate")
                              for p in POSITIONS}
@@ -111,7 +113,8 @@ def main() -> int:
             "checkedAt": snap["checked_at"],
             "champions": [{"id": c["id"], "numId": c["numId"], "name": c["name"],
                            "title": c["title"], "tags": c["tags"],
-                           "playRate": c["playRate"]}
+                           "info": c["info"], "partype": c["partype"],
+                           "stats": c["stats"], "playRate": c["playRate"]}
                           for c in snap["champions"]]}
     js = ("/* 자동 생성: scripts/sync_lol_meta.py — 직접 수정 금지. "
           "포지션 플레이 비율 내장본(CORS 차단 소스의 폴백). */\n"

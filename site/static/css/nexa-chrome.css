@@ -2024,3 +2024,5 @@ html[data-nxs-game="pokemon"] :where(button, [role="button"]) { touch-action: ma
 :root { --nx-party-radius: var(--nx-comp-radius, 12px); --nx-party-gap: var(--nx-comp-gap, 8px); }
 [data-component="PartyEntry"] { border-radius: var(--nx-party-radius); }
 [data-component="PartyEntry"] :where(a, button) { min-height: var(--nx-touch, 44px); }
+/* Offscreen SEO prerender summary: skip initial layout/paint until scrolled near */
+.prerender-summary { content-visibility: auto; contain-intrinsic-size: auto 320px; }

@@ -62,3 +62,16 @@ def test_position_counts_and_embedded_data():
     assert "플레이 비율순" in js and "추천순" not in js
     # 내장 데이터로 즉시 렌더(빈 표 금지)
     assert "__NEXA_LOL_SOLO_DATA__" in js
+
+
+def test_stats_filters_and_official_fields():
+    snap = json.loads((ROOT / "data/lol/solo-snapshot.json").read_text(encoding="utf-8"))
+    c = snap["champions"][0]
+    assert set(c["info"]) == {"attack", "defense", "magic", "difficulty"}
+    assert c["stats"]["attackrange"] > 0 and "partype" in c
+    js = (ROOT / "site/static/js/lol-solo.js").read_text(encoding="utf-8")
+    for label in ("역할", "사거리", "자원", "난이도", "등급", "최소 비율", "필터 초기화",
+                  "평균 플레이 비율", "탑 실측 TOP10 평균", "공식 기본 지표", "KDA"):
+        assert label in js, label
+    # 없는 실측은 숨김 원칙 명시, 빈칸 승률 열 금지 유지
+    assert "날조하지 않고" in js and "<th>승률</th>" not in js

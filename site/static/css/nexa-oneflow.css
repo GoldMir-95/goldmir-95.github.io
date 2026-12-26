@@ -78,7 +78,7 @@
 }
 .of-empty { margin: 0 0 8px; font-size: 12.5px; line-height: 1.55; color: var(--text-2); }
 /* 086-B: 내 게임이 하나도 없을 때(빈 상태)는 ‘내 게임’ 카드 자체를 접습니다 — calendar·feed·MY 공통. */
-.of-mygames:has(.of-empty) { display: none; }
+.of-mygames:has(.of-empty), .of-mygames:has(.of-games:empty) { display: none; }
 .of-bigbtn {
   display: flex; align-items: center; justify-content: center;
   width: 100%; min-height: 48px; padding: 8px 14px;

@@ -26,11 +26,12 @@
     Fighter: { key: '정복자', pri: '정밀', sec: '결의', note: '긴 교전 지속 딜 기준 편집 추천입니다.' },
     Support: { key: '콩콩이 소환', pri: '마법', sec: '영감', note: '견제·보호 기준 편집 추천입니다. 진입형 탱커면 여진을 보세요.' }
   };
-  var CACHE_KEY = 'nexa:lol-solo:v2';
+  var CACHE_KEY = 'nexa:lol-solo:v3';
   var CACHE_MS = 6 * 60 * 60 * 1000;
   var embeddedData = window.__NEXA_LOL_SOLO_DATA__ || { version: '', ratesPatch: null, checkedAt: null, champions: [] };
   var state = {
-    pos: 'all', q: '', sort: 'rate', ver: embeddedData.version || null,
+    pos: 'all', q: '', sort: 'rate', role: 'all', range: 'all', resource: 'all',
+    diff: 'all', badge: 'all', minRate: 0, ver: embeddedData.version || null,
     champs: (embeddedData.champions || []).slice(),
     ratesPatch: embeddedData.ratesPatch || null, checkedAt: embeddedData.checkedAt || null,
     runes: null, detailId: null, live: false
@@ -93,9 +94,51 @@
     if (editById[c.id]) return { label: '편집 추천 ' + editById[c.id].tier, cls: 'is-edit' };
     return null;
   }
+  function infoOf(c, k) { return c.info && c.info[k] != null ? c.info[k] : null; }
+  function statOf(c, k) { return c.stats && c.stats[k] != null ? c.stats[k] : null; }
+  function isRanged(c) { var r = statOf(c, 'attackrange'); return r != null && r >= 350; }
+  function resourceOf(c) {
+    var t = (c.partype || '').trim();
+    if (t === '마나') return 'mana';
+    if (t === '기력') return 'energy';
+    return 'other';
+  }
+  function diffBand(c) {
+    var d = infoOf(c, 'difficulty');
+    if (d == null) return null;
+    return d <= 4 ? 'easy' : d <= 7 ? 'mid' : 'hard';
+  }
+  var SORTS = [
+    ['rate', '플레이 비율순'], ['name', '이름순'], ['attack', '공격순'], ['defense', '방어순'],
+    ['magic', '마법순'], ['difficulty', '난이도순'], ['hp', '체력순'], ['ad', '공격력순'],
+    ['range', '사거리순'], ['speed', '이동속도순'], ['armor', '방어력순']
+  ];
+  function sortVal(c) {
+    switch (state.sort) {
+      case 'attack': return infoOf(c, 'attack') || 0;
+      case 'defense': return infoOf(c, 'defense') || 0;
+      case 'magic': return infoOf(c, 'magic') || 0;
+      case 'difficulty': return infoOf(c, 'difficulty') || 0;
+      case 'hp': return statOf(c, 'hp') || 0;
+      case 'ad': return statOf(c, 'attackdamage') || 0;
+      case 'range': return statOf(c, 'attackrange') || 0;
+      case 'speed': return statOf(c, 'movespeed') || 0;
+      case 'armor': return statOf(c, 'armor') || 0;
+      default: return sortRate(c);
+    }
+  }
   function rows() {
     var list = state.champs.filter(function (c) {
       if (state.pos !== 'all' && !positionsOf(c).some(function (p) { return p.key === state.pos; })) return false;
+      if (state.role !== 'all' && (c.tags || []).indexOf(state.role) < 0) return false;
+      if (state.range === 'ranged' && !isRanged(c)) return false;
+      if (state.range === 'melee' && isRanged(c)) return false;
+      if (state.resource !== 'all' && resourceOf(c) !== state.resource) return false;
+      if (state.diff !== 'all' && diffBand(c) !== state.diff) return false;
+      if (state.badge === 'measured' && !measuredById[c.id]) return false;
+      if (state.badge === 'edit' && !editById[c.id]) return false;
+      if (state.badge.indexOf('tier-') === 0 && !(editById[c.id] && editById[c.id].tier === state.badge.slice(5))) return false;
+      if (state.minRate > 0 && sortRate(c) < state.minRate) return false;
       if (state.q) {
         var q = state.q.toLowerCase();
         if ((c.name + ' ' + c.id + ' ' + (c.title || '')).toLowerCase().indexOf(q) < 0) return false;
@@ -104,7 +147,7 @@
     });
     list.sort(function (a, b) {
       if (state.sort === 'name') return a.name.localeCompare(b.name, 'ko');
-      return sortRate(b) - sortRate(a) || a.name.localeCompare(b.name, 'ko');
+      return sortVal(b) - sortVal(a) || sortRate(b) - sortRate(a) || a.name.localeCompare(b.name, 'ko');
     });
     return list;
   }
@@ -120,6 +163,25 @@
         var v = rateOf(c, p.key) || 0;
         return '<div class="lsx-bar"><span>' + p.label + '</span><i><b style="width:' + Math.min(100, v * 10) + '%"></b></i><em>' + pct(v) + '</em></div>';
       }).join('') + '</div>';
+    if (c.info || c.stats) {
+      var lv18 = function (base, per) { return base == null ? '—' : Math.round(base + (per || 0) * 17); };
+      var as18 = statOf(c, 'attackspeed') == null ? '—'
+        : (statOf(c, 'attackspeed') * (1 + (statOf(c, 'attackspeedperlevel') || 0) * 17 / 100)).toFixed(2);
+      h += '<h4>공식 기본 지표 <span class="lsx-badge">Data Dragon</span></h4>'
+        + '<div class="lsx-bars">'
+        + [['공격', infoOf(c, 'attack')], ['방어', infoOf(c, 'defense')], ['마법', infoOf(c, 'magic')], ['난이도', infoOf(c, 'difficulty')]]
+          .map(function (x) { return '<div class="lsx-bar"><span>' + x[0] + '</span><i><b style="width:' + ((x[1] || 0) * 10) + '%"></b></i><em>' + (x[1] == null ? '—' : x[1] + '/10') + '</em></div>'; }).join('')
+        + '</div><div class="lsx-stats">'
+        + '<span>자원 <b>' + esc((c.partype || '').trim() || '없음') + '</b></span>'
+        + '<span>사거리 <b>' + (statOf(c, 'attackrange') == null ? '—' : statOf(c, 'attackrange')) + '</b></span>'
+        + '<span>이동속도 <b>' + (statOf(c, 'movespeed') == null ? '—' : statOf(c, 'movespeed')) + '</b></span>'
+        + '<span>체력 <b>' + (statOf(c, 'hp') == null ? '—' : statOf(c, 'hp') + ' → ' + lv18(statOf(c, 'hp'), statOf(c, 'hpperlevel')) + ' (18레벨 계산값)') + '</b></span>'
+        + '<span>공격력 <b>' + (statOf(c, 'attackdamage') == null ? '—' : statOf(c, 'attackdamage') + ' → ' + lv18(statOf(c, 'attackdamage'), statOf(c, 'attackdamageperlevel'))) + '</b></span>'
+        + '<span>공격속도 <b>' + (statOf(c, 'attackspeed') == null ? '—' : statOf(c, 'attackspeed') + ' → ' + as18) + '</b></span>'
+        + '<span>방어력 <b>' + (statOf(c, 'armor') == null ? '—' : statOf(c, 'armor') + ' → ' + lv18(statOf(c, 'armor'), statOf(c, 'armorperlevel'))) + '</b></span>'
+        + '<span>마법저항력 <b>' + (statOf(c, 'spellblock') == null ? '—' : statOf(c, 'spellblock') + ' → ' + lv18(statOf(c, 'spellblock'), statOf(c, 'spellblockperlevel'))) + '</b></span>'
+        + '</div>';
+    }
     h += '<h4>추천 룬 ' + (r.detailed ? '<span class="lsx-badge">챔피언별 편집 추천</span>' : '<span class="lsx-badge">역할군 편집 추천</span>') + '</h4>';
     h += '<div class="lsx-rune"><div class="lsx-rune-main">'
       + (info ? '<img src="https://ddragon.leagueoflegends.com/cdn/img/' + esc(info.rune.icon) + '" alt="" width="44" height="44" loading="lazy">' : '')
@@ -139,6 +201,36 @@
     if (d && d.skillOrder) h += '<p><b>스킬 순서</b> ' + esc(d.skillOrder.order.join(' → ')) + ' <span>' + esc(d.skillOrder.note || '') + '</span></p>';
     return h;
   }
+  function avg(list, fn) {
+    var vals = list.map(fn).filter(function (v) { return v != null && !isNaN(v); });
+    return vals.length ? vals.reduce(function (a, b) { return a + b; }, 0) / vals.length : null;
+  }
+  function kpiHtml(list) {
+    var rates = list.map(sortRate);
+    var top = list.slice().sort(function (a, b) { return sortRate(b) - sortRate(a); })[0];
+    var measured = Object.keys(measuredById).map(function (k) { return measuredById[k]; });
+    var num = function (x) { return parseFloat(String(x).replace(/[^0-9.]/g, '')); };
+    var cards = [
+      ['표시 중', list.length + '명'],
+      ['평균 플레이 비율', pct(avg(list, sortRate) || 0)],
+      ['최다 플레이', top ? top.name + ' ' + pct(sortRate(top)) : '—'],
+      ['원거리 / 근접', list.filter(isRanged).length + ' / ' + list.filter(function (c) { return !isRanged(c); }).length],
+      ['평균 난이도', avg(list, function (c) { return infoOf(c, 'difficulty'); }) == null ? '—' : avg(list, function (c) { return infoOf(c, 'difficulty'); }).toFixed(1) + '/10']
+    ];
+    if (measured.length) cards.push(['탑 실측 TOP10 평균 승률·픽률·밴률',
+      avg(measured, function (m) { return num(m.win); }).toFixed(1) + '% · '
+      + avg(measured, function (m) { return num(m.pick); }).toFixed(1) + '% · '
+      + avg(measured, function (m) { return num(m.ban); }).toFixed(1) + '%']);
+    return '<div class="lsx-kpis">' + cards.map(function (c) {
+      return '<div class="lsx-kpi"><span>' + esc(c[0]) + '</span><b>' + esc(c[1]) + '</b></div>';
+    }).join('') + '</div>';
+  }
+  function filterGroup(label, attr, options, current) {
+    return '<div class="lsx-fgroup" role="group" aria-label="' + esc(label) + '"><span>' + esc(label) + '</span>'
+      + options.map(function (o) {
+        return '<button type="button" class="lsx-chip is-sm" data-lsx-filter="' + attr + '" data-lsx-value="' + esc(o[0]) + '" aria-pressed="' + (String(current) === String(o[0])) + '">' + esc(o[1]) + '</button>';
+      }).join('') + '</div>';
+  }
   function render() {
     var root = document.getElementById('lsx-root');
     if (!root) return;
@@ -154,20 +246,30 @@
       + '<span class="lsx-patch">' + esc(patchLabel) + (state.live ? ' · 챔피언·룬 최신 자동 갱신' : '') + '</span>'
       + (state.checkedAt ? '<span class="lsx-updated">포지션 비율 ' + esc(state.ratesPatch || '') + ' 패치 · ' + esc(state.checkedAt) + ' 확인</span>' : '')
       + '</div>'
-      + '<p class="lsx-note">전체 챔피언 ' + state.champs.length + '명. 포지션 분류는 플레이 비율 ' + MIN_RATE + '% 이상 기준이고, 정렬은 그 비율 순입니다. '
-      + '승률·픽률·밴률은 실측 집계가 있는 탑 TOP10만 행을 눌러 상세에서 보여줍니다. 추천 룬·등급은 NEXA 편집 추천이며, 증바람 정보는 증바람 탭에서만 보여줍니다. '
+      + '<p class="lsx-note">전체 챔피언 ' + state.champs.length + '명. 포지션 분류는 플레이 비율 ' + MIN_RATE + '% 이상 기준입니다. '
+      + '승률·픽률·밴률·KDA·게임시간은 전 챔피언 실측 공개 소스가 없어 날조하지 않고, 실측 집계가 있는 탑 TOP10만 상세에서 보여줍니다. '
+      + '공격·방어·마법·난이도와 기본 스탯은 Riot Data Dragon 공식 값, 추천 룬·등급은 NEXA 편집 추천입니다. 증바람 정보는 증바람 탭에서만 보여줍니다. '
       + '<a href="https://lol.ps/statistics" target="_blank" rel="noopener">출처 ↗</a></p>'
+      + kpiHtml(list)
       + '<div class="lsx-pos" role="group" aria-label="포지션">' + POS.map(function (p) {
         return '<button type="button" class="lsx-chip" data-lsx-pos="' + p.key + '" aria-pressed="' + (state.pos === p.key) + '">' + p.label + '<small>' + counts[p.key] + '</small></button>';
       }).join('') + '</div>'
       + '<div class="lsx-tools"><label class="lsx-search"><span aria-hidden="true">⌕</span>'
       + '<input id="lsx-q" type="search" placeholder="챔피언 검색 (이름 · 영문)" value="' + esc(state.q) + '" aria-label="챔피언 검색" autocomplete="off"></label>'
-      + '<div class="lsx-sorts" role="group" aria-label="정렬">' + [['rate', '플레이 비율순'], ['name', '이름순']].map(function (s) {
+      + '<div class="lsx-sorts" role="group" aria-label="정렬">' + SORTS.map(function (s) {
         return '<button type="button" class="lsx-chip is-sm" data-lsx-sort="' + s[0] + '" aria-pressed="' + (state.sort === s[0]) + '">' + s[1] + '</button>';
       }).join('') + '</div><span class="lsx-count" role="status">' + list.length + '명</span></div>'
+      + '<div class="lsx-filters">'
+      + filterGroup('역할', 'role', [['all', '전체'], ['Marksman', '원딜'], ['Mage', '메이지'], ['Assassin', '암살자'], ['Fighter', '전사'], ['Tank', '탱커'], ['Support', '서포터']], state.role)
+      + filterGroup('사거리', 'range', [['all', '전체'], ['ranged', '원거리'], ['melee', '근접']], state.range)
+      + filterGroup('자원', 'resource', [['all', '전체'], ['mana', '마나'], ['energy', '기력'], ['other', '기타']], state.resource)
+      + filterGroup('난이도', 'diff', [['all', '전체'], ['easy', '쉬움'], ['mid', '보통'], ['hard', '어려움']], state.diff)
+      + filterGroup('등급', 'badge', [['all', '전체'], ['tier-S', '편집 S'], ['tier-A', '편집 A'], ['tier-B', '편집 B'], ['measured', '탑 실측']], state.badge)
+      + filterGroup('최소 비율', 'minRate', [[0, '전체'], [1, '1%+'], [2, '2%+'], [3, '3%+'], [5, '5%+']], state.minRate)
+      + '<button type="button" class="lsx-chip is-sm lsx-reset" data-lsx-reset>필터 초기화</button></div>'
       + '<div class="lsx-wrap"><table class="lsx-table"><thead><tr><th>#</th><th>챔피언</th><th>주 포지션</th><th>'
       + (state.pos === 'all' ? '주 포지션 플레이 비율' : POS.filter(function (p) { return p.key === state.pos; })[0].label + ' 플레이 비율')
-      + '</th><th>추천 핵심 룬</th></tr></thead><tbody>';
+      + '</th><th>공격</th><th>방어</th><th>마법</th><th>난이도</th><th>사거리</th><th>추천 핵심 룬</th></tr></thead><tbody>';
     list.forEach(function (c, i) {
       var badge = badgeOf(c), r = runeOf(c), info = runeInfo(r.key), mp = mainPos(c);
       var sub = (c.tags || []).map(function (x) { return ROLE_KO[x] || x; }).join(' · ');
@@ -178,8 +280,13 @@
         + '<small>' + esc(sub) + '</small></span></td>'
         + '<td>' + (mp ? esc(mp.label) : '분류 없음') + '</td>'
         + '<td>' + pct(sortRate(c)) + '</td>'
+        + '<td>' + (infoOf(c, 'attack') == null ? '—' : infoOf(c, 'attack')) + '</td>'
+        + '<td>' + (infoOf(c, 'defense') == null ? '—' : infoOf(c, 'defense')) + '</td>'
+        + '<td>' + (infoOf(c, 'magic') == null ? '—' : infoOf(c, 'magic')) + '</td>'
+        + '<td>' + (infoOf(c, 'difficulty') == null ? '—' : infoOf(c, 'difficulty')) + '</td>'
+        + '<td>' + (statOf(c, 'attackrange') == null ? '—' : statOf(c, 'attackrange')) + '</td>'
         + '<td class="lsx-rune-cell">' + (info ? '<img src="https://ddragon.leagueoflegends.com/cdn/img/' + esc(info.rune.icon) + '" alt="" width="24" height="24" loading="lazy">' : '') + esc(r.key) + '</td></tr>';
-      if (state.detailId === c.id) h += '<tr class="lsx-detail-row"><td colspan="5">' + detailHtml(c) + '</td></tr>';
+      if (state.detailId === c.id) h += '<tr class="lsx-detail-row"><td colspan="10">' + detailHtml(c) + '</td></tr>';
     });
     h += '</tbody></table></div>';
     if (!list.length) h += '<p class="lsx-empty">조건에 맞는 챔피언이 없어요.</p>';
@@ -189,6 +296,18 @@
   function bind(root) {
     root.querySelectorAll('[data-lsx-pos]').forEach(function (b) {
       b.addEventListener('click', function () { state.pos = b.getAttribute('data-lsx-pos'); state.detailId = null; render(); });
+    });
+    root.querySelectorAll('[data-lsx-filter]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var k = b.getAttribute('data-lsx-filter'), v = b.getAttribute('data-lsx-value');
+        state[k] = k === 'minRate' ? parseFloat(v) : v;
+        state.detailId = null; render();
+      });
+    });
+    var reset = root.querySelector('[data-lsx-reset]');
+    if (reset) reset.addEventListener('click', function () {
+      state.role = state.range = state.resource = state.diff = state.badge = 'all';
+      state.minRate = 0; state.q = ''; state.detailId = null; render();
     });
     root.querySelectorAll('[data-lsx-sort]').forEach(function (b) {
       b.addEventListener('click', function () { state.sort = b.getAttribute('data-lsx-sort'); render(); });
@@ -210,8 +329,14 @@
     var rateById = {};
     state.champs.forEach(function (c) { rateById[c.id] = c.playRate; });
     state.ver = ver;
+    var prevById = {};
+    state.champs.forEach(function (c) { prevById[c.id] = c; });
     state.champs = champs.map(function (c) {
+      var prev = prevById[c.id] || {};
       c.playRate = rateById[c.id] || null;
+      if (!c.info) c.info = prev.info || {};
+      if (!c.stats) c.stats = prev.stats || {};
+      if (!c.partype) c.partype = prev.partype || '';
       return c;
     });
     state.runes = runes;
@@ -232,7 +357,7 @@
       ]).then(function (res) {
         var champs = Object.keys(res[0].data).map(function (k) {
           var c = res[0].data[k];
-          return { id: c.id, numId: c.key, name: c.name, title: c.title, tags: c.tags || [] };
+          return { id: c.id, numId: c.key, name: c.name, title: c.title, tags: c.tags || [], info: c.info || {}, partype: c.partype || '', stats: c.stats || {} };
         });
         try { localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), data: { ver: ver, champs: champs, runes: res[1] } })); } catch (e) {}
         applyLive(ver, champs, res[1]);

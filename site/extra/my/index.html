@@ -880,6 +880,12 @@
   background:repeating-linear-gradient(180deg,var(--panel-2,#f4f6fb) 0 44px,transparent 44px 52px)}
 @media (min-width:721px){.of-card.of-today:not([data-of-ready]){min-height:448px}}
 @media (max-width:720px){#of-scope:empty{min-height:50px}}
+  /* CLS prevention: reserve favorite/scope/today card heights before JS hydration */
+  #of-scope { min-height: 50px; }
+  .of-card.of-today { min-height: 215px; }
+  @media (max-width: 720px) {
+    .of-card.of-today { min-height: 300px; }
+  }
 </style>
 <noscript><style>html.nx-my-boot .of-card.of-today{min-height:0!important}html.nx-my-boot .of-dock{min-height:0!important}</style></noscript>
 <script>/* 140-D B-1: 첫 페인트 전에 localStorage 즐겨찾기(nexa:favs:v1)를 읽어 최종 상태에 맞춘다 —

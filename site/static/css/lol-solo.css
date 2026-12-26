@@ -67,3 +67,16 @@
 .modal-box .m-body *{overflow-wrap:anywhere}
 .modal-box .d68-kpi{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
 @media (max-width:760px){.modal-box .m-hero>img{height:120px}}
+
+/* 통계 KPI·필터 */
+.lsx-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:8px;margin:12px 0 4px}
+.lsx-kpi{padding:10px 12px;border:1px solid var(--border,#e5e7eb);border-radius:12px;background:var(--surface-2,#f9fafb)}
+.lsx-kpi span{display:block;font-size:11.5px;color:var(--text-3,#6b7280);font-weight:700}
+.lsx-kpi b{display:block;margin-top:3px;font-size:15px}
+.lsx-filters{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:0 0 10px;padding:10px 12px;border:1px solid var(--border,#e5e7eb);border-radius:12px;background:var(--surface-2,#f9fafb)}
+.lsx-fgroup{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+.lsx-fgroup>span{font-size:12px;font-weight:800;color:var(--text-3,#6b7280)}
+.lsx-fgroup .lsx-chip.is-sm{min-height:36px;padding:4px 10px}
+.lsx-reset{border-style:dashed}
+.lsx-table{min-width:820px}
+@media (max-width:760px){.lsx-table{min-width:760px}.lsx-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}

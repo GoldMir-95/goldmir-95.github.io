@@ -1003,6 +1003,11 @@
     html[data-nxs-game="tft"] .dk-unit{width:36px;height:36px;flex:none}
     html[data-nxs-game="tft"] .tft-tablecard .dk-units .ico{width:36px;height:36px}
     html[data-nxs-game="tft"] .tft-tablecard .dk-items .ico,html[data-nxs-game="tft"] .dk-slot-empty{width:30px;height:30px}
+  /* CLS prevention: reserve deck table & controlbar height before JS hydration */
+  html[data-nxs-game="tft"] #deck-rows { min-height: 960px; contain: layout style; }
+  html[data-nxs-game="tft"] .tft-controlbar { min-height: 56px; }
+  @media (max-width: 720px) {
+    html[data-nxs-game="tft"] .tft-controlbar { min-height: 136px; }
   }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
