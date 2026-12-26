@@ -565,6 +565,10 @@
   .filter-reset { margin-left: auto; }
   .chip { min-height: 44px; padding: 6px 13px; }
   .nx-tab { min-height: 44px; align-items: center; }
+  /* 롤 탭 정보 위계 정리: 히어로 축소, 핵심 콘텐츠 먼저 */
+  .strip-inner { padding: 14px 0 12px !important; }
+  .strip h1 { font-size: clamp(22px, 3vw, 30px) !important; }
+  .lede { margin-top: 4px !important; }
   .nx-icon-btn { width: 44px; height: 44px; }
   button.nx-chip { min-height: 44px; }
   .btn, .btn-mini { min-height: 44px; }
@@ -1633,7 +1637,6 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
       <button type="button" class="nx-tab" role="tab" id="tab-solo" aria-selected="false" aria-controls="view-solo" tabindex="-1" onclick="setTab('solo')">협곡 <small>솔로 랭크</small></button>
       <button type="button" class="nx-tab" role="tab" id="tab-roster" aria-selected="false" aria-controls="view-roster" tabindex="-1" onclick="setTab('roster')">전체 챔피언 <small id="tab-roster-count">도감</small></button>
       <button type="button" class="nx-tab" role="tab" id="tab-lck" aria-selected="false" aria-controls="view-lck" tabindex="-1" onclick="setTab('lck')">LCK <small>2026 순위</small></button>
-      <button type="button" class="nx-tab" role="tab" id="tab-guide" aria-selected="false" aria-controls="view-guide" tabindex="-1" onclick="setTab('guide')">초보 가이드 <small>시작 순서·팁</small></button>
     </div>
     <span class="nx-tabbar-meta is-text mono">KR · 2026-12-26 확인</span>
   </div>
@@ -1667,14 +1670,12 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
       m.insertBefore(d,m.firstChild);
     }catch(e){}})();</script>
     <section class="view" id="view-mayhem" role="tabpanel" aria-labelledby="tab-mayhem" data-sub="pick">
-      <div class="nx099b-subtabs" role="group" aria-label="증바람 보기 전환">
-        <button type="button" data-mayhem-sub="pick" aria-pressed="true" onclick="setMayhemSub('pick')">챔피언 · 3택 비교기</button>
-        <button type="button" id="tab-augments" data-mayhem-sub="aug" aria-pressed="false" onclick="setMayhemSub('aug')">증강 도감 · 역찾기 <small id="tab-aug-count">83종</small></button>
-      </div>
       <div class="nx099b-subtabs" role="group" aria-label="보기 전환" data-sub-panel="view-mayhem">
         <button type="button" data-sub-key="pick" aria-pressed="true" onclick="setSub099b('view-mayhem','pick')">챔피언 선택 · 빌드</button>
         <button type="button" data-sub-key="tier" aria-pressed="false" onclick="setSub099b('view-mayhem','tier')">티어 · 팀 조합</button>
         <button type="button" data-sub-key="tools" aria-pressed="false" onclick="setSub099b('view-mayhem','tools')">상황 · 아이템 역찾기</button>
+        <button type="button" id="tab-augments" onclick="setTab('augments')">증강 도감</button>
+        <button type="button" id="tab-guide" onclick="setTab('guide')">처음이라면</button>
       </div>
 
       <!-- 087-B: 2차 빠른이동 바(nav.b073-nav) 제거 — 상단 nx-tabbar와 겹치던 2중 탭 해소.
@@ -1932,12 +1933,9 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
       </div>
     </section>
 
-    <section class="view" id="view-augments" role="region" aria-label="증바람 증강 도감" hidden data-sub="find">
-      <div class="nx099b-subtabs" role="group" aria-label="증바람 보기 전환">
-        <button type="button" data-mayhem-sub="pick" aria-pressed="false" onclick="setMayhemSub('pick')">챔피언 · 3택 비교기</button>
-        <button type="button" data-mayhem-sub="aug" aria-pressed="true" onclick="setMayhemSub('aug')">증강 도감 · 역찾기</button>
-      </div>
+    <section class="view" id="view-augments" role="tabpanel" aria-labelledby="tab-mayhem" hidden data-sub="find">
       <div class="nx099b-subtabs" role="group" aria-label="보기 전환" data-sub-panel="view-augments">
+        <button type="button" onclick="setTab('mayhem')">← 증바람</button>
         <button type="button" data-sub-key="find" aria-pressed="true" onclick="setSub099b('view-augments','find')">역찾기 · 시너지</button>
         <button type="button" data-sub-key="dex" aria-pressed="false" onclick="setSub099b('view-augments','dex')">증강 도감</button>
       </div>
@@ -2069,8 +2067,9 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
       </div>
     </section>
     <!-- 초보 가이드 (060-D) -->
-    <section class="view" id="view-guide" role="tabpanel" aria-labelledby="tab-guide" hidden data-sub="start">
+    <section class="view" id="view-guide" role="tabpanel" aria-labelledby="tab-mayhem" hidden data-sub="start">
       <div class="nx099b-subtabs" role="group" aria-label="보기 전환" data-sub-panel="view-guide">
+        <button type="button" onclick="setTab('mayhem')">← 증바람</button>
         <button type="button" data-sub-key="start" aria-pressed="true" onclick="setSub099b('view-guide','start')">입문 · 첫 주</button>
         <button type="button" data-sub-key="tips" aria-pressed="false" onclick="setSub099b('view-guide','tips')">실전 팁 · 운영</button>
         <button type="button" data-sub-key="tools" aria-pressed="false" onclick="setSub099b('view-guide','tools')">도구 · FAQ</button>
@@ -2217,7 +2216,7 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
 
   <aside class="nx-rail" aria-label="선택 챔피언과 LCK 순위">
     <div class="card champ-card" id="rail-champ"></div>
-    <div class="card">
+    <div class="card" hidden>
       <div class="card-head"><h3>LCK 2026 · 플레이오프</h3><span class="hint spacer">6팀</span></div>
       <table class="lck">
         <thead><tr><th>#</th><th>팀</th><th>승패</th><th>득실</th></tr></thead>
@@ -2291,7 +2290,7 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
   var REPORT_MAIL = 'goldmir100@gmail.com';
   var REPORT_ISSUE = 'https://github.com/GoldMir-95/goldmir-95.github.io/issues/new';
   var CHO = ["ㄱ","ㄲ","ㄴ","ㄷ","ㄸ","ㄹ","ㅁ","ㅂ","ㅃ","ㅅ","ㅆ","ㅇ","ㅈ","ㅉ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"];
-  var TABS = ['mayhem', 'solo', 'roster', 'lck', 'guide']; /* 증강 도감은 증바람 탭 안 서브뷰로 통합 */ /* 074-A 표시 순서: 증바람/협곡/전체 챔피언/증강 도감/LCK/초보 가이드 (해시 id는 기존 유지) */
+  var TABS = ['mayhem', 'solo', 'roster', 'augments', 'lck', 'guide']; /* 074-A 표시 순서: 증바람/협곡/전체 챔피언/증강 도감/LCK/초보 가이드 (해시 id는 기존 유지) */
   var TIER_FILTERS = ['전체', 'S+', 'S', 'A'];
   /* 068-D 증바람 역할군 필터 (074-B: 증바람은 랜덤이라 라인 구분 없음 — 역할군만) */
   var ROLE_FILTERS = ['전체', '원딜', '메이지', '탱커', '전사', '서포터', '암살자'];
@@ -5372,53 +5371,38 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
     document.title = h.docTitle || DEFAULT_DOC_TITLE;
   }
 
-  function setMayhemSub(sub) {
-    state.mayhemSub = sub;
-    var aug = sub === 'aug';
-    document.getElementById('view-mayhem').hidden = aug;
-    document.getElementById('view-augments').hidden = !aug;
-    document.querySelectorAll('[data-mayhem-sub]').forEach(function (b) {
-      b.setAttribute('aria-pressed', String(b.getAttribute('data-mayhem-sub') === sub));
-    });
-    if (aug) { state.tab = 'augments'; setHash(currentHash('augments')); }
-    else if (state.tab === 'augments') { state.tab = 'mayhem'; setHash(currentHash('mayhem')); }
-  }
+  var TAB_PARENT = { augments: 'mayhem', guide: 'mayhem' }; /* 증강 도감·초보 가이드는 증바람 하위 화면 */
+  var VISIBLE_TABS = ['mayhem', 'solo', 'roster', 'lck'];
   function setTab(name, focus, keepHash) {
-    if (name === 'augments') { /* 구 딥링크·내부 호출 호환: 증바람 탭 안 도감으로 */
-      setTab('mayhem', focus, true);
-      if (typeof setMayhemSub === 'function') setMayhemSub('aug');
-      if (!keepHash) setHash(currentHash('augments'));
-      return;
-    }
     state.tab = name;
+    var parent = (typeof TAB_PARENT !== 'undefined' && TAB_PARENT[name]) || name;
     for (var i = 0; i < TABS.length; i++) {
       var t = TABS[i];
       document.getElementById('view-' + t).hidden = t !== name;
       var btn = document.getElementById('tab-' + t);
-      btn.setAttribute('aria-selected', String(t === name));
-      btn.tabIndex = t === name ? 0 : -1;
+      if (!btn) continue;
+      btn.setAttribute('aria-selected', String(t === parent));
+      btn.tabIndex = t === parent ? 0 : -1;
     }
-    if (name === 'mayhem' && typeof setMayhemSub === 'function') setMayhemSub(state.mayhemSub === 'aug' && keepHash ? 'aug' : 'pick');
-    else { var va = document.getElementById('view-augments'); if (va) va.hidden = true; }
     applyHero(name); /* 074-A */
     if (name === 'roster') loadRoster();
     if (name === 'mayhem' && typeof b069RenderFavStrip === 'function') b069RenderFavStrip(); /* 069-B */
-    if (focus) document.getElementById('tab-' + name).focus();
+    if (focus) { var fb = document.getElementById('tab-' + ((typeof TAB_PARENT !== 'undefined' && TAB_PARENT[name]) || name)); if (fb) fb.focus(); }
     if (!keepHash) {
       if (state.modal) closeModal(true);
       setHash(currentHash(name));
     }
   }
   function onTabKey(e) {
-    var idx = TABS.indexOf(state.tab);
+    var idx = VISIBLE_TABS.indexOf(TAB_PARENT[state.tab] || state.tab);
     if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
       e.preventDefault();
-      idx = (idx + (e.key === 'ArrowRight' ? 1 : -1) + TABS.length) % TABS.length;
-      setTab(TABS[idx], true);
+      idx = (idx + (e.key === 'ArrowRight' ? 1 : -1) + VISIBLE_TABS.length) % VISIBLE_TABS.length;
+      setTab(VISIBLE_TABS[idx], true);
     } else if (e.key === 'Home') {
-      e.preventDefault(); setTab(TABS[0], true);
+      e.preventDefault(); setTab(VISIBLE_TABS[0], true);
     } else if (e.key === 'End') {
-      e.preventDefault(); setTab(TABS[TABS.length - 1], true);
+      e.preventDefault(); setTab(VISIBLE_TABS[VISIBLE_TABS.length - 1], true);
     }
   }
   function setRole(r) { state.role = ROLE_FILTERS.indexOf(r) === -1 ? '전체' : r; refreshChampViews(); }
@@ -6271,7 +6255,7 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
     var augCount = D.augments.length;
     document.getElementById('kpi-champs').textContent = D.champs.length;
     document.getElementById('kpi-augs').textContent = augCount;
-    document.getElementById('tab-aug-count').textContent = augCount + '종';
+    var tac = document.getElementById('tab-aug-count'); if (tac) tac.textContent = augCount + '종';
     b067Init();
 
     document.getElementById('tablist').addEventListener('keydown', onTabKey);
@@ -6365,7 +6349,7 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
     function applyTabHash(raw) {
       var seg = raw.split('/');
       var name = seg[0].slice(4);
-      if (TABS.indexOf(name) === -1 && name !== 'augments') return false; /* 증강 도감 구 해시 호환 */
+      if (TABS.indexOf(name) === -1) return false;
       applyHashParts(name, seg.slice(1));
       syncFilterInputs();
       renderFilters(); renderChampGrid(); renderTiers(); renderAugments(); renderSolo(); renderCombos(); render();

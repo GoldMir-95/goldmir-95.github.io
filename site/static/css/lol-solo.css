@@ -80,22 +80,6 @@
 .lsx-reset{border-style:dashed}
 .lsx-table{min-width:820px}
 @media (max-width:760px){.lsx-table{min-width:760px}.lsx-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.lsx-toppos{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:10px 0}
-.lsx-topcard{border:1px solid var(--border,#e5e7eb);border-radius:12px;padding:10px 12px;background:var(--surface,#fff)}
-.lsx-topcard h3{margin:0 0 6px;font-size:13px}
-.lsx-topcard ol{margin:0;padding:0;list-style:none;display:grid;gap:2px}
-.lsx-topcard button{display:flex;align-items:center;gap:7px;width:100%;min-height:36px;padding:3px 6px;border:0;border-radius:8px;background:none;color:inherit;cursor:pointer;text-align:left}
-.lsx-topcard button:hover{background:var(--teal-soft,#e6f4f1)}
-.lsx-topcard img{border-radius:6px}.lsx-topcard span{flex:1}.lsx-topcard b{font-size:12.5px}
-.lsx-compare{margin:10px 0}.lsx-compare h3{margin:0 0 8px;font-size:15px}
-.lsx-compare-table{min-width:420px}.lsx-compare .lsx-chip{margin-top:8px}
-.lsx-rune-slots{margin-top:10px;display:grid;gap:5px}
-.lsx-rune-slots>span{font-size:12px;font-weight:800;color:var(--text-3,#6b7280)}
-.lsx-rune-slot{display:flex;flex-wrap:wrap;gap:5px}
-
-/* 롤 전체 탭 UX: sticky·가로 스크롤·활성 표시·44px 터치 */
-.nx-tabbar{position:sticky;top:0;z-index:40;background:var(--surface,#fff);border-bottom:1px solid var(--border,#e5e7eb)}
-.nx-tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:8px 0}
-.nx-tabs::-webkit-scrollbar{display:none}
-.nx-tab{flex:none;min-height:44px;padding:8px 16px;border:1px solid var(--border,#e5e7eb);border-radius:999px;background:var(--surface,#fff);color:inherit;font-weight:800;cursor:pointer;white-space:nowrap}
-.nx-tab:focus-visible,.lsx-chip:focus-visible{outline:2px solid var(--teal,#0f766e);outline-offset:2px}
+.lsx-filters-wrap{margin:0 0 10px}
+.lsx-filters-wrap>summary{cursor:pointer;font-size:12.5px;font-weight:800;color:var(--text-2,#4b5563);padding:6px 2px;min-height:32px}
+.lsx-filters-wrap .lsx-filters{margin:4px 0 0}
