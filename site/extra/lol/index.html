@@ -569,6 +569,10 @@
   .strip-inner { padding: 14px 0 12px !important; }
   .strip h1 { font-size: clamp(22px, 3vw, 30px) !important; }
   .lede { margin-top: 4px !important; }
+  #lol-daily { order: 0 !important; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 10px; font-size: 12.5px; }
+  .lol-daily b { font-size: 12.5px; }
+  .lol-daily button { min-height: 36px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--gold-soft); color: var(--text); font-weight: 700; cursor: pointer; }
+  .lol-daily span { color: var(--text-3); }
   .nx-icon-btn { width: 44px; height: 44px; }
   button.nx-chip { min-height: 44px; }
   .btn, .btn-mini { min-height: 44px; }
@@ -1677,6 +1681,7 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
         <button type="button" id="tab-augments" onclick="setTab('augments')">증강 도감</button>
         <button type="button" id="tab-guide" onclick="setTab('guide')">처음이라면</button>
       </div>
+      <div class="lol-daily" id="lol-daily" data-099b-sec="pick tier tools" aria-label="오늘의 롤"></div>
 
       <!-- 087-B: 2차 빠른이동 바(nav.b073-nav) 제거 — 상단 nx-tabbar와 겹치던 2중 탭 해소.
            바로가기는 아래 3단계 흐름(d068-steps)이 맡고, 나머지 섹션은 스크롤·팀 카드와 함께 이어집니다. -->
@@ -6326,6 +6331,25 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
     renderCombos();
     render();
     b069RenderFavStrip();
+    (function renderDaily(){
+      var box=document.getElementById('lol-daily'); if(!box) return;
+      var now=new Date(), kst=new Date(now.getTime()+(9*60+now.getTimezoneOffset())*60000);
+      var seed=kst.getFullYear()*372+(kst.getMonth()+1)*31+kst.getDate();
+      var pool=(D.champs||[]).filter(function(c){return c.tier==='S+'||c.tier==='S';});
+      if(!pool.length) pool=D.champs||[];
+      var augs=(D.augments||[]).filter(function(a){return a.grade==='프리즘'||a.grade==='골드';});
+      if(!augs.length) augs=D.augments||[];
+      var champ=pool[seed%pool.length], aug=augs[(seed*7)%augs.length];
+      var tips=['증강은 등급보다 내 챔피언 방향과 맞는 쪽이 우선이에요.','첫 아이템부터 공격·방어 한쪽으로 굳히세요.','체력팩은 팀 자원, 급하지 않으면 양보하세요.','부쉬는 얼굴 대신 스킬로 확인하세요.','웨이브 없이 타워에 붙으면 포킹만 맞아요.'];
+      box.innerHTML='<b>오늘의 롤</b>'
+        +(champ?'<button type="button" data-daily-champ="'+esc(champ.id)+'">오늘의 챔피언 · '+esc(champ.name)+' '+esc(champ.tier)+'</button>':'')
+        +(aug?'<button type="button" data-daily-aug="'+esc(aug.name)+'">오늘의 증강 · '+esc(aug.name)+'</button>':'')
+        +'<span>'+esc(tips[seed%tips.length])+' (날짜 기준 편집 추천, 매일 바뀜)</span>';
+      var cb=box.querySelector('[data-daily-champ]');
+      if(cb) cb.addEventListener('click',function(){ pickChamp(cb.getAttribute('data-daily-champ')); });
+      var ab=box.querySelector('[data-daily-aug]');
+      if(ab) ab.addEventListener('click',function(){ useAugInCompare(ab.getAttribute('data-daily-aug')); });
+    })();
     b070RenderCounter(); /* 070-B */
     b071RenderAlly(); b071RenderFlex(); /* 071-B, 074-C 역할 유연 */
     c074Init(); /* 074-C */
