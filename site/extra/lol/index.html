@@ -1632,7 +1632,6 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
       <button type="button" class="nx-tab" role="tab" id="tab-mayhem" aria-selected="true" aria-controls="view-mayhem" tabindex="0" onclick="setTab('mayhem')">증바람 <small>아수라장</small></button>
       <button type="button" class="nx-tab" role="tab" id="tab-solo" aria-selected="false" aria-controls="view-solo" tabindex="-1" onclick="setTab('solo')">협곡 <small>솔로 랭크</small></button>
       <button type="button" class="nx-tab" role="tab" id="tab-roster" aria-selected="false" aria-controls="view-roster" tabindex="-1" onclick="setTab('roster')">전체 챔피언 <small id="tab-roster-count">도감</small></button>
-      <button type="button" class="nx-tab" role="tab" id="tab-augments" aria-selected="false" aria-controls="view-augments" tabindex="-1" onclick="setTab('augments')">증강 도감 <small id="tab-aug-count">83종</small></button>
       <button type="button" class="nx-tab" role="tab" id="tab-lck" aria-selected="false" aria-controls="view-lck" tabindex="-1" onclick="setTab('lck')">LCK <small>2026 순위</small></button>
       <button type="button" class="nx-tab" role="tab" id="tab-guide" aria-selected="false" aria-controls="view-guide" tabindex="-1" onclick="setTab('guide')">초보 가이드 <small>시작 순서·팁</small></button>
     </div>
@@ -1668,6 +1667,10 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
       m.insertBefore(d,m.firstChild);
     }catch(e){}})();</script>
     <section class="view" id="view-mayhem" role="tabpanel" aria-labelledby="tab-mayhem" data-sub="pick">
+      <div class="nx099b-subtabs" role="group" aria-label="증바람 보기 전환">
+        <button type="button" data-mayhem-sub="pick" aria-pressed="true" onclick="setMayhemSub('pick')">챔피언 · 3택 비교기</button>
+        <button type="button" id="tab-augments" data-mayhem-sub="aug" aria-pressed="false" onclick="setMayhemSub('aug')">증강 도감 · 역찾기 <small id="tab-aug-count">83종</small></button>
+      </div>
       <div class="nx099b-subtabs" role="group" aria-label="보기 전환" data-sub-panel="view-mayhem">
         <button type="button" data-sub-key="pick" aria-pressed="true" onclick="setSub099b('view-mayhem','pick')">챔피언 선택 · 빌드</button>
         <button type="button" data-sub-key="tier" aria-pressed="false" onclick="setSub099b('view-mayhem','tier')">티어 · 팀 조합</button>
@@ -1929,7 +1932,11 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
       </div>
     </section>
 
-    <section class="view" id="view-augments" role="tabpanel" aria-labelledby="tab-augments" hidden data-sub="find">
+    <section class="view" id="view-augments" role="region" aria-label="증바람 증강 도감" hidden data-sub="find">
+      <div class="nx099b-subtabs" role="group" aria-label="증바람 보기 전환">
+        <button type="button" data-mayhem-sub="pick" aria-pressed="false" onclick="setMayhemSub('pick')">챔피언 · 3택 비교기</button>
+        <button type="button" data-mayhem-sub="aug" aria-pressed="true" onclick="setMayhemSub('aug')">증강 도감 · 역찾기</button>
+      </div>
       <div class="nx099b-subtabs" role="group" aria-label="보기 전환" data-sub-panel="view-augments">
         <button type="button" data-sub-key="find" aria-pressed="true" onclick="setSub099b('view-augments','find')">역찾기 · 시너지</button>
         <button type="button" data-sub-key="dex" aria-pressed="false" onclick="setSub099b('view-augments','dex')">증강 도감</button>
@@ -2284,7 +2291,7 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
   var REPORT_MAIL = 'goldmir100@gmail.com';
   var REPORT_ISSUE = 'https://github.com/GoldMir-95/goldmir-95.github.io/issues/new';
   var CHO = ["ㄱ","ㄲ","ㄴ","ㄷ","ㄸ","ㄹ","ㅁ","ㅂ","ㅃ","ㅅ","ㅆ","ㅇ","ㅈ","ㅉ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"];
-  var TABS = ['mayhem', 'solo', 'roster', 'augments', 'lck', 'guide']; /* 074-A 표시 순서: 증바람/협곡/전체 챔피언/증강 도감/LCK/초보 가이드 (해시 id는 기존 유지) */
+  var TABS = ['mayhem', 'solo', 'roster', 'lck', 'guide']; /* 증강 도감은 증바람 탭 안 서브뷰로 통합 */ /* 074-A 표시 순서: 증바람/협곡/전체 챔피언/증강 도감/LCK/초보 가이드 (해시 id는 기존 유지) */
   var TIER_FILTERS = ['전체', 'S+', 'S', 'A'];
   /* 068-D 증바람 역할군 필터 (074-B: 증바람은 랜덤이라 라인 구분 없음 — 역할군만) */
   var ROLE_FILTERS = ['전체', '원딜', '메이지', '탱커', '전사', '서포터', '암살자'];
@@ -5365,7 +5372,24 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
     document.title = h.docTitle || DEFAULT_DOC_TITLE;
   }
 
+  function setMayhemSub(sub) {
+    state.mayhemSub = sub;
+    var aug = sub === 'aug';
+    document.getElementById('view-mayhem').hidden = aug;
+    document.getElementById('view-augments').hidden = !aug;
+    document.querySelectorAll('[data-mayhem-sub]').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-mayhem-sub') === sub));
+    });
+    if (aug) { state.tab = 'augments'; setHash(currentHash('augments')); }
+    else if (state.tab === 'augments') { state.tab = 'mayhem'; setHash(currentHash('mayhem')); }
+  }
   function setTab(name, focus, keepHash) {
+    if (name === 'augments') { /* 구 딥링크·내부 호출 호환: 증바람 탭 안 도감으로 */
+      setTab('mayhem', focus, true);
+      if (typeof setMayhemSub === 'function') setMayhemSub('aug');
+      if (!keepHash) setHash(currentHash('augments'));
+      return;
+    }
     state.tab = name;
     for (var i = 0; i < TABS.length; i++) {
       var t = TABS[i];
@@ -5374,6 +5398,8 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
       btn.setAttribute('aria-selected', String(t === name));
       btn.tabIndex = t === name ? 0 : -1;
     }
+    if (name === 'mayhem' && typeof setMayhemSub === 'function') setMayhemSub(state.mayhemSub === 'aug' && keepHash ? 'aug' : 'pick');
+    else { var va = document.getElementById('view-augments'); if (va) va.hidden = true; }
     applyHero(name); /* 074-A */
     if (name === 'roster') loadRoster();
     if (name === 'mayhem' && typeof b069RenderFavStrip === 'function') b069RenderFavStrip(); /* 069-B */
@@ -6339,7 +6365,7 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
     function applyTabHash(raw) {
       var seg = raw.split('/');
       var name = seg[0].slice(4);
-      if (TABS.indexOf(name) === -1) return false;
+      if (TABS.indexOf(name) === -1 && name !== 'augments') return false; /* 증강 도감 구 해시 호환 */
       applyHashParts(name, seg.slice(1));
       syncFilterInputs();
       renderFilters(); renderChampGrid(); renderTiers(); renderAugments(); renderSolo(); renderCombos(); render();

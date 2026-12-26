@@ -2443,7 +2443,7 @@ def run_hub_scroll_restoration() -> int:
     """B-15 회귀 검증(#18): 6개 독립 허브의 setTab 실제 동작(초기 skipHash/탭전환 해시갱신) 및 scrollRestoration 보존."""
     problems: list[str] = []
     hub_specs = [
-        ("lol", ["mayhem", "augments", "solo", "lck", "guide"], "mayhem", "augments", "lol"),
+        ("lol", ["mayhem", "solo", "roster", "lck", "guide"], "mayhem", "solo", "lol"),  # 증강 도감은 증바람 서브뷰로 통합
         ("pokemon", ["rank", "type", "stat", "team", "guide"], "rank", "type", "std"),
         ("maplestory", ["jobs", "boss", "starforce"], "jobs", "boss", "std"),
         ("arc-raiders", ["weapons", "planner", "maps", "guide"], "weapons", "planner", "std"),  # 050 가이드 탭
