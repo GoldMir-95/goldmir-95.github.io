@@ -160,9 +160,9 @@ python3 scripts/patch_pipeline_check.py --as-of "2026-12-26 04:40" --strict # er
 
 ### 4.3 현재 실행 결과 (`--as-of "2026-12-26 04:40"`)
 
-- **error 0 · warn 0 · info 4** (`--strict` exit 0) — 130-B(2026-12-26)에서 TFT `augFit` 4항목 정리·`data/apps.json` 기준일 동기화 뒤 스냅샷 재생성
+- **error 0 · warn 0 · info 5** (`--strict` exit 0) — 140-A에서 실버 팰리스 등재(PM6 info +1)·LoL 기준일 2026-12-26 동기화 뒤 스냅샷 재생성
 - 128-A 작성 시점 warn 9 = TFT `augFit` 교차 참조 누락 7건(XR1) + `data/apps.json` 기준일 불일치 2건(APP1: lol·arc-raiders) → 130-B에서 모두 정리(§3.4·§3.5)
-- info 4 = 아크 공백 3건(ARC2 Dolabra · ARC5 스킬 미보유 · ARC6 맵 POI/좌표 없음) + 아크 다음 패치 일정 미공개 1건(PM6)
+- info 5 = 아크 공백 3건(ARC2 Dolabra · ARC5 스킬 미보유 · ARC6 맵 POI/좌표 없음) + 다음 패치 일정 미공개 2건(PM6 아크 레이더스·실버 팰리스)
 - 경과 일수: LoL 11일 · TFT 6일 · 아크 4일(임계 14일, 모두 stale 아님). 다음 패치: LoL·TFT D-12(2027-01-07), 아크 미공개(null).
 - 2027-01-02 기준으로 돌리면 LoL 만 stale(18일), 2027-01-08 기준이면 세 게임 모두 stale + LoL·TFT `patch_overdue`(PM5)가 잡힙니다(테스트로 고정).
 
@@ -182,9 +182,9 @@ python3 scripts/patch_pipeline_check.py --as-of "2026-12-26 04:40" --strict # er
       "label": "LoL 증바람",
       "version": "26.24",
       "hub_version": "26.24",
-      "checked_at": "2026-12-15",
-      "hub_checked_at": "2026-12-15",
-      "checked_age_days": 11,
+      "checked_at": "2026-12-26",
+      "hub_checked_at": "2026-12-26",
+      "checked_age_days": 0,
       "stale_after_days": 14,
       "stale": false,
       "next_patch": "27.1",
@@ -194,7 +194,7 @@ python3 scripts/patch_pipeline_check.py --as-of "2026-12-26 04:40" --strict # er
       "next_patch_unpublished": false,
       "source_url": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-24-notes/",
       "ddragon_version": "16.24.1",
-      "apps_updated": "2026-12-15",
+      "apps_updated": "2026-12-26",
       "apps_matches_hub_date": true
     },
     "tft": {
@@ -232,12 +232,30 @@ python3 scripts/patch_pipeline_check.py --as-of "2026-12-26 04:40" --strict # er
       "source_url": "https://arcraiders.com/news/store-update-2-11-0",
       "apps_updated": "2026-12-22",
       "apps_matches_hub_date": true
+    },
+    "silver-palace": {
+      "label": "실버 팰리스",
+      "version": "1.0",
+      "hub_version": "1.0",
+      "checked_at": "2026-12-15",
+      "hub_checked_at": "2026-12-15",
+      "checked_age_days": 11,
+      "stale_after_days": 14,
+      "stale": false,
+      "next_patch": null,
+      "next_patch_at": null,
+      "days_to_next_patch": null,
+      "overdue": false,
+      "next_patch_unpublished": true,
+      "source_url": "https://silverpalace.elementagames.com/ko-kr/news",
+      "apps_updated": null,
+      "apps_matches_hub_date": null
     }
   },
   "apps_dates": {
     "lol": {
-      "apps_updated": "2026-12-15",
-      "hub_basis_date": "2026-12-15",
+      "apps_updated": "2026-12-26",
+      "hub_basis_date": "2026-12-26",
       "match": true
     },
     "tft": {
@@ -306,7 +324,7 @@ python3 scripts/patch_pipeline_check.py --as-of "2026-12-26 04:40" --strict # er
   "summary": {
     "errors": 0,
     "warnings": 0,
-    "info": 4
+    "info": 5
   },
   "findings": [
     {
@@ -314,6 +332,13 @@ python3 scripts/patch_pipeline_check.py --as-of "2026-12-26 04:40" --strict # er
       "level": "info",
       "message": "아크 레이더스: 다음 패치 일정 미공개(next_patch_at null) — 공지 확인 주기로 대체",
       "game": "arc-raiders",
+      "item": "next_patch_at"
+    },
+    {
+      "rule": "PM6",
+      "level": "info",
+      "message": "실버 팰리스: 다음 패치 일정 미공개(next_patch_at null) — 공지 확인 주기로 대체",
+      "game": "silver-palace",
       "item": "next_patch_at"
     },
     {
@@ -347,7 +372,7 @@ python3 scripts/patch_pipeline_check.py --as-of "2026-12-26 04:40" --strict # er
 - **실데이터 검증**: `#arc-data` 가 v2 스키마 통과(위반 0), 무기 26·ARC 26·맵 7·스킬 0, 결측 `range` 는 Dolabra 뿐, `skills` 키 없음(창작 0).
 - **중복 ID 차단**: 같은 이름의 무기·ARC·맵을 복제한 fixture 에서 `ID1` error 3건 + `--strict` exit 2.
 - **Dolabra 이중 모드 표현**: ① 현재 `null` → ARC2 info ② `{hip, ads, unit, source_url, verified_at}` 객체 → 스키마 통과·ARC2 사라짐·`represented: true` ③ 단일 숫자 → ARC3 warn ④ 불완전 객체 → ARC1 error ⑤ 비이중 무기 `range: null` → ARC4 error.
-- **실제 리포트**: 레지스트리 값 일치, `error 0 · warn 0 · info 4`, XR1 0건(정리 전 7건), APP1 0건(정리 전 lol·arc-raiders 2건), 공백 GAP-ARC-1/2/3.
+- **실제 리포트**: 레지스트리 값 일치, `error 0 · warn 0 · info 5`(140-A 실버 팰리스 등재), XR1 0건(정리 전 7건), APP1 0건(정리 전 lol·arc-raiders 2건), 공백 GAP-ARC-1/2/3.
 - **stale·overdue**: 2027-01-02(LoL 만 stale), 2027-01-08(3게임 stale + LoL·TFT overdue, error 0).
 - **불일치 fixture**: 레지스트리 version·ddragon_version(PM1)·checked_at(PM2)·미래 기준일(PM3)·형식 오류 next_patch_at(PM6 error)·source_url(PM7)·stale_after_days(PM8)·필수 필드 누락(PM9)·augFit 교체(XR1 0/1건)·apps.json 갱신(APP1/APP2).
 - **문서·CLI**: `<!-- 128A-PIPELINE -->` 스냅샷 일치, 필수 섹션·문구, `--json`/`--md`/텍스트/`--strict`, `exit_code()` 정책(error 일 때만 2).
@@ -365,7 +390,7 @@ python3 scripts/patch_pipeline_check.py --as-of "2026-12-26 04:40" --strict # er
   - `python3 scripts/check_build.py` **오류 0 · 경고 0**
   - `python3 tests/run_js_tests.py` 통과
   - `pytest tests/128a/ tests/123a/` 통과
-  - `python3 scripts/patch_pipeline_check.py --as-of "2026-12-26 04:40" --strict` exit 0(error 0 · warn 0 · info 4)
+  - `python3 scripts/patch_pipeline_check.py --as-of "2026-12-26 04:40" --strict` exit 0(error 0 · warn 0 · info 5)
 - 열린 PR/병렬 브랜치(#231·#232·#233·#129) 무수정 · **Draft PR만 생성 — 병합·운영 배포 없음**.
 
 ## 7. 한계와 후속 제안 (이번 PR 미반영)

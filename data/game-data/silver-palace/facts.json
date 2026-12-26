@@ -1,4 +1,9 @@
 {
+  "checked_at": "2026-12-15",
+  "sources": [
+    "https://silverpalace.elementagames.com/ko-kr/roles",
+    "https://silverpalacegame.wiki/guides/boss-guide-silver-palace/"
+  ],
   "note": "콘텐츠 문장에 숫자로 등장하는 확정 값만 적습니다. 로스터 인원·보스 표 행 수·속성 수처럼 데이터에서 계산되는 값은 scripts/game_data.py 가 같은 키로 채우므로 여기에 또 적지 않습니다.",
   "starter_pull": {
     "guaranteed_characters": 1,

@@ -72,6 +72,52 @@ SITE = ROOT / "site"
 DIST = ROOT / "dist"
 EXTRA_DIR = SITE / "extra"
 
+# 140-A: 생성 데이터 정적 노출 — 홈 알림 배너(135-A data/generated/home-alerts-banner.json).
+# 140-B(nexa-132b.js)가 홈에서 `../data/generated/home-alerts-banner.json` 을 fetch 하므로 이 경로가 표준이다.
+HOME_ALERTS_BANNER_REL = "data/generated/home-alerts-banner.json"
+HOME_ALERTS_BANNER_KIND = "nexa-home-alerts-banner"
+
+
+def validate_home_alerts_banner(payload: object) -> str | None:
+    """홈 알림 배너 JSON 무결성 검사 — 문제 없으면 None, 있으면 사유 문자열."""
+    if not isinstance(payload, dict):
+        return "최상위가 JSON 객체가 아닙니다"
+    if payload.get("kind") != HOME_ALERTS_BANNER_KIND:
+        return f"kind 가 {HOME_ALERTS_BANNER_KIND!r} 가 아닙니다({payload.get('kind')!r})"
+    banners = payload.get("banners")
+    if not isinstance(banners, list):
+        return "banners 배열이 없습니다"
+    for i, b in enumerate(banners):
+        if not isinstance(b, dict) or not str(b.get("id") or "").strip():
+            return f"banners[{i}] 가 id 있는 객체가 아닙니다"
+    if not isinstance(payload.get("sections"), dict):
+        return "sections 객체가 없습니다"
+    return None
+
+
+def empty_home_alerts_banner(reason: str, build_date: str) -> dict:
+    """누락·손상 시 안전 폴백 — 배너 0개의 빈 구조(140-B 가 그대로 소비해도 레이아웃·콘솔 오류 0)."""
+    return {
+        "schema_version": "1.0",
+        "kind": HOME_ALERTS_BANNER_KIND,
+        "status": "fallback-empty",
+        "generated_by": "scripts/build.py",
+        "generated_at": str(build_date),
+        "as_of": None,
+        "timezone": "Asia/Seoul",
+        "fallback": {"reason": reason, "source": HOME_ALERTS_BANNER_REL},
+        "daily_reset": None,
+        "windows": {},
+        "sources": {},
+        "summary": {"banner_count": 0},
+        "banners": [],
+        "sections": {
+            "coupons_expiring": [], "coupons_unverified_expiring": [], "coupons_expired": [],
+            "patch_upcoming": [], "patch_overdue": [], "updates_recent": [],
+        },
+        "guardrails": {"fallback": True},
+    }
+
 # 089: AdSense 스크립트는 운영 호스트에서만 로드합니다.
 # 로컬 미리보기(127.0.0.1 · localhost · ::1 · file:)에서 adsbygoogle.js 가 로드되면
 # AdSense 보고서에 로컬 페이지뷰가 섞입니다(2026-12 127.0.0.1 페이지뷰 14,288회).
@@ -1075,8 +1121,9 @@ class Guide:
         if self.slug != path.stem:
             die(f"{label}: 파일 이름과 slug({self.slug})가 다릅니다.")
         self.game = payload.get("game") or None
-        if self.game and self.game not in game_slugs:
-            die(f"{label}: game({self.game})이 registry.json 에 없습니다.")
+        # 140-A D-10: 가이드 game 은 registry 게임 또는 독립 허브(EXTRA_APPS — lol·silver-palace 등) slug 를 쓸 수 있습니다.
+        if self.game and self.game not in game_slugs and self.game not in EXTRA_APPS:
+            die(f"{label}: game({self.game})이 registry.json 또는 EXTRA_APPS 에 없습니다.")
         self.published_at = str(payload.get("published_at") or "")
         if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", self.published_at):
             die(f"{label}: published_at 은 YYYY-MM-DD 형식이어야 합니다.")
@@ -4368,6 +4415,15 @@ class Site:
                 return app_slug
         return None
 
+    def guide_game_label(self, guide: Guide, lang: str) -> str:
+        """가이드의 게임 표시 이름 — registry 게임 → 독립 허브 라벨(140-A: game=EXTRA_APPS slug 지원)."""
+        if guide.game and guide.game in self.by_slug:
+            return self.by_slug[guide.game].title(lang)
+        slug = self.guide_game_slug(guide)
+        if slug and slug in EXTRA_APPS:
+            return self.app_label(slug, lang)
+        return ""
+
     def related_guides(self, guide: Guide, limit: int = 3) -> list[Guide]:
         """같은 게임 가이드만 관련 글로 — 게임 없는 글은 최신 글에서(062-B).
 
@@ -5494,8 +5550,8 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
                 "title": f"[{self.P.get('guides.badge', lang)}] {guide.title(lang)}",
                 "link": f"{self.origin}{self.guide_url(lang, guide)}",
                 "guid": guid,
-                "category": (self.by_slug[guide.game].title(lang)
-                             if guide.game else self.P.get("guides.title", lang)),
+                "category": (self.guide_game_label(guide, lang)
+                             or self.P.get("guides.title", lang)),
                 "desc": guide.summary(lang),
             })
         # 066-G: RSS 2.0 날짜는 RFC 822 형식이어야 합니다. ISO 문자열을 그대로
@@ -5859,14 +5915,15 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
                     "img": "", "color": "#8b93a7", "genre": "",
                 })
             for guide in self.guides:
-                game_name = self.by_slug[guide.game].title(lang) if guide.game else self.site_name
+                game_name = self.guide_game_label(guide, lang) or self.site_name
+                in_registry = bool(guide.game) and guide.game in self.by_slug
                 entries.append({
                     "kind": "guide", "cat": "guide", "slug": guide.game or "", "lang": lang, "title": guide.title(lang),
                     "updated": guide.updated_at,
                     "sub": guide.summary(lang), "url": self.guide_url(lang, guide),
                     "badge": self.P.get("search.cat.guide", lang),
                     "img": self.cover_url(guide.game) if guide.game else "",
-                    "color": self.by_slug[guide.game].theme_value("accent", "#ff2e63") if guide.game else "#8b93a7",
+                    "color": self.by_slug[guide.game].theme_value("accent", "#ff2e63") if in_registry else "#8b93a7",
                     "genre": self.genre_of.get(guide.game, "") if guide.game else "",
                     "keys": dedupe_keys(" ".join(filter(None, [guide.search_blob(lang), game_name,
                                                               " ".join(guide.tags), "가이드", "guide", "指南"]))),
@@ -6912,6 +6969,37 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
         if alias_rel != path.lstrip("/"):
             self.write(alias_rel, payload)
 
+    def build_generated_data(self) -> int:
+        """140-A: 생성 데이터(data/generated/home-alerts-banner.json)를 dist/data/generated/ 로 노출한다.
+
+        - 정상: 원본 바이트 그대로 복사(135-A 스냅샷과 바이트 일치 유지).
+        - 누락·손상(JSON 아님·kind 불일치·banners 배열 없음): 경고를 남기고 빈 배너 안전 폴백을 쓴다.
+          (빌드는 실패시키지 않고, 140-B 가 fetch 해도 404·파싱 오류가 나지 않게 한다.)
+        """
+        rel = HOME_ALERTS_BANNER_REL
+        src = ROOT / rel
+        out_path = DIST / rel
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        reason: str | None
+        if not src.is_file():
+            reason = f"원본 파일 없음: {rel}"
+        else:
+            try:
+                raw = src.read_text(encoding="utf-8")
+                payload = json.loads(raw)
+            except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+                reason = f"JSON 읽기/파싱 오류: {type(exc).__name__}: {exc}"
+            else:
+                reason = validate_home_alerts_banner(payload)
+                if reason is None:
+                    out_path.write_text(raw, encoding="utf-8")
+                    return 1
+        self.warnings.append(
+            f"{rel} — {reason} → 빈 배너 안전 폴백을 dist/{rel} 에 씁니다 (140-A 빌드 가드)")
+        fallback = empty_home_alerts_banner(reason, self.build_date)
+        out_path.write_text(json.dumps(fallback, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        return 1
+
     def copy_static(self) -> int:
         src = SITE / "static"
         dst = DIST / "assets"
@@ -7239,11 +7327,13 @@ def main() -> int:
     extra = site.build_extra()
     tool_pages = site.build_tool_pages()
     site.build_search_index()
+    generated = site.build_generated_data()
 
     files = sum(1 for p in DIST.rglob("*") if p.is_file())
     print(f"[build] 완료 — 콘텐츠 페이지 {pages}개 (게임 {len(site.games)} × 언어 {len(site.languages)}), "
           f"가이드·정책 페이지 {static_pages}개 (가이드 {len(site.guides)}편 × 언어 {len(site.languages)} + 정책 5종), "
-          f"바로가기 {shortcuts}개, 독립 허브 {extra}개 파일, 독립 도구 페이지 {tool_pages}개, 파일 {files}개, 에셋 {assets}개 → dist/")
+          f"바로가기 {shortcuts}개, 독립 허브 {extra}개 파일, 독립 도구 페이지 {tool_pages}개, "
+          f"생성 데이터 {generated}개, 파일 {files}개, 에셋 {assets}개 → dist/")
     print(f"[build] 기준 주소 {site.origin}{site.base_path or '/'} · build id {site.build_id} · {site.build_date}")
     if verification_file:
         print(f"[build]   · /{verification_file} — 검색엔진 소유확인 파일 (Google Search Console)")
