@@ -12,7 +12,7 @@
 2. 4뷰포트(360×800 / 390×844 / 768×1024 / 1280×800) 실측
    - 첫 화면(스크롤 0)에서 1티어(S) 덱 첫 행이 뷰포트 안에 온전히 노출
    - 가로 스크롤(`scrollWidth <= clientWidth`) 0건 — 문서·행·아코디언 패널·보드
-   - 테이블 헤더 vs 행 열 개수·지표 라벨 일치 (1등(win) 열/정렬은 데이터 없음으로 숨김 — 정합성 확인)
+   - 테이블 헤더 vs 행 열 개수·지표 라벨 일치 (126-D: 126-A win 데이터로 1등 열·정렬 노출 — 헤더·행·정렬 일관)
    - 아코디언 확장 후 4×7 배치 보드: 초상화-이름·성급·아이템 겹침 0, 셀 넘침/잘림 측정
    - 검색(일반·초성·0건) · 티어/운영/특성 필터 · 정렬 · 비교(최대 3) · 초기화
    - 모든 보이는 `<img>`: complete && naturalWidth > 0, 폴백(`data-nxs-auto-fail`, `img[data-nxs-failed]`, `.is-broken`) 0
@@ -378,7 +378,8 @@ INTERACT_JS = r"""() => {
   const sort = document.getElementById('deck-sort');
   sort.value = 'avg'; fire(sort, 'change'); out.sortAvg = info().map((r) => r.stats[0]);
   sort.value = 'pick'; fire(sort, 'change'); out.sortPick = info().map((r) => r.stats[1]);
-  sort.value = 'top4'; fire(sort, 'change'); out.sortTop4 = info().map((r) => r.stats[2]);
+  sort.value = 'win'; fire(sort, 'change'); out.sortWin = info().map((r) => r.stats[2]);
+  sort.value = 'top4'; fire(sort, 'change'); out.sortTop4 = info().map((r) => r.stats[3]);
   sort.value = 'tier'; fire(sort, 'change'); out.sortTier = info().map((r) => r.tier);
   out.sortOpts = [...sort.options].map((o) => o.value);
 
@@ -600,11 +601,13 @@ def main() -> int:
                     check(f"[{name}] 1180px 이하: 헤더는 반응형 설계로 숨김(display:none) · 지표 라벨/개수는 헤더와 동일",
                           hd["headDisplay"] == "none" and hd["statLabels"] == ["|".join(hd["statSpans"])] and hd["statCounts"] == [len(hd["statSpans"])],
                           {"headDisplay": hd["headDisplay"], "statSpans": hd["statSpans"], "statLabels": hd["statLabels"], "statCounts": hd["statCounts"]})
-                check(f"[{name}] 데이터 누락(1등=win) 열·정렬 옵션 숨김 일관성: hasWin=False · 헤더 '1등' 없음 · 정렬 'win' 없음",
-                      (not hd["hasWin"]) and (not hd["hasHeaderWin"]) and (not hd["hasSortWin"])
-                      and hd["sortOpts"] == ["tier", "avg", "top4", "pick"],
+                check(f"[{name}] 126-A win 데이터로 4대 지표(평균 등수·픽률·1등·순방) 열·정렬 노출: hasWin=True · 헤더 4열 == 행 4지표 · 정렬 win 포함",
+                      hd["hasWin"] and hd["hasHeaderWin"] and hd["hasSortWin"]
+                      and hd["statSpans"] == ["평균 등수", "픽률", "1등", "순방"] and hd["statCounts"] == [4]
+                      and hd["sortOpts"] == ["tier", "avg", "top4", "win", "pick"],
                       {"hasWin": hd["hasWin"], "hasHeaderWin": hd["hasHeaderWin"], "hasSortWin": hd["hasSortWin"],
-                       "sortOpts": hd["sortOpts"], "deckDataStatsKeys": hd["deckDataStatsKeys"]})
+                       "statSpans": hd["statSpans"], "statCounts": hd["statCounts"], "sortOpts": hd["sortOpts"],
+                       "deckDataStatsKeys": hd["deckDataStatsKeys"]})
                 vp["dataGaps"] = {"win": hd["hasWin"], "unitCost": hd["unitCostPresent"]}
 
                 # 5) 아코디언 확장 → 4×7 보드
@@ -621,7 +624,7 @@ def main() -> int:
                 check(f"[{name}] 보드 셀 잘림 0 (셀 scrollWidth <= clientWidth) — 덱1: {bd.get('cellOver')}칸 넘침(max {bd.get('maxOver')}px)",
                       bd.get("cellOver") == 0 and bd.get("outBox") == 0,
                       {"cellOver": bd.get("cellOver"), "maxOver": bd.get("maxOver"), "outBox": bd.get("outBox"), "problems": bd.get("problems")},
-                      hold=True, holds=holds)
+                      hold=False)
                 check(f"[{name}] 보드 초상화 이미지 로드 ok (보드 내 {bd.get('imgs')}개)", bd.get("imgsBad") == 0, {"imgs": bd.get("imgs"), "bad": bd.get("imgsBad")})
 
                 # 확장 후 가로 넘침
@@ -665,13 +668,15 @@ def main() -> int:
                 avg_vals = [num(v) for v in it["sortAvg"]]
                 pick_vals = [num(v) for v in it["sortPick"]]
                 top4_vals = [num(v) for v in it["sortTop4"]]
+                win_vals = [num(v) for v in it["sortWin"]]
                 tier_seq = it["sortTier"]
                 ranks = {"S+": 0, "S": 1, "A": 2, "B": 3}
-                check(f"[{name}] 정렬: avg 오름차순 · pick 내림차순 · top4 내림차순 · tier(S→A)",
+                check(f"[{name}] 정렬: avg 오름차순 · pick 내림차순 · win 내림차순 · top4 내림차순 · tier(S→A)",
                       avg_vals == sorted(avg_vals) and pick_vals == sorted(pick_vals, reverse=True)
+                      and win_vals == sorted(win_vals, reverse=True)
                       and top4_vals == sorted(top4_vals, reverse=True)
                       and [ranks[t] for t in tier_seq] == sorted(ranks[t] for t in tier_seq),
-                      {"avg": avg_vals, "pick": pick_vals, "top4": top4_vals, "tier": tier_seq})
+                      {"avg": avg_vals, "pick": pick_vals, "win": win_vals, "top4": top4_vals, "tier": tier_seq})
                 check(f"[{name}] 비교 체크박스: 2덱 표(table) · 3덱(table 4열) · 4번째 무시(최대 3) · 비우기",
                       it["cmp2"]["hidden"] is False and it["cmp2"]["th"] == 3 and it["cmp2"]["pressed"] == 2
                       and it["cmp3"]["hidden"] is False and it["cmp3"]["th"] == 4 and it["cmp3"]["pressed"] == 3
@@ -688,9 +693,9 @@ def main() -> int:
                       ab["boards"] == 11 and ab["boardsBad"] == 0 and ab["overlap"] == 0, ab)
                 check(f"[{name}] 전 덱 보드 셀 잘림 0 ({ab['cellOver']}칸 넘침 max {ab['maxOver']}px · 셀 밖 이탈 {ab['outBox']}칸)",
                       ab["cellOver"] == 0 and ab["outBox"] == 0,
-                      {"cellOver": ab["cellOver"], "maxOver": ab["maxOver"], "outBox": ab["outBox"], "overs": ab["overs"]}, hold=True, holds=holds)
+                      {"cellOver": ab["cellOver"], "maxOver": ab["maxOver"], "outBox": ab["outBox"], "overs": ab["overs"]}, hold=False)
                 check(f"[{name}] 전 덱 보드 이름 텍스트 잘림 0 (ellipsis {ab['capClip']}건 / 표시 {ab['capShown']}칸)",
-                      ab["capClip"] == 0, {"capShown": ab["capShown"], "capClip": ab["capClip"], "clips": ab["clips"]}, hold=True, holds=holds)
+                      ab["capClip"] == 0, {"capShown": ab["capShown"], "capClip": ab["capClip"], "clips": ab["clips"]}, hold=False)
                 # 전체 확장 상태에서 이미지 로드 (lazy 소진)
                 scroll_through(page, 420)
                 st1 = img_state(page)
@@ -788,13 +793,13 @@ def main() -> int:
             print("  dark :", json.dumps(dark, ensure_ascii=False))
             check("G5. 라이트 테마(첫 방문 기본): 덱 행 텍스트 대비 ≥ 4.5 (WCAG AA) — 덱명/등급/지표값/지표라벨/헤더",
                   all(v is not None and v["contrast"] >= 4.5 for v in light["items"].values()),
-                  {k: (v and v["contrast"]) for k, v in light["items"].items()}, hold=True, holds=summary["holds"])
+                  {k: (v and v["contrast"]) for k, v in light["items"].items()}, hold=False)
             check("G5b. 다크 테마: 덱 행 텍스트 대비 ≥ 4.5",
                   all(v is not None and v["contrast"] >= 4.5 for v in dark["items"].values()),
                   {k: (v and v["contrast"]) for k, v in dark["items"].items()})
             check("G5c. 기본 라이트 테마에서도 표 카드 배경이 다크(#0e1017)로 유지",
-                  light["items"]["deck-name"]["bg"] == "rgb(14, 16, 23)",
-                  light["items"]["deck-name"]["bg"], hold=True, holds=summary["holds"])
+                  light["items"]["deck-name"]["bg"] == "rgb(14,16,23)",
+                  light["items"]["deck-name"]["bg"], hold=False)
             ctx.close()
 
             # ---------- G4. CDN 차단(이미지 실패) 폴백 시나리오 ----------
@@ -843,7 +848,7 @@ def main() -> int:
                 check(f"[{name}] CDN 차단: 폴백 초상 전환(autoFail>0) · 깨진 alt 노출 0 · 가로 넘침 0 · 덱 11행/보드 유지",
                       st["autoFail"] > 0 and st["brokenAltShown"] == 0 and st["docSW"] <= st["docCW"] and st["rows"] == 11, st)
                 check(f"[{name}] CDN 차단(이미지 실패) 시 pageerror 0 — 인라인 onerror 런타임 에러 없음 (현재 {len(perrs)}건)",
-                      len(perrs) == 0, {"pageErrors": len(perrs), "kinds": dict(err_counts)}, hold=True, holds=summary["holds"])
+                      len(perrs) == 0, {"pageErrors": len(perrs), "kinds": dict(err_counts)}, hold=False)
                 ctx.close()
             summary["global"]["blockedCdn"] = blocked
 

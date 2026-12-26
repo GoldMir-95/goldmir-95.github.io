@@ -832,6 +832,7 @@
   .bcell.cost-1{border-color:#9aa3ad}.bcell.cost-2{border-color:#3fb97f}
   .bcell.cost-3{border-color:#3f8fd2}.bcell.cost-4{border-color:#b45fd6}
   .bcell.cost-5{border-color:var(--gold)}
+  .bcell.cost-7{border-color:#e879f9}
   @media (max-width:430px){
     .board{padding:8px}.bcell{min-height:48px;padding:3px 1px}
     .bcell .ico{width:26px;height:26px}
@@ -839,6 +840,10 @@
     .bcell .dg-cap{display:none}
     .bcell .dg-items .ico{width:11px;height:11px}
     .tchips i{padding-inline:7px}
+  }
+  /* 126-D: 431–1180px 보드 셀에서 긴 유닛 이름(그레이브즈·모데카이저 등)은 ellipsis 대신 2줄 줄바꿈 — 768px 8칸 잘림 해소 */
+  @media (min-width:431px) and (max-width:1180px){
+    .bcell .dg-cap{white-space:normal;overflow-wrap:anywhere;line-height:1.15;text-overflow:clip}
   }
 
   /* ===== 126-B 긴급 전면 리디자인: 슬림 헤드 · 초슬림 컨트롤 바 · 와이드 다크 고밀도 덱 테이블 · 행 아코디언 ===== */
@@ -895,11 +900,13 @@
   /* 코스트 테두리 + onerror 모노그램 (cost 데이터 있을 때만 색상, 없으면 중립) */
   .ico.cost-1{border-color:#9aa3ad}.ico.cost-2{border-color:#3fb97f}.ico.cost-3{border-color:#3f8fd2}
   .ico.cost-4{border-color:#b45fd6}.ico.cost-5{border-color:var(--gold)}
+  .ico.cost-7{border-color:#e879f9}
   .ico.is-broken{background:var(--panel-3)}
   .ico.is-broken::before{color:var(--text-2)}
   .ico.cost-1.is-broken::before{color:#c3cad2}.ico.cost-2.is-broken::before{color:#5fd69b}
   .ico.cost-3.is-broken::before{color:#6db3e8}.ico.cost-4.is-broken::before{color:#cf8ae8}
   .ico.cost-5.is-broken::before{color:var(--gold-2)}
+  .ico.cost-7.is-broken::before{color:#f0a6ff}
   html[data-nxs-game="tft"] .tft-tablecard .dk-items{padding-left:10px;gap:4px;justify-content:flex-start}
   html[data-nxs-game="tft"] .tft-tablecard .dk-items .ico{width:30px;height:30px;border-radius:7px}
   .dk-slot-empty{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:7px;
@@ -953,6 +960,7 @@
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
+<link rel="stylesheet" href="{{BASE}}/assets/css/nexa-132b.css?v={{BUILD_ID}}">
 <script src="{{BASE}}/assets/js/nexa-image-system.js?v={{BUILD_ID}}"></script>
 </head>
 <body>
@@ -1027,10 +1035,10 @@
           </div>
         </div>
         <div class="b069-shelf" id="b069-deck-shelf" data-069b="deck-shelf" aria-label="즐겨찾기·최근 본 덱"></div>
-        <div class="deck-compare" id="deck-compare" hidden></div>
+        <div class="deck-compare" id="deck-compare" data-component="DeckCompare" hidden></div>
         <div class="deck-head" aria-hidden="true">
           <span class="h-tier">등급</span><span class="h-name">덱</span><span class="h-units">시너지 · 유닛</span>
-          <span class="h-items">캐리 아이템</span><span class="h-stats" id="deck-head-stats"><span>평균 등수</span><span>픽률</span><span>순방</span></span><span class="h-cmp">비교</span><span class="h-exp">펼치기</span>
+          <span class="h-items">캐리 아이템</span><span class="h-stats" id="deck-head-stats"><span>평균 등수</span><span>픽률</span><span>1등</span><span>순방</span></span><span class="h-cmp">비교</span><span class="h-exp">펼치기</span>
         </div>
         <div id="deck-rows"></div>
         <p class="item-live" id="deck-item-live" role="status" aria-live="polite"></p>
@@ -3933,7 +3941,7 @@
     if (cid && TFT_ONLY[cid]) src = TFT_CDN + TFT_ONLY[cid] + '.png';
     else if (cid && !NO_DD[cid]) src = DD + cid + '.png';
     var size = ICO_SIZE[cls] || "sm";
-    var costCls = (cost >= 1 && cost <= 5) ? ' cost-' + cost : '';
+    var costCls = (cost >= 1 && cost <= 5) ? ' cost-' + cost : (cost === 7 ? ' cost-7' : ''); /* 126-D: 세트 19 7코스트(스미치) 테두리 */
     if (!src) return NXS.portrait({ name: name, color: "#b48a4e", emblem: "sword", size: size, cls: "ico " + cls + costCls });
     return '<span class="ico ' + cls + costCls + '" data-l="' + esc(name.charAt(0)) + '">' +
       '<img src="' + src + '" alt="' + esc(name) + '" data-fb="' + esc(name) + '" data-nxs-emblem="sword" width="34" height="34" loading="lazy" decoding="async"' +
@@ -5570,5 +5578,6 @@
 })();
 </script>
 <script src="{{BASE}}/assets/js/chrome.js?v={{BUILD_ID}}" defer></script>
+<script src="{{BASE}}/assets/js/nexa-132b.js?v={{BUILD_ID}}" defer></script>
 </body>
 </html>

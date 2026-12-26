@@ -168,14 +168,14 @@ def test_hub_matches_meta_snapshot(hub_data, meta):
 
 
 def test_win_column_now_has_data(meta, hub_data, hub_html):
-    """헤더에만 있던 1등(승률) 지표 — 데이터 측 원인(stats.win 부재) 해소 확인."""
-    assert "평균 등수 · 순방 · 1등 · 픽률" in hub_html  # 헤더 4지표 표기는 그대로
+    """1등(승률) 지표 — 데이터(stats.win)가 생기면 126-B 동적 헤더·행이 1등 열을 그린다."""
     for h in hub_data["decks"]:
         assert "win" in h["stats"] and h["stats"]["win"].endswith("%"), h["id"]
     for d in meta["decks"]:
         assert d["stats"]["win_rate"] is not None, d["id"]
-    # 렌더 코드는 데이터가 있을 때 1등을 그리고, 없을 때는 그리지 않는다(날조 금지 유지)
-    assert "d.stats.win ? '<span class=\"dk-stat dk-win\">" in hub_html
+    # 126-D 통합: 126-B 는 지표 열을 deckStatCols 로 데이터 기반 구성 — win 데이터가 있으면 1등 열·정렬을 자동 노출
+    assert "if (D.decks.some(function (d) { return d.stats.win; })) cols.push({ key: 'win', label: '1등' });" in hub_html
+    assert "d.stats[c.key]" in hub_html  # 행 지표는 cols 순서대로 그린다(헤더=행 라벨 일치)
 
 
 # --------------------------------------------------------------------------- #
