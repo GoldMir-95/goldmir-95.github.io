@@ -1,0 +1,136 @@
+{
+  "schema_version": "1.0",
+  "contract": "nexa-overlay-client",
+  "task": "152-A",
+  "description": "NEXA PC 오버레이 클라이언트(Tauri v2)가 /api/overlay/v1/{game} 경량 JSON 번들(146-A)을 ETag/If-None-Match(304) 폴링으로 소비하고, 네트워크 오류 시 메모리·디스크 캐시로 폴백하는 계약. 서버·클라이언트 모두 이 파일의 상수를 SSOT 로 쓴다.",
+  "endpoint": {
+    "base_url": "https://goldmir-95.github.io",
+    "path_template": "/api/overlay/v1/{game}",
+    "method": "GET",
+    "supported_games": ["tft", "lol", "silver-palace"],
+    "unsupported_game_status": 404,
+    "max_response_bytes": 51200,
+    "response_content_type": "application/json; charset=utf-8"
+  },
+  "polling": {
+    "interval_sec": 60,
+    "active_interval_sec": 30,
+    "timeout_ms": 4000,
+    "pause_when_hidden": true,
+    "request_headers": {
+      "Accept": "application/json",
+      "If-None-Match": "{cached_etag}"
+    },
+    "backoff": {
+      "initial_sec": 60,
+      "factor": 2,
+      "max_sec": 900,
+      "jitter_ratio": 0.2
+    }
+  },
+  "etag_cache": {
+    "etag_header": "ETag",
+    "if_none_match_header": "If-None-Match",
+    "etag_pattern": "^\"sha256-[0-9a-f]{64}\"$",
+    "strong_etag_only": true,
+    "weak_etag_policy": "reject: W/ 접두사가 붙은 약한 ETag 는 저장·비교하지 않는다",
+    "if_none_match_semantics": "쉼표 목록·'*' 허용(304 판정은 146-A matchesIfNoneMatch 와 같은 규칙)",
+    "not_modified_status": 304,
+    "not_modified_body_bytes": 0,
+    "cache_control": "public, max-age=60, stale-while-revalidate=300",
+    "ttl_sec": 60
+  },
+  "on_response": {
+    "200": {
+      "apply": "replace",
+      "verify_checksum": true,
+      "store_etag": true,
+      "reset_backoff": true
+    },
+    "304": {
+      "apply": "keep",
+      "refresh_fetched_at": true,
+      "reset_backoff": true
+    },
+    "404": {
+      "apply": "stop_polling",
+      "phase": "unsupported_game",
+      "keep_cache": true
+    },
+    "429": {
+      "apply": "keep",
+      "backoff": true,
+      "honor_retry_after_sec": true
+    },
+    "5xx": {
+      "apply": "keep",
+      "backoff": true
+    },
+    "timeout": {
+      "apply": "offline_fallback",
+      "backoff": true
+    },
+    "network_error": {
+      "apply": "offline_fallback",
+      "backoff": true
+    },
+    "checksum_mismatch": {
+      "apply": "discard",
+      "keep_last_good": true
+    }
+  },
+  "offline_fallback": {
+    "enabled": true,
+    "order": ["memory_cache", "disk_cache", "empty_state"],
+    "memory_key": "overlay:bundle:{game}",
+    "disk_cache_path": "overlay-cache/{game}.json",
+    "disk_meta_path": "overlay-cache/{game}.meta.json",
+    "disk_meta_fields": ["game_slug", "etag", "checksum", "patch_version", "fetched_at", "bytes"],
+    "max_stale_sec": 86400,
+    "stale_badge_after_sec": 300,
+    "on_stale_beyond_max": "serve last good snapshot with offline_expired=true and keep backing off",
+    "empty_state": {
+      "label": "오프라인 — 캐시 없음",
+      "retry": "backoff"
+    }
+  },
+  "integrity": {
+    "checksum_algorithm": "sha256",
+    "checksum_prefix": "sha256:",
+    "checksum_pattern": "^sha256:[0-9a-f]{64}$",
+    "checksum_covers": "etag·checksum 필드를 제외한 번들 본문의 정규 JSON(sort_keys, separators=(',',':'), UTF-8)",
+    "etag_matches_checksum": true,
+    "verify_on": ["200"]
+  },
+  "budgets": {
+    "binary_bytes_max": 15728640,
+    "resident_memory_bytes_max": 83886080,
+    "window": {
+      "width": 360,
+      "height": 520,
+      "transparent": true,
+      "always_on_top": true,
+      "resizable": false,
+      "skip_taskbar": true
+    },
+    "poll_response_bytes_max": 51200,
+    "idle_cpu_percent_max": 1
+  },
+  "hotkeys": {
+    "toggle_overlay": "Alt+X",
+    "toggle_click_through": "Alt+C",
+    "dismiss": "Escape",
+    "click_through_default": true,
+    "focus_steal_on_show": false
+  },
+  "delta_webhook": {
+    "spec_path": "overlay-app/api/webhook-delta-spec.json",
+    "headers": {
+      "signature": "X-Nexa-Signature",
+      "timestamp": "X-Nexa-Timestamp",
+      "event_id": "X-Nexa-Event-Id"
+    },
+    "on_applied": "replace cache snapshot, store snapshot_etag as cached_etag",
+    "on_baseline_mismatch": "re-fetch GET /api/overlay/v1/{game} full snapshot"
+  }
+}
