@@ -1426,6 +1426,22 @@ section[data-sub="coupon"] [data-100b-sec]:not([data-100b-sec~="coupon"]){displa
   #tab-search .search-input{min-height:48px;font-size:16px}
   #tab-search .chip,#tab-search .search-submit,#tab-search .search-clear{min-height:44px;min-width:44px}
   @media (max-width:768px){#tab-search .search-hint{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}}
+
+  /* 140-B 첫 화면 3초 컷: 임무 검색을 배너 최상단으로, 모바일 상단 압축 */
+  .sp-mission-search{margin-top:12px;max-width:560px}
+  .sp-mission-search .search-input{min-height:48px;font-size:16px}
+  .sp-mission-search .search-submit{min-height:48px;min-width:44px}
+  @media (max-width:480px){
+    .sp-banner .nx-strip-inner{padding:10px 0 8px;gap:8px}
+    .sp-banner .nx-eyebrow,.sp-banner-lead,.sp-banner .nx-intro-more,.sp-banner .sp-calc-jump,.sp-banner .nx-kpis{display:none}
+    .sp-banner h1{font-size:20px;margin-top:0}
+    .sp-mission-search{margin-top:8px}
+    .sp-mission-search .search-hint{display:none}
+    .sp-banner .e65-quick{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+    .sp-banner .e65-q{padding:8px;min-height:44px}
+    .sp-banner .e65-q small,.sp-banner .e65-arr{display:none}
+    .sp-banner .e65-q b{font-size:12px}
+  }
 </style>
 </head>
 <body>
@@ -1505,6 +1521,24 @@ section[data-sub="coupon"] [data-100b-sec]:not([data-100b-sec~="coupon"]){displa
         <p class="nx-eyebrow">Ver 1.0 · 잿더미 신데렐라</p>
         <h1>실버 팰리스 <em>공략 허브</em></h1>
         <p class="sp-banner-lead">실버 팰리스 캐릭터 20명 도감·파티 빌더, 보스·게이트 공략과 활력·천장 계산을 한 화면에서 확인하세요.</p>
+        <div class="sp-mission-search" data-component="MissionSearchTop">
+          <form class="search-form" role="search" onsubmit="handleSearchSubmit(event)">
+            <div class="search-field">
+              <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
+              <input id="search-input" type="search" class="search-input" autocomplete="off"
+                     placeholder="임무 이름이나 화면에 나온 문구를 입력하세요"
+                     aria-label="임무 검색" oninput="handleSearchInput(this.value);if(this.value)switchTab('search')" />
+              <button type="button" class="search-clear" id="clear-search-btn" onclick="resetSearch()" aria-label="검색어 지우기" hidden>×</button>
+            </div>
+            <button type="submit" class="btn btn--gold search-submit">검색</button>
+          </form>
+          <p class="search-hint">
+            <span>초성 검색 <kbd>ㅅㄱㅅㅎ</kbd></span>
+            <span>화면 문구 일부만 넣어도 찾습니다</span>
+            <span><kbd>/</kbd> 키로 바로 입력</span>
+          </p>
+
+        </div>
         <details class="nx-intro-more">
           <summary>보스·임무·계산기 안내 자세히</summary>
           <p>1.0 캐릭터 20명의 등급·속성·역할·획득처를 한 표에서 보고, 카드를 눌러 4인 파티를 짭니다.
@@ -1667,22 +1701,6 @@ section[data-sub="coupon"] [data-100b-sec]:not([data-100b-sec~="coupon"]){displa
       <!-- 임무 검색 -->
       <section class="panel" id="tab-search" role="tabpanel" aria-label="임무 검색" data-component="MissionSearchClient" hidden>
         <div class="search-card">
-          <form class="search-form" role="search" onsubmit="handleSearchSubmit(event)">
-            <div class="search-field">
-              <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
-              <input id="search-input" type="search" class="search-input" autocomplete="off"
-                     placeholder="임무 이름이나 화면에 나온 문구를 입력하세요"
-                     aria-label="임무 검색" oninput="handleSearchInput(this.value)" />
-              <button type="button" class="search-clear" id="clear-search-btn" onclick="resetSearch()" aria-label="검색어 지우기" hidden>×</button>
-            </div>
-            <button type="submit" class="btn btn--gold search-submit">검색</button>
-          </form>
-          <p class="search-hint">
-            <span>초성 검색 <kbd>ㅅㄱㅅㅎ</kbd></span>
-            <span>화면 문구 일부만 넣어도 찾습니다</span>
-            <span><kbd>/</kbd> 키로 바로 입력</span>
-          </p>
-
           <div class="chip-row">
             <span class="chip-label">바로가기</span>
             <button type="button" class="chip" onclick="goTab('roster')">캐릭터 도감 20명</button>
@@ -2724,6 +2742,7 @@ function handleSearchSubmit(e) {
   if (e) e.preventDefault();
   const q = document.getElementById("search-input").value;
   currentQuery = q;
+  switchTab("search");
   renderSearchWorkspace();
 }
 
