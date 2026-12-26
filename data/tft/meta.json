@@ -3,10 +3,10 @@
   "game": "tft",
   "patch_version": "19.2",
   "patch_since": "2026-12-15",
+  "checked_at": "2026-12-26",
   "augment_patch": "19.1",
   "augment_patch_note": "증강 20종 S/A 등급은 19.1 기준 편집 판단을 유지합니다(130-B: 19.2 등급을 판정할 공개 출처 없음). 19.2 공식 패치 노트에서 '복제 생성' 등 일부 증강 조정이 확인돼 19.1 등급을 19.2 라고 표기하지 않습니다.",
   "updated_at": "2026-12-26T15:08:02+09:00",
-  "updated_at_kst": "2026-12-26 15:08 KST",
   "meta_checked": "2026-12-26",
   "meta_checked_before": "2026-12-26",
   "ddragon_version": "16.24.1",
@@ -16,6 +16,39 @@
     "tft_item_base": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/",
     "tft_trait_base": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/"
   },
+  "sources": [
+    {
+      "url": "https://op.gg/ko/tft/meta-trends/comps",
+      "name": "OP.GG TFT 메타 트렌드",
+      "kind": "stats",
+      "checked_at": "2026-12-26"
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/",
+      "name": "Data Dragon 16.24.1 champion 아이콘",
+      "kind": "data-cdn"
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/",
+      "name": "Data Dragon 16.24.1 tft-champion 아이콘",
+      "kind": "data-cdn"
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/",
+      "name": "Data Dragon 16.24.1 tft-item 아이콘",
+      "kind": "data-cdn"
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/",
+      "name": "Data Dragon 16.24.1 tft-trait 아이콘",
+      "kind": "data-cdn"
+    },
+    {
+      "url": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/",
+      "name": "TFT 19.2 패치 노트 (공식)",
+      "kind": "patch-notes"
+    }
+  ],
   "tft_only_icons": {
     "Smeech": {
       "icon": "DA_Smeech19.png",

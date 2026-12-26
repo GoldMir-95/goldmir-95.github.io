@@ -56,6 +56,7 @@ HUB = ROOT / "site" / "extra" / "tft" / "index.html"
 DATA_DIR = ROOT / "data" / "tft"
 META_PATH = DATA_DIR / "meta.json"
 SOURCES_DIR = DATA_DIR / "sources"
+PIPELINE_PATH = ROOT / "data" / "patch-pipeline.json"
 
 KST = timezone(timedelta(hours=9))
 
@@ -606,7 +607,9 @@ def build_snapshot(hub_data: dict, dd: dict, opgg: dict, now: datetime,
             "19.2 공식 패치 노트에서 '복제 생성' 등 일부 증강 조정이 확인돼 19.1 등급을 19.2 라고 표기하지 않습니다."
         ),
         "updated_at": iso(now),
-        "updated_at_kst": now.strftime("%Y-%m-%d %H:%M KST"),
+        # 140-A: core-hub-meta v1.0 표준 필드 — 표준 `checked_at` 을 `meta_checked` 와 함께 둔다.
+        # (D-2: 표시용 `updated_at_kst` 문자열은 파생 표시로만 쓰고 저장하지 않는다.)
+        "checked_at": meta_checked,
         "meta_checked": meta_checked,
         "meta_checked_before": hub_checked_before,
         "ddragon_version": dd["version"],
@@ -616,6 +619,8 @@ def build_snapshot(hub_data: dict, dd: dict, opgg: dict, now: datetime,
             "tft_item_base": f"{DD_BASE}/cdn/{dd['version']}/img/tft-item/",
             "tft_trait_base": f"{DD_BASE}/cdn/{dd['version']}/img/tft-trait/",
         },
+        # 140-A D-5: 상위 sources[] — core-hub-meta v1.0 표준 출처 목록(URL 기준 중복 제거).
+        "sources": _standard_sources(meta_checked, dd["version"], opgg.get("url") or OPGG_URL),
         "tft_only_icons": {
             cid: {
                 "icon": (dd.get("tft_champions") or {}).get(name, {}).get("icon"),
@@ -668,6 +673,38 @@ def build_snapshot(hub_data: dict, dd: dict, opgg: dict, now: datetime,
         "diff": drop,
     }
     return meta, problems
+
+
+def _tft_patch_notes_url() -> str | None:
+    """data/patch-pipeline.json games.tft.source_url (공식 패치 노트)."""
+    try:
+        games = json.loads(PIPELINE_PATH.read_text(encoding="utf-8")).get("games") or {}
+        url = (games.get("tft") or {}).get("source_url")
+        return url if isinstance(url, str) and url.startswith("https://") else None
+    except (OSError, ValueError):
+        return None
+
+
+def _standard_sources(checked: str, ddversion: str, opgg_url: str) -> list[dict]:
+    """core-hub-meta v1.0 `sources[]` — OP.GG · Data Dragon base 4종 · TFT 패치 노트."""
+    items = [
+        {"url": opgg_url, "name": "OP.GG TFT 메타 트렌드", "kind": "stats", "checked_at": checked},
+        {"url": f"{DD_BASE}/cdn/{ddversion}/img/champion/", "name": f"Data Dragon {ddversion} champion 아이콘", "kind": "data-cdn"},
+        {"url": f"{DD_BASE}/cdn/{ddversion}/img/tft-champion/", "name": f"Data Dragon {ddversion} tft-champion 아이콘", "kind": "data-cdn"},
+        {"url": f"{DD_BASE}/cdn/{ddversion}/img/tft-item/", "name": f"Data Dragon {ddversion} tft-item 아이콘", "kind": "data-cdn"},
+        {"url": f"{DD_BASE}/cdn/{ddversion}/img/tft-trait/", "name": f"Data Dragon {ddversion} tft-trait 아이콘", "kind": "data-cdn"},
+    ]
+    patch_url = _tft_patch_notes_url()
+    if patch_url:
+        items.append({"url": patch_url, "name": "TFT 패치 노트 (공식)", "kind": "patch-notes"})
+    seen: set[str] = set()
+    out: list[dict] = []
+    for item in items:
+        if item["url"] in seen:
+            continue
+        seen.add(item["url"])
+        out.append(item)
+    return out
 
 
 def _parse_pct(v) -> float | None:

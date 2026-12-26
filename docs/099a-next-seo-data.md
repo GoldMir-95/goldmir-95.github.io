@@ -665,11 +665,11 @@
   "url": "/lol/aram-augment-tier/",
   "anchor": "#tab-augments",
   "checked_at": "2026-12-24",
-  "hub_source": "site/extra/lol/index.html — <script id=\"lol-data\"> augments 83종(name·grade·tier·pick·cat·effect·why·when), champs 24명(augScores 7종·tier·bestAug·mod), dataChecked(patch 26.24, 2026-12-15) · compareResult()·scoreOf()·gradeOf()·champScore() · 해시 #tab-mayhem/cmp-",
+  "hub_source": "site/extra/lol/index.html — <script id=\"lol-data\"> augments 83종(name·grade·tier·pick·cat·effect·why·when), champs 24명(augScores 7종·tier·bestAug·mod), dataChecked(patch 26.24, 2026-12-26) · compareResult()·scoreOf()·gradeOf()·champScore() · 해시 #tab-mayhem/cmp-",
   "data_meta": {
     "patch": "26.24",
     "ddragon_version": "16.24.1",
-    "hub_checked": "2026-12-15",
+    "hub_checked": "2026-12-26",
     "augment_count": 83,
     "champion_count": 24,
     "scored_augment_names": [
@@ -1692,7 +1692,7 @@
     "증강 이름·등급·효과·픽률·티어는 커뮤니티 자료(증바GG 등) 26.24 한국 서버 표기 대조 값이고, 챔피언별 편집 점수는 NEXA 편집 추천(실경기 표본 없음)입니다. 공식 1차 문서로 확인한 것은 26.24 패치 노트의 증강 9개 변경뿐입니다.",
     "허브 83종은 증바GG 239종(26.24)의 부분 집합이고, 공식 26.24 패치 노트가 이름을 적은 증강 5개(아티스트 보호·트럼펫 폭발·갈라진 하늘 업그레이드·원 히트 원더·방출 역장)가 허브에 없습니다. 독립 페이지는 '허브 83종 기준'을 밝혀야 합니다.",
     "허브 '묵직한 한 방'의 효과 문구가 공식 KR 패치 노트 항목과 달라 이름 대조가 필요합니다(같은 증강인지 미확인).",
-    "허브 dataChecked는 2026-12-15이고 26.24는 2026년 마지막 패치입니다. 12-24 현재까지 새 패치가 없어 12-15 데이터가 최신 26.24 기준입니다."
+    "허브 dataChecked는 2026-12-26(140-A 재확인)이고 26.24는 2026년 마지막 패치입니다. 12-26 현재까지 새 패치가 없어 26.24 데이터가 최신 기준입니다."
   ]
 }
 ```

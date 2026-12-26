@@ -3,6 +3,7 @@
   "game": "silver-palace",
   "updated_at": "2026-12-26",
   "verified_at": "2026-12-26",
+  "checked_at": "2026-12-26",
   "status": "published",
   "note": "실버 팰리스 자물쇠·회중시계 퍼즐 확장 자료(121-A). missions.json 의 기존 52행은 건드리지 않고(별칭만 가산), 퍼즐 단서·표·풀이를 이 파일에 따로 둡니다. 웹에서 2곳 이상 출처가 일치한 항목만 verification=verified 로 넣었고, 게임 내 인스턴스를 확인하지 못한 계산 규칙은 calculator_only 로 표시해 정답처럼 안내하지 않습니다. 이 파일은 scripts/game_data.py 번들(meta.sections)에 포함되지 않는 참고 확장 데이터입니다.",
   "verification_levels": {
@@ -152,25 +153,86 @@
       ],
       "data": {
         "symbols": [
-          {"id": "scales", "ko": "저울"},
-          {"id": "trunk", "ko": "상자(보물상자)"},
-          {"id": "pocket_watch", "ko": "회중시계"},
-          {"id": "crossed_keys", "ko": "열쇠(교차한 열쇠)"}
+          {
+            "id": "scales",
+            "ko": "저울"
+          },
+          {
+            "id": "trunk",
+            "ko": "상자(보물상자)"
+          },
+          {
+            "id": "pocket_watch",
+            "ko": "회중시계"
+          },
+          {
+            "id": "crossed_keys",
+            "ko": "열쇠(교차한 열쇠)"
+          }
         ],
         "grid": {
-          "columns": ["scales", "trunk", "pocket_watch", "crossed_keys"],
+          "columns": [
+            "scales",
+            "trunk",
+            "pocket_watch",
+            "crossed_keys"
+          ],
           "rows": {
-            "scales": [7, 0, 2, 9],
-            "trunk": [7, 1, 2, 1],
-            "pocket_watch": [4, 0, 3, 3],
-            "crossed_keys": [0, 3, 8, 2]
+            "scales": [
+              7,
+              0,
+              2,
+              9
+            ],
+            "trunk": [
+              7,
+              1,
+              2,
+              1
+            ],
+            "pocket_watch": [
+              4,
+              0,
+              3,
+              3
+            ],
+            "crossed_keys": [
+              0,
+              3,
+              8,
+              2
+            ]
           }
         },
         "circled_pairs": [
-          {"order": 1, "row": "scales", "column": "trunk", "digit": "0", "ko": "저울 + 상자"},
-          {"order": 2, "row": "pocket_watch", "column": "crossed_keys", "digit": "3", "ko": "회중시계 + 열쇠"},
-          {"order": 3, "row": "trunk", "column": "pocket_watch", "digit": "2", "ko": "상자 + 회중시계"},
-          {"order": 4, "row": "scales", "column": "pocket_watch", "digit": "2", "ko": "저울 + 회중시계"}
+          {
+            "order": 1,
+            "row": "scales",
+            "column": "trunk",
+            "digit": "0",
+            "ko": "저울 + 상자"
+          },
+          {
+            "order": 2,
+            "row": "pocket_watch",
+            "column": "crossed_keys",
+            "digit": "3",
+            "ko": "회중시계 + 열쇠"
+          },
+          {
+            "order": 3,
+            "row": "trunk",
+            "column": "pocket_watch",
+            "digit": "2",
+            "ko": "상자 + 회중시계"
+          },
+          {
+            "order": 4,
+            "row": "scales",
+            "column": "pocket_watch",
+            "digit": "2",
+            "ko": "저울 + 회중시계"
+          }
         ],
         "answer": "0322",
         "reading_rule": "첫 번째 그림 = 행, 두 번째 그림 = 열. 표 왼쪽 세로축과 아래 가로축이 같은 순서입니다."
@@ -355,10 +417,30 @@
       ],
       "data": {
         "examples": [
-          {"expr": "23 ∞ 7", "sum": 30, "diff": 16, "result": "3016"},
-          {"expr": "26 ∞ 15", "sum": 41, "diff": 11, "result": "4111"},
-          {"expr": "53 ∞ 52", "sum": 105, "diff": 1, "result": "1051"},
-          {"expr": "104 ∞ 98", "sum": 202, "diff": 6, "result": "2026"}
+          {
+            "expr": "23 ∞ 7",
+            "sum": 30,
+            "diff": 16,
+            "result": "3016"
+          },
+          {
+            "expr": "26 ∞ 15",
+            "sum": 41,
+            "diff": 11,
+            "result": "4111"
+          },
+          {
+            "expr": "53 ∞ 52",
+            "sum": 105,
+            "diff": 1,
+            "result": "1051"
+          },
+          {
+            "expr": "104 ∞ 98",
+            "sum": 202,
+            "diff": 6,
+            "result": "2026"
+          }
         ],
         "rule": "sum first, then difference, concatenated",
         "answer": "2026"
@@ -407,9 +489,18 @@
       "data": {
         "formula": "real_minutes = (720 - ((h % 12) * 60 + m)) % 720; hour = floor(real_minutes / 60) || 12; minute = real_minutes % 60",
         "examples": [
-          {"mirror": "3:20", "real": "08:40"},
-          {"mirror": "08:40", "real": "03:20"},
-          {"mirror": "9:00", "real": "03:00"}
+          {
+            "mirror": "3:20",
+            "real": "08:40"
+          },
+          {
+            "mirror": "08:40",
+            "real": "03:20"
+          },
+          {
+            "mirror": "9:00",
+            "real": "03:00"
+          }
         ],
         "answer": null,
         "implementation_ref": "site/extra/silver-palace/index.html#calcWatch"
