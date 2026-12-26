@@ -126,10 +126,10 @@
   .arena { display: flex; gap: 6px; }
   .arena li { width: 64px; height: 64px; border-radius: 12px; border: 1px solid var(--line-2); background: radial-gradient(circle at 50% 38%, rgba(255,255,255,.16), rgba(255,255,255,.02) 70%); display: grid; place-items: center; flex: none; }
   .arena img { width: 54px; height: 54px; object-fit: contain; filter: drop-shadow(0 4px 6px rgba(0,0,0,.4)); }
-  @media (max-width: 900px) { .strip-inner { grid-template-columns: 1fr; } .arena { overflow-x: auto; padding-bottom: 4px; } }
+  @media (max-width: 900px) { .strip-inner { grid-template-columns: minmax(0, 1fr); } .arena { overflow-x: auto; padding-bottom: 4px; } }
 
   .layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: start; padding: 18px 0 40px; }
-  @media (max-width: 1000px) { .layout { grid-template-columns: 1fr; } }
+  @media (max-width: 1000px) { .layout { grid-template-columns: minmax(0, 1fr); } }
   .view { display: flex; flex-direction: column; gap: 14px; }
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
   .card-head { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
@@ -242,7 +242,7 @@
   .lrow b { font-size: 12px; text-align: right; font-family: var(--mono); }
   .lrow .ubar { margin: 0; }
   .cols2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-  @media (max-width: 620px) { .cols2 { grid-template-columns: 1fr; gap: 12px; } }
+  @media (max-width: 620px) { .cols2 { grid-template-columns: minmax(0, 1fr); gap: 12px; } }
   .srow { display: flex; gap: 8px; align-items: center; padding: 4px 0; border-bottom: 1px solid var(--line); }
   .srow .n { font-size: 12px; flex: 1; }
   .srow b { font-size: 12px; font-family: var(--mono); }
@@ -259,13 +259,13 @@
 
   /* teams */
   .teams { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 12px 14px; }
-  @media (max-width: 980px) { .teams { grid-template-columns: 1fr; } }
+  @media (max-width: 980px) { .teams { grid-template-columns: minmax(0, 1fr); } }
   .team { border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--panel-2); overflow: hidden; }
   .team-head { display: flex; align-items: center; gap: 8px; padding: 9px 11px; border-bottom: 1px solid var(--line); }
   .team-head strong { font-size: 13.5px; }
   .team-head .fmt { padding: 2px 7px; border-radius: 999px; font-size: 11.5px; font-weight: 800; background: var(--cyan-soft); color: var(--cyan); }
   .team-head small { margin-left: auto; font-size: 11.5px; color: var(--text-3); }
-  .members { display: grid; grid-template-columns: 1fr; gap: 4px; padding: 8px 9px 10px; }
+  .members { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 8px 9px 10px; }
   .mem { display: flex; align-items: center; gap: 7px; padding: 5px 6px; border-radius: 7px; background: rgba(255,255,255,.04); min-width: 0; }
   .mem img { width: 30px; height: 30px; object-fit: contain; flex: none; }
   html[data-theme="light"] .mem { background: rgba(20,30,70,.05); }
@@ -519,7 +519,7 @@
   .team-load { margin-top: 8px; }
   .mem-btn { border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; text-align: left; padding: 0; display: flex; align-items: center; gap: 8px; width: 100%; }
   .mem-btn:hover b { color: var(--gold-2); text-decoration: underline; }
-  .detail-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .detail-actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 10px; }
   .detail-actions button { min-height: 44px; border-radius: 8px; border: 1px solid var(--line-2); background: var(--panel-2); color: var(--text); font-size: 12px; font-weight: 800; cursor: pointer; }
   .detail-actions button[aria-pressed="true"] { background: var(--gold-soft); color: var(--gold-2); }
   .name-btn { border: 0; background: transparent; color: inherit; font: inherit; font-weight: 800; cursor: pointer; padding: 2px 0; text-align: left; }
@@ -534,11 +534,11 @@
   .use-bar i { display: block; height: 100%; border-radius: 3px; background: var(--gold); }
   .pk-tools .pk-favonly { min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--panel-2); color: var(--text-2); font-size: 12.5px; font-weight: 800; cursor: pointer; }
   .pk-tools .pk-favonly[aria-pressed="true"] { background: var(--gold-soft); color: var(--gold-2); border-color: var(--gold); }
-  .detail-actions { grid-template-columns: 1fr 1fr 1fr; }
+  .detail-actions { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); }
   .counter button small { display: block; font-size: 11.5px; color: var(--text-3); font-weight: 700; margin-top: 2px; }
   @media (max-width: 760px) {
     .rrow-wrap { grid-template-columns: minmax(0, 1fr) 44px 40px; }
-    .detail-actions { grid-template-columns: 1fr; }
+    .detail-actions { grid-template-columns: minmax(0, 1fr); }
   }
   /* ===== 070-C 포켓몬 UX: TOP 펼치기·최근 본 포켓몬·타입 개수  ===== */
   .pk-recent { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 14px 0; font-size: 11.5px; color: var(--text-3); }
@@ -557,7 +557,7 @@
   .type-chips button small { font-weight: 700; opacity: .75; margin-left: 3px; }
   .type-chips button:hover { opacity: 1; }
   .type-chips button[aria-pressed="true"] { opacity: 1; border-color: var(--text); box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--gold); }
-  .detail-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 10px; }
+  .detail-nav { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin: 0 0 10px; }
   .detail-nav button { min-height: 44px; padding: 5px 10px; border-radius: 10px; border: 1px solid var(--line-2); background: var(--panel-2); color: var(--text); font-size: 12px; font-weight: 800; cursor: pointer; text-align: left; }
   .detail-nav button:last-child { text-align: right; }
   .detail-nav button small { display: block; font-size: 11.5px; font-weight: 700; color: var(--text-3); }
@@ -565,7 +565,7 @@
   .detail-nav button:disabled { opacity: .45; cursor: default; }
   .empty-relax { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
   /* ===== 072-C 포켓몬 UX: 상세 링크·타입 지형 클릭·팀 약점 요약·피커 동기화  ===== */
-  .detail-actions { grid-template-columns: 1fr 1fr; }
+  .detail-actions { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .lrow-btn { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; width: 100%; min-height: 44px; padding: 6px 8px; border: 0; border-radius: 9px; background: transparent; color: var(--text); font: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer; text-align: left; align-items: center; }
   .lrow-btn:hover { background: var(--panel-2); color: var(--gold-2); }
   .lrow-btn .ubar { grid-column: 1 / -1; }
@@ -573,7 +573,7 @@
   .team-weak { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin-top: 8px; font-size: 11.5px; font-weight: 700; color: var(--text-2); }
   .team-weak .lb { font-weight: 800; color: var(--text-3); }
   .pick[aria-pressed="true"] { border-color: var(--gold); background: var(--gold-soft); color: var(--gold-2); }
-  @media (max-width: 760px) { .detail-actions { grid-template-columns: 1fr; } }
+  @media (max-width: 760px) { .detail-actions { grid-template-columns: minmax(0, 1fr); } }
   /* ===== 073-C 포켓몬 UX: 파티 공유 링크·공격 커버리지·스피드 대결  ===== */
   .party-cover { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
   .party-cover .lb { font-size: 11.5px; font-weight: 800; color: var(--text-3); }

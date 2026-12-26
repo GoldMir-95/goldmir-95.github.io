@@ -144,7 +144,7 @@
   .sr-version-tag b { display: block; margin-top: 2px; font-size: 13px; }
   .sr-version-tag small { display: block; margin-top: 3px; font-size: 11.5px; color: var(--text-3); }
   @media (max-width: 880px) {
-    .sr-hero-inner { grid-template-columns: 1fr; gap: 14px; }
+    .sr-hero-inner { grid-template-columns: minmax(0, 1fr); gap: 14px; }
     .sr-hero-side { align-items: flex-start; }
     .sr-version-tag { text-align: left; min-width: 0; }
   }
@@ -250,7 +250,7 @@
 
   /* ------------------------------------------------------- 엔드게임 · 파티 */
   .sr-modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-  @media (max-width: 780px) { .sr-modes { grid-template-columns: 1fr; } }
+  @media (max-width: 780px) { .sr-modes { grid-template-columns: minmax(0, 1fr); } }
   .sr-mode { padding: 11px 12px; border-radius: var(--radius-sm);
     border: 1px solid var(--line); background: var(--panel-2); }
   .sr-mode.is-live { border-color: color-mix(in srgb, var(--gold) 40%, var(--line)); }
@@ -267,7 +267,7 @@
 
   .sr-party { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
   @media (max-width: 720px) { .sr-party { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 420px) { .sr-party { grid-template-columns: 1fr; } }
+  @media (max-width: 420px) { .sr-party { grid-template-columns: minmax(0, 1fr); } }
   .sr-slot { display: flex; align-items: center; gap: 9px; padding: 9px 11px;
     min-height: 58px; border-radius: var(--radius-sm); border: 1px dashed var(--line-2);
     background: var(--bg); cursor: pointer; text-align: left; font: inherit; color: inherit;

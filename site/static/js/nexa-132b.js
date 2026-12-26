@@ -1044,7 +1044,7 @@
             + '<p class="nx144-banner-body" hidden>이 허브 데이터는 패치 ' + esc(version)
             + " 기준으로 확인됐어요. 핫픽스로 수치가 바뀌면 데이터 기준일이 함께 갱신돼요.</p>";
           var main = document.querySelector("main") || document.body;
-          main.insertBefore(banner, main.firstChild);
+          main.appendChild(banner);
           banner.querySelector(".nx144-banner-fold").addEventListener("click", function () {
             var bodyEl = banner.querySelector(".nx144-banner-body");
             bodyEl.hidden = !bodyEl.hidden;

@@ -249,7 +249,7 @@
   .st-tl-body h4 { font-size: 13px; }
   .st-tl-body p { margin: 4px 0 0; font-size: 11.8px; line-height: 1.62; color: var(--text-2); }
   .st-tl-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
-  @media (max-width: 520px) { .st-tl-row { grid-template-columns: 1fr; gap: 4px; } }
+  @media (max-width: 520px) { .st-tl-row { grid-template-columns: minmax(0, 1fr); gap: 4px; } }
 
   /* ---------------------------------------------------------------- 갤러리 */
   /* 중복 링크 6개 → 스팀 상점 공식 스크린샷으로 가는 링크 1개 */
@@ -480,7 +480,7 @@
   .e71-strong[aria-pressed="true"] { border-color: var(--gold); background: var(--gold-soft); color: var(--gold-2); }
   .e71-strong:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
   .e71-count { font-size: 12px; font-weight: 700; color: var(--text-2); }
-  @media (max-width: 640px) { .e65-quick { grid-template-columns: 1fr; } .e65-q { padding: 10px 12px; } }
+  @media (max-width: 640px) { .e65-quick { grid-template-columns: minmax(0, 1fr); } .e65-q { padding: 10px 12px; } }
 
   .e65-search { padding: 0 0 10px; }
   .e65-types { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; padding-bottom: 10px; }
