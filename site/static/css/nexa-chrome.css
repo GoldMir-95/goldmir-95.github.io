@@ -61,6 +61,9 @@
   --nx-warn: #ffd166;  --nx-warn-soft: rgba(255, 209, 102, 0.12);
   --nx-violet: #a78bfa; --nx-violet-soft: rgba(167, 139, 250, 0.12);
   --nx-danger: #ff6b8a; --nx-danger-soft: rgba(255, 46, 99, 0.14);
+  /* 132-B 밸런스 보정: 상향 에메랄드 · 하향 로즈 */
+  --nx-up: #34d399;    --nx-up-soft: rgba(52, 211, 153, 0.14);
+  --nx-down: #fb7185;  --nx-down-soft: rgba(251, 113, 133, 0.14);
   /* 배지 공통 치수 */
   --nx-badge-font: var(--nx-text-xs);
   --nx-badge-pad: 2px 9px;
@@ -92,6 +95,8 @@ html[data-theme="light"] {
   --nx-warn: #92400e;  --nx-warn-soft: rgba(146, 64, 14, 0.10);
   --nx-violet: #7c3aed; --nx-violet-soft: rgba(124, 58, 237, 0.10);
   --nx-danger: #be123c; --nx-danger-soft: rgba(190, 18, 60, 0.10);
+  --nx-up: #047857;    --nx-up-soft: rgba(4, 120, 87, 0.12);
+  --nx-down: #be123c;  --nx-down-soft: rgba(190, 18, 60, 0.10);
 }
 
 /* ---------------------------------------------------------------- 공통 셸 */

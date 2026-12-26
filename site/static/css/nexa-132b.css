@@ -1,0 +1,61 @@
+/* 132~134-B 품질 마감 — 공용 델타만. 토큰은 nexa-chrome.css --nx-* 단일 출처를 쓴다. */
+
+/* 132-B(1) 실버 팰리스: 슬림 컨트롤바 + TOP5 칩 (초성검색·분류칩·master-detail·
+   다음행동·스포일러·3줄복사 aria-live·progressbar·계산기 칩은 기존 확인) */
+html[data-nxs-game="silver-palace"] #tab-search .search-card{padding:10px 12px}
+html[data-nxs-game="silver-palace"] .nx132-top5{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+html[data-nxs-game="silver-palace"] .nx132-top5 .chip{min-height:44px}
+html[data-nxs-game="silver-palace"] .detail-hero{border-left:4px solid var(--nx-accent,#c9184a)}
+
+/* 132-B(2) LoL 증바람: 밸런스 보정 컬러배지 상향 에메랄드/하향 로즈
+   (3택·초성검색·모바일 1화면 압축은 122/128-B 기존 확인) */
+html[data-nxs-game="lol"] .mod.pos{background:var(--nx-up-soft);color:var(--nx-up);border-color:var(--nx-up);font-weight:800}
+html[data-nxs-game="lol"] .mod.pos::before{content:"상향 "}
+html[data-nxs-game="lol"] .mod.neg{background:var(--nx-down-soft);color:var(--nx-down);border-color:var(--nx-down)}
+html[data-nxs-game="lol"] .mod.neg::before{content:"하향 "}
+
+/* 132-B(3) 홈: 카드=16:9 커버+게임명+칩(기존) 위에 다국어 겹침 0 마감 */
+.nh-card-name{overflow-wrap:anywhere}
+.nh-chips .nh-chip:nth-child(n+4){display:none} /* 도구칩 최대 3 */
+.nh-pinned-list a{min-height:44px}
+/* 미설정(즐겨찾기 없음) 위계: TFT·실버·LoL 먼저 */
+.nh-grid .nh-card[data-slug="tft"]{order:-3}
+.nh-grid .nh-card[data-slug="silver-palace"]{order:-2}
+.nh-grid .nh-card[data-slug="lol"]{order:-1}
+@media (max-width:760px){.nh-card-name{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}}
+
+/* 132-B(4) 리딤코드/도구: 필터칩·D-7·복사토스트·접힘은 기존, 터치·대비 마감 */
+html[data-nxs-game="codes"] .chip,html[data-nxs-game="codes"] .dday{min-height:44px}
+html[data-nxs-game="codes"] .dday[data-u="soon"]{font-weight:900}
+.tc .tc-result,.tc [data-component="ToolResult"]{color:var(--nx-text,#1a2233)}
+.tc button,.tc a.tc-btn{min-height:44px}
+
+/* 132-B(5) TFT: 비교 최고 하이라이트 강화 + 레벨링 칩 + 아코디언 포커스
+   (비교 최대3·is-best·aria-expanded는 기존 확인) */
+html[data-nxs-game="tft"] .dc-table td.is-best{background:var(--nx-up-soft);border-radius:6px}
+html[data-nxs-game="tft"] .plan li b{display:inline-flex;align-items:center;min-height:44px;padding:4px 12px;border-radius:999px;border:1px solid var(--nx-up);color:var(--nx-up);background:var(--nx-up-soft);font-weight:800;white-space:nowrap}
+html[data-nxs-game="tft"] .dk-expand:focus-visible,html[data-nxs-game="tft"] summary:focus-visible{outline:var(--nx-focus-ring,2px solid #c9184a);outline-offset:2px}
+
+/* 133-B 포켓몬 4배 하이라이트·모바일 압축 (선물 카운트다운은 기존 pk-gift) */
+html[data-nxs-game="pokemon"] .counts .x4{background:var(--nx-down-soft);border:1px solid var(--nx-down);border-radius:10px}
+html[data-nxs-game="pokemon"] .pk-gift-dday{font-variant-numeric:tabular-nums}
+@media (max-width:620px){html[data-nxs-game="pokemon"] .pk-gift-row{padding:8px 10px;gap:6px 8px}}
+
+/* 133-B ARC 카드밀도·다크 택티컬 */
+html[data-nxs-game="arc-raiders"] .wcard{padding:8px 10px 10px;gap:4px;background:var(--nx-surface-2,#171c29)}
+html[data-nxs-game="arc-raiders"] .wcard .weapon-icon,html[data-nxs-game="arc-raiders"] .wcard .weapon-mark{height:48px}
+@media (max-width:620px){html[data-nxs-game="arc-raiders"] .wcard strong{font-size:13.5px}}
+
+/* 133-B ANANTA 미출시 미니멀: 장문 덜어내기 */
+body[data-game="ananta"] .hero-sub,body[data-game="ananta"] .card-note{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* 134-B 가이드: 읽기 진행바·sticky 목차 칩·3줄요약 잘림 0·하단 도구 카드 */
+.nx134-progress{position:fixed;inset:0 auto auto 0;height:3px;width:0;background:var(--nx-accent,#c9184a);z-index:60}
+.guide-summary{-webkit-line-clamp:none;max-height:none;overflow:visible}
+@media (max-width:900px){
+  .guide-toc{position:sticky;top:8px;z-index:5}
+  .guide-toc ol{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;padding:0;list-style:none}
+  .guide-toc li{flex:none}
+  .guide-toc a{display:inline-flex;align-items:center;min-height:44px;padding:4px 12px;border:1px solid var(--nx-border-solid,#dde3ec);border-radius:999px;white-space:nowrap}
+}
+.guide-tools .guide-tool-links a{display:inline-flex;align-items:center;min-height:44px}

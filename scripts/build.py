@@ -2726,7 +2726,7 @@ class Site:
         link_tag = "a" if url else "span"
         href_attr = f' href="{esc(url)}"' if url else ""
         return f"""
-      <article class="nh-card" data-genre-card data-genre="{esc(genre_id)}" data-slug="{esc(slug)}" data-name="{esc(name)}" data-state="{'live' if live else 'upcoming'}" data-updated="{esc(date)}" style="--nh-accent:{esc(accent)}">
+      <article class="nh-card" data-component="GameCard" data-genre-card data-genre="{esc(genre_id)}" data-slug="{esc(slug)}" data-name="{esc(name)}" data-state="{'live' if live else 'upcoming'}" data-updated="{esc(date)}" style="--nh-accent:{esc(accent)}">
         {fav}{soon}
         <{link_tag} class="nh-card-link"{href_attr}>
           <span class="nh-thumb" data-cover-slot="{esc(slug)}" data-cover-name="{esc(name)}" style="--cover-accent:{esc(accent)}">{fallback}{img}</span>
