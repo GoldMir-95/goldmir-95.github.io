@@ -1,0 +1,7620 @@
+{
+  "schema_version": "1.0",
+  "task": "134-A",
+  "generated_at": "2026-12-26T15:49:30+09:00",
+  "generated_at_kst": "2026-12-26 15:49 KST",
+  "base_commit": "930bd9cfea372f5a0b985f8c64add3ac06e0a17f",
+  "user_agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+  "timeout_seconds": 12.0,
+  "scope": {
+    "hubs": [
+      "tft",
+      "silver-palace",
+      "lol"
+    ],
+    "files": {
+      "tft": [
+        "data/tft/meta.json",
+        "data/tft/README.md",
+        "data/tft/sources/ddragon_16.24.1.json",
+        "data/tft/sources/link_audit_2026-12-26.json",
+        "data/tft/sources/opgg_comps_2026-12-26.json",
+        "site/extra/tft/index.html"
+      ],
+      "silver-palace": [
+        "data/game-data/silver-palace/attributes.json",
+        "data/game-data/silver-palace/bosses.json",
+        "data/game-data/silver-palace/characters.json",
+        "data/game-data/silver-palace/facts.json",
+        "data/game-data/silver-palace/meta.json",
+        "data/game-data/silver-palace/missions.json",
+        "data/game-data/silver-palace/puzzle-guides.json",
+        "site/extra/silver-palace/index.html"
+      ],
+      "lol": [
+        "site/extra/lol/index.html",
+        "data/guides/lol-aram-mayhem-augment-guide.json"
+      ]
+    },
+    "patch_pipeline_source_url_included": true,
+    "note": "3대 허브 데이터·허브 HTML·허브 가이드 JSON + data/patch-pipeline.json games.<hub>.source_url 의 http(s):// URL 전수."
+  },
+  "summary": {
+    "total_unique_urls": 450,
+    "ok": 436,
+    "redirect": 1,
+    "bot_blocked": 6,
+    "prefix_dir_denied": 7,
+    "broken": 0,
+    "server_error": 0,
+    "timeout": 0,
+    "invalid_url": 0,
+    "broken_total": 0
+  },
+  "by_hub": {
+    "tft": {
+      "label": "TFT",
+      "unique_urls": 117,
+      "ok": 113,
+      "redirect": 0,
+      "bot_blocked": 1,
+      "prefix_dir_denied": 3,
+      "broken": 0,
+      "server_error": 0,
+      "timeout": 0,
+      "invalid_url": 0
+    },
+    "silver-palace": {
+      "label": "실버 팰리스",
+      "unique_urls": 63,
+      "ok": 60,
+      "redirect": 0,
+      "bot_blocked": 3,
+      "prefix_dir_denied": 0,
+      "broken": 0,
+      "server_error": 0,
+      "timeout": 0,
+      "invalid_url": 0
+    },
+    "lol": {
+      "label": "LoL 증바람",
+      "unique_urls": 287,
+      "ok": 280,
+      "redirect": 1,
+      "bot_blocked": 2,
+      "prefix_dir_denied": 4,
+      "broken": 0,
+      "server_error": 0,
+      "timeout": 0,
+      "invalid_url": 0
+    }
+  },
+  "non_ok": [
+    {
+      "url": "https://allthings.how/silver-palace-corner-set-note-safe-code-and-solution-0322/",
+      "category": "bot_blocked",
+      "reason": "cloudflare_challenge",
+      "status": 403,
+      "hubs": [
+        "silver-palace"
+      ],
+      "final_url": null,
+      "evidence": {
+        "server": "cloudflare",
+        "cf_mitigated": "challenge",
+        "content_type": "text/html; charset=UTF-8",
+        "body_head": "<!DOCTYPE html><html lang=\"en-US\"><head><title>Just a moment...</title><meta http-equiv=\"Content-Type\" content=\"text/htm"
+      }
+    },
+    {
+      "url": "https://allthings.how/silver-palace-safe-codes-for-every-challenger-s-lockbox-and-story-safe/",
+      "category": "bot_blocked",
+      "reason": "cloudflare_challenge",
+      "status": 403,
+      "hubs": [
+        "silver-palace"
+      ],
+      "final_url": null,
+      "evidence": {
+        "server": "cloudflare",
+        "cf_mitigated": "challenge",
+        "content_type": "text/html; charset=UTF-8",
+        "body_head": "<!DOCTYPE html><html lang=\"en-US\"><head><title>Just a moment...</title><meta http-equiv=\"Content-Type\" content=\"text/htm"
+      }
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/",
+      "category": "prefix_dir_denied",
+      "reason": "s3_directory_listing_denied",
+      "status": 403,
+      "hubs": [
+        "lol"
+      ],
+      "final_url": null,
+      "evidence": {
+        "server": "AmazonS3",
+        "content_type": "application/xml",
+        "body_head": "<?xml version=\"1.0\" encoding=\"UTF-8\"?> <Error><Code>AccessDenied</Code><Message>Access Denied</Message></Error>"
+      }
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1",
+      "category": "prefix_dir_denied",
+      "reason": "s3_directory_listing_denied",
+      "status": 403,
+      "hubs": [
+        "lol"
+      ],
+      "final_url": null,
+      "evidence": {
+        "server": "AmazonS3",
+        "content_type": "application/xml",
+        "body_head": "<?xml version=\"1.0\" encoding=\"UTF-8\"?> <Error><Code>AccessDenied</Code><Message>Access Denied</Message></Error>"
+      }
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/",
+      "category": "prefix_dir_denied",
+      "reason": "s3_directory_listing_denied",
+      "status": 403,
+      "hubs": [
+        "tft"
+      ],
+      "final_url": null,
+      "evidence": {
+        "server": "AmazonS3",
+        "content_type": "application/xml",
+        "body_head": "<?xml version=\"1.0\" encoding=\"UTF-8\"?> <Error><Code>AccessDenied</Code><Message>Access Denied</Message></Error>"
+      }
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/",
+      "category": "prefix_dir_denied",
+      "reason": "s3_directory_listing_denied",
+      "status": 403,
+      "hubs": [
+        "tft"
+      ],
+      "final_url": null,
+      "evidence": {
+        "server": "AmazonS3",
+        "content_type": "application/xml",
+        "body_head": "<?xml version=\"1.0\" encoding=\"UTF-8\"?> <Error><Code>AccessDenied</Code><Message>Access Denied</Message></Error>"
+      }
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/",
+      "category": "prefix_dir_denied",
+      "reason": "s3_directory_listing_denied",
+      "status": 403,
+      "hubs": [
+        "tft"
+      ],
+      "final_url": null,
+      "evidence": {
+        "server": "AmazonS3",
+        "content_type": "application/xml",
+        "body_head": "<?xml version=\"1.0\" encoding=\"UTF-8\"?> <Error><Code>AccessDenied</Code><Message>Access Denied</Message></Error>"
+      }
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/img/",
+      "category": "prefix_dir_denied",
+      "reason": "s3_directory_listing_denied",
+      "status": 403,
+      "hubs": [
+        "lol"
+      ],
+      "final_url": null,
+      "evidence": {
+        "server": "AmazonS3",
+        "content_type": "application/xml",
+        "body_head": "<?xml version=\"1.0\" encoding=\"UTF-8\"?> <Error><Code>AccessDenied</Code><Message>Access Denied</Message></Error>"
+      }
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/",
+      "category": "prefix_dir_denied",
+      "reason": "s3_directory_listing_denied",
+      "status": 403,
+      "hubs": [
+        "lol"
+      ],
+      "final_url": null,
+      "evidence": {
+        "server": "AmazonS3",
+        "content_type": "application/xml",
+        "body_head": "<?xml version=\"1.0\" encoding=\"UTF-8\"?> <Error><Code>AccessDenied</Code><Message>Access Denied</Message></Error>"
+      }
+    },
+    {
+      "url": "https://github.com/GoldMir-95/goldmir-95.github.io/issues/new",
+      "category": "redirect",
+      "reason": "redirect_ok",
+      "status": 200,
+      "hubs": [
+        "lol"
+      ],
+      "final_url": "https://github.com/login?return_to=https%3A%2F%2Fgithub.com%2FGoldMir-95%2Fgoldmir-95.github.io%2Fissues%2Fnew",
+      "evidence": {
+        "server": "github.com",
+        "content_type": "text/html; charset=utf-8",
+        "body_head": "<!DOCTYPE html> <html lang=\"en\" class=\"html-auth\" data-color-mode=\"auto\" data-light-theme=\"light\" data-dark-theme=\"dark\""
+      }
+    },
+    {
+      "url": "https://jeungba.gg/augments/",
+      "category": "bot_blocked",
+      "reason": "cloudflare_challenge",
+      "status": 403,
+      "hubs": [
+        "lol"
+      ],
+      "final_url": null,
+      "evidence": {
+        "server": "cloudflare",
+        "cf_mitigated": "challenge",
+        "content_type": "text/html; charset=UTF-8",
+        "body_head": "<!DOCTYPE html><html lang=\"en-US\"><head><title>Just a moment...</title><meta http-equiv=\"Content-Type\" content=\"text/htm"
+      }
+    },
+    {
+      "url": "https://wiki.leagueoflegends.com/en-us/ARAM:_Mayhem/Augments",
+      "category": "bot_blocked",
+      "reason": "cloudflare_challenge",
+      "status": 403,
+      "hubs": [
+        "lol"
+      ],
+      "final_url": null,
+      "evidence": {
+        "server": "cloudflare",
+        "cf_mitigated": "challenge",
+        "content_type": "text/html; charset=UTF-8",
+        "body_head": "<html lang=\"en\"> <head> <title>Please wait</title> <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" /"
+      }
+    },
+    {
+      "url": "https://www.metasrc.com/ko/tft/comps/illbeats-draven",
+      "category": "bot_blocked",
+      "reason": "cloudflare_challenge",
+      "status": 403,
+      "hubs": [
+        "tft"
+      ],
+      "final_url": null,
+      "evidence": {
+        "server": "cloudflare",
+        "cf_mitigated": "challenge",
+        "content_type": "text/html; charset=UTF-8",
+        "body_head": "<!DOCTYPE html><html lang=\"en-US\"><head><title>Just a moment...</title><meta http-equiv=\"Content-Type\" content=\"text/htm"
+      }
+    },
+    {
+      "url": "https://www.silverpalacemeta.com/guides/thought-experiment",
+      "category": "bot_blocked",
+      "reason": "cloudflare_challenge",
+      "status": 403,
+      "hubs": [
+        "silver-palace"
+      ],
+      "final_url": null,
+      "evidence": {
+        "server": "cloudflare",
+        "cf_mitigated": "challenge",
+        "content_type": "text/html; charset=UTF-8",
+        "body_head": "<!DOCTYPE html><html lang=\"en-US\"><head><title>Just a moment...</title><meta http-equiv=\"Content-Type\" content=\"text/htm"
+      }
+    }
+  ],
+  "broken": [],
+  "results": [
+    {
+      "url": "https://allthings.how/silver-palace-corner-set-note-safe-code-and-solution-0322/",
+      "hubs": [
+        "silver-palace"
+      ],
+      "files": [
+        "data/game-data/silver-palace/puzzle-guides.json"
+      ],
+      "category": "bot_blocked",
+      "reason": "cloudflare_challenge",
+      "status": 403,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://allthings.how/silver-palace-safe-codes-for-every-challenger-s-lockbox-and-story-safe/",
+      "hubs": [
+        "silver-palace"
+      ],
+      "files": [
+        "data/game-data/silver-palace/missions.json",
+        "data/game-data/silver-palace/puzzle-guides.json"
+      ],
+      "category": "bot_blocked",
+      "reason": "cloudflare_challenge",
+      "status": 403,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://arammayhem.com/ko-kr/augments/",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html",
+        "data/guides/lol-aram-mayhem-augment-guide.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "prefix_dir_denied",
+      "reason": "s3_directory_listing_denied",
+      "status": 403,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "prefix_dir_denied",
+      "reason": "s3_directory_listing_denied",
+      "status": 403,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/meta.json",
+        "site/extra/tft/index.html"
+      ],
+      "category": "prefix_dir_denied",
+      "reason": "s3_directory_listing_denied",
+      "status": 403,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Ahri.png",
+      "hubs": [
+        "tft",
+        "lol"
+      ],
+      "files": [
+        "data/tft/meta.json",
+        "data/tft/sources/link_audit_2026-12-26.json",
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Amumu.png",
+      "hubs": [
+        "tft",
+        "lol"
+      ],
+      "files": [
+        "data/tft/meta.json",
+        "data/tft/sources/link_audit_2026-12-26.json",
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Annie.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/meta.json",
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Ashe.png",
+      "hubs": [
+        "tft",
+        "lol"
+      ],
+      "files": [
+        "data/tft/meta.json",
+        "data/tft/sources/link_audit_2026-12-26.json",
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Bard.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/meta.json",
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Blitzcrank.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Brand.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Braum.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/meta.json",
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Briar.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/meta.json",
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Caitlyn.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Camille.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/meta.json",
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Darius.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/DrMundo.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Draven.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/meta.json",
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Ekko.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/meta.json",
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Ezreal.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Fiora.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Galio.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/meta.json",
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Gangplank.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Garen.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/meta.json",
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Gnar.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/meta.json",
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Graves.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/meta.json",
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Illaoi.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/meta.json",
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Irelia.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Jax.png",
+      "hubs": [
+        "tft",
+        "lol"
+      ],
+      "files": [
+        "data/tft/meta.json",
+        "data/tft/sources/link_audit_2026-12-26.json",
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Jayce.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Jhin.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/meta.json",
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Jinx.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/KSante.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/meta.json",
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Kaisa.png",
+      "hubs": [
+        "tft",
+        "lol"
+      ],
+      "files": [
+        "data/tft/meta.json",
+        "data/tft/sources/link_audit_2026-12-26.json",
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Karthus.png",
+      "hubs": [
+        "tft",
+        "lol"
+      ],
+      "files": [
+        "data/tft/meta.json",
+        "data/tft/sources/link_audit_2026-12-26.json",
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Katarina.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Kayle.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/meta.json",
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Kayn.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/meta.json",
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Kennen.png",
+      "hubs": [
+        "tft",
+        "lol"
+      ],
+      "files": [
+        "data/tft/meta.json",
+        "data/tft/sources/link_audit_2026-12-26.json",
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Leona.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/meta.json",
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Lillia.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/meta.json",
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Locke.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/meta.json",
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Lucian.png",
+      "hubs": [
+        "tft",
+        "lol"
+      ],
+      "files": [
+        "data/tft/meta.json",
+        "data/tft/sources/link_audit_2026-12-26.json",
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Lulu.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/meta.json",
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Lux.png",
+      "hubs": [
+        "tft",
+        "lol"
+      ],
+      "files": [
+        "data/tft/meta.json",
+        "data/tft/sources/link_audit_2026-12-26.json",
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Malphite.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Malzahar.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/meta.json",
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Mel.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/meta.json",
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/MissFortune.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Mordekaiser.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/meta.json",
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Nasus.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/meta.json",
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Neeko.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/meta.json",
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Olaf.png",
+      "hubs": [
+        "tft",
+        "lol"
+      ],
+      "files": [
+        "data/tft/meta.json",
+        "data/tft/sources/link_audit_2026-12-26.json",
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Pyke.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/meta.json",
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Qiyana.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/meta.json",
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Renekton.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Samira.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/meta.json",
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Seraphine.png",
+      "hubs": [
+        "tft",
+        "lol"
+      ],
+      "files": [
+        "data/tft/meta.json",
+        "data/tft/sources/link_audit_2026-12-26.json",
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Sona.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Swain.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/meta.json",
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Syndra.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/meta.json",
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Taric.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/meta.json",
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Teemo.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Thresh.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/meta.json",
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Varus.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Vayne.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/meta.json",
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Veigar.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Vi.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/meta.json",
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Viego.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/meta.json",
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Vladimir.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/meta.json",
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Warwick.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Yasuo.png",
+      "hubs": [
+        "tft",
+        "lol"
+      ],
+      "files": [
+        "data/tft/meta.json",
+        "data/tft/sources/link_audit_2026-12-26.json",
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Yone.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/meta.json",
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Yorick.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/meta.json",
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Zac.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/meta.json",
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Ziggs.png",
+      "hubs": [
+        "tft",
+        "lol"
+      ],
+      "files": [
+        "data/tft/meta.json",
+        "data/tft/sources/link_audit_2026-12-26.json",
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/1004.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/1028.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/1036.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/1054.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/1055.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/1056.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/2003.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/2501.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/2502.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/2503.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3026.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3031.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3032.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3033.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3036.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3040.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3042.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3046.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3065.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3068.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3070.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3071.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3075.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3078.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3083.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3084.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3085.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3087.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3089.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3094.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3100.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3102.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3107.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3109.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3115.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3116.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3118.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3124.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3135.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3142.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3143.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3153.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3156.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3157.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3161.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3165.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3190.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3508.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3742.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3748.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/4005.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/4401.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/4628.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/4629.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/4645.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/4646.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6333.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6616.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6617.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6620.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6621.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6653.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6655.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6662.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6672.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6675.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6676.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6694.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6695.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6701.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/passive/Ahri_SoulEater2.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/passive/Amumu_Passive.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/passive/Ashe_P.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/passive/Blitzcrank_ManaBarrier.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/passive/BrandP.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/passive/Caitlyn_Headshot.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/passive/DrMundo_P.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/passive/Ezreal_RisingSpellForce.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/passive/Jayce_Passive.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/passive/Jinx_Passive.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/passive/Kaisa_Passive.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/passive/Karthus_Passive.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/passive/Katarina_Passive.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/passive/Lucian_Passive.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/passive/LuxIlluminatingFraulein.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/passive/Malphite_GraniteShield.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/passive/MissFortune_W.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/passive/Seraphine_Passive.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/passive/Sona_Passive_Charged.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/passive/TeemoPassive.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/passive/VarusPassive.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/passive/VeigarEntropy.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/passive/Yasuo_Passive.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/passive/ZiggsPassiveReady.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/AhriE.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/AhriQ.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/AhriR.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/AhriW.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/AsheQ.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/AsheSpiritOfTheHawk.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/AuraofDespair.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/BandageToss.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/BrandE.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/BrandQ.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/BrandR.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/BrandW.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/CaitlynE.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/CaitlynQ.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/CaitlynR.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/CaitlynW.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/CurseoftheSadMummy.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/DrMundoE.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/DrMundoQ.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/DrMundoR.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/DrMundoW.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/EnchantedCrystalArrow.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/EzrealE.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/EzrealQ.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/EzrealR.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/EzrealW.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/JayceStanceHtG.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/JayceStaticField.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/JayceThunderingBlow.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/JayceToTheSkies.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/JinxE.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/JinxQ.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/JinxR.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/JinxW.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/KaisaE.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/KaisaQ.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/KaisaR.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/KaisaW.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/KarthusDefile.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/KarthusFallenOne.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/KarthusLayWasteA1.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/KarthusWallOfPain.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/KatarinaEWrapper.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/KatarinaQ.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/KatarinaR.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/KatarinaW.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/Landslide.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/LucianE.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/LucianQ.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/LucianR.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/LucianW.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/LuxLightBinding.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/LuxLightStrikeKugel.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/LuxPrismaticWave.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/LuxR.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/MissFortuneBulletTime.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/MissFortuneRicochetShot.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/MissFortuneScattershot.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/MissFortuneViciousStrikes.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/Obduracy.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/Overdrive.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/PowerFist.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/RocketGrab.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/SeismicShard.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/SeraphineE.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/SeraphineQ.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/SeraphineR.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/SeraphineW.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/SonaE.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/SonaQ.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/SonaR.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/SonaW.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/StaticField.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/Tantrum.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/TeemoE.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/TeemoQ.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/TeemoR.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/TeemoW.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/UFSlash.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/VarusE.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/VarusQ.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/VarusR.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/VarusW.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/VeigarBalefulStrike.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/VeigarDarkMatter.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/VeigarEventHorizon.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/VeigarR.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/Volley.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/YasuoE.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/YasuoQ1Wrapper.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/YasuoR.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/YasuoW.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/ZiggsE.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/ZiggsQ.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/ZiggsR.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/ZiggsW.png",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/meta.json"
+      ],
+      "category": "prefix_dir_denied",
+      "reason": "s3_directory_listing_denied",
+      "status": 403,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Alune19.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/meta.json",
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Kobuko19.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/meta.json",
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Smeech19.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/meta.json",
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/meta.json",
+        "site/extra/tft/index.html"
+      ],
+      "category": "prefix_dir_denied",
+      "reason": "s3_directory_listing_denied",
+      "status": 403,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_AdaptiveHelm.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_ArchangelsStaff.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Bloodthirster.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_BlueBuff.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_BrambleVest.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Component_BFSword.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Component_ChainVest.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Component_GiantsBelt.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Component_NeedlesslyLargeRod.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Component_NegatronCloak.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Component_RecurveBow.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Component_SparringGloves.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Component_TearOfTheGoddess.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Crownguard.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Deathblade.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_DragonsClaw.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_EdgeOfNight.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Evenshroud.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_GargoyleStoneplate.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_GiantSlayer.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_GuinsoosRageblade.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_HandOfJustice.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_HextechGunblade.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_InfinityEdge.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_IonicSpark.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_JeweledGauntlet.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_KrakensFury.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_LastWhisper.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Morellonomicon.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_NashorsTooth.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_ProtectorsVow.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Quicksilver.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_RabadonsDeathcap.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_RedBuff.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_SpearOfShojin.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_SpiritVisage.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_SteadfastHeart.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_SteraksGage.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_StrikersFlail.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_SunfireCape.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_ThiefsGloves.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_TitansResolve.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_VoidStaff.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_WarmogsArmor.png",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/sources/link_audit_2026-12-26.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/img/",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "prefix_dir_denied",
+      "reason": "s3_directory_listing_denied",
+      "status": 403,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Ahri_0.jpg",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Amumu_0.jpg",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Ashe_0.jpg",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Blitzcrank_0.jpg",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Brand_0.jpg",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Caitlyn_0.jpg",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/loading/DrMundo_0.jpg",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Ezreal_0.jpg",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Jayce_0.jpg",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Jinx_0.jpg",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Kaisa_0.jpg",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Karthus_0.jpg",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Katarina_0.jpg",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Lucian_0.jpg",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Lux_0.jpg",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Malphite_0.jpg",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/loading/MissFortune_0.jpg",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Seraphine_0.jpg",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Sona_0.jpg",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Teemo_0.jpg",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Varus_0.jpg",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Veigar_0.jpg",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Yasuo_0.jpg",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Ziggs_0.jpg",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "prefix_dir_denied",
+      "reason": "s3_directory_listing_denied",
+      "status": 403,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Ahri_0.jpg",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Amumu_0.jpg",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Ashe_0.jpg",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Blitzcrank_0.jpg",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Brand_0.jpg",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Caitlyn_0.jpg",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/DrMundo_0.jpg",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Ezreal_0.jpg",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Jayce_0.jpg",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Jinx_0.jpg",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Kaisa_0.jpg",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Karthus_0.jpg",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Katarina_0.jpg",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Lucian_0.jpg",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Lux_0.jpg",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Malphite_0.jpg",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/MissFortune_0.jpg",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Seraphine_0.jpg",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Sona_0.jpg",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Teemo_0.jpg",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Varus_0.jpg",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Veigar_0.jpg",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Yasuo_0.jpg",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Ziggs_0.jpg",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://emblemcomp.gg/comp/prodigy-malzahar?emblem=illbeats",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "site/extra/tft/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://gamerant.com/silver-palace-central-toroid-safe-code-location-challenger-lockbox-sewers/",
+      "hubs": [
+        "silver-palace"
+      ],
+      "files": [
+        "data/game-data/silver-palace/puzzle-guides.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://github.com/GoldMir-95/goldmir-95.github.io/issues",
+      "hubs": [
+        "silver-palace"
+      ],
+      "files": [
+        "site/extra/silver-palace/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://github.com/GoldMir-95/goldmir-95.github.io/issues/new",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "redirect",
+      "reason": "redirect_ok",
+      "status": 200,
+      "final_url": "https://github.com/login?return_to=https%3A%2F%2Fgithub.com%2FGoldMir-95%2Fgoldmir-95.github.io%2Fissues%2Fnew",
+      "redirect_chain": [
+        {
+          "status": 302,
+          "to": "https://github.com/login?return_to=https%3A%2F%2Fgithub.com%2FGoldMir-95%2Fgoldmir-95.github.io%2Fissues%2Fnew"
+        }
+      ],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://goldmir-95.github.io/lol/aram-augment-tier/",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "data/guides/lol-aram-mayhem-augment-guide.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://goldmir-95.github.io/silver-palace/#tab-cipher",
+      "hubs": [
+        "silver-palace"
+      ],
+      "files": [
+        "data/game-data/silver-palace/puzzle-guides.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://jeungba.gg/augments/",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html",
+        "data/guides/lol-aram-mayhem-augment-guide.json"
+      ],
+      "category": "bot_blocked",
+      "reason": "cloudflare_challenge",
+      "status": 403,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://kazena.co.kr/silver-palace/safes",
+      "hubs": [
+        "silver-palace"
+      ],
+      "files": [
+        "data/game-data/silver-palace/puzzle-guides.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://lol.ps/statistics",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://lolchess.gg/builder/guide/78372d7b533edbd3278341f09811c4b170a49893?type=guide",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "site/extra/tft/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://lolesports.com/ko-KR/leagues/lck",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://lolesports.com/ko-KR/news/2026-lck-format-explainer",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://nerdschalk.com/corner-set-note-safe-solution-silver-palace/",
+      "hubs": [
+        "silver-palace"
+      ],
+      "files": [
+        "data/game-data/silver-palace/puzzle-guides.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://op.gg/ko/tft/meta-trends/comps",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/tft/meta.json",
+        "data/tft/sources/opgg_comps_2026-12-26.json",
+        "site/extra/tft/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://op.gg/ko/tft/meta-trends/comps?deckId=c24e8c1a24b4d60060ebe6b568c87c3a&region=global&tier=PLATINUM%2B&window=72&version=set19-v54&runId=20261219T142331Z",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "site/extra/tft/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5619557886268899",
+      "hubs": [
+        "tft",
+        "silver-palace",
+        "lol"
+      ],
+      "files": [
+        "site/extra/tft/index.html",
+        "site/extra/silver-palace/index.html",
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://raiderking.com/silver-palace-all-safe-codes-1-0-release/",
+      "hubs": [
+        "silver-palace"
+      ],
+      "files": [
+        "data/game-data/silver-palace/puzzle-guides.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://schema.org",
+      "hubs": [
+        "tft",
+        "silver-palace",
+        "lol"
+      ],
+      "files": [
+        "site/extra/tft/index.html",
+        "site/extra/silver-palace/index.html",
+        "site/extra/lol/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://silpal.gg/ko/safes/",
+      "hubs": [
+        "silver-palace"
+      ],
+      "files": [
+        "data/game-data/silver-palace/puzzle-guides.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://silvernia.dev/en/guides/safe-codes/",
+      "hubs": [
+        "silver-palace"
+      ],
+      "files": [
+        "data/game-data/silver-palace/puzzle-guides.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://silverpalace.elementagames.com/ko-kr/",
+      "hubs": [
+        "silver-palace"
+      ],
+      "files": [
+        "site/extra/silver-palace/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://silverpalace.elementagames.com/ko-kr/news",
+      "hubs": [
+        "silver-palace"
+      ],
+      "files": [
+        "site/extra/silver-palace/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://silverpalace.elementagames.com/ko-kr/newsDetail?id=246",
+      "hubs": [
+        "silver-palace"
+      ],
+      "files": [
+        "site/extra/silver-palace/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://silverpalace.elementagames.com/ko-kr/roles",
+      "hubs": [
+        "silver-palace"
+      ],
+      "files": [
+        "data/game-data/silver-palace/characters.json",
+        "site/extra/silver-palace/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://silverpalace.elementagames.com/special/gift/",
+      "hubs": [
+        "silver-palace"
+      ],
+      "files": [
+        "site/extra/silver-palace/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://silverpalace.elementagames.com/special/gift/?code=SILVERPALACE1214",
+      "hubs": [
+        "silver-palace"
+      ],
+      "files": [
+        "site/extra/silver-palace/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://silverpalace.gg/guides/safe-codes/",
+      "hubs": [
+        "silver-palace"
+      ],
+      "files": [
+        "data/game-data/silver-palace/puzzle-guides.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://silverpalace.info/safe-codes",
+      "hubs": [
+        "silver-palace"
+      ],
+      "files": [
+        "data/game-data/silver-palace/puzzle-guides.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://silverpalace.life/database/enemies/arms-smuggler-copper-finger/",
+      "hubs": [
+        "silver-palace"
+      ],
+      "files": [
+        "data/game-data/silver-palace/missions.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://silverpalace.life/database/enemies/foreign-felon-tailbreak/",
+      "hubs": [
+        "silver-palace"
+      ],
+      "files": [
+        "data/game-data/silver-palace/missions.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://silverpalace.life/database/enemies/highway-raider-avius/",
+      "hubs": [
+        "silver-palace"
+      ],
+      "files": [
+        "data/game-data/silver-palace/missions.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://silverpalace.life/database/enemies/longblade-specialist/",
+      "hubs": [
+        "silver-palace"
+      ],
+      "files": [
+        "data/game-data/silver-palace/missions.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://silverpalacegame.wiki/guides/boss-guide-silver-palace/",
+      "hubs": [
+        "silver-palace"
+      ],
+      "files": [
+        "data/game-data/silver-palace/attributes.json",
+        "data/game-data/silver-palace/bosses.json",
+        "data/game-data/silver-palace/missions.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://silverpalaceguide.com/en/guides/puzzles-lockbox-codes/",
+      "hubs": [
+        "silver-palace"
+      ],
+      "files": [
+        "data/game-data/silver-palace/puzzle-guides.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://silverpalaces.wiki/guides/silver-palace-bosses",
+      "hubs": [
+        "silver-palace"
+      ],
+      "files": [
+        "data/game-data/silver-palace/missions.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://silverpalaces.wiki/guides/silver-palace-stun-execution-guide",
+      "hubs": [
+        "silver-palace"
+      ],
+      "files": [
+        "data/game-data/silver-palace/missions.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://silverpalacetools.com/ko/boss-guide",
+      "hubs": [
+        "silver-palace"
+      ],
+      "files": [
+        "data/game-data/silver-palace/missions.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://silverpalacetools.com/ko/characters/alf",
+      "hubs": [
+        "silver-palace"
+      ],
+      "files": [
+        "data/game-data/silver-palace/characters.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://silverpalacetools.com/ko/characters/argos",
+      "hubs": [
+        "silver-palace"
+      ],
+      "files": [
+        "data/game-data/silver-palace/characters.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://silverpalacetools.com/ko/characters/ashley",
+      "hubs": [
+        "silver-palace"
+      ],
+      "files": [
+        "data/game-data/silver-palace/characters.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://silverpalacetools.com/ko/characters/bentham",
+      "hubs": [
+        "silver-palace"
+      ],
+      "files": [
+        "data/game-data/silver-palace/characters.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://silverpalacetools.com/ko/characters/captain-kaboom",
+      "hubs": [
+        "silver-palace"
+      ],
+      "files": [
+        "data/game-data/silver-palace/characters.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://silverpalacetools.com/ko/characters/cordelia",
+      "hubs": [
+        "silver-palace"
+      ],
+      "files": [
+        "data/game-data/silver-palace/characters.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://silverpalacetools.com/ko/characters/cynthia-ii",
+      "hubs": [
+        "silver-palace"
+      ],
+      "files": [
+        "data/game-data/silver-palace/characters.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://silverpalacetools.com/ko/characters/detective",
+      "hubs": [
+        "silver-palace"
+      ],
+      "files": [
+        "data/game-data/silver-palace/characters.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://silverpalacetools.com/ko/characters/feys",
+      "hubs": [
+        "silver-palace"
+      ],
+      "files": [
+        "data/game-data/silver-palace/characters.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://silverpalacetools.com/ko/characters/firtho",
+      "hubs": [
+        "silver-palace"
+      ],
+      "files": [
+        "data/game-data/silver-palace/characters.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://silverpalacetools.com/ko/characters/gratia",
+      "hubs": [
+        "silver-palace"
+      ],
+      "files": [
+        "data/game-data/silver-palace/characters.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://silverpalacetools.com/ko/characters/grimm",
+      "hubs": [
+        "silver-palace"
+      ],
+      "files": [
+        "data/game-data/silver-palace/characters.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://silverpalacetools.com/ko/characters/gucia",
+      "hubs": [
+        "silver-palace"
+      ],
+      "files": [
+        "data/game-data/silver-palace/characters.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://silverpalacetools.com/ko/characters/lorin",
+      "hubs": [
+        "silver-palace"
+      ],
+      "files": [
+        "data/game-data/silver-palace/characters.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://silverpalacetools.com/ko/characters/morgane",
+      "hubs": [
+        "silver-palace"
+      ],
+      "files": [
+        "data/game-data/silver-palace/characters.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://silverpalacetools.com/ko/characters/red-rose",
+      "hubs": [
+        "silver-palace"
+      ],
+      "files": [
+        "data/game-data/silver-palace/characters.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://silverpalacetools.com/ko/characters/rex",
+      "hubs": [
+        "silver-palace"
+      ],
+      "files": [
+        "data/game-data/silver-palace/characters.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://silverpalacetools.com/ko/characters/skink",
+      "hubs": [
+        "silver-palace"
+      ],
+      "files": [
+        "data/game-data/silver-palace/characters.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://silverpalacetools.com/ko/characters/susan",
+      "hubs": [
+        "silver-palace"
+      ],
+      "files": [
+        "data/game-data/silver-palace/characters.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://silverpalacetools.com/ko/characters/tinsley",
+      "hubs": [
+        "silver-palace"
+      ],
+      "files": [
+        "data/game-data/silver-palace/characters.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "data/patch-pipeline.json#games.tft.source_url"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://teamfighttactics.leagueoflegends.com/ko-kr/news/game-updates/",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "site/extra/tft/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://teamfighttactics.leagueoflegends.com/ko-kr/news/game-updates/teamfight-tactics-patch-19-2/",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "site/extra/tft/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://teamfighttactics.leagueoflegends.com/ko-kr/news/media/tft-set-19-prismatic-tour-overview/",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "site/extra/tft/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://tftanalytics.com/en/comps/ashe-reroll",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "site/extra/tft/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://tftanalytics.com/en/comps/illbeats-reroll-3mg8uykuebtqmipehvh1l2vbftb",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "site/extra/tft/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://tftanalytics.com/en/comps/pentakill-kayle-fast-8",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "site/extra/tft/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://tftanalytics.com/ko/comps/bridge-429001",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "site/extra/tft/index.html"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://tooltip.gg/silver-palace/gauntlets/",
+      "hubs": [
+        "silver-palace"
+      ],
+      "files": [
+        "data/game-data/silver-palace/missions.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://tooltip.gg/silver-palace/map/chests/",
+      "hubs": [
+        "silver-palace"
+      ],
+      "files": [
+        "data/game-data/silver-palace/missions.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://tooltip.gg/silver-palace/map/districts/",
+      "hubs": [
+        "silver-palace"
+      ],
+      "files": [
+        "data/game-data/silver-palace/missions.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://tooltip.gg/silver-palace/map/safes/",
+      "hubs": [
+        "silver-palace"
+      ],
+      "files": [
+        "data/game-data/silver-palace/missions.json",
+        "data/game-data/silver-palace/puzzle-guides.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://tooltip.gg/silver-palace/puzzles/",
+      "hubs": [
+        "silver-palace"
+      ],
+      "files": [
+        "data/game-data/silver-palace/missions.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://wiki.leagueoflegends.com/en-us/ARAM:_Mayhem/Augments",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "site/extra/lol/index.html",
+        "data/guides/lol-aram-mayhem-augment-guide.json"
+      ],
+      "category": "bot_blocked",
+      "reason": "cloudflare_challenge",
+      "status": 403,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-24-notes/",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "data/guides/lol-aram-mayhem-augment-guide.json",
+        "data/patch-pipeline.json#games.lol.source_url"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://www.leagueoflegends.com/ko-kr/news/game-updates/league-of-legends-patch-26-24-notes/",
+      "hubs": [
+        "lol"
+      ],
+      "files": [
+        "data/guides/lol-aram-mayhem-augment-guide.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://www.metasrc.com/ko/tft/comps/illbeats-draven",
+      "hubs": [
+        "tft"
+      ],
+      "files": [
+        "site/extra/tft/index.html"
+      ],
+      "category": "bot_blocked",
+      "reason": "cloudflare_challenge",
+      "status": 403,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://www.prydwen.gg/silver-palace/guides/beginner-guide",
+      "hubs": [
+        "silver-palace"
+      ],
+      "files": [
+        "data/game-data/silver-palace/missions.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://www.prydwen.gg/silver-palace/guides/epiphanies-guide",
+      "hubs": [
+        "silver-palace"
+      ],
+      "files": [
+        "data/game-data/silver-palace/missions.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://www.prydwen.gg/silver-palace/guides/game-modes-guide",
+      "hubs": [
+        "silver-palace"
+      ],
+      "files": [
+        "data/game-data/silver-palace/missions.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://www.prydwen.gg/silver-palace/guides/implements-guide",
+      "hubs": [
+        "silver-palace"
+      ],
+      "files": [
+        "data/game-data/silver-palace/missions.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://www.pushsquare.com/guides/silver-palace-guide",
+      "hubs": [
+        "silver-palace"
+      ],
+      "files": [
+        "data/game-data/silver-palace/missions.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://www.silverpalace-wiki.wiki/codes/safe-code",
+      "hubs": [
+        "silver-palace"
+      ],
+      "files": [
+        "data/game-data/silver-palace/puzzle-guides.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://www.silverpalacebuild.com/guides/gearing-guide",
+      "hubs": [
+        "silver-palace"
+      ],
+      "files": [
+        "data/game-data/silver-palace/missions.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://www.silverpalacebuild.com/quests",
+      "hubs": [
+        "silver-palace"
+      ],
+      "files": [
+        "data/game-data/silver-palace/missions.json"
+      ],
+      "category": "ok",
+      "reason": "http_2xx",
+      "status": 200,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "url": "https://www.silverpalacemeta.com/guides/thought-experiment",
+      "hubs": [
+        "silver-palace"
+      ],
+      "files": [
+        "data/game-data/silver-palace/missions.json"
+      ],
+      "category": "bot_blocked",
+      "reason": "cloudflare_challenge",
+      "status": 403,
+      "final_url": null,
+      "redirect_chain": [],
+      "error": null,
+      "attempts": 1
+    }
+  ]
+}
