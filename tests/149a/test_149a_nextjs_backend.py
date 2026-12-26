@@ -4,8 +4,8 @@
     python3 -m pytest tests/149a/test_149a_nextjs_backend.py -v
 
 검증 층 (Node 없이 Python 3.12 만으로 항상 통과하는 정적 계약 + 실제 TS 소스 추출 교차검증)
-  1) 소유권·구조 — 필수 파일 존재 · 뮤즈 독점 파일(components/** · page.tsx · layout.tsx · globals.css) 부재 ·
-     평문 비밀값 0건 · import 대상 모듈·심볼 실재
+  1) 소유권·구조 — 필수 파일 존재 · 뮤즈 독점 경로는 #266 병합 후 존재 가능(정합성 검사로 허용) ·
+     평문 비밀값 0건 · import 대상 모듈(.ts/.tsx)·심볼 실재
   2) package.json · tsconfig.json · next.config.ts 계약
   3) .env.example — 값 없음 · 비밀 패턴 0건 · env.ts ENV_NAMES 와 이름 집합 일치 · TS 가 읽는 환경변수 이름 전부 포함
   4) 시트 계약 교차검증 — 열·구분자·필수열·어휘·TTL 300·Stale 로그 8필드·이벤트 4종을 Python 검증기·스키마 JSON·locations.json 과 대조
@@ -199,13 +199,41 @@ class StructureAndOwnershipTests(unittest.TestCase):
         missing = [rel for rel in REQUIRED_FILES if not (APP / rel).is_file()]
         self.assertEqual(missing, [])
 
-    def test_forbidden_muse_owned_files_absent(self):
-        # 통합 후: 149-B(뮤즈) 경로(components/**·page/layout/globals)는 허용하고 존재를 확인한다
-        # (docs/147a-pr252-266-merge-plan.md §6.2 갱신 지시).
-        self.assertTrue((SRC / "components").is_dir())
-        self.assertTrue((SRC / "app" / "layout.tsx").is_file())
-        self.assertTrue((SRC / "app" / "globals.css").is_file())
-        self.assertTrue((SRC / "app" / "page.tsx").is_file())
+    def test_muse_owned_paths_consistency(self):
+        """153-A: PR #266(뮤즈) 병합 후에는 뮤즈 독점 파일이 존재한다 — 부재 전제 대신 정합성을 잡는다.
+
+        · 뮤즈 독점 경로(src/components/**, **/page.tsx, layout.tsx, globals.css)는 존재하거나(병합 후)
+          없거나(병합 전) 둘 다 정상이다.
+        · 어느 상태에서도 피클 소유 경로(src/lib/**, src/app/api/**)에는 뮤즈 독점 파일명이 없어야 하고,
+          발견되는 뮤즈 독점 파일은 허용된 뮤즈 경로 안에만 있을 수 있다.
+        · components/ 가 있으면 비어 있지 않고 컴포넌트 파일이 있어야 한다.
+        """
+        muse_names = ("page.tsx", "layout.tsx", "globals.css")
+        # 1) 피클 소유 경로(src/lib, src/app/api)에는 뮤즈 독점 파일이 없어야 한다.
+        for owned in (LIB, SRC / "app" / "api"):
+            for p in owned.rglob("*"):
+                if p.is_file():
+                    self.assertNotIn(p.name, muse_names, f"피클 소유 경로에 뮤즈 독점 파일: {p.relative_to(APP)}")
+        # 2) 발견되는 뮤즈 독점 파일은 허용된 경로 패턴 안에만 있어야 한다.
+        for p in SRC.rglob("*"):
+            if not p.is_file() or p.name not in muse_names:
+                continue
+            rel = p.relative_to(SRC).as_posix()
+            if p.name == "layout.tsx":
+                self.assertEqual(rel, "app/layout.tsx", f"허용되지 않은 layout.tsx: {rel}")
+            elif p.name == "globals.css":
+                self.assertEqual(rel, "app/globals.css", f"허용되지 않은 globals.css: {rel}")
+            else:  # page.tsx — 루트 또는 하위 세그먼트의 app/**/page.tsx 만
+                self.assertTrue(rel.startswith("app/") and rel.endswith("page.tsx"), f"허용되지 않은 page.tsx: {rel}")
+                self.assertNotIn("components", rel.split("/"), f"components/ 아래 page.tsx: {rel}")
+        # 3) components/ — 병합 전에는 부재, 병합 후에는 컴포넌트 파일을 가진 디렉터리.
+        comp = SRC / "components"
+        if comp.exists():
+            files = [p for p in comp.rglob("*") if p.is_file()]
+            self.assertTrue(files, "src/components/ 가 있으면 뮤즈 컴포넌트 파일이 있어야 한다")
+            self.assertTrue(any(p.suffix in (".tsx", ".ts", ".css") for p in files),
+                            "src/components/ 에 컴포넌트 파일(.tsx/.ts/.css)이 없다")
+        # PR #266 병합 전(부재)과 병합 후(존재) 둘 다 통과하는 정합성 검사다 — 상태를 강제하지 않는다.
 
     def test_no_dist_or_node_modules_committed(self):
         self.assertFalse((APP / "dist").exists())
@@ -255,19 +283,29 @@ class StructureAndOwnershipTests(unittest.TestCase):
         export_re = re.compile(r"export\s+(?:async\s+)?(?:function|const|let|class|interface|type|enum)\s+(\w+)")
         exports_cache: dict[pathlib.Path, set[str]] = {}
         import_re = re.compile(r'import\s+(?:type\s+)?\{([^}]+)\}\s+from\s+"(@/lib/[\w/-]+|\./[\w.-]+)"')
+
+        def resolve_target(path: pathlib.Path, spec: str) -> pathlib.Path | None:
+            """153-A: 뮤즈 .tsx(예: layout.tsx → ./_shell) 도 해석한다 — .ts → .tsx → /index.ts → /index.tsx."""
+            if spec.startswith("@/"):
+                base = SRC / spec[2:]
+            else:
+                base = path.parent / spec
+            candidates = [base.with_suffix(".ts"), base.with_suffix(".tsx"),
+                          base / "index.ts", base / "index.tsx"]
+            if base.suffix in (".ts", ".tsx") and base.is_file():
+                return base
+            for cand in candidates:
+                if cand.is_file():
+                    return cand
+            return None
+
         checked = 0
         for path in ts_files():
             text = read(path)
             for names_raw, spec in import_re.findall(text):
-                if spec.startswith("@/"):
-                    target = SRC / (spec[2:] + ".ts")
-                    if not target.is_file():
-                        target = SRC / (spec[2:] + ".tsx")
-                else:
-                    target = (path.parent / spec).with_suffix(".ts")
-                    if not target.is_file():
-                        target = (path.parent / spec).with_suffix(".tsx")
-                self.assertTrue(target.is_file(), f"{path.relative_to(APP)} → 없는 모듈 {spec}")
+                target = resolve_target(path, spec)
+                self.assertIsNotNone(target, f"{path.relative_to(APP)} → 없는 모듈 {spec}")
+                assert target is not None
                 if target not in exports_cache:
                     exports_cache[target] = set(export_re.findall(read(target)))
                 exports = exports_cache[target]
@@ -333,9 +371,9 @@ class ConfigContractTests(unittest.TestCase):
 
 # ============================================================================ 3. .env.example ↔ env.ts
 class EnvExampleTests(unittest.TestCase):
-    def test_env_example_has_all_17_names_empty(self):
+    def test_env_example_has_all_18_names_empty(self):
         variables = env_example_vars()
-        self.assertEqual(len(variables), 17)
+        self.assertEqual(len(variables), 18)  # 149-A 15개 + 153-A 통합 3개(SUPABASE_JWT_SECRET·SUPABASE_AUTH_JWKS_URL·NEXA_OVERLAY_WEBHOOK_SECRET)
         self.assertTrue(all(v == "" for v in variables.values()))
 
     def test_env_names_match_env_ts_exactly(self):
@@ -348,10 +386,10 @@ class EnvExampleTests(unittest.TestCase):
         literals = set(re.findall(r'"((?:GOOGLE|NEXA|NEXT_PUBLIC|SUPABASE)_[A-Z0-9_]+)"', all_ts_text()))
         self.assertEqual(literals - declared, set())
 
-    def test_env_ts_has_15_unique_names_and_public_split(self):
+    def test_env_ts_has_18_unique_names_and_public_split(self):
         names = env_names_from_ts()
-        self.assertEqual(len(names), 17)
-        self.assertEqual(len(set(names.values())), 17)
+        self.assertEqual(len(names), 18)
+        self.assertEqual(len(set(names.values())), 18)
         text = read(LIB / "env.ts")
         block = re.search(r"export const PUBLIC_ENV_NAMES[^=]*=\s*\[(.*?)\]", text, re.S)
         self.assertIsNotNone(block)
@@ -792,9 +830,12 @@ class DocsAndGuardTests(unittest.TestCase):
         self.assertNotIn("-----BEGIN", doc)
 
     def test_113a_sql_guard_updated_for_new_migration(self):
+        """153-A: 113-A 의 *.sql 가드는 #275 허용 규칙(정본 3 + nextjs-app/supabase/ · supabase/migrations/)이 최종본이다."""
         text = read(ROOT / "tests" / "113a" / "test_113a_migration_map.py")
         self.assertIn("nextjs-app/supabase/migrations/001_init_production.sql", text)
         self.assertIn("nextjs-app/supabase/", text)
+        self.assertIn("supabase/migrations/", text)
+        self.assertNotIn("*.sql 파일 4개", text)
 
     def test_legacy_supabase_files_untouched(self):
         # 기존 supabase/schema.sql 은 116-A·122-A 원문 그대로(149-A 가 수정하지 않는다)
@@ -804,11 +845,15 @@ class DocsAndGuardTests(unittest.TestCase):
         self.assertNotIn("146-A", read(SQL_PATH))
 
     def test_primary_migration_lives_under_nextjs_app_only(self):
-        sqls = sorted(str(p.relative_to(ROOT)) for p in APP.rglob("*.sql")
-                      if "node_modules" not in p.parts)
-        # 통합 후 151-A analytics_daily_ops·005 포함 — 전부 nextjs-app/supabase/ 아래
-        self.assertIn("nextjs-app/supabase/migrations/001_init_production.sql", sqls)
-        self.assertTrue(all(f.startswith("nextjs-app/supabase/") for f in sqls), sqls)
+        """153-A: nextjs-app/ 아래 SQL 은 001(149-A) + 003(144-A) + 004(152-A) + 005(151-A) + analytics_daily_ops(151-A) 다."""
+        sqls = sorted(str(p.relative_to(ROOT)) for p in APP.rglob("*.sql"))
+        self.assertEqual(sqls, [
+            "nextjs-app/supabase/analytics_daily_ops.sql",
+            "nextjs-app/supabase/migrations/001_init_production.sql",
+            "nextjs-app/supabase/migrations/003_lfg_and_profiles.sql",
+            "nextjs-app/supabase/migrations/004_lfg_realtime_and_manner.sql",
+            "nextjs-app/supabase/migrations/005_gamer_identity_cards.sql",
+        ])
 
 
 if __name__ == "__main__":

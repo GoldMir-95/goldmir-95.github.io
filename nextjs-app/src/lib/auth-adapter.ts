@@ -10,18 +10,17 @@
  *   · 개발/테스트(NODE_ENV !== "production")에서만 x-nexa-handle 헤더를 익명 핸들로 허용한다
  *     (144-A LFG 라우트가 쓰던 초안 방식 — 운영 코드 경로와 완전히 격리).
  *
- * Supabase Auth JWT 로의 교체 (151-A)
- *   한 곳만 바꾸면 된다:
- *
- *     setSessionVerifier(async (token) => {
- *       const { data, error } = await supabase.auth.getUser(token); // 서버 쪽 서명·만료 검증
- *       if (error || !data.user) return null;
- *       return { userId: data.user.id, handle: handleFromClaims(data.user.user_metadata) };
- *     });
+ * Supabase Auth JWT 로의 교체 (151-A → 153-A 실배선)
+ *   153-A: 운영 기본 검증기는 151-A supabase-auth.ts 의 verifySupabaseAccessToken(HS256 / RS256·ES256 JWKS) 이다.
+ *   · Bearer 토큰이 있으면 기본 검증기(supabaseJwtVerifier)가 먼저 돌고, 설정 미비·잘못된 서명·만료 → null → 401(fail closed).
+ *   · setSessionVerifier(fn) 로 다른 검증기를 주입하면 그것이 최우선이고, setSessionVerifier(null) 이면 기본값으로 돌아간다.
+ *   · x-nexa-handle 헤더는 운영(NODE_ENV === "production")에서 절대 읽지 않는다(devHeaderIgnored = true 표시만).
  *
  *   서명 검증 없는 JWT payload 디코딩은 하지 않는다 — 검증되지 않은 값은 신원이 아니다.
  *
- * 이 모듈은 외부 의존성이 없다(next·@supabase import 0) — Node·테스트가 그대로 import 해 쓴다.
+ * 이 모듈은 next·@supabase 를 import 하지 않는다(서버 전용 node:crypto 를 쓰는 같은 폴더 supabase-auth.ts 한 곳만 의존).
+ * supabase-auth.ts 는 JWT 모양(3분할) 토큰이 들어올 때만 동적으로 불러온다 — 헤더 핸들·비JWT 토큰은 import 없이 fail closed.
+ * Node 22 --experimental-strip-types 하네스에서도 그대로 import 해 쓴다.
  */
 
 export const DEV_HANDLE_HEADER = "x-nexa-handle";
@@ -69,13 +68,40 @@ export interface AuthAdapterOptions {
 
 let configuredVerifier: SessionVerifier | null = null;
 
-/** 151-A: 운영 Supabase Auth JWT 검증기로 즉시 교체하는 단일 스위치. null 이면 해제(fail closed). */
+/**
+ * 153-A 운영 기본 검증기 — 151-A supabase-auth.ts 의 verifySupabaseAccessToken 을 그대로 쓴다.
+ *   · HS256(SUPABASE_JWT_SECRET) / RS256·ES256 JWKS · exp·aud·role·iss·provider 검증 · fail closed.
+ *   · 검증 성공 시 JWT sub 를 userId, 익명 핸들을 handle 로 돌려준다(헤더 핸들은 보지 않는다).
+ *   · env 를 주면 그 환경 레코드로 검증 설정을 읽는다(기본: process.env).
+ *   · JWT 모양(3분할)이 아닌 토큰은 모듈 로드 없이 즉시 null 이다.
+ */
+export async function supabaseJwtVerifier(
+  token: string,
+  env?: AuthEnvRecord,
+): Promise<VerifiedSession | null> {
+  if (typeof token !== "string" || token.split(".").length !== 3) return null;
+  try {
+    const supabaseAuth = await import("./supabase-auth");
+    const result = await supabaseAuth.verifySupabaseAccessToken(token, env ? { env } : {});
+    if (!result.ok) return null;
+    return { userId: result.session.sub, handle: result.session.handle };
+  } catch {
+    return null;
+  }
+}
+
+/** 151-A 검증기로 즉시 교체하는 단일 스위치. null 이면 해제 → 운영 기본 검증기(supabase-auth)로 돌아간다. */
 export function setSessionVerifier(verifier: SessionVerifier | null): void {
   configuredVerifier = verifier;
 }
 
 export function getSessionVerifier(): SessionVerifier | null {
   return configuredVerifier;
+}
+
+/** 요청의 기본 검증기 — 주입(config) → 운영 기본(supabase-auth JWT) → 없음(fail closed). */
+function defaultVerifier(env: AuthEnvRecord): SessionVerifier {
+  return (token: string) => supabaseJwtVerifier(token, env);
 }
 
 function runtimeEnv(): AuthEnvRecord {
@@ -161,7 +187,10 @@ export async function getSessionHandle(
   const token = readBearerToken(request);
 
   if (token) {
-    const verifier = options.verifier !== undefined ? options.verifier : configuredVerifier;
+    // 153-A: 주입 검증기(options.verifier) → setSessionVerifier 등록값 → 운영 기본 supabase-auth JWT 검증기.
+    //   options.verifier === null 이면 명시적 fail closed(null 유지), undefined 면 등록값 없을 때 기본 검증기로 폴백.
+    const configured = options.verifier !== undefined ? options.verifier : configuredVerifier;
+    const verifier = configured ?? (options.verifier === undefined ? defaultVerifier(env) : null);
     if (verifier) {
       let verified: VerifiedSession | null = null;
       try {

@@ -24,6 +24,7 @@ export const ENV_NAMES = {
   supabaseServiceRoleKey: "SUPABASE_SERVICE_ROLE_KEY",
   supabaseJwtSecret: "SUPABASE_JWT_SECRET",
   supabaseAuthJwksUrl: "SUPABASE_AUTH_JWKS_URL",
+  overlayWebhookSecret: "NEXA_OVERLAY_WEBHOOK_SECRET",
   siteUrl: "NEXT_PUBLIC_SITE_URL",
 } as const;
 
@@ -55,6 +56,7 @@ export const SERVER_ONLY_ENV_NAMES: readonly EnvName[] = [
   ENV_NAMES.supabaseServiceRoleKey,
   ENV_NAMES.supabaseJwtSecret,
   ENV_NAMES.supabaseAuthJwksUrl,
+  ENV_NAMES.overlayWebhookSecret,
 ];
 
 export function isServerRuntime(): boolean {

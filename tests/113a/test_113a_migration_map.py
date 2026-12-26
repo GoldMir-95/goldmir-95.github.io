@@ -392,7 +392,7 @@ computed_migration = {
     "sitemap_hreflang": None,
     "feed_items": None,
     "localstorage_key_literals": len(ls_keys),
-    "merged_i18n_strings": 741,   # 12-26 릴리스: PR #228 footer.analytics_on/off 2키
+    "merged_i18n_strings": 743,   # 153-A: 741 + hub.ananta.card/desc 2키
     "merged_search_build_id": "b3cd426ae4",
     "merged_localstorage_key_literals": 87,   # 통합: 148-A 85 + 147~152-B 2키
     "gap_ids": ["N%d" % i for i in range(1, 19)],
@@ -447,9 +447,9 @@ check("저장소: 허브 15(ANANTA 예약 포함) · 도구 15(published 15) · 
       len(hubs) == 15 and len(tp.get("tools") or []) == 15 and computed_migration["tool_pages_published"] == 15
       and len(guides) == 28 and computed_migration["registry_games"] == ["ananta", "palworld-mobile", "dednet", "gta-6"]
       and gd_games == ["silver-palace"])
-check("저장소: i18n 3언어(ko/en/zh-Hant) · 기본 en · 741키(12-26 릴리스: PR #228 +2키)",
+check("저장소: i18n 3언어(ko/en/zh-Hant) · 기본 en · 743키(153-A: hub.ananta.card/desc +2키)",
       computed_migration["i18n_languages"] == ["ko", "en", "zh-Hant"]
-      and computed_migration["i18n_default"] == "en" and computed_migration["i18n_strings"] == 741)
+      and computed_migration["i18n_default"] == "en" and computed_migration["i18n_strings"] == 743)
 check("저장소: localStorage 키 리터럴 87(통합: 148-A 85 + 147~152-B 2키)", len(ls_keys) == 87, str(len(ls_keys)))
 check("저장소: 네트워크 fetch 는 검색 색인 + 140-B 홈 배너(same-origin) 2개뿐",
       sum(len(re.findall(r"\bfetch\s*\(", p.read_text(encoding="utf-8", errors="ignore")))

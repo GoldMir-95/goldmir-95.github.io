@@ -21,7 +21,7 @@
 | `nextjs-app/next.config.ts` | 보안 헤더 · `poweredByHeader: false` · `/api/*` `no-store` · `serverExternalPackages: ["google-auth-library"]` |
 | `nextjs-app/.env.example` | 환경변수 **이름·발급 위치만** (값 전부 빈 문자열 · 비밀값 0건) |
 | `nextjs-app/.gitignore` | `node_modules/`·`.next/`·`*.tsbuildinfo`·`next-env.d.ts`·`.env*` |
-| `nextjs-app/src/lib/env.ts` | 환경변수 이름 단일 목록(17개, 151-A JWT 2개 포함) · 공개/서버전용 분리 · 런타임 가드 · `resolveSiteUrl()` |
+| `nextjs-app/src/lib/env.ts` | 환경변수 이름 단일 목록(18개 — 149-A 15개 + 153-A 통합 3개) · 공개/서버전용 분리 · 런타임 가드 · `resolveSiteUrl()` |
 | `nextjs-app/src/lib/types.ts` | 시트 행 · 캐시 결과 · 운영 로그 · 검색 · 분석 · API 응답 타입 |
 | `nextjs-app/src/lib/sheets.ts` | 시트 어댑터 코어: 열 계약 · 파서 · published 필터 · 중복 slug 차단 · 300초 캐시 + Stale 폴백 · 구조화 로그 · health 상태 |
 | `nextjs-app/src/lib/search.ts` | 한글 초성 3단계 검색 · 토큰 랭킹 · PII 12패턴 가드 · `sanitizeQuery` · `searchEvents` |
@@ -226,8 +226,9 @@
 | `NEXT_PUBLIC_SUPABASE_URL` | 분석 저장 시 | Supabase Dashboard → Project Settings → API | 수집 `storage: "not_configured"` (202 · throw 없음) |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | 선택(공개 값) | 위와 같음 | — (앱은 anon 키로 Supabase 를 호출하지 않는다) |
 | `SUPABASE_SERVICE_ROLE_KEY` | 분석 저장 시(서버 전용) | 위와 같음 — **`NEXT_PUBLIC_` 접두 금지(가드)** | 수집 `storage: "not_configured"` |
-| `SUPABASE_JWT_SECRET` | Auth JWT 검증 시(서버 전용, 151-A) | Supabase Dashboard → Project Settings → API → JWT Secret | JWT 검증 fail-closed 401 |
-| `SUPABASE_AUTH_JWKS_URL` | Auth JWT 검증 시(서버 전용, 151-A) | Supabase JWKS endpoint | JWT 검증 fail-closed 401 |
+| `SUPABASE_JWT_SECRET` | 151-A Auth JWT 검증 시(서버 전용) | Supabase Dashboard → Project Settings → API → JWT Settings → JWT Secret | 401 `auth_unconfigured` (fail closed) |
+| `SUPABASE_AUTH_JWKS_URL` | RS256/ES256 JWKS 검증 선택(서버 전용) | 비우면 `NEXT_PUBLIC_SUPABASE_URL` + `/auth/v1/.well-known/jwks.json` | JWKS 미설정 → RS/ES 토큰 401 |
+| `NEXA_OVERLAY_WEBHOOK_SECRET` | 152-A 오버레이 웹훅 서명(서버 전용) | 운영 비밀 관리에서 만든 난수 값 | 503 `webhook_not_configured` (fail closed) |
 | `NEXT_PUBLIC_SITE_URL` | 선택(공개 값) | 도메인 → Cloudflare DNS → Vercel Domains | sitemap·robots 기본 오리진 `https://goldmir-95.github.io` |
 
 **폴백 요약** — 환경변수가 하나도 없어도 `next build` · `next start` 가 성공한다(실측 아래 §8). `/api/health` 200 `degraded/fallback_safe`, `/api/events/search` 202 `storage: "not_configured"`, `/sitemap.xml` 핵심 3 라우트, `/robots.txt` 정상.

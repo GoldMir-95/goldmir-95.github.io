@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""146-A: 오버레이 경량 JSON 번들 빌더.
+"""146-A: 오버레이 경량 JSON 번들 빌더 (+154-A: PR #274 요약 포함 · 50KB 유지).
 
 인게임 오버레이 클라이언트(`/api/overlay/v1/{game}`)가 최소 네트워크 비용으로 소비하는
 게임별 경량 JSON 번들을 결정론적으로 생성합니다.
@@ -13,6 +13,10 @@
   - TFT: `data/tft/meta.json` + 허브 `site/extra/tft/index.html` 의 `#tft-data`(재료·완성템·증강)
   - LoL 증바람: 허브 `site/extra/lol/index.html` 의 `#lol-data`(증강 83종·챔피언 추천)
   - 실버 팰리스: `data/game-data/silver-palace/{meta,missions,characters,bosses,facts}.json`
+  - 154-A 요약(PR #274 산출물 · 선택): `data/generated/meta-deltas.json` → TFT·LoL `data.meta_deltas`,
+    `data/lol/daily-honey-champs.json` → LoL `data.honey_champs`. 파일이 아직 없으면(PR #274 병합 전)
+    `{"available": false, "reason": "PR #274 데이터 대기 — …"}` 폴백을 넣어 source 단독에서도
+    `< 50KB` 로 정상 빌드됩니다. 파일이 있는데 JSON 이 손상됐으면 BundleBuildError 로 실패합니다.
 
 출력 계약
   - 게임별 파일 `overlay-app/api/generated/{tft,lol,silver-palace}.json`
@@ -39,6 +43,11 @@ TFT_META = ROOT / "data" / "tft" / "meta.json"
 TFT_HUB = ROOT / "site" / "extra" / "tft" / "index.html"
 LOL_HUB = ROOT / "site" / "extra" / "lol" / "index.html"
 SILVER_DATA = ROOT / "data" / "game-data" / "silver-palace"
+# 154-A: PR #274(149-A) 산출물 — 저장소 루트 기준 상대 경로(시뮬레이션용 root 인자와 함께 쓴다).
+PR274_SUMMARY_FILES: dict[str, str] = {
+    "meta_deltas": "data/generated/meta-deltas.json",
+    "honey_champs": "data/lol/daily-honey-champs.json",
+}
 
 SCHEMA_VERSION = "1.0"
 TTL_SEC = 60
@@ -278,6 +287,92 @@ def build_silver_palace_data(data_dir: Path = SILVER_DATA) -> dict[str, Any]:
 
 
 # --------------------------------------------------------------------------- #
+# 154-A: PR #274(149-A) 요약 — 패치 변동 델타 · 오늘의 꿀챔
+# --------------------------------------------------------------------------- #
+TFT_DELTA_ITEM_FIELDS = ("id", "tier", "rank", "delta_place", "delta_rank", "trend", "summary")
+LOL_DELTA_ITEM_FIELDS = ("id", "tier", "derived_rank", "tier_before", "delta_rank", "delta_tier", "trend")
+HONEY_ITEM_FIELDS = ("rank", "id", "name", "role", "tier", "best_augment", "best_augment_score", "score")
+BANNER_FIELDS = ("show", "kind", "headline", "subline", "changed_count", "up", "down", "new")
+
+
+def waiting_summary(rel: str) -> dict[str, Any]:
+    """PR #274 데이터가 아직 없을 때의 안내 폴백(빌드 실패 아님)."""
+    return {"available": False, "reason": f"PR #274 데이터 대기 — {rel} 없음"}
+
+
+def _load_pr274_json(root: Path, rel: str) -> Any:
+    """PR #274 산출물을 읽는다 — 없으면 None, 손상됐으면 BundleBuildError."""
+    path = root / rel
+    if not path.is_file():
+        return None
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise BundleBuildError(f"PR #274 데이터 JSON 오류 — {rel}: {exc}") from exc
+
+
+def build_tft_meta_deltas_summary(deltas: dict[str, Any] | None) -> dict[str, Any]:
+    rel = PR274_SUMMARY_FILES["meta_deltas"]
+    if deltas is None:
+        return waiting_summary(rel)
+    tft = (deltas.get("games") or {}).get("tft")
+    if not isinstance(tft, dict) or not isinstance(tft.get("items"), list):
+        raise BundleBuildError(f"PR #274 데이터 스키마 오류 — {rel}: games.tft.items[] 없음")
+    banner = deltas.get("banner") or {}
+    return {
+        "available": True,
+        "source": rel,
+        "as_of": tft.get("as_of"),
+        "previous_as_of": tft.get("previous_as_of"),
+        "baseline_required": tft.get("baseline_required"),
+        "hotfix_detected": deltas.get("hotfix_detected"),
+        "meta_shift_detected": deltas.get("meta_shift_detected"),
+        "trend_counts": tft.get("trend_counts"),
+        "banner": {k: banner.get(k) for k in BANNER_FIELDS},
+        "items": [{k: it.get(k) for k in TFT_DELTA_ITEM_FIELDS} for it in tft["items"]],
+    }
+
+
+def build_lol_meta_deltas_summary(deltas: dict[str, Any] | None) -> dict[str, Any]:
+    rel = PR274_SUMMARY_FILES["meta_deltas"]
+    if deltas is None:
+        return waiting_summary(rel)
+    lol = (deltas.get("games") or {}).get("lol")
+    if not isinstance(lol, dict) or not isinstance(lol.get("items"), list):
+        raise BundleBuildError(f"PR #274 데이터 스키마 오류 — {rel}: games.lol.items[] 없음")
+    return {
+        "available": True,
+        "source": rel,
+        "patch": lol.get("patch"),
+        "as_of": lol.get("as_of"),
+        "previous_as_of": lol.get("previous_as_of"),
+        "baseline_required": lol.get("baseline_required"),
+        "trend_counts": lol.get("trend_counts"),
+        "items": [{k: it.get(k) for k in LOL_DELTA_ITEM_FIELDS} for it in lol["items"]],
+    }
+
+
+def build_lol_honey_summary(honey: dict[str, Any] | None) -> dict[str, Any]:
+    rel = PR274_SUMMARY_FILES["honey_champs"]
+    if honey is None:
+        return waiting_summary(rel)
+    today = honey.get("today")
+    if not isinstance(today, list):
+        raise BundleBuildError(f"PR #274 데이터 스키마 오류 — {rel}: today[] 없음")
+    return {
+        "available": True,
+        "source": rel,
+        "patch": honey.get("patch"),
+        "data_checked": honey.get("data_checked"),
+        "basis_date": honey.get("basis_date"),
+        "editorial": honey.get("editorial"),
+        "status": honey.get("status"),
+        "today": [{k: it.get(k) for k in HONEY_ITEM_FIELDS} for it in today],
+        "alternates": [{k: it.get(k) for k in HONEY_ITEM_FIELDS} for it in (honey.get("alternates") or [])],
+    }
+
+
+# --------------------------------------------------------------------------- #
 # 게임별 번들 조립
 # --------------------------------------------------------------------------- #
 def _date_only_to_datetime(value: str) -> str:
@@ -298,18 +393,27 @@ def build_bundles(root: Path = ROOT) -> dict[str, dict[str, Any]]:
     sp_meta = _load_json(root / "data" / "game-data" / "silver-palace" / "meta.json")
     lol_checked = lol_data.get("dataChecked", {})
 
+    # 154-A: PR #274(149-A) 산출물 요약 — 없으면 안내 폴백(source 단독·병합 전에도 정상 빌드).
+    deltas = _load_pr274_json(root, PR274_SUMMARY_FILES["meta_deltas"])
+    honey = _load_pr274_json(root, PR274_SUMMARY_FILES["honey_champs"])
+    tft_payload = build_tft_data(tft_meta, tft_hub)
+    tft_payload["meta_deltas"] = build_tft_meta_deltas_summary(deltas)
+    lol_payload = build_lol_data(lol_data)
+    lol_payload["meta_deltas"] = build_lol_meta_deltas_summary(deltas)
+    lol_payload["honey_champs"] = build_lol_honey_summary(honey)
+
     bundles = {
         "tft": make_bundle(
             "tft",
             str(tft_meta.get("patch_version") or ""),
             str(tft_meta.get("updated_at") or ""),
-            build_tft_data(tft_meta, tft_hub),
+            tft_payload,
         ),
         "lol": make_bundle(
             "lol",
             str(lol_checked.get("patch") or ""),
             _date_only_to_datetime(str(lol_checked.get("date") or "")),
-            build_lol_data(lol_data),
+            lol_payload,
         ),
         "silver-palace": make_bundle(
             "silver-palace",
@@ -342,6 +446,7 @@ def build_outputs(root: Path = ROOT, max_bytes: int = MAX_RESPONSE_BYTES) -> dic
             raise BundleBuildError(
                 f"{slug}: gzip 크기 {gz:,} bytes 가 한도 {max_bytes:,} bytes 이상입니다"
             )
+        data_block = bundle.get("data") or {}
         outputs[slug] = {
             "slug": slug,
             "bytes": raw,
@@ -352,6 +457,12 @@ def build_outputs(root: Path = ROOT, max_bytes: int = MAX_RESPONSE_BYTES) -> dic
             "patch_version": bundle["patch_version"],
             "updated_at": bundle["updated_at"],
             "max_bytes": max_bytes,
+            # 154-A: PR #274 요약 포함 여부(폴백이면 False).
+            "pr274_summaries": {
+                key: bool((data_block.get(key) or {}).get("available"))
+                for key in ("meta_deltas", "honey_champs")
+                if key in data_block
+            },
         }
     return outputs
 
@@ -413,6 +524,7 @@ def main(argv: list[str] | None = None) -> int:
                 "checksum": o["checksum"],
                 "patch_version": o["patch_version"],
                 "updated_at": o["updated_at"],
+                "pr274_summaries": o["pr274_summaries"],
                 "under_limit": o["raw_bytes"] < args.max_bytes and o["gzip_bytes"] < args.max_bytes,
             }
             for o in (outputs[s] for s in SUPPORTED_GAMES)

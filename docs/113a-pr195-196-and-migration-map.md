@@ -793,7 +793,7 @@ from terms where char_length(term_key) = 1;
     "zh-Hant"
   ],
   "i18n_default": "en",
-  "i18n_strings": 741,
+  "i18n_strings": 743,
   "extra_hubs": 15,
   "tool_pages_total": 15,
   "tool_pages_published": 15,
@@ -813,7 +813,7 @@ from terms where char_length(term_key) = 1;
   "sitemap_hreflang": 556,
   "feed_items": 20,
   "localstorage_key_literals": 87,
-  "merged_i18n_strings": 741,
+  "merged_i18n_strings": 743,
   "merged_search_build_id": "b3cd426ae4",
   "merged_localstorage_key_literals": 87,
   "gap_ids": [
