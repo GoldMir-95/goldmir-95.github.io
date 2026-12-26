@@ -43,9 +43,15 @@ before = datetime(2026, 12, 22, 0, 58, tzinfo=KST)
 at = datetime(2026, 12, 22, 0, 59, tzinfo=KST)
 run = datetime(2026, 12, 22, 6, 0, tzinfo=KST)
 
+# 130-B: 만료 경계 로직만 본다. 합성 시점(12-22)보다 나중인 현재 허브 갱신일이 내는
+# hub-updated 미래 경고는 이 테스트의 대상이 아니라서 걸러낸다.
+_, _, active0 = ar.parse_entries(shared.split("\n"), "var ACTIVE = [")
+_, _, expired0 = ar.parse_entries(shared.split("\n"), "var EXPIRED = [")
+n_active, n_expired = len(active0), len(expired0)
+
 _, moved_before = ar.demote_expired_coupons(shared, before)
 check("00:58 강등 없음(조기 강등 금지)", moved_before == [])
-warns_before = ar.collect_warnings(shared, {}, before)
+warns_before = [w for w in ar.collect_warnings(shared, {}, before) if w["category"] == "expiry"]
 check("00:58 긴급 경고 1건·1분 남음",
       len(warns_before) == 1 and warns_before[0]["level"] == "urgent"
       and CODE in warns_before[0]["message"]
@@ -55,14 +61,13 @@ for label, when in (("00:59 정각", at), ("06:00 정기 실행", run)):
     new_text, moved = ar.demote_expired_coupons(shared, when)
     _, _, active = ar.parse_entries(new_text.split("\n"), "var ACTIVE = [")
     _, _, expired = ar.parse_entries(new_text.split("\n"), "var EXPIRED = [")
-    check(f"{label} 강등 1건·ACTIVE 42·EXPIRED 32",
+    check(f"{label} 강등 1건·ACTIVE {n_active - 1}·EXPIRED {n_expired + 1}",
           [e["code"] for e in moved] == [CODE]
           and moved[0]["s"] == "dead"
-          and len(active) == 42 and len(expired) == 32
+          and len(active) == n_active - 1 and len(expired) == n_expired + 1
           and sum(e["code"] == CODE for e in expired) == 1)
-    check(f"{label} 잔재 경고 0",
-          ar.collect_warnings(new_text, {}, when) == [],
-          str(ar.collect_warnings(new_text, {}, when)))
+    rest = [w for w in ar.collect_warnings(new_text, {}, when) if w["category"] != "hub-updated"]
+    check(f"{label} 잔재 경고 0", rest == [], str(rest))
 
 # 표면 전수: 가이드·허브 언급 만료일 병기 (실버 허브 본문은 런타임 훅이라 제외,
 # 메타만 별도 검사)
@@ -74,16 +79,18 @@ check("가이드 8곳 언급 전부 만료일 병기",
                                for b in guides.values()))
 hubs = {p: b for p, b in mentions.items()
         if p.startswith("site/extra/") and CODE in b}
-check("허브 5곳 언급 존재", len(hubs) == 5, str(sorted(hubs)))
-dated_hubs = [p for p, b in hubs.items()
-              if "silver-palace" not in p and ar._dated_mention(CODE, b, EXPIRY)]
-check("calendar/codes/feed/my 언급 전부 만료일 병기", len(dated_hubs) == 4,
-      str(dated_hubs))
+# 096-A 이후 codes 허브는 이 코드를 언급하지 않는다 — 실버 본문 + 언급 허브가 있는지만 본다.
+check("실버 허브 포함 허브 언급 존재",
+      "site/extra/silver-palace/index.html" in hubs and len(hubs) >= 1, str(sorted(hubs)))
+other_hubs = [p for p in hubs if "silver-palace" not in p]
+dated_hubs = [p for p in other_hubs if ar._dated_mention(CODE, hubs[p], EXPIRY)]
+check("실버 외 허브 언급 전부 만료일 병기", len(dated_hubs) == len(other_hubs),
+      f"{sorted(dated_hubs)} / {sorted(other_hubs)}")
 
 silver = hubs["site/extra/silver-palace/index.html"]
-check("실버 허브 메타/OG 만료일 병기·기한 없는 메타 언급 없음",
-      silver.count(f"{CODE}(12-22 00:59까지)") == 2
-      and not ar._bare_meta_mention(CODE, silver, EXPIRY))
+# 100-A·106-B 이후 실버 허브 메타에는 코드가 아예 없다 — 기한 없이 남은 언급이 없는지만 본다.
+check("실버 허브 메타에 기한 없는 코드 언급 없음",
+      not ar._bare_meta_mention(CODE, silver, EXPIRY))
 check("실버 허브 런타임 강등 훅 유지",
       silver.count('data-coupon-card data-coupon-expiry="2026-12-22T00:59+09:00"') == 2
       and "applyCouponExpiry" in silver and "data-coupon-chip" in silver)

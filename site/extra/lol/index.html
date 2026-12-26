@@ -1568,6 +1568,14 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
 .filters::-webkit-scrollbar{display:none}
 .filters .hint,.filters .sortsel,.filter-bar .filter-meta,.filter-count{flex:none;white-space:nowrap}
 .sr-filters:has(.nx099b-adv:not([open])) ~ .sr-filter-note,.wu-filters:has(.nx099b-adv:not([open])) ~ .d69-filter-note,.gi-filters:has(.nx099b-adv:not([open])) ~ .d69-filter-note{display:none}
+
+  /* 128-B 3초 스캔: 히어로 덜어내기 + 3택 비교기 1화면·터치 */
+  @media (max-width:768px){
+    #hero-lede{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    #hero-note-summary{min-height:44px;display:flex;align-items:center}
+    .cmp-card .picker select,.cmp-card .picker input,.cmp-card .btn{min-height:44px;font-size:16px}
+    .cmp-card .cmp-help{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  }
 </style>
 </head>
 <body>
@@ -1700,7 +1708,7 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
         </div>
         <div class="cmp-top">
           <div class="picker">
-            <img id="pick-img" alt="" width="42" height="42" src="{{BASE}}/assets/img/brand/favicon-64.png">
+            <img id="pick-img" alt="" width="42" height="42" loading="lazy" decoding="async" src="{{BASE}}/assets/img/brand/favicon-64.png">
             <div class="pm">
               <strong id="pick-name">챔피언을 먼저 고르세요</strong>
               <span class="pick-sub" id="pick-sub">위 목록에서 초상화를 누르면 담깁니다</span>

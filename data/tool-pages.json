@@ -31,7 +31,7 @@
         "TFT 아이템 조합",
         "템 조합"
       ],
-      "updated": "2026-12-23",
+      "updated": "2026-12-26",
       "cat": "tool",
       "content": {
         "renderer": "tft-item-combiner",

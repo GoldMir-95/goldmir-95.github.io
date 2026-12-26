@@ -195,7 +195,7 @@ def render_tft(data: dict, icons: dict, *, hub_href: str, label: str) -> str:
       <button type="button" class="tc-btn" data-tc-tft-share>조합 링크 복사</button></p>
     </div>
     <h2 id="matrix">조합표 {len(comps)}×{len(comps)}</h2>
-    <div class="tc-scroll"><table class="tc-table" data-tc-matrix="{len(comps) * len(comps)}">
+    <div class="tc-scroll"><table class="tc-table tc-matrix" data-tc-matrix="{len(comps) * len(comps)}">
       <caption>행·열은 재료, 칸은 완성템입니다. 칸을 누르면 상세표로 이동하고, 계산이 켜져 있으면 계산기에 담깁니다.</caption>
       <thead><tr><th scope="col">재료</th>{''.join(f'<th scope="col">{esc(c["n"])}</th>' for c in comps)}</tr></thead>
       <tbody>{''.join(matrix_rows)}</tbody></table></div>

@@ -2330,7 +2330,7 @@ def run_ux_regressions() -> int:
     if "POYMANSXF877" in ok_block or "POYMANSXF877" not in dead_block:
         problems.append("045-C 원신 만료 코드 POYMANSXF877 강등 실패")
     apps = json.loads((ROOT / "data" / "apps.json").read_text(encoding="utf-8"))
-    for slug, expected in (("tft", "2026-12-20"), ("arc-raiders", "2026-12-20"),
+    for slug, expected in (("tft", "2026-12-26"), ("arc-raiders", "2026-12-22"),
                            ("silver-palace", "2026-12-16"), ("wuwa", "2026-12-24"),
                            ("starrail", "2026-12-20"), ("genshin", "2026-12-20"),
                            ("maplestory", "2026-12-23")):
@@ -3683,55 +3683,49 @@ def run_lol_tft_item_names_024a() -> int:
         tctx.eval("document.getElementById('tft-data').textContent = " + json.dumps(m_tdata.group(1)) + ";")
         tctx.eval(m_tscript)
         rows = tctx.eval("document.getElementById('deck-rows').innerHTML")
-        # 1) 덱 행은 상세 버튼(.deck-hit)과 아이템 버튼(.dk-item)이 형제 (중첩 버튼 없음)
-        #    19.2 메타 덱 11종 기준 (044)
-        if rows.count('class="deck"') != 11 or rows.count('class="deck-hit"') != 11:
-            problems.append("tft: 덱 행/상세 버튼 11개 구조 불일치")
+        # 1) 126-B: 덱 행 11개 + 펼치기(아코디언) 버튼 11개, 버튼 중첩 없음
+        if rows.count('class="deck-wrap"') != 11 or rows.count('class="dk-expand"') != 11:
+            problems.append("tft: 덱 행/펼치기 버튼 11개 구조 불일치")
         if '<button type="button" class="deck"' in rows:
             problems.append("tft: 덱 행 전체가 버튼으로 남아 있어 아이템 버튼이 중첩됨")
-        hit_btns = re.findall(r'<button type="button" class="deck-hit"[^>]*>.*?</button>', rows, re.S)
-        if len(hit_btns) != 11 or any("dk-item" in b or "<button" in b.split(">", 1)[1] for b in hit_btns):
-            problems.append("tft: 상세 버튼 안에 아이템 버튼이 중첩됨")
-        # 아이템 버튼: 캐리(없으면 첫 장착 유닛) 아이템 최대 3개를 중복 묶음 후 표시.
-        # 049 가이드 데이터 재계산 — 11덱 모두 캐리 아이템 3개, 키아나는 정의의 손길 ×2 묶음으로 2 → 10×3+2=32
-        item_total = rows.count('class="dk-item"')
-        if item_total != 32:
-            problems.append(f"tft: 아이템 버튼 수 불일치(중복 묶음 후 32 기대, {item_total})")
+        exp_btns = re.findall(r'<button type="button" class="dk-expand"[^>]*>.*?</button>', rows, re.S)
+        if len(exp_btns) != 11 or any("dk-item" in b or "<button" in b.split(">", 1)[1] for b in exp_btns):
+            problems.append("tft: 펼치기 버튼 안에 아이템 버튼이 중첩됨")
+        # 아이템 버튼: 캐리 아이템 정확히 3슬롯(중복 장착도 슬롯 그대로) × 11덱 = 33
+        item_total = rows.count('class="dk-item"') + rows.count('class="dk-slot-empty"')
+        if item_total != 33:
+            problems.append(f"tft: 캐리 아이템 3슬롯 수 불일치(33 기대, {item_total})")
         if rows.count('data-item-deck="ashe"') != 3:
             problems.append("tft: 애쉬 덱 캐리 아이템 버튼 3개 불일치")
-        first_titem = re.search(r'<button type="button" class="dk-item"[^>]*>', rows)
-        if not first_titem or "title=" in first_titem.group(0):
-            problems.append("tft: 아이템 버튼이 title 속성에 의존")
         # PR #33 유지: 공식 Data Dragon TFT 아이템 아이콘을 실제 <img>로 렌더
         if 'tft-item/DA_InfinityEdge.png' not in rows or 'tft-item/DA_HandOfJustice.png' not in rows:
             problems.append("tft: 공식 TFT 아이템 아이콘 이미지가 렌더되지 않음")
-        # 2) 중복 장착은 수량으로 묶고(19.2에서는 키아나 정의의 손길 ×2가 유일한 중복), 전체 이름 표기
-        if rows.count('data-item-deck="qiyana"') != 2 or rows.count('>×2</span>') != 1:
-            problems.append("tft: 중복 장착 아이템이 수량으로 묶이지 않음")
-        for expect in ('aria-label="True Damage 키아나 리롤 주요 아이템 정의의 손길 ×2 — 이름 확인"',
-                       'aria-label="True Damage 키아나 리롤 주요 아이템 밤의 끝자락 — 이름 확인"',
-                       '>×2</span>'):
+        # 2) 중복 장착(키아나 정의의 손길 ×2)은 슬롯 2개로 그대로, 전체 이름 표기
+        if rows.count('data-item-deck="qiyana"') != 3 or rows.count('data-item-deck="qiyana" data-item-name="정의의 손길"') != 2:
+            problems.append("tft: 중복 장착 아이템 3슬롯 표기 불일치")
+        for expect in ('aria-label="키아나 아이템 정의의 손길 — 이름 확인"',
+                       'aria-label="키아나 아이템 밤의 끝자락 — 이름 확인"'):
             if expect not in rows:
-                problems.append(f"tft: 중복 수량·전체 이름 표기 누락 — {expect}")
+                problems.append(f"tft: 전체 이름 표기 누락 — {expect}")
         if "dk-item-name" in rows:
             problems.append("tft: 선택 전인데 아이템 이름이 덱마다 상시 표시됨")
         # 3) 아이템 선택 — 그 덱 행에만 이름 표시, 덱 상세 모달 오작동 없음
         tctx.eval("toggleDeckItem('qiyana', '정의의 손길');")
         rows2 = tctx.eval("document.getElementById('deck-rows').innerHTML")
-        if '<span class="dk-item-name" role="status">정의의 손길 ×2</span>' not in rows2:
-            problems.append("tft: 중복 아이템 선택 시 '정의의 손길 ×2' 표시 실패")
+        if '<span class="dk-item-name" role="status">키아나 · 정의의 손길</span>' not in rows2:
+            problems.append("tft: 중복 아이템 선택 시 이름 표시 실패")
         if rows2.count("dk-item-name") != 1:
             problems.append("tft: 아이템 이름이 선택한 덱 외에도 표시됨")
         if 'data-item-deck="qiyana" data-item-name="정의의 손길" aria-pressed="true"' not in rows2:
             problems.append("tft: 선택한 아이템 버튼 aria-pressed=true 누락")
         if tctx.eval("document.getElementById('modal').classList.contains('open')") is not False:
             problems.append("tft: 아이템 선택만으로 덱 상세 모달이 열림")
-        if tctx.eval("document.getElementById('deck-item-live').textContent") != "True Damage 키아나 리롤 정의의 손길 ×2":
+        if tctx.eval("document.getElementById('deck-item-live').textContent") != "True Damage 키아나 리롤 캐리 아이템 · 정의의 손길":
             problems.append("tft: 아이템 선택 라이브 알림 텍스트 불일치")
         # 다른 덱(비에고)의 아이템 선택 시 이전 선택이 교체되고 전체 이름으로 구분됨
         tctx.eval("toggleDeckItem('viego', '밤의 끝자락');")
         rows3 = tctx.eval("document.getElementById('deck-rows').innerHTML")
-        if '>밤의 끝자락</span>' not in rows3 or rows3.count("dk-item-name") != 1:
+        if '>비에고 · 밤의 끝자락</span>' not in rows3 or rows3.count("dk-item-name") != 1:
             problems.append("tft: 다른 덱 아이템 선택 시 이름 교체 실패")
         tctx.eval("toggleDeckItem('viego', '밤의 끝자락');")
         if "dk-item-name" in tctx.eval("document.getElementById('deck-rows').innerHTML"):

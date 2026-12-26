@@ -1,0 +1,162 @@
+# ⚠️ 이 파일은 워크플로 초안입니다 — 아래 설치 메모를 먼저 읽으세요.
+# ─────────────────────────────────────────────────────────────────────────────
+# 설치: GitHub 웹에서 `.github/workflows/sync-tft-meta.yml` 로 새 파일을 만들고
+#       이 파일 내용을 그대로 붙여넣으면 됩니다(아래 "# ── 설치 메모 끝" 줄 포함).
+#       · 이 PR 은 .github/workflows/** 를 직접 커밋하지 않았습니다 —
+#         연결된 GitHub App 에 `workflows` 권한이 없어 push 가 거절됨
+#         ("refusing to allow a GitHub App to create or update workflow ... without `workflows` permission").
+#       · 파일을 옮긴 뒤에는 이 docs 사본을 지워도 됩니다.
+# ── 설치 메모 끝 ─────────────────────────────────────────────────────────────
+name: Sync TFT meta (draft PR only)
+
+# 126-A — 롤체(TFT) 실시간 메타 자동 갱신 파이프라인 초안.
+#
+# 하는 일
+#   scripts/sync_tft_meta.py 로 Riot Data Dragon(tft-champion·champion·tft-item)과
+#   OP.GG TFT 추천 조합(공개 HTML)을 수집·정규화해 data/tft/meta.json 과
+#   site/extra/tft/index.html #tft-data(4대 지표·cost·star·확인일)를 갱신한다.
+#
+# 안전장치 (사용자 지시: 무분별한 자동 정각 배포 금지)
+#   1) 자동 병합·운영 배포가 없다. 변경이 있으면 Draft PR 초안만 만들고 사람이 검토·승인 후 병합한다.
+#      (deploy-pages.yml 은 source 에 push 될 때만 배포하므로 이 워크플로가 만드는 브랜치로는 배포되지 않는다.)
+#   2) 스케줄(cron)은 주석 처리된 초안이다. 사용자 승인 전까지는 수동 workflow_dispatch 로만 실행한다.
+#      하루 4회 제안: 06:00 / 12:00 / 18:00 / 00:00 KST (= UTC 21 / 03 / 09 / 15, "0 21,3,9,15 * * *").
+#      주석을 풀어도 sync job 은 여전히 Draft PR 만 만든다(자동 병합·배포 없음).
+#   3) 네트워크 수집 실패 시 data/tft/sources/ 캐시로 폴백하며, 매칭이 안 되면 값을 덮어쓰지 않고 보고한다.
+#   4) 쓰기 권한은 sync job 에만 있고(contents: write, pull-requests: write), check job 은 읽기 전용이다.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "check = 오프라인 검증만 / sync = 라이브 수집 → data/tft 갱신 → Draft PR"
+        required: true
+        default: check
+        type: choice
+        options:
+          - check
+          - sync
+#  schedule:                                   # ← 승인 후 주석 해제(초안). 켜져도 Draft PR만 생성한다.
+#    - cron: "0 21,3,9,15 * * *"               # 06:00·12:00·18:00·00:00 KST (하루 4회)
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-tft-meta
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: TFT meta check (read-only)
+    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'check'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          ref: source
+          persist-credentials: false
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Offline check (data/tft/meta.json ↔ hub)
+        run: python3 scripts/sync_tft_meta.py --check
+
+      - name: Regression tests (126-A)
+        run: |
+          python -m pip install -q pytest
+          python -m pytest tests/126a -q
+
+      - name: Offline dry-run summary
+        run: python3 scripts/sync_tft_meta.py --offline --json
+
+  sync:
+    name: TFT meta sync → Draft PR
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'sync')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          ref: source
+          fetch-depth: 0
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: tests/requirements-dev.txt
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r tests/requirements-dev.txt pytest
+
+      - name: Sync TFT meta from Data Dragon + OP.GG (writes data/tft/* and hub #tft-data)
+        run: |
+          set -o pipefail
+          python3 scripts/sync_tft_meta.py --write --update-hub --json | tee /tmp/tft-sync.json
+          python3 scripts/sync_tft_meta.py --audit-links --write --json | tee /tmp/tft-audit.json
+          python3 scripts/sync_tft_meta.py --check
+
+      - name: Validate build and tests
+        run: |
+          python3 scripts/build.py --clean
+          python3 scripts/check_build.py
+          python3 tests/run_js_tests.py
+          python3 -m pytest tests/126a tests/123a tests/128a -q
+
+      - name: Detect changes
+        id: diff
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- data/tft site/extra/tft/index.html data/apps.json data/tool-pages.json data/patch-pipeline.json; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::TFT 메타 변경 없음 — Draft PR 을 만들지 않습니다."
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Create Draft PR with changes (no merge, no deploy)
+        if: steps.diff.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          BRANCH="auto/tft-meta-$(date -u +%Y%m%d-%H%M)"
+          git config user.name "nexa-tft-sync[bot]"
+          git config user.email "noreply@muse.dev"
+          git checkout -b "$BRANCH"
+          # dist/** 는 절대 커밋하지 않는다 (배포 산출물은 source push → deploy-pages.yml 이 만든다)
+          git add data/tft site/extra/tft/index.html data/apps.json data/tool-pages.json data/patch-pipeline.json
+          git commit -m "[auto] TFT 메타 동기화 (Draft PR 초안)"
+          git push origin "$BRANCH"
+          {
+            echo "## TFT 메타 자동 동기화 초안"
+            echo
+            echo "- 실행: \`${{ github.event_name }}\` · $(date -u +%Y-%m-%dT%H:%MZ)"
+            echo "- 파이프라인: \`scripts/sync_tft_meta.py --write --update-hub\` (Data Dragon 16.24.1 + OP.GG TFT 추천 조합)"
+            echo "- 이 PR 은 **Draft 초안**입니다 — 사람이 검토·승인 후 병합하세요. 자동 병합·배포 없음."
+            echo
+            echo "### 동기화 요약"
+            echo '```json'
+            cat /tmp/tft-sync.json
+            echo '```'
+            echo
+            echo "### 아이콘 링크 검사"
+            echo '```json'
+            cat /tmp/tft-audit.json
+            echo '```'
+          } > /tmp/tft-pr-body.md
+          gh pr create --draft --base source --head "$BRANCH" \
+            --title "[auto] TFT 메타 동기화 초안 (${BRANCH#auto/})" \
+            --body-file /tmp/tft-pr-body.md

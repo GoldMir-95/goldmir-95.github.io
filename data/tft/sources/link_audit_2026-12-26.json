@@ -1,0 +1,804 @@
+{
+  "checked_at": "2026-12-26T13:20:38+09:00",
+  "total": 99,
+  "ok": 99,
+  "broken": 0,
+  "item_name_mismatch": 0,
+  "unit_icon_mismatch": 0,
+  "results": [
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Ashe.png",
+      "kind": "ddragon-champion",
+      "used_by": [
+        "애쉬"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Annie.png",
+      "kind": "ddragon-champion",
+      "used_by": [
+        "애니"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Lulu.png",
+      "kind": "ddragon-champion",
+      "used_by": [
+        "룰루"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Taric.png",
+      "kind": "ddragon-champion",
+      "used_by": [
+        "타릭"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Zac.png",
+      "kind": "ddragon-champion",
+      "used_by": [
+        "자크"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Syndra.png",
+      "kind": "ddragon-champion",
+      "used_by": [
+        "신드라"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Ziggs.png",
+      "kind": "ddragon-champion",
+      "used_by": [
+        "직스"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Yorick.png",
+      "kind": "ddragon-champion",
+      "used_by": [
+        "요릭"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Jhin.png",
+      "kind": "ddragon-champion",
+      "used_by": [
+        "진"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Thresh.png",
+      "kind": "ddragon-champion",
+      "used_by": [
+        "쓰레쉬"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Vladimir.png",
+      "kind": "ddragon-champion",
+      "used_by": [
+        "블라디미르"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Lucian.png",
+      "kind": "ddragon-champion",
+      "used_by": [
+        "루시안"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Nasus.png",
+      "kind": "ddragon-champion",
+      "used_by": [
+        "나서스"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Galio.png",
+      "kind": "ddragon-champion",
+      "used_by": [
+        "갈리오"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/KSante.png",
+      "kind": "ddragon-champion",
+      "used_by": [
+        "크산테"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Mel.png",
+      "kind": "ddragon-champion",
+      "used_by": [
+        "멜"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Kayle.png",
+      "kind": "ddragon-champion",
+      "used_by": [
+        "케일"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Smeech19.png",
+      "kind": "ddragon-tft-champion",
+      "used_by": [
+        "스미치",
+        "Smeech"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Locke.png",
+      "kind": "ddragon-champion",
+      "used_by": [
+        "로크"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Olaf.png",
+      "kind": "ddragon-champion",
+      "used_by": [
+        "올라프"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Swain.png",
+      "kind": "ddragon-champion",
+      "used_by": [
+        "스웨인"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Bard.png",
+      "kind": "ddragon-champion",
+      "used_by": [
+        "바드"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Qiyana.png",
+      "kind": "ddragon-champion",
+      "used_by": [
+        "키아나"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Samira.png",
+      "kind": "ddragon-champion",
+      "used_by": [
+        "사미라"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Braum.png",
+      "kind": "ddragon-champion",
+      "used_by": [
+        "브라움"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Ekko.png",
+      "kind": "ddragon-champion",
+      "used_by": [
+        "에코"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Draven.png",
+      "kind": "ddragon-champion",
+      "used_by": [
+        "드레이븐"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Kennen.png",
+      "kind": "ddragon-champion",
+      "used_by": [
+        "케넨"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Graves.png",
+      "kind": "ddragon-champion",
+      "used_by": [
+        "그레이브즈"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Mordekaiser.png",
+      "kind": "ddragon-champion",
+      "used_by": [
+        "모데카이저"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Karthus.png",
+      "kind": "ddragon-champion",
+      "used_by": [
+        "카서스"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Gnar.png",
+      "kind": "ddragon-champion",
+      "used_by": [
+        "나르"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Viego.png",
+      "kind": "ddragon-champion",
+      "used_by": [
+        "비에고"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Kaisa.png",
+      "kind": "ddragon-champion",
+      "used_by": [
+        "카이사"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Vayne.png",
+      "kind": "ddragon-champion",
+      "used_by": [
+        "베인"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Illaoi.png",
+      "kind": "ddragon-champion",
+      "used_by": [
+        "일라오이"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Jax.png",
+      "kind": "ddragon-champion",
+      "used_by": [
+        "잭스"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Seraphine.png",
+      "kind": "ddragon-champion",
+      "used_by": [
+        "세라핀"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Lillia.png",
+      "kind": "ddragon-champion",
+      "used_by": [
+        "릴리아"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Leona.png",
+      "kind": "ddragon-champion",
+      "used_by": [
+        "레오나"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Vi.png",
+      "kind": "ddragon-champion",
+      "used_by": [
+        "바이"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Briar.png",
+      "kind": "ddragon-champion",
+      "used_by": [
+        "브라이어"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Amumu.png",
+      "kind": "ddragon-champion",
+      "used_by": [
+        "아무무"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Yone.png",
+      "kind": "ddragon-champion",
+      "used_by": [
+        "요네"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Garen.png",
+      "kind": "ddragon-champion",
+      "used_by": [
+        "가렌"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Camille.png",
+      "kind": "ddragon-champion",
+      "used_by": [
+        "카밀"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Kayn.png",
+      "kind": "ddragon-champion",
+      "used_by": [
+        "케인"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Yasuo.png",
+      "kind": "ddragon-champion",
+      "used_by": [
+        "야스오"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Malzahar.png",
+      "kind": "ddragon-champion",
+      "used_by": [
+        "말자하"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Alune19.png",
+      "kind": "ddragon-tft-champion",
+      "used_by": [
+        "알룬",
+        "Alune"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Lux.png",
+      "kind": "ddragon-champion",
+      "used_by": [
+        "럭스"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Neeko.png",
+      "kind": "ddragon-champion",
+      "used_by": [
+        "니코"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Ahri.png",
+      "kind": "ddragon-champion",
+      "used_by": [
+        "아리"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Pyke.png",
+      "kind": "ddragon-champion",
+      "used_by": [
+        "파이크"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Kobuko19.png",
+      "kind": "ddragon-tft-champion",
+      "used_by": [
+        "Kobuko"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Component_BFSword.png",
+      "kind": "ddragon-tft-item",
+      "used_by": [
+        "B.F. 대검"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Component_RecurveBow.png",
+      "kind": "ddragon-tft-item",
+      "used_by": [
+        "곡궁"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Component_NeedlesslyLargeRod.png",
+      "kind": "ddragon-tft-item",
+      "used_by": [
+        "쓸데없이 큰 지팡이"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Component_TearOfTheGoddess.png",
+      "kind": "ddragon-tft-item",
+      "used_by": [
+        "여신의 눈물"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Component_ChainVest.png",
+      "kind": "ddragon-tft-item",
+      "used_by": [
+        "쇠사슬 조끼"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Component_NegatronCloak.png",
+      "kind": "ddragon-tft-item",
+      "used_by": [
+        "음전자 망토"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Component_GiantsBelt.png",
+      "kind": "ddragon-tft-item",
+      "used_by": [
+        "거인의 허리띠"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Component_SparringGloves.png",
+      "kind": "ddragon-tft-item",
+      "used_by": [
+        "연습용 장갑"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Deathblade.png",
+      "kind": "ddragon-tft-item",
+      "used_by": [
+        "죽음의 검"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_GiantSlayer.png",
+      "kind": "ddragon-tft-item",
+      "used_by": [
+        "거인 학살자"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_HextechGunblade.png",
+      "kind": "ddragon-tft-item",
+      "used_by": [
+        "마법공학 총검"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_SpearOfShojin.png",
+      "kind": "ddragon-tft-item",
+      "used_by": [
+        "쇼진의 창"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_EdgeOfNight.png",
+      "kind": "ddragon-tft-item",
+      "used_by": [
+        "밤의 끝자락"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Bloodthirster.png",
+      "kind": "ddragon-tft-item",
+      "used_by": [
+        "피바라기"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_SteraksGage.png",
+      "kind": "ddragon-tft-item",
+      "used_by": [
+        "스테락의 도전"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_InfinityEdge.png",
+      "kind": "ddragon-tft-item",
+      "used_by": [
+        "무한의 대검"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_RedBuff.png",
+      "kind": "ddragon-tft-item",
+      "used_by": [
+        "붉은 덩굴정령"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_GuinsoosRageblade.png",
+      "kind": "ddragon-tft-item",
+      "used_by": [
+        "구인수의 격노검"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_VoidStaff.png",
+      "kind": "ddragon-tft-item",
+      "used_by": [
+        "공허의 지팡이"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_TitansResolve.png",
+      "kind": "ddragon-tft-item",
+      "used_by": [
+        "거인의 결의"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_KrakensFury.png",
+      "kind": "ddragon-tft-item",
+      "used_by": [
+        "크라켄의 분노"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_NashorsTooth.png",
+      "kind": "ddragon-tft-item",
+      "used_by": [
+        "내셔의 이빨"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_LastWhisper.png",
+      "kind": "ddragon-tft-item",
+      "used_by": [
+        "최후의 속삭임"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_RabadonsDeathcap.png",
+      "kind": "ddragon-tft-item",
+      "used_by": [
+        "라바돈의 죽음모자"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_ArchangelsStaff.png",
+      "kind": "ddragon-tft-item",
+      "used_by": [
+        "대천사의 지팡이"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Crownguard.png",
+      "kind": "ddragon-tft-item",
+      "used_by": [
+        "크라운가드"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_IonicSpark.png",
+      "kind": "ddragon-tft-item",
+      "used_by": [
+        "이온 충격기"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Morellonomicon.png",
+      "kind": "ddragon-tft-item",
+      "used_by": [
+        "모렐로노미콘"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_JeweledGauntlet.png",
+      "kind": "ddragon-tft-item",
+      "used_by": [
+        "보석 건틀릿"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_BlueBuff.png",
+      "kind": "ddragon-tft-item",
+      "used_by": [
+        "푸른 파수꾼"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_ProtectorsVow.png",
+      "kind": "ddragon-tft-item",
+      "used_by": [
+        "수호자의 맹세"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_AdaptiveHelm.png",
+      "kind": "ddragon-tft-item",
+      "used_by": [
+        "적응형 투구"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_SpiritVisage.png",
+      "kind": "ddragon-tft-item",
+      "used_by": [
+        "정령의 형상"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_HandOfJustice.png",
+      "kind": "ddragon-tft-item",
+      "used_by": [
+        "정의의 손길"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_BrambleVest.png",
+      "kind": "ddragon-tft-item",
+      "used_by": [
+        "덤불 조끼"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_GargoyleStoneplate.png",
+      "kind": "ddragon-tft-item",
+      "used_by": [
+        "가고일 돌갑옷"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_SunfireCape.png",
+      "kind": "ddragon-tft-item",
+      "used_by": [
+        "태양불꽃 망토"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_SteadfastHeart.png",
+      "kind": "ddragon-tft-item",
+      "used_by": [
+        "굳건한 심장"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_DragonsClaw.png",
+      "kind": "ddragon-tft-item",
+      "used_by": [
+        "용의 발톱"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Evenshroud.png",
+      "kind": "ddragon-tft-item",
+      "used_by": [
+        "저녁갑주"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Quicksilver.png",
+      "kind": "ddragon-tft-item",
+      "used_by": [
+        "수은"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_WarmogsArmor.png",
+      "kind": "ddragon-tft-item",
+      "used_by": [
+        "워모그의 갑옷"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_StrikersFlail.png",
+      "kind": "ddragon-tft-item",
+      "used_by": [
+        "타격대의 철퇴"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_ThiefsGloves.png",
+      "kind": "ddragon-tft-item",
+      "used_by": [
+        "도적의 장갑"
+      ],
+      "status": 200
+    }
+  ]
+}
