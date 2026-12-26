@@ -1,12 +1,37 @@
 {
   "schema": 1,
+  "schema_version": "1.0",
   "slug": "silver-palace",
   "name": {
     "ko": "실버 팰리스",
-    "en": "Silver Palace"
+    "en": "Silver Palace",
+    "zh-Hant": "白銀之城"
   },
   "game_version": "1.0",
+  "patch_version": "1.0",
   "checked_at": "2026-12-15",
+  "sections_checked_at": {
+    "characters": "2026-12-15",
+    "attributes": "2026-12-15",
+    "bosses": "2026-12-15",
+    "missions": "2026-12-15",
+    "missions_gate_bosses": "2026-12-16",
+    "puzzle_guides": "2026-12-26"
+  },
+  "sources": [
+    {
+      "url": "https://silverpalace.elementagames.com/ko-kr/roles",
+      "name": "실버 팰리스 공식 사이트 — 캐릭터·역할",
+      "kind": "official",
+      "checked_at": "2026-12-15"
+    },
+    {
+      "url": "https://silverpalacegame.wiki/guides/boss-guide-silver-palace/",
+      "name": "Silver Palace Wiki — 보스 가이드",
+      "kind": "guide",
+      "checked_at": "2026-12-15"
+    }
+  ],
   "sections": [
     "characters",
     "attributes",

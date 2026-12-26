@@ -1,11 +1,14 @@
 """120-C: SEO · 성능 · 보안 정적 감사 회귀 테스트."""
 import json
 import re
+import sys
 import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tests"))
+from dist_guard import dist_state  # noqa: E402
 DIST = ROOT / "dist"
 ORIGIN = "https://goldmir-95.github.io"
 
@@ -13,7 +16,7 @@ ORIGIN = "https://goldmir-95.github.io"
 class Test120cSeoPerfSecurity(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        if not (DIST / "sitemap.xml").exists():
+        if dist_state(ROOT) != "fresh":
             raise unittest.SkipTest("dist/ not built; run python3 scripts/build.py --clean first")
 
     def test_robots_disallows_api_and_declares_sitemap(self) -> None:

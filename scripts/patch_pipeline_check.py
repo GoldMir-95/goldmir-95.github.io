@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""128-A — LoL 증바람 · TFT · 아크 레이더스 패치 파이프라인 + 아크 메타데이터 점검.
+"""128-A — LoL 증바람 · TFT · 아크 레이더스(+140-A 실버 팰리스) 패치 파이프라인 + 아크 메타데이터 점검.
 
     python3 scripts/patch_pipeline_check.py --as-of "2026-12-26 04:40"
     python3 scripts/patch_pipeline_check.py --as-of "2026-12-26 04:40" --json
@@ -63,9 +63,11 @@ HUBS = {
     "tft": {"label": "TFT", "file": "site/extra/tft/index.html", "script": "tft-data"},
     "arc-raiders": {"label": "아크 레이더스", "file": "site/extra/arc-raiders/index.html", "script": "arc-data"},
     "pokemon": {"label": "포켓몬 챔피언스", "file": "site/extra/pokemon/index.html", "script": "pkm-data"},
+    # 140-A D-9: 실버 팰리스는 허브 인라인 JSON 블록이 없어 SSOT meta.json 을 직접 읽는다.
+    "silver-palace": {"label": "실버 팰리스", "file": "data/game-data/silver-palace/meta.json", "script": None},
 }
-PIPELINE_GAMES = ("lol", "tft", "arc-raiders")
-APPS_GAME_SLUGS = ("lol", "tft", "arc-raiders", "pokemon")
+PIPELINE_GAMES = ("lol", "tft", "arc-raiders", "silver-palace")
+APPS_GAME_SLUGS = ("lol", "tft", "arc-raiders", "pokemon")  # apps.json 4게임 기준일 대조(140-A: 실버 팰리스는 허브 문구 12-16 과 meta 12-15 의 알려진 차이를 문서화)
 REGISTRY_REQUIRED = ["version", "checked_at", "next_patch_at", "source_url", "stale_after_days"]
 URL_RE = re.compile(r"^https?://[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9-]+)+(?::\d+)?(?:/[^\s\"'<>]*)?$")
 ARC_BASIS_RE = re.compile(r"(\d+\.\d+\.\d+)\s*·\s*(\d{4}-\d{2}-\d{2})\s*기준")
@@ -141,10 +143,18 @@ def load_hubs(root: Path | None = None) -> dict:
             out[slug] = {"html": "", "data": {}, "missing": True}
             continue
         html = path.read_text(encoding="utf-8")
-        try:
-            data = extract_json_block(html, meta["script"])
-        except ValueError:
-            data = {}
+        if meta.get("script") is None:
+            # 140-A: meta.json 같은 순수 JSON 파일이 허브 기준값 원본인 경우(실버 팰리스)
+            try:
+                parsed = json.loads(html)
+                data = parsed if isinstance(parsed, dict) else {}
+            except ValueError:
+                data = {}
+        else:
+            try:
+                data = extract_json_block(html, meta["script"])
+            except ValueError:
+                data = {}
         out[slug] = {"html": html, "data": data}
     return out
 
@@ -331,6 +341,12 @@ def hub_values(slug: str, hub: dict) -> dict:
         off = str(meta.get("official") or "")
         d = _date_of(off)
         return {"version": meta.get("season"), "checked_at": d.isoformat() if d else None}
+    if slug == "silver-palace":
+        # 140-A: 실버 팰리스 SSOT data/game-data/silver-palace/meta.json (game_version·patch_version 모두 1.0)
+        return {
+            "version": data.get("patch_version") or data.get("game_version"),
+            "checked_at": data.get("checked_at"),
+        }
     return {}
 
 
@@ -675,7 +691,7 @@ def render_md(report: dict) -> str:
     out.append(f"- 레지스트리: `{report['registry']}` · 스키마: `{report['schema']}`")
     out.append(f"- 결과: **error {s['errors']} · warn {s['warnings']} · info {s['info']}**")
     out.append("")
-    out.append("## 패치 메타 (LoL 증바람 · TFT · 아크 레이더스)")
+    out.append("## 패치 메타 (LoL 증바람 · TFT · 아크 레이더스 · 실버 팰리스)")
     out.append("")
     out.append("| 게임 | 버전 | 기준일(경과 / 임계) | 다음 패치 | 출처 |")
     out.append("|---|---|---|---|---|")

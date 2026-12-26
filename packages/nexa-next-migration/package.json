@@ -1,0 +1,25 @@
+{
+  "name": "@nexa/next-migration-pack",
+  "version": "0.1.0",
+  "private": true,
+  "description": "NEXA 141-A — Next.js App Router + Supabase + Google Sheets 실서비스 이관 1단계 초안 (운영 미연결 · wired_into_build: false)",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "peerDependencies": {
+    "@supabase/supabase-js": "^2.45.0",
+    "google-auth-library": "^9.14.0"
+  },
+  "peerDependenciesMeta": {
+    "@supabase/supabase-js": {
+      "optional": true
+    },
+    "google-auth-library": {
+      "optional": true
+    }
+  }
+}

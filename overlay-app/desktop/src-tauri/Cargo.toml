@@ -1,0 +1,33 @@
+[package]
+name = "nexa-overlay"
+version = "0.1.0"
+description = "NEXA 초경량 PC 데스크톱 오버레이 (Tauri v2 · 152-A 골격)"
+authors = ["NEXA"]
+license = "UNLICENSED"
+edition = "2021"
+rust-version = "1.77"
+publish = false
+
+[[bin]]
+name = "nexa-overlay"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+# Tauri v2 코어 — 시스템 WebView(Windows WebView2 / Linux WebKitGTK)만 사용한다(Electron/Chromium 미포함).
+tauri = { version = "2", features = [] }
+# 전역 단축키: Alt+X 오버레이 토글 · Alt+C 클릭 통과
+tauri-plugin-global-shortcut = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# 크기 예산(< 15MB 바이너리)을 위한 릴리스 최적화 — LTO·단일 코드젠 유닛·심볼 제거·abort 패닉.
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+incremental = false

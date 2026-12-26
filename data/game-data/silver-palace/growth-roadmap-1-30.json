@@ -1,0 +1,538 @@
+{
+  "schema_version": "1.0",
+  "game": "silver-palace",
+  "game_version": "1.0",
+  "generated_at": "2026-12-26T18:45:00+09:00",
+  "status": "normalized",
+  "scope": {
+    "level_min": 1,
+    "level_max": 30,
+    "crisis_level": 1,
+    "level_cap": 30,
+    "note": "위기 등급 1 구간(명성 0~19)의 캐릭터 레벨 상한이 30입니다. 명성 20에서 정신 돌파 I(글러튼)를 통과하면 위기 등급 2 → 레벨 상한 40으로 열립니다.",
+    "source": "data/guides/silver-palace-daily-vitality-farming-guide.json (명성과 위기 등급 표) · data/guides/silver-palace-beginner-progression-guide.json (위기 등급 표)"
+  },
+  "note": "Lv.1~30 구간의 활력·재화 사용 순서를 기존 가이드 3종과 missions.json 52행의 확정 문장에서만 옮겨 정규화했습니다. 구간 나눔(1~10 / 11~20 / 21~30)은 편집 구간이며, 게임이 정한 레벨 관문은 \"20레벨 → 잠재 탐색·메서드 개방\"과 \"위기 등급 1 레벨 상한 30\" 뿐입니다. 저장소 자료에 없는 레벨별 경험치 곡선·해금 표는 unverified 로 남겼습니다.",
+  "sources": {
+    "beginner_progression_guide": "data/guides/silver-palace-beginner-progression-guide.json",
+    "daily_vitality_farming_guide": "data/guides/silver-palace-daily-vitality-farming-guide.json",
+    "team_attributes_stamina_guide": "data/guides/silver-palace-team-attributes-stamina.json",
+    "missions": "data/game-data/silver-palace/missions.json",
+    "facts": "data/game-data/silver-palace/facts.json"
+  },
+  "facts": {
+    "vitality_cap": 240,
+    "vitality_recovery_minutes": 6,
+    "free_time_cap": 300,
+    "starter_pull_guaranteed_characters": 1,
+    "gate_count": 8,
+    "gate_bosses": 4,
+    "pity_cost_per_pull": 160,
+    "pity_beginner_standard_limited_motive": {
+      "beginner": 50,
+      "standard": 80,
+      "limited": 100,
+      "motive": 80
+    },
+    "daily_reset_kst": "05:00",
+    "weekly_reset_kst": "월요일 05:00",
+    "gate_vitality_cost": 30,
+    "weekly_review_vitality_cost": 60,
+    "weekly_review_limit": 3,
+    "crisis_level_1_level_cap": 30,
+    "renown_for_crisis_2": 20,
+    "starter_pull_note": "스토리 중 안내되는 첫 뽑기에서 4성 알프가 확정으로 나옵니다."
+  },
+  "vitality_priority": [
+    {
+      "order": 1,
+      "target": "캐릭터 경험치 (전투 훈련)",
+      "content": "전투 훈련 (일일 루틴) · 활력 30",
+      "when": "캐릭터 20레벨 전",
+      "why": "레벨이 모든 스탯의 바닥이고 20레벨에서 잠재 탐색·메서드가 열림",
+      "status": "verified",
+      "source": "data/guides/silver-palace-daily-vitality-farming-guide.json (30 활력 표) · data/guides/silver-palace-beginner-progression-guide.json (활력 240 표)"
+    },
+    {
+      "order": 2,
+      "target": "오운스 (자금 모으기)",
+      "content": "자금 모으기 (일일 루틴) · 활력 30",
+      "when": "레벨업·강화로 오운스가 바닥날 때",
+      "why": "캐릭터 한 명 1→80레벨에만 오운스 150만 정도가 듦",
+      "status": "verified",
+      "source": "data/guides/silver-palace-daily-vitality-farming-guide.json (30 활력 표) · data/guides/silver-palace-beginner-progression-guide.json (활력 240 표)"
+    },
+    {
+      "order": 3,
+      "target": "주력 4인의 돌파·메서드 재료",
+      "content": "잠재 탐색(속성 7종, 활력 30) · 메서드 수행(정체성 6종, 활력 30)",
+      "when": "캐릭터 20레벨 이후 · 20→30은 돌파 재료 1개 · 잠재 돌파 Lv.2 뒤 메서드",
+      "why": "팀이 정해진 뒤에야 필요한 속성·정체성 재료가 정해짐",
+      "status": "verified",
+      "source": "data/guides/silver-palace-daily-vitality-farming-guide.json (30 활력 표) · data/guides/silver-palace-beginner-progression-guide.json (활력 240 표)"
+    },
+    {
+      "order": 4,
+      "target": "임플리먼트 4세트",
+      "content": "임플리먼트 정비 게이트 8종 · 활력 30",
+      "when": "위기 등급 2를 연 뒤, 깰 수 있는 가장 높은 등급에서",
+      "why": "같은 세트 4개를 맞추면 고정 상승분이 붙음(2세트 효과 없음)",
+      "status": "verified",
+      "source": "data/guides/silver-palace-daily-vitality-farming-guide.json (30 활력 표) · data/guides/silver-palace-beginner-progression-guide.json (활력 240 표) · missions.json#implement-enhance-budget"
+    },
+    {
+      "order": 5,
+      "target": "에피파니 (후반)",
+      "content": "에피파니 파밍",
+      "when": "초반에는 단계 계획이 무료로 주는 것 이상 투자하지 않기",
+      "why": "초반 장비는 상위 버전으로 교체됨",
+      "status": "verified",
+      "source": "data/guides/silver-palace-beginner-progression-guide.json (활력 240 표)"
+    }
+  ],
+  "vitality_rules": [
+    {
+      "rule": "활력 상한 240 · 6분당 1 회복 → 0에서 가득까지 24시간 · 가득 차면 회복 정지",
+      "status": "verified",
+      "source": "data/guides/silver-palace-daily-vitality-farming-guide.json (활력 240의 규칙)"
+    },
+    {
+      "rule": "일일 초기화 05:00 KST(서버 04:00) · 주간 초기화 월요일 05:00 KST",
+      "status": "verified",
+      "source": "data/guides/silver-palace-daily-vitality-farming-guide.json (활력 240의 규칙)"
+    },
+    {
+      "rule": "일반 게이트 1판 활력 30 · 사건 회고(주간 보스) 1판 활력 60 · 주 3회 보상",
+      "status": "verified",
+      "source": "data/guides/silver-palace-daily-vitality-farming-guide.json (30 활력 표) · missions.json#weekly-case-review"
+    },
+    {
+      "rule": "안정제는 활력 60 즉시 회복, 초반에는 후반을 위해 남기기",
+      "status": "verified",
+      "source": "data/guides/silver-palace-beginner-progression-guide.json (활력 240 · 재화 아끼는 법)"
+    },
+    {
+      "rule": "리액터 결정 활력 리필: 60 활력당 1~2회는 60 결정, 3회부터 120 결정 · 뽑기 1회 160 결정의 마지막 수단",
+      "status": "verified",
+      "source": "data/guides/silver-palace-daily-vitality-farming-guide.json (활력 240의 규칙)"
+    }
+  ],
+  "daily_100_steps": {
+    "reset_kst": "05:00",
+    "fastest_combo": [
+      {
+        "task": "접속",
+        "steps": 20
+      },
+      {
+        "task": "활력 150 소모",
+        "steps": 60
+      },
+      {
+        "task": "궁극기 3회 사용",
+        "steps": 20
+      }
+    ],
+    "total": 100,
+    "fallback": "활력이 모자란 날은 힐버트 호텔 1회(80) + 접속(20) = 100",
+    "status": "verified",
+    "source": "data/guides/silver-palace-beginner-progression-guide.json (하루 100스텝 루틴)"
+  },
+  "currency_priority": [
+    {
+      "currency": "오운스 (은화)",
+      "order": [
+        "캐릭터 레벨과 모티브 레벨",
+        "주력 임플리먼트 4피스 강화 — 한 칸 5단계 50,000 · 4피스 200,000",
+        "메서드 9→10",
+        "에피파니 완성"
+      ],
+      "status": "verified",
+      "source": "data/guides/silver-palace-daily-vitality-farming-guide.json (은화·장비·스킬 재화 표)"
+    },
+    {
+      "currency": "리액터 결정",
+      "order": [
+        "뽑기 — 1회 160",
+        "활력 리필 1~2회(60 결정)",
+        "3회부터 120 결정이라 그 뒤로는 손대지 않기"
+      ],
+      "status": "verified",
+      "source": "data/guides/silver-palace-daily-vitality-farming-guide.json (은화·장비·스킬 재화 표)"
+    },
+    {
+      "currency": "메서드(스킬) 재료",
+      "order": [
+        "주력 딜러의 핵심 스킬",
+        "서포터의 버프 스킬",
+        "잠재 돌파 Lv.2 전에는 강화 불가"
+      ],
+      "status": "verified",
+      "source": "data/guides/silver-palace-daily-vitality-farming-guide.json (은화·장비·스킬 재화 표)"
+    },
+    {
+      "currency": "서플러스 머티리얼·스케치 잉크",
+      "order": [
+        "주력이 쓰는 책 한 권",
+        "부가 효과 줄 확정 뒤 굴리기",
+        "부캐 책에는 쓰지 않기"
+      ],
+      "status": "verified",
+      "source": "data/guides/silver-palace-daily-vitality-farming-guide.json (은화·장비·스킬 재화 표)"
+    }
+  ],
+  "milestones": [
+    {
+      "id": "lv-20",
+      "level": 20,
+      "unlocks": [
+        "잠재 탐색 (속성 7종)",
+        "메서드 수행 (정체성 6종)"
+      ],
+      "status": "verified",
+      "source": "data/guides/silver-palace-daily-vitality-farming-guide.json (30 활력을 어디에 쓸까)"
+    },
+    {
+      "id": "lv-30-crisis-1-cap",
+      "level": 30,
+      "unlocks": [
+        "위기 등급 1 캐릭터 레벨 상한 30 도달"
+      ],
+      "status": "verified",
+      "source": "data/guides/silver-palace-daily-vitality-farming-guide.json · data/guides/silver-palace-beginner-progression-guide.json (명성과 위기 등급 표)"
+    },
+    {
+      "id": "crisis-2",
+      "renown": 20,
+      "unlocks": [
+        "정신 돌파 I(글러튼) → 위기 등급 2 → 레벨 상한 40",
+        "임플리먼트 정비 게이트 8종",
+        "사건 회고(주 3회 · 활력 60)"
+      ],
+      "status": "verified",
+      "source": "data/guides/silver-palace-daily-vitality-farming-guide.json (명성과 위기 등급 표) · missions.json#boss-glutton · missions.json#weekly-case-review"
+    },
+    {
+      "id": "act-2-scene-2-thought-experiment",
+      "level_hint": "25~30 (적 레벨 25~80)",
+      "unlocks": [
+        "사고 실험 상시 10방 — 스토리 2막 2장 이후, 1~4번 방 240초, 5번 방부터 두 팀 480초"
+      ],
+      "status": "verified",
+      "source": "missions.json#thought-experiment-basics · missions.json#boss-thought-experiment-10"
+    }
+  ],
+  "phases": [
+    {
+      "id": "lv-1-10",
+      "level_range": [
+        1,
+        10
+      ],
+      "title": "1일차 — 스토리로 기능 열기 · 14일 출석 시작",
+      "segmentation": "editorial",
+      "goals": [
+        {
+          "goal": "메인 스토리(메이저 케이스)를 1막 2절까지 밀어 뽑기 해금",
+          "why": "어젠다·단계 계획·도전 과제·도시 재산이 스토리 진행에 따라 열림 · 로른은 1막 1절 「귀환」, 퍼소는 2막 3절에서 무료 합류",
+          "status": "verified",
+          "source": "data/guides/silver-palace-daily-vitality-farming-guide.json (무과금 첫 주) · data/guides/silver-palace-beginner-progression-guide.json (첫 주에 할 일)"
+        },
+        {
+          "goal": "「추론의 14일」 출석 시작 — 매일 접속",
+          "why": "2일차 4성 벤담, 3일차 5성 신시아 2세(14일차 전용 모티브)가 접속만으로 들어옴",
+          "status": "verified",
+          "source": "data/guides/silver-palace-beginner-progression-guide.json"
+        },
+        {
+          "goal": "단계 계획 8단계를 순서대로 깨기",
+          "why": "단계마다 리액터 결정 100개·오운스 2만·명성, 앞 단계는 장비도 줌",
+          "status": "verified",
+          "source": "data/guides/silver-palace-beginner-progression-guide.json (첫 주에 할 일 3)"
+        },
+        {
+          "goal": "시작 직후 초보자 공연 50회 (가장 값싼 5성 확정)",
+          "why": "10연차 20% 할인 · 시뮬레이션 탄환 40개면 50회 완주 · 시작 직후가 가장 싼 5성 확정",
+          "status": "verified",
+          "source": "data/guides/silver-palace-beginner-progression-guide.json (재화 아끼는 법)"
+        },
+        {
+          "goal": "도시 재산·주식을 열리는 즉시 시작해 매일 수금",
+          "why": "상점이 매일 오운스를 만들어 줌 — 늦게 열수록 받는 날이 줄어듦",
+          "status": "verified",
+          "source": "data/guides/silver-palace-beginner-progression-guide.json"
+        }
+      ],
+      "vitality_plan": [
+        {
+          "action": "남는 활력은 전투 훈련(캐릭터 경험치)에 사용 · 1판 30",
+          "status": "verified",
+          "source": "data/guides/silver-palace-daily-vitality-farming-guide.json (무과금 첫 주 1일)"
+        },
+        {
+          "action": "일일 100스텝: 접속 20 + 활력 150 소모 60 + 궁극기 3회 20",
+          "status": "verified",
+          "source": "data/guides/silver-palace-beginner-progression-guide.json (하루 100스텝 루틴)"
+        }
+      ],
+      "checklist": [
+        {
+          "item": "스토리 1막 2절까지 진행해 뽑기 해금",
+          "status": "verified"
+        },
+        {
+          "item": "14일 추론 출석 시작",
+          "status": "verified"
+        },
+        {
+          "item": "단계 계획 1단계 완료",
+          "status": "verified"
+        },
+        {
+          "item": "도시 재산·주식 시작",
+          "status": "verified"
+        },
+        {
+          "item": "쿠폰 SILVERPALACE1214 입력 — 리액터 결정 1,600 · 마감 2026-12-22 00:59 KST",
+          "status": "expired",
+          "note": "기준일 2026-12-26 현재 마감 지남 — 가이드(2026-12-15 확인) 기준 첫날 항목"
+        }
+      ],
+      "missions": [
+        "act1-the-return",
+        "story-18-scenes",
+        "resurrection-mystery"
+      ]
+    },
+    {
+      "id": "lv-11-20",
+      "level_range": [
+        11,
+        20
+      ],
+      "title": "2~3일차 — 캐릭터 20레벨 · 주력 4인 확정",
+      "segmentation": "editorial",
+      "goals": [
+        {
+          "goal": "캐릭터를 20레벨까지 올리기 (전투 훈련 집중)",
+          "why": "레벨 20에서 잠재 탐색과 메서드가 열림 — 첫날과 둘째 날은 전투 훈련에 몰아 넣음",
+          "status": "verified",
+          "source": "data/guides/silver-palace-daily-vitality-farming-guide.json (30 활력을 어디에 쓸까)"
+        },
+        {
+          "goal": "주력 4인 확정 — 4인 한 팀에만 투자",
+          "why": "오운스는 한 명을 80레벨까지 올리는 데만 150만 정도가 들고, 두 번째 팀은 첫 팀 완성 뒤에",
+          "status": "verified",
+          "source": "data/guides/silver-palace-beginner-progression-guide.json (재화 아끼는 법)"
+        },
+        {
+          "goal": "무료 캐릭터로 기본 파티 구성",
+          "why": "탐정(기본 지급 5성)·코델리아(사전예약)·신시아 2세(14일 출석) + 생존 1명(그라티아/퍼소). 스토리 보상 로른(1막 1절)·퍼소(2막 3절)",
+          "status": "verified",
+          "source": "data/guides/silver-palace-team-attributes-stamina.json (무료 캐릭터로 시작하는 편성) · data/guides/silver-palace-beginner-progression-guide.json"
+        },
+        {
+          "goal": "오운스가 바닥나면 그날 활력을 자금 모으기로 전환",
+          "why": "레벨업 비용이 오운스라 경험치만 쌓아 두면 레벨을 올릴 수 없음",
+          "status": "verified",
+          "source": "data/guides/silver-palace-daily-vitality-farming-guide.json (30 활력을 어디에 쓸까)"
+        },
+        {
+          "goal": "모티브 분석으로 모티브 경험치 보충",
+          "why": "모티브 레벨이 캐릭터 레벨을 못 따라갈 때",
+          "status": "verified",
+          "source": "data/guides/silver-palace-daily-vitality-farming-guide.json (30 활력 표)"
+        }
+      ],
+      "vitality_plan": [
+        {
+          "action": "전투 훈련(경험치) → 오운스가 비면 자금 모으기 → 모티브 분석 순으로 30 활력 사용",
+          "status": "verified",
+          "source": "data/guides/silver-palace-daily-vitality-farming-guide.json (30 활력 표)"
+        },
+        {
+          "action": "레벨 20 도달 후 잠재 탐색으로 주력 딜러의 속성 돌파 재료 수집 — 20→30은 1개",
+          "status": "verified",
+          "source": "data/guides/silver-palace-daily-vitality-farming-guide.json (30 활력을 어디에 쓸까)"
+        }
+      ],
+      "checklist": [
+        {
+          "item": "캐릭터 20레벨 달성 → 잠재 탐색·메서드 개방 확인",
+          "status": "verified"
+        },
+        {
+          "item": "주력 4인 확정",
+          "status": "verified"
+        },
+        {
+          "item": "모든 캐릭터의 패시브 열기 (값이 싸고 효과가 큼)",
+          "status": "verified"
+        },
+        {
+          "item": "단계 계획 계속 진행",
+          "status": "verified"
+        }
+      ],
+      "missions": [
+        "reputation-gate",
+        "commission-rewards",
+        "bounty-writs"
+      ]
+    },
+    {
+      "id": "lv-21-30",
+      "level_range": [
+        21,
+        30
+      ],
+      "title": "4~7일차 — 잠재 돌파 · 명성 20 정신 돌파 I → 위기 등급 2",
+      "segmentation": "editorial",
+      "goals": [
+        {
+          "goal": "주력 딜러의 속성 잠재 탐색으로 돌파 재료 채우기 — 20→30은 1개",
+          "why": "잠재 돌파를 찍어야 메서드 강화가 열림",
+          "status": "verified",
+          "source": "data/guides/silver-palace-daily-vitality-farming-guide.json (30 활력을 어디에 쓸까)"
+        },
+        {
+          "goal": "잠재 돌파 Lv.2 확인 → 해당 정체성의 메서드 수행으로 이동",
+          "why": "메서드 강화는 잠재 돌파 Lv.2를 요구 — 그전에는 재료만 쌓임",
+          "status": "verified",
+          "source": "data/guides/silver-palace-daily-vitality-farming-guide.json (30 활력을 어디에 쓸까)"
+        },
+        {
+          "goal": "명성 20 → 정신 돌파 I(글러튼) → 위기 등급 2",
+          "why": "레벨 상한 40 · 임플리먼트 정비 게이트 8종 · 사건 회고(주 3회) 개방 · 브레이커를 붙여 14번 경직을 빨리 채우기",
+          "status": "verified",
+          "source": "data/guides/silver-palace-daily-vitality-farming-guide.json (명성과 위기 등급) · missions.json#boss-glutton"
+        },
+        {
+          "goal": "게이트는 깰 수 있는 가장 높은 등급에서 — 1판 활력 30",
+          "why": "드롭 레벨이 위기 등급을 따라감 · 낮은 등급에서 맞춘 세트는 40·60·70에서 통째로 다시 맞춰야 함",
+          "status": "verified",
+          "source": "data/guides/silver-palace-daily-vitality-farming-guide.json (30 활력을 어디에 쓸까)"
+        },
+        {
+          "goal": "6~7일차: 주력 4피스 세트를 가장 높은 등급에서 파밍 + 사건 회고 3회(활력 60 × 3)",
+          "why": "사건 회고는 주 3회 보상 상한 · 주간 예산 180 활력",
+          "status": "verified",
+          "source": "data/guides/silver-palace-daily-vitality-farming-guide.json (무과금 첫 주 · 주간 루틴)"
+        },
+        {
+          "goal": "Lv.25~30 구간에서 사고 실험 첫 도전 (1~4번 방)",
+          "why": "스토리 2막 2장 이후 개방(적 레벨 25~80) · 5번 방부터 두 팀 480초 — 한 팀만 키운 계정은 5번 방에서 멈춤",
+          "status": "verified",
+          "source": "missions.json#thought-experiment-basics · missions.json#boss-thought-experiment-10"
+        }
+      ],
+      "vitality_plan": [
+        {
+          "action": "게이트 30 활력 × n (위기 등급 2 이후, 목표 세트가 나오는 게이트만)",
+          "status": "verified",
+          "source": "data/guides/silver-palace-daily-vitality-farming-guide.json (무과금 첫 주 4~5일 · 6~7일)"
+        },
+        {
+          "action": "사건 회고 60 활력 × 3회 — 주력 4인 메서드 9→10 재료가 나오는 보스에 몰아주기",
+          "status": "verified",
+          "source": "data/guides/silver-palace-daily-vitality-farming-guide.json (주간 루틴)"
+        },
+        {
+          "action": "오운스는 캐릭터·모티브 레벨 → 주력 임플리먼트 4피스 강화(4피스 200,000) → 메서드 9→10 → 에피파니 순",
+          "status": "verified",
+          "source": "data/guides/silver-palace-daily-vitality-farming-guide.json (3분 요약 · 은화·장비·스킬 재화)"
+        }
+      ],
+      "checklist": [
+        {
+          "item": "명성 20 달성",
+          "status": "verified"
+        },
+        {
+          "item": "정신 돌파 I(글러튼) 클리어 → 위기 등급 2",
+          "status": "verified"
+        },
+        {
+          "item": "잠재 돌파 Lv.2 → 메서드 강화 개방",
+          "status": "verified"
+        },
+        {
+          "item": "주력 4피스 세트를 가장 높은 등급에서 파밍",
+          "status": "verified"
+        },
+        {
+          "item": "사건 회고 주 3회 소화",
+          "status": "verified"
+        },
+        {
+          "item": "캐릭터 30레벨 도달 (위기 등급 1 레벨 상한)",
+          "status": "verified"
+        }
+      ],
+      "missions": [
+        "boss-glutton",
+        "implement-enhance-budget",
+        "set-role-matrix",
+        "gate-dolbi-bombardment",
+        "gate-external-challenge",
+        "gate-dying-lantern",
+        "gate-fugitive-scheme",
+        "weekly-case-review",
+        "f2p-invest-order",
+        "thought-experiment-basics"
+      ]
+    }
+  ],
+  "unverified": [
+    {
+      "field": "level_exp_curve",
+      "reason": "레벨별 필요 경험치·오운스 곡선은 저장소 자료에 없음 — 레벨 수치를 만들지 않음",
+      "status": "unverified"
+    },
+    {
+      "field": "level_unlock_table",
+      "reason": "20레벨(잠재 탐색·메서드) 외의 레벨별 해금 표는 확인 자료 없음",
+      "status": "unverified"
+    },
+    {
+      "field": "stage_vitality_costs",
+      "reason": "스테이지별 활력 소모(30·40·60)는 출시 전 테스트 빌드 정리가 섞여 있음 — 1.0 입장 화면 표시(게이트 30)만 확정",
+      "status": "unverified",
+      "source": "data/guides/silver-palace-daily-vitality-farming-guide.json (확인하지 못한 것)"
+    },
+    {
+      "field": "daily_100_steps_crystal_total",
+      "reason": "도시 순찰 100스텝의 리액터 결정 총량은 커뮤니티 정리마다 50~140개로 갈림",
+      "status": "unverified",
+      "source": "data/guides/silver-palace-beginner-progression-guide.json (확인하지 못한 것)"
+    },
+    {
+      "field": "vitality_refill_price_steps",
+      "reason": "같은 날 활력 리필 가격이 몇 번까지 오르는지는 인게임 상점 표기가 우선 — 3회부터 120 결정은 확인값",
+      "status": "unverified",
+      "source": "data/guides/silver-palace-beginner-progression-guide.json (확인하지 못한 것)"
+    },
+    {
+      "field": "crisis_drop_level_map",
+      "reason": "위기 등급과 장비 드롭 레벨의 1:1 대응표는 확인하지 못함 — \"등급이 드롭 레벨을 정한다\"까지만 확인",
+      "status": "unverified",
+      "source": "data/guides/silver-palace-daily-vitality-farming-guide.json (확인하지 못한 것)"
+    },
+    {
+      "field": "lv31_plus",
+      "reason": "Lv.31~80(위기 등급 2 이후)은 이 로드맵 범위 밖",
+      "status": "out_of_scope"
+    }
+  ],
+  "summary": {
+    "phases": 3,
+    "vitality_priority_items": 5,
+    "currency_priority_items": 4,
+    "milestones": 4,
+    "unverified_items": 6,
+    "level_range": [
+      1,
+      30
+    ]
+  }
+}

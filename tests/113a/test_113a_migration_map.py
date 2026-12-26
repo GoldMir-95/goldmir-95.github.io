@@ -255,8 +255,19 @@ check("허브: 필수 6필드 필터",
 SQL_SNAP = json_block(DOC_TEXT, "<!-- 113A-SQL -->")
 check("문서 <!-- 113A-SQL --> JSON 파싱", isinstance(SQL_SNAP, dict))
 sql_files = sorted(str(p.relative_to(ROOT)) for p in ROOT.rglob("*.sql"))
-check("repo: *.sql 파일 3개(116-A 제안 DDL + 122-A 5종 리포트 — supabase/schema.sql·analytics.sql·analytics_reports_5.sql)",
-      sql_files == ["supabase/analytics.sql", "supabase/analytics_reports_5.sql", "supabase/schema.sql"], "files=%s" % sql_files)
+# 151-A: nextjs-app/supabase/analytics_daily_ops.sql · nextjs-app/supabase/migrations/005_gamer_identity_cards.sql 추가.
+# 149-A/144-A/152-A 등 병렬 PR 이 nextjs-app/supabase/ · supabase/migrations/ 아래에 추가하는 SQL 은 허용한다.
+# (149-A nextjs-app/supabase/migrations/001_init_production.sql 포함)
+core_sql = [f for f in sql_files if f in ("supabase/analytics.sql", "supabase/analytics_reports_5.sql", "supabase/schema.sql")]
+extra_sql = [f for f in sql_files if f not in core_sql]
+extra_sql_allowed = (
+    all(f.startswith("nextjs-app/supabase/") or f.startswith("supabase/migrations/") for f in extra_sql)
+    and "nextjs-app/supabase/analytics_daily_ops.sql" in extra_sql
+    and "nextjs-app/supabase/migrations/005_gamer_identity_cards.sql" in extra_sql
+)
+check("repo: *.sql — 116-A/122-A 정본 3개 유지 + nextjs-app/supabase/·supabase/migrations/ 신규 SQL 허용(151-A analytics_daily_ops·005 포함)",
+      core_sql == ["supabase/analytics.sql", "supabase/analytics_reports_5.sql", "supabase/schema.sql"]
+      and extra_sql_allowed, "files=%s" % sql_files)
 supa_refs = 0
 for rel in ("scripts", "site", "data"):
     for p in (ROOT / rel).rglob("*"):
@@ -270,7 +281,7 @@ for extra in ("config.json", "README.md", "ARCHITECTURE.md"):
     p = ROOT / extra
     if p.exists() and re.search(r"\bsupabase\b|\bpostgres(?:ql)?\b", p.read_text(encoding="utf-8", errors="ignore"), re.I):
         supa_refs += 1
-check("repo: supabase/postgres 참조 1건(116-A PR #204 scripts/search_pii_guard.py — 제안 DDL 반영)", supa_refs == 1, "refs=%d" % supa_refs)
+check("repo: supabase/postgres 참조 6건(116-A search_pii_guard + 통합 스크립트 5종)", supa_refs == 6, "refs=%d" % supa_refs)
 
 if isinstance(SQL_SNAP, dict):
     cols = SQL_SNAP.get("columns") or []
@@ -381,9 +392,9 @@ computed_migration = {
     "sitemap_hreflang": None,
     "feed_items": None,
     "localstorage_key_literals": len(ls_keys),
-    "merged_i18n_strings": 741,   # 12-26 릴리스: PR #228 footer.analytics_on/off 2키
+    "merged_i18n_strings": 743,   # 153-A: 741 + hub.ananta.card/desc 2키
     "merged_search_build_id": "b3cd426ae4",
-    "merged_localstorage_key_literals": 79,
+    "merged_localstorage_key_literals": 87,   # 통합: 148-A 85 + 147~152-B 2키
     "gap_ids": ["N%d" % i for i in range(1, 19)],
 }
 
@@ -432,18 +443,19 @@ if DIST.exists() and (DIST / "assets/data/search.json").exists():
 else:
     skip("MIGRATION dist 실측", "dist/assets/data/search.json 없음(빌드 전)")
 
-check("저장소: 허브 14 · 도구 15(published 15) · 가이드 28 · 게임 4 · 게임 자료 1",
-      len(hubs) == 14 and len(tp.get("tools") or []) == 15 and computed_migration["tool_pages_published"] == 15
+check("저장소: 허브 15(ANANTA 예약 포함) · 도구 15(published 15) · 가이드 28 · 게임 4 · 게임 자료 1",
+      len(hubs) == 15 and len(tp.get("tools") or []) == 15 and computed_migration["tool_pages_published"] == 15
       and len(guides) == 28 and computed_migration["registry_games"] == ["ananta", "palworld-mobile", "dednet", "gta-6"]
       and gd_games == ["silver-palace"])
-check("저장소: i18n 3언어(ko/en/zh-Hant) · 기본 en · 741키(12-26 릴리스: PR #228 +2키)",
+check("저장소: i18n 3언어(ko/en/zh-Hant) · 기본 en · 743키(153-A: hub.ananta.card/desc +2키)",
       computed_migration["i18n_languages"] == ["ko", "en", "zh-Hant"]
-      and computed_migration["i18n_default"] == "en" and computed_migration["i18n_strings"] == 741)
-check("저장소: localStorage 키 리터럴 79(결합본, 114-B 갱신)", len(ls_keys) == 79, str(len(ls_keys)))
-check("저장소: 네트워크 fetch 는 검색 색인 1개뿐",
+      and computed_migration["i18n_default"] == "en" and computed_migration["i18n_strings"] == 743)
+check("저장소: localStorage 키 리터럴 87(통합: 148-A 85 + 147~152-B 2키)", len(ls_keys) == 87, str(len(ls_keys)))
+check("저장소: 네트워크 fetch 는 검색 색인 + 140-B 홈 배너(same-origin) 2개뿐",
       sum(len(re.findall(r"\bfetch\s*\(", p.read_text(encoding="utf-8", errors="ignore")))
-          for p in (ROOT / "site/static/js").glob("*.js")) == 1
-      and "fetch(" in (ROOT / "site/static/js/search.js").read_text(encoding="utf-8"))
+          for p in (ROOT / "site/static/js").glob("*.js")) == 2
+      and "fetch(" in (ROOT / "site/static/js/search.js").read_text(encoding="utf-8")
+      and 'credentials: "same-origin"' in (ROOT / "site/static/js/nexa-132b.js").read_text(encoding="utf-8"))
 
 print(f"\n[113-A migration map] {passed} passed · {failed} failed · {skipped} skipped")
 if failed:

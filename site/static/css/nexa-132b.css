@@ -132,3 +132,9 @@ html[data-nxs-game="pokemon"] .counts .x4.nx141-x4-on{background:var(--nx-down-s
 .nx144-pii{margin:0;font-size:12px;font-weight:800;color:var(--nx-down,#c9184a)}
 .nx144-patch-banner{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px auto;max-width:var(--nx-shell,1200px);padding:6px var(--nx-gutter,16px);font-size:12.5px}
 .nx144-banner-body{flex:1 1 100%;margin:2px 0;font-size:12.5px;line-height:1.6;color:var(--nx-muted,#5b6577)}
+
+/* 140-B 홈 배너 배지 (루틴 스트립 안 컴팩트) */
+.nx140-banner{display:inline-flex;align-items:center;gap:2px}
+.nx140-banner-main code{font-weight:900}
+.nx140-banner-close{min-width:44px;min-height:44px;border:0;background:transparent;color:var(--nx-muted,#5b6577);font-size:16px;cursor:pointer;border-radius:999px}
+.nx140-banner-close:hover,.nx140-banner-close:focus-visible{color:var(--nx-text,#1a2233)}

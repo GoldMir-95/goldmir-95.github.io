@@ -1,5 +1,10 @@
 # BUGS.md — 알려진 이슈 · 함정 · 손대면 안 되는 것
 
+## 2026-12-26 · 최신 통합 메모
+
+- **[해결] #266 TS 오류**: missions og-meta 상대경로 1단계 부족 + LfgBoardClient React KeyboardEvent 섀도잉. prototypes 밖 import는 `nextjs-app/src/lib|components` 이관으로 제거, overlay JSON은 `turbopack.root`=저장소 루트 필요.
+- **[주의] ANANTA 허브**: `site/extra/ananta/`는 EXTRA_APPS 예약이라 빌드·sitemap 미편입이 정상(147-A 가드). 편입 조건 충족 전 등록 금지.
+
 ## 2026-12-26 · 122-B 메모
 
 - **[미검증] 실브라우저 360/390/1280**: playwright 미설치로 스크린샷 검수 못 함. 병합 전 전술 맵·LoL 3택 3열·가이드 sticky 목차 확인 필요.

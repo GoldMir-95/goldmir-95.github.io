@@ -221,6 +221,13 @@
   .cmp-table td.cmp-win { background: var(--gold-soft); font-weight: 800; color: var(--text); }
   .cmp-table td.cmp-win::after { content: ' ▲'; color: var(--gold-2); font-size: 11.5px; }
   .cmp-diff { color: var(--gold-2); font-weight: 800; font-variant-numeric: tabular-nums; }
+  /* 148-B 무기비교 강조·다크 택티컬: 우세 셀 외곽선+차이 칩, 다크에서만 택티컬 톤 */
+  .cmp-table td.cmp-win { box-shadow: inset 0 0 0 2px var(--gold-2); }
+  .cmp-table td.cmp-win::after { font-size: 13px; color: var(--gold-2); }
+  .cmp-diff { padding: 1px 7px; border-radius: 999px; background: var(--gold-soft); border: 1px solid var(--gold-2); }
+  html:not([data-theme="light"]) .cmp-table thead th { background: #0c1016; color: #e8eaf0; letter-spacing: .02em; }
+  html:not([data-theme="light"]) #cmp-tray { border-color: rgba(249,115,22,.45); box-shadow: inset 3px 0 0 rgba(249,115,22,.8); }
+  html:not([data-theme="light"]) .chip.preset[aria-pressed="true"] { box-shadow: inset 0 -2px 0 #ffb37a; }
   .cmp-note { margin-top: 7px; font-size: 11.5px; line-height: 1.55; color: var(--text-3); }
   .est { font-size: 11.5px; color: var(--text-3); border: 1px dashed var(--line-2); border-radius: 4px; padding: 0 4px; }
 
@@ -575,6 +582,13 @@
   .plan-diag p { margin: 0; padding: 7px 10px; border-radius: 9px; background: var(--panel-2); border: 1px solid var(--line); font-size: 12px; color: var(--text-2); }
   .plan-diag p.bad { border-color: var(--gold); color: var(--gold-2); font-weight: 700; }
   .plan-diag p.ok { color: var(--text-2); }
+  /* 141-B ARC 도구 UI: 퀵유즈 칩 피커(선택칸과 양방향 동기화, 44px) */
+  .arc-quick141{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}
+  .arc-quick141 .lb{font-size:12px;font-weight:900;color:var(--text-3);white-space:nowrap}
+  .arc-quick141 button{min-height:44px;padding:6px 13px;border-radius:999px;border:1px solid var(--line-2);background:var(--panel-2);color:var(--text);font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+  .arc-quick141 button[aria-pressed="true"]{background:var(--gold-soft);border-color:var(--gold);color:var(--gold-2)}
+  .arc-quick141 button:disabled{opacity:.45;cursor:not-allowed}
+  .arc-quick141 button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
   .rounds-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 14px 2px; font-size: 12px; color: var(--text-2); }
   .rounds-bar input { width: 76px; min-height: 36px; padding: 4px 8px; border-radius: 9px; border: 1px solid var(--line-2); background: var(--panel-2); color: var(--text); font-size: 13px; }
   .map-lock { font-size: 11.5px; font-weight: 800; color: var(--gold-2); }
@@ -990,6 +1004,7 @@
             <label class="field"><span>퀵유즈 4</span><select id="pl-q4" onchange="onPlan()"></select></label>
             <label class="field"><span>맵</span><select id="pl-map" onchange="onPlan()"></select></label>
           </div>
+          <div class="arc-quick141" id="arc-quick141" role="group" aria-label="퀵유즈 도구 빠른 선택"></div> <!-- 141-B -->
           <div id="plan-icons" aria-hidden="true"></div>
           <div class="pl-sum">
             <div><b id="sum-ammo">—</b><span>탄약 무게 (참고)</span></div>
@@ -1956,7 +1971,7 @@
     }).join('\n');
     var live = document.getElementById('cmp-live');
     if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(function () { if (live) live.textContent = '비교 내용을 복사했습니다'; }, function () { if (live) live.textContent = '복사에 실패했습니다'; });
+      navigator.clipboard.writeText(text).then(function () { if (live) live.textContent = '비교 내용을 복사했습니다'; resetToast('무기 비교를 복사했습니다'); }, function () { if (live) live.textContent = '복사에 실패했습니다'; resetToast('복사에 실패했습니다'); });
     } else if (live) live.textContent = '이 브라우저에서는 복사를 지원하지 않습니다';
   }
 
@@ -2235,6 +2250,31 @@
       warn.hidden = true;
     }
     renderPlanDiag(w1, w2, weight, aug); /* 066-C */
+    renderQuick141(); /* 141-B */
+  }
+  /* 141-B ARC 도구 UI: 칩을 누르면 빈 퀵유즈 슬롯에 채우고, 다시 누르면 뺀다.
+     선택칸(pl-q1~4)이 단일 출처라 저장·공유·진단 경로를 그대로 탄다. */
+  function renderQuick141() {
+    var host = document.getElementById('arc-quick141'); if (!host) return;
+    var full = plan.q.filter(Boolean).length >= 4;
+    host.innerHTML = '<span class="lb">퀵유즈 도구</span>' + QUICK.map(function (q) {
+      var on = plan.q.indexOf(q) >= 0;
+      return '<button type="button" aria-pressed="' + on + '"' + (!on && full ? ' disabled title="슬롯 4개가 모두 찼어요"' : '')
+        + ' onclick="toggleQuick141(\'' + q + '\')">' + (on ? '✓ ' : '') + esc(q) + '</button>';
+    }).join('');
+  }
+  function toggleQuick141(q) {
+    if (QUICK.indexOf(q) < 0) return;
+    readForm();
+    var at = plan.q.indexOf(q);
+    if (at >= 0) plan.q[at] = '';
+    else {
+      var empty = plan.q.indexOf('');
+      if (empty < 0) return;
+      plan.q[empty] = q;
+    }
+    applyPlanToForm();
+    onPlan();
   }
   /* 066-C: 플래너 진단 — 기존 경고(방패 호환·탄약 무게) 밖의 실수를 잡는다.
      새 수치 없음: 스택 수는 기존 AMMO.stack, 나머지는 선택값 비교뿐이다. */
@@ -2262,7 +2302,7 @@
       + '주무기 ' + plan.w1 + ' (탄약 ' + plan.ammo + '발) · 보조무기 ' + plan.w2 + '\n'
       + '퀵유즈 ' + (plan.q.filter(Boolean).join(' · ') || '없음');
     if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(function () { showPlanStatus('로드아웃 복사됨'); }, function () { showPlanStatus('복사에 실패했어요', true); });
+      navigator.clipboard.writeText(text).then(function () { showPlanStatus('로드아웃 복사됨'); resetToast('로드아웃 프리셋을 복사했습니다'); }, function () { showPlanStatus('복사에 실패했어요', true); resetToast('복사에 실패했어요'); });
     } else showPlanStatus('이 브라우저에서는 복사를 지원하지 않아요', true);
     return text;
   }
@@ -2351,7 +2391,7 @@
     if (typeof navigator !== 'undefined' && navigator.share) {
       navigator.share({ title: 'NEXA ARC 로드아웃', url: text }).then(function () { showPlanStatus('공유 링크 보냄'); }, function () {});
     } else if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(function () { showPlanStatus('공유 링크 복사됨 · 로드아웃만 담겨요'); }, fallback);
+      navigator.clipboard.writeText(text).then(function () { showPlanStatus('공유 링크 복사됨 · 로드아웃만 담겨요'); resetToast('공유 링크를 복사했습니다'); }, fallback);
     } else fallback();
     return text;
   }

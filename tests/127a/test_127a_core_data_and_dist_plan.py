@@ -276,7 +276,9 @@ def test_lol_basis_date_and_registry_consistency():
     lol = _extract_json_block(LOL_HUB.read_text(encoding="utf-8"), "lol-data")
     pipeline = json.loads(PIPELINE_PATH.read_text(encoding="utf-8"))["games"]["lol"]
 
-    assert lol["dataChecked"]["date"] == "2026-12-15"
+    # 140-A: LoL 기준일 2026-12-15 → 2026-12-26 동기화(공식 26.24 패치 변동 없음 재확인)
+    assert lol["dataChecked"]["date"] == "2026-12-26"
+    assert lol["dataChecked"]["checked_at"] == "2026-12-26"
     assert lol["dataChecked"]["patch"] == "26.24"
     assert lol["version"] == "16.24.1"
     assert pipeline["checked_at"] == lol["dataChecked"]["date"]
@@ -284,13 +286,13 @@ def test_lol_basis_date_and_registry_consistency():
     assert pipeline["stale_after_days"] == 14
     assert pipeline["next_patch_at"] == "2027-01-07"
 
-    age = (AS_OF - date(2026, 12, 15)).days
-    assert age == 11 and age <= pipeline["stale_after_days"], "LoL 기준일 11일 경과 — 임계(14일) 안"
+    age = (AS_OF - date(2026, 12, 26)).days
+    assert age == 0 and age <= pipeline["stale_after_days"], "LoL 기준일 당일 확인 — 임계(14일) 안"
 
     # 허브 본문 기준일 표기도 dataChecked.date 와 같은 날이어야 한다
     html = LOL_HUB.read_text(encoding="utf-8")
-    assert "KR · 2026-12-15 확인" in html
-    assert "데이터 확인 <b>2026-12-15</b>" in html
+    assert "KR · 2026-12-26 확인" in html
+    assert "데이터 확인 <b>2026-12-26</b>" in html
 
 
 def test_tft_basis_date_matches_registry_and_apps():

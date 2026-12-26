@@ -17,12 +17,15 @@ from __future__ import annotations
 
 import json
 import re
+import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tests"))
+from dist_guard import dist_state  # noqa: E402
 DRAFT_PATH = ROOT / "data" / "drafts" / "124a-evergreen-guides-v2.json"
 DOC_PATH = ROOT / "docs" / "124a-evergreen-v2-and-seo-indexing-checklist.md"
 CONFIG_PATH = ROOT / "config.json"
@@ -56,7 +59,7 @@ TOOL_PAGES = json.loads(TOOL_PAGES_PATH.read_text(encoding="utf-8")).get("tools"
 PUBLISHED_TOOLS = [t for t in TOOL_PAGES if t.get("status") == "published"]
 TOOL_URLS = {f"/{t['hub']}/{t['slug']}/" for t in PUBLISHED_TOOLS}
 EXISTING_GUIDE_SLUGS = {p.stem for p in GUIDES_DIR.glob("*.json")}
-DIST_READY = SITEMAP.exists() and ROBOTS.exists()
+DIST_READY = dist_state(ROOT) == "fresh"   # 148-A: 낡은 커밋 dist(12-18)는 skip — search.json 신선도 가드
 
 
 def is_localized(value) -> bool:

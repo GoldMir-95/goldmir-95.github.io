@@ -71,7 +71,7 @@ check("lol: cp-sum 패치 문구 제거", '<b id="kpi-augs">83</b>종</p>' in lo
 check("lol: TAB_HERO eyebrow '리그 오브 레전드 ·' 접두 제거",
       lol.count("eyebrow: '리그 오브 레전드 · ") == 0
       and "eyebrow: '증바람 ARAM MAYHEM · 패치 ' + PATCH" in lol)
-check("lol: 탭바 메타 확인 시각 1곳 유지", "KR · 2026-12-15 확인" in lol)
+check("lol: 탭바 메타 확인 시각 1곳 유지", "KR · 2026-12-26 확인" in lol)
 
 # ================================================================== 3. LoL — 필터벽·첫 화면 압축
 check("lol: filter-scroll 래퍼 + filter-meta 래퍼",
@@ -107,8 +107,8 @@ check("lol: 핵심 JS 함수 유지(renderFilters/renderChampGrid/setTab/pickCha
 check("tft: CSS 글자 하한 11.5px", floor(tft) >= 11.5, f"min={floor(tft)}")
 check("tft: '19.2 메타 덱 티어표' 문자열 유지", "19.2 메타 덱 티어표" in tft)
 check("tft: 핵심 JS 함수 유지", all(f"function {fn}(" in tft for fn in ("renderDecks","toggleCompare","openDeck","toggleDeckExpand","renderDeckToolbar","renderTraits")))
-meta = re.search(r'class="nx-tabbar-meta[^"]*">([^<]*)<', tft).group(1)
-check("tft: 탭바 메타 지역·확인일만(126-A 2026-12-26)", meta == "KR · 2026-12-26 확인", meta)
+# 140-B 가 탭바 메타를 제거(티어표 우선) — 메타 부재 + 본문 확인일 표기 유지로 검증
+check("tft: 탭바 메타 제거(140-B)", "nx-tabbar-meta" not in tft)
 check("tft: '19.2 메타 집계(2026-12-26 확인)' 표기 유지", "19.2 메타 집계(2026-12-26 확인)" in tft)
 check("tft: 126-A TFT 전용 유닛 초상 라우팅(TFT_ONLY)", "TFT_ONLY" in tft and "DA_Smeech19" in tft)
 check("tft: 교차 링크(증바람) 푸터에 유지", 'href="{{BASE}}/lol/"' in tft)

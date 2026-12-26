@@ -1,5 +1,9 @@
 # HANDOFF.md — 다음 AI가 30초 안에 이어받는 문서
 
+## 2026-12-26 · 최신 통합 Draft (18 PR + 147~152-B · 병합·배포 안 함)
+
+기준 `source` `7fa6f398`, 브랜치 `integ/latest-257-276-147-152b`. 포함 #257·#258·#260·#261·#262·#264·#265·#266·#267·#268·#269·#270·#271·#272·#273·#274·#275·#276 + 로컬 147~152-B 6커밋 cherry-pick. #266 TS 2건(missions og-meta 경로·KeyboardEvent)과 prototypes 밖 import를 이관으로 해소해 `tsc` 0·`next build` 성공, 정적 build/check·JS·verify_images 통과. ANANTA는 EXTRA_APPS 예약 상태 유지(sitemap 미편입), 게이트 OFF 프로토타입 운영 미노출 유지. 병합·배포는 별도 승인.
+
 ## 2026-12-26 · 138~142-B 루틴·피벗·공유·게이트 (Draft PR · 병합·배포 안 함)
 
 기준 source `930bd9cf` + PR #249(133~137-B) + PR #248(133-A 시너지 SSOT) 결합, 브랜치 `feat/138-142b`. TFT 시너지 공식 아이콘+활성 숫자 배지 실연동·아이템 피벗·덱 공유 카드, 홈 루틴 스트립(D-7 쿠폰 복사·이어보기), 실버 이어하기 칩, LoL 즐겨찾기 비교기 고정·상황별 템트리, ARC 로드아웃 정리, og secure_url/twitter:url 보강, 제보 시트 로컬 draft, Next 이관 델타·한줄팁/파티 게이트 유지(운영 미노출). 상세 `docs/138-142b-routine-pivot-gates.md`. 실브라우저 미검증.

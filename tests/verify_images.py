@@ -125,13 +125,18 @@ def scan_hosts(reg: dict) -> None:
             text = p.read_text(encoding="utf-8")
         except UnicodeDecodeError:
             continue
-        for url in IMG_URL.findall(text):
-            host = re.sub(r"^https?://([^/]+).*$", r"\1", url)
-            seen[host] = seen.get(host, 0) + 1
-            if host in blocked:
-                err(f"{p.relative_to(ROOT)}: 금지 호스트 이미지 — {url[:90]}")
-            elif host not in allowed:
-                err(f"{p.relative_to(ROOT)}: 허용 목록에 없는 외부 이미지 호스트 {host}")
+        for line in text.splitlines():
+            # 근거 페이지 링크(wiki_file_page·source_url)는 핫링크 이미지가 아니다
+            # (data/image-registry.json hosts.observed_other 정책과 동일).
+            if '"wiki_file_page"' in line or '"source_url"' in line:
+                continue
+            for url in IMG_URL.findall(line):
+                host = re.sub(r"^https?://([^/]+).*$", r"\1", url)
+                seen[host] = seen.get(host, 0) + 1
+                if host in blocked:
+                    err(f"{p.relative_to(ROOT)}: 금지 호스트 이미지 — {url[:90]}")
+                elif host not in allowed:
+                    err(f"{p.relative_to(ROOT)}: 허용 목록에 없는 외부 이미지 호스트 {host}")
     stats["external_image_hosts"] = seen
 
 
