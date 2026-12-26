@@ -1730,8 +1730,8 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
       if (countExpired) return "";
       var rows = alive.filter(function (c) { return g === "all" || c.g === g; });
       var unused = rows.filter(function (c) { return !isUsedId(c); }).length;
-      var hasUsed = unused < rows.length;
-      return '<span class="co-chip-unused" data-unused="' + unused + '"' + (hasUsed ? '' : ' hidden') +
+      /* 141-B: 전부 미사용이어도 배지를 보인다(미사용 0일 때만 숨김) */
+      return '<span class="co-chip-unused" data-unused="' + unused + '"' + (unused > 0 ? '' : ' hidden') +
         ' title="활성 코드 중 아직 사용 완료로 체크하지 않은 코드 ' + unused + '개">미사용 ' + unused + '</span>';
     }
     var favN = favGameCount();
@@ -1763,7 +1763,7 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
       var badge = btn.querySelector ? btn.querySelector(".co-chip-unused") : null;
       if (badge) {
         badge.setAttribute("data-unused", String(unused));
-        if (unused < rows.length) badge.removeAttribute("hidden"); else badge.setAttribute("hidden", "");
+        if (unused > 0) badge.removeAttribute("hidden"); else badge.setAttribute("hidden", ""); /* 141-B */
         badge.textContent = "미사용 " + unused;
         badge.setAttribute("title", "활성 코드 중 아직 사용 완료로 체크하지 않은 코드 " + unused + "개");
       }

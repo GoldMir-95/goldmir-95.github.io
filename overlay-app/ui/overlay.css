@@ -1,0 +1,69 @@
+/* NEXA Overlay Design System 146-B (overlay-app/ui 이관·보강) — 초슬림 오버레이 토큰
+   규격: 360×520 상한, 가로 스크롤 0, 투명도 40~95%, 본문 대비 4.5:1 이상(기본 불투명도 기준).
+   저사양 기준: 외부 폰트/이미지 0, 시스템 폰트, 애니메이션은 opacity/transform만,
+   backdrop-filter는 저사양 모드에서 제거, 레이아웃 애니메이션(width/height/top) 금지. */
+:root{
+  --nxo-bg:rgba(16,20,28,.92); --nxo-surface:rgba(255,255,255,.07);
+  --nxo-text:#f4f7fb; --nxo-muted:#c7d2df; --nxo-accent:#5ee1a0;
+  --nxo-accent-ink:#06281a; --nxo-border:rgba(255,255,255,.16);
+  --nxo-radius:12px; --nxo-radius-s:8px;
+  --nxo-space-1:4px; --nxo-space-2:8px; --nxo-space-3:12px;
+  --nxo-font:system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif;
+  --nxo-width:360px; --nxo-height:520px; /* 360×520 상한, 작은 화면에선 뷰포트에 맞춤 */
+  --nxo-opacity:.92;
+}
+*{box-sizing:border-box}
+html,body{overflow-x:hidden} /* 가로 스크롤 0 */
+body{margin:0;font-family:var(--nxo-font);background:#243044;color:var(--nxo-text)}
+.stage{min-height:100vh;padding:24px;background:linear-gradient(160deg,#2b3a55,#17202f)}
+.stage__hint{color:#dbe6f3;line-height:1.7}
+kbd{background:#0e141f;border:1px solid var(--nxo-border);border-bottom-width:2px;border-radius:4px;padding:1px 5px}
+.gate{max-width:420px;background:var(--nxo-bg);border:1px solid var(--nxo-border);border-radius:var(--nxo-radius);padding:20px}
+.overlay{
+  position:fixed;top:16px;right:16px;width:min(var(--nxo-width),calc(100vw - 16px));
+  height:min(var(--nxo-height),calc(100dvh - 32px));overflow-y:auto;overflow-x:hidden;opacity:var(--nxo-opacity);
+  background:var(--nxo-bg);border:1px solid var(--nxo-border);border-radius:var(--nxo-radius);
+  backdrop-filter:blur(10px);box-shadow:0 12px 32px rgba(0,0,0,.45);
+  font-size:13px;line-height:1.45;transition:opacity .12s ease;
+}
+.overlay[hidden]{display:none}
+/* 클릭 통과: 본문은 게임으로 통과, 헤더만 조작 가능 (실제 앱에선 OS 클릭통과로 대체 필요) */
+.overlay.is-passthrough .panel,.overlay.is-passthrough .overlay__tools{pointer-events:none;opacity:.75}
+.overlay__bar{display:flex;align-items:center;gap:var(--nxo-space-2);padding:var(--nxo-space-2) var(--nxo-space-3);
+  border-bottom:1px solid var(--nxo-border);position:sticky;top:0;background:inherit}
+.brand{color:var(--nxo-accent);letter-spacing:.08em}
+.tabs{display:flex;gap:var(--nxo-space-1);flex:1;min-width:0}
+.tabs button{white-space:nowrap}
+button,select,input{font:inherit;color:inherit}
+.tabs button,.icon-btn{background:var(--nxo-surface);border:1px solid var(--nxo-border);
+  border-radius:var(--nxo-radius-s);padding:4px 8px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--nxo-accent);color:var(--nxo-accent-ink);font-weight:700}
+.icon-btn[aria-pressed="true"]{background:var(--nxo-accent);color:var(--nxo-accent-ink)}
+:focus-visible{outline:2px solid var(--nxo-accent);outline-offset:2px}
+.overlay__tools{display:flex;flex-wrap:wrap;gap:var(--nxo-space-2);align-items:center;
+  padding:var(--nxo-space-2) var(--nxo-space-3);border-bottom:1px solid var(--nxo-border);color:var(--nxo-muted)}
+.overlay__tools input[type="range"]{width:72px;vertical-align:middle}
+#opacity-value{font-variant-numeric:tabular-nums;color:var(--nxo-text)}
+.status{margin-left:auto;color:var(--nxo-accent)}
+.panel{padding:var(--nxo-space-3)}
+.panel h2{font-size:14px;margin:0 0 var(--nxo-space-2)}
+.badge{font-size:11px;color:var(--nxo-accent-ink);background:var(--nxo-accent);border-radius:99px;padding:1px 7px;vertical-align:2px}
+.muted{color:var(--nxo-muted);font-size:12px}
+.chips{display:flex;flex-wrap:wrap;gap:var(--nxo-space-1)}
+.chip{background:var(--nxo-surface);border:1px solid var(--nxo-border);border-radius:99px;padding:4px 9px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--nxo-accent);color:var(--nxo-accent-ink);font-weight:700}
+.results{list-style:none;margin:var(--nxo-space-2) 0;padding:0;display:grid;gap:var(--nxo-space-1)}
+.results li{background:var(--nxo-surface);border:1px solid var(--nxo-border);border-radius:var(--nxo-radius-s);padding:7px 9px}
+.results .need{color:var(--nxo-muted)}
+.field{display:grid;gap:var(--nxo-space-1);margin-bottom:var(--nxo-space-2)}
+.field select,.field input,.picks select{background:#0e141f;border:1px solid var(--nxo-border);border-radius:var(--nxo-radius-s);padding:6px 8px;width:100%}
+.picks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--nxo-space-1)}
+.pick{background:var(--nxo-surface);border:1px solid var(--nxo-border);border-radius:var(--nxo-radius-s);padding:7px}
+.pick.is-best{border-color:var(--nxo-accent);box-shadow:inset 0 0 0 1px var(--nxo-accent)}
+.pick .score{color:var(--nxo-accent);font-weight:700}
+.verdict{min-height:1.4em}
+.overlay__foot{padding:var(--nxo-space-2) var(--nxo-space-3);border-top:1px solid var(--nxo-border);color:var(--nxo-muted);font-size:11px}
+/* 저사양 모드: 블러/그림자/전환 제거 */
+.overlay.is-lowspec{backdrop-filter:none;box-shadow:none;transition:none}
+@media (prefers-reduced-motion:reduce){.overlay{transition:none}}
+@media (max-width:420px){.overlay{top:8px;right:8px;height:min(var(--nxo-height),calc(100dvh - 16px))}}
