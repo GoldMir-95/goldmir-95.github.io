@@ -39,6 +39,8 @@
     dist/sitemap.xml · robots.txt · feed.xml · 404.html · _headers · ads.txt · .nojekyll
     dist/google<토큰>.html                        검색엔진 소유확인 파일 (config.json verification.google_html_file)
     dist/assets/data/search.json                  통합 검색 인덱스
+    dist/data/...                                 PR #274(149-A) 데이터 산출물 6종 복사·JSON 검증 (154-A ·
+                                                  파일이 아직 없으면 안내만 남기고 건너뜀)
 """
 from __future__ import annotations
 
@@ -830,6 +832,52 @@ def build_id(paths: list[Path]) -> str:
         digest.update(str(path.relative_to(ROOT)).encode())
         digest.update(path.read_bytes())
     return digest.hexdigest()[:10]
+
+
+# --------------------------------------------------------------------------- #
+# 154-A: PR #274(149-A) 데이터 산출물 — 정적 빌드 복사·JSON 검증
+# --------------------------------------------------------------------------- #
+PR274_META_DATA_FILES: tuple[str, ...] = (
+    "data/generated/meta-deltas.json",
+    "data/lol/daily-honey-champs.json",
+    "data/lol/synergy-counter-meta.json",
+    "data/game-data/silver-palace/district-time-clues.json",
+    "data/game-data/silver-palace/growth-roadmap-1-30.json",
+    "data/games/arc-raiders/loadout-compare-v2.json",
+)
+
+
+def copy_pr274_meta_data(root: Path = ROOT, dist: Path = DIST,
+                         files: tuple[str, ...] = PR274_META_DATA_FILES) -> dict:
+    """PR #274(149-A) 데이터 산출물 6종을 JSON 검증 후 dist/<같은 경로> 로 복사한다.
+
+    - 파일이 아직 없으면(PR #274 병합 전) 빌드를 멈추지 않고
+      `[build] 안내: PR #274 데이터 대기 — <경로>` 만 남기고 통과한다.
+    - 파일이 있으면 UTF-8 JSON 파싱(최상위 객체/배열) 검증에 성공한 것만 복사하고,
+      손상된 JSON 이면 die() 로 빌드를 실패시킨다(해당 파일은 복사하지 않음).
+    """
+    copied: list[str] = []
+    waiting: list[str] = []
+    for rel in files:
+        src = root / rel
+        if not src.is_file():
+            waiting.append(rel)
+            print(f"[build] 안내: PR #274 데이터 대기 — {rel}")
+            continue
+        try:
+            parsed = json.loads(src.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+            die(f"PR #274 데이터 JSON 검증 실패 — {rel}: {exc}")
+            continue
+        if not isinstance(parsed, (dict, list)):
+            die(f"PR #274 데이터 JSON 검증 실패 — {rel}: 최상위가 객체/배열이 아닙니다")
+        dst = dist / rel
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(src, dst)
+        copied.append(rel)
+    if copied:
+        print(f"[build] 안내: PR #274 데이터 복사 — {len(copied)}/{len(files)}종 → dist/data/")
+    return {"copied": copied, "waiting": waiting}
 
 
 # --------------------------------------------------------------------------- #
@@ -7239,6 +7287,8 @@ def main() -> int:
     extra = site.build_extra()
     tool_pages = site.build_tool_pages()
     site.build_search_index()
+    # 154-A: PR #274 데이터 산출물 6종을 검증 후 dist/data/... 로 복사(없으면 안내만).
+    copy_pr274_meta_data()
 
     files = sum(1 for p in DIST.rglob("*") if p.is_file())
     print(f"[build] 완료 — 콘텐츠 페이지 {pages}개 (게임 {len(site.games)} × 언어 {len(site.languages)}), "
