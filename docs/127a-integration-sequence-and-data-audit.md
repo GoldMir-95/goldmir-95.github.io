@@ -2,8 +2,9 @@
 
 - 작업: Issue #32 · 127차 지시 보드(2026-12-26 13:45 KST) 피클 담당 `127-A`
 - 기준: `source` `708c247ad3f76f476188f8ddbeed1e8ec2dde6e8` (PR #237 — 12-26 2차 통합 배포본)
+- **작성 중 상태 변화**: 2026-12-26 **13:56:34 KST에 사용자가 PR #243을 source에 병합**(merge commit `18944d0e`), 이어 13:56:37 KST에 **PR #242 병합**(`f0c76800`, 현재 `source` HEAD). #238~#241은 CLOSED. 이 브랜치는 `f0c76800`을 merge해 **병합 후 상태에서도 검증**했다(§1.5·§6).
 - 브랜치: `docs/127a-integration-plan-and-core-data-audit`
-- 측정 시각: **2026-12-26 13:45~14:05 KST** (PR #243은 그 시점에도 커밋이 늘고 있어 아래 값은 스냅샷이다)
+- 측정 시각: **2026-12-26 13:45~14:15 KST** (PR #243은 13:43~13:54에 3커밋으로 늘었고 13:56에 병합됨 — 아래 값은 그 스냅샷이다)
 - 범위: 문서 1 · 회귀 테스트 1(`tests/127a/test_127a_core_data_and_dist_plan.py`)만 추가. **`site/extra/tft/index.html` · `CHANGELOG.md` · `HANDOFF.md` · `dist/**` 무수정.**
 - 원칙: Draft PR 까지만. **병합·운영 배포 없음.** 사용자 승인 전까지 어떤 PR도 병합하지 않는다.
 
@@ -13,7 +14,7 @@
 
 | # | 항목 | 판정 | 핵심 근거 |
 |---|---|---|---|
-| 1 | 열린 PR 통합 충돌 사전 검증 · 병합 시퀀스 | **확정** | `#238`·`#239`·`#240`·`#241`은 어느 순서로 하나씩 순차 병합해도 **24개 순서 전부 충돌**(0/24). 통합 PR **#243(`integ/238-241`, HEAD `67b5c32e`)** 이 4개 PR 파일 43개를 모두 포함하고 충돌 7개 파일을 해소했으며 `source`·`#242` 모두에 **충돌 0**. 안전 시퀀스: **#243 → #242 → (126-D 재배치)** |
+| 1 | 열린 PR 통합 충돌 사전 검증 · 병합 시퀀스 | **확정 · ① ② 병합 완료** | `#238`·`#239`·`#240`·`#241`은 어느 순서로 하나씩 순차 병합해도 **24개 순서 전부 충돌**(0/24). 통합 PR **#243(`integ/238-241`, HEAD `67b5c32e`)** 이 4개 PR 파일 43개를 모두 포함하고 충돌 7개 파일을 해소했으며 `source`·`#242` 모두에 **충돌 0**. 안전 시퀀스: **#243 → #242 → (126-D 재배치)** — **#243·#242는 13:56:34·13:56:37 KST에 사용자가 병합**(`18944d0e` → `f0c76800`), source 배포 CI SUCCESS. 남은 일: 126-D 재배치 |
 | 2 | TFT `True Damage 키아나 리롤` 로스터 신뢰도 `low` | **분석·권고** | `data/tft/meta.json`(PR #241/243) 기준 11덱 중 **qiyana 1건만 `low`**(로스터 4/8·jaccard 0.364). 45개 OP.GG 조합 전수 대조에서 가장 잘 맞는 조합이 `무법자 키아나 리롤`(차선 0.231). 허브 `#tft-data`에는 `stats_source`가 없어 **잠정(low) 표시가 화면에 없다** → 권고 A(표시 보강) 우선 |
 | 2b | TFT 메타 워크플로 활성화 체크리스트 | **정리** | `docs/126a-sync-tft-meta.workflow.yml`(초안) — `workflows` 권한/웹 붙여넣기 · `workflow_dispatch mode=check` 먼저 · cron 주석 해제는 승인 후 · 결과는 Draft PR만 (§2.2) |
 | 3 | LoL `dataChecked.date` 현황 | **현황 기록 (수정 없음)** | `2026-12-15` · 패치 26.24 · 11일 경과 / 임계 14일(12-30에 stale) · 다음 패치 27.1 = 2027-01-07. **오늘 날짜로 거짓 갱신하지 않음** — 최신화 필요 구간 13곳과 연쇄 수정 목록만 정리(§3.1) |
@@ -32,18 +33,20 @@
 
 | PR | 브랜치 | HEAD | 상태 | CI (`Build and test` / `screenshots`) | 파일 수 |
 |---|---|---|---|---|---:|
-| #238 | `fix/130b-backlog-audit-and-fixes` | `93b8247b` | Draft | SUCCESS / SUCCESS | 19 |
-| #239 | `feat/ux-polish-12-26` | `a029b1d4` | Draft | SUCCESS / SUCCESS | 9 |
-| #240 | `feat/126b-tft-redesign` | `585ab1c7` | Draft | SUCCESS / SUCCESS | 7 |
-| #241 | `feat/126a-tft-meta-pipeline-and-integrity` | `8d576524` | Draft | SUCCESS / SUCCESS | 22 |
-| #242 | `test/126c-tft-e2e-and-layout-audit` | `74b7c815` | **Ready(리뷰 요청)** | SUCCESS / SUCCESS | 2 |
-| #243 | `integ/238-241` | **`67b5c32e`** | **Ready(리뷰 요청)** | SUCCESS / SUCCESS | 47 |
+| #238 | `fix/130b-backlog-audit-and-fixes` | `93b8247b` | **CLOSED** (#243로 대체) | SUCCESS / SUCCESS | 19 |
+| #239 | `feat/ux-polish-12-26` | `a029b1d4` | **CLOSED** (#243로 대체) | SUCCESS / SUCCESS | 9 |
+| #240 | `feat/126b-tft-redesign` | `585ab1c7` | **CLOSED** (#243로 대체) | SUCCESS / SUCCESS | 7 |
+| #241 | `feat/126a-tft-meta-pipeline-and-integrity` | `8d576524` | **CLOSED** (#243로 대체) | SUCCESS / SUCCESS | 22 |
+| #242 | `test/126c-tft-e2e-and-layout-audit` | `74b7c815` | **MERGED** 13:56:37 KST · `f0c76800` | SUCCESS / SUCCESS | 2 |
+| #243 | `integ/238-241` | **`67b5c32e`** | **MERGED** 13:56:34 KST · `18944d0e` | SUCCESS / SUCCESS | 47 |
+
+> 13:58 KST 조회 시점의 상태는 병합 직전/직후 전환 중이었다(Draft → 13:56 병합 → CLOSED). 위 표는 14:15 KST 재확인 값이다. source push CI·배포: `51899689368`(#243 병합 `18944d0e`, success) · `51899695305`(#242 병합 `f0c76800`, success).
 
 - #243 `integ/238-241`의 커밋 3개(시각 KST):
   1. `060659cc` (13:43) — `integ: PR #238·#239·#240·#241 통합 (130-B·UX·126-B TFT 리디자인·126-A 메타 파이프라인)`
   2. **`991d206b`** (13:49) — `fix(tft): [127-B] PR #240 HOLD P0 2건·보드 셀 잘림 해소` (126-C가 #240에 건 HOLD P0-1/P0-2/P2 수리, `tests/127b/test_127b_tft_hold.py` 추가)
   3. **`67b5c32e`** (13:54) — `feat(ux): [128~131-B] 3초 스캔·재방문 루프 마감 + 껍데기/UGC 설계 계약` (`docs/129b-131b-shell-and-ugc-design.md` · `site/extra/{codes,lol,silver-palace}/index.html` CSS만 · `tests/128_131b/test_128_131b.py`)
-- #243은 13:45경 Draft → 13:56경 **Ready for review**로 바뀌었고, GitHub `mergeable` 필드는 13:58 KST에 `UNKNOWN`(재계산 중)으로 돌아 있었다. **충돌 여부는 로컬 `git merge-tree --write-tree`로 직접 확인**(§1.2·§1.4)했고 충돌 0이다.
+- #243은 13:43~13:54 커밋 3개 뒤 **13:56:34 KST에 source로 병합**됐고(merge commit `18944d0e`), 13:56:37 KST #242까지 병합돼 `source` HEAD는 **`f0c76800`**이다. 병합 전 13:45~13:55 시점에 로컬 `git merge-tree --write-tree`로 충돌 0을 확인했다(§1.2·§1.4).
 - 참고: 126-D(`fix/126-tft-p0-polish`)는 아직 원격 브랜치/PR이 없고, 로컬 워크트리에 #240을 머지한 작업이 진행 중이다(`site/extra/tft/index.html` 수정 중 — 이 문서는 그 파일을 건드리지 않는다).
 
 ### 1.2 `git merge-tree` 충돌 매트릭스 (git 2.47.3, `--write-tree --name-only`)
@@ -97,12 +100,16 @@
 
 → **결론: PR #243은 #238~#241의 충돌을 모두 해소했고, 그 결과가 #243 HEAD에 들어 있다.**
 
-#### 1.4.3 PR #243 검토 시 함께 볼 점 (병합 전)
+#### 1.4.3 PR #243 검토 메모 (13:56 병합 완료 — 아래는 병합 전 기록)
 - `docs/126a-sync-tft-meta.workflow.yml`은 **초안 그대로 `docs/`에만** 있고 `.github/workflows/`에 설치되지 않았다(cron 주석). #243 본문에도 그렇게 적혀 있음.
 - #243 본문("실브라우저 360/390/1280 미검증")은 #242(126-C E2E)와 #127-B 수리로 상당 부분 보완됐다. 다만 **#242의 리포트(`docs/126c-tft-e2e-verification-report.md`)는 통합 전 #240 단독 HEAD 기준**이므로, 병합 뒤 #243 상태에서 E2E를 한 번 더 돌리는 것이 안전하다(§1.7).
 - #243은 `CHANGELOG.md`·`HANDOFF.md`를 수정한 유일한 PR이다 — 다른 작업 브랜치에서 이 두 파일을 동시에 수정하면 또 충돌한다(127-A인 이 PR은 수정하지 않음).
 
-### 1.5 확정 병합 시퀀스 (사용자 승인 후에만 실행)
+### 1.5 확정 병합 시퀀스 — ① ②는 13:56 KST 사용자 병합 완료 (`source f0c76800`), 남은 단계는 ③
+
+> **실행 결과 (2026-12-26 13:56:34 / 13:56:37 KST, 사용자 미르)**: ① #243 → merge commit `18944d0e` ✅ ② #242 → merge commit `f0c76800` ✅ ④ #238~#241 CLOSED ✅ · source push CI·deploy run `51899689368`·`51899695305` **success** ✅. 이 브랜치는 `f0c76800`을 merge해 병합 후 상태에서 build/check/JS/`pytest tests/127a` **전부 통과**(§6). **남은 단계: ③ 126-D(`fix/126-tft-p0-polish`)를 `f0c76800` 위에 재배치**.
+
+초기 계획(참고 — 결정 근거):
 
 ```
 [선행] 상태 재확인 (10분 자동 감시 또는 수동)
@@ -156,15 +163,17 @@ python3 -m pytest tests/126a tests/126b_tft_redesign tests/126c tests/123a tests
 - 위 폴백은 #243과 같은 결과를 손으로 만드는 것이므로 **권장하지 않는다**(#243이 이미 CI 초록불).
 - #243의 `060659cc`·`991d206b`·`67b5c32e`를 cherry-pick 하는 방법도 `67b5c32e`가 `site/extra/{codes,lol,silver-palace}/index.html`·`docs/129b…`를 건드리므로 `git cherry-pick 060659cc 991d206b 67b5c32e` 로 통합 결과 자체를 가져오는 편이 안전하다.
 
-### 1.7 병합 전 잔여 위험·체크리스트
+### 1.7 병합 후 잔여 체크리스트
 
-- [ ] #243 HEAD·CI 재확인(마지막 확인 `67b5c32e`, `Build and test`·`screenshots` SUCCESS)
-- [ ] `git merge-tree --write-tree 708c247a <#243 head>` rc 0 재확인
-- [ ] #243을 source에 병합한 뒤 `#242`(126-C E2E)를 새 source에서 한 번 더 실행(통합 후 TFT 허브 기준)
-- [ ] TFT 워크플로 초안이 `.github/workflows/`에 숨어 들어오지 않았는지 확인 (`git ls-files .github/workflows`)
-- [ ] `data/tft/meta.json`의 `audit.unverified`(qiyana low)가 화면에 표시되지 않는 상태 — §2.1 권고 A 검토
-- [ ] 126-D가 `site/extra/tft/index.html`을 만지는 중이므로 #243 병합 알림 → 재배치
-- [ ] 병합·배포는 **사용자 명시 승인** 후에만
+- [x] #243 HEAD·CI 확인(`67b5c32e`, `Build and test`·`screenshots` SUCCESS) → **MERGED `18944d0e`**
+- [x] `source` × #243 merge-tree rc 0 → 병합 후 `f0c76800`에서 build·check_build(오류 0 경고 0)·run_js_tests·`pytest tests/127a` 78 passed 확인
+- [x] #242 병합(126-C E2E가 source에 포함) — `f0c76800`
+- [x] #238~#241 CLOSED
+- [ ] **126-D(`fix/126-tft-p0-polish`)를 `f0c76800` 위에 재배치** — #243과 `CHANGELOG.md`·`HANDOFF.md`·`site/extra/tft/index.html`·`tests/087b…`·`tests/126b_tft_redesign…`·`tests/verify_tft_m1a.py` 6파일 충돌(실측). 자동 병합 금지, 수동 해소 후 Draft PR
+- [ ] #242 리포트(`docs/126c-tft-e2e-verification-report.md`)는 통합 전 #240 단독 기준 — 병합된 `source`에서 E2E 재실행으로 최종 확인(권장)
+- [ ] TFT 워크플로 초안이 `.github/workflows/`에 들어가지 않았는지 확인 (`git ls-files .github/workflows` — `auto-refresh.yml`·`deploy-pages.yml`·`pr-screenshots.yml` 3개만)
+- [ ] `data/tft/meta.json`의 `audit.unverified`(qiyana low) 화면 표시 공백 — §2.1 권고 A 검토(별도 PR)
+- [ ] 후속(별도 PR·사용자 승인): dist 전환(§4) · TFT 워크플로 설치(§2.2)
 
 ---
 
@@ -461,11 +470,21 @@ git commit -m "chore(dist): source 에서 빌드 산출물 dist/ 추적 해제 �
 | `tests/127a/test_127a_core_data_and_dist_plan.py` | 신규 — 자동 검증 |
 | `dist/**` | 미커밋(로컬 검증용 빌드만) · `site/extra/tft/index.html`·`CHANGELOG.md`·`HANDOFF.md` 무수정 |
 
+로컬 검증(브랜치 = `708c247a` + `f0c76800`(#243·#242 병합 후 source) merge):
+
+| 명령 | 결과 |
+|---|---|
+| `python3 scripts/build.py --clean` | ✅ |
+| `python3 scripts/check_build.py` | ✅ 오류 0 · 경고 0 (콘텐츠 123 · HTML 162) |
+| `python3 tests/run_js_tests.py` | ✅ 모든 스크립트 동작 확인 |
+| `python3 -m pytest tests/127a/` | ✅ **78 passed** (기준선 77 passed·1 skipped → 병합 후 `data/tft/meta.json` 조건부 테스트 활성) |
+| 병합 후 상태 점검 | `#243` 병합본에서 `data/apps.json` lol 12-15·tft 12-26·arc 12-22, `data/tft/meta.json` qiyana low 1건, 실버 팰리스 힌트 `ㅅㄱㅅㅎ` 확인 |
+
 로컬 검증 결과는 PR 본문 · Issue #32 완료 보고에 같은 값으로 적는다.
 
 ## 7. 한계
 
-- PR #243은 13:43~13:54 KST에 계속 커밋이 늘었고 이후에도 늘 수 있다 — 이 문서의 SHA·CI·파일 수는 **2026-12-26 13:58 KST 스냅샷**이라 병합 직전에 재확인해야 한다.
+- PR #243은 13:43~13:54 KST에 커밋 3개가 쌓인 뒤 **13:56:34 KST에 병합**됐다(source `18944d0e` → `f0c76800`) — 이 문서의 13:45~13:58 KST 값은 스냅샷이며, 병합 뒤 상태는 §1.5·§6에서 별도로 확인했다.
 - LoL 공식 패치 노트·LCK 순위·쿠폰 출처의 웹 재열람은 이번에 하지 않았다(123-A 02:35 KST 확인과 130-B 05:45 KST 확인을 인용). 데이터 변경 없음이 전제이며, 변동이 보이면 §3.1 표를 기준으로 연쇄 갱신한다.
-- TFT `data/tft/meta.json`·`docs/126a-*`·`site/extra/{tft,lol,silver-palace}` 최신 값은 **PR #243 HEAD 기준**으로 읽었다(기준선 `708c247a`에는 아직 없음).
+- TFT `data/tft/meta.json`·`docs/126a-*`·`site/extra/{tft,lol,silver-palace}` 최신 값은 **PR #243 HEAD 기준**으로 읽었고, 병합 후 `f0c76800`에서도 같음을 확인했다(기준선 `708c247a`에는 없었음).
 - `dist/` 전환은 계획만 세웠고 실행하지 않았다.
