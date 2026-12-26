@@ -72,13 +72,24 @@ def i18n_strings() -> dict:
 # 1. ANANTA EXTRA_APPS 예약 등록 · 안전 가드
 # =========================================================================== #
 class AnantaExtraAppGuardTests(unittest.TestCase):
-    def test_source_has_no_ananta_extra_page_yet_and_it_is_not_registered(self):
-        # PR #266 은 site/extra/ananta/index.html(39줄)을 만들지만 아직 source 에 병합되지 않았다.
-        self.assertFalse(EXTRA_ANANTA.is_file(), "source 에 site/extra/ananta/index.html 이 생기면 이 가드 시험을 갱신할 것")
-        self.assertNotIn("ananta", nexa_build.EXTRA_APPS)
+    def test_current_tree_ananta_is_guarded_and_not_registered(self):
+        # PR #266 이 병합되기 전(source): 파일 없음 → "index.html 없음" 으로 보류.
+        # PR #266 병합 직후: 파일은 있지만 39줄 미니멀 페이지(공통 크롬·SEO 계약 미충족) → 보류.
+        # 가드가 실제로 편입시킨 뒤(활성): EXTRA_APPS["ananta"] 가 예약 정의 그대로다.
+        if "ananta" in nexa_build.EXTRA_APPS:
+            self.assertIs(nexa_build.EXTRA_APPS["ananta"], nexa_build.ANANTA_EXTRA_HUB)
+            self.assertEqual(nexa_build.extra_app_contract_missing("ananta"), [])
+            return
         self.assertEqual(len(nexa_build.EXTRA_APPS), 14)
         missing = nexa_build.extra_app_contract_missing("ananta")
-        self.assertTrue(missing and "site/extra/ananta/index.html 없음" in missing[0], missing)
+        self.assertTrue(missing)
+        joined = " | ".join(missing)
+        if EXTRA_ANANTA.is_file():
+            self.assertNotIn("index.html 없음", joined)
+            self.assertIn("공통 크롬", joined)
+            self.assertIn("AdSense", joined)
+        else:
+            self.assertIn("site/extra/ananta/index.html 없음", missing[0])
 
     def test_pending_definition_upcoming_consistency(self):
         meta = nexa_build.PENDING_EXTRA_APPS["ananta"]
