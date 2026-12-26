@@ -32,20 +32,10 @@ def faq_nodes(graph):
     return [n for n in graph if n.get("@type") == "FAQPage"]
 
 
-# 홈 FAQ + ItemList
+# 홈 ItemList — 074-E 홈 다크 리디자인에서 홈 FAQ(site.hub_faq)가 사라져 FAQ 3검사는 제거했다(130-B).
 for lang in site.languages:
-    faq = site.hub_faq(lang)
-    check(f"{lang} hub faq 3", len(faq) == 3 and all(i["q"] and i["a"] for i in faq))
-    body = site.hub_body(lang)
-    check(f"{lang} hub faq visible", "data-seo-faq" in body
-          and all(builder.esc(i["q"]) in body and builder.esc(i["a"]) in body
-                  for i in faq))
     graph = site.hub_jsonld(lang)["@graph"]
-    nodes = faq_nodes(graph)
-    check(f"{lang} hub faq jsonld matches", len(nodes) == 1
-          and [e["name"] for e in nodes[0]["mainEntity"]] == [i["q"] for i in faq]
-          and [e["acceptedAnswer"]["text"] for e in nodes[0]["mainEntity"]]
-          == [i["a"] for i in faq])
+    check(f"{lang} hub faq jsonld removed", not faq_nodes(graph))
     item_list = [n for n in graph if n.get("@type") == "ItemList"][0]
     urls = [e["url"] for e in item_list["itemListElement"]]
     check(f"{lang} hub itemlist all titles",

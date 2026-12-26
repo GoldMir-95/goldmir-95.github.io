@@ -523,7 +523,8 @@ body[data-page="hub"] main { display: block; }
 
 .nh-chips {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  overflow: hidden;
   gap: 4px;
   padding: 0 10px;
   min-width: 0;
@@ -533,6 +534,8 @@ body[data-page="hub"] main { display: block; }
   align-items: center;
   gap: 4px;
   max-width: 100%;
+  min-width: 0; /* 12-26: 한 줄 유지 — 넘치면 말줄임으로 카드 하단 높이 통일 */
+  flex: 0 1 auto;
   padding: 3px 7px;
   border-radius: 6px;
   border: 1px solid #22283A;
@@ -566,6 +569,7 @@ body[data-page="hub"] main { display: block; }
 .nh-extra {
   display: inline-flex;
   align-items: center;
+  flex: none;
   padding: 3px 4px;
   color: #94A3B8;
   font-size: 12px;
@@ -1043,8 +1047,6 @@ body[data-page="hub"] .nh-thumb::after { display: none; }
   .nh-guide-list > li:last-child .nh-guide { padding-right: 12px; }
   .nh-tabs { overflow-x: visible; }
   .nh-tabs [role="tab"] { flex: 1 1 0; justify-content: center; min-width: 0; padding: 0 4px; }
-  .nh-chips { flex-wrap: nowrap; overflow: hidden; }
-  .nh-chip { min-width: 0; }
   .nh-tool { padding: 9px 10px; }
   .nh-tool-desc {
     display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;

@@ -332,7 +332,7 @@ def test_registry_values_and_actual_report():
     assert g["lol"]["version"] == "26.24" and g["lol"]["ddragon_version"] == "16.24.1"
     assert g["lol"]["checked_at"] == "2026-12-15" and g["lol"]["next_patch_at"] == "2027-01-07"
     assert g["lol"]["next_patch"] == "27.1"
-    assert g["tft"]["version"] == "19.2" and g["tft"]["checked_at"] == "2026-12-20"
+    assert g["tft"]["version"] == "19.2" and g["tft"]["checked_at"] == "2026-12-26"
     assert g["tft"]["next_patch_at"] == "2027-01-07" and g["tft"]["next_patch"] == "19.3"
     assert g["arc-raiders"]["version"] == "2.11.0" and g["arc-raiders"]["checked_at"] == "2026-12-22"
     assert g["arc-raiders"]["next_patch_at"] is None and g["arc-raiders"]["next_patch_note"]
@@ -343,7 +343,7 @@ def test_registry_values_and_actual_report():
 
     rep = run_audit()
     assert rep["as_of"] == AS_OF_FMT and rep["as_of_date"] == "2026-12-26"
-    assert rep["summary"] == {"errors": 0, "warnings": 9, "info": 4}
+    assert rep["summary"] == {"errors": 0, "warnings": 0, "info": 4}
     assert hits(rep, "PM1") == [] and hits(rep, "PM2") == [] and hits(rep, "PM3") == []
     assert hits(rep, "PM4") == [] and hits(rep, "PM5") == []
     assert [f["game"] for f in hits(rep, "PM6", level="info")] == ["arc-raiders"]
@@ -353,24 +353,29 @@ def test_registry_values_and_actual_report():
     assert lol["hub_version"] == "26.24" and lol["ddragon_version"] == "16.24.1"
     assert lol["checked_age_days"] == 11 and lol["stale"] is False
     assert lol["days_to_next_patch"] == 12 and lol["overdue"] is False
-    assert lol["apps_updated"] == "2026-12-20" and lol["apps_matches_hub_date"] is False
+    assert lol["apps_updated"] == "2026-12-15" and lol["apps_matches_hub_date"] is True
     tft = rep["games"]["tft"]
-    assert tft["checked_age_days"] == 6 and tft["days_to_next_patch"] == 12 and tft["apps_matches_hub_date"] is True
+    assert tft["checked_age_days"] == 0 and tft["days_to_next_patch"] == 12 and tft["apps_matches_hub_date"] is True
     arc = rep["games"]["arc-raiders"]
     assert arc["checked_age_days"] == 4 and arc["next_patch_at"] is None
-    assert arc["next_patch_unpublished"] is True and arc["apps_matches_hub_date"] is False
+    assert arc["next_patch_unpublished"] is True and arc["apps_matches_hub_date"] is True
 
-    # TFT augFit 깨진 교차 참조 7건
+    # 130-B: TFT augFit을 현재 덱·증강 목록만 참조하도록 정리(4항목) → XR1 0건
     xr1 = hits(rep, "XR1", "tft", "warn")
-    assert len(xr1) == 7
-    assert {f["item"] for f in xr1} == {
-        "교환의 장+", "요리용 냄비", "새로고침.exe", "희귀 컬렉션", "흐르는 눈물", "간 큰 도박",
-        "하이퍼팝 코부코 리롤",
-    }
-    # data/apps.json ↔ 허브 기준일 불일치 2건 (lol · arc-raiders)
+    assert xr1 == [], xr1
+    tft_hub = json.loads(re.search(r'<script id="tft-data"[^>]*>(.*?)</script>',
+                                   (ROOT / "site/extra/tft/index.html").read_text(encoding="utf-8"),
+                                   re.S).group(1))
+    aug_names = {a["n"] for a in tft_hub["augments"]}
+    deck_names = {d["name"] for d in tft_hub["decks"]}
+    assert tft_hub["augFit"] and all(f["deck"] in deck_names for f in tft_hub["augFit"])
+    assert all(set(f["augs"]) <= aug_names for f in tft_hub["augFit"])
+    # data/apps.json ↔ 허브 기준일 불일치 0건 (130-B에서 lol 2026-12-15 · arc-raiders 2026-12-22 로 동기화)
     app1 = hits(rep, "APP1", level="warn")
-    assert sorted(f["game"] for f in app1) == ["arc-raiders", "lol"]
+    assert app1 == [], app1
     assert rep["apps_dates"]["tft"]["match"] is True and rep["apps_dates"]["pokemon"]["match"] is True
+    assert rep["apps_dates"]["lol"]["apps_updated"] == "2026-12-15"
+    assert rep["apps_dates"]["arc-raiders"]["apps_updated"] == "2026-12-22"
     assert rep["apps_dates"]["pokemon"] == {"apps_updated": "2026-12-15", "hub_basis_date": "2026-12-15", "match": True}
 
     # 공백 info 3건 + ARC 일정 미공개 PM6 info 1건 = info 4
@@ -386,12 +391,13 @@ def test_stale_and_patch_overdue_detection():
     assert r1["games"]["tft"]["stale"] is False and r1["games"]["arc-raiders"]["stale"] is False
     assert hits(r1, "PM5") == []
 
-    # 2027-01-08: 세 게임 모두 stale + LoL·TFT 는 예정일(01-07)이 지나 overdue
-    r2 = run_audit(as_of="2027-01-08")
+    # 2027-01-10: 세 게임 모두 stale + LoL·TFT 는 예정일(01-07)이 지나 overdue
+    # (126-A: TFT 기준일이 2026-12-26 OP.GG 동기화 스냅샷으로 갱신돼 01-08 에는 13일 경과로 임계(14) 안)
+    r2 = run_audit(as_of="2027-01-10")
     assert {f["game"] for f in hits(r2, "PM4", level="warn")} == {"lol", "tft", "arc-raiders"}
     overdue = hits(r2, "PM5", level="warn")
     assert sorted(f["game"] for f in overdue) == ["lol", "tft"]
-    assert r2["games"]["lol"]["overdue"] is True and r2["games"]["tft"]["days_to_next_patch"] == -1
+    assert r2["games"]["lol"]["overdue"] is True and r2["games"]["tft"]["days_to_next_patch"] == -3
     assert r2["games"]["arc-raiders"]["overdue"] is False
     assert r2["summary"]["errors"] == 0
     assert pp.exit_code(r2, strict=True) == 0
@@ -453,11 +459,11 @@ def test_tft_augfit_cross_reference_detection(tmp_path):
     assert len(xr1) == 2
     assert {f["item"] for f in xr1} == {"없는 증강", "없는 덱"}
 
-    # 실제 augFit 을 지우면 XR1 0
+    # 실제 augFit 을 비우면 XR1 0 · 경고도 0 (130-B에서 APP1 lol·arc-raiders 정리됨)
     mutate_hub_data(root, "tft", lambda d: d.__setitem__("augFit", []))
     rep2 = pp.check(root, pp.parse_as_of(AS_OF))
     assert hits(rep2, "XR1") == []
-    assert rep2["summary"]["warnings"] == 2  # APP1 lol · arc-raiders 만 남음
+    assert rep2["summary"]["warnings"] == 0
 
 
 def test_apps_date_mismatch_detection(tmp_path):
@@ -511,7 +517,7 @@ def test_doc_required_sections_and_limits():
         "maps[].poi", "coordinates",
         "26.24", "16.24.1", "27.1", "2027-01-07", "19.2", "19.3", "2.11.0",
         "TFT `augFit`", "하이퍼팝 코부코 리롤", "교환의 장+", "간 큰 도박",
-        "data/apps.json", "2026-12-20", "error 0 · warn 9 · info 4",
+        "data/apps.json", "2026-12-20", "error 0 · warn 0 · info 4",
         "병합·운영 배포 없음", "dist/**", "창작",
     ):
         assert needle in doc, needle
@@ -523,17 +529,17 @@ def test_cli_json_md_text_and_strict():
     assert out.returncode == 0, out.stderr
     parsed = json.loads(out.stdout)
     assert parsed == run_audit()
-    assert parsed["summary"] == {"errors": 0, "warnings": 9, "info": 4}
+    assert parsed["summary"] == {"errors": 0, "warnings": 0, "info": 4}
 
     md = _run_cli("--as-of", AS_OF, "--md")
     assert md.returncode == 0 and "128-A 패치 파이프라인 · 아크 메타데이터 점검 리포트" in md.stdout
     for needle in ("LoL 증바람", "TFT", "아크 레이더스", "26.24", "DDragon 16.24.1", "27.1", "19.3",
-                   "Dolabra", "GAP-ARC-1", "GAP-ARC-2", "GAP-ARC-3", "하이퍼팝 코부코 리롤", "불일치"):
+                   "Dolabra", "GAP-ARC-1", "GAP-ARC-2", "GAP-ARC-3", "data/apps.json ↔ 허브 기준일", "일치"):
         assert needle in md.stdout, needle
 
     txt = _run_cli("--as-of", AS_OF)
-    assert txt.returncode == 0 and "error 0 · warn 9 · info 4" in txt.stdout
-    assert "PM6" in txt.stdout and "XR1" in txt.stdout and "APP1" in txt.stdout
+    assert txt.returncode == 0 and "error 0 · warn 0 · info 4" in txt.stdout
+    assert "PM6" in txt.stdout and "ARC2" in txt.stdout and "APP1" not in txt.stdout
 
     strict = _run_cli("--as-of", AS_OF, "--strict")
     assert strict.returncode == 0

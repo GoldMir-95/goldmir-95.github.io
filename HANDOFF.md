@@ -1,5 +1,17 @@
 # HANDOFF.md — 다음 AI가 30초 안에 이어받는 문서
 
+## 2026-12-26 · PR #238·#239·#240·#241 통합 (Draft PR · 병합·배포 안 함)
+
+기준 source `708c247a`, 브랜치 `integ/238-241`. 130-B 수리·UX 폴리시·126-B TFT 리디자인·126-A 메타 파이프라인 통합본. TFT 표시는 2026-12-26 확인·표본 4,272,632·1등 열 표시가 정답 상태. 워크플로 초안은 docs/에만 있고 cron 꺼짐(승인 전 설치 금지). 실브라우저 360/390/1280·CI는 PR에서 확인 필요.
+
+## 2026-12-26 · 130-B 이월 항목 7대 전수 검수 및 안전 수리 (Draft PR · 병합·배포 안 함)
+
+기준 source `708c247a`(2차 통합 릴리스 #237 직후). 브랜치 `fix/130b-backlog-audit-and-fixes`. TFT `augFit` 7건 정리(5→4항목) · `data/apps.json` 기준일 동기화 · 실버 팰리스 초성 힌트 · ANANTA URL 인코딩+수집기 방어 · 기준선 실패 테스트 4종 진단·수정 · `dist/` 개선안. 상세 `docs/130b-backlog-audit-and-fixes.md`. 로컬 테스트 전 `python3 scripts/build.py --clean` 필수(커밋된 dist는 12-18 기준으로 낡음).
+
+## 2026-12-26 · 126-B 긴급 TFT 전면 리디자인 (로컬 완료 · 병합·배포 전)
+
+기준 source `708c247a`. `site/extra/tft/index.html` 히어로·우측 사이드바 제거, 슬림 컨트롤 바 + 와이드 다크 덱 테이블 + 행 아코디언(빌드업/4×7 보드/초밥 우선순위). 데이터 한계: 덱 1등률·유닛 코스트 필드가 없어 해당 열·코스트 색상은 숨김/중립(필드 추가 시 자동 표시). 검증 build/check 0·0, JS 전체, verify_images, `tests/126b_tft_redesign/` 61 checks 통과. 실브라우저 360/390/1280 미검증. 기존 `tests/087b`는 제거된 히어로/스트립 구조를 검사해 갱신 필요. `dist/**` 제외.
+
 ## 2026-12-26 · 126~130-B 통합 (Draft PR · 병합·배포 안 함)
 
 기준 source `1e2b9de`(릴리스 #230). 브랜치 `feat/126-130b-ui-finish`. 전역 focus-visible·허브 44px·reduced-motion, MissionSearchClient 경계, 도구 카드 밀도, 저장함 44px, PartyEntry 토큰(미노출). 상세 `docs/126-130b-ui-finish.md`. 실브라우저 360/390/1280 미검증(126-C 필요).
