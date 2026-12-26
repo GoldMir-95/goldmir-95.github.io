@@ -44,3 +44,21 @@ def test_page_hooks_and_no_competitor_branding():
     assert "LOL.PS" not in visible and "PS 점수" not in visible and "PS순" not in visible
     # 편집 추천 명시(실측으로 오인 금지)
     assert "NEXA 편집 추천" in js
+
+
+def test_position_counts_and_embedded_data():
+    """스크린샷 회귀 방지: 탑 0명·포지션 9명·전부 빈칸이면 안 된다."""
+    snap = json.loads((ROOT / "data/lol/solo-snapshot.json").read_text(encoding="utf-8"))
+    for pos in ("TOP", "JUNGLE", "MIDDLE", "BOTTOM", "UTILITY"):
+        n = sum(1 for c in snap["champions"] if (c["playRate"].get(pos) or 0) >= 0.5)
+        assert n >= 20, (pos, n)
+    data_js = (ROOT / "site/static/js/lol-solo-data.js").read_text(encoding="utf-8")
+    assert "__NEXA_LOL_SOLO_DATA__" in data_js
+    page = (ROOT / "site/extra/lol/index.html").read_text(encoding="utf-8")
+    assert page.index("lol-solo-data.js") < page.index("assets/js/lol-solo.js")
+    js = (ROOT / "site/static/js/lol-solo.js").read_text(encoding="utf-8")
+    # 표에 승률·픽률·밴률 빈칸 열을 만들지 않는다(실측은 상세에서만)
+    assert "<th>승률</th>" not in js and "<th>추천 등급</th>" not in js
+    assert "플레이 비율순" in js and "추천순" not in js
+    # 내장 데이터로 즉시 렌더(빈 표 금지)
+    assert "__NEXA_LOL_SOLO_DATA__" in js

@@ -16,7 +16,7 @@
 .lsx-sorts{display:flex;flex-wrap:wrap;gap:6px}
 .lsx-count{font-size:12.5px;color:var(--text-3,#6b7280)}
 .lsx-wrap{overflow-x:auto;border:1px solid var(--border,#e5e7eb);border-radius:14px}
-.lsx-table{width:100%;min-width:720px;border-collapse:collapse;font-size:13.5px}
+.lsx-table{width:100%;min-width:560px;border-collapse:collapse;font-size:13.5px}
 .lsx-table th{padding:10px 12px;text-align:left;font-size:12px;color:var(--text-3,#6b7280);background:var(--surface-2,#f9fafb);white-space:nowrap}
 .lsx-table td{padding:7px 12px;border-top:1px solid var(--border,#e5e7eb);white-space:nowrap;vertical-align:middle}
 .lsx-table tbody tr[data-lsx-row]{cursor:pointer}
@@ -52,7 +52,7 @@
 .lsx-items span{display:inline-flex;align-items:center;gap:6px;font-size:12.5px}
 .lsx-items img{border-radius:8px}
 .lsx-empty{padding:18px;text-align:center;color:var(--text-3,#6b7280)}
-@media (max-width:760px){.lsx-card{padding:12px}.lsx-pos{grid-template-columns:repeat(3,minmax(0,1fr))}.lsx-table{min-width:660px}}
+@media (max-width:760px){.lsx-card{padding:12px}.lsx-pos{grid-template-columns:repeat(3,minmax(0,1fr))}.lsx-table{min-width:520px}}
 
 /* 챔피언 상세 모달 겹침 제거: 스플래시 위에 제목을 겹치지 않고 아래로 분리 */
 .modal-box .m-hero{position:relative;height:auto;display:flex;flex-direction:column;background:var(--panel,#fff)}

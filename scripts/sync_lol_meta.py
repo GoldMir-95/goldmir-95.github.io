@@ -22,6 +22,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "data" / "lol" / "solo-snapshot.json"
+DATA_JS = ROOT / "site" / "static" / "js" / "lol-solo-data.js"
 KST = timezone(timedelta(hours=9))
 UA = "nexa-sync-lol-meta/1.0 (+https://goldmir-95.github.io/)"
 DDRAGON = "https://ddragon.leagueoflegends.com"
@@ -104,14 +105,28 @@ def main() -> int:
           f"핵심 룬 {len(snap['keystones'])}개 rates_patch={snap['rates_patch']}")
     if args.check:
         return 0
-    old = OUT.read_text(encoding="utf-8") if OUT.exists() else ""
-    new = json.dumps(snap, ensure_ascii=False, indent=1) + "\n"
-    if old == new:
-        print("[sync-lol] 변경 없음")
-        return 0
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(new, encoding="utf-8")
-    print(f"[sync-lol] 기록: {OUT.relative_to(ROOT)}")
+    # 포지션 비율 소스는 CORS 헤더가 없어 브라우저 직접 조회가 막힌다.
+    # 내장 JS(lol-solo-data.js)로 함께 기록해 페이지가 항상 데이터를 갖게 한다.
+    data = {"version": snap["version"], "ratesPatch": snap["rates_patch"],
+            "checkedAt": snap["checked_at"],
+            "champions": [{"id": c["id"], "numId": c["numId"], "name": c["name"],
+                           "title": c["title"], "tags": c["tags"],
+                           "playRate": c["playRate"]}
+                          for c in snap["champions"]]}
+    js = ("/* 자동 생성: scripts/sync_lol_meta.py — 직접 수정 금지. "
+          "포지션 플레이 비율 내장본(CORS 차단 소스의 폴백). */\n"
+          "window.__NEXA_LOL_SOLO_DATA__="
+          + json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+          + ";\n")
+    changed = []
+    for path, text in ((OUT, json.dumps(snap, ensure_ascii=False, indent=1) + "\n"),
+                       (DATA_JS, js)):
+        old = path.read_text(encoding="utf-8") if path.exists() else ""
+        if old != text:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text, encoding="utf-8")
+            changed.append(str(path.relative_to(ROOT)))
+    print("[sync-lol] 기록: " + (", ".join(changed) if changed else "변경 없음"))
     return 0
 
 
