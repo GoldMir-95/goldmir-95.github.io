@@ -1,10 +1,15 @@
 {
-  "checked_at": "2026-12-26T13:20:38+09:00",
-  "total": 99,
-  "ok": 99,
+  "checked_at": "2026-12-26T15:08:14+09:00",
+  "total": 120,
+  "ok": 120,
   "broken": 0,
   "item_name_mismatch": 0,
   "unit_icon_mismatch": 0,
+  "trait_icon_mismatch": 0,
+  "trait_total": 21,
+  "trait_ok": 21,
+  "trait_broken": 0,
+  "trait_unmatched": [],
   "results": [
     {
       "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Ashe.png",
@@ -797,6 +802,174 @@
       "kind": "ddragon-tft-item",
       "used_by": [
         "도적의 장갑"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Juggernaut19.png",
+      "kind": "ddragon-tft-trait",
+      "used_by": [
+        "전쟁기계"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_OceanSong19.png",
+      "kind": "ddragon-tft-trait",
+      "used_by": [
+        "비치 팝"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Choreographer19.png",
+      "kind": "ddragon-tft-trait",
+      "used_by": [
+        "안무가"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Swiftstriker19.png",
+      "kind": "ddragon-tft-trait",
+      "used_by": [
+        "신속타격대"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Arcanist19.png",
+      "kind": "ddragon-tft-trait",
+      "used_by": [
+        "비전 마법사"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Virtuosos19.png",
+      "kind": "ddragon-tft-trait",
+      "used_by": [
+        "클래식"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Encore19.png",
+      "kind": "ddragon-tft-trait",
+      "used_by": [
+        "앙코르"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Jazz19.png",
+      "kind": "ddragon-tft-trait",
+      "used_by": [
+        "재즈"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Bodyguard19.png",
+      "kind": "ddragon-tft-trait",
+      "used_by": [
+        "경호대"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Frontman19.png",
+      "kind": "ddragon-tft-trait",
+      "used_by": [
+        "프론트맨"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_DemonVision19.png",
+      "kind": "ddragon-tft-trait",
+      "used_by": [
+        "락"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Pentakill19.png",
+      "kind": "ddragon-tft-trait",
+      "used_by": [
+        "펜타킬"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_TrueDamage19.png",
+      "kind": "ddragon-tft-trait",
+      "used_by": [
+        "True Damage"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Renegade19.png",
+      "kind": "ddragon-tft-trait",
+      "used_by": [
+        "무법자"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Illbeats19.png",
+      "kind": "ddragon-tft-trait",
+      "used_by": [
+        "일류 비트"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Trickshot19.png",
+      "kind": "ddragon-tft-trait",
+      "used_by": [
+        "재주꾼"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_EDM19.png",
+      "kind": "ddragon-tft-trait",
+      "used_by": [
+        "EDM"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Heartsteel19.png",
+      "kind": "ddragon-tft-trait",
+      "used_by": [
+        "HEARTSTEEL"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Mosher19.png",
+      "kind": "ddragon-tft-trait",
+      "used_by": [
+        "학살자"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Prodigy19.png",
+      "kind": "ddragon-tft-trait",
+      "used_by": [
+        "신동"
+      ],
+      "status": 200
+    },
+    {
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Manager19.png",
+      "kind": "ddragon-tft-trait",
+      "used_by": [
+        "매니저"
       ],
       "status": 200
     }
