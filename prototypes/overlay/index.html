@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>NEXA Overlay Prototype 146-B (운영 미노출)</title>
+<link rel="stylesheet" href="./overlay.css">
+</head>
+<body>
+<!-- 146-B: 게이트 뒤 프로토타입. 운영 내비게이션/라우트에 연결하지 않는다.
+     활성화: ?proto=146b  (게이트는 보안 장치가 아니라 운영 미노출 장치다)
+     실제 데스크톱 앱/인게임 연동 없음: 정적 HTML/CSS/JS 목업 + 로컬 샘플 데이터만 사용. -->
+<main class="stage" aria-label="인게임 화면 목업">
+  <p class="stage__hint">인게임 화면 목업 (실제 게임 연동 아님)<br>
+  <kbd>Alt</kbd>+<kbd>`</kbd> 오버레이 토글 · <kbd>Alt</kbd>+<kbd>1/2/3</kbd> 탭 · <kbd>Esc</kbd> 닫고 포커스 반환</p>
+
+  <section id="gate" class="gate" hidden>
+    <h1>NEXA Overlay Prototype</h1>
+    <p>운영 미노출 프로토타입입니다. 주소에 <code>?proto=146b</code> 를 붙여야 열립니다.</p>
+    <p class="muted">실제 데스크톱 앱·인게임 연동은 포함되지 않습니다.</p>
+  </section>
+
+  <section id="overlay" class="overlay" aria-label="NEXA 초슬림 오버레이" hidden>
+    <header class="overlay__bar">
+      <strong class="brand">NEXA</strong>
+      <nav class="tabs" role="tablist" aria-label="미니 창">
+        <button role="tab" id="tab-tft" aria-controls="panel-tft" aria-selected="true" data-tab="tft">TFT 피벗</button>
+        <button role="tab" id="tab-lol" aria-controls="panel-lol" aria-selected="false" tabindex="-1" data-tab="lol">LoL 증강</button>
+        <button role="tab" id="tab-silver" aria-controls="panel-silver" aria-selected="false" tabindex="-1" data-tab="silver">실버 팰리스</button>
+      </nav>
+      <button id="btn-passthrough" class="icon-btn" type="button" aria-pressed="false" title="클릭 통과 모드 (Alt+P)">통과</button>
+      <button id="btn-close" class="icon-btn" type="button" aria-label="오버레이 닫기 (Esc)">✕</button>
+    </header>
+
+    <div class="overlay__tools">
+      <label>불투명도 <input id="opacity" type="range" min="55" max="100" value="92"></label>
+      <label class="check"><input id="lowspec" type="checkbox"> 저사양(블러·애니메이션 끔)</label>
+      <span id="status" class="status" role="status" aria-live="polite"></span>
+    </div>
+
+    <!-- TFT 아이템 피벗 -->
+    <section id="panel-tft" role="tabpanel" aria-labelledby="tab-tft" class="panel">
+      <h2>보유 재료 → 피벗 추천 <span class="badge">샘플 데이터</span></h2>
+      <div id="tft-components" class="chips" aria-label="보유 재료 선택"></div>
+      <ol id="tft-results" class="results"></ol>
+      <p class="muted">재료를 누르면 완성 아이템까지 남은 재료가 적은 순으로 정렬합니다. 실시간 메타 데이터가 아닙니다.</p>
+    </section>
+
+    <!-- LoL 증강 3택 -->
+    <section id="panel-lol" role="tabpanel" aria-labelledby="tab-lol" class="panel" hidden>
+      <h2>증강 3택 비교 <span class="badge">샘플 데이터</span></h2>
+      <label class="field">내 역할
+        <select id="lol-role">
+          <option value="ad">AD 딜러</option><option value="ap">AP 딜러</option>
+          <option value="tank">탱커</option><option value="support">서포터</option>
+        </select>
+      </label>
+      <div id="lol-picks" class="picks"></div>
+      <p id="lol-verdict" class="verdict" role="status"></p>
+    </section>
+
+    <!-- 실버 팰리스 초성 검색 -->
+    <section id="panel-silver" role="tabpanel" aria-labelledby="tab-silver" class="panel" hidden>
+      <h2>초성 검색 <span class="badge">샘플 데이터</span></h2>
+      <label class="field">검색 (예: ㅅㅂ, 실버, ㄱㅅ)
+        <input id="silver-q" type="search" autocomplete="off" placeholder="초성 또는 이름 입력" aria-describedby="silver-help">
+      </label>
+      <p id="silver-help" class="muted">IME 조합 중에는 단축키를 가로채지 않습니다.</p>
+      <ul id="silver-results" class="results"></ul>
+    </section>
+
+    <footer class="overlay__foot">Alt+` 토글 · Alt+1/2/3 탭 · Alt+P 클릭통과 · Esc 닫기 — 표시만으로 포커스를 빼앗지 않음</footer>
+  </section>
+</main>
+<script src="./overlay.js" defer></script>
+</body>
+</html>
