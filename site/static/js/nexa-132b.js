@@ -1059,3 +1059,139 @@
     } catch (e) {}
   });
 })();
+
+/* ===== 140-B 동결 결함: 홈 배너 실배선 (home-alerts-banner.json, 방어적) =====
+   빌드 산출물 기준 상대경로 ../data/generated/home-alerts-banner.json 을 읽는다.
+   140-A 빌드 연동이 다른 경로를 쓰면 <meta name="home-alerts-banner" content="..."> 로 덮을 수 있다.
+   파일 없음/로드 실패/빈 배열이면 조용히 숨기고 레이아웃을 만들지 않는다. */
+(function () {
+  "use strict";
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+  function lsGet(k, fb) {
+    try { var v = JSON.parse(window.localStorage.getItem(k) || "null"); return v == null ? fb : v; }
+    catch (e) { return fb; }
+  }
+  function lsSet(k, v) { try { window.localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function toast(msg) {
+    var t = document.querySelector(".nx138-toast");
+    if (!t) {
+      t = document.createElement("div"); t.className = "nx138-toast";
+      t.setAttribute("role", "status"); t.setAttribute("aria-live", "polite");
+      document.body.appendChild(t);
+    }
+    t.textContent = msg; t.classList.add("on");
+    clearTimeout(t._h); t._h = setTimeout(function () { t.classList.remove("on"); }, 2200);
+  }
+  function copyText(text, okMsg) {
+    function done() { toast(okMsg || "복사됐어요"); }
+    function fail() { toast("복사에 실패했어요"); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, fail);
+    } else {
+      var ta = document.createElement("textarea"); ta.value = text;
+      ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy") ? done() : fail(); } catch (e) { fail(); }
+      ta.remove();
+    }
+  }
+  /* 스키마 방어: 필드명이 달라도 핵심만 뽑고, 없으면 버린다 (추측 수치 없음) */
+  function normalizeBanner(b, i) {
+    if (!b || typeof b !== "object") return null;
+    var code = b.code || b.coupon || b.coupon_code || b.couponCode || "";
+    var title = b.title || b.label || b.text || b.message || b.name || "";
+    var game = b.game || b.game_label || b.gameLabel || "";
+    if (!title && !code) return null;
+    var url = b.url || b.href || b.link || "";
+    if (url && !/^(\/|https:\/\/)/.test(String(url))) url = "";
+    return {
+      id: String(b.id || b.key || code || title || i),
+      title: String(title || code),
+      game: String(game || ""),
+      code: String(code || ""),
+      url: String(url || ""),
+      serviceDate: String(b.service_date || b.serviceDate || b.date || ""),
+      dday: (b.dday != null ? b.dday : (b.d_day != null ? b.d_day : null))
+    };
+  }
+  function bannerVisible(banner, dismissed, nowMs) {
+    var d = dismissed && dismissed[banner.id];
+    if (!d) return true;
+    if (banner.serviceDate && d.serviceDate === banner.serviceDate) return false;
+    return !(d.t && nowMs - d.t < 24 * 60 * 60 * 1000);
+  }
+  window.__NX140B__ = { normalizeBanner: normalizeBanner, bannerVisible: bannerVisible,
+    bannerPath: "../data/generated/home-alerts-banner.json" };
+
+  function ready(fn) {
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fn);
+    else fn();
+  }
+  ready(function () {
+    try {
+      var home = document.querySelector(".nh-home");
+      if (!home || typeof window.fetch !== "function") return;
+      var meta = document.querySelector('meta[name="home-alerts-banner"]');
+      var path = (meta && meta.getAttribute("content")) || window.__NX140B__.bannerPath;
+      window.fetch(path, { credentials: "same-origin" }).then(function (r) {
+        if (!r.ok) return null;
+        return r.json().catch(function () { return null; });
+      }).then(function (data) {
+        var list = data && Array.isArray(data.banners) ? data.banners
+          : (Array.isArray(data) ? data : []);
+        var dismissed = lsGet("nexa:home-banner-dismiss:v1", {});
+        var banners = list.map(normalizeBanner).filter(function (b) {
+          return b && bannerVisible(b, dismissed, Date.now());
+        }).slice(0, 3);
+        if (!banners.length) return;
+        var strip = document.querySelector(".nx138-routine");
+        if (!strip) {
+          strip = document.createElement("div");
+          strip.className = "nx138-routine"; strip.setAttribute("data-component", "GamerRoutineStrip");
+          strip.innerHTML = "<b>오늘의 루틴</b>";
+          var jump = home.querySelector(".nh-jump");
+          if (jump && jump.nextSibling) home.insertBefore(strip, jump.nextSibling);
+          else home.insertBefore(strip, home.firstChild);
+        }
+        banners.forEach(function (b) {
+          var wrap = document.createElement("span");
+          wrap.className = "nx140-banner"; wrap.setAttribute("data-component", "HomeAlertBanner");
+          var label = (b.game ? b.game + " · " : "") + b.title
+            + (b.dday != null && b.dday !== "" ? " D-" + b.dday : "");
+          var main;
+          if (b.code) {
+            main = document.createElement("button");
+            main.type = "button"; main.className = "nx138-chip nx140-banner-main";
+            main.setAttribute("aria-label", label + " 쿠폰 " + b.code + " 복사");
+            main.innerHTML = esc(label) + " <code>" + esc(b.code) + "</code>";
+            main.addEventListener("click", function () {
+              copyText(b.code, "쿠폰 코드 복사됐어요");
+            });
+          } else if (b.url) {
+            main = document.createElement("a");
+            main.className = "nx138-chip nx140-banner-main"; main.href = b.url;
+            main.textContent = label;
+          } else {
+            main = document.createElement("span");
+            main.className = "nx138-chip nx140-banner-main"; main.textContent = label;
+          }
+          var close = document.createElement("button");
+          close.type = "button"; close.className = "nx140-banner-close";
+          close.setAttribute("aria-label", label + " 배너 닫기");
+          close.textContent = "×";
+          close.addEventListener("click", function () {
+            var d = lsGet("nexa:home-banner-dismiss:v1", {});
+            d[b.id] = { t: Date.now(), serviceDate: b.serviceDate };
+            lsSet("nexa:home-banner-dismiss:v1", d);
+            wrap.remove();
+          });
+          wrap.appendChild(main); wrap.appendChild(close);
+          strip.appendChild(wrap);
+        });
+      }).catch(function () { /* 없음/실패: 조용히 숨김 */ });
+    } catch (e) {}
+  });
+})();

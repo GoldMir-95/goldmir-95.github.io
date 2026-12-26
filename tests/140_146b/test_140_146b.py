@@ -26,7 +26,9 @@ def test_140_144_shared_delta_markers():
                    "nexa:patch-banner:"]:
         assert marker in js, marker
     delta = js.split("140~144-B")[1]
-    assert "fetch(" not in delta and "XMLHttpRequest" not in delta  # 외부 전송 없음
+    # 140-B 홈 배너 GET 1건만 허용, 그 외 외부 전송 없음
+    assert delta.count("fetch(") == 1 and "home-alerts-banner.json" in delta
+    assert "XMLHttpRequest" not in delta
     # 실버 시간대는 게임 내 제한이 아님을 명시 (날조 방지)
     assert "게임 내 시간 제한이 아니라" in js
     # ARC 스킬트리 데이터 없음 명시

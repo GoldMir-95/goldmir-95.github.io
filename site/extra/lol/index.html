@@ -1579,6 +1579,21 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
     .cmp-card .picker select,.cmp-card .picker input,.cmp-card .btn{min-height:44px;font-size:16px}
     .cmp-card .cmp-help{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   }
+
+  /* 140-B 첫 화면 3초 컷: 증강 3택 비교기를 기본 뷰 최상단(서브탭 바로 아래)으로 시각 재배치.
+     DOM·앵커·저장 키는 그대로 두고 flex order만 바꿔 CLS 없이 즉시 배치한다. */
+  #view-mayhem{display:flex;flex-direction:column}
+  #view-mayhem>*{order:5}
+  #view-mayhem>.nx099b-subtabs{order:0}
+  #view-mayhem>.cmp-card{order:1}
+  #view-mayhem>[data-068d="flow"]{order:2}
+  #view-mayhem>.champ-pick{order:3}
+  #view-mayhem>[data-068d="champ-flow"]{order:4}
+  @media (max-width:768px){
+    .strip .eyebrow,.strip .lede,.strip .nx-intro-more{display:none}
+    .strip-inner{padding:10px 0 8px}
+    .strip h1{font-size:20px;margin:0}
+  }
 </style>
 </head>
 <body>
