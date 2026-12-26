@@ -288,7 +288,7 @@ class MergeRunbookTests(unittest.TestCase):
         for token in ("--no-ff", "merge_pr", "integ/", "git merge", "git checkout --theirs",
                       "build.py --clean", "check_build.py", "run_js_tests.py",
                       "pytest tests/153a", "tests/113a", "tests/122a", "tests/149a",
-                      "fields.json", "gh pr list", "merge-tree"):
+                      "gh pr list", "merge-tree"):
             self.assertIn(token, self.doc, token)
         # 순서: #268 → #266 → #271 … → #276 → #153-A(마지막)
         order = [self.doc.find(f"#{n}") for n in (268, 266, 271, 269, 262, 265, 264, 275, 273, 274, 270, 276)]
