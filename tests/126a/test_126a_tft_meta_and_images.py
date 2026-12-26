@@ -268,10 +268,12 @@ def test_item_icon_mapping_complete(hub_html, hub_data, dd):
                 assert it in icons, (d["id"], u["n"], it)
 
 
-def test_no_synergy_icon_urls_are_broken_by_design(hub_html):
-    """특성(시너지)은 아이콘 URL 없이 텍스트 태그(tchips)만 쓴다 — 깨진 시너지 아이콘 0건."""
-    assert "img/tft-trait/" not in hub_html and "data-trait-icon" not in hub_html  # .tft-trait-sel(126-B 특성 셀렉트)은 아이콘 URL 아님
-    assert 'class="tchips"' in hub_html
+def test_no_synergy_icon_urls_are_broken_by_design(hub_html, hub_data, meta):
+    """138-B: 시너지 아이콘은 traits_meta 공식 URL만 — 전부 meta(200 OK 실측) 목록 안에 있다."""
+    allowed = {m["icon_url"] for m in meta["traits_meta"].values() if m.get("icon_url")}
+    used = {m["icon_url"] for d in hub_data["decks"] for m in d.get("traits_meta", []) if m.get("icon_url")}
+    assert used and used <= allowed
+    assert 'class="tchips"' in hub_html and "traitChips" in hub_html
 
 
 def test_link_audit_zero_broken(meta, hub_html):

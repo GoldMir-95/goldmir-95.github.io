@@ -1005,5 +1005,258 @@
     "DA_ZZRotPortal": "즈롯 차원문",
     "TFT_Consumable_ChampionDuplicator_I": "소형 챔피언 복제기",
     "TFT_Emblem_CHANGEME": "신동 상징"
-  }
+  },
+  "tft_traits": {
+    "프리스타일": {
+      "id": "DA_Akali_TrueDamage19_UniqueTrait",
+      "name": "프리스타일",
+      "icon": "DA_Akali_TrueDamage19_UniqueTrait.png"
+    },
+    "컨트리": {
+      "id": "DA_Alistar19_UniqueTrait",
+      "name": "컨트리",
+      "icon": "DA_Alistar19_UniqueTrait.png"
+    },
+    "이모코어": {
+      "id": "DA_Amumu19_UniqueTrait",
+      "name": "이모코어",
+      "icon": "DA_Amumu19_UniqueTrait.png"
+    },
+    "비전 마법사": {
+      "id": "DA_Arcanist19",
+      "name": "비전 마법사",
+      "icon": "DA_Arcanist19.png"
+    },
+    "원 몬스터 밴드": {
+      "id": "DA_BaronNashor19_UniqueTrait",
+      "name": "원 몬스터 밴드",
+      "icon": "DA_BaronNashor19_UniqueTrait.png"
+    },
+    "경호대": {
+      "id": "DA_Bodyguard19",
+      "name": "경호대",
+      "icon": "DA_Bodyguard19.png"
+    },
+    "안무가": {
+      "id": "DA_Choreographer19",
+      "name": "안무가",
+      "icon": "DA_Choreographer19.png"
+    },
+    "콜라보": {
+      "id": "DA_Collab19",
+      "name": "콜라보",
+      "icon": "DA_Collab19.png"
+    },
+    "락": {
+      "id": "DA_DemonVision19",
+      "name": "락",
+      "icon": "DA_DemonVision19.png"
+    },
+    "음반계 거물": {
+      "id": "DA_DrMundo19_UniqueTrait",
+      "name": "음반계 거물",
+      "icon": "DA_DrMundo19_UniqueTrait.png"
+    },
+    "EDM": {
+      "id": "DA_EDM19",
+      "name": "EDM",
+      "icon": "DA_EDM19.png"
+    },
+    "앙코르": {
+      "id": "DA_Encore19",
+      "name": "앙코르",
+      "icon": "DA_Encore19.png"
+    },
+    "프론트맨": {
+      "id": "DA_Frontman19",
+      "name": "프론트맨",
+      "icon": "DA_Frontman19.png"
+    },
+    "신스웨이브": {
+      "id": "DA_Garen19_UniqueTrait",
+      "name": "신스웨이브",
+      "icon": "DA_Garen19_UniqueTrait.png"
+    },
+    "하이퍼팝": {
+      "id": "DA_GlitterBomb19",
+      "name": "하이퍼팝",
+      "icon": "DA_GlitterBomb19.png"
+    },
+    "선율의 심장": {
+      "id": "DA_Gwen19_UniqueTrait",
+      "name": "선율의 심장",
+      "icon": "DA_Gwen19_UniqueTrait.png"
+    },
+    "HEARTSTEEL": {
+      "id": "DA_Heartsteel19",
+      "name": "HEARTSTEEL",
+      "icon": "DA_Heartsteel19.png"
+    },
+    "고풍": {
+      "id": "DA_Heavenscale19",
+      "name": "고풍",
+      "icon": "DA_Heavenscale19.png"
+    },
+    "스타 제조기": {
+      "id": "DA_Hitmaker19",
+      "name": "스타 제조기",
+      "icon": "DA_Hitmaker19.png"
+    },
+    "일류 비트": {
+      "id": "DA_Illbeats19",
+      "name": "일류 비트",
+      "icon": "DA_Illbeats19.png"
+    },
+    "Ionic Spark": {
+      "id": "DA_IonicSpark19",
+      "name": "Ionic Spark",
+      "icon": "DA_IonicSpark19.png"
+    },
+    "바람의 축복": {
+      "id": "DA_Janna19_UniqueTrait",
+      "name": "바람의 축복",
+      "icon": "DA_Janna19_UniqueTrait.png"
+    },
+    "재즈": {
+      "id": "DA_Jazz19",
+      "name": "재즈",
+      "icon": "DA_Jazz19.png"
+    },
+    "전쟁기계": {
+      "id": "DA_Juggernaut19",
+      "name": "전쟁기계",
+      "icon": "DA_Juggernaut19.png"
+    },
+    "K/DA": {
+      "id": "DA_KDA19",
+      "name": "K/DA",
+      "icon": "DA_KDA19.png"
+    },
+    "작곡가": {
+      "id": "DA_Malzahar19_UniqueTrait",
+      "name": "작곡가",
+      "icon": "DA_Malzahar19_UniqueTrait.png"
+    },
+    "매니저": {
+      "id": "DA_Manager19",
+      "name": "매니저",
+      "icon": "DA_Manager19.png"
+    },
+    "8비트": {
+      "id": "DA_MissFortune19_UniqueTrait",
+      "name": "8비트",
+      "icon": "DA_MissFortune19_UniqueTrait.png"
+    },
+    "학살자": {
+      "id": "DA_Mosher19",
+      "name": "학살자",
+      "icon": "DA_Mosher19.png"
+    },
+    "신비로운 악기": {
+      "id": "DA_MysticInstrument19",
+      "name": "신비로운 악기",
+      "icon": "DA_MysticInstrument19.png"
+    },
+    "마리아치": {
+      "id": "DA_Nidalee19_UniqueTrait",
+      "name": "마리아치",
+      "icon": "DA_Nidalee19_UniqueTrait.png"
+    },
+    "디스코": {
+      "id": "DA_Nunu19_UniqueTrait",
+      "name": "디스코",
+      "icon": "DA_Nunu19_UniqueTrait.png"
+    },
+    "비치 팝": {
+      "id": "DA_OceanSong19",
+      "name": "비치 팝",
+      "icon": "DA_OceanSong19.png"
+    },
+    "펜타킬": {
+      "id": "DA_Pentakill19",
+      "name": "펜타킬",
+      "icon": "DA_Pentakill19.png"
+    },
+    "신동": {
+      "id": "DA_Prodigy19",
+      "name": "신동",
+      "icon": "DA_Prodigy19.png"
+    },
+    "보이 밴드": {
+      "id": "DA_Rakan19_UniqueTrait",
+      "name": "보이 밴드",
+      "icon": "DA_Rakan19_UniqueTrait.png"
+    },
+    "비트의 대가": {
+      "id": "DA_Rell19_UniqueTrait",
+      "name": "비트의 대가",
+      "icon": "DA_Rell19_UniqueTrait.png"
+    },
+    "무법자": {
+      "id": "DA_Renegade19",
+      "name": "무법자",
+      "icon": "DA_Renegade19.png"
+    },
+    "R&B": {
+      "id": "DA_RnB19",
+      "name": "R&B",
+      "icon": "DA_RnB19.png"
+    },
+    "인디": {
+      "id": "DA_Seraphine19_IndieTrait",
+      "name": "인디",
+      "icon": "DA_Seraphine19_IndieTrait.png"
+    },
+    "떠오르는 별": {
+      "id": "DA_Seraphine19_RisingStarTrait",
+      "name": "떠오르는 별",
+      "icon": "DA_Seraphine19_RisingStarTrait.png"
+    },
+    "슈퍼스타": {
+      "id": "DA_Seraphine19_SuperstarTrait",
+      "name": "슈퍼스타",
+      "icon": "DA_Seraphine19_SuperstarTrait.png"
+    },
+    "프로듀서": {
+      "id": "DA_Sona19_UniqueTrait",
+      "name": "프로듀서",
+      "icon": "DA_Sona19_UniqueTrait.png"
+    },
+    "신속타격대": {
+      "id": "DA_Swiftstriker19",
+      "name": "신속타격대",
+      "icon": "DA_Swiftstriker19.png"
+    },
+    "바람잡이": {
+      "id": "DA_Teemo19_UniqueTrait",
+      "name": "바람잡이",
+      "icon": "DA_Teemo19_UniqueTrait.png"
+    },
+    "재주꾼": {
+      "id": "DA_Trickshot19",
+      "name": "재주꾼",
+      "icon": "DA_Trickshot19.png"
+    },
+    "True Damage": {
+      "id": "DA_TrueDamage19",
+      "name": "True Damage",
+      "icon": "DA_TrueDamage19.png"
+    },
+    "탱고": {
+      "id": "DA_TwistedFate19_UniqueTrait",
+      "name": "탱고",
+      "icon": "DA_TwistedFate19_UniqueTrait.png"
+    },
+    "클래식": {
+      "id": "DA_Virtuosos19",
+      "name": "클래식",
+      "icon": "DA_Virtuosos19.png"
+    },
+    "고스족": {
+      "id": "DA_Zeri19_UniqueTrait",
+      "name": "고스족",
+      "icon": "DA_Zeri19_UniqueTrait.png"
+    }
+  },
+  "tft_trait_duplicates": {}
 }

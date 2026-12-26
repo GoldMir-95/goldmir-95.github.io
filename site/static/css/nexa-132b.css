@@ -59,3 +59,76 @@ body[data-game="ananta"] .hero-sub,body[data-game="ananta"] .card-note{display:-
   .guide-toc a{display:inline-flex;align-items:center;min-height:44px;padding:4px 12px;border:1px solid var(--nx-border-solid,#dde3ec);border-radius:999px;white-space:nowrap}
 }
 .guide-tools .guide-tool-links a{display:inline-flex;align-items:center;min-height:44px}
+
+/* 134-B 토큰 통일 델타: 홈 고정바·제목을 --nx-* 로 (라이트에서도 검은 박스 없음) */
+html[data-theme="light"] .nh-pinned-link{background:var(--nx-surface);border-color:var(--nx-border-solid);color:var(--nx-text)}
+html[data-theme="light"] .nh-pinned-link:hover,html[data-theme="light"] .nh-pinned-link:focus-visible{border-color:var(--nx-border-strong-solid)}
+html[data-theme="light"] .nh-pinned-remove{color:var(--nx-muted)}
+html[data-theme="light"] .nh-pinned-remove:hover{color:var(--nx-text)}
+html[data-theme="light"] .nh-h1{color:var(--nx-text)}
+html[data-theme="light"] .nh-cover-fallback{background:var(--nx-surface-3)}
+/* 134-B 모바일 44px·압축 마감: 실버·LoL·리딤·도구 공통 칩/요약 */
+html[data-nxs-game="silver-palace"] .chip,html[data-nxs-game="lol"] .chip{min-height:44px}
+html[data-nxs-game="codes"] .dead-group summary{min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer}
+.tc input,.tc select{min-height:44px}
+@media (max-width:620px){
+  .nh-pinned-list{gap:6px}.nh-pinned-item{max-width:152px}
+  html[data-nxs-game="codes"] .co-list{gap:8px}
+}
+/* 137-B 게이트: 검증 통과 전 진입 UI 비노출 (설계: docs/133-137b-tone-loop.md) */
+[data-community-gate][hidden]{display:none!important}
+
+/* 138~141-B 슬림 칩·스트립·피벗·시트 (토큰만, 44px) */
+.nx138-routine{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px auto;max-width:var(--nx-shell,1200px);padding:0 var(--nx-gutter,16px);font-size:12.5px}
+.nx138-chip{display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:6px 12px;border:1px solid var(--nx-border-solid,#dde3ec);border-radius:999px;background:var(--nx-surface,#fff);color:var(--nx-text,#1a2233);font-size:12.5px;font-weight:700;cursor:pointer;text-decoration:none}
+.nx138-chip[aria-pressed="true"]{background:var(--nx-accent,#c9184a);color:#fff;border-color:var(--nx-accent,#c9184a)}
+.nx138-chip em{font-style:normal;font-weight:900;color:var(--nx-down,#c9184a)}
+.nx138-chip[aria-pressed="true"] em{color:#fff}
+.nx138-note{font-size:12px;color:var(--nx-muted,#5b6577)}
+.nx138-toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%) translateY(8px);z-index:90;background:var(--nx-text,#1a2233);color:var(--nx-bg,#fff);padding:10px 16px;border-radius:999px;font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s}
+.nx138-toast.on{opacity:1;transform:translateX(-50%)}
+.nx138-favpin,.nx138-builds,.nx138-arc-sum{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0;font-size:12.5px}
+.nx138-build-out{flex:1 1 100%}
+.nx138-build-out p{margin:4px 0;font-size:12.5px;line-height:1.6}
+.nx138-pivot{margin:10px 0}
+.nx138-pivot-body{margin-top:8px}
+.nx138-pivot-chips{display:flex;flex-wrap:wrap;gap:5px;max-height:132px;overflow:auto;padding:2px}
+.nx138-pivot-out{display:grid;gap:6px;margin-top:8px}
+.nx138-pivot-row{display:grid;gap:2px;text-align:left;min-height:44px;padding:8px 12px;border:1px solid var(--nx-border-solid,#dde3ec);border-radius:12px;background:var(--nx-surface,#fff);color:var(--nx-text,#1a2233);font-size:12.5px;cursor:pointer}
+.nx138-pivot-row mark{background:var(--nx-up-soft,#e2f5e9);color:inherit;border-radius:4px;padding:0 3px;font-weight:800}
+.nx138-sheet{position:fixed;left:12px;right:12px;bottom:12px;z-index:95;max-width:440px;margin:0 auto;display:grid;gap:8px;padding:14px;border:1px solid var(--nx-border-solid,#dde3ec);border-radius:16px;background:var(--nx-surface,#fff);color:var(--nx-text,#1a2233);box-shadow:var(--nx-shadow-lift,0 12px 32px rgba(0,0,0,.18))}
+.nx138-sheet textarea{width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--nx-border-solid,#dde3ec);border-radius:10px;background:var(--nx-bg,#fff);color:var(--nx-text,#1a2233);font:inherit;font-size:13px}
+.nx138-sheet-kinds,.nx138-sheet-actions{display:flex;flex-wrap:wrap;gap:6px}
+.nx138-report-btn{margin:8px}
+@media (max-width:620px){.nx138-routine{gap:5px}.nx138-chip{padding:6px 10px}}
+
+/* 140~144-B 델타 */
+.nx140-sharefmt,.nx140-timeofday,.nx140-matchup,.nx141-arc-interactive{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0;font-size:12.5px}
+.nx140-share-preview{flex:1 1 100%;margin:4px 0;padding:10px;border:1px solid var(--nx-border-solid,#dde3ec);border-radius:10px;background:var(--nx-surface-2,#f4f6f9);color:var(--nx-text,#1a2233);font-size:12px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;max-height:220px;overflow:auto}
+.nx140-road-progress{height:8px;border-radius:999px;background:var(--nx-surface-3,#e8ecf2);overflow:hidden;margin:8px 0}
+.nx140-road-progress i{display:block;height:100%;width:0;background:var(--nx-accent,#c9184a);transition:width .2s}
+.nx140-road-list{display:grid;gap:6px;margin:0;padding-left:20px;font-size:13px;line-height:1.6}
+.nx140-road-list label{display:flex;gap:8px;align-items:flex-start;min-height:44px;cursor:pointer}
+.nx140-matchup-out,.nx141-arc-spec{flex:1 1 100%}
+.nx140-matchup-out p,.nx141-arc-spec p{margin:4px 0;font-size:12.5px;line-height:1.6}
+html[data-nxs-game="pokemon"] .nx141-x4{outline:2px solid var(--nx-down,#c9184a);outline-offset:-2px;font-weight:900}
+html[data-nxs-game="pokemon"] .counts .x4.nx141-x4-on{background:var(--nx-down-soft);border:2px solid var(--nx-down)}
+.nx141-autocalc{margin-left:8px}
+.nx141-tool-share{margin:8px 0}
+/* 141-B 도구 모바일 1화면 압축 */
+@media (max-width:620px){
+  .tc{padding:10px 12px}
+  .tc h2,.tc h3{font-size:14px;margin:6px 0}
+  .tc .tc-meta,.tc .tc-note{font-size:11.5px;line-height:1.5}
+  .tc input,.tc select{min-height:44px;font-size:14px}
+  .tc .tc-scroll{max-height:46vh;overflow:auto}
+  .tc .tc-result{position:sticky;bottom:0;background:var(--nx-surface,#fff);padding:8px 0;z-index:2}
+}
+.guide-toc a.nx143-toc-on{color:var(--nx-accent,#c9184a);font-weight:900}
+@media (min-width:901px){.guide-toc{position:sticky;top:16px}}
+.nx143-inline-tool{margin:16px 0}
+.nx144-modal{position:fixed;left:12px;right:12px;bottom:12px;z-index:96;max-width:440px;margin:0 auto;display:grid;gap:8px;padding:14px;border:1px solid var(--nx-border-solid,#dde3ec);border-radius:16px;background:var(--nx-surface,#fff);color:var(--nx-text,#1a2233);box-shadow:var(--nx-shadow-lift,0 12px 32px rgba(0,0,0,.18))}
+.nx144-modal textarea{width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--nx-border-solid,#dde3ec);border-radius:10px;background:var(--nx-bg,#fff);color:var(--nx-text,#1a2233);font:inherit;font-size:13px}
+.nx144-pii{margin:0;font-size:12px;font-weight:800;color:var(--nx-down,#c9184a)}
+.nx144-patch-banner{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px auto;max-width:var(--nx-shell,1200px);padding:6px var(--nx-gutter,16px);font-size:12.5px}
+.nx144-banner-body{flex:1 1 100%;margin:2px 0;font-size:12.5px;line-height:1.6;color:var(--nx-muted,#5b6577)}

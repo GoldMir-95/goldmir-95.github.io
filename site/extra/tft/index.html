@@ -957,6 +957,36 @@
     .tft-ctl-meta small{display:none}
     html[data-nxs-game="tft"] .tft-controlbar .deck-search{flex:1 1 150px}
   }
+
+  /* 133-B: 라이트 모드 테이블·필터·아코디언 라이트 팔레트 (검은 박스 제거, 본문 대비 AA) */
+  html[data-theme="light"][data-nxs-game="tft"] .nx-card.tft-tablecard{
+    --panel:#ffffff;--panel-2:#f8f6fd;--panel-3:#efeaf9;--line:rgba(60,40,100,.16);--line-2:rgba(60,40,100,.34);
+    --text:#14101f;--text-2:#453d59;--text-3:#59506e;--gold:#7a5a1a;--gold-2:#5f4512;--gold-soft:rgba(138,101,32,.12);
+    --vio:#5b2fc4;--vio-soft:rgba(91,47,196,.10);--cyan:#0a6b5c;--cyan-soft:rgba(10,107,92,.10);
+    --red:#a92c24;--red-soft:rgba(169,44,36,.10);
+    background:#ffffff;color:var(--text)}
+  html[data-theme="light"][data-nxs-game="tft"] .tft-controlbar,
+  html[data-theme="light"][data-nxs-game="tft"] .tft-tablecard .deck-head{background:#f8f6fd}
+  html[data-theme="light"][data-nxs-game="tft"] .deck-panel{background:#fbfafd}
+  html[data-theme="light"][data-nxs-game="tft"] .tft-tablecard .deck:nth-child(even){background:rgba(60,40,100,.035)}
+  html[data-theme="light"][data-nxs-game="tft"] .tft-tablecard .deck:hover{background:var(--vio-soft)}
+  /* 133-B: 서브탭 컴팩트 세그먼트 + 활성 명확 (44px 유지) */
+  html[data-nxs-game="tft"] .tft-subtabs{display:inline-flex;max-width:100%;gap:2px;padding:3px;border-radius:999px}
+  html[data-nxs-game="tft"] .tft-subtabs button{flex:0 1 auto;padding:6px 16px;border-radius:999px}
+  html[data-nxs-game="tft"] .tft-subtabs button[aria-pressed="true"]{
+    background:#5b2fc4;color:#ffffff;border-color:#5b2fc4;font-weight:900;box-shadow:none}
+  html[data-theme="light"][data-nxs-game="tft"] .tft-subtabs button[aria-pressed="true"]{background:#5b2fc4;color:#ffffff}
+  /* 133-C HOLD H-3: 라이트 --gold 배경 배지는 흰 글자로 AA 확보 */
+  html[data-theme="light"] .tft-patch-badge,html[data-theme="light"] .dk-star{color:#ffffff}
+  /* 133-B: 시너지 텍스트 배지 (최대 3개 +N) */
+
+  /* 138-B 시너지 공식 아이콘+활성 숫자 배지 (실패 시 short_label 텍스트 폴백) */
+  .dk-syn i{display:inline-flex;align-items:center;gap:4px}
+  .dk-syn img,.tchips img{width:16px;height:16px;flex:none}
+  .tchips i{display:inline-flex;align-items:center;gap:4px}
+  .dk-syn .syn-n,.tchips .syn-n{font-variant-numeric:tabular-nums;font-weight:900}
+  .dk-syn{flex-wrap:wrap}
+  .dk-syn i{width:auto;height:auto;min-height:20px;padding:2px 8px;border-radius:999px;white-space:nowrap}
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -992,7 +1022,6 @@
       <button type="button" class="nx-tab" role="tab" id="tab-aug" aria-selected="false" aria-controls="view-aug" onclick="setTab('aug')">증강 · 팁 <small>증강 19.1 기준</small></button>
       <button type="button" class="nx-tab" role="tab" id="tab-guide" aria-selected="false" aria-controls="view-guide" onclick="setTab('guide')">초보 가이드 <small>시작 순서·팁</small></button>
     </div>
-    <span class="nx-tabbar-meta is-text mono">KR · 2026-12-26 확인</span>
   </div>
 </div>
 
@@ -1019,8 +1048,6 @@
            상단 nx-tabbar 하나만 남기고, 티어표가 먼저 보이도록 보조 도구 3개는 표 아래로 옮겼습니다. -->
       <div class="nx-card b073-anchor tft-tablecard" id="b073-anchor-decks">
         <div class="tft-controlbar" role="group" aria-label="덱 필터와 정렬">
-          <span class="tft-patch-badge">19.2</span>
-          <span class="tft-ctl-meta"><b>메타 덱 티어표</b><small>2026-12-26 확인 · 표본 4,272,632 보드</small></span>
           <label class="deck-search"><span aria-hidden="true">⌕</span><input id="deck-q" type="search" placeholder="덱 · 캐리 · 유닛 (초성 ㅇㅅ)" aria-label="덱 검색 (초성 가능)" autocomplete="off" oninput="setDeckQ(this.value)"></label>
           <label class="deck-sort"><span>정렬</span><select id="deck-sort" onchange="setDeckSort(this.value)" aria-label="덱 정렬 기준">
             <option value="tier">티어순</option><option value="avg">평균 등수순</option>
@@ -1883,7 +1910,64 @@
         "verification": "구성원 8인·3성 4인(애쉬/애니/룰루/타릭)은 OP.GG와 TFT Analytics 일치. 아이템은 출처 간 세 번째 슬롯 차이(크라켄 vs 죽음의 검, 애니 2가고일 vs 정령) 있어 alt로 병기.",
         "checked": "2026-12-26",
         "flexUnits": []
-      }
+      },
+      "traits_meta": [
+        {
+          "name": "전쟁기계",
+          "id": "DA_Juggernaut19",
+          "icon": "DA_Juggernaut19.png",
+          "icon_url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Juggernaut19.png",
+          "icon_source": "ddragon-tft-trait",
+          "count": 4,
+          "count_source": "opgg-comp",
+          "short_label": "4전쟁기계",
+          "provisional": false
+        },
+        {
+          "name": "비치 팝",
+          "id": "DA_OceanSong19",
+          "icon": "DA_OceanSong19.png",
+          "icon_url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_OceanSong19.png",
+          "icon_source": "ddragon-tft-trait",
+          "count": 4,
+          "count_source": "opgg-comp",
+          "short_label": "4비치 팝",
+          "provisional": false
+        },
+        {
+          "name": "안무가",
+          "id": "DA_Choreographer19",
+          "icon": "DA_Choreographer19.png",
+          "icon_url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Choreographer19.png",
+          "icon_source": "ddragon-tft-trait",
+          "count": 2,
+          "count_source": "opgg-comp",
+          "short_label": "2안무가",
+          "provisional": false
+        },
+        {
+          "name": "신속타격대",
+          "id": "DA_Swiftstriker19",
+          "icon": "DA_Swiftstriker19.png",
+          "icon_url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Swiftstriker19.png",
+          "icon_source": "ddragon-tft-trait",
+          "count": 2,
+          "count_source": "opgg-comp",
+          "short_label": "2신속타격대",
+          "provisional": false
+        },
+        {
+          "name": "비전 마법사",
+          "id": "DA_Arcanist19",
+          "icon": "DA_Arcanist19.png",
+          "icon_url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Arcanist19.png",
+          "icon_source": "ddragon-tft-trait",
+          "count": 2,
+          "count_source": "opgg-comp",
+          "short_label": "2비전 마법사",
+          "provisional": false
+        }
+      ]
     },
     {
       "id": "jhin",
@@ -2056,7 +2140,64 @@
         "verification": "OP.GG 구성원은 스미치 포함 9인(로컬 8인+9레벨 자리). 코어 템·증강·운영은 로컬 기존값 유지, 이번 확인에서 반증 없음. 배치 pos는 로컬 기존값으로 출처 미확인 추정(posEstimated=true).",
         "checked": "2026-12-26",
         "flexUnits": []
-      }
+      },
+      "traits_meta": [
+        {
+          "name": "클래식",
+          "id": "DA_Virtuosos19",
+          "icon": "DA_Virtuosos19.png",
+          "icon_url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Virtuosos19.png",
+          "icon_source": "ddragon-tft-trait",
+          "count": 4,
+          "count_source": "opgg-comp",
+          "short_label": "4클래식",
+          "provisional": false
+        },
+        {
+          "name": "앙코르",
+          "id": "DA_Encore19",
+          "icon": "DA_Encore19.png",
+          "icon_url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Encore19.png",
+          "icon_source": "ddragon-tft-trait",
+          "count": 2,
+          "count_source": "opgg-comp",
+          "short_label": "2앙코르",
+          "provisional": false
+        },
+        {
+          "name": "재즈",
+          "id": "DA_Jazz19",
+          "icon": "DA_Jazz19.png",
+          "icon_url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Jazz19.png",
+          "icon_source": "ddragon-tft-trait",
+          "count": 3,
+          "count_source": "opgg-comp",
+          "short_label": "3재즈",
+          "provisional": false
+        },
+        {
+          "name": "경호대",
+          "id": "DA_Bodyguard19",
+          "icon": "DA_Bodyguard19.png",
+          "icon_url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Bodyguard19.png",
+          "icon_source": "ddragon-tft-trait",
+          "count": 2,
+          "count_source": "opgg-comp",
+          "short_label": "2경호대",
+          "provisional": false
+        },
+        {
+          "name": "프론트맨",
+          "id": "DA_Frontman19",
+          "icon": "DA_Frontman19.png",
+          "icon_url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Frontman19.png",
+          "icon_source": "ddragon-tft-trait",
+          "count": 2,
+          "count_source": "opgg-comp",
+          "short_label": "2프론트맨",
+          "provisional": false
+        }
+      ]
     },
     {
       "id": "kayle",
@@ -2243,7 +2384,64 @@
         "verification": "OP.GG 구성원 9인과 로컬 일치. 코어 템·증강·운영은 로컬 기존값 유지. 배치 pos는 로컬 기존값으로 출처 미확인 추정(posEstimated=true).",
         "checked": "2026-12-26",
         "flexUnits": []
-      }
+      },
+      "traits_meta": [
+        {
+          "name": "락",
+          "id": "DA_DemonVision19",
+          "icon": "DA_DemonVision19.png",
+          "icon_url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_DemonVision19.png",
+          "icon_source": "ddragon-tft-trait",
+          "count": 3,
+          "count_source": "opgg-comp",
+          "short_label": "3락",
+          "provisional": false
+        },
+        {
+          "name": "신속타격대",
+          "id": "DA_Swiftstriker19",
+          "icon": "DA_Swiftstriker19.png",
+          "icon_url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Swiftstriker19.png",
+          "icon_source": "ddragon-tft-trait",
+          "count": 3,
+          "count_source": "opgg-comp",
+          "short_label": "3신속타격대",
+          "provisional": false
+        },
+        {
+          "name": "펜타킬",
+          "id": "DA_Pentakill19",
+          "icon": "DA_Pentakill19.png",
+          "icon_url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Pentakill19.png",
+          "icon_source": "ddragon-tft-trait",
+          "count": 3,
+          "count_source": "opgg-comp",
+          "short_label": "3펜타킬",
+          "provisional": false
+        },
+        {
+          "name": "재즈",
+          "id": "DA_Jazz19",
+          "icon": "DA_Jazz19.png",
+          "icon_url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Jazz19.png",
+          "icon_source": "ddragon-tft-trait",
+          "count": 3,
+          "count_source": "opgg-comp",
+          "short_label": "3재즈",
+          "provisional": false
+        },
+        {
+          "name": "비전 마법사",
+          "id": "DA_Arcanist19",
+          "icon": "DA_Arcanist19.png",
+          "icon_url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Arcanist19.png",
+          "icon_source": "ddragon-tft-trait",
+          "count": 2,
+          "count_source": "opgg-comp",
+          "short_label": "2비전 마법사",
+          "provisional": false
+        }
+      ]
     },
     {
       "id": "qiyana",
@@ -2417,7 +2615,64 @@
         "verification": "주의: OP.GG 현재 '무법자 키아나' 보드(그라가스·이블린·그레이브즈·에코·크산테·케넨)와 로컬 True Damage 보드가 다름. 로컬은 True Damage 변형으로 유지하고 교체 여부는 부모 판단 필요. 배치 pos는 로컬 기존값으로 출처 미확인 추정(posEstimated=true).",
         "checked": "2026-12-26",
         "flexUnits": []
-      }
+      },
+      "traits_meta": [
+        {
+          "name": "True Damage",
+          "id": "DA_TrueDamage19",
+          "icon": "DA_TrueDamage19.png",
+          "icon_url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_TrueDamage19.png",
+          "icon_source": "ddragon-tft-trait",
+          "count": 3,
+          "count_source": "opgg-comp",
+          "short_label": "3True Damage",
+          "provisional": true
+        },
+        {
+          "name": "무법자",
+          "id": "DA_Renegade19",
+          "icon": "DA_Renegade19.png",
+          "icon_url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Renegade19.png",
+          "icon_source": "ddragon-tft-trait",
+          "count": 3,
+          "count_source": "opgg-comp",
+          "short_label": "3무법자",
+          "provisional": true
+        },
+        {
+          "name": "일류 비트",
+          "id": "DA_Illbeats19",
+          "icon": "DA_Illbeats19.png",
+          "icon_url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Illbeats19.png",
+          "icon_source": "ddragon-tft-trait",
+          "count": null,
+          "count_source": "none",
+          "short_label": "일류 비트",
+          "provisional": true
+        },
+        {
+          "name": "전쟁기계",
+          "id": "DA_Juggernaut19",
+          "icon": "DA_Juggernaut19.png",
+          "icon_url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Juggernaut19.png",
+          "icon_source": "ddragon-tft-trait",
+          "count": 2,
+          "count_source": "opgg-comp",
+          "short_label": "2전쟁기계",
+          "provisional": true
+        },
+        {
+          "name": "경호대",
+          "id": "DA_Bodyguard19",
+          "icon": "DA_Bodyguard19.png",
+          "icon_url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Bodyguard19.png",
+          "icon_source": "ddragon-tft-trait",
+          "count": 2,
+          "count_source": "opgg-comp",
+          "short_label": "2경호대",
+          "provisional": true
+        }
+      ]
     },
     {
       "id": "morde",
@@ -2607,7 +2862,42 @@
         "verification": "주의: OP.GG '펜타킬 모데카이저'는 패스트 9 보드(가렌·멜·니달리·렐 등)로 로컬 패스트 8 보드(케일·로크·카서스)와 다름. 로컬 보드는 TFT Analytics 펜타킬 모데카이저 패스트 8과 대체로 일치(애니↔스웨인 차이, 케일 템에 구인수 추가 변형). 배치 pos는 로컬 기존값으로 출처 미확인 추정(posEstimated=true).",
         "checked": "2026-12-26",
         "flexUnits": []
-      }
+      },
+      "traits_meta": [
+        {
+          "name": "펜타킬",
+          "id": "DA_Pentakill19",
+          "icon": "DA_Pentakill19.png",
+          "icon_url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Pentakill19.png",
+          "icon_source": "ddragon-tft-trait",
+          "count": 8,
+          "count_source": "opgg-comp",
+          "short_label": "8펜타킬",
+          "provisional": false
+        },
+        {
+          "name": "락",
+          "id": "DA_DemonVision19",
+          "icon": "DA_DemonVision19.png",
+          "icon_url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_DemonVision19.png",
+          "icon_source": "ddragon-tft-trait",
+          "count": 3,
+          "count_source": "opgg-comp",
+          "short_label": "3락",
+          "provisional": false
+        },
+        {
+          "name": "신속타격대",
+          "id": "DA_Swiftstriker19",
+          "icon": "DA_Swiftstriker19.png",
+          "icon_url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Swiftstriker19.png",
+          "icon_source": "ddragon-tft-trait",
+          "count": 2,
+          "count_source": "opgg-comp",
+          "short_label": "2신속타격대",
+          "provisional": false
+        }
+      ]
     },
     {
       "id": "draven",
@@ -2804,7 +3094,64 @@
             "note": "8레벨 최종 자리 후보. 넣을 경우 카이사를 3-4 등으로 이동"
           }
         ]
-      }
+      },
+      "traits_meta": [
+        {
+          "name": "일류 비트",
+          "id": "DA_Illbeats19",
+          "icon": "DA_Illbeats19.png",
+          "icon_url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Illbeats19.png",
+          "icon_source": "ddragon-tft-trait",
+          "count": 3,
+          "count_source": "opgg-comp",
+          "short_label": "3일류 비트",
+          "provisional": false
+        },
+        {
+          "name": "재주꾼",
+          "id": "DA_Trickshot19",
+          "icon": "DA_Trickshot19.png",
+          "icon_url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Trickshot19.png",
+          "icon_source": "ddragon-tft-trait",
+          "count": 3,
+          "count_source": "opgg-comp",
+          "short_label": "3재주꾼",
+          "provisional": false
+        },
+        {
+          "name": "락",
+          "id": "DA_DemonVision19",
+          "icon": "DA_DemonVision19.png",
+          "icon_url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_DemonVision19.png",
+          "icon_source": "ddragon-tft-trait",
+          "count": 3,
+          "count_source": "opgg-comp",
+          "short_label": "3락",
+          "provisional": false
+        },
+        {
+          "name": "전쟁기계",
+          "id": "DA_Juggernaut19",
+          "icon": "DA_Juggernaut19.png",
+          "icon_url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Juggernaut19.png",
+          "icon_source": "ddragon-tft-trait",
+          "count": 2,
+          "count_source": "opgg-comp",
+          "short_label": "2전쟁기계",
+          "provisional": false
+        },
+        {
+          "name": "프론트맨",
+          "id": "DA_Frontman19",
+          "icon": "DA_Frontman19.png",
+          "icon_url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Frontman19.png",
+          "icon_source": "ddragon-tft-trait",
+          "count": 2,
+          "count_source": "opgg-comp",
+          "short_label": "2프론트맨",
+          "provisional": false
+        }
+      ]
     },
     {
       "id": "jax",
@@ -2976,7 +3323,42 @@
         "verification": "OP.GG 구성원 8인과 로컬 일치. 코어 템·증강·운영은 로컬 기존값 유지. 배치 pos는 로컬 기존값으로 출처 미확인 추정(posEstimated=true).",
         "checked": "2026-12-26",
         "flexUnits": []
-      }
+      },
+      "traits_meta": [
+        {
+          "name": "경호대",
+          "id": "DA_Bodyguard19",
+          "icon": "DA_Bodyguard19.png",
+          "icon_url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Bodyguard19.png",
+          "icon_source": "ddragon-tft-trait",
+          "count": 6,
+          "count_source": "opgg-comp",
+          "short_label": "6경호대",
+          "provisional": false
+        },
+        {
+          "name": "EDM",
+          "id": "DA_EDM19",
+          "icon": "DA_EDM19.png",
+          "icon_url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_EDM19.png",
+          "icon_source": "ddragon-tft-trait",
+          "count": 2,
+          "count_source": "opgg-comp",
+          "short_label": "2EDM",
+          "provisional": false
+        },
+        {
+          "name": "HEARTSTEEL",
+          "id": "DA_Heartsteel19",
+          "icon": "DA_Heartsteel19.png",
+          "icon_url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Heartsteel19.png",
+          "icon_source": "ddragon-tft-trait",
+          "count": 1,
+          "count_source": "opgg-comp",
+          "short_label": "1HEARTSTEEL",
+          "provisional": false
+        }
+      ]
     },
     {
       "id": "viego",
@@ -3151,7 +3533,42 @@
         "verification": "OP.GG 구성원 7인에 로컬은 가렌 추가 8인(8레벨 자리). 코어 템·증강·운영은 로컬 기존값 유지. 배치 pos는 로컬 기존값으로 출처 미확인 추정(posEstimated=true).",
         "checked": "2026-12-26",
         "flexUnits": []
-      }
+      },
+      "traits_meta": [
+        {
+          "name": "학살자",
+          "id": "DA_Mosher19",
+          "icon": "DA_Mosher19.png",
+          "icon_url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Mosher19.png",
+          "icon_source": "ddragon-tft-trait",
+          "count": 6,
+          "count_source": "opgg-comp",
+          "short_label": "6학살자",
+          "provisional": false
+        },
+        {
+          "name": "안무가",
+          "id": "DA_Choreographer19",
+          "icon": "DA_Choreographer19.png",
+          "icon_url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Choreographer19.png",
+          "icon_source": "ddragon-tft-trait",
+          "count": null,
+          "count_source": "none",
+          "short_label": "안무가",
+          "provisional": false
+        },
+        {
+          "name": "HEARTSTEEL",
+          "id": "DA_Heartsteel19",
+          "icon": "DA_Heartsteel19.png",
+          "icon_url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Heartsteel19.png",
+          "icon_source": "ddragon-tft-trait",
+          "count": 2,
+          "count_source": "opgg-comp",
+          "short_label": "2HEARTSTEEL",
+          "provisional": false
+        }
+      ]
     },
     {
       "id": "malzahar",
@@ -3342,7 +3759,42 @@
             "note": "후반 마무리 유닛. AD 아이템이 남을 때 피바라기·무한의 대검·스테락 계열"
           }
         ]
-      }
+      },
+      "traits_meta": [
+        {
+          "name": "신동",
+          "id": "DA_Prodigy19",
+          "icon": "DA_Prodigy19.png",
+          "icon_url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Prodigy19.png",
+          "icon_source": "ddragon-tft-trait",
+          "count": 5,
+          "count_source": "opgg-comp",
+          "short_label": "5신동",
+          "provisional": false
+        },
+        {
+          "name": "전쟁기계",
+          "id": "DA_Juggernaut19",
+          "icon": "DA_Juggernaut19.png",
+          "icon_url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Juggernaut19.png",
+          "icon_source": "ddragon-tft-trait",
+          "count": 2,
+          "count_source": "opgg-comp",
+          "short_label": "2전쟁기계",
+          "provisional": false
+        },
+        {
+          "name": "HEARTSTEEL",
+          "id": "DA_Heartsteel19",
+          "icon": "DA_Heartsteel19.png",
+          "icon_url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Heartsteel19.png",
+          "icon_source": "ddragon-tft-trait",
+          "count": 1,
+          "count_source": "opgg-comp",
+          "short_label": "1HEARTSTEEL",
+          "provisional": false
+        }
+      ]
     },
     {
       "id": "ahri",
@@ -3516,7 +3968,64 @@
         "verification": "주의: OP.GG 현재 아리 보드는 안무가/경호대 변형으로 로컬 구성과 일부 다름. 로컬 기존값 유지, 교체 여부는 부모 판단 필요. 배치 pos는 로컬 기존값으로 출처 미확인 추정(posEstimated=true).",
         "checked": "2026-12-26",
         "flexUnits": []
-      }
+      },
+      "traits_meta": [
+        {
+          "name": "HEARTSTEEL",
+          "id": "DA_Heartsteel19",
+          "icon": "DA_Heartsteel19.png",
+          "icon_url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Heartsteel19.png",
+          "icon_source": "ddragon-tft-trait",
+          "count": 3,
+          "count_source": "opgg-comp",
+          "short_label": "3HEARTSTEEL",
+          "provisional": false
+        },
+        {
+          "name": "안무가",
+          "id": "DA_Choreographer19",
+          "icon": "DA_Choreographer19.png",
+          "icon_url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Choreographer19.png",
+          "icon_source": "ddragon-tft-trait",
+          "count": 3,
+          "count_source": "opgg-comp",
+          "short_label": "3안무가",
+          "provisional": false
+        },
+        {
+          "name": "경호대",
+          "id": "DA_Bodyguard19",
+          "icon": "DA_Bodyguard19.png",
+          "icon_url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Bodyguard19.png",
+          "icon_source": "ddragon-tft-trait",
+          "count": 2,
+          "count_source": "opgg-comp",
+          "short_label": "2경호대",
+          "provisional": false
+        },
+        {
+          "name": "학살자",
+          "id": "DA_Mosher19",
+          "icon": "DA_Mosher19.png",
+          "icon_url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Mosher19.png",
+          "icon_source": "ddragon-tft-trait",
+          "count": 2,
+          "count_source": "opgg-comp",
+          "short_label": "2학살자",
+          "provisional": false
+        },
+        {
+          "name": "매니저",
+          "id": "DA_Manager19",
+          "icon": "DA_Manager19.png",
+          "icon_url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Manager19.png",
+          "icon_source": "ddragon-tft-trait",
+          "count": 2,
+          "count_source": "opgg-comp",
+          "short_label": "2매니저",
+          "provisional": false
+        }
+      ]
     },
     {
       "id": "vayne",
@@ -3690,7 +4199,64 @@
         "verification": "OP.GG 구성원은 트위스티드 페이트 포함 9인, 로컬 8인과 대체로 일치. 코어 템·증강·운영은 로컬 기존값 유지. 배치 pos는 로컬 기존값으로 출처 미확인 추정(posEstimated=true).",
         "checked": "2026-12-26",
         "flexUnits": []
-      }
+      },
+      "traits_meta": [
+        {
+          "name": "전쟁기계",
+          "id": "DA_Juggernaut19",
+          "icon": "DA_Juggernaut19.png",
+          "icon_url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Juggernaut19.png",
+          "icon_source": "ddragon-tft-trait",
+          "count": 4,
+          "count_source": "opgg-comp",
+          "short_label": "4전쟁기계",
+          "provisional": false
+        },
+        {
+          "name": "펜타킬",
+          "id": "DA_Pentakill19",
+          "icon": "DA_Pentakill19.png",
+          "icon_url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Pentakill19.png",
+          "icon_source": "ddragon-tft-trait",
+          "count": 3,
+          "count_source": "opgg-comp",
+          "short_label": "3펜타킬",
+          "provisional": false
+        },
+        {
+          "name": "락",
+          "id": "DA_DemonVision19",
+          "icon": "DA_DemonVision19.png",
+          "icon_url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_DemonVision19.png",
+          "icon_source": "ddragon-tft-trait",
+          "count": 3,
+          "count_source": "opgg-comp",
+          "short_label": "3락",
+          "provisional": false
+        },
+        {
+          "name": "비치 팝",
+          "id": "DA_OceanSong19",
+          "icon": "DA_OceanSong19.png",
+          "icon_url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_OceanSong19.png",
+          "icon_source": "ddragon-tft-trait",
+          "count": 3,
+          "count_source": "opgg-comp",
+          "short_label": "3비치 팝",
+          "provisional": false
+        },
+        {
+          "name": "재주꾼",
+          "id": "DA_Trickshot19",
+          "icon": "DA_Trickshot19.png",
+          "icon_url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Trickshot19.png",
+          "icon_source": "ddragon-tft-trait",
+          "count": 3,
+          "count_source": "opgg-comp",
+          "short_label": "3재주꾼",
+          "provisional": false
+        }
+      ]
     }
   ],
   "augments": [
@@ -3886,7 +4452,245 @@
     }
   ],
   "portraitsNote": "TFT 전용 유닛(스미치·알룬·코부코)은 Data Dragon tft-champion 아이콘을 쓰고, 공식 아이콘이 없는 유닛만 글자 배지로 표시합니다. 아이템은 공식 Data Dragon 아이콘을 사용합니다.",
-  "guideNote": "덱 가이드: 19.2 메타 집계와 공개 가이드 사실 데이터 기준, 설명은 자체 작성. 배치 중 추정 칸은 표기."
+  "guideNote": "덱 가이드: 19.2 메타 집계와 공개 가이드 사실 데이터 기준, 설명은 자체 작성. 배치 중 추정 칸은 표기.",
+  "traits_meta": {
+    "전쟁기계": {
+      "name": "전쟁기계",
+      "id": "DA_Juggernaut19",
+      "icon": "DA_Juggernaut19.png",
+      "icon_url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Juggernaut19.png",
+      "icon_source": "ddragon-tft-trait",
+      "decks": [
+        "ashe",
+        "qiyana",
+        "draven",
+        "malzahar",
+        "vayne"
+      ]
+    },
+    "비치 팝": {
+      "name": "비치 팝",
+      "id": "DA_OceanSong19",
+      "icon": "DA_OceanSong19.png",
+      "icon_url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_OceanSong19.png",
+      "icon_source": "ddragon-tft-trait",
+      "decks": [
+        "ashe",
+        "vayne"
+      ]
+    },
+    "안무가": {
+      "name": "안무가",
+      "id": "DA_Choreographer19",
+      "icon": "DA_Choreographer19.png",
+      "icon_url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Choreographer19.png",
+      "icon_source": "ddragon-tft-trait",
+      "decks": [
+        "ashe",
+        "viego",
+        "ahri"
+      ]
+    },
+    "신속타격대": {
+      "name": "신속타격대",
+      "id": "DA_Swiftstriker19",
+      "icon": "DA_Swiftstriker19.png",
+      "icon_url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Swiftstriker19.png",
+      "icon_source": "ddragon-tft-trait",
+      "decks": [
+        "ashe",
+        "kayle",
+        "morde"
+      ]
+    },
+    "비전 마법사": {
+      "name": "비전 마법사",
+      "id": "DA_Arcanist19",
+      "icon": "DA_Arcanist19.png",
+      "icon_url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Arcanist19.png",
+      "icon_source": "ddragon-tft-trait",
+      "decks": [
+        "ashe",
+        "kayle"
+      ]
+    },
+    "클래식": {
+      "name": "클래식",
+      "id": "DA_Virtuosos19",
+      "icon": "DA_Virtuosos19.png",
+      "icon_url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Virtuosos19.png",
+      "icon_source": "ddragon-tft-trait",
+      "decks": [
+        "jhin"
+      ]
+    },
+    "앙코르": {
+      "name": "앙코르",
+      "id": "DA_Encore19",
+      "icon": "DA_Encore19.png",
+      "icon_url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Encore19.png",
+      "icon_source": "ddragon-tft-trait",
+      "decks": [
+        "jhin"
+      ]
+    },
+    "재즈": {
+      "name": "재즈",
+      "id": "DA_Jazz19",
+      "icon": "DA_Jazz19.png",
+      "icon_url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Jazz19.png",
+      "icon_source": "ddragon-tft-trait",
+      "decks": [
+        "jhin",
+        "kayle"
+      ]
+    },
+    "경호대": {
+      "name": "경호대",
+      "id": "DA_Bodyguard19",
+      "icon": "DA_Bodyguard19.png",
+      "icon_url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Bodyguard19.png",
+      "icon_source": "ddragon-tft-trait",
+      "decks": [
+        "jhin",
+        "qiyana",
+        "jax",
+        "ahri"
+      ]
+    },
+    "프론트맨": {
+      "name": "프론트맨",
+      "id": "DA_Frontman19",
+      "icon": "DA_Frontman19.png",
+      "icon_url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Frontman19.png",
+      "icon_source": "ddragon-tft-trait",
+      "decks": [
+        "jhin",
+        "draven"
+      ]
+    },
+    "락": {
+      "name": "락",
+      "id": "DA_DemonVision19",
+      "icon": "DA_DemonVision19.png",
+      "icon_url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_DemonVision19.png",
+      "icon_source": "ddragon-tft-trait",
+      "decks": [
+        "kayle",
+        "morde",
+        "draven",
+        "vayne"
+      ]
+    },
+    "펜타킬": {
+      "name": "펜타킬",
+      "id": "DA_Pentakill19",
+      "icon": "DA_Pentakill19.png",
+      "icon_url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Pentakill19.png",
+      "icon_source": "ddragon-tft-trait",
+      "decks": [
+        "kayle",
+        "morde",
+        "vayne"
+      ]
+    },
+    "True Damage": {
+      "name": "True Damage",
+      "id": "DA_TrueDamage19",
+      "icon": "DA_TrueDamage19.png",
+      "icon_url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_TrueDamage19.png",
+      "icon_source": "ddragon-tft-trait",
+      "decks": [
+        "qiyana"
+      ]
+    },
+    "무법자": {
+      "name": "무법자",
+      "id": "DA_Renegade19",
+      "icon": "DA_Renegade19.png",
+      "icon_url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Renegade19.png",
+      "icon_source": "ddragon-tft-trait",
+      "decks": [
+        "qiyana"
+      ]
+    },
+    "일류 비트": {
+      "name": "일류 비트",
+      "id": "DA_Illbeats19",
+      "icon": "DA_Illbeats19.png",
+      "icon_url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Illbeats19.png",
+      "icon_source": "ddragon-tft-trait",
+      "decks": [
+        "qiyana",
+        "draven"
+      ]
+    },
+    "재주꾼": {
+      "name": "재주꾼",
+      "id": "DA_Trickshot19",
+      "icon": "DA_Trickshot19.png",
+      "icon_url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Trickshot19.png",
+      "icon_source": "ddragon-tft-trait",
+      "decks": [
+        "draven",
+        "vayne"
+      ]
+    },
+    "EDM": {
+      "name": "EDM",
+      "id": "DA_EDM19",
+      "icon": "DA_EDM19.png",
+      "icon_url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_EDM19.png",
+      "icon_source": "ddragon-tft-trait",
+      "decks": [
+        "jax"
+      ]
+    },
+    "HEARTSTEEL": {
+      "name": "HEARTSTEEL",
+      "id": "DA_Heartsteel19",
+      "icon": "DA_Heartsteel19.png",
+      "icon_url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Heartsteel19.png",
+      "icon_source": "ddragon-tft-trait",
+      "decks": [
+        "jax",
+        "viego",
+        "malzahar",
+        "ahri"
+      ]
+    },
+    "학살자": {
+      "name": "학살자",
+      "id": "DA_Mosher19",
+      "icon": "DA_Mosher19.png",
+      "icon_url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Mosher19.png",
+      "icon_source": "ddragon-tft-trait",
+      "decks": [
+        "viego",
+        "ahri"
+      ]
+    },
+    "신동": {
+      "name": "신동",
+      "id": "DA_Prodigy19",
+      "icon": "DA_Prodigy19.png",
+      "icon_url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Prodigy19.png",
+      "icon_source": "ddragon-tft-trait",
+      "decks": [
+        "malzahar"
+      ]
+    },
+    "매니저": {
+      "name": "매니저",
+      "id": "DA_Manager19",
+      "icon": "DA_Manager19.png",
+      "icon_url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Manager19.png",
+      "icon_source": "ddragon-tft-trait",
+      "decks": [
+        "ahri"
+      ]
+    }
+  }
 }</script>
 <script>
 (function () {
@@ -4230,6 +5034,19 @@
     focusChip('#deck-rows .dk-expand[data-expand="' + id + '"]');
   }
   /* 아코디언: 기존 데이터(early·plan·lv·itemOrder·board)만 사용, 없는 항목은 섹션 자체를 숨김 */
+  /* 138-B: traits_meta(icon_url·count·short_label) → [아이콘+숫자/짧은라벨], 이미지 실패 시 텍스트만 남김 */
+  function traitChip(m) {
+    if (!m) return '';
+    var label = m.count != null ? '<b class="syn-n">' + esc(m.count) + '</b>' + esc(m.name)
+      : esc(m.short_label || m.name);
+    var img = m.icon_url ? '<img src="' + esc(m.icon_url) + '" alt="" aria-hidden="true" width="16" height="16" loading="lazy" decoding="async" onerror="this.remove()">' : '';
+    return '<i title="' + esc(m.short_label || m.name) + (m.provisional ? ' · 잠정' : '') + '">' + img + label + '</i>';
+  }
+  function traitChips(d, limit) {
+    var list = (d.traits_meta && d.traits_meta.length) ? d.traits_meta
+      : (d.traits || []).map(function (t) { return { name: t, short_label: t }; });
+    return (limit ? list.slice(0, limit) : list).map(traitChip).join('');
+  }
   function deckPanel(d) {
     var timeline = d.lv ? d.lv.split('·').map(function (t) { return t.trim(); }).filter(Boolean) : [];
     var left = '<div class="dp-sec"><h3>빌드업 · 레벨링</h3>'
@@ -4241,7 +5058,7 @@
       + '</div>'
       + (d.itemOrder ? '<div class="dp-sec"><h3>아이템 · 초밥 우선순위</h3><p>' + esc(d.itemOrder) + '</p></div>' : '')
       + (d.traits && d.traits.length ? '<div class="dp-sec"><h3>시너지</h3><span class="tchips">'
-          + d.traits.map(function (t) { return '<i>' + esc(t) + '</i>'; }).join('') + '</span></div>' : '');
+          + traitChips(d) + '</span></div>' : '');
     var right = '<div class="dp-sec"><h3>최종 배치 4×7</h3>' + deckBoard(d)
       + (d.boardTip ? '<p style="margin-top:6px">' + esc(d.boardTip) + '</p>' : '') + '</div>';
     return '<div class="deck-panel" id="deck-panel-' + d.id + '">'
@@ -4277,9 +5094,9 @@
           + (u.star === 3 ? '<span class="dk-star" aria-hidden="true">★3</span>' : '') + '</span>';
       }).join('') + (d.units.length > shown.length
         ? '<span class="dk-more" title="' + esc(d.units.slice(shown.length).map(function (u) { return u.n; }).join(', ')) + '">+' + (d.units.length - shown.length) + '</span>' : '');
-      var syn = '<span class="dk-syn" role="img" aria-label="시너지 ' + esc(d.traits.join(', ')) + '" title="' + esc(d.traits.join(' · ')) + '">'
-        + d.traits.slice(0, 4).map(function (t) { return '<i aria-hidden="true">' + esc(t.charAt(0)) + '</i>'; }).join('')
-        + (d.traits.length > 4 ? '<i class="dk-syn-more" aria-hidden="true">+' + (d.traits.length - 4) + '</i>' : '')
+      var syn = '<span class="dk-syn" role="img" aria-label="시너지 ' + esc((d.traits_meta || []).map(function (m) { return m.short_label; }).join(', ') || d.traits.join(', ')) + '" title="' + esc(d.traits.join(' · ')) + '">'
+        + traitChips(d, 3)
+        + (d.traits.length > 3 ? '<i class="dk-syn-more" aria-hidden="true">+' + (d.traits.length - 3) + '</i>' : '')
         + '</span>';
       /* 캐리 아이템 정확히 3슬롯 — 부족하면 빈 슬롯, 중복 장착도 슬롯 그대로 */
       var carryItems = deckKeyItems(d);
@@ -4773,7 +5590,7 @@
           '<div><b class="mono" style="font-size:11.5px">' + d.stats.games + '</b><span>표본</span></div>' +
         '</div>' +
         '<div class="m-sec"><p class="lbl">특성</p><span class="tchips" data-component="SynergyTags">' +
-          d.traits.map(function (t) { return '<i>' + esc(t) + '</i>'; }).join('') + '</span></div>' +
+          traitChips(d) + '</span></div>' +
         '<div class="m-sec"><p class="lbl">유닛 · 아이템 <span style="text-transform:none;font-weight:600">(아이템을 누르면 조합표로 이동)</span></p>' +
           '<div class="unit-rows">' + units + '</div></div>' +
         '<div class="m-sec"><p class="lbl">초반 빌드업</p><p class="m-lead">' + esc(d.early) + '</p></div>' +

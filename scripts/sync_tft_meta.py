@@ -8,13 +8,16 @@
        · data/ko_KR/tft-champion.json  → TFT 전용 유닛 포함 전 챔피언의 cost·tier·공식 아이콘
        · data/ko_KR/champion.json      → 일반 챔피언 초상화(img/champion/<id>.png) 존재 확인
        · data/ko_KR/tft-item.json      → 아이템 id↔한국어 이름 확인
+       · data/ko_KR/tft-trait.json     → 시너지(특성) 공식 id·한국어 이름·아이콘(133-A SSOT)
    - OP.GG TFT 추천 조합(공개 HTML)  https://op.gg/ko/tft/meta-trends/comps
        · 조합 45개: 평균 순위·픽률·승률(1등 확률)·순방률·게임 수·3성 표시·유닛
        · 페이지 머리: 분석한 소환사 보드 수·최근 업데이트·패치 라벨
 2) 정규화 → data/tft/meta.json (SSOT 스냅샷)
    patch_version / augment_patch / updated_at(KST) / sample_boards /
    decks[*].stats{avg_place, top4_rate, win_rate, pick_rate, games} /
-   decks[*].units[*]{cost, star, items, pos, icon}
+   decks[*].units[*]{cost, star, items, pos, icon} /
+   decks[*].traits_meta[]{name, id, icon, icon_url, icon_source, count, count_source, short_label, provisional} /
+   traits_meta{<시너지 이름>: {id, name, icon, icon_url, icon_source, decks}} (133-A)
 3) 허브 반영(--update-hub) → site/extra/tft/index.html 의 #tft-data 와 표시 확인일 갱신
 4) 검증(--check) → 오프라인 일관성 검사(스키마·4대 지표·좌표·아이콘 매핑·허브 일치)
 
@@ -165,10 +168,12 @@ def fetch_ddragon(version: str) -> dict:
     tft_champ = json.loads(fetch_text(f"{DD_BASE}/cdn/{version}/data/ko_KR/tft-champion.json"))
     champs = json.loads(fetch_text(f"{DD_BASE}/cdn/{version}/data/ko_KR/champion.json"))
     items = json.loads(fetch_text(f"{DD_BASE}/cdn/{version}/data/ko_KR/tft-item.json"))
-    return normalize_ddragon(version, tft_champ, champs, items)
+    traits = json.loads(fetch_text(f"{DD_BASE}/cdn/{version}/data/ko_KR/tft-trait.json"))
+    return normalize_ddragon(version, tft_champ, champs, items, traits)
 
 
-def normalize_ddragon(version: str, tft_champ: dict, champs: dict, items: dict) -> dict:
+def normalize_ddragon(version: str, tft_champ: dict, champs: dict, items: dict,
+                      traits: dict | None = None) -> dict:
     """Data Dragon 원문 → 캐시/정규화용 최소 구조."""
     tft_map: dict[str, dict] = {}
     duplicate_names: dict[str, list] = {}
@@ -184,12 +189,26 @@ def normalize_ddragon(version: str, tft_champ: dict, champs: dict, items: dict) 
         duplicate_names.setdefault(name, []).append(cid)
         tft_map.setdefault(name, entry)
     dups = {k: v for k, v in duplicate_names.items() if len(v) > 1}
+    # 시너지(특성) — Data Dragon tft-trait.json. 시너지 이름(한국어) 기준으로 공식 id·아이콘 파일명을 보관한다.
+    trait_map: dict[str, dict] = {}
+    trait_dups: dict[str, list] = {}
+    for tid, t in ((traits or {}).get("data") or {}).items():
+        name = t.get("name") or ""
+        entry = {
+            "id": tid,
+            "name": name,
+            "icon": (t.get("image") or {}).get("full") or (t.get("image") or {}).get("icon"),
+        }
+        trait_dups.setdefault(name, []).append(tid)
+        trait_map.setdefault(name, entry)
     return {
         "version": version,
         "tft_champions": tft_map,
         "tft_champion_duplicates": dups,
         "champion_ids": sorted((champs.get("data") or {}).keys()),
         "tft_items": {iid: (it.get("name") or "") for iid, it in (items.get("data") or {}).items()},
+        "tft_traits": trait_map,
+        "tft_trait_duplicates": {k: v for k, v in trait_dups.items() if len(v) > 1},
     }
 
 
@@ -393,6 +412,86 @@ def unit_icon_url(unit_name: str, champion_id: str, dd: dict) -> tuple[str | Non
     return None, "none"
 
 
+# --------------------------------------------------------------------------- #
+# 시너지(특성) SSOT — Data Dragon tft-trait.json (133-A)
+# --------------------------------------------------------------------------- #
+TRAIT_COUNT_RE = re.compile(r"^(\d+)\s+(.+)$")
+
+
+def trait_icon_url(trait_name: str, dd: dict) -> tuple[str | None, str]:
+    """(아이콘 URL, 근거). Data Dragon tft-trait.json 에 없는 시너지는 지어내지 않고 (None, 'none')."""
+    entry = (dd.get("tft_traits") or {}).get(trait_name)
+    if entry and entry.get("icon"):
+        return f"{DD_BASE}/cdn/{dd['version']}/img/tft-trait/{entry['icon']}", "ddragon-tft-trait"
+    return None, "none"
+
+
+def trait_counts_from_comp(comp: dict | None) -> dict[str, int]:
+    """OP.GG 조합 특성 표기('4 전쟁기계') → {'전쟁기계': 4}. 표기가 깨진 항목은 버린다."""
+    out: dict[str, int] = {}
+    for raw in (comp or {}).get("traits") or []:
+        s = html_lib.unescape(str(raw)).strip()
+        m = TRAIT_COUNT_RE.match(s)
+        if not m:
+            continue
+        name = m.group(2).strip()
+        if name and name not in out:
+            out[name] = int(m.group(1))
+    return out
+
+
+def build_traits_meta(deck_traits: list[str], comp: dict | None, confidence: str, dd: dict) -> list[dict]:
+    """덱 시너지 목록 → 아이콘·개수·짧은 라벨이 붙은 목록(deck.traits 와 같은 순서·길이).
+
+    - 개수는 매칭된 OP.GG 조합의 특성 표기에서만 가져온다. 조합에 없는 로컬 특성은 count=None,
+      short_label 은 시너지 이름 그대로(1글자 배지 대신 이름으로 식별).
+    - 아이콘은 Data Dragon tft-trait.json 공식 값만 쓴다. 없으면 icon_url=None + 텍스트 라벨 폴백.
+    - provisional: 신뢰도 low(잠정) 덱이면 True — 133-B 가 배지·툴팁에 그대로 쓸 수 있다.
+    """
+    counts = trait_counts_from_comp(comp) if comp is not None else {}
+    provisional = confidence == "low"
+    out: list[dict] = []
+    for name in deck_traits:
+        url, src = trait_icon_url(name, dd)
+        entry = (dd.get("tft_traits") or {}).get(name) or {}
+        count = counts.get(name)
+        out.append({
+            "name": name,
+            "id": entry.get("id"),
+            "icon": entry.get("icon"),
+            "icon_url": url,
+            "icon_source": src,
+            "count": count,
+            "count_source": "opgg-comp" if count is not None else "none",
+            "short_label": f"{count}{name}" if count is not None else name,
+            "provisional": provisional,
+        })
+    return out
+
+
+def build_trait_catalog(decks_out: list[dict], dd: dict) -> dict:
+    """허브 내 모든 덱이 쓰는 시너지 전체의 SSOT 표(이름 → 공식 id·아이콘·사용 덱)."""
+    catalog: dict[str, dict] = {}
+    for d in decks_out:
+        for t in d.get("traits") or []:
+            ent = catalog.get(t)
+            if ent is None:
+                entry = (dd.get("tft_traits") or {}).get(t) or {}
+                url, src = trait_icon_url(t, dd)
+                ent = {
+                    "name": t,
+                    "id": entry.get("id"),
+                    "icon": entry.get("icon"),
+                    "icon_url": url,
+                    "icon_source": src,
+                    "decks": [],
+                }
+                catalog[t] = ent
+            if d["id"] not in ent["decks"]:
+                ent["decks"].append(d["id"])
+    return catalog
+
+
 def build_snapshot(hub_data: dict, dd: dict, opgg: dict, now: datetime,
                    overrides: dict | None = None,
                    hub_checked_before: str | None = None) -> tuple[dict, list[str]]:
@@ -484,6 +583,9 @@ def build_snapshot(hub_data: dict, dd: dict, opgg: dict, now: datetime,
             "tempo": deck.get("tempo"),
             "carry": deck.get("carry"),
             "traits": list(deck.get("traits") or []),
+            "traits_meta": build_traits_meta(list(deck.get("traits") or []),
+                                             comp if conf in ("high", "medium", "low", "manual") else None,
+                                             conf, dd),
             "stats": stats,
             "stats_source": src,
             "guide_checked": meta_checked,
@@ -492,6 +594,7 @@ def build_snapshot(hub_data: dict, dd: dict, opgg: dict, now: datetime,
         boards_out.append(board_of(deck, units_out))
 
     drop = _diff_summary(hub_data, decks_out)
+    traits_meta = build_trait_catalog(decks_out, dd)
     meta = {
         "schema_version": SCHEMA_VERSION,
         "game": "tft",
@@ -511,6 +614,7 @@ def build_snapshot(hub_data: dict, dd: dict, opgg: dict, now: datetime,
             "champion_base": f"{DD_BASE}/cdn/{dd['version']}/img/champion/",
             "tft_champion_base": f"{DD_BASE}/cdn/{dd['version']}/img/tft-champion/",
             "tft_item_base": f"{DD_BASE}/cdn/{dd['version']}/img/tft-item/",
+            "tft_trait_base": f"{DD_BASE}/cdn/{dd['version']}/img/tft-trait/",
         },
         "tft_only_icons": {
             cid: {
@@ -528,6 +632,7 @@ def build_snapshot(hub_data: dict, dd: dict, opgg: dict, now: datetime,
             "games_sum": sum(c["games"] for c in comps),
         },
         "decks": decks_out,
+        "traits_meta": traits_meta,
         "sample_boards": boards_out,
         "audit": {
             "tier_rule": f"avg_place < {S_TIER_AVG_LIMIT:.2f} → S, 그 외 A",
@@ -536,12 +641,29 @@ def build_snapshot(hub_data: dict, dd: dict, opgg: dict, now: datetime,
                 "star_source='default-2star': OP.GG 는 3성만 표시 — 3성 미표시 유닛은 최종 보드 관례상 2성으로 기록",
                 "pos/pos_estimated: 기존 허브 배치(출처 미확인 칸은 pos_estimated=true) 보존",
                 "items: 허브 편집 목록(OP.GG 표시에는 상징 엠블럼이 섞여 있어 덮어쓰지 않음)",
+                "traits_meta.count: 매칭된 OP.GG 조합의 특성 표기('4 전쟁기계')에서 개수를 가져옴 — 조합에 표기가 없는 로컬 특성은 count=null, short_label 은 이름 폴백",
             ] + [
                 f"{d['id']}: OP.GG '{d['stats_source']['comp_name']}' 와 로스터 {d['stats_source']['match']['roster_overlap']} 일치(jaccard {d['stats_source']['match']['jaccard']}) — "
                 "신뢰도 low, OP.GG 수치를 잠정 적용. 로컬 보드는 별도 변형이며 사람 판단 필요"
                 for d in decks_out
                 if (d.get("stats_source") or {}).get("match", {}).get("confidence") == "low"
+            ] + [
+                f"{d['id']}: 시너지 '{t['name']}' 은 매칭된 OP.GG 조합에 표기가 없어 개수 미확인(count=null) — 짧은 라벨은 이름 그대로 사용"
+                for d in decks_out
+                for t in d.get("traits_meta") or []
+                if t.get("count") is None
+            ] + [
+                f"시너지 '{name}': Data Dragon tft-trait.json 에 없어 아이콘 없음(icon_url=null) — 텍스트 라벨 폴백"
+                for name, t in traits_meta.items()
+                if not t.get("icon_url")
             ],
+            "traits": {
+                "source": f"Data Dragon {dd['version']} tft-trait.json (ko_KR)",
+                "total": len(traits_meta),
+                "icon_urls": sum(1 for t in traits_meta.values() if t.get("icon_url")),
+                "unmatched": [name for name, t in traits_meta.items() if not t.get("icon_url")],
+                "count_source": "opgg-comp(매칭된 OP.GG 조합 특성 표기)",
+            },
         },
         "diff": drop,
     }
@@ -764,6 +886,73 @@ def validate(meta: dict, hub_data: dict, html_text: str, dd: dict | None, opgg: 
                 continue
             need(x.get("cost") == u["cost"], f"허브 {d['id']} '{u['name']}' cost {x.get('cost')} != {u['cost']}")
             need(x.get("star") == u["star"], f"허브 {d['id']} '{u['name']}' star {x.get('star')} != {u['star']}")
+
+    # 133-A) 시너지 SSOT — traits_meta(전역) ↔ decks[*].traits_meta ↔ Data Dragon tft-trait.json
+    traits_meta = meta.get("traits_meta")
+    need(isinstance(traits_meta, dict) and len(traits_meta) > 0, "traits_meta 누락")
+    traits_meta = traits_meta if isinstance(traits_meta, dict) else {}
+    dd_traits = (dd or {}).get("tft_traits") or None
+    trait_base = (meta.get("ddragon") or {}).get("tft_trait_base") or ""
+    need(bool(trait_base), "ddragon.tft_trait_base 누락")
+    used_traits: list[str] = []
+    comp_by_id = {c["id"]: c for c in (opgg or {}).get("comps") or []}
+    for d in decks:
+        tlist = d.get("traits") or []
+        tmeta = d.get("traits_meta")
+        need(isinstance(tmeta, list), f"{d['id']} traits_meta 누락")
+        if not isinstance(tmeta, list):
+            continue
+        need([t.get("name") for t in tmeta] == tlist, f"{d['id']} traits_meta 이름/순서가 traits 와 다름")
+        conf = ((d.get("stats_source") or {}).get("match") or {}).get("confidence")
+        comp = comp_by_id.get((d.get("stats_source") or {}).get("comp_id"))
+        comp_counts = trait_counts_from_comp(comp) if comp else {}
+        for t in tmeta:
+            name = t.get("name") or ""
+            if name not in used_traits:
+                used_traits.append(name)
+            short = str(t.get("short_label") or "")
+            need(len(short.replace(" ", "")) >= 2, f"{d['id']} 시너지 '{name}' short_label 이 1글자 이하: {short!r}")
+            need(bool(name) and name in short, f"{d['id']} 시너지 '{name}' short_label 에 시너지 이름이 없음: {short!r}")
+            cnt = t.get("count")
+            if cnt is None:
+                need(short == name, f"{d['id']} 시너지 '{name}' count=null 이면 short_label 은 이름이어야 함: {short!r}")
+                need(t.get("count_source") == "none", f"{d['id']} 시너지 '{name}' count_source {t.get('count_source')!r}")
+            else:
+                need(isinstance(cnt, int) and 1 <= cnt <= 12, f"{d['id']} 시너지 '{name}' count 범위 밖: {cnt!r}")
+                need(short == f"{cnt}{name}", f"{d['id']} 시너지 '{name}' short_label {short!r} != '{cnt}{name}'")
+                need(t.get("count_source") == "opgg-comp", f"{d['id']} 시너지 '{name}' count_source {t.get('count_source')!r}")
+                if comp is not None:
+                    need(comp_counts.get(name) == cnt, f"{d['id']} 시너지 '{name}' count {cnt} != OP.GG 조합 표기 {comp_counts.get(name)!r}")
+            need(t.get("provisional") == (conf == "low"), f"{d['id']} 시너지 '{name}' provisional 불일치")
+            if t.get("icon_url"):
+                need(str(t["icon_url"]).startswith(trait_base) and str(t["icon_url"]).endswith(".png"),
+                     f"{d['id']} 시너지 '{name}' icon_url 형식 오류: {t['icon_url']!r}")
+                cat = traits_meta.get(name) or {}
+                need(cat.get("icon_url") == t["icon_url"], f"traits_meta['{name}'].icon_url 이 덱 항목과 다름")
+            if dd is not None and dd_traits is not None:
+                if name in dd_traits:
+                    url, _src = trait_icon_url(name, dd)
+                    need(t.get("id") == dd_traits[name]["id"], f"{d['id']} 시너지 '{name}' id {t.get('id')!r} != {dd_traits[name]['id']!r}")
+                    need(t.get("icon_url") == url and t.get("icon_source") == "ddragon-tft-trait",
+                         f"{d['id']} 시너지 '{name}' 아이콘이 Data Dragon tft-trait 과 다름: {t.get('icon_url')!r}")
+                else:
+                    need(t.get("icon_url") is None and t.get("icon_source") == "none",
+                         f"{d['id']} 시너지 '{name}' 은 Data Dragon 에 없음 — icon_url=null 이어야 함")
+    need(set(traits_meta) == set(used_traits), "traits_meta 키 집합이 덱 시너지 전체와 다름")
+    for name, cat in traits_meta.items():
+        need(cat.get("name") == name, f"traits_meta['{name}'].name 불일치")
+        need(isinstance(cat.get("decks"), list) and bool(cat.get("decks")), f"traits_meta['{name}'].decks 비어 있음")
+        expect_decks = sorted({d["id"] for d in decks if name in (d.get("traits") or [])})
+        need(sorted(cat.get("decks") or []) == expect_decks, f"traits_meta['{name}'].decks 가 덱 사용 목록과 다름")
+        if dd is not None and dd_traits is not None:
+            if name in dd_traits:
+                url, _src = trait_icon_url(name, dd)
+                need(cat.get("id") == dd_traits[name]["id"] and cat.get("icon_url") == url,
+                     f"traits_meta['{name}'] 이 Data Dragon tft-trait 과 다름")
+            else:
+                need(cat.get("icon_url") is None and cat.get("icon_source") == "none",
+                     f"traits_meta['{name}'] 은 Data Dragon 에 없음 — icon_url=null 이어야 함")
+
     need((hub_data.get("patch") or {}).get("checked") == meta.get("meta_checked"),
          f"허브 patch.checked {hub_data.get('patch', {}).get('checked')} != meta_checked {meta.get('meta_checked')}")
     need(str(meta.get("meta_checked")) in html_text, "허브 HTML 에 확인일 표기 없음")
@@ -799,8 +988,8 @@ def _http_status(url: str, timeout: int = 20) -> int | str:
 
 
 def collect_icon_urls(meta: dict, hub_html: str) -> list[dict]:
-    """검사 대상: 유닛 아이콘(전 덱) · TFT 전용 아이콘 · 아이템 아이콘(허브 itemImages 44개).
-    시너지(특성)는 허브에서 텍스트 태그(tchips)만 쓰고 아이콘 URL 이 없다 — 검사 대상 0건."""
+    """검사 대상: 유닛 아이콘(전 덱) · TFT 전용 아이콘 · 아이템 아이콘(허브 itemImages 44개) ·
+    시너지 아이콘(meta.traits_meta — Data Dragon tft-trait, 133-A)."""
     out: dict[str, dict] = {}
     for d in meta["decks"]:
         for u in d["units"]:
@@ -818,6 +1007,14 @@ def collect_icon_urls(meta: dict, hub_html: str) -> list[dict]:
         url = base_item + iid + ".png"
         out.setdefault(url, {"url": url, "kind": "ddragon-tft-item", "used_by": []})
         out[url]["used_by"].append(name)
+    # 시너지(특성) — Data Dragon tft-trait 아이콘. icon_url 이 null 인 항목(미매핑)은 검사 대상에서 빠진다.
+    for name, info in (meta.get("traits_meta") or {}).items():
+        url = info.get("icon_url")
+        if not url:
+            continue
+        out.setdefault(url, {"url": url, "kind": "ddragon-tft-trait", "used_by": []})
+        if name not in out[url]["used_by"]:
+            out[url]["used_by"].append(name)
     return list(out.values())
 
 
@@ -844,6 +1041,18 @@ def cmd_audit_links(args) -> int:
                 ent = dd["tft_champions"].get(u["name"])
                 if not ent or not str(u.get("icon")).endswith("/tft-champion/" + ent["icon"]):
                     unit_mismatch.append(u["name"])
+    trait_mismatch = []
+    traits_meta = meta.get("traits_meta") or {}
+    for name, info in traits_meta.items():
+        ent = (dd.get("tft_traits") or {}).get(name)
+        if ent:
+            if info.get("id") != ent["id"] or not str(info.get("icon_url") or "").endswith("/img/tft-trait/" + ent["icon"]):
+                trait_mismatch.append(name)
+        elif info.get("icon_url"):
+            trait_mismatch.append(name)
+    trait_results = [r for r in results if r["kind"] == "ddragon-tft-trait"]
+    trait_broken = [r for r in trait_results if r["status"] != 200]
+    unmatched_traits = [n for n, i in traits_meta.items() if not i.get("icon_url")]
     audit = {
         "checked_at": iso(kst_now()),
         "total": len(results),
@@ -851,6 +1060,11 @@ def cmd_audit_links(args) -> int:
         "broken": len(broken),
         "item_name_mismatch": len(item_mismatch),
         "unit_icon_mismatch": len(unit_mismatch),
+        "trait_icon_mismatch": len(trait_mismatch),
+        "trait_total": len(trait_results),
+        "trait_ok": len(trait_results) - len(trait_broken),
+        "trait_broken": len(trait_broken),
+        "trait_unmatched": unmatched_traits,
         "results": results,
     }
     if args.write:
@@ -859,19 +1073,24 @@ def cmd_audit_links(args) -> int:
             "checked_at": audit["checked_at"], "total": audit["total"], "ok": audit["ok"],
             "broken": audit["broken"], "item_name_mismatch": audit["item_name_mismatch"],
             "unit_icon_mismatch": audit["unit_icon_mismatch"],
-            "synergy_icons": "없음 — 특성은 텍스트 태그(tchips)로만 표시",
+            "trait_icon_mismatch": audit["trait_icon_mismatch"],
+            "trait_icons": {"total": audit["trait_total"], "ok": audit["trait_ok"],
+                            "broken": audit["trait_broken"], "unmatched": unmatched_traits},
+            "synergy_icons": f"{audit['trait_ok']}/{audit['trait_total']}개 200 OK — Data Dragon tft-trait 아이콘 전수 실측",
             "link_audit_file": f"data/tft/sources/link_audit_{meta['meta_checked']}.json",
         }
         write_json(META_PATH, meta)
-    summary = {k: audit[k] for k in ("checked_at", "total", "ok", "broken", "item_name_mismatch", "unit_icon_mismatch")}
+    summary = {k: audit[k] for k in ("checked_at", "total", "ok", "broken", "item_name_mismatch", "unit_icon_mismatch",
+                                     "trait_icon_mismatch", "trait_total", "trait_ok", "trait_broken", "trait_unmatched")}
     if args.json:
         print(json.dumps({**summary, "broken_urls": [r["url"] for r in broken]}, ensure_ascii=False))
     else:
         print(f"[audit-links] {summary['total']}개 URL · 200 OK {summary['ok']} · 깨짐 {summary['broken']} · "
-              f"아이템 이름 불일치 {summary['item_name_mismatch']} · 유닛 아이콘 불일치 {summary['unit_icon_mismatch']}")
+              f"아이템 이름 불일치 {summary['item_name_mismatch']} · 유닛 아이콘 불일치 {summary['unit_icon_mismatch']} · "
+              f"시너지 아이콘 {summary['trait_ok']}/{summary['trait_total']} · 시너지 매핑 불일치 {summary['trait_icon_mismatch']}")
         for r in broken:
             print(f"  ✗ {r['status']} {r['url']}")
-    return 0 if not broken and not item_mismatch and not unit_mismatch else 5
+    return 0 if not broken and not item_mismatch and not unit_mismatch and not trait_mismatch else 5
 
 
 # --------------------------------------------------------------------------- #
