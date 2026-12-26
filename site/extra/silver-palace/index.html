@@ -3055,7 +3055,7 @@ function sealHtml(c, cls, forcePortrait) {
   const uri = !forcePortrait && (window.SILVER_ICONS || {})[c.id];
   const inner = uri
     ? '<img class="sp-icon-img" src="' + uri + '" alt="" width="160" height="160" loading="lazy" decoding="async"' +
-      ' onerror="this.parentNode.outerHTML=window.__spSealFallback(\'' + escAttr(c.id) + '\',\'' + escAttr(cls || "") + '\')">'
+      ' onerror="if(this.parentNode&&window.__spSealFallback){this.parentNode.outerHTML=window.__spSealFallback(\'' + escAttr(c.id) + '\',\'' + escAttr(cls || "") + '\');}">'
     : sealPortrait(c);
   return '<span class="sp-seal' + (cls ? " " + cls : "") + '" style="--attr-color:' + a.color + '">' + inner + "</span>";
 }
@@ -3095,7 +3095,7 @@ function upgradeSeals(root) {
         el.setAttribute("data-sp-char", c.id);
         const cls = Array.from(el.classList).filter(k => k !== "sp-seal").join(" ");
         el.innerHTML = '<img class="sp-icon-img" src="' + uri + '" alt="" width="160" height="160" loading="lazy" decoding="async"' +
-          ' onerror="this.parentNode.outerHTML=window.__spSealFallback(\'' + c.id + '\',\'' + cls + '\')">';
+          ' onerror="if(this.parentNode&&window.__spSealFallback){this.parentNode.outerHTML=window.__spSealFallback(\'' + escAttr(c.id) + '\',\'' + escAttr(cls) + '\');}">';
       } else {
         el.innerHTML = NXS.portrait({ name: name, color: color, emblem: key, cls: size });
       }

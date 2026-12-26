@@ -849,6 +849,12 @@
 .of-seg-row>*{flex:0 0 auto}
 .my-dday,.gtag,.ttag,.my-tag,.my-adv-tag{white-space:nowrap;word-break:keep-all;flex-shrink:0}
 .my-codes-helper{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  /* CLS prevention: reserve favorite/scope/today card heights before JS hydration */
+  #of-scope { min-height: 50px; }
+  .of-card.of-today { min-height: 215px; }
+  @media (max-width: 720px) {
+    .of-card.of-today { min-height: 300px; }
+  }
 </style>
 </head>
 <body>

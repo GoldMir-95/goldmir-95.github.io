@@ -2342,7 +2342,7 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
     return '<span class="nxs nxs--' + size + (round ? " nxs--round" : "") + ' wu-icon" style="--el:' + el.color +
       '" role="img" aria-label="' + esc(c.ko) + ' 아이콘">' +
       '<img src="' + uri + '" alt="" width="96" height="96" loading="lazy" decoding="async"' +
-      ' onerror="this.parentNode.outerHTML=window.__wuIconFallback(\'' + c.id + '\',\'' + size + '\',' + (round ? 1 : 0) + ')">' +
+      ' onerror="if(this.parentNode&&window.__wuIconFallback){this.parentNode.outerHTML=window.__wuIconFallback(\'' + esc(c.id) + '\',\'' + esc(size) + '\',' + (round ? 1 : 0) + ');}">' +
       "</span>";
   }
   window.__wuIconFallback = function (id, size, round) {

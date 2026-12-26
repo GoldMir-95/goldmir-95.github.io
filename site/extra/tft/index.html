@@ -987,6 +987,12 @@
   .dk-syn .syn-n,.tchips .syn-n{font-variant-numeric:tabular-nums;font-weight:900}
   .dk-syn{flex-wrap:wrap}
   .dk-syn i{width:auto;height:auto;min-height:20px;padding:2px 8px;border-radius:999px;white-space:nowrap}
+  /* CLS prevention: reserve deck table & controlbar height before JS hydration */
+  html[data-nxs-game="tft"] #deck-rows { min-height: 960px; contain: layout style; }
+  html[data-nxs-game="tft"] .tft-controlbar { min-height: 56px; }
+  @media (max-width: 720px) {
+    html[data-nxs-game="tft"] .tft-controlbar { min-height: 136px; }
+  }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
