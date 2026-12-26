@@ -216,7 +216,7 @@ python3 scripts/verify_full_release_gate.py --require-all --json-out reports/rel
 # ③ 156-A 포함 통합 회귀 (실측 결과는 §5)
 python3 tests/113a/test_113a_migration_map.py                # 기대: 142 passed · 0 failed · 0 skipped (신선 dist)
 python3 -m pytest tests/147a/ tests/149a_meta/ tests/150a/ tests/153a/ tests/155a/ tests/156a/ -q
-#   기대: 147a 26 · 149a_meta 52 · 150a/153a/155a 85 + 70 subtests · 156a 전부 PASS
+#   기대: 147a 26 · 149a_meta 52 · 150a/153a/155a 85 + 70 subtests · 156a 16 passed (전부 PASS)
 python3 -m pytest tests/154a/ -q          # ⚠ 2건 FAIL 잔존 — §6 참고 (PR #277 후속 갱신 필요)
 
 # ④ nextjs-app (Node 22 필요 · 게이트 7번과 동일)
@@ -250,6 +250,7 @@ cd nextjs-app && npm ci && npx tsc --noEmit && npm run build && cd ..
 | `tests/113a/test_113a_migration_map.py` (신선 dist) | ✅ **142 passed · 0 failed · 0 skipped** |
 | `pytest tests/147a/ tests/149a_meta/` | ✅ 78 passed (147a 26 · 149a_meta 52) |
 | `pytest tests/150a/ tests/153a/ tests/155a/` | ✅ 85 passed · 70 subtests |
+| `pytest tests/156a/` | ✅ 16 passed (런북 v2·K1:M1·3종 회귀 양상태) |
 | `pytest tests/154a/` | ⚠ **2 failed** — §6 |
 
 ### 4.1 113-A 환경 호환 기준선 (실측)

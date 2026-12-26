@@ -358,35 +358,39 @@ class UpdatedRegressionTestsBothStates(unittest.TestCase):
         self.assertIn("0 failed", proc.stdout)
 
     def test_113a_mock_integrated_stack_passes(self):
+        # 현재 트리가 source 단독이면 통합 스택 상태를 모사하고, 이미 통합 스택이면 그대로 검증한다.
+        already_integrated = (ROOT / "site" / "extra" / "ananta").is_dir()
         with tempfile.TemporaryDirectory() as tmp:
             dst = pathlib.Path(tmp) / "repo"
             shutil.copytree(ROOT, dst, ignore=shutil.ignore_patterns(
-                ".git", "__pycache__", ".pytest_cache", "node_modules", "nextjs-app", ".next"))
-            # 통합 스택 실측 상태를 모사한다(§4.1 기준선: 14→15 허브 · 741→743 i18n · 85→87 localStorage ·
-            # fetch 1→2 · supabase 1→6 · missions 4→6키). 156-A 환경 호환 검사가 이 상태에서도 통과해야 한다.
-            (dst / "site" / "extra" / "ananta").mkdir(parents=True, exist_ok=True)
-            (dst / "site" / "extra" / "ananta" / "index.html").write_text("<!doctype html><html><body>ananta</body></html>",
-                                                                          encoding="utf-8")
-            i18n_p = dst / "data" / "i18n.json"
-            i18n = json.loads(i18n_p.read_text(encoding="utf-8"))
-            for k in ("hub.ananta.card", "hub.ananta.desc"):
-                i18n["strings"][k] = {"ko": "ANANTA", "en": "ANANTA", "zh-Hant": "無限大"}
-            i18n_p.write_text(json.dumps(i18n, ensure_ascii=False), encoding="utf-8")
-            mj_p = dst / "data" / "game-data" / "silver-palace" / "missions.json"
-            mj = json.loads(mj_p.read_text(encoding="utf-8"))
-            reordered = {"verified_at": mj["verified_at"], "checked_at": "2026-12-26",
-                         "sources": ["mock"], "status": mj["status"], "note": mj["note"], "rows": mj["rows"]}
-            mj_p.write_text(json.dumps(reordered, ensure_ascii=False), encoding="utf-8")
-            for rel in ("scripts/run_zero_result_curation_pipeline.py", "scripts/lfg_ops_maintenance.py",
-                        "scripts/verify_nextjs_migration_ready.py", "scripts/lfg_safety_and_cleanup.py",
-                        "scripts/ugc_moderation_guard.py"):
-                (dst / rel).write_text("# mock: supabase/postgres reference\n", encoding="utf-8")
-            js_p = dst / "site" / "static" / "js" / "nexa-132b.js"
-            js_p.write_text(js_p.read_text(encoding="utf-8") +
-                            "\n/* mock: \"nexa:home-banner-dismiss:v1\" */\n/* mock: fetch(\"x\") */\n", encoding="utf-8")
-            lol_p = dst / "site" / "extra" / "lol" / "index.html"
-            lol_p.write_text(lol_p.read_text(encoding="utf-8") +
-                             "\n<!-- mock: \"nexa:patch-banner:lol:\" -->\n", encoding="utf-8")
+                ".git", "__pycache__", ".pytest_cache", "node_modules", ".next"))
+            if not already_integrated:
+                # 통합 스택 실측 상태를 모사한다(§4.1 기준선: 14→15 허브 · 741→743 i18n · 85→87 localStorage ·
+                # fetch 1→2 · supabase 1→6 · missions 4→6키). 156-A 환경 호환 검사가 이 상태에서도 통과해야 한다.
+                (dst / "site" / "extra" / "ananta").mkdir(parents=True, exist_ok=True)
+                (dst / "site" / "extra" / "ananta" / "index.html").write_text(
+                    "<!doctype html><html><body>ananta</body></html>", encoding="utf-8")
+                i18n_p = dst / "data" / "i18n.json"
+                i18n = json.loads(i18n_p.read_text(encoding="utf-8"))
+                for k in ("hub.ananta.card", "hub.ananta.desc"):
+                    i18n["strings"][k] = {"ko": "ANANTA", "en": "ANANTA", "zh-Hant": "無限大"}
+                i18n_p.write_text(json.dumps(i18n, ensure_ascii=False), encoding="utf-8")
+                mj_p = dst / "data" / "game-data" / "silver-palace" / "missions.json"
+                mj = json.loads(mj_p.read_text(encoding="utf-8"))
+                reordered = {"verified_at": mj["verified_at"], "checked_at": "2026-12-26",
+                             "sources": ["mock"], "status": mj["status"], "note": mj["note"], "rows": mj["rows"]}
+                mj_p.write_text(json.dumps(reordered, ensure_ascii=False), encoding="utf-8")
+                for rel in ("scripts/run_zero_result_curation_pipeline.py", "scripts/lfg_ops_maintenance.py",
+                            "scripts/verify_nextjs_migration_ready.py", "scripts/lfg_safety_and_cleanup.py",
+                            "scripts/ugc_moderation_guard.py"):
+                    (dst / rel).write_text("# mock: supabase/postgres reference\n", encoding="utf-8")
+                js_p = dst / "site" / "static" / "js" / "nexa-132b.js"
+                js_p.write_text(js_p.read_text(encoding="utf-8") +
+                                "\n/* mock: \"nexa:home-banner-dismiss:v1\" */\n/* mock: fetch(\"x\") */\n",
+                                encoding="utf-8")
+                lol_p = dst / "site" / "extra" / "lol" / "index.html"
+                lol_p.write_text(lol_p.read_text(encoding="utf-8") +
+                                 "\n<!-- mock: \"nexa:patch-banner:lol:\" -->\n", encoding="utf-8")
             proc = subprocess.run([sys.executable, str(dst / "tests" / "113a" / "test_113a_migration_map.py")],
                                   cwd=str(dst), capture_output=True, text=True, timeout=180)
             self.assertEqual(proc.returncode, 0, proc.stdout[-2500:] + proc.stderr[-1000:])
