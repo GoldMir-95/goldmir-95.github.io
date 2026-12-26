@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "updated_at": "2026-12-26",
-  "notice": "128-A — LoL 증바람·TFT·아크 레이더스 패치 파이프라인 메타 레지스트리. 게임별 version(현재 패치)·checked_at(허브 데이터 기준일)·next_patch_at(다음 패치 예정일 KST, 공식 일정 미공개면 null)·source_url(현재 패치 공식 출처)·stale_after_days(허브 기준일 신선도 임계, 경과 일수)의 기준값이다. 허브 인라인 JSON·HTML 기준일·data/apps.json 과의 정합성은 scripts/patch_pipeline_check.py 가 검사한다. next_patch_at 은 공식 일정에서 확인된 날짜만 적고, 일정이 공개되지 않았으면 null + next_patch_note 로 둔다(추정 날짜 금지).",
+  "notice": "128-A — LoL 증바람·TFT·아크 레이더스·실버 팰리스 패치 파이프라인 메타 레지스트리 (140-A: 실버 팰리스 등재 — 허브 인라인 JSON 이 없어 data/game-data/silver-palace/meta.json 의 patch_version·checked_at 을 원본으로 읽는다). 게임별 version(현재 패치)·checked_at(허브 데이터 기준일)·next_patch_at(다음 패치 예정일 KST, 공식 일정 미공개면 null)·source_url(현재 패치 공식 출처)·stale_after_days(허브 기준일 신선도 임계, 경과 일수)의 기준값이다. 허브 인라인 JSON·HTML 기준일·data/apps.json 과의 정합성은 scripts/patch_pipeline_check.py 가 검사한다. next_patch_at 은 공식 일정에서 확인된 날짜만 적고, 일정이 공개되지 않았으면 null + next_patch_note 로 둔다(추정 날짜 금지).",
   "games": {
     "lol": {
       "label": "LoL 증바람",
@@ -9,7 +9,7 @@
       "data_block": "lol-data",
       "version": "26.24",
       "ddragon_version": "16.24.1",
-      "checked_at": "2026-12-15",
+      "checked_at": "2026-12-26",
       "next_patch_at": "2027-01-07",
       "next_patch": "27.1",
       "next_patch_note": "Riot 2027 패치 일정: 27.1 = 2027-01-06(PT) → KST 2027-01-07 적용 예상. 27.1 ARAM: Mayhem 업데이트는 예고만 있고 패치 노트는 미공개.",
@@ -38,6 +38,18 @@
       "next_patch": null,
       "next_patch_note": "공식 정기 패치 일정 미공개 — 공식 뉴스(arcraiders.com/news) 최신 Store Update 2.11.0(2026-12-22) 확인. 다음 패치 예정일은 공지 확인 전까지 null(추정 금지).",
       "source_url": "https://arcraiders.com/news/store-update-2-11-0",
+      "stale_after_days": 14
+    },
+    "silver-palace": {
+      "label": "실버 팰리스",
+      "hub": "site/extra/silver-palace/index.html",
+      "meta_source": "data/game-data/silver-palace/meta.json",
+      "version": "1.0",
+      "checked_at": "2026-12-15",
+      "next_patch_at": null,
+      "next_patch": null,
+      "next_patch_note": "공식 다음 패치 일정 미공개 — 공식 뉴스(silverpalace.elementagames.com/ko-kr/news) 확인 전까지 null(추정 금지).",
+      "source_url": "https://silverpalace.elementagames.com/ko-kr/news",
       "stale_after_days": 14
     }
   }

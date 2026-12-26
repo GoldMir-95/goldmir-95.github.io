@@ -98,8 +98,11 @@
       t.setAttribute("role", "status"); t.setAttribute("aria-live", "polite");
       document.body.appendChild(t);
     }
-    t.textContent = msg; t.classList.add("on");
-    clearTimeout(t._h); t._h = setTimeout(function () { t.classList.remove("on"); }, 2200);
+    /* 147-B: aria-live 영역이 비어 있는 상태에서 텍스트를 넣어야 낭독됨 */
+    t.textContent = ""; t.classList.add("on");
+    clearTimeout(t._h);
+    setTimeout(function () { t.textContent = msg; }, 30);
+    t._h = setTimeout(function () { t.classList.remove("on"); }, 2200);
   }
   function copyText(text, okMsg) {
     function done() { toast(okMsg || "복사됐어요"); }
@@ -113,6 +116,31 @@
       try { document.execCommand("copy") ? done() : fail(); } catch (e) { fail(); }
       ta.remove();
     }
+  }
+  /*147B-NORMALIZE-START*/
+  /* 147-B(B-2) 쿠폰 배너 정규화: 명시적 code 필드 최우선.
+     구형 폴백은 couponCode/redeemCode/serial 과 URL의 ?code= 만 — 제목·본문에서
+     코드를 추측하지 않음(오복사 방지). 코드가 없으면 code:"" 로 안전하게 반환. */
+  function normalizeBanner(raw) {
+    var b = (raw && typeof raw === "object") ? raw : {};
+    function clean(v) { return String(v == null ? "" : v).replace(/\s+/g, ""); }
+    var code = clean(b.code) || clean(b.couponCode) || clean(b.redeemCode) || clean(b.serial);
+    if (!code) {
+      var url = String(b.url || b.href || b.src || "");
+      var m = url.match(/[?&]code=([^&#]+)/i);
+      if (m) { try { code = clean(decodeURIComponent(m[1])); } catch (e) { code = clean(m[1]); } }
+    }
+    return {
+      code: code,
+      label: String(b.label || b.game || b.title || b.name || ""),
+      ends: String(b.expireDate || b.ends || b.expireAt || b.endDate || ""),
+      raw: b
+    };
+  }
+  /*147B-NORMALIZE-END*/
+  if (typeof window !== "undefined") {
+    window.NEXA147B = window.NEXA147B || {};
+    window.NEXA147B.normalizeBanner = normalizeBanner;
   }
   var game = document.documentElement.getAttribute("data-nxs-game") || "";
 
@@ -135,6 +163,12 @@
   }
 
   ready(function () {
+    /* 147-B: 복사 토스트 aria-live 영역을 클릭 전에 미리 둠 */
+    if (!document.querySelector(".nx138-toast")) {
+      var live = document.createElement("div"); live.className = "nx138-toast";
+      live.setAttribute("role", "status"); live.setAttribute("aria-live", "polite");
+      document.body.appendChild(live);
+    }
     /* ---- 138-B(3) 홈 오늘의 게이머 루틴 슬림 스트립 (1줄, 기존 4섹션 위) ---- */
     try {
       var home = document.querySelector(".nh-home");
@@ -143,7 +177,9 @@
         var coupons = [];
         if (window.NEXA_CODES && Array.isArray(window.NEXA_CODES.active)) {
           coupons = window.NEXA_CODES.active.filter(function (c) {
-            var end = c.expireDate || c.ends; if (!end) return false;
+            c._norm = normalizeBanner(c); /* 147-B: 명시 code 최우선 */
+            if (!c._norm.code) return false;
+            var end = c._norm.ends; if (!end) return false;
             var d = new Date(String(end).slice(0, 10) + "T00:00:00");
             var diff = Math.round((d - now) / 86400000);
             c._dday = diff;
@@ -157,9 +193,9 @@
           strip.className = "nx138-routine"; strip.setAttribute("data-component", "GamerRoutineStrip");
           strip.innerHTML = "<b>오늘의 루틴</b>"
             + coupons.map(function (c) {
-                return '<button type="button" class="nx138-chip nx138-coupon" data-code="' + esc(c.code)
-                  + '" aria-label="' + esc(c.label + " 쿠폰 " + c.code + " 복사") + '">'
-                  + esc(c.label) + " <code>" + esc(c.code) + "</code> <em>D-" + c._dday + "</em></button>";
+                return '<button type="button" class="nx138-chip nx138-coupon" data-code="' + esc(c._norm.code)
+                  + '" aria-label="' + esc((c._norm.label || c.label) + " 쿠폰 " + c._norm.code + " 복사") + '">'
+                  + esc(c._norm.label || c.label) + " <code>" + esc(c._norm.code) + "</code> <em>D-" + c._dday + "</em></button>";
               }).join("")
             + resume.map(function (r) {
                 return '<a class="nx138-chip" href="' + esc(r.url) + '">이어보기 · ' + esc(r.label) + "</a>";
@@ -502,8 +538,11 @@
       t.setAttribute("role", "status"); t.setAttribute("aria-live", "polite");
       document.body.appendChild(t);
     }
-    t.textContent = msg; t.classList.add("on");
-    clearTimeout(t._h); t._h = setTimeout(function () { t.classList.remove("on"); }, 2200);
+    /* 147-B: aria-live 영역이 비어 있는 상태에서 텍스트를 넣어야 낭독됨 */
+    t.textContent = ""; t.classList.add("on");
+    clearTimeout(t._h);
+    setTimeout(function () { t.textContent = msg; }, 30);
+    t._h = setTimeout(function () { t.classList.remove("on"); }, 2200);
   }
   function copyText(text, okMsg) {
     function done() { toast(okMsg || "복사됐어요"); }
@@ -1032,19 +1071,9 @@
         var td2 = document.getElementById("tft-data");
         if (td2) version = (JSON.parse(td2.textContent).patch || {}).currentVersion || "";
       }
-      if (version && !document.querySelector(".nx144-patch-banner")) {
+      if (version) {
         var dismissKey = "nexa:patch-banner:" + game + ":" + version + ":v1";
-        if (!lsGet(dismissKey, false)) {
-          var banner = document.createElement("div");
-          banner.className = "nx144-patch-banner";
-          banner.setAttribute("data-component", "PatchBanner");
-          banner.innerHTML = "<b>패치 " + esc(version) + " 기준</b>"
-            + '<button type="button" class="nx138-chip nx144-banner-fold" aria-expanded="false">자세히</button>'
-            + '<button type="button" class="nx138-chip nx144-banner-close" aria-label="패치 배너 닫기">닫기</button>'
-            + '<p class="nx144-banner-body" hidden>이 허브 데이터는 패치 ' + esc(version)
-            + " 기준으로 확인됐어요. 핫픽스로 수치가 바뀌면 데이터 기준일이 함께 갱신돼요.</p>";
-          var main = document.querySelector("main") || document.body;
-          main.insertBefore(banner, main.firstChild);
+        function bindPatchBanner(banner) {
           banner.querySelector(".nx144-banner-fold").addEventListener("click", function () {
             var bodyEl = banner.querySelector(".nx144-banner-body");
             bodyEl.hidden = !bodyEl.hidden;
@@ -1055,7 +1084,164 @@
             lsSet(dismissKey, true); banner.remove();
           });
         }
+        var existing = document.querySelector(".nx144-patch-banner");
+        if (existing) {
+          /* 140-D W-1: lol 허브는 첫 페인트 전에 페이지 인라인 스크립트가 배너를 미리 그려 둔다 —
+             여기서는 버전 문구를 채우고 접기·닫기 동작만 연결한다(중복 삽입·레이아웃 밀림 없음). */
+          var verEls = existing.querySelectorAll(".nx144-pb-ver");
+          for (var vi = 0; vi < verEls.length; vi++) verEls[vi].textContent = version;
+          if (lsGet(dismissKey, false)) existing.remove();
+          else bindPatchBanner(existing);
+        } else if (!lsGet(dismissKey, false)) {
+          var banner = document.createElement("div");
+          banner.className = "nx144-patch-banner";
+          banner.setAttribute("data-component", "PatchBanner");
+          banner.innerHTML = "<b>패치 " + esc(version) + " 기준</b>"
+            + '<button type="button" class="nx138-chip nx144-banner-fold" aria-expanded="false">자세히</button>'
+            + '<button type="button" class="nx138-chip nx144-banner-close" aria-label="패치 배너 닫기">닫기</button>'
+            + '<p class="nx144-banner-body" hidden>이 허브 데이터는 패치 ' + esc(version)
+            + " 기준으로 확인됐어요. 핫픽스로 수치가 바뀌면 데이터 기준일이 함께 갱신돼요.</p>";
+          var main = document.querySelector("main") || document.body;
+          main.insertBefore(banner, main.firstChild);
+          bindPatchBanner(banner);
+        }
       }
+    } catch (e) {}
+  });
+})();
+
+/* ===== 140-B 동결 결함: 홈 배너 실배선 (home-alerts-banner.json, 방어적) =====
+   빌드 산출물 기준 상대경로 ../data/generated/home-alerts-banner.json 을 읽는다.
+   140-A 빌드 연동이 다른 경로를 쓰면 <meta name="home-alerts-banner" content="..."> 로 덮을 수 있다.
+   파일 없음/로드 실패/빈 배열이면 조용히 숨기고 레이아웃을 만들지 않는다. */
+(function () {
+  "use strict";
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+  function lsGet(k, fb) {
+    try { var v = JSON.parse(window.localStorage.getItem(k) || "null"); return v == null ? fb : v; }
+    catch (e) { return fb; }
+  }
+  function lsSet(k, v) { try { window.localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function toast(msg) {
+    var t = document.querySelector(".nx138-toast");
+    if (!t) {
+      t = document.createElement("div"); t.className = "nx138-toast";
+      t.setAttribute("role", "status"); t.setAttribute("aria-live", "polite");
+      document.body.appendChild(t);
+    }
+    t.textContent = msg; t.classList.add("on");
+    clearTimeout(t._h); t._h = setTimeout(function () { t.classList.remove("on"); }, 2200);
+  }
+  function copyText(text, okMsg) {
+    function done() { toast(okMsg || "복사됐어요"); }
+    function fail() { toast("복사에 실패했어요"); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, fail);
+    } else {
+      var ta = document.createElement("textarea"); ta.value = text;
+      ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy") ? done() : fail(); } catch (e) { fail(); }
+      ta.remove();
+    }
+  }
+  /* 스키마 방어: 필드명이 달라도 핵심만 뽑고, 없으면 버린다 (추측 수치 없음) */
+  function normalizeBanner(b, i) {
+    if (!b || typeof b !== "object") return null;
+    var code = b.code || b.coupon || b.coupon_code || b.couponCode || "";
+    var title = b.title || b.label || b.text || b.message || b.name || "";
+    var game = b.game || b.game_label || b.gameLabel || "";
+    if (!title && !code) return null;
+    var url = b.url || b.href || b.link || "";
+    if (url && !/^(\/|https:\/\/)/.test(String(url))) url = "";
+    return {
+      id: String(b.id || b.key || code || title || i),
+      title: String(title || code),
+      game: String(game || ""),
+      code: String(code || ""),
+      url: String(url || ""),
+      serviceDate: String(b.service_date || b.serviceDate || b.date || ""),
+      dday: (b.dday != null ? b.dday : (b.d_day != null ? b.d_day : null))
+    };
+  }
+  function bannerVisible(banner, dismissed, nowMs) {
+    var d = dismissed && dismissed[banner.id];
+    if (!d) return true;
+    if (banner.serviceDate && d.serviceDate === banner.serviceDate) return false;
+    return !(d.t && nowMs - d.t < 24 * 60 * 60 * 1000);
+  }
+  window.__NX140B__ = { normalizeBanner: normalizeBanner, bannerVisible: bannerVisible,
+    bannerPath: "../data/generated/home-alerts-banner.json" };
+
+  function ready(fn) {
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fn);
+    else fn();
+  }
+  ready(function () {
+    try {
+      var home = document.querySelector(".nh-home");
+      if (!home || typeof window.fetch !== "function") return;
+      var meta = document.querySelector('meta[name="home-alerts-banner"]');
+      var path = (meta && meta.getAttribute("content")) || window.__NX140B__.bannerPath;
+      window.fetch(path, { credentials: "same-origin" }).then(function (r) {
+        if (!r.ok) return null;
+        return r.json().catch(function () { return null; });
+      }).then(function (data) {
+        var list = data && Array.isArray(data.banners) ? data.banners
+          : (Array.isArray(data) ? data : []);
+        var dismissed = lsGet("nexa:home-banner-dismiss:v1", {});
+        var banners = list.map(normalizeBanner).filter(function (b) {
+          return b && bannerVisible(b, dismissed, Date.now());
+        }).slice(0, 3);
+        if (!banners.length) return;
+        var strip = document.querySelector(".nx138-routine");
+        if (!strip) {
+          strip = document.createElement("div");
+          strip.className = "nx138-routine"; strip.setAttribute("data-component", "GamerRoutineStrip");
+          strip.innerHTML = "<b>오늘의 루틴</b>";
+          var jump = home.querySelector(".nh-jump");
+          if (jump && jump.nextSibling) home.insertBefore(strip, jump.nextSibling);
+          else home.insertBefore(strip, home.firstChild);
+        }
+        banners.forEach(function (b) {
+          var wrap = document.createElement("span");
+          wrap.className = "nx140-banner"; wrap.setAttribute("data-component", "HomeAlertBanner");
+          var label = (b.game ? b.game + " · " : "") + b.title
+            + (b.dday != null && b.dday !== "" ? " D-" + b.dday : "");
+          var main;
+          if (b.code) {
+            main = document.createElement("button");
+            main.type = "button"; main.className = "nx138-chip nx140-banner-main";
+            main.setAttribute("aria-label", label + " 쿠폰 " + b.code + " 복사");
+            main.innerHTML = esc(label) + " <code>" + esc(b.code) + "</code>";
+            main.addEventListener("click", function () {
+              copyText(b.code, "쿠폰 코드 복사됐어요");
+            });
+          } else if (b.url) {
+            main = document.createElement("a");
+            main.className = "nx138-chip nx140-banner-main"; main.href = b.url;
+            main.textContent = label;
+          } else {
+            main = document.createElement("span");
+            main.className = "nx138-chip nx140-banner-main"; main.textContent = label;
+          }
+          var close = document.createElement("button");
+          close.type = "button"; close.className = "nx140-banner-close";
+          close.setAttribute("aria-label", label + " 배너 닫기");
+          close.textContent = "×";
+          close.addEventListener("click", function () {
+            var d = lsGet("nexa:home-banner-dismiss:v1", {});
+            d[b.id] = { t: Date.now(), serviceDate: b.serviceDate };
+            lsSet("nexa:home-banner-dismiss:v1", d);
+            wrap.remove();
+          });
+          wrap.appendChild(main); wrap.appendChild(close);
+          strip.appendChild(wrap);
+        });
+      }).catch(function () { /* 없음/실패: 조용히 숨김 */ });
     } catch (e) {}
   });
 })();

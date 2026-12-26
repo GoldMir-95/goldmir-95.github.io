@@ -2031,6 +2031,10 @@ def main() -> int:
         else:
             check_html_shell(extra, require_meta=extra.name == "404.html")
     for game in site.games:
+        if game.slug in builder.EXTRA_APPS:
+            # 147-A: 이중 허브(예: ANANTA)의 /{slug}/ 는 짧은 주소가 아니라 독립 허브 본편이다 —
+            # 계약은 check_extra_apps 가 본다.
+            continue
         shortcut = DIST / game.slug / "index.html"
         if not shortcut.exists():
             errors.append(f"/{game.slug}/ 바로가기 페이지 없음")
@@ -2065,6 +2069,7 @@ def main() -> int:
     check_brand_and_locale(site)
     check_data(site)
     check_game_data(site)
+    check_generated_data()
     check_build_i18n_keys()
 
     print(f"[check] 콘텐츠 페이지 {len(pages)}개 · HTML {len(list(DIST.rglob('*.html')))}개 · "
@@ -2074,6 +2079,23 @@ def main() -> int:
     for error in errors:
         print(f"  오류: {error}", file=sys.stderr)
     return 0 if not errors and not warnings else 1
+
+
+def check_generated_data() -> None:
+    """140-A: 홈 알림 배너 생성 데이터가 dist/data/generated/ 로 노출되고 소비 가능한 모양인지 점검."""
+    path = DIST / "data" / "generated" / "home-alerts-banner.json"
+    if not path.exists():
+        errors.append("홈 알림 배너 산출물 없음: dist/data/generated/home-alerts-banner.json (140-A)")
+        return
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        errors.append(f"dist/data/generated/home-alerts-banner.json 파싱 오류: {exc} (140-A)")
+        return
+    if not isinstance(payload, dict) or payload.get("kind") != "nexa-home-alerts-banner":
+        errors.append("dist/data/generated/home-alerts-banner.json kind 가 nexa-home-alerts-banner 가 아님 (140-A)")
+    elif not isinstance(payload.get("banners"), list):
+        errors.append("dist/data/generated/home-alerts-banner.json banners 배열 없음 (140-A)")
 
 
 def check_build_i18n_keys() -> None:

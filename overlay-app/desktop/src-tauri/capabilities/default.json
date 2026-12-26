@@ -1,0 +1,15 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "NEXA Overlay 기본 권한 — 창 표시/숨김·클릭 통과·전역 단축키만 허용(파일·셸·네트워크 플러그인 없음)",
+  "windows": ["overlay"],
+  "permissions": [
+    "core:default",
+    "core:window:allow-show",
+    "core:window:allow-hide",
+    "core:window:allow-is-visible",
+    "core:window:allow-set-ignore-cursor-events",
+    "core:window:allow-start-dragging",
+    "global-shortcut:default"
+  ]
+}
