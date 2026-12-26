@@ -90,7 +90,7 @@ def test_four_hub_schema_and_counts():
 
     # LoL 증바람 — 10초 증강 3택 비교기 데이터(증강 83) + 챔피언 24 + 밸런스 보정 12
     assert len(lol["augments"]) == 83 and len(lol["champs"]) == 24
-    assert lol["dataChecked"]["patch"] == "26.24" and lol["dataChecked"]["date"] == "2026-12-15"
+    assert lol["dataChecked"]["patch"] == "26.24" and lol["dataChecked"]["date"] == "2026-12-26"  # 140-A 동기화
     assert lol["version"] == "16.24.1" and lol["version"] in lol["cdn"]
     assert sum(1 for a in lol["augments"] if a["active"]) == 83
     assert sum(1 for c in lol["champs"] if c.get("nerf")) == 12
@@ -145,9 +145,9 @@ def test_real_audit_as_of_2026_12_26():
     # 게임별 기준일·경과
     ages = {slug: rep["games"][slug]["basis_age_days"] for slug in fga.HUBS}
     dates = {slug: rep["games"][slug]["basis_date"] for slug in fga.HUBS}
-    assert dates == {"lol": "2026-12-15", "tft": "2026-12-26",
+    assert dates == {"lol": "2026-12-26", "tft": "2026-12-26",
                      "pokemon": "2026-12-15", "arc-raiders": "2026-12-22"}
-    assert ages == {"lol": 11, "tft": 0, "pokemon": 11, "arc-raiders": 4}
+    assert ages == {"lol": 0, "tft": 0, "pokemon": 11, "arc-raiders": 4}
 
     # 130-B: TFT augFit을 현재 덱·증강 목록만 참조하도록 정리해 교차 참조 누락 F3 0건
     warns = [f for f in rep["findings"] if f["level"] == "warn"]
