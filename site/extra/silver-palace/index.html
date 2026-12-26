@@ -1419,6 +1419,12 @@ section[data-sub="coupon"] [data-100b-sec]:not([data-100b-sec~="coupon"]){displa
 .filters,.chip-row,.db-filter-row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
 .filters::-webkit-scrollbar,.chip-row::-webkit-scrollbar,.db-filter-row::-webkit-scrollbar{display:none}
 .filters>*{flex:none}
+
+  /* 128-B 3초 스캔: 임무 검색 고정·터치·입력 확대 방지 */
+  #tab-search .search-card{position:sticky;top:8px;z-index:5}
+  #tab-search .search-input{min-height:48px;font-size:16px}
+  #tab-search .chip,#tab-search .search-submit,#tab-search .search-clear{min-height:44px;min-width:44px}
+  @media (max-width:768px){#tab-search .search-hint{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}}
 </style>
 </head>
 <body>
