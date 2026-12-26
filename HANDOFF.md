@@ -1,5 +1,13 @@
 # HANDOFF.md — 다음 AI가 30초 안에 이어받는 문서
 
+## 2026-12-26 · LoL 솔로 랭크 전면 개편 (Draft PR · 병합·배포 없음)
+
+- 솔로 탭 재구축(`site/static/js/lol-solo.js`·`css/lol-solo.css`): 전체 챔피언 173명 포지션 탭(전체/탑/정글/미드/원딜/서폿)·검색·정렬(추천/승률/픽률/밴률/이름) 고밀도 표, 행 클릭 인라인 상세(포지션 픽 비율 바·추천 룬 페이지·핵심 룬 설명·같은 패스 대안·카운터·팁·스킬 순서). 솔로 상세에 증바람 빌드·증강 미포함(완전 분리).
+- 자동 갱신: 페이지가 Data Dragon 최신 버전·챔피언·룬 + 공개 포지션 픽 비율을 런타임 조회(6시간 캐시, 실패 시 내장 폴백). `scripts/sync_lol_meta.py` 스냅샷(`data/lol/solo-snapshot.json`, 16.24.1·173명) 병행.
+- 수치 원칙: 승률·픽률·밴률은 실측 집계 있는 탑 TOP10만, 나머지는 빈칸. 추천 등급·룬은 NEXA 편집 추천 명시. 경쟁 브랜드 전면 표기 없음(작은 출처 링크만).
+- 챔피언 상세 모달 겹침 제거: 스플래시 위 제목 겹침 → 제목을 이미지 아래로 분리, 텍스트 overflow-wrap, KPI auto-fit.
+- 검증: build/check 오류0·경고0, JS 전체, verify_images 0·0, tests/lol_solo 통과. 실브라우저·CI 미검증.
+
 ## 2026-12-26 · 최신 통합 Draft (18 PR + 147~152-B · 병합·배포 안 함)
 
 기준 `source` `7fa6f398`, 브랜치 `integ/latest-257-276-147-152b`. 포함 #257·#258·#260·#261·#262·#264·#265·#266·#267·#268·#269·#270·#271·#272·#273·#274·#275·#276 + 로컬 147~152-B 6커밋 cherry-pick. #266 TS 2건(missions og-meta 경로·KeyboardEvent)과 prototypes 밖 import를 이관으로 해소해 `tsc` 0·`next build` 성공, 정적 build/check·JS·verify_images 통과. ANANTA는 EXTRA_APPS 예약 상태 유지(sitemap 미편입), 게이트 OFF 프로토타입 운영 미노출 유지. 병합·배포는 별도 승인.

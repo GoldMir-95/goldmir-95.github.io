@@ -1,0 +1,3005 @@
+{
+ "version": "16.24.1",
+ "patch": "16.24",
+ "checked_at": "2026-12-26",
+ "sources": [
+  {
+   "name": "Riot Data Dragon",
+   "url": "https://ddragon.leagueoflegends.com/api/versions.json"
+  },
+  {
+   "name": "공개 포지션 플레이 비율",
+   "url": "https://cdn.merakianalytics.com/riot/lol/resources/latest/en-US/championrates.json"
+  }
+ ],
+ "rates_patch": "16.3",
+ "champion_count": 173,
+ "champions": [
+  {
+   "id": "Garen",
+   "numId": "86",
+   "name": "가렌",
+   "title": "데마시아의 힘",
+   "tags": [
+    "Fighter",
+    "Tank"
+   ],
+   "playRate": {
+    "TOP": 3.142,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Galio",
+   "numId": "3",
+   "name": "갈리오",
+   "title": "위대한 석상",
+   "tags": [
+    "Tank",
+    "Mage"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 2.233,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Gangplank",
+   "numId": "41",
+   "name": "갱플랭크",
+   "title": "바다의 무법자",
+   "tags": [
+    "Fighter"
+   ],
+   "playRate": {
+    "TOP": 2.766,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Gragas",
+   "numId": "79",
+   "name": "그라가스",
+   "title": "술취한 난동꾼",
+   "tags": [
+    "Fighter",
+    "Mage"
+   ],
+   "playRate": {
+    "TOP": 0.921,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Graves",
+   "numId": "104",
+   "name": "그레이브즈",
+   "title": "무법자",
+   "tags": [
+    "Marksman"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 1.976,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Gwen",
+   "numId": "887",
+   "name": "그웬",
+   "title": "신성한 재봉사",
+   "tags": [
+    "Fighter"
+   ],
+   "playRate": {
+    "TOP": 2.085,
+    "JUNGLE": 2.173,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Gnar",
+   "numId": "150",
+   "name": "나르",
+   "title": "잃어버린 고리",
+   "tags": [
+    "Fighter",
+    "Tank"
+   ],
+   "playRate": {
+    "TOP": 1.871,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Nami",
+   "numId": "267",
+   "name": "나미",
+   "title": "파도 소환사",
+   "tags": [
+    "Support",
+    "Mage"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 6.215
+   }
+  },
+  {
+   "id": "Nasus",
+   "numId": "75",
+   "name": "나서스",
+   "title": "사막의 관리자",
+   "tags": [
+    "Fighter",
+    "Tank"
+   ],
+   "playRate": {
+    "TOP": 2.168,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Naafiri",
+   "numId": "950",
+   "name": "나피리",
+   "title": "백 번 무는 사냥개",
+   "tags": [
+    "Assassin",
+    "Fighter"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 1.672,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Nautilus",
+   "numId": "111",
+   "name": "노틸러스",
+   "title": "심해의 타이탄",
+   "tags": [
+    "Tank",
+    "Support"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 4.883
+   }
+  },
+  {
+   "id": "Nocturne",
+   "numId": "56",
+   "name": "녹턴",
+   "title": "영원한 악몽",
+   "tags": [
+    "Fighter",
+    "Assassin"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 1.776,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Nunu",
+   "numId": "20",
+   "name": "누누와 윌럼프",
+   "title": "소년과 설인",
+   "tags": [
+    "Tank",
+    "Mage"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 1.968,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Nidalee",
+   "numId": "76",
+   "name": "니달리",
+   "title": "야성의 사냥꾼",
+   "tags": [
+    "Assassin",
+    "Mage"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0.805,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Neeko",
+   "numId": "518",
+   "name": "니코",
+   "title": "알쏭달쏭 카멜레온",
+   "tags": [
+    "Mage",
+    "Support"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 1.457
+   }
+  },
+  {
+   "id": "Nilah",
+   "numId": "895",
+   "name": "닐라",
+   "title": "해방된 기쁨",
+   "tags": [
+    "Fighter",
+    "Assassin"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 1.251,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Darius",
+   "numId": "122",
+   "name": "다리우스",
+   "title": "녹서스의 실력자",
+   "tags": [
+    "Fighter",
+    "Tank"
+   ],
+   "playRate": {
+    "TOP": 3.335,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Diana",
+   "numId": "131",
+   "name": "다이애나",
+   "title": "차가운 달의 분노",
+   "tags": [
+    "Fighter",
+    "Assassin"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 5.415,
+    "MIDDLE": 1.69,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Draven",
+   "numId": "119",
+   "name": "드레이븐",
+   "title": "화려한 처형자",
+   "tags": [
+    "Marksman"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 1.988,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Ryze",
+   "numId": "13",
+   "name": "라이즈",
+   "title": "룬 마법사",
+   "tags": [
+    "Mage"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 3.331,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Rakan",
+   "numId": "497",
+   "name": "라칸",
+   "title": "매혹하는 자",
+   "tags": [
+    "Support"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 1.856
+   }
+  },
+  {
+   "id": "Rammus",
+   "numId": "33",
+   "name": "람머스",
+   "title": "중무장 아르마딜로",
+   "tags": [
+    "Tank"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0.968,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Lux",
+   "numId": "99",
+   "name": "럭스",
+   "title": "광명의 소녀",
+   "tags": [
+    "Mage",
+    "Support"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 2.033,
+    "BOTTOM": 0,
+    "UTILITY": 2.819
+   }
+  },
+  {
+   "id": "Rumble",
+   "numId": "68",
+   "name": "럼블",
+   "title": "기계 악동",
+   "tags": [
+    "Fighter",
+    "Mage"
+   ],
+   "playRate": {
+    "TOP": 1.316,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Renata",
+   "numId": "888",
+   "name": "레나타 글라스크",
+   "title": "화공 남작",
+   "tags": [
+    "Support",
+    "Mage"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 0.653
+   }
+  },
+  {
+   "id": "Renekton",
+   "numId": "58",
+   "name": "레넥톤",
+   "title": "사막의 도살자",
+   "tags": [
+    "Fighter",
+    "Tank"
+   ],
+   "playRate": {
+    "TOP": 2.607,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Leona",
+   "numId": "89",
+   "name": "레오나",
+   "title": "여명의 빛",
+   "tags": [
+    "Tank",
+    "Support"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 3.645
+   }
+  },
+  {
+   "id": "RekSai",
+   "numId": "421",
+   "name": "렉사이",
+   "title": "공허의 복병",
+   "tags": [
+    "Fighter",
+    "Tank"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 1.082,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Rell",
+   "numId": "526",
+   "name": "렐",
+   "title": "철의 여인",
+   "tags": [
+    "Tank",
+    "Support"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 1.48
+   }
+  },
+  {
+   "id": "Rengar",
+   "numId": "107",
+   "name": "렝가",
+   "title": "추적하는 사자",
+   "tags": [
+    "Assassin",
+    "Fighter"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 2.02,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Locke",
+   "numId": "805",
+   "name": "로크",
+   "title": "잿빛 퇴마사",
+   "tags": [
+    "Assassin",
+    "Mage"
+   ],
+   "playRate": {
+    "TOP": null,
+    "JUNGLE": null,
+    "MIDDLE": null,
+    "BOTTOM": null,
+    "UTILITY": null
+   }
+  },
+  {
+   "id": "Lucian",
+   "numId": "236",
+   "name": "루시안",
+   "title": "정화의 사도",
+   "tags": [
+    "Marksman",
+    "Assassin"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 5.2,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Lulu",
+   "numId": "117",
+   "name": "룰루",
+   "title": "요정 마법사",
+   "tags": [
+    "Support",
+    "Mage"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 4.782
+   }
+  },
+  {
+   "id": "Leblanc",
+   "numId": "7",
+   "name": "르블랑",
+   "title": "환술사",
+   "tags": [
+    "Assassin",
+    "Mage"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 2.132,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "LeeSin",
+   "numId": "64",
+   "name": "리 신",
+   "title": "눈먼 수도승",
+   "tags": [
+    "Fighter",
+    "Assassin"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 4.96,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Riven",
+   "numId": "92",
+   "name": "리븐",
+   "title": "추방자",
+   "tags": [
+    "Fighter",
+    "Assassin"
+   ],
+   "playRate": {
+    "TOP": 2.396,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Lissandra",
+   "numId": "127",
+   "name": "리산드라",
+   "title": "얼음 마녀",
+   "tags": [
+    "Mage"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 1.417,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Lillia",
+   "numId": "876",
+   "name": "릴리아",
+   "title": "수줍은 꽃",
+   "tags": [
+    "Fighter",
+    "Mage"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 1.538,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "MasterYi",
+   "numId": "11",
+   "name": "마스터 이",
+   "title": "우주 검사",
+   "tags": [
+    "Fighter",
+    "Assassin"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 2.528,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Maokai",
+   "numId": "57",
+   "name": "마오카이",
+   "title": "뒤틀린 나무 정령",
+   "tags": [
+    "Tank",
+    "Support"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 0.589
+   }
+  },
+  {
+   "id": "Malzahar",
+   "numId": "90",
+   "name": "말자하",
+   "title": "공허의 예언자",
+   "tags": [
+    "Mage"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 2.949,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Malphite",
+   "numId": "54",
+   "name": "말파이트",
+   "title": "거석의 파편",
+   "tags": [
+    "Tank",
+    "Mage"
+   ],
+   "playRate": {
+    "TOP": 3.278,
+    "JUNGLE": 2.583,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Mel",
+   "numId": "800",
+   "name": "멜",
+   "title": "영혼의 반향",
+   "tags": [
+    "Mage",
+    "Support"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 2.166,
+    "BOTTOM": 0,
+    "UTILITY": 1.275
+   }
+  },
+  {
+   "id": "Mordekaiser",
+   "numId": "82",
+   "name": "모데카이저",
+   "title": "강철의 망령",
+   "tags": [
+    "Fighter",
+    "Mage"
+   ],
+   "playRate": {
+    "TOP": 2.648,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Morgana",
+   "numId": "25",
+   "name": "모르가나",
+   "title": "타락한 자",
+   "tags": [
+    "Support",
+    "Mage"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 2.725
+   }
+  },
+  {
+   "id": "DrMundo",
+   "numId": "36",
+   "name": "문도 박사",
+   "title": "자운의 광인",
+   "tags": [
+    "Tank",
+    "Fighter"
+   ],
+   "playRate": {
+    "TOP": 2.446,
+    "JUNGLE": 1.413,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "MissFortune",
+   "numId": "21",
+   "name": "미스 포츈",
+   "title": "현상금 사냥꾼",
+   "tags": [
+    "Marksman",
+    "Mage"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 4.621,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Milio",
+   "numId": "902",
+   "name": "밀리오",
+   "title": "온화한 불꽃",
+   "tags": [
+    "Support",
+    "Mage"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 3.835
+   }
+  },
+  {
+   "id": "Bard",
+   "numId": "432",
+   "name": "바드",
+   "title": "영겁의 수호자",
+   "tags": [
+    "Support",
+    "Mage"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 2.905
+   }
+  },
+  {
+   "id": "Varus",
+   "numId": "110",
+   "name": "바루스",
+   "title": "응징의 화살",
+   "tags": [
+    "Marksman",
+    "Mage"
+   ],
+   "playRate": {
+    "TOP": 1.742,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 2.87,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Vi",
+   "numId": "254",
+   "name": "바이",
+   "title": "필트오버의 집행자",
+   "tags": [
+    "Fighter",
+    "Assassin"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 1.676,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Veigar",
+   "numId": "45",
+   "name": "베이가",
+   "title": "악의 작은 지배자",
+   "tags": [
+    "Mage"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 2.28,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Vayne",
+   "numId": "67",
+   "name": "베인",
+   "title": "어둠 사냥꾼",
+   "tags": [
+    "Marksman",
+    "Assassin"
+   ],
+   "playRate": {
+    "TOP": 1.412,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 3.597,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Vex",
+   "numId": "711",
+   "name": "벡스",
+   "title": "우울주의자",
+   "tags": [
+    "Mage"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 1.374,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Belveth",
+   "numId": "200",
+   "name": "벨베스",
+   "title": "공허의 여제",
+   "tags": [
+    "Fighter"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0.647,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Velkoz",
+   "numId": "161",
+   "name": "벨코즈",
+   "title": "공허의 눈",
+   "tags": [
+    "Mage",
+    "Support"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 1.295
+   }
+  },
+  {
+   "id": "Volibear",
+   "numId": "106",
+   "name": "볼리베어",
+   "title": "무자비한 폭풍",
+   "tags": [
+    "Fighter",
+    "Tank"
+   ],
+   "playRate": {
+    "TOP": 2.402,
+    "JUNGLE": 2.782,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Braum",
+   "numId": "201",
+   "name": "브라움",
+   "title": "프렐요드의 심장",
+   "tags": [
+    "Tank",
+    "Support"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 5.433
+   }
+  },
+  {
+   "id": "Briar",
+   "numId": "233",
+   "name": "브라이어",
+   "title": "억눌린 허기",
+   "tags": [
+    "Fighter",
+    "Assassin"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 1.873,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Brand",
+   "numId": "63",
+   "name": "브랜드",
+   "title": "타오르는 복수",
+   "tags": [
+    "Mage",
+    "Support"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 1.563
+   }
+  },
+  {
+   "id": "Vladimir",
+   "numId": "8",
+   "name": "블라디미르",
+   "title": "진홍빛 사신",
+   "tags": [
+    "Mage",
+    "Fighter"
+   ],
+   "playRate": {
+    "TOP": 1.023,
+    "JUNGLE": 0,
+    "MIDDLE": 1.397,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Blitzcrank",
+   "numId": "53",
+   "name": "블리츠크랭크",
+   "title": "거대 증기 골렘",
+   "tags": [
+    "Tank",
+    "Support"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 2.811
+   }
+  },
+  {
+   "id": "Viego",
+   "numId": "234",
+   "name": "비에고",
+   "title": "몰락한 왕",
+   "tags": [
+    "Fighter",
+    "Assassin"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 7.144,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Viktor",
+   "numId": "112",
+   "name": "빅토르",
+   "title": "아케인의 전령관",
+   "tags": [
+    "Mage"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 2.795,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Poppy",
+   "numId": "78",
+   "name": "뽀삐",
+   "title": "망치의 수호자",
+   "tags": [
+    "Tank",
+    "Fighter"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 0.927
+   }
+  },
+  {
+   "id": "Samira",
+   "numId": "360",
+   "name": "사미라",
+   "title": "사막의 장미",
+   "tags": [
+    "Marksman",
+    "Assassin"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 2.541,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Sion",
+   "numId": "14",
+   "name": "사이온",
+   "title": "언데드 학살병기",
+   "tags": [
+    "Tank",
+    "Fighter"
+   ],
+   "playRate": {
+    "TOP": 2.151,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Sylas",
+   "numId": "517",
+   "name": "사일러스",
+   "title": "해방된 자",
+   "tags": [
+    "Mage",
+    "Assassin"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 2.335,
+    "MIDDLE": 3.449,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Shaco",
+   "numId": "35",
+   "name": "샤코",
+   "title": "악마 어릿광대",
+   "tags": [
+    "Assassin"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 2.246,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Senna",
+   "numId": "235",
+   "name": "세나",
+   "title": "구원자",
+   "tags": [
+    "Support",
+    "Marksman"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 2.369
+   }
+  },
+  {
+   "id": "Seraphine",
+   "numId": "147",
+   "name": "세라핀",
+   "title": "노래하는 별",
+   "tags": [
+    "Support",
+    "Mage"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 2.081
+   }
+  },
+  {
+   "id": "Sejuani",
+   "numId": "113",
+   "name": "세주아니",
+   "title": "혹한의 분노",
+   "tags": [
+    "Tank"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0.923,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Sett",
+   "numId": "875",
+   "name": "세트",
+   "title": "우두머리",
+   "tags": [
+    "Fighter",
+    "Tank"
+   ],
+   "playRate": {
+    "TOP": 2.932,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Sona",
+   "numId": "37",
+   "name": "소나",
+   "title": "현의 명인",
+   "tags": [
+    "Support",
+    "Mage"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 3.529
+   }
+  },
+  {
+   "id": "Soraka",
+   "numId": "16",
+   "name": "소라카",
+   "title": "별의 아이",
+   "tags": [
+    "Support",
+    "Mage"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 2.594
+   }
+  },
+  {
+   "id": "Shen",
+   "numId": "98",
+   "name": "쉔",
+   "title": "황혼의 눈",
+   "tags": [
+    "Tank"
+   ],
+   "playRate": {
+    "TOP": 1.695,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Shyvana",
+   "numId": "102",
+   "name": "쉬바나",
+   "title": "하프 드래곤",
+   "tags": [
+    "Fighter",
+    "Tank"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0.612,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Smolder",
+   "numId": "901",
+   "name": "스몰더",
+   "title": "꼬마 불꽃용",
+   "tags": [
+    "Marksman",
+    "Mage"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 5.422,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Swain",
+   "numId": "50",
+   "name": "스웨인",
+   "title": "녹서스 대장군",
+   "tags": [
+    "Mage",
+    "Support"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 1.722
+   }
+  },
+  {
+   "id": "Skarner",
+   "numId": "72",
+   "name": "스카너",
+   "title": "태고의 군주",
+   "tags": [
+    "Tank",
+    "Fighter"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0.35,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Sivir",
+   "numId": "15",
+   "name": "시비르",
+   "title": "전장의 여제",
+   "tags": [
+    "Marksman"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 4.542,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "XinZhao",
+   "numId": "5",
+   "name": "신 짜오",
+   "title": "데마시아의 호위무사",
+   "tags": [
+    "Fighter",
+    "Tank"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 1.151,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Syndra",
+   "numId": "134",
+   "name": "신드라",
+   "title": "어둠의 여제",
+   "tags": [
+    "Mage"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 3.156,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Singed",
+   "numId": "27",
+   "name": "신지드",
+   "title": "미친 화학자",
+   "tags": [
+    "Tank",
+    "Mage"
+   ],
+   "playRate": {
+    "TOP": 1.228,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Thresh",
+   "numId": "412",
+   "name": "쓰레쉬",
+   "title": "지옥의 간수",
+   "tags": [
+    "Support",
+    "Tank"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 6.756
+   }
+  },
+  {
+   "id": "Ahri",
+   "numId": "103",
+   "name": "아리",
+   "title": "구미호",
+   "tags": [
+    "Mage",
+    "Assassin"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 3.695,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Amumu",
+   "numId": "32",
+   "name": "아무무",
+   "title": "슬픈 미라",
+   "tags": [
+    "Tank",
+    "Support"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 1.436,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "AurelionSol",
+   "numId": "136",
+   "name": "아우렐리온 솔",
+   "title": "별의 창조자",
+   "tags": [
+    "Mage"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 1.381,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Ivern",
+   "numId": "427",
+   "name": "아이번",
+   "title": "자연의 아버지",
+   "tags": [
+    "Support",
+    "Mage"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0.618,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Azir",
+   "numId": "268",
+   "name": "아지르",
+   "title": "사막의 황제",
+   "tags": [
+    "Mage",
+    "Marksman"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 1.216,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Akali",
+   "numId": "84",
+   "name": "아칼리",
+   "title": "섬기는 이 없는 암살자",
+   "tags": [
+    "Assassin"
+   ],
+   "playRate": {
+    "TOP": 1.063,
+    "JUNGLE": 0,
+    "MIDDLE": 4.454,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Akshan",
+   "numId": "166",
+   "name": "아크샨",
+   "title": "떠도는 감시자",
+   "tags": [
+    "Marksman",
+    "Assassin"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 1.332,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Aatrox",
+   "numId": "266",
+   "name": "아트록스",
+   "title": "다르킨의 검",
+   "tags": [
+    "Fighter"
+   ],
+   "playRate": {
+    "TOP": 3.193,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Aphelios",
+   "numId": "523",
+   "name": "아펠리오스",
+   "title": "신념의 무기",
+   "tags": [
+    "Marksman"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 5.925,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Alistar",
+   "numId": "12",
+   "name": "알리스타",
+   "title": "미노타우로스",
+   "tags": [
+    "Tank",
+    "Support"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 2.269
+   }
+  },
+  {
+   "id": "Ambessa",
+   "numId": "799",
+   "name": "암베사",
+   "title": "전장의 우두머리",
+   "tags": [
+    "Fighter",
+    "Assassin"
+   ],
+   "playRate": {
+    "TOP": 2.03,
+    "JUNGLE": 1.101,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Annie",
+   "numId": "1",
+   "name": "애니",
+   "title": "어둠의 아이",
+   "tags": [
+    "Mage",
+    "Support"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 0.595,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Anivia",
+   "numId": "34",
+   "name": "애니비아",
+   "title": "얼음불사조",
+   "tags": [
+    "Mage"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 1.335,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Ashe",
+   "numId": "22",
+   "name": "애쉬",
+   "title": "서리 궁수",
+   "tags": [
+    "Marksman",
+    "Support"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 3.349,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Yasuo",
+   "numId": "157",
+   "name": "야스오",
+   "title": "용서받지 못한 자",
+   "tags": [
+    "Fighter",
+    "Assassin"
+   ],
+   "playRate": {
+    "TOP": 1.459,
+    "JUNGLE": 0,
+    "MIDDLE": 4.93,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Ekko",
+   "numId": "245",
+   "name": "에코",
+   "title": "시간을 달리는 소년",
+   "tags": [
+    "Assassin",
+    "Mage"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 5.132,
+    "MIDDLE": 2.202,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Elise",
+   "numId": "60",
+   "name": "엘리스",
+   "title": "거미 여왕",
+   "tags": [
+    "Assassin",
+    "Mage"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 1.005,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "MonkeyKing",
+   "numId": "62",
+   "name": "오공",
+   "title": "원숭이 왕",
+   "tags": [
+    "Fighter",
+    "Tank"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 1.153,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Aurora",
+   "numId": "893",
+   "name": "오로라",
+   "title": "세계의 경계에 선 마녀",
+   "tags": [
+    "Mage",
+    "Assassin"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 1.31,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Ornn",
+   "numId": "516",
+   "name": "오른",
+   "title": "거산의 화염",
+   "tags": [
+    "Tank"
+   ],
+   "playRate": {
+    "TOP": 2.22,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Orianna",
+   "numId": "61",
+   "name": "오리아나",
+   "title": "시계태엽 소녀",
+   "tags": [
+    "Mage",
+    "Support"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 2.668,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Olaf",
+   "numId": "2",
+   "name": "올라프",
+   "title": "광전사",
+   "tags": [
+    "Fighter",
+    "Tank"
+   ],
+   "playRate": {
+    "TOP": 0.961,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Yone",
+   "numId": "777",
+   "name": "요네",
+   "title": "잊히지 못한 자",
+   "tags": [
+    "Fighter",
+    "Assassin"
+   ],
+   "playRate": {
+    "TOP": 1.929,
+    "JUNGLE": 0,
+    "MIDDLE": 2.563,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Yorick",
+   "numId": "83",
+   "name": "요릭",
+   "title": "영혼의 길잡이",
+   "tags": [
+    "Fighter",
+    "Tank"
+   ],
+   "playRate": {
+    "TOP": 1.81,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Udyr",
+   "numId": "77",
+   "name": "우디르",
+   "title": "정령 주술사",
+   "tags": [
+    "Fighter",
+    "Tank"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0.821,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Urgot",
+   "numId": "6",
+   "name": "우르곳",
+   "title": "살상 병기",
+   "tags": [
+    "Fighter",
+    "Tank"
+   ],
+   "playRate": {
+    "TOP": 1.268,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Warwick",
+   "numId": "19",
+   "name": "워윅",
+   "title": "자운의 고삐 풀린 분노",
+   "tags": [
+    "Fighter",
+    "Tank"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 1.29,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Yunara",
+   "numId": "804",
+   "name": "유나라",
+   "title": "꺾이지 않는 신념",
+   "tags": [
+    "Marksman"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 4.669,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Yuumi",
+   "numId": "350",
+   "name": "유미",
+   "title": "마법 고양이",
+   "tags": [
+    "Support",
+    "Mage"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 2.405
+   }
+  },
+  {
+   "id": "Irelia",
+   "numId": "39",
+   "name": "이렐리아",
+   "title": "칼날 무희",
+   "tags": [
+    "Fighter",
+    "Assassin"
+   ],
+   "playRate": {
+    "TOP": 2.19,
+    "JUNGLE": 0,
+    "MIDDLE": 1.495,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Evelynn",
+   "numId": "28",
+   "name": "이블린",
+   "title": "고통스런 포옹",
+   "tags": [
+    "Assassin",
+    "Mage"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 1.265,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Ezreal",
+   "numId": "81",
+   "name": "이즈리얼",
+   "title": "무모한 탐험가",
+   "tags": [
+    "Marksman",
+    "Mage"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 5.785,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Illaoi",
+   "numId": "420",
+   "name": "일라오이",
+   "title": "크라켄의 여사제",
+   "tags": [
+    "Fighter",
+    "Tank"
+   ],
+   "playRate": {
+    "TOP": 1.01,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "JarvanIV",
+   "numId": "59",
+   "name": "자르반 4세",
+   "title": "데마시아의 귀감",
+   "tags": [
+    "Fighter",
+    "Tank"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 2.637,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Xayah",
+   "numId": "498",
+   "name": "자야",
+   "title": "저항하는 자",
+   "tags": [
+    "Marksman"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 1.58,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Zyra",
+   "numId": "143",
+   "name": "자이라",
+   "title": "가시 덩굴의 복수",
+   "tags": [
+    "Mage",
+    "Support"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 1.379
+   }
+  },
+  {
+   "id": "Zac",
+   "numId": "154",
+   "name": "자크",
+   "title": "비밀 병기",
+   "tags": [
+    "Tank",
+    "Fighter"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 1.799,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Zaahen",
+   "numId": "904",
+   "name": "자헨",
+   "title": "저물지 않는 자",
+   "tags": [
+    "Fighter"
+   ],
+   "playRate": {
+    "TOP": 2.921,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Janna",
+   "numId": "40",
+   "name": "잔나",
+   "title": "폭풍의 분노",
+   "tags": [
+    "Support",
+    "Mage"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 2.08
+   }
+  },
+  {
+   "id": "Jax",
+   "numId": "24",
+   "name": "잭스",
+   "title": "무기의 달인",
+   "tags": [
+    "Fighter"
+   ],
+   "playRate": {
+    "TOP": 3.291,
+    "JUNGLE": 1.512,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Zed",
+   "numId": "238",
+   "name": "제드",
+   "title": "그림자의 주인",
+   "tags": [
+    "Assassin"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 3.0,
+    "MIDDLE": 3.809,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Xerath",
+   "numId": "101",
+   "name": "제라스",
+   "title": "초월한 마법사",
+   "tags": [
+    "Mage",
+    "Support"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 1.93,
+    "BOTTOM": 0,
+    "UTILITY": 1.302
+   }
+  },
+  {
+   "id": "Zeri",
+   "numId": "221",
+   "name": "제리",
+   "title": "자운의 불꽃",
+   "tags": [
+    "Marksman"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 1.333,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Jayce",
+   "numId": "126",
+   "name": "제이스",
+   "title": "미래의 수호자",
+   "tags": [
+    "Fighter",
+    "Marksman"
+   ],
+   "playRate": {
+    "TOP": 1.335,
+    "JUNGLE": 3.531,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Zoe",
+   "numId": "142",
+   "name": "조이",
+   "title": "여명의 성위",
+   "tags": [
+    "Mage"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 1.904,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Ziggs",
+   "numId": "115",
+   "name": "직스",
+   "title": "마법공학 폭파병",
+   "tags": [
+    "Mage"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 0.857,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Jhin",
+   "numId": "202",
+   "name": "진",
+   "title": "잔혹극의 거장",
+   "tags": [
+    "Marksman",
+    "Mage"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 6.527,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Zilean",
+   "numId": "26",
+   "name": "질리언",
+   "title": "시간의 수호자",
+   "tags": [
+    "Support",
+    "Mage"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 1.252
+   }
+  },
+  {
+   "id": "Jinx",
+   "numId": "222",
+   "name": "징크스",
+   "title": "난폭한 말괄량이",
+   "tags": [
+    "Marksman"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 7.259,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Chogath",
+   "numId": "31",
+   "name": "초가스",
+   "title": "공허의 공포",
+   "tags": [
+    "Tank",
+    "Mage"
+   ],
+   "playRate": {
+    "TOP": 1.514,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Karma",
+   "numId": "43",
+   "name": "카르마",
+   "title": "깨우친 자",
+   "tags": [
+    "Mage",
+    "Support"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 3.913
+   }
+  },
+  {
+   "id": "Camille",
+   "numId": "164",
+   "name": "카밀",
+   "title": "강철의 그림자",
+   "tags": [
+    "Fighter",
+    "Assassin"
+   ],
+   "playRate": {
+    "TOP": 1.094,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Kassadin",
+   "numId": "38",
+   "name": "카사딘",
+   "title": "공허의 방랑자",
+   "tags": [
+    "Assassin",
+    "Mage"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 2.095,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Karthus",
+   "numId": "30",
+   "name": "카서스",
+   "title": "죽음을 노래하는 자",
+   "tags": [
+    "Mage"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0.713,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Cassiopeia",
+   "numId": "69",
+   "name": "카시오페아",
+   "title": "독사의 포옹",
+   "tags": [
+    "Mage"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 0.658,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Kaisa",
+   "numId": "145",
+   "name": "카이사",
+   "title": "공허의 딸",
+   "tags": [
+    "Marksman",
+    "Mage"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 7.255,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Khazix",
+   "numId": "121",
+   "name": "카직스",
+   "title": "공허의 약탈자",
+   "tags": [
+    "Assassin"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 3.587,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Katarina",
+   "numId": "55",
+   "name": "카타리나",
+   "title": "사악한 칼날",
+   "tags": [
+    "Assassin",
+    "Mage"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 3.814,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Kalista",
+   "numId": "429",
+   "name": "칼리스타",
+   "title": "복수의 화신",
+   "tags": [
+    "Marksman"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 0.517,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Kennen",
+   "numId": "85",
+   "name": "케넨",
+   "title": "폭풍의 심장",
+   "tags": [
+    "Mage"
+   ],
+   "playRate": {
+    "TOP": 1.444,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Caitlyn",
+   "numId": "51",
+   "name": "케이틀린",
+   "title": "필트오버의 보안관",
+   "tags": [
+    "Marksman"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 8.955,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Kayn",
+   "numId": "141",
+   "name": "케인",
+   "title": "그림자 사신",
+   "tags": [
+    "Fighter",
+    "Assassin"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 2.562,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Kayle",
+   "numId": "10",
+   "name": "케일",
+   "title": "정의로운 자",
+   "tags": [
+    "Marksman",
+    "Mage"
+   ],
+   "playRate": {
+    "TOP": 2.504,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "KogMaw",
+   "numId": "96",
+   "name": "코그모",
+   "title": "심연의 아귀",
+   "tags": [
+    "Marksman",
+    "Mage"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 0.716,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Corki",
+   "numId": "42",
+   "name": "코르키",
+   "title": "대담한 폭격수",
+   "tags": [
+    "Marksman",
+    "Mage"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 1.635,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Quinn",
+   "numId": "133",
+   "name": "퀸",
+   "title": "데마시아의 날개",
+   "tags": [
+    "Marksman",
+    "Assassin"
+   ],
+   "playRate": {
+    "TOP": 0.576,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "KSante",
+   "numId": "897",
+   "name": "크산테",
+   "title": "나주마의 긍지",
+   "tags": [
+    "Tank",
+    "Fighter"
+   ],
+   "playRate": {
+    "TOP": 1.731,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Kled",
+   "numId": "240",
+   "name": "클레드",
+   "title": "망나니 기사",
+   "tags": [
+    "Fighter"
+   ],
+   "playRate": {
+    "TOP": 0.77,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Qiyana",
+   "numId": "246",
+   "name": "키아나",
+   "title": "원소의 여왕",
+   "tags": [
+    "Assassin"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 1.11,
+    "MIDDLE": 1.285,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Kindred",
+   "numId": "203",
+   "name": "킨드레드",
+   "title": "영겁의 사냥꾼",
+   "tags": [
+    "Marksman"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0.924,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Taric",
+   "numId": "44",
+   "name": "타릭",
+   "title": "발로란의 방패",
+   "tags": [
+    "Support",
+    "Tank"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 0.699
+   }
+  },
+  {
+   "id": "Talon",
+   "numId": "91",
+   "name": "탈론",
+   "title": "검의 그림자",
+   "tags": [
+    "Assassin"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 1.518,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Taliyah",
+   "numId": "163",
+   "name": "탈리야",
+   "title": "바위술사",
+   "tags": [
+    "Mage",
+    "Support"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 1.127,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "TahmKench",
+   "numId": "223",
+   "name": "탐 켄치",
+   "title": "강의 폭군",
+   "tags": [
+    "Tank",
+    "Support"
+   ],
+   "playRate": {
+    "TOP": 1.107,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 1.33
+   }
+  },
+  {
+   "id": "Trundle",
+   "numId": "48",
+   "name": "트런들",
+   "title": "트롤 왕",
+   "tags": [
+    "Fighter",
+    "Tank"
+   ],
+   "playRate": {
+    "TOP": 0.592,
+    "JUNGLE": 0.473,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Tristana",
+   "numId": "18",
+   "name": "트리스타나",
+   "title": "요들 사수",
+   "tags": [
+    "Marksman",
+    "Assassin"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 2.134,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Tryndamere",
+   "numId": "23",
+   "name": "트린다미어",
+   "title": "야만전사 왕",
+   "tags": [
+    "Fighter",
+    "Assassin"
+   ],
+   "playRate": {
+    "TOP": 1.221,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "TwistedFate",
+   "numId": "4",
+   "name": "트위스티드 페이트",
+   "title": "카드의 달인",
+   "tags": [
+    "Mage",
+    "Marksman"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 2.369,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Twitch",
+   "numId": "29",
+   "name": "트위치",
+   "title": "역병 쥐",
+   "tags": [
+    "Marksman",
+    "Assassin"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 2.762,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Teemo",
+   "numId": "17",
+   "name": "티모",
+   "title": "날쌘 정찰병",
+   "tags": [
+    "Marksman",
+    "Mage"
+   ],
+   "playRate": {
+    "TOP": 1.416,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Pyke",
+   "numId": "555",
+   "name": "파이크",
+   "title": "핏빛 항구의 학살자",
+   "tags": [
+    "Support",
+    "Assassin"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 3.094
+   }
+  },
+  {
+   "id": "Pantheon",
+   "numId": "80",
+   "name": "판테온",
+   "title": "불굴의 창",
+   "tags": [
+    "Fighter",
+    "Assassin"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 1.344
+   }
+  },
+  {
+   "id": "Fiddlesticks",
+   "numId": "9",
+   "name": "피들스틱",
+   "title": "오래된 공포",
+   "tags": [
+    "Mage",
+    "Support"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 1.258,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Fiora",
+   "numId": "114",
+   "name": "피오라",
+   "title": "결투의 대가",
+   "tags": [
+    "Fighter",
+    "Assassin"
+   ],
+   "playRate": {
+    "TOP": 1.834,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Fizz",
+   "numId": "105",
+   "name": "피즈",
+   "title": "대양의 말썽꾸러기",
+   "tags": [
+    "Assassin",
+    "Fighter"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 2.059,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Heimerdinger",
+   "numId": "74",
+   "name": "하이머딩거",
+   "title": "위대한 발명가",
+   "tags": [
+    "Mage",
+    "Support"
+   ],
+   "playRate": {
+    "TOP": 0.441,
+    "JUNGLE": 0,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Hecarim",
+   "numId": "120",
+   "name": "헤카림",
+   "title": "전쟁의 전조",
+   "tags": [
+    "Fighter",
+    "Tank"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 1.308,
+    "MIDDLE": 0,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  },
+  {
+   "id": "Hwei",
+   "numId": "910",
+   "name": "흐웨이",
+   "title": "몽상가",
+   "tags": [
+    "Mage",
+    "Support"
+   ],
+   "playRate": {
+    "TOP": 0,
+    "JUNGLE": 0,
+    "MIDDLE": 1.385,
+    "BOTTOM": 0,
+    "UTILITY": 0
+   }
+  }
+ ],
+ "keystones": [
+  {
+   "name": "감전",
+   "path": "지배",
+   "icon": "perk-images/Styles/Domination/Electrocute/Electrocute.png"
+  },
+  {
+   "name": "어둠의 수확",
+   "path": "지배",
+   "icon": "perk-images/Styles/Domination/DarkHarvest/DarkHarvest.png"
+  },
+  {
+   "name": "칼날비",
+   "path": "지배",
+   "icon": "perk-images/Styles/Domination/HailOfBlades/HailOfBlades.png"
+  },
+  {
+   "name": "빙결 강화",
+   "path": "영감",
+   "icon": "perk-images/Styles/Inspiration/GlacialAugment/GlacialAugment.png"
+  },
+  {
+   "name": "봉인 풀린 주문서",
+   "path": "영감",
+   "icon": "perk-images/Styles/Inspiration/UnsealedSpellbook/UnsealedSpellbook.png"
+  },
+  {
+   "name": "선제공격",
+   "path": "영감",
+   "icon": "perk-images/Styles/Inspiration/FirstStrike/FirstStrike.png"
+  },
+  {
+   "name": "집중 공격",
+   "path": "정밀",
+   "icon": "perk-images/Styles/Precision/PressTheAttack/PressTheAttack.png"
+  },
+  {
+   "name": "치명적 속도",
+   "path": "정밀",
+   "icon": "perk-images/Styles/Precision/LethalTempo/LethalTempoTemp.png"
+  },
+  {
+   "name": "기민한 발놀림",
+   "path": "정밀",
+   "icon": "perk-images/Styles/Precision/FleetFootwork/FleetFootwork.png"
+  },
+  {
+   "name": "정복자",
+   "path": "정밀",
+   "icon": "perk-images/Styles/Precision/Conqueror/Conqueror.png"
+  },
+  {
+   "name": "착취의 손아귀",
+   "path": "결의",
+   "icon": "perk-images/Styles/Resolve/GraspOfTheUndying/GraspOfTheUndying.png"
+  },
+  {
+   "name": "여진",
+   "path": "결의",
+   "icon": "perk-images/Styles/Resolve/VeteranAftershock/VeteranAftershock.png"
+  },
+  {
+   "name": "수호자",
+   "path": "결의",
+   "icon": "perk-images/Styles/Resolve/Guardian/Guardian.png"
+  },
+  {
+   "name": "콩콩이 소환",
+   "path": "마법",
+   "icon": "perk-images/Styles/Sorcery/SummonAery/SummonAery.png"
+  },
+  {
+   "name": "신비로운 유성",
+   "path": "마법",
+   "icon": "perk-images/Styles/Sorcery/ArcaneComet/ArcaneComet.png"
+  },
+  {
+   "name": "폭풍전사의 포효",
+   "path": "마법",
+   "icon": "perk-images/Styles/Sorcery/PhaseRush/StormraidersSurgeRuneIcon2.png"
+  },
+  {
+   "name": "죽음불꽃 손길",
+   "path": "마법",
+   "icon": "perk-images/Styles/Sorcery/DeathfireTouch/DEATHFIRE_TOUCH_KEYSTONE.png"
+  }
+ ],
+ "note": "승률·픽률·밴률은 공개 소스에 없어 포함하지 않음. 실측 집계 확보분만 페이지에 표시."
+}
