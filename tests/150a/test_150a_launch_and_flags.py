@@ -672,14 +672,21 @@ class RunbookTests(unittest.TestCase):
             "15.0",
             "200",
             "category",
-            "M1:O1",
-            "M:O",
+            "K1:M1",
+            "K:M",
             "npm ci",
             "next build",
             "nextjs-app",
         ]
         for term in required:
             self.assertIn(term, self.doc, f"런북 필수 항목 누락: {term!r}")
+
+    def test_extension_columns_start_at_k_contract(self):
+        # 156-A → 158-A: 시트 어댑터 기본 범위 missions!A1:M · parseSheet 빈 헤더 구조 오류 방지 → 확장 3열은 K1:M1.
+        for stale in ("M1:O1", "M:O", "M2:O53", "A1:O53"):
+            self.assertNotIn(stale, self.doc, f"낡은 열 표기 잔재: {stale}")
+        for term in ("K1:M1", "K:M", "K1", "missions!A1:M", "parseSheet"):
+            self.assertIn(term, self.doc, f"열 계약 항목 누락: {term}")
 
     def test_key_sections_have_headings_in_order(self):
         headings = [
