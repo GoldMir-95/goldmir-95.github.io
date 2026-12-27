@@ -664,7 +664,30 @@
 .type-chips::-webkit-scrollbar{display:none}
 .type-chips>*{flex:0 0 auto}
 .card>.nx102b-adv{margin:8px 12px}
-.pk-recent[hidden],.pk-cmp-tray:empty{display:none}
+.pk-recent[hidden]{display:none}
+/* 181-B CLS: 181-C 실측 /pokemon/ 0.7193 @768 dark 재현(0.7136, 느린4G+CPU4x+스크롤).
+   주원인은 JS가 늦게 채우는 빈 컨테이너가 아래 전체를 밀어내는 것 — arena 채움만으로
+   .nx-layout이 +72px 이동(0.6587). :empty일 때만 최종 높이를 예약하고 채워지면
+   자동 해제돼 필터·빈 결과 상태에 빈 공간이 남지 않는다. 예약값은 @390~1280 실측. */
+html{scrollbar-gutter:stable}
+#arena:empty{min-height:72px}
+@media (max-width:900px){#arena:empty{min-height:76px}}
+@media (max-width:600px){#arena:empty{min-height:0}}
+.pk-gift-row{min-height:68px}
+.pk-cmp-tray:empty{display:block;min-height:38px;box-sizing:border-box}
+#quick-weak:empty{min-height:65px;box-sizing:border-box}
+#rank-rows:empty{min-height:1250px}
+@media (max-width:900px){#rank-rows:empty{min-height:1268px}}
+@media (max-width:767px){#rank-rows:empty{min-height:1130px}}
+/* 181-B: prerender 카드 content-visibility 추정 높이(320px)와 실제가 달라 스크롤 중
+   아래가 밀린다 — 이 페이지에서는 처음부터 실제 높이로 렌더 */
+.prerender-summary{content-visibility:visible}
+/* 181-B: defer 132b가 랭크 카드헤드에 자동계산 토글 칩을 붙이며 +26px 밀렸다
+   (CLS 0.0506). 칩이 없을 때만 최종 헤드 높이를 예약(:has 패턴, 177-B와 동일). */
+#view-rank .card-head:has(>#rank-title):not(:has(>.nx141-autocalc)){min-height:103px;box-sizing:border-box}
+@media (max-width:1100px){#view-rank .card-head:has(>#rank-title):not(:has(>.nx141-autocalc)){min-height:73px}}
+@media (max-width:1000px){#view-rank .card-head:has(>#rank-title):not(:has(>.nx141-autocalc)){min-height:103px}}
+@media (max-width:700px){#view-rank .card-head:has(>#rank-title):not(:has(>.nx141-autocalc)){min-height:98px}}
 .pk-recent{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
 .scope-tag,.badge-mega{white-space:nowrap;word-break:keep-all;flex-shrink:0}
 </style>
@@ -1160,7 +1183,7 @@ function setTypeChip(t){
   sel.value=sel.value===t?'':t;
   renderRank(); return sel.value;
 }
-/* 071-C: 스피드 구간 — 데이터 42종 분포의 사분위 기준 편집 라벨 (새 수치 없음) */
+/* 071-C: 스피드 구간 — 데이터 42종 분포의 사분위 기준 NEXA 라벨 (새 수치 없음) */
 function speedBand(m){
   const speeds=D.mons.map(x=>x.s[5]).sort((a,b)=>a-b);
   const q=p=>speeds[Math.min(speeds.length-1,Math.floor(p*speeds.length))];
