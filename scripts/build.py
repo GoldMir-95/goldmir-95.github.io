@@ -7491,6 +7491,11 @@ def main() -> int:
     # 154-A: PR #274 데이터 산출물 6종을 검증 후 dist/data/... 로 복사(없으면 안내만).
     copy_pr274_meta_data()
     generated = site.build_generated_data()
+    # 168-B: 데이터 매니페스트(dist/data/manifest.json) — 168-A 스크립트 병합 전에는 건너뛴다.
+    if importlib.util.find_spec("build_data_manifest") is not None:
+        import build_data_manifest; build_data_manifest.write_manifest()  # 168-A 가이드 1줄
+    else:
+        print("[build] 안내: scripts/build_data_manifest.py 없음 — 데이터 매니페스트 건너뜀 (168-A 병합 후 자동 생성)")
 
     files = sum(1 for p in DIST.rglob("*") if p.is_file())
     print(f"[build] 완료 — 콘텐츠 페이지 {pages}개 (게임 {len(site.games)} × 언어 {len(site.languages)}), "
