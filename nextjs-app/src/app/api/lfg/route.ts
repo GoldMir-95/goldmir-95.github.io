@@ -8,9 +8,13 @@
  * 신뢰 경계(초안 한정): 작성자·조회자 핸들은 x-nexa-handle 헤더로 받는다.
  *   운영에서는 이 헤더를 신뢰하지 않고 Supabase Auth 세션(JWT → 핸들 매핑)으로 대체한다.
  *   anon/authenticated 키로는 DB 에 직접 쓰지 못한다 — 이 라우트가 서버에서 service_role 로만 쓴다.
+ * 168-A: GET lfg_read(120/분) · POST lfg_write(30/분) · PATCH lfg_join(60/분) 레이트 리밋,
+ *   모든 응답에 보안 헤더를 붙인다.
  */
 import { NextResponse } from "next/server";
 
+import { withSecurityHeaders } from "@/lib/cache-headers";
+import { enforceRateLimit, rateLimitBody } from "@/lib/rate-limit";
 import {
   AUTHOR_REMOVED_LIMIT,
   COOLDOWN_WINDOW_HOURS,
@@ -27,8 +31,11 @@ export const dynamic = "force-dynamic";
 const PUBLIC_COLUMNS =
   "id, game_slug, server_region, purpose_tag, mic_required, slots_total, slots_filled, contact_handle, expires_at, status, created_at";
 
-function json(body: unknown, status = 200) {
-  return NextResponse.json(body, { status, headers: { "Cache-Control": "no-store" } });
+function json(body: unknown, status = 200, headers: Record<string, string> = {}) {
+  return NextResponse.json(body, {
+    status,
+    headers: withSecurityHeaders({ "Cache-Control": "no-store", ...headers }),
+  });
 }
 
 /** 초안 한정: 클라이언트 헤더의 익명 핸들(운영에서는 Supabase Auth 세션으로 대체). */
@@ -53,6 +60,8 @@ function toPublicPost(row: Record<string, unknown>) {
 }
 
 export async function GET(request: Request) {
+  const limit = enforceRateLimit(request, "lfg_read");
+  if (!limit.allowed) return json(rateLimitBody(limit.decision), 429, limit.headers);
   const url = new URL(request.url);
   const game = url.searchParams.get("game");
   if (game && !(GAME_SLUGS as readonly string[]).includes(game)) {
@@ -75,6 +84,8 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  const limit = enforceRateLimit(request, "lfg_write");
+  if (!limit.allowed) return json(rateLimitBody(limit.decision), 429, limit.headers);
   const handle = viewerHandle(request);
   if (!handle) return json({ ok: false, code: "invalid_handle" }, 400);
 
@@ -121,6 +132,8 @@ export async function POST(request: Request) {
 }
 
 export async function PATCH(request: Request) {
+  const limit = enforceRateLimit(request, "lfg_join");
+  if (!limit.allowed) return json(rateLimitBody(limit.decision), 429, limit.headers);
   const handle = viewerHandle(request);
   if (!handle) return json({ ok: false, code: "invalid_handle" }, 400);
 

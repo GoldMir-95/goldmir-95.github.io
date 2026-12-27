@@ -10,9 +10,12 @@
  *
  * 판정은 150-A feature-flags(단일 헬퍼)만 쓰고, 세션은 147-A auth-adapter(getSessionHandle),
  * 검증·저장은 `@/lib/ugc-api`·`@/lib/ugc-guard` 가 맡는다. 이 파일은 HTTP 메서드 배선만 한다.
+ * 168-A: GET 은 tips_read(분당 120) · POST 는 tips_write(분당 30) 레이트 리밋, 모든 응답에 보안 헤더.
  */
 import { NextResponse } from "next/server";
 
+import { withSecurityHeaders } from "@/lib/cache-headers";
+import { enforceRateLimit, rateLimitBody } from "@/lib/rate-limit";
 import {
   handleTipsCreate,
   handleTipsList,
@@ -26,15 +29,23 @@ export const dynamic = "force-dynamic";
 function respond(outcome: ApiResult): NextResponse {
   return NextResponse.json(outcome.body, {
     status: outcome.status,
-    headers: { "Cache-Control": "no-store", ...(outcome.headers ?? {}) },
+    headers: withSecurityHeaders({ "Cache-Control": "no-store", ...(outcome.headers ?? {}) }),
   });
 }
 
 export async function GET(request: Request): Promise<NextResponse> {
+  const limit = enforceRateLimit(request, "tips_read");
+  if (!limit.allowed) {
+    return respond({ status: 429, body: rateLimitBody(limit.decision), headers: limit.headers });
+  }
   return respond(await handleTipsList(request));
 }
 
 export async function POST(request: Request): Promise<NextResponse> {
+  const limit = enforceRateLimit(request, "tips_write");
+  if (!limit.allowed) {
+    return respond({ status: 429, body: rateLimitBody(limit.decision), headers: limit.headers });
+  }
   return respond(await handleTipsCreate(request));
 }
 

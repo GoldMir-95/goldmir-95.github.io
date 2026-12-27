@@ -7,9 +7,13 @@
  * · 저장은 Supabase service_role INSERT 만(RLS 기본 거부). 미설정·503·타임아웃이어도 이 라우트는
  *   절대 5xx 를 돌려주지 않는다 — `{ ok: true, stored: false, storage: ... }` 로 202 안전 폴백.
  * · 응답·로그에 환경변수 값·비밀키·원문(http) URL 을 남기지 않는다.
+ * · 168-A: 공용 레이트 리밋(events_search · 분당 120) 초과 시 429 rate_limited + Retry-After,
+ *   모든 응답에 보안 헤더(X-Content-Type-Options·Referrer-Policy 등)를 붙인다.
  */
 import { NextResponse } from "next/server";
 import { recordSearchEvent } from "@/lib/analytics";
+import { withSecurityHeaders } from "@/lib/cache-headers";
+import { enforceRateLimit } from "@/lib/rate-limit";
 import { sanitizeQuery } from "@/lib/search";
 import type { AnalyticsLang, ApiErrorResponse, SearchEventResponse } from "@/lib/types";
 
@@ -24,7 +28,7 @@ const ALLOWED_LANGS: readonly AnalyticsLang[] = ["ko", "en", "zh-Hant"];
 
 function fail(status: number, error: string, extraHeaders: Record<string, string> = {}): NextResponse {
   const body: ApiErrorResponse = { ok: false, error };
-  return NextResponse.json(body, { status, headers: { ...NO_STORE, ...extraHeaders } });
+  return NextResponse.json(body, { status, headers: withSecurityHeaders({ ...NO_STORE, ...extraHeaders }) });
 }
 
 function readLang(value: unknown): AnalyticsLang {
@@ -40,6 +44,12 @@ function readInt(value: unknown, fallback: number): number | null {
 }
 
 export async function POST(request: Request): Promise<NextResponse> {
+  // 168-A: 슬라이딩 윈도우 레이트 리밋 — 초과 시 429 + Retry-After(X-RateLimit-* 동봉).
+  const limit = enforceRateLimit(request, "events_search");
+  if (!limit.allowed) {
+    return fail(429, "rate_limited", limit.headers);
+  }
+  const okHeaders = withSecurityHeaders({ ...NO_STORE, ...limit.headers });
   try {
     let rawText: string;
     try {
@@ -88,13 +98,13 @@ export async function POST(request: Request): Promise<NextResponse> {
 
     if (queryNorm === null) {
       const skipped: SearchEventResponse = { ...base, stored: false, storage: "skipped" };
-      return NextResponse.json(skipped, { status: 202, headers: NO_STORE });
+      return NextResponse.json(skipped, { status: 202, headers: okHeaders });
     }
 
     const sessionCandidate = body.session_id !== undefined ? body.session_id : body.browser_id;
     if (typeof sessionCandidate !== "string" || !UUID_PATTERN.test(sessionCandidate)) {
       const skipped: SearchEventResponse = { ...base, stored: false, storage: "skipped" };
-      return NextResponse.json(skipped, { status: 202, headers: NO_STORE });
+      return NextResponse.json(skipped, { status: 202, headers: okHeaders });
     }
 
     const record = await recordSearchEvent({
@@ -109,7 +119,7 @@ export async function POST(request: Request): Promise<NextResponse> {
       stored: record.stored,
       storage: record.storage,
     };
-    return NextResponse.json(response, { status: 202, headers: NO_STORE });
+    return NextResponse.json(response, { status: 202, headers: okHeaders });
   } catch {
     return fail(500, "internal_error");
   }
