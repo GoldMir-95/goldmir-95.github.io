@@ -1024,6 +1024,50 @@ def copy_pr274_meta_data(root: Path = ROOT, dist: Path = DIST,
 
 
 # --------------------------------------------------------------------------- #
+# 164-A: 선택 산출물 정적 복사 — `if path.exists():` 가드(없으면 조용히 건너뜀)
+# --------------------------------------------------------------------------- #
+# 164-A 패치 요약 SSOT 는 항상 복사한다. account-optimizer.json 은 PR #300(163-A),
+# matchup-counters.json 은 165-A 산출물이라 아직 병합 전이면 파일이 없다 — 그래도
+# 빌드가 멈추지 않도록 존재하는 파일만 안전하게 복사한다(손상 JSON 이면 die).
+OPTIONAL_STATIC_DATA_FILES: tuple[str, ...] = (
+    "data/generated/patch-digest.json",
+    "data/game-data/silver-palace/account-optimizer.json",
+    "data/lol/matchup-counters.json",
+)
+
+
+def copy_optional_static_data(root: Path = ROOT, dist: Path = DIST,
+                              files: tuple[str, ...] = OPTIONAL_STATIC_DATA_FILES) -> dict:
+    """164-A: 선택 산출물(패치 요약 SSOT · 계정 최적화 · LoL 카운터 상성)을 JSON 검증 후 dist/<같은 경로> 로 복사한다.
+
+    - `if path.exists():` 가드 — 파일이 없으면(해당 PR 미병합) 안내 없이 건너뛴다.
+    - 파일이 있으면 UTF-8 JSON 파싱(최상위 객체/배열) 검증에 성공한 것만 복사하고,
+      손상된 JSON 이면 die() 로 빌드를 실패시킨다(손상 JSON 을 dist 로 내보내지 않는다).
+    """
+    copied: list[str] = []
+    skipped: list[str] = []
+    for rel in files:
+        path = root / rel
+        if path.exists():
+            try:
+                parsed = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+                die(f"164-A 선택 데이터 JSON 검증 실패 — {rel}: {exc}")
+                continue
+            if not isinstance(parsed, (dict, list)):
+                die(f"164-A 선택 데이터 JSON 검증 실패 — {rel}: 최상위가 객체/배열이 아닙니다")
+            dst = dist / rel
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(path, dst)
+            copied.append(rel)
+        else:
+            skipped.append(rel)
+    if copied:
+        print(f"[build] 안내: 164-A 선택 데이터 복사 — {len(copied)}종 → dist/data/")
+    return {"copied": copied, "skipped": skipped}
+
+
+# --------------------------------------------------------------------------- #
 # 다국어 문자열
 # --------------------------------------------------------------------------- #
 class Strings:
@@ -7490,6 +7534,8 @@ def main() -> int:
     site.build_search_index()
     # 154-A: PR #274 데이터 산출물 6종을 검증 후 dist/data/... 로 복사(없으면 안내만).
     copy_pr274_meta_data()
+    # 164-A: 패치 요약 SSOT 등 선택 산출물 — if path.exists(): 가드로 있는 것만 복사.
+    copy_optional_static_data()
     generated = site.build_generated_data()
 
     files = sum(1 for p in DIST.rglob("*") if p.is_file())

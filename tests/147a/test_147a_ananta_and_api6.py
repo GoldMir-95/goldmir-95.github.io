@@ -86,8 +86,16 @@ class AnantaExtraAppGuardTests(unittest.TestCase):
         joined = " | ".join(missing)
         if EXTRA_ANANTA.is_file():
             self.assertNotIn("index.html 없음", joined)
-            self.assertIn("공통 크롬", joined)
-            self.assertIn("AdSense", joined)
+            # PR #295: 페이지가 계약을 채웠으면 그 항목은 missing 에 없다 — 페이지 실물과 대조한다.
+            page_text = EXTRA_ANANTA.read_text(encoding="utf-8")
+            if "data-nx-nav-toggle" in page_text or "data-nx-lang" in page_text:
+                self.assertNotIn("공통 크롬", joined)
+            else:
+                self.assertIn("공통 크롬", joined)
+            if "google-adsense-account" in page_text:
+                self.assertNotIn("AdSense", joined)
+            else:
+                self.assertIn("AdSense", joined)
         else:
             self.assertIn("site/extra/ananta/index.html 없음", missing[0])
 
@@ -122,7 +130,12 @@ class AnantaExtraAppGuardTests(unittest.TestCase):
         self.assertGreaterEqual(len(entry["aliases"]), 8)
         self.assertIn("ananta", entry["aliases"])
         hrefs = [t["href"] for t in entry["tools"]]
-        self.assertEqual(hrefs, ["/ko/ananta/tools/calculator/", "/ko/ananta/map/", "/ko/ananta/characters/"])
+        # PR #299: 계산기 도구 href 가 /ko/ananta/tools/calculator/ → #tab-calc 로 바뀐다(164-A 환경 호환).
+        # ANANTA 가 EXTRA_APPS 로 편입된 상태에서는 #tab- 앵커 도구여야 하고, 미편입 상태에서는 둘 다 허용한다.
+        self.assertIn(hrefs[0], ("/ko/ananta/tools/calculator/", "#tab-calc"))
+        self.assertEqual(hrefs[1:], ["/ko/ananta/map/", "/ko/ananta/characters/"])
+        if "ananta" in nexa_build.EXTRA_APPS:
+            self.assertEqual(hrefs[0], "#tab-calc", "편입된 상태에서는 계산기 도구가 #tab-calc 앵커여야 한다")
         for tool in entry["tools"]:
             self.assertTrue(tool["label"]["ko"] and tool["label"]["en"] and tool["label"]["zh-Hant"])
         self.assertIn("예약", entry["pending_reason"])
@@ -138,10 +151,14 @@ class AnantaExtraAppGuardTests(unittest.TestCase):
         self.assertEqual(gm["states"]["data"], "preview")
         self.assertIn(gm["states"]["data"], nexa_build.STATE_DATA_VALUES)
         self.assertGreater(gm["release_date"], "2026-12-26")
-        # registry 게임 목록과 EXTRA_APPS 는 지금 겹치지 않는다(이중 허브 규칙은 ananta 편입 뒤에만 작동).
+        # registry 게임 목록과 EXTRA_APPS 는 계약 미충족이면 겹치지 않는다.
+        # PR #295 + PR #299 결합: 계약을 모두 채우면 ANANTA 가 자동 편입돼 이중 허브(registry + EXTRA_APPS)가 된다.
         registry = json.loads(read(ROOT / "data" / "registry.json"))["games"]
         overlap = [g["slug"] for g in registry if g["slug"] in nexa_build.EXTRA_APPS]
-        self.assertEqual(overlap, [])
+        if "ananta" in nexa_build.EXTRA_APPS:
+            self.assertEqual(overlap, ["ananta"])
+        else:
+            self.assertEqual(overlap, [])
 
     def test_guard_blocks_pr266_minimal_page_chrome_contract(self):
         # PR #266 의 39줄 미니멀 페이지와 같은 모양(data-nx-nav-toggle·data-nx-lang 없음)은
@@ -153,10 +170,24 @@ class AnantaExtraAppGuardTests(unittest.TestCase):
             "<main><h1>ANANTA</h1></main></body></html>"
         )
         with tempfile.TemporaryDirectory() as tmp:
-            extra = pathlib.Path(tmp) / "extra"
+            root = pathlib.Path(tmp)
+            extra = root / "extra"
             (extra / "ananta").mkdir(parents=True)
             (extra / "ananta" / "index.html").write_text(pr266_like, encoding="utf-8")
-            with mock.patch.object(nexa_build, "EXTRA_DIR", extra):
+            # 164-A 환경 호환: apps.json(PR #299 로 href 가 #tab-calc 일 수 있음)·i18n 상태와 무관하게
+            # "도구 앵커 없음 · hub.ananta.card 없음" 조건을 그대로 실측하려면 임시 DATA 를 쓴다.
+            data = root / "data"
+            data.mkdir()
+            apps = apps_payload()
+            for tool in apps["pending_apps"]["ananta"]["tools"]:
+                if str(tool.get("href") or "").startswith("#tab-"):
+                    tool["href"] = "/ko/ananta/tools/calculator/"
+            (data / "apps.json").write_text(json.dumps(apps, ensure_ascii=False), encoding="utf-8")
+            i18n = {"strings": {k: v for k, v in i18n_strings().items()
+                                if k not in ("hub.ananta.card", "hub.ananta.desc")}}
+            (data / "i18n.json").write_text(json.dumps(i18n, ensure_ascii=False), encoding="utf-8")
+            with mock.patch.object(nexa_build, "EXTRA_DIR", extra), \
+                    mock.patch.object(nexa_build, "DATA", data):
                 missing = nexa_build.extra_app_contract_missing("ananta")
             joined = " | ".join(missing)
             self.assertNotIn("index.html 없음", joined)
@@ -191,9 +222,12 @@ class AnantaExtraAppGuardTests(unittest.TestCase):
             i18n = {"strings": dict(i18n_strings())}
             i18n["strings"]["hub.ananta.card"] = {"ko": "ANANTA", "en": "ANANTA", "zh-Hant": "ANANTA"}
             (data / "i18n.json").write_text(json.dumps(i18n, ensure_ascii=False), encoding="utf-8")
+            # PR #295 + PR #299 결합이면 import 시점에 이미 ananta 가 EXTRA_APPS 에 있다 →
+            # "미편입 상태에서 계약 0건이 아니면 보류" 를 확인하려고 ananta 를 뺀 사본을 패치한다.
+            base_extra = {k: v for k, v in nexa_build.EXTRA_APPS.items() if k != "ananta"}
             with mock.patch.object(nexa_build, "EXTRA_DIR", extra), \
                     mock.patch.object(nexa_build, "DATA", data), \
-                    mock.patch.object(nexa_build, "EXTRA_APPS", dict(nexa_build.EXTRA_APPS)):
+                    mock.patch.object(nexa_build, "EXTRA_APPS", base_extra):
                 self.assertEqual(nexa_build.extra_app_contract_missing("ananta"), [])
                 activated = nexa_build.register_ready_extra_apps()
                 self.assertEqual(activated, ["ananta"])
@@ -202,12 +236,13 @@ class AnantaExtraAppGuardTests(unittest.TestCase):
 
     def test_guard_does_not_activate_when_page_present_but_contract_incomplete(self):
         # 파일은 있지만 계약 미충족(PR #266 병합 직후 상태) → 등록 보류, 예외 없음.
+        base_extra = {k: v for k, v in nexa_build.EXTRA_APPS.items() if k != "ananta"}
         with tempfile.TemporaryDirectory() as tmp:
             extra = pathlib.Path(tmp) / "extra"
             (extra / "ananta").mkdir(parents=True)
             (extra / "ananta" / "index.html").write_text("<html><body>minimal</body></html>", encoding="utf-8")
             with mock.patch.object(nexa_build, "EXTRA_DIR", extra), \
-                    mock.patch.object(nexa_build, "EXTRA_APPS", dict(nexa_build.EXTRA_APPS)):
+                    mock.patch.object(nexa_build, "EXTRA_APPS", base_extra):
                 self.assertEqual(nexa_build.register_ready_extra_apps(), [])
                 self.assertNotIn("ananta", nexa_build.EXTRA_APPS)
                 self.assertTrue(all(isinstance(r, str) for r in nexa_build.extra_app_contract_missing("ananta")))

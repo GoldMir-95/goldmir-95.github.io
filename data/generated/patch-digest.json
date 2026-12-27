@@ -1,0 +1,1438 @@
+{
+  "schema_version": "1.0",
+  "kind": "nexa-patch-digest",
+  "generated_by": "scripts/build_patch_digest.py",
+  "as_of": "2026-12-27",
+  "timezone": "Asia/Seoul",
+  "notice": "164-A 패치 요약 SSOT — 3대 주력 게임(LoL 16.24 / Riot 26.24 · TFT 19.2(19.2b 포함) · 실버 팰리스 1.0)의 최신 패치 핵심 변경점을 3줄 요약(summary_lines)과 상향/하향/조정(▲/▼/◆) 하이라이트(changes)로 정규화한 파일입니다. 수치는 공식 패치 노트와 저장소 검증 데이터로 2026-12-27 KST 대조했고, 추측·미확인 항목은 changes 에 넣지 않고 games.<slug>.unverified[] 에 남깁니다.",
+  "directions": {
+    "buff": "▲ 상향",
+    "nerf": "▼ 하향",
+    "adjust": "◆ 조정"
+  },
+  "arrows": {
+    "buff": "▲",
+    "nerf": "▼",
+    "adjust": "◆"
+  },
+  "sources": {
+    "patch_pipeline": "data/patch-pipeline.json",
+    "lol": {
+      "solo_snapshot": "data/lol/solo-snapshot.json",
+      "synergy_counter_meta": "data/lol/synergy-counter-meta.json",
+      "daily_honey_champs": "data/lol/daily-honey-champs.json",
+      "aram_augment_guide": "data/guides/lol-aram-mayhem-augment-guide.json",
+      "meta_deltas": "data/generated/meta-deltas.json"
+    },
+    "tft": {
+      "meta": "data/tft/meta.json",
+      "ddragon_source": "data/tft/sources/ddragon_16.24.1.json",
+      "meta_deltas": "data/generated/meta-deltas.json"
+    },
+    "silver-palace": {
+      "meta": "data/game-data/silver-palace/meta.json",
+      "facts": "data/game-data/silver-palace/facts.json",
+      "characters": "data/game-data/silver-palace/characters.json"
+    }
+  },
+  "official_sources": {
+    "lol": [
+      "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-24-notes/",
+      "https://www.leagueoflegends.com/ko-kr/news/game-updates/league-of-legends-patch-26-24-notes/"
+    ],
+    "tft": [
+      "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/"
+    ],
+    "silver-palace": [
+      "https://silverpalace.elementagames.com/ko-kr/newsDetail?id=390"
+    ]
+  },
+  "games": {
+    "lol": {
+      "slug": "lol",
+      "label": "LoL 증바람",
+      "patch": "16.24",
+      "riot_patch": "26.24",
+      "patch_label": "26.24",
+      "ddragon_version": "16.24.1",
+      "patch_date": "2026-12-08",
+      "checked_at": "2026-12-26",
+      "next_patch": "27.1",
+      "next_patch_at": "2027-01-07",
+      "source_url": "https://www.leagueoflegends.com/ko-kr/news/game-updates/league-of-legends-patch-26-24-notes/",
+      "source_url_en": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-24-notes/",
+      "status": "verified",
+      "summary_lines": [
+        "26.24(Data Dragon 16.24.1 · 2026-12-08 공개, 2026년 마지막 패치) — 소환사의 협곡 챔피언 17명 조정: ▲ 상향 8명(아크샨·케넨·니코·녹턴·럼블·라이즈·베인·직스) · ▼ 하향 8명(브라이어·다리우스·에코·카이사·레오나·샤코·오공·자야) · ◆ 조정 1명(아이번).",
+        "아이템은 서리불꽃 건틀릿 스킬 가속 15→20 상향, 아수라장(증바람)은 증강 9종 조정 — 방출 역장 리워크, 아티스트 보호·갈라진 하늘 업그레이드·원 히트 원더 상향, 궁극의 히드라·거인의 결의 하향. LoL 클래식 한정 우르곳 조정 포함.",
+        "증바람 24챔피언·증강 83종 데이터는 26.24 · 2026-12-15 확인분 그대로이며 직전 스냅샷이 없어 메타 변동(▲/▼)은 baseline_required=true — 다음 패치 27.1은 2027-01-07 예정."
+      ],
+      "direction_counts": {
+        "buff": 12,
+        "nerf": 10,
+        "adjust": 6
+      },
+      "changes": [
+        {
+          "id": "lol-26-24-akshan",
+          "category": "champion",
+          "scope": "sr",
+          "direction": "buff",
+          "entity_ids": [
+            "Akshan"
+          ],
+          "title": "아크샨 — E 피해량·적중 시 효과 상향, R 적중 시 효과 추가",
+          "detail": "E 피해량 8/16/24/32/40 → 12/21/30/39/48 (+공격력 25% × 추가 공격 속도 100%당 0.3), 적중 시 및 공격 시 효과 25% → 30%. R: 탄환이 적중 시 및 공격 시 효과를 30%로 적용하는 신규 효과 추가(탄환 5/6/7발).",
+          "status": "verified",
+          "source_url": "https://www.leagueoflegends.com/ko-kr/news/game-updates/league-of-legends-patch-26-24-notes/",
+          "patch_label": "26.24",
+          "verified_at": "2026-12-27"
+        },
+        {
+          "id": "lol-26-24-briar",
+          "category": "champion",
+          "scope": "sr",
+          "direction": "nerf",
+          "entity_ids": [
+            "Briar"
+          ],
+          "title": "브라이어 — Q·E 피해량 계수 하향",
+          "detail": "Q 추가 공격력 계수 80% → 60%. E 지형 충돌 피해 140/215/290/365/440 → 120/185/250/315/380 (추가 공격력 계수 240% → 200%), E 최대 피해 220/330/440/550/660 → 200/300/400/500/600 (추가 공격력 계수 340% → 300%).",
+          "status": "verified",
+          "source_url": "https://www.leagueoflegends.com/ko-kr/news/game-updates/league-of-legends-patch-26-24-notes/",
+          "patch_label": "26.24",
+          "verified_at": "2026-12-27"
+        },
+        {
+          "id": "lol-26-24-darius",
+          "category": "champion",
+          "scope": "sr",
+          "direction": "nerf",
+          "entity_ids": [
+            "Darius"
+          ],
+          "title": "다리우스 — 패시브 과다출혈 공격력 계수 하향",
+          "detail": "패시브: 중첩당 출혈 피해 13~30 (+추가 공격력 30%) → 13~30 (+추가 공격력 25%), 최대 출혈 피해 65~150 (+추가 공격력 150%) → 65~150 (+추가 공격력 125%).",
+          "status": "verified",
+          "source_url": "https://www.leagueoflegends.com/ko-kr/news/game-updates/league-of-legends-patch-26-24-notes/",
+          "patch_label": "26.24",
+          "verified_at": "2026-12-27"
+        },
+        {
+          "id": "lol-26-24-ekko",
+          "category": "champion",
+          "scope": "sr",
+          "direction": "nerf",
+          "entity_ids": [
+            "Ekko"
+          ],
+          "title": "에코 — 마나 성장·체력 재생 하향",
+          "detail": "기본 스탯: 마나 성장 70 → 60/레벨, 5초당 체력 재생 9 (+0.9/레벨) → 8 (+0.9/레벨).",
+          "status": "verified",
+          "source_url": "https://www.leagueoflegends.com/ko-kr/news/game-updates/league-of-legends-patch-26-24-notes/",
+          "patch_label": "26.24",
+          "verified_at": "2026-12-27"
+        },
+        {
+          "id": "lol-26-24-ivern",
+          "category": "champion",
+          "scope": "sr",
+          "direction": "adjust",
+          "entity_ids": [
+            "Ivern"
+          ],
+          "title": "아이번 — AP 계수 상향·기본 수치 조정",
+          "detail": "Q 주문력 계수 70% → 80%. W 적중 시 피해 20/27.5/35/42.5/50 (+20% 주문력) → 20/30/40/50/60 (+30% 주문력). E 보호막 75/115/155/195/235 (+50% 주문력) → 75/110/145/180/215 (+60% 주문력).",
+          "status": "verified",
+          "source_url": "https://www.leagueoflegends.com/ko-kr/news/game-updates/league-of-legends-patch-26-24-notes/",
+          "patch_label": "26.24",
+          "verified_at": "2026-12-27"
+        },
+        {
+          "id": "lol-26-24-kaisa",
+          "category": "champion",
+          "scope": "sr",
+          "direction": "nerf",
+          "entity_ids": [
+            "Kaisa"
+          ],
+          "title": "카이사 — Q 피해량·주문력 계수 하향",
+          "detail": "Q 피해 40/55/70/85/100 (+추가 공격력 55%) (+주문력 20%) → 35/50/65/80/95 (+추가 공격력 55%) (+주문력 15%). 비진화 최대 단일 대상 90/123.75/157.5/191.25/225 → 78.75/112.5/146.25/180/213.75, 진화 최대 단일 대상 150/206.25/262.5/318.75/375 (+주문력 75%) → 131.25/187.5/243.75/300/356.25 (+주문력 56.25%).",
+          "status": "verified",
+          "source_url": "https://www.leagueoflegends.com/ko-kr/news/game-updates/league-of-legends-patch-26-24-notes/",
+          "patch_label": "26.24",
+          "verified_at": "2026-12-27"
+        },
+        {
+          "id": "lol-26-24-kennen",
+          "category": "champion",
+          "scope": "sr",
+          "direction": "buff",
+          "entity_ids": [
+            "Kennen"
+          ],
+          "title": "케넨 — E 공격 속도·R 피해량 상향",
+          "detail": "E: 공격 속도 지속 4초 → 5초, 공격 속도 증가 50/60/70/80/90% → 50/65/80/95/110%. R: 타격당 피해 40/80/120 → 50/85/120, 최대 피해 300/600/900 → 375/637.5/900.",
+          "status": "verified",
+          "source_url": "https://www.leagueoflegends.com/ko-kr/news/game-updates/league-of-legends-patch-26-24-notes/",
+          "patch_label": "26.24",
+          "verified_at": "2026-12-27"
+        },
+        {
+          "id": "lol-26-24-leona",
+          "category": "champion",
+          "scope": "sr",
+          "direction": "nerf",
+          "entity_ids": [
+            "Leona"
+          ],
+          "title": "레오나 — 기본 방어력 하향",
+          "detail": "기본 방어력 43 → 38.",
+          "status": "verified",
+          "source_url": "https://www.leagueoflegends.com/ko-kr/news/game-updates/league-of-legends-patch-26-24-notes/",
+          "patch_label": "26.24",
+          "verified_at": "2026-12-27"
+        },
+        {
+          "id": "lol-26-24-neeko",
+          "category": "champion",
+          "scope": "sr",
+          "direction": "buff",
+          "entity_ids": [
+            "Neeko"
+          ],
+          "title": "니코 — 공격 속도 계수·W·E 상향",
+          "detail": "기본 공격 속도 계수 0.67 → 0.7. W: 적중 시 피해에 추가 공격력 30% 계수 추가. E: 최소 속박 시간 0.7/0.9/1.1/1.3/1.5초 → 0.9/1.1/1.3/1.5/1.7초.",
+          "status": "verified",
+          "source_url": "https://www.leagueoflegends.com/ko-kr/news/game-updates/league-of-legends-patch-26-24-notes/",
+          "patch_label": "26.24",
+          "verified_at": "2026-12-27"
+        },
+        {
+          "id": "lol-26-24-nocturne",
+          "category": "champion",
+          "scope": "sr",
+          "direction": "buff",
+          "entity_ids": [
+            "Nocturne"
+          ],
+          "title": "녹턴 — 성장 공격력·방어력·마법 저항 상향",
+          "detail": "기본 스탯: 공격력 성장 2.6 → 3, 방어력 성장 4.2 → 4.6, 마법 저항 성장 1.55 → 2.05.",
+          "status": "verified",
+          "source_url": "https://www.leagueoflegends.com/ko-kr/news/game-updates/league-of-legends-patch-26-24-notes/",
+          "patch_label": "26.24",
+          "verified_at": "2026-12-27"
+        },
+        {
+          "id": "lol-26-24-rumble",
+          "category": "champion",
+          "scope": "sr",
+          "direction": "buff",
+          "entity_ids": [
+            "Rumble"
+          ],
+          "title": "럼블 — R 주문력 계수 상향",
+          "detail": "R: 0.25초당 피해 30/50/70 (+주문력 10%) → 30/50/70 (+주문력 12%), 최대 피해 600/1000/1400 (+주문력 200%) → 600/1000/1400 (+주문력 240%).",
+          "status": "verified",
+          "source_url": "https://www.leagueoflegends.com/ko-kr/news/game-updates/league-of-legends-patch-26-24-notes/",
+          "patch_label": "26.24",
+          "verified_at": "2026-12-27"
+        },
+        {
+          "id": "lol-26-24-ryze",
+          "category": "champion",
+          "scope": "sr",
+          "direction": "buff",
+          "entity_ids": [
+            "Ryze"
+          ],
+          "title": "라이즈 — Q·E 주문력 계수 상향",
+          "detail": "Q 주문력 계수 55% → 60%. E 주문력 계수 50% → 60%.",
+          "status": "verified",
+          "source_url": "https://www.leagueoflegends.com/ko-kr/news/game-updates/league-of-legends-patch-26-24-notes/",
+          "patch_label": "26.24",
+          "verified_at": "2026-12-27"
+        },
+        {
+          "id": "lol-26-24-shaco",
+          "category": "champion",
+          "scope": "sr",
+          "direction": "nerf",
+          "entity_ids": [
+            "Shaco"
+          ],
+          "title": "샤코 — AP 샤코 피해량 하향, AD 계수 보상",
+          "detail": "패시브(백스탭) 두 자루 독 추가 피해 15~50 (+주문력 10%) → 15~30 (+주문력 10% +추가 공격력 10%). W: 다중 대상 주문력 계수 12% → 10%, 단일 대상 18% → 15%.",
+          "status": "verified",
+          "source_url": "https://www.leagueoflegends.com/ko-kr/news/game-updates/league-of-legends-patch-26-24-notes/",
+          "patch_label": "26.24",
+          "verified_at": "2026-12-27"
+        },
+        {
+          "id": "lol-26-24-vayne",
+          "category": "champion",
+          "scope": "sr",
+          "direction": "buff",
+          "entity_ids": [
+            "Vayne"
+          ],
+          "title": "베인 — Q 추가 피해 상향",
+          "detail": "Q 추가 피해 75/85/95/105/115% 공격력 (+주문력 50%) → 85/95/105/115/125% 공격력 (+주문력 50%).",
+          "status": "verified",
+          "source_url": "https://www.leagueoflegends.com/ko-kr/news/game-updates/league-of-legends-patch-26-24-notes/",
+          "patch_label": "26.24",
+          "verified_at": "2026-12-27"
+        },
+        {
+          "id": "lol-26-24-wukong",
+          "category": "champion",
+          "scope": "sr",
+          "direction": "nerf",
+          "entity_ids": [
+            "MonkeyKing"
+          ],
+          "title": "오공 — W 분신 피해·R 재사용 대기시간 하향",
+          "detail": "W 분신 피해 40/45/50/55/60% → 35/40/45/50/55%. R 재사용 대기시간 130/110/90초 → 130/120/110초.",
+          "status": "verified",
+          "source_url": "https://www.leagueoflegends.com/ko-kr/news/game-updates/league-of-legends-patch-26-24-notes/",
+          "patch_label": "26.24",
+          "verified_at": "2026-12-27"
+        },
+        {
+          "id": "lol-26-24-xayah",
+          "category": "champion",
+          "scope": "sr",
+          "direction": "nerf",
+          "entity_ids": [
+            "Xayah"
+          ],
+          "title": "자야 — 공격력 성장 하향",
+          "detail": "기본 스탯: 공격력 성장 3.5 → 3/레벨.",
+          "status": "verified",
+          "source_url": "https://www.leagueoflegends.com/ko-kr/news/game-updates/league-of-legends-patch-26-24-notes/",
+          "patch_label": "26.24",
+          "verified_at": "2026-12-27"
+        },
+        {
+          "id": "lol-26-24-ziggs",
+          "category": "champion",
+          "scope": "sr",
+          "direction": "buff",
+          "entity_ids": [
+            "Ziggs"
+          ],
+          "title": "직스 — 기본 마나·W 피해량 상향",
+          "detail": "기본 스탯: 마나 480 (+23.5/레벨) → 420 (+40/레벨). W 기본 피해 70/105/140/175/210 → 70/115/160/205/250.",
+          "status": "verified",
+          "source_url": "https://www.leagueoflegends.com/ko-kr/news/game-updates/league-of-legends-patch-26-24-notes/",
+          "patch_label": "26.24",
+          "verified_at": "2026-12-27"
+        },
+        {
+          "id": "lol-26-24-iceborn-gauntlet",
+          "category": "item",
+          "scope": "sr",
+          "direction": "buff",
+          "entity_ids": [
+            "iceborn-gauntlet"
+          ],
+          "title": "서리불꽃 건틀릿 — 스킬 가속 상향",
+          "detail": "아이템 서리불꽃 건틀릿: 스킬 가속 15 → 20.",
+          "status": "verified",
+          "source_url": "https://www.leagueoflegends.com/ko-kr/news/game-updates/league-of-legends-patch-26-24-notes/",
+          "patch_label": "26.24",
+          "verified_at": "2026-12-27"
+        },
+        {
+          "id": "lol-26-24-classic-urgot",
+          "category": "champion",
+          "scope": "classic",
+          "direction": "adjust",
+          "entity_ids": [
+            "Urgot"
+          ],
+          "title": "우르곳 — LoL 클래식 한정 조정",
+          "detail": "LoL 클래식 모드 한정: 기본 공격 투사체 속도 1300 → 1600, W 보호막 80/130/180/230/280 → 60/100/140/180/220 (+최대 마나 8%), R 재사용 대기시간 120 → 120/100/80초·마나 소모 120 → 100.",
+          "status": "verified",
+          "source_url": "https://www.leagueoflegends.com/ko-kr/news/game-updates/league-of-legends-patch-26-24-notes/",
+          "patch_label": "26.24",
+          "verified_at": "2026-12-27"
+        },
+        {
+          "id": "lol-26-24-aug-1",
+          "category": "augment",
+          "scope": "aram-mayhem",
+          "direction": "buff",
+          "entity_ids": [
+            "아티스트 보호"
+          ],
+          "title": "아티스트 보호 — 최대 사거리 적중 시 추가 피해 상향",
+          "detail": "최대 사거리 적중 시 추가 피해: 추가 공격력 15% + 주문력 20% → 추가 공격력 22% + 주문력 20%. (공식 노트 영문 표기 Hands Off The Talent) 허브 증강 83종에는 없음(증바GG 기준 목록).",
+          "status": "verified",
+          "source_url": "https://www.leagueoflegends.com/ko-kr/news/game-updates/league-of-legends-patch-26-24-notes/",
+          "patch_label": "26.24",
+          "verified_at": "2026-12-27"
+        },
+        {
+          "id": "lol-26-24-aug-2",
+          "category": "augment",
+          "scope": "aram-mayhem",
+          "direction": "adjust",
+          "entity_ids": [
+            "트럼펫 폭발"
+          ],
+          "title": "트럼펫 폭발 — 피해량 구간 조정",
+          "detail": "피해 120~140 (+추가 공격력 70%) (+주문력 50%) ~ 200~600 (+추가 공격력 115%) (+주문력 80%) → 90~160 (+추가 공격력 80%) (+주문력 60%) ~ 200~700 (+추가 공격력 125%) (+주문력 90%). (영문 표기 Brass Blast) 허브 증강 83종에는 없음(증바GG 기준 목록).",
+          "status": "verified",
+          "source_url": "https://www.leagueoflegends.com/ko-kr/news/game-updates/league-of-legends-patch-26-24-notes/",
+          "patch_label": "26.24",
+          "verified_at": "2026-12-27"
+        },
+        {
+          "id": "lol-26-24-aug-3",
+          "category": "augment",
+          "scope": "aram-mayhem",
+          "direction": "buff",
+          "entity_ids": [
+            "갈라진 하늘 업그레이드"
+          ],
+          "title": "갈라진 하늘 업그레이드 — 잃은 체력 회복 상향",
+          "detail": "잃은 체력 회복 9% → 15%. (영문 표기 Upgrade Sundered Sky) 허브 증강 83종에는 없음(증바GG 기준 목록).",
+          "status": "verified",
+          "source_url": "https://www.leagueoflegends.com/ko-kr/news/game-updates/league-of-legends-patch-26-24-notes/",
+          "patch_label": "26.24",
+          "verified_at": "2026-12-27"
+        },
+        {
+          "id": "lol-26-24-aug-4",
+          "category": "augment",
+          "scope": "aram-mayhem",
+          "direction": "nerf",
+          "entity_ids": [
+            "궁극의 히드라"
+          ],
+          "title": "궁극의 히드라 — 활성·패시브 피해량 하향",
+          "detail": "활성: 주 대상 6% → 4% 최대 체력, 다른 적 10% → 7% 최대 체력. 패시브: 80% 공격력 + 2% 최대 체력 → 60% 공격력 + 2% 최대 체력. (영문 표기 Ultra Hydra)",
+          "status": "verified",
+          "source_url": "https://www.leagueoflegends.com/ko-kr/news/game-updates/league-of-legends-patch-26-24-notes/",
+          "patch_label": "26.24",
+          "verified_at": "2026-12-27"
+        },
+        {
+          "id": "lol-26-24-aug-5",
+          "category": "augment",
+          "scope": "aram-mayhem",
+          "direction": "adjust",
+          "entity_ids": [
+            "전부 다 무너뜨려"
+          ],
+          "title": "전부 다 무너뜨려 — 발동 피해 구조 변경",
+          "detail": "발동 피해 17% 잃은 체력 → (75~275) + 10% 잃은 체력. (영문 표기 Take 'em Down Down Down)",
+          "status": "verified",
+          "source_url": "https://www.leagueoflegends.com/ko-kr/news/game-updates/league-of-legends-patch-26-24-notes/",
+          "patch_label": "26.24",
+          "verified_at": "2026-12-27"
+        },
+        {
+          "id": "lol-26-24-aug-6",
+          "category": "augment",
+          "scope": "aram-mayhem",
+          "direction": "nerf",
+          "entity_ids": [
+            "거인의 결의"
+          ],
+          "title": "거인의 결의 — Juggernautmaxxing 레벨당 중첩 조정",
+          "detail": "Juggernautmaxxing 레벨당 중첩 7 → 8. 공식 노트 설명은 '이전 상향을 소폭 되돌리는 하향'. (영문 표기 Titan's Resolve)",
+          "status": "verified",
+          "source_url": "https://www.leagueoflegends.com/ko-kr/news/game-updates/league-of-legends-patch-26-24-notes/",
+          "patch_label": "26.24",
+          "verified_at": "2026-12-27"
+        },
+        {
+          "id": "lol-26-24-aug-7",
+          "category": "augment",
+          "scope": "aram-mayhem",
+          "direction": "adjust",
+          "entity_ids": [
+            "묵직한 한 방"
+          ],
+          "title": "묵직한 한 방 — 공격력 보너스 구조 변경",
+          "detail": "공격력 보너스 25% 추가 공격력 → 10% 추가 공격력 + 40. (영문 표기 Big Shot)",
+          "status": "verified",
+          "source_url": "https://www.leagueoflegends.com/ko-kr/news/game-updates/league-of-legends-patch-26-24-notes/",
+          "patch_label": "26.24",
+          "verified_at": "2026-12-27"
+        },
+        {
+          "id": "lol-26-24-aug-8",
+          "category": "augment",
+          "scope": "aram-mayhem",
+          "direction": "buff",
+          "entity_ids": [
+            "원 히트 원더"
+          ],
+          "title": "원 히트 원더 — 스킬 가속 전환 범위 확대",
+          "detail": "신규 효과: 스킬 가속에 더해 해당 슬롯의 스킬 가속도 전환. (영문 표기 One-Hit Wonder) 허브 증강 83종에는 없음(증바GG 기준 목록).",
+          "status": "verified",
+          "source_url": "https://www.leagueoflegends.com/ko-kr/news/game-updates/league-of-legends-patch-26-24-notes/",
+          "patch_label": "26.24",
+          "verified_at": "2026-12-27"
+        },
+        {
+          "id": "lol-26-24-aug-9",
+          "category": "augment",
+          "scope": "aram-mayhem",
+          "direction": "adjust",
+          "entity_ids": [
+            "방출 역장"
+          ],
+          "title": "방출 역장 — 효과 리워크",
+          "detail": "소환사 주문 '방출 역장' 획득. 사용 시 10초 동안 영역을 만들어 영역 안에서 이동 속도 40%, 스킬 가속 150을 얻고 적에게 입힌 피해의 30%를 미사일로 발사(재사용 대기시간 60초). (영문 표기 Surge Field) 허브 증강 83종에는 없음(증바GG 기준 목록).",
+          "status": "verified",
+          "source_url": "https://www.leagueoflegends.com/ko-kr/news/game-updates/league-of-legends-patch-26-24-notes/",
+          "patch_label": "26.24",
+          "verified_at": "2026-12-27"
+        }
+      ],
+      "data_basis": {
+        "solo_snapshot": {
+          "patch": "16.24",
+          "ddragon_version": "16.24.1",
+          "champion_count": 173
+        },
+        "synergy_counter_meta": {
+          "patch": "26.24",
+          "data_checked": "2026-12-15",
+          "champions": 24,
+          "augment_count": 83
+        },
+        "daily_honey_champs": {
+          "patch": "26.24",
+          "basis_date": "2026-12-26",
+          "today": [
+            "브랜드",
+            "징크스",
+            "애쉬",
+            "미스 포츈",
+            "세라핀"
+          ]
+        },
+        "meta_deltas": {
+          "baseline_required": true,
+          "item_count": 24,
+          "trend_counts": {
+            "up": 0,
+            "down": 0,
+            "new": 24,
+            "same": 0
+          }
+        }
+      },
+      "unverified": [
+        "증바람 24챔피언의 아수라장 밸런스 보정치(site/extra/lol/index.html #lol-data, 26.24 · 2026-12-15)는 이 요약의 changes[] 에 넣지 않았습니다 — 26.24 공식 패치 노트의 아수라장 항목은 증강 조정만 게재해 챔피언 보정치 변경 이력과 자동 대조할 수 없습니다.",
+        "LoL 직전 스냅샷이 없어 챔피언/증강 메타 변동(▲/▼)은 표시하지 않습니다(baseline_required=true).",
+        "26.24 패치 노트의 전체 버그 수정·랭크 장식·시스템 요구 사항 변경은 하이라이트에서 제외했습니다(공식 노트 참조)."
+      ]
+    },
+    "tft": {
+      "slug": "tft",
+      "label": "TFT",
+      "patch": "19.2",
+      "patch_label": "19.2b",
+      "ddragon_version": "16.24.1",
+      "patch_date": "2026-12-15",
+      "checked_at": "2026-12-26",
+      "next_patch": "19.3",
+      "next_patch_at": "2027-01-07",
+      "source_url": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/",
+      "status": "verified",
+      "summary_lines": [
+        "19.2(2026-12-15 공개, 세트 첫 대형 패치) — 특성: 비전 마법사 6세트 주문력·HEARTSTEEL 7세트·일류 비트 4세트·True Damage B사이드 상향, 클래식 4세트 회복 하향·6세트 피해 증폭 상향, 재즈 4세트 리워크.",
+        "챔피언 상향: 릴리아·니코·카밀·트리스타나·브라이어·에코·쓰레쉬·문도 박사·스미치·트위스티드 페이트 · 하향: 직스·애쉬·그라가스·세라핀·잭스·이블린·오로라·그레이브즈·아칼리. 12-18 미드패치 19.2b에서 애니·잭스 추가 하향.",
+        "아이템: 적응형 투구·용의 발톱·내셔의 이빨·굳건한 심장·고속 연사포·추적자의 팔목 보호대 상향, 역병의 보석·리치베인 하향. OP.GG 기준 19.2b · 저장소 덱 11종 변동(▲3 ▼6 · 그 외 2) · 다음 패치 19.3은 2027-01-07 예정."
+      ],
+      "direction_counts": {
+        "buff": 24,
+        "nerf": 13,
+        "adjust": 3
+      },
+      "changes": [
+        {
+          "id": "tft-19-2-annie-19-2b",
+          "category": "champion",
+          "scope": "tft",
+          "direction": "nerf",
+          "entity_ids": [
+            "애니"
+          ],
+          "title": "애니 — 19.2b 미드패치 보호막 하향",
+          "detail": "보호막 325/375/525 (+주문력) → 300/350/475 (+주문력). 12월 18일 19.2b 미드패치.",
+          "status": "verified",
+          "source_url": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/",
+          "patch_label": "19.2b",
+          "verified_at": "2026-12-27"
+        },
+        {
+          "id": "tft-19-2-jax-19-2b",
+          "category": "champion",
+          "scope": "tft",
+          "direction": "nerf",
+          "entity_ids": [
+            "잭스"
+          ],
+          "title": "잭스 — 19.2b 미드패치 강화 공격 피해 하향",
+          "detail": "강화 공격 피해 200/300/480 (+주문력) → 190/285/450 (+주문력). 12월 18일 19.2b 미드패치.",
+          "status": "verified",
+          "source_url": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/",
+          "patch_label": "19.2b",
+          "verified_at": "2026-12-27"
+        },
+        {
+          "id": "tft-19-2-trait-arcanist",
+          "category": "trait",
+          "scope": "tft",
+          "direction": "buff",
+          "entity_ids": [
+            "비전 마법사"
+          ],
+          "title": "비전 마법사 — 6세트 주문력 상향",
+          "detail": "6세트 팀 전체 주문력 30% → 35%, 6세트 비전 마법사 주문력 75% → 80%.",
+          "status": "verified",
+          "source_url": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/",
+          "patch_label": "19.2",
+          "verified_at": "2026-12-27"
+        },
+        {
+          "id": "tft-19-2-trait-classical",
+          "category": "trait",
+          "scope": "tft",
+          "direction": "adjust",
+          "entity_ids": [
+            "클래식"
+          ],
+          "title": "클래식 — 4세트 회복 하향·6세트 피해 증폭 상향",
+          "detail": "4세트 회복 10% → 8%, 6세트 피해 증폭 35% → 38%.",
+          "status": "verified",
+          "source_url": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/",
+          "patch_label": "19.2",
+          "verified_at": "2026-12-27"
+        },
+        {
+          "id": "tft-19-2-trait-heartsteel",
+          "category": "trait",
+          "scope": "tft",
+          "direction": "buff",
+          "entity_ids": [
+            "HEARTSTEEL"
+          ],
+          "title": "HEARTSTEEL — 7세트 강화 효과 상향",
+          "detail": "7세트 강화 효과 +120% → +140%.",
+          "status": "verified",
+          "source_url": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/",
+          "patch_label": "19.2",
+          "verified_at": "2026-12-27"
+        },
+        {
+          "id": "tft-19-2-trait-hitmaker",
+          "category": "trait",
+          "scope": "tft",
+          "direction": "buff",
+          "entity_ids": [
+            "일류 비트"
+          ],
+          "title": "일류 비트 — 4세트 '빅 샷' 공격력 상향",
+          "detail": "4 일류 비트의 빅 샷 공격력 40% → 45%.",
+          "status": "verified",
+          "source_url": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/",
+          "patch_label": "19.2",
+          "verified_at": "2026-12-27"
+        },
+        {
+          "id": "tft-19-2-trait-jazz",
+          "category": "trait",
+          "scope": "tft",
+          "direction": "adjust",
+          "entity_ids": [
+            "재즈"
+          ],
+          "title": "재즈 — 4세트 리워크",
+          "detail": "4세트 리워크: 재즈 챔피언이 50% 더 받도록 변경, 'Trait Celebration' 추가.",
+          "status": "verified",
+          "source_url": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/",
+          "patch_label": "19.2",
+          "verified_at": "2026-12-27"
+        },
+        {
+          "id": "tft-19-2-trait-true-damage",
+          "category": "trait",
+          "scope": "tft",
+          "direction": "buff",
+          "entity_ids": [
+            "True Damage"
+          ],
+          "title": "True Damage — B사이드 패배 페널티 완화",
+          "detail": "B사이드 패배 시 페널티 20% → 10%, 패배당 블링 20 → 22. B사이드 프리즈매틱 퀘스트 완료 뒤 승리 시 블링 미차감.",
+          "status": "verified",
+          "source_url": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/",
+          "patch_label": "19.2",
+          "verified_at": "2026-12-27"
+        },
+        {
+          "id": "tft-19-2-lillia",
+          "category": "champion",
+          "scope": "tft",
+          "direction": "buff",
+          "entity_ids": [
+            "릴리아"
+          ],
+          "title": "릴리아 — 회복량 상향",
+          "detail": "회복량 305/375/575/775 (+주문력) → 330/400/600/800 (+주문력).",
+          "status": "verified",
+          "source_url": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/",
+          "patch_label": "19.2",
+          "verified_at": "2026-12-27"
+        },
+        {
+          "id": "tft-19-2-neeko",
+          "category": "champion",
+          "scope": "tft",
+          "direction": "buff",
+          "entity_ids": [
+            "니코"
+          ],
+          "title": "니코 — 스킬 피해량 상향",
+          "detail": "스킬 피해량 70/105/155/275 (+주문력) → 74/110/165/285 (+주문력).",
+          "status": "verified",
+          "source_url": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/",
+          "patch_label": "19.2",
+          "verified_at": "2026-12-27"
+        },
+        {
+          "id": "tft-19-2-varus",
+          "category": "champion",
+          "scope": "tft",
+          "direction": "buff",
+          "entity_ids": [
+            "바루스"
+          ],
+          "title": "바루스 — 기본 마나 하향(사용 여유)",
+          "detail": "기본 마나 30/70 → 30/65.",
+          "status": "verified",
+          "source_url": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/",
+          "patch_label": "19.2",
+          "verified_at": "2026-12-27"
+        },
+        {
+          "id": "tft-19-2-ziggs",
+          "category": "champion",
+          "scope": "tft",
+          "direction": "nerf",
+          "entity_ids": [
+            "직스"
+          ],
+          "title": "직스 — 적중 시 피해 하향",
+          "detail": "적중 시 피해 37/56/84 (+주문력) → 33/50/75 (+주문력).",
+          "status": "verified",
+          "source_url": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/",
+          "patch_label": "19.2",
+          "verified_at": "2026-12-27"
+        },
+        {
+          "id": "tft-19-2-ashe",
+          "category": "champion",
+          "scope": "tft",
+          "direction": "nerf",
+          "entity_ids": [
+            "애쉬"
+          ],
+          "title": "애쉬 — 적중 시 효과 계수 하향",
+          "detail": "적중 시 효과 계수 60% → 45% (룰루 버그 수정 뒤 과해진 연계 보정).",
+          "status": "verified",
+          "source_url": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/",
+          "patch_label": "19.2",
+          "verified_at": "2026-12-27"
+        },
+        {
+          "id": "tft-19-2-camille",
+          "category": "champion",
+          "scope": "tft",
+          "direction": "buff",
+          "entity_ids": [
+            "카밀"
+          ],
+          "title": "카밀 — 스킬 피해량 상향",
+          "detail": "스킬 피해량 180/270/450/800 (+공격력) → 195/290/475/825 (+공격력).",
+          "status": "verified",
+          "source_url": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/",
+          "patch_label": "19.2",
+          "verified_at": "2026-12-27"
+        },
+        {
+          "id": "tft-19-2-gragas",
+          "category": "champion",
+          "scope": "tft",
+          "direction": "nerf",
+          "entity_ids": [
+            "그라가스"
+          ],
+          "title": "그라가스 — 회복량 하향",
+          "detail": "회복량 60/66/74/85 (+주문력) → 55/60/65/75 (+주문력).",
+          "status": "verified",
+          "source_url": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/",
+          "patch_label": "19.2",
+          "verified_at": "2026-12-27"
+        },
+        {
+          "id": "tft-19-2-jax",
+          "category": "champion",
+          "scope": "tft",
+          "direction": "nerf",
+          "entity_ids": [
+            "잭스"
+          ],
+          "title": "잭스 — EDM 레이저 피해량 하향",
+          "detail": "EDM 레이저 피해 50/75/115 (+주문력) → 42/63/100 (+주문력).",
+          "status": "verified",
+          "source_url": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/",
+          "patch_label": "19.2",
+          "verified_at": "2026-12-27"
+        },
+        {
+          "id": "tft-19-2-renata",
+          "category": "champion",
+          "scope": "tft",
+          "direction": "buff",
+          "entity_ids": [
+            "레나타 글라스크"
+          ],
+          "title": "레나타 글라스크 — 스킬 피해량 상향",
+          "detail": "스킬 피해량 160/240/580/985 (+주문력) → 175/260/600/1000 (+주문력).",
+          "status": "verified",
+          "source_url": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/",
+          "patch_label": "19.2",
+          "verified_at": "2026-12-27"
+        },
+        {
+          "id": "tft-19-2-seraphine",
+          "category": "champion",
+          "scope": "tft",
+          "direction": "nerf",
+          "entity_ids": [
+            "세라핀"
+          ],
+          "title": "세라핀 — 스킬 피해량 하향",
+          "detail": "스킬 피해량 550/825/1160 (+주문력) → 520/780/1150 (+주문력).",
+          "status": "verified",
+          "source_url": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/",
+          "patch_label": "19.2",
+          "verified_at": "2026-12-27"
+        },
+        {
+          "id": "tft-19-2-tristana",
+          "category": "champion",
+          "scope": "tft",
+          "direction": "buff",
+          "entity_ids": [
+            "트리스타나"
+          ],
+          "title": "트리스타나 — 스킬 피해량 상향",
+          "detail": "스킬 피해량 135/205/310/530 (+공격력) → 140/210/315/535 (+공격력).",
+          "status": "verified",
+          "source_url": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/",
+          "patch_label": "19.2",
+          "verified_at": "2026-12-27"
+        },
+        {
+          "id": "tft-19-2-briar",
+          "category": "champion",
+          "scope": "tft",
+          "direction": "buff",
+          "entity_ids": [
+            "브라이어"
+          ],
+          "title": "브라이어 — 강화 공격 피해 상향",
+          "detail": "강화 공격 피해 80/120/190 (+공격력) → 83/125/210 (+공격력).",
+          "status": "verified",
+          "source_url": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/",
+          "patch_label": "19.2",
+          "verified_at": "2026-12-27"
+        },
+        {
+          "id": "tft-19-2-ekko",
+          "category": "champion",
+          "scope": "tft",
+          "direction": "buff",
+          "entity_ids": [
+            "에코"
+          ],
+          "title": "에코 — 패시브 회복 비율 상향",
+          "detail": "Rewind 패시브 30% → 35%.",
+          "status": "verified",
+          "source_url": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/",
+          "patch_label": "19.2",
+          "verified_at": "2026-12-27"
+        },
+        {
+          "id": "tft-19-2-evelynn",
+          "category": "champion",
+          "scope": "tft",
+          "direction": "nerf",
+          "entity_ids": [
+            "이블린"
+          ],
+          "title": "이블린 — 저항 무시 하향",
+          "detail": "저항 무시 40% → 35%.",
+          "status": "verified",
+          "source_url": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/",
+          "patch_label": "19.2",
+          "verified_at": "2026-12-27"
+        },
+        {
+          "id": "tft-19-2-aurora",
+          "category": "champion",
+          "scope": "tft",
+          "direction": "nerf",
+          "entity_ids": [
+            "오로라"
+          ],
+          "title": "오로라 — 스킬 최대 도약 거리 제한",
+          "detail": "스킬 최대 도약 거리 10칸 → 4칸.",
+          "status": "verified",
+          "source_url": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/",
+          "patch_label": "19.2",
+          "verified_at": "2026-12-27"
+        },
+        {
+          "id": "tft-19-2-graves",
+          "category": "champion",
+          "scope": "tft",
+          "direction": "nerf",
+          "entity_ids": [
+            "그레이브즈"
+          ],
+          "title": "그레이브즈 — 적중 시 효과 계수 하향",
+          "detail": "적중 시 효과 계수 60% → 40% (티티아틱 히드라 연계 억제).",
+          "status": "verified",
+          "source_url": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/",
+          "patch_label": "19.2",
+          "verified_at": "2026-12-27"
+        },
+        {
+          "id": "tft-19-2-thresh",
+          "category": "champion",
+          "scope": "tft",
+          "direction": "buff",
+          "entity_ids": [
+            "쓰레쉬"
+          ],
+          "title": "쓰레쉬 — 첫 회복량 상향",
+          "detail": "초기 회복량 320/440 (+주문력) → 340/475 (+주문력).",
+          "status": "verified",
+          "source_url": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/",
+          "patch_label": "19.2",
+          "verified_at": "2026-12-27"
+        },
+        {
+          "id": "tft-19-2-akali",
+          "category": "champion",
+          "scope": "tft",
+          "direction": "nerf",
+          "entity_ids": [
+            "아칼리"
+          ],
+          "title": "아칼리(K/DA) — 취약 디버프 하향",
+          "detail": "스킬 취약 디버프 10% → 8%.",
+          "status": "verified",
+          "source_url": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/",
+          "patch_label": "19.2",
+          "verified_at": "2026-12-27"
+        },
+        {
+          "id": "tft-19-2-aphelios",
+          "category": "champion",
+          "scope": "tft",
+          "direction": "buff",
+          "entity_ids": [
+            "아펠리오스"
+          ],
+          "title": "아펠리오스 — 기본 공격력 상향",
+          "detail": "기본 공격력 60 → 65.",
+          "status": "verified",
+          "source_url": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/",
+          "patch_label": "19.2",
+          "verified_at": "2026-12-27"
+        },
+        {
+          "id": "tft-19-2-dr-mundo",
+          "category": "champion",
+          "scope": "tft",
+          "direction": "buff",
+          "entity_ids": [
+            "문도 박사"
+          ],
+          "title": "문도 박사 — 저항·회복 상향",
+          "detail": "저항력 60 → 65, 즉시 회복 30% → 40%, 회복 계수 체력 10% → 12%·주문력 425/475 → 450/550.",
+          "status": "verified",
+          "source_url": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/",
+          "patch_label": "19.2",
+          "verified_at": "2026-12-27"
+        },
+        {
+          "id": "tft-19-2-nunu",
+          "category": "champion",
+          "scope": "tft",
+          "direction": "buff",
+          "entity_ids": [
+            "누누와 윌럼프"
+          ],
+          "title": "누누와 윌럼프 — 디스코 발동 횟수 하향(상향)",
+          "detail": "디스코 발동에 필요한 시전 횟수 6 → 5.",
+          "status": "verified",
+          "source_url": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/",
+          "patch_label": "19.2",
+          "verified_at": "2026-12-27"
+        },
+        {
+          "id": "tft-19-2-smeech",
+          "category": "champion",
+          "scope": "tft",
+          "direction": "buff",
+          "entity_ids": [
+            "스미치"
+          ],
+          "title": "스미치 — 휘두르기 피해·보호막 상향",
+          "detail": "기본 휘두르기 피해 200/300 (+공격력) → 215/330 (+공격력), 보호막 200/300 (+주문력) → 250/325 (+주문력).",
+          "status": "verified",
+          "source_url": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/",
+          "patch_label": "19.2",
+          "verified_at": "2026-12-27"
+        },
+        {
+          "id": "tft-19-2-twisted-fate",
+          "category": "champion",
+          "scope": "tft",
+          "direction": "buff",
+          "entity_ids": [
+            "트위스티드 페이트"
+          ],
+          "title": "트위스티드 페이트 — 주 대상 피해 상향",
+          "detail": "주 대상 피해 110/165 (+주문력) → 125/190 (+주문력).",
+          "status": "verified",
+          "source_url": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/",
+          "patch_label": "19.2",
+          "verified_at": "2026-12-27"
+        },
+        {
+          "id": "tft-19-2-adaptive-helm",
+          "category": "item",
+          "scope": "tft",
+          "direction": "buff",
+          "entity_ids": [
+            "적응형 투구"
+          ],
+          "title": "적응형 투구 — 저항 보너스 상향",
+          "detail": "저항 보너스 30 → 35 (찬란한 80 → 85).",
+          "status": "verified",
+          "source_url": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/",
+          "patch_label": "19.2",
+          "verified_at": "2026-12-27"
+        },
+        {
+          "id": "tft-19-2-dragons-claw",
+          "category": "item",
+          "scope": "tft",
+          "direction": "buff",
+          "entity_ids": [
+            "용의 발톱"
+          ],
+          "title": "용의 발톱 — 최대 체력 비율 상향",
+          "detail": "최대 체력 비율 6% → 9%.",
+          "status": "verified",
+          "source_url": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/",
+          "patch_label": "19.2",
+          "verified_at": "2026-12-27"
+        },
+        {
+          "id": "tft-19-2-nashors-tooth",
+          "category": "item",
+          "scope": "tft",
+          "direction": "buff",
+          "entity_ids": [
+            "내셔의 이빨"
+          ],
+          "title": "내셔의 이빨 — 공격 속도 상향",
+          "detail": "공격 속도 10% → 15%.",
+          "status": "verified",
+          "source_url": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/",
+          "patch_label": "19.2",
+          "verified_at": "2026-12-27"
+        },
+        {
+          "id": "tft-19-2-steadfast-heart",
+          "category": "item",
+          "scope": "tft",
+          "direction": "buff",
+          "entity_ids": [
+            "굳건한 심장"
+          ],
+          "title": "굳건한 심장 — 체력 상향",
+          "detail": "체력 250 → 300.",
+          "status": "verified",
+          "source_url": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/",
+          "patch_label": "19.2",
+          "verified_at": "2026-12-27"
+        },
+        {
+          "id": "tft-19-2-lich-bane",
+          "category": "item",
+          "scope": "tft",
+          "direction": "nerf",
+          "entity_ids": [
+            "리치베인"
+          ],
+          "title": "리치베인 — 주문력 하향",
+          "detail": "주문력 200/200/300/400/500/600/600/600 → 175/175/275/375/475/575/575/575.",
+          "status": "verified",
+          "source_url": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/",
+          "patch_label": "19.2",
+          "verified_at": "2026-12-27"
+        },
+        {
+          "id": "tft-19-2-rapid-firecannon",
+          "category": "item",
+          "scope": "tft",
+          "direction": "buff",
+          "entity_ids": [
+            "고속 연사포"
+          ],
+          "title": "고속 연사포 — 피해 증폭 상향",
+          "detail": "피해 증폭 5% → 8%.",
+          "status": "verified",
+          "source_url": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/",
+          "patch_label": "19.2",
+          "verified_at": "2026-12-27"
+        },
+        {
+          "id": "tft-19-2-seekers-armguard",
+          "category": "item",
+          "scope": "tft",
+          "direction": "buff",
+          "entity_ids": [
+            "추적자의 팔목 보호대"
+          ],
+          "title": "추적자의 팔목 보호대 — 저항·흡혈 상향",
+          "detail": "방어력·마법 저항 10 → 15, 흡혈 20 → 25.",
+          "status": "verified",
+          "source_url": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/",
+          "patch_label": "19.2",
+          "verified_at": "2026-12-27"
+        },
+        {
+          "id": "tft-19-2-blighting-jewel",
+          "category": "item",
+          "scope": "tft",
+          "direction": "nerf",
+          "entity_ids": [
+            "역병의 보석"
+          ],
+          "title": "역병의 보석 — 마법 저항 감소 하향",
+          "detail": "마법 저항 감소 3 → 2.",
+          "status": "verified",
+          "source_url": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/",
+          "patch_label": "19.2",
+          "verified_at": "2026-12-27"
+        },
+        {
+          "id": "tft-19-2-augment-cloning",
+          "category": "augment",
+          "scope": "tft",
+          "direction": "adjust",
+          "entity_ids": [
+            "복제 생성"
+          ],
+          "title": "복제 생성 — 상위 코스트 등장 확률 상향",
+          "detail": "상위 코스트 유닛 등장 확률 소폭 상향(제어 감소·변동성 증가). 저장소 data/tft/meta.json augment_patch_note 가 19.2 공식 패치 노트의 '복제 생성' 조정을 확인. 증강 등급 20종은 19.1 기준 편집 판단(augment_patch)으로 유지.",
+          "status": "verified",
+          "source_url": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/",
+          "patch_label": "19.2",
+          "verified_at": "2026-12-27"
+        }
+      ],
+      "data_basis": {
+        "tft_meta": {
+          "patch_version": "19.2",
+          "patch_since": "2026-12-15",
+          "augment_patch": "19.1",
+          "opgg_patch_label": "19.2b",
+          "decks": 11,
+          "traits": 21,
+          "checked_at": "2026-12-26"
+        },
+        "meta_deltas": {
+          "item_count": 11,
+          "trend_counts": {
+            "up": 3,
+            "down": 6,
+            "new": 0,
+            "same": 2
+          },
+          "as_of": "2026-12-26T15:08:02+09:00",
+          "previous_as_of": "2026-12-26T13:20:08+09:00"
+        }
+      },
+      "unverified": [
+        "증강 20종 등급은 19.1 기준 편집 판단 유지 — 19.2 증강 등급을 판정할 공개 출처가 없어 19.2 등급으로 표기하지 않습니다(data/tft/meta.json augment_patch_note).",
+        "19.2 공식 패치 노트의 전체 항목(개막 인카운터·증강 다수·3성 유닛·더블 업 등) 중 하이라이트만 수록했습니다 — 전체 목록은 공식 패치 노트를 봅니다.",
+        "19.2b(미드패치)는 공식 19.2 노트의 12월 18일 추가분과 data/patch-pipeline.json next_patch_note(애니·잭스 너프)로 대조했습니다."
+      ]
+    },
+    "silver-palace": {
+      "slug": "silver-palace",
+      "label": "실버 팰리스",
+      "patch": "1.0",
+      "patch_label": "1.0",
+      "game_version": "1.0",
+      "checked_at": "2026-12-15",
+      "next_patch": null,
+      "next_patch_at": null,
+      "update_notice_date": "2026-12-24",
+      "source_url": "https://silverpalace.elementagames.com/ko-kr/newsDetail?id=390",
+      "source_url_news": "https://silverpalace.elementagames.com/ko-kr/news",
+      "compensation": "리액터 결정 ×100 (수정 후 24시간 이내 게임 내 우편 지급 — 공식 공지 기준)",
+      "status": "verified",
+      "summary_lines": [
+        "12월 24일 공식 업데이트(공지 newsDetail?id=390) — 캐릭터·파트너·승마술 화면 상호작용 최적화·로딩 단축, 채집 재료·보물상자 아이콘·리액터 촉매 표시 개선, 다수 적 등장 시 적 공격 빈도 최적화.",
+        "캐릭터 7명 관련 스킬 오작동 수정 — 퍼소 '두 번째 심장' 리액터 회복, 렉스 2차 천성 분노 반환, 구시아 파티 피해 10% 효과, 신시아 2세 '케이크볼의 도약', 알프 '영식 산탄' 범위, 덜커덩 팀장·코델리아 리액터 20pt 패시브.",
+        "12개 언어 텍스트·스토리 효과음 최적화, AMD 그래픽카드·PS5 표시 문제 수정 포함 — 공지에 패치 버전 표기는 없고 저장소 기준 패치 1.0(기준일 2026-12-15) · 보상 '리액터 결정 ×100' 우편 지급."
+      ],
+      "direction_counts": {
+        "buff": 0,
+        "nerf": 0,
+        "adjust": 14
+      },
+      "changes": [
+        {
+          "id": "sp-2026-12-24-world-screens",
+          "category": "system",
+          "scope": "live-update",
+          "direction": "adjust",
+          "entity_ids": [],
+          "title": "캐릭터·파트너·승마술 화면 최적화",
+          "detail": "월드·메인 메뉴에서 캐릭터·파트너·승마술 화면을 열 때의 상호작용을 최적화하고 해당 화면의 로딩 시간을 단축.",
+          "status": "verified",
+          "source_url": "https://silverpalace.elementagames.com/ko-kr/newsDetail?id=390",
+          "patch_label": "1.0",
+          "verified_at": "2026-12-27"
+        },
+        {
+          "id": "sp-2026-12-24-enemy-attack-rate",
+          "category": "system",
+          "scope": "live-update",
+          "direction": "adjust",
+          "entity_ids": [],
+          "title": "다수 적 등장 시 적 공격 빈도 최적화",
+          "detail": "전투 중 다수의 적이 등장할 때 적의 공격 빈도를 최적화.",
+          "status": "verified",
+          "source_url": "https://silverpalace.elementagames.com/ko-kr/newsDetail?id=390",
+          "patch_label": "1.0",
+          "verified_at": "2026-12-27"
+        },
+        {
+          "id": "sp-2026-12-24-reactor-ui",
+          "category": "system",
+          "scope": "live-update",
+          "direction": "adjust",
+          "entity_ids": [],
+          "title": "리액터 화면 장착 촉매제 표시 개선",
+          "detail": "「리액터」 화면에서 장착된 촉매제의 표시 효과를 최적화해 장착 상태를 더 쉽게 확인할 수 있게 개선.",
+          "status": "verified",
+          "source_url": "https://silverpalace.elementagames.com/ko-kr/newsDetail?id=390",
+          "patch_label": "1.0",
+          "verified_at": "2026-12-27"
+        },
+        {
+          "id": "sp-2026-12-24-firtho-second-heart",
+          "category": "character",
+          "scope": "live-update",
+          "direction": "adjust",
+          "entity_ids": [
+            "퍼소"
+          ],
+          "title": "퍼소 — '두 번째 심장' 사용 후 리액터 에너지 회복 비정상 수정",
+          "detail": "캐릭터 퍼소의 스킬 '두 번째 심장' 사용 후 일부 상황에서 리액터 에너지 회복이 비정상적으로 적용되던 문제를 수정.",
+          "status": "verified",
+          "source_url": "https://silverpalace.elementagames.com/ko-kr/newsDetail?id=390",
+          "patch_label": "1.0",
+          "verified_at": "2026-12-27"
+        },
+        {
+          "id": "sp-2026-12-24-rex-fury-refund",
+          "category": "character",
+          "scope": "live-update",
+          "direction": "adjust",
+          "entity_ids": [
+            "렉스"
+          ],
+          "title": "렉스 — 2차 천성 각성 후 분노 반환 효과 미발동 수정",
+          "detail": "렉스의 두 번째 천성 각성 후 일부 상황에서 '[스킬·쌍경찰봉] 및 [스킬·긴 봉] 사용 시 소모한 [분노] 반환' 효과가 발동하지 않던 문제를 수정.",
+          "status": "verified",
+          "source_url": "https://silverpalace.elementagames.com/ko-kr/newsDetail?id=390",
+          "patch_label": "1.0",
+          "verified_at": "2026-12-27"
+        },
+        {
+          "id": "sp-2026-12-24-gucia-team-damage",
+          "category": "character",
+          "scope": "live-update",
+          "direction": "adjust",
+          "entity_ids": [
+            "구시아"
+          ],
+          "title": "구시아 — 2차 천성 각성 후 파티 피해 10% 증가 효과 비정상 발동 수정",
+          "detail": "구시아의 두 번째 천성 각성 후 '[기습기 발동 시 파티 내 모든 캐릭터의 피해 10% 증가]' 효과가 비정상적으로 발동하던 문제를 수정.",
+          "status": "verified",
+          "source_url": "https://silverpalace.elementagames.com/ko-kr/newsDetail?id=390",
+          "patch_label": "1.0",
+          "verified_at": "2026-12-27"
+        },
+        {
+          "id": "sp-2026-12-24-teamleader-cordelia-passive",
+          "category": "character",
+          "scope": "live-update",
+          "direction": "adjust",
+          "entity_ids": [
+            "덜커덩 팀장",
+            "코델리아"
+          ],
+          "title": "덜커덩 팀장·코델리아 — 그로기 후 리액터 에너지 20pt 획득 패시브 미발동 수정",
+          "detail": "일부 상황에서 캐릭터 덜커덩 팀장 및 코델리아가 적을 그로기 상태로 만든 뒤 패시브 스킬 효과인 [리액터 에너지 20pt 획득]이 발동하지 않던 문제를 수정.",
+          "status": "verified",
+          "source_url": "https://silverpalace.elementagames.com/ko-kr/newsDetail?id=390",
+          "patch_label": "1.0",
+          "verified_at": "2026-12-27"
+        },
+        {
+          "id": "sp-2026-12-24-sneak-attack-damage",
+          "category": "character",
+          "scope": "live-update",
+          "direction": "adjust",
+          "entity_ids": [],
+          "title": "기습기 발동 시 공격 종료 전 피해를 받던 문제 수정",
+          "detail": "일부 캐릭터의 기습기 발동 시 공격이 종료되기 전에도 피해를 받던 문제를 수정.",
+          "status": "verified",
+          "source_url": "https://silverpalace.elementagames.com/ko-kr/newsDetail?id=390",
+          "patch_label": "1.0",
+          "verified_at": "2026-12-27"
+        },
+        {
+          "id": "sp-2026-12-24-cintia-cakeball",
+          "category": "character",
+          "scope": "live-update",
+          "direction": "adjust",
+          "entity_ids": [
+            "신시아 2세"
+          ],
+          "title": "신시아 2세 — '케이크볼의 도약' 받는 피해 계산 비정상 수정",
+          "detail": "캐릭터 신시아 2세의 스킬 '케이크볼의 도약' 사용 시 적에게 받는 피해가 비정상적으로 계산되던 문제를 수정.",
+          "status": "verified",
+          "source_url": "https://silverpalace.elementagames.com/ko-kr/newsDetail?id=390",
+          "patch_label": "1.0",
+          "verified_at": "2026-12-27"
+        },
+        {
+          "id": "sp-2026-12-24-alf-ritual-shotgun",
+          "category": "character",
+          "scope": "live-update",
+          "direction": "adjust",
+          "entity_ids": [
+            "알프"
+          ],
+          "title": "알프 — '영식 산탄' 사격 피해 범위 비정상 적용 수정",
+          "detail": "캐릭터 알프의 스킬 '영식 산탄' 사용 시 사격 피해 범위가 비정상적으로 적용되던 문제를 수정.",
+          "status": "verified",
+          "source_url": "https://silverpalace.elementagames.com/ko-kr/newsDetail?id=390",
+          "patch_label": "1.0",
+          "verified_at": "2026-12-27"
+        },
+        {
+          "id": "sp-2026-12-24-i18n-text-voice",
+          "category": "system",
+          "scope": "live-update",
+          "direction": "adjust",
+          "entity_ids": [],
+          "title": "12개 언어 텍스트·스토리 효과음 최적화",
+          "detail": "12개 언어의 텍스트 및 스토리 효과음 최적화 — 텍스트 겹침·코드 노출, 중국어 강제 표시, 자막과 대사 불일치, 효과음과 화면 불일치 등을 수정.",
+          "status": "verified",
+          "source_url": "https://silverpalace.elementagames.com/ko-kr/newsDetail?id=390",
+          "patch_label": "1.0",
+          "verified_at": "2026-12-27"
+        },
+        {
+          "id": "sp-2026-12-24-device-graphics",
+          "category": "system",
+          "scope": "live-update",
+          "direction": "adjust",
+          "entity_ids": [],
+          "title": "AMD 그래픽카드·PS5 표시 문제 수정",
+          "detail": "AMD 그래픽카드 탑재 일부 기기에서 건물 내부 배경·NPC·나무 모델링이 비정상 표시되던 문제, PS5에서 '센터 원탑' 하수도 화면 깜빡임과 '사무소 명함' 조작 안내 아이콘·탐정 UID 표시 문제를 수정.",
+          "status": "verified",
+          "source_url": "https://silverpalace.elementagames.com/ko-kr/newsDetail?id=390",
+          "patch_label": "1.0",
+          "verified_at": "2026-12-27"
+        },
+        {
+          "id": "sp-2026-12-24-quest-blockers",
+          "category": "system",
+          "scope": "live-update",
+          "direction": "adjust",
+          "entity_ids": [],
+          "title": "퀘스트·콘텐츠 진행 막힘 여러 건 수정",
+          "detail": "서브 퀘스트 「사업 확장」-「공모가 되기 위한 첫걸음」의 알프 상호작용 문제, 「시민 의뢰」-「지난날에 바치는 노래」 진행 막힘, 「가상 실험」-「장기 과제」 아이콘 색상, 「탐정의 지령」 보상 팝업 표시, 「힐베르트 호텔」 다음 객실 전투 시작 불가 등을 수정.",
+          "status": "verified",
+          "source_url": "https://silverpalace.elementagames.com/ko-kr/newsDetail?id=390",
+          "patch_label": "1.0",
+          "verified_at": "2026-12-27"
+        },
+        {
+          "id": "sp-2026-12-24-misc-fixes",
+          "category": "system",
+          "scope": "live-update",
+          "direction": "adjust",
+          "entity_ids": [],
+          "title": "기타 문제 수정 — 채집 경로 추적·주의/탐색 아이콘·게임패드 키 충돌 등",
+          "detail": "재료 채집 지역 이동 후 대상 추적 불가, '챌린지' 스테이지 아이콘 색상, 버드 우편 알림 표시, 장비 고도화·조작 모드 교체 시 게임패드 키 설정 충돌 등을 수정. 수정 보상으로 「리액터 결정」×100 을 수정 후 24시간 이내 게임 내 우편으로 지급한다고 공지.",
+          "status": "verified",
+          "source_url": "https://silverpalace.elementagames.com/ko-kr/newsDetail?id=390",
+          "patch_label": "1.0",
+          "verified_at": "2026-12-27"
+        }
+      ],
+      "data_basis": {
+        "silver_palace_meta": {
+          "patch_version": "1.0",
+          "game_version": "1.0",
+          "checked_at": "2026-12-15",
+          "characters": 20,
+          "sections_checked_at": {
+            "characters": "2026-12-15",
+            "attributes": "2026-12-15",
+            "bosses": "2026-12-15",
+            "missions": "2026-12-15",
+            "missions_gate_bosses": "2026-12-16",
+            "puzzle_guides": "2026-12-26"
+          }
+        },
+        "facts": {
+          "vitality_cap": 240,
+          "gate_count": 8,
+          "starter_pull_guaranteed_characters": 1
+        }
+      },
+      "unverified": [
+        "공식 업데이트 공지(newsDetail?id=390)에는 패치 버전 문자열(1.0.x)이 표기되지 않았습니다 — 패치 번호 1.0 은 data/game-data/silver-palace/meta.json 기준(checked_at 2026-12-15)입니다.",
+        "12월 24일 업데이트는 버그 수정·최적화만 있고 수치 밸런스(상향/하향) 변경은 공지에 없어 모든 항목을 direction='adjust' 로 표기했습니다.",
+        "다음 패치 일정은 공식 미공개(next_patch_at=null)입니다."
+      ]
+    }
+  }
+}
