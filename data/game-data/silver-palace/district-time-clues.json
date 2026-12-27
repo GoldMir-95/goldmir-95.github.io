@@ -5,7 +5,7 @@
   "generated_at": "2026-12-26T18:40:00+09:00",
   "status": "partial",
   "scope": "실버니아 결정 수 상위 5대 구역 × 시간대 3종(낮/황혼/심야)",
-  "note": "5대 구역(센트럴 토로이드·퍼스트 크라운·펠릭스·노스 처치 쿼터·메도우)의 결정·상자·퍼즐·전투·유실물 수치는 silver-palace-district-exploration-guide 의 구역 표(2026-12-14 지도 집계)와 missions.json#silvernia-district-index 를 그대로 씁니다. 게임 내 낮/황혼/심야 시간대별 등장 단서는 저장소·공개 자료에서 확인되지 않아 모든 구역 times.*.status=\"unverified\" 이고, 시간대 배정은 전술 맵이 이미 쓰던 \"결정 수 순위 상대 동선(긴 동선/보통/짧게 마무리)\"을 낮/황혼/심야에 대응시킨 편집 표기입니다(게임 내 시간 제한 아님). 확인된 유일한 게임 내 시각 조건은 missions.json#the-dead-scene 의 \"17:00 이후\" 이며 time_condition_missions 에 적었습니다.",
+  "note": "5대 구역(센트럴 토로이드·퍼스트 크라운·펠릭스·노스 처치 쿼터·메도우)의 결정·상자·퍼즐·전투·유실물 수치는 silver-palace-district-exploration-guide 의 구역 표(2026-12-14 지도 집계)와 missions.json#silvernia-district-index 를 그대로 씁니다. 게임 내 낮/황혼/심야 시간대별 등장 단서는 저장소·공개 자료에서 확인되지 않아 모든 구역 times.*.status=\"unverified\" 이고, 시간대 배정은 전술 맵이 이미 쓰던 \"결정 수 순위 상대 동선(긴 동선/보통/짧게 마무리)\"을 낮/황혼/심야에 대응시킨 NEXA 표기입니다(게임 내 시간 제한 아님). 확인된 유일한 게임 내 시각 조건은 missions.json#the-dead-scene 의 \"17:00 이후\" 이며 time_condition_missions 에 적었습니다.",
   "sources": {
     "missions": "data/game-data/silver-palace/missions.json (52행 · verified_at 2026-12-15)",
     "facts": "data/game-data/silver-palace/facts.json",
@@ -111,7 +111,7 @@
         "basis": "relative-route-order",
         "in_game_time_limit": false,
         "source": "site/extra/silver-palace/index.html (.card-note: \"시간대 구분은 결정 수 순위의 상대 동선 기준이며 게임 내 시간 제한이 아닙니다\") · 후속 149-B 시간대 필터 사양",
-        "note": "결정 수 상위 5구역을 2/2/1 묶음으로 긴 동선·보통·짧게 마무리에 대응시킨 편집 표기이며, 게임 안의 낮/황혼/심야 제한이 아닙니다."
+        "note": "결정 수 상위 5구역을 2/2/1 묶음으로 긴 동선·보통·짧게 마무리에 대응시킨 NEXA 표기이며, 게임 안의 낮/황혼/심야 제한이 아닙니다."
       },
       "bottleneck_missions": [
         {
@@ -200,7 +200,7 @@
         "basis": "relative-route-order",
         "in_game_time_limit": false,
         "source": "site/extra/silver-palace/index.html (.card-note: \"시간대 구분은 결정 수 순위의 상대 동선 기준이며 게임 내 시간 제한이 아닙니다\") · 후속 149-B 시간대 필터 사양",
-        "note": "결정 수 상위 5구역을 2/2/1 묶음으로 긴 동선·보통·짧게 마무리에 대응시킨 편집 표기이며, 게임 안의 낮/황혼/심야 제한이 아닙니다."
+        "note": "결정 수 상위 5구역을 2/2/1 묶음으로 긴 동선·보통·짧게 마무리에 대응시킨 NEXA 표기이며, 게임 안의 낮/황혼/심야 제한이 아닙니다."
       },
       "bottleneck_missions": [
         {
@@ -289,7 +289,7 @@
         "basis": "relative-route-order",
         "in_game_time_limit": false,
         "source": "site/extra/silver-palace/index.html (.card-note: \"시간대 구분은 결정 수 순위의 상대 동선 기준이며 게임 내 시간 제한이 아닙니다\") · 후속 149-B 시간대 필터 사양",
-        "note": "결정 수 상위 5구역을 2/2/1 묶음으로 긴 동선·보통·짧게 마무리에 대응시킨 편집 표기이며, 게임 안의 낮/황혼/심야 제한이 아닙니다."
+        "note": "결정 수 상위 5구역을 2/2/1 묶음으로 긴 동선·보통·짧게 마무리에 대응시킨 NEXA 표기이며, 게임 안의 낮/황혼/심야 제한이 아닙니다."
       },
       "bottleneck_missions": [
         {
@@ -366,7 +366,7 @@
         "basis": "relative-route-order",
         "in_game_time_limit": false,
         "source": "site/extra/silver-palace/index.html (.card-note: \"시간대 구분은 결정 수 순위의 상대 동선 기준이며 게임 내 시간 제한이 아닙니다\") · 후속 149-B 시간대 필터 사양",
-        "note": "결정 수 상위 5구역을 2/2/1 묶음으로 긴 동선·보통·짧게 마무리에 대응시킨 편집 표기이며, 게임 안의 낮/황혼/심야 제한이 아닙니다."
+        "note": "결정 수 상위 5구역을 2/2/1 묶음으로 긴 동선·보통·짧게 마무리에 대응시킨 NEXA 표기이며, 게임 안의 낮/황혼/심야 제한이 아닙니다."
       },
       "bottleneck_missions": [
         {
@@ -455,7 +455,7 @@
         "basis": "relative-route-order",
         "in_game_time_limit": false,
         "source": "site/extra/silver-palace/index.html (.card-note: \"시간대 구분은 결정 수 순위의 상대 동선 기준이며 게임 내 시간 제한이 아닙니다\") · 후속 149-B 시간대 필터 사양",
-        "note": "결정 수 상위 5구역을 2/2/1 묶음으로 긴 동선·보통·짧게 마무리에 대응시킨 편집 표기이며, 게임 안의 낮/황혼/심야 제한이 아닙니다."
+        "note": "결정 수 상위 5구역을 2/2/1 묶음으로 긴 동선·보통·짧게 마무리에 대응시킨 NEXA 표기이며, 게임 안의 낮/황혼/심야 제한이 아닙니다."
       },
       "bottleneck_missions": [
         {
