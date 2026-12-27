@@ -8,9 +8,12 @@
  *   · 같은 기기·게임·검색어·메모 10분 내 재제출 → 200 duplicate:true (새 행 없음).
  *   · 실제 시트 append(쓰기 권한)는 운영 연결 전이라 서버 인스턴스 대기열에만 쌓는다(storage 표시).
  *   구현은 `@/lib/ugc-api` 의 handleReportsPost — 이 파일은 HTTP 메서드 배선만 한다.
+ *   168-A: POST 앞에 공용 레이트 리밋(reports · 분당 20회)을 두고, 모든 응답에 보안 헤더를 붙인다.
  */
 import { NextResponse } from "next/server";
 
+import { withSecurityHeaders } from "@/lib/cache-headers";
+import { enforceRateLimit, rateLimitBody } from "@/lib/rate-limit";
 import { handleReportsPost, reportsMethodNotAllowed, type ApiResult } from "@/lib/ugc-api";
 
 export const runtime = "nodejs";
@@ -19,11 +22,15 @@ export const dynamic = "force-dynamic";
 function respond(outcome: ApiResult): NextResponse {
   return NextResponse.json(outcome.body, {
     status: outcome.status,
-    headers: { "Cache-Control": "no-store", ...(outcome.headers ?? {}) },
+    headers: withSecurityHeaders({ "Cache-Control": "no-store", ...(outcome.headers ?? {}) }),
   });
 }
 
 export async function POST(request: Request): Promise<NextResponse> {
+  const limit = enforceRateLimit(request, "reports");
+  if (!limit.allowed) {
+    return respond({ status: 429, body: rateLimitBody(limit.decision), headers: limit.headers });
+  }
   return respond(await handleReportsPost(request));
 }
 
