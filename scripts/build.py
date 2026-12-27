@@ -531,6 +531,46 @@ EXTRA_APPS = {
     },
 }
 
+# 178-B: VideoGame JSON-LD genre — slug → 언어별 장르 표기.
+# 공식 출처로 확인된 장르만 적습니다(178-A 실측: 노드 102개 전부 genre 누락).
+# ananta·gta-6 는 178-A 공식 매핑안 그대로, dednet·palworld-mobile 은
+# data/games/<slug>/game_meta.json 의 genres 라벨(플랫폼 표기 '콘솔 우선'·
+# '모바일' 제외), silver-palace·genshin 은 공식 스토어 설명(open-world
+# detective action RPG / 오픈월드+액션 RPG), lol 은 Riot 공식 MOBA 표기,
+# maplestory 는 2D 횡스크롤 MMORPG 입니다. 여기 없는 slug 는 genre 를
+# 추측해 채우지 않고 생략합니다.
+VIDEO_GAME_GENRES: dict[str, dict[str, list[str]]] = {
+    "ananta": {"ko": ["어반 오픈 월드 RPG"], "en": ["Urban open world RPG"],
+               "zh-Hant": ["都市題材開放世界 RPG"]},
+    "gta-6": {"ko": ["액션 어드벤처"], "en": ["Action Adventure"],
+              "zh-Hant": ["動作與冒險"]},
+    "dednet": {"ko": ["멀티플레이 FPS", "로그라이트"],
+               "en": ["Multiplayer FPS", "Roguelite"],
+               "zh-Hant": ["多人 FPS", "Roguelite"]},
+    "palworld-mobile": {"ko": ["팰 수집", "오픈월드 생존"],
+                        "en": ["Creature collection", "Open-world survival"],
+                        "zh-Hant": ["幻獸收集", "開放世界生存"]},
+    "silver-palace": {"ko": ["오픈월드 추리 액션 RPG"],
+                      "en": ["Open-world detective action RPG"],
+                      "zh-Hant": ["開放世界推理動作 RPG"]},
+    "genshin": {"ko": ["오픈월드 액션 RPG"], "en": ["Open-world action RPG"],
+                "zh-Hant": ["開放世界動作 RPG"]},
+    "lol": {"ko": ["MOBA"], "en": ["MOBA"], "zh-Hant": ["MOBA"]},
+    "maplestory": {"ko": ["2D 횡스크롤 MMORPG"],
+                   "en": ["2D side-scrolling MMORPG"],
+                   "zh-Hant": ["2D 橫向捲軸 MMORPG"]},
+}
+
+
+def video_game_genre(slug: str | None, lang: str) -> list[str] | None:
+    """178-B: 확인된 장르만 반환 — 매핑에 없는 slug 는 None(genre 생략)."""
+    genres = VIDEO_GAME_GENRES.get(slug or "")
+    if not genres:
+        return None
+    values = genres.get(lang) or genres.get("en") or []
+    return list(values) or None
+
+
 # 허브 첫 화면에서 바로 눌러 들어가는 실전 도구. (i18n 키, 게임 slug 또는 None, href)
 HUB_TOOLS = [
     ("lol-aug", "lol", "#tab-mayhem"),
@@ -5045,6 +5085,10 @@ class Site:
         if game is not None:
             article["about"] = {"@type": "VideoGame", "name": game.title(lang),
                                "url": f"{self.origin}{self.url(lang, game, 'home')}"}
+            # 178-B: 확인된 장르만 genre 로(매핑 없으면 생략).
+            genre = video_game_genre(game.slug, lang)
+            if genre:
+                article["about"]["genre"] = genre
         else:
             # 063-A: 독립 허브 게임(실버 팰리스 등) 가이드도 about 을 붙입니다.
             group = self.guide_game_slug(guide)
@@ -5052,6 +5096,9 @@ class Site:
                 article["about"] = {"@type": "VideoGame",
                                     "name": self.app_label(group, lang),
                                     "url": f"{self.origin}{self.extra_app_href(group)}"}
+                genre = video_game_genre(group, lang)
+                if genre:
+                    article["about"]["genre"] = genre
         if guide.tags:
             article["keywords"] = ", ".join(guide.tags)
         graph = [article, {"@type": "BreadcrumbList", "itemListElement": items}]
@@ -5208,6 +5255,10 @@ class Site:
             "author": {"@type": "Organization", "name": meta.get("developer", "")},
             "gamePlatform": [p.get("label", "") for p in meta.get("platforms", [])],
         }
+        # 178-B: 확인된 장르만 genre 로(매핑 없으면 생략).
+        genre = video_game_genre(game.slug, lang)
+        if genre:
+            video_game["genre"] = genre
         if game.title_en() != game.title(lang):
             video_game["alternateName"] = [game.title_en()]
         for key in ("publisher", "author"):
