@@ -32,7 +32,7 @@ EXPECTED_IDS = (
     "corrupt_json_build_guard",
     "overlay_50kb_overflow",
 )
-C_GROUP = tuple(range(287, 305))  # 유효 최신 PR 18건 (#287~#304)
+C_GROUP = tuple(range(287, 306))  # 유효 최신 PR 19건 (#287~#305)
 
 
 def _load_script_module():
@@ -236,9 +236,10 @@ class TestRunbook:
     def test_runbook_has_master_merge_order_for_valid_prs(self):
         text = RUNBOOK.read_text(encoding="utf-8")
         assert "gh pr list" in text
-        assert "73건" in text
+        assert "73건" in text and "75건" in text
         for n in C_GROUP:
             assert f"#{n}" in text, f"PR #{n} 누락"
+        assert "#306" in text and "90e69afc0ee83a47060ce41a237f033f816908b1" in text
         assert "충돌 0" in text
         assert "gh pr ready" in text and "gh pr merge" in text
         assert "d6fb7c82" in text
@@ -262,7 +263,7 @@ class TestRunbook:
 
     def test_runbook_marks_in_progress_rounds_and_approval_only(self):
         text = RUNBOOK.read_text(encoding="utf-8")
-        for marker in ("166-A", "166-B", "166-C", "167", "168", "169-A", "진행 중", "PR #304"):
+        for marker in ("166-A", "166-B", "166-C", "167", "168", "169-A", "진행 중", "PR #304", "PR #305", "PR #306"):
             assert marker in text, f"진행 중 표시 누락: {marker}"
         assert "사용자 명시 승인" in text
         assert "실행하지 않았다" in text
@@ -274,3 +275,5 @@ class TestRunbook:
         assert "scripts/test_disaster_recovery.py" in text
         assert "오류 0 · 경고 0" in text
         assert "build_overlay_bundle.py --check" in text
+        assert "audit_i18n_parity.py --check" in text
+        assert "tests/166a" in text

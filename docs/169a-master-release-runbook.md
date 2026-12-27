@@ -1,30 +1,30 @@
 # 169-A — 마스터 원샷 병합 · 구형 PR 정리 런북 (최종판)
 
 > **기준 `origin/source`**: `d6fb7c82cd3a373ac4ffbe66b878d5d30999a662` (`feat(lol): 챔피언 상세 페이지·검색 바로 진입·기본 지표 제거 배포`) — 169-A 작업 시작·종료 시점 동일.
-> **PR 목록 실측**: 2026-12-27 18:51 KST · `gh pr list -R GoldMir-95/goldmir-95.github.io --state open --limit 200` → **열린 PR 73건** (169-A PR 생성 전 기준, 생성 후 74건).
+> **PR 목록 실측**: 2026-12-27 18:51 KST · `gh pr list -R GoldMir-95/goldmir-95.github.io --state open --limit 200` → **열린 PR 73건**. 같은 시각 18:51:51 KST 에 **PR #305(166-A)** 가 열리고, 169-A 가 **PR #306** 으로 생성되어 **현재 열린 PR 75건** (부록 A = 73건 실측 표 + #305 행 · 169-A = #306).
 > **선행 런북**: `docs/160a-release-merge-commands.md` (164-A · PR #302 판본). 이 문서가 169-A 시점의 최종판이며, #294~#304 의 최신 번호·실측을 반영해 대체한다.
 > **⚠ 이 문서는 명령·순서만 확정한다 — 실제 `gh pr ready` · `gh pr merge` · `gh pr close` · 운영 배포는 하나도 실행하지 않았다.** 아래 모든 명령은 **사용자 승인 후 실행** 용도로만 기록했고(사용자 명시 승인 후에만 실행), 실행 전에는 읽기 전용 점검(§2)만 한다. `source` 로의 push(병합)는 곧 `deploy-pages.yml` 운영 배포다.
 
 ---
 
-## 0. 분류 요약 — 열린 PR 73건 전부 (2026-12-27 18:51 KST 실측)
+## 0. 분류 요약 — 열린 PR 75건 전부 (18:51 KST 실측 73건 + #305 + 169-A #306)
 
 | 분류 | 건수 | PR 번호 | 근거 |
 |---|---|---|---|
 | **A. `source` 반영 완료 — close 후보** | 32 | `#252`~`#281`(30) · `#284` · `#286` | #282(`0d3ed756`)·`c47f9d6c` 통합 배포본에 반영. 158-A(PR #291) 실측 + 169-A 재실측: `#284` 추가 줄 16/16(100%) · `#286` 41/41(100%) 이 `d6fb7c82` 트리에 그대로 존재. `source` 가 그 뒤 바뀌지 않아 판정 유효 |
 | **B. 구 통합 사이클 stale — close 후보** | 22 | `#69` `#76` `#77` `#79` `#85` `#87` `#89` `#90` `#99` `#101` `#103` `#104` `#106` `#109` `#111` `#115` `#117` `#118` `#121` `#122` `#127` `#129` | base `integration/026-home-tools` 21건(12-19~22 구 사이클) + `#129`(Gemini Sprint 1, base source, 이력 분리·대상 파일 부재). 현 `source` 와 공통 조상 아님·대체 완료 |
-| **C. 유효 최신 PR — 검토 후 병합** | 18 | `#287` `#288` `#289` `#290` `#291` `#292` `#293` `#294` `#295` `#296` `#297` `#298` `#299` `#300` `#301` `#302` `#303` `#304` | 아직 `source` 미반영. `source` 대비 충돌은 **`#287` 1건**(`site/static/css/tool-pages.css` — §3-1)뿐, 나머지 17건은 `MERGEABLE` · 전부 Draft |
+| **C. 유효 최신 PR — 검토 후 병합** | 19 | `#287` `#288` `#289` `#290` `#291` `#292` `#293` `#294` `#295` `#296` `#297` `#298` `#299` `#300` `#301` `#302` `#303` `#304` `#305` | 아직 `source` 미반영. `source` 대비 충돌은 **`#287` 1건**(`site/static/css/tool-pages.css` — §3-1)뿐, 나머지 18건(`#305` 포함)은 `MERGEABLE` · 전부 Draft. `#305`(166-A)는 18:51:51 KST 열림 — `source` 기준 `merge-tree` 충돌 0 · 앞 PR `#300`·`#303` 판본 기반 확장이라 그 뒤에 둔다(§1) |
 | **D. superseded — 병합 후 close 후보** | 1 | `#283` (156-A) | 회귀 3종 호환·150-A 런북 `K1:M1` 정정은 158-A(#291)·160-A(#294)가 최신 `d6fb7c82` 기준으로 반영. 추가 줄 반영률 15.0% — 남는 고유 문서(`docs/156a-final-merge-runbook-v2.md`·`tests/156a/*`)만 별도 판단 |
-| **E. 진행 중 (차수 · PR 미생성)** | — | `166-A` · `166-B` · `167` · `168` · `169-A`(이 PR) | 166-C 는 **PR #304** 로 열려 C군에 포함. 166-A/166-B 는 166-C 리포트 언급분(TFT 4~7렙 빌드업 아코디언 `buildup_levels`·`carousel_priority` · 크로스 허브 퀵 북마크 `QuickBookmarkBar` · `ops_health_digest.py`), 모바일 홈 CLS `0.1955` 는 `164-B`/`166-B` HOLD. 167~169차는 PR 미생성 진행 중 — 열리면 C군에 합산. **169-A(이 PR)는 Draft 생성 후 C군 편입(예상 번호 #305)** |
+| **E. 진행 중 (차수 · PR 미생성)** | 3 | `166-B` · `167` · `168` | 166-A = **PR #305**(TFT 4~7렙 빌드업·초밥 우선순위 SSOT · 3언어 i18n 패리티 · 운영 헬스 다이제스트 — C군), 166-C = **PR #304**(C군), 169-A = **PR #306**(이 PR — C군). 166-B(`164-B`/`166-B` 모바일 홈 CLS `0.1955` HOLD · 크로스 허브 퀵 북마크 `QuickBookmarkBar`) · 167 · 168 은 아직 PR 미생성 진행 중 — 열리면 C군에 합산 |
 
-합계 검산: 32(A) + 22(B) + 18(C) + 1(D) = **73** (조회된 열린 PR 전부 — 부록 A 표와 번호 1:1).
+합계 검산: 32(A) + 22(B) + 19(C: `#287`~`#305`) + 1(D) = **74** (18:51:51 KST · #305 포함) + 169-A(**#306**) = **75** (현재 열린 PR 전부 — 부록 A 표의 73건 + #305 + #306 과 번호 1:1).
 > `#129`·`#127` 은 Draft 가 아닌 Open PR 이라 close 시 사유 코멘트가 특히 필요하다(§5 루프에 포함).
 
 ---
 
 ## 1. 최종 병합 순서 — 충돌 0 기준 (임시 워크트리 순차 `git merge` 실측)
 
-**실측 방법**: `origin/source`(`d6fb7c82`) 임시 detached/scratch 워크트리에 아래 순서대로 18건을 실제로 `git merge --no-ff` 하며 단계별 충돌을 기록했다(원격 무변경 · 로컬 `sim/169a` 브랜치, 작업 후 제거). 결과: **자동 병합 13단계 + 수동 해소 5단계(§3)**, 해소 후 최종 트리에서 `build.py --clean` exit 0 · `check_build.py` **오류 0 · 경고 0**(콘텐츠 123 · HTML 162) · `tests/run_js_tests.py` exit 0.
+**실측 방법**: `origin/source`(`d6fb7c82`) 임시 detached/scratch 워크트리에 아래 순서대로 **19건(`#287`~`#305`)** 을 실제로 `git merge --no-ff` 하며 단계별 충돌을 기록했다(원격 무변경 · 로컬 `sim/169a` 브랜치, 작업 후 제거). 결과: **자동 병합 13단계 + 수동 해소 6단계(§3)**, 해소 후 최종 트리에서 `build.py --clean` exit 0 · `check_build.py` **오류 0 · 경고 0**(콘텐츠 123 · HTML 162) · `tests/run_js_tests.py` exit 0.
 
 | 순서 | PR | 브랜치 | 변경 요약 | 이 단계 충돌 (실측) | 병합 후 확인 |
 |---|---|---|---|---|---|
@@ -42,26 +42,29 @@
 | 12 | `#300` (**163-A**) | `feat/163a-account-optimizer-and-tft-pivot` | `data/game-data/silver-palace/account-optimizer.json` · `scripts/validate_account_optimizer.py` · `data/tft/meta.json` 확장 · `tests/163a/` | 없음 | `pytest tests/163a tests/126a tests/133a -q` · `python3 scripts/validate_account_optimizer.py --check` |
 | 13 | `#302` (**164-A**) | `feat/164a-patch-digest-and-ananta-tests` | `data/generated/patch-digest.json` · `scripts/build_patch_digest.py` · `scripts/build.py`(`copy_optional_static_data`) · `tests/147a` ANANTA 환경 호환 · `tests/164a/` · `docs/160a-release-merge-commands.md`(164-A 판본) | **⚠ 2파일** `docs/160a-release-merge-commands.md` add/add → `--theirs`(#302) · `scripts/build.py` content 충돌 → **§3-3 (두 블록 모두 유지)** | `python3 scripts/build_patch_digest.py --check`(⚠ §7 재생성 후) · `pytest tests/147a tests/164a -q` · `build.py --clean` 후 `dist/data/generated/patch-digest.json` 존재 · `check_build.py` 오류 0 |
 | 14 | `#303` (**165-A**) | `feat/165a-lol-matchups-sp-builds-live-smoke` | `data/lol/matchup-counters.json` · `scripts/sync_lol_matchups.py` · `data/game-data/silver-palace/character-builds.json` · `scripts/validate_account_optimizer.py`(`--builds-check` 확장) · **`scripts/verify_live_deployment.py`** · `tests/165a/` | **⚠ 1파일** `scripts/validate_account_optimizer.py` add/add → **§3-2 (`--theirs` #303)** | `pytest tests/165a -q` · `python3 scripts/sync_lol_matchups.py --check` · `python3 scripts/validate_account_optimizer.py --builds-check` · `build.py --clean` 로그 `164-A 선택 데이터 복사 — 3종` |
-| 15 | `#304` (**166-C**) | `feat/166c-tft-buildup-and-i18n-e2e` | `docs/166c-prelaunch-polish-report.md` · `tests/166c/` (신규 2파일) | 없음 | `pytest tests/166c -q` |
-| 16 | `#293` (**160~162-C**) | `feat/160-162c-go-day1-and-lol-duo-e2e` | `docs/160c·161c·162c` · `tests/160c·161c·162c` | 없음 | `pytest tests/160c tests/161c tests/162c -q` |
-| 17 | `#298` (**162~163-C**) | `feat/162c-163c-go-confirmed-and-personalization` | `docs/162c-*` · `docs/163c-*` · `tests/163c/` | 없음 | `python3 -m unittest tests/163c/test_163c_personalization_e2e.py -v` |
-| 18 | `#301` (**164~165-C**) | `feat/164c-165c-zero-defect-go-and-live-rehearsal` | `docs/164c-*` · `docs/165c-*` · `tests/164c/` · `tests/165c/` | 없음 | `pytest tests/164c tests/165c -q` |
-| 19 | **169-A** (이 PR) | `feat/169a-disaster-recovery-and-master-runbook` | `scripts/test_disaster_recovery.py` · `tests/169a/` · `docs/169a-master-release-runbook.md` (신규 3경로만) | 없음 | `python3 scripts/test_disaster_recovery.py` **4/4 PASS** · `pytest tests/169a/ -q` |
+| 15 | `#305` (**166-A**) | `feat/166a-tft-buildup-i18n-ops-digest` | `data/tft/meta.json` (`#300` 판본 기반 확장 — `buildup_levels`·`carousel_priority`·`buildup_evidence`) · `data/i18n.json`(+79키 = 822키, 3언어) · `scripts/validate_account_optimizer.py`(`#303` 판본 기반 + `--tft-check`·`validate_tft_buildup`·`validate_overlay_sizes`) · `scripts/audit_i18n_parity.py` · `scripts/ops_health_digest.py` · `tests/166a/`(34) · `docs/166a-*` | **⚠ 2파일** `data/tft/meta.json` · `scripts/validate_account_optimizer.py` → **§3-2 (`--theirs` #305 — `#300`·`#303` 판본 기반 상위집합)** | `pytest tests/166a -q` · `python3 scripts/audit_i18n_parity.py --check` · `python3 scripts/validate_account_optimizer.py --tft-check` · `python3 scripts/ops_health_digest.py` |
+| 16 | `#304` (**166-C**) | `feat/166c-tft-buildup-and-i18n-e2e` | `docs/166c-prelaunch-polish-report.md` · `tests/166c/` (신규 2파일) | 없음 | `pytest tests/166c -q` |
+| 17 | `#293` (**160~162-C**) | `feat/160-162c-go-day1-and-lol-duo-e2e` | `docs/160c·161c·162c` · `tests/160c·161c·162c` | 없음 | `pytest tests/160c tests/161c tests/162c -q` |
+| 18 | `#298` (**162~163-C**) | `feat/162c-163c-go-confirmed-and-personalization` | `docs/162c-*` · `docs/163c-*` · `tests/163c/` | 없음 | `python3 -m unittest tests/163c/test_163c_personalization_e2e.py -v` |
+| 19 | `#301` (**164~165-C**) | `feat/164c-165c-zero-defect-go-and-live-rehearsal` | `docs/164c-*` · `docs/165c-*` · `tests/164c/` · `tests/165c/` | 없음 | `pytest tests/164c tests/165c -q` |
+| 20 | **169-A** (**PR #306** · 이 PR) | `feat/169a-disaster-recovery-and-master-runbook` | `scripts/test_disaster_recovery.py` · `tests/169a/` · `docs/169a-master-release-runbook.md` (신규 3경로만) | 없음 | `python3 scripts/test_disaster_recovery.py` **4/4 PASS** · `pytest tests/169a/ -q` |
 
-### 1-1. 쌍별 충돌 실측 (`git merge-tree --write-tree`, 18건 모든 쌍 153쌍)
+### 1-1. 쌍별 충돌 실측 (`git merge-tree --write-tree`, 19건 모든 쌍 171쌍)
 
 | 쌍 | 충돌 파일 | 비고 |
 |---|---|---|
-| `#287` × 나머지 17건 전부 | `site/static/css/tool-pages.css` | `#287` 만 `origin/source` 와 다른 이력(`7fa6f398`)에서 갈라져 나옴 — §3-1 대로 해소 |
+| `#287` × 나머지 18건 전부 | `site/static/css/tool-pages.css` | `#287` 만 `origin/source` 와 다른 이력(`7fa6f398`)에서 갈라져 나옴 — §3-1 대로 해소 |
 | `#291` × `#294` | `tests/149a_meta/test_149a_meta_deltas.py` | `#294` 가 `#291` 판본 위에 160-A 호환을 얹은 상위집합 → `--theirs`(#294) |
 | `#292` × `#294` | `docs/159a-auto-sync-meta.workflow.yml` | 같음 — `#294` 판본이 `#292` 초안 + 게이트 보강 상위집합 → `--theirs`(#294) |
 | `#294` × `#299`, `#294` × `#302`, `#299` × `#302` | `docs/160a-release-merge-commands.md` | 같은 경로 add/add — 항상 **나중에 병합하는 최신 판본**(#299 → #302) 채택 |
 | `#297` × `#302` | `scripts/build.py` | 서로 다른 지점에 함수 추가 — **§3-3 대로 둘 다 유지** |
 | `#300` × `#303` | `scripts/validate_account_optimizer.py` | `#303` 이 `#300` 파일에 `--builds-check` 를 더한 상위집합 → `--theirs`(#303) |
+| `#305` × `#300` | `data/tft/meta.json` · `scripts/validate_account_optimizer.py` | `#305` 는 `#300` meta 판본 + `#303` validator 판본 기반 확장 상위집합 → 순서 15 에서 `--theirs`(#305) |
+| `#305` × `#303` | `scripts/validate_account_optimizer.py` | 같음 — `#305` 가 `--builds-check` 유지 + `--tft-check` 추가 |
 
 그 밖의 쌍은 **충돌 0**. `#295` 는 어떤 PR 과도 코드 충돌이 없다(선행 `og:image:alt` 1줄은 *충돌*이 아니라 *빌드 체크* 문제 — §6).
-> 순서를 바꿔도 위 5개 단계의 수동 해소는 피할 수 없다(같은 파일을 두 PR 이 각각 수정). 위 순서는 **의존 관계(앞 PR 의 산출물을 뒤 PR 의 테스트·리포트가 검증)·충돌 최소화** 기준의 최종 순서다.
-> `#293` · `#298` · `#301` · `#304` 는 앞 PR 들의 결합 실측 리포트/테스트라 반드시 그 뒤에 둔다.
+> 순서를 바꿔도 위 6개 단계의 수동 해소는 피할 수 없다(같은 파일을 두 PR 이 각각 수정). 위 순서는 **의존 관계(앞 PR 의 산출물을 뒤 PR 의 테스트·리포트가 검증)·충돌 최소화** 기준의 최종 순서다.
+> `#305`(166-A)는 `#300`·`#303` 판본 기반 확장이라 반드시 그 뒤에, `#304`(166-C)는 `#305` 뒤에 둔다. `#293` · `#298` · `#301` 은 앞 PR 들의 결합 실측 리포트/테스트라 반드시 그 뒤에 둔다.
 
 ---
 
@@ -77,8 +80,8 @@ gh pr list -R "$REPO" --state open --limit 200 \
   --json number,baseRefName,mergeable,isDraft,headRefOid,title \
   --jq 'sort_by(.number)[] | [.number, .baseRefName, .mergeable, (.isDraft|tostring), .headRefOid[0:8], .title] | @tsv'
 
-# C군 18건 head SHA (부록 B 와 대조)
-for n in 287 288 289 290 291 292 293 294 295 296 297 298 299 300 301 302 303 304; do
+# C군 19건 head SHA (부록 B 와 대조)
+for n in 287 288 289 290 291 292 293 294 295 296 297 298 299 300 301 302 303 304 305; do
   gh pr view "$n" -R "$REPO" --json number,mergeable,isDraft,headRefOid \
     --jq '[.number, .mergeable, .isDraft, .headRefOid[0:12]] | @tsv'
 done
@@ -103,7 +106,7 @@ python3 scripts/test_disaster_recovery.py          # 4/4 PASS 기대 · --json �
 
 ---
 
-## 3. 충돌 해소 가이드 (실측 5단계 · 전부 로컬에서 먼저)
+## 3. 충돌 해소 가이드 (실측 6단계 · 전부 로컬에서 먼저)
 
 ### 3-1. `#287` — `site/static/css/tool-pages.css` (1파일)
 
@@ -138,7 +141,7 @@ git push origin HEAD:source
 
 > `#287` 은 `origin/source` 와 공통 조상이 아니다 — `--allow-unrelated-histories` 는 쓰지 않는다(전 파일 add/add 충돌). 위처럼 병합 1회 + `--ours` + 2줄 append 로 끝낸다.
 
-### 3-2. `--theirs` 로 끝나는 4단계 (상위집합 채택)
+### 3-2. `--theirs` 로 끝나는 5단계 (상위집합 채택)
 
 병합 충돌이 나면 **곧바로 상대(병합 대상 PR) 판본을 채택**한다(둘 다 그 PR 이 앞 PR 의 내용을 포함한 상위집합).
 
@@ -155,6 +158,10 @@ git checkout --theirs docs/160a-release-merge-commands.md && git add docs/160a-r
 
 # 14) #303 (165-A) — scripts/validate_account_optimizer.py (add/add, #303 이 --builds-check 확장 상위집합)
 git checkout --theirs scripts/validate_account_optimizer.py && git add scripts/validate_account_optimizer.py
+
+# 15) #305 (166-A) — data/tft/meta.json · scripts/validate_account_optimizer.py (#300·#303 판본 기반 상위집합)
+git checkout --theirs data/tft/meta.json scripts/validate_account_optimizer.py
+git add data/tft/meta.json scripts/validate_account_optimizer.py
 ```
 
 ### 3-3. `#302` — `scripts/build.py` (content 충돌 · 둘 다 유지)
@@ -201,20 +208,20 @@ def copy_optional_static_data(...): ...
 ## 4. 병합 실행 (승인 후에만 · 지금 실행 금지)
 
 Draft PR 은 그대로 병합할 수 없으므로 `gh pr ready` 로 먼저 해제한다. `source` 로의 병합은 `deploy-pages.yml` 운영 배포를 유발한다.
-**순서 고정** — `288 → 287 → 289 → 290 → 291 → 292 → 294 → 296 → 297 → 295 → 299 → 300 → 302 → 303 → 304 → 293 → 298 → 301 → 169-A`.
+**순서 고정** — `288 → 287 → 289 → 290 → 291 → 292 → 294 → 296 → 297 → 295 → 299 → 300 → 302 → 303 → 305 → 304 → 293 → 298 → 301 → 169-A(#306)`.
 
 ```bash
 REPO=GoldMir-95/goldmir-95.github.io
 
 # ── A. 충돌 0 단계 — GitHub 병합 (순서대로 하나씩) ──────────────────────
-for n in 288 289 290 291 292 296 297 295 300 304 293 298 301; do
+for n in 288 289 290 291 292 296 297 295 300 304 293 298 301; do  # 305(166-A)·충돌 6단계는 별도 — §4-1
   gh pr ready "$n" -R "$REPO"
   gh pr merge "$n" -R "$REPO" --merge            # --delete-branch 는 쓰지 않는다(역추적 보존)
   git fetch origin source && git checkout -B source origin/source
   python3 scripts/build.py --clean && python3 scripts/check_build.py
   python3 tests/run_js_tests.py
 done
-# ⚠ 이 루프만 돌리면 순서가 깨진다 — 아래 충돌 5단계를 사이사이에 끼워 넣는다: §4-1 의 전체 순서표 그대로.
+# ⚠ 이 루프만 돌리면 순서가 깨진다 — 아래 충돌 6단계를 사이사이에 끼워 넣는다: §4-1 의 전체 순서표 그대로.
 
 # ── B. 단계별 상태 확인(읽기 전용) ─────────────────────────────────────
 gh pr view 295 -R "$REPO" --json number,state,mergeable,headRefOid
@@ -239,15 +246,16 @@ git log -1 --format='%H %s' origin/source
 | 12 | `#300` | `gh pr merge 300 --merge` |
 | 13 | `#302` | **로컬 merge → §3-2 doc `--theirs` + §3-3 `build.py` 둘 다 유지 → commit → push** |
 | 14 | `#303` | **로컬 merge → §3-2 `--theirs` 1파일 → commit → push** |
-| 15 | `#304` | `gh pr merge 304 --merge` |
-| 16 | `#293` | `gh pr merge 293 --merge` |
-| 17 | `#298` | `gh pr merge 298 --merge` |
-| 18 | `#301` | `gh pr merge 301 --merge` |
-| 19 | 169-A (이 PR) | Draft 해제 → `gh pr merge <169-A 번호> --merge` (신규 3경로만 — 충돌 0) |
-| 20 | §7 재생성 | `python3 scripts/build_patch_digest.py --write` → 커밋·push (§7-2) |
+| 15 | `#305` | **로컬 merge → §3-2 `--theirs` 2파일(`data/tft/meta.json`·`validate_account_optimizer.py`) → commit → push** |
+| 16 | `#304` | `gh pr merge 304 --merge` |
+| 17 | `#293` | `gh pr merge 293 --merge` |
+| 18 | `#298` | `gh pr merge 298 --merge` |
+| 19 | `#301` | `gh pr merge 301 --merge` |
+| 20 | 169-A (**PR #306**) | Draft 해제 → `gh pr merge 306 --merge` (신규 3경로만 — 충돌 0) |
+| 21 | §7 재생성 | `python3 scripts/build_patch_digest.py --write` → 커밋·push (§7-2) |
 
-- 충돌 5단계(2·7·11·13·14)는 모두 **로컬 worktree 에서 `git merge --no-ff --no-commit origin/<pr 브랜치>` → 해소 → `git commit` → `git push origin HEAD:source`** 로 처리한다. push 후 PR 은 자동으로 Closed 된다(`mergedAt` 표시가 필요하면 `gh pr comment <n> --body "로컬 병합 해소 커밋으로 반영(<sha>)"`).
-- 모든 병합 단계 뒤(특히 5 `#291` · 10 `#295` · 11 `#299` · 13 `#302` · 14 `#303`)에 로컬 검증 3종을 다시 돌린다:
+- 충돌 6단계(2·7·11·13·14·15)는 모두 **로컬 worktree 에서 `git merge --no-ff --no-commit origin/<pr 브랜치>` → 해소 → `git commit` → `git push origin HEAD:source`** 로 처리한다. push 후 PR 은 자동으로 Closed 된다(`mergedAt` 표시가 필요하면 `gh pr comment <n> --body "로컬 병합 해소 커밋으로 반영(<sha>)"`).
+- 모든 병합 단계 뒤(특히 5 `#291` · 10 `#295` · 11 `#299` · 13 `#302` · 14 `#303` · 15 `#305`)에 로컬 검증 3종을 다시 돌린다:
 
 ```bash
 git fetch origin source && git checkout -B source origin/source
@@ -257,7 +265,7 @@ python3 tests/run_js_tests.py
 
 - 10 `#295` 병합 체크: `grep -n 'og:image:alt\|og:title' site/extra/ananta/index.html` — `og:image:alt` 가 `ANANTA(무한대) 허브 | NEXA`(= `og:title`) 로 일치하거나 줄이 삭제돼 있어야 통과(§6).
 - 11 `#299` 병합 체크: `build.py --clean` 로그에 `예약 허브 ananta 편입됨 — EXTRA_APPS (147-A)` · `check_build.py` **오류 0** · `dist/sitemap.xml` 에 `https://goldmir-95.github.io/ananta/` 존재.
-- 13 `#302`·14 `#303` 병합 뒤: `python3 scripts/build_patch_digest.py --check` 가 FAIL 이면 §7-2 재생성. `python3 scripts/validate_account_optimizer.py --check` · `--builds-check` OK 확인.
+- 13 `#302`·14 `#303`·15 `#305` 병합 뒤: `python3 scripts/build_patch_digest.py --check` 가 FAIL 이면 §7-2 재생성. `python3 scripts/validate_account_optimizer.py --check` · `--builds-check` · `--tft-check` OK · `python3 scripts/audit_i18n_parity.py --check` OK · `python3 scripts/ops_health_digest.py` OK 확인.
 
 > ⚠ 160-A 이후 할 일(병합과 별개 · 사람이 GitHub 웹에서):
 > ① `.github/workflows/auto-sync-meta.yml` 설치는 `docs/159a-auto-sync-meta.workflow.yml` 초안을 GitHub 웹에서 복사(연결된 GitHub App 에 `workflows` 권한이 없다).
@@ -289,8 +297,8 @@ gh pr close 283 -R "$REPO" \
   --comment "회귀 3종 호환·150-A 런북 K1:M1 정정은 158-A(#291)·160-A(#294)가 최신 source(d6fb7c82) 기준으로 반영했습니다. 남은 고유 문서(docs/156a-final-merge-runbook-v2.md·tests/156a)는 별도 확인 후 superseded 로 close 합니다."
 ```
 
-- 권장: **A·B군 54건 먼저 close** → C군(유효 18건 + 169-A)과 D군(`#283`)에는 손대지 않는다.
-- close 후 남는 열린 PR = C군 18건 + 169-A(1건) = 19건(생성 후 기준 74 − 54 = 20, D군 `#283` 까지 close 시 19). 73 − 54 = 19 (+169-A = 20) 검산 일치.
+- 권장: **A·B군 54건 먼저 close** → C군(유효 19건 + 169-A #306)과 D군(`#283`)에는 손대지 않는다.
+- close 후 남는 열린 PR = C군 19건 + D군 `#283` + 169-A `#306` = **21건** (현재 75 − 54 = 21 검산 일치). D군 `#283` 까지 close 시 **20건**(C군 19 + #306).
 - 실행 전 미리보기(원격 무변경):
 
 ```bash
@@ -310,7 +318,7 @@ gh pr list -R "$REPO" --state open --limit 200 --json number,baseRefName,mergeab
 - **수정안(둘 중 하나 · `site/**` 는 169-A 권한 밖이라 PR #295 브랜치에서 1줄 수정 필요)**:
   1. `og:image:alt` 의 content 를 `ANANTA(무한대) 허브 | NEXA` 로 맞춘다. **또는**
   2. `<meta property="og:image:alt" content="NEXA ANANTA 허브">` 줄을 지운다 → `build.py` 가 `og:title` 로 자동 주입.
-- **검증(169-A 임시 워크트리 실측)**: `#295` 병합 직후 이 1줄을 1안(`content="ANANTA(무한대) 허브 | NEXA"`)으로 고쳐 두고 `#299`·`#302`·`#303` 등 C군 18건을 모두 병합한 트리에서 `python3 scripts/build.py --clean` exit 0 · `python3 scripts/check_build.py` **오류 0 · 경고 0**(콘텐츠 123 · HTML 162) 를 확인했다.
+- **검증(169-A 임시 워크트리 실측)**: `#295` 병합 직후 이 1줄을 1안(`content="ANANTA(무한대) 허브 | NEXA"`)으로 고쳐 두고 `#299`·`#302`·`#303`·`#305` 등 C군 19건을 모두 병합한 트리에서 `python3 scripts/build.py --clean` exit 0 · `python3 scripts/check_build.py` **오류 0 · 경고 0**(콘텐츠 123 · HTML 162) 를 확인했다.
 
 ```bash
 # (승인 후) PR #295 브랜치에서 1줄 수정 예시 — 1안
@@ -330,9 +338,9 @@ git push origin HEAD:feat/158-159b
 
 ---
 
-## 7. 병합 후 게이트 · 재생성 (임시 워크트리 18건 결합 실측)
+## 7. 병합 후 게이트 · 재생성 (임시 워크트리 19건 결합 실측)
 
-### 7-1. 결합 트리 실측 결과 (d6fb7c82 + C군 18건 · §3 해소 포함)
+### 7-1. 결합 트리 실측 결과 (d6fb7c82 + C군 19건 · §3 해소 포함)
 
 | 검증 | 결과 |
 |---|---|
@@ -344,7 +352,9 @@ git push origin HEAD:feat/158-159b
 | `python3 scripts/sync_tft_meta.py --check` | OK (오류 0건) |
 | `python3 scripts/sync_lol_duo_synergy.py --check` | OK (432쌍 · verified 432 · 역챔피언 173) |
 | `python3 scripts/sync_lol_matchups.py --check` | OK (챔피언 173 · 매치업 1038건 · 16.24) |
-| `python3 scripts/validate_account_optimizer.py --check` / `--builds-check` | OK (캐릭터 20명 · 빌드 verified 19 · unverified 1) |
+| `python3 scripts/validate_account_optimizer.py --check` / `--builds-check` / `--tft-check` | OK (캐릭터 20명 · 빌드 verified 19 · unverified 1 · 덱 11 · 증강 20 · 재료 8) |
+| `python3 scripts/audit_i18n_parity.py --check` | OK (`#305` 반영 — 키 822 · ko/en/zh-Hant · 셀 2466/2466 · 누락 0) |
+| `python3 scripts/ops_health_digest.py` | rc 0 (로컬 파일만 · 마크다운 다이제스트 생성) |
 | `python3 scripts/build_patch_digest.py --check` | ❌ **FAIL (rc 1)** → **§7-2 재생성 1회 필요** |
 
 ### 7-2. `build_patch_digest.py --check` FAIL — 원인과 재생성 (실측)
@@ -361,6 +371,7 @@ git add data/generated/patch-digest.json && git commit -m "chore(patch-digest): 
 - 참고: 재생성 후 `tests/164a` 의 `test_saved_matches_recomputed`·`test_cli_check_exit_zero` 는 통과하지만, `test_meta_deltas_reflected_in_summary`(LoL `baseline_required is True` 고정)는 **재생성 전제로 후속 갱신 필요**(현재 source 단독/#302 단독에서는 통과, 결합 트리에서만 FAIL).
 - 재생성과 무관한 **기준선 실패**(source `d6fb7c82` 단독에서도 확인한 것 · 이번 작업 무관):
   - `tests/147a` 1 failed — `test_guard_blocks_pr266_minimal_page_chrome_contract` (실제 `data/i18n.json` 에 `hub.ananta.card/desc` 3언어 키가 있는데 테스트가 임시 i18n 으로 키를 지우고 `ananta_hub_i18n_present()` 는 실제 파일을 읽는 불일치).
+  - `tests/166a` 2 failed (결합 트리에서만 · `#305` 단독은 34 passed) — `test_overlay_sizes_all_under_50kb` · `test_markdown_is_single_digest_with_four_sections` 가 **source 기준선 번들 크기(36,007/37,687/31,536 · 저장 33,889 등)를 하드코딩** → `#291` 재생성 후 실제 결합 트리 값은 `tft 35,944 · lol 37,557 · silver-palace 31,536` 이라 단언이 어긋난다(후속 갱신 필요).
   - `tests/160a/test_160a_docs_and_runbook.py` — PR #294 시점의 `docs/160a-release-merge-commands.md` 스냅샷(열린 PR 61건 고정)을 검사 → #299/#302/169-A 가 문서를 최신화하면 그 스냅샷 테스트는 FAIL(예상된 레거시).
   - `tests/158b` 일부 — `node` 바이너리 필요(이 환경엔 없음 · CI 아님).
 - **source `d6fb7c82` 단독 기준선**: `python3 scripts/build_overlay_bundle.py --check` 는 FAIL(저장 번들이 낡음: tft 33,889 != 36,007 · lol 33,318 != 37,687 · silver-palace 31,380 != 31,536). **#291 병합이 이 번들을 재생성하므로 순서 5 이후 OK**(§1 실측).
@@ -399,16 +410,16 @@ python3 scripts/verify_full_release_gate.py --require-all
 |---|---|
 | `scripts/test_disaster_recovery.py` | **장애 시나리오별 자동 복구 검증기** — 4종(① Sheets 503/타임아웃 → Stale 캐시 ② Supabase 500 → 검색 UI 무중단 폴백 계약 ③ 손상 JSON → 빌드 가드 exit != 0 ④ 오버레이 50KB 초과 → 빌드/검사 실패). 임시 디렉터리·모킹만 사용(외부 네트워크 0). `--json` · `--only` · `--list` 지원, 4/4 PASS → exit 0 |
 | `tests/169a/test_169a_disaster_recovery.py` | pytest 회귀 — CLI exit 0 + `--json` 4/4 PASS 구조 · 시나리오별 실측 사실(facts) · 네트워크 격리(127.0.0.1 만) · 이 런북 필수 항목 존재 검증 |
-| `docs/169a-master-release-runbook.md` | 이 문서 — 열린 PR 73건 실측 분류 · 충돌 0 병합 순서(18+169-A) · 해소 5단계 · close 명령 · `og:image:alt` 선행 체크 · `verify_live_deployment.py --url` 배포 후 검증 |
+| `docs/169a-master-release-runbook.md` | 이 문서 — 열린 PR 75건 실측 분류(73건 + #305 + #306) · 충돌 0 병합 순서(C군 19건 + 169-A #306) · 해소 6단계 · close 명령 · `og:image:alt` 선행 체크 · `verify_live_deployment.py --url` 배포 후 검증 |
 
 - 무수정: `site/**` · `data/**` · `scripts/build.py` · `nextjs-app/**` · `overlay-app/ui/**` · `.github/workflows/**` · `CHANGELOG.md` · `HANDOFF.md` · `dist/**`.
 - 169-A 검증기 실행 결과(이 PR 시점 실측): `python3 scripts/test_disaster_recovery.py` → **4/4 PASS (exit 0)** · 체크 47/47(13+19+7+8) · 기준선 번들 `tft 36,007 · lol 37,687 · silver-palace 31,536` bytes(< 51,200) · 60,000자 패딩 주입 시 `tft: 비압축 크기 96,007 bytes 가 한도 51,200 bytes(< 50KB) 이상입니다` 로 CLI exit 1 · 번들 파일 0개 기록.
 
 ---
 
-## 부록 A — 열린 PR 73건 실측 표 (2026-12-27 18:51 KST · `gh pr list --state open --limit 200`)
+## 부록 A — 열린 PR 75건 실측 표 (2026-12-27 18:51 KST 73건 + #305 + 169-A #306 · `gh pr list --state open --limit 200`)
 
-> 169-A PR 생성 전 기준 73건. 169-A(이 PR, Draft · C군)가 열리면 74건. 166-A/166-B/167/168 차수는 아직 PR 미생성(§0 E).
+> 18:51 KST 실측 73건 표 그대로 + 18:51:51 KST 에 열린 #305(166-A · C군) 행을 더했다. 169-A 가 PR #306 으로 생성되어 현재 열린 PR = 75건(부록 A 표 74건 + #306). 166-B · 167 · 168 차수는 아직 PR 미생성(§0 E).
 
 | # | base | mergeable | 상태 | 분류 | 제목 |
 |---|---|---|---|---|---|
@@ -485,11 +496,12 @@ python3 scripts/verify_full_release_gate.py --require-all
 | #302 | `source` | MERGEABLE | Draft | C | [164-A] 패치노트 3줄 요약 SSOT · tests/147a ANANTA 기대값 갱신 · 병합 런북 |
 | #303 | `source` | MERGEABLE | Draft | C | [165-A] LoL 카운터 상성 SSOT · 실버 20인 육성 빌드 · 실배포 스모크 검증기 |
 | #304 | `source` | MERGEABLE | Draft | C | [166-C] TFT 4~7렙 빌드업 · 퀵 북마크 · 3언어 패리티 E2E 및 PR #302·#303 실측 보고 |
+| #305 | `source` | MERGEABLE | Draft | C | [166-A] TFT 4~7렙 빌드업·초밥 우선순위 SSOT · 3언어 i18n 패리티 · 운영 헬스 다이제스트 |
 
-- 분류 근거: A·B·D 는 158-A(`docs/158a-pr-cleanup-and-merge-plan.md`)·164-A 런북과 동일 번호. C 의 `#287`~`#304` 18건은 `source` 미반영 유효 최신 PR 이다.
-- `#287` 만 `CONFLICTING`(base 와 다른 이력 체인 — §3-1), 나머지 C군 17건은 `MERGEABLE` · 전부 Draft.
+- 분류 근거: A·B·D 는 158-A(`docs/158a-pr-cleanup-and-merge-plan.md`)·164-A 런북과 동일 번호. C 의 `#287`~`#305` 19건은 `source` 미반영 유효 최신 PR 이다.
+- `#287` 만 `CONFLICTING`(base 와 다른 이력 체인 — §3-1), 나머지 C군 18건(`#288`~`#305`)은 `MERGEABLE` · 전부 Draft. 169-A(#306)도 `MERGEABLE` · Draft.
 
-## 부록 B — C군 18건 Head SHA 실측 (2026-12-27 18:51 KST)
+## 부록 B — C군 19건 + 169-A(#306) Head SHA 실측 (2026-12-27 18:51~18:55 KST)
 
 | PR | head SHA | 브랜치 | mergeable | 상태 |
 |---|---|---|---|---|
@@ -511,5 +523,7 @@ python3 scripts/verify_full_release_gate.py --require-all
 | #302 | `c9f7105096ee846e274f281fd1d4d06a08928413` | `feat/164a-patch-digest-and-ananta-tests` | MERGEABLE | Draft |
 | #303 | `570c8381a5327fd9591059289fb80e77a5af6dc9` | `feat/165a-lol-matchups-sp-builds-live-smoke` | MERGEABLE | Draft |
 | #304 | `3df621f555a96189399eef573a487bb6a0d9d9c8` | `feat/166c-tft-buildup-and-i18n-e2e` | MERGEABLE | Draft |
+| #305 | `90e69afc0ee83a47060ce41a237f033f816908b1` | `feat/166a-tft-buildup-i18n-ops-digest` | MERGEABLE | Draft |
+| #306 | 이 PR(169-A) — head SHA 는 갱신 커밋으로 변동: `gh pr view 306 --json headRefOid` 로 확인 | `feat/169a-disaster-recovery-and-master-runbook` | MERGEABLE | Draft (169-A 이 PR) |
 
 > head SHA 는 169-A 작업 시점 실측이다. 병합 직전 `gh pr view <n> --json headRefOid` 로 다시 확인한다(그 사이 push 되면 SHA 가 달라진다).
