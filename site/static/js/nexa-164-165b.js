@@ -145,15 +145,9 @@
     wrap.appendChild(patchCard());
     if (game === "lol") wrap.appendChild(counterCard());
     if (game === "silver-palace") wrap.appendChild(buildCard());
-    var anchor = null;
-    if (game === "lol") anchor = document.getElementById("view-mayhem");
-    if (game === "tft") anchor = document.getElementById("view-decks");
-    if (game === "silver-palace") {
-      var banner = main.querySelector(".sp-banner");
-      if (banner && banner.parentNode === main) anchor = banner.nextSibling;
-    }
-    if (anchor && anchor.parentNode === main) main.insertBefore(wrap, anchor);
-    else main.insertBefore(wrap, main.firstChild);
+    /* 182-B: insertBefore 상단 삽입이 모바일 CLS 원인(184-C)이라 appendChild로 전환.
+       하단 배치라 기존 콘텐츠를 밀지 않는다. */
+    main.appendChild(wrap);
   }
   if (document.readyState === "loading")
     document.addEventListener("DOMContentLoaded", mount);

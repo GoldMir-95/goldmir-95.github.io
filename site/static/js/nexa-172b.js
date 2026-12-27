@@ -212,7 +212,7 @@
 
   render();
   save();
-  var anchor = home.querySelector("#games");
-  if (anchor && anchor.parentNode === home) home.insertBefore(section, anchor);
-  else home.insertBefore(section, home.firstChild);
+  /* 182-B: insertBefore 상단 삽입이 모바일 CLS 원인(184-C)이라 appendChild로 전환.
+     하단 배치라 기존 콘텐츠를 밀지 않는다. */
+  home.appendChild(section);
 })();

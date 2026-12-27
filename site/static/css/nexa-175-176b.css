@@ -54,3 +54,8 @@
   .nx175-game{width:100%}
 }
 @media (prefers-reduced-motion:reduce){.nx175-list a{transition:none}}
+
+/* 182-B: appendChild 전환 후에도 검색바가 패널 맨 위에 보이도록 순서 고정 */
+.quick-search-panel{display:flex;flex-direction:column}
+.nx175-searchbar{order:-1}
+.nx175-results{order:99}

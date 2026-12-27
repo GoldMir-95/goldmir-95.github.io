@@ -373,7 +373,7 @@
     box.className = "nx175-results";
     box.setAttribute("data-nx175-results", "");
     box.hidden = true;
-    panel.insertBefore(bar, panel.firstChild);
+    panel.appendChild(bar); /* 182-B: CLS 방지, 시각 순서는 CSS order */
     panel.appendChild(box);
 
     var select = bar.querySelector("[data-nx175-game]");
