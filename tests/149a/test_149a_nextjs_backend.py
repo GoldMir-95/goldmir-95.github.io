@@ -690,10 +690,14 @@ class ApiRouteStaticTests(unittest.TestCase):
         text = read(LIB / "analytics.ts")
         se = re.search(r"export const SEARCH_EVENT_COLUMNS = \[(.*?)\] as const;", text, re.S).group(1)
         pv = re.search(r"export const PAGE_VIEW_COLUMNS = \[(.*?)\] as const;", text, re.S).group(1)
-        self.assertEqual(re.findall(r'"([a-z_]+)"', se), ["created_at", "session_id", "query_norm", "results", "lang", "is_test"])
+        # 173-A: 006_analytics_dimensions.sql 이 search_events.game_slug · page_views.device_class 를 추가했다.
+        self.assertEqual(
+            re.findall(r'"([a-z_]+)"', se),
+            ["created_at", "session_id", "query_norm", "results", "lang", "is_test", "game_slug"],
+        )
         self.assertEqual(
             re.findall(r'"([a-z_]+)"', pv),
-            ["created_at", "browser_id", "path", "referrer_host", "utm_source", "utm_medium", "utm_campaign", "lang", "is_test"],
+            ["created_at", "browser_id", "path", "referrer_host", "utm_source", "utm_medium", "utm_campaign", "lang", "is_test", "device_class"],
         )
 
 
@@ -845,15 +849,23 @@ class DocsAndGuardTests(unittest.TestCase):
         self.assertNotIn("146-A", read(SQL_PATH))
 
     def test_primary_migration_lives_under_nextjs_app_only(self):
-        """153-A: nextjs-app/ 아래 SQL 은 001(149-A) + 003(144-A) + 004(152-A) + 005(151-A) + analytics_daily_ops(151-A) 다."""
+        """153-A: nextjs-app/ 아래 SQL 은 001(149-A) + 003(144-A) + 004(152-A) + 005(151-A) + analytics_daily_ops(151-A) 다.
+
+        173-A: `006_analytics_dimensions.sql` 을 기준 목록에 추가하고, 병렬 PR #311(172-A)의
+        `analytics_weekly_executive.sql` 은 병합 전(부재)·병합 후(존재) 둘 다 통과하도록 선택 허용한다.
+        """
         sqls = sorted(str(p.relative_to(ROOT)) for p in APP.rglob("*.sql"))
-        self.assertEqual(sqls, [
+        required = {
             "nextjs-app/supabase/analytics_daily_ops.sql",
             "nextjs-app/supabase/migrations/001_init_production.sql",
             "nextjs-app/supabase/migrations/003_lfg_and_profiles.sql",
             "nextjs-app/supabase/migrations/004_lfg_realtime_and_manner.sql",
             "nextjs-app/supabase/migrations/005_gamer_identity_cards.sql",
-        ])
+            "nextjs-app/supabase/migrations/006_analytics_dimensions.sql",
+        }
+        optional = {"nextjs-app/supabase/analytics_weekly_executive.sql"}
+        self.assertEqual(sorted(required - set(sqls)), [], "nextjs-app/ 필수 migration SQL 누락")
+        self.assertEqual(sorted(set(sqls) - required - optional), [], "nextjs-app/ 에 허용 밖 SQL 파일")
 
 
 if __name__ == "__main__":
