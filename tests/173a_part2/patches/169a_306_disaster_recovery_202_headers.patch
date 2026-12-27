@@ -1,0 +1,18 @@
+--- a/scripts/test_disaster_recovery.py
++++ b/scripts/test_disaster_recovery.py
+@@ -366,8 +366,13 @@
+             "검색 이벤트 라우트가 Supabase 클라이언트를 직접 만들지 않음", "직접 호출 0건")
+     c.check("stored: record.stored" in route and "storage: record.storage" in route,
+             "응답이 record.{stored,storage} 를 그대로 반영", "stored/storage 매핑")
+-    c.check("return NextResponse.json(response, { status: 202, headers: NO_STORE });" in route,
+-            "정상·저장 실패 모두 202 로 응답", "status: 202")
++    # 168-A(#307) 병합 뒤 202 응답 줄은 `headers: okHeaders`(보안 헤더 + 레이트리밋 헤더)로 바뀐다.
++    # #169 단독 판본(NO_STORE)과 결합 트리 판본(okHeaders) 어느 쪽이든 202 응답이면 통과한다(173-A 보완).
++    ok_202 = (
++        "return NextResponse.json(response, { status: 202, headers: NO_STORE });" in route
++        or "return NextResponse.json(response, { status: 202, headers: okHeaders });" in route
++    )
++    c.check(ok_202, "정상·저장 실패 모두 202 로 응답", "status: 202")
+     c.check(route.count("fail(500") == 1,
+             "5xx 경로는 예상 밖 외부 예외 1곳뿐(Supabase 장애는 500 아님)", f"fail(500)={route.count('fail(500')}")
+ 

@@ -1,0 +1,38 @@
+--- a/tests/173a/test_173a_analytics_dimensions.py
++++ b/tests/173a/test_173a_analytics_dimensions.py
+@@ -492,6 +492,15 @@
+ }
+ """
+ 
++# 168-A(#307) 병합 판본 route.ts 는 보안 헤더·레이트리밋 모듈도 import 한다 — 하네스용 통과 스텁(173-A 보완).
++CACHE_HEADERS_STUB = """export function withSecurityHeaders(headers: Record<string, string>) { return headers; }
++"""
++
++RATE_LIMIT_STUB = """export function enforceRateLimit(_request: Request, _policy: string) {
++  return { allowed: true, headers: {} as Record<string, string> };
++}
++"""
++
+ ANALYTICS_STUB = """export const calls: Array<Record<string, unknown>> = [];
+ export async function recordSearchEvent(input: Record<string, unknown>) {
+   calls.push(input);
+@@ -681,12 +690,19 @@
+         rewritten = route_src.replace('from "next/server"', 'from "./next-server-stub.ts"')
+         rewritten = rewritten.replace('from "@/lib/analytics"', 'from "./analytics-stub.ts"')
+         rewritten = rewritten.replace('from "@/lib/search"', 'from "./search.ts"')
++        # 168-A(#307) 병합 판본 route.ts 의 추가 import 도 하네스 스텁으로 돌린다(173-A 보완).
++        rewritten = rewritten.replace('from "@/lib/cache-headers"', 'from "./cache-headers-stub.ts"')
++        rewritten = rewritten.replace('from "@/lib/rate-limit"', 'from "./rate-limit-stub.ts"')
+         self.assertNotIn('"@/lib/analytics"', rewritten)
+         self.assertNotIn('"next/server"', rewritten)
++        self.assertNotIn('"@/lib/cache-headers"', rewritten)
++        self.assertNotIn('"@/lib/rate-limit"', rewritten)
+         with tempfile.TemporaryDirectory() as td:
+             tmp = pathlib.Path(td)
+             (tmp / "route.ts").write_text(rewritten, encoding="utf-8")
+             (tmp / "next-server-stub.ts").write_text(NEXT_SERVER_STUB, encoding="utf-8")
++            (tmp / "cache-headers-stub.ts").write_text(CACHE_HEADERS_STUB, encoding="utf-8")
++            (tmp / "rate-limit-stub.ts").write_text(RATE_LIMIT_STUB, encoding="utf-8")
+             (tmp / "analytics-stub.ts").write_text(ANALYTICS_STUB, encoding="utf-8")
+             (tmp / "search.ts").write_text(read(SEARCH_TS), encoding="utf-8")
+             (tmp / "types.ts").write_text(read(TYPES_TS), encoding="utf-8")

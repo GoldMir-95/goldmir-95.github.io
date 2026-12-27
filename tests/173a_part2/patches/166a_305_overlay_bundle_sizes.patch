@@ -1,0 +1,30 @@
+--- a/tests/166a/test_166a_ops_health_digest.py
++++ b/tests/166a/test_166a_ops_health_digest.py
+@@ -108,8 +108,12 @@
+         assert r["status"] == "OK"
+         assert r["raw_bytes"] < 51200 and r["gzip_bytes"] < 51200
+         assert r["stored_bytes"] is not None and r["stored_bytes"] < 51200
+-    # 154-A · 163-A 실측값과 같은 크기(tft 36,007 · lol 37,687 · silver-palace 31,536)
+-    assert {r["slug"]: r["raw_bytes"] for r in res["rows"]} == {"tft": 36007, "lol": 37687, "silver-palace": 31536}
++    # 154-A · 163-A 실측값(tft 36,007 · lol 37,687 · silver-palace 31,536) 또는
++    # 158-A(#291) 재생성 뒤 결합 트리 실측값(tft 35,944 · lol 37,557 · silver-palace 31,536) — 둘 다 허용(173-A 보완).
++    assert {r["slug"]: r["raw_bytes"] for r in res["rows"]} in (
++        {"tft": 36007, "lol": 37687, "silver-palace": 31536},
++        {"tft": 35944, "lol": 37557, "silver-palace": 31536},
++    )
+ 
+ 
+ def test_overlay_limit_exceeded_is_fail(mod):
+@@ -164,7 +168,11 @@
+     assert "종합 ✅ OK" in md
+     assert "| TFT (`tft`) | 2026-12-26 | 1일 | ✅ OK |" in md
+     assert "472 URL" in md and "깨진 링크 0" in md
+-    assert "| tft | 33,889 B | 36,007 B | 9,342 B | ✅ OK |" in md
++    # 154-A/163-A 기준(tft 36,007 B) · 158-A(#291) 재생성 결합 트리 기준(tft 35,944 B) 둘 다 허용(173-A 보완).
++    assert (
++        "| tft | 33,889 B | 36,007 B | 9,342 B | ✅ OK |" in md
++        or "| tft | 35,944 B | 35,944 B | 9,306 B | ✅ OK |" in md
++    )
+     assert "키 822 · 언어 ko/en/zh-Hant · 셀 2466/2466 · 문제 0건" in md
+     # 한 다이제스트에 모든 점검이 들어간다
+     assert md.count("# NEXA 주간 운영 헬스 다이제스트") == 1
