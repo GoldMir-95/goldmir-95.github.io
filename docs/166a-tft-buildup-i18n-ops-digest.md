@@ -154,7 +154,7 @@ python3 scripts/ops_health_digest.py --strict           # 종합 OK 가 아니�
 | `pytest tests/166a/` | **34 passed** |
 | `python3 -m pytest tests/119c` | 3 passed (build.py i18n 리터럴 키 게이트 유지) |
 | `python3 scripts/sync_tft_meta.py --offline --json` | ok · stats_changes 0 |
-| 결합 호환(별도 임시 트리: source + PR #300 + PR #303 + 166-A) | `pytest tests/163a tests/165a tests/166a` 결과는 PR 본문 참고 |
+| 결합 호환(별도 임시 트리: source + PR #300 + PR #303 + 166-A) | `pytest tests/163a tests/165a tests/166a` **141 passed** (163a 22 · 165a 85 · 166a 34) · `--builds-check` OK(캐릭터 20명) · `--tft-check` OK |
 
 ## 5. 미확인·주의
 
