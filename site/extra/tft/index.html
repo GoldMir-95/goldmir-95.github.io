@@ -852,7 +852,8 @@
   html[data-nxs-game="tft"] .tft-slimhead-inner{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0 8px;width:min(1440px,calc(100% - 32px))}
   html[data-nxs-game="tft"] .tft-slimhead h1{font-size:19px;line-height:1.25;letter-spacing:-.02em}
   .tft-patch-badge{flex:none;padding:3px 9px;border-radius:999px;background:var(--gold);color:#17122a;font-size:11.5px;font-weight:900;letter-spacing:.02em}
-  .tft-slim-meta{font-size:11.5px;font-weight:700;color:var(--text-3);font-variant-numeric:tabular-nums}
+  .tft-slim-meta{font-size:11.5px;line-height:18px;font-weight:700;color:var(--text-3);font-variant-numeric:tabular-nums;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  @media (max-width:640px){.tft-slim-meta{flex:1 0 100%;height:18px}}
   html[data-nxs-game="tft"] .tft-slimhead .tft-patch-link{margin-left:auto}
   html[data-nxs-game="tft"] .tft-subtabs{margin-bottom:8px}
   /* 다크 테이블 카드 (라이트 테마에서도 표 영역만 다크 고밀도) */
@@ -1003,6 +1004,7 @@
     html[data-nxs-game="tft"] .dk-unit{width:36px;height:36px;flex:none}
     html[data-nxs-game="tft"] .tft-tablecard .dk-units .ico{width:36px;height:36px}
     html[data-nxs-game="tft"] .tft-tablecard .dk-items .ico,html[data-nxs-game="tft"] .dk-slot-empty{width:30px;height:30px}
+  }
   /* CLS prevention: reserve deck table & controlbar height before JS hydration */
   html[data-nxs-game="tft"] #deck-rows { min-height: 960px; contain: layout style; }
   html[data-nxs-game="tft"] .tft-controlbar { min-height: 56px; }
