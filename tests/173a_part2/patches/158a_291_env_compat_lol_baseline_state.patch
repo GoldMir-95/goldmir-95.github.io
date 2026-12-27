@@ -1,0 +1,19 @@
+--- a/tests/158a/test_158a_lol_solo_and_gate.py
++++ b/tests/158a/test_158a_lol_solo_and_gate.py
+@@ -297,9 +297,13 @@
+     t147 = (ROOT / "tests" / "147a" / "test_147a_ananta_and_api6.py").read_text(encoding="utf-8")
+     assert "ananta_hub_i18n_present" in t147 and "ANANTA_HUB_I18N_KEYS" in t147
+     t149 = (ROOT / "tests" / "149a_meta" / "test_149a_meta_deltas.py").read_text(encoding="utf-8")
+-    assert "def lol_baseline_state" in t149
+-    for token in ("lol_baseline_state",):
+-        assert token in t149
++    # #291(158-A) 판본은 `lol_baseline_state`, #294(160-A) 병합 판본은 `recorded_previous`·`PINNED_TFT_AS_OF` 로
++    # LoL 기준선 상태를 분기한다 — 결합 트리 호환(173-A 보완): 두 판본 중 하나의 마커가 있으면 통과.
++    if "def lol_baseline_state" in t149:
++        for token in ("lol_baseline_state",):
++            assert token in t149
++    else:
++        assert "def recorded_previous(" in t149 and "PINNED_TFT_AS_OF" in t149
+     # 149a_meta: data_checked 는 source 기준일/최신 기준일 두 값 모두 허용(patch·ddragon 버전 일치는 유지)
+     assert '"2026-12-15", "2026-12-26"' in t149 or "{'2026-12-15', '2026-12-26'}" in t149 or \
+            '{"2026-12-15", "2026-12-26"}' in t149
