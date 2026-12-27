@@ -1,0 +1,117 @@
+{
+  "schema": "nexa.182a.pr_refs.v1",
+  "measured_at_kst": "2026-12-27 23:00 KST",
+  "repo": "GoldMir-95/goldmir-95.github.io",
+  "base_source": "d6fb7c82cd3a373ac4ffbe66b878d5d30999a662",
+  "branch": "feat/182a-007-rollback-and-ananta-patch",
+  "prs": {
+    "318": {
+      "task": "174-A",
+      "head": "99edb771c3757651cd9ae6d01087bbeac2529f8f",
+      "files": {
+        "docs/174a-supabase-backup-and-rollback.md": {
+          "blob": "d1ce82f9de35c706e7c8e56e4216beab7f977d9c",
+          "note": "001~006 롤백 절만 있고 007 절 없음 — 182-A 는 이 문서를 수정하지 않는다"
+        }
+      }
+    },
+    "320": {
+      "task": "176-A",
+      "head": "60f6f7652e989d967c68fc9968170a8403c2a0c4",
+      "files": {
+        "scripts/validate_ananta_launch_ready.py": {
+          "blob": "f9a01152c776688fb8b531f0962be9caea98d542",
+          "sha256": "cdd05362f47a10e90fff6f3228efbcdea80a3456d3356f5822878958c34e6825",
+          "lines": 966,
+          "fixture": "tests/182a/fixtures/pr320_validate_ananta_launch_ready.py",
+          "html_link_lines": [545, 546]
+        }
+      }
+    },
+    "321": {
+      "task": "175-A",
+      "head": "008ca0fef9d29602be57851db0e2584e51c50833",
+      "files": {
+        "nextjs-app/supabase/migrations/007_alert_subscriptions.sql": {
+          "blob": "cc68f74ace7491b3fd1fe34c5cc0845b14f25f58",
+          "sha256": "ecb8abdf523202edf10218c507440e94454465cf9a82f50b951d3f4e4c4bf570",
+          "lines": 229,
+          "fixture": "tests/182a/fixtures/pr321_007_alert_subscriptions.sql"
+        }
+      }
+    },
+    "327": {
+      "task": "177-A",
+      "head": "c8c530dd6bce7227bc9350c675ef4edac58d507d",
+      "note": "docs/177a-master-merge-runbook-vfinal.md §6-1·§7-6·§9 소견 기록"
+    },
+    "295": {
+      "task": "158~159-B",
+      "head": "bc3350a1fac515f75cb9ae216273c1a3e95b0de0",
+      "files": {
+        "site/extra/ananta/index.html": {
+          "blob": "cf293a550b5540ba90ebc7a5b78f24a1d49420ab",
+          "sha256": "ca11704920492aa97e14af2ca08fb274771859896b450dacbd34cd459e5bf7ed",
+          "home_link_lines": [57, 77],
+          "home_link": "href=\"{{BASE}}/\""
+        }
+      }
+    }
+  },
+  "source_files": {
+    "site/extra/ananta/index.html": {
+      "sha256": "3d293c2362c3e0ba9967ae204b6f6dac8bd2024c47f9f54280cb36b7f4117c00",
+      "home_link_line": 34,
+      "home_link": "href=\"{{BASE}}/ko/\""
+    },
+    "scripts/build.py": {
+      "sha256": "d5950a739228de1246f1f8a9dd5b971d07649b2e530a05111cabe2242a28cbf9",
+      "home_link_contract_line": 696,
+      "home_link_contract": "(\"허브 홈 링크\", (r'href=\"\\{\\{BASE\\}\\}/\"',)),"
+    }
+  },
+  "patch": {
+    "path": "tests/182a/patches/176a_ananta_home_link_compat.patch",
+    "sha256": "41ce7d2cac60d56f9af1ee8de9561562f9cb310e370a62b63f3433bba2747cf0",
+    "target": "scripts/validate_ananta_launch_ready.py",
+    "base_blob": "f9a01152c776688fb8b531f0962be9caea98d542",
+    "post_blob_git": "65dece6",
+    "hunks": 1,
+    "added_lines": 2,
+    "removed_lines": 2
+  },
+  "objects_007": {
+    "table": "public.alert_subscriptions",
+    "columns": [
+      "id", "auth_user_id", "browser_hash", "game_slug", "entity_ids",
+      "patch_alerts", "coupon_alerts", "created_at", "updated_at"
+    ],
+    "constraints": [
+      "alert_subscriptions_pkey",
+      "alert_subscriptions_identity_one_of",
+      "alert_subscriptions_browser_hash_format",
+      "alert_subscriptions_game_slug_format",
+      "alert_subscriptions_entity_ids_limit",
+      "alert_subscriptions_entity_ids_format",
+      "alert_subscriptions_entity_ids_no_pii"
+    ],
+    "columns_with_comment": [
+      "auth_user_id", "browser_hash", "game_slug", "entity_ids", "patch_alerts", "coupon_alerts"
+    ],
+    "indexes": [
+      "alert_subscriptions_auth_game_uidx",
+      "alert_subscriptions_browser_game_uidx",
+      "alert_subscriptions_game_updated_idx"
+    ],
+    "function": "public.alert_subscriptions_guard()",
+    "trigger": "alert_subscriptions_guard_trg",
+    "policy": "alert_subscriptions_deny_public",
+    "rls": {"enable": true, "force": true},
+    "grants": [
+      "revoke all on table public.alert_subscriptions from public, anon, authenticated",
+      "grant select, insert, update, delete on table public.alert_subscriptions to service_role",
+      "revoke all on function public.alert_subscriptions_guard() from public, anon, authenticated"
+    ],
+    "foreign_keys": 0
+  }
+}

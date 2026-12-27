@@ -1,0 +1,15 @@
+diff --git a/scripts/validate_ananta_launch_ready.py b/scripts/validate_ananta_launch_ready.py
+index f9a0115..65dece6 100644
+--- a/scripts/validate_ananta_launch_ready.py
++++ b/scripts/validate_ananta_launch_ready.py
+@@ -542,8 +542,8 @@ def check_ananta_hub(root: Path, build_mod, config: dict) -> list[dict]:
+         probs.extend(_placeholder_problems(html))
+         if "{{NAV}}" not in html:
+             probs.append("{{NAV}} (공통 내비) 없음")
+-        if not re.search(r'href="\{\{BASE\}\}/ko/"', html):
+-            probs.append("NEXA 홈 링크({{BASE}}/ko/) 없음")
++        if not re.search(r'href="\{\{BASE\}\}/(?:ko/)?"', html):
++            probs.append("NEXA 홈 링크({{BASE}}/ 또는 {{BASE}}/ko/) 없음")
+         if "anantagame.com" not in html:
+             probs.append("ANANTA 공식 사이트 출처 링크 없음")
+         # 이미 있는 것: 허브 바로가기 3개 카드
