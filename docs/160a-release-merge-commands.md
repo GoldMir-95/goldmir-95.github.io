@@ -2,7 +2,7 @@
 
 > 기준 `origin/source`: `d6fb7c82cd3a373ac4ffbe66b878d5d30999a662` (`feat(lol): 챔피언 상세 페이지·검색 바로 진입·기본 지표 제거 배포`)
 > PR 목록 조회: **2026-12-27 16:22 KST** (`gh pr list -R GoldMir-95/goldmir-95.github.io --state open --limit 200`) → **열린 PR 61건**
-> 이 PR(160-A) Draft PR 생성 후에는 **62건**이 된다. 160-B · 160-C 는 아직 PR 이 없다(이 런북의 병합 순서에 자리만 잡아 둠).
+> 이 PR(160-A = **PR #294**) Draft PR 생성 후에는 **62건**이 된다. 160-B · 160-C 는 아직 PR 이 없다(이 런북의 병합 순서에 자리만 잡아 둠).
 >
 > **이 문서는 명령·순서만 확정한다 — 실제 `gh pr ready` · `gh pr merge` · `gh pr close` · 운영 배포는 하나도 실행하지 않았다.**
 > 모든 병합·close 는 **사용자 명시 승인 후**에만 실행한다. `source` 로의 push(병합)는 곧 `deploy-pages.yml` 운영 배포다.
@@ -17,7 +17,7 @@
 | **B. 구 통합 사이클 stale — close 후보** | 22 | `integration/026-home-tools` base 21건(`#69` `#76` `#77` `#79` `#85` `#87` `#89` `#90` `#99` `#101` `#103` `#104` `#106` `#109` `#111` `#115` `#117` `#118` `#121` `#122` `#127`) + `#129` | 12-19~22 구 사이클 Draft. 현 `source` 와 공통 조상이 아니어서 적용 불가·대체 완료. `#129`(Gemini Sprint 1, base source)는 이력 분리 + 대상 파일(`data/ssot/redeem_codes.json`·`scripts/validate_ssot.py`·`site/static/js/nexa-metrics.js`) 부재 |
 | **C. 유효 최신 PR — 검토 후 병합** | 6 | `#288` `#287` `#289` `#290` `#291` `#292` | 아직 `source` 미반영. `#288`·`#289`·`#290`·`#291`·`#292` `mergeable=MERGEABLE`, `#287` 은 `CONFLICTING` — **충돌 1파일 `site/static/css/tool-pages.css`** (§3 해소 가이드) |
 | **D. 158-A 가 대체 — 병합 후 superseded close 후보** | 1 | `#283` (156-A) | 회귀 3종 호환·150-A 런북 `K1:M1` 정정은 158-A(#291)가 최신 `d6fb7c82` 기준으로 반영. 남는 고유 자산 `docs/156a-final-merge-runbook-v2.md`·`tests/156a/*` 만 별도 판단해 close |
-| **E. 이번 작업(160-A)** | — | 이 PR (`feat/160a-tft-sync-094b-day1-ops-kit`) | Draft · base `source`. PR 생성 후 C 로 합산(61 → 62건) |
+| **E. 이번 작업(160-A)** | — | 이 PR = **PR #294** (`feat/160a-tft-sync-094b-day1-ops-kit`) | Draft · base `source`. PR 생성 후 C 로 합산(61 → 62건) |
 | **F. 진행 중(PR 미생성)** | — | 160-B · 160-C | 이 런북의 병합 순서 끝자리 — PR 이 열리면 C 로 합산 |
 
 합계 검산: 32 + 22 + 6 + 1 = **61** (조회된 열린 PR 전부 — 부록 A 표).
@@ -36,7 +36,7 @@ A·B 분류는 158-A 의 추가 라인 실측(`docs/158a-pr-cleanup-and-merge-pl
 | 4 | `#290` | `feat/158-159c-final-go-and-prelaunch-benchmark` | `docs/158c-*` · `docs/159c-*` · `tests/158c/` · `tests/159c/` | 충돌 0 | `python3 -m pytest tests/158c/ tests/159c/ -q` |
 | 5 | `#291` | `feat/158a-bundle-gate-lol-solo-cleanup` | `data/generated/meta-deltas.json`·`overlay-app/api/generated/*.json` 재생성 · `tests/149a_meta` 156-A 호환 · `docs/158a-*` · 구형 PR 정리표 | 충돌 0 | `python3 scripts/compute_meta_deltas.py --check` · `python3 scripts/build_overlay_bundle.py --check` · `pytest tests/149a_meta tests/158a -q` |
 | 6 | `#292` | `feat/159a-launch-seed-and-auto-sync-workflow` | `docs/159a-auto-sync-meta.workflow.yml` 초안 · `docs/159a-vercel-supabase-sheets-seed/` 시드·검증기 · `tests/159a/` | 충돌 0 | `pytest tests/159a/ -q` |
-| 7 | **160-A** (이 PR) | `feat/160a-tft-sync-094b-day1-ops-kit` | `scripts/sync_tft_meta.py` 094-B 수리 · `docs/159a-auto-sync-meta.workflow.yml` 게이트 보강 · `tests/149a_meta` 동기화 호환 · `docs/160a-day1-ops-kit/` · `docs/160a-release-merge-commands.md` · `tests/160a/` | **#291 · #292 병합 후** (같은 파일 `tests/149a_meta/test_149a_meta_deltas.py` · `docs/159a-auto-sync-meta.workflow.yml` 을 #291·#292 의 최신본 위에서 수정) | `pytest tests/160a tests/149a_meta -q` · `build.py --clean` · `check_build.py` · `tests/run_js_tests.py` |
+| 7 | **160-A** (이 PR · **#294**) | `feat/160a-tft-sync-094b-day1-ops-kit` | `scripts/sync_tft_meta.py` 094-B 수리 · `docs/159a-auto-sync-meta.workflow.yml` 게이트 보강 · `tests/149a_meta` 동기화 호환 · `docs/160a-day1-ops-kit/` · `docs/160a-release-merge-commands.md` · `tests/160a/` | **#291 · #292 병합 후** (같은 파일 `tests/149a_meta/test_149a_meta_deltas.py` · `docs/159a-auto-sync-meta.workflow.yml` 을 #291·#292 의 최신본 위에서 수정) | `pytest tests/160a tests/149a_meta -q` · `build.py --clean` · `check_build.py` · `tests/run_js_tests.py` |
 | 8 | 160-B | (PR 생성 후) | — | 160-A 병합 후 | 해당 PR 테스트 |
 | 9 | 160-C | (PR 생성 후) | — | 160-B 병합 후 | 해당 PR 테스트 |
 
@@ -128,7 +128,7 @@ Draft PR 은 그대로 병합할 수 없으므로 `gh pr ready` 로 Draft 를 �
 REPO=GoldMir-95/goldmir-95.github.io
 
 # 승인 후, §1 순서대로 하나씩:
-for n in 288 287 289 290 291 292 <160-A PR 번호>; do
+for n in 288 287 289 290 291 292 294; do   # 294 = 160-A
   gh pr ready "$n" -R "$REPO"
   gh pr merge "$n" -R "$REPO" --merge        # --delete-branch 는 쓰지 않는다(역추적 보존)
   git fetch origin source

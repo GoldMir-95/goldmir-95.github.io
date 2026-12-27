@@ -1,6 +1,6 @@
 # 160-A — 자동 메타 094-B 근본 수리 · tests/149a_meta 동기화 호환 · 1일차 운영 킷 · 최종 병합 런북
 
-- 작업: NEXA **160-A** (GitHub Issue #32 · Draft PR, base `source`)
+- 작업: NEXA **160-A** (GitHub Issue #32 · **Draft PR #294**, base `source`)
 - 기준 `source`: `d6fb7c82cd3a373ac4ffbe66b878d5d30999a662` (`feat(lol): 챔피언 상세 페이지·검색 바로 진입·기본 지표 제거 배포`)
 - 브랜치: `feat/160a-tft-sync-094b-day1-ops-kit`
 - 상태: **Draft — 병합·운영 배포·구형 PR close 없음.** `.github/workflows/**` 무수정(문서 초안만), `dist/**` 미커밋.
