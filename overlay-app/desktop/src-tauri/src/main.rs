@@ -12,6 +12,12 @@
 //
 // 주의: 이 파일은 **골격**이다 — Rust 툴체인이 없는 환경에서 작성돼 `cargo build` 미실행 상태다.
 //       API 는 Tauri v2 (tauri 2.x · tauri-plugin-global-shortcut 2.x) 기준.
+//
+// 171-A 계약: 단축키·투명도·예산의 선언 원본은 overlay-app/desktop/shortcuts.json,
+//   패키징·업데이터 계약은 overlay-app/desktop/tauri.conf.json · updater-manifest.schema.json 이다.
+//   이 파일의 Alt+X/Alt+C 등록과 shortcuts.json 의 accelerator 가 1:1 이다.
+//   투명도(40~95%) 영속 저장은 overlay-app/ui/overlay.js 가 오버레이 WebView localStorage
+//   (nexa:overlay-ui:v1 · opacity 필드)에 저장하고 시작 시 복원한다 — Tauri 앱 데이터 디렉터리에 유지된다.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 

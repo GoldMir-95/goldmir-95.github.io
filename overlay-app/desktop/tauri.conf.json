@@ -24,11 +24,14 @@
         "maxWidth": 360,
         "maxHeight": 520,
         "resizable": false,
+        "maximizable": false,
+        "minimizable": false,
         "fullscreen": false,
         "decorations": false,
         "transparent": true,
         "alwaysOnTop": true,
         "alwaysOnBottom": false,
+        "visibleOnAllWorkspaces": true,
         "skipTaskbar": true,
         "shadow": false,
         "focus": false,
@@ -36,6 +39,7 @@
         "maximized": false,
         "center": true,
         "contentProtected": false,
+        "dragDropEnabled": false,
         "devtools": false,
         "zoomHotkeysEnabled": false
       }
@@ -49,18 +53,42 @@
   "bundle": {
     "active": true,
     "targets": ["nsis", "deb", "appimage"],
+    "createUpdaterArtifacts": true,
+    "publisher": "NEXA",
+    "copyright": "© 2026 NEXA",
+    "homepage": "https://goldmir-95.github.io/",
+    "license": "UNLICENSED",
     "category": "Utility",
     "shortDescription": "NEXA 초경량 인게임 오버레이",
     "longDescription": "TFT·LoL·실버 팰리스 인게임 오버레이 (Tauri v2 · WebView2/WebKitGTK · 360x520 · 투명 · 항상 위)",
-    "icon": [],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.ico",
+      "icons/icon.png"
+    ],
     "windows": {
       "webviewInstallMode": {
         "type": "skip"
+      },
+      "allowDowngrades": false,
+      "nsis": {
+        "installMode": "currentUser",
+        "languages": ["Korean", "English"],
+        "displayLanguageSelector": false,
+        "compression": "lzma",
+        "installerIcon": "icons/icon.ico",
+        "uninstallerIcon": "icons/icon.ico",
+        "startMenuFolder": "NEXA"
       }
     },
     "linux": {
       "deb": {
         "depends": []
+      },
+      "appimage": {
+        "bundleMediaFramework": false
       }
     }
   }

@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://goldmir-95.github.io/schemas/overlay/updater-manifest.schema.json",
+  "title": "NEXA Overlay Tauri v2 Updater Manifest v1 (171-A)",
+  "description": "NEXA Overlay(PC 데스크톱 오버레이) Tauri v2 업데이터가 읽는 latest.json 매니페스트의 JSON Schema(2020-12). 최상위 4키(version·notes·pub_date·platforms)와 플랫폼별 signature·url 은 Tauri v2 updater 매니페스트 형식과 같다. 서명(.sig, minisign) 검증·다운그레이드 금지·바이너리 크기 예산 등 배포 계약은 x-nexa 에 있다.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "notes", "pub_date", "platforms"],
+  "properties": {
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?$",
+      "maxLength": 32,
+      "description": "새 릴리스의 SemVer 버전(예: 0.2.0). 설치된 앱 버전보다 높을 때만 업데이트로 인정한다(빌드 메타데이터 +... 는 쓰지 않는다)."
+    },
+    "notes": {
+      "type": "string",
+      "maxLength": 4000,
+      "description": "사용자에게 보여 줄 릴리스 노트(평문 또는 Markdown). 없으면 빈 문자열."
+    },
+    "pub_date": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$",
+      "description": "이 매니페스트를 발행한 시각(RFC 3339, 시간대 포함)."
+    },
+    "platforms": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "windows-x86_64": {
+          "$ref": "#/$defs/platformArtifact",
+          "description": "Windows x64 NSIS 업데이터 아티팩트(.nsis.zip)와 그 서명."
+        },
+        "linux-x86_64": {
+          "$ref": "#/$defs/platformArtifact",
+          "description": "Linux x64 AppImage 업데이터 아티팩트(.AppImage.tar.gz)와 그 서명."
+        }
+      },
+      "anyOf": [
+        { "required": ["windows-x86_64"] },
+        { "required": ["linux-x86_64"] }
+      ],
+      "description": "플랫폼 키(TAURI updater 표기) → 아티팩트. 지원 대상 둘 중 하나 이상을 반드시 포함한다."
+    }
+  },
+  "$defs": {
+    "platformArtifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["signature", "url"],
+      "properties": {
+        "signature": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 8192,
+          "pattern": "^[ -~\\r\\n]+$",
+          "description": "Tauri updater .sig 파일 내용(minisign 서명, untrusted comment 줄 + Base64 서명). 공개키는 앱 빌드 설정에만 두고 개인키는 커밋하지 않는다."
+        },
+        "url": {
+          "type": "string",
+          "maxLength": 2048,
+          "pattern": "^https://[^\\s]+$",
+          "description": "아티팩트 HTTPS 다운로드 URL. 릴리스 자산(GitHub Releases)을 가리키며 http·상대 경로는 허용하지 않는다."
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "version": "0.2.0",
+      "notes": "NEXA Overlay 0.2.0 — Alt+X/Alt+C 안정화, 투명도(40~95%) 영속 저장, 오프라인 캐시 폴백 개선",
+      "pub_date": "2026-12-27T12:00:00+09:00",
+      "platforms": {
+        "windows-x86_64": {
+          "signature": "untrusted comment: signature from tauri secret key\nRWS6wJqP4mVd8kX2bF1nQ0aT7cLr9sYe3hUz5oGvNp2xKd8mBj4qRw1tCs6fHi0aE",
+          "url": "https://github.com/GoldMir-95/goldmir-95.github.io/releases/download/overlay-v0.2.0/nexa-overlay_0.2.0_x64-setup.nsis.zip"
+        },
+        "linux-x86_64": {
+          "signature": "untrusted comment: signature from tauri secret key\nRWQ1nT9pX4kV7sMb2cLd6aRf0yHu3gJw8eZo5qNi1mSx4bVp7tKa9rCw2dFh6jLg0yE",
+          "url": "https://github.com/GoldMir-95/goldmir-95.github.io/releases/download/overlay-v0.2.0/nexa-overlay_0.2.0_amd64.AppImage.tar.gz"
+        }
+      }
+    },
+    {
+      "version": "0.2.1",
+      "notes": "Windows 전용 핫픽스 — NSIS 업데이터 서명 검증 수정",
+      "pub_date": "2026-12-30T09:00:00+09:00",
+      "platforms": {
+        "windows-x86_64": {
+          "signature": "untrusted comment: signature from tauri secret key\nRWS3aB7cD9eF1gH5iJ2kL8mN4oP6qR0sT2uV5wX7yZ9aB1cD3eF5gH7iJ9kL1mN3oP5q",
+          "url": "https://github.com/GoldMir-95/goldmir-95.github.io/releases/download/overlay-v0.2.1/nexa-overlay_0.2.1_x64-setup.nsis.zip"
+        }
+      }
+    }
+  ],
+  "x-nexa": {
+    "task": "171-A",
+    "format": "tauri-v2-updater-manifest (latest.json)",
+    "manifest_url": "https://github.com/GoldMir-95/goldmir-95.github.io/releases/latest/download/latest.json",
+    "current_version": "0.1.0",
+    "supported_platforms": {
+      "windows-x86_64": "nsis",
+      "linux-x86_64": "appimage"
+    },
+    "binary_bytes_max": 15728640,
+    "resident_memory_bytes_max": 83886080,
+    "artifact_content_type": "application/octet-stream for artifacts; application/json; charset=utf-8 for manifest",
+    "signing": {
+      "scheme": "minisign (Tauri updater .sig)",
+      "private_key_env": "TAURI_SIGNING_PRIVATE_KEY",
+      "private_key_never_committed": true,
+      "require_signature": true,
+      "public_key_location": "app build config only — never in this repository"
+    },
+    "update_policy": {
+      "compare": "semver greater than installed version",
+      "allow_downgrade": false,
+      "allow_prerelease": false,
+      "verify_signature_before_install": true,
+      "install_on": "user consent",
+      "channel": "stable"
+    },
+    "related": {
+      "tauri_config": "overlay-app/desktop/tauri.conf.json",
+      "shortcuts": "overlay-app/desktop/shortcuts.json",
+      "client_contract": "overlay-app/desktop/overlay-client-contract.json",
+      "webhook_delta_spec": "overlay-app/api/webhook-delta-spec.json"
+    },
+    "note": "examples 의 signature 는 형식 예시(실제 minisign 서명 아님). 실제 서명은 TAURI_SIGNING_PRIVATE_KEY 로 빌드 시 생성한다."
+  }
+}

@@ -92,6 +92,17 @@
     "empty_state": {
       "label": "오프라인 — 캐시 없음",
       "retry": "backoff"
+    },
+    "cache_validation": {
+      "verify_checksum_on_load": true,
+      "require_strong_etag": true,
+      "disk_cache_max_bytes": 51200,
+      "atomic_write": true,
+      "temp_suffix": ".tmp",
+      "on_corrupt_disk_cache": "discard entry and continue with next fallback source",
+      "on_missing_meta": "ignore unpaired disk cache file",
+      "clock_skew_guard": "if fetched_at is later than now, treat as stale",
+      "offline_badge_label": "오프라인 캐시"
     }
   },
   "integrity": {
@@ -123,14 +134,79 @@
     "click_through_default": true,
     "focus_steal_on_show": false
   },
+  "settings": {
+    "task": "171-A",
+    "storage": {
+      "mechanism": "localStorage",
+      "scope": "overlay WebView (Tauri app data directory — persists across hide/show and app restarts)",
+      "key": "nexa:overlay-ui:v1",
+      "merge_on_save": true,
+      "fallback_when_unavailable": "in-memory for the current session (UI keeps working without persistence)"
+    },
+    "opacity": {
+      "unit": "percent",
+      "min": 40,
+      "max": 95,
+      "default": 92,
+      "step": 1,
+      "keyboard_step": 5,
+      "keyboard_shortcuts": ["Alt+ArrowUp", "Alt+ArrowDown"],
+      "rounding": "nearest_integer",
+      "clamp": true,
+      "field": "opacity",
+      "value_type": "integer",
+      "css_variable": "--nxo-opacity",
+      "css_value": "opacity / 100",
+      "persist_on": "input",
+      "restore_on_startup": true,
+      "invalid_fallback": 92,
+      "low_contrast_warning_below": 70
+    },
+    "low_spec": {
+      "field": "lowspec",
+      "value_type": "boolean",
+      "default": false
+    }
+  },
+  "packaging": {
+    "task": "171-A",
+    "tauri_config": "overlay-app/desktop/tauri.conf.json",
+    "shortcuts": "overlay-app/desktop/shortcuts.json",
+    "updater_manifest_schema": "overlay-app/desktop/updater-manifest.schema.json",
+    "icon_dir": "overlay-app/desktop/src-tauri/icons",
+    "targets": ["nsis", "deb", "appimage"],
+    "binary_bytes_max": 15728640,
+    "resident_memory_bytes_max": 83886080,
+    "idle_cpu_percent_max": 1,
+    "window": {
+      "width": 360,
+      "height": 520,
+      "always_on_top": true,
+      "transparent": true,
+      "decorations": false,
+      "skip_taskbar": true,
+      "resizable": false
+    },
+    "updater": {
+      "create_updater_artifacts": true,
+      "manifest_schema": "overlay-app/desktop/updater-manifest.schema.json",
+      "signing_private_key_env": "TAURI_SIGNING_PRIVATE_KEY"
+    }
+  },
   "delta_webhook": {
     "spec_path": "overlay-app/api/webhook-delta-spec.json",
+    "simulator": "scripts/simulate_patch_webhook.py",
     "headers": {
       "signature": "X-Nexa-Signature",
       "timestamp": "X-Nexa-Timestamp",
       "event_id": "X-Nexa-Event-Id"
     },
     "on_applied": "replace cache snapshot, store snapshot_etag as cached_etag",
-    "on_baseline_mismatch": "re-fetch GET /api/overlay/v1/{game} full snapshot"
+    "on_baseline_mismatch": "re-fetch GET /api/overlay/v1/{game} full snapshot",
+    "tolerance_sec": 300,
+    "duplicate_status": 200,
+    "conflict_status": 409,
+    "invalid_signature_status": 401,
+    "stale_timestamp_status": 401
   }
 }

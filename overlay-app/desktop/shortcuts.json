@@ -1,0 +1,174 @@
+{
+  "schema_version": "1.0",
+  "contract": "nexa-overlay-shortcuts",
+  "task": "171-A",
+  "description": "NEXA Overlay(Tauri v2) 단축키 계약. 전역 단축키 2종은 tauri-plugin-global-shortcut 으로 OS에 등록하고(src-tauri/src/main.rs), 로컬 단축키는 오버레이 WebView(overlay-app/ui/overlay.js) 안에서만 처리한다. 전역 단축키는 Alt 조합만 사용해 게임 입력(WASD/QWER/숫자)과 충돌하지 않는다.",
+  "registration": {
+    "plugin": "tauri-plugin-global-shortcut",
+    "scope": "global",
+    "state_filter": "pressed_only",
+    "source": "overlay-app/desktop/src-tauri/src/main.rs",
+    "window_label": "overlay",
+    "registered_in": "setup"
+  },
+  "defaults": {
+    "overlay_visible_on_start": false,
+    "click_through_default": true,
+    "focus_steal_on_show": false,
+    "hide_on_close_request": true,
+    "click_through_reset_on_show": true
+  },
+  "shortcuts": [
+    {
+      "id": "toggle_overlay",
+      "action": "toggle_overlay",
+      "accelerator": "Alt+X",
+      "modifiers": ["Alt"],
+      "key_code": "KeyX",
+      "scope": "global",
+      "event_state": "pressed",
+      "show_behavior": "show() only — set_focus is never called; click_through is reset to true on show so the game keeps input",
+      "hide_behavior": "hide() — the app stays resident above the game",
+      "contract_ref": "overlay-client-contract.json#hotkeys.toggle_overlay"
+    },
+    {
+      "id": "toggle_click_through",
+      "action": "toggle_click_through",
+      "accelerator": "Alt+C",
+      "modifiers": ["Alt"],
+      "key_code": "KeyC",
+      "scope": "global",
+      "event_state": "pressed",
+      "behavior": "toggle window.set_ignore_cursor_events(enabled); default enabled=true (mouse input passes through to the game)",
+      "contract_ref": "overlay-client-contract.json#hotkeys.toggle_click_through"
+    }
+  ],
+  "local_shortcuts": [
+    {
+      "id": "dismiss",
+      "action": "hide_overlay",
+      "accelerator": "Escape",
+      "scope": "overlay-webview",
+      "visible_only": true,
+      "behavior": "hide overlay and return focus to the previously focused element",
+      "contract_ref": "overlay-client-contract.json#hotkeys.dismiss"
+    },
+    {
+      "id": "opacity_up",
+      "action": "opacity_increase",
+      "accelerator": "Alt+ArrowUp",
+      "scope": "overlay-webview",
+      "visible_only": true,
+      "delta_pct": 5,
+      "clamp_pct": [40, 95],
+      "persist": true
+    },
+    {
+      "id": "opacity_down",
+      "action": "opacity_decrease",
+      "accelerator": "Alt+ArrowDown",
+      "scope": "overlay-webview",
+      "visible_only": true,
+      "delta_pct": -5,
+      "clamp_pct": [40, 95],
+      "persist": true
+    },
+    {
+      "id": "widget_tft",
+      "action": "select_widget_tft",
+      "accelerator": "Alt+1",
+      "scope": "overlay-webview",
+      "visible_only": false
+    },
+    {
+      "id": "widget_lol",
+      "action": "select_widget_lol",
+      "accelerator": "Alt+2",
+      "scope": "overlay-webview",
+      "visible_only": false
+    },
+    {
+      "id": "widget_silver",
+      "action": "select_widget_silver",
+      "accelerator": "Alt+3",
+      "scope": "overlay-webview",
+      "visible_only": false
+    },
+    {
+      "id": "focus_silver_search",
+      "action": "focus_silver_search",
+      "accelerator": "Alt+S",
+      "scope": "overlay-webview",
+      "visible_only": false
+    },
+    {
+      "id": "tab_prev",
+      "action": "previous_tab",
+      "accelerator": "ArrowLeft",
+      "scope": "overlay-webview-tablist",
+      "visible_only": true
+    },
+    {
+      "id": "tab_next",
+      "action": "next_tab",
+      "accelerator": "ArrowRight",
+      "scope": "overlay-webview-tablist",
+      "visible_only": true
+    },
+    {
+      "id": "tab_first",
+      "action": "first_tab",
+      "accelerator": "Home",
+      "scope": "overlay-webview-tablist",
+      "visible_only": true
+    },
+    {
+      "id": "tab_last",
+      "action": "last_tab",
+      "accelerator": "End",
+      "scope": "overlay-webview-tablist",
+      "visible_only": true
+    }
+  ],
+  "opacity": {
+    "min_pct": 40,
+    "max_pct": 95,
+    "default_pct": 92,
+    "step_pct": 1,
+    "keyboard_step_pct": 5,
+    "rounding": "nearest_integer",
+    "clamp": true,
+    "css_variable": "--nxo-opacity",
+    "css_transform": "value_pct / 100",
+    "persistence": {
+      "mechanism": "localStorage",
+      "scope": "overlay WebView (Tauri app data directory — persists across hide/show and app restarts)",
+      "key": "nexa:overlay-ui:v1",
+      "field": "opacity",
+      "value_type": "integer percent (40..95)",
+      "saved_on": "input",
+      "restored_on": "startup",
+      "survives_restart": true,
+      "invalid_fallback_pct": 92
+    }
+  },
+  "conflicts": {
+    "policy": "Global shortcuts use Alt-only modifiers; bare WASD/QWER/F or number keys are never bound globally",
+    "reserved_game_keys": ["W", "A", "S", "D", "Q", "E", "R", "F", "1", "2", "3", "4"],
+    "ime_composing_guard": true,
+    "typing_guard": "Local single-key/tablist shortcuts are ignored while INPUT/SELECT/TEXTAREA is focused (Alt+X toggle stays available)"
+  },
+  "platforms": {
+    "windows": {
+      "status": "target",
+      "notes": "RegisterHotKey via tauri-plugin-global-shortcut; WebView2 runtime is required and not bundled (webviewInstallMode=skip)."
+    },
+    "linux": {
+      "status": "target",
+      "notes": "X11/XWayland global shortcut registration via the plugin; WebKitGTK runtime is required."
+    }
+  },
+  "unverified": [
+    "실제 OS 전역 단축키 등록·충돌 여부는 Rust 빌드/실기 테스트로 미검증(이 환경에 Rust 툴체인 없음)"
+  ]
+}
