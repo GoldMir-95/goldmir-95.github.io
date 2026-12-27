@@ -1,0 +1,1184 @@
+/**
+ * 175-A 멀티 게임 통합 초성 검색 엔진 — 서버/클라이언트 공용.
+ *
+ * 순수 함수(buildUnifiedIndex · searchUnifiedIndex · unifiedDatasetsToItems · parseUnifiedQuery)는
+ * 브라우저·Node 어디서나 동작한다. 파일 로더(loadUnifiedDatasets · getUnifiedSearchIndex)만
+ * `node:fs/promises` 를 **동적 import** 로 불러 서버 런타임에서만 쓴다(클라이언트 번들에 fs 없음).
+ *
+ * 다루는 데이터(data/** 실제 파일만 · 없는 파일은 정직하게 빈 배열 + sources 상태 "missing")
+ *   · silver-palace 미션   data/game-data/silver-palace/missions.json      rows[] (status=published)
+ *   · silver-palace 캐릭터 data/game-data/silver-palace/characters.json    roster[] (+ attributes.json 속성명)
+ *   · LoL 챔피언          data/lol/solo-snapshot.json                    champions[]
+ *   · LoL 듀오            data/lol/duo-synergy.json                    duos[]   (기준 source 에 없으면 [])
+ *   · TFT 메타 덱         data/tft/meta.json                            decks[]
+ *   · 쿠폰                data/generated/home-alerts-banner.json         sections.coupons_*
+ *   · 도구 15종           data/tool-pages.json                          tools[] (status=published)
+ *
+ * 랭킹 3단계 (앞 단계가 이기면 뒤 단계는 보지 않는다)
+ *   1단계 exact            제목/별칭의 정규화 문자열(띄어쓰기·구두점 무시)과 정확히 같음
+ *   2단계 prefix/chosung   접두 일치 · 초성(ㄱ~ㅎ) 정확/접두/단어 일치 · 토큰별 접두·초성 혼합
+ *   3단계 partial          제목/별칭/부제/토큰 어딘가에 부분 문자열로 포함
+ *   · 한글 초성 규칙은 149-A `search.ts`(104-A 초성) 를 그대로 재사용한다(CHO · JAMO_ONLY · initials · normalize).
+ *   · 같은 단계 안에서는 점수 → 짧은 제목 → id 순으로 결정론 정렬한다.
+ *
+ * PII
+ *   · 검색어는 normalizeTerm → 80자 상한 → containsPii(12패턴) 검사 후에만 쓴다. PII 면 { ok:false, error:"pii_not_allowed" }.
+ *   · 이 모듈은 검색어를 저장·로깅하지 않는다(반환 객체에만 정규화 검색어를 담는다).
+ */
+import { containsPii, initials, JAMO_ONLY, normalize, normalizeTerm } from "./search";
+
+export const UNIFIED_SEARCH_SCHEMA_VERSION = 1;
+export const UNIFIED_MAX_QUERY_LEN = 80;
+export const UNIFIED_DEFAULT_LIMIT = 20;
+export const UNIFIED_MAX_LIMIT = 50;
+
+// ============================================================================ 게임 · 타입
+/** 아이템의 주 게임 버킷 5종. */
+export const UNIFIED_GAMES = ["lol", "tft", "silver-palace", "codes", "tools"] as const;
+export type UnifiedGame = (typeof UNIFIED_GAMES)[number];
+
+export const UNIFIED_TYPES = [
+  "champion",
+  "duo",
+  "deck",
+  "mission",
+  "character",
+  "coupon",
+  "tool",
+] as const;
+export type UnifiedType = (typeof UNIFIED_TYPES)[number];
+
+/** `?game=` 필터 허용값 — 주 게임 버킷 5종 + 도구/쿠폰의 하위 허브 slug. */
+export const UNIFIED_GAME_FILTERS = [
+  "lol",
+  "tft",
+  "silver-palace",
+  "codes",
+  "tools",
+  "genshin",
+  "starrail",
+  "wuwa",
+  "pokemon",
+  "maplestory",
+  "arc-raiders",
+  "sts2",
+] as const;
+
+export const UNIFIED_GAME_LABELS: Record<UnifiedGame, string> = {
+  lol: "리그 오브 레전드",
+  tft: "전략적 팀 전투",
+  "silver-palace": "실버 팰리스",
+  codes: "쿠폰",
+  tools: "도구",
+};
+
+export const UNIFIED_TYPE_LABELS: Record<UnifiedType, string> = {
+  champion: "LoL 챔피언",
+  duo: "LoL 듀오",
+  deck: "TFT 메타 덱",
+  mission: "실버 팰리스 임무",
+  character: "실버 팰리스 캐릭터",
+  coupon: "쿠폰",
+  tool: "도구",
+};
+
+export function isUnifiedGameFilter(value: unknown): value is string {
+  return typeof value === "string" && (UNIFIED_GAME_FILTERS as readonly string[]).includes(value);
+}
+
+// ============================================================================ 타입
+export type UnifiedMetaValue = string | number | boolean | null;
+
+export interface UnifiedItem {
+  /** 결정론적 고유 ID — 예: "lol:champion:Ashe" · "tft:deck:ashe" · "silver-palace:mission:<slug>". */
+  id: string;
+  game: UnifiedGame;
+  type: UnifiedType;
+  title: string;
+  subtitle: string;
+  /** 별칭·약어·영문명·키워드 — 같은 3단계 랭킹으로 함께 검색한다. */
+  aliases: string[];
+  /** 사이트 내부 경로(딥링크 포함 가능). */
+  href: string;
+  /** 도구·쿠폰의 하위 허브 slug(예: genshin · tft). `?game=` 필터가 함께 본다. */
+  hub?: string;
+  meta?: Record<string, UnifiedMetaValue>;
+}
+
+export type UnifiedMatchKind =
+  | "exact"
+  | "prefix"
+  | "chosung_exact"
+  | "chosung_prefix"
+  | "chosung_word"
+  | "partial";
+
+export type UnifiedRankStage = 1 | 2 | 3;
+
+export interface UnifiedMatchOutcome {
+  stage: UnifiedRankStage;
+  match: UnifiedMatchKind;
+  field: "title" | "alias" | "subtitle";
+  subscore: number;
+  pos: number;
+}
+
+export interface UnifiedSearchHit {
+  id: string;
+  game: UnifiedGame;
+  type: UnifiedType;
+  title: string;
+  subtitle: string;
+  href: string;
+  hub?: string;
+  score: number;
+  stage: UnifiedRankStage;
+  match: UnifiedMatchKind;
+  matched_field: "title" | "alias" | "subtitle";
+  meta?: Record<string, UnifiedMetaValue>;
+}
+
+export interface UnifiedSearchGroup {
+  game: UnifiedGame;
+  count: number;
+}
+
+export type UnifiedQueryError = "missing_query" | "query_too_long" | "pii_not_allowed";
+
+export interface ParsedUnifiedQuery {
+  ok: true;
+  /** 정규화 표시용 검색어(소문자·NFKC·공백 1칸). */
+  query: string;
+  /** 띄어쓰기·구두점까지 지운 비교용 문자열. */
+  squished: string;
+  isJamoOnly: boolean;
+  tokens: string[];
+}
+
+export type UnifiedQueryParse = ParsedUnifiedQuery | { ok: false; error: UnifiedQueryError };
+
+export interface UnifiedSearchResult {
+  schema_version: 1;
+  /** 검색어가 거부됐으면 오류 코드, 아니면 null. */
+  blocked: UnifiedQueryError | null;
+  query: string;
+  query_squished: string;
+  game: string | null;
+  /** 필터 적용 후 매칭된 전체 수(limit 전). */
+  total: number;
+  count: number;
+  took_ms: number;
+  results: UnifiedSearchHit[];
+  /** limit 전 매칭 수를 게임 버킷별로 센 값(UNIFIED_GAMES 순). */
+  groups: UnifiedSearchGroup[];
+}
+
+// ============================================================================ 정규화 · 초성
+/** 글자·숫자(한글 음절·호환 자모 포함)만 남기고 공백·구두점·기호를 모두 지운 비교용 문자열. */
+const NON_WORD = /[^\p{L}\p{N}]+/gu;
+function compact(value: unknown): string {
+  return normalize(value).replace(NON_WORD, "");
+}
+function wordList(text: string): string[] {
+  return normalize(text)
+    .split(" ")
+    .map((w) => w.replace(NON_WORD, ""))
+    .filter(Boolean);
+}
+
+/** 검색어 정규화 — 제어문자 정리 → 80자 상한 → PII 차단 → 소문자·NFKC·공백 1칸. */
+export function parseUnifiedQuery(raw: unknown): UnifiedQueryParse {
+  if (typeof raw !== "string") return { ok: false, error: "missing_query" };
+  const term = normalizeTerm(raw);
+  if (term === null) return { ok: false, error: "missing_query" };
+  if (Array.from(term).length > UNIFIED_MAX_QUERY_LEN) return { ok: false, error: "query_too_long" };
+  if (containsPii(term)) return { ok: false, error: "pii_not_allowed" };
+  const query = normalize(term);
+  if (query === "") return { ok: false, error: "missing_query" };
+  const squished = compact(term);
+  if (squished === "") return { ok: false, error: "missing_query" };
+  const tokens = wordList(term);
+  if (tokens.length === 0) return { ok: false, error: "missing_query" };
+  return { ok: true, query, squished, isJamoOnly: JAMO_ONLY.test(squished), tokens };
+}
+
+function safeText(value: unknown): string {
+  return typeof value === "string" ? value : value === null || value === undefined ? "" : String(value);
+}
+
+// ============================================================================ 색인 준비
+export interface PreparedUnifiedItem {
+  item: UnifiedItem;
+  titleSquish: string;
+  titleInitials: string;
+  titleWords: string[];
+  titleWordInitials: string[];
+  aliasSquishes: string[];
+  aliasInitials: string[];
+  aliasWords: string[];
+  aliasWordInitials: string[];
+  subSquish: string;
+  titleLength: number;
+}
+
+export interface UnifiedIndex {
+  schema_version: 1;
+  item_count: number;
+  prepared: PreparedUnifiedItem[];
+}
+
+function prepareItem(item: UnifiedItem): PreparedUnifiedItem {
+  const titleSquish = compact(item.title);
+  const titleWords = wordList(item.title);
+  const aliasSquishes: string[] = [];
+  const aliasInitials: string[] = [];
+  const aliasWords: string[] = [];
+  const aliasWordInitials: string[] = [];
+  for (const rawAlias of item.aliases) {
+    const alias = safeText(rawAlias).trim();
+    if (!alias) continue;
+    const aSquish = compact(alias);
+    if (!aSquish) continue;
+    aliasSquishes.push(aSquish);
+    aliasInitials.push(initials(aSquish));
+    for (const word of wordList(alias)) {
+      aliasWords.push(word);
+      aliasWordInitials.push(initials(word));
+    }
+  }
+  return {
+    item,
+    titleSquish,
+    titleInitials: initials(titleSquish),
+    titleWords,
+    titleWordInitials: titleWords.map((w) => initials(w)),
+    aliasSquishes,
+    aliasInitials,
+    aliasWords,
+    aliasWordInitials,
+    subSquish: compact(item.subtitle),
+    titleLength: titleSquish.length,
+  };
+}
+
+export function buildUnifiedIndex(items: readonly UnifiedItem[]): UnifiedIndex {
+  const seen = new Set<string>();
+  const prepared: PreparedUnifiedItem[] = [];
+  for (const item of items) {
+    if (!item || typeof item.id !== "string" || !item.id || typeof item.title !== "string" || !item.title) continue;
+    if (seen.has(item.id)) continue;
+    seen.add(item.id);
+    prepared.push(prepareItem(item));
+  }
+  return { schema_version: 1, item_count: prepared.length, prepared };
+}
+
+// ============================================================================ 매칭 · 랭킹
+function firstIndexContaining(list: readonly string[], needle: string): { index: number; pos: number } | null {
+  for (let i = 0; i < list.length; i += 1) {
+    const pos = list[i].indexOf(needle);
+    if (pos !== -1) return { index: i, pos };
+  }
+  return null;
+}
+
+function tokenPrefixHit(token: string, words: readonly string[], wordInits: readonly string[]): boolean {
+  if (JAMO_ONLY.test(token)) {
+    for (const w of wordInits) {
+      if (w && (w === token || w.startsWith(token))) return true;
+    }
+    return false;
+  }
+  for (const w of words) {
+    if (w && (w === token || w.startsWith(token))) return true;
+  }
+  return false;
+}
+
+/**
+ * 항목 1개 판정 — 맞지 않으면 null.
+ * 1단계 exact → 2단계 prefix/chosung → 3단계 partial 순으로 첫 성공을 반환한다.
+ */
+export function matchPreparedItem(p: PreparedUnifiedItem, q: ParsedUnifiedQuery): UnifiedMatchOutcome | null {
+  const qs = q.squished;
+  if (!qs) return null;
+
+  // 1단계 — 정확 일치(띄어쓰기·구두점 무시)
+  if (p.titleSquish === qs) return { stage: 1, match: "exact", field: "title", subscore: 100, pos: 0 };
+  if (p.aliasSquishes.indexOf(qs) !== -1) return { stage: 1, match: "exact", field: "alias", subscore: 92, pos: 0 };
+
+  // 2단계 — 접두 / 초성 일치
+  if (q.isJamoOnly) {
+    if (p.titleInitials === qs) return { stage: 2, match: "chosung_exact", field: "title", subscore: 84, pos: 0 };
+    if (p.aliasInitials.indexOf(qs) !== -1) return { stage: 2, match: "chosung_exact", field: "alias", subscore: 80, pos: 0 };
+    if (p.titleInitials.startsWith(qs)) return { stage: 2, match: "chosung_prefix", field: "title", subscore: 74, pos: 0 };
+    if (p.aliasInitials.some((v) => v.startsWith(qs))) {
+      return { stage: 2, match: "chosung_prefix", field: "alias", subscore: 70, pos: 0 };
+    }
+    if (p.titleWordInitials.indexOf(qs) !== -1) return { stage: 2, match: "chosung_word", field: "title", subscore: 64, pos: 0 };
+    if (p.aliasWordInitials.indexOf(qs) !== -1) return { stage: 2, match: "chosung_word", field: "alias", subscore: 60, pos: 0 };
+  } else {
+    if (p.titleSquish.startsWith(qs)) return { stage: 2, match: "prefix", field: "title", subscore: 78, pos: 0 };
+    if (p.aliasSquishes.some((v) => v.startsWith(qs))) {
+      return { stage: 2, match: "prefix", field: "alias", subscore: 72, pos: 0 };
+    }
+    if (p.subSquish.startsWith(qs)) return { stage: 2, match: "prefix", field: "subtitle", subscore: 58, pos: 0 };
+    if (q.tokens.length > 1) {
+      const allWords = p.titleWords.concat(p.aliasWords);
+      const allWordInits = p.titleWordInitials.concat(p.aliasWordInitials);
+      if (q.tokens.every((tok) => tokenPrefixHit(tok, allWords, allWordInits))) {
+        const inTitle = q.tokens.every((tok) => tokenPrefixHit(tok, p.titleWords, p.titleWordInitials));
+        return { stage: 2, match: "prefix", field: inTitle ? "title" : "alias", subscore: 66, pos: 0 };
+      }
+    }
+  }
+
+  // 3단계 — 부분 일치
+  //   · 초성 질의의 부분 일치는 **단어 하나의 초성 안**에서만 인정한다(104-A: 제목·별칭을 이어 붙인 초성 부분 일치 금지).
+  if (q.isJamoOnly) {
+    const tiWord = firstIndexContaining(p.titleWordInitials, qs);
+    if (tiWord !== null) return { stage: 3, match: "partial", field: "title", subscore: 46, pos: tiWord.pos };
+    const aiWord = firstIndexContaining(p.aliasWordInitials, qs);
+    if (aiWord !== null) return { stage: 3, match: "partial", field: "alias", subscore: 40, pos: aiWord.pos };
+  } else {
+    const ti = p.titleSquish.indexOf(qs);
+    if (ti !== -1) return { stage: 3, match: "partial", field: "title", subscore: 48, pos: ti };
+    const ai = firstIndexContaining(p.aliasSquishes, qs);
+    if (ai !== null) return { stage: 3, match: "partial", field: "alias", subscore: 42, pos: ai.pos };
+    const si = p.subSquish.indexOf(qs);
+    if (si !== -1) return { stage: 3, match: "partial", field: "subtitle", subscore: 34, pos: si };
+  }
+
+  // 토큰별 부분 일치(띄어쓰기·순서가 달라도 모든 토큰이 어딘가에 있으면)
+  if (q.tokens.length > 1) {
+    const haystack = [p.titleSquish, ...p.aliasSquishes, p.subSquish].join(" ");
+    if (q.tokens.every((tok) => haystack.indexOf(tok) !== -1)) {
+      return { stage: 3, match: "partial", field: "title", subscore: 28, pos: 0 };
+    }
+  }
+  return null;
+}
+
+export function itemMatchesGame(item: UnifiedItem, game: string | null | undefined): boolean {
+  if (!game || game === "all") return true;
+  return item.game === game || item.hub === game;
+}
+
+function nowMs(): number {
+  if (typeof performance !== "undefined" && typeof performance.now === "function") return performance.now();
+  return Date.now();
+}
+
+function roundMs(value: number): number {
+  return Math.round(value * 100) / 100;
+}
+
+export interface SearchUnifiedOptions {
+  game?: string | null;
+  limit?: number;
+}
+
+function emptyResult(parsed: UnifiedQueryParse, game: string | null, blocked: UnifiedQueryError | null, took: number): UnifiedSearchResult {
+  return {
+    schema_version: 1,
+    blocked,
+    query: parsed.ok ? parsed.query : "",
+    query_squished: parsed.ok ? parsed.squished : "",
+    game,
+    total: 0,
+    count: 0,
+    took_ms: roundMs(took),
+    results: [],
+    groups: [],
+  };
+}
+
+/** 통합 검색 실행 — 결정론 정렬(점수 desc → 짧은 제목 → id asc). */
+export function searchUnifiedIndex(
+  index: UnifiedIndex,
+  rawQuery: unknown,
+  options: SearchUnifiedOptions = {},
+): UnifiedSearchResult {
+  const started = nowMs();
+  const rawGame = typeof options.game === "string" ? options.game.trim().toLowerCase() : "";
+  const game = rawGame && rawGame !== "all" ? rawGame : null;
+  const parsed = parseUnifiedQuery(rawQuery);
+  if (!parsed.ok) return emptyResult(parsed, game, parsed.error, nowMs() - started);
+
+  const scored: Array<{ p: PreparedUnifiedItem; m: UnifiedMatchOutcome; score: number }> = [];
+  const counts = new Map<UnifiedGame, number>();
+  for (const p of index.prepared) {
+    if (!itemMatchesGame(p.item, game)) continue;
+    const m = matchPreparedItem(p, parsed);
+    if (!m) continue;
+    const bonus =
+      Math.max(0, 60 - Math.min(p.titleLength, 60)) + (m.field === "title" ? 5 : 0) - Math.min(m.pos, 30);
+    // stage 1(exact) 이 가장 높고 stage 3(partial) 이 가장 낮다 — (4 - stage) 가중치.
+    const score = (4 - m.stage) * 100000 + m.subscore * 100 + bonus;
+    scored.push({ p, m, score });
+    counts.set(p.item.game, (counts.get(p.item.game) ?? 0) + 1);
+  }
+  scored.sort((a, b) => {
+    if (b.score !== a.score) return b.score - a.score;
+    if (a.p.titleLength !== b.p.titleLength) return a.p.titleLength - b.p.titleLength;
+    return a.p.item.id < b.p.item.id ? -1 : a.p.item.id > b.p.item.id ? 1 : 0;
+  });
+
+  const requestedLimit = typeof options.limit === "number" && Number.isFinite(options.limit) ? Math.floor(options.limit) : UNIFIED_DEFAULT_LIMIT;
+  const limit = Math.max(1, Math.min(requestedLimit, UNIFIED_MAX_LIMIT));
+  const results: UnifiedSearchHit[] = scored.slice(0, limit).map(({ p, m, score }) => {
+    const hit: UnifiedSearchHit = {
+      id: p.item.id,
+      game: p.item.game,
+      type: p.item.type,
+      title: p.item.title,
+      subtitle: p.item.subtitle,
+      href: p.item.href,
+      score,
+      stage: m.stage,
+      match: m.match,
+      matched_field: m.field,
+    };
+    if (p.item.hub) hit.hub = p.item.hub;
+    if (p.item.meta) hit.meta = p.item.meta;
+    return hit;
+  });
+
+  const groups: UnifiedSearchGroup[] = [];
+  for (const g of UNIFIED_GAMES) {
+    const count = counts.get(g) ?? 0;
+    if (count > 0) groups.push({ game: g, count });
+  }
+
+  return {
+    schema_version: 1,
+    blocked: null,
+    query: parsed.query,
+    query_squished: parsed.squished,
+    game,
+    total: scored.length,
+    count: results.length,
+    took_ms: roundMs(nowMs() - started),
+    results,
+    groups,
+  };
+}
+
+/** 편의: 아이템 배열에서 색인을 만들고 바로 검색. */
+export function searchUnifiedItems(
+  items: readonly UnifiedItem[],
+  rawQuery: unknown,
+  options: SearchUnifiedOptions = {},
+): UnifiedSearchResult {
+  return searchUnifiedIndex(buildUnifiedIndex(items), rawQuery, options);
+}
+
+// ============================================================================ 데이터셋 → 아이템
+export interface UnifiedDatasets {
+  /** data/game-data/silver-palace/missions.json → rows[] */
+  silverPalaceMissions: Record<string, unknown>[];
+  /** data/game-data/silver-palace/characters.json → roster[] */
+  silverPalaceCharacters: Record<string, unknown>[];
+  /** characters.json → aka{id: 설명} */
+  silverPalaceCharacterAka: Record<string, unknown> | null;
+  /** data/game-data/silver-palace/attributes.json → info{attr:{ko}} */
+  silverPalaceAttributes: Record<string, unknown> | null;
+  /** data/lol/solo-snapshot.json → champions[] */
+  lolChampions: Record<string, unknown>[];
+  lolChampionsPatch: string | null;
+  /** data/lol/duo-synergy.json → duos[] (파일이 없으면 빈 배열) */
+  lolDuos: Record<string, unknown>[];
+  /** data/tft/meta.json → decks[] */
+  tftDecks: Record<string, unknown>[];
+  tftDecksPatch: string | null;
+  /** data/generated/home-alerts-banner.json → sections.coupons_* (실제 수록분만) */
+  coupons: Record<string, unknown>[];
+  couponsActiveTotal: number | null;
+  /** data/tool-pages.json → tools[] */
+  tools: Record<string, unknown>[];
+}
+
+export const UNIFIED_DATA_FILES = {
+  silverPalaceMissions: "game-data/silver-palace/missions.json",
+  silverPalaceCharacters: "game-data/silver-palace/characters.json",
+  silverPalaceAttributes: "game-data/silver-palace/attributes.json",
+  lolChampions: "lol/solo-snapshot.json",
+  lolDuos: "lol/duo-synergy.json",
+  tftDecks: "tft/meta.json",
+  coupons: "generated/home-alerts-banner.json",
+  tools: "tool-pages.json",
+} as const;
+
+export type UnifiedSourceKey =
+  | "silver-palace-missions"
+  | "silver-palace-characters"
+  | "silver-palace-attributes"
+  | "lol-champions"
+  | "lol-duos"
+  | "tft-decks"
+  | "coupons"
+  | "tools";
+
+export interface UnifiedSourceStatus {
+  key: UnifiedSourceKey;
+  /** 저장소 기준 상대 경로 — 예: "data/lol/duo-synergy.json" */
+  file: string;
+  status: "ok" | "missing" | "invalid";
+  count: number;
+  note?: string;
+}
+
+/** 로더가 돌려주는 원본 데이터 + 각 출처의 정직한 상태. */
+export interface UnifiedLoadedDatasets {
+  datasets: UnifiedDatasets;
+  sources: UnifiedSourceStatus[];
+  data_dir: string | null;
+}
+
+function asRecord(value: unknown): Record<string, unknown> | null {
+  return value !== null && typeof value === "object" && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : null;
+}
+
+function asString(value: unknown): string {
+  return typeof value === "string" ? value.trim() : "";
+}
+
+function asNumber(value: unknown): number | null {
+  return typeof value === "number" && Number.isFinite(value) ? value : null;
+}
+
+function asStringArray(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  const out: string[] = [];
+  for (const v of value) {
+    const s = asString(v);
+    if (s) out.push(s);
+  }
+  return out;
+}
+
+function asRecordArray(value: unknown): Record<string, unknown>[] {
+  if (!Array.isArray(value)) return [];
+  const out: Record<string, unknown>[] = [];
+  for (const v of value) {
+    const r = asRecord(v);
+    if (r) out.push(r);
+  }
+  return out;
+}
+
+function clip(text: string, max = 120): string {
+  const chars = Array.from(text);
+  return chars.length <= max ? text : `${chars.slice(0, max - 1).join("")}…`;
+}
+
+function joinParts(parts: Array<string | null | undefined>, sep = " · "): string {
+  return parts.filter((v): v is string => typeof v === "string" && v.trim() !== "").join(sep);
+}
+
+/** 실버 팰리스 미션(published 만) → 통합 검색 아이템. */
+export function buildSilverPalaceMissionItems(missions: readonly Record<string, unknown>[]): UnifiedItem[] {
+  const items: UnifiedItem[] = [];
+  for (const r of missions) {
+    if (asString(r.status) !== "published") continue;
+    const slug = asString(r.slug);
+    const title = asString(r.title);
+    if (!slug || !title) continue;
+    const category = asString(r.category);
+    const location = asString(r.location_or_requirement);
+    const nextAction = asString(r.next_action);
+    const verified = asString(r.verified_at);
+    const subtitle = clip(joinParts([category, location]) || nextAction);
+    const aliases = [...asStringArray(r.aliases), slug, nextAction].filter(Boolean);
+    items.push({
+      id: `silver-palace:mission:${slug}`,
+      game: "silver-palace",
+      type: "mission",
+      title,
+      subtitle,
+      aliases,
+      href: `/silver-palace/missions/${encodeURIComponent(slug)}`,
+      hub: "silver-palace",
+      meta: { category: category || null, verified_at: verified || null },
+    });
+  }
+  return items;
+}
+
+/** 실버 팰리스 캐릭터 20명 → 통합 검색 아이템. */
+export function buildSilverPalaceCharacterItems(
+  roster: readonly Record<string, unknown>[],
+  attributes: Readonly<Record<string, unknown>> | null = null,
+  aka: Readonly<Record<string, unknown>> | null = null,
+): UnifiedItem[] {
+  const attrInfo = asRecord(attributes?.info);
+  const items: UnifiedItem[] = [];
+  for (const c of roster) {
+    const id = asString(c.id);
+    const name = asString(c.name);
+    if (!id || !name) continue;
+    const en = asString(c.en);
+    const roleLabel = asString(c.roleLabel);
+    const job = asString(c.job);
+    const sub = asString(c.sub);
+    const obtainLabel = asString(c.obtainLabel);
+    const attrKey = asString(c.attr);
+    const attrName = attrKey ? asString(asRecord(attrInfo?.[attrKey])?.ko) : "";
+    const rarity = asNumber(c.rarity);
+    const akaText = aka ? asString(aka[id]) : "";
+    const subtitle = clip(joinParts([en, rarity !== null ? `${rarity}성` : "", attrName, roleLabel]));
+    const aliases = [id, en, job, sub, attrName, roleLabel, obtainLabel, akaText].filter(Boolean);
+    items.push({
+      id: `silver-palace:character:${id}`,
+      game: "silver-palace",
+      type: "character",
+      title: name,
+      subtitle,
+      aliases,
+      href: "/silver-palace/#tab-roster",
+      hub: "silver-palace",
+      meta: {
+        rarity: rarity,
+        role: asString(c.role) || null,
+        attr: attrKey || null,
+        obtain: asString(c.obtain) || null,
+      },
+    });
+  }
+  return items;
+}
+
+/** LoL 챔피언 173명 → 통합 검색 아이템. */
+export function buildLolChampionItems(
+  champions: readonly Record<string, unknown>[],
+  patch: string | null = null,
+): UnifiedItem[] {
+  const items: UnifiedItem[] = [];
+  for (const c of champions) {
+    const id = asString(c.id);
+    const name = asString(c.name);
+    if (!id || !name) continue;
+    const titleEn = asString(c.title);
+    const tags = asStringArray(c.tags);
+    const subtitle = clip(joinParts([titleEn, tags.join(" / ")]));
+    const aliases = [id, id.toLowerCase(), titleEn, name, ...tags].filter(Boolean);
+    items.push({
+      id: `lol:champion:${id}`,
+      game: "lol",
+      type: "champion",
+      title: name,
+      subtitle,
+      aliases,
+      href: `/lol/#tab-solo/champ=${encodeURIComponent(id)}`,
+      hub: "lol",
+      meta: { champion_id: id, tags: tags.join(", ") || null, patch: patch || null },
+    });
+  }
+  return items;
+}
+
+const DUO_PAIR_TYPE_KO: Record<string, string> = {
+  bot_duo: "원딜+서폿",
+  jg_mid: "정글+미드",
+  top_jg: "탑+정글",
+};
+
+const DUO_LANE_HASH: Record<string, string> = {
+  bot_duo: "bottom",
+  jg_mid: "jungle-mid",
+  top_jg: "top-jungle",
+};
+
+/** LoL 듀오 시너지(data/lol/duo-synergy.json duos[]) → 통합 검색 아이템. 파일이 없으면 빈 배열. */
+export function buildLolDuoItems(duos: readonly Record<string, unknown>[]): UnifiedItem[] {
+  const items: UnifiedItem[] = [];
+  for (const d of duos) {
+    const id = asString(d.id);
+    const a = asRecord(d.champ_a);
+    const b = asRecord(d.champ_b);
+    const aId = asString(a?.id);
+    const bId = asString(b?.id);
+    const aKo = asString(a?.ko) || aId;
+    const bKo = asString(b?.ko) || bId;
+    if (!id || !aKo || !bKo) continue;
+    const pairType = asString(d.pair_type);
+    const pairKo = DUO_PAIR_TYPE_KO[pairType] ?? pairType;
+    const lane = DUO_LANE_HASH[pairType] ?? "bottom";
+    const tier = d.tier === null || d.tier === undefined ? "" : String(d.tier);
+    const winRate = asNumber(d.duo_win_rate);
+    const synergy = asNumber(d.synergy_score);
+    const games = asNumber(d.games);
+    const patch = asString(d.patch);
+    const subtitle = clip(
+      joinParts([
+        pairKo,
+        tier ? `${tier}티어` : "",
+        winRate !== null ? `승률 ${winRate}%` : "",
+        synergy !== null ? `시너지 ${synergy > 0 ? "+" : ""}${synergy}%p` : "",
+      ]),
+    );
+    const aliases = [
+      aKo,
+      bKo,
+      aId,
+      bId,
+      `${aKo} ${bKo}`,
+      `${bKo} ${aKo}`,
+      ...asStringArray(d.combo_tags),
+      asString(d.one_line_tip),
+    ].filter(Boolean);
+    items.push({
+      id: `lol:duo:${id}`,
+      game: "lol",
+      type: "duo",
+      title: `${aKo} + ${bKo}`,
+      subtitle,
+      aliases,
+      href: `/lol/#tab-duo/lane=${lane}/pick=${encodeURIComponent(aId || aKo)}`,
+      hub: "lol",
+      meta: {
+        pair_type: pairType || null,
+        tier: tier || null,
+        synergy_score: synergy,
+        duo_win_rate: winRate,
+        games: games,
+        patch: patch || null,
+      },
+    });
+  }
+  return items;
+}
+
+/** TFT 메타 덱(data/tft/meta.json decks[]) → 통합 검색 아이템. */
+export function buildTftDeckItems(
+  decks: readonly Record<string, unknown>[],
+  patch: string | null = null,
+): UnifiedItem[] {
+  const items: UnifiedItem[] = [];
+  for (const d of decks) {
+    const id = asString(d.id);
+    const name = asString(d.name);
+    if (!id || !name) continue;
+    const tier = asString(d.tier);
+    const tempo = asString(d.tempo);
+    const carry = asString(d.carry);
+    const traits = asStringArray(d.traits);
+    const units = asRecordArray(d.units)
+      .map((u) => asString(u.name))
+      .filter(Boolean);
+    const subtitle = clip(
+      joinParts([tier ? `${tier}티어` : "", tempo, carry ? `캐리 ${carry}` : "", traits.slice(0, 3).join(" · ")]),
+    );
+    const aliases = [id, carry, ...traits, ...units].filter(Boolean);
+    items.push({
+      id: `tft:deck:${id}`,
+      game: "tft",
+      type: "deck",
+      title: name,
+      subtitle,
+      aliases,
+      href: `/tft/#deck-${encodeURIComponent(id)}`,
+      hub: "tft",
+      meta: { tier: tier || null, tempo: tempo || null, carry: carry || null, patch: patch || null },
+    });
+  }
+  return items;
+}
+
+/** 쿠폰(data/generated/home-alerts-banner.json sections.coupons_*) → 통합 검색 아이템. */
+export function buildCouponItems(coupons: readonly Record<string, unknown>[]): UnifiedItem[] {
+  const items: UnifiedItem[] = [];
+  const seen = new Set<string>();
+  for (const c of coupons) {
+    const code = asString(c.code);
+    if (!code || seen.has(code)) continue;
+    seen.add(code);
+    const game = asString(c.game);
+    const gameLabel = asString(c.game_label) || game;
+    const reward = asString(c.reward);
+    const expiry = asString(c.expiry_label) || asString(c.expires);
+    const state = asString(c.state);
+    const subtitle = clip(joinParts([reward, expiry]));
+    const aliases = [code, gameLabel, `${gameLabel} 쿠폰`, reward, game].filter(Boolean);
+    items.push({
+      id: `codes:coupon:${code}`,
+      game: "codes",
+      type: "coupon",
+      title: `${gameLabel} 쿠폰 ${code}`,
+      subtitle,
+      aliases,
+      href: `/codes/?game=${encodeURIComponent(game)}`,
+      hub: game || undefined,
+      meta: { code, state: state || null, expires: asString(c.expires) || null, game_label: gameLabel || null },
+    });
+  }
+  return items;
+}
+
+/** 도구 15종(data/tool-pages.json tools[]) → 통합 검색 아이템. */
+export function buildToolItems(tools: readonly Record<string, unknown>[]): UnifiedItem[] {
+  const items: UnifiedItem[] = [];
+  for (const t of tools) {
+    if (asString(t.status) !== "published") continue;
+    const id = asString(t.id);
+    const hub = asString(t.hub);
+    const slug = asString(t.slug) || id;
+    const titleObj = asRecord(t.title);
+    const descObj = asRecord(t.description);
+    const title = asString(titleObj?.ko) || asString(titleObj?.en) || asString(t.title);
+    const description = asString(descObj?.ko) || asString(descObj?.en) || asString(t.description);
+    if (!id || !hub || !slug || !title) continue;
+    const aliases = [...asStringArray(t.aliases), ...asStringArray(t.keywords), slug, hub, id].filter(Boolean);
+    items.push({
+      id: `tools:tool:${id}`,
+      game: "tools",
+      type: "tool",
+      title,
+      subtitle: clip(description),
+      aliases,
+      href: `/${hub}/${slug}/`,
+      hub,
+      meta: { hub, cat: asString(t.cat) || null, updated: asString(t.updated) || null },
+    });
+  }
+  return items;
+}
+
+/** 데이터셋 전체 → 통합 검색 아이템(결정론 순서). */
+export function unifiedDatasetsToItems(datasets: UnifiedDatasets): UnifiedItem[] {
+  return [
+    ...buildLolChampionItems(datasets.lolChampions, datasets.lolChampionsPatch),
+    ...buildLolDuoItems(datasets.lolDuos),
+    ...buildTftDeckItems(datasets.tftDecks, datasets.tftDecksPatch),
+    ...buildSilverPalaceMissionItems(datasets.silverPalaceMissions),
+    ...buildSilverPalaceCharacterItems(
+      datasets.silverPalaceCharacters,
+      datasets.silverPalaceAttributes,
+      datasets.silverPalaceCharacterAka,
+    ),
+    ...buildCouponItems(datasets.coupons),
+    ...buildToolItems(datasets.tools),
+  ];
+}
+
+export function emptyUnifiedDatasets(): UnifiedDatasets {
+  return {
+    silverPalaceMissions: [],
+    silverPalaceCharacters: [],
+    silverPalaceCharacterAka: null,
+    silverPalaceAttributes: null,
+    lolChampions: [],
+    lolChampionsPatch: null,
+    lolDuos: [],
+    tftDecks: [],
+    tftDecksPatch: null,
+    coupons: [],
+    couponsActiveTotal: null,
+    tools: [],
+  };
+}
+
+// ============================================================================ 서버 전용 로더 (동적 node:fs)
+type FsPromises = typeof import("node:fs/promises");
+type PathModule = typeof import("node:path");
+
+// 번들러(클라이언트 번들)가 node: 모듈을 정적으로 끌어오지 않도록 specifier 를 변수로 둔다.
+// 이 로더들은 서버 런타임에서만 호출된다(클라이언트는 순수 함수만 쓴다).
+const NODE_FS_PROMISES = "node:fs/promises";
+const NODE_PATH = "node:path";
+
+async function loadNodeModules(): Promise<{ fs: FsPromises; pathMod: PathModule }> {
+  const fs = (await import(/* webpackIgnore: true */ /* turbopackIgnore: true */ NODE_FS_PROMISES)) as FsPromises;
+  const pathMod = (await import(/* webpackIgnore: true */ /* turbopackIgnore: true */ NODE_PATH)) as PathModule;
+  return { fs, pathMod };
+}
+
+/** data 디렉터리 위치 해석 — 명시 경로 → NEXA_DATA_DIR → cwd/data → cwd/../data. */
+export async function resolveUnifiedDataDir(
+  explicit?: string | null,
+  fs?: FsPromises,
+  pathMod?: PathModule,
+): Promise<string | null> {
+  const loaded = fs && pathMod ? null : await loadNodeModules();
+  const fsMod = fs ?? loaded!.fs;
+  const pathLib = pathMod ?? loaded!.pathMod;
+  const candidates: string[] = [];
+  if (explicit) {
+    candidates.push(pathLib.resolve(explicit));
+  } else {
+    const envDir = typeof process !== "undefined" && process.env ? process.env.NEXA_DATA_DIR : undefined;
+    if (typeof envDir === "string" && envDir.trim() !== "") candidates.push(pathLib.resolve(envDir.trim()));
+    candidates.push(pathLib.resolve(process.cwd(), "data"));
+    candidates.push(pathLib.resolve(process.cwd(), "..", "data"));
+  }
+  for (const dir of candidates) {
+    try {
+      const stat = await fsMod.stat(dir);
+      if (!stat.isDirectory()) continue;
+      if (explicit) return dir;
+      for (const marker of ["tool-pages.json", "game-data/silver-palace/missions.json"]) {
+        try {
+          await fsMod.access(pathLib.join(dir, marker));
+          return dir;
+        } catch {
+          // 다음 마커 확인
+        }
+      }
+    } catch {
+      // 후보 아님 — 다음 후보
+    }
+  }
+  return null;
+}
+
+interface RawFileRead {
+  status: "ok" | "missing" | "invalid";
+  value: unknown;
+}
+
+async function readJsonAt(fs: FsPromises, pathMod: PathModule, dir: string | null, rel: string): Promise<RawFileRead> {
+  if (!dir) return { status: "missing", value: null };
+  try {
+    const text = await fs.readFile(pathMod.join(dir, rel), "utf8");
+    try {
+      return { status: "ok", value: JSON.parse(text) };
+    } catch {
+      return { status: "invalid", value: null };
+    }
+  } catch (err: unknown) {
+    const code = asRecord(err)?.code;
+    if (code === "ENOENT" || code === "ENOTDIR") return { status: "missing", value: null };
+    return { status: "invalid", value: null };
+  }
+}
+
+function sourceStatus(
+  key: UnifiedSourceKey,
+  file: string,
+  read: RawFileRead,
+  count: number,
+  note?: string,
+): UnifiedSourceStatus {
+  const out: UnifiedSourceStatus = { key, file: `data/${file}`, status: read.status, count };
+  if (read.status === "ok" && count === 0) out.status = "invalid";
+  if (note) out.note = note;
+  return out;
+}
+
+/**
+ * data/** 실제 파일을 읽어 데이터셋을 만든다.
+ * 없는 파일은 빈 배열 + status "missing", 깨진 JSON/모양 위반은 빈 배열 + status "invalid" (throw 하지 않음).
+ */
+export async function loadUnifiedDatasets(dataDir?: string | null): Promise<UnifiedLoadedDatasets> {
+  const { fs, pathMod } = await loadNodeModules();
+  const dir = await resolveUnifiedDataDir(dataDir, fs, pathMod);
+  const datasets = emptyUnifiedDatasets();
+  const sources: UnifiedSourceStatus[] = [];
+
+  // 1) 실버 팰리스 미션
+  {
+    const rel = UNIFIED_DATA_FILES.silverPalaceMissions;
+    const read = await readJsonAt(fs, pathMod, dir, rel);
+    const rows = read.status === "ok" ? asRecordArray(asRecord(read.value)?.rows) : [];
+    if (read.status === "ok" && Array.isArray(asRecord(read.value)?.rows)) datasets.silverPalaceMissions = rows;
+    sources.push(sourceStatus("silver-palace-missions", rel, read, rows.length));
+  }
+
+  // 2) 실버 팰리스 캐릭터 (+ aka)
+  {
+    const rel = UNIFIED_DATA_FILES.silverPalaceCharacters;
+    const read = await readJsonAt(fs, pathMod, dir, rel);
+    const root = read.status === "ok" ? asRecord(read.value) : null;
+    const roster = root ? asRecordArray(root.roster) : [];
+    if (read.status === "ok" && root && Array.isArray(root.roster)) {
+      datasets.silverPalaceCharacters = roster;
+      datasets.silverPalaceCharacterAka = asRecord(root.aka);
+    }
+    sources.push(sourceStatus("silver-palace-characters", rel, read, roster.length));
+  }
+
+  // 3) 실버 팰리스 속성명(선택 — 없어도 캐릭터 검색은 동작)
+  {
+    const rel = UNIFIED_DATA_FILES.silverPalaceAttributes;
+    const read = await readJsonAt(fs, pathMod, dir, rel);
+    const root = read.status === "ok" ? asRecord(read.value) : null;
+    if (root) datasets.silverPalaceAttributes = root;
+    const count = root && asRecord(root.info) ? Object.keys(asRecord(root.info) as Record<string, unknown>).length : 0;
+    if (read.status === "ok" && count === 0) {
+      sources.push({ key: "silver-palace-attributes", file: `data/${rel}`, status: "invalid", count: 0 });
+    } else {
+      sources.push({ key: "silver-palace-attributes", file: `data/${rel}`, status: read.status, count, note: "선택 — 속성명 표시용" });
+    }
+  }
+
+  // 4) LoL 챔피언
+  {
+    const rel = UNIFIED_DATA_FILES.lolChampions;
+    const read = await readJsonAt(fs, pathMod, dir, rel);
+    const root = read.status === "ok" ? asRecord(read.value) : null;
+    const champions = root ? asRecordArray(root.champions) : [];
+    if (read.status === "ok" && root && Array.isArray(root.champions)) {
+      datasets.lolChampions = champions;
+      datasets.lolChampionsPatch = asString(root.patch) || null;
+    }
+    sources.push(sourceStatus("lol-champions", rel, read, champions.length));
+  }
+
+  // 5) LoL 듀오 시너지 — 기준 source 에 파일이 없으면 정직하게 missing · 0건
+  {
+    const rel = UNIFIED_DATA_FILES.lolDuos;
+    const read = await readJsonAt(fs, pathMod, dir, rel);
+    const root = read.status === "ok" ? asRecord(read.value) : null;
+    const duos = root ? asRecordArray(root.duos) : [];
+    if (read.status === "ok" && root && Array.isArray(root.duos)) {
+      datasets.lolDuos = duos;
+    }
+    sources.push(
+      sourceStatus(
+        "lol-duos",
+        rel,
+        read,
+        duos.length,
+        read.status === "missing" ? "data/lol/duo-synergy.json 미수록(미병합) — 빈 배열 폴백" : undefined,
+      ),
+    );
+  }
+
+  // 6) TFT 메타 덱
+  {
+    const rel = UNIFIED_DATA_FILES.tftDecks;
+    const read = await readJsonAt(fs, pathMod, dir, rel);
+    const root = read.status === "ok" ? asRecord(read.value) : null;
+    const decks = root ? asRecordArray(root.decks) : [];
+    if (read.status === "ok" && root && Array.isArray(root.decks)) {
+      datasets.tftDecks = decks;
+      datasets.tftDecksPatch = asString(root.patch_version) || null;
+    }
+    sources.push(sourceStatus("tft-decks", rel, read, decks.length));
+  }
+
+  // 7) 쿠폰 — home-alerts-banner.json sections.coupons_* 에 실제로 수록된 항목만
+  {
+    const rel = UNIFIED_DATA_FILES.coupons;
+    const read = await readJsonAt(fs, pathMod, dir, rel);
+    const root = read.status === "ok" ? asRecord(read.value) : null;
+    const sections = root ? asRecord(root.sections) : null;
+    const coupons: Record<string, unknown>[] = [];
+    const seen = new Set<string>();
+    if (sections) {
+      for (const key of ["coupons_expiring", "coupons_unverified_expiring", "coupons_expired"]) {
+        for (const c of asRecordArray(sections[key])) {
+          const code = asString(c.code);
+          if (!code || seen.has(code)) continue;
+          seen.add(code);
+          coupons.push(c);
+        }
+      }
+    }
+    if (root) {
+      datasets.coupons = coupons;
+      datasets.couponsActiveTotal = asNumber(asRecord(root.summary)?.coupons_active_total);
+    }
+    sources.push(
+      sourceStatus(
+        "coupons",
+        rel,
+        read,
+        coupons.length,
+        "home-alerts-banner.json 의 만료 임박·미검증·만료 목록에 수록된 코드만 — 전체 코드의 기준 원본은 site/static/js/nexa-shared-data.js(검색 엔진은 data/** 만 읽는다)",
+      ),
+    );
+  }
+
+  // 8) 도구 15종
+  {
+    const rel = UNIFIED_DATA_FILES.tools;
+    const read = await readJsonAt(fs, pathMod, dir, rel);
+    const root = read.status === "ok" ? asRecord(read.value) : null;
+    const tools = root ? asRecordArray(root.tools) : [];
+    if (read.status === "ok" && root && Array.isArray(root.tools)) {
+      datasets.tools = tools;
+    }
+    sources.push(sourceStatus("tools", rel, read, tools.length));
+  }
+
+  return { datasets, sources, data_dir: dir };
+}
+
+// ============================================================================ 서버 색인 캐시
+interface UnifiedIndexCacheEntry {
+  signature: string;
+  index: UnifiedIndex;
+  sources: UnifiedSourceStatus[];
+  item_count: number;
+  data_dir: string | null;
+  items: UnifiedItem[];
+}
+
+let unifiedCache: UnifiedIndexCacheEntry | null = null;
+
+export interface LoadedUnifiedIndex {
+  index: UnifiedIndex;
+  items: UnifiedItem[];
+  sources: UnifiedSourceStatus[];
+  item_count: number;
+  data_dir: string | null;
+  cached: boolean;
+}
+
+/** 테스트용 캐시 초기화. */
+export function resetUnifiedSearchCacheForTests(): void {
+  unifiedCache = null;
+}
+
+/**
+ * 서버 색인(파일 mtime·size 서명으로 자동 무효화). data/** 가 바뀌면 다음 호출에서 다시 만든다.
+ * data 디렉터리를 찾지 못해도 throw 하지 않고 빈 색인을 돌려준다(정직한 빈 배열 폴백).
+ */
+export async function getUnifiedSearchIndex(options: { dataDir?: string | null } = {}): Promise<LoadedUnifiedIndex> {
+  const { fs, pathMod } = await loadNodeModules();
+  const dir = await resolveUnifiedDataDir(options.dataDir, fs, pathMod);
+  const parts: string[] = [dir ?? "<no-data-dir>"];
+  if (dir) {
+    for (const rel of Object.values(UNIFIED_DATA_FILES)) {
+      try {
+        const st = await fs.stat(pathMod.join(dir, rel));
+        parts.push(`${rel}:${st.size}:${st.mtimeMs}`);
+      } catch {
+        parts.push(`${rel}:-`);
+      }
+    }
+  }
+  const signature = parts.join("|");
+  if (unifiedCache && unifiedCache.signature === signature) {
+    return {
+      index: unifiedCache.index,
+      items: unifiedCache.items,
+      sources: unifiedCache.sources,
+      item_count: unifiedCache.item_count,
+      data_dir: unifiedCache.data_dir,
+      cached: true,
+    };
+  }
+  const loaded = await loadUnifiedDatasets(dir);
+  const items = unifiedDatasetsToItems(loaded.datasets);
+  const index = buildUnifiedIndex(items);
+  unifiedCache = {
+    signature,
+    index,
+    sources: loaded.sources,
+    item_count: index.item_count,
+    data_dir: loaded.data_dir,
+    items,
+  };
+  return {
+    index,
+    items,
+    sources: loaded.sources,
+    item_count: index.item_count,
+    data_dir: loaded.data_dir,
+    cached: false,
+  };
+}
