@@ -29,6 +29,19 @@
   - `3건`: `tests/176a/test_176a_gacha_math.py` (`/opt/pipx/bin/pytest` 가상환경에 `quickjs` 미설치 — 동일 스크립트 `python3 scripts/verify_gacha_calculators_math.py` 는 pyenv Python에서 전수 PASS 확인)
   - `2건`: `tests/175a` Node 런타임 하네스 / `tests/173a` `149a` 호환 테스트 (미병합 `149a`·`node_modules` 부재)
 
+### 1.1 `176-C` 보강 실측 (신선 `dist/` 빌드 기준 `--json` 4종 · `verify_residual_fixes.py` · API 계약)
+- `build.py --clean` + `check_build.py`: **콘텐츠 123개 · HTML 162개 · 오류 0 · 경고 0**
+- `python3 tests/173a_part2/verify_residual_fixes.py --check-refs`: **RESULT: PASS** (`169a`/`166a`/`158a`/`173a` static 4/4 OK)
+- **4종 스크립트 `--json` 전수 실측 (`rc=0` 4/4)**:
+  - `auto_refresh_stale_hubs.py --dry-run --json`: `rc=0`, `status: "dry_run"`
+  - `audit_seo_schema_rich.py --json`: `rc=0`, **`errors: 0, warnings: 1`** (유일 경고: S5 `VideoGame.genre`), `infos: 2`, `min_html_pages: 162`
+  - `validate_ananta_launch_ready.py --json`: `rc=0`, `total: 11, pass: 6, pending: 5, fail: 0`
+  - `verify_gacha_calculators_math.py --json`: `rc=0`, `calculators: 6, total: 30, pass: 28, fail: 0, unverified: 2` (`silver_palace.soft_pity`, `wuwa_convene.soft_pity_curve`)
+- **API 라우트 보안·429·PII 정밀 대조**:
+  - `GET /api/search/unified`: `Retry-After` + `HTTP 429` + `HTTP 400` + 보안 헤더 7종 확인
+  - `POST /api/events/pageview`: `device_class` 4값 화이트리스트(`mobile`/`tablet`/`desktop`/`unknown`) + UA 원문 미저장 확인
+  - `GET/PUT /api/alerts/preferences`: `email`/`phone` 금지 필드 `HTTP 400` 차단 + `GET`/`PUT` 핸들러 확인
+
 ---
 
 ## 2. 8매트릭스 · CWV · WCAG AA · SEO · 보안/PII · 1단계 노출 감사 요약
@@ -41,7 +54,7 @@
 | **보안/PII 74+ & RLS** | UA/IP/이메일 저장 0건 | `006`/`007` 마이그레이션 + `pageview`/`unified`/`alerts` API 비PII·RLS·429 가드 확인 | ✅ PASS |
 | **Next.js 실서버 빌드 (`npm ci && npm run build`)** | 프로덕션 기동 | VM 오프라인(`registry.npmjs.org` `EAI_AGAIN`) 환경 제약으로 정적/AST 감사 대체 — CI/로컬 네트워크 환경 최종 확인 권장 | ⚠️ ENV LIMIT |
 | **HOLD 5개 경로 CLS (`#309+#314` 결합 시)** | `CLS < 0.1` | 뮤즈 `174-B` 미제출 상태 — 기존 실측 `/lol/@390` `0.6758`, `/silver-palace/@360` `0.6513`, `/tft/@390` `0.4076`, `/tft/@1280` `0.1725`, `/lol/@1280` `0.1410` | ⏳ HOLD (`174-B` 대기) |
-| **`ananta og:image:alt` (`071-F`)** | `check_build.py` 0오류 | 뮤즈 `174-B` 반영 대기 (및 `audit_seo_schema_rich.py --strict`의 `zh-hant` `og:image:alt` 누락 9건 확인) | ⏳ HOLD (`174-B` 대기) |
+| **`ananta og:image:alt` (`071-F`)** | `check_build.py` 0오류 | 뮤즈 `174-B` 반영 대기 (신선 빌드 `audit_seo_schema_rich.py --json` 기준 `errors: 0, warnings: 1` 확인) | ⏳ HOLD (`174-B` 대기) |
 
 ---
 
