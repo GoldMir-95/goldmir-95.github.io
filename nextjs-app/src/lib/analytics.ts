@@ -11,15 +11,17 @@
  * · SUPABASE_SERVICE_ROLE_KEY 는 서버 런타임에서만 읽고 `NEXT_PUBLIC_` 접두 이름이면 즉시 실패한다.
  * · 환경변수가 없거나 Supabase 가 503·타임아웃·네트워크 오류를 돌려줘도 **예외를 던지지 않는다** —
  *   `{ stored: false, storage: "not_configured" | "error", error_code }` 로 안전 폴백한다(검색 UI 무중단).
+ * · 173-A: 비PII 분석 차원 확장(006_analytics_dimensions.sql) — search_events.game_slug(게임 허브 slug) ·
+ *   page_views.device_class(기기 분류 4값). User-Agent 원문·IP 는 받지도 저장하지도 않는다.
  */
 import { ENV_NAMES, readEnvValue, requireServerRuntime } from "./env";
-import type { AnalyticsLang, PageViewInput, RecordResult, SearchEventInput } from "./types";
+import type { AnalyticsLang, DeviceClass, PageViewInput, RecordResult, SearchEventInput } from "./types";
 
 export const SEARCH_EVENTS_TABLE = "search_events";
 export const PAGE_VIEWS_TABLE = "page_views";
 export const SERVICE_ROLE_ENV_NAME = ENV_NAMES.supabaseServiceRoleKey;
 
-/** 001_init_production.sql 의 컬럼 화이트리스트와 같은 이름(추가 컬럼 금지). */
+/** 001_init_production.sql + 006_analytics_dimensions.sql 의 컬럼 화이트리스트와 같은 이름(추가 컬럼 금지). */
 export const SEARCH_EVENT_COLUMNS = [
   "created_at",
   "session_id",
@@ -27,6 +29,7 @@ export const SEARCH_EVENT_COLUMNS = [
   "results",
   "lang",
   "is_test",
+  "game_slug",
 ] as const;
 
 export const PAGE_VIEW_COLUMNS = [
@@ -39,7 +42,18 @@ export const PAGE_VIEW_COLUMNS = [
   "utm_campaign",
   "lang",
   "is_test",
+  "device_class",
 ] as const;
+
+/** 173-A: page_views.device_class 허용값 — 006 CHECK(page_views_device_class_allowed) 와 같다. */
+export const DEVICE_CLASSES: readonly DeviceClass[] = ["mobile", "tablet", "desktop", "unknown"];
+
+/** 173-A: 기기 분류값 정규화 — 4값 밖(User-Agent 원문·IP 등)은 null 로 버린다. */
+export function normalizeDeviceClass(value: unknown): DeviceClass | null {
+  return typeof value === "string" && (DEVICE_CLASSES as readonly string[]).includes(value)
+    ? (value as DeviceClass)
+    : null;
+}
 
 export const PAGE_VIEWS_APPEND_ONLY = true;
 export const ANALYTICS_LANGS: readonly AnalyticsLang[] = ["ko", "en", "zh-Hant"];
@@ -175,6 +189,7 @@ export async function insertSearchEvent(input: SearchEventInput): Promise<void> 
     results: input.results,
     lang: input.lang ?? "ko",
     is_test: input.is_test ?? false,
+    game_slug: input.game_slug ?? null,
   });
   if (error) throw new Error(`search_events insert failed: ${error.message ?? "unknown"}`);
 }
@@ -192,6 +207,7 @@ export async function insertPageView(input: PageViewInput): Promise<void> {
     utm_campaign: input.utm_campaign ?? null,
     lang: input.lang ?? "ko",
     is_test: input.is_test ?? false,
+    device_class: normalizeDeviceClass(input.device_class),
   });
   if (error) throw new Error(`page_views insert failed: ${error.message ?? "unknown"}`);
 }

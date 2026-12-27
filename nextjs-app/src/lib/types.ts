@@ -171,6 +171,9 @@ export interface SearchOutcome {
 // --------------------------------------------------------------------------- 분석(이벤트 수집)
 export type AnalyticsLang = "ko" | "en" | "zh-Hant";
 
+/** 173-A: 기기 분류 4값 — User-Agent 원문·IP 는 저장하지 않는다(006_analytics_dimensions.sql). */
+export type DeviceClass = "mobile" | "tablet" | "desktop" | "unknown";
+
 export interface SearchEventInput {
   /** 익명 세션 UUID(30분 anchor). 개인 식별 정보 아님. */
   session_id: string;
@@ -180,6 +183,8 @@ export interface SearchEventInput {
   results: number;
   lang?: AnalyticsLang;
   is_test?: boolean;
+  /** 173-A: 검색이 일어난 게임 허브 slug(`^[a-z0-9-]+$` · 1~40자). 미전달·형식 위반은 null. */
+  game_slug?: string | null;
 }
 
 export interface PageViewInput {
@@ -193,6 +198,8 @@ export interface PageViewInput {
   utm_campaign?: string | null;
   lang?: AnalyticsLang;
   is_test?: boolean;
+  /** 173-A: 기기 종류 분류값(mobile·tablet·desktop·unknown). 미전달·그 밖의 값은 null. */
+  device_class?: DeviceClass | null;
 }
 
 export type AnalyticsStorage = "supabase" | "not_configured" | "skipped" | "error";
