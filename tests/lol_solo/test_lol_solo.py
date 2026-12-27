@@ -70,8 +70,31 @@ def test_stats_filters_and_official_fields():
     assert set(c["info"]) == {"attack", "defense", "magic", "difficulty"}
     assert c["stats"]["attackrange"] > 0 and "partype" in c
     js = (ROOT / "site/static/js/lol-solo.js").read_text(encoding="utf-8")
-    for label in ("역할", "사거리", "자원", "난이도", "등급", "최소 비율", "필터 초기화",
-                  "평균 플레이 비율", "탑 실측 TOP10 평균", "공식 기본 지표", "KDA"):
+    for label in ("역할", "사거리", "자원", "난이도", "메타 티어", "최소 비율", "필터 초기화",
+                  "공식 기본 지표"):
         assert label in js, label
-    # 없는 실측은 숨김 원칙 명시, 빈칸 승률 열 금지 유지
-    assert "날조하지 않고" in js and "<th>승률</th>" not in js
+    # 승률은 실측 있는 챔피언만, 없는 승률은 날조하지 않는다
+    assert "승률(실측)" in js and "날조 금지" in js
+
+
+def test_tier_and_winrate_sort():
+    """기본 티어순·승률순 정렬과 티어 산정 근거 표기."""
+    js = (ROOT / "site/static/js/lol-solo.js").read_text(encoding="utf-8")
+    assert "sort: 'tier'" in js, "기본 정렬은 현 메타 티어순"
+    for label in ("티어순", "승률순", "메타 티어", "승률 자체는 아닙니다"):
+        assert label in js, label
+    # 승률순: 실측 챔피언 먼저, 나머지는 티어순
+    assert "winOf(a)" in js and "metaOf(b).score" in js
+    # 티어 밴드 S/A/B/C/D
+    for band in ("'S'", "'A'", "'B'", "'C'", "'D'"):
+        assert band in js
+
+
+def test_deeplink_tier_dist_and_rank():
+    """딥링크 공유·티어 분포·포지션 내 순위."""
+    js = (ROOT / "site/static/js/lol-solo.js").read_text(encoding="utf-8")
+    for label in ("#tab-solo", "링크 복사", "티어 분포", "메타 순위", "플레이 비율 순위",
+                  "syncHash", "applyHash"):
+        assert label in js, label
+    css = (ROOT / "site/static/css/lol-solo.css").read_text(encoding="utf-8")
+    assert "position:sticky" in css and "lsx-dist" in css
