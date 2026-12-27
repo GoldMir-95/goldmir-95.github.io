@@ -278,7 +278,21 @@
           "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Yorick.png",
           "icon_source": "ddragon-champion"
         }
-      ]
+      ],
+      "aug_tags": [
+        "item",
+        "reroll",
+        "tempo"
+      ],
+      "core_augments": {
+        "prism": [
+          "프리즘 티켓"
+        ],
+        "gold": [
+          "파묻힌 보물 III"
+        ],
+        "silver": []
+      }
     },
     {
       "id": "jhin",
@@ -481,7 +495,22 @@
           "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Mel.png",
           "icon_source": "ddragon-champion"
         }
-      ]
+      ],
+      "aug_tags": [
+        "reroll",
+        "scaling",
+        "tank",
+        "tempo"
+      ],
+      "core_augments": {
+        "prism": [
+          "남작의 소굴"
+        ],
+        "gold": [
+          "서사적 새로고침"
+        ],
+        "silver": []
+      }
     },
     {
       "id": "kayle",
@@ -700,7 +729,22 @@
           "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Bard.png",
           "icon_source": "ddragon-champion"
         }
-      ]
+      ],
+      "aug_tags": [
+        "ap",
+        "item",
+        "reroll",
+        "tempo"
+      ],
+      "core_augments": {
+        "prism": [
+          "넘치는 지팡이"
+        ],
+        "gold": [
+          "서사적 새로고침"
+        ],
+        "silver": []
+      }
     },
     {
       "id": "qiyana",
@@ -904,7 +948,21 @@
           "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Graves.png",
           "icon_source": "ddragon-champion"
         }
-      ]
+      ],
+      "aug_tags": [
+        "ad",
+        "item",
+        "reroll"
+      ],
+      "core_augments": {
+        "prism": [
+          "넘치는 대검"
+        ],
+        "gold": [
+          "복제 생성"
+        ],
+        "silver": []
+      }
     },
     {
       "id": "morde",
@@ -1100,7 +1158,26 @@
           "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Viego.png",
           "icon_source": "ddragon-champion"
         }
-      ]
+      ],
+      "aug_tags": [
+        "ap",
+        "item",
+        "reroll",
+        "scaling",
+        "tank",
+        "tempo"
+      ],
+      "core_augments": {
+        "prism": [
+          "남작의 소굴",
+          "넘치는 지팡이"
+        ],
+        "gold": [
+          "서사적 새로고침",
+          "파묻힌 보물 III"
+        ],
+        "silver": []
+      }
     },
     {
       "id": "draven",
@@ -1292,7 +1369,24 @@
           "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Olaf.png",
           "icon_source": "ddragon-champion"
         }
-      ]
+      ],
+      "aug_tags": [
+        "item",
+        "reroll",
+        "tank",
+        "tempo"
+      ],
+      "core_augments": {
+        "prism": [
+          "프리즘 티켓",
+          "넘치는 허리띠"
+        ],
+        "gold": [
+          "복제 생성",
+          "거래 중심지"
+        ],
+        "silver": []
+      }
     },
     {
       "id": "jax",
@@ -1472,7 +1566,21 @@
           "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/KSante.png",
           "icon_source": "ddragon-champion"
         }
-      ]
+      ],
+      "aug_tags": [
+        "reroll",
+        "scaling",
+        "tank"
+      ],
+      "core_augments": {
+        "prism": [
+          "남작의 소굴"
+        ],
+        "gold": [
+          "교환의 장"
+        ],
+        "silver": []
+      }
     },
     {
       "id": "viego",
@@ -1656,7 +1764,21 @@
           "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Yasuo.png",
           "icon_source": "ddragon-champion"
         }
-      ]
+      ],
+      "aug_tags": [
+        "reroll",
+        "scaling",
+        "universal"
+      ],
+      "core_augments": {
+        "prism": [
+          "미친 과학"
+        ],
+        "gold": [
+          "복제 생성"
+        ],
+        "silver": []
+      }
     },
     {
       "id": "malzahar",
@@ -1827,7 +1949,25 @@
           "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Neeko.png",
           "icon_source": "ddragon-champion"
         }
-      ]
+      ],
+      "aug_tags": [
+        "ap",
+        "item",
+        "reroll",
+        "scaling",
+        "tank"
+      ],
+      "core_augments": {
+        "prism": [
+          "넘치는 지팡이",
+          "남작의 소굴"
+        ],
+        "gold": [
+          "복제 생성",
+          "파묻힌 보물 III"
+        ],
+        "silver": []
+      }
     },
     {
       "id": "ahri",
@@ -2032,7 +2172,24 @@
           "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Leona.png",
           "icon_source": "ddragon-champion"
         }
-      ]
+      ],
+      "aug_tags": [
+        "ad",
+        "ap",
+        "item",
+        "reroll",
+        "tempo"
+      ],
+      "core_augments": {
+        "prism": [
+          "진형 유지",
+          "넘치는 지팡이"
+        ],
+        "gold": [
+          "거래 중심지"
+        ],
+        "silver": []
+      }
     },
     {
       "id": "vayne",
@@ -2236,9 +2393,229 @@
           "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Olaf.png",
           "icon_source": "ddragon-champion"
         }
-      ]
+      ],
+      "aug_tags": [
+        "ad",
+        "item"
+      ],
+      "core_augments": {
+        "prism": [
+          "넘치는 대검"
+        ],
+        "gold": [
+          "파묻힌 보물 III"
+        ],
+        "silver": []
+      }
     }
   ],
+  "aug_pivot": {
+    "schema_version": "1.0",
+    "status": "editorial",
+    "note": "보유 증강 + 재료 아이템 → 추천 덱 적합도 가중치 매핑. 증강 이름은 허브 #tft-data augments 20종(골드·프리즘, augment_patch 19.1)만 참조하며, 실버 등급은 저장소에 데이터가 없어 지어내지 않고 빈 배열로 둡니다. 가중치는 NEXA 편집 가중치이며 승률·확률이 아닙니다.",
+    "grades": {
+      "prism": "프리즘",
+      "gold": "골드",
+      "silver": "실버"
+    },
+    "grade_status": {
+      "prism": "catalog",
+      "gold": "catalog",
+      "silver": "not_in_catalog"
+    },
+    "tag_vocabulary": {
+      "reroll": "3성 리롤·상점 새로고침 보조",
+      "tempo": "레벨업·골드·초반 타이밍 보조",
+      "item": "조합·완성 아이템 수급",
+      "emblem": "특성 상징·특성 구간 보조",
+      "ad": "공격력(AD) 캐리",
+      "ap": "주문력(AP) 캐리",
+      "tank": "탱커·앞줄",
+      "scaling": "후반 성장·전투 지속",
+      "universal": "전 덱 범용"
+    },
+    "augment_tags": {
+      "고통을 열정으로": [
+        "reroll",
+        "ad"
+      ],
+      "남작의 소굴": [
+        "tank",
+        "scaling"
+      ],
+      "미친 과학": [
+        "universal",
+        "scaling"
+      ],
+      "프리즘 티켓": [
+        "reroll",
+        "tempo"
+      ],
+      "진형 유지": [
+        "ap",
+        "ad"
+      ],
+      "특성 나무": [
+        "emblem"
+      ],
+      "특성 나무+": [
+        "emblem"
+      ],
+      "마법 주사위": [
+        "tempo"
+      ],
+      "서사적 새로고침": [
+        "reroll",
+        "tempo"
+      ],
+      "무작위 상자 II": [
+        "item",
+        "universal"
+      ],
+      "복제 생성": [
+        "reroll"
+      ],
+      "교환의 장": [
+        "reroll"
+      ],
+      "파묻힌 보물 III": [
+        "item"
+      ],
+      "거래 중심지": [
+        "reroll",
+        "tempo"
+      ],
+      "넘치는 대검": [
+        "ad",
+        "item"
+      ],
+      "넘치는 지팡이": [
+        "ap",
+        "item"
+      ],
+      "넘치는 허리띠": [
+        "tank",
+        "item"
+      ],
+      "응징": [
+        "ad"
+      ],
+      "경품 추첨": [
+        "item"
+      ],
+      "마트료시카 모루": [
+        "item",
+        "tempo"
+      ]
+    },
+    "component_tags": {
+      "bf": [
+        "ad"
+      ],
+      "bow": [
+        "ad"
+      ],
+      "rod": [
+        "ap"
+      ],
+      "tear": [
+        "ap"
+      ],
+      "vest": [
+        "tank"
+      ],
+      "cloak": [
+        "tank"
+      ],
+      "belt": [
+        "tank"
+      ],
+      "glove": [
+        "ad"
+      ]
+    },
+    "component_labels": {
+      "bf": "B.F. 대검",
+      "bow": "곡궁",
+      "rod": "쓸데없이 큰 지팡이",
+      "tear": "여신의 눈물",
+      "vest": "쇠사슬 조끼",
+      "cloak": "음전자 망토",
+      "belt": "거인의 허리띠",
+      "glove": "연습용 장갑"
+    },
+    "core_evidence": {
+      "ashe": {
+        "프리즘 티켓": "deck_augs",
+        "파묻힌 보물 III": "deck_augs"
+      },
+      "jhin": {
+        "남작의 소굴": "deck_augs",
+        "서사적 새로고침": "deck_augs"
+      },
+      "kayle": {
+        "넘치는 지팡이": "deck_augs",
+        "서사적 새로고침": "deck_augs"
+      },
+      "qiyana": {
+        "넘치는 대검": "deck_augs",
+        "복제 생성": "augFit+augment_fit"
+      },
+      "morde": {
+        "남작의 소굴": "deck_augs",
+        "넘치는 지팡이": "deck_augs",
+        "서사적 새로고침": "deck_augs",
+        "파묻힌 보물 III": "deck_augs"
+      },
+      "draven": {
+        "프리즘 티켓": "deck_augs",
+        "넘치는 허리띠": "deck_augs",
+        "복제 생성": "deck_augs",
+        "거래 중심지": "deck_augs"
+      },
+      "jax": {
+        "남작의 소굴": "deck_augs",
+        "교환의 장": "augFit+deck_augs"
+      },
+      "viego": {
+        "미친 과학": "catalog_universal(전 덱)",
+        "복제 생성": "deck_augs+augFit"
+      },
+      "malzahar": {
+        "넘치는 지팡이": "deck_augs",
+        "남작의 소굴": "deck_augs",
+        "복제 생성": "deck_augs",
+        "파묻힌 보물 III": "deck_augs"
+      },
+      "ahri": {
+        "진형 유지": "augFit+deck_augs",
+        "넘치는 지팡이": "deck_augs",
+        "거래 중심지": "augment_fit(리롤 · 아리)"
+      },
+      "vayne": {
+        "넘치는 대검": "deck_augs",
+        "파묻힌 보물 III": "augment_fit(펜타킬 · 베인)"
+      }
+    },
+    "weights": {
+      "core_augment": 50,
+      "tag_match": 10,
+      "tag_match_cap": 2,
+      "universal": 6,
+      "component_item": 12,
+      "component_item_cap": 3,
+      "component_tag": 6,
+      "deck_tier": {
+        "S": 4,
+        "A": 2
+      }
+    },
+    "sources": {
+      "augments": "site/extra/tft/index.html #tft-data augments (20종 · augment_patch 19.1 등급)",
+      "deck_augs": "site/extra/tft/index.html #tft-data decks[].augs · augFit",
+      "items": "site/extra/tft/index.html #tft-data items (완성 36종 · 재료 8종) · decks[].units[].items"
+    }
+  },
   "traits_meta": {
     "전쟁기계": {
       "name": "전쟁기계",
@@ -3516,7 +3893,9 @@
       "traits_meta.count: 매칭된 OP.GG 조합의 특성 표기('4 전쟁기계')에서 개수를 가져옴 — 조합에 표기가 없는 로컬 특성은 count=null, short_label 은 이름 폴백",
       "qiyana: OP.GG '무법자 키아나 리롤' 와 로스터 4/8 일치(jaccard 0.364) — 신뢰도 low, OP.GG 수치를 잠정 적용. 로컬 보드는 별도 변형이며 사람 판단 필요",
       "qiyana: 시너지 '일류 비트' 은 매칭된 OP.GG 조합에 표기가 없어 개수 미확인(count=null) — 짧은 라벨은 이름 그대로 사용",
-      "viego: 시너지 '안무가' 은 매칭된 OP.GG 조합에 표기가 없어 개수 미확인(count=null) — 짧은 라벨은 이름 그대로 사용"
+      "viego: 시너지 '안무가' 은 매칭된 OP.GG 조합에 표기가 없어 개수 미확인(count=null) — 짧은 라벨은 이름 그대로 사용",
+      "aug_pivot.core_augments: 허브 증강 카탈로그 20종(골드·프리즘)만 참조 — 실버 등급 증강 데이터 없음(core_augments.silver 는 전 덱 빈 배열)",
+      "aug_pivot.weights: 덱 적합도 가중치는 NEXA 편집 가중치(승률·확률 아님) — 실측 통계 아님"
     ],
     "traits": {
       "source": "Data Dragon 16.24.1 tft-trait.json (ko_KR)",
