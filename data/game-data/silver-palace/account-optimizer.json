@@ -1,0 +1,1285 @@
+{
+  "schema_version": "1.0",
+  "game": "silver-palace",
+  "game_version": "1.0",
+  "checked_at": "2026-12-27",
+  "status": "normalized",
+  "note": "실버 팰리스 1.0 계정 최적화 SSOT. 캐릭터 20명·7속성·4역할·활력 규칙은 저장소의 characters.json·attributes.json·facts.json·가이드·성장 로드맵에서 정규화했고, 점수 가중치와 3구간(초반/중반/엔드) 구분은 NEXA 편집 규칙입니다(게임 확률 아님).",
+  "sources": {
+    "characters": "data/game-data/silver-palace/characters.json",
+    "attributes": "data/game-data/silver-palace/attributes.json",
+    "facts": "data/game-data/silver-palace/facts.json",
+    "growth_roadmap": "data/game-data/silver-palace/growth-roadmap-1-30.json",
+    "daily_vitality_guide": "data/guides/silver-palace-daily-vitality-farming-guide.json",
+    "beginner_progression_guide": "data/guides/silver-palace-beginner-progression-guide.json",
+    "party_synergy_guide": "data/guides/silver-palace-party-synergy-guide.json"
+  },
+  "facts": {
+    "roster_total": 20,
+    "attribute_count": 7,
+    "role_count": 4,
+    "vitality_cap": 240,
+    "vitality_recovery_minutes": 6,
+    "free_time_cap": 300,
+    "gate_vitality_cost": 30,
+    "case_review_vitality_cost": 60,
+    "case_review_weekly_limit": 3,
+    "case_review_weekly_vitality_budget": 180,
+    "hotel_checkin_vitality_cost": 60,
+    "daily_reset_kst": "05:00",
+    "weekly_reset_kst": "월요일 05:00",
+    "daily_100_steps_total": 100,
+    "daily_100_steps_vitality_spend": 150,
+    "boss_stun_gauge": 8000,
+    "stun_per_break_hit": 600,
+    "hits_to_break": 14,
+    "free_obtain_count": 6,
+    "starter_pull_guaranteed": "alf"
+  },
+  "attr_order": [
+    "ignis",
+    "glacies",
+    "fulmen",
+    "gravitas",
+    "radiatio",
+    "alba",
+    "ferrugo"
+  ],
+  "role_order": [
+    "dealer",
+    "breaker",
+    "support",
+    "sustain"
+  ],
+  "attributes": {
+    "ignis": {
+      "ko": "연소",
+      "lat": "Ignis",
+      "color": "#ff7a4d",
+      "resonance": {
+        "name": "극열",
+        "effect": "폭발 피해 + 주변 광역 1회",
+        "best": "무리 정리"
+      }
+    },
+    "glacies": {
+      "ko": "응결",
+      "lat": "Glacies",
+      "color": "#6cc8f2",
+      "resonance": {
+        "name": "영도",
+        "effect": "이동 둔화 + 5회 분할 피해",
+        "best": "단일 보스"
+      }
+    },
+    "fulmen": {
+      "ko": "전격",
+      "lat": "Fulmen",
+      "color": "#f2cf4a",
+      "resonance": {
+        "name": "초전도",
+        "effect": "과부하 중 피격마다 추가 피해 최대 5회",
+        "best": "연타형 딜러"
+      }
+    },
+    "gravitas": {
+      "ko": "중력",
+      "lat": "Gravitas",
+      "color": "#a78bfa",
+      "resonance": {
+        "name": "암흑성",
+        "effect": "끌어모은 뒤 강한 광역 1회",
+        "best": "몰이와 광역"
+      }
+    },
+    "radiatio": {
+      "ko": "방사",
+      "lat": "Radiatio",
+      "color": "#4ade80",
+      "resonance": {
+        "name": "붕괴",
+        "effect": "붕괴 영역으로 지속 피해",
+        "best": "자리를 잡는 보스"
+      }
+    },
+    "alba": {
+      "ko": "정화",
+      "lat": "Alba",
+      "color": "#cbb075",
+      "resonance": {
+        "name": "정화",
+        "effect": "1초 간격 광역 2회",
+        "best": "무리와 단일 모두"
+      }
+    },
+    "ferrugo": {
+      "ko": "부식",
+      "lat": "Ferrugo",
+      "color": "#d98a5b",
+      "resonance": {
+        "name": "붕해",
+        "effect": "약한 3회 뒤 강한 1회",
+        "best": "모르가네 단독"
+      }
+    }
+  },
+  "roles": {
+    "dealer": {
+      "label": "딜러",
+      "squad_label": "메인 딜",
+      "missing_tip": "처형과 필살기를 맡을 자리가 없어 판이 길어집니다.",
+      "tip": "파티 피해의 대부분을 맡는 자리입니다. 격파가 스턴을 쌓아 만든 그로기·처형 타이밍에 딜을 몰아넣는 식으로 운영합니다."
+    },
+    "breaker": {
+      "label": "제압",
+      "squad_label": "격파",
+      "missing_tip": "보스 스턴 게이지가 거의 차지 않아 그로기 창이 열리지 않습니다.",
+      "tip": "스턴 게이지를 쌓아 그로기와 처형 타이밍을 만듭니다. 보스 게이지는 8,000이고 한 번 경직에 600씩 줄어 14회면 깨집니다."
+    },
+    "support": {
+      "label": "서포터",
+      "squad_label": "서포터",
+      "missing_tip": "파티 피해가 곱해지지 않아 같은 장비로도 딜이 크게 줄어듭니다.",
+      "tip": "공격력·피해 증폭 버프를 걸고 적을 모읍니다. 파티 피해를 곱으로 올리는 자리라 딜러 다음으로 먼저 챙기는 편이 좋습니다."
+    },
+    "sustain": {
+      "label": "생존",
+      "squad_label": "생존",
+      "missing_tip": "짧은 전투는 버팁니다. 게이트·보스처럼 긴 전투에서 먼저 무너집니다.",
+      "tip": "보호막과 회복으로 파티가 버티게 합니다. 보스전은 분 단위로 길어져 이 자리가 비면 체감이 큽니다."
+    }
+  },
+  "characters": [
+    {
+      "id": "detective",
+      "name": "탐정",
+      "en": "Detective",
+      "rarity": 5,
+      "attr": "gravitas",
+      "role": "dealer",
+      "roleLabel": "스킬 딜러",
+      "job": "탐정",
+      "sub": "까마귀의 발톱",
+      "obtain": "free",
+      "obtainLabel": "기본 지급",
+      "obtainDetail": "주인공. 처음부터 사용 가능한 5성",
+      "f2p_access": true,
+      "starter_guaranteed": false,
+      "resonance": {
+        "attr": "gravitas",
+        "name": "암흑성",
+        "effect": "끌어모은 뒤 강한 광역 1회",
+        "best": "몰이와 광역"
+      },
+      "guide_partners": [
+        "tinsley",
+        "susan",
+        "gratia"
+      ],
+      "listed_by_guide_count": 1,
+      "synergy_tags": [
+        "role:dealer",
+        "attr:gravitas",
+        "rarity:5",
+        "obtain:free",
+        "f2p:yes",
+        "guide_listed:1"
+      ]
+    },
+    {
+      "id": "cinderella",
+      "name": "신데렐라",
+      "en": "Cinderella",
+      "rarity": 5,
+      "attr": "ignis",
+      "role": "dealer",
+      "roleLabel": "스킬 딜러",
+      "job": "복수자",
+      "sub": "개미의 복수",
+      "obtain": "banner",
+      "obtainLabel": "한정 공연",
+      "obtainDetail": "기간 한정 공연 「개미의 복수」 (2027-01-04까지)",
+      "f2p_access": false,
+      "starter_guaranteed": false,
+      "resonance": {
+        "attr": "ignis",
+        "name": "극열",
+        "effect": "폭발 피해 + 주변 광역 1회",
+        "best": "무리 정리"
+      },
+      "guide_partners": [
+        "tinsley",
+        "cynthia-2",
+        "gratia"
+      ],
+      "listed_by_guide_count": 8,
+      "synergy_tags": [
+        "role:dealer",
+        "attr:ignis",
+        "rarity:5",
+        "obtain:banner",
+        "guide_listed:8"
+      ]
+    },
+    {
+      "id": "cynthia-2",
+      "name": "신시아 2세",
+      "en": "Cynthia II",
+      "rarity": 5,
+      "attr": "alba",
+      "role": "support",
+      "roleLabel": "전장 서포터",
+      "job": "영애",
+      "sub": "싹튼 황금 나뭇가지",
+      "obtain": "free",
+      "obtainLabel": "출석 무료",
+      "obtainDetail": "14일 추론 출석으로 무료 지급 · 상설 공연에도 포함",
+      "f2p_access": true,
+      "starter_guaranteed": false,
+      "resonance": {
+        "attr": "alba",
+        "name": "정화",
+        "effect": "1초 간격 광역 2회",
+        "best": "무리와 단일 모두"
+      },
+      "guide_partners": [
+        "cinderella",
+        "tinsley",
+        "gratia"
+      ],
+      "listed_by_guide_count": 8,
+      "synergy_tags": [
+        "role:support",
+        "attr:alba",
+        "rarity:5",
+        "obtain:free",
+        "f2p:yes",
+        "guide_listed:8"
+      ]
+    },
+    {
+      "id": "gratia",
+      "name": "그라티아",
+      "en": "Gratia",
+      "rarity": 5,
+      "attr": "glacies",
+      "role": "sustain",
+      "roleLabel": "생존 힐러",
+      "job": "기사",
+      "sub": "여왕의 은총",
+      "obtain": "banner",
+      "obtainLabel": "상설 공연",
+      "obtainDetail": "상설 공연 「막이 내린 뒤」 · 신인 탐정 데뷔 공연",
+      "f2p_access": false,
+      "starter_guaranteed": false,
+      "resonance": {
+        "attr": "glacies",
+        "name": "영도",
+        "effect": "이동 둔화 + 5회 분할 피해",
+        "best": "단일 보스"
+      },
+      "guide_partners": [
+        "cinderella",
+        "tinsley",
+        "cynthia-2"
+      ],
+      "listed_by_guide_count": 14,
+      "synergy_tags": [
+        "role:sustain",
+        "attr:glacies",
+        "rarity:5",
+        "obtain:banner",
+        "guide_listed:14"
+      ]
+    },
+    {
+      "id": "rex",
+      "name": "렉스",
+      "en": "Rex",
+      "rarity": 5,
+      "attr": "fulmen",
+      "role": "dealer",
+      "roleLabel": "공명 딜러",
+      "job": "감독관",
+      "sub": "흑과 백의 천칭",
+      "obtain": "banner",
+      "obtainLabel": "상설 공연",
+      "obtainDetail": "상설 공연 「막이 내린 뒤」",
+      "f2p_access": false,
+      "starter_guaranteed": false,
+      "resonance": {
+        "attr": "fulmen",
+        "name": "초전도",
+        "effect": "과부하 중 피격마다 추가 피해 최대 5회",
+        "best": "연타형 딜러"
+      },
+      "guide_partners": [
+        "grimm",
+        "tinsley",
+        "gratia"
+      ],
+      "listed_by_guide_count": 2,
+      "synergy_tags": [
+        "role:dealer",
+        "attr:fulmen",
+        "rarity:5",
+        "obtain:banner",
+        "guide_listed:2"
+      ]
+    },
+    {
+      "id": "tinsley",
+      "name": "틴슬리",
+      "en": "Tinsley",
+      "rarity": 5,
+      "attr": "alba",
+      "role": "breaker",
+      "roleLabel": "공명 제압",
+      "job": "우등생",
+      "sub": "위대한 유산",
+      "obtain": "banner",
+      "obtainLabel": "상설 공연",
+      "obtainDetail": "상설 공연 「막이 내린 뒤」",
+      "f2p_access": false,
+      "starter_guaranteed": false,
+      "resonance": {
+        "attr": "alba",
+        "name": "정화",
+        "effect": "1초 간격 광역 2회",
+        "best": "무리와 단일 모두"
+      },
+      "guide_partners": [
+        "cinderella",
+        "cynthia-2",
+        "gratia"
+      ],
+      "listed_by_guide_count": 14,
+      "synergy_tags": [
+        "role:breaker",
+        "attr:alba",
+        "rarity:5",
+        "obtain:banner",
+        "guide_listed:14"
+      ]
+    },
+    {
+      "id": "morgane",
+      "name": "모르가네",
+      "en": "Morgane",
+      "rarity": 5,
+      "attr": "ferrugo",
+      "role": "support",
+      "roleLabel": "공명 서포터",
+      "job": "묘지기",
+      "sub": "꿰뚫어 보는 마녀",
+      "obtain": "banner",
+      "obtainLabel": "상설 공연",
+      "obtainDetail": "상설 공연 「막이 내린 뒤」 (모르간으로도 불립니다)",
+      "f2p_access": false,
+      "starter_guaranteed": false,
+      "resonance": {
+        "attr": "ferrugo",
+        "name": "붕해",
+        "effect": "약한 3회 뒤 강한 1회",
+        "best": "모르가네 단독"
+      },
+      "guide_partners": [
+        "alf",
+        "tinsley",
+        "gratia"
+      ],
+      "listed_by_guide_count": 1,
+      "synergy_tags": [
+        "role:support",
+        "attr:ferrugo",
+        "rarity:5",
+        "obtain:banner",
+        "guide_listed:1"
+      ]
+    },
+    {
+      "id": "red-rose",
+      "name": "붉은 장미",
+      "en": "Red Rose",
+      "rarity": 5,
+      "attr": "ignis",
+      "role": "support",
+      "roleLabel": "스킬 서포터",
+      "job": "댄서",
+      "sub": "장미는 살상용 무기",
+      "obtain": "soon",
+      "obtainLabel": "1/4 예정",
+      "obtainDetail": "2027-01-04 기간 한정 공연 「핏빛 성상에 피어난 장미」로 등장 예정",
+      "f2p_access": false,
+      "starter_guaranteed": false,
+      "resonance": {
+        "attr": "ignis",
+        "name": "극열",
+        "effect": "폭발 피해 + 주변 광역 1회",
+        "best": "무리 정리"
+      },
+      "guide_partners": [
+        "cinderella",
+        "alf",
+        "firtho"
+      ],
+      "listed_by_guide_count": 0,
+      "synergy_tags": [
+        "role:support",
+        "attr:ignis",
+        "rarity:5",
+        "obtain:soon"
+      ]
+    },
+    {
+      "id": "alf",
+      "name": "알프",
+      "en": "Alf",
+      "rarity": 4,
+      "attr": "ignis",
+      "role": "dealer",
+      "roleLabel": "공명 딜러",
+      "job": "메이드",
+      "sub": "당신만을 위한 이야기",
+      "obtain": "banner",
+      "obtainLabel": "첫 뽑기 확정",
+      "obtainDetail": "메인 스토리 중 안내되는 첫 뽑기에서 확정 등장 · 상설 공연 4성 풀에도 포함",
+      "f2p_access": true,
+      "starter_guaranteed": true,
+      "resonance": {
+        "attr": "ignis",
+        "name": "극열",
+        "effect": "폭발 피해 + 주변 광역 1회",
+        "best": "무리 정리"
+      },
+      "guide_partners": [
+        "tinsley",
+        "morgane",
+        "gratia"
+      ],
+      "listed_by_guide_count": 2,
+      "synergy_tags": [
+        "role:dealer",
+        "attr:ignis",
+        "rarity:4",
+        "obtain:banner",
+        "f2p:yes",
+        "starter:guaranteed",
+        "guide_listed:2"
+      ]
+    },
+    {
+      "id": "argos",
+      "name": "아르고스",
+      "en": "Argos",
+      "rarity": 4,
+      "attr": "glacies",
+      "role": "support",
+      "roleLabel": "전장 서포터",
+      "job": "바텐더",
+      "sub": "아르고스의 눈",
+      "obtain": "banner",
+      "obtainLabel": "공연 UP",
+      "obtainDetail": "「개미의 복수」 UP 대상 · 상설 공연",
+      "f2p_access": false,
+      "starter_guaranteed": false,
+      "resonance": {
+        "attr": "glacies",
+        "name": "영도",
+        "effect": "이동 둔화 + 5회 분할 피해",
+        "best": "단일 보스"
+      },
+      "guide_partners": [
+        "bentham",
+        "tinsley",
+        "gratia"
+      ],
+      "listed_by_guide_count": 1,
+      "synergy_tags": [
+        "role:support",
+        "attr:glacies",
+        "rarity:4",
+        "obtain:banner",
+        "guide_listed:1"
+      ]
+    },
+    {
+      "id": "bentham",
+      "name": "벤담",
+      "en": "Bentham",
+      "rarity": 4,
+      "attr": "glacies",
+      "role": "dealer",
+      "roleLabel": "공명 딜러",
+      "job": "비서",
+      "sub": "쿼츠 넷",
+      "obtain": "free",
+      "obtainLabel": "출석 무료",
+      "obtainDetail": "14일 추론 출석 2일차 무료 지급 · 상설 공연 4성 풀에도 포함 · 「개미의 복수」 UP 대상",
+      "f2p_access": true,
+      "starter_guaranteed": false,
+      "resonance": {
+        "attr": "glacies",
+        "name": "영도",
+        "effect": "이동 둔화 + 5회 분할 피해",
+        "best": "단일 보스"
+      },
+      "guide_partners": [
+        "tinsley",
+        "argos",
+        "gratia"
+      ],
+      "listed_by_guide_count": 1,
+      "synergy_tags": [
+        "role:dealer",
+        "attr:glacies",
+        "rarity:4",
+        "obtain:free",
+        "f2p:yes",
+        "guide_listed:1"
+      ]
+    },
+    {
+      "id": "firtho",
+      "name": "퍼소",
+      "en": "Firtho",
+      "rarity": 4,
+      "attr": "radiatio",
+      "role": "sustain",
+      "roleLabel": "생존 힐러",
+      "job": "의사",
+      "sub": "메디컬 랜싯",
+      "obtain": "free",
+      "obtainLabel": "스토리 무료",
+      "obtainDetail": "메이저 케이스 2막 3절 「모두 밝혀지다」에서 무료 합류 · 상설 공연 4성 풀에도 포함 · 「개미의 복수」 UP 대상 (피르소로도 불립니다)",
+      "f2p_access": true,
+      "starter_guaranteed": false,
+      "resonance": {
+        "attr": "radiatio",
+        "name": "붕괴",
+        "effect": "붕괴 영역으로 지속 피해",
+        "best": "자리를 잡는 보스"
+      },
+      "guide_partners": [
+        "cinderella",
+        "tinsley",
+        "cynthia-2"
+      ],
+      "listed_by_guide_count": 3,
+      "synergy_tags": [
+        "role:sustain",
+        "attr:radiatio",
+        "rarity:4",
+        "obtain:free",
+        "f2p:yes",
+        "guide_listed:3"
+      ]
+    },
+    {
+      "id": "lorin",
+      "name": "로른",
+      "en": "Lorin",
+      "rarity": 4,
+      "attr": "fulmen",
+      "role": "breaker",
+      "roleLabel": "공명 제압",
+      "job": "경감",
+      "sub": "빠질 수 없는 조각",
+      "obtain": "free",
+      "obtainLabel": "스토리 무료",
+      "obtainDetail": "메이저 케이스 1막 1절 「귀환」에서 무료 합류 · 상설 공연 4성 풀에도 포함 · 붉은 장미 공연에서는 UP 대상",
+      "f2p_access": true,
+      "starter_guaranteed": false,
+      "resonance": {
+        "attr": "fulmen",
+        "name": "초전도",
+        "effect": "과부하 중 피격마다 추가 피해 최대 5회",
+        "best": "연타형 딜러"
+      },
+      "guide_partners": [
+        "rex",
+        "grimm",
+        "gratia"
+      ],
+      "listed_by_guide_count": 0,
+      "synergy_tags": [
+        "role:breaker",
+        "attr:fulmen",
+        "rarity:4",
+        "obtain:free",
+        "f2p:yes"
+      ]
+    },
+    {
+      "id": "grimm",
+      "name": "그림",
+      "en": "Grimm",
+      "rarity": 4,
+      "attr": "fulmen",
+      "role": "support",
+      "roleLabel": "전장 서포터",
+      "job": "기자",
+      "sub": "철펜의 독설가",
+      "obtain": "banner",
+      "obtainLabel": "상설 공연",
+      "obtainDetail": "상설 공연 · 신인 탐정 데뷔 공연",
+      "f2p_access": false,
+      "starter_guaranteed": false,
+      "resonance": {
+        "attr": "fulmen",
+        "name": "초전도",
+        "effect": "과부하 중 피격마다 추가 피해 최대 5회",
+        "best": "연타형 딜러"
+      },
+      "guide_partners": [
+        "rex",
+        "tinsley",
+        "gratia"
+      ],
+      "listed_by_guide_count": 2,
+      "synergy_tags": [
+        "role:support",
+        "attr:fulmen",
+        "rarity:4",
+        "obtain:banner",
+        "guide_listed:2"
+      ]
+    },
+    {
+      "id": "kaboom",
+      "name": "덜커덩 팀장",
+      "en": "Captain Kaboom",
+      "rarity": 4,
+      "attr": "radiatio",
+      "role": "breaker",
+      "roleLabel": "스킬 제압",
+      "job": "수리공",
+      "sub": "스패너와 동요",
+      "obtain": "banner",
+      "obtainLabel": "상설 공연",
+      "obtainDetail": "상설 공연 · 신인 탐정 데뷔 공연 (캡틴 카붐으로도 불립니다)",
+      "f2p_access": false,
+      "starter_guaranteed": false,
+      "resonance": {
+        "attr": "radiatio",
+        "name": "붕괴",
+        "effect": "붕괴 영역으로 지속 피해",
+        "best": "자리를 잡는 보스"
+      },
+      "guide_partners": [
+        "cinderella",
+        "cynthia-2",
+        "gratia"
+      ],
+      "listed_by_guide_count": 1,
+      "synergy_tags": [
+        "role:breaker",
+        "attr:radiatio",
+        "rarity:4",
+        "obtain:banner",
+        "guide_listed:1"
+      ]
+    },
+    {
+      "id": "skink",
+      "name": "블루텅",
+      "en": "Skink",
+      "rarity": 4,
+      "attr": "radiatio",
+      "role": "support",
+      "roleLabel": "전장 서포터",
+      "job": "참모",
+      "sub": "구밀복검",
+      "obtain": "banner",
+      "obtainLabel": "상설 공연",
+      "obtainDetail": "상설 공연 · 신인 탐정 데뷔 공연 (스킹크로도 불립니다)",
+      "f2p_access": false,
+      "starter_guaranteed": false,
+      "resonance": {
+        "attr": "radiatio",
+        "name": "붕괴",
+        "effect": "붕괴 영역으로 지속 피해",
+        "best": "자리를 잡는 보스"
+      },
+      "guide_partners": [
+        "firtho",
+        "kaboom"
+      ],
+      "listed_by_guide_count": 0,
+      "synergy_tags": [
+        "role:support",
+        "attr:radiatio",
+        "rarity:4",
+        "obtain:banner"
+      ]
+    },
+    {
+      "id": "gucia",
+      "name": "구시아",
+      "en": "Gucia",
+      "rarity": 4,
+      "attr": "alba",
+      "role": "support",
+      "roleLabel": "공명 서포터",
+      "job": "견습생",
+      "sub": "상아탑에서 온 자",
+      "obtain": "banner",
+      "obtainLabel": "상설 공연",
+      "obtainDetail": "상설 공연 · 신인 탐정 데뷔 공연",
+      "f2p_access": false,
+      "starter_guaranteed": false,
+      "resonance": {
+        "attr": "alba",
+        "name": "정화",
+        "effect": "1초 간격 광역 2회",
+        "best": "무리와 단일 모두"
+      },
+      "guide_partners": [
+        "tinsley",
+        "cynthia-2",
+        "gratia"
+      ],
+      "listed_by_guide_count": 0,
+      "synergy_tags": [
+        "role:support",
+        "attr:alba",
+        "rarity:4",
+        "obtain:banner"
+      ]
+    },
+    {
+      "id": "cordelia",
+      "name": "코델리아",
+      "en": "Cordelia",
+      "rarity": 4,
+      "attr": "ignis",
+      "role": "breaker",
+      "roleLabel": "스킬 제압",
+      "job": "불량 학생",
+      "sub": "고난의 때",
+      "obtain": "free",
+      "obtainLabel": "사전예약 무료",
+      "obtainDetail": "글로벌 사전예약 달성 보상 4성 · 상설 공연에도 포함",
+      "f2p_access": true,
+      "starter_guaranteed": false,
+      "resonance": {
+        "attr": "ignis",
+        "name": "극열",
+        "effect": "폭발 피해 + 주변 광역 1회",
+        "best": "무리 정리"
+      },
+      "guide_partners": [
+        "cinderella",
+        "cynthia-2",
+        "firtho"
+      ],
+      "listed_by_guide_count": 0,
+      "synergy_tags": [
+        "role:breaker",
+        "attr:ignis",
+        "rarity:4",
+        "obtain:free",
+        "f2p:yes"
+      ]
+    },
+    {
+      "id": "feys",
+      "name": "페시",
+      "en": "Feys",
+      "rarity": 4,
+      "attr": "gravitas",
+      "role": "sustain",
+      "roleLabel": "생존 힐러",
+      "job": "리셉셔니스트",
+      "sub": "강을 떠도는 배",
+      "obtain": "banner",
+      "obtainLabel": "상설 공연",
+      "obtainDetail": "상설 공연 · 신인 탐정 데뷔 공연",
+      "f2p_access": false,
+      "starter_guaranteed": false,
+      "resonance": {
+        "attr": "gravitas",
+        "name": "암흑성",
+        "effect": "끌어모은 뒤 강한 광역 1회",
+        "best": "몰이와 광역"
+      },
+      "guide_partners": [
+        "cinderella",
+        "tinsley",
+        "cynthia-2"
+      ],
+      "listed_by_guide_count": 0,
+      "synergy_tags": [
+        "role:sustain",
+        "attr:gravitas",
+        "rarity:4",
+        "obtain:banner"
+      ]
+    },
+    {
+      "id": "susan",
+      "name": "수잔",
+      "en": "Susan",
+      "rarity": 4,
+      "attr": "gravitas",
+      "role": "support",
+      "roleLabel": "전장 서포터",
+      "job": "집배원",
+      "sub": "길 잃은 침묵의 새",
+      "obtain": "banner",
+      "obtainLabel": "상설 공연",
+      "obtainDetail": "상설 공연 · 신인 탐정 데뷔 공연",
+      "f2p_access": false,
+      "starter_guaranteed": false,
+      "resonance": {
+        "attr": "gravitas",
+        "name": "암흑성",
+        "effect": "끌어모은 뒤 강한 광역 1회",
+        "best": "몰이와 광역"
+      },
+      "guide_partners": [
+        "detective",
+        "tinsley",
+        "gratia"
+      ],
+      "listed_by_guide_count": 1,
+      "synergy_tags": [
+        "role:support",
+        "attr:gravitas",
+        "rarity:4",
+        "obtain:banner",
+        "guide_listed:1"
+      ]
+    }
+  ],
+  "party_rules": {
+    "size": 4,
+    "roles_required": [
+      "dealer",
+      "breaker",
+      "support",
+      "sustain"
+    ],
+    "resonance": {
+      "three_plus_one": {
+        "definition": "같은 속성 3명 + 다른 속성 1명 (3+1 기본형) — 같은 속성 공명 게이지가 한 칸에 모여 빨리 찹니다.",
+        "status": "verified",
+        "source": "data/game-data/silver-palace/attributes.json · data/guides/silver-palace-party-synergy-guide.json"
+      },
+      "all_same": {
+        "definition": "같은 속성 4명 — 공명 게이지는 한 칸에 모이지만, 3+1 기본형보다 한 명이 다른 속성 보스·역할 대응 폭을 잃습니다.",
+        "status": "editorial",
+        "source": "data/game-data/silver-palace/attributes.json"
+      },
+      "two": {
+        "definition": "같은 속성 2명 — 반반으로 갈려 공명이 절반 속도로 찹니다.",
+        "status": "verified",
+        "source": "site/extra/silver-palace/index.html (4인 파티 진단 문구) · data/game-data/silver-palace/attributes.json"
+      }
+    },
+    "stun_cycle": {
+      "gauge": 8000,
+      "per_break_hit": 600,
+      "hits_to_break": 14,
+      "definition": "보스 스턴 게이지는 8,000이고 한 번 경직에 600씩 줄어 14회면 깨집니다. 격파가 없으면 그로기·처형 창이 열리지 않습니다.",
+      "status": "verified",
+      "source": "data/game-data/silver-palace/attributes.json (roleTip.breaker)"
+    },
+    "boss_resist_note": "모든 적은 7속성에 10% 저항 바닥이 있고, 보스는 한 속성만 40%까지 올라갑니다. 서로 다른 속성을 섞어 반응을 터뜨리는 시스템은 없습니다.",
+    "resist_status": "verified"
+  },
+  "scoring": {
+    "status": "editorial",
+    "note": "가중치는 NEXA 편집 가중치이며 게임 확률·승률이 아닙니다. 근거 사실(4역할·3+1 공명·스턴 8,000=경직 14회)은 attributes.json과 파티 가이드에서 가져왔습니다.",
+    "weights": {
+      "role_covered": {
+        "dealer": 20,
+        "breaker": 20,
+        "support": 20,
+        "sustain": 20
+      },
+      "role_balance_bonus": 8,
+      "role_duplicate": 2,
+      "resonance": {
+        "all_same_4": 26,
+        "three_plus_one": 32,
+        "two": 12,
+        "one": 0
+      },
+      "breaker_bonus": 12,
+      "breaker_attr_match": 4,
+      "sustain_bonus": 12,
+      "sustain_attr_match": 4,
+      "partner_pair": 3,
+      "guide_trio_complete": 8,
+      "rarity_5": 2,
+      "f2p": 1
+    },
+    "tiebreak": [
+      "total_score desc",
+      "role_score desc",
+      "resonance_score desc",
+      "rarity_score desc",
+      "access_score desc",
+      "member ids asc"
+    ]
+  },
+  "progression": {
+    "crisis_levels": [
+      {
+        "level": 1,
+        "renown": 0,
+        "character_level_cap": 30,
+        "unlocks": [
+          "어젠다(도시 순찰·탐정의 게이트)",
+          "스토리 1막"
+        ]
+      },
+      {
+        "level": 2,
+        "renown": 20,
+        "character_level_cap": 40,
+        "unlocks": [
+          "정신 돌파 I(글러튼)",
+          "임플리먼트 정비 게이트 8종",
+          "사건 회고(주 3회 · 활력 60)"
+        ]
+      },
+      {
+        "level": 3,
+        "renown": 30,
+        "character_level_cap": 50,
+        "unlocks": [
+          "힐베르트 호텔 III(권장 레벨 40)"
+        ]
+      },
+      {
+        "level": 4,
+        "renown": 40,
+        "character_level_cap": 60,
+        "unlocks": [
+          "힐베르트 호텔 IV — 에피파니 두 권 선택지"
+        ]
+      },
+      {
+        "level": 5,
+        "renown": 50,
+        "character_level_cap": 70,
+        "unlocks": [
+          "힐베르트 호텔 V(권장 레벨 60)"
+        ]
+      },
+      {
+        "level": 6,
+        "renown": 60,
+        "character_level_cap": 80,
+        "unlocks": [
+          "힐베르트 호텔 VI(적 레벨 80)"
+        ]
+      },
+      {
+        "level": 7,
+        "renown": 70,
+        "character_level_cap": 80,
+        "unlocks": [
+          "명성 상한 80 · 마지막 정신 돌파 구간"
+        ]
+      }
+    ],
+    "crisis_levels_status": "verified",
+    "crisis_levels_source": "data/guides/silver-palace-daily-vitality-farming-guide.json (명성과 위기 등급 표)",
+    "stage_mapping": {
+      "early": {
+        "crisis_levels": [
+          1
+        ],
+        "character_level": "Lv.1~30",
+        "renown": "0~19"
+      },
+      "mid": {
+        "crisis_levels": [
+          2,
+          3,
+          4
+        ],
+        "character_level": "Lv.20~60",
+        "renown": "20~49"
+      },
+      "end": {
+        "crisis_levels": [
+          4,
+          5,
+          6,
+          7
+        ],
+        "character_level": "Lv.60~80",
+        "renown": "40~80"
+      }
+    },
+    "stage_mapping_status": "editorial"
+  },
+  "vitality": {
+    "cap": 240,
+    "recovery_minutes": 6,
+    "free_time_cap": 300,
+    "daily_reset_kst": "05:00",
+    "weekly_reset_kst": "월요일 05:00",
+    "rules": [
+      {
+        "id": "cap-recovery",
+        "rule": "활력 상한 240 · 6분당 1 회복 → 0에서 가득까지 24시간 · 가득 차면 회복 정지",
+        "status": "verified",
+        "source": "data/game-data/silver-palace/facts.json · data/guides/silver-palace-daily-vitality-farming-guide.json"
+      },
+      {
+        "id": "resets",
+        "rule": "일일 초기화 05:00 KST(서버 04:00) · 주간 초기화 월요일 05:00 KST",
+        "status": "verified",
+        "source": "data/guides/silver-palace-daily-vitality-farming-guide.json"
+      },
+      {
+        "id": "gate-cost",
+        "rule": "일반 게이트 1판 활력 30 · 사건 회고 1판 활력 60 · 주 3회 보상(주간 180)",
+        "status": "verified",
+        "source": "data/guides/silver-palace-daily-vitality-farming-guide.json (30 활력 표)"
+      },
+      {
+        "id": "hotel-checkin",
+        "rule": "힐베르트 호텔 체크인 인센티브(활력 상자) 1판 활력 60 — 본인 위기 등급과 맞는 난이도에서만 보상",
+        "status": "verified",
+        "source": "data/guides/silver-palace-daily-vitality-farming-guide.json (주간 루틴 note)"
+      },
+      {
+        "id": "stabilizer",
+        "rule": "안정제는 활력 60 즉시 회복, 초반에는 후반을 위해 남기기",
+        "status": "verified",
+        "source": "data/guides/silver-palace-daily-vitality-farming-guide.json"
+      },
+      {
+        "id": "crystal-refill",
+        "rule": "리액터 결정 활력 리필: 60 활력당 1~2회는 60 결정, 3회부터 120 결정 · 뽑기 1회 160 결정의 마지막 수단",
+        "status": "verified",
+        "source": "data/guides/silver-palace-daily-vitality-farming-guide.json"
+      },
+      {
+        "id": "daily-100-steps",
+        "rule": "도시 순찰 100스텝: 접속 20 + 활력 150 소모 60 + 궁극기 3회 20 = 100 (활력 150 이상 소모 필요)",
+        "status": "verified",
+        "source": "data/guides/silver-palace-beginner-progression-guide.json (하루 100스텝 루틴)"
+      }
+    ],
+    "contents": [
+      {
+        "id": "combat-training",
+        "name": "전투 훈련 (일일 루틴)",
+        "cost": 30,
+        "drops": "캐릭터 경험치 책",
+        "when": "캐릭터 20레벨 전",
+        "status": "verified",
+        "source": "data/guides/silver-palace-daily-vitality-farming-guide.json (30 활력 표)"
+      },
+      {
+        "id": "gold-farming",
+        "name": "자금 모으기 (일일 루틴)",
+        "cost": 30,
+        "drops": "오운스",
+        "when": "레벨업·강화로 오운스가 바닥날 때",
+        "status": "verified",
+        "source": "data/guides/silver-palace-daily-vitality-farming-guide.json (30 활력 표)"
+      },
+      {
+        "id": "motive-analysis",
+        "name": "모티브 분석 (일일 루틴)",
+        "cost": 30,
+        "drops": "모티브 경험치",
+        "when": "모티브 레벨이 캐릭터 레벨을 못 따라갈 때",
+        "status": "verified",
+        "source": "data/guides/silver-palace-daily-vitality-farming-guide.json (30 활력 표)"
+      },
+      {
+        "id": "potential-search",
+        "name": "잠재 탐색 (속성 7종)",
+        "cost": 30,
+        "drops": "그 속성의 잠재 돌파 재료",
+        "when": "캐릭터 20레벨 이후 · 20→30은 1개, 30→40은 2개",
+        "status": "verified",
+        "source": "data/guides/silver-palace-daily-vitality-farming-guide.json (30 활력 표)"
+      },
+      {
+        "id": "method-practice",
+        "name": "메서드 수행 (정체성 6종)",
+        "cost": 30,
+        "drops": "그 정체성의 메서드 재료",
+        "when": "잠재 돌파 Lv.2 이후",
+        "status": "verified",
+        "source": "data/guides/silver-palace-daily-vitality-farming-guide.json (30 활력 표)"
+      },
+      {
+        "id": "implement-gate",
+        "name": "임플리먼트 정비 게이트 8종",
+        "cost": 30,
+        "drops": "세트 2종 · 온스 500 · 명성 150",
+        "when": "위기 등급 2를 연 뒤, 깰 수 있는 가장 높은 등급에서",
+        "status": "verified",
+        "source": "data/guides/silver-palace-daily-vitality-farming-guide.json (30 활력 표)"
+      },
+      {
+        "id": "case-review",
+        "name": "사건 회고 (주간 보스)",
+        "cost": 60,
+        "drops": "보스 전용 메서드 재료 · 온스 8,750(최고 20,000) · 명성 300",
+        "when": "주 3회 · 주력 4인 메서드 9→10 재료를 확인한 뒤",
+        "weekly_limit": 3,
+        "status": "verified",
+        "source": "data/guides/silver-palace-daily-vitality-farming-guide.json (30 활력 표)"
+      },
+      {
+        "id": "hotel-checkin",
+        "name": "힐베르트 호텔 체크인 인센티브 (활력 상자)",
+        "cost": 60,
+        "drops": "명성 300 · 해당 난이도 등급의 에피파니",
+        "when": "본인 위기 등급과 맞는 난이도에서만",
+        "status": "verified",
+        "source": "data/guides/silver-palace-daily-vitality-farming-guide.json (주간 루틴 note)"
+      }
+    ],
+    "stages": {
+      "early": {
+        "label": "초반 — 위기 등급 1 · 캐릭터 Lv.1~30 (명성 0~19)",
+        "goal": "캐릭터 20레벨을 먼저 열고, 오운스가 마르지 않게 하며, 주력 4인을 정해 첫 돌파 재료까지 챕니다.",
+        "route": [
+          {
+            "content_id": "combat-training",
+            "count": 4,
+            "note": "레벨이 모든 스탯의 바닥 — 캐릭터 20레벨까지 우선"
+          },
+          {
+            "content_id": "gold-farming",
+            "count": 2,
+            "note": "오운스가 바닥날 때 비중을 늘립니다 (캐릭터 1명 1→80레벨에 오운스 150만 정도)"
+          },
+          {
+            "content_id": "motive-analysis",
+            "count": 1,
+            "note": "모티브 레벨이 캐릭터 레벨을 못 따라갈 때"
+          },
+          {
+            "content_id": "potential-search",
+            "count": 1,
+            "note": "캐릭터 20레벨 이후 주력 딜러 속성 — 20레벨 전이면 전투 훈련으로 바꿉니다"
+          }
+        ],
+        "tips": [
+          "캐릭터 20레벨 전에는 잠재 탐색·메서드가 열리지 않으므로 전투 훈련 비중을 가장 크게 둡니다.",
+          "오운스가 바닥나면 그날은 자금 모으기로 바꿉니다.",
+          "활력 150 이상을 쓰면 도시 순찰 100스텝의 '활력 150 소모 60'이 그 자리에서 끝납니다(접속 20 + 궁극기 3회 20과 합쳐 100).",
+          "안정제와 리액터 결정 리필은 초반에 쓰지 말고 후반을 위해 남깁니다."
+        ],
+        "alternatives": [
+          {
+            "when": "캐릭터가 아직 20레벨 미만",
+            "change": "잠재 탐색 1판(30)을 전투 훈련 1판(30)으로 바꿉니다"
+          },
+          {
+            "when": "오운스가 넉넉할 때",
+            "change": "자금 모으기 1판(30)을 전투 훈련으로 바꿉니다"
+          }
+        ]
+      },
+      "mid": {
+        "label": "중반 — 위기 등급 2~4 · 캐릭터 Lv.20~60 (명성 20~49)",
+        "goal": "위기 등급 2를 열어 임플리먼트 정비 게이트와 사건 회고를 돌리고, 주력 4인의 잠재 돌파·메서드 재료를 맞춥니다.",
+        "route": [
+          {
+            "content_id": "implement-gate",
+            "count": 3,
+            "note": "깰 수 있는 가장 높은 등급에서만 — 낮은 등급 세트는 40·60·70에서 다시 맞춥니다"
+          },
+          {
+            "content_id": "potential-search",
+            "count": 2,
+            "note": "주력 딜러 속성 — 20→30 돌파 1개, 30→40 2개"
+          },
+          {
+            "content_id": "case-review",
+            "count": 1,
+            "note": "주간 3회 예산 180 중 1판 — 주중 2판 + 주말 1판으로 나눠 소모"
+          },
+          {
+            "content_id": "method-practice",
+            "count": 1,
+            "note": "잠재 돌파 Lv.2 이후 주력 정체성 재료"
+          }
+        ],
+        "tips": [
+          "위기 등급 2를 연 뒤에 장비를 맞추고 강화합니다 — 낮은 등급에서 강화한 오운스는 회수되지 않습니다.",
+          "임플리먼트 게이트는 원하는 세트가 나오는 곳만 도세요(두 세트가 섞여 나옵니다).",
+          "사건 회고는 주 3회(활력 180)가 보상 상한입니다."
+        ],
+        "alternatives": [
+          {
+            "when": "오운스가 바닥날 때",
+            "change": "메서드 수행 1판(30)을 자금 모으기 1판(30)으로 바꿉니다"
+          },
+          {
+            "when": "주간 사건 회고를 더 돌릴 때",
+            "change": "잠재 탐색 2판(60)을 사건 회고 1판(60)으로 바꿉니다(주간 3회 한도 안)"
+          }
+        ]
+      },
+      "end": {
+        "label": "엔드 — 위기 등급 4~7 · 캐릭터 Lv.60~80 (명성 40~80)",
+        "goal": "최고 등급 임플리먼트·사건 회고·힐베르트 호텔 체크인으로 메서드 9→10과 에피파니를 마무리합니다.",
+        "route": [
+          {
+            "content_id": "case-review",
+            "count": 1,
+            "note": "주간 3회 예산 180 중 1판 — 주력 4인 메서드 9→10 재료를 확인한 보스에 몰아줍니다"
+          },
+          {
+            "content_id": "implement-gate",
+            "count": 2,
+            "note": "깰 수 있는 가장 높은 등급에서만"
+          },
+          {
+            "content_id": "hotel-checkin",
+            "count": 1,
+            "note": "본인 위기 등급과 맞는 난이도에서만 보상 — 낮은 난이도는 보상 없음"
+          },
+          {
+            "content_id": "method-practice",
+            "count": 1,
+            "note": "주력 4인 메서드 9→10 재료"
+          },
+          {
+            "content_id": "gold-farming",
+            "count": 1,
+            "note": "임플리먼트 4피스 강화 200,000·메서드 9→10·에피파니 강화"
+          }
+        ],
+        "tips": [
+          "사건 회고는 주 3회(활력 180)를 주중 2판 + 주말 1판으로 나눠 소모합니다.",
+          "힐베르트 호텔 체크인 인센티브는 본인 위기 등급과 맞는 난이도에서만 보상이 나옵니다.",
+          "오운스는 캐릭터·모티브 레벨 → 주력 임플리먼트 4피스 강화(4피스 200,000) → 메서드 9→10 → 에피파니 완성 순서입니다."
+        ],
+        "alternatives": [
+          {
+            "when": "사건 회고 주간 3회를 더 돌릴 때",
+            "change": "힐베르트 호텔 체크인 1판(60)을 사건 회고 1판(60)으로 바꿉니다(주간 3회 한도 안)"
+          },
+          {
+            "when": "위기 등급이 아직 호텔 난이도에 못 미칠 때",
+            "change": "힐베르트 호텔 체크인 1판(60)을 잠재 탐색 2판(60)으로 바꿉니다"
+          }
+        ]
+      }
+    }
+  },
+  "unverified": [
+    "스테이지별 활력 30·40·60 같은 값은 출시 전 테스트 빌드 정리가 섞여 패치로 조정될 수 있음 — 1.0 입장 화면 표시(게이트 30)와 2026-12-16 확인 자료를 기준으로 함",
+    "힐베르트 호텔 체크인 인센티브 드랍 개수는 게임이 공개하지 않음",
+    "도시 순찰 100스텝 리액터 결정 총량은 자료마다 50~140으로 갈림",
+    "활력 리필 가격 상승 횟수·안정제 가격/하루 한도는 인게임 상점 표기가 우선",
+    "파티 점수 가중치와 초반/중반/엔드 구분은 NEXA 편집 규칙이며 게임 공식 수치가 아님"
+  ]
+}
