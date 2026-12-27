@@ -1245,3 +1245,423 @@
     } catch (e) {}
   });
 })();
+
+/* ===== 161-B: 3허브(LoL·TFT·실버 팰리스) 3줄 요약 복사 · 토스트 aria-live 통일 =====
+   - 토스트는 .nx161-toast 하나로 통일: role=status, aria-live=polite, aria-atomic=true,
+     클릭 전에 미리 DOM에 두고 비운 뒤 텍스트를 넣어 스크린리더가 낭독하게 한다.
+   - 3줄 요약은 화면에 이미 있는 제목·현재 탭·주소만 사용한다(새 수치 없음). */
+(function () {
+  "use strict";
+  var HUBS = { lol: "리그 오브 레전드", tft: "롤토체스", "silver-palace": "실버 팰리스" };
+  function game() { return document.documentElement.getAttribute("data-nxs-game") || ""; }
+  function clean(s) { return String(s == null ? "" : s).replace(/\s+/g, " ").trim(); }
+  function ensureToast() {
+    var t = document.querySelector(".nx161-toast");
+    if (!t) {
+      t = document.createElement("div");
+      t.className = "nx161-toast";
+      t.setAttribute("role", "status");
+      t.setAttribute("aria-live", "polite");
+      t.setAttribute("aria-atomic", "true");
+      document.body.appendChild(t);
+    }
+    /* 기존 허브 토스트도 같은 낭독 규칙으로 통일 */
+    document.querySelectorAll("#toast, .nx138-toast").forEach(function (el) {
+      el.setAttribute("role", "status");
+      el.setAttribute("aria-live", "polite");
+      el.setAttribute("aria-atomic", "true");
+    });
+    return t;
+  }
+  function toast(msg) {
+    var t = ensureToast();
+    t.textContent = "";
+    t.classList.add("on");
+    clearTimeout(t._h161);
+    setTimeout(function () { t.textContent = msg; }, 30);
+    t._h161 = setTimeout(function () { t.classList.remove("on"); }, 2400);
+  }
+  function copy3(text, okMsg) {
+    var lines = String(text || "").split("\n").filter(function (l) { return l.trim(); }).slice(0, 3);
+    var payload = lines.join("\n");
+    function done() { toast(okMsg || "3줄 요약을 복사했어요"); }
+    function fail() { toast("복사에 실패했어요 — 주소를 직접 복사해 주세요"); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(payload).then(done, fail);
+    } else {
+      var ta = document.createElement("textarea");
+      ta.value = payload;
+      ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy") ? done() : fail(); } catch (e) { fail(); }
+      ta.remove();
+    }
+    return payload;
+  }
+  function summary3() {
+    var g = game();
+    var h1 = document.querySelector("h1");
+    var title = clean(h1 && h1.textContent) || clean(document.title);
+    var tab = document.querySelector('.nx-tab[aria-selected="true"]');
+    var tabLabel = clean(tab && tab.textContent);
+    var ctx = tabLabel ? "현재 화면: " + tabLabel : "NEXA 허브";
+    if (g === "lol") {
+      var pick = document.getElementById("pick-name");
+      var pickName = clean(pick && pick.textContent);
+      if (pickName && pickName.indexOf("먼저 고르세요") < 0) ctx += " · 선택 챔피언: " + pickName;
+    }
+    return ["[NEXA " + (HUBS[g] || "허브") + "] " + title, ctx, location.href].join("\n");
+  }
+  function copySummary() { return copy3(summary3(), "3줄 요약을 복사했어요"); }
+  if (typeof window !== "undefined") {
+    window.NEXA161B = { toast: toast, copy3: copy3, summary3: summary3, copySummary: copySummary };
+  }
+  function ready() { if (HUBS[game()]) ensureToast(); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ready);
+  else ready();
+})();
+
+/* ===== 163-B: 실버 팰리스 보유 파티 TOP3·부족 포지션·활력 240 루트·?s= 공유,
+   TFT 증강+재료 복합 피벗·즐겨찾기 고정 바 =====
+   원칙: 기존 페이지 데이터(로스터/가이드 파트너/역할 팁, tft-data)만 규칙으로 계산.
+   새 수치·티어 날조 없음. 저장은 기존 localStorage 키 재사용, 외부 전송 없음. */
+(function () {
+  "use strict";
+  function ready(fn) {
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fn);
+    else fn();
+  }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+  function lsGet(k, fb) {
+    try { var v = JSON.parse(window.localStorage.getItem(k) || "null"); return v == null ? fb : v; }
+    catch (e) { return fb; }
+  }
+  function lsSet(k, v) { try { window.localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function toast(msg) {
+    var t = document.querySelector(".nx138-toast");
+    if (!t) {
+      t = document.createElement("div"); t.className = "nx138-toast";
+      t.setAttribute("role", "status"); t.setAttribute("aria-live", "polite");
+      document.body.appendChild(t);
+    }
+    t.textContent = ""; t.classList.add("on");
+    clearTimeout(t._h);
+    setTimeout(function () { t.textContent = msg; }, 30);
+    t._h = setTimeout(function () { t.classList.remove("on"); }, 2200);
+  }
+  function copyText(text, okMsg) {
+    function done() { toast(okMsg || "복사됐어요"); }
+    function fail() { toast("복사에 실패했어요"); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, fail);
+    } else {
+      var ta = document.createElement("textarea"); ta.value = text;
+      ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy") ? done() : fail(); } catch (e) { fail(); }
+      ta.remove();
+    }
+  }
+  var game = document.documentElement.getAttribute("data-nxs-game") || "";
+
+  /* ---- 순수 규칙 (테스트용 노출) ---- */
+  var SP_ROLES = ["dealer", "breaker", "support", "sustain"];
+  /* 파티 점수: 역할 커버 +3/역할, 같은 속성 쌍 +2(공명), 가이드 추천 파트너 쌍 +2,
+     5성 +1/명. 전부 페이지 기존 데이터의 규칙 합산이며 성능 수치가 아니다. */
+  function spPartyScore(members, guide) {
+    var roles = {}, score = 0, i, j;
+    members.forEach(function (c) {
+      if (!roles[c.role]) { roles[c.role] = true; score += 3; }
+      if (c.rarity === 5) score += 1;
+    });
+    for (i = 0; i < members.length; i++) {
+      for (j = i + 1; j < members.length; j++) {
+        if (members[i].attr === members[j].attr) score += 2;
+        var pa = (guide[members[i].id] || {}).partners || [];
+        var pb = (guide[members[j].id] || {}).partners || [];
+        if (pa.indexOf(members[j].name) >= 0 || pb.indexOf(members[i].name) >= 0) score += 2;
+      }
+    }
+    return score;
+  }
+  function spTopParties(roster, ownedIds, guide, limit) {
+    var owned = roster.filter(function (c) { return ownedIds.indexOf(c.id) >= 0; });
+    var size = Math.min(4, owned.length);
+    if (!size) return [];
+    var combos = [];
+    (function pick(start, acc) {
+      if (acc.length === size) { combos.push(acc.slice()); return; }
+      for (var i = start; i < owned.length; i++) { acc.push(owned[i]); pick(i + 1, acc); acc.pop(); }
+    })(0, []);
+    return combos.map(function (m) {
+      return {
+        members: m, score: spPartyScore(m, guide || {}),
+        rarity: m.reduce(function (s, c) { return s + (c.rarity || 0); }, 0),
+        key: m.map(function (c) { return c.id; }).join(",")
+      };
+    }).sort(function (a, b) {
+      return b.score - a.score || b.rarity - a.rarity || (a.key < b.key ? -1 : 1);
+    }).slice(0, limit || 3);
+  }
+  function spMissingRoles(roster, ownedIds) {
+    var have = {};
+    roster.forEach(function (c) { if (ownedIds.indexOf(c.id) >= 0) have[c.role] = true; });
+    return SP_ROLES.filter(function (r) { return !have[r]; });
+  }
+  /* 활력 240 루트: 페이지 기존 수치(상한 240·게이트 30·사건 회고 60/주 3회)의 산술만. */
+  function spVitalityRoute() {
+    return [
+      { label: "사건 회고 60 × 1 (주 3회 한정, 가능하면 먼저)", cost: 60 },
+      { label: "게이트 30 × 6 (부족 포지션 육성 재료가 나오는 곳 우선)", cost: 180 }
+    ];
+  }
+  function spEncodeShare(ownedIds) { return ownedIds.join(","); }
+  function spDecodeShare(param, roster) {
+    var valid = {};
+    roster.forEach(function (c) { valid[c.id] = true; });
+    var out = [];
+    String(param || "").split(",").forEach(function (id) {
+      id = id.trim();
+      if (valid[id] && out.indexOf(id) < 0) out.push(id);
+    });
+    return out;
+  }
+  /* TFT 복합 피벗: 증강 일치 +3, 재료가 덱 완성템 재료로 닿으면 재료당 +2.
+     동점은 평균 등수(기존 집계) 오름차순. */
+  function tftPivotRank(T, pickedAugs, pickedComps) {
+    var compKey = {};
+    (T.components || []).forEach(function (c) { compKey[c.n] = c.k; });
+    var recipes = {};
+    (T.items || []).forEach(function (it) { recipes[it.n] = [it.a, it.b]; });
+    return (T.decks || []).map(function (d) {
+      var augNames = (d.augs || []).map(function (a) { return a.n; });
+      var augHit = pickedAugs.filter(function (n) { return augNames.indexOf(n) >= 0; });
+      var items = [];
+      (d.units || []).forEach(function (u) {
+        (u.items || []).forEach(function (n) { if (items.indexOf(n) < 0) items.push(n); });
+      });
+      var compHit = pickedComps.filter(function (n) {
+        var k = compKey[n];
+        return items.some(function (it) { return (recipes[it] || []).indexOf(k) >= 0; });
+      });
+      return {
+        deck: d, augHit: augHit, compHit: compHit,
+        score: augHit.length * 3 + compHit.length * 2,
+        avg: parseFloat(d.stats && d.stats.avg) || 99
+      };
+    }).filter(function (r) { return r.score > 0; })
+      .sort(function (a, b) { return b.score - a.score || a.avg - b.avg; });
+  }
+  window.__NX163__ = {
+    spPartyScore: spPartyScore, spTopParties: spTopParties,
+    spMissingRoles: spMissingRoles, spVitalityRoute: spVitalityRoute,
+    spEncodeShare: spEncodeShare, spDecodeShare: spDecodeShare,
+    tftPivotRank: tftPivotRank
+  };
+
+  ready(function () {
+    /* ---------- (1) 실버 팰리스 ---------- */
+    try {
+      if (game === "silver-palace") {
+        var SP = ((window.NEXA_GAME_DATA || {})["silver-palace"]) || {};
+        var roster = (SP.characters || {}).roster || [];
+        var guide = (SP.characters || {}).guide || {};
+        var roleLabel = (SP.attributes || {}).roleLabel || {};
+        var roleTip = (SP.attributes || {}).roleTip || {};
+        var grid = document.getElementById("roster-grid");
+        if (roster.length && grid && !document.querySelector(".nx163-sp")) {
+          /* ?s= 공유 복원: 유효 ID만 기존 보유 키에 저장하고 도감을 다시 그림 */
+          var shared = new URLSearchParams(location.search).get("s");
+          if (shared) {
+            var restored = spDecodeShare(shared, roster);
+            if (restored.length) {
+              lsSet("nexa:sp:roster:v1", restored);
+              if (typeof window.loadOwnedIds === "function") window.loadOwnedIds();
+              if (typeof window.renderRoster === "function") window.renderRoster();
+              toast("공유 링크의 보유 캐릭터 " + restored.length + "명을 불러왔어요");
+            }
+          }
+          var panel = document.createElement("div");
+          panel.className = "nx163-sp"; panel.setAttribute("data-component", "SpOwnedPartyTop3");
+          grid.parentNode.insertBefore(panel, grid);
+          var renderSp = function () {
+            var ownedIds = lsGet("nexa:sp:roster:v1", []);
+            if (!Array.isArray(ownedIds)) ownedIds = [];
+            ownedIds = spDecodeShare(ownedIds.join(","), roster);
+            var top = spTopParties(roster, ownedIds, guide, 3);
+            var missing = spMissingRoles(roster, ownedIds);
+            var route = spVitalityRoute();
+            var shareUrl = location.origin + location.pathname
+              + (ownedIds.length ? "?s=" + spEncodeShare(ownedIds) : "");
+            var html = "<b>내 보유로 최적 파티 TOP3</b>"
+              + '<span class="nx163-note">보유 ' + ownedIds.length + "명 · 역할 커버·같은 속성 공명·가이드 추천 파트너·5성 규칙 점수순</span>";
+            if (!ownedIds.length) {
+              html += '<p class="nx163-note">카드의 보유를 체크하면 여기서 바로 TOP3를 계산해요.</p>';
+            } else {
+              html += top.map(function (r, i) {
+                return '<div class="nx163-party"><b>' + (i + 1) + "위 · " + r.score + "점</b><span>"
+                  + r.members.map(function (c) {
+                      return esc(c.name) + "(" + esc(roleLabel[c.role] || c.role) + "·" + c.rarity + "★)";
+                    }).join(" · ") + "</span></div>";
+              }).join("");
+              if (ownedIds.length < 4) {
+                html += '<p class="nx163-note">보유가 4명보다 적어 있는 만큼만 짰어요. 빈 칸은 아래 부족 포지션부터 채우세요.</p>';
+              }
+            }
+            html += '<div class="nx163-missing"><b>부족 포지션</b>';
+            if (!missing.length) html += "<span>네 역할이 모두 있어요.</span>";
+            else html += missing.map(function (role) {
+              var cand = roster.filter(function (c) {
+                return c.role === role && ownedIds.indexOf(c.id) < 0;
+              }).sort(function (a, b) { return b.rarity - a.rarity; }).slice(0, 2);
+              return "<span><b>" + esc(roleLabel[role] || role) + "</b> — "
+                + esc(roleTip[role] || "")
+                + (cand.length ? " 후보: " + cand.map(function (c) {
+                    return esc(c.name) + "(" + c.rarity + "★·" + esc(c.obtainLabel || "") + ")";
+                  }).join(", ") : "") + "</span>";
+            }).join("");
+            html += "</div>"
+              + '<div class="nx163-route"><b>활력 240 루트</b><span>'
+              + route.map(function (s) { return esc(s.label); }).join(" → ")
+              + " = 240 · 회고를 다 썼으면 게이트 30 × 8 = 240</span></div>"
+              + '<div class="nx163-actions">'
+              + '<button type="button" class="nx163-btn" data-nx163="copy3">3줄 요약 복사</button>'
+              + '<button type="button" class="nx163-btn" data-nx163="share">보유 공유 링크 복사</button>'
+              + "</div>";
+            panel.innerHTML = html;
+            panel.querySelector('[data-nx163="copy3"]').addEventListener("click", function () {
+              var best = top[0] ? top[0].members.map(function (c) { return c.name; }).join(" · ") : "보유 체크 필요";
+              copyText("[NEXA 실버 팰리스] 보유 " + ownedIds.length + "명 · 최적 파티: " + best
+                + "\n부족 포지션: " + (missing.length
+                    ? missing.map(function (r) { return roleLabel[r] || r; }).join(", ") : "없음")
+                + " · 활력 240: 사건 회고 60 + 게이트 30×6"
+                + "\n" + shareUrl, "3줄 요약 복사됐어요");
+            });
+            panel.querySelector('[data-nx163="share"]').addEventListener("click", function () {
+              if (!ownedIds.length) { toast("먼저 보유 캐릭터를 체크해 주세요"); return; }
+              copyText(shareUrl, "공유 링크 복사됐어요 · 열면 보유가 복원돼요");
+            });
+          };
+          renderSp();
+          document.addEventListener("click", function (e) {
+            if (e.target.closest && e.target.closest(".db-own, .char-actions .btn")) {
+              setTimeout(renderSp, 60);
+            }
+          });
+          window.addEventListener("storage", function (e) {
+            if (e.key === "nexa:sp:roster:v1") renderSp();
+          });
+        }
+      }
+    } catch (e) {}
+
+    /* ---------- (2) TFT 복합 피벗 + 즐겨찾기 고정 바 ---------- */
+    try {
+      if (game === "tft") {
+        var tEl = document.getElementById("tft-data");
+        var T = tEl ? JSON.parse(tEl.textContent) : null;
+        var rows = document.getElementById("deck-rows");
+        if (T && rows && !document.querySelector(".nx163-tft")) {
+          /* 즐겨찾기 상단 고정 바 (기존 nexa:tft:deck-fav:v1 재사용) */
+          var favBar = document.createElement("div");
+          favBar.className = "nx163-favbar"; favBar.setAttribute("data-component", "TftFavPinBar");
+          favBar.setAttribute("aria-label", "즐겨찾기 덱 고정 바");
+          rows.parentNode.insertBefore(favBar, rows);
+          var renderFav = function () {
+            var favs = lsGet("nexa:tft:deck-fav:v1", []);
+            if (!Array.isArray(favs)) favs = [];
+            var decks = favs.map(function (id) {
+              return (T.decks || []).filter(function (d) { return d.id === id; })[0];
+            }).filter(Boolean);
+            favBar.hidden = !decks.length;
+            favBar.innerHTML = decks.length
+              ? "<b>★ 즐겨찾기</b>" + decks.map(function (d) {
+                  return '<button type="button" class="nx163-favchip" data-deck="' + esc(d.id) + '">'
+                    + esc(d.tier) + " · " + esc(d.name) + "</button>";
+                }).join("") : "";
+            favBar.querySelectorAll("[data-deck]").forEach(function (b) {
+              b.addEventListener("click", function () {
+                if (typeof window.openDeck === "function") window.openDeck(b.getAttribute("data-deck"));
+              });
+            });
+          };
+          renderFav();
+          document.addEventListener("click", function () { setTimeout(renderFav, 80); });
+          window.addEventListener("storage", function (e) {
+            if (e.key === "nexa:tft:deck-fav:v1") renderFav();
+          });
+
+          /* 증강+재료 복합 피벗 */
+          var augNames = [];
+          (T.decks || []).forEach(function (d) {
+            (d.augs || []).forEach(function (a) {
+              if (augNames.indexOf(a.n) < 0) augNames.push(a.n);
+            });
+          });
+          var compNames = (T.components || []).map(function (c) { return c.n; });
+          var pickedAugs = [], pickedComps = [];
+          var panel2 = document.createElement("div");
+          panel2.className = "nx163-tft"; panel2.setAttribute("data-component", "TftAugCompPivot");
+          panel2.innerHTML = '<button type="button" class="nx163-btn nx163-toggle" aria-expanded="false">'
+            + "증강+재료 피벗 · 지금 뜬 증강과 재료로 덱 찾기</button>"
+            + '<div class="nx163-body" hidden>'
+            + '<p class="nx163-note">증강 일치 +3, 재료가 덱 완성템으로 닿으면 +2로 합산해 정렬해요. 동점은 평균 등수순.</p>'
+            + "<b>증강 (최대 3개)</b>"
+            + '<div class="nx163-chips" role="group" aria-label="증강 선택">'
+            + augNames.map(function (n) {
+                return '<button type="button" class="nx163-chip" data-aug="' + esc(n)
+                  + '" aria-pressed="false">' + esc(n) + "</button>";
+              }).join("") + "</div>"
+            + "<b>재료 아이템 (최대 3개)</b>"
+            + '<div class="nx163-chips" role="group" aria-label="재료 아이템 선택">'
+            + compNames.map(function (n) {
+                return '<button type="button" class="nx163-chip" data-comp="' + esc(n)
+                  + '" aria-pressed="false">' + esc(n) + "</button>";
+              }).join("") + "</div>"
+            + '<div class="nx163-out" aria-live="polite"></div></div>';
+          rows.parentNode.insertBefore(panel2, rows);
+          var body2 = panel2.querySelector(".nx163-body");
+          panel2.querySelector(".nx163-toggle").addEventListener("click", function () {
+            var open = body2.hidden; body2.hidden = !open;
+            this.setAttribute("aria-expanded", String(open));
+          });
+          var renderPivot = function () {
+            var out = panel2.querySelector(".nx163-out");
+            if (!pickedAugs.length && !pickedComps.length) { out.innerHTML = ""; return; }
+            var ranked = tftPivotRank(T, pickedAugs, pickedComps);
+            out.innerHTML = ranked.length ? ranked.slice(0, 8).map(function (r) {
+              return '<button type="button" class="nx163-pivot-row" data-deck="' + esc(r.deck.id) + '">'
+                + "<b>" + esc(r.deck.tier) + " · " + esc(r.deck.name) + " · " + r.score + "점</b>"
+                + "<span>평균 " + esc(r.deck.stats.avg) + "등"
+                + (r.augHit.length ? " · 증강 " + r.augHit.map(esc).join(", ") : "")
+                + (r.compHit.length ? " · 재료 " + r.compHit.map(esc).join(", ") : "")
+                + "</span></button>";
+            }).join("") : '<p class="nx163-note">맞는 덱이 없어요. 다른 증강·재료를 골라 보세요.</p>';
+            out.querySelectorAll("[data-deck]").forEach(function (b) {
+              b.addEventListener("click", function () {
+                if (typeof window.openDeck === "function") window.openDeck(b.getAttribute("data-deck"));
+              });
+            });
+          };
+          var bindChips = function (attr, picked) {
+            panel2.querySelectorAll("[" + attr + "]").forEach(function (b) {
+              b.addEventListener("click", function () {
+                var n = b.getAttribute(attr), i = picked.indexOf(n);
+                if (i >= 0) picked.splice(i, 1);
+                else if (picked.length < 3) picked.push(n);
+                else { toast("최대 3개까지 고를 수 있어요"); return; }
+                b.setAttribute("aria-pressed", String(picked.indexOf(n) >= 0));
+                renderPivot();
+              });
+            });
+          };
+          bindChips("data-aug", pickedAugs);
+          bindChips("data-comp", pickedComps);
+        }
+      }
+    } catch (e) {}
+  });
+})();

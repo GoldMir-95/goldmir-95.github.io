@@ -96,6 +96,7 @@ export default function ProfilePage() {
     } catch { /* 저장 실패 시에도 화면 상태는 유지 */ }
   }, []);
 
+
   const togglePinned = (slug: string) => {
     if (profile.pinned.includes(slug)) {
       persist({ ...profile, pinned: profile.pinned.filter((s) => s !== slug) });
@@ -126,6 +127,22 @@ export default function ProfilePage() {
   const doneCount = routineGames
     .filter((slug) => profile.checks.done.includes(slug)).length;
 
+  // 163-B 게이머 명함 1클릭 요약 복사: 게임 이름·개수만, 개인정보 없음
+  const copyCardSummary = async () => {
+    const lines = [
+      "[NEXA 게이머 명함]",
+      `고정게임: ${profile.pinned.map(gameLabel).join(", ") || "미정"}`,
+      `즐겨찾기: ${profile.favorites.map(gameLabel).join(", ") || "없음"}`,
+      `오늘 루틴: ${doneCount}/${routineGames.length} 완료`,
+    ];
+    try {
+      await navigator.clipboard.writeText(lines.join("\n"));
+      setNotice("명함 요약을 복사했어요. 개인정보는 포함되지 않아요.");
+    } catch {
+      setNotice("복사에 실패했어요. 다시 눌러 주세요.");
+    }
+  };
+
   const toggleCheck = (slug: string) => {
     const done = profile.checks.done.includes(slug)
       ? profile.checks.done.filter((s) => s !== slug)
@@ -144,6 +161,17 @@ export default function ProfilePage() {
       {/* 151-B 명함: 게이트 플래그 기본 OFF 라 통과 전에는 DOM 0.
           켤 때는 <GamerCard enabled /> 로 바꾸고 추천 파티를 주입한다. */}
       <GamerCard />
+
+      <section aria-labelledby="nx-profile-card-summary">
+        <h2 id="nx-profile-card-summary">게이머 명함 요약</h2>
+        <p className="nx-profile__sub">
+          고정게임·즐겨찾기·오늘 루틴만 한 번에 복사해요. 개인정보는 들어가지 않아요.
+        </p>
+        <button type="button" onClick={() => void copyCardSummary()}>
+          명함 요약 1클릭 복사
+        </button>
+        {notice && <p role="status" className="nx-profile__sub">{notice}</p>}
+      </section>
 
       <section aria-labelledby="nx-profile-pinned">
         <h2 id="nx-profile-pinned">고정게임</h2>

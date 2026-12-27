@@ -1639,10 +1639,20 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
     <div class="nx-tabs" role="tablist" id="tablist" aria-label="리그 오브 레전드 화면">
       <button type="button" class="nx-tab" role="tab" id="tab-mayhem" aria-selected="true" aria-controls="view-mayhem" tabindex="0" onclick="setTab('mayhem')">증바람 <small>아수라장</small></button>
       <button type="button" class="nx-tab" role="tab" id="tab-solo" aria-selected="false" aria-controls="view-solo" tabindex="-1" onclick="setTab('solo')">협곡 <small>솔로 랭크</small></button>
+      <button type="button" class="nx-tab" role="tab" id="tab-duo" aria-selected="false" aria-controls="view-duo" tabindex="-1" onclick="setTab('duo')">듀오 <small>시너지 탐색</small></button>
       <button type="button" class="nx-tab" role="tab" id="tab-roster" aria-selected="false" aria-controls="view-roster" tabindex="-1" onclick="setTab('roster')">전체 챔피언 <small id="tab-roster-count">도감</small></button>
       <button type="button" class="nx-tab" role="tab" id="tab-lck" aria-selected="false" aria-controls="view-lck" tabindex="-1" onclick="setTab('lck')">LCK <small>2026 순위</small></button>
     </div>
+    <button type="button" class="nx161-copy3" data-161b="copy3" onclick="window.NEXA161B&&NEXA161B.copySummary()">3줄 요약 복사</button>
     <span class="nx-tabbar-meta is-text mono">KR · 2026-12-26 확인</span>
+  </div>
+</div>
+
+<div class="nx-shell lsx-modes-wrap">
+  <div class="lsx-modes" role="group" aria-label="모드 전환 — 솔로 · 듀오 · 증바람">
+    <button type="button" data-lsx-mode="solo" aria-pressed="false" onclick="setTab('solo')">솔로 랭크</button>
+    <button type="button" data-lsx-mode="duo" aria-pressed="false" onclick="setTab('duo')">듀오 시너지</button>
+    <button type="button" data-lsx-mode="mayhem" aria-pressed="true" onclick="setTab('mayhem')">증바람</button>
   </div>
 </div>
 
@@ -2053,6 +2063,13 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
       </div>
     </section>
 
+    <section class="view" id="view-duo" role="tabpanel" aria-labelledby="tab-duo" hidden>
+      <div class="card lsx-card"><div id="lsx-duo-root">
+        <div class="lsx-head"><h2>듀오 시너지 탐색기</h2><span class="lsx-badge lsx-badge-unverified">unverified · 확인 중</span></div>
+        <p class="lsx-note">듀오 시너지 데이터를 확인 중입니다. 확인되지 않은 승률·시너지 수치는 표시하지 않습니다.</p>
+      </div></div>
+    </section>
+
     <section class="view" id="view-lck" role="tabpanel" aria-labelledby="tab-lck" hidden>
       <div class="card">
         <div class="card-head">
@@ -2295,7 +2312,7 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
   var REPORT_MAIL = 'goldmir100@gmail.com';
   var REPORT_ISSUE = 'https://github.com/GoldMir-95/goldmir-95.github.io/issues/new';
   var CHO = ["ㄱ","ㄲ","ㄴ","ㄷ","ㄸ","ㄹ","ㅁ","ㅂ","ㅃ","ㅅ","ㅆ","ㅇ","ㅈ","ㅉ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"];
-  var TABS = ['mayhem', 'solo', 'roster', 'augments', 'lck', 'guide']; /* 074-A 표시 순서: 증바람/협곡/전체 챔피언/증강 도감/LCK/초보 가이드 (해시 id는 기존 유지) */
+  var TABS = ['mayhem', 'solo', 'duo', 'roster', 'augments', 'lck', 'guide']; /* 074-A 표시 순서: 증바람/협곡/전체 챔피언/증강 도감/LCK/초보 가이드 (해시 id는 기존 유지) */
   var TIER_FILTERS = ['전체', 'S+', 'S', 'A'];
   /* 068-D 증바람 역할군 필터 (074-B: 증바람은 랜덤이라 라인 구분 없음 — 역할군만) */
   var ROLE_FILTERS = ['전체', '원딜', '메이지', '탱커', '전사', '서포터', '암살자'];
@@ -2393,7 +2410,7 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
 
   /* ---------------- 공유 URL · 클립보드 · 제보 ---------------- */
   function tabLabel(name) {
-    return name === 'roster' ? '전체 챔피언 도감' : name === 'augments' ? '증강 도감' : name === 'solo' ? '솔로 랭크' : name === 'lck' ? 'LCK 순위' : '증바람 3택 비교기';
+    return name === 'roster' ? '전체 챔피언 도감' : name === 'augments' ? '증강 도감' : name === 'solo' ? '솔로 랭크' : name === 'duo' ? '듀오 시너지' : name === 'lck' ? 'LCK 순위' : '증바람 3택 비교기';
   }
   function tabHash(name) { return '#tab-' + name; }
   function champHash(id, build, sec) {
@@ -2419,6 +2436,8 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
       if (state.augCat !== '전체') parts.push('cat-' + encodeURIComponent(state.augCat));
       if (state.augSort !== 'pick') parts.push('sort-' + state.augSort);
       if (norm(state.augq)) parts.push('q-' + encodeURIComponent(String(state.augq).trim()));
+    } else if (tab === 'duo') {
+      if (window.__NEXA_DUO_HASH__) return window.__NEXA_DUO_HASH__;
     } else if (tab === 'solo') {
       if (state.soloPos !== 'top') parts.push('pos-' + state.soloPos);
       if (state.soloSort !== 'ps') parts.push('sort-' + state.soloSort);
@@ -5333,6 +5352,12 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
       noteSummary: '플레이 비율 기준 · 추천 룬은 편집 추천 — 자세히',
       noteBody: '탑 표의 종합 점수·승률·픽률·밴율은 실측 집계 기준이고, 다른 포지션 티어는 NEXA 편집 추천입니다. 카운터·한줄 팁도 NEXA 편집입니다.',
       docTitle: '협곡 솔로 랭크 포지션별 추천 | 리그 오브 레전드 ' + PATCH + ' | NEXA' },
+    duo: { chip: '듀오 시너지 · 패치 ' + PATCH, eyebrow: '협곡 듀오 시너지 · 패치 ' + PATCH,
+      title: '듀오 <em>시너지 탐색기</em>',
+      lede: '바텀 · 정글+미드 · 탑+정글 조합을 찾고, 내 챔피언 기준 찰떡 파트너를 확인하세요. 확인되지 않은 수치는 표시하지 않습니다.',
+      noteSummary: '듀오 데이터 확인 기준 — 자세히',
+      noteBody: '시너지 수치는 출처와 확인일이 있는 듀오 데이터가 들어올 때만 표시합니다. 데이터가 없으면 unverified · 확인 중으로 비워 둡니다.',
+      docTitle: '듀오 시너지 탐색기 | 리그 오브 레전드 ' + PATCH + ' | NEXA' },
     roster: { chip: '전체 챔피언 · 패치 ' + PATCH, eyebrow: '전체 챔피언 도감 · 패치 ' + PATCH,
       title: '전체 챔피언 <em>도감</em>',
       lede: '챔피언을 누르면 스킬·스탯과 난이도·공격·방어·마법 지표를 볼 수 있습니다.',
@@ -5377,7 +5402,7 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
   }
 
   var TAB_PARENT = { augments: 'mayhem', guide: 'mayhem' }; /* 증강 도감·초보 가이드는 증바람 하위 화면 */
-  var VISIBLE_TABS = ['mayhem', 'solo', 'roster', 'lck'];
+  var VISIBLE_TABS = ['mayhem', 'solo', 'duo', 'roster', 'lck'];
   function setTab(name, focus, keepHash) {
     state.tab = name;
     var parent = (typeof TAB_PARENT !== 'undefined' && TAB_PARENT[name]) || name;
@@ -5390,6 +5415,10 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
       btn.tabIndex = t === parent ? 0 : -1;
     }
     applyHero(name); /* 074-A */
+    var modeBtns = document.querySelectorAll ? document.querySelectorAll('[data-lsx-mode]') : [];
+    for (var mi = 0; mi < modeBtns.length; mi++) {
+      modeBtns[mi].setAttribute('aria-pressed', String(modeBtns[mi].getAttribute('data-lsx-mode') === name));
+    }
     if (name === 'roster') loadRoster();
     if (name === 'mayhem' && typeof b069RenderFavStrip === 'function') b069RenderFavStrip(); /* 069-B */
     if (focus) { var fb = document.getElementById('tab-' + ((typeof TAB_PARENT !== 'undefined' && TAB_PARENT[name]) || name)); if (fb) fb.focus(); }

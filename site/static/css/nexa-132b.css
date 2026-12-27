@@ -138,3 +138,25 @@ html[data-nxs-game="pokemon"] .counts .x4.nx141-x4-on{background:var(--nx-down-s
 .nx140-banner-main code{font-weight:900}
 .nx140-banner-close{min-width:44px;min-height:44px;border:0;background:transparent;color:var(--nx-muted,#5b6577);font-size:16px;cursor:pointer;border-radius:999px}
 .nx140-banner-close:hover,.nx140-banner-close:focus-visible{color:var(--nx-text,#1a2233)}
+
+/* 161-B 3허브 3줄 요약 복사 · 토스트 aria-live 통일 */
+.nx161-copy3{min-height:44px;padding:4px 12px;margin-left:auto;border:1px solid var(--border,#e5e7eb);border-radius:999px;background:var(--surface,#fff);color:inherit;font-weight:800;font-size:12.5px;cursor:pointer;white-space:nowrap}
+.nx161-copy3:focus-visible{outline:2px solid var(--teal,#0f766e);outline-offset:2px}
+.nx161-toast{position:fixed;left:50%;bottom:22px;z-index:140;transform:translateX(-50%) translateY(8px);max-width:min(92vw,440px);padding:10px 16px;border-radius:10px;background:#111827;color:#fff;font-size:13px;line-height:1.45;box-shadow:0 18px 40px -20px rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .18s,transform .18s}
+.nx161-toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* 163-B 실버 보유 TOP3·TFT 복합 피벗·즐겨찾기 고정 바 */
+.nx163-sp,.nx163-tft{border:1px solid var(--nx-border-solid,#dde3ec);border-radius:14px;padding:12px;margin:10px 0;display:grid;gap:8px;background:var(--nx-surface,#fff)}
+.nx163-note{color:var(--nx-muted,#4a5866);font-size:13px;margin:0}
+.nx163-party,.nx163-missing,.nx163-route{display:grid;gap:2px;font-size:14px}
+.nx163-missing span,.nx163-route span{color:var(--nx-muted,#4a5866);font-size:13px}
+.nx163-actions,.nx163-chips{display:flex;flex-wrap:wrap;gap:6px}
+.nx163-btn,.nx163-chip,.nx163-favchip{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--nx-border-solid,#c9d2dd);background:transparent;color:inherit;font:inherit;cursor:pointer}
+.nx163-chip[aria-pressed="true"]{background:var(--nx-accent,#0b6e4f);color:var(--nx-on-accent,#fff);border-color:transparent;font-weight:700}
+.nx163-body{display:grid;gap:8px}
+.nx163-out{display:grid;gap:6px}
+.nx163-pivot-row{display:grid;gap:2px;text-align:left;min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid var(--nx-border-solid,#dde3ec);background:transparent;color:inherit;font:inherit;cursor:pointer}
+.nx163-pivot-row span{color:var(--nx-muted,#4a5866);font-size:13px}
+.nx163-favbar{position:sticky;top:8px;z-index:20;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;margin:10px 0;border:1px solid var(--nx-border-solid,#dde3ec);border-radius:999px;background:var(--nx-surface,#fff);box-shadow:var(--nx-shadow,0 2px 10px rgba(0,0,0,.08))}
+.nx163-favbar[hidden]{display:none}
+@media (max-width:620px){.nx163-favbar{border-radius:16px}.nx163-btn{flex:1}}

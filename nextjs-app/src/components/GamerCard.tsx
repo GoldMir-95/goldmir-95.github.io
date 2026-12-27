@@ -108,6 +108,22 @@ export function decodeSharedCard(encoded: string): GamerCardState | null {
   }
 }
 
+/** 163-B 명함 1클릭 요약: 닉네임·주력 게임·보유 캐릭터만.
+ *  UID·이메일·전화번호 등 개인정보는 요약에 넣지 않는다(PII 없음). */
+export function buildCardSummary(
+  card: GamerCardState,
+  labelOf: (slug: string) => string,
+): string {
+  const clean = (s: string) => (PII_RE.test(s) ? "" : s.trim());
+  const lines = [
+    `[NEXA 게이머 명함] ${clean(card.nickname) || "게이머"}`,
+    `주력 게임: ${card.mainGames.map(labelOf).join(", ") || "미정"}`,
+  ];
+  const owned = card.ownedCharacters.map(clean).filter(Boolean);
+  if (owned.length) lines.push(`보유 캐릭터: ${owned.join(", ")}`);
+  return lines.join("\n");
+}
+
 function loadCard(): GamerCardState {
   try {
     const raw = window.localStorage.getItem(STORE_KEY);
@@ -371,6 +387,14 @@ function GamerCardInner({ recommendedParties }: { recommendedParties: Recommende
         </p>
       )}
 
+      <div style={{ marginTop: 16 }}>
+        <button type="button"
+          onClick={async () => setToast(await copyText(buildCardSummary(card, gameLabel))
+            ? "명함 요약을 복사했어요. UID·개인정보는 포함되지 않아요."
+            : "복사에 실패했어요.")}>
+          명함 요약 1클릭 복사
+        </button>
+      </div>
       <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", marginTop: 16 }}>
         <button type="button" role="switch" aria-checked={card.publicProfile}
           onClick={() => persist({ ...card, publicProfile: !card.publicProfile })}>

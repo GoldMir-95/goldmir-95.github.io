@@ -272,6 +272,7 @@
     var h = '<div class="lsx-detail-page">'
       + '<div class="lsx-detail-top"><button type="button" class="lsx-chip is-sm" data-lsx-back>← 챔피언 목록</button>'
       + searchHtml()
+      + '<button type="button" class="lsx-chip is-sm" data-lsx-copy3>3줄 요약 복사</button>'
       + '<button type="button" class="lsx-chip is-sm" data-lsx-share>링크 복사</button></div>'
       + '<div class="lsx-hero"><img class="lsx-hero-img" src="https://ddragon.leagueoflegends.com/cdn/img/champion/splash/' + esc(c.id) + '_0.jpg" alt="" loading="lazy">'
       + '<div class="lsx-hero-main"><img src="' + champIcon(c.id) + '" alt="" width="64" height="64">'
@@ -354,6 +355,7 @@
           return '<div class="lsx-bar"><span>' + p.label + '</span><i><b style="width:' + Math.min(100, p.rate * 10) + '%"></b></i><em>' + pct(p.rate) + '</em></div>';
         }).join('') + '</div>';
     }
+    h += duoDetailHtml(c);
     h += '</section></div></div>';
     ensureSkills(c);
     return h;
@@ -516,6 +518,332 @@
     var root = document.getElementById('lsx-root');
     if (root) root.scrollIntoView({ block: 'start' });
   }
+  /* ===== 162-B 듀오 시너지 탐색기 =====
+     데이터: data/lol/duo-synergy.json (빌드가 dist/data/lol/ 로 복사하면 ../data/lol/ 에서 소비)
+     또는 window.__NEXA_LOL_DUO__ 주입. 없거나 status=unverified 면 수치 없이
+     'unverified · 확인 중' 빈 상태만 보여준다(승률·시너지 날조 금지). */
+  var DUO_LANES = [
+    { key: 'bottom', label: '바텀', sub: '원딜+서폿', pos: ['adc', 'support'] },
+    { key: 'jungle-mid', label: '정글+미드', sub: '정글+미드', pos: ['jungle', 'mid'] },
+    { key: 'top-jungle', label: '탑+정글', sub: '탑+정글', pos: ['top', 'jungle'] }
+  ];
+  var duo = { lane: 'bottom', q: '', pick: null, pickQ: '', open: null,
+    status: 'idle', pairs: [], meta: {} };
+  function duoLaneLabel(key) {
+    var l = DUO_LANES.filter(function (x) { return x.key === key; })[0];
+    return l ? l.label + ' (' + l.sub + ')' : key;
+  }
+  function duoNum(v) {
+    if (v == null || v === '') return null;
+    var n = parseFloat(String(v).replace(/[^0-9.\-]/g, ''));
+    return isNaN(n) ? null : n;
+  }
+  function normalizeDuo(raw, champs) {
+    var out = { status: 'unverified', patch: null, checkedAt: null, source: null, pairs: [] };
+    if (!raw || typeof raw !== 'object') return out;
+    var rows = Array.isArray(raw) ? raw
+      : (raw.pairs || raw.duos || raw.synergies || raw.rows || raw.data || []);
+    if (!Array.isArray(rows)) rows = [];
+    out.patch = raw.patch || null;
+    out.checkedAt = raw.checked_at || raw.checkedAt || raw.data_checked || raw.verified_at || null;
+    out.source = typeof raw.source === 'string' ? raw.source
+      : (raw.source && (raw.source.label || raw.source.url)) || raw.source_url || null;
+    if (raw.status === 'unverified' || !rows.length) return out;
+    var byKey = {};
+    (champs || []).forEach(function (c) {
+      byKey[String(c.id).toLowerCase()] = c;
+      byKey[String(c.name).replace(/\s/g, '')] = c;
+    });
+    function resolve(v) {
+      if (!v) return null;
+      if (typeof v === 'object') v = v.id || v.name || v.champion || '';
+      return byKey[String(v).toLowerCase()] || byKey[String(v).replace(/\s/g, '')] || null;
+    }
+    var LANE_ALIAS = { bottom: 'bottom', bot: 'bottom', '바텀': 'bottom', 'adc-support': 'bottom',
+      'adc+support': 'bottom', '원딜+서폿': 'bottom', 'jungle-mid': 'jungle-mid',
+      'jungle+mid': 'jungle-mid', '정글+미드': 'jungle-mid', 'mid-jungle': 'jungle-mid',
+      'top-jungle': 'top-jungle', 'top+jungle': 'top-jungle', '탑+정글': 'top-jungle',
+      'jungle-top': 'top-jungle' };
+    rows.forEach(function (r) {
+      if (!r || typeof r !== 'object' || r.status === 'unverified') return;
+      var a = resolve(r.a || r.champA || r.first || r.champion1 || r.adc || r.aId || r.a_id || r.aName);
+      var b = resolve(r.b || r.champB || r.second || r.champion2 || r.support || r.bId || r.b_id || r.bName);
+      if (!a || !b || a.id === b.id) return;
+      var lane = LANE_ALIAS[String(r.lane || r.group || r.category || r.combo || '').toLowerCase()]
+        || LANE_ALIAS[String(r.lane || r.group || r.category || '')] || null;
+      if (!lane) {
+        var pa = positionsOf(a).map(function (p) { return p.key; });
+        var pb = positionsOf(b).map(function (p) { return p.key; });
+        DUO_LANES.forEach(function (l) {
+          if (!lane && ((pa.indexOf(l.pos[0]) >= 0 && pb.indexOf(l.pos[1]) >= 0)
+            || (pa.indexOf(l.pos[1]) >= 0 && pb.indexOf(l.pos[0]) >= 0))) lane = l.key;
+        });
+      }
+      if (!lane) return;
+      out.pairs.push({ lane: lane, aId: a.id, bId: b.id, aName: a.name, bName: b.name,
+        win: duoNum(r.winRate != null ? r.winRate : (r.win_rate != null ? r.win_rate : r.win)),
+        pick: duoNum(r.pickRate != null ? r.pickRate : (r.pick_rate != null ? r.pick_rate : r.pick)),
+        games: duoNum(r.games != null ? r.games : (r.sample != null ? r.sample : r.n)),
+        score: duoNum(r.synergy != null ? r.synergy : (r.score != null ? r.score : r.delta)),
+        tier: r.tier || null, note: r.note || r.reason || r.tip || '' });
+    });
+    out.pairs.sort(function (x, y) {
+      return (y.score == null ? -1e9 : y.score) - (x.score == null ? -1e9 : x.score)
+        || (y.win == null ? -1 : y.win) - (x.win == null ? -1 : x.win)
+        || (y.games || 0) - (x.games || 0);
+    });
+    if (out.pairs.length) out.status = 'ready';
+    return out;
+  }
+  function duoPartners(pairs, lane, pickId, limit) {
+    return (pairs || []).filter(function (p) {
+      return (!lane || p.lane === lane) && (p.aId === pickId || p.bId === pickId);
+    }).slice(0, limit || 5);
+  }
+  function duoTopFor(pairs, champId, limit) {
+    return (pairs || []).filter(function (p) { return p.aId === champId || p.bId === champId; })
+      .slice(0, limit || 3);
+  }
+  function duoMetricText(p) {
+    var bits = [];
+    if (p.score != null) bits.push('시너지 ' + p.score);
+    if (p.win != null) bits.push('승률 ' + p.win + '%');
+    if (p.pick != null) bits.push('픽률 ' + p.pick + '%');
+    if (p.games != null) bits.push('표본 ' + p.games);
+    if (p.tier) bits.push(p.tier + ' 티어');
+    return bits.join(' · ');
+  }
+  function duoSummary3(p, meta, url) {
+    var m = duoMetricText(p);
+    return ['[NEXA 듀오 시너지] ' + p.aName + ' + ' + p.bName + ' · ' + duoLaneLabel(p.lane),
+      m || '수치 확인 중 (unverified) — 확인되지 않은 승률·시너지는 표시하지 않습니다',
+      url || (typeof location !== 'undefined' ? location.href : '')].join('\n');
+  }
+  function duoQueryHit(p, q) {
+    var tokens = String(q || '').split(/[\s+·,\/]+/).filter(Boolean);
+    if (!tokens.length) return true;
+    var names = [p.aName, p.bName, p.aId, p.bId];
+    return tokens.every(function (t) {
+      var tt = t.toLowerCase();
+      return names.some(function (n) {
+        return String(n).toLowerCase().replace(/\s/g, '').indexOf(tt) >= 0
+          || choseong(n).indexOf(tt) >= 0;
+      });
+    });
+  }
+  function loadDuo() {
+    if (duo.status === 'loading' || duo.status === 'ready' || duo.status === 'unverified') return;
+    duo.status = 'loading';
+    function done(raw) {
+      var n = normalizeDuo(raw, state.champs);
+      duo.status = n.status; duo.pairs = n.pairs;
+      duo.meta = { patch: n.patch, checkedAt: n.checkedAt, source: n.source };
+      renderDuo();
+      if (state.detailId) render();
+    }
+    if (window.__NEXA_LOL_DUO__) { done(window.__NEXA_LOL_DUO__); return; }
+    if (typeof fetch !== 'function') { done(null); return; }
+    fetch('../data/lol/duo-synergy.json', { credentials: 'same-origin' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(done).catch(function () { done(null); });
+  }
+  function syncDuoHash() {
+    var parts = ['#tab-duo'];
+    if (duo.lane !== 'bottom') parts.push('lane=' + duo.lane);
+    if (duo.pick) parts.push('pick=' + encodeURIComponent(duo.pick));
+    if (duo.q) parts.push('q=' + encodeURIComponent(duo.q));
+    window.__NEXA_DUO_HASH__ = parts.join('/');
+    try { history.replaceState(null, '', window.__NEXA_DUO_HASH__); } catch (e) {}
+  }
+  function applyDuoHash(raw) {
+    if (String(raw || '').indexOf('tab-duo') !== 0) return false;
+    String(raw).split('/').slice(1).forEach(function (seg) {
+      var kv = seg.split('='), k = kv[0], v = kv.slice(1).join('=');
+      try { v = decodeURIComponent(v); } catch (e) {}
+      if (k === 'lane' && DUO_LANES.some(function (l) { return l.key === v; })) duo.lane = v;
+      else if (k === 'pick' && champById(v)) duo.pick = v;
+      else if (k === 'q') duo.q = v;
+    });
+    return true;
+  }
+  function duoChampCell(id, name) {
+    return '<span class="lsx-duo-champ"><img src="' + champIcon(id) + '" alt="" width="30" height="30" loading="lazy"><b>' + esc(name) + '</b></span>';
+  }
+  function renderDuo() {
+    var root = document.getElementById('lsx-duo-root');
+    if (!root) return;
+    var ready = duo.status === 'ready' && duo.pairs.length;
+    var lanePairs = duo.pairs.filter(function (p) { return p.lane === duo.lane && duoQueryHit(p, duo.q); });
+    var pickChamp = duo.pick ? champById(duo.pick) : null;
+    var partners = pickChamp ? duoPartners(duo.pairs, duo.lane, duo.pick, 5) : [];
+    var sug = duo.pickQ ? matchChamps(duo.pickQ) : [];
+    var h = '<div class="lsx-head"><h2>듀오 시너지 탐색기</h2>'
+      + (ready
+        ? '<span class="lsx-badge lsx-badge-ready">데이터 확인됨'
+          + (duo.meta.patch ? ' · 패치 ' + esc(duo.meta.patch) : '')
+          + (duo.meta.checkedAt ? ' · ' + esc(duo.meta.checkedAt) + ' 확인' : '') + '</span>'
+        : '<span class="lsx-badge lsx-badge-unverified">unverified · 확인 중</span>')
+      + '</div>'
+      + '<p class="lsx-note">바텀(원딜+서폿) · 정글+미드 · 탑+정글 조합 랭킹입니다. '
+      + (ready ? '수치는 듀오 데이터 원본 값만 표시합니다.'
+               : '듀오 시너지 데이터를 확인 중이라 승률·시너지 수치를 표시하지 않습니다. 데이터가 들어오면 이 화면에 바로 반영됩니다.')
+      + ' 검색은 <kbd>/</kbd> 단축키로 바로 열 수 있어요.</p>'
+      + '<div class="lsx-duo-subtabs" role="group" aria-label="듀오 조합 종류">'
+      + DUO_LANES.map(function (l) {
+          var n = duo.pairs.filter(function (p) { return p.lane === l.key; }).length;
+          return '<button type="button" data-lsx-duo-lane="' + l.key + '" aria-pressed="' + (duo.lane === l.key) + '">'
+            + l.label + '<small>' + l.sub + (ready ? ' · ' + n + '조합' : '') + '</small></button>';
+        }).join('') + '</div>'
+      + '<div class="lsx-tools"><label class="lsx-search lsx-duo-search"><span aria-hidden="true">⌕</span>'
+      + '<input id="lsx-duo-q" type="search" placeholder="조합 검색 — 애쉬 룰루, ㅇㅅ ㄹㄹ" value="' + esc(duo.q)
+      + '" aria-label="듀오 조합 검색 (초성 가능)" autocomplete="off"></label>'
+      + '<span class="lsx-count" role="status" aria-live="polite">'
+      + (ready ? lanePairs.length + '조합' : '확인 중') + '</span></div>'
+      /* 내 챔프 피커 → 파트너 TOP5 */
+      + '<section class="lsx-duo-picker" aria-label="내 챔피언 기준 파트너 찾기"><h3>내 챔피언으로 파트너 찾기</h3>'
+      + '<div class="lsx-search-wrap"><label class="lsx-search"><span aria-hidden="true">⌕</span>'
+      + '<input id="lsx-duo-pick-q" type="search" placeholder="내 챔피언 검색 (초성 가능)" value="' + esc(duo.pickQ)
+      + '" aria-label="내 챔피언 검색" autocomplete="off"></label>'
+      + (sug.length ? '<div class="lsx-suggest" role="listbox">' + sug.map(function (c) {
+          return '<button type="button" role="option" data-lsx-duo-pick="' + esc(c.id) + '">'
+            + '<img src="' + champIcon(c.id) + '" alt="" width="28" height="28" loading="lazy"><b>' + esc(c.name) + '</b>'
+            + '<small>' + esc((mainPos(c) || {}).label || '') + '</small></button>';
+        }).join('') + '</div>' : '') + '</div>';
+    if (pickChamp) {
+      h += '<p class="lsx-duo-picked">' + duoChampCell(pickChamp.id, pickChamp.name)
+        + '<span>' + esc(duoLaneLabel(duo.lane)) + ' 파트너 TOP5</span>'
+        + '<button type="button" class="lsx-chip is-sm" data-lsx-duo-clear>선택 지우기</button></p>';
+      if (partners.length) {
+        h += '<ol class="lsx-duo-top5">' + partners.map(function (p) {
+          var otherId = p.aId === duo.pick ? p.bId : p.aId;
+          var otherName = p.aId === duo.pick ? p.bName : p.aName;
+          return '<li>' + duoChampCell(otherId, otherName)
+            + (duoMetricText(p) ? '<small>' + esc(duoMetricText(p)) + '</small>' : '') + '</li>';
+        }).join('') + '</ol>';
+      } else {
+        h += '<p class="lsx-empty lsx-duo-empty">확인 중 — ' + esc(pickChamp.name)
+          + '의 ' + esc(duoLaneLabel(duo.lane)) + ' 파트너 데이터가 아직 없습니다. 수치를 지어내지 않고 비워 둡니다.</p>';
+      }
+    } else {
+      h += '<p class="lsx-note">내 챔피언을 고르면 이 조합 종류에서 찰떡 파트너 TOP5를 보여줍니다.</p>';
+    }
+    h += '</section>';
+    /* 고밀도 랭킹 테이블 + 행 아코디언 */
+    if (lanePairs.length) {
+      var has = function (k) { return lanePairs.some(function (p) { return p[k] != null; }); };
+      h += '<div class="lsx-wrap"><table class="lsx-table lsx-duo-table"><thead><tr><th>#</th><th>조합</th>'
+        + (has('score') ? '<th>시너지</th>' : '') + (has('win') ? '<th>승률</th>' : '')
+        + (has('pick') ? '<th>픽률</th>' : '') + (has('games') ? '<th>표본</th>' : '')
+        + '<th aria-label="자세히"></th></tr></thead><tbody>';
+      lanePairs.forEach(function (p, i) {
+        var open = duo.open === i;
+        h += '<tr data-lsx-duo-row="' + i + '"><td>' + (i + 1) + '</td>'
+          + '<td><span class="lsx-duo-pair">' + duoChampCell(p.aId, p.aName)
+          + '<span class="lsx-duo-plus" aria-hidden="true">+</span>' + duoChampCell(p.bId, p.bName) + '</span></td>'
+          + (has('score') ? '<td>' + (p.score == null ? '—' : p.score) + '</td>' : '')
+          + (has('win') ? '<td>' + (p.win == null ? '—' : p.win + '%') + '</td>' : '')
+          + (has('pick') ? '<td>' + (p.pick == null ? '—' : p.pick + '%') + '</td>' : '')
+          + (has('games') ? '<td>' + (p.games == null ? '—' : p.games) + '</td>' : '')
+          + '<td><button type="button" class="lsx-duo-expand" data-lsx-duo-expand="' + i
+          + '" aria-expanded="' + open + '" aria-label="' + esc(p.aName + ' ' + p.bName) + ' 조합 자세히">'
+          + (open ? '접기' : '자세히') + '</button></td></tr>';
+        if (open) {
+          h += '<tr class="lsx-duo-detail"><td colspan="7"><p>'
+            + esc(p.note || '조합 설명은 확인 중입니다.')
+            + (duoMetricText(p) ? ' <span class="lsx-note">' + esc(duoMetricText(p)) + '</span>' : '')
+            + '</p><div class="lsx-duo-actions">'
+            + '<button type="button" class="lsx-chip is-sm" data-lsx-duo-copy="' + i + '">3줄 요약 복사</button>'
+            + '<button type="button" class="lsx-chip is-sm" data-lsx-duo-detail="' + esc(p.aId) + '">' + esc(p.aName) + ' 상세</button>'
+            + '<button type="button" class="lsx-chip is-sm" data-lsx-duo-detail="' + esc(p.bId) + '">' + esc(p.bName) + ' 상세</button>'
+            + '</div></td></tr>';
+        }
+      });
+      h += '</tbody></table></div>';
+    } else {
+      h += '<p class="lsx-empty lsx-duo-empty">확인 중 — ' + esc(duoLaneLabel(duo.lane))
+        + ' 조합 랭킹 데이터가 아직 없습니다. 확인되지 않은 순위를 만들지 않습니다.</p>';
+    }
+    root.innerHTML = h;
+    bindDuo(root, lanePairs);
+  }
+  function bindDuo(root, lanePairs) {
+    root.querySelectorAll('[data-lsx-duo-lane]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        duo.lane = b.getAttribute('data-lsx-duo-lane'); duo.open = null;
+        syncDuoHash(); renderDuo();
+      });
+    });
+    var q = root.querySelector('#lsx-duo-q');
+    if (q) q.addEventListener('input', function () {
+      duo.q = q.value; duo.open = null;
+      var pos = q.selectionStart; syncDuoHash(); renderDuo();
+      var nq = document.getElementById('lsx-duo-q');
+      if (nq) { nq.focus(); try { nq.setSelectionRange(pos, pos); } catch (e) {} }
+    });
+    var pq = root.querySelector('#lsx-duo-pick-q');
+    if (pq) pq.addEventListener('input', function () {
+      duo.pickQ = pq.value;
+      var pos = pq.selectionStart; renderDuo();
+      var nq = document.getElementById('lsx-duo-pick-q');
+      if (nq) { nq.focus(); try { nq.setSelectionRange(pos, pos); } catch (e) {} }
+    });
+    root.querySelectorAll('[data-lsx-duo-pick]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        duo.pick = b.getAttribute('data-lsx-duo-pick'); duo.pickQ = '';
+        syncDuoHash(); renderDuo();
+      });
+    });
+    var clear = root.querySelector('[data-lsx-duo-clear]');
+    if (clear) clear.addEventListener('click', function () {
+      duo.pick = null; syncDuoHash(); renderDuo();
+    });
+    root.querySelectorAll('[data-lsx-duo-expand]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var i = parseInt(b.getAttribute('data-lsx-duo-expand'), 10);
+        duo.open = duo.open === i ? null : i;
+        renderDuo();
+        var nb = document.querySelector('[data-lsx-duo-expand="' + i + '"]');
+        if (nb) nb.focus();
+      });
+    });
+    root.querySelectorAll('[data-lsx-duo-copy]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var p = lanePairs[parseInt(b.getAttribute('data-lsx-duo-copy'), 10)];
+        if (!p) return;
+        var text = duoSummary3(p, duo.meta, location.href.split('#')[0] + (window.__NEXA_DUO_HASH__ || '#tab-duo'));
+        if (window.NEXA161B && window.NEXA161B.copy3) window.NEXA161B.copy3(text, '듀오 3줄 요약을 복사했어요');
+        else if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text);
+      });
+    });
+    root.querySelectorAll('[data-lsx-duo-detail]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (window.setTab) window.setTab('solo');
+        openDetail(b.getAttribute('data-lsx-duo-detail'));
+      });
+    });
+  }
+  function duoDetailHtml(c) {
+    if (duo.status === 'idle') loadDuo();
+    var top = duoTopFor(duo.pairs, c.id, 3);
+    var h = '<h3>찰떡 듀오 TOP3</h3>';
+    if (top.length) {
+      h += '<div class="lsx-foes">' + top.map(function (p) {
+        var otherId = p.aId === c.id ? p.bId : p.aId;
+        var otherName = p.aId === c.id ? p.bName : p.aName;
+        return '<button type="button" class="lsx-foe" data-lsx-duo-go="' + esc(p.lane) + ':' + esc(c.id) + '">'
+          + '<img src="' + champIcon(otherId) + '" alt="" width="30" height="30" loading="lazy"><b>' + esc(otherName) + '</b>'
+          + '<small>' + esc(duoLaneLabel(p.lane)) + (duoMetricText(p) ? ' · ' + esc(duoMetricText(p)) : '') + '</small></button>';
+      }).join('') + '</div>';
+    } else {
+      h += '<p class="lsx-note"><span class="lsx-badge lsx-badge-unverified">unverified · 확인 중</span> '
+        + esc(c.name) + ' 듀오 시너지 데이터가 아직 없어 파트너를 표시하지 않습니다.</p>';
+    }
+    return h;
+  }
+  if (typeof window !== 'undefined') {
+    window.NEXA162B = { normalizeDuo: normalizeDuo, duoSummary3: duoSummary3,
+      duoPartners: duoPartners, duoTopFor: duoTopFor, duoQueryHit: duoQueryHit, DUO_LANES: DUO_LANES };
+  }
   function bind(root) {
     root.querySelectorAll('[data-lsx-pos]').forEach(function (b) {
       b.addEventListener('click', function () { state.pos = b.getAttribute('data-lsx-pos'); state.detailId = null; syncHash(); render(); });
@@ -584,6 +912,29 @@
     root.querySelectorAll('[data-lsx-foe]').forEach(function (b) {
       b.addEventListener('click', function (e) { e.stopPropagation(); openDetail(b.getAttribute('data-lsx-foe')); });
     });
+    root.querySelectorAll('[data-lsx-duo-go]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var parts = b.getAttribute('data-lsx-duo-go').split(':');
+        duo.lane = parts[0]; duo.pick = parts[1]; duo.open = null;
+        syncDuoHash();
+        if (window.setTab) window.setTab('duo');
+        renderDuo();
+        var dv = document.getElementById('view-duo');
+        if (dv) dv.scrollIntoView({ block: 'start' });
+      });
+    });
+    var copy3Btn = root.querySelector('[data-lsx-copy3]');
+    if (copy3Btn) copy3Btn.addEventListener('click', function () {
+      var c = champById(state.detailId);
+      if (!c) return;
+      var meta = metaOf(c), mp = mainPos(c);
+      var text = ['[NEXA 솔로 랭크] ' + c.name + ' · ' + meta.tier + ' 티어',
+        (mp ? mp.label + ' 플레이 비율 ' + pct(mp.rate) : '포지션 분류 없음')
+          + ' · 추천 핵심 룬 ' + runeOf(c).key + ' (편집 추천)',
+        location.href].join('\n');
+      if (window.NEXA161B && window.NEXA161B.copy3) window.NEXA161B.copy3(text, '3줄 요약을 복사했어요');
+      else if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text);
+    });
     root.querySelectorAll('[data-lsx-row]').forEach(function (row) {
       function open() { openDetail(row.getAttribute('data-lsx-row')); }
       row.addEventListener('click', open);
@@ -634,7 +985,32 @@
     if (!view || document.getElementById('lsx-root')) return;
     view.innerHTML = '<div class="card lsx-card"><div id="lsx-root"></div></div>';
     applyHash();
-    window.addEventListener('hashchange', function () { if (applyHash()) render(); });
+    var rawHash = String(location.hash || '').replace(/^#/, '');
+    if (applyDuoHash(rawHash)) { syncDuoHash(); loadDuo(); }
+    renderDuo();
+    window.addEventListener('hashchange', function () {
+      var h = String(location.hash || '').replace(/^#/, '');
+      if (applyDuoHash(h)) { loadDuo(); renderDuo(); return; }
+      if (applyHash()) render();
+    });
+    /* 162-B: '/' 단축키 — 입력 중이 아닐 때 현재 모드 검색으로 포커스 */
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return;
+      var t = e.target;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+      var duoView = document.getElementById('view-duo');
+      var soloView = document.getElementById('view-solo');
+      var target = (duoView && !duoView.hidden) ? document.getElementById('lsx-duo-q')
+        : (soloView && !soloView.hidden) ? document.getElementById('lsx-q')
+        : document.getElementById('champ-q');
+      if (target) { e.preventDefault(); target.focus(); if (target.select) target.select(); }
+    });
+    /* 듀오 탭을 처음 열 때 데이터 로드(404면 unverified 빈 상태) */
+    var duoTab = document.getElementById('tab-duo');
+    if (duoTab) duoTab.addEventListener('click', loadDuo);
+    document.querySelectorAll('[data-lsx-mode="duo"]').forEach(function (b) {
+      b.addEventListener('click', loadDuo);
+    });
     load();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

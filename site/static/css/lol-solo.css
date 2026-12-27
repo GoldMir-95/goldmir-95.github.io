@@ -152,3 +152,35 @@
 .lsx-skill img{border-radius:10px}
 .lsx-skill small{color:var(--text-3,#6b7280);font-size:11.5px;line-height:1.3}
 @media (max-width:760px){.lsx-hero-img{height:120px}.lsx-hero-main h2{font-size:20px}.lsx-detail-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* 162-B 상단 3모드 세그먼트 · 듀오 시너지 탐색기 */
+.lsx-modes-wrap{padding-top:10px}
+.lsx-modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border:1px solid var(--border,#e5e7eb);border-radius:14px;background:var(--surface-2,#f9fafb)}
+.lsx-modes button{min-height:44px;border:0;border-radius:10px;background:none;color:var(--text-2,#4b5563);font-weight:800;font-size:14px;cursor:pointer}
+.lsx-modes button[aria-pressed="true"]{background:var(--surface,#fff);color:var(--teal,#0f766e);box-shadow:0 1px 6px rgba(15,23,42,.12)}
+.lsx-badge-unverified{background:#e5e7eb;color:#4b5563}
+.lsx-badge-ready{background:var(--teal-soft,#e6f4f1);color:var(--teal,#0f766e)}
+.lsx-duo-subtabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:14px 0 10px}
+.lsx-duo-subtabs button{min-height:44px;padding:6px 4px;border:1px solid var(--border,#e5e7eb);border-radius:12px;background:var(--surface,#fff);color:inherit;font-weight:800;font-size:13.5px;cursor:pointer}
+.lsx-duo-subtabs button small{display:block;font-size:11.5px;font-weight:700;color:var(--text-3,#6b7280)}
+.lsx-duo-subtabs button[aria-pressed="true"]{border-color:var(--teal,#0f766e);background:var(--teal-soft,#e6f4f1);color:var(--teal,#0f766e)}
+.lsx-duo-search{flex:1 1 260px}
+.lsx-duo-picker{border:1px solid var(--border,#e5e7eb);border-radius:16px;padding:14px 16px;margin:0 0 12px;background:var(--surface,#fff)}
+.lsx-duo-picker h3{margin:0 0 10px;font-size:15px}
+.lsx-duo-picked{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:12px 0 8px;font-size:13px}
+.lsx-duo-champ{display:inline-flex;align-items:center;gap:7px;min-width:0}
+.lsx-duo-champ img{border-radius:8px}
+.lsx-duo-top5{display:grid;gap:6px;margin:0;padding:0;list-style:none;counter-reset:duo}
+.lsx-duo-top5 li{display:flex;flex-wrap:wrap;align-items:center;gap:10px;min-height:44px;padding:5px 10px;border:1px solid var(--border,#e5e7eb);border-radius:12px;font-size:13.5px}
+.lsx-duo-top5 li::before{counter-increment:duo;content:counter(duo);font-weight:900;color:var(--teal,#0f766e)}
+.lsx-duo-top5 small{color:var(--text-3,#6b7280)}
+.lsx-duo-table{min-width:560px}
+.lsx-duo-table td{padding:5px 10px}
+.lsx-duo-pair{display:inline-flex;align-items:center;gap:8px}
+.lsx-duo-plus{font-weight:900;color:var(--text-3,#9ca3af)}
+.lsx-duo-expand{min-height:44px;padding:4px 12px;border:1px solid var(--border,#e5e7eb);border-radius:999px;background:var(--surface,#fff);color:inherit;font-weight:700;font-size:12.5px;cursor:pointer}
+.lsx-duo-detail td{white-space:normal;background:var(--surface-2,#f9fafb);padding:12px 14px}
+.lsx-duo-detail p{margin:0 0 10px;line-height:1.6;font-size:13.5px}
+.lsx-duo-actions{display:flex;flex-wrap:wrap;gap:6px}
+.lsx-duo-empty{border:1px dashed var(--border,#e5e7eb);border-radius:12px}
+@media (max-width:760px){.lsx-duo-table{min-width:520px}.lsx-modes button{font-size:13px}}
