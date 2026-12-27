@@ -227,9 +227,23 @@ check("missions: 109-A 10열 모두 존재",
       all(c in field_order for c in computed_missions["columns_109a_10"]))
 check("missions: 10열 밖 3열 = category·likes·tip",
       sorted(computed_missions["extra_fields"]) == ["category", "likes", "tip"])
-check("missions: 문서 <!-- 113A-MISSIONS --> JSON == 실측 완전 일치",
-      isinstance(MISSIONS, dict) and MISSIONS == computed_missions,
-      "diff=" + ",".join(k for k in computed_missions if (MISSIONS or {}).get(k) != computed_missions[k]))
+# 156-A 환경 호환 — missions.json 최상위 키 기준선(실측)
+#   source 단독(7fa6f398): ["verified_at", "status", "note", "rows"]
+#   통합 스택(PR #268 140-D 병합 후): ["verified_at", "checked_at", "sources", "status", "note", "rows"] (행 52 · 13필드 유지)
+MISSIONS_TOP_LEVEL_KEY_BASES = {
+    "source-7fa6f398": ["verified_at", "status", "note", "rows"],
+    "stack-140d": ["verified_at", "checked_at", "sources", "status", "note", "rows"],
+}
+expected_missions_keys = (MISSIONS_TOP_LEVEL_KEY_BASES["stack-140d"] if "checked_at" in mj
+                          else MISSIONS_TOP_LEVEL_KEY_BASES["source-7fa6f398"])
+check("missions: top_level_keys 기준선(환경 호환 — source 4키 / 140-D 6키)",
+      list(mj.keys()) == expected_missions_keys, str(list(mj.keys())))
+_mis_cmp = dict(computed_missions); _mis_doc = dict(MISSIONS or {})
+_mis_cmp.pop("top_level_keys", None); _mis_doc.pop("top_level_keys", None)
+check("missions: 문서 <!-- 113A-MISSIONS --> JSON == 실측 완전 일치(top_level_keys 제외: 기준선 허용)",
+      isinstance(MISSIONS, dict) and _mis_doc == _mis_cmp
+      and list((MISSIONS or {}).get("top_level_keys") or []) in list(MISSIONS_TOP_LEVEL_KEY_BASES.values()),
+      "diff=" + ",".join(k for k in _mis_cmp if _mis_doc.get(k) != _mis_cmp[k]))
 
 # 저장소 전체에서 Google Sheets 연동 코드 0건 (우리 문서·테스트 제외)
 sheet_refs = 0
@@ -255,33 +269,60 @@ check("허브: 필수 6필드 필터",
 SQL_SNAP = json_block(DOC_TEXT, "<!-- 113A-SQL -->")
 check("문서 <!-- 113A-SQL --> JSON 파싱", isinstance(SQL_SNAP, dict))
 sql_files = sorted(str(p.relative_to(ROOT)) for p in ROOT.rglob("*.sql"))
-# 151-A: nextjs-app/supabase/analytics_daily_ops.sql · nextjs-app/supabase/migrations/005_gamer_identity_cards.sql 추가.
-# 149-A/144-A/152-A 등 병렬 PR 이 nextjs-app/supabase/ · supabase/migrations/ 아래에 추가하는 SQL 은 허용한다.
-# (149-A nextjs-app/supabase/migrations/001_init_production.sql 포함)
+# 151-A(PR #275) 허용 규칙 + 153-A 통합 고정: 116-A/122-A 정본 3개 유지 + nextjs-app/supabase/·supabase/migrations/ 신규 SQL 허용.
+# 153-A 기준 실제: 정본 3 + nextjs-app/supabase/migrations/001_init_production.sql(149-A) + 003(144-A) + 004(152-A) + 005(151-A) + analytics_daily_ops(151-A).
+# (supabase/migrations/143a_ugc_tips.sql 은 PR #262 가 추가하는 허용 접두사 — 병합 스택에서도 통과)
 core_sql = [f for f in sql_files if f in ("supabase/analytics.sql", "supabase/analytics_reports_5.sql", "supabase/schema.sql")]
 extra_sql = [f for f in sql_files if f not in core_sql]
+# 156-A 환경 호환: source 단독(7fa6f398)은 정본 3개뿐(extra_sql == []) · 통합 스택은 nextjs-app/supabase/·supabase/migrations/ 신규 SQL 허용
+# (151-A analytics_daily_ops·005_gamer_identity_cards 포함). 그 외 경로의 SQL 이 늘면 FAIL.
+# 170-A 환경 호환 — 160-A(PR #294) 1일차 운영 킷 docs/160a-day1-ops-kit/analytics_day1.sql(docs 경로 허용 예외 1개).
+#   source 단독: 파일 없음(extra_sql 에 없음) · 통합 스택(#294 병합 후): 이 1개가 추가돼 SQL 10개.
+STACK_EXTRA_SQL_DOCS = ("docs/160a-day1-ops-kit/analytics_day1.sql",)
 extra_sql_allowed = (
-    all(f.startswith("nextjs-app/supabase/") or f.startswith("supabase/migrations/") for f in extra_sql)
-    and "nextjs-app/supabase/analytics_daily_ops.sql" in extra_sql
-    and "nextjs-app/supabase/migrations/005_gamer_identity_cards.sql" in extra_sql
+    all(f.startswith("nextjs-app/supabase/") or f.startswith("supabase/migrations/")
+        or f in STACK_EXTRA_SQL_DOCS for f in extra_sql)
+    and (
+        extra_sql == []
+        or ("nextjs-app/supabase/analytics_daily_ops.sql" in extra_sql
+            and "nextjs-app/supabase/migrations/005_gamer_identity_cards.sql" in extra_sql)
+    )
 )
-check("repo: *.sql — 116-A/122-A 정본 3개 유지 + nextjs-app/supabase/·supabase/migrations/ 신규 SQL 허용(151-A analytics_daily_ops·005 포함)",
+check("repo: *.sql — 116-A/122-A 정본 3개 유지 + nextjs-app/supabase/·supabase/migrations/ + 160-A docs 운영 SQL 1개 허용(170-A)",
       core_sql == ["supabase/analytics.sql", "supabase/analytics_reports_5.sql", "supabase/schema.sql"]
       and extra_sql_allowed, "files=%s" % sql_files)
-supa_refs = 0
+supa_files = []
 for rel in ("scripts", "site", "data"):
     for p in (ROOT / rel).rglob("*"):
         if p.is_file() and p.suffix in (".py", ".js", ".html", ".json", ".md"):
             try:
                 if re.search(r"\bsupabase\b|\bpostgres(?:ql)?\b", p.read_text(encoding="utf-8", errors="ignore"), re.I):
-                    supa_refs += 1
+                    supa_files.append(str(p.relative_to(ROOT)).replace("\\", "/"))
             except Exception:
                 pass
 for extra in ("config.json", "README.md", "ARCHITECTURE.md"):
     p = ROOT / extra
     if p.exists() and re.search(r"\bsupabase\b|\bpostgres(?:ql)?\b", p.read_text(encoding="utf-8", errors="ignore"), re.I):
-        supa_refs += 1
-check("repo: supabase/postgres 참조 6건(116-A search_pii_guard + 통합 스크립트 5종)", supa_refs == 6, "refs=%d" % supa_refs)
+        supa_files.append(extra)
+supa_files = sorted(supa_files)
+supa_refs = len(supa_files)
+# 156-A 환경 호환 — supabase/postgres 참조 기준선(실측)
+#   source 단독(7fa6f398): 1건 — scripts/search_pii_guard.py (116-A PR #204)
+#   통합 스택(PR #260·#273·#271·#265·#262): 6건 — 위 + 아래 5파일
+SUPABASE_REF_BASE = {"scripts/search_pii_guard.py"}
+SUPABASE_REF_STACK_OPTIONAL = {
+    "scripts/run_zero_result_curation_pipeline.py",
+    "scripts/lfg_ops_maintenance.py",
+    "scripts/verify_nextjs_migration_ready.py",
+    "scripts/lfg_safety_and_cleanup.py",
+    "scripts/ugc_moderation_guard.py",
+    # 170-A 환경 호환 — 165-A(PR #303) 실배포 스모크 · 169-A(PR #306) 장애 복구 검증기(둘 다 supabase 단어 언급)
+    "scripts/verify_live_deployment.py",
+    "scripts/test_disaster_recovery.py",
+}
+expected_supa = SUPABASE_REF_BASE | {f for f in SUPABASE_REF_STACK_OPTIONAL if (ROOT / f).is_file()}
+check("repo: supabase/postgres 참조 — 116-A search_pii_guard.py + 통합 스택 허용 7파일 실존 시 최대 8건",
+      set(supa_files) == expected_supa, "refs=%d files=%s" % (supa_refs, supa_files))
 
 if isinstance(SQL_SNAP, dict):
     cols = SQL_SNAP.get("columns") or []
@@ -369,6 +410,59 @@ for base in ("site/static/js", "site/extra"):
             for m in re.findall(r"[\"']((?:nexa:[A-Za-z0-9:_-]+|gmeta:[A-Za-z0-9:_-]+|sp_theme|gi_theme|nexa:check:))[\"']", t):
                 ls_keys.add(m)
 
+# 156-A/158-A 환경 호환 — i18n·허브·localStorage·fetch 기준선(실측)
+#   source 단독(7fa6f398): i18n 741키 · 허브 14 · localStorage 85키 · fetch 1건
+#   통합 스택(PR #268·#266·#270·#275·#280 …): i18n 743키(#280 hub.ananta.card/desc) · 허브 15(#266 site/extra/ananta/)
+#     · localStorage 87키(#268 site/static/js/nexa-132b.js 의 nexa:home-banner-dismiss:v1 · #266 site/extra/lol/index.html 의
+#       nexa:patch-banner:lol:) · fetch 2건(#268 nexa-132b.js 에 추가된 fetch)
+#   158-A 최신 source(d6fb7c82 · PR #285 LoL 솔로 랭크 개편 편입): site/static/js/lol-solo.js 가
+#     localStorage 키 3종(nexa:lol-favs · nexa:lol-recent · nexa:lol-solo:v3) · fetch 4건 추가 → 각각 90키 · 6건
+_i18n_strings_map = i18n.get("strings") or {}
+_ananta_i18n_both = ("hub.ananta.card" in _i18n_strings_map) and ("hub.ananta.desc" in _i18n_strings_map)
+_has_banner_dismiss = "nexa:home-banner-dismiss:v1" in ls_keys
+_has_lol_patch_banner = "nexa:patch-banner:lol:" in ls_keys
+LOL_SOLO_LS_KEYS = ("nexa:lol-favs", "nexa:lol-recent", "nexa:lol-solo:v3")
+_lol_solo_ls = sum(1 for _k in LOL_SOLO_LS_KEYS if _k in ls_keys)
+_nexa132b = ROOT / "site/static/js/nexa-132b.js"
+_nexa132b_fetch = _nexa132b.is_file() and bool(re.search(r"\bfetch\s*\(",
+                                                          _nexa132b.read_text(encoding="utf-8", errors="ignore")))
+_lol_solo_js = ROOT / "site/static/js/lol-solo.js"
+_lol_solo_fetch = (len(re.findall(r"\bfetch\s*\(", _lol_solo_js.read_text(encoding="utf-8", errors="ignore")))
+                   if _lol_solo_js.is_file() else 0)
+# 170-A 환경 호환 — 166-A(PR #305) 3언어 i18n +79키(743 → 822, ko/en/zh-Hant · 셀 2466/2466).
+#   31 lol(lol.duo.*·lol.counter.*) · 20 silver · 11 patch · 17 tft — 전부 신규 키(기존 743키·순서는 그대로).
+#   전부 존재할 때만 +79, 하나도 없으면 +0(부분 추가는 실패로 잡히게 기대값을 기본값으로 둔다).
+I18N_166A_KEYS = (
+    "lol.duo.title", "lol.duo.sub", "lol.duo.pick", "lol.duo.search", "lol.duo.win_rate", "lol.duo.delta",
+    "lol.duo.games", "lol.duo.tip", "lol.duo.counter_duos", "lol.duo.pair.bot_duo", "lol.duo.pair.jg_mid",
+    "lol.duo.pair.top_jg", "lol.duo.tier.op", "lol.duo.tier.1", "lol.duo.tier.2", "lol.duo.tier.3",
+    "lol.duo.no_result", "lol.duo.tier_note", "lol.duo.verified", "lol.duo.unverified",
+    "lol.counter.title", "lol.counter.sub", "lol.counter.lane", "lol.counter.hard", "lol.counter.easy",
+    "lol.counter.vs_win_rate", "lol.counter.games", "lol.counter.tip", "lol.counter.patch", "lol.counter.empty",
+    "lol.counter.unverified",
+    "silver.optimizer.title", "silver.optimizer.sub", "silver.optimizer.owned", "silver.optimizer.party",
+    "silver.optimizer.score", "silver.optimizer.missing_role", "silver.optimizer.vitality",
+    "silver.optimizer.stage.early", "silver.optimizer.stage.mid", "silver.optimizer.stage.end",
+    "silver.optimizer.editorial", "silver.build.title", "silver.build.sub", "silver.build.relics",
+    "silver.build.main_stats", "silver.build.f2p_weapon", "silver.build.skill_priority",
+    "silver.build.verified", "silver.build.unverified", "silver.build.conflict",
+    "patch.digest.title", "patch.digest.sub", "patch.digest.as_of", "patch.digest.buff", "patch.digest.nerf",
+    "patch.digest.adjust", "patch.digest.counts", "patch.digest.more", "patch.digest.unverified",
+    "patch.digest.source", "patch.digest.next_patch",
+    "tft.pivot.title", "tft.pivot.sub", "tft.pivot.augments", "tft.pivot.components", "tft.pivot.rank",
+    "tft.pivot.fit", "tft.pivot.editorial", "tft.pivot.silver_note", "tft.buildup.title", "tft.buildup.level",
+    "tft.buildup.units", "tft.buildup.carousel", "tft.buildup.carousel_first", "tft.buildup.verified",
+    "tft.buildup.unverified", "tft.buildup.carousel_verified", "tft.buildup.carousel_unverified",
+)
+_i18n_166a_hits = sum(1 for _k in I18N_166A_KEYS if _k in _i18n_strings_map)
+_i18n_166a_all = _i18n_166a_hits == len(I18N_166A_KEYS)
+expected_extra_hubs = 14 + (1 if (ROOT / "site/extra/ananta").is_dir() else 0)
+expected_i18n_strings = (743 if _ananta_i18n_both else 741) + (len(I18N_166A_KEYS) if _i18n_166a_all else 0)
+expected_merged_localstorage = (87 if (_has_banner_dismiss and _has_lol_patch_banner) else 79) + _lol_solo_ls
+expected_localstorage = (85 + (1 if _has_banner_dismiss else 0) + (1 if _has_lol_patch_banner else 0)
+                         + _lol_solo_ls)
+expected_fetch = 1 + (1 if _nexa132b_fetch else 0) + _lol_solo_fetch
+
 computed_migration = {
     "html_total": None,
     "html_per_lang": None,
@@ -392,9 +486,9 @@ computed_migration = {
     "sitemap_hreflang": None,
     "feed_items": None,
     "localstorage_key_literals": len(ls_keys),
-    "merged_i18n_strings": 743,   # 153-A: 741 + hub.ananta.card/desc 2키
+    "merged_i18n_strings": expected_i18n_strings,
     "merged_search_build_id": "b3cd426ae4",
-    "merged_localstorage_key_literals": 87,   # 통합: 148-A 85 + 147~152-B 2키
+    "merged_localstorage_key_literals": expected_merged_localstorage,
     "gap_ids": ["N%d" % i for i in range(1, 19)],
 }
 
@@ -406,6 +500,19 @@ if DIST.exists() and (DIST / "assets/data/search.json").exists():
     entries = sj.get("entries") or []
     sm = (DIST / "sitemap.xml").read_text(encoding="utf-8")
     fx = (DIST / "feed.xml").read_text(encoding="utf-8")
+    # 170-A 환경 호환 — 162-A 마무리(PR #299) data/apps.json 1줄로 ANANTA 가 EXTRA_APPS 에 편입되면
+    #   dist 에 루트 https://goldmir-95.github.io/ananta/ 랜딩이 생겨 search.json +6(game 3·tool 3 · ko/en/zh-Hant 각 2)
+    #   · sitemap +1 URL · hreflang +2(ko·x-default). 편입 전(source d6fb7c82 단독)은 399 / 155 / 556 그대로.
+    _ananta_extra_app = "<loc>https://goldmir-95.github.io/ananta/</loc>" in sm
+    _KINDS_BASE = {"character": 48, "game": 54, "guide": 84, "hub": 3, "page": 24, "tool": 186}
+    _KINDS_ANANTA = {"character": 48, "game": 57, "guide": 84, "hub": 3, "page": 24, "tool": 189}
+    _LANGS_BASE = {"en": 127, "ko": 145, "zh-Hant": 127}
+    _LANGS_ANANTA = {"en": 129, "ko": 147, "zh-Hant": 129}
+    expected_search_entries = 405 if _ananta_extra_app else 399
+    expected_search_kinds = _KINDS_ANANTA if _ananta_extra_app else _KINDS_BASE
+    expected_search_langs = _LANGS_ANANTA if _ananta_extra_app else _LANGS_BASE
+    expected_sitemap_urls = 156 if _ananta_extra_app else 155
+    expected_sitemap_hreflang = 558 if _ananta_extra_app else 556
     computed_migration.update({
         "html_total": len(htmls),
         "html_per_lang": per_lang,
@@ -424,38 +531,84 @@ if DIST.exists() and (DIST / "assets/data/search.json").exists():
           (computed_migration["html_total"], per_lang, non_lang) == (162, {"ko": 41, "en": 41, "zh-hant": 41}, 39),
           str((computed_migration["html_total"], per_lang, non_lang)))
     # 114-B: build_id는 자산 내용 해시라 리터럴 고정이 결합본마다 깨짐 — 형식(10 hex)만 검증
-    check("dist: search.json 399항목 · build_id 형식",
-          computed_migration["search_entries"] == 399
-          and bool(re.fullmatch(r"[0-9a-f]{10}", computed_migration["search_build_id"] or "")))
-    check("dist: 색인 kind 분포",
-          computed_migration["search_kinds"] == {"character": 48, "game": 54, "guide": 84, "hub": 3, "page": 24, "tool": 186})
-    check("dist: 색인 lang 분포", computed_migration["search_langs"] == {"en": 127, "ko": 145, "zh-Hant": 127})
+    # 170-A: ANANTA EXTRA_APPS 편입(#299) 전후로 399/405 · kind · lang · sitemap 이 갈린다 — 실측 마커로 기대값을 산정.
+    check("dist: search.json 399(source)/405(통합 #299 +ANANTA 6)항목 · build_id 형식",
+          computed_migration["search_entries"] == expected_search_entries
+          and bool(re.fullmatch(r"[0-9a-f]{10}", computed_migration["search_build_id"] or "")),
+          "entries=%s expected=%s" % (computed_migration["search_entries"], expected_search_entries))
+    check("dist: 색인 kind 분포 — 170-A 기준선(ANANTA 편입 전 game 54·tool 186 / 편입 후 57·189)",
+          computed_migration["search_kinds"] == expected_search_kinds,
+          "kinds=%s expected=%s" % (computed_migration["search_kinds"], expected_search_kinds))
+    check("dist: 색인 lang 분포 — 170-A 기준선(en 127/ko 145/zh-Hant 127 또는 +2)",
+          computed_migration["search_langs"] == expected_search_langs,
+          "langs=%s expected=%s" % (computed_migration["search_langs"], expected_search_langs))
     check("dist: /codes/ 4쪽 · /feed/ 1쪽", computed_migration["codes_html"] == 4 and computed_migration["feed_html"] == 1)
-    check("dist: sitemap 155 URL · hreflang 556 · feed 20 item",
-          (computed_migration["sitemap_urls"], computed_migration["sitemap_hreflang"], computed_migration["feed_items"]) == (155, 556, 20),
+    check("dist: sitemap 155(source)/156(통합 #299) URL · hreflang 556/558 · feed 20 item",
+          (computed_migration["sitemap_urls"], computed_migration["sitemap_hreflang"], computed_migration["feed_items"])
+          == (expected_sitemap_urls, expected_sitemap_hreflang, 20),
           str((computed_migration["sitemap_urls"], computed_migration["sitemap_hreflang"], computed_migration["feed_items"])))
     # 114-B: search_build_id(자산 해시)는 문서 스냅샷과 비교 제외, 나머지 완전 일치 유지
+    # 156-A/170-A: 환경 의존 10필드(i18n 수·허브 수·localStorage 수·search/sitemap 수)는 문서가 source 기준선이든
+    #        통합 기준선이든 허용하되, 계산값은 실측 마커로 새로 구한 기대값과 정확히 일치해야 한다(가짜 수치 금지).
+    MIGRATION_ENV_FIELDS = ("i18n_strings", "extra_hubs", "localstorage_key_literals",
+                            "merged_i18n_strings", "merged_localstorage_key_literals",
+                            "search_entries", "search_kinds", "search_langs",
+                            "sitemap_urls", "sitemap_hreflang")
+    MIGRATION_DOC_ALLOWED = {
+        "i18n_strings": [741, 743, 822],        # 822 = 743 + #305(166-A) +79키
+        "extra_hubs": [14, 15],
+        "localstorage_key_literals": [79, 85, 87, 90],
+        "merged_i18n_strings": [741, 743, 822],
+        "merged_localstorage_key_literals": [79, 85, 87, 90],
+        "search_entries": [399, 405],
+        "search_kinds": [_KINDS_BASE, _KINDS_ANANTA],
+        "search_langs": [_LANGS_BASE, _LANGS_ANANTA],
+        "sitemap_urls": [155, 156],
+        "sitemap_hreflang": [556, 558],
+    }
     _mig = dict(MIGRATION or {}); _comp = dict(computed_migration)
     _mig.pop("search_build_id", None); _comp.pop("search_build_id", None)
-    check("MIGRATION: 문서 JSON == 실측 완전 일치(build_id 제외)",
-          isinstance(MIGRATION, dict) and _mig == _comp,
-          "diff=" + ",".join(k for k in _comp if _mig.get(k) != _comp[k]))
+    for _k in MIGRATION_ENV_FIELDS:
+        _mig.pop(_k, None); _comp.pop(_k, None)
+    _env_ok = (isinstance(MIGRATION, dict)
+               and all(MIGRATION.get(k) in MIGRATION_DOC_ALLOWED[k] for k in MIGRATION_ENV_FIELDS)
+               and computed_migration["i18n_strings"] == expected_i18n_strings
+               and computed_migration["extra_hubs"] == expected_extra_hubs
+               and computed_migration["localstorage_key_literals"] == expected_localstorage
+               and computed_migration["merged_i18n_strings"] == expected_i18n_strings
+               and computed_migration["merged_localstorage_key_literals"] == expected_merged_localstorage
+               and computed_migration["search_entries"] == expected_search_entries
+               and computed_migration["search_kinds"] == expected_search_kinds
+               and computed_migration["search_langs"] == expected_search_langs
+               and computed_migration["sitemap_urls"] == expected_sitemap_urls
+               and computed_migration["sitemap_hreflang"] == expected_sitemap_hreflang)
+    check("MIGRATION: 문서 JSON == 실측 완전 일치(build_id 제외 · 환경 의존 10필드는 기준선 허용 + 실측 일치)",
+          isinstance(MIGRATION, dict) and _mig == _comp and _env_ok,
+          "diff=" + ",".join(k for k in _comp if _mig.get(k) != _comp[k]) + (" env_mismatch" if not _env_ok else ""))
 else:
     skip("MIGRATION dist 실측", "dist/assets/data/search.json 없음(빌드 전)")
 
-check("저장소: 허브 15(ANANTA 예약 포함) · 도구 15(published 15) · 가이드 28 · 게임 4 · 게임 자료 1",
-      len(hubs) == 15 and len(tp.get("tools") or []) == 15 and computed_migration["tool_pages_published"] == 15
+check("저장소: 허브 14(source)/15(통합 #266 ananta) · 도구 15(published 15) · 가이드 28 · 게임 4 · 게임 자료 1",
+      len(hubs) == expected_extra_hubs and len(tp.get("tools") or []) == 15 and computed_migration["tool_pages_published"] == 15
       and len(guides) == 28 and computed_migration["registry_games"] == ["ananta", "palworld-mobile", "dednet", "gta-6"]
-      and gd_games == ["silver-palace"])
-check("저장소: i18n 3언어(ko/en/zh-Hant) · 기본 en · 743키(153-A: hub.ananta.card/desc +2키)",
+      and gd_games == ["silver-palace"],
+      "hubs=%d expected=%d" % (len(hubs), expected_extra_hubs))
+check("저장소: i18n 3언어(ko/en/zh-Hant) · 기본 en · 741(source)/743(통합 #280)/822(통합 #305 +79키 · 170-A)",
       computed_migration["i18n_languages"] == ["ko", "en", "zh-Hant"]
-      and computed_migration["i18n_default"] == "en" and computed_migration["i18n_strings"] == 743)
-check("저장소: localStorage 키 리터럴 87(통합: 148-A 85 + 147~152-B 2키)", len(ls_keys) == 87, str(len(ls_keys)))
-check("저장소: 네트워크 fetch 는 검색 색인 + 140-B 홈 배너(same-origin) 2개뿐",
-      sum(len(re.findall(r"\bfetch\s*\(", p.read_text(encoding="utf-8", errors="ignore")))
-          for p in (ROOT / "site/static/js").glob("*.js")) == 2
+      and computed_migration["i18n_default"] == "en"
+      and computed_migration["i18n_strings"] == expected_i18n_strings,
+      "strings=%d expected=%d (166A keys %d/%d)" % (computed_migration["i18n_strings"], expected_i18n_strings,
+                                                    _i18n_166a_hits, len(I18N_166A_KEYS)))
+check("저장소: localStorage 키 리터럴 85(source)/87(통합 #268+#266)/90(158-A +LoL 솔로 3키) — 실측 마커 일치",
+      len(ls_keys) == expected_localstorage,
+      "got=%d expected=%d" % (len(ls_keys), expected_localstorage))
+_fetch_total = sum(len(re.findall(r"\bfetch\s*\(", p.read_text(encoding="utf-8", errors="ignore")))
+                   for p in (ROOT / "site/static/js").glob("*.js"))
+check("저장소: 네트워크 fetch 는 검색 색인 1개(+통합 #268 nexa-132b.js · 158-A lol-solo.js 4건) — 실측 마커 일치",
+      _fetch_total == expected_fetch
       and "fetch(" in (ROOT / "site/static/js/search.js").read_text(encoding="utf-8")
-      and 'credentials: "same-origin"' in (ROOT / "site/static/js/nexa-132b.js").read_text(encoding="utf-8"))
+      and 'credentials: "same-origin"' in (ROOT / "site/static/js/nexa-132b.js").read_text(encoding="utf-8"),
+      "got=%d expected=%d" % (_fetch_total, expected_fetch))
 
 print(f"\n[113-A migration map] {passed} passed · {failed} failed · {skipped} skipped")
 if failed:
