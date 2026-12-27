@@ -1,0 +1,53 @@
+/* 164~165-B: 패치 3줄 요약 · LoL 카운터 TOP3 · 실버 육성 빌드 요약.
+   밝고 깔끔하게, 정보 투머치 금지. 토큰은 nexa-chrome.css --nx-* 를 쓴다. */
+.nx164{display:grid;gap:12px;margin:12px auto;max-width:1080px;padding:0 12px;box-sizing:border-box}
+.nx164 *{box-sizing:border-box}
+.nx164-card{background:var(--nx-surface,#fff);border:1px solid var(--nx-border,#e3e8f2);
+  border-radius:14px;padding:14px 16px;color:var(--nx-text,#1a2233)}
+.nx164-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.nx164-head h2{font-size:17px;margin:0;line-height:1.3}
+.nx164-badge{font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;
+  background:var(--nx-accent-soft,#ffeef4);color:var(--nx-accent,#c9184a);white-space:nowrap}
+.nx164-lines{margin:10px 0 0;padding-left:20px;display:grid;gap:6px}
+.nx164-lines li{font-size:14px;line-height:1.55;overflow-wrap:anywhere}
+.nx164-src{margin:10px 0 0;font-size:11.5px;color:var(--nx-muted,#667085);line-height:1.5;overflow-wrap:anywhere}
+.nx164-src a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.nx164-select{min-height:44px;max-width:100%;font-size:14px;font-weight:700;
+  border:1px solid var(--nx-border,#e3e8f2);border-radius:10px;padding:6px 10px;
+  background:var(--nx-surface,#fff);color:var(--nx-text,#1a2233)}
+.nx164-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:10px}
+.nx164-col h3{font-size:13px;margin:0 0 6px}
+.nx164-hard h3{color:var(--nx-down,#d92d20)}
+.nx164-easy h3{color:var(--nx-up,#067647)}
+.nx164-rows{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.nx164-rows li{display:flex;align-items:baseline;gap:8px;font-size:14px;
+  padding:7px 10px;border-radius:10px;background:var(--nx-surface-muted,#f6f8fc);min-width:0}
+.nx164-name{font-weight:700;overflow-wrap:anywhere}
+.nx164-wr{margin-left:auto;font-weight:800;white-space:nowrap}
+.nx164-hard .nx164-wr{color:var(--nx-down,#d92d20)}
+.nx164-easy .nx164-wr{color:var(--nx-up,#067647)}
+.nx164-games{font-size:11.5px;color:var(--nx-muted,#667085);white-space:nowrap}
+.nx164-build{display:grid;gap:4px;margin-top:10px}
+.nx164-brow{display:flex;gap:10px;font-size:14px;padding:7px 10px;border-radius:10px;
+  background:var(--nx-surface-muted,#f6f8fc);min-width:0}
+.nx164-blabel{flex:0 0 92px;font-weight:800;color:var(--nx-muted,#667085)}
+.nx164-bval{overflow-wrap:anywhere;line-height:1.5}
+@media (max-width:560px){
+  .nx164{padding:0 8px;margin:10px auto}
+  .nx164-card{padding:12px}
+  .nx164-cols{grid-template-columns:minmax(0,1fr)}
+  .nx164-select{flex:1 1 160px}
+  .nx164-blabel{flex-basis:84px}
+}
+
+/* 177-B CLS 예약: .nx164 카드는 defer JS가 상단에 주입해 아래 콘텐츠를 밀어낸다
+   (실측 @1280 lol 0.21·tft 0.17·silver 0.097, 기준선 d6fb7c82는 0.05/0.02/0.005).
+   카드가 아직 없을 때만 앵커에 카드 높이만큼 margin을 예약하고, 주입되는 순간
+   :has()로 예약이 사라져 순이동이 0에 가깝다. 예약값은 @768~1280 실측 카드
+   높이+상하 마진(붕괴분 보정). 모바일은 카드 높이가 언어·폭마다 크게 달라
+   (@390 lol 881px) 잘못 예약하면 오히려 시프트를 만들므로 적용하지 않는다. */
+@media (min-width:768px){
+  html[data-nxs-game="lol"] #main:not(:has(>.nx164)) #view-mayhem{margin-top:533px}
+  html[data-nxs-game="tft"] #main:not(:has(>.nx164)) #view-decks{margin-top:278px}
+  html[data-nxs-game="silver-palace"] #main:not(:has(>.nx164)) .lineup{margin-top:543px}
+}

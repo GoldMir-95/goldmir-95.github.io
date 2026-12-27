@@ -3,7 +3,7 @@
 
 - 탑/정글/미드/원딜/서폿 5포지션 필터, 포지션별 추천 8~10명.
 - 탑만 실측 집계(종합 점수·승률·픽률·밴율·표본), 그 외는 수치 없이
-  'NEXA 편집 추천 티어'로 구분 표기 (승률·픽률 날조 금지).
+  'NEXA 추천 티어'로 구분 표기 (승률·픽률 날조 금지).
 - 전 행 카운터·한줄 팁·상세 연결(12챔피언 풀=모달, 그 외=도감 상세),
   검색·정렬·카운트·해시 딥링크 유지.
 - 067-C CSS 글자 하한 11.5px, 모바일 오버플로 가드(minmax(0,1fr)·wrap).
@@ -54,7 +54,7 @@ for pos, label in (("top", "탑"), ("jungle", "정글"), ("mid", "미드"),
     check(f"chip {pos}", f'data-solo-pos="{pos}"' in lol
           and f"onclick=\"setSoloPos('{pos}')\"" in lol and label in lol)
 check("pos bar aria", 'aria-label="솔로 랭크 포지션 필터"' in lol)
-check("chip source labels", "10 · 실측" in lol and lol.count("9 · 편집") == 4)
+check("chip source labels", "10 · 실측" in lol and lol.count("9 · 추천") == 4)
 for marker in ('id="solo-title"', 'id="solo-hint"', 'id="solo-source-note"',
                'id="solo-filter-hint"', 'id="solo-head"', 'id="solo-data-note"',
                'id="solo-q"', 'id="solo-sort"', 'id="solo-count"', 'id="solo-reset"',
@@ -66,10 +66,10 @@ check("hash pos deep link", "parts.push('pos-' + state.soloPos)" in lol
 
 # ---------- 실측/편집 구분 표기 ----------
 check("measured badge", "solo-source is-measured" in lol and ">실측</span>" in lol)
-check("edit badge label", "NEXA 편집 추천 티어" in lol and "solo-source is-edit" in lol)
+check("edit badge label", "NEXA 추천 티어" in lol and "solo-source is-edit" in lol)
 check("edit no-numbers notice", "실측 승률·픽률을 수집하지 않아" in lol
       and "수치를 표시하지 않습니다" in lol and "실측 수치 없음" in lol)
-check("edit sort options", "편집 추천순" in lol and "티어순" in lol)
+check("edit sort options", "추천순" in lol and "티어순" in lol)
 check("measured sort options kept", all(x in lol for x in ("추천순", "승률순", "픽률순", "밴율순", "이름순")))
 
 # ---------- 검색·정렬·카운트 유지 ----------

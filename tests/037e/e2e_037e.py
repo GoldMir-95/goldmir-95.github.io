@@ -7,7 +7,7 @@
 브라우저 시계를 고정(KST)해서 세 과제를 실제 UI로 확인합니다.
   A. /calendar/ (2026-12-20 00:02) — ‘확인 …’ 기준일 배지, 확인 필요 3건(p-code 공식 링크 / g-code2·k-code 공식 링크 없음), 안내 패널
   B. /codes/    (2026-12-20 00:02) — 카드 37건 기준일 + 공식 링크 없음, 공식 링크 0건
-  C. /my/       (2026-12-16 10:00) — 정렬 기준 안내, ① 마감 임박 → ② 시각 미확인(t-patch) → ③ 관심 게임 순서 → ④ 짧은 행동 순
+  C. /my/       (2026-12-16 10:00) — 정렬 기준 안내, ① 마감 임박 → ② 시각 미정(t-patch) → ③ 관심 게임 순서 → ④ 짧은 행동 순
                                       (관심 게임 [원신, 실팰, 명조]), 항목별 라벨·근거, 개요 요약·‘지금 뭐부터 할까?’ 답변
   D. /feed/     (2026-12-20 00:02) — 평소 숨김 → 검색으로 0건(필터) 표시(한 줄 + 버튼 하나로 접기/펼치기, ‘업데이트 없는 날 아님’),
                                       classifyEmpty([], []) → 0건(해당 없음) 문구
@@ -244,17 +244,17 @@ def run_viewport(browser: Browser, base: str, vp_name: str, vp: dict, shots: Pat
     keys = [i["key"] for i in my["items"]]
     tiers = [i["tier"] for i in my["items"]]
     ok(keys == ["daily:genshin", "daily:silver-palace", "daily:wuwa", "code:starrail",
-                "dateonly:t-patch", "weekly:genshin"], "[my] ① 마감 임박 → ② 시각 미확인 → ③ 관심 게임 순서", str(keys))
+                "dateonly:t-patch", "weekly:genshin"], "[my] ① 마감 임박 → ② 시각 미정 → ③ 관심 게임 순서", str(keys))
     ok(tiers == ["1", "1", "1", "1", "2", "3"], "[my] 단계 배지 1,1,1,1,2,3", str(tiers))
-    ok(my["guideVisible"] and all(k in my["guideText"] for k in ("마감 임박", "시각 미확인", "관심 게임", "짧은 행동")),
+    ok(my["guideVisible"] and all(k in my["guideText"] for k in ("마감 임박", "시각 미정", "관심 게임", "짧은 행동")),
        "[my] 정렬 기준 안내 표시", my["guideText"][:80])
     ok(all(i["prio"] for i in my["items"]) and all("우선순위 근거" in i["why"] for i in my["items"]),
        "[my] 모든 항목에 우선순위 라벨·근거")
     ok(my["items"][0]["prio"] == "마감 임박" and "① 마감 임박" in my["items"][0]["why"], "[my] 마감 임박 라벨/근거", my["items"][0]["why"][:60])
     d = my["items"][4]
-    ok(d["badge"] == "시각 미확인" and d["urgentAttr"] == "" and "② 날짜만 있는 일정" in d["why"],
-       "[my] 날짜만 있는 일정 — 시각 미확인 배지·근거", json.dumps(d, ensure_ascii=False)[:160])
-    ok(all(k in my["ovGuideText"] for k in ("마감 임박", "시각 미확인", "관심 게임", "짧은 행동")) and my["ovPrios"] == 3,
+    ok(d["badge"] == "시각 미정" and d["urgentAttr"] == "" and "② 날짜만 있는 일정" in d["why"],
+       "[my] 날짜만 있는 일정 — 시각 미정 배지·근거", json.dumps(d, ensure_ascii=False)[:160])
+    ok(all(k in my["ovGuideText"] for k in ("마감 임박", "시각 미정", "관심 게임", "짧은 행동")) and my["ovPrios"] == 3,
        "[my] 개요 비서 카드에 정렬 기준·우선순위 라벨", f"{my['ovPrios']} {my['ovGuideText'][:50]}")
     pg.locator("#adv-prio-guide").scroll_into_view_if_needed()
     pg.wait_for_timeout(120)

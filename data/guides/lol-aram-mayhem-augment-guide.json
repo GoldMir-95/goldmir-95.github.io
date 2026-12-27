@@ -17,9 +17,9 @@
     "zh-Hant": "英雄聯盟大混戰強化三選一指南"
   },
   "summary": {
-    "ko": "판마다 뜨는 증강 3개 중 무엇을 고를지, 등급(프리즘·골드·실버)과 참고 티어 S·A·B·C·D, 챔피언별 추천 점수로 정리했습니다. 패치 26.24 기준 83종의 픽률·효과와 대표 10명의 3택 예시, 26.24 공식 패치 노트가 바꾼 9종을 함께 봅니다. 점수는 실경기 승률이 아닌 NEXA 편집 추천입니다.",
-    "en": "Which of the three augments shown each round should you take? This guide sorts 83 augments by grade (Prism, Gold, Silver), reference tier (S to D) and pick rate in patch 26.24, adds three-choice examples for 10 champions, and lists the nine augments changed by the official 26.24 patch notes. Scores are NEXA editorial picks, not measured win rates.",
-    "zh-Hant": "每回合出現的三個強化符文該選哪一個？本文依 26.24 版本整理 83 種強化符文的等級（稜彩、黃金、白銀）、參考階級（S 至 D）與選取率，附上 10 位英雄的三選一範例，以及 26.24 官方改版說明調整的 9 種強化。分數為 NEXA 編輯推薦，並非實際對戰勝率。"
+    "ko": "판마다 뜨는 증강 3개 중 무엇을 고를지, 등급(프리즘·골드·실버)과 참고 티어 S·A·B·C·D, 챔피언별 추천 점수로 정리했습니다. 패치 26.24 기준 83종의 픽률·효과와 대표 10명의 3택 예시, 26.24 공식 패치 노트가 바꾼 9종을 함께 봅니다. 점수는 실경기 승률이 아닌 NEXA 추천입니다.",
+    "en": "Which of the three augments shown each round should you take? This guide sorts 83 augments by grade (Prism, Gold, Silver), reference tier (S to D) and pick rate in patch 26.24, adds three-choice examples for 10 champions, and lists the nine augments changed by the official 26.24 patch notes. Scores are NEXA recommendations, not measured win rates.",
+    "zh-Hant": "每回合出現的三個強化符文該選哪一個？本文依 26.24 版本整理 83 種強化符文的等級（稜彩、黃金、白銀）、參考階級（S 至 D）與選取率，附上 10 位英雄的三選一範例，以及 26.24 官方改版說明調整的 9 種強化。分數為 NEXA 推薦推薦，並非實際對戰勝率。"
   },
   "sections": [
     {
@@ -44,9 +44,9 @@
               "zh-Hant": "三選一出現的是同一等級的三個選項，因此重點不是挑等級較高者，而是在當下等級中選出最適合自己英雄與陣容的一個。"
             },
             {
-              "ko": "NEXA 편집 점수는 94점 이상 S+, 88점 이상 S, 80점 이상 A, 그 아래 B입니다. 실경기 승률·표본이 아닌 참고 점수입니다.",
-              "en": "NEXA editorial scores grade 94 and above as S+, 88 and above as S, 80 and above as A, and the rest as B. They are reference scores, not measured win rates or samples.",
-              "zh-Hant": "NEXA 編輯分數 94 分以上為 S+、88 分以上為 S、80 分以上為 A，其餘為 B。這是參考分數，並非實際對戰勝率或樣本統計。"
+              "ko": "NEXA 추천 점수는 94점 이상 S+, 88점 이상 S, 80점 이상 A, 그 아래 B입니다. 실경기 승률·표본이 아닌 참고 점수입니다.",
+              "en": "NEXA recommendation scores grade 94 and above as S+, 88 and above as S, 80 and above as A, and the rest as B. They are reference scores, not measured win rates or samples.",
+              "zh-Hant": "NEXA 推薦分數 94 分以上為 S+、88 分以上為 S、80 分以上為 A，其餘為 B。這是參考分數，並非實際對戰勝率或樣本統計。"
             },
             {
               "ko": "S 참고 티어는 프리즘 9종·골드 7종·실버 4종입니다. 등급별 S 목록을 먼저 외워 두면 3택에서 기준선이 생깁니다.",
@@ -59,18 +59,18 @@
               "zh-Hant": "英雄範例：艾希的寶石手套與雙手並用同為 96 分並列第一；吉茵珂絲的雙手並用 98 分；布蘭德的魔法飛彈 99 分。"
             },
             {
-              "ko": "26.24 공식 패치 노트는 아수라장 증강 9종을 조정했고 방출 역장을 새 효과로 바꿨습니다. 공식 표기와 허브(증바GG 기준) 증강 목록은 일부 다릅니다.",
-              "en": "The official 26.24 patch notes adjusted nine ARAM Mayhem augments and reworked Surge Field. Official names and the hub list (based on JeungbaGG) differ for a few augments.",
-              "zh-Hant": "26.24 官方改版說明調整了 9 種大混戰強化，並重做了「釋放力場」。官方名稱與網站收錄（依 JeungbaGG）的名單有部分差異。"
+              "ko": "26.24 공식 패치 노트는 아수라장 증강 9종을 조정했고 방출 역장을 새 효과로 바꿨습니다. 공식 표기와 허브(공개 통계 기준) 증강 목록은 일부 다릅니다.",
+              "en": "The official 26.24 patch notes adjusted nine ARAM Mayhem augments and reworked Surge Field. Official names and the hub list (based on public augment stats) differ for a few augments.",
+              "zh-Hant": "26.24 官方改版說明調整了 9 種大混戰強化，並重做了「釋放力場」。官方名稱與網站收錄（依 public augment stats）的名單有部分差異。"
             }
           ]
         },
         {
           "type": "note",
           "text": {
-            "ko": "이 글의 티어·픽률·효과·챔피언 점수는 증바GG·ARAM Mayhem·LoL Wiki 표기를 대조한 비공식 자료와 NEXA 편집 추천입니다. Riot 공식 승률 통계가 아닙니다.",
-            "en": "Tiers, pick rates, effects and champion scores here come from unofficial sources checked against JeungbaGG, ARAM Mayhem and the LoL Wiki, plus NEXA editorial picks. They are not Riot official win-rate statistics.",
-            "zh-Hant": "本文的階級、選取率、效果與英雄分數來自與 JeungbaGG、ARAM Mayhem、LoL Wiki 核對的非官方資料及 NEXA 編輯推薦，並非 Riot 官方勝率統計。"
+            "ko": "이 글의 티어·픽률·효과·챔피언 점수는 공개 증강 통계·ARAM Mayhem·LoL Wiki 표기를 대조한 비공식 자료와 NEXA 추천입니다. Riot 공식 승률 통계가 아닙니다.",
+            "en": "Tiers, pick rates, effects and champion scores here come from unofficial sources checked against public augment stats, ARAM Mayhem and the LoL Wiki, plus NEXA recommendations. They are not Riot official win-rate statistics.",
+            "zh-Hant": "本文的階級、選取率、效果與英雄分數來自與 public augment stats、ARAM Mayhem、LoL Wiki 核對的非官方資料及 NEXA 推薦推薦，並非 Riot 官方勝率統計。"
           }
         }
       ]
@@ -102,9 +102,9 @@
               "zh-Hant": "步驟三：看對局狀況。敵方有兩名以上大型坦克可選巨人殺手；隊友有治療或護盾可選不死；自己作為坦克要變大則選巨人、坦克引擎。"
             },
             {
-              "ko": "4단계 · NEXA 증강 티어·3택 비교(/lol/aram-augment-tier/)에서 챔피언별 상위 3개 점수를 확인합니다. 게임에 뜬 3개를 넣으면 편집 점수 순위와 이유를 보여줍니다.",
-              "en": "Step 4: check the top three scores per champion on NEXA's augment tier and three-choice comparison (/lol/aram-augment-tier/). Enter the three offers from your game to see the editorial ranking and the reason.",
-              "zh-Hant": "步驟四：在 NEXA 強化階級與三選一比較（/lol/aram-augment-tier/）查看各英雄前三名分數。把遊戲中出現的三個輸入，即會顯示編輯分數排名與理由。"
+              "ko": "4단계 · NEXA 증강 티어·3택 비교(/lol/aram-augment-tier/)에서 챔피언별 상위 3개 점수를 확인합니다. 게임에 뜬 3개를 넣으면 추천 점수 순위와 이유를 보여줍니다.",
+              "en": "Step 4: check the top three scores per champion on NEXA's augment tier and three-choice comparison (/lol/aram-augment-tier/). Enter the three offers from your game to see the recommendation ranking and the reason.",
+              "zh-Hant": "步驟四：在 NEXA 強化階級與三選一比較（/lol/aram-augment-tier/）查看各英雄前三名分數。把遊戲中出現的三個輸入，即會顯示推薦分數排名與理由。"
             },
             {
               "ko": "5단계 · 셋 다 궁합이 나쁘면 픽률이 높은 범용 증강(붐 앤 베이스 6.1%, 벌이다!!! 5.8%, 운명의 무기 5.4% 등)을 고릅니다. 단, 픽률은 참고값이고 그 판의 조합이 우선입니다.",
@@ -116,9 +116,9 @@
         {
           "type": "note",
           "text": {
-            "ko": "영문·중문 증강 이름은 뜻을 옮긴 작업용 표기입니다. 실제 게임 클라이언트 표기는 언어별로 다를 수 있고, 한국 서버 표기는 증바GG 26.24 기준입니다.",
-            "en": "English and Traditional Chinese augment names here are working translations of meaning. The in-game client may show different localized names; the Korean list follows JeungbaGG 26.24.",
-            "zh-Hant": "本文的英文與繁體中文強化名稱是依涵義翻譯的工作用名稱，遊戲客戶端實際顯示可能因語言而異；韓文名稱依 JeungbaGG 26.24。"
+            "ko": "영문·중문 증강 이름은 뜻을 옮긴 작업용 표기입니다. 실제 게임 클라이언트 표기는 언어별로 다를 수 있고, 한국 서버 표기는 공개 증강 통계 26.24 기준입니다.",
+            "en": "English and Traditional Chinese augment names here are working translations of meaning. The in-game client may show different localized names; the Korean list follows public stats for 26.24.",
+            "zh-Hant": "本文的英文與繁體中文強化名稱是依涵義翻譯的工作用名稱，遊戲客戶端實際顯示可能因語言而異；韓文名稱依 public stats for 26.24。"
           }
         }
       ]
@@ -134,9 +134,9 @@
         {
           "type": "p",
           "text": {
-            "ko": "프리즘 S 9종과 픽률입니다. S는 '많이 쓰이면서 잘 이기는' 증바GG 참고 티어 기준이며, 픽률이 낮아도 판에 따라 강한 증강(궁극의 히드라 1.6% 등)이 섞여 있습니다.",
-            "en": "The nine Prism S augments and their pick rates. S follows JeungbaGG's reference tier of frequently played and winning augments; low-pick augments such as Ultimate Hydra (1.6%) can still be strong in the right game.",
-            "zh-Hant": "以下為稜彩 S 的 9 種與選取率。S 依 JeungbaGG「使用多且勝率高」的參考階級；選取率較低者（如終極九頭蛇 1.6%）在合適對局中仍可能很強。"
+            "ko": "프리즘 S 9종과 픽률입니다. S는 '많이 쓰이면서 잘 이기는' 공개 통계 참고 티어 기준이며, 픽률이 낮아도 판에 따라 강한 증강(궁극의 히드라 1.6% 등)이 섞여 있습니다.",
+            "en": "The nine Prism S augments and their pick rates. S follows the public stats reference tier of frequently played and winning augments; low-pick augments such as Ultimate Hydra (1.6%) can still be strong in the right game.",
+            "zh-Hant": "以下為稜彩 S 的 9 種與選取率。S 依 public augment stats「使用多且勝率高」的參考階級；選取率較低者（如終極九頭蛇 1.6%）在合適對局中仍可能很強。"
           }
         },
         {
@@ -717,9 +717,9 @@
         {
           "type": "p",
           "text": {
-            "ko": "허브는 챔피언 24명에 증강 7종(보석 건틀릿·양손잡이·거인 학살자·되풀이·지옥의 전도체·마법 미사일·민병대)의 편집 점수를 붙였습니다. 아래 표는 그중 대표 10명만 실은 예시이고, 상위 3개는 그 7종 안에서의 순위입니다. 점수가 높은 순으로 3택에 뜬 증강을 고르면 됩니다.",
+            "ko": "허브는 챔피언 24명에 증강 7종(보석 건틀릿·양손잡이·거인 학살자·되풀이·지옥의 전도체·마법 미사일·민병대)의 추천 점수를 붙였습니다. 아래 표는 그중 대표 10명만 실은 예시이고, 상위 3개는 그 7종 안에서의 순위입니다. 점수가 높은 순으로 3택에 뜬 증강을 고르면 됩니다.",
             "en": "The hub scores seven augments (Jeweled Gauntlet, Dual Wield, Giant Slayer, Repeat, Infernal Conduit, Magic Missile, Militia) for 24 champions. The table below is a sample of 10 representative champions; the top three rank within those seven, pick the highest-scoring augment among the three you are offered.",
-            "zh-Hant": "網站為 24 位英雄標註了 7 種強化（寶石手套、雙手並用、巨人殺手、Repeat、地獄導體、魔法飛彈、民兵）的編輯分數。下表只列代表性 10 位英雄的範例，前三名是在這 7 種之中的排名；三選一時選分數最高者。"
+            "zh-Hant": "網站為 24 位英雄標註了 7 種強化（寶石手套、雙手並用、巨人殺手、Repeat、地獄導體、魔法飛彈、民兵）的推薦分數。下表只列代表性 10 位英雄的範例，前三名是在這 7 種之中的排名；三選一時選分數最高者。"
           }
         },
         {
@@ -731,9 +731,9 @@
               "zh-Hant": "英雄"
             },
             {
-              "ko": "편집 점수 상위 3개",
-              "en": "Top three editorial scores",
-              "zh-Hant": "編輯分數前三名"
+              "ko": "추천 점수 상위 3개",
+              "en": "Top three recommendation scores",
+              "zh-Hant": "推薦分數前三名"
             },
             {
               "ko": "3택 한 줄 코멘트",
@@ -1026,17 +1026,17 @@
         {
           "type": "note",
           "text": {
-            "ko": "커버리지 차이: 공식 노트가 이름을 적은 9종 중 5종(아티스트 보호·트럼펫 폭발·갈라진 하늘 업그레이드·원 히트 원더·방출 역장)이 허브 83종에 없습니다. 허브 목록은 증바GG 기준이라 공식 명칭·수록 범위가 다릅니다. 또 공식 노트의 '묵직한 한 방'은 추가 공격력 25%→10%+40 조정 항목인데, 허브의 '묵직한 한 방' 효과는 '공격 속도를 치명타 피해량으로 전환한다'로 달라 같은 증강인지 대조가 필요합니다.",
-            "en": "Coverage gap: five of the nine names in the official notes (Artist Protection, Trumpet Blast, Shattered Sky Upgrade, One Hit Wonder, Surge Field) are absent from the hub's 83. The hub follows JeungbaGG, so names and coverage differ from official. Also, the official 'Heavy Blow' entry adjusts attack damage 25% to 10% + 40, while the hub's version converts attack speed into critical damage — they need to be matched before treating them as the same augment.",
-            "zh-Hant": "收錄差異：官方列名的 9 種中有 5 種（藝術家保護、小號爆發、破碎天空升級、一擊必殺、釋放力場）未收錄於網站的 83 種。網站名單依 JeungbaGG，官方名稱與範圍不同。另外官方「沉重一擊」是額外攻擊 25%→10%+40 的調整項目，而網站版本的「沉重一擊」效果為「將攻擊速度轉換為暴擊傷害」，需再核對是否為同一強化。"
+            "ko": "커버리지 차이: 공식 노트가 이름을 적은 9종 중 5종(아티스트 보호·트럼펫 폭발·갈라진 하늘 업그레이드·원 히트 원더·방출 역장)이 허브 83종에 없습니다. 허브 목록은 공개 증강 통계 기준이라 공식 명칭·수록 범위가 다릅니다. 또 공식 노트의 '묵직한 한 방'은 추가 공격력 25%→10%+40 조정 항목인데, 허브의 '묵직한 한 방' 효과는 '공격 속도를 치명타 피해량으로 전환한다'로 달라 같은 증강인지 대조가 필요합니다.",
+            "en": "Coverage gap: five of the nine names in the official notes (Artist Protection, Trumpet Blast, Shattered Sky Upgrade, One Hit Wonder, Surge Field) are absent from the hub's 83. The hub follows public augment stats, so names and coverage differ from official. Also, the official 'Heavy Blow' entry adjusts attack damage 25% to 10% + 40, while the hub's version converts attack speed into critical damage — they need to be matched before treating them as the same augment.",
+            "zh-Hant": "收錄差異：官方列名的 9 種中有 5 種（藝術家保護、小號爆發、破碎天空升級、一擊必殺、釋放力場）未收錄於網站的 83 種。網站名單依 public augment stats，官方名稱與範圍不同。另外官方「沉重一擊」是額外攻擊 25%→10%+40 的調整項目，而網站版本的「沉重一擊」效果為「將攻擊速度轉換為暴擊傷害」，需再核對是否為同一強化。"
           }
         },
         {
           "type": "p",
           "text": {
-            "ko": "증바GG는 26.24 기준 증강 239종(프리즘 72·골드 96·실버 71)을 다룹니다. 허브의 83종은 챔피언 24명 점수가 붙은 7종과 참고용 증강을 담은 부분 집합이므로, 허브에 없는 증강이 게임에 뜨면 그 증강의 등급·효과를 게임 내 설명으로 먼저 확인합니다.",
-            "en": "JeungbaGG lists 239 augments for 26.24 (72 Prism, 96 Gold, 71 Silver). The hub's 83 is a subset containing the seven scored augments and reference entries; when an augment not in the hub appears in game, read its grade and effect from the in-game tooltip first.",
-            "zh-Hant": "JeungbaGG 在 26.24 收錄 239 種強化（稜彩 72、黃金 96、白銀 71）。網站的 83 種是包含 7 種計分強化與參考項目的子集；若遊戲中出現網站未收錄的強化，先以遊戲內說明確認其等級與效果。"
+            "ko": "공개 증강 통계는 26.24 기준 증강 239종(프리즘 72·골드 96·실버 71)을 다룹니다. 허브의 83종은 챔피언 24명 점수가 붙은 7종과 참고용 증강을 담은 부분 집합이므로, 허브에 없는 증강이 게임에 뜨면 그 증강의 등급·효과를 게임 내 설명으로 먼저 확인합니다.",
+            "en": "Public augment stats list 239 augments for 26.24 (72 Prism, 96 Gold, 71 Silver). The hub's 83 is a subset containing the seven scored augments and reference entries; when an augment not in the hub appears in game, read its grade and effect from the in-game tooltip first.",
+            "zh-Hant": "public augment stats 在 26.24 收錄 239 種強化（稜彩 72、黃金 96、白銀 71）。網站的 83 種是包含 7 種計分強化與參考項目的子集；若遊戲中出現網站未收錄的強化，先以遊戲內說明確認其等級與效果。"
           }
         }
       ]
@@ -1092,9 +1092,9 @@
         {
           "type": "p",
           "text": {
-            "ko": "NEXA의 증강 티어·3택 비교 페이지(/lol/aram-augment-tier/)는 LoL 허브의 #tab-augments(아수라장 증강 83종·챔피언 24명)를 독립 페이지로 쓴 것입니다. 챔피언을 고르고 게임에 뜬 증강 3개를 넣으면 편집 추천 점수 순위와 이유를 보여줍니다.",
-            "en": "NEXA's augment tier and three-choice page (/lol/aram-augment-tier/) turns the LoL hub #tab-augments (83 augments, 24 champions) into a standalone page. Pick your champion, enter the three augments on screen, and it ranks them by editorial score with reasons.",
-            "zh-Hant": "NEXA 的強化階級與三選一頁面（/lol/aram-augment-tier/）是把 LoL 館的 #tab-augments（83 種強化、24 位英雄）做成獨立頁。選擇英雄並輸入畫面上的三個強化，即顯示編輯推薦分數排名與理由。"
+            "ko": "NEXA의 증강 티어·3택 비교 페이지(/lol/aram-augment-tier/)는 LoL 허브의 #tab-augments(아수라장 증강 83종·챔피언 24명)를 독립 페이지로 쓴 것입니다. 챔피언을 고르고 게임에 뜬 증강 3개를 넣으면 추천 점수 순위와 이유를 보여줍니다.",
+            "en": "NEXA's augment tier and three-choice page (/lol/aram-augment-tier/) turns the LoL hub #tab-augments (83 augments, 24 champions) into a standalone page. Pick your champion, enter the three augments on screen, and it ranks them by recommendation score with reasons.",
+            "zh-Hant": "NEXA 的強化階級與三選一頁面（/lol/aram-augment-tier/）是把 LoL 館的 #tab-augments（83 種強化、24 位英雄）做成獨立頁。選擇英雄並輸入畫面上的三個強化，即顯示推薦推薦分數排名與理由。"
           }
         },
         {
@@ -1116,9 +1116,9 @@
         "zh-Hant": "大混戰出現三個強化時該選哪一個？"
       },
       "a": {
-        "ko": "뜬 3개는 보통 같은 등급입니다. 그 등급 안에서 내 챔피언의 주딜 경로(평타·스킬·탱커)와 그 판의 상대 조합에 맞는 것을 고릅니다. NEXA의 /lol/aram-augment-tier/에 챔피언과 3개를 넣으면 편집 점수 순위가 나옵니다. 예를 들어 징크스는 양손잡이 98점, 민병대 93점 순이고 아리는 보석 건틀릿 95점, 되풀이 94점 순입니다.",
-        "en": "The three offers usually share one grade. Within that grade, choose what fits your champion's damage path (auto-attacks, skills, tank) and the enemy composition. Enter your champion and the three augments on NEXA /lol/aram-augment-tier/ for the editorial ranking. For example, Jinx rates Dual Wield 98 then Militia 93, while Ahri rates Jeweled Gauntlet 95 then Repeat 94.",
-        "zh-Hant": "出現的三個通常屬於同一等級。在該等級中選最符合自己英雄輸出方式（普攻、技能、坦克）與敵方陣容的一個。把英雄與三個強化輸入 NEXA /lol/aram-augment-tier/ 即顯示編輯分數排名。例如吉茵珂絲雙手並用 98、民兵 93；阿璃寶石手套 95、Repeat 94。"
+        "ko": "뜬 3개는 보통 같은 등급입니다. 그 등급 안에서 내 챔피언의 주딜 경로(평타·스킬·탱커)와 그 판의 상대 조합에 맞는 것을 고릅니다. NEXA의 /lol/aram-augment-tier/에 챔피언과 3개를 넣으면 추천 점수 순위가 나옵니다. 예를 들어 징크스는 양손잡이 98점, 민병대 93점 순이고 아리는 보석 건틀릿 95점, 되풀이 94점 순입니다.",
+        "en": "The three offers usually share one grade. Within that grade, choose what fits your champion's damage path (auto-attacks, skills, tank) and the enemy composition. Enter your champion and the three augments on NEXA /lol/aram-augment-tier/ for the recommendation ranking. For example, Jinx rates Dual Wield 98 then Militia 93, while Ahri rates Jeweled Gauntlet 95 then Repeat 94.",
+        "zh-Hant": "出現的三個通常屬於同一等級。在該等級中選最符合自己英雄輸出方式（普攻、技能、坦克）與敵方陣容的一個。把英雄與三個強化輸入 NEXA /lol/aram-augment-tier/ 即顯示推薦分數排名。例如吉茵珂絲雙手並用 98、民兵 93；阿璃寶石手套 95、Repeat 94。"
       }
     },
     {
@@ -1128,9 +1128,9 @@
         "zh-Hant": "26.24 版本 S 階級強化有幾種？"
       },
       "a": {
-        "ko": "허브 83종의 참고 티어 기준으로 S는 20종입니다. 프리즘 9종(양손잡이·거인 학살자·무한 반복·기본으로 돌아가기·미친 과학자·거인·궁극의 히드라·유레카·광대 대학), 골드 7종(붐 앤 베이스·운명의 무기·장갑 충격·벌이다!!!·탱크 엔진·죽지 않아·퀘스트: 강철 같은 심장), 실버 4종(도주 계획·육중한 힘·민병대·강타자)입니다. 증바GG 참고 티어 기준이며 Riot 공식 승률 통계가 아닙니다.",
-        "en": "Under the hub's reference tier for 83 augments, S has 20: nine Prism (Dual Wield, Giant Slayer, Infinite Recursion, Back to Basics, Mad Scientist, Colossus, Ultimate Hydra, Eureka, Jester University), seven Gold (Boom and Base, Weapon of Fate, Gauntlet Impact, Swarm!!!, Tank Engine, Undying, Quest: Heart of Steel) and four Silver (Escape Plan, Heavy Strength, Militia, Striker). This follows JeungbaGG's reference tier, not Riot official win rates.",
-        "zh-Hant": "依網站 83 種的參考階級，S 共有 20 種：稜彩 9 種（雙手並用、巨人殺手、無限循環、回歸基本、瘋狂科學家、巨人、終極九頭蛇、尤里卡、小丑學院）、黃金 7 種（Boom and Base、命運武器、護手衝擊、Swarm!!!、坦克引擎、不死、任務：鋼鐵之心）、白銀 4 種（逃跑計畫、沉重之力、民兵、打擊者）。此為 JeungbaGG 參考階級，並非 Riot 官方勝率統計。"
+        "ko": "허브 83종의 참고 티어 기준으로 S는 20종입니다. 프리즘 9종(양손잡이·거인 학살자·무한 반복·기본으로 돌아가기·미친 과학자·거인·궁극의 히드라·유레카·광대 대학), 골드 7종(붐 앤 베이스·운명의 무기·장갑 충격·벌이다!!!·탱크 엔진·죽지 않아·퀘스트: 강철 같은 심장), 실버 4종(도주 계획·육중한 힘·민병대·강타자)입니다. 공개 통계 참고 티어 기준이며 Riot 공식 승률 통계가 아닙니다.",
+        "en": "Under the hub's reference tier for 83 augments, S has 20: nine Prism (Dual Wield, Giant Slayer, Infinite Recursion, Back to Basics, Mad Scientist, Colossus, Ultimate Hydra, Eureka, Jester University), seven Gold (Boom and Base, Weapon of Fate, Gauntlet Impact, Swarm!!!, Tank Engine, Undying, Quest: Heart of Steel) and four Silver (Escape Plan, Heavy Strength, Militia, Striker). This follows the public stats reference tier, not Riot official win rates.",
+        "zh-Hant": "依網站 83 種的參考階級，S 共有 20 種：稜彩 9 種（雙手並用、巨人殺手、無限循環、回歸基本、瘋狂科學家、巨人、終極九頭蛇、尤里卡、小丑學院）、黃金 7 種（Boom and Base、命運武器、護手衝擊、Swarm!!!、坦克引擎、不死、任務：鋼鐵之心）、白銀 4 種（逃跑計畫、沉重之力、民兵、打擊者）。此為 public augment stats 參考階級，並非 Riot 官方勝率統計。"
       }
     },
     {
@@ -1140,9 +1140,9 @@
         "zh-Hant": "寶石手套選取率第一，為何是 C 階級？"
       },
       "a": {
-        "ko": "픽률과 티어는 다른 통계이기 때문입니다. 보석 건틀릿은 프리즘에서 픽률 7.3%로 가장 많이 보이지만 증바GG 참고 티어는 C입니다. 반대로 궁극의 히드라는 픽률 1.6%로 낮지만 S입니다. 픽률은 자주 보이는 정도, 티어는 많이 쓰이면서 잘 이기는지를 보는 값이라 둘을 함께 봐야 합니다.",
-        "en": "Pick rate and tier measure different things. Jeweled Gauntlet is seen most often among Prism augments at 7.3% yet sits in JeungbaGG's C tier; Ultimate Hydra is seen only 1.6% of the time yet is S. Pick rate shows frequency and tier reflects frequent use with wins, so read both.",
-        "zh-Hant": "選取率與階級是不同的統計。寶石手套以 7.3% 成為稜彩中最常出現，但 JeungbaGG 參考階級為 C；相反地終極九頭蛇選取率僅 1.6% 卻是 S。選取率代表常見程度，階級代表常用且勝率佳，兩者需一起看。"
+        "ko": "픽률과 티어는 다른 통계이기 때문입니다. 보석 건틀릿은 프리즘에서 픽률 7.3%로 가장 많이 보이지만 공개 통계 참고 티어는 C입니다. 반대로 궁극의 히드라는 픽률 1.6%로 낮지만 S입니다. 픽률은 자주 보이는 정도, 티어는 많이 쓰이면서 잘 이기는지를 보는 값이라 둘을 함께 봐야 합니다.",
+        "en": "Pick rate and tier measure different things. Jeweled Gauntlet is seen most often among Prism augments at 7.3% yet sits in public augment stats's C tier; Ultimate Hydra is seen only 1.6% of the time yet is S. Pick rate shows frequency and tier reflects frequent use with wins, so read both.",
+        "zh-Hant": "選取率與階級是不同的統計。寶石手套以 7.3% 成為稜彩中最常出現，但 public augment stats 參考階級為 C；相反地終極九頭蛇選取率僅 1.6% 卻是 S。選取率代表常見程度，階級代表常用且勝率佳，兩者需一起看。"
       }
     },
     {
@@ -1164,9 +1164,9 @@
         "zh-Hant": "大混戰強化共有幾種？"
       },
       "a": {
-        "ko": "증바GG는 26.24 기준 239종(프리즘 72·골드 96·실버 71)을 다루고, NEXA 허브는 그중 챔피언 24명 점수가 붙은 7종과 참고용 증강을 포함한 83종(프리즘 28·골드 31·실버 24)을 다룹니다. 허브에 없는 증강이 게임에 뜨면 게임 내 설명으로 등급과 효과를 확인하세요.",
-        "en": "JeungbaGG lists 239 augments for 26.24 (72 Prism, 96 Gold, 71 Silver), while NEXA's hub covers 83 (28 Prism, 31 Gold, 24 Silver): the seven scored augments plus reference entries. If an augment outside the hub appears in your game, check its grade and effect in the in-game tooltip.",
-        "zh-Hant": "JeungbaGG 在 26.24 收錄 239 種（稜彩 72、黃金 96、白銀 71），NEXA 網站則收錄 83 種（稜彩 28、黃金 31、白銀 24），包含 7 種計分強化與參考項目。若遊戲中出現網站未收錄的強化，請以遊戲內說明確認等級與效果。"
+        "ko": "공개 증강 통계는 26.24 기준 239종(프리즘 72·골드 96·실버 71)을 다루고, NEXA 허브는 그중 챔피언 24명 점수가 붙은 7종과 참고용 증강을 포함한 83종(프리즘 28·골드 31·실버 24)을 다룹니다. 허브에 없는 증강이 게임에 뜨면 게임 내 설명으로 등급과 효과를 확인하세요.",
+        "en": "Public augment stats list 239 augments for 26.24 (72 Prism, 96 Gold, 71 Silver), while NEXA's hub covers 83 (28 Prism, 31 Gold, 24 Silver): the seven scored augments plus reference entries. If an augment outside the hub appears in your game, check its grade and effect in the in-game tooltip.",
+        "zh-Hant": "public augment stats 在 26.24 收錄 239 種（稜彩 72、黃金 96、白銀 71），NEXA 網站則收錄 83 種（稜彩 28、黃金 31、白銀 24），包含 7 種計分強化與參考項目。若遊戲中出現網站未收錄的強化，請以遊戲內說明確認等級與效果。"
       }
     },
     {
@@ -1176,9 +1176,9 @@
         "zh-Hant": "艾希、吉茵珂絲、布蘭德推薦什麼強化？"
       },
       "a": {
-        "ko": "NEXA 편집 점수 기준으로 애쉬는 보석 건틀릿 96·양손잡이 96 공동 1위(다음 지옥의 전도체 92), 징크스는 양손잡이 98(다음 민병대 93), 브랜드는 마법 미사일 99(다음 지옥의 전도체 95)입니다. 모두 편집 참고 점수이며 실경기 승률이 아닙니다.",
-        "en": "By NEXA editorial scores, Ashe has Jeweled Gauntlet and Dual Wield tied at 96 (then Infernal Conduit 92), Jinx has Dual Wield 98 (then Militia 93), and Brand has Magic Missile 99 (then Infernal Conduit 95). All are editorial reference scores, not measured win rates.",
-        "zh-Hant": "依 NEXA 編輯分數，艾希為寶石手套 96 與雙手並用 96 並列第一（其次地獄導體 92），吉茵珂絲為雙手並用 98（其次民兵 93），布蘭德為魔法飛彈 99（其次地獄導體 95）。皆為編輯參考分數，並非實際勝率。"
+        "ko": "NEXA 추천 점수 기준으로 애쉬는 보석 건틀릿 96·양손잡이 96 공동 1위(다음 지옥의 전도체 92), 징크스는 양손잡이 98(다음 민병대 93), 브랜드는 마법 미사일 99(다음 지옥의 전도체 95)입니다. 모두 NEXA 참고 점수이며 실경기 승률이 아닙니다.",
+        "en": "By NEXA recommendation scores, Ashe has Jeweled Gauntlet and Dual Wield tied at 96 (then Infernal Conduit 92), Jinx has Dual Wield 98 (then Militia 93), and Brand has Magic Missile 99 (then Infernal Conduit 95). All are NEXA reference scores, not measured win rates.",
+        "zh-Hant": "依 NEXA 推薦分數，艾希為寶石手套 96 與雙手並用 96 並列第一（其次地獄導體 92），吉茵珂絲為雙手並用 98（其次民兵 93），布蘭德為魔法飛彈 99（其次地獄導體 95）。皆為推薦參考分數，並非實際勝率。"
       }
     }
   ],

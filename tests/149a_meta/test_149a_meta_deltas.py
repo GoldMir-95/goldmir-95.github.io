@@ -10,7 +10,7 @@
    - hotfix_detected=false(패치 식별자 유지) · meta_shift_detected=true(덱 11개 변동) · changed_items[]·banner.
    - 추측 금지: LoL avg_place/delta_place 는 null, win_rate_before/games 이전값은 null.
 2) `data/lol/synergy-counter-meta.json` — 빌드 AP/AD/탱 슬롯 · 상대 조합(탱커 다수/포킹) 대응 · 카운터 · 패치 배지.
-3) `data/lol/daily-honey-champs.json` — 오늘의 꿀챔 상위 5명(편집 점수 순).
+3) `data/lol/daily-honey-champs.json` — 오늘의 꿀챔 상위 5명(추천 점수 순).
 4) `data/game-data/silver-palace/district-time-clues.json` — 5대 구역 × 낮/황혼/심야(게임 내 시간 단서는 unverified).
 5) `data/game-data/silver-palace/growth-roadmap-1-30.json` — Lv.1~30 활력·재화 순서 · 미확인 필드 unverified.
 6) `data/games/arc-raiders/loadout-compare-v2.json` — 무기 26·로드아웃 6·맵 7 리소스 좌표 v2(좌표/POI는 null+unverified).
@@ -245,7 +245,7 @@ class TestMetaDeltaEngine:
         assert sorted(i["derived_rank"] for i in g["items"]) == list(range(1, 25))
         top = min(g["items"], key=lambda i: i["derived_rank"])
         assert top["id"] == "Brand" and top["tier"] == "S+"
-        # 편집 티어가 본관 순위보다 먼저 — A 티어가 S 티어보다 위로 갈 수 없다
+        # 추천 티어가 본관 순위보다 먼저 — A 티어가 S 티어보다 위로 갈 수 없다
         max_s = max(i["derived_rank"] for i in g["items"] if i["tier"] == "S+")
         min_a = min(i["derived_rank"] for i in g["items"] if i["tier"] == "A")
         assert max_s < min_a

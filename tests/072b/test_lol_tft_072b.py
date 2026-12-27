@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """072-B LoL/TFT 보완: 상황별 아이템 역찾기·증강 역찾기(LoL),
 덱 피벗(전환)·증강 역찾기(TFT). 기존 데이터만 재사용(새 수치 없음),
-편집 추천·집계 출처는 화면에 표기."""
+추천·집계 출처는 화면에 표기."""
 import json, re, subprocess, sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
@@ -23,7 +23,7 @@ for name, s, marks in [
     ck(f"{name} 터치 타깃 44px", "min-height:44px" in css)
     ck(f"{name} 390px 오버플로 방지 minmax(0/100%)", "minmax(min(" in css)
 
-ck("lol 상황템 편집 표기", "실경기 구매율이 아니며" in lol and "상황 아이템(NEXA 편집 추천, 패치 26.24)" in lol)
+ck("lol 상황템 NEXA 표기", "실경기 구매율이 아니며" in lol and "상황 아이템(NEXA 추천, 패치 26.24)" in lol)
 ck("lol 증강 역찾기 정직 표기", "점수가 매겨진 증강 7종만 역찾기가 됩니다" in lol
    and "나머지 증강은 챔피언별 점수가 없어 순위를 만들지 않았습니다" in lol)
 ck("tft 피벗 공식·출처 표기", "겹치는 핵심 유닛 1명당 +3" in tft and "평균 등수(19.2 메타 집계)" in tft)

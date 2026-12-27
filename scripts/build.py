@@ -531,6 +531,46 @@ EXTRA_APPS = {
     },
 }
 
+# 178-B: VideoGame JSON-LD genre — slug → 언어별 장르 표기.
+# 공식 출처로 확인된 장르만 적습니다(178-A 실측: 노드 102개 전부 genre 누락).
+# ananta·gta-6 는 178-A 공식 매핑안 그대로, dednet·palworld-mobile 은
+# data/games/<slug>/game_meta.json 의 genres 라벨(플랫폼 표기 '콘솔 우선'·
+# '모바일' 제외), silver-palace·genshin 은 공식 스토어 설명(open-world
+# detective action RPG / 오픈월드+액션 RPG), lol 은 Riot 공식 MOBA 표기,
+# maplestory 는 2D 횡스크롤 MMORPG 입니다. 여기 없는 slug 는 genre 를
+# 추측해 채우지 않고 생략합니다.
+VIDEO_GAME_GENRES: dict[str, dict[str, list[str]]] = {
+    "ananta": {"ko": ["어반 오픈 월드 RPG"], "en": ["Urban open world RPG"],
+               "zh-Hant": ["都市題材開放世界 RPG"]},
+    "gta-6": {"ko": ["액션 어드벤처"], "en": ["Action Adventure"],
+              "zh-Hant": ["動作與冒險"]},
+    "dednet": {"ko": ["멀티플레이 FPS", "로그라이트"],
+               "en": ["Multiplayer FPS", "Roguelite"],
+               "zh-Hant": ["多人 FPS", "Roguelite"]},
+    "palworld-mobile": {"ko": ["팰 수집", "오픈월드 생존"],
+                        "en": ["Creature collection", "Open-world survival"],
+                        "zh-Hant": ["幻獸收集", "開放世界生存"]},
+    "silver-palace": {"ko": ["오픈월드 추리 액션 RPG"],
+                      "en": ["Open-world detective action RPG"],
+                      "zh-Hant": ["開放世界推理動作 RPG"]},
+    "genshin": {"ko": ["오픈월드 액션 RPG"], "en": ["Open-world action RPG"],
+                "zh-Hant": ["開放世界動作 RPG"]},
+    "lol": {"ko": ["MOBA"], "en": ["MOBA"], "zh-Hant": ["MOBA"]},
+    "maplestory": {"ko": ["2D 횡스크롤 MMORPG"],
+                   "en": ["2D side-scrolling MMORPG"],
+                   "zh-Hant": ["2D 橫向捲軸 MMORPG"]},
+}
+
+
+def video_game_genre(slug: str | None, lang: str) -> list[str] | None:
+    """178-B: 확인된 장르만 반환 — 매핑에 없는 slug 는 None(genre 생략)."""
+    genres = VIDEO_GAME_GENRES.get(slug or "")
+    if not genres:
+        return None
+    values = genres.get(lang) or genres.get("en") or []
+    return list(values) or None
+
+
 # 허브 첫 화면에서 바로 눌러 들어가는 실전 도구. (i18n 키, 게임 slug 또는 None, href)
 HUB_TOOLS = [
     ("lol-aug", "lol", "#tab-mayhem"),
@@ -693,7 +733,7 @@ EXTRA_APP_PENDING_CONTRACT: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("JSON-LD", (r'<script type="application/ld\+json">',)),
     ("JSON-LD dateModified", (r'"dateModified"',)),
     ("AdSense 소유확인 메타", (r'<meta name="google-adsense-account"',)),
-    ("허브 홈 링크", (r'href="\{\{BASE\}\}/"',)),
+    ("허브 홈 링크", (r'href="\{\{BASE\}\}/{lang}/"',)),
     ("탭 앵커(id=\"tab-…\")", (r'id="tab-[A-Za-z0-9_-]+"',)),
 )
 _EXTRA_APP_KNOWN_PLACEHOLDERS = ("ORIGIN", "BASE", "SITE_NAME", "BUILD_DATE", "BUILD_ID", "NAV")
@@ -705,7 +745,7 @@ def extra_app_contract_missing(slug: str) -> list[str]:
     · site/extra/<slug>/index.html 실재
     · 공통 크롬 계약 — unify_extra_chrome 이 data-nx-lang 이 없을 때 data-nx-nav-toggle 을 요구
     · check_build 의 독립 허브 표지 — canonical · og:title/image · hreflang · JSON-LD(dateModified) ·
-      애드센스 소유확인 메타 · 루트 홈 링크 · 탭 앵커(검색 색인 하위 툴)
+      애드센스 소유확인 메타 · 언어 홈 링크({{BASE}}/<lang>/) · 탭 앵커(검색 색인 하위 툴)
     · 치환되지 않을 미지의 {{PLACEHOLDER}} 없음
     · data/apps.json pending_apps.<slug> 메타(이름·별칭·도구·상태, #tab- 앵커 도구 1개 이상) 실재
     · data/i18n.json hub.<slug>.card 또는 .desc 3언어 키 실재(120-A I18nCoverageTests)
@@ -3036,6 +3076,9 @@ class Site:
     <ul class="nh-pinned-list" data-pinned-list></ul>
   </div>
 </section>
+<!-- 183-B CLS slot: JS fills the 172 onboarding card here instead of insertBefore;
+     reserve marker expands it to card height from first paint. -->
+<section class="nx172b nx172b-slot" data-nx172b-slot aria-hidden="true"></section>
 <section class="nh-sec nh-games" id="games">
   <div class="nh-wrap">
     <div class="nh-sec-head nh-sec-head--games">
@@ -5045,6 +5088,10 @@ class Site:
         if game is not None:
             article["about"] = {"@type": "VideoGame", "name": game.title(lang),
                                "url": f"{self.origin}{self.url(lang, game, 'home')}"}
+            # 178-B: 확인된 장르만 genre 로(매핑 없으면 생략).
+            genre = video_game_genre(game.slug, lang)
+            if genre:
+                article["about"]["genre"] = genre
         else:
             # 063-A: 독립 허브 게임(실버 팰리스 등) 가이드도 about 을 붙입니다.
             group = self.guide_game_slug(guide)
@@ -5052,6 +5099,9 @@ class Site:
                 article["about"] = {"@type": "VideoGame",
                                     "name": self.app_label(group, lang),
                                     "url": f"{self.origin}{self.extra_app_href(group)}"}
+                genre = video_game_genre(group, lang)
+                if genre:
+                    article["about"]["genre"] = genre
         if guide.tags:
             article["keywords"] = ", ".join(guide.tags)
         graph = [article, {"@type": "BreadcrumbList", "itemListElement": items}]
@@ -5208,6 +5258,10 @@ class Site:
             "author": {"@type": "Organization", "name": meta.get("developer", "")},
             "gamePlatform": [p.get("label", "") for p in meta.get("platforms", [])],
         }
+        # 178-B: 확인된 장르만 genre 로(매핑 없으면 생략).
+        genre = video_game_genre(game.slug, lang)
+        if genre:
+            video_game["genre"] = genre
         if game.title_en() != game.title(lang):
             video_game["alternateName"] = [game.title_en()]
         for key in ("publisher", "author"):
@@ -7491,6 +7545,11 @@ def main() -> int:
     # 154-A: PR #274 데이터 산출물 6종을 검증 후 dist/data/... 로 복사(없으면 안내만).
     copy_pr274_meta_data()
     generated = site.build_generated_data()
+    # 168-B: 데이터 매니페스트(dist/data/manifest.json) — 168-A 스크립트 병합 전에는 건너뛴다.
+    if importlib.util.find_spec("build_data_manifest") is not None:
+        import build_data_manifest; build_data_manifest.write_manifest()  # 168-A 가이드 1줄
+    else:
+        print("[build] 안내: scripts/build_data_manifest.py 없음 — 데이터 매니페스트 건너뜀 (168-A 병합 후 자동 생성)")
 
     files = sum(1 for p in DIST.rglob("*") if p.is_file())
     print(f"[build] 완료 — 콘텐츠 페이지 {pages}개 (게임 {len(site.games)} × 언어 {len(site.languages)}), "

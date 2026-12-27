@@ -514,15 +514,15 @@ def check_sts2(data: dict, faq: list) -> None:
     for key in ("character_stats_editorial", "card_tiers_editorial", "card_text_source_editorial",
                 "card_pool_editorial", "archetype_tips_editorial"):
         check(f"{cid}: {key} official:false · basis", facts[key]["official"] is False and bool(facts[key].get("basis")))
-    check(f"{cid}: 카드 티어 편집 평가 값 S 20·A 24·B 21",
+    check(f"{cid}: 카드 티어 평가 값 S 20·A 24·B 21",
           facts["card_tiers_editorial"]["value"] == {"S": 20, "A": 24, "B": 21})
     check(f"{cid}: STS2.GG·위키 비공식 출처",
           any("sts2.gg" in u for u in facts["card_text_source_editorial"]["sources"])
           and any("slaythespire.wiki.gg" in u for u in facts["card_text_source_editorial"]["sources"]))
 
     rules = data["rules"]
-    check(f"{cid}: 규칙 문자열(티어 편집 평가·베타 더 풀·해금 순서·S 20장)",
-          "편집 평가" in rules["tier"] and "v0.113.0" in rules["fool_beta"] and "→" in rules["unlock_order"]
+    check(f"{cid}: 규칙 문자열(티어 평가·베타 더 풀·해금 순서·S 20장)",
+          "평가" in rules["tier"] and "v0.113.0" in rules["fool_beta"] and "→" in rules["unlock_order"]
           and "20장" in rules["s_count"])
 
     for el in data["hub_elements"]:
@@ -531,8 +531,8 @@ def check_sts2(data: dict, faq: list) -> None:
         check(f"{cid}: 허브 함수 {fn}()", f"function {fn}(" in hub)
     for k in data["local_storage_keys"]:
         check(f"{cid}: 허브 로컬 저장 키 '{k}'", f"'{k}'" in hub or f'"{k}"' in hub)
-    check(f"{cid}: 허브 안내 문구(티어는 NEXA 편집 평가·공식 통계 아님)",
-          "NEXA 편집 평가" in hub and "공식 통계가 아닙니다" in hub)
+    check(f"{cid}: 허브 안내 문구(티어는 NEXA 평가·공식 통계 아님)",
+          "NEXA 평가" in hub and "공식 통계가 아닙니다" in hub)
     check(f"{cid}: 허브 탭 표기 '캐릭터 · 카드' 6명 · '패치 · 팁' 0.115.0",
           "캐릭터 · 카드 <small>6명</small>" in hub and "패치 · 팁 <small>0.115.0</small>" in hub)
     check(f"{cid}: 허브 문구(더 풀·Blitz·Dread 베타 전용)",

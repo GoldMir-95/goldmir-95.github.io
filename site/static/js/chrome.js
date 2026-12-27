@@ -390,8 +390,11 @@
        로컬(localStorage) 기록은 기존대로 이 브라우저에만 남습니다. */
     var SAFE_KEYS = {
       slug: 1, game: 1, lang: 1, page: 1, results: 1, on: 1,
-      tool: 1, action: 1, result: 1, count: 1
+      tool: 1, action: 1, result: 1, count: 1,
+      /* 173-B 비PII 분석 차원 — 아래 sanitize 에서 열거값·slug 형태로만 통과시킵니다. */
+      device_class: 1, game_slug: 1
     };
+    var DEVICE_CLASSES = { mobile: 1, tablet: 1, desktop: 1, unknown: 1 };
     function lenBucket(value) {
       var n = String(value === undefined || value === null ? "" : value).length;
       if (!n) return "0";
@@ -427,6 +430,14 @@
         } else if (key === "href" || key === "path") {
           var p = scrubPII(pathOnly(value));
           if (p) out.path = p;
+        } else if (key === "device_class") {
+          /* 173-B: 뷰포트 너비 버킷 열거값만 — UA·화면 해상도 원문은 보내지 않습니다. */
+          var dc = clean(value, 16).toLowerCase();
+          if (DEVICE_CLASSES[dc]) out.device_class = dc;
+        } else if (key === "game_slug") {
+          /* 173-B: 소문자 slug 형태만 — 그 외 값은 차원 오염 방지를 위해 버립니다. */
+          var gs = clean(value, 40).toLowerCase();
+          if (/^[a-z0-9][a-z0-9-]*$/.test(gs)) out.game_slug = gs;
         } else if (SAFE_KEYS[key]) {
           out[key] = typeof value === "string" ? scrubPII(clean(value, 40)) : value;
         }
@@ -496,6 +507,22 @@
       } catch (error) {}
     }
 
+    /* ---- 173-B 비PII 분석 차원 ----
+       device_class: 뷰포트 너비 버킷(mobile <768 · tablet <1200 · desktop)만 씁니다.
+       UA·정확한 해상도·기기 모델은 수집하지 않습니다. game_slug: body[data-game]
+       (빌드가 심은 게임 slug), 게임 페이지가 아니면 "hub". */
+    function deviceClass() {
+      try {
+        var w = window.innerWidth;
+        if (typeof w !== "number" || !isFinite(w) || w <= 0) return "unknown";
+        return w < 768 ? "mobile" : w < 1200 ? "tablet" : "desktop";
+      } catch (error) { return "unknown"; }
+    }
+    function gameSlug() {
+      var g = clean(bodyAttr("data-game") || "", 40).toLowerCase();
+      return /^[a-z0-9][a-z0-9-]*$/.test(g) ? g : "hub";
+    }
+
     /* ---- 한 건 기록 ---- */
     function record(name, params) {
       if (!name) return;
@@ -507,6 +534,9 @@
         store.sessions = (store.sessions || 0) + 1;
       }
       params = params || {};
+      /* 173-B: 모든 이벤트에 차원을 붙입니다. 외부 전송은 기존 동의·호스트 게이트를 그대로 탑니다. */
+      if (!params.device_class) params.device_class = deviceClass();
+      if (!params.game_slug) params.game_slug = gameSlug();
       var event = { e: name, t: now };
       for (var key in params) {
         if (Object.prototype.hasOwnProperty.call(params, key)) event[key] = params[key];
@@ -663,6 +693,8 @@
       sink: null,
       /* 외부(GA4 등)로 넘기는 payload 안전화 규칙 — JS 유닛 테스트·점검용 공개. */
       sanitize: sanitizeForForward,
+      /* 173-B: 현재 페이지의 비PII 차원 — 점검·테스트용 공개(전송 아님). */
+      dimensions: function () { return { device_class: deviceClass(), game_slug: gameSlug() }; },
       read: function () { return load(); },
       summary: function () {
         var data = load();
@@ -707,6 +739,8 @@
             lang: langOf(),
             page: clean(bodyAttr("data-page") || "hub", 40),
             game: clean(bodyAttr("data-game") || "", 40),
+            device_class: deviceClass(),
+            game_slug: gameSlug(),
             ref: referrerHost()
           });
           return !!window.__NEXA_PV_FORWARDED__;

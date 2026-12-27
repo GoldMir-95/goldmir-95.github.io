@@ -2,10 +2,10 @@
 """068-B LoL 티어/랭킹 UX 회귀 테스트 (오프라인).
 
 - 티어 배지 색상 구분(S+/S/A/B, 밝은 테마 AA 색), 티어 그룹 헤더+개수.
-- 솔로 정렬 칩·편집 티어 필터 칩, 해시 딥링크(tier-s), 초기화.
+- 솔로 정렬 칩·추천 티어 필터 칩, 해시 딥링크(tier-s), 초기화.
 - 검색 연동: 다른 포지션 이동 칩(검색어 유지), 초성 검색 유지.
 - 수치 바: 승률 % 그대로+50% 눈금, PS·픽률·밴율은 전체 기준(필터 무관),
-  편집 포지션은 수치 없이 편집 추천 구분 유지(날조 금지).
+  편집 포지션은 수치 없이 추천 구분 유지(날조 금지).
 - 모바일 한 손: 포지션 5열 한 줄, 칩 44px, 가로 스크롤 칩 행, 글자 하한 11.5px.
 - node 목 DOM으로 실제 렌더 실행.
 """
@@ -106,7 +106,7 @@ if node and m_data and m_script:
     out.jungGroups=(jung.match(/class="tier-group"/g)||[]).length;
     out.jungTierColors=['is-s','is-a','is-b'].every(c=>jung.includes('solo-tier '+c));
     out.jungNoPercent=!jung.includes('%');
-    out.jungEditLabel=jung.includes('NEXA 편집 추천 · 실측 수치 없음');
+    out.jungEditLabel=jung.includes('NEXA 추천 · 실측 수치 없음');
     setSoloTierF('S');
     const jungS=document.getElementById('solo-rows').innerHTML;
     out.jungSRows=(jungS.match(/class="srow is-edit"/g)||[]).length;

@@ -3,7 +3,7 @@
 
 - 상세 챔피언 24명 이상(기존 12 + 신규 12), 전원 빌드(시작/코어 3종/상황)·룬·
   스킬 순서·카운터(어려움/수월 각 3, 풀 안 id)·증바람 팁 보유.
-- 수치 날조 금지: 신규 12명 칼바람 보정치는 null(미확인 표기), 편집 추천·패치 26.24 명시.
+- 수치 날조 금지: 신규 12명 칼바람 보정치는 null(미확인 표기), 추천·패치 26.24 명시.
 - 12 하드코딩 문구(12챔피언 등) 잔존 없음, i18n·image-registry 동기화.
 - 067-A CSS 레이어 글자 하한 11.5px, 모달 렌더 문자열 존재.
 """
@@ -47,9 +47,9 @@ check("전원 상황별 아이템 3개(조건+아이템)", all(
 check("전원 룬·소환사 주문", all(
     (c.get("runes") or {}).get("key") and c["runes"].get("pri") and c["runes"].get("sec")
     and len(c.get("summoners") or []) == 2 for c in champs))
-check("전원 스킬 순서 Q/W/E 순열+26.24 편집 추천 표기", all(
+check("전원 스킬 순서 Q/W/E 순열+26.24 추천 표기", all(
     sorted((c.get("skillOrder") or {}).get("order") or []) == ["E", "Q", "W"]
-    and "26.24" in c["skillOrder"]["note"] and "편집 추천" in c["skillOrder"]["note"] for c in champs))
+    and "26.24" in c["skillOrder"]["note"] and "추천" in c["skillOrder"]["note"] for c in champs))
 check("전원 증바람 팁", all(len(c.get("mayhemTip") or "") >= 30 for c in champs))
 check("전원 카운터 어려움/수월 각 3·풀 안·자기 제외·근거", all(
     len(c["counters"][k]) == 3
@@ -64,14 +64,14 @@ check("전원 1순위 증강이 평가 목록 안", all(c["bestAug"] in c["augSc
 check("신규 12명 보정치 날조 없음(null=미확인)", all(
     c["mod"] == {"dealt": None, "taken": None, "haste": None, "heal": None}
     and c["nerf"] == "보정 미확인" for c in champs if c["id"] in NEW))
-check("편집 추천·패치 26.24 명시(dataChecked)", "NEXA 편집 추천" in data["dataChecked"]["note"]
+check("추천·패치 26.24 명시(dataChecked)", "NEXA 추천" in data["dataChecked"]["note"]
       and "26.24" in data["dataChecked"]["note"] and "24챔피언" in data["dataChecked"]["note"]
       and "미확인" in data["dataChecked"]["note"])
 check("12챔피언 하드코딩 잔존 없음", "12챔피언" not in lol and "챔피언 12명" not in lol)
 check("24챔피언 문구 동기화", lol.count("24챔피언") >= 5 and 'id="kpi-champs">24<' in lol)
 check("모달 렌더: 스킬 순서·증바람 팁·시작/상황·보정 숨김(074-B)", all(s in lol for s in (
-    "스킬 순서", "증바람 팁 · NEXA 편집 추천", "시작 아이템", "상황별 아이템",
-    "d68ModRow('가하는 피해', c.mod.dealt, false)", "패치 26.24 기준 NEXA 편집 추천"))
+    "스킬 순서", "증바람 팁 · NEXA 추천", "시작 아이템", "상황별 아이템",
+    "d68ModRow('가하는 피해', c.mod.dealt, false)", "패치 26.24 기준 NEXA 추천"))
     and ">보정 미확인<" not in lol)
 
 i18n = (ROOT / "data/i18n.json").read_text(encoding="utf-8")

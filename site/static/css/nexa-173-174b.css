@@ -1,0 +1,11 @@
+/* 173~174-B 데이터 신선도 배지 — --nx-* 토큰만 사용, 카드 우하단 작은 칩.
+   fresh=초록 계열, stale=amber, old=rose. 텍스트가 상태를 함께 말하므로 색만으로 구분하지 않는다. */
+.nx173-fresh{position:absolute;right:10px;bottom:10px;z-index:2;display:inline-flex;align-items:center;
+  min-height:24px;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;line-height:1.3;
+  background:var(--nx-surface,#fff);color:var(--nx-muted,#5b6577);
+  border:1px solid var(--nx-border-solid,#dde3ec);pointer-events:none;white-space:nowrap}
+.nx173-fresh.is-fresh{color:var(--nx-up,#047857);border-color:currentColor}
+.nx173-fresh.is-stale{color:#b45309;border-color:currentColor}
+.nx173-fresh.is-old{color:var(--nx-accent,#c9184a);border-color:currentColor}
+[data-updated]{position:relative}
+@media (max-width:520px){.nx173-fresh{right:8px;bottom:8px;font-size:12px}}

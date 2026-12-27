@@ -106,7 +106,7 @@ check("solo search preset only when in a solo position list",
       and "renderSolo()" in block)
 check("honest notes for missing build/solo entry",
       "빌드·룬·카운터 상세는 준비된 24챔피언만 있어요" in block
-      and "솔로 전 포지션 추천(탑 실측·그 외 편집 티어)에 이 챔피언은 없어요" in block)
+      and "솔로 전 포지션 추천(탑 실측·그 외 추천 티어)에 이 챔피언은 없어요" in block)
 
 # ---------- 기존 도감 회귀 + CSS ----------
 for marker in ('id="tab-roster"', 'id="view-roster"', 'id="roster-grid"',

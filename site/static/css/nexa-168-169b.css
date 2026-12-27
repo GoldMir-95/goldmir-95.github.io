@@ -1,0 +1,4 @@
+/* 168~169-B — 0건 클러스터 제안 칩 · 운영 상태 카드 (밝고 단순하게) */
+.nx168-cluster{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}
+.nx168-cluster-label{font-size:.85em;opacity:.75}
+.nx168-chip{cursor:pointer}

@@ -116,7 +116,7 @@ check("arc owned toggle off", a.eval("localStorage.getItem('nexa:arc:owned:v1')"
 # 상세: 클래스 순위 + 보유 토글
 a.eval("openDetail('Anvil')")
 modal = a.eval("document.getElementById('modal-box').innerHTML")
-check("arc detail class rank", "내 순위" in modal and "편집 기준" in modal and "☆ 보유 표시" in modal)
+check("arc detail class rank", "내 순위" in modal and "추천 기준" in modal and "☆ 보유 표시" in modal)
 a.eval("toggleOwned('Anvil')")
 check("arc detail owned state", "★ 보유 중" in a.eval("document.getElementById('modal-box').innerHTML"))
 a.eval("closeModal(); resetFilters()")

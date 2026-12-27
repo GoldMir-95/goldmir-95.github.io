@@ -5,9 +5,9 @@
     NEXA_ROOT=/workspace/work/037e-before python3 tests/037e/verify_priority_my_037e.py  # 수정 전 실패 재현
 
 확인 항목
-  A. 정렬 기준 안내 — ① 마감 임박 → ② 날짜만 있는 일정(시각 미확인) → ③ 관심 게임 순서 → ④ 짧은 행동 순
+  A. 정렬 기준 안내 — ① 마감 임박 → ② 날짜만 있는 일정(시각 미정) → ③ 관심 게임 순서 → ④ 짧은 행동 순
   B. ① 마감 임박: 48시간 안 코드 만료·점검 시작·일일/주간 초기화 → 마감 가까운 순
-  C. ② 날짜만 있는 일정: ‘시각 미확인’ 표기, ① 다음·③ 앞에 배치
+  C. ② 날짜만 있는 일정: ‘시각 미정’ 표기, ① 다음·③ 앞에 배치
   D. ③ 관심 게임 순서: 즐겨찾기 순서(nexa:favs:v1)대로 정렬
   E. ④ 짧은 행동 순: 같은 단계·같은 관심 순위에서는 적은 항목(코드 복사 1탭 → 숙제 4개 → 주간 2개 …) 먼저
   F. 항목마다 우선순위 라벨(.my-prio)과 근거 문장(우선순위 근거)이 표시됨
@@ -69,10 +69,10 @@ def main() -> int:
 
     # ---------------- A. 정적 안내 ----------------
     guide = H.html_block_text("site/extra/my/index.html", "adv-prio-guide")
-    for kw in ("마감 임박", "시각 미확인", "관심 게임", "짧은 행동"):
+    for kw in ("마감 임박", "시각 미정", "관심 게임", "짧은 행동"):
         ok(kw in guide, f"[A] #adv-prio-guide에 ‘{kw}’ 포함", guide[:120])
     ov_guide = H.html_block_text("site/extra/my/index.html", "adv-ov-guide")
-    ok(all(kw in ov_guide for kw in ("마감 임박", "시각 미확인", "관심 게임", "짧은 행동")),
+    ok(all(kw in ov_guide for kw in ("마감 임박", "시각 미정", "관심 게임", "짧은 행동")),
        "[A] 개요 비서 카드 #adv-ov-guide 정렬 기준 안내", ov_guide[:120])
 
     # ---------------- B/C/D/F: 2026-12-16 10:00, 관심 게임 [원신, 실팰, 명조] ----------------
@@ -87,7 +87,7 @@ def main() -> int:
     ok(keys[:3] == ["daily:genshin", "daily:silver-palace", "daily:wuwa"],
        "[D] 관심 게임 순서(원신→실팰→명조) 일일 항목 먼저", str(keys))
     ok(tiers == sorted(tiers) and tiers[0] == 1 and tiers[-1] == 3,
-       "[B] 단계 비내림차순(① 마감 임박 → ② 시각 미확인 → ③ 관심 게임)", str(tiers))
+       "[B] 단계 비내림차순(① 마감 임박 → ② 시각 미정 → ③ 관심 게임)", str(tiers))
     ok(all(k.startswith(("daily:", "code:")) for k, a in by_key.items() if a["tier"] == 1),
        "[B] 1단계에는 마감 임박(일일·48시간 안 코드)만", str(tiers))
 
@@ -103,14 +103,14 @@ def main() -> int:
     else:
         ok(True, "[B/F] 48시간 안에 만료되는 공식 코드가 없어 코드 항목 없음(현재 데이터 기준)")
     d = by_key.get("dateonly:t-patch") or a0
-    ok(d["key"] == "dateonly:t-patch" and d["prio"] == "시각 미확인" and d["badge"] == "시각 미확인",
-       "[C] 날짜만 있는 일정 — ‘시각 미확인’ 배지·라벨", str(d))
-    ok("시각 미확인(날짜만 공지)" in d["why"] and "② 날짜만 있는 일정" in d["why"] and "롤토체스 19.2 패치" in d["title"],
+    ok(d["key"] == "dateonly:t-patch" and d["prio"] == "시각 미정" and d["badge"] == "시각 미정",
+       "[C] 날짜만 있는 일정 — ‘시각 미정’ 배지·라벨", str(d))
+    ok("시각 미정(날짜만 공지)" in d["why"] and "② 날짜만 있는 일정" in d["why"] and "롤토체스 19.2 패치" in d["title"],
        "[C] 날짜만 있는 일정 근거 문장", d["why"])
     di = acts.index(d) if d in acts else -1
     ok(d["tier"] == 2 and di > 0 and all(x["tier"] == 1 for x in acts[:di]) and all(x["tier"] >= 2 for x in acts[di:]),
        "[C] 날짜만 있는 일정은 마감 임박 다음·관심 게임 일반 항목 앞")
-    ok('data-u=""' in html, "[C] 시각 미확인 항목을 긴급(urgent) 색으로 표시하지 않음")
+    ok('data-u=""' in html, "[C] 시각 미정 항목을 긴급(urgent) 색으로 표시하지 않음")
     ok(bool(w_items) and all(a["prio"].startswith("관심 게임 ") for a in w_items) and w_items[0]["key"] == "weekly:genshin",
        "[D] 관심 게임 항목 라벨·순서", str([(a["key"], a["prio"]) for a in w_items]))
     ok("④ 짧은 행동" in a0["why"] and "숙제 4개" in a0["why"], "[F] 근거 문장에 짧은 행동(숙제 4개)")

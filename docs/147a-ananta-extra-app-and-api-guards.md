@@ -28,7 +28,7 @@
 - **`extra_app_contract_missing(slug)`** — 편입 가능 여부를 판정해 아직 못 채운 조건 목록을 돌려준다(빈 목록 = 편입 가능):
   1. `site/extra/ananta/index.html` 실재
   2. 공통 크롬 계약 — `data-nx-lang` 또는 `<button … data-nx-nav-toggle …>` (`unify_extra_chrome` 이 die 하지 않을 조건)
-  3. `check_build` 독립 허브 표지 — canonical · og:title · og:image · `hreflang="ko"` · JSON-LD · JSON-LD `dateModified` · `google-adsense-account` 메타 · `{{BASE}}/` 홈 링크 · `id="tab-…"` 앵커
+  3. `check_build` 독립 허브 표지 — canonical · og:title · og:image · `hreflang="ko"` · JSON-LD · JSON-LD `dateModified` · `google-adsense-account` 메타 · `{{BASE}}/ko/` 홈 링크 · `id="tab-…"` 앵커
   4. 미지의 `{{PLACEHOLDER}}` 없음
   5. `data/apps.json pending_apps.ananta` — `name`·`aliases`·`tools`·`states`·`status` + `#tab-` 앵커 도구 ≥1
   6. `data/i18n.json` `hub.ananta.card` 또는 `.desc` 3언어 키 (120-A I18nCoverageTests)
@@ -63,7 +63,7 @@
 |---|---|---|---|
 | 1 | `site/extra/ananta/index.html` 이 `source` 에 병합(PR #266) | ✗ (PR 대기) | 뮤즈 |
 | 2 | 페이지에 공통 크롬(`data-nx-nav-toggle`/`data-nx-lang`) | ✗ | 뮤즈 |
-| 3 | canonical·og:title·og:image·`hreflang="ko"`·JSON-LD(`dateModified`)·AdSense 소유확인 메타·`{{BASE}}/` 홈 링크 | ✗ | 뮤즈 |
+| 3 | canonical·og:title·og:image·`hreflang="ko"`·JSON-LD(`dateModified`)·AdSense 소유확인 메타·`{{BASE}}/ko/` 홈 링크 | ✗ | 뮤즈 |
 | 4 | 페이지에 `id="tab-…"` 앵커 + `pending_apps.ananta.tools` 에 `#tab-` 앵커 도구 | ✗ (지금 tools 는 `/ko/ananta/…` 경로 3개) | 뮤즈 페이지 + 피클 data |
 | 5 | `data/i18n.json` `hub.ananta.card` 또는 `.desc` 3언어 | ✗ | 피클 data — 추가 시 i18n 키 수 스냅샷 741→742 (`tests/120a`·`tests/119a`·`tests/113a`) 동반 갱신 |
 | 6 | 빌드: `build.py --clean`·`check_build.py` **0 오류** (실측: 위 표지를 채운 시험 페이지로 확인) | 시뮬레이션 통과 | — |

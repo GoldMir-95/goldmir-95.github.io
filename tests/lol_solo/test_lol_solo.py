@@ -42,8 +42,8 @@ def test_page_hooks_and_no_competitor_branding():
     # 경쟁 브랜드 전면 표기 금지(작은 출처 링크만 허용)
     visible = re.sub(r'href="[^"]*"', "", js)
     assert "LOL.PS" not in visible and "PS 점수" not in visible and "PS순" not in visible
-    # 편집 추천 명시(실측으로 오인 금지)
-    assert "NEXA 편집 추천" in js
+    # 추천 명시(실측으로 오인 금지)
+    assert "NEXA 추천" in js
 
 
 def test_position_counts_and_embedded_data():

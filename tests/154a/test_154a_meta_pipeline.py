@@ -152,7 +152,7 @@ def _write_pr274_fixtures(root: Path) -> None:
             "trend": "new",
             "name": c.get("name"),
             "avg_place": None,
-            "summary": f"기준 스냅샷 없음 — 파생 순위 {i + 1}위(편집 티어 기준)",
+            "summary": f"기준 스냅샷 없음 — 파생 순위 {i + 1}위(추천 티어 기준)",
         })
     deltas = {
         "schema_version": "1.0",

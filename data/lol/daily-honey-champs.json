@@ -9,8 +9,8 @@
   "generated_at": "2026-12-26T18:35:00+09:00",
   "editorial": true,
   "status": "normalized-draft",
-  "selection_rule": "score = 편집 티어 점수(S+ 3 · S 2 · A 1) × 100 + 대표 증강 점수(augScores[bestAug]) — 내림차순 상위 5명을 오늘의 꿀챔으로 표기",
-  "note": "날짜별 자동 회전 없음 — 기준일(2026-12-26)의 편집 순위 상위 5명을 고정 표기합니다. 실경기 승률·표본이 아닌 NEXA 편집 추천이며 패치·데이터 갱신 시 다시 계산합니다.",
+  "selection_rule": "score = 추천 티어 점수(S+ 3 · S 2 · A 1) × 100 + 대표 증강 점수(augScores[bestAug]) — 내림차순 상위 5명을 오늘의 꿀챔으로 표기",
+  "note": "날짜별 자동 회전 없음 — 기준일(2026-12-26)의 추천 순위 상위 5명을 고정 표기합니다. 실경기 승률·표본이 아닌 NEXA 추천이며 패치·데이터 갱신 시 다시 계산합니다.",
   "source": {
     "hub": "site/extra/lol/index.html#lol-data",
     "guide": "data/guides/lol-aram-mayhem-augment-guide.json"

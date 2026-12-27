@@ -284,8 +284,8 @@ def check_extra_apps(site: "builder.Site") -> None:
         # 같은 도메인의 다른 허브로 가는 링크가 실제로 있는지
         if f'href="{app["url"]}"' not in raw:
             errors.append(f"{rel}: 자기 자신으로 가는 허브 링크 없음")
-        if f'href="{BASE}/"' not in raw:
-            errors.append(f"{rel}: 허브 홈({BASE}/) 링크 없음")
+        if f'href="{BASE}/{app["lang"]}/"' not in raw:
+            errors.append(f"{rel}: 허브 홈({BASE}/{app['lang']}/) 링크 없음")
         check_internal_links(rel, raw)
         _ = path
 

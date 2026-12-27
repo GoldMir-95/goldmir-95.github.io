@@ -136,6 +136,9 @@
   .sr-kpi b { font-family: var(--mono); font-size: 13px; font-weight: 800; color: var(--gold-2); }
   .sr-kpi span { font-size: 11.5px; font-weight: 600; color: var(--text-3); }
   .sr-hero-side { display: flex; flex-direction: column; gap: 7px; align-items: flex-end; }
+  /* 177-B CLS: 사이드 열이 auto라 JS 렌더 후 폭 444→372px·높이 539→598px로 바뀌며
+     히어로 전체가 밀렸다(@1280 CLS 0.154, 기준선 동일). 최종 크기로 고정 예약. */
+  @media (min-width: 881px) { .sr-hero-side { width: 372px; min-height: 598px; } }
   .sr-version-tag { padding: 10px 14px; border-radius: var(--radius-sm);
     border: 1px solid rgba(217, 180, 90, 0.34); background: rgba(217, 180, 90, 0.09);
     text-align: right; min-width: 218px; }
@@ -3215,7 +3218,7 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
         miniFace(c) + esc(c.ko) + ' <span class="mono" style="opacity:.6">' + (c.tier === "NEW" ? "4.8" : c.tier) + "</span></button>";
     }).join("");
     document.getElementById("pick-list").innerHTML = html ||
-      '<span style="font-size:11.5px;color:var(--text-3)">검색 결과가 없습니다.</span>';
+      '<span style="font-size:11.5px;color:var(--text-3)">검색 결과가 없어요. 다른 단어나 초성으로 찾아보세요.</span>';
   }
   window.renderPicker = renderPicker;
 

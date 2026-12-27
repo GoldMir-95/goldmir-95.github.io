@@ -1557,9 +1557,9 @@ def render_lol_aug(lol_data: dict, doc_data: dict, faq: list, *,
     return f"""
 <section class="nx-card tc" data-tool-content="lol-aram-augment-tier">
   <div class="nx-cb">
-    <p class="tc-meta">허브 증강 {len(augs)}종 · 상세 챔피언 {len(champs)}명 · 패치 {esc(patch_lbl)} · 데이터 기준일 {esc(v["checked"])} (허브 확인 {esc(v["data_checked"])}) · 공식 패치 노트 변경점과 커뮤니티 참고 티어·NEXA 편집 추천 점수를 구분 표기</p>
+    <p class="tc-meta">허브 증강 {len(augs)}종 · 상세 챔피언 {len(champs)}명 · 패치 {esc(patch_lbl)} · 데이터 기준일 {esc(v["checked"])} (허브 확인 {esc(v["data_checked"])}) · 공식 패치 노트 변경점과 커뮤니티 참고 티어·NEXA 추천 점수를 구분 표기</p>
     <h2>증바람 증강 3택 비교기</h2>
-    <p class="tc-note">챔피언을 고르고 게임에 뜬 증강 3개를 선택하면 NEXA 편집 추천 점수 순위를 보여줍니다. 24명 상세 밖 챔피언이나 점수 없는 증강은 우열을 단정하지 않고 등급·효과·픽률만 표시합니다.</p>
+    <p class="tc-note">챔피언을 고르고 게임에 뜬 증강 3개를 선택하면 NEXA 추천 점수 순위를 보여줍니다. 24명 상세 밖 챔피언이나 점수 없는 증강은 우열을 단정하지 않고 등급·효과·픽률만 표시합니다.</p>
     <div class="tc-form">
       <label class="tc-inline-field">챔피언 <select data-tc-lol-champ aria-label="챔피언 선택">{champ_opts}</select></label>
       {pick_sels}
@@ -1567,7 +1567,7 @@ def render_lol_aug(lol_data: dict, doc_data: dict, faq: list, *,
     <div class="tc-result" data-tc-lol-result aria-live="polite">
       <p class="tc-answer"><strong>{init_headline}</strong></p>
       <p>{esc(init_sub)}</p>
-      <p class="tc-note">※ 편집 추천 점수는 실경기 승률이 아닙니다.</p>
+      <p class="tc-note">※ 추천 점수는 실경기 승률이 아닙니다.</p>
     </div>
     <h2>아수라장 증강 티어표 ({len(augs)}종)</h2>
     <div class="tc-bar">
@@ -1596,7 +1596,7 @@ def render_lol_aug(lol_data: dict, doc_data: dict, faq: list, *,
         <tbody>{ex_rows}</tbody></table></div></details>
     {_faq_html(faq)}
     {_099a_source_list(doc_data, "출처 목록(Riot 공식 패치 노트·참고)")}
-    <p class="tc-note">비공식 팬 도구입니다. 챔피언 점수는 NEXA 편집 추천이며 실경기 표본 승률이 아닙니다. 패치 26.24에서 변경된 증강 중 허브에 없는 5종은 추후 대조 후 반영합니다.</p>
+    <p class="tc-note">비공식 팬 도구입니다. 챔피언 점수는 NEXA 추천이며 실경기 표본 승률이 아닙니다. 패치 26.24에서 변경된 증강 중 허브에 없는 5종은 추후 대조 후 반영합니다.</p>
   </div>
   {embed_json("lol-aug-data", payload)}
 </section>"""
@@ -1940,7 +1940,7 @@ def render_arc(arc_data: dict, doc_data: dict, faq: list, *,
       <a class="tc-btn tc-link-btn" href="{esc(hub_href)}#tab-weapons">허브 무기 탭 ↗</a>
     </div>
     <div class="tc-scroll tc-long-scroll"><table class="tc-table">
-      <caption>PvP ✗는 PvP 사용 불가 표기입니다. 티어·수치는 공식 통계가 아닌 참고 편집값입니다.</caption>
+      <caption>PvP ✗는 PvP 사용 불가 표기입니다. 티어·수치는 공식 통계가 아닌 참고용 NEXA 값입니다.</caption>
       <thead><tr><th scope="col">무기</th><th scope="col">분류</th><th scope="col">탄약</th>
       <th scope="col">희귀도</th><th scope="col">PvP</th><th scope="col">PvE</th>
       <th scope="col">피해</th><th scope="col">연사</th><th scope="col">탄창</th>
@@ -2164,7 +2164,7 @@ def render_sts2(st_data: dict, doc_data: dict, faq: list, *,
     return f"""
 <section class="nx-card tc" data-tool-content="sts2-card-character-tier">
   <div class="nx-cb">
-    <p class="tc-meta">캐릭터 {len(all_chars)}명(정식 {len(v["chars"])}명 + 더 풀 베타) · 핵심 카드 {len(cards)}항목 · 아키타입 {v["arche_count"]}종 · 유물 {v["relic_count"]}항목 · <span class="tc-badge" data-official="true">공식</span> 정식 {esc(v["meta"].get("main", ""))} · 베타 {esc(v["meta"].get("beta", ""))} · <span class="tc-badge" data-official="false">참고</span> 카드 티어는 NEXA 편집 평가 · 데이터 기준일 {esc(v["checked"])}</p>
+    <p class="tc-meta">캐릭터 {len(all_chars)}명(정식 {len(v["chars"])}명 + 더 풀 베타) · 핵심 카드 {len(cards)}항목 · 아키타입 {v["arche_count"]}종 · 유물 {v["relic_count"]}항목 · <span class="tc-badge" data-official="true">공식</span> 정식 {esc(v["meta"].get("main", ""))} · 베타 {esc(v["meta"].get("beta", ""))} · <span class="tc-badge" data-official="false">참고</span> 카드 티어는 NEXA 평가 · 데이터 기준일 {esc(v["checked"])}</p>
     <h2>캐릭터·아키타입 덱 요약</h2>
     <div class="tc-bar">
       <label class="tc-inline-field">캐릭터 <select data-tc-sts2-deck-char aria-label="덱 요약 캐릭터">{deck_char_opts}</select></label>
@@ -2203,7 +2203,7 @@ def render_sts2(st_data: dict, doc_data: dict, faq: list, *,
     </div>
     {discrepancy_note}
     <div class="tc-scroll tc-long-scroll"><table class="tc-table">
-      <caption>캐릭터별 핵심 카드만 담은 편집 목록이며 전체 카드 풀이 아닙니다. 효과 문구는 영문 원문입니다.</caption>
+      <caption>캐릭터별 핵심 카드만 담은 추천 목록이며 전체 카드 풀이 아닙니다. 효과 문구는 영문 원문입니다.</caption>
       <thead><tr><th scope="col">카드</th><th scope="col">캐릭터</th><th scope="col">티어</th>
       <th scope="col">코스트</th><th scope="col">유형</th><th scope="col">희귀도</th>
       <th scope="col">효과</th></tr></thead>
@@ -2216,7 +2216,7 @@ def render_sts2(st_data: dict, doc_data: dict, faq: list, *,
     </details>
     {_faq_html(faq)}
     {_099a_source_list(doc_data, "출처 목록(공식 스팀 공지·참고)")}
-    <p class="tc-note">비공식 팬 도구입니다. 공식 버전·베타 일정과 편집 티어·아키타입 해설을 배지로 구분했습니다. 얼리 액세스 중이라 패치로 카드 수치가 바뀔 수 있습니다.</p>
+    <p class="tc-note">비공식 팬 도구입니다. 공식 버전·베타 일정과 추천 티어·아키타입 해설을 배지로 구분했습니다. 얼리 액세스 중이라 패치로 카드 수치가 바뀔 수 있습니다.</p>
   </div>
   {embed_json("sts2-card-data", payload)}
 </section>"""

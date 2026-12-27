@@ -3,7 +3,7 @@
 
 흐름 스트립·선택 챔피언 빌드/증강 패널·팀 조합 진단 개선·리롤 판단 카드·
 역할군 필터/검색 UX가 증바람 탭 첫 화면에 있고, 수치는 기존 lol-data
-편집 데이터에서만 도출되며 11.5px 하한·모바일 오버플로 규칙을 지키는지 확인.
+추천 데이터에서만 도출되며 11.5px 하한·모바일 오버플로 규칙을 지키는지 확인.
 """
 import json
 import pathlib
@@ -62,7 +62,7 @@ for needle in ("챔피언 선택", "추천 빌드 · 증강 3택", "팀 조합 �
 for needle in ("선택 챔피언 · 추천 빌드와 증강", 'id="d068-flow"', "d068RenderFlow",
                "추천 증강 TOP 3", "추천 빌드 방향", "시작 아이템",
                "상세 빌드 · 룬 · 카운터", "팀 조합에 넣기", "d068UseAug",
-               "편집 추천 · 실경기 표본 없음"):
+               "추천 · 실경기 표본 없음"):
     check(f"패널 {needle}", needle in HTML)
 check("render()에서 패널·리롤 갱신", "d068RenderFlow();\n    d068RenderSteps();\n    d068RenderReroll();" in HTML)
 # 패널 데이터 전제: 전 챔피언 빌드 3방향·추천 증강 실존·역할 방향 문구
@@ -92,7 +92,7 @@ for key, label, role_src in axes:
 for needle in ("리롤 판단 카드", 'id="d068-reroll"', "d068RenderReroll",
                "유지 추천", "벤치 확인 → 그래도 겹치면 리롤", "벤치부터 확인",
                "손에 익은 챔피언", "처음 잡는 챔피언", "d068SetFamiliar",
-               "편집 판단 · 실경기 승률 예측 아님",
+               "NEXA 판단 · 실경기 승률 예측 아님",
                "팀에 없는 역할(앞줄·지속딜·유틸)부터 확인"):
     check(f"리롤 {needle}", needle in HTML)
 check("유일 담당 판정", "유일한" in HTML and "sole" in HTML)

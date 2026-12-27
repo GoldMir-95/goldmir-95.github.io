@@ -1,0 +1,93 @@
+/* 172-B 신규 유저 10분 온보딩 체크리스트 — 홈(.nh-home) 전용 카드.
+   토큰은 nexa-chrome.css --nx-* 단일 출처를 쓴다. 모바일 390px 1열, 터치 44px. */
+.nx172b{box-sizing:border-box;margin:14px auto 0;width:min(1240px,calc(100% - 24px));
+  padding:16px;border:1px solid var(--nx-border-solid,#dde3ec);border-radius:16px;
+  background:var(--nx-surface,#fff);color:var(--nx-text,#1a2233)}
+.nx172b *{box-sizing:border-box}
+.nx172b-head{display:flex;gap:12px;align-items:flex-start;justify-content:space-between}
+.nx172b-title{margin:0;font-size:17px;line-height:1.35;font-weight:800;overflow-wrap:anywhere}
+.nx172b-sub{margin:4px 0 0;font-size:13px;line-height:1.55;color:var(--nx-muted,#5b6577);overflow-wrap:anywhere}
+.nx172b-dismiss{flex:none;width:44px;height:44px;border:0;border-radius:12px;background:transparent;
+  color:var(--nx-muted,#5b6577);font-size:20px;line-height:1;cursor:pointer}
+.nx172b-dismiss:hover,.nx172b-dismiss:focus-visible{background:var(--nx-surface-2,#f4f6f9);color:var(--nx-text,#1a2233)}
+.nx172b-bar{height:8px;border-radius:999px;background:var(--nx-surface-3,#e8ecf2);overflow:hidden;margin:12px 0 6px}
+.nx172b-bar span{display:block;height:100%;border-radius:999px;background:var(--nx-accent,#c9184a);transition:width .25s ease}
+.nx172b-count{margin:0 0 8px;font-size:12.5px;font-weight:700;color:var(--nx-muted,#5b6577);font-variant-numeric:tabular-nums}
+.nx172b-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.nx172b-step{display:flex;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--nx-border-solid,#dde3ec);
+  border-radius:12px;background:var(--nx-surface-2,#f4f6f9);min-width:0}
+.nx172b-step.is-done{opacity:.72}
+.nx172b-step.is-done .nx172b-step-text strong{text-decoration:line-through}
+.nx172b-check{display:flex;gap:10px;align-items:flex-start;flex:1 1 auto;min-width:0;min-height:44px;
+  padding:4px 0;cursor:pointer}
+.nx172b-check input{flex:none;width:22px;height:22px;margin:2px 0 0;accent-color:var(--nx-accent,#c9184a);cursor:pointer}
+.nx172b-step-text{display:grid;gap:2px;min-width:0}
+.nx172b-step-text strong{font-size:14px;line-height:1.4;overflow-wrap:anywhere}
+.nx172b-step-text span{font-size:12.5px;line-height:1.5;color:var(--nx-muted,#5b6577);overflow-wrap:anywhere}
+.nx172b-auto{font-style:normal;font-size:12px;font-weight:800;color:var(--nx-up,#047857)}
+.nx172b-go{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:6px 12px;
+  border:1px solid var(--nx-border-solid,#dde3ec);border-radius:999px;background:var(--nx-surface,#fff);
+  color:var(--nx-text,#1a2233);font-size:12.5px;font-weight:700;text-decoration:none;white-space:nowrap}
+.nx172b-go:hover,.nx172b-go:focus-visible{border-color:var(--nx-accent,#c9184a)}
+.nx172b-reset{margin-top:10px;min-height:44px;padding:6px 12px;border:0;border-radius:999px;
+  background:transparent;color:var(--nx-muted,#5b6577);font-size:12.5px;font-weight:700;cursor:pointer}
+.nx172b-reset:hover,.nx172b-reset:focus-visible{background:var(--nx-surface-2,#f4f6f9);color:var(--nx-text,#1a2233)}
+.nx172b-reopen{display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;
+  border:1px solid var(--nx-border-solid,#dde3ec);border-radius:999px;background:var(--nx-surface,#fff);
+  color:var(--nx-text,#1a2233);font-size:12.5px;font-weight:700;cursor:pointer}
+.nx172b:has(.nx172b-reopen){border:0;background:transparent;padding:0}
+@media (max-width:520px){
+  .nx172b{padding:14px 12px}
+  .nx172b-step{align-items:stretch;flex-direction:column;gap:4px}
+  .nx172b-go{align-self:flex-start}
+}
+@media (prefers-reduced-motion:reduce){.nx172b-bar span{transition:none}}
+
+/* 183-B CLS 슬롯 예약: 177/179-B의 #games margin-top 예약을 빌드 슬롯
+   (.nx172b-slot, #games 바로 앞)의 min-height로 옮겼다. 슬롯은 첫 페인트부터
+   흐름 안에 있어 margin 붕괴 보정(-8px)·:has() 의존이 없고, JS는 insertBefore
+   없이 슬롯을 제자리에서 채운다. 값은 카드 실측 높이(언어·폭별, 179-B 표에서
+   margin 보정분 6px을 뺀 값 + 데스크톱 552px 실측). 예약 마커가 없으면
+   (기존 유저) 슬롯은 display:none이라 빈 공간이 남지 않는다. */
+.nx172b-slot{display:none}
+html[data-nx172-reserve] .nx172b-slot{display:block;visibility:hidden}
+html[data-nx172-reserve="full"] .nx172b-slot{min-height:552px}
+html[data-nx172-reserve="reopen"] .nx172b-slot{min-height:44px}
+@media (max-width:767px){
+  html[lang="ko"][data-nx172-reserve="full"] .nx172b-slot{min-height:572px}
+  html[lang="en"][data-nx172-reserve="full"] .nx172b-slot{min-height:571px}
+  html[lang="zh-Hant"][data-nx172-reserve="full"] .nx172b-slot{min-height:552px}
+}
+@media (max-width:599px){
+  html[lang="ko"][data-nx172-reserve="full"] .nx172b-slot{min-height:808px}
+  html[lang="en"][data-nx172-reserve="full"] .nx172b-slot{min-height:808px}
+  html[lang="zh-Hant"][data-nx172-reserve="full"] .nx172b-slot{min-height:788px}
+}
+@media (max-width:519px){
+  html[lang="ko"][data-nx172-reserve="full"] .nx172b-slot{min-height:846px}
+  html[lang="en"][data-nx172-reserve="full"] .nx172b-slot{min-height:902px}
+  html[lang="zh-Hant"][data-nx172-reserve="full"] .nx172b-slot{min-height:808px}
+}
+@media (max-width:429px){
+  html[lang="ko"][data-nx172-reserve="full"] .nx172b-slot{min-height:883px}
+  html[lang="en"][data-nx172-reserve="full"] .nx172b-slot{min-height:925px}
+  html[lang="zh-Hant"][data-nx172-reserve="full"] .nx172b-slot{min-height:827px}
+}
+@media (max-width:389px){
+  html[lang="ko"][data-nx172-reserve="full"] .nx172b-slot{min-height:902px}
+  html[lang="zh-Hant"][data-nx172-reserve="full"] .nx172b-slot{min-height:865px}
+}
+@media (max-width:359px){
+  html[lang="ko"][data-nx172-reserve="full"] .nx172b-slot{min-height:945px}
+  html[lang="en"][data-nx172-reserve="full"] .nx172b-slot{min-height:945px}
+  html[lang="zh-Hant"][data-nx172-reserve="full"] .nx172b-slot{min-height:883px}
+}
+
+/* 179-B CLS 예약(pinned): 즐겨찾기 유저는 hub.js가 #my-games hidden을 늦게 풀어
+   #games가 밀린다(실측 섹션 높이 모바일 100px·데스크톱 104px). base.html 조기
+   스크립트가 favs>=1일 때만 마커를 심고, 그때만 숨은 섹션 높이를 예약한다.
+   display !important는 style.css 전역 [hidden]{display:none!important}를 이 예약에만 한해 덮기 위함. */
+html[data-nx-pinned-reserve] .nh-home .nh-pinned[hidden]{display:block!important;visibility:hidden;min-height:100px}
+@media (min-width:768px){
+  html[data-nx-pinned-reserve] .nh-home .nh-pinned[hidden]{min-height:104px}
+}

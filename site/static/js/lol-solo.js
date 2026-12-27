@@ -6,9 +6,9 @@
      패치·확인일을 화면에 표기한다. 런타임 조회가 성공하면 그 값으로 교체한다.
    - 승률·픽률·밴률: 실측 집계가 있는 탑 TOP10만 표시한다. 승률순 정렬은 실측 있는 챔피언을
      승률 내림차순으로 먼저 놓고, 나머지는 메타 티어순으로 뒤에 놓는다(없는 승률 날조 금지).
-   - 메타 티어: 포지션 내 플레이 비율 백분위(70점) + 편집 추천/탑 실측 순위 보정(최대 26점)으로
+   - 메타 티어: 포지션 내 플레이 비율 백분위(70점) + 추천/탑 실측 순위 보정(최대 26점)으로
      산정한 NEXA 메타 티어다. 승률 자체가 아니며 산정 근거를 화면에 명시한다.
-   - 추천 룬·카운터·팁: NEXA 편집 추천으로 명시. 실경기 통계로 표기하지 않는다. */
+   - 추천 룬·카운터·팁: NEXA 추천으로 명시. 실경기 통계로 표기하지 않는다. */
 (function () {
   'use strict';
   var POS = [
@@ -22,12 +22,12 @@
   var MIN_RATE = 0.5; /* 포지션 분류 기준: 플레이 비율 0.5% 이상 */
   var ROLE_KO = { Marksman: '원딜', Mage: '메이지', Tank: '탱커', Fighter: '전사', Support: '서포터', Assassin: '암살자' };
   var ARCH = {
-    Marksman: { key: '치명적 속도', pri: '정밀', sec: '영감', note: '평타 지속 딜 기준 편집 추천입니다. 포킹형이면 유성·정복자로 바꾸세요.' },
-    Mage: { key: '신비로운 유성', pri: '마법', sec: '영감', note: '스킬 포킹 기준 편집 추천입니다. 폭딜형이면 감전을 보세요.' },
-    Assassin: { key: '감전', pri: '지배', sec: '마법', note: '짧은 교환 폭딜 기준 편집 추천입니다.' },
-    Tank: { key: '착취의 손아귀', pri: '결의', sec: '영감', note: '라인 유지·탱킹 기준 편집 추천입니다. 진입형이면 여진을 보세요.' },
-    Fighter: { key: '정복자', pri: '정밀', sec: '결의', note: '긴 교전 지속 딜 기준 편집 추천입니다.' },
-    Support: { key: '콩콩이 소환', pri: '마법', sec: '영감', note: '견제·보호 기준 편집 추천입니다. 진입형 탱커면 여진을 보세요.' }
+    Marksman: { key: '치명적 속도', pri: '정밀', sec: '영감', note: '평타 지속 딜 기준 추천입니다. 포킹형이면 유성·정복자로 바꾸세요.' },
+    Mage: { key: '신비로운 유성', pri: '마법', sec: '영감', note: '스킬 포킹 기준 추천입니다. 폭딜형이면 감전을 보세요.' },
+    Assassin: { key: '감전', pri: '지배', sec: '마법', note: '짧은 교환 폭딜 기준 추천입니다.' },
+    Tank: { key: '착취의 손아귀', pri: '결의', sec: '영감', note: '라인 유지·탱킹 기준 추천입니다. 진입형이면 여진을 보세요.' },
+    Fighter: { key: '정복자', pri: '정밀', sec: '결의', note: '긴 교전 지속 딜 기준 추천입니다.' },
+    Support: { key: '콩콩이 소환', pri: '마법', sec: '영감', note: '견제·보호 기준 추천입니다. 진입형 탱커면 여진을 보세요.' }
   };
   var CACHE_KEY = 'nexa:lol-solo:v3';
   var CACHE_MS = 6 * 60 * 60 * 1000;
@@ -104,7 +104,7 @@
   }
   function badgeOf(c) {
     if (measuredById[c.id]) return { label: '탑 실측 ' + measuredById[c.id].rank + '위', cls: 'is-measured' };
-    if (editById[c.id]) return { label: '편집 추천 ' + editById[c.id].tier, cls: 'is-edit' };
+    if (editById[c.id]) return { label: '추천 ' + editById[c.id].tier, cls: 'is-edit' };
     return null;
   }
   function winOf(c, posOverride) {
@@ -132,7 +132,7 @@
       if (w != null) bonus += Math.max(0, Math.min(6, (w - 50) * 2));
     }
     var score = Math.round(pctile * 70 + bonus);
-    /* 편집 추천·실측 순위가 플레이 비율(구 패치 비율 포함)에 묻히지 않게 하한 보장 */
+    /* 추천·실측 순위가 플레이 비율(구 패치 비율 포함)에 묻히지 않게 하한 보장 */
     if (e && e.pos === posKey) score = Math.max(score, e.tier === 'S' ? 74 : e.tier === 'A' ? 58 : 45);
     if (m && posKey === 'top') score = Math.max(score, m.rank <= 3 ? 82 : m.rank <= 7 ? 68 : 55);
     var tier = score >= 78 ? 'S' : score >= 62 ? 'A' : score >= 45 ? 'B' : score >= 28 ? 'C' : 'D';
@@ -291,12 +291,12 @@
           + '<div class="lsx-kpi"><span>픽률 · 밴률 (실측)</span><b>' + esc(m.pick) + ' · ' + esc(m.ban) + '</b><small>종합 ' + esc(m.ps) + '</small></div>'
         : '<div class="lsx-kpi"><span>추천 핵심 룬</span><b>' + esc(r.key) + '</b><small>' + esc(r.pri) + ' 주 · ' + esc(r.sec) + ' 보조</small></div>')
       + '</div>'
-      + '<p class="lsx-note">메타 티어는 포지션 플레이 비율 백분위와 편집 추천·탑 실측 순위를 합산한 NEXA 산정값으로 승률 자체는 아닙니다.'
+      + '<p class="lsx-note">메타 티어는 포지션 플레이 비율 백분위와 추천·탑 실측 순위를 합산한 NEXA 산정값으로 승률 자체는 아닙니다.'
       + (m && posKey === 'top' ? ' 승률·픽률·밴률은 실측 집계입니다.' : ' 이 포지션 승률 실측은 아직 없어 표시하지 않습니다.')
       + ' <a href="https://lol.ps/statistics" target="_blank" rel="noopener">출처 ↗</a></p>'
       + '<div class="lsx-detail-grid">';
     /* 왼쪽: 룬·스펠·스킬 */
-    h += '<section class="lsx-panel"><h3>추천 룬 ' + (r.detailed ? '<span class="lsx-badge">챔피언별 편집 추천</span>' : '<span class="lsx-badge">역할군 편집 추천</span>') + '</h3>'
+    h += '<section class="lsx-panel"><h3>추천 룬 ' + (r.detailed ? '<span class="lsx-badge">챔피언별 추천</span>' : '<span class="lsx-badge">역할군 추천</span>') + '</h3>'
       + '<div class="lsx-rune-main">'
       + (info ? '<img src="https://ddragon.leagueoflegends.com/cdn/img/' + esc(info.rune.icon) + '" alt="" width="44" height="44" loading="lazy">' : '')
       + '<div><strong>' + esc(r.key) + '</strong><div>' + esc(r.pri) + ' 주 룬 · ' + esc(r.sec) + ' 보조</div></div></div>'
@@ -312,11 +312,11 @@
       };
       h += slotRow(info.path, info.path.name + ' 하위 룬')
         + (secPath ? slotRow(secPath, secPath.name + ' 보조 룬') : '')
-        + '<p class="lsx-note">핵심 룬만 편집 추천이고 나머지는 선택지입니다.</p>';
+        + '<p class="lsx-note">핵심 룬만 추천이고 나머지는 선택지입니다.</p>';
     }
     var SPELL = { top: '점멸 · 순간이동', jungle: '점멸 · 강타', mid: '점멸 · 점화', adc: '점멸 · 회복', support: '점멸 · 탈진' };
     var spells = (d && d.summoners && d.summoners.length) ? d.summoners.join(' · ') : (posKey ? SPELL[posKey] : '점멸');
-    h += '<p><b>추천 스펠</b> ' + esc(spells) + ' <span class="lsx-badge">편집 추천</span></p>';
+    h += '<p><b>추천 스펠</b> ' + esc(spells) + ' <span class="lsx-badge">추천</span></p>';
     if (d && d.skillOrder) h += '<p><b>스킬 순서</b> ' + esc(d.skillOrder.order.join(' → ')) + ' <span class="lsx-note">' + esc(d.skillOrder.note || '') + '</span></p>';
     var sk = skillCache[c.id];
     if (sk) {
@@ -344,8 +344,8 @@
     if (d && d.counters) {
       var hard = (d.counters.hard || []).map(function (x) { return champById(x.id); }).filter(Boolean);
       var easy = (d.counters.easy || []).map(function (x) { return champById(x.id); }).filter(Boolean);
-      if (hard.length) h += '<h3>주의할 상대 <span class="lsx-badge">편집 추천</span></h3>' + foeButtons(hard, posKey);
-      if (easy.length) h += '<h3>상대하기 편한 챔피언 <span class="lsx-badge">편집 추천</span></h3>' + foeButtons(easy, posKey);
+      if (hard.length) h += '<h3>주의할 상대 <span class="lsx-badge">추천</span></h3>' + foeButtons(hard, posKey);
+      if (easy.length) h += '<h3>상대하기 편한 챔피언 <span class="lsx-badge">추천</span></h3>' + foeButtons(easy, posKey);
     } else if (counter) h += '<p><b>주의할 상대</b> ' + esc(counter) + '</p>';
     if (tip) h += '<p><b>운영 팁</b> ' + esc(tip) + '</p>';
     if (poss.length > 1) {
@@ -406,7 +406,7 @@
       + (state.checkedAt ? '<span class="lsx-updated">포지션 비율 ' + esc(state.ratesPatch || '') + ' 패치 · ' + esc(state.checkedAt) + ' 확인</span>' : '')
       + '</div>'
       + '<p class="lsx-note">전체 ' + state.champs.length + '명 · 기본 정렬은 현 메타 티어순입니다. '
-      + '메타 티어는 포지션 플레이 비율 백분위와 편집 추천·탑 실측 순위를 합산한 NEXA 산정값으로 승률 자체는 아닙니다. '
+      + '메타 티어는 포지션 플레이 비율 백분위와 추천·탑 실측 순위를 합산한 NEXA 산정값으로 승률 자체는 아닙니다. '
       + '승률은 실측 있는 탑 TOP10만 표시하며, 승률순에서는 실측 챔피언이 먼저 옵니다. '
       + '<a href="https://lol.ps/statistics" target="_blank" rel="noopener">출처 ↗</a></p>'
       + '<div class="lsx-pos" role="group" aria-label="포지션">' + POS.map(function (p) {
