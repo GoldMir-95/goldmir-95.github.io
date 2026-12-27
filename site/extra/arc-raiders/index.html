@@ -557,6 +557,25 @@
   /* 177-B CLS: preset/tier 칩이 JS로 늦게 채워져 cmp-tray가 +80px 밀렸다
      (@1280 CLS 최대 0.28, 기준선 동일·타이밍 따라 간헐). 빈 상태 높이를 예약. */
   @media (min-width: 768px) { .arc-quickbar { min-height: 80px; } #owned-strip { min-height: 51px; } }
+  /* 181-B CLS: 181-C 실측 /arc-raiders/ 0.5431 @768 light. 177-B 예약(quickbar·owned
+     @≥768)은 최종 높이와 일치함을 재확인했고, 남은 주원인은 #wrows(무기 26행)가
+     JS로 채워지며 아래 카드 전체를 밀어내는 것. :empty일 때만 최종 높이를 예약해
+     필터로 행이 줄면 빈 공간이 남지 않게 한다. 예약값은 @390~1280 실측 단계값. */
+  .arc-quickbar { min-height: 54px; }
+  @media (min-width: 768px) { .arc-quickbar { min-height: 80px; } }
+  #owned-strip:empty { min-height: 51px; }
+  @media (max-width: 640px) { #owned-strip:empty { min-height: 59px; } }
+  @media (max-width: 520px) { #owned-strip:empty { min-height: 84px; } }
+  #wrows:empty { min-height: 4162px; }
+  @media (max-width: 1100px) { #wrows:empty { min-height: 3001px; } }
+  @media (max-width: 900px) { #wrows:empty { min-height: 2137px; } }
+  @media (max-width: 800px) { #wrows:empty { min-height: 2615px; } }
+  @media (max-width: 700px) { #wrows:empty { min-height: 3165px; } }
+  @media (max-width: 640px) { #wrows:empty { min-height: 3535px; } }
+  @media (max-width: 520px) { #wrows:empty { min-height: 4664px; } }
+  /* 181-B: prerender 카드 content-visibility 추정 높이(320px)와 실제가 달라 스크롤 중
+     아래가 밀린다 — 이 페이지에서는 처음부터 실제 높이로 렌더 */
+  .prerender-summary { content-visibility: visible; }
   /* 177-B CLS: 콘텐츠가 길어지며 스크롤바가 생길 때 전체가 가로로 밀리는 것 방지 */
   html { scrollbar-gutter: stable; }
   .preset-bar .lb { font-size: 11.5px; font-weight: 800; letter-spacing: .06em; color: var(--text-3); }
@@ -1095,7 +1114,7 @@
           <a href="#guide-ten-min">10분 루틴</a>
         </nav>
         <div class="nx-cb">
-          <details class="nx-note-more"><summary>수치 근거·티어 기준 자세히</summary><p class="note">근거: 무기·탄약·증강 수치는 ARC Raiders 위키 표, 버전·컨디션은 공식 패치 노트(2.9.0 · 2.10.0 · 2.11.0), PvE/PvP 티어는 커뮤니티 집계(RATWATCH.GG·gamer-guides 등) 종합입니다. 추천 조합은 이 데이터에서 고른 편집 판단이라 정답이 아니며, 잃어도 되는 장비부터 익히는 쪽을 권합니다.</p></details>
+          <details class="nx-note-more"><summary>수치 근거·티어 기준 자세히</summary><p class="note">근거: 무기·탄약·증강 수치는 ARC Raiders 위키 표, 버전·컨디션은 공식 패치 노트(2.9.0 · 2.10.0 · 2.11.0), PvE/PvP 티어는 커뮤니티 집계(RATWATCH.GG·gamer-guides 등) 종합입니다. 추천 조합은 이 데이터에서 고른 NEXA 판단이라 정답이 아니며, 잃어도 되는 장비부터 익히는 쪽을 권합니다.</p></details>
         </div>
       </div>
 
@@ -1332,7 +1351,7 @@
   <div class="nx-shell foot-inner">
     <div>
       <p class="foot-brand">NEXA</p>
-      <p class="foot-note">무기·탄약·증강 수치는 ARC Raiders 위키 표(2.9.0 반영), 방패 수치는 공식 패치 노트(2.0 이속 패널티 · 2.3.0 Heavy Shield 충전 90)와 위키 표를, 버전·컨디션·일정은 공식 패치 노트(2.9.0 · 2.10.0 · 2.11.0)를 근거로 정리했습니다. PvE/PvP 티어는 RATWATCH.GG·gamer-guides·SavyGames 등 커뮤니티 집계를 종합한 편집 판단이며, 매체마다 등급이 다릅니다. NEXA는 Embark Studios와 무관한 비공식 팬 사이트입니다. 무기·파츠·방패·맵·ARC 적 등 게임 이미지는 ARC Raiders 커뮤니티 위키(arcraiders.wiki) 파일을 식별·정보 제공 목적으로 표시하며, 모든 권리는 Embark Studios에 있습니다. 권리자 삭제 요청 시 즉시 제거합니다. 삭제 요청·문의: <a href="https://github.com/GoldMir-95/goldmir-95.github.io/issues">GitHub 이슈</a> 또는 <a href="{{BASE}}/ko/contact/">문의 페이지</a>.</p>
+      <p class="foot-note">무기·탄약·증강 수치는 ARC Raiders 위키 표(2.9.0 반영), 방패 수치는 공식 패치 노트(2.0 이속 패널티 · 2.3.0 Heavy Shield 충전 90)와 위키 표를, 버전·컨디션·일정은 공식 패치 노트(2.9.0 · 2.10.0 · 2.11.0)를 근거로 정리했습니다. PvE/PvP 티어는 RATWATCH.GG·gamer-guides·SavyGames 등 커뮤니티 집계를 종합한 NEXA 판단이며, 매체마다 등급이 다릅니다. NEXA는 Embark Studios와 무관한 비공식 팬 사이트입니다. 무기·파츠·방패·맵·ARC 적 등 게임 이미지는 ARC Raiders 커뮤니티 위키(arcraiders.wiki) 파일을 식별·정보 제공 목적으로 표시하며, 모든 권리는 Embark Studios에 있습니다. 권리자 삭제 요청 시 즉시 제거합니다. 삭제 요청·문의: <a href="https://github.com/GoldMir-95/goldmir-95.github.io/issues">GitHub 이슈</a> 또는 <a href="{{BASE}}/ko/contact/">문의 페이지</a>.</p>
     </div>
     <ul class="foot-links">
       <li><a href="{{BASE}}/">NEXA 홈</a></li>
@@ -2059,7 +2078,7 @@
       + '<div><span>PvP 티어</span><b><span class="tt ' + ttCls(w.pvp) + '">' + w.pvp + '</span></b></div>'
       + '<div><span>개조 슬롯</span><b>' + (w.slots.length ? w.slots.length + '개' : '없음') + '</b></div>'
       + '<div><span>탄약 무게 (1발)</span><b style="font-size:11.5px">' + AMMO[w.ammo].w + '/발 · 스택 ' + AMMO[w.ammo].stack + '발</b></div>'
-      + '<div><span>' + esc(w.cls) + ' 내 순위</span><b>' + classRank(w) + '</b><small style="display:block;font-size:11.5px;color:var(--text-3)">PvE 티어·피해 순 · 편집 기준</small></div>'
+      + '<div><span>' + esc(w.cls) + ' 내 순위</span><b>' + classRank(w) + '</b><small style="display:block;font-size:11.5px;color:var(--text-3)">PvE 티어·피해 순 · 추천 기준</small></div>'
       + '</div>'
       + '<p class="m-note"><b>' + esc(w.one || '') + '</b></p>'
       + '<p class="m-note">' + esc(w.note) + '</p>'
@@ -2661,7 +2680,7 @@
     if (!uri) return arcSeal(a, ic);
     return '<img class="arc-icon" src="' + uri + '" alt="' + esc(a.n) + ' 이미지" decoding="async" loading="lazy" width="76" height="57" data-n="' + esc(a.n) + '" onerror="this.outerHTML=window.__arcSealFallback(this.getAttribute(\'data-n\'))">';
   }
-  /* 073-C: ARC 상대 무기 역찾기 (역링크 방식, 편집 추천).
+  /* 073-C: ARC 상대 무기 역찾기 (역링크 방식, 추천).
      공략 문구에 무기 이름이 있으면 먼저, 나머지는 분류별 기준으로 채운다:
      대형·거대는 장갑 관통(매우 효과적)+PvE S·A, 대형 비행은 사거리 45m 이상,
      소형은 연사·DPS. 새 수치는 없고 기존 티어·스펙에서만 고른다. */
@@ -2705,7 +2724,7 @@
         + '<dt>공략</dt><dd>' + esc(a.tip) + '</dd>'
         + '<dt>드랍</dt><dd>' + esc(a.drop) + '</dd>'
         + '<dt>경험치</dt><dd>' + esc(a.xp) + '</dd></dl>'
-        + '<div class="arc-counter"><span class="lb">상대 무기 · 편집 추천</span>' /* 073-C */
+        + '<div class="arc-counter"><span class="lb">상대 무기 · 추천</span>' /* 073-C */
         + counterWeapons(a).map(function (w) {
             return '<button type="button" onclick="openDetail(\'' + esc(w.n) + '\')" aria-label="' + esc(a.n) + ' 상대 무기 ' + esc(w.n) + ' 상세">' + esc(w.n) + ' · PvE ' + w.pve + '</button>';
           }).join('') + '</div></div>'
