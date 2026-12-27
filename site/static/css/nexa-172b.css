@@ -51,3 +51,47 @@
   html[data-nx172-reserve="full"] .nh-home:not(:has(>.nx172b)) #games{margin-top:554px}
   html[data-nx172-reserve="reopen"] .nh-home:not(:has(>.nx172b)) #games{margin-top:58px}
 }
+
+/* 179-B CLS 예약(모바일): 177-B 예약이 ≥768px뿐이라 @360/@390 홈 CLS 1.05 실측
+   (#games 0.86 + 카드 자체 0.19, 카드 높이 ko 902/883px). 아래 값은 언어·폭별
+   실측 카드 높이+상단 마진 14px-8px (루틴 스트립 하단 마진과 붕괴되는 분,
+   headless Chromium 신규 방문자 기준). reopen 칩은 44+14-8=50px. */
+@media (max-width:767px){
+  html[data-nx172-reserve="reopen"] .nh-home:not(:has(>.nx172b)) #games{margin-top:50px}
+  html[lang="ko"][data-nx172-reserve="full"] .nh-home:not(:has(>.nx172b)) #games{margin-top:578px}
+  html[lang="en"][data-nx172-reserve="full"] .nh-home:not(:has(>.nx172b)) #games{margin-top:577px}
+  html[lang="zh-Hant"][data-nx172-reserve="full"] .nh-home:not(:has(>.nx172b)) #games{margin-top:558px}
+}
+@media (max-width:599px){
+  html[lang="ko"][data-nx172-reserve="full"] .nh-home:not(:has(>.nx172b)) #games{margin-top:814px}
+  html[lang="en"][data-nx172-reserve="full"] .nh-home:not(:has(>.nx172b)) #games{margin-top:814px}
+  html[lang="zh-Hant"][data-nx172-reserve="full"] .nh-home:not(:has(>.nx172b)) #games{margin-top:794px}
+}
+@media (max-width:519px){
+  html[lang="ko"][data-nx172-reserve="full"] .nh-home:not(:has(>.nx172b)) #games{margin-top:852px}
+  html[lang="en"][data-nx172-reserve="full"] .nh-home:not(:has(>.nx172b)) #games{margin-top:908px}
+  html[lang="zh-Hant"][data-nx172-reserve="full"] .nh-home:not(:has(>.nx172b)) #games{margin-top:814px}
+}
+@media (max-width:429px){
+  html[lang="ko"][data-nx172-reserve="full"] .nh-home:not(:has(>.nx172b)) #games{margin-top:889px}
+  html[lang="en"][data-nx172-reserve="full"] .nh-home:not(:has(>.nx172b)) #games{margin-top:931px}
+  html[lang="zh-Hant"][data-nx172-reserve="full"] .nh-home:not(:has(>.nx172b)) #games{margin-top:833px}
+}
+@media (max-width:389px){
+  html[lang="ko"][data-nx172-reserve="full"] .nh-home:not(:has(>.nx172b)) #games{margin-top:908px}
+  html[lang="zh-Hant"][data-nx172-reserve="full"] .nh-home:not(:has(>.nx172b)) #games{margin-top:871px}
+}
+@media (max-width:359px){
+  html[lang="ko"][data-nx172-reserve="full"] .nh-home:not(:has(>.nx172b)) #games{margin-top:951px}
+  html[lang="en"][data-nx172-reserve="full"] .nh-home:not(:has(>.nx172b)) #games{margin-top:951px}
+  html[lang="zh-Hant"][data-nx172-reserve="full"] .nh-home:not(:has(>.nx172b)) #games{margin-top:889px}
+}
+
+/* 179-B CLS 예약(pinned): 즐겨찾기 유저는 hub.js가 #my-games hidden을 늦게 풀어
+   #games가 밀린다(실측 섹션 높이 모바일 100px·데스크톱 104px). base.html 조기
+   스크립트가 favs>=1일 때만 마커를 심고, 그때만 숨은 섹션 높이를 예약한다.
+   display !important는 style.css 전역 [hidden]{display:none!important}를 이 예약에만 한해 덮기 위함. */
+html[data-nx-pinned-reserve] .nh-home .nh-pinned[hidden]{display:block!important;visibility:hidden;min-height:100px}
+@media (min-width:768px){
+  html[data-nx-pinned-reserve] .nh-home .nh-pinned[hidden]{min-height:104px}
+}

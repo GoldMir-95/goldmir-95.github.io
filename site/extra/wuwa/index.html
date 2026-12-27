@@ -2590,9 +2590,9 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
       var id = party[i];
       var c = id && BY_ID[id] ? BY_ID[id] : null;
       if (c) {
-        var el = EL[c.el] || { ko: "미확인", color: "var(--gold)" };
-        var roleInfo = ROLE[c.role] || { short: "미확인", ko: "미확인" };
-        var tierLabel = c.tier || "미확인";
+        var el = EL[c.el] || { ko: "—", color: "var(--gold)" };
+        var roleInfo = ROLE[c.role] || { short: "—", ko: "—" };
+        var tierLabel = c.tier || "—";
         html += '<div class="wu-slot is-filled' + (pickSlot === i ? " is-picking" : "") + '" data-slot="' + i + '" style="--el:' + el.color + '">' +
           '<button type="button" class="wu-slot-main" onclick="openPicker(' + i + ')" aria-label="SLOT ' + (i + 1) + ' ' + esc(c.ko) + ' 교체">' +
             charIcon(c, 'sm', true) +
@@ -2631,12 +2631,12 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
         }
       });
       if (!scored) {
-        tierEl.textContent = "평균 티어 미확인";
+        tierEl.textContent = "평균 티어 정보 없음";
       } else {
         var avg = sum / scored;
         var tierTxt = avg >= 5.9 ? "T0" : avg >= 5.4 ? "T0.5" : avg >= 4.5 ? "T1~T1.5" : avg >= 3.5 ? "T2" : "T3 이하";
         var unrated = members.length - scored;
-        tierEl.textContent = "평균 " + tierTxt + (unrated > 0 ? " (미확인 " + unrated + "명 제외)" : "");
+        tierEl.textContent = "평균 " + tierTxt + (unrated > 0 ? " (정보 없는 " + unrated + "명 제외)" : "");
       }
     }
 
@@ -2659,7 +2659,7 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
     });
     var elKeys = Object.keys(els);
     var elTxt = elKeys.map(function (k) {
-      return (EL[k] ? EL[k].ko : "미확인") + " " + els[k];
+      return (EL[k] ? EL[k].ko : "—") + " " + els[k];
     }).join(" · ");
     var msg;
     if (elKeys.length === 1) msg = "한 속성 집중 — 해당 속성 저항 감소 버프가 있는 탑에서 가장 강합니다.";
@@ -2672,7 +2672,7 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
     else roleMsg = "회복 서포터가 없어 장기전에서 불리합니다.";
 
     var roleParts = "메인 " + roles.dps + " · 서브 " + roles.sub + " · 서포 " + roles.sup +
-      (roles.unknown > 0 ? " · 미확인 " + roles.unknown : "");
+      (roles.unknown > 0 ? " · 정보 없음 " + roles.unknown : "");
 
     var html = "";
     html += '<div class="wu-syn"><b>속성</b><span>' + esc(elTxt) + " — " + esc(msg) + "</span></div>";
@@ -2715,10 +2715,10 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
     var html = list.slice(0, 80).map(function (c) {
       var inParty = party.indexOf(c.id) >= 0;
       return '<button type="button" class="wu-pick' + (inParty ? " is-in" : "") + '" onclick="pickChar(\'' + c.id + '\')">' +
-        charIcon(c, 'xs', true) + esc(c.ko) + ' <span class="mono" style="opacity:.6">' + esc(c.tier || "미확인") + "</span></button>";
+        charIcon(c, 'xs', true) + esc(c.ko) + ' <span class="mono" style="opacity:.6">' + esc(c.tier || "—") + "</span></button>";
     }).join("");
     document.getElementById("pick-list").innerHTML = html ||
-      '<span style="font-size:11.5px;color:var(--text-3)">검색 결과가 없습니다.</span>';
+      '<span style="font-size:11.5px;color:var(--text-3)">검색 결과가 없어요. 다른 단어나 초성으로 찾아보세요.</span>';
   }
 
   window.renderPicker = renderPicker;
@@ -2786,15 +2786,15 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
       if (!id || !BY_ID[id]) continue;
       var c = BY_ID[id];
       members.push(c);
-      var elKo = EL[c.el] ? EL[c.el].ko : "미확인";
-      var roleKo = ROLE[c.role] ? ROLE[c.role].ko : "미확인";
-      lines.push("SLOT " + (i + 1) + ". " + c.ko + " (" + elKo + " · " + roleKo + " · " + (c.tier || "미확인") + ")");
+      var elKo = EL[c.el] ? EL[c.el].ko : "—";
+      var roleKo = ROLE[c.role] ? ROLE[c.role].ko : "—";
+      lines.push("SLOT " + (i + 1) + ". " + c.ko + " (" + elKo + " · " + roleKo + " · " + (c.tier || "—") + ")");
     }
     if (!lines.length) return "";
     var els = {}, roles = {};
     members.forEach(function (c) {
-      var e = EL[c.el] ? EL[c.el].ko : "미확인";
-      var r = ROLE[c.role] ? ROLE[c.role].short : "미확인";
+      var e = EL[c.el] ? EL[c.el].ko : "—";
+      var r = ROLE[c.role] ? ROLE[c.role].short : "—";
       els[e] = (els[e] || 0) + 1; roles[r] = (roles[r] || 0) + 1;
     });
     var comp = Object.keys(els).map(function (k) { return k + " " + els[k]; }).join(" · ") +

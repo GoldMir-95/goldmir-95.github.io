@@ -79,7 +79,13 @@ html[data-nxs-game="codes"] .dead-group summary{min-height:44px;display:flex;ali
 [data-community-gate][hidden]{display:none!important}
 
 /* 138~141-B 슬림 칩·스트립·피벗·시트 (토큰만, 44px) */
-.nx138-routine{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px auto;max-width:var(--nx-shell,1200px);padding:0 var(--nx-gutter,16px);font-size:12.5px}
+/* 179-B: 루틴 스트립은 fetch 후 늦게 주입돼 홈을 밀었다(모바일 다줄 188px 실측).
+   1줄 가로 스크롤로 높이를 44px 고정하고, 스트립이 오기 전에는 점프바 아래
+   60px(8+44+8)를 예약한다(padding이라 아래 예약 마진과 붕괴하지 않음). 스트립이 끝내 없으면 JS가 .nx138-nostrip으로 해제. */
+.nx138-routine{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;height:44px;gap:6px;align-items:center;margin:8px auto;max-width:var(--nx-shell,1200px);padding:0 var(--nx-gutter,16px);font-size:12.5px}
+.nx138-routine::-webkit-scrollbar{display:none}
+.nx138-routine>*{flex:0 0 auto}
+.nh-home:not(:has(>.nx138-routine)):not(.nx138-nostrip)>.nh-jump{padding-bottom:60px}
 .nx138-chip{display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:6px 12px;border:1px solid var(--nx-border-solid,#dde3ec);border-radius:999px;background:var(--nx-surface,#fff);color:var(--nx-text,#1a2233);font-size:12.5px;font-weight:700;cursor:pointer;text-decoration:none}
 .nx138-chip[aria-pressed="true"]{background:var(--nx-accent,#c9184a);color:#fff;border-color:var(--nx-accent,#c9184a)}
 .nx138-chip em{font-style:normal;font-weight:900;color:var(--nx-down,#c9184a)}
