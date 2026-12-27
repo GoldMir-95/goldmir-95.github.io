@@ -19,6 +19,10 @@
    decks[*].traits_meta[]{name, id, icon, icon_url, icon_source, count, count_source, short_label, provisional} /
    traits_meta{<시너지 이름>: {id, name, icon, icon_url, icon_source, decks}} (133-A)
 3) 허브 반영(--update-hub) → site/extra/tft/index.html 의 #tft-data 와 표시 확인일 갱신
+   + 160-A: 내용이 실제로 바뀐 동기화(--write --update-hub, no-op 아님)일 때만
+     data/tool-pages.json 의 TFT 도구(hub == "tft") updated 를 meta_checked 로 맞춘다.
+     (094-B: check_build 의 updated < patch.checked 오류 근본 수리 · 타임스탬프만 바뀐
+      no-op 실행에서는 tool-pages.json 을 건드리지 않는다)
 4) 검증(--check) → 오프라인 일관성 검사(스키마·4대 지표·좌표·아이콘 매핑·허브 일치)
 
 안전장치
@@ -32,7 +36,7 @@
 -------
   python3 scripts/sync_tft_meta.py                    # 드라이런(라이브 조회 → 무엇이 바뀔지 출력)
   python3 scripts/sync_tft_meta.py --write            # data/tft/meta.json + sources 캐시 갱신
-  python3 scripts/sync_tft_meta.py --write --update-hub   # 허브 #tft-data 까지 반영
+  python3 scripts/sync_tft_meta.py --write --update-hub   # 허브 #tft-data + TFT 도구 updated(data/tool-pages.json) 까지 반영
   python3 scripts/sync_tft_meta.py --offline --write  # 캐시만으로 정규화(네트워크 없음)
   python3 scripts/sync_tft_meta.py --check            # 오프라인 검증(CI·테스트용)
   python3 scripts/sync_tft_meta.py --json             # 기계 판독용 요약
@@ -57,6 +61,14 @@ DATA_DIR = ROOT / "data" / "tft"
 META_PATH = DATA_DIR / "meta.json"
 SOURCES_DIR = DATA_DIR / "sources"
 PIPELINE_PATH = ROOT / "data" / "patch-pipeline.json"
+TOOL_PAGES_PATH = ROOT / "data" / "tool-pages.json"
+
+# 160-A: 동기화 no-op 판별에서 무시할 필드 — 실행마다 새로 찍히는 시각·상대 표기·직전 대비 요약.
+# 워크플로 초안(docs/159a-auto-sync-meta.workflow.yml)의 no-op gate 와 같은 목록이다.
+VOLATILE_KEYS = {
+    "generated_at", "updated_at", "checked_at", "meta_checked", "meta_checked_before",
+    "fetched_at", "guide_checked", "updated_text", "updated", "diff",
+}
 
 KST = timezone(timedelta(hours=9))
 
@@ -121,6 +133,59 @@ def read_json(path: Path):
 def write_json(path: Path, payload) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+# --------------------------------------------------------------------------- #
+# 160-A: no-op 판별 · data/tool-pages.json TFT 도구 updated 동기화 (094-B)
+# --------------------------------------------------------------------------- #
+def _meaningful(value):
+    """타임스탬프·상대시각·직전 대비 요약을 뺀 비교용 사본."""
+    if isinstance(value, dict):
+        out = {k: _meaningful(v) for k, v in value.items() if k not in VOLATILE_KEYS}
+        # --audit-links --write 가 따로 덧붙이는 아이콘 실측 스냅샷은 이 스크립트의 동기화 내용이 아니다.
+        if isinstance(out.get("audit"), dict):
+            out["audit"] = {k: v for k, v in out["audit"].items() if k != "icon_urls"}
+        return out
+    if isinstance(value, list):
+        return [_meaningful(x) for x in value]
+    return value
+
+
+def has_meaningful_meta_change(before: dict | None, after: dict) -> bool:
+    """직전 meta.json 과 새 스냅샷이 타임스탬프 외에 실제로 다른가 (160-A)."""
+    if not isinstance(before, dict):
+        return True
+    return _meaningful(before) != _meaningful(after)
+
+
+def sync_tool_pages_updated(checked: str, path: Path | None = None) -> list[str]:
+    """data/tool-pages.json 의 TFT 도구(hub == "tft") updated 를 meta_checked 로 맞춘다 (160-A · 094-B).
+
+    check_build.py 094-B 는 TFT 도구의 updated 가 허브 패치 확인일(patch.checked)보다 과거면
+    오류로 판정한다. 자동 동기화가 확인일을 오늘로 올릴 때 이 필드도 같은 날짜로 올린다.
+    기존 값이 더 최신이면 뒤로 되돌리지 않는다. 변경이 없으면 파일을 쓰지 않고 빈 목록을 돌려준다.
+    """
+    target = path or TOOL_PAGES_PATH
+    if not target.exists() or DATE_RE.match(str(checked or "")) is None:
+        return []
+    try:
+        payload = read_json(target)
+    except (OSError, json.JSONDecodeError):
+        return []
+    notes: list[str] = []
+    for tool in payload.get("tools") or []:
+        if not isinstance(tool, dict) or tool.get("hub") != "tft":
+            continue
+        current = str(tool.get("updated") or "")
+        if current < checked:
+            tool["updated"] = checked
+            notes.append(f"{tool.get('id')}: updated {current or '없음'} → {checked}")
+    if not notes:
+        return []
+    if str(payload.get("updated_at") or "") < checked:
+        payload["updated_at"] = checked
+    write_json(target, payload)
+    return notes
 
 
 # --------------------------------------------------------------------------- #
@@ -1220,11 +1285,20 @@ def cmd_sync(args) -> int:
             now = now.replace(tzinfo=KST)
     overrides = load_overrides(Path(args.map) if args.map else DATA_DIR / "deck_map.json")
     before_checked = (hub_data.get("patch") or {}).get("checked")
+    prev_meta = None
+    if META_PATH.exists():
+        try:
+            prev_meta = read_json(META_PATH)
+        except (OSError, json.JSONDecodeError):
+            prev_meta = None
 
     meta, problems = build_snapshot(hub_data, dd, opgg, now, overrides, before_checked)
+    # 160-A: 타임스탬프만 바뀐 no-op 인지 먼저 판단한다 — no-op 이면 tool-pages.json 을 건드리지 않는다.
+    meaningful_change = has_meaningful_meta_change(prev_meta, meta)
 
     # --write: sources 캐시 + meta.json → (--update-hub) 허브 반영 → 저장 후 재검증
     validation_errors: list[str] = []
+    tool_pages_updates: list[str] = []
     opgg_out = dict(opgg)
     opgg_out.setdefault("fetched_at", iso(now))
     date_key = str(opgg_out.get("fetched_at", ""))[:10] or now.strftime("%Y-%m-%d")
@@ -1238,6 +1312,12 @@ def cmd_sync(args) -> int:
             notes.extend(hnotes)
             HUB.write_text(new_html, encoding="utf-8")
             notes.append("쓰기: site/extra/tft/index.html #tft-data + 확인일")
+            # 160-A · 094-B: 확인일을 올린 동기화가 실제 내용 변경일 때만 TFT 도구 updated 도 함께 올린다.
+            if meaningful_change:
+                tool_pages_updates = sync_tool_pages_updated(meta["meta_checked"])
+                notes.extend(f"data/tool-pages.json {u}" for u in tool_pages_updates)
+            else:
+                notes.append("변경 없음(no-op) — data/tool-pages.json 은 건드리지 않았습니다")
         chk_text, chk_data = read_hub()
         validation_errors = validate(meta, chk_data, chk_text, dd, opgg)
     elif args.update_hub:
@@ -1261,6 +1341,8 @@ def cmd_sync(args) -> int:
         "validation_errors": validation_errors,
         "hub_updated": bool(args.write and args.update_hub),
         "meta_written": bool(args.write),
+        "meaningful_change": bool(meaningful_change),
+        "tool_pages_updates": tool_pages_updates,
     }
     if validation_errors:
         summary["ok"] = False
@@ -1273,6 +1355,9 @@ def cmd_sync(args) -> int:
             print(f"  · {n}")
         for c in meta["diff"]["stats_changes"]:
             print(f"  ~ {c['deck']} {c['field']}: {c['before']} → {c['after']}")
+        if args.write and args.update_hub:
+            print(f"  · 의미 있는 변경: {'예' if meaningful_change else '아니오(no-op)'} · "
+                  f"tool-pages TFT updated 갱신: {len(tool_pages_updates)}건")
         for p in problems:
             print(f"  ! {p}")
         for e in validation_errors:

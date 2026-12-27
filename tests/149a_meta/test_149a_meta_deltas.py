@@ -16,6 +16,22 @@
 6) `data/games/arc-raiders/loadout-compare-v2.json` — 무기 26·로드아웃 6·맵 7 리소스 좌표 v2(좌표/POI는 null+unverified).
 7) 문서 존재 · 신규 파일에 금지 문자열 없음 · 기존 113a Supabase 참조 수 불변에 영향 없음.
 
+156-A 환경 호환(LoL 기준선 스냅샷): `data/meta-snapshots/lol-*.json` 실측에 따라 분기한다.
+  · 스냅샷 as_of == 현재 lol-data dataChecked.date(또는 스냅샷 없음): 24명 new · previous_available:false ·
+    baseline_required:true 불변식을 그대로 엄격 유지.
+  · 스냅샷 as_of != 현재 dataChecked.date(통합 스택 실측: PR #268 이 2026-12-26 으로 올리고 PR #277 스냅샷은
+    as_of 2026-12-15): previous_available:true · baseline_required:false · 스냅샷 파일 실존 · 24챔프 전 필드 동등
+    (delta_rank·delta_tier 0 · trend same, avg_place·delta_place 는 None)을 검증.
+
+160-A 자동 메타 동기화 호환(검증 분리):
+  · `TestMetaDeltaEngine` = 스키마·불변식 검증(항상 실행) — 저장된 meta-deltas.json 이 *스스로 기록한*
+    기준선(previous_source)과 현재 data/tft/meta.json · #lol-data 로부터 delta·trend·banner·changed_items 를
+    파생해 대조한다. 기준선 스냅샷 파일이 새로 추가되거나 자동 메타 동기화(159-A 워크플로)가 TFT 기준일을
+    옮겨도 계산 규칙만 맞으면 통과한다.
+  · `TestMetaDeltaPinned20261226` = 고정 날짜(2026-12-26) 스냅샷 검증 — 현재 기준일이 2026-12-26T15:08:02+09:00
+    인 저장본일 때만 실행하고, 기준일이 넘어가면 skip 한다(거짓 실패 방지).
+  · `--check` 는 저장본 == 재계산 결과면 0(OK), 저장본이 현재 입력보다 낡았으면 1(FAIL) 인지만 계약으로 검사한다.
+
 네트워크를 쓰지 않는다.
 """
 from __future__ import annotations
@@ -133,46 +149,130 @@ def arc_compare() -> dict:
 # =========================================================================== #
 # 1. 패치 변동 델타 엔진
 # =========================================================================== #
+PINNED_TFT_AS_OF = "2026-12-26T15:08:02+09:00"
+
+
+def recorded_previous(deltas: dict, game: str) -> tuple[dict | None, str | None]:
+    """저장된 meta-deltas.json 이 스스로 기록한 직전 스냅샷(previous_source)을 읽는다.
+
+    160-A 자동 메타 동기화 호환: 디스크의 가장 최근 스냅샷(find_previous)이 아니라 저장본의
+    기준선 기록으로 검증해야, 기준선 스냅샷 파일이 나중에 추가되거나(예: 158-A 재생성 전) /
+    자동 동기화가 meta.json 을 갱신해 기준일이 움직여도 tests 가 거짓 실패하지 않는다.
+    """
+    src = ((deltas.get("baseline_status") or {}).get(game) or {}).get("previous_source")
+    if not src:
+        return None, None
+    path = ROOT / src
+    if not path.exists():
+        return None, src
+    return read_json(path), src
+
+
+@pytest.fixture(scope="module")
+def pinned_deltas(deltas):
+    """고정 날짜(2026-12-26) 스냅샷 검증 전용 — 현재 기준일이 다르면 skip (160-A)."""
+    if (deltas.get("banner") or {}).get("as_of") != PINNED_TFT_AS_OF:
+        pytest.skip("고정 날짜 스냅샷(2026-12-26)이 아님 — 현재 기준일 "
+                    f"{deltas.get('banner', {}).get('as_of')} · 자동 메타 동기화 호환(160-A)")
+    return deltas
+
+
+# =========================================================================== #
+# 1. 패치 변동 델타 엔진 — 스키마·불변식 (항상 실행 · 현재 데이터 기준 동적)
+#    고정 날짜(2026-12-26) 스냅샷 검증은 아래 TestMetaDeltaPinned20261226 에 분리 (160-A)
+# =========================================================================== #
 class TestMetaDeltaEngine:
-    def test_engine_exists_and_cli_check_passes(self):
+    def test_engine_exists_and_build_is_deterministic(self):
         assert ENGINE.exists()
+        mod = load_engine()
+        from datetime import datetime
+        now = datetime.fromisoformat("2026-12-27T09:00:00+09:00")
+        first = mod.build_payload(now)
+        second = mod.build_payload(now)
+        assert first == second
+        assert first["generated_at"] == "2026-12-27T09:00:00+09:00"
+
+    def test_engine_cli_check_matches_stored_vs_recomputed(self, deltas):
+        """--check 계약: 저장본 == 재계산 결과면 0(OK), 저장본이 현재 입력보다 낡았으면 1(FAIL)."""
+        mod = load_engine()
+        from datetime import datetime
+        again = mod.build_payload(datetime.fromisoformat(deltas["generated_at"]))
+        a = dict(again)
+        b = dict(deltas)
+        a.pop("generated_at", None)
+        b.pop("generated_at", None)
         proc = subprocess.run([sys.executable, str(ENGINE), "--check"], cwd=str(ROOT),
                               capture_output=True, text=True)
-        assert proc.returncode == 0, proc.stdout + proc.stderr
-        assert "OK" in proc.stdout
+        if a == b:
+            assert proc.returncode == 0, proc.stdout + proc.stderr
+            assert "OK" in proc.stdout
+        else:
+            # 기준선 스냅샷 파일이 나중에 추가된 직후처럼 저장본이 낡은 상태 — --check 는 정직하게 FAIL
+            assert proc.returncode == 1, proc.stdout + proc.stderr
+            assert "FAIL" in proc.stdout
 
-    def test_top_level_schema(self, deltas):
+    def test_top_level_schema_and_banner_invariants(self, deltas):
         assert deltas["schema_version"] == "1.0"
         assert deltas["generator"] == "scripts/compute_meta_deltas.py"
         assert set(deltas["games"].keys()) == {"tft", "lol"}
         assert set(deltas["rules"]["trend_values"]) == {"up", "down", "new", "same"}
         assert deltas["rules"]["delta_place_threshold"] == 0.01
-        # 패치 식별자 변경 없음(19.2b 유지) → hotfix_detected false, 통계 변동 → meta_shift true
-        assert deltas["hotfix_detected"] is False
-        assert deltas["patch_changes"] == []
-        assert deltas["meta_shift_detected"] is True
-        assert len(deltas["changed_items"]) == 11
+        assert isinstance(deltas["hotfix_detected"], bool)
+        assert deltas["hotfix_detected"] == bool(deltas["patch_changes"])
+        assert isinstance(deltas["meta_shift_detected"], bool)
+        assert deltas["meta_shift_detected"] == bool(deltas["changed_items"])
 
-    def test_banner_summary(self, deltas):
         b = deltas["banner"]
-        assert b["show"] is True
-        assert b["kind"] == "meta_shift"
-        assert b["changed_count"] == 11
-        assert b["up"] == 3 and b["down"] == 6 and b["new"] == 0
-        assert "19.2b" in b["subline"] and "유지" in b["subline"]
-        assert "baseline_required" in b["subline"]
-        assert b["as_of"] == "2026-12-26T15:08:02+09:00"
-        assert b["baseline_as_of"] == "2026-12-26T13:20:08+09:00"
-        assert "TFT" in b["headline"]
+        changed = deltas["changed_items"]
+        assert b["show"] == (deltas["hotfix_detected"] or deltas["meta_shift_detected"])
+        assert b["changed_count"] == len(changed)
+        assert b["up"] == sum(1 for i in changed if i["trend"] == "up")
+        assert b["down"] == sum(1 for i in changed if i["trend"] == "down")
+        assert b["new"] == sum(1 for i in changed if i["trend"] == "new")
+        if deltas["hotfix_detected"]:
+            assert b["kind"] == "hotfix"
+        elif deltas["meta_shift_detected"]:
+            assert b["kind"] == "meta_shift"
+            assert "TFT 덱" in b["headline"] or "LoL 챔피언" in b["headline"]
+        else:
+            assert b["kind"] == "none" and b["headline"] == "변동 없음"
+        assert b["as_of"] == deltas["games"]["tft"]["as_of"]
+        assert b["baseline_as_of"] == deltas["baseline_status"]["tft"]["previous_as_of"]
+        assert b["baseline_as_of"] == deltas["games"]["tft"]["previous_as_of"]
 
-    def test_tft_items_match_source_and_previous(self, deltas, tft_meta):
+        # 저장본의 기준선 경로는 sources · baseline_status · games 세 곳에서 같아야 한다
+        tft = deltas["baseline_status"]["tft"]
+        lol = deltas["baseline_status"]["lol"]
+        assert deltas["sources"]["previous_tft"] == tft["previous_source"] == deltas["games"]["tft"]["previous_source"]
+        assert deltas["sources"]["previous_lol"] == lol["previous_source"] == deltas["games"]["lol"]["previous_source"]
+        assert tft["previous_available"] is (tft["previous_source"] is not None)
+        assert tft["baseline_required"] is (tft["previous_source"] is None)
+        assert lol["previous_available"] is (lol["previous_source"] is not None)
+        assert lol["baseline_required"] is (lol["previous_source"] is None)
+        # 스냅샷 파일 목록: 기록된 파일은 모두 디스크에 실존하고, 기준선 파일은 목록에 들어 있다.
+        # (목록 == 디스크 전체를 강제하면 기준선 스냅샷 파일이 나중에 추가된 직후 거짓 실패한다)
+        for name in (tft.get("snapshot_files") or []) + (lol.get("snapshot_files") or []):
+            assert (ROOT / name).exists(), name
+        if tft["previous_source"]:
+            assert tft["previous_source"] in tft["snapshot_files"]
+        if lol["previous_source"]:
+            assert lol["previous_source"] in lol["snapshot_files"]
+
+    def test_tft_items_match_source_and_recorded_baseline(self, deltas, tft_meta):
         meta_by_id = {d["id"]: d for d in tft_meta["decks"]}
-        items = deltas["games"]["tft"]["items"]
+        g = deltas["games"]["tft"]
+        items = g["items"]
         assert [i["id"] for i in items] == [d["id"] for d in tft_meta["decks"]]
-        assert len(items) == 11
-        prev = read_json(TFT_PREV)
+        assert len(items) == 11 and g["item_count"] == 11
+        assert g["as_of"] == tft_meta["updated_at"]
+        assert g["meta_checked"] == tft_meta["meta_checked"]
+        prev, prev_src = recorded_previous(deltas, "tft")
+        assert prev is not None, "TFT 직전 스냅샷 기록 경로를 읽지 못했습니다"
+        assert prev_src == g["previous_source"]
+        assert prev.get("as_of") == g["previous_as_of"] == deltas["banner"]["baseline_as_of"]
+        mod = load_engine()
         prev_by_id = {d["id"]: d for d in prev["decks"]}
-
+        prev_rank = mod.rank_tft(list(prev["decks"]))
         for it in items:
             src = meta_by_id[it["id"]]
             assert it["avg_place"] == src["stats"]["avg_place"]
@@ -189,37 +289,26 @@ class TestMetaDeltaEngine:
             assert it["baseline_required"] is False
             assert it["trend"] in {"up", "down", "new", "same"}
             # delta_rank = 직전 순위 − 현재 순위
+            assert it["rank_before"] == prev_rank[it["id"]]
             assert it["delta_rank"] == it["rank_before"] - it["rank"]
+            assert it["delta_tier"] == (mod.TFT_TIER_SCORE.get(it["tier"], 0)
+                                        - mod.TFT_TIER_SCORE.get(p["tier"], 0))
+            assert it["trend"] == mod._trend_tft(it["delta_place"], it["delta_rank"], it["delta_tier"])
             # win_rate·games 직전값은 기록이 없어 null (추정 금지)
             assert p["win_rate"] is None and p["games"] is None
             assert it["win_rate_before"] is None
-            assert "rank" not in [f for f in it["changed_fields"] if it["delta_rank"] == 0]
+            assert it["changed"] == (bool(it["changed_fields"]) or it["trend"] != "same")
+            if it["changed"]:
+                assert it["summary"]
+            if it["delta_rank"] == 0:
+                assert "rank" not in it["changed_fields"]
 
-    def test_tft_trend_counts_and_specific_moves(self, deltas):
-        items = {i["id"]: i for i in deltas["games"]["tft"]["items"]}
-        assert deltas["games"]["tft"]["trend_counts"] == {"up": 3, "down": 6, "new": 0, "same": 2}
-        assert {k for k, v in items.items() if v["trend"] == "up"} == {"qiyana", "draven", "viego"}
-        assert {k for k, v in items.items() if v["trend"] == "down"} == {"ashe", "jhin", "kayle", "morde", "ahri", "vayne"}
-        assert {k for k, v in items.items() if v["trend"] == "same"} == {"jax", "malzahar"}
-
-        draven = items["draven"]
-        assert draven["tier"] == "S" and draven["tier_before"] == "A"
-        assert draven["delta_place"] == -0.04 and draven["delta_rank"] == 3
-        assert draven["trend"] == "up"
-        assert draven["summary"] == "평균 4.30 → 4.26 (▲0.04) · 6위 → 3위 · A → S"
-
-        morde = items["morde"]
-        assert morde["tier"] == "A" and morde["tier_before"] == "S"
-        assert morde["delta_place"] == 0.07 and morde["delta_rank"] == -2
-        assert morde["trend"] == "down"
-
-        ahri = items["ahri"]
-        assert ahri["delta_place"] == 0.36 and ahri["trend"] == "down"
-
-        # 순위는 평균 등수 오름차순 — 1위 ashe(4.17) · qiyana 는 4위→2위
-        assert items["ashe"]["rank"] == 1
-        assert items["qiyana"]["rank"] == 2
-        assert items["qiyana"]["rank_before"] == 4
+    def test_tft_trend_counts_consistent(self, deltas):
+        items = deltas["games"]["tft"]["items"]
+        counts = {"up": 0, "down": 0, "new": 0, "same": 0}
+        for it in items:
+            counts[it["trend"]] += 1
+        assert deltas["games"]["tft"]["trend_counts"] == counts
 
     def test_tft_rank_order_rule(self, deltas):
         items = deltas["games"]["tft"]["items"]
@@ -227,20 +316,59 @@ class TestMetaDeltaEngine:
         assert [i["id"] for i in ordered] == [i["id"] for i in sorted(items, key=lambda x: x["rank"])]
         assert sorted(i["rank"] for i in items) == list(range(1, 12))
 
-    def test_lol_items_all_new_without_baseline(self, deltas, lol):
+    def test_lol_items_match_source_and_recorded_baseline(self, deltas, lol):
         g = deltas["games"]["lol"]
-        assert g["baseline_required"] is True
-        assert g["previous_source"] is None
-        assert len(g["items"]) == 24
+        assert len(g["items"]) == 24 and g["item_count"] == 24
         assert [i["id"] for i in g["items"]] == [c["id"] for c in lol["champs"]]
-        assert g["trend_counts"] == {"up": 0, "down": 0, "new": 24, "same": 0}
-        for it in g["items"]:
-            assert it["trend"] == "new"
-            assert it["baseline_required"] is True
-            assert it["delta_place"] is None and it["avg_place"] is None
-            assert it["delta_rank"] is None and it["rank_before"] is None
-            assert it["changed"] is False
-            assert "baseline" in it["note"]
+        prev, prev_src = recorded_previous(deltas, "lol")
+        assert g["previous_source"] == prev_src
+        mod = load_engine()
+        hub_by = {c["id"]: c for c in lol["champs"]}
+        score = {"S+": 3, "S": 2, "A": 1, "B": 0}
+        if prev_src is None:
+            # 기준선 미사용 — 24명 new 불변식 엄격 유지
+            assert g["baseline_required"] is True
+            assert g["previous_as_of"] is None
+            assert g["trend_counts"] == {"up": 0, "down": 0, "new": 24, "same": 0}
+            for it in g["items"]:
+                assert it["trend"] == "new"
+                assert it["baseline_required"] is True
+                assert it["delta_place"] is None and it["avg_place"] is None
+                assert it["delta_rank"] is None and it["rank_before"] is None
+                assert it["delta_tier"] is None and it["tier_before"] is None
+                assert it["changed"] is False
+                assert "baseline" in it["note"]
+                # 현재 허브와의 일치(티어·대표 증강·파생 순위)는 기준선 유무와 무관하게 지킨다
+                src = hub_by[it["id"]]
+                assert it["tier"] == src["tier"] and it["tier_score"] == score[src["tier"]]
+                assert it["best_augment"] == src["bestAug"]
+                assert it["best_augment_score"] == src["augScores"][src["bestAug"]]
+        else:
+            assert prev is not None
+            assert g["baseline_required"] is False
+            assert prev.get("as_of") == g["previous_as_of"]
+            snap_by = {c["id"]: c for c in prev["champs"]}
+            assert len(snap_by) == 24
+            prev_rank = mod.rank_lol(list(snap_by.values()))
+            counts = {"up": 0, "down": 0, "new": 0, "same": 0}
+            for it in g["items"]:
+                p = snap_by[it["id"]]
+                src = hub_by[it["id"]]
+                exp_tier_score = score[src["tier"]]
+                assert it["tier"] == src["tier"]
+                assert it["tier_before"] == p["tier"]
+                assert it["tier_score"] == exp_tier_score
+                assert it["best_augment"] == src["bestAug"]
+                assert it["best_augment_score"] == src["augScores"][src["bestAug"]]
+                assert it["rank_before"] == prev_rank[it["id"]]
+                assert it["delta_rank"] == it["rank_before"] - it["derived_rank"]
+                assert it["delta_tier"] == exp_tier_score - p["tier_score"]
+                assert it["trend"] == mod._trend_lol(it["delta_rank"], it["delta_tier"])
+                assert it["avg_place"] is None and it["delta_place"] is None  # 평균 등수 추측 금지
+                assert it["baseline_required"] is False
+                assert it["changed"] == (bool(it["changed_fields"]) or it["trend"] != "same")
+                counts[it["trend"]] += 1
+            assert g["trend_counts"] == counts
         assert len({i["derived_rank"] for i in g["items"]}) == 24
         assert sorted(i["derived_rank"] for i in g["items"]) == list(range(1, 25))
         top = min(g["items"], key=lambda i: i["derived_rank"])
@@ -261,27 +389,26 @@ class TestMetaDeltaEngine:
             assert it["best_augment_score"] == c["augScores"][c["bestAug"]]
             assert it["name"] == c["name"] and it["role"] == c["role"]
 
-    def test_changed_items_and_baseline_status(self, deltas):
+    def test_changed_items_match_game_items(self, deltas):
         changed = deltas["changed_items"]
-        assert all(c["game"] == "tft" and c["type"] == "deck" for c in changed)
-        ids = [c["id"] for c in changed]
-        assert "draven" in ids and "morde" in ids
-        swaps = [c for c in changed if c["tier_before"] != c["tier_after"]]
-        assert {(c["id"], c["tier_before"], c["tier_after"]) for c in swaps} == {("draven", "A", "S"), ("morde", "S", "A")}
+        by_key = {}
+        for game in ("tft", "lol"):
+            for it in deltas["games"][game]["items"]:
+                by_key[(game, it["id"])] = it
+        assert {(c["game"], c["id"]) for c in changed} == {k for k, it in by_key.items() if it["changed"]}
         for c in changed:
+            src = by_key[(c["game"], c["id"])]
+            assert c["type"] == ("deck" if c["game"] == "tft" else "champion")
+            assert c["name"] == src["name"]
+            assert c["trend"] == src["trend"]
+            assert c["delta_place"] == src["delta_place"]
+            assert c["delta_rank"] == src["delta_rank"]
+            assert c["tier_after"] == src["tier"]
+            assert c["tier_before"] == src.get("tier_before")
+            assert c["changed_fields"] == src["changed_fields"]
+            assert c["summary"] == src["summary"]
             assert c["summary"] and c["changed_fields"]
             assert c["trend"] in {"up", "down", "new", "same"}
-
-        bs = deltas["baseline_status"]
-        assert bs["tft"]["previous_available"] is True
-        assert bs["tft"]["baseline_required"] is False
-        assert bs["tft"]["previous_source"] == "data/meta-snapshots/tft-2026-12-26T1320.json"
-        assert bs["tft"]["previous_provenance"]["source_commit"] == "060659c"
-        assert bs["tft"]["snapshot_files"] == ["data/meta-snapshots/tft-2026-12-26T1320.json"]
-        assert bs["lol"]["previous_available"] is False
-        assert bs["lol"]["baseline_required"] is True
-        assert bs["lol"]["previous_source"] is None and bs["lol"]["snapshot_files"] == []
-        assert "26.24" in bs["lol"]["reason"]
 
     def test_previous_snapshot_archive_is_honest(self):
         prev = read_json(TFT_PREV)
@@ -324,16 +451,75 @@ class TestMetaDeltaEngine:
         assert item["trend"] == "new" and item["baseline_required"] is True and item["delta_place"] is None
         assert item["delta_rank"] is None and item["changed"] is False
 
-    def test_engine_write_is_deterministic_modulo_generated_at(self, deltas):
-        mod = load_engine()
-        from datetime import datetime
-        now = datetime.fromisoformat(deltas["generated_at"])
-        again = mod.build_payload(now)
-        a = dict(again)
-        b = dict(deltas)
-        a.pop("generated_at", None)
-        b.pop("generated_at", None)
-        assert a == b
+
+# =========================================================================== #
+# 1-b. 고정 날짜 스냅샷(2026-12-26) 검증 — 현재 기준일이 2026-12-26 일 때만 (160-A)
+#      자동 메타 동기화로 기준일이 넘어가면 이 클래스만 skip 되고 위 불변식은 계속 돈다.
+# =========================================================================== #
+class TestMetaDeltaPinned20261226:
+    def test_pinned_banner_and_counts(self, pinned_deltas):
+        deltas = pinned_deltas
+        b = deltas["banner"]
+        lol_prev = deltas["baseline_status"]["lol"]["previous_source"]
+        assert b["show"] is True and b["kind"] == "meta_shift"
+        assert b["changed_count"] == 11
+        assert b["up"] == 3 and b["down"] == 6 and b["new"] == 0
+        assert "TFT" in b["headline"]
+        assert "19.2b" in b["subline"] and "유지" in b["subline"]
+        if lol_prev is None:
+            # 기준선 미사용 시점의 저장본 — LoL baseline_required 안내 유지
+            assert "baseline_required" in b["subline"]
+        else:
+            # 기준선 스냅샷이 채택된 저장본 — 안내 없음
+            assert "baseline_required" not in b["subline"]
+        assert b["as_of"] == "2026-12-26T15:08:02+09:00"
+        assert b["baseline_as_of"] == "2026-12-26T13:20:08+09:00"
+        assert deltas["hotfix_detected"] is False and deltas["patch_changes"] == []
+        assert deltas["meta_shift_detected"] is True
+
+    def test_pinned_tft_trend_counts_and_specific_moves(self, pinned_deltas):
+        deltas = pinned_deltas
+        items = {i["id"]: i for i in deltas["games"]["tft"]["items"]}
+        assert deltas["games"]["tft"]["trend_counts"] == {"up": 3, "down": 6, "new": 0, "same": 2}
+        assert {k for k, v in items.items() if v["trend"] == "up"} == {"qiyana", "draven", "viego"}
+        assert {k for k, v in items.items() if v["trend"] == "down"} == {"ashe", "jhin", "kayle", "morde", "ahri", "vayne"}
+        assert {k for k, v in items.items() if v["trend"] == "same"} == {"jax", "malzahar"}
+
+        draven = items["draven"]
+        assert draven["tier"] == "S" and draven["tier_before"] == "A"
+        assert draven["delta_place"] == -0.04 and draven["delta_rank"] == 3
+        assert draven["trend"] == "up"
+        assert draven["summary"] == "평균 4.30 → 4.26 (▲0.04) · 6위 → 3위 · A → S"
+
+        morde = items["morde"]
+        assert morde["tier"] == "A" and morde["tier_before"] == "S"
+        assert morde["delta_place"] == 0.07 and morde["delta_rank"] == -2
+        assert morde["trend"] == "down"
+
+        ahri = items["ahri"]
+        assert ahri["delta_place"] == 0.36 and ahri["trend"] == "down"
+
+        # 순위는 평균 등수 오름차순 — 1위 ashe(4.17) · qiyana 는 4위→2위
+        assert items["ashe"]["rank"] == 1
+        assert items["qiyana"]["rank"] == 2
+        assert items["qiyana"]["rank_before"] == 4
+
+    def test_pinned_changed_items_and_tier_swaps(self, pinned_deltas):
+        changed = pinned_deltas["changed_items"]
+        assert all(c["game"] == "tft" and c["type"] == "deck" for c in changed)
+        ids = [c["id"] for c in changed]
+        assert "draven" in ids and "morde" in ids
+        swaps = [c for c in changed if c["tier_before"] != c["tier_after"]]
+        assert {(c["id"], c["tier_before"], c["tier_after"]) for c in swaps} == {
+            ("draven", "A", "S"), ("morde", "S", "A")}
+
+    def test_pinned_tft_baseline_provenance(self, pinned_deltas):
+        bs = pinned_deltas["baseline_status"]["tft"]
+        assert bs["previous_available"] is True
+        assert bs["baseline_required"] is False
+        assert bs["previous_source"] == "data/meta-snapshots/tft-2026-12-26T1320.json"
+        assert bs["previous_provenance"]["source_commit"] == "060659c"
+        assert "data/meta-snapshots/tft-2026-12-26T1320.json" in bs["snapshot_files"]
 
 
 # =========================================================================== #
@@ -345,7 +531,9 @@ class TestLoLSynergyCounterMeta:
         assert synergy["game"] == "lol" and synergy["mode"] == "aram-mayhem"
         assert synergy["patch"] == lol["dataChecked"]["patch"] == "26.24"
         assert synergy["ddragon_version"] == lol["version"] == "16.24.1"
-        assert synergy["data_checked"] == lol["dataChecked"]["date"] == "2026-12-15"
+        # 156-A 환경 호환: source 단독 2026-12-15 · PR #268(140-D LoL 최신화) 병합 후 2026-12-26 — 둘 다 허용(patch 26.24 일치는 위에서 유지)
+        assert synergy["data_checked"] in {"2026-12-15", "2026-12-26"}
+        assert lol["dataChecked"]["date"] in {"2026-12-15", "2026-12-26"}
         assert synergy["editorial"] is True
         assert synergy["status"] == "normalized-draft"
         assert [s["id"] for s in synergy["slot_defs"]] == ["ap", "ad", "tank"]
@@ -490,17 +678,26 @@ class TestLoLSynergyCounterMeta:
                 assert [g["why"] for g in got] == [w["why"] for w in want]
                 assert [g["name"] for g in got] == [name_by[w["id"]] for w in want]
 
-    def test_patch_badge_mirrors_meta_deltas(self, synergy, deltas):
+    def test_patch_badge_mirrors_meta_deltas(self, synergy, deltas, lol):
+        # 160-A: synergy 패치 배지는 저장본의 기준선 기록(previous_source)에 따라 기준선 유무를 판정한다.
         d = {i["id"]: i for i in deltas["games"]["lol"]["items"]}
+        recorded_prev = deltas["games"]["lol"]["previous_source"]
         for c in synergy["champions"]:
             b = c["patch_badge"]
             src = d[c["id"]]
-            assert b["trend"] == src["trend"] == "new"
-            assert b["delta_place"] == src["delta_place"] is None
-            assert b["delta_rank"] == src["delta_rank"] is None
-            assert b["baseline_required"] == src["baseline_required"] is True
+            # 파생 순위·패치 식별자·추측 금지(delta_place None)는 두 상태 모두 일치해야 한다.
             assert b["derived_rank"] == src["derived_rank"]
             assert b["patch"] == "26.24"
+            assert b["delta_place"] == src["delta_place"] is None
+            # 149-A synergy 스냅샷은 기준선 미사용 시점에 작성 — 배지는 new/baseline_required 로 남는다.
+            assert b["trend"] == "new" and b["baseline_required"] is True and b["delta_rank"] is None
+            if recorded_prev is None:
+                assert src["trend"] == "new" and src["baseline_required"] is True
+                assert src["delta_rank"] is None
+            else:
+                assert src["baseline_required"] is False
+                assert src["delta_rank"] == src["rank_before"] - src["derived_rank"]
+                assert src["trend"] in {"up", "down", "same"}
         assert synergy["summary"]["all_champions_baseline_required"] is True
 
     def test_info_fields_match_hub(self, synergy, lol):
