@@ -1,0 +1,14 @@
+# 181-A 보조 패치 — tests/149a 의 nextjs-app/*.sql 허용 목록에
+# nextjs-app/supabase/analytics_growth_trend.sql 1줄 추가.
+# 적용: git apply tests/181a/patches/149a_allow_181a_analytics_growth_trend.patch
+# (tests/149a 는 181-A 독점 수정 허용 영역 밖이라 직접 고치지 않고 패치로 제출한다.)
+--- a/tests/149a/test_149a_nextjs_backend.py
++++ b/tests/149a/test_149a_nextjs_backend.py
+@@ -849,6 +849,7 @@
+         sqls = sorted(str(p.relative_to(ROOT)) for p in APP.rglob("*.sql"))
+         self.assertEqual(sqls, [
+             "nextjs-app/supabase/analytics_daily_ops.sql",
++            "nextjs-app/supabase/analytics_growth_trend.sql",  # 181-A 읽기 전용 성장 추이 SQL
+             "nextjs-app/supabase/migrations/001_init_production.sql",
+             "nextjs-app/supabase/migrations/003_lfg_and_profiles.sql",
+             "nextjs-app/supabase/migrations/004_lfg_realtime_and_manner.sql",
