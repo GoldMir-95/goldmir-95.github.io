@@ -1,0 +1,7 @@
+status	slug	title	aliases	next_action	location_or_requirement	steps	game_version	verified_at	source_url
+draft	sample-nova-city-downtown-explore	샘플 임무 — 노바시티 다운타운 탐험	샘플 임무|다운타운 탐험	다운타운으로 이동해 표시된 지점을 확인합니다.	노바시티 · 다운타운 · 지상	"지도에서 다운타운을 연다
+표시된 지점에 도착한다"	v1.0-preview	2026-12-25	https://www.anantagame.com/
+draft	sample-chongxiao-longqi-village-collectible	샘플 초안 — 총샤오 용치 마을 수집품	용치 마을|수집품	용치 마을에서 수집품 위치를 확인합니다.	총샤오 · 용치 마을 · 지상	"용치 마을로 이동한다
+수집품을 획득한다"	v1.0-preview	2026-12-25	https://store.steampowered.com/app/4814120/
+draft	sample-nova-city-sky-layer-vehicle	샘플 초안 — 노바시티 고공 차량 이동	고공 이동|차량	금융 구역에서 차량을 호출합니다.	노바시티 · 금융 구역 · 고공	"차량을 호출한다
+고공 경로로 이동한다"	v1.0-preview	2026-12-25	

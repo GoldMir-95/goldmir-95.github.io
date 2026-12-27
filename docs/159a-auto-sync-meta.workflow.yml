@@ -1,0 +1,213 @@
+# ⚠️ 이 파일은 워크플로 초안입니다 — 아래 설치 메모를 먼저 읽으세요.
+# ─────────────────────────────────────────────────────────────────────────────
+# 설치: GitHub 웹에서 `.github/workflows/auto-sync-meta.yml` 새 파일을 만들고
+#       이 파일 내용을 그대로 붙여넣으면 됩니다(아래 "설치 메모 끝" 줄 포함).
+#       · 이 PR 은 `.github/workflows/**` 를 직접 커밋하지 않았습니다(초안 문서만 제출).
+#       · 파일을 옮긴 뒤에는 이 docs 사본을 지워도 됩니다.
+# ── 설치 메모 끝 ─────────────────────────────────────────────────────────────
+name: Auto sync LoL·TFT meta (Draft PR only)
+
+# 159-A — LoL 솔로 랭크 + TFT 메타 자동 갱신 → 델타 → 오버레이 번들 → Draft PR 초안.
+#
+# 하는 일 (매일 2회 · KST 06:00 / 18:00 = UTC 21:00 / 09:00)
+#   1) scripts/sync_lol_meta.py                 — Riot Data Dragon + 포지션 비율
+#        → data/lol/solo-snapshot.json · site/static/js/lol-solo-data.js
+#   2) scripts/sync_tft_meta.py --write --update-hub
+#        → data/tft/meta.json · site/extra/tft/index.html(#tft-data) · data/tft/sources/ 캐시
+#      scripts/sync_tft_meta.py --audit-links --write
+#        → 아이콘 URL 전수 HTTP 200 검사 · data/tft/sources/link_audit_<확인일>.json · meta.audit
+#   3) scripts/compute_meta_deltas.py --write   — data/generated/meta-deltas.json (직전 스냅샷 대비 변동)
+#   4) scripts/build_overlay_bundle.py          — overlay-app/api/generated/{tft,lol,silver-palace}.json (<50KB)
+#   5) 타임스탬프만 달라진 변경은 no-op 으로 원복하고, 계약 검사·테스트를 통과한 경우에만
+#      peter-evans/create-pull-request 로 **Draft PR** 을 만든다(base: source).
+#
+# 안전장치
+#   · `source` 로 직접 올리지 않는다 — PR 브랜치(auto/nexa-meta-sync)만 만들고 base=source PR 을 연다.
+#     (워크플로 안에 소스 브랜치로 올리는 명령·병합 명령·배포 명령이 없다. deploy-pages.yml 은 source 에 반영될 때만 배포한다.)
+#   · 자동 병합·운영 배포 없음 · 같은 브랜치 PR 이 이미 열려 있으면 새 PR 대신 그 브랜치를 갱신한다.
+#   · 권한 최소화: 최상위 contents: read, sync job 에만 contents: write + pull-requests: write.
+#   · GITHUB_TOKEN 으로 만든 PR 은 다른 워크플로(CI)를 자동 트리거하지 않는다 —
+#     검토 단계에서 사람이 `Build and test` 를 수동 확인하거나 로컬에서 build.py·check_build.py 를 돌린다.
+#   · 이 워크플로의 게이트는 메타 파이프라인 계약 검사다:
+#       sync_tft_meta --check · compute_meta_deltas --check · build_overlay_bundle --check ·
+#       pytest tests/159a tests/126a tests/lol_solo · tests/run_js_tests.py
+on:
+  schedule:
+    - cron: "0 21 * * *"   # 06:00 KST (전날 21:00 UTC)
+    - cron: "0 9 * * *"    # 18:00 KST (같은 날 09:00 UTC)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: auto-sync-meta
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: LoL·TFT meta sync → Draft PR
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          ref: source
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: tests/requirements-dev.txt
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r tests/requirements-dev.txt pytest pyyaml
+
+      - name: Sync LoL solo meta (Data Dragon + position rates)
+        run: python3 scripts/sync_lol_meta.py
+
+      - name: Sync TFT meta (Data Dragon + OP.GG) and update hub
+        run: |
+          set -o pipefail
+          python3 scripts/sync_tft_meta.py --write --update-hub --json | tee /tmp/tft-sync.json
+
+      - name: Audit TFT icon links (HTTP 200) and save snapshot
+        run: |
+          set -o pipefail
+          python3 scripts/sync_tft_meta.py --audit-links --write --json | tee /tmp/tft-audit.json
+
+      - name: Compute meta deltas
+        run: |
+          set -o pipefail
+          python3 scripts/compute_meta_deltas.py --write --json | tee /tmp/meta-deltas.json
+
+      - name: Build overlay bundles (<50KB)
+        run: |
+          set -o pipefail
+          python3 scripts/build_overlay_bundle.py --json | tee /tmp/overlay-bundles.json
+
+      - name: No-op gate — revert timestamp-only changes
+        id: gate
+        shell: bash
+        run: |
+          set -euo pipefail
+          changed="$(python3 - <<'PY'
+          import json, pathlib, re, subprocess, sys
+
+          # 실행할 때마다 새로 찍히는 시각·확인일·파생 해시는 "변경"으로 세지 않는다.
+          VOLATILE_KEYS = {
+              "generated_at", "updated_at", "checked_at", "meta_checked", "meta_checked_before",
+              "fetched_at", "guide_checked", "updated_text", "generatedAt", "checkedAt",
+              "as_of", "baseline_as_of", "previous_as_of", "etag", "checksum",
+              "diff",  # meta.json 의 "직전 동기화 대비 차이" 요약 필드 — 실제 데이터는 decks/stats 로 판별
+          }
+          ISO_RE = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})?")
+          DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
+          REL_RE = re.compile(r"(?:방금|(?:\d+)\s*분)\s*전")
+          UNTRACKED_CACHE_RE = re.compile(r"^data/tft/sources/(?:opgg_comps|link_audit)_\d{4}-\d{2}-\d{2}\.json$")
+
+          def scrub(obj):
+              if isinstance(obj, dict):
+                  return {k: scrub(v) for k, v in obj.items() if k not in VOLATILE_KEYS}
+              if isinstance(obj, list):
+                  return [scrub(x) for x in obj]
+              return obj
+
+          def normalize(path, text):
+              if path.endswith(".json"):
+                  try:
+                      return json.dumps(scrub(json.loads(text)), ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+                  except Exception:
+                      pass
+              t = ISO_RE.sub("<TS>", text)
+              t = DATE_RE.sub("<DATE>", t)
+              t = REL_RE.sub("<REL>", t)
+              return t
+
+          tracked = [p for p in subprocess.check_output(["git", "diff", "--name-only"]).decode().splitlines() if p.strip()]
+          untracked = [p for p in subprocess.check_output(["git", "ls-files", "--others", "--exclude-standard"]).decode().splitlines() if p.strip()]
+          meaningful = []
+          volatile_only = []
+          for p in tracked:
+              before = subprocess.check_output(["git", "show", f"HEAD:{p}"]).decode("utf-8", "replace")
+              after = pathlib.Path(p).read_text(encoding="utf-8", errors="replace")
+              (meaningful if normalize(p, before) != normalize(p, after) else volatile_only).append(p)
+          meaningful.extend(p for p in untracked if not UNTRACKED_CACHE_RE.match(p))
+          print("의미 있는 변경: " + (", ".join(meaningful) if meaningful else "없음"), file=sys.stderr)
+          print("타임스탬프만 변동: " + (", ".join(volatile_only) if volatile_only else "없음"), file=sys.stderr)
+          print("true" if meaningful else "false")
+          PY
+          )"
+          if [ "$changed" = "false" ]; then
+            echo "::notice::의미 있는 메타 변경 없음(타임스탬프·확인일만 변동) — 원복 후 PR 을 만들지 않습니다."
+            git checkout -- .
+            git clean -fd -- data/tft/sources
+          fi
+          echo "changed=$changed" >> "$GITHUB_OUTPUT"
+
+      - name: Verify pipeline contracts
+        if: steps.gate.outputs.changed == 'true'
+        run: |
+          python3 scripts/sync_tft_meta.py --check
+          python3 scripts/compute_meta_deltas.py --check
+          python3 scripts/build_overlay_bundle.py --check
+
+      - name: Run tests (pytest + JS)
+        if: steps.gate.outputs.changed == 'true'
+        run: |
+          python3 -m pytest tests/159a tests/126a tests/lol_solo -q
+          python3 tests/run_js_tests.py
+
+      - name: Create or update Draft PR (no merge, no deploy)
+        if: steps.gate.outputs.changed == 'true'
+        uses: peter-evans/create-pull-request@v8
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          base: source
+          branch: auto/nexa-meta-sync
+          delete-branch: true
+          draft: always-true
+          commit-message: "[auto] LoL·TFT 메타 동기화 초안"
+          title: "[auto] LoL·TFT 메타 자동 갱신 초안 — 검토 후 병합"
+          add-paths: |
+            data/lol/solo-snapshot.json
+            site/static/js/lol-solo-data.js
+            data/tft/meta.json
+            data/tft/sources
+            site/extra/tft/index.html
+            data/generated/meta-deltas.json
+            overlay-app/api/generated/tft.json
+            overlay-app/api/generated/lol.json
+            overlay-app/api/generated/silver-palace.json
+          body: |
+            ## 🤖 LoL·TFT 메타 자동 갱신 초안 (159-A)
+
+            `.github/workflows/auto-sync-meta.yml` 워크플로 초안이 만든 **Draft PR** 입니다.
+            **자동 병합·운영 배포는 하지 않습니다** — 사람이 검토한 뒤 병합하세요.
+
+            ### 실행 정보
+            - 트리거: `${{ github.event_name }}` · 실행: [${{ github.run_id }}](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})
+            - 파이프라인: `scripts/sync_lol_meta.py` → `scripts/sync_tft_meta.py --write --update-hub` (+ `--audit-links --write`) → `scripts/compute_meta_deltas.py --write` → `scripts/build_overlay_bundle.py`
+            - 게이트: `sync_tft_meta.py --check` · `compute_meta_deltas.py --check` · `build_overlay_bundle.py --check` · `pytest tests/159a tests/126a tests/lol_solo` · `tests/run_js_tests.py` 통과 시에만 생성
+
+            ### 변경 파일
+            - `data/lol/solo-snapshot.json` · `site/static/js/lol-solo-data.js`
+            - `data/tft/meta.json` · `site/extra/tft/index.html` · `data/tft/sources/*`
+            - `data/generated/meta-deltas.json`
+            - `overlay-app/api/generated/{tft,lol,silver-palace}.json`
+
+            ### 검토 포인트
+            - [ ] `data/tft/meta.json` 덱 지표·티어 변동이 실제 OP.GG 집계와 맞는지
+            - [ ] `data/generated/meta-deltas.json` 의 `hotfix_detected` · `meta_shift_detected` · `changed_items`
+            - [ ] `overlay-app/api/generated/*.json` 3종이 50KB 미만인지(`--check` 통과)
+            - [ ] `source` 기준 CI `Build and test` 를 사람이 한 번 더 확인(GITHUB_TOKEN 생성 PR 은 CI 가 자동 트리거되지 않음)
+            - [ ] 병합 후 `source` push 로 배포는 `deploy-pages.yml` 이 수행
