@@ -22,11 +22,11 @@ ROOT = Path(__file__).resolve().parents[2]
 DOC_PATH = ROOT / "docs" / "170a-master-release-runbook-final.md"
 TEXT = DOC_PATH.read_text(encoding="utf-8") if DOC_PATH.exists() else ""
 
-C_GROUP = list(range(287, 311))                       # 24건 (#287~#310)
+C_GROUP = list(range(287, 313))                       # 26건 (#287~#312)
 A_GROUP = list(range(252, 282)) + [284, 286]          # 32건
 B_GROUP = [69, 76, 77, 79, 85, 87, 89, 90, 99, 101, 103, 104, 106, 109, 111, 115, 117, 118, 121, 122, 127, 129]
 D_GROUP = [283]
-ORDER = "288 → 287 → 289 → 290 → 291 → 292 → 294 → 296 → 297 → 295 → 299 → 300 → 302 → 303 → 305 → 309 → 307 → 308 → 304 → 306 → 293 → 298 → 301 → 310"
+ORDER = "288 → 287 → 289 → 290 → 291 → 292 → 294 → 296 → 297 → 295 → 299 → 300 → 302 → 303 → 305 → 309 → 307 → 308 → 304 → 306 → 293 → 298 → 301 → 310 → 311 → 312"
 
 
 def test_doc_exists_and_is_complete():
@@ -46,17 +46,17 @@ def test_no_merge_close_deploy_executed_disclaimer():
 
 def test_header_measurements():
     assert "d6fb7c82cd3a373ac4ffbe66b878d5d30999a662" in TEXT
-    assert "2026-12-27 19:21:57 KST" in TEXT
-    assert "열린 PR 79건" in TEXT
-    assert "32(A) + 22(B) + 24(C) + 1(D) = **79**" in TEXT
-    assert "80건" in TEXT  # 170-A 포함
+    assert "2026-12-27 19:36:02 KST" in TEXT
+    assert "열린 PR 82건" in TEXT
+    assert "32(A) + 22(B) + 26(C) + 1(D) = **81**" in TEXT
+    assert "82건" in TEXT  # 170-A(#313) 포함
 
 
 def test_classification_tables():
     # A 32 · B 22 · C 24 · D 1
     assert "**A. `source` 반영 완료" in TEXT and "| 32 |" in TEXT
     assert "**B. 구 통합 사이클 stale" in TEXT and "| 22 |" in TEXT
-    assert "**C. 유효 최신 PR" in TEXT and "| 24 |" in TEXT
+    assert "**C. 유효 최신 PR" in TEXT and "| 26 |" in TEXT
     assert "**D. superseded" in TEXT and "| 1 |" in TEXT
     for n in C_GROUP:
         assert f"#{n}" in TEXT, f"C군 PR #{n} 누락"
@@ -66,19 +66,22 @@ def test_classification_tables():
     assert "#310" in TEXT and "167~169-C" in TEXT
     assert "#307" in TEXT and "168-A" in TEXT
     assert "#308" in TEXT and "167-A" in TEXT
+    assert "#311" in TEXT and "172-A" in TEXT
+    assert "#312" in TEXT and "171-A" in TEXT
+    assert "#313" in TEXT
 
 
 def test_merge_order_and_conflict_steps():
-    assert ORDER in TEXT, "최종 병합 순서(24건) 문자열 누락"
-    assert "→ 170-A(#311)" in TEXT or "→ **170-A**" in TEXT
-    for token in ("### 3-1", "### 3-2", "### 3-3", "### 3-4", "실측 7단계"):
+    assert ORDER in TEXT, "최종 병합 순서(26건) 문자열 누락"
+    assert "→ 170-A(#313)" in TEXT
+    for token in ("### 3-1", "### 3-2", "### 3-3", "### 3-4", "실측 8단계"):
         assert token in TEXT, token
     assert "site/static/css/tool-pages.css" in TEXT
     assert "--theirs" in TEXT
     assert "scripts/build.py" in TEXT
     assert "site/static/css/lol-solo.css" in TEXT and "site/static/css/nexa-132b.css" in TEXT
-    # 쌍별 충돌 32쌍 실측
-    assert "32쌍" in TEXT
+    # 쌍별 충돌 36쌍 실측 (351쌍 중)
+    assert "36쌍" in TEXT and "351쌍" in TEXT
     # 170-A × #291 tests/113a 충돌 해소
     assert "tests/113a/test_113a_migration_map.py" in TEXT
 
@@ -132,7 +135,7 @@ def test_combined_tree_measurements():
     assert "35,944" in TEXT and "37,557" in TEXT and "31,536" in TEXT
     assert "822" in TEXT and "2466/2466" in TEXT
     assert "142 passed · 0 failed" in TEXT
-    assert "226 passed · 13 failed" in TEXT
+    assert "295 passed · 13 failed" in TEXT
 
 
 def _section(text: str, start: str, end: str) -> str:
@@ -141,24 +144,24 @@ def _section(text: str, start: str, end: str) -> str:
     return text[i:j] if i >= 0 and j >= 0 else ""
 
 
-def test_appendix_a_79_rows():
+def test_appendix_a_82_rows():
     sec = _section(TEXT, "## 부록 A", "## 부록 B")
     rows = [ln for ln in sec.splitlines() if re.match(r"^\| #\d+ \|", ln)]
-    assert len(rows) == 79, f"부록 A 행 수 {len(rows)} != 79"
+    assert len(rows) == 82, f"부록 A 행 수 {len(rows)} != 82"
     nums = sorted(int(re.match(r"^\| #(\d+) \|", ln).group(1)) for ln in rows)
-    expect = sorted(A_GROUP + B_GROUP + C_GROUP + D_GROUP)
-    assert nums == expect, "부록 A 번호 집합이 분류 79건과 다르다"
+    expect = sorted(A_GROUP + B_GROUP + C_GROUP + D_GROUP + [313])   # 170-A #313 포함
+    assert nums == expect, "부록 A 번호 집합이 분류 82건과 다르다"
 
 
-def test_appendix_b_24_rows_plus_170a():
+def test_appendix_b_26_rows_plus_170a():
     sec = _section(TEXT, "## 부록 B", "## 부록 C")
     rows = [ln for ln in sec.splitlines() if re.match(r"^\| #\d+ \|", ln)]
-    assert len(rows) == 24, f"부록 B 행 수 {len(rows)} != 24"
+    assert len(rows) == 26, f"부록 B 행 수 {len(rows)} != 26"
     nums = sorted(int(re.match(r"^\| #(\d+) \|", ln).group(1)) for ln in rows)
     assert nums == sorted(C_GROUP)
-    assert "#311 (170-A · 이 PR)" in sec
-    # head SHA 40-hex 는 24건 모두
-    assert len(re.findall(r"`[0-9a-f]{40}`", sec)) >= 24
+    assert "#313 (170-A · 이 PR)" in sec
+    # head SHA 40-hex 는 26건 모두
+    assert len(re.findall(r"`[0-9a-f]{40}`", sec)) >= 26
 
 
 def test_appendix_c_55_items():

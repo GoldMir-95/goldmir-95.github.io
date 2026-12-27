@@ -50,7 +50,7 @@ def test_drift_doc_measured_numbers():
     for token in ("743", "822", "87", "90", "399", "405", "155", "156", "556", "558",
                   "33,889", "33,318", "31,380", "36,007", "37,687", "31,536",
                   "35,944", "37,557", "51,200", "138 passed · 3 failed", "142 passed · 0 failed",
-                  "134 passed · 8 failed", "226 passed · 13 failed"):
+                  "134 passed · 8 failed", "226 passed · 13 failed", "295 passed · 13 failed"):
         assert token in DOC, f"실측 수치 누락: {token}"
     assert "I18N_166A_KEYS" in DOC and "STACK_EXTRA_SQL_DOCS" in DOC
     assert "verify_live_deployment.py" in DOC and "test_disaster_recovery.py" in DOC
