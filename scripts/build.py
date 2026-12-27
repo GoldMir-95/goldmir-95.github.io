@@ -1024,6 +1024,56 @@ def copy_pr274_meta_data(root: Path = ROOT, dist: Path = DIST,
 
 
 # --------------------------------------------------------------------------- #
+# 162-A: LoL 듀오 시너지 SSOT — 무결성 검증 후 dist/data/lol/duo-synergy.json 복사
+# --------------------------------------------------------------------------- #
+LOL_DUO_SYNERGY_REL = "data/lol/duo-synergy.json"
+
+
+def copy_lol_duo_synergy_data(root: Path = ROOT, dist: Path = DIST) -> dict:
+    """`data/lol/duo-synergy.json` 을 검증한 뒤 dist/<같은 경로> 로 바이트 그대로 복사한다.
+
+    - 파일이 없으면 빌드를 멈추지 않고 `[build] 안내: LoL 듀오 시너지 데이터 대기 — ...` 만 남긴다.
+    - 파일이 있으면 JSON 파싱 + `sync_lol_duo_synergy.validate_document()` 로 무결성
+      (173챔피언 ID·중복 페어 0·미실측 수치 null·low_sample 규칙·역인덱스 정합)을 확인하고,
+      문제가 하나라도 있으면 die() 로 빌드를 실패시킨다(복사하지 않음).
+    """
+    rel = LOL_DUO_SYNERGY_REL
+    src = root / rel
+    if not src.is_file():
+        print(f"[build] 안내: LoL 듀오 시너지 데이터 대기 — {rel}")
+        return {"copied": [], "waiting": [rel]}
+    try:
+        parsed = json.loads(src.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        die(f"LoL 듀오 시너지 JSON 검증 실패 — {rel}: {exc}")
+        return {"copied": [], "waiting": []}
+    if not isinstance(parsed, dict):
+        die(f"LoL 듀오 시너지 JSON 검증 실패 — {rel}: 최상위가 객체가 아닙니다")
+    solo_path = root / "data" / "lol" / "solo-snapshot.json"
+    try:
+        snapshot = json.loads(solo_path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        die(f"LoL 듀오 시너지 검증 실패 — 챔피언 기준 스냅샷을 읽지 못했습니다: {exc}")
+    try:
+        import sync_lol_duo_synergy
+        problems = sync_lol_duo_synergy.validate_document(parsed, snapshot)
+    except SystemExit:
+        raise
+    except Exception as exc:  # 검증기 로드/실행 실패도 조용히 넘기지 않는다
+        die(f"LoL 듀오 시너지 검증 실패 — {rel}: {exc}")
+        problems = []
+    if problems:
+        die(f"LoL 듀오 시너지 정합성 실패 — {rel}: {problems[0]} (총 {len(problems)}건)")
+    dst = dist / rel
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(src, dst)
+    counts = parsed.get("counts") or {}
+    print(f"[build] 안내: LoL 듀오 시너지 복사 — {counts.get('total', len(parsed.get('duos') or []))}쌍 · "
+          f"역인덱스 {counts.get('champions_indexed', len(parsed.get('champion_reverse_index') or {}))}챔피언 → dist/{rel}")
+    return {"copied": [rel], "waiting": []}
+
+
+# --------------------------------------------------------------------------- #
 # 다국어 문자열
 # --------------------------------------------------------------------------- #
 class Strings:
@@ -7490,6 +7540,8 @@ def main() -> int:
     site.build_search_index()
     # 154-A: PR #274 데이터 산출물 6종을 검증 후 dist/data/... 로 복사(없으면 안내만).
     copy_pr274_meta_data()
+    # 162-A: LoL 듀오 시너지 SSOT(duo-synergy.json·champion_reverse_index) 검증 후 복사.
+    copy_lol_duo_synergy_data()
     generated = site.build_generated_data()
 
     files = sum(1 for p in DIST.rglob("*") if p.is_file())
