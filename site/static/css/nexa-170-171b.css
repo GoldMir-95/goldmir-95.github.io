@@ -1,0 +1,17 @@
+/* 170~171-B 오버레이 미리보기·패치 델타 카드 (모바일 390 우선) */
+.nx170-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin:24px auto}
+.nx170-card{border:1px solid var(--border,#e5e7eb);border-radius:16px;padding:16px;background:var(--surface,#fff);min-width:0}
+.nx170-title{font-size:17px;margin:0 0 6px}
+.nx170-sub{font-size:13px;opacity:.75;margin:0 0 12px;word-break:keep-all}
+.nx170-stage{background:repeating-conic-gradient(#eef1f5 0 25%,#f8fafc 0 50%) 0 0/24px 24px;border-radius:12px;padding:14px;display:flex;justify-content:center;min-height:180px}
+.nx170-win{width:min(220px,100%);aspect-ratio:360/520;max-height:300px;background:#111827;color:#f9fafb;border-radius:12px;padding:14px;box-shadow:0 10px 28px rgba(0,0,0,.25)}
+.nx170-win-head{font-weight:700;margin:0 0 8px}
+.nx170-win-body{font-size:13px;opacity:.85;margin:0 0 12px;word-break:keep-all}
+.nx170-badge{font-size:12px;border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:2px 9px}
+.nx170-passthrough{outline:2px dashed #38bdf8;outline-offset:-6px}
+.nx170-row{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:13px}
+.nx170-row input{flex:1;min-width:0}
+.nx170-delta-head{font-weight:700;margin:0 0 4px}
+.nx170-delta-list,.nx170-checks{margin:8px 0 0;padding-left:18px;font-size:13px;line-height:1.7;word-break:keep-all}
+.nx170-checks{opacity:.75;border-top:1px solid var(--border,#e5e7eb);padding-top:10px;list-style:none;padding-left:0}
+@media (max-width:640px){.nx170-wrap{grid-template-columns:minmax(0,1fr)}}

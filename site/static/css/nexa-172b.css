@@ -1,0 +1,44 @@
+/* 172-B 신규 유저 10분 온보딩 체크리스트 — 홈(.nh-home) 전용 카드.
+   토큰은 nexa-chrome.css --nx-* 단일 출처를 쓴다. 모바일 390px 1열, 터치 44px. */
+.nx172b{box-sizing:border-box;margin:14px auto 0;width:min(1240px,calc(100% - 24px));
+  padding:16px;border:1px solid var(--nx-border-solid,#dde3ec);border-radius:16px;
+  background:var(--nx-surface,#fff);color:var(--nx-text,#1a2233)}
+.nx172b *{box-sizing:border-box}
+.nx172b-head{display:flex;gap:12px;align-items:flex-start;justify-content:space-between}
+.nx172b-title{margin:0;font-size:17px;line-height:1.35;font-weight:800;overflow-wrap:anywhere}
+.nx172b-sub{margin:4px 0 0;font-size:13px;line-height:1.55;color:var(--nx-muted,#5b6577);overflow-wrap:anywhere}
+.nx172b-dismiss{flex:none;width:44px;height:44px;border:0;border-radius:12px;background:transparent;
+  color:var(--nx-muted,#5b6577);font-size:20px;line-height:1;cursor:pointer}
+.nx172b-dismiss:hover,.nx172b-dismiss:focus-visible{background:var(--nx-surface-2,#f4f6f9);color:var(--nx-text,#1a2233)}
+.nx172b-bar{height:8px;border-radius:999px;background:var(--nx-surface-3,#e8ecf2);overflow:hidden;margin:12px 0 6px}
+.nx172b-bar span{display:block;height:100%;border-radius:999px;background:var(--nx-accent,#c9184a);transition:width .25s ease}
+.nx172b-count{margin:0 0 8px;font-size:12.5px;font-weight:700;color:var(--nx-muted,#5b6577);font-variant-numeric:tabular-nums}
+.nx172b-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.nx172b-step{display:flex;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--nx-border-solid,#dde3ec);
+  border-radius:12px;background:var(--nx-surface-2,#f4f6f9);min-width:0}
+.nx172b-step.is-done{opacity:.72}
+.nx172b-step.is-done .nx172b-step-text strong{text-decoration:line-through}
+.nx172b-check{display:flex;gap:10px;align-items:flex-start;flex:1 1 auto;min-width:0;min-height:44px;
+  padding:4px 0;cursor:pointer}
+.nx172b-check input{flex:none;width:22px;height:22px;margin:2px 0 0;accent-color:var(--nx-accent,#c9184a);cursor:pointer}
+.nx172b-step-text{display:grid;gap:2px;min-width:0}
+.nx172b-step-text strong{font-size:14px;line-height:1.4;overflow-wrap:anywhere}
+.nx172b-step-text span{font-size:12.5px;line-height:1.5;color:var(--nx-muted,#5b6577);overflow-wrap:anywhere}
+.nx172b-auto{font-style:normal;font-size:12px;font-weight:800;color:var(--nx-up,#047857)}
+.nx172b-go{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:6px 12px;
+  border:1px solid var(--nx-border-solid,#dde3ec);border-radius:999px;background:var(--nx-surface,#fff);
+  color:var(--nx-text,#1a2233);font-size:12.5px;font-weight:700;text-decoration:none;white-space:nowrap}
+.nx172b-go:hover,.nx172b-go:focus-visible{border-color:var(--nx-accent,#c9184a)}
+.nx172b-reset{margin-top:10px;min-height:44px;padding:6px 12px;border:0;border-radius:999px;
+  background:transparent;color:var(--nx-muted,#5b6577);font-size:12.5px;font-weight:700;cursor:pointer}
+.nx172b-reset:hover,.nx172b-reset:focus-visible{background:var(--nx-surface-2,#f4f6f9);color:var(--nx-text,#1a2233)}
+.nx172b-reopen{display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;
+  border:1px solid var(--nx-border-solid,#dde3ec);border-radius:999px;background:var(--nx-surface,#fff);
+  color:var(--nx-text,#1a2233);font-size:12.5px;font-weight:700;cursor:pointer}
+.nx172b:has(.nx172b-reopen){border:0;background:transparent;padding:0}
+@media (max-width:520px){
+  .nx172b{padding:14px 12px}
+  .nx172b-step{align-items:stretch;flex-direction:column;gap:4px}
+  .nx172b-go{align-self:flex-start}
+}
+@media (prefers-reduced-motion:reduce){.nx172b-bar span{transition:none}}

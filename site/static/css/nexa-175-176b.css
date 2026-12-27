@@ -1,0 +1,55 @@
+/* 175~176-B 통합 검색 레이어·알림 설정·검증 카드. --nx-* 토큰만, 390px 1열, 터치 44px. */
+.nx175-searchbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 10px;
+  border-bottom:1px solid var(--nx-border-solid,#dde3ec)}
+.nx175-game-label{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;
+  color:var(--nx-muted,#5b6577)}
+.nx175-game{min-height:44px;max-width:100%;padding:6px 10px;border:1px solid var(--nx-border-solid,#dde3ec);
+  border-radius:999px;background:var(--nx-surface,#fff);color:var(--nx-text,#1a2233);font-size:13px}
+.nx175-src{font-size:12px;font-weight:700;color:var(--nx-muted,#5b6577);overflow-wrap:anywhere}
+.nx175-results{padding:6px 10px 10px}
+.nx175-list{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.nx175-list a{display:grid;gap:1px;min-height:44px;padding:8px 10px;border-radius:10px;
+  color:var(--nx-text,#1a2233);text-decoration:none;min-width:0}
+.nx175-list a:hover,.nx175-list a:focus-visible{background:var(--nx-surface-2,#f4f6f9)}
+.nx175-list strong{font-size:14px;overflow-wrap:anywhere}
+.nx175-list small,.nx175-empty{font-size:12.5px;color:var(--nx-muted,#5b6577);overflow-wrap:anywhere}
+.nx175-empty{margin:6px 0}
+.nx175-card{box-sizing:border-box;margin:14px auto;width:min(1240px,calc(100% - 24px));
+  padding:16px;border:1px solid var(--nx-border-solid,#dde3ec);border-radius:16px;
+  background:var(--nx-surface,#fff);color:var(--nx-text,#1a2233)}
+.nx175-card *{box-sizing:border-box}
+.nx175-title{margin:0;font-size:17px;line-height:1.35;font-weight:800;overflow-wrap:anywhere}
+.nx175-sub{margin:4px 0 10px;font-size:13px;line-height:1.55;color:var(--nx-muted,#5b6577);overflow-wrap:anywhere}
+.nx175-row{display:flex;gap:10px;align-items:center;min-height:44px;padding:6px 10px;cursor:pointer;
+  border:1px solid var(--nx-border-solid,#dde3ec);border-radius:12px;margin:0 0 8px;
+  background:var(--nx-surface-2,#f4f6f9);font-size:14px;min-width:0}
+.nx175-row span{flex:1 1 auto;overflow-wrap:anywhere}
+.nx175-row input{flex:none;width:22px;height:22px;accent-color:var(--nx-accent,#c9184a);cursor:pointer}
+.nx175-row input:disabled{cursor:not-allowed;opacity:.5}
+.nx175-perm{margin:8px 0;font-size:12.5px;color:var(--nx-muted,#5b6577)}
+.nx175-btn{min-height:44px;padding:6px 14px;border:1px solid var(--nx-border-solid,#dde3ec);
+  border-radius:999px;background:var(--nx-surface,#fff);color:var(--nx-text,#1a2233);
+  font-size:13px;font-weight:700;cursor:pointer}
+.nx175-badge{flex:none;display:inline-flex;align-items:center;min-height:24px;padding:2px 8px;
+  border-radius:999px;font-size:11.5px;font-weight:800;border:1px solid var(--nx-border-solid,#dde3ec)}
+.nx175-badge.is-pass{color:var(--nx-up,#047857)}
+.nx175-badge.is-warn{color:var(--nx-warn,#92400e)}
+.nx175-badge.is-fail{color:var(--nx-accent,#c9184a)}
+.nx175-checks{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.nx175-checks li{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;min-width:0}
+.nx175-checks li>span:last-child{display:grid;gap:1px;overflow-wrap:anywhere}
+.nx175-checks small{color:var(--nx-muted,#5b6577);font-size:12.5px}
+.nx175-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr));gap:10px}
+.nx175-grid label{display:grid;gap:6px;font-size:12.5px;font-weight:700;color:var(--nx-muted,#5b6577);min-width:0}
+.nx175-grid input[type="number"]{min-height:44px;padding:6px 10px;width:100%;
+  border:1px solid var(--nx-border-solid,#dde3ec);border-radius:10px;
+  background:var(--nx-surface,#fff);color:var(--nx-text,#1a2233);font-size:14px}
+.nx175-grid .nx175-row{margin:0;align-self:end}
+.nx175-prob{margin:12px 0 0;font-size:15px}
+@media (max-width:520px){
+  .nx175-card{padding:14px 12px}
+  .nx175-grid{grid-template-columns:minmax(0,1fr)}
+  .nx175-searchbar{flex-direction:column;align-items:stretch}
+  .nx175-game{width:100%}
+}
+@media (prefers-reduced-motion:reduce){.nx175-list a{transition:none}}
