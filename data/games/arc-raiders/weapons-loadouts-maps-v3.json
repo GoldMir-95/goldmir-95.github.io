@@ -1,0 +1,3021 @@
+{
+ "schema_version": "3.0",
+ "id": "arc-raiders-weapons-loadouts-maps-v3",
+ "game": "arc-raiders",
+ "title": "아크 레이더스 무기·로드아웃·3대 맵 리소스 좌표 v3 SSOT",
+ "patch_version": "2.11.0",
+ "patch_checked_at": "2026-12-22",
+ "generated_at": "2026-12-27",
+ "based_on": {
+  "file": "data/games/arc-raiders/loadout-compare-v2.json",
+  "schema_version": "2.0",
+  "note": "v2 는 그대로 보존. v3 는 v2 의 무기·로드아웃·맵 리소스에 2026-12-27 위키 교차검증과 3대 맵 좌표·구역·추출 지점 스키마를 더한 상위 SSOT."
+ },
+ "sources": {
+  "hub_data": "site/extra/arc-raiders/index.html#arc-data (weapons 26 · arc 26 · maps 7)",
+  "hub_constants": "site/extra/arc-raiders/index.html 인라인 JS: AMMO(6) · ARMOR_LABEL",
+  "wiki_weapons": "https://arcraiders.wiki/wiki/Weapons (2026-12-27) + 무기 26종 개별 문서",
+  "v2": "data/games/arc-raiders/loadout-compare-v2.json (schema_version 2.0)",
+  "images": "site/static/js/arc-hub-images.js#ARC_HUB_IMAGES.maps (7장 · data:image/webp)"
+ },
+ "ammo_table": {
+  "light": {
+   "label": "경량",
+   "pen": "매우 약함",
+   "armor": "lo",
+   "weight_per_round": 0.017,
+   "stack": 100,
+   "armor_label": "장갑에 약함"
+  },
+  "shotgun": {
+   "label": "산탄",
+   "pen": "약함",
+   "armor": "lo",
+   "weight_per_round": 0.085,
+   "stack": 20,
+   "armor_label": "장갑에 약함"
+  },
+  "medium": {
+   "label": "중형",
+   "pen": "보통",
+   "armor": "mid",
+   "weight_per_round": 0.025,
+   "stack": 80,
+   "armor_label": "장갑에 다소 효과적"
+  },
+  "heavy": {
+   "label": "중량",
+   "pen": "강함",
+   "armor": "hi",
+   "weight_per_round": 0.05,
+   "stack": 60,
+   "armor_label": "장갑에 매우 효과적"
+  },
+  "energy": {
+   "label": "에너지",
+   "pen": "강함+",
+   "armor": "hi",
+   "weight_per_round": 0.3,
+   "stack": 5,
+   "armor_label": "장갑에 매우 효과적"
+  },
+  "launcher": {
+   "label": "런처",
+   "pen": "매우 강함",
+   "armor": "hi",
+   "weight_per_round": 0.1,
+   "stack": 24,
+   "armor_label": "장갑에 매우 효과적"
+  }
+ },
+ "weapons": [
+  {
+   "name": "Kettle",
+   "class": "돌격소총",
+   "ammo": "light",
+   "rarity": "Common",
+   "mode": "반자동",
+   "dmg": 8.5,
+   "rpm": 450.0,
+   "mag": 20,
+   "head": 21.25,
+   "range": 42.8,
+   "dmg_raw": "8.5",
+   "rpm_raw": "450",
+   "mag_raw": "20",
+   "head_raw": "21.25",
+   "conditional": false,
+   "ads_rpm": null,
+   "range_dual": null,
+   "range_note": null,
+   "pvp": "B",
+   "pve": "C",
+   "pvp_score": 2,
+   "pve_score": 1,
+   "slots": [
+    "Muzzle",
+    "Underbarrel",
+    "Light Magazine",
+    "Stock"
+   ],
+   "slot_count": 4,
+   "penetration": {
+    "ammo_code": "light",
+    "ammo_label": "경량",
+    "pen_label": "매우 약함",
+    "armor": "lo",
+    "armor_label": "장갑에 약함",
+    "weight_per_round": 0.017,
+    "stack": 100,
+    "wiki_pen": "Very Weak (0.2x)",
+    "wiki_pen_multiplier": 0.2
+   },
+   "derived": {
+    "cycle_dps": 63.8,
+    "mag_damage": 170.0,
+    "head_cycle_dps": 159.4,
+    "formula": {
+     "cycle_dps": "round(dmg × rpm / 60, 1) — 허브 dpsOf()",
+     "mag_damage": "round(dmg × mag, 1) — 허브 magDmgOf()",
+     "head_cycle_dps": "round(head × rpm / 60, 1)"
+    },
+    "note": "괄호 조건부 수치(rpm 등)는 허브 numOf() 처럼 첫 숫자를 씁니다. 전탄 명중·재장전 제외 가정."
+   },
+   "crosscheck": {
+    "source_url": "https://arcraiders.wiki/wiki/Kettle",
+    "checked_at": "2026-12-27",
+    "fields": {
+     "ammo": "match",
+     "mag": "match",
+     "dmg": "match",
+     "head": "match",
+     "rpm": "match",
+     "range": "match"
+    },
+    "notes": {},
+    "wiki_raw": {
+     "ammo": "Light Ammo",
+     "mag": [
+      20
+     ],
+     "damage": "8.5",
+     "fire_rate": "450 RPM",
+     "headshot_multiplier": 2.5,
+     "range": "42.8",
+     "armor_penetration": "Very Weak (0.2x)"
+    }
+   },
+   "status": "verified",
+   "unverified_fields": []
+  },
+  {
+   "name": "Rattler",
+   "class": "돌격소총",
+   "ammo": "medium",
+   "rarity": "Common",
+   "mode": "완전자동",
+   "dmg": 9.0,
+   "rpm": 500.0,
+   "mag": 12,
+   "head": 18.0,
+   "range": 56.2,
+   "dmg_raw": "9",
+   "rpm_raw": "500",
+   "mag_raw": "12",
+   "head_raw": "18",
+   "conditional": false,
+   "ads_rpm": null,
+   "range_dual": null,
+   "range_note": null,
+   "pvp": "C",
+   "pve": "B",
+   "pvp_score": 1,
+   "pve_score": 2,
+   "slots": [
+    "Muzzle",
+    "Underbarrel",
+    "Stock"
+   ],
+   "slot_count": 3,
+   "penetration": {
+    "ammo_code": "medium",
+    "ammo_label": "중형",
+    "pen_label": "보통",
+    "armor": "mid",
+    "armor_label": "장갑에 다소 효과적",
+    "weight_per_round": 0.025,
+    "stack": 80,
+    "wiki_pen": "Moderate (1x)",
+    "wiki_pen_multiplier": 1.0
+   },
+   "derived": {
+    "cycle_dps": 75.0,
+    "mag_damage": 108.0,
+    "head_cycle_dps": 150.0,
+    "formula": {
+     "cycle_dps": "round(dmg × rpm / 60, 1) — 허브 dpsOf()",
+     "mag_damage": "round(dmg × mag, 1) — 허브 magDmgOf()",
+     "head_cycle_dps": "round(head × rpm / 60, 1)"
+    },
+    "note": "괄호 조건부 수치(rpm 등)는 허브 numOf() 처럼 첫 숫자를 씁니다. 전탄 명중·재장전 제외 가정."
+   },
+   "crosscheck": {
+    "source_url": "https://arcraiders.wiki/wiki/Rattler",
+    "checked_at": "2026-12-27",
+    "fields": {
+     "ammo": "match",
+     "mag": "match",
+     "dmg": "match",
+     "head": "match",
+     "rpm": "match",
+     "range": "match"
+    },
+    "notes": {},
+    "wiki_raw": {
+     "ammo": "Medium Ammo",
+     "mag": [
+      12,
+      16,
+      20,
+      24
+     ],
+     "damage": "9",
+     "fire_rate": "500 RPM",
+     "headshot_multiplier": 2.0,
+     "range": "56.2",
+     "armor_penetration": "Moderate (1x)"
+    }
+   },
+   "status": "verified",
+   "unverified_fields": []
+  },
+  {
+   "name": "Arpeggio",
+   "class": "돌격소총",
+   "ammo": "medium",
+   "rarity": "Common",
+   "mode": "3점사",
+   "dmg": 9.5,
+   "rpm": 284.0,
+   "mag": 24,
+   "head": 19.0,
+   "range": 55.9,
+   "dmg_raw": "9.5",
+   "rpm_raw": "284",
+   "mag_raw": "24",
+   "head_raw": "19",
+   "conditional": false,
+   "ads_rpm": null,
+   "range_dual": null,
+   "range_note": null,
+   "pvp": "C",
+   "pve": "B",
+   "pvp_score": 1,
+   "pve_score": 2,
+   "slots": [
+    "Muzzle",
+    "Underbarrel",
+    "Medium Magazine",
+    "Stock"
+   ],
+   "slot_count": 4,
+   "penetration": {
+    "ammo_code": "medium",
+    "ammo_label": "중형",
+    "pen_label": "보통",
+    "armor": "mid",
+    "armor_label": "장갑에 다소 효과적",
+    "weight_per_round": 0.025,
+    "stack": 80,
+    "wiki_pen": "Moderate (1x)",
+    "wiki_pen_multiplier": 1.0
+   },
+   "derived": {
+    "cycle_dps": 45.0,
+    "mag_damage": 228.0,
+    "head_cycle_dps": 89.9,
+    "formula": {
+     "cycle_dps": "round(dmg × rpm / 60, 1) — 허브 dpsOf()",
+     "mag_damage": "round(dmg × mag, 1) — 허브 magDmgOf()",
+     "head_cycle_dps": "round(head × rpm / 60, 1)"
+    },
+    "note": "괄호 조건부 수치(rpm 등)는 허브 numOf() 처럼 첫 숫자를 씁니다. 전탄 명중·재장전 제외 가정."
+   },
+   "crosscheck": {
+    "source_url": "https://arcraiders.wiki/wiki/Arpeggio",
+    "checked_at": "2026-12-27",
+    "fields": {
+     "ammo": "match",
+     "mag": "match",
+     "dmg": "match",
+     "head": "match",
+     "rpm": "unit_mismatch_candidate",
+     "range": "match"
+    },
+    "notes": {},
+    "wiki_raw": {
+     "ammo": "Medium Ammo",
+     "mag": [
+      24
+     ],
+     "damage": "9.5",
+     "fire_rate": "18.3",
+     "headshot_multiplier": 2.0,
+     "range": "55.9",
+     "armor_penetration": "Moderate (1x)"
+    }
+   },
+   "status": "verified_with_conflict",
+   "unverified_fields": []
+  },
+  {
+   "name": "Tempest",
+   "class": "돌격소총",
+   "ammo": "medium",
+   "rarity": "Epic",
+   "mode": "완전자동",
+   "dmg": 10.0,
+   "rpm": 550.0,
+   "mag": 25,
+   "head": 15.0,
+   "range": 55.9,
+   "dmg_raw": "10",
+   "rpm_raw": "550",
+   "mag_raw": "25",
+   "head_raw": "15",
+   "conditional": false,
+   "ads_rpm": null,
+   "range_dual": null,
+   "range_note": null,
+   "pvp": "S",
+   "pve": "B",
+   "pvp_score": 4,
+   "pve_score": 2,
+   "slots": [
+    "Muzzle",
+    "Underbarrel",
+    "Medium Magazine"
+   ],
+   "slot_count": 3,
+   "penetration": {
+    "ammo_code": "medium",
+    "ammo_label": "중형",
+    "pen_label": "보통",
+    "armor": "mid",
+    "armor_label": "장갑에 다소 효과적",
+    "weight_per_round": 0.025,
+    "stack": 80,
+    "wiki_pen": "Moderate (0.8x)",
+    "wiki_pen_multiplier": 0.8
+   },
+   "derived": {
+    "cycle_dps": 91.7,
+    "mag_damage": 250.0,
+    "head_cycle_dps": 137.5,
+    "formula": {
+     "cycle_dps": "round(dmg × rpm / 60, 1) — 허브 dpsOf()",
+     "mag_damage": "round(dmg × mag, 1) — 허브 magDmgOf()",
+     "head_cycle_dps": "round(head × rpm / 60, 1)"
+    },
+    "note": "괄호 조건부 수치(rpm 등)는 허브 numOf() 처럼 첫 숫자를 씁니다. 전탄 명중·재장전 제외 가정."
+   },
+   "crosscheck": {
+    "source_url": "https://arcraiders.wiki/wiki/Tempest",
+    "checked_at": "2026-12-27",
+    "fields": {
+     "ammo": "match",
+     "mag": "match",
+     "dmg": "match",
+     "head": "match",
+     "rpm": "match",
+     "range": "match"
+    },
+    "notes": {},
+    "wiki_raw": {
+     "ammo": "Medium Ammo",
+     "mag": [
+      25
+     ],
+     "damage": "10",
+     "fire_rate": "550 Rpm",
+     "headshot_multiplier": 1.5,
+     "range": "55.9",
+     "armor_penetration": "Moderate (0.8x)"
+    }
+   },
+   "status": "verified",
+   "unverified_fields": []
+  },
+  {
+   "name": "Bettina",
+   "class": "돌격소총",
+   "ammo": "heavy",
+   "rarity": "Epic",
+   "mode": "완전자동",
+   "dmg": 16.0,
+   "rpm": 273.0,
+   "mag": 22,
+   "head": 32.0,
+   "range": 51.3,
+   "dmg_raw": "16",
+   "rpm_raw": "273",
+   "mag_raw": "22",
+   "head_raw": "32",
+   "conditional": false,
+   "ads_rpm": null,
+   "range_dual": null,
+   "range_note": null,
+   "pvp": "A",
+   "pve": "S",
+   "pvp_score": 3,
+   "pve_score": 4,
+   "slots": [
+    "Muzzle",
+    "Underbarrel",
+    "Stock"
+   ],
+   "slot_count": 3,
+   "penetration": {
+    "ammo_code": "heavy",
+    "ammo_label": "중량",
+    "pen_label": "강함",
+    "armor": "hi",
+    "armor_label": "장갑에 매우 효과적",
+    "weight_per_round": 0.05,
+    "stack": 60,
+    "wiki_pen": "Strong (2x)",
+    "wiki_pen_multiplier": 2.0
+   },
+   "derived": {
+    "cycle_dps": 72.8,
+    "mag_damage": 352.0,
+    "head_cycle_dps": 145.6,
+    "formula": {
+     "cycle_dps": "round(dmg × rpm / 60, 1) — 허브 dpsOf()",
+     "mag_damage": "round(dmg × mag, 1) — 허브 magDmgOf()",
+     "head_cycle_dps": "round(head × rpm / 60, 1)"
+    },
+    "note": "괄호 조건부 수치(rpm 등)는 허브 numOf() 처럼 첫 숫자를 씁니다. 전탄 명중·재장전 제외 가정."
+   },
+   "crosscheck": {
+    "source_url": "https://arcraiders.wiki/wiki/Bettina",
+    "checked_at": "2026-12-27",
+    "fields": {
+     "ammo": "match",
+     "mag": "match",
+     "dmg": "match",
+     "head": "match",
+     "rpm": "match",
+     "range": "numeric_conflict"
+    },
+    "notes": {},
+    "wiki_raw": {
+     "ammo": "Heavy Ammo",
+     "mag": [
+      22
+     ],
+     "damage": "16",
+     "fire_rate": "273 | 288 | 303 | 319 RPM",
+     "headshot_multiplier": 2.0,
+     "range": "52.3",
+     "armor_penetration": "Strong (2x)"
+    }
+   },
+   "status": "verified_with_conflict",
+   "unverified_fields": []
+  },
+  {
+   "name": "Ferro",
+   "class": "전투소총",
+   "ammo": "heavy",
+   "rarity": "Common",
+   "mode": "브레이크액션",
+   "dmg": 40.0,
+   "rpm": 20.0,
+   "mag": 1,
+   "head": 100.0,
+   "range": 53.1,
+   "dmg_raw": "40",
+   "rpm_raw": "20",
+   "mag_raw": "1",
+   "head_raw": "100",
+   "conditional": false,
+   "ads_rpm": null,
+   "range_dual": null,
+   "range_note": null,
+   "pvp": "A",
+   "pve": "A",
+   "pvp_score": 3,
+   "pve_score": 3,
+   "slots": [
+    "Muzzle",
+    "Underbarrel",
+    "Stock"
+   ],
+   "slot_count": 3,
+   "penetration": {
+    "ammo_code": "heavy",
+    "ammo_label": "중량",
+    "pen_label": "강함",
+    "armor": "hi",
+    "armor_label": "장갑에 매우 효과적",
+    "weight_per_round": 0.05,
+    "stack": 60,
+    "wiki_pen": "Strong (1.5x)",
+    "wiki_pen_multiplier": 1.5
+   },
+   "derived": {
+    "cycle_dps": 13.3,
+    "mag_damage": 40.0,
+    "head_cycle_dps": 33.3,
+    "formula": {
+     "cycle_dps": "round(dmg × rpm / 60, 1) — 허브 dpsOf()",
+     "mag_damage": "round(dmg × mag, 1) — 허브 magDmgOf()",
+     "head_cycle_dps": "round(head × rpm / 60, 1)"
+    },
+    "note": "괄호 조건부 수치(rpm 등)는 허브 numOf() 처럼 첫 숫자를 씁니다. 전탄 명중·재장전 제외 가정."
+   },
+   "crosscheck": {
+    "source_url": "https://arcraiders.wiki/wiki/Ferro",
+    "checked_at": "2026-12-27",
+    "fields": {
+     "ammo": "match",
+     "mag": "match",
+     "dmg": "match",
+     "head": "match",
+     "rpm": "unit_mismatch_candidate",
+     "range": "match"
+    },
+    "notes": {},
+    "wiki_raw": {
+     "ammo": "Heavy Ammo",
+     "mag": [
+      1
+     ],
+     "damage": "40",
+     "fire_rate": "6.6",
+     "headshot_multiplier": 2.5,
+     "range": "53.1",
+     "armor_penetration": "Strong (1.5x)"
+    }
+   },
+   "status": "verified_with_conflict",
+   "unverified_fields": []
+  },
+  {
+   "name": "Stiletto",
+   "class": "전투소총",
+   "ammo": "light",
+   "rarity": "Uncommon",
+   "mode": "반자동",
+   "dmg": 19.0,
+   "rpm": 175.0,
+   "mag": 10,
+   "head": 34.2,
+   "range": 51.8,
+   "dmg_raw": "19",
+   "rpm_raw": "175",
+   "mag_raw": "10",
+   "head_raw": "34.2",
+   "conditional": false,
+   "ads_rpm": null,
+   "range_dual": null,
+   "range_note": null,
+   "pvp": "B",
+   "pve": "C",
+   "pvp_score": 2,
+   "pve_score": 1,
+   "slots": [
+    "Muzzle",
+    "Underbarrel",
+    "Stock"
+   ],
+   "slot_count": 3,
+   "penetration": {
+    "ammo_code": "light",
+    "ammo_label": "경량",
+    "pen_label": "매우 약함",
+    "armor": "lo",
+    "armor_label": "장갑에 약함",
+    "weight_per_round": 0.017,
+    "stack": 100,
+    "wiki_pen": "Weak (0.4x)",
+    "wiki_pen_multiplier": 0.4
+   },
+   "derived": {
+    "cycle_dps": 55.4,
+    "mag_damage": 190.0,
+    "head_cycle_dps": 99.8,
+    "formula": {
+     "cycle_dps": "round(dmg × rpm / 60, 1) — 허브 dpsOf()",
+     "mag_damage": "round(dmg × mag, 1) — 허브 magDmgOf()",
+     "head_cycle_dps": "round(head × rpm / 60, 1)"
+    },
+    "note": "괄호 조건부 수치(rpm 등)는 허브 numOf() 처럼 첫 숫자를 씁니다. 전탄 명중·재장전 제외 가정."
+   },
+   "crosscheck": {
+    "source_url": "https://arcraiders.wiki/wiki/Stiletto",
+    "checked_at": "2026-12-27",
+    "fields": {
+     "ammo": "match",
+     "mag": "match",
+     "dmg": "match",
+     "head": "match",
+     "rpm": "match",
+     "range": "match"
+    },
+    "notes": {},
+    "wiki_raw": {
+     "ammo": "Light Ammo",
+     "mag": [
+      10,
+      12,
+      14,
+      16
+     ],
+     "damage": "19",
+     "fire_rate": "175 | 199 | 205 | 220 RPM",
+     "headshot_multiplier": 1.8,
+     "range": "51.8",
+     "armor_penetration": "Weak (0.4x)"
+    }
+   },
+   "status": "verified",
+   "unverified_fields": []
+  },
+  {
+   "name": "Renegade",
+   "class": "전투소총",
+   "ammo": "medium",
+   "rarity": "Rare",
+   "mode": "레버액션",
+   "dmg": 35.0,
+   "rpm": 45.0,
+   "mag": 8,
+   "head": 78.75,
+   "range": 68.8,
+   "dmg_raw": "35",
+   "rpm_raw": "45",
+   "mag_raw": "8",
+   "head_raw": "78.75",
+   "conditional": false,
+   "ads_rpm": null,
+   "range_dual": null,
+   "range_note": null,
+   "pvp": "S",
+   "pve": "A",
+   "pvp_score": 4,
+   "pve_score": 3,
+   "slots": [
+    "Muzzle",
+    "Medium Magazine",
+    "Stock"
+   ],
+   "slot_count": 3,
+   "penetration": {
+    "ammo_code": "medium",
+    "ammo_label": "중형",
+    "pen_label": "보통",
+    "armor": "mid",
+    "armor_label": "장갑에 다소 효과적",
+    "weight_per_round": 0.025,
+    "stack": 80,
+    "wiki_pen": "Moderate (0.8x)",
+    "wiki_pen_multiplier": 0.8
+   },
+   "derived": {
+    "cycle_dps": 26.2,
+    "mag_damage": 280.0,
+    "head_cycle_dps": 59.1,
+    "formula": {
+     "cycle_dps": "round(dmg × rpm / 60, 1) — 허브 dpsOf()",
+     "mag_damage": "round(dmg × mag, 1) — 허브 magDmgOf()",
+     "head_cycle_dps": "round(head × rpm / 60, 1)"
+    },
+    "note": "괄호 조건부 수치(rpm 등)는 허브 numOf() 처럼 첫 숫자를 씁니다. 전탄 명중·재장전 제외 가정."
+   },
+   "crosscheck": {
+    "source_url": "https://arcraiders.wiki/wiki/Renegade",
+    "checked_at": "2026-12-27",
+    "fields": {
+     "ammo": "match",
+     "mag": "match",
+     "dmg": "match",
+     "head": "match",
+     "rpm": "annotated_match",
+     "range": "match"
+    },
+    "notes": {},
+    "wiki_raw": {
+     "ammo": "Medium Ammo",
+     "mag": [
+      8
+     ],
+     "damage": "35",
+     "fire_rate": "45, 60, 75, 90 RPM",
+     "headshot_multiplier": 2.25,
+     "range": "68.8",
+     "armor_penetration": "Moderate (0.8x)"
+    }
+   },
+   "status": "verified",
+   "unverified_fields": []
+  },
+  {
+   "name": "Aphelion",
+   "class": "전투소총",
+   "ammo": "energy",
+   "rarity": "Legendary",
+   "mode": "2점사",
+   "dmg": 25.0,
+   "rpm": 170.0,
+   "mag": 10,
+   "head": 50.0,
+   "range": 76,
+   "dmg_raw": "25",
+   "rpm_raw": "170",
+   "mag_raw": "10",
+   "head_raw": "50",
+   "conditional": false,
+   "ads_rpm": null,
+   "range_dual": null,
+   "range_note": null,
+   "pvp": "B",
+   "pve": "A",
+   "pvp_score": 2,
+   "pve_score": 3,
+   "slots": [
+    "Underbarrel",
+    "Stock"
+   ],
+   "slot_count": 2,
+   "penetration": {
+    "ammo_code": "energy",
+    "ammo_label": "에너지",
+    "pen_label": "강함+",
+    "armor": "hi",
+    "armor_label": "장갑에 매우 효과적",
+    "weight_per_round": 0.3,
+    "stack": 5,
+    "wiki_pen": "Strong (2.5x)",
+    "wiki_pen_multiplier": 2.5
+   },
+   "derived": {
+    "cycle_dps": 70.8,
+    "mag_damage": 250.0,
+    "head_cycle_dps": 141.7,
+    "formula": {
+     "cycle_dps": "round(dmg × rpm / 60, 1) — 허브 dpsOf()",
+     "mag_damage": "round(dmg × mag, 1) — 허브 magDmgOf()",
+     "head_cycle_dps": "round(head × rpm / 60, 1)"
+    },
+    "note": "괄호 조건부 수치(rpm 등)는 허브 numOf() 처럼 첫 숫자를 씁니다. 전탄 명중·재장전 제외 가정."
+   },
+   "crosscheck": {
+    "source_url": "https://arcraiders.wiki/wiki/Aphelion",
+    "checked_at": "2026-12-27",
+    "fields": {
+     "ammo": "match",
+     "mag": "match",
+     "dmg": "match",
+     "head": "match",
+     "rpm": "unit_mismatch_candidate",
+     "range": "match"
+    },
+    "notes": {},
+    "wiki_raw": {
+     "ammo": "Energy Clip",
+     "mag": [
+      10
+     ],
+     "damage": "25",
+     "fire_rate": "9 [ 1 ]",
+     "headshot_multiplier": 2.0,
+     "range": "76 [ 1 ]",
+     "armor_penetration": "Strong (2.5x)"
+    }
+   },
+   "status": "verified_with_conflict",
+   "unverified_fields": []
+  },
+  {
+   "name": "Stitcher",
+   "class": "SMG",
+   "ammo": "light",
+   "rarity": "Common",
+   "mode": "완전자동",
+   "dmg": 6.5,
+   "rpm": 680.0,
+   "mag": 20,
+   "head": 11.375,
+   "range": 42.1,
+   "dmg_raw": "6.5",
+   "rpm_raw": "680",
+   "mag_raw": "20",
+   "head_raw": "11.375",
+   "conditional": false,
+   "ads_rpm": null,
+   "range_dual": null,
+   "range_note": null,
+   "pvp": "A",
+   "pve": "C",
+   "pvp_score": 3,
+   "pve_score": 1,
+   "slots": [
+    "Muzzle",
+    "Underbarrel",
+    "Light Magazine",
+    "Stock"
+   ],
+   "slot_count": 4,
+   "penetration": {
+    "ammo_code": "light",
+    "ammo_label": "경량",
+    "pen_label": "매우 약함",
+    "armor": "lo",
+    "armor_label": "장갑에 약함",
+    "weight_per_round": 0.017,
+    "stack": 100,
+    "wiki_pen": "Very Weak (0.2)",
+    "wiki_pen_multiplier": 0.2
+   },
+   "derived": {
+    "cycle_dps": 73.7,
+    "mag_damage": 130.0,
+    "head_cycle_dps": 128.9,
+    "formula": {
+     "cycle_dps": "round(dmg × rpm / 60, 1) — 허브 dpsOf()",
+     "mag_damage": "round(dmg × mag, 1) — 허브 magDmgOf()",
+     "head_cycle_dps": "round(head × rpm / 60, 1)"
+    },
+    "note": "괄호 조건부 수치(rpm 등)는 허브 numOf() 처럼 첫 숫자를 씁니다. 전탄 명중·재장전 제외 가정."
+   },
+   "crosscheck": {
+    "source_url": "https://arcraiders.wiki/wiki/Stitcher",
+    "checked_at": "2026-12-27",
+    "fields": {
+     "ammo": "match",
+     "mag": "match",
+     "dmg": "match",
+     "head": "match",
+     "rpm": "match",
+     "range": "match"
+    },
+    "notes": {},
+    "wiki_raw": {
+     "ammo": "Light Ammo",
+     "mag": [
+      20
+     ],
+     "damage": "6.5",
+     "fire_rate": "680 RPM",
+     "headshot_multiplier": 1.75,
+     "range": "42.1",
+     "armor_penetration": "Very Weak (0.2)"
+    }
+   },
+   "status": "verified",
+   "unverified_fields": []
+  },
+  {
+   "name": "Canto",
+   "class": "SMG",
+   "ammo": "medium",
+   "rarity": "Rare",
+   "mode": "완전자동",
+   "dmg": 6.5,
+   "rpm": 850.0,
+   "mag": 18,
+   "head": 11.375,
+   "range": 51,
+   "dmg_raw": "6.5",
+   "rpm_raw": "850",
+   "mag_raw": "18",
+   "head_raw": "11.375",
+   "conditional": false,
+   "ads_rpm": null,
+   "range_dual": null,
+   "range_note": null,
+   "pvp": "A",
+   "pve": "C",
+   "pvp_score": 3,
+   "pve_score": 1,
+   "slots": [
+    "Muzzle",
+    "Underbarrel",
+    "Medium Magazine",
+    "Stock"
+   ],
+   "slot_count": 4,
+   "penetration": {
+    "ammo_code": "medium",
+    "ammo_label": "중형",
+    "pen_label": "보통",
+    "armor": "mid",
+    "armor_label": "장갑에 다소 효과적",
+    "weight_per_round": 0.025,
+    "stack": 80,
+    "wiki_pen": "Moderate (0.8x)",
+    "wiki_pen_multiplier": 0.8
+   },
+   "derived": {
+    "cycle_dps": 92.1,
+    "mag_damage": 117.0,
+    "head_cycle_dps": 161.1,
+    "formula": {
+     "cycle_dps": "round(dmg × rpm / 60, 1) — 허브 dpsOf()",
+     "mag_damage": "round(dmg × mag, 1) — 허브 magDmgOf()",
+     "head_cycle_dps": "round(head × rpm / 60, 1)"
+    },
+    "note": "괄호 조건부 수치(rpm 등)는 허브 numOf() 처럼 첫 숫자를 씁니다. 전탄 명중·재장전 제외 가정."
+   },
+   "crosscheck": {
+    "source_url": "https://arcraiders.wiki/wiki/Canto",
+    "checked_at": "2026-12-27",
+    "fields": {
+     "ammo": "match",
+     "mag": "match",
+     "dmg": "match",
+     "head": "match",
+     "rpm": "match",
+     "range": "match"
+    },
+    "notes": {},
+    "wiki_raw": {
+     "ammo": "Medium Ammo",
+     "mag": [
+      18,
+      20,
+      22,
+      24
+     ],
+     "damage": "6.5",
+     "fire_rate": "850 RPM",
+     "headshot_multiplier": 1.75,
+     "range": "51",
+     "armor_penetration": "Moderate (0.8x)"
+    }
+   },
+   "status": "verified",
+   "unverified_fields": []
+  },
+  {
+   "name": "Bobcat",
+   "class": "SMG",
+   "ammo": "light",
+   "rarity": "Epic",
+   "mode": "완전자동",
+   "dmg": 6.0,
+   "rpm": 1000.0,
+   "mag": 20,
+   "head": 12.0,
+   "range": 44,
+   "dmg_raw": "6",
+   "rpm_raw": "1000",
+   "mag_raw": "20",
+   "head_raw": "12",
+   "conditional": false,
+   "ads_rpm": null,
+   "range_dual": null,
+   "range_note": null,
+   "pvp": "S",
+   "pve": "C",
+   "pvp_score": 4,
+   "pve_score": 1,
+   "slots": [
+    "Muzzle",
+    "Underbarrel",
+    "Light Magazine",
+    "Stock"
+   ],
+   "slot_count": 4,
+   "penetration": {
+    "ammo_code": "light",
+    "ammo_label": "경량",
+    "pen_label": "매우 약함",
+    "armor": "lo",
+    "armor_label": "장갑에 약함",
+    "weight_per_round": 0.017,
+    "stack": 100,
+    "wiki_pen": "Very Weak (0.2x)",
+    "wiki_pen_multiplier": 0.2
+   },
+   "derived": {
+    "cycle_dps": 100.0,
+    "mag_damage": 120.0,
+    "head_cycle_dps": 200.0,
+    "formula": {
+     "cycle_dps": "round(dmg × rpm / 60, 1) — 허브 dpsOf()",
+     "mag_damage": "round(dmg × mag, 1) — 허브 magDmgOf()",
+     "head_cycle_dps": "round(head × rpm / 60, 1)"
+    },
+    "note": "괄호 조건부 수치(rpm 등)는 허브 numOf() 처럼 첫 숫자를 씁니다. 전탄 명중·재장전 제외 가정."
+   },
+   "crosscheck": {
+    "source_url": "https://arcraiders.wiki/wiki/Bobcat",
+    "checked_at": "2026-12-27",
+    "fields": {
+     "ammo": "match",
+     "mag": "match",
+     "dmg": "match",
+     "head": "match",
+     "rpm": "annotated_match",
+     "range": "match"
+    },
+    "notes": {},
+    "wiki_raw": {
+     "ammo": "Light Ammo",
+     "mag": [
+      20
+     ],
+     "damage": "6",
+     "fire_rate": "1,000 Rpm",
+     "headshot_multiplier": 2.0,
+     "range": "44",
+     "armor_penetration": "Very Weak (0.2x)"
+    }
+   },
+   "status": "verified",
+   "unverified_fields": []
+  },
+  {
+   "name": "Il Toro",
+   "class": "산탄총",
+   "ammo": "shotgun",
+   "rarity": "Uncommon",
+   "mode": "펌프액션",
+   "dmg": 63.0,
+   "rpm": 38.0,
+   "mag": 5,
+   "head": 63.0,
+   "range": 20,
+   "dmg_raw": "63",
+   "rpm_raw": "38",
+   "mag_raw": "5",
+   "head_raw": "63",
+   "conditional": false,
+   "ads_rpm": null,
+   "range_dual": null,
+   "range_note": null,
+   "pvp": "A",
+   "pve": "C",
+   "pvp_score": 3,
+   "pve_score": 1,
+   "slots": [
+    "Shotgun Muzzle",
+    "Underbarrel",
+    "Shotgun Magazine",
+    "Stock"
+   ],
+   "slot_count": 4,
+   "penetration": {
+    "ammo_code": "shotgun",
+    "ammo_label": "산탄",
+    "pen_label": "약함",
+    "armor": "lo",
+    "armor_label": "장갑에 약함",
+    "weight_per_round": 0.085,
+    "stack": 20,
+    "wiki_pen": "Weak (0.5x)",
+    "wiki_pen_multiplier": 0.5
+   },
+   "derived": {
+    "cycle_dps": 39.9,
+    "mag_damage": 315.0,
+    "head_cycle_dps": 39.9,
+    "formula": {
+     "cycle_dps": "round(dmg × rpm / 60, 1) — 허브 dpsOf()",
+     "mag_damage": "round(dmg × mag, 1) — 허브 magDmgOf()",
+     "head_cycle_dps": "round(head × rpm / 60, 1)"
+    },
+    "note": "괄호 조건부 수치(rpm 등)는 허브 numOf() 처럼 첫 숫자를 씁니다. 전탄 명중·재장전 제외 가정."
+   },
+   "crosscheck": {
+    "source_url": "https://arcraiders.wiki/wiki/Il_Toro",
+    "checked_at": "2026-12-27",
+    "fields": {
+     "ammo": "match",
+     "mag": "match",
+     "dmg": "match",
+     "head": "match",
+     "rpm": "annotated_match",
+     "range": "match"
+    },
+    "notes": {},
+    "wiki_raw": {
+     "ammo": "Shotgun Ammo",
+     "mag": [
+      5,
+      6,
+      7,
+      8
+     ],
+     "damage": "7×9 (63)",
+     "fire_rate": "38 Rpm, 45 Rpm, 52 Rpm, 58 Rpm",
+     "headshot_multiplier": 1.0,
+     "range": "20",
+     "armor_penetration": "Weak (0.5x)"
+    }
+   },
+   "status": "verified",
+   "unverified_fields": []
+  },
+  {
+   "name": "Vulcano",
+   "class": "산탄총",
+   "ammo": "shotgun",
+   "rarity": "Epic",
+   "mode": "반자동",
+   "dmg": 49.5,
+   "rpm": 120.0,
+   "mag": 6,
+   "head": 49.5,
+   "range": 26,
+   "dmg_raw": "49.5",
+   "rpm_raw": "120",
+   "mag_raw": "6",
+   "head_raw": "49.5",
+   "conditional": false,
+   "ads_rpm": null,
+   "range_dual": null,
+   "range_note": null,
+   "pvp": "S",
+   "pve": "C",
+   "pvp_score": 4,
+   "pve_score": 1,
+   "slots": [
+    "Shotgun Muzzle",
+    "Underbarrel",
+    "Shotgun Magazine",
+    "Stock"
+   ],
+   "slot_count": 4,
+   "penetration": {
+    "ammo_code": "shotgun",
+    "ammo_label": "산탄",
+    "pen_label": "약함",
+    "armor": "lo",
+    "armor_label": "장갑에 약함",
+    "weight_per_round": 0.085,
+    "stack": 20,
+    "wiki_pen": "Weak (0.5x)",
+    "wiki_pen_multiplier": 0.5
+   },
+   "derived": {
+    "cycle_dps": 99.0,
+    "mag_damage": 297.0,
+    "head_cycle_dps": 99.0,
+    "formula": {
+     "cycle_dps": "round(dmg × rpm / 60, 1) — 허브 dpsOf()",
+     "mag_damage": "round(dmg × mag, 1) — 허브 magDmgOf()",
+     "head_cycle_dps": "round(head × rpm / 60, 1)"
+    },
+    "note": "괄호 조건부 수치(rpm 등)는 허브 numOf() 처럼 첫 숫자를 씁니다. 전탄 명중·재장전 제외 가정."
+   },
+   "crosscheck": {
+    "source_url": "https://arcraiders.wiki/wiki/Vulcano",
+    "checked_at": "2026-12-27",
+    "fields": {
+     "ammo": "match",
+     "mag": "match",
+     "dmg": "match",
+     "head": "match",
+     "rpm": "annotated_match",
+     "range": "match"
+    },
+    "notes": {},
+    "wiki_raw": {
+     "ammo": "Shotgun Ammo",
+     "mag": [
+      6
+     ],
+     "damage": "49.5(5.5*9)",
+     "fire_rate": "120, 135, 150, 165 Rpm",
+     "headshot_multiplier": 1.0,
+     "range": "26",
+     "armor_penetration": "Weak (0.5x)"
+    }
+   },
+   "status": "verified",
+   "unverified_fields": []
+  },
+  {
+   "name": "Dolabra",
+   "class": "산탄총",
+   "ammo": "energy",
+   "rarity": "Legendary",
+   "mode": "반자동(힙 / ADS 빔)",
+   "dmg": 50.0,
+   "rpm": 55.0,
+   "mag": 8,
+   "head": 50.0,
+   "range": null,
+   "dmg_raw": "50",
+   "rpm_raw": "55 (ADS 37)",
+   "mag_raw": "8",
+   "head_raw": "50",
+   "conditional": true,
+   "ads_rpm": 37.0,
+   "range_dual": {
+    "hip": 20.0,
+    "ads": 100.0,
+    "unit": "m",
+    "source_url": "https://arcraiders.wiki/wiki/Dolabra",
+    "verified_at": "2026-12-27"
+   },
+   "range_note": "허브 range null 유지(단일 수치로 접지 않음) · 위키 이중 모드 20/100m 확인",
+   "pvp": "S",
+   "pve": "A",
+   "pvp_score": 4,
+   "pve_score": 3,
+   "slots": [],
+   "slot_count": 0,
+   "penetration": {
+    "ammo_code": "energy",
+    "ammo_label": "에너지",
+    "pen_label": "강함+",
+    "armor": "hi",
+    "armor_label": "장갑에 매우 효과적",
+    "weight_per_round": 0.3,
+    "stack": 5,
+    "wiki_pen": "Strong (1.5x)",
+    "wiki_pen_multiplier": 1.5
+   },
+   "derived": {
+    "cycle_dps": 45.8,
+    "mag_damage": 400.0,
+    "head_cycle_dps": 45.8,
+    "formula": {
+     "cycle_dps": "round(dmg × rpm / 60, 1) — 허브 dpsOf()",
+     "mag_damage": "round(dmg × mag, 1) — 허브 magDmgOf()",
+     "head_cycle_dps": "round(head × rpm / 60, 1)"
+    },
+    "note": "괄호 조건부 수치(rpm 등)는 허브 numOf() 처럼 첫 숫자를 씁니다. 전탄 명중·재장전 제외 가정."
+   },
+   "crosscheck": {
+    "source_url": "https://arcraiders.wiki/wiki/Dolabra",
+    "checked_at": "2026-12-27",
+    "fields": {
+     "ammo": "match",
+     "mag": "match",
+     "dmg": "match",
+     "head": "match",
+     "rpm": "annotated_match",
+     "range": "verified_reference_only"
+    },
+    "notes": {
+     "rpm": "힙 55 RPM 일치 · ADS 37.5(위키) → 허브 괄호 표기 37(반올림)"
+    },
+    "wiki_raw": {
+     "ammo": "Energy Clip",
+     "mag": [
+      8
+     ],
+     "damage": "50 Inner Beam (Hipfire) 25 Outer Beam (Hipfire) 50 (ADS)",
+     "fire_rate": "55 RPM (Hipfire) | 37.5 RPM (ADS)",
+     "headshot_multiplier": 1.0,
+     "range": "20 m (Hipfire) | 100 m (ADS) Stealth 1",
+     "armor_penetration": "Strong (1.5x)"
+    }
+   },
+   "status": "verified_partial",
+   "unverified_fields": []
+  },
+  {
+   "name": "Hairpin",
+   "class": "권총",
+   "ammo": "light",
+   "rarity": "Common",
+   "mode": "슬라이드액션",
+   "dmg": 20.0,
+   "rpm": 54.0,
+   "mag": 8,
+   "head": 50.0,
+   "range": 38.6,
+   "dmg_raw": "20",
+   "rpm_raw": "54",
+   "mag_raw": "8",
+   "head_raw": "50",
+   "conditional": false,
+   "ads_rpm": null,
+   "range_dual": null,
+   "range_note": null,
+   "pvp": "C",
+   "pve": "C",
+   "pvp_score": 1,
+   "pve_score": 1,
+   "slots": [
+    "Light Magazine"
+   ],
+   "slot_count": 1,
+   "penetration": {
+    "ammo_code": "light",
+    "ammo_label": "경량",
+    "pen_label": "매우 약함",
+    "armor": "lo",
+    "armor_label": "장갑에 약함",
+    "weight_per_round": 0.017,
+    "stack": 100,
+    "wiki_pen": "Very Weak (0.2x)",
+    "wiki_pen_multiplier": 0.2
+   },
+   "derived": {
+    "cycle_dps": 18.0,
+    "mag_damage": 160.0,
+    "head_cycle_dps": 45.0,
+    "formula": {
+     "cycle_dps": "round(dmg × rpm / 60, 1) — 허브 dpsOf()",
+     "mag_damage": "round(dmg × mag, 1) — 허브 magDmgOf()",
+     "head_cycle_dps": "round(head × rpm / 60, 1)"
+    },
+    "note": "괄호 조건부 수치(rpm 등)는 허브 numOf() 처럼 첫 숫자를 씁니다. 전탄 명중·재장전 제외 가정."
+   },
+   "crosscheck": {
+    "source_url": "https://arcraiders.wiki/wiki/Hairpin",
+    "checked_at": "2026-12-27",
+    "fields": {
+     "ammo": "match",
+     "mag": "match",
+     "dmg": "match",
+     "head": "match",
+     "rpm": "numeric_conflict",
+     "range": "match"
+    },
+    "notes": {},
+    "wiki_raw": {
+     "ammo": "Light Ammo",
+     "mag": [
+      8
+     ],
+     "damage": "20",
+     "fire_rate": "55 | 60 | 64 | 67 RPM",
+     "headshot_multiplier": 2.5,
+     "range": "38.6",
+     "armor_penetration": "Very Weak (0.2x)"
+    }
+   },
+   "status": "verified_with_conflict",
+   "unverified_fields": []
+  },
+  {
+   "name": "Burletta",
+   "class": "권총",
+   "ammo": "light",
+   "rarity": "Uncommon",
+   "mode": "반자동",
+   "dmg": 10.0,
+   "rpm": 500.0,
+   "mag": 12,
+   "head": 25.0,
+   "range": 41.7,
+   "dmg_raw": "10",
+   "rpm_raw": "500",
+   "mag_raw": "12",
+   "head_raw": "25",
+   "conditional": false,
+   "ads_rpm": null,
+   "range_dual": null,
+   "range_note": null,
+   "pvp": "B",
+   "pve": "C",
+   "pvp_score": 2,
+   "pve_score": 1,
+   "slots": [
+    "Muzzle",
+    "Light Magazine"
+   ],
+   "slot_count": 2,
+   "penetration": {
+    "ammo_code": "light",
+    "ammo_label": "경량",
+    "pen_label": "매우 약함",
+    "armor": "lo",
+    "armor_label": "장갑에 약함",
+    "weight_per_round": 0.017,
+    "stack": 100,
+    "wiki_pen": "Very Weak (0.2x)",
+    "wiki_pen_multiplier": 0.2
+   },
+   "derived": {
+    "cycle_dps": 83.3,
+    "mag_damage": 120.0,
+    "head_cycle_dps": 208.3,
+    "formula": {
+     "cycle_dps": "round(dmg × rpm / 60, 1) — 허브 dpsOf()",
+     "mag_damage": "round(dmg × mag, 1) — 허브 magDmgOf()",
+     "head_cycle_dps": "round(head × rpm / 60, 1)"
+    },
+    "note": "괄호 조건부 수치(rpm 등)는 허브 numOf() 처럼 첫 숫자를 씁니다. 전탄 명중·재장전 제외 가정."
+   },
+   "crosscheck": {
+    "source_url": "https://arcraiders.wiki/wiki/Burletta",
+    "checked_at": "2026-12-27",
+    "fields": {
+     "ammo": "match",
+     "mag": "match",
+     "dmg": "match",
+     "head": "match",
+     "rpm": "match",
+     "range": "match"
+    },
+    "notes": {},
+    "wiki_raw": {
+     "ammo": "Light Ammo",
+     "mag": [
+      12
+     ],
+     "damage": "10",
+     "fire_rate": "500 RPM",
+     "headshot_multiplier": 2.5,
+     "range": "41.7",
+     "armor_penetration": "Very Weak (0.2x)"
+    }
+   },
+   "status": "verified",
+   "unverified_fields": []
+  },
+  {
+   "name": "Venator",
+   "class": "권총",
+   "ammo": "medium",
+   "rarity": "Rare",
+   "mode": "반자동",
+   "dmg": 16.0,
+   "rpm": 228.0,
+   "mag": 10,
+   "head": 32.0,
+   "range": 48.4,
+   "dmg_raw": "16 (8×2)",
+   "rpm_raw": "228",
+   "mag_raw": "10",
+   "head_raw": "32",
+   "conditional": true,
+   "ads_rpm": null,
+   "range_dual": null,
+   "range_note": null,
+   "pvp": "A",
+   "pve": "B",
+   "pvp_score": 3,
+   "pve_score": 2,
+   "slots": [
+    "Underbarrel",
+    "Medium Magazine"
+   ],
+   "slot_count": 2,
+   "penetration": {
+    "ammo_code": "medium",
+    "ammo_label": "중형",
+    "pen_label": "보통",
+    "armor": "mid",
+    "armor_label": "장갑에 다소 효과적",
+    "weight_per_round": 0.025,
+    "stack": 80,
+    "wiki_pen": "Moderate (0.8x)",
+    "wiki_pen_multiplier": 0.8
+   },
+   "derived": {
+    "cycle_dps": 60.8,
+    "mag_damage": 160.0,
+    "head_cycle_dps": 121.6,
+    "formula": {
+     "cycle_dps": "round(dmg × rpm / 60, 1) — 허브 dpsOf()",
+     "mag_damage": "round(dmg × mag, 1) — 허브 magDmgOf()",
+     "head_cycle_dps": "round(head × rpm / 60, 1)"
+    },
+    "note": "괄호 조건부 수치(rpm 등)는 허브 numOf() 처럼 첫 숫자를 씁니다. 전탄 명중·재장전 제외 가정."
+   },
+   "crosscheck": {
+    "source_url": "https://arcraiders.wiki/wiki/Venator",
+    "checked_at": "2026-12-27",
+    "fields": {
+     "ammo": "match",
+     "mag": "match",
+     "dmg": "match",
+     "head": "match",
+     "rpm": "numeric_conflict",
+     "range": "match"
+    },
+    "notes": {},
+    "wiki_raw": {
+     "ammo": "Medium Ammo",
+     "mag": [
+      10
+     ],
+     "damage": "16 (2x8)",
+     "fire_rate": "225, 225, 275, 300 Rpm",
+     "headshot_multiplier": 2.0,
+     "range": "48.4",
+     "armor_penetration": "Moderate (0.8x)"
+    }
+   },
+   "status": "verified_with_conflict",
+   "unverified_fields": []
+  },
+  {
+   "name": "Bantam",
+   "class": "핸드캐논",
+   "ammo": "heavy",
+   "rarity": "Uncommon",
+   "mode": "더블액션",
+   "dmg": 24.0,
+   "rpm": 200.0,
+   "mag": 8,
+   "head": 36.0,
+   "range": 32.4,
+   "dmg_raw": "24",
+   "rpm_raw": "200 (ADS 85)",
+   "mag_raw": "8",
+   "head_raw": "36",
+   "conditional": true,
+   "ads_rpm": 85.0,
+   "range_dual": null,
+   "range_note": null,
+   "pvp": "B",
+   "pve": "B",
+   "pvp_score": 2,
+   "pve_score": 2,
+   "slots": [],
+   "slot_count": 0,
+   "penetration": {
+    "ammo_code": "heavy",
+    "ammo_label": "중량",
+    "pen_label": "강함",
+    "armor": "hi",
+    "armor_label": "장갑에 매우 효과적",
+    "weight_per_round": 0.05,
+    "stack": 60,
+    "wiki_pen": "Strong (1.5x)",
+    "wiki_pen_multiplier": 1.5
+   },
+   "derived": {
+    "cycle_dps": 80.0,
+    "mag_damage": 192.0,
+    "head_cycle_dps": 120.0,
+    "formula": {
+     "cycle_dps": "round(dmg × rpm / 60, 1) — 허브 dpsOf()",
+     "mag_damage": "round(dmg × mag, 1) — 허브 magDmgOf()",
+     "head_cycle_dps": "round(head × rpm / 60, 1)"
+    },
+    "note": "괄호 조건부 수치(rpm 등)는 허브 numOf() 처럼 첫 숫자를 씁니다. 전탄 명중·재장전 제외 가정."
+   },
+   "crosscheck": {
+    "source_url": "https://arcraiders.wiki/wiki/Bantam",
+    "checked_at": "2026-12-27",
+    "fields": {
+     "ammo": "match",
+     "mag": "match",
+     "dmg": "match",
+     "head": "match",
+     "rpm": "annotated_match",
+     "range": "match"
+    },
+    "notes": {
+     "rpm": "허브 표기 200(ADS 85) ↔ 위키 85 RPM(200 RPM in Hip fire) — 같은 값, 모드 라벨이 반대"
+    },
+    "wiki_raw": {
+     "ammo": "Heavy Ammo",
+     "mag": [
+      8
+     ],
+     "damage": "24",
+     "fire_rate": "85 RPM (200 RPM in Hip fire)",
+     "headshot_multiplier": 1.5,
+     "range": "32.4",
+     "armor_penetration": "Strong (1.5x)"
+    }
+   },
+   "status": "verified",
+   "unverified_fields": []
+  },
+  {
+   "name": "Anvil",
+   "class": "핸드캐논",
+   "ammo": "heavy",
+   "rarity": "Rare",
+   "mode": "싱글액션",
+   "dmg": 40.0,
+   "rpm": 40.0,
+   "mag": 6,
+   "head": 100.0,
+   "range": 50.2,
+   "dmg_raw": "40",
+   "rpm_raw": "40",
+   "mag_raw": "6",
+   "head_raw": "100",
+   "conditional": false,
+   "ads_rpm": null,
+   "range_dual": null,
+   "range_note": null,
+   "pvp": "S",
+   "pve": "S",
+   "pvp_score": 4,
+   "pve_score": 4,
+   "slots": [
+    "Muzzle"
+   ],
+   "slot_count": 1,
+   "penetration": {
+    "ammo_code": "heavy",
+    "ammo_label": "중량",
+    "pen_label": "강함",
+    "armor": "hi",
+    "armor_label": "장갑에 매우 효과적",
+    "weight_per_round": 0.05,
+    "stack": 60,
+    "wiki_pen": "Strong (1.5x)",
+    "wiki_pen_multiplier": 1.5
+   },
+   "derived": {
+    "cycle_dps": 26.7,
+    "mag_damage": 240.0,
+    "head_cycle_dps": 66.7,
+    "formula": {
+     "cycle_dps": "round(dmg × rpm / 60, 1) — 허브 dpsOf()",
+     "mag_damage": "round(dmg × mag, 1) — 허브 magDmgOf()",
+     "head_cycle_dps": "round(head × rpm / 60, 1)"
+    },
+    "note": "괄호 조건부 수치(rpm 등)는 허브 numOf() 처럼 첫 숫자를 씁니다. 전탄 명중·재장전 제외 가정."
+   },
+   "crosscheck": {
+    "source_url": "https://arcraiders.wiki/wiki/Anvil",
+    "checked_at": "2026-12-27",
+    "fields": {
+     "ammo": "match",
+     "mag": "match",
+     "dmg": "match",
+     "head": "match",
+     "rpm": "match",
+     "range": "match"
+    },
+    "notes": {},
+    "wiki_raw": {
+     "ammo": "Heavy Ammo",
+     "mag": [
+      6
+     ],
+     "damage": "40",
+     "fire_rate": "40 | 50 | 60 | 70 RPM",
+     "headshot_multiplier": 2.5,
+     "range": "50.2",
+     "armor_penetration": "Strong (1.5x)"
+    }
+   },
+   "status": "verified",
+   "unverified_fields": []
+  },
+  {
+   "name": "Torrente",
+   "class": "LMG",
+   "ammo": "medium",
+   "rarity": "Rare",
+   "mode": "완전자동",
+   "dmg": 8.0,
+   "rpm": 800.0,
+   "mag": 60,
+   "head": 16.0,
+   "range": 49.9,
+   "dmg_raw": "8",
+   "rpm_raw": "800",
+   "mag_raw": "60",
+   "head_raw": "16",
+   "conditional": false,
+   "ads_rpm": null,
+   "range_dual": null,
+   "range_note": null,
+   "pvp": "B",
+   "pve": "A",
+   "pvp_score": 2,
+   "pve_score": 3,
+   "slots": [
+    "Muzzle",
+    "Medium Magazine",
+    "Stock"
+   ],
+   "slot_count": 3,
+   "penetration": {
+    "ammo_code": "medium",
+    "ammo_label": "중형",
+    "pen_label": "보통",
+    "armor": "mid",
+    "armor_label": "장갑에 다소 효과적",
+    "weight_per_round": 0.025,
+    "stack": 80,
+    "wiki_pen": "Moderate (1x)",
+    "wiki_pen_multiplier": 1.0
+   },
+   "derived": {
+    "cycle_dps": 106.7,
+    "mag_damage": 480.0,
+    "head_cycle_dps": 213.3,
+    "formula": {
+     "cycle_dps": "round(dmg × rpm / 60, 1) — 허브 dpsOf()",
+     "mag_damage": "round(dmg × mag, 1) — 허브 magDmgOf()",
+     "head_cycle_dps": "round(head × rpm / 60, 1)"
+    },
+    "note": "괄호 조건부 수치(rpm 등)는 허브 numOf() 처럼 첫 숫자를 씁니다. 전탄 명중·재장전 제외 가정."
+   },
+   "crosscheck": {
+    "source_url": "https://arcraiders.wiki/wiki/Torrente",
+    "checked_at": "2026-12-27",
+    "fields": {
+     "ammo": "match",
+     "mag": "match",
+     "dmg": "match",
+     "head": "match",
+     "rpm": "numeric_conflict",
+     "range": "match"
+    },
+    "notes": {},
+    "wiki_raw": {
+     "ammo": "Medium Ammo",
+     "mag": [
+      60,
+      70,
+      80,
+      90
+     ],
+     "damage": "8",
+     "fire_rate": "808 Rpm",
+     "headshot_multiplier": 2.0,
+     "range": "49.9",
+     "armor_penetration": "Moderate (1x)"
+    }
+   },
+   "status": "verified_with_conflict",
+   "unverified_fields": []
+  },
+  {
+   "name": "Osprey",
+   "class": "저격소총",
+   "ammo": "medium",
+   "rarity": "Rare",
+   "mode": "볼트액션",
+   "dmg": 45.0,
+   "rpm": 32.0,
+   "mag": 8,
+   "head": 90.0,
+   "range": 80.3,
+   "dmg_raw": "45",
+   "rpm_raw": "32",
+   "mag_raw": "8",
+   "head_raw": "90",
+   "conditional": false,
+   "ads_rpm": null,
+   "range_dual": null,
+   "range_note": null,
+   "pvp": "A",
+   "pve": "B",
+   "pvp_score": 3,
+   "pve_score": 2,
+   "slots": [
+    "Muzzle",
+    "Underbarrel",
+    "Medium Magazine",
+    "Stock"
+   ],
+   "slot_count": 4,
+   "penetration": {
+    "ammo_code": "medium",
+    "ammo_label": "중형",
+    "pen_label": "보통",
+    "armor": "mid",
+    "armor_label": "장갑에 다소 효과적",
+    "weight_per_round": 0.025,
+    "stack": 80,
+    "wiki_pen": "Moderate (0.8x)",
+    "wiki_pen_multiplier": 0.8
+   },
+   "derived": {
+    "cycle_dps": 24.0,
+    "mag_damage": 360.0,
+    "head_cycle_dps": 48.0,
+    "formula": {
+     "cycle_dps": "round(dmg × rpm / 60, 1) — 허브 dpsOf()",
+     "mag_damage": "round(dmg × mag, 1) — 허브 magDmgOf()",
+     "head_cycle_dps": "round(head × rpm / 60, 1)"
+    },
+    "note": "괄호 조건부 수치(rpm 등)는 허브 numOf() 처럼 첫 숫자를 씁니다. 전탄 명중·재장전 제외 가정."
+   },
+   "crosscheck": {
+    "source_url": "https://arcraiders.wiki/wiki/Osprey",
+    "checked_at": "2026-12-27",
+    "fields": {
+     "ammo": "match",
+     "mag": "match",
+     "dmg": "match",
+     "head": "match",
+     "rpm": "annotated_match",
+     "range": "match"
+    },
+    "notes": {},
+    "wiki_raw": {
+     "ammo": "Medium Ammo",
+     "mag": [
+      8
+     ],
+     "damage": "45",
+     "fire_rate": "32 RPM (must scope out to rechamber)",
+     "headshot_multiplier": 2.0,
+     "range": "80.3",
+     "armor_penetration": "Moderate (0.8x)"
+    }
+   },
+   "status": "verified",
+   "unverified_fields": []
+  },
+  {
+   "name": "Jupiter",
+   "class": "저격소총",
+   "ammo": "energy",
+   "rarity": "Legendary",
+   "mode": "볼트액션",
+   "dmg": 60.0,
+   "rpm": 22.0,
+   "mag": 5,
+   "head": 120.0,
+   "range": 71.7,
+   "dmg_raw": "60",
+   "rpm_raw": "22",
+   "mag_raw": "5",
+   "head_raw": "120",
+   "conditional": false,
+   "ads_rpm": null,
+   "range_dual": null,
+   "range_note": null,
+   "pvp": "B",
+   "pve": "S",
+   "pvp_score": 2,
+   "pve_score": 4,
+   "slots": [],
+   "slot_count": 0,
+   "penetration": {
+    "ammo_code": "energy",
+    "ammo_label": "에너지",
+    "pen_label": "강함+",
+    "armor": "hi",
+    "armor_label": "장갑에 매우 효과적",
+    "weight_per_round": 0.3,
+    "stack": 5,
+    "wiki_pen": "Very Strong (3x)",
+    "wiki_pen_multiplier": 3.0
+   },
+   "derived": {
+    "cycle_dps": 22.0,
+    "mag_damage": 300.0,
+    "head_cycle_dps": 44.0,
+    "formula": {
+     "cycle_dps": "round(dmg × rpm / 60, 1) — 허브 dpsOf()",
+     "mag_damage": "round(dmg × mag, 1) — 허브 magDmgOf()",
+     "head_cycle_dps": "round(head × rpm / 60, 1)"
+    },
+    "note": "괄호 조건부 수치(rpm 등)는 허브 numOf() 처럼 첫 숫자를 씁니다. 전탄 명중·재장전 제외 가정."
+   },
+   "crosscheck": {
+    "source_url": "https://arcraiders.wiki/wiki/Jupiter",
+    "checked_at": "2026-12-27",
+    "fields": {
+     "ammo": "match",
+     "mag": "match",
+     "dmg": "match",
+     "head": "match",
+     "rpm": "unit_mismatch_candidate",
+     "range": "match"
+    },
+    "notes": {},
+    "wiki_raw": {
+     "ammo": "Energy Clip",
+     "mag": [
+      5
+     ],
+     "damage": "60",
+     "fire_rate": "7.67",
+     "headshot_multiplier": 2.0,
+     "range": "71.7",
+     "armor_penetration": "Very Strong (3x)"
+    }
+   },
+   "status": "verified_with_conflict",
+   "unverified_fields": []
+  },
+  {
+   "name": "Rascal",
+   "class": "특수",
+   "ammo": "launcher",
+   "rarity": "Rare",
+   "mode": "브레이크액션",
+   "dmg": 75.0,
+   "rpm": 13.7,
+   "mag": 1,
+   "head": 25.0,
+   "range": 28.3,
+   "dmg_raw": "75 (레이더 20)",
+   "rpm_raw": "13.7",
+   "mag_raw": "1",
+   "head_raw": "25",
+   "conditional": true,
+   "ads_rpm": null,
+   "range_dual": null,
+   "range_note": null,
+   "pvp": "✗",
+   "pve": "A",
+   "pvp_score": 0,
+   "pve_score": 3,
+   "slots": [],
+   "slot_count": 0,
+   "penetration": {
+    "ammo_code": "launcher",
+    "ammo_label": "런처",
+    "pen_label": "매우 강함",
+    "armor": "hi",
+    "armor_label": "장갑에 매우 효과적",
+    "weight_per_round": 0.1,
+    "stack": 24,
+    "wiki_pen": "Very Strong (2.5x)",
+    "wiki_pen_multiplier": 2.5
+   },
+   "derived": {
+    "cycle_dps": 17.1,
+    "mag_damage": 75.0,
+    "head_cycle_dps": 5.7,
+    "formula": {
+     "cycle_dps": "round(dmg × rpm / 60, 1) — 허브 dpsOf()",
+     "mag_damage": "round(dmg × mag, 1) — 허브 magDmgOf()",
+     "head_cycle_dps": "round(head × rpm / 60, 1)"
+    },
+    "note": "괄호 조건부 수치(rpm 등)는 허브 numOf() 처럼 첫 숫자를 씁니다. 전탄 명중·재장전 제외 가정."
+   },
+   "crosscheck": {
+    "source_url": "https://arcraiders.wiki/wiki/Rascal",
+    "checked_at": "2026-12-27",
+    "fields": {
+     "ammo": "match",
+     "mag": "match",
+     "dmg": "match",
+     "head": "wiki_missing",
+     "rpm": "match",
+     "range": "match"
+    },
+    "notes": {},
+    "wiki_raw": {
+     "ammo": "Launcher Ammo",
+     "mag": [
+      1
+     ],
+     "damage": "75",
+     "fire_rate": "13.7",
+     "headshot_multiplier": null,
+     "range": "28.3",
+     "armor_penetration": "Very Strong (2.5x)"
+    }
+   },
+   "status": "verified_partial",
+   "unverified_fields": [
+    "head"
+   ]
+  },
+  {
+   "name": "Hullcracker",
+   "class": "특수",
+   "ammo": "launcher",
+   "rarity": "Epic",
+   "mode": "펌프액션",
+   "dmg": 100.0,
+   "rpm": 20.3,
+   "mag": 5,
+   "head": 25.0,
+   "range": 38.9,
+   "dmg_raw": "100 (레이더 20)",
+   "rpm_raw": "20.3",
+   "mag_raw": "5",
+   "head_raw": "25",
+   "conditional": true,
+   "ads_rpm": null,
+   "range_dual": null,
+   "range_note": null,
+   "pvp": "✗",
+   "pve": "S",
+   "pvp_score": 0,
+   "pve_score": 4,
+   "slots": [
+    "Underbarrel",
+    "Stock"
+   ],
+   "slot_count": 2,
+   "penetration": {
+    "ammo_code": "launcher",
+    "ammo_label": "런처",
+    "pen_label": "매우 강함",
+    "armor": "hi",
+    "armor_label": "장갑에 매우 효과적",
+    "weight_per_round": 0.1,
+    "stack": 24,
+    "wiki_pen": "Very Strong (2.5x)",
+    "wiki_pen_multiplier": 2.5
+   },
+   "derived": {
+    "cycle_dps": 33.8,
+    "mag_damage": 500.0,
+    "head_cycle_dps": 8.5,
+    "formula": {
+     "cycle_dps": "round(dmg × rpm / 60, 1) — 허브 dpsOf()",
+     "mag_damage": "round(dmg × mag, 1) — 허브 magDmgOf()",
+     "head_cycle_dps": "round(head × rpm / 60, 1)"
+    },
+    "note": "괄호 조건부 수치(rpm 등)는 허브 numOf() 처럼 첫 숫자를 씁니다. 전탄 명중·재장전 제외 가정."
+   },
+   "crosscheck": {
+    "source_url": "https://arcraiders.wiki/wiki/Hullcracker",
+    "checked_at": "2026-12-27",
+    "fields": {
+     "ammo": "match",
+     "mag": "match",
+     "dmg": "match",
+     "head": "wiki_missing",
+     "rpm": "match",
+     "range": "match"
+    },
+    "notes": {},
+    "wiki_raw": {
+     "ammo": "Launcher Ammo",
+     "mag": [
+      5
+     ],
+     "damage": "100",
+     "fire_rate": "20.3",
+     "headshot_multiplier": null,
+     "range": "38.9",
+     "armor_penetration": "Very Strong (2.5x)"
+    }
+   },
+   "status": "verified_partial",
+   "unverified_fields": [
+    "head"
+   ]
+  },
+  {
+   "name": "Equalizer",
+   "class": "특수",
+   "ammo": "energy",
+   "rarity": "Legendary",
+   "mode": "완전자동",
+   "dmg": 8.0,
+   "rpm": 600.0,
+   "mag": 50,
+   "head": 16.0,
+   "range": 68.6,
+   "dmg_raw": "8",
+   "rpm_raw": "600",
+   "mag_raw": "50",
+   "head_raw": "16",
+   "conditional": false,
+   "ads_rpm": null,
+   "range_dual": null,
+   "range_note": null,
+   "pvp": "C",
+   "pve": "S",
+   "pvp_score": 1,
+   "pve_score": 4,
+   "slots": [],
+   "slot_count": 0,
+   "penetration": {
+    "ammo_code": "energy",
+    "ammo_label": "에너지",
+    "pen_label": "강함+",
+    "armor": "hi",
+    "armor_label": "장갑에 매우 효과적",
+    "weight_per_round": 0.3,
+    "stack": 5,
+    "wiki_pen": "Very Strong (2.5x)",
+    "wiki_pen_multiplier": 2.5
+   },
+   "derived": {
+    "cycle_dps": 80.0,
+    "mag_damage": 400.0,
+    "head_cycle_dps": 160.0,
+    "formula": {
+     "cycle_dps": "round(dmg × rpm / 60, 1) — 허브 dpsOf()",
+     "mag_damage": "round(dmg × mag, 1) — 허브 magDmgOf()",
+     "head_cycle_dps": "round(head × rpm / 60, 1)"
+    },
+    "note": "괄호 조건부 수치(rpm 등)는 허브 numOf() 처럼 첫 숫자를 씁니다. 전탄 명중·재장전 제외 가정."
+   },
+   "crosscheck": {
+    "source_url": "https://arcraiders.wiki/wiki/Equalizer",
+    "checked_at": "2026-12-27",
+    "fields": {
+     "ammo": "match",
+     "mag": "match",
+     "dmg": "match",
+     "head": "match",
+     "rpm": "unit_mismatch_candidate",
+     "range": "wiki_missing"
+    },
+    "notes": {},
+    "wiki_raw": {
+     "ammo": "Energy Clip",
+     "mag": [
+      50
+     ],
+     "damage": "8",
+     "fire_rate": "33.33",
+     "headshot_multiplier": 2.0,
+     "range": null,
+     "armor_penetration": "Very Strong (2.5x)"
+    }
+   },
+   "status": "verified_with_conflict",
+   "unverified_fields": [
+    "range"
+   ]
+  }
+ ],
+ "crosscheck_summary": {
+  "source": "https://arcraiders.wiki (무기 26종 개별 문서)",
+  "checked_at": "2026-12-27",
+  "weapons": 26,
+  "field_counts": {
+   "match": 136,
+   "unit_mismatch_candidate": 5,
+   "numeric_conflict": 4,
+   "annotated_match": 7,
+   "verified_reference_only": 1,
+   "wiki_missing": 3
+  },
+  "field_total": 156,
+  "conflict_weapons": [
+   "Aphelion",
+   "Arpeggio",
+   "Bettina",
+   "Equalizer",
+   "Ferro",
+   "Hairpin",
+   "Jupiter",
+   "Torrente",
+   "Venator"
+  ],
+  "conflicts": [
+   {
+    "weapon": "Arpeggio",
+    "field": "rpm",
+    "hub": 284.0,
+    "wiki": "18.3",
+    "wiki_numbers": [
+     18.3
+    ],
+    "wiki_has_rpm_unit": false,
+    "classification": "unit_mismatch_candidate",
+    "note": "위키 Fire Rate 에 RPM 단위 표기가 없어 단위·의미 대조 필요(허브 값 유지)",
+    "treatment": "hub 유지 · 후속 검토"
+   },
+   {
+    "weapon": "Bettina",
+    "field": "range",
+    "hub": 51.3,
+    "wiki": 52.3,
+    "classification": "numeric_conflict",
+    "note": "위키 Range 값과 불일치",
+    "treatment": "hub 유지 · 후속 검토"
+   },
+   {
+    "weapon": "Ferro",
+    "field": "rpm",
+    "hub": 20.0,
+    "wiki": "6.6",
+    "wiki_numbers": [
+     6.6
+    ],
+    "wiki_has_rpm_unit": false,
+    "classification": "unit_mismatch_candidate",
+    "note": "위키 Fire Rate 에 RPM 단위 표기가 없어 단위·의미 대조 필요(허브 값 유지)",
+    "treatment": "hub 유지 · 후속 검토"
+   },
+   {
+    "weapon": "Aphelion",
+    "field": "rpm",
+    "hub": 170.0,
+    "wiki": "9 [ 1 ]",
+    "wiki_numbers": [
+     9
+    ],
+    "wiki_has_rpm_unit": false,
+    "classification": "unit_mismatch_candidate",
+    "note": "위키 Fire Rate 에 RPM 단위 표기가 없어 단위·의미 대조 필요(허브 값 유지)",
+    "treatment": "hub 유지 · 후속 검토"
+   },
+   {
+    "weapon": "Hairpin",
+    "field": "rpm",
+    "hub": 54.0,
+    "wiki": "55 | 60 | 64 | 67 RPM",
+    "wiki_numbers": [
+     55,
+     60,
+     64,
+     67
+    ],
+    "wiki_has_rpm_unit": true,
+    "classification": "numeric_conflict",
+    "note": "위키 RPM 값과 불일치",
+    "treatment": "hub 유지 · 후속 검토"
+   },
+   {
+    "weapon": "Venator",
+    "field": "rpm",
+    "hub": 228.0,
+    "wiki": "225, 225, 275, 300 Rpm",
+    "wiki_numbers": [
+     225,
+     225,
+     275,
+     300
+    ],
+    "wiki_has_rpm_unit": true,
+    "classification": "numeric_conflict",
+    "note": "위키 RPM 값과 불일치",
+    "treatment": "hub 유지 · 후속 검토"
+   },
+   {
+    "weapon": "Torrente",
+    "field": "rpm",
+    "hub": 800.0,
+    "wiki": "808 Rpm",
+    "wiki_numbers": [
+     808
+    ],
+    "wiki_has_rpm_unit": true,
+    "classification": "numeric_conflict",
+    "note": "위키 RPM 값과 불일치",
+    "treatment": "hub 유지 · 후속 검토"
+   },
+   {
+    "weapon": "Jupiter",
+    "field": "rpm",
+    "hub": 22.0,
+    "wiki": "7.67",
+    "wiki_numbers": [
+     7.67
+    ],
+    "wiki_has_rpm_unit": false,
+    "classification": "unit_mismatch_candidate",
+    "note": "위키 Fire Rate 에 RPM 단위 표기가 없어 단위·의미 대조 필요(허브 값 유지)",
+    "treatment": "hub 유지 · 후속 검토"
+   },
+   {
+    "weapon": "Equalizer",
+    "field": "rpm",
+    "hub": 600.0,
+    "wiki": "33.33",
+    "wiki_numbers": [
+     33.33
+    ],
+    "wiki_has_rpm_unit": false,
+    "classification": "unit_mismatch_candidate",
+    "note": "위키 Fire Rate 에 RPM 단위 표기가 없어 단위·의미 대조 필요(허브 값 유지)",
+    "treatment": "hub 유지 · 후속 검토"
+   }
+  ],
+  "wiki_missing": [
+   {
+    "weapon": "Rascal",
+    "field": "head",
+    "hub": 25.0,
+    "note": "위키 인포박스에 Headshot Multiplier 없음"
+   },
+   {
+    "weapon": "Hullcracker",
+    "field": "head",
+    "hub": 25.0,
+    "note": "위키 인포박스에 Headshot Multiplier 없음"
+   },
+   {
+    "weapon": "Equalizer",
+    "field": "range",
+    "hub": 68.6,
+    "note": "위키 인포박스에 Range 없음"
+   }
+  ],
+  "note": "허브 값이 화면 표시값이라 충돌 항목은 허브 값을 유지하고 위키 값·분류·후속 조치만 기록(날조·임의 수정 0건)."
+ },
+ "loadouts": [
+  {
+   "id": "beginner",
+   "name": "첫 판 · 초보",
+   "preset_key": "beginner(applyBeginner)",
+   "augment": {
+    "id": "loot1",
+    "name": "Looting Mk.1",
+    "limit": 50,
+    "slots": 18,
+    "shields": [
+     "light"
+    ]
+   },
+   "shield": {
+    "id": "light",
+    "name": "Light Shield",
+    "charge": 40,
+    "mitigation": "40%",
+    "weight": 5.0
+   },
+   "primary": {
+    "name": "Ferro",
+    "class": "전투소총",
+    "ammo": "heavy",
+    "pve": "A",
+    "pvp": "A",
+    "dmg": 40.0,
+    "rpm": 20.0,
+    "mag": 1
+   },
+   "secondary": {
+    "name": "Stitcher",
+    "class": "SMG",
+    "ammo": "light",
+    "pve": "C",
+    "pvp": "A",
+    "dmg": 6.5,
+    "rpm": 680.0,
+    "mag": 20
+   },
+   "ammo_stack": 120,
+   "derived_ammo_weight": 6.0,
+   "quick_use": [
+    "밴디지",
+    "실드 리차저",
+    "연막 수류탄",
+    "라이더 툴"
+   ],
+   "map": "Dam Battlegrounds",
+   "why": "Ferro·Stitcher는 블루프린트 없이 Gunsmith I에서 제작돼 잃어도 타격이 작습니다. Ferro 중량탄은 장갑 관통이 되고, 실내에서는 Stitcher 연사로 대응합니다. 휴전(Ceasefire) 맵이 잡히면 ARC만 상대하며 연습하기 좋습니다.",
+   "card_lines": {
+    "증강": "Looting Mk.1 (한도 50 · 18칸)",
+    "방패": "Light Shield (충전 40 · 경감 40% · 이속 패널티 없음)",
+    "주무기": "Ferro (중량탄 · 피해 40 · PvE A / PvP A · 탄약 120발)",
+    "보조": "Stitcher (경량탄 · PvP A)",
+    "퀵유즈": "밴디지 · 실드 리차저 · 연막 · 라이더 툴",
+    "맵": "Dam Battlegrounds (해금 조건 없는 시작 맵)"
+   },
+   "source": "site/extra/arc-raiders/index.html → #guide-loadouts load-card + PRESETS/applyBeginner()",
+   "status": "verified"
+  },
+  {
+   "id": "free",
+   "name": "무자본 · 프리 로드아웃",
+   "preset_key": "PRESETS.free",
+   "augment": {
+    "id": "free",
+    "name": "Free Loadout Augment",
+    "limit": 35,
+    "slots": 14,
+    "shields": [
+     "light"
+    ]
+   },
+   "shield": {
+    "id": "light",
+    "name": "Light Shield",
+    "charge": 40,
+    "mitigation": "40%",
+    "weight": 5.0
+   },
+   "primary": {
+    "name": "Kettle",
+    "class": "돌격소총",
+    "ammo": "light",
+    "pve": "C",
+    "pvp": "B",
+    "dmg": 8.5,
+    "rpm": 450.0,
+    "mag": 20
+   },
+   "secondary": {
+    "name": "Stitcher",
+    "class": "SMG",
+    "ammo": "light",
+    "pve": "C",
+    "pvp": "A",
+    "dmg": 6.5,
+    "rpm": 680.0,
+    "mag": 20
+   },
+   "ammo_stack": 100,
+   "derived_ammo_weight": 1.7,
+   "quick_use": [
+    "밴디지",
+    "실드 리차저",
+    "연막 수류탄",
+    "라이더 툴"
+   ],
+   "map": "Dam Battlegrounds",
+   "why": "장비를 잃은 판의 복구용입니다. Kettle·Stitcher는 프리 로드아웃에 자주 나오는 기본 무기라 이 조합으로 연습하면 됩니다. 경량탄은 장갑에 약하니 장갑 ARC는 약점만 노리고, 목표는 루팅 후 탈출 하나로 좁히세요.",
+   "card_lines": {
+    "증강": "Free Loadout Augment (한도 35 · 14칸)",
+    "방패": "Light Shield (충전 40 · 경감 40% · 프리 로드아웃 기본 지급)",
+    "주무기": "Kettle (경량탄 · PvE C / PvP B · 탄약 100발)",
+    "보조": "Stitcher (경량탄 · PvP A)",
+    "퀵유즈": "밴디지 · 실드 리차저 · 연막 · 라이더 툴",
+    "맵": "Dam Battlegrounds"
+   },
+   "source": "site/extra/arc-raiders/index.html → #guide-loadouts load-card + PRESETS/PRESETS",
+   "status": "verified"
+  },
+  {
+   "id": "solo",
+   "name": "솔로",
+   "preset_key": "PRESETS.solo",
+   "augment": {
+    "id": "combat1",
+    "name": "Combat Mk.1",
+    "limit": 45,
+    "slots": 16,
+    "shields": [
+     "light",
+     "medium"
+    ]
+   },
+   "shield": {
+    "id": "medium",
+    "name": "Medium Shield",
+    "charge": 70,
+    "mitigation": "42.5%",
+    "weight": 7.0
+   },
+   "primary": {
+    "name": "Anvil",
+    "class": "핸드캐논",
+    "ammo": "heavy",
+    "pve": "S",
+    "pvp": "S",
+    "dmg": 40.0,
+    "rpm": 40.0,
+    "mag": 6
+   },
+   "secondary": {
+    "name": "Stitcher",
+    "class": "SMG",
+    "ammo": "light",
+    "pve": "C",
+    "pvp": "A",
+    "dmg": 6.5,
+    "rpm": 680.0,
+    "mag": 20
+   },
+   "ammo_stack": 60,
+   "derived_ammo_weight": 3.0,
+   "quick_use": [
+    "밴디지",
+    "실드 리차저",
+    "연막 수류탄",
+    "레이더 해치 키"
+   ],
+   "map": "Dam Battlegrounds",
+   "why": "Anvil은 PvP·PvE 양쪽 S인 유일한 무기라 혼자서 레이더와 ARC를 모두 상대할 때 기준이 됩니다. 연막은 추적을 끊는 이탈용, 해치 키는 타이머 없는 탈출구용입니다.",
+   "card_lines": {
+    "증강": "Combat Mk.1 (한도 45 · 16칸)",
+    "방패": "Medium Shield (충전 70 · 경감 42.5%)",
+    "주무기": "Anvil (중량탄 · PvE S / PvP S · 탄약 60발)",
+    "보조": "Stitcher (경량탄 · PvP A)",
+    "퀵유즈": "밴디지 · 실드 리차저 · 연막 · 레이더 해치 키"
+   },
+   "source": "site/extra/arc-raiders/index.html → #guide-loadouts load-card + PRESETS/PRESETS",
+   "status": "verified"
+  },
+  {
+   "id": "farming",
+   "name": "파밍",
+   "preset_key": "PRESETS.farming",
+   "augment": {
+    "id": "loot2",
+    "name": "Looting Mk.2",
+    "limit": 60,
+    "slots": 22,
+    "shields": [
+     "light"
+    ]
+   },
+   "shield": {
+    "id": "light",
+    "name": "Light Shield",
+    "charge": 40,
+    "mitigation": "40%",
+    "weight": 5.0
+   },
+   "primary": {
+    "name": "Ferro",
+    "class": "전투소총",
+    "ammo": "heavy",
+    "pve": "A",
+    "pvp": "A",
+    "dmg": 40.0,
+    "rpm": 20.0,
+    "mag": 1
+   },
+   "secondary": {
+    "name": "Stitcher",
+    "class": "SMG",
+    "ammo": "light",
+    "pve": "C",
+    "pvp": "A",
+    "dmg": 6.5,
+    "rpm": 680.0,
+    "mag": 20
+   },
+   "ammo_stack": 60,
+   "derived_ammo_weight": 3.0,
+   "quick_use": [
+    "밴디지",
+    "실드 리차저",
+    "라이더 툴",
+    "레이더 해치 키"
+   ],
+   "map": "Dam Battlegrounds",
+   "why": "인벤 22칸으로 이 허브 증강 중 가장 많이 담습니다. Ferro·Stitcher는 블루프린트 없이 제작돼 죽어도 타격이 작고, 라이더 툴이 있어야 잠긴 방과 ARC 프로브를 엽니다.",
+   "card_lines": {
+    "증강": "Looting Mk.2 (한도 60 · 22칸)",
+    "방패": "Light Shield (충전 40 · 경감 40%)",
+    "주무기": "Ferro (중량탄 · PvE A / PvP A · 탄약 60발)",
+    "보조": "Stitcher (경량탄 · PvP A)",
+    "퀵유즈": "밴디지 · 실드 리차저 · 라이더 툴 · 레이더 해치 키"
+   },
+   "source": "site/extra/arc-raiders/index.html → #guide-loadouts load-card + PRESETS/PRESETS",
+   "status": "verified"
+  },
+  {
+   "id": "pvp",
+   "name": "PvP",
+   "preset_key": "PRESETS.pvp",
+   "augment": {
+    "id": "combat2",
+    "name": "Combat Mk.2",
+    "limit": 55,
+    "slots": 18,
+    "shields": [
+     "light",
+     "medium",
+     "heavy"
+    ]
+   },
+   "shield": {
+    "id": "heavy",
+    "name": "Heavy Shield",
+    "charge": 90,
+    "mitigation": "52.5%",
+    "weight": 9.0
+   },
+   "primary": {
+    "name": "Tempest",
+    "class": "돌격소총",
+    "ammo": "medium",
+    "pve": "B",
+    "pvp": "S",
+    "dmg": 10.0,
+    "rpm": 550.0,
+    "mag": 25
+   },
+   "secondary": {
+    "name": "Vulcano",
+    "class": "산탄총",
+    "ammo": "shotgun",
+    "pve": "C",
+    "pvp": "S",
+    "dmg": 49.5,
+    "rpm": 120.0,
+    "mag": 6
+   },
+   "ammo_stack": 160,
+   "derived_ammo_weight": 4.0,
+   "quick_use": [
+    "밴디지",
+    "실드 리차저",
+    "연막 수류탄",
+    "아드레날린 샷"
+   ],
+   "map": "Buried City",
+   "why": "Tempest는 PvP 중거리 교전의 기준점, Vulcano는 방 하나를 정리하는 속도가 가장 빠른 산탄입니다. 둘 다 장갑에는 약한 편이라 ARC가 많은 판에서는 보조를 중량탄 무기로 바꾸세요.",
+   "card_lines": {
+    "증강": "Combat Mk.2 (한도 55 · 18칸)",
+    "방패": "Heavy Shield (충전 90 · 경감 52.5% · 이속 -10%)",
+    "주무기": "Tempest (중형탄 · PvP S · 탄약 160발)",
+    "보조": "Vulcano (산탄 · PvP S)",
+    "퀵유즈": "밴디지 · 실드 리차저 · 연막 · 아드레날린 샷"
+   },
+   "source": "site/extra/arc-raiders/index.html → #guide-loadouts load-card + PRESETS/PRESETS",
+   "status": "verified"
+  },
+  {
+   "id": "arc",
+   "name": "ARC 사냥",
+   "preset_key": "PRESETS.arc",
+   "augment": {
+    "id": "combat2",
+    "name": "Combat Mk.2",
+    "limit": 55,
+    "slots": 18,
+    "shields": [
+     "light",
+     "medium",
+     "heavy"
+    ]
+   },
+   "shield": {
+    "id": "medium",
+    "name": "Medium Shield",
+    "charge": 70,
+    "mitigation": "42.5%",
+    "weight": 7.0
+   },
+   "primary": {
+    "name": "Hullcracker",
+    "class": "특수",
+    "ammo": "launcher",
+    "pve": "S",
+    "pvp": "✗",
+    "dmg": 100.0,
+    "rpm": 20.3,
+    "mag": 5
+   },
+   "secondary": {
+    "name": "Bettina",
+    "class": "돌격소총",
+    "ammo": "heavy",
+    "pve": "S",
+    "pvp": "A",
+    "dmg": 16.0,
+    "rpm": 273.0,
+    "mag": 22
+   },
+   "ammo_stack": 24,
+   "derived_ammo_weight": 2.4,
+   "quick_use": [
+    "밴디지",
+    "실드 리차저",
+    "울프팩 수류탄",
+    "라이더 툴"
+   ],
+   "map": "Spaceport",
+   "why": "Hullcracker는 퀸·마트리아크·프리깃 코어를 뜯는 표준 장비지만 레이더 상대로는 사실상 무용이라, Bettina로 레이더와 장갑 ARC를 함께 상대합니다. 울프팩은 대형 ARC 부위 파괴용입니다.",
+   "card_lines": {
+    "증강": "Combat Mk.2 (한도 55 · 18칸)",
+    "방패": "Medium Shield (충전 70 · 경감 42.5%)",
+    "주무기": "Hullcracker (런처탄 · PvE S · 탄약 24발)",
+    "보조": "Bettina (중량탄 · PvE S / PvP A)",
+    "퀵유즈": "밴디지 · 실드 리차저 · 울프팩 수류탄 · 라이더 툴"
+   },
+   "source": "site/extra/arc-raiders/index.html → #guide-loadouts load-card + PRESETS/PRESETS",
+   "status": "verified"
+  }
+ ],
+ "focus_maps": [
+  "dam-battlegrounds",
+  "spaceport",
+  "buried-city"
+ ],
+ "map_coordinate_schema": {
+  "crs": "normalized-0-1",
+  "x_axis": "west→east",
+  "y_axis": "north→south",
+  "unit": "ratio",
+  "applies_to": "image_resource (허브 지도 이미지, 지도별 decoded_dimensions)",
+  "verified_rule": "status == 'verified' 이면 coordinates {x, y}(0~1 float)·source_url(https)·verified_at(YYYY-MM-DD) 필수. status == 'unverified' 이면 coordinates 는 null 이고 수치를 넣지 않는다.",
+  "key_zone_item": {
+   "required": [
+    "id",
+    "name",
+    "kind",
+    "status",
+    "coordinates"
+   ],
+   "optional": [
+    "source_url",
+    "verified_at",
+    "note"
+   ],
+   "kind_enum": [
+    "zone",
+    "landmark",
+    "poi",
+    "extraction",
+    "other"
+   ]
+  },
+  "extraction_point_item": {
+   "required": [
+    "id",
+    "name",
+    "status",
+    "coordinates"
+   ],
+   "optional": [
+    "kind",
+    "source_url",
+    "verified_at",
+    "note"
+   ],
+   "kind_enum": [
+    "extraction",
+    "elevator",
+    "hatch",
+    "other"
+   ]
+  }
+ },
+ "maps": [
+  {
+   "id": "dam-battlegrounds",
+   "name": "Dam Battlegrounds",
+   "ko": "댐 전장",
+   "focus_map": true,
+   "unlock_after_rounds": 0,
+   "duration": "30분",
+   "alt": "댐 · 알칸타라 발전소",
+   "tip": "첫 판 맵. 추출 지점은 400m 안에 들어오면 HUD 상단에 뜨고, 시간이 지나면 하나씩 닫힙니다.",
+   "image_resource": {
+    "group": "maps",
+    "key": "dam_battlegrounds",
+    "present": true,
+    "format": "webp",
+    "encoding": "data-uri",
+    "display_width": 480,
+    "display_height": 270,
+    "decoded_width": 480,
+    "decoded_height": 274,
+    "decoded_bytes": 25284,
+    "source": "site/static/js/arc-hub-images.js#ARC_HUB_IMAGES.maps.dam_battlegrounds",
+    "wiki_file": "Dam_Battlegrounds.png",
+    "wiki_file_page": "https://arcraiders.wiki/wiki/File:Dam_Battlegrounds.png",
+    "img_hash": "a/a6",
+    "img_hash_note": "#arc-data maps[].img = \"a/a6\" 형식의 위키 파일 경로 해시(디렉터리/파일 앞 2자리)"
+   },
+   "landmark_mark": {
+    "color": "#70ceff",
+    "svg_path": "M3 5H21L18 15H6ZM9 5L10 15M15 5L14 15M2 19Q5 17 8 19T14 19T21 19"
+   },
+   "coordinates": null,
+   "coordinates_status": "unverified",
+   "key_zones": null,
+   "key_zones_status": "unverified",
+   "extraction_points": null,
+   "extraction_points_status": "unverified",
+   "unverified_reason": "지도 이미지 위 정규화 좌표(0~1)·핵심 구역·추출 지점의 출처(공식 지도/위키 좌표)가 없어 null + unverified 유지(128-A GAP-ARC-3). 수치 날조 금지."
+  },
+  {
+   "id": "buried-city",
+   "name": "Buried City",
+   "ko": "묻힌 도시",
+   "focus_map": true,
+   "unlock_after_rounds": 8,
+   "duration": "30분",
+   "alt": "모래에 묻힌 구시가지",
+   "tip": "좁은 골목과 광장. Bird City 컨디션이면 굴뚝에 새 떼가 모여 근처에 전리품이 몰립니다.",
+   "image_resource": {
+    "group": "maps",
+    "key": "buried_city",
+    "present": true,
+    "format": "webp",
+    "encoding": "data-uri",
+    "display_width": 480,
+    "display_height": 270,
+    "decoded_width": 480,
+    "decoded_height": 274,
+    "decoded_bytes": 16156,
+    "source": "site/static/js/arc-hub-images.js#ARC_HUB_IMAGES.maps.buried_city",
+    "wiki_file": "Buried_City.png",
+    "wiki_file_page": "https://arcraiders.wiki/wiki/File:Buried_City.png",
+    "img_hash": "8/80",
+    "img_hash_note": "#arc-data maps[].img = \"a/a6\" 형식의 위키 파일 경로 해시(디렉터리/파일 앞 2자리)"
+   },
+   "landmark_mark": {
+    "color": "#ffc37c",
+    "svg_path": "M3 18V9H8V14M8 15V4H15V13M15 11H21V17M2 20Q12 13 22 17M11 7H12M11 10H12"
+   },
+   "coordinates": null,
+   "coordinates_status": "unverified",
+   "key_zones": null,
+   "key_zones_status": "unverified",
+   "extraction_points": null,
+   "extraction_points_status": "unverified",
+   "unverified_reason": "지도 이미지 위 정규화 좌표(0~1)·핵심 구역·추출 지점의 출처(공식 지도/위키 좌표)가 없어 null + unverified 유지(128-A GAP-ARC-3). 수치 날조 금지."
+  },
+  {
+   "id": "spaceport",
+   "name": "Spaceport",
+   "ko": "스페이스포트",
+   "focus_map": true,
+   "unlock_after_rounds": 12,
+   "duration": "30분 (Hidden Bunker 40분)",
+   "alt": "아케라 우주항",
+   "tip": "발사대와 격납고. Launch Tower Loot·Hidden Bunker 컨디션에서 40분으로 늘어납니다.",
+   "image_resource": {
+    "group": "maps",
+    "key": "spaceport",
+    "present": true,
+    "format": "webp",
+    "encoding": "data-uri",
+    "display_width": 480,
+    "display_height": 270,
+    "decoded_width": 480,
+    "decoded_height": 267,
+    "decoded_bytes": 18942,
+    "source": "site/static/js/arc-hub-images.js#ARC_HUB_IMAGES.maps.spaceport",
+    "wiki_file": "Spaceport.png",
+    "wiki_file_page": "https://arcraiders.wiki/wiki/File:Spaceport.png",
+    "img_hash": "a/aa",
+    "img_hash_note": "#arc-data maps[].img = \"a/a6\" 형식의 위키 파일 경로 해시(디렉터리/파일 앞 2자리)"
+   },
+   "landmark_mark": {
+    "color": "#acbaff",
+    "svg_path": "M9 16V9Q9 5 12 2Q15 5 15 9V16ZM9 11L5 15V19L9 16M15 11L19 15V19L15 16M12 19V22M12 8V9"
+   },
+   "coordinates": null,
+   "coordinates_status": "unverified",
+   "key_zones": null,
+   "key_zones_status": "unverified",
+   "extraction_points": null,
+   "extraction_points_status": "unverified",
+   "unverified_reason": "지도 이미지 위 정규화 좌표(0~1)·핵심 구역·추출 지점의 출처(공식 지도/위키 좌표)가 없어 null + unverified 유지(128-A GAP-ARC-3). 수치 날조 금지."
+  },
+  {
+   "id": "the-blue-gate",
+   "name": "The Blue Gate",
+   "ko": "푸른 관문",
+   "focus_map": false,
+   "unlock_after_rounds": 18,
+   "duration": "30분 (Locked Gate 40분)",
+   "alt": "산맥으로 통하는 관문",
+   "tip": "교회 비밀방은 버튼 4개를 다 눌러야 열립니다(2.10.0에서 안 열리던 버그 수정). Locked Gate면 40분.",
+   "image_resource": {
+    "group": "maps",
+    "key": "the_blue_gate",
+    "present": true,
+    "format": "webp",
+    "encoding": "data-uri",
+    "display_width": 480,
+    "display_height": 270,
+    "decoded_width": 480,
+    "decoded_height": 274,
+    "decoded_bytes": 13122,
+    "source": "site/static/js/arc-hub-images.js#ARC_HUB_IMAGES.maps.the_blue_gate",
+    "wiki_file": "Blue_Gate.png",
+    "wiki_file_page": "https://arcraiders.wiki/wiki/File:Blue_Gate.png",
+    "img_hash": "4/4f",
+    "img_hash_note": "#arc-data maps[].img = \"a/a6\" 형식의 위키 파일 경로 해시(디렉터리/파일 앞 2자리)"
+   },
+   "landmark_mark": {
+    "color": "#66e6ed",
+    "svg_path": "M3 20V5H21V20H16V12A4 4 0 0 0 8 12V20ZM2 3H22M11 20L12 16L13 20"
+   },
+   "coordinates": null,
+   "coordinates_status": "unverified",
+   "key_zones": null,
+   "key_zones_status": "unverified",
+   "extraction_points": null,
+   "extraction_points_status": "unverified",
+   "unverified_reason": "지도 이미지 위 정규화 좌표(0~1)·핵심 구역·추출 지점의 출처(공식 지도/위키 좌표)가 없어 null + unverified 유지(128-A GAP-ARC-3). 수치 날조 금지."
+  },
+  {
+   "id": "riven-tides",
+   "name": "Riven Tides",
+   "ko": "리븐 타이즈",
+   "focus_map": false,
+   "unlock_after_rounds": 20,
+   "duration": "30분",
+   "alt": "버려진 해안 리조트",
+   "tip": "2.9.0에서 Shredder·Sentinel이 사라지고 하버·호텔 전리품과 Stacking Yard 퍼즐 보상이 올랐습니다. Cold Snap도 로테이션에 추가.",
+   "image_resource": {
+    "group": "maps",
+    "key": "riven_tides",
+    "present": true,
+    "format": "webp",
+    "encoding": "data-uri",
+    "display_width": 480,
+    "display_height": 270,
+    "decoded_width": 421,
+    "decoded_height": 194,
+    "decoded_bytes": 6442,
+    "source": "site/static/js/arc-hub-images.js#ARC_HUB_IMAGES.maps.riven_tides",
+    "wiki_file": "Riven_Tides.png",
+    "wiki_file_page": "https://arcraiders.wiki/wiki/File:Riven_Tides.png",
+    "img_hash": "1/11",
+    "img_hash_note": "#arc-data maps[].img = \"a/a6\" 형식의 위키 파일 경로 해시(디렉터리/파일 앞 2자리)"
+   },
+   "landmark_mark": {
+    "color": "#61dec2",
+    "svg_path": "M2 15Q6 5 16 6Q10 10 16 13Q19 15 22 12M2 19Q5 17 8 19T14 19T22 18"
+   },
+   "coordinates": null,
+   "coordinates_status": "unverified",
+   "key_zones": null,
+   "key_zones_status": "unverified",
+   "extraction_points": null,
+   "extraction_points_status": "unverified",
+   "unverified_reason": "지도 이미지 위 정규화 좌표(0~1)·핵심 구역·추출 지점의 출처(공식 지도/위키 좌표)가 없어 null + unverified 유지(128-A GAP-ARC-3). 수치 날조 금지."
+  },
+  {
+   "id": "stella-montis",
+   "name": "Stella Montis",
+   "ko": "스텔라 몬티스",
+   "focus_map": false,
+   "unlock_after_rounds": 24,
+   "duration": "30분",
+   "alt": "설원의 연구 시설",
+   "tip": "마지막 보루라 불리는 연구 시설. 눈보라가 치면 시야가 크게 줄고 발소리가 묻힙니다.",
+   "image_resource": {
+    "group": "maps",
+    "key": "stella_montis",
+    "present": true,
+    "format": "webp",
+    "encoding": "data-uri",
+    "display_width": 480,
+    "display_height": 270,
+    "decoded_width": 480,
+    "decoded_height": 274,
+    "decoded_bytes": 18020,
+    "source": "site/static/js/arc-hub-images.js#ARC_HUB_IMAGES.maps.stella_montis",
+    "wiki_file": "Stella_Montis.png",
+    "wiki_file_page": "https://arcraiders.wiki/wiki/File:Stella_Montis.png",
+    "img_hash": "9/93",
+    "img_hash_note": "#arc-data maps[].img = \"a/a6\" 형식의 위키 파일 경로 해시(디렉터리/파일 앞 2자리)"
+   },
+   "landmark_mark": {
+    "color": "#dbb5ff",
+    "svg_path": "M2 19L9 6L14 14L17 10L22 19ZM6 12L9 14L11 11M17 2V7M15 4H20"
+   },
+   "coordinates": null,
+   "coordinates_status": "unverified",
+   "key_zones": null,
+   "key_zones_status": "unverified",
+   "extraction_points": null,
+   "extraction_points_status": "unverified",
+   "unverified_reason": "지도 이미지 위 정규화 좌표(0~1)·핵심 구역·추출 지점의 출처(공식 지도/위키 좌표)가 없어 null + unverified 유지(128-A GAP-ARC-3). 수치 날조 금지."
+  },
+  {
+   "id": "pendola-pass",
+   "name": "Pendola Pass",
+   "ko": "펜돌라 패스",
+   "focus_map": false,
+   "unlock_after_rounds": 25,
+   "duration": "30분",
+   "alt": "정상 전망대",
+   "tip": "안전한 탈출은 Ballistic Gondola뿐 — 맵의 트랜시버를 켜서 곤돌라를 불러야 합니다. Snowblind는 이 맵 전용입니다.",
+   "image_resource": {
+    "group": "maps",
+    "key": "pendola_pass",
+    "present": true,
+    "format": "webp",
+    "encoding": "data-uri",
+    "display_width": 480,
+    "display_height": 270,
+    "decoded_width": 480,
+    "decoded_height": 320,
+    "decoded_bytes": 11488,
+    "source": "site/static/js/arc-hub-images.js#ARC_HUB_IMAGES.maps.pendola_pass",
+    "wiki_file": "Pendola_Pass.png",
+    "wiki_file_page": "https://arcraiders.wiki/wiki/File:Pendola_Pass.png",
+    "img_hash": "8/8b",
+    "img_hash_note": "#arc-data maps[].img = \"a/a6\" 형식의 위키 파일 경로 해시(디렉터리/파일 앞 2자리)"
+   },
+   "landmark_mark": {
+    "color": "#ffad91",
+    "svg_path": "M2 17L7 5L11 12M22 17L17 5L13 12M6 21L11 15H13L18 21"
+   },
+   "coordinates": null,
+   "coordinates_status": "unverified",
+   "key_zones": null,
+   "key_zones_status": "unverified",
+   "extraction_points": null,
+   "extraction_points_status": "unverified",
+   "unverified_reason": "지도 이미지 위 정규화 좌표(0~1)·핵심 구역·추출 지점의 출처(공식 지도/위키 좌표)가 없어 null + unverified 유지(128-A GAP-ARC-3). 수치 날조 금지."
+  }
+ ],
+ "summary": {
+  "weapons": 26,
+  "loadouts": 6,
+  "maps": 7,
+  "focus_maps": 3,
+  "weapons_verified_no_conflict": 14,
+  "weapons_verified_with_conflict": 9,
+  "weapons_verified_partial": 3,
+  "conflict_count": 9,
+  "maps_with_coordinates": 0,
+  "maps_with_key_zones": 0,
+  "maps_with_extraction_points": 0,
+  "maps_with_verified_image_resource": 7
+ },
+ "unverified": [
+  {
+   "field": "maps[].coordinates",
+   "reason": "지도 이미지 위 정규화 좌표(0~1) 출처 없음 — 128-A GAP-ARC-3 유지",
+   "status": "unverified"
+  },
+  {
+   "field": "maps[].key_zones",
+   "reason": "핵심 구역 좌표 출처 없음 — 스키마만 정의(map_coordinate_schema.key_zone_item), 값은 null",
+   "status": "unverified"
+  },
+  {
+   "field": "maps[].extraction_points",
+   "reason": "추출 지점 좌표 출처 없음 — 스키마만 정의(map_coordinate_schema.extraction_point_item), 값은 null",
+   "status": "unverified"
+  },
+  {
+   "field": "weapons[Rascal,Hullcracker].head",
+   "reason": "위키 인포박스에 Headshot Multiplier 없음 — 허브 값 25 유지(외부 미확인)",
+   "status": "unverified"
+  },
+  {
+   "field": "weapons[Equalizer].range",
+   "reason": "위키 인포박스에 Range 없음 — 허브 값 68.6 유지(외부 미확인)",
+   "status": "unverified"
+  },
+  {
+   "field": "weapons[Dolabra].range",
+   "reason": "허브 range null 유지 · 위키 이중 모드 20m(힙)/100m(ADS)만 range_dual 참고값",
+   "status": "verified_reference_only"
+  },
+  {
+   "field": "skills",
+   "reason": "스킬 트리 데이터 미보유 — 128-A GAP-ARC-2 유지(v3 범위 밖)",
+   "status": "unverified"
+  }
+ ]
+}

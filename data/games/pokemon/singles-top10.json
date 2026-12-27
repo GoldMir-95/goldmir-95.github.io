@@ -1,0 +1,1339 @@
+{
+ "schema_version": "1.0",
+ "id": "pokemon-champions-singles-top10",
+ "game": "pokemon",
+ "title": "포켓몬 챔피언스 싱글 TOP 10 정규화 SSOT",
+ "season": "M-9",
+ "regulation": "M-D",
+ "regulation_period": "2026-12-02 ~ 2027-03-03 10:59",
+ "ranking_basis": {
+  "metric": "공식 랭크배틀 싱글 순위(sr 1~10)",
+  "official_updated_at": "2026-12-15 20:09 KST",
+  "official_ranked_total": 284,
+  "ranking_source": {
+   "label": "Champions Helper — 포켓몬 챔피언스 공식 랭크배틀 순위 데이터",
+   "url": "https://champions-helper.com/battle-data/"
+  }
+ },
+ "snapshot": {
+  "ref": "site/extra/pokemon/index.html#pkm-data",
+  "note": "허브 인라인 #pkm-data 의 singles 상위 10 + mons 정규화. 사용률(%) 수치는 허브 스냅샷(2026-12-15 20:09 KST) 기준이며 외부 재확인은 하지 않음(hub_snapshot)."
+ },
+ "external_verification": {
+  "api": "PokeAPI",
+  "urls": [
+   "https://pokeapi.co/api/v2/pokemon/{id}",
+   "https://pokeapi.co/api/v2/pokemon-species/{id}"
+  ],
+  "verified_at": "2026-12-27",
+  "fields": [
+   "dex_id",
+   "key(en)",
+   "ko",
+   "types",
+   "base_stats"
+  ],
+  "result": "10/10 일치"
+ },
+ "usage_pct_unit": "percent (0~100)",
+ "top10": [
+  {
+   "rank": 1,
+   "key": "primarina",
+   "dex_id": 730,
+   "en": "Primarina",
+   "ko": "누리레느",
+   "types": [
+    "물",
+    "페어리"
+   ],
+   "base_stats": {
+    "hp": 80,
+    "attack": 74,
+    "defense": 74,
+    "sp_attack": 126,
+    "sp_defense": 116,
+    "speed": 60
+   },
+   "base_stat_total": 530,
+   "role": "특수 탱커",
+   "role_status": "editorial",
+   "defensive_profile": {
+    "weak_4x": [],
+    "weak_2x": [
+     "전기",
+     "풀",
+     "독"
+    ],
+    "resist_0_5x": [
+     "불꽃",
+     "물",
+     "얼음",
+     "격투",
+     "벌레",
+     "악"
+    ],
+    "resist_0_25x": [],
+    "immune": [
+     "드래곤"
+    ]
+   },
+   "ability": {
+    "name": "급류",
+    "usage_pct": 95.1
+   },
+   "nature": {
+    "name": "냉정",
+    "usage_pct": 64.9
+   },
+   "recommended_moves": [
+    {
+     "name": "문포스",
+     "usage_pct": 99.1
+    },
+    {
+     "name": "물거품아리아",
+     "usage_pct": 92.1
+    },
+    {
+     "name": "아쿠아제트",
+     "usage_pct": 73.6
+    },
+    {
+     "name": "퀵턴",
+     "usage_pct": 54.8
+    }
+   ],
+   "recommended_items": [
+    {
+     "name": "돌격조끼",
+     "usage_pct": 62.1
+    },
+    {
+     "name": "자뭉열매",
+     "usage_pct": 18.8
+    },
+    {
+     "name": "먹다남은음식",
+     "usage_pct": 6.8
+    }
+   ],
+   "ev_spread": {
+    "raw": "H32 B20 C14",
+    "usage_pct": 14.8
+   },
+   "mega": false,
+   "doubles": {
+    "hub_listed": true,
+    "hub_list_rank": 5,
+    "community_usage_pct": 36,
+    "community_rank": 5,
+    "community_pick_pct": 24,
+    "tournament_usage_pct": 24.0,
+    "ability": {
+     "name": "촉촉보이스",
+     "usage_pct": 98.4
+    },
+    "recommended_moves": [
+     {
+      "name": "하이퍼보이스",
+      "usage_pct": 98.0
+     },
+     {
+      "name": "문포스",
+      "usage_pct": 95.6
+     },
+     {
+      "name": "방어",
+      "usage_pct": 84.8
+     },
+     {
+      "name": "명상",
+      "usage_pct": 42.7
+     }
+    ],
+    "recommended_items": [
+     {
+      "name": "먹다남은음식",
+      "usage_pct": 50.2
+     },
+     {
+      "name": "생명의구슬",
+      "usage_pct": 14.1
+     },
+     {
+      "name": "자뭉열매",
+      "usage_pct": 12.2
+     }
+    ]
+   },
+   "verification": {
+    "dex_id": "verified_external",
+    "en_ko": "verified_external",
+    "types": "verified_external",
+    "base_stats": "verified_external",
+    "defensive_profile": "derived_from_type_chart",
+    "role": "editorial",
+    "ability": "hub_snapshot",
+    "nature": "hub_snapshot",
+    "recommended_moves": "hub_snapshot",
+    "recommended_items": "hub_snapshot",
+    "ev_spread": "hub_snapshot",
+    "doubles": "hub_snapshot"
+   },
+   "null_fields": []
+  },
+  {
+   "rank": 2,
+   "key": "garchomp",
+   "dex_id": 445,
+   "en": "Garchomp",
+   "ko": "한카리아스",
+   "types": [
+    "드래곤",
+    "땅"
+   ],
+   "base_stats": {
+    "hp": 108,
+    "attack": 130,
+    "defense": 95,
+    "sp_attack": 80,
+    "sp_defense": 85,
+    "speed": 102
+   },
+   "base_stat_total": 600,
+   "role": "물리 스위퍼",
+   "role_status": "editorial",
+   "defensive_profile": {
+    "weak_4x": [
+     "얼음"
+    ],
+    "weak_2x": [
+     "드래곤",
+     "페어리"
+    ],
+    "resist_0_5x": [
+     "불꽃",
+     "독",
+     "바위"
+    ],
+    "resist_0_25x": [],
+    "immune": [
+     "전기"
+    ]
+   },
+   "ability": {
+    "name": "까칠한피부",
+    "usage_pct": 99.2
+   },
+   "nature": {
+    "name": "명랑",
+    "usage_pct": 27.7
+   },
+   "recommended_moves": [
+    {
+     "name": "지진",
+     "usage_pct": 73.3
+    },
+    {
+     "name": "스텔스록",
+     "usage_pct": 38.6
+    },
+    {
+     "name": "화염방사",
+     "usage_pct": 28.4
+    },
+    {
+     "name": "역린",
+     "usage_pct": 27.8
+    }
+   ],
+   "recommended_items": [
+    {
+     "name": "한카리아스나이트Z",
+     "usage_pct": 32.7
+    },
+    {
+     "name": "기합의띠",
+     "usage_pct": 18.7
+    },
+    {
+     "name": "구애스카프",
+     "usage_pct": 13.2
+    }
+   ],
+   "ev_spread": null,
+   "mega": true,
+   "doubles": {
+    "hub_listed": true,
+    "hub_list_rank": 8,
+    "community_usage_pct": 44,
+    "community_rank": 8,
+    "community_pick_pct": 16,
+    "tournament_usage_pct": 17.7,
+    "ability": {
+     "name": "까칠한피부",
+     "usage_pct": 97.9
+    },
+    "recommended_moves": [
+     {
+      "name": "방어",
+      "usage_pct": 65.3
+     },
+     {
+      "name": "드래곤클로",
+      "usage_pct": 63.9
+     },
+     {
+      "name": "스톤샤워",
+      "usage_pct": 62.2
+     },
+     {
+      "name": "분함의발구르기",
+      "usage_pct": 54.3
+     }
+    ],
+    "recommended_items": [
+     {
+      "name": "생명의구슬",
+      "usage_pct": 29.8
+     },
+     {
+      "name": "한카리아스나이트Z",
+      "usage_pct": 28.3
+     },
+     {
+      "name": "구애스카프",
+      "usage_pct": 20.0
+     }
+    ]
+   },
+   "verification": {
+    "dex_id": "verified_external",
+    "en_ko": "verified_external",
+    "types": "verified_external",
+    "base_stats": "verified_external",
+    "defensive_profile": "derived_from_type_chart",
+    "role": "editorial",
+    "ability": "hub_snapshot",
+    "nature": "hub_snapshot",
+    "recommended_moves": "hub_snapshot",
+    "recommended_items": "hub_snapshot",
+    "ev_spread": "unverified",
+    "doubles": "hub_snapshot"
+   },
+   "null_fields": [
+    "ev_spread"
+   ]
+  },
+  {
+   "rank": 3,
+   "key": "golisopod",
+   "dex_id": 768,
+   "en": "Golisopod",
+   "ko": "갑주무사",
+   "types": [
+    "벌레",
+    "물"
+   ],
+   "base_stats": {
+    "hp": 75,
+    "attack": 125,
+    "defense": 140,
+    "sp_attack": 60,
+    "sp_defense": 90,
+    "speed": 40
+   },
+   "base_stat_total": 530,
+   "role": "선공 브루저",
+   "role_status": "editorial",
+   "defensive_profile": {
+    "weak_4x": [],
+    "weak_2x": [
+     "전기",
+     "비행",
+     "바위"
+    ],
+    "resist_0_5x": [
+     "물",
+     "얼음",
+     "격투",
+     "땅",
+     "강철"
+    ],
+    "resist_0_25x": [],
+    "immune": []
+   },
+   "ability": {
+    "name": "위기회피",
+    "usage_pct": 100.0
+   },
+   "nature": {
+    "name": "고집",
+    "usage_pct": 79.0
+   },
+   "recommended_moves": [
+    {
+     "name": "기습",
+     "usage_pct": 69.1
+    },
+    {
+     "name": "아이언헤드",
+     "usage_pct": 56.2
+    },
+    {
+     "name": "만나자마자",
+     "usage_pct": 55.5
+    },
+    {
+     "name": "흡혈",
+     "usage_pct": 53.0
+    }
+   ],
+   "recommended_items": [
+    {
+     "name": "갑주무사나이트",
+     "usage_pct": 98.7
+    },
+    {
+     "name": "생명의구슬",
+     "usage_pct": 0.2
+    },
+    {
+     "name": "은빛가루",
+     "usage_pct": 0.2
+    }
+   ],
+   "ev_spread": null,
+   "mega": true,
+   "doubles": {
+    "hub_listed": false,
+    "hub_list_rank": null,
+    "community_usage_pct": 29.1,
+    "community_rank": null,
+    "community_pick_pct": null,
+    "tournament_usage_pct": 3.8,
+    "ability": null,
+    "recommended_moves": null,
+    "recommended_items": null
+   },
+   "verification": {
+    "dex_id": "verified_external",
+    "en_ko": "verified_external",
+    "types": "verified_external",
+    "base_stats": "verified_external",
+    "defensive_profile": "derived_from_type_chart",
+    "role": "editorial",
+    "ability": "hub_snapshot",
+    "nature": "hub_snapshot",
+    "recommended_moves": "hub_snapshot",
+    "recommended_items": "hub_snapshot",
+    "ev_spread": "unverified",
+    "doubles": "hub_snapshot_partial"
+   },
+   "null_fields": [
+    "ev_spread",
+    "doubles.ability",
+    "doubles.recommended_moves",
+    "doubles.recommended_items",
+    "doubles.community_rank",
+    "doubles.community_pick_pct",
+    "doubles.hub_list_rank"
+   ]
+  },
+  {
+   "rank": 4,
+   "key": "heatran",
+   "dex_id": 485,
+   "en": "Heatran",
+   "ko": "히드런",
+   "types": [
+    "불꽃",
+    "강철"
+   ],
+   "base_stats": {
+    "hp": 91,
+    "attack": 90,
+    "defense": 106,
+    "sp_attack": 130,
+    "sp_defense": 106,
+    "speed": 77
+   },
+   "base_stat_total": 600,
+   "role": "특수 탱커",
+   "role_status": "editorial",
+   "defensive_profile": {
+    "weak_4x": [
+     "땅"
+    ],
+    "weak_2x": [
+     "물",
+     "격투"
+    ],
+    "resist_0_5x": [
+     "노말",
+     "비행",
+     "에스퍼",
+     "드래곤"
+    ],
+    "resist_0_25x": [
+     "풀",
+     "얼음",
+     "벌레",
+     "강철",
+     "페어리"
+    ],
+    "immune": [
+     "독"
+    ]
+   },
+   "ability": {
+    "name": "타오르는불꽃",
+    "usage_pct": 89.1
+   },
+   "nature": {
+    "name": "조심",
+    "usage_pct": 65.6
+   },
+   "recommended_moves": [
+    {
+     "name": "대지의힘",
+     "usage_pct": 88.2
+    },
+    {
+     "name": "러스터캐논",
+     "usage_pct": 72.7
+    },
+    {
+     "name": "스텔스록",
+     "usage_pct": 46.4
+    },
+    {
+     "name": "마그마스톰",
+     "usage_pct": 44.6
+    }
+   ],
+   "recommended_items": [
+    {
+     "name": "풍선",
+     "usage_pct": 62.4
+    },
+    {
+     "name": "먹다남은음식",
+     "usage_pct": 16.7
+    },
+    {
+     "name": "돌격조끼",
+     "usage_pct": 8.4
+    }
+   ],
+   "ev_spread": null,
+   "mega": true,
+   "doubles": {
+    "hub_listed": true,
+    "hub_list_rank": 3,
+    "community_usage_pct": 23.4,
+    "community_rank": 3,
+    "community_pick_pct": 27,
+    "tournament_usage_pct": 39.7,
+    "ability": {
+     "name": "타오르는불꽃",
+     "usage_pct": 98.7
+    },
+    "recommended_moves": [
+     {
+      "name": "대지의힘",
+      "usage_pct": 96.8
+     },
+     {
+      "name": "방어",
+      "usage_pct": 92.5
+     },
+     {
+      "name": "열풍",
+      "usage_pct": 89.2
+     },
+     {
+      "name": "러스터캐논",
+      "usage_pct": 72.0
+     }
+    ],
+    "recommended_items": [
+     {
+      "name": "슈캐열매",
+      "usage_pct": 52.3
+     },
+     {
+      "name": "히드런나이트",
+      "usage_pct": 21.2
+     },
+     {
+      "name": "생명의구슬",
+      "usage_pct": 10.1
+     }
+    ]
+   },
+   "verification": {
+    "dex_id": "verified_external",
+    "en_ko": "verified_external",
+    "types": "verified_external",
+    "base_stats": "verified_external",
+    "defensive_profile": "derived_from_type_chart",
+    "role": "editorial",
+    "ability": "hub_snapshot",
+    "nature": "hub_snapshot",
+    "recommended_moves": "hub_snapshot",
+    "recommended_items": "hub_snapshot",
+    "ev_spread": "unverified",
+    "doubles": "hub_snapshot"
+   },
+   "null_fields": [
+    "ev_spread"
+   ]
+  },
+  {
+   "rank": 5,
+   "key": "salamence",
+   "dex_id": 373,
+   "en": "Salamence",
+   "ko": "보만다",
+   "types": [
+    "드래곤",
+    "비행"
+   ],
+   "base_stats": {
+    "hp": 95,
+    "attack": 135,
+    "defense": 80,
+    "sp_attack": 110,
+    "sp_defense": 80,
+    "speed": 100
+   },
+   "base_stat_total": 600,
+   "role": "위협 스위퍼",
+   "role_status": "editorial",
+   "defensive_profile": {
+    "weak_4x": [
+     "얼음"
+    ],
+    "weak_2x": [
+     "바위",
+     "드래곤",
+     "페어리"
+    ],
+    "resist_0_5x": [
+     "불꽃",
+     "물",
+     "격투",
+     "벌레"
+    ],
+    "resist_0_25x": [
+     "풀"
+    ],
+    "immune": [
+     "땅"
+    ]
+   },
+   "ability": {
+    "name": "위협",
+    "usage_pct": 99.3
+   },
+   "nature": {
+    "name": "고집",
+    "usage_pct": 33.0
+   },
+   "recommended_moves": [
+    {
+     "name": "지진",
+     "usage_pct": 80.9
+    },
+    {
+     "name": "이판사판태클",
+     "usage_pct": 80.4
+    },
+    {
+     "name": "용의춤",
+     "usage_pct": 75.1
+    },
+    {
+     "name": "날개쉬기",
+     "usage_pct": 41.8
+    }
+   ],
+   "recommended_items": [
+    {
+     "name": "보만다나이트",
+     "usage_pct": 96.9
+    },
+    {
+     "name": "구애안경",
+     "usage_pct": 0.9
+    },
+    {
+     "name": "구애스카프",
+     "usage_pct": 0.7
+    }
+   ],
+   "ev_spread": null,
+   "mega": true,
+   "doubles": {
+    "hub_listed": false,
+    "hub_list_rank": null,
+    "community_usage_pct": 9.7,
+    "community_rank": null,
+    "community_pick_pct": null,
+    "tournament_usage_pct": 10.1,
+    "ability": null,
+    "recommended_moves": null,
+    "recommended_items": null
+   },
+   "verification": {
+    "dex_id": "verified_external",
+    "en_ko": "verified_external",
+    "types": "verified_external",
+    "base_stats": "verified_external",
+    "defensive_profile": "derived_from_type_chart",
+    "role": "editorial",
+    "ability": "hub_snapshot",
+    "nature": "hub_snapshot",
+    "recommended_moves": "hub_snapshot",
+    "recommended_items": "hub_snapshot",
+    "ev_spread": "unverified",
+    "doubles": "hub_snapshot_partial"
+   },
+   "null_fields": [
+    "ev_spread",
+    "doubles.ability",
+    "doubles.recommended_moves",
+    "doubles.recommended_items",
+    "doubles.community_rank",
+    "doubles.community_pick_pct",
+    "doubles.hub_list_rank"
+   ]
+  },
+  {
+   "rank": 6,
+   "key": "latios",
+   "dex_id": 381,
+   "en": "Latios",
+   "ko": "라티오스",
+   "types": [
+    "드래곤",
+    "에스퍼"
+   ],
+   "base_stats": {
+    "hp": 80,
+    "attack": 90,
+    "defense": 80,
+    "sp_attack": 130,
+    "sp_defense": 110,
+    "speed": 110
+   },
+   "base_stat_total": 600,
+   "role": "특수 스위퍼",
+   "role_status": "editorial",
+   "defensive_profile": {
+    "weak_4x": [],
+    "weak_2x": [
+     "얼음",
+     "벌레",
+     "고스트",
+     "드래곤",
+     "악",
+     "페어리"
+    ],
+    "resist_0_5x": [
+     "불꽃",
+     "물",
+     "전기",
+     "풀",
+     "격투",
+     "에스퍼"
+    ],
+    "resist_0_25x": [],
+    "immune": []
+   },
+   "ability": {
+    "name": "부유",
+    "usage_pct": 100.0
+   },
+   "nature": {
+    "name": "겁쟁이",
+    "usage_pct": 81.1
+   },
+   "recommended_moves": [
+    {
+     "name": "러스터퍼지",
+     "usage_pct": 95.7
+    },
+    {
+     "name": "용성군",
+     "usage_pct": 92.5
+    },
+    {
+     "name": "매지컬플레임",
+     "usage_pct": 48.3
+    },
+    {
+     "name": "10만볼트",
+     "usage_pct": 46.7
+    }
+   ],
+   "recommended_items": [
+    {
+     "name": "구애안경",
+     "usage_pct": 58.0
+    },
+    {
+     "name": "구애스카프",
+     "usage_pct": 26.8
+    },
+    {
+     "name": "라티오스나이트",
+     "usage_pct": 6.2
+    }
+   ],
+   "ev_spread": null,
+   "mega": true,
+   "doubles": {
+    "hub_listed": false,
+    "hub_list_rank": null,
+    "community_usage_pct": 18.9,
+    "community_rank": null,
+    "community_pick_pct": null,
+    "tournament_usage_pct": 4.6,
+    "ability": null,
+    "recommended_moves": null,
+    "recommended_items": null
+   },
+   "verification": {
+    "dex_id": "verified_external",
+    "en_ko": "verified_external",
+    "types": "verified_external",
+    "base_stats": "verified_external",
+    "defensive_profile": "derived_from_type_chart",
+    "role": "editorial",
+    "ability": "hub_snapshot",
+    "nature": "hub_snapshot",
+    "recommended_moves": "hub_snapshot",
+    "recommended_items": "hub_snapshot",
+    "ev_spread": "unverified",
+    "doubles": "hub_snapshot_partial"
+   },
+   "null_fields": [
+    "ev_spread",
+    "doubles.ability",
+    "doubles.recommended_moves",
+    "doubles.recommended_items",
+    "doubles.community_rank",
+    "doubles.community_pick_pct",
+    "doubles.hub_list_rank"
+   ]
+  },
+  {
+   "rank": 7,
+   "key": "meowscarada",
+   "dex_id": 908,
+   "en": "Meowscarada",
+   "ko": "마스카나",
+   "types": [
+    "풀",
+    "악"
+   ],
+   "base_stats": {
+    "hp": 76,
+    "attack": 110,
+    "defense": 70,
+    "sp_attack": 81,
+    "sp_defense": 70,
+    "speed": 123
+   },
+   "base_stat_total": 530,
+   "role": "고속 물리",
+   "role_status": "editorial",
+   "defensive_profile": {
+    "weak_4x": [
+     "벌레"
+    ],
+    "weak_2x": [
+     "불꽃",
+     "얼음",
+     "격투",
+     "독",
+     "비행",
+     "페어리"
+    ],
+    "resist_0_5x": [
+     "물",
+     "전기",
+     "풀",
+     "땅",
+     "고스트",
+     "악"
+    ],
+    "resist_0_25x": [],
+    "immune": [
+     "에스퍼"
+    ]
+   },
+   "ability": {
+    "name": "변환자재",
+    "usage_pct": 93.6
+   },
+   "nature": {
+    "name": "명랑",
+    "usage_pct": 68.3
+   },
+   "recommended_moves": [
+    {
+     "name": "트리플악셀",
+     "usage_pct": 90.2
+    },
+    {
+     "name": "트릭플라워",
+     "usage_pct": 89.2
+    },
+    {
+     "name": "유턴",
+     "usage_pct": 59.4
+    },
+    {
+     "name": "탁쳐서떨구기",
+     "usage_pct": 53.4
+    }
+   ],
+   "recommended_items": [
+    {
+     "name": "구애스카프",
+     "usage_pct": 33.7
+    },
+    {
+     "name": "구애머리띠",
+     "usage_pct": 29.3
+    },
+    {
+     "name": "기합의띠",
+     "usage_pct": 16.6
+    }
+   ],
+   "ev_spread": null,
+   "mega": false,
+   "doubles": {
+    "hub_listed": false,
+    "hub_list_rank": null,
+    "community_usage_pct": 14.9,
+    "community_rank": null,
+    "community_pick_pct": null,
+    "tournament_usage_pct": 0.7,
+    "ability": null,
+    "recommended_moves": null,
+    "recommended_items": null
+   },
+   "verification": {
+    "dex_id": "verified_external",
+    "en_ko": "verified_external",
+    "types": "verified_external",
+    "base_stats": "verified_external",
+    "defensive_profile": "derived_from_type_chart",
+    "role": "editorial",
+    "ability": "hub_snapshot",
+    "nature": "hub_snapshot",
+    "recommended_moves": "hub_snapshot",
+    "recommended_items": "hub_snapshot",
+    "ev_spread": "unverified",
+    "doubles": "hub_snapshot_partial"
+   },
+   "null_fields": [
+    "ev_spread",
+    "doubles.ability",
+    "doubles.recommended_moves",
+    "doubles.recommended_items",
+    "doubles.community_rank",
+    "doubles.community_pick_pct",
+    "doubles.hub_list_rank"
+   ]
+  },
+  {
+   "rank": 8,
+   "key": "rillaboom",
+   "dex_id": 812,
+   "en": "Rillaboom",
+   "ko": "고릴타",
+   "types": [
+    "풀"
+   ],
+   "base_stats": {
+    "hp": 100,
+    "attack": 125,
+    "defense": 90,
+    "sp_attack": 60,
+    "sp_defense": 70,
+    "speed": 85
+   },
+   "base_stat_total": 530,
+   "role": "풀 선공",
+   "role_status": "editorial",
+   "defensive_profile": {
+    "weak_4x": [],
+    "weak_2x": [
+     "불꽃",
+     "얼음",
+     "독",
+     "비행",
+     "벌레"
+    ],
+    "resist_0_5x": [
+     "물",
+     "전기",
+     "풀",
+     "땅"
+    ],
+    "resist_0_25x": [],
+    "immune": []
+   },
+   "ability": {
+    "name": "그래스메이커",
+    "usage_pct": 99.8
+   },
+   "nature": {
+    "name": "고집",
+    "usage_pct": 92.4
+   },
+   "recommended_moves": [
+    {
+     "name": "그래스슬라이더",
+     "usage_pct": 98.3
+    },
+    {
+     "name": "유턴",
+     "usage_pct": 84.5
+    },
+    {
+     "name": "10만마력",
+     "usage_pct": 76.2
+    },
+    {
+     "name": "드럼어택",
+     "usage_pct": 61.4
+    }
+   ],
+   "recommended_items": [
+    {
+     "name": "구애머리띠",
+     "usage_pct": 45.6
+    },
+    {
+     "name": "돌격조끼",
+     "usage_pct": 27.4
+    },
+    {
+     "name": "생명의구슬",
+     "usage_pct": 13.8
+    }
+   ],
+   "ev_spread": null,
+   "mega": false,
+   "doubles": {
+    "hub_listed": true,
+    "hub_list_rank": 1,
+    "community_usage_pct": 12,
+    "community_rank": 1,
+    "community_pick_pct": 36,
+    "tournament_usage_pct": 60.5,
+    "ability": {
+     "name": "그래스메이커",
+     "usage_pct": 99.9
+    },
+    "recommended_moves": [
+     {
+      "name": "그래스슬라이더",
+      "usage_pct": 98.0
+     },
+     {
+      "name": "속이기",
+      "usage_pct": 97.4
+     },
+     {
+      "name": "우드해머",
+      "usage_pct": 89.6
+     },
+     {
+      "name": "10만마력",
+      "usage_pct": 70.1
+     }
+    ],
+    "recommended_items": [
+     {
+      "name": "돌격조끼",
+      "usage_pct": 79.8
+     },
+     {
+      "name": "기적의씨",
+      "usage_pct": 8.3
+     },
+     {
+      "name": "생명의구슬",
+      "usage_pct": 5.7
+     }
+    ]
+   },
+   "verification": {
+    "dex_id": "verified_external",
+    "en_ko": "verified_external",
+    "types": "verified_external",
+    "base_stats": "verified_external",
+    "defensive_profile": "derived_from_type_chart",
+    "role": "editorial",
+    "ability": "hub_snapshot",
+    "nature": "hub_snapshot",
+    "recommended_moves": "hub_snapshot",
+    "recommended_items": "hub_snapshot",
+    "ev_spread": "unverified",
+    "doubles": "hub_snapshot"
+   },
+   "null_fields": [
+    "ev_spread"
+   ]
+  },
+  {
+   "rank": 9,
+   "key": "dragonite",
+   "dex_id": 149,
+   "en": "Dragonite",
+   "ko": "망나뇽",
+   "types": [
+    "드래곤",
+    "비행"
+   ],
+   "base_stats": {
+    "hp": 91,
+    "attack": 134,
+    "defense": 95,
+    "sp_attack": 100,
+    "sp_defense": 100,
+    "speed": 80
+   },
+   "base_stat_total": 600,
+   "role": "우선권 어태커",
+   "role_status": "editorial",
+   "defensive_profile": {
+    "weak_4x": [
+     "얼음"
+    ],
+    "weak_2x": [
+     "바위",
+     "드래곤",
+     "페어리"
+    ],
+    "resist_0_5x": [
+     "불꽃",
+     "물",
+     "격투",
+     "벌레"
+    ],
+    "resist_0_25x": [
+     "풀"
+    ],
+    "immune": [
+     "땅"
+    ]
+   },
+   "ability": {
+    "name": "멀티스케일",
+    "usage_pct": 99.2
+   },
+   "nature": {
+    "name": "고집",
+    "usage_pct": 59.4
+   },
+   "recommended_moves": [
+    {
+     "name": "신속",
+     "usage_pct": 75.1
+    },
+    {
+     "name": "지진",
+     "usage_pct": 64.9
+    },
+    {
+     "name": "불꽃펀치",
+     "usage_pct": 34.0
+    },
+    {
+     "name": "화염방사",
+     "usage_pct": 26.9
+    }
+   ],
+   "recommended_items": [
+    {
+     "name": "약점보험",
+     "usage_pct": 45.2
+    },
+    {
+     "name": "망나뇽나이트",
+     "usage_pct": 27.1
+    },
+    {
+     "name": "구애머리띠",
+     "usage_pct": 13.0
+    }
+   ],
+   "ev_spread": null,
+   "mega": true,
+   "doubles": {
+    "hub_listed": false,
+    "hub_list_rank": null,
+    "community_usage_pct": 11.4,
+    "community_rank": null,
+    "community_pick_pct": null,
+    "tournament_usage_pct": 1.9,
+    "ability": null,
+    "recommended_moves": null,
+    "recommended_items": null
+   },
+   "verification": {
+    "dex_id": "verified_external",
+    "en_ko": "verified_external",
+    "types": "verified_external",
+    "base_stats": "verified_external",
+    "defensive_profile": "derived_from_type_chart",
+    "role": "editorial",
+    "ability": "hub_snapshot",
+    "nature": "hub_snapshot",
+    "recommended_moves": "hub_snapshot",
+    "recommended_items": "hub_snapshot",
+    "ev_spread": "unverified",
+    "doubles": "hub_snapshot_partial"
+   },
+   "null_fields": [
+    "ev_spread",
+    "doubles.ability",
+    "doubles.recommended_moves",
+    "doubles.recommended_items",
+    "doubles.community_rank",
+    "doubles.community_pick_pct",
+    "doubles.hub_list_rank"
+   ]
+  },
+  {
+   "rank": 10,
+   "key": "hippowdon",
+   "dex_id": 450,
+   "en": "Hippowdon",
+   "ko": "하마돈",
+   "types": [
+    "땅"
+   ],
+   "base_stats": {
+    "hp": 108,
+    "attack": 112,
+    "defense": 118,
+    "sp_attack": 68,
+    "sp_defense": 72,
+    "speed": 47
+   },
+   "base_stat_total": 525,
+   "role": "물리 탱커",
+   "role_status": "editorial",
+   "defensive_profile": {
+    "weak_4x": [],
+    "weak_2x": [
+     "물",
+     "풀",
+     "얼음"
+    ],
+    "resist_0_5x": [
+     "독",
+     "바위"
+    ],
+    "resist_0_25x": [],
+    "immune": [
+     "전기"
+    ]
+   },
+   "ability": {
+    "name": "모래날림",
+    "usage_pct": 99.8
+   },
+   "nature": {
+    "name": "장난꾸러기",
+    "usage_pct": 70.0
+   },
+   "recommended_moves": [
+    {
+     "name": "지진",
+     "usage_pct": 97.4
+    },
+    {
+     "name": "하품",
+     "usage_pct": 95.1
+    },
+    {
+     "name": "스텔스록",
+     "usage_pct": 82.8
+    },
+    {
+     "name": "게으름피우기",
+     "usage_pct": 50.6
+    }
+   ],
+   "recommended_items": [
+    {
+     "name": "자뭉열매",
+     "usage_pct": 57.2
+    },
+    {
+     "name": "먹다남은음식",
+     "usage_pct": 22.7
+    },
+    {
+     "name": "울퉁불퉁멧",
+     "usage_pct": 18.4
+    }
+   ],
+   "ev_spread": null,
+   "mega": false,
+   "doubles": {
+    "hub_listed": false,
+    "hub_list_rank": null,
+    "community_usage_pct": 8,
+    "community_rank": null,
+    "community_pick_pct": null,
+    "tournament_usage_pct": 1.7,
+    "ability": null,
+    "recommended_moves": null,
+    "recommended_items": null
+   },
+   "verification": {
+    "dex_id": "verified_external",
+    "en_ko": "verified_external",
+    "types": "verified_external",
+    "base_stats": "verified_external",
+    "defensive_profile": "derived_from_type_chart",
+    "role": "editorial",
+    "ability": "hub_snapshot",
+    "nature": "hub_snapshot",
+    "recommended_moves": "hub_snapshot",
+    "recommended_items": "hub_snapshot",
+    "ev_spread": "unverified",
+    "doubles": "hub_snapshot_partial"
+   },
+   "null_fields": [
+    "ev_spread",
+    "doubles.ability",
+    "doubles.recommended_moves",
+    "doubles.recommended_items",
+    "doubles.community_rank",
+    "doubles.community_pick_pct",
+    "doubles.hub_list_rank"
+   ]
+  }
+ ],
+ "summary": {
+  "count": 10,
+  "verified_external_fields": 50,
+  "hub_snapshot_entries": 10,
+  "editorial_fields": 10,
+  "null_or_partial_fields": 45
+ }
+}
