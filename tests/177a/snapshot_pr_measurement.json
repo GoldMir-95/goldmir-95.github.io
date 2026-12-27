@@ -1,0 +1,2626 @@
+{
+ "schema": "nexa.177a.measurement.v1",
+ "measured_at_kst": "2026-12-27 22:44 KST",
+ "repo": "GoldMir-95/goldmir-95.github.io",
+ "base_source": "d6fb7c82cd3a373ac4ffbe66b878d5d30999a662",
+ "open_total": 95,
+ "open_total_after_177a": 92,
+ "self_pr": 327,
+ "counts": {
+  "draft": 93,
+  "ready": 2,
+  "base_source": 74,
+  "base_integration": 21,
+  "clean": 55,
+  "dirty": 39,
+  "unstable": 1
+ },
+ "groups": {
+  "A": [
+   252,
+   253,
+   254,
+   255,
+   256,
+   257,
+   258,
+   259,
+   260,
+   261,
+   262,
+   263,
+   264,
+   265,
+   266,
+   267,
+   268,
+   269,
+   270,
+   271,
+   272,
+   273,
+   274,
+   275,
+   276,
+   277,
+   278,
+   279,
+   280,
+   281,
+   284,
+   286
+  ],
+  "B": [
+   69,
+   76,
+   77,
+   79,
+   85,
+   87,
+   89,
+   90,
+   99,
+   101,
+   103,
+   104,
+   106,
+   109,
+   111,
+   115,
+   117,
+   118,
+   121,
+   122,
+   127,
+   129
+  ],
+  "C": [
+   287,
+   288,
+   289,
+   290,
+   291,
+   292,
+   293,
+   294,
+   295,
+   296,
+   297,
+   298,
+   299,
+   300,
+   301,
+   302,
+   303,
+   304,
+   305,
+   306,
+   307,
+   308,
+   309,
+   310,
+   311,
+   312,
+   313,
+   314,
+   315,
+   316,
+   317,
+   318,
+   319,
+   320,
+   321,
+   322,
+   323,
+   324,
+   325,
+   326
+  ],
+  "D": [
+   283
+  ]
+ },
+ "prs": {
+  "69": {
+   "title": "[Pickle][039-E] 최근 도구 이어하기 · 가이드 정정 접수 · 정보에서 커뮤니티로 (#22)",
+   "draft": true,
+   "base": "integration/026-home-tools",
+   "mergeable": "CONFLICTING",
+   "merge_state": "DIRTY",
+   "head": "dfbd0ca94de2482e6349c42b49803b5bf6f77319",
+   "branch": "fix/039e-recent-tools-report-community",
+   "changed_files": 11,
+   "additions": 6825,
+   "deletions": 4,
+   "updated_at": "2026-12-20T09:31:01Z",
+   "group": "B"
+  },
+  "76": {
+   "title": "[Pickle][040-E] 캘린더·피드·MY 가독성·동선 개선 — 고정 날짜 헤더·임박/읽음 구분·이어보기·44px (#22)",
+   "draft": true,
+   "base": "integration/026-home-tools",
+   "mergeable": "CONFLICTING",
+   "merge_state": "DIRTY",
+   "head": "b22c3c2bb9eb93d647716f52d574bd56a6a131c1",
+   "branch": "fix/040-cal-feed-my-readability",
+   "changed_files": 5,
+   "additions": 1403,
+   "deletions": 80,
+   "updated_at": "2026-12-20T06:37:58Z",
+   "group": "B"
+  },
+  "77": {
+   "title": "[Pickle][041-E] MY '오늘 할 것' 요약 · 캘린더 24시간 임박 배지 통일 · 피드 읽음 즉시 연동 (#22)",
+   "draft": true,
+   "base": "integration/026-home-tools",
+   "mergeable": "CONFLICTING",
+   "merge_state": "DIRTY",
+   "head": "ff373412e43e21f2769511ca37595c54f788b222",
+   "branch": "fix/041-my-today-summary-sync",
+   "changed_files": 7,
+   "additions": 1446,
+   "deletions": 24,
+   "updated_at": "2026-12-20T07:31:12Z",
+   "group": "B"
+  },
+  "79": {
+   "title": "[Pickle][042-E] 후속 — 쿠폰 대조(NS4DU8AAGXBP 만료·원신 허브 동기화) + 캘린더/피드/MY/코드 정합성",
+   "draft": true,
+   "base": "integration/026-home-tools",
+   "mergeable": "CONFLICTING",
+   "merge_state": "DIRTY",
+   "head": "1ac0d4df566153034891d394ec97f8f99ff34c42",
+   "branch": "fix/042e-coupon-cal-feed-my-sync",
+   "changed_files": 18,
+   "additions": 449,
+   "deletions": 95,
+   "updated_at": "2026-12-20T10:28:32Z",
+   "group": "B"
+  },
+  "85": {
+   "title": "[Pickle][043-E] 후속 — 원신 i18n/허브 7.3 버전 일치·전 게임 메타 대조·/my/#tab-tasks 착지 (047 기준)",
+   "draft": true,
+   "base": "integration/026-home-tools",
+   "mergeable": "CONFLICTING",
+   "merge_state": "DIRTY",
+   "head": "31dc1db4cceca5db6a498eda5a74ebf1a2d06bc1",
+   "branch": "fix/043e-i18n-version-tab-tasks-sync",
+   "changed_files": 21,
+   "additions": 496,
+   "deletions": 111,
+   "updated_at": "2026-12-20T10:30:47Z",
+   "group": "B"
+  },
+  "87": {
+   "title": "[048-E] 허브 쿠폰 SSOT 단일화 · calendar/MY 일정 단일화(코드 만료일 파생)",
+   "draft": true,
+   "base": "integration/026-home-tools",
+   "mergeable": "CONFLICTING",
+   "merge_state": "DIRTY",
+   "head": "ef6e61d29b76920e91eb95c5a30eae697db6534a",
+   "branch": "fix/048e-ssot-coupons-events",
+   "changed_files": 21,
+   "additions": 1614,
+   "deletions": 309,
+   "updated_at": "2026-12-20T07:33:54Z",
+   "group": "B"
+  },
+  "89": {
+   "title": "[053-E] calendar·feed·MY 화면 UI 대폭 개선 — 오늘 할 것 히어로·이어보기·sticky 날짜 헤더·피드 메타 그리드",
+   "draft": true,
+   "base": "integration/026-home-tools",
+   "mergeable": "CONFLICTING",
+   "merge_state": "DIRTY",
+   "head": "800a309f8a5289811f9c8a14895c0dcd8183fcd4",
+   "branch": "feat/053e-ui-polish-cal-feed-my",
+   "changed_files": 4,
+   "additions": 1068,
+   "deletions": 57,
+   "updated_at": "2026-12-20T08:24:04Z",
+   "group": "B"
+  },
+  "90": {
+   "title": "[054-E] 홈 개인화 카드·검색 결과 카드형·추천 칩·허브 SEO 메타 점검 (#22)",
+   "draft": true,
+   "base": "integration/026-home-tools",
+   "mergeable": "CONFLICTING",
+   "merge_state": "DIRTY",
+   "head": "a2a77b51ae7eb56fe2dab98135ad41bdd2aed4b1",
+   "branch": "feat/054e-home-search-seo",
+   "changed_files": 10,
+   "additions": 354,
+   "deletions": 50,
+   "updated_at": "2026-12-20T10:23:47Z",
+   "group": "B"
+  },
+  "99": {
+   "title": "[061] ARC Raiders '같이 할 사람 찾기' 파일럿 카드",
+   "draft": true,
+   "base": "integration/026-home-tools",
+   "mergeable": "CONFLICTING",
+   "merge_state": "DIRTY",
+   "head": "9cb50bdb376a181a357e63aa62e52c7c940882a9",
+   "branch": "feat/arc-party-finder-pilot",
+   "changed_files": 13,
+   "additions": 511,
+   "deletions": 0,
+   "updated_at": "2026-12-21T02:23:41Z",
+   "group": "B"
+  },
+  "101": {
+   "title": "[062] LoL·TFT '같이 할 사람 찾기' 공통 카드 확장",
+   "draft": true,
+   "base": "integration/026-home-tools",
+   "mergeable": "MERGEABLE",
+   "merge_state": "CLEAN",
+   "head": "a0b54b475e571d695a9c10634fcf26281c52d1cd",
+   "branch": "feat/party-finder-lol-tft",
+   "changed_files": 17,
+   "additions": 752,
+   "deletions": 1,
+   "updated_at": "2026-12-21T03:24:02Z",
+   "group": "B"
+  },
+  "103": {
+   "title": "[063-E] calendar·feed·MY 즐겨찾기 게임 오늘 마감 쿠폰 카드",
+   "draft": true,
+   "base": "integration/026-home-tools",
+   "mergeable": "CONFLICTING",
+   "merge_state": "DIRTY",
+   "head": "2d0eae7e7be8104ae8aa929df58e55d6435411e7",
+   "branch": "feat/063e-fav-today-coupon-card",
+   "changed_files": 22,
+   "additions": 1448,
+   "deletions": 4,
+   "updated_at": "2026-12-21T05:38:11Z",
+   "group": "B"
+  },
+  "104": {
+   "title": "[064-E] MY 즐겨찾기 게임별 오늘 할 일 체크리스트 (쿠폰·일정·피드, 체크 시 오늘 숨김)",
+   "draft": true,
+   "base": "integration/026-home-tools",
+   "mergeable": "CONFLICTING",
+   "merge_state": "DIRTY",
+   "head": "bfd29d1167ea3ee5ebc4470c34c4f1cb06cc3c97",
+   "branch": "feat/064e-my-fav-today-todo",
+   "changed_files": 26,
+   "additions": 1675,
+   "deletions": 221,
+   "updated_at": "2026-12-21T06:35:50Z",
+   "group": "B"
+  },
+  "106": {
+   "title": "[065-E] calendar 즐겨찾기 게임 패치·점검 임박 카드 (#22)",
+   "draft": true,
+   "base": "integration/026-home-tools",
+   "mergeable": "CONFLICTING",
+   "merge_state": "DIRTY",
+   "head": "56bf7ece4e4d4dee817c6ce37cc38b194a5b2952",
+   "branch": "feat/065e-cal-fav-patch-maint-card",
+   "changed_files": 3,
+   "additions": 740,
+   "deletions": 10,
+   "updated_at": "2026-12-21T07:25:12Z",
+   "group": "B"
+  },
+  "109": {
+   "title": "[066-E] feed 전체/내 게임 즐겨찾기 필터 토글 (#22)",
+   "draft": true,
+   "base": "integration/026-home-tools",
+   "mergeable": "CONFLICTING",
+   "merge_state": "DIRTY",
+   "head": "b1efdc4e07c0cce8fe6ed7c828aa7ca2d0a8c379",
+   "branch": "feat/066e-feed-fav-scope-toggle",
+   "changed_files": 9,
+   "additions": 486,
+   "deletions": 16,
+   "updated_at": "2026-12-21T07:31:56Z",
+   "group": "B"
+  },
+  "111": {
+   "title": "[067-E] MY 최근 본 게임·최근 검색 큰 카드 — 바로 이동·개별 삭제 (#22)",
+   "draft": true,
+   "base": "integration/026-home-tools",
+   "mergeable": "CONFLICTING",
+   "merge_state": "DIRTY",
+   "head": "aa700cfe0091491eb3f4bd4da4c0cd6e548b5eae",
+   "branch": "feat/067e-my-recent-games-search-card",
+   "changed_files": 11,
+   "additions": 595,
+   "deletions": 16,
+   "updated_at": "2026-12-21T07:47:59Z",
+   "group": "B"
+  },
+  "115": {
+   "title": "[069-E] 홈 개인화·검색·빠른 이동 한 손 조작 대개선 (#22)",
+   "draft": true,
+   "base": "integration/026-home-tools",
+   "mergeable": "CONFLICTING",
+   "merge_state": "DIRTY",
+   "head": "8a1f01a91e1bce90b4ccce404b9045f17da2c015",
+   "branch": "fix/069e-home-search-onehand-flow",
+   "changed_files": 24,
+   "additions": 2176,
+   "deletions": 27,
+   "updated_at": "2026-12-21T10:32:11Z",
+   "group": "B"
+  },
+  "117": {
+   "title": "[070-E] 전 화면 공통 하단 이동 바·내 게임 바·오늘 핵심 통일 (#22)",
+   "draft": true,
+   "base": "integration/026-home-tools",
+   "mergeable": "CONFLICTING",
+   "merge_state": "DIRTY",
+   "head": "3049c4345b255deeb017ecb47432528619838682",
+   "branch": "fix/070e-global-oneflow-bar",
+   "changed_files": 28,
+   "additions": 1446,
+   "deletions": 87,
+   "updated_at": "2026-12-21T11:24:18Z",
+   "group": "B"
+  },
+  "118": {
+   "title": "[071-E] 홈·calendar·feed·MY 모바일 한 손 조작 대개선 — 첫 화면 핵심·하단 바 통일 (#22)",
+   "draft": true,
+   "base": "integration/026-home-tools",
+   "mergeable": "CONFLICTING",
+   "merge_state": "DIRTY",
+   "head": "90131ac6bdd6c55b7d3e7df245f0f2a6867f2a21",
+   "branch": "fix/071e-mobile-onehand-polish",
+   "changed_files": 66,
+   "additions": 4817,
+   "deletions": 151,
+   "updated_at": "2026-12-21T13:37:05Z",
+   "group": "B"
+  },
+  "121": {
+   "title": "[072-E] 홈·calendar·feed·MY 첫 화면 4요소 스크롤 0 대개선 — 도구 화면 압축·첫 카드 노출·#119 정렬 보존 (#22)",
+   "draft": true,
+   "base": "integration/026-home-tools",
+   "mergeable": "CONFLICTING",
+   "merge_state": "DIRTY",
+   "head": "10ce117d9e34bc5b31dd656b83a7bd5618e68955",
+   "branch": "fix/072e-above-fold-hero-polish",
+   "changed_files": 86,
+   "additions": 5757,
+   "deletions": 163,
+   "updated_at": "2026-12-21T14:41:28Z",
+   "group": "B"
+  },
+  "122": {
+   "title": "[073-E] 전 화면 하단 이동 바·오늘 핵심 순서 통일 — codes·게임 허브 첫 화면 압축·하단 바 52px·is-active (#22)",
+   "draft": true,
+   "base": "integration/026-home-tools",
+   "mergeable": "CONFLICTING",
+   "merge_state": "DIRTY",
+   "head": "2d6da2893af65db0a17f6804243cd0038ddb97be",
+   "branch": "fix/073e-global-dock-today-order",
+   "changed_files": 115,
+   "additions": 7141,
+   "deletions": 190,
+   "updated_at": "2026-12-22T04:51:09Z",
+   "group": "B"
+  },
+  "127": {
+   "title": "075 경쟁 브랜드 전면 표기 정리 — 종합 점수·추천순·메타 집계",
+   "draft": false,
+   "base": "integration/026-home-tools",
+   "mergeable": "CONFLICTING",
+   "merge_state": "DIRTY",
+   "head": "4174345cbb2bfc8d22ed6e23a05451e3530881f0",
+   "branch": "muse/075-cycle",
+   "changed_files": 22,
+   "additions": 144,
+   "deletions": 113,
+   "updated_at": "2026-12-22T04:28:37Z",
+   "group": "B"
+  },
+  "129": {
+   "title": "[Gemini][Sprint 1 PR 1] SSOT 스키마·데이터 6종·공용 집계기(nexa-metrics)·CI 검증 게이트(validate_ssot)",
+   "draft": false,
+   "base": "source",
+   "mergeable": "MERGEABLE",
+   "merge_state": "UNSTABLE",
+   "head": "7c7ecc0ed4789252683f75801c95937b97d80762",
+   "branch": "feat/sprint1-ssot-schema",
+   "changed_files": 16,
+   "additions": 5522,
+   "deletions": 0,
+   "updated_at": "2026-12-22T14:31:50Z",
+   "group": "B"
+  },
+  "252": {
+   "title": "feat(automation): [135-A] 0건 검색어 큐레이션 정교화 및 쿠폰·패치 배너 자동화",
+   "draft": true,
+   "base": "source",
+   "mergeable": "CONFLICTING",
+   "merge_state": "DIRTY",
+   "head": "64d71c68d643462015e4098a6c894f5d3d516c56",
+   "branch": "feat/135a-curation-and-banner-automation",
+   "changed_files": 9,
+   "additions": 5628,
+   "deletions": 0,
+   "updated_at": "2026-12-26T06:47:14Z",
+   "group": "A"
+  },
+  "253": {
+   "title": "feat(audit): [134-A] 3대 주력 허브 스키마·출처 표준화 및 외부 링크 전수 감사",
+   "draft": true,
+   "base": "source",
+   "mergeable": "CONFLICTING",
+   "merge_state": "DIRTY",
+   "head": "170ad61b50ac7107281ce8b14755ce9c1c22054c",
+   "branch": "feat/134a-core-hubs-schema-and-link-audit",
+   "changed_files": 5,
+   "additions": 9421,
+   "deletions": 0,
+   "updated_at": "2026-12-26T07:16:19Z",
+   "group": "A"
+  },
+  "254": {
+   "title": "fix(ux): [140-B] 실측 결함 소탕 — CLS 예약·AA 토큰·첫 화면 3초·홈 배너 배선",
+   "draft": true,
+   "base": "source",
+   "mergeable": "CONFLICTING",
+   "merge_state": "DIRTY",
+   "head": "b7baba9c7269a2d91a02464420a4def9d0b02948",
+   "branch": "feat/140b-freeze-defects",
+   "changed_files": 9,
+   "additions": 336,
+   "deletions": 18,
+   "updated_at": "2026-12-26T07:16:11Z",
+   "group": "A"
+  },
+  "255": {
+   "title": "feat(proto): [141~144-B] 게이트 뒤 Next 껍데기·og/제보 draft·한줄팁·LFG/루틴 델타 (운영 미노출)",
+   "draft": true,
+   "base": "source",
+   "mergeable": "MERGEABLE",
+   "merge_state": "CLEAN",
+   "head": "ed64738b7e7d4ed139999cbd9f96ea0f983d3910",
+   "branch": "feat/141-144b-gated-prototypes",
+   "changed_files": 14,
+   "additions": 625,
+   "deletions": 0,
+   "updated_at": "2026-12-26T07:24:05Z",
+   "group": "A"
+  },
+  "256": {
+   "title": "feat(v1-freeze): [140-A] 3대 허브 스키마 통일·LoL 최신화·배너 빌드 연동·Next.js 이관 게이트",
+   "draft": true,
+   "base": "source",
+   "mergeable": "CONFLICTING",
+   "merge_state": "DIRTY",
+   "head": "b4259dc7305e93d3f6deba4b860e141f6d35705e",
+   "branch": "feat/140a-schema-sync-banner-build-and-gate",
+   "changed_files": 41,
+   "additions": 17095,
+   "deletions": 103,
+   "updated_at": "2026-12-26T07:27:39Z",
+   "group": "A"
+  },
+  "257": {
+   "title": "[141-C] 정적 v1 Freeze 5대 패키지 — 8매트릭스 게이트·162페이지 크롤링·6대 여정·보안/PII·판정 리포트",
+   "draft": true,
+   "base": "source",
+   "mergeable": "MERGEABLE",
+   "merge_state": "CLEAN",
+   "head": "fbabd9c8298e10aa271914887442e48b9d33d1bd",
+   "branch": "feat/141c-static-v1-freeze-gate",
+   "changed_files": 5,
+   "additions": 724,
+   "deletions": 0,
+   "updated_at": "2026-12-26T07:27:40Z",
+   "group": "A"
+  },
+  "258": {
+   "title": "[142~146-C] 플랫폼 v2 · UGC · LFG · 인게임 오버레이 풀 검증 스위트 및 기준선 보고서",
+   "draft": true,
+   "base": "source",
+   "mergeable": "MERGEABLE",
+   "merge_state": "CLEAN",
+   "head": "2ba0a6be1360ed9eebb479c79c1ad31de8dabd66",
+   "branch": "feat/142-146c-v2-e2e-security-overlay-suite",
+   "changed_files": 10,
+   "additions": 770,
+   "deletions": 0,
+   "updated_at": "2026-12-26T07:50:16Z",
+   "group": "A"
+  },
+  "259": {
+   "title": "feat(proto): [145-B·146-B] 파티/프로필·오버레이 게이트 프로토타입",
+   "draft": true,
+   "base": "source",
+   "mergeable": "CONFLICTING",
+   "merge_state": "DIRTY",
+   "head": "646b65f403adabf3e0505fa95d0d16efc0bc27aa",
+   "branch": "feat/145-146b-gated-prototypes",
+   "changed_files": 11,
+   "additions": 1108,
+   "deletions": 0,
+   "updated_at": "2026-12-26T07:31:52Z",
+   "group": "A"
+  },
+  "260": {
+   "title": "feat(seo): [142-A] 색인 누락 점검 자동화·0건 큐레이션 런북·에버그린 FAQ 초안 5편",
+   "draft": true,
+   "base": "source",
+   "mergeable": "MERGEABLE",
+   "merge_state": "CLEAN",
+   "head": "1aec9c9cd6431499a7334ab3870006a292ce1505",
+   "branch": "feat/142a-seo-indexing-and-curation-ops",
+   "changed_files": 5,
+   "additions": 5505,
+   "deletions": 0,
+   "updated_at": "2026-12-26T07:42:02Z",
+   "group": "A"
+  },
+  "261": {
+   "title": "feat(migration): [141-A] Next.js·Supabase·Google Sheets 실서비스 이관 1단계 팩",
+   "draft": true,
+   "base": "source",
+   "mergeable": "CONFLICTING",
+   "merge_state": "DIRTY",
+   "head": "505c2d4560587bf2874a2d21df3898baf7e57e90",
+   "branch": "feat/141a-nextjs-migration-pack",
+   "changed_files": 22,
+   "additions": 3193,
+   "deletions": 0,
+   "updated_at": "2026-12-26T07:42:10Z",
+   "group": "A"
+  },
+  "262": {
+   "title": "feat(ugc): [143-A] 14일 KPI 게이트 판정기·한줄 팁/추천 스키마·방어 모듈",
+   "draft": true,
+   "base": "source",
+   "mergeable": "MERGEABLE",
+   "merge_state": "CLEAN",
+   "head": "ffae22dc95c65b07dfebde79e191f3a607b9cda5",
+   "branch": "feat/143a-kpi-evaluator-and-ugc-schema",
+   "changed_files": 5,
+   "additions": 2428,
+   "deletions": 0,
+   "updated_at": "2026-12-26T07:45:49Z",
+   "group": "A"
+  },
+  "263": {
+   "title": "test(freeze): [140-C] 정적 v1 최종 Freeze CLS·AA·3초 컷·홈 배너 E2E",
+   "draft": true,
+   "base": "source",
+   "mergeable": "MERGEABLE",
+   "merge_state": "CLEAN",
+   "head": "5031a687a133280104e8050eeed013ffd3c76cf9",
+   "branch": "test/140c-static-freeze-gate",
+   "changed_files": 2,
+   "additions": 1140,
+   "deletions": 0,
+   "updated_at": "2026-12-26T07:52:17Z",
+   "group": "A"
+  },
+  "264": {
+   "title": "feat(overlay): [146-A] 경량 오버레이 API(<50KB·ETag 304) 및 패치 델타 피드 스펙",
+   "draft": true,
+   "base": "source",
+   "mergeable": "CONFLICTING",
+   "merge_state": "DIRTY",
+   "head": "768c15235c1bbca80d38477555a3d98f54040803",
+   "branch": "feat/146a-overlay-light-api",
+   "changed_files": 9,
+   "additions": 1515,
+   "deletions": 0,
+   "updated_at": "2026-12-26T07:55:39Z",
+   "group": "A"
+  },
+  "265": {
+   "title": "feat(lfg): [144-A] 목적 기반 파티(Duo/LFG)·프로필 스키마·API 및 안전장치",
+   "draft": true,
+   "base": "source",
+   "mergeable": "MERGEABLE",
+   "merge_state": "CLEAN",
+   "head": "8bdc3174f615e51dd91ab27a2a47c24801446216",
+   "branch": "feat/144a-lfg-and-profile-schema",
+   "changed_files": 9,
+   "additions": 3590,
+   "deletions": 0,
+   "updated_at": "2026-12-26T08:02:27Z",
+   "group": "A"
+  },
+  "266": {
+   "title": "feat: [141~146-B] 세부계획 명세 경로 최적화 통합 (PR #255·#259 대체)",
+   "draft": true,
+   "base": "source",
+   "mergeable": "CONFLICTING",
+   "merge_state": "DIRTY",
+   "head": "bfc36bffb574e032a368ac004583b58259f3bbde",
+   "branch": "feat/141-146b-detailed-plan",
+   "changed_files": 73,
+   "additions": 5063,
+   "deletions": 3,
+   "updated_at": "2026-12-26T08:22:35Z",
+   "group": "A"
+  },
+  "267": {
+   "title": "[147~150-C] Freeze 재검증 · 도구 15종/서브허브 E2E · Next.js 프로덕션 E2E · 런칭 최종 게이트",
+   "draft": true,
+   "base": "source",
+   "mergeable": "MERGEABLE",
+   "merge_state": "CLEAN",
+   "head": "3fe8adce20448494e6f70d30af31992ab1f56ce5",
+   "branch": "feat/147-150c-freeze-tools-nextjs-launch",
+   "changed_files": 7,
+   "additions": 421,
+   "deletions": 0,
+   "updated_at": "2026-12-26T08:37:35Z",
+   "group": "A"
+  },
+  "268": {
+   "title": "fix(freeze): [140-D] 140-C 차단 3건(B-1·B-2·B-3) 수리 — 정적 v1 최종 GO",
+   "draft": true,
+   "base": "source",
+   "mergeable": "CONFLICTING",
+   "merge_state": "DIRTY",
+   "head": "a43313b0a66c77df555c9b1b5c219389c49b3638",
+   "branch": "fix/140d-freeze-blockers-go",
+   "changed_files": 53,
+   "additions": 18785,
+   "deletions": 135,
+   "updated_at": "2026-12-26T08:41:26Z",
+   "group": "A"
+  },
+  "269": {
+   "title": "feat(launch): [150-A] 실서비스 런칭 최종 런북·시트 템플릿·Feature Flag 격리",
+   "draft": true,
+   "base": "source",
+   "mergeable": "MERGEABLE",
+   "merge_state": "CLEAN",
+   "head": "9eae3d17c22e5c0f7001adffdfd470f0eaca5ada",
+   "branch": "feat/150a-launch-runbook-and-flags",
+   "changed_files": 4,
+   "additions": 2200,
+   "deletions": 0,
+   "updated_at": "2026-12-26T08:44:43Z",
+   "group": "A"
+  },
+  "270": {
+   "title": "feat(data): [148-A] 멀티게임 계산기·포켓몬·아크 무결성 검증 및 dist 전환/병합 계획",
+   "draft": true,
+   "base": "source",
+   "mergeable": "CONFLICTING",
+   "merge_state": "DIRTY",
+   "head": "41eb58c1bfe1fccebad53b16bc55570959bd71cf",
+   "branch": "feat/148a-multigame-data-and-dist-prep",
+   "changed_files": 11,
+   "additions": 1064,
+   "deletions": 16,
+   "updated_at": "2026-12-26T08:49:56Z",
+   "group": "A"
+  },
+  "271": {
+   "title": "feat(nextjs): [149-A] 단일 nextjs-app 백엔드 코어·API·SEO 라우트·001 SQL",
+   "draft": true,
+   "base": "source",
+   "mergeable": "CONFLICTING",
+   "merge_state": "DIRTY",
+   "head": "6d889e38649d877ace22ec785710bc93b13da5dc",
+   "branch": "feat/149a-nextjs-app-backend-core",
+   "changed_files": 19,
+   "additions": 5680,
+   "deletions": 2,
+   "updated_at": "2026-12-26T08:53:22Z",
+   "group": "A"
+  },
+  "272": {
+   "title": "[151~152-C] Auth·프로필·UGC 보안 E2E 및 실시간 LFG 동시성·인게임 오버레이 v1 최종 벤치마크",
+   "draft": true,
+   "base": "source",
+   "mergeable": "MERGEABLE",
+   "merge_state": "CLEAN",
+   "head": "7a744eaf05d806ec5e3e38bf71ad00e522e2e932",
+   "branch": "feat/151-152c-auth-lfg-overlay-benchmark",
+   "changed_files": 4,
+   "additions": 378,
+   "deletions": 0,
+   "updated_at": "2026-12-26T09:14:21Z",
+   "group": "A"
+  },
+  "273": {
+   "title": "feat(v3): [152-A] LFG Realtime·매너 점수·pg_cron·Tauri v2 오버레이 패키징",
+   "draft": true,
+   "base": "source",
+   "mergeable": "CONFLICTING",
+   "merge_state": "DIRTY",
+   "head": "ecb8dab247c1932fb7745a5c177a7f3c09ce3064",
+   "branch": "feat/152a-lfg-realtime-and-tauri-overlay",
+   "changed_files": 13,
+   "additions": 2993,
+   "deletions": 0,
+   "updated_at": "2026-12-26T09:28:42Z",
+   "group": "A"
+  },
+  "274": {
+   "title": "feat(meta): [149-A] 패치 변동 델타 엔진·LoL 빌드·실버 로드맵·아크 비교 v2",
+   "draft": true,
+   "base": "source",
+   "mergeable": "MERGEABLE",
+   "merge_state": "CLEAN",
+   "head": "6e1560744e002777d8b482612634b322a25b0cfb",
+   "branch": "feat/149a-meta-deltas-and-reference-data",
+   "changed_files": 10,
+   "additions": 11452,
+   "deletions": 0,
+   "updated_at": "2026-12-26T09:35:13Z",
+   "group": "A"
+  },
+  "275": {
+   "title": "feat(auth): [150-A/151-A] 운영 분석 SQL·SEO 점검기·Auth JWT·크로스 프로필·Flag CLI",
+   "draft": true,
+   "base": "source",
+   "mergeable": "CONFLICTING",
+   "merge_state": "DIRTY",
+   "head": "ded66edcace41751cb41aff30c2ef7c76b29170f",
+   "branch": "feat/150a-151a-ops-sql-auth-profile",
+   "changed_files": 9,
+   "additions": 5297,
+   "deletions": 2,
+   "updated_at": "2026-12-26T09:36:40Z",
+   "group": "A"
+  },
+  "276": {
+   "title": "feat(core): [147-A/148-A] ANANTA EXTRA_APPS 편입·PR 통합 계획·API 라우트 보강",
+   "draft": true,
+   "base": "source",
+   "mergeable": "CONFLICTING",
+   "merge_state": "DIRTY",
+   "head": "4e77930c3b815524952cfdb524f252376e31397d",
+   "branch": "feat/147a-148a-ananta-and-api6",
+   "changed_files": 12,
+   "additions": 2693,
+   "deletions": 1,
+   "updated_at": "2026-12-26T09:43:22Z",
+   "group": "A"
+  },
+  "277": {
+   "title": "[154-A] PR #274 빌드 복사 파이프라인 · LoL 기준선 스냅샷 · 오버레이 50KB 유지",
+   "draft": true,
+   "base": "source",
+   "mergeable": "CONFLICTING",
+   "merge_state": "DIRTY",
+   "head": "6d5dcf6e5721667b8f51559e95a325fb85c39092",
+   "branch": "feat/154a-meta-data-build-copy-and-overlay-cap",
+   "changed_files": 8,
+   "additions": 1549,
+   "deletions": 0,
+   "updated_at": "2026-12-26T11:09:54Z",
+   "group": "A"
+  },
+  "278": {
+   "title": "[153~155-C] 풀스택 Next E2E · 4대 허브 8매트릭스 · 최종 릴리스 벤치마크 및 GO/HOLD 판정",
+   "draft": true,
+   "base": "source",
+   "mergeable": "MERGEABLE",
+   "merge_state": "CLEAN",
+   "head": "4188bad644ee3c60705a7a13ab30c7f302f372f6",
+   "branch": "feat/153-155c-fullstack-killer-ux-final-gate",
+   "changed_files": 6,
+   "additions": 1018,
+   "deletions": 0,
+   "updated_at": "2026-12-26T11:09:02Z",
+   "group": "A"
+  },
+  "279": {
+   "title": "feat(release): [155-A] 최종 통합 릴리스 원클릭 게이트·10분 런칭 체크리스트",
+   "draft": true,
+   "base": "source",
+   "mergeable": "MERGEABLE",
+   "merge_state": "CLEAN",
+   "head": "a8c78551f05e7a82736ff5e770bde5ec7aa9d9b1",
+   "branch": "feat/155a-full-release-gate-and-launch-checklist",
+   "changed_files": 3,
+   "additions": 1633,
+   "deletions": 0,
+   "updated_at": "2026-12-26T11:11:11Z",
+   "group": "A"
+  },
+  "280": {
+   "title": "feat(153a): [153-A] 통합 회귀 3종 수리 · ANANTA i18n · Auth/매너/웹훅 API · 최종 병합 런북",
+   "draft": true,
+   "base": "source",
+   "mergeable": "CONFLICTING",
+   "merge_state": "DIRTY",
+   "head": "b4bc16a29cc520d9a7bb4790a78f5822f9261950",
+   "branch": "feat/153a-regressions-ananta-auth-webhooks",
+   "changed_files": 42,
+   "additions": 11494,
+   "deletions": 15,
+   "updated_at": "2026-12-26T11:23:25Z",
+   "group": "A"
+  },
+  "281": {
+   "title": "[156-C] 최종 UNCONDITIONAL GO 판정 게이트 (피클 #277·#279·#280 반영 7게이트 실측)",
+   "draft": true,
+   "base": "source",
+   "mergeable": "MERGEABLE",
+   "merge_state": "CLEAN",
+   "head": "11d23b22b54cd6956240785c377e7893ee5c8034",
+   "branch": "feat/156c-unconditional-go-gate",
+   "changed_files": 2,
+   "additions": 255,
+   "deletions": 0,
+   "updated_at": "2026-12-26T11:45:08Z",
+   "group": "A"
+  },
+  "283": {
+   "title": "feat(156a): [156-A] 통합 회귀 3건 환경 호환 · 150-A 런북 K1:M1 정정 · 최종 병합 런북 v2",
+   "draft": true,
+   "base": "source",
+   "mergeable": "MERGEABLE",
+   "merge_state": "CLEAN",
+   "head": "a677f4a7b72c357bd51b54fd7a59978e18c53061",
+   "branch": "feat/156a-final-regressions-and-runbook-v2",
+   "changed_files": 12,
+   "additions": 1263,
+   "deletions": 275,
+   "updated_at": "2026-12-26T12:13:45Z",
+   "group": "D"
+  },
+  "284": {
+   "title": "fix(site): 사이트 전수 감사 결함 수리 — onerror 크래시 가드 3건 · /tft/ & /my/ CLS 개선",
+   "draft": true,
+   "base": "source",
+   "mergeable": "CONFLICTING",
+   "merge_state": "DIRTY",
+   "head": "2b1febf99d86cd9ee07f1a323b2ffd0cd78b031d",
+   "branch": "fix/site-audit-cls-onerror-hardening",
+   "changed_files": 5,
+   "additions": 16,
+   "deletions": 4,
+   "updated_at": "2026-12-26T12:05:04Z",
+   "group": "A"
+  },
+  "286": {
+   "title": "perf(site): 8개 허브 그리드 minmax(0,1fr) 38건 · PatchBanner CLS 제거 · 오프스크린 렌더링 최적화",
+   "draft": true,
+   "base": "source",
+   "mergeable": "CONFLICTING",
+   "merge_state": "DIRTY",
+   "head": "c51a493527802d8094b9e173b26dcd532090f8f7",
+   "branch": "fix/site-grid-minmax-and-cls-perf",
+   "changed_files": 10,
+   "additions": 41,
+   "deletions": 39,
+   "updated_at": "2026-12-26T12:20:09Z",
+   "group": "A"
+  },
+  "287": {
+   "title": "perf(tools,cal,feed): 독립 도구 15종 CLS 해소(0.13→0.02) · /calendar/ & /feed/ 높이 예약 최적화",
+   "draft": true,
+   "base": "source",
+   "mergeable": "CONFLICTING",
+   "merge_state": "DIRTY",
+   "head": "07fb5a41f3cd5ea1ff5de74a99cf9a195ffb2a69",
+   "branch": "perf/feed-calendar-tools-cls-hardening",
+   "changed_files": 3,
+   "additions": 18,
+   "deletions": 0,
+   "updated_at": "2026-12-26T12:37:52Z",
+   "group": "C"
+  },
+  "288": {
+   "title": "feat(dx): 다음 작업자용 원클릭 검증기(preflight.py) · 정적 품질 가드 · 실수 방지 가이드",
+   "draft": true,
+   "base": "source",
+   "mergeable": "MERGEABLE",
+   "merge_state": "CLEAN",
+   "head": "569748345fd1730316aba3c5e4ef7443490dd3e1",
+   "branch": "feat/dx-preflight-and-quality-guard",
+   "changed_files": 3,
+   "additions": 297,
+   "deletions": 0,
+   "updated_at": "2026-12-26T12:50:39Z",
+   "group": "C"
+  },
+  "289": {
+   "title": "[157-C] PR #282 반영 최신 source(9566438) 54회 실측 · 7게이트 감사 · 구형 PR 정리표",
+   "draft": true,
+   "base": "source",
+   "mergeable": "MERGEABLE",
+   "merge_state": "CLEAN",
+   "head": "fbb5d2f3b5a9286ac502436bfd6c2ea5bc65e0b9",
+   "branch": "feat/157c-pr282-unconditional-go",
+   "changed_files": 2,
+   "additions": 211,
+   "deletions": 0,
+   "updated_at": "2026-12-26T15:13:00Z",
+   "group": "C"
+  },
+  "290": {
+   "title": "[158~159-C] 최종 UNCONDITIONAL GO 풀 스위트 게이트 & 실서비스 런칭 직전 벤치마크",
+   "draft": true,
+   "base": "source",
+   "mergeable": "MERGEABLE",
+   "merge_state": "CLEAN",
+   "head": "9449dd1317199b1aba67a09faaa713eea6be5aa8",
+   "branch": "feat/158-159c-final-go-and-prelaunch-benchmark",
+   "changed_files": 4,
+   "additions": 291,
+   "deletions": 0,
+   "updated_at": "2026-12-27T04:33:02Z",
+   "group": "C"
+  },
+  "291": {
+   "title": "[158-A] 번들·델타 재생성 · 최신 source 7게이트 7/7 PASS · LoL 솔로 무결성 테스트 · 구형 PR 정리표",
+   "draft": true,
+   "base": "source",
+   "mergeable": "MERGEABLE",
+   "merge_state": "CLEAN",
+   "head": "5a8a343cdd58c78adab07d42839907fbfd09c124",
+   "branch": "feat/158a-bundle-gate-lol-solo-cleanup",
+   "changed_files": 13,
+   "additions": 1032,
+   "deletions": 273,
+   "updated_at": "2026-12-27T04:43:30Z",
+   "group": "C"
+  },
+  "292": {
+   "title": "[159-A] 런칭 10분 시드·검증기 및 LoL·TFT 자동 메타 워크플로 초안",
+   "draft": true,
+   "base": "source",
+   "mergeable": "MERGEABLE",
+   "merge_state": "CLEAN",
+   "head": "ed75c8086ac5754ee11508d7166837dc73a6a495",
+   "branch": "feat/159a-launch-seed-and-auto-sync-workflow",
+   "changed_files": 9,
+   "additions": 2667,
+   "deletions": 0,
+   "updated_at": "2026-12-27T04:45:38Z",
+   "group": "C"
+  },
+  "293": {
+   "title": "[160~162-C] UNCONDITIONAL GO 게이트 · Day 1 라이브/GA4 게이트 · LoL 듀오 8매트릭스 E2E",
+   "draft": true,
+   "base": "source",
+   "mergeable": "MERGEABLE",
+   "merge_state": "CLEAN",
+   "head": "cd0a7cc6633eef95ed7eaf617d8af1c34f7ba4dc",
+   "branch": "feat/160-162c-go-day1-and-lol-duo-e2e",
+   "changed_files": 6,
+   "additions": 510,
+   "deletions": 0,
+   "updated_at": "2026-12-27T07:26:11Z",
+   "group": "C"
+  },
+  "294": {
+   "title": "[160-A] 자동 메타 094-B 근본 수리 · tests/149a_meta 호환성 · 1일차 운영 킷 · 최종 병합 런북",
+   "draft": true,
+   "base": "source",
+   "mergeable": "MERGEABLE",
+   "merge_state": "CLEAN",
+   "head": "dd02ba7301f5b546c1672bbd11e713be012372c0",
+   "branch": "feat/160a-tft-sync-094b-day1-ops-kit",
+   "changed_files": 12,
+   "additions": 3190,
+   "deletions": 98,
+   "updated_at": "2026-12-27T07:33:26Z",
+   "group": "C"
+  },
+  "295": {
+   "title": "feat: [158~159-B] CLS 4건 예약·ANANTA 계약·overlay 실번들·LoL 모바일 폴리싱",
+   "draft": true,
+   "base": "source",
+   "mergeable": "MERGEABLE",
+   "merge_state": "CLEAN",
+   "head": "bc3350a1fac515f75cb9ae216273c1a3e95b0de0",
+   "branch": "feat/158-159b",
+   "changed_files": 10,
+   "additions": 503,
+   "deletions": 143,
+   "updated_at": "2026-12-27T07:38:49Z",
+   "group": "C"
+  },
+  "296": {
+   "title": "[161-A] 0건 검색어→시트 초안 변환기 · 주간 KPI 리포트 생성기",
+   "draft": true,
+   "base": "source",
+   "mergeable": "MERGEABLE",
+   "merge_state": "CLEAN",
+   "head": "04e252cde244e81187af6babf1e6b4fbc758f990",
+   "branch": "feat/161a-zero-query-drafts-and-weekly-kpi",
+   "changed_files": 4,
+   "additions": 3065,
+   "deletions": 0,
+   "updated_at": "2026-12-27T07:38:57Z",
+   "group": "C"
+  },
+  "297": {
+   "title": "[162-A] LoL 듀오 시너지 SSOT·수집기·역인덱스·무결성 테스트",
+   "draft": true,
+   "base": "source",
+   "mergeable": "MERGEABLE",
+   "merge_state": "CLEAN",
+   "head": "1e38ae46f41a5d1de2914d304cc9b851b643c62d",
+   "branch": "feat/162a-lol-duo-synergy-pipeline",
+   "changed_files": 5,
+   "additions": 25709,
+   "deletions": 0,
+   "updated_at": "2026-12-27T07:47:34Z",
+   "group": "C"
+  },
+  "298": {
+   "title": "[162~163-C] PR #295 결합 54회 CLS 재측정 리포트 · 163-C 개인화 도구 E2E 게이트",
+   "draft": true,
+   "base": "source",
+   "mergeable": "MERGEABLE",
+   "merge_state": "CLEAN",
+   "head": "38d798b2fc074e62e1a0e2ad350aab3ebe0936d1",
+   "branch": "feat/162c-163c-go-confirmed-and-personalization",
+   "changed_files": 3,
+   "additions": 175,
+   "deletions": 0,
+   "updated_at": "2026-12-27T08:07:37Z",
+   "group": "C"
+  },
+  "299": {
+   "title": "[162-A 마무리] ANANTA #tab-calc 1줄 마감 · 최종 병합 런북 최신화",
+   "draft": true,
+   "base": "source",
+   "mergeable": "MERGEABLE",
+   "merge_state": "CLEAN",
+   "head": "106757fce5189c11df0d89701a7b0c8f5bf440d6",
+   "branch": "feat/162a-ananta-href-and-merge-runbook",
+   "changed_files": 4,
+   "additions": 524,
+   "deletions": 1,
+   "updated_at": "2026-12-27T08:14:54Z",
+   "group": "C"
+  },
+  "300": {
+   "title": "[163-A] 실버 팰리스 계정 최적화 엔진 · TFT 증강+재료 복합 피벗 매핑",
+   "draft": true,
+   "base": "source",
+   "mergeable": "MERGEABLE",
+   "merge_state": "CLEAN",
+   "head": "442221c23457e001a2e7a5708a979b645b46db80",
+   "branch": "feat/163a-account-optimizer-and-tft-pivot",
+   "changed_files": 5,
+   "additions": 3166,
+   "deletions": 12,
+   "updated_at": "2026-12-27T08:15:11Z",
+   "group": "C"
+  },
+  "301": {
+   "title": "[164~165-C] PR #299·#300 결합 실측 무결점 GO 게이트 · 카운터/빌드/실배포 모의 리허설",
+   "draft": true,
+   "base": "source",
+   "mergeable": "MERGEABLE",
+   "merge_state": "CLEAN",
+   "head": "1d83ffdf03a7f696e447b985aed529c5234f5183",
+   "branch": "feat/164c-165c-zero-defect-go-and-live-rehearsal",
+   "changed_files": 4,
+   "additions": 265,
+   "deletions": 0,
+   "updated_at": "2026-12-27T09:02:12Z",
+   "group": "C"
+  },
+  "302": {
+   "title": "[164-A] 패치노트 3줄 요약 SSOT · tests/147a ANANTA 기대값 갱신 · 병합 런북",
+   "draft": true,
+   "base": "source",
+   "mergeable": "MERGEABLE",
+   "merge_state": "CLEAN",
+   "head": "c9f7105096ee846e274f281fd1d4d06a08928413",
+   "branch": "feat/164a-patch-digest-and-ananta-tests",
+   "changed_files": 7,
+   "additions": 3450,
+   "deletions": 9,
+   "updated_at": "2026-12-27T09:18:50Z",
+   "group": "C"
+  },
+  "303": {
+   "title": "[165-A] LoL 카운터 상성 SSOT · 실버 20인 육성 빌드 · 실배포 스모크 검증기",
+   "draft": true,
+   "base": "source",
+   "mergeable": "MERGEABLE",
+   "merge_state": "CLEAN",
+   "head": "570c8381a5327fd9591059289fb80e77a5af6dc9",
+   "branch": "feat/165a-lol-matchups-sp-builds-live-smoke",
+   "changed_files": 11,
+   "additions": 35607,
+   "deletions": 0,
+   "updated_at": "2026-12-27T09:23:12Z",
+   "group": "C"
+  },
+  "304": {
+   "title": "[166-C] TFT 4~7렙 빌드업 · 퀵 북마크 · 3언어 패리티 E2E 및 PR #302·#303 실측 보고",
+   "draft": true,
+   "base": "source",
+   "mergeable": "MERGEABLE",
+   "merge_state": "CLEAN",
+   "head": "3df621f555a96189399eef573a487bb6a0d9d9c8",
+   "branch": "feat/166c-tft-buildup-and-i18n-e2e",
+   "changed_files": 2,
+   "additions": 157,
+   "deletions": 0,
+   "updated_at": "2026-12-27T09:34:28Z",
+   "group": "C"
+  },
+  "305": {
+   "title": "[166-A] TFT 4~7렙 빌드업·초밥 우선순위 SSOT · 3언어 i18n 패리티 · 운영 헬스 다이제스트",
+   "draft": true,
+   "base": "source",
+   "mergeable": "MERGEABLE",
+   "merge_state": "CLEAN",
+   "head": "90e69afc0ee83a47060ce41a237f033f816908b1",
+   "branch": "feat/166a-tft-buildup-i18n-ops-digest",
+   "changed_files": 9,
+   "additions": 4797,
+   "deletions": 13,
+   "updated_at": "2026-12-27T09:51:51Z",
+   "group": "C"
+  },
+  "306": {
+   "title": "[169-A] 장애 복구 자동 검증기 · 70+ PR 마스터 원샷 병합 런북",
+   "draft": true,
+   "base": "source",
+   "mergeable": "MERGEABLE",
+   "merge_state": "CLEAN",
+   "head": "be637214d3d1c6f3fae784c8060a23a24532914d",
+   "branch": "feat/169a-disaster-recovery-and-master-runbook",
+   "changed_files": 3,
+   "additions": 1577,
+   "deletions": 0,
+   "updated_at": "2026-12-27T09:56:55Z",
+   "group": "C"
+  },
+  "307": {
+   "title": "[168-A] Next.js 레이트리밋·보안 헤더 · 0건 검색어 클러스터링 · 데이터 매니페스트",
+   "draft": true,
+   "base": "source",
+   "mergeable": "MERGEABLE",
+   "merge_state": "CLEAN",
+   "head": "ae9fef3fdbb4d9a22ea9c8ba16855baedba84198",
+   "branch": "feat/168a-api-ratelimit-zero-cluster-manifest",
+   "changed_files": 13,
+   "additions": 3387,
+   "deletions": 8,
+   "updated_at": "2026-12-27T09:58:32Z",
+   "group": "C"
+  },
+  "308": {
+   "title": "[167-A] 멀티 게임 허브(포켓몬·아크·6대 가챠) 실데이터 정합화 및 통합 검증",
+   "draft": true,
+   "base": "source",
+   "mergeable": "MERGEABLE",
+   "merge_state": "CLEAN",
+   "head": "06bae9b5a2a96c01a74b368b1bc8946c2fdbe678",
+   "branch": "feat/167a-subhub-pokemon-arc-gacha-ssot",
+   "changed_files": 7,
+   "additions": 7212,
+   "deletions": 0,
+   "updated_at": "2026-12-27T10:00:47Z",
+   "group": "C"
+  },
+  "309": {
+   "title": "feat: 161~163-B 듀오 시너지·3줄 복사·실버 최적 파티·TFT 피벗·명함",
+   "draft": true,
+   "base": "source",
+   "mergeable": "MERGEABLE",
+   "merge_state": "CLEAN",
+   "head": "e4ebfd6c40364aad6801ce63731395b112217751",
+   "branch": "feat/161-163b",
+   "changed_files": 15,
+   "additions": 1187,
+   "deletions": 5,
+   "updated_at": "2026-12-27T10:03:12Z",
+   "group": "C"
+  },
+  "310": {
+   "title": "[167~169-C] 8매트릭스 핵심 E2E · 보안/PII 60+/AA 감사 · 최종 100% 마스터 보고서",
+   "draft": true,
+   "base": "source",
+   "mergeable": "MERGEABLE",
+   "merge_state": "CLEAN",
+   "head": "ba7e23618e8a1820b92c3825fac63d5a20a00c58",
+   "branch": "feat/167-169c-e2e-security-and-master-go",
+   "changed_files": 4,
+   "additions": 339,
+   "deletions": 0,
+   "updated_at": "2026-12-27T10:05:55Z",
+   "group": "C"
+  },
+  "311": {
+   "title": "[172-A] 신규 게임 10분 온보딩 스캐폴더 · 운영자 주간 원페이지 SQL",
+   "draft": true,
+   "base": "source",
+   "mergeable": "MERGEABLE",
+   "merge_state": "CLEAN",
+   "head": "0f711ede6ef2c735557198252f22c4c1f82648fe",
+   "branch": "feat/172a-game-scaffolder-and-exec-sql",
+   "changed_files": 5,
+   "additions": 2137,
+   "deletions": 0,
+   "updated_at": "2026-12-27T10:23:34Z",
+   "group": "C"
+  },
+  "312": {
+   "title": "[171-A] Tauri v2 오버레이 패키징 스펙 · 패치 웹훅 델타 시뮬레이터",
+   "draft": true,
+   "base": "source",
+   "mergeable": "MERGEABLE",
+   "merge_state": "CLEAN",
+   "head": "3c31b0773cad7ca9a87899dc539544491d6ad58a",
+   "branch": "feat/171a-tauri-v2-spec-and-webhook-sim",
+   "changed_files": 15,
+   "additions": 2868,
+   "deletions": 69,
+   "updated_at": "2026-12-27T10:28:10Z",
+   "group": "C"
+  },
+  "313": {
+   "title": "[170-A] PR #305~#310 반영 마스터 병합 런북 최종판 · tests/113a 최신화 · 아크 충돌 9건 대조",
+   "draft": true,
+   "base": "source",
+   "mergeable": "MERGEABLE",
+   "merge_state": "CLEAN",
+   "head": "fa224eb08167835e7f5be4d425c1b52191add775",
+   "branch": "feat/170a-runbook-final-113a-arc-conflicts",
+   "changed_files": 7,
+   "additions": 1459,
+   "deletions": 37,
+   "updated_at": "2026-12-27T10:39:14Z",
+   "group": "C"
+  },
+  "314": {
+   "title": "feat: 164~169-B 패치요약·카운터·빌드업·TOP10·매니페스트 UI",
+   "draft": true,
+   "base": "source",
+   "mergeable": "MERGEABLE",
+   "merge_state": "CLEAN",
+   "head": "ea3191885b8a8c241b987036402c0d970313e08d",
+   "branch": "feat/164-169b",
+   "changed_files": 41,
+   "additions": 2501,
+   "deletions": 1,
+   "updated_at": "2026-12-27T13:24:59Z",
+   "group": "C"
+  },
+  "315": {
+   "title": "[170~172-C] 15개 PR(#295~#314) 그랜드 결합 실측 · 최종 런칭 사인오프 보고서",
+   "draft": true,
+   "base": "source",
+   "mergeable": "MERGEABLE",
+   "merge_state": "CLEAN",
+   "head": "22f39298ef0273358d3f6743ed6db71aef29900f",
+   "branch": "feat/170-172c-final-launch-signoff",
+   "changed_files": 4,
+   "additions": 259,
+   "deletions": 0,
+   "updated_at": "2026-12-27T10:39:47Z",
+   "group": "C"
+  },
+  "316": {
+   "title": "[173-A] 비PII 분석 차원 확장(006) — device_class·game_slug·tests/149a 호환",
+   "draft": true,
+   "base": "source",
+   "mergeable": "MERGEABLE",
+   "merge_state": "CLEAN",
+   "head": "aeb02ccc1134d388b2de8efbb7da7215a7296371",
+   "branch": "feat/173a-analytics-dimensions-006",
+   "changed_files": 7,
+   "additions": 1117,
+   "deletions": 8,
+   "updated_at": "2026-12-27T10:48:24Z",
+   "group": "C"
+  },
+  "317": {
+   "title": "[173~174-C] PR #316(006) 실측 · 통합 초성 검색 E2E · 최종 런칭 사인오프 보고서",
+   "draft": true,
+   "base": "source",
+   "mergeable": "MERGEABLE",
+   "merge_state": "CLEAN",
+   "head": "d1be56095b45498a24349e996cb3a0350946a68d",
+   "branch": "feat/173-174c-unified-search-and-signoff",
+   "changed_files": 3,
+   "additions": 207,
+   "deletions": 0,
+   "updated_at": "2026-12-27T11:54:30Z",
+   "group": "C"
+  },
+  "318": {
+   "title": "[174-A] 데이터 신선도 자가 치유 오케스트레이터 · 리치 SEO 감사기 · 롤백 런북",
+   "draft": true,
+   "base": "source",
+   "mergeable": "MERGEABLE",
+   "merge_state": "CLEAN",
+   "head": "99edb771c3757651cd9ae6d01087bbeac2529f8f",
+   "branch": "feat/174a-stale-hubs-rich-seo-rollback",
+   "changed_files": 6,
+   "additions": 3019,
+   "deletions": 0,
+   "updated_at": "2026-12-27T12:09:39Z",
+   "group": "C"
+  },
+  "319": {
+   "title": "[173-A 보완] /api/events/pageview device_class 화이트리스트 · 잔여 테스트 정합 diff",
+   "draft": true,
+   "base": "source",
+   "mergeable": "MERGEABLE",
+   "merge_state": "CLEAN",
+   "head": "a3be710f7824e6d9c52edfada2d64804ac54c5c0",
+   "branch": "feat/173a-pageview-device-class-and-residuals",
+   "changed_files": 9,
+   "additions": 1617,
+   "deletions": 0,
+   "updated_at": "2026-12-27T12:12:10Z",
+   "group": "C"
+  },
+  "320": {
+   "title": "[176-A] ANANTA 출시 검증기 · 6대 가챠 계산기 수학 불변식 검증기",
+   "draft": true,
+   "base": "source",
+   "mergeable": "MERGEABLE",
+   "merge_state": "CLEAN",
+   "head": "60f6f7652e989d967c68fc9968170a8403c2a0c4",
+   "branch": "feat/176a-ananta-launch-and-gacha-math",
+   "changed_files": 5,
+   "additions": 2862,
+   "deletions": 0,
+   "updated_at": "2026-12-27T12:15:26Z",
+   "group": "C"
+  },
+  "321": {
+   "title": "[175-A] 3대 허브 통합 초성 검색 API · 비PII 알림 설정(007)",
+   "draft": true,
+   "base": "source",
+   "mergeable": "MERGEABLE",
+   "merge_state": "CLEAN",
+   "head": "008ca0fef9d29602be57851db0e2584e51c50833",
+   "branch": "feat/175a-unified-search-and-alerts-007",
+   "changed_files": 6,
+   "additions": 3635,
+   "deletions": 0,
+   "updated_at": "2026-12-27T12:20:01Z",
+   "group": "C"
+  },
+  "322": {
+   "title": "[175~177-C] 피클 PR #316·#318~#321 실측 · HOLD 게이트 · 최종 마스터 사인오프",
+   "draft": true,
+   "base": "source",
+   "mergeable": "MERGEABLE",
+   "merge_state": "CLEAN",
+   "head": "47c795e33943e0ee9401da267e18866958e32b53",
+   "branch": "feat/175-177c-hold-clearance-and-final-go",
+   "changed_files": 3,
+   "additions": 307,
+   "deletions": 0,
+   "updated_at": "2026-12-27T13:27:25Z",
+   "group": "C"
+  },
+  "323": {
+   "title": "[178~179-C] PR #314(ea319188) 5회 실브라우저 CLS 재측정 · DOM 귀인 · 최종 사인오프 vFinal",
+   "draft": true,
+   "base": "source",
+   "mergeable": "MERGEABLE",
+   "merge_state": "CLEAN",
+   "head": "8cc91038a76f9fb833cc7bea0410458622f0cf93",
+   "branch": "feat/178-179c-ea319188-retest-and-vfinal",
+   "changed_files": 3,
+   "additions": 163,
+   "deletions": 0,
+   "updated_at": "2026-12-27T13:33:19Z",
+   "group": "C"
+  },
+  "324": {
+   "title": "[178-A] S5 VideoGame.genre 누락 전수 점검기 · 공식 출처 매핑안 · 실버 팰리스 D-2 신선도 체크리스트",
+   "draft": true,
+   "base": "source",
+   "mergeable": "MERGEABLE",
+   "merge_state": "CLEAN",
+   "head": "23774dcbf518473383854c88273352624ef976fb",
+   "branch": "feat/178a-s5-genre-and-freshness",
+   "changed_files": 3,
+   "additions": 1655,
+   "deletions": 0,
+   "updated_at": "2026-12-27T13:41:51Z",
+   "group": "C"
+  },
+  "325": {
+   "title": "[180~181-C] 성장·AI 티 0% 게이트 · 2단계 플래그 격리 · 서브 허브 8매트릭스 실측",
+   "draft": true,
+   "base": "source",
+   "mergeable": "MERGEABLE",
+   "merge_state": "CLEAN",
+   "head": "faba6362608cf5227c302dc256aacdc8b272efea",
+   "branch": "feat/180-181c-growth-and-phase2-readiness",
+   "changed_files": 4,
+   "additions": 211,
+   "deletions": 0,
+   "updated_at": "2026-12-27T13:42:10Z",
+   "group": "C"
+  },
+  "326": {
+   "title": "[179-A] 프로덕션 런칭 직전 원샷 프리플라이트 — 6게이트 오케스트레이터·문서·테스트",
+   "draft": true,
+   "base": "source",
+   "mergeable": "MERGEABLE",
+   "merge_state": "CLEAN",
+   "head": "ff199a9fbb2493e5b6f112a11db3e8e11f966817",
+   "branch": "feat/179a-prelaunch-preflight-final",
+   "changed_files": 3,
+   "additions": 2269,
+   "deletions": 0,
+   "updated_at": "2026-12-27T13:42:15Z",
+   "group": "C"
+  }
+ },
+ "c_files": {
+  "287": [
+   "site/extra/calendar/index.html",
+   "site/extra/feed/index.html",
+   "site/static/css/tool-pages.css"
+  ],
+  "288": [
+   "docs/DEV-PREFLIGHT-GUIDE.md",
+   "scripts/preflight.py",
+   "tests/verify_site_quality.py"
+  ],
+  "289": [
+   "docs/157c-pr282-unconditional-go.md",
+   "tests/157c/test_157c_pr282_unconditional_go.py"
+  ],
+  "290": [
+   "docs/158c-final-unconditional-go.md",
+   "docs/159c-prelaunch-benchmark.md",
+   "tests/158c/test_158c_final_unconditional_go.py",
+   "tests/159c/test_159c_prelaunch_benchmark.py"
+  ],
+  "291": [
+   "data/generated/meta-deltas.json",
+   "docs/150a-launch-runbook.md",
+   "docs/158a-bundle-gate-lol-solo-alignment.md",
+   "docs/158a-pr-cleanup-and-merge-plan.md",
+   "overlay-app/api/generated/lol.json",
+   "overlay-app/api/generated/silver-palace.json",
+   "overlay-app/api/generated/tft.json",
+   "tests/113a/test_113a_migration_map.py",
+   "tests/147a/test_147a_ananta_and_api6.py",
+   "tests/149a_meta/test_149a_meta_deltas.py",
+   "tests/150a/test_150a_launch_and_flags.py",
+   "tests/153a/test_153a_ananta_auth_manner_webhook.py",
+   "tests/158a/test_158a_lol_solo_and_gate.py"
+  ],
+  "292": [
+   "docs/159a-auto-sync-meta.workflow.yml",
+   "docs/159a-vercel-supabase-sheets-seed/README.md",
+   "docs/159a-vercel-supabase-sheets-seed/ananta_missions_10col_seed.tsv",
+   "docs/159a-vercel-supabase-sheets-seed/ananta_missions_extension_8col_seed.tsv",
+   "docs/159a-vercel-supabase-sheets-seed/check_vercel_env.py",
+   "docs/159a-vercel-supabase-sheets-seed/missions_10col_seed.tsv",
+   "docs/159a-vercel-supabase-sheets-seed/missions_extension_3col_seed.tsv",
+   "docs/159a-vercel-supabase-sheets-seed/verify_supabase_migration_order.py",
+   "tests/159a/test_159a_launch_seed_and_workflow.py"
+  ],
+  "293": [
+   "docs/160c-final-unconditional-go.md",
+   "docs/161c-day1-live-readiness.md",
+   "docs/162c-lol-duo-ui-report.md",
+   "tests/160c/test_160c_final_unconditional_go.py",
+   "tests/161c/test_161c_day1_live_gate.py",
+   "tests/162c/test_162c_lol_duo_e2e.py"
+  ],
+  "294": [
+   "docs/159a-auto-sync-meta.workflow.yml",
+   "docs/160a-day1-ops-kit/README.md",
+   "docs/160a-day1-ops-kit/analytics_day1.sql",
+   "docs/160a-day1-ops-kit/day1_launch_verify.py",
+   "docs/160a-release-merge-commands.md",
+   "docs/160a-tft-sync-094b-and-day1-ops-kit.md",
+   "scripts/sync_tft_meta.py",
+   "tests/149a_meta/test_149a_meta_deltas.py",
+   "tests/160a/test_160a_analytics_sql.py",
+   "tests/160a/test_160a_docs_and_runbook.py",
+   "tests/160a/test_160a_launch_verify.py",
+   "tests/160a/test_160a_tft_sync_094b.py"
+  ],
+  "295": [
+   "docs/158b-cls-ananta-overlay.md",
+   "docs/159b-lol-mobile-polish.md",
+   "overlay-app/ui/index.html",
+   "overlay-app/ui/overlay.js",
+   "site/extra/ananta/index.html",
+   "site/extra/tft/index.html",
+   "site/static/css/lol-solo.css",
+   "site/static/css/nexa-132b.css",
+   "tests/158b/test_158b.py",
+   "tests/159b/test_159b.py"
+  ],
+  "296": [
+   "docs/161a-ops-automation.md",
+   "scripts/export_zero_query_drafts.py",
+   "scripts/weekly_kpi_digest.py",
+   "tests/161a/test_161a_ops_automation.py"
+  ],
+  "297": [
+   "data/lol/duo-synergy.json",
+   "docs/162a-lol-duo-synergy.md",
+   "scripts/build.py",
+   "scripts/sync_lol_duo_synergy.py",
+   "tests/162a/test_162a_lol_duo_synergy.py"
+  ],
+  "298": [
+   "docs/162c-unconditional-go-confirmed.md",
+   "docs/163c-personalization-e2e-report.md",
+   "tests/163c/test_163c_personalization_e2e.py"
+  ],
+  "299": [
+   "data/apps.json",
+   "docs/160a-release-merge-commands.md",
+   "docs/162a-ananta-finish.md",
+   "tests/162a_ananta/test_162a_ananta_finish.py"
+  ],
+  "300": [
+   "data/game-data/silver-palace/account-optimizer.json",
+   "data/tft/meta.json",
+   "docs/163a-account-optimizer-and-tft-pivot.md",
+   "scripts/validate_account_optimizer.py",
+   "tests/163a/test_163a_account_optimizer_and_tft_pivot.py"
+  ],
+  "301": [
+   "docs/164c-zero-defect-go-report.md",
+   "docs/165c-live-rehearsal-report.md",
+   "tests/164c/test_164c_zero_defect_go.py",
+   "tests/165c/test_165c_counter_and_live_rehearsal.py"
+  ],
+  "302": [
+   "data/generated/patch-digest.json",
+   "docs/160a-release-merge-commands.md",
+   "docs/164a-patch-digest-and-147a.md",
+   "scripts/build.py",
+   "scripts/build_patch_digest.py",
+   "tests/147a/test_147a_ananta_and_api6.py",
+   "tests/164a/test_164a_patch_digest.py"
+  ],
+  "303": [
+   "data/game-data/silver-palace/account-optimizer.json",
+   "data/game-data/silver-palace/character-builds.json",
+   "data/lol/matchup-counters.json",
+   "docs/165a-lol-matchups-sp-builds-live-smoke.md",
+   "scripts/sync_lol_matchups.py",
+   "scripts/validate_account_optimizer.py",
+   "scripts/verify_live_deployment.py",
+   "tests/165a/mock_live_server.py",
+   "tests/165a/test_165a_character_builds.py",
+   "tests/165a/test_165a_live_smoke_verifier.py",
+   "tests/165a/test_165a_lol_matchups.py"
+  ],
+  "304": [
+   "docs/166c-prelaunch-polish-report.md",
+   "tests/166c/test_166c_tft_buildup_and_i18n_e2e.py"
+  ],
+  "305": [
+   "data/i18n.json",
+   "data/tft/meta.json",
+   "docs/166a-tft-buildup-i18n-ops-digest.md",
+   "scripts/audit_i18n_parity.py",
+   "scripts/ops_health_digest.py",
+   "scripts/validate_account_optimizer.py",
+   "tests/166a/test_166a_i18n_parity.py",
+   "tests/166a/test_166a_ops_health_digest.py",
+   "tests/166a/test_166a_tft_buildup.py"
+  ],
+  "306": [
+   "docs/169a-master-release-runbook.md",
+   "scripts/test_disaster_recovery.py",
+   "tests/169a/test_169a_disaster_recovery.py"
+  ],
+  "307": [
+   "docs/168a-api-ratelimit-cluster-manifest.md",
+   "nextjs-app/src/app/api/events/search/route.ts",
+   "nextjs-app/src/app/api/lfg/route.ts",
+   "nextjs-app/src/app/api/reports/route.ts",
+   "nextjs-app/src/app/api/tips/route.ts",
+   "nextjs-app/src/lib/cache-headers.ts",
+   "nextjs-app/src/lib/rate-limit.ts",
+   "scripts/build_data_manifest.py",
+   "scripts/cluster_zero_queries.py",
+   "tests/168a/fixtures/zero_queries_sample.json",
+   "tests/168a/test_168a_api_guards.py",
+   "tests/168a/test_168a_build_data_manifest.py",
+   "tests/168a/test_168a_zero_query_clusters.py"
+  ],
+  "308": [
+   "data/games/arc-raiders/weapons-loadouts-maps-v3.json",
+   "data/games/pokemon/singles-top10.json",
+   "data/games/pokemon/type-chart.json",
+   "docs/167a-subhub-ssot.md",
+   "scripts/validate_subhub_data.py",
+   "tests/167a/gacha_constants_ssot.json",
+   "tests/167a/test_167a_subhub_ssot.py"
+  ],
+  "309": [
+   "docs/161b-copy3-toast.md",
+   "docs/162b-duo-synergy.md",
+   "docs/163b-owned-party-pivot-card.md",
+   "nextjs-app/src/app/profile/page.tsx",
+   "nextjs-app/src/components/GamerCard.tsx",
+   "site/extra/lol/index.html",
+   "site/extra/silver-palace/index.html",
+   "site/extra/tft/index.html",
+   "site/static/css/lol-solo.css",
+   "site/static/css/nexa-132b.css",
+   "site/static/js/lol-solo.js",
+   "site/static/js/nexa-132b.js",
+   "tests/161b/test_161b.py",
+   "tests/162b/test_162b.py",
+   "tests/163b/test_163b.py"
+  ],
+  "310": [
+   "docs/169c-final-master-go-report.md",
+   "tests/167c/test_167c_8matrix_features_e2e.py",
+   "tests/168c/test_168c_security_a11y_resilience.py",
+   "tests/169c/test_169c_live_rehearsal_gate.py"
+  ],
+  "311": [
+   "docs/172a-game-scaffolder-and-weekly-executive-sql.md",
+   "nextjs-app/supabase/analytics_weekly_executive.sql",
+   "scripts/scaffold_new_game_hub.py",
+   "tests/172a/test_172a_scaffolder.py",
+   "tests/172a/test_172a_weekly_sql.py"
+  ],
+  "312": [
+   "docs/171a-tauri-v2-packaging-and-webhook-simulator.md",
+   "overlay-app/desktop/overlay-client-contract.json",
+   "overlay-app/desktop/shortcuts.json",
+   "overlay-app/desktop/src-tauri/icons/128x128.png",
+   "overlay-app/desktop/src-tauri/icons/128x128@2x.png",
+   "overlay-app/desktop/src-tauri/icons/32x32.png",
+   "overlay-app/desktop/src-tauri/icons/icon.ico",
+   "overlay-app/desktop/src-tauri/icons/icon.png",
+   "overlay-app/desktop/src-tauri/src/main.rs",
+   "overlay-app/desktop/src-tauri/tauri.conf.json",
+   "overlay-app/desktop/tauri.conf.json",
+   "overlay-app/desktop/updater-manifest.schema.json",
+   "scripts/simulate_patch_webhook.py",
+   "tests/171a/test_171a_desktop_packaging.py",
+   "tests/171a/test_171a_webhook_simulator.py"
+  ],
+  "313": [
+   "docs/170a-arc-conflict-resolution.md",
+   "docs/170a-drift-and-conflicts.md",
+   "docs/170a-master-release-runbook-final.md",
+   "tests/113a/test_113a_migration_map.py",
+   "tests/170a/test_170a_arc_conflicts.py",
+   "tests/170a/test_170a_drift_and_113a_snapshot.py",
+   "tests/170a/test_170a_runbook_final.py"
+  ],
+  "314": [
+   "docs/164-165b.md",
+   "docs/166-167b.md",
+   "docs/168-169b.md",
+   "docs/170-171b.md",
+   "docs/172b.md",
+   "docs/173-174b.md",
+   "docs/175-176b.md",
+   "scripts/build.py",
+   "site/extra/arc-raiders/index.html",
+   "site/extra/lol/index.html",
+   "site/extra/pokemon/index.html",
+   "site/extra/silver-palace/index.html",
+   "site/extra/tft/index.html",
+   "site/static/css/nexa-164-165b.css",
+   "site/static/css/nexa-166-167b.css",
+   "site/static/css/nexa-168-169b.css",
+   "site/static/css/nexa-170-171b.css",
+   "site/static/css/nexa-172b.css",
+   "site/static/css/nexa-173-174b.css",
+   "site/static/css/nexa-175-176b.css",
+   "site/static/js/chrome.js",
+   "site/static/js/nexa-164-165b.js",
+   "site/static/js/nexa-166-167b.js",
+   "site/static/js/nexa-168-169b.js",
+   "site/static/js/nexa-170-171b.js",
+   "site/static/js/nexa-172b.js",
+   "site/static/js/nexa-173-174b.js",
+   "site/static/js/nexa-175-176b.js",
+   "site/templates/base.html",
+   "tests/164b/test_164b_patch_digest_ui.py",
+   "tests/165b/test_165b_counters_builds_ui.py",
+   "tests/166b/test_166b.py",
+   "tests/167b/test_167b.py",
+   "tests/168b/test_168b.py",
+   "tests/169b/test_169b.py",
+   "tests/170b/test_170b.py",
+   "tests/171b/test_171b.py",
+   "tests/172b/test_172b_onboarding.py",
+   "tests/173b/test_173b_dimensions.py",
+   "tests/174b/test_174b_freshness.py",
+   "tests/175-176b/test_175_176b.py"
+  ],
+  "315": [
+   "docs/172c-final-launch-signoff.md",
+   "tests/170c/test_170c_pr309_browser_e2e.py",
+   "tests/171c/test_171c_desktop_webhook_and_ratelimit.py",
+   "tests/172c/test_172c_scaffolder_and_signoff.py"
+  ],
+  "316": [
+   "docs/173a-analytics-dimensions-006.md",
+   "nextjs-app/src/app/api/events/search/route.ts",
+   "nextjs-app/src/lib/analytics.ts",
+   "nextjs-app/src/lib/types.ts",
+   "nextjs-app/supabase/migrations/006_analytics_dimensions.sql",
+   "tests/149a/test_149a_nextjs_backend.py",
+   "tests/173a/test_173a_analytics_dimensions.py"
+  ],
+  "317": [
+   "docs/174c-final-launch-signoff.md",
+   "tests/172c/test_172c_scaffolder_and_exec_sql.py",
+   "tests/173c/test_173c_unified_search_and_ops_e2e.py"
+  ],
+  "318": [
+   "docs/174a-supabase-backup-and-rollback.md",
+   "scripts/audit_seo_schema_rich.py",
+   "scripts/auto_refresh_stale_hubs.py",
+   "tests/174a/test_174a_rollback_runbook.py",
+   "tests/174a/test_174a_seo_schema_rich.py",
+   "tests/174a/test_174a_stale_hubs_orchestrator.py"
+  ],
+  "319": [
+   "docs/173a-part2-residual-fixes.md",
+   "nextjs-app/src/app/api/events/pageview/route.ts",
+   "tests/173a_part2/patches/158a_291_env_compat_lol_baseline_state.patch",
+   "tests/173a_part2/patches/166a_305_overlay_bundle_sizes.patch",
+   "tests/173a_part2/patches/169a_306_disaster_recovery_202_headers.patch",
+   "tests/173a_part2/patches/173a_316_node_harness_307_imports.patch",
+   "tests/173a_part2/test_173a_part2_pageview_route.py",
+   "tests/173a_part2/test_173a_part2_residual_patches.py",
+   "tests/173a_part2/verify_residual_fixes.py"
+  ],
+  "320": [
+   "docs/176a-ananta-and-gacha-invariants.md",
+   "scripts/validate_ananta_launch_ready.py",
+   "scripts/verify_gacha_calculators_math.py",
+   "tests/176a/test_176a_ananta_launch_ready.py",
+   "tests/176a/test_176a_gacha_math.py"
+  ],
+  "321": [
+   "docs/175a-unified-search-and-alerts.md",
+   "nextjs-app/src/app/api/alerts/preferences/route.ts",
+   "nextjs-app/src/app/api/search/unified/route.ts",
+   "nextjs-app/src/lib/unified-search.ts",
+   "nextjs-app/supabase/migrations/007_alert_subscriptions.sql",
+   "tests/175a/test_175a_unified_search_and_alerts.py"
+  ],
+  "322": [
+   "docs/177c-unconditional-go-signoff.md",
+   "tests/175c/test_175c_hold_cleared_cls_gate.py",
+   "tests/176c/test_176c_unified_search_and_launch_e2e.py"
+  ],
+  "323": [
+   "docs/178c-ea319188-retest-report.md",
+   "docs/179c-final-unconditional-go-signoff.md",
+   "tests/178c/test_178c_ea319188_grand_retest.py"
+  ],
+  "324": [
+   "docs/178a-s5-genre-and-freshness.md",
+   "scripts/check_s5_videogame_genre.py",
+   "tests/178a/test_178a_s5_genre_and_freshness.py"
+  ],
+  "325": [
+   "docs/180c-growth-readiness-report.md",
+   "docs/181c-phase2-readiness-report.md",
+   "tests/180c/test_180c_growth_loop_and_zero_ai_polish.py",
+   "tests/181c/test_181c_phase2_flags_and_subhubs_e2e.py"
+  ],
+  "326": [
+   "docs/179a-prelaunch-preflight.md",
+   "scripts/prelaunch_preflight_final.py",
+   "tests/179a/test_179a_prelaunch_preflight.py"
+  ]
+ },
+ "all_c_paths": [
+  "data/apps.json",
+  "data/game-data/silver-palace/account-optimizer.json",
+  "data/game-data/silver-palace/character-builds.json",
+  "data/games/arc-raiders/weapons-loadouts-maps-v3.json",
+  "data/games/pokemon/singles-top10.json",
+  "data/games/pokemon/type-chart.json",
+  "data/generated/meta-deltas.json",
+  "data/generated/patch-digest.json",
+  "data/i18n.json",
+  "data/lol/duo-synergy.json",
+  "data/lol/matchup-counters.json",
+  "data/tft/meta.json",
+  "docs/150a-launch-runbook.md",
+  "docs/157c-pr282-unconditional-go.md",
+  "docs/158a-bundle-gate-lol-solo-alignment.md",
+  "docs/158a-pr-cleanup-and-merge-plan.md",
+  "docs/158b-cls-ananta-overlay.md",
+  "docs/158c-final-unconditional-go.md",
+  "docs/159a-auto-sync-meta.workflow.yml",
+  "docs/159a-vercel-supabase-sheets-seed/README.md",
+  "docs/159a-vercel-supabase-sheets-seed/ananta_missions_10col_seed.tsv",
+  "docs/159a-vercel-supabase-sheets-seed/ananta_missions_extension_8col_seed.tsv",
+  "docs/159a-vercel-supabase-sheets-seed/check_vercel_env.py",
+  "docs/159a-vercel-supabase-sheets-seed/missions_10col_seed.tsv",
+  "docs/159a-vercel-supabase-sheets-seed/missions_extension_3col_seed.tsv",
+  "docs/159a-vercel-supabase-sheets-seed/verify_supabase_migration_order.py",
+  "docs/159b-lol-mobile-polish.md",
+  "docs/159c-prelaunch-benchmark.md",
+  "docs/160a-day1-ops-kit/README.md",
+  "docs/160a-day1-ops-kit/analytics_day1.sql",
+  "docs/160a-day1-ops-kit/day1_launch_verify.py",
+  "docs/160a-release-merge-commands.md",
+  "docs/160a-tft-sync-094b-and-day1-ops-kit.md",
+  "docs/160c-final-unconditional-go.md",
+  "docs/161a-ops-automation.md",
+  "docs/161b-copy3-toast.md",
+  "docs/161c-day1-live-readiness.md",
+  "docs/162a-ananta-finish.md",
+  "docs/162a-lol-duo-synergy.md",
+  "docs/162b-duo-synergy.md",
+  "docs/162c-lol-duo-ui-report.md",
+  "docs/162c-unconditional-go-confirmed.md",
+  "docs/163a-account-optimizer-and-tft-pivot.md",
+  "docs/163b-owned-party-pivot-card.md",
+  "docs/163c-personalization-e2e-report.md",
+  "docs/164-165b.md",
+  "docs/164a-patch-digest-and-147a.md",
+  "docs/164c-zero-defect-go-report.md",
+  "docs/165a-lol-matchups-sp-builds-live-smoke.md",
+  "docs/165c-live-rehearsal-report.md",
+  "docs/166-167b.md",
+  "docs/166a-tft-buildup-i18n-ops-digest.md",
+  "docs/166c-prelaunch-polish-report.md",
+  "docs/167a-subhub-ssot.md",
+  "docs/168-169b.md",
+  "docs/168a-api-ratelimit-cluster-manifest.md",
+  "docs/169a-master-release-runbook.md",
+  "docs/169c-final-master-go-report.md",
+  "docs/170-171b.md",
+  "docs/170a-arc-conflict-resolution.md",
+  "docs/170a-drift-and-conflicts.md",
+  "docs/170a-master-release-runbook-final.md",
+  "docs/171a-tauri-v2-packaging-and-webhook-simulator.md",
+  "docs/172a-game-scaffolder-and-weekly-executive-sql.md",
+  "docs/172b.md",
+  "docs/172c-final-launch-signoff.md",
+  "docs/173-174b.md",
+  "docs/173a-analytics-dimensions-006.md",
+  "docs/173a-part2-residual-fixes.md",
+  "docs/174a-supabase-backup-and-rollback.md",
+  "docs/174c-final-launch-signoff.md",
+  "docs/175-176b.md",
+  "docs/175a-unified-search-and-alerts.md",
+  "docs/176a-ananta-and-gacha-invariants.md",
+  "docs/177c-unconditional-go-signoff.md",
+  "docs/178a-s5-genre-and-freshness.md",
+  "docs/178c-ea319188-retest-report.md",
+  "docs/179a-prelaunch-preflight.md",
+  "docs/179c-final-unconditional-go-signoff.md",
+  "docs/180c-growth-readiness-report.md",
+  "docs/181c-phase2-readiness-report.md",
+  "docs/DEV-PREFLIGHT-GUIDE.md",
+  "nextjs-app/src/app/api/alerts/preferences/route.ts",
+  "nextjs-app/src/app/api/events/pageview/route.ts",
+  "nextjs-app/src/app/api/events/search/route.ts",
+  "nextjs-app/src/app/api/lfg/route.ts",
+  "nextjs-app/src/app/api/reports/route.ts",
+  "nextjs-app/src/app/api/search/unified/route.ts",
+  "nextjs-app/src/app/api/tips/route.ts",
+  "nextjs-app/src/app/profile/page.tsx",
+  "nextjs-app/src/components/GamerCard.tsx",
+  "nextjs-app/src/lib/analytics.ts",
+  "nextjs-app/src/lib/cache-headers.ts",
+  "nextjs-app/src/lib/rate-limit.ts",
+  "nextjs-app/src/lib/types.ts",
+  "nextjs-app/src/lib/unified-search.ts",
+  "nextjs-app/supabase/analytics_weekly_executive.sql",
+  "nextjs-app/supabase/migrations/006_analytics_dimensions.sql",
+  "nextjs-app/supabase/migrations/007_alert_subscriptions.sql",
+  "overlay-app/api/generated/lol.json",
+  "overlay-app/api/generated/silver-palace.json",
+  "overlay-app/api/generated/tft.json",
+  "overlay-app/desktop/overlay-client-contract.json",
+  "overlay-app/desktop/shortcuts.json",
+  "overlay-app/desktop/src-tauri/icons/128x128.png",
+  "overlay-app/desktop/src-tauri/icons/128x128@2x.png",
+  "overlay-app/desktop/src-tauri/icons/32x32.png",
+  "overlay-app/desktop/src-tauri/icons/icon.ico",
+  "overlay-app/desktop/src-tauri/icons/icon.png",
+  "overlay-app/desktop/src-tauri/src/main.rs",
+  "overlay-app/desktop/src-tauri/tauri.conf.json",
+  "overlay-app/desktop/tauri.conf.json",
+  "overlay-app/desktop/updater-manifest.schema.json",
+  "overlay-app/ui/index.html",
+  "overlay-app/ui/overlay.js",
+  "scripts/audit_i18n_parity.py",
+  "scripts/audit_seo_schema_rich.py",
+  "scripts/auto_refresh_stale_hubs.py",
+  "scripts/build.py",
+  "scripts/build_data_manifest.py",
+  "scripts/build_patch_digest.py",
+  "scripts/check_s5_videogame_genre.py",
+  "scripts/cluster_zero_queries.py",
+  "scripts/export_zero_query_drafts.py",
+  "scripts/ops_health_digest.py",
+  "scripts/preflight.py",
+  "scripts/prelaunch_preflight_final.py",
+  "scripts/scaffold_new_game_hub.py",
+  "scripts/simulate_patch_webhook.py",
+  "scripts/sync_lol_duo_synergy.py",
+  "scripts/sync_lol_matchups.py",
+  "scripts/sync_tft_meta.py",
+  "scripts/test_disaster_recovery.py",
+  "scripts/validate_account_optimizer.py",
+  "scripts/validate_ananta_launch_ready.py",
+  "scripts/validate_subhub_data.py",
+  "scripts/verify_gacha_calculators_math.py",
+  "scripts/verify_live_deployment.py",
+  "scripts/weekly_kpi_digest.py",
+  "site/extra/ananta/index.html",
+  "site/extra/arc-raiders/index.html",
+  "site/extra/calendar/index.html",
+  "site/extra/feed/index.html",
+  "site/extra/lol/index.html",
+  "site/extra/pokemon/index.html",
+  "site/extra/silver-palace/index.html",
+  "site/extra/tft/index.html",
+  "site/static/css/lol-solo.css",
+  "site/static/css/nexa-132b.css",
+  "site/static/css/nexa-164-165b.css",
+  "site/static/css/nexa-166-167b.css",
+  "site/static/css/nexa-168-169b.css",
+  "site/static/css/nexa-170-171b.css",
+  "site/static/css/nexa-172b.css",
+  "site/static/css/nexa-173-174b.css",
+  "site/static/css/nexa-175-176b.css",
+  "site/static/css/tool-pages.css",
+  "site/static/js/chrome.js",
+  "site/static/js/lol-solo.js",
+  "site/static/js/nexa-132b.js",
+  "site/static/js/nexa-164-165b.js",
+  "site/static/js/nexa-166-167b.js",
+  "site/static/js/nexa-168-169b.js",
+  "site/static/js/nexa-170-171b.js",
+  "site/static/js/nexa-172b.js",
+  "site/static/js/nexa-173-174b.js",
+  "site/static/js/nexa-175-176b.js",
+  "site/templates/base.html",
+  "tests/113a/test_113a_migration_map.py",
+  "tests/147a/test_147a_ananta_and_api6.py",
+  "tests/149a/test_149a_nextjs_backend.py",
+  "tests/149a_meta/test_149a_meta_deltas.py",
+  "tests/150a/test_150a_launch_and_flags.py",
+  "tests/153a/test_153a_ananta_auth_manner_webhook.py",
+  "tests/157c/test_157c_pr282_unconditional_go.py",
+  "tests/158a/test_158a_lol_solo_and_gate.py",
+  "tests/158b/test_158b.py",
+  "tests/158c/test_158c_final_unconditional_go.py",
+  "tests/159a/test_159a_launch_seed_and_workflow.py",
+  "tests/159b/test_159b.py",
+  "tests/159c/test_159c_prelaunch_benchmark.py",
+  "tests/160a/test_160a_analytics_sql.py",
+  "tests/160a/test_160a_docs_and_runbook.py",
+  "tests/160a/test_160a_launch_verify.py",
+  "tests/160a/test_160a_tft_sync_094b.py",
+  "tests/160c/test_160c_final_unconditional_go.py",
+  "tests/161a/test_161a_ops_automation.py",
+  "tests/161b/test_161b.py",
+  "tests/161c/test_161c_day1_live_gate.py",
+  "tests/162a/test_162a_lol_duo_synergy.py",
+  "tests/162a_ananta/test_162a_ananta_finish.py",
+  "tests/162b/test_162b.py",
+  "tests/162c/test_162c_lol_duo_e2e.py",
+  "tests/163a/test_163a_account_optimizer_and_tft_pivot.py",
+  "tests/163b/test_163b.py",
+  "tests/163c/test_163c_personalization_e2e.py",
+  "tests/164a/test_164a_patch_digest.py",
+  "tests/164b/test_164b_patch_digest_ui.py",
+  "tests/164c/test_164c_zero_defect_go.py",
+  "tests/165a/mock_live_server.py",
+  "tests/165a/test_165a_character_builds.py",
+  "tests/165a/test_165a_live_smoke_verifier.py",
+  "tests/165a/test_165a_lol_matchups.py",
+  "tests/165b/test_165b_counters_builds_ui.py",
+  "tests/165c/test_165c_counter_and_live_rehearsal.py",
+  "tests/166a/test_166a_i18n_parity.py",
+  "tests/166a/test_166a_ops_health_digest.py",
+  "tests/166a/test_166a_tft_buildup.py",
+  "tests/166b/test_166b.py",
+  "tests/166c/test_166c_tft_buildup_and_i18n_e2e.py",
+  "tests/167a/gacha_constants_ssot.json",
+  "tests/167a/test_167a_subhub_ssot.py",
+  "tests/167b/test_167b.py",
+  "tests/167c/test_167c_8matrix_features_e2e.py",
+  "tests/168a/fixtures/zero_queries_sample.json",
+  "tests/168a/test_168a_api_guards.py",
+  "tests/168a/test_168a_build_data_manifest.py",
+  "tests/168a/test_168a_zero_query_clusters.py",
+  "tests/168b/test_168b.py",
+  "tests/168c/test_168c_security_a11y_resilience.py",
+  "tests/169a/test_169a_disaster_recovery.py",
+  "tests/169b/test_169b.py",
+  "tests/169c/test_169c_live_rehearsal_gate.py",
+  "tests/170a/test_170a_arc_conflicts.py",
+  "tests/170a/test_170a_drift_and_113a_snapshot.py",
+  "tests/170a/test_170a_runbook_final.py",
+  "tests/170b/test_170b.py",
+  "tests/170c/test_170c_pr309_browser_e2e.py",
+  "tests/171a/test_171a_desktop_packaging.py",
+  "tests/171a/test_171a_webhook_simulator.py",
+  "tests/171b/test_171b.py",
+  "tests/171c/test_171c_desktop_webhook_and_ratelimit.py",
+  "tests/172a/test_172a_scaffolder.py",
+  "tests/172a/test_172a_weekly_sql.py",
+  "tests/172b/test_172b_onboarding.py",
+  "tests/172c/test_172c_scaffolder_and_exec_sql.py",
+  "tests/172c/test_172c_scaffolder_and_signoff.py",
+  "tests/173a/test_173a_analytics_dimensions.py",
+  "tests/173a_part2/patches/158a_291_env_compat_lol_baseline_state.patch",
+  "tests/173a_part2/patches/166a_305_overlay_bundle_sizes.patch",
+  "tests/173a_part2/patches/169a_306_disaster_recovery_202_headers.patch",
+  "tests/173a_part2/patches/173a_316_node_harness_307_imports.patch",
+  "tests/173a_part2/test_173a_part2_pageview_route.py",
+  "tests/173a_part2/test_173a_part2_residual_patches.py",
+  "tests/173a_part2/verify_residual_fixes.py",
+  "tests/173b/test_173b_dimensions.py",
+  "tests/173c/test_173c_unified_search_and_ops_e2e.py",
+  "tests/174a/test_174a_rollback_runbook.py",
+  "tests/174a/test_174a_seo_schema_rich.py",
+  "tests/174a/test_174a_stale_hubs_orchestrator.py",
+  "tests/174b/test_174b_freshness.py",
+  "tests/175-176b/test_175_176b.py",
+  "tests/175a/test_175a_unified_search_and_alerts.py",
+  "tests/175c/test_175c_hold_cleared_cls_gate.py",
+  "tests/176a/test_176a_ananta_launch_ready.py",
+  "tests/176a/test_176a_gacha_math.py",
+  "tests/176c/test_176c_unified_search_and_launch_e2e.py",
+  "tests/178a/test_178a_s5_genre_and_freshness.py",
+  "tests/178c/test_178c_ea319188_grand_retest.py",
+  "tests/179a/test_179a_prelaunch_preflight.py",
+  "tests/180c/test_180c_growth_loop_and_zero_ai_polish.py",
+  "tests/181c/test_181c_phase2_flags_and_subhubs_e2e.py",
+  "tests/verify_site_quality.py"
+ ],
+ "conflicts": [
+  [
+   287,
+   289,
+   [
+    "site/static/css/tool-pages.css"
+   ]
+  ],
+  [
+   287,
+   290,
+   [
+    "site/static/css/tool-pages.css"
+   ]
+  ],
+  [
+   287,
+   291,
+   [
+    "site/static/css/tool-pages.css"
+   ]
+  ],
+  [
+   287,
+   292,
+   [
+    "site/static/css/tool-pages.css"
+   ]
+  ],
+  [
+   287,
+   293,
+   [
+    "site/static/css/tool-pages.css"
+   ]
+  ],
+  [
+   287,
+   294,
+   [
+    "site/static/css/tool-pages.css"
+   ]
+  ],
+  [
+   287,
+   295,
+   [
+    "site/static/css/tool-pages.css"
+   ]
+  ],
+  [
+   287,
+   296,
+   [
+    "site/static/css/tool-pages.css"
+   ]
+  ],
+  [
+   287,
+   297,
+   [
+    "site/static/css/tool-pages.css"
+   ]
+  ],
+  [
+   287,
+   298,
+   [
+    "site/static/css/tool-pages.css"
+   ]
+  ],
+  [
+   287,
+   299,
+   [
+    "site/static/css/tool-pages.css"
+   ]
+  ],
+  [
+   287,
+   300,
+   [
+    "site/static/css/tool-pages.css"
+   ]
+  ],
+  [
+   287,
+   301,
+   [
+    "site/static/css/tool-pages.css"
+   ]
+  ],
+  [
+   287,
+   302,
+   [
+    "site/static/css/tool-pages.css"
+   ]
+  ],
+  [
+   287,
+   303,
+   [
+    "site/static/css/tool-pages.css"
+   ]
+  ],
+  [
+   287,
+   304,
+   [
+    "site/static/css/tool-pages.css"
+   ]
+  ],
+  [
+   287,
+   305,
+   [
+    "site/static/css/tool-pages.css"
+   ]
+  ],
+  [
+   287,
+   306,
+   [
+    "site/static/css/tool-pages.css"
+   ]
+  ],
+  [
+   287,
+   307,
+   [
+    "site/static/css/tool-pages.css"
+   ]
+  ],
+  [
+   287,
+   308,
+   [
+    "site/static/css/tool-pages.css"
+   ]
+  ],
+  [
+   287,
+   309,
+   [
+    "site/static/css/tool-pages.css"
+   ]
+  ],
+  [
+   287,
+   310,
+   [
+    "site/static/css/tool-pages.css"
+   ]
+  ],
+  [
+   287,
+   311,
+   [
+    "site/static/css/tool-pages.css"
+   ]
+  ],
+  [
+   287,
+   312,
+   [
+    "site/static/css/tool-pages.css"
+   ]
+  ],
+  [
+   287,
+   313,
+   [
+    "site/static/css/tool-pages.css"
+   ]
+  ],
+  [
+   287,
+   314,
+   [
+    "site/static/css/tool-pages.css"
+   ]
+  ],
+  [
+   287,
+   315,
+   [
+    "site/static/css/tool-pages.css"
+   ]
+  ],
+  [
+   287,
+   316,
+   [
+    "site/static/css/tool-pages.css"
+   ]
+  ],
+  [
+   287,
+   317,
+   [
+    "site/static/css/tool-pages.css"
+   ]
+  ],
+  [
+   287,
+   318,
+   [
+    "site/static/css/tool-pages.css"
+   ]
+  ],
+  [
+   287,
+   319,
+   [
+    "site/static/css/tool-pages.css"
+   ]
+  ],
+  [
+   287,
+   320,
+   [
+    "site/static/css/tool-pages.css"
+   ]
+  ],
+  [
+   287,
+   321,
+   [
+    "site/static/css/tool-pages.css"
+   ]
+  ],
+  [
+   287,
+   322,
+   [
+    "site/static/css/tool-pages.css"
+   ]
+  ],
+  [
+   287,
+   323,
+   [
+    "site/static/css/tool-pages.css"
+   ]
+  ],
+  [
+   287,
+   324,
+   [
+    "site/static/css/tool-pages.css"
+   ]
+  ],
+  [
+   287,
+   325,
+   [
+    "site/static/css/tool-pages.css"
+   ]
+  ],
+  [
+   287,
+   326,
+   [
+    "site/static/css/tool-pages.css"
+   ]
+  ],
+  [
+   291,
+   294,
+   [
+    "tests/149a_meta/test_149a_meta_deltas.py"
+   ]
+  ],
+  [
+   291,
+   313,
+   [
+    "tests/113a/test_113a_migration_map.py"
+   ]
+  ],
+  [
+   292,
+   294,
+   [
+    "docs/159a-auto-sync-meta.workflow.yml"
+   ]
+  ],
+  [
+   294,
+   299,
+   [
+    "docs/160a-release-merge-commands.md"
+   ]
+  ],
+  [
+   294,
+   302,
+   [
+    "docs/160a-release-merge-commands.md"
+   ]
+  ],
+  [
+   295,
+   309,
+   [
+    "site/static/css/lol-solo.css",
+    "site/static/css/nexa-132b.css"
+   ]
+  ],
+  [
+   297,
+   302,
+   [
+    "scripts/build.py"
+   ]
+  ],
+  [
+   299,
+   302,
+   [
+    "docs/160a-release-merge-commands.md"
+   ]
+  ],
+  [
+   300,
+   303,
+   [
+    "scripts/validate_account_optimizer.py"
+   ]
+  ],
+  [
+   300,
+   305,
+   [
+    "data/tft/meta.json",
+    "scripts/validate_account_optimizer.py"
+   ]
+  ],
+  [
+   303,
+   305,
+   [
+    "scripts/validate_account_optimizer.py"
+   ]
+  ],
+  [
+   307,
+   316,
+   [
+    "nextjs-app/src/app/api/events/search/route.ts"
+   ]
+  ]
+ ],
+ "conflict_pair_count": 50,
+ "pair_total": 780,
+ "merge_order": [
+  288,
+  287,
+  289,
+  290,
+  291,
+  292,
+  294,
+  296,
+  297,
+  295,
+  299,
+  300,
+  302,
+  303,
+  305,
+  309,
+  314,
+  315,
+  307,
+  308,
+  304,
+  306,
+  293,
+  298,
+  301,
+  310,
+  311,
+  312,
+  313,
+  316,
+  317,
+  318,
+  319,
+  321,
+  320,
+  322,
+  323,
+  324,
+  325,
+  326
+ ],
+ "manual_files": {
+  "287": [
+   "site/static/css/tool-pages.css"
+  ],
+  "294": [
+   "docs/159a-auto-sync-meta.workflow.yml",
+   "tests/149a_meta/test_149a_meta_deltas.py"
+  ],
+  "299": [
+   "docs/160a-release-merge-commands.md"
+  ],
+  "302": [
+   "docs/160a-release-merge-commands.md",
+   "scripts/build.py"
+  ],
+  "303": [
+   "scripts/validate_account_optimizer.py"
+  ],
+  "305": [
+   "data/tft/meta.json",
+   "scripts/validate_account_optimizer.py"
+  ],
+  "309": [
+   "site/static/css/lol-solo.css",
+   "site/static/css/nexa-132b.css"
+  ],
+  "313": [
+   "tests/113a/test_113a_migration_map.py"
+  ],
+  "316": [
+   "nextjs-app/src/app/api/events/search/route.ts"
+  ]
+ },
+ "migrations": {
+  "order": [
+   "001",
+   "143a",
+   "003",
+   "004",
+   "005",
+   "006",
+   "007"
+  ],
+  "gap": "002",
+  "files": {
+   "001": "nextjs-app/supabase/migrations/001_init_production.sql",
+   "143a": "supabase/migrations/143a_ugc_tips.sql",
+   "003": "nextjs-app/supabase/migrations/003_lfg_and_profiles.sql",
+   "004": "nextjs-app/supabase/migrations/004_lfg_realtime_and_manner.sql",
+   "005": "nextjs-app/supabase/migrations/005_gamer_identity_cards.sql",
+   "006": "nextjs-app/supabase/migrations/006_analytics_dimensions.sql",
+   "007": "nextjs-app/supabase/migrations/007_alert_subscriptions.sql"
+  },
+  "source_has": [
+   "001",
+   "003",
+   "004",
+   "005",
+   "143a"
+  ],
+  "from_pr": {
+   "006": 316,
+   "007": 321
+  }
+ },
+ "post_merge": {
+  "build": "exit 0",
+  "check_build": "오류 0 · 경고 0 (콘텐츠 123 · HTML 162)",
+  "run_js_tests": "exit 0",
+  "suites_passed": 1143,
+  "suites_failed": 24,
+  "suites_skipped": 19,
+  "suites_errors": 7,
+  "tests_113a": "138 passed · 4 failed",
+  "patched": {
+   "169a": "18 passed",
+   "166a": "34 passed",
+   "158a": "13 passed",
+   "173a": "28 passed",
+   "149a": "64 passed"
+  },
+  "pre_patch": {
+   "169a": "4 failed 14 passed",
+   "166a": "2 failed 32 passed",
+   "158a": "1 failed 12 passed",
+   "173a": "2 failed 26 passed",
+   "149a": "1 failed 63 passed"
+  },
+  "new_suites": {
+   "178a": "16 passed",
+   "178c": "4 passed",
+   "179a": "26 passed",
+   "180c": "4 passed",
+   "181c": "4 passed"
+  }
+ },
+ "kpi": {
+  "first_search_browsers": 200,
+  "research_rate_pct": 15.0,
+  "forbidden_exposures": [
+   "ugc_enabled_games",
+   "internal_kpi",
+   "일 방문자 200명",
+   "재방문율 15%",
+   "월 매출 1,000억",
+   "프리미엄 정기결제"
+  ]
+ },
+ "cls_regressions": {
+  "/lol/@390": 0.6758,
+  "/silver-palace/@360": 0.6513,
+  "/tft/@390": 0.4076,
+  "/tft/@1280": 0.1725,
+  "/lol/@1280": 0.141
+ },
+ "d_files": [
+  "data/generated/meta-deltas.json",
+  "docs/150a-launch-runbook.md",
+  "docs/156a-final-merge-runbook-v2.md",
+  "overlay-app/api/generated/lol.json",
+  "overlay-app/api/generated/silver-palace.json",
+  "overlay-app/api/generated/tft.json",
+  "tests/113a/test_113a_migration_map.py",
+  "tests/147a/test_147a_ananta_and_api6.py",
+  "tests/149a_meta/test_149a_meta_deltas.py",
+  "tests/150a/test_150a_launch_and_flags.py",
+  "tests/153a/test_153a_ananta_auth_manner_webhook.py",
+  "tests/156a/test_156a_final_regressions_and_runbook.py"
+ ],
+ "allowed_future_paths": [
+  ".github/workflows/auto-sync-meta.yml"
+ ],
+ "open_total_with_self": 96,
+ "self_pr_info": {
+  "number": 327,
+  "head": "b23b52a8086f571051f4e06004226d56f95a159a",
+  "branch": "feat/177a-master-runbook-vfinal-and-72h-playbook",
+  "draft": true,
+  "mergeable": "MERGEABLE",
+  "merge_state": "CLEAN",
+  "changed_files": 5,
+  "additions": 4096,
+  "deletions": 0
+ }
+}
