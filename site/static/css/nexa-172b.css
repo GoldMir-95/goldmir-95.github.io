@@ -42,3 +42,12 @@
   .nx172b-go{align-self:flex-start}
 }
 @media (prefers-reduced-motion:reduce){.nx172b-bar span{transition:none}}
+
+/* 177-B CLS 예약: 온보딩 카드(552px @768~1280)가 #games 앞에 늦게 주입돼
+   홈 CLS 0.41(@1280 실측, 기준선 0.035). base.html 조기 스크립트가 카드가
+   실제로 뜰 방문자에게만 html[data-nx172-reserve]를 첫 페인트 전에 심고,
+   그때만 #games에 카드 높이만큼 예약한다. 기존 유저·카드 주입 후에는 예약 없음. */
+@media (min-width:768px){
+  html[data-nx172-reserve="full"] .nh-home:not(:has(>.nx172b)) #games{margin-top:554px}
+  html[data-nx172-reserve="reopen"] .nh-home:not(:has(>.nx172b)) #games{margin-top:58px}
+}

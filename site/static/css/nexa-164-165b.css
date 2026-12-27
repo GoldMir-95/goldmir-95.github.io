@@ -39,3 +39,15 @@
   .nx164-select{flex:1 1 160px}
   .nx164-blabel{flex-basis:84px}
 }
+
+/* 177-B CLS 예약: .nx164 카드는 defer JS가 상단에 주입해 아래 콘텐츠를 밀어낸다
+   (실측 @1280 lol 0.21·tft 0.17·silver 0.097, 기준선 d6fb7c82는 0.05/0.02/0.005).
+   카드가 아직 없을 때만 앵커에 카드 높이만큼 margin을 예약하고, 주입되는 순간
+   :has()로 예약이 사라져 순이동이 0에 가깝다. 예약값은 @768~1280 실측 카드
+   높이+상하 마진(붕괴분 보정). 모바일은 카드 높이가 언어·폭마다 크게 달라
+   (@390 lol 881px) 잘못 예약하면 오히려 시프트를 만들므로 적용하지 않는다. */
+@media (min-width:768px){
+  html[data-nxs-game="lol"] #main:not(:has(>.nx164)) #view-mayhem{margin-top:533px}
+  html[data-nxs-game="tft"] #main:not(:has(>.nx164)) #view-decks{margin-top:278px}
+  html[data-nxs-game="silver-palace"] #main:not(:has(>.nx164)) .lineup{margin-top:543px}
+}

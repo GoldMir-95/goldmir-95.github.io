@@ -35,6 +35,7 @@
 .nx175-badge.is-pass{color:var(--nx-up,#047857)}
 .nx175-badge.is-warn{color:var(--nx-warn,#92400e)}
 .nx175-badge.is-fail{color:var(--nx-accent,#c9184a)}
+.nx175-badge.is-pending{color:var(--nx-muted,#5b6577)}
 .nx175-checks{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
 .nx175-checks li{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;min-width:0}
 .nx175-checks li>span:last-child{display:grid;gap:1px;overflow-wrap:anywhere}
