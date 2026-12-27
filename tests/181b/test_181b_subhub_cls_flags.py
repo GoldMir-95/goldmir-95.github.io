@@ -33,7 +33,7 @@ class PokemonClsTest(unittest.TestCase):
             "#arena:empty{min-height:72px}",
             "@media (max-width:900px){#arena:empty{min-height:76px}}",
             "@media (max-width:600px){#arena:empty{min-height:0}}",
-            ".pk-gift-row{min-height:68px}",
+            ".pk-gift-row:empty{min-height:68px}",  # 183-B: :empty 한정으로 교정
             ".pk-cmp-tray:empty{display:block;min-height:38px",
             "#quick-weak:empty{min-height:65px",
             "#rank-rows:empty{min-height:1250px}",

@@ -1,4 +1,4 @@
-"""170-B: 반영 체크 카드 + 패치 델타 요약(실데이터만) 정적 검증."""
+"""170-B: 패치 델타 요약(실데이터만) 정적 검증. 반영 체크는 184-B에서 제거."""
 import json
 import pathlib
 import subprocess
@@ -14,10 +14,10 @@ def test_include_two_lines():
     assert BASE.count("nexa-170-171b.js") == 1
 
 
-def test_release_checks_no_done_claim():
-    for item in ["병합 순서·충돌 해소 확인", "빌드·테스트 검증", "운영 화면 반영 확인"]:
-        assert item in JS
-    assert "완료" not in JS.split("RELEASE_CHECKS")[1].split("]")[0]
+def test_release_checks_not_rendered():
+    # 184-B: 내부 반영 체크리스트는 공개 화면에 렌더하지 않는다.
+    for item in ["병합 순서·충돌 해소 확인", "빌드·테스트 검증", "RELEASE_CHECKS", "반영 체크"]:
+        assert item not in JS, item
 
 
 def test_delta_uses_real_generated_file():

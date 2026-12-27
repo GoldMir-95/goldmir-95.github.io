@@ -12,6 +12,5 @@
 .nx170-row{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:13px}
 .nx170-row input{flex:1;min-width:0}
 .nx170-delta-head{font-weight:700;margin:0 0 4px}
-.nx170-delta-list,.nx170-checks{margin:8px 0 0;padding-left:18px;font-size:13px;line-height:1.7;word-break:keep-all}
-.nx170-checks{opacity:.75;border-top:1px solid var(--border,#e5e7eb);padding-top:10px;list-style:none;padding-left:0}
+.nx170-delta-list{margin:8px 0 0;padding-left:18px;font-size:13px;line-height:1.7;word-break:keep-all}
 @media (max-width:640px){.nx170-wrap{grid-template-columns:minmax(0,1fr)}}

@@ -16,19 +16,23 @@ def read(rel):
 
 class HomeClsReservationTest(unittest.TestCase):
     def test_mobile_172_reserve_per_lang_width(self):
+        # 183-B: #games margin-top 예약을 빌드 슬롯(.nx172b-slot) min-height로 이전.
+        # 값은 카드 실측 높이(179-B margin 표에서 붕괴 보정 6px 제거).
         css = read("site/static/css/nexa-172b.css")
         for sel in (
-            # @390 ko 카드 883 + 마진 14 - 붕괴 8
-            'html[lang="ko"][data-nx172-reserve="full"] .nh-home:not(:has(>.nx172b)) #games{margin-top:889px}',
-            # @360 ko 902+6, en 925+6
-            'html[lang="ko"][data-nx172-reserve="full"] .nh-home:not(:has(>.nx172b)) #games{margin-top:908px}',
-            'html[lang="en"][data-nx172-reserve="full"] .nh-home:not(:has(>.nx172b)) #games{margin-top:931px}',
-            'html[lang="zh-Hant"][data-nx172-reserve="full"] .nh-home:not(:has(>.nx172b)) #games{margin-top:833px}',
-            'html[data-nx172-reserve="reopen"] .nh-home:not(:has(>.nx172b)) #games{margin-top:50px}',
+            'html[lang="ko"][data-nx172-reserve="full"] .nx172b-slot{min-height:883px}',
+            'html[lang="ko"][data-nx172-reserve="full"] .nx172b-slot{min-height:902px}',
+            'html[lang="en"][data-nx172-reserve="full"] .nx172b-slot{min-height:925px}',
+            'html[lang="zh-Hant"][data-nx172-reserve="full"] .nx172b-slot{min-height:827px}',
+            'html[data-nx172-reserve="reopen"] .nx172b-slot{min-height:44px}',
+            # 데스크톱 카드 실측 552px
+            'html[data-nx172-reserve="full"] .nx172b-slot{min-height:552px}',
+            # 마커 없으면 슬롯 자체가 사라져 기존 유저 빈 공간 없음
+            '.nx172b-slot{display:none}',
         ):
             self.assertIn(sel, css)
-        # 데스크톱 177-B 예약 유지
-        self.assertIn('#games{margin-top:554px}', css)
+        # 구 margin 예약 잔존 금지(슬롯과 이중 예약 방지)
+        self.assertNotIn('#games{margin-top:', css)
 
     def test_pinned_reserve_marker_and_css(self):
         base = read("site/templates/base.html")
@@ -56,12 +60,11 @@ class HomeClsReservationTest(unittest.TestCase):
 
 
 class OpsPreflightTest(unittest.TestCase):
-    def test_preflight_items_not_duplicating_recovery(self):
+    def test_preflight_not_rendered_publicly(self):
+        # 184-B: 프리플라이트 체크리스트는 공개 화면에서 제거됐다.
         js = read("site/static/js/nexa-168-169b.js")
-        self.assertIn("var PREFLIGHT_ITEMS = [", js)
-        self.assertIn("홈 CLS 0.1 미만", js)
-        self.assertIn("배포 전 프리플라이트", js)
-        self.assertIn("PREFLIGHT_ITEMS: PREFLIGHT_ITEMS", js)
+        self.assertNotIn("PREFLIGHT_ITEMS", js)
+        self.assertNotIn("프리플라이트", js)
 
 
 if __name__ == "__main__":

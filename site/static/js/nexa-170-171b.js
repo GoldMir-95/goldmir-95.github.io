@@ -1,13 +1,12 @@
-/* 170~171-B — 오버레이 미리보기(171-A 스펙) + 패치 델타 요약(실데이터) + 반영 체크(170-A 런북).
-   날조 없음: 델타는 data/generated/meta-deltas.json 실측값만, 체크 항목은 완료 주장이 아닌
-   검증 항목 목록이다. 오버레이는 웹 미리보기이며 실제 데스크톱 앱이 아니다. */
+/* 170~171-B — 오버레이 미리보기 + 패치 델타 요약(실데이터).
+   날조 없음: 델타는 data/generated/meta-deltas.json 실측값만 표시한다.
+   내부 반영·검증 체크리스트는 공개 화면에 렌더하지 않는다(184-B).
+   오버레이는 웹 미리보기이며 실제 데스크톱 앱이 아니다. */
 (function () {
   "use strict";
 
   /* 171-A (PR #312) 스펙 상수: 360×520 · Alt+X 표시/숨김 · Alt+C 클릭 통과 · 투명도 40~95%(기본 92) */
   var OVERLAY_SPEC = { width: 360, height: 520, opacityMin: 40, opacityMax: 95, opacityDefault: 92, storageKey: "nexa:overlay-ui:v1" };
-  /* 170-A (PR #313) 마스터 병합 런북의 반영 검증 항목(완료 표시 아님) */
-  var RELEASE_CHECKS = ["병합 순서·충돌 해소 확인", "빌드·테스트 검증", "데이터 재생성 확인", "운영 화면 반영 확인"];
 
   function clampOpacity(v) {
     var n = Math.round(Number(v));
@@ -30,7 +29,7 @@
   }
 
   if (typeof module !== "undefined" && module.exports) {
-    module.exports = { OVERLAY_SPEC: OVERLAY_SPEC, RELEASE_CHECKS: RELEASE_CHECKS, clampOpacity: clampOpacity, summarizeDeltas: summarizeDeltas };
+    module.exports = { OVERLAY_SPEC: OVERLAY_SPEC, clampOpacity: clampOpacity, summarizeDeltas: summarizeDeltas };
     return;
   }
   if (typeof document === "undefined") return;
@@ -97,15 +96,12 @@
     }
   });
 
-  /* (2) 패치 델타 요약 + 반영 체크 */
+  /* (2) 패치 델타 요약 */
   var card2 = el("div", "nx170-card");
   card2.setAttribute("data-component", "PatchDeltaSummary");
   card2.appendChild(el("h2", "nx170-title", "최근 패치·메타 변화"));
   var body = el("div", "nx170-delta", "불러오는 중…");
   card2.appendChild(body);
-  var checks = el("ul", "nx170-checks");
-  RELEASE_CHECKS.forEach(function (c) { checks.appendChild(el("li", "", "반영 체크 · " + c)); });
-  card2.appendChild(checks);
 
   wrap.appendChild(card1); wrap.appendChild(card2);
   footer.parentNode.insertBefore(wrap, footer);

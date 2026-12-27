@@ -733,7 +733,7 @@ EXTRA_APP_PENDING_CONTRACT: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("JSON-LD", (r'<script type="application/ld\+json">',)),
     ("JSON-LD dateModified", (r'"dateModified"',)),
     ("AdSense 소유확인 메타", (r'<meta name="google-adsense-account"',)),
-    ("허브 홈 링크", (r'href="\{\{BASE\}\}/"',)),
+    ("허브 홈 링크", (r'href="\{\{BASE\}\}/{lang}/"',)),
     ("탭 앵커(id=\"tab-…\")", (r'id="tab-[A-Za-z0-9_-]+"',)),
 )
 _EXTRA_APP_KNOWN_PLACEHOLDERS = ("ORIGIN", "BASE", "SITE_NAME", "BUILD_DATE", "BUILD_ID", "NAV")
@@ -745,7 +745,7 @@ def extra_app_contract_missing(slug: str) -> list[str]:
     · site/extra/<slug>/index.html 실재
     · 공통 크롬 계약 — unify_extra_chrome 이 data-nx-lang 이 없을 때 data-nx-nav-toggle 을 요구
     · check_build 의 독립 허브 표지 — canonical · og:title/image · hreflang · JSON-LD(dateModified) ·
-      애드센스 소유확인 메타 · 루트 홈 링크 · 탭 앵커(검색 색인 하위 툴)
+      애드센스 소유확인 메타 · 언어 홈 링크({{BASE}}/<lang>/) · 탭 앵커(검색 색인 하위 툴)
     · 치환되지 않을 미지의 {{PLACEHOLDER}} 없음
     · data/apps.json pending_apps.<slug> 메타(이름·별칭·도구·상태, #tab- 앵커 도구 1개 이상) 실재
     · data/i18n.json hub.<slug>.card 또는 .desc 3언어 키 실재(120-A I18nCoverageTests)
@@ -3076,6 +3076,9 @@ class Site:
     <ul class="nh-pinned-list" data-pinned-list></ul>
   </div>
 </section>
+<!-- 183-B CLS slot: JS fills the 172 onboarding card here instead of insertBefore;
+     reserve marker expands it to card height from first paint. -->
+<section class="nx172b nx172b-slot" data-nx172b-slot aria-hidden="true"></section>
 <section class="nh-sec nh-games" id="games">
   <div class="nh-wrap">
     <div class="nh-sec-head nh-sec-head--games">

@@ -134,12 +134,20 @@
   if (typeof document === "undefined") return;
   var home = document.querySelector(".nh-home");
   if (!home || document.querySelector("[data-nx172b]")) return;
+  /* 183-B: 빌드가 심은 예약 슬롯(.nx172b-slot)을 제자리에서 채운다.
+     insertBefore로 #games를 밀지 않으므로 예약 높이가 어긋나도 이동이 슬롯 안에서 끝난다. */
+  var slot = home.querySelector("[data-nx172b-slot]");
 
   var storage = window.localStorage;
   var state = readJson(storage, KEY, null);
   var favCount = listCount(storage, FAV_KEY);
   var visitCount = listCount(storage, VISIT_KEY);
-  if (!state && isEstablished(favCount, visitCount)) return;
+  if (!state && isEstablished(favCount, visitCount)) {
+    /* 조기 마커와 판정이 어긋난 경우(다른 탭에서 상태 변경) 빈 슬롯 예약을 걷는다 */
+    if (slot) slot.remove();
+    document.documentElement.removeAttribute("data-nx172-reserve");
+    return;
+  }
 
   var lang = pickLang(document.body && document.body.getAttribute("data-lang"));
   var t = STRINGS[lang];
@@ -150,8 +158,10 @@
     try { storage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
   }
 
-  var section = document.createElement("section");
+  var section = slot || document.createElement("section");
   section.className = "nx172b";
+  section.removeAttribute("data-nx172b-slot");
+  section.removeAttribute("aria-hidden");
   section.setAttribute("data-nx172b", "");
   section.setAttribute("aria-label", t.title);
 
@@ -212,7 +222,7 @@
 
   render();
   save();
-  /* 182-B: insertBefore 상단 삽입이 모바일 CLS 원인(184-C)이라 appendChild로 전환.
-     하단 배치라 기존 콘텐츠를 밀지 않는다. */
-  home.appendChild(section);
+  if (!slot) { /* 슬롯 없는 구버전 HTML 캐시 폴백: 182-B대로 appendChild(상단 삽입 CLS 방지) */
+    home.appendChild(section);
+  }
 })();

@@ -3,6 +3,12 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<script>/* 183-B CLS 조기 마커: 저장된 최근/비교 채움 높이를 첫 페인트부터 예약 */
+(function(){try{var r=JSON.parse(localStorage.getItem('nexa:pkm:recent:v1')||'[]');
+var c=JSON.parse(localStorage.getItem('nexa:pkm:cmp:v1')||'[]');
+if(Array.isArray(r)&&r.length)document.documentElement.setAttribute('data-pk-recent','');
+if(Array.isArray(c)&&c.length)document.documentElement.setAttribute('data-pk-cmp',String(Math.min(c.length,3)));
+}catch(e){}})();</script>
 <title>포켓몬 챔피언스 사용률 랭킹 · 18타입 상성 계산기 | 포챔스</title>
 <meta name="description" content="포켓몬 챔피언스(포챔스) 허브. 시즌 M-9 공식 랭크배틀 싱글·더블 사용률, 18타입 방어 상성 계산기, 실제 최상위 배틀팀 4팀과 샘플 세팅, 도구 채용률, 레귤레이션 M-D(메가진화) 기준 데이터를 한 화면에 정리했습니다." />
 <!-- NEXA 애드센스 -->
@@ -673,21 +679,59 @@ html{scrollbar-gutter:stable}
 #arena:empty{min-height:72px}
 @media (max-width:900px){#arena:empty{min-height:76px}}
 @media (max-width:600px){#arena:empty{min-height:0}}
-.pk-gift-row{min-height:68px}
+/* 183-B: 181-B 예약값이 @768 위주라 모바일·전이 폭에서 어긋나 있었다(채움 후
+   실측 @340~1280: gift 115@390·rows 1416@390·quick 95@390 등). 폭별 표로 교정.
+   gift는 코드·D-day 길이에 따라 흔들릴 수 있어 :empty일 때만 예약한다. */
+.pk-gift-row:empty{min-height:68px}
+@media (max-width:719px){.pk-gift-row:empty{min-height:94px}}
+@media (max-width:619px){.pk-gift-row:empty{min-height:84px}}
+@media (max-width:499px){.pk-gift-row:empty{min-height:91px}}
+@media (max-width:399px){.pk-gift-row:empty{min-height:115px}}
 .pk-cmp-tray:empty{display:block;min-height:38px;box-sizing:border-box}
+@media (max-width:369px){.pk-cmp-tray:empty{min-height:63px}}
 #quick-weak:empty{min-height:65px;box-sizing:border-box}
+@media (max-width:559px){#quick-weak:empty{min-height:95px}}
 #rank-rows:empty{min-height:1250px}
 @media (max-width:900px){#rank-rows:empty{min-height:1268px}}
 @media (max-width:767px){#rank-rows:empty{min-height:1130px}}
+@media (max-width:499px){#rank-rows:empty{min-height:1161px}}
+@media (max-width:449px){#rank-rows:empty{min-height:1272px}}
+@media (max-width:399px){#rank-rows:empty{min-height:1416px}}
+@media (max-width:369px){#rank-rows:empty{min-height:1551px}}
+@media (max-width:349px){#rank-rows:empty{min-height:1843px}}
+/* 183-B 간헐 스파이크(187-C 0.7193@768 5회 중 1회) 후보 차단:
+   ① 저장된 최근/비교가 있으면 init 채움이 recent +52·cmp 트레이 +315px를
+      한 번에 밀어낸다 — head 조기 스크립트 마커로 첫 페인트부터 예약하고
+      첫 렌더에서 마커를 걷는다.
+   ② rank-expand(hidden→44px)와 우측 레일(238→1675px@768) 채움은 예약이
+      없었다 — init 완료(.pk-ready) 전까지만 높이를 잡아 둔다. */
+html[data-pk-recent] #pk-recent[hidden]{display:flex!important;visibility:hidden;min-height:52px;box-sizing:border-box}
+@media (max-width:600px){html[data-pk-recent] #pk-recent[hidden]{min-height:61px}}
+html[data-pk-cmp] .pk-cmp-tray{min-height:353px;box-sizing:border-box}
+html[data-pk-cmp="3"] .pk-cmp-tray{min-height:379px}
+@media (max-width:600px){html[data-pk-cmp="3"] .pk-cmp-tray{min-height:452px}}
+html:not(.pk-ready) .rank-expand[hidden]{display:block!important;visibility:hidden}
+html:not(.pk-ready) .nx-rail{visibility:hidden;min-height:1932px}
+@media (max-width:1049px){html:not(.pk-ready) .nx-rail{min-height:1562px}}
+@media (max-width:899px){html:not(.pk-ready) .nx-rail{min-height:1612px}}
+@media (max-width:829px){html:not(.pk-ready) .nx-rail{min-height:1675px}}
+@media (max-width:767px){html:not(.pk-ready) .nx-rail{min-height:1782px}}
+@media (max-width:449px){html:not(.pk-ready) .nx-rail{min-height:1937px}}
+@media (max-width:399px){html:not(.pk-ready) .nx-rail{min-height:2000px}}
+@media (max-width:369px){html:not(.pk-ready) .nx-rail{min-height:2019px}}
+@media (max-width:349px){html:not(.pk-ready) .nx-rail{min-height:2093px}}
 /* 181-B: prerender 카드 content-visibility 추정 높이(320px)와 실제가 달라 스크롤 중
    아래가 밀린다 — 이 페이지에서는 처음부터 실제 높이로 렌더 */
 .prerender-summary{content-visibility:visible}
 /* 181-B: defer 132b가 랭크 카드헤드에 자동계산 토글 칩을 붙이며 +26px 밀렸다
    (CLS 0.0506). 칩이 없을 때만 최종 헤드 높이를 예약(:has 패턴, 177-B와 동일). */
-#view-rank .card-head:has(>#rank-title):not(:has(>.nx141-autocalc)){min-height:103px;box-sizing:border-box}
-@media (max-width:1100px){#view-rank .card-head:has(>#rank-title):not(:has(>.nx141-autocalc)){min-height:73px}}
-@media (max-width:1000px){#view-rank .card-head:has(>#rank-title):not(:has(>.nx141-autocalc)){min-height:103px}}
+/* 183-B: 칩 도착 후 헤드 실측으로 교정(@390 171·@520 125·@1000만 73 등 비단조) */
+#view-rank .card-head:has(>#rank-title):not(:has(>.nx141-autocalc)){min-height:103px;box-sizing:border-box;align-content:flex-start}
+@media (min-width:961px) and (max-width:1020px){#view-rank .card-head:has(>#rank-title):not(:has(>.nx141-autocalc)){min-height:73px}}
 @media (max-width:700px){#view-rank .card-head:has(>#rank-title):not(:has(>.nx141-autocalc)){min-height:98px}}
+@media (max-width:559px){#view-rank .card-head:has(>#rank-title):not(:has(>.nx141-autocalc)){min-height:125px}}
+@media (max-width:499px){#view-rank .card-head:has(>#rank-title):not(:has(>.nx141-autocalc)){min-height:153px}}
+@media (max-width:399px){#view-rank .card-head:has(>#rank-title):not(:has(>.nx141-autocalc)){min-height:171px}}
 .pk-recent{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
 .scope-tag,.badge-mega{white-space:nowrap;word-break:keep-all;flex-shrink:0}
 </style>
@@ -796,6 +840,12 @@ html{scrollbar-gutter:stable}
         <div class="card-body" id="risers"></div>
         <p class="src">출처: poch.ms #24 — 싱글 인증 151팀의 같은 주 안의 전반부 대비 후반부 사용률 변화(더블 자료 아님). 표본이 151팀으로 작아 주 단위 변동이 크게 나옵니다.</p>
       </div>
+      <!-- 183-B: TOP10 핵심 섹션(566px@768) 예약 슬롯. defer 말단 append는
+           도착이 늦고 그 사이 스크롤하면 아래 전체를 밀어 간헐 CLS 0.72
+           스파이크를 만들었다(지연 재현 0.49). 슬롯 뒤 파서 블로킹
+           스크립트가 아래 콘텐츠 파싱 전에 슬롯을 섹션으로 교체한다. -->
+      <div data-nx166-slot="pokemon" aria-hidden="true"></div>
+      <script src="{{BASE}}/assets/js/nexa-166-167b.js?v={{BUILD_ID}}"></script>
     </section>
 
     <section class="view" id="view-type" role="tabpanel" aria-labelledby="tab-type" hidden data-sub="calc">
@@ -1162,6 +1212,7 @@ function saveRecent(){try{localStorage.setItem(PK_RECENT_KEY,JSON.stringify(stat
 function pushRecent(k){const i=state.recent.indexOf(k);if(i>=0)state.recent.splice(i,1);state.recent.unshift(k);state.recent=state.recent.slice(0,6);saveRecent();renderRecent();}
 function clearRecent(){state.recent=[];saveRecent();renderRecent();}
 function renderRecent(){
+  if(document.documentElement.removeAttribute)document.documentElement.removeAttribute('data-pk-recent'); /* 183-B 예약 해제 */
   const host=document.getElementById('pk-recent'); if(!host)return;
   const list=state.recent.map(k=>MON[k]).filter(Boolean);
   host.hidden=!list.length;
@@ -1355,6 +1406,7 @@ function togglePkCmp(k){
 }
 function clearPkCmp(){state.cmp=[];savePkCmp();renderRank();renderPkCmp();}
 function renderPkCmp(){
+  if(document.documentElement.removeAttribute)document.documentElement.removeAttribute('data-pk-cmp'); /* 183-B 예약 해제 */
   const box=document.getElementById('pk-cmp-tray'); if(!box)return;
   const single=state.mode==='single';
   const picked=state.cmp.map(k=>MON[k]).filter(Boolean);
@@ -1880,6 +1932,7 @@ function toggleTheme() {
   const _h=location.hash.match(/^#mon-(.+)$/); if(_h&&MON[_h[1]]) state.sel=_h[1]; renderPicker(); document.getElementById('pk-type').innerHTML='<option value="">모든 타입 ('+D.mons.length+'종)</option>'+TYPES.map(t=>`<option value="${t}">${t} · ${D.mons.filter(m=>m.t.includes(t)).length}종</option>`).join(''); /* 070-C 타입별 개수 */ renderParty(); renderCalc(); renderDetail(); renderQuick();
   renderTables(); renderLandscape(); renderRating();
   renderTeams(); renderSources();
+  if(document.documentElement.classList)document.documentElement.classList.add('pk-ready'); /* 183-B expand·레일 예약 해제 */
   /* defer 로 도착한 공식 아트워크 반영 (실패 시 타입색 이니셜 초상 폴백 유지) */
   document.addEventListener('DOMContentLoaded', () => {
     if (!window.POKEMON_ICONS) return;
@@ -1990,6 +2043,5 @@ function toggleTheme() {
 })();
 </script>
 <script src="{{BASE}}/assets/js/nexa-132b.js?v={{BUILD_ID}}" defer></script>
-<script src="{{BASE}}/assets/js/nexa-166-167b.js?v={{BUILD_ID}}" defer></script>
 </body>
 </html>

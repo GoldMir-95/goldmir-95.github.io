@@ -43,48 +43,44 @@
 }
 @media (prefers-reduced-motion:reduce){.nx172b-bar span{transition:none}}
 
-/* 177-B CLS 예약: 온보딩 카드(552px @768~1280)가 #games 앞에 늦게 주입돼
-   홈 CLS 0.41(@1280 실측, 기준선 0.035). base.html 조기 스크립트가 카드가
-   실제로 뜰 방문자에게만 html[data-nx172-reserve]를 첫 페인트 전에 심고,
-   그때만 #games에 카드 높이만큼 예약한다. 기존 유저·카드 주입 후에는 예약 없음. */
-@media (min-width:768px){
-  html[data-nx172-reserve="full"] .nh-home:not(:has(>.nx172b)) #games{margin-top:554px}
-  html[data-nx172-reserve="reopen"] .nh-home:not(:has(>.nx172b)) #games{margin-top:58px}
-}
-
-/* 179-B CLS 예약(모바일): 177-B 예약이 ≥768px뿐이라 @360/@390 홈 CLS 1.05 실측
-   (#games 0.86 + 카드 자체 0.19, 카드 높이 ko 902/883px). 아래 값은 언어·폭별
-   실측 카드 높이+상단 마진 14px-8px (루틴 스트립 하단 마진과 붕괴되는 분,
-   headless Chromium 신규 방문자 기준). reopen 칩은 44+14-8=50px. */
+/* 183-B CLS 슬롯 예약: 177/179-B의 #games margin-top 예약을 빌드 슬롯
+   (.nx172b-slot, #games 바로 앞)의 min-height로 옮겼다. 슬롯은 첫 페인트부터
+   흐름 안에 있어 margin 붕괴 보정(-8px)·:has() 의존이 없고, JS는 insertBefore
+   없이 슬롯을 제자리에서 채운다. 값은 카드 실측 높이(언어·폭별, 179-B 표에서
+   margin 보정분 6px을 뺀 값 + 데스크톱 552px 실측). 예약 마커가 없으면
+   (기존 유저) 슬롯은 display:none이라 빈 공간이 남지 않는다. */
+.nx172b-slot{display:none}
+html[data-nx172-reserve] .nx172b-slot{display:block;visibility:hidden}
+html[data-nx172-reserve="full"] .nx172b-slot{min-height:552px}
+html[data-nx172-reserve="reopen"] .nx172b-slot{min-height:44px}
 @media (max-width:767px){
-  html[data-nx172-reserve="reopen"] .nh-home:not(:has(>.nx172b)) #games{margin-top:50px}
-  html[lang="ko"][data-nx172-reserve="full"] .nh-home:not(:has(>.nx172b)) #games{margin-top:578px}
-  html[lang="en"][data-nx172-reserve="full"] .nh-home:not(:has(>.nx172b)) #games{margin-top:577px}
-  html[lang="zh-Hant"][data-nx172-reserve="full"] .nh-home:not(:has(>.nx172b)) #games{margin-top:558px}
+  html[lang="ko"][data-nx172-reserve="full"] .nx172b-slot{min-height:572px}
+  html[lang="en"][data-nx172-reserve="full"] .nx172b-slot{min-height:571px}
+  html[lang="zh-Hant"][data-nx172-reserve="full"] .nx172b-slot{min-height:552px}
 }
 @media (max-width:599px){
-  html[lang="ko"][data-nx172-reserve="full"] .nh-home:not(:has(>.nx172b)) #games{margin-top:814px}
-  html[lang="en"][data-nx172-reserve="full"] .nh-home:not(:has(>.nx172b)) #games{margin-top:814px}
-  html[lang="zh-Hant"][data-nx172-reserve="full"] .nh-home:not(:has(>.nx172b)) #games{margin-top:794px}
+  html[lang="ko"][data-nx172-reserve="full"] .nx172b-slot{min-height:808px}
+  html[lang="en"][data-nx172-reserve="full"] .nx172b-slot{min-height:808px}
+  html[lang="zh-Hant"][data-nx172-reserve="full"] .nx172b-slot{min-height:788px}
 }
 @media (max-width:519px){
-  html[lang="ko"][data-nx172-reserve="full"] .nh-home:not(:has(>.nx172b)) #games{margin-top:852px}
-  html[lang="en"][data-nx172-reserve="full"] .nh-home:not(:has(>.nx172b)) #games{margin-top:908px}
-  html[lang="zh-Hant"][data-nx172-reserve="full"] .nh-home:not(:has(>.nx172b)) #games{margin-top:814px}
+  html[lang="ko"][data-nx172-reserve="full"] .nx172b-slot{min-height:846px}
+  html[lang="en"][data-nx172-reserve="full"] .nx172b-slot{min-height:902px}
+  html[lang="zh-Hant"][data-nx172-reserve="full"] .nx172b-slot{min-height:808px}
 }
 @media (max-width:429px){
-  html[lang="ko"][data-nx172-reserve="full"] .nh-home:not(:has(>.nx172b)) #games{margin-top:889px}
-  html[lang="en"][data-nx172-reserve="full"] .nh-home:not(:has(>.nx172b)) #games{margin-top:931px}
-  html[lang="zh-Hant"][data-nx172-reserve="full"] .nh-home:not(:has(>.nx172b)) #games{margin-top:833px}
+  html[lang="ko"][data-nx172-reserve="full"] .nx172b-slot{min-height:883px}
+  html[lang="en"][data-nx172-reserve="full"] .nx172b-slot{min-height:925px}
+  html[lang="zh-Hant"][data-nx172-reserve="full"] .nx172b-slot{min-height:827px}
 }
 @media (max-width:389px){
-  html[lang="ko"][data-nx172-reserve="full"] .nh-home:not(:has(>.nx172b)) #games{margin-top:908px}
-  html[lang="zh-Hant"][data-nx172-reserve="full"] .nh-home:not(:has(>.nx172b)) #games{margin-top:871px}
+  html[lang="ko"][data-nx172-reserve="full"] .nx172b-slot{min-height:902px}
+  html[lang="zh-Hant"][data-nx172-reserve="full"] .nx172b-slot{min-height:865px}
 }
 @media (max-width:359px){
-  html[lang="ko"][data-nx172-reserve="full"] .nh-home:not(:has(>.nx172b)) #games{margin-top:951px}
-  html[lang="en"][data-nx172-reserve="full"] .nh-home:not(:has(>.nx172b)) #games{margin-top:951px}
-  html[lang="zh-Hant"][data-nx172-reserve="full"] .nh-home:not(:has(>.nx172b)) #games{margin-top:889px}
+  html[lang="ko"][data-nx172-reserve="full"] .nx172b-slot{min-height:945px}
+  html[lang="en"][data-nx172-reserve="full"] .nx172b-slot{min-height:945px}
+  html[lang="zh-Hant"][data-nx172-reserve="full"] .nx172b-slot{min-height:883px}
 }
 
 /* 179-B CLS 예약(pinned): 즐겨찾기 유저는 hub.js가 #my-games hidden을 늦게 풀어

@@ -75,7 +75,12 @@
     if (!host) return;
     var wrap = document.createElement("div");
     wrap.innerHTML = conf[1]();
-    host.appendChild(wrap.firstChild);
+    /* 183-B: 예약 슬롯이 있으면 그 자리에서 교체한다. 포켓몬은 슬롯 바로 뒤
+       파서 블로킹 스크립트로 실행돼 아래 콘텐츠 파싱 전에 섹션이 들어가므로
+       스크립트 도착이 늦어도(간헐 CLS 0.72 스파이크) 시프트가 0이다. */
+    var slot = host.querySelector("[data-nx166-slot]");
+    if (slot && slot.parentNode) slot.parentNode.replaceChild(wrap.firstChild, slot);
+    else host.appendChild(wrap.firstChild);
     var sel = document.getElementById("nx166-deck");
     if (sel) sel.addEventListener("change", function () {
       var d = DATA.tft[Number(sel.value)] || DATA.tft[0];
@@ -84,7 +89,11 @@
     });
   }
   if (typeof document !== "undefined") {
-    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount);
+    /* 183-B: 슬롯이 이미 파싱됐으면 DCL을 기다리지 않고 즉시 마운트한다
+       (기다리면 아래 콘텐츠가 먼저 그려져 시프트가 재발). 슬롯 없는
+       페이지(tft·arc)는 기존처럼 DCL/즉시 마운트. */
+    if (document.querySelector("[data-nx166-slot]")) mount();
+    else if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount);
     else mount();
   }
   if (typeof module !== "undefined" && module.exports) {
