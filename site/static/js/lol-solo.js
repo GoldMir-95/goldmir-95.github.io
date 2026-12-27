@@ -107,15 +107,16 @@
     if (editById[c.id]) return { label: '편집 추천 ' + editById[c.id].tier, cls: 'is-edit' };
     return null;
   }
-  function winOf(c) {
+  function winOf(c, posOverride) {
     var m = measuredById[c.id];
-    if (!m || (state.pos !== 'all' && state.pos !== 'top')) return null;
+    var pos = posOverride || state.pos;
+    if (!m || (pos !== 'all' && pos !== 'top')) return null;
     var v = parseFloat(String(m.win).replace(/[^0-9.]/g, ''));
     return isNaN(v) ? null : v;
   }
-  function metaOf(c) {
+  function metaOf(c, posOverride) {
     var mp = mainPos(c);
-    var posKey = state.pos !== 'all' ? state.pos : (mp && mp.key);
+    var posKey = posOverride || (state.pos !== 'all' ? state.pos : (mp && mp.key));
     if (!posKey) return { tier: 'D', score: 0, pos: null };
     var rate = rateOf(c, posKey) || 0;
     var pool = state.champs.map(function (x) { return rateOf(x, posKey) || 0; })
@@ -125,15 +126,15 @@
     var bonus = 0, e = editById[c.id];
     if (e && e.pos === posKey) bonus += e.tier === 'S' ? 20 : e.tier === 'A' ? 14 : 8;
     var m = measuredById[c.id];
-    if (m && (posKey === 'top' || state.pos === 'all')) {
+    if (m && posKey === 'top') {
       bonus += m.rank <= 3 ? 20 : m.rank <= 7 ? 14 : 8;
-      var w = winOf(c);
+      var w = winOf(c, posKey);
       if (w != null) bonus += Math.max(0, Math.min(6, (w - 50) * 2));
     }
     var score = Math.round(pctile * 70 + bonus);
     /* 편집 추천·실측 순위가 플레이 비율(구 패치 비율 포함)에 묻히지 않게 하한 보장 */
     if (e && e.pos === posKey) score = Math.max(score, e.tier === 'S' ? 74 : e.tier === 'A' ? 58 : 45);
-    if (m && (posKey === 'top' || state.pos === 'all')) score = Math.max(score, m.rank <= 3 ? 82 : m.rank <= 7 ? 68 : 55);
+    if (m && posKey === 'top') score = Math.max(score, m.rank <= 3 ? 82 : m.rank <= 7 ? 68 : 55);
     var tier = score >= 78 ? 'S' : score >= 62 ? 'A' : score >= 45 ? 'B' : score >= 28 ? 'C' : 'D';
     return { tier: tier, score: score, pos: posKey };
   }
@@ -206,60 +207,100 @@
     });
     return list;
   }
-  function detailHtml(c) {
+  /* 챔피언 상세 페이지: 목록을 대체하는 전용 화면(클릭·검색·딥링크 진입).
+     기본 스탯 바·칩은 실사용 가치가 낮아 제거하고,
+     메타 티어·순위·플레이 비율·실측 승률/픽률/밴률·룬·상대 통계 중심으로 구성한다. */
+  var skillCache = {};
+  function champById(id) { return state.champs.filter(function (x) { return x.id === id; })[0] || null; }
+  function matchChamps(q) {
+    q = String(q || '').toLowerCase().replace(/\s/g, '');
+    if (!q) return [];
+    return state.champs.filter(function (c) {
+      var hay = (c.name + c.id).toLowerCase().replace(/\s/g, '');
+      return hay.indexOf(q) >= 0 || choseong(c.name).indexOf(q) >= 0;
+    }).sort(function (a, b) {
+      var ea = a.name.replace(/\s/g, '') === q ? 0 : 1, eb = b.name.replace(/\s/g, '') === q ? 0 : 1;
+      return ea - eb || metaOf(b).score - metaOf(a).score;
+    }).slice(0, 8);
+  }
+  function searchHtml() {
+    var sug = state.q ? matchChamps(state.q) : [];
+    return '<div class="lsx-search-wrap"><label class="lsx-search"><span aria-hidden="true">⌕</span>'
+      + '<input id="lsx-q" type="search" placeholder="챔피언 검색 → 상세 이동" value="' + esc(state.q) + '" aria-label="챔피언 검색" autocomplete="off"></label>'
+      + (sug.length ? '<div class="lsx-suggest" role="listbox">' + sug.map(function (c) {
+          var meta = metaOf(c), mp = mainPos(c);
+          return '<button type="button" role="option" data-lsx-suggest="' + esc(c.id) + '">'
+            + '<img src="' + champIcon(c.id) + '" alt="" width="28" height="28" loading="lazy">'
+            + '<b>' + esc(c.name) + '</b><small>' + esc(mp ? mp.label : '') + ' · ' + esc((c.tags || []).map(function (t) { return ROLE_KO[t] || t; }).join(' · ')) + '</small>'
+            + '<span class="lsx-tier is-' + meta.tier.toLowerCase() + '">' + meta.tier + '</span></button>';
+        }).join('') + '</div>' : '')
+      + '</div>';
+  }
+  function ensureSkills(c) {
+    if (skillCache[c.id] !== undefined || !state.ver) return;
+    skillCache[c.id] = null;
+    fetch('https://ddragon.leagueoflegends.com/cdn/' + state.ver + '/data/ko_KR/champion/' + c.id + '.json')
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        var d = j.data && j.data[c.id];
+        skillCache[c.id] = d ? { passive: d.passive, spells: d.spells || [], allytips: d.allytips || [] } : false;
+        if (state.detailId === c.id) render();
+      }).catch(function () { skillCache[c.id] = false; });
+  }
+  function foeButtons(list, posKey) {
+    return '<div class="lsx-foes">' + list.map(function (f) {
+      return '<button type="button" class="lsx-foe" data-lsx-foe="' + esc(f.id) + '"><img src="' + champIcon(f.id) + '" alt="" width="30" height="30" loading="lazy"><b>' + esc(f.name) + '</b>'
+        + '<span class="lsx-tier is-' + metaOf(f, posKey).tier.toLowerCase() + '">' + metaOf(f, posKey).tier + '</span>'
+        + '<small>' + pct(rateOf(f, posKey) || 0) + '</small></button>';
+    }).join('') + '</div>';
+  }
+  function detailPageHtml(c) {
     var r = runeOf(c), info = runeInfo(r.key), d = detailById[c.id], m = measuredById[c.id];
-    var h = '<div class="lsx-detail-head"><img src="' + champIcon(c.id) + '" alt="" width="48" height="48" loading="lazy">'
-      + '<div><strong>' + esc(c.name) + '</strong> <span>' + esc(c.title || '') + '</span>'
-      + '<div class="lsx-detail-sub">' + esc((c.tags || []).map(function (t) { return ROLE_KO[t] || t; }).join(' · ')) + '</div></div>'
-      + '<button type="button" class="lsx-close" data-lsx-close aria-label="상세 닫기">✕</button></div>';
-    if (m) h += '<div class="lsx-stats"><span>탑 실측 종합 <b>' + m.ps + '</b></span><span>승률 <b>' + esc(m.win) + '</b></span><span>픽률 <b>' + esc(m.pick) + '</b></span><span>밴률 <b>' + esc(m.ban) + '</b></span><span>표본 <b>' + esc(m.n) + '</b></span></div>';
-    var metaD = metaOf(c);
-    h += '<p><b>메타 티어</b> <span class="lsx-tier is-' + metaD.tier.toLowerCase() + '">' + metaD.tier + '</span> ' + metaD.score + '점'
-      + ' <span class="lsx-badge">플레이 비율 백분위+편집 추천·실측 순위 산정 · 승률 아님</span></p>';
-    if (metaD.pos) {
-      var poolD = state.champs.filter(function (x) { return (rateOf(x, metaD.pos) || 0) >= MIN_RATE; });
-      var rankMeta = poolD.filter(function (x) { return metaOf(x).score > metaD.score; }).length + 1;
-      var rankRate = poolD.filter(function (x) { return (rateOf(x, metaD.pos) || 0) > (rateOf(c, metaD.pos) || 0); }).length + 1;
-      var posLabel = POS.filter(function (p) { return p.key === metaD.pos; })[0].label;
-      h += '<div class="lsx-stats"><span>' + esc(posLabel) + ' 메타 순위 <b>' + poolD.length + '명 중 ' + rankMeta + '위</b></span>'
-        + '<span>' + esc(posLabel) + ' 플레이 비율 순위 <b>' + rankRate + '위</b></span></div>';
+    var poss = positionsOf(c);
+    if (m && !poss.some(function (p) { return p.key === 'top'; })) {
+      poss.push({ key: 'top', label: '탑', rate: rateOf(c, 'top') || 0 });
     }
-    h += '<h4>포지션 플레이 비율' + (state.ratesPatch ? ' <span class="lsx-badge">' + esc(state.ratesPatch) + ' 패치</span>' : '') + '</h4><div class="lsx-bars">'
-      + POS.slice(1).map(function (p) {
-        var v = rateOf(c, p.key) || 0;
-        return '<div class="lsx-bar"><span>' + p.label + '</span><i><b style="width:' + Math.min(100, v * 10) + '%"></b></i><em>' + pct(v) + '</em></div>';
-      }).join('') + '</div>';
-    if (c.info || c.stats) {
-      var lv18 = function (base, per) { return base == null ? '—' : Math.round(base + (per || 0) * 17); };
-      var as18 = statOf(c, 'attackspeed') == null ? '—'
-        : (statOf(c, 'attackspeed') * (1 + (statOf(c, 'attackspeedperlevel') || 0) * 17 / 100)).toFixed(2);
-      h += '<h4>공식 기본 지표 <span class="lsx-badge">Data Dragon</span></h4>'
-        + '<div class="lsx-bars">'
-        + [['공격', infoOf(c, 'attack')], ['방어', infoOf(c, 'defense')], ['마법', infoOf(c, 'magic')], ['난이도', infoOf(c, 'difficulty')]]
-          .map(function (x) { return '<div class="lsx-bar"><span>' + x[0] + '</span><i><b style="width:' + ((x[1] || 0) * 10) + '%"></b></i><em>' + (x[1] == null ? '—' : x[1] + '/10') + '</em></div>'; }).join('')
-        + '</div><div class="lsx-stats">'
-        + '<span>자원 <b>' + esc((c.partype || '').trim() || '없음') + '</b></span>'
-        + '<span>사거리 <b>' + (statOf(c, 'attackrange') == null ? '—' : statOf(c, 'attackrange')) + '</b></span>'
-        + '<span>이동속도 <b>' + (statOf(c, 'movespeed') == null ? '—' : statOf(c, 'movespeed')) + '</b></span>'
-        + '<span>체력 <b>' + (statOf(c, 'hp') == null ? '—' : statOf(c, 'hp') + ' → ' + lv18(statOf(c, 'hp'), statOf(c, 'hpperlevel')) + ' (18레벨 계산값)') + '</b></span>'
-        + '<span>공격력 <b>' + (statOf(c, 'attackdamage') == null ? '—' : statOf(c, 'attackdamage') + ' → ' + lv18(statOf(c, 'attackdamage'), statOf(c, 'attackdamageperlevel'))) + '</b></span>'
-        + '<span>공격속도 <b>' + (statOf(c, 'attackspeed') == null ? '—' : statOf(c, 'attackspeed') + ' → ' + as18) + '</b></span>'
-        + '<span>방어력 <b>' + (statOf(c, 'armor') == null ? '—' : statOf(c, 'armor') + ' → ' + lv18(statOf(c, 'armor'), statOf(c, 'armorperlevel'))) + '</b></span>'
-        + '<span>마법저항력 <b>' + (statOf(c, 'spellblock') == null ? '—' : statOf(c, 'spellblock') + ' → ' + lv18(statOf(c, 'spellblock'), statOf(c, 'spellblockperlevel'))) + '</b></span>'
-        + '</div>';
-    }
-    h += '<h4>추천 룬 ' + (r.detailed ? '<span class="lsx-badge">챔피언별 편집 추천</span>' : '<span class="lsx-badge">역할군 편집 추천</span>') + '</h4>';
-    h += '<div class="lsx-rune"><div class="lsx-rune-main">'
+    var posKey = (state.pos !== 'all' && poss.some(function (p) { return p.key === state.pos; }))
+      ? state.pos : (poss[0] && poss[0].key);
+    var posLabel = posKey ? POS.filter(function (p) { return p.key === posKey; })[0].label : '';
+    var meta = metaOf(c, posKey);
+    var pool = posKey ? state.champs.filter(function (x) { return x.id === c.id || (rateOf(x, posKey) || 0) >= MIN_RATE; }) : [];
+    var rankMeta = pool.filter(function (x) { return metaOf(x, posKey).score > meta.score; }).length + 1;
+    var rankRate = pool.filter(function (x) { return (rateOf(x, posKey) || 0) > (rateOf(c, posKey) || 0); }).length + 1;
+    var rate = posKey ? (rateOf(c, posKey) || 0) : 0;
+    var avgRate = pool.length ? pool.reduce(function (a, x) { return a + (rateOf(x, posKey) || 0); }, 0) / pool.length : 0;
+    var h = '<div class="lsx-detail-page">'
+      + '<div class="lsx-detail-top"><button type="button" class="lsx-chip is-sm" data-lsx-back>← 챔피언 목록</button>'
+      + searchHtml()
+      + '<button type="button" class="lsx-chip is-sm" data-lsx-share>링크 복사</button></div>'
+      + '<div class="lsx-hero"><img class="lsx-hero-img" src="https://ddragon.leagueoflegends.com/cdn/img/champion/splash/' + esc(c.id) + '_0.jpg" alt="" loading="lazy">'
+      + '<div class="lsx-hero-main"><img src="' + champIcon(c.id) + '" alt="" width="64" height="64">'
+      + '<div><h2>' + esc(c.name) + ' <span class="lsx-tier is-' + meta.tier.toLowerCase() + '">' + meta.tier + ' 티어</span></h2>'
+      + '<div class="lsx-detail-sub">' + esc(c.title || '') + ' · ' + esc((c.tags || []).map(function (t) { return ROLE_KO[t] || t; }).join(' · ')) + '</div></div>'
+      + '<button type="button" class="lsx-star' + (state.favs.indexOf(c.id) >= 0 ? ' is-on' : '') + '" data-lsx-star="' + esc(c.id) + '" aria-label="' + esc(c.name) + ' 즐겨찾기" aria-pressed="' + (state.favs.indexOf(c.id) >= 0) + '">★</button></div>'
+      + (poss.length ? '<div class="lsx-pos lsx-detail-pos" role="group" aria-label="포지션">' + poss.map(function (p) {
+          var pm = metaOf(c, p.key);
+          return '<button type="button" class="lsx-chip" data-lsx-detail-pos="' + p.key + '" aria-pressed="' + (posKey === p.key) + '">'
+            + p.label + ' <span class="lsx-tier is-' + pm.tier.toLowerCase() + '">' + pm.tier + '</span><small>플레이 비율 ' + pct(p.rate) + '</small></button>';
+        }).join('') + '</div>' : '')
+      + '<div class="lsx-kpis lsx-detail-kpis">'
+      + '<div class="lsx-kpi"><span>' + esc(posLabel) + ' 메타 티어</span><b>' + meta.tier + ' · ' + meta.score + '점</b><small>' + pool.length + '명 중 ' + rankMeta + '위</small></div>'
+      + '<div class="lsx-kpi"><span>' + esc(posLabel) + ' 플레이 비율</span><b>' + pct(rate) + '</b><small>' + rankRate + '위 · 포지션 평균 ' + pct(avgRate) + '</small></div>'
+      + (m && posKey === 'top'
+        ? '<div class="lsx-kpi"><span>승률 (실측)</span><b>' + esc(m.win) + '</b><small>탑 실측 ' + m.rank + '위 · 표본 ' + esc(m.n) + '</small></div>'
+          + '<div class="lsx-kpi"><span>픽률 · 밴률 (실측)</span><b>' + esc(m.pick) + ' · ' + esc(m.ban) + '</b><small>종합 ' + esc(m.ps) + '</small></div>'
+        : '<div class="lsx-kpi"><span>추천 핵심 룬</span><b>' + esc(r.key) + '</b><small>' + esc(r.pri) + ' 주 · ' + esc(r.sec) + ' 보조</small></div>')
+      + '</div>'
+      + '<p class="lsx-note">메타 티어는 포지션 플레이 비율 백분위와 편집 추천·탑 실측 순위를 합산한 NEXA 산정값으로 승률 자체는 아닙니다.'
+      + (m && posKey === 'top' ? ' 승률·픽률·밴률은 실측 집계입니다.' : ' 이 포지션 승률 실측은 아직 없어 표시하지 않습니다.')
+      + ' <a href="https://lol.ps/statistics" target="_blank" rel="noopener">출처 ↗</a></p>'
+      + '<div class="lsx-detail-grid">';
+    /* 왼쪽: 룬·스펠·스킬 */
+    h += '<section class="lsx-panel"><h3>추천 룬 ' + (r.detailed ? '<span class="lsx-badge">챔피언별 편집 추천</span>' : '<span class="lsx-badge">역할군 편집 추천</span>') + '</h3>'
+      + '<div class="lsx-rune-main">'
       + (info ? '<img src="https://ddragon.leagueoflegends.com/cdn/img/' + esc(info.rune.icon) + '" alt="" width="44" height="44" loading="lazy">' : '')
       + '<div><strong>' + esc(r.key) + '</strong><div>' + esc(r.pri) + ' 주 룬 · ' + esc(r.sec) + ' 보조</div></div></div>'
-      + (info ? '<p class="lsx-rune-desc">' + esc(String(info.rune.longDesc || info.rune.shortDesc || '').replace(/<[^>]+>/g, ' ')) + '</p>' : '')
       + (r.note ? '<p>' + esc(r.note) + '</p>' : '');
-    if (info) {
-      h += '<div class="lsx-rune-alt"><span>같은 ' + esc(info.path.name) + ' 핵심 룬</span>' + info.siblings.map(function (s) {
-        return '<span class="lsx-rune-chip' + (s.name === r.key ? ' is-on' : '') + '"><img src="https://ddragon.leagueoflegends.com/cdn/img/' + esc(s.icon) + '" alt="" width="22" height="22" loading="lazy">' + esc(s.name) + '</span>';
-      }).join('') + '</div>';
-    }
-    h += '</div>';
     if (info && state.runes) {
       var secPath = state.runes.filter(function (x) { return x.name === r.sec; })[0];
       var slotRow = function (path, label) {
@@ -269,26 +310,52 @@
           }).join('') + '</span>';
         }).join('') + '</div>';
       };
-      h += '<h4>룬 페이지 전체 <span class="lsx-badge">핵심 룬만 편집 추천 · 나머지는 선택지</span></h4>'
-        + slotRow(info.path, info.path.name + ' 하위 룬')
-        + (secPath ? slotRow(secPath, secPath.name + ' 보조 룬') : '');
+      h += slotRow(info.path, info.path.name + ' 하위 룬')
+        + (secPath ? slotRow(secPath, secPath.name + ' 보조 룬') : '')
+        + '<p class="lsx-note">핵심 룬만 편집 추천이고 나머지는 선택지입니다.</p>';
     }
-    var mp0 = mainPos(c);
     var SPELL = { top: '점멸 · 순간이동', jungle: '점멸 · 강타', mid: '점멸 · 점화', adc: '점멸 · 회복', support: '점멸 · 탈진' };
-    if (mp0) h += '<p><b>추천 스펠</b> ' + esc(SPELL[mp0.key] || '점멸') + ' <span class="lsx-badge">' + esc(mp0.label) + ' 편집 추천</span></p>';
-    if (mp0) {
-      var foes = state.champs.filter(function (x) { return x.id !== c.id && (rateOf(x, mp0.key) || 0) >= MIN_RATE; })
-        .sort(function (a, b) { return (rateOf(b, mp0.key) || 0) - (rateOf(a, mp0.key) || 0); }).slice(0, 5);
-      if (foes.length) h += '<h4>' + esc(mp0.label) + '에서 자주 만나는 상대 <span class="lsx-badge">플레이 비율 기준 · 승률 아님</span></h4>'
-        + '<div class="lsx-foes">' + foes.map(function (f) {
-          return '<button type="button" class="lsx-foe" data-lsx-foe="' + esc(f.id) + '"><img src="' + champIcon(f.id) + '" alt="" width="30" height="30" loading="lazy"><b>' + esc(f.name) + '</b><small>' + pct(rateOf(f, mp0.key) || 0) + '</small></button>';
-        }).join('') + '</div>';
+    var spells = (d && d.summoners && d.summoners.length) ? d.summoners.join(' · ') : (posKey ? SPELL[posKey] : '점멸');
+    h += '<p><b>추천 스펠</b> ' + esc(spells) + ' <span class="lsx-badge">편집 추천</span></p>';
+    if (d && d.skillOrder) h += '<p><b>스킬 순서</b> ' + esc(d.skillOrder.order.join(' → ')) + ' <span class="lsx-note">' + esc(d.skillOrder.note || '') + '</span></p>';
+    var sk = skillCache[c.id];
+    if (sk) {
+      var keys = ['Q', 'W', 'E', 'R'];
+      h += '<h3>스킬</h3><div class="lsx-skills">'
+        + (sk.passive ? '<span class="lsx-skill"><img src="https://ddragon.leagueoflegends.com/cdn/' + esc(state.ver) + '/img/passive/' + esc(sk.passive.image.full) + '" alt="" width="36" height="36" loading="lazy"><b>P</b><small>' + esc(sk.passive.name) + '</small></span>' : '')
+        + sk.spells.slice(0, 4).map(function (sp, i) {
+            return '<span class="lsx-skill"><img src="https://ddragon.leagueoflegends.com/cdn/' + esc(state.ver) + '/img/spell/' + esc(sp.image.full) + '" alt="" width="36" height="36" loading="lazy"><b>' + keys[i] + '</b><small>' + esc(sp.name) + '</small></span>';
+          }).join('') + '</div>';
+    }
+    h += '</section>';
+    /* 오른쪽: 상대·비슷한 챔피언·팁 */
+    h += '<section class="lsx-panel">';
+    if (posKey) {
+      var foes = pool.filter(function (x) { return x.id !== c.id; })
+        .sort(function (a, b) { return (rateOf(b, posKey) || 0) - (rateOf(a, posKey) || 0); }).slice(0, 5);
+      if (foes.length) h += '<h3>' + esc(posLabel) + '에서 자주 만나는 상대 <span class="lsx-badge">플레이 비율 기준 · 승률 아님</span></h3>' + foeButtons(foes, posKey);
+      var similar = pool.filter(function (x) {
+        return x.id !== c.id && (x.tags || []).some(function (t) { return (c.tags || []).indexOf(t) >= 0; });
+      }).sort(function (a, b) { return metaOf(b, posKey).score - metaOf(a, posKey).score; }).slice(0, 5);
+      if (similar.length) h += '<h3>비슷한 챔피언 <span class="lsx-badge">같은 포지션·역할군 · 티어순</span></h3>' + foeButtons(similar, posKey);
     }
     var counter = (editById[c.id] && editById[c.id].counter) || (TOP_META[c.id] && TOP_META[c.id].counter);
     var tip = (editById[c.id] && editById[c.id].tip) || (TOP_META[c.id] && TOP_META[c.id].tip);
-    if (counter) h += '<p><b>주의할 상대</b> ' + esc(counter) + '</p>';
+    if (d && d.counters) {
+      var hard = (d.counters.hard || []).map(function (x) { return champById(x.id); }).filter(Boolean);
+      var easy = (d.counters.easy || []).map(function (x) { return champById(x.id); }).filter(Boolean);
+      if (hard.length) h += '<h3>주의할 상대 <span class="lsx-badge">편집 추천</span></h3>' + foeButtons(hard, posKey);
+      if (easy.length) h += '<h3>상대하기 편한 챔피언 <span class="lsx-badge">편집 추천</span></h3>' + foeButtons(easy, posKey);
+    } else if (counter) h += '<p><b>주의할 상대</b> ' + esc(counter) + '</p>';
     if (tip) h += '<p><b>운영 팁</b> ' + esc(tip) + '</p>';
-    if (d && d.skillOrder) h += '<p><b>스킬 순서</b> ' + esc(d.skillOrder.order.join(' → ')) + ' <span>' + esc(d.skillOrder.note || '') + '</span></p>';
+    if (poss.length > 1) {
+      h += '<h3>포지션 플레이 비율' + (state.ratesPatch ? ' <span class="lsx-badge">' + esc(state.ratesPatch) + ' 패치</span>' : '') + '</h3><div class="lsx-bars">'
+        + poss.map(function (p) {
+          return '<div class="lsx-bar"><span>' + p.label + '</span><i><b style="width:' + Math.min(100, p.rate * 10) + '%"></b></i><em>' + pct(p.rate) + '</em></div>';
+        }).join('') + '</div>';
+    }
+    h += '</section></div></div>';
+    ensureSkills(c);
     return h;
   }
   function avg(list, fn) {
@@ -324,6 +391,8 @@
   function render() {
     var root = document.getElementById('lsx-root');
     if (!root) return;
+    var detail = state.detailId ? champById(state.detailId) : null;
+    if (detail) { root.innerHTML = detailPageHtml(detail); bind(root); return; }
     var list = rows();
     var counts = {};
     POS.forEach(function (p) {
@@ -362,8 +431,7 @@
           var rc = state.champs.filter(function (x) { return x.id === id; })[0];
           return rc ? '<button type="button" class="lsx-foe" data-lsx-foe="' + esc(rc.id) + '"><img src="' + champIcon(rc.id) + '" alt="" width="24" height="24" loading="lazy"><b>' + esc(rc.name) + '</b></button>' : '';
         }).join('') + '</div>' : '')
-      + '<div class="lsx-tools"><label class="lsx-search"><span aria-hidden="true">⌕</span>'
-      + '<input id="lsx-q" type="search" placeholder="챔피언 검색 (이름 · 초성 · 영문)" value="' + esc(state.q) + '" aria-label="챔피언 검색" autocomplete="off"></label>'
+      + '<div class="lsx-tools">' + searchHtml()
       + '<div class="lsx-sorts" role="group" aria-label="정렬">' + SORTS.map(function (s) {
         return '<button type="button" class="lsx-chip is-sm" data-lsx-sort="' + s[0] + '" aria-pressed="' + (state.sort === s[0]) + '">' + s[1] + '</button>';
       }).join('') + '</div><button type="button" class="lsx-chip is-sm" data-lsx-favonly aria-pressed="' + state.favOnly + '">★ 즐겨찾기</button><button type="button" class="lsx-chip is-sm" data-lsx-share>링크 복사</button><span class="lsx-count" role="status">' + list.length + '명</span></div>'
@@ -397,7 +465,6 @@
         + '<td class="lsx-rate"><span class="lsx-rate-bar"><i style="width:' + Math.min(100, sortRate(c) * 10) + '%"></i></span>' + pct(sortRate(c)) + '</td>'
         + '<td class="lsx-rune-cell">' + (info ? '<img src="https://ddragon.leagueoflegends.com/cdn/img/' + esc(info.rune.icon) + '" alt="" width="24" height="24" loading="lazy">' : '') + esc(r.key) + '</td>'
         + '<td><button type="button" class="lsx-star' + (state.favs.indexOf(c.id) >= 0 ? ' is-on' : '') + '" data-lsx-star="' + esc(c.id) + '" aria-label="' + esc(c.name) + ' 즐겨찾기" aria-pressed="' + (state.favs.indexOf(c.id) >= 0) + '">★</button></td></tr>';
-      if (state.detailId === c.id) h += '<tr class="lsx-detail-row"><td colspan="' + cols + '">' + detailHtml(c) + '</td></tr>';
     });
     h += '</tbody></table></div>';
     if (!list.length) h += '<p class="lsx-empty">조건에 맞는 챔피언이 없어요.</p>';
@@ -424,7 +491,8 @@
     });
     if (state.detailId && state.pos !== 'all') {
       var dc = state.champs.filter(function (c) { return c.id === state.detailId; })[0];
-      if (dc && !positionsOf(dc).some(function (p) { return p.key === state.pos; })) {
+      if (dc && !positionsOf(dc).some(function (p) { return p.key === state.pos; })
+          && !(state.pos === 'top' && measuredById[dc.id])) {
         var mp = mainPos(dc);
         if (mp) state.pos = mp.key;
       }
@@ -434,6 +502,19 @@
   function remember(id) {
     state.recent = [id].concat(state.recent.filter(function (x) { return x !== id; })).slice(0, 6);
     try { localStorage.setItem('nexa:lol-recent', JSON.stringify(state.recent)); } catch (e) {}
+  }
+  function openDetail(id) {
+    var c = champById(id);
+    if (!c) return;
+    state.detailId = id; state.q = ''; state.favOnly = false;
+    var poss = positionsOf(c);
+    if (state.pos === 'all' || (!poss.some(function (x) { return x.key === state.pos; })
+        && !(state.pos === 'top' && measuredById[id]))) {
+      if (poss[0]) state.pos = poss[0].key;
+    }
+    remember(id); syncHash(); render();
+    var root = document.getElementById('lsx-root');
+    if (root) root.scrollIntoView({ block: 'start' });
   }
   function bind(root) {
     root.querySelectorAll('[data-lsx-pos]').forEach(function (b) {
@@ -455,9 +536,24 @@
       b.addEventListener('click', function () { state.sort = b.getAttribute('data-lsx-sort'); syncHash(); render(); });
     });
     var q = root.querySelector('#lsx-q');
-    if (q) q.addEventListener('input', function () {
-      state.q = q.value; var pos = q.selectionStart; render();
-      var nq = document.getElementById('lsx-q'); if (nq) { nq.focus(); try { nq.setSelectionRange(pos, pos); } catch (e) {} }
+    if (q) {
+      q.addEventListener('input', function () {
+        state.q = q.value; var pos = q.selectionStart; render();
+        var nq = document.getElementById('lsx-q'); if (nq) { nq.focus(); try { nq.setSelectionRange(pos, pos); } catch (e) {} }
+      });
+      q.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter') return;
+        var hit = matchChamps(q.value)[0];
+        if (hit) { e.preventDefault(); openDetail(hit.id); }
+      });
+    }
+    root.querySelectorAll('[data-lsx-suggest]').forEach(function (b) {
+      b.addEventListener('click', function () { openDetail(b.getAttribute('data-lsx-suggest')); });
+    });
+    var back = root.querySelector('[data-lsx-back]');
+    if (back) back.addEventListener('click', function () { state.detailId = null; syncHash(); render(); });
+    root.querySelectorAll('[data-lsx-detail-pos]').forEach(function (b) {
+      b.addEventListener('click', function () { state.pos = b.getAttribute('data-lsx-detail-pos'); syncHash(); render(); });
     });
     root.querySelectorAll('[data-lsx-dist]').forEach(function (b) {
       b.addEventListener('click', function () {
@@ -486,24 +582,13 @@
       });
     });
     root.querySelectorAll('[data-lsx-foe]').forEach(function (b) {
-      b.addEventListener('click', function (e) {
-        e.stopPropagation();
-        state.detailId = b.getAttribute('data-lsx-foe');
-        state.q = ''; state.favOnly = false;
-        var mp = mainPos(state.champs.filter(function (x) { return x.id === state.detailId; })[0] || {});
-        if (mp) state.pos = mp.key;
-        remember(state.detailId); syncHash(); render();
-        var row = root.querySelector('[data-lsx-row="' + state.detailId + '"]');
-        if (row) row.scrollIntoView({ block: 'center' });
-      });
+      b.addEventListener('click', function (e) { e.stopPropagation(); openDetail(b.getAttribute('data-lsx-foe')); });
     });
     root.querySelectorAll('[data-lsx-row]').forEach(function (row) {
-      function open() { var id = row.getAttribute('data-lsx-row'); state.detailId = state.detailId === id ? null : id; if (state.detailId) remember(id); syncHash(); render(); }
+      function open() { openDetail(row.getAttribute('data-lsx-row')); }
       row.addEventListener('click', open);
       row.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
     });
-    var close = root.querySelector('[data-lsx-close]');
-    if (close) close.addEventListener('click', function (e) { e.stopPropagation(); state.detailId = null; syncHash(); render(); });
   }
   function applyLive(ver, champs, runes) {
     var rateById = {};

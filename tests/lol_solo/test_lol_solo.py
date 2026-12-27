@@ -70,9 +70,10 @@ def test_stats_filters_and_official_fields():
     assert set(c["info"]) == {"attack", "defense", "magic", "difficulty"}
     assert c["stats"]["attackrange"] > 0 and "partype" in c
     js = (ROOT / "site/static/js/lol-solo.js").read_text(encoding="utf-8")
-    for label in ("역할", "사거리", "자원", "난이도", "메타 티어", "최소 비율", "필터 초기화",
-                  "공식 기본 지표"):
+    for label in ("역할", "사거리", "자원", "난이도", "메타 티어", "최소 비율", "필터 초기화"):
         assert label in js, label
+    # 공식 기본 지표(공격/방어/마법 바)는 실사용 가치가 낮아 상세에서 제거
+    assert "공식 기본 지표" not in js
     # 승률은 실측 있는 챔피언만, 없는 승률은 날조하지 않는다
     assert "승률(실측)" in js and "날조 금지" in js
 
@@ -93,8 +94,20 @@ def test_tier_and_winrate_sort():
 def test_deeplink_tier_dist_and_rank():
     """딥링크 공유·티어 분포·포지션 내 순위."""
     js = (ROOT / "site/static/js/lol-solo.js").read_text(encoding="utf-8")
-    for label in ("#tab-solo", "링크 복사", "티어 분포", "메타 순위", "플레이 비율 순위",
+    for label in ("#tab-solo", "링크 복사", "티어 분포", "명 중", "포지션 평균",
                   "syncHash", "applyHash"):
         assert label in js, label
     css = (ROOT / "site/static/css/lol-solo.css").read_text(encoding="utf-8")
     assert "position:sticky" in css and "lsx-dist" in css
+
+
+def test_champion_detail_page_and_search():
+    """클릭·검색 시 인라인 확장이 아닌 챔피언 상세 페이지로 진입한다."""
+    js = (ROOT / "site/static/js/lol-solo.js").read_text(encoding="utf-8")
+    for label in ("lsx-detail-page", "챔피언 목록", "data-lsx-suggest", "openDetail",
+                  "자주 만나는 상대", "비슷한 챔피언", "추천 룬", "스킬"):
+        assert label in js, label
+    # 인라인 상세 행은 더 이상 만들지 않는다
+    assert "lsx-detail-row" not in js
+    css = (ROOT / "site/static/css/lol-solo.css").read_text(encoding="utf-8")
+    assert "lsx-suggest" in css and "lsx-detail-grid" in css

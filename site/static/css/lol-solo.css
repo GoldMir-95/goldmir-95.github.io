@@ -123,3 +123,32 @@
 .lsx-dist-btn em{display:block;height:100%;background:var(--teal,#0f766e)}
 .lsx-wrap{max-height:72vh;overflow:auto}
 .lsx-table thead th{position:sticky;top:0;z-index:2}
+
+/* 챔피언 상세 페이지·검색 자동완성 */
+.lsx-search-wrap{position:relative;flex:1 1 260px;min-width:0}
+.lsx-search-wrap .lsx-search{width:100%;box-sizing:border-box}
+.lsx-suggest{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:30;display:grid;gap:2px;padding:6px;border:1px solid var(--border,#e5e7eb);border-radius:14px;background:var(--surface,#fff);box-shadow:0 14px 34px rgba(15,23,42,.16)}
+.lsx-suggest button{display:flex;align-items:center;gap:9px;min-height:44px;padding:5px 9px;border:0;border-radius:10px;background:none;color:inherit;cursor:pointer;text-align:left;font-size:13.5px}
+.lsx-suggest button:hover,.lsx-suggest button:focus-visible{background:var(--teal-soft,#e6f4f1);outline:none}
+.lsx-suggest img{border-radius:8px}
+.lsx-suggest small{flex:1;color:var(--text-3,#6b7280)}
+.lsx-detail-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px}
+.lsx-hero-img{width:100%;height:170px;object-fit:cover;object-position:center 24%;border-radius:16px;display:block}
+.lsx-hero-main{display:flex;align-items:center;gap:14px;margin:12px 2px 0}
+.lsx-hero-main>img{border-radius:14px}
+.lsx-hero-main h2{margin:0;font-size:24px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.lsx-hero-main .lsx-star{margin-left:auto}
+.lsx-detail-pos{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+.lsx-detail-kpis{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.lsx-detail-kpis .lsx-kpi b{font-size:18px}
+.lsx-kpi small{display:block;margin-top:3px;color:var(--text-3,#6b7280);font-size:12px}
+.lsx-detail-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:14px;align-items:start}
+.lsx-panel{border:1px solid var(--border,#e5e7eb);border-radius:16px;padding:14px 16px;background:var(--surface,#fff)}
+.lsx-panel h3{margin:14px 0 9px;font-size:15px}
+.lsx-panel h3:first-child{margin-top:0}
+.lsx-panel p{line-height:1.6;font-size:13.5px}
+.lsx-skills{display:flex;flex-wrap:wrap;gap:8px}
+.lsx-skill{display:grid;justify-items:center;gap:2px;width:64px;text-align:center}
+.lsx-skill img{border-radius:10px}
+.lsx-skill small{color:var(--text-3,#6b7280);font-size:11.5px;line-height:1.3}
+@media (max-width:760px){.lsx-hero-img{height:120px}.lsx-hero-main h2{font-size:20px}.lsx-detail-grid{grid-template-columns:minmax(0,1fr)}}
