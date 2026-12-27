@@ -1189,6 +1189,9 @@
       window.fetch(path, { credentials: "same-origin" }).then(function (r) {
         if (!r.ok) return null;
         return r.json().catch(function () { return null; });
+      }).catch(function () {
+        if (!document.querySelector(".nx138-routine")) home.classList.add("nx138-nostrip");
+        return null;
       }).then(function (data) {
         var list = data && Array.isArray(data.banners) ? data.banners
           : (Array.isArray(data) ? data : []);
@@ -1196,7 +1199,11 @@
         var banners = list.map(normalizeBanner).filter(function (b) {
           return b && bannerVisible(b, dismissed, Date.now());
         }).slice(0, 3);
-        if (!banners.length) return;
+        if (!banners.length) {
+          /* 179-B: 스트립이 없으면 CLS 예약(점프바 아래 60px)을 해제한다 */
+          if (!document.querySelector(".nx138-routine")) home.classList.add("nx138-nostrip");
+          return;
+        }
         var strip = document.querySelector(".nx138-routine");
         if (!strip) {
           strip = document.createElement("div");

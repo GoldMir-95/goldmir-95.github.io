@@ -46,6 +46,7 @@
   function j(k,f){try{var v=JSON.parse(ls.getItem(k));return v==null?f:v;}catch(e){return f;}}
   var st=j("nexa:172b-checklist:v1",null),fav=j("nexa:favs:v1",[]),vis=j("nexa:visited:v1",[]);
   var fc=Array.isArray(fav)?fav.length:0,vc=Array.isArray(vis)?vis.length:0;
+  if(fc>=1)document.documentElement.setAttribute("data-nx-pinned-reserve","");
   if(!st&&fc>=1&&vc>=3)return;
   document.documentElement.setAttribute("data-nx172-reserve",st&&st.dismissed?"reopen":"full");
 }catch(e){}})();</script>

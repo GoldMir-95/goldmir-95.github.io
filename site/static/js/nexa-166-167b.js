@@ -20,7 +20,7 @@
         '<span class="nx166-chips">' + chips(d.levels[lv]) + "</span></div>";
     }).join("");
     var car = '<div class="nx166-row"><b>초밥 우선</b>' +
-      (d.carouselOk ? "" : '<span class="nx166-badge">편집 순서</span>') +
+      (d.carouselOk ? "" : '<span class="nx166-badge">추천 순서</span>') +
       '<span class="nx166-chips">' + chips(d.carousel.map(function (c, i) { return (i + 1) + " " + c; })) +
       "</span></div>";
     return rows + car;

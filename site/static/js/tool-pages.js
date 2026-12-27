@@ -1128,7 +1128,7 @@
       var res = lolCompare3Pick(champ, picks, augMap);
       var html = "";
       if (res.state === "no-champ") {
-        html = '<p class="tc-answer"><strong>상세 24명 밖 챔피언 — 편집 점수 없음</strong></p>' +
+        html = '<p class="tc-answer"><strong>상세 24명 밖 챔피언 — 추천 점수 없음</strong></p>' +
           '<p>우열을 단정하지 않고 등급·티어·픽률·효과만 표시합니다.</p>' +
           '<ul class="tc-list">' + picks.filter(Boolean).map(function (n) {
             return "<li>" + augBrief(n) + "</li>";
@@ -1140,7 +1140,7 @@
         html = '<p class="tc-answer"><strong>중복 선택: ' + esc(res.dup) + '</strong></p>' +
           '<p>서로 다른 증강 3개를 고르세요.</p>';
       } else if (res.state === "no-basis") {
-        html = '<p class="tc-answer"><strong>' + esc(champ.name) + ': 선택한 3개 모두 편집 점수 미등록</strong></p>' +
+        html = '<p class="tc-answer"><strong>' + esc(champ.name) + ': 선택한 3개 모두 추천 점수 미등록</strong></p>' +
           '<p>우열을 단정하지 않고 등급·티어·픽률·효과만 표시합니다.</p>' +
           '<ul class="tc-list">' + res.rows.map(function (r) {
             return "<li>" + augBrief(r.name) + "</li>";
@@ -1157,7 +1157,7 @@
         html = '<p class="tc-answer"><strong>' + esc(champ.name) + ": " + esc(lead) + tieLbl + "</strong></p>" +
           "<p>" + esc(sub) + missNote + "</p>";
       }
-      cmpResult.innerHTML = html + '<p class="tc-note">※ 편집 추천 점수는 실경기 승률이 아닙니다.</p>';
+      cmpResult.innerHTML = html + '<p class="tc-note">※ 추천 점수는 실경기 승률이 아닙니다.</p>';
     }
     function renderTable() {
       if (!rowsBody) return;

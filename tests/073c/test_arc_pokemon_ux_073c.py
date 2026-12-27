@@ -2,7 +2,7 @@
 """073-C ARC/포켓몬 UI/UX 보완 회귀 테스트.
 
 064~072-C와 겹치지 않는 부족점만: ARC 플래너 프리셋 슬롯 3개·공유 링크,
-ARC 카드 상대 무기 역찾기(편집 추천), 한 탄창 총피해(전탄 명중 가정),
+ARC 카드 상대 무기 역찾기(추천), 한 탄창 총피해(전탄 명중 가정),
 포켓몬 파티 공유 링크, 파티 공격 커버리지(자속 기준), 상세 스피드 대결.
 새 수치는 만들지 않는다 — 전부 기존 데이터에서 계산한다.
 """
@@ -29,7 +29,7 @@ arc = (ROOT / "site/extra/arc-raiders/index.html").read_text(encoding="utf-8")
 pkm = (ROOT / "site/extra/pokemon/index.html").read_text(encoding="utf-8")
 
 for token in ['id="plan-slots"', 'id="plan-share"', "saveSlot", "loadSlot",
-              "planLink", "counterWeapons", "상대 무기 · 편집 추천",
+              "planLink", "counterWeapons", "상대 무기 · 추천",
               "magDmgOf", "한 탄창 총피해", "탄창피해순"]:
     check(f"arc has {token}", token in arc)
 for token in ["partyLink", "copyPartyLink", "applyPartyHash", "partyCoverage",
@@ -137,7 +137,7 @@ a.eval("resetFilters()")
 # 상대 무기: 카드마다 3칩, 공략 문구에 이름 있으면 포함, 거대는 장갑 관통만
 grid = a.eval("document.getElementById('arc-grid').innerHTML")
 check("arc counter chips all cards", grid.count("arc-counter") == 26
-      and grid.count("상대 무기 · 편집 추천") == 26)
+      and grid.count("상대 무기 · 추천") == 26)
 queen = next(x for x in arc_data["arc"] if x["n"] == "Queen")
 cw = json.loads(a.eval(f"JSON.stringify(counterWeapons({json.dumps(queen)}).map(function(w){{return w.n;}}))"))
 check("arc queen counters armor-hi SA", len(cw) == 3 and all(

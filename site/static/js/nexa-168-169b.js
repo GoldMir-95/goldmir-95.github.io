@@ -24,8 +24,16 @@
     "오버레이 번들 용량 가드"
   ];
 
+  /* 179-B: 179-A 프리플라이트 게이트 중 화면에서 확인할 수 있는 항목만.
+     합격 주장이 아니라 배포 전 검증 체크리스트다(169-B 복구 항목과 중복 없음). */
+  var PREFLIGHT_ITEMS = [
+    "홈 CLS 0.1 미만 (모바일·데스크톱, 신규·기존 방문자)",
+    "빌드·검사 오류 0 · 경고 0",
+    "운영 반영 화면 확인 (빈칸·0명·겹침 없음)"
+  ];
+
   if (typeof module !== "undefined" && module.exports) {
-    module.exports = { squish: squish, variants: variants, RECOVERY_ITEMS: RECOVERY_ITEMS };
+    module.exports = { squish: squish, variants: variants, RECOVERY_ITEMS: RECOVERY_ITEMS, PREFLIGHT_ITEMS: PREFLIGHT_ITEMS };
     return;
   }
   if (typeof document === "undefined") return;
@@ -82,6 +90,15 @@
       var li = document.createElement("li"); li.textContent = t; ul.appendChild(li);
     });
     d.appendChild(ul);
+    var preHead = document.createElement("p");
+    preHead.className = "nx169-manifest";
+    preHead.textContent = "배포 전 프리플라이트";
+    d.appendChild(preHead);
+    var preUl = document.createElement("ul");
+    PREFLIGHT_ITEMS.forEach(function (t) {
+      var li = document.createElement("li"); li.textContent = t; preUl.appendChild(li);
+    });
+    d.appendChild(preUl);
     var p = document.createElement("p");
     p.className = "nx169-manifest";
     p.textContent = "데이터 매니페스트 확인 중…";

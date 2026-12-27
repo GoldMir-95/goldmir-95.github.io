@@ -27,18 +27,18 @@
   var STRINGS = {
     ko: {
       gameAll: "모든 게임", gameFilter: "게임 필터",
-      srcLocal: "로컬 색인 결과", srcApi: "검색 API 결과",
-      srcFallback: "API 연결 실패 — 로컬 결과 표시 중",
-      noResults: "이 게임 안에서는 결과가 없습니다. 초성(예: ㅇㅅ)으로도 찾을 수 있어요.",
+      srcLocal: "NEXA 안에서 찾았어요", srcApi: "NEXA 안에서 찾았어요",
+      srcFallback: "연결이 불안정해 NEXA 안에서 찾은 결과예요",
+      noResults: "이 게임 안에서는 찾지 못했어요. 다른 단어나 초성(예: ㅇㅅ)으로 찾아보세요.", clearFilter: "모든 게임에서 다시 찾기",
       notifyTitle: "알림 설정",
-      notifySub: "켜짐/꺼짐 설정값만 저장·동기화합니다. 이름·메일 같은 개인정보는 저장하거나 보내지 않습니다.",
-      syncLocal: "동기화 상태: 이 브라우저에만 저장됨", syncServer: "동기화 상태: 서버에 저장됨 (개인정보 없음)", syncing: "동기화 상태: 서버 확인 중…",
+      notifySub: "켜짐/꺼짐만 저장해요. 이름·메일 같은 개인정보는 저장하거나 보내지 않아요.",
+      syncLocal: "이 브라우저에만 저장돼요", syncServer: "서버에도 저장됐어요 (개인정보 없음)", syncing: "저장 상태 확인 중…",
       master: "알림 받기", permAsk: "브라우저 알림 권한 요청",
       permGranted: "브라우저 권한: 허용됨", permDenied: "브라우저 권한: 차단됨 (브라우저 설정에서 바꿀 수 있어요)",
       permDefault: "브라우저 권한: 아직 묻지 않음", permNone: "이 브라우저는 알림 권한을 지원하지 않습니다.",
       topics: { codes: "리딤 코드 만료 임박", schedule: "게임 일정", patch: "패치·업데이트", favs: "관심 게임 소식" },
-      valTitle: "출시 정보 검증", gachaTitle: "가챠 확률 검증",
-      valSubFallback: "자동 검증 결과가 아직 연결되지 않아, 이 페이지에 표기된 내용만 점검했습니다. 공식 확인을 대신하지 않습니다.",
+      valTitle: "출시 정보 확인", gachaTitle: "가챠 확률 확인",
+      valSubFallback: "이 페이지에 적힌 내용만 확인했어요. 공식 공지를 대신하지는 않아요.",
       gachaSub: "직접 입력한 값으로만 계산합니다. 매회 확률이 일정하고 서로 독립이라는 가정이며, 소프트 천장·픽업 확률 같은 게임별 규칙은 반영되지 않습니다. 게임별 확률·천장은 공식 공지를 확인해 입력하세요.",
       rate: "1회 확률(%)", pity: "천장(회)", pulls: "뽑을 횟수", guaranteed: "천장에서 확정 획득",
       prob: "최소 1회 획득 확률", pass: "통과", warn: "주의", fail: "실패", pending: "미확인",
@@ -51,9 +51,9 @@
     },
     en: {
       gameAll: "All games", gameFilter: "Game filter",
-      srcLocal: "Local index results", srcApi: "Search API results",
-      srcFallback: "API unavailable — showing local results",
-      noResults: "No results within this game. Initial-consonant search works too (e.g. ㅇㅅ).",
+      srcLocal: "Found within NEXA", srcApi: "Found within NEXA",
+      srcFallback: "Connection unstable — showing results found within NEXA",
+      noResults: "Nothing found in this game. Try another word or initial consonants (e.g. ㅇㅅ).", clearFilter: "Search all games instead",
       notifyTitle: "Notification settings",
       notifySub: "Only on/off settings are stored and synced. No personal data is stored or sent.",
       syncLocal: "Sync: saved in this browser only", syncServer: "Sync: saved on the server (no personal data)", syncing: "Sync: checking the server…",
@@ -75,9 +75,9 @@
     },
     zh: {
       gameAll: "所有遊戲", gameFilter: "遊戲篩選",
-      srcLocal: "本地索引結果", srcApi: "搜尋 API 結果",
-      srcFallback: "API 連線失敗 — 顯示本地結果",
-      noResults: "此遊戲內沒有結果。也可以用韓文初聲搜尋（例：ㅇㅅ）。",
+      srcLocal: "已在 NEXA 內找到", srcApi: "已在 NEXA 內找到",
+      srcFallback: "連線不穩定 — 顯示在 NEXA 內找到的結果",
+      noResults: "此遊戲內找不到。換個詞或用韓文初聲搜尋（例：ㅇㅅ）試試。", clearFilter: "改為搜尋所有遊戲",
       notifyTitle: "通知設定",
       notifySub: "只儲存與同步開關設定，不保存或傳送個人資料。",
       syncLocal: "同步狀態：只儲存在這個瀏覽器", syncServer: "同步狀態：已儲存到伺服器（無個人資料）", syncing: "同步狀態：正在確認伺服器…",
@@ -402,7 +402,9 @@
               escapeHtml(r.title) + "</strong>" +
               (r.sub ? "<small>" + escapeHtml(r.sub) + "</small>" : "") + "</a></li>";
           }).join("") + "</ul>"
-        : '<p class="nx175-empty">' + escapeHtml(t.noResults) + "</p>";
+        : '<p class="nx175-empty">' + escapeHtml(t.noResults) +
+          (select.value ? ' <button type="button" class="nx175-btn" data-nx175-clear>' +
+            escapeHtml(t.clearFilter) + "</button>" : "") + "</p>";
     }
     function localSearch(q, game, label) {
       return loadEntries().then(function (rows) {
@@ -450,6 +452,11 @@
     input.addEventListener("input", schedule);
     input.addEventListener("focus", function () { loadEntries().catch(function () {}); });
     select.addEventListener("change", run);
+    box.addEventListener("click", function (ev) {
+      if (ev.target && ev.target.closest && ev.target.closest("[data-nx175-clear]")) {
+        select.value = ""; run(); input.focus();
+      }
+    });
   });
 
   /* ------------------------------------------------ 175-B 알림 설정 (MY) */

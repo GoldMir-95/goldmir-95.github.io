@@ -2,7 +2,7 @@
 """067-B 증바람 전용 보완 검증 (오프라인).
 
 역할군 카드·리롤/벤치·초중후반 운영·팀 조합 체크·등급 원칙이
-가이드 탭에 있고, 수치는 기존 lol-data에서 도출되며, 편집 추천 표기와
+가이드 탭에 있고, 수치는 기존 lol-data에서 도출되며, 추천 표기와
 11.5px 하한·모바일 오버플로 방지 규칙을 지키는지 확인한다.
 """
 import json
@@ -59,7 +59,7 @@ seg = HTML[pos[0]:guide_end]
 
 # --- (1) 역할군 카드: JS가 데이터에서 렌더 ---
 for needle in ("증바람 역할군별 추천", 'id="b067-roles"', "b067RenderRoles",
-               "대표 1순위 증강(편집)", "편집 추천 · 실경기 표본 없음"):
+               "대표 1순위 증강(추천)", "추천 · 실경기 표본 없음"):
     check(f"역할군 {needle}", needle in HTML)
 for role in roles:
     check(f"역할 방향 {role}", f"'{role}':" in HTML)
@@ -100,7 +100,7 @@ ex_roles = {by_id[i]["role"] for i in ex_ids}
 for r in axis_roles:
     names = set(re.findall(r"'([^']+)'", r))
     check(f"예시 커버리지 {names}", bool(names & ex_roles))
-check("편집 진단 표기", "편집 진단 · 실경기 승률 예측 아님" in HTML)
+check("NEXA 진단 표기", "NEXA 진단 · 실경기 승률 예측 아님" in HTML)
 
 # --- (5) 등급별 원칙 ---
 for needle in ("증강 등급별 선택 원칙", "빌드 방향을 정하는 등급", "핵심 강화를 챙기는 등급",

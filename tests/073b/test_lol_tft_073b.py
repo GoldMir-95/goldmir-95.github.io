@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """073-B LoL/TFT 보완: 섹션 빠른 이동, 핵심 아이템 역찾기(LoL),
 덱 성향 그래프(TFT). 기존 데이터만 재사용(새 수치 없음),
-편집 추천·집계 출처·편집 해석은 화면에 표기."""
+추천·집계 출처·NEXA 해석은 화면에 표기."""
 import json, re, subprocess, sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
@@ -31,9 +31,9 @@ for name, s in [("lol", lol), ("tft", tft)]:
        bool(jumps) and all(f'id="{j}"' in s for j in jumps))
 ck("lol 롤토체스 교차 링크", 'href="{{BASE}}/tft/"' in lol)
 ck("tft 증바람 교차 링크", 'href="{{BASE}}/lol/"' in tft)
-ck("lol 핵심템 편집 표기", "실경기 구매율·승률이 아니며" in lol
-   and "24챔피언 기본 빌드(NEXA 편집 추천, 패치 26.24)" in lol)
-ck("tft 성향 편집 해석·출처 표기", "성향 이름은 중앙값 기준 NEXA 편집 해석" in tft
+ck("lol 핵심템 NEXA 표기", "실경기 구매율·승률이 아니며" in lol
+   and "24챔피언 기본 빌드(NEXA 추천, 패치 26.24)" in lol)
+ck("tft 성향 NEXA 해석·출처 표기", "성향 이름은 중앙값 기준 NEXA 해석" in tft
    and "19.2 메타 집계(2026-12-26 확인)" in tft)
 
 loldata = json.loads(re.search(r'id="lol-data"[^>]*>(.*?)</script>', lol, re.S).group(1))

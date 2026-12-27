@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """074-C LoL 하단 통합: 슬롯 보드(내 1·우리 5·상대 5)+검색+세그먼트.
-챔피언 칩 24개 반복 나열 제거, 기존 편집 계산·표기 유지, 선픽 안전→역할 유연 전환."""
+챔피언 칩 24개 반복 나열 제거, 기존 추천 계산·표기 유지, 선픽 안전→역할 유연 전환."""
 import json, re, subprocess, sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
@@ -16,7 +16,7 @@ for needle in ('data-074c="team-lab"', 'id="b071-mine"', 'id="d068-team-champs"'
                'data-c074-seg="ally"', 'data-c074-seg="flex"', "역할 유연",
                "담당 역할 축 수 ×3", "쉬운 상대 1명당 +2",
                "내 힘든 상대를 쉬운 상대로 둔 아군 1명당 +3",
-               "편집 추천 · 실경기 표본 아님"):
+               "추천 · 실경기 표본 아님"):
     ck(f"마커 {needle}", needle in lol)
 ck("상대 칩 나열 제거", "data-b070-enemy" not in lol)
 ck("내 픽 칩 나열 제거", "data-b071-mine" not in lol)

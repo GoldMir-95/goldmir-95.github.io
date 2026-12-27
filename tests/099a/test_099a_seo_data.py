@@ -440,7 +440,7 @@ def check_lol(data: dict, faq: list) -> None:
     check(f"{cid}: 허브에 없는 공식 변경 증강 5종 계산 일치",
           facts["official_patch_augments_missing_in_hub"]["official"] is True
           and missing == [n for n in changed if n not in aug_by] and len(missing) == 5)
-    check(f"{cid}: 편집 점수 주의 official:false", facts["editorial_score_caveat"]["official"] is False)
+    check(f"{cid}: 추천 점수 주의 official:false", facts["editorial_score_caveat"]["official"] is False)
     check(f"{cid}: 증강 자료 비공식 출처(증바GG·aram mayhem·LoL Wiki)",
           facts["augment_names_grades_effects_source"]["official"] is False
           and any("jeungba.gg" in u for u in facts["augment_names_grades_effects_source"]["sources"])

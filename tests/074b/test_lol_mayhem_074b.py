@@ -17,10 +17,10 @@ for gone in ('id="pos-filters"', 'id="b070-matrix"', "포지션 × 티어", "선
 ck("솔로 포지션 필터 유지", 'data-solo-pos="top"' in lol and "솔로 랭크 포지션 필터" in lol)
 ck("역할군 필터 유지", 'id="role-filters"' in lol and "역할군·티어 필터" in lol)
 
-# 2) 전체 챔피언 목록 마커·배지·편집 표기
+# 2) 전체 챔피언 목록 마커·배지·NEXA 표기
 for mark in ('data-074b="all-champs"', 'id="b074-all-grid"', 'id="kpi-all"',
              "전체 챔피언", "도감 상세로 연결", "상세 추천 24명",
-             "loadRoster(); /* 074-B", "편집 추천"):
+             "loadRoster(); /* 074-B", "추천"):
     ck(f"전체 목록 마커: {mark}", mark in lol)
 css = lol[lol.index("074-B: 증바람 전체 챔피언"):lol.index("</style>", lol.index("074-B: 증바람 전체 챔피언"))]
 sizes = [float(x) for x in re.findall(r"font-size:([\d.]+)px", css)]

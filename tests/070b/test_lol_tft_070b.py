@@ -21,8 +21,8 @@ for name, s, marks in [
     ck(f"{name} 신규 CSS 글자 하한 11.5px", sizes and min(sizes) >= 11.5)
     ck(f"{name} 터치 타깃 44px", "min-height:44px" in css)
 
-ck("lol 카운터 편집 추천 표기", "편집 추천 · 실경기 표본 아님" in lol and "쉬운 상대 1명당 +2" in lol)
-ck("lol 솔로 실측/편집 구분 표기", "밴율 높은 순 · 실측 집계" in lol and "편집 판단" in lol)
+ck("lol 카운터 추천 표기", "추천 · 실경기 표본 아님" in lol and "쉬운 상대 1명당 +2" in lol)
+ck("lol 솔로 실측/편집 구분 표기", "밴율 높은 순 · 실측 집계" in lol and "NEXA 판단" in lol)
 ck("tft 겹침 기준·출처 표기", "핵심 유닛 = 아이템을 드는 유닛" in tft and "19.2 메타 집계" in tft)
 ck("tft 메모 버튼 연결", "b070DeckMemo(d)" in tft and "메모 복사됨" in tft)
 

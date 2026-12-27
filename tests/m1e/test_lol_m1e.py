@@ -11,7 +11,7 @@ ck("미확인 표기 없음", "미확인" not in s)
 ck("증바람 pos 딥링크 무시 유지", "옛 증바람 pos- 딥링크는 라인 구분이 없어 무시" in s)
 ck("전 챔피언 비교기 담기 버튼", 'data-b074-cmp' in s and "pickAnyChamp" in s)
 ck("순위·점수차 표시", "best-ranklist" in s and "res.ranked" in s)
-ck("비상세 챔피언 점수 날조 없음", "챔피언별 편집 점수가 없어 순위를 매기지 않습니다" in s)
+ck("비상세 챔피언 점수 날조 없음", "챔피언별 추천 점수가 없어 순위를 매기지 않습니다" in s)
 
 # 18 빌드 탐색
 ck("비교 결과에서 추천 빌드 열기", 'id="cmp-build-btn"' in s and "openPickBuild" in s)
