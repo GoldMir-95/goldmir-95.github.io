@@ -5,6 +5,29 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ANANTA(무한대) 허브 | NEXA</title>
 <meta name="description" content="ANANTA(무한대) 계산기·지도·캐릭터로 바로 가는 미니멀 허브. 확인되지 않은 출시 정보는 적지 않습니다.">
+<meta name="google-adsense-account" content="ca-pub-5619557886268899" />
+<script>(function(){if(location.hostname==='goldmir-95.github.io'){var s=document.createElement('script');s.async=true;s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5619557886268899';s.crossOrigin='anonymous';document.head.appendChild(s);}})();</script>
+<link rel="canonical" href="{{ORIGIN}}{{BASE}}/ananta/">
+<link rel="alternate" hreflang="ko" href="{{ORIGIN}}{{BASE}}/ananta/">
+<link rel="alternate" hreflang="x-default" href="{{ORIGIN}}{{BASE}}/ananta/">
+<link rel="icon" href="{{BASE}}/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="alternate" type="application/rss+xml" title="NEXA" href="{{BASE}}/feed.xml">
+<link rel="manifest" href="{{BASE}}/manifest.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="NEXA">
+<meta property="og:title" content="ANANTA(무한대) 허브 | NEXA">
+<meta property="og:description" content="ANANTA(무한대) 계산기·지도·캐릭터로 바로 가는 미니멀 허브. 확인되지 않은 출시 정보는 적지 않습니다.">
+<meta property="og:url" content="{{ORIGIN}}{{BASE}}/ananta/">
+<meta property="og:image" content="{{ORIGIN}}{{BASE}}/assets/img/og-default.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="NEXA ANANTA 허브">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ANANTA(무한대) 허브 | NEXA">
+<meta name="twitter:description" content="ANANTA(무한대) 계산기·지도·캐릭터로 바로 가는 미니멀 허브.">
+<meta name="twitter:image" content="{{ORIGIN}}{{BASE}}/assets/img/og-default.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"NEXA ANANTA(무한대) 허브","url":"{{ORIGIN}}{{BASE}}/ananta/","applicationCategory":"GameApplication","inLanguage":"ko","description":"ANANTA(무한대) 계산기·지도·캐릭터로 바로 가는 미니멀 허브입니다. 확인되지 않은 출시 정보는 적지 않습니다.","isAccessibleForFree":true,"dateModified":"2026-12-26","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"publisher":{"@type":"Organization","name":"NEXA","url":"{{ORIGIN}}{{BASE}}/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"NEXA","item":"{{ORIGIN}}{{BASE}}/"},{"@type":"ListItem","position":2,"name":"ANANTA(무한대)","item":"{{ORIGIN}}{{BASE}}/ananta/"}]}]}</script>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
 <script src="{{BASE}}/assets/js/nexa-image-system.js?v={{BUILD_ID}}" defer></script>
@@ -31,8 +54,11 @@
 <body>
 <a class="nx-skip" href="#main">본문으로 건너뛰기</a>
 <header class="nx-top"><div class="nx-shell nx-top-inner">
-  <a class="nx-brand" href="{{BASE}}/ko/" aria-label="NEXA 홈"><span class="nx-brand-mark" aria-hidden="true">N</span><span class="nx-brand-site">NEXA</span><span class="nx-brand-sep" aria-hidden="true">/</span><span class="nx-brand-title">ANANTA</span></a>
+  <a class="nx-brand" href="{{BASE}}/" aria-label="NEXA 홈"><span class="nx-brand-mark" aria-hidden="true">N</span><span class="nx-brand-site">NEXA</span><span class="nx-brand-sep" aria-hidden="true">/</span><span class="nx-brand-title">ANANTA</span></a>
   {{NAV}}
+  <div class="nx-utils">
+    <button type="button" class="nx-icon-btn nx-nav-toggle" data-nx-nav-toggle aria-expanded="false" aria-controls="nx-games" aria-label="메뉴"><span aria-hidden="true"></span></button>
+  </div>
 </div></header>
 <main class="an141" id="main">
   <h1>ANANTA <span lang="en">(무한대)</span><span class="badge">출시 예정</span></h1>
@@ -41,14 +67,16 @@
     <input type="search" id="an-q" placeholder="계산기 · ㄱㅅㄱ · 지도" autocomplete="off">
   </label>
   <nav class="links" id="an-links" aria-label="ANANTA 바로가기">
-    <a class="card" href="{{BASE}}/ko/ananta/tools/calculator/"><span>계산기<small>성장 재료·재화 계산</small></span><span aria-hidden="true">→</span></a>
-    <a class="card" href="{{BASE}}/ko/ananta/map/"><span>지도<small>방문 체크는 이 브라우저에만 저장</small></span><span aria-hidden="true">→</span></a>
-    <a class="card" href="{{BASE}}/ko/ananta/characters/"><span>캐릭터<small>공개된 캐릭터만 표시</small></span><span aria-hidden="true">→</span></a>
+    <a class="card" id="tab-calc" href="{{BASE}}/ko/ananta/tools/calculator/"><span>계산기<small>성장 재료·재화 계산</small></span><span aria-hidden="true">→</span></a>
+    <a class="card" id="tab-map" href="{{BASE}}/ko/ananta/map/"><span>지도<small>방문 체크는 이 브라우저에만 저장</small></span><span aria-hidden="true">→</span></a>
+    <a class="card" id="tab-chars" href="{{BASE}}/ko/ananta/characters/"><span>캐릭터<small>공개된 캐릭터만 표시</small></span><span aria-hidden="true">→</span></a>
   </nav>
   <p class="empty" id="an-empty" hidden>검색 결과가 없습니다. 다른 단어나 초성으로 찾아보세요.</p>
   <p class="note src">공식 출처: <a href="https://www.anantagame.com/" rel="noopener" target="_blank">ANANTA 공식 사이트</a><br>
   NEXA는 ANANTA의 비공식 정보 허브입니다. 게임 이름과 상표는 각 권리자에게 있습니다.</p>
+  <p class="note"><a href="{{BASE}}/ananta/">ANANTA 허브 홈</a> · <a href="{{BASE}}/">NEXA 홈</a></p>
 </main>
+<footer class="foot"><p>NEXA는 ANANTA의 비공식 정보 허브입니다.</p></footer>
 <script>
 /* 148-B 초성검색 프리뷰: 카드 이름·설명만 거른다(새 데이터 없음) */
 (function(){

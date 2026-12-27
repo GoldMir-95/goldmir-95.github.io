@@ -152,3 +152,27 @@
 .lsx-skill img{border-radius:10px}
 .lsx-skill small{color:var(--text-3,#6b7280);font-size:11.5px;line-height:1.3}
 @media (max-width:760px){.lsx-hero-img{height:120px}.lsx-hero-main h2{font-size:20px}.lsx-detail-grid{grid-template-columns:minmax(0,1fr)}}
+/* 159-B 모바일 폴리싱: 터치 44px·핵심 열 압축·대비 */
+.lsx-fgroup .lsx-chip.is-sm{min-height:44px}
+.lsx-filters-wrap>summary{min-height:44px;display:flex;align-items:center}
+.lsx-empty{padding:28px 16px;text-align:center;color:var(--text-2,#374151);line-height:1.6}
+@media (max-width:760px){.lsx-table{min-width:0;width:100%}.lsx-table th:nth-child(5),.lsx-table td:nth-child(5){display:none}.lsx-panel{padding:12px}.lsx-skill{width:56px}}
+
+/* ===== 158-B LoL 솔로 @390 CLS: 표·컨트롤 min-height·이미지 고정 ===== */
+.lsx-champ img{width:34px;height:34px;aspect-ratio:1/1;flex:none}
+.lsx-rune-cell img{width:24px;height:24px;aspect-ratio:1/1}
+.lsx-foe img{width:30px;height:30px;aspect-ratio:1/1;flex:none}
+.lsx-suggest img{width:28px;height:28px;aspect-ratio:1/1;flex:none}
+.lsx-hero-main>img{width:64px;height:64px;aspect-ratio:1/1;flex:none}
+.lsx-rune-main img{width:44px;height:44px;aspect-ratio:1/1;flex:none}
+.lsx-rune-chip img{width:20px;height:20px;aspect-ratio:1/1}
+.lsx-skill img{width:36px;height:36px;aspect-ratio:1/1}
+.lsx-table tbody tr[data-lsx-row]{height:52px}
+@media (max-width:760px){
+  .lsx-pos{min-height:110px} /* 3열×2행 칩 */
+  .lsx-tools{min-height:100px} /* 검색44+정렬칩44+gap */
+  .lsx-search{min-height:44px}
+  .lsx-dist{min-height:44px}
+  .lsx-wrap{min-height:480px} /* 표 첫 화면(헤더+행) 예약, max-height 72vh 유지 */
+  .lsx-filters-wrap>summary{min-height:44px}
+}

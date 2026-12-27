@@ -138,3 +138,46 @@ html[data-nxs-game="pokemon"] .counts .x4.nx141-x4-on{background:var(--nx-down-s
 .nx140-banner-main code{font-weight:900}
 .nx140-banner-close{min-width:44px;min-height:44px;border:0;background:transparent;color:var(--nx-muted,#5b6577);font-size:16px;cursor:pointer;border-radius:999px}
 .nx140-banner-close:hover,.nx140-banner-close:focus-visible{color:var(--nx-text,#1a2233)}
+
+/* ===== 158-B 잔여 CLS 4건: JS 렌더·이미지 로드 전 높이 예약 ===== */
+/* (1) 홈 @390: 루틴/배너 스트립(비동기 fetch 삽입)·고정 게임 바 */
+.nx138-routine{min-height:52px}
+.nx140-banner{min-height:44px}
+.nh-pinned-list{min-height:52px}
+.nh-pinned-link{min-height:52px}
+.nh-pinned-img{width:28px;height:28px;aspect-ratio:1/1;flex:none;object-fit:cover}
+@media (max-width:760px){
+  .nx138-routine{min-height:96px} /* 칩 44px 2줄까지 예약(390px 줄바꿈) */
+  .nx140-banner-main{min-height:44px}
+  [data-pinned-section]{min-height:52px}
+}
+/* (2) TFT @390(dark 기본): 덱테이블·컨트롤바·이미지 치수 고정 */
+html[data-nxs-game="tft"] .dk-unit{width:36px;height:36px;flex:none}
+html[data-nxs-game="tft"] .dk-syn img{width:16px;height:16px;aspect-ratio:1/1;flex:none}
+@media (max-width:760px){
+  html[data-nxs-game="tft"] .tft-controlbar{min-height:136px}
+  html[data-nxs-game="tft"] .deck-chipscroll{min-height:44px}
+  html[data-nxs-game="tft"] #deck-rows:empty{min-height:1540px} /* 덱 11행×~140px, 렌더 전만 */
+  html[data-nxs-game="tft"] .tft-tablecard .deck{min-height:140px}
+  html[data-nxs-game="tft"] .dk-unit{width:31px;height:31px}
+  html[data-nxs-game="tft"] .tft-tablecard .dk-units .ico{width:31px;height:31px;aspect-ratio:1/1;flex:none}
+  html[data-nxs-game="tft"] .tft-tablecard .dk-items .ico,html[data-nxs-game="tft"] .dk-slot-empty{width:27px;height:27px;aspect-ratio:1/1;flex:none}
+}
+/* (3) 실버 팰리스 @360: 검색바·칩·리스트 높이 */
+html[data-nxs-game="silver-palace"] .sp-mission-search .search-input{min-height:48px}
+html[data-nxs-game="silver-palace"] #tab-search .chip-row{min-height:44px}
+html[data-nxs-game="silver-palace"] .mission-list:empty{min-height:720px}
+html[data-nxs-game="silver-palace"] .mission-card{min-height:96px}
+html[data-nxs-game="silver-palace"] .result-head{min-height:32px}
+@media (max-width:480px){
+  html[data-nxs-game="silver-palace"] .sp-mission-search{min-height:104px} /* 입력48+버튼48+gap8 세로 배치 */
+  html[data-nxs-game="silver-palace"] .search-form{min-height:104px}
+  html[data-nxs-game="silver-palace"] #tab-search .search-card{min-height:124px} /* 칩 2줄+패딩 */
+  html[data-nxs-game="silver-palace"] .nx132-top5{min-height:44px}
+}
+/* (4) LoL @390 탭바(솔로 표·컨트롤은 lol-solo.css) */
+@media (max-width:760px){
+  html[data-nxs-game="lol"] .nx-tabbar{min-height:52px}
+  html[data-nxs-game="lol"] .nx-tabs{min-height:52px}
+  html[data-nxs-game="lol"] .nx-tab{min-height:52px}
+}

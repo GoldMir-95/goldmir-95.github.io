@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>NEXA Overlay Prototype 152-B (운영 미노출)</title>
+<title>NEXA Overlay 158-B 실번들 (운영 미노출)</title>
 <link rel="stylesheet" href="./overlay.css">
 </head>
 <body>
-<!-- 152-B overlay-app/ui: 146-B 보강본. 게이트 뒤 프로토타입. 운영 내비게이션/라우트에 연결하지 않는다.
-     활성화: ?proto=146b (기존 게이트 유지, 기본 OFF=게이트 안내만). 게이트는 보안 장치가 아니라 운영 미노출 장치다.
-     실제 데스크톱 앱/인게임/실시간 연동 없음: 정적 목업 + 로컬 샘플 데이터만 사용.
-     데이터 갱신은 ETag/If-None-Match→304 계약 헬퍼만 준비(자동 호출·폴링 없음, docs/152b-lfg-overlay.md). -->
+<!-- 158-B overlay-app/ui: 실번들 연동. 게이트 뒤 프로토타입. 운영 내비게이션/라우트에 연결하지 않는다.
+     활성화: ?proto=146b (기본 OFF=게이트 안내만, 게이트 OFF면 네트워크 요청 없음).
+     데이터: GET /api/overlay/v1/{tft,lol,silver-palace} 실번들 + ETag 304 + localStorage 캐시 폴백.
+     샘플 데이터 없음. 폴링 없음(열 때 1회 + Alt+R/새로고침 명시 갱신). -->
 <main class="stage" aria-label="인게임 화면 목업">
   <p class="stage__hint">인게임 화면 목업 (실제 게임 연동 아님)<br>
-  <kbd>Alt</kbd>+<kbd>X</kbd> 토글 · <kbd>Alt</kbd>+<kbd>C</kbd> 클릭 통과 · <kbd>Alt</kbd>+<kbd>1/2/3</kbd> 위젯 · <kbd>Alt</kbd>+<kbd>↑/↓</kbd> 투명도 · <kbd>Alt</kbd>+<kbd>S</kbd> 초성 검색 포커스 · <kbd>Esc</kbd> 닫고 포커스 반환</p>
+  <kbd>Alt</kbd>+<kbd>X</kbd> 토글 · <kbd>Alt</kbd>+<kbd>C</kbd> 클릭 통과 · <kbd>Alt</kbd>+<kbd>1/2/3</kbd> 위젯 · <kbd>Alt</kbd>+<kbd>↑/↓</kbd> 투명도 · <kbd>Alt</kbd>+<kbd>S</kbd> 초성 검색 포커스 · <kbd>Alt</kbd>+<kbd>R</kbd> 데이터 새로고침 · <kbd>Esc</kbd> 닫고 포커스 반환</p>
 
   <section id="gate" class="gate" hidden>
     <h1>NEXA Overlay Prototype</h1>
@@ -30,6 +30,7 @@
         <button role="tab" id="tab-lol" aria-controls="panel-lol" aria-selected="false" tabindex="-1" data-tab="lol">LoL 증강</button>
         <button role="tab" id="tab-silver" aria-controls="panel-silver" aria-selected="false" tabindex="-1" data-tab="silver">실버 팰리스</button>
       </nav>
+      <button id="btn-refresh" class="icon-btn" type="button" title="실번들 새로고침 (Alt+R)">새로고침</button>
       <button id="btn-passthrough" class="icon-btn" type="button" aria-pressed="false" title="클릭 통과 모드 (Alt+C)">통과</button>
       <button id="btn-close" class="icon-btn" type="button" aria-label="오버레이 닫기 (Esc)">✕</button>
     </header>
@@ -42,15 +43,17 @@
 
     <!-- TFT 아이템 피벗 -->
     <section id="panel-tft" role="tabpanel" aria-labelledby="tab-tft" class="panel">
-      <h2>보유 재료 → 피벗 추천 <span class="badge">샘플 데이터</span></h2>
+      <h2>보유 재료 → 피벗 추천 <span class="badge">실번들</span></h2>
+      <p class="muted" id="tft-meta"></p>
       <div id="tft-components" class="chips" aria-label="보유 재료 선택"></div>
       <ol id="tft-results" class="results" aria-live="polite" aria-label="피벗 추천 결과"></ol>
-      <p class="muted">재료를 누르면 완성 아이템까지 남은 재료가 적은 순으로 정렬합니다. 실시간 메타 데이터가 아닙니다.</p>
+      <p class="muted">재료를 누르면 완성 아이템까지 남은 재료가 적은 순으로 정렬합니다.</p>
     </section>
 
     <!-- LoL 증강 3택 -->
     <section id="panel-lol" role="tabpanel" aria-labelledby="tab-lol" class="panel" hidden>
-      <h2>증강 3택 비교 <span class="badge">샘플 데이터</span></h2>
+      <h2>증강 3택 비교 <span class="badge">실번들</span></h2>
+      <p class="muted" id="lol-meta"></p>
       <label class="field">내 역할
         <select id="lol-role">
           <option value="ad">AD 딜러</option><option value="ap">AP 딜러</option>
@@ -63,7 +66,8 @@
 
     <!-- 실버 팰리스 초성 검색 -->
     <section id="panel-silver" role="tabpanel" aria-labelledby="tab-silver" class="panel" hidden>
-      <h2>초성 검색 <span class="badge">샘플 데이터</span></h2>
+      <h2>초성 검색 <span class="badge">실번들</span></h2>
+      <p class="muted" id="silver-meta"></p>
       <label class="field">검색 (예: ㅅㅂ, 실버, ㄱㅅ)
         <input id="silver-q" type="search" autocomplete="off" placeholder="초성 또는 이름 입력" aria-describedby="silver-help">
       </label>
@@ -71,7 +75,7 @@
       <ul id="silver-results" class="results" aria-live="polite" aria-label="초성 검색 결과"></ul>
     </section>
 
-    <footer class="overlay__foot">Alt+X 토글 · Alt+C 클릭통과 · Alt+1/2/3 위젯 · Alt+↑/↓ 투명도(40~95%) · Alt+S 검색 · ←/→ 탭/재료 이동 · Esc 닫기 — 키보드만으로 전부 조작 가능, 표시만으로 포커스를 빼앗지 않음 · 데이터: 샘플(ETag/304 연동 계약만 준비, 미연동)</footer>
+    <footer class="overlay__foot">Alt+X 토글 · Alt+C 클릭통과 · Alt+1/2/3 위젯 · Alt+↑/↓ 투명도(40~95%) · Alt+S 검색 · ←/→ 탭/재료 이동 · Esc 닫기 — 키보드만으로 전부 조작 가능, 표시만으로 포커스를 빼앗지 않음 · 데이터: 실번들 /api/overlay/v1 (ETag 304 · 캐시 폴백 · Alt+R 새로고침)</footer>
   </section>
 </main>
 <script src="./overlay.js" defer></script>

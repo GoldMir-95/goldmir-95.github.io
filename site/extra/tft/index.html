@@ -1003,7 +1003,9 @@
     html[data-nxs-game="tft"] .dk-unit{width:36px;height:36px;flex:none}
     html[data-nxs-game="tft"] .tft-tablecard .dk-units .ico{width:36px;height:36px}
     html[data-nxs-game="tft"] .tft-tablecard .dk-items .ico,html[data-nxs-game="tft"] .dk-slot-empty{width:30px;height:30px}
-  /* CLS prevention: reserve deck table & controlbar height before JS hydration */
+  }
+  /* 158-B CLS: 위 @media(min-width:1024px) 미닫힘으로 아래 모바일 예약이
+     (min-1024 AND max-720)=항상 거짓이던 결함 수정. reserve before JS hydration */
   html[data-nxs-game="tft"] #deck-rows { min-height: 960px; contain: layout style; }
   html[data-nxs-game="tft"] .tft-controlbar { min-height: 56px; }
   @media (max-width: 720px) {
