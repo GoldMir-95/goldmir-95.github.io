@@ -17,25 +17,31 @@ def read(rel):
 
 
 class ClsReservationTest(unittest.TestCase):
-    def test_164_card_reservation(self):
+    def test_164_card_no_reservation_after_appendchild(self):
+        # 188-B: 182-B에서 마운트가 #main appendChild(맨 아래)로 바뀌어
+        # 177-B 예약이 주입 순간 풀리며 오히려 시프트를 만들었다
+        # (실측 @1280 lol 0.1497·tft 0.167). 예약은 없어야 한다.
         css = read("site/static/css/nexa-164-165b.css")
-        # 카드가 없을 때만 예약하고 주입 순간 :has()로 사라진다
         for sel in (
             'html[data-nxs-game="lol"] #main:not(:has(>.nx164)) #view-mayhem{margin-top:533px}',
             'html[data-nxs-game="tft"] #main:not(:has(>.nx164)) #view-decks{margin-top:278px}',
             'html[data-nxs-game="silver-palace"] #main:not(:has(>.nx164)) .lineup{margin-top:543px}',
         ):
-            self.assertIn(sel, css)
-        self.assertIn("@media (min-width:768px)", css)
+            self.assertNotIn(sel, css)
+        self.assertNotIn(":not(:has(>.nx164))", css)
+        # 전제: 카드는 여전히 #main 맨 아래에 붙는다(위 콘텐츠를 밀지 않음)
+        js = read("site/static/js/nexa-164-165b.js")
+        self.assertIn("main.appendChild(wrap)", js)
 
     def test_172_home_reservation_gated_by_early_marker(self):
         css = read("site/static/css/nexa-172b.css")
+        # 183-B에서 #games margin 예약 → 빌드 슬롯 min-height로 전환됐다
         self.assertIn(
-            'html[data-nx172-reserve="full"] .nh-home:not(:has(>.nx172b)) #games{margin-top:554px}',
+            'html[data-nx172-reserve="full"] .nx172b-slot{min-height:552px}',
             css,
         )
         self.assertIn(
-            'html[data-nx172-reserve="reopen"] .nh-home:not(:has(>.nx172b)) #games{margin-top:58px}',
+            'html[data-nx172-reserve="reopen"] .nx172b-slot{min-height:44px}',
             css,
         )
         base = read("site/templates/base.html")

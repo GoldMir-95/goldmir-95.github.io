@@ -176,7 +176,7 @@ class AnantaExtraAppGuardTests(unittest.TestCase):
             '<meta name="google-adsense-account" content="ca-pub-000">'
             '<script type="application/ld+json">{"@type":"WebApplication","dateModified":"2026-12-26"}</script>'
             "</head><body><header>{{NAV}}<button data-nx-nav-toggle>메뉴</button></header>"
-            '<main><a id="tab-calc" href="{{BASE}}/#main">계산기</a><a href="{{BASE}}/">홈</a></main></body></html>'
+            '<main><a id="tab-calc" href="{{BASE}}/#main">계산기</a><a href="{{BASE}}/ko/">홈</a></main></body></html>'
         )
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp)
