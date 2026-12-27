@@ -862,6 +862,7 @@ class DocsAndGuardTests(unittest.TestCase):
             "nextjs-app/supabase/migrations/004_lfg_realtime_and_manner.sql",
             "nextjs-app/supabase/migrations/005_gamer_identity_cards.sql",
             "nextjs-app/supabase/migrations/006_analytics_dimensions.sql",
+            "nextjs-app/supabase/migrations/007_alert_subscriptions.sql",
         }
         optional = {"nextjs-app/supabase/analytics_weekly_executive.sql"}
         self.assertEqual(sorted(required - set(sqls)), [], "nextjs-app/ 필수 migration SQL 누락")
