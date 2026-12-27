@@ -1,0 +1,3388 @@
+{
+ "schema_version": "1.0",
+ "game": "silver-palace",
+ "game_version": "1.0",
+ "checked_at": "2026-12-27",
+ "status": "normalized",
+ "kind": "silver-palace-character-builds-ssot",
+ "note": "실버 팰리스 1.0 20인 캐릭터 육성 빌드 SSOT. 계정 최적화 SSOT(account-optimizer.json)의 characters 20명과 1:1(id 순서까지 동일)로 매핑된다. 캐릭터별 육성 데이터는 Prydwen Silver Palace 캐릭터 페이지(2026-12-26 갱신)의 실측 표시값만 옮겼고, 저장소 가이드(무기·임플리먼트 가이드의 스킬 우선순위, 장비 가이드의 역할별 세트)와 교차 대조해 다른 곳은 *_match=false 로 남겼다. 부옵션(sub_stats)은 게임에 존재하지 않아 null/unverified, 공개 데이터가 없는 붉은 장미는 전 필드 null/unverified 다.",
+ "sources": {
+  "characters": "data/game-data/silver-palace/characters.json",
+  "attributes": "data/game-data/silver-palace/attributes.json",
+  "account_optimizer": "data/game-data/silver-palace/account-optimizer.json",
+  "equipment_build_guide": "data/guides/silver-palace-equipment-build-guide.json",
+  "weapons_implements_guide": "data/guides/silver-palace-weapons-implements-guide.json",
+  "prydwen_character_page": "https://www.prydwen.gg/silver-palace/characters/{slug}",
+  "prydwen_implements": "https://www.prydwen.gg/silver-palace/implements/{implement}",
+  "prydwen_motives": "https://www.prydwen.gg/silver-palace/motives",
+  "verified_at": "2026-12-27"
+ },
+ "field_definitions": {
+  "recommended_relics": "실버 팰리스의 성유물 자리 = 임플리먼트 4세트. Prydwen Implements Ranking 순위(score_pct=1순위 대비 %)와 저장소 장비 가이드의 역할별 세트(guide_relic)를 함께 기록.",
+  "main_stats": "1순위 임플리먼트 세트의 부위별 고정 주능력치(Lv70, Prydwen 세트 페이지 Piece Stats) + Prydwen Stat Priority(우선 스탯 순서, ties 는 동률).",
+  "sub_stats": "게임에 랜덤 부옵션이 없어(세트·등급·레벨로 능력치 고정) 값을 만들지 않고 null/unverified.",
+  "f2p_weapon": "무과금 추천 무기(모티브) = Prydwen 모티브 순위에서 4성(에픽, 천장 10회) 중 가장 높은 순위. rarity 4 · refinement 는 Prydwen 표기(R1~R5).",
+  "skill_priority": "Prydwen Skill Priority 순서(스킬·필살기·일반 공격·기습기). order_ko · ties 포함, 저장소 무기·임플리먼트 가이드의 캐릭터별 순서를 guide_skill_priority_ko 로 대조."
+ },
+ "counts": {
+  "total": 20,
+  "build_verified": 19,
+  "partial": 0,
+  "unverified": 1,
+  "field_verified": {
+   "recommended_relics": 19,
+   "main_stats": 19,
+   "sub_stats": 0,
+   "f2p_weapon": 19,
+   "skill_priority": 19
+  },
+  "field_unverified": {
+   "recommended_relics": 1,
+   "main_stats": 1,
+   "sub_stats": 20,
+   "f2p_weapon": 1,
+   "skill_priority": 1
+  },
+  "relic_guide_conflicts": [
+   "detective",
+   "gratia",
+   "tinsley",
+   "morgane",
+   "argos",
+   "firtho",
+   "lorin",
+   "grimm",
+   "skink",
+   "cordelia",
+   "susan"
+  ],
+  "skill_priority_guide_conflicts": [
+   "cynthia-2"
+  ],
+  "f2p_weapon_4star": 19
+ },
+ "characters": [
+  {
+   "id": "detective",
+   "name": "탐정",
+   "en": "Detective",
+   "rarity": 5,
+   "attr": "gravitas",
+   "role": "dealer",
+   "build_status": "verified",
+   "source_url": "https://www.prydwen.gg/silver-palace/characters/detective",
+   "source_updated": "2026-12-26",
+   "recommended_relics": [
+    {
+     "rank": 1,
+     "set": "Queen's Divine Right",
+     "set_ko": "퀸즈 디바인 라이트",
+     "score_pct": 100.0,
+     "note": "The only sensible option for Detective, granting Skill DMG and general DMG Bonus. The Main stats giving Gravitas DMG and Crit DMG make it obvious who this was meant for. However, the 50% Crit Rate requirement is very hard to actually get, requiring a maximised endgame-level build, so your mileage may vary.",
+     "url": "https://www.prydwen.gg/silver-palace/implements/queen-s-divine-right",
+     "status": "verified"
+    }
+   ],
+   "guide_relic": {
+    "set": "Embers and Flame",
+    "set_ko": "엠버스 앤 플레임",
+    "role_group": "치명타 딜러",
+    "source": "data/guides/silver-palace-equipment-build-guide.json",
+    "status": "verified"
+   },
+   "relic_source_match": false,
+   "main_stats": {
+    "set": "Queen's Divine Right",
+    "set_ko": "퀸즈 디바인 라이트",
+    "piece_level": "Lv70",
+    "slots": [
+     {
+      "slot": "Head",
+      "slot_ko": "머리",
+      "stats": [
+       {
+        "name": "HP",
+        "value": 1764
+       },
+       {
+        "name": "ATK",
+        "value": 162
+       }
+      ]
+     },
+     {
+      "slot": "Neck",
+      "slot_ko": "목",
+      "stats": [
+       {
+        "name": "ATK",
+        "value": 325.5
+       },
+       {
+        "name": "ATK %",
+        "value": 15
+       }
+      ]
+     },
+     {
+      "slot": "Secondary Weapon",
+      "slot_ko": "보조무기",
+      "stats": [
+       {
+        "name": "HP",
+        "value": 1764
+       },
+       {
+        "name": "Gravitas DMG Bonus",
+        "value": 15
+       }
+      ]
+     },
+     {
+      "slot": "Accessory",
+      "slot_ko": "장신구",
+      "stats": [
+       {
+        "name": "DEF",
+        "value": 248
+       },
+       {
+        "name": "CRIT DMG",
+        "value": 10
+       }
+      ]
+     }
+    ],
+    "source_url": "https://www.prydwen.gg/silver-palace/implements/queen-s-divine-right",
+    "status": "verified"
+   },
+   "stat_priority": {
+    "order": [
+     "Crit Rate",
+     "Crit DMG",
+     "ATK%",
+     "All Skill Levels",
+     "Skill DMG%"
+    ],
+    "ties": [],
+    "text": "Crit Rate > Crit DMG > ATK% > All Skill Levels > Skill DMG%",
+    "status": "verified"
+   },
+   "sub_stats": null,
+   "f2p_weapon": {
+    "name": "The Hatching Fledgling Mystery",
+    "rarity": 4,
+    "refinement": "R5",
+    "rank": 4,
+    "score_pct": 91.11,
+    "note": "A permanent ATK bonus with a non-conditional Skill DMG Bonus is perhaps the lowest maintenance passive Detective could ask for. Easy to use and maintain.",
+    "url": "https://www.prydwen.gg/silver-palace/motives/the-hatching-fledgling-mystery",
+    "rule": "Prydwen 모티브 순위에서 4성(에픽) 중 가장 높은 순위 — 4성 천장 10회로 무과금 접근 가능",
+    "status": "verified"
+   },
+   "skill_priority": {
+    "order": [
+     "Skill",
+     "Ultimate",
+     "Basic Attack",
+     "Tactical Assault"
+    ],
+    "order_ko": [
+     "스킬",
+     "필살기",
+     "일반 공격",
+     "기습기"
+    ],
+    "ties": [],
+    "text_ko": "스킬 > 필살기 > 일반 공격 > 기습기",
+    "status": "verified"
+   },
+   "guide_skill_priority_ko": [
+    "스킬",
+    "필살기",
+    "일반 공격",
+    "기습기"
+   ],
+   "skill_priority_source_match": true,
+   "field_status": {
+    "recommended_relics": "verified",
+    "main_stats": "verified",
+    "sub_stats": "unverified",
+    "f2p_weapon": "verified",
+    "skill_priority": "verified"
+   },
+   "unverified_notes": [
+    {
+     "field": "sub_stats",
+     "reason": "실버 팰리스 임플리먼트는 세트·등급·레벨로 능력치가 고정되어 랜덤 부옵션이 없음(저장소 장비 가이드·Prydwen implements 가이드 확인). 게임에 부옵션 목록이 없어 값을 만들지 않음."
+    }
+   ]
+  },
+  {
+   "id": "cinderella",
+   "name": "신데렐라",
+   "en": "Cinderella",
+   "rarity": 5,
+   "attr": "ignis",
+   "role": "dealer",
+   "build_status": "verified",
+   "source_url": "https://www.prydwen.gg/silver-palace/characters/ashley",
+   "source_updated": "2026-12-26",
+   "recommended_relics": [
+    {
+     "rank": 1,
+     "set": "Embers and Flame",
+     "set_ko": "엠버스 앤 플레임",
+     "score_pct": 100.0,
+     "note": "Really the only Implement set you should be using on Cinderella. It has the perfect Main Stats for her with a free 48% Crit DMG upon using Ultimate. Really no reason to use anything else.",
+     "url": "https://www.prydwen.gg/silver-palace/implements/embers-and-flame",
+     "status": "verified"
+    }
+   ],
+   "guide_relic": {
+    "set": "Embers and Flame",
+    "set_ko": "엠버스 앤 플레임",
+    "role_group": "치명타 딜러",
+    "source": "data/guides/silver-palace-equipment-build-guide.json",
+    "status": "verified"
+   },
+   "relic_source_match": true,
+   "main_stats": {
+    "set": "Embers and Flame",
+    "set_ko": "엠버스 앤 플레임",
+    "piece_level": "Lv70",
+    "slots": [
+     {
+      "slot": "Head",
+      "slot_ko": "머리",
+      "stats": [
+       {
+        "name": "HP",
+        "value": 1764
+       },
+       {
+        "name": "ATK",
+        "value": 162
+       }
+      ]
+     },
+     {
+      "slot": "Neck",
+      "slot_ko": "목",
+      "stats": [
+       {
+        "name": "ATK",
+        "value": 325.5
+       },
+       {
+        "name": "ATK %",
+        "value": 15
+       }
+      ]
+     },
+     {
+      "slot": "Secondary Weapon",
+      "slot_ko": "보조무기",
+      "stats": [
+       {
+        "name": "HP",
+        "value": 1764
+       },
+       {
+        "name": "Ignis DMG Bonus",
+        "value": 15
+       }
+      ]
+     },
+     {
+      "slot": "Accessory",
+      "slot_ko": "장신구",
+      "stats": [
+       {
+        "name": "DEF",
+        "value": 248
+       },
+       {
+        "name": "CRIT Rate",
+        "value": 12
+       }
+      ]
+     }
+    ],
+    "source_url": "https://www.prydwen.gg/silver-palace/implements/embers-and-flame",
+    "status": "verified"
+   },
+   "stat_priority": {
+    "order": [
+     "Crit Rate",
+     "Crit DMG",
+     "ATK%",
+     "All Skill Levels",
+     "Skill DMG Bonus",
+     "Charged Attack DMG Bonus",
+     "Basic Attack DMG Bonus"
+    ],
+    "ties": [
+     [
+      0,
+      1
+     ]
+    ],
+    "text": "Crit Rate > Crit DMG > ATK% > All Skill Levels > Skill DMG Bonus > Charged Attack DMG Bonus > Basic Attack DMG Bonus",
+    "status": "verified"
+   },
+   "sub_stats": null,
+   "f2p_weapon": {
+    "name": "The Toiling Bees Mystery",
+    "rarity": 4,
+    "refinement": "R5",
+    "rank": 4,
+    "score_pct": 84.48,
+    "note": "The additional Basic Attack Damage after using Ultimate can help Cinderella quite considerably, and the free ATK% is always appreciated.",
+    "url": "https://www.prydwen.gg/silver-palace/motives/the-toiling-bees-mystery",
+    "rule": "Prydwen 모티브 순위에서 4성(에픽) 중 가장 높은 순위 — 4성 천장 10회로 무과금 접근 가능",
+    "status": "verified"
+   },
+   "skill_priority": {
+    "order": [
+     "Basic Attack",
+     "Skill",
+     "Ultimate",
+     "Tactical Assault"
+    ],
+    "order_ko": [
+     "일반 공격",
+     "스킬",
+     "필살기",
+     "기습기"
+    ],
+    "ties": [],
+    "text_ko": "일반 공격 > 스킬 > 필살기 > 기습기",
+    "status": "verified"
+   },
+   "guide_skill_priority_ko": [
+    "일반 공격",
+    "스킬",
+    "필살기",
+    "기습기"
+   ],
+   "skill_priority_source_match": true,
+   "field_status": {
+    "recommended_relics": "verified",
+    "main_stats": "verified",
+    "sub_stats": "unverified",
+    "f2p_weapon": "verified",
+    "skill_priority": "verified"
+   },
+   "unverified_notes": [
+    {
+     "field": "sub_stats",
+     "reason": "실버 팰리스 임플리먼트는 세트·등급·레벨로 능력치가 고정되어 랜덤 부옵션이 없음(저장소 장비 가이드·Prydwen implements 가이드 확인). 게임에 부옵션 목록이 없어 값을 만들지 않음."
+    }
+   ]
+  },
+  {
+   "id": "cynthia-2",
+   "name": "신시아 2세",
+   "en": "Cynthia II",
+   "rarity": 5,
+   "attr": "alba",
+   "role": "support",
+   "build_status": "verified",
+   "source_url": "https://www.prydwen.gg/silver-palace/characters/cynthia-ii",
+   "source_updated": "2026-12-26",
+   "recommended_relics": [
+    {
+     "rank": 1,
+     "set": "Born With a Silver Spoon",
+     "set_ko": "본 위드 어 실버 스푼",
+     "score_pct": 100.0,
+     "note": "Due to Cynthia’s nature as an Amplifier for any and all teams, her signature set granting a teamwide ATK buff makes it good for every team she’s in.",
+     "url": "https://www.prydwen.gg/silver-palace/implements/born-with-a-silver-spoon",
+     "status": "verified"
+    }
+   ],
+   "guide_relic": null,
+   "relic_source_match": null,
+   "main_stats": {
+    "set": "Born With a Silver Spoon",
+    "set_ko": "본 위드 어 실버 스푼",
+    "piece_level": "Lv70",
+    "slots": [
+     {
+      "slot": "Head",
+      "slot_ko": "머리",
+      "stats": [
+       {
+        "name": "HP",
+        "value": 1764
+       },
+       {
+        "name": "ATK",
+        "value": 162
+       }
+      ]
+     },
+     {
+      "slot": "Neck",
+      "slot_ko": "목",
+      "stats": [
+       {
+        "name": "ATK",
+        "value": 325.5
+       },
+       {
+        "name": "DEF %",
+        "value": 15
+       }
+      ]
+     },
+     {
+      "slot": "Secondary Weapon",
+      "slot_ko": "보조무기",
+      "stats": [
+       {
+        "name": "HP",
+        "value": 1764
+       },
+       {
+        "name": "Ultimate Charge Efficiency",
+        "value": 22.5
+       }
+      ]
+     },
+     {
+      "slot": "Accessory",
+      "slot_ko": "장신구",
+      "stats": [
+       {
+        "name": "DEF",
+        "value": 248
+       },
+       {
+        "name": "Alba DMG Bonus",
+        "value": 10
+       }
+      ]
+     }
+    ],
+    "source_url": "https://www.prydwen.gg/silver-palace/implements/born-with-a-silver-spoon",
+    "status": "verified"
+   },
+   "stat_priority": {
+    "order": [
+     "Ultimate Charge Efficiency",
+     "Break DMG"
+    ],
+    "ties": [],
+    "text": "Ultimate Charge Efficiency > Break DMG",
+    "status": "verified"
+   },
+   "sub_stats": null,
+   "f2p_weapon": {
+    "name": "The Duplicity Mystery",
+    "rarity": 4,
+    "refinement": "R5",
+    "rank": 2,
+    "score_pct": 100.17,
+    "note": "Due to Cynthia’s Ultimate lasting for a whole 5 seconds and hitting constantly, maintaining maximum uptime on the passive grants you a stronger buff than her signature at R1.",
+    "url": "https://www.prydwen.gg/silver-palace/motives/the-duplicity-mystery",
+    "rule": "Prydwen 모티브 순위에서 4성(에픽) 중 가장 높은 순위 — 4성 천장 10회로 무과금 접근 가능",
+    "status": "verified"
+   },
+   "skill_priority": {
+    "order": [
+     "Skill",
+     "Basic Attack",
+     "Ultimate",
+     "Tactical Assault"
+    ],
+    "order_ko": [
+     "스킬",
+     "일반 공격",
+     "필살기",
+     "기습기"
+    ],
+    "ties": [],
+    "text_ko": "스킬 > 일반 공격 > 필살기 > 기습기",
+    "status": "verified"
+   },
+   "guide_skill_priority_ko": [
+    "스킬",
+    "필살기",
+    "일반 공격",
+    "기습기"
+   ],
+   "skill_priority_source_match": false,
+   "field_status": {
+    "recommended_relics": "verified",
+    "main_stats": "verified",
+    "sub_stats": "unverified",
+    "f2p_weapon": "verified",
+    "skill_priority": "verified"
+   },
+   "unverified_notes": [
+    {
+     "field": "sub_stats",
+     "reason": "실버 팰리스 임플리먼트는 세트·등급·레벨로 능력치가 고정되어 랜덤 부옵션이 없음(저장소 장비 가이드·Prydwen implements 가이드 확인). 게임에 부옵션 목록이 없어 값을 만들지 않음."
+    }
+   ],
+   "guide_relic_note": "장비 가이드 역할 표에 캐릭터 이름이 직접 없고 '범용 서포터 — 서포트 전반'(본 위드 어 실버 스푼)으로만 묶여 있어 guide_relic=null"
+  },
+  {
+   "id": "gratia",
+   "name": "그라티아",
+   "en": "Gratia",
+   "rarity": 5,
+   "attr": "glacies",
+   "role": "sustain",
+   "build_status": "verified",
+   "source_url": "https://www.prydwen.gg/silver-palace/characters/gratia",
+   "source_updated": "2026-12-26",
+   "recommended_relics": [
+    {
+     "rank": 1,
+     "set": "City Grime Alliance",
+     "set_ko": "시티 그라임 얼라이언스",
+     "score_pct": 100.0,
+     "note": "Grants a sizable ATK% and Ultimate Charge Efficiency buff based on dealing up to 10 Glacies hits and then granting a Shield. Very obviously made for Gratia with her Ultimate and Skill used in succession, granting the full buff.",
+     "url": "https://www.prydwen.gg/silver-palace/implements/city-grime-alliance",
+     "status": "verified"
+    }
+   ],
+   "guide_relic": {
+    "set": "Hippocratic Oath",
+    "set_ko": "히포크라틱 오스",
+    "role_group": "힐러·보호막",
+    "source": "data/guides/silver-palace-equipment-build-guide.json",
+    "status": "verified"
+   },
+   "relic_source_match": false,
+   "main_stats": {
+    "set": "City Grime Alliance",
+    "set_ko": "시티 그라임 얼라이언스",
+    "piece_level": "Lv70",
+    "slots": [
+     {
+      "slot": "Head",
+      "slot_ko": "머리",
+      "stats": [
+       {
+        "name": "HP",
+        "value": 1764
+       },
+       {
+        "name": "ATK",
+        "value": 162
+       }
+      ]
+     },
+     {
+      "slot": "Neck",
+      "slot_ko": "목",
+      "stats": [
+       {
+        "name": "ATK",
+        "value": 325.5
+       },
+       {
+        "name": "ATK %",
+        "value": 15
+       }
+      ]
+     },
+     {
+      "slot": "Secondary Weapon",
+      "slot_ko": "보조무기",
+      "stats": [
+       {
+        "name": "HP",
+        "value": 1764
+       },
+       {
+        "name": "Ultimate Charge Efficiency",
+        "value": 22.5
+       }
+      ]
+     },
+     {
+      "slot": "Accessory",
+      "slot_ko": "장신구",
+      "stats": [
+       {
+        "name": "DEF",
+        "value": 248
+       },
+       {
+        "name": "ATK %",
+        "value": 10
+       }
+      ]
+     }
+    ],
+    "source_url": "https://www.prydwen.gg/silver-palace/implements/city-grime-alliance",
+    "status": "verified"
+   },
+   "stat_priority": {
+    "order": [
+     "Ultimate Charge Efficiency",
+     "Break DMG"
+    ],
+    "ties": [],
+    "text": "Ultimate Charge Efficiency > Break DMG",
+    "status": "verified"
+   },
+   "sub_stats": null,
+   "f2p_weapon": {
+    "name": "The Wild Ones Mystery",
+    "rarity": 4,
+    "refinement": "R5",
+    "rank": 2,
+    "score_pct": 101.46,
+    "note": "The Wild Ones Mystery drops the teamwide Energy Regeneration of The Chivalry Mystery to instead lean into a high ATK% Buff. Most realistic option for Gratia by virtue of its ease of access.",
+    "url": "https://www.prydwen.gg/silver-palace/motives/the-wild-ones-mystery",
+    "rule": "Prydwen 모티브 순위에서 4성(에픽) 중 가장 높은 순위 — 4성 천장 10회로 무과금 접근 가능",
+    "status": "verified"
+   },
+   "skill_priority": {
+    "order": [
+     "Ultimate",
+     "Skill",
+     "Tactical Assault",
+     "Basic Attack"
+    ],
+    "order_ko": [
+     "필살기",
+     "스킬",
+     "기습기",
+     "일반 공격"
+    ],
+    "ties": [
+     [
+      2,
+      3
+     ]
+    ],
+    "text_ko": "필살기 > 스킬 > 기습기 > 일반 공격",
+    "status": "verified"
+   },
+   "guide_skill_priority_ko": [
+    "필살기",
+    "스킬",
+    "기습기",
+    "일반 공격"
+   ],
+   "skill_priority_source_match": true,
+   "field_status": {
+    "recommended_relics": "verified",
+    "main_stats": "verified",
+    "sub_stats": "unverified",
+    "f2p_weapon": "verified",
+    "skill_priority": "verified"
+   },
+   "unverified_notes": [
+    {
+     "field": "sub_stats",
+     "reason": "실버 팰리스 임플리먼트는 세트·등급·레벨로 능력치가 고정되어 랜덤 부옵션이 없음(저장소 장비 가이드·Prydwen implements 가이드 확인). 게임에 부옵션 목록이 없어 값을 만들지 않음."
+    }
+   ]
+  },
+  {
+   "id": "rex",
+   "name": "렉스",
+   "en": "Rex",
+   "rarity": 5,
+   "attr": "fulmen",
+   "role": "dealer",
+   "build_status": "verified",
+   "source_url": "https://www.prydwen.gg/silver-palace/characters/rex",
+   "source_updated": "2026-12-26",
+   "recommended_relics": [
+    {
+     "rank": 1,
+     "set": "To Serve and Protect",
+     "set_ko": "투 서브 앤 프로텍트",
+     "score_pct": 100.0,
+     "note": "Rex’s Signature Set grants him all of the Resonance CRIT Multiplier he would desire, as well as Fulmen DMG Bonus and Resonance CRIT Rate on the Secondary Weapon and Accessory.",
+     "url": "https://www.prydwen.gg/silver-palace/implements/to-serve-and-protect",
+     "status": "verified"
+    },
+    {
+     "rank": 2,
+     "set": "Illusion of Life",
+     "set_ko": "일루전 오브 라이프",
+     "score_pct": 92.35,
+     "note": "This set gives less total Resonance CRIT Multiplier as well as ATK% instead of Fulmen DMG Bonus, but can serve as a unique alternative for people with additional refines on Rex’s Signature Motive, as the Accessory features Resonance CRIT Multiplier rather than CRIT Rate.",
+     "url": "https://www.prydwen.gg/silver-palace/implements/illusion-of-life",
+     "status": "verified"
+    }
+   ],
+   "guide_relic": {
+    "set": "To Serve and Protect",
+    "set_ko": "투 서브 앤 프로텍트",
+    "role_group": "공명 딜러",
+    "source": "data/guides/silver-palace-equipment-build-guide.json",
+    "status": "verified"
+   },
+   "relic_source_match": true,
+   "main_stats": {
+    "set": "To Serve and Protect",
+    "set_ko": "투 서브 앤 프로텍트",
+    "piece_level": "Lv70",
+    "slots": [
+     {
+      "slot": "Head",
+      "slot_ko": "머리",
+      "stats": [
+       {
+        "name": "HP",
+        "value": 1764
+       },
+       {
+        "name": "ATK",
+        "value": 162
+       }
+      ]
+     },
+     {
+      "slot": "Neck",
+      "slot_ko": "목",
+      "stats": [
+       {
+        "name": "ATK",
+        "value": 325.5
+       },
+       {
+        "name": "ATK %",
+        "value": 15
+       }
+      ]
+     },
+     {
+      "slot": "Secondary Weapon",
+      "slot_ko": "보조무기",
+      "stats": [
+       {
+        "name": "HP",
+        "value": 1764
+       },
+       {
+        "name": "Fulmen DMG Bonus",
+        "value": 15
+       }
+      ]
+     },
+     {
+      "slot": "Accessory",
+      "slot_ko": "장신구",
+      "stats": [
+       {
+        "name": "DEF",
+        "value": 248
+       },
+       {
+        "name": "Resonance CRIT",
+        "value": 12
+       }
+      ]
+     }
+    ],
+    "source_url": "https://www.prydwen.gg/silver-palace/implements/to-serve-and-protect",
+    "status": "verified"
+   },
+   "stat_priority": {
+    "order": [
+     "Resonance CRIT",
+     "Resonance CRIT Multiplier",
+     "ATK%",
+     "All Skill Levels",
+     "Skill Level",
+     "Ultimate Charge Efficiency"
+    ],
+    "ties": [
+     [
+      0,
+      1
+     ]
+    ],
+    "text": "Resonance CRIT > Resonance CRIT Multiplier > ATK% > All Skill Levels > Skill Level > Ultimate Charge Efficiency",
+    "status": "verified"
+   },
+   "sub_stats": null,
+   "f2p_weapon": {
+    "name": "The Stolen Silver Mystery",
+    "rarity": 4,
+    "refinement": "R5",
+    "rank": 4,
+    "score_pct": 91.53,
+    "note": "As Rex is all about Resonance Damage, he greatly appreciates both the free ATK and the DMG Bonus with a very easy trigger condition to fulfill.",
+    "url": "https://www.prydwen.gg/silver-palace/motives/the-stolen-silver-mystery",
+    "rule": "Prydwen 모티브 순위에서 4성(에픽) 중 가장 높은 순위 — 4성 천장 10회로 무과금 접근 가능",
+    "status": "verified"
+   },
+   "skill_priority": {
+    "order": [
+     "Skill",
+     "Ultimate",
+     "Basic Attack",
+     "Tactical Assault"
+    ],
+    "order_ko": [
+     "스킬",
+     "필살기",
+     "일반 공격",
+     "기습기"
+    ],
+    "ties": [],
+    "text_ko": "스킬 > 필살기 > 일반 공격 > 기습기",
+    "status": "verified"
+   },
+   "guide_skill_priority_ko": [
+    "스킬",
+    "필살기",
+    "일반 공격",
+    "기습기"
+   ],
+   "skill_priority_source_match": true,
+   "field_status": {
+    "recommended_relics": "verified",
+    "main_stats": "verified",
+    "sub_stats": "unverified",
+    "f2p_weapon": "verified",
+    "skill_priority": "verified"
+   },
+   "unverified_notes": [
+    {
+     "field": "sub_stats",
+     "reason": "실버 팰리스 임플리먼트는 세트·등급·레벨로 능력치가 고정되어 랜덤 부옵션이 없음(저장소 장비 가이드·Prydwen implements 가이드 확인). 게임에 부옵션 목록이 없어 값을 만들지 않음."
+    }
+   ]
+  },
+  {
+   "id": "tinsley",
+   "name": "틴슬리",
+   "en": "Tinsley",
+   "rarity": 5,
+   "attr": "alba",
+   "role": "breaker",
+   "build_status": "verified",
+   "source_url": "https://www.prydwen.gg/silver-palace/characters/tinsley",
+   "source_updated": "2026-12-26",
+   "recommended_relics": [
+    {
+     "rank": 1,
+     "set": "Centuries of Wisdom",
+     "set_ko": "센추리스 오브 위즈덤",
+     "score_pct": 100.0,
+     "note": "Gives the highest amount of Break DMG across all of the Break DMG-related sets, as well as having the best Main Stats for Tinsley’s Damage output.",
+     "url": "https://www.prydwen.gg/silver-palace/implements/centuries-of-wisdom",
+     "status": "verified"
+    },
+    {
+     "rank": 2,
+     "set": "Elitism",
+     "set_ko": "엘리티즘",
+     "score_pct": 96.99,
+     "note": "Has slightly higher Break DMG than Cogs of the Cityand but it also has more Personal Damage due to having better Main Stats.",
+     "url": "https://www.prydwen.gg/silver-palace/implements/elitism",
+     "status": "verified"
+    },
+    {
+     "rank": 3,
+     "set": "Cogs of the City",
+     "set_ko": "코그스 오브 더 시티",
+     "score_pct": 95.97,
+     "note": "Gives slightly less Break DMG than Elitism and it has worse Main Stats for Tinsley’s Damage, but its trigger condition is permanent.",
+     "url": "https://www.prydwen.gg/silver-palace/implements/cogs-of-the-city",
+     "status": "verified"
+    }
+   ],
+   "guide_relic": {
+    "set": "Cogs of the City",
+    "set_ko": "코그스 오브 더 시티",
+    "role_group": "브레이커",
+    "source": "data/guides/silver-palace-equipment-build-guide.json",
+    "status": "verified"
+   },
+   "relic_source_match": false,
+   "main_stats": {
+    "set": "Centuries of Wisdom",
+    "set_ko": "센추리스 오브 위즈덤",
+    "piece_level": "Lv70",
+    "slots": [
+     {
+      "slot": "Head",
+      "slot_ko": "머리",
+      "stats": [
+       {
+        "name": "HP",
+        "value": 1764
+       },
+       {
+        "name": "ATK",
+        "value": 162
+       }
+      ]
+     },
+     {
+      "slot": "Neck",
+      "slot_ko": "목",
+      "stats": [
+       {
+        "name": "ATK",
+        "value": 325.5
+       },
+       {
+        "name": "ATK %",
+        "value": 15
+       }
+      ]
+     },
+     {
+      "slot": "Secondary Weapon",
+      "slot_ko": "보조무기",
+      "stats": [
+       {
+        "name": "HP",
+        "value": 1764
+       },
+       {
+        "name": "Break DMG",
+        "value": 15
+       }
+      ]
+     },
+     {
+      "slot": "Accessory",
+      "slot_ko": "장신구",
+      "stats": [
+       {
+        "name": "DEF",
+        "value": 248
+       },
+       {
+        "name": "Alba DMG Bonus",
+        "value": 10
+       }
+      ]
+     }
+    ],
+    "source_url": "https://www.prydwen.gg/silver-palace/implements/centuries-of-wisdom",
+    "status": "verified"
+   },
+   "stat_priority": {
+    "order": [
+     "Break DMG",
+     "Resonance Crit Rate",
+     "Resonance Crit DMG",
+     "ATK%",
+     "Ultimate Charge Efficiency"
+    ],
+    "ties": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    "text": "Break DMG > Resonance Crit Rate > Resonance Crit DMG > ATK% > Ultimate Charge Efficiency",
+    "status": "verified"
+   },
+   "sub_stats": null,
+   "f2p_weapon": {
+    "name": "The Silent Rain Mystery",
+    "rarity": 4,
+    "refinement": "R5",
+    "rank": 5,
+    "score_pct": 93.05,
+    "note": "Much like the Chivalry Mystery, its passive does not contribute to Break DMG, but in terms of personal damage, it’s very close thanks to the permanent ATK%.",
+    "url": "https://www.prydwen.gg/silver-palace/motives/the-silent-rain-mystery",
+    "rule": "Prydwen 모티브 순위에서 4성(에픽) 중 가장 높은 순위 — 4성 천장 10회로 무과금 접근 가능",
+    "status": "verified"
+   },
+   "skill_priority": {
+    "order": [
+     "Skill",
+     "Ultimate",
+     "Basic Attack",
+     "Tactical Assault"
+    ],
+    "order_ko": [
+     "스킬",
+     "필살기",
+     "일반 공격",
+     "기습기"
+    ],
+    "ties": [],
+    "text_ko": "스킬 > 필살기 > 일반 공격 > 기습기",
+    "status": "verified"
+   },
+   "guide_skill_priority_ko": [
+    "스킬",
+    "필살기",
+    "일반 공격",
+    "기습기"
+   ],
+   "skill_priority_source_match": true,
+   "field_status": {
+    "recommended_relics": "verified",
+    "main_stats": "verified",
+    "sub_stats": "unverified",
+    "f2p_weapon": "verified",
+    "skill_priority": "verified"
+   },
+   "unverified_notes": [
+    {
+     "field": "sub_stats",
+     "reason": "실버 팰리스 임플리먼트는 세트·등급·레벨로 능력치가 고정되어 랜덤 부옵션이 없음(저장소 장비 가이드·Prydwen implements 가이드 확인). 게임에 부옵션 목록이 없어 값을 만들지 않음."
+    }
+   ]
+  },
+  {
+   "id": "morgane",
+   "name": "모르가네",
+   "en": "Morgane",
+   "rarity": 5,
+   "attr": "ferrugo",
+   "role": "support",
+   "build_status": "verified",
+   "source_url": "https://www.prydwen.gg/silver-palace/characters/morgane",
+   "source_updated": "2026-12-26",
+   "recommended_relics": [
+    {
+     "rank": 1,
+     "set": "Born With a Silver Spoon",
+     "set_ko": "본 위드 어 실버 스푼",
+     "score_pct": 101.75,
+     "note": "Strongest generalist choice for most Amplifiers, grants an easily accessed 12% ATK to the team when casting Ultimate and 18% Ultimate Charge Efficiency to the wielder.",
+     "url": "https://www.prydwen.gg/silver-palace/implements/born-with-a-silver-spoon",
+     "status": "verified"
+    },
+    {
+     "rank": 2,
+     "set": "Séance Whispers",
+     "set_ko": "세앙스 위스퍼스",
+     "score_pct": 100.0,
+     "note": "Intended best set for Morgane, provides some Resonance CRIT Multiplier on Tactical Assault, a less favourable buff with lower uptime than Silver Spoon overall.",
+     "url": "https://www.prydwen.gg/silver-palace/implements/s-ance-whispers",
+     "status": "verified"
+    }
+   ],
+   "guide_relic": {
+    "set": "Séance Whispers",
+    "set_ko": "세앙스 위스퍼스",
+    "role_group": "공명 팀 서포터",
+    "source": "data/guides/silver-palace-equipment-build-guide.json",
+    "status": "verified"
+   },
+   "relic_source_match": false,
+   "main_stats": {
+    "set": "Born With a Silver Spoon",
+    "set_ko": "본 위드 어 실버 스푼",
+    "piece_level": "Lv70",
+    "slots": [
+     {
+      "slot": "Head",
+      "slot_ko": "머리",
+      "stats": [
+       {
+        "name": "HP",
+        "value": 1764
+       },
+       {
+        "name": "ATK",
+        "value": 162
+       }
+      ]
+     },
+     {
+      "slot": "Neck",
+      "slot_ko": "목",
+      "stats": [
+       {
+        "name": "ATK",
+        "value": 325.5
+       },
+       {
+        "name": "DEF %",
+        "value": 15
+       }
+      ]
+     },
+     {
+      "slot": "Secondary Weapon",
+      "slot_ko": "보조무기",
+      "stats": [
+       {
+        "name": "HP",
+        "value": 1764
+       },
+       {
+        "name": "Ultimate Charge Efficiency",
+        "value": 22.5
+       }
+      ]
+     },
+     {
+      "slot": "Accessory",
+      "slot_ko": "장신구",
+      "stats": [
+       {
+        "name": "DEF",
+        "value": 248
+       },
+       {
+        "name": "Alba DMG Bonus",
+        "value": 10
+       }
+      ]
+     }
+    ],
+    "source_url": "https://www.prydwen.gg/silver-palace/implements/born-with-a-silver-spoon",
+    "status": "verified"
+   },
+   "stat_priority": {
+    "order": [
+     "Ultimate Charge Efficiency",
+     "Break DMG"
+    ],
+    "ties": [],
+    "text": "Ultimate Charge Efficiency > Break DMG",
+    "status": "verified"
+   },
+   "sub_stats": null,
+   "f2p_weapon": {
+    "name": "The Prosperity Mystery",
+    "rarity": 4,
+    "refinement": "R5",
+    "rank": 2,
+    "score_pct": 99.63,
+    "note": "Provides the same ATK% buff as Love and Death Mystery at R5 when the effect is maximised, with lower base stats but higher Ultimate Charge Efficiency.",
+    "url": "https://www.prydwen.gg/silver-palace/motives/the-prosperity-mystery",
+    "rule": "Prydwen 모티브 순위에서 4성(에픽) 중 가장 높은 순위 — 4성 천장 10회로 무과금 접근 가능",
+    "status": "verified"
+   },
+   "skill_priority": {
+    "order": [
+     "Ultimate",
+     "Tactical Assault",
+     "Skill",
+     "Basic Attack"
+    ],
+    "order_ko": [
+     "필살기",
+     "기습기",
+     "스킬",
+     "일반 공격"
+    ],
+    "ties": [],
+    "text_ko": "필살기 > 기습기 > 스킬 > 일반 공격",
+    "status": "verified"
+   },
+   "guide_skill_priority_ko": [
+    "필살기",
+    "기습기",
+    "스킬",
+    "일반 공격"
+   ],
+   "skill_priority_source_match": true,
+   "field_status": {
+    "recommended_relics": "verified",
+    "main_stats": "verified",
+    "sub_stats": "unverified",
+    "f2p_weapon": "verified",
+    "skill_priority": "verified"
+   },
+   "unverified_notes": [
+    {
+     "field": "sub_stats",
+     "reason": "실버 팰리스 임플리먼트는 세트·등급·레벨로 능력치가 고정되어 랜덤 부옵션이 없음(저장소 장비 가이드·Prydwen implements 가이드 확인). 게임에 부옵션 목록이 없어 값을 만들지 않음."
+    }
+   ]
+  },
+  {
+   "id": "red-rose",
+   "name": "붉은 장미",
+   "en": "Red Rose",
+   "rarity": 5,
+   "attr": "ignis",
+   "role": "support",
+   "build_status": "unverified",
+   "source_url": "https://www.prydwen.gg/silver-palace/characters/red-rose",
+   "source_updated": "2026-12-08",
+   "recommended_relics": null,
+   "guide_relic": {
+    "set": "The Pre-Argent Light",
+    "set_ko": "더 프리-아전트 라이트",
+    "role_group": "치명타 팀 서포터",
+    "source": "data/guides/silver-palace-equipment-build-guide.json",
+    "status": "verified"
+   },
+   "relic_source_match": null,
+   "main_stats": null,
+   "stat_priority": null,
+   "sub_stats": null,
+   "f2p_weapon": null,
+   "skill_priority": null,
+   "guide_skill_priority_ko": null,
+   "skill_priority_source_match": null,
+   "field_status": {
+    "recommended_relics": "unverified",
+    "main_stats": "unverified",
+    "sub_stats": "unverified",
+    "f2p_weapon": "unverified",
+    "skill_priority": "unverified"
+   },
+   "unverified_notes": [
+    {
+     "field": "*",
+     "reason": "2027-01-04 공연 예정 캐릭터 — 2026-12-27 기준 공개 육성 빌드(모티브·임플리먼트·스탯·스킬 순서)가 없음(Prydwen 캐릭터 페이지에 빌드 데이터 없음)"
+    }
+   ]
+  },
+  {
+   "id": "alf",
+   "name": "알프",
+   "en": "Alf",
+   "rarity": 4,
+   "attr": "ignis",
+   "role": "dealer",
+   "build_status": "verified",
+   "source_url": "https://www.prydwen.gg/silver-palace/characters/alf",
+   "source_updated": "2026-12-26",
+   "recommended_relics": [
+    {
+     "rank": 1,
+     "set": "Illusion of Life",
+     "set_ko": "일루전 오브 라이프",
+     "score_pct": null,
+     "note": "General Resonance DPS set that works on all Resonance characters. Great for Alf since she has no specialised Implement set options.",
+     "url": "https://www.prydwen.gg/silver-palace/implements/illusion-of-life",
+     "status": "verified"
+    }
+   ],
+   "guide_relic": {
+    "set": "Illusion of Life",
+    "set_ko": "일루전 오브 라이프",
+    "role_group": "공명 딜러 (대안)",
+    "source": "data/guides/silver-palace-equipment-build-guide.json",
+    "status": "verified"
+   },
+   "relic_source_match": true,
+   "main_stats": {
+    "set": "Illusion of Life",
+    "set_ko": "일루전 오브 라이프",
+    "piece_level": "Lv70",
+    "slots": [
+     {
+      "slot": "Head",
+      "slot_ko": "머리",
+      "stats": [
+       {
+        "name": "HP",
+        "value": 1764
+       },
+       {
+        "name": "ATK",
+        "value": 162
+       }
+      ]
+     },
+     {
+      "slot": "Neck",
+      "slot_ko": "목",
+      "stats": [
+       {
+        "name": "ATK",
+        "value": 325.5
+       },
+       {
+        "name": "ATK %",
+        "value": 15
+       }
+      ]
+     },
+     {
+      "slot": "Secondary Weapon",
+      "slot_ko": "보조무기",
+      "stats": [
+       {
+        "name": "HP",
+        "value": 1764
+       },
+       {
+        "name": "ATK %",
+        "value": 15
+       }
+      ]
+     },
+     {
+      "slot": "Accessory",
+      "slot_ko": "장신구",
+      "stats": [
+       {
+        "name": "DEF",
+        "value": 248
+       },
+       {
+        "name": "Resonance CRIT Multiplier",
+        "value": 24
+       }
+      ]
+     }
+    ],
+    "source_url": "https://www.prydwen.gg/silver-palace/implements/illusion-of-life",
+    "status": "verified"
+   },
+   "stat_priority": {
+    "order": [
+     "Resonance CRIT",
+     "Resonance CRIT Multiplier",
+     "ATK%",
+     "Ultimate Charge Efficiency",
+     "All Skill Levels"
+    ],
+    "ties": [],
+    "text": "Resonance CRIT > Resonance CRIT Multiplier > ATK% > Ultimate Charge Efficiency > All Skill Levels",
+    "status": "verified"
+   },
+   "sub_stats": null,
+   "f2p_weapon": {
+    "name": "The Curiosity Mystery",
+    "rarity": 4,
+    "refinement": "R5",
+    "rank": 2,
+    "score_pct": null,
+    "note": "Grants ATK for free, and Ignis DMG upon using a Skill - which Alf does many times at the beginning of her Stun Rotation.",
+    "url": "https://www.prydwen.gg/silver-palace/motives/the-curiosity-mystery",
+    "rule": "Prydwen 모티브 순위에서 4성(에픽) 중 가장 높은 순위 — 4성 천장 10회로 무과금 접근 가능",
+    "status": "verified"
+   },
+   "skill_priority": {
+    "order": [
+     "Ultimate",
+     "Basic Attack",
+     "Tactical Assault",
+     "Skill"
+    ],
+    "order_ko": [
+     "필살기",
+     "일반 공격",
+     "기습기",
+     "스킬"
+    ],
+    "ties": [],
+    "text_ko": "필살기 > 일반 공격 > 기습기 > 스킬",
+    "status": "verified"
+   },
+   "guide_skill_priority_ko": [
+    "필살기",
+    "일반 공격",
+    "기습기",
+    "스킬"
+   ],
+   "skill_priority_source_match": true,
+   "field_status": {
+    "recommended_relics": "verified",
+    "main_stats": "verified",
+    "sub_stats": "unverified",
+    "f2p_weapon": "verified",
+    "skill_priority": "verified"
+   },
+   "unverified_notes": [
+    {
+     "field": "sub_stats",
+     "reason": "실버 팰리스 임플리먼트는 세트·등급·레벨로 능력치가 고정되어 랜덤 부옵션이 없음(저장소 장비 가이드·Prydwen implements 가이드 확인). 게임에 부옵션 목록이 없어 값을 만들지 않음."
+    }
+   ]
+  },
+  {
+   "id": "argos",
+   "name": "아르고스",
+   "en": "Argos",
+   "rarity": 4,
+   "attr": "glacies",
+   "role": "support",
+   "build_status": "verified",
+   "source_url": "https://www.prydwen.gg/silver-palace/characters/argos",
+   "source_updated": "2026-12-26",
+   "recommended_relics": [
+    {
+     "rank": 1,
+     "set": "Born With a Silver Spoon",
+     "set_ko": "본 위드 어 실버 스푼",
+     "score_pct": null,
+     "note": "The ATK% from Silver Spoon ends up scaling better within Bentham teams than the Resonance CRIT Multiplier from Séance Whispers.",
+     "url": "https://www.prydwen.gg/silver-palace/implements/born-with-a-silver-spoon",
+     "status": "verified"
+    },
+    {
+     "rank": 2,
+     "set": "Séance Whispers",
+     "set_ko": "세앙스 위스퍼스",
+     "score_pct": null,
+     "note": "Worse uptime than Silver Spoon and a slightly worse buff overall make this not the ideal pick for Argos.",
+     "url": "https://www.prydwen.gg/silver-palace/implements/s-ance-whispers",
+     "status": "verified"
+    }
+   ],
+   "guide_relic": {
+    "set": "Séance Whispers",
+    "set_ko": "세앙스 위스퍼스",
+    "role_group": "공명 팀 서포터",
+    "source": "data/guides/silver-palace-equipment-build-guide.json",
+    "status": "verified"
+   },
+   "relic_source_match": false,
+   "main_stats": {
+    "set": "Born With a Silver Spoon",
+    "set_ko": "본 위드 어 실버 스푼",
+    "piece_level": "Lv70",
+    "slots": [
+     {
+      "slot": "Head",
+      "slot_ko": "머리",
+      "stats": [
+       {
+        "name": "HP",
+        "value": 1764
+       },
+       {
+        "name": "ATK",
+        "value": 162
+       }
+      ]
+     },
+     {
+      "slot": "Neck",
+      "slot_ko": "목",
+      "stats": [
+       {
+        "name": "ATK",
+        "value": 325.5
+       },
+       {
+        "name": "DEF %",
+        "value": 15
+       }
+      ]
+     },
+     {
+      "slot": "Secondary Weapon",
+      "slot_ko": "보조무기",
+      "stats": [
+       {
+        "name": "HP",
+        "value": 1764
+       },
+       {
+        "name": "Ultimate Charge Efficiency",
+        "value": 22.5
+       }
+      ]
+     },
+     {
+      "slot": "Accessory",
+      "slot_ko": "장신구",
+      "stats": [
+       {
+        "name": "DEF",
+        "value": 248
+       },
+       {
+        "name": "Alba DMG Bonus",
+        "value": 10
+       }
+      ]
+     }
+    ],
+    "source_url": "https://www.prydwen.gg/silver-palace/implements/born-with-a-silver-spoon",
+    "status": "verified"
+   },
+   "stat_priority": {
+    "order": [
+     "Ultimate Charge Efficiency",
+     "Break DMG"
+    ],
+    "ties": [],
+    "text": "Ultimate Charge Efficiency > Break DMG",
+    "status": "verified"
+   },
+   "sub_stats": null,
+   "f2p_weapon": {
+    "name": "The Duplicity Mystery",
+    "rarity": 4,
+    "refinement": "R5",
+    "rank": 1,
+    "score_pct": null,
+    "note": "Best Motive for Argos, allowing him to provide up to 12% ATK to the team at R5, the highest damage buff available currently (excluding R3+ 5-stars).",
+    "url": "https://www.prydwen.gg/silver-palace/motives/the-duplicity-mystery",
+    "rule": "Prydwen 모티브 순위에서 4성(에픽) 중 가장 높은 순위 — 4성 천장 10회로 무과금 접근 가능",
+    "status": "verified"
+   },
+   "skill_priority": {
+    "order": [
+     "Skill",
+     "Ultimate",
+     "Tactical Assault",
+     "Basic Attack"
+    ],
+    "order_ko": [
+     "스킬",
+     "필살기",
+     "기습기",
+     "일반 공격"
+    ],
+    "ties": [],
+    "text_ko": "스킬 > 필살기 > 기습기 > 일반 공격",
+    "status": "verified"
+   },
+   "guide_skill_priority_ko": [
+    "스킬",
+    "필살기",
+    "기습기",
+    "일반 공격"
+   ],
+   "skill_priority_source_match": true,
+   "field_status": {
+    "recommended_relics": "verified",
+    "main_stats": "verified",
+    "sub_stats": "unverified",
+    "f2p_weapon": "verified",
+    "skill_priority": "verified"
+   },
+   "unverified_notes": [
+    {
+     "field": "sub_stats",
+     "reason": "실버 팰리스 임플리먼트는 세트·등급·레벨로 능력치가 고정되어 랜덤 부옵션이 없음(저장소 장비 가이드·Prydwen implements 가이드 확인). 게임에 부옵션 목록이 없어 값을 만들지 않음."
+    }
+   ]
+  },
+  {
+   "id": "bentham",
+   "name": "벤담",
+   "en": "Bentham",
+   "rarity": 4,
+   "attr": "glacies",
+   "role": "dealer",
+   "build_status": "verified",
+   "source_url": "https://www.prydwen.gg/silver-palace/characters/bentham",
+   "source_updated": "2026-12-26",
+   "recommended_relics": [
+    {
+     "rank": 1,
+     "set": "Illusion of Life",
+     "set_ko": "일루전 오브 라이프",
+     "score_pct": null,
+     "note": "General Resonance DPS set that works on all Resonance characters. Great for Bentham since she has no specialised Implement set options.",
+     "url": "https://www.prydwen.gg/silver-palace/implements/illusion-of-life",
+     "status": "verified"
+    }
+   ],
+   "guide_relic": {
+    "set": "Illusion of Life",
+    "set_ko": "일루전 오브 라이프",
+    "role_group": "공명 딜러 (대안)",
+    "source": "data/guides/silver-palace-equipment-build-guide.json",
+    "status": "verified"
+   },
+   "relic_source_match": true,
+   "main_stats": {
+    "set": "Illusion of Life",
+    "set_ko": "일루전 오브 라이프",
+    "piece_level": "Lv70",
+    "slots": [
+     {
+      "slot": "Head",
+      "slot_ko": "머리",
+      "stats": [
+       {
+        "name": "HP",
+        "value": 1764
+       },
+       {
+        "name": "ATK",
+        "value": 162
+       }
+      ]
+     },
+     {
+      "slot": "Neck",
+      "slot_ko": "목",
+      "stats": [
+       {
+        "name": "ATK",
+        "value": 325.5
+       },
+       {
+        "name": "ATK %",
+        "value": 15
+       }
+      ]
+     },
+     {
+      "slot": "Secondary Weapon",
+      "slot_ko": "보조무기",
+      "stats": [
+       {
+        "name": "HP",
+        "value": 1764
+       },
+       {
+        "name": "ATK %",
+        "value": 15
+       }
+      ]
+     },
+     {
+      "slot": "Accessory",
+      "slot_ko": "장신구",
+      "stats": [
+       {
+        "name": "DEF",
+        "value": 248
+       },
+       {
+        "name": "Resonance CRIT Multiplier",
+        "value": 24
+       }
+      ]
+     }
+    ],
+    "source_url": "https://www.prydwen.gg/silver-palace/implements/illusion-of-life",
+    "status": "verified"
+   },
+   "stat_priority": {
+    "order": [
+     "Resonance CRIT",
+     "Resonance Crit Multiplier",
+     "ATK%",
+     "All Skill Levels"
+    ],
+    "ties": [],
+    "text": "Resonance CRIT > Resonance Crit Multiplier > ATK% > All Skill Levels",
+    "status": "verified"
+   },
+   "sub_stats": null,
+   "f2p_weapon": {
+    "name": "The Office Mystery",
+    "rarity": 4,
+    "refinement": "R5",
+    "rank": 1,
+    "score_pct": 100.0,
+    "note": "Grants permanent ATK as well as Glacies DMG upon unleashing a skill. Since her Skill has multiple stages, she can easily stack up the buff.",
+    "url": "https://www.prydwen.gg/silver-palace/motives/the-office-mystery",
+    "rule": "Prydwen 모티브 순위에서 4성(에픽) 중 가장 높은 순위 — 4성 천장 10회로 무과금 접근 가능",
+    "status": "verified"
+   },
+   "skill_priority": {
+    "order": [
+     "Basic Attack",
+     "Ultimate",
+     "Skill",
+     "Tactical Assault"
+    ],
+    "order_ko": [
+     "일반 공격",
+     "필살기",
+     "스킬",
+     "기습기"
+    ],
+    "ties": [],
+    "text_ko": "일반 공격 > 필살기 > 스킬 > 기습기",
+    "status": "verified"
+   },
+   "guide_skill_priority_ko": [
+    "일반 공격",
+    "필살기",
+    "스킬",
+    "기습기"
+   ],
+   "skill_priority_source_match": true,
+   "field_status": {
+    "recommended_relics": "verified",
+    "main_stats": "verified",
+    "sub_stats": "unverified",
+    "f2p_weapon": "verified",
+    "skill_priority": "verified"
+   },
+   "unverified_notes": [
+    {
+     "field": "sub_stats",
+     "reason": "실버 팰리스 임플리먼트는 세트·등급·레벨로 능력치가 고정되어 랜덤 부옵션이 없음(저장소 장비 가이드·Prydwen implements 가이드 확인). 게임에 부옵션 목록이 없어 값을 만들지 않음."
+    }
+   ]
+  },
+  {
+   "id": "firtho",
+   "name": "퍼소",
+   "en": "Firtho",
+   "rarity": 4,
+   "attr": "radiatio",
+   "role": "sustain",
+   "build_status": "verified",
+   "source_url": "https://www.prydwen.gg/silver-palace/characters/firtho",
+   "source_updated": "2026-12-26",
+   "recommended_relics": [
+    {
+     "rank": 1,
+     "set": "Born With a Silver Spoon",
+     "set_ko": "본 위드 어 실버 스푼",
+     "score_pct": 101.67,
+     "note": "Provides a teamwide ATK buff upon using Ultimate, being similarly easy to keep up to Hippocratic Oath. However, it lacks the teamwide Ultimate Charge Efficiency, and may not mesh well with other characters if one is already using the set on your team, since buffs don’t stack.",
+     "url": "https://www.prydwen.gg/silver-palace/implements/born-with-a-silver-spoon",
+     "status": "verified"
+    },
+    {
+     "rank": 2,
+     "set": "Hippocratic Oath",
+     "set_ko": "히포크라틱 오스",
+     "score_pct": 100.0,
+     "note": "Gives teamwide ATK% upon healing and teamwide Ultimate Charge Efficiency upon using Ultimate.",
+     "url": "https://www.prydwen.gg/silver-palace/implements/hippocratic-oath",
+     "status": "verified"
+    }
+   ],
+   "guide_relic": {
+    "set": "Hippocratic Oath",
+    "set_ko": "히포크라틱 오스",
+    "role_group": "힐러·보호막",
+    "source": "data/guides/silver-palace-equipment-build-guide.json",
+    "status": "verified"
+   },
+   "relic_source_match": false,
+   "main_stats": {
+    "set": "Born With a Silver Spoon",
+    "set_ko": "본 위드 어 실버 스푼",
+    "piece_level": "Lv70",
+    "slots": [
+     {
+      "slot": "Head",
+      "slot_ko": "머리",
+      "stats": [
+       {
+        "name": "HP",
+        "value": 1764
+       },
+       {
+        "name": "ATK",
+        "value": 162
+       }
+      ]
+     },
+     {
+      "slot": "Neck",
+      "slot_ko": "목",
+      "stats": [
+       {
+        "name": "ATK",
+        "value": 325.5
+       },
+       {
+        "name": "DEF %",
+        "value": 15
+       }
+      ]
+     },
+     {
+      "slot": "Secondary Weapon",
+      "slot_ko": "보조무기",
+      "stats": [
+       {
+        "name": "HP",
+        "value": 1764
+       },
+       {
+        "name": "Ultimate Charge Efficiency",
+        "value": 22.5
+       }
+      ]
+     },
+     {
+      "slot": "Accessory",
+      "slot_ko": "장신구",
+      "stats": [
+       {
+        "name": "DEF",
+        "value": 248
+       },
+       {
+        "name": "Alba DMG Bonus",
+        "value": 10
+       }
+      ]
+     }
+    ],
+    "source_url": "https://www.prydwen.gg/silver-palace/implements/born-with-a-silver-spoon",
+    "status": "verified"
+   },
+   "stat_priority": {
+    "order": [
+     "Ultimate Charge Efficiency",
+     "Break DMG"
+    ],
+    "ties": [],
+    "text": "Ultimate Charge Efficiency > Break DMG",
+    "status": "verified"
+   },
+   "sub_stats": null,
+   "f2p_weapon": {
+    "name": "The Heart Rate Mystery",
+    "rarity": 4,
+    "refinement": "R5",
+    "rank": 1,
+    "score_pct": 100.0,
+    "note": "The only Motive Firtho can use to buff the team. Provides teamwide ATK% and Ultimate Charge Efficiency when she heals the team.",
+    "url": "https://www.prydwen.gg/silver-palace/motives/the-heart-rate-mystery",
+    "rule": "Prydwen 모티브 순위에서 4성(에픽) 중 가장 높은 순위 — 4성 천장 10회로 무과금 접근 가능",
+    "status": "verified"
+   },
+   "skill_priority": {
+    "order": [
+     "Ultimate",
+     "Skill",
+     "Tactical Assault",
+     "Basic Attack"
+    ],
+    "order_ko": [
+     "필살기",
+     "스킬",
+     "기습기",
+     "일반 공격"
+    ],
+    "ties": [],
+    "text_ko": "필살기 > 스킬 > 기습기 > 일반 공격",
+    "status": "verified"
+   },
+   "guide_skill_priority_ko": [
+    "필살기",
+    "스킬",
+    "기습기",
+    "일반 공격"
+   ],
+   "skill_priority_source_match": true,
+   "field_status": {
+    "recommended_relics": "verified",
+    "main_stats": "verified",
+    "sub_stats": "unverified",
+    "f2p_weapon": "verified",
+    "skill_priority": "verified"
+   },
+   "unverified_notes": [
+    {
+     "field": "sub_stats",
+     "reason": "실버 팰리스 임플리먼트는 세트·등급·레벨로 능력치가 고정되어 랜덤 부옵션이 없음(저장소 장비 가이드·Prydwen implements 가이드 확인). 게임에 부옵션 목록이 없어 값을 만들지 않음."
+    }
+   ]
+  },
+  {
+   "id": "lorin",
+   "name": "로른",
+   "en": "Lorin",
+   "rarity": 4,
+   "attr": "fulmen",
+   "role": "breaker",
+   "build_status": "verified",
+   "source_url": "https://www.prydwen.gg/silver-palace/characters/lorin",
+   "source_updated": "2026-12-26",
+   "recommended_relics": [
+    {
+     "rank": 1,
+     "set": "Elitism",
+     "set_ko": "엘리티즘",
+     "score_pct": null,
+     "note": "General Stunner set, increases Break DMG by 12% for 20s on each Skill cast, up to 2 times. Works great on Lorin, who uses several Skills per rotation and wants to maximise Break DMG to Stun faster.",
+     "url": "https://www.prydwen.gg/silver-palace/implements/elitism",
+     "status": "verified"
+    }
+   ],
+   "guide_relic": {
+    "set": "Cogs of the City",
+    "set_ko": "코그스 오브 더 시티",
+    "role_group": "브레이커",
+    "source": "data/guides/silver-palace-equipment-build-guide.json",
+    "status": "verified"
+   },
+   "relic_source_match": false,
+   "main_stats": {
+    "set": "Elitism",
+    "set_ko": "엘리티즘",
+    "piece_level": "Lv70",
+    "slots": [
+     {
+      "slot": "Head",
+      "slot_ko": "머리",
+      "stats": [
+       {
+        "name": "HP",
+        "value": 1764
+       },
+       {
+        "name": "ATK",
+        "value": 162
+       }
+      ]
+     },
+     {
+      "slot": "Neck",
+      "slot_ko": "목",
+      "stats": [
+       {
+        "name": "ATK",
+        "value": 325.5
+       },
+       {
+        "name": "ATK %",
+        "value": 15
+       }
+      ]
+     },
+     {
+      "slot": "Secondary Weapon",
+      "slot_ko": "보조무기",
+      "stats": [
+       {
+        "name": "HP",
+        "value": 1764
+       },
+       {
+        "name": "Break DMG",
+        "value": 15
+       }
+      ]
+     },
+     {
+      "slot": "Accessory",
+      "slot_ko": "장신구",
+      "stats": [
+       {
+        "name": "DEF",
+        "value": 248
+       },
+       {
+        "name": "Resonance CRIT Multiplier",
+        "value": 24
+       }
+      ]
+     }
+    ],
+    "source_url": "https://www.prydwen.gg/silver-palace/implements/elitism",
+    "status": "verified"
+   },
+   "stat_priority": {
+    "order": [
+     "Break DMG",
+     "ATK%",
+     "Resonance CRIT",
+     "Resonance CRIT Multiplier",
+     "Ultimate Charge Efficiency"
+    ],
+    "ties": [],
+    "text": "Break DMG > ATK% > Resonance CRIT > Resonance CRIT Multiplier > Ultimate Charge Efficiency",
+    "status": "verified"
+   },
+   "sub_stats": null,
+   "f2p_weapon": {
+    "name": "The Formalism Mystery",
+    "rarity": 4,
+    "refinement": "R5",
+    "rank": 1,
+    "score_pct": null,
+    "note": "Lorin’s free and best Motive. No reason to use anything else since it’s free. Grants him a lot of Break DMG, his most important stat, on top of some Fulmen DMG when dodging, which is situationally decent.",
+    "url": "https://www.prydwen.gg/silver-palace/motives/the-formalism-mystery",
+    "rule": "Prydwen 모티브 순위에서 4성(에픽) 중 가장 높은 순위 — 4성 천장 10회로 무과금 접근 가능",
+    "status": "verified"
+   },
+   "skill_priority": {
+    "order": [
+     "Skill",
+     "Ultimate",
+     "Basic Attack",
+     "Tactical Assault"
+    ],
+    "order_ko": [
+     "스킬",
+     "필살기",
+     "일반 공격",
+     "기습기"
+    ],
+    "ties": [],
+    "text_ko": "스킬 > 필살기 > 일반 공격 > 기습기",
+    "status": "verified"
+   },
+   "guide_skill_priority_ko": [
+    "스킬",
+    "필살기",
+    "일반 공격",
+    "기습기"
+   ],
+   "skill_priority_source_match": true,
+   "field_status": {
+    "recommended_relics": "verified",
+    "main_stats": "verified",
+    "sub_stats": "unverified",
+    "f2p_weapon": "verified",
+    "skill_priority": "verified"
+   },
+   "unverified_notes": [
+    {
+     "field": "sub_stats",
+     "reason": "실버 팰리스 임플리먼트는 세트·등급·레벨로 능력치가 고정되어 랜덤 부옵션이 없음(저장소 장비 가이드·Prydwen implements 가이드 확인). 게임에 부옵션 목록이 없어 값을 만들지 않음."
+    }
+   ]
+  },
+  {
+   "id": "grimm",
+   "name": "그림",
+   "en": "Grimm",
+   "rarity": 4,
+   "attr": "fulmen",
+   "role": "support",
+   "build_status": "verified",
+   "source_url": "https://www.prydwen.gg/silver-palace/characters/grimm",
+   "source_updated": "2026-12-26",
+   "recommended_relics": [
+    {
+     "rank": 1,
+     "set": "Born With a Silver Spoon",
+     "set_ko": "본 위드 어 실버 스푼",
+     "score_pct": 101.13,
+     "note": "The ATK% granted by Silver Spoon is overall more consistent than that granted by Séance Whispers due to its better uptime and Rex’s more abundant sources of Resonance Crit DMG. Additionally, it can buff all allies as well.",
+     "url": "https://www.prydwen.gg/silver-palace/implements/born-with-a-silver-spoon",
+     "status": "verified"
+    },
+    {
+     "rank": 2,
+     "set": "Séance Whispers",
+     "set_ko": "세앙스 위스퍼스",
+     "score_pct": 100.0,
+     "note": "Grimm always wants to use his Tactical Assault for the First-Hand Intel, but it ends up losing out against the alternative since he is unable to activate the effect on the first rotation. Use this set on Resonance Teams.",
+     "url": "https://www.prydwen.gg/silver-palace/implements/s-ance-whispers",
+     "status": "verified"
+    },
+    {
+     "rank": 3,
+     "set": "The Pre-Argent Light",
+     "set_ko": "더 프리-아전트 라이트",
+     "score_pct": 100.0,
+     "note": "Grimm always wants to use his Tactical Assault for the First-Hand Intel, but it ends up losing out against the alternative since he is unable to activate the effect on the first rotation. Use this set on SkillTeams.",
+     "url": "https://www.prydwen.gg/silver-palace/implements/the-pre-argent-light",
+     "status": "verified"
+    }
+   ],
+   "guide_relic": {
+    "set": "Séance Whispers",
+    "set_ko": "세앙스 위스퍼스",
+    "role_group": "공명 팀 서포터",
+    "source": "data/guides/silver-palace-equipment-build-guide.json",
+    "status": "verified"
+   },
+   "relic_source_match": false,
+   "main_stats": {
+    "set": "Born With a Silver Spoon",
+    "set_ko": "본 위드 어 실버 스푼",
+    "piece_level": "Lv70",
+    "slots": [
+     {
+      "slot": "Head",
+      "slot_ko": "머리",
+      "stats": [
+       {
+        "name": "HP",
+        "value": 1764
+       },
+       {
+        "name": "ATK",
+        "value": 162
+       }
+      ]
+     },
+     {
+      "slot": "Neck",
+      "slot_ko": "목",
+      "stats": [
+       {
+        "name": "ATK",
+        "value": 325.5
+       },
+       {
+        "name": "DEF %",
+        "value": 15
+       }
+      ]
+     },
+     {
+      "slot": "Secondary Weapon",
+      "slot_ko": "보조무기",
+      "stats": [
+       {
+        "name": "HP",
+        "value": 1764
+       },
+       {
+        "name": "Ultimate Charge Efficiency",
+        "value": 22.5
+       }
+      ]
+     },
+     {
+      "slot": "Accessory",
+      "slot_ko": "장신구",
+      "stats": [
+       {
+        "name": "DEF",
+        "value": 248
+       },
+       {
+        "name": "Alba DMG Bonus",
+        "value": 10
+       }
+      ]
+     }
+    ],
+    "source_url": "https://www.prydwen.gg/silver-palace/implements/born-with-a-silver-spoon",
+    "status": "verified"
+   },
+   "stat_priority": {
+    "order": [
+     "Ultimate Charge Efficiency",
+     "Break DMG"
+    ],
+    "ties": [],
+    "text": "Ultimate Charge Efficiency > Break DMG",
+    "status": "verified"
+   },
+   "sub_stats": null,
+   "f2p_weapon": {
+    "name": "The Flashbulb Mystery",
+    "rarity": 4,
+    "refinement": "R5",
+    "rank": 3,
+    "score_pct": 100.0,
+    "note": "His Signature gives Fulmen a DMG Bonus to the team after using a skill. Never a bad option.",
+    "url": "https://www.prydwen.gg/silver-palace/motives/the-flashbulb-mystery",
+    "rule": "Prydwen 모티브 순위에서 4성(에픽) 중 가장 높은 순위 — 4성 천장 10회로 무과금 접근 가능",
+    "status": "verified"
+   },
+   "skill_priority": {
+    "order": [
+     "Skill",
+     "Basic Attack",
+     "Ultimate",
+     "Tactical Assault"
+    ],
+    "order_ko": [
+     "스킬",
+     "일반 공격",
+     "필살기",
+     "기습기"
+    ],
+    "ties": [],
+    "text_ko": "스킬 > 일반 공격 > 필살기 > 기습기",
+    "status": "verified"
+   },
+   "guide_skill_priority_ko": [
+    "스킬",
+    "일반 공격",
+    "필살기",
+    "기습기"
+   ],
+   "skill_priority_source_match": true,
+   "field_status": {
+    "recommended_relics": "verified",
+    "main_stats": "verified",
+    "sub_stats": "unverified",
+    "f2p_weapon": "verified",
+    "skill_priority": "verified"
+   },
+   "unverified_notes": [
+    {
+     "field": "sub_stats",
+     "reason": "실버 팰리스 임플리먼트는 세트·등급·레벨로 능력치가 고정되어 랜덤 부옵션이 없음(저장소 장비 가이드·Prydwen implements 가이드 확인). 게임에 부옵션 목록이 없어 값을 만들지 않음."
+    }
+   ]
+  },
+  {
+   "id": "kaboom",
+   "name": "덜커덩 팀장",
+   "en": "Captain Kaboom",
+   "rarity": 4,
+   "attr": "radiatio",
+   "role": "breaker",
+   "build_status": "verified",
+   "source_url": "https://www.prydwen.gg/silver-palace/characters/captain-kaboom",
+   "source_updated": "2026-12-26",
+   "recommended_relics": [
+    {
+     "rank": 1,
+     "set": "Cogs of the City",
+     "set_ko": "코그스 오브 더 시티",
+     "score_pct": 100.0,
+     "note": "Cogs of the City is the only option for Captain Kaboom, as the permanent Break DMG ends up being significantly better for her compared to the on skill activation requirement from Elitism and Centuries of Wisdom. Additionally, it has much better Main Stats for Captain Kaboom’s Personal Damage.",
+     "url": "https://www.prydwen.gg/silver-palace/implements/cogs-of-the-city",
+     "status": "verified"
+    }
+   ],
+   "guide_relic": {
+    "set": "Cogs of the City",
+    "set_ko": "코그스 오브 더 시티",
+    "role_group": "브레이커",
+    "source": "data/guides/silver-palace-equipment-build-guide.json",
+    "status": "verified"
+   },
+   "relic_source_match": true,
+   "main_stats": {
+    "set": "Cogs of the City",
+    "set_ko": "코그스 오브 더 시티",
+    "piece_level": "Lv70",
+    "slots": [
+     {
+      "slot": "Head",
+      "slot_ko": "머리",
+      "stats": [
+       {
+        "name": "HP",
+        "value": 1764
+       },
+       {
+        "name": "ATK",
+        "value": 162
+       }
+      ]
+     },
+     {
+      "slot": "Neck",
+      "slot_ko": "목",
+      "stats": [
+       {
+        "name": "ATK",
+        "value": 325.5
+       },
+       {
+        "name": "ATK %",
+        "value": 15
+       }
+      ]
+     },
+     {
+      "slot": "Secondary Weapon",
+      "slot_ko": "보조무기",
+      "stats": [
+       {
+        "name": "HP",
+        "value": 1764
+       },
+       {
+        "name": "Break DMG",
+        "value": 15
+       }
+      ]
+     },
+     {
+      "slot": "Accessory",
+      "slot_ko": "장신구",
+      "stats": [
+       {
+        "name": "DEF",
+        "value": 248
+       },
+       {
+        "name": "CRIT Rate",
+        "value": 12
+       }
+      ]
+     }
+    ],
+    "source_url": "https://www.prydwen.gg/silver-palace/implements/cogs-of-the-city",
+    "status": "verified"
+   },
+   "stat_priority": {
+    "order": [
+     "Break DMG%",
+     "Crit Rate",
+     "Crit DMG",
+     "ATK%",
+     "All Skill Levels"
+    ],
+    "ties": [
+     [
+      1,
+      2
+     ]
+    ],
+    "text": "Break DMG% > Crit Rate > Crit DMG > ATK% > All Skill Levels",
+    "status": "verified"
+   },
+   "sub_stats": null,
+   "f2p_weapon": {
+    "name": "The Would-Be Adult Mystery",
+    "rarity": 4,
+    "refinement": "R5",
+    "rank": 1,
+    "score_pct": 100.0,
+    "note": "Being the only Saviour Motive that has any sort of Break DMG within its passive sets it apart from all the other Motives in its class for Captain Kaboom, making it her best choice by a long shot.",
+    "url": "https://www.prydwen.gg/silver-palace/motives/the-would-be-adults-mystery",
+    "rule": "Prydwen 모티브 순위에서 4성(에픽) 중 가장 높은 순위 — 4성 천장 10회로 무과금 접근 가능",
+    "status": "verified"
+   },
+   "skill_priority": {
+    "order": [
+     "Basic Attack",
+     "Skill",
+     "Ultimate",
+     "Tactical Assault"
+    ],
+    "order_ko": [
+     "일반 공격",
+     "스킬",
+     "필살기",
+     "기습기"
+    ],
+    "ties": [],
+    "text_ko": "일반 공격 > 스킬 > 필살기 > 기습기",
+    "status": "verified"
+   },
+   "guide_skill_priority_ko": [
+    "일반 공격",
+    "스킬",
+    "필살기",
+    "기습기"
+   ],
+   "skill_priority_source_match": true,
+   "field_status": {
+    "recommended_relics": "verified",
+    "main_stats": "verified",
+    "sub_stats": "unverified",
+    "f2p_weapon": "verified",
+    "skill_priority": "verified"
+   },
+   "unverified_notes": [
+    {
+     "field": "sub_stats",
+     "reason": "실버 팰리스 임플리먼트는 세트·등급·레벨로 능력치가 고정되어 랜덤 부옵션이 없음(저장소 장비 가이드·Prydwen implements 가이드 확인). 게임에 부옵션 목록이 없어 값을 만들지 않음."
+    }
+   ]
+  },
+  {
+   "id": "skink",
+   "name": "블루텅",
+   "en": "Skink",
+   "rarity": 4,
+   "attr": "radiatio",
+   "role": "support",
+   "build_status": "verified",
+   "source_url": "https://www.prydwen.gg/silver-palace/characters/skink",
+   "source_updated": "2026-12-26",
+   "recommended_relics": [
+    {
+     "rank": 1,
+     "set": "Born With a Silver Spoon",
+     "set_ko": "본 위드 어 실버 스푼",
+     "score_pct": null,
+     "note": "Strongest generalist choice for most Amplifiers, grants an easily accessed 12% ATK to the team when casting Ultimate and 18% Ultimate Charge Efficiency to the wielder.",
+     "url": "https://www.prydwen.gg/silver-palace/implements/born-with-a-silver-spoon",
+     "status": "verified"
+    },
+    {
+     "rank": 2,
+     "set": "The Pre-Argent Light",
+     "set_ko": "더 프리-아전트 라이트",
+     "score_pct": null,
+     "note": "Considering Skink does not care to use his Tactical Assault before the second team rotation, you will not get full uptime on the buff. The buff itself is also weaker than Silver Spoon in most cases. Use this set on Skill teams.",
+     "url": "https://www.prydwen.gg/silver-palace/implements/the-pre-argent-light",
+     "status": "verified"
+    },
+    {
+     "rank": 3,
+     "set": "Séance Whispers",
+     "set_ko": "세앙스 위스퍼스",
+     "score_pct": null,
+     "note": "Considering Skink does not care to use his Tactical Assault before the second team rotation, you will not get full uptime on the buff. The buff itself is also weaker than Silver Spoon in most cases. Use this set on Resonance teams.",
+     "url": "https://www.prydwen.gg/silver-palace/implements/s-ance-whispers",
+     "status": "verified"
+    }
+   ],
+   "guide_relic": {
+    "set": "The Pre-Argent Light",
+    "set_ko": "더 프리-아전트 라이트",
+    "role_group": "치명타 팀 서포터",
+    "source": "data/guides/silver-palace-equipment-build-guide.json",
+    "status": "verified"
+   },
+   "relic_source_match": false,
+   "main_stats": {
+    "set": "Born With a Silver Spoon",
+    "set_ko": "본 위드 어 실버 스푼",
+    "piece_level": "Lv70",
+    "slots": [
+     {
+      "slot": "Head",
+      "slot_ko": "머리",
+      "stats": [
+       {
+        "name": "HP",
+        "value": 1764
+       },
+       {
+        "name": "ATK",
+        "value": 162
+       }
+      ]
+     },
+     {
+      "slot": "Neck",
+      "slot_ko": "목",
+      "stats": [
+       {
+        "name": "ATK",
+        "value": 325.5
+       },
+       {
+        "name": "DEF %",
+        "value": 15
+       }
+      ]
+     },
+     {
+      "slot": "Secondary Weapon",
+      "slot_ko": "보조무기",
+      "stats": [
+       {
+        "name": "HP",
+        "value": 1764
+       },
+       {
+        "name": "Ultimate Charge Efficiency",
+        "value": 22.5
+       }
+      ]
+     },
+     {
+      "slot": "Accessory",
+      "slot_ko": "장신구",
+      "stats": [
+       {
+        "name": "DEF",
+        "value": 248
+       },
+       {
+        "name": "Alba DMG Bonus",
+        "value": 10
+       }
+      ]
+     }
+    ],
+    "source_url": "https://www.prydwen.gg/silver-palace/implements/born-with-a-silver-spoon",
+    "status": "verified"
+   },
+   "stat_priority": {
+    "order": [
+     "Ultimate Charge Efficiency",
+     "Break DMG"
+    ],
+    "ties": [],
+    "text": "Ultimate Charge Efficiency > Break DMG",
+    "status": "verified"
+   },
+   "sub_stats": null,
+   "f2p_weapon": {
+    "name": "The Scaled Sojourner Mystery",
+    "rarity": 4,
+    "refinement": "R5",
+    "rank": 1,
+    "score_pct": null,
+    "note": "Grants Radiatio DMG Bonus to the team upon casting Ultimate. An easy condition to fulfill that Skink was already doing.",
+    "url": "https://www.prydwen.gg/silver-palace/motives/the-scaled-sojourner-mystery",
+    "rule": "Prydwen 모티브 순위에서 4성(에픽) 중 가장 높은 순위 — 4성 천장 10회로 무과금 접근 가능",
+    "status": "verified"
+   },
+   "skill_priority": {
+    "order": [
+     "Skill",
+     "Ultimate",
+     "Tactical Assault",
+     "Basic Attack"
+    ],
+    "order_ko": [
+     "스킬",
+     "필살기",
+     "기습기",
+     "일반 공격"
+    ],
+    "ties": [],
+    "text_ko": "스킬 > 필살기 > 기습기 > 일반 공격",
+    "status": "verified"
+   },
+   "guide_skill_priority_ko": [
+    "스킬",
+    "필살기",
+    "기습기",
+    "일반 공격"
+   ],
+   "skill_priority_source_match": true,
+   "field_status": {
+    "recommended_relics": "verified",
+    "main_stats": "verified",
+    "sub_stats": "unverified",
+    "f2p_weapon": "verified",
+    "skill_priority": "verified"
+   },
+   "unverified_notes": [
+    {
+     "field": "sub_stats",
+     "reason": "실버 팰리스 임플리먼트는 세트·등급·레벨로 능력치가 고정되어 랜덤 부옵션이 없음(저장소 장비 가이드·Prydwen implements 가이드 확인). 게임에 부옵션 목록이 없어 값을 만들지 않음."
+    }
+   ]
+  },
+  {
+   "id": "gucia",
+   "name": "구시아",
+   "en": "Gucia",
+   "rarity": 4,
+   "attr": "alba",
+   "role": "support",
+   "build_status": "verified",
+   "source_url": "https://www.prydwen.gg/silver-palace/characters/gucia",
+   "source_updated": "2026-12-26",
+   "recommended_relics": [
+    {
+     "rank": 1,
+     "set": "Born With a Silver Spoon",
+     "set_ko": "본 위드 어 실버 스푼",
+     "score_pct": null,
+     "note": "Strongest generalist choice for most Amplifiers, grants an easily accessed 12% ATK to the team when casting Ultimate and 18% Ultimate Charge Efficiency to the wielder.",
+     "url": "https://www.prydwen.gg/silver-palace/implements/born-with-a-silver-spoon",
+     "status": "verified"
+    }
+   ],
+   "guide_relic": null,
+   "relic_source_match": null,
+   "main_stats": {
+    "set": "Born With a Silver Spoon",
+    "set_ko": "본 위드 어 실버 스푼",
+    "piece_level": "Lv70",
+    "slots": [
+     {
+      "slot": "Head",
+      "slot_ko": "머리",
+      "stats": [
+       {
+        "name": "HP",
+        "value": 1764
+       },
+       {
+        "name": "ATK",
+        "value": 162
+       }
+      ]
+     },
+     {
+      "slot": "Neck",
+      "slot_ko": "목",
+      "stats": [
+       {
+        "name": "ATK",
+        "value": 325.5
+       },
+       {
+        "name": "DEF %",
+        "value": 15
+       }
+      ]
+     },
+     {
+      "slot": "Secondary Weapon",
+      "slot_ko": "보조무기",
+      "stats": [
+       {
+        "name": "HP",
+        "value": 1764
+       },
+       {
+        "name": "Ultimate Charge Efficiency",
+        "value": 22.5
+       }
+      ]
+     },
+     {
+      "slot": "Accessory",
+      "slot_ko": "장신구",
+      "stats": [
+       {
+        "name": "DEF",
+        "value": 248
+       },
+       {
+        "name": "Alba DMG Bonus",
+        "value": 10
+       }
+      ]
+     }
+    ],
+    "source_url": "https://www.prydwen.gg/silver-palace/implements/born-with-a-silver-spoon",
+    "status": "verified"
+   },
+   "stat_priority": {
+    "order": [
+     "Ultimate Charge Efficiency",
+     "Break DMG"
+    ],
+    "ties": [],
+    "text": "Ultimate Charge Efficiency > Break DMG",
+    "status": "verified"
+   },
+   "sub_stats": null,
+   "f2p_weapon": {
+    "name": "The Ivory Tower Mystery",
+    "rarity": 4,
+    "refinement": "R5",
+    "rank": 2,
+    "score_pct": null,
+    "note": "Best 4* option, grants some Ultimate Charge Efficiency to Gucia and 3% ATK to the team for 50s after using Tactical Assault or Skill up to 2 times.",
+    "url": "https://www.prydwen.gg/silver-palace/motives/the-ivory-tower-mystery",
+    "rule": "Prydwen 모티브 순위에서 4성(에픽) 중 가장 높은 순위 — 4성 천장 10회로 무과금 접근 가능",
+    "status": "verified"
+   },
+   "skill_priority": {
+    "order": [
+     "Skill",
+     "Ultimate",
+     "Basic Attack",
+     "Tactical Assault"
+    ],
+    "order_ko": [
+     "스킬",
+     "필살기",
+     "일반 공격",
+     "기습기"
+    ],
+    "ties": [],
+    "text_ko": "스킬 > 필살기 > 일반 공격 > 기습기",
+    "status": "verified"
+   },
+   "guide_skill_priority_ko": [
+    "스킬",
+    "필살기",
+    "일반 공격",
+    "기습기"
+   ],
+   "skill_priority_source_match": true,
+   "field_status": {
+    "recommended_relics": "verified",
+    "main_stats": "verified",
+    "sub_stats": "unverified",
+    "f2p_weapon": "verified",
+    "skill_priority": "verified"
+   },
+   "unverified_notes": [
+    {
+     "field": "sub_stats",
+     "reason": "실버 팰리스 임플리먼트는 세트·등급·레벨로 능력치가 고정되어 랜덤 부옵션이 없음(저장소 장비 가이드·Prydwen implements 가이드 확인). 게임에 부옵션 목록이 없어 값을 만들지 않음."
+    }
+   ],
+   "guide_relic_note": "장비 가이드 역할 표에 캐릭터 이름이 직접 없고 '범용 서포터 — 서포트 전반'(본 위드 어 실버 스푼)으로만 묶여 있어 guide_relic=null"
+  },
+  {
+   "id": "cordelia",
+   "name": "코델리아",
+   "en": "Cordelia",
+   "rarity": 4,
+   "attr": "ignis",
+   "role": "breaker",
+   "build_status": "verified",
+   "source_url": "https://www.prydwen.gg/silver-palace/characters/cordelia",
+   "source_updated": "2026-12-26",
+   "recommended_relics": [
+    {
+     "rank": 1,
+     "set": "Cogs of the City",
+     "set_ko": "코그스 오브 더 시티",
+     "score_pct": null,
+     "note": "Cogs of the City is the only option for Cordelia as the permanent Break DMG ends up being significantly better for her compared to the on-skill activation requirement from Elitism and Centuries of Wisdom. Additionally, it has much better Main Stats for Cordelia’s Personal Damage.",
+     "url": "https://www.prydwen.gg/silver-palace/implements/cogs-of-the-city",
+     "status": "verified"
+    }
+   ],
+   "guide_relic": {
+    "set": "Embers and Flame",
+    "set_ko": "엠버스 앤 플레임",
+    "role_group": "치명타 딜러",
+    "source": "data/guides/silver-palace-equipment-build-guide.json",
+    "status": "verified"
+   },
+   "relic_source_match": false,
+   "main_stats": {
+    "set": "Cogs of the City",
+    "set_ko": "코그스 오브 더 시티",
+    "piece_level": "Lv70",
+    "slots": [
+     {
+      "slot": "Head",
+      "slot_ko": "머리",
+      "stats": [
+       {
+        "name": "HP",
+        "value": 1764
+       },
+       {
+        "name": "ATK",
+        "value": 162
+       }
+      ]
+     },
+     {
+      "slot": "Neck",
+      "slot_ko": "목",
+      "stats": [
+       {
+        "name": "ATK",
+        "value": 325.5
+       },
+       {
+        "name": "ATK %",
+        "value": 15
+       }
+      ]
+     },
+     {
+      "slot": "Secondary Weapon",
+      "slot_ko": "보조무기",
+      "stats": [
+       {
+        "name": "HP",
+        "value": 1764
+       },
+       {
+        "name": "Break DMG",
+        "value": 15
+       }
+      ]
+     },
+     {
+      "slot": "Accessory",
+      "slot_ko": "장신구",
+      "stats": [
+       {
+        "name": "DEF",
+        "value": 248
+       },
+       {
+        "name": "CRIT Rate",
+        "value": 12
+       }
+      ]
+     }
+    ],
+    "source_url": "https://www.prydwen.gg/silver-palace/implements/cogs-of-the-city",
+    "status": "verified"
+   },
+   "stat_priority": {
+    "order": [
+     "Break DMG%",
+     "Crit DMG",
+     "Crit Rate",
+     "ATK%"
+    ],
+    "ties": [],
+    "text": "Break DMG% > Crit DMG > Crit Rate > ATK%",
+    "status": "verified"
+   },
+   "sub_stats": null,
+   "f2p_weapon": {
+    "name": "The Adolescence Mystery",
+    "rarity": 4,
+    "refinement": "R5",
+    "rank": 1,
+    "score_pct": null,
+    "note": "The best Motive for Cordelia’s Personal Damage, granting Attack and Ignis DMG whenever she consumes Stamina.",
+    "url": "https://www.prydwen.gg/silver-palace/motives/the-adolescence-mystery",
+    "rule": "Prydwen 모티브 순위에서 4성(에픽) 중 가장 높은 순위 — 4성 천장 10회로 무과금 접근 가능",
+    "status": "verified"
+   },
+   "skill_priority": {
+    "order": [
+     "Basic Attack",
+     "Ultimate",
+     "Tactical Assault",
+     "Skill"
+    ],
+    "order_ko": [
+     "일반 공격",
+     "필살기",
+     "기습기",
+     "스킬"
+    ],
+    "ties": [],
+    "text_ko": "일반 공격 > 필살기 > 기습기 > 스킬",
+    "status": "verified"
+   },
+   "guide_skill_priority_ko": [
+    "일반 공격",
+    "필살기",
+    "기습기",
+    "스킬"
+   ],
+   "skill_priority_source_match": true,
+   "field_status": {
+    "recommended_relics": "verified",
+    "main_stats": "verified",
+    "sub_stats": "unverified",
+    "f2p_weapon": "verified",
+    "skill_priority": "verified"
+   },
+   "unverified_notes": [
+    {
+     "field": "sub_stats",
+     "reason": "실버 팰리스 임플리먼트는 세트·등급·레벨로 능력치가 고정되어 랜덤 부옵션이 없음(저장소 장비 가이드·Prydwen implements 가이드 확인). 게임에 부옵션 목록이 없어 값을 만들지 않음."
+    }
+   ]
+  },
+  {
+   "id": "feys",
+   "name": "페시",
+   "en": "Feys",
+   "rarity": 4,
+   "attr": "gravitas",
+   "role": "sustain",
+   "build_status": "verified",
+   "source_url": "https://www.prydwen.gg/silver-palace/characters/feys",
+   "source_updated": "2026-12-26",
+   "recommended_relics": [
+    {
+     "rank": 1,
+     "set": "Retainer's Code",
+     "set_ko": "리테이너스 코드",
+     "score_pct": null,
+     "note": "Intended best in slot for Feys, providing some ATK% and Ultimate Charge Efficiency for the team.",
+     "url": "https://www.prydwen.gg/silver-palace/implements/retainer-s-code",
+     "status": "verified"
+    },
+    {
+     "rank": 2,
+     "set": "Born With a Silver Spoon",
+     "set_ko": "본 위드 어 실버 스푼",
+     "score_pct": null,
+     "note": "If not equipped on anyone else in your team (since they wouldn’t stack), this is Feys’s best possible set to buff the team with the most ATK% possible.",
+     "url": "https://www.prydwen.gg/silver-palace/implements/born-with-a-silver-spoon",
+     "status": "verified"
+    }
+   ],
+   "guide_relic": null,
+   "relic_source_match": null,
+   "main_stats": {
+    "set": "Retainer's Code",
+    "set_ko": "리테이너스 코드",
+    "piece_level": "Lv70",
+    "slots": [
+     {
+      "slot": "Head",
+      "slot_ko": "머리",
+      "stats": [
+       {
+        "name": "HP",
+        "value": 1764
+       },
+       {
+        "name": "ATK",
+        "value": 162
+       }
+      ]
+     },
+     {
+      "slot": "Neck",
+      "slot_ko": "목",
+      "stats": [
+       {
+        "name": "ATK",
+        "value": 325.5
+       },
+       {
+        "name": "HP %",
+        "value": 15
+       }
+      ]
+     },
+     {
+      "slot": "Secondary Weapon",
+      "slot_ko": "보조무기",
+      "stats": [
+       {
+        "name": "HP",
+        "value": 1764
+       },
+       {
+        "name": "Ultimate Charge Efficiency",
+        "value": 22.5
+       }
+      ]
+     },
+     {
+      "slot": "Accessory",
+      "slot_ko": "장신구",
+      "stats": [
+       {
+        "name": "DEF",
+        "value": 248
+       },
+       {
+        "name": "HP %",
+        "value": 10
+       }
+      ]
+     }
+    ],
+    "source_url": "https://www.prydwen.gg/silver-palace/implements/retainer-s-code",
+    "status": "verified"
+   },
+   "stat_priority": {
+    "order": [
+     "Ultimate Charge Efficiency",
+     "Break DMG"
+    ],
+    "ties": [],
+    "text": "Ultimate Charge Efficiency > Break DMG",
+    "status": "verified"
+   },
+   "sub_stats": null,
+   "f2p_weapon": {
+    "name": "The Wild Ones Mystery",
+    "rarity": 4,
+    "refinement": "R5",
+    "rank": 1,
+    "score_pct": null,
+    "note": "Best Motive for Feys even over her Signature, as it drops the Ultimate Charge Efficiency buff for more ATK%. Usually stronger unless you’re aiming for specific Charge Efficiency breakpoints.",
+    "url": "https://www.prydwen.gg/silver-palace/motives/the-wild-ones-mystery",
+    "rule": "Prydwen 모티브 순위에서 4성(에픽) 중 가장 높은 순위 — 4성 천장 10회로 무과금 접근 가능",
+    "status": "verified"
+   },
+   "skill_priority": {
+    "order": [
+     "Skill",
+     "Tactical Assault",
+     "Ultimate",
+     "Basic Attack"
+    ],
+    "order_ko": [
+     "스킬",
+     "기습기",
+     "필살기",
+     "일반 공격"
+    ],
+    "ties": [],
+    "text_ko": "스킬 > 기습기 > 필살기 > 일반 공격",
+    "status": "verified"
+   },
+   "guide_skill_priority_ko": [
+    "스킬",
+    "기습기",
+    "필살기",
+    "일반 공격"
+   ],
+   "skill_priority_source_match": true,
+   "field_status": {
+    "recommended_relics": "verified",
+    "main_stats": "verified",
+    "sub_stats": "unverified",
+    "f2p_weapon": "verified",
+    "skill_priority": "verified"
+   },
+   "unverified_notes": [
+    {
+     "field": "sub_stats",
+     "reason": "실버 팰리스 임플리먼트는 세트·등급·레벨로 능력치가 고정되어 랜덤 부옵션이 없음(저장소 장비 가이드·Prydwen implements 가이드 확인). 게임에 부옵션 목록이 없어 값을 만들지 않음."
+    }
+   ],
+   "guide_relic_note": "장비 가이드 역할 표에 캐릭터 이름이 직접 없고 '범용 서포터 — 서포트 전반'(본 위드 어 실버 스푼)으로만 묶여 있어 guide_relic=null"
+  },
+  {
+   "id": "susan",
+   "name": "수잔",
+   "en": "Susan",
+   "rarity": 4,
+   "attr": "gravitas",
+   "role": "support",
+   "build_status": "verified",
+   "source_url": "https://www.prydwen.gg/silver-palace/characters/susan",
+   "source_updated": "2026-12-26",
+   "recommended_relics": [
+    {
+     "rank": 1,
+     "set": "Born With a Silver Spoon",
+     "set_ko": "본 위드 어 실버 스푼",
+     "score_pct": 101.3,
+     "note": "The ATK% from Silver Spoon ends up scaling better within Detective teams than the Crit DMG from Pre-Argent Light; however, teams with more sources of CRIT Rate will likely prefer the set below.",
+     "url": "https://www.prydwen.gg/silver-palace/implements/born-with-a-silver-spoon",
+     "status": "verified"
+    },
+    {
+     "rank": 2,
+     "set": "The Pre-Argent Light",
+     "set_ko": "더 프리-아전트 라이트",
+     "score_pct": 100.0,
+     "note": "Susan wants to use her Tactical Assault every rotation - even the first one - meaning she gets full uptime on the Crit DMG buff unlike other Amplifiers. Use this set on Skill teams.",
+     "url": "https://www.prydwen.gg/silver-palace/implements/the-pre-argent-light",
+     "status": "verified"
+    },
+    {
+     "rank": 3,
+     "set": "Séance Whispers",
+     "set_ko": "세앙스 위스퍼스",
+     "score_pct": 100.0,
+     "note": "Susan wants to use her Tactical Assault every rotation - even the first one - meaning she gets full uptime on the Crit DMG buff, unlike other Amplifiers. Use this set on Resonance teams.",
+     "url": "https://www.prydwen.gg/silver-palace/implements/s-ance-whispers",
+     "status": "verified"
+    }
+   ],
+   "guide_relic": {
+    "set": "The Pre-Argent Light",
+    "set_ko": "더 프리-아전트 라이트",
+    "role_group": "치명타 팀 서포터",
+    "source": "data/guides/silver-palace-equipment-build-guide.json",
+    "status": "verified"
+   },
+   "relic_source_match": false,
+   "main_stats": {
+    "set": "Born With a Silver Spoon",
+    "set_ko": "본 위드 어 실버 스푼",
+    "piece_level": "Lv70",
+    "slots": [
+     {
+      "slot": "Head",
+      "slot_ko": "머리",
+      "stats": [
+       {
+        "name": "HP",
+        "value": 1764
+       },
+       {
+        "name": "ATK",
+        "value": 162
+       }
+      ]
+     },
+     {
+      "slot": "Neck",
+      "slot_ko": "목",
+      "stats": [
+       {
+        "name": "ATK",
+        "value": 325.5
+       },
+       {
+        "name": "DEF %",
+        "value": 15
+       }
+      ]
+     },
+     {
+      "slot": "Secondary Weapon",
+      "slot_ko": "보조무기",
+      "stats": [
+       {
+        "name": "HP",
+        "value": 1764
+       },
+       {
+        "name": "Ultimate Charge Efficiency",
+        "value": 22.5
+       }
+      ]
+     },
+     {
+      "slot": "Accessory",
+      "slot_ko": "장신구",
+      "stats": [
+       {
+        "name": "DEF",
+        "value": 248
+       },
+       {
+        "name": "Alba DMG Bonus",
+        "value": 10
+       }
+      ]
+     }
+    ],
+    "source_url": "https://www.prydwen.gg/silver-palace/implements/born-with-a-silver-spoon",
+    "status": "verified"
+   },
+   "stat_priority": {
+    "order": [
+     "Crit Rate",
+     "Crit DMG",
+     "ATK%",
+     "All Skill Levels"
+    ],
+    "ties": [
+     [
+      0,
+      1
+     ]
+    ],
+    "text": "Crit Rate > Crit DMG > ATK% > All Skill Levels",
+    "status": "verified"
+   },
+   "sub_stats": null,
+   "f2p_weapon": {
+    "name": "The Silent Rain Mystery",
+    "rarity": 4,
+    "refinement": "R5",
+    "rank": 1,
+    "score_pct": 100.0,
+    "note": "Grants Susan a free ATK Bonus on the Passive for her Damage, with a 50s-long Gravitas DMG Bonus to the team on the passive when she applies a Pull effect - which she can very consistently do.",
+    "url": "https://www.prydwen.gg/silver-palace/motives/the-silent-rain-mystery",
+    "rule": "Prydwen 모티브 순위에서 4성(에픽) 중 가장 높은 순위 — 4성 천장 10회로 무과금 접근 가능",
+    "status": "verified"
+   },
+   "skill_priority": {
+    "order": [
+     "Basic Attack",
+     "Ultimate",
+     "Tactical Assault",
+     "Skill"
+    ],
+    "order_ko": [
+     "일반 공격",
+     "필살기",
+     "기습기",
+     "스킬"
+    ],
+    "ties": [],
+    "text_ko": "일반 공격 > 필살기 > 기습기 > 스킬",
+    "status": "verified"
+   },
+   "guide_skill_priority_ko": [
+    "일반 공격",
+    "필살기",
+    "기습기",
+    "스킬"
+   ],
+   "skill_priority_source_match": true,
+   "field_status": {
+    "recommended_relics": "verified",
+    "main_stats": "verified",
+    "sub_stats": "unverified",
+    "f2p_weapon": "verified",
+    "skill_priority": "verified"
+   },
+   "unverified_notes": [
+    {
+     "field": "sub_stats",
+     "reason": "실버 팰리스 임플리먼트는 세트·등급·레벨로 능력치가 고정되어 랜덤 부옵션이 없음(저장소 장비 가이드·Prydwen implements 가이드 확인). 게임에 부옵션 목록이 없어 값을 만들지 않음."
+    }
+   ]
+  }
+ ],
+ "unverified": [
+  {
+   "id": "detective",
+   "field": "sub_stats",
+   "reason": "실버 팰리스 임플리먼트는 세트·등급·레벨로 능력치가 고정되어 랜덤 부옵션이 없음(저장소 장비 가이드·Prydwen implements 가이드 확인). 게임에 부옵션 목록이 없어 값을 만들지 않음."
+  },
+  {
+   "id": "cinderella",
+   "field": "sub_stats",
+   "reason": "실버 팰리스 임플리먼트는 세트·등급·레벨로 능력치가 고정되어 랜덤 부옵션이 없음(저장소 장비 가이드·Prydwen implements 가이드 확인). 게임에 부옵션 목록이 없어 값을 만들지 않음."
+  },
+  {
+   "id": "cynthia-2",
+   "field": "sub_stats",
+   "reason": "실버 팰리스 임플리먼트는 세트·등급·레벨로 능력치가 고정되어 랜덤 부옵션이 없음(저장소 장비 가이드·Prydwen implements 가이드 확인). 게임에 부옵션 목록이 없어 값을 만들지 않음."
+  },
+  {
+   "id": "gratia",
+   "field": "sub_stats",
+   "reason": "실버 팰리스 임플리먼트는 세트·등급·레벨로 능력치가 고정되어 랜덤 부옵션이 없음(저장소 장비 가이드·Prydwen implements 가이드 확인). 게임에 부옵션 목록이 없어 값을 만들지 않음."
+  },
+  {
+   "id": "rex",
+   "field": "sub_stats",
+   "reason": "실버 팰리스 임플리먼트는 세트·등급·레벨로 능력치가 고정되어 랜덤 부옵션이 없음(저장소 장비 가이드·Prydwen implements 가이드 확인). 게임에 부옵션 목록이 없어 값을 만들지 않음."
+  },
+  {
+   "id": "tinsley",
+   "field": "sub_stats",
+   "reason": "실버 팰리스 임플리먼트는 세트·등급·레벨로 능력치가 고정되어 랜덤 부옵션이 없음(저장소 장비 가이드·Prydwen implements 가이드 확인). 게임에 부옵션 목록이 없어 값을 만들지 않음."
+  },
+  {
+   "id": "morgane",
+   "field": "sub_stats",
+   "reason": "실버 팰리스 임플리먼트는 세트·등급·레벨로 능력치가 고정되어 랜덤 부옵션이 없음(저장소 장비 가이드·Prydwen implements 가이드 확인). 게임에 부옵션 목록이 없어 값을 만들지 않음."
+  },
+  {
+   "id": "red-rose",
+   "field": "*",
+   "reason": "2027-01-04 공연 예정 캐릭터 — 2026-12-27 기준 공개 육성 빌드(모티브·임플리먼트·스탯·스킬 순서)가 없음(Prydwen 캐릭터 페이지에 빌드 데이터 없음)"
+  },
+  {
+   "id": "alf",
+   "field": "sub_stats",
+   "reason": "실버 팰리스 임플리먼트는 세트·등급·레벨로 능력치가 고정되어 랜덤 부옵션이 없음(저장소 장비 가이드·Prydwen implements 가이드 확인). 게임에 부옵션 목록이 없어 값을 만들지 않음."
+  },
+  {
+   "id": "argos",
+   "field": "sub_stats",
+   "reason": "실버 팰리스 임플리먼트는 세트·등급·레벨로 능력치가 고정되어 랜덤 부옵션이 없음(저장소 장비 가이드·Prydwen implements 가이드 확인). 게임에 부옵션 목록이 없어 값을 만들지 않음."
+  },
+  {
+   "id": "bentham",
+   "field": "sub_stats",
+   "reason": "실버 팰리스 임플리먼트는 세트·등급·레벨로 능력치가 고정되어 랜덤 부옵션이 없음(저장소 장비 가이드·Prydwen implements 가이드 확인). 게임에 부옵션 목록이 없어 값을 만들지 않음."
+  },
+  {
+   "id": "firtho",
+   "field": "sub_stats",
+   "reason": "실버 팰리스 임플리먼트는 세트·등급·레벨로 능력치가 고정되어 랜덤 부옵션이 없음(저장소 장비 가이드·Prydwen implements 가이드 확인). 게임에 부옵션 목록이 없어 값을 만들지 않음."
+  },
+  {
+   "id": "lorin",
+   "field": "sub_stats",
+   "reason": "실버 팰리스 임플리먼트는 세트·등급·레벨로 능력치가 고정되어 랜덤 부옵션이 없음(저장소 장비 가이드·Prydwen implements 가이드 확인). 게임에 부옵션 목록이 없어 값을 만들지 않음."
+  },
+  {
+   "id": "grimm",
+   "field": "sub_stats",
+   "reason": "실버 팰리스 임플리먼트는 세트·등급·레벨로 능력치가 고정되어 랜덤 부옵션이 없음(저장소 장비 가이드·Prydwen implements 가이드 확인). 게임에 부옵션 목록이 없어 값을 만들지 않음."
+  },
+  {
+   "id": "kaboom",
+   "field": "sub_stats",
+   "reason": "실버 팰리스 임플리먼트는 세트·등급·레벨로 능력치가 고정되어 랜덤 부옵션이 없음(저장소 장비 가이드·Prydwen implements 가이드 확인). 게임에 부옵션 목록이 없어 값을 만들지 않음."
+  },
+  {
+   "id": "skink",
+   "field": "sub_stats",
+   "reason": "실버 팰리스 임플리먼트는 세트·등급·레벨로 능력치가 고정되어 랜덤 부옵션이 없음(저장소 장비 가이드·Prydwen implements 가이드 확인). 게임에 부옵션 목록이 없어 값을 만들지 않음."
+  },
+  {
+   "id": "gucia",
+   "field": "sub_stats",
+   "reason": "실버 팰리스 임플리먼트는 세트·등급·레벨로 능력치가 고정되어 랜덤 부옵션이 없음(저장소 장비 가이드·Prydwen implements 가이드 확인). 게임에 부옵션 목록이 없어 값을 만들지 않음."
+  },
+  {
+   "id": "cordelia",
+   "field": "sub_stats",
+   "reason": "실버 팰리스 임플리먼트는 세트·등급·레벨로 능력치가 고정되어 랜덤 부옵션이 없음(저장소 장비 가이드·Prydwen implements 가이드 확인). 게임에 부옵션 목록이 없어 값을 만들지 않음."
+  },
+  {
+   "id": "feys",
+   "field": "sub_stats",
+   "reason": "실버 팰리스 임플리먼트는 세트·등급·레벨로 능력치가 고정되어 랜덤 부옵션이 없음(저장소 장비 가이드·Prydwen implements 가이드 확인). 게임에 부옵션 목록이 없어 값을 만들지 않음."
+  },
+  {
+   "id": "susan",
+   "field": "sub_stats",
+   "reason": "실버 팰리스 임플리먼트는 세트·등급·레벨로 능력치가 고정되어 랜덤 부옵션이 없음(저장소 장비 가이드·Prydwen implements 가이드 확인). 게임에 부옵션 목록이 없어 값을 만들지 않음."
+  }
+ ],
+ "conflicts": [
+  {
+   "id": "detective",
+   "field": "recommended_relics",
+   "prydwen": "Queen's Divine Right",
+   "guide_relic": "Embers and Flame",
+   "guide_role_group": "치명타 딜러",
+   "note": "Prydwen 캐릭터별 최신(2026-12-26) 순위를 recommended_relics 로 채택하고, 저장소 장비 가이드(2026-12-15, 역할 단위 권장)는 guide_relic 에 그대로 남김."
+  },
+  {
+   "id": "gratia",
+   "field": "recommended_relics",
+   "prydwen": "City Grime Alliance",
+   "guide_relic": "Hippocratic Oath",
+   "guide_role_group": "힐러·보호막",
+   "note": "Prydwen 캐릭터별 최신(2026-12-26) 순위를 recommended_relics 로 채택하고, 저장소 장비 가이드(2026-12-15, 역할 단위 권장)는 guide_relic 에 그대로 남김."
+  },
+  {
+   "id": "tinsley",
+   "field": "recommended_relics",
+   "prydwen": "Centuries of Wisdom",
+   "guide_relic": "Cogs of the City",
+   "guide_role_group": "브레이커",
+   "note": "Prydwen 캐릭터별 최신(2026-12-26) 순위를 recommended_relics 로 채택하고, 저장소 장비 가이드(2026-12-15, 역할 단위 권장)는 guide_relic 에 그대로 남김."
+  },
+  {
+   "id": "morgane",
+   "field": "recommended_relics",
+   "prydwen": "Born With a Silver Spoon",
+   "guide_relic": "Séance Whispers",
+   "guide_role_group": "공명 팀 서포터",
+   "note": "Prydwen 캐릭터별 최신(2026-12-26) 순위를 recommended_relics 로 채택하고, 저장소 장비 가이드(2026-12-15, 역할 단위 권장)는 guide_relic 에 그대로 남김."
+  },
+  {
+   "id": "argos",
+   "field": "recommended_relics",
+   "prydwen": "Born With a Silver Spoon",
+   "guide_relic": "Séance Whispers",
+   "guide_role_group": "공명 팀 서포터",
+   "note": "Prydwen 캐릭터별 최신(2026-12-26) 순위를 recommended_relics 로 채택하고, 저장소 장비 가이드(2026-12-15, 역할 단위 권장)는 guide_relic 에 그대로 남김."
+  },
+  {
+   "id": "firtho",
+   "field": "recommended_relics",
+   "prydwen": "Born With a Silver Spoon",
+   "guide_relic": "Hippocratic Oath",
+   "guide_role_group": "힐러·보호막",
+   "note": "Prydwen 캐릭터별 최신(2026-12-26) 순위를 recommended_relics 로 채택하고, 저장소 장비 가이드(2026-12-15, 역할 단위 권장)는 guide_relic 에 그대로 남김."
+  },
+  {
+   "id": "lorin",
+   "field": "recommended_relics",
+   "prydwen": "Elitism",
+   "guide_relic": "Cogs of the City",
+   "guide_role_group": "브레이커",
+   "note": "Prydwen 캐릭터별 최신(2026-12-26) 순위를 recommended_relics 로 채택하고, 저장소 장비 가이드(2026-12-15, 역할 단위 권장)는 guide_relic 에 그대로 남김."
+  },
+  {
+   "id": "grimm",
+   "field": "recommended_relics",
+   "prydwen": "Born With a Silver Spoon",
+   "guide_relic": "Séance Whispers",
+   "guide_role_group": "공명 팀 서포터",
+   "note": "Prydwen 캐릭터별 최신(2026-12-26) 순위를 recommended_relics 로 채택하고, 저장소 장비 가이드(2026-12-15, 역할 단위 권장)는 guide_relic 에 그대로 남김."
+  },
+  {
+   "id": "skink",
+   "field": "recommended_relics",
+   "prydwen": "Born With a Silver Spoon",
+   "guide_relic": "The Pre-Argent Light",
+   "guide_role_group": "치명타 팀 서포터",
+   "note": "Prydwen 캐릭터별 최신(2026-12-26) 순위를 recommended_relics 로 채택하고, 저장소 장비 가이드(2026-12-15, 역할 단위 권장)는 guide_relic 에 그대로 남김."
+  },
+  {
+   "id": "cordelia",
+   "field": "recommended_relics",
+   "prydwen": "Cogs of the City",
+   "guide_relic": "Embers and Flame",
+   "guide_role_group": "치명타 딜러",
+   "note": "Prydwen 캐릭터별 최신(2026-12-26) 순위를 recommended_relics 로 채택하고, 저장소 장비 가이드(2026-12-15, 역할 단위 권장)는 guide_relic 에 그대로 남김."
+  },
+  {
+   "id": "susan",
+   "field": "recommended_relics",
+   "prydwen": "Born With a Silver Spoon",
+   "guide_relic": "The Pre-Argent Light",
+   "guide_role_group": "치명타 팀 서포터",
+   "note": "Prydwen 캐릭터별 최신(2026-12-26) 순위를 recommended_relics 로 채택하고, 저장소 장비 가이드(2026-12-15, 역할 단위 권장)는 guide_relic 에 그대로 남김."
+  },
+  {
+   "id": "cynthia-2",
+   "field": "skill_priority",
+   "prydwen": [
+    "스킬",
+    "일반 공격",
+    "필살기",
+    "기습기"
+   ],
+   "guide": [
+    "스킬",
+    "필살기",
+    "일반 공격",
+    "기습기"
+   ],
+   "note": "Prydwen Skill Priority 를 채택하고 저장소 가이드 순서를 guide_skill_priority_ko 에 그대로 남김."
+  }
+ ]
+}
