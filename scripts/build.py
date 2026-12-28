@@ -2164,8 +2164,8 @@ class Site:
             "OG_IMAGE_TYPE": "image/jpeg" if og_image.endswith(".jpg") else "image/png",
             # 143-B: 소셜 카드 미리보기에서 잘리지 않게 og/twitter 전용 길이 상한.
             "OG_TITLE": esc(title if len(title) <= 60 else title[:59].rstrip() + "…"),
-            "OG_DESC": esc(description if len(description) <= 110
-                           else description[:109].rstrip() + "…"),
+            # 197-B: og:description 말줄임(…) 금지 — 문장/단어 경계에서 깨끗이 자릅니다.
+            "OG_DESC": esc(self.meta_description(description, 110)),
             "RSS_URL": self.rss_url(lang),
             "OG_LOCALE": OG_LOCALES.get(lang, "en_US"),
             # 069-A: 다른 언어판 locale 을 alternate 로 알려 공유·검색 미리보기 언어 선택을 돕습니다.
@@ -2555,9 +2555,7 @@ class Site:
         mods = []
         for module in game.modules_active():
             mods.append(f'<span>{esc(self.t(NAV_KEY[module], lang, game))}</span>')
-        for module in MODULES:
-            if game.status == "upcoming" and module not in game.modules:
-                mods.append(f'<span class="is-planned">{esc(self.t(NAV_KEY[module], lang, game))}</span>')
+        # 191-B: 없는 모듈은 카드에도 나열하지 않는다 (빈 방 표기 금지)
         cta = tr(game.meta.get("card", {}).get("cta"), lang) or self.t("hub.card.open", lang, game)
         summary = tr(game.meta.get("card", {}).get("summary"), lang)
         url = self.url(lang, game, "home")
@@ -3103,10 +3101,19 @@ class Site:
             "calendar": '<svg class="nx-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
             "my": '<svg class="nx-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
         }
+        # 197-B: 104-B가 리딤 타일을 지우며 [data-home-codes-badge] DOM까지 사라져
+        # hub.js syncCodesBadge 가 no-op 이던 것 수리 — 헤더 리딤 링크 안에 마운트.
+        # 도구 6개·타일 금지(check_build) 유지, 값은 hub.js 가 NEXA_CODES 로 채움.
+        badge = (
+            f'<span class="nh-tool-badge nh-nav-badge" data-home-codes-badge hidden'
+            f' data-badge-unused="{esc(self.P.get("hub.tool.codes.badge", lang))}"'
+            f' data-badge-zero="{esc(self.P.get("hub.tool.codes.badge_zero", lang))}"'
+            f' data-badge-title="{esc(self.P.get("hub.tool.codes.badge_title", lang))}"></span>')
         links = "".join(
             f'<a class="nh-nav-link nh-nav-link--{slug}" href="{esc(self.game_href(lang, slug))}">'
             f'<span class="nh-nav-ic" aria-hidden="true">{svgs[slug]}</span>'
-            f'<span class="nh-nav-t">{esc(self.P.get(key, lang))}</span></a>'
+            f'<span class="nh-nav-t">{esc(self.P.get(key, lang))}</span>'
+            f'{badge if slug == "codes" else ""}</a>'
             for slug, key in (("codes", "hub.nav.codes"),
                               ("calendar", "hub.nav.calendar"),
                               ("my", "hub.nav.my")))
@@ -3909,7 +3916,8 @@ class Site:
 
     # ---------------- 페이지: 출시 전 게임 ---------------- #
     def upcoming_body(self, game: Game, lang: str) -> str:
-        """086-C: 출시 전 허브 — 죽은 '준비 중' 탭·상태 알약·중복 알약을 걷어내고
+        """086-C/191-B: 출시 전 허브 — 죽은 '준비 중' 탭·상태 알약·중복 알약과
+        '출시 후 열릴 도구'·'아직 모르는 것(미확인)' 빈 방 섹션을 걷어내고
         GTA 6·ananta와 같은 '제목 → 부제 → 설명 → 4칸 스펙 → 주석' 히어로로 정리합니다."""
         meta = game.meta
         home = game.home or {}
@@ -3983,21 +3991,6 @@ class Site:
             for entry in meta.get("timeline", [])
         )
 
-        planned = "".join(
-            f"""
-      <article class="card tool-card is-planned">
-        <div class="tool-tag">{esc(self.t("game.tools.planned", lang, game))} · {esc(self.t(NAV_KEY[module], lang, game))}</div>
-        <h3>{esc(self.t(f"{TOOL_KEY[module]}.title", lang, game))}</h3>
-        <p>{esc(self.t(f"{TOOL_KEY[module]}.desc", lang, game))}</p>
-      </article>"""
-            for module in MODULES
-        )
-
-        questions = "".join(
-            f'<li><span class="badge">{esc(self.t("status.unconfirmed", lang, game))}</span>{esc(tr(q.get("label"), lang))}</li>'
-            for q in meta.get("open_questions", [])
-        )
-
         official_links = "".join(
             f'<li><a class="src-link" href="{esc(link["url"])}" rel="noopener nofollow" target="_blank">'
             f'{esc(link["label"])}</a><span class="small muted">{esc(link.get("verified_at", ""))}</span></li>'
@@ -4067,27 +4060,7 @@ class Site:
   </div>
 </section>
 
-<section class="section">
-  <div class="wrap">
-    <div class="section-head">
-      <h2>{esc(self.t("upcoming.modules.title", lang, game))}</h2>
-      <p>{esc(self.t("upcoming.modules.sub", lang, game))}</p>
-    </div>
-    <div class="grid grid-3">{planned}
-    </div>
-  </div>
-</section>
 
-<section class="section">
-  <div class="wrap">
-    <div class="section-head">
-      <h2>{esc(self.t("upcoming.questions.title", lang, game))}</h2>
-      <p>{esc(self.t("upcoming.questions.sub", lang, game))}</p>
-    </div>
-    <ul class="question-list">{questions}
-    </ul>
-  </div>
-</section>
 
 <section class="section">
   <div class="wrap">
@@ -5311,7 +5284,8 @@ class Site:
             idx = cut.rfind(sep)
             if idx >= limit * 0.5:
                 return cut[:idx + len(sep)].strip()
-        return cut.rsplit(" ", 1)[0].rstrip(",·—-") + "…"
+        # 197-B: 말줄임(…)을 붙이지 않습니다(og:description 포함).
+        return cut.rsplit(" ", 1)[0].rstrip(",·—-")
 
     def page_description(self, game: Game | None, page: str, lang: str) -> str:
         if game is None:
@@ -7470,9 +7444,6 @@ body[data-game="__SLUG__"][data-page="home"] .know-list{gap:8px}
 body[data-game="__SLUG__"][data-page="home"] .know-item{padding:12px 14px;border-radius:11px;background:var(--panel,var(--surface));border:1px solid var(--line,var(--border));gap:10px}
 body[data-game="__SLUG__"][data-page="home"] .know-item>.badge{min-width:0;margin-top:2px}
 body[data-game="__SLUG__"][data-page="home"] .know-label{margin:0;font-size:13.5px;line-height:1.55;word-break:keep-all;overflow-wrap:break-word}
-body[data-game="__SLUG__"][data-page="home"] .question-list li{background:var(--panel,var(--surface));border:1px solid var(--line,var(--border));border-radius:10px;padding:10px 12px;font-size:13px;color:var(--text-2,var(--muted))}
-body[data-game="__SLUG__"][data-page="home"] .tool-card.is-planned{opacity:1;border-style:solid;background:var(--panel,var(--surface))}
-body[data-game="__SLUG__"][data-page="home"] .tool-card .tool-tag{font-size:11.5px;font-weight:700;letter-spacing:.02em;color:var(--text-3,var(--muted-2))}
 body[data-game="__SLUG__"][data-page="home"] .official-links li{flex-wrap:wrap}
 @media (max-width:760px){
 body[data-game="__SLUG__"][data-page="home"] .up-specs{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}

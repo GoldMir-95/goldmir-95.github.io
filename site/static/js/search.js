@@ -900,7 +900,8 @@
           }).join("") +
           "</div>";
       }
-      if (popular.length) {
+      /* 197-B: 0건(large)일 땐 인기 TOP5를 빈 결과 박스 안에 두므로 여기선 생략(중복 방지) */
+      if (popular.length && !large) {
         html += '<div class="quick-chips-head"><span>' + escapeHtml(labelPopular) + "</span></div>" +
           '<div class="quick-chips-row">' +
           popular.map(function (term, i) {
@@ -1068,6 +1069,16 @@
                 return '<button type="button" class="quick-chip quick-chip--lg" data-search-chip="' +
                   escapeHtml(e.title) + '">' + escapeHtml(e.title) + "</button>";
               }).join(" ") + "</span>";
+          }
+          /* 197-B: 0건일 때 인기 검색어 TOP5 칩(data-popular 5개, 순위 표시).
+             클릭은 기존 data-search-chip 핸들러가 받아 재검색합니다. */
+          if (popular.length) {
+            html += '<div class="quick-empty-tools quick-empty-top5" data-component="SearchEmptyTop5">' +
+              '<span class="quick-empty-tools-label">' + escapeHtml(labelPopular) + " TOP5</span>" +
+              popular.slice(0, 5).map(function (term, i) {
+                return chipHtml(term, ' data-search-chip="' + escapeHtml(term) +
+                  '" data-empty-top5="' + (i + 1) + '"', i + 1);
+              }).join(" ") + "</div>";
           }
           /* 104-A: 0건일 때 인기 도구 3개와 제보·문의 링크를 보여 줍니다.
              110-A: data-empty-ctas 가 있으면 운영팩 고정 CTA 3종(리딤 코드 센터 · 실버 팰리스 DB ·

@@ -450,5 +450,23 @@
       "best_augment_score": 92,
       "score": 192
     }
-  ]
+  ],
+  "trust_audit_189a": {
+    "audited_at": "2026-12-28",
+    "scope": "data/lol/daily-honey-champs.json 상태 메타데이터 점검(오늘의 꿀챔 5 + 예비 5 + 순위 24)",
+    "status": "normalized-draft",
+    "verified_at": null,
+    "source_url": "site/extra/lol/index.html#lol-data",
+    "counts": {
+      "today": {
+        "verified": 5
+      },
+      "alternates": {
+        "verified": 5
+      },
+      "ranking": 24,
+      "ranking_without_status": 24
+    },
+    "note": "오늘·예비 10명만 status=verified. ranking 24명은 NEXA 추천 점수 정렬이며 실경기 승률·표본이 아님(verified_at 메타 없음)."
+  }
 }

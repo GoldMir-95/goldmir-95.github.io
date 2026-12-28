@@ -2317,6 +2317,10 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
     if (btn) {
       copyText(btn.getAttribute("data-copy"));
       flashCopied(btn);
+      /* 194-B: 복사하면 사용 기록(nexa:codes:used)에 영속 저장 — 홈 미복사 카운트와 같은 기준 */
+      var cardEl = btn.closest ? btn.closest(".co[data-id]") : null;
+      var copyId = cardEl ? cardEl.getAttribute("data-id") : null;
+      if (copyId && !state.used[copyId]) setUsedState(copyId, true);
     }
   });
 

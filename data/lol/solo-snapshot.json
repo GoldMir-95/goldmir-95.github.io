@@ -8018,5 +8018,22 @@
    "icon": "perk-images/Styles/Sorcery/DeathfireTouch/DEATHFIRE_TOUCH_KEYSTONE.png"
   }
  ],
- "note": "승률·픽률·밴률은 공개 소스에 없어 포함하지 않음. 실측 집계 확보분만 페이지에 표시."
+ "note": "승률·픽률·밴률은 공개 소스에 없어 포함하지 않음. 실측 집계 확보분만 페이지에 표시.",
+ "trust_audit_189a": {
+  "audited_at": "2026-12-28",
+  "scope": "data/lol/solo-snapshot.json 출처·미포함 항목 점검",
+  "status": "official-public-data",
+  "verified_at": "2026-12-26",
+  "source_url": "https://ddragon.leagueoflegends.com/api/versions.json",
+  "note": "Riot Data Dragon 16.24.1 공개 데이터 + 공개 포지션 플레이 비율. 승률·픽률·밴률은 공개 소스에 없어 포함하지 않음(0건).",
+  "counts": {
+   "champions": 173,
+   "keystones": 17
+  },
+  "excluded_fields": [
+   "win_rate",
+   "pick_rate",
+   "ban_rate"
+  ]
+ }
 }

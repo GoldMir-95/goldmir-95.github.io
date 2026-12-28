@@ -91,8 +91,7 @@ class SilverFreshnessTest(unittest.TestCase):
         updated = apps["apps"]["silver-palace"]["updated"]
         hub = (ROOT / "site/extra/silver-palace/index.html").read_text(encoding="utf-8")
         # 허브의 기준일 표기 2곳이 apps.json updated 와 같은 날짜여야 합니다.
-        # (자료 확인분 2026-12-15, 14일 경계 2026-12-29 — 날짜를 속여
-        #  올리지 않고, 재확인 전까지 표시 날짜가 실제 확인일을 가리킵니다.)
+        # (191-B: 기준일 2026-12-28 로 동기화 — 허브 2곳·apps.updated 일치.)
         self.assertIn(f"KR · {updated} 기준", hub)
         self.assertIn(f"공식 1.0 자료 확인 {updated}", hub)
         self.assertNotIn("최신 자료", hub)
