@@ -1,0 +1,226 @@
+{
+  "schema_version": "193c-vercel-cross-audit-1.0",
+  "base_source_sha": "870a7dadf58d3035704d613a2ed3777e74f6f070",
+  "vercel_direct_reachable": true,
+  "vercel_live": {
+    "base_url": "https://goldmir-95-github-io.vercel.app",
+    "sitemap": {
+      "http": 200,
+      "total_urls": 55,
+      "localhost_3000_count": 0,
+      "vercel_origin_count": 55,
+      "silver_missions_count": 52,
+      "sample_urls": [
+        "https://goldmir-95-github-io.vercel.app/",
+        "https://goldmir-95-github-io.vercel.app/tft",
+        "https://goldmir-95-github-io.vercel.app/lol",
+        "https://goldmir-95-github-io.vercel.app/silver-palace/missions/constabulary-safe",
+        "https://goldmir-95-github-io.vercel.app/silver-palace/missions/the-peak-airship"
+      ]
+    },
+    "robots": {
+      "http": 200,
+      "body": "User-Agent: *\nAllow: /\nDisallow: /api/\n\nHost: https://goldmir-95-github-io.vercel.app\nSitemap: https://goldmir-95-github-io.vercel.app/sitemap.xml"
+    },
+    "health": {
+      "http": 200,
+      "body": {
+        "ok": true,
+        "status": "degraded",
+        "mode": "production_ready",
+        "version": "149-a",
+        "time": "2026-12-28T09:17:25.555Z",
+        "env": {
+          "present": [
+            "GOOGLE_SERVICE_ACCOUNT_EMAIL",
+            "GOOGLE_PRIVATE_KEY",
+            "NEXA_MISSIONS_SHEET_ID",
+            "NEXT_PUBLIC_SUPABASE_URL",
+            "NEXT_PUBLIC_SUPABASE_ANON_KEY",
+            "SUPABASE_SERVICE_ROLE_KEY",
+            "NEXT_PUBLIC_SITE_URL"
+          ],
+          "missing": [
+            "GOOGLE_APPLICATION_CREDENTIALS",
+            "NEXA_MISSIONS_SHEET_TAB",
+            "NEXA_MISSIONS_SHEET_RANGE",
+            "NEXA_ANANTA_SHEET_ID",
+            "NEXA_ANANTA_SHEET_TAB",
+            "NEXA_ANANTA_SHEET_RANGE",
+            "NEXA_SHEET_CACHE_TTL_SECONDS",
+            "NEXA_SHEET_FETCH_TIMEOUT_MS",
+            "SUPABASE_JWT_SECRET",
+            "SUPABASE_AUTH_JWKS_URL",
+            "NEXA_OVERLAY_WEBHOOK_SECRET"
+          ]
+        },
+        "sheets": {
+          "missions": {
+            "configured": true,
+            "credentials_present": true,
+            "status": "credentials_present_live_unverified",
+            "missing": [],
+            "cache": {
+              "initialized": true,
+              "source": "cache",
+              "fetched_at": 1798449444.513,
+              "cache_age_s": 1.0420000553131104,
+              "rows_published": 52,
+              "upstream_calls": 1,
+              "last_event": "upstream_refresh_ok",
+              "last_error_code": null,
+              "stale_fallback_used": false
+            }
+          },
+          "ananta_missions": {
+            "configured": false,
+            "credentials_present": true,
+            "status": "not_connected_mock_contract_only",
+            "missing": [
+              "NEXA_ANANTA_SHEET_ID"
+            ],
+            "cache": {
+              "initialized": false,
+              "source": "uninitialized",
+              "fetched_at": null,
+              "cache_age_s": null,
+              "rows_published": 0,
+              "upstream_calls": 0,
+              "last_event": null,
+              "last_error_code": null,
+              "stale_fallback_used": false
+            }
+          }
+        },
+        "supabase": {
+          "configured": true,
+          "missing": []
+        },
+        "analytics": {
+          "storage_ready": true,
+          "search_events_table": "search_events",
+          "page_views_table": "page_views"
+        },
+        "site": {
+          "url_configured": true,
+          "origin": "https://goldmir-95-github-io.vercel.app"
+        }
+      }
+    },
+    "search_unified": {
+      "http": 200,
+      "body": {
+        "ok": true,
+        "schema_version": 1,
+        "query": "ㅅㄱㅌ",
+        "game": null,
+        "limit": 20,
+        "total": 0,
+        "count": 0,
+        "took_ms": 4.16,
+        "results": [],
+        "groups": [],
+        "sources": [
+          {
+            "key": "silver-palace-missions",
+            "status": "missing",
+            "count": 0
+          },
+          {
+            "key": "silver-palace-characters",
+            "status": "missing",
+            "count": 0
+          },
+          {
+            "key": "silver-palace-attributes",
+            "status": "missing",
+            "count": 0
+          },
+          {
+            "key": "lol-champions",
+            "status": "missing",
+            "count": 0
+          },
+          {
+            "key": "lol-duos",
+            "status": "missing",
+            "count": 0
+          },
+          {
+            "key": "tft-decks",
+            "status": "missing",
+            "count": 0
+          },
+          {
+            "key": "coupons",
+            "status": "missing",
+            "count": 0
+          },
+          {
+            "key": "tools",
+            "status": "missing",
+            "count": 0
+          }
+        ]
+      }
+    },
+    "pii_events_search": {
+      "email": {
+        "http": 202,
+        "body": {
+          "ok": true,
+          "query_norm": null,
+          "pii_blocked": true,
+          "results": 0,
+          "zero_result_query": null,
+          "stored": false,
+          "storage": "skipped"
+        }
+      },
+      "phone": {
+        "http": 202,
+        "body": {
+          "ok": true,
+          "query_norm": null,
+          "pii_blocked": true,
+          "results": 0,
+          "zero_result_query": null,
+          "stored": false,
+          "storage": "skipped"
+        }
+      },
+      "url": {
+        "http": 202,
+        "body": {
+          "ok": true,
+          "query_norm": null,
+          "pii_blocked": true,
+          "results": 0,
+          "zero_result_query": null,
+          "stored": false,
+          "storage": "skipped"
+        }
+      }
+    }
+  },
+  "static_contracts": {
+    "sitemap_file": "nextjs-app/src/app/sitemap.ts",
+    "robots_file": "nextjs-app/src/app/robots.ts",
+    "events_search_route": "nextjs-app/src/app/api/events/search/route.ts",
+    "events_search_pii_contract_http": 202,
+    "unified_search_lib": "nextjs-app/src/lib/unified-search.ts",
+    "unified_search_missing_root_cause": "Vercel root directory is nextjs-app/, so ../data/** JSON files are absent at serverless runtime; loadUnifiedDatasets returns empty arrays with sources[].status='missing'."
+  },
+  "pending_team_prs": {
+    "193-A": "not_opened_yet",
+    "193-B": "not_opened_yet",
+    "194-A": "not_opened_yet",
+    "194-B": "not_opened_yet"
+  },
+  "regression_gate_summary": {
+    "three_pr_merged_tmp_sha": "538323a",
+    "check_build_errors": 0,
+    "check_build_warnings": 0,
+    "playwright_9_pass": true
+  }
+}
