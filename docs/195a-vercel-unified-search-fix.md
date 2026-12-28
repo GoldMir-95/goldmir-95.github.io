@@ -71,7 +71,7 @@ outputFileTracingIncludes: {
 
 ## 3. Vercel 동작 근거와 배포 후 기대 효과
 
-- **빌드 환경의 `../data` 접근 근거**: 이 프로젝트는 이미 `nextjs-app/src/app/api/overlay/v1/[game]/route.ts` 가 저장소 루트의 `overlay-app/api/generated/*.json` 을 정적 import 하고 있고, Vercel Preview/Production 빌드가 성공해 왔다(PR #344·#345 Vercel ✅). 즉 Vercel 빌드 체크아웃에는 Root Directory 밖 저장소 루트가 존재하며 `prebuild` 의 `../data` → `.generated-search-data/` 복사가 동작한다.
+- **빌드 환경의 `../data` 접근 근거**: 이 프로젝트는 이미 `nextjs-app/src/app/api/overlay/v1/[game]/route.ts` 가 저장소 루트의 `overlay-app/api/generated/*.json` 을 정적 import 하고 있고, Vercel Preview/Production 빌드가 성공해 왔다(PR #344·#345 Vercel ✅). 즉 Vercel 빌드 체크아웃에는 Root Directory 밖 저장소 루트가 존재하며 `prebuild` 의 `../data` → `.generated-search-data/` 복사가 동작한다. **이 PR(#349)의 Vercel Preview 배포도 `Vercel` 상태 success(빌드 완료)** 로, Vercel 실제 빌드 환경에서 `prebuild` → `next build` 가 오류 없이 통과했음을 확인했다(Preview URL 은 Vercel SSO 보호로 302 → 응답 본문 직접 조회는 불가).
 - **런타임 번들 경로 근거(@vercel/next 43.0.1 소스 확인)**: 람다 파일 키와 핸들러는 `baseDir`=저장소 루트 기준으로 생성된다(핸들러 `nextjs-app/___next_launcher.cjs`). 그래서 함수 안에서 앱 루트는 `nextjs-app/` 아래에 있고, 추적된 `.generated-search-data/**` 도 함께 들어간다. 로더가 `cwd/.generated-search-data` 와 `cwd/nextjs-app/.generated-search-data` **둘 다** 확인하므로 cwd 가 어느 쪽이어도 찾는다.
 - **배포 후 기대 효과**: `8개 소스 전부 missing` 해소 — `/api/search/unified` 응답의 `sources` 는 다음 7개 `ok` + `lol-duos` `missing`(정직한 폴백)이 된다.
 
@@ -139,7 +139,7 @@ curl -s "https://goldmir-95-github-io.vercel.app/api/search/unified?q=%EC%8B%A4%
 
 ## 6. 한계 · 미검증
 
-- **실제 Vercel 프로덕션 재배포는 이 작업에서 하지 않았다**(Draft PR · 병합·운영 배포 금지). 따라서 "배포 후 8개 소스 missing 해소"는 로컬 `next start` 실측 + `.next` 트레이스 실측 + `@vercel/next` 43.0.1 번들 키 규칙 근거로 검증한 것이며, 실서버 재확인은 병합·배포 후 위 §3 curl 로 해야 한다.
+- **실제 Vercel 프로덕션 재배포는 이 작업에서 하지 않았다**(Draft PR · 병합·운영 배포 금지). 따라서 "배포 후 8개 소스 missing 해소"는 로컬 `next start` 실측 + `.next` 트레이스 실측 + `@vercel/next` 43.0.1 번들 키 규칙 근거로 검증한 것이며, 실서버 재확인은 병합·배포 후 위 §3 curl 로 해야 한다. PR #349 Vercel Preview 빌드는 success 였지만 Preview URL 이 Vercel SSO(302)로 보호돼 있어 Preview 함수 응답 본문을 직접 조회하지는 못했다.
 - `lol/duo-synergy.json` 은 기준 `source` 에 없어 `lol-duos` 는 계속 `missing` · 0건이 정직하다. 파일이 병합되면 다음 빌드의 prebuild 가 자동으로 복사·색인한다.
 - `data/**` 가 바뀌어도 Vercel 은 새 빌드(배포) 때만 복사본을 갱신한다(런타임이 저장소 JSON 을 직접 읽지 않음 · 의도된 번들 방식).
 - PR #346 의 시트 별칭 120개는 시트 반영분과 정적 JSON 반영분이 서로 다른 경로임을 §4 에 명시했다.
