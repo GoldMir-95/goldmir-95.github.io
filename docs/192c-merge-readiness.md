@@ -101,3 +101,28 @@ git push origin source
 python3 -m unittest discover -s tests/192c -v
 /opt/pipx/bin/pytest tests/192c/ -v
 ```
+
+---
+
+## 7. 3-PR 결합 게이트 (`870a7da + PR #338 + PR #341 + PR #342`, 임시 병합 `538323a`)
+
+- **3-PR 판정**: **⚠️ CONDITIONAL READY** (git 텍스트 충돌 **`0`건**, 모든 정적·빌드·Playwright·E2E 통과 — 아래 **2건 해소 후** 병합 권장)
+  - `PR #338 + PR #341` (2-PR): **✅ UNCONDITIONAL READY** (즉시 `source` 병합 가능)
+  - `PR #338 + PR #341 + PR #342` (3-PR):
+    1. **의미적 테스트 충돌 1건**: `tests/191b/test_191b_silver_basis_date.py:50`이 `all(s["checked_at"] == "2026-12-15" for s in meta["sources"])`를 단언하나, PR `#338`이 공식 출처(`roles`, `news`, `newsDetail?id=390`, `newsDetail?id=378`)를 `2026-12-28`로 정당 갱신함 → `pytest` **`40 passed, 1 failed, 8 subtests passed`** (`tests/191b/test_191b_upcoming_empty_rooms.py`는 모듈 import 시 `SystemExit: 0`을 던지는 독립 스크립트이므로 `--ignore` 후 단독 실행: **`120 passed, 0 failed`**).
+    2. **소유권 예외 승인 필요**: PR `#342`가 `scripts/build.py`, `scripts/audit_core_hub_links.py`, `scripts/patch_pipeline_check.py`, `data/**` 등 `191-B` 소유권 경계 외 14개 파일을 수정함.
+
+| 3-PR 검증 항목 | 결과 |
+|---|---|
+| `build.py --clean` / `check_build.py` | **콘텐츠 123 · HTML 162 · 오류 0 · 경고 0** |
+| `run_js_tests.py` / `verify_images.py` | **전체 통과 / 오류 0 · 경고 0** |
+| `pytest 189a/190a/190b/191b` (`--ignore=...empty_rooms.py`) | **`40 passed, 1 failed`** (`test_section_history_not_overwritten` 1건) |
+| `python3 tests/191b/test_191b_upcoming_empty_rooms.py` | **`120 passed, 0 failed`** |
+| `188b` / `189b` / `test_189b_arc_mobile_height.py` | **`6/6` / `9/9` / `0 failures`** |
+| `auto_refresh_stale_hubs.py --dry-run` / `audit_seo_schema_rich.py` | **`silver-palace` `fresh` (`2026-12-28`) / `pass 0/0`** |
+| 3-PR Playwright 9뷰포트 × 3회 | **9/9 PASS** (`max_cls <= 0.0374` · `max_lcp <= 476ms` · `ovf <= 0px` · 자사 `console.error 0` · `pageerror 0`) |
+| 3-PR `190-B` 압축 실측 | `/lol/@390 #champ-q` **`489px`** (`#lol-daily 44px`), `/ko/@390 .nh-card` **`420px`** |
+| 3-PR `191-B` 빈 방 제거 (`ko/en/zh-hant × dednet/palworld-mobile`) | **6/6 PASS** (금지어 0 · `.is-planned`/`.question-list` 0) |
+| 3-PR `191-B` 실버 기준일 표기 | **`2026-12-28` 표기 OK · `2026-12-16` 잔여 0** |
+| 3-PR `191-B` MY NEXA `/my/` 동기화 E2E (`360/390/1280px`) | **3/3 PASS** (내보내기→초기화→손상 JSON 안전 에러→유효 붙여넣기→미리보기→덮어쓰기→새로고침 유지, `pageerror 0`) |
+
