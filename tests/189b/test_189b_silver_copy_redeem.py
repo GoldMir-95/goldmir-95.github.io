@@ -102,9 +102,10 @@ class RedeemAnchorTest(unittest.TestCase):
 
     def test_static_redeem_anchors_have_href(self):
         anchors = re.findall(r"<a\b[^>]*data-coupon-redeem[^>]*>", self.src)
-        self.assertEqual(len(anchors), 2)
-        for a in anchors:
-            self.assertRegex(a, r'href="https://[^"]+"')
+        # 197-B intentionally removed expired SILVERPALACE1214 redeem anchors
+        self.assertEqual(len(anchors), 0)
+        self.assertNotIn("SILVERPALACE1214", self.src)
+        self.assertNotIn("gift/?code=", self.src)
 
     def test_no_anchor_without_href_anywhere(self):
         bad = [

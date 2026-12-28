@@ -374,12 +374,12 @@ ok("ㄹㅅㅇ total 8", r.total === 8 && r.count === 8, { total: r.total, count:
 ok("ㄹㅅㅇ top Lucian exact chosung", r.results[0].id === "lol:champion:Lucian" && r.results[0].match === "chosung_exact", r.results[0]);
 ok("ㄹㅅㅇ groups lol2 tft1 silver5", JSON.stringify(r.groups) === JSON.stringify([{ game: "lol", count: 2 }, { game: "tft", count: 1 }, { game: "silver-palace", count: 5 }]), r.groups);
 r = u.searchUnifiedIndex(loaded.index, "실버");
-ok("실버 total 9 all silver-palace", r.total === 9 && r.results.every((h) => h.game === "silver-palace"), { total: r.total, games: r.results.map((h) => h.game) });
+ok("실버 total 10 all silver-palace", r.total === 10 && r.results.every((h) => h.game === "silver-palace"), { total: r.total, games: r.results.map((h) => h.game) });
 ok("실버 top silvernia-movement prefix", r.results[0].id === "silver-palace:mission:silvernia-movement" && r.results[0].match === "prefix", r.results[0]);
 const r2 = u.searchUnifiedIndex(loaded.index, "실버");
 ok("deterministic order", JSON.stringify(r.results.map((h) => h.id)) === JSON.stringify(r2.results.map((h) => h.id)));
 ok("took_ms < 100", r.took_ms < 100, r.took_ms);
-ok("game filter silver-palace limit 3", (() => { const x = u.searchUnifiedIndex(loaded.index, "실버", { game: "silver-palace", limit: 3 }); return x.count === 3 && x.total === 9 && x.results.every((h) => h.game === "silver-palace"); })());
+ok("game filter silver-palace limit 3", (() => { const x = u.searchUnifiedIndex(loaded.index, "실버", { game: "silver-palace", limit: 3 }); return x.count === 3 && x.total === 10 && x.results.every((h) => h.game === "silver-palace"); })());
 ok("game filter lol Ashe", (() => { const x = u.searchUnifiedIndex(loaded.index, "Ashe", { game: "lol", limit: 2 }); return x.results[0].id === "lol:champion:Ashe"; })());
 const pii = u.searchUnifiedIndex(loaded.index, "test@example.com");
 ok("PII blocked", pii.blocked === "pii_not_allowed" && pii.count === 0 && pii.query === "", pii.blocked);

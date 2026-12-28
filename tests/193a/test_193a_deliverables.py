@@ -111,6 +111,18 @@ def test_alias_docs_exist_and_cover_all_52_rows():
         assert needle in doc, f"summary number missing: {needle}"
 
 
+def _base_alias_count(slug: str, base_aliases: list[str], new_aliases: list[str]) -> int:
+    # PR #351(196-A) 병합 후 missions.json 에 이미 120개 별칭이 반영된 경우 스냅샷의 반영 전 길이를 사용
+    if new_aliases == base_aliases:
+        snap_path = ROOT / "tests" / "196a" / "expected_193a_aliases.json"
+        if snap_path.is_file():
+            snap = json.loads(snap_path.read_text(encoding="utf-8"))
+            entry = snap.get("rows", {}).get(slug)
+            if entry and "base_alias_count" in entry:
+                return int(entry["base_alias_count"])
+    return len(base_aliases)
+
+
 def test_alias_tsv_header_and_roundtrip_matches_sheet_contract():
     header, tsv_rows = _tsv()
     assert header == list(vms.ALL_COLUMNS)
@@ -135,10 +147,11 @@ def test_alias_tsv_header_and_roundtrip_matches_sheet_contract():
         # aliases 는 기존 목록의 순서를 유지한 상위집합(중복 0)
         new_aliases = row["aliases"]
         base_aliases = base.get("aliases") or []
-        assert new_aliases[: len(base_aliases)] == base_aliases, f"{slug}: existing aliases changed"
+        base_n = _base_alias_count(slug, base_aliases, new_aliases)
+        assert new_aliases[:base_n] == base_aliases[:base_n], f"{slug}: existing aliases changed"
         assert len(set(new_aliases)) == len(new_aliases), f"{slug}: duplicate aliases"
         assert all(isinstance(a, str) and a.strip() for a in new_aliases)
-        added = new_aliases[len(base_aliases):]
+        added = new_aliases[base_n:]
         assert added, f"{slug}: TSV row without additions"
         added_total += len(added)
     assert added_total == 120
@@ -152,10 +165,12 @@ def test_every_added_alias_is_grounded_in_row_text_or_documented_variant():
     for rec in tsv_rows:
         slug = rec["slug"]
         base = orig[slug]
-        base_n = len(base.get("aliases") or [])
         row = vms.from_sheet_row(rec)
+        base_aliases = base.get("aliases") or []
+        base_n = _base_alias_count(slug, base_aliases, row["aliases"])
         added = row["aliases"][base_n:]
-        hay = _row_text(base)
+        pre_sync_base = dict(base, aliases=base_aliases[:base_n])
+        hay = _row_text(pre_sync_base)
         for alias in added:
             if _compact(alias) in hay:
                 continue  # A 등급: 행 원문 문자열
@@ -166,10 +181,12 @@ def test_every_added_alias_is_grounded_in_row_text_or_documented_variant():
         # 허용 목록에 있는 항목은 실제로 추가된 경우에만 존재해야 한다(유령 허용 0)
     all_added = set()
     for rec in tsv_rows:
-        base_n = len(orig[rec["slug"]].get("aliases") or [])
+        slug = rec["slug"]
+        base_aliases = orig[slug].get("aliases") or []
         row = vms.from_sheet_row(rec)
+        base_n = _base_alias_count(slug, base_aliases, row["aliases"])
         for alias in row["aliases"][base_n:]:
-            all_added.add((rec["slug"], alias))
+            all_added.add((slug, alias))
     for key in ALLOWED_NON_LITERAL:
         assert key in all_added, f"stale allowlist entry: {key}"
 

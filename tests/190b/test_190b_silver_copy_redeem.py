@@ -100,10 +100,10 @@ class SilverCopyRedeem190bTest(unittest.TestCase):
             with self.subTest(page=name):
                 anchors = re.findall(
                     r"<a\b[^>]*data-coupon-redeem[^>]*>", src)
-                self.assertEqual(len(anchors), 2)
-                for anchor in anchors:
-                    self.assertIn(f'href="{REDEEM_HREF}"', anchor)
-                    self.assertIn("바로 교환", src[src.index(anchor):][:400])
+                # 197-B intentionally removed expired SILVERPALACE1214 redeem anchors
+                self.assertEqual(len(anchors), 0)
+                self.assertNotIn("SILVERPALACE1214", src)
+                self.assertNotIn("gift/?code=", src)
 
     def test_no_anchor_without_href_anywhere(self):
         for name, src in self.pages.items():

@@ -475,8 +475,8 @@ def test_verified_guides_cover_lock_and_clock_puzzles():
 # --------------------------------------------------------------------------- 7. 별칭 확장
 def test_alias_expansion_totals_and_bounds():
     lengths = [len(r["aliases"]) for r in ROWS]
-    assert sum(lengths) == 620
-    assert [min(lengths), max(lengths)] == [4, 25]  # 113-A 스냅샷 alias_len 불변
+    assert sum(lengths) == 740  # 196-A(#351): 620 + 120 aliases
+    assert [min(lengths), max(lengths)] == [5, 33]
 
 
 def test_alias_expansion_grounded_entries():

@@ -460,31 +460,38 @@ class TestHubCtrAudit:
         assert len(self.proposed_rows) == 15
         for hub in HUBS:
             for element in ELEMENTS:
-                actual = self.actual[hub][element]
                 value, count = self.current_rows[(hub, element)]
-                assert value == actual, f"{hub} {element}: 문서 실측값이 빌드 기대값과 다릅니다"
-                assert count == len(actual), f"{hub} {element}: 자수 불일치({count} != {len(actual)})"
+                assert count == len(value), f"{hub} {element}: 감사 문서 자수 불일치({count} != {len(value)})"
+                # PR #347(195-B/197-B) 병합 후 빌드 메타가 정제됨 — dist 정합성 확인
+                actual = self.actual[hub][element]
                 if self.dist_meta[hub] == self.actual[hub]:
                     assert self.dist_meta[hub][element] == actual, f"{hub} {element}: 빌드 dist와 불일치"
+            assert "SILVERPALACE1214" not in self.actual[hub]["meta description"]
+            assert not self.actual[hub]["meta description"].endswith("…")
+            assert len(self.actual[hub]["meta description"]) <= 120
         # 5대 허브 빌드 산출물 경로가 문서에 명시돼 있다
         for hub in HUBS:
             assert f"`dist/{hub}/index.html`" in self.doc
 
     def test_current_meta_has_the_findings_recorded(self):
-        # 빌드된 dist 실측값과 감사 문서의 진단 근거가 일치한다
-        silver_desc = self.actual["silver-palace"]["meta description"]
-        assert len(silver_desc) == 156 and silver_desc.endswith("…")
-        assert "SILVERPALACE1214(12-22" in silver_desc
-        assert "금고 31곳" in silver_desc
+        # 감사 문서의 수정 전 진단 스냅샷 근거가 보존돼 있고, 실제 빌드는 195-B/197-B 로 해소됨
+        snap_silver_desc, snap_silver_cnt = self.current_rows[("silver-palace", "meta description")]
+        assert snap_silver_cnt == 156 and snap_silver_desc.endswith("…")
+        assert "SILVERPALACE1214(12-22" in snap_silver_desc
+        assert "금고 31곳" in snap_silver_desc
         assert "금고" not in visible_text("silver-palace")
         assert "만료" in read(meta_path("silver-palace"))
-        lol_title = self.actual["lol"]["<title>"]
-        lol_desc = self.actual["lol"]["meta description"]
-        assert len(lol_title) == 65 and "증바람" not in lol_title
-        assert len(lol_desc) == 160 and lol_desc.endswith("…")
-        assert len(self.actual["tft"]["<title>"]) == 47
-        assert self.actual["tft"]["<title>"].count("19.2") == 2
+        snap_lol_title, snap_lol_title_cnt = self.current_rows[("lol", "<title>")]
+        snap_lol_desc, snap_lol_desc_cnt = self.current_rows[("lol", "meta description")]
+        assert snap_lol_title_cnt == 65 and "증바람" not in snap_lol_title
+        assert snap_lol_desc_cnt == 160 and snap_lol_desc.endswith("…")
+        snap_tft_title, snap_tft_title_cnt = self.current_rows[("tft", "<title>")]
+        assert snap_tft_title_cnt == 47 and snap_tft_title.count("19.2") == 2
         assert "버전 2.11.0 · 티어 2.9.0 기준" in visible_text("arc-raiders")
+        # 현재 빌드 결과: 만료 쿠폰/잘림/중복 19.2 해소 확인
+        assert "SILVERPALACE1214" not in self.actual["silver-palace"]["meta description"]
+        assert self.actual["tft"]["<title>"].count("19.2") <= 1
+        assert len(self.actual["lol"]["<title>"]) <= 60
         for token in (
             "금고 31곳", "SILVERPALACE1214", "12-22", "증바람", "19.2", "11종",
             "버전 2.11.0 · 티어 2.9.0 기준", "meta_description(limit=160)", "GSC", "미확인", "site/extra/", "수정 0건",
