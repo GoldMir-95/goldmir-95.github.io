@@ -173,8 +173,8 @@ python3 scripts/patch_pipeline_check.py --as-of "2026-12-26 04:40" --strict # er
 <!-- 128A-PIPELINE -->
 ```json
 {
-  "as_of": "2026-12-26 04:40 KST",
-  "as_of_date": "2026-12-26",
+  "as_of": "2026-12-28 04:40 KST",
+  "as_of_date": "2026-12-28",
   "registry": "data/patch-pipeline.json",
   "schema": "data/schemas/arc-raiders-v2.schema.json",
   "games": {
@@ -184,12 +184,12 @@ python3 scripts/patch_pipeline_check.py --as-of "2026-12-26 04:40" --strict # er
       "hub_version": "26.24",
       "checked_at": "2026-12-26",
       "hub_checked_at": "2026-12-26",
-      "checked_age_days": 0,
+      "checked_age_days": 2,
       "stale_after_days": 14,
       "stale": false,
       "next_patch": "27.1",
       "next_patch_at": "2027-01-07",
-      "days_to_next_patch": 12,
+      "days_to_next_patch": 10,
       "overdue": false,
       "next_patch_unpublished": false,
       "source_url": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-24-notes/",
@@ -203,12 +203,12 @@ python3 scripts/patch_pipeline_check.py --as-of "2026-12-26 04:40" --strict # er
       "hub_version": "19.2",
       "checked_at": "2026-12-26",
       "hub_checked_at": "2026-12-26",
-      "checked_age_days": 0,
+      "checked_age_days": 2,
       "stale_after_days": 14,
       "stale": false,
       "next_patch": "19.3",
       "next_patch_at": "2027-01-07",
-      "days_to_next_patch": 12,
+      "days_to_next_patch": 10,
       "overdue": false,
       "next_patch_unpublished": false,
       "source_url": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/",
@@ -221,7 +221,7 @@ python3 scripts/patch_pipeline_check.py --as-of "2026-12-26 04:40" --strict # er
       "hub_version": "2.11.0",
       "checked_at": "2026-12-22",
       "hub_checked_at": "2026-12-22",
-      "checked_age_days": 4,
+      "checked_age_days": 6,
       "stale_after_days": 14,
       "stale": false,
       "next_patch": null,
@@ -237,9 +237,9 @@ python3 scripts/patch_pipeline_check.py --as-of "2026-12-26 04:40" --strict # er
       "label": "실버 팰리스",
       "version": "1.0",
       "hub_version": "1.0",
-      "checked_at": "2026-12-15",
-      "hub_checked_at": "2026-12-15",
-      "checked_age_days": 11,
+      "checked_at": "2026-12-28",
+      "hub_checked_at": "2026-12-28",
+      "checked_age_days": 0,
       "stale_after_days": 14,
       "stale": false,
       "next_patch": null,
@@ -248,8 +248,8 @@ python3 scripts/patch_pipeline_check.py --as-of "2026-12-26 04:40" --strict # er
       "overdue": false,
       "next_patch_unpublished": true,
       "source_url": "https://silverpalace.elementagames.com/ko-kr/news",
-      "apps_updated": null,
-      "apps_matches_hub_date": null
+      "apps_updated": "2026-12-28",
+      "apps_matches_hub_date": true
     }
   },
   "apps_dates": {
@@ -271,6 +271,11 @@ python3 scripts/patch_pipeline_check.py --as-of "2026-12-26 04:40" --strict # er
     "pokemon": {
       "apps_updated": "2026-12-15",
       "hub_basis_date": "2026-12-15",
+      "match": true
+    },
+    "silver-palace": {
+      "apps_updated": "2026-12-28",
+      "hub_basis_date": "2026-12-28",
       "match": true
     }
   },

@@ -4125,5 +4125,69 @@
       "Amumu"
     ],
     "all_champions_baseline_required": true
+  },
+  "trust_audit_189a": {
+    "audited_at": "2026-12-28",
+    "scope": "data/lol/synergy-counter-meta.json 상태 메타데이터 전수 점검(챔피언 24 · 슬롯 72 · 상대조합 대응 48)",
+    "status": "normalized-draft",
+    "verified_at": null,
+    "source_url": "site/extra/lol/index.html#lol-data",
+    "note": "슬롯·상대조합 대응은 NEXA 편집 분류(normalized-draft)이며 항목별 verified_at·source_url 메타데이터가 없어 status 로만 구분한다. 실경기 승률·표본 수치 없음.",
+    "counts": {
+      "champions": 24,
+      "slots": {
+        "verified": 30,
+        "unverified": 36,
+        "derived": 6
+      },
+      "vs_comp": {
+        "tank_heavy:verified": 19,
+        "poke:unverified": 12,
+        "poke:verified": 12,
+        "tank_heavy:unverified": 5
+      },
+      "opponent_comps_partial": [
+        "tank_heavy",
+        "poke"
+      ]
+    },
+    "items": [
+      {
+        "id": "slots",
+        "field": "champions[].slots.{ap,ad,tank}.status",
+        "values": {
+          "verified": 30,
+          "unverified": 36,
+          "derived": 6
+        },
+        "status": "mixed(verified|derived|unverified)",
+        "verified_at": null,
+        "source_url": "site/extra/lol/index.html#lol-data",
+        "note": "unverified = 해당 분류 빌드가 원본 데이터에 없음 — 확정 수치로 표시하지 않음."
+      },
+      {
+        "id": "vs_comp",
+        "field": "champions[].vs_comp.{tank_heavy,poke}.status",
+        "values": {
+          "tank_heavy:verified": 19,
+          "poke:unverified": 12,
+          "poke:verified": 12,
+          "tank_heavy:unverified": 5
+        },
+        "status": "mixed(verified|unverified)",
+        "verified_at": null,
+        "source_url": "site/extra/lol/index.html#lol-data",
+        "note": "unverified = 상대 조합에 대한 근거 없음."
+      },
+      {
+        "id": "opponent_comps",
+        "field": "opponent_comps.{tank_heavy,poke}.status",
+        "values": "partial",
+        "status": "partial",
+        "verified_at": null,
+        "source_url": "site/extra/lol/index.html#lol-data",
+        "note": "일부 챔피언만 근거 있음(partial) — 구성원 전체에 대한 일반화 금지."
+      }
+    ]
   }
 }

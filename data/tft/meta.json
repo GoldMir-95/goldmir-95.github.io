@@ -3541,6 +3541,98 @@
       },
       "synergy_icons": "21/21개 200 OK — Data Dragon tft-trait 아이콘 전수 실측",
       "link_audit_file": "data/tft/sources/link_audit_2026-12-26.json"
+    },
+    "trust_audit_189a": {
+      "audited_at": "2026-12-28",
+      "scope": "data/tft/meta.json 불확실·가정 항목 전수 점검(audit.unverified 8건과 구조화 메타데이터)",
+      "policy": "미확인 값은 verified_at=null 로 두고 status 로 구분한다. 확인되지 않은 값을 확정 수치로 승격하지 않는다.",
+      "items": [
+        {
+          "id": "augment_patch",
+          "field": "augment_patch",
+          "value": "19.1",
+          "status": "unverified",
+          "verified_at": null,
+          "source_url": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/",
+          "note": "19.2 증강 등급 판정 공개 출처 없음 — 19.1 등급 유지. 19.2 라고 표기하지 않음(130-B)."
+        },
+        {
+          "id": "star_source",
+          "field": "decks[].units[].star_source",
+          "value": "default-2star 68/88 · opgg-3star 17 · hub-3star 3",
+          "status": "assumption",
+          "verified_at": null,
+          "source_url": "https://op.gg/ko/tft/meta-trends/comps",
+          "note": "OP.GG 는 3성만 표시 — 3성 미표시 유닛은 최종 보드 관례상 2성으로 기록."
+        },
+        {
+          "id": "pos_estimated",
+          "field": "decks[].units[].pos_estimated",
+          "value": "79/88 추정(true)",
+          "status": "unverified",
+          "verified_at": null,
+          "source_url": "https://op.gg/ko/tft/meta-trends/comps",
+          "note": "기존 허브 배치 보존 — OP.GG 기준으로 전수 확인되지 않은 칸은 pos_estimated=true. 허브는 title 속성에 \"(배치 추정)\" 표시."
+        },
+        {
+          "id": "items",
+          "field": "decks[].units[].items",
+          "value": "허브 편집 목록 보존",
+          "status": "editorial",
+          "verified_at": null,
+          "source_url": "https://op.gg/ko/tft/meta-trends/comps",
+          "note": "OP.GG 표시에는 상징 엠블럼이 섞여 있어 덮어쓰지 않음."
+        },
+        {
+          "id": "traits_meta.count",
+          "field": "decks[].traits_meta[].count",
+          "value": "count=null 2건: qiyana/일류 비트, viego/안무가",
+          "status": "unverified",
+          "verified_at": null,
+          "source_url": "https://op.gg/ko/tft/meta-trends/comps",
+          "note": "매칭된 OP.GG 조합 표기에 없는 로컬 특성은 count=null, short_label 이름 폴백."
+        },
+        {
+          "id": "qiyana",
+          "field": "decks[qiyana].stats",
+          "value": "match confidence low",
+          "status": "provisional",
+          "verified_at": null,
+          "source_url": "https://op.gg/ko/tft/meta-trends/comps",
+          "note": "OP.GG 무법자 키아나 리롤과 로스터 4/8 일치(jaccard 0.364) — OP.GG 수치 잠정 적용. traits_meta provisional=true 5건."
+        }
+      ],
+      "counts": {
+        "decks": 11,
+        "units": 88,
+        "pos_estimated": 79,
+        "provisional_traits": 5,
+        "traits_count_null": 2,
+        "unverified_list": 8
+      },
+      "unmerged_buildup_pr305": {
+        "pr": 305,
+        "branch": "feat/166a-tft-buildup-i18n-ops-digest",
+        "state": "OPEN (미병합 — source 에 없음)",
+        "verified_buildup": 33,
+        "unverified_buildup": 11,
+        "verified_carousel": 2,
+        "unverified_carousel": 9,
+        "unverified_buildup_decks": [
+          "kayle:5",
+          "morde:5",
+          "morde:6",
+          "morde:7",
+          "malzahar:4",
+          "ahri:4",
+          "ahri:5",
+          "ahri:6",
+          "ahri:7",
+          "vayne:6",
+          "vayne:7"
+        ],
+        "note": "PR #305 병합 시 status=unverified 항목(빌드업 11 · 회전초밥 9)은 확정 수치처럼 표기하지 말 것. 2026-12-28 기준 source 미병합이라 화면 노출 없음."
+      }
     }
   },
   "diff": {

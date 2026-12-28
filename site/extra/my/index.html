@@ -183,6 +183,21 @@
   .my-wipe-confirm b { color: var(--text); }
   .my-wipe-confirm ul { margin: 3px 0 8px; padding-left: 16px; }
   .my-wipe-confirm li { margin: 1px 0; }
+  /* 191-B: MY NEXA 동기화·백업 UI */
+  .my-sync-status { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; margin: 0 0 8px; font-size: 12px; line-height: 1.55; color: var(--text-2); }
+  .my-sync-status b { color: var(--text); }
+  .my-sync-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--text-3); align-self: center; }
+  .my-sync-dot--on { background: #3ddc97; }
+  .my-sync-paste { width: 100%; box-sizing: border-box; min-height: 64px; margin-top: 8px; padding: 8px 9px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--panel-2); color: var(--text);
+    font-family: inherit; font-size: 12px; line-height: 1.5; resize: vertical; }
+  .my-sync-paste:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+  .my-sync-preview { margin-top: 10px; padding: 10px 11px; border: 1px solid var(--line-2); border-radius: 10px;
+    background: var(--panel-2); font-size: 12px; line-height: 1.65; color: var(--text-2); }
+  .my-sync-preview p { margin: 0 0 6px; }
+  .my-sync-preview b { color: var(--text); }
+  .my-sync-preview ul { margin: 3px 0 8px; padding-left: 16px; }
+  .my-sync-err { margin: 8px 0 0; font-size: 12px; line-height: 1.55; color: var(--amber); font-weight: 700; }
 
   /* ------------------------------------------------------------------ 목록 */
   .my-list { display: grid; gap: 3px; }
@@ -1468,9 +1483,36 @@
     </section>
 
     <section class="nx-card">
-      <div class="nx-ch"><h3>저장 위치</h3></div>
+      <div class="nx-ch"><h3>동기화 · 백업</h3></div>
       <div class="nx-cb">
-        <p class="my-one">이 브라우저에만 저장 · 동기화 없음.</p>
+        <p class="my-sync-status"><span class="my-sync-dot" id="sync-dot" aria-hidden="true"></span><span id="sync-status">이 브라우저에만 저장됩니다.</span></p>
+        <p class="my-one">다른 기기로 옮길 땐 백업 파일을 내보내 그 기기에서 가져오세요. 서버로 보내지 않습니다.</p>
+        <div class="my-party-foot">
+          <button type="button" class="my-btn" id="sync-export-btn" data-sync-export>백업 파일 내보내기</button>
+          <button type="button" class="my-btn my-btn--quiet" id="sync-copy-btn" data-sync-copy>백업 복사</button>
+          <label class="my-btn my-btn--quiet" for="sync-file">파일 가져오기<input type="file" id="sync-file" accept=".json,application/json" hidden></label>
+        </div>
+        <label class="visually-hidden" for="sync-paste">백업 내용 붙여넣기</label>
+        <textarea class="my-sync-paste" id="sync-paste" placeholder="복사한 백업 내용을 여기에 붙여넣고 ‘붙여넣은 내용 확인’을 누르세요" spellcheck="false"></textarea>
+        <div class="my-party-foot">
+          <button type="button" class="my-btn my-btn--quiet" id="sync-paste-btn" data-sync-paste-check>붙여넣은 내용 확인</button>
+        </div>
+        <p class="my-sync-err" id="sync-err" role="alert" hidden></p>
+        <div class="my-sync-preview" id="sync-preview" role="alertdialog" aria-modal="false" aria-labelledby="sync-preview-title" hidden>
+          <p><b id="sync-preview-title">백업을 가져올까요?</b></p>
+          <p id="sync-preview-meta"></p>
+          <ul id="sync-preview-list"></ul>
+          <p><b>합치기</b>는 지금 기록과 백업을 모두 남기고, <b>덮어쓰기</b>는 백업에 있는 항목을 백업 값으로 바꿉니다. 백업에 없는 항목은 그대로 둡니다.</p>
+          <div class="my-party-foot">
+            <button type="button" class="my-btn" id="sync-merge-btn" data-sync-merge>합치기</button>
+            <button type="button" class="my-btn my-btn--quiet" id="sync-replace-btn" data-sync-replace>덮어쓰기</button>
+            <button type="button" class="my-btn my-btn--quiet" id="sync-cancel-btn" data-sync-cancel>취소</button>
+          </div>
+        </div>
+        <details class="my-more my-more--box">
+          <summary>백업에 담기는 · 안 담기는 항목</summary>
+          <p class="my-meta" style="margin-top:10px; white-space:normal">담기는 항목: 즐겨찾기·최근 방문·오늘의 숙제 기록·코드 사용/만료 제보 기록·실버 팰리스 보유 캐릭터와 저장 파티·캘린더 게임 선택·파티 메모·보기 설정. 안 담기는 항목: 테마·검색 기록·개별 게임 허브의 그 밖의 저장값. 같은 브라우저의 다른 탭과는 자동으로 실시간 동기화됩니다.</p>
+        </details>
         <p class="nx-check-head">내 기록 지우기</p>
         <div class="my-party-foot">
           <button type="button" class="my-btn my-btn--quiet" id="wipe-tasks-btn" data-wipe-tasks>숙제 기록만 지우기</button>
@@ -6070,6 +6112,207 @@
     showToast(ok ? "MY NEXA 기록을 지웠습니다." : "일부 기록을 지우지 못했습니다. 브라우저 저장소를 확인해 주세요.");
   }
 
+  /* ============================================================ 191-B 동기화·백업
+     기기 간 이동은 백업 파일/복사본으로만 합니다(서버 전송 없음).
+     허용 목록(SYNC_BACKUP_KEYS)에 있는 키만 내보내고, 가져올 때도 그 키만 받습니다. */
+  var SYNC_META_KEY = "nexa:my:sync:meta:v1";
+  var SYNC_BACKUP_KEYS = [
+    LS.favs, LS.visited, LS.tasks, LS.codesUsed, LS.codesReported,
+    LS.roster, LS.party, "nexa:sp:squad2:v1", LS.calGames,
+    LS.partyNote, LS.scope, LS.tasksLeft
+  ];
+  var SYNC_KEY_LABELS = {};
+  SYNC_KEY_LABELS[LS.favs] = "즐겨찾기";
+  SYNC_KEY_LABELS[LS.visited] = "최근 방문";
+  SYNC_KEY_LABELS[LS.tasks] = "오늘의 숙제 기록";
+  SYNC_KEY_LABELS[LS.codesUsed] = "코드 사용 기록";
+  SYNC_KEY_LABELS[LS.codesReported] = "코드 만료 제보 기록";
+  SYNC_KEY_LABELS[LS.roster] = "실버 팰리스 보유 캐릭터";
+  SYNC_KEY_LABELS[LS.party] = "실버 팰리스 저장 파티";
+  SYNC_KEY_LABELS["nexa:sp:squad2:v1"] = "실버 팰리스 2파티";
+  SYNC_KEY_LABELS[LS.calGames] = "캘린더 게임 선택";
+  SYNC_KEY_LABELS[LS.partyNote] = "파티 메모";
+  SYNC_KEY_LABELS[LS.scope] = "보기 범위 설정";
+  SYNC_KEY_LABELS[LS.tasksLeft] = "남은 숙제만 보기 설정";
+  var SYNC_MAX_BYTES = 512 * 1024;
+  var syncPending = null; /* 미리보기 중인 {keys, exportedAt} */
+
+  function syncMeta() {
+    var v = readJSON(SYNC_META_KEY, null);
+    return (v && typeof v === "object" && !Array.isArray(v)) ? v : {};
+  }
+  function syncStamp(field) {
+    var meta = syncMeta();
+    meta[field] = new Date().toISOString();
+    writeJSON(SYNC_META_KEY, meta);
+    renderSyncStatus();
+  }
+  function syncWhen(iso) {
+    if (!iso) return "";
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return "";
+    var p = kstParts(d);
+    return p.y + "-" + p.m + "-" + p.d + " " + p.h + ":" + p.mi + " KST";
+  }
+  function renderSyncStatus() {
+    var el = $("sync-status"), dot = $("sync-dot");
+    if (!el) return;
+    var live = !!(window.NexaSync && window.NexaSync.supported);
+    if (dot) dot.className = "my-sync-dot" + (live ? " my-sync-dot--on" : "");
+    var meta = syncMeta();
+    var bits = [live ? "<b>탭 간 실시간 동기화 켜짐</b>" : "<b>이 브라우저에만 저장</b>"];
+    if (meta.exportedAt) bits.push("마지막 내보내기 " + esc(syncWhen(meta.exportedAt)));
+    if (meta.importedAt) bits.push("마지막 가져오기 " + esc(syncWhen(meta.importedAt)));
+    if (!meta.exportedAt && !meta.importedAt) bits.push("아직 백업한 적 없음");
+    el.innerHTML = bits.join(" · ");
+  }
+  function syncExportPayload() {
+    var keys = {};
+    for (var i = 0; i < SYNC_BACKUP_KEYS.length; i++) {
+      var raw = readRaw(SYNC_BACKUP_KEYS[i]);
+      if (raw !== null && raw !== undefined) keys[SYNC_BACKUP_KEYS[i]] = raw;
+    }
+    return { app: "nexa-my-backup", version: 1, exportedAt: new Date().toISOString(), keys: keys };
+  }
+  function syncError(message) {
+    var el = $("sync-err");
+    if (el) { el.textContent = message; el.hidden = !message; }
+    if (message) showToast(message);
+  }
+  function syncExportFile() {
+    var payload = syncExportPayload();
+    if (!Object.keys(payload.keys).length) { syncError("내보낼 기록이 아직 없습니다."); return; }
+    var text = JSON.stringify(payload, null, 2);
+    try {
+      var blob = new Blob([text], { type: "application/json" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      var p = kstParts(new Date());
+      a.href = url;
+      a.download = "nexa-my-backup-" + p.y + p.m + p.d + "-" + p.h + p.mi + ".json";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    } catch (e) { syncError("파일을 만들지 못했습니다. ‘백업 복사’를 이용해 주세요."); return; }
+    syncError("");
+    syncStamp("exportedAt");
+    showToast("백업 파일을 내보냈습니다.");
+  }
+  function syncCopy() {
+    var payload = syncExportPayload();
+    if (!Object.keys(payload.keys).length) { syncError("복사할 기록이 아직 없습니다."); return; }
+    var text = JSON.stringify(payload);
+    var done = function () { syncError(""); syncStamp("exportedAt"); showToast("백업 내용을 복사했습니다. 다른 기기 MY NEXA에 붙여넣으세요."); };
+    var fail = function () { syncError("복사하지 못했습니다. ‘백업 파일 내보내기’를 이용해 주세요."); };
+    try {
+      if (navigator && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function () { legacyCopy(text, done, fail); });
+        return;
+      }
+    } catch (e) {}
+    legacyCopy(text, done, fail);
+  }
+  /* 가져오기 검증: 형식·크기·허용 키·문자열 값만 통과시킵니다. */
+  function syncParsePayload(text) {
+    if (!text || typeof text !== "string") return { error: "백업 내용이 비어 있습니다." };
+    if (text.length > SYNC_MAX_BYTES) return { error: "백업이 너무 큽니다(512KB 초과). MY NEXA 백업 파일인지 확인해 주세요." };
+    var data;
+    try { data = JSON.parse(text); } catch (e) { return { error: "백업 내용을 읽지 못했습니다. 복사한 내용이 잘리지 않았는지 확인해 주세요." }; }
+    if (!data || typeof data !== "object" || Array.isArray(data) || data.app !== "nexa-my-backup" || !data.keys || typeof data.keys !== "object" || Array.isArray(data.keys)) {
+      return { error: "MY NEXA 백업 형식이 아닙니다." };
+    }
+    var keys = {}, ignored = 0;
+    for (var k in data.keys) {
+      if (!Object.prototype.hasOwnProperty.call(data.keys, k)) continue;
+      if (SYNC_BACKUP_KEYS.indexOf(k) === -1 || typeof data.keys[k] !== "string") { ignored++; continue; }
+      keys[k] = data.keys[k];
+    }
+    if (!Object.keys(keys).length) return { error: "가져올 수 있는 항목이 백업에 없습니다." };
+    return { keys: keys, exportedAt: typeof data.exportedAt === "string" ? data.exportedAt : "", ignored: ignored };
+  }
+  function syncPreview(parsed) {
+    syncPending = parsed;
+    syncError("");
+    var box = $("sync-preview"), list = $("sync-preview-list"), meta = $("sync-preview-meta");
+    if (!box || !list) return;
+    var when = syncWhen(parsed.exportedAt);
+    if (meta) meta.textContent = (when ? when + "에 내보낸 백업" : "내보낸 시각을 알 수 없는 백업") +
+      (parsed.ignored ? " · 가져올 수 없는 항목 " + parsed.ignored + "개는 제외" : "");
+    var html = "";
+    for (var i = 0; i < SYNC_BACKUP_KEYS.length; i++) {
+      var k = SYNC_BACKUP_KEYS[i];
+      if (!Object.prototype.hasOwnProperty.call(parsed.keys, k)) continue;
+      var cur = readRaw(k);
+      html += "<li>" + esc(SYNC_KEY_LABELS[k] || k) + (cur === parsed.keys[k] ? " — 지금과 같음" : (cur === null ? " — 새로 들어옴" : " — 지금 기록과 다름")) + "</li>";
+    }
+    list.innerHTML = html;
+    box.hidden = false;
+    var merge = $("sync-merge-btn");
+    if (merge && merge.focus) { try { merge.focus(); } catch (e) {} }
+  }
+  function syncClosePreview(restoreFocus) {
+    syncPending = null;
+    var box = $("sync-preview");
+    if (box) box.hidden = true;
+    if (restoreFocus) {
+      var btn = $("sync-paste-btn");
+      if (btn && btn.focus) { try { btn.focus(); } catch (e) {} }
+    }
+  }
+  /* 합치기: 배열은 합집합, 객체는 키별 재귀 합집합(잎 값은 백업 우선), 그 외는 백업 값. */
+  function syncMergeValues(curRaw, incRaw) {
+    if (curRaw === null || curRaw === undefined || curRaw === "") return incRaw;
+    var cur, inc;
+    try { cur = JSON.parse(curRaw); } catch (e) { return incRaw; }
+    try { inc = JSON.parse(incRaw); } catch (e) { return incRaw; }
+    function merge(a, b) {
+      if (Array.isArray(a) && Array.isArray(b)) {
+        var seen = {}, out = [];
+        b.concat(a).forEach(function (item) {
+          var sig = JSON.stringify(item);
+          if (!seen[sig]) { seen[sig] = true; out.push(item); }
+        });
+        return out;
+      }
+      if (a && b && typeof a === "object" && typeof b === "object" && !Array.isArray(a) && !Array.isArray(b)) {
+        var out = {};
+        for (var k in a) if (Object.prototype.hasOwnProperty.call(a, k)) out[k] = a[k];
+        for (var k2 in b) if (Object.prototype.hasOwnProperty.call(b, k2)) {
+          out[k2] = Object.prototype.hasOwnProperty.call(out, k2) ? merge(out[k2], b[k2]) : b[k2];
+        }
+        return out;
+      }
+      return b;
+    }
+    return JSON.stringify(merge(cur, inc));
+  }
+  function syncApply(mode) {
+    if (!syncPending) return;
+    var keys = syncPending.keys, ok = true, applied = 0;
+    for (var k in keys) {
+      if (!Object.prototype.hasOwnProperty.call(keys, k)) continue;
+      var value = mode === "merge" ? syncMergeValues(readRaw(k), keys[k]) : keys[k];
+      try {
+        window.localStorage.setItem(k, value);
+        if (window.localStorage.getItem(k) !== value) ok = false; else applied++;
+      } catch (e) { ok = false; }
+      if (window.NexaSync) window.NexaSync.emit(k);
+    }
+    syncClosePreview(false);
+    var paste = $("sync-paste");
+    if (paste) paste.value = "";
+    syncStamp("importedAt");
+    refreshFromStorage();
+    showToast(ok ? "백업 " + applied + "개 항목을 " + (mode === "merge" ? "합쳤습니다." : "덮어썼습니다.")
+                 : "일부 항목을 저장하지 못했습니다. 브라우저 저장소를 확인해 주세요.");
+  }
+  function syncCheckText(text) {
+    var parsed = syncParsePayload(text);
+    if (parsed.error) { syncClosePreview(false); syncError(parsed.error); return; }
+    syncPreview(parsed);
+  }
+
   /* ================================================================ 이벤트 */
   function closestButton(node) {
     var el = node;
@@ -6125,6 +6368,17 @@
     if (node.hasAttribute("data-wipe-all")) { event.preventDefault(); openWipeConfirm(); return; }
     if (node.hasAttribute("data-wipe-cancel")) { event.preventDefault(); closeWipeConfirm(true); return; }
     if (node.hasAttribute("data-wipe-confirm")) { event.preventDefault(); wipeAll(); return; }
+    if (node.hasAttribute("data-sync-export")) { event.preventDefault(); syncExportFile(); return; }
+    if (node.hasAttribute("data-sync-copy")) { event.preventDefault(); syncCopy(); return; }
+    if (node.hasAttribute("data-sync-paste-check")) {
+      event.preventDefault();
+      var pasteEl = $("sync-paste");
+      syncCheckText(pasteEl ? pasteEl.value.trim() : "");
+      return;
+    }
+    if (node.hasAttribute("data-sync-merge")) { event.preventDefault(); syncApply("merge"); return; }
+    if (node.hasAttribute("data-sync-replace")) { event.preventDefault(); syncApply("replace"); return; }
+    if (node.hasAttribute("data-sync-cancel")) { event.preventDefault(); syncClosePreview(true); return; }
     attr = node.getAttribute("data-copy");
     if (attr) { event.preventDefault(); copyText(attr); return; }
     attr = node.getAttribute("data-code-filter");
@@ -6147,6 +6401,17 @@
     var kind = target.getAttribute ? target.getAttribute("data-task-kind") : null;
     var key = target.getAttribute ? target.getAttribute("data-task-key") : null;
     if (kind && key) { toggleTask(kind, key, !!target.checked); return; }
+    if (target.id === "sync-file") {
+      var file = target.files && target.files[0];
+      target.value = "";
+      if (!file) return;
+      if (file.size > SYNC_MAX_BYTES) { syncError("백업 파일이 너무 큽니다(512KB 초과). MY NEXA 백업 파일인지 확인해 주세요."); return; }
+      var reader = new FileReader();
+      reader.onload = function () { syncCheckText(String(reader.result || "")); };
+      reader.onerror = function () { syncError("파일을 읽지 못했습니다."); };
+      reader.readAsText(file);
+      return;
+    }
     var slot = target.getAttribute ? target.getAttribute("data-party-slot") : null;
     if (slot !== null && slot !== undefined && slot !== "") { onPartySlotChange(); return; }
   });
@@ -6166,7 +6431,9 @@
   document.addEventListener("keydown", function (event) {
     if (!event || event.key !== "Escape") return;
     var box = $("wipe-confirm");
-    if (box && !box.hidden) { event.preventDefault(); closeWipeConfirm(true); }
+    if (box && !box.hidden) { event.preventDefault(); closeWipeConfirm(true); return; }
+    var sbox = $("sync-preview");
+    if (sbox && !sbox.hidden) { event.preventDefault(); syncClosePreview(true); }
   });
 
   /* 다른 탭·다른 페이지에서 바뀐 같은 기록을 바로 반영합니다. */
@@ -6249,7 +6516,11 @@
     overviewEvents: overviewEvents,
     overviewTaskGames: overviewTaskGames,
     tasksLeftOnly: function () { return state.tasksLeftOnly; },
-    setTasksLeftOnly: window.setTasksLeftOnly
+    setTasksLeftOnly: window.setTasksLeftOnly,
+    syncKeys: SYNC_BACKUP_KEYS.slice(),
+    syncExportPayload: syncExportPayload,
+    syncParsePayload: syncParsePayload,
+    syncMergeValues: syncMergeValues
   };
 
   window.setTab = function (name, skipHash) {
@@ -6327,6 +6598,7 @@
   var wipeConfirmInit = $("wipe-confirm");
   if (wipeConfirmInit) wipeConfirmInit.hidden = true;
 
+  renderSyncStatus();
   loadAll();
   loadMyScope();
   wireLaunch();

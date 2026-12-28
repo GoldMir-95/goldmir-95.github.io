@@ -655,12 +655,12 @@ def _normalize_silver_palace(root: Path, apps: dict) -> dict:
     }
     # 허브 상위 updated_at 은 없고, 확장 자료(puzzle-guides)의 updated_at 2026-12-26 은
     # 대표 갱신일이 아니므로 표준 레코드의 updated_at 은 생략한다(문서 §3·§4 D-6).
-    # 140-A: 섹션별 확인일을 notes 로 남긴다(허브 문구·apps.updated 2026-12-16 은 게이트 보스 4행 재확인일).
+    # 140-A: 섹션별 확인일을 notes 로 남긴다(191-B: 허브 문구·apps.updated·meta.checked_at 은 2026-12-28 동기화, 섹션별 확인일은 이력 유지).
     section_dates = meta.get("sections_checked_at") or {}
     if section_dates:
         record["notes"] = (
-            "대표 확인일 {base}(meta.checked_at) · 섹션별 확인일: {parts} — 허브 문구·apps.updated 2026-12-16 은 "
-            "게이트 보스 4행 재확인일(meta.sections_checked_at.missions_gate_bosses)"
+            "대표 확인일 {base}(meta.checked_at) · 섹션별 확인일: {parts} — 허브 문구·apps.updated·meta.checked_at "
+            "2026-12-28 동기화(191-B), 섹션별 확인일은 각 섹션 재확인 이력"
         ).format(
             base=meta.get("checked_at"),
             parts=", ".join(f"{k}={v}" for k, v in section_dates.items()),

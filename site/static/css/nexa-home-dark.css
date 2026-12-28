@@ -1079,3 +1079,15 @@ body[data-page="hub"] { font-size: 15px; line-height: 1.55; }
   .nh-card-name { font-size: 14px; padding: 9px 10px 0; }
   .nh-chips { padding: 2px 10px 0; }
 }
+
+/* 190-B 모바일 첫화면 압축: 점프바·루틴·섹션헤드·탭 여백만 줄임(44px 터치 유지).
+   루틴 예약(132b padding-bottom:60px)과 실제 루틴(8+44+8) 짝을 52px(4+44+4)로
+   함께 줄여 주입 시 CLS 0 유지. */
+@media (max-width: 640px) {
+  body[data-page="hub"] .nh-jump { padding: 6px 12px 0; }
+  body[data-page="hub"] .nh-home:not(:has(>.nx138-routine)):not(.nx138-nostrip)>.nh-jump { padding-bottom: 52px; }
+  body[data-page="hub"] .nx138-routine { margin: 4px auto; }
+  body[data-page="hub"] .nh-sec { padding-top: 6px; }
+  body[data-page="hub"] .nh-sec-head { min-height: 26px; margin-bottom: 4px; }
+  body[data-page="hub"] .nh-tabs { padding: 0 0 6px; }
+}
