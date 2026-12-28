@@ -1,0 +1,482 @@
+{
+  "schema": 1,
+  "description": "196-A 스냅샷 — PR #346(193-A) docs/193a-missions-aliases-patch.tsv 의 별칭 120개(36행)와 기준 source 870a7da missions.json 의 비별칭 필드·기존 별칭 해시",
+  "base_commit": "870a7dadf58d3035704d613a2ed3777e74f6f070",
+  "base_path": "data/game-data/silver-palace/missions.json",
+  "tsv_source": "PR #346 (docs/193a-missions-aliases-patch.tsv)",
+  "tsv_sha256": "bf00f77a98e5ccf0d93f2872139872e0daf68745478aacf92c1be0d1d0460f5d",
+  "total_rows": 52,
+  "patched_rows": 36,
+  "added_aliases": 120,
+  "top_meta_sha256": "c480d262852619dcad0ac7ead15f1d68099469125a389a59065bd5c7d7a1cfa9",
+  "rows": {
+    "constabulary-safe": {
+      "base_alias_count": 25,
+      "base_aliases_sha256": "e7cf0285267345ec773fdd9fa44d4b65c16d2e6e525dcadf6a26a79e9efba61f",
+      "non_alias_sha256": "6e0ab975cd5e581d0e212ddb79fd49f1ba306095ce18ee3c08977fd8d889e95d",
+      "added": [
+        "비번",
+        "암호",
+        "패스워드"
+      ]
+    },
+    "the-peak-airship": {
+      "base_alias_count": 25,
+      "base_aliases_sha256": "b750e779b3f31aeaeadb51a2d356661195a47e7a716244d5380d87561f7a31aa",
+      "non_alias_sha256": "574e812f2f22abec69c1256330f60502e3c28ba7233e2fd007b57a7438007b20",
+      "added": [
+        "에버모어 비행선 보스"
+      ]
+    },
+    "case-file-clues": {
+      "base_alias_count": 25,
+      "base_aliases_sha256": "ce2dd12873a086272e51de2d58d04c8c12ec798353ae30b9ab8bef09b0470e53",
+      "non_alias_sha256": "2920e333864263b0bf94925fca19bde1157c2e6f23a2014e4de74ca11860ddb8",
+      "added": [
+        "총알"
+      ]
+    },
+    "assistant-red-rose": {
+      "base_alias_count": 25,
+      "base_aliases_sha256": "b2f89d74262d490453700e82e7c27b0db1405058e1f69f3eccd34bb4eb1dc0f2",
+      "non_alias_sha256": "0dde7846fa0157d408b3f9feb84ecabcd2205d59527f9ddfa908414b11021af7",
+      "added": []
+    },
+    "the-dead-scene": {
+      "base_alias_count": 25,
+      "base_aliases_sha256": "f95eb909c4c3bde96ccd38cb1bee76b3391c283674f28388e9e25f77ec5c380d",
+      "non_alias_sha256": "f5aeb536d07c00fa52b7cda78b1b619022388426f42cd7d7fa1d0feb06733437",
+      "added": [
+        "탄 시신",
+        "기사단",
+        "진흙",
+        "목격자"
+      ]
+    },
+    "all-becomes-clear": {
+      "base_alias_count": 25,
+      "base_aliases_sha256": "46f34e053f901a90e7506cc81eaa93f10949bae7ee76152682b5430bcc1bd7c6",
+      "non_alias_sha256": "3ec5e92d083b6145543f446f39b880d7ac04f2dbaef5dc58d7bf4578b639e535",
+      "added": [
+        "화물",
+        "픽시",
+        "교차로",
+        "데이페어 웨이"
+      ]
+    },
+    "resurrection-mystery": {
+      "base_alias_count": 24,
+      "base_aliases_sha256": "3b177b6a9b589dcc0b482c5340cd7ea8adf2bbd43464135bbbc7cab3f6989a24",
+      "non_alias_sha256": "4a25126d0bce5d832c934252bc8fdca404b6501623284376e0dbb2a2c77b3263",
+      "added": []
+    },
+    "boss-vita-et-mors": {
+      "base_alias_count": 25,
+      "base_aliases_sha256": "e01650aa3209e184edbb912173bc043f9b8c015df84e075852e76b4058990df4",
+      "non_alias_sha256": "0da75705981723578b0c3bfa9873e0816ee76ec29182967402debffae363e634",
+      "added": []
+    },
+    "boss-rex": {
+      "base_alias_count": 25,
+      "base_aliases_sha256": "3b1f37b5b40df0625875f8f0833cf38e7ac91e023d7c6974f19657c56af5566a",
+      "non_alias_sha256": "c2037c630183c4c25a258dfca98f57b17a67af1d280cb0766a70177a8fe05ba0",
+      "added": []
+    },
+    "boss-resist-stun-table": {
+      "base_alias_count": 6,
+      "base_aliases_sha256": "670fa06034e599ade0cd6d1800d374ff0ed2df4a3a5a2d99c36e537996f9adc0",
+      "non_alias_sha256": "5065a57102cef9c4912fee70df352f512295e5bcbdd771c47c4ec308fb11b337",
+      "added": [
+        "내성",
+        "경직",
+        "보스 내성"
+      ]
+    },
+    "lockbox-north-church": {
+      "base_alias_count": 14,
+      "base_aliases_sha256": "a98bd51c594eb7fcc58282dc1f5e1494b8d64a10e63e50030aeef0212fb44b1e",
+      "non_alias_sha256": "67e75b4627df523ae59a7070e934b0c8672b8a1bf8448fa4e480ac6c18a58408",
+      "added": [
+        "비번",
+        "암호",
+        "패스워드",
+        "노스 처치 쿼터"
+      ]
+    },
+    "lockbox-central-toroid": {
+      "base_alias_count": 25,
+      "base_aliases_sha256": "a6b7fd3abb948c05707774b1d95f28c32adf2718545d82a4bde4d97367100248",
+      "non_alias_sha256": "7fdc5129f1218d00007414dddf03f5e1c168be002e7a3e8673d4dac8f9edb1be",
+      "added": [
+        "비번",
+        "암호",
+        "패스워드",
+        "스패로우 포스트",
+        "책상",
+        "의자",
+        "책장",
+        "화분"
+      ]
+    },
+    "lockbox-south-church": {
+      "base_alias_count": 25,
+      "base_aliases_sha256": "9a7622e20c33884e143b2a05163d1d2b42724f8f46cb7954499a37fae747b325",
+      "non_alias_sha256": "b50c1d095d847ed733e49d8a717cb677a4e1a81319f6a2b867bac99dabd91525",
+      "added": [
+        "비번",
+        "암호",
+        "패스워드",
+        "사우스 처치 쿼터",
+        "배달일"
+      ]
+    },
+    "lockbox-early-four": {
+      "base_alias_count": 25,
+      "base_aliases_sha256": "e30ed5b2bf74cba423b16ae86159abeca6922e3d264311d17e7b34233dd93a59",
+      "non_alias_sha256": "539353bc7a9d08cc783fb5fc3665462ce4d887289da6fb2e8f652fc66ccaa7d2",
+      "added": [
+        "비번",
+        "암호",
+        "패스워드",
+        "모르그 거리"
+      ]
+    },
+    "safe-code-index": {
+      "base_alias_count": 7,
+      "base_aliases_sha256": "b4d6036c247cadc6fd3d03df9086365ca3df4a7026dc38cf6fae0e51c3a754e2",
+      "non_alias_sha256": "4b0a4d40f912cc57f01945cf2714218832987cdeeffb77c11a4f316b407a8869",
+      "added": [
+        "비번",
+        "암호",
+        "패스워드",
+        "금고 번호",
+        "구역별 금고"
+      ]
+    },
+    "puzzle-types": {
+      "base_alias_count": 25,
+      "base_aliases_sha256": "787c971acfd088a823febe896c45bf52bfca76d5bca8427f73b9505c6677a4e2",
+      "non_alias_sha256": "c459b0a894ed5c52160cb25a4925b8fdb30610cf10709070c650d5b2b9dccf3a",
+      "added": [
+        "미로",
+        "볼타셀",
+        "전류 코어",
+        "프레넬 리액터"
+      ]
+    },
+    "lockpick-quality": {
+      "base_alias_count": 25,
+      "base_aliases_sha256": "4aa1bae7fa6dfd99196c2461beda87aa7d4bb8b48a217fe1faddab4a430f83bb",
+      "non_alias_sha256": "52dd413f566ee5dd67f449dc8d4a539925948a7c85f0e281f7ecf74bd41619b1",
+      "added": []
+    },
+    "case-deduction-rules": {
+      "base_alias_count": 8,
+      "base_aliases_sha256": "9eb94aa06d2c79123488a687a03e910111eda4d6b1472ff5db137bd93bd8e67b",
+      "non_alias_sha256": "5a254adb633953f37438bcf14583bc5479abad59f96311c712900e15ee8b13e8",
+      "added": []
+    },
+    "story-18-scenes": {
+      "base_alias_count": 8,
+      "base_aliases_sha256": "e8a1ce5d222c7fd1e665c0fbdb1dff79c471598ab61d56817c817530bd0053fe",
+      "non_alias_sha256": "8b6fa38a8ee3bb3be61e8c4edcc9e538c13f571d991761bac481bf963d55a285",
+      "added": [
+        "스토리 순서"
+      ]
+    },
+    "act1-the-return": {
+      "base_alias_count": 25,
+      "base_aliases_sha256": "6fe97e21d99165bf92b8a50ffe62be8b9a24d241773295c9e8413c03db03501b",
+      "non_alias_sha256": "afc8645bcc39b983681b65558f5e7cf318170f64b6281c7f24d1fc6ab9b5ddf5",
+      "added": []
+    },
+    "boss-cinderella": {
+      "base_alias_count": 7,
+      "base_aliases_sha256": "9c296fbd4217c06b32bad83c8ad47b33df00eb43756253e1d5f5473609ea860a",
+      "non_alias_sha256": "fd6db3939dcd39faa6e08748415a1e82593cd29ce5abbaa6cf19eca8daced1db",
+      "added": [
+        "1페이즈",
+        "2페이즈",
+        "백마",
+        "그로기",
+        "붉은 장미",
+        "애슐리"
+      ]
+    },
+    "boss-trio": {
+      "base_alias_count": 8,
+      "base_aliases_sha256": "d7aed12fefdc809552c9b2eadc2fcddd3684992979e9f462fe21c60cd4404cc9",
+      "non_alias_sha256": "bb090e7f9b58712777d47898d5c5f8f0e0b3316826630736b8f2b431dbbc5a47",
+      "added": [
+        "보스",
+        "무법 3인방",
+        "그로기",
+        "신시아 2세",
+        "렉스",
+        "로른"
+      ]
+    },
+    "boss-manager-director": {
+      "base_alias_count": 7,
+      "base_aliases_sha256": "04fd1a438e020c8f99ed3072fda4626cb915241de7c75fe64b2e3b9194957f2a",
+      "non_alias_sha256": "ae374829ef90efde89cefa80ae3a59eb169dac7c92d44559bc6dc85b8c62c2e2",
+      "added": [
+        "벤담",
+        "그라티아",
+        "슈퍼바이저"
+      ]
+    },
+    "boss-soulless-knight": {
+      "base_alias_count": 6,
+      "base_aliases_sha256": "1cdcac37b7d1642611abd1fa82237a3ad354b7b01b469abd7bc45f18533aceca",
+      "non_alias_sha256": "af67f65bbefd5a52a2a2111f17bb65f7abedd9915e3f92433d3856e111dc56e8",
+      "added": [
+        "보스",
+        "소울리스 로드",
+        "소울리스"
+      ]
+    },
+    "elite-enemies": {
+      "base_alias_count": 8,
+      "base_aliases_sha256": "10a61b908912d5bcdb38a3fcdbf63030baa477f0d41a06388e31a2904dd1671d",
+      "non_alias_sha256": "b8cdd19828455a69232cfe0b28c28db27b08ab1ff91a0ec88bf785d664e3c85c",
+      "added": [
+        "정예 적",
+        "보안부 대장"
+      ]
+    },
+    "commission-rewards": {
+      "base_alias_count": 7,
+      "base_aliases_sha256": "f7c22e9cd5df97c0e2a50b5fa48ffbed57c43847a1de3b41034887124e229e35",
+      "non_alias_sha256": "61854cba5439eb31319679a3086c860e96444df885de91ee8ef9e20d3519d779",
+      "added": []
+    },
+    "reputation-gate": {
+      "base_alias_count": 6,
+      "base_aliases_sha256": "a24320d52bf40aacd9239f0e8cd51664e098ffcf45651daae275909faa80e100",
+      "non_alias_sha256": "623ede52c52288df27021e903b231a7b17febb1ea67403ae8295c1e2f92b3c1e",
+      "added": [
+        "힐베르트 호텔",
+        "명성 올리기"
+      ]
+    },
+    "bounty-writs": {
+      "base_alias_count": 7,
+      "base_aliases_sha256": "57fa3c8929f9b37b1a521b6151528970b942dc604a846d824c8575995bf6df58",
+      "non_alias_sha256": "90c9570233ceca8d1b3d6bfd9e4f7bb1828d3c879794e94ac19f4344bfbf2027",
+      "added": []
+    },
+    "boss-medallion-knight": {
+      "base_alias_count": 6,
+      "base_aliases_sha256": "1e1bd0bb686160da29d14d157e33dd0fa59b35ba19ef3e32f8ca1b6fb4379955",
+      "non_alias_sha256": "3f25ec9fcb3b73437b999f9e317a17830eea91053c18a0443e54bffee8efd156",
+      "added": [
+        "알바"
+      ]
+    },
+    "boss-glutton": {
+      "base_alias_count": 7,
+      "base_aliases_sha256": "e218004009e9825183f4f0c1ee84479be717a2202e2899abcf3e2e1e6ea1df03",
+      "non_alias_sha256": "962fc1eb856b38b7527d302e28f6fce6024da93634870ee7569ac6451e9f0b3a",
+      "added": []
+    },
+    "boss-bloodweeper-vulture": {
+      "base_alias_count": 6,
+      "base_aliases_sha256": "21f23d26d1604dadf4cdbfc0b3881534f0996799fbe46bc6d9108d6a043bf7cf",
+      "non_alias_sha256": "6cd5e158264941a4cf5ef2639a90252f2f5258ae2b848c8594b0c100be47dc43",
+      "added": [
+        "보스"
+      ]
+    },
+    "boss-redback-spider": {
+      "base_alias_count": 5,
+      "base_aliases_sha256": "371c42b1c8c66a8092729f49da9a739a75b5c34843d12607cc736c117956caf6",
+      "non_alias_sha256": "7c302f355d7d6d2e9cd21eed05809a5a5b3a240985099abcb6049e693caecbda",
+      "added": [
+        "보스",
+        "블루텅",
+        "덜커덩 팀장",
+        "퍼소"
+      ]
+    },
+    "boss-savage-enforcer": {
+      "base_alias_count": 5,
+      "base_aliases_sha256": "010a20024b65fec466c822223f466831e922b84d4832f29d6a8c0131352dffc4",
+      "non_alias_sha256": "8fafed13dc9533520cd3db8ec7b52cc4a283dd338e131e920d89cf15f59a0258",
+      "added": [
+        "보스"
+      ]
+    },
+    "boss-quarterback": {
+      "base_alias_count": 4,
+      "base_aliases_sha256": "e630056accef7ed1495974a1357b1749fd6f99e2d6843be240c150118739e464",
+      "non_alias_sha256": "8da69d9550735f98930c719c96313fee582b256ceee9b9f9cb07126df10ca59c",
+      "added": [
+        "보스"
+      ]
+    },
+    "boss-tenacity-playbook": {
+      "base_alias_count": 6,
+      "base_aliases_sha256": "1cdfa4345257261af3993adfa26c7d6128ad27f80b21c102470f49739acb0c9d",
+      "non_alias_sha256": "14219c5963b3b5b5c4a0749c5b0b96dde5863f1d74806fe9fdfbf577c14bc1fb",
+      "added": [
+        "테너시티 표"
+      ]
+    },
+    "boss-thought-experiment-10": {
+      "base_alias_count": 7,
+      "base_aliases_sha256": "5193fa1e055e55dcdba2d79df8e8de07a41a391003382aa9c34e7e8ddd55393d",
+      "non_alias_sha256": "fc41fc4904f758d65f4defb3cfd9089dfb55830f847e6fa64f6a6c3afc12792d",
+      "added": [
+        "리드 앤 치프"
+      ]
+    },
+    "gate-dolbi-bombardment": {
+      "base_alias_count": 6,
+      "base_aliases_sha256": "5c670bf0b907c3d24ed2e8e0f691f27be90277824650651cb6ab686c3eaeda23",
+      "non_alias_sha256": "25b95c8b839c78baa8e7893412198ad52e07b6ba3acaa982fd1f5fcb6a545a4f",
+      "added": []
+    },
+    "gate-external-challenge": {
+      "base_alias_count": 5,
+      "base_aliases_sha256": "5c9eb7813169de485c61687ff5ba7c9df0bb43567806231664b179f30870c383",
+      "non_alias_sha256": "e6851805696b8cc0ae2bfbe44c397dd1c2b2decc6c2404c61e6d2146b0a14a0b",
+      "added": []
+    },
+    "gate-dying-lantern": {
+      "base_alias_count": 6,
+      "base_aliases_sha256": "2a04e1c6a78e5f879cc97d70fc7c6616a0d835a6394c1d4beb92016784e1dd7f",
+      "non_alias_sha256": "ab16409aa6e6a194d3bd81880396e1f294deeea9d11da54a9891381749863f8c",
+      "added": [
+        "서포터 세트"
+      ]
+    },
+    "gate-fugitive-scheme": {
+      "base_alias_count": 6,
+      "base_aliases_sha256": "5f4a2e8c93b40ffb735a08e988917d4fde9a0605fb2bb870d658aafa41b50658",
+      "non_alias_sha256": "a161d837704ed0a131f4eca35618c27e2624ab642283f2a5faf6663e2565f90a",
+      "added": []
+    },
+    "set-role-matrix": {
+      "base_alias_count": 6,
+      "base_aliases_sha256": "f83d6ab47bd5e9a24ce7db90c65b3804e07d70055f7f149760ef3484a6c96bb9",
+      "non_alias_sha256": "84451ce5f77e32b957cd96cbdf582bb805a7231406c6fe924e03fa8435166055",
+      "added": [
+        "투 서브 앤 프로텍트",
+        "일루전 오브 라이프",
+        "더 프리-아전트 라이트",
+        "본 위드 어 실버 스푼",
+        "세앙스 위스퍼스",
+        "치명타 딜러",
+        "공명 딜러",
+        "힐러",
+        "브레이커"
+      ]
+    },
+    "implement-enhance-budget": {
+      "base_alias_count": 6,
+      "base_aliases_sha256": "c9cd3a2be217c6a733f0bf5b3bb6006c0dbb1d12956580eaf02c619f7205d524",
+      "non_alias_sha256": "7c48768e588e4884986d49ac2e2ced753f7dda307de8790e8a16e16020e00365",
+      "added": [
+        "강화 비용",
+        "강화 재료"
+      ]
+    },
+    "epiphany-catalyst-budget": {
+      "base_alias_count": 7,
+      "base_aliases_sha256": "da721a356ef06cf8d250266e77c8935951ce5ab95a8b94c1c53212c17b588208",
+      "non_alias_sha256": "82411f75b7cac2ca781fc7b3f1b8851e66594e7e9153ae32d7214701446575bc",
+      "added": [
+        "서플러스 머티리얼"
+      ]
+    },
+    "f2p-invest-order": {
+      "base_alias_count": 6,
+      "base_aliases_sha256": "603a841832ed0549fbb502f5d236db5fd1e75019bc4fb90c767bdc3caca6a95b",
+      "non_alias_sha256": "2a18540a989968083bb2a9b0783fd5edeb47fef9bcbc24c225c48494148db2d0",
+      "added": []
+    },
+    "weekly-case-review": {
+      "base_alias_count": 6,
+      "base_aliases_sha256": "d586ddf53e74bd2dc552cbc4c73a2652ebced9fbaf331b8568bdaf2fc42c4a35",
+      "non_alias_sha256": "05582303c6df82497ac4b3a35d0152b003622667251cdd6f82e2e5d1e5ef0dc2",
+      "added": [
+        "영원과 찰나",
+        "이별과 재",
+        "삶과 죽음",
+        "트윈 아젠트 샌즈"
+      ]
+    },
+    "thought-experiment-basics": {
+      "base_alias_count": 6,
+      "base_aliases_sha256": "35549b8d3e4cacdc16c728a72e30e4489e2994e5776a8eadc2175c4617ab7107",
+      "non_alias_sha256": "bc8bb109664db079f9c08e284ca1e48eb186eeadf9003e6687ec1538a698e579",
+      "added": []
+    },
+    "silvernia-district-index": {
+      "base_alias_count": 8,
+      "base_aliases_sha256": "d3293d391bef3fc657f40c157147534fa715d46f4d3c76cfb40a4d499cc6b4c5",
+      "non_alias_sha256": "074b8cb93db516618a187ffadf525a325065472a84a5074a053bb6892b881f2b",
+      "added": [
+        "퍼스트 크라운",
+        "펠릭스",
+        "노스 처치 쿼터",
+        "메도우",
+        "브리지헤드",
+        "리버사이드",
+        "사우스 처치 쿼터",
+        "파이낸스 쿼터",
+        "UMI 지부",
+        "부티크",
+        "센티널",
+        "구역별 결정"
+      ]
+    },
+    "chest-types": {
+      "base_alias_count": 8,
+      "base_aliases_sha256": "a4392f5d0fd605d3668eca547f633bd3cb21fd4ae123eac4f620db007d83b9c3",
+      "non_alias_sha256": "26fa3594f7116d6c945fd5806b3ba2a994277b7e85f48f17e1ee350f49f1c511",
+      "added": [
+        "회화",
+        "축음기",
+        "거리 소문"
+      ]
+    },
+    "hidden-rewards": {
+      "base_alias_count": 6,
+      "base_aliases_sha256": "62b40d9c6252ea2ea79811c4a44d5b319aef52dde5e1585d30fa759b81907d3d",
+      "non_alias_sha256": "fdbfd41510aae3fe9aed643e7ce1968d8cad1aea88f13f7d41a2a468576562f3",
+      "added": [
+        "지하",
+        "지붕"
+      ]
+    },
+    "exploration-daily-route": {
+      "base_alias_count": 6,
+      "base_aliases_sha256": "744a5c2e5c7983388780636d5db855b6dd9faafa7785c2fd34ff71875ec08f39",
+      "non_alias_sha256": "8d6ea784ae41c1ec40496193492c6a7ced460d21d4a8efa9d1c92b19400041c0",
+      "added": []
+    },
+    "silvernia-movement": {
+      "base_alias_count": 7,
+      "base_aliases_sha256": "b51c58de02df2b88aeada0d73126c363c16831f0233cfd8e45094af2923e4902",
+      "non_alias_sha256": "ec903d39179b68db967d94c522da34bb72521c99741703d754bf0bff770f67ba",
+      "added": [
+        "비행",
+        "스카이 립"
+      ]
+    },
+    "lockbox-first-crown-riverside": {
+      "base_alias_count": 6,
+      "base_aliases_sha256": "9c4bfd9ecd436268c2d5d958150221746f5f26b0618d3b233ee6e28491823539",
+      "non_alias_sha256": "14f42a5bea40e6d11fcd503a87a1fe920892b866fba44db5a9eeeee83e957994",
+      "added": [
+        "비번",
+        "암호",
+        "패스워드",
+        "쪽지",
+        "간판"
+      ]
+    }
+  }
+}
