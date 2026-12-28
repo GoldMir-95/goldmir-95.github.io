@@ -128,7 +128,12 @@ class Test190CVercelLiveAudit(unittest.TestCase):
                 status = err.code
                 headers = {k.lower(): v for k, v in err.headers.items()}
                 body = err.read().decode("utf-8", errors="ignore")
-            self.assertIn(status, (200, 400, 422), f"Unexpected status {status} for PII query {pii_query}: {body[:120]}")
+            self.assertIn(status, (200, 202, 400, 422), f"Unexpected status {status} for PII query {pii_query}: {body[:120]}")
+            if status == 202:
+                parsed = json.loads(body)
+                self.assertTrue(parsed.get("pii_blocked"), f"Expected pii_blocked=true for {pii_query}: {parsed}")
+                self.assertFalse(parsed.get("stored"), f"Expected stored=false for {pii_query}: {parsed}")
+                self.assertIsNone(parsed.get("zero_result_query"), f"Expected zero_result_query=null for {pii_query}: {parsed}")
             self.assertNotIn(pii_query, body, f"Raw PII echoed in response body for {pii_query}")
             self.assertEqual(headers.get("x-content-type-options", "").lower(), "nosniff")
             self.assertIn("referrer-policy", headers)
