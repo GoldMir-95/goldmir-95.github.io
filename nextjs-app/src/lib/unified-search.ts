@@ -982,6 +982,15 @@ function sourceStatus(
   return out;
 }
 
+let bundledRawFiles: Readonly<Partial<Record<UnifiedSourceKey, unknown>>> | null = null;
+
+/** Vercel 서버리스 환경에서 정적 import 된 JSON 번들을 폴백 소스로 등록한다. */
+export function registerBundledUnifiedRawFiles(
+  files: Readonly<Partial<Record<UnifiedSourceKey, unknown>>> | null,
+): void {
+  bundledRawFiles = files;
+}
+
 /**
  * data/** 실제 파일을 읽어 데이터셋을 만든다.
  * 없는 파일은 빈 배열 + status "missing", 깨진 JSON/모양 위반은 빈 배열 + status "invalid" (throw 하지 않음).
@@ -989,13 +998,23 @@ function sourceStatus(
 export async function loadUnifiedDatasets(dataDir?: string | null): Promise<UnifiedLoadedDatasets> {
   const { fs, pathMod } = await loadNodeModules();
   const dir = await resolveUnifiedDataDir(dataDir, fs, pathMod);
+  const useBundled = dir === null && !dataDir && bundledRawFiles !== null;
+  const readSource = async (key: UnifiedSourceKey, rel: string): Promise<RawFileRead> => {
+    if (useBundled && bundledRawFiles) {
+      if (Object.prototype.hasOwnProperty.call(bundledRawFiles, key) && bundledRawFiles[key] !== undefined) {
+        return { status: "ok", value: bundledRawFiles[key] };
+      }
+      return { status: "missing", value: null };
+    }
+    return readJsonAt(fs, pathMod, dir, rel);
+  };
   const datasets = emptyUnifiedDatasets();
   const sources: UnifiedSourceStatus[] = [];
 
   // 1) 실버 팰리스 미션
   {
     const rel = UNIFIED_DATA_FILES.silverPalaceMissions;
-    const read = await readJsonAt(fs, pathMod, dir, rel);
+    const read = await readSource("silver-palace-missions", rel);
     const rows = read.status === "ok" ? asRecordArray(asRecord(read.value)?.rows) : [];
     if (read.status === "ok" && Array.isArray(asRecord(read.value)?.rows)) datasets.silverPalaceMissions = rows;
     sources.push(sourceStatus("silver-palace-missions", rel, read, rows.length));
@@ -1004,7 +1023,7 @@ export async function loadUnifiedDatasets(dataDir?: string | null): Promise<Unif
   // 2) 실버 팰리스 캐릭터 (+ aka)
   {
     const rel = UNIFIED_DATA_FILES.silverPalaceCharacters;
-    const read = await readJsonAt(fs, pathMod, dir, rel);
+    const read = await readSource("silver-palace-characters", rel);
     const root = read.status === "ok" ? asRecord(read.value) : null;
     const roster = root ? asRecordArray(root.roster) : [];
     if (read.status === "ok" && root && Array.isArray(root.roster)) {
@@ -1017,7 +1036,7 @@ export async function loadUnifiedDatasets(dataDir?: string | null): Promise<Unif
   // 3) 실버 팰리스 속성명(선택 — 없어도 캐릭터 검색은 동작)
   {
     const rel = UNIFIED_DATA_FILES.silverPalaceAttributes;
-    const read = await readJsonAt(fs, pathMod, dir, rel);
+    const read = await readSource("silver-palace-attributes", rel);
     const root = read.status === "ok" ? asRecord(read.value) : null;
     if (root) datasets.silverPalaceAttributes = root;
     const count = root && asRecord(root.info) ? Object.keys(asRecord(root.info) as Record<string, unknown>).length : 0;
@@ -1031,7 +1050,7 @@ export async function loadUnifiedDatasets(dataDir?: string | null): Promise<Unif
   // 4) LoL 챔피언
   {
     const rel = UNIFIED_DATA_FILES.lolChampions;
-    const read = await readJsonAt(fs, pathMod, dir, rel);
+    const read = await readSource("lol-champions", rel);
     const root = read.status === "ok" ? asRecord(read.value) : null;
     const champions = root ? asRecordArray(root.champions) : [];
     if (read.status === "ok" && root && Array.isArray(root.champions)) {
@@ -1044,7 +1063,7 @@ export async function loadUnifiedDatasets(dataDir?: string | null): Promise<Unif
   // 5) LoL 듀오 시너지 — 기준 source 에 파일이 없으면 정직하게 missing · 0건
   {
     const rel = UNIFIED_DATA_FILES.lolDuos;
-    const read = await readJsonAt(fs, pathMod, dir, rel);
+    const read = await readSource("lol-duos", rel);
     const root = read.status === "ok" ? asRecord(read.value) : null;
     const duos = root ? asRecordArray(root.duos) : [];
     if (read.status === "ok" && root && Array.isArray(root.duos)) {
@@ -1064,7 +1083,7 @@ export async function loadUnifiedDatasets(dataDir?: string | null): Promise<Unif
   // 6) TFT 메타 덱
   {
     const rel = UNIFIED_DATA_FILES.tftDecks;
-    const read = await readJsonAt(fs, pathMod, dir, rel);
+    const read = await readSource("tft-decks", rel);
     const root = read.status === "ok" ? asRecord(read.value) : null;
     const decks = root ? asRecordArray(root.decks) : [];
     if (read.status === "ok" && root && Array.isArray(root.decks)) {
@@ -1077,7 +1096,7 @@ export async function loadUnifiedDatasets(dataDir?: string | null): Promise<Unif
   // 7) 쿠폰 — home-alerts-banner.json sections.coupons_* 에 실제로 수록된 항목만
   {
     const rel = UNIFIED_DATA_FILES.coupons;
-    const read = await readJsonAt(fs, pathMod, dir, rel);
+    const read = await readSource("coupons", rel);
     const root = read.status === "ok" ? asRecord(read.value) : null;
     const sections = root ? asRecord(root.sections) : null;
     const coupons: Record<string, unknown>[] = [];
@@ -1110,7 +1129,7 @@ export async function loadUnifiedDatasets(dataDir?: string | null): Promise<Unif
   // 8) 도구 15종
   {
     const rel = UNIFIED_DATA_FILES.tools;
-    const read = await readJsonAt(fs, pathMod, dir, rel);
+    const read = await readSource("tools", rel);
     const root = read.status === "ok" ? asRecord(read.value) : null;
     const tools = root ? asRecordArray(root.tools) : [];
     if (read.status === "ok" && root && Array.isArray(root.tools)) {
@@ -1119,7 +1138,7 @@ export async function loadUnifiedDatasets(dataDir?: string | null): Promise<Unif
     sources.push(sourceStatus("tools", rel, read, tools.length));
   }
 
-  return { datasets, sources, data_dir: dir };
+  return { datasets, sources, data_dir: dir ?? (useBundled ? "<bundled>" : null) };
 }
 
 // ============================================================================ 서버 색인 캐시
@@ -1155,18 +1174,24 @@ export function resetUnifiedSearchCacheForTests(): void {
 export async function getUnifiedSearchIndex(options: { dataDir?: string | null } = {}): Promise<LoadedUnifiedIndex> {
   const { fs, pathMod } = await loadNodeModules();
   const dir = await resolveUnifiedDataDir(options.dataDir, fs, pathMod);
-  const parts: string[] = [dir ?? "<no-data-dir>"];
-  if (dir) {
-    for (const rel of Object.values(UNIFIED_DATA_FILES)) {
-      try {
-        const st = await fs.stat(pathMod.join(dir, rel));
-        parts.push(`${rel}:${st.size}:${st.mtimeMs}`);
-      } catch {
-        parts.push(`${rel}:-`);
+  const useBundled = dir === null && !options.dataDir && bundledRawFiles !== null;
+  let signature: string;
+  if (useBundled) {
+    signature = "<bundled>";
+  } else {
+    const parts: string[] = [dir ?? "<no-data-dir>"];
+    if (dir) {
+      for (const rel of Object.values(UNIFIED_DATA_FILES)) {
+        try {
+          const st = await fs.stat(pathMod.join(dir, rel));
+          parts.push(`${rel}:${st.size}:${st.mtimeMs}`);
+        } catch {
+          parts.push(`${rel}:-`);
+        }
       }
     }
+    signature = parts.join("|");
   }
-  const signature = parts.join("|");
   if (unifiedCache && unifiedCache.signature === signature) {
     return {
       index: unifiedCache.index,
@@ -1177,7 +1202,7 @@ export async function getUnifiedSearchIndex(options: { dataDir?: string | null }
       cached: true,
     };
   }
-  const loaded = await loadUnifiedDatasets(dir);
+  const loaded = await loadUnifiedDatasets(dir ?? options.dataDir);
   const items = unifiedDatasetsToItems(loaded.datasets);
   const index = buildUnifiedIndex(items);
   unifiedCache = {

@@ -22,6 +22,7 @@ import {
   getUnifiedSearchIndex,
   isUnifiedGameFilter,
   parseUnifiedQuery,
+  registerBundledUnifiedRawFiles,
   searchUnifiedIndex,
   UNIFIED_DEFAULT_LIMIT,
   UNIFIED_GAME_FILTERS,
@@ -29,7 +30,10 @@ import {
   UNIFIED_MAX_QUERY_LEN,
   UNIFIED_SEARCH_SCHEMA_VERSION,
 } from "@/lib/unified-search";
+import { BUNDLED_UNIFIED_RAW_FILES } from "@/lib/unified-search-bundled";
 import type { ApiErrorResponse } from "@/lib/types";
+
+registerBundledUnifiedRawFiles(BUNDLED_UNIFIED_RAW_FILES);
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
