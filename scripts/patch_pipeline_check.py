@@ -67,7 +67,7 @@ HUBS = {
     "silver-palace": {"label": "실버 팰리스", "file": "data/game-data/silver-palace/meta.json", "script": None},
 }
 PIPELINE_GAMES = ("lol", "tft", "arc-raiders", "silver-palace")
-APPS_GAME_SLUGS = ("lol", "tft", "arc-raiders", "pokemon")  # apps.json 4게임 기준일 대조(140-A: 실버 팰리스는 허브 문구 12-16 과 meta 12-15 의 알려진 차이를 문서화)
+APPS_GAME_SLUGS = ("lol", "tft", "arc-raiders", "pokemon", "silver-palace")  # apps.json 기준일 대조(191-B: 실버 팰리스 허브 문구·meta·apps.updated 를 2026-12-28 로 동기화해 대조에 포함)
 REGISTRY_REQUIRED = ["version", "checked_at", "next_patch_at", "source_url", "stale_after_days"]
 URL_RE = re.compile(r"^https?://[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9-]+)+(?::\d+)?(?:/[^\s\"'<>]*)?$")
 ARC_BASIS_RE = re.compile(r"(\d+\.\d+\.\d+)\s*·\s*(\d{4}-\d{2}-\d{2})\s*기준")

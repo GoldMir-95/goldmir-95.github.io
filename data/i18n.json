@@ -869,9 +869,9 @@
       "zh-Hant": "尚未上市"
     },
     "upcoming.notice.body": {
-      "ko": "이 페이지는 공식 확인 사실과 출처만 모아 둡니다. 캐릭터 DB·계산기·지도는 데이터가 공개되는 대로 열립니다.",
-      "en": "This page collects confirmed facts and sources only. The character database, calculator and map open as data is published.",
-      "zh-Hant": "本頁僅整理官方確認事實與來源；角色資料庫、計算器與地圖將隨資料公開陸續開放。"
+      "ko": "이 페이지는 공식 확인 사실과 출처만 모아 둡니다.",
+      "en": "This page collects confirmed facts and sources only.",
+      "zh-Hant": "本頁僅整理官方確認事實與來源。"
     },
     "upcoming.what.title": {
       "ko": "지금까지 확인된 것",
@@ -902,26 +902,6 @@
       "ko": "확인된 일정만 순서대로 적었습니다.",
       "en": "Only confirmed dates, in order.",
       "zh-Hant": "僅按序列出已確認的時程。"
-    },
-    "upcoming.modules.title": {
-      "ko": "출시 후 열릴 도구",
-      "en": "Tools opening at launch",
-      "zh-Hant": "上市後開放的工​​具"
-    },
-    "upcoming.modules.sub": {
-      "ko": "구조는 이미 만들어져 있고, 데이터만 채우면 됩니다.",
-      "en": "The structure exists already; only the data is missing.",
-      "zh-Hant": "架構已就緒，只缺資料。"
-    },
-    "upcoming.questions.title": {
-      "ko": "아직 모르는 것",
-      "en": "Still unknown",
-      "zh-Hant": "仍未確定"
-    },
-    "upcoming.questions.sub": {
-      "ko": "확인되지 않은 값은 채우지 않고 비워 둡니다.",
-      "en": "Unconfirmed values are left empty rather than guessed.",
-      "zh-Hant": "未確認的數值留空，不做推測。"
     },
     "upcoming.cta": {
       "ko": "공식 사이트 보기",

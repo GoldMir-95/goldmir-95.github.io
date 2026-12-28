@@ -202,10 +202,12 @@ for lang in ("ko", "en", "zh-hant"):
               and ".up-facts thead{display:none}" in raw)
         check(f"{lang} {slug}: 포인트 색(라이트 {light} · 다크 {dark})",
               f"--up-accent:{light}" in raw and f"--up-accent:{dark}" in raw)
-        check(f"{lang} {slug}: 하단 섹션(확인된 것·타임라인·사실·도구·질문·공식 링크·FAQ·관련) 보존",
-              all(tok in body for tok in ("know-list", "timeline", "up-facts", "grid grid-3",
-                                          "question-list", "official-links", "data-seo-faq",
-                                          f'data-seo-related-game="{slug}"')))
+        # 191-B: '도구(준비 중)'·'질문(미확인)' 빈 방 섹션은 제거, 실섹션만 보존
+        check(f"{lang} {slug}: 하단 실섹션(확인된 것·타임라인·사실·공식 링크·FAQ·관련) 보존 + 빈 방 없음",
+              all(tok in body for tok in ("know-list", "timeline", "up-facts",
+                                          "official-links", "data-seo-faq",
+                                          f'data-seo-related-game="{slug}"'))
+              and "question-list" not in body and "is-planned" not in body)
 
 # ================================================================== 7. 회귀 — gta-6 · 모듈 페이지
 for lang in ("ko", "en", "zh-hant"):

@@ -31,8 +31,8 @@ SCHEMA_PATH = ROOT / "data" / "schemas" / "arc-raiders-v2.schema.json"
 REGISTRY_PATH = ROOT / "data" / "patch-pipeline.json"
 DOC = ROOT / "docs" / "128a-arc-metadata-and-riot-patch-pipeline.md"
 
-AS_OF = "2026-12-26 04:40"
-AS_OF_FMT = "2026-12-26 04:40 KST"
+AS_OF = "2026-12-28 04:40"  # 191-B: 실버 기준일 2026-12-28 동기화
+AS_OF_FMT = "2026-12-28 04:40 KST"
 
 FIXTURE_FILES = [
     "site/extra/lol/index.html",
@@ -338,7 +338,7 @@ def test_registry_values_and_actual_report():
     assert g["tft"]["next_patch_at"] == "2027-01-07" and g["tft"]["next_patch"] == "19.3"
     assert g["arc-raiders"]["version"] == "2.11.0" and g["arc-raiders"]["checked_at"] == "2026-12-22"
     assert g["arc-raiders"]["next_patch_at"] is None and g["arc-raiders"]["next_patch_note"]
-    assert g["silver-palace"]["version"] == "1.0" and g["silver-palace"]["checked_at"] == "2026-12-15"
+    assert g["silver-palace"]["version"] == "1.0" and g["silver-palace"]["checked_at"] == "2026-12-28"
     assert g["silver-palace"]["next_patch_at"] is None and g["silver-palace"]["next_patch_note"]
     assert g["silver-palace"]["source_url"] == "https://silverpalace.elementagames.com/ko-kr/news"
     for slug, meta in g.items():
@@ -347,7 +347,7 @@ def test_registry_values_and_actual_report():
         assert set(pp.REGISTRY_REQUIRED) <= set(meta), slug
 
     rep = run_audit()
-    assert rep["as_of"] == AS_OF_FMT and rep["as_of_date"] == "2026-12-26"
+    assert rep["as_of"] == AS_OF_FMT and rep["as_of_date"] == "2026-12-28"
     # 140-A: 실버 팰리스 PM6 info +1 → info 5 (아크 공백 3 + PM6 아크·실버 2)
     assert rep["summary"] == {"errors": 0, "warnings": 0, "info": 5}
     assert hits(rep, "PM1") == [] and hits(rep, "PM2") == [] and hits(rep, "PM3") == []
@@ -357,20 +357,20 @@ def test_registry_values_and_actual_report():
 
     lol = rep["games"]["lol"]
     assert lol["hub_version"] == "26.24" and lol["ddragon_version"] == "16.24.1"
-    assert lol["checked_age_days"] == 0 and lol["stale"] is False
-    assert lol["days_to_next_patch"] == 12 and lol["overdue"] is False
+    assert lol["checked_age_days"] == 2 and lol["stale"] is False
+    assert lol["days_to_next_patch"] == 10 and lol["overdue"] is False
     assert lol["apps_updated"] == "2026-12-26" and lol["apps_matches_hub_date"] is True
     silver = rep["games"]["silver-palace"]
     assert silver["version"] == "1.0" and silver["hub_version"] == "1.0"
-    assert silver["checked_age_days"] == 11 and silver["stale"] is False
+    assert silver["checked_age_days"] == 0 and silver["stale"] is False
     assert silver["next_patch_unpublished"] is True
-    # 실버 팰리스는 APPS_GAME_SLUGS 밖 — apps.json updated(12-16) 와 meta.checked_at(12-15) 차이는 문서화된 섹션 확인일
-    assert rep["apps_dates"].get("silver-palace") is None
-    assert silver["apps_updated"] is None
+    # 191-B: 실버 팰리스도 APPS_GAME_SLUGS 에 포함 — apps.updated·meta·허브 문구 모두 2026-12-28
+    assert rep["apps_dates"]["silver-palace"] == {"apps_updated": "2026-12-28", "hub_basis_date": "2026-12-28", "match": True}
+    assert silver["apps_updated"] == "2026-12-28" and silver["apps_matches_hub_date"] is True
     tft = rep["games"]["tft"]
-    assert tft["checked_age_days"] == 0 and tft["days_to_next_patch"] == 12 and tft["apps_matches_hub_date"] is True
+    assert tft["checked_age_days"] == 2 and tft["days_to_next_patch"] == 10 and tft["apps_matches_hub_date"] is True
     arc = rep["games"]["arc-raiders"]
-    assert arc["checked_age_days"] == 4 and arc["next_patch_at"] is None
+    assert arc["checked_age_days"] == 6 and arc["next_patch_at"] is None
     assert arc["next_patch_unpublished"] is True and arc["apps_matches_hub_date"] is True
 
     # 130-B: TFT augFit을 현재 덱·증강 목록만 참조하도록 정리(4항목) → XR1 0건
@@ -396,19 +396,19 @@ def test_registry_values_and_actual_report():
 
 
 def test_stale_and_patch_overdue_detection():
-    # 2027-01-02: 실버 팰리스(기준일 12-15, 18일 경과)만 stale, 다음 패치(01-07) 전이라 overdue 아님
-    # (140-A: LoL 기준일이 2026-12-26 으로 동기화돼 01-02 에는 7일 경과로 임계(14) 안)
-    r1 = run_audit(as_of="2027-01-02")
+    # 2027-01-08: 아크(기준일 12-22, 17일 경과)만 stale. LoL·TFT 는 다음 패치(01-07)가
+    # 지나 overdue, 실버(191-B 기준일 12-28, 11일 경과)는 임계(14) 안
+    r1 = run_audit(as_of="2027-01-08")
     stale1 = hits(r1, "PM4", level="warn")
-    assert [f["game"] for f in stale1] == ["silver-palace"]
-    assert r1["games"]["silver-palace"]["checked_age_days"] == 18 and r1["games"]["silver-palace"]["stale"] is True
+    assert [f["game"] for f in stale1] == ["arc-raiders"]
+    assert r1["games"]["silver-palace"]["checked_age_days"] == 11 and r1["games"]["silver-palace"]["stale"] is False
     assert r1["games"]["lol"]["stale"] is False and r1["games"]["tft"]["stale"] is False
-    assert r1["games"]["arc-raiders"]["stale"] is False
-    assert hits(r1, "PM5") == []
+    assert r1["games"]["arc-raiders"]["stale"] is True
+    assert sorted(f["game"] for f in hits(r1, "PM5", level="warn")) == ["lol", "tft"]
 
-    # 2027-01-10: 네 게임 모두 stale + LoL·TFT 는 예정일(01-07)이 지나 overdue
+    # 2027-01-10: 실버(12-28, 13일) 제외 세 게임 stale + LoL·TFT 는 예정일(01-07)이 지나 overdue
     r2 = run_audit(as_of="2027-01-10")
-    assert {f["game"] for f in hits(r2, "PM4", level="warn")} == {"lol", "tft", "arc-raiders", "silver-palace"}
+    assert {f["game"] for f in hits(r2, "PM4", level="warn")} == {"lol", "tft", "arc-raiders"}
     overdue = hits(r2, "PM5", level="warn")
     assert sorted(f["game"] for f in overdue) == ["lol", "tft"]
     assert r2["games"]["lol"]["overdue"] is True and r2["games"]["tft"]["days_to_next_patch"] == -3

@@ -2555,9 +2555,7 @@ class Site:
         mods = []
         for module in game.modules_active():
             mods.append(f'<span>{esc(self.t(NAV_KEY[module], lang, game))}</span>')
-        for module in MODULES:
-            if game.status == "upcoming" and module not in game.modules:
-                mods.append(f'<span class="is-planned">{esc(self.t(NAV_KEY[module], lang, game))}</span>')
+        # 191-B: 없는 모듈은 카드에도 나열하지 않는다 (빈 방 표기 금지)
         cta = tr(game.meta.get("card", {}).get("cta"), lang) or self.t("hub.card.open", lang, game)
         summary = tr(game.meta.get("card", {}).get("summary"), lang)
         url = self.url(lang, game, "home")
@@ -3909,7 +3907,8 @@ class Site:
 
     # ---------------- 페이지: 출시 전 게임 ---------------- #
     def upcoming_body(self, game: Game, lang: str) -> str:
-        """086-C: 출시 전 허브 — 죽은 '준비 중' 탭·상태 알약·중복 알약을 걷어내고
+        """086-C/191-B: 출시 전 허브 — 죽은 '준비 중' 탭·상태 알약·중복 알약과
+        '출시 후 열릴 도구'·'아직 모르는 것(미확인)' 빈 방 섹션을 걷어내고
         GTA 6·ananta와 같은 '제목 → 부제 → 설명 → 4칸 스펙 → 주석' 히어로로 정리합니다."""
         meta = game.meta
         home = game.home or {}
@@ -3983,21 +3982,6 @@ class Site:
             for entry in meta.get("timeline", [])
         )
 
-        planned = "".join(
-            f"""
-      <article class="card tool-card is-planned">
-        <div class="tool-tag">{esc(self.t("game.tools.planned", lang, game))} · {esc(self.t(NAV_KEY[module], lang, game))}</div>
-        <h3>{esc(self.t(f"{TOOL_KEY[module]}.title", lang, game))}</h3>
-        <p>{esc(self.t(f"{TOOL_KEY[module]}.desc", lang, game))}</p>
-      </article>"""
-            for module in MODULES
-        )
-
-        questions = "".join(
-            f'<li><span class="badge">{esc(self.t("status.unconfirmed", lang, game))}</span>{esc(tr(q.get("label"), lang))}</li>'
-            for q in meta.get("open_questions", [])
-        )
-
         official_links = "".join(
             f'<li><a class="src-link" href="{esc(link["url"])}" rel="noopener nofollow" target="_blank">'
             f'{esc(link["label"])}</a><span class="small muted">{esc(link.get("verified_at", ""))}</span></li>'
@@ -4067,27 +4051,7 @@ class Site:
   </div>
 </section>
 
-<section class="section">
-  <div class="wrap">
-    <div class="section-head">
-      <h2>{esc(self.t("upcoming.modules.title", lang, game))}</h2>
-      <p>{esc(self.t("upcoming.modules.sub", lang, game))}</p>
-    </div>
-    <div class="grid grid-3">{planned}
-    </div>
-  </div>
-</section>
 
-<section class="section">
-  <div class="wrap">
-    <div class="section-head">
-      <h2>{esc(self.t("upcoming.questions.title", lang, game))}</h2>
-      <p>{esc(self.t("upcoming.questions.sub", lang, game))}</p>
-    </div>
-    <ul class="question-list">{questions}
-    </ul>
-  </div>
-</section>
 
 <section class="section">
   <div class="wrap">
@@ -7470,9 +7434,6 @@ body[data-game="__SLUG__"][data-page="home"] .know-list{gap:8px}
 body[data-game="__SLUG__"][data-page="home"] .know-item{padding:12px 14px;border-radius:11px;background:var(--panel,var(--surface));border:1px solid var(--line,var(--border));gap:10px}
 body[data-game="__SLUG__"][data-page="home"] .know-item>.badge{min-width:0;margin-top:2px}
 body[data-game="__SLUG__"][data-page="home"] .know-label{margin:0;font-size:13.5px;line-height:1.55;word-break:keep-all;overflow-wrap:break-word}
-body[data-game="__SLUG__"][data-page="home"] .question-list li{background:var(--panel,var(--surface));border:1px solid var(--line,var(--border));border-radius:10px;padding:10px 12px;font-size:13px;color:var(--text-2,var(--muted))}
-body[data-game="__SLUG__"][data-page="home"] .tool-card.is-planned{opacity:1;border-style:solid;background:var(--panel,var(--surface))}
-body[data-game="__SLUG__"][data-page="home"] .tool-card .tool-tag{font-size:11.5px;font-weight:700;letter-spacing:.02em;color:var(--text-3,var(--muted-2))}
 body[data-game="__SLUG__"][data-page="home"] .official-links li{flex-wrap:wrap}
 @media (max-width:760px){
 body[data-game="__SLUG__"][data-page="home"] .up-specs{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
