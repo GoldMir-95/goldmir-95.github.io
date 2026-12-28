@@ -515,31 +515,6 @@
   .db-chip .n { font-family: var(--mono); font-size: 11.5px; opacity: .85; margin-left: 3px; }
   .db-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(182px, 1fr)); gap: 9px; }
   @media (max-width: 420px) { .db-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); } }
-  /* 188-B CLS: #roster-grid는 HTML에서 비어 있고 본문 끝 인라인 스크립트
-     (renderSquad→renderRoster)가 채운다. 그 전에 첫 페인트가 나가면 아래
-     DETAILS.nx-intro-more와 ASIDE.nx-rail이 통째로 밀린다(@360 간헐 0.1127).
-     :empty일 때만 최종 높이를 예약해 차단한다(필터로 카드가 줄면 빈 공간이
-     남지 않음). 예약값은 캐릭터 20명·최종 스타일(nexa-chrome.css의
-     ≤520px 카드 padding-bottom 38px 포함) 기준 폭별 실측 단계값이다.
-     로스터 인원이나 카드 높이가 바뀌면 다시 실측할 것
-     (tests/188b/test_188b_silver_roster_cls.py가 인원·예약값을 고정). */
-  #roster-grid:empty { min-height: 1003px; }
-  @media (max-width: 1167px) { #roster-grid:empty { min-height: 1408px; } }
-  @media (max-width: 1040px) { #roster-grid:empty { min-height: 800px; } }
-  @media (max-width: 1004px) { #roster-grid:empty { min-height: 1003px; } }
-  @media (max-width: 811px) { #roster-grid:empty { min-height: 1408px; } }
-  @media (max-width: 640px) { #roster-grid:empty { min-height: 1352px; } }
-  @media (max-width: 606px) { #roster-grid:empty { min-height: 1675px; } }
-  @media (max-width: 589px) { #roster-grid:empty { min-height: 1878px; } }
-  @media (max-width: 565px) { #roster-grid:empty { min-height: 1936px; } }
-  @media (max-width: 520px) { #roster-grid:empty { min-height: 2016px; } }
-  @media (max-width: 414px) { #roster-grid:empty { min-height: 2045px; } }
-  @media (max-width: 404px) { #roster-grid:empty { min-height: 2061px; } }
-  @media (max-width: 399px) { #roster-grid:empty { min-height: 2107px; } }
-  @media (max-width: 389px) { #roster-grid:empty { min-height: 2264px; } }
-  @media (max-width: 369px) { #roster-grid:empty { min-height: 2339px; } }
-  @media (max-width: 359px) { #roster-grid:empty { min-height: 2389px; } }
-  @media (max-width: 349px) { #roster-grid:empty { min-height: 3462px; } }
   .db-card {
     position: relative; display: flex; flex-direction: column; gap: 6px; text-align: left;
     padding: 11px 12px 10px; border-radius: var(--radius-sm); border: 1px solid var(--line);
@@ -1313,6 +1288,7 @@
   @media (prefers-reduced-motion: reduce) {
     .gcard, .db-card, .mission-card, .chip, .db-chip { transition: none !important; transform: none !important; }
   }
+  #roster-grid { min-height: 820px; }
   .nx-intro-more { margin-top: 8px; max-width: 68ch; }
   .nx-intro-more summary { cursor: pointer; font-size: 12px; font-weight: 700; color: var(--text-3, #666); padding-block: 4px; }
   .nx-intro-more summary:hover { color: var(--text-2, #444); }
@@ -2585,6 +2561,7 @@ let selectedSlug = "";
 let spoilerShield = localStorage.getItem("sp_spoiler") === "1"; /* 115-B: 가림 상태 유지 */
 let favSlugs = JSON.parse(localStorage.getItem("sp_favs") || "[]");
 let completedSteps = JSON.parse(localStorage.getItem("sp_steps") || "{}");
+let currentShareSummary = ""; /* 189-B: 3줄 답변 복사문은 onclick 속성에 인라인하지 않고 여기에 보관(따옴표 포함 임무 문구에서 속성 깨짐 방지) */
 let tumbler = [0, 0, 0, 0];
 let selectedSquad = JSON.parse(localStorage.getItem("sp_squad") || "[]");
 /* 사고 실험 2팀 모드 — 1팀은 기존 selectedSquad, 2팀은 selectedSquad2 에 둡니다.
@@ -2870,13 +2847,14 @@ function renderDetailPanel(m) {
   const blurCls = spoilerShield ? "blur" : "";
   const shareSummary = "[실버 팰리스] " + m.title + "\n▶ 다음 행동: " + m.next_action +
     "\n▶ 위치: " + m.location_or_requirement + "\n▶ 바로보기: " + shareUrlFor(m.slug);
+  currentShareSummary = shareSummary;
 
   detailEl.innerHTML =
     '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px">' +
       '<button type="button" class="btn btn--quiet btn--sm" onclick="mobileBackToList()">목록으로</button>' +
       '<div class="btn-row">' +
         '<button type="button" class="btn btn--quiet btn--sm" aria-pressed="' + (spoilerShield ? "true" : "false") + '" onclick="toggleSpoiler()">스포일러 가림 ' + (spoilerShield ? "ON" : "OFF") + '</button>' +
-        '<button type="button" class="btn btn--gold btn--sm" onclick=\'copyText(' + JSON.stringify(shareSummary) + ', "커뮤니티 답변 형식으로 복사했습니다.")\' aria-label="커뮤니티 3줄 답변 복사">3줄 답변 복사</button>' +
+        '<button type="button" class="btn btn--gold btn--sm" onclick="copyText(currentShareSummary, \'커뮤니티 답변 형식으로 복사했습니다.\')" aria-label="커뮤니티 3줄 답변 복사">3줄 답변 복사</button>' +
       '</div>' +
     '</div>' +
     '<div style="margin-top:14px"><span class="pill pill--gold">/silver-palace/missions/' + m.slug + '</span>' +
@@ -4625,11 +4603,13 @@ function applyCouponExpiry(nowMs) {
       if (label) label.textContent = "만료";
       else btn.textContent = "만료";
     });
-    /* 078: 만료된 쿠폰 카드에서는 ‘바로 교환 ↗’ 딥링크도 숨깁니다. */
+    /* 078: 만료된 쿠폰 카드에서는 ‘바로 교환 ↗’ 딥링크도 숨깁니다.
+       189-B: href를 지우면 href 없는 앵커가 남아 결함으로 잡히므로 href는 유지하고
+       숨김 + aria-hidden + tabindex=-1로 도달만 차단합니다. */
     card.querySelectorAll("[data-coupon-redeem]").forEach(a => {
       a.style.display = "none";
       a.setAttribute("aria-hidden", "true");
-      a.removeAttribute("href");
+      a.setAttribute("tabindex", "-1");
     });
     const note = card.querySelector("[data-coupon-note]");
     if (note && note.textContent.indexOf("더 이상 입력할 수 없습니다") === -1) {

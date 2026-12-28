@@ -26,7 +26,7 @@
       auto: "자동 확인됨",
       go: "바로 가기",
       steps: [
-        ["관심 게임 고르기", "아래 게임 목록에서 자주 하는 게임을 골라 즐겨찾기에 고정하세요."],
+        ["관심 게임 고르기", "게임 목록에서 자주 하는 게임을 골라 즐겨찾기에 고정하세요."],
         ["인기 도구 둘러보기", "게임 허브와 계산기·티어표 같은 도구를 한 번 열어보세요."],
         ["리딤 코드 확인하기", "지금 쓸 수 있는 쿠폰이 있는지 리딤 코드 센터에서 확인하세요."],
         ["일정 챙기기", "게임 캘린더에서 업데이트·이벤트 일정을 확인하세요."],
@@ -44,7 +44,7 @@
       auto: "Auto-checked",
       go: "Open",
       steps: [
-        ["Pick your games", "Choose the games you play from the list below and pin them as favourites."],
+        ["Pick your games", "Choose the games you play from the list and pin them as favourites."],
         ["Browse popular tools", "Open a game hub and try a tool such as a calculator or tier list."],
         ["Check redeem codes", "See which coupons are active right now in the Redeem Code Center."],
         ["Check the schedule", "Look at upcoming updates and events in the Game Calendar."],
@@ -62,7 +62,7 @@
       auto: "自動確認",
       go: "前往",
       steps: [
-        ["挑選關注的遊戲", "在下方遊戲列表挑選常玩的遊戲，固定到我的最愛。"],
+        ["挑選關注的遊戲", "在遊戲列表挑選常玩的遊戲，固定到我的最愛。"],
         ["逛逛熱門工具", "打開一個遊戲中心，試試計算機或強度表等工具。"],
         ["查看兌換碼", "在兌換碼中心確認現在能用的優惠券。"],
         ["查看行程", "在遊戲行事曆確認更新與活動日期。"],

@@ -476,7 +476,7 @@ def main() -> int:
                        hrefs: l.map(a => a.getAttribute('href')), shared: !!window.NEXA_CODES };
             }""")
             check("silver-palace coupon redeem links present + hidden when expired",
-                  sp["n"] >= 2 and sp["visible"] == 0 and all(h is None for h in sp["hrefs"]) and sp["shared"])
+                  sp["n"] >= 2 and sp["visible"] == 0 and all(h for h in sp["hrefs"]) and sp["shared"])  # 189-B: 만료 시에도 href 유지(숨김+tabindex=-1)
             health = page_health(page)
             check("silver-palace overflow 0/broken 0/errors 0",
                   health["overflow"] == 0 and health["broken"] == 0 and len(page_errors) == 0)

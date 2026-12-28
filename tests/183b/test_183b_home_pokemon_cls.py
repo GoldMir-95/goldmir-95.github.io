@@ -22,11 +22,11 @@ def read(rel):
 
 
 class HomeSlotTest(unittest.TestCase):
-    def test_build_emits_slot_before_games(self):
+    def test_build_emits_slot_after_games(self):  # 189-B: #games 뒤로 이동
         build = read("scripts/build.py")
         slot = '<section class="nx172b nx172b-slot" data-nx172b-slot aria-hidden="true"></section>'
         self.assertIn(slot, build)
-        self.assertLess(build.index(slot), build.index('<section class="nh-sec nh-games" id="games">'))
+        self.assertGreater(build.index(slot), build.index('<section class="nh-sec nh-games" id="games">'))
 
     def test_js_fills_slot_in_place(self):
         js = read("site/static/js/nexa-172b.js")

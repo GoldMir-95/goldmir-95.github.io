@@ -829,6 +829,102 @@
     html[data-nxs-game="arc-raiders"] .arc-adv-fold { margin: 0 12px 8px; }
     html[data-nxs-game="arc-raiders"] .own-miss-fold { margin-left: 0; }
   }
+
+  /* ===== 189-B 묶음3: 모바일 총높이 압축 (≤640px 전용, 내용 삭제 없음) =====
+     실측 @390: 총 11,315px 중 무기 26행 4,618 + 무기 핵심 지표(nx166) 2,036 +
+     우측 레일 5카드 세로 적층 1,477 + 장비 845가 대부분. 데스크톱은 무변경.
+     - 무기 행: 설명·스펙을 한 줄 말줄임으로 (전문은 행 클릭 상세 모달에 그대로)
+     - 핵심 지표·레일·빠른 진입: 세로 적층 대신 가로 스냅 스크롤 (전부 접근 가능)
+     - 장비 행·푸터·사전렌더: 패딩/줄수만 압축 */
+  /* 189-B 장비 접기: 데스크톱은 항상 펼침(요약 클릭 비활성), 모바일만 접힘 */
+  html[data-nxs-game="arc-raiders"] .arc-gear-fold > summary { list-style: none; cursor: pointer; }
+  html[data-nxs-game="arc-raiders"] .arc-gear-fold > summary::-webkit-details-marker { display: none; }
+  html[data-nxs-game="arc-raiders"] .arc-gear-hint { display: none; margin-left: auto; font-size: 12px; font-weight: 800; color: var(--gold-2); white-space: nowrap; }
+  html[data-nxs-game="arc-raiders"] .arc-gear-fold:not([open]) .arc-gear-hint::after { content: "펼치기 ▾"; }
+  html[data-nxs-game="arc-raiders"] .arc-gear-fold[open] .arc-gear-hint::after { content: "접기 ▴"; }
+  @media (min-width: 641px) {
+    html[data-nxs-game="arc-raiders"] .arc-gear-fold > summary { pointer-events: none; cursor: default; }
+  }
+  @media (max-width: 640px) {
+    html[data-nxs-game="arc-raiders"] .arc-gear-hint { display: inline; }
+    /* 빠른 진입 점프 앵커: 2x2 적층 → 한 줄 가로 스크롤 */
+    html[data-nxs-game="arc-raiders"] .quick-entry {
+      display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 8px;
+      margin: 2px 0 8px; padding-bottom: 2px; scrollbar-width: none;
+      -webkit-overflow-scrolling: touch; scroll-snap-type: x proximity;
+    }
+    html[data-nxs-game="arc-raiders"] .quick-entry::-webkit-scrollbar { display: none; }
+    html[data-nxs-game="arc-raiders"] .qe-card {
+      flex: 0 0 148px; scroll-snap-align: start; padding: 9px 11px;
+    }
+    html[data-nxs-game="arc-raiders"] .qe-card strong { font-size: 13px; }
+    html[data-nxs-game="arc-raiders"] .qe-card span {
+      font-size: 11.5px; line-height: 1.4; white-space: nowrap;
+      overflow: hidden; text-overflow: ellipsis;
+    }
+    html[data-nxs-game="arc-raiders"] .nx-lede { font-size: 12.5px; line-height: 1.5; }
+    html[data-nxs-game="arc-raiders"] .arc-intro summary { padding-block: 6px; }
+
+    /* 무기 표 상단: 검색+정렬/보기 한 줄 유지 */
+    html[data-nxs-game="arc-raiders"] .arc-topbar .search { flex: 1 1 92px; min-width: 0; }
+    html[data-nxs-game="arc-raiders"] .arc-topbar .search input { min-width: 0; }
+    html[data-nxs-game="arc-raiders"] .arc-sort-wrap > span { display: none; }
+    html[data-nxs-game="arc-raiders"] .arc-sort-wrap select { padding: 4px 6px; }
+    html[data-nxs-game="arc-raiders"] .view-toggle button { padding: 4px 10px; }
+    html[data-nxs-game="arc-raiders"] .owned-strip { padding: 6px 12px; }
+
+    /* 무기 행 컴팩트: 이름+설명 한 줄+스펙 한 줄 */
+    html[data-nxs-game="arc-raiders"] .wrow { padding-block: 7px; }
+    html[data-nxs-game="arc-raiders"] .wname strong { font-size: 13.5px; }
+    /* 장갑 배지는 모바일 행에서만 숨김 (상세 모달·상세 필터에 그대로 있음, 겹침 방지) */
+    html[data-nxs-game="arc-raiders"] .wname .armor { display: none; }
+    html[data-nxs-game="arc-raiders"] .weapon-icon { width: 52px; height: 28px; margin-right: 7px; }
+    html[data-nxs-game="arc-raiders"] .weapon-mark { width: 32px; height: 28px; margin-right: 7px; }
+    html[data-nxs-game="arc-raiders"] .wname small.wdesc,
+    html[data-nxs-game="arc-raiders"] .wname small.wspec {
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.45;
+    }
+    html[data-nxs-game="arc-raiders"] .tt { min-height: 22px; padding: 2px 4px; }
+
+    /* 장비: 행 패딩만 축소 (힌트 전문 유지) */
+    html[data-nxs-game="arc-raiders"] .eq-row { padding: 6px 12px; grid-template-columns: 88px minmax(0, 1fr); }
+
+    /* 무기 핵심 지표(nx166 주입): 26카드 세로 적층 → 가로 스냅 스크롤 */
+    html[data-nxs-game="arc-raiders"] .nx166 { margin: 0; padding: 12px; }
+    html[data-nxs-game="arc-raiders"] .nx166-grid {
+      display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 8px;
+      padding-bottom: 2px; scrollbar-width: none;
+      -webkit-overflow-scrolling: touch; scroll-snap-type: x proximity;
+    }
+    html[data-nxs-game="arc-raiders"] .nx166-grid::-webkit-scrollbar { display: none; }
+    html[data-nxs-game="arc-raiders"] .nx166-card { flex: 0 0 172px; scroll-snap-align: start; padding: 9px 11px; }
+    /* 주입 전 예약 슬롯: 마운트 시 아래 콘텐츠 밀림 방지 (모바일 실측 높이) */
+    html[data-nxs-game="arc-raiders"] [data-nx166-slot] { min-height: 228px; }
+
+    /* 우측 레일 5카드: 세로 적층 → 가로 스냅 스크롤 */
+    html[data-nxs-game="arc-raiders"] .nx-rail {
+      flex-direction: row; overflow-x: auto; gap: 12px; padding-bottom: 2px;
+      scrollbar-width: none; -webkit-overflow-scrolling: touch;
+      scroll-snap-type: x proximity; align-items: stretch;
+    }
+    html[data-nxs-game="arc-raiders"] .nx-rail::-webkit-scrollbar { display: none; }
+    html[data-nxs-game="arc-raiders"] .nx-rail > .nx-card {
+      flex: 0 0 min(86%, 330px); scroll-snap-align: start; min-width: 0;
+    }
+
+    /* 사전렌더 도구 목록·푸터 압축 */
+    html[data-nxs-game="arc-raiders"] .prerender-summary .nx-linklist {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 10px;
+    }
+    html[data-nxs-game="arc-raiders"] .foot { padding: 14px 0 20px; }
+    html[data-nxs-game="arc-raiders"] .foot-note { line-height: 1.55; }
+
+    /* 181-B 예약값 갱신: 컴팩트 행 기준 #wrows 최종 높이 (189-B 실측) */
+    html[data-nxs-game="arc-raiders"] #wrows:empty { min-height: 1912px; }
+  }
+  @media (max-width: 520px) {
+    html[data-nxs-game="arc-raiders"] #wrows:empty { min-height: 2352px; }
+  }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -975,10 +1071,12 @@
       </div>
 
       <div class="nx-card" id="gear">
-        <div class="nx-ch">
+        <details class="arc-gear-fold" open>
+        <summary class="nx-ch">
           <h2>방패 · 증강 · 퀵유즈</h2>
           <small>무기는 탄만 있으면 되지만, 방패는 증강이 받쳐 줘야 합니다</small>
-        </div>
+          <span class="arc-gear-hint" aria-hidden="true"></span>
+        </summary>
         <div class="eq-row head" aria-hidden="true">
           <span>방패</span><span>충전</span><span class="hide-m">경감</span><span class="hide-m">이속</span><span>호환 증강</span>
         </div>
@@ -1005,7 +1103,14 @@
         <div style="padding:11px 14px 13px">
           <p class="note">방패는 체력 추가가 아니라 <b>피해 경감</b>입니다. 충전이 1이라도 남아 있으면 들어오는 한 방은 똑같이 경감되고, 충전이 다 닳을 때마다 내구도가 20%씩 줄어 5번 완전 방전에 파손됩니다.</p>
         </div>
+        </details>
       </div>
+      <script>/* 189-B: 모바일에서만 장비 카드 접기 (파싱 중 실행이라 CLS 없음, 내용 삭제 아님) */
+      if (window.matchMedia && matchMedia('(max-width: 640px)').matches) {
+        var gf = document.querySelector('.arc-gear-fold'); if (gf) gf.removeAttribute('open');
+      }</script>
+      <!-- 189-B: 무기 핵심 지표(nx166) 예약 슬롯 — 주입 위치 고정 + 모바일 높이 예약으로 CLS 방지 -->
+      <div data-nx166-slot aria-hidden="true"></div>
     </section>
 
     <!-- ============================ 로드아웃 플래너 ============================ -->
