@@ -1,0 +1,497 @@
+{
+  "schema_version": "195c-batch2-final-1.0",
+  "base_source_sha": "870a7dadf58d3035704d613a2ed3777e74f6f070",
+  "pr339_190c_fix": {
+    "pr_number": 339,
+    "head_sha": "acdd9b5",
+    "file": "tests/190c/test_190c_vercel_live_audit.py",
+    "live_test_result": "3 passed, 0 failed",
+    "pii_202_accepted": true
+  },
+  "batch2_combined": {
+    "prs": [
+      347,
+      345,
+      346
+    ],
+    "pr_details": [
+      {
+        "number": 347,
+        "track": "192-B",
+        "includes": [
+          338,
+          341,
+          342
+        ],
+        "head_sha": "4425c84"
+      },
+      {
+        "number": 345,
+        "track": "194-A",
+        "head_sha": "5836258"
+      },
+      {
+        "number": 346,
+        "track": "193-A",
+        "head_sha": "c18cc56"
+      }
+    ],
+    "overlaps": {
+      "347_345": 0,
+      "347_346": 0,
+      "345_346": 0
+    },
+    "git_conflicts": 0,
+    "verdict": "READY_BATCH2A",
+    "gates": {
+      "build_py": "PASS",
+      "check_build_py": {
+        "content_pages": 123,
+        "html_pages": 162,
+        "errors": 0,
+        "warnings": 0
+      },
+      "run_js_tests_py": "PASS",
+      "verify_images_py": {
+        "errors": 0,
+        "warnings": 0
+      },
+      "pytest_8_suites": {
+        "passed": 76,
+        "failed": 0,
+        "subtests_passed": 8,
+        "env_errors_missing_pglast": 8,
+        "ignored_standalone": "tests/191b/test_191b_upcoming_empty_rooms.py"
+      },
+      "standalone_191b_upcoming_empty_rooms": {
+        "passed": 120,
+        "failed": 0
+      },
+      "unittest_188b": {
+        "passed": 6,
+        "failed": 0
+      },
+      "unittest_189b": {
+        "passed": 9,
+        "failed": 0
+      },
+      "standalone_189b_arc_mobile_height": {
+        "failures": 0
+      },
+      "freshness_dry_run": {
+        "as_of": "2026-12-28T20:00:00+09:00",
+        "refresh_needed": false,
+        "hubs": [
+          {
+            "slug": "lol",
+            "checked_at": "2026-12-26",
+            "age_days": 2,
+            "state": "fresh",
+            "due": false
+          },
+          {
+            "slug": "tft",
+            "checked_at": "2026-12-26",
+            "age_days": 2,
+            "state": "fresh",
+            "due": false
+          },
+          {
+            "slug": "silver-palace",
+            "checked_at": "2026-12-28",
+            "age_days": 0,
+            "state": "fresh",
+            "due": false
+          }
+        ]
+      },
+      "audit_seo_schema_rich": {
+        "status": "pass",
+        "errors": 0,
+        "warnings": 0,
+        "infos": 2,
+        "min_html_pages": 162
+      }
+    },
+    "playwright_e2e": {
+      "all_9_pass": true,
+      "runs_per_viewport": 3,
+      "cls_lcp_9": [
+        {
+          "path": "/ko/",
+          "viewport": "360x800",
+          "scheme": "dark",
+          "runs_cls": [
+            0.0388,
+            0.004,
+            0.004
+          ],
+          "max_cls": 0.0388,
+          "runs_lcp_ms": [
+            600,
+            388,
+            292
+          ],
+          "max_lcp_ms": 600,
+          "max_ovf_px": 0,
+          "first_party_console_errors": 0,
+          "sandbox_dns_console_errors": 0,
+          "pageerror": 0,
+          "pageerror_detail": [],
+          "worst_cls_sources": [],
+          "pass": true
+        },
+        {
+          "path": "/ko/",
+          "viewport": "390x844",
+          "scheme": "dark",
+          "runs_cls": [
+            0.0038,
+            0.0038,
+            0.0038
+          ],
+          "max_cls": 0.0038,
+          "runs_lcp_ms": [
+            316,
+            284,
+            308
+          ],
+          "max_lcp_ms": 316,
+          "max_ovf_px": 0,
+          "first_party_console_errors": 0,
+          "sandbox_dns_console_errors": 0,
+          "pageerror": 0,
+          "pageerror_detail": [],
+          "worst_cls_sources": [],
+          "pass": true
+        },
+        {
+          "path": "/lol/",
+          "viewport": "390x844",
+          "scheme": "dark",
+          "runs_cls": [
+            0.0016,
+            0.0016,
+            0.0016
+          ],
+          "max_cls": 0.0016,
+          "runs_lcp_ms": [
+            520,
+            432,
+            456
+          ],
+          "max_lcp_ms": 520,
+          "max_ovf_px": 0,
+          "first_party_console_errors": 0,
+          "sandbox_dns_console_errors": 180,
+          "pageerror": 0,
+          "pageerror_detail": [],
+          "worst_cls_sources": [],
+          "pass": true
+        },
+        {
+          "path": "/lol/",
+          "viewport": "1280x800",
+          "scheme": "dark",
+          "runs_cls": [
+            0.0374,
+            0.0374,
+            0.0483
+          ],
+          "max_cls": 0.0483,
+          "runs_lcp_ms": [
+            408,
+            404,
+            364
+          ],
+          "max_lcp_ms": 408,
+          "max_ovf_px": 0,
+          "first_party_console_errors": 0,
+          "sandbox_dns_console_errors": 192,
+          "pageerror": 0,
+          "pageerror_detail": [],
+          "worst_cls_sources": [],
+          "pass": true
+        },
+        {
+          "path": "/tft/",
+          "viewport": "390x844",
+          "scheme": "dark",
+          "runs_cls": [
+            0.0314,
+            0.0314,
+            0.0314
+          ],
+          "max_cls": 0.0314,
+          "runs_lcp_ms": [
+            200,
+            212,
+            176
+          ],
+          "max_lcp_ms": 212,
+          "max_ovf_px": 0,
+          "first_party_console_errors": 0,
+          "sandbox_dns_console_errors": 255,
+          "pageerror": 0,
+          "pageerror_detail": [],
+          "worst_cls_sources": [],
+          "pass": true
+        },
+        {
+          "path": "/tft/",
+          "viewport": "1280x800",
+          "scheme": "dark",
+          "runs_cls": [
+            0.0228,
+            0.0283,
+            0.0228
+          ],
+          "max_cls": 0.0283,
+          "runs_lcp_ms": [
+            444,
+            236,
+            460
+          ],
+          "max_lcp_ms": 460,
+          "max_ovf_px": 0,
+          "first_party_console_errors": 0,
+          "sandbox_dns_console_errors": 255,
+          "pageerror": 0,
+          "pageerror_detail": [],
+          "worst_cls_sources": [],
+          "pass": true
+        },
+        {
+          "path": "/silver-palace/",
+          "viewport": "360x800",
+          "scheme": "dark",
+          "runs_cls": [
+            0.0028,
+            0.0028,
+            0.0028
+          ],
+          "max_cls": 0.0028,
+          "runs_lcp_ms": [
+            192,
+            196,
+            220
+          ],
+          "max_lcp_ms": 220,
+          "max_ovf_px": 0,
+          "first_party_console_errors": 0,
+          "sandbox_dns_console_errors": 0,
+          "pageerror": 0,
+          "pageerror_detail": [],
+          "worst_cls_sources": [],
+          "pass": true
+        },
+        {
+          "path": "/pokemon/",
+          "viewport": "768x1024",
+          "scheme": "dark",
+          "runs_cls": [
+            0.0021,
+            0.0021,
+            0.0021
+          ],
+          "max_cls": 0.0021,
+          "runs_lcp_ms": [
+            516,
+            480,
+            476
+          ],
+          "max_lcp_ms": 516,
+          "max_ovf_px": -15,
+          "first_party_console_errors": 0,
+          "sandbox_dns_console_errors": 0,
+          "pageerror": 0,
+          "pageerror_detail": [],
+          "worst_cls_sources": [],
+          "pass": true
+        },
+        {
+          "path": "/arc-raiders/",
+          "viewport": "768x1024",
+          "scheme": "light",
+          "runs_cls": [
+            0,
+            0,
+            0
+          ],
+          "max_cls": 0,
+          "runs_lcp_ms": [
+            348,
+            332,
+            340
+          ],
+          "max_lcp_ms": 348,
+          "max_ovf_px": -15,
+          "first_party_console_errors": 0,
+          "sandbox_dns_console_errors": 0,
+          "pageerror": 0,
+          "pageerror_detail": [],
+          "worst_cls_sources": [],
+          "pass": true
+        }
+      ],
+      "extra_190b": {
+        "ko_390": {
+          "h1TopY": 172,
+          "jumpTopY": 56,
+          "jumpBottomY": 106,
+          "routineHeight": 44,
+          "gamesTopY": 162,
+          "gamesBottomY": 1569,
+          "cardTopY": 420,
+          "nx172bTopY": 1583,
+          "nx172AfterGames": true,
+          "scrollHeight": 4560,
+          "ovfPx": 0
+        },
+        "lol_390": {
+          "heroTitleTopY": 152,
+          "bannerHeight": 48,
+          "lolDailyTopY": 360,
+          "lolDailyHeight": 44,
+          "pickTopY": 412,
+          "champQTopY": 489,
+          "cmpTopY": 4360,
+          "pickOrder": "1",
+          "cmpOrder": "3",
+          "scrollHeight": 7472,
+          "ovfPx": 0
+        }
+      },
+      "empty_rooms_191b_all_ok": true,
+      "silver_basis_191b": {
+        "has_28_basis": true,
+        "has_28_official": true,
+        "has_16_basis": false,
+        "has_16_official": false,
+        "visible_2026_12_28": true,
+        "ok": true
+      },
+      "my_sync_e2e_191b_all_ok": true
+    }
+  },
+  "core_4_checks": {
+    "check1_vercel_unified_search": {
+      "pending_track": "195-A",
+      "total": 0,
+      "sources_total": 8,
+      "sources_missing": 8,
+      "status": "PENDING_195A"
+    },
+    "check2_one_hand_390": {
+      "pending_track": "195-B",
+      "inputs_under_16px_total": 0,
+      "pages_with_btn_under_44": {
+        "/ko/": 5
+      },
+      "ko_genre_tabs_min_h_px": 32,
+      "status": "PENDING_195B"
+    },
+    "check3_coupon_retention": {
+      "pending_track": "195-B",
+      "codes_used_persisted": false,
+      "home_has_uncopied_strip": false,
+      "my_sync_e2e_3vp_ok": true,
+      "status": "PENDING_195B"
+    },
+    "check4_5hub_ctr_meta": {
+      "pending_track": "195-B",
+      "hubs": {
+        "silver-palace": {
+          "title": "실버 팰리스 공략 | 캐릭터 20명 도감·파티 빌더·활력·천장 계산",
+          "title_len": 37,
+          "description": "실버 팰리스(Silver Palace) 1.0 공략 허브. 캐릭터 20명 도감과 추천 조합·4인 파티 빌더, 7속성 상성, 금고 31곳·퍼즐 8종, 보스 12종 내성·테너시티 표, 게이트 8종 임플리먼트 파밍표, 공략 52건 검색, 쿠폰 SILVERPALACE1214(12-22…",
+          "desc_len": 156,
+          "desc_truncated": true,
+          "og_description": "1.0 캐릭터 20명 도감과 추천 조합·4인 파티 빌더, 7속성 상성, 금고 31곳·퍼즐 8종, 보스 12종 내성·테너시티 표, 게이트 8종 임플리먼트 파밍표, 공략 52건 검색, 쿠폰 SILVERPALACE1214(12-22 00:59까지)와 활력 240·천장 계산기.",
+          "og_desc_len": 151,
+          "og_desc_truncated": false,
+          "has_SILVERPALACE1214": true
+        },
+        "lol": {
+          "title": "LoL 챔피언 티어표 · 빌드 · 룬 · 카운터 · 증강 3택 · 초보 가이드 FAQ | 리그 오브 레전드 26.24",
+          "title_len": 65,
+          "description": "리그 오브 레전드 허브. 역할·티어 필터와 정렬로 보는 전체 챔피언 목록·상세 추천 24챔피언 티어표, 챔피언별 빌드·추천 룬·카운터, 인게임 10초 증강 3택 비교기와 결과 공유 링크, 증강 도감·시너지 조합, 초보 가이드 FAQ, 솔로 랭크 전 포지션 추천(탑 실측·그 외 NEXA…",
+          "desc_len": 160,
+          "desc_truncated": true,
+          "og_description": "전체 챔피언 목록, 역할·티어 필터 상세 추천 24챔피언 티어표, 빌드·추천 룬·카운터, 10초 증강 3택 비교기·결과 공유 링크, 증강 시너지 조합, 초보 가이드 FAQ, 솔로 랭크 전 포지션 추천(탑 실측·그 외 추천 티어).",
+          "og_desc_len": 128,
+          "og_desc_truncated": false,
+          "has_SILVERPALACE1214": false
+        },
+        "tft": {
+          "title": "롤토체스 시즌 19 19.2 메타 덱 티어표 · 아이템 조합표 | 현재 패치 19.2",
+          "title_len": 47,
+          "description": "롤토체스 시즌 19 프리즘 투어 허브. 패치 19.2 메타 덱 티어표(S/A)입니다. 완성 아이템 36종 조합 계산기, 덱별 핵심 유닛·추천 아이템·레벨업 타이밍, 증강 티어와 실전 팁을 한 화면에 정리했습니다.",
+          "desc_len": 118,
+          "desc_truncated": false,
+          "og_description": "패치 19.2 · 덱 11종 메타 티어표(19.2 집계, 2026-12-26 확인). 완성 아이템 36종 조합 계산기, 증강 티어와 스테이지별 실전 팁.",
+          "og_desc_len": 85,
+          "og_desc_truncated": false,
+          "has_SILVERPALACE1214": false
+        },
+        "pokemon": {
+          "title": "포켓몬 챔피언스 사용률 랭킹 · 18타입 상성 계산기 | 포챔스",
+          "title_len": 35,
+          "description": "포켓몬 챔피언스(포챔스) 허브. 시즌 M-9 공식 랭크배틀 싱글·더블 사용률, 18타입 방어 상성 계산기, 실제 최상위 배틀팀 4팀과 샘플 세팅, 도구 채용률, 레귤레이션 M-D(메가진화) 기준 데이터를 한 화면에 정리했습니다.",
+          "desc_len": 127,
+          "desc_truncated": false,
+          "og_description": "시즌 M-9 싱글·더블 사용률, 18타입 상성 계산기, 실제 최상위 배틀팀 4팀, 도구 채용률까지 한 화면에.",
+          "og_desc_len": 61,
+          "og_desc_truncated": false,
+          "has_SILVERPALACE1214": false
+        },
+        "arc-raiders": {
+          "title": "아크 레이더스 무기 티어 · 로드아웃 플래너 | 맵·ARC 공략 2.11.0",
+          "title_len": 42,
+          "description": "아크 레이더스(ARC Raiders) 2.11.0 기준 무기 26종 티어·비교표(한줄 설명·ARC 장갑판 효과성·핵심 스펙), 출격 로드아웃 플래너와 체크리스트, 맵 7종·ARC 적 26종 공략, 초보·상황별 추천 로드아웃 가이드를 한 화면에 모았습니다.",
+          "desc_len": 142,
+          "desc_truncated": false,
+          "og_description": "무기 26종 티어·장갑 효과성·핵심 스펙, 로드아웃 플래너, 맵 7종과 ARC 26종 공략, 초보·상황별 가이드. 2.11.0 기준.",
+          "og_desc_len": 74,
+          "og_desc_truncated": false,
+          "has_SILVERPALACE1214": false
+        }
+      },
+      "any_expired_SILVERPALACE1214": true,
+      "truncated_descriptions": [
+        "silver-palace",
+        "lol"
+      ],
+      "playwright_9_pass": true,
+      "status": "PENDING_195B"
+    }
+  },
+  "merge_plan": {
+    "batch2a_order": [
+      347,
+      345,
+      346
+    ],
+    "batch2a_ownership_strict_fallback": [
+      338,
+      341,
+      345,
+      346
+    ],
+    "pending_batch2b_tracks": [
+      "195-A",
+      "195-B"
+    ],
+    "obsolete_cleanup_after_batch2a": [
+      338,
+      341,
+      342,
+      333,
+      335,
+      337,
+      340,
+      343,
+      344
+    ]
+  }
+}
