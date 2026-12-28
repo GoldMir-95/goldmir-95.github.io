@@ -7,9 +7,12 @@
     "node": ">=20.9.0"
   },
   "scripts": {
+    "predev": "node scripts/sync-search-data.mjs",
     "dev": "next dev",
+    "prebuild": "node scripts/sync-search-data.mjs",
     "build": "next build",
     "start": "next start",
+    "sync:search-data": "node scripts/sync-search-data.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
