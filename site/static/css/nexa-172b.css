@@ -44,7 +44,7 @@
 @media (prefers-reduced-motion:reduce){.nx172b-bar span{transition:none}}
 
 /* 183-B CLS 슬롯 예약: 177/179-B의 #games margin-top 예약을 빌드 슬롯
-   (.nx172b-slot, #games 바로 앞)의 min-height로 옮겼다. 슬롯은 첫 페인트부터
+   (.nx172b-slot, 189-B부터 #games 바로 뒤)의 min-height로 옮겼다. 슬롯은 첫 페인트부터
    흐름 안에 있어 margin 붕괴 보정(-8px)·:has() 의존이 없고, JS는 insertBefore
    없이 슬롯을 제자리에서 채운다. 값은 카드 실측 높이(언어·폭별, 179-B 표에서
    margin 보정분 6px을 뺀 값 + 데스크톱 552px 실측). 예약 마커가 없으면

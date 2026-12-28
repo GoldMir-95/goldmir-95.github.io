@@ -3076,9 +3076,6 @@ class Site:
     <ul class="nh-pinned-list" data-pinned-list></ul>
   </div>
 </section>
-<!-- 183-B CLS slot: JS fills the 172 onboarding card here instead of insertBefore;
-     reserve marker expands it to card height from first paint. -->
-<section class="nx172b nx172b-slot" data-nx172b-slot aria-hidden="true"></section>
 <section class="nh-sec nh-games" id="games">
   <div class="nh-wrap">
     <div class="nh-sec-head nh-sec-head--games">
@@ -3091,6 +3088,10 @@ class Site:
     <p class="nh-empty" data-game-empty hidden>{esc(self.P.get('hub.games.empty', lang))}</p>
   </div>
 </section>
+<!-- 189-B: 172 onboarding slot moved below #games (was above: h1 774px/first card
+     1032px @390 for new users). Slot+reserve min-height unchanged, so no CLS;
+     JS still fills it in place. -->
+<section class="nx172b nx172b-slot" data-nx172b-slot aria-hidden="true"></section>
 {self.hub_tools_teaser(lang)}
 {self.hub_guides_teaser(lang)}
 </div>"""

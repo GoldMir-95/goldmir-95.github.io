@@ -1603,6 +1603,12 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
     .strip .eyebrow,.strip .lede,.strip .nx-intro-more{display:none}
     .strip-inner{padding:10px 0 8px}
     .strip h1{font-size:20px;margin:0}
+    /* 189-B 모바일 첫화면: #champ-q가 1254px(비교기 카드 전체가 앞)이라
+       챔피언 선택을 비교기 앞으로 스왑. flex order만 바꿔 DOM·CLS 무변화.
+       데스크톱 140-B 비교기 우선(order:1)은 그대로. */
+    #view-mayhem>.champ-pick{order:1}
+    #view-mayhem>.cmp-card{order:3}
+    #view-mayhem>.nx099b-subtabs{margin-bottom:8px}
   }
   /* 147-B(B-3) /lol/ @390 CLS 0.0892→<0.05 여유: JS 렌더 전 빈 그리드가 아래
      카드를 화면 안에 두었다 밀어내는 시프트 제거 — 빈 상태에만 높이 예약.

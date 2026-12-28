@@ -2561,6 +2561,7 @@ let selectedSlug = "";
 let spoilerShield = localStorage.getItem("sp_spoiler") === "1"; /* 115-B: 가림 상태 유지 */
 let favSlugs = JSON.parse(localStorage.getItem("sp_favs") || "[]");
 let completedSteps = JSON.parse(localStorage.getItem("sp_steps") || "{}");
+let currentShareSummary = ""; /* 189-B: 3줄 답변 복사문은 onclick 속성에 인라인하지 않고 여기에 보관(따옴표 포함 임무 문구에서 속성 깨짐 방지) */
 let tumbler = [0, 0, 0, 0];
 let selectedSquad = JSON.parse(localStorage.getItem("sp_squad") || "[]");
 /* 사고 실험 2팀 모드 — 1팀은 기존 selectedSquad, 2팀은 selectedSquad2 에 둡니다.
@@ -2846,13 +2847,14 @@ function renderDetailPanel(m) {
   const blurCls = spoilerShield ? "blur" : "";
   const shareSummary = "[실버 팰리스] " + m.title + "\n▶ 다음 행동: " + m.next_action +
     "\n▶ 위치: " + m.location_or_requirement + "\n▶ 바로보기: " + shareUrlFor(m.slug);
+  currentShareSummary = shareSummary;
 
   detailEl.innerHTML =
     '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px">' +
       '<button type="button" class="btn btn--quiet btn--sm" onclick="mobileBackToList()">목록으로</button>' +
       '<div class="btn-row">' +
         '<button type="button" class="btn btn--quiet btn--sm" aria-pressed="' + (spoilerShield ? "true" : "false") + '" onclick="toggleSpoiler()">스포일러 가림 ' + (spoilerShield ? "ON" : "OFF") + '</button>' +
-        '<button type="button" class="btn btn--gold btn--sm" onclick=\'copyText(' + JSON.stringify(shareSummary) + ', "커뮤니티 답변 형식으로 복사했습니다.")\' aria-label="커뮤니티 3줄 답변 복사">3줄 답변 복사</button>' +
+        '<button type="button" class="btn btn--gold btn--sm" onclick="copyText(currentShareSummary, \'커뮤니티 답변 형식으로 복사했습니다.\')" aria-label="커뮤니티 3줄 답변 복사">3줄 답변 복사</button>' +
       '</div>' +
     '</div>' +
     '<div style="margin-top:14px"><span class="pill pill--gold">/silver-palace/missions/' + m.slug + '</span>' +
@@ -4601,11 +4603,13 @@ function applyCouponExpiry(nowMs) {
       if (label) label.textContent = "만료";
       else btn.textContent = "만료";
     });
-    /* 078: 만료된 쿠폰 카드에서는 ‘바로 교환 ↗’ 딥링크도 숨깁니다. */
+    /* 078: 만료된 쿠폰 카드에서는 ‘바로 교환 ↗’ 딥링크도 숨깁니다.
+       189-B: href를 지우면 href 없는 앵커가 남아 결함으로 잡히므로 href는 유지하고
+       숨김 + aria-hidden + tabindex=-1로 도달만 차단합니다. */
     card.querySelectorAll("[data-coupon-redeem]").forEach(a => {
       a.style.display = "none";
       a.setAttribute("aria-hidden", "true");
-      a.removeAttribute("href");
+      a.setAttribute("tabindex", "-1");
     });
     const note = card.querySelector("[data-coupon-note]");
     if (note && note.textContent.indexOf("더 이상 입력할 수 없습니다") === -1) {

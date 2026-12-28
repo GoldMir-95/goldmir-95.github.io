@@ -40,4 +40,8 @@
   .nx164-blabel{flex-basis:84px}
 }
 
-/* 187-release: .nx164가 main 하단(appendChild)으로 이동해 상단 margin-top 예약 제거 (역방향 CLS 0.15~0.17 해소) */
+/* 188-B: 177-B CLS 예약(앵커 margin-top, 카드 주입 시 해제) 제거.
+   182-B에서 마운트가 상단 삽입 → #main appendChild(맨 아래)로 바뀌어 카드는
+   기존 콘텐츠를 밀지 않는데, 예약만 남아 주입 순간 풀리며 앵커가 위로
+   끌어올려졌다(실측 @1280 lol 0.1497·tft 0.167 CLS FAIL). 하단 배치에서는
+   예약 자체가 시프트 원인이므로 다시 넣지 않는다. */
