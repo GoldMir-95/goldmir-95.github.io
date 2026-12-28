@@ -1,0 +1,623 @@
+{
+  "schema_version": "192c-merge-gate-1.0",
+  "base_source_sha": "870a7dadf58d3035704d613a2ed3777e74f6f070",
+  "pr338": {
+    "number": 338,
+    "track": "190-A",
+    "head_sha": "36e5de29171dc6f9efa2afabfab75a0e80fb9a1e"
+  },
+  "pr341": {
+    "number": 341,
+    "track": "190-B",
+    "head_sha": "d299daee474a7f195a14c3415f7dfd96d5670625"
+  },
+  "overlap_count": 0,
+  "conflicts": 0,
+  "ready": true,
+  "combined_tmp_sha": "9c995ec",
+  "gates": {
+    "build_py": "PASS",
+    "check_build_py": {
+      "content_pages": 123,
+      "html_pages": 162,
+      "errors": 0,
+      "warnings": 0
+    },
+    "run_js_tests_py": "PASS",
+    "verify_images_py": {
+      "errors": 0,
+      "warnings": 0
+    },
+    "pytest_189a_190a_190b": {
+      "passed": 35,
+      "subtests_passed": 8,
+      "failed": 0
+    },
+    "unittest_188b": {
+      "passed": 6,
+      "failed": 0
+    },
+    "unittest_189b": {
+      "passed": 9,
+      "failed": 0
+    },
+    "standalone_189b_arc_mobile_height": {
+      "failures": 0
+    },
+    "freshness_dry_run": {
+      "as_of": "2026-12-28T18:01:00+09:00",
+      "refresh_needed": false,
+      "hubs": [
+        {
+          "slug": "lol",
+          "checked_at": "2026-12-26",
+          "age_days": 2,
+          "state": "fresh",
+          "due": false
+        },
+        {
+          "slug": "tft",
+          "checked_at": "2026-12-26",
+          "age_days": 2,
+          "state": "fresh",
+          "due": false
+        },
+        {
+          "slug": "silver-palace",
+          "checked_at": "2026-12-28",
+          "age_days": 0,
+          "state": "fresh",
+          "due": false
+        }
+      ]
+    },
+    "audit_seo_schema_rich": {
+      "status": "pass",
+      "errors": 0,
+      "warnings": 0,
+      "infos": 2,
+      "min_html_pages": 162
+    }
+  },
+  "combined_playwright": {
+    "mode": "combined_870a7da_338_341",
+    "runs": 3,
+    "checked_at_utc": "2026-12-28T09:09:54Z",
+    "all_9_pass": true,
+    "cls_lcp_9": [
+      {
+        "path": "/ko/",
+        "viewport": "360x800",
+        "scheme": "dark",
+        "runs_cls": [
+          0.004,
+          0.004,
+          0.004
+        ],
+        "max_cls": 0.004,
+        "runs_lcp_ms": [
+          344,
+          268,
+          292
+        ],
+        "max_lcp_ms": 344,
+        "max_ovf_px": 0,
+        "first_party_console_errors": 0,
+        "sandbox_dns_console_errors": 0,
+        "pageerror": 0,
+        "pageerror_detail": [],
+        "worst_cls_sources": [],
+        "pass": true
+      },
+      {
+        "path": "/ko/",
+        "viewport": "390x844",
+        "scheme": "dark",
+        "runs_cls": [
+          0.0038,
+          0.0038,
+          0.0038
+        ],
+        "max_cls": 0.0038,
+        "runs_lcp_ms": [
+          272,
+          268,
+          284
+        ],
+        "max_lcp_ms": 284,
+        "max_ovf_px": 0,
+        "first_party_console_errors": 0,
+        "sandbox_dns_console_errors": 0,
+        "pageerror": 0,
+        "pageerror_detail": [],
+        "worst_cls_sources": [],
+        "pass": true
+      },
+      {
+        "path": "/lol/",
+        "viewport": "390x844",
+        "scheme": "dark",
+        "runs_cls": [
+          0.0016,
+          0.0016,
+          0.0016
+        ],
+        "max_cls": 0.0016,
+        "runs_lcp_ms": [
+          392,
+          356,
+          416
+        ],
+        "max_lcp_ms": 416,
+        "max_ovf_px": 0,
+        "first_party_console_errors": 0,
+        "sandbox_dns_console_errors": 180,
+        "pageerror": 0,
+        "pageerror_detail": [],
+        "worst_cls_sources": [],
+        "pass": true
+      },
+      {
+        "path": "/lol/",
+        "viewport": "1280x800",
+        "scheme": "dark",
+        "runs_cls": [
+          0.0374,
+          0.0374,
+          0.0374
+        ],
+        "max_cls": 0.0374,
+        "runs_lcp_ms": [
+          380,
+          356,
+          324
+        ],
+        "max_lcp_ms": 380,
+        "max_ovf_px": 0,
+        "first_party_console_errors": 0,
+        "sandbox_dns_console_errors": 192,
+        "pageerror": 0,
+        "pageerror_detail": [],
+        "worst_cls_sources": [],
+        "pass": true
+      },
+      {
+        "path": "/tft/",
+        "viewport": "390x844",
+        "scheme": "dark",
+        "runs_cls": [
+          0.0304,
+          0.0304,
+          0.0304
+        ],
+        "max_cls": 0.0304,
+        "runs_lcp_ms": [
+          328,
+          408,
+          332
+        ],
+        "max_lcp_ms": 408,
+        "max_ovf_px": 0,
+        "first_party_console_errors": 0,
+        "sandbox_dns_console_errors": 255,
+        "pageerror": 0,
+        "pageerror_detail": [],
+        "worst_cls_sources": [],
+        "pass": true
+      },
+      {
+        "path": "/tft/",
+        "viewport": "1280x800",
+        "scheme": "dark",
+        "runs_cls": [
+          0.0283,
+          0.0228,
+          0.0283
+        ],
+        "max_cls": 0.0283,
+        "runs_lcp_ms": [
+          208,
+          436,
+          220
+        ],
+        "max_lcp_ms": 436,
+        "max_ovf_px": 0,
+        "first_party_console_errors": 0,
+        "sandbox_dns_console_errors": 255,
+        "pageerror": 0,
+        "pageerror_detail": [],
+        "worst_cls_sources": [],
+        "pass": true
+      },
+      {
+        "path": "/silver-palace/",
+        "viewport": "360x800",
+        "scheme": "dark",
+        "runs_cls": [
+          0.0028,
+          0.0028,
+          0.0028
+        ],
+        "max_cls": 0.0028,
+        "runs_lcp_ms": [
+          200,
+          248,
+          168
+        ],
+        "max_lcp_ms": 248,
+        "max_ovf_px": 0,
+        "first_party_console_errors": 0,
+        "sandbox_dns_console_errors": 0,
+        "pageerror": 0,
+        "pageerror_detail": [],
+        "worst_cls_sources": [],
+        "pass": true
+      },
+      {
+        "path": "/pokemon/",
+        "viewport": "768x1024",
+        "scheme": "dark",
+        "runs_cls": [
+          0.0028,
+          0.0021,
+          0.0028
+        ],
+        "max_cls": 0.0028,
+        "runs_lcp_ms": [
+          320,
+          444,
+          292
+        ],
+        "max_lcp_ms": 444,
+        "max_ovf_px": -15,
+        "first_party_console_errors": 0,
+        "sandbox_dns_console_errors": 0,
+        "pageerror": 0,
+        "pageerror_detail": [],
+        "worst_cls_sources": [],
+        "pass": true
+      },
+      {
+        "path": "/arc-raiders/",
+        "viewport": "768x1024",
+        "scheme": "light",
+        "runs_cls": [
+          0,
+          0.0,
+          0.0
+        ],
+        "max_cls": 0,
+        "runs_lcp_ms": [
+          316,
+          200,
+          188
+        ],
+        "max_lcp_ms": 316,
+        "max_ovf_px": -15,
+        "first_party_console_errors": 0,
+        "sandbox_dns_console_errors": 0,
+        "pageerror": 0,
+        "pageerror_detail": [],
+        "worst_cls_sources": [],
+        "pass": true
+      }
+    ],
+    "first_screen": {
+      "mobile_390": {
+        "/ko/": {
+          "scrollHeight": 4560,
+          "ratio844": 5.4,
+          "h1TopY": 172,
+          "searchSel": "#q-inline",
+          "searchTopY": 6,
+          "cardSel": ".nh-card",
+          "cardTopY": 420,
+          "injectedTopY": {
+            ".nx172b": 1583,
+            ".nx170-wrap": 3286
+          },
+          "ovfPx": 0,
+          "gearFoldOpen": null,
+          "nx172AfterGames": true,
+          "lolPickOrder": null,
+          "lolCmpOrder": null
+        },
+        "/silver-palace/": {
+          "scrollHeight": 6441,
+          "ratio844": 7.63,
+          "h1TopY": 130,
+          "searchSel": "#search-input",
+          "searchTopY": 162,
+          "cardSel": ".db-card",
+          "cardTopY": 697,
+          "injectedTopY": {
+            ".nx164": 4823
+          },
+          "ovfPx": 0,
+          "gearFoldOpen": null,
+          "nx172AfterGames": null,
+          "lolPickOrder": null,
+          "lolCmpOrder": null
+        },
+        "/lol/": {
+          "scrollHeight": 7472,
+          "ratio844": 8.85,
+          "h1TopY": 152,
+          "searchSel": "#champ-q",
+          "searchTopY": 489,
+          "cardSel": ".champ-pick",
+          "cardTopY": 412,
+          "injectedTopY": {
+            ".cmp-card": 4360,
+            ".nx164": 5395
+          },
+          "ovfPx": 0,
+          "gearFoldOpen": null,
+          "nx172AfterGames": null,
+          "lolPickOrder": "1",
+          "lolCmpOrder": "3"
+        },
+        "/tft/": {
+          "scrollHeight": 5526,
+          "ratio844": 6.55,
+          "h1TopY": 140,
+          "searchSel": "#deck-q",
+          "searchTopY": 357,
+          "cardSel": ".tft-tablecard",
+          "cardTopY": 347,
+          "injectedTopY": {
+            ".nx166": 2816,
+            ".nx164": 3739
+          },
+          "ovfPx": 0,
+          "gearFoldOpen": null,
+          "nx172AfterGames": null,
+          "lolPickOrder": null,
+          "lolCmpOrder": null
+        },
+        "/pokemon/": {
+          "scrollHeight": 7596,
+          "ratio844": 9,
+          "h1TopY": 158,
+          "searchSel": "#pk-q",
+          "searchTopY": 807,
+          "cardSel": ".pk-gift",
+          "cardTopY": 439,
+          "injectedTopY": {
+            ".nx166": 2724
+          },
+          "ovfPx": -15,
+          "gearFoldOpen": null,
+          "nx172AfterGames": null,
+          "lolPickOrder": null,
+          "lolCmpOrder": null
+        },
+        "/arc-raiders/": {
+          "scrollHeight": 5348,
+          "ratio844": 6.34,
+          "h1TopY": 136,
+          "searchSel": "#wq",
+          "searchTopY": 509,
+          "cardSel": ".nx-card",
+          "cardTopY": 339,
+          "injectedTopY": {
+            ".nx166": 3440
+          },
+          "ovfPx": -15,
+          "gearFoldOpen": false,
+          "nx172AfterGames": null,
+          "lolPickOrder": null,
+          "lolCmpOrder": null
+        }
+      },
+      "desktop_1280": {
+        "/lol/@1280": {
+          "pickOrder": "3",
+          "cmpOrder": "1",
+          "cmpBeforePick": true,
+          "ovfPx": 0
+        },
+        "/arc-raiders/@1280": {
+          "scrollHeight": 7583,
+          "gearFoldOpen": true,
+          "ovfPx": -15
+        }
+      }
+    },
+    "silver_palace_deep": {
+      "390x844": {
+        "anchors": {
+          "aNoHrefAll": 0,
+          "aRedeemNoHref": 0,
+          "expiredCount": 2,
+          "expired": [
+            {
+              "hasHref": true,
+              "display": "none",
+              "ariaHidden": "true",
+              "tabindex": "-1"
+            },
+            {
+              "hasHref": true,
+              "display": "none",
+              "ariaHidden": "true",
+              "tabindex": "-1"
+            }
+          ]
+        },
+        "copy_missions": {
+          "constabulary-safe": {
+            "btnFound": true,
+            "onclick": "copyText(currentShareSummary, '커뮤니티 답변 형식으로 복사했습니다.')",
+            "toastText": "보스 12종 모두 표시",
+            "copied": "[실버 팰리스] 강당 금고 비밀번호 — 1209\n▶ 다음 행동: 증거실 금고 옆 기록관 메모를 읽고 1209를 입력합니다. 메모의 힌트는 '기록 보관소가 세워진 해'입니다.\n▶ 위치: 리버 콘스터블러리(도시 남쪽) · Act II Scene II «Constabulary» · 1층 동쪽 창문으로 잠입\n▶ 바로보기: http://127.0.0.1:18202/silver-palace/missions/constabulary-safe/",
+            "contains_single_quote": true,
+            "starts_with_header": true,
+            "ok": true
+          },
+          "all-becomes-clear": {
+            "btnFound": true,
+            "onclick": "copyText(currentShareSummary, '커뮤니티 답변 형식으로 복사했습니다.')",
+            "toastText": "보스 12종 모두 표시",
+            "copied": "[실버 팰리스] All Becomes Clear — 그림의 위장 사망 추론\n▶ 다음 행동: 마인드 팰리스에서 '다른 사람들이 당신의 죽음을 믿게 하려고'를 고르고, 사무소 책상의 노트북을 확인합니다.\n▶ 위치: Act II Scene III · 코너 클리닉 → S.T.A.T.S → 탐정 사무소\n▶ 바로보기: http://127.0.0.1:18202/silver-palace/missions/all-becomes-clear/",
+            "contains_single_quote": true,
+            "starts_with_header": true,
+            "ok": true
+          }
+        },
+        "roster": {
+          "countAll": 20,
+          "hAll": 2264,
+          "clickedChip": "연소",
+          "countFiltered": 4,
+          "hFiltered": 440,
+          "shrankCleanly": true
+        },
+        "pageerror": 0
+      },
+      "1280x800": {
+        "anchors": {
+          "aNoHrefAll": 0,
+          "aRedeemNoHref": 0,
+          "expiredCount": 2,
+          "expired": [
+            {
+              "hasHref": true,
+              "display": "none",
+              "ariaHidden": "true",
+              "tabindex": "-1"
+            },
+            {
+              "hasHref": true,
+              "display": "none",
+              "ariaHidden": "true",
+              "tabindex": "-1"
+            }
+          ]
+        },
+        "copy_missions": {
+          "constabulary-safe": {
+            "btnFound": true,
+            "onclick": "copyText(currentShareSummary, '커뮤니티 답변 형식으로 복사했습니다.')",
+            "toastText": "보스 12종 모두 표시",
+            "copied": "[실버 팰리스] 강당 금고 비밀번호 — 1209\n▶ 다음 행동: 증거실 금고 옆 기록관 메모를 읽고 1209를 입력합니다. 메모의 힌트는 '기록 보관소가 세워진 해'입니다.\n▶ 위치: 리버 콘스터블러리(도시 남쪽) · Act II Scene II «Constabulary» · 1층 동쪽 창문으로 잠입\n▶ 바로보기: http://127.0.0.1:18202/silver-palace/missions/constabulary-safe/",
+            "contains_single_quote": true,
+            "starts_with_header": true,
+            "ok": true
+          },
+          "all-becomes-clear": {
+            "btnFound": true,
+            "onclick": "copyText(currentShareSummary, '커뮤니티 답변 형식으로 복사했습니다.')",
+            "toastText": "보스 12종 모두 표시",
+            "copied": "[실버 팰리스] All Becomes Clear — 그림의 위장 사망 추론\n▶ 다음 행동: 마인드 팰리스에서 '다른 사람들이 당신의 죽음을 믿게 하려고'를 고르고, 사무소 책상의 노트북을 확인합니다.\n▶ 위치: Act II Scene III · 코너 클리닉 → S.T.A.T.S → 탐정 사무소\n▶ 바로보기: http://127.0.0.1:18202/silver-palace/missions/all-becomes-clear/",
+            "contains_single_quote": true,
+            "starts_with_header": true,
+            "ok": true
+          }
+        },
+        "roster": {
+          "countAll": 20,
+          "hAll": 1002,
+          "clickedChip": "연소",
+          "countFiltered": 4,
+          "hFiltered": 192,
+          "shrankCleanly": true
+        },
+        "pageerror": 0
+      }
+    },
+    "extra_190b": {
+      "ko_390": {
+        "h1TopY": 172,
+        "jumpTopY": 56,
+        "jumpBottomY": 106,
+        "routineHeight": 44,
+        "gamesTopY": 162,
+        "gamesBottomY": 1569,
+        "cardTopY": 420,
+        "nx172bTopY": 1583,
+        "nx172AfterGames": true,
+        "scrollHeight": 4560,
+        "ovfPx": 0
+      },
+      "lol_390": {
+        "heroTitleTopY": 152,
+        "bannerHeight": 48,
+        "lolDailyTopY": 360,
+        "lolDailyHeight": 44,
+        "pickTopY": 412,
+        "champQTopY": 489,
+        "cmpTopY": 4360,
+        "pickOrder": "1",
+        "cmpOrder": "3",
+        "scrollHeight": 7472,
+        "ovfPx": 0
+      }
+    }
+  },
+  "progression_390": {
+    "eac6b19": {
+      "ko_card_top_y": 1032,
+      "ko_h1_top_y": 774,
+      "lol_champ_q_top_y": 1254,
+      "arc_scroll_height": 12082
+    },
+    "870a7da": {
+      "ko_card_top_y": 446,
+      "ko_h1_top_y": 188,
+      "lol_champ_q_top_y": 654,
+      "arc_scroll_height": 5348
+    },
+    "870a7da_plus_338_341": {
+      "ko_card_top_y": 420,
+      "ko_h1_top_y": 172,
+      "ko_scroll_height": 4560,
+      "lol_champ_q_top_y": 489,
+      "lol_daily_height": 44,
+      "lol_scroll_height": 7472,
+      "arc_scroll_height": 5348
+    }
+  },
+  "pickle_191a_ref": {
+    "source_issue": 32,
+    "vercel_next_public_site_url": "https://goldmir-95-github-io.vercel.app",
+    "sitemap_total_urls": 55,
+    "sitemap_localhost_3000": 0,
+    "sheets_rows_published": 52,
+    "pii_blocked_http_status": 202,
+    "followups": [
+      "nextjs-app deploy root missing static data/** copy for /api/search/unified",
+      "tests/190c/test_190c_vercel_live_audit.py PII expected status should allow HTTP 202"
+    ]
+  },
+  "pr342_advisory": {
+    "pr_number": 342,
+    "track": "191-B",
+    "head_sha": "b6ecfe77d729b022f9519323a5d69897b181f58b",
+    "dry_run_merge_rc": 0,
+    "git_conflicts": [],
+    "overlap_with_pr338": [
+      "data/game-data/silver-palace/meta.json",
+      "data/patch-pipeline.json"
+    ],
+    "overlap_with_pr341": [],
+    "total_changed_files": 19,
+    "files_outside_191b_ownership": [
+      "data/apps.json",
+      "data/game-data/silver-palace/meta.json",
+      "data/games/dednet/game_meta.json",
+      "data/games/palworld-mobile/game_meta.json",
+      "data/i18n.json",
+      "data/patch-pipeline.json",
+      "docs/128a-arc-metadata-and-riot-patch-pipeline.md",
+      "scripts/audit_core_hub_links.py",
+      "scripts/build.py",
+      "scripts/patch_pipeline_check.py",
+      "tests/086c/test_hub_086c.py",
+      "tests/128a/test_128a_arc_and_patch_pipeline.py",
+      "tests/178b/test_178b_genre_freshness.py",
+      "tests/run_js_tests.py"
+    ],
+    "recommendation": "Merge PR #338 and PR #341 first, then semantically review/rebase PR #342 and confirm ownership waiver for scripts/build.py and data/**."
+  }
+}
