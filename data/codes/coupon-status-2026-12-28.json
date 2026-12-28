@@ -1,0 +1,601 @@
+{
+  "schema_version": "1.0",
+  "kind": "nexa-coupon-dday-snapshot",
+  "as_of": "2026-12-28 14:00 KST",
+  "as_of_date": "2026-12-28",
+  "timezone": "Asia/Seoul",
+  "source_ssot": "site/static/js/nexa-shared-data.js",
+  "source_ssot_verified_at": "2026-12-21 16:00 KST",
+  "source_ssot_verified_date": "2026-12-21",
+  "source_ssot_sha256": "c02c8470eeed093ab33b7d2ad438fb23f30edafa76d65ecab7bbe186afb56edf",
+  "copy_policy": "읽기 전용 감사 스냅샷입니다. 쿠폰 SSOT 가 아니며 site/** 수정 금지(189-A)로 원본 nexa-shared-data.js 는 이번 작업에서 고치지 않았습니다. 쿠폰을 새로 만들거나 추측 수치를 넣지 않습니다.",
+  "summary": {
+    "active_total": 40,
+    "expired_total": 37,
+    "active_by_state": {
+      "official_active": 15,
+      "user_reported_success": 1,
+      "unverified": 18,
+      "verifying_expiry": 6,
+      "expired": 0
+    },
+    "audit_findings": {
+      "errors": 0,
+      "warnings": 30,
+      "info": 1
+    }
+  },
+  "dday_active": [
+    {
+      "game": "genshin",
+      "game_label": "원신",
+      "code": "PJ2KEBRAYSRM",
+      "status": "official",
+      "state": "official_active",
+      "ends": "2026-12-29",
+      "dday": 1,
+      "label": "내일 만료 예정 · 시각 미공지",
+      "reward": "원석 60 · 모험가의 경험 5",
+      "source_url": "https://genshin.hoyoverse.com/ko/gift?code=PJ2KEBRAYSRM",
+      "note": "10-23 공식 게시(추적기 기록) · 만료 12-29로 적은 추적기 다수, 12-30 표기도 있어 하루 차이(시각 미공지) · 공식 만료 공지 없음 · 전 서버(중국 제외) · 12-23 확인(추적기·위키 활성)"
+    },
+    {
+      "game": "genshin",
+      "game_label": "원신",
+      "code": "TSARITSASCALLTOARMS",
+      "status": "official",
+      "state": "official_active",
+      "ends": "2027-01-16T00:59",
+      "dday": 19,
+      "label": "18일 10시간 남음",
+      "reward": "원석 40 · 모라 20,000 · 영웅의 경험 3",
+      "source_url": "https://genshin.hoyoverse.com/ko/news/detail/167688",
+      "note": "7.3 웹이벤트 〈여왕의 소집령〉(12-16~12-21) 참가 보상 코드 · 공식 공지 원문 \"valid until January 15, 2027, 23:59 (UTC+8)\" → 한국 시간 2027-01-16 00:59 · 12-21 확인(추적기 목록 대조)"
+    },
+    {
+      "game": "genshin",
+      "game_label": "원신",
+      "code": "YSUQJBOHAYII",
+      "status": "reported",
+      "state": "unverified",
+      "ends": "2027-02-12",
+      "dday": 46,
+      "label": "2027-02-12 만료 예정 · 시각 미공지",
+      "reward": "원석 60 · 모험가의 경험 5",
+      "source_url": "https://www.digwow.net/",
+      "note": "한 추적기만 2027-02-12 만료로 표기 · 다른 곳은 미표기"
+    },
+    {
+      "game": "pokemon",
+      "game_label": "포켓몬 챔피언스",
+      "code": "10M1NTRNR",
+      "status": "reported",
+      "state": "unverified",
+      "ends": "2026-12-31",
+      "dday": 3,
+      "label": "2026-12-31 만료 예정 · 시각 미공지",
+      "reward": "퀵 쿠폰 100장",
+      "source_url": "https://www.serebii.net/pokemonchampions/serialcode.shtml",
+      "note": "Serebii(THE POKÉMON COMPANY 공용 시리얼 코드·인도 Blinkit 제휴·2026-09-09~12-31)·PokéBase·GameRant·GamesRadar+·Nintendo Life·Game8·ChampDex 등 확인(일부 표기 12-30) · 100 퀵 쿠폰·전 지역 공용·계정당 1회·보상은 메일 박스로 · Blinkit(인도) 제휴 배포 포장에 인쇄된 코드로 알려짐 · 공식 홈페이지·공지 원문 확인 불가(공식 사이트 소식 목록에 없음) · 12-24 확인(2026-12-24 기준·공식 웹 출처 미확인 → 제보로 분류)"
+    }
+  ],
+  "expiring_d3": [
+    {
+      "g": "genshin",
+      "code": "PJ2KEBRAYSRM",
+      "s": "official",
+      "verify": false,
+      "date": "2026-12-29",
+      "dday": 1,
+      "label": "내일 만료 예정 · 시각 미공지",
+      "reward": "원석 60 · 모험가의 경험 5"
+    },
+    {
+      "g": "pokemon",
+      "code": "10M1NTRNR",
+      "s": "reported",
+      "verify": false,
+      "date": "2026-12-31",
+      "dday": 3,
+      "label": "2026-12-31 만료 예정 · 시각 미공지",
+      "reward": "퀵 쿠폰 100장"
+    }
+  ],
+  "expiring_d7": [],
+  "expired_overdue": [],
+  "verifying_split": [
+    {
+      "g": "silver",
+      "code": "SILVERPALACESPB",
+      "s": "reported",
+      "reward": "〈만물 연구〉 확장편 3 · 재연의 도금 책갈피 3 · 온스 20,000",
+      "note": "일부 서버에서 교환되지 않는다는 제보와 12-20 확인 추적기 다수의 사용 가능 표기가 갈림 · 엘리멘타 공식 발표 없음 · 12-21 확인(판정 갈림 유지) · 12-25 확인: GamesRadar+(12-23 갱신)·Game8(12-21)·GachaFeed는 만료 분류, gametory(12-25)·silverpalace.life(12-22)는 활성 표기 → 판정 갈림 유지",
+      "src": "https://gamecodestoday.com/silver-palace-codes"
+    },
+    {
+      "g": "genshin",
+      "code": "CDOF4X83H7X2",
+      "s": "reported",
+      "reward": "모라 10,000 · 모험가의 경험 10 · 정제용 광물 5 · 회복 음식 2종",
+      "note": "11-04 발견(추적기) · 12-16 추적기 목록에서 제외 · 12-23 GachaFeed 만료 분류(목록에서 사라짐) · 공식 만료 공지 없음 · 일부 한국 추적기는 활성 표기 · 12-23 확인(판정 갈림 유지)",
+      "src": "https://gachafeed.moe/ko/genshin/codes/"
+    },
+    {
+      "g": "wuwa",
+      "code": "DVME2MOHOQJT",
+      "s": "reported",
+      "reward": "별의 소리 20 · 클램 코인 20,000",
+      "note": "추적기 1곳만 활성 표기(12-16 확인), 다른 추적기는 만료로 분류해 판정 갈림 · 공식 게시 없음 · 12-21 확인(판정 갈림 유지)",
+      "src": "https://levelrig.com/guides/wuthering-waves-codes"
+    },
+    {
+      "g": "starrail",
+      "code": "5S6ZHRWTDNJB",
+      "s": "reported",
+      "reward": "성옥 60",
+      "note": "사이트마다 사용 가능·만료 판정이 갈림 · 9월부터 목록에 남아 있음 · 12-18 확인 추적기 2곳은 활성, 다른 목록은 만료 · 12-21 확인(판정 갈림 유지)",
+      "src": "https://gachafeed.moe/ko/hsr/codes/"
+    },
+    {
+      "g": "starrail",
+      "code": "4TKSX77Y58QK",
+      "s": "reported",
+      "reward": "성옥 30 · 여행 가이드 3 · 응축한 에테르 5 · 유실된 황금 파편 4 · 신용 포인트 20,000",
+      "note": "판정 갈림 · 재료 비중이 큰 코드 · 12-18 확인 추적기 2곳은 활성, 다른 목록은 만료·누락 · 12-21 확인(판정 갈림 유지)",
+      "src": "https://gachafeed.moe/ko/hsr/codes/"
+    },
+    {
+      "g": "starrail",
+      "code": "CTK5DRQVT48F",
+      "s": "reported",
+      "reward": "보상 표기 없음",
+      "note": "판정 갈림 · 출처에 보상이 적히지 않음 · 12-20 확인 목록 1곳에만 활성 표기 · 12-21 확인(판정 갈림 유지)",
+      "src": "https://gachafeed.moe/ko/hsr/codes/"
+    }
+  ],
+  "unverified": [
+    {
+      "g": "silver",
+      "code": "SP1214",
+      "expireDate": "",
+      "dday": null,
+      "reward": "온스 20,000 · 〈만물 연구〉 확장편 2 · 재연의 도금 책갈피 2",
+      "src": "https://gametrends.co.kr/silver-palace-codes/"
+    },
+    {
+      "g": "silver",
+      "code": "SP777",
+      "expireDate": "",
+      "dday": null,
+      "reward": "온스 20,000 · 〈만물 연구〉 확장편 2 · 재연의 도금 책갈피 2",
+      "src": "https://gametrends.co.kr/silver-palace-codes/"
+    },
+    {
+      "g": "silver",
+      "code": "SP888",
+      "expireDate": "",
+      "dday": null,
+      "reward": "온스 20,000 · 〈만물 연구〉 확장편 2 · 재연의 도금 책갈피 2",
+      "src": "https://gametrends.co.kr/silver-palace-codes/"
+    },
+    {
+      "g": "silver",
+      "code": "SILVERGIFT",
+      "expireDate": "",
+      "dday": null,
+      "reward": "온스 20,000 · 〈만물 연구〉 확장편 2 · 재연의 도금 책갈피 2",
+      "src": "https://gametrends.co.kr/silver-palace-codes/"
+    },
+    {
+      "g": "genshin",
+      "code": "ULBBS93Q1I7R",
+      "expireDate": "",
+      "dday": null,
+      "reward": "모라 10,000 · 모험가의 경험 10 · 정제용 마법 광물 5 · 회복 음식 2종",
+      "src": "https://www.hoyolab.com/article/47822476"
+    },
+    {
+      "g": "genshin",
+      "code": "QYJWFB784MFL",
+      "expireDate": "",
+      "dday": null,
+      "reward": "원석 60 · 모험가의 경험 5",
+      "src": "https://raoncommu.com/board/genshin-impact/985"
+    },
+    {
+      "g": "genshin",
+      "code": "YSUQJBOHAYII",
+      "expireDate": "2027-02-12",
+      "dday": 46,
+      "reward": "원석 60 · 모험가의 경험 5",
+      "src": "https://www.digwow.net/"
+    },
+    {
+      "g": "genshin",
+      "code": "QYJW92K1DS3X",
+      "expireDate": "",
+      "dday": null,
+      "reward": "원석 60 · 모험가의 경험 5",
+      "src": "https://www.digwow.net/"
+    },
+    {
+      "g": "genshin",
+      "code": "QYJW21ZVV5Z8",
+      "expireDate": "",
+      "dday": null,
+      "reward": "원석 60 · 모험가의 경험 5",
+      "src": "https://www.digwow.net/"
+    },
+    {
+      "g": "genshin",
+      "code": "QYJWQVRI39BE",
+      "expireDate": "",
+      "dday": null,
+      "reward": "원석 60 · 모험가의 경험 5",
+      "src": "https://www.digwow.net/"
+    },
+    {
+      "g": "genshin",
+      "code": "KHTQ9H12ZRJO",
+      "expireDate": "",
+      "dday": null,
+      "reward": "원석 60 · 모험가의 경험 5",
+      "src": "https://www.digwow.net/"
+    },
+    {
+      "g": "genshin",
+      "code": "GS73XANLRT",
+      "expireDate": "",
+      "dday": null,
+      "reward": "모라 30,000 · 영웅의 경험 3 · 정제용 마법 광물 5",
+      "src": "https://timesaver.gg/blog/genshin-impact-codes-october-2026"
+    },
+    {
+      "g": "genshin",
+      "code": "GS73XANALH",
+      "expireDate": "",
+      "dday": null,
+      "reward": "모라 30,000 · 영웅의 경험 3 · 정제용 마법 광물 5",
+      "src": "https://codes.andxo.com/genshin-impact/codes"
+    },
+    {
+      "g": "genshin",
+      "code": "QIZSPTZEZGVG",
+      "expireDate": "",
+      "dday": null,
+      "reward": "원석 60 · 모험가의 경험 5",
+      "src": "https://gamertagmythras.com/blog/genshin-impact/genshin-impact-codes"
+    },
+    {
+      "g": "genshin",
+      "code": "IVYY6F3FI6ZM",
+      "expireDate": "",
+      "dday": null,
+      "reward": "원석 60 · 모험가의 경험 5",
+      "src": "https://gamertagmythras.com/blog/genshin-impact/genshin-impact-codes"
+    },
+    {
+      "g": "genshin",
+      "code": "IVYY41SS212I",
+      "expireDate": "",
+      "dday": null,
+      "reward": "원석 60 · 모험가의 경험 5",
+      "src": "https://gachafeed.moe/ko/genshin/codes/"
+    },
+    {
+      "g": "starrail",
+      "code": "5A5VAMGNBAV3",
+      "expireDate": "",
+      "dday": null,
+      "reward": "성옥 50 · 신용 포인트 10,000",
+      "src": "https://gachafeed.moe/ko/hsr/codes/"
+    },
+    {
+      "g": "pokemon",
+      "code": "10M1NTRNR",
+      "expireDate": "2026-12-31",
+      "dday": 3,
+      "reward": "퀵 쿠폰 100장",
+      "src": "https://www.serebii.net/pokemonchampions/serialcode.shtml"
+    }
+  ],
+  "user_reported_success": [
+    {
+      "g": "silver",
+      "code": "JPOOH",
+      "reward": "온스 20,000 · 〈만물 연구〉 확장편 2 · 재연의 도금 책갈피 2"
+    }
+  ],
+  "duplicates": [],
+  "missing_src": [],
+  "expired_codes": [
+    {
+      "game": "genshin",
+      "code": "AZHGG7H2ZQZS",
+      "s": "dead",
+      "ends": "",
+      "source_url": "https://gachafeed.moe/ko/genshin/codes/"
+    },
+    {
+      "game": "genshin",
+      "code": "2BJ64QRZ7RT8",
+      "s": "dead",
+      "ends": "",
+      "source_url": "https://genshin-impact.fandom.com/wiki/Promotional_Code"
+    },
+    {
+      "game": "silver",
+      "code": "SILVERPALACE1214",
+      "s": "dead",
+      "ends": "2026-12-22T00:59",
+      "source_url": "https://silverpalace.elementagames.com/ko-kr/news"
+    },
+    {
+      "game": "genshin",
+      "code": "AZHG3SKV31LU",
+      "s": "dead",
+      "ends": "2026-12-16",
+      "source_url": "https://dogdrip.com/coupon/genshin"
+    },
+    {
+      "game": "starrail",
+      "code": "2026HYFXOXO",
+      "s": "dead",
+      "ends": "2026-12-18T00:59",
+      "source_url": "https://www.hoyolab.com/article/47760658"
+    },
+    {
+      "game": "starrail",
+      "code": "REDVELVETFR1",
+      "s": "dead",
+      "ends": "2026-12-18T00:59",
+      "source_url": "https://www.hoyolab.com/article/47760658"
+    },
+    {
+      "game": "genshin",
+      "code": "POYMANSXF877",
+      "s": "dead",
+      "ends": "2026-12-16T01:00",
+      "source_url": "https://www.digwow.net/"
+    },
+    {
+      "game": "genshin",
+      "code": "THEHEADMAID",
+      "s": "dead",
+      "ends": "2026-12-07",
+      "source_url": "https://game8.co/games/Genshin-Impact/archives/642585"
+    },
+    {
+      "game": "genshin",
+      "code": "CRYOARCHONAFS",
+      "s": "dead",
+      "ends": "2026-12-07",
+      "source_url": "https://game8.co/games/Genshin-Impact/archives/642585"
+    },
+    {
+      "game": "genshin",
+      "code": "THEWORLDSHELOVES",
+      "s": "dead",
+      "ends": "2026-12-07",
+      "source_url": "https://game8.co/games/Genshin-Impact/archives/642585"
+    },
+    {
+      "game": "genshin",
+      "code": "ARCHONSANSWERS",
+      "s": "dead",
+      "ends": "2026-11-29",
+      "source_url": "https://www.digwow.net/"
+    },
+    {
+      "game": "genshin",
+      "code": "KEEPUPWITHMITYA",
+      "s": "dead",
+      "ends": "2026-11-16",
+      "source_url": "https://www.digwow.net/"
+    },
+    {
+      "game": "genshin",
+      "code": "PHOTOTIME",
+      "s": "dead",
+      "ends": "2026-10-26",
+      "source_url": "https://www.digwow.net/"
+    },
+    {
+      "game": "genshin",
+      "code": "EXPERTMITYA",
+      "s": "dead",
+      "ends": "2026-10-26",
+      "source_url": "https://www.digwow.net/"
+    },
+    {
+      "game": "genshin",
+      "code": "HOUROFRUIN",
+      "s": "dead",
+      "ends": "2026-10-26",
+      "source_url": "https://www.digwow.net/"
+    },
+    {
+      "game": "genshin",
+      "code": "MIJIQ23V2437",
+      "s": "dead",
+      "ends": "",
+      "source_url": "https://www.digwow.net/"
+    },
+    {
+      "game": "wuwa",
+      "code": "NEWFEDERATION",
+      "s": "dead",
+      "ends": "2026-12-14",
+      "source_url": "https://wuwawiki.com/ko/codes/"
+    },
+    {
+      "game": "wuwa",
+      "code": "CHAPTEROFTHEYEAR",
+      "s": "dead",
+      "ends": "2026-12-14",
+      "source_url": "https://wuwawiki.com/ko/codes/"
+    },
+    {
+      "game": "wuwa",
+      "code": "MECHREADY",
+      "s": "dead",
+      "ends": "2026-12-14",
+      "source_url": "https://wuwawiki.com/ko/codes/"
+    },
+    {
+      "game": "wuwa",
+      "code": "TRAINOFSOULS",
+      "s": "dead",
+      "ends": "2026-11-09",
+      "source_url": "https://wuwawiki.com/ko/codes/"
+    },
+    {
+      "game": "wuwa",
+      "code": "BLOOMINGFLOWERS",
+      "s": "dead",
+      "ends": "2026-11-09",
+      "source_url": "https://wuwawiki.com/ko/codes/"
+    },
+    {
+      "game": "wuwa",
+      "code": "SCHOOLLIFE",
+      "s": "dead",
+      "ends": "2026-11-09",
+      "source_url": "https://wuwawiki.com/ko/codes/"
+    },
+    {
+      "game": "starrail",
+      "code": "HT4DV8SBYFTB",
+      "s": "dead",
+      "ends": "2026-12-14",
+      "source_url": "https://www.polygon.com/honkai-star-rail-version-4-8-livestream-codes-redeem/"
+    },
+    {
+      "game": "starrail",
+      "code": "7SLDDQTSZESF",
+      "s": "dead",
+      "ends": "2026-12-14",
+      "source_url": "https://www.polygon.com/honkai-star-rail-version-4-8-livestream-codes-redeem/"
+    },
+    {
+      "game": "starrail",
+      "code": "4A5DU8BBHXT3",
+      "s": "dead",
+      "ends": "2026-12-14",
+      "source_url": "https://www.polygon.com/honkai-star-rail-version-4-8-livestream-codes-redeem/"
+    },
+    {
+      "game": "starrail",
+      "code": "NEVERGONNAGIVE",
+      "s": "dead",
+      "ends": "2026-11-01",
+      "source_url": "https://gachafeed.moe/ko/hsr/codes/"
+    },
+    {
+      "game": "starrail",
+      "code": "NEVERGONNAMAKE",
+      "s": "dead",
+      "ends": "2026-11-01",
+      "source_url": "https://gachafeed.moe/ko/hsr/codes/"
+    },
+    {
+      "game": "starrail",
+      "code": "AHABLESSYOU",
+      "s": "dead",
+      "ends": "2026-11-01",
+      "source_url": "https://gachafeed.moe/ko/hsr/codes/"
+    },
+    {
+      "game": "starrail",
+      "code": "NS4DU8AAGXBP",
+      "s": "dead",
+      "ends": "",
+      "source_url": "https://gachafeed.moe/ko/hsr/codes/"
+    },
+    {
+      "game": "pokemon",
+      "code": "LA1CTRA1N1NG27",
+      "s": "dead",
+      "ends": "2026-11-22",
+      "source_url": "https://pokebase.app/pokemon-champions/mystery-codes"
+    },
+    {
+      "game": "pokemon",
+      "code": "CHAMP10N",
+      "s": "dead",
+      "ends": "2026-08-31",
+      "source_url": "https://game8.jp/pokemon-champions/778139"
+    },
+    {
+      "game": "pokemon",
+      "code": "HAJ1MAR1G1FT",
+      "s": "dead",
+      "ends": "2026-08-31",
+      "source_url": "https://game8.jp/pokemon-champions/778139"
+    },
+    {
+      "game": "pokemon",
+      "code": "W0R1DCHAMP10NS26",
+      "s": "dead",
+      "ends": "2026-08-31",
+      "source_url": "https://game8.jp/pokemon-champions/778139"
+    },
+    {
+      "game": "pokemon",
+      "code": "ENJ0YW0RLDS26",
+      "s": "dead",
+      "ends": "2026-09-04",
+      "source_url": "https://game8.jp/pokemon-champions/778139"
+    },
+    {
+      "game": "genshin",
+      "code": "GENSHINGIFT",
+      "s": "dead",
+      "ends": "",
+      "source_url": "https://genshin.hoyoverse.com/ko/gift"
+    },
+    {
+      "game": "starrail",
+      "code": "7B4VU9SSYEVT",
+      "s": "dead",
+      "ends": "",
+      "source_url": "https://hsr.hoyoverse.com/gift?code=7B4VU9SSYEVT"
+    },
+    {
+      "game": "starrail",
+      "code": "AEONAHA",
+      "s": "dead",
+      "ends": "",
+      "source_url": "https://hsr.hoyoverse.com/gift?code=AEONAHA"
+    }
+  ],
+  "cleanup_plan": [
+    {
+      "due": "2026-12-30 00:00 KST 이후",
+      "game": "genshin",
+      "code": "PJ2KEBRAYSRM",
+      "action": "ACTIVE→EXPIRED 이동 권장(만료일 2026-12-29 종료 후). 현재 classify_code 는 ends 경과 시 자동 만료 처리하지만, coupon_audit --strict R3(expired_still_active)가 ACTIVE 잔존을 error 로 잡으므로 시트(JS) 반영 시 EXPIRED 로 옮긴다.",
+      "owner": "site/static/js/nexa-shared-data.js (site/** — 189-A 수정 금지, 후속 반영 필요)"
+    },
+    {
+      "due": "2027-01-01 00:00 KST 이후",
+      "game": "pokemon",
+      "code": "10M1NTRNR",
+      "action": "ACTIVE→EXPIRED 이동 권장(2026-12-31 종료 후). reported(미검증) 상태 유지.",
+      "owner": "site/static/js/nexa-shared-data.js (site/** — 189-A 수정 금지, 후속 반영 필요)"
+    },
+    {
+      "due": "2027-01-01 00:00 KST 이후",
+      "game": "genshin",
+      "code": "TSARITSASCALLTOARMS",
+      "action": "만료일 2027-01-16 00:59(KST) — D-19, 아직 조치 없음.",
+      "owner": "후속"
+    }
+  ],
+  "notes": [
+    "만료일이 지난 ACTIVE 코드는 2026-12-28 14:00 KST 기준 0건(expired_overdue 0 · audit error 0).",
+    "expired_overdue 는 활성 목록에 남아 만료된 코드가 아니라, 만료 처리된 코드 검증용 리스트(현재 0건)입니다.",
+    "활성 40건 중 ends(만료일)가 있는 코드는 4건(PJ2KEBRAYSRM D-1 · 10M1NTRNR D-3 · TSARITSASCALLTOARMS D-19 · YSUQJBOHAYII D-46).",
+    "공식 확인 15 · 사용 성공 제보 1 · 미검증 18 · 만료 확인 중 6 — 상태를 승격할 새 공식 근거는 2026-12-28 공식 뉴스에서 확인되지 않음(실버 공식 뉴스에 리딤 코드 공지 없음)."
+  ]
+}

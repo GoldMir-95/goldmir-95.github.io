@@ -2,7 +2,15 @@
   "checked_at": "2026-12-15",
   "sources": [
     "https://silverpalace.elementagames.com/ko-kr/roles",
-    "https://silverpalacegame.wiki/guides/boss-guide-silver-palace/"
+    "https://silverpalacegame.wiki/guides/boss-guide-silver-palace/",
+    "https://silverpalace.elementagames.com/ko-kr/newsDetail?id=378"
+  ],
+  "recheck_2026_12_28": [
+    "공식 스튜디오 편지(2026-12-19): 기간 한정 공연 최대 100회 확정 → pity.limited=100 일치",
+    "공식 스튜디오 편지(2026-12-19): 기간 한정 독백(동기) 최대 80회 확정 → pity.motive=80 일치",
+    "공식 스튜디오 편지(2026-12-19): 상설 공연·상설 독백 최대 80회 확정 → pity.standard=80 일치",
+    "공식 수정사항 안내(2026-12-24): 12-19 기간 한정 공연·독백 확정 획득 카운트가 90/70으로 바뀌던 오류 수정, 공지 규칙(100/80) 유지 확인",
+    "facts.checked_at 은 기존 2026-12-15 유지 — 위 천장 3개 외 starter_pull·gates·vitality·pity.beginner/cost 는 이번에 재확인하지 않음"
   ],
   "note": "콘텐츠 문장에 숫자로 등장하는 확정 값만 적습니다. 로스터 인원·보스 표 행 수·속성 수처럼 데이터에서 계산되는 값은 scripts/game_data.py 가 같은 키로 채우므로 여기에 또 적지 않습니다.",
   "starter_pull": {
