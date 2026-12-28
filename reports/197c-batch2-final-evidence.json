@@ -1,0 +1,956 @@
+{
+  "schema_version": "197c-batch2-final-1.0",
+  "generated_at_utc": "2026-12-28T12:25:23Z",
+  "directive_round": "197-C",
+  "base_source_sha": "870a7dadf58d3035704d613a2ed3777e74f6f070",
+  "merge_4pr_sha": "c06c676f555a38f412fb581c2cd1dd82f5f1a53c",
+  "merge_5pr_sha": "f1d8e351922c043eb4e3b9311a47979d92b6c8e9",
+  "verdict_4pr": "READY_BATCH2_4PR",
+  "verdict": "READY_BATCH2_5PR",
+  "direction_score": {
+    "overall_workflow": {
+      "total": 74,
+      "max": 100,
+      "below_80_warning": true,
+      "breakdown": {
+        "user_value": 18,
+        "acquisition_conversion": 22,
+        "efficiency_zero_waste": 13,
+        "phase1_alignment": 21
+      },
+      "reason": "유효한 수리(#349·#351·#347)가 모두 Draft PR에 적체되고 라이브 source(870a7da)는 여전히 /api/search/unified 8/8 missing(x-search-items: 0) 상태. QA-only Draft PR 8연속 누적 중단 필요."
+    },
+    "round_197c": {
+      "total": 86,
+      "max": 100,
+      "below_80_warning": false,
+      "breakdown": {
+        "user_value": 22,
+        "acquisition_conversion": 23,
+        "efficiency_zero_waste": 19,
+        "phase1_alignment": 22
+      },
+      "reason": "4-PR+5-PR(#351) 원샷 결합 검증으로 JSON-LD FAQ SILVERPALACE1214 잔존·스냅샷 결합 4곳(6건)·라이브 x-search-items:0 실측을 완결. QA-only Draft PR 추가 누적은 -6점 감점, 실배포 즉시 95점+ 도약."
+    }
+  },
+  "prs_4": [
+    {
+      "number": 347,
+      "track": "192-B+194-B+195-B(partial)",
+      "sha": "75b77c8ea7de56900c7738ad960b02667d85f745"
+    },
+    {
+      "number": 345,
+      "track": "194-A",
+      "sha": "5836258ea19e73d218281637ed57d6bdb584604c"
+    },
+    {
+      "number": 346,
+      "track": "193-A",
+      "sha": "c18cc561acd87361675da0aa9fb8f632177aa538"
+    },
+    {
+      "number": 349,
+      "track": "195-A",
+      "sha": "48df1d7660b3813dda65ceefcb374fec185065df"
+    }
+  ],
+  "prs_5": [
+    {
+      "number": 347,
+      "track": "192-B+194-B+195-B(partial)",
+      "sha": "75b77c8ea7de56900c7738ad960b02667d85f745"
+    },
+    {
+      "number": 345,
+      "track": "194-A",
+      "sha": "5836258ea19e73d218281637ed57d6bdb584604c"
+    },
+    {
+      "number": 346,
+      "track": "193-A",
+      "sha": "c18cc561acd87361675da0aa9fb8f632177aa538"
+    },
+    {
+      "number": 349,
+      "track": "195-A",
+      "sha": "48df1d7660b3813dda65ceefcb374fec185065df"
+    },
+    {
+      "number": 351,
+      "track": "196-A",
+      "sha": "7e6c2374ad80fdc33c593919f2cefa939310a2dd"
+    }
+  ],
+  "overlaps_10_pairs": {
+    "347_345": 0,
+    "347_346": 0,
+    "347_349": 0,
+    "347_351": 0,
+    "345_346": 0,
+    "345_349": 0,
+    "345_351": 0,
+    "346_349": 0,
+    "346_351": 0,
+    "349_351": 0
+  },
+  "git_conflicts_4pr": 0,
+  "git_conflicts_5pr": 0,
+  "gates_4pr": {
+    "check_build_py": {
+      "content_pages": 123,
+      "html_pages": 162,
+      "errors": 0,
+      "warnings": 0
+    },
+    "verify_images_py": {
+      "hubs": 15,
+      "external_hosts": 1,
+      "og_images": 18,
+      "errors": 0,
+      "warnings": 0
+    },
+    "run_js_tests_py": "PASS",
+    "standalone_194b_genre_touch_codes_used": "PASS",
+    "standalone_195b_hub_meta": "PASS",
+    "sync_search_data": {
+      "manifest_ok": true,
+      "files_count": 7,
+      "required_copied": 6,
+      "optional_copied": 1,
+      "skipped": [
+        "lol/duo-synergy.json"
+      ],
+      "missions_sha256": "57438cf2f44a3e5096f76764ff467d9bc706a823e064422139fd9eed96b0f506",
+      "missions_rows": 52,
+      "aliases_total": 620,
+      "aliases_bounds": [
+        4,
+        25
+      ]
+    }
+  },
+  "gates_5pr": {
+    "check_build_py": {
+      "content_pages": 123,
+      "html_pages": 162,
+      "errors": 0,
+      "warnings": 0
+    },
+    "verify_images_py": {
+      "hubs": 15,
+      "external_hosts": 1,
+      "og_images": 18,
+      "errors": 0,
+      "warnings": 0
+    },
+    "run_js_tests_py": "PASS",
+    "standalone_194b_genre_touch_codes_used": "PASS",
+    "standalone_195b_hub_meta": "PASS",
+    "standalone_191b_upcoming_empty_rooms": {
+      "passed": 120,
+      "failed": 0
+    },
+    "unittest_188b": {
+      "passed": 6,
+      "failed": 0
+    },
+    "unittest_189b": {
+      "passed": 9,
+      "failed": 0
+    },
+    "standalone_189b_arc_mobile_height": {
+      "failures": 0
+    },
+    "pytest_196a": {
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0
+    },
+    "pytest_195a": {
+      "passed": 15,
+      "failed": 1,
+      "skipped": 1,
+      "failed_reason": "NodeRuntimeTests::test_resolve_order_and_real_data_search expects q=실버 total=9; #351 alias sync raised recall to total=10",
+      "skipped_reason": "BuildTraceTests::test_trace_includes_generated_search_data skipped (no .next build artifact in VM)"
+    },
+    "pytest_12_suites": {
+      "passed": 170,
+      "failed": 10,
+      "skipped": 2,
+      "errors": 8,
+      "subtests_passed": 8,
+      "runtime_code_failures": 0,
+      "env_pglast_missing_failures": 5,
+      "env_pglast_missing_errors": 8,
+      "snapshot_coupling_failures": 5,
+      "snapshot_coupling_breakdown": {
+        "tests/193a": "2 failed (TSV base test expects pre-#351 missions.json with 620 aliases)",
+        "tests/194a": "2 failed (TestHubCtrAudit expects pre-#347 75b77c8 silver-palace 156-char truncated description)",
+        "tests/195a": "1 failed (q=실버 total 9 -> 10 improved by #351 alias sync)"
+      }
+    },
+    "pytest_121a": {
+      "passed": 70,
+      "failed": 1,
+      "failed_test": "test_alias_expansion_totals_and_bounds",
+      "expected_old": {
+        "sum": 620,
+        "bounds": [
+          4,
+          25
+        ]
+      },
+      "actual_new": {
+        "sum": 740,
+        "bounds": [
+          5,
+          33
+        ]
+      }
+    },
+    "auto_refresh_stale_hubs": {
+      "as_of": "2026-12-28T21:00:00+09:00",
+      "hubs": {
+        "lol": {
+          "state": "fresh",
+          "checked_at": "2026-12-26",
+          "age_days": 2,
+          "due": false
+        },
+        "tft": {
+          "state": "fresh",
+          "checked_at": "2026-12-26",
+          "age_days": 2,
+          "due": false
+        },
+        "silver-palace": {
+          "state": "fresh",
+          "checked_at": "2026-12-28",
+          "age_days": 0,
+          "due": false
+        }
+      }
+    },
+    "audit_seo_schema_rich": {
+      "status": "pass",
+      "errors": 0,
+      "warnings": 0,
+      "infos": 2,
+      "min_html_pages": 162,
+      "strict": true,
+      "exit_code": 0
+    },
+    "sync_search_data": {
+      "manifest_ok": true,
+      "files_count": 7,
+      "required_copied": 6,
+      "optional_copied": 1,
+      "skipped": [
+        "lol/duo-synergy.json"
+      ],
+      "errors": [],
+      "missions_sha256": "70ce3277e757f64bedb95a45e26ece1da951f240db68944eead29a658f2310af",
+      "missions_rows": 52,
+      "aliases_total": 740,
+      "aliases_added": 120,
+      "aliases_bounds": [
+        5,
+        33
+      ],
+      "sources_ok_expected": 7,
+      "sources_total": 8,
+      "indexed_counts": {
+        "silver-palace-missions": 52,
+        "silver-palace-characters": 20,
+        "silver-palace-attributes_enrichment": 7,
+        "lol-champions": 173,
+        "lol-duos_missing": 0,
+        "tft-decks": 11,
+        "coupons": 2,
+        "tools": 15
+      },
+      "expected_x_search_items": 273,
+      "alias_query_hits": {
+        "비번": {
+          "exact_slugs": [
+            "constabulary-safe",
+            "lockbox-north-church",
+            "lockbox-central-toroid",
+            "lockbox-south-church",
+            "lockbox-early-four",
+            "safe-code-index",
+            "lockbox-first-crown-riverside"
+          ],
+          "substr_count": 7,
+          "expected_slug": null,
+          "ok": true
+        },
+        "암호": {
+          "exact_slugs": [
+            "constabulary-safe",
+            "lockbox-north-church",
+            "lockbox-central-toroid",
+            "lockbox-south-church",
+            "lockbox-early-four",
+            "safe-code-index",
+            "lockbox-first-crown-riverside"
+          ],
+          "substr_count": 7,
+          "expected_slug": null,
+          "ok": true
+        },
+        "패스워드": {
+          "exact_slugs": [
+            "constabulary-safe",
+            "lockbox-north-church",
+            "lockbox-central-toroid",
+            "lockbox-south-church",
+            "lockbox-early-four",
+            "safe-code-index",
+            "lockbox-first-crown-riverside"
+          ],
+          "substr_count": 7,
+          "expected_slug": null,
+          "ok": true
+        },
+        "콘도르 보스": {
+          "exact_slugs": [],
+          "substr_count": 0,
+          "expected_slug": "boss-bloodweeper-vulture",
+          "ok": false
+        },
+        "에버모어 비행선 보스": {
+          "exact_slugs": [
+            "the-peak-airship"
+          ],
+          "substr_count": 1,
+          "expected_slug": "the-peak-airship",
+          "ok": true
+        },
+        "노스 처치 쿼터": {
+          "exact_slugs": [
+            "lockbox-north-church",
+            "silvernia-district-index"
+          ],
+          "substr_count": 2,
+          "expected_slug": "lockbox-north-church",
+          "ok": true
+        },
+        "스패로우 포스트": {
+          "exact_slugs": [
+            "lockbox-central-toroid"
+          ],
+          "substr_count": 1,
+          "expected_slug": "lockbox-central-toroid",
+          "ok": true
+        },
+        "투 서브 앤 프로텍트": {
+          "exact_slugs": [
+            "set-role-matrix"
+          ],
+          "substr_count": 1,
+          "expected_slug": "set-role-matrix",
+          "ok": true
+        }
+      },
+      "vulture_token_condor_boss": true,
+      "vulture_aliases": [
+        "피맺힌 콘도르",
+        "블러드위퍼",
+        "벌처",
+        "콘도르",
+        "bloodweeper vulture",
+        "vulture",
+        "보스"
+      ]
+    }
+  },
+  "hub_meta_5hubs_and_ko": {
+    "silver-palace": {
+      "title": "실버 팰리스 공략 | 캐릭터 20명 도감·파티 빌더·활력·천장 계산",
+      "title_len": 37,
+      "description": "실버 팰리스 1.0 공략 허브. 캐릭터 20명 도감·추천 조합·4인 파티 빌더, 7속성 상성, 보스·게이트 파밍표, 공략 52건 검색, 활력·천장 계산기.",
+      "desc_len": 86,
+      "og_description": "캐릭터 20명 도감·추천 조합·4인 파티 빌더, 7속성 상성, 보스·게이트 파밍표, 공략 52건 검색, 활력·천장 계산기.",
+      "og_desc_len": 68,
+      "has_ellipsis_title": false,
+      "has_ellipsis_desc": false,
+      "SILVERPALACE1214_in_head": 1,
+      "SILVERPALACE1214_in_body": 25,
+      "SILVERPALACE1214_total": 26,
+      "has_data_home_codes_badge": false,
+      "has_codes_used_ref": false
+    },
+    "lol": {
+      "title": "LoL 챔피언 티어표 · 빌드 · 룬 · 카운터 | NEXA",
+      "title_len": 33,
+      "description": "리그 오브 레전드 허브. 전체 챔피언 티어표와 포지션별 추천, 챔피언별 빌드·추천 룬·카운터, 증강 3택 비교기와 LCK 순위표.",
+      "desc_len": 72,
+      "og_description": "전체 챔피언 티어표, 포지션별 추천, 빌드·추천 룬·카운터, 증강 3택 비교기.",
+      "og_desc_len": 44,
+      "has_ellipsis_title": false,
+      "has_ellipsis_desc": false,
+      "SILVERPALACE1214_in_head": 0,
+      "SILVERPALACE1214_in_body": 0,
+      "SILVERPALACE1214_total": 0,
+      "has_data_home_codes_badge": false,
+      "has_codes_used_ref": false
+    },
+    "tft": {
+      "title": "롤토체스 시즌 19 19.2 메타 덱 티어표 · 아이템 조합표 | 현재 패치 19.2",
+      "title_len": 47,
+      "description": "롤토체스 시즌 19 프리즘 투어 허브. 패치 19.2 메타 덱 티어표(S/A)입니다. 완성 아이템 36종 조합 계산기, 덱별 핵심 유닛·추천 아이템·레벨업 타이밍, 증강 티어와 실전 팁을 한 화면에 정리했습니다.",
+      "desc_len": 118,
+      "og_description": "패치 19.2 · 덱 11종 메타 티어표(19.2 집계, 2026-12-26 확인). 완성 아이템 36종 조합 계산기, 증강 티어와 스테이지별 실전 팁.",
+      "og_desc_len": 85,
+      "has_ellipsis_title": false,
+      "has_ellipsis_desc": false,
+      "SILVERPALACE1214_in_head": 0,
+      "SILVERPALACE1214_in_body": 0,
+      "SILVERPALACE1214_total": 0,
+      "has_data_home_codes_badge": false,
+      "has_codes_used_ref": false
+    },
+    "pokemon": {
+      "title": "포켓몬 챔피언스 사용률 랭킹 · 18타입 상성 계산기 | 포챔스",
+      "title_len": 35,
+      "description": "포켓몬 챔피언스(포챔스) 허브. 시즌 M-9 공식 랭크배틀 싱글·더블 사용률, 18타입 방어 상성 계산기, 실제 최상위 배틀팀 4팀과 샘플 세팅, 도구 채용률, 레귤레이션 M-D(메가진화) 기준 데이터를 한 화면에 정리했습니다.",
+      "desc_len": 127,
+      "og_description": "시즌 M-9 싱글·더블 사용률, 18타입 상성 계산기, 실제 최상위 배틀팀 4팀, 도구 채용률까지 한 화면에.",
+      "og_desc_len": 61,
+      "has_ellipsis_title": false,
+      "has_ellipsis_desc": false,
+      "SILVERPALACE1214_in_head": 0,
+      "SILVERPALACE1214_in_body": 0,
+      "SILVERPALACE1214_total": 0,
+      "has_data_home_codes_badge": false,
+      "has_codes_used_ref": false
+    },
+    "arc-raiders": {
+      "title": "아크 레이더스 무기 티어 · 로드아웃 플래너 | 맵·ARC 공략 2.11.0",
+      "title_len": 42,
+      "description": "아크 레이더스(ARC Raiders) 2.11.0 기준 무기 26종 티어·비교표(한줄 설명·ARC 장갑판 효과성·핵심 스펙), 출격 로드아웃 플래너와 체크리스트, 맵 7종·ARC 적 26종 공략, 초보·상황별 추천 로드아웃 가이드를 한 화면에 모았습니다.",
+      "desc_len": 142,
+      "og_description": "무기 26종 티어·장갑 효과성·핵심 스펙, 로드아웃 플래너, 맵 7종과 ARC 26종 공략, 초보·상황별 가이드. 2.11.0 기준.",
+      "og_desc_len": 74,
+      "has_ellipsis_title": false,
+      "has_ellipsis_desc": false,
+      "SILVERPALACE1214_in_head": 0,
+      "SILVERPALACE1214_in_body": 0,
+      "SILVERPALACE1214_total": 0,
+      "has_data_home_codes_badge": false,
+      "has_codes_used_ref": false
+    },
+    "ko": {
+      "title": "NEXA · 게임별 캐릭터·계산기·지도·티어표를 한 화면에",
+      "title_len": 32,
+      "description": "리그 오브 레전드·포켓몬 챔피언스·롤토체스·실버 팰리스·원신·명조·붕괴: 스타레일·메이플스토리 등 14개 타이틀을 한 주소에서. 게임을 고르면 티어표·상성 계산기·도감·지도가 열립니다. 모든 수치에 출처와 확인일을 붙입니다.",
+      "desc_len": 125,
+      "og_description": "리그 오브 레전드·포켓몬 챔피언스·롤토체스·실버 팰리스·원신·명조·붕괴: 스타레일·메이플스토리 등 14개 타이틀을 한 주소에서. 게임을 고르면 티어표·상성 계산기·도감·지도가 열립니다. 모든 수치…",
+      "og_desc_len": 110,
+      "has_ellipsis_title": false,
+      "has_ellipsis_desc": false,
+      "SILVERPALACE1214_in_head": 0,
+      "SILVERPALACE1214_in_body": 0,
+      "SILVERPALACE1214_total": 0,
+      "has_data_home_codes_badge": false,
+      "has_codes_used_ref": false
+    }
+  },
+  "core_4_checks": {
+    "check1_unified_search_pr349_351": {
+      "pr349_ci": {
+        "build_and_test": "pass",
+        "screenshots": "pass",
+        "vercel": "pass"
+      },
+      "live_prod_baseline_870a7da": {
+        "url": "https://goldmir-95-github-io.vercel.app/api/search/unified?q=%E3%85%85%E3%84%B1%E3%85%8C",
+        "http": 200,
+        "x_search_items": 0,
+        "sources_missing": 8,
+        "sources_total": 8
+      },
+      "preview_probe": {
+        "url": "https://goldmir-95-github-io-git-feat-195a-vercel-uni-93a4bb-goldmir-95.vercel.app/api/search/unified?q=%E3%85%85%E3%84%B1%E3%85%8C",
+        "curl_exit": 6,
+        "error": "Could not resolve host (VM sandbox DNS restriction; PR #349 docs also note Vercel SSO 302 protection)"
+      },
+      "status": "BUNDLE_READY_POST_DEPLOY_PROD_CURL_REQUIRED"
+    },
+    "check2_one_hand_390": {
+      "pages_checked": 8,
+      "inputs_under_16px_total": 0,
+      "buttons_under_44px_total": 0,
+      "min_btn_h_px": 44,
+      "max_ovf_px": 0,
+      "status": "PASS_8_OF_8",
+      "per_page": {
+        "/ko/": {
+          "ovf_px": 0,
+          "inputs_under_16px": 0,
+          "buttons_under_44px": 0,
+          "min_btn_h_px": 44
+        },
+        "/lol/": {
+          "ovf_px": 0,
+          "inputs_under_16px": 0,
+          "buttons_under_44px": 0,
+          "min_btn_h_px": 44
+        },
+        "/tft/": {
+          "ovf_px": 0,
+          "inputs_under_16px": 0,
+          "buttons_under_44px": 0,
+          "min_btn_h_px": 44
+        },
+        "/silver-palace/": {
+          "ovf_px": 0,
+          "inputs_under_16px": 0,
+          "buttons_under_44px": 0,
+          "min_btn_h_px": 44
+        },
+        "/pokemon/": {
+          "ovf_px": -15,
+          "inputs_under_16px": 0,
+          "buttons_under_44px": 0,
+          "min_btn_h_px": 44
+        },
+        "/arc-raiders/": {
+          "ovf_px": -15,
+          "inputs_under_16px": 0,
+          "buttons_under_44px": 0,
+          "min_btn_h_px": 44
+        },
+        "/codes/": {
+          "ovf_px": 0,
+          "inputs_under_16px": 0,
+          "buttons_under_44px": 0,
+          "min_btn_h_px": 44
+        },
+        "/my/": {
+          "ovf_px": 0,
+          "inputs_under_16px": 0,
+          "buttons_under_44px": 0,
+          "min_btn_h_px": 44
+        }
+      }
+    },
+    "check3_coupon_retention": {
+      "codes_used_persisted_across_reload": true,
+      "codes_used_after_reload": "{\"genshin:PJ2KEBRAYSRM\":true}",
+      "home_codes_badge_dom_present": false,
+      "home_has_194b_uncopied_strip": false,
+      "status": "PERSISTENCE_PASS_HOME_BADGE_PENDING_197B"
+    },
+    "check4_meta_and_9vp": {
+      "silver_meta_has_SILVERPALACE1214": false,
+      "silver_desc_len": 86,
+      "silver_head_jsonld_SILVERPALACE1214_count": 1,
+      "silver_body_SILVERPALACE1214_count": 25,
+      "lol_title_len": 33,
+      "lol_desc_len": 72,
+      "tft_title_len": 47,
+      "tft_desc_len": 118,
+      "pokemon_desc_len": 127,
+      "arc_raiders_desc_len": 142,
+      "playwright_4pr_all_9_pass": true,
+      "playwright_5pr_all_9_pass": true
+    }
+  },
+  "playwright_e2e_4pr": {
+    "runs": 3,
+    "all_9_pass": true,
+    "max_cls": 0.0374,
+    "max_lcp_ms": 592,
+    "cls_lcp_9": [
+      {
+        "viewport": "360x800",
+        "path": "/ko/",
+        "theme": null,
+        "pass": true,
+        "max_cls": 0.004,
+        "max_lcp_ms": 408,
+        "max_ovf_px": 0,
+        "first_party_console_errors": 0,
+        "pageerror": 0
+      },
+      {
+        "viewport": "390x844",
+        "path": "/ko/",
+        "theme": null,
+        "pass": true,
+        "max_cls": 0.0038,
+        "max_lcp_ms": 324,
+        "max_ovf_px": 0,
+        "first_party_console_errors": 0,
+        "pageerror": 0
+      },
+      {
+        "viewport": "390x844",
+        "path": "/lol/",
+        "theme": null,
+        "pass": true,
+        "max_cls": 0.0016,
+        "max_lcp_ms": 452,
+        "max_ovf_px": 0,
+        "first_party_console_errors": 0,
+        "pageerror": 0
+      },
+      {
+        "viewport": "1280x800",
+        "path": "/lol/",
+        "theme": null,
+        "pass": true,
+        "max_cls": 0.0374,
+        "max_lcp_ms": 524,
+        "max_ovf_px": 0,
+        "first_party_console_errors": 0,
+        "pageerror": 0
+      },
+      {
+        "viewport": "390x844",
+        "path": "/tft/",
+        "theme": null,
+        "pass": true,
+        "max_cls": 0.0314,
+        "max_lcp_ms": 592,
+        "max_ovf_px": 0,
+        "first_party_console_errors": 0,
+        "pageerror": 0
+      },
+      {
+        "viewport": "1280x800",
+        "path": "/tft/",
+        "theme": null,
+        "pass": true,
+        "max_cls": 0.0283,
+        "max_lcp_ms": 500,
+        "max_ovf_px": 0,
+        "first_party_console_errors": 0,
+        "pageerror": 0
+      },
+      {
+        "viewport": "360x800",
+        "path": "/silver-palace/",
+        "theme": null,
+        "pass": true,
+        "max_cls": 0.0028,
+        "max_lcp_ms": 216,
+        "max_ovf_px": 0,
+        "first_party_console_errors": 0,
+        "pageerror": 0
+      },
+      {
+        "viewport": "768x1024",
+        "path": "/pokemon/",
+        "theme": null,
+        "pass": true,
+        "max_cls": 0.0021,
+        "max_lcp_ms": 520,
+        "max_ovf_px": -15,
+        "first_party_console_errors": 0,
+        "pageerror": 0
+      },
+      {
+        "viewport": "768x1024",
+        "path": "/arc-raiders/",
+        "theme": null,
+        "pass": true,
+        "max_cls": 0.0,
+        "max_lcp_ms": 388,
+        "max_ovf_px": -15,
+        "first_party_console_errors": 0,
+        "pageerror": 0
+      }
+    ],
+    "empty_rooms_all_ok": true,
+    "silver_basis_ok": true,
+    "my_sync_all_ok": true,
+    "coupon_retention": {
+      "persisted_across_reload": true,
+      "codes_used_after_click": "{\"genshin:PJ2KEBRAYSRM\":true}",
+      "codes_used_after_reload": "{\"genshin:PJ2KEBRAYSRM\":true}",
+      "home_has_194b_uncopied_strip": false,
+      "pageerror": 0
+    },
+    "one_hand_390": {
+      "pages_checked": 8,
+      "inputs_under_16px_total": 0,
+      "buttons_under_44px_total": 0,
+      "min_btn_h_px": 44,
+      "max_ovf_px": 0,
+      "status": "PASS_8_OF_8",
+      "per_page": {
+        "/ko/": {
+          "ovf_px": 0,
+          "inputs_under_16px": 0,
+          "buttons_under_44px": 0,
+          "min_btn_h_px": 44
+        },
+        "/lol/": {
+          "ovf_px": 0,
+          "inputs_under_16px": 0,
+          "buttons_under_44px": 0,
+          "min_btn_h_px": 44
+        },
+        "/tft/": {
+          "ovf_px": 0,
+          "inputs_under_16px": 0,
+          "buttons_under_44px": 0,
+          "min_btn_h_px": 44
+        },
+        "/silver-palace/": {
+          "ovf_px": 0,
+          "inputs_under_16px": 0,
+          "buttons_under_44px": 0,
+          "min_btn_h_px": 44
+        },
+        "/pokemon/": {
+          "ovf_px": -15,
+          "inputs_under_16px": 0,
+          "buttons_under_44px": 0,
+          "min_btn_h_px": 44
+        },
+        "/arc-raiders/": {
+          "ovf_px": -15,
+          "inputs_under_16px": 0,
+          "buttons_under_44px": 0,
+          "min_btn_h_px": 44
+        },
+        "/codes/": {
+          "ovf_px": 0,
+          "inputs_under_16px": 0,
+          "buttons_under_44px": 0,
+          "min_btn_h_px": 44
+        },
+        "/my/": {
+          "ovf_px": 0,
+          "inputs_under_16px": 0,
+          "buttons_under_44px": 0,
+          "min_btn_h_px": 44
+        }
+      }
+    }
+  },
+  "playwright_e2e_5pr": {
+    "runs": 3,
+    "all_9_pass": true,
+    "max_cls": 0.0411,
+    "max_lcp_ms": 644,
+    "cls_lcp_9": [
+      {
+        "viewport": "360x800",
+        "path": "/ko/",
+        "theme": null,
+        "pass": true,
+        "max_cls": 0.004,
+        "max_lcp_ms": 360,
+        "max_ovf_px": 0,
+        "first_party_console_errors": 0,
+        "pageerror": 0
+      },
+      {
+        "viewport": "390x844",
+        "path": "/ko/",
+        "theme": null,
+        "pass": true,
+        "max_cls": 0.0389,
+        "max_lcp_ms": 472,
+        "max_ovf_px": 0,
+        "first_party_console_errors": 0,
+        "pageerror": 0
+      },
+      {
+        "viewport": "390x844",
+        "path": "/lol/",
+        "theme": null,
+        "pass": true,
+        "max_cls": 0.0016,
+        "max_lcp_ms": 644,
+        "max_ovf_px": 0,
+        "first_party_console_errors": 0,
+        "pageerror": 0
+      },
+      {
+        "viewport": "1280x800",
+        "path": "/lol/",
+        "theme": null,
+        "pass": true,
+        "max_cls": 0.0411,
+        "max_lcp_ms": 400,
+        "max_ovf_px": 0,
+        "first_party_console_errors": 0,
+        "pageerror": 0
+      },
+      {
+        "viewport": "390x844",
+        "path": "/tft/",
+        "theme": null,
+        "pass": true,
+        "max_cls": 0.0314,
+        "max_lcp_ms": 380,
+        "max_ovf_px": 0,
+        "first_party_console_errors": 0,
+        "pageerror": 0
+      },
+      {
+        "viewport": "1280x800",
+        "path": "/tft/",
+        "theme": null,
+        "pass": true,
+        "max_cls": 0.0228,
+        "max_lcp_ms": 492,
+        "max_ovf_px": 0,
+        "first_party_console_errors": 0,
+        "pageerror": 0
+      },
+      {
+        "viewport": "360x800",
+        "path": "/silver-palace/",
+        "theme": null,
+        "pass": true,
+        "max_cls": 0.0028,
+        "max_lcp_ms": 216,
+        "max_ovf_px": 0,
+        "first_party_console_errors": 0,
+        "pageerror": 0
+      },
+      {
+        "viewport": "768x1024",
+        "path": "/pokemon/",
+        "theme": null,
+        "pass": true,
+        "max_cls": 0.0028,
+        "max_lcp_ms": 480,
+        "max_ovf_px": -15,
+        "first_party_console_errors": 0,
+        "pageerror": 0
+      },
+      {
+        "viewport": "768x1024",
+        "path": "/arc-raiders/",
+        "theme": null,
+        "pass": true,
+        "max_cls": 0,
+        "max_lcp_ms": 352,
+        "max_ovf_px": -15,
+        "first_party_console_errors": 0,
+        "pageerror": 0
+      }
+    ],
+    "empty_rooms_all_ok": true,
+    "silver_basis_ok": true,
+    "my_sync_all_ok": true,
+    "coupon_retention": {
+      "persisted_across_reload": true,
+      "codes_used_after_click": "{\"genshin:PJ2KEBRAYSRM\":true}",
+      "codes_used_after_reload": "{\"genshin:PJ2KEBRAYSRM\":true}",
+      "home_has_194b_uncopied_strip": false,
+      "pageerror": 0
+    },
+    "one_hand_390": {
+      "pages_checked": 8,
+      "inputs_under_16px_total": 0,
+      "buttons_under_44px_total": 0,
+      "min_btn_h_px": 44,
+      "max_ovf_px": 0,
+      "status": "PASS_8_OF_8",
+      "per_page": {
+        "/ko/": {
+          "ovf_px": 0,
+          "inputs_under_16px": 0,
+          "buttons_under_44px": 0,
+          "min_btn_h_px": 44
+        },
+        "/lol/": {
+          "ovf_px": 0,
+          "inputs_under_16px": 0,
+          "buttons_under_44px": 0,
+          "min_btn_h_px": 44
+        },
+        "/tft/": {
+          "ovf_px": 0,
+          "inputs_under_16px": 0,
+          "buttons_under_44px": 0,
+          "min_btn_h_px": 44
+        },
+        "/silver-palace/": {
+          "ovf_px": 0,
+          "inputs_under_16px": 0,
+          "buttons_under_44px": 0,
+          "min_btn_h_px": 44
+        },
+        "/pokemon/": {
+          "ovf_px": -15,
+          "inputs_under_16px": 0,
+          "buttons_under_44px": 0,
+          "min_btn_h_px": 44
+        },
+        "/arc-raiders/": {
+          "ovf_px": -15,
+          "inputs_under_16px": 0,
+          "buttons_under_44px": 0,
+          "min_btn_h_px": 44
+        },
+        "/codes/": {
+          "ovf_px": 0,
+          "inputs_under_16px": 0,
+          "buttons_under_44px": 0,
+          "min_btn_h_px": 44
+        },
+        "/my/": {
+          "ovf_px": 0,
+          "inputs_under_16px": 0,
+          "buttons_under_44px": 0,
+          "min_btn_h_px": 44
+        }
+      }
+    }
+  },
+  "merge_plan": {
+    "recommended_5pr_order": [
+      347,
+      345,
+      346,
+      349,
+      351
+    ],
+    "fallback_4pr_order": [
+      347,
+      345,
+      346,
+      349
+    ],
+    "strict_ownership_fallback_order": [
+      338,
+      341,
+      345,
+      346,
+      349,
+      351
+    ],
+    "close_after_merge": [
+      338,
+      341,
+      342,
+      333,
+      335,
+      337,
+      339,
+      340,
+      343,
+      344,
+      348,
+      350
+    ],
+    "pending_muse_197b": [
+      "3대 허브(/tft/, /pokemon/, /arc-raiders/) CTR 메타 정합",
+      "/silver-palace/ <head> JSON-LD FAQ 및 본문 SILVERPALACE1214 잔존 정리(1+25건)",
+      "/ko/ [data-home-codes-badge] DOM 마운트 및 미복사 활성 쿠폰 카운트 실시간 연동",
+      "/ko/ og:description 말줄임(…) 제거",
+      "MissionSearchClient.tsx / GlobalSearchModal.tsx 0건 TOP 5 칩·1클릭 제보"
+    ]
+  }
+}
