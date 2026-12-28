@@ -895,7 +895,18 @@ async function loadNodeModules(): Promise<{ fs: FsPromises; pathMod: PathModule 
   return { fs, pathMod };
 }
 
-/** data 디렉터리 위치 해석 — 명시 경로 → NEXA_DATA_DIR → cwd/data → cwd/../data. */
+/** 195-A — prebuild(scripts/sync-search-data.mjs)가 복사해 서버리스 번들에 포함하는 경량 검색 데이터 디렉터리 이름. */
+export const UNIFIED_BUNDLED_DATA_DIRNAME = ".generated-search-data";
+
+/**
+ * data 디렉터리 위치 해석 — 명시 경로 → NEXA_DATA_DIR → 번들 복사본 → cwd/data → cwd/../data.
+ *
+ * 195-A: Vercel 프로덕션은 Root Directory 가 `nextjs-app/` 이라 상위 `../data/**` 가 함수 번들에 없다.
+ *   그래서 prebuild 가 복사한 `nextjs-app/.generated-search-data/**`(outputFileTracingIncludes 포함)를
+ *   먼저 찾는다. 런타임 cwd 가 `nextjs-app`(로컬 `npm run start`)이면 `cwd/.generated-search-data`,
+ *   Vercel 함수(cwd=/var/task=저장소 루트 미러 · 앱=nextjs-app/)이면 `cwd/nextjs-app/.generated-search-data` 다.
+ *   로컬 개발(`nextjs-app` 에서 `next dev`)에서는 복사본이 없어도 `../data` 폴백으로 그대로 동작한다.
+ */
 export async function resolveUnifiedDataDir(
   explicit?: string | null,
   fs?: FsPromises,
@@ -910,6 +921,10 @@ export async function resolveUnifiedDataDir(
   } else {
     const envDir = typeof process !== "undefined" && process.env ? process.env.NEXA_DATA_DIR : undefined;
     if (typeof envDir === "string" && envDir.trim() !== "") candidates.push(pathLib.resolve(envDir.trim()));
+    // 195-A 번들 복사본 우선 — 로컬 start(cwd=nextjs-app) · Vercel 함수(cwd=저장소 루트 미러).
+    candidates.push(pathLib.resolve(process.cwd(), UNIFIED_BUNDLED_DATA_DIRNAME));
+    candidates.push(pathLib.resolve(process.cwd(), "nextjs-app", UNIFIED_BUNDLED_DATA_DIRNAME));
+    // 폴백 — 저장소 원본 data/**(로컬 체크아웃 전용).
     candidates.push(pathLib.resolve(process.cwd(), "data"));
     candidates.push(pathLib.resolve(process.cwd(), "..", "data"));
   }

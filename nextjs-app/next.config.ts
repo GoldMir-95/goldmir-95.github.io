@@ -24,6 +24,11 @@ const nextConfig: NextConfig = {
   // Turbopack workspace root 를 저장소 루트로 둬야 프로젝트 밖 JSON 을 해석한다(docs/146a §5).
   turbopack: { root: path.join(__dirname, "..") },
   outputFileTracingRoot: path.join(__dirname, ".."),
+  // 195-A — prebuild(scripts/sync-search-data.mjs)가 ../data 에서 복사한 통합검색 경량 JSON 을
+  // /api/search/unified 서버리스 함수 번들에 포함한다. 패턴은 Next.js 프로젝트 루트(nextjs-app) 기준.
+  outputFileTracingIncludes: {
+    "/api/search/unified": ["./.generated-search-data/**/*"],
+  },
   async headers() {
     return [
       {

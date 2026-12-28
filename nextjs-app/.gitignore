@@ -10,3 +10,6 @@ next-env.d.ts
 .env
 .env.local
 .env.*.local
+
+# 195-A — prebuild(scripts/sync-search-data.mjs)가 ../data 에서 복사하는 통합검색 경량 데이터(빌드 산출물).
+.generated-search-data/
