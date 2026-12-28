@@ -2164,8 +2164,8 @@ class Site:
             "OG_IMAGE_TYPE": "image/jpeg" if og_image.endswith(".jpg") else "image/png",
             # 143-B: 소셜 카드 미리보기에서 잘리지 않게 og/twitter 전용 길이 상한.
             "OG_TITLE": esc(title if len(title) <= 60 else title[:59].rstrip() + "…"),
-            "OG_DESC": esc(description if len(description) <= 110
-                           else description[:109].rstrip() + "…"),
+            # 197-B: og:description 말줄임(…) 금지 — 문장/단어 경계에서 깨끗이 자릅니다.
+            "OG_DESC": esc(self.meta_description(description, 110)),
             "RSS_URL": self.rss_url(lang),
             "OG_LOCALE": OG_LOCALES.get(lang, "en_US"),
             # 069-A: 다른 언어판 locale 을 alternate 로 알려 공유·검색 미리보기 언어 선택을 돕습니다.
@@ -3101,10 +3101,19 @@ class Site:
             "calendar": '<svg class="nx-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
             "my": '<svg class="nx-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
         }
+        # 197-B: 104-B가 리딤 타일을 지우며 [data-home-codes-badge] DOM까지 사라져
+        # hub.js syncCodesBadge 가 no-op 이던 것 수리 — 헤더 리딤 링크 안에 마운트.
+        # 도구 6개·타일 금지(check_build) 유지, 값은 hub.js 가 NEXA_CODES 로 채움.
+        badge = (
+            f'<span class="nh-tool-badge nh-nav-badge" data-home-codes-badge hidden'
+            f' data-badge-unused="{esc(self.P.get("hub.tool.codes.badge", lang))}"'
+            f' data-badge-zero="{esc(self.P.get("hub.tool.codes.badge_zero", lang))}"'
+            f' data-badge-title="{esc(self.P.get("hub.tool.codes.badge_title", lang))}"></span>')
         links = "".join(
             f'<a class="nh-nav-link nh-nav-link--{slug}" href="{esc(self.game_href(lang, slug))}">'
             f'<span class="nh-nav-ic" aria-hidden="true">{svgs[slug]}</span>'
-            f'<span class="nh-nav-t">{esc(self.P.get(key, lang))}</span></a>'
+            f'<span class="nh-nav-t">{esc(self.P.get(key, lang))}</span>'
+            f'{badge if slug == "codes" else ""}</a>'
             for slug, key in (("codes", "hub.nav.codes"),
                               ("calendar", "hub.nav.calendar"),
                               ("my", "hub.nav.my")))
@@ -5275,7 +5284,8 @@ class Site:
             idx = cut.rfind(sep)
             if idx >= limit * 0.5:
                 return cut[:idx + len(sep)].strip()
-        return cut.rsplit(" ", 1)[0].rstrip(",·—-") + "…"
+        # 197-B: 말줄임(…)을 붙이지 않습니다(og:description 포함).
+        return cut.rsplit(" ", 1)[0].rstrip(",·—-")
 
     def page_description(self, game: Game | None, page: str, lang: str) -> str:
         if game is None:
