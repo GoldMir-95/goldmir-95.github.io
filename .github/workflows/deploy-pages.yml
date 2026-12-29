@@ -57,6 +57,9 @@ jobs:
       - name: Check build
         run: python3 scripts/check_build.py
 
+      - name: Verify images
+        run: python3 tests/verify_images.py
+
       - name: Run JS tests
         run: python3 tests/run_js_tests.py
 
