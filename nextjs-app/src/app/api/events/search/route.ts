@@ -11,6 +11,10 @@
  *   미전달·비문자열·형식 위반·PII 형태(예: 숫자·하이픈만으로 된 `010-1234-5678`)는 null 로 저장한다
  *   (006_analytics_dimensions.sql CHECK 와 같은 정규식 + search.ts PII 가드 한 번 더).
  *   형식이 잘못돼도 검색 이벤트 자체는 그대로 저장한다 — 게임 차원만 비운다(202 계약 유지).
+ * · 204-A CORS: GitHub Pages(goldmir-95.github.io)에서 Vercel 이벤트 API 로 익명 통계를 보낼 수 있도록
+ *   **정확한 Origin 화이트리스트 3곳**에만 Access-Control-Allow-Origin 을 돌려준다(`*` 금지).
+ *   화이트리스트 밖 Origin 은 OPTIONS preflight 를 403 으로 막고, POST 응답에는 ACAO 를 붙이지 않는다.
+ *   모든 POST 응답(200/202/4xx/5xx)에 화이트리스트 Origin 일 때만 ACAO + Vary: Origin 을 합친다.
  */
 import { NextResponse } from "next/server";
 import { recordSearchEvent } from "@/lib/analytics";
@@ -29,6 +33,42 @@ const ALLOWED_LANGS: readonly AnalyticsLang[] = ["ko", "en", "zh-Hant"];
 const GAME_SLUG_PATTERN = /^[a-z0-9-]+$/;
 /** 173-A: game_slug 길이 상한(1~40자). */
 const MAX_GAME_SLUG_LEN = 40;
+
+// ============================================================================ 204-A CORS
+/** 204-A: 익명 통계를 받을 수 있는 정확한 Origin 화이트리스트 — 와일드카드 금지. */
+const CORS_ALLOWED_ORIGINS: readonly string[] = [
+  "https://goldmir-95.github.io",
+  "https://goldmir-95-github-io.vercel.app",
+  "http://localhost:3000",
+];
+const CORS_ALLOW_METHODS = "POST, OPTIONS";
+const CORS_ALLOW_HEADERS = "Content-Type";
+const CORS_MAX_AGE = "86400";
+
+/** 204-A: Origin 헤더가 화이트리스트에 정확히 일치할 때만 그 Origin 을 돌려준다(그 밖은 null). */
+function allowedEventOrigin(h: Headers): string | null {
+  const origin = h.get("origin");
+  if (origin === null) return null;
+  return (CORS_ALLOWED_ORIGINS as readonly string[]).includes(origin) ? origin : null;
+}
+
+/** 204-A: 허용 Origin 에만 ACAO, 모든 응답에 Vary: Origin. 비허용 Origin 이면 ACAO 를 붙이지 않는다. */
+function corsHeaders(request: Request): Record<string, string> {
+  const origin = allowedEventOrigin(request.headers);
+  if (origin === null) return { Vary: "Origin" };
+  return { "Access-Control-Allow-Origin": origin, Vary: "Origin" };
+}
+
+/** 204-A: POST 의 모든 응답(성공·오류 포함)에 CORS 헤더를 합친다. */
+function withCors(request: Request, response: NextResponse): NextResponse {
+  const headers = corsHeaders(request);
+  const target = response.headers as unknown as { set?: (name: string, value: string) => void; [name: string]: unknown };
+  for (const [name, value] of Object.entries(headers)) {
+    if (typeof target.set === "function") target.set(name, value);
+    else target[name] = value;
+  }
+  return response;
+}
 
 function fail(status: number, error: string, extraHeaders: Record<string, string> = {}): NextResponse {
   const body: ApiErrorResponse = { ok: false, error };
@@ -62,6 +102,10 @@ function readGameSlug(value: unknown): string | null {
 }
 
 export async function POST(request: Request): Promise<NextResponse> {
+  return withCors(request, await handlePost(request));
+}
+
+async function handlePost(request: Request): Promise<NextResponse> {
   try {
     let rawText: string;
     try {
@@ -151,3 +195,24 @@ export function PUT(): NextResponse {
 export function DELETE(): NextResponse {
   return fail(405, "method_not_allowed", { Allow: "POST" });
 }
+
+/**
+ * 204-A: CORS preflight — 화이트리스트 Origin 에만 204 No Content + CORS 헤더를 돌려준다.
+ * 그 밖의 Origin(또는 Origin 없음)은 403 + ACAO 없음. GET/PUT/DELETE 405 계약은 그대로다.
+ */
+function OPTIONS(request: Request): NextResponse {
+  const origin = allowedEventOrigin(request.headers);
+  if (origin === null) return fail(403, "origin_not_allowed", { Vary: "Origin" });
+  return new NextResponse(null, {
+    status: 204,
+    headers: {
+      "Access-Control-Allow-Origin": origin,
+      "Access-Control-Allow-Methods": CORS_ALLOW_METHODS,
+      "Access-Control-Allow-Headers": CORS_ALLOW_HEADERS,
+      "Access-Control-Max-Age": CORS_MAX_AGE,
+      Vary: "Origin",
+    },
+  });
+}
+
+export { OPTIONS };
