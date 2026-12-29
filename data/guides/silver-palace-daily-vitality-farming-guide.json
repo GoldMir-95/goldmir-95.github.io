@@ -839,9 +839,9 @@
         "zh-Hant": "第 1 天"
        },
        {
-        "ko": "스토리 1막 2절까지 밀어 뽑기 해금 · 쿠폰 SILVERPALACE1214(12-22 00:59까지) · 14일 출석 시작",
-        "en": "Push the story to Act 1 Chapter 2 to unlock pulls · redeem SILVERPALACE1214 (until 22 Dec 00:59) · start the 14-day login",
-        "zh-Hant": "推主線到第一幕第二節開放抽卡 · 兌換 SILVERPALACE1214（至 12-22 00:59）· 開始 14 天簽到"
+        "ko": "스토리 1막 2절까지 밀어 뽑기 해금 · 쿠폰 SILVERPALACE1214(만료 12-22 00:59) · 14일 출석 시작",
+        "en": "Push the story to Act 1 Chapter 2 to unlock pulls · coupon SILVERPALACE1214 (expired 22 Dec 00:59) · start the 14-day login",
+        "zh-Hant": "推主線到第一幕第二節開放抽卡 · 兌換碼 SILVERPALACE1214（已過期 12-22 00:59）· 開始 14 天簽到"
        },
        {
         "ko": "남는 만큼 전투 훈련",
@@ -923,9 +923,9 @@
      "type": "list",
      "items": [
       {
-       "ko": "쿠폰 SILVERPALACE1214를 첫날 입력합니다. 리액터 결정 1,600(10뽑)이라 초반 뽑기 수가 두 배가 됩니다. 마감은 12월 22일 00:59(KST)입니다.",
-       "en": "Redeem SILVERPALACE1214 on day one: 1,600 Reactor Crystals is ten pulls and doubles your early count. It closes 22 December 00:59 KST.",
-       "zh-Hant": "第一天就兌換 SILVERPALACE1214：1,600 結晶等於 10 抽，前期抽數直接翻倍；截止 12 月 22 日 00:59（KST）。"
+       "ko": "쿠폰 SILVERPALACE1214는 12월 22일 00:59(KST)에 만료되었습니다. 만료 전에는 리액터 결정 1,600(10뽑)을 받아 초반 뽑기 수가 두 배가 되었지만, 지금은 입력할 수 없습니다.",
+       "en": "SILVERPALACE1214 expired at 00:59 KST on December 22. Before that, its 1,600 Reactor Crystals (ten pulls) doubled your early pull count; it can no longer be redeemed.",
+       "zh-Hant": "兌換碼 SILVERPALACE1214 已於 12 月 22 日 00:59（KST）過期；過期前可獲得 1,600 結晶（10 抽），前期抽數直接翻倍，現已無法兌換。"
       },
       {
        "ko": "14일 추론 출석을 거르지 않습니다. 2일차 벤담, 3일차 신시아 2세, 14일차 전용 모티브가 접속만으로 들어옵니다.",
