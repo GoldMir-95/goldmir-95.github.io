@@ -19,6 +19,7 @@
    decks[*].traits_meta[]{name, id, icon, icon_url, icon_source, count, count_source, short_label, provisional} /
    traits_meta{<시너지 이름>: {id, name, icon, icon_url, icon_source, decks}} (133-A)
 3) 허브 반영(--update-hub) → site/extra/tft/index.html 의 #tft-data 와 표시 확인일 갱신
+   214-A: --write --update-hub 시 data/tool-pages.json 의 tft-item-combiner.updated 도 meta.checked 날짜로 자동 갱신
 4) 검증(--check) → 오프라인 일관성 검사(스키마·4대 지표·좌표·아이콘 매핑·허브 일치)
 
 안전장치
@@ -57,6 +58,11 @@ DATA_DIR = ROOT / "data" / "tft"
 META_PATH = DATA_DIR / "meta.json"
 SOURCES_DIR = DATA_DIR / "sources"
 PIPELINE_PATH = ROOT / "data" / "patch-pipeline.json"
+TOOL_PAGES_PATH = ROOT / "data" / "tool-pages.json"
+
+# 214-A: --write 재동기화 때 built-in 으로 다시 만들지 않는 audit 확장 키(손 감사·링크 점검 산출).
+# build_snapshot 은 audit 를 새로 만들므로, 기존 meta.json 의 이 키들이 사라지지 않도록 보존한다.
+REBUILT_AUDIT_KEYS = {"tier_rule", "unverified", "traits"}
 
 KST = timezone(timedelta(hours=9))
 
@@ -672,7 +678,42 @@ def build_snapshot(hub_data: dict, dd: dict, opgg: dict, now: datetime,
         },
         "diff": drop,
     }
+    # 214-A: 기존 meta.json 의 audit 확장 키(icon_urls · trust_audit_189a · traits_count_reverified …)를 보존한다.
+    try:
+        prev_meta = read_json(META_PATH)
+    except (OSError, ValueError):
+        prev_meta = None
+    for key, value in preserved_audit_extras(prev_meta).items():
+        meta["audit"].setdefault(key, value)
     return meta, problems
+
+
+def preserved_audit_extras(prev_meta: dict | None) -> dict:
+    """214-A: 이전 meta.json 의 audit 에서 재생성 대상(tier_rule·unverified·traits)이 아닌 키를 보존용으로 꺼낸다."""
+    if not isinstance(prev_meta, dict):
+        return {}
+    audit = prev_meta.get("audit")
+    if not isinstance(audit, dict):
+        return {}
+    return {k: v for k, v in audit.items() if k not in REBUILT_AUDIT_KEYS}
+
+
+def update_tool_pages_updated(checked_date: str, path: Path | None = None) -> str | None:
+    """214-A: --write --update-hub 실행 시 data/tool-pages.json 의 tft-item-combiner.updated 를 checked 날짜로 갱신한다."""
+    path = path or TOOL_PAGES_PATH
+    try:
+        manifest = read_json(path)
+    except (OSError, ValueError):
+        return None
+    tools = manifest.get("tools") if isinstance(manifest, dict) else None
+    if not isinstance(tools, list):
+        return None
+    for tool in tools:
+        if isinstance(tool, dict) and tool.get("id") == "tft-item-combiner":
+            tool["updated"] = checked_date
+            write_json(path, manifest)
+            return checked_date
+    return None
 
 
 def _tft_patch_notes_url() -> str | None:
@@ -1238,6 +1279,10 @@ def cmd_sync(args) -> int:
             notes.extend(hnotes)
             HUB.write_text(new_html, encoding="utf-8")
             notes.append("쓰기: site/extra/tft/index.html #tft-data + 확인일")
+            # 214-A: data/tool-pages.json 의 tft-item-combiner.updated 자동 갱신
+            tool_updated = update_tool_pages_updated(meta["meta_checked"])
+            if tool_updated:
+                notes.append(f"쓰기: data/tool-pages.json tft-item-combiner.updated → {tool_updated}")
         chk_text, chk_data = read_hub()
         validation_errors = validate(meta, chk_data, chk_text, dd, opgg)
     elif args.update_hub:

@@ -1117,6 +1117,52 @@ def copy_tft_items_json(root: Path = ROOT, dist: Path = DIST) -> bool:
 
 
 # --------------------------------------------------------------------------- #
+# 214-A: LoL 증바람 SSOT JSON(data/lol/*.json) → dist/lol/ 정적 복사
+# --------------------------------------------------------------------------- #
+LOL_DATA_FILES: tuple[str, ...] = (
+    "aram-augments.json",
+    "aram-augment-scores.json",
+    "champion-live-tier.json",
+    "solo-snapshot.json",
+    "duo-synergy.json",
+    "synergy-counter-meta.json",
+    "daily-honey-champs.json",
+)
+
+
+def copy_lol_data_json(root: Path = ROOT, dist: Path = DIST,
+                       files: tuple[str, ...] = LOL_DATA_FILES) -> dict:
+    """214-A: LoL 증바람 데이터 SSOT(data/lol/*.json)를 JSON 검증 후 dist/lol/<파일> 로 복사한다.
+
+    - `dist/lol/` 이 없으면 만들고, 최상위 객체(JSON) 검증에 성공한 파일만 복사한다.
+    - 손상된 JSON 이면 die() 로 빌드를 멈춘다(추정으로 넘기지 않음).
+    - 파일이 아직 없으면 missing 에 정직하게 남기고 계속한다.
+    """
+    copied: list[str] = []
+    missing: list[str] = []
+    lol_dir = dist / "lol"
+    for name in files:
+        src = root / "data" / "lol" / name
+        if not src.is_file():
+            missing.append(name)
+            continue
+        try:
+            parsed = json.loads(src.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+            die(f"LoL 데이터 JSON 검증 실패 — data/lol/{name}: {exc}")
+            continue
+        if not isinstance(parsed, dict):
+            die(f"LoL 데이터 JSON 검증 실패 — data/lol/{name}: 최상위가 객체가 아닙니다")
+            continue
+        lol_dir.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(src, lol_dir / name)
+        copied.append(name)
+    if copied:
+        print(f"[build] 안내: LoL 데이터 복사 — {len(copied)}/{len(files)}종 → dist/lol/")
+    return {"copied": copied, "missing": missing}
+
+
+# --------------------------------------------------------------------------- #
 # 다국어 문자열
 # --------------------------------------------------------------------------- #
 class Strings:
@@ -7614,6 +7660,8 @@ def main() -> int:
     copy_pr274_meta_data()
     # 213-C: TFT 아이템 계약(data/tft/items.json)을 dist/tft/items.json 으로 복사(404 해소·별칭 검색 연결).
     copy_tft_items_json(ROOT, DIST)
+    # 214-A: LoL 증바람 SSOT JSON(data/lol/*.json) → dist/lol/ 정적 복사.
+    copy_lol_data_json(ROOT, DIST)
     generated = site.build_generated_data()
     # 168-B: 데이터 매니페스트(dist/data/manifest.json) — 168-A 스크립트 병합 전에는 건너뛴다.
     if importlib.util.find_spec("build_data_manifest") is not None:
